@@ -50,8 +50,19 @@ struct SKKlavyeSanati: View {
     /// Basılan tuşun kodu + merkezinin KÜRESEL noktası (parçacıkların doğduğu
     /// yer — prototipin `keyElement(code).getBoundingClientRect()` merkezi).
     let basildi: (String, CGPoint?) -> Void
+    /// Prototipin `setHeat(h)`ı (−1…1): kârda parlama artar ve köz belirir,
+    /// zararda parlama söner. Geçiş `parlamaGecisMs` (`.glowlayer` 500 ms).
+    var isi: Double = 0
+    /// Prototipin `pulse()`u: bütün klavyeyi kaplayan flaş katmanı
+    /// (`kb-flash` 0,9 → 0, 900 ms). Her yeni an yeni nabız.
+    var nabizAni: Date? = nil
+    /// Dış tuş flaşı (prototip `flash(code)` — arcade ↑/↓ tuşları): dokunuş
+    /// olmadan tuş yanar, olay ÇAĞRILMAZ.
+    var disFlas: SKKlavyeDisFlas? = nil
 
     @State private var flaslar: [String: Date] = [:]
+    /// Isı geçişi: `eski → yeni`, `an`dan itibaren `parlamaGecisMs` sürer.
+    @State private var isiGecis: (eski: Double, yeni: Double, an: Date) = (0, 0, .distantPast)
     @State private var canliBitis: Date = .distantPast
     @State private var yenile = 0
     /// Klavyenin KÜRESEL sol üst köşesi — basış ANINDA okunur. ⚠ Ölçüldü
@@ -95,6 +106,23 @@ struct SKKlavyeSanati: View {
         .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { kuresel = $0 }
         .onAppear { dalgayiKur(gecikmeler) }
         .onChange(of: uyanmaAni) { _, _ in dalgayiKur(gecikmeler) }
+        .onChange(of: isi) { _, yeni in
+            let an = Date()
+            isiGecis = (isiSimdi(an), max(-1, min(1, yeni)), an)
+            uzat(an.addingTimeInterval(Double(SKKlavyeMalzemesi.parlamaGecisMs) / 1000))
+        }
+        .onChange(of: nabizAni) { _, an in
+            guard let an else { return }
+            uzat(an.addingTimeInterval(Double(SKKlavyeMalzemesi.flasKatmaniMs) / 1000))
+        }
+        .onChange(of: disFlas) { _, f in
+            guard let f, SKKlavyeDuzeni.tusIndeksi[f.kod] != nil else { return }
+            flaslar[f.kod] = f.an
+            let gecikme = gecikmeler[f.kod] ?? 0
+            let bitisMs = SKKlavyeDuzeni.parlamaSuresiMs
+                + max(SKKlavyeMalzemesi.tusKalkisMs, gecikme + SKKlavyeMalzemesi.kapakGecisMs)
+            uzat(f.an.addingTimeInterval(Double(bitisMs) / 1000))
+        }
         .task(id: canliBitis) {
             let kalan = canliBitis.timeIntervalSinceNow
             if kalan > 0 { try? await Task.sleep(for: .seconds(kalan + 0.02)) }
@@ -162,6 +190,13 @@ struct SKKlavyeSanati: View {
         if bitis > canliBitis { canliBitis = bitis }
     }
 
+    /// O anki ısı: geçiş eğrisi CSS `ease` (`.glowlayer` transition).
+    private func isiSimdi(_ an: Date) -> Double {
+        let t = an.timeIntervalSince(isiGecis.an) * 1000 / Double(SKKlavyeMalzemesi.parlamaGecisMs)
+        let p = SKKlavyeRenk.ease(min(1, max(0, t)))
+        return isiGecis.eski + (isiGecis.yeni - isiGecis.eski) * p
+    }
+
     // MARK: - Çizim
 
     private func ciz(_ ctx: inout GraphicsContext, boyut: CGSize, an: Date, gecikmeler: [String: Int]) {
@@ -190,9 +225,13 @@ struct SKKlavyeSanati: View {
         ctx.stroke(kasa, with: .color(SKKlavyeRenk.renk(bak.kasaKenar)), lineWidth: 2 * s)
 
         // ── Parlama katmanı (tuşların arasından sızan ışık) ─────────────────
+        // Isı (`setHeat`): `glow-base + heat-pos·0,45 − heat-neg·0,25`.
+        let h = isiSimdi(an)
+        let isiArti = max(0, h), isiEksi = max(0, -h)
         let hedefParlama = kademe == .paragon ? uy.paragonParlama : uy.standardParlama
-        let parlama = bak.parlamaTabani
+        let parlama = min(1, max(0, bak.parlamaTabani
             + (hedefParlama - bak.parlamaTabani) * ilerleme(gecikmeMs: 0, sureMs: SKKlavyeMalzemesi.parlamaGecisMs)
+            + isiArti * SKKlavyeMalzemesi.isiParlamaArtisi - isiEksi * SKKlavyeMalzemesi.isiParlamaAzalisi))
         if parlama > 0.001 {
             ctx.drawLayer { k in
                 k.opacity = parlama
@@ -201,6 +240,20 @@ struct SKKlavyeSanati: View {
                                                 width: Double(SKKlavyeDuzeni.sutun) * u * s, height: satir * u * s),
                             cornerRadius: 12 * s),
                        with: .color(SKKlavyeRenk.renk(bak.parlama)))
+            }
+        }
+
+        // ── Köz katmanı (`.emberlayer`): yalnız sıcak kârda, iç dikdörtgen ──
+        let koz = max(0, isiArti - SKKlavyeMalzemesi.kozEsigi) * SKKlavyeMalzemesi.kozCarpani
+        if koz > 0.001 {
+            ctx.drawLayer { k in
+                k.opacity = min(1, koz)
+                k.addFilter(.blur(radius: 9 * s))
+                k.fill(Path(roundedRect: CGRect(x: (pad + 40) * s, y: (pad + 30) * s,
+                                                width: (Double(SKKlavyeDuzeni.sutun) * u - 80) * s,
+                                                height: (satir * u - 60) * s),
+                            cornerRadius: 12 * s),
+                       with: .color(SKKlavyeRenk.renk(SKKlavyeMalzemesi.koz)))
             }
         }
 
@@ -238,6 +291,15 @@ struct SKKlavyeSanati: View {
             }
         }
 
+        // ── Nabız (`pulse` → `.flashlayer` kb-flash 0,9 → 0, ease-out) ──────
+        if let n = nabizAni {
+            let e = an.timeIntervalSince(n) * 1000 / Double(SKKlavyeMalzemesi.flasKatmaniMs)
+            if e >= 0, e < 1 {
+                ctx.fill(kasa, with: .color(SKKlavyeRenk.renk(fl.katman)
+                    .opacity(fl.katmanOpaklik * (1 - SKKlavyeRenk.easeOut(e)))))
+            }
+        }
+
         // ── Çene yazısı ────────────────────────────────────────────────────
         let cene = ctx.resolve(Text(verbatim: "SATOSHI'S KEYBOARD")
             .font(SKKlavyeRenk.harfYazisi(12 * s, kalin: false))
@@ -245,6 +307,12 @@ struct SKKlavyeSanati: View {
             .foregroundStyle(SKKlavyeRenk.renk(bak.harf).opacity(0.35)))
         ctx.draw(cene, at: CGPoint(x: Self.g / 2 * s, y: (SKKlavyeDuzeni.tuslarAlt + pad + 22) * s), anchor: .bottom)
     }
+}
+
+/// Dış tuş flaşı isteği (arcade ↑/↓): kod + an; aynı an tekrar yakmaz.
+struct SKKlavyeDisFlas: Equatable {
+    let kod: String
+    let an: Date
 }
 
 // MARK: - Renk yardımcıları

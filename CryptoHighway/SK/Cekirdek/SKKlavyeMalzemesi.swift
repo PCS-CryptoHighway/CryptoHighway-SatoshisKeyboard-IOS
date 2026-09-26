@@ -140,6 +140,17 @@ public enum SKKlavyeMalzemesi {
     public static let basisCokmesi: Double = 3
     /// `.key` transform geçişi — flaş bitince tuşun geri kalkışı (`90ms ease-out`).
     public static let tusKalkisMs: Int = 90
+
+    // ── Isı (`setHeat`, −1…1) — keyboard.css `.glowlayer` / `.emberlayer` ─
+    /// Kârda parlama artışı: `+ var(--heat-pos) * 0.45`.
+    public static let isiParlamaArtisi: Double = 0.45
+    /// Zararda parlama azalışı: `− var(--heat-neg) * 0.25`.
+    public static let isiParlamaAzalisi: Double = 0.25
+    /// Köz katmanı eşiği ve çarpanı: `max(0, heat-pos − 0.5) * 1.3`.
+    public static let kozEsigi: Double = 0.5
+    public static let kozCarpani: Double = 1.3
+    /// Köz katmanının dolgusu (`KeyboardArt.tsx` emberlayer `#ff5a1f`).
+    public static let koz = "FF5A1F"
 }
 
 // MARK: - Parçacık boyası (M1-C4)

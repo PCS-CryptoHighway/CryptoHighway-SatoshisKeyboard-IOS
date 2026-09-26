@@ -156,6 +156,12 @@ async function vuruslar() {
   const tm = strike.match(/const TRANSFORM_MS = (\d+)\b/);
   if (!tm) throw new Error('ÇIPA KAYDI: StrikeStage.tsx sabiti yok: TRANSFORM_MS');
   zamanlar.TRANSFORM_MS = Number(tm[1]);
+  // IDENTITY_MS `ConnectStage.tsx`te yaşar (identity → arcade-call): kimlik
+  // sahnesinin süresi. Prototip `8_000` yazar — alt çizgi sayıya çevrilir.
+  const connect = readFileSync(join(KOK, 'src/screens/onboarding/ConnectStage.tsx'), 'utf8');
+  const im = connect.match(/const IDENTITY_MS = ([\d_]+)\b/);
+  if (!im) throw new Error('ÇIPA KAYDI: ConnectStage.tsx sabiti yok: IDENTITY_MS');
+  zamanlar.IDENTITY_MS = Number(im[1].replace(/_/g, ''));
 
   // Tablo etiketindeki saniye ("9 s …", "1:55 · …") sayıya çevrilir: Swift
   // tarafı da aynı sayıyı taşır ve kayarsa nöbet görür.
@@ -790,7 +796,24 @@ async function malzeme() {
     flashLayerMs: Number(flasSure[1]),
     pressPx: Number(cokme[1]),
   };
+  // Isı (`setHeat`): `.kb .glowlayer` opaklığı `glow-base + heat-pos·A − heat-neg·B`,
+  // `.kb .emberlayer` `max(0, heat-pos − eşik)·çarpan`; köz dolgusu `KeyboardArt.tsx`.
+  const parlamaCalc = u('.kb .glowlayer', 'opacity')
+    .match(/var\(--heat-pos\) \* ([\d.]+) - var\(--heat-neg\) \* ([\d.]+)/);
+  if (!parlamaCalc) throw new Error('ÇIPA KAYDI: .kb .glowlayer ısı katsayıları yok');
+  const kozCalc = u('.kb .emberlayer', 'opacity').match(/max\(0, var\(--heat-pos\) - ([\d.]+)\) \* ([\d.]+)/);
+  if (!kozCalc) throw new Error('ÇIPA KAYDI: .kb .emberlayer ısı eşiği yok');
+  const kozDolgu = art.match(/className="emberlayer"[\s\S]*?<rect[^>]*fill="(#[0-9a-fA-F]{6})"/);
+  if (!kozDolgu) throw new Error('ÇIPA KAYDI: KeyboardArt.tsx emberlayer dolgusu yok');
+  const isi = {
+    glowPos: Number(parlamaCalc[1]),
+    glowNeg: Number(parlamaCalc[2]),
+    emberThreshold: Number(kozCalc[1]),
+    emberGain: Number(kozCalc[2]),
+    ember: hx(kozDolgu[1]),
+  };
   return {
+    isi,
     tier: Object.fromEntries(Object.entries(TIER_LOOK).map(([k, v]) => [k, gorunum(v)])),
     tierOrder: Object.keys(TIER_LOOK),
     legend: gorunum(LEGEND_LOOK),

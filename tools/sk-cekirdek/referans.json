@@ -1163,7 +1163,8 @@
    "OFFER_AFTER_AI_MS": 900,
    "RESULT_TO_BOARD_MS": 1800,
    "BOARD_TO_CONNECT_MS": 5200,
-   "TRANSFORM_MS": 900
+   "TRANSFORM_MS": 900,
+   "IDENTITY_MS": 8000
   }
  },
  "kurallar": {
@@ -5368,6 +5369,13 @@
   }
  },
  "malzeme": {
+  "isi": {
+   "glowPos": 0.45,
+   "glowNeg": 0.25,
+   "emberThreshold": 0.5,
+   "emberGain": 1.3,
+   "ember": "FF5A1F"
+  },
   "tier": {
    "standard": {
     "caseTop": "2C2822",

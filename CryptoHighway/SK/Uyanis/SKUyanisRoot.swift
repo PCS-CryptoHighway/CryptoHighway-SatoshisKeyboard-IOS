@@ -85,7 +85,10 @@ private struct SKUyanisSahnesi: View {
                                    uyanik: akis.uyandi,
                                    uyanmaAni: akis.uyanmaBaslangic,
                                    koken: akis.koken,
-                                   basildi: { akis.tusaBasildi($0, nokta: $1) })
+                                   basildi: { akis.tusaBasildi($0, nokta: $1) },
+                                   isi: akis.klavyeIsisi,
+                                   nabizAni: akis.klavyeNabzi,
+                                   disFlas: akis.klavyeFlasi)
                         .overlay(alignment: .bottomTrailing) {
                             SKBilgiDugmesi(kimlik: "landing.keyboard")
                                 .frame(height: RDLOlcu.bilgiCapi)

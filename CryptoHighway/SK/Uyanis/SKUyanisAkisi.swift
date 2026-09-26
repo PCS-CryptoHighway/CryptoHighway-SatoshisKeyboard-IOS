@@ -99,6 +99,12 @@ final class SKUyanisAkisi {
     private(set) var kapaniyor = false
     /// Bu süreçte sonuçlanan strike sayısı (klavye Paragon'da kalır).
     private(set) var strikeSayisi = 0
+    /// Klavye ısısı (prototip `setHeat(pnlPct / 0.8)`): kârda parlar, zararda söner.
+    private(set) var klavyeIsisi: Double = 0
+    /// Klavye nabzı (prototip `pulse()`): strike başlarken bütün klavye flaşlar.
+    private(set) var klavyeNabzi: Date?
+    /// Dış tuş flaşı (arcade ↑/↓ — prototip `flash('ArrowRight'|'ArrowLeft')`).
+    private(set) var klavyeFlasi: SKKlavyeDisFlas?
     /// Klavyenin küresel çerçevesi — parçacıklar oradan doğar.
     @ObservationIgnored var klavyeCercevesi: CGRect = .zero
     @ObservationIgnored private var strikeGorevi: Task<Void, Never>?
@@ -187,6 +193,7 @@ final class SKUyanisAkisi {
         sonFiyat = nil
         sonNabizSaniye = -1
         gec(.strikeLive)
+        klavyeNabzi = Date()
         SKSesCalar.ortak.cal(.clang, kazanc: 0.35, perde: 1.5)
         SKSesCalar.ortak.cal(.chime, kazanc: 0.5)
         yay(.spark, sayi: 40, guc: 1.3)
@@ -270,6 +277,7 @@ final class SKUyanisAkisi {
         #if DEBUG
         print("[skStrike] teklife dönüş: \(String(describing: strikeNotu))")
         #endif
+        klavyeIsisi = 0
         gec(.strikeOffer)
     }
 
@@ -283,6 +291,7 @@ final class SKUyanisAkisi {
             SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.6, perde: 1 + Double(5 - saniye) * 0.05)
         }
         guard c.live, let fiyat = c.price else { return }
+        if let pct = c.pnlPct { klavyeIsisi = max(-1, min(1, pct / Self.isiBoleni)) }
         let onceki = sonFiyat
         sonFiyat = fiyat
         guard let onceki, onceki != fiyat else { return }
@@ -310,6 +319,8 @@ final class SKUyanisAkisi {
         strikeNotu = nil
         if s.sonuclandi { strikeSayisi += 1 }
         gec(.strikeResult)
+        // Prototip: `setTimeout(() => setHeat(0), 1_600)` — ısı sonuçtan sonra iner.
+        sonra(ms: Self.isiSonumMs) { $0.klavyeIsisi = 0 }
         if s.won == true {
             SKSesCalar.ortak.cal(.chime, kazanc: 0.8)
             yay(.keycap, sayi: 70, guc: 1.2)
@@ -322,6 +333,10 @@ final class SKUyanisAkisi {
 
     /// Prototip `COMBO_MILESTONES`.
     static let komboDonumleri: Set<Int> = [3, 5, 8, 13, 21]
+    /// Isı böleni (`StrikeStage.tsx`: `setHeat(m.pnlPct / 0.8)`): %0,8 PnL = tam ısı.
+    static let isiBoleni = 0.8
+    /// Sonuçtan sonra ısının inmesi (`StrikeStage.tsx`: `setHeat(0)` 1.600 ms).
+    static let isiSonumMs = 1_600
     /// Canlı tık aralığı (`StrikeLive`: `t - lastTick.current > 220`).
     static let canliTikAraligiMs = 220
     /// Zararda buhar eşiği (`m.pnlPct < -0.15`, yüzde).

@@ -661,6 +661,32 @@ strike-result · leaderboard) + strike-offer CANLI hâliyle yenilendi ⇒
 üst üste vermedi — görülmedi) · zararda buhar görüldü (kareler) ama sayısı
 ölçülmedi · 120 Hz.
 
+### C5 · M1-C İOS OTURUMU (2026-09-26, `sk-m1c`; Fable 5.1 · High; tek yazar)
+
+**C5-0 · `sk` → `sk-m1c` birleşimi (`90089736`).** `sk` @ `ed0b18d5` (akıcılık + gezinme
+onarımı + strike ⓘ aynası) birleşti. Çakışma 4 dosya, hepsi iki taraf tutularak:
+`Color.swift` (`rdlTusGolgesi` + `rdlCam`) · `DURUM.md` (iki defter) · `CLAUDE.md`
+(sk metni, sayı) · `nobetler.sh` `NOBET_TABANI` 350 + 2 = **352** (ölçüldü: ✅ 352
+NÖBET, KIRMIZI YOK). Chrome dosyalarına dokunulmadı (yalnız `sk`nin hâli alındı).
+Debug + Release (SK-m1c) `** BUILD SUCCEEDED **`.
+
+**C5a · ⓘ `strike.costs` bağlandı.** Katalog Server'da koda uyduruldu (`sk`
+`9d55513e`, "Real costs" · %0,1 her dolumda) ve `sk` birleşimiyle iOS'a aynalandı;
+`SKUyanisStrikeSahnesi` canlı kartın ücret satırına ve sonuç dökümünün "Costs"
+satırına ⓘ kondu (M0'da aynı iki yer). LIVE VALUES: oran · açılışta ödenen
+(canlı kart) · toplam maliyet (sonuç) — sayı yalnız sunucudan. Yeni dizeler
+`uyanis.strike.ucret.oran` · `.acilis` EN+TR. Dosya başındaki "BAĞLANMADI" notu düştü.
+
+**C5b · A3 `IDENTITY_MS` + klavye ısısı/nabzı.** `SKUyanisZamanlari.kimlikMs = 8_000`
+(`ConnectStage.tsx` çıpası, üretici `[\d_]+` okur) · `SKKlavyeMalzemesi` ısı
+sabitleri `keyboard.css`ten çıpayla: parlama `+heat·0,45 / −heat·0,25`, köz
+`max(0, heat−0,5)·1,3`, köz dolgusu `#FF5A1F` (`KeyboardArt.tsx`). Referans yeniden
+üretildi; `sk_cekirdek` **4365 alan** (taban 4359 → 4365). `SKKlavyeSanati`: `isi`
+(500 ms `ease` geçiş, parlama katmanı + iç köz katmanı) · `nabizAni` (bütün kasa
+`kb-flash` 0,9 → 0, 900 ms ease-out) · `disFlas` (arcade ↑/↓ için dokunuşsuz tuş
+flaşı). Akış: LONG/SHORT → nabız · canlı işaret → `isi = pnlPct / 0,8` · sonuç →
+1.600 ms sonra 0 · teklife dönüş → 0. Debug `** BUILD SUCCEEDED **`.
+
 ### DEVİR — C4d + U2 sonrası (2026-09-25, `sk-m1c`)
 
 **Bu oturum kapandı.** U2 uyarı yedeği = sunucu policy 5 (`1d9b3807`) · C4d

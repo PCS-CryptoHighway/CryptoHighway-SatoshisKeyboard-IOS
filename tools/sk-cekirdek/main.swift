@@ -90,6 +90,7 @@ cikti["vuruslar"] = [
         "RESULT_TO_BOARD_MS": SKUyanisZamanlari.sonuctanTabloyaMs,
         "BOARD_TO_CONNECT_MS": SKUyanisZamanlari.tablodanBaglantiyaMs,
         "TRANSFORM_MS": SKUyanisZamanlari.donusumMs,
+        "IDENTITY_MS": SKUyanisZamanlari.kimlikMs,
     ],
 ]
 
@@ -532,6 +533,9 @@ func gorunumJSON(_ g: SKKlavyeGorunumu) -> [String: Any] {
 let uy = SKKlavyeMalzemesi.uyanik
 let fl = SKKlavyeMalzemesi.flas
 cikti["malzeme"] = [
+    "isi": ["glowPos": SKKlavyeMalzemesi.isiParlamaArtisi, "glowNeg": SKKlavyeMalzemesi.isiParlamaAzalisi,
+            "emberThreshold": SKKlavyeMalzemesi.kozEsigi, "emberGain": SKKlavyeMalzemesi.kozCarpani,
+            "ember": SKKlavyeMalzemesi.koz],
     "tier": Dictionary(uniqueKeysWithValues: SKKlavyeKademesi.allCases.map {
         ($0.rawValue, gorunumJSON(SKKlavyeMalzemesi.gorunum($0)))
     }),

@@ -119,6 +119,8 @@ public enum SKUyanisZamanlari {
     /// LONG/SHORT basışından pozisyonun açılmasına ("TRANSFORMING"): deneme
     /// klavyesi Paragon'a döner, sonra strike açılır. Kaynak `StrikeStage.tsx`.
     public static let donusumMs: Int = 900              // TRANSFORM_MS
+    /// Kimlik sahnesinin süresi (identity → arcade-call). Kaynak `ConnectStage.tsx`.
+    public static let kimlikMs: Int = 8_000             // IDENTITY_MS
 }
 
 public enum SKUyanisVuruslari {
