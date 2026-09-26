@@ -13,8 +13,10 @@ kodda "doğru görünen" şeylerdi — bu nöbet ölçer.
 
 ═══ YASALAR ══════════════════════════════════════════════════════════════════
   Z1 GERÇEK ZAMAN — `SKUyanisZamanlayici.swift` + `sk_uyanis_zamanlayici_probe.swift`
-     swiftc ile derlenir ve KOŞAR (≥ 8 iddia, 0 düşen): nominal süre ±30 ms
-     (1000 ms'de; eski adımlı yazım +70…90 ms uzatırdı);
+     swiftc ile derlenir ve KOŞAR (≥ 8 iddia, 0 düşen): nominal süre ±(30 ms +
+     Z0 ham uyku tabanı) (1000 ms'de; eski adımlı yazım +70…90 ms uzatırdı;
+     taban aynı süreçte ölçülür — 2026-09-26 filo koşusunda paralel Release
+     derlemesi altında sabit ±30 kırmızı yakmıştı, sapma zamanlayıcının değil host'undu);
      duraklat/sürdür = bitiş anı + açık kalınan süre; düşürülen iş koşmaz.
   Z2 TEK UYKU — zamanlayıcı dosyasında `Task.sleep(until:` tekdüze saatle
      (`clock: .continuous`) uyur; `Task.sleep(for:` ile adım adım sayan döngü YOK.
@@ -78,7 +80,7 @@ def fikstur_kos() -> tuple[bool, str]:
     if kos.returncode != 0 or not m or m.group(2) != "0" or int(m.group(1)) < 8:
         dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:3]) or kos.stdout[-200:])
-    olcumler = [l.strip() for l in kos.stdout.splitlines() if "Z1 nominal" in l or "Z2 600 ms" in l]
+    olcumler = [l.strip() for l in kos.stdout.splitlines() if "Z0 ham" in l or "Z1 nominal" in l or "Z2 600 ms" in l]
     return True, f"{m.group(1)} iddia · " + " · ".join(olcumler)
 
 

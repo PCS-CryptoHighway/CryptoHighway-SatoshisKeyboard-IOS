@@ -10,6 +10,8 @@
 //  Yüzde ve işaretli dolar aynı kuralı okur; renk kararı da (`yuvarla` == 0).
 //
 
+import Foundation   // `exit(1)` için; `SKStrikeBicim.swift` zaten Foundation okur
+
 @main
 struct StrikeBicimProbe {
     static var dusen = 0
@@ -58,6 +60,7 @@ struct StrikeBicimProbe {
         esit(SKStrikeBicim.bps(100), "1%", "100 bps → 1%")
 
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
-        if dusen > 0 { fatalError("fikstür düştü") }
+        // `exit(1)`: tamponlanan ✕ satırları koşucuya ulaşsın (fatalError tamponu düşürüyordu).
+        if dusen > 0 { exit(1) }
     }
 }

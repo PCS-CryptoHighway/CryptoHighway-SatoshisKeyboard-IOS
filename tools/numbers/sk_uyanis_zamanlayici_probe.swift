@@ -4,8 +4,9 @@
 //  `SKUyanisZamanlayici.swift` ile birlikte swiftc'e verilip GERÇEK zamanda
 //  koşturulur. Süre bir iddia değil, `ContinuousClock` ile ölçülen sayıdır.
 //
-//  Ölçülen (tolerans 30 ms — host'ta ham `Task.sleep` bile +5…20 ms sapıyor;
-//  eski 50 ms adımlı yazım 1000 ms'de +70…90 ms uzatıyordu, tolerans onu yakalar):
+//  Ölçülen (tolerans 30 ms + Z0 ham uyku tabanı — host'ta ham `Task.sleep`
+//  boşta +5…20, paralel derleme altında +20…60 ms sapıyor; eski 50 ms adımlı
+//  yazım 1000 ms'de +70…90 ms uzatıyordu, tolerans onu yük altında da yakalar):
 //   Z1 nominal süre: 1000 ms'lik iş 1000 ± 30 ms'de koşar.
 //   Z2 duraklat/sürdür: 600 ms'lik iş, 100. ms'de 400 ms duraklatılınca
 //      1000 ± 30 ms'de koşar (bitiş anı + açık kalınan süre).
@@ -38,7 +39,20 @@ struct UyanisZamanlayiciProbe {
 
     @MainActor
     static func main() async {
-        let tolerans = 30.0
+        // ── Z0 taban: aynı süreçte HAM `Task.sleep(until:)` ne kadar sapıyor?
+        // Host yük altındayken (paralel derleme) ham uyku bile +20…60 ms
+        // gecikebilir; zamanlayıcının payı bu tabanın ÜSTÜNDEKİ farktır.
+        // Tolerans = 30 ms + taban (eski 50 ms adımlı yazım 1000 ms'de
+        // +70…90 ms ekler: 20 adım × adım başı gecikme — taban tek uykudur,
+        // o yüzden eski yazım yük altında da yakalanır).
+        var taban = 0.0
+        do {
+            let bas = ContinuousClock.now
+            try? await Task.sleep(until: bas + .milliseconds(300), tolerance: .zero, clock: .continuous)
+            taban = max(0, ms(bas.duration(to: .now)) - 300)
+        }
+        let tolerans = 30.0 + taban
+        print("  ⓘ Z0 ham uyku tabanı: +\(String(format: "%.1f", taban)) ms → tolerans ±\(String(format: "%.1f", tolerans)) ms")
 
         // ── Z1 nominal ──────────────────────────────────────────────────
         do {
@@ -112,6 +126,7 @@ struct UyanisZamanlayiciProbe {
         }
 
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
-        if dusen > 0 { fatalError("fikstür düştü") }
+        // `exit(1)`: tamponlanan ✕ satırları koşucuya ulaşsın (fatalError tamponu düşürüyordu).
+        if dusen > 0 { exit(1) }
     }
 }
