@@ -183,11 +183,11 @@ struct SKUstBar: View {
                     if sohbetVarMi { simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
                                                   eylem: { router.pushWorldChat() }) }
                     zilDugmesi
-                    // Tur tekrar düğmesi (A8'de `HeaderView` overlay'inden
-                    // taşındı): yalnız turu olan dünya köklerinde.
-                    if let tur = Self.turEkrani(dunya, pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)) {
-                        CoachmarkReplayButton(screen: tur)
-                    }
+                    // Tur tekrar düğmesi BURADA DEĞİL: `HeaderView`den önce
+                    // buraya taşınmıştı, 30 pt'lik ⓘ 402 pt'te GUIDE çipini
+                    // silinmenin altına itti (tek satır sözleşmesi). Orkestra
+                    // 2026-09-26: çekmeceye (`SKCekmece` "REPLAY TOUR" satırı) —
+                    // plan §0.3 "rayda olmayan her şey çekmecede". Eksiltme yok.
                 }
                 .padding(.vertical, normalize(4))
             }
@@ -217,18 +217,9 @@ struct SKUstBar: View {
 
     // ── Parçalar ─────────────────────────────────────────────────────────
 
-    /// Hangi dünya kökünün coachmark turu var — `CryptoView` (.pro) ve
-    /// `LFAPlayView` (.lfaPlay) kendi header'larında taşıyordu (A8).
-    static func turEkrani(_ dunya: SKDunya, pilDegeri: String) -> CoachmarkScreen? {
-        switch (dunya, pilDegeri) {
-        case (.pro, _):          return .pro
-        case (.train, "dojo"):   return .lfaPlay
-        default:                 return nil
-        }
-    }
-
     /// Canlılık noktası — `HeaderView.zincirSatiri(nokta: true)` dalının
-    /// aynısı (A8'de taşındı): 5 pt daire, bağlıyken cyan, kopukken amber;
+    /// aynısı (A8'de taşındı; üst çubukta KALIR, orkestra 2026-09-26):
+    /// 5 pt daire, bağlıyken cyan, kopukken amber;
     /// sesi üç dürüst hâli okur. Kelime yok: bar zaten dolu, nokta ve renk
     /// "dünya açık" demeye yeter (HeaderView'in kendi R0 MUTE reçetesi).
     private var canlilikNoktasi: some View {

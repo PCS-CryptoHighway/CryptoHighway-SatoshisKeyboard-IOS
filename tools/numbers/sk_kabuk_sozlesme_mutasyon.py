@@ -62,8 +62,8 @@ MUTASYONLAR = [
     ("M9 sayaç yığına inmiyor", "Y4",
      "        .environment(\\.skTekrarBasis, tekrar)\n", "", "kok"),
     ("M10 Pro'nun coin döngüsü düştü", "Y4",
-     "                router.proCoinCycleCounter += 1\n            }\n        case .tepeYenile:",
-     "            }\n        case .tepeYenile:", "kok"),
+     "            router.proCoinCycleCounter += 1\n        case .tepeYenile:",
+     "        case .tepeYenile:", "kok"),
     ("M11 kök çekmece açıcıyı yayınlamıyor", "Y5",
      "            .environment(\\.skCekmeceAc, { cekmeceAcik = true })\n", "", "kok"),
     ("M12 üst çubuğun çekmece düğmesi söküldü", "Y5",
@@ -108,9 +108,9 @@ MUTASYONLAR += [
      "        self == .pro ? .coinDongusu : .tepeYenile",
      "        self == .pro ? .tepeYenile : .coinDongusu"),
     ("X7 Pro sayaçları tepeYenile dalına taşındı", "Y4b",
-     "            case .coinDongusu:\n                router.proScrollToTopCounter += 1\n"
-     "                router.proCoinCycleCounter += 1\n            }\n        case .tepeYenile:\n",
-     "            case .coinDongusu:\n                break\n            }\n        case .tepeYenile:\n"
+     "        case .coinDongusu:\n            router.proScrollToTopCounter += 1\n"
+     "            router.proCoinCycleCounter += 1\n        case .tepeYenile:\n",
+     "        case .coinDongusu:\n            break\n        case .tepeYenile:\n"
      "            router.proScrollToTopCounter += 1\n            router.proCoinCycleCounter += 1\n", "kok"),
     ("X8 Pro döngü sırası BTC→SOL→ETH", "Y4d",
      'let coins = ["BTC", "ETH", "SOL"]', 'let coins = ["BTC", "SOL", "ETH"]', "cry"),
@@ -214,12 +214,15 @@ MUTASYONLAR += [
     ("G12 çift dokunuş dalı coin döngüsünü de ateşliyor", "Y4b",
      "            tepeye[d, default: 0] += 1\n            Self.tekrarBasisProbu(d, kademe: \"ciftDokunusTepeye\",",
      "            tepeye[d, default: 0] += 1\n            router.proCoinCycleCounter += 1\n            Self.tekrarBasisProbu(d, kademe: \"ciftDokunusTepeye\",", "kok"),
-    ("G13 Pro iki aşama düştü (kaydırılmışken de coin döner)", "Y4b",
-     "            case .tepeye:\n                router.proScrollToTopCounter += 1\n",
-     "            case .tepeye:\n                router.proScrollToTopCounter += 1\n                router.proCoinCycleCounter += 1\n", "kok"),
-    ("G14 Pro kademe kararı ters", "Y4g",
-     "        ofset > SKUstKayma.tepePayi ? .tepeye : .coinDongusu",
-     "        ofset > SKUstKayma.tepePayi ? .coinDongusu : .tepeye", "kok"),
+    ("G13 iki aşama düştü (kaydırılmışken de ikinci kademe)", "Y4b",
+     "        if Self.tusKademesi(ofset: SKUstKayma.icin(d).ofset) == .tepeye {\n",
+     "        if false {\n", "kok"),
+    ("G13b kaydırılmışken tepeye + yenileme birlikte (Signal eski hâli)", "Y4b",
+     "            if d.kendiTusu == .coinDongusu { router.proScrollToTopCounter += 1 }\n",
+     "            if d.kendiTusu == .coinDongusu { router.proScrollToTopCounter += 1 }\n            tekrarBasis[d, default: 0] += 1\n", "kok"),
+    ("G14 kademe kararı ters", "Y4g",
+     "        ofset > SKUstKayma.tepePayi ? .tepeye : .ikinciKademe",
+     "        ofset > SKUstKayma.tepePayi ? .ikinciKademe : .tepeye", "kok"),
     ("G15 tepe payı 240 (her yerde 'tepede')", "Y4g",
      "    static let tepePayi: CGFloat = 24\n", "    static let tepePayi: CGFloat = 240\n", "kabuk"),
     ("G16 kendi tuşu kapsülü sıfırlamıyor", "Y4b",
@@ -239,13 +242,20 @@ MUTASYONLAR += [
     ("G21 canlılık noktası üst çubuktan söküldü (eksiltme)", "N4",
      "            canlilikNoktasi\n\n            Spacer(minLength: normalizeWidth(8))",
      "            Spacer(minLength: normalizeWidth(8))", "bar"),
-    ("G22 tur tekrar düğmesi üst çubuktan söküldü (eksiltme)", "N4",
-     "                        CoachmarkReplayButton(screen: tur)\n", "", "bar"),
+    ("G22 tur tekrar satırı çekmeceden söküldü (eksiltme)", "N4",
+     "                if let ekran = Self.turEkrani(dunya, pilDegeri: secenek.anahtar) {\n                    turSatiri(dunya: dunya, ekran: ekran)\n                }\n",
+     "", "cek"),
+    ("G23 çekmece satırı turu başlatmıyor", "N4",
+     "                coachmark.start(ekran)\n", "", "cek"),
+    ("G24 tur ⓘ üst çubuğa geri döndü (GUIDE çipi silinir)", "N4",
+     "                    zilDugmesi\n",
+     "                    zilDugmesi\n                    CoachmarkReplayButton(screen: .pro)\n", "bar"),
 ]
 HEDEF = {"dunya": KAYNAK, "kok": KOK_KABUK, "bar": UST_BAR, "cry": CRYPTO, "sig": SIGNAL,
          "koku": DUNYA_KOKU, "lfa": LFA, "kabuk": SK_KABUK_SW,
-         "mtv": KOK / "CryptoHighway" / "View" / "MainTabView.swift"}
-DOSYALAR = DOSYALAR + (DUNYA_KOKU, LFA, SK_KABUK_SW, HEDEF["mtv"])
+         "mtv": KOK / "CryptoHighway" / "View" / "MainTabView.swift",
+         "cek": KABUK / "SKCekmece.swift"}
+DOSYALAR = DOSYALAR + (DUNYA_KOKU, LFA, SK_KABUK_SW, HEDEF["mtv"], HEDEF["cek"])
 
 
 def koş():

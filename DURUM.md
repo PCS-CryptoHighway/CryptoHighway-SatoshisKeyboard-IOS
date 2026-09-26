@@ -30,12 +30,21 @@
 
 **Build:** Debug (iPhone 18 Pro sim) `** BUILD SUCCEEDED **` (`karne/gezinme/build-debug-6.log`) · Release (generic sim) `** BUILD SUCCEEDED **` (`build-release-2.log`); Release ikilisinde `sk_cift_probe`/`ciftDokunusTepeye`/`degisimdenBeri`/`skTekrarBasis` dizeleri **0**.
 
+**Orkestra turu (2026-09-26 akşam, KARAR 16 ile; commit ORKESTRA_COMMIT):**
+| hüküm | yapılan | kanıt |
+|---|---|---|
+| (1) SK'de kaydırılabilir HER dünya kökü iki aşamalı (Reader: "tekrar tıklayınca yukarı alma, YUKARIDAYKEN refresh atma") | `kendiTusu`: `tusKademesi(ofset:)` (saf, `tepePayi` 24) her dalda önce koşar — kaydırılmışsa yalnız `tepeye` kanalı (yenileme/fren/haptik yok), tepedeyse ikinci kademe (Pro coin döngüsü · ötekiler sayaç → üst çubuk + kök yenilenir, 0,5 sn fren kalır). Classic dokunulmadı | konsol-3: kaydırılmış basış `kademe=tepeye` (yenileme probu YOK, kare `sonra2-5-signal-basis-1-tepeye.png` tepede) → tepede basış `kademe=tepeYenile sayac=1` + `ustBar … tazelendi` + `signal: tepeye + refreshView` (`sonra2-6…`). Nöbet Y4b kilit + Y4g `tusKademesi`; mutasyon G13/G13b/G14 (69/69) |
+| (2) Tur ⓘ üst çubuktan ÇEKMECEYE | `SKUstBar`dan `CoachmarkReplayButton` çıktı (canlılık noktası kaldı); `SKCekmece` PRO ve TRAIN · DŌJŌ bölümlerinin sonunda **"REPLAY TOUR / TURU YENİDEN OYNAT"** satırı (`sk.cekmece.replay.tour` EN+TR): çekmece kapanır, dünya görünür kılınır (`selectedBottomTab`, Dōjō pili seçilir), tur `start` ile baştan oynar | `sonra2-0-pro-durgun-guide-tam.png`: REHBER çipi 402 pt'te tam görünür · `sonra2-2-cekmece-dojo-tur-satiri.png`: satır çekmecede · `sonra2-3-tur-basladi.png`: dokunuş → Dōjō'da tur 1/3 "Odak Odası". Nöbet N4 (üst çubukta ⓘ = kırmızı; çekmecede satır + `coachmark.start` yoksa kırmızı); mutasyon G22–G24 |
+| (3) Yapışkan şerit | açık, M1-E; ara çözüm yok | — |
+
+Süit: `bash tools/nobetler.sh` → **✅ 348 NÖBET, KIRMIZI YOK** (`nobet-4.log`; ilk koşuda `dinamik_tip_guard` kırmızı: çekmece satırının ⓘ ikonu sabit 14 pt girmişti → `.subheadline`) · mutasyon `sk_kabuk_sozlesme` **69/69** · `sk_chrome` 22/22 · Debug `** BUILD SUCCEEDED **` (`build-debug-8.log`) · Release (generic sim) `** BUILD SUCCEEDED **` (`build-release-4.log`), Release ikilisinde probe dizeleri **0**.
+
 **Ölçülemedi / açık:**
 - **A9 yapışkan şerit:** oturumsuz Pro'da şeridin altındaki içerik kısa, şerit tepeye ulaşıp yapışamıyor ⇒ **ölçülemedi**; DURUM'a "açık, M1-E" (çubuk içeriğin içine).
 - **C8 View Debugger dökümü:** CLI'dan alınamadı ⇒ ölçülemedi. Koddan sayım (SK Pro kökü): üst cam 1 (`SKUstCam`: bar + ray, tek `ultraThinMaterial`) · kapsül 1 (`SKAltNavigator`) · saat gradyanı (malzemesiz) · `HeaderView` 0. **Push'ta çift kapsül (B4):** pop geçiş karesi yakalanamadı (`sonra-17-pop-gecis.png` geçiş bitmiş) ⇒ ölçülemedi, tek örneğe indirilmedi; itilen ekranda tek kapsül (`sonra-16`).
 - **Dinamik ada altındaki leke:** bu koşuda görülmedi; ölçülemedi.
 - **M0 taslağı karesi:** galeri sayfası (`ch-sk-m0.html`) başsız Chrome'da uyanış durumundan ekran değiştirmedi (`open()`/`SCREENS` kapsam dışı) ⇒ M0 yan yana karesi **alınamadı**; taslak gezinme davranışı için kaynak değil (tek sayfa, ray hep görünür — `SKKabuk.swift` "BİLİNEN FARK").
-- **Üst çubuk şeridi:** Pro ve Dōjō'da tur ⓘ (30 pt) eklenince şerit 402 pt'te ~30 pt daha taşıyor, GUIDE/REHBER çipi soldaki silinme altında yarım (`sonra-0-pro-durgun.png`); şerit tasarım gereği kayar (`SKUstBar` "ŞERİT TAŞAR VE KAYAR"). Reader'a: ⓘ'nin yeri (üst çubuk mu, ray satırı mı) — öneri aşağıda.
+- ~~Üst çubuk şeridi: tur ⓘ GUIDE çipini itiyordu~~ → orkestra turu (2) ile çekmeceye taşındı, çip tam görünür.
 - Cihaz HUD/120 Hz ölçümü bu dalda yapılmadı (TF 2006 kapısı aynen açık).
 
 ## 2026-09-26 · TF 2006 YÜKLENDİ (sk @ `54187fdf` = sk-akici `2271349b` + strike ⓘ aynası)

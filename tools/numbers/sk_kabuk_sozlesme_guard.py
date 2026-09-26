@@ -233,13 +233,13 @@ KENDI_TUSU_GOVDESI = (
     "tepeye[d,default:0]+=1"
     "Self.tekrarBasisProbu(d,kademe:\"ciftDokunusTepeye\",sayac:tekrarBasis[d,default:0],frenlendi:false)"
     "return}"
-    "switchd.kendiTusu{"
-    "case.coinDongusu:"
-    "switchSelf.proKademe(ofset:SKUstKayma.icin(.pro).ofset){"
-    "case.tepeye:router.proScrollToTopCounter+=1"
+    "ifSelf.tusKademesi(ofset:SKUstKayma.icin(d).ofset)==.tepeye{"
+    "tepeye[d,default:0]+=1"
+    "ifd.kendiTusu==.coinDongusu{router.proScrollToTopCounter+=1}"
     "Self.tekrarBasisProbu(d,kademe:\"tepeye\",sayac:tekrarBasis[d,default:0],frenlendi:false)"
-    "return"
-    "case.coinDongusu:router.proScrollToTopCounter+=1router.proCoinCycleCounter+=1}"
+    "return}"
+    "switchd.kendiTusu{"
+    "case.coinDongusu:router.proScrollToTopCounter+=1router.proCoinCycleCounter+=1"
     "case.tepeYenile:"
     "guardSelf.frenGecer(simdi:simdi,son:sonTekrarBasis[d])else{"
     "Self.tekrarBasisProbu(d,kademe:\"tepeYenile\",sayac:tekrarBasis[d,default:0],frenlendi:true)return}"
@@ -249,7 +249,7 @@ KENDI_TUSU_GOVDESI = (
 # Y4g — çift dokunuş penceresi ve Pro'nun iki aşaması (saf kararlar, A5 · A7).
 CIFT_PENCERE = "staticletciftDokunusPenceresi:TimeInterval=0.4"
 CIFT_GOVDESI = "guardletdegisimelse{returnfalse}returnsimdi.timeIntervalSince(degisim)<ciftDokunusPenceresi"
-PRO_KADEME_GOVDESI = "ofset>SKUstKayma.tepePayi?.tepeye:.coinDongusu"
+KADEME_GOVDESI = "ofset>SKUstKayma.tepePayi?.tepeye:.ikinciKademe"
 TEPE_PAYI = "staticlettepePayi:CGFloat=24"
 # Y4f — fren (Reader 2026-09-24): süre ve saf karar birebir.
 FREN_SURESI = "staticlettekrarBasisFreni:TimeInterval=0.5"
@@ -342,9 +342,9 @@ def davranis_yasalari() -> list[str]:
     cg = blok(kk, "staticfuncciftDokunus(simdi:Date,degisim:Date?)->Bool{")
     if cg != CIFT_GOVDESI:
         h.append(f"Y4g · `ciftDokunus` kilitli karardan farklı: `{cg}`")
-    pk = blok(kk, "staticfuncproKademe(ofset:CGFloat)->SKProKademe{")
-    if pk != PRO_KADEME_GOVDESI:
-        h.append(f"Y4g · `proKademe` kilitli karardan farklı: `{pk}`")
+    pk = blok(kk, "staticfunctusKademesi(ofset:CGFloat)->SKTusKademesi{")
+    if pk != KADEME_GOVDESI:
+        h.append(f"Y4g · `tusKademesi` kilitli karardan farklı: `{pk}`")
     kabuk_sw = oku(SK_KABUK / "SKKabuk.swift") or ""
     if len(re.findall(re.escape(TEPE_PAYI) + r"(?![0-9.])", kabuk_sw)) != 1:
         h.append("Y4g · `SKUstKayma.tepePayi` 24 değil")
@@ -395,8 +395,14 @@ def davranis_yasalari() -> list[str]:
         if "@Environment(\\.skKabukIcinde)privatevarskKabukIcinde" not in m or "if!skKabukIcinde{HeaderView(" not in m:
             h.append(f"N4 · `{ad}` kökte `HeaderView`ı `skKabukIcinde` ile kapılamıyor")
     ubh = oku(UST_BAR) or ""
-    if ubh.count("canlilikNoktasi") < 2 or "CoachmarkReplayButton(screen:tur)" not in ubh:
-        h.append("N4 · `SKUstBar` canlılık noktasını / tur tekrar düğmesini taşımıyor (eksiltme)")
+    if ubh.count("canlilikNoktasi") < 2:
+        h.append("N4 · `SKUstBar` canlılık noktasını taşımıyor (eksiltme)")
+    if "CoachmarkReplayButton" in ubh:
+        h.append("N4 · tur ⓘ üst çubukta — GUIDE çipini silinmenin altına iter (orkestra 2026-09-26: çekmecede)")
+    ck = oku(SK_KABUK / "SKCekmece.swift") or ""
+    if ck.count("turSatiri(") < 2 or "coachmark.start(ekran)" not in ck \
+            or 'AppLocale.t("sk.cekmece.replay.tour"' not in ck:
+        h.append("N4 · çekmecede REPLAY TOUR satırı yok ya da turu başlatmıyor (eksiltme)")
 
     # ── Y4c · tablo birebir ─────────────────────────────────────────────
     tb = blok(dn, "varkendiTusu:SKKendiTusu{")
@@ -574,7 +580,7 @@ def main() -> int:
         return 1
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
-          f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · Pro iki aşama BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
+          f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · her dünya iki aşama, Pro BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
           f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
           f"hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")

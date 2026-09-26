@@ -378,11 +378,12 @@ struct SKKokKabuk: View {
     /// BİRİNCİ KADEME — itilmiş ekran varsa köke dönülür (h.50, değişmedi).
     ///
     /// İKİNCİ KADEME — kökteyken:
-    ///   · Pro (İKİ AŞAMA, A7 · sk-gezinme 2026-09-26): tepede değilse
-    ///     YALNIZ gerçek tepeye (`CryptoView` `sayfaTepesi`); tepedeyse
-    ///     coin döngüsü BTC→ETH→SOL. Classic tek basışta ikisini birlikte
-    ///     gönderir (`MainTabView`, dokunulmadı); coin değişimi grafiği
-    ///     yeniden çeker, yani Pro'nun yenilemesi budur.
+    ///   · HER dünya İKİ AŞAMALI (A7 · orkestra 2026-09-26): tepede değilse
+    ///     YALNIZ gerçek tepeye (`tepeye` kanalı; Pro'da `sayfaTepesi`);
+    ///     tepedeyse Pro'da coin döngüsü BTC→ETH→SOL, ötekilerde sayaç
+    ///     (yenile). Classic tek basışta ikisini birlikte gönderir
+    ///     (`MainTabView`, dokunulmadı); coin değişimi grafiği yeniden
+    ///     çeker, yani Pro'nun yenilemesi budur.
     ///   · Dünya değişiminden 0,4 sn içinde gelen ikinci dokunuş (A5):
     ///     yalnız tepeye + chrome; hiçbir dalda yenileme/coin yok.
     ///   · Öteki dört dünya: o dünyanın sayacı artar (`skTekrarBasis`).
@@ -411,21 +412,23 @@ struct SKKokKabuk: View {
                                   sayac: tekrarBasis[d, default: 0], frenlendi: false)
             return
         }
+        // İKİ AŞAMA, HER DÜNYADA (A7 + orkestra 2026-09-26 hükmü; Reader:
+        // "tekrar tıklayınca yukarı alma, YUKARIDAYKEN refresh atma"):
+        // tepede değilse YALNIZ tepeye (yenileme yok, fren yok, haptik yok);
+        // tepedeyse ikinci kademe (Pro: coin döngüsü BTC→ETH→SOL · ötekiler:
+        // sayaç → üst çubuk + kök yenilenir, 0,5 sn fren). Tepe bilgisi o
+        // dünyanın kendi kayma değeri (A1); kaydırması olmayan kökte 0.
+        if Self.tusKademesi(ofset: SKUstKayma.icin(d).ofset) == .tepeye {
+            tepeye[d, default: 0] += 1
+            if d.kendiTusu == .coinDongusu { router.proScrollToTopCounter += 1 }
+            Self.tekrarBasisProbu(d, kademe: "tepeye",
+                                  sayac: tekrarBasis[d, default: 0], frenlendi: false)
+            return
+        }
         switch d.kendiTusu {
         case .coinDongusu:
-            // İKİ AŞAMA (A7, Reader: "yukarı al, yukarıdayken yenile"):
-            // tepede değilse YALNIZ tepeye; tepedeyse coin döngüsü
-            // BTC→ETH→SOL. Tepe bilgisi Pro'nun kendi kayma değeri (A1).
-            switch Self.proKademe(ofset: SKUstKayma.icin(.pro).ofset) {
-            case .tepeye:
-                router.proScrollToTopCounter += 1
-                Self.tekrarBasisProbu(d, kademe: "tepeye",
-                                      sayac: tekrarBasis[d, default: 0], frenlendi: false)
-                return
-            case .coinDongusu:
-                router.proScrollToTopCounter += 1
-                router.proCoinCycleCounter += 1
-            }
+            router.proScrollToTopCounter += 1
+            router.proCoinCycleCounter += 1
         case .tepeYenile:
             guard Self.frenGecer(simdi: simdi, son: sonTekrarBasis[d]) else {
                 Self.tekrarBasisProbu(d, kademe: "tepeYenile",
@@ -452,12 +455,12 @@ struct SKKokKabuk: View {
         return simdi.timeIntervalSince(degisim) < ciftDokunusPenceresi
     }
 
-    /// Pro'nun ikinci kademesi (A7): tepede değilse yalnız kaydır.
-    enum SKProKademe { case tepeye, coinDongusu }
+    /// Kendi tuşunun kademesi (A7, her dünya): tepede değilse yalnız kaydır.
+    enum SKTusKademesi { case tepeye, ikinciKademe }
 
     /// Saf karar — `sk_kabuk_sozlesme_guard` Y4g ve mutasyon sınavı okur.
-    static func proKademe(ofset: CGFloat) -> SKProKademe {
-        ofset > SKUstKayma.tepePayi ? .tepeye : .coinDongusu
+    static func tusKademesi(ofset: CGFloat) -> SKTusKademesi {
+        ofset > SKUstKayma.tepePayi ? .tepeye : .ikinciKademe
     }
 
     /// 🔴 FREN (Reader 2026-09-24): aynı dünyanın tuşuna `tekrarBasisFreni`
