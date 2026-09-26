@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-26 · TF 2007 YÜKLENDİ (sk @ `ed0b18d5` = sk-gezinme)
+- Reader'ın TF 2006 gezinme bildirimi (sekme geçişinde tepe, tekrar basış geometrisi, fazla katman) düzeltildi: dünya başına üst kayma, Pro gerçek tepe işareti, dünya girişi tepeden, çift dokunuş penceresi, her kaydırılabilir dünyada iki aşama (kaydırılmışsa tepe, tepedeyse yenile/coin), SK'de tek başlık (HeaderView yok), tur tekrar düğmesi çekmecede, yatay yayın yutuluyor. Orkestra elle doğruladı (ORKESTRA 19:3x). Orkestra yükledi (izin kuralı): 348 nöbet · ARCHIVE/EXPORT SUCCEEDED · SKAPIBase=http://192.168.1.101:3000 · Upload succeeded. Açık: cihaz FPS/hitch (perf_sample), push/pop tek kapsül karesi, yapışkan şerit (M1-E).
+
 ## 2026-09-24 · M1-C · UYANIŞ (dal `sk-m1c`, worktree `../IOS-m1c`; `sk`ye birleştirme Reader'da)
 
 > Reader "ilerle" dedi (orkestra çipi, 2026-09-24). Aynı anda `sk`de başka
