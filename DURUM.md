@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-26 · TF 2006 YÜKLENDİ (sk @ `54187fdf` = sk-akici `2271349b` + strike ⓘ aynası)
+- Reader'ın TF 2005 dört kusuru düzeltildi (üst: saat şeridi camı kalktı · 5 dünya 5 sekme rengi · kaynak izi ana iş parçacığından indi · kaydırma karesinde gövde yaprağa indi). Orkestra doğruladı: 348 nöbet (sk-akici ve sk), simülatörde elle 4/4. Reader Terminal.app'ten yükledi (auto mode yüklemeyi reddetti): ARCHIVE/EXPORT SUCCEEDED · SKAPIBase=http://192.168.1.101:3000 · Upload succeeded. ASC: 2006 VALID · internal IN_BETA_TESTING.
+- **Açık kapı:** cihaz hitch/FPS ÖLÇÜLMEDİ → Reader 2006'da FPS sayacı açık SK Pro 90 sn + Classic Pro 90 sn; `perf_sample` yerel DB'ye düşer, `Server: PROD_OK=1 npx tsx scripts/perf-taban-oku.ts` (yerel DB'yi okur; ad yanıltıcı) ile KAPI-1 (min ≥ 110 fps · hitch ≤ 5 ms/s).
+
 ## 2026-09-26 · SK AKICILIK — Reader'ın TF 2005 dört kusuru ölçüldü ve düzeltildi (dal `sk-akici`, worktree `../IOS-akici`, Fable 5.1 · High; `sk`ye birleşme ve TF orkestrada)
 
 > Reader (TF 2005, iPhone): (1) kaydırma "donar gibi" · (2) kaydırınca saatin altında içeriksiz koyu şerit · (3) alt çubukta her sekme aynı renk · (4) kaynak izi yavaş. "Classic'teki gibi olacak." Classic'e dokunulmadı: `MainTabView.swift` diff **0**.
