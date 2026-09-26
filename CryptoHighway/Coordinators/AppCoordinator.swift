@@ -630,12 +630,12 @@ final class AppCoordinator: Coordinator {
             // (yarıda kesilirse Classic'te açılmasın); cevaplıysa korunur.
             let yanitliydi = SKUyanisKaydi.basla()
             let akis = SKUyanisAkisi(baslangic: SKUyanisProbu.baslangic ?? .intro,
-                                     basladigindaYanitliydi: yanitliydi) { [weak self] cikis in
+                                     basladigindaYanitliydi: yanitliydi) { [weak self] varis in
                 self?.uyanisHost = nil
                 // Plan §0.3: "Open the terminal → Fun › Terminal". SK'de kabuk durumu
-                // Terminal çipini seçer; Classic'te (seçim korunur) aynı söz Classic'in
-                // Terminal ekranına gider — düğme ne diyorsa oraya.
-                self?.classicTerminalIstegi = (cikis == .secimiKoru && SKKabukSecimi.ortak.mod == .classic)
+                // Fun › Terminal'i seçti (`SKUyanisKaydi.tamamla`); Classic'te (seçim
+                // korunur) aynı söz Classic'in Terminal ekranına gider — düğme ne diyorsa oraya.
+                self?.classicTerminalIstegi = (varis == .classicTerminal)
                 self?.startMainFlow()
             }
             hosting = UIHostingController(rootView: ortakOrtam(SKUyanisRoot(akis: akis), router: router,

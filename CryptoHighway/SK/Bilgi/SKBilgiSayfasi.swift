@@ -272,7 +272,9 @@ struct SKBilgiSayfasi: View {
                 .foregroundStyle(Color.inkOnAccent)
                 .skTekSatir()
                 .frame(maxWidth: .infinity)
-                .frame(height: normalize(44))
+                // 44 MUTLAK (HIG): `normalize(44)` 402 pt'te 41'e iniyordu ve uyanışın
+                // 44'lük düğmeleriyle (BAĞLA · TERMİNALİ AÇ) boyu tutmuyordu (orkestra 11).
+                .frame(minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
                         .fill(Color.brandCyan)

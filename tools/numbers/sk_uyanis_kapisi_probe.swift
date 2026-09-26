@@ -64,6 +64,16 @@ struct UyanisKapisiProbe {
         iddia(SKUyanisKapiKurali.cikis(basladigindaYanitliydi: false) == .skTerminal,
               "h.46a kabuk sorusunu hiç cevaplamamış → SK › Fun › Terminal")
 
+        // ── 2b · VARIŞ (plan §0.3 "Open the terminal → Fun › Terminal") ──
+        iddia(SKUyanisKapiKurali.varis(cikis: .secimiKoru, classic: true) == .classicTerminal,
+              "korunan Classic seçimi → Classic'in Terminal'i")
+        iddia(SKUyanisKapiKurali.varis(cikis: .secimiKoru, classic: false) == .skFunTerminal,
+              "korunan SK seçimi (pil Ranked'de olsa da) → Fun › Terminal (orkestra denetimi 13)")
+        iddia(SKUyanisKapiKurali.varis(cikis: .skTerminal, classic: false) == .skFunTerminal,
+              "cevapsız oyuncu SK'ye yazıldı → Fun › Terminal")
+        iddia(SKUyanisKapiKurali.varis(cikis: .skTerminal, classic: true) == .skFunTerminal,
+              "SK yazılan çıkış Classic'e inmez (kabuk SK yazıldı)")
+
         // ── 3 · TAM TABLO (32 girdi) ─────────────────────────────────────
         var satir = 0, tutmayan: [String] = []
         let b = [false, true]

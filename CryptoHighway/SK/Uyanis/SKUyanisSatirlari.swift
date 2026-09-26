@@ -129,12 +129,13 @@ struct SKUyanisIstemi: View {
 
 struct SKUyanisAISatiri: View {
     let uyanikBaslangic: Date
+    /// Cümle akışta `awake`e girerken BİR KEZ seçilir (canlı · çevrimdışı ·
+    /// bağlanıyor — `SKUyanisAkisi.aiCumleAnahtari`); her şey gerçek: besleme
+    /// OFFLINE ise satır "piyasa canlı" demez, ama yazım ortasında da atlamaz.
+    let anahtar: String
 
     var body: some View {
-        // Her şey gerçek: besleme OFFLINE ise satır "piyasa canlı" demez.
-        SKBeslemeOkuyucu { durum, _ in
-            govde(SKUyanisMetin.t(durum == .canli ? "uyanis.ai" : "uyanis.ai.cevrimdisi"))
-        }
+        govde(SKUyanisMetin.t(anahtar))
     }
 
     private func govde(_ metin: String) -> some View {

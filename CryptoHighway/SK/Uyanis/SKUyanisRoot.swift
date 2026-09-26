@@ -42,10 +42,18 @@ struct SKUyanisRoot: View {
                 .environment(\.skBilgiAc, { bilgiIstegi = $0 })
                 // ⓘ açıkken akışın zamanlayıcıları durur (KARAR 10; SKUyanisAkisi.bilgiAcik).
                 .onChange(of: bilgiIstegi) { _, yeni in akis.bilgiDurumu(acik: yeni != nil) }
-            SKBilgiSayfasi(istek: $bilgiIstegi)
             // Kutlama tuvali (M1-C4) — dokunmayı yutmaz, havuz boşken kare yok.
+            // ⓘ sayfasının ALTINDA: kıvılcım sayfanın önünde uçmaz (orkestra denetimi 1).
             SKParcacikKatmani(havuz: .ortak)
+            SKBilgiSayfasi(istek: $bilgiIstegi)
+            // KAYNAK İZİ balon katmanı — ⓘ sayfasının da üstünde (SKKokKabuk ile aynı
+            // sıra): sayfadaki kodların balonu sayfanın önünde açılır.
+            SKIzBalonKatmani(sahne: SKIzBalonu.kokSahnesi)
+                .environment(\.skBilgiAc, { bilgiIstegi = $0 })
         }
+        // Sahne: bu kökün altındaki her `SKIzKodu` çizilir (orkestra denetimi 5:
+        // uyanışta "KAYNAK İZİ" başlığı kodsuz kalıyordu — kök sahne vermiyordu).
+        .environment(\.skIzSahnesi, SKIzBalonu.kokSahnesi)
         .overlay { SKUyanisDisclaimerKatmani(akis: akis) }
     }
 }
@@ -92,8 +100,11 @@ private struct SKUyanisSahnesi: View {
                                    nabizAni: akis.klavyeNabzi,
                                    disFlas: akis.klavyeFlasi)
                         .overlay(alignment: .bottomTrailing) {
+                            // Kasanın İÇİNDE: daire alt çerçeve çizgisini kesmesin
+                            // (orkestra denetimi 11; ölçüldü `c5g-awake`: daire çizginin üstündeydi).
                             SKBilgiDugmesi(kimlik: "landing.keyboard")
                                 .frame(height: RDLOlcu.bilgiCapi)
+                                .padding(normalize(6))
                         }
                         .opacity(akis.klavyeGorunur ? 1 : 0)
                         .animation(.easeInOut(duration: Double(SKUyanisAkisi.klavyeBelirmeMs) / 1000),
@@ -108,7 +119,7 @@ private struct SKUyanisSahnesi: View {
                         SKUyanisIstemi()
                     }
                     if akis.vurus == .awake, let bas = akis.uyanikBaslangic {
-                        SKUyanisAISatiri(uyanikBaslangic: bas)
+                        SKUyanisAISatiri(uyanikBaslangic: bas, anahtar: akis.aiCumleAnahtari)
                     }
                     if akis.vurus == .strikeOffer {
                         SKUyanisStrikeTeklifi(akis: akis)
@@ -193,6 +204,29 @@ enum SKBeslemeDurumu: Equatable {
             return SKBeslemeTazeligi.bayat(yasMs: yas) ? .cevrimdisi : .canli
         case .connecting: return .baglaniyor
         case .disconnected, .closing, .failed: return .cevrimdisi
+        }
+    }
+
+    /// Beslemenin ŞU ANKİ hâli — `SKBeslemeOkuyucu`nun okuduğu aynı üç girdi,
+    /// tek seferlik (akış `awake`e girerken SK·AI cümlesini bununla seçer).
+    @MainActor
+    static func simdiki() -> SKBeslemeDurumu {
+        let f = PriceStore.shared
+        let btc = f.tickers["BTC"] ?? f.tickers["BTCUSDT"]
+        return hesapla(adresVar: APIConfig.adres != nil,
+                       soket: RealTimeCenter.shared.service.statePublisher.value,
+                       btcGeldi: btc != nil,
+                       sonMesajYasiMs: SKBeslemeSaati.ortak.yasMs(simdi: CACurrentMediaTime()))
+    }
+
+    /// SK·AI satırının bu hâldeki cümlesi — şeritle AYNI iddia (canlı ·
+    /// çevrimdışı · bağlanıyor); "Connecting" yazan şeridin yanında AI
+    /// "offline" demez (orkestra denetimi 8).
+    var aiCumleAnahtari: String {
+        switch self {
+        case .canli: return "uyanis.ai"
+        case .cevrimdisi: return "uyanis.ai.cevrimdisi"
+        case .baglaniyor: return "uyanis.ai.baglaniyor"
         }
     }
 }

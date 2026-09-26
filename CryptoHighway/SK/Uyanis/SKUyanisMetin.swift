@@ -146,7 +146,8 @@ enum SKUyanisMetin {
         "uyanis.arcade.terminal": "Open the terminal",
         "uyanis.arcade.sonraki": "Next round",
         "uyanis.arcade.kapali": "Arcade rounds aren't open on this server yet.",
-        "uyanis.arcade.kapali.alt": "The terminal is. Your first strike and gold are on your account.",
+        "uyanis.arcade.kapali.alt": "Your first strike and its gold are on your account.",
+        "uyanis.arcade.kapali.alt.goldsuz": "Your first strike is on your account.",
         "uyanis.arcade.bekliyor": "Waiting for the server's round…",
         "uyanis.arcade.void": "No price at the close — the round is void, stake returned.",
         "uyanis.arcade.hata.kilit": "The round is already locked.",
@@ -154,6 +155,7 @@ enum SKUyanisMetin {
         "uyanis.arcade.hata.gold": "Not enough gold for the entry.",
         "uyanis.arcade.hata.bakiye": "Not enough virtual dollars.",
         "uyanis.ai.cevrimdisi": "I've been asleep since 2009. The market is offline right now. Wait with me.",
+        "uyanis.ai.baglaniyor": "I've been asleep since 2009. The market is connecting. Hold on with me.",
     ]
 
     static func t(_ key: String) -> String {

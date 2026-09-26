@@ -16,9 +16,10 @@
 //  işareti için ayrı yol YOK (App Store'da 0 oyuncu): bitirmemiş her hesap
 //  uyanışı bir kez görür.
 //
-//  ═══ ÇIKIŞ (h.46a) ════════════════════════════════════════════════════════
+//  ═══ ÇIKIŞ (h.46a) + VARIŞ (plan §0.3) ════════════════════════════════════
 //  Seçim ezilmez. Kabuk sorusunu cevaplamış oyuncu (Classic'teyse Classic)
-//  seçtiği kabuğa döner; hiç cevaplamamış oyuncu SK'ye geçer, Fun › Terminal.
+//  seçtiği kabuğa döner; hiç cevaplamamış oyuncu SK'ye geçer. Varış düğmenin
+//  dediği yer: SK'de Fun › Terminal, Classic'te Classic'in Terminal'i.
 //  Cevapsız oyuncunun seçimi uyanış BAŞLARKEN SK yazılır: uyanış yarıda
 //  kesilir ve oyuncu bir yoldan kabuğa düşerse varsayılan Classic'te
 //  açılmasın (denetçi uyarısı, 2026-09-24).
@@ -86,24 +87,28 @@ enum SKUyanisKaydi {
     }
 
     /// "Open the terminal" — uyanışın TEK çıkışı (not §3). Sıra: bitiş
-    /// kaydı (cihaz + hesap) → h.46a çıkışı.
+    /// kaydı (cihaz + hesap) → h.46a kabuk çıkışı → varış.
     @discardableResult
-    static func tamamla(basladigindaYanitliydi: Bool) -> SKUyanisCikis {
+    static func tamamla(basladigindaYanitliydi: Bool) -> SKUyanisVaris {
         UserDefaults.standard.set(true, forKey: SKUyanisKapisi.anahtar)
         SKUyanisHesapKaydi.tamamlaYaz()
         let cikis = SKUyanisKapiKurali.cikis(basladigindaYanitliydi: basladigindaYanitliydi)
         switch cikis {
         case .skTerminal:
             SKKabukKarti.yanitla(.sk)
-            SKKabukDurumu.ortak.sec(.terminal, "fun")
             // Plan Ek B iOS-A: karşılama turu SK kohortunda tetiklenmez. Tur
             // kodda kalır (eksiltme yok); yalnız bu oyuncu için bekleyen iş söner.
             UserDefaults.standard.set(false, forKey: "welcomeCarouselPending")
         case .secimiKoru:
             break
         }
+        // Varış: kabuk yukarıda korundu; pil bir KONUMDUR — SK'de "Open the
+        // terminal" Fun › Terminal'e iner (plan §0.3), pil Ranked'de kalmış olsa
+        // da (orkestra denetimi 13). Classic'te Classic'in Terminal'i (coordinator).
+        let varis = SKUyanisKapiKurali.varis(cikis: cikis, classic: SKKabukSecimi.ortak.mod == .classic)
+        if varis == .skFunTerminal { SKKabukDurumu.ortak.sec(.terminal, "fun") }
         SKUyanisProbu.tuketildi = true
-        return cikis
+        return varis
     }
 }
 

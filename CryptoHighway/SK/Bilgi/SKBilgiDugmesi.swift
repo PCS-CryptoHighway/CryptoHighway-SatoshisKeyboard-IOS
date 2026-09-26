@@ -75,6 +75,10 @@ enum SKBilgiGorunurlugu {
 struct SKBilgiDugmesi: View {
     let kimlik: String
     var canli: [SKCanliDeger] = []
+    /// 44'lük dokunma alanının DİKEY kayması (pt); glif yerinden oynamaz.
+    /// Yalnız iki ⓘ'nin alanı çakışınca (uyanış gold çipi ↔ fiyat satırı,
+    /// orkestra denetimi 9). Sıfır = alan glifin ortasında (varsayılan).
+    var dokunmaKaymasi: CGFloat = 0
 
     @Environment(\.skBilgiAc) private var ac
 
@@ -97,7 +101,7 @@ struct SKBilgiDugmesi: View {
                     //   alan 44 (`hedef_alani_guard`ın kendi eşiği). Daire
                     //   büyümez; çevresindeki boşluk dokunulur olur.
                     .frame(width: normalize(44), height: normalize(44))
-                    .contentShape(Rectangle())
+                    .contentShape(Rectangle().offset(y: dokunmaKaymasi))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(AppLocale.t("sk.bilgi.ac", value: "What is this?"))

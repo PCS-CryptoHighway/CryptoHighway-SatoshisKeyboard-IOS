@@ -812,6 +812,10 @@ yazıyorum). Binance WS bağlı, tikler akıyor. Bu oturum kapanınca süreç d�
 
 Nöbet ilk koşuda 2 kırmızı (`dinamik_tip`: sabit punto → `interOlcekli` · `kok_gozlem`: kök `akis.bilgiAcik` okuyordu → metot çağrısı), düzeltildi → **✅ 352 NÖBET, KIRMIZI YOK**. Debug + Release (SK-m1c) `** BUILD SUCCEEDED **`. Chrome dosyaları 0 satır. Araç notu: `simctl io screenshot` var olan dosyanın üstüne yazmaz (önce sil) · zsh fonksiyonunda `$2` sözcüklere ayrılmaz (`${=2}`) — ilk tur 8 kare bu yüzden Classic'i çekmişti, fark edildi, yeniden çekildi.
 
+### C5h · ORKESTRA DENETİMİ 2 (2026-09-26, `sk-m1c` @ c5c26c1e → …) — KOŞUYOR
+
+Adım 1 (bu commit): madde 1·2 (zamanlayıcı `SKUyanisZamanlayici`: tek uyku, `ContinuousClock`, ⓘ açıkken sonuç gösterimi bekler, parçacık sayfanın altında) · 5 (uyanış kökü `skIzSahnesi` + balon katmanı) · 6 (cüzdan sheet'inin kendi ⓘ sayfası) · 7 (renk yuvarlanmıştan; `SKStrikeBicim` kendi dosyasında) · 8 (SK·AI cümlesi vuruş başında bir kez; BAĞLANIYOR cümlesi) · 9 (çip çerçevesi `rdlSoluk`; ⓘ dokunma alanı 16 pt yukarı) · 10 (çerçeveler gözlenir; GOLD satırı yoksa 0) · 11 (connect alt alta, ŞİMDİ KAPAT `.dugme`, TAMAM 44, klavye ⓘ içeride, arcade kapalı kartı yalnız doğru satır, Apple beyaz) · 13 (varış `SKUyanisKapiKurali.varis`: SK'de Fun › Terminal) · 14 (iki yeni nöbet: `sk_strike_bicim_guard` 24 iddia · `sk_uyanis_zamanlayici_guard` 10 iddia; kapı probe'una varış iddiaları; taban 352 → 354) · 4'ün iOS yarısı (ayna Server-m1c `c12c9b2c`'den, `ayna.py` köprüyü okur). Tablo ve kareler sonraki commit'te.
+
 ### DEVİR — C5 sonrası (2026-09-26, `sk-m1c`; öncesi › "DEVİR — C4d + U2 sonrası")
 
 **Bu oturum kapandı.** C5-0 birleşim · C5a ⓘ costs · C5b ısı/nabız + A3 · C5c connect/

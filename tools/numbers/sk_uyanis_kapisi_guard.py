@@ -34,12 +34,15 @@ oyuncunun kabuk seçimini ezmez.
      true` ise "Open the terminal" bir görünümden gerçekten çağrılıyor
      (`terminaliAc()` akış dosyası dışında). Çıkışsız yayın = yeni oyuncu
      sahnede hapis.
-  U8 SEÇİM EZİLMEZ (h.46a) — `SKUyanisKaydi.tamamla` kabuğu
-     (`SKKabukKarti.yanitla(` · `SKKabukDurumu.ortak.sec(`) YALNIZ
-     `case .skTerminal:` dalında değiştirir; dal `SKUyanisKapiKurali.cikis(`
-     ile seçilir; `basla()` cevapsız oyuncunun seçimini `!yanitliydi`
-     koşulu altında yazar ve coordinator onun sonucunu akışa verir. Kural
-     tablosunun kendisi U4'te (tekrar izleyen Classic oyuncusu → seçim korunur).
+  U8 SEÇİM EZİLMEZ (h.46a) — `SKUyanisKaydi.tamamla` KABUĞU
+     (`SKKabukKarti.yanitla(`) YALNIZ `case .skTerminal:` dalında değiştirir;
+     dal `SKUyanisKapiKurali.cikis(` ile seçilir; PİL (`SKKabukDurumu.ortak.sec(`)
+     tek yerde ve yalnız `varis == .skFunTerminal` kapısıyla Fun › Terminal'e
+     alınır (plan §0.3 "Open the terminal → Fun › Terminal"; orkestra denetimi
+     13, 2026-09-26: pil Ranked'de kalınca Ranked Terminal'e iniyordu). `basla()`
+     cevapsız oyuncunun seçimini `!yanitliydi` koşulu altında yazar ve
+     coordinator onun sonucunu akışa verir. Kural tablosu U4'te (tekrar izleyen
+     Classic oyuncusu → kabuk korunur, varış Classic Terminal; SK → Fun › Terminal).
   U7 PROBE YALNIZ DEBUG — `"-skBeat"` / `"-skTus"` / eşiğin `"-skEsik"` ·
      `"-skEsikAdim"` (h.53) argüman dizeleri yalnız
      `#if DEBUG` dalının İÇİNDE geçer (`#else` dalı sayılmaz).
@@ -171,9 +174,16 @@ def main() -> int:
     if "SKUyanisKapiKurali.cikis(" not in tam or not dal:
         u8.append("`tamamla` çıkışı `SKUyanisKapiKurali.cikis(` dalıyla seçmiyor")
     else:
-        for c in ("SKKabukKarti.yanitla(", "SKKabukDurumu.ortak.sec("):
-            if tam.count(c) != dal.group(1).count(c) or dal.group(1).count(c) != 1:
-                u8.append(f"`{c}` `.skTerminal` dalı dışında da (ya da hiç) çağrılıyor — seçim ezilir")
+        c = "SKKabukKarti.yanitla("
+        if tam.count(c) != dal.group(1).count(c) or dal.group(1).count(c) != 1:
+            u8.append(f"`{c}` `.skTerminal` dalı dışında da (ya da hiç) çağrılıyor — kabuk seçimi ezilir")
+        # Pil = varış: tek çağrı, yalnız `varis == .skFunTerminal` kapısının içinde.
+        if tam.count("SKKabukDurumu.ortak.sec(") != 1 or not re.search(
+                r"if varis == \.skFunTerminal \{ SKKabukDurumu\.ortak\.sec\(\.terminal, \"fun\"\) \}", tam):
+            u8.append("`SKKabukDurumu.ortak.sec(.terminal, \"fun\")` tek yerde ve `varis == .skFunTerminal` "
+                      "kapısıyla çağrılmıyor — varış Fun › Terminal değil")
+        if "SKUyanisKapiKurali.varis(cikis:" not in tam:
+            u8.append("`tamamla` varışı `SKUyanisKapiKurali.varis(cikis:` ile seçmiyor")
     bas = kapi_t[kapi_t.find("func basla()"):]
     bas = bas[:bas.find("\n    }\n")]
     if not re.search(r"if !yanitliydi[^{]*\{\s*SKKabukKarti\.yanitla\(\.sk\)", bas) \

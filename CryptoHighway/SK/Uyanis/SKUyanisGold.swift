@@ -33,8 +33,12 @@ final class SKUyanisGoldDeposu {
     private(set) var gold: Int?
     /// Son artış (uçan gold'un yazısı). Sayaç yerine ulaşınca sıfırlanır.
     private(set) var ucan: Int?
-    /// Sayacın KÜRESEL çerçevesi — uçan gold buraya iner.
-    @ObservationIgnored var sayacCercevesi: CGRect = .zero
+    /// Sayacın KÜRESEL çerçevesi — uçan gold buraya iner. GÖZLENİR: çip ilk
+    /// gold'la (0→N) yeni doğar, çerçevesi ancak yerleşimden sonra bilinir;
+    /// uçuş yaprağı o an yeniden değerlendirilmeli (orkestra denetimi 10:
+    /// `@ObservationIgnored` iken ilk uçuş tesadüfi yeniden çizime bağlıydı).
+    /// Yerleşimde bir kez yazılır (`onGeometryChange` yalnız değişince çağırır).
+    var sayacCercevesi: CGRect = .zero
 
     @ObservationIgnored private var abonelik: AnyCancellable?
 
@@ -48,13 +52,14 @@ final class SKUyanisGoldDeposu {
             .sink { _ in
                 // Sessiz: sayaç çizilmez; bilmediğini söylemek uydurmaktan iyidir.
             } receiveValue: { [weak self] item in
-                guard let self, let item else { return }
-                let yeni = item.availableQuantity
+                guard let self else { return }
+                // Sunucu cevap verdi, GOLD satırı yok ⇒ 0 (gerçek; uydurma değil).
+                // Hata yolu `receiveCompletion`da: orada `gold` nil kalır. Böylece
+                // ilk strike'ın gold'u (0→N) da fark olarak uçar (orkestra denetimi 10).
+                let yeni = item?.availableQuantity ?? 0
                 if let eski = self.gold, yeni > eski { self.ucan = yeni - eski }
                 self.gold = yeni
-                #if DEBUG
-                print("[skGold] bakiye=\(yeni)")
-                #endif
+                SKUyanisGunluk.yaz("[skGold] bakiye=\(yeni) uçan=\(String(describing: self.ucan))")
             }
     }
 
@@ -66,9 +71,15 @@ final class SKUyanisGoldDeposu {
 
 /// Prototip `data-gold-counter` (`Landing.tsx`): şeridin altında sağda, çerçeveli
 /// çip — "N gold ⓘ", yalnız `gold > 0`. Rol: SATIR METNİ (üst çubuğun gold çipiyle
-/// aynı: sayı + birim, ana metin rengi); çerçeve vurgu %60 (`border-amber-dim`).
+/// aynı: sayı + birim, ana metin rengi); çerçeve `border-amber-dim` = kökün
+/// köprüsünde `rdlSoluk` (SKUyanisRoot başlığı; orkestra denetimi 9).
 struct SKUyanisGoldSayaci: View {
     let depo: SKUyanisGoldDeposu
+    /// ⓘ dokunma alanının yukarı kayması (pt). Hesap: çip ⓘ merkezi ≈ 44 pt
+    /// (şerit altı 32 + çip yarısı 12), fiyat ⓘ merkezi ≈ 80 pt (şerit 30 +
+    /// içerik 32 + satır yarısı 18); 44'lük alanlar 22..66 ↔ 58..102 = 8–12 pt
+    /// çakışma. 16 pt kayınca 6..50 ↔ 58..102: 8 pt boşluk.
+    static let bilgiDokunmaKaymasi: CGFloat = 16
 
     var body: some View {
         if let g = depo.gold, g > 0 {
@@ -83,12 +94,17 @@ struct SKUyanisGoldSayaci: View {
                 .rdlYazi(.satirMetni)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlMetin)
-                SKBilgiDugmesi(kimlik: "bar.gold").frame(height: RDLOlcu.bilgiCapi)
+                // Dokunma alanı YUKARI kayar: çipin ⓘ'si ile hemen altındaki fiyat
+                // satırının ⓘ'si aynı sağ kenarda, 44'lük alanları ~12 pt çakışıyordu
+                // (orkestra denetimi 9). Glif yerinde; alan çipin üstüne taşar
+                // (şeridin ⓘ'si ortada, çakışmaz).
+                SKBilgiDugmesi(kimlik: "bar.gold", dokunmaKaymasi: -Self.bilgiDokunmaKaymasi)
+                    .frame(height: RDLOlcu.bilgiCapi)
             }
             .padding(.horizontal, normalize(8))
             .padding(.vertical, normalize(4))
             .background(Color.rdlKart.opacity(0.9), in: RoundedRectangle(cornerRadius: normalize(2)))
-            .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVurgu.opacity(0.6), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlSoluk, lineWidth: 1))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { depo.sayacCercevesi = $0 }
             .accessibilityElement(children: .combine)
         }

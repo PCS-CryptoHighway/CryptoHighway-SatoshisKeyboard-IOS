@@ -28,52 +28,8 @@
 
 import SwiftUI
 
-// MARK: - Biçim (prototip `core/format.ts`: bütün sayılar en-US)
-
-enum SKStrikeBicim {
-    private static let eksi = "\u{2212}"
-
-    /// Mutlak değer, `$` + binlik + iki ondalık — fiyat satırının biçimi
-    /// (`SKUyanisFiyat`, tek yer; `dolar_isareti_guard`).
-    static func usdMetin(_ n: Double) -> String { SKUyanisFiyat.metin(abs(n)) }
-
-    /// Basamağa yuvarlanmış değer: "−$0.00" (negatif sıfır) doğmaz.
-    private static func yuvarla(_ n: Double, basamak: Int) -> Double {
-        let k = pow(10.0, Double(basamak))
-        let y = (n * k).rounded() / k
-        return y == 0 ? 0 : y
-    }
-
-    /// `fmtUsd`: eksi işaretli, artı işaretsiz.
-    static func dolar(_ n: Double) -> String {
-        let y = yuvarla(n, basamak: 2)
-        return y < 0 ? eksi + usdMetin(y) : usdMetin(y)
-    }
-
-    /// `fmtSignedUsd`.
-    static func isaretliDolar(_ n: Double) -> String {
-        let y = yuvarla(n, basamak: 2)
-        return y > 0 ? "+" + usdMetin(y) : (y < 0 ? eksi + usdMetin(y) : usdMetin(y))
-    }
-
-    /// `fmtPct(n, 2)`.
-    static func yuzde(_ n: Double, basamak: Int = 2) -> String {
-        let y = yuvarla(n, basamak: basamak)
-        let s = String(format: "%.\(basamak)f%%", abs(y))
-        return y > 0 ? "+" + s : (y < 0 ? eksi + s : s)
-    }
-
-    /// `fmtLeverage`: "5.0x".
-    static func kaldirac(_ x: Double) -> String { String(format: "%.1fx", x) }
-
-    /// Taban puan → "0.1%".
-    static func bps(_ b: Int) -> String {
-        var s = String(format: "%.2f", Double(b) / 100)
-        while s.hasSuffix("0") { s.removeLast() }
-        if s.hasSuffix(".") { s.removeLast() }
-        return s + "%"
-    }
-}
+// Biçim (`SKStrikeBicim`) kendi dosyasında: arayüzsüz, `swiftc` ile sınanır
+// (`tools/numbers/sk_strike_bicim_guard.py` yuvarlama tablosu).
 
 /// Kazanç/zarar/düz rengi — prototipte sonuç ve PnL aynı üçlüyü okur.
 /// ⓘ `strike.costs` sayfasının LIVE VALUES satırları — sayı yalnız sunucudan.
@@ -88,9 +44,13 @@ enum SKStrikeMaliyetBilgisi {
     }
 }
 
-private func skPnlRengi(_ n: Double?) -> Color {
+/// Kazanç/zarar/düz rengi — YUVARLANMIŞ değerden (metinle aynı basamak):
+/// "$0.00" yazan bir değer ham −0,004 diye kırmızı çizilmez (orkestra
+/// denetimi 7). Yuvarlanmış sıfır = nötr (ana metin rengi).
+private func skPnlRengi(_ n: Double?, basamak: Int = 2) -> Color {
     guard let n else { return .rdlSoluk }
-    return n >= 0 ? .rdlVeri : .rdlZarar
+    let y = SKStrikeBicim.yuvarla(n, basamak: basamak)
+    return y > 0 ? .rdlVeri : (y < 0 ? .rdlZarar : .rdlMetin)
 }
 
 // MARK: - STRIKE-LIVE
@@ -220,8 +180,10 @@ private struct SKStrikeCanliKart: View {
                     akis.strikeKapat()
                 } label: {
                     // Yoldaki kapanış NEDENİYLE yazılır; ikinci basış akışta yok sayılır.
+                    // Rol: sessiz düğme (`.dugme` + soluk) — connect'in "Not now"u ile
+                    // AYNI rol (orkestra denetimi 11: biri etiket, biri düğmeydi).
                     Text(SKUyanisMetin.t(akis.kapaniyor ? "uyanis.strike.kapaniyor" : "uyanis.strike.kapat"))
-                        .rdlYazi(.etiket)
+                        .rdlYazi(.dugme)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlSoluk)
                         .frame(minHeight: 44)
@@ -297,7 +259,8 @@ struct SKUyanisStrikeSonucKarti: View {
 
     var body: some View {
         let won = sonuc.won == true
-        let duz = sonuc.sonuclandi && abs(sonuc.pnlNet ?? 0) < 0.005
+        // Düz = METİNDE sıfır (yuvarlanmış); −0,005 "−$0.01" yazar ve düz değildir.
+        let duz = sonuc.sonuclandi && SKStrikeBicim.yuvarla(sonuc.pnlNet ?? 0, basamak: 2) == 0
         let cerceve: Color = !sonuc.sonuclandi ? .rdlCizgi : (won ? .rdlVeri : (duz ? .rdlVurgu : .rdlZarar))
         let long = sonuc.side == SKStrikeTarafi.long.rawValue
         VStack(spacing: normalize(8)) {

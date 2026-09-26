@@ -38,7 +38,23 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 HEDEF = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik"
 MANIFEST = HEDEF / "AYNA.json"
-KAYNAK = KOK.parent / "Server" / "src" / "content" / "sk" / "info"
+KOPRU = KOK / "tools" / "ortak" / "sunucu_koprusu.sh"
+
+
+def sunucu_koku() -> Path:
+    """Sunucu deposunun kökü — köprünün `--yol` kipi (tek kural, tek yer):
+    paralel sunucu dalında `SK_SUNUCU_WORKTREE=<kardeş klasör>`; yoksa `Server`.
+    (2026-09-26: `Server` sabitti; `Server-m1c`deki içerik düzeltmesi aynaya
+    alınamıyor, nöbet ana klasöre bakıyordu.) Köprü düşerse eski sabit."""
+    import subprocess
+    if KOPRU.is_file():
+        r = subprocess.run(["bash", str(KOPRU), "--yol"], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return Path(r.stdout.strip())
+    return KOK.parent / "Server"
+
+
+KAYNAK = sunucu_koku() / "src" / "content" / "sk" / "info"
 
 YERLI_ONEK = "kabuk."
 EN_AZ_SAYFA = 150          # katalog bir turda yarılanırsa nöbet görsün

@@ -109,7 +109,10 @@ final class SKUyanisAkisi {
     /// identity vuruşuna girilen an — glitch ve SK·AI saati buradan akar.
     private(set) var kimlikBaslangic: Date?
     /// Sonuç kartındaki "+N gold" rozetinin küresel çerçevesi (uçan gold kalkışı).
-    @ObservationIgnored var goldRozetCercevesi: CGRect = .zero
+    /// GÖZLENİR (`@ObservationIgnored` değil): uçuş yaprağı çerçeve gelince
+    /// yeniden değerlendirilsin — ilk gold (0→N) tesadüfi çizime bağlı kalmasın
+    /// (orkestra denetimi 10). Yerleşimde bir kez yazılır, her karede değil.
+    var goldRozetCercevesi: CGRect = .zero
 
     // MARK: Arcade (M1-C5d) — tur, giriş ve uzlaşma SUNUCUDAN
 
@@ -130,6 +133,11 @@ final class SKUyanisAkisi {
     @ObservationIgnored private var arcadeGorevi: Task<Void, Never>?
     @ObservationIgnored private var arcadeSonNabiz = -1
 
+    /// SK·AI satırının cümlesi — `awake`e girerken beslemenin o anki hâline göre
+    /// BİR KEZ seçilir (canlı · çevrimdışı · bağlanıyor); tık ve teklif süresi bu
+    /// cümlenin harf sayısından. Yazım sırasında besleme değişse cümle ATLAMAZ
+    /// (orkestra denetimi 8, 2026-09-26).
+    private(set) var aiCumleAnahtari = "uyanis.ai"
     /// Klavye ısısı (prototip `setHeat(pnlPct / 0.8)`): kârda parlar, zararda söner.
     private(set) var klavyeIsisi: Double = 0
     /// Klavye nabzı (prototip `pulse()`): strike başlarken bütün klavye flaşlar.
@@ -143,8 +151,16 @@ final class SKUyanisAkisi {
     @ObservationIgnored private var sonTik: Date = .distantPast
     @ObservationIgnored private var sonNabizSaniye = -1
 
-    @ObservationIgnored private var bekleyenler: [Task<Void, Never>] = []
-    @ObservationIgnored private let bitis: (SKUyanisCikis) -> Void
+    // MARK: Zamanlayıcı (`SKUyanisZamanlayici`: tek uyku, tekdüze saat — orkestra denetimi 2)
+    //
+    // Her vuruşun "N ms sonra şu" işleri oraya yazılır; ⓘ açıkken saat durur,
+    // kapanınca açık kalınan süre bitiş anlarına eklenir; vuruş değişince eski
+    // vuruşun işleri düşer. Ölçümü ve gerekçesi o dosyanın başlığında.
+    @ObservationIgnored private let zamanlayici = SKUyanisZamanlayici()
+    /// ⓘ açıkken ERTELENEN sonuç gösterimi (strike ya da arcade): veri hazır
+    /// tutulur, sahne geçişi + ses + parçacık + gold uçuşu ⓘ kapanınca oynar.
+    @ObservationIgnored private var bekleyenGosterim: (@MainActor (SKUyanisAkisi) -> Void)?
+    @ObservationIgnored private let bitis: (SKUyanisVaris) -> Void
     /// Bir ⓘ sayfası açık mı (kök yazar). Açıkken vuruş zamanlayıcıları DURUR,
     /// kapanınca kaldıkları yerden sürer — sonuç ekranı dersin kendisidir
     /// (KARAR 10; orkestra denetimi 2026-09-26: ücret ⓘ açıkken sonuç ve
@@ -153,13 +169,29 @@ final class SKUyanisAkisi {
     private(set) var bilgiAcik = false
 
     /// Kök ⓘ sayfasının açılış/kapanışını bildirir (kök alan OKUMAZ, yalnız çağırır).
-    func bilgiDurumu(acik: Bool) { bilgiAcik = acik }
+    /// Açılış: saat görevi iptal, an kaydedilir. Kapanış: açık kalınan süre her
+    /// bitiş anına eklenir, saat yeniden kurulur, ertelenmiş sonuç varsa O AN oynar.
+    func bilgiDurumu(acik: Bool) {
+        guard acik != bilgiAcik else { return }
+        bilgiAcik = acik
+        if acik {
+            zamanlayici.duraklat()
+            SKUyanisGunluk.yaz("[skUyanis] ⓘ açıldı — vuruş saati durdu (\(zamanlayici.bekleyenSayisi) iş bekliyor)")
+        } else {
+            let gecen = zamanlayici.surdur()
+            SKUyanisGunluk.yaz("[skUyanis] ⓘ kapandı — \(gecen) eklendi, saat sürüyor")
+            if let g = bekleyenGosterim {
+                bekleyenGosterim = nil
+                g(self)
+            }
+        }
+    }
     /// h.46a'nın girdisi: oyuncu kabuk sorusunu uyanış BAŞLAMADAN önce
     /// cevaplamış mıydı (`SKUyanisKaydi.basla()`). Bitişte seçim buna göre
     /// korunur ya da SK › Fun › Terminal'e inilir.
     @ObservationIgnored private let basladigindaYanitliydi: Bool
 
-    init(baslangic: SKVurus = .intro, basladigindaYanitliydi: Bool, bitis: @escaping (SKUyanisCikis) -> Void) {
+    init(baslangic: SKVurus = .intro, basladigindaYanitliydi: Bool, bitis: @escaping (SKUyanisVaris) -> Void) {
         self.vurus = baslangic
         self.basladigindaYanitliydi = basladigindaYanitliydi
         self.bitis = bitis
@@ -198,9 +230,7 @@ final class SKUyanisAkisi {
             vurus = .arcadeCall
         }
         if introTamam { klavyeGorunur = true }
-        #if DEBUG
-        print("[skUyanis] saat başladı vurus=\(vurus.rawValue)")
-        #endif
+        SKUyanisGunluk.yaz("[skUyanis] saat başladı vurus=\(vurus.rawValue)")
         vurusaGirildi(vurus)
     }
 
@@ -416,6 +446,13 @@ final class SKUyanisAkisi {
 
     /// Prototip `ArcadeResult` efektleri: ikramiye clang+chime+90 tuş+60 kıvılcım · kazanç chime+40 · kayıp hiss.
     private func arcadeSonucaGec(_ d: SKArcadeDurumDTO) {
+        guard vurus == .arcadeLocked else { return }
+        if bilgiAcik {
+            // Sunucu uzlaştı; gösterim ⓘ kapanana dek bekler (strike ile aynı kural).
+            SKUyanisGunluk.yaz("[skArcade] sunucu uzlaştı — sonuç ⓘ kapanana dek bekliyor")
+            bekleyenGosterim = { $0.arcadeSonucaGec(d) }
+            return
+        }
         gec(.arcadeResult)
         switch (d.outcome, d.jackpot == true) {
         case ("win", true):
@@ -466,9 +503,7 @@ final class SKUyanisAkisi {
         if let a = Self.iso(acilis.openedAt), let b = Self.iso(acilis.endsAt) {
             strikeBitis = Date().addingTimeInterval(b.timeIntervalSince(a))
         }
-        #if DEBUG
-        print("[skStrike] açıldı \(acilis.side) giriş=\(acilis.entryPrice) boyut=\(acilis.size)")
-        #endif
+        SKUyanisGunluk.yaz("[skStrike] açıldı \(acilis.side) giriş=\(acilis.entryPrice) boyut=\(acilis.size) bitiş=\(acilis.endsAt)")
         while !Task.isCancelled, vurus == .strikeLive {
             do {
                 switch try await servis.durum(acilis.strikeId) {
@@ -490,9 +525,7 @@ final class SKUyanisAkisi {
 
     private func teklifeDon() {
         guard vurus == .strikeLive else { return }
-        #if DEBUG
-        print("[skStrike] teklife dönüş: \(String(describing: strikeNotu))")
-        #endif
+        SKUyanisGunluk.yaz("[skStrike] teklife dönüş: \(String(describing: strikeNotu))")
         klavyeIsisi = 0
         gec(.strikeOffer)
     }
@@ -531,6 +564,15 @@ final class SKUyanisAkisi {
 
     private func sonucaGec(_ s: SKStrikeSonucuDTO) {
         guard vurus == .strikeLive else { return }
+        if bilgiAcik {
+            // Sunucu kapattı (saati durmadı); GÖSTERİM — sahne geçişi, ses,
+            // parçacık, gold uçuşu — ⓘ kapanana dek bekler, veri hazır tutulur
+            // (orkestra denetimi 2026-09-26: sonuç sheet arkasında oynuyordu).
+            SKUyanisGunluk.yaz("[skStrike] sunucu kapattı (\(s.status)) — sonuç ⓘ kapanana dek bekliyor")
+            bekleyenGosterim = { $0.sonucaGec(s) }
+            return
+        }
+        SKUyanisGunluk.yaz("[skStrike] sonuç gösteriliyor (\(s.status), gold=\(s.gold))")
         strikeSonucu = s
         strikeNotu = nil
         if s.sonuclandi { strikeSayisi += 1 }
@@ -576,19 +618,20 @@ final class SKUyanisAkisi {
     func terminaliAc() {
         strikeGorevi?.cancel()
         arcadeGorevi?.cancel()
-        bekleyenler.forEach { $0.cancel() }
-        bekleyenler.removeAll()
-        let cikis = SKUyanisKaydi.tamamla(basladigindaYanitliydi: basladigindaYanitliydi)
-        bitis(cikis)
+        zamanlayicilariDusur()
+        bekleyenGosterim = nil
+        let varis = SKUyanisKaydi.tamamla(basladigindaYanitliydi: basladigindaYanitliydi)
+        SKUyanisGunluk.yaz("[skUyanis] terminal açılıyor → \(varis)")
+        bitis(varis)
     }
 
     // MARK: - Geçiş
 
     private func gec(_ yeni: SKVurus) {
+        // Eski vuruşun zamanlayıcıları düşer: bayat bir iş sonraki vuruşa taşınmaz.
+        zamanlayicilariDusur()
         vurus = yeni
-        #if DEBUG
-        print("[skUyanis] vurus=\(yeni.rawValue)")
-        #endif
+        SKUyanisGunluk.yaz("[skUyanis] vurus=\(yeni.rawValue)")
         vurusaGirildi(yeni)
     }
 
@@ -610,7 +653,8 @@ final class SKUyanisAkisi {
         case .awake:
             uyanikBaslangic = Date()
             SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.8, perde: 1)
-            let harf = SKUyanisMetin.t("uyanis.ai").count
+            aiCumleAnahtari = SKBeslemeDurumu.simdiki().aiCumleAnahtari
+            let harf = SKUyanisMetin.t(aiCumleAnahtari).count
             // AI satırı konuşurken her üçüncü harfte hafif tık
             // (`Landing.tsx`: `if (count % 3 === 0) play('click', { gain: 0.12 })`).
             for n in stride(from: Self.aiTikAdimi, through: harf, by: Self.aiTikAdimi) {
@@ -675,22 +719,36 @@ final class SKUyanisAkisi {
         return Int(Date().timeIntervalSince(b) * 1000)
     }
 
-    /// Zamanlayıcı adımı: ⓘ açıkken geçen süre SAYILMAZ (duraklat/sürdür).
-    static let zamanlayiciAdimiMs = 50
-
+    /// Bu vuruşta `ms` sonra `is` (`SKUyanisZamanlayici`; `self` zayıf — nesne
+    /// giderse iş sessizce düşer).
     private func sonra(ms: Int, _ is: @escaping @MainActor (SKUyanisAkisi) -> Void) {
-        let t = Task { @MainActor [weak self] in
-            var kalan = ms
-            while kalan > 0 {
-                let adim = min(kalan, Self.zamanlayiciAdimiMs)
-                try? await Task.sleep(for: .milliseconds(adim))
-                guard !Task.isCancelled, let self else { return }
-                if !self.bilgiAcik { kalan -= adim }
-            }
-            guard !Task.isCancelled, let self else { return }
+        zamanlayici.sonra(ms: ms) { [weak self] in
+            guard let self else { return }
             `is`(self)
         }
-        // Zamanlayıcı `self`i zayıf tutar: nesne giderse sessizce düşer.
-        bekleyenler.append(t)
+    }
+
+    /// Vuruş değişti ya da uyanış bitti: bekleyen işler ve saat düşer.
+    private func zamanlayicilariDusur() {
+        zamanlayici.dusur()
+    }
+}
+
+// MARK: - Günlük (yalnız DEBUG; konsol zaman damgaları orkestra kanıtı için)
+
+enum SKUyanisGunluk {
+    #if DEBUG
+    private static let bicim: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss.SSS"
+        return f
+    }()
+    #endif
+
+    @inline(__always)
+    static func yaz(_ satir: @autoclosure () -> String) {
+        #if DEBUG
+        print("[\(bicim.string(from: Date()))] " + satir())
+        #endif
     }
 }

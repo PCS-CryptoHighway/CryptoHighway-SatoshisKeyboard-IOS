@@ -48,7 +48,9 @@ struct SKUyanisBaglantiKarti: View {
                     .foregroundStyle(Color.rdlZarar)
                     .multilineTextAlignment(.center)
             }
-            HStack(spacing: normalize(12)) {
+            // Telefonda ALT ALTA (prototip `ConnectStage.tsx:33` `flex-col … sm:flex-row`;
+            // orkestra denetimi 11): BAĞLA · ŞİMDİ DEĞİL · ⓘ — M0 ile aynı sıra.
+            VStack(spacing: normalize(8)) {
                 Button {
                     SFXManager.shared.haptic(.medium)
                     SKSesCalar.ortak.cal(.click)
@@ -71,6 +73,7 @@ struct SKUyanisBaglantiKarti: View {
                     SFXManager.shared.haptic(.light)
                     akis.baglantiyiErtele()
                 } label: {
+                    // Sessiz düğme rolü (`.dugme` + soluk) — canlı kartın ŞİMDİ KAPAT'ı ile aynı.
                     Text(SKUyanisMetin.t("uyanis.baglanti.sonra"))
                         .rdlYazi(.dugme)
                         .skTekSatir()
@@ -117,8 +120,21 @@ private struct SKUyanisCuzdanSheet: View {
     let akis: SKUyanisAkisi
     let kapat: () -> Void
     @EnvironmentObject private var authVM: AuthViewModel
+    /// Sheet'in KENDİ ⓘ sayfası: kökün sayfası sistem sheet'inin ARKASINDA
+    /// kalıyordu — görünmez sayfa, donmuş akış (orkestra denetimi 6). Sayfa
+    /// burada sheet'in ZStack kardeşi; kaynak izi balonu da sheet'in alt sahnesinde.
+    @State private var bilgiIstegi: SKBilgiIstegi?
 
     var body: some View {
+        ZStack(alignment: .bottom) {
+            govde
+                .environment(\.skBilgiAc, { bilgiIstegi = $0 })
+            SKBilgiSayfasi(istek: $bilgiIstegi)
+        }
+        .skIzAltSahnesi("uyanis.cuzdan")
+    }
+
+    private var govde: some View {
         VStack(spacing: normalize(16)) {
             HStack {
                 Text(SKUyanisMetin.t("uyanis.cuzdan.baslik"))
@@ -133,10 +149,12 @@ private struct SKUyanisCuzdanSheet: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .frame(maxWidth: .infinity, alignment: .leading)
             // Rol kuralı: CH'nin kendi Apple/Google düğmeleri (`OAuthReauthSheet`) —
-            // Apple siyah zemin + beyaz yazı (resmi stil; özel renk App Store riski),
-            // Google açık zemin + mürekkep yazı. Aynı yazı, aynı yükseklik, aynı köşe.
+            // aynı yazı, aynı yükseklik, aynı köşe. Zemin KOYU sheet'te HIG'in koyu
+            // zemin stili: Apple BEYAZ düğme + siyah logo/yazı (siyah düğme koyu
+            // zeminde ≈1,1:1 kontrasttı — orkestra denetimi 11); Google açık zemin
+            // + mürekkep. CH'nin `OAuthReauthSheet`ine dokunulmadı (açık zemin).
             VStack(spacing: 12) {
-                kapi(.apple, zemin: Color.oauthMurekkep, yazi: .white) {
+                kapi(.apple, zemin: .white, yazi: Color.oauthMurekkep) {
                     Label(SKUyanisMetin.t(SKCuzdanSaglayici.apple.metinAnahtari), systemImage: "applelogo")
                 } kimlik: {
                     try await authVM.getAppleCredential()

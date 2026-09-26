@@ -130,7 +130,8 @@
 "uyanis.arcade.terminal" = "Terminali aç";
 "uyanis.arcade.sonraki" = "Sonraki tur";
 "uyanis.arcade.kapali" = "Arcade turları bu sunucuda henüz açık değil.";
-"uyanis.arcade.kapali.alt" = "Terminal açık. İlk strike'ın ve gold'un hesabında.";
+"uyanis.arcade.kapali.alt" = "İlk strike'ın ve gold'un hesabında.";
+"uyanis.arcade.kapali.alt.goldsuz" = "İlk strike'ın hesabında.";
 "uyanis.arcade.bekliyor" = "Sunucunun turu bekleniyor…";
 "uyanis.arcade.void" = "Kapanışta fiyat yoktu — tur geçersiz, miktar geri döndü.";
 "uyanis.arcade.hata.kilit" = "Tur çoktan kilitlendi.";
@@ -138,3 +139,4 @@
 "uyanis.arcade.hata.gold" = "Giriş için yeterli gold yok.";
 "uyanis.arcade.hata.bakiye" = "Yeterli sanal dolar yok.";
 "uyanis.ai.cevrimdisi" = "2009'dan beri uyuyordum. Piyasa şu an çevrimdışı. Benimle bekle.";
+"uyanis.ai.baglaniyor" = "2009'dan beri uyuyordum. Piyasa bağlanıyor. Benimle bekle.";

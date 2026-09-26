@@ -17,9 +17,14 @@
 //  her hesap uyanışı bir kez görür.
 //
 //  ═══ h.46a KARAR (Reader 2026-09-24) ══════════════════════════════════════
-//  Uyanış oyuncunun kabuk seçimini EZMEZ: kabuk sorusunu daha önce
-//  cevaplamış oyuncu (Classic'teyse Classic) seçtiği yere döner; yalnız hiç
-//  cevaplamamış oyuncu SK'ye geçer ve Fun › Terminal'de açılır.
+//  Uyanış oyuncunun KABUK seçimini EZMEZ: kabuk sorusunu daha önce
+//  cevaplamış oyuncu (Classic'teyse Classic) seçtiği kabuğa döner; yalnız hiç
+//  cevaplamamış oyuncu SK'ye geçer.
+//
+//  ═══ VARIŞ (plan §0.3 "Open the terminal → Fun › Terminal") ═══════════════
+//  Kabuk korunur, VARIŞ düğmenin dediği yerdir: SK'de Fun › Terminal (pil
+//  Ranked'de kalmış olsa da — orkestra denetimi 13, 2026-09-26), Classic'te
+//  Classic'in Terminal ekranı. Kabuk bir seçimdir, pil bir konumdur.
 //
 
 /// Hesabın sunucudaki uyanış kaydı — önbellekten okunur.
@@ -35,12 +40,20 @@ enum SKUyanisHesapDurumu: Equatable {
     case bitti
 }
 
-/// Uyanış bitince oyuncunun indiği yer (h.46a).
+/// Uyanış bitince KABUK ne olur (h.46a).
 enum SKUyanisCikis: Equatable {
-    /// Kabuk sorusu hiç cevaplanmamıştı: SK kabuğu, Fun › Terminal.
+    /// Kabuk sorusu hiç cevaplanmamıştı: SK kabuğu yazılır.
     case skTerminal
-    /// Oyuncu kabuğunu zaten seçmişti: seçim ve konum OLDUĞU GİBİ kalır.
+    /// Oyuncu kabuğunu zaten seçmişti: kabuk seçimi OLDUĞU GİBİ kalır.
     case secimiKoru
+}
+
+/// Uyanış bitince oyuncunun İNDİĞİ yer — "Open the terminal" ne diyorsa oraya.
+enum SKUyanisVaris: Equatable {
+    /// SK kabuğu, Fun › Terminal (pil Fun'a alınır; plan §0.3).
+    case skFunTerminal
+    /// Classic kabuğu, Classic'in Terminal ekranı (kabuk korunur).
+    case classicTerminal
 }
 
 enum SKUyanisKapiKurali {
@@ -75,5 +88,14 @@ enum SKUyanisKapiKurali {
     /// açılmasın), bu yüzden bitişteki `yanitlandi` artık bir şey söylemez.
     static func cikis(basladigindaYanitliydi: Bool) -> SKUyanisCikis {
         basladigindaYanitliydi ? .secimiKoru : .skTerminal
+    }
+
+    /// Varış: kabuk çıkışı + o anki kabuk. Yalnız KORUNAN bir Classic seçimi
+    /// Classic'e iner; SK'de varış her durumda Fun › Terminal'dir.
+    static func varis(cikis: SKUyanisCikis, classic: Bool) -> SKUyanisVaris {
+        switch cikis {
+        case .skTerminal: return .skFunTerminal
+        case .secimiKoru: return classic ? .classicTerminal : .skFunTerminal
+        }
     }
 }

@@ -75,10 +75,14 @@ private struct SKArcadeKapaliKarti: View {
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
-            Text(SKUyanisMetin.t("uyanis.arcade.kapali.alt"))
-                .rdlYazi(.satirMetni)
-                .foregroundStyle(Color.rdlSoluk)
-                .multilineTextAlignment(.center)
+            // Yalnız DOĞRU olan yazılır (orkestra denetimi 11): "Terminal açık" DEĞİL
+            // (SK'de Fun › Terminal "MÜHÜRLÜ"); strike VOID bittiyse gold vaat edilmez.
+            if let s = akis.strikeSonucu, s.sonuclandi {
+                Text(SKUyanisMetin.t(s.gold > 0 ? "uyanis.arcade.kapali.alt" : "uyanis.arcade.kapali.alt.goldsuz"))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .multilineTextAlignment(.center)
+            }
             #if DEBUG
             // Probe notu (yalnız `-skBeat`): M0'ın "This beat needs live market data" satırı.
             if let not = akis.probeNotu {
