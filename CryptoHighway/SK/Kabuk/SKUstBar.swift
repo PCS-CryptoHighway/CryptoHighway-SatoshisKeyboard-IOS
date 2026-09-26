@@ -46,6 +46,11 @@ struct SKUstBarOzeti: Equatable {
     /// Gösterilecek seri; 0 ise `DAY ONE` basılır (kırık seri sayı göstermez).
     var seri: Int = 0
     var okunmamis: Int = 0
+    /// Canlılık (A8'de `HeaderView`den taşındı, eksiltme yok): soket bağlı mı
+    /// ve kaç kişi çevrimiçi. `HeaderView`in üç dürüst hâli aynen —
+    /// bağlı+sayı → "N ONLINE" · bağlı+0 → "LINKING" · kopuk → "RECONNECTING".
+    var bagli: Bool = false
+    var cevrimici: Int = 0
 }
 
 // MARK: - Dar yayıncı
@@ -73,6 +78,9 @@ struct SKUstBarKoprusu: ViewModifier {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var authVM: AuthViewModel
     @EnvironmentObject private var signalVM: SignalViewModel
+    /// Canlılık noktası için (A8). Dördüncü yayıncı; özet `Equatable`,
+    /// yalnız değer değişince yayınlanır.
+    @EnvironmentObject private var realTimeVM: RealTimeViewModel
     /// Bu dünyanın tekrar basış sayacı (Reader KARARI 2026-09-23).
     @Environment(\.skTekrarBasis) private var tekrarBasis
 
@@ -88,7 +96,9 @@ struct SKUstBarKoprusu: ViewModifier {
             h2o: "-",
             seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,
                                           sonAktifISO: p?.lastActiveDate),
-            okunmamis: userVM.unreadNotificationCount
+            okunmamis: userVM.unreadNotificationCount,
+            bagli: realTimeVM.isSocketConnected,
+            cevrimici: realTimeVM.onlineCount
         )
         return content
             .onAppear { SKUstBarDeposu.ortak.yaz(ozet) }
@@ -159,6 +169,8 @@ struct SKUstBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel(AppLocale.t("sk.bar.me", value: "Me"))
 
+            canlilikNoktasi
+
             Spacer(minLength: normalizeWidth(8))
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -171,6 +183,11 @@ struct SKUstBar: View {
                     if sohbetVarMi { simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
                                                   eylem: { router.pushWorldChat() }) }
                     zilDugmesi
+                    // Tur tekrar düğmesi (A8'de `HeaderView` overlay'inden
+                    // taşındı): yalnız turu olan dünya köklerinde.
+                    if let tur = Self.turEkrani(dunya, pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)) {
+                        CoachmarkReplayButton(screen: tur)
+                    }
                 }
                 .padding(.vertical, normalize(4))
             }
@@ -199,6 +216,33 @@ struct SKUstBar: View {
     }
 
     // ── Parçalar ─────────────────────────────────────────────────────────
+
+    /// Hangi dünya kökünün coachmark turu var — `CryptoView` (.pro) ve
+    /// `LFAPlayView` (.lfaPlay) kendi header'larında taşıyordu (A8).
+    static func turEkrani(_ dunya: SKDunya, pilDegeri: String) -> CoachmarkScreen? {
+        switch (dunya, pilDegeri) {
+        case (.pro, _):          return .pro
+        case (.train, "dojo"):   return .lfaPlay
+        default:                 return nil
+        }
+    }
+
+    /// Canlılık noktası — `HeaderView.zincirSatiri(nokta: true)` dalının
+    /// aynısı (A8'de taşındı): 5 pt daire, bağlıyken cyan, kopukken amber;
+    /// sesi üç dürüst hâli okur. Kelime yok: bar zaten dolu, nokta ve renk
+    /// "dünya açık" demeye yeter (HeaderView'in kendi R0 MUTE reçetesi).
+    private var canlilikNoktasi: some View {
+        let o = depo.ozet
+        let ses = o.bagli
+            ? (o.cevrimici > 0
+                ? String(format: AppLocale.t("activity.live.online"), o.cevrimici)
+                : AppLocale.t("activity.live.linking"))
+            : AppLocale.t("activity.live.reconnecting")
+        return Circle()
+            .fill(o.bagli ? Color.brandCyan : Color.brandAmber)
+            .frame(width: normalize(5), height: normalize(5))
+            .accessibilityLabel(ses)
+    }
 
     private var rehberCipi: some View {
         Button {

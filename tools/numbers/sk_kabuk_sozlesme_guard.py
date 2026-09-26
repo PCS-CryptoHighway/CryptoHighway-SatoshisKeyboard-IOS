@@ -220,16 +220,37 @@ SIGNAL = KOK / "CryptoHighway" / "View" / "Main" / "Signal" / "Signal.swift"
 SWIFT_KOK = KOK / "CryptoHighway"
 
 # Kilitli gövde — `kendiTusu(_:)`. Değişirse bu satır AYNI commit'te değişir.
+# sk-gezinme 2026-09-26 (A5 · A6 · A7): her dalda kapsül sıfırlanır; dünya
+# değişiminden 0,4 sn içindeki basış yalnız tepeye; Pro iki aşama (tepede
+# değilse yalnız kaydır, tepedeyse coin döngüsü). DEBUG `#if` blokları
+# `kodu_ayikla` ile düşer, gövdede görünmez.
 KENDI_TUSU_GOVDESI = (
     "if!router.activePathFor(d.yigin).isEmpty{router.popToRoot()return}"
+    "NavigatorKuculmesi.skKabuk.sifirla()"
+    "letsimdi=Date()"
+    "Self.ciftProbu(d,simdi:simdi,degisim:sonDunyaDegisimi)"
+    "ifSelf.ciftDokunus(simdi:simdi,degisim:sonDunyaDegisimi){"
+    "tepeye[d,default:0]+=1"
+    "Self.tekrarBasisProbu(d,kademe:\"ciftDokunusTepeye\",sayac:tekrarBasis[d,default:0],frenlendi:false)"
+    "return}"
     "switchd.kendiTusu{"
-    "case.coinDongusu:router.proScrollToTopCounter+=1router.proCoinCycleCounter+=1"
-    "case.tepeYenile:letsimdi=Date()"
+    "case.coinDongusu:"
+    "switchSelf.proKademe(ofset:SKUstKayma.icin(.pro).ofset){"
+    "case.tepeye:router.proScrollToTopCounter+=1"
+    "Self.tekrarBasisProbu(d,kademe:\"tepeye\",sayac:tekrarBasis[d,default:0],frenlendi:false)"
+    "return"
+    "case.coinDongusu:router.proScrollToTopCounter+=1router.proCoinCycleCounter+=1}"
+    "case.tepeYenile:"
     "guardSelf.frenGecer(simdi:simdi,son:sonTekrarBasis[d])else{"
-    "Self.tekrarBasisProbu(d,sayac:tekrarBasis[d,default:0],frenlendi:true)return}"
+    "Self.tekrarBasisProbu(d,kademe:\"tepeYenile\",sayac:tekrarBasis[d,default:0],frenlendi:true)return}"
     "sonTekrarBasis[d]=simdihapticFeedback()tekrarBasis[d,default:0]+=1}"
-    "Self.tekrarBasisProbu(d,sayac:tekrarBasis[d,default:0],frenlendi:false)"
+    "Self.tekrarBasisProbu(d,kademe:\"\\(d.kendiTusu)\",sayac:tekrarBasis[d,default:0],frenlendi:false)"
 )
+# Y4g — çift dokunuş penceresi ve Pro'nun iki aşaması (saf kararlar, A5 · A7).
+CIFT_PENCERE = "staticletciftDokunusPenceresi:TimeInterval=0.4"
+CIFT_GOVDESI = "guardletdegisimelse{returnfalse}returnsimdi.timeIntervalSince(degisim)<ciftDokunusPenceresi"
+PRO_KADEME_GOVDESI = "ofset>SKUstKayma.tepePayi?.tepeye:.coinDongusu"
+TEPE_PAYI = "staticlettepePayi:CGFloat=24"
 # Y4f — fren (Reader 2026-09-24): süre ve saf karar birebir.
 FREN_SURESI = "staticlettekrarBasisFreni:TimeInterval=0.5"
 FREN_GOVDESI = "guardletsonelse{returntrue}returnsimdi.timeIntervalSince(son)>=tekrarBasisFreni"
@@ -315,6 +336,68 @@ def davranis_yasalari() -> list[str]:
     if fg != FREN_GOVDESI:
         h.append(f"Y4f · `frenGecer` kilitli karardan farklı: `{fg}`")
 
+    # ── Y4g · çift dokunuş penceresi + Pro iki aşama (saf) ──────────────
+    if kk.count(CIFT_PENCERE) != 1:
+        h.append("Y4g · çift dokunuş penceresi 0,4 sn değil (`ciftDokunusPenceresi`)")
+    cg = blok(kk, "staticfuncciftDokunus(simdi:Date,degisim:Date?)->Bool{")
+    if cg != CIFT_GOVDESI:
+        h.append(f"Y4g · `ciftDokunus` kilitli karardan farklı: `{cg}`")
+    pk = blok(kk, "staticfuncproKademe(ofset:CGFloat)->SKProKademe{")
+    if pk != PRO_KADEME_GOVDESI:
+        h.append(f"Y4g · `proKademe` kilitli karardan farklı: `{pk}`")
+    kabuk_sw = oku(SK_KABUK / "SKKabuk.swift") or ""
+    if len(re.findall(re.escape(TEPE_PAYI) + r"(?![0-9.])", kabuk_sw)) != 1:
+        h.append("Y4g · `SKUstKayma.tepePayi` 24 değil")
+    # setter: dünya değişiminde tepeye kanalı + değişim zamanı (N3)
+    setter_tam = blok(kk, "Binding(get:{dunya},set:")
+    if setter_tam is None or "tepeye[yeni,default:0]+=1" not in setter_tam \
+            or "sonDunyaDegisimi=Date()" not in setter_tam:
+        h.append("N3 · `secim` setter'ı dünya girişinde `tepeye` kanalını yayınlamıyor "
+                 "ya da değişim zamanını yazmıyor")
+    if "lettepe:Int" not in kk or ".environment(\\.skTepeye,tepe)" not in kk \
+            or "SKDunyaSekmesi(dunya:d,tekrar:tekrarBasis[d,default:0],tepe:tepeye[d,default:0])" not in kk:
+        h.append("N3 · `tepeye` kanalı o dünyanın yığınına inmiyor")
+    # dinleyenler
+    ct = blok(cr, ".onChange(of:skTepeye){")
+    if ct is None or "proxy.scrollTo(Self.sayfaTepesi,anchor:.top)" not in ct \
+            or "disablesAnimations=true" not in ct:
+        h.append("N3 · `CryptoView` `skTepeye`yi dinlemiyor ya da animasyonsuz gerçek tepeye kaymıyor")
+    for yasak in ("handleRefresh", "proCoinCycleCounter", "marketVM.start"):
+        if ct is not None and yasak in ct:
+            h.append(f"N3 · `CryptoView` tepeye kanalında `{yasak}` — kanal yenilemesizdir")
+    st = blok(sg, ".onChange(of:tepeye){")
+    if st is None or "proxy.scrollTo(Self.tepeCapasi,anchor:.top)" not in st \
+            or "disablesAnimations=true" not in st:
+        h.append("N3 · `Signal` `skTepeye`yi dinlemiyor ya da animasyonsuz tepeye kaymıyor")
+    if st is not None and "refreshView" in st:
+        h.append("N3 · `Signal` tepeye kanalında yeniliyor — kanal yenilemesizdir")
+    if "@Environment(\\.skTepeye)privatevartepeye" not in sg:
+        h.append("N3 · `Signal` `skTepeye`yi okumuyor")
+
+    # ── N2 · Pro'nun gerçek tepe işareti ScrollView'un İLK çocuğu ───────
+    cr_ham = kodu_ayikla(CRYPTO.read_text(encoding="utf-8"))
+    m_sv = re.search(r"ScrollViewReader\s*\{\s*proxy\s+in\s*ScrollView\(showsIndicators:\s*false\)\s*\{\s*(\S[^\n]*)", cr_ham)
+    if not m_sv:
+        h.append("N2 · `CryptoView` ScrollView gövdesi dilimlenemedi (vakum)")
+    elif "Color.clear.frame(height: 1).id(Self.sayfaTepesi)" not in m_sv.group(1):
+        h.append(f"N2 · `sayfaTepesi` ScrollView'un ilk çocuğu değil: `{m_sv.group(1)[:60]}`")
+    if 'staticletsayfaTepesi="pro.sayfaTepesi"' not in cr:
+        h.append("N2 · `CryptoView.sayfaTepesi` yok")
+
+    # ── N4 · SK kökü bayrağı ─────────────────────────────────────────────
+    dk = oku(SK_KABUK / "SKDunyaKoku.swift") or ""
+    if ".environment(\\.skKabukIcinde,true)" not in dk:
+        h.append("N4 · `SKDunyaKoku` `skKabukIcinde` bayrağını yazmıyor")
+    mt = oku(KOK / "CryptoHighway" / "View" / "MainTabView.swift") or ""
+    if "skKabukIcinde" in mt:
+        h.append("N4 · `MainTabView` `skKabukIcinde` içeriyor — Classic bu bayrağı bilmez")
+    for ad, m in (("CryptoView", cr), ("LFAPlayView", oku(KOK / "CryptoHighway" / "View" / "Main" / "Game" / "LFAPlayView.swift") or "")):
+        if "@Environment(\\.skKabukIcinde)privatevarskKabukIcinde" not in m or "if!skKabukIcinde{HeaderView(" not in m:
+            h.append(f"N4 · `{ad}` kökte `HeaderView`ı `skKabukIcinde` ile kapılamıyor")
+    ubh = oku(UST_BAR) or ""
+    if ubh.count("canlilikNoktasi") < 2 or "CoachmarkReplayButton(screen:tur)" not in ubh:
+        h.append("N4 · `SKUstBar` canlılık noktasını / tur tekrar düğmesini taşımıyor (eksiltme)")
+
     # ── Y4c · tablo birebir ─────────────────────────────────────────────
     tb = blok(dn, "varkendiTusu:SKKendiTusu{")
     if tb != "self==.pro?.coinDongusu:.tepeYenile":
@@ -328,13 +411,13 @@ def davranis_yasalari() -> list[str]:
         h.append("Y4d · Pro döngüsü BTC→ETH→SOL değil (sıra, yön ya da atama kayıp) — "
                  "`CryptoView` `proCoinCycleCounter` dinleyicisi")
     tp = blok(cr, ".onChange(of:router.proScrollToTopCounter){")
-    if tp is None or 'proxy.scrollTo("top",anchor:.top)' not in tp:
-        h.append("Y4d · Pro'nun tepe dinleyicisi `\"top\"` çapasına kaymıyor")
+    if tp is None or "proxy.scrollTo(Self.sayfaTepesi,anchor:.top)" not in tp:
+        h.append("Y4d · Pro'nun tepe dinleyicisi GERÇEK tepeye (`sayfaTepesi`) kaymıyor (A2)")
 
     # ── Y4e · sayaç doğru yığına ────────────────────────────────────────
-    if "SKDunyaSekmesi(dunya:d,tekrar:tekrarBasis[d,default:0])" not in kk:
+    if "SKDunyaSekmesi(dunya:d,tekrar:tekrarBasis[d,default:0],tepe:tepeye[d,default:0])" not in kk:
         h.append("Y4e · sekme o dünyanın sayacını almıyor "
-                 "(`SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, default: 0])`)")
+                 "(`SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, default: 0], tepe: tepeye[d, default: 0])`)")
     if "lettekrar:Int" not in kk or ".environment(\\.skTekrarBasis,tekrar)" not in kk:
         h.append("Y4e · sayaç yığına inmiyor (`.environment(\\.skTekrarBasis, tekrar)`)")
 
@@ -491,8 +574,9 @@ def main() -> int:
         return 1
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
-          f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · Pro BTC→ETH→SOL) · "
-          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 — hepsi plan §0.3 ile birebir")
+          f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · Pro iki aşama BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
+          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
+          f"hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")
     print("   ⚠ KAPSAM: bu nöbet LİSTE ve KAYNAK YAPISI ölçer (Y1–Y6), çalışan")

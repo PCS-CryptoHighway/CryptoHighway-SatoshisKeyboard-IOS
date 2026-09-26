@@ -8,6 +8,8 @@ import SwiftUI
 struct LFAPlayView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
+    /// SK kökü bayrağı (A8) — Classic'te hep `false`.
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -594,13 +596,19 @@ struct LFAPlayView: View {
 
             VStack(spacing: 0) {
                 // Top-Navigator (Button hit-region'ları default true; tap zone'a düşmez)
-                HeaderView(showsCounts: false, avatarUrl: authVM.user?.avatarUrl ?? "")
-                    // ↑ R0 MUTE: LFA zinciri bir PERFORMANS penceresidir (P1).
-                    // Online rakamı burada bir karar üretmez, yalnız göz kırpar.
-                    .overlay(alignment: .trailing) {
-                        CoachmarkReplayButton(screen: .lfaPlay)
-                            .padding(.trailing, normalizeWidth(12))
-                    }
+                // SK kabuğunda kök ekran KENDİ üst çubuğunu çizmez (A8, sk-gezinme
+                // 2026-09-26): Dōjō'da üç üst çubuk vardı. `SKUstBar` aynı bilgiyi
+                // + canlılık noktasını + tur tekrar düğmesini taşır. İtilen
+                // LFAPlayView (çekmece › LFA) bayrağı almaz, başlığıyla gelir.
+                if !skKabukIcinde {
+                    HeaderView(showsCounts: false, avatarUrl: authVM.user?.avatarUrl ?? "")
+                        // ↑ R0 MUTE: LFA zinciri bir PERFORMANS penceresidir (P1).
+                        // Online rakamı burada bir karar üretmez, yalnız göz kırpar.
+                        .overlay(alignment: .trailing) {
+                            CoachmarkReplayButton(screen: .lfaPlay)
+                                .padding(.trailing, normalizeWidth(12))
+                        }
+                }
 
                 // Sticky LFA mode select header.
                 // K1 (Adım 1) — EL KİTABI KAPISI: showTutorial (:24) tanımlı ve

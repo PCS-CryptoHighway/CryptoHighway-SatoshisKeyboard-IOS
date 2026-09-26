@@ -12,6 +12,12 @@ struct CryptoView: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
+    /// SK kökü bayrağı (A8) — Classic'te hep `false`.
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
+    /// SK "tepeye" kanalı (A4) — Classic'te hep 0, `onChange` koşmaz.
+    @Environment(\.skTepeye) private var skTepeye
+    /// ScrollView'un İLK çocuğu — gerçek tepe (A2).
+    static let sayfaTepesi = "pro.sayfaTepesi"
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
     /// Bağlamsal tutorial — ilk Pro girişinde coachmark turu (sim-notice'tan sonra).
@@ -135,11 +141,30 @@ struct CryptoView: View {
                     //    daha vardı ve hepsi birlikte *"kocaman kalın bir çerçeve"*
                     //    yapıyordu. Katların TAMAMI içeriğin başına indi — sıra, geometri
                     //    ve davranış aynı; yalnız artık kımıldıyorlar (VIP'te olduğu gibi).
-                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                        .overlay(alignment: .trailing) {
-                            CoachmarkReplayButton(screen: .pro)
-                                .padding(.trailing, normalizeWidth(12))
-                        }
+                    // GERÇEK TEPE (sk-gezinme 2026-09-26, A2): `"top"` işareti
+                    // aşağıda, LazyVStack'in başında — yani HeaderView ve coin
+                    // kartının ALTINDA. Sekme tekrar basışı oraya kayınca başlık
+                    // ve coin kartı ekran dışında kalıyor, tepedeyken basış
+                    // sayfayı ~137 pt AŞAĞI kaydırıyordu (iki kabukta da).
+                    // Bu işaret ScrollView'un İLK ÇOCUĞU: sekme basışı ve SK'nin
+                    // dünya girişi (`skTepeye`) buraya kayar. `"top"` yerinde
+                    // kalır: sekme şeridi (`selectedOption`) onu kullanır.
+                    // ⚠ 1 pt, 0 değil — ÖLÇÜLDÜ (2026-09-26, iOS 27 sim): 0 pt'lik
+                    //   işarete `scrollTo` sayfayı OYNATMADI (4 kare, 4 sn).
+                    //   `"top"` işareti de bu yüzden 1 pt.
+                    Color.clear.frame(height: 1).id(Self.sayfaTepesi)
+
+                    // SK kabuğunda kök ekran KENDİ üst çubuğunu çizmez (A8):
+                    // `SKUstBar` avatar/☰/GOLD/streak'i taşır; canlılık noktası
+                    // ve tur tekrar düğmesi de oraya taşındı. Classic'te bayrak
+                    // hiç yazılmaz ⇒ HeaderView aynen çizilir.
+                    if !skKabukIcinde {
+                        HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                            .overlay(alignment: .trailing) {
+                                CoachmarkReplayButton(screen: .pro)
+                                    .padding(.trailing, normalizeWidth(12))
+                            }
+                    }
 
                     /// Selected coin card — Terminal sayfasının `TerminalMerchantsCard`
                     /// ile birebir aynı geometri: `.padding(.top, 12)` +
@@ -388,12 +413,13 @@ struct CryptoView: View {
                                 .coachmarkAnchor("pro.tabs")
                         }
 
-                        // Görsel tur 2 (HIGH) — boş-durum talimat satırı
-                        // ("A/R ile bir tane aç") disclaimer bandının kenarında
-                        // glif ortasından kesiliyordu: scroll içeriğine bandın
-                        // yüksekliği kadar bottom inset. Talimat pozisyon
-                        // açmanın çekirdek yönergesi — tam görünmeli.
-                        Color.clear.frame(height: normalizeHeight(44))
+                        // Görsel tur 2 (HIGH) — buradaki 44 pt boşluk, o gün
+                        // ALTTA SABİT duran disclaimer bandının payıydı. Bant
+                        // 2026-09-15'te sayfanın SONUNA taşındı (aşağıda,
+                        // `TradingDisclaimerFooter`); pay sahipsiz kaldı ve
+                        // sekme içeriğiyle beyan arasında 44 pt boş bant
+                        // çiziyordu. Karede doğrulandı ve kaldırıldı
+                        // (sk-gezinme 2026-09-26, B6; iki kabukta da).
                     }
 
                     // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
@@ -478,9 +504,21 @@ struct CryptoView: View {
                 }
                 .onChange(of: router.proScrollToTopCounter) { _, _ in
                     // 2026-05-04 — Pro tab tap'inde sayfa yukarıda değilse
-                    // "top" anchor'a scroll. Zaten en üstteyse SwiftUI no-op.
+                    // tepeye scroll. Zaten en üstteyse SwiftUI no-op.
+                    // 2026-09-26 (A2) — hedef GERÇEK tepe (`sayfaTepesi`),
+                    // "top" değil: başlık ve coin kartı da görünür. Ortak
+                    // dosya ⇒ Classic Pro da düzeldi (karne `classic-*`).
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.28))) {
-                        proxy.scrollTo("top", anchor: .top)
+                        proxy.scrollTo(Self.sayfaTepesi, anchor: .top)
+                    }
+                }
+                .onChange(of: skTepeye) { _, _ in
+                    // SK dünya girişi / çift dokunuş (A4 · A5): gerçek tepeye,
+                    // ANİMASYONSUZ, yenilemesiz. Classic bu değeri yazmaz.
+                    var t = Transaction()
+                    t.disablesAnimations = true
+                    withTransaction(t) {
+                        proxy.scrollTo(Self.sayfaTepesi, anchor: .top)
                     }
                 }
                 // Coachmark turu — her adımda hedef bölüme programatik kaydır.

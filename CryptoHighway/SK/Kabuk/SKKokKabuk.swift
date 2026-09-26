@@ -40,6 +40,8 @@ import SwiftUI
 
 struct SKKokKabuk: View {
     @EnvironmentObject private var router: MainFlowRouter
+    /// Gözlenen tek şey Train pili (`altPil[.train]` → ambiyans). Sol tuşun
+    /// adı (mod) artık kökte okunmaz (sk-gezinme: `.tabItem` gitti).
     @ObservedObject private var durum = SKKabukDurumu.ortak
 
     @State private var dunya: SKDunya = SKKokKabuk.acilisDunyasi
@@ -54,27 +56,38 @@ struct SKKokKabuk: View {
     @State private var tekrarBasis: [SKDunya: Int] = [:]
     /// Her dünyanın son GEÇEN tekrar basışı — fren için (Reader 2026-09-24).
     @State private var sonTekrarBasis: [SKDunya: Date] = [:]
+    /// Her dünyanın "TEPEYE" kanalı (sk-gezinme 2026-09-26, A4 · Reader TF
+    /// 2006 kusur 1: *"sayfa en üstten başlamıyor"*). `tekrarBasis`ten AYRI:
+    /// yenileme yok, haptik yok, animasyon yok. Dünya GİRİŞİNDE ve dünya
+    /// değişiminden hemen sonraki çift dokunuşta artar; kaydırılabilir
+    /// kökler (`CryptoView`, `Signal`) dinler ve gerçek tepeye kayar.
+    @State private var tepeye: [SKDunya: Int] = [:]
+    /// Son dünya DEĞİŞİMİ — çift dokunuş penceresi için (A5): hedef sekmeye
+    /// 0,4 sn içinde gelen ikinci dokunuş "kendi tuşu" sayılmaz.
+    @State private var sonDunyaDegisimi: Date?
     /// Kuşanılan doktrin — sekme tintinin kimlik dalı. Classic kökü de AYNI
     /// anahtarı `@AppStorage` ile okur (kök @AppStorage-yalnız kuralı: yeni
     /// `ObservableObject` aboneliği yok; değer oyuncu kuşanınca değişir).
     @AppStorage("identityAmbienceLine") private var wornAmbienceRaw: String = ""
 
-    /// ⚠ GÖRÜNÜM `body`DEN ÖNCE KURULUR. İlk denemede çağrı `onAppear`daydı
-    ///   ve çubuk AÇIK GRİ kaldı: `UITabBar.appearance()` bir PROXY'dir,
-    ///   yalnız o noktadan SONRA doğan çubukları boyar — `onAppear` çubuk
-    ///   çoktan doğduktan sonra koşar. Ölçüldü (karne karesi), tahmin değil.
-    init() { Self.sekmeCubuguGorunumu() }
+    /// ⚠ `UITabBar.appearance()` BURADAN SÖKÜLDÜ (sk-gezinme 2026-09-26, B2):
+    ///   sistem çubuğu SK'de her dünyada gizli (`.toolbar(.hidden, for:
+    ///   .tabBar)`, aşağıda), kapsül SK'nin (`SKAltNavigator`). Proxy'yi
+    ///   boyamak hiçbir pikseli değiştirmiyordu (iOS 27 karesinde üç kez
+    ///   ölçülmüştü) ama Classic'le PAYLAŞILAN global bir ayarı eziyordu.
+    ///   iOS 17.6 dalı: çubuk orada da gizli — boyanacak çubuk yok.
+    ///   Classic kendi görünümünü kendi kökünde kurar (`MainTabView`
+    ///   SEMBOL `configureTabBarAppearance`), dokunulmadı.
+    ///   `.tabItem` de gitti: gizli çubuğun etiketi hiç çizilmiyordu;
+    ///   `tag` seçim için kalır (nöbet Y4e sayaç, `-sk_tekrar_probe`).
 
     var body: some View {
         ZStack {
             TabView(selection: secim) {
                 ForEach(SKDunya.allCases) { d in
-                    SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, default: 0])
-                        .tabItem {
-                            Label(AppLocale.t(d.dilAnahtari(mod: durum.mod),
-                                              value: d.etiket(mod: durum.mod)),
-                                  systemImage: d.ikon(mod: durum.mod))
-                        }
+                    SKDunyaSekmesi(dunya: d,
+                                   tekrar: tekrarBasis[d, default: 0],
+                                   tepe: tepeye[d, default: 0])
                         .tag(d)
                 }
             }
@@ -129,7 +142,12 @@ struct SKKokKabuk: View {
         .onChange(of: router.selectedBottomTab) { _, yeni in disaridanSekme(yeni) }
         // #45 · #46 — fiyat sürücüsü ve ambiyans görünen dünyayı izler.
         .onChange(of: dunya) { _, _ in dunyaYanEtkileri() }
-        .onChange(of: durum.pilDegeri(.train, proCoin: "")) { _, _ in dunyaYanEtkileri() }
+        // Train pili (Dōjō ↔ Lessons) ambiyansı değiştirir. PROPERTY okunur
+        // (`altPil`), metot değil: kökün `durum`u gözlemesinin tek sebebi bu
+        // satırdır (`kok_gozlem_guard`; `.tabItem` etiketi sk-gezinme'de
+        // gittiğinden `durum.mod` artık burada okunmaz — sol tuşun adını
+        // `SKAltNavigator` kendi okur).
+        .onChange(of: durum.altPil[.train]) { _, _ in dunyaYanEtkileri() }
         .onDisappear {
             // Kök sökülürken (kabuk değişimi) Pro sürücüsü açık kalmasın.
             PriceTickService.shared.setProTabVisible(false)
@@ -155,6 +173,7 @@ struct SKKokKabuk: View {
                                  pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin))
             Self.yolArgumaniyla(router)
             Self.tekrarBasisArgumaniyla(secim, dunya: dunya)
+            Self.ciftDokunusArgumaniyla(secim, acilis: dunya)
         }
     }
 
@@ -246,36 +265,30 @@ struct SKKokKabuk: View {
         #endif
     }
 
-    /// 🔴 SEKME ÇUBUĞU GÖRÜNÜMÜ — VE ÖLÇÜLEN SINIRI.
-    ///
-    /// Classic çubuğunu `UITabBar.appearance()` üzerinden kuruyor
-    /// (`MainTabView` SEMBOL `configureTabBarAppearance`); o metot `private`,
-    /// yani çağırmanın tek yolu o dosyaya dokunmaktı. Burada aynı iş
-    /// TEMADAN okunarak yapılır (`rdlZemin` %78 — M0 taslağının `.tabbar`
-    /// kuralı: `color-mix(in srgb, var(--panel) 78%, transparent)`).
-    ///
-    /// ⚠ BU ÇAĞRININ iOS 27 SİMÜLATÖRÜNDE ÖLÇÜLEBİLİR BİR ETKİSİ YOK.
-    ///   Karne karesi üç kez alındı: (1) çağrı `onAppear`da, (2) çağrı
-    ///   `init`te, (3) Classic'in reçetesinin BİREBİR aynısıyla — üçü de
-    ///   AYNI açık gri kapsülü verdi. Yani iOS 26+ yüzen cam çubuğu
-    ///   `backgroundColor`u yok sayıyor; Classic'in karesinde çubuğun koyu
-    ///   görünmesi ARKASINDAKİ İÇERİKTEN geliyor (cam onu kırıyor), bu
-    ///   ayardan değil. SK kareleri bugün boş gövdelerle alındığı için
-    ///   kıracak bir şey yok.
-    /// ⚠ NE ÖLÇÜLEMEDİ: taban iOS 17.6 ve orada çubuk YÜZEN DEĞİL; bu ayar
-    ///   oradaki çubuğu boyar. Elimizde 17.x runtime olmadığı için
-    ///   doğrulanmadı ve "çalışıyor" DENMEDİ.
-    /// ⇒ Çağrı DURUYOR (eski sürümlerin çubuğu için doğru şey), ama karneye
-    ///   bakan kişi gri kapsülü bir kusur sanmasın diye sebebi burada yazılı.
-    ///   Gerçek gövdeler M1-D'de gelince cam onları kıracak.
-    private static func sekmeCubuguGorunumu() {
-        let g = UITabBarAppearance()
-        g.configureWithTransparentBackground()
-        g.backgroundColor = UIColor(Color.rdlZemin).withAlphaComponent(0.78)
-        g.shadowColor = UIColor(Color.rdlCizgi)
-        UITabBar.appearance().standardAppearance = g
-        UITabBar.appearance().scrollEdgeAppearance = g
-        UITabBar.appearance().unselectedItemTintColor = UIColor(Color.rdlSoluk)
+    /// 🔴 ÇİFT DOKUNUŞ ARGÜMANI — `-sk_cift_probe <dunya>`, DEBUG-ONLY
+    /// (sk-gezinme 2026-09-26, A5). Kanıt 0,4 sn içinde İKİ dokunuş ister;
+    /// simülatör aracının iki dokunuşu arası bundan uzun (ölçüldü, `-sk_tekrar_probe`
+    /// emsali). Argüman sekme bağlamasının GERÇEK `set`ini çağırır:
+    ///   +2,0 hedef dünyaya İLK geçiş (dünya ilk kez kurulur) · +3,5 açılış
+    ///   dünyasına dönüş · +5,0 hedefe ikinci geçiş (dünya artık kurulu) ·
+    ///   +5,2 aynı dünyaya basış (pencere içi: yalnız tepeye, coin/yenileme
+    ///   YOK) · +7,0 aynı dünyaya basış (pencere dışı: gerçek kendi tuşu).
+    /// ⚠ ÖLÇÜLDÜ (Debug, iOS 27 sim): +2,0/+2,2 çifti ilk denemede pencereyi
+    ///   KAÇIRDI — hedef dünyanın İLK kuruluşu ana iş parçacığını 0,49 sn
+    ///   tuttu, ikinci basış ancak ondan sonra işlendi (`degisimdenBeri`
+    ///   satırı). Pencere Classic'in 0,4 sn'si; ilk kuruluş başına bir kez.
+    /// ⚠ RELEASE'te DERLENMEZ.
+    private static func ciftDokunusArgumaniyla(_ secim: Binding<SKDunya>, acilis: SKDunya) {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_cift_probe"), ix + 1 < a.count,
+              let hedef = SKDunya(rawValue: a[ix + 1]) else { return }
+        for (gecikme, d) in [(2.0, hedef), (3.5, acilis), (5.0, hedef), (5.2, hedef), (7.0, hedef)] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + gecikme) {
+                secim.wrappedValue = d
+            }
+        }
+        #endif
     }
 
     // ── Dışarıdan sekme (#42) ────────────────────────────────────────────
@@ -301,7 +314,8 @@ struct SKKokKabuk: View {
     /// dünyaların kökü bugün CH ekranı değil ⇒ `.menu`. SK'nin kendi ses
     /// politikası M1-C'de (SKSesSentezi) gelir; o gün bu eşleme değişir.
     private func dunyaYanEtkileri() {
-        // Yeni dünyaya gizli çubuklarla düşülmez (üst cam + alt navigatör).
+        // Yeni dünyaya gizli kapsülle düşülmez. Üst cam dünya başına
+        // (`SKUstKayma.icin`) ve dünya girişi tepeye kaydırır (`tepeye`).
         NavigatorKuculmesi.skKabuk.sifirla()
         PriceTickService.shared.setProTabVisible(dunya == .pro)
         AmbienceManager.shared.transition(to: Self.ambiyans(dunya, trainPili: durum.pilDegeri(.train, proCoin: "")))
@@ -345,6 +359,11 @@ struct SKKokKabuk: View {
                 dunya = yeni
                 router.activeTab = yeni.yigin
                 router.selectedBottomTab = yeni.yigin
+                // Yeni dünya TEPEDEN başlar (A4) ve çift dokunuş penceresi
+                // açılır (A5). Kaydırma değeri dünya başına (`SKUstKayma`),
+                // yayın gerekmez: o dünyanın çubuğu kendi değerini okur.
+                tepeye[yeni, default: 0] += 1
+                sonDunyaDegisimi = Date()
             }
         )
     }
@@ -359,9 +378,13 @@ struct SKKokKabuk: View {
     /// BİRİNCİ KADEME — itilmiş ekran varsa köke dönülür (h.50, değişmedi).
     ///
     /// İKİNCİ KADEME — kökteyken:
-    ///   · Pro: tepeye + coin döngüsü BTC→ETH→SOL. Classic'in birebir aynısı
-    ///     (`MainTabView` ikisini birlikte gönderir); coin değişimi grafiği
+    ///   · Pro (İKİ AŞAMA, A7 · sk-gezinme 2026-09-26): tepede değilse
+    ///     YALNIZ gerçek tepeye (`CryptoView` `sayfaTepesi`); tepedeyse
+    ///     coin döngüsü BTC→ETH→SOL. Classic tek basışta ikisini birlikte
+    ///     gönderir (`MainTabView`, dokunulmadı); coin değişimi grafiği
     ///     yeniden çeker, yani Pro'nun yenilemesi budur.
+    ///   · Dünya değişiminden 0,4 sn içinde gelen ikinci dokunuş (A5):
+    ///     yalnız tepeye + chrome; hiçbir dalda yenileme/coin yok.
     ///   · Öteki dört dünya: o dünyanın sayacı artar (`skTekrarBasis`).
     ///     Dinleyenler: üst çubuk ($ zorla · zil · streak tazelenir; gold
     ///     ZORLANMAZ — gerekçe `SKUstBarKoprusu`nda)
@@ -374,21 +397,67 @@ struct SKKokKabuk: View {
             router.popToRoot()
             return
         }
+        // Her dalda: alt kapsül tam boya (A6 — chrome geri gelir). Üst çubuk
+        // dünya başına ve içeriğin başıdır: tepeye kayınca kendisi gelir.
+        NavigatorKuculmesi.skKabuk.sifirla()
+        let simdi = Date()
+        Self.ciftProbu(d, simdi: simdi, degisim: sonDunyaDegisimi)
+        // ÇİFT DOKUNUŞ (A5): dünya değişiminden 0,4 sn içinde gelen ikinci
+        // dokunuş "kendi tuşu" DEĞİLDİR — yalnız tepeye + chrome. Coin
+        // döngüsü, yenileme, haptik yok.
+        if Self.ciftDokunus(simdi: simdi, degisim: sonDunyaDegisimi) {
+            tepeye[d, default: 0] += 1
+            Self.tekrarBasisProbu(d, kademe: "ciftDokunusTepeye",
+                                  sayac: tekrarBasis[d, default: 0], frenlendi: false)
+            return
+        }
         switch d.kendiTusu {
         case .coinDongusu:
-            router.proScrollToTopCounter += 1
-            router.proCoinCycleCounter += 1
+            // İKİ AŞAMA (A7, Reader: "yukarı al, yukarıdayken yenile"):
+            // tepede değilse YALNIZ tepeye; tepedeyse coin döngüsü
+            // BTC→ETH→SOL. Tepe bilgisi Pro'nun kendi kayma değeri (A1).
+            switch Self.proKademe(ofset: SKUstKayma.icin(.pro).ofset) {
+            case .tepeye:
+                router.proScrollToTopCounter += 1
+                Self.tekrarBasisProbu(d, kademe: "tepeye",
+                                      sayac: tekrarBasis[d, default: 0], frenlendi: false)
+                return
+            case .coinDongusu:
+                router.proScrollToTopCounter += 1
+                router.proCoinCycleCounter += 1
+            }
         case .tepeYenile:
-            let simdi = Date()
             guard Self.frenGecer(simdi: simdi, son: sonTekrarBasis[d]) else {
-                Self.tekrarBasisProbu(d, sayac: tekrarBasis[d, default: 0], frenlendi: true)
+                Self.tekrarBasisProbu(d, kademe: "tepeYenile",
+                                      sayac: tekrarBasis[d, default: 0], frenlendi: true)
                 return
             }
             sonTekrarBasis[d] = simdi
             hapticFeedback()
             tekrarBasis[d, default: 0] += 1
         }
-        Self.tekrarBasisProbu(d, sayac: tekrarBasis[d, default: 0], frenlendi: false)
+        Self.tekrarBasisProbu(d, kademe: "\(d.kendiTusu)",
+                              sayac: tekrarBasis[d, default: 0], frenlendi: false)
+    }
+
+    /// 🔴 ÇİFT DOKUNUŞ PENCERESİ (A5, sk-gezinme 2026-09-26): Classic'in
+    /// `MainTabView` 0,4 sn'lik `isDoubleTap` penceresiyle aynı sayı. Başka
+    /// bir sekmeye hızla iki kez dokunan oyuncu Pro'da coin değiştirmez,
+    /// Signal'de yenileme doğurmaz — yalnız tepeye gelir.
+    static let ciftDokunusPenceresi: TimeInterval = 0.4
+
+    /// Saf karar — `sk_kabuk_sozlesme_guard` Y4g ve mutasyon sınavı okur.
+    static func ciftDokunus(simdi: Date, degisim: Date?) -> Bool {
+        guard let degisim else { return false }
+        return simdi.timeIntervalSince(degisim) < ciftDokunusPenceresi
+    }
+
+    /// Pro'nun ikinci kademesi (A7): tepede değilse yalnız kaydır.
+    enum SKProKademe { case tepeye, coinDongusu }
+
+    /// Saf karar — `sk_kabuk_sozlesme_guard` Y4g ve mutasyon sınavı okur.
+    static func proKademe(ofset: CGFloat) -> SKProKademe {
+        ofset > SKUstKayma.tepePayi ? .tepeye : .coinDongusu
     }
 
     /// 🔴 FREN (Reader 2026-09-24): aynı dünyanın tuşuna `tekrarBasisFreni`
@@ -410,9 +479,18 @@ struct SKKokKabuk: View {
     /// dünya, kademe ve o dünyanın sayacı. Çekmecenin açılmadığı konsolda
     /// değil KAREDE görülür (bu satır çekmece durumunu basmaz). Birinci
     /// kademede (popToRoot) basılmaz. Release'te DERLENMEZ.
-    private static func tekrarBasisProbu(_ d: SKDunya, sayac: Int, frenlendi: Bool) {
+    /// DEBUG-ONLY: dünya değişiminden bu basışa kadar geçen süre — çift
+    /// dokunuş penceresinin kanıtı (`-sk_cift_probe`). Release'te DERLENMEZ.
+    private static func ciftProbu(_ d: SKDunya, simdi: Date, degisim: Date?) {
         #if DEBUG
-        print("[skTekrarBasis] dunya=\(d.rawValue) kademe=\(d.kendiTusu) sayac=\(sayac)"
+        guard let degisim else { return }
+        print("[skTekrarBasis] dunya=\(d.rawValue) degisimdenBeri=\(String(format: "%.3f", simdi.timeIntervalSince(degisim))) sn")
+        #endif
+    }
+
+    private static func tekrarBasisProbu(_ d: SKDunya, kademe: String, sayac: Int, frenlendi: Bool) {
+        #if DEBUG
+        print("[skTekrarBasis] dunya=\(d.rawValue) kademe=\(kademe) sayac=\(sayac)"
               + (frenlendi ? " FRENLENDİ" : ""))
         #endif
     }
@@ -474,6 +552,8 @@ private struct SKDunyaSekmesi: View {
     /// Bu dünyanın tekrar basış sayacı — yığının TAMAMINA iner (kök ekran +
     /// kabuğun üst çubuğu). Öteki dünyaların sayacı buraya gelmez.
     let tekrar: Int
+    /// Bu dünyanın "tepeye" kanalı (A4): dünya girişi + çift dokunuş.
+    let tepe: Int
 
     @EnvironmentObject private var router: MainFlowRouter
     @ObservedObject private var durum = SKKabukDurumu.ortak
@@ -490,6 +570,7 @@ private struct SKDunyaSekmesi: View {
                 .skKabugu(dunya, etkinCip: dunya.ray(pilDegeri).first?.ad)
         }
         .environment(\.skTekrarBasis, tekrar)
+        .environment(\.skTepeye, tepe)
         // Sistem sekme çubuğu SK'de çizilmez — kapsül `SKAltKapsul`
         // (içeriğin inset'i). Classic'in `.toolbar(.visible…)`i orada.
         .toolbar(.hidden, for: .tabBar)

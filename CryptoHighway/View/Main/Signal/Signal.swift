@@ -35,6 +35,9 @@ struct Signal: View {
     /// 2026-09-23: tepeye çık + yenile). Classic bu değeri yazmaz ⇒ 0 kalır,
     /// `onChange` hiç koşmaz; Classic davranışı birebir aynı.
     @Environment(\.skTekrarBasis) private var tekrarBasis
+    /// SK "tepeye" kanalı (A4 · A5): dünya girişi / çift dokunuş → gerçek
+    /// tepeye, animasyonsuz, yenilemesiz. Classic yazmaz ⇒ 0 kalır.
+    @Environment(\.skTepeye) private var tepeye
     /// Kaydırma kabının tepe çapası.
     private static let tepeCapasi = "signal.tepe"
     var body: some View {
@@ -149,6 +152,13 @@ extension Signal {
                     #if DEBUG
                     print("[skTekrarBasis] signal: tepeye + refreshView(ustBarTazeler) sayac=\(tekrarBasis)")
                     #endif
+                }
+                .onChange(of: tepeye) { _, _ in
+                    var t = Transaction()
+                    t.disablesAnimations = true
+                    withTransaction(t) {
+                        proxy.scrollTo(Self.tepeCapasi, anchor: .top)
+                    }
                 }
             }
         }

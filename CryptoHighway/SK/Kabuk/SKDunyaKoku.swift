@@ -38,6 +38,16 @@ struct SKDunyaKoku: View {
     @EnvironmentObject private var router: MainFlowRouter
 
     var body: some View {
+        ekran
+            // SK KÖKÜ bayrağı (A8): kök ekran kendi `HeaderView`ını çizmez —
+            // SK üst çubuğu aynı bilgiyi taşır. Bayrak BURADA, kökün
+            // gövdesinde: itilen ekranlar (`navigationDestination`) onu
+            // almaz ve kendi başlıklarıyla gelir. Classic hiç yazmaz.
+            .environment(\.skKabukIcinde, true)
+    }
+
+    @ViewBuilder
+    private var ekran: some View {
         switch (dunya, pilDegeri) {
         case (.train, "dojo"):
             LFAPlayView()
