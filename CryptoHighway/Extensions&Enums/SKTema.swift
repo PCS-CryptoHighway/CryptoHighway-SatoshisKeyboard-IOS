@@ -53,6 +53,7 @@
 //
 
 import CoreGraphics
+import SwiftUI
 
 // MARK: - Yazı aileleri
 //
@@ -198,6 +199,19 @@ enum SKTema: String, CaseIterable, Identifiable {
     case ledger
 
     var id: String { rawValue }
+
+    /// Sistemin renk şeması — SK kökünün `preferredColorScheme`i (2026-09-25).
+    /// Ölçüldü: SK kökü şema bildirmiyordu ve simülatör `light` iken iOS 26
+    /// cam sekme çubuğu AÇIK GRİ çiziliyordu; Classic kökü `.dark` bildirir
+    /// (`MainTabView.selectedColorScheme`). Cam, malzeme ve sistem denetimleri
+    /// temanın zeminiyle aynı tarafta olmalı: açık zeminli iki tema (Simple,
+    /// Focus) `.light`, öteki yedisi `.dark`.
+    var renkSemasi: ColorScheme {
+        switch self {
+        case .simple, .focus: return .light
+        default:              return .dark
+        }
+    }
 
     /// Seçicide görünen ad (plan §0.3 sırası).
     var ad: String {

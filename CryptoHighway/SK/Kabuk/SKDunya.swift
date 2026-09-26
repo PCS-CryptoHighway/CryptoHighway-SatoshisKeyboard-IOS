@@ -92,17 +92,33 @@ enum SKDunya: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Kendi tuşuna basınca ne olur (plan §0.3 + Reader 2026-09-21 · h.49).
+    /// Tuş adının dil anahtarı (`sk.sekme.fun` … `sk.sekme.pro`). Değer iki
+    /// dilde de aynı ad: dünya ve mod adları çevrilmez (Reader KARARI
+    /// 2026-09-24). Anahtar yine de var, çünkü "çevrilmez" bir tablo
+    /// kararıdır, kodun değil.
+    func dilAnahtari(mod: SKMod) -> String {
+        "sk.sekme." + SKDilAnahtari.slug(etiket(mod: mod))
+    }
+
+    /// Kendi tuşuna basınca ne olur (plan §0.3 · Reader KARARI 2026-09-23).
     var kendiTusu: SKKendiTusu {
-        self == .pro ? .coinDongusu : .cekmece
+        self == .pro ? .coinDongusu : .tepeYenile
     }
 }
 
 /// Kendi tuşunun İKİNCİ kademesi. Birinci kademe her dünyada aynıdır ve
-/// burada yazmaz: **sayfa tepede değilse önce tepeye gidilir** (Reader
-/// 2026-09-21 · h.50; M0 taslağının `atTop`/`toTop` davranışı).
+/// burada yazmaz: **dünyada itilmiş ekran varsa önce köke dönülür**.
+///
+/// 🔴 READER KARARI 2026-09-23 (telefonda 2.0 (2001) denedikten sonra):
+///   *"alt navigatörün HİÇBİR tuşu çekmeceyi açmaz."* Bulunduğun dünyanın
+///   tuşuna tekrar basış = sayfa tepeye çıkar ve yenilenir; Pro'da ek olarak
+///   coin döngüsü BTC→ETH→SOL (Pro bugünkü hâliyle). Çekmece yalnız üst
+///   çubuktan (`SKUstBar` · `skCekmeceAc`).
+///   *Eski (tarihçe):* Reader 2026-09-21 · h.49 — Fun/Train/Keyboard/Signal'de
+///   ikinci kademe çekmeceydi. O vaka bu enum'dan SÖKÜLDÜ: geri dönmesi
+///   derleyiciyle ve `sk_kabuk_sozlesme_guard` Y3/Y4 ile kırmızı yanar.
 enum SKKendiTusu {
-    case cekmece
+    case tepeYenile
     case coinDongusu
 }
 
@@ -202,11 +218,19 @@ struct SKCip: Identifiable, Hashable {
 
 /// Ada bakıp anahtar üreten TEK yer. İki ayrı yerde yazılırsa bir gün
 /// ayrışırlar ve çeviri sessizce düşer.
+///
+/// ⚠ Parça başına yalnız ASCII harf, rakam ve `_` kalır. İlk hâli `&`ı
+///   bırakıyordu: `STREAK & QUESTS` → `sk.cekmece.streak.&.quests`, yani
+///   `strings_doctor`ın nokta-anahtar kalıbına uymayan bir anahtar — tabloya
+///   girse C4 cırcırını kırardı, girmese satır İngilizce kalırdı (kabuk dili
+///   partisi 2026-09-24). Boş kalan parça (`&`) düşer: `streak.quests`.
 enum SKDilAnahtari {
     static func slug(_ ad: String) -> String {
         ad.lowercased()
             .replacingOccurrences(of: "·", with: " ")
             .split(separator: " ")
+            .map { $0.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_") } }
+            .filter { !$0.isEmpty }
             .joined(separator: ".")
     }
 }

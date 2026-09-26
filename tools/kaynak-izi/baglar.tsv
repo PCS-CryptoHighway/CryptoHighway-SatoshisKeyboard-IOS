@@ -1,0 +1,35 @@
+# KAYNAK İZİ · Swift yüzeyine elle bağlanan kayıt kullanımları (DERSLER KARAR 13)
+# Sütunlar (SEKME ile): kod · kayıttaki dosya · kayıttaki satır · kodun ÇİZİLDİĞİ Swift dosyası · not
+# Kayıttaki dosya:satır kaydın KİMLİĞİDİR (ölçüldüğü anki satır), canlı satır numarası değildir.
+# ⓘ sayfaları burada DEĞİL: onların tablosu kayıttan üretilir (izler.py --yaz).
+# `kaynak_izi_guard`: her satırın kaydı var mı, Swift dosyası o kodu çiziyor mu; Swift'teki her kod burada mı.
+FKEZ4MKK	IOS/CryptoHighway/NewComponents/Crypto/SimulatedChartWatermark.swift	59	CryptoHighway/NewComponents/Crypto/CoinValue.swift	Pro fiyat kartının üst satırı (● $ SIMULATED); filigranın 'FROM LIVE MARKET DATA' iddiası aynı kartın grafiğinde
+FKY52M35	IOS/CryptoHighway/ViewModel/MarketViewModel.swift	269	CryptoHighway/NewComponents/Crypto/CoinValue.swift	24h Vol / High / Low bloğunun başı
+MAG4JXT2	IOS/CryptoHighway/NewComponents/Crypto/TimeSelect.swift	26	CryptoHighway/NewComponents/Crypto/TimeSelect.swift	beş aralık düğmesinin satırı
+MAG4JXT2	IOS/CryptoHighway/ViewModel/MarketViewModel.swift	139	CryptoHighway/NewComponents/Crypto/TimeSelect.swift	'1s' sekmesinin gerçek dilimi aynı satırda
+KLMKM9Z6	IOS/CryptoHighway/NewComponents/Terminal/MarketProvenanceLine.swift	84	CryptoHighway/NewComponents/Terminal/MarketProvenanceLine.swift	YOUR EDGE satırı (tavan 11011×)
+KLMKM9Z6	IOS/CryptoHighway/NewComponents/Terminal/MarketProvenanceLine.swift	203	CryptoHighway/NewComponents/Terminal/MarketProvenanceLine.swift	DŌJŌ → TERMINAL basamak bedeli satırı
+KLMKM9Z6	IOS/CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	746	CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	Leverage satırı, değerin sağı
+KLMKM9Z6	IOS/CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	429	CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	klavye yolu durakları satırı
+MJBX6HJ8	IOS/CryptoHighway/ViewModel/PositionsViewModel.swift	185	CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift	pozisyon kartı PnL etiketi
+FK24X5TE	IOS/CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift	252	CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift	Liq. Price etiketi
+LKJJH18R	IOS/CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift	87	CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift	Margin Burn etiketi (zararda)
+EKZ5NPQ1	IOS/CryptoHighway/Components/CryptoMarket/TpSlPosition.swift	130	CryptoHighway/Components/CryptoMarket/TpSlPosition.swift	Stop Loss etiketi; bant satırı altında
+EKY78QTP	IOS/CryptoHighway/Components/CryptoMarket/TpSlPosition.swift	316	CryptoHighway/Components/CryptoMarket/TpSlPosition.swift	'These are triggers, not prices.' notu
+MJEZEG9C	IOS/CryptoHighway/Extensions&Enums/SymbolFormatting.swift	214	CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift	PnL etiketi; % değer aynı satırda
+FKY52M35	IOS/CryptoHighway/ViewModel/MarketViewModel.swift	190	CryptoHighway/NewComponents/Crypto/CoinValue.swift	grafik aynı kartta, 24h bloğunun kodu
+EKZ5NPQ1	IOS/CryptoHighway/Model/Position.swift	81	CryptoHighway/Components/CryptoMarket/TpSlPosition.swift	dar bant uyarısı Stop Loss alanının altında; kod alanın etiketinde
+BK6RHSEH	IOS/CryptoHighway/Extensions&Enums/P1XSymbol.swift	142	CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift	pozisyon kartı Value etiketi (P1X tutarı)
+DGP72582	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3237	CryptoHighway/View/Main/Terminal/CryptoView.swift	Pro sim sayfası body2 paragrafının altı
+FKEZ4MKK	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3236	CryptoHighway/View/Main/Terminal/CryptoView.swift	Pro sim sayfası body1 paragrafının altı
+FKEZ4MKK	IOS/CryptoHighway/ViewModel/DisclaimerViewModel.swift	261	CryptoHighway/Components/Common/TradingDisclaimerFooter.swift	işlem ekranları dip notunun sağı
+EKZ5NPQ1	IOS/CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift	70	CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift	kilitli Limit/Market satırının sağı
+FK24X5TE	IOS/CryptoHighway/Service/BackendService/MarketService.swift	62	CryptoHighway/NewComponents/Crypto/ProCoinCard.swift	Pro coin kartının sağı (fiyat satırı)
+FKFSJ7D8	IOS/CryptoHighway/ViewModel/SymbolSearchViewModel.swift	23	CryptoHighway/View/Main/Terminal/CryptoView.swift	coin seçici sayfasının başlığı
+KLMKM9Z6	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1955	CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	klavyesiz kart: sözleşme cümlesi, kartın yol şeridinin kodu
+KLMKM9Z6	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1707	CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	klavyesiz kart başlığı, kartın yol şeridinin kodu
+KLMKM9Z6	IOS/CryptoHighway/Service/BackendService/ReforgeTrialService.swift	26	CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	Leverage satırındaki 'Nx · TRIAL' değerinin sağı
+LKJJH18R	IOS/CryptoHighway/Components/CryptoMarket/TradesCard.swift	70	CryptoHighway/Components/CryptoMarket/TradesCard.swift	Liquidated rozetinin yanı
+MJKS4MHN	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1909	CryptoHighway/View/Main/Terminal/CryptoView.swift	Barbell OFF sayfası gövdesinin altı
+MJKS4MHN	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1887	CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift	Barbell bilgi sayfası 'How it works' başlığı
+SZAYXQBK	IOS/CryptoHighway/Localization/en.lproj/DayLedger.strings	39	CryptoHighway/Components/DayLedger/DayLedgerView.swift	Gün Defteri 'Turns at 00:00 UTC' satırı

@@ -113,6 +113,9 @@ private struct SKCekmeceGovdesi: View, Equatable {
     let kapat: () -> Void
 
     @EnvironmentObject private var router: MainFlowRouter
+    /// Tur tekrarı için (orkestra 2026-09-26): `start(_:)` çağrılır, gözlenmez
+    /// — gövde coachmark durumuyla yeniden kurulmaz (`kok_gozlem` ilkesi).
+    @EnvironmentObject private var coachmark: TutorialCoordinator
     @ObservedObject private var durum = SKKabukDurumu.ortak
     @ObservedObject private var depo = SKUstBarDeposu.ortak
 
@@ -197,7 +200,57 @@ private struct SKCekmeceGovdesi: View, Equatable {
                       satirlar: cipler.map {
                           SKCekmeceSatiri(ad: $0.ad, hedef: $0.hedef)
                       })
+                // Tur tekrarı (orkestra 2026-09-26): rayda olmayan şey
+                // çekmecede. `HeaderView`in ⓘ'si SK'de çizilmiyor (A8); işlev
+                // burada, turu olan dünya bölümlerinin sonunda.
+                if let ekran = Self.turEkrani(dunya, pilDegeri: secenek.anahtar) {
+                    turSatiri(dunya: dunya, ekran: ekran)
+                }
             }
+        }
+    }
+
+    /// Hangi dünya kökünün coachmark turu var — `CryptoView` (.pro) ve
+    /// `LFAPlayView` (.lfaPlay) kendi header'larında taşıyordu (A8).
+    static func turEkrani(_ dunya: SKDunya, pilDegeri: String) -> CoachmarkScreen? {
+        switch (dunya, pilDegeri) {
+        case (.pro, _):          return .pro
+        case (.train, "dojo"):   return .lfaPlay
+        default:                 return nil
+        }
+    }
+
+    /// "REPLAY TOUR" satırı: çekmece kapanır, o dünya görünür kılınır
+    /// (`selectedBottomTab` → kök #42; Dōjō pili gerekirse seçilir), tur
+    /// BAŞTAN oynar (`CoachmarkReplayButton` ile aynı çağrı: `start`).
+    private func turSatiri(dunya: SKDunya, ekran: CoachmarkScreen) -> some View {
+        Button {
+            hapticFeedback(style: .light)
+            kapat()
+            if dunya == .train { durum.sec(.train, "dojo") }
+            router.selectedBottomTab = dunya.yigin
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                coachmark.start(ekran)
+            }
+        } label: {
+            HStack(spacing: normalizeWidth(8)) {
+                Text(AppLocale.t("sk.cekmece.replay.tour", value: "REPLAY TOUR"))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Spacer(minLength: 0)
+                // Semantik punto (`dinamik_tip_guard`): sabit 14 pt değil.
+                Image(systemName: "info.circle")
+                    .font(.subheadline.weight(.light))
+                    .foregroundStyle(Color.rdlSoluk)
+            }
+            .frame(height: normalize(44))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(AppLocale.t("coachmark.replay.a11y"))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.rdlCizgi).frame(height: 1)
         }
     }
 

@@ -29,6 +29,31 @@ IOS_KOK="$(cd "$(dirname "$0")/../.." && pwd -P)"
 KOK="$(dirname "$IOS_KOK")"
 SUNUCU="$KOK/Server"
 
+# ═══ `--yol` · SUNUCU WORKTREE'Sİ (2026-09-25, KAYNAK İZİ turu) ═══════════════
+# Bir iOS dalı, sunucu dalıyla PARALEL yürüyebilir (ör. `sk-kaynak` ↔
+# `../Server-kaynak`). O dalın nöbeti sunucunun YENİ alanını ancak o
+# worktree'de bulur; ana `Server` checkout'u henüz bilmez. Bu kip hiçbir
+# symlink'e DOKUNMAZ (öteki oturumların köprüsü sabit kalır) — yalnız
+# nöbetlerin okuyacağı sunucu kökünü basar:
+#   bash tools/ortak/sunucu_koprusu.sh --yol            → <kök>/Server
+#   SK_SUNUCU_WORKTREE=Server-kaynak bash … --yol       → <kök>/Server-kaynak
+# Değer yalnız KARDEŞ klasör adıdır: yol ayırıcısı, `.`/`..` reddedilir; depoya
+# mutlak ev yolu yazılmaz. Hedef bir git çalışma kopyası değilse KIRMIZI (1):
+# "sunucu yok" ile "sunucu temiz" aynı şekle giremez.
+if [ "${1:-}" = "--yol" ]; then
+  ad="${SK_SUNUCU_WORKTREE:-Server}"
+  case "$ad" in
+    ""|.|..|*/*) echo "🔴 SK_SUNUCU_WORKTREE yalnız kardeş klasör adı olabilir: '$ad'" >&2; exit 1 ;;
+  esac
+  hedef="$KOK/$ad"
+  if [ ! -e "$hedef/.git" ]; then
+    echo "🔴 sunucu çalışma kopyası yok: $ad" >&2
+    exit 1
+  fi
+  echo "$hedef"
+  exit 0
+fi
+
 if [ ! -d "$IOS_KOK/.git" ]; then
   echo "🔴 DURDU: $IOS_KOK bir git deposu değil."
   exit 1

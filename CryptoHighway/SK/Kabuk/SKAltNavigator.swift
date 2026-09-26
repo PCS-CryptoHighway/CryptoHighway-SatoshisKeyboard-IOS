@@ -1,0 +1,180 @@
+//
+//  SKAltNavigator.swift
+//  CryptoHighway · Satoshi's Keyboard kabuğu
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  SK'nin alt navigatörü: beş dünyalı cam kapsül; kaydırınca Instagram gibi
+//  KÜÇÜLÜR, kaybolmaz (Reader 2026-09-15 + 2026-09-25, ekran kaydıyla).
+//
+//  ═══ NEDEN SİSTEM ÇUBUĞU DEĞİL (ölçüldü, 2026-09-25) ══════════════════════
+//  Reader'ın Instagram kaydı kare kare ölçüldü (736 kare, 59,98 fps, iPhone
+//  Air 420×912 pt): kapsül 373 → 313 pt (×0,84), yükseklik 57 → 49, ikon
+//  22 → 18,5 pt — merkezi sabit; BEŞ ikon da kalır; yukarı kaydırmanın ilk
+//  karesinde büyümeye başlar (tepeye varmayı beklemez). Tablo `IOS/DURUM.md`.
+//  iOS 26'nın `tabBarMinimizeBehavior(.onScrollDown)`u bunu YAPMAZ: yalnız
+//  seçili sekmeyi bırakıp SOLA küçülür (Reader 19:0x: "sola değil"). Sistem
+//  çubuğunun boyu UIKit'in elindedir, ölçeklenemez (`KayanNavigator.swift`
+//  başlığı, 2026-09-15 — kanal o gün bunun için yazılmıştı, bugün bağlandı).
+//  ⇒ Native `TabView` KALIR (yığınlar, seçim, `-sk_tekrar_probe`, fren, hepsi
+//    `secim` bağlamasından geçer — `sk_kabuk_sozlesme_guard` Y4 aynen);
+//    yalnız ÇUBUĞU gizlenir ve bu kapsül çizilir. Classic'in native çubuğu
+//    ve `.onScrollDown`u aynen durur (`MainTabView.swift` 0 satır).
+//  ⚠ `CustomTabBar.swift` (Chrome Dalga 6 mührü) "uygulama native TabView'da
+//    KALIR" der; o karar Classic'indir ve bozulmadı. Burada ikinci bir
+//    TabView değil, native TabView'ın üstünde bir yaprak var.
+//
+//  ═══ GEOMETRİ ═════════════════════════════════════════════════════════════
+//  Bugün ekranda olan native iOS 26 kapsülü ölçüldü (karne, iPhone 18 Pro):
+//  yükseklik 61 pt · yanlardan 22 pt · alt kenardan 22 pt. Aynı yer, aynı boy;
+//  değişen yalnız küçülebilmesi. M0 `.tabbar.five` (62 · 10 · 20) aynı şeklin
+//  taslağıydı; ölçü native'ten alındı çünkü Reader onu gördü.
+//  Cam: iOS 26 `glassEffect` (Liquid Glass); altında `.ultraThinMaterial` +
+//  `rdlCam`. Seçili tuş: `.tb.sel` (M0) — tint rengi + %13 zemin. Yazı satır
+//  metni rolü (gövde 12 px, cümle düzeni — dünya adları büyütülmez), ikon
+//  `.title3` (semantik 20 pt).
+//
+//  ═══ HAREKET ══════════════════════════════════════════════════════════════
+//  Oran `NavigatorKuculmesi.skKabuk.kucul` (0 tam · 1 küçük); geçiş oradan,
+//  kanon `RDLMotion.panel` (yay 0,34 — videoya en yakın kanon süre; ölçüm
+//  `KayanNavigator.swift` başlığı), jest başına en fazla bir. Tek abone.
+//  Ölçek `1 − 0,16·kucul`, çapa MERKEZ: kapsül yerinde küçülür.
+//
+
+import SwiftUI
+
+// MARK: - Sekme anahtarları (Environment)
+
+/// Kapsülün dokunuşu kökün `secim` bağlamasına BU kapanışla ulaşır; görünen
+/// dünya da Environment'tan okunur. Neden Environment, neden kardeş/alan
+/// değil (2026-09-25, on üç build ölçüldü — iOS 27.0 simülatörü, UIKit
+/// tabanlı `TabView`ın yanında): (1) `TabView`ın `safeAreaInset`ine konan
+/// kapsül dokunuş almadı; (2) ZStack KARDEŞİ olarak alt hizalı kapsülün
+/// gövdesi ilk çizimden sonra hiç koşmadı (aynı kardeş üst hizalıyken
+/// canlıydı); (3) üst hizalı konunca bu kez KÖKÜN gövdesi koşmadı (dünya
+/// değişmedi). Çözüm: kapsül İÇERİĞİN içinde yaşar — üst çubukla aynı yol
+/// (`SKKabuk`, dünya kökü + itilen ekranlar, `safeAreaInset(edge: .bottom)`);
+/// orada hem dokunuş hem güncelleme ölçüldü. Çekmecenin ☰ deseni
+/// (`skCekmeceAc`) aynı yol.
+private struct SKSekmeSecKey: EnvironmentKey {
+    static let defaultValue: (SKDunya) -> Void = { _ in }
+}
+private struct SKSeciliDunyaKey: EnvironmentKey {
+    static let defaultValue: SKDunya = .terminal
+}
+
+extension EnvironmentValues {
+    var skSekmeSec: (SKDunya) -> Void {
+        get { self[SKSekmeSecKey.self] }
+        set { self[SKSekmeSecKey.self] = newValue }
+    }
+    /// Görünen dünya — kök yazar (`SKKokKabuk`), kapsül okur.
+    var skSeciliDunya: SKDunya {
+        get { self[SKSeciliDunyaKey.self] }
+        set { self[SKSeciliDunyaKey.self] = newValue }
+    }
+}
+
+struct SKAltNavigator: View {
+    /// Görünen dünya (kökten Environment ile).
+    @Environment(\.skSeciliDunya) private var dunya
+    /// Dokunuş → kökün `secim` setter'ı (tekrar basış = `kendiTusu`, fren,
+    /// haptik tek yerde; `sk_kabuk_sozlesme_guard` Y4).
+    @Environment(\.skSekmeSec) private var sec
+    @ObservedObject private var kuculme = NavigatorKuculmesi.skKabuk
+    /// Sol tuşun adı modun adıdır (§0.3).
+    @ObservedObject private var durum = SKKabukDurumu.ortak
+    @EnvironmentObject private var router: MainFlowRouter
+    @AppStorage("identityAmbienceLine") private var wornAmbienceRaw: String = ""
+
+    /// Seçili tuşun rengi — Classic `MainTabView.currentTabTint`in üç dalı,
+    /// SK rolleriyle (`SKKokKabuk.tabRengi` ile AYNI fonksiyon).
+    private var tint: Color {
+        SKKokKabuk.tabRengi(dunya, proCoin: router.proSelectedCoin,
+                            buy: router.terminalIsBuyMode, worn: wornAmbienceRaw)
+    }
+
+    /// Kapsülün boyu — native ölçüsü (başlık).
+    static let yukseklik: CGFloat = 61
+    /// Alt kenardan uzaklık (ekran kenarı).
+    static let altKenar: CGFloat = 22
+    /// Yanlardan uzaklık.
+    static let yanKenar: CGFloat = 22
+    /// Küçülmüş hâlin oranı — ÖLÇÜLDÜ (Instagram kaydı, 736 kare): genişlik
+    /// 373 → 313 pt (0,839), ikon 22 → 18,5 pt (0,84), ikon aralığı 284 → 238,5
+    /// (0,84); yükseklik 57 → 49 (0,86). Tek oran: 0,84, çapa merkez.
+    static let kucukOran: CGFloat = 0.84
+    /// `safeAreaInset(edge: .bottom)` içinde: üstte 8 pt nefes, altta −12 pt
+    /// (kapsül güvenli alanın 12 pt içine sarkar ⇒ native'in 22 pt'si:
+    /// 34 − 12). Güvenli alanı olmayan cihazda sarkma ekran dışına düşmez:
+    /// `SKAltKapsul` orada 8 pt kullanır.
+    static let insetUst: CGFloat = 8
+    static let insetAlt: CGFloat = -12
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(SKDunya.allCases) { d in
+                tus(d)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(4))
+        .frame(height: normalize(Self.yukseklik))
+        .background { cam }
+        .padding(.horizontal, normalizeWidth(Self.yanKenar))
+        // Çapa MERKEZ (ölçüldü: Instagram'da kapsül merkezi sabit — tam 858,5 ↔
+        // küçük 858,75 pt; üst kenar 4 pt iner, alt kenar 4 pt çıkar).
+        .scaleEffect(1 - (1 - Self.kucukOran) * kuculme.kucul, anchor: .center)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(AppLocale.t("sk.sekme.navigator", value: "Main navigator"))
+    }
+
+    private func tus(_ d: SKDunya) -> some View {
+        let secili = dunya == d
+        let mod = durum.mod
+        // His kökün `secim` setter'ında: dünya değişimi yön-ölçekli
+        // (`.medium`/`.light`, Classic'in zincir haptiği), tekrar basış
+        // `kendiTusu`de; fren yutunca his YOK (Reader 2026-09-24). Tuşa ikinci
+        // bir titreşim eklemek her geçişi iki kez titretirdi (muafiyet 69 → 70).
+        // his:[YOK]
+        return Button {
+            sec(d)
+        } label: {
+            VStack(spacing: normalize(4)) {
+                // Semantik punto (`.title3` = 20 pt): Dynamic Type mandalı.
+                Image(systemName: d.ikon(mod: mod))
+                    .font(.title3)
+                    .frame(height: normalize(22))
+                // Satır metni rolü (gövde · 400 · 12 px · kasasız) — ray
+                // çipleriyle aynı seçim grameri, aynı renk kuralı (vurgu/soluk).
+                // Büyük harf rolü (rozet) KULLANILMAZ (orkestra 2026-09-25):
+                // dünya adları çevrilmez ve büyütülmez — `.textCase(.uppercase)`
+                // TR yerelde "Signal"i "SİGNAL" yapıyordu; önceki biçim
+                // (Classic ve native çubuk) cümle düzeni: Fun · Train · … · Pro.
+                Text(AppLocale.t(d.dilAnahtari(mod: mod), value: d.etiket(mod: mod)))
+                    .rdlYazi(.satirMetni)
+                    .skTekSatir()
+            }
+            .foregroundStyle(secili ? tint : Color.rdlSoluk)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.vertical, normalize(4))
+            .background {
+                if secili {
+                    Capsule().fill(tint.opacity(0.13))
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(secili ? [.isSelected] : [])
+    }
+
+    @ViewBuilder
+    private var cam: some View {
+        if #available(iOS 26.0, *) {
+            Capsule().fill(.clear).glassEffect(.regular, in: Capsule())
+        } else {
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .overlay(Capsule().fill(Color.rdlCam))
+                .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))
+        }
+    }
+}

@@ -33,6 +33,70 @@ extension EnvironmentValues {
     }
 }
 
+// MARK: - Tekrar basış sayacı (Environment)
+
+/// Bulunduğun dünyanın tuşuna KAÇ KEZ tekrar basıldı (Reader KARARI
+/// 2026-09-23: tekrar basış = tepeye çık + yenile). Değer kökte doğar
+/// (`SKKokKabuk`), her dünyanın KENDİ sayacı yalnız o dünyanın yığınına
+/// iner; dinleyen yüzey değişimde tepeye kayar ve verisini zorla tazeler.
+///
+/// ⚠ NİYE `Environment` VE NİYE `Int`: dinleyenlerin biri bir CH ekranıdır
+///   (`Signal`) ve Classic'te de yaşar. Classic bu değeri HİÇ yazmaz ⇒
+///   varsayılan 0 hiç değişmez ⇒ Classic'te `onChange` hiç koşmaz, davranış
+///   birebir aynı. Sayaç deseni Classic'in kendi deseni
+///   (`proScrollToTopCounter`); yalnız yeri router değil, çünkü router'a bir
+///   yayıncı eklemek Classic kökünü de her basışta yeniden değerlendirirdi.
+private struct SKTekrarBasisKey: EnvironmentKey {
+    static let defaultValue: Int = 0
+}
+
+extension EnvironmentValues {
+    var skTekrarBasis: Int {
+        get { self[SKTekrarBasisKey.self] }
+        set { self[SKTekrarBasisKey.self] = newValue }
+    }
+}
+
+// MARK: - "Tepeye" kanalı (Environment)
+
+/// Dünya GİRİŞİNDE ve dünya değişiminden hemen sonraki çift dokunuşta artar
+/// (sk-gezinme 2026-09-26, A4 · A5; Reader TF 2006: *"sayfa en üstten
+/// başlamıyor"*). `skTekrarBasis`ten AYRI kanal: dinleyen kök YALNIZ gerçek
+/// tepeye kayar — yenileme yok, haptik yok, animasyon yok. Aynı `Int` + `Environment`
+/// deseni ve aynı sebep: dinleyenler paylaşılan CH ekranları (`CryptoView`,
+/// `Signal`); Classic bu değeri hiç yazmaz ⇒ orada `onChange` hiç koşmaz.
+private struct SKTepeyeKey: EnvironmentKey {
+    static let defaultValue: Int = 0
+}
+
+extension EnvironmentValues {
+    var skTepeye: Int {
+        get { self[SKTepeyeKey.self] }
+        set { self[SKTepeyeKey.self] = newValue }
+    }
+}
+
+// MARK: - SK kökü bayrağı (Environment)
+
+/// "Bu ekran SK kabuğunda bir DÜNYA KÖKÜDÜR." Yalnız `SKDunyaKoku` yazar;
+/// `MainTabView` hiç yazmaz (nöbet N4: grep 0). Paylaşılan CH ekranları
+/// (`CryptoView`, `LFAPlayView`) bu bayrak açıkken KENDİ `HeaderView`ını
+/// çizmez — SK üst çubuğu aynı bilgiyi taşır, ikinci bir üst çubuk
+/// doğmaz (A8: Pro'da iki, Dōjō'da üç üst çubuk vardı; GOLD ve DAY ONE iki
+/// kez yazıyordu; Classic başlığının tam genişlik düğmesi SK'de ölüydü).
+/// İtilen ekranlara İNMEZ: onlar kendi başlıklarını taşır (bayrak kökün
+/// gövdesinde, `navigationDestination`ın içinde değil).
+private struct SKKabukIcindeKey: EnvironmentKey {
+    static let defaultValue: Bool = false
+}
+
+extension EnvironmentValues {
+    var skKabukIcinde: Bool {
+        get { self[SKKabukIcindeKey.self] }
+        set { self[SKKabukIcindeKey.self] = newValue }
+    }
+}
+
 // MARK: - Ray satırı
 
 struct SKRaySatiri: View {

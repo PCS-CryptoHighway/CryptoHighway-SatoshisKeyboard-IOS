@@ -1,0 +1,20 @@
+# KAYNAK İZİ · bağlanamayan (oyuncuya görünen) iOS kullanımları ve gerekçesi
+# Sütunlar (SEKME): kod · kayıttaki dosya · kayıttaki satır · tek satır gerekçe
+# `kaynak_izi_guard` Y6: her bağsız kullanımın burada gerekçesi olmak ZORUNDA; bağlanmış ya da
+# kayıtta olmayan satır burada kalırsa (bayat gerekçe) KIRMIZI.
+ATQH5X13	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	832	hata metni (ErrorMapper → uyarı); yerinde değer yok, dokunulur kod yaşayamaz
+BK6RHSEH	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	682	ölü yüzey: CryptoHighwayHome çağrısız, satır hiç basılmıyor
+EKAM5E4B	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3284	dar bant ipucu 152 pt SL sütununda sarılıyor; etiket satırında EKZ5NPQ1 var, ikinci kod sığmıyor (~200 pt)
+EKAM5E4B	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3166	ölü yüzey: LeverageWarningSheet yalnız #Preview'da çağrılıyor
+EKZ5NPQ1	IOS/CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	307	numpad tuş ızgarası: etiket satırı yok, kod bir tuşun yerini alırdı
+FK24X5TE	IOS/CryptoHighway/ViewModel/LiveFeedViewModel.swift	24	Live Feed sekmesi boş (start gövdesi boş); basılan değer yok
+FKEZ4MKK	IOS/CryptoHighway/ViewModel/DisclaimerViewModel.swift	250	zorunlu ilk açılış disclaimer modalı kök katmanında, iz sahnesinin üstünde; balon altında kalırdı
+FKEZ4MKK	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1835	Auth ekranı kabuk öncesi: SK kökü kurulmadan, iz sahnesi yok
+KLMKM9Z6	IOS/CryptoHighway/ViewModel/LFAViewModel.swift	644	ölü yüzey: eski Market ekranı (LeverageLimitMarket), rota yok
+KLMKM9Z6	IOS/CryptoHighway/Service/BackendService/DailyChallengeService.swift	79	Daily Challenge ekranı kaldıracı basmıyor; teklif Long/Short sayfasında açılır
+KLMKM9Z6	IOS/CryptoHighway/Localization/en.lproj/Kunye.strings	24	Künye bloğu VoiceOver'da tek okuma (children: .combine); içine düğme blok sözleşmesini bozar
+LKJJH18R	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3283	likidasyon=stop ipucu 152 pt SL sütununda sarılıyor; etiket satırında EKZ5NPQ1 var, ikinci kod sığmıyor
+LKJJH18R	IOS/CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	781	kayıt bir YOKLUĞU anlatıyor (Liq. Price satırı kaldırıldı); ekranda değer yok
+UC9FJB6Z	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3292	ölü yüzey: Market.swift hasat onayı, rota yok
+FK24X5TE	IOS/CryptoHighway/Extensions&Enums/MarketIntervals.swift	47	aralık satırı tek kod taşır (MAG4JXT2); ikinci kodla 'All/Tümü' kesildi — karede ölçüldü
+MADCXY2M	IOS/CryptoHighway/Extensions&Enums/MarketIntervals.swift	52	aralık satırı tek kod taşır (MAG4JXT2); üçüncü kodla 'All/Tümü' kesildi — karede ölçüldü

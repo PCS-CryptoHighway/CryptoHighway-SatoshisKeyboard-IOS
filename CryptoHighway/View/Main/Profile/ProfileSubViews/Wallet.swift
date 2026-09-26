@@ -370,7 +370,8 @@ struct Wallet: View {
                 infoSection(
                     icon: "gearshape.2.fill",
                     title: AppLocale.t("wallet.barbell.how.title"),
-                    body: AppLocale.t("wallet.barbell.how.body")
+                    body: AppLocale.t("wallet.barbell.how.body"),
+                    iz: SKIzKodu("MJKS4MHN")
                 )
 
                 // Benefits
@@ -404,9 +405,11 @@ struct Wallet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
+        .skIzAltSahnesi("barbellBilgi")
     }
 
-    private func infoSection(icon: String, title: String, body: String) -> some View {
+    /// `iz`: bölümün anlattığı kuralın KAYNAK İZİ kodu (başlığın yanında).
+    private func infoSection(icon: String, title: String, body: String, iz: SKIzKodu? = nil) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: icon)
@@ -416,6 +419,11 @@ struct Wallet: View {
                 Text(title)
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.white)
+
+                if let iz {
+                    Spacer(minLength: normalizeWidth(8))
+                    iz
+                }
             }
 
             Text(body)

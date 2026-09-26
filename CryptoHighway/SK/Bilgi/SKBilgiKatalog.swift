@@ -90,7 +90,35 @@ enum SKBilgiKatalog {
 
     private static let tani: Tani = yukle()
 
-    static func sayfa(_ kimlik: String) -> SKBilgiSayfa? { tani.sayfa[kimlik] }
+    /// Sayfayı UYGULAMA dilinde verir. Türkçesi yazılmış sayfa (bugün yalnız
+    /// kabuğun dört sayfası, `icerik-tr/kabuk.icerik.tr.json`) TR'de onu,
+    /// ötekiler İngilizceyi döndürür — sayfa hiçbir dilde kaybolmaz.
+    ///
+    /// ⚠ Aynalı 34 dosyanın Türkçesi (Server `info-tr`, `durum: pending`)
+    ///   BURAYA BAĞLANMADI: o katalog ayrı bir Reader onayı bekliyor (plan
+    ///   §0.6 ⏸ 1). Bu katman yalnız kabuk dili partisinin onaylanan
+    ///   metnini okur (Reader 2026-09-25, "tablo olur").
+    static func sayfa(_ kimlik: String) -> SKBilgiSayfa? {
+        if AppLocale.code.lowercased().hasPrefix("tr"), let tr = trKabuk[kimlik] {
+            return tr
+        }
+        return tani.sayfa[kimlik]
+    }
+
+    /// Kabuk sayfalarının Türkçesi. Manifestte DEĞİL, bilerek: `ayna.py`
+    /// `icerik/` altındaki her `kabuk.*.json`u manifestle eşler ve yükleyici
+    /// manifestteki her dosyanın sayfasını sayar — TR orada olsaydı dört
+    /// sayfa iki kez sayılır, katalog "EKSİK" derdi. Dosya yoksa ya da
+    /// çözülemezse boş sözlük: sayfa İngilizce açılır, sessiz boşluk olmaz.
+    private static let trKabuk: [String: SKBilgiSayfa] = {
+        guard let url = Bundle.main.url(forResource: "kabuk.icerik.tr", withExtension: "json",
+                                        subdirectory: "icerik-tr")
+                ?? Bundle.main.url(forResource: "kabuk.icerik.tr", withExtension: "json"),
+              let veri = try? Data(contentsOf: url),
+              let dosya = try? JSONDecoder().decode(Dosya.self, from: veri)
+        else { return [:] }
+        return dosya.sayfalar
+    }()
 
     static var kimlikler: Set<String> { Set(tani.sayfa.keys) }
 

@@ -46,6 +46,11 @@ struct SKUstBarOzeti: Equatable {
     /// Gösterilecek seri; 0 ise `DAY ONE` basılır (kırık seri sayı göstermez).
     var seri: Int = 0
     var okunmamis: Int = 0
+    /// Canlılık (A8'de `HeaderView`den taşındı, eksiltme yok): soket bağlı mı
+    /// ve kaç kişi çevrimiçi. `HeaderView`in üç dürüst hâli aynen —
+    /// bağlı+sayı → "N ONLINE" · bağlı+0 → "LINKING" · kopuk → "RECONNECTING".
+    var bagli: Bool = false
+    var cevrimici: Int = 0
 }
 
 // MARK: - Dar yayıncı
@@ -73,6 +78,11 @@ struct SKUstBarKoprusu: ViewModifier {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var authVM: AuthViewModel
     @EnvironmentObject private var signalVM: SignalViewModel
+    /// Canlılık noktası için (A8). Dördüncü yayıncı; özet `Equatable`,
+    /// yalnız değer değişince yayınlanır.
+    @EnvironmentObject private var realTimeVM: RealTimeViewModel
+    /// Bu dünyanın tekrar basış sayacı (Reader KARARI 2026-09-23).
+    @Environment(\.skTekrarBasis) private var tekrarBasis
 
     func body(content: Content) -> some View {
         // Bu gövde üç yayıncının her yayınında yeniden DEĞERLENDİRİLİR; ama
@@ -86,11 +96,27 @@ struct SKUstBarKoprusu: ViewModifier {
             h2o: "-",
             seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,
                                           sonAktifISO: p?.lastActiveDate),
-            okunmamis: userVM.unreadNotificationCount
+            okunmamis: userVM.unreadNotificationCount,
+            bagli: realTimeVM.isSocketConnected,
+            cevrimici: realTimeVM.onlineCount
         )
         return content
             .onAppear { SKUstBarDeposu.ortak.yaz(ozet) }
             .onChange(of: ozet) { _, yeni in SKUstBarDeposu.ortak.yaz(yeni) }
+            // Tekrar basış = YENİLE: çubuğun gösterdiği sayılar zorla
+            // tazelenir ($ · streak · zil). Her dünyanın çubuğu yalnız KENDİ
+            // sayacını görür, yani bir basış tek bir tazeleme doğurur.
+            // ⚠ gold ZORLANMAZ: `fetchGoldItem` önbellekteki envanteri okur;
+            //   zorlamak 100 satırlık envanter sayfası demek. Gold, cüzdanın
+            //   kendi tazeleme hattında değişir.
+            .onChange(of: tekrarBasis) { _, _ in
+                userVM.getUserWallet(forceRefresh: true)
+                userVM.getUnreadNotificationCount()
+                signalVM.fetchSignalProgress()
+                #if DEBUG
+                print("[skTekrarBasis] ustBar: cüzdan+zil+seri tazelendi sayac=\(tekrarBasis)")
+                #endif
+            }
     }
 }
 
@@ -143,6 +169,8 @@ struct SKUstBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel(AppLocale.t("sk.bar.me", value: "Me"))
 
+            canlilikNoktasi
+
             Spacer(minLength: normalizeWidth(8))
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -155,6 +183,11 @@ struct SKUstBar: View {
                     if sohbetVarMi { simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
                                                   eylem: { router.pushWorldChat() }) }
                     zilDugmesi
+                    // Tur tekrar düğmesi BURADA DEĞİL: `HeaderView`den önce
+                    // buraya taşınmıştı, 30 pt'lik ⓘ 402 pt'te GUIDE çipini
+                    // silinmenin altına itti (tek satır sözleşmesi). Orkestra
+                    // 2026-09-26: çekmeceye (`SKCekmece` "REPLAY TOUR" satırı) —
+                    // plan §0.3 "rayda olmayan her şey çekmecede". Eksiltme yok.
                 }
                 .padding(.vertical, normalize(4))
             }
@@ -184,12 +217,30 @@ struct SKUstBar: View {
 
     // ── Parçalar ─────────────────────────────────────────────────────────
 
+    /// Canlılık noktası — `HeaderView.zincirSatiri(nokta: true)` dalının
+    /// aynısı (A8'de taşındı; üst çubukta KALIR, orkestra 2026-09-26):
+    /// 5 pt daire, bağlıyken cyan, kopukken amber;
+    /// sesi üç dürüst hâli okur. Kelime yok: bar zaten dolu, nokta ve renk
+    /// "dünya açık" demeye yeter (HeaderView'in kendi R0 MUTE reçetesi).
+    private var canlilikNoktasi: some View {
+        let o = depo.ozet
+        let ses = o.bagli
+            ? (o.cevrimici > 0
+                ? String(format: AppLocale.t("activity.live.online"), o.cevrimici)
+                : AppLocale.t("activity.live.linking"))
+            : AppLocale.t("activity.live.reconnecting")
+        return Circle()
+            .fill(o.bagli ? Color.brandCyan : Color.brandAmber)
+            .frame(width: normalize(5), height: normalize(5))
+            .accessibilityLabel(ses)
+    }
+
     private var rehberCipi: some View {
         Button {
             hapticFeedback()
             router.pushTutorials()
         } label: {
-            Text("GUIDE")
+            Text(AppLocale.t("sk.bar.guide", value: "GUIDE"))
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)

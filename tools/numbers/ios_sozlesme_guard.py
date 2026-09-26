@@ -73,7 +73,9 @@ Mutasyonla kanıtlandı.
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -143,12 +145,35 @@ def _tarama_kokleri() -> list:
     yalnız kaynağın TAMAMINDAN.
     """
     kokler = []
-    for taban in (SRV, *sorted((SRV / '.claude' / 'worktrees').glob('*'))):
+    for taban in (SRV, *sorted((SRV / '.claude' / 'worktrees').glob('*')), *_kopru_worktree()):
         for alt, desen in (('src', '*.ts'), ('prisma', '*.prisma')):
             kok = taban / alt
             if kok.is_dir():
                 kokler.append((kok, desen))
     return kokler
+
+
+def _kopru_worktree() -> list:
+    """Paralel sunucu dalının worktree'si — köprünün `--yol` kipi (2026-09-25).
+
+    Yukarıdaki worktree gerekçesinin aynısı, tek farkla: bir iOS dalı sunucu
+    dalıyla PARALEL yürüdüğünde (ör. `sk-kaynak` ↔ `../Server-kaynak`) o
+    worktree `.claude/worktrees` altında değil, deponun KARDEŞİDİR. Yeri
+    `SK_SUNUCU_WORKTREE=<kardeş klasör>` ile verilir ve yalnız
+    `tools/ortak/sunucu_koprusu.sh --yol` çözer (tek kural, tek yer). Değişken
+    yoksa liste boştur: nöbet bugünkü gibi yalnız ana checkout'a bakar.
+    Değişken var ama köprü çözemiyorsa `None` döner ve nöbet ÖLÇÜLEMEDİ der
+    — yanlış yazılmış bir ad sessizce "ana checkout yeter"e dönüşmez.
+    """
+    if not os.environ.get('SK_SUNUCU_WORKTREE'):
+        return []
+    r = subprocess.run(['bash', str(KOK / 'tools' / 'ortak' / 'sunucu_koprusu.sh'), '--yol'],
+                       capture_output=True, text=True)
+    yol = Path(r.stdout.strip()) if r.returncode == 0 else None
+    if yol is None or not (yol / 'src').is_dir():
+        raise SystemExit(f'🔴 ÖLÇÜLEMEDİ: SK_SUNUCU_WORKTREE çözülemedi — '
+                         f'{(r.stderr or r.stdout).strip() or "src yok"}')
+    return [yol]
 
 
 def muhur_tabani():

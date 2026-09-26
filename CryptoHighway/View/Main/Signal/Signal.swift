@@ -31,6 +31,15 @@ struct Signal: View {
 
     @State private var applySignalSheet: Bool = false
     @State private var showLeaderboard: Bool = false
+    /// SK kabuğunda Signal dünyasının tuşuna tekrar basış (Reader KARARI
+    /// 2026-09-23: tepeye çık + yenile). Classic bu değeri yazmaz ⇒ 0 kalır,
+    /// `onChange` hiç koşmaz; Classic davranışı birebir aynı.
+    @Environment(\.skTekrarBasis) private var tekrarBasis
+    /// SK "tepeye" kanalı (A4 · A5): dünya girişi / çift dokunuş → gerçek
+    /// tepeye, animasyonsuz, yenilemesiz. Classic yazmaz ⇒ 0 kalır.
+    @Environment(\.skTepeye) private var tepeye
+    /// Kaydırma kabının tepe çapası.
+    private static let tepeCapasi = "signal.tepe"
     var body: some View {
         // 🔴 MERGE GÖRÜNMÜYORDU — SEBEP BURADAYDI (2026-09-15).
         //    `GeometryReader`ın içsel boyu yoktur: dikey bir `ScrollView`in
@@ -65,7 +74,7 @@ struct Signal: View {
             .listenToLiveEquity(using: userVM)
             // Gömülüyken yenileme KAP sayfanındır; iki `refreshable` üst üste
             // binerse hangisinin koştuğu belirsizleşir.
-            .modifier(SignalYenileme(acik: !gomulu, eylem: refreshView))
+            .modifier(SignalYenileme(acik: !gomulu, eylem: { refreshView() }))
             .onAppear(perform: setupView)
             .sheet(isPresented: $applySignalSheet) {
                 ApplySignalSheet(
@@ -125,7 +134,33 @@ extension Signal {
         if gomulu {
             VStack { icerik() }          // kaydırma KAPSAYICININ
         } else {
-            ScrollView(showsIndicators: false) { icerik() }
+            // Tekrar basış (SK) → tepeye + `refreshView`. Çapa için içerik
+            // VARSAYILAN boşluklu bir `VStack`e sarılır: `ScrollView`in örtük
+            // dizilimiyle birebir aynı (gömülü dalın yukarıdaki gerekçesi).
+            // `ScrollViewReader`in kapanışı kaçar; `@ViewBuilder` parametresi
+            // kaçamaz ⇒ içerik önce bir değere çözülür.
+            let govde = icerik()
+            ScrollViewReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack { govde }.id(Self.tepeCapasi)
+                }
+                .onChange(of: tekrarBasis) { _, _ in
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.28))) {
+                        proxy.scrollTo(Self.tepeCapasi, anchor: .top)
+                    }
+                    refreshView(ustBarTazeler: true)
+                    #if DEBUG
+                    print("[skTekrarBasis] signal: tepeye + refreshView(ustBarTazeler) sayac=\(tekrarBasis)")
+                    #endif
+                }
+                .onChange(of: tepeye) { _, _ in
+                    var t = Transaction()
+                    t.disablesAnimations = true
+                    withTransaction(t) {
+                        proxy.scrollTo(Self.tepeCapasi, anchor: .top)
+                    }
+                }
+            }
         }
     }
 
@@ -331,14 +366,19 @@ extension Signal {
         }
     }
 
-    private func refreshView() {
+    /// `ustBarTazeler` — SK'de Signal tuşuna tekrar basış (Reader 2026-09-24).
+    /// O an üst çubuk (`SKUstBarKoprusu`) cüzdanı ve seriyi (`/intel/progress`)
+    /// ZATEN tazeliyor; burada ikinci kez istenirse tek basış iki
+    /// `/intel/progress` doğuruyordu (denetim 2026-09-24). Aşağı çekip yenileme
+    /// (Classic ve SK) varsayılanı kullanır: davranışı birebir aynı.
+    private func refreshView(ustBarTazeler: Bool = false) {
         DispatchQueue.main.async {
-            userVM.getUserWallet(forceRefresh: true)
+            if !ustBarTazeler { userVM.getUserWallet(forceRefresh: true) }
             signalVM.getCurrentSignal(forceRefresh: true) {
                 signalVM.fetchReactions()
             }
             signalVM.fetchSignalPositions(forceRefresh: true)
-            signalVM.fetchSignalProgress()
+            if !ustBarTazeler { signalVM.fetchSignalProgress() }
             signalVM.fetchSignalCards(reset: true)
         }
     }

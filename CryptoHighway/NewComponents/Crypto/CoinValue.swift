@@ -71,6 +71,11 @@ struct CoinValue: View {
                         .background(
                             Capsule().fill(.colorTextDark.opacity(0.10))
                         )
+
+                    // KAYNAK İZİ — fiyatın kaynağı (Binance kamu verisi). Aynı
+                    // kartın grafiğindeki filigranın "FROM LIVE MARKET DATA"
+                    // iddiası bu kayda dayanır. Sahne yoksa (Classic) çizilmez.
+                    SKIzKodu("FKEZ4MKK")
                 }
                 .onChange(of: price) { old, new in
                     guard new != old, old != 0 else { lastTickPrice = new; return }
@@ -115,30 +120,35 @@ struct CoinValue: View {
 
             Spacer()
 
-            HStack {
-                VStack(alignment: .leading) {
-                    Text(AppLocale.t("24h Vol"))
-                        .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                    Text(AppLocale.t("24h High"))
-                        .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                    Text(AppLocale.t("24h Low"))
-                        .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                }
-                .padding(.trailing, normalizeWidth(8))
+            // KAYNAK İZİ — 24 saatlik hacim / en yüksek / en düşük CoinGecko
+            // kaydından; kod bloğun başında, değerlerin satırını genişletmez.
+            VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
+                SKIzKodu("FKY52M35")
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(AppLocale.t("24h Vol"))
+                            .font(.inter(normalize(11), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                        Text(AppLocale.t("24h High"))
+                            .font(.inter(normalize(11), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                        Text(AppLocale.t("24h Low"))
+                            .font(.inter(normalize(11), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                    }
+                    .padding(.trailing, normalizeWidth(8))
 
-                VStack(alignment: .trailing) {
-                    Text(formatVol(vol24))
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-                    Text(formatPrice(high24))
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-                    Text(formatPrice(low24))
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                    VStack(alignment: .trailing) {
+                        Text(formatVol(vol24))
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                        Text(formatPrice(high24))
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                        Text(formatPrice(low24))
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                    }
                 }
             }
         }

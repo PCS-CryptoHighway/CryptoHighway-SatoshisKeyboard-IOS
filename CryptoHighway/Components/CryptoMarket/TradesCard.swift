@@ -164,6 +164,10 @@ struct TradesCard: View {
                                         .stroke(badge.color.accentBorder(), lineWidth: 0.5)
                                 )
                         )
+                    // KAYNAK İZİ — likidasyon = zarar teminata eşit (%100).
+                    if closeReason == "LIQUIDATION" {
+                        SKIzKodu("LKJJH18R")
+                    }
                 }
 
                 Spacer()

@@ -11,7 +11,7 @@
 //       kendi `NavigationStack`i olduğu için çubuk İTİLEN ekranların da
 //       üstünde kalırdı.
 //   (B) çubuk dünyanın KÖK ekranına takılır. Beş örnek, ama native TabView
-//       hiç bozulmaz, `KuculenSekmeCubugu` çalışmaya devam eder ve derinlik
+//       hiç bozulmaz (kaydırma davranışı aşağıda: CAM + KAYAN CHROME) ve derinlik
 //       ekranı kendi başlığını taşır — bugünkü CH'nin davranışı (`HeaderView`
 //       `ActivityView`in içindedir, kökün üstünde değil).
 //  (B) seçildi.
@@ -23,8 +23,73 @@
 //    ekranlar M1-E'de SK grameri̇ne göçünce yeniden bakılacak. Fark burada
 //    YAZILI, çünkü karne karesinde görünecek.
 //
+//  ═══ CAM CHROME — İÇERİKLE KAYAR (hüküm 37 · Reader 2026-09-25 düzeltmesi) ═══
+//  Plan §0.3 "Üst chrome": üst çubuk + ray CAMDIR (`.ultraThinMaterial` +
+//  `rdlCam` = M0 `.chrome`: zemin %62 + bulanıklık). Davranış Reader'ın
+//  Instagram ekran kaydından ölçüldü (2026-09-25, 12 sn, 0,1 sn adımla):
+//   · üst çubuk sabit bir chrome DEĞİL, içeriğin başıdır: kaydırınca içerikle
+//     birlikte yukarı kayar, tepeye dönünce içerikle birlikte geri gelir;
+//     solma, gizlenme animasyonu, "yukarı kaydırınca geri gelme" YOK
+//     (ilk hâl M0 `.chrome.hide` gibi gizliyordu — Reader: "bir şey yok
+//     olmuyor", düzeltildi);
+//   · durum çubuğu şeridi (saat) SABİTTİR ve içerik onun altından geçer;
+//     cam DEĞİL, yarı saydam gradyan (`SKSaatSeridi` — Reader TF 2005 kusur 2).
+//  Neden `safeAreaInset` + kayma, içeriğin içine koymak değil: dünya kökleri
+//  paylaşılan CH ekranları (`CryptoView`, `Signal`, `LFAPlayView`); onların
+//  `ScrollView`ine girmek Classic'in dosyasına girmektir. Çubuk ofseti
+//  içerikle 1:1 izler (kendi boyuna kadar), yani gözle içeriğin başı olmakla
+//  aynı şeydir; M1-E ekranları göçürünce gerçekten içeriğe taşınır.
+//  Build 214 dersi: kaydırma ofseti KÖKE girmez. Okuma `onScrollGeometryChange`
+//  (iOS 18); ham ofset `NavigatorKuculmesi`ye yazılır (yayınsız; alt kapsülün
+//  oranı yalnız eşik geçilince yayınlanır), üst çubuğun kayması o DÜNYANIN
+//  `SKUstKayma.icin(dunya)` örneğine — onu YALNIZ o dünyanın `SKUstKaymaEfekti`
+//  yaprağı gözler ve yayın çubuğun boyuna kadar (0…`SKUstKayma.tavan`) sürer,
+//  ötesinde değer sabit kalır, yayın durur. Beş dünya beş değer (A1).
+//  iOS 17.6'da okuma yok ⇒ çubuk sabit, cam yine cam (KAYIP YOK).
+//
 
 import SwiftUI
+
+extension NavigatorKuculmesi {
+    /// SK kabuğunun TEK küçülme durumu — alt kapsül okur (`SKAltNavigator`).
+    static let skKabuk = NavigatorKuculmesi()
+}
+
+/// Üst çubuğun içerikle kayması — DÜNYA BAŞINA bir örnek.
+///
+/// 🔴 BEŞ ÇUBUK, BEŞ DEĞER (sk-gezinme, 2026-09-26 · Reader TF 2006 kusur 1,
+///   `DENETIM-GEZINME-2026-09-26.md` A1): ilk hâl TEK bir `skKabuk` örneğiydi
+///   ve beş dünyanın çubuğu aynı sayıyı okuyordu. Pro'da derin kaydırıp
+///   Signal'e geçince Signal'in içeriği tepedeyken çubuğu Pro'nun ofsetiyle
+///   ekran dışında kalıyor, yerinde 48 pt'lik boş koyu bant duruyordu
+///   (`karne/gezinme/once-3-signal-ikinci-gecis.png`). Kaydırması olmayan
+///   köklerde (bekleyen dünya, Dōjō) değer HİÇ düzelmiyordu. Şimdi her dünya
+///   kendi ofsetini taşır: okuyucu ve efekt `dunya`sını bilir, görünmeyen
+///   dört çubuk ötekinin kaydırma yayınını almaz.
+@MainActor
+final class SKUstKayma: ObservableObject {
+    /// Dünya başına örnek — kabuk boyunca yaşar (beş küçük nesne).
+    private static var dunyalar: [SKDunya: SKUstKayma] = [:]
+    static func icin(_ dunya: SKDunya) -> SKUstKayma {
+        if let k = dunyalar[dunya] { return k }
+        let k = SKUstKayma()
+        dunyalar[dunya] = k
+        return k
+    }
+    /// Çubuğun kayabileceği en çok — çubuktan uzun her şey "tam gitti"dir;
+    /// ötesi yayınlanmaz (üst çubuk + ray bugün ≈ 90 pt).
+    static let tavan: CGFloat = 240
+    /// "Tepede" sayılan pay — `NavigatorKuculmesi`nin tepe kuralıyla aynı
+    /// (24 pt): bu kadar kayma çubuğu gizlemez, Pro'nun ikinci kademesi
+    /// (coin döngüsü) bu payın içinde "tepedeyiz" der.
+    static let tepePayi: CGFloat = 24
+    @Published private(set) var ofset: CGFloat = 0
+    var tepede: Bool { ofset <= Self.tepePayi }
+    func yaz(_ ham: CGFloat) {
+        let yeni = min(max(0, ham), Self.tavan)
+        if yeni != ofset { ofset = yeni }
+    }
+}
 
 struct SKKabuk: ViewModifier {
     let dunya: SKDunya
@@ -32,13 +97,185 @@ struct SKKabuk: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .modifier(SKKaydirmaOkuyucu(dunya: dunya))
             .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    SKUstBar(dunya: dunya)
-                    SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
-                }
-                .background(Color.rdlZemin)
+                SKUstCam(dunya: dunya, etkinCip: etkinCip)
             }
+            .modifier(SKAltKapsul())
+            // Sistem gezinme çubuğu SK kökünde ÇİZİLMEZ — beş dünya birden.
+            // Önce bunu yalnız `HeaderView` (Pro, Dōjō) yapıyordu; SK'de
+            // HeaderView artık kökte çizilmediği için (`skKabukIcinde`) ve
+            // Signal/bekleyen dünyalarda hiç olmadığı için burada (A10).
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Alt kapsül — içeriğin `safeAreaInset`i (dünya kökü + itilen ekranlar).
+/// Neden burada, kökün ZStack'inde değil: `SKAltNavigator.swift` başlığı.
+/// Sistem çubuğu gizli (`SKDunyaSekmesi`), içerik payını bu inset verir
+/// (61 + 8 − 12 = 57 pt; native 49).
+struct SKAltKapsul: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                SKAltNavigator()
+                    .padding(.top, normalize(SKAltNavigator.insetUst))
+                    .padding(.bottom, normalize(SKAltNavigator.insetAlt))
+            }
+    }
+}
+
+/// Bir kaydırma yayını: tepeye göre ofset + yayının DİKEY bir kaptan gelip
+/// gelmediği. `onScrollGeometryChange` kökte durur ve altındaki HER
+/// `ScrollView`dan yayın alır — Pro'da yatay şeritler de var (Süre/1D,
+/// sekme şeridi, üst bar şeridi değil). Yatay bir kabın yayını `ofset`i 0'a
+/// yazarsa çubuk geri gelir ve kademe kararı "tepede" der (orkestra
+/// 2026-09-26: kaydırılmışken tek dokunuşta coin döndü). Ayrım saf:
+/// içerik kaptan uzunsa dikey kaydırma vardır.
+struct SKKaydirmaOlcusu: Equatable {
+    let ofset: CGFloat
+    let dikey: Bool
+
+    /// Saf karar — `sk_chrome_guard` N8 ve mutasyon okur.
+    static func dikeyMi(icerikBoyu: CGFloat, kapBoyu: CGFloat) -> Bool {
+        icerikBoyu > kapBoyu + 0.5
+    }
+}
+
+/// Dünya kökündeki DİKEY `ScrollView`in ofsetini iki kanala yazar.
+/// Ofset tepeye göre ölçülür (`contentOffset.y + contentInsets.top` → tepede 0).
+/// Alt kapsül TEK (görünen dünyanınki; dünya değişince sıfırlanır), üst
+/// çubuk DÜNYA BAŞINA (`SKUstKayma.icin`). Yatay kapların yayını YUTULUR.
+private struct SKKaydirmaOkuyucu: ViewModifier {
+    let dunya: SKDunya
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content
+                .onScrollPhaseChange { _, yeni in
+                    NavigatorKuculmesi.skKabuk.faz(parmakta: yeni == .interacting)
+                }
+                .onScrollGeometryChange(for: SKKaydirmaOlcusu.self) { g in
+                    SKKaydirmaOlcusu(
+                        ofset: g.contentOffset.y + g.contentInsets.top,
+                        dikey: SKKaydirmaOlcusu.dikeyMi(icerikBoyu: g.contentSize.height,
+                                                        kapBoyu: g.containerSize.height))
+                } action: { _, olcu in
+                    guard olcu.dikey else {
+                        Self.yatayProbu(dunya, ofset: olcu.ofset)
+                        return
+                    }
+                    MainActor.assumeIsolated {
+                        NavigatorKuculmesi.skKabuk.kaydirdi(olcu.ofset)
+                        SKUstKayma.icin(dunya).yaz(olcu.ofset)
+                    }
+                }
+        } else {
+            content
+        }
+    }
+
+    /// DEBUG-ONLY ölçüm: yatay bir kabın yayını yutulduğunda basar — kök
+    /// nedenin kanıtı (yayın geliyorsa eski kod `ofset`i onunla eziyordu).
+    private static func yatayProbu(_ d: SKDunya, ofset: CGFloat) {
+        #if DEBUG
+        print("[skKaydirma] dunya=\(d.rawValue) YATAY yayın yutuldu ofset=\(Int(ofset))")
+        #endif
+    }
+}
+
+/// Cam zemin: malzeme bulanıklığı + zeminin kimliği (`rdlCam`).
+private struct SKCamZemin: View {
+    var body: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .overlay(Color.rdlCam)
+    }
+}
+
+/// Üst çubuk + ray — camda, içerikle birlikte kayan yaprak.
+///
+/// 🔴 GÖVDE KAYDIRMA KARESİNDE KOŞMAZ (sk-akici, 2026-09-26 · Reader TF 2005
+///   "donar gibi"): ilk hâl `kayma.ofset`i BU gövdede okuyordu, yani her
+///   kaydırma karesinde çubuk + ray + iki cam yeniden kuruluyordu. Ofseti
+///   yalnız `SKUstKaymaEfekti` gözler; `content` opaktır, bu gövde dünya ya
+///   da çip değişince koşar. Simülatör Time Profiler'ında iki hâl arasında
+///   ana iş parçacığı farkı ÖLÇÜLEMEDİ (Mac işlemcisi ikisini de %6-8'de
+///   tutuyor); değişiklik build 214 kuralıdır (yüksek frekanslı yayın kökten
+///   uzak, yaprakta) — cihaz yarısı HUD ile Reader'da (`DURUM.md`).
+private struct SKUstCam: View {
+    let dunya: SKDunya
+    let etkinCip: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SKUstBar(dunya: dunya)
+            SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
+        }
+        .background(SKCamZemin())
+        .modifier(SKUstKaymaEfekti(dunya: dunya))
+        // Saat şeridi — kayan çubuğun ÜSTÜNDE, sabit; içerik ve çubuk saatin
+        // altından geçer.
+        .overlay(alignment: .top) { SKSaatSeridi() }
+    }
+}
+
+/// Ofsetin TEK abonesi. İçerikle 1:1; yerleşim değişmez (`visualEffect`).
+///
+/// 🔴 KAYMA TAVANI = ÇUBUK + SAAT ŞERİDİ (Reader TF 2005 kusur 2'nin ikinci
+///   yarısı, karede ölçüldü `karne/akici/kare/ust-serit-once-sonra.png`):
+///   ilk hâl kaymayı çubuğun KENDİ boyunda kesiyordu, yani tam kaydırınca
+///   çubuk saatin altına PARK EDİYOR, camı orada koyu bir şerit olarak
+///   kalıyordu. Instagram'da başlık saatin altından geçip ekranı terk eder;
+///   tavan artık çubuk boyu + üst güvenli alan: çubuk tamamen çıkar, saatin
+///   altından İÇERİK geçer.
+/// ⚠ DOKUNUŞ: `visualEffect` yalnız çizimi kaydırır, dokunma alanı yerleşim
+///   karesinde kalır. Çubuk yerinden ayrıldığı an dokunuş kapanır; yoksa
+///   görünmez çubuk altındaki içeriğin dokunuşunu yutardı (ilk hâlde 240 pt'e
+///   kadar açıktı — kusur).
+private struct SKUstKaymaEfekti: ViewModifier {
+    /// Bu çubuğun KENDİ dünyasının kayması (A1: beş çubuk beş değer).
+    @ObservedObject private var kayma: SKUstKayma
+
+    init(dunya: SKDunya) {
+        _kayma = ObservedObject(wrappedValue: SKUstKayma.icin(dunya))
+    }
+
+    func body(content: Content) -> some View {
+        let o = kayma.ofset
+        content
+            .visualEffect { v, g in
+                v.offset(y: -min(o, g.size.height + g.safeAreaInsets.top))
+            }
+            .allowsHitTesting(o <= 0.5)
+    }
+}
+
+/// Durum çubuğu şeridi — SABİT ve MALZEMESİZ.
+///
+/// 🔴 Reader TF 2005 kusur 2: *"kaydırınca üstte içeriksiz koyu bir şerit
+///   bekliyor."* İlk hâl şeridi ikinci bir `.ultraThinMaterial` + `rdlCam`
+///   katmanı olarak çiziyordu; çubuk altından geçince saatin altında boş,
+///   koyu bir blok kalıyordu. Reader'ın Instagram kaydında ölçülen şey
+///   (`IOS/DURUM.md` tablo, "İçerik ↔ saat şeridi") *yarı saydam koyu
+///   GRADYAN*dır — bulanıklık değil. Burada zemin %55 → 0 gradyanı: saat
+///   okunur kalır, içerik altından görünür, cihazda her karede yeniden
+///   örneklenen ikinci bir arka plan bulanıklığı yoktur. Alfa rolün
+///   parçasıdır (`metin_kademesi_guard` ilkesi): `SKSaatSeridi.tepe`.
+private struct SKSaatSeridi: View {
+    /// Gradyanın tepe alfası — Instagram kaydındaki koyu gradyanın ölçüsü
+    /// (bulanıklık videodan ölçülemedi, koyuluk ölçüldü: DURUM tablosu).
+    static let tepe: Double = 0.55
+
+    var body: some View {
+        Color.clear
+            .frame(height: 0)
+            .background {
+                LinearGradient(colors: [Color.rdlZemin.opacity(Self.tepe), .clear],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .top)
+            }
+            .allowsHitTesting(false)
     }
 }
 
@@ -62,6 +299,8 @@ extension View {
     func skRotaHedefleri(router: MainFlowRouter) -> some View {
         navigationDestination(for: MainFlowRouter.Screen.self) { ekran in
             router.destinationView(for: ekran)
+                // Kapsül itilen ekranda da durur (native çubuk gibi).
+                .modifier(SKAltKapsul())
         }
     }
 }

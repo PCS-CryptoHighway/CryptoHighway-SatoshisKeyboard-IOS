@@ -325,7 +325,10 @@ struct MainTabView: View {
                         // Double-tap or already at root+top → go to depth screen
                         navigateToDepthScreen(for: newTab)
                     } else {
-                        // Same tab, scroll to top + refresh
+                        // Same tab with a pushed screen → pop to root. (No
+                        // scroll/refresh here — the comment used to claim
+                        // "scroll to top + refresh"; that never happened.
+                        // sk-gezinme 2026-09-26, DENETIM-GEZINME A11.)
                         router.popToRoot()
                     }
                 } else {
@@ -361,6 +364,9 @@ struct MainTabView: View {
             // Plan §62 (2026-05-02) — Terminal'deyken tekrar tap → BUY/SELL
             // toggle. Her tap'te sürekli toggle. NewTerminalView observer
             // bu counter'ı izler ve `vm.isBuyMode.toggle()` çağırır.
+            // 2026-09-26 (A11): bu sekmenin KÖKÜ ActivityView; orada aynı
+            // sayacı ActivityView dinler ve sayfayı tepeye alır (önce hiçbir
+            // şey olmuyordu: tek dinleyici itilen Terminal'di).
             router.terminalToggleTradeModeCounter += 1
         case .pro:
             // Plan §66 (2026-05-02) — Pro'dayken tekrar tap → selectedCoin

@@ -173,9 +173,13 @@ struct PositionsCard: View {
 
             HStack {
                 VStack(alignment: .leading) {
-                    Text("Value")
-                        .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    // KAYNAK İZİ — tutar P1X (1 P1X = 1 USDT) olarak basılır.
+                    HStack(spacing: normalizeWidth(6)) {
+                        Text("Value")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                        SKIzKodu("BK6RHSEH")
+                    }
 
                     // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(marginUsd)))
@@ -215,9 +219,15 @@ struct PositionsCard: View {
                 Spacer()
 
                 VStack(alignment: .trailing) {
-                    Text("PnL")
-                        .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    // KAYNAK İZİ — kod etiketin yanında (sütun sağa hizalı;
+                    // değer satırı tek satır kalır).
+                    HStack(spacing: normalizeWidth(6)) {
+                        SKIzKodu("MJBX6HJ8")
+                        SKIzKodu("MJEZEG9C")
+                        Text("PnL")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                    }
 
                     HStack {
                         Text("\(pnlValueText)")
@@ -244,10 +254,13 @@ struct PositionsCard: View {
                             )
                     }
 
-                    Text("Liq. Price")
-                        .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .padding(.top, normalizeHeight(12))
+                    HStack(spacing: normalizeWidth(6)) {
+                        SKIzKodu("FK24X5TE")
+                        Text("Liq. Price")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                    }
+                    .padding(.top, normalizeHeight(12))
 
                     Text("\(formattedPrice(liquidationPrice))")
                         .font(.inter(normalize(11), weight: .medium))
@@ -258,10 +271,13 @@ struct PositionsCard: View {
                     // teminat yüzdesi (likidasyon ~%100'de). Kârda iskelet aynen
                     // boş kalır — layout/hiza sıfır risk. Dürüst veri, ceza estetiği yok.
                     if isLoss {
-                        Text(AppLocale.t("pro.position.marginBurn"))
-                            .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
-                            .padding(.top, normalizeHeight(12))
+                        HStack(spacing: normalizeWidth(6)) {
+                            SKIzKodu("LKJJH18R")
+                            Text(AppLocale.t("pro.position.marginBurn"))
+                                .font(.inter(normalize(10), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.4))
+                        }
+                        .padding(.top, normalizeHeight(12))
 
                         Text("\(marginBurn)%")
                             .font(.inter(normalize(11), weight: .semibold))
