@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ActivityView: View {
     @EnvironmentObject var router: MainFlowRouter
+    /// ScrollView'un ilk çocuğu — gerçek tepe (A11).
+    static let sayfaTepesi = "activity.sayfaTepesi"
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
@@ -98,6 +100,12 @@ struct ActivityView: View {
 //
                 ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
+                    // Gerçek tepe işareti — Classic'te `.main` sekmesine kökteyken
+                    // tekrar basış (`terminalToggleTradeModeCounter`) buraya kayar
+                    // (sk-gezinme 2026-09-26, DENETIM-GEZINME A11: önce hiçbir
+                    // şey olmuyordu). 1 pt: 0 pt'lik işarete `scrollTo` oynamaz
+                    // (CryptoView `sayfaTepesi` notu). SK bu sayacı yazmaz.
+                    Color.clear.frame(height: 1).id(Self.sayfaTepesi)
                     // 🔴 ÜST ŞERİT ARTIK KAYIYOR — READER TALİMATI (2026-09-15):
                     //    *"top navigatörünü de ... VIP sayfasındaki gibi kayınca kaysın."*
                     //    VIP ölçüldü: onun SABİT üst şeridi YOK, gövdesinin tamamı
@@ -207,6 +215,12 @@ struct ActivityView: View {
                     TradingDisclaimerFooter()
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(16))
+                }
+                .onChange(of: router.terminalToggleTradeModeCounter) { _, _ in
+                    // Classic `.main` kök tekrar basışı → tepeye (A11).
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.28))) {
+                        proxy.scrollTo(Self.sayfaTepesi, anchor: .top)
+                    }
                 }
                 .onChange(of: coachmark.scrollToken) { _, _ in
                     guard coachmark.activeScreen == .activity,
