@@ -125,10 +125,27 @@ struct SKAltKapsul: ViewModifier {
     }
 }
 
-/// Dünya kökündeki ilk `ScrollView`in ofsetini iki kanala yazar.
+/// Bir kaydırma yayını: tepeye göre ofset + yayının DİKEY bir kaptan gelip
+/// gelmediği. `onScrollGeometryChange` kökte durur ve altındaki HER
+/// `ScrollView`dan yayın alır — Pro'da yatay şeritler de var (Süre/1D,
+/// sekme şeridi, üst bar şeridi değil). Yatay bir kabın yayını `ofset`i 0'a
+/// yazarsa çubuk geri gelir ve kademe kararı "tepede" der (orkestra
+/// 2026-09-26: kaydırılmışken tek dokunuşta coin döndü). Ayrım saf:
+/// içerik kaptan uzunsa dikey kaydırma vardır.
+struct SKKaydirmaOlcusu: Equatable {
+    let ofset: CGFloat
+    let dikey: Bool
+
+    /// Saf karar — `sk_chrome_guard` N8 ve mutasyon okur.
+    static func dikeyMi(icerikBoyu: CGFloat, kapBoyu: CGFloat) -> Bool {
+        icerikBoyu > kapBoyu + 0.5
+    }
+}
+
+/// Dünya kökündeki DİKEY `ScrollView`in ofsetini iki kanala yazar.
 /// Ofset tepeye göre ölçülür (`contentOffset.y + contentInsets.top` → tepede 0).
 /// Alt kapsül TEK (görünen dünyanınki; dünya değişince sıfırlanır), üst
-/// çubuk DÜNYA BAŞINA (`SKUstKayma.icin`).
+/// çubuk DÜNYA BAŞINA (`SKUstKayma.icin`). Yatay kapların yayını YUTULUR.
 private struct SKKaydirmaOkuyucu: ViewModifier {
     let dunya: SKDunya
 
@@ -138,17 +155,32 @@ private struct SKKaydirmaOkuyucu: ViewModifier {
                 .onScrollPhaseChange { _, yeni in
                     NavigatorKuculmesi.skKabuk.faz(parmakta: yeni == .interacting)
                 }
-                .onScrollGeometryChange(for: CGFloat.self) { g in
-                    g.contentOffset.y + g.contentInsets.top
-                } action: { _, ofset in
+                .onScrollGeometryChange(for: SKKaydirmaOlcusu.self) { g in
+                    SKKaydirmaOlcusu(
+                        ofset: g.contentOffset.y + g.contentInsets.top,
+                        dikey: SKKaydirmaOlcusu.dikeyMi(icerikBoyu: g.contentSize.height,
+                                                        kapBoyu: g.containerSize.height))
+                } action: { _, olcu in
+                    guard olcu.dikey else {
+                        Self.yatayProbu(dunya, ofset: olcu.ofset)
+                        return
+                    }
                     MainActor.assumeIsolated {
-                        NavigatorKuculmesi.skKabuk.kaydirdi(ofset)
-                        SKUstKayma.icin(dunya).yaz(ofset)
+                        NavigatorKuculmesi.skKabuk.kaydirdi(olcu.ofset)
+                        SKUstKayma.icin(dunya).yaz(olcu.ofset)
                     }
                 }
         } else {
             content
         }
+    }
+
+    /// DEBUG-ONLY ölçüm: yatay bir kabın yayını yutulduğunda basar — kök
+    /// nedenin kanıtı (yayın geliyorsa eski kod `ofset`i onunla eziyordu).
+    private static func yatayProbu(_ d: SKDunya, ofset: CGFloat) {
+        #if DEBUG
+        print("[skKaydirma] dunya=\(d.rawValue) YATAY yayın yutuldu ofset=\(Int(ofset))")
+        #endif
     }
 }
 

@@ -29,6 +29,11 @@ bildirmeyi bırakmasın, hareket kanondan çıkmasın.
        proxy'yi boyamak Classic'le paylaşılan global ayarı ezer.
   N7 · SİSTEM GEZİNME ÇUBUĞU SK KÖKÜNDE GİZLİ — `SKKabuk.body`
        `.toolbar(.hidden, for: .navigationBar)` taşır (beş dünya birden).
+  N8 · YALNIZ DİKEY KAP YAZAR (orkestra 2026-09-26: kaydırılmışken tek
+       dokunuşta coin döndü; kökteki `onScrollGeometryChange` altındaki HER
+       ScrollView'dan yayın alır, yatay şerit `ofset`i 0'a ezebilir):
+       okuyucu `SKKaydirmaOlcusu` üretir, `dikeyMi(icerikBoyu:kapBoyu:)` saf
+       (`icerikBoyu > kapBoyu + 0.5`), eylem `guard olcu.dikey else` ile yutar.
   Y3 · ALT ÇUBUK KÜÇÜLÜR, GİZLENMEZ — `SKAltNavigator` `.scaleEffect(... kucul,
        anchor: .center)` taşır; `kucukOran` 0,84 (ölçülen); `kucul` bir
        `.opacity(`/`.hidden(`/`.toolbar(`/`.offset(`e bağlanmaz. Sistem çubuğu
@@ -127,6 +132,19 @@ def main() -> int:
     if n5:
         hata.append(f"N5 SK kaynaklarında `UITabBar.appearance` {n5} kez — 0 olmalı (global ayar, çubuk gizli)")
 
+    # N8 · yalnız dikey kap yazar
+    okuyucu_n8 = govde(kabuk, "SKKaydirmaOkuyucu")
+    if "onScrollGeometryChange(for: SKKaydirmaOlcusu.self)" not in okuyucu_n8 \
+            or "guard olcu.dikey else {" not in okuyucu_n8 \
+            or "NavigatorKuculmesi.skKabuk.kaydirdi(olcu.ofset)" not in okuyucu_n8 \
+            or "SKUstKayma.icin(dunya).yaz(olcu.ofset)" not in okuyucu_n8:
+        hata.append("N8 okuyucu yatay kabın yayınını yutmuyor (`guard olcu.dikey`) ya da ölçüyü iki kanala yazmıyor")
+    olcu = govde(kabuk, "SKKaydirmaOlcusu")
+    if "icerikBoyu > kapBoyu + 0.5" not in olcu:
+        hata.append("N8 `SKKaydirmaOlcusu.dikeyMi` saf kararı `icerikBoyu > kapBoyu + 0.5` değil")
+    if "dikey: SKKaydirmaOlcusu.dikeyMi(icerikBoyu: g.contentSize.height," not in okuyucu_n8:
+        hata.append("N8 `dikey` ölçüsü kabın içerik/kap boyundan üretilmiyor")
+
     # N7 · gezinme çubuğu SK kökünde gizli
     kabuk_govde = govde(kabuk, "SKKabuk")
     if ".toolbar(.hidden, for: .navigationBar)" not in kabuk_govde:
@@ -191,10 +209,10 @@ def main() -> int:
             print(f"   ✕ {h}")
         return 1
     dosya_sayisi = len(list(KABUK.glob("*.swift"))) + 3
-    print(f"✅ SK CHROME: 9 yasa · {dosya_sayisi} dosya · sola küçülen kapsül yok · kapsül tek durum, "
+    print(f"✅ SK CHROME: 10 yasa · {dosya_sayisi} dosya · sola küçülen kapsül yok · kapsül tek durum, "
           f"üst kayma dünya başına (N1) · kapsül ×0,84 merkezden, gizlenmez · üst çubuk içerikle kayar · "
           f"kök şema bildirir · hareket `RDLMotion.panel`, eşik 8, faz parmak · "
-          f"UITabBar.appearance 0 (N5) · nav bar SK kökünde gizli (N7)")
+          f"UITabBar.appearance 0 (N5) · nav bar SK kökünde gizli (N7) · yalnız dikey kap yazar (N8)")
     return 0
 
 
