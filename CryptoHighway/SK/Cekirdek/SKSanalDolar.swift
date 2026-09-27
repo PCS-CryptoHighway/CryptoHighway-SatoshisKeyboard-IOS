@@ -64,3 +64,31 @@ public enum SKSanalDolar {
         return (pct >= 0 ? "+" : "-") + String(format: "%.2f", abs(pct)) + "%"
     }
 }
+
+extension SKSanalDolar {
+    /// Prototip `priceDigits`: ≥ 1000 → 2 · ≥ 1 → 3 · ≥ 0,01 → 5 · altı 8.
+    public static func fiyatBasamagi(_ fiyat: Double) -> Int {
+        let p = abs(fiyat)
+        if p >= 1000 { return 2 }
+        if p >= 1 { return 3 }
+        if p >= 0.01 { return 5 }
+        return 8
+    }
+
+    /// Fiyat: `$81,108.11` · `$101.190` · `$0.23257` (prototip `fmtPrice`; JUP gibi
+    /// ucuz piyasada iki ondalık sıfır gösterirdi). Sonlu değilse `—`.
+    public static func fiyat(_ fiyat: Double) -> String {
+        guard fiyat.isFinite else { return "—" }
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.numberStyle = .decimal
+        f.groupingSeparator = ","
+        f.decimalSeparator = "."
+        let b = fiyatBasamagi(fiyat)
+        f.minimumFractionDigits = b
+        f.maximumFractionDigits = b
+        f.roundingMode = .halfUp
+        guard let s = f.string(from: NSNumber(value: abs(fiyat))) else { return "—" }
+        return (fiyat < 0 ? "-" : "") + "$" + s
+    }
+}

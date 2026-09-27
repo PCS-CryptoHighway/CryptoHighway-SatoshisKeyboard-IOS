@@ -518,6 +518,10 @@ public final class RealTimeService: NSObject {
     let liveEventLeaderboardUpdates = PassthroughSubject<(code: String, entries: [EventLeaderboardEntryDTO]), Never>()
     public let positionsReadyUpdates = PassthroughSubject<Void, Never>()
     public let positionsDirtyUpdates = PassthroughSubject<Void, Never>()
+    /// M1-D I-c (not §4.7): SK_1 kapanışının `positionClosedDetail.trade`si
+    /// (`ClosedTradeDTO` JSON'u) — terminal karnesi anında. 1.3 yolu (`.positionClosed`)
+    /// AYNEN sürer; bu ek yayın yalnız `rulesVersion == "SK_1"` olduğunda atılır.
+    public let skPositionClosedUpdates = PassthroughSubject<Data, Never>()
     public let notificationReceived = PassthroughSubject<(title: String, message: String), Never>()
 
     // MARK: Config
@@ -1462,6 +1466,12 @@ public final class RealTimeService: NSObject {
                         name: .positionClosed,
                         object: payloadOut
                     )
+                    // M1-D I-c: SK_1 karnesi (`trade` = ClosedTradeDTO) — ek alan, eski yol değişmedi.
+                    if (payload["rulesVersion"] as? String) == "SK_1",
+                       let trade = payload["trade"],
+                       let veri = try? JSONSerialization.data(withJSONObject: trade) {
+                        skPositionClosedUpdates.send(veri)
+                    }
                 }
 
             case "notificationReceived":

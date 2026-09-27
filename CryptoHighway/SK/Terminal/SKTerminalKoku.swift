@@ -26,8 +26,9 @@
 //  `SKFiyatGrafigi` (price line yuvası) · `SKEmirPaneli` + kotasyon · I-d
 //  [Ranked] `SKKulvarPaneli` · `SKAkisPaneli` · `SKJetonKarti` (dürüst
 //  kapalı) · [Fun] `SKAjanPaneli` (h.45) · `SKTahtaPaneli` · `SKSohbetPaneli`.
-//  Pozisyon kartı, işlem kaydı ve klavye yuvası I-c'de (S1-c). Olmayan
-//  parçanın yerine sahte kart konmaz — kök yalnız gerçek olanı çizer.
+//  I-c `SKPozisyonPaneli` (kart → karne) · `SKIslemGecmisi` (imzalı satır
+//  kartı, Verify) · `SKKlavyeYuvasi`. Olmayan parçanın yerine sahte kart
+//  konmaz — kök yalnız gerçek olanı çizer.
 //
 
 import SwiftUI
@@ -39,12 +40,17 @@ struct SKTerminalKoku: View {
     @Environment(\.skTekrarBasis) private var tekrarBasis
     /// Kökün gözlediği tek nesne (seçili piyasa · form · kotasyon · durum).
     private var durum = SKTerminalDurumu.ortak
+    /// Açık pozisyon listesi (olayda değişir): ENTRY · LIQ · TRAIL çizgileri.
+    private var servis = SKTerminalServisi.ortak
 
     private static let tepe = "sk.terminal.tepe"
     private static let kulvar = "sk.terminal.kulvar"
     private static let akis = "sk.terminal.akis"
     private static let ajan = "sk.terminal.ajan"
     private static let tahta = "sk.terminal.tahta"
+    private static let pozisyonlar = "sk.terminal.pozisyonlar"
+    private static let kayit = "sk.terminal.kayit"
+    private static let klavye = "sk.terminal.klavye"
     /// SK·AI paneli Fun'da açık, Ranked'de kapalı doğar (prototip; ⓘ agent.panel).
     @State private var ajanAcik: Bool
 
@@ -60,9 +66,13 @@ struct SKTerminalKoku: View {
                     Color.clear.frame(height: 1).id(Self.tepe)
                     SKPazarListesi()
                     SKGrafikBasligi(sembol: durum.sembol)
-                    SKFiyatGrafigi(sembol: durum.sembol, cizgiler: SKTerminalCizgiler.onizleme(durum))
+                    SKFiyatGrafigi(sembol: durum.sembol,
+                                   cizgiler: SKTerminalCizgiler.onizleme(durum, pozisyonlar: servis.acikPozisyonlar))
                     SKEmirPaneli(mod: mod)
                     if mod == .ranked { SKKulvarPaneli().id(Self.kulvar) }
+                    SKPozisyonPaneli(mod: mod).id(Self.pozisyonlar)
+                    SKIslemGecmisi().id(Self.kayit)
+                    SKKlavyeYuvasi().id(Self.klavye)
                     SKAkisPaneli().id(Self.akis)
                     SKJetonKarti()
                     if mod == .fun {
@@ -76,6 +86,8 @@ struct SKTerminalKoku: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.rdlZemin)
+            // I-c: CLOSE kıvılcımı ve klavye buharı (tuval `paused` — akmıyorken kare yok).
+            .overlay { SKParcacikKatmani(havuz: .ortak) }
             .onChange(of: tepeye) { _, _ in
                 // Dünya girişi / çift dokunuş (A4 · A5): gerçek tepeye, ANİMASYONSUZ.
                 var t = Transaction()
@@ -104,6 +116,9 @@ struct SKTerminalKoku: View {
         case "akis": hedef = Self.akis
         case "ajan": hedef = Self.ajan
         case "tahta": hedef = Self.tahta
+        case "pozisyonlar": hedef = Self.pozisyonlar
+        case "kayit": hedef = Self.kayit
+        case "klavye": hedef = Self.klavye
         default: return
         }
         // LazyVStack: hedef henüz kurulmamış olabilir; birkaç kez denenir (ölçüldü:
@@ -168,10 +183,28 @@ struct SKGrafikBasligi: View {
 
 enum SKTerminalCizgiler {
     /// Emir formundaki TP / SL / TRAIL girdileri grafiğe çizgi olarak iner
-    /// (girildiği an; stil ⓘ terminal.chart ile aynı). Pozisyon çizgileri
-    /// (ENTRY · LIQ · TRAIL) I-c'de eklenir.
-    @MainActor static func onizleme(_ d: SKTerminalDurumu) -> [SKFiyatCizgisi] {
+    /// (girildiği an; stil ⓘ terminal.chart ile aynı). Açık SK_1 pozisyonun
+    /// çizgileri (I-c, prototip `PriceChart.tsx`): ENTRY düz · LIQ kesik · TP
+    /// kesik · SL noktalı · TRAIL noktalı; fiyatlar sunucu DTO'sundan (çapa
+    /// ≤ 1 yazma/s ile gelir; kök tik okumaz).
+    @MainActor static func onizleme(_ d: SKTerminalDurumu, pozisyonlar: [SKPozisyonDTO] = []) -> [SKFiyatCizgisi] {
         var c: [SKFiyatCizgisi] = []
+        for p in pozisyonlar where p.rulesVersion == "SK_1" && p.marketId == d.sembol {
+            c.append(SKFiyatCizgisi(id: "poz.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: "ENTRY"))
+            c.append(SKFiyatCizgisi(id: "poz.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: "LIQ"))
+            if let tp = p.tp { c.append(SKFiyatCizgisi(id: "poz.tp", fiyat: tp, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP")) }
+            if let sl = p.sl { c.append(SKFiyatCizgisi(id: "poz.sl", fiyat: sl, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL")) }
+            let cekirdek = SKAcikPozisyon(
+                yon: SKYon(rawValue: p.side) ?? .long, marj: p.marginUsd, buyukluk: p.sizeUsd, miktar: p.qty,
+                girisFiyati: p.entryPrice, teminat: p.collateralUsd, acilisMs: 0,
+                kapanisUcretiBps: p.feeSnapshot.closeFeeBps, odunçYuzdeSaatlik: p.feeSnapshot.borrowPctPerHour,
+                kaymaBps: p.feeSnapshot.slippageBps, tp: p.tp, sl: p.sl, trailPct: p.trailPct,
+                trailCapasi: p.trailAnchor ?? p.entryPrice)
+            if let t = SKPerpsKotasyon.trailDurusFiyati(cekirdek) {
+                c.append(SKFiyatCizgisi(id: "poz.trail", fiyat: t, renkHex: SKTemaHex.soluk, stil: .noktali, baslik: "TRAIL"))
+            }
+            return c   // klavye başına tek açık pozisyon; form önizlemesi açıkken çizilmez
+        }
         if let tp = d.tp, tp > 0 {
             c.append(SKFiyatCizgisi(id: "form.tp", fiyat: tp, renkHex: SKTemaHex.amber, stil: .kesik, baslik: "TP"))
         }

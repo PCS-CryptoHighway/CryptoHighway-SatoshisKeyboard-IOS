@@ -32,6 +32,7 @@
 //
 
 import Combine
+import CryptoKit
 import FirebaseAuth
 import Foundation
 import Observation
@@ -375,10 +376,35 @@ final class SKTerminalServisi {
     private(set) var tahtaHatasi: SKTerminalHatasi?
     private(set) var kulvar: SKKulvarDTO?
     private(set) var kulvarHatasi: SKTerminalHatasi?
+    /// I-c: kapanan kaydın KARNE aşaması (KARAR 10 · §9 D6/D7) — pozisyon
+    /// kartının yerinde durur, "Down to the record ›" ile satır kartına iner.
+    private(set) var sonKarne: SKKapaliIslemDTO?
+    /// I-c: Verify sonuçları (kayıt id → geçerli/geçersiz); denenmemiş = yok.
+    private(set) var dogrulamalar: [String: SKIslemDogrulama.Sonuc] = [:]
 
     @ObservationIgnored private let client = APIClient()
+    @ObservationIgnored private var abonelik = Set<AnyCancellable>()
 
-    private init() {}
+    private init() {
+        // WS `positionsDirty` (mevcut kanal, debounce) → tek liste + kayıt yeniden (§4.7).
+        RealTimeCenter.shared.service.positionsDirtyUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                MainActor.assumeIsolated { self?.kirliYenile() }
+            }
+            .store(in: &abonelik)
+        // WS `positionClosedDetail` (SK_1: `trade` = ClosedTradeDTO) → karne anında;
+        // gözcü (TP/SL/trailing/likidasyon) kapattığında ek istek yok.
+        RealTimeCenter.shared.service.skPositionClosedUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] veri in
+                MainActor.assumeIsolated { self?.wsKapanis(veri) }
+            }
+            .store(in: &abonelik)
+        #if DEBUG
+        kareProbunuKur()
+        #endif
+    }
 
     /// Terminal köküne girişte bir kez; adres ya da oturum yoksa ağa çıkmaz.
     func yukle() async {
@@ -432,6 +458,7 @@ final class SKTerminalServisi {
             try await self.istek(Endpoint(path: "/sk/terminal/positions", method: .POST), govde: g)
         }
         if !acikPozisyonlar.contains(where: { $0.id == p.id }) { acikPozisyonlar.insert(p, at: 0) }
+        sonKarne = nil
         return p
     }
 
@@ -542,6 +569,48 @@ final class SKTerminalServisi {
 
     private struct SKBosYanitDTO: Decodable {}
 
+    // MARK: - I-c: karne · doğrulama · WS
+
+    func karneGoster(_ k: SKKapaliIslemDTO) {
+        sonKarne = k
+        acikPozisyonlar.removeAll { $0.id == k.id }
+        if !islemler.contains(where: { $0.id == k.id }) { islemler.insert(k, at: 0) }
+    }
+
+    /// "Down to the record ›": karne aşaması biter, kayıt satır kartında kalır (§9 D7).
+    func karneDus() { sonKarne = nil }
+
+    /// 409 `POSITION_STATE_CHANGED`: gözcü önce kapattı — aynı kayıt kayıttan (§4.2).
+    func karneyiKayittanAl(_ id: String) async {
+        guard let s = try? await islemler(), let k = s.items.first(where: { $0.id == id }) else {
+            acikPozisyonlar.removeAll { $0.id == id }
+            return
+        }
+        karneGoster(k)
+    }
+
+    /// Verify: yerel Ed25519 (`SKIslemDogrulama`); imzasız kayıtta denenmez.
+    func dogrula(_ k: SKKapaliIslemDTO) {
+        guard let sonuc = SKIslemDogrulama.dogrula(k, anahtar: imzaAnahtari) else { return }
+        dogrulamalar[k.id] = sonuc
+        SKSesCalar.ortak.cal(sonuc == .gecerli ? .tick : .hiss, kazanc: 0.4)
+    }
+
+    private func kirliYenile() {
+        guard acik == true else { return }
+        Task {
+            _ = try? await pozisyonlar()
+            _ = try? await islemler()
+        }
+    }
+
+    private func wsKapanis(_ veri: Data) {
+        guard acik == true, let k = try? JSONDecoder().decode(SKKapaliIslemDTO.self, from: veri) else { return }
+        // Manuel kapanış cevabı zaten karneyi koyduysa ikinci kez koyulmaz.
+        guard sonKarne?.id != k.id else { return }
+        karneGoster(k)
+    }
+
     // MARK: - HTTP (SKUyanisStrikeServisi deseni)
 
     private func sarili<T>(_ is_: () async throws -> T) async throws -> T {
@@ -558,4 +627,95 @@ final class SKTerminalServisi {
         for try await v in p.values { return v }
         throw URLError(.cannotParseResponse)
     }
+
+    // MARK: - 🔴 KARE ARGÜMANI (DEBUG-ONLY) — `-sk_terminal_probe <durum>`
+
+    #if DEBUG
+    /// Not §7.3: *"Probe yalnız durum kurar, çizim yolu ayrı değil."* Terminal
+    /// uçları ana sunucuda henüz yok (`Server/` `sk` dalı) ve `xcrun simctl`
+    /// dokunamaz; kart/karne/satır kareleri için durum burada kurulur — emsal
+    /// `-sk_iz`, `-sk_ajan_komut`. Fiyat GERÇEK (canlı BTC tiki: giriş = ilk
+    /// tik), imza GERÇEK (süreç içi Ed25519 çifti; Verify aynı kanonu doğrular).
+    /// RELEASE'te derlenmez; üründe kapı yok.
+    ///   long-acik · tp-sl · trailing · kapali-satir · verify-ok · karne
+    private func kareProbunuKur() {
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_terminal_probe"), ix + 1 < a.count else { return }
+        let durum = a[ix + 1]
+        acik = true
+        neden = nil
+        pazarlar = ["BTC", "ETH", "SOL", "JUP"].map {
+            SKPazarDTO(id: $0, symbol: $0 + "USDT", name: $0, openFeeBps: 10, closeFeeBps: 10, borrowPctPerHour: 0.0012,
+                       slippageBps: 1, impactUsdPerBps: 2_500_000, feed: SKPazarBeslemeDTO(status: "live", ageMs: 0, price: nil))
+        }
+        RealTimeCenter.shared.service.marketPriceUpdates
+            .receive(on: DispatchQueue.main)
+            .first { f in f.contains { SKTerminalBeslemeSaati.temizle($0.key) == "BTC" && $0.value > 0 } }
+            .sink { [weak self] f in
+                guard let fiyat = f.first(where: { SKTerminalBeslemeSaati.temizle($0.key) == "BTC" })?.value else { return }
+                MainActor.assumeIsolated { self?.kareProbuDurumu(durum, fiyat: fiyat) }
+            }
+            .store(in: &abonelik)
+    }
+
+    private func kareProbuDurumu(_ durum: String, fiyat: Double) {
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let acilis = Date().addingTimeInterval(-47 * 60)
+        let marj = 250.0, kaldirac = 1.0
+        let giris = fiyat * 0.998
+        let boy = marj * kaldirac
+        let ucret = boy * 0.001
+        let ucretler = SKUcretAnlikDTO(openFeeBps: 10, closeFeeBps: 10, borrowPctPerHour: 0.0012, slippageBps: 1, impactUsdPerBps: 2_500_000)
+        func pozisyon(tp: Double?, sl: Double?, trail: Double?) -> SKPozisyonDTO {
+            SKPozisyonDTO(id: "probe-pos-1", marketId: "BTC", side: "long", mode: "fun", rulesVersion: "SK_1",
+                          leverage: kaldirac, marginUsd: marj, collateralUsd: marj - ucret, sizeUsd: boy, qty: boy / giris,
+                          entryPrice: giris, markAtOpen: giris, openedAt: iso.string(from: acilis),
+                          tp: tp, sl: sl, trailPct: trail, trailAnchor: trail == nil ? nil : giris * 1.001,
+                          feeSnapshot: ucretler, costsSoFar: SKAcilisMaliyetiDTO(open: ucret, impact: 0, slipEntry: 0.02),
+                          liqPrice: giris * 0.0035, status: "OPEN")
+        }
+        switch durum {
+        case "long-acik": acikPozisyonlar = [pozisyon(tp: nil, sl: nil, trail: nil)]
+        case "tp-sl": acikPozisyonlar = [pozisyon(tp: (giris * 1.03 / 10).rounded() * 10, sl: (giris * 0.98 / 10).rounded() * 10, trail: nil)]
+        case "trailing": acikPozisyonlar = [pozisyon(tp: nil, sl: nil, trail: 1)]
+        case "kapali-satir", "verify-ok", "karne":
+            let ozel = Curve25519.Signing.PrivateKey()
+            let acikHam = ozel.publicKey.rawRepresentation
+            let keyId = String(SKZar.sha256Hex(acikHam.map { String(format: "%02x", $0) }.joined()).prefix(16))
+            imzaAnahtari = SKImzaAnahtariDTO(keyId: keyId, publicKey: acikHam.base64EncodedString(), alg: "ed25519")
+            let kapanis = Date().addingTimeInterval(-3 * 60)
+            let cikis = fiyat * (1 - 0.0001)
+            let miktar = boy / giris
+            let odunc = (boy * 0.0012 / 100) * (44.0 / 60)
+            let kapanisUcreti = miktar * cikis * 0.001
+            let kayma = 0.02 + miktar * fiyat * 0.0001
+            let toplam = ((ucret + 0 + kayma + odunc + kapanisUcreti) * 1e8).rounded() / 1e8
+            let odeme = ((marj - ucret + miktar * (cikis - giris) - odunc - kapanisUcreti) * 100).rounded() / 100
+            let net = ((odeme - marj) * 100).rounded() / 100
+            var t = SKKapaliIslemDTO(id: "probe-trade-1", marketId: "BTC", side: "long", mode: "fun", leverage: kaldirac,
+                                     marginUsd: marj, sizeUsd: boy, entryPrice: giris, exitPrice: cikis,
+                                     openedAt: iso.string(from: acilis), closedAt: iso.string(from: kapanis),
+                                     reason: "manual", payoutUsd: odeme, pnlNetUsd: net, pnlPct: net / marj * 100,
+                                     gross: net + toplam,
+                                     costs: SKMaliyetDokumuDTO(open: ucret, impact: 0, slippage: kayma, borrow: odunc, close: kapanisUcreti, total: toplam),
+                                     breakEvenMovePct: toplam / boy * 100, movePct: (fiyat - giris) / giris * 100, atr15m: nil,
+                                     signature: nil, signatureKeyId: nil, signatureVersion: nil)
+            if let kanon = SKIslemDogrulama.kanonikKayit(t),
+               let imza = try? ozel.signature(for: Data(SKIslemKaydi.kanonik(kanon).utf8)) {
+                t = SKKapaliIslemDTO(id: t.id, marketId: t.marketId, side: t.side, mode: t.mode, leverage: t.leverage,
+                                     marginUsd: t.marginUsd, sizeUsd: t.sizeUsd, entryPrice: t.entryPrice, exitPrice: t.exitPrice,
+                                     openedAt: t.openedAt, closedAt: t.closedAt, reason: t.reason, payoutUsd: t.payoutUsd,
+                                     pnlNetUsd: t.pnlNetUsd, pnlPct: t.pnlPct, gross: t.gross, costs: t.costs,
+                                     breakEvenMovePct: t.breakEvenMovePct, movePct: t.movePct, atr15m: t.atr15m,
+                                     signature: imza.base64EncodedString(), signatureKeyId: keyId, signatureVersion: "v2-ed25519")
+            }
+            islemler = [t]
+            ayMaliyetiUsd = toplam
+            if durum == "verify-ok" { dogrula(t) }
+            if durum == "karne" { sonKarne = t }   // KARAR 10 karnesi (kart → karne aşaması)
+        default: break
+        }
+    }
+    #endif
 }

@@ -596,6 +596,25 @@ async function kurallar() {
     };
   };
 
+  // İşaretleme (I-c): `openPosition` yerine kotasyondan kurulan Position; alanlar `markPosition`ın okudukları.
+  const mk = (side, margin, leverage, mark, price, heldMs, trailPct, anchor) => {
+    const r = pp.quote(BTC, side, margin, leverage, mark);
+    const pos = {
+      id: 'v', marketId: 'BTC', side, leverage, margin, size: r.size, qty: r.qty, entryPrice: r.entryPrice,
+      markAtOpen: mark, openedAt: 1_000, keyboardId: 'k', mode: 'play', waived: false,
+      openFee: r.openFee, impactFee: r.impactFee, entrySlippageUsd: r.slippageUsd, collateral: r.collateral,
+      closeFeeBps: BTC.closeFeeBps, borrowPctPerHour: BTC.borrowPctPerHour, slippageBps: BTC.slippageBps,
+      tp: null, sl: null, trailPct, trailAnchor: anchor,
+    };
+    const m = pp.markPosition(pos, price, 1_000 + heldMs);
+    return {
+      side, margin, leverage, mark, price, heldMs, trailPct, anchor,
+      exitPrice: m.exitPrice, upnl: m.upnl, borrow: m.borrow, closeFee: m.closeFee,
+      equity: m.equity, pnlNet: m.pnlNet, pnlPct: m.pnlPct, liqPrice: m.liqPrice,
+      nextAnchor: pp.nextTrailAnchor(pos, price), trailStop: pp.trailStopPrice(pos),
+    };
+  };
+
   return {
     merdiven: {
       TOTAL_LEVELS: kb.TOTAL_LEVELS,
@@ -651,6 +670,13 @@ async function kurallar() {
         q('long', 1_000, 5, 100),
         q('long', 250, 250, 65_000),
         q('short', 40, 3, 2_500.5),
+      ],
+      isaretler: [
+        mk('long', 1_000, 10, 100, 101.5, 3_600_000, null, 100.01),
+        mk('long', 1_000, 10, 100, 98, 60_000, 2, 100.01),
+        mk('short', 1_000, 10, 100, 101.5, 3_600_000, 1.5, 99.99),
+        mk('short', 40, 3, 2_500.5, 2_400, 7_200_000, null, 2_500.25),
+        mk('long', 250, 1, 65_000, 65_650, 2_820_000, 1, 65_100),
       ],
     },
   };

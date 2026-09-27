@@ -126,6 +126,25 @@ func kotasyonSozlugu(_ yon: SKYon, _ marj: Double, _ kaldirac: Double, _ isaret:
     ]
 }
 
+/// İşaretleme vektörleri (I-c): kotasyondan kurulan pozisyon, üç fiyat, iki an.
+func isaretSozlugu(_ yon: SKYon, _ marj: Double, _ kaldirac: Double, _ isaret: Double,
+                   _ fiyat: Double, _ tutmaMs: Double, _ trailPct: Double?, _ capa: Double) -> [String: Any] {
+    let q = SKPerpsKotasyon.kotasyon(piyasa: BTC, yon: yon, marj: marj, kaldirac: kaldirac, isaretFiyati: isaret)
+    let p = SKAcikPozisyon(yon: yon, marj: marj, buyukluk: q.buyukluk, miktar: q.miktar, girisFiyati: q.girisFiyati,
+                           teminat: q.teminat, acilisMs: 1_000, kapanisUcretiBps: BTC.kapanisUcretiBps,
+                           odunçYuzdeSaatlik: BTC.odunçYuzdeSaatlik, kaymaBps: BTC.kaymaBps,
+                           tp: nil, sl: nil, trailPct: trailPct, trailCapasi: capa)
+    let m = SKPerpsKotasyon.isaretle(p, fiyat: fiyat, simdiMs: 1_000 + tutmaMs)
+    return [
+        "side": yon.rawValue, "margin": marj, "leverage": kaldirac, "mark": isaret, "price": fiyat, "heldMs": tutmaMs,
+        "trailPct": trailPct as Any? ?? NSNull(), "anchor": capa,
+        "exitPrice": m.cikisFiyati, "upnl": m.upnl, "borrow": m.odunc, "closeFee": m.kapanisUcreti,
+        "equity": m.ozSermaye, "pnlNet": m.pnlNet, "pnlPct": m.pnlPct, "liqPrice": m.likidasyonFiyati,
+        "nextAnchor": SKPerpsKotasyon.sonrakiTrailCapasi(p, fiyat: fiyat),
+        "trailStop": SKPerpsKotasyon.trailDurusFiyati(p) as Any? ?? NSNull(),
+    ]
+}
+
 let kaldiracVektorleri: [(SKKademe, Int)] = [
     (.standard, 0), (.standard, 3), (.standard, 10),
     (.paragon, 0), (.paragon, 30), (.paragon, 80),
@@ -209,6 +228,13 @@ cikti["kurallar"] = [
             kotasyonSozlugu(.long, 1_000, 5, 100),
             kotasyonSozlugu(.long, 250, 250, 65_000),
             kotasyonSozlugu(.short, 40, 3, 2_500.5),
+        ],
+        "isaretler": [
+            isaretSozlugu(.long, 1_000, 10, 100, 101.5, 3_600_000, nil, 100.01),
+            isaretSozlugu(.long, 1_000, 10, 100, 98, 60_000, 2, 100.01),
+            isaretSozlugu(.short, 1_000, 10, 100, 101.5, 3_600_000, 1.5, 99.99),
+            isaretSozlugu(.short, 40, 3, 2_500.5, 2_400, 7_200_000, nil, 2_500.25),
+            isaretSozlugu(.long, 250, 1, 65_000, 65_650, 2_820_000, 1, 65_100),
         ],
     ],
 ]
