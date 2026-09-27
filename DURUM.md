@@ -2,6 +2,11 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 (4. tur) · SAATLİ — arcade bayrağı AÇIK, kareler token'ı bekliyor
+- **Bayrak (Reader yazdı; bu oturum salt-okur doğruladı):** `SK_ARCADE_ENABLED` · enabled=false · rollout 100 · allowUserIds = [test hesabı `EYn2…MBW2`] · createdAt 2026-09-28T00:59:13Z. **AÇIK — test hesabına kısıtlı, satır kalır.** Geri alma: `DELETE FROM "FeatureFlag" WHERE key = 'SK_ARCADE_ENABLED';`
+- **Arcade kareleri — ⏸ BLOKE (token):** `/sk/onboarding/arcade/*` kimlikli yolda (`app.use(authenticator)` altı + `skModulKapisi`). SK-chrome'da oturum YOK (açılış karesi giriş ekranı, `DENETIM-GIRIS…` A); misafir girişi yeni Firebase hesabı açar (yasak), test hesabına giriş = (c) sim-token. ⇒ `arcade-locked` · `arcade-result` token gelince, `kare_uyumu` oturumlu kareleriyle AYNI koşuda: token → `-fbCustomToken` ile oturum → `-skBeat arcade-call` → UP/DOWN gerçek giriş → kilit (dakika başı) + kapanış → iki kare → `sk_anatomi` 13/13.
+- Simülatör bu turda açılmadı (açık değil). Nöbet: bugün 355 yeşil · 10-06 `sk_anatomi` + `kare_uyumu` kırmızı (değişmedi).
+
 ## 2026-09-28 (3. tur) · SAATLİ — orkestra 2. tur kararları
 - **Kare seti KARAR (orkestra):** `kare_uyumu` = oturumlu probe rotaları; giriş ekranı kareleri sete girmez. Giriş zincirindeki 8 ihlal gerçek bulgu → **`DENETIM-GIRIS-KARE-UYUMU-2026-09-28.md`** (A G1 · B G2 `#00F0E0` = "Kayıt Ol" `brandTunes500`, `AuthOptions.swift:200-203` · C G3 aurora · D kapsam); düzeltme **M1-E E-1**, bu dalda yok. Kareler `karne/denetim-giris/` (bu Mac).
 - **(c) UID ile sim-token — ⛔ bu oturumda koşulamadı:** Claude Code otomatik izin denetimi reddetti (`[Credential Exploration]`); dolanılmadı. `.sim-token` yok. **Reader'ın adımı** (kendi terminalinde, `Server/` içinde; token/uid ekrana basılmaz, `createCustomToken` Firebase'e yazmaz). Aşağıdaki içeriği `Server` dışında bir dosyaya (ör. `/tmp/mint-uid.ts`) kaydet, sonra `cd Server && ./node_modules/.bin/tsx --env-file=.env /tmp/mint-uid.ts`:
