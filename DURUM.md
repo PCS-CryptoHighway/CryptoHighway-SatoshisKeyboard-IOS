@@ -2,6 +2,30 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 (3. tur) · SAATLİ — orkestra 2. tur kararları
+- **Kare seti KARAR (orkestra):** `kare_uyumu` = oturumlu probe rotaları; giriş ekranı kareleri sete girmez. Giriş zincirindeki 8 ihlal gerçek bulgu → **`DENETIM-GIRIS-KARE-UYUMU-2026-09-28.md`** (A G1 · B G2 `#00F0E0` = "Kayıt Ol" `brandTunes500`, `AuthOptions.swift:200-203` · C G3 aurora · D kapsam); düzeltme **M1-E E-1**, bu dalda yok. Kareler `karne/denetim-giris/` (bu Mac).
+- **(c) UID ile sim-token — ⛔ bu oturumda koşulamadı:** Claude Code otomatik izin denetimi reddetti (`[Credential Exploration]`); dolanılmadı. `.sim-token` yok. **Reader'ın adımı** (kendi terminalinde, `Server/` içinde; token/uid ekrana basılmaz, `createCustomToken` Firebase'e yazmaz). Aşağıdaki içeriği `Server` dışında bir dosyaya (ör. `/tmp/mint-uid.ts`) kaydet, sonra `cd Server && ./node_modules/.bin/tsx --env-file=.env /tmp/mint-uid.ts`:
+```ts
+import { writeFileSync } from 'fs';
+import admin from 'firebase-admin';
+const ROOT = process.cwd() + '/..';
+(async () => {
+  const prisma = (await import(process.cwd() + '/src/core/config/db')).default;
+  const f = await prisma.featureFlag.findUnique({ where: { key: 'SK_WALLET_ENABLED' } });
+  const uid = (f?.payload as any)?.allowUserIds?.[0];
+  const u = uid && await prisma.user.findUnique({ where: { id: uid }, select: { username: true } });
+  if (u?.username !== 'storm_signalx_10') throw new Error('uid test hesabına ait değil');
+  admin.initializeApp({ credential: admin.credential.cert(require(process.cwd() + '/secrets/firebase-admin-key.json')) });
+  const tok = await admin.auth().createCustomToken(uid);
+  writeFileSync(ROOT + '/IOS-saatli/.sim-token', tok, { mode: 0o600 });
+  console.log('token yazıldı, uzunluk', tok.length);
+  await prisma.$disconnect();
+})();
+```
+  Ömür 1 saat. Sonra bu hat: taze Debug SK-chrome'a kurulu → `CHW_SIM=06353197-5B1E-47B3-A0BC-877DF751EC38 bash scripts/sim-probe.sh <oturumlu rotalar ≥3>` → `kare_uyumu_guard` → kareler `karne/probe/*.png` olarak depoya.
+- **(b) arcade bayrağı:** Reader kendi terminalinde yazacak (SQL 2. tur satırında); "yazdım" gelince 60 sn → arcade turu → 2 kare → A4 13/13.
+- Nöbet: bugün 355 yeşil · 10-06'da `sk_anatomi` + `kare_uyumu` kırmızı (değişmedi).
+
 ## 2026-09-28 (2. tur) · SAATLİ — orkestra kararları (b)(c)(5) uygulandı; ikisi DURDU
 | iş | sonuç | kanıt |
 |---|---|---|
