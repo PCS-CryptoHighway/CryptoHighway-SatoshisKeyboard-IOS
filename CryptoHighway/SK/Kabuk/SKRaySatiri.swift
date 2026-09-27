@@ -154,7 +154,7 @@ struct SKRaySatiri: View {
                         //   lehçedir. Ön plan rolle, dolgu kanonla konuşur.
                         .background {
                             if secili {
-                                RoundedRectangle(cornerRadius: normalize(4))
+                                RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
                                     .fill(Color.brandCyan)
                             }
                         }
@@ -237,7 +237,7 @@ struct SKRaySatiri: View {
                 .padding(.vertical, normalize(4))
                 .background {
                     if etkin {
-                        RoundedRectangle(cornerRadius: normalize(4))
+                        RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
                             .fill(Color.brandCyan.opacity(0.10))
                     }
                 }

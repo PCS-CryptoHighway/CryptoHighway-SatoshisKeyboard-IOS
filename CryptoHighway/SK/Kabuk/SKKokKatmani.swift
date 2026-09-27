@@ -413,9 +413,9 @@ enum SKKokYanEtkileri {
     }()
 
     static func kokGorundu(router: MainFlowRouter) {
-        UserDefaults.standard.set(
-            String(("tab." + String(describing: router.activeTab)).prefix(24)),
-            forKey: "perf.ekran")
+        // `perf.ekran` burada YAZILMAZ (DENETIM-M1B #56): "tab.<Classic sekmesi>"
+        // damgası SK dünyasını söylemiyordu. SK kökü dünya adıyla yazar
+        // (`SKKokKabuk.perfEkranYaz`: açılışta + dünya değişiminde).
         RemoteConfigManager.shared.refresh()
         ExperimentManager.shared.refresh()
         FunnelTelemetry.shared.emit(.reachedGame, dedupe: "reached_game")

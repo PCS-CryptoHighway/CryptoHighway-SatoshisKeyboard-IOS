@@ -258,7 +258,7 @@ private struct SKCekmeceGovdesi: View, Equatable {
     /// listelemek not defterini üç kat yanlış gösterirdi.
     private func baslikMetni(_ dunya: SKDunya, _ secenek: SKPilSecenegi) -> String {
         dunya == .pro ? "PRO · CRYPTOHIGHWAY"
-                      : dunya.etiket(mod: .fun).uppercased() + " · " + secenek.etiket
+                      : dunya.etiket(mod: .fun) + " · " + secenek.etiket   // büyütme `.rdlYazi(.etiket)` textCase'inde (#19)
     }
 
     @ViewBuilder

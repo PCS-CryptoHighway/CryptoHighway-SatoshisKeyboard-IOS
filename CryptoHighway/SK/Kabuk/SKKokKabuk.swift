@@ -40,8 +40,12 @@ import SwiftUI
 
 struct SKKokKabuk: View {
     @EnvironmentObject private var router: MainFlowRouter
-    /// Gözlenen tek şey Train pili (`altPil[.train]` → ambiyans). Sol tuşun
-    /// adı (mod) artık kökte okunmaz (sk-gezinme: `.tabItem` gitti).
+    /// Kökün OKUDUĞU tek alan Train pili (`altPil[.train]` → ambiyans); sol
+    /// tuşun adı (mod) artık kökte okunmaz (sk-gezinme: `.tabItem` gitti).
+    /// ⚠ Ama `@ObservedObject` NESNENİN TAMAMINI gözler (DENETIM-M1B #53):
+    ///   `mod` ya da herhangi bir `altPil` değişimi kökü yeniden değerlendirir.
+    ///   Kabul gerekçesi: ikisi de oyuncunun bilerek yaptığı düşük frekanslı
+    ///   dokunuşla değişir (pil/mod seçimi), sıcak yolda yayın yok.
     @ObservedObject private var durum = SKKabukDurumu.ortak
 
     @State private var dunya: SKDunya = SKKokKabuk.acilisDunyasi
@@ -156,6 +160,7 @@ struct SKKokKabuk: View {
             router.activeTab = dunya.yigin
             router.selectedBottomTab = dunya.yigin
             dunyaYanEtkileri()
+            Self.perfEkranYaz(dunya)
             // 🔴 ÖLÇÜM ALETİ İKİNCİ KABUKTA DA OLMAK ZORUNDA. HUD ayrı bir
             //   `UIWindow`da yaşar ve `FPSCounterWindow.sync()` ile doğar;
             //   çağrı Classic'te `MainTabView:1324`te. SK kökü çağırmasaydı
@@ -343,6 +348,15 @@ struct SKKokKabuk: View {
         return .terminal
     }
 
+    /// `perf.ekran` — FPS/hitch örneklerinin damgası (DENETIM-M1B #56).
+    /// SK'de hiç yazılmıyordu: örnekler Classic sekmesinin adıyla (`tab.…`)
+    /// damgalanıyordu. Statik yazım, yalnız kök görününce ve dünya DEĞİŞİNCE
+    /// (oyuncu dokunuşu); reaktif bağ yok, sıcak yolda yazım yok (build 214).
+    /// İtilen ekran adını `MainFlowRouter` yazmaya devam eder.
+    static func perfEkranYaz(_ d: SKDunya) {
+        UserDefaults.standard.set(String(("sk." + d.rawValue).prefix(24)), forKey: "perf.ekran")
+    }
+
     // ── Sekme seçimi ve kendi tuşu ───────────────────────────────────────
 
     private var secim: Binding<SKDunya> {
@@ -359,6 +373,7 @@ struct SKKokKabuk: View {
                 dunya = yeni
                 router.activeTab = yeni.yigin
                 router.selectedBottomTab = yeni.yigin
+                Self.perfEkranYaz(yeni)
                 // Yeni dünya TEPEDEN başlar (A4) ve çift dokunuş penceresi
                 // açılır (A5). Kaydırma değeri dünya başına (`SKUstKayma`),
                 // yayın gerekmez: o dünyanın çubuğu kendi değerini okur.

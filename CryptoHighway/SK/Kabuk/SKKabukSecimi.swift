@@ -59,8 +59,12 @@ final class SKKabukSecimi: ObservableObject {
     #endif
 
     func sec(_ yeni: KabukModu) {
-        guard yeni != mod else { return }
+        // Kalıcılık guard'dan ÖNCE (DENETIM-M1B #66): "STAY IN CLASSIC" o an
+        // zaten Classic'teyken seçilir; guard yazımı da atlıyordu ve cevap
+        // yalnız varsayılanın `.classic` olmasına dayanıyordu. Varsayılan bir
+        // gün `.sk` olursa o oyuncu sessizce SK'ye taşınırdı.
         UserDefaults.standard.set(yeni.rawValue, forKey: KabukModu.anahtar)
+        guard yeni != mod else { return }
         // ⚠ SIRA BİLEREK: router `mod`dan ÖNCE sıfırlanır — yeni kök kurulurken
         //   eski kabuğun yığınları ve sekmesi artık yoktur (gerekçe:
         //   `MainFlowRouter.kabukDegisimindeSifirla`).
@@ -101,6 +105,9 @@ enum SKKabukKarti {
     @MainActor
     static func yanitla(_ secilen: KabukModu) {
         UserDefaults.standard.set(secilen.rawValue, forKey: anahtar)
+        // Kabuk anahtarı da her durumda AÇIKÇA yazılır (#66); `sec` de yazar,
+        // bu satır cevabın kalıcılığını tek çağrıya bağlamamak için.
+        UserDefaults.standard.set(secilen.rawValue, forKey: KabukModu.anahtar)
         SKKabukSecimi.ortak.sec(secilen)
     }
 }

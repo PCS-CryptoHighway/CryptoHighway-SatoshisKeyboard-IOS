@@ -85,6 +85,12 @@ struct SKBilgiSayfasi: View {
             }
         }
         .animation(RDLMotion.honest(RDLMotion.panel), value: istek)
+        // Yeni sayfa açılınca ölçülen boy sıfırlanır (DENETIM-M1B #57): önceki
+        // sayfanın boyu ilk karede taşınıyordu, "ilk kare tavan" yalnız ilk
+        // açılışta doğruydu. `kapat()`a konmaz — kapanışta panel tavana sıçrardı.
+        .onChange(of: istek?.kimlik) { _, yeni in
+            if yeni != nil { govdeBoyu = 0 }
+        }
     }
 
     // ── Panel ────────────────────────────────────────────────────────────
@@ -126,8 +132,9 @@ struct SKBilgiSayfasi: View {
     }
 
     /// Panelin yüksekliği: gövdenin ÖLÇÜLEN boyu, tavanla sınırlı.
-    /// Ölçüm gelmeden önce (ilk kare) tavan kullanılır — panel bir an için
-    /// büyük doğar ama ASLA içeriğini kırpmaz.
+    /// Ölçüm gelmeden önce (her sayfanın ilk karesi — boy sayfa değişince
+    /// sıfırlanır, #57) tavan kullanılır — panel bir an için büyük doğar ama
+    /// ASLA içeriğini kırpmaz.
     private var panelBoyu: CGFloat {
         let tavan = UIScreen.main.bounds.height * 0.72
         return govdeBoyu > 0 ? min(govdeBoyu, tavan) : tavan

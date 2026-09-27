@@ -276,7 +276,7 @@ struct SKUstBar: View {
                 .padding(.horizontal, normalizeWidth(4))
                 .padding(.vertical, normalize(2))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(4))
+                    RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
                         .stroke(Color.rdlCizgi, lineWidth: 1)
                 )
         }

@@ -86,7 +86,7 @@ struct SKKabukAnahtari: View {
                 //   dolgu kanonla konuşur.
                 .background {
                     if secili {
-                        RoundedRectangle(cornerRadius: normalize(4))
+                        RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
                             .fill(Color.brandCyan)
                     }
                 }

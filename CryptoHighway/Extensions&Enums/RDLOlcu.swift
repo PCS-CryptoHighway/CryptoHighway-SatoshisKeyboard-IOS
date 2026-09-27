@@ -60,6 +60,15 @@ enum RDLOlcu {
     /// TEMASIZ: bu bir ekran ölçüsüdür (dosya başlığı).
     static let altBarPayi: CGFloat = 92
 
+    /// Çip ve yaka köşesi (ray çipi, pil seçeneği, Mode anahtarı, GUIDE
+    /// yakası). TEMASIZ ölçü; değer bugünkü 4 (DENETIM-M1B #16: ham sayı
+    /// dört yerde yazılıydı, ad doğdu — ekranda hiçbir şey oynamaz).
+    static let cipKosesi: CGFloat = 4
+    // ⚠ Etkin çip dolgusunun opaklığına (0,10) AD VERİLMEDİ (#16'nın ikinci
+    //   yarısı): dolgu kanonla yazılır (`kap_zemini_guard` alfabesi —
+    //   `Color.brandCyan.opacity(0.10)`); takma adlı yazım aynı malzemenin
+    //   ikinci yazımı sayılır ve Z1'i 139 → 140 kırdı (2026-09-28, ölçüldü).
+
     // ── Temaya bağlı roller (SKTema.olcu) ─────────────────────────────────
 
     /// Yürürlükteki temanın ölçü seti.

@@ -59,6 +59,13 @@ enum KabukModu: String, CaseIterable, Hashable {
            let m = KabukModu(rawValue: kayit) {
             return m
         }
+        // #66: kabuk anahtarı boş ama kart daha önce cevaplanmışsa (eski
+        // sürüm "STAY IN CLASSIC"i `sk_kabuk`a yazmıyordu) cevap kurtarılır.
+        // ⚠ Varsayılan `.sk`ye çevrildiği gün bu satır ŞARTTIR.
+        if let cevap = UserDefaults.standard.string(forKey: "sk_kabuk_karti"),
+           let m = KabukModu(rawValue: cevap) {
+            return m
+        }
         return .classic
     }()
 
