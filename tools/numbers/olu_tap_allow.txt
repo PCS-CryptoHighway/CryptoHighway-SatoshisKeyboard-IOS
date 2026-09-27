@@ -33,3 +33,5 @@ View/Main/Game/LFAPlayView.swift | .disabled(!lfaStore.canUltimate) | KARAR — 
 
 View/Main/Game/LFAPlayView.swift | .disabled(lfaStore.isOmegatsuActive) | KARAR — kapı Omegatsu ZATEN SÜRERKEN kapalı; o an ekranın tamamı törendir, oyuncu "neden basamıyorum"u sormuyor çünkü istediği şey hâlihazırda oluyor. Tören zamanlaması/ölçek/ses AYNEN korunur; buraya metin eklemek töreni bölerdi. LFA mekanikleri DONUK ([[feedback_lfa_locked]]).
 
+
+SK/Bilesen/SKAksiyonTusu.swift | .disabled(!acik && !secili) | KARAR (M1-D not §2.6 · iki katman kuralı) — genel tuş bileşeni metin taşımaz; NEDEN çağıran yüzeyin tek satır durumunda yazılır: uyanış teklifinde `SKUyanisStrikeTeklifi` ("fiyat yok" / "modül kapalı"), arcade'de `arcadeNotu`/`arcadeBilgi`, terminalde `SKYuzeyDurumu` ("Feed offline · nothing opened"). Eski üç kopya (`SKStrikeTusu` · `SKArcadeTarafTusu` · `SKTerminalTusu`) aynı kapıyı aynı sebeple taşıyordu; bileşen o kapıyı tek yere topladı, sebebin yerini değiştirmedi.

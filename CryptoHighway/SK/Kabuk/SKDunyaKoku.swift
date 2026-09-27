@@ -5,13 +5,13 @@
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Bir dünyanın (ve pil tarafının) KÖK EKRANI.
 //
-//  ═══ ON PİL TARAFININ BEŞİ BUGÜN GERÇEK, BEŞİ HENÜZ YOK ═══════════════════
+//  ═══ ON PİL TARAFININ ALTISI BUGÜN GERÇEK, DÖRDÜ HENÜZ YOK ═════════════════
 //  Ölçüldü, tahmin edilmedi:
 //    · Train · Dōjō      → `LFAPlayView`  (resmi CH LFA)      ✅ var
 //    · Keyboard · Wshop  → SK Inventory   (M2)                 ✕ yok
 //    · Signal · Signals  → `Signal`       (resmi CH Signal)   ✅ var
 //    · Pro               → `CryptoView`   (resmi CH Pro)      ✅ var
-//    · Fun / Ranked      → SK CryptoTerminal (M1-D)            ✕ yok
+//    · Fun / Ranked      → SK CryptoTerminal (`SKTerminalKoku`) ✅ var (M1-D I-a)
 //    · Train · Lessons   → Train (içerik hattı)                ✕ yok
 //    · Keyboard · Legend → Legend (M3)                         ✕ yok
 //    · Signal · SK·AI    → SK·AI (M1-D)                        ✕ yok
@@ -59,6 +59,11 @@ struct SKDunyaKoku: View {
             Signal(onOpenMarket: { router.navigateToTerminal(.signal) })
         case (.pro, _):
             CryptoView()
+        // CryptoTerminal (M1-D): iki mod tek kök, mod parametre (mimari notu §2).
+        case (.terminal, "fun"):
+            SKTerminalKoku(mod: .fun)
+        case (.terminal, "ranked"):
+            SKTerminalKoku(mod: .ranked)
         default:
             SKBekleyenDunya(dunya: dunya, pilDegeri: pilDegeri)
         }

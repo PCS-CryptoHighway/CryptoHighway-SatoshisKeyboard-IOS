@@ -33,3 +33,4 @@ LKJJH18R	IOS/CryptoHighway/Components/CryptoMarket/TradesCard.swift	70	CryptoHig
 MJKS4MHN	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1909	CryptoHighway/View/Main/Terminal/CryptoView.swift	Barbell OFF sayfası gövdesinin altı
 MJKS4MHN	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1887	CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift	Barbell bilgi sayfası 'How it works' başlığı
 SZAYXQBK	IOS/CryptoHighway/Localization/en.lproj/DayLedger.strings	39	CryptoHighway/Components/DayLedger/DayLedgerView.swift	Gün Defteri 'Turns at 00:00 UTC' satırı
+FK6JTC1W	IOS/CryptoHighway/SK/Bilgi/icerik/wallet.icerik.json	146	CryptoHighway/SK/Terminal/SKTerminalKoku.swift	grafik başlığının OFFLINE satırı: yedek fiyat yok, son görülen fiyat 'son görülen · N s' ile durur (M1-D I-a)
