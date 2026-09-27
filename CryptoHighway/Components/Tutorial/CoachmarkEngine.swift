@@ -104,14 +104,14 @@ enum CoachmarkText {
         "terminal.pair": ("Çiftini Seç", "Hangi oyun item çiftini takas edeceğini seçmek için buraya dokun."),
         "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ butona dokun."),
         "terminal.items": ("Takasın", "Bu kartlar ne ödediğini ve ne aldığını gösterir."),
-        "terminal.action": ("Miktar & Onayla", "Tuş takımından miktarı gir, sonra Onayla. Her şey simüle — yalnızca sanal para."),
+        "terminal.action": ("Miktar & Onayla", "Tuş takımından miktarı gir, sonra Onayla. Her şey oyun içi — yalnızca sanal para."),
         "terminal.store": ("Mağaza & Pazar", "Sanal item'lara ve oyuncu pazarına buradan göz at."),
         // Pro
         "pro.coin": ("Coin Seç", "BTC, ETH ve SOL piyasaları arasında geçiş yap."),
-        "pro.chart": ("Canlı Grafik", "Fiyat, zaman aralıkları ve mum grafiği. Simüle hareket — veri Binance'ten, gerçek ticaret yok."),
-        "pro.attack": ("Attack — Short", "Short açmak için A'ya dokun — fiyat düşerse kazanırsın. Simüle, 2–50x kaldıraç."),
+        "pro.chart": ("Canlı Grafik", "Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek ticaret yok."),
+        "pro.attack": ("Attack — Short", "Short açmak için A'ya dokun — fiyat düşerse kazanırsın. Oyun içi, 2–50x kaldıraç."),
         "pro.action": ("Action — Realize", "Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır (realize)."),
-        "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Simüle, 2–50x kaldıraç."),
+        "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Oyun içi, 2–50x kaldıraç."),
         "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
         // Streak
         "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir günlük görev."),
@@ -129,10 +129,10 @@ enum CoachmarkText {
         "profile.inventory": ("Envanter", "Tüm eşyaların ve kuşanılı teçhizatın burada."),
         // Wallet
         "wallet.balance": ("Bakiyelerin", "P1X ve Gold — hepsi sanal, oyun-içi para."),
-        "wallet.barbell": ("Barbell Stratejisi", "Simüle Pro ticareti açmak için Barbell'i aç. Varsayılan kapalı."),
+        "wallet.barbell": ("Barbell Stratejisi", "Oyun içi Pro ticareti açmak için Barbell'i aç. Varsayılan kapalı."),
         // Crypto Equipment (giyme ekranı)
         "equip.slots": ("Klavyeni Kuşan", "Boş bir slota dokun ve listeden Klavyeni seç. Pozisyon açmak için Crypto slotunda bir Klavye takılı olmalı."),
-        "equip.hero": ("Kaldıraç", "Kaldıracın = Klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Simüle ticaret, yalnızca sanal para."),
+        "equip.hero": ("Kaldıraç", "Kaldıracın = Klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi ticaret, yalnızca sanal para."),
         // ADIM-6 tek-atış adlandırma kapsülleri
         "chain.badge": ("Bugünün Zinciri Bekliyor", "LFA'daki ! bugünün tamamlanmamış zinciridir."),
         "secondtap.lfa": ("LFA, Bir Daha", "LFA'ya ikinci dokunuş Merkez'i açar."),
@@ -237,7 +237,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "terminal.action",
                     title: "Amount & Execute",
-                    body: "Type the quantity on the keypad, then Execute. Everything is simulated — virtual currency only.",
+                    body: "Type the quantity on the keypad, then Execute. Everything is in-game — virtual currency only.",
                     scrollID: "actionPanel"
                 ),
                 CoachmarkStep(
@@ -257,13 +257,13 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "pro.chart",
                     title: "Live Chart",
-                    body: "Price, timeframes and the candle chart. Simulated action — data via public market data feeds (e.g. Binance), no real trading.",
+                    body: "Price, timeframes and the candle chart. Live data via public market data feeds (e.g. Binance) — virtual money, no real trading.",
                     scrollID: "proChart"
                 ),
                 CoachmarkStep(
                     anchorID: "pro.attack",
                     title: "Attack — Short",
-                    body: "Tap A to open a Short — you profit if the price falls. Simulated, 2–50x leverage.",
+                    body: "Tap A to open a Short — you profit if the price falls. In-game, 2–50x leverage.",
                     scrollID: "proAction"
                 ),
                 CoachmarkStep(
@@ -275,7 +275,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "pro.reinforce",
                     title: "Reinforce — Long",
-                    body: "Tap R to open a Long — you profit if the price rises. Simulated, 2–50x leverage.",
+                    body: "Tap R to open a Long — you profit if the price rises. In-game, 2–50x leverage.",
                     scrollID: "proAction"
                 ),
                 CoachmarkStep(
@@ -364,7 +364,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "wallet.barbell",
                     title: "Barbell Strategy",
-                    body: "Toggle Barbell to enable simulated Pro trading. Off by default.",
+                    body: "Toggle Barbell to enable in-game Pro trading. Off by default.",
                     scrollID: "wallet.barbell"
                 ),
             ]
@@ -391,7 +391,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "equip.hero",
                     title: "Leverage",
-                    body: "Your leverage equals the Keyboard's level + 1 — level 0 starts you at 1x. Simulated trading, virtual currency only."
+                    body: "Your leverage equals the Keyboard's level + 1 — level 0 starts you at 1x. In-game trading, virtual currency only."
                 ),
             ]
         case .chainBadge:

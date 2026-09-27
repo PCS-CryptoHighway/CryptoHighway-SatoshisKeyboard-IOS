@@ -560,7 +560,7 @@ struct Wallet: View {
                 // `SimulatedChartWatermark` ve onu izleyen CoinValue ·
                 // TerminalValueCard · HistoryDetailView. Kapsül biçimi de
                 // CoinValue'dan BİREBİR (yeniden tasarım DEĞİL, aynı reçete).
-                Text("SIMULATED")
+                Text(AppLocale.t("sim.badge"))
                     .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                     .tracking(1)
                     .foregroundStyle(.colorTextDark.opacity(0.45))

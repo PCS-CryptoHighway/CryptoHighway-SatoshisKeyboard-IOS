@@ -103,7 +103,7 @@ struct HistoryCard: View {
                     // "SIMULATED" kanonik EN ([K] yasası, emsal
                     // SimulatedChartWatermark) → yeni i18n anahtarı YOK.
                     Text(
-                        "\(baseItemName) / \(quoteItemName) · \(formattedPrice(price)) · SIMULATED"
+                        "\(baseItemName) / \(quoteItemName) · \(formattedPrice(price)) · virtual $"
                     )
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))

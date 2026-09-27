@@ -62,7 +62,7 @@ struct CoinValue: View {
                     //    ⚠ Karede 2.53:1 ölçülmüştü; 8pt'de hiçbir piksel tam
                     //      güce ulaşmadığı için KARE ÖLÇÜMÜ küçük metinde
                     //      gerçeğinden sönük çıkar. Karar TÜRETMEYE göre verildi.
-                    Text("SIMULATED")
+                    Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                         .tracking(1)
                         .foregroundStyle(.colorTextDark.opacity(0.58))

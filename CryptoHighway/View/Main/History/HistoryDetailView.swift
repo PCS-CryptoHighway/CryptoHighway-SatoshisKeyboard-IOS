@@ -63,7 +63,7 @@ struct HistoryDetailView: View {
                     // Ekran kaydırılmıyor (sabit VStack) → tek rozet oran
                     // satırıyla AYNI ANDA görünür. "SIMULATED" kanonik EN →
                     // yeni i18n anahtarı YOK.
-                    Text("SIMULATED")
+                    Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(.colorTextDark.opacity(0.35))

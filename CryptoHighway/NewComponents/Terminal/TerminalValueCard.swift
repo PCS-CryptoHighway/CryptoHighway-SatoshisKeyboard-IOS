@@ -112,7 +112,7 @@ struct TerminalValueCard: View {
                 // Apple 3.1.5(a) — simüle değer işareti.
                 // Apple 3.1.5(a) etiketi — metin BİREBİR korunur; duruşu
                 // dövülmüş künye mührüne çekildi (hairline kapsül + tracking).
-                Text("SIMULATED")
+                Text(AppLocale.t("sim.badge"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(2)
                     .foregroundStyle(.colorTextDark.opacity(0.35))

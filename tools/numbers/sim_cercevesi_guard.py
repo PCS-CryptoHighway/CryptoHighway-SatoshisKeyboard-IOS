@@ -69,6 +69,7 @@ AILE = re.compile(
     r"|sim\.notice\."
     r"|simSheet"
     r"|simulatedStats"
+    r"|sim\.badge"
     r"|barbell\.positioning"
     r"|TradingDisclaimerFooter\(\)"
     r"|simulatedChartWatermark\(\)"

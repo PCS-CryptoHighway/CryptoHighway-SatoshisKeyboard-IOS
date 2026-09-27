@@ -48,7 +48,7 @@ struct LeverageWarningSheet: View {
                     )
                     warningRow(
                         text:
-                            "This is a gaming experience with simulated markets"
+                            "This is a game on live market data with virtual money"
                     )
                     warningRow(
                         text: AppLocale.t("market.leverage.simulatedStats")

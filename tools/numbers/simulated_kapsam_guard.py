@@ -111,8 +111,14 @@ FIYAT = re.compile(r"formattedPrice\(|LivePriceText\(")
 #     görünen bir şey DEĞİL. Düz arama bu üçünü "işaretli" sayar ve borcu
 #     15'ten 12'ye SAHTE düşürürdü.
 # Bu yüzden ibare bir `Text(` argümanı olmak ZORUNDA.
+# M1-E · E-0 (2026-09-28, plan §0.3 "Canlı dil — SIMULATED ailesi bitti"):
+# ibare artık `sim.badge` anahtarı (EN "VIRTUAL $" · TR "SANAL $") ve metin
+# içinde "· virtual $". Görev aynı (fiyat yüzeyi açıkça işaretli, 3.1.5(a));
+# yalnız kelime değişti. Eski biçim desende kalır: geri gelirse
+# `canli_dil_guard` ayrıca kırmızı yakar.
 ISARET = re.compile(
-    r'Text\(\s*"[^"]*SIMULATED|TradingDisclaimerFooter\(\)|simulatedChartWatermark\(\)'
+    r'Text\(\s*"[^"]*(?:SIMULATED|· virtual \$)|Text\(\s*AppLocale\.t\("sim\.badge"\)'
+    r'|TradingDisclaimerFooter\(\)|simulatedChartWatermark\(\)'
 )
 
 VIEW_TIPI = re.compile(r"struct\s+(\w+)\s*:\s*View\b")
@@ -235,6 +241,9 @@ def main() -> int:
     if ISARET.search(kodu_ayikla('// Text("SIMULATED") burası bir YORUM')):
         print("🔴 DEDEKTÖR KÖR: yorum sökücü bozuk — yorumdaki işaret sayılıyor.")
         return 1
+    if not ISARET.search(kodu_ayikla('Text(AppLocale.t("sim.badge"))')):
+        print("🔴 DEDEKTÖR KÖR: anahtarlı işaret (`sim.badge`) yakalanamıyor.")
+        return 1
     if not ISARET.search(kodu_ayikla('Text("SIMULATED")')):
         print("🔴 DEDEKTÖR KÖR: gerçek işaret yakalanamıyor.")
         return 1
@@ -356,9 +365,9 @@ def main() -> int:
                 "HistoryCard: `formattedPrice(price)` tek bir Text dizesinde "
                 "bulunamadı — oran satırı değişmiş, iddia yeniden çapalanmalı."
             )
-        elif "SIMULATED" not in oran_satiri.group(0):
+        elif "· virtual $" not in oran_satiri.group(0):
             ihlaller.append(
-                "🔴 HistoryCard: oran satırı `SIMULATED` taşımıyor — kart fiyat "
+                "🔴 HistoryCard: oran satırı `· virtual $` taşımıyor — kart fiyat "
                 "basıyor ama simüle olduğunu SÖYLEMİYOR (Apple 3.1.5(a))."
             )
 

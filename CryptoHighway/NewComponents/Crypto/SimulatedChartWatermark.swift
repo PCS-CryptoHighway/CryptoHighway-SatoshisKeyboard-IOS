@@ -53,7 +53,7 @@ extension View {
             // "SIMULATED FROM LIVE MARKET DATA" — gerçek borsa değil
             // (ban-proof) ama fiyatlar anlık/gerçek (otantik deneyim).
             VStack(spacing: normalizeHeight(2)) {
-                Text("SIMULATED")
+                Text(AppLocale.t("sim.badge"))
                     .font(.system(size: normalize(40), weight: .black, design: .rounded))
                     .tracking(3)
                 Text(AppLocale.t("pro.sim.fromLiveData"))

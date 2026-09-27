@@ -380,7 +380,7 @@
 "Daily Challenge" = "Günlük Görev";
 "Today's mental focus mission.\nEarn extra P1X." = "Bugünün zihinsel odak görevi.\nEkstra P1X kazan.";
 "Crypto Market" = "Crypto Market";
-"Simulated leverage market.\nVirtual positions only." = "Simüle kaldıraçlı piyasa.\nSadece sanal pozisyonlar.";
+"Live-data leverage market.\nVirtual positions only." = "Canlı veriyle kaldıraçlı piyasa.\nSadece sanal pozisyonlar.";
 "Open" = "Aç";
 "Open Positions" = "Açık Pozisyonlar";
 "Open Market" = "Piyasayı Aç";
@@ -443,7 +443,7 @@
 "onboarding.forge.subtitle" = "Ekipmanını yükselt.";
 "Ready to Begin?" = "Başlamaya Hazır mısın?";
 "Your first Omegatsu is waiting." = "İlk Omegatsu'n seni bekliyor.";
-"A simulated sci-fi focus-training game.\nNothing here is real money — just deep play." = "Simüle sci-fi odak-eğitim oyunu.\nBurada hiçbir şey gerçek para değil — sadece derin oyun.";
+"A sci-fi focus-training game on live data.\nNothing here is real money — just deep play." = "Canlı veriyle sci-fi odak-eğitim oyunu.\nBurada hiçbir şey gerçek para değil — sadece derin oyun.";
 
 //Plan §60.14.5 PASS 12 (2026-04-27) — Auth flow + Profile TR baked-in fix
 "Type your name" = "Adınızı yazın";
@@ -1490,7 +1490,7 @@
 "loading.chat" = "KANAL AÇILIYOR";
 "page.chat" = "Dünya Sohbeti";
 "menu.market" = "Piyasa";
-"a11y.simulated" = "Simüle işlem — gerçek alım satım yok";
+"a11y.simulated" = "Sanal dolar — oyun içi işlem, gerçek alım satım yok";
 "chart.empty.noData" = "Bu aralık için henüz fiyat geçmişi yok. Piyasa aktıkça dolar.";
 "friends.barter.cta" = "TAKAS";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
@@ -1611,7 +1611,7 @@
 "activity.lfa.enter" = "LFA'YA GİR";
 "activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
 "activity.market.subtitle" = "Pro Trading Sim";
-"activity.market.simNote" = "Simüle ortam — yalnızca oyun.";
+"activity.market.simNote" = "Canlı veri · sanal $ — yalnızca oyun.";
 "activity.market.gameplayOnly" = "YALNIZCA OYUN";
 "activity.market.open" = "PİYASAYI AÇ";
 "activity.gameModules" = "OYUN MODÜLLERİ";
@@ -1635,13 +1635,14 @@
 "purchase.gold.loading" = "Paketler yükleniyor…";
 "purchase.gold.bestRate" = "EN İYİ KUR";
 "purchase.founder.genesisOnly" = "YALNIZ GENESIS";
-"pro.sim.fromLiveData" = "CANLI PİYASA VERİSİNDEN";
+"pro.sim.fromLiveData" = "CANLI PİYASA VERİSİ";
+"sim.badge" = "SANAL $";
 "pro.hud.upnlSim" = "uPNL · sim";
 "pro.closeAll.heldTitle" = "DEFTER SARSILMADI";
 "pro.closeAll.heldBody" = "Hiçbir şey kapanmadı. Pozisyonların duruyor — tekrar dene.";
 "pro.coinSelect.title" = "Coin Seç";
 "pro.coinSelect.tip" = "İpucu: Pro sekmesine tekrar dokun — BTC · ETH · SOL döner";
-"pro.simSheet.title" = "Yalnızca Simülasyon";
+"pro.simSheet.title" = "Canlı Veri · Sanal $";
 "pro.simSheet.confirm" = "Anladım";
 "event.detail.unavailable" = "Etkinlik kullanılamıyor";
 "event.detail.yourRank" = "SIRALAMAN";
@@ -1706,11 +1707,11 @@
 "forge.fullPath.subtitle" = "PRIMAL'A GİDEN TÜM YOL";
 "forge.fullPath.total" = "◇  TAM YOL TOPLAMI  ◇";
 "forge.fullPath.primalLaw" = "PRIMAL SATIN ALINAMAZ. YALNIZCA DÖVÜLÜR.";
-"onboarding.s1.eyebrow" = "SİMÜLE EDİLMİŞ ODAK ANTRENMANI";
+"onboarding.s1.eyebrow" = "OYUN İÇİ ODAK ANTRENMANI";
 "onboarding.s1.promise.lfa" = "Dokun, odağını çalıştır.";
 "onboarding.s1.promise.discipline" = "Bir gün kaçır — sıfıra dön.";
 "onboarding.s1.promise.identity" = "Üç yol. Birini kazan.";
-"onboarding.s1.position" = "Gerçek fiyatlar. Sahte para. Gerçek disiplin.";
+"onboarding.s1.position" = "Gerçek fiyatlar. Sanal para. Gerçek disiplin.";
 "onboarding.s1.tagline" = "Odağını çalıştır. Streak'ini büyüt.";
 "onboarding.s2.eyebrow" = "OYUNUN KALBİ";
 "onboarding.s3.eyebrow" = "DİSİPLİN PROTOKOLÜ";
@@ -1782,7 +1783,7 @@
 "chart.error.signalLost" = "SİNYAL KOPTU";
 "chart.error.retry" = "KAYDI YENİDEN OKU";
 "trade.tpsl.triggersNote" = "Bunlar tetikleyici, fiyat değil.";
-"trade.tpsl.simNote" = "Simülasyon — gerçek işlem ya da para yok.";
+"trade.tpsl.simNote" = "Oyun içi — gerçek işlem ya da para yok.";
 "trade.ledger.remembers" = "DEFTER HATIRLAR";
 "trade.order.waitsForPrice" = "fiyatı bekliyor";
 "trade.leverage.equipToTrade" = "İŞLEM İÇİN KUŞAN";
@@ -1854,7 +1855,7 @@
 "wallet.barbell.benefits.body" = "• P1X bakiyeni büyük kayıplardan korur\n• Kaynak yönetimini öğretir\n• Hangi hamlenin değdiğini düşündürür\n• Güvenlik ile fırsatı dengeler";
 "wallet.barbell.why.title" = "Neden önemli";
 "wallet.barbell.why.body" = "Barbell Strategy her kararı anlamlı kılar. Akıllıca seç — P1X'in buna bağlı.";
-"wallet.barbell.positioning" = "Gerçek fiyatlar. Sahte para. Gerçek disiplin.";
+"wallet.barbell.positioning" = "Gerçek fiyatlar. Sanal para. Gerçek disiplin.";
 "lfa.mode.group.play" = "OYNA";
 "lfa.mode.group.manage" = "YÖNET";
 "empty.market.title.filtered" = "Eşleşen Yok";
@@ -1869,7 +1870,7 @@
 
 // ── 66-kalem W2 (2026-08-14): Z zinciri — bağ halkaları ──
 "celebrate.drop.earned" = "kazanıldı";
-"pro.sim.positioning" = "Gerçek fiyatlar. Sahte para. Kararlar senin.";
+"pro.sim.positioning" = "Gerçek fiyatlar. Sanal para. Kararlar senin.";
 "trade.barbell.offTitle" = "Barbell Strategy KAPALI";
 "trade.barbell.offBody" = "Pozisyon açmak için Wallet'tan AÇ. %10 hamle havuzu, %90 korumada.";
 "trade.barbell.goWallet" = "Wallet'a Git";
@@ -1915,7 +1916,7 @@
 /* W8 — kulliyat denetimi kalanları (2026-08-15): kaldıraç sözleşmesi + emir pop'u */
 "trade.order.created" = "EMİR OLUŞTU";
 "trade.leverage.contract" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıraç = Keyboard seviyesi + 1 (seviye 0 = 1x).";
-"trade.leverage.contract.alert" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıracın, Keyboard'un seviyesi + 1'dir (seviye 0 = 1x). Simüle işlem — yalnızca sanal para.";
+"trade.leverage.contract.alert" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıracın, Keyboard'un seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para.";
 "trade.leverage.equipToOpen" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan.";
 "carousel.trust.eyebrow" = "◇  İKİ PARA. TEK KURAL.  ◇";
 
@@ -2233,8 +2234,8 @@
 "lfa.tutorial.hurts.sub" = "Oyunun tezi";
 "lfa.tutorial.hurts.i1.t" = "Gerçek fiyatlar sormaz";
 "lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. Trade kızardığındaki o batma — antrenman tam olarak o.";
-"lfa.tutorial.hurts.i2.t" = "Sahte para, gerçek his";
-"lfa.tutorial.hurts.i2.d" = "Simüle para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
+"lfa.tutorial.hurts.i2.t" = "Sanal para, gerçek his";
+"lfa.tutorial.hurts.i2.d" = "Sanal para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
 "lfa.tutorial.hurts.i3.t" = "1. Kural";
 
 /* ── StreakTutorialSheet — 2026-08-16: sayfanın TAMAMI ham İngilizceydi
@@ -2781,7 +2782,7 @@
 "terminal.err.pair.body" = "Emir durabilmesi için kervanın bir rotaya ihtiyacı var.";
 "terminal.err.limit.title" = "Önce fiyatı belirle";
 "terminal.err.limit.body" = "Kervan tahmin etmez — bir limit fiyat belirle.";
-"terminal.simNotice" = "Sanal oyun-içi pazar — tüm bakiyeler simüledir, gerçek para yoktur.";
+"terminal.simNotice" = "Sanal oyun-içi pazar — tüm bakiyeler sanaldır, gerçek para yoktur.";
 "terminal.err.pairsLoad" = "Çiftler yüklenemedi";
 "terminal.err.stalled.title" = "Canlı fiyatlama durdu";
 "terminal.err.stalled.body" = "Sinyal yeniden eşitleniyor — son bilinen fiyat gösteriliyor.";
@@ -3103,7 +3104,7 @@
    ⚠ TR yüzde işareti sayıdan ÖNCE: "Streak varsayılanı: %50". */
 "market.err.closeNotLedgered" = "Kapatma deftere ulaşmadı — pozisyonun olduğu gibi duruyor. Tekrar dene.";
 "market.empty.noFavorites" = "Henüz favori yok!";
-"market.leverage.simulatedStats" = "İstatistikler eğlence amaçlı simüledir";
+"market.leverage.simulatedStats" = "İstatistikler oyun içidir, eğlence amaçlıdır";
 "signal.streakPnl" = "Streak PnL";
 "signal.yourPnl" = "Senin PnL'in";
 "item.desc.fallbackWeapon" = "Kadim Terminal'de dövülmüş efsanevi bir silah.";
@@ -3166,12 +3167,12 @@
 
 /* bkz. en.lproj ayni blok — C9 kor noktasinin acikladigi 12 kalem. */
 
-"sim.notice.positions" = "Simüle pozisyonlar — sanal para birimi; gerçek para ya da takas yok.";
+"sim.notice.positions" = "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da takas yok.";
 "activity.gameModules.sub" = "DŌJŌ açık. Refleksi çalıştır, disiplini koru.";
 "trial.complete.forgePath" = "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KEYBOARD";
-"sim.notice.trade" = "Simüle işlem — sanal para birimi; gerçek para ya da takas yok.";
+"sim.notice.trade" = "Oyun içi işlem — sanal para birimi; gerçek para ya da takas yok.";
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
-"pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimiyle simüle edilir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
+"pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimidir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
 "pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
 "cryptoEquip.intro" = "Pro ticaret üstünlüğünü büyütmek için CryptoMarket item'larını kuşan. Tier rengi ve reforge seviyesi gücü belirler.";
 "account.delete.strandedBody" = "Hesap verilerin silindi. Girişini de kaldırmak için şifreni gir; ya da bitirmek için çıkış yap.";
@@ -3191,7 +3192,7 @@
 "forge.path.extras.sacrificeFire" = "Feda + Reforge Fire gerekir";
 
 /* bkz. en.lproj ayni blok — C11 ic ice dize kor noktasi. */
-"trial.feel.body" = "%@x ile işlem aç — %@ Keyboard hissi, %@ kullanım. Simüle — yalnızca sanal para birimi.";
+"trial.feel.body" = "%@x ile işlem aç — %@ Keyboard hissi, %@ kullanım. Oyun içi — yalnızca sanal para birimi.";
 "trial.feel.topTier" = "en üst tier";
 "positions.closeAll.body" = "Tüm %@ pozisyonu güncel fiyatlardan kapatır. P1X bakiyesi güncellenir.";
 
@@ -3209,8 +3210,8 @@
 "daily.claim.body.first" = "İlk günlük meydan alındı — +%@ P1X. Streak senin.";
 "daily.claim.body" = "Cüzdanına +%@ P1X eklendi";
 "orders.closingSoon.body" = "%@ haftası neredeyse kapanıyor — her zincir hâlâ sayılıyor.";
-"tpsl.hint.noRoom" = "Bu kaldıraçta bu simülasyonda stop için yer yok: likidasyon girişinden %@ uzakta. Likidasyon ZATEN senin stop'un — marjının %%100'ünde kapatır.";
-"tpsl.hint.narrow" = "%@ ile %@ arasında · ⚠︎ bu simülasyonda fiyatın %@ kadarı. Tek bir tick onu atlayıp doğrudan likidasyona girebilir.";
+"tpsl.hint.noRoom" = "Bu kaldıraçta stop için yer yok: likidasyon girişinden %@ uzakta. Likidasyon ZATEN senin stop'un — marjının %%100'ünde kapatır.";
+"tpsl.hint.narrow" = "%@ ile %@ arasında · ⚠︎ fiyatın %@ kadarı. Tek bir tick onu atlayıp doğrudan likidasyona girebilir.";
 "orderhub.away.joined" = "Sen yokken +%@ kişi daha doktrini kuşandı.";
 "orderhub.gap.behind" = "Liderden %@ geridesin — bu haftayı disiplinin belirler.";
 "orderhub.gap.ahead" = "%@ %@ geride — hattı tut, hafta birazdan kapanıyor.";
@@ -3431,7 +3432,7 @@
 /* F11.7 (2026-09-04) — Profil: koltuk paylaşımı (ShareLink) */
 "account.seatShare.title" = "Arkadaşını çağır — koltuğunu saydır";
 "account.seatShare.body" = "İlk 10.000 hesap Kurucu hediyesini alır. Arkadaşın e-postasıyla koltuğunu ayırtır, sonra kurar.";
-"account.seatShare.message" = "İlk 10.000 hesaba Kurucu hediyesi — sayaç sunucuda. Bu bir simülasyon: gerçek fiyatlar, sanal para.";
+"account.seatShare.message" = "İlk 10.000 hesaba Kurucu hediyesi — sayaç sunucuda. Canlı veri: gerçek fiyatlar, sanal para.";
 
 /* F1 görünürlük (2026-09-04) — İÇ-A8/A10/A4/B4/A6/A7 */
 "lfa.ladder.yourPeak" = "ZİRVEN";
@@ -3716,7 +3717,7 @@
 /* EV — anatominin kök ekranı (A.1, 2026-08-29) */
 "ev.enter.depth" = "derinlik: Oda → Terminal → Market";
 "ev.card.sub" = "Zincir vur. Drop kazan.";
-"market.door.sub" = "canlı piyasa · SIMULATED";
+"market.door.sub" = "canlı piyasa · sanal $";
 "ev.enter.cta" = "ODAYA GİR";
 "ev.tme.cta" = "SALDIR";
 "a11y.ev.drawer" = "Menü";

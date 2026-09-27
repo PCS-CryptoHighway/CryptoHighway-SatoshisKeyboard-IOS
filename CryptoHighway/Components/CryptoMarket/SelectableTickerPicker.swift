@@ -81,7 +81,7 @@ struct SelectableTickerPicker: View {
             //    "var ama görünmüyor" en kötü hâldir. Şeridin sağ ucunda,
             //    listeyle birlikte kayan tek bir mühür.
             .overlay(alignment: .trailing) {
-                Text("SIMULATED")
+                Text(AppLocale.t("sim.badge"))
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
                     .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)

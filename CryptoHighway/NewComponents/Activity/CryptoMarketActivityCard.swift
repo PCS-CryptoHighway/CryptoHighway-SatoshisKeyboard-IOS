@@ -67,7 +67,7 @@ struct CryptoMarketActivityCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
-                Text("Simulated leverage. Virtual coins.\nNo real money, no real exchanges.")
+                Text("Live-data leverage. Virtual coins.\nNo real money, no real exchanges.")
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .lineLimit(2)

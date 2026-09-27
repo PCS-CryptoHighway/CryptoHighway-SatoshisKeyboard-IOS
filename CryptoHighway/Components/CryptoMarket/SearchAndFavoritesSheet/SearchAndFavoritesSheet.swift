@@ -52,7 +52,7 @@ struct SearchAndFavoritesSheet: View {
                 //    SIMULATED yok."*
                 // ⚠ Liste başına TEK mühür: satır başına koymak 200+ satırda
                 //    gürültü olur ve okunmayan uyarı, olmayan uyarıdır.
-                Text("SIMULATED")
+                Text(AppLocale.t("sim.badge"))
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
                     .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)

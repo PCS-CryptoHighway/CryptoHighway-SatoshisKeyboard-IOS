@@ -40,7 +40,7 @@ struct CoinAction: View {
                 //    "nokta (canlı nabız) + dolar işareti + SIMULATED".
                 // ⚠ Kanonik EN, çevrilmez (F3.1 [K]) — marka gibi okunur ve
                 //    Apple incelemesi bu kelimeyi arar.
-                Text("SIMULATED")
+                Text(AppLocale.t("sim.badge"))
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
                     .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)

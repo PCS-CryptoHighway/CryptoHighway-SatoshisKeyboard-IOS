@@ -110,7 +110,7 @@ struct HistoryView: View {
                     // Biçim TerminalValueCard'ın kanıtlanmış künye kapsülünden
                     // BİREBİR (7pt · tracking 2 · hairline). "SIMULATED"
                     // kanonik EN → yeni i18n anahtarı YOK.
-                    Text("SIMULATED")
+                    Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(.colorTextDark.opacity(0.35))

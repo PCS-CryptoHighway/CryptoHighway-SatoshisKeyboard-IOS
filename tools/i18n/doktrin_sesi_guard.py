@@ -79,7 +79,10 @@ D1_MUAF = {
 
 # ── D2 ────────────────────────────────────────────────────────────────────
 KONUM = re.compile(r"\b(Real prices|Gerçek fiyatlar)\s*\.", re.I)
-KANON_PARA = {"en": "fake money", "tr": "sahte para"}
+# M1-E · E-0 (2026-09-28): kanon "fake money" → "virtual money" (plan §0.3
+# canlı dil; disclaimer 2.0 ve slogan "Live Data · Virtual Money · Real
+# Discipline" ile aynı cümle).
+KANON_PARA = {"en": "virtual money", "tr": "sanal para"}
 
 # ── D3 ────────────────────────────────────────────────────────────────────
 PARA_YUZEYI = re.compile(r"^(purchase|subs|caravan|store|pack|gold|vip|offer|paywall)\.")

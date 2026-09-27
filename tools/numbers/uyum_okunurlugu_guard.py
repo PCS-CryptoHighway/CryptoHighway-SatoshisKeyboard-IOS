@@ -67,7 +67,7 @@ def main() -> int:
         print(f"🔴 U0 VAKUM: {ROZET.name} YOK.")
         return 1
     t = ROZET.read_text(encoding="utf-8")
-    a = opaklik(t, r'Text\("SIMULATED"\)(?:.|\n)*?'
+    a = opaklik(t, r'Text\(AppLocale\.t\("sim\.badge"\)\)(?:.|\n)*?'
                    r'\.foregroundStyle\(\.colorTextDark\.opacity\((0?\.\d+)\)\)')
     if a is None:
         print("🔴 U0 VAKUM: rozetin opaklık çapası BULUNAMADI — "

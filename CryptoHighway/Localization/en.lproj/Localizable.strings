@@ -385,7 +385,7 @@
 "Daily Challenge" = "Daily Challenge";
 "Today's mental focus mission.\nEarn extra P1X." = "Today's mental focus mission.\nEarn extra P1X.";
 "Crypto Market" = "Crypto Market";
-"Simulated leverage market.\nVirtual positions only." = "Simulated leverage market.\nVirtual positions only.";
+"Live-data leverage market.\nVirtual positions only." = "Live-data leverage market.\nVirtual positions only.";
 "Open" = "Open";
 "Open Positions" = "Open Positions";
 "Open Market" = "Open Market";
@@ -502,7 +502,7 @@
 "onboarding.forge.subtitle" = "Upgrade your gear.";
 "Ready to Begin?" = "Ready to Begin?";
 "Your first Omegatsu is waiting." = "Your first Omegatsu is waiting.";
-"A simulated sci-fi focus-training game.\nNothing here is real money — just deep play." = "A simulated sci-fi focus-training game.\nNothing here is real money — just deep play.";
+"A sci-fi focus-training game on live data.\nNothing here is real money — just deep play." = "A sci-fi focus-training game on live data.\nNothing here is real money — just deep play.";
 
 //Plan §60.14.5 PASS 12 (2026-04-27) — Auth flow + Profile TR baked-in fix
 "Type your name" = "Type your name";
@@ -1494,7 +1494,7 @@
 "loading.chat" = "OPENING THE CHANNEL";
 "page.chat" = "World Chat";
 "menu.market" = "Market";
-"a11y.simulated" = "Simulated trading — no real transactions";
+"a11y.simulated" = "Virtual dollars — in-game trading, no real transactions";
 "chart.empty.noData" = "No price history for this interval yet. It fills as the market ticks.";
 "friends.barter.cta" = "TRADE";
 "gift.sheet.sending" = "SENDING…";
@@ -1664,7 +1664,7 @@
 "activity.lfa.enter" = "ENTER LFA";
 "activity.market.eyebrow" = "◇  MARKET OPERATIONS  ◇";
 "activity.market.subtitle" = "Pro Trading Sim";
-"activity.market.simNote" = "Simulated environment — gameplay only.";
+"activity.market.simNote" = "Live data · virtual $ — gameplay only.";
 "activity.market.gameplayOnly" = "GAMEPLAY ONLY";
 "activity.market.open" = "OPEN MARKET";
 "activity.gameModules" = "GAME MODULES";
@@ -1686,13 +1686,14 @@
 "purchase.gold.loading" = "Loading packs…";
 "purchase.gold.bestRate" = "BEST RATE";
 "purchase.founder.genesisOnly" = "GENESIS ONLY";
-"pro.sim.fromLiveData" = "FROM LIVE MARKET DATA";
+"pro.sim.fromLiveData" = "LIVE MARKET DATA";
+"sim.badge" = "VIRTUAL $";
 "pro.hud.upnlSim" = "uPNL · sim";
 "pro.closeAll.heldTitle" = "THE LEDGER HELD";
 "pro.closeAll.heldBody" = "Nothing was closed. Your positions stand — try again.";
 "pro.coinSelect.title" = "Select Coin";
 "pro.coinSelect.tip" = "Tip: tap Pro tab again to cycle BTC · ETH · SOL";
-"pro.simSheet.title" = "Simulation Only";
+"pro.simSheet.title" = "Live Data · Virtual $";
 "pro.simSheet.confirm" = "I Understand";
 "event.detail.unavailable" = "Event unavailable";
 "event.detail.yourRank" = "YOUR RANK";
@@ -1756,11 +1757,11 @@
 "forge.fullPath.subtitle" = "THE WHOLE ROAD TO PRIMAL";
 "forge.fullPath.total" = "◇  FULL PATH TOTAL  ◇";
 "forge.fullPath.primalLaw" = "PRIMAL CANNOT BE PURCHASED. IT CAN ONLY BE REFORGED.";
-"onboarding.s1.eyebrow" = "SIMULATED FOCUS TRAINING";
+"onboarding.s1.eyebrow" = "IN-GAME FOCUS TRAINING";
 "onboarding.s1.promise.lfa" = "Tap to train your focus.";
 "onboarding.s1.promise.discipline" = "Miss a day — back to zero.";
 "onboarding.s1.promise.identity" = "Three paths. Earn one.";
-"onboarding.s1.position" = "Real prices. Fake money. Real discipline.";
+"onboarding.s1.position" = "Real prices. Virtual money. Real discipline.";
 "onboarding.s1.tagline" = "Train your focus. Build your streak.";
 "onboarding.s2.eyebrow" = "THE HEART OF THE GAME";
 "onboarding.s3.eyebrow" = "DISCIPLINE PROTOCOL";
@@ -1826,7 +1827,7 @@
 "chart.error.signalLost" = "SIGNAL LOST";
 "chart.error.retry" = "RE-READ THE TAPE";
 "trade.tpsl.triggersNote" = "These are triggers, not prices.";
-"trade.tpsl.simNote" = "Simulated — no real trading or money.";
+"trade.tpsl.simNote" = "In-game — no real trading or money.";
 "trade.ledger.remembers" = "THE LEDGER REMEMBERS";
 "trade.order.waitsForPrice" = "waits for price";
 "trade.leverage.equipToTrade" = "EQUIP TO TRADE";
@@ -1897,7 +1898,7 @@
 "wallet.barbell.benefits.body" = "• Protects your P1X balance from big losses\n• Teaches resource management\n• Forces strategic thinking about which moves to make\n• Balances safety with opportunity";
 "wallet.barbell.why.title" = "Why It Matters";
 "wallet.barbell.why.body" = "The Barbell Strategy adds depth to gameplay by making every decision meaningful. Choose wisely — your P1X depends on it!";
-"wallet.barbell.positioning" = "Real prices. Fake money. Real discipline.";
+"wallet.barbell.positioning" = "Real prices. Virtual money. Real discipline.";
 "lfa.mode.group.play" = "PLAY";
 "lfa.mode.group.manage" = "MANAGE";
 "empty.market.title.filtered" = "Nothing Matches";
@@ -1912,7 +1913,7 @@
 
 // ── 66-kalem W2 (2026-08-14): Z zinciri — bağ halkaları ──
 "celebrate.drop.earned" = "earned";
-"pro.sim.positioning" = "Real prices. Fake money. The decisions are yours.";
+"pro.sim.positioning" = "Real prices. Virtual money. The decisions are yours.";
 "trade.barbell.offTitle" = "Barbell Strategy is OFF";
 "trade.barbell.offBody" = "Turn it ON in your Wallet to open positions. 10% action pool, 90% protected.";
 "trade.barbell.goWallet" = "Go to Wallet";
@@ -1961,7 +1962,7 @@
 /* W8 — kulliyat denetimi kalanları (2026-08-15): kaldıraç sözleşmesi + emir pop'u */
 "trade.order.created" = "ORDER CREATED";
 "trade.leverage.contract" = "Equip a Keyboard to the Crypto slot to open positions. Leverage = Keyboard level + 1 (level 0 = 1x).";
-"trade.leverage.contract.alert" = "Equip a Keyboard to the Crypto slot to open a position. Your leverage equals the Keyboard's level + 1 (level 0 = 1x). Simulated trading — virtual currency only.";
+"trade.leverage.contract.alert" = "Equip a Keyboard to the Crypto slot to open a position. Your leverage equals the Keyboard's level + 1 (level 0 = 1x). In-game trading — virtual currency only.";
 "trade.leverage.equipToOpen" = "Equip a Keyboard to the Crypto slot to open a position.";
 "carousel.trust.eyebrow" = "◇  TWO CURRENCIES. ONE RULE.  ◇";
 
@@ -2296,8 +2297,8 @@
 "lfa.tutorial.hurts.sub" = "The thesis of the game";
 "lfa.tutorial.hurts.i1.t" = "Real prices don't ask";
 "lfa.tutorial.hurts.i1.d" = "Live charts move without your permission. That sting when a trade goes red — that is the training.";
-"lfa.tutorial.hurts.i2.t" = "Fake money, real feeling";
-"lfa.tutorial.hurts.i2.d" = "Simulated money removes the risk, not the feeling. Focus is built exactly there.";
+"lfa.tutorial.hurts.i2.t" = "Virtual money, real feeling";
+"lfa.tutorial.hurts.i2.d" = "Virtual money removes the risk, not the feeling. Focus is built exactly there.";
 "lfa.tutorial.hurts.i3.t" = "The First Rule";
 
 /* ── StreakTutorialSheet — 2026-08-16: sayfanın TAMAMI ham İngilizceydi
@@ -2843,7 +2844,7 @@
 "terminal.err.pair.body" = "The caravan needs a route before an order can stand.";
 "terminal.err.limit.title" = "Set the price first";
 "terminal.err.limit.body" = "The caravan does not guess — set a limit price.";
-"terminal.simNotice" = "Virtual in-game marketplace — all balances are simulated, no real money.";
+"terminal.simNotice" = "Virtual in-game marketplace — all balances are virtual, no real money.";
 "terminal.err.pairsLoad" = "Pairs couldn't be loaded";
 "terminal.err.stalled.title" = "Live pricing stalled";
 "terminal.err.stalled.body" = "Signal re-syncing — showing the last known price.";
@@ -3171,7 +3172,7 @@
    ⚠ TR yüzde işareti sayıdan ÖNCE: "Streak varsayılanı: %50". */
 "market.err.closeNotLedgered" = "The close didn't reach the ledger — your position stands, untouched. Try again.";
 "market.empty.noFavorites" = "No favorites yet!";
-"market.leverage.simulatedStats" = "Statistics are simulated for entertainment purposes";
+"market.leverage.simulatedStats" = "Statistics are in-game, for entertainment purposes";
 "signal.streakPnl" = "Streak PnL";
 "signal.yourPnl" = "Your PnL";
 "item.desc.fallbackWeapon" = "A legendary weapon reforged in the ancient Terminal.";
@@ -3236,12 +3237,12 @@
    yuzunden bu 12 nesir C9'a HIC girmiyordu; kapi 'cevirisiz: 0' diyordu.
    Dordu COMPLIANCE bildirimi, biri hesap-silme talimati, biri hata hali. */
 
-"sim.notice.positions" = "Simulated positions — virtual currency, no real money or exchange.";
+"sim.notice.positions" = "In-game positions — virtual currency, no real money or exchange.";
 "activity.gameModules.sub" = "The Dōjō is open. Train the reflex, keep the discipline.";
 "trial.complete.forgePath" = "TRIAL COMPLETE · THE REFORGE PATH: REFINE MASTER → KEYBOARD";
-"sim.notice.trade" = "Simulated trade — virtual currency, no real money or exchange.";
+"sim.notice.trade" = "In-game trade — virtual currency, no real money or exchange.";
 "chart.err.feedDropped" = "The chart feed dropped. Your balance and positions are untouched — re-read when ready.";
-"pro.simSheet.body1" = "This is a practice environment. All positions and balances are simulated with virtual in-game currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices shown are live market reference data (Binance public API), for display only.";
+"pro.simSheet.body1" = "This is a practice environment. All positions and balances are virtual in-game currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices shown are live market reference data (Binance public API), for display only.";
 "pro.simSheet.body2" = "Prices are live and update in real time, and trades and PnL follow the same mechanics as a real exchange — so the focus, decisions and skills you practice here are authentic. Everything is still virtual: no real money, no real trades, no withdrawals.";
 "cryptoEquip.intro" = "Equip CryptoMarket items to amplify Pro trading edge. Tier color and reforge level set the strength.";
 "account.delete.strandedBody" = "Your account data has been deleted. Enter your password to remove your sign-in as well, or sign out to finish.";
@@ -3264,7 +3265,7 @@
 /* C11 IC ICE DIZE KOR NOKTASI (2026-08-17): enterpolasyon icindeki tirnak
    C11'in kalibini kiriyordu; LongShortSheet:480 HICBIR sinifta gorunmuyordu
    ve bir COMPLIANCE cumlesi tasiyordu. */
-"trial.feel.body" = "Trade at %@x — the %@ Keyboard feel, %@ uses. Simulated — virtual currency only.";
+"trial.feel.body" = "Trade at %@x — the %@ Keyboard feel, %@ uses. In-game — virtual currency only.";
 "trial.feel.topTier" = "top-tier";
 "positions.closeAll.body" = "Closes all %@ positions at current prices. P1X balance updates.";
 
@@ -3288,8 +3289,8 @@
 "daily.claim.body.first" = "First daily challenge claimed — +%@ P1X. The streak is yours.";
 "daily.claim.body" = "+%@ P1X added to your wallet";
 "orders.closingSoon.body" = "%@'s week is nearly settled — every chain still counts.";
-"tpsl.hint.noRoom" = "At this leverage there is no room for a stop in this simulation: liquidation sits %@ from your entry. Liquidation IS your stop — it closes at 100%% of your margin.";
-"tpsl.hint.narrow" = "Between %@ and %@ · ⚠︎ that's %@ of price in this simulation. One tick can jump straight past it into liquidation.";
+"tpsl.hint.noRoom" = "At this leverage there is no room for a stop: liquidation sits %@ from your entry. Liquidation IS your stop — it closes at 100%% of your margin.";
+"tpsl.hint.narrow" = "Between %@ and %@ · ⚠︎ that's %@ of price. One tick can jump straight past it into liquidation.";
 "orderhub.away.joined" = "+%@ more took the doctrine while you were gone.";
 "orderhub.gap.behind" = "You are %@ from the lead — your discipline this week decides it.";
 "orderhub.gap.ahead" = "%@ are %@ behind — hold the line, the week closes soon.";
@@ -3519,7 +3520,7 @@
 /* F11.7 (2026-09-04) — Profil: koltuk paylaşımı (ShareLink) */
 "account.seatShare.title" = "Invite a friend — count their seat";
 "account.seatShare.body" = "The first 10,000 accounts get the Founder gift. Your friend reserves a seat with an email, then installs.";
-"account.seatShare.message" = "Founder gift for the first 10,000 accounts — counted on the server. It is a simulation: real prices, virtual money.";
+"account.seatShare.message" = "Founder gift for the first 10,000 accounts — counted on the server. Live data: real prices, virtual money.";
 
 /* F1 görünürlük (2026-09-04) — İÇ-A8/A10/A4/B4/A6/A7 */
 "lfa.ladder.yourPeak" = "YOUR PEAK";
@@ -3877,7 +3878,7 @@
 /* EV — anatominin kök ekranı (A.1, 2026-08-29) */
 "ev.enter.depth" = "depth: Room → Terminal → Market";
 "ev.card.sub" = "Tap chains. Earn drops.";
-"market.door.sub" = "live market · SIMULATED";
+"market.door.sub" = "live market · virtual $";
 "ev.enter.cta" = "ENTER THE ROOM";
 "ev.tme.cta" = "ATTACK";
 "a11y.ev.drawer" = "Menu";
