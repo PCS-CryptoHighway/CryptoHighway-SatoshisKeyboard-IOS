@@ -3,8 +3,9 @@
 RESTORE DALLARI NÖBETİ — GEREK-0272 (2026-08-23)
 
 ═══ NEDEN VAR ═══════════════════════════════════════════════════════════════
-Kural: *"`restorePurchases()` sonuç döndürmeli ve dört dal
-(restored / nothing / syncFailed / ownedByAnother) AYRI anlatılmalı."*
+Kural: *"`restorePurchases()` sonuç döndürmeli ve dallar
+(restored / nothing / syncFailed / ownedByAnother / deliveryFailed / unverified)
+AYRI anlatılmalı."* (2026-09-27'ye dek dört daldı; KARAR 19a iki ekledi.)
 
 Bu bir cila kuralı değil — **ödemiş oyuncunun ürününü geri alma yolu**.
 Dört dalın ikisi birbirine karıştığında zarar somut:
@@ -38,7 +39,12 @@ IAP = KOK / 'CryptoHighway/Service/IAPManager.swift'
 ALERTS = KOK / 'CryptoHighway/Components/Common/PurchaseAlerts.swift'
 SWIFT_KOK = KOK / 'CryptoHighway'
 
-DALLAR = ['restored', 'nothingToRestore', 'syncFailed', 'ownedByAnotherAccount']
+# 2026-09-27 · DERSLER KARAR 19a — iki dal daha: `deliveryFailed` (sunucu teslimi
+# onaylamadı, işlem kuyrukta) ve `unverified` (Apple imzası geçmedi). Eskiden bu
+# iki akıbet `break`le yutulup `nothingToRestore`a düşüyordu: bozuk hâl başarı
+# gibi görünüyordu. Ayrı anlatım artık ALTI dal ister.
+DALLAR = ['restored', 'nothingToRestore', 'syncFailed', 'ownedByAnotherAccount',
+          'deliveryFailed', 'unverified']
 
 
 def yorum_maskele(src: str) -> str:

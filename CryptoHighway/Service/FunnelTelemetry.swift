@@ -233,6 +233,20 @@ enum FunnelEvent: String {
     /// props: `opened` (Apple sayfası gerçekten açıldı mı — "tıkladı ama
     /// hiçbir şey olmadı" ayrı bir arızadır ve ayrı sayılır).
     case manageSubscriptionTap = "manage_subscription_tap"
+    /// 🔴 DERSLER KARAR 19 (2026-09-27) — PARA YOLUNUN AKIBET SAYIMI.
+    ///
+    /// `restore_outcome`: oyuncu Restore'a bastı; props `outcome` (restored ·
+    /// nothing · sync_failed · owned_elsewhere · delivery_failed · unverified)
+    /// + `delivered` `failed` `unverified` `owned_elsewhere` `sync_ok`. Eskiden
+    /// `.failed/.unverified` sayılmıyor ve oyuncu "bekleyen yok" okuyordu; bu
+    /// olay o ayrımı SUNUCUDA da görünür kılar (bozuk hâl başarı gibi görünmez).
+    case restoreOutcome = "restore_outcome"
+    /// Açılış/öne geliş taraması ödenmiş işlemi teslim etti — SESSİZ DEĞİL:
+    /// tost + yerel defter + bu satır. props `trigger` (launch · foreground), `count`.
+    case unfinishedDelivered = "unfinished_delivered"
+    /// Aynı tarama teslim EDEMEDİ. props `trigger`, `failed`, `unverified`,
+    /// `owned_elsewhere`. Sayı 0 değilse ödenmiş bir şey hâlâ bekliyor demektir.
+    case unfinishedNotDelivered = "unfinished_not_delivered"
     /// 🔴 2026-09-10 — GEZİNTİ GÖZLEMİ (TALEP-56'nın ölçüm aleti).
     ///
     /// Reader: *"main navigatoru ve side menüyü öyle bir ayarlasın ki en

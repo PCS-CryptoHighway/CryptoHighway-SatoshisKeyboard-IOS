@@ -1174,6 +1174,14 @@
 "purchase.restore.fault.syncBody" = "Your purchases were not scanned — that is not the same as having nothing to restore. Check your connection and run Restore again.";
 "purchase.restore.fault.ownedTitle" = "Owned by another account";
 "purchase.restore.fault.ownedBody" = "At least one purchase belongs to a different account. Sign in with that account to receive it — retrying here cannot deliver it.";
+"purchase.restore.fault.deliveryTitle" = "Delivery did not complete";
+"purchase.restore.fault.deliveryBody" = "Delivered: %1$d · Not delivered: %2$d. The server did not confirm the rest, so those purchases stay queued — nothing is lost. Retry when your connection is stable.";
+"purchase.restore.fault.unverifiedTitle" = "Could not be verified";
+"purchase.restore.fault.unverifiedBody" = "Delivered: %1$d · Failed App Store verification: %2$d. Unverified purchases were left untouched and not delivered; retrying will not change this. If you were charged, contact support with today's date.";
+"iap.delivery.doneTitle" = "Purchase delivered";
+"iap.delivery.doneBody" = "%d pending purchase(s) delivered to your account.";
+"iap.delivery.pendingTitle" = "Delivery still pending";
+"iap.delivery.pendingBody" = "%d paid purchase(s) could not be delivered yet. Open the Store and tap Restore Purchases when you are online.";
 
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Sealed.";

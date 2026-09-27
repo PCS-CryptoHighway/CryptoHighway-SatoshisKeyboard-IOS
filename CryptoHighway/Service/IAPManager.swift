@@ -215,13 +215,34 @@ class IAPManager: ObservableObject {
         // App açılışında askıda kalan transaction'ları temizle — purchase sonrası
         // crash ya da network fail olduğunda burası retry başlatır.
         Task {
-            await processUnfinishedTransactions()
+            await processUnfinishedTransactions(tetik: .acilis)
+        }
+
+        // 🔴 ÖNE GELİŞTE DE TARANIR (DERSLER KARAR 19c, 2026-09-27).
+        // Eskiden yalnız init'te taranıyordu: oyuncu ödedi, sunucu o an
+        // düştü, uygulama arka plana gitti ve geri geldi — teslim bir sonraki
+        // SOĞUK açılışa kalıyordu. StoreKit `Transaction.updates` bizde
+        // unfinished kalan işlem için yeni bir "update" doğurmaz; öne geliş,
+        // ödenmiş ama teslim edilmemiş işlemin doğal ikinci şansıdır.
+        oneGelisGozlemcisi = NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                await self?.processUnfinishedTransactions(tetik: .oneGelis)
+            }
         }
     }
 
     deinit {
         updates?.cancel()
+        if let g = oneGelisGozlemcisi { NotificationCenter.default.removeObserver(g) }
     }
+
+    private var oneGelisGozlemcisi: NSObjectProtocol?
+    /// Aynı anda iki tarama koşmasın (açılış + hemen ardından öne geliş).
+    private var bitmemisTaramaSuruyor = false
 
     // MARK: - 1. Ürünleri Getir (Fetch Products)
     /// Backend'den veya ViewModel'den gelen Product ID listesini parametre olarak alır.
@@ -417,11 +438,146 @@ class IAPManager: ObservableObject {
         }
     }
 
-    /// App başlangıcında askıda kalan transaction'ları işler.
+    /// Bitmemiş taramanın TETİĞİ — kayıt ve ölçü bunu taşır: "hangi anda
+    /// teslim edildi" sorusu ancak böyle cevaplanır.
+    enum BitmemisTetik: String {
+        case acilis = "launch"
+        case oneGelis = "foreground"
+    }
+
+    /// Bir bitmemiş taramanın sayımı — beş akıbet AYRI sayılır; "0 teslim"
+    /// ile "hiç işlem yoktu" aynı şekle sahip olamaz (KARAR 19a).
+    struct BitmemisOzet {
+        var teslimEdilen = 0
+        var zatenIslenmis = 0
+        var dusen = 0
+        var dogrulanamayan = 0
+        var sahiplikCakismasi = 0
+        var toplam: Int { teslimEdilen + zatenIslenmis + dusen + dogrulanamayan + sahiplikCakismasi }
+        var teslimEdilemeyen: Int { dusen + dogrulanamayan + sahiplikCakismasi }
+    }
+
+    /// Kalıcı yerel teslim defteri — son 30 arka plan teslimi. Asıl kayıt
+    /// sunucudaki `Purchase` satırıdır; bu defter oyuncunun cihazında "ne
+    /// zaman, hangi tetikle geldi" sorusunun cevabıdır (KARAR 19c: kısa
+    /// bildirim + kalıcı kayıt BİRLİKTE).
+    /// ⚠ BİLEREK `Codable` DEĞİL: bu bir AĞ YANITI değil, yerel defter satırı.
+    /// `Service/` altındaki Codable tipler sunucu sözleşmesi sayılır
+    /// (`ios_sozlesme_guard`); mühür de muafiyet tabanı büyütür. Satır
+    /// UserDefaults'a plist sözlüğü olarak yazılır — tel yok, sözleşme yok.
+    struct TeslimKaydi {
+        let transactionID: String
+        let productID: String
+        let at: Date
+        let tetik: String
+
+        var sozluk: [String: String] {
+            ["tx": transactionID, "product": productID,
+             "at": String(at.timeIntervalSince1970), "tetik": tetik]
+        }
+
+        init(transactionID: String, productID: String, at: Date, tetik: String) {
+            self.transactionID = transactionID
+            self.productID = productID
+            self.at = at
+            self.tetik = tetik
+        }
+
+        init?(sozluk: [String: String]) {
+            guard let tx = sozluk["tx"], let product = sozluk["product"],
+                  let atStr = sozluk["at"], let at = TimeInterval(atStr),
+                  let tetik = sozluk["tetik"] else { return nil }
+            self.init(transactionID: tx, productID: product,
+                      at: Date(timeIntervalSince1970: at), tetik: tetik)
+        }
+    }
+    static let teslimDefteriKey = "iap.teslimDefteri.v1"
+    static let teslimDefteriTavan = 30
+
+    static func teslimDefteri() -> [TeslimKaydi] {
+        let ham = UserDefaults.standard.array(forKey: teslimDefteriKey) as? [[String: String]] ?? []
+        return ham.compactMap(TeslimKaydi.init(sozluk:))
+    }
+
+    private static func teslimDefterineYaz(_ yeni: [TeslimKaydi]) {
+        guard !yeni.isEmpty else { return }
+        var liste = teslimDefteri() + yeni
+        if liste.count > teslimDefteriTavan { liste = Array(liste.suffix(teslimDefteriTavan)) }
+        UserDefaults.standard.set(liste.map(\.sozluk), forKey: teslimDefteriKey)
+    }
+
+    /// "Teslim hâlâ bekliyor" tostu süreç başına BİR kez: aynı işlem her öne
+    /// gelişte yeniden düşerse oyuncu aynı cümleyi tekrar tekrar okumaz.
+    /// Ölçü ise her seferinde gider (sayım susmaz).
+    private var bekleyenTostuGosterildi = false
+
+    /// Askıda kalan transaction'ları işler — açılışta ve öne gelişte.
     /// Purchase sonrası crash/network-fail senaryolarının doğal retry noktası.
-    func processUnfinishedTransactions() async {
+    ///
+    /// 🔴 SESSİZ DEĞİL (DERSLER KARAR 19c): teslim gerçekleştiyse oyuncuya kısa
+    /// bildirim + yerel kalıcı kayıt + `/logs/error` ölçüsü; teslim DÜŞTÜYSE de
+    /// ölçü gider ve oyuncu bir kez "hâlâ bekliyor" cümlesini görür.
+    @discardableResult
+    func processUnfinishedTransactions(tetik: BitmemisTetik) async -> BitmemisOzet {
+        var ozet = BitmemisOzet()
+        guard !bitmemisTaramaSuruyor else { return ozet }
+        bitmemisTaramaSuruyor = true
+        defer { bitmemisTaramaSuruyor = false }
+
+        var teslimler: [TeslimKaydi] = []
         for await verification in StoreKit.Transaction.unfinished {
-            await handleIncoming(verification)
+            switch await handleIncoming(verification) {
+            case .delivered:
+                ozet.teslimEdilen += 1
+                if case .verified(let t) = verification {
+                    teslimler.append(TeslimKaydi(
+                        transactionID: String(t.id), productID: t.productID,
+                        at: Date(), tetik: tetik.rawValue))
+                }
+            case .alreadyProcessed: ozet.zatenIslenmis += 1
+            case .ownedByAnother: ozet.sahiplikCakismasi += 1
+            case .failed: ozet.dusen += 1
+            case .unverified: ozet.dogrulanamayan += 1
+            }
+        }
+        bitmemisSonucunuBildir(ozet, teslimler: teslimler, tetik: tetik)
+        return ozet
+    }
+
+    private func bitmemisSonucunuBildir(_ ozet: BitmemisOzet, teslimler: [TeslimKaydi], tetik: BitmemisTetik) {
+        guard ozet.toplam > 0 else { return }
+        iapLog.info("Unfinished scan (\(tetik.rawValue)): delivered \(ozet.teslimEdilen) · already \(ozet.zatenIslenmis) · failed \(ozet.dusen) · unverified \(ozet.dogrulanamayan) · owned-elsewhere \(ozet.sahiplikCakismasi)")
+        if ozet.teslimEdilen > 0 {
+            Self.teslimDefterineYaz(teslimler)
+            NotificationCenter.default.post(
+                name: .showInAppToast, object: nil,
+                userInfo: [
+                    "title": AppLocale.t("iap.delivery.doneTitle"),
+                    "message": AppLocale.t("iap.delivery.doneBody", ozet.teslimEdilen),
+                    "icon": "checkmark.seal.fill",
+                ])
+            FunnelTelemetry.shared.emit(.unfinishedDelivered, props: [
+                "trigger": tetik.rawValue,
+                "count": String(ozet.teslimEdilen),
+            ])
+        }
+        if ozet.teslimEdilemeyen > 0 {
+            FunnelTelemetry.shared.emit(.unfinishedNotDelivered, props: [
+                "trigger": tetik.rawValue,
+                "failed": String(ozet.dusen),
+                "unverified": String(ozet.dogrulanamayan),
+                "owned_elsewhere": String(ozet.sahiplikCakismasi),
+            ])
+            if !bekleyenTostuGosterildi {
+                bekleyenTostuGosterildi = true
+                NotificationCenter.default.post(
+                    name: .showInAppToast, object: nil,
+                    userInfo: [
+                        "title": AppLocale.t("iap.delivery.pendingTitle"),
+                        "message": AppLocale.t("iap.delivery.pendingBody", ozet.teslimEdilemeyen),
+                        "icon": "clock.badge.exclamationmark",
+                    ])
+            }
         }
     }
 
@@ -443,6 +599,28 @@ class IAPManager: ObservableObject {
         /// En az bir işlem BAŞKA bir hesaba ait. Tek çözüm doğru hesaba girmek;
         /// tekrar denemek bunu asla çözmez, o yüzden ayrı hâl.
         case ownedByAnotherAccount
+        /// 🔴 KARAR 19a (2026-09-27): en az bir işlem BULUNDU ama sunucu
+        /// teslimi ONAYLAMADI (ağ / 5xx / 503) — işlem kuyrukta kaldı, StoreKit
+        /// ve öne geliş taraması yeniden dener. "Bekleyen bir şey yoktu"
+        /// DEĞİLDİR: bekleyen var, teslim edilemedi. Eskiden bu hâl sessizce
+        /// `nothingToRestore`a düşüyordu (`.failed` dalı `break`ti).
+        case deliveryFailed(delivered: Int, failed: Int)
+        /// En az bir işlem Apple imza doğrulamasından GEÇMEDİ. Tekrar denemek
+        /// çözmez, ağ sorunu da değildir. Hiçbir şey teslim ve finish
+        /// edilmedi — ama oyuncu bunu "yok" diye duymaz.
+        case unverified(delivered: Int, unverified: Int)
+
+        /// `/logs/error` özetindeki kısa ad (kapalı sözlük; serbest metin değil).
+        var olcuAdi: String {
+            switch self {
+            case .restored:              return "restored"
+            case .nothingToRestore:      return "nothing"
+            case .syncFailed:            return "sync_failed"
+            case .ownedByAnotherAccount: return "owned_elsewhere"
+            case .deliveryFailed:        return "delivery_failed"
+            case .unverified:            return "unverified"
+            }
+        }
 
         /// Copy TEK KAYNAKTA. Üç çağrı yeri var (PurchaseScreen ×2,
         /// LiveEventDetailView); metni her birine ayrı yazmak, dördüncüsü
@@ -452,6 +630,8 @@ class IAPManager: ObservableObject {
             case .restored, .nothingToRestore: return AppLocale.t("purchase.restore.doneTitle")
             case .syncFailed:                  return AppLocale.t("purchase.restore.fault.syncTitle")
             case .ownedByAnotherAccount:       return AppLocale.t("purchase.restore.fault.ownedTitle")
+            case .deliveryFailed:              return AppLocale.t("purchase.restore.fault.deliveryTitle")
+            case .unverified:                  return AppLocale.t("purchase.restore.fault.unverifiedTitle")
             }
         }
 
@@ -461,15 +641,22 @@ class IAPManager: ObservableObject {
             case .nothingToRestore:      return AppLocale.t("purchase.restore.nothingBody")
             case .syncFailed:            return AppLocale.t("purchase.restore.fault.syncBody")
             case .ownedByAnotherAccount: return AppLocale.t("purchase.restore.fault.ownedBody")
+            case .deliveryFailed(let teslim, let dusen):
+                return AppLocale.t("purchase.restore.fault.deliveryBody", teslim, dusen)
+            case .unverified(let teslim, let dogrulanamayan):
+                return AppLocale.t("purchase.restore.fault.unverifiedBody", teslim, dogrulanamayan)
             }
         }
 
-        /// Alert sözleşmesi: taranamayan hâlin ilerleten aksiyonu YENİDEN
-        /// DENEMEKTİR (bağlantı düzelince gerçekten çözer). Diğer üç hâlde
-        /// tekrar denemek hiçbir şeyi değiştirmez — düğme boş vaat olurdu.
+        /// Alert sözleşmesi: yeniden denemenin GERÇEKTEN çözebildiği iki hâl
+        /// retry taşır — tarama yapılamadı (bağlantı) ve sunucu teslimi
+        /// onaylamadı (geçici). Öteki dört hâlde tekrar denemek hiçbir şeyi
+        /// değiştirmez — düğme boş vaat olurdu.
         var offersRetry: Bool {
-            if case .syncFailed = self { return true }
-            return false
+            switch self {
+            case .syncFailed, .deliveryFailed: return true
+            default: return false
+            }
         }
     }
 
@@ -495,6 +682,8 @@ class IAPManager: ObservableObject {
 
         var teslimEdilen = 0
         var sahiplikCakismasi = false
+        var dusen = 0
+        var dogrulanamayan = 0
         // Aynı işlem her iki taramada da çıkabilir (backend'e dispatch'i düşmüş
         // bir non-consumable). Çift dispatch ve çift SAYIM engellenir.
         var gorulen = Set<UInt64>()
@@ -509,11 +698,20 @@ class IAPManager: ObservableObject {
                     // imzalı belge sunucuya gider. (Arka plan dinleyicisi
                     // belge GÖNDERMEZ — hesaplar arası gidip gelme olmasın.)
                     sahiplikBelgeleri[t.id] = verification.jwsRepresentation
+                } else if case .unverified(let t, _) = verification {
+                    if gorulen.contains(t.id) { continue }
+                    gorulen.insert(t.id)
                 }
                 switch await handleIncoming(verification) {
                 case .delivered: teslimEdilen += 1
                 case .ownedByAnother: sahiplikCakismasi = true
-                case .alreadyProcessed, .failed, .unverified: break
+                case .alreadyProcessed: break
+                // 🔴 AKIBETLER AYRI SAYILIR (DERSLER KARAR 19a, 2026-09-27).
+                // Eskiden bu iki dal `break`ti: sunucu 500 dönüp işlem kuyrukta
+                // kalsa ya da imza doğrulanamasa sayaç 0'da kalıyor ve oyuncu
+                // "Bekleyen bir şey yoktu" okuyordu — bozuk hâl başarı gibi.
+                case .failed: dusen += 1
+                case .unverified: dogrulanamayan += 1
                 }
             }
         }
@@ -522,13 +720,36 @@ class IAPManager: ObservableObject {
         await tara(StoreKit.Transaction.currentEntitlements)
 
         // Sıra = oyuncunun eylem sırası. Sahiplik çakışması her şeyi yener
-        // (tekrar denemek çözmez, hesap değiştirmek çözer). Sonra gerçekten
-        // bir şey geldiyse o söylenir — sync düşmüş olsa bile, çünkü sorusunun
-        // cevabı "evet, geldi". Hiçbiri yoksa sync durumu ayırt eder:
+        // (tekrar denemek çözmez, hesap değiştirmek çözer). Sonra BOZUK hâller:
+        // doğrulanamayan (retry çözmez) ve teslimi düşen (retry çözer) — ikisi
+        // de "geldi" cümlesini yener, çünkü kısmî teslim başarı değildir; sayı
+        // gövdede söylenir. Sonra gerçekten bir şey geldiyse o söylenir — sync
+        // düşmüş olsa bile. Hiçbiri yoksa sync durumu ayırt eder:
         // "tarayamadım" ile "taradım, yok" AYNI CÜMLE OLAMAZ.
-        if sahiplikCakismasi { return .ownedByAnotherAccount }
-        if teslimEdilen > 0 { return .restored(teslimEdilen) }
-        return syncOK ? .nothingToRestore : .syncFailed
+        let sonuc: RestoreOutcome
+        if sahiplikCakismasi {
+            sonuc = .ownedByAnotherAccount
+        } else if dogrulanamayan > 0 {
+            sonuc = .unverified(delivered: teslimEdilen, unverified: dogrulanamayan)
+        } else if dusen > 0 {
+            sonuc = .deliveryFailed(delivered: teslimEdilen, failed: dusen)
+        } else if teslimEdilen > 0 {
+            sonuc = .restored(teslimEdilen)
+        } else {
+            sonuc = syncOK ? .nothingToRestore : .syncFailed
+        }
+        // Özet `/logs/error`a (KARAR 19a): akıbetler AYRI alanlarda gider; bir
+        // "restore çalıştı" satırı değil, "ne oldu"nun sayımı. Misafirde de
+        // gider (FunnelTelemetry token istemez).
+        FunnelTelemetry.shared.emit(.restoreOutcome, props: [
+            "outcome": sonuc.olcuAdi,
+            "delivered": String(teslimEdilen),
+            "failed": String(dusen),
+            "unverified": String(dogrulanamayan),
+            "owned_elsewhere": sahiplikCakismasi ? "1" : "0",
+            "sync_ok": syncOK ? "1" : "0",
+        ])
+        return sonuc
     }
 
     /// 21.302 — oyuncunun BİLİNÇLİ eylemiyle (satın al · geri yükle) gelen

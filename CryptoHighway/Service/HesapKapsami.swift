@@ -48,6 +48,11 @@ enum HesapKapsami {
         // Oyuncunun kendi yazdığı dizilimler. HESABA aittir: aynı
         // telefondaki ikinci oyuncu birincinin dizilimini görmemeli.
         "footing.written.v1",
+        // Arka plan IAP teslim defteri (DERSLER KARAR 19c, 2026-09-27): "hangi
+        // ödenmiş işlem ne zaman, hangi tetikle teslim edildi". HESABA aittir —
+        // asıl kayıt sunucudaki `Purchase`; bu defter hesabın teslimleridir,
+        // aynı telefondaki ikinci oyuncu birincinin teslimlerini görmemeli.
+        "iap.teslimDefteri.v1",
         // Ritüel mührünün TÖREN damgası: "bugün töreni oynattım mı".
         // HESABA aittir — hesap değişince yeni oyuncu töreni GÖRMELİ.
         // Cihazda kalsaydı aynı telefondaki ikinci oyuncu onu hiç

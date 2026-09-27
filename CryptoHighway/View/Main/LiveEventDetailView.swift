@@ -81,9 +81,9 @@ struct LiveEventDetailView: View {
             isGuestWall: purchaseErrorGuestWall
         ) { runRestore() }
         // Restore SESSİZ OLMAZ (KALKAN §6-7) ve YALAN da söylemez: tarama
-        // bitince ne olduğu DÖRT AYRI hâlle söylenir (IAPManager.RestoreOutcome).
+        // bitince ne olduğu ALTI AYRI hâlle söylenir (IAPManager.RestoreOutcome).
         // Restore SESSİZ OLMAZ (KALKAN §6-7) ve YALAN da söylemez: tarama
-        // bitince ne olduğu DÖRT AYRI hâlle söylenir (RestoreOutcome).
+        // bitince ne olduğu ALTI AYRI hâlle söylenir (RestoreOutcome).
         // Sunum TEK KAYNAKTA — `PurchaseAlerts.swift`.
         .restoreOutcomeAlert($restoreOutcome) { runRestore() }
         .onAppear { if vm.detail == nil { vm.load(code: code) } }
