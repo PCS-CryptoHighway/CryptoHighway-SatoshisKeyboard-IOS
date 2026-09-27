@@ -232,10 +232,10 @@ extension View {
     /// Restore sonucunun kanonik sunumu. `outcome` non-nil olduğunda açılır,
     /// kapanışta `nil`e döner. Retry düğmesi YALNIZ `offersRetry` true iken.
     ///
-    /// Vurgu rengi DÖRT hâlde de nötr (`.brand`): `RestoreOutcome` dışarıya
+    /// Vurgu rengi ALTI hâlde de nötr (`.brand`): `RestoreOutcome` dışarıya
     /// yalnız başlık/gövde/retry veriyor, "bu bir arıza mı" ayrımını vermiyor.
     /// Renkle bir sınıflandırma UYDURMAK yerine hükmü başlığa bırakıyoruz —
-    /// başlık zaten dört hâli dört ayrı cümleyle söylüyor.
+    /// başlık zaten altı hâli altı ayrı cümleyle söylüyor.
     func restoreOutcomeAlert(
         _ outcome: Binding<IAPManager.RestoreOutcome?>,
         onRetry: @escaping () -> Void

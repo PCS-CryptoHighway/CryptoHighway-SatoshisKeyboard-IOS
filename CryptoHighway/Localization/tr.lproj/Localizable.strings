@@ -1184,6 +1184,14 @@
 "purchase.restore.fault.syncBody" = "Satın alımların taranamadı — bu, geri yüklenecek bir şey olmadığı anlamına GELMEZ. Bağlantını kontrol edip Restore'u yeniden çalıştır.";
 "purchase.restore.fault.ownedTitle" = "Başka bir hesaba ait";
 "purchase.restore.fault.ownedBody" = "En az bir satın alma başka bir hesaba ait. Almak için o hesapla giriş yap — burada tekrar denemek onu teslim edemez.";
+"purchase.restore.fault.deliveryTitle" = "Teslim tamamlanmadı";
+"purchase.restore.fault.deliveryBody" = "Teslim edilen: %1$d · Teslim edilemeyen: %2$d. Sunucu kalanını onaylamadı; o satın almalar kuyrukta duruyor — hiçbir şey kaybolmadı. Bağlantın sağlamken yeniden dene.";
+"purchase.restore.fault.unverifiedTitle" = "Doğrulanamadı";
+"purchase.restore.fault.unverifiedBody" = "Teslim edilen: %1$d · App Store doğrulamasından geçemeyen: %2$d. Doğrulanamayanlar dokunulmadan bırakıldı, teslim edilmedi; yeniden denemek bunu değiştirmez. Ücret alındıysa bugünün tarihiyle desteğe yaz.";
+"iap.delivery.doneTitle" = "Satın alma teslim edildi";
+"iap.delivery.doneBody" = "Bekleyen %d satın alma hesabına teslim edildi.";
+"iap.delivery.pendingTitle" = "Teslim hâlâ bekliyor";
+"iap.delivery.pendingBody" = "Ödenmiş %d satın alma henüz teslim edilemedi. Çevrimiçiyken Mağaza'yı açıp Satın Alımları Geri Yükle'ye dokun.";
 
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Mühürlü.";
