@@ -97,11 +97,12 @@ CIPA = Path(__file__).resolve().parent / "fikstur/YaziRoluFiksturu.swift.ornek"
 # `bilgi` (2026-09-22, denetim #8): ⓘ glifinin rolü — kasasız, aralıksız.
 ROLLER = ("bolum", "satir", "eylem", "ad", "mantra",
           "etiket", "rozet", "dugme", "tus",
-          "kartBasligi", "buyukDeger", "satirMetni", "bilgi", "istem")
+          "kartBasligi", "buyukDeger", "ekranDegeri", "satirMetni", "bilgi", "istem")
+# `ekranDegeri` (M1-E · E-0, DENETIM-M1B #17): büyük değerin 20 px ekran başı kademesi.
 # `istem` (2026-09-25, denetim D): uyanış istemi, M0 ölçüsü 12 · 0,3 em · büyük.
 BUYUK_ROLLER = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus", "istem")
 # `sonucDegeri` (M1-C4d, 2026-09-25): strike'ın kahraman sayısı — sayı cümle gibi dokunulmazdır.
-DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "sonucDegeri", "satirMetni", "bilgi")
+DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "ekranDegeri", "sonucDegeri", "satirMetni", "bilgi")
 MONO_TABAN = 0          # ÖLÇÜLDÜ 2026-09-14, GENİŞ süpürgeden SONRA
                         # (dar taramada 6 görünüyordu; gerçek kapsam 365'ti)
 UPPERCASED_TABAN = 14   # ÖLÇÜLDÜ 2026-09-14, düzeltmeden SONRA (başta 29):
@@ -175,6 +176,16 @@ def main() -> int:
         return 1
     kaynak = BILESEN.read_text(encoding="utf-8")
     govde = suz(kaynak)
+
+    # ── K1 · BÜYÜK DEĞERİN İKİ KADEMESİ (DENETIM-M1B #17, M1-E · E-0) ────
+    # §0.3: "Büyük değer … 18 px kart değeri / 20 px ekran başı". İki kademe
+    # de puntosuyla ölçülür; biri kaybolur ya da sayısı kayarsa kırmızı.
+    for rol, beklenen in (("buyukDeger", 18), ("ekranDegeri", 20)):
+        m = re.search(rf"case \.{rol}: return (\d+)", govde)
+        if not m or int(m.group(1)) != beklenen:
+            print(f"🔴 K1 · BÜYÜK DEĞER KADEMESİ — `.{rol}` punto "
+                  f"{m.group(1) if m else 'YOK'} (beklenen {beklenen}, §0.3)")
+            return 1
 
     # ── V2 ───────────────────────────────────────────────────────────────
     kullanim = 0

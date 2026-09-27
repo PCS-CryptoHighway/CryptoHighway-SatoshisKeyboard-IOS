@@ -95,6 +95,7 @@ import SwiftUI
 //   .tus          etiket ailesi 700 · 15 px · 0,20 em · BÜYÜK · köşe 8
 //   .kartBasligi  başlık ailesi 700 · 14 px · 0,04 em
 //   .buyukDeger   gövde ailesi  700 · 18 px (kart) — başlık ağırlığı sayıya
+//   .ekranDegeri  gövde ailesi  700 · 20 px (ekran başı kademesi, #17)
 //                 UYGULANMAZ; §0.3'ün açık hükmü
 //   .satirMetni   gövde ailesi  400 · 12 px (yerleşim B: gövde 12/etiket 10)
 //
@@ -131,6 +132,11 @@ enum RDLYaziRolu {
     case kartBasligi
     /// Kart içindeki büyük sayı.
     case buyukDeger
+    /// Büyük değerin EKRAN BAŞI kademesi — §0.3 "Büyük değer … 18 px kart
+    /// değeri / 20 px ekran başı" (DENETIM-M1B #17, M1-E · E-0). Aynı aile ve
+    /// ağırlık, yalnız punto 20. Ayrı rol değil, `buyukDeger`in ikinci
+    /// kademesi; iki kademeyi `yazi_rolu_guard` ayrı ayrı ölçer.
+    case ekranDegeri
     /// Satır ve liste metni.
     case satirMetni
     /// ⓘ glifi (§0.3 rol tablosu): gövde ailesi · 400 · 10 · aralık 0 ·
@@ -158,6 +164,7 @@ enum RDLYaziRolu {
         case .tus: return 15
         case .kartBasligi: return 14
         case .buyukDeger: return 18
+        case .ekranDegeri: return 20
         case .sonucDegeri: return 30
         }
     }
@@ -173,7 +180,7 @@ enum RDLYaziRolu {
         case .rozet, .dugme: return 0.15 * punto
         case .tus: return 0.20 * punto
         case .kartBasligi: return 0.04 * punto
-        case .buyukDeger, .sonucDegeri, .satirMetni, .bilgi: return 0
+        case .buyukDeger, .ekranDegeri, .sonucDegeri, .satirMetni, .bilgi: return 0
         }
     }
 
@@ -183,7 +190,7 @@ enum RDLYaziRolu {
         switch self {
         case .bolum, .satir, .eylem: return .uppercase
         case .etiket, .rozet, .dugme, .tus, .istem: return .uppercase
-        case .ad, .mantra, .kartBasligi, .buyukDeger, .sonucDegeri, .satirMetni, .bilgi: return nil
+        case .ad, .mantra, .kartBasligi, .buyukDeger, .ekranDegeri, .sonucDegeri, .satirMetni, .bilgi: return nil
         }
     }
 
@@ -193,7 +200,7 @@ enum RDLYaziRolu {
         switch self {
         case .bolum, .satir, .eylem, .ad, .mantra: return .black
         case .etiket, .satirMetni, .bilgi, .istem: return .regular
-        case .rozet, .dugme, .tus, .kartBasligi, .buyukDeger, .sonucDegeri: return .bold
+        case .rozet, .dugme, .tus, .kartBasligi, .buyukDeger, .ekranDegeri, .sonucDegeri: return .bold
         }
     }
 
@@ -209,7 +216,7 @@ enum RDLYaziRolu {
             return TemaYonetici.yazi.baslik
         // ⚠ Sayılar GÖVDE ailesindedir: "başlık ağırlığı sayılara
         //   uygulanmaz" (§0.3) — rakam hizası başlık ailesinde bozulur.
-        case .buyukDeger, .sonucDegeri, .satirMetni, .bilgi:
+        case .buyukDeger, .ekranDegeri, .sonucDegeri, .satirMetni, .bilgi:
             return TemaYonetici.yazi.govde
         }
     }
@@ -219,6 +226,7 @@ enum RDLYaziRolu {
         switch self {
         case .kartBasligi: return .headline
         case .buyukDeger: return .title3
+        case .ekranDegeri: return .title2
         case .sonucDegeri: return .largeTitle
         case .satirMetni, .dugme, .tus, .istem: return .footnote
         default: return .caption2

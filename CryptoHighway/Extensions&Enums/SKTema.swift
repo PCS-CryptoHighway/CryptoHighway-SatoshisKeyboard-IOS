@@ -70,12 +70,18 @@ enum SKYaziAilesi {
     case sfMono
     /// Inter (pakette, 18 kesim) — gövde ve başlık.
     case inter
+    /// SF Pro (sistem sans, `Font.system`) — Simple ve Focus'un tek ailesi.
+    /// KARAR 2026-09-21 "sistem yazısı" (DENETIM-M1B #18, M1-E · E-0): açık
+    /// temalar pakete font eklemeden sistemin sans'ını kullanır. Dynamic Type
+    /// ile ölçekli (`Font.sistemOlcekli`). Serif DEĞİL — aşağıdaki not aynen.
+    case sistem
 
     /// Ailenin gerçek adı (özel ad, çevrilmez).
     var ad: String {
         switch self {
         case .sfMono: return "SF Mono"
         case .inter:  return "Inter"
+        case .sistem: return "SF Pro"
         }
     }
 }
@@ -104,6 +110,7 @@ struct SKYaziPreseti {
         let aileler = [govde, baslik, etiket]
         if aileler.allSatisfy({ $0 == .sfMono }) { return SKYaziAilesi.sfMono.ad }
         if aileler.allSatisfy({ $0 == .inter }) { return SKYaziAilesi.inter.ad }
+        if aileler.allSatisfy({ $0 == .sistem }) { return SKYaziAilesi.sistem.ad }
         return "\(govde.ad) + \(etiket.ad)"
     }
 }
@@ -353,9 +360,9 @@ enum SKTema: String, CaseIterable, Identifiable {
         case .varsayilan, .highway:   // preset: mono
             return SKYaziPreseti(govde: .sfMono, baslik: .sfMono,
                                  etiket: .sfMono, eksikAile: nil)
-        case .simple, .focus:         // preset: sansall (tek aile)
-            return SKYaziPreseti(govde: .inter, baslik: .inter,
-                                 etiket: .inter, eksikAile: nil)
+        case .simple, .focus:         // KARAR 2026-09-21: sistem yazısı (tek aile, #18)
+            return SKYaziPreseti(govde: .sistem, baslik: .sistem,
+                                 etiket: .sistem, eksikAile: nil)
         case .pro:                    // preset: sans (Inter gövde · mono etiket)
             return SKYaziPreseti(govde: .inter, baslik: .inter,
                                  etiket: .sfMono, eksikAile: nil)

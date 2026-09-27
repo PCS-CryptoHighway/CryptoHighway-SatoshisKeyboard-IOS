@@ -39,6 +39,15 @@ extension Font {
         return .system(size: olcek, weight: weight, design: .monospaced)
     }
 
+    /// Sistem sans'ının (SF Pro) ölçekli hâli — Simple/Focus'un tek ailesi
+    /// (`SKYaziAilesi.sistem`, #18). `monoOlcekli`nin ikizi, tasarımsız.
+    static func sistemOlcekli(_ size: CGFloat,
+                              relativeTo style: Font.TextStyle = .body,
+                              weight: Font.Weight = .regular) -> Font {
+        let olcek = UIFontMetrics(forTextStyle: uiStili(style)).scaledValue(for: size)
+        return .system(size: olcek, weight: weight)
+    }
+
     /// SF Symbol glifinin ölçekli hâli — metin büyürken ikon sabit kalırsa
     /// hiza bozulur; bu bir erişilebilirlik kusurudur, bir tercih değil.
     static func glifOlcekli(_ size: CGFloat,
@@ -104,6 +113,8 @@ extension Font {
             return .monoOlcekli(size, relativeTo: style, weight: weight)
         case .inter:
             return .interOlcekli(size, relativeTo: style, weight: weight)
+        case .sistem:
+            return .sistemOlcekli(size, relativeTo: style, weight: weight)
         }
     }
 

@@ -109,7 +109,12 @@ AGIRLIK_OLCEGI = ("regular", "medium", "semibold", "bold", "black", "light")
 _ESKI_AGIRLIK_TABAN = 9 # ÖLÇÜLDÜ
 OLCEKSIZ_TABAN = 99     # ÖLÇÜLDÜ 2026-09-14, G7 düzeltmesinden SONRA
                         # (101 idi; SignInWithButton + TrueMindCard normalize'a çevrildi)
-DUZ_METIN_TABAN = 5     # ÖLÇÜLDÜ: 8 idi, 3'ü düzeltildi → 5 meşru kaldı
+DUZ_METIN_TABAN = 6     # ÖLÇÜLDÜ: 8 idi, 3'ü düzeltildi → 5 meşru kaldı
+                        # 5 → 6 (2026-09-28, M1-E · E-0, DENETIM-M1B #18): tek YENİ yer
+                        # `Font.sistemOlcekli` (Font.swift) — Simple/Focus'un KARARLI
+                        # ailesi (KARAR 2026-09-21 "sistem yazısı"), `rdlAile` üzerinden
+                        # tek kapıdan. Ad-hoc `.system` metni değil; serif dersi (üçüncü
+                        # alfabe, çağrısız yol) burada geçerli değil: çağıranı iki tema.
 
 # ── DÖRDÜNCÜ ALFABE: HARF ARALIĞI ────────────────────────────────────────
 # ÖLÇÜLDÜ 2026-09-14: 713 kullanım · 20 AYRI DEĞER (0.2 · 0.3 · 0.4 · 0.6 ·
