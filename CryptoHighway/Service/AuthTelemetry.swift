@@ -123,13 +123,26 @@ final class AuthTelemetry {
     private static let queueKey = "chw.authTelemetry.pending"
     private static let installIdKey = "chw.installId"
     private static let maxQueued = 20
-    private static let maxPerSession = 30
+    /// 🔴 DENETİM IAP-RESTORE F2+F3 (2026-09-28): süreç-ömrü sayacı
+    /// (`maxPerSession = 30`) gitti — uzun açık süreç bu hattı da susturuyordu.
+    /// Kayan pencere: 10 dakikada en çok 30, ardışık gönderim arası ≥ 6 sn
+    /// (dakikada ≤ 10; Funnel'ın 20'siyle toplam 30 = sunucu cihaz kovası).
+    private static let gonderimPencere: TimeInterval = 600
+    private static let gonderimTavan = 30
+    private static let gonderimAralik: TimeInterval = 6
+    /// `/logs/error` cihaz kovasının başlığı — sunucu `UI_LOG_INSTALL_HEADER`
+    /// (ui-log.route.ts) ile aynı ad; iki telemetri hattı da bunu yazar.
+    static let installIdBasligi = "X-Install-Id"
 
     // MARK: - Durum (hepsi `worker` üzerinde)
 
     private let worker = DispatchQueue(label: "app.cryptohighway.authTelemetry", qos: .utility)
     private let defaults = UserDefaults.standard
-    private var sentThisSession = 0
+    private var gonderimKurali = TelemetriGonderimKurali(
+        pencere: AuthTelemetry.gonderimPencere,
+        tavan: AuthTelemetry.gonderimTavan,
+        aralik: AuthTelemetry.gonderimAralik)
+    private var bosaltmaKuruldu = false
     private var isFlushing = false
 
     private init() {
@@ -261,7 +274,18 @@ final class AuthTelemetry {
 
     private func drain() {
         guard !isFlushing else { return }
-        guard sentThisSession < Self.maxPerSession else { return }
+        // F2+F3: kayan pencere + aralık; bekleme gerekiyorsa boşaltma kendini
+        // o süre sonra yeniden kurar (yeni bir olayı beklemez).
+        let bekle = gonderimKurali.bekleme(simdi: ProcessInfo.processInfo.systemUptime)
+        if bekle > 0 {
+            guard !bosaltmaKuruldu else { return }
+            bosaltmaKuruldu = true
+            worker.asyncAfter(deadline: .now() + bekle) { [weak self] in
+                self?.bosaltmaKuruldu = false
+                self?.drain()
+            }
+            return
+        }
         let pending = defaults.array(forKey: Self.queueKey) as? [Data] ?? []
         guard let next = pending.first else { return }
 
@@ -271,7 +295,7 @@ final class AuthTelemetry {
             self.worker.async {
                 self.isFlushing = false
                 guard ok else { return }  // ağ yok → kuyrukta kalsın, sonra denenir
-                self.sentThisSession += 1
+                self.gonderimKurali.kaydet(simdi: ProcessInfo.processInfo.systemUptime)
                 var current = self.defaults.array(forKey: Self.queueKey) as? [Data] ?? []
                 if !current.isEmpty { current.removeFirst() }
                 self.defaults.set(current, forKey: Self.queueKey)
@@ -293,6 +317,9 @@ final class AuthTelemetry {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        // F1 (2026-09-28): cihaz kovası başlığı — yoksa sunucu IP'ye düşer ve
+        // aynı ağdaki her cihaz tek 30/dk kovayı paylaşır (TF 2008 429'u).
+        request.setValue(Self.installId, forHTTPHeaderField: Self.installIdBasligi)
         request.httpBody = body
 
         URLSession.shared.dataTask(with: request) { _, response, error in

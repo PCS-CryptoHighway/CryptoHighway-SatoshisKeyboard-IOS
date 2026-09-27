@@ -545,8 +545,21 @@ class IAPManager: ObservableObject {
     }
 
     private func bitmemisSonucunuBildir(_ ozet: BitmemisOzet, teslimler: [TeslimKaydi], tetik: BitmemisTetik) {
+        // 🔴 F6 (DENETİM IAP-RESTORE 2026-09-28): tarama ölçüsü `toplam == 0`
+        // korumasından ÖNCE, her seferinde. Eskiden boş tarama hiçbir iz
+        // bırakmıyordu; "açılışta yerel depo boştu" tahmin kalıyordu.
+        // Tost ve defter aşağıdaki koruma ardında kalır (0'da oyuncuya söz yok).
+        FunnelTelemetry.shared.emit(.unfinishedScan, props: [
+            "trigger": tetik.rawValue,
+            "n": String(ozet.toplam),
+            "delivered": String(ozet.teslimEdilen),
+            "already": String(ozet.zatenIslenmis),
+            "failed": String(ozet.dusen),
+            "unverified": String(ozet.dogrulanamayan),
+            "owned_elsewhere": String(ozet.sahiplikCakismasi),
+        ])
+        iapLog.info("Unfinished scan (\(tetik.rawValue)): seen \(ozet.toplam) · delivered \(ozet.teslimEdilen) · already \(ozet.zatenIslenmis) · failed \(ozet.dusen) · unverified \(ozet.dogrulanamayan) · owned-elsewhere \(ozet.sahiplikCakismasi)")
         guard ozet.toplam > 0 else { return }
-        iapLog.info("Unfinished scan (\(tetik.rawValue)): delivered \(ozet.teslimEdilen) · already \(ozet.zatenIslenmis) · failed \(ozet.dusen) · unverified \(ozet.dogrulanamayan) · owned-elsewhere \(ozet.sahiplikCakismasi)")
         if ozet.teslimEdilen > 0 {
             Self.teslimDefterineYaz(teslimler)
             NotificationCenter.default.post(
@@ -673,10 +686,17 @@ class IAPManager: ObservableObject {
     @discardableResult
     func restorePurchases() async -> RestoreOutcome {
         var syncOK = true
+        // 🔴 F5 (DENETİM IAP-RESTORE 2026-09-28): hata yalnız cihaz loguna
+        // gidiyordu; TF 2008'de `sync_failed` 5/5 düştü ve SEBEBİ (ağ mı,
+        // hesap mı, iptal mi) ölçülemedi. Hata nesnesi saklanır, telemetriye
+        // KAPALI sözlükten sınıfı + kodu + alanı gider (`RestoreOlcu`);
+        // metin yine yalnız cihaz logunda.
+        var syncHatasi: Error?
         do {
             try await AppStore.sync()
         } catch {
             syncOK = false
+            syncHatasi = error
             iapLog.error("AppStore.sync failed: \(error.localizedDescription)")
         }
 
@@ -684,12 +704,20 @@ class IAPManager: ObservableObject {
         var sahiplikCakismasi = false
         var dusen = 0
         var dogrulanamayan = 0
+        // F5: iki akışın KAÇ işlem gösterdiği — "taranan 0" bir daha eleme ile
+        // çıkarılmaz, ölçülür (çift sayım `gorulen`den bağımsız; akışın ham
+        // sayısı). Abonelik alınmış cihazda `n_entitlements = 0` ise yerel
+        // StoreKit deposu boştur (H1); sync hatasıyla birlikte H2'yi ayırır.
+        var akisSayisi: [Int] = []
         // Aynı işlem her iki taramada da çıkabilir (backend'e dispatch'i düşmüş
         // bir non-consumable). Çift dispatch ve çift SAYIM engellenir.
         var gorulen = Set<UInt64>()
 
         func tara(_ akis: StoreKit.Transaction.Transactions) async {
+            var gorulenBuAkista = 0
+            defer { akisSayisi.append(gorulenBuAkista) }
             for await verification in akis {
+                gorulenBuAkista += 1
                 if case .verified(let t) = verification {
                     if gorulen.contains(t.id) { continue }
                     gorulen.insert(t.id)
@@ -748,6 +776,14 @@ class IAPManager: ObservableObject {
             "unverified": String(dogrulanamayan),
             "owned_elsewhere": sahiplikCakismasi ? "1" : "0",
             "sync_ok": syncOK ? "1" : "0",
+            // F5: sync hatasının sınıfı/kodu/alanı (kapalı sözlük, metin yok)
+            // ve iki akışın ham sayısı. `sync_ok=0 · sync_err=network` ile
+            // `sync_ok=0 · sync_err=system · sync_code=509` artık ayrı okunur.
+            "sync_err": RestoreOlcu.syncHatasi(syncHatasi),
+            "sync_code": RestoreOlcu.syncKodu(syncHatasi),
+            "sync_dom": RestoreOlcu.syncAlani(syncHatasi),
+            "n_unfinished": String(akisSayisi.count > 0 ? akisSayisi[0] : 0),
+            "n_entitlements": String(akisSayisi.count > 1 ? akisSayisi[1] : 0),
         ])
         return sonuc
     }

@@ -247,6 +247,12 @@ enum FunnelEvent: String {
     /// Aynı tarama teslim EDEMEDİ. props `trigger`, `failed`, `unverified`,
     /// `owned_elsewhere`. Sayı 0 değilse ödenmiş bir şey hâlâ bekliyor demektir.
     case unfinishedNotDelivered = "unfinished_not_delivered"
+    /// 🔴 DENETİM IAP-RESTORE F6 (2026-09-28): açılış/öne geliş taraması HER
+    /// SEFERİNDE bir satır bırakır — 0 çıksa da. TF 2008'de "yerel StoreKit
+    /// deposu boş muydu" sorusu tahmindi, çünkü boş tarama hiç yazılmıyordu:
+    /// "taradım, yok" ile "hiç taramadım" aynı şekle sahipti. props `trigger`,
+    /// `n` (görülen işlem), `delivered` `already` `failed` `unverified` `owned_elsewhere`.
+    case unfinishedScan = "unfinished_scan"
     /// 🔴 2026-09-10 — GEZİNTİ GÖZLEMİ (TALEP-56'nın ölçüm aleti).
     ///
     /// Reader: *"main navigatoru ve side menüyü öyle bir ayarlasın ki en
@@ -265,6 +271,20 @@ enum FunnelEvent: String {
     ///              (0-3600, tam sayı; 3 sn altı "kaçış" sinyalidir)
     /// Kilitli satır (isLocked) SAYILMAZ — o bir gezinti değil bir duvardır.
     case navTap = "nav_tap"
+
+    /// PARA OLAYI — kuyruk taşmasında KORUNUR ve gönderimde ÖNE alınır
+    /// (DENETİM IAP-RESTORE F4). Restore sonucu ve teslim sayımı, ekran
+    /// gezintisiyle aynı kuyruğu paylaşır; 60'lık tavanda en eski satır
+    /// atılırken bunlar atılmaz. Kapalı küme: yeni bir para olayı buraya
+    /// eklenmezse sıradan sayılır — nöbet dört adı sayar.
+    var paraOlayi: Bool {
+        switch self {
+        case .restoreOutcome, .unfinishedDelivered, .unfinishedNotDelivered, .unfinishedScan:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);
@@ -359,9 +379,20 @@ final class FunnelTelemetry {
     /// auth_fail kuyruğundan (20) daha geniş: ilk oturum ~15-20 olay üretir ve
     /// tamamı çevrimdışıyken birikebilmeli.
     private static let maxQueued = 60
-    /// Tek oturumda gönderilecek üst sınır — kaçak bir çağrı noktası ağı
-    /// dövemesin (paylaşımlı IP kalkanı: app.ts networkShieldLimiter).
-    private static let maxPerSession = 120
+    /// 🔴 DENETİM IAP-RESTORE F2+F3 (2026-09-28). Eskiden `maxPerSession = 120`
+    /// SÜREÇ ÖMRÜ boyunca sayıyordu: 08:25'te açılan süreç 16:20'de tavana
+    /// dayanmış, Restore sonuçları 11 dakika kuyrukta susmuştu; yeniden
+    /// açılışta 30 satır aynı saniyede gidip sunucunun dakikalık cihaz
+    /// kovasına (30) çarptı — 31.'si 429. Şimdi iki sınır, ikisi de KAYAN:
+    ///   · 10 dakikada en çok 120 (kaçak çağrı noktası ağı dövemesin —
+    ///     paylaşımlı IP kalkanı app.ts networkShieldLimiter — ama uzun açık
+    ///     süreç bir daha SUSMAZ, pencere kayar),
+    ///   · ardışık iki gönderim arası ≥ 3 sn → dakikada ≤ 20; Auth hattının
+    ///     6 sn'siyle toplam 30 = sunucu cihaz tavanı. Kural ve tablosu
+    ///     `TelemetriKurallari.swift` (nöbet swiftc ile koşturur).
+    private static let gonderimPencere: TimeInterval = 600
+    private static let gonderimTavan = 120
+    private static let gonderimAralik: TimeInterval = 3
     /// Ağ reddettiğinde (429/5xx) tekrar denemeden önceki sessiz süre.
     private static let retryBackoff: TimeInterval = 30
 
@@ -371,9 +402,14 @@ final class FunnelTelemetry {
     private let defaults = UserDefaults.standard
 
     // worker üzerinde yaşar
-    private var sentThisSession = 0
+    private var gonderimKurali = TelemetriGonderimKurali(
+        pencere: FunnelTelemetry.gonderimPencere,
+        tavan: FunnelTelemetry.gonderimTavan,
+        aralik: FunnelTelemetry.gonderimAralik)
     private var isFlushing = false
     private var nextRetryAt: TimeInterval = 0
+    /// Bekleme süresi için kurulmuş bir yeniden-deneme var mı (ikinci kurulmasın).
+    private var bosaltmaKuruldu = false
     private var dedupeSeen: Set<String> = []
 
     // ana thread üzerinde yaşar (tap yolu + view lifecycle)
@@ -766,22 +802,46 @@ final class FunnelTelemetry {
 
     // MARK: - Kuyruk
 
+    /// Kuyruktaki ham zarf PARA olayı mı (`FunnelEvent.paraOlayi`). Zarf bir
+    /// kez serileştirilip saklanır (`eid` sözleşmesi); ad JSON'dan okunur.
+    private static func paraSatiri(_ govde: Data) -> Bool {
+        guard let ad = TelemetriKuyrugu.olayAdi(govde),
+              let olay = FunnelEvent(rawValue: ad) else { return false }
+        return olay.paraOlayi
+    }
+
     private func enqueue(_ envelope: Envelope) {
         guard let data = try? JSONEncoder().encode(envelope) else { return }
         var pending = defaults.array(forKey: Self.queueKey) as? [Data] ?? []
-        pending.append(data)
-        if pending.count > Self.maxQueued {
-            pending.removeFirst(pending.count - Self.maxQueued)
-        }
+        // 🔴 F4 (2026-09-28): taşmada körlemesine en eski değil, korunmayan en
+        // eski düşer — restore/teslim ölçüsü ekran gezintisi yüzünden atılmaz.
+        pending = TelemetriKuyrugu.ekle(pending, data, tavan: Self.maxQueued, korunur: Self.paraSatiri)
         defaults.set(pending, forKey: Self.queueKey)
     }
 
     private func drain() {
         guard !isFlushing else { return }
-        guard sentThisSession < Self.maxPerSession else { return }
-        guard ProcessInfo.processInfo.systemUptime >= nextRetryAt else { return }
+        let simdi = ProcessInfo.processInfo.systemUptime
+        guard simdi >= nextRetryAt else { return }
+        // 🔴 F2+F3: kayan pencere + aralık. Bekleme gerekiyorsa boşaltma o
+        // süre sonra KENDİ kurulur — yeni bir olay gelmesini beklemez (eski
+        // süreç-ömrü tavanı burada sessizce `return` ediyor ve bir daha hiç
+        // dönmüyordu).
+        let bekle = gonderimKurali.bekleme(simdi: simdi)
+        if bekle > 0 {
+            guard !bosaltmaKuruldu else { return }
+            bosaltmaKuruldu = true
+            worker.asyncAfter(deadline: .now() + bekle) { [weak self] in
+                self?.bosaltmaKuruldu = false
+                self?.drain()
+            }
+            return
+        }
         let pending = defaults.array(forKey: Self.queueKey) as? [Data] ?? []
-        guard let next = pending.first else { return }
+        // Para olayı sırada önde: birikmiş 60 satırın içinde restore sonucu
+        // 59. sırada beklemez.
+        guard let ix = TelemetriKuyrugu.siradaki(pending, korunur: Self.paraSatiri) else { return }
+        let next = pending[ix]
 
         isFlushing = true
         send(next) { [weak self] ok in
@@ -795,9 +855,9 @@ final class FunnelTelemetry {
                         ProcessInfo.processInfo.systemUptime + Self.retryBackoff
                     return
                 }
-                self.sentThisSession += 1
+                self.gonderimKurali.kaydet(simdi: ProcessInfo.processInfo.systemUptime)
                 var current = self.defaults.array(forKey: Self.queueKey) as? [Data] ?? []
-                if !current.isEmpty { current.removeFirst() }
+                if let i = current.firstIndex(of: next) { current.remove(at: i) }
                 self.defaults.set(current, forKey: Self.queueKey)
                 if !current.isEmpty { self.drain() }
             }
@@ -817,6 +877,12 @@ final class FunnelTelemetry {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        // 🔴 F1 (2026-09-28): sunucu `/logs/error` cihaz kovasını bu başlıktan
+        // seçer (ui-log.route.ts `UI_LOG_INSTALL_HEADER`); başlık yoksa IP'ye
+        // düşer ve aynı Wi-Fi'deki her cihaz + iki telemetri kanalı TEK 30/dk
+        // kovayı paylaşır. install_id zaten zarfın içinde gidiyordu; kimlik
+        // değil, anonim kurulum kimliği (gizlilik sözleşmesi değişmez).
+        request.setValue(AuthTelemetry.installId, forHTTPHeaderField: AuthTelemetry.installIdBasligi)
         request.httpBody = body
 
         URLSession.shared.dataTask(with: request) { _, response, error in

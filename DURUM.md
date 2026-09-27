@@ -2,6 +2,21 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 · IAP TELEMETRİ F1–F6 (dal `sk-iap-tel`, worktree `../IOS-iaptel`, taban `589d92b8` = sk; Fable 5.1 · High; kaynak `../DENETIM-IAP-RESTORE-2026-09-28.md` §4–§5)
+**Kusur (denetim, not A):** TF 2008'de Restore sonuçları 11 dk kuyrukta sustu, sonra 30'u aynı saniyede gidip 429 yedi. Sebep iki katlı: `FunnelTelemetry` süreç ömrü boyunca 120'de duruyordu (08:25'te açılan süreç 16:20'de tavandaydı) ve `/logs/error` cihaz kovası başlık gelmediği için IP'ye düşüyordu. Ayrıca kuyruk taşınca en eski satır atılıyordu (para olayı da), `AppStore.sync()` hatasının türü ve iki StoreKit akışının sayısı telemetride yoktu; boş açılış taraması hiç yazılmıyordu. **Restore sınıflama mantığına dokunulmadı** (denetim: değişiklik önerilmiyor).
+**Yapılan:**
+- **YENİ `CryptoHighway/Service/TelemetriKurallari.swift`** (arayüzsüz, swiftc'de koşar): `TelemetriGonderimKurali` (kayan pencere + ardışık aralık) · `TelemetriKuyrugu` (`ekle` taşmada korunmayan en eskiyi düşürür, `siradaki` para olayını öne alır, `olayAdi` zarftan okur) · `RestoreOlcu` (`syncHatasi` kapalı sözlük `none·cancelled·network·system·storefront·not_entitled·unsupported·unknown·other`, `syncKodu` 0–99999, `syncAlani` `asd·sk·url·ams·amsk·storekit·other`; metin ASLA).
+- **F1** `FunnelTelemetry.send` + `AuthTelemetry.send` → `X-Install-Id: installId` (`AuthTelemetry.installIdBasligi`, sunucu `UI_LOG_INSTALL_HEADER` ile aynı). Sunucu tarafı zaten destekliyor (`ui-log.route.ts`, ölçüldü) — Server'a yazılmadı.
+- **F2** `sentThisSession/maxPerSession` iki hatta da gitti → Funnel 10 dk/120, Auth 10 dk/30 (kayan).
+- **F3** Funnel aralık 3 sn (≤ 20/dk), Auth 6 sn (≤ 10/dk) → toplam 30 = sunucu cihaz kovası; bekleme gerekiyorsa `drain` kendini `asyncAfter` ile yeniden kurar (eski tavan sessiz `return`dü, bir daha dönmüyordu).
+- **F4** `FunnelEvent.paraOlayi` (`restore_outcome · unfinished_delivered · unfinished_not_delivered · unfinished_scan`) taşmada korunur, gönderimde öne alınır.
+- **F5** `restore_outcome` +5 alan: `sync_err · sync_code · sync_dom · n_unfinished · n_entitlements` (iki akışın ham sayısı). H1/H2 artık ölçüyle ayrışır.
+- **F6** YENİ olay `unfinished_scan` (`trigger · n · delivered · already · failed · unverified · owned_elsewhere`) her taramada, `toplam == 0` korumasından ÖNCE; tost/defter korumanın ardında kaldı.
+- Nöbet: YENİ `tools/numbers/telemetri_gonderim_guard.py` (+ `telemetri_gonderim_probe.swift` 39 iddia, gerçek kaynağı swiftc ile derler; sunucu başlık adını ve cihaz tavanını `ui-log.route.ts`ten okur) · `telemetri_gonderim_mutasyon.py` · `NOBET_TABANI` 355 → **356**. Ara kırmızı: `olay_kimligi_guard` (`defaults.set(pending, …)` satır biçimi) → aynı biçime dönüldü.
+**Kanıt:** kırmızı→yeşil: nöbet önce **27 ihlal**, sonra ✅ · tablo `IDDIA 39 DUSEN 0` · Debug build `generic/platform=iOS Simulator` **BUILD SUCCEEDED** ×2 (son düzenlemeden sonra da) · `bash tools/nobetler.sh` → **356 NÖBET, KIRMIZI YOK** · mutasyon **10/10** (M1 başlık · M2/M3 aralık · M4 körlemesine taşma · M5 küme · M6 `sync_err` · M7 koruma sırası · M8/M9 kural tablosu; kontrol yorumu yeşil; kaynak SHA birebir) · eklenen satırlarda ad taraması 0.
+**ÖLÇÜLEMEDİ:** gerçek cihazda `X-Install-Id` ile 429'un bittiği ve `restore_outcome`un saniyeler içinde geldiği (denetim §6 C, adım 10) — TF gerekir. Gerçek `AppStore.sync()` hatasının hangi sınıfa düştüğü (simülatörde StoreKit koşulmadı). Auth kuyruğu `FunnelEvent` bilmez; F4 koruması yalnız Funnel'da (Auth zaten ayrı, nadir kuyruk).
+**Sıradaki:** `sk`ye birleştirme + TF (Reader) → denetim §6 reçetesi (A adım 4–5: `unfinished_scan n` ve `restore_outcome sync_err/n_entitlements` sunucu satırında okunur).
+
 ## 2026-09-27 · TF 2008 YÜKLENDİ (sk @ `7edffb0d` = sk-m1c + sk-iap + para yolu nöbeti)
 - Orkestra: `testflight.sh` CHW_BUILD=2008, SK_API_BASE yerel LAN; nöbet kapısı 355 yeşil, `** EXPORT SUCCEEDED **`, "Upload succeeded" 07:25. İlk deneme `para_yolu_plan_guard`da durmuştu (nöbet eski 1.3 planını okuyordu) → `7edffb0d`. Log `tools/numbers/teslim-log/export-2008-*.txt`. ASC VALID ölçümü ayrı satırda. Reader denemesi: Apple/Google bağlama · IAP restore (sunucu kapalıyken) + öne geliş tostu.
 
