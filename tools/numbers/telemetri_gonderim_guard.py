@@ -50,7 +50,21 @@ FUNNEL = SERVIS / "FunnelTelemetry.swift"
 AUTH = SERVIS / "AuthTelemetry.swift"
 IAP = SERVIS / "IAPManager.swift"
 PROBE = Path(__file__).resolve().parent / "telemetri_gonderim_probe.swift"
-SUNUCU = Path(os.environ.get("SK_SUNUCU_WORKTREE") or (Path.home() / "Documents/CryptoH1/CryptoHighwayServer"))
+# `SK_SUNUCU_WORKTREE` KARDEŞ KLASÖR ADIDIR (`tools/ortak/sunucu_koprusu.sh`
+# `--yol` kuralı), yol değil: `Server-trbilgi` gibi göreli ad koşucunun çalışma
+# dizinine göre açılıyor ve nöbet "okunamadı" diyordu (2026-09-28, E-0 ölçtü).
+# Kök köprüden okunur; köprü düşerse eski sabit.
+def _sunucu() -> Path:
+    import subprocess
+    kopru = Path(__file__).resolve().parents[1] / "ortak" / "sunucu_koprusu.sh"
+    if kopru.is_file():
+        r = subprocess.run(["bash", str(kopru), "--yol"], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return Path(r.stdout.strip())
+    return Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
+
+
+SUNUCU = _sunucu()
 UI_LOG_ROUTE = SUNUCU / "src/features/ui-log/ui-log.route.ts"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 PARA_OLAYLARI = ["restore_outcome", "unfinished_delivered", "unfinished_not_delivered", "unfinished_scan"]

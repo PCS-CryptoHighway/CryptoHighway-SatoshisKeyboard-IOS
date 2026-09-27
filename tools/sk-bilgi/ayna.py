@@ -23,6 +23,15 @@ klasörünü kendi çıktısıyla yeniden yazıyor (index.json dahil), ve
 `sk_tr_parite_guard` her EN dosyasına bir TR eşi arıyor. Prototipten
 gelmeyen bir dosya o iki aracı kırar. Karar kendi kaynağının yanında durur.
 
+═══ TÜRKÇE AYNA (2026-09-28, orkestra · Server `sk` @ 13a91769) ═══════════════
+Server `info/index.json` › `tr` = `{durum, onayli: [grup…], bekleyen: [grup…]}`
+(anahtarı `cikar.mjs` TR dosyalarının kendi `durum`undan üretir, elle
+yazılmaz). Ayna YALNIZ `onayli` grupların `info-tr/<grup>.icerik.tr.json`
+dosyalarını `SK/Bilgi/icerik-tr/`e kopyalar ve manifeste `aynaliTr` özetiyle
+yazar; `bekleyen` grubun TR'si KOPYALANMAZ (okunmamış metin onaylı sayılmaz).
+`icerik-tr/`de yerli TR (`kabuk.*`) dışında manifestte olmayan dosya kalırsa
+kırmızı — bir grup onaydan düşerse eski TR'si sessizce oyuncuya gitmez.
+
 Kullanım:
   python3 tools/sk-bilgi/ayna.py --yaz        # Server'dan kopyalar, manifest yazar
   python3 tools/sk-bilgi/ayna.py --denetle    # yazmaz; fark varsa çıkış 1
@@ -55,6 +64,8 @@ def sunucu_koku() -> Path:
 
 
 KAYNAK = sunucu_koku() / "src" / "content" / "sk" / "info"
+KAYNAK_TR = KAYNAK.parent / "info-tr"
+HEDEF_TR = HEDEF.parent / "icerik-tr"
 
 YERLI_ONEK = "kabuk."
 EN_AZ_SAYFA = 150          # katalog bir turda yarılanırsa nöbet görsün
@@ -70,6 +81,23 @@ def kaynak_dosyalari() -> list[Path]:
 
 def sayfa_say(yol: Path) -> int:
     return len(json.loads(yol.read_text(encoding="utf-8")).get("sayfalar", {}))
+
+
+def tr_onayli() -> list[str] | None:
+    """Server `index.json` › `tr.onayli` (grup adları). Okunamazsa None."""
+    try:
+        tr = json.loads((KAYNAK / "index.json").read_text(encoding="utf-8")).get("tr")
+    except Exception:
+        return None
+    if isinstance(tr, dict) and isinstance(tr.get("onayli"), list):
+        return sorted(tr["onayli"])
+    if tr == "pending":
+        return []
+    return None
+
+
+def tr_ad(grup: str) -> str:
+    return f"{grup}.icerik.tr.json"
 
 
 def olculemedi(m: str) -> int:
@@ -97,6 +125,21 @@ def yaz() -> int:
         yerli[p.name] = ozet(p)
         toplam += sayfa_say(p)
 
+    onayli = tr_onayli()
+    if onayli is None:
+        return olculemedi(f"TR anahtarı okunamadı: {KAYNAK / 'index.json'} › tr")
+    HEDEF_TR.mkdir(parents=True, exist_ok=True)
+    aynali_tr = {}
+    for grup in onayli:
+        src = KAYNAK_TR / tr_ad(grup)
+        if not src.is_file():
+            return olculemedi(f"onaylı grubun TR dosyası yok: {src}")
+        shutil.copyfile(src, HEDEF_TR / src.name)
+        aynali_tr[src.name] = ozet(src)
+    for p in sorted(HEDEF_TR.glob("*.icerik.tr.json")):
+        if not p.name.startswith(YERLI_ONEK) and p.name not in aynali_tr:
+            p.unlink()   # onaydan düşen / bekleyen grubun eski TR'si oyuncuya gitmez
+
     MANIFEST.write_text(
         json.dumps(
             {
@@ -106,6 +149,8 @@ def yaz() -> int:
                 "yerli": yerli,
                 "sayfa": toplam,
                 "dil": "en",
+                "aynaliTr": aynali_tr,
+                "trKaynak": "Server/src/content/sk/info-tr (index.json › tr.onayli)",
             },
             ensure_ascii=False,
             indent=1,
@@ -113,7 +158,8 @@ def yaz() -> int:
         + "\n",
         encoding="utf-8",
     )
-    print(f"✅ ayna yazıldı: {len(aynali)} aynalı + {len(yerli)} yerli dosya · {toplam} sayfa")
+    print(f"✅ ayna yazıldı: {len(aynali)} aynalı + {len(yerli)} yerli dosya · {toplam} sayfa · "
+          f"TR {len(aynali_tr)} onaylı grup")
     return 0
 
 
@@ -157,6 +203,33 @@ def denetle() -> int:
     for ad in sorted(diskteki_yerli - set(yerli)):
         hatalar.append(f"yerli dosya manifeste YAZILMAMIŞ: {ad}")
 
+    # ── TR aynası: kaynağın onaylı kümesi = manifest kümesi, özetler taze ──
+    aynali_tr = man.get("aynaliTr")
+    onayli = tr_onayli()
+    if aynali_tr is None:
+        hatalar.append("manifestte `aynaliTr` yok (TR aynası hiç yazılmamış)")
+        aynali_tr = {}
+    if onayli is None:
+        hatalar.append(f"TR anahtarı okunamadı: {KAYNAK / 'index.json'} › tr")
+    else:
+        beklenen = {tr_ad(g) for g in onayli}
+        for ad in sorted(beklenen - set(aynali_tr)):
+            hatalar.append(f"TR onaylı ama aynaya ALINMAMIŞ: {ad}")
+        for ad in sorted(set(aynali_tr) - beklenen):
+            hatalar.append(f"TR aynada var ama kaynakta onaylı DEĞİL: {ad}")
+    for ad, beklenen_ozet in sorted(aynali_tr.items()):
+        kopya, src = HEDEF_TR / ad, KAYNAK_TR / ad
+        if not kopya.is_file():
+            hatalar.append(f"TR kopya kayıp: {ad}")
+            continue
+        if src.is_file() and ozet(src) != beklenen_ozet:
+            hatalar.append(f"TR KAYNAK DEĞİŞMİŞ, ayna bayat: {ad}")
+        if ozet(kopya) != beklenen_ozet:
+            hatalar.append(f"TR KOPYA ELLE DEĞİŞMİŞ: {ad}")
+    for p in sorted(HEDEF_TR.glob("*.icerik.tr.json")) if HEDEF_TR.is_dir() else []:
+        if not p.name.startswith(YERLI_ONEK) and p.name not in aynali_tr:
+            hatalar.append(f"icerik-tr'de manifestte OLMAYAN TR dosyası (oyuncuya gider): {p.name}")
+
     toplam = 0
     for ad in list(aynali) + list(yerli):
         p = HEDEF / ad
@@ -170,7 +243,7 @@ def denetle() -> int:
         for h in hatalar:
             print(f"   · {h}")
         return 1
-    print(f"✅ ayna taze: {len(aynali)} aynalı + {len(yerli)} yerli · {toplam} sayfa")
+    print(f"✅ ayna taze: {len(aynali)} aynalı + {len(yerli)} yerli · {toplam} sayfa · TR {len(aynali_tr)} onaylı grup")
     return 0
 
 

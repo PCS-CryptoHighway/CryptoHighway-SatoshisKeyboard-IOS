@@ -1,0 +1,136 @@
+{
+ "grup": "wallet",
+ "dil": "tr",
+ "durum": "onayli",
+ "sayfalar": {
+  "wallet.connect": {
+   "baslik": "Hesabını bağla",
+   "nedir": "Bu hesaba bir Apple ya da Google kimliği bağla; gold’un, klavyen ve sonuçların her cihazda seninle gelsin. Oynamak cüzdan da SOL da gerektirmez.",
+   "nasil": [
+    "Apple ile giriş yap ya da Google ile devam et: sistem penceresi açılır; oyun şifreni hiç görmez.",
+    "Misafir hesabın aynı hesap kalır: kimlik ona eklenir, hiçbir şey kopyalanmaz, sıfırlanmaz.",
+    "Şimdi değil: misafir olarak oynamaya devam edersin. First Strike’ın gold’u her hâlde bu hesapta kalır.",
+    "Bir kimlik, bir hesap: başka bir hesaba bağlıysa oyun bunu söyler ve hiçbir şey değişmez."
+   ],
+   "prototip": "Firebase üzerinden Apple ve Google girişi; bağ oyun sunucusuna yazılır. İlk bağlanışta bir kerelik $10.000 sanal dolar eklenir; Şimdi değil ve misafir oyun bir şey eklemez. Kripto cüzdanı yok, passkey yok."
+  },
+  "wallet.passkey": {
+   "baslik": "Passkey ya da sosyal giriş",
+   "nedir": "Kripto cüzdanı olmayanlar için iki yol ve farkları.",
+   "nasil": [
+    "Passkey: anahtar yalnız cihazında yaşar. Kimse ulaşamaz, şirket dahil. Cihaz kaybolursa diye kurtarmayı sen kurarsın.",
+    "Sosyal giriş (Google, X ya da Apple): daha kolay. Anahtarı Reown'ın altyapısı tutar.",
+    "Fark kayıtta anlatılır, ardından “Emin misin?” gelir."
+   ],
+   "prototip": "Cihazına passkey kaydedilmez ve hesap oluşturulmaz.",
+   "dengeler": [
+    "Sosyal giriş çok hesap açmayı da kolaylaştırır.",
+    "QR bağlantısı ve sosyal giriş Reown'ın WalletConnect altyapısına bağlıdır."
+   ]
+  },
+  "wallet.session": {
+   "baslik": "Seans anahtarı",
+   "nedir": "Tasarım, henüz oyunda değil: seansın başında tek imza.",
+   "nasil": [
+    "Dar kapsam ve süre sınırı: yalnız işlem, 24 saat (oyun içi değer).",
+    "Oynarken açılır pencere yok.",
+    "Her işlemi fiyatı ve zaman damgasıyla imzalar; böylece kaydı herkes yeniden hesaplayabilir."
+   ],
+   "prototip": "Seans anahtarları henüz oyunda değil: onunla hiçbir şey imzalanmaz. Bu sayfa tasarımı anlatır."
+  },
+  "wallet.handle": {
+   "baslik": "Kullanıcı adı",
+   "nedir": "Liderlik tablolarında, sohbette ve takım listelerinde açık adın.",
+   "nasil": [
+    "Hesabın oluşurken, misafir olsun olmasın, oyun sunucusu üretir.",
+    "Tasarım, henüz oyunda değil: her adın yanında pozisyonları gösteren Fun tabloları ve Ranked’de açıkken kendininkini gizlemek."
+   ],
+   "prototip": "CryptoHighway kullanıcı adın; liderlik tablosu onu strike’ının yanında gösterir."
+  },
+  "wallet.starter": {
+   "baslik": "Başlangıç",
+   "nedir": "Hesabını Apple ya da Google’a bağlayınca bir kerelik gelen paket.",
+   "nasil": [
+    "İşlem için sanal dolar: $10.000, bir kez eklenir.",
+    "Tasarım, henüz oyunda değil: piller için gold ve biraz H2O; yeni oyuncu ilk gün birkaç Ranked pozisyonu denesin diye.",
+    "Hesap başına bir kez; Şimdi değil ve misafir oyun almaz. Tasarım, henüz oyunda değil: başta cömert, zamanla küçülür."
+   ],
+   "prototip": "Oyun sunucusunda $10.000 sanal dolar; bakiyenin yerine geçmez, üstüne eklenir. Yanında gold, H2O ve klavye gelmez."
+  },
+  "wallet.page": {
+   "baslik": "Cüzdanın",
+   "nedir": "Adresinin zincirde tuttukları ve ona dokunan her işlem.",
+   "nasil": [
+    "Zincirde: KEYS, H2O ve NFT'ler: Paragon dönüşümünden sonra klavyeler, Master'lar ve su blokları, artı çevirdiğin her eşya (kozmetikler, rozetler, çerçeveler, profil resimleri, scroll'lar, sezon NFT'leri, LFA eşyaları).",
+    "gold ve sanal dolar oyun sunucusundaki oyun bakiyeleridir, cüzdanda değil.",
+    "Günlük kesimin ödülleri saniyeler içinde buraya düşer."
+   ],
+   "prototip": "Bu tarayıcıda tutulan oyun içi bir cüzdan. Adresler, imzalar ve onay süreleri üretilir; zincirde hiçbir şey yok."
+  },
+  "wallet.value": {
+   "baslik": "Cüzdan değeri",
+   "nedir": "KEYS ve H2O'nun güncel fiyatlarla değeri.",
+   "nasil": [
+    "KEYS × KEYS fiyatı + H2O × H2O fiyatı.",
+    "NFT'ler, gold ve sanal dolar sayılmaz."
+   ],
+   "prototip": "Oyun içi fiyatlar: KEYS $1, H2O $0,10."
+  },
+  "wallet.keys": {
+   "baslik": "KEYS · Satoshi’s Keys",
+   "nedir": "En kıt para birimi: Satoshi’s Keyboard'ın anahtarları. Solana'da bir SPL token.",
+   "nasil": [
+    "Tam 21.000.000 KEYS, 8 ondalıkla. En küçük birim key'dir: 1 KEYS = 100.000.000 key.",
+    "KEYS hazineden yalnız ödül olarak çıkar: Ranked'in üç kripto piyasası şeridi günde 625'er KEYS öder, artı haftalık, aylık ve sezon ödülleri. Ön satış, takım payı ya da airdrop yok.",
+    "Paragon dönüşümünden sonra forge etmeye, paket almaya, pazar yerinde klavye ve Master alıp satmaya ve oy için kilitlemeye yarar. Oyunda harcanan KEYS asla yanmaz; şirketin satış stoğuna katılır.",
+    "Şirket her gün, o günün açıklanan bütçesine kadar, dağıtılan KEYS sayısı kadarına 1 USDC teklif eder."
+   ],
+   "prototip": "Oyun içi $1 fiyatıyla oyun içi bakiye. Burada token yok.",
+   "dengeler": [
+    "Kilide kadar hazine kuralları şirketin sözüne dayanır."
+   ]
+  },
+  "wallet.sol": {
+   "baslik": "SOL: gerekmiyor",
+   "nedir": "SOL bakiyen 0 kalır ve yine her şeyi yapabilirsin.",
+   "nasil": [
+    "Kora her ağ ücretini SOL ile öder ve aynı değeri artı küçük bir payı işlemin kendi para biriminden alır: piller ve hediye H2O için H2O; KEYS ilanları, pazar yeri, oy kilitleri ve Paragon sonrası forge için key; yalnız gold'lu forge için gold; USDC pilleri için USDC.",
+    "0,00203928 SOL'lük KEYS token hesabı kirası ilk KEYS ödülünden bir kez çıkar."
+   ],
+   "prototip": "Ranked pilleri ve hediye H2O, canlı SOL fiyatından oyun içi 0,000015 SOL ücret, oyun içi $0,10 H2O fiyatı ve oyun içi %5 payla alınır."
+  },
+  "wallet.rent": {
+   "baslik": "Token hesabı kirası",
+   "nedir": "Bir adres KEYS tutabilmeden önce Solana token hesabı ister.",
+   "nasil": [
+    "Açmak 0,00203928 SOL kira tutar.",
+    "İlk KEYS ödülünden KEYS fiyatıyla bir kez çıkar; daha küçük bir ilk ödül bütün alınır.",
+    "Sonraki ödüller bütün gelir; Satoshi’s Keyboard'ı tutuyorsan 1 KEYS kalkan dışında."
+   ],
+   "prototip": "Oyun içi $1 KEYS fiyatı ve son görülen SOL fiyatıyla çevrilir (yoksa $150).",
+   "dengeler": [
+    "100. sıra civarında kira ilk ödülün büyük kısmını yer."
+   ]
+  },
+  "wallet.nfts": {
+   "baslik": "NFT'ler",
+   "nedir": "NFT'ye dönüşmüş ve şimdi cüzdanında duran eşyalar.",
+   "nasil": [
+    "Klavyeler ve Master'lar Paragon'a dönüşünce NFT olur; basım H2O ile ödenir.",
+    "Kozmetikler gibi kademesiz eşyalar yalnız sen çevirince NFT olur, yine H2O ile.",
+    "Paragon'un altındaki her şey oyunda kalır. Başarısız forge eşyayı asla yakmaz; Primal Ancient Legendary klavye Satoshi’s Keyboard olurken tükenir."
+   ],
+   "prototip": "Oyun içi basım adresleri; maliyet canlı SOL fiyatını, 0,003 SOL basımı ve oyun içi %5 payı kullanır."
+  },
+  "wallet.activity": {
+   "baslik": "Hareketler",
+   "nedir": "Bu adresin her işlemi, en yenisi başta, imzasıyla.",
+   "nasil": [
+    "Kesim ödülleri: sunucu kazanan listesini imzalar, sonra hazine programı transferleri yollar.",
+    "NFT basımları ve çevirmeler mal oldukları H2O'yu gösterir.",
+    "Onay süresi, işlemin düşmesinin ne kadar sürdüğüdür."
+   ],
+   "prototip": "Oyun içi imzalar ve 0,4 ile 2 sn arası onay süreleri. Yalnız kesim ödülleri ve eşya basımları listelenir; scroll çevirmeleri, Ranked pilleri ve hediye H2O listelenmez."
+  }
+ }
+}

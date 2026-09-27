@@ -71,6 +71,9 @@ enum SKBilgiKatalog {
         let aynali: [String: String]
         let yerli: [String: String]
         let sayfa: Int
+        /// Onaylı TR gruplarının aynası (`icerik-tr/`, Server `index.json` ›
+        /// `tr.onayli`). Eski manifestte yoksa `nil` → TR aynası boş, sayfa EN.
+        let aynaliTr: [String: String]?
     }
 
     // SÖZLEŞME: PAKET-İÇİ — katalog dosyasının kabuğu (yukarıdaki gerekçe).
@@ -90,20 +93,40 @@ enum SKBilgiKatalog {
 
     private static let tani: Tani = yukle()
 
-    /// Sayfayı UYGULAMA dilinde verir. Türkçesi yazılmış sayfa (bugün yalnız
-    /// kabuğun dört sayfası, `icerik-tr/kabuk.icerik.tr.json`) TR'de onu,
-    /// ötekiler İngilizceyi döndürür — sayfa hiçbir dilde kaybolmaz.
-    ///
-    /// ⚠ Aynalı 34 dosyanın Türkçesi (Server `info-tr`, `durum: pending`)
-    ///   BURAYA BAĞLANMADI: o katalog ayrı bir Reader onayı bekliyor (plan
-    ///   §0.6 ⏸ 1). Bu katman yalnız kabuk dili partisinin onaylanan
-    ///   metnini okur (Reader 2026-09-25, "tablo olur").
+    /// Sayfayı UYGULAMA dilinde verir. TR'de sıra: (1) kabuğun kendi TR'si
+    /// (`icerik-tr/kabuk.icerik.tr.json`, yerli) → (2) aynalı TR — YALNIZ
+    /// manifestin `aynaliTr` listesindeki, Server'da `onayli` gruplar
+    /// (2026-09-28, TR denetimi 33/34; `terminal` bekliyor) → (3) İngilizce.
+    /// Sayfa hiçbir dilde kaybolmaz; onaysız grubun TR'si pakete hiç girmez.
     static func sayfa(_ kimlik: String) -> SKBilgiSayfa? {
-        if AppLocale.code.lowercased().hasPrefix("tr"), let tr = trKabuk[kimlik] {
-            return tr
+        if AppLocale.code.lowercased().hasPrefix("tr") {
+            if let tr = trKabuk[kimlik] { return tr }
+            if let tr = trAyna[kimlik] { return tr }
         }
         return tani.sayfa[kimlik]
     }
+
+    /// Onaylı aynalı grupların Türkçesi. Dosya adları MANİFESTTEN okunur
+    /// (`aynaliTr`) — `icerik-tr/`de ne bulursa okumaz. Çözülemeyen dosya
+    /// sessizce atlanır ve o grubun sayfaları İngilizce açılır.
+    private static let trAyna: [String: SKBilgiSayfa] = {
+        guard let manifestURL = kaynakURL("AYNA", "json"),
+              let ham = try? Data(contentsOf: manifestURL),
+              let ayna = try? JSONDecoder().decode(Ayna.self, from: ham)
+        else { return [:] }
+        var toplam: [String: SKBilgiSayfa] = [:]
+        for ad in (ayna.aynaliTr ?? [:]).keys.sorted() {
+            let taban = (ad as NSString).deletingPathExtension
+            guard let url = Bundle.main.url(forResource: taban, withExtension: "json",
+                                            subdirectory: "icerik-tr")
+                    ?? Bundle.main.url(forResource: taban, withExtension: "json"),
+                  let veri = try? Data(contentsOf: url),
+                  let dosya = try? JSONDecoder().decode(Dosya.self, from: veri)
+            else { continue }
+            toplam.merge(dosya.sayfalar) { eski, _ in eski }
+        }
+        return toplam
+    }()
 
     /// Kabuk sayfalarının Türkçesi. Manifestte DEĞİL, bilerek: `ayna.py`
     /// `icerik/` altındaki her `kabuk.*.json`u manifestle eşler ve yükleyici
