@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 · M1-E · E-0 MEKANİK SÜPÜRME (dal `sk-e0`, worktree `../IOS-e0`, taban `sk` @ `589d92b8`; Opus 5.5 · Medium; not `M1E-MIMARI-NOTU.md` §8 E-0)
+> Yazma yasağı: `Color.swift` (E-1), `IOS-terminal`/`sk-terminal`, `IOS-saatli`/`sk-saatli` (vakum tabanı), `IOS/` ana klasör. Allow-list satırları yalnız eklenir. `sk`ye birleştirme Reader'ın.
+- **E0-1 · İLK ÖLÇÜM — uygulama geneli kör beyaz = 1.667 satır / 304 dosya** (799 Swift, yorum satırı sayılmaz; `.white`/`colorTextDark`/`textBright`, yazı + çizgi desen sayımı). Grup: Components 736 · View 698 · NewComponents 219 · Extensions&Enums 7 · SK 3 · öteki 4. En yoğun: QuantumForge 54 · PurchaseScreen 49 · Wallet 41 · LongShortSheet 29 · GraphicsSettings 26. Haritanın ≈443–446'sı yalnız Ayarlar grubuydu → **gerçek iş ≈3,7× büyük; E-1 tahmini (4 g) buna göre düzelmeli** (orkestraya). Açık tema çarpışması (kör zemin kökü + `rdl*` aynı dosyada) **209 satır / 96 dosya** (haritanın ≈255'i tekrarlı + yorumlu sayımdı). Kaldıraçlar (kod satırı): Doctrine 95 · FocusCh 6 · Starfield 25 · Threshold 15 · cardStyle 72 · inkOnAccent 55 · colorTabBar 83 · deepNavy 82 · SIMULATED 33 kod satırı (97 yorumlu). **Araç repoda:** `tools/numbers/kokler_uret.py` → `tools/numbers/kokler.tsv` (G7 kapandı). **Yeni nöbet 2:** `kor_beyaz_guard` · `acik_tema_zemin_guard` (dosya başına mandal, yalnız düşer; tablo yoksa ve ağaç boşsa KIRMIZI — vakum kapısı kör sayısı 6'da kaldı). Mutasyon `kokler_mandal_mutasyon.py`: 4/4 kırmızı + geri yüklemede yeşil. `NOBET_TABANI` 355 → 357. **Kanıt:** `bash tools/nobetler.sh` → **357 NÖBET, KIRMIZI YOK**.
+
 ## 2026-09-27 · TF 2008 YÜKLENDİ (sk @ `7edffb0d` = sk-m1c + sk-iap + para yolu nöbeti)
 - Orkestra: `testflight.sh` CHW_BUILD=2008, SK_API_BASE yerel LAN; nöbet kapısı 355 yeşil, `** EXPORT SUCCEEDED **`, "Upload succeeded" 07:25. İlk deneme `para_yolu_plan_guard`da durmuştu (nöbet eski 1.3 planını okuyordu) → `7edffb0d`. Log `tools/numbers/teslim-log/export-2008-*.txt`. ASC VALID ölçümü ayrı satırda. Reader denemesi: Apple/Google bağlama · IAP restore (sunucu kapalıyken) + öne geliş tostu.
 
