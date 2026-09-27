@@ -32,6 +32,9 @@ final class SKTerminalBeslemeSaati {
     static let ortak = SKTerminalBeslemeSaati()
 
     private var sonTik: [String: CFTimeInterval] = [:]
+    /// Sembol başına son 5 dk'nın tikleri (SK·AI okuması: "5 min +0.12%").
+    /// Kaynak yalnız canlı WS; geçmiş uydurulmaz, pencere dolmadan sayı yok.
+    private var gecmis: [String: [(atMs: Int, fiyat: Double)]] = [:]
     /// Soketin bağlanmaya başladığı an (CONNECTING süresi buradan).
     private var baglanmaBaslangici: CFTimeInterval?
     private var abonelik = Set<AnyCancellable>()
@@ -41,8 +44,14 @@ final class SKTerminalBeslemeSaati {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] fiyatlar in
                 let simdi = CACurrentMediaTime()
+                let simdiMs = Int((simdi * 1000).rounded())
                 for (sembol, fiyat) in fiyatlar where fiyat > 0 {
-                    MainActor.assumeIsolated { self?.sonTik[Self.temizle(sembol)] = simdi }
+                    MainActor.assumeIsolated {
+                        let s = Self.temizle(sembol)
+                        self?.sonTik[s] = simdi
+                        self?.gecmis[s, default: []].append((simdiMs, fiyat))
+                        self?.gecmis[s]?.removeAll { simdiMs - $0.atMs > SKAjan.izlemePenceresiMs }
+                    }
                 }
             }
             .store(in: &abonelik)
@@ -71,6 +80,12 @@ final class SKTerminalBeslemeSaati {
 
     func yasMs(_ sembol: String, simdi: CFTimeInterval) -> Int? {
         sonTik[Self.temizle(sembol)].map { Int(((simdi - $0) * 1000).rounded()) }
+    }
+
+    /// Son 5 dk hareketi (`SKAjan.hareketPct`); pencere ≥ 60 s dolmadan `nil`.
+    func hareketPct(_ sembol: String) -> Double? {
+        SKAjan.hareketPct(gecmis: gecmis[Self.temizle(sembol)] ?? [],
+                          simdiMs: Int((CACurrentMediaTime() * 1000).rounded()))
     }
 
     func baglanmaSuresiMs(simdi: CFTimeInterval) -> Int? {

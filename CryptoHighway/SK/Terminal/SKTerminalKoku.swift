@@ -23,10 +23,11 @@
 //
 //  ═══ BUGÜN NE VAR (not §8) ════════════════════════════════════════════════
 //  I-a kök + kanallar + `SKGrafikBasligi` · I-b `SKPazarListesi` ·
-//  `SKFiyatGrafigi` (price line yuvası) · `SKEmirPaneli` + kotasyon.
-//  Pozisyon kartı ve işlem kaydı I-c'de; SK·AI, tahta, sohbet, akış, kulvar
-//  I-d'de. Olmayan parçanın yerine sahte kart konmaz — kök yalnız gerçek
-//  olanı çizer.
+//  `SKFiyatGrafigi` (price line yuvası) · `SKEmirPaneli` + kotasyon · I-d
+//  [Ranked] `SKKulvarPaneli` · `SKAkisPaneli` · `SKJetonKarti` (dürüst
+//  kapalı) · [Fun] `SKAjanPaneli` (h.45) · `SKTahtaPaneli` · `SKSohbetPaneli`.
+//  Pozisyon kartı, işlem kaydı ve klavye yuvası I-c'de (S1-c). Olmayan
+//  parçanın yerine sahte kart konmaz — kök yalnız gerçek olanı çizer.
 //
 
 import SwiftUI
@@ -40,8 +41,17 @@ struct SKTerminalKoku: View {
     private var durum = SKTerminalDurumu.ortak
 
     private static let tepe = "sk.terminal.tepe"
+    private static let kulvar = "sk.terminal.kulvar"
+    private static let akis = "sk.terminal.akis"
+    private static let ajan = "sk.terminal.ajan"
+    private static let tahta = "sk.terminal.tahta"
+    /// SK·AI paneli Fun'da açık, Ranked'de kapalı doğar (prototip; ⓘ agent.panel).
+    @State private var ajanAcik: Bool
 
-    init(mod: SKMod) { self.mod = mod }
+    init(mod: SKMod) {
+        self.mod = mod
+        _ajanAcik = State(initialValue: mod == .fun)
+    }
 
     var body: some View {
         ScrollViewReader { okuyucu in
@@ -52,6 +62,14 @@ struct SKTerminalKoku: View {
                     SKGrafikBasligi(sembol: durum.sembol)
                     SKFiyatGrafigi(sembol: durum.sembol, cizgiler: SKTerminalCizgiler.onizleme(durum))
                     SKEmirPaneli(mod: mod)
+                    if mod == .ranked { SKKulvarPaneli().id(Self.kulvar) }
+                    SKAkisPaneli().id(Self.akis)
+                    SKJetonKarti()
+                    if mod == .fun {
+                        SKAjanPaneli(mod: mod, acik: $ajanAcik).id(Self.ajan)
+                        SKTahtaPaneli().id(Self.tahta)
+                        SKSohbetPaneli()
+                    }
                 }
                 .padding(.horizontal, normalize(16))
                 .padding(.bottom, normalize(16))
@@ -68,7 +86,36 @@ struct SKTerminalKoku: View {
                 Task { await SKTerminalServisi.ortak.yenile() }
             }
             .task { await SKTerminalServisi.ortak.yukle() }
+            .onAppear { kareProbu(okuyucu) }
         }
+    }
+
+    /// 🔴 KARE ARGÜMANI — `-sk_terminal_kaydir <kulvar|akis|ajan|tahta>`,
+    /// DEBUG-ONLY (emsal `-sk_yol`, `-sk_cekmece`: `xcrun simctl` kaydıramaz,
+    /// bu Mac'te dokunma sürücüsü kapalı; ölçülemeyen şeye "ölçüldü" demek
+    /// yerine ölçülebilir kapı). Gecikme: ilk kurulum + servis cevabı.
+    private func kareProbu(_ okuyucu: ScrollViewProxy) {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_terminal_kaydir"), ix + 1 < a.count else { return }
+        let hedef: String
+        switch a[ix + 1] {
+        case "kulvar": hedef = Self.kulvar
+        case "akis": hedef = Self.akis
+        case "ajan": hedef = Self.ajan
+        case "tahta": hedef = Self.tahta
+        default: return
+        }
+        // LazyVStack: hedef henüz kurulmamış olabilir; birkaç kez denenir (ölçüldü:
+        // tek 2,5 s'lik deneme ikinci koşuda tepede kaldı).
+        for gecikme in [1.5, 3.0, 4.5, 6.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + gecikme) {
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) { okuyucu.scrollTo(hedef, anchor: .top) }
+            }
+        }
+        #endif
     }
 }
 

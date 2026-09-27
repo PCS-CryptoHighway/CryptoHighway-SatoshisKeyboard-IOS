@@ -47,6 +47,18 @@ public enum SKSanalDolar {
     }
 
     /// Yüzde: `+0.30%` · `-1.20%` (prototip `pnlPct.toFixed(2)`).
+    /// Kısa büyüklük — `$1.2M` · `$850K` · `$0` (prototip `fmtCompact`; akış paneli).
+    public static func kisa(_ usd: Double) -> String {
+        guard usd.isFinite else { return "—" }
+        let a = abs(usd)
+        let govde: String
+        if a >= 1_000_000_000 { govde = String(format: "%.1fB", a / 1_000_000_000) }
+        else if a >= 1_000_000 { govde = String(format: "%.1fM", a / 1_000_000) }
+        else if a >= 1_000 { govde = String(format: "%.0fK", a / 1_000) }
+        else { govde = String(format: "%.0f", a) }
+        return (usd < 0 ? "-" : "") + "$" + govde.replacingOccurrences(of: ".0M", with: "M").replacingOccurrences(of: ".0B", with: "B")
+    }
+
     public static func yuzde(_ pct: Double) -> String {
         guard pct.isFinite else { return "—" }
         return (pct >= 0 ? "+" : "-") + String(format: "%.2f", abs(pct)) + "%"

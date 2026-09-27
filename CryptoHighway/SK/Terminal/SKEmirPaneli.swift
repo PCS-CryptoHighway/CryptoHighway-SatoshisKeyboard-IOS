@@ -89,12 +89,14 @@ struct SKEmirPaneli: View {
                 HStack(spacing: normalize(8)) {
                     SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.long", value: "LONG"),
                                   ikon: .yanda("arrow.up"), renk: .rdlVeri,
-                                  bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: acik) {
+                                  bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: acik,
+                                  secili: acik && durum.onerilenYon == .long) {
                         ac(.long)
                     }
                     SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.short", value: "SHORT"),
                                   ikon: .yanda("arrow.down"), renk: .rdlZarar,
-                                  bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: acik) {
+                                  bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: acik,
+                                  secili: acik && durum.onerilenYon == .short) {
                         ac(.short)
                     }
                 }
@@ -176,6 +178,7 @@ struct SKEmirPaneli: View {
     private func ac(_ yon: SKYon) {
         guard !durum.mesgul, let m = durum.marj, m > 0 else { return }
         odak = nil
+        durum.onerilenYon = nil   // SK·AI'ın işareti tek basışlıktır
         durum.mesgulYap(true)
         durum.durum(nil)
         let istek = SKAcilisIstegi(marketId: durum.sembol, side: yon.rawValue, margin: m, mode: mod.rawValue,
@@ -263,6 +266,8 @@ struct SKGirdiAlani: View {
 /// %10 · %25 · %50 · MAX — rozet rolü, 44 pt dokunma alanı (görünür yükseklik rozet).
 struct SKYuzdeCipi: View {
     let etiket: String
+    /// `true`: genişliği metni kadar (SK·AI çipleri, taslak `flex-wrap`); `false`: satırı eşit böler.
+    var sikisik = false
     let sec: () -> Void
 
     var body: some View {
@@ -274,7 +279,8 @@ struct SKYuzdeCipi: View {
                 .rdlYazi(.rozet)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.horizontal, sikisik ? normalize(8) : 0)
+                .frame(maxWidth: sikisik ? nil : .infinity, minHeight: 44)
                 .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
                 .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
                 .contentShape(Rectangle())

@@ -40,6 +40,12 @@ final class SKTerminalDurumu {
     private(set) var mesgul = false
     /// Tek satır dürüst durum (409 vb.); `nil` = satır yok.
     private(set) var durumSatiri: SKTerminalHatasi?
+    /// SK·AI'ın formda işaretlediği taraf ("Order ready: LONG SOL $250"):
+    /// yalnız tuşu SEÇİLİ gösterir, basmaz (I-d; ajan tetiği çekmez).
+    var onerilenYon: SKYon?
+    /// SK·AI "close" dedi: CLOSE tuşu KURULU (8 s nabız, I-c kartı okur).
+    /// Kurulan tuşa yine oyuncu basar.
+    private(set) var kapatKuruluAni: Date?
 
     private init() {}
 
@@ -60,6 +66,8 @@ final class SKTerminalDurumu {
     func kotasyonDustu() { sonKotasyon = nil }
 
     func mesgulYap(_ v: Bool) { mesgul = v }
+    func kapatKur() { kapatKuruluAni = Date() }
+    func kapatKurulumuDus() { kapatKuruluAni = nil }
     func durum(_ h: SKTerminalHatasi?) { durumSatiri = h }
     /// Düşüşün TEK sesi: hata sınıflanır ve `SKYuzeyDurumu` tek satırında
     /// oyuncuya okunur (`yutan_dusus_guard` bu huniyi konuşan dal sayar).

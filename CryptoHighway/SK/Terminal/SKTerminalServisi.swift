@@ -361,6 +361,13 @@ final class SKTerminalServisi {
     private(set) var islemler: [SKKapaliIslemDTO] = []
     private(set) var ayMaliyetiUsd: Double?
     private(set) var yukleniyor = false
+    /// I-d panelleri: veri ya da tek satır neden. `nil` + `nil` = henüz sorulmadı.
+    private(set) var akis: SKAkisDTO?
+    private(set) var akisHatasi: SKTerminalHatasi?
+    private(set) var tahta: SKTahtaDTO?
+    private(set) var tahtaHatasi: SKTerminalHatasi?
+    private(set) var kulvar: SKKulvarDTO?
+    private(set) var kulvarHatasi: SKTerminalHatasi?
 
     @ObservationIgnored private let client = APIClient()
 
@@ -461,22 +468,57 @@ final class SKTerminalServisi {
         return s
     }
 
-    func akis() async throws -> SKAkisDTO {
+    func akisGetir() async throws -> SKAkisDTO {
         try await sarili {
             try await self.istek(Endpoint(path: "/sk/terminal/flow", method: .GET), govde: Optional<EmptyRequestBody>.none)
         }
     }
 
-    func tahta() async throws -> SKTahtaDTO {
+    func tahtaGetir() async throws -> SKTahtaDTO {
         try await sarili {
             try await self.istek(Endpoint(path: "/sk/terminal/board", method: .GET), govde: Optional<EmptyRequestBody>.none)
         }
     }
 
-    func kulvarlar() async throws -> SKKulvarDTO {
+    func kulvarGetir() async throws -> SKKulvarDTO {
         try await sarili {
             try await self.istek(Endpoint(path: "/sk/terminal/lanes", method: .GET), govde: Optional<EmptyRequestBody>.none)
         }
+    }
+
+    // ── I-d panelleri: yükle ve gözlenebilir alana yaz ────────────────────
+    // Servis kapalıysa (adres/oturum yok, bayrak kapalı) ağa çıkılmaz; panel
+    // `neden`i okur. Hata tek huniden sınıflanır ve panelde tek satır olur
+    // (`yutan_dusus_guard`: düşüş `SKYuzeyDurumu`nda okunur).
+
+    enum Panel { case akis, tahta, kulvar }
+
+    /// Düşüşün TEK sesi (I-d panelleri): sınıflanır, panelin tek satırında okunur.
+    func hataGoster(_ e: Error, panel: Panel) {
+        let h = SKTerminalHatasi.sinifla(e)
+        switch panel {
+        case .akis: akisHatasi = h
+        case .tahta: tahtaHatasi = h
+        case .kulvar: kulvarHatasi = h
+        }
+    }
+
+    func akisYukle() async {
+        guard acik == true else { return }
+        do { akis = try await akisGetir(); akisHatasi = nil }
+        catch { self.hataGoster(error, panel: .akis) }
+    }
+
+    func tahtaYukle() async {
+        guard acik == true else { return }
+        do { tahta = try await tahtaGetir(); tahtaHatasi = nil }
+        catch { self.hataGoster(error, panel: .tahta) }
+    }
+
+    func kulvarYukle() async {
+        guard acik == true else { return }
+        do { kulvar = try await kulvarGetir(); kulvarHatasi = nil }
+        catch { self.hataGoster(error, panel: .kulvar) }
     }
 
     /// Gerçek kaynak bağlanana dek sunucu 503 `SOURCE_OFFLINE` döner (§9 D2):

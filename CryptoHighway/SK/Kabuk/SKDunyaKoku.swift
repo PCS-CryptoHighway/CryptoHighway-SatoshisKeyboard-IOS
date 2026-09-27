@@ -64,6 +64,9 @@ struct SKDunyaKoku: View {
             SKTerminalKoku(mod: .fun)
         case (.terminal, "ranked"):
             SKTerminalKoku(mod: .ranked)
+        // Signal › SK·AI (M1-D I-d): aynı ajan paneli tam ekran + LIVE FLOW + TOKEN REPORT.
+        case (.signal, "ai"):
+            SKAjanDunyasi()
         default:
             SKBekleyenDunya(dunya: dunya, pilDegeri: pilDegeri)
         }
