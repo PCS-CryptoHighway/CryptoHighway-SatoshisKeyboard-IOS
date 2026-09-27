@@ -2,6 +2,15 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 (5. tur) · SAATLİ — token geldi, oturum KURULAMADI (kök neden ölçüldü)
+- Token Reader'dan (`.sim-token`, 796 bayt, gitignore'lu, değer basılmadı). SK-chrome, `sk-saatli` Debug (`SK_API_BASE = http://localhost:3000`), sunucu `/sk/time` 200.
+- **Deneme 1** `-fbCustomToken … -skBeat arcade-call`: uyanış oturumsuz açıldı → arcade kapalı kart ("Arcade turları bu sunucuda henüz açık değil"), fiyat ÇEVRİMDIŞI; ağ günlüğünde yalnız `201` (`/logs/error` telemetrisi), kimlikli çağrı YOK.
+- **Deneme 2** yalnız `-fbCustomToken` (15 sn): 6×`200` (Firebase oturumu açıldı) ama ekran **giriş (threshold)**.
+- **Kök neden (kod okundu):** `SessionManager.evaluate` misafiri `u.isAnonymous` ile tanır (`SessionManager.swift:335`). Custom token ile açılan oturum anonim DEĞİL sayılır → e-posta kapısına düşer (`requiresEmailVerification`, e-posta `""`) → oyuncu içeri alınmaz. `-fbCustomToken` kancası (`SessionManager.swift:115`) yalnız **e-postalı** test hesabı için tasarlanmış (`markEmailAsVerified(email:)`). Test hesabı `storm_signalx_10` misafir ⇒ bu yoldan oturum AÇILAMAZ.
+- ⇒ `arcade-locked` · `arcade-result` · oturumlu `karne/probe` kareleri **ÖLÇÜLEMEDİ**. `sk_anatomi` 11/13 · `kare_uyumu` pencere (10-06 🔴) değişmedi.
+- **Orkestraya iki yol:** (1) e-postalı ayrı test hesabı (e-postayla mint, mevcut kanca olduğu gibi çalışır; hesabın `SK_ONBOARDING/ARCADE` izin listelerine eklenmesi = yerel DB yazması, Reader) · (2) DEBUG kancasına misafir dalı (ör. `-fbCustomTokenMisafir`: custom token oturumunu misafir akışına bağlamak) — ürün kodu (DEBUG), "ilerle" kapısı + ayrı küçük iş.
+- Yan etki: SK-chrome anahtarlığında test uid'iyle Firebase oturumu kalabilir (uygulama onu içeri almıyor); token 1 saatte düşer. Simülatör kapatıldı.
+
 ## 2026-09-28 (4. tur) · SAATLİ — arcade bayrağı AÇIK, kareler token'ı bekliyor
 - **Bayrak (Reader yazdı; bu oturum salt-okur doğruladı):** `SK_ARCADE_ENABLED` · enabled=false · rollout 100 · allowUserIds = [test hesabı `EYn2…MBW2`] · createdAt 2026-09-28T00:59:13Z. **AÇIK — test hesabına kısıtlı, satır kalır.** Geri alma: `DELETE FROM "FeatureFlag" WHERE key = 'SK_ARCADE_ENABLED';`
 - **Arcade kareleri — ⏸ BLOKE (token):** `/sk/onboarding/arcade/*` kimlikli yolda (`app.use(authenticator)` altı + `skModulKapisi`). SK-chrome'da oturum YOK (açılış karesi giriş ekranı, `DENETIM-GIRIS…` A); misafir girişi yeni Firebase hesabı açar (yasak), test hesabına giriş = (c) sim-token. ⇒ `arcade-locked` · `arcade-result` token gelince, `kare_uyumu` oturumlu kareleriyle AYNI koşuda: token → `-fbCustomToken` ile oturum → `-skBeat arcade-call` → UP/DOWN gerçek giriş → kilit (dakika başı) + kapanış → iki kare → `sk_anatomi` 13/13.
