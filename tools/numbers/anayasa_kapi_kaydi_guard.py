@@ -225,6 +225,17 @@ def main() -> int:
         print('🔴 VAKUM: ölçülen ağaçta (iOS) tek bir kapı dosyası bile GEREK anmıyor — '
               'bu nöbet ÖLÇMÜYOR. Sunucu tarafı tek başına hüküm veremez.')
         return 1
+    # 🔴 VAKUM — HÜKÜM iOS UYGULAMA AĞACINA BAĞLI (2026-09-28 · vakum tabanı 6 → 5).
+    # Yukarıdaki kapı `tools/`a bakıyordu; vakum sınavı `tools/`u KOPYALADIĞI
+    # için boş ağaçta da doluydu ve nöbet KÖR kaldı. Bu nöbetin iOS'taki
+    # AYRIMI (sözleşme madde 2: uygulama ≠ kapı) `CryptoHighway/**/*.swift`i
+    # okur; o ağaçta tek bir GEREK anması yoksa ayrım yapılamaz — "yalnız
+    # uygulamada anılan" satırı sessizce 0 basar. Bugün 28 Swift dosyası anıyor.
+    _ios_uygulama = tara([(IOS, UYGULAMA_DESENLERI[1][1])])
+    if not _ios_uygulama:
+        print('🔴 VAKUM: iOS uygulama ağacında (CryptoHighway/**/*.swift) tek bir '
+              'GEREK anması yok — uygulama ≠ kapı ayrımı ÖLÇÜLEMEDİ.')
+        return 1
 
     kapida = tara(KAPI_DESENLERI)
     if len(kapida) < 20:

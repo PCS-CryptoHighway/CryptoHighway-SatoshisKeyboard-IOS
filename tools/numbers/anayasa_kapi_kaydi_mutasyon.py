@@ -7,6 +7,7 @@ Nöbet dosyasını GEÇİCİ olarak değiştirir, koşar, birebir geri yazar:
   M1 onaysız yedinci kimlik eklenir        → KIRMIZI (GENİŞLEDİ)
   M2 bir kaydın "Reader" onayı silinir     → KIRMIZI (ONAYSIZ KİMLİK)
   M3 taban 6 → 5 (altı kimlik kalırken)    → KIRMIZI (GENİŞLEDİ)
+  M4 iOS uygulama ağacı okunmaz            → KIRMIZI (VAKUM)
 
 Koşum: python3 tools/numbers/anayasa_kapi_kaydi_mutasyon.py
 """
@@ -33,6 +34,10 @@ MUTASYONLAR = [
      "KAYIT_ESAS_TABAN = 6\n",
      "KAYIT_ESAS_TABAN = 5\n",
      "KAYIT_ESAS GENİŞLEDİ"),
+    ("M4 iOS uygulama ağacı boş",
+     "(IOS, ['CryptoHighway/**/*.swift'])",
+     "(IOS, ['YokAgac/**/*.swift'])",
+     "uygulama ≠ kapı ayrımı ÖLÇÜLEMEDİ"),
 ]
 
 
