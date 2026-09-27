@@ -21,12 +21,12 @@
 //  ⚠ Tepe işareti 1 pt, 0 değil — ölçüldü (CryptoView, iOS 27 sim):
 //    0 pt'lik işarete `scrollTo` sayfayı oynatmadı.
 //
-//  ═══ I-a'DA NE VAR ═══════════════════════════════════════════════════════
-//  Kök + kanallar + `SKGrafikBasligi` (canlı BTC fiyatı · LIVE/CONNECTING/
-//  OFFLINE rozeti · VIRTUAL $ · ⓘ terminal.chart). Market şeridi, grafik,
-//  emir paneli I-b'de; pozisyon kartı ve işlem kaydı I-c'de; SK·AI, tahta,
-//  sohbet, akış, kulvar I-d'de (not §8). Olmayan parçanın yerine sahte kart
-//  konmaz — kök yalnız gerçek olanı çizer.
+//  ═══ BUGÜN NE VAR (not §8) ════════════════════════════════════════════════
+//  I-a kök + kanallar + `SKGrafikBasligi` · I-b `SKPazarListesi` ·
+//  `SKFiyatGrafigi` (price line yuvası) · `SKEmirPaneli` + kotasyon.
+//  Pozisyon kartı ve işlem kaydı I-c'de; SK·AI, tahta, sohbet, akış, kulvar
+//  I-d'de. Olmayan parçanın yerine sahte kart konmaz — kök yalnız gerçek
+//  olanı çizer.
 //
 
 import SwiftUI
@@ -36,18 +36,27 @@ struct SKTerminalKoku: View {
 
     @Environment(\.skTepeye) private var tepeye
     @Environment(\.skTekrarBasis) private var tekrarBasis
+    /// Kökün gözlediği tek nesne (seçili piyasa · form · kotasyon · durum).
+    private var durum = SKTerminalDurumu.ortak
 
     private static let tepe = "sk.terminal.tepe"
+
+    init(mod: SKMod) { self.mod = mod }
 
     var body: some View {
         ScrollViewReader { okuyucu in
             ScrollView {
                 LazyVStack(spacing: normalize(8)) {
                     Color.clear.frame(height: 1).id(Self.tepe)
-                    SKGrafikBasligi(sembol: "BTC")
+                    SKPazarListesi()
+                    SKGrafikBasligi(sembol: durum.sembol)
+                    SKFiyatGrafigi(sembol: durum.sembol, cizgiler: SKTerminalCizgiler.onizleme(durum))
+                    SKEmirPaneli(mod: mod)
                 }
                 .padding(.horizontal, normalize(16))
+                .padding(.bottom, normalize(16))
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(Color.rdlZemin)
             .onChange(of: tepeye) { _, _ in
                 // Dünya girişi / çift dokunuş (A4 · A5): gerçek tepeye, ANİMASYONSUZ.
@@ -105,5 +114,23 @@ struct SKGrafikBasligi: View {
             .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
             .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
         }
+    }
+}
+
+// MARK: - Fiyat çizgileri (form önizlemesi)
+
+enum SKTerminalCizgiler {
+    /// Emir formundaki TP / SL / TRAIL girdileri grafiğe çizgi olarak iner
+    /// (girildiği an; stil ⓘ terminal.chart ile aynı). Pozisyon çizgileri
+    /// (ENTRY · LIQ · TRAIL) I-c'de eklenir.
+    @MainActor static func onizleme(_ d: SKTerminalDurumu) -> [SKFiyatCizgisi] {
+        var c: [SKFiyatCizgisi] = []
+        if let tp = d.tp, tp > 0 {
+            c.append(SKFiyatCizgisi(id: "form.tp", fiyat: tp, renkHex: SKTemaHex.amber, stil: .kesik, baslik: "TP"))
+        }
+        if let sl = d.sl, sl > 0 {
+            c.append(SKFiyatCizgisi(id: "form.sl", fiyat: sl, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
+        }
+        return c
     }
 }

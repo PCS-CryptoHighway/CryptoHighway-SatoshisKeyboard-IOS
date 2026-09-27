@@ -1,0 +1,96 @@
+//
+//  SKTerminalDurumu.swift
+//  CryptoHighway · Satoshi's Keyboard · terminalin ekran durumu (M1-D I-b)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Kökün gözlediği TEK nesne (mimari notu §2 kök disiplini): seçili piyasa,
+//  emir formu (marj · tetikler), son sunucu kotasyonu, meşgul bayrağı ve tek
+//  satırlık dürüst durum. Olayda değişir, saniyede değil; fiyat burada YOK
+//  (`SKTerminalBeslemeOkuyucu` yapraklarda).
+//
+//  `@Observable`: her yaprak yalnız OKUDUĞU alana abonedir — marj yazılırken
+//  market şeridi yeniden değerlendirilmez.
+//
+//  ═══ TEMA HEX (grafik için) ═══════════════════════════════════════════════
+//  WKWebView rol okuyamaz; çizgi rengi `SKTemaHex` ile temanın paletinden
+//  string olarak verilir (`kanon_disi_hex`: ham hex yazılmaz, palet okunur).
+//
+
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class SKTerminalDurumu {
+    static let ortak = SKTerminalDurumu()
+
+    /// Seçili piyasa (`SKPazarDTO.id` = sembol: BTC · ETH · SOL · JUP).
+    var sembol = "BTC"
+    /// Emir formu — metin olarak (girdi alanları), sayı `marj`/`tp`/`sl`/`trailPct`.
+    var marjMetni = ""
+    var tpMetni = ""
+    var slMetni = ""
+    var trailMetni = ""
+    /// Son sunucu kotasyonu (bağlayıcı sayılar) ve hangi girdiyle alındığı.
+    private(set) var sonKotasyon: SKKotasyonDTO?
+    private(set) var sonKotasyonAnahtari = ""
+    /// Sunucunun bu klavye için verdiği kaldıraç (kotasyondan; `nil` = henüz bilinmiyor).
+    private(set) var kaldirac: Double?
+    /// Açılış isteği yolda (ikinci basış yutulur, §2.6).
+    private(set) var mesgul = false
+    /// Tek satır dürüst durum (409 vb.); `nil` = satır yok.
+    private(set) var durumSatiri: SKTerminalHatasi?
+
+    private init() {}
+
+    var marj: Double? { Self.sayi(marjMetni) }
+    var tp: Double? { Self.sayi(tpMetni) }
+    var sl: Double? { Self.sayi(slMetni) }
+    var trailPct: Double? { Self.sayi(trailMetni) }
+
+    /// Kotasyonu geçersiz kılan girdilerin anahtarı (`.task(id:)` bunu izler).
+    var kotasyonAnahtari: String { "\(sembol)|\(marjMetni)" }
+
+    func kotasyonGeldi(_ k: SKKotasyonDTO, anahtar: String) {
+        sonKotasyon = k
+        sonKotasyonAnahtari = anahtar
+        if let l = k.leverage { kaldirac = l } else if let m = marj, m > 0 { kaldirac = k.size / m }
+    }
+
+    func kotasyonDustu() { sonKotasyon = nil }
+
+    func mesgulYap(_ v: Bool) { mesgul = v }
+    func durum(_ h: SKTerminalHatasi?) { durumSatiri = h }
+    /// Düşüşün TEK sesi: hata sınıflanır ve `SKYuzeyDurumu` tek satırında
+    /// oyuncuya okunur (`yutan_dusus_guard` bu huniyi konuşan dal sayar).
+    func hataGoster(_ e: Error) { durumSatiri = SKTerminalHatasi.sinifla(e) }
+
+    /// "1,250.50" · "1250,5" · "1250" → 1250.5 (oyuncu yazımı; virgül de nokta da).
+    static func sayi(_ s: String) -> Double? {
+        let t = s.replacingOccurrences(of: " ", with: "")
+        guard !t.isEmpty else { return nil }
+        // Hem "1,250.50" hem "1250,50": son ayraç ondalıktır.
+        let sonVirgul = t.lastIndex(of: ","), sonNokta = t.lastIndex(of: ".")
+        var temiz = t
+        if let v = sonVirgul, sonNokta == nil || v > sonNokta! {
+            temiz = t.replacingOccurrences(of: ".", with: "")
+            temiz = temiz.replacingOccurrences(of: ",", with: ".", options: [], range: v..<t.index(after: v))
+            temiz = temiz.replacingOccurrences(of: ",", with: "")
+        } else {
+            temiz = t.replacingOccurrences(of: ",", with: "")
+        }
+        guard let d = Double(temiz), d.isFinite, d >= 0 else { return nil }
+        return d
+    }
+}
+
+/// Temanın rol renkleri, WKWebView için `#RRGGBB`. Tek yer.
+enum SKTemaHex {
+    private static func hex(_ h: String) -> String { h.hasPrefix("#") ? h : "#" + h }
+    /// `rdlVeri` — Pro paletinin `veri`si `lfaSecondBlue` ile aynı hex (SKTema: 53EAFD).
+    @MainActor static var veri: String { hex(TemaYonetici.palet.veri) }
+    @MainActor static var zarar: String { hex(TemaYonetici.palet.zarar) }
+    @MainActor static var amber: String { hex(TemaYonetici.palet.amber) }
+    @MainActor static var soluk: String { hex(TemaYonetici.palet.soluk) }
+    @MainActor static var metin: String { hex(TemaYonetici.palet.metin) }
+}

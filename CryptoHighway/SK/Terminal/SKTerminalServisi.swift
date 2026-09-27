@@ -91,6 +91,8 @@ struct SKKotasyonDTO: Decodable, Equatable {
     let collateral: Double
     let liqPrice: Double
     let openCosts: Double
+    /// Bu klavyenin kaldıracı (sunucu bilir); yoksa istemci `size / margin` okur.
+    let leverage: Double?
     let battery: SKBataryaDTO?
 }
 
