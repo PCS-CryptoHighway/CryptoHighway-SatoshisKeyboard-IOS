@@ -134,6 +134,13 @@ def main() -> int:
 
     taban = taban_oku()
     if taban is None:
+        # DENETIM-M1B #41 (M1-E · E-0): taban yoksa YEŞİL DÖNMEZ. Dosya kaybolursa
+        # nöbet kendi tabanını yazıp "temiz" diyordu — ölçülemeyen şey geçmiş sayılmaz.
+        # İlk ölçüm yalnız açık bayrakla yazılır.
+        if "--ilk-olcum" not in sys.argv:
+            print("🔴 VAKUM: taban dosyası yok — 'taban yok' yeşil sayılmaz. "
+                  "İlk ölçüm yalnız açık bayrakla: python3 tools/numbers/kap_zemini_guard.py --ilk-olcum")
+            return 1
         taban_yaz(n, kanon, "İlk ölçüm 2026-09-15.")
         print(f"ⓘ taban yazıldı: {n} malzeme · {kanon} kanon")
         return hata

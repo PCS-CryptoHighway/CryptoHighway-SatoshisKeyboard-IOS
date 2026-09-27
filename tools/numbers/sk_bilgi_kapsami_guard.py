@@ -91,7 +91,25 @@ def katalog_oku() -> tuple[dict[str, dict], list[str]]:
     hata: list[str] = []
     if not KATALOG.is_dir():
         return sayfalar, [f"katalog klasörü yok: {KATALOG.relative_to(KOK)}"]
-    for p in sorted(KATALOG.glob("*.icerik.json")):
+    # DENETIM-M1B #38 (M1-E · E-0): sayfalar KLASÖR GLOB'undan değil,
+    # uygulamanın okuduğu kümeden — `AYNA.json` manifesti (`aynali` + `yerli`)
+    # — okunur. Klasörde olup manifestte olmayan dosya uygulamaya girmez;
+    # nöbet onu sayarsa kapsamı sahte büyütür → kırmızı.
+    manifest = KATALOG / "AYNA.json"
+    try:
+        m = json.loads(manifest.read_text(encoding="utf-8"))
+        adlar = sorted(set(m.get("aynali") or {}) | set(m.get("yerli") or {}))
+    except Exception as e:
+        return sayfalar, [f"AYNA.json okunamadı: {e}"]
+    if not adlar:
+        return sayfalar, ["AYNA.json boş — manifest VAKUM"]
+    fazla = sorted(p.name for p in KATALOG.glob("*.icerik.json") if p.name not in adlar)
+    if fazla:
+        hata.append("klasörde olup manifestte OLMAYAN dosya (uygulama okumaz): " + ", ".join(fazla))
+    for p in (KATALOG / ad for ad in adlar):
+        if not p.exists():
+            hata.append(f"manifestteki {p.name} diskte YOK")
+            continue
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
         except Exception as e:

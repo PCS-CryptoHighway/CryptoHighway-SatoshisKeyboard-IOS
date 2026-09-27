@@ -48,13 +48,35 @@ KAYNAK = os.path.join(KOK, "CryptoHighway")
 COLOR = os.path.join(KAYNAK, "Extensions&Enums", "Color.swift")
 TEMA = os.path.join(KAYNAK, "Extensions&Enums", "SKTema.swift")
 
-#: Nöbetlerin ölçtüğü tema. `TemaYonetici.varsayilanTema` ile aynı kalmalı.
-VARSAYILAN_TEMA = "pro"
+YONETICI = os.path.join(KAYNAK, "Extensions&Enums", "TemaYonetici.swift")
+
+
+def _koddaki_varsayilan() -> str:
+    """`TemaYonetici.swift` › `static let varsayilanTema: SKTema = .X` → "X".
+
+    DENETIM-M1B #40 (M1-E · E-0): değer eskiden burada elle "pro" diye
+    çiviliydi ve kodla eşliğini hiçbir şey ölçmüyordu — varsayılan Default'a
+    döndüğü gün bütün renk nöbetleri sessizce eski temayı ölçerdi. Artık tek
+    kaynak kod. Satır bulunamazsa "" döner: `tema_paleti("")` boş sözlük
+    verir ve çağıran nöbet onu VAKUM sayar (bulunamadı ≠ temiz).
+    """
+    if not os.path.isfile(YONETICI):
+        return ""
+    m = re.search(r"static\s+let\s+varsayilanTema\s*:\s*SKTema\s*=\s*\.(\w+)",
+                  _yorumsuz(open(YONETICI, encoding="utf-8").read()))
+    return m.group(1) if m else ""
+
+
+#: Nöbetlerin ölçtüğü tema = `TemaYonetici.varsayilanTema` (koddan okunur, #40).
+VARSAYILAN_TEMA = ""
 
 
 def _yorumsuz(s: str) -> str:
     s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
     return re.sub(r"^[^\S\n]*//.*$", "", s, flags=re.M)
+
+
+VARSAYILAN_TEMA = _koddaki_varsayilan()
 
 
 def tema_paleti(tema: str = VARSAYILAN_TEMA) -> dict[str, str]:

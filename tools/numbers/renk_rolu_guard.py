@@ -85,6 +85,13 @@ def main() -> int:
             if l and not l.startswith("#"):
                 taban = int(l.split()[0]); break
     if taban is None:
+        # DENETIM-M1B #41 (M1-E · E-0): taban yoksa YEŞİL DÖNMEZ. Dosya kaybolursa
+        # nöbet kendi tabanını yazıp "temiz" diyordu — ölçülemeyen şey geçmiş sayılmaz.
+        # İlk ölçüm yalnız açık bayrakla yazılır.
+        if "--ilk-olcum" not in sys.argv:
+            print("🔴 VAKUM: taban dosyası yok — 'taban yok' yeşil sayılmaz. "
+                  "İlk ölçüm yalnız açık bayrakla: python3 tools/numbers/renk_rolu_guard.py --ilk-olcum")
+            return 1
         open(TABAN, "w", encoding="utf-8").write(
             "# RENK ROLÜ MANDALI — Color.swift dışı ham kırmızı/yeşil hex sayısı. İlk ölçüm 2026-09-10.\n"
             "# Yalnız DÜŞER; düşünce aynı commit'te buraya işlenir.\n%d\n" % len(ham))
