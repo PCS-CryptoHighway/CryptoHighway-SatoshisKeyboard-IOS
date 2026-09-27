@@ -2,6 +2,17 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 · STRIKE YOKLAMASI 1/sn (dal `sk-strike`, worktree `../IOS-strike`, taban `1da020d7` = sk; Opus 5.5 · High; orkestra defteri madde 7)
+
+**KARAR (KARAR 16, dersler — Reader'a sorulmadı):** WS itmesi değil, **1/sn yoklama + bitişe hizalı son uyanış**.
+- Strategic Marketing › `/Users/Shared/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/Live Call Recordings /POWER UP CALLS/POWER UP CALL ARCHIVE/POWER UP #881 - SIMPLE/02-ALTYAZI.md` [1230–1350 sn] — her hareketli parça bir kırılma noktası; gereksiz karmaşıklığı çıkar (aynı ders [990–1020 sn]: gerçekten gerekiyorsa karmaşıklık kabul — burada gerekmiyor, aşağıdaki ölçüm).
+- AI Automation › `/Users/Shared/Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/Loops For Agentic Systems/02-ALTYAZI.md` [6180–6240 sn] — zamanlayıcıyla yoklama geçerli desen; sıklık hedefin gerektirdiği kadar, çağrı bütçesine göre düşürülür.
+- Gerekçe (ölçüm): fiyat `market:ticks:BTC:1s`te ≈ 500 ms'de bir değişir (Redis salt okuma, 2026-09-28 02:1x: aralıklar 1002·500·1502·501·501·500·502·4510·500·501·501 ms) → 250 ms yoklamanın en az yarısı aynı sayıyı getiriyordu. WS itmesi = yeni sunucu kanalı + yeni abonelik + `RealTimeService` (A1 yeniden bağlanma onarımı `sk-terminal`de sürüyor) → yeni kırılma noktası, üstelik başka oturumun dosyası.
+
+**Yapılan (alt adım 1):** `SKUyanisStrikeServisi.swift` › `enum SKStrikeYoklama` (tek sabit `aralikMs = 1000` + `sonrakiBeklemeMs(kalanMs:)`: kalan < aralık ise bitişe hizalı uyanış; kalan yok/≤ 0 ise aralık, sıkı döngü yok); eski `SKStrikeServisi.yoklamaMs = 250` kalktı. `SKUyanisAkisi.strikeKos` uykuyu son cevabın `remainingMs`iyle bu fonksiyondan alır. Arcade yoklaması (500 ms, `SKArcadeServisi.yoklamaMs`) bu işin dışında — ayrı madde.
+**Kanıt:** YENİ nöbet `tools/numbers/sk_strike_yoklama_guard.py` (Y1 tek sabit · Y2 döngü sabitten uyur · Y3 blok söküp probe ile KOŞAR: 15 sn'de ≤ 16 istek, sonuç gecikmesi ≤ 1,5 × RTT, kalan ≤ 0'da sıkı döngü yok) ✅ 13 iddia · mutasyon **6/6 kırmızı**, kontrol yeşil (`tools/numbers/sk-strike-yoklama-mutasyon-karnesi.txt`) · `sk_strike_sozlesme_guard` ✅ · `sk_uyanis_zamanlayici_guard` ✅ ama yük 193 altında (Z0 ham uyku tabanı +986 ms → tolerans ±1016) — düşük yükte yeniden koşulacak.
+**Sıradaki:** önce/sonra istek hızı ölçümü (sayaçlı proxy 3009→3000; test hesabı yalnız SK-m1c'de — orkestraya soruldu) · Debug + Release build · tam nöbet · kare.
+
 ## 2026-09-28 · IAP TELEMETRİ F1–F6 (dal `sk-iap-tel`, worktree `../IOS-iaptel`, taban `589d92b8` = sk; Fable 5.1 · High; kaynak `../DENETIM-IAP-RESTORE-2026-09-28.md` §4–§5)
 **Kusur (denetim, not A):** TF 2008'de Restore sonuçları 11 dk kuyrukta sustu, sonra 30'u aynı saniyede gidip 429 yedi. Sebep iki katlı: `FunnelTelemetry` süreç ömrü boyunca 120'de duruyordu (08:25'te açılan süreç 16:20'de tavandaydı) ve `/logs/error` cihaz kovası başlık gelmediği için IP'ye düşüyordu. Ayrıca kuyruk taşınca en eski satır atılıyordu (para olayı da), `AppStore.sync()` hatasının türü ve iki StoreKit akışının sayısı telemetride yoktu; boş açılış taraması hiç yazılmıyordu. **Restore sınıflama mantığına dokunulmadı** (denetim: değişiklik önerilmiyor).
 **Yapılan:**

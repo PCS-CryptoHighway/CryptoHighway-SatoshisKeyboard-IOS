@@ -34,7 +34,8 @@
 //  ═══ STRIKE (M1-C4d) ══════════════════════════════════════════════════════
 //  strike-offer → (tuş) strike-live: TRANSFORM_MS (A3) boyunca klavye
 //  Paragon'a döner, sonra SUNUCU pozisyonu açar (`SKStrikeServisi`); canlı
-//  işaret 250 ms'de bir yoklanır; süre dolunca sunucu kapatır ve sonuç döner
+//  işaret saniyede bir yoklanır (`SKStrikeYoklama`; son uyanış bitişe hizalı);
+//  süre dolunca sunucu kapatır ve sonuç döner
 //  → strike-result → (RESULT_TO_BOARD_MS, alan varsa) leaderboard. Ekonomi
 //  sayısı istemcide YOK. Hata = dürüst geri dönüş (fiyat yok, ağ yok): teklif
 //  ekranı sebebini tek satırla söyler; sonuç uydurulmaz.
@@ -505,9 +506,10 @@ final class SKUyanisAkisi {
         }
         SKUyanisGunluk.yaz("[skStrike] açıldı \(acilis.side) giriş=\(acilis.entryPrice) boyut=\(acilis.size) bitiş=\(acilis.endsAt)")
         while !Task.isCancelled, vurus == .strikeLive {
+            var kalanMs: Int?
             do {
                 switch try await servis.durum(acilis.strikeId) {
-                case .acik(let c): canliIsaret(c)
+                case .acik(let c): canliIsaret(c); kalanMs = c.remainingMs
                 case .bitti(let s): sonucaGec(s); return
                 }
             } catch {
@@ -519,7 +521,7 @@ final class SKUyanisAkisi {
                                                    price: nil, pnlNet: nil, pnlPct: nil)
                 }
             }
-            try? await Task.sleep(for: .milliseconds(SKStrikeServisi.yoklamaMs))
+            try? await Task.sleep(for: .milliseconds(SKStrikeYoklama.sonrakiBeklemeMs(kalanMs: kalanMs)))
         }
     }
 

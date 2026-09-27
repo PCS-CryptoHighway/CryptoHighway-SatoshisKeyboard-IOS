@@ -1,0 +1,8 @@
+kontrol (değişmemiş kopya): çıkış 0 ✅
+M1 aralık 250: çıkış 1 ✅ kırmızı
+M2 ikinci sabit: çıkış 1 ✅ kırmızı
+M3 sayı yazılmış uyku: çıkış 1 ✅ kırmızı
+M4 hiza yok: çıkış 1 ✅ kırmızı
+M5 min yok: çıkış 1 ✅ kırmızı
+M6 sıkı döngü: çıkış 1 ✅ kırmızı
+MUTASYON 6/6 kırmızı · kontrol yeşil
