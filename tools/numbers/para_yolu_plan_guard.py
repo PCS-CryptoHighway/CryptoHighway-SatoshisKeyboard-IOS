@@ -44,10 +44,24 @@ Bu yüzden kapı İKİ YARIMDIR ve ikisi de gerekir:
 ⚠ KAPSAM (aşırı iddia edilmez): bu kapı ADIN ANILDIĞINI ölçer. O yüzeyin
 GERÇEKTEN yapıldığını, test edildiğini ya da doğru çalıştığını SÖYLEMEZ.
 
+═══ NEDEN PLAN BİRLEŞİMİ (2026-09-27) ═══════════════════════════════════════
+SK 2.0 programının planı AYRI dosyada yaşıyor (`humming-yawning-moon.md` +
+`humming-yawning-moon-arsiv.md`); nöbet ise ilk-bulunan TEK dosyayı (1.3'ün
+"MONEY IN" planı) okuyordu. Server `sk` birleşimiyle doğan para yolu
+`sk-onboarding` (arcade stake'i sanal $→P1X + başlangıç paketi) SK planında
+adıyla anılıyor ama 1.3 planında anılmıyor → nöbet KIRMIZI, TestFlight 2008
+kapısı arşivi başlatmadı. Çözüm kuralı gevşetmek DEĞİL: plan artık MEVCUT
+bütün adayların BİRLEŞİMİDİR. Adlı kapsam, türetme ve dışlama listesi aynen
+duruyor; hiçbir aday yoksa ÖLÇÜLEMEDİ (kırmızı) davranışı korunur.
+Mutasyon: `para_yolu_plan_mutasyon.py` (okunan planlar `PARA_YOLU_PLANLARI`
+ortam değişkeniyle geçersiz kılınır — yalnız test kancası; plan dosyalarına
+yazılmaz).
+
 Çıkış kodu: ihlal varsa 1.
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -59,7 +73,15 @@ PLAN_ADAYLARI = [
     # `continue-nifty-pnueli.md` artık 700 baytlık bir işaretçi (VAKUM kapısı onu yakalar).
     Path.home() / ".claude" / "plans" / "ARSIV-continue-nifty-pnueli.md",
     Path.home() / ".claude" / "plans" / "continue-nifty-pnueli.md",
+    # 2026-09-27: SK 2.0 programının planı (ayrı dosya) — bkz. künye "NEDEN PLAN BİRLEŞİMİ".
+    Path.home() / ".claude" / "plans" / "humming-yawning-moon.md",
+    Path.home() / ".claude" / "plans" / "humming-yawning-moon-arsiv.md",
 ]
+# Test kancası (mutasyon koşusu): os.pathsep ile ayrılmış yollar PLAN_ADAYLARI'nın
+# yerine geçer. Kanca kullanıldığında çıktıda adıyla basılır — sessiz değil.
+PLAN_ORTU = os.environ.get("PARA_YOLU_PLANLARI")
+if PLAN_ORTU:
+    PLAN_ADAYLARI = [Path(y) for y in PLAN_ORTU.split(os.pathsep) if y]
 SUNUCU_ADAYLARI = [
     IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
     IOS_KOK.parent / "CryptoHighwayServer",
@@ -146,11 +168,13 @@ def main() -> int:
         print("🔴 DEDEKTÖR KÖR: para sembolü deseni bozuk.")
         return 1
 
-    plan_yolu = next((y for y in PLAN_ADAYLARI if y.exists()), None)
-    if plan_yolu is None:
-        print("🔴 ÖLÇÜLEMEDİ: `continue-nifty-pnueli.md` bulunamadı.")
+    # Plan = MEVCUT bütün adayların birleşimi (ilk-bulunan tek dosya DEĞİL).
+    plan_yollari = [y for y in PLAN_ADAYLARI if y.exists()]
+    if not plan_yollari:
+        print("🔴 ÖLÇÜLEMEDİ: hiçbir plan adayı bulunamadı ("
+              + " · ".join(y.name for y in PLAN_ADAYLARI) + ").")
         return 1
-    plan = plan_yolu.read_text(encoding="utf-8")
+    plan = "\n".join(y.read_text(encoding="utf-8") for y in plan_yollari)
 
     sunucu = next((a for a in SUNUCU_ADAYLARI if (a / "src" / "features").is_dir()), None)
     if sunucu is None:
@@ -230,7 +254,10 @@ def main() -> int:
         return 1
 
     print("✅ PARA YOLU PLANDA ADIYLA ANILIYOR")
-    print(f"   · plan: {plan_yolu} ({len(plan):,} karakter)")
+    if PLAN_ORTU:
+        print("   ⓘ plan adayları PARA_YOLU_PLANLARI ile geçersiz kılındı (test kancası)")
+    print(f"   · plan birleşimi {len(plan_yollari)} dosya ({len(plan):,} karakter): "
+          + " · ".join(y.name for y in plan_yollari))
     print(f"   · ADLI kapsam {len(ADLI_KAPSAM)}: " + " · ".join(ADLI_KAPSAM))
     print(f"   · TÜRETİLEN para dizini {len(turetilen)}: " + " · ".join(sorted(turetilen)))
     for ad, neden in TURETME_DISLAMA.items():
