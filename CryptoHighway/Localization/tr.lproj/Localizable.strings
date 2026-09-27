@@ -4247,3 +4247,4 @@
 "sk.ajan.satoshi" = "Satoshi ilk bloğu bu tuşlarda yazdı. Ritmi hatırlıyorum, yüzü değil.";
 "sk.ajan.tesekkur" = "Ne zaman istersen. Tuşlar tıklar.";
 "sk.ajan.varsayilan" = "Komutları emre çeviririm, piyasa okurum, oyunu yürütürüm. \"brief sol\", \"long sol 250\", \"quests\" ya da \"help\" dene.";
+"sk.terminal.hata.rankedKapali" = "Ranked henüz açık değil.";

@@ -172,10 +172,14 @@ struct SKKapaliIslemDTO: Decodable, Equatable, Identifiable {
     let movePct: Double
     let atr15m: Double?
     /// base64 Ed25519 imzası (canonical V2 metni üzerinde)
-    let signature: String
-    let signatureKeyId: String
+    /// S1-b.2 K4 (orkestra 2026-09-27): üçü birlikte null ya da birlikte dolu;
+    /// alanlar her zaman gövdede. Null = kapanış anında sunucuda anahtar yoktu →
+    /// I-c satır kartı tek satır "unsigned" yazar, kısa kod/✓ üretmez, Verify
+    /// denemez; geriye dönük imza yok.
+    let signature: String?
+    let signatureKeyId: String?
     /// `v2-ed25519`
-    let signatureVersion: String
+    let signatureVersion: String?
 }
 
 struct SKIslemSayfasiDTO: Decodable, Equatable {
@@ -293,7 +297,8 @@ enum SKTerminalHatasi: Error, Equatable {
     case bakiyeYok                // 402 NO_FUNDS
     case bataryaYok               // 409 NO_BATTERY
     case tetikGecersiz(String?)   // 422 TRIGGER_INVALID {field}
-    case denemeRanked             // 409 TRIAL_IN_RANKED
+    case denemeRanked             // 409 TRIAL_IN_RANKED (S1-b.2: bugün dönmez)
+    case rankedKapali             // 409 RANKED_NOT_OPEN (S1-b.2 K2: Ranked yüzeyi "not yet", sayı yok)
     case durumDegisti             // 409 POSITION_STATE_CHANGED (gözcü önce kapattı)
     case hesapGerekli             // 409 ACCOUNT_REQUIRED · 401
     case modulKapali              // 404 (bayrak kapalı)
@@ -310,6 +315,7 @@ enum SKTerminalHatasi: Error, Equatable {
         case .bataryaYok: return "sk.terminal.hata.batarya"
         case .tetikGecersiz: return "sk.terminal.hata.tetik"
         case .denemeRanked: return "sk.terminal.hata.deneme"
+        case .rankedKapali: return "sk.terminal.hata.rankedKapali"
         case .durumDegisti: return "sk.terminal.hata.degisti"
         case .hesapGerekli: return "sk.terminal.hata.hesap"
         case .modulKapali: return "sk.terminal.kapali"
@@ -329,6 +335,7 @@ enum SKTerminalHatasi: Error, Equatable {
         case (409, "NO_BATTERY"): return .bataryaYok
         case (422, _): return .tetikGecersiz(Self.alan(mesaj))
         case (409, "TRIAL_IN_RANKED"): return .denemeRanked
+        case (409, "RANKED_NOT_OPEN"): return .rankedKapali
         case (409, "POSITION_STATE_CHANGED"): return .durumDegisti
         case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
         case (503, _): return .kaynakYok
