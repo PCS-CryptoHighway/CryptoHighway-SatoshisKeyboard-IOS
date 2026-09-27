@@ -86,6 +86,12 @@ karne/perf-taban-*/*
 !karne/skbeat/
 karne/skbeat/*
 !karne/skbeat/*.png
+# M1-D saatli (orkestra KARAR 2026-09-28): `kare_uyumu_guard` `karne/probe/*.png`
+# okur; kareler yalnız üretildiği worktree'de kalınca her klonda kırmızıydı.
+# skbeat emsaliyle depoya girer (alt dizinler, ör. `b0/`, girmez).
+!karne/probe/
+karne/probe/*
+!karne/probe/*.png
 scripts/.asc-auth.env
 
 # mutasyon koşusu artıkları — yedek kopyalar commit'e GİRMEZ (2026-09-10)
