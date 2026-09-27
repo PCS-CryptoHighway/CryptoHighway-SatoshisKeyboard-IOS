@@ -2,6 +2,13 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 (6. tur) · SAATLİ — yol (2) DEBUG misafir dalı: ⛔ izin denetimi durdurdu
+- Orkestra kararı: `-fbCustomToken` oturumu e-postasızsa misafir dalından geçsin (yalnız `#if DEBUG`).
+- Yazılan (commit EDİLMEDİ, geri alındı): saf kural `SimOturumKurali` (`#if DEBUG`), fikstür 6 iddia, nöbet `sim_oturum_misafir_guard` (fikstür + DEBUG bölgesi taraması + DEBUG'sız nesnede 0 dize). Kural dosyası yokken nöbet 🔴 VAKUM verdi (kırmızı adımı).
+- `SessionManager.evaluate` değişikliği Claude Code otomatik izin denetimince **reddedildi** (`[Security Weaken]`, oturum kapısı). Dolanılmadı; yarım dosyalar silindi, ağaç temiz, `SessionManager` değişmedi.
+- SK-chrome anahtarlığı sıfırlandı (`simctl keychain reset`; 5. turdan kalan test oturumu gitti), simülatör kapalı.
+- **Açık:** `sk_anatomi` 11/13 (arcade 2 kare) · `kare_uyumu` penceresi — ikisi 10-06'da 🔴. Oturumlu kare için kalan yollar: (a) Reader izin verir ya da değişikliği kendisi onaylar → bu tur yeniden yapılır; (b) yol (1) e-postalı test hesabı (Reader); (c) Reader istisnayı gerekçesiyle yeniden sunar (DURUM "AÇIK İSTİSNALAR" başlığı: "tarih ertelemek düzeltme değildir").
+
 ## 2026-09-28 (5. tur) · SAATLİ — token geldi, oturum KURULAMADI (kök neden ölçüldü)
 - Token Reader'dan (`.sim-token`, 796 bayt, gitignore'lu, değer basılmadı). SK-chrome, `sk-saatli` Debug (`SK_API_BASE = http://localhost:3000`), sunucu `/sk/time` 200.
 - **Deneme 1** `-fbCustomToken … -skBeat arcade-call`: uyanış oturumsuz açıldı → arcade kapalı kart ("Arcade turları bu sunucuda henüz açık değil"), fiyat ÇEVRİMDIŞI; ağ günlüğünde yalnız `201` (`/logs/error` telemetrisi), kimlikli çağrı YOK.
