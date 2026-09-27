@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## DEVİR — 2026-09-27 · IAP oturumu (dal `sk-iap`, Fable 5.1 · High; bağlam %40, oturum KAPANIYOR)
+**Bitti:** d1 (6 restore akıbeti) + (c) (öne geliş taraması, tost + defter + ölçü) — tek commit `c1024cdf`, `origin/sk-iap` itildi, ağaç temiz (0 dosya). **Kanıt:** Debug build SUCCEEDED · 349 nöbet kırmızı yok · yeni nöbet mutasyonda 4 kırmızı. **Yarım kalan: YOK.** **Ölçülemedi:** StoreKit akışı simülatörde koşulamadı; yeni cümleler karede görülmedi (TF sandbox). **Sıradaki oturumun ilk adımı:** orkestra `sk-iap → sk` (ff bekleniyor; taban `fc8c47ba`) → TF 2008 (Reader onayı) → Reader'ın iki senaryosu (aşağıda). Yeni alt adım YOK.
+
 ## 2026-09-27 · IAP d1 + (c) — restore dürüstlüğü, öne gelişte bitmemiş işlem (dal `sk-iap`, worktree `../IOS-iap`, taban `fc8c47ba` = sk; Fable 5.1 · High; DERSLER KARAR 19a+c; teşhis `wf_6217c4df-57c`)
 **Kusur:** `restorePurchases()` `.failed` (sunucu teslimi onaylamadı) ve `.unverified` (Apple imzası geçmedi) akıbetlerini `break`le yutup oyuncuya "Bekleyen bir şey yoktu" diyordu — bozuk hâl başarı gibi. `processUnfinishedTransactions` yalnız init'te koşuyordu; teslim olsa da oyuncu görmüyordu.
 **Yapılan (`CryptoHighway/Service/IAPManager.swift`):**
