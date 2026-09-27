@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-27 · TF 2008 YÜKLENDİ (sk @ `7edffb0d` = sk-m1c + sk-iap + para yolu nöbeti)
+- Orkestra: `testflight.sh` CHW_BUILD=2008, SK_API_BASE yerel LAN; nöbet kapısı 355 yeşil, `** EXPORT SUCCEEDED **`, "Upload succeeded" 07:25. İlk deneme `para_yolu_plan_guard`da durmuştu (nöbet eski 1.3 planını okuyordu) → `7edffb0d`. Log `tools/numbers/teslim-log/export-2008-*.txt`. ASC VALID ölçümü ayrı satırda. Reader denemesi: Apple/Google bağlama · IAP restore (sunucu kapalıyken) + öne geliş tostu.
+
 ## DEVİR — 2026-09-27 · IAP oturumu (dal `sk-iap`, Fable 5.1 · High; bağlam %40, oturum KAPANIYOR)
 **Bitti:** d1 (6 restore akıbeti) + (c) (öne geliş taraması, tost + defter + ölçü) — tek commit `c1024cdf`, `origin/sk-iap` itildi, ağaç temiz (0 dosya). **Kanıt:** Debug build SUCCEEDED · 349 nöbet kırmızı yok · yeni nöbet mutasyonda 4 kırmızı. **Yarım kalan: YOK.** **Ölçülemedi:** StoreKit akışı simülatörde koşulamadı; yeni cümleler karede görülmedi (TF sandbox). **Sıradaki oturumun ilk adımı:** orkestra `sk-iap → sk` (ff bekleniyor; taban `fc8c47ba`) → TF 2008 (Reader onayı) → Reader'ın iki senaryosu (aşağıda). Yeni alt adım YOK.
 
