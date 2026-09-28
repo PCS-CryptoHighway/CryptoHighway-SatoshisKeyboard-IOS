@@ -15,11 +15,11 @@
 //      `.seams` → `ember-flicker 1.6s ease-in-out`.
 //    · `styles/app.css` — `@keyframes heartbeat` · `@keyframes ember-flicker`.
 //
-//  ═══ NEDEN AYRI TABLO ═════════════════════════════════════════════════════
-//  Çizim (`SKKlavyeSanati`) sayı TAŞIMAZ; her sayı burada, adıyla ve
-//  prototipteki karşılığıyla durur. Renkler kademe tablosundan
-//  (`SKKlavyeMalzemesi`) okunur; buradaki iki renk (dikiş, aşınma çizgisi)
-//  prototipin kendi literal'idir.
+//  ═══ NEDEN İKİ DOSYA ══════════════════════════════════════════════════════
+//  SAYILAR çekirdekte (`SKKlavyeDokuVerisi`, SwiftUI'sız → `sk_cekirdek_guard`
+//  prototiple alan alan eşler; hex'ler kanon). BURADA yalnız kademe kuralları
+//  ve eğri/yol fonksiyonları (SwiftUI/CoreGraphics ister) + iki yerleşim
+//  sayısı (kazıma satır konumu, sızıntı görünürlük eşiği).
 //
 
 import Foundation
@@ -40,78 +40,29 @@ enum SKKlavyeDokusu {
     /// `.kb.awake:is(.tier-standard, .tier-paragon)` — uyanış YALNIZ bu ikisini boyar.
     static func uyanir(_ k: SKKlavyeKademesi) -> Bool { k == .standard || k == .paragon }
 
-    // ── Filtreler (`<filter>` stdDeviation) ───────────────────────────────
-    /// `glow` — parlama/köz katmanı.
-    static let parlamaBulanik: Double = 9
-    /// `soft` — kazıma ve çatlak parıltısı.
-    static let yumusakBulanik: Double = 2.4
-
-    // ── Ancient aşınma (`<pattern id="wear">`) ───────────────────────────
-    static let asinmaAdimi: Double = 18
-    static let asinmaAcisi: Double = 28
-    static let asinmaKalinlik: Double = 0.6
-    static let asinmaOpaklik: Double = 0.05
-    static let asinma = "FFFFFF"
-
-    // ── Kazıma (Legendary · Ancient Legendary) ────────────────────────────
-    /// Genesis bloğunun alanları — metal kasaya kazınmış kod satırları.
-    /// Oyuncuya okunan METİN değil, malzemenin deseni (dil katmanına girmez).
-    static let kazima = [
-        "nVersion=1  hashPrevBlock=00000000  nTime=1231006505  nBits=0x1d00ffff  nNonce=2083236893",
-        "hashMerkleRoot=4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b  reward=50",
-    ]
-    static let kazimaPunto: Double = 11
-    static let kazimaAralikEm: Double = 0.06
-    /// İlk satırın taban çizgisi: `KEYS_BOTTOM + PAD + 14`, sonra `+ i·16`.
+    // ── Sayılar çekirdekten (`SKKlavyeDokuVerisi`, `sk_cekirdek_guard` `malzeme.doku`) ──
+    typealias V = SKKlavyeDokuVerisi
+    static let parlamaBulanik = V.parlamaBulanik
+    static let yumusakBulanik = V.yumusakBulanik
+    static let asinmaAdimi = V.asinmaAdimi, asinmaAcisi = V.asinmaAcisi
+    static let asinmaKalinlik = V.asinmaKalinlik, asinmaOpaklik = V.asinmaOpaklik
+    static let asinma = V.asinma
+    static let kazima = V.kazima
+    static let kazimaPunto = V.kazimaPunto, kazimaAralikEm = V.kazimaAralikEm
+    /// İlk satırın taban çizgisi: `KEYS_BOTTOM + PAD + 14`, sonra `+ i·16`
+    /// (`KeyboardArt.tsx` yerleşimi — düzen sayısı, malzeme değil).
     static let kazimaIlkSatir: Double = 14
     static let kazimaSatirAraligi: Double = 16
-    /// `.engrave-glow` opaklığı; Ancient Legendary'de 1.
-    static let kazimaParilti: Double = 0.7
-    static let kazimaPariltiAL: Double = 1
-
-    // ── Çatlak (Primal · PAL) ─────────────────────────────────────────────
-    /// `CRACKS` — SVG `d` dizeleri birebir (yalnız `M`/`L`).
-    static let catlaklar = [
-        "M118 348 L150 300 L138 262 L184 210 L174 168 L212 128",
-        "M702 22 L690 72 L732 112 L716 162 L760 214 L748 250",
-        "M428 364 L452 322 L438 292 L480 262 L472 232",
-    ]
-    /// Dış parıltı: kademe parlama rengi, `strokeWidth 7`, `soft` bulanık.
-    static let catlakPariltiKalinlik: Double = 7
-    /// Çekirdek çizgi: `#ffd27a`, `strokeWidth 2`. Aynı prototip literal'i
-    /// kanonda flaş katmanının dolgusu — renk token'dan (`kanon_hex_guard`).
-    static var catlakCekirdek: String { SKKlavyeMalzemesi.flas.katman }
-    static let catlakCekirdekKalinlik: Double = 2
-
-    // ── PAL dikişleri (`.seams`) ──────────────────────────────────────────
-    static let dikis = "FF6A1F"
-    /// `x = PAD − 2`, genişlik `COLS·U + 4`, `rx 10`.
-    static let dikisTasma: Double = 2
-    static let dikisKose: Double = 10
-
-    // ── Nefes eğrileri (`app.css` keyframes; her aralıkta `ease-in-out`) ───
-    static let kalpAtisiMs = 1_150
-    static let kalpAtisi: [SKKareNoktasi] = [
-        .init(0, 0.35), .init(0.12, 1), .init(0.24, 0.5), .init(0.36, 0.95), .init(0.60, 0.4), .init(1, 0.35),
-    ]
-    static let korTitremesiMs = 1_600
-    static let korTitremesi: [SKKareNoktasi] = [
-        .init(0, 0.75), .init(0.30, 1), .init(0.55, 0.6), .init(0.80, 0.95), .init(1, 0.75),
-    ]
-
-    // ── PAL köz sızıntısı (`KeyboardArt.tsx` `useEffect`) ─────────────────
-    /// `setInterval(…, 380)` · `emit('ember', …, 1, 0.6)`.
-    static let korSizintisiMs = 380
-    static let korSizintisiGucu: Double = 0.6
-    /// `r.width < 120` ise sızmaz (küçük önizleme).
+    static let kazimaParilti = V.kazimaParilti, kazimaPariltiAL = V.kazimaPariltiAL
+    static let catlaklar = V.catlaklar
+    static let catlakPariltiKalinlik = V.catlakPariltiKalinlik
+    static let catlakCekirdek = V.catlakCekirdek, catlakCekirdekKalinlik = V.catlakCekirdekKalinlik
+    static let dikis = V.dikis, dikisTasma = V.dikisTasma, dikisKose = V.dikisKose
+    static let kalpAtisiMs = V.kalpAtisiMs, kalpAtisi = V.kalpAtisi
+    static let korTitremesiMs = V.korTitremesiMs, korTitremesi = V.korTitremesi
+    static let korSizintisiMs = V.korSizintisiMs, korSizintisiGucu = V.korSizintisiGucu
+    /// `r.width < 120` ise sızmaz (küçük önizleme; görünürlük kapısı, malzeme değil).
     static let korSizintisiEnDar: Double = 120
-}
-
-/// Keyframe noktası: `oran` 0…1 (yüzde/100), `deger` opaklık.
-struct SKKareNoktasi: Equatable, Sendable {
-    let oran: Double
-    let deger: Double
-    init(_ oran: Double, _ deger: Double) { self.oran = oran; self.deger = deger }
 }
 
 extension SKKlavyeDokusu {

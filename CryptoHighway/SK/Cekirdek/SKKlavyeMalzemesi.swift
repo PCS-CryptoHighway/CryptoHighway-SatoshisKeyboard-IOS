@@ -198,3 +198,73 @@ public extension SKParcacikBoyasi {
         tusKenarKalinlik: 1.5, tusKose: 3, tusHarf: "FFB000", tusHarfOrani: 0.55,
         buharOpaklik: 0.18, buhar: "D9D2C5", buharTaban: 1.6, buharCarpan: 0.6)
 }
+
+// MARK: - Doku (M2 · I3-i)
+
+/// Keyframe noktası: `oran` 0…1 (yüzde/100), `deger` opaklık.
+public struct SKKareNoktasi: Equatable, Sendable {
+    public let oran: Double
+    public let deger: Double
+    public init(_ oran: Double, _ deger: Double) { self.oran = oran; self.deger = deger }
+}
+
+/// KADEMENİN DOKUSU — renk DIŞINDA kalan malzeme: aşınma, kazıma, çatlak,
+/// dikiş, filtreler ve nefes eğrileri. Çizim (`SK/Klavye/SKKlavyeDokusu`)
+/// sayı taşımaz; her sayı burada, prototipteki adıyla, `sk_cekirdek_guard`
+/// bölüm `malzeme.doku` ile alan alan eşli. Kaynak: `KeyboardArt.tsx`
+/// (`ENGRAVED`, `CRACKS`, `wear`, `seams`, `glow`/`soft`, köz sızıntısı) ·
+/// `keyboard.css` (`.engrave*`, `.cracks`, `.seams`) · `app.css`
+/// (`@keyframes heartbeat` · `ember-flicker`).
+/// ⚠ Kazıma satırları oyuncuya okunan METİN değil, metalin deseni (genesis
+///   bloğunun alanları) — dil katmanına girmez.
+public enum SKKlavyeDokuVerisi {
+    // ── Filtreler (`<filter>` stdDeviation) ──────────────────────────────
+    public static let parlamaBulanik: Double = 9      // glow
+    public static let yumusakBulanik: Double = 2.4    // soft
+
+    // ── Ancient aşınma (`<pattern id="wear">`) ──────────────────────────
+    public static let asinmaAdimi: Double = 18
+    public static let asinmaAcisi: Double = 28
+    public static let asinmaKalinlik: Double = 0.6
+    public static let asinmaOpaklik: Double = 0.05
+    public static let asinma = "FFFFFF"
+
+    // ── Kazıma (Legendary · Ancient Legendary) ───────────────────────────
+    public static let kazima = [
+        "nVersion=1  hashPrevBlock=00000000  nTime=1231006505  nBits=0x1d00ffff  nNonce=2083236893",
+        "hashMerkleRoot=4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b  reward=50",
+    ]
+    public static let kazimaPunto: Double = 11        // .engrave font-size
+    public static let kazimaAralikEm: Double = 0.06   // .engrave letter-spacing
+    public static let kazimaParilti: Double = 0.7     // .engrave-glow
+    public static let kazimaPariltiAL: Double = 1     // .tier-ancient-legendary .engrave-glow
+
+    // ── Çatlak (Primal · PAL) — SVG `d` dizeleri birebir ─────────────────
+    public static let catlaklar = [
+        "M118 348 L150 300 L138 262 L184 210 L174 168 L212 128",
+        "M702 22 L690 72 L732 112 L716 162 L760 214 L748 250",
+        "M428 364 L452 322 L438 292 L480 262 L472 232",
+    ]
+    public static let catlakPariltiKalinlik: Double = 7
+    public static let catlakCekirdek = "FFD27A"
+    public static let catlakCekirdekKalinlik: Double = 2
+
+    // ── PAL dikişleri (`.seams`) ─────────────────────────────────────────
+    public static let dikis = "FF6A1F"
+    public static let dikisTasma: Double = 2          // x = PAD − 2
+    public static let dikisKose: Double = 10          // rx
+
+    // ── Nefes eğrileri (`app.css`; her aralıkta `ease-in-out`) ───────────
+    public static let kalpAtisiMs = 1_150
+    public static let kalpAtisi: [SKKareNoktasi] = [
+        .init(0, 0.35), .init(0.12, 1), .init(0.24, 0.5), .init(0.36, 0.95), .init(0.60, 0.4), .init(1, 0.35),
+    ]
+    public static let korTitremesiMs = 1_600
+    public static let korTitremesi: [SKKareNoktasi] = [
+        .init(0, 0.75), .init(0.30, 1), .init(0.55, 0.6), .init(0.80, 0.95), .init(1, 0.75),
+    ]
+
+    // ── PAL köz sızıntısı (`useEffect`: `setInterval(…, 380)`, güç 0,6) ──
+    public static let korSizintisiMs = 380
+    public static let korSizintisiGucu: Double = 0.6
+}
