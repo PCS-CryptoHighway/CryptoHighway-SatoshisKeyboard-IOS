@@ -1,4 +1,4 @@
-337
+335
 # hedef: 250 · tarih: 2026-12-31
 # strings_doctor C20 tabanı — YETİM CÜMLE-ANAHTAR.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
@@ -44,3 +44,4 @@
 # 2026-09-10 · MANDAL: taban 341 → 339 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-11 · MANDAL: taban 339 → 338 — strings_doctor otomatik kilitledi [agac: temiz].
 # 2026-09-21 · MANDAL: taban 338 → 337 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-09-28 · MANDAL: taban 337 → 335 — strings_doctor otomatik kilitledi [agac: kirli].

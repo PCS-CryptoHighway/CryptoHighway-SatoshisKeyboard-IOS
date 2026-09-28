@@ -27,12 +27,15 @@ enum SKM3KokDurumu {
     case offline
     /// Sunucu cevap verdi, gösterilecek kayıt yok (0 oyuncu).
     case bos
+    /// Sunucu cevap verdi ama modül bu sunucuda açık değil (404: bayrak kapalı).
+    case kapali
 
     /// Tek satır durum — katalogdan (`sk.m3.durum.*`, EN + TR).
     var metin: String {
         switch self {
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .bos:     return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
+        case .kapali:  return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
         }
     }
 }
