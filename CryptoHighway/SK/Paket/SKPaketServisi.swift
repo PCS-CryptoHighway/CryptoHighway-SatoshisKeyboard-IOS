@@ -28,6 +28,9 @@
 //  bakiye yetmiyor · 409 BUYBACK_CLOSED → geri alım kapandı · ağ →
 //  ulaşılamadı. Hiçbiri "açıldı" demez.
 //
+//  Alan adları ve birimler S2-c sözleşme tablosuyla eşlendi
+//  (`Server-m2-paket/DURUM.md` › "Sözleşme tablosu" @ b5e1a5ed).
+//
 //  ⚠ Sunucuda HENÜZ YAZILMAMIŞ alanlar (S2-c) bilerek opsiyoneldir
 //    (`ios_sozlesme_guard`: zorunlu alan sunucuda geçmiyorsa decode tümden
 //    düşer). Alan gelmezse ekran o parçayı çizmez; uydurmaz.
@@ -96,22 +99,24 @@ struct SKPaketDTO: Decodable, Equatable, Hashable, Identifiable {
     let blurb: String
     let price: SKPaketFiyatDTO
     let chainFee: SKPaketFiyatDTO?
+    /// Açılış anındaki geri alım tutarı, her para için (sunucu hesaplar).
+    let buyback: SKPaketFiyatDTO?
     let odds: [SKPaketOranDTO]
 
     /// Sunucunun fiyat verdiği paralar — KEYS yok, fiyatı olmayan para seçilmez.
     var paralar: [SKPaketParasi] { SKPaketParasi.allCases.filter { price.deger($0) != nil } }
 }
 
+/// `balances` = `/sk/wallet` §4.5 ile aynı biçim (S2-c sözleşme tablosu
+/// @ b5e1a5ed): `{usdCents, gold, h2oCenti}`.
 struct SKPaketBakiyeDTO: Decodable, Equatable {
     let gold: Int?
     let h2oCenti: Int?
-    /// §4.3 `balances` biçimi S2-c'de kesinleşir; iki yazımı da okur.
-    let h2o: Int?
 
     func deger(_ p: SKPaketParasi) -> Int? {
         switch p {
         case .gold: return gold
-        case .h2o: return h2oCenti ?? h2o
+        case .h2o: return h2oCenti
         }
     }
 }
@@ -227,6 +232,7 @@ enum SKPaketHatasi: Error, Equatable {
             case (409, "INSUFFICIENT_H2O"): return .yetersiz(.h2o)
             case (409, "BUYBACK_CLOSED"): return .geriAlimKapali
             case (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+            case (404, "OPENING_NOT_FOUND"): return .geriAlimKapali
             case (404, _), (401, _): return .modulKapali
             default: return .ulasilamadi
             }

@@ -133,8 +133,13 @@ struct SKPaketKarti: View {
         return "\(ac) · \(para.metin(fiyat))"
     }
 
+    /// Prototip satırı: "+ chain fee 1 gold · sell-back at opening 102 gold".
+    /// Geri alım tutarı sunucunun `buyback` alanından; yoksa oran metni.
     private func ucretSatiri(_: Int) -> String {
-        let geri = AppLocale.t("sk.paket.geriAlimSatiri", value: "sell-back 85% at opening")
+        var geri = AppLocale.t("sk.paket.geriAlimSatiri", value: "sell-back 85% at opening")
+        if let tutar = paket.buyback?.deger(para) {
+            geri = AppLocale.t("sk.paket.geriAlimTutari", value: "sell-back at opening") + " " + para.metin(tutar)
+        }
         guard let ucret = paket.chainFee?.deger(para) else { return geri }
         return AppLocale.t("sk.paket.zincirUcreti", value: "+ chain fee") + " \(para.metin(ucret)) · " + geri
     }

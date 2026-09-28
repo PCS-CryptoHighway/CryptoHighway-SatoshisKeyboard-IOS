@@ -130,11 +130,12 @@ struct SKPaketSonucu: View {
     private var glif: String {
         guard acilis.reward.type == "cosmetic" else { return "scroll" }
         switch acilis.reward.kind {
+        // S2-c `reward.kind`: keycaps | animation | badge | frame | pfp
         case "keycaps": return "keyboard"
-        case "animations": return "sparkles"
-        case "badges": return "rosette"
-        case "frames": return "square.dashed"
-        case "pfp", "profile": return "person.crop.circle"
+        case "animation": return "sparkles"
+        case "badge": return "rosette"
+        case "frame": return "square.dashed"
+        case "pfp": return "person.crop.circle"
         default: return "seal"
         }
     }
