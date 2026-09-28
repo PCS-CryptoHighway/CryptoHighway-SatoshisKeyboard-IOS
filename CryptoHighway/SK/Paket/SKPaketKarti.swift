@@ -1,0 +1,142 @@
+//
+//  SKPaketKarti.swift
+//  CryptoHighway · Satoshi's Keyboard · M2 PACKS (I3-b)
+//
+//  Tek paketin kartı — prototip `screens/Packs.tsx` `PackCard` ölçüleriyle:
+//  kart p-4 · ad `font-forge text-xl` → `.kartBasligi` · blurb 12 px soluk ·
+//  para seçici 3 sütun → **2 sütun** (KEYS yok, §9 D8) · ücret satırı 10 px ·
+//  ODDS kutusu · OPEN düğmesi (tam genişlik, 2 px vurgu çerçeve).
+//
+//  ═══ DOPAMİN SINIRI (§9 D4) ═══════════════════════════════════════════════
+//  Tek eylem OPEN'dır ve onay ister (kök ekranın `confirmationDialog`u).
+//  "Bir daha aç", art arda açma, indirimli ikinci paket YOK; prototipin
+//  "OPEN GIFT PACK" düğmesi sunucuda karşılığı olmadığı için çizilmez
+//  (S2-c hediye paketi yazmıyor — yapılmamış şey görünmez).
+//
+
+import SwiftUI
+
+struct SKPaketKarti: View {
+    let paket: SKPaketDTO
+    @Binding var para: SKPaketParasi
+    /// Bu paketin son hatası (409 bakiye) — kartın altında tek satır.
+    let hata: SKPaketHatasi?
+    let acilabilir: Bool
+    let ac: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalize(12)) {
+            HStack(alignment: .top, spacing: normalize(12)) {
+                VStack(alignment: .leading, spacing: normalize(2)) {
+                    Text(paket.name)
+                        .rdlYazi(.kartBasligi)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlMetin)
+                    Text(paket.blurb)
+                        .rdlYazi(.satirMetni)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
+                }
+                Spacer(minLength: 0)
+                SKBilgiDugmesi(kimlik: "packs.currency")
+                    .frame(height: RDLOlcu.bilgiCapi)
+            }
+
+            paraSecici
+
+            if let fiyat = paket.price.deger(para) {
+                HStack(spacing: normalize(6)) {
+                    Text(ucretSatiri(fiyat))
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
+                    SKBilgiDugmesi(kimlik: "packs.buyback")
+                        .frame(height: RDLOlcu.bilgiCapi)
+                }
+            }
+
+            SKOranTablosu(oranlar: paket.odds)
+
+            acDugmesi
+
+            if let hata {
+                Text(AppLocale.t(hata.metinAnahtari, value: hata.varsayilan))
+                    .rdlYazi(.satirMetni)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlZarar)
+            }
+        }
+        .padding(RDLOlcu.kartIcBosluk)
+        .cardStyle()
+    }
+
+    private var paraSecici: some View {
+        HStack(spacing: normalize(6)) {
+            ForEach(paket.paralar, id: \.self) { p in
+                let secili = p == para
+                Button {
+                    hapticFeedback(style: .light)
+                    para = p
+                } label: {
+                    Text(paket.price.deger(p).map { p.metin($0) } ?? "")
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .skTekSatir()
+                        .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlSoluk)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: normalize(44))
+                        .background {
+                            RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi)
+                                .fill(secili ? Color.rdlVurgu.opacity(0.10) : Color.clear)
+                        }
+                        .overlay {
+                            RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi)
+                                .stroke(secili ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 1)
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(secili ? .isSelected : [])
+            }
+        }
+    }
+
+    private var acDugmesi: some View {
+        Button {
+            hapticFeedback(style: .medium)
+            ac()
+        } label: {
+            Text(acMetni)
+                .rdlYazi(.dugme)
+                .monospacedDigit()
+                .skTekSatir()
+                .foregroundStyle(acilabilir ? Color.rdlVurgu : Color.rdlSoluk)
+                .frame(maxWidth: .infinity)
+                .frame(height: normalize(44))
+                .background {
+                    RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
+                        .fill(Color.rdlVurgu.opacity(acilabilir ? 0.10 : 0))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
+                        .stroke(acilabilir ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 2)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!acilabilir)
+    }
+
+    private var acMetni: String {
+        let ac = AppLocale.t("sk.paket.ac", value: "OPEN")
+        guard let fiyat = paket.price.deger(para) else { return ac }
+        return "\(ac) · \(para.metin(fiyat))"
+    }
+
+    private func ucretSatiri(_ fiyat: Int) -> String {
+        let geri = AppLocale.t("sk.paket.geriAlimSatiri", value: "sell-back 85% at opening")
+        guard let ucret = paket.chainFee?.deger(para) else { return geri }
+        return AppLocale.t("sk.paket.zincirUcreti", value: "+ chain fee") + " \(para.metin(ucret)) · " + geri
+    }
+}

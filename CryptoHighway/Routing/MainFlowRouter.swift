@@ -145,6 +145,8 @@ final class MainFlowRouter: ObservableObject {
         case terminalCaravan
         case lfaPlay
         case quantumForge
+        /// M2 PACKS — SK açık oranlı paketler (`SKYol.skPacks`, I3-b).
+        case skPaketler
         /// GÜN DEFTERİ — bugün harcanan her hak, dört katmanda (21.7).
         case dayLedger
         /// KAYIT SALONU — düşüşlerinin dosyası, deseni ve seansı (21.8).
@@ -609,6 +611,12 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.quantumForge)
     }
 
+    /// M2 PACKS — Keyboard › Workshop › PACKS (I3-b).
+    func pushSKPaketler() {
+        triggerNavLoading()
+        activePath.append(.skPaketler)
+    }
+
     /// GÜN DEFTERİ — Profile › DAY LEDGER. İki dokunuş (UX sözleşmesi).
     func pushDayLedger() {
         triggerNavLoading()
@@ -933,6 +941,7 @@ final class MainFlowRouter: ObservableObject {
             case .newTerminal: NewTerminalView()
             case .terminalCaravan: TerminalCaravanView()
             case .quantumForge: QuantumForgeView()
+            case .skPaketler: SKPaketlerKoku()
             case .dayLedger: DayLedgerView()
             case .recordHall: RecordHallView()
             case .kazanimDolabi: KazanimDolabiView()
