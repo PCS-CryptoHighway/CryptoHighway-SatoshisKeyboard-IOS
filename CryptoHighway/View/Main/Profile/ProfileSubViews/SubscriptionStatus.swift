@@ -64,7 +64,7 @@ struct SubscriptionStatus: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(24)))
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
 
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(sub.tierName)
@@ -97,12 +97,12 @@ struct SubscriptionStatus: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                     Text(AppLocale.t("subs.foundingSupporter"))
                         .rdlYazi(.satir)
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
 
                     HStack(alignment: .top, spacing: normalizeWidth(8)) {
                         Image(systemName: "infinity")
                             .font(.system(size: normalize(13), weight: .semibold))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .shadow(color: Color.brandGold.opacity(0.4), radius: 4)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(AppLocale.t("subs.lifetime.title"))

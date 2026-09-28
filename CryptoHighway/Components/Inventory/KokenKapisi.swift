@@ -364,19 +364,19 @@ struct KokenHucresi: View {
                     // 🔴 KANIT ALTINDIR. Kazanılmamış hücreler bandın nötr
                     // dilinde (beyaz %40) durur; bu hücre YALNIZ kazanılmış
                     // satırda doğduğu için altın burada meşrudur.
-                    .foregroundStyle(Color.brandGold.opacity(0.8))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
                     .tracking(1.5)
                 Spacer(minLength: 0)
                 if kapi.acikMi {
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(7), weight: .bold))
-                        .foregroundStyle(Color.brandGold.opacity(0.55))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.55))
                 }
             }
 
             Text(govde)
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 

@@ -314,7 +314,7 @@ struct KanitRafiView: View {
         Text(KanitMetin.t("kanit.state.earned"))
             .font(KanitTip.mono(7, weight: .black, olcek: dinamikTip))
             .tracking(1)
-            .foregroundStyle(Color.brandGold)
+            .foregroundStyle(Color.rdlAltinMetin)
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(2))
             .background(Capsule().stroke(Color.brandGold.opacity(0.7), lineWidth: 1))

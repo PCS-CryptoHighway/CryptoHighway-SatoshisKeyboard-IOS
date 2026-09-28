@@ -150,7 +150,7 @@ struct OrderHubView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
                 Text(AppLocale.t("orders.convergence.title"))
-                    .foregroundStyle(Color.brandGold.opacity(0.85))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                     .rdlYazi(.bolum)
                 Spacer()
                 if let closes = convergenceCloseText(weekKey: weekKey) {

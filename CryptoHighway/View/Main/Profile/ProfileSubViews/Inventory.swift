@@ -506,7 +506,7 @@ struct Inventory: View {
                         Text("\(setGilded)/\(set.codes.count)")
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     }
-                    .foregroundStyle(Color.brandGold.opacity(0.85))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                 }
             }
 

@@ -45,7 +45,9 @@ struct TradingDisclaimerFooter: View {
                 //    3.0'ın bile altında. Bu satır "işlemler gerçek değildir"
                 //    diyen hukuki metin; sönük olması onu süse çevirir.
                 //    α=0.46 → 4.5 eşiği (kendi zemininde türetildi).
-                .foregroundStyle(Color.rdlMetin.opacity(0.46))
+                //    M1-E E1-7: açık temada aynı α 3,4:1'e düşer → adsız α
+                //    yerine rol `rdlSoluk` (her temada AA, M0 `--muted`).
+                .foregroundStyle(Color.rdlSoluk)
                 // ⚠ TEK SATIRA ZORLAMA KALDIRILDI: kare (`karne/probe/pro.png`)
                 //   metni "Price dat…" diye KIRPILMIŞ gösterdi. Yarısı görünmeyen
                 //   bir compliance cümlesi, olmayan bir cümledir — Reader'ın

@@ -114,7 +114,7 @@ struct SelectPairSheet: View {
                         LazyVStack(spacing: normalizeHeight(16)) {
                             ForEach(0..<6, id: \.self) { _ in
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(.colorBlack.opacity(0.2))
+                                    .fill(Color.rdlKart)
                                     .frame(height: normalize(56))
                                     .shimmering()
                             }

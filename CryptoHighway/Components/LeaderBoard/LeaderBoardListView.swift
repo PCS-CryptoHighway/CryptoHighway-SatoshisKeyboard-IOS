@@ -224,7 +224,7 @@ struct LeaderBoardListView: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
             .padding(.bottom, normalizeHeight(32))
             .padding(.horizontal, normalizeWidth(16))

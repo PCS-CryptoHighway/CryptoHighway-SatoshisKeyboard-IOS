@@ -137,7 +137,7 @@ struct DayLedgerView: View {
             // [K] MÜHÜRLÜ — doktrin damgası çevrilmez, TR tablosunda da EN durur.
             Text(DayLedgerMetin.t("dayLedger.mantra"))
                 .rdlYazi(.mantra)
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(DayLedgerMetin.t("dayLedger.intro"))
@@ -195,7 +195,7 @@ struct DayLedgerView: View {
 
                 Text(DayLedgerMetin.t("dayLedger.permanent.claim"))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.brandGold.opacity(0.78))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.78))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

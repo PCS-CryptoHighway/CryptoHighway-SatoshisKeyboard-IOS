@@ -111,7 +111,7 @@ struct AnteroomShortlistFilterRow: View {
                 .frame(minWidth: 44, minHeight: 44)   // hedef alanı ≥ 44pt
                 .background(
                     Capsule()
-                        .fill(secili ? Color.brandCyan.opacity(0.12) : .colorBlack.opacity(0.2))
+                        .fill(secili ? Color.brandCyan.opacity(0.12) : Color.rdlKart)
                         .overlay(
                             Capsule()
                                 .strokeBorder(secili ? Color.brandCyan.opacity(0.5) : Color.white.opacity(0.1), lineWidth: 1)

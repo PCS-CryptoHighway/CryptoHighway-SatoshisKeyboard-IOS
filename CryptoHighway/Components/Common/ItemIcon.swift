@@ -38,7 +38,7 @@ struct ItemIcon: View {
                 if gilded {
                     Image(systemName: "star.fill")
                         .font(.system(size: normalize(9), weight: .black))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .shadow(color: .black.opacity(0.9), radius: 1)
                         .offset(x: -normalize(2), y: normalize(2))
                         .allowsHitTesting(false)

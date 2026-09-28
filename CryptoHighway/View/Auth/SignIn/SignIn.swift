@@ -242,7 +242,7 @@ extension SignIn {
                     Image("fish")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .frame(
                             width: normalizeWidth(16),
                             height: normalizeWidth(16)

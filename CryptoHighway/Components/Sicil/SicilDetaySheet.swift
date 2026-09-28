@@ -188,11 +188,11 @@ struct SicilDetaySheet: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text(SicilMetin.t("sicil.gild.title"))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
 
                 Text(SicilMetin.tf("sicil.gild.count", satir.zincirSayaci))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color.brandGold.opacity(0.8))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
             }
 
             Text(SicilMetin.t("sicil.gild.rule"))

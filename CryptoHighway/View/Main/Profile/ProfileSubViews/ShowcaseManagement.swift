@@ -66,9 +66,9 @@ struct ShowcaseManagement: View {
                     HStack(spacing: 6) {
                         Image(systemName: "star.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                         Text("SHOWCASE")
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.bolum)
                     }
                     .padding(.top, normalizeHeight(12))
@@ -91,7 +91,7 @@ struct ShowcaseManagement: View {
                              ? "\(showcaseVM.selectedItemIds.count) / \(tavan)"
                              : ZeroLaw.toTarget(tavan))
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(4))
                             .brandChipBackground(accent: Color.brandGold)
@@ -317,11 +317,11 @@ struct ShowcaseManagement: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: normalize(14), weight: .semibold))
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(AppLocale.t("cosmetic.receipt.title"))
-                        .foregroundStyle(Color.brandGold.opacity(0.9))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.9))
                         .rdlYazi(.bolum)
                     Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan)))
                         .font(.inter(normalize(11), weight: .medium))

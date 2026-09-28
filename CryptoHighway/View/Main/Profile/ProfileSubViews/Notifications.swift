@@ -175,7 +175,7 @@ struct Notifications: View {
                             cornerRadius: normalize(16)
                         )
                         .foregroundStyle(
-                            .colorBlack.opacity(0.2)
+                            Color.rdlKart
                         )
                     }
                     .padding(.top, normalizeHeight(12))

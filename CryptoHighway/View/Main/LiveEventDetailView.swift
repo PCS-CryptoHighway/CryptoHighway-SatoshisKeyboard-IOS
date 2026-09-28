@@ -316,7 +316,7 @@ struct LiveEventDetailView: View {
                             // GEREK-0084 · ödül miktarı tam (FACT-4).
                             Text("+\(TrueScale.exact(gold)) Gold")
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                                .foregroundStyle(Color.brandGold)
+                                .foregroundStyle(Color.rdlAltinMetin)
                         }
                     }
                     .padding(.horizontal, normalizeWidth(12))

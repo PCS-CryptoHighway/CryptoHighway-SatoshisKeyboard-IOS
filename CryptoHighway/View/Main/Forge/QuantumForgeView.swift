@@ -672,10 +672,10 @@ struct QuantumForgeView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "circle.fill")
                         .font(.system(size: 8))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                     Text(preview.formattedGoldCost)
                         .font(.inter(normalize(12), weight: .bold))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                 }
             }
             .padding(normalizeWidth(12))
@@ -876,7 +876,7 @@ struct QuantumForgeView: View {
                                 if vm.hasEqualLevelBonus {
                                     Text(AppLocale.t("forge.equalLevelBonus"))
                                         .font(.inter(normalize(10), weight: .black))
-                                        .foregroundStyle(Color.brandGold)
+                                        .foregroundStyle(Color.rdlAltinMetin)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
                                         .brandChipBackground(accent: Color.brandGold)
@@ -939,7 +939,7 @@ struct QuantumForgeView: View {
                     .padding(normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(.colorBlack.opacity(0.2))
+                            .fill(Color.rdlKart)
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .stroke(
@@ -1338,7 +1338,7 @@ struct QuantumForgeView: View {
                                             // Equal-level → +50% bonus chip
                                             Text("+50%")
                                                 .font(.inter(normalize(10), weight: .black))
-                                                .foregroundStyle(Color.brandGold)
+                                                .foregroundStyle(Color.rdlAltinMetin)
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 2)
                                                 .brandChipBackground(accent: Color.brandGold)

@@ -89,11 +89,11 @@ struct LeaderBoard: View {
                     HStack(spacing: 6) {
                         Image(systemName: "trophy.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .shadow(color: Color.brandGold.glowShadow(), radius: hallIn ? normalize(7) : 0)
                         Text(AppLocale.t("leaderboard.hallOfFame"))
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .tracking(hallIn ? 2.5 : 1.2)
                     }
                     .padding(.top, normalizeHeight(8))

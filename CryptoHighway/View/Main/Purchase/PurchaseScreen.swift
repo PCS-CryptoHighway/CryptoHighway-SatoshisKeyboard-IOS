@@ -1835,7 +1835,7 @@ private struct GoldContent: View {
             // (animasyon yok — 120Hz bütçe dostu). Mono HUD dili + tek mesaj.
             VStack(spacing: normalizeHeight(6)) {
                 Text(AppLocale.t("purchase.goldRail.title"))
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .rdlYazi(.bolum)
 
                 Text(AppLocale.t("purchase.goldRail.subtitle"))
@@ -2131,7 +2131,7 @@ private struct GoldTierRow: View {
                         .foregroundStyle(Color.rdlMetin)
                     Text(amount)
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(Color.brandGold.opacity(0.7))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.7))
                     // P3 değer çıpası — deterministik forge karşılığı.
                     if let coversLine {
                         Text(coversLine)
@@ -2150,7 +2150,7 @@ private struct GoldTierRow: View {
                     if justBought {
                         Text("+\(amount)")
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }

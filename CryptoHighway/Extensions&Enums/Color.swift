@@ -180,6 +180,19 @@ extension Color {
     /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —
     /// ama KÖR: tema değişince altın değişmez, mürekkebi de değişmez.
     static let inkOnGold = Color(hex: "020E14")
+    /// ALTIN METİN (M1-E E1-7): `brandGold` YAZI ya da GLİF olarak — dolgu
+    /// değil. Ölçüldü: Simple'da açık kart üstünde altın başlık **3,73:1**
+    /// (`karne/m1e/kontrast.tsv`, PurchaseScreen). Altın DOLGU kimliktir ve
+    /// temaya bağlanmaz (mürekkebi `inkOnGold`); altın YAZI ise bir metin
+    /// rolüdür ve zeminini okumak zorundadır. Koyu temalarda bugünkü
+    /// `brandGold` (Pro piksel 0); açık temalarda M0'ın amber kuralı
+    /// (`ch-sk-m0.html` simple/focus `--amber: #4a4a4a` — renkli vurgu koyu
+    /// griye iner, gövde metninden bir kademe ayrı kalır) = `palet.amber`.
+    /// KARAR dayanağı (KARAR 16): SM › Full Web Design Project Walkthrough
+    /// (2026)/02-ALTYAZI.md:483 "Design — a lot of it's about CONSISTENCY".
+    static var rdlAltinMetin: Color {
+        TemaYonetici.ortak.etkinTema.acik ? Color(hex: TemaYonetici.palet.amber) : brandGold
+    }
     //
     // `brandAmberBright` — 15 çağrı; brandAmber'ın gradyanlardaki PARLAK EŞİ
     // (CaravanSection gold gradyanı, StreakBadge t2 — kodun kendi yorumu

@@ -195,14 +195,14 @@ struct TallySeridi: View {
                     .frame(width: normalize(8), height: normalize(8))
                 Text(TallyMetin.t("tally.knot.mark.drawn"))
                     .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
-                    .foregroundStyle(Color.brandGold.opacity(0.85))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
             case .bekliyor:
                 Circle()
                     .stroke(Color.brandGold, lineWidth: 1.5)
                     .frame(width: normalize(8), height: normalize(8))
                 Text(TallyMetin.t("tally.knot.mark.waiting"))
                     .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
-                    .foregroundStyle(Color.brandGold.opacity(0.85))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
             case .kilitli:
                 kilitliEtiket(dugum.esik)
             }
@@ -242,7 +242,7 @@ struct TallySeridi: View {
                      ? TallyMetin.t("tally.pending.one")
                      : TallyMetin.tf("tally.pending.many", bekleyenler.count))
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
 
                 ForEach(bekleyenler) { dugum in
                     bekleyenKarti(dugum)
@@ -256,12 +256,12 @@ struct TallySeridi: View {
         HStack(alignment: .center, spacing: normalizeWidth(8)) {
             Image(systemName: TallySigilleri.glif(dugum.sigilId))
                 .font(.glifOlcekli(normalize(14), relativeTo: .footnote, weight: .bold))
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(TallyMetin.sigilAdi(dugum.sigilId))
                     .rdlYazi(.ad)
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                 Text(TallyMetin.sigilLore(dugum.sigilId))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
                     .foregroundStyle(Color.rdlMetin.opacity(0.7))
@@ -413,10 +413,10 @@ struct TallySeridi: View {
         HStack(spacing: normalizeWidth(6)) {
             Image(systemName: TallySigilleri.glif(kayit.sigilId))
                 .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
             Text(TallyMetin.sigilAdi(kayit.sigilId))
                 .rdlYazi(.ad)
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))

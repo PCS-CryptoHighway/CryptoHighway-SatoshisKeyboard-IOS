@@ -56,7 +56,7 @@ struct WhatRemainsSerit: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(WhatRemainsMetin.t("whatRemains.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
 
             if durum == nil {
                 // Okuma düşmüşse SEBEBİ söylenir; "hiç basamak yok" DENMEZ.
@@ -100,7 +100,7 @@ struct WhatRemainsSerit: View {
                     // FACT SAYI KISALTILMAZ — sunucunun dizesi olduğu gibi.
                     Text(verbatim: s.deger)
                         .font(.monoOlcekli(normalize(12), relativeTo: .caption, weight: .black))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(WhatRemainsMetin.tf("whatRemains.a11y.counter." + s.kod, s.deger))
@@ -161,7 +161,7 @@ struct WhatRemainsSerit: View {
             if toplandi {
                 Text(WhatRemainsMetin.t("whatRemains.state.taken"))
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.brandGold.opacity(0.7))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.7))
             } else if !ulasildi {
                 Text(WhatRemainsMetin.t("whatRemains.state.locked"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))

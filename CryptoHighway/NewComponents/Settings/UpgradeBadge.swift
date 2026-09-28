@@ -78,12 +78,16 @@ struct UpgradeBadge: View {
                 // GÖRMEZ (plan F3.3). Dil `.environment(\.locale)` ile
                 // uygulanıyor ve ona YALNIZ `LocalizedStringKey` cevap verir.
                 // Kanonik desen: `QuestStripView:38`.
+                // M1-E E1-7 — ölçüldü: Simple'da bu kartın yazısı 2,69:1
+                // (`karne/m1e/kontrast.tsv`; başlık kör beyaz, gövde kör
+                // #8E8E8E, kart artık açık). Rol: başlık `rdlMetin`, gövde
+                // `rdlSolukIkincil` — Pro'da aynı asset (piksel 0).
                 Text(LocalizedStringKey("settings.upgrade.title"))
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(LocalizedStringKey("settings.upgrade.body"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
 
             Spacer()
@@ -160,9 +164,11 @@ struct UpgradeBadge: View {
                 //   Artık 28pt çember + 8pt dokunma payı.
                 Image(systemName: "xmark")
                     .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    // M1-E E1-7 — kapatma çipi: zemin `rdlGirdi` (Pro'da
+                    //   aynı `colorSurfaceDark`, piksel 0), glif `rdlMetin`.
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(width: normalizeWidth(28), height: normalizeWidth(28))
-                    .background(Color.colorSurfaceDark)
+                    .background(Color.rdlGirdi)
                     .clipShape(Circle())
                     .overlay(Circle().stroke(Color.rdlDerinlik, lineWidth: 2))
                     // ⚠ GÖRSEL ÇEMBER 28pt KALIR, DOKUNULABİLİR ALAN 44pt OLUR.

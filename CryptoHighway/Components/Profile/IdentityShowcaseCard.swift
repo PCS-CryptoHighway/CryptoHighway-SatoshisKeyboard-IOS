@@ -130,7 +130,7 @@ struct IdentityShowcaseCard: View {
                     } else {
                         Image(systemName: "text.quote")
                             .font(.system(size: normalize(20), weight: .black))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .frame(width: normalize(44), height: normalize(44))
                     }
 
@@ -195,7 +195,7 @@ struct IdentityShowcaseCard: View {
                         // yerine hedefe bakan biçim; kazanım sayacı sıfır
                         // basmaz, hedef görünür kalır.
                         Text("MANTRAS EARNED \(earnedMantraCount > 0 ? "\(earnedMantraCount)/\(MantraVault.earnable.count)" : ZeroLaw.toTarget(MantraVault.earnable.count))")
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.mantra)
 
                         // Ryu Etkisi — kuşanılan doktrinin kalıcı felsefe sesi

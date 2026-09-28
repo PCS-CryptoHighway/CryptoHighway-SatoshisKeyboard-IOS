@@ -342,10 +342,10 @@ struct RecordHallView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(RecordHallMetin.t("recordhall.lesson.header"))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                 Text(RecordHallMetin.tf("recordhall.lesson.takenOn", onAttempt))
                     .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.brandGold.opacity(0.7))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.7))
                 Text(RecordHallMetin.t("recordhall.lesson.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
                     .foregroundStyle(Color.rdlMetin.opacity(0.55))

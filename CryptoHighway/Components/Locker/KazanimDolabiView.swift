@@ -124,7 +124,7 @@ struct KazanimDolabiView: View {
             // Sayaç YALNIZ kanıtı sayar — satın alınan aynı paydaya girmez.
             Text(LockerMetin.tf("locker.counter", sayac.kazanilmis, sayac.toplam))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
 
             Text(LockerMetin.t("locker.subtitle"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))

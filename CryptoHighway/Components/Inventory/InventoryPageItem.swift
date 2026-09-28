@@ -114,7 +114,7 @@ struct InventoryPageItem: View {
                             Text("\(m)")
                                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         }
-                        .foregroundStyle(Color.brandGold.opacity(0.85))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                     }
                 }
 

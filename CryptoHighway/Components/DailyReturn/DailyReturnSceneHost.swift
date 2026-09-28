@@ -375,7 +375,7 @@ struct DailyReturnSceneView: View {
                     .accessibilityLabel(ZeroLaw.daysVoice(cur, noun: AppLocale.t("a11y.noun.dayReturnStreak")))
 
                 Text(best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.unmarked)")
-                    .foregroundStyle(Color.brandGold.opacity(0.8))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
                     .rdlYazi(.bolum)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -415,14 +415,14 @@ struct DailyReturnSceneView: View {
                         // TR karşılığı yoktur ve olsaydı para dilini bölerdi.
                         Text("+\(slot.gold) GOLD")
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .contentTransition(.numericText())
                     }
                 } else {
                     // i18n:[K] — yukarıdaki mührün ikizi (büyük punto varyantı).
                     Text("+\(slot.gold) GOLD")
                         .font(.system(size: normalize(24), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .contentTransition(.numericText())
                 }
             }
@@ -500,7 +500,7 @@ struct DailyReturnSceneView: View {
             TimelineView(.countdown(secondsLeft: vm.secondsUntilNextClaim())) { context in
                 Text(vm.countdownText(now: context.date))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .tracking(1.5)
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))

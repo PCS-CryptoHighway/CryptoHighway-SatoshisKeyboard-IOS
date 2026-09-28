@@ -36,13 +36,16 @@ struct UserCard: View {
                 }
                 // FIX (audit MEDIUM): koşulsuz "check-badge" (verified rozeti) kaldırıldı —
                 // gerçek doğrulama sistemi yok; her kullanıcıya verified göstermek yanıltıcı.
+                // M1-E E1-7 — Settings profil kartı: kart `rdlKart` (Pro'da
+                // aynı siyah α0,2), ad `rdlMetin`, kullanıcı adı `rdlSoluk`
+                // (kör beyaz α0,4 Simple'da kart üstünde görünmüyordu).
                 Text(name)
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text("@\(username.replacingOccurrences(of: "@", with: ""))")
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSoluk)
             }
 
             Spacer()
@@ -51,7 +54,7 @@ struct UserCard: View {
         }
         .padding(.vertical, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
-        .background(.colorBlack.opacity(0.2))
+        .background(Color.rdlKart)
         .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
         // Sol kenar doktrin barı — kuşanma varsa; girişte dikey büyür + hafif accent aura.
         .overlay(alignment: .leading) {

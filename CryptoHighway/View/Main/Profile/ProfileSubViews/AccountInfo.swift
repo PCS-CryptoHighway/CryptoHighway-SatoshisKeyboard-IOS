@@ -187,7 +187,7 @@ struct AccountInfo: View {
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .foregroundStyle(.colorBlack.opacity(0.2))
+                        .foregroundStyle(Color.rdlKart)
                 )
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))

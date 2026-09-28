@@ -28,9 +28,9 @@ struct UserStats: View {
                     HStack(spacing: 6) {
                         Image(systemName: "chart.bar.xaxis")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                         Text("STATISTICS")
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.bolum)
                     }
                     .padding(.top, normalizeHeight(12))
@@ -133,13 +133,13 @@ struct UserStats: View {
                         .frame(width: normalize(36), height: normalize(36))
                     Image(systemName: "trophy.fill")
                         .font(.system(size: normalize(16), weight: .bold))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .shadow(color: Color.brandGold.opacity(0.5), radius: 4)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("ALL-TIME")
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .rdlYazi(.satir)
                     Text(AppLocale.t("stats.careerBest"))
                         .font(.inter(normalize(14), weight: .bold))
@@ -185,7 +185,7 @@ struct UserStats: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .frame(height: normalize(34), alignment: .trailing)
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .shadow(color: Color.brandGold.glowShadow(), radius: 4)
                 }
             }

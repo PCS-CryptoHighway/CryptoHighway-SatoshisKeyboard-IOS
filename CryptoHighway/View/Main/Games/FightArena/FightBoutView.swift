@@ -227,7 +227,7 @@ struct FightBoutView: View {
             switch judgment {
             case .perfect:
                 Text("PERFECT")
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
             case .hit:
                 Text("HIT")
                     .foregroundStyle(Color.brandCyan)
@@ -481,7 +481,7 @@ struct FightBoutView: View {
                     // i18n:[K] — "+N GOLD" kanonik birim etiketi, nesir değil.
                     Text("+\(result.rewardGold) GOLD")
                         .font(.system(size: normalize(20), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .tracking(1.5)
                     if result.rewardPercent < 100, let slot = result.rewardSlot {
                         Text(String(format: AppLocale.t("fight.bout.slotYield"), slot, result.rewardPercent))

@@ -341,7 +341,7 @@ struct DojoGateView: View {
                                 .foregroundStyle(bandColor(kusak.ad))
                             Text("\(kusak.altin)g")
                                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                                .foregroundStyle(Color.brandGold.opacity(0.8))
+                                .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(8))

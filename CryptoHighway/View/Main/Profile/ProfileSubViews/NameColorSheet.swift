@@ -170,7 +170,7 @@ struct NameColorSheet: View {
                             HStack(spacing: normalizeWidth(6)) {
                                 Image(systemName: "checkmark.seal.fill")
                                     .font(.system(size: normalize(12), weight: .semibold))
-                                    .foregroundStyle(Color.brandGold)
+                                    .foregroundStyle(Color.rdlAltinMetin)
                                 Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan)))
                                     .font(.inter(normalize(11), weight: .medium))
                                     .foregroundStyle(.colorTextDark.opacity(0.75))

@@ -199,7 +199,7 @@ struct HighWaterHall: View {
             // çözücü EN yedeğe düşer.
             Text(ParallelLanesMetin.t("highwater.mantra"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.brandGold.opacity(0.85))
+                .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(ParallelLanesMetin.t("highwater.mantra.earnedby"))

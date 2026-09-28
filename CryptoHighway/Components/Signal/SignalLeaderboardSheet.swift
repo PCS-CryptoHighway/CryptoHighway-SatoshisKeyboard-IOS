@@ -94,7 +94,7 @@ struct SignalLeaderboardSheet: View {
         }
         .padding(normalizeWidth(4))
         .background(
-            Capsule().fill(.colorBlack.opacity(0.2))
+            Capsule().fill(Color.rdlKart)
         )
     }
 
@@ -142,7 +142,7 @@ struct SignalLeaderboardSheet: View {
                     }
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .foregroundStyle(.colorBlack.opacity(0.2))
+                            .foregroundStyle(Color.rdlKart)
                     )
                     .padding(.horizontal, normalizeWidth(16))
                 }

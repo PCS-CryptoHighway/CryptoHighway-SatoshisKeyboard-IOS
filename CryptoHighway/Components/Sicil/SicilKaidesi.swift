@@ -126,7 +126,7 @@ struct SicilKaidesi: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "circle.dashed")
                     .font(.system(size: normalize(14), weight: .semibold))
-                    .foregroundStyle(Color.brandGold.opacity(0.75))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.75))
 
                 Text(SicilMetin.t(hat.bosBaslikKey))
                     .rdlYazi(.bolum)
@@ -212,7 +212,7 @@ struct SicilKaidesi: View {
                 if let etiket = satir.kaynakEtiketi {
                     Text(etiket)
                         .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                        .foregroundStyle(Color.brandGold.opacity(0.85))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                         .lineLimit(1)
                 }
             }
@@ -222,7 +222,7 @@ struct SicilKaidesi: View {
             if satir.yaldizli {
                 Text(SicilMetin.t("sicil.gild.title"))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
                     .background(

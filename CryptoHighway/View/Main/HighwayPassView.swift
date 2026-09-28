@@ -126,9 +126,9 @@ struct HighwayPassView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "flag.checkered")
                         .font(.system(size: normalize(12), weight: .bold))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                     Text(AppLocale.t("pass.title"))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .rdlYazi(.bolum)
                 }
 
@@ -177,7 +177,7 @@ struct HighwayPassView: View {
                 // rakam değil ileri bakan dil; hedef HXP korunur.
                 Text(progress.tier > 0 ? "TIER \(progress.tier)" : AppLocale.t("pass.tier.approaching"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer()
@@ -757,13 +757,13 @@ struct HighwayPassView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: normalize(10), weight: .bold))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                     // Görsel tur 2026-08 (tur 3) — mono eyebrow'lar EN-kanonik
                     // ("HIGHWAY PASS" ile aynı konvansiyon); TR cihazda "HXP KAZAN"
                     // basıp eyebrow dilini bölüyordu → verbatim EN. Satır İÇERİKLERİ
                     // (Günlük giriş vb.) lokalize kalır.
                     Text(AppLocale.t("pass.earnHxp"))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .rdlYazi(.bolum)
                     Spacer()
                     // 2× ROZETİ — sunucu bayrağı. `xp` değerleri zaten 2×
@@ -783,7 +783,7 @@ struct HighwayPassView: View {
                         HStack(spacing: normalizeWidth(8)) {
                             Image(systemName: source.icon)
                                 .font(.system(size: normalize(12), weight: .semibold))
-                                .foregroundStyle(Color.brandGold.opacity(source.kota.dolu ? 0.35 : 0.8))
+                                .foregroundStyle(Color.rdlAltinMetin.opacity(source.kota.dolu ? 0.35 : 0.8))
                                 .frame(width: normalize(18))
                             Text(source.name)
                                 .font(.inter(normalize(11), weight: .medium))
