@@ -60,15 +60,13 @@ struct SKM3KokIskeleti: View {
     /// Kaydırma bağlamı KÖKÜN kendisindedir (`ScrollView { SKM3KokIskeleti }`),
     /// `kaydirma_baglami_guard` itilen hedefi dosyasında ölçer; I4-A/B/C/D
     /// iskeletin yerine ekranı koyunca bağlam yerinde kalır.
+    /// Kart = `SKYuzeyKarti` (M1-E E-1, iki katman kuralı): başlık + ⓘ
+    /// sarmalayıcının; gövde yalnız tek satır durum — nesir yok.
     private var icerik: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                SKYuzeyEtiketi(metin: baslik, dilAnahtari: dilAnahtari, bilgi: bilgi)
+            SKYuzeyKarti(baslik: baslik, dilAnahtari: dilAnahtari, bilgi: bilgi) {
                 SKYuzeyDurumu(metin: durum.metin)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(RDLOlcu.kartIcBosluk)
-            .cardStyle()
         }
         .padding(normalize(12))
         .padding(.bottom, AltSeritAcikligi.pay)
