@@ -27,6 +27,12 @@ private enum Topic: String, Codable {
     /// ⚠ Sunucu bu topic'e abone OLMAYANA kare göndermez — sıralama ekranını
     /// açmamış oyuncu için ağ trafiği YOKTUR.
     case leaderboard
+    /// M3 (I4-K · `M3-MIMARI-NOTU` §4.3): SK yüzeylerinin TEK konusu. Alt
+    /// türler `sk:arcade · sk:event · sk:token · sk:manip · sk:flow ·
+    /// sk:cutoff · sk:legend · sk:vote`; gizli veri taşımaz, ekran servisi
+    /// alt türü süzer ve REST'ten yeniden okur. Sunucu tarafını S4-A açar —
+    /// o güne dek bu konuya ABONE OLUNMAZ (`ws_sozlugu_guard` Y4).
+    case sk
 }
 
 /// leaderboard:update { type, payload: { kind, userId, scoredAt } }

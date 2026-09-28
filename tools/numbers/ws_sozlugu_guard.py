@@ -14,6 +14,12 @@ adlandırsa iOS sessizce sağır kalırdı — PnL/equity akışı da dahil (par
       `wssOnline.ts` `subscriptions?: Set<'…' | '…'>` birliğinde var.
   Y2  VAKUM: sunucu birliği < 4 ya da iOS enum'u < 3 case → ölçüm yok.
   Y3  `enum Topic: String` bulunamazsa → VAKUM (yeniden adlandırma sessiz kalamaz).
+  Y4  BEKLEYEN KONU (dar, gerekçeli, KENDİLİĞİNDEN KAPANAN istisna — 2026-09-28,
+      M3 I4-K): sözleşmesi yazılmış ama sunucu tarafı henüz birleşmemiş konu
+      iOS enum'unda durabilir, ANCAK (a) iOS'ta hiçbir yerde abone olunmaz
+      (`.konu` bir `topics:` dizisine girmez) — girerse abonelik sessizce
+      atlanır, KIRMIZI; (b) sunucu konuyu tanıdığı gün istisna BAYAT sayılır
+      ve KIRMIZI yanar: satır BEKLEYEN'den silinir, Y1 kuralı geri döner.
 Yorumlar sökülerek ölçülür.
 """
 import os
@@ -24,6 +30,12 @@ IOS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 RT = os.path.join(IOS, "CryptoHighway", "Service", "RealTime", "RealTimeService.swift")
 SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
           os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer")]
+
+
+# konu → (sahibi, gerekçe). Sunucu tanıyınca Y4b bu satırı sildirir.
+BEKLEYEN = {
+    "sk": "S4-A (Server `sk-m3-arcade`) `wssOnline.ts` 'sk' konusunu açar — M3-MIMARI-NOTU §4.3",
+}
 
 
 def yorumsuz(s):
@@ -62,14 +74,30 @@ def main() -> int:
     ios = set(re.findall(r"^\s*case\s+(\w+)", m.group(1), flags=re.M))
     if len(ios) < 3:
         print("🔴 VAKUM: iOS Topic enum'u %d case (≥3 beklenir)" % len(ios)); return 1
-    eksik = sorted(ios - birlik)
+    bayat = sorted(k for k in BEKLEYEN if k in birlik)
+    if bayat:
+        print("🔴 WS SÖZLÜĞÜ Y4b: bekleyen istisna BAYAT — sunucu artık tanıyor: %s → BEKLEYEN'den sil" % " ".join(bayat))
+        return 1
+    abone = []
+    for k in sorted(set(BEKLEYEN) & ios):
+        if re.search(r"topics:\s*\[[^\]]*\.%s\b" % re.escape(k), s):
+            abone.append(k)
+    if abone:
+        print("🔴 WS SÖZLÜĞÜ Y4a: sunucusu olmayan bekleyen konuya ABONE olunuyor (sessizce atlanır): %s" % " ".join(abone))
+        return 1
+    bekleyen = sorted(set(BEKLEYEN) & ios - birlik)
+    for k in bekleyen:
+        print("   ⚠ Y4 bekleyen konu `%s` — abone olunmuyor; %s" % (k, BEKLEYEN[k]))
+    eksik = sorted(ios - birlik - set(BEKLEYEN))
     if eksik:
         print("🔴 WS SÖZLÜĞÜ: iOS'un abone olduğu %d konu sunucuda YOK — abonelik sessizce atlanır: %s" % (len(eksik), " ".join(eksik)))
         for e in eksik:
             print("   ✕ Y1 `%s` sunucu birliğinde yok (%s)" % (e, sorted(birlik)))
         return 1
-    print("✅ WS SÖZLÜĞÜ — iOS %d konu ⊆ sunucu %d konu (%s) · kök %s"
-          % (len(ios), len(birlik), " ".join(sorted(ios)), os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(w))))))
+    print("✅ WS SÖZLÜĞÜ — iOS %d konu ⊆ sunucu %d konu (%s)%s · kök %s"
+          % (len(ios - set(bekleyen)), len(birlik), " ".join(sorted(ios - set(bekleyen))),
+             (" + %d bekleyen (%s)" % (len(bekleyen), " ".join(bekleyen))) if bekleyen else "",
+             os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(w))))))
     return 0
 
 
