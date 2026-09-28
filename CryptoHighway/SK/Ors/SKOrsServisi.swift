@@ -1,0 +1,375 @@
+//
+//  SKOrsServisi.swift
+//  CryptoHighway · Satoshi's Keyboard · Quantum Reforge klavye motoru (M2 · I3-a)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Tek örsün (h.29: tek ekran, iki motor, ortak zar) SK motorunun sunucu
+//  köprüsü. CH motoru (`/refinement/*`) BURAYA girmez; bu dosya yalnız
+//  klavye ve Master'ı taşır. Sözleşme `M2-MIMARI-NOTU.md` §4.2 (Server S2-b
+//  `sk-forge`, bayrak `SK_FORGE_ENABLED`):
+//
+//    GET  /sk/forge/items                    → klavyeler · Master'lar · kit · aktif tohum hash'i
+//    GET  /sk/forge/preview/:id?boost&copy   → adım · bedel · şans · engel
+//    POST /sk/forge/strike                   → {strikeId, keyboardId, boost, copy}
+//    GET  /sk/forge/log                      → son vuruşlar (atış dahil)
+//    GET  /sk/forge/seeds                    → açığa çıkmış tohumlar + aktif hash
+//    POST /sk/forge/client-seed              → oyuncu tohumu (eski tohum açığa çıkar)
+//
+//  ═══ HER ŞEY GERÇEK ═══════════════════════════════════════════════════════
+//  Adres yoksa OFFLINE; oturum yoksa, bayrak kapalıysa (404) ya da hesap
+//  bağlı değilse (409 ACCOUNT_REQUIRED) liste BOŞ ve nedeni tek satır. Örnek
+//  klavye, örnek atış, örnek tohum YOK.
+//
+//  ═══ ZARIN DOĞRULUĞU BURADA SORULMAZ ══════════════════════════════════════
+//  DTO'larda "verified / valid" gibi bir sunucu kararı alanı YOKTUR ve
+//  eklenmez (`sk_adalet_guard`): Verify, açığa çıkmış tohumla istemcide
+//  `SKZar.atisDogru` ile hesaplanır (`SKAdaletKarti`). Sunucunun "doğru"
+//  demesine güvenen bir kanıt kanıt değildir (not §9 D5).
+//
+//  ═══ İDEMPOTENT VURUŞ ═════════════════════════════════════════════════════
+//  `strikeId` istemcide üretilir. Cevap gelmeden ağ düşerse aynı vuruş AYNI
+//  kimlikle yeniden gider (sunucu aynı cevabı döner) — ikinci bedel kesilmez.
+//  Kimlik yalnız bir cevap (başarı/başarısızlık/sunucu reddi) gelince düşer.
+//
+
+import Combine
+import FirebaseAuth
+import Foundation
+import Observation
+
+// MARK: - Sözleşme (DTO)
+
+/// Sunucunun kademe yazımı: Prisma `SkTier` (`ANCIENT_LEGENDARY`) ya da
+/// saf kuralın `Tier`ı (`ancient-legendary`). İkisi de aynı kademeye çözülür.
+enum SKOrsKademe {
+    static func coz(_ ham: String) -> SKKademe? {
+        let k = ham.lowercased().replacingOccurrences(of: "_", with: "-")
+        return SKKademe(rawValue: k)
+    }
+}
+
+struct SKOrsNesneDTO: Decodable, Equatable, Identifiable {
+    let id: String
+    /// `KEYBOARD` · `MASTER`
+    let kind: String
+    let tier: String
+    let plus: Int
+    let serial: Int
+    let season: Int?
+    let equipped: Bool?
+    /// Trial klavye: süre sonu (sunucu saati). Trial klavye reforge edilmez.
+    let trialEndsAt: String?
+    /// `ACTIVE` · `EMBER`
+    let status: String?
+
+    var master: Bool { kind.uppercased() == "MASTER" }
+    var kademe: SKKademe? { SKOrsKademe.coz(tier) }
+    var nesne: SKForgeNesne? { kademe.map { SKForgeNesne(kademe: $0, arti: plus) } }
+    var trial: Bool { trialEndsAt != nil || status?.uppercased() == "EMBER" }
+}
+
+struct SKOrsKitDTO: Decodable, Equatable {
+    let copy: Int
+    let boost: Int
+}
+
+struct SKOrsAktifTohumDTO: Decodable, Equatable {
+    let hash: String
+    let nonceCount: Int?
+    let rotateAt: Int?
+}
+
+struct SKOrsEsyalarDTO: Decodable, Equatable {
+    let keyboards: [SKOrsNesneDTO]
+    let masters: [SKOrsNesneDTO]
+    let scrolls: SKOrsKitDTO
+    let seed: SKOrsAktifTohumDTO
+    let clientSeed: String
+}
+
+/// Bedel: gold tam · `usd` **sent** (`SkSanalDolar`) · `keys` en küçük birim.
+struct SKOrsBedelDTO: Decodable, Equatable {
+    let gold: Int
+    let usd: Int
+    let keys: Int?
+}
+
+struct SKOrsAdimDTO: Decodable, Equatable {
+    /// `level` · `transform` · `max`
+    let type: String
+    let index: Int?
+}
+
+struct SKOrsOnizlemeDTO: Decodable, Equatable {
+    let step: SKOrsAdimDTO
+    let cost: SKOrsBedelDTO
+    let chanceBps: Int
+    /// Sunucunun engel KODU (cümlesi değil): `MASTER_MISSING` · `MASTER_LEVEL`
+    /// · `MASTER_TIER` · `KEYS_REQUIRED` · `NO_COPY_SCROLL` · `TRIAL` · `MAX`.
+    let blocker: String?
+    let masterOk: Bool?
+}
+
+/// Bir atış — doğrulamanın ham girdisi. Tohum açığa çıktıysa `serverSeed` dolu.
+struct SKOrsAtisDTO: Decodable, Equatable {
+    let nonce: Int
+    let clientSeed: String
+    let bps: Int
+    let seedHash: String
+    let serverSeed: String?
+}
+
+struct SKOrsDefterSatiriDTO: Decodable, Equatable, Identifiable {
+    /// = `strikeId`
+    let id: String
+    let keyboardId: String
+    let kind: String?
+    let fromTier: String
+    let fromPlus: Int
+    let toTier: String
+    let toPlus: Int
+    let boost: Bool
+    let copy: Bool
+    let cost: SKOrsBedelDTO
+    let chanceBps: Int
+    let success: Bool
+    let createdAt: String
+    let roll: SKOrsAtisDTO
+
+    var master: Bool { kind?.uppercased() == "MASTER" }
+    var donusum: Bool { fromTier != toTier }
+}
+
+struct SKOrsSeriDTO: Decodable, Equatable {
+    let currentStreak: Int
+}
+
+struct SKOrsVurusCevabiDTO: Decodable, Equatable {
+    let success: Bool
+    let roll: SKOrsAtisDTO
+    let item: SKOrsNesneDTO
+    let log: SKOrsDefterSatiriDTO
+    let streak: SKOrsSeriDTO?
+}
+
+struct SKOrsAcikTohumDTO: Decodable, Equatable, Identifiable {
+    let id: String
+    let serverSeed: String
+    let hash: String
+    let revealedAt: String
+    /// Bilgi amaçlı; Verify kullanmaz (atışlar kendi nonce'unu taşır).
+    let nonceCount: Int?
+}
+
+struct SKOrsTohumlarDTO: Decodable, Equatable {
+    let revealed: [SKOrsAcikTohumDTO]
+    let active: SKOrsAktifTohumDTO
+}
+
+struct SKOrsIstemciTohumuCevabiDTO: Decodable, Equatable {
+    let clientSeed: String
+    let seed: SKOrsAktifTohumDTO
+}
+
+private struct SKOrsVurusGovdesi: Encodable {
+    let strikeId: String
+    let keyboardId: String
+    let boost: Bool
+    let copy: Bool
+}
+
+private struct SKOrsIstemciTohumuGovdesi: Encodable {
+    let clientSeed: String
+}
+
+// MARK: - Durum
+
+/// Servisin dürüst hâli. Her dal ekranda TEK satır olur, hiçbiri örnek veri çizmez.
+enum SKOrsDurumu: Equatable {
+    case bilinmiyor
+    case yukleniyor
+    /// Adres yok ya da ağ düştü.
+    case offline
+    /// Oturum yok (oyuncu giriş yapmamış).
+    case oturumYok
+    /// 404 — `SK_FORGE_ENABLED` bu hesap için kapalı.
+    case modulKapali
+    /// 409 `ACCOUNT_REQUIRED` — h.34: bağlanmamış hesapta reforge yok.
+    case hesapGerekli
+    case hazir
+
+    var metinAnahtari: String? {
+        switch self {
+        case .bilinmiyor, .yukleniyor, .hazir: return nil
+        case .offline: return "sk.ors.durum.offline"
+        case .oturumYok: return "sk.ors.durum.oturum"
+        case .modulKapali: return "sk.ors.durum.kapali"
+        case .hesapGerekli: return "sk.ors.durum.hesap"
+        }
+    }
+
+    static func sinifla(_ e: Error) -> SKOrsDurumu {
+        if let api = e as? APIError, case .server(let status, _) = api {
+            switch (status, api.backendCode) {
+            case (404, _): return .modulKapali
+            case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
+            default: return .offline
+            }
+        }
+        return .offline
+    }
+}
+
+/// Vuruşun sunucu reddi — tek satır, bedel kesilmedi.
+enum SKOrsVurusHatasi: Error, Equatable {
+    case engel(String)      // 409 + kod (Master, Copy Scroll, KEYS, trial)
+    case yetersiz           // 402 — gold ya da $ yetmiyor
+    case ulasilamadi        // ağ — aynı strikeId ile yeniden denenebilir
+    case kapali             // 404 / 401 / ACCOUNT_REQUIRED
+
+    var metinAnahtari: String {
+        switch self {
+        case .engel(let kod): return SKOrsEngelMetni.anahtar(kod)
+        case .yetersiz: return "sk.ors.hata.yetersiz"
+        case .ulasilamadi: return "sk.ors.hata.ag"
+        case .kapali: return "sk.ors.durum.kapali"
+        }
+    }
+
+    static func sinifla(_ e: Error) -> SKOrsVurusHatasi {
+        if let api = e as? APIError, case .server(let status, _) = api {
+            switch status {
+            case 402: return .yetersiz
+            case 409 where api.backendCode == "ACCOUNT_REQUIRED": return .kapali
+            case 409: return .engel(api.backendCode ?? "")
+            case 404, 401: return .kapali
+            default: return .ulasilamadi
+            }
+        }
+        return .ulasilamadi
+    }
+}
+
+/// Engel KODU → oyuncunun okuduğu tek satırın anahtarı. Kod bilinmiyorsa
+/// genel "bu adım şu an atılamaz" satırı — uydurma sebep yazılmaz.
+enum SKOrsEngelMetni {
+    static func anahtar(_ kod: String) -> String {
+        switch kod {
+        case "MASTER_MISSING": return "sk.ors.engel.masteryok"
+        case "MASTER_LEVEL": return "sk.ors.engel.masterseviye"
+        case "MASTER_TIER": return "sk.ors.engel.masterkademe"
+        case "KEYS_REQUIRED": return "sk.ors.engel.standardbitti"
+        case "NO_COPY_SCROLL": return "sk.ors.engel.copyyok"
+        case "TRIAL": return "sk.ors.engel.trial"
+        case "MAX": return "sk.ors.engel.tepe"
+        default: return "sk.ors.engel.genel"
+        }
+    }
+}
+
+// MARK: - Servis
+
+@MainActor
+@Observable
+final class SKOrsServisi {
+    static let ortak = SKOrsServisi()
+
+    private(set) var durum: SKOrsDurumu = .bilinmiyor
+    private(set) var esyalar: SKOrsEsyalarDTO?
+    private(set) var defter: [SKOrsDefterSatiriDTO] = []
+    private(set) var tohumlar: SKOrsTohumlarDTO?
+    /// Son vuruş cevabındaki seri — Streak yüzeyi (I3-d) buradan okuyabilir.
+    private(set) var sonSeri: Int?
+
+    /// Cevabı gelmemiş vuruşun kimliği (aynı vuruş yeniden denenirse aynı kimlik).
+    @ObservationIgnored private var bekleyenVurus: (anahtar: String, strikeId: String)?
+    @ObservationIgnored private let client = APIClient()
+
+    private init() {}
+
+    /// Ekran açılışında ve her vuruştan sonra. Adres ya da oturum yoksa ağa çıkmaz.
+    func yukle() async {
+        guard APIConfig.adres != nil else { durum = .offline; return }
+        guard Auth.auth().currentUser != nil else { durum = .oturumYok; return }
+        if esyalar == nil { durum = .yukleniyor }
+        do {
+            let e: SKOrsEsyalarDTO = try await istek(Endpoint(path: "/sk/forge/items", method: .GET),
+                                                     govde: Optional<EmptyRequestBody>.none)
+            esyalar = e
+            durum = .hazir
+            // Defter ve tohumlar ikinci katmandır: düşerlerse liste boş kalır,
+            // örs yine çalışır (ana durum eşyalardan okunur).
+            async let d: [SKOrsDefterSatiriDTO]? = try? istek(Endpoint(path: "/sk/forge/log", method: .GET),
+                                                              govde: Optional<EmptyRequestBody>.none)
+            async let t: SKOrsTohumlarDTO? = try? istek(Endpoint(path: "/sk/forge/seeds", method: .GET),
+                                                        govde: Optional<EmptyRequestBody>.none)
+            if let d = await d { defter = d }
+            if let t = await t { tohumlar = t }
+        } catch {
+            durum = SKOrsDurumu.sinifla(error)
+            #if DEBUG
+            print("[skOrs] eşyalar okunamadı: \(durum)")
+            #endif
+        }
+    }
+
+    /// Sunucunun önizlemesi — yerel önizlemeyi (SKForge) doğrular. Düşerse `nil`:
+    /// ekran yerel hesabı gösterir, vuruşun kararını yine sunucu verir.
+    func onizle(_ id: String, boost: Bool, copy: Bool) async -> SKOrsOnizlemeDTO? {
+        guard durum == .hazir else { return nil }
+        var e = Endpoint(path: "/sk/forge/preview/\(id)", method: .GET)
+        e.queryItems = [URLQueryItem(name: "boost", value: boost ? "1" : "0"),
+                        URLQueryItem(name: "copy", value: copy ? "1" : "0")]
+        return try? await istek(e, govde: Optional<EmptyRequestBody>.none)
+    }
+
+    /// Tek vuruş. Başarısızlıkta eşya YANMAZ (sunucu kuralı); bedel ve scroll düşer.
+    func vur(_ id: String, boost: Bool, copy: Bool) async -> Result<SKOrsVurusCevabiDTO, SKOrsVurusHatasi> {
+        let anahtar = "\(id)|\(boost)|\(copy)"
+        let strikeId = bekleyenVurus?.anahtar == anahtar ? bekleyenVurus!.strikeId : UUID().uuidString.lowercased()
+        bekleyenVurus = (anahtar, strikeId)
+        do {
+            let c: SKOrsVurusCevabiDTO = try await istek(
+                Endpoint(path: "/sk/forge/strike", method: .POST),
+                govde: SKOrsVurusGovdesi(strikeId: strikeId, keyboardId: id, boost: boost, copy: copy))
+            bekleyenVurus = nil
+            sonSeri = c.streak?.currentStreak
+            if !defter.contains(where: { $0.id == c.log.id }) { defter.insert(c.log, at: 0) }
+            await yukle()
+            return .success(c)
+        } catch {
+            let h = SKOrsVurusHatasi.sinifla(error)
+            // Ağ düştüyse vuruş sunucuda olmuş olabilir → kimlik KALIR (aynı cevap).
+            if h != .ulasilamadi { bekleyenVurus = nil }
+            return .failure(h)
+        }
+    }
+
+    /// Oyuncu tohumunu değiştirir; sunucu aktif tohumu zorla döndürür ve
+    /// eskisini açığa çıkarır — Verify'ın hesaplayabileceği ilk an budur.
+    func istemciTohumunuDegistir() async -> Bool {
+        guard durum == .hazir else { return false }
+        var bayt = [UInt8](repeating: 0, count: 8)
+        for i in bayt.indices { bayt[i] = UInt8.random(in: 0...255) }
+        let yeni = bayt.map { String(format: "%02x", $0) }.joined()
+        let c: SKOrsIstemciTohumuCevabiDTO? = try? await istek(
+            Endpoint(path: "/sk/forge/client-seed", method: .POST),
+            govde: SKOrsIstemciTohumuGovdesi(clientSeed: yeni))
+        guard c != nil else { return false }
+        await yukle()
+        return true
+    }
+
+    // MARK: - HTTP (SKCuzdanServisi deseni)
+
+    private func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?) async throws -> C {
+        let token = try await Self.ilkDeger(FirebaseAuthService.shared.getTokenAsync())
+        return try await Self.ilkDeger(client.send(e, body: govde,
+                                                   additionalHeaders: ["Authorization": "Bearer \(token)"]))
+    }
+
+    nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
+        for try await v in p.values { return v }
+        throw URLError(.cannotParseResponse)
+    }
+}
