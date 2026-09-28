@@ -80,7 +80,7 @@ import izler  # noqa: E402
 TABAN = 17
 # Y9: kök sahnesinden dokunuşla varılan kodlu ⓘ sayfası (2026-09-25: 27/73).
 # Yalnız YUKARI yazılır.
-TABAN_ULASILAN = 27
+TABAN_ULASILAN = 31   # 2026-09-28 M3 · I4-A: Arcade/Events kodları bağlandı (27 → 31)
 ULASILMAZ = KOK / "tools" / "kaynak-izi" / "ulasilmaz.tsv"
 DIL = {d: KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Localizable.strings"
        for d in ("en", "tr")}

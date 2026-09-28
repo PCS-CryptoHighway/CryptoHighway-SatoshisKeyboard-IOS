@@ -1,0 +1,332 @@
+//
+//  SKEventServisi.swift
+//  CryptoHighway · Satoshi's Keyboard · M3 EVENTS ekranının sunucu köprüsü (I4-A)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Fun rayındaki EVENTS: parimutuel YES/NO piyasaları (S4-B, §9 D3). Fiyat
+//  yerine ORAN: kazanan taraf havuzu `settle()` ile bölüşür, "1 $ → ×" gösterilir.
+//  Piyasa türü yalnız `crypto-line` (canlı Binance sembolü; çizgi kaynak
+//  izli kural; tik yoksa VOID + iade). Spor/ekonomi olayları LİSTELENMEZ
+//  (gerçek çözüm kaynağı yok) — prototipin `demoMarkets`i girmez.
+//
+//  ═══ SÖZLEŞME (Server-m3-events/DURUM.md, birebir) ═════════════════════════
+//    GET  /sk/events                      → { markets, stakes:[10,50,100,250], defaultStake:50 }
+//    GET  /sk/events/:id                  → piyasa + myPositions
+//    POST /sk/events/:id/position {side,stake} → pozisyon + added · lockAt · resolvesAt · pools · odds
+//    GET  /sk/events/positions?limit=     → { positions:[pozisyon + market{…}], nextBefore }
+//    GET  /sk/events/results?limit=       → { results }
+//    409: ROUND_LOCKED · MARKET_RESOLVED · NO_FUNDS · PRICE_OFFLINE · ACCOUNT_REQUIRED
+//    WS   konu `sk` · kare `sk:update` · payload.tur `sk:event` ⇒ REST'ten yeniden okunur.
+//  Para alanları sanal $ (100 P1X = 1 $).
+//
+
+import Combine
+import Foundation
+import Observation
+
+// MARK: - Sözleşme
+
+struct SKEventHavuzDTO: Decodable, Equatable {
+    let yes: Double
+    let no: Double
+    var toplam: Double { yes + no }
+}
+
+struct SKEventOranDTO: Decodable, Equatable {
+    let yes: Double?
+    let no: Double?
+}
+
+struct SKEventPiyasaDTO: Decodable, Equatable, Identifiable {
+    let id: String
+    let kind: String
+    let symbol: String
+    let pair: String
+    let line: Double
+    let listPrice: Double?
+    let listPriceAt: String?
+    let openAt: String
+    let lockAt: String
+    let resolvesAt: String
+    let status: String     // OPEN · LOCKED · RESOLVED · VOID
+    let pools: SKEventHavuzDTO
+    let entries: Int
+    let odds: SKEventOranDTO
+    let live: Bool
+    let price: Double?
+    let resolvePrice: Double?
+    let outcome: String?   // yes · no · flat · nil
+    let createdBy: String?
+    let sourceCodes: [String]?
+
+    var acik: Bool { status == "OPEN" }
+    var kilitli: Bool { status == "LOCKED" }
+    var bitti: Bool { status == "RESOLVED" || status == "VOID" }
+}
+
+struct SKEventPiyasaOzetiDTO: Decodable, Equatable {
+    let symbol: String
+    let line: Double
+    let lockAt: String
+    let resolvesAt: String
+    let status: String
+    let resolvePrice: Double?
+    let outcome: String?
+}
+
+struct SKEventPozisyonDTO: Decodable, Equatable, Identifiable {
+    let id: String
+    let marketId: String
+    let side: String
+    let stake: Double
+    let buys: Int
+    let multiple: Double?
+    let outcome: String?   // win · loss · refund · nil
+    let payout: Double?
+    let profit: Double?
+    let settledAt: String?
+    let market: SKEventPiyasaOzetiDTO?
+}
+
+struct SKEventListesiDTO: Decodable, Equatable {
+    let markets: [SKEventPiyasaDTO]
+    let stakes: [Double]
+    let defaultStake: Double
+}
+
+struct SKEventPozisyonListesiDTO: Decodable, Equatable {
+    let positions: [SKEventPozisyonDTO]
+    let nextBefore: String?
+}
+
+struct SKEventSonucDTO: Decodable, Equatable, Identifiable {
+    let id: String
+    let symbol: String
+    let pair: String
+    let line: Double
+    let resolvesAt: String
+    let status: String
+    let resolvePrice: Double?
+    let resolvePriceAt: String?
+    let outcome: String?
+    let pools: SKEventHavuzDTO
+    let sourceCodes: [String]?
+}
+
+struct SKEventSonucListesiDTO: Decodable, Equatable {
+    let results: [SKEventSonucDTO]
+}
+
+private struct SKEventAlimGovdesi: Encodable {
+    let side: String
+    let stake: Double
+}
+
+/// Alım cevabı: pozisyon gövdesi + havuz/oran; yalnız yenileme tetikler.
+private struct SKEventAlimCevabiDTO: Decodable {
+    let id: String
+}
+
+enum SKEventTaraf: String { case yes, no }
+
+enum SKEventHatasi: Error, Equatable {
+    case kilitli        // 409 ROUND_LOCKED
+    case cozuldu        // 409 MARKET_RESOLVED
+    case bakiyeYok      // 409 NO_FUNDS
+    case fiyatYok       // 409 PRICE_OFFLINE
+    case modulKapali    // 404 · 401 · 409 ACCOUNT_REQUIRED
+    case ulasilamadi
+
+    var metinAnahtari: (String, String) {
+        switch self {
+        case .kilitli:     return ("sk.events.hata.kilit", "Market is locked")
+        case .cozuldu:     return ("sk.events.hata.cozuldu", "Market already resolved")
+        case .bakiyeYok:   return ("sk.events.hata.bakiye", "Not enough virtual dollars")
+        case .fiyatYok:    return ("sk.events.hata.fiyat", "Waiting for live price")
+        case .modulKapali: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
+        case .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
+        }
+    }
+
+    static func sinifla(_ e: Error) -> SKEventHatasi {
+        guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
+        switch (status, api.backendCode) {
+        case (409, "ROUND_LOCKED"): return .kilitli
+        case (409, "MARKET_RESOLVED"): return .cozuldu
+        case (409, "NO_FUNDS"): return .bakiyeYok
+        case (409, "PRICE_OFFLINE"): return .fiyatYok
+        case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali
+        default: return .ulasilamadi
+        }
+    }
+}
+
+// MARK: - Servis
+
+@MainActor
+@Observable
+final class SKEventServisi {
+    static let ortak = SKEventServisi()
+
+    static let pozisyonSayisi = 12
+    static let sonucSayisi = 8
+
+    private(set) var baglanti: SKM3ServisHali = .bilinmiyor
+    private(set) var piyasalar: [SKEventPiyasaDTO] = []
+    private(set) var stakes: [Double] = []
+    private(set) var defaultStake: Double = 0
+    private(set) var pozisyonlar: [SKEventPozisyonDTO] = []
+    private(set) var sonuclar: [SKEventSonucDTO] = []
+    private(set) var fiyatlar: [String: Double] = [:]
+    /// Seçili taraf (piyasa, taraf) — miktar çipleri ve AL düğmesi açılır.
+    private(set) var secim: (id: String, taraf: SKEventTaraf)?
+    private(set) var uyari: SKEventHatasi?
+    var miktar: Double = 0
+
+    @ObservationIgnored private let client = APIClient()
+    @ObservationIgnored private var abonelikler = Set<AnyCancellable>()
+    @ObservationIgnored private var yenilemeSurada = false
+    @ObservationIgnored private var acik = false
+
+    private init() {}
+
+    func ac() {
+        guard !acik else { return }
+        acik = true
+        let merkez = RealTimeCenter.shared
+        merkez.subscribeSk()
+        merkez.skUpdates
+            .filter { $0.tur == "sk:event" }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.kareGeldi() }
+            .store(in: &abonelikler)
+        merkez.marketPriceUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] f in self?.fiyatGeldi(f) }
+            .store(in: &abonelikler)
+        Task { await yenile() }
+    }
+
+    func kapat() {
+        guard acik else { return }
+        acik = false
+        abonelikler.removeAll()
+        RealTimeCenter.shared.unsubscribeSk()
+    }
+
+    func yenile() async {
+        guard SKM3Istemci.istenebilir else {
+            baglanti = .offline
+            return
+        }
+        do {
+            let l: SKEventListesiDTO = try await SKM3Istemci.al("/sk/events", client: client)
+            piyasalar = l.markets
+            stakes = l.stakes
+            defaultStake = l.defaultStake
+            if miktar == 0 || !stakes.contains(miktar) { miktar = defaultStake }
+            if let s = secim, !piyasalar.contains(where: { $0.id == s.id && $0.acik }) { secim = nil }
+            baglanti = .hazir
+        } catch {
+            // Her düşüş oyuncuya söylenir (`yutan_dusus_guard`): liste
+            // okunamadıysa ekranın dürüst tek satırı OFFLINE'dır — 404/401
+            // (bayrak, oturum) da 5xx de "bağlı değil"dir; sahte veri kalmaz.
+            baglanti = .offline
+            return
+        }
+        async let p: Void = pozisyonlariOku()
+        async let s: Void = sonuclariOku()
+        _ = await (p, s)
+    }
+
+    private func pozisyonlariOku() async {
+        let l: SKEventPozisyonListesiDTO? = try? await SKM3Istemci.al(
+            "/sk/events/positions", sorgu: [URLQueryItem(name: "limit", value: "\(Self.pozisyonSayisi)")], client: client)
+        if let l { pozisyonlar = l.positions }
+    }
+
+    private func sonuclariOku() async {
+        let l: SKEventSonucListesiDTO? = try? await SKM3Istemci.al(
+            "/sk/events/results", sorgu: [URLQueryItem(name: "limit", value: "\(Self.sonucSayisi)")], client: client)
+        if let l { sonuclar = l.results }
+    }
+
+    // ── Seçim · alım ──────────────────────────────────────────────────────
+
+    func sec(_ id: String, _ taraf: SKEventTaraf) {
+        uyari = nil
+        if let s = secim, s.id == id, s.taraf == taraf {
+            secim = nil
+        } else {
+            secim = (id, taraf)
+        }
+    }
+
+    func miktarSec(_ m: Double) {
+        guard stakes.contains(m) else { return }
+        miktar = m
+        uyari = nil
+    }
+
+    func al() {
+        guard let s = secim, let piyasa = piyasalar.first(where: { $0.id == s.id }), piyasa.acik, piyasa.live else { return }
+        uyari = nil
+        let govde = SKEventAlimGovdesi(side: s.taraf.rawValue, stake: miktar)
+        Task {
+            do {
+                let _: SKEventAlimCevabiDTO = try await SKM3Istemci.gonder("/sk/events/\(piyasa.id)/position", govde: govde, client: client)
+                SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
+                SKSesCalar.ortak.cal(.chime, kazanc: 0.4)
+                secim = nil
+                await yenile()
+            } catch {
+                SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
+                let h = SKEventHatasi.sinifla(error)
+                // Düşüş oyuncuya söylenir: bağlantı hâli ya da uyarı satırı (`yutan_dusus_guard`).
+                let kapali = h == .modulKapali || h == .ulasilamadi
+                baglanti = kapali ? .offline : baglanti
+                uyari = kapali ? nil : h
+            }
+        }
+    }
+
+    // ── Yayın ─────────────────────────────────────────────────────────────
+
+    private func kareGeldi() {
+        guard acik, !yenilemeSurada else { return }
+        yenilemeSurada = true
+        Task {
+            defer { yenilemeSurada = false }
+            await yenile()
+        }
+    }
+
+    private func fiyatGeldi(_ f: [String: Double]) {
+        for (k, v) in f { fiyatlar[k] = v }
+    }
+
+    // ── Türetimler ────────────────────────────────────────────────────────
+
+    var acikPiyasalar: [SKEventPiyasaDTO] {
+        piyasalar.filter { !$0.bitti }.sorted { $0.lockAt < $1.lockAt }
+    }
+
+    /// En yakın kilit — ekranın tek geri sayım takvimi.
+    var enYakinKilit: Date? {
+        acikPiyasalar.compactMap { SKM3Istemci.an($0.acik ? $0.lockAt : $0.resolvesAt) }.min()
+    }
+
+    /// Piyasanın canlı fiyatı: kare akışı, yoksa sunucunun `price`i, yoksa nil.
+    func fiyat(_ p: SKEventPiyasaDTO) -> Double? {
+        fiyatlar[p.symbol] ?? p.price
+    }
+
+    /// Seçili miktarla o tarafa girilse ödeme katı (havuz + miktar; arcade
+    /// kuralı: YES = up). Taraf boşsa sunucunun `odds`u nil'dir; miktarla
+    /// birlikte hesaplanan kat her zaman ≥ 1.
+    func kat(_ p: SKEventPiyasaDTO, taraf: SKEventTaraf, miktar: Double) -> Double {
+        let h = SKArcadeHavuzu(up: p.pools.yes, down: p.pools.no)
+        let t: SKArcadeTaraf = taraf == .yes ? .up : .down
+        return SKArcade.odemeKati(SKArcade.katilimla(h, taraf: t, miktar: miktar), taraf: t)
+    }
+}

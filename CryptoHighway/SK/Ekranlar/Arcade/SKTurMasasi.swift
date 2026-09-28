@@ -1,0 +1,284 @@
+//
+//  SKTurMasasi.swift
+//  CryptoHighway · Satoshi's Keyboard · M3 ARCADE tur masası (I4-A)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Seçili havuzun masası (prototip `RoundDesk`): piyasa · canlı fiyat ·
+//  "next round locks in" · kıvılcım çizgisi (kendi kilit fiyatın taban) ·
+//  havuz · UP/DOWN · miktar · durum satırı · son turlar. Kendi girişin varsa
+//  çağrılan/koşan tur satırı; uzlaştıysa sonuç kartı (`SKArcadeSonucKarti`).
+//
+//  ═══ SUNUCUDA OLMAYAN ŞEY ÇİZİLMEZ ════════════════════════════════════════
+//  Prototip "running round · lock $" satırını sayfanın kendi gördüğü kilit
+//  fiyatından türetir (`lockSeen`) — istemci tahmini. S4-A sözleşmesinde
+//  koşan turun kilit fiyatı yalnız KENDİ girişin için gelir (`entry/:id`);
+//  o yüzden koşan tur satırı yalnız girişin varken çizilir. "LIVE ENTRIES"
+//  akışı ucu yok ⇒ yok.
+//
+
+import SwiftUI
+
+struct SKTurMasasi: View {
+    let servis: SKArcadeSalonServisi
+    let simdi: Date
+
+    var body: some View {
+        if let havuz = servis.seciliHavuz {
+            let kilit = SKM3Istemci.an(havuz.round.lockAt)
+            let kalanKilit = kilit.map { $0.timeIntervalSince(simdi) } ?? .infinity
+            let acik = servis.acikGiris
+            let girdi = acik != nil
+            let h = havuz.pools
+            SKYuzeyKarti(yogun: false,
+                         aksan: girdi && kalanKilit <= 5 && kalanKilit > 0 ? .rdlVurgu : .rdlCizgi) {
+                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                    // Başlık satırı: piyasa · süre · ⓘ'ler · kaynak · canlı
+                    HStack(spacing: normalizeWidth(6)) {
+                        SKYuzeyEtiketi(metin: String(format: AppLocale.t("sk.arcade.havuz.baslik", value: "%@ · %@ MIN"),
+                                                     havuz.name, SKM3Bicim.dakika(havuz.roundMs)),
+                                       bilgi: "arcade.round")
+                        if havuz.stock {
+                            SKBilgiDugmesi(kimlik: "arcade.stocks")
+                        }
+                        Spacer(minLength: 0)
+                        Text(verbatim: havuz.source)
+                            .rdlYazi(.etiket)
+                            .skTekSatir()
+                            .foregroundStyle(Color.rdlSoluk)
+                        SKCanliRozeti(canli: havuz.live)
+                    }
+
+                    // Fiyat + sonraki kilit
+                    HStack(alignment: .lastTextBaseline, spacing: normalizeWidth(8)) {
+                        Text(verbatim: SKUyanisFiyat.metin(servis.seciliFiyat))
+                            .rdlYazi(.ekranDegeri)
+                            .monospacedDigit()
+                            .skTekSatir()
+                            .foregroundStyle(Color.rdlVurgu)
+                        Spacer(minLength: 0)
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text(AppLocale.t("sk.arcade.kilitSonraki", value: "NEXT ROUND LOCKS IN"))
+                                .rdlYazi(.etiket)
+                                .skTekSatir()
+                                .foregroundStyle(Color.rdlSoluk)
+                            Text(verbatim: SKM3Bicim.kalan(kilit, simdi: simdi))
+                                .rdlYazi(.kartBasligi)
+                                .monospacedDigit()
+                                .skTekSatir()
+                                .foregroundStyle(kalanKilit <= 5 ? Color.rdlZarar : Color.rdlVurgu)
+                        }
+                    }
+
+                    // Kıvılcım çizgisi — canlı fiyat izi; kendi kilit fiyatın taban.
+                    SKKivilcimCizgisi(noktalar: servis.iz, taban: acik?.lockPrice)
+                        .frame(height: normalize(64))
+
+                    if let acik, acik.kilitli {
+                        kilitliSatir(acik)
+                    }
+
+                    // Havuz
+                    VStack(spacing: normalize(4)) {
+                        HStack(spacing: normalizeWidth(4)) {
+                            Text(verbatim: SKArcadeYon.ad("up") + " " + SKStrikeBicim.dolar(h.up))
+                                .foregroundStyle(Color.rdlVeri)
+                            Spacer(minLength: 0)
+                            HStack(spacing: normalizeWidth(4)) {
+                                Text(verbatim: String(format: AppLocale.t("sk.arcade.havuz", value: "pool %@"),
+                                                      SKStrikeBicim.dolar(h.up + h.down)))
+                                    .foregroundStyle(Color.rdlSoluk)
+                                SKBilgiDugmesi(kimlik: "arcade.pool")
+                                // Kaynak izi: parimutuel bölüşüm kuralı (Jupiter Predict) — `baglar.tsv`.
+                                SKIzKodu("EK4RZ0KA")
+                            }
+                            Spacer(minLength: 0)
+                            Text(verbatim: SKArcadeYon.ad("down") + " " + SKStrikeBicim.dolar(h.down))
+                                .foregroundStyle(Color.rdlZarar)
+                        }
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .skTekSatir()
+                        SKHavuzCubugu(up: h.up, down: h.down, yukseklik: 8)
+                    }
+
+                    // UP / DOWN
+                    HStack(spacing: normalizeWidth(12)) {
+                        SKYanTus(etiket: SKArcadeYon.ad("up"), sembol: "arrowtriangle.up.fill", renk: .rdlVeri,
+                                 kat: servis.kat(h, taraf: .up, girdi: girdi, miktar: servis.miktar),
+                                 secili: acik?.side == "up", acik: !girdi && havuz.live) { servis.gir(.up) }
+                        SKYanTus(etiket: SKArcadeYon.ad("down"), sembol: "arrowtriangle.down.fill", renk: .rdlZarar,
+                                 kat: servis.kat(h, taraf: .down, girdi: girdi, miktar: servis.miktar),
+                                 secili: acik?.side == "down", acik: !girdi && havuz.live) { servis.gir(.down) }
+                    }
+
+                    // Miktar + giriş bedeli
+                    HStack(spacing: normalizeWidth(8)) {
+                        SKMiktarCipleri(miktarlar: servis.stakes, secili: servis.miktar, acik: !girdi) { servis.miktarSec($0) }
+                        Spacer(minLength: 0)
+                        Text(verbatim: String(format: AppLocale.t("sk.arcade.giris", value: "entry %@ gold · no cancel"),
+                                              "\(servis.entryGold)"))
+                            .rdlYazi(.etiket)
+                            .skTekSatir()
+                            .foregroundStyle(Color.rdlSoluk)
+                    }
+
+                    // Tek satır durum
+                    SKYuzeyDurumu(metin: durumSatiri(havuz: havuz, acik: acik), renk: durumRengi(acik: acik))
+                        .frame(maxWidth: .infinity, alignment: .center)
+
+                    // Son turlar
+                    HStack(spacing: normalizeWidth(6)) {
+                        SKYuzeyEtiketi(metin: "LAST ROUNDS", dilAnahtari: "sk.arcade.sonTurlar", bilgi: "arcade.streak")
+                        Spacer(minLength: 0)
+                        let s = servis.sonuclar[havuz.id]
+                        if let s, !s.results.isEmpty {
+                            SKSonucSeridi(sonuclar: s.results.map(\.result), seri: s.streak)
+                        } else {
+                            SKYuzeyDurumu(metin: "EMPTY · NO ROUNDS YET", dilAnahtari: "sk.arcade.turlar.bos")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Kilitli kendi girişin: kilit · şimdi · sen · kazanıyor/kaybediyor · kapanış.
+    @ViewBuilder
+    private func kilitliSatir(_ g: SKArcadeGirisDurumuDTO) -> some View {
+        let simdiFiyat = servis.seciliFiyat ?? (g.live ? g.price : nil)
+        let kazanan: String? = {
+            guard let k = g.lockPrice, let s = simdiFiyat, s != k else { return nil }
+            return s > k ? SKArcadeTaraf.up.rawValue : SKArcadeTaraf.down.rawValue
+        }()
+        VStack(spacing: normalize(6)) {
+            HStack(alignment: .top) {
+                sutun("sk.arcade.kilitFiyati", "LOCK", g.lockPrice.map { SKUyanisFiyat.metin($0) } ?? "—", .rdlMetin, .leading)
+                sutun("sk.arcade.simdi", "NOW", SKUyanisFiyat.metin(simdiFiyat), SKArcadeYon.renk(kazanan), .center)
+                sutun("sk.arcade.sen", "YOU", SKArcadeYon.ad(g.side) + " " + SKStrikeBicim.dolar(g.stake)
+                      + (g.multiple.map { " " + SKM3Bicim.kat($0) } ?? ""), .rdlMetin, .trailing)
+            }
+            HStack(spacing: normalizeWidth(6)) {
+                Text(verbatim: String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"),
+                                      SKM3Bicim.kalan(SKM3Istemci.an(g.closeAt), simdi: simdi)))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+                Spacer(minLength: 0)
+                Text(kazanan == nil
+                     ? AppLocale.t("sk.arcade.duz", value: "Level with the lock")
+                     : (kazanan == g.side
+                        ? AppLocale.t("sk.arcade.kazaniyor", value: "Winning right now")
+                        : AppLocale.t("sk.arcade.kaybediyor", value: "Losing right now")))
+                    .rdlYazi(.satirMetni)
+                    .fontWeight(.bold)
+                    .skTekSatir()
+                    .foregroundStyle(kazanan == nil ? Color.rdlSoluk : (kazanan == g.side ? Color.rdlVeri : Color.rdlZarar))
+            }
+        }
+    }
+
+    private func sutun(_ anahtar: String, _ varsayilan: String, _ deger: String, _ renk: Color,
+                       _ hiza: HorizontalAlignment) -> some View {
+        VStack(alignment: hiza, spacing: normalize(2)) {
+            Text(AppLocale.t(anahtar, value: varsayilan)).rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
+            Text(verbatim: deger).rdlYazi(.satirMetni).monospacedDigit().skTekSatir().foregroundStyle(renk)
+        }
+        .frame(maxWidth: .infinity, alignment: hiza == .leading ? .leading : (hiza == .center ? .center : .trailing))
+    }
+
+    private func durumSatiri(havuz: SKArcadeHavuzKartiDTO, acik: SKArcadeGirisDurumuDTO?) -> String {
+        if let uyari = servis.uyari { return SKUyanisMetin.t(uyari.metinAnahtari) }
+        if let acik, !acik.kilitli {
+            return String(format: AppLocale.t("sk.arcade.icindesin", value: "You're in the next round: %@ %@."),
+                          SKArcadeYon.ad(acik.side), SKStrikeBicim.dolar(acik.stake))
+        }
+        if acik != nil { return "" }
+        if !havuz.live {
+            return havuz.stock
+                ? AppLocale.t("sk.arcade.borsaKapali", value: "EXCHANGE CLOSED · PRICE OFFLINE")
+                : AppLocale.t("sk.arcade.fiyatYok", value: "PRICE OFFLINE · ROUNDS LOCK ON LIVE DATA ONLY")
+        }
+        return AppLocale.t("sk.arcade.sec", value: "Pick a side before the lock.")
+    }
+
+    private func durumRengi(acik: SKArcadeGirisDurumuDTO?) -> Color {
+        if servis.uyari != nil { return .rdlZarar }
+        if acik != nil { return .rdlVeri }
+        return .rdlSoluk
+    }
+}
+
+// MARK: - Sonuç kartı
+
+/// Ekran açıkken uzlaşan kendi girişin (prototip: toast + jackpot örtüsü).
+/// Sonuç okuma kuralı S4-A: iade + kazanan dolu = tek taraflı tur (D1);
+/// iade + kazanan yok = beraberlik; VOID = fiyat ölçülemedi (gold da döner).
+struct SKArcadeSonucKarti: View {
+    let sonuc: SKArcadeGirisDurumuDTO
+    let havuzAdi: String?
+    let kapat: () -> Void
+    @State private var girdi = false
+
+    var body: some View {
+        let kazandi = sonuc.outcome == "win"
+        let kaybetti = sonuc.outcome == "loss"
+        let cerceve: Color = sonuc.void ? .rdlCizgi : (kazandi ? .rdlVeri : (kaybetti ? .rdlZarar : .rdlVurgu))
+        SKYuzeyKarti(baslik: havuzAdi.map { String(format: AppLocale.t("sk.arcade.sonuc.baslik", value: "%@ · RESULT"), $0) }
+                        ?? AppLocale.t("sk.arcade.sonuc", value: "RESULT"),
+                     rozet: sonuc.void ? SKRozet(metin: AppLocale.t("sk.arcade.void", value: "VOID"), renk: .rdlSoluk) : nil,
+                     aksan: cerceve) {
+            VStack(spacing: normalize(6)) {
+                if kazandi, sonuc.jackpot == true, let kar = sonuc.profit {
+                    SKJackpotPatlamasi(kar: kar)
+                } else if let kar = sonuc.profit {
+                    Text(verbatim: SKStrikeBicim.isaretliDolar(kar))
+                        .rdlYazi(.sonucDegeri)
+                        .monospacedDigit()
+                        .skTekSatir()
+                        .foregroundStyle(kazandi ? Color.rdlVeri : (kaybetti ? Color.rdlZarar : Color.rdlVurgu))
+                        .frame(maxWidth: .infinity)
+                }
+                SKYuzeyDurumu(metin: aciklama, renk: .rdlMetin)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                if let k = sonuc.lockPrice, let c = sonuc.closePrice {
+                    Text(verbatim: String(format: AppLocale.t("sk.arcade.kilitten", value: "lock %@ → close %@"),
+                                          SKUyanisFiyat.metin(k), SKUyanisFiyat.metin(c)))
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .frame(maxWidth: .infinity)
+                }
+                Button {
+                    hapticFeedback(style: .light)
+                    kapat()
+                } label: {
+                    Text(AppLocale.t("sk.arcade.sonuc.kapat", value: "OK"))
+                        .rdlYazi(.dugme)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlVurgu)
+                        .padding(.horizontal, normalize(16))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .scaleEffect(girdi ? 1 : 1.15)
+        .opacity(girdi ? 1 : 0)
+        .onAppear { withAnimation(RDLMotion.honest(RDLMotion.panel)) { girdi = true } }
+    }
+
+    private var aciklama: String {
+        if sonuc.void { return AppLocale.t("sk.arcade.void.metin", value: "Price could uyari be measured: stake and gold returned.") }
+        if sonuc.tekTarafli { return AppLocale.t("sk.arcade.iade.tekTaraf", value: "No one on the other side: stake returned, entry gold kept.") }
+        if sonuc.beraberlik { return AppLocale.t("sk.arcade.iade.duz", value: "Level with the lock: stake returned.") }
+        guard let w = sonuc.winningSide else { return "" }
+        return String(format: AppLocale.t(sonuc.outcome == "win" && sonuc.jackpot == true
+                                          ? "sk.arcade.gitti.kucuk" : "sk.arcade.gitti",
+                                          value: sonuc.outcome == "win" && sonuc.jackpot == true
+                                          ? "Price went %@ · the smaller side won." : "Price went %@."),
+                      SKArcadeYon.ad(w))
+    }
+}

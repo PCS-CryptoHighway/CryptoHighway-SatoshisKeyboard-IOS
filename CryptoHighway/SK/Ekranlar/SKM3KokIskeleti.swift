@@ -48,9 +48,12 @@ struct SKM3KokIskeleti: View {
     /// İtilen ekran kendi başlığını yazar; dünya kökü (Legend) yazmaz —
     /// başlığı SK üst çubuğu taşır.
     var itilen: Bool = true
+    /// Dünya İÇİNDE açılan ray çipi (M3 · I4-A `SKRayKoku`): kök bayrağı
+    /// açıksa ekran itilmemiştir, başlığı ray taşır — `itilen` ne derse desin.
+    @Environment(\.skKabukIcinde) private var kabukIcinde
 
     var body: some View {
-        if itilen {
+        if itilen && !kabukIcinde {
             icerik.pageTitle(AppLocale.t(dilAnahtari, value: baslik))
         } else {
             icerik

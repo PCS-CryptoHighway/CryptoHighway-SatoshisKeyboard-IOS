@@ -33,3 +33,6 @@ LKJJH18R	IOS/CryptoHighway/Components/CryptoMarket/TradesCard.swift	70	CryptoHig
 MJKS4MHN	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1909	CryptoHighway/View/Main/Terminal/CryptoView.swift	Barbell OFF sayfası gövdesinin altı
 MJKS4MHN	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1887	CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift	Barbell bilgi sayfası 'How it works' başlığı
 SZAYXQBK	IOS/CryptoHighway/Localization/en.lproj/DayLedger.strings	39	CryptoHighway/Components/DayLedger/DayLedgerView.swift	Gün Defteri 'Turns at 00:00 UTC' satırı
+EK4RZ0KA	Server/src/features/sk-arena/arcade.rules.ts	14	CryptoHighway/SK/Ekranlar/Arcade/SKTurMasasi.swift	Tur masası havuz satırı (pool $ ⓘ yanı): parimutuel bölüşüm kuralı (M3 · I4-A)
+EK4RZ0KA	Server/src/features/sk-arena/arcade.rules.ts	14	CryptoHighway/SK/Ekranlar/Events/SKEventKarti.swift	Event piyasa kartı "now $" satırı: YES/NO havuzu aynı settle() kuralıyla bölüşülür (S4-B)
+FKWJ4FXX	Server/src/features/market/binance.service.ts	5	CryptoHighway/SK/Ekranlar/Events/SKEventKarti.swift	Event piyasa kartı "now $" satırı: çizgi Binance canlı akışının tikiyle çözülür (S4-B)

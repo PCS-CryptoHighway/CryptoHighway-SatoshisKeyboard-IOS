@@ -138,6 +138,16 @@ D5_MUAF = {
     "daily.nudge.closing": "A KOVASI — \"ödüllerin sıfırlamada KİLİTLENİR\" = kazanılan "
                           "tier ödülü mühürlenir; kapanış uyarısı, kapı değil",
     "settings.graphics.fpsCounter.detail": "C KOVASI — teknik (\"locked to the panel ceiling\")",
+    # M3 · I4-A (2026-09-28): arcade/events KİLİDİ bir KAPI değil, ZAMANDIR —
+    # turun giriş penceresinin kapanış anı (`lockAt`; prototip `Arcade.tsx`
+    # "locks in", M0 "locks 0:01"; S4-B piyasa 12:00 UTC'de kilitlenir). İki
+    # taraf için aynı, satın almayla açılmaz; "kilit fiyatı" = referans fiyat.
+    # Sözlük (OPEN/READY/NOT YET) burada anlamı bozardı: "ready" bir tur
+    # başlangıcı değil, "open" ise havuzun hâli. MEKANİK kovası, AİLE.
+    "sk.arcade.*": "MEKANİK (AİLE) — arcade turunun kilidi = giriş penceresinin kapanış ANI "
+                   "(lockAt); kapı değil zaman; iki tarafa aynı; satın almayla açılmaz",
+    "sk.events.*": "MEKANİK (AİLE) — event piyasası 12:00 UTC'de kilitlenir (S4-B); "
+                   "kapı değil zaman; alım yalnız kilitten önce",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────

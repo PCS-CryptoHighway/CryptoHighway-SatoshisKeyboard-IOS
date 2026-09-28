@@ -248,12 +248,25 @@ struct SKRaySatiri: View {
         .accessibilityHint(hazir ? "" : cip.hedef.beklemeNotu)
     }
 
+    /// Çipin dokunuşu. ÜÇ varış (M3 · I4-A, orkestra KARARI 2026-09-28):
+    ///  · `.kok`  — köke dön (yığın boşalır, açık çip düşer);
+    ///  · `.yol` + `SKRayKoku.icindeAcilir` — çip DÜNYA İÇİNDE açılır: üst
+    ///    çubuk + pil + ray yerinde kalır, çip seçili çizilir (M0 anatomisi,
+    ///    `rails.js` çip tıklaması sayfayı yerinde değiştirir);
+    ///  · `.yol` (öteki) — CH ekranı İTİLİR, kendi başlığıyla gelir (bugünkü
+    ///    davranış; çekmece satırları da bu yoldan gider).
     private func cipGit(_ cip: SKCip) {
         switch cip.hedef {
         case .kok:
+            durum.cipSec(dunya, nil)
             router.popToRoot()
         case .yol(let yol):
-            yol.yurut(router)
+            if SKRayKoku.icindeAcilir(yol) {
+                durum.cipSec(dunya, cip.ad)
+                router.popToRoot()
+            } else {
+                yol.yurut(router)
+            }
         case .henuzYok:
             break   // düğme zaten kapalı; buraya düşülmez
         }

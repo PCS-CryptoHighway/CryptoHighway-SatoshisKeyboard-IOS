@@ -33,9 +33,11 @@ SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
 
 
 # konu → (sahibi, gerekçe). Sunucu tanıyınca Y4b bu satırı sildirir.
-BEKLEYEN = {
-    "sk": "S4-A (Server `sk-m3-arcade`) `wssOnline.ts` 'sk' konusunu açar — M3-MIMARI-NOTU §4.3",
-}
+# 2026-09-28 (M3 · I4-A): `sk` satırı DÜŞTÜ — S4-A (`Server-m3-arcade`
+# `wssOnline.ts` @ `aa2951b6`) konuyu açtı, iOS abone oluyor (`subscribeSk`).
+# `sk` ana `Server/`ye birleşene dek bu nöbet `SK_SUNUCU_WORKTREE=Server-m3-arcade`
+# ile koşar (IOS CLAUDE.md "Nöbetler"); ana depoya karşı Y1 dürüstçe kırmızı.
+BEKLEYEN: dict = {}
 
 
 def yorumsuz(s):
@@ -53,13 +55,57 @@ def sunucu_birligi(yol_ust=None):
             m = re.search(r"subscriptions\?:\s*Set<([^>]+)>", s)
             if not m:
                 return None, w
-            return set(re.findall(r"'([A-Za-z]+)'", m.group(1))), w
+            birlik = set(re.findall(r"'([A-Za-z]+)'", m.group(1)))
+            # M3 · S4-A (2026-09-28): birlik `typeof SK_WS_KONUSU` gibi bir
+            # SABİTE de atıf yapabilir (`sk.yayin.ts` › `export const
+            # SK_WS_KONUSU = 'sk'`). Atıf çözülmezse konu GÖRÜNMEZ ve nöbet
+            # "sunucuda yok" der — yanlış kırmızı. Sabit, sunucunun `src`
+            # ağacında `NAME = '…'` satırıyla aranır; bulunamazsa VAKUM.
+            for ad in re.findall(r"typeof\s+([A-Za-z_][A-Za-z0-9_]*)", m.group(1)):
+                deger = sabit_degeri(os.path.join(k, "src"), ad)
+                if deger is None:
+                    return None, w + " (typeof %s çözülemedi)" % ad
+                birlik.add(deger)
+            return birlik, w
     return None, None
+
+
+def sabit_degeri(src, ad):
+    """`export const <ad> = '<değer>'` — sunucu `src` ağacında ilk isabet."""
+    desen = re.compile(r"\b%s\s*=\s*'([A-Za-z]+)'" % re.escape(ad))
+    for kok, _, dosyalar in os.walk(src):
+        for d in dosyalar:
+            if not d.endswith(".ts"):
+                continue
+            try:
+                s = yorumsuz(open(os.path.join(kok, d), encoding="utf-8", errors="replace").read())
+            except OSError:
+                continue
+            m = desen.search(s)
+            if m:
+                return m.group(1)
+    return None
+
+
+def worktree_koku():
+    """`SK_SUNUCU_WORKTREE=<kardeş klasör>` → `tools/ortak/sunucu_koprusu.sh --yol`
+    (ios_sozlesme_guard ile aynı tek kural). Değişken yoksa None; var ama
+    çözülmüyorsa ÖLÇÜLEMEDİ — yanlış ad sessizce "ana checkout yeter"e dönmez."""
+    if not os.environ.get("SK_SUNUCU_WORKTREE"):
+        return None
+    import subprocess
+    r = subprocess.run(["bash", os.path.join(IOS, "tools", "ortak", "sunucu_koprusu.sh"), "--yol"],
+                       capture_output=True, text=True)
+    yol = r.stdout.strip() if r.returncode == 0 else ""
+    if not yol or not os.path.isdir(os.path.join(yol, "src")):
+        print("🔴 ÖLÇÜLEMEDİ: SK_SUNUCU_WORKTREE çözülemedi — %s" % ((r.stderr or r.stdout).strip() or "src yok"))
+        sys.exit(1)
+    return yol
 
 
 def main() -> int:
     arg = sys.argv[1:]
-    ust = arg[arg.index("--sunucu") + 1] if "--sunucu" in arg else None
+    ust = arg[arg.index("--sunucu") + 1] if "--sunucu" in arg else worktree_koku()
     birlik, w = sunucu_birligi(ust)
     if birlik is None:
         print("🔴 VAKUM: sunucu `subscriptions?: Set<…>` birliği okunamadı (%s)" % (w or "depo yok")); return 1

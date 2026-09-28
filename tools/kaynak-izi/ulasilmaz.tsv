@@ -5,10 +5,6 @@
 # listede olmayan ulaşılmaz sayfa da, artık ulaşılan bir sayfanın bayat gerekçesi de KIRMIZIDIR.
 # Değeri hiçbir Swift ekranında olmayan sayfa bilerek açılmaz: yok olan özelliği anlatan sayfa oyuncuya vaat okutur
 # (SM S9 "çıplak 'yakında' yazılmaz"; SKBilgiSayfasi başlığı). Ekranı Swift'e girip kodu bağlanınca bu satır düşer.
-arcade.page	SK Arcade ekranı Swift'te yok (M3); kodları (EK4RZ0KA · SZ2KPWKQ) başka ulaşılan sayfada yok
-arcade.pool	SK Arcade ekranı Swift'te yok (M3)
-arcade.round	SK Arcade ekranı Swift'te yok (M3)
-arcade.stocks	SK Arcade ekranı Swift'te yok (M3)
 arena.elo	Arena Swift'te yok (M4)
 bar.streak	üst çubuğun streak değeri Swift'te var ama kodu (EPN6QZ4K) hiçbir yüzeye bağlı değil; kodu taşıyan öteki sayfalar da ulaşılmaz
 boards.periods	BOARDS Swift'te yok (M2; çekmecede "henüz yok" satırı)

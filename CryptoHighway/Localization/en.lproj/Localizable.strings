@@ -4222,3 +4222,82 @@
 /* M3 · I4-K — boş kökün tek satır durumu (SKM3KokIskeleti) */
 "sk.m3.durum.offline" = "OFFLINE · NOT CONNECTED";
 "sk.m3.durum.bos" = "EMPTY · NO ENTRIES YET";
+
+/* M3 · I4-A — ortak rozetler (Arcade · Events; I4-B/C/D aynı anahtarları kullanır) */
+"sk.m3.rozet.canli" = "LIVE";
+"sk.m3.rozet.offline" = "OFFLINE";
+"sk.m3.rozet.sanal" = "VIRTUAL $";
+
+/* M3 · I4-A — ARCADE (SKArcadeKoku · SKTurMasasi · SKHavuzKarti · listeler) */
+"sk.arcade.filtre.hepsi" = "ALL %@";
+"sk.arcade.filtre.dk" = "%@ MIN";
+"sk.arcade.havuz.baslik" = "%@ · %@ MIN";
+"sk.arcade.kilit" = "locks %@";
+"sk.arcade.kilitSonraki" = "NEXT ROUND LOCKS IN";
+"sk.arcade.kapanis" = "closes in %@";
+"sk.arcade.kilitFiyati" = "LOCK";
+"sk.arcade.simdi" = "NOW";
+"sk.arcade.sen" = "YOU";
+"sk.arcade.up" = "UP";
+"sk.arcade.down" = "DOWN";
+"sk.arcade.kat" = "%@ if it wins";
+"sk.arcade.havuz" = "pool %@";
+"sk.arcade.giris" = "entry %@ gold · no cancel";
+"sk.arcade.miktar.sabit" = "Stake is set for this round";
+"sk.arcade.sec" = "Pick a side before the lock.";
+"sk.arcade.icindesin" = "You're in the next round: %@ %@.";
+"sk.arcade.icinde" = "IN";
+"sk.arcade.borsaKapali" = "EXCHANGE CLOSED · PRICE OFFLINE";
+"sk.arcade.fiyatYok" = "PRICE OFFLINE · ROUNDS LOCK ON LIVE DATA ONLY";
+"sk.arcade.duz" = "Level with the lock";
+"sk.arcade.kazaniyor" = "Winning right now";
+"sk.arcade.kaybediyor" = "Losing right now";
+"sk.arcade.sonTurlar" = "LAST ROUNDS";
+"sk.arcade.serix" = "%@ x%@";
+"sk.arcade.turlar" = "YOUR ROUNDS";
+"sk.arcade.turlar.bos" = "EMPTY · NO ROUNDS YET";
+"sk.arcade.seri" = "%@ WINS IN A ROW";
+"sk.arcade.kosuyor" = "running";
+"sk.arcade.bekliyor" = "waiting for lock";
+"sk.arcade.jackpot" = "JACKPOT";
+"sk.arcade.jackpot.alt" = "The smaller side won.";
+"sk.arcade.iade" = "refund";
+"sk.arcade.void" = "VOID";
+"sk.arcade.sonuc" = "RESULT";
+"sk.arcade.sonuc.baslik" = "%@ · RESULT";
+"sk.arcade.sonuc.kapat" = "OK";
+"sk.arcade.gitti" = "Price went %@.";
+"sk.arcade.gitti.kucuk" = "Price went %@ · the smaller side won.";
+"sk.arcade.iade.duz" = "Level with the lock: stake returned.";
+"sk.arcade.iade.tekTaraf" = "No one on the other side: stake returned, entry gold kept.";
+"sk.arcade.void.metin" = "Price could not be measured: stake and gold returned.";
+"sk.arcade.kilitten" = "lock %@ → close %@";
+"sk.arcade.tahta" = "ARCADE BOARD · TODAY";
+"sk.arcade.tahta.bos" = "EMPTY · NO PLAYERS TODAY";
+"sk.arcade.tahta.oyuncu" = "%@ players today";
+"sk.arcade.tahta.tur" = "%@ rounds";
+
+/* M3 · I4-A — EVENTS (SKEventsKoku · SKEventKarti) */
+"sk.events.acikSayisi" = "%@ OPEN MARKETS";
+"sk.events.piyasa.bos" = "EMPTY · NO MARKETS TODAY";
+"sk.events.kategori" = "CRYPTO · RESOLVES WITH THE BINANCE PRICE";
+"sk.events.kapanis" = "closes in %@";
+"sk.events.kilitli" = "LOCKED";
+"sk.events.soru" = "%@ above %@ at %@ UTC?";
+"sk.events.simdi" = "now %@";
+"sk.events.evet" = "YES";
+"sk.events.hayir" = "NO";
+"sk.events.odeme" = "pays %@ if %@";
+"sk.events.al" = "BUY %@ · %@";
+"sk.events.fiyatYok" = "PRICE OFFLINE · RESOLVES ON LIVE DATA ONLY";
+"sk.events.pozisyonlar" = "YOUR POSITIONS";
+"sk.events.pozisyon.bos" = "EMPTY · NO POSITIONS YET";
+"sk.events.acik" = "open";
+"sk.events.cozulen" = "RESOLVED";
+"sk.events.cozulen.bos" = "EMPTY · NOTHING RESOLVED YET";
+"sk.events.void" = "VOID";
+"sk.events.duz" = "FLAT";
+"sk.events.hata.kilit" = "Market is locked";
+"sk.events.hata.cozuldu" = "Market already resolved";
+"sk.events.hata.bakiye" = "Not enough virtual dollars";
+"sk.events.hata.fiyat" = "Waiting for live price";

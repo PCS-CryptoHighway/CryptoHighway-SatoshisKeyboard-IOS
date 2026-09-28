@@ -4046,3 +4046,82 @@
 /* M3 · I4-K — boş kökün tek satır durumu (SKM3KokIskeleti) */
 "sk.m3.durum.offline" = "ÇEVRİMDIŞI · BAĞLI DEĞİL";
 "sk.m3.durum.bos" = "BOŞ · HENÜZ KAYIT YOK";
+
+/* M3 · I4-A — ortak rozetler (Arcade · Events; I4-B/C/D aynı anahtarları kullanır) */
+"sk.m3.rozet.canli" = "CANLI";
+"sk.m3.rozet.offline" = "ÇEVRİMDIŞI";
+"sk.m3.rozet.sanal" = "SANAL $";
+
+/* M3 · I4-A — ARCADE (SKArcadeKoku · SKTurMasasi · SKHavuzKarti · listeler) */
+"sk.arcade.filtre.hepsi" = "HEPSİ %@";
+"sk.arcade.filtre.dk" = "%@ DK";
+"sk.arcade.havuz.baslik" = "%@ · %@ DK";
+"sk.arcade.kilit" = "kilit %@";
+"sk.arcade.kilitSonraki" = "SONRAKİ TUR KİLİTLENİR";
+"sk.arcade.kapanis" = "kapanış %@";
+"sk.arcade.kilitFiyati" = "KİLİT";
+"sk.arcade.simdi" = "ŞİMDİ";
+"sk.arcade.sen" = "SEN";
+"sk.arcade.up" = "YUKARI";
+"sk.arcade.down" = "AŞAĞI";
+"sk.arcade.kat" = "kazanırsa %@";
+"sk.arcade.havuz" = "havuz %@";
+"sk.arcade.giris" = "giriş %@ gold · iptal yok";
+"sk.arcade.miktar.sabit" = "Miktar bu tur için sabit";
+"sk.arcade.sec" = "Kilitten önce bir taraf seç.";
+"sk.arcade.icindesin" = "Sonraki turdasın: %@ %@.";
+"sk.arcade.icinde" = "İÇİNDE";
+"sk.arcade.borsaKapali" = "BORSA KAPALI · FİYAT ÇEVRİMDIŞI";
+"sk.arcade.fiyatYok" = "FİYAT ÇEVRİMDIŞI · TURLAR YALNIZ CANLI VERİYLE KİLİTLENİR";
+"sk.arcade.duz" = "Kilitle aynı";
+"sk.arcade.kazaniyor" = "Şu an kazanıyorsun";
+"sk.arcade.kaybediyor" = "Şu an kaybediyorsun";
+"sk.arcade.sonTurlar" = "SON TURLAR";
+"sk.arcade.serix" = "%@ x%@";
+"sk.arcade.turlar" = "TURLARIN";
+"sk.arcade.turlar.bos" = "BOŞ · HENÜZ TUR YOK";
+"sk.arcade.seri" = "%@ ÜST ÜSTE KAZANÇ";
+"sk.arcade.kosuyor" = "koşuyor";
+"sk.arcade.bekliyor" = "kilit bekleniyor";
+"sk.arcade.jackpot" = "JACKPOT";
+"sk.arcade.jackpot.alt" = "Küçük taraf kazandı.";
+"sk.arcade.iade" = "iade";
+"sk.arcade.void" = "GEÇERSİZ";
+"sk.arcade.sonuc" = "SONUÇ";
+"sk.arcade.sonuc.baslik" = "%@ · SONUÇ";
+"sk.arcade.sonuc.kapat" = "TAMAM";
+"sk.arcade.gitti" = "Fiyat %@ gitti.";
+"sk.arcade.gitti.kucuk" = "Fiyat %@ gitti · küçük taraf kazandı.";
+"sk.arcade.iade.duz" = "Kilitle aynı: bahis iade edildi.";
+"sk.arcade.iade.tekTaraf" = "Karşı tarafta kimse yoktu: bahis iade, giriş gold'u kaldı.";
+"sk.arcade.void.metin" = "Fiyat ölçülemedi: bahis ve gold iade edildi.";
+"sk.arcade.kilitten" = "kilit %@ → kapanış %@";
+"sk.arcade.tahta" = "ARCADE TAHTASI · BUGÜN";
+"sk.arcade.tahta.bos" = "BOŞ · BUGÜN OYUNCU YOK";
+"sk.arcade.tahta.oyuncu" = "bugün %@ oyuncu";
+"sk.arcade.tahta.tur" = "%@ tur";
+
+/* M3 · I4-A — EVENTS (SKEventsKoku · SKEventKarti) */
+"sk.events.acikSayisi" = "%@ AÇIK PİYASA";
+"sk.events.piyasa.bos" = "BOŞ · BUGÜN PİYASA YOK";
+"sk.events.kategori" = "KRİPTO · BINANCE FİYATIYLA ÇÖZÜLÜR";
+"sk.events.kapanis" = "kapanış %@";
+"sk.events.kilitli" = "KİLİTLİ";
+"sk.events.soru" = "%@, %@ UTC'de %@ üstünde mi?";
+"sk.events.simdi" = "şimdi %@";
+"sk.events.evet" = "EVET";
+"sk.events.hayir" = "HAYIR";
+"sk.events.odeme" = "%@ öder, %@ çıkarsa";
+"sk.events.al" = "%@ AL · %@";
+"sk.events.fiyatYok" = "FİYAT ÇEVRİMDIŞI · YALNIZ CANLI VERİYLE ÇÖZÜLÜR";
+"sk.events.pozisyonlar" = "POZİSYONLARIN";
+"sk.events.pozisyon.bos" = "BOŞ · HENÜZ POZİSYON YOK";
+"sk.events.acik" = "açık";
+"sk.events.cozulen" = "ÇÖZÜLENLER";
+"sk.events.cozulen.bos" = "BOŞ · HENÜZ ÇÖZÜLEN YOK";
+"sk.events.void" = "GEÇERSİZ";
+"sk.events.duz" = "EŞİT";
+"sk.events.hata.kilit" = "Piyasa kilitli";
+"sk.events.hata.cozuldu" = "Piyasa zaten çözüldü";
+"sk.events.hata.bakiye" = "Yeterli sanal dolar yok";
+"sk.events.hata.fiyat" = "Canlı fiyat bekleniyor";

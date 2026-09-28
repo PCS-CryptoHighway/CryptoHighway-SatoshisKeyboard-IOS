@@ -176,7 +176,7 @@ struct SKKokKabuk: View {
             SKKaynakIziDeposu.ortak.yukle()
             Self.kareArgumaniyla(&bilgiIstegi, dunya: dunya,
                                  pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin))
-            Self.yolArgumaniyla(router)
+            Self.yolArgumaniyla(router, dunya: dunya)
             Self.tekrarBasisArgumaniyla(secim, dunya: dunya)
             Self.ciftDokunusArgumaniyla(secim, acilis: dunya)
         }
@@ -240,11 +240,20 @@ struct SKKokKabuk: View {
     /// Kök kurulumunun bitmesini bekleyen süre — ölçümü yukarıda.
     private static let yolGecikmesi: TimeInterval = 1.5
 
-    private static func yolArgumaniyla(_ router: MainFlowRouter) {
+    private static func yolArgumaniyla(_ router: MainFlowRouter, dunya: SKDunya) {
         #if DEBUG
         let a = ProcessInfo.processInfo.arguments
         guard let ix = a.firstIndex(of: "-sk_yol"), ix + 1 < a.count,
               let yol = SKYol(rawValue: a[ix + 1]) else { return }
+        // M3 · I4-A: yol, açık dünyanın rayında DÜNYA İÇİNDE açılan bir çipse
+        // kare de o yoldan çekilir — `SKRaySatiri.cipGit`in çağırdığı seçimin
+        // ta kendisi (itme yok, gecikme gerekmez). Öteki yollar itilir.
+        let durum = SKKabukDurumu.ortak
+        let pil = durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)
+        if let cip = SKRayKoku.cip(yol, dunya: dunya, pilDegeri: pil) {
+            durum.cipSec(dunya, cip.ad)
+            return
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + SKKokKabuk.yolGecikmesi) {
             yol.yurut(router)
         }
@@ -582,10 +591,12 @@ private struct SKDunyaSekmesi: View {
 
     var body: some View {
         NavigationStack(path: yol) {
-            SKDunyaKoku(dunya: dunya, pilDegeri: pilDegeri)
+            // Kökte ya dünyanın kendi kökü ya da dünya İÇİNDE açılan ray çipi
+            // (M3 · I4-A `SKRayKoku`); ray seçili çipi gösterir.
+            SKRayKoku.icerik(dunya: dunya, pilDegeri: pilDegeri, cip: durum.rayCipi[dunya])
                 .skRotaHedefleri(router: router)
                 .enableFullSwipeBack()
-                .skKabugu(dunya, etkinCip: dunya.ray(pilDegeri).first?.ad)
+                .skKabugu(dunya, etkinCip: durum.rayCipi[dunya] ?? dunya.ray(pilDegeri).first?.ad)
         }
         .environment(\.skTekrarBasis, tekrar)
         .environment(\.skTepeye, tepe)

@@ -30,9 +30,20 @@ private enum Topic: String, Codable {
     /// M3 (I4-K · `M3-MIMARI-NOTU` §4.3): SK yüzeylerinin TEK konusu. Alt
     /// türler `sk:arcade · sk:event · sk:token · sk:manip · sk:flow ·
     /// sk:cutoff · sk:legend · sk:vote`; gizli veri taşımaz, ekran servisi
-    /// alt türü süzer ve REST'ten yeniden okur. Sunucu tarafını S4-A açar —
-    /// o güne dek bu konuya ABONE OLUNMAZ (`ws_sozlugu_guard` Y4).
+    /// alt türü süzer ve REST'ten yeniden okur. Sunucu tarafını S4-A açtı
+    /// (`Server-m3-arcade` `wssOnline.ts`); I4-A `subscribeSk()` ile abone
+    /// olur, kare `sk:update` → `skUpdates` (`ws_sozlugu_guard` Y1).
     case sk
+}
+
+/// sk:update { type, payload: { tur, …alanlar, at } } — M3 · S4-A (`sk.yayin.ts`).
+/// Tek kare, alt tür `tur`; alanlar türe göre değişir (`sk:arcade`: poolId ·
+/// roundId · status). Gizli veri yok; istemci REST'ten yeniden okur.
+public struct SKYayinKaresi {
+    public let tur: String
+    public let alanlar: [String: Any]
+
+    public func metin(_ anahtar: String) -> String? { alanlar[anahtar] as? String }
 }
 
 /// leaderboard:update { type, payload: { kind, userId, scoredAt } }
@@ -525,6 +536,10 @@ public final class RealTimeService: NSObject {
     public let positionsReadyUpdates = PassthroughSubject<Void, Never>()
     public let positionsDirtyUpdates = PassthroughSubject<Void, Never>()
     public let notificationReceived = PassthroughSubject<(title: String, message: String), Never>()
+    /// M3 (I4-A · `M3-MIMARI-NOTU` §4.3, S4-A düzeltmesi): SK yüzeylerinin TEK
+    /// karesi `sk:update`; alt tür `payload.tur` (`sk:arcade` · `sk:event` …).
+    /// Kare gizli veri taşımaz — ekran servisi türü süzer, REST'ten yeniden okur.
+    public let skUpdates = PassthroughSubject<SKYayinKaresi, Never>()
 
     // MARK: Config
 
@@ -729,6 +744,24 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self, self.task != nil else { return }
             self.sendJSON(UnsubscribeMessage(payload: .init(topics: [.leaderboard])))
+        }
+    }
+
+    /// M3 (I4-A): SK yüzeyleri açılınca `sk` konusuna abone (merge; öteki
+    /// konuları bozmaz). Sunucu bu konuya abone OLMAYANA kare göndermez —
+    /// Arcade/Events açılmamış oyuncu için ağ trafiği yoktur. Ekran kapanınca
+    /// `unsubscribeSk()`.
+    public func subscribeSk() {
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            self.sendSubscribe(topics: [.sk], positionIds: nil)
+        }
+    }
+
+    public func unsubscribeSk() {
+        workQueue.async { [weak self] in
+            guard let self, self.task != nil else { return }
+            self.sendJSON(UnsubscribeMessage(payload: .init(topics: [.sk])))
         }
     }
 
@@ -1444,6 +1477,16 @@ public final class RealTimeService: NSObject {
             case "positionsDirty":
                 positionsDirtyUpdates.send()
 
+            case "sk:update":
+                // M3 · S4-A karesi `{ type:'sk:update', payload:{ tur, …, at } }`.
+                // Tür süzülmez: her SK servisi kendi `tur`unu dinler. Alanlar
+                // hoşgörülü okunur (`[String: Any]`); `tur` yoksa kare düşer.
+                if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let payload = json["payload"] as? [String: Any],
+                   let tur = payload["tur"] as? String {
+                    skUpdates.send(SKYayinKaresi(tur: tur, alanlar: payload))
+                }
+
             case "positionClosedDetail":
                 // 2026-05-11 — Backend liquidation/TPSL/manual close anlık
                 // detail event'i (PnL + symbol + closeReason). 5s throttle'lı
@@ -1734,6 +1777,11 @@ public final class RealTimeCenter {
 
     public func connect() { service.connect() }
     public func disconnect() { service.disconnect() }
+    /// M3 (I4-A): SK konusu ve karesi — ekran servisleri buradan okur.
+    public func subscribeSk() { service.subscribeSk() }
+    public func unsubscribeSk() { service.unsubscribeSk() }
+    public var skUpdates: PassthroughSubject<SKYayinKaresi, Never> { service.skUpdates }
+    public var marketPriceUpdates: PassthroughSubject<[String: Double], Never> { service.marketPriceUpdates }
     public func lfaOutboxSayaclariniAlVeSifirla(_ completion: @escaping (Int, Int) -> Void) { service.lfaOutboxSayaclariniAlVeSifirla(completion) }
     /// 20.40 — düşen vuruş yayını (yalnız kayıp varken).
     public var lfaOutboxDrops: PassthroughSubject<Int, Never> { service.lfaOutboxDrops }

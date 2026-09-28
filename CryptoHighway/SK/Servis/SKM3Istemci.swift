@@ -1,0 +1,126 @@
+//
+//  SKM3Istemci.swift
+//  CryptoHighway · Satoshi's Keyboard · M3 ekran servislerinin ORTAK köprüsü (I4-A)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  `/sk/*` uçlarına kimlikli istek: Firebase bearer + `APIClient`. Şablon
+//  `SKUyanisArcadeServisi` (M1-C5d); orada özel olan üç parça burada
+//  paylaşılır ki Arcade ve Events (ve I4-B/C/D) aynı köprüyü çağırsın:
+//   · `istek` — token + gönderim + ilk değer;
+//   · `baglanti`   — servisin ÜÇ hâli: bilinmiyor · offline · hazır;
+//   · ISO çözümü ve süre biçimi.
+//
+//  ═══ NEDEN ÜÇ HÂL ═════════════════════════════════════════════════════════
+//  Plan §0.3: *"bağlantı yoksa OFFLINE"*. Adres yok · oturum yok · 404
+//  (bayrak kapalı) · 401 · ağ yok — hepsi OFFLINE'dır ve dürüstçe öyle
+//  yazılır. Sunucu cevap verdi ama kayıt yoksa ekran KENDİ boş hâlini
+//  yazar (`sk.m3.durum.bos`); iki hâl aynı şekle sahip olamaz.
+//
+
+import Combine
+import FirebaseAuth
+import Foundation
+
+/// Bir M3 ekran servisinin hâli.
+enum SKM3ServisHali: Equatable {
+    /// Henüz sorulmadı.
+    case bilinmiyor
+    /// Adres · oturum · bayrak · ağ yok — ekran OFFLINE yazar.
+    case offline
+    /// Sunucu cevap verdi; veri (boş da olabilir) ekranda.
+    case hazir
+}
+
+enum SKM3Istemci {
+    /// `nil` = istek atılamaz (adres yok ya da oturum yok) ⇒ OFFLINE.
+    static var istenebilir: Bool {
+        APIConfig.adres != nil && Auth.auth().currentUser != nil
+    }
+
+    /// Kimlikli istek. Şablon `SKUyanisArcadeServisi.istek` birebir.
+    static func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?, client: APIClient) async throws -> C {
+        let token = try await ilkDeger(FirebaseAuthService.shared.getTokenAsync())
+        return try await ilkDeger(client.send(e, body: govde,
+                                              additionalHeaders: ["Authorization": "Bearer \(token)"]))
+    }
+
+    static func al<C: Decodable>(_ yol: String, sorgu: [URLQueryItem] = [], client: APIClient) async throws -> C {
+        var e = Endpoint(path: yol, method: .GET)
+        e.queryItems = sorgu
+        return try await istek(e, govde: Optional<EmptyRequestBody>.none, client: client)
+    }
+
+    static func gonder<B: Encodable, C: Decodable>(_ yol: String, govde: B, client: APIClient) async throws -> C {
+        try await istek(Endpoint(path: yol, method: .POST), govde: govde, client: client)
+    }
+
+    /// Hata OFFLINE mı (404 bayrak · 401 · 409 ACCOUNT_REQUIRED · ağ) yoksa
+    /// oyuncuya söylenecek bir 409 mu — sınıflama `SKArcadeHatasi.sinifla`.
+    static func offlineMi(_ e: Error) -> Bool {
+        let h = SKArcadeHatasi.sinifla(e)
+        return h == .modulKapali || h == .ulasilamadi
+    }
+
+    nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
+        for try await v in p.values { return v }
+        throw URLError(.cannotParseResponse)
+    }
+
+    // ── Zaman ────────────────────────────────────────────────────────────
+
+    private static let isoKesirli: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static let isoDuz: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    /// Sunucunun ISO anı (kesirli saniyeli ya da düz).
+    static func an(_ s: String?) -> Date? {
+        guard let s else { return nil }
+        return isoKesirli.date(from: s) ?? isoDuz.date(from: s)
+    }
+
+    private static let utcSaat: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "HH:mm"
+        return f
+    }()
+
+    /// "21:00" (UTC) — çözüm anı için.
+    static func utc(_ d: Date) -> String { utcSaat.string(from: d) }
+}
+
+// MARK: - Biçim
+
+enum SKM3Bicim {
+    /// Prototip `fmtDuration`: "0:12" · "4:01" · "1:48:58". Negatif = 0.
+    static func sure(_ saniye: TimeInterval) -> String {
+        let s = max(0, Int(saniye.rounded(.up)))
+        if s >= 3600 {
+            return "\(s / 3600):" + String(format: "%02d:%02d", (s % 3600) / 60, s % 60)
+        }
+        return "\(s / 60):" + String(format: "%02d", s % 60)
+    }
+
+    /// Kalan süre — bitiş anı yoksa "—" (bilinmeyen sayı uydurulmaz).
+    static func kalan(_ bitis: Date?, simdi: Date) -> String {
+        guard let bitis else { return "—" }
+        return sure(bitis.timeIntervalSince(simdi))
+    }
+
+    /// "×1.47".
+    static func kat(_ x: Double?) -> String {
+        guard let x, x > 0 else { return "—" }
+        return "×" + String(format: "%.2f", x)
+    }
+
+    /// Tur süresi etiketi: 60 000 → "1", 300 000 → "5", 900 000 → "15".
+    static func dakika(_ ms: Int) -> String { "\(max(1, Int((Double(ms) / 60_000).rounded())))" }
+}
