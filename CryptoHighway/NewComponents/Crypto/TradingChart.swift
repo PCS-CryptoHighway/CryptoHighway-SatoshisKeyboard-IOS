@@ -25,6 +25,11 @@ struct TradingChart: UIViewRepresentable {
     /// BTC #F7931A (orange), ETH #627EEA (blue), SOL #9945FF (purple).
     /// Default brand teal — coin atanmamışsa eski renk korunur.
     var tintHex: String = "#33FFEB"
+    /// M1-D (SK CryptoTerminal): yatay fiyat çizgileri — ENTRY · LIQ · TP · SL ·
+    /// TRAIL (`SKFiyatCizgisi`). Boş = çizgi yok; Classic Pro'nun çağrısı
+    /// değişmez. Coordinator kimliğe göre ekler/siler/günceller
+    /// (`createPriceLine` / `removePriceLine` / `applyOptions`).
+    var fiyatCizgileri: [SKFiyatCizgisi] = []
 
     /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
     // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dizeler WKWebView'e
@@ -118,6 +123,7 @@ struct TradingChart: UIViewRepresentable {
             coordinator.updateLast(candle: last)
         }
         coordinator.lastCandle = candles.last
+        coordinator.fiyatCizgileriniUygula(fiyatCizgileri)
     }
 
     class Coordinator: LightweightChartsDelegate {
@@ -132,6 +138,9 @@ struct TradingChart: UIViewRepresentable {
         var lastTint: String = ""
         weak var chartRef: LightweightCharts?
         var currentInterval: String = ""
+        /// Kimlik → çizilen çizgi + son seçenekleri (fark yoksa JS köprüsüne yazılmaz).
+        var cizgiler: [String: (cizgi: PriceLine, spec: SKFiyatCizgisi)] = [:]
+        var bekleyenCizgiler: [SKFiyatCizgisi] = []
 
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
@@ -148,6 +157,26 @@ struct TradingChart: UIViewRepresentable {
             setData(candles: pendingCandles)
             lastCount = pendingCandles.count
             lastCandle = pendingCandles.last
+            fiyatCizgileriniUygula(bekleyenCizgiler)
+        }
+
+        /// Kimliğe göre fark: yeni → ekle · giden → sil · değişen → `applyOptions`.
+        func fiyatCizgileriniUygula(_ istenen: [SKFiyatCizgisi]) {
+            guard let series, isLoaded else { bekleyenCizgiler = istenen; return }
+            let istenenKimlikler = Set(istenen.map(\.id))
+            for (id, c) in cizgiler where !istenenKimlikler.contains(id) {
+                series.removePriceLine(line: c.cizgi)
+                cizgiler[id] = nil
+            }
+            for spec in istenen {
+                if let mevcut = cizgiler[spec.id] {
+                    guard mevcut.spec != spec else { continue }
+                    mevcut.cizgi.applyOptions(options: spec.secenekler)
+                    cizgiler[spec.id] = (mevcut.cizgi, spec)
+                } else {
+                    cizgiler[spec.id] = (series.createPriceLine(options: spec.secenekler), spec)
+                }
+            }
         }
 
         func applyTint(_ hex: String) {
@@ -179,5 +208,26 @@ struct TradingChart: UIViewRepresentable {
         func lightweightCharts(_ lightweightCharts: LightweightCharts, didFailLoadWithError error: Error) {
             // TradingChart load error
         }
+    }
+}
+
+// MARK: - Fiyat çizgisi (M1-D)
+
+/// Grafikte yatay fiyat çizgisi. Renk hex'i TEMADAN gelir (`SKTemaHex`), ham
+/// hex yazılmaz; stil ⓘ `terminal.chart` metniyle aynı: ENTRY düz · LIQ + TP
+/// kesik · SL + TRAIL noktalı (mimari notu §2).
+struct SKFiyatCizgisi: Equatable {
+    enum Stil: Equatable { case duz, kesik, noktali }
+
+    let id: String
+    let fiyat: Double
+    let renkHex: String
+    let stil: Stil
+    let baslik: String
+
+    var secenekler: PriceLineOptions {
+        PriceLineOptions(id: id, price: fiyat, color: ChartColor(rawValue: renkHex), lineWidth: .one,
+                         lineStyle: stil == .duz ? .solid : (stil == .kesik ? .dashed : .dotted),
+                         lineVisible: true, axisLabelVisible: true, title: baslik)
     }
 }

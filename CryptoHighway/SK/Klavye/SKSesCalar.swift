@@ -51,6 +51,12 @@ final class SKSesCalar {
     private var tamponlar: [SKSes: AVAudioPCMBuffer] = [:]
     private var hazirlaniyor = false
     private var gurultu = SKSistemGurultusu()
+    /// E2E 09-28 C10: motor bir kez açılınca IOThread + AQConverter boş terminalde
+    /// de CPU alıyordu (30 s'de 136 örnek). Son çalıştan `bostaSn` sonra motor
+    /// DURAKLAR (`pause`); bir sonraki `cal` yeniden açar (`motoruAc`). En uzun
+    /// kit sesi 1,5 s'nin altında; 8 s her kuyruğu bitirir.
+    static let bostaSn: Double = 8
+    private var bostaBekcisi: Task<Void, Never>?
 
     /// Kiti arka planda üretir (bir kez). Uyanış kökü belirince çağrılır.
     func hazirla() {
@@ -90,9 +96,23 @@ final class SKSesCalar {
         s.perde.rate = Float(perde ?? (Self.perdeTabani + gurultu.sonraki() * Self.perdeOynakligi))
         s.oynatici.scheduleBuffer(tampon, at: nil, options: [])
         s.oynatici.play()
+        bostaBekcisiniKur()
         #if DEBUG
         print("[skSes] \(ses.rawValue) kazanç=\(kazanc) perde=\(String(format: "%.2f", s.perde.rate))")
         #endif
+    }
+
+    /// C10: son çalıştan `bostaSn` sonra motoru duraklatır; her çalış sayacı sıfırlar.
+    private func bostaBekcisiniKur() {
+        bostaBekcisi?.cancel()
+        bostaBekcisi = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.bostaSn))
+            guard !Task.isCancelled, let self, self.motor.isRunning else { return }
+            self.motor.pause()
+            #if DEBUG
+            print("[skSes] motor boşta · duraklatıldı")
+            #endif
+        }
     }
 
     /// Motoru ilk çalışta kurar; kesinti/yapılandırma değişikliğinden sonra

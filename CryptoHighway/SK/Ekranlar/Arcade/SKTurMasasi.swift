@@ -45,7 +45,7 @@ struct SKTurMasasi: View {
                             .rdlYazi(.etiket)
                             .skTekSatir()
                             .foregroundStyle(Color.rdlSoluk)
-                        SKCanliRozeti(canli: havuz.live)
+                        SKCanliRozeti(durum: havuz.live ? .canli : .cevrimdisi)
                     }
 
                     // Fiyat + sonraki kilit

@@ -50,7 +50,7 @@ struct SKEventsKoku: View {
                     SKYuzeyDurumu(metin: String(format: AppLocale.t("sk.events.acikSayisi", value: "%@ OPEN MARKETS"),
                                                 "\(servis.acikPiyasalar.count)"))
                     Spacer(minLength: 0)
-                    SKRozet(metin: AppLocale.t("sk.m3.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)
+                    SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)
                 }
             case .offline, .bilinmiyor:
                 SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
@@ -61,8 +61,8 @@ struct SKEventsKoku: View {
     private var rozet: SKRozet? {
         guard servis.baglanti == .hazir else { return nil }
         return servis.acikPiyasalar.contains(where: \.live)
-            ? SKRozet(metin: AppLocale.t("sk.m3.rozet.canli", value: "LIVE"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
-            : SKRozet(metin: AppLocale.t("sk.m3.rozet.offline", value: "OFFLINE"), renk: .rdlSoluk, bicim: .ciplak)
+            ? SKRozet(metin: AppLocale.t("sk.rozet.canli", value: "LIVE"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
+            : SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlSoluk, bicim: .ciplak)
     }
 
     @ViewBuilder

@@ -5,13 +5,13 @@
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Bir dünyanın (ve pil tarafının) KÖK EKRANI.
 //
-//  ═══ ON PİL TARAFININ BEŞİ BUGÜN GERÇEK, BEŞİ HENÜZ YOK ═══════════════════
+//  ═══ ON PİL TARAFININ ALTISI BUGÜN GERÇEK, DÖRDÜ HENÜZ YOK ═════════════════
 //  Ölçüldü, tahmin edilmedi:
 //    · Train · Dōjō      → `LFAPlayView`  (resmi CH LFA)      ✅ var
 //    · Keyboard · Wshop  → SK Inventory   (M2)                 ✕ yok
 //    · Signal · Signals  → `Signal`       (resmi CH Signal)   ✅ var
 //    · Pro               → `CryptoView`   (resmi CH Pro)      ✅ var
-//    · Fun / Ranked      → SK CryptoTerminal (M1-D)            ✕ yok
+//    · Fun / Ranked      → SK CryptoTerminal (`SKTerminalKoku`) ✅ var (M1-D I-a)
 //    · Train · Lessons   → Train (içerik hattı)                ✕ yok
 //    · Keyboard · Legend → `SKLegendKoku` (M3 boş kök)        ✅ var
 //    · Signal · SK·AI    → SK·AI (M1-D)                        ✕ yok
@@ -62,6 +62,14 @@ struct SKDunyaKoku: View {
         case (.keyboard, "legend"):
             // M3 (I4-K): Legend'in kökü artık VAR — boş kök, dürüst OFFLINE.
             SKLegendKoku()
+        // CryptoTerminal (M1-D): iki mod tek kök, mod parametre (mimari notu §2).
+        case (.terminal, "fun"):
+            SKTerminalKoku(mod: .fun)
+        case (.terminal, "ranked"):
+            SKTerminalKoku(mod: .ranked)
+        // Signal › SK·AI (M1-D I-d): aynı ajan paneli tam ekran + LIVE FLOW + TOKEN REPORT.
+        case (.signal, "ai"):
+            SKAjanDunyasi()
         default:
             SKBekleyenDunya(dunya: dunya, pilDegeri: pilDegeri)
         }

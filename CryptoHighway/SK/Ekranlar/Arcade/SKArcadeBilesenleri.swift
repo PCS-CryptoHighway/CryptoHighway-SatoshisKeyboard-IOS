@@ -98,9 +98,11 @@ struct SKSonucSeridi: View {
 
 // MARK: - Yan tuş (UP / DOWN · YES / NO)
 
-/// Aksiyon tuşu rolü (M0 §6: 700 · 15 px · .2em · büyük harf · köşe 8 ·
-/// 6 px tuş gölgesi). Uyanıştaki `SKArcadeTarafTusu` ile aynı geometri;
-/// etiket ve renk çağırandan gelir ki Events'in YES/NO'su aynı tuşu giysin.
+/// Aksiyon tuşu rolü (M0 §6). Geometri E-2'nin kanonik `SKAksiyonTusu`sundan
+/// (tek kaynak: uyanış strike · terminal LONG/SHORT · arcade UP/DOWN); bu
+/// sarmalayıcı yalnız arcade/events dilini ekler: yanda üçgen ikon, altta
+/// "×1,47 if it wins". Etiket ve renk çağırandan gelir ki Events'in YES/NO'su
+/// aynı tuşu giysin.
 struct SKYanTus: View {
     let etiket: String
     let sembol: String
@@ -111,38 +113,15 @@ struct SKYanTus: View {
     let sec: () -> Void
 
     var body: some View {
-        let kose = RoundedRectangle(cornerRadius: normalize(RDLOlcu.tusKosesi))
-        Button {
-            SFXManager.shared.haptic(.medium)
-            sec()
-        } label: {
-            VStack(spacing: normalize(4)) {
-                HStack(spacing: normalize(6)) {
-                    Image(systemName: sembol)
-                        .font(.caption.weight(.bold))
-                        .accessibilityHidden(true)
-                    Text(verbatim: etiket)
-                        .rdlYazi(.tus)
-                        .skTekSatir()
-                }
-                Text(verbatim: String(format: AppLocale.t("sk.arcade.kat", value: "%@ if it wins"), SKM3Bicim.kat(kat)))
-                    .rdlYazi(.etiket)
-                    .skTekSatir()
-                    .monospacedDigit()
-                    .foregroundStyle(Color.rdlSoluk)
-            }
-            .foregroundStyle(renk)
-            .frame(maxWidth: .infinity, minHeight: normalize(64))
-            .background(secili ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi, in: kose)
-            .overlay(kose.stroke(renk, lineWidth: 2))
-            .background(Color.rdlTusGolgesi.clipShape(kose).offset(y: normalize(6)))
-            .contentShape(kose)
-        }
-        .buttonStyle(.plain)
-        .disabled(!acik && !secili)
-        .compositingGroup()
-        .opacity(acik || secili ? 1 : 0.4)
-        .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
+        SKAksiyonTusu(etiket: etiket,
+                      ikon: .yanda(sembol),
+                      altYazi: String(format: AppLocale.t("sk.arcade.kat", value: "%@ if it wins"), SKM3Bicim.kat(kat)),
+                      renk: renk,
+                      bicim: .tus(golge: 6),
+                      boy: .esnek(asgariYukseklik: 64),
+                      acik: acik,
+                      secili: secili,
+                      basildi: sec)
     }
 }
 
@@ -213,7 +192,7 @@ struct SKHavuzKarti: View {
                             .skTekSatir()
                             .foregroundStyle(Color.rdlSoluk)
                         Spacer(minLength: 0)
-                        SKCanliRozeti(canli: havuz.live)
+                        SKCanliRozeti(durum: havuz.live ? .canli : .cevrimdisi)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
                         Text(verbatim: SKUyanisFiyat.metin(fiyat))
@@ -258,21 +237,6 @@ struct SKHavuzKarti: View {
         .buttonStyle(.plain)
         .opacity(havuz.live ? 1 : 0.7)
         .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
-// MARK: - Canlı rozeti
-
-/// `● LIVE` (veri rengi) ya da `OFFLINE` (çıplak, soluk) — canlı dil §0.3.
-struct SKCanliRozeti: View {
-    let canli: Bool
-
-    var body: some View {
-        if canli {
-            SKRozet(metin: AppLocale.t("sk.m3.rozet.canli", value: "LIVE"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
-        } else {
-            SKRozet(metin: AppLocale.t("sk.m3.rozet.offline", value: "OFFLINE"), renk: .rdlSoluk, bicim: .ciplak)
-        }
     }
 }
 

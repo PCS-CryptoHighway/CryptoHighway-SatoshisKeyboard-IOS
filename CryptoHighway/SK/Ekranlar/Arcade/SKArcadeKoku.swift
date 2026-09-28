@@ -62,7 +62,7 @@ struct SKArcadeKoku: View {
                         filtreCipi(ms, String(format: AppLocale.t("sk.arcade.filtre.dk", value: "%@ MIN"), SKM3Bicim.dakika(ms)))
                     }
                     Spacer(minLength: 0)
-                    SKRozet(metin: AppLocale.t("sk.m3.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)
+                    SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)
                 }
             case .offline, .bilinmiyor:
                 SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
@@ -73,8 +73,8 @@ struct SKArcadeKoku: View {
     private var rozet: SKRozet? {
         guard servis.baglanti == .hazir else { return nil }
         return servis.havuzlar.contains(where: \.live)
-            ? SKRozet(metin: AppLocale.t("sk.m3.rozet.canli", value: "LIVE"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
-            : SKRozet(metin: AppLocale.t("sk.m3.rozet.offline", value: "OFFLINE"), renk: .rdlSoluk, bicim: .ciplak)
+            ? SKRozet(metin: AppLocale.t("sk.rozet.canli", value: "LIVE"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
+            : SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlSoluk, bicim: .ciplak)
     }
 
     private func filtreCipi(_ ms: Int?, _ metin: String) -> some View {

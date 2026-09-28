@@ -67,7 +67,7 @@ struct SKEventKarti: View {
                     SKIzKodu("FKWJ4FXX")
                     SKIzKodu("EK4RZ0KA")
                     Spacer(minLength: 0)
-                    SKCanliRozeti(canli: piyasa.live)
+                    SKCanliRozeti(durum: piyasa.live ? .canli : .cevrimdisi)
                 }
 
                 HStack(spacing: normalizeWidth(12)) {
@@ -108,23 +108,11 @@ struct SKEventKarti: View {
                             .skTekSatir()
                             .foregroundStyle(Color.rdlSoluk)
                     }
-                    Button {
-                        SFXManager.shared.haptic(.medium)
-                        servis.al()
-                    } label: {
-                        Text(verbatim: String(format: AppLocale.t("sk.events.al", value: "BUY %@ · %@"),
-                                              taraf == .yes ? AppLocale.t("sk.events.evet", value: "YES") : AppLocale.t("sk.events.hayir", value: "NO"),
-                                              SKStrikeBicim.dolar(servis.miktar)))
-                            .rdlYazi(.dugme)
-                            .skTekSatir()
-                            .foregroundStyle(Color.rdlVurguUstu)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!piyasa.live)
-                    .opacity(piyasa.live ? 1 : 0.4)
+                    SKAksiyonTusu(etiket: String(format: AppLocale.t("sk.events.al", value: "BUY %@ · %@"),
+                                                 taraf == .yes ? AppLocale.t("sk.events.evet", value: "YES") : AppLocale.t("sk.events.hayir", value: "NO"),
+                                                 SKStrikeBicim.dolar(servis.miktar)),
+                                  bicim: .birincil, boy: .esnek(asgariYukseklik: 44), acik: piyasa.live) { servis.al() }
+                        .frame(maxWidth: .infinity)
                 }
 
                 if secili, let uyari = servis.uyari {

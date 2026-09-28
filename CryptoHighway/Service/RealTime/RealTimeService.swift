@@ -10,6 +10,7 @@ import Combine
 import FirebaseAuth
 import Foundation
 import SwiftUI  // 13.2 hex göçü: Color.<token> sabitleri için
+import UIKit   // A1 — willEnterForegroundNotification
 import Network
 
 // MARK: - Outgoing Subscribe Models
@@ -535,6 +536,10 @@ public final class RealTimeService: NSObject {
     let liveEventLeaderboardUpdates = PassthroughSubject<(code: String, entries: [EventLeaderboardEntryDTO]), Never>()
     public let positionsReadyUpdates = PassthroughSubject<Void, Never>()
     public let positionsDirtyUpdates = PassthroughSubject<Void, Never>()
+    /// M1-D I-c (not §4.7): SK_1 kapanışının `positionClosedDetail.trade`si
+    /// (`ClosedTradeDTO` JSON'u) — terminal karnesi anında. 1.3 yolu (`.positionClosed`)
+    /// AYNEN sürer; bu ek yayın yalnız `rulesVersion == "SK_1"` olduğunda atılır.
+    public let skPositionClosedUpdates = PassthroughSubject<Data, Never>()
     public let notificationReceived = PassthroughSubject<(title: String, message: String), Never>()
     /// M3 (I4-A · `M3-MIMARI-NOTU` §4.3, S4-A düzeltmesi): SK yüzeylerinin TEK
     /// karesi `sk:update`; alt tür `payload.tur` (`sk:arcade` · `sk:event` …).
@@ -570,9 +575,18 @@ public final class RealTimeService: NSObject {
             delegate: self,
             delegateQueue: nil
         )
+        // A1 — ön plana geliş: sayaç sıfır + hemen dene (workQueue'da).
+        onPlanGozcusu = NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.workQueue.async { [weak self] in self?.onPlanaGeldi() }
+        }
     }
 
     deinit {
+        if let onPlanGozcusu { NotificationCenter.default.removeObserver(onPlanGozcusu) }
         // 20.31 — deinit tek erişimlidir; `closeInternal`ın kuyruk ön-koşuluna
         // takılmasın diye temizlik satır içi (tek örnek singleton: pratikte koşmaz).
         pingTask?.cancel()
@@ -601,6 +615,8 @@ public final class RealTimeService: NSObject {
     private var reconnectTask: Task<Void, Never>?
     private var isConnecting: Bool = false
     private var reconnectAttempt: Int = 0
+    /// A1 — `willEnterForeground` gözcüsü (init'te kurulur, deinit'te sökülür).
+    private var onPlanGozcusu: NSObjectProtocol?
     private var isUserInitiatedClose = false
     /// Server bizi başka bir session ile replace ettiğinde true olur.
     /// Bu durumda close(4000) gelince reconnect tetiklenmez — intentional replacement.
@@ -1511,6 +1527,12 @@ public final class RealTimeService: NSObject {
                         name: .positionClosed,
                         object: payloadOut
                     )
+                    // M1-D I-c: SK_1 karnesi (`trade` = ClosedTradeDTO) — ek alan, eski yol değişmedi.
+                    if (payload["rulesVersion"] as? String) == "SK_1",
+                       let trade = payload["trade"],
+                       let veri = try? JSONSerialization.data(withJSONObject: trade) {
+                        skPositionClosedUpdates.send(veri)
+                    }
                 }
 
             case "notificationReceived":
@@ -1615,11 +1637,22 @@ public final class RealTimeService: NSObject {
     private func nextBackoff() -> TimeInterval {
         kuyrukOnKosulu()
         reconnectAttempt += 1
-        let base: TimeInterval = 1.0
-        return min(
-            config.maxReconnectDelay,
-            base * pow(2, Double(reconnectAttempt - 1))
-        )
+        // A1 (E2E 09-28): tek formül `WSGeriCekilme` (saf, nöbetle koşulur).
+        return WSGeriCekilme.gecikme(deneme: reconnectAttempt, tavan: config.maxReconnectDelay)
+    }
+
+    // MARK: Foreground (A1)
+
+    /// A1 (DENETIM-M1D-E2E-2026-09-28): uygulama ön plana gelince bekleyen geri
+    /// çekilmeyi beklemeden HEMEN dener ve sayacı sıfırlar. Kullanıcı kapattıysa
+    /// (`disconnect()` — çıkış) ya da soket zaten varsa dokunmaz.
+    private func onPlanaGeldi() {
+        kuyrukOnKosulu()
+        guard config.autoReconnect, !isUserInitiatedClose, task == nil, !isConnecting else { return }
+        reconnectTask?.cancel()
+        reconnectTask = nil
+        reconnectAttempt = 0
+        connectInternal()
     }
 
     // MARK: Failure
@@ -1763,8 +1796,10 @@ public final class RealTimeCenter {
         var cfg = RealTimeService.Configuration()
         cfg.pingInterval = 30
         cfg.autoReconnect = true
-        cfg.maxReconnectDelay = 60
-        cfg.maxReconnectAttempts = 5
+        // A1 (E2E 09-28): eski `maxReconnectAttempts = 5` ~31 s'lik kesintide WS'i
+        // kalıcı öldürüyordu. Sınır yok (sonsuz), tavan 30 s — `WSGeriCekilme`.
+        cfg.maxReconnectDelay = WSGeriCekilme.tavan
+        cfg.maxReconnectAttempts = WSGeriCekilme.azamiDeneme
         self.service = RealTimeService(
             config: cfg,
             tokenProvider: {
