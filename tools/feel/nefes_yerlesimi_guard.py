@@ -46,6 +46,12 @@ MIN_DOSYA = 400
 IZINLI = {
     "sideMenu.avatarRing",   # çekmece avatar halkası — yalnız açıkken
     "activity.heroRing",     # Activity hero
+    # M2 · I3-i (2026-09-28, M2-MIMARI-NOTU §6 "tek AmbientBreath(screenKey:)"):
+    # klavye MALZEMESİNİN nefesi (Primal kalp atışı · PAL köz titremesi —
+    # prototip `keyboard.css`). Terminal yuvası BİLEREK yok (26.22).
+    "sk.klavye.envanter",    # Inventory (kart · raf · ItemStage)
+    "sk.klavye.ors",         # Quantum Reforge
+    "sk.klavye.karne",       # DEBUG karne kancası `-skKlavyeKademe`
 }
 
 # Yasak yüzeyler — dosya adıyla. Doktrin "top nav · tab bar · sheet'ler ·
