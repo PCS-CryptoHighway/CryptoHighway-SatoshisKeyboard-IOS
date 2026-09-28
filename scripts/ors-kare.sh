@@ -59,4 +59,4 @@ for T in $TEMALAR; do
   kare "ors-sk-$T.png"      -kabukProbe -sk_kabuk sk -sk_tema "$T" -sk_ors sk
   kare "ors-verify-$T.png"  -kabukProbe -sk_kabuk sk -sk_tema "$T" -sk_ors verify
 done
-kare "ors-ch-classic-pro.png" -kabukProbe -sk_kabuk classic -sk_tema pro -sk_yol quantumForge
+kare "ors-ch-classic-pro.png" -kabukProbe -sk_kabuk classic -sk_tema pro -uiProbe forge   # Classic kökü SKYol bilmez; CH rotası
