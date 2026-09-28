@@ -3,6 +3,7 @@
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
 ## 2026-09-28 · BONJOUR SUNUCU KEŞFİ (dal `sk-bonjour`, worktree `../IOS-bonjour`, taban `1da020d7` = sk; kardeş `../Server-bonjour`; Opus 5.5 · High; Reader "ilerle … kayipsiz ilerle")
+**REBOOT öncesi (09-28 03:4x):** son commit `39185331`, commit'siz dosya 0, iş BİTTİ (dal push'lu); sıradaki adım: Reader `sk`ye birleştirme (iOS+Server birlikte) → TF 2009. Simülatör `SK-bonjour` kapalı, `:3300` örneği kapalı. Reboot sonrası derleme gerekirse scratchpad `dd` (disk kuralı).
 **Kusur:** TF 2001–2008 Mac'in o günkü Wi-Fi IP'sini ikiliye gömdü (`SKAPIBase`); modem adresi başka cihaza verince build OFFLINE (ORKESTRA-ARSIV 09-24 10:1x; modemde sabit adres yapılamıyor).
 **Yapılan:**
 - **YENİ `Service/Core/SKSunucuKesfiKurali.swift`** (ağsız, swiftc'de koşar): özel ağ süzgeci (RFC 1918; loopback yalnız simülatörde) · `adres(ipv4:port:)` = `http://IP:PORT` (ad asla) · tür Info.plist `NSBonjourServices`ten · anahtar yalnız "YES" · sıra `etkin(kesif:gomulu:)` = keşif → gömülü → nil.
