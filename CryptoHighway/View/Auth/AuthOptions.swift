@@ -137,7 +137,7 @@ struct AuthOptions: View {
                     }
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                     .tracking(normalize(1.2))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.32))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
 
                     Spacer(minLength: 0)

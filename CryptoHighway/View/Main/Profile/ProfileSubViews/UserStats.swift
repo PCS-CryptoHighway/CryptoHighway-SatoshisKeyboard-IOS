@@ -151,7 +151,7 @@ struct UserStats: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("RANK")
-                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                     // ZERO LAW (Doktrin 2. Kural) — sıralanmamış kariyerde 28pt
                     // bir "—" duruyordu. Yokluk işareti yerine mühür dili:
@@ -173,7 +173,7 @@ struct UserStats: View {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("SCORE")
-                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                     // ZERO LAW — kariyer skoru hiç işaretlenmediyse ("-" / "0")
                     // rekor dili: UNMARKED. Sahte skor uydurulmaz.
@@ -220,7 +220,7 @@ struct UserStats: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(m.periodLabel) · \(m.formattedPeriod)")
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                         Text(m.isSealed
                              ? String(format: AppLocale.t("stats.sealed.at"), m.formattedSealedAt ?? "")
                              : AppLocale.t("stats.sealed.pending"))
@@ -256,7 +256,7 @@ struct UserStats: View {
             if period.bestRanks.isEmpty {
                 Text(AppLocale.t("stats.noRecords"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(8))
             } else {
                 ForEach(period.bestRanks) { entry in
@@ -277,7 +277,7 @@ struct UserStats: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(entry.formattedPeriod)
                                 .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                                .foregroundStyle(Color.rdlSoluk)
                             // ZERO LAW — geçmiş dönem satırı "0" basmaz.
                             Text(ZeroLaw.count(formatted: entry.formattedScore, empty: ZeroLaw.unmarked))
                                 .font(.system(size: normalize(14), weight: .black, design: .monospaced))

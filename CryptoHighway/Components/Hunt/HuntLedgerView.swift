@@ -86,7 +86,7 @@ struct HuntLedgerView: View {
             // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
             Text(HuntMetin.t("hunt.mantra.mark"))
                 .rdlYazi(.mantra)
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))
         }
@@ -194,7 +194,7 @@ struct HuntLedgerView: View {
                 if s.acik {
                     Text(HuntMetin.t(s.sira == 1 ? "hunt.slot.open" : "hunt.slot.earned"))
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
             }
             .frame(minHeight: normalizeHeight(44))
@@ -223,7 +223,7 @@ struct HuntLedgerView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(HuntMetin.t("hunt.card.header"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.rdlMetin.opacity(0.42))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(verbatim: hedef.hedefKodu ?? "")
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
@@ -276,7 +276,7 @@ struct HuntLedgerView: View {
             if ilkBosMu {
                 Text(HuntMetin.t("hunt.empty.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -316,7 +316,7 @@ struct HuntLedgerView: View {
             // SATILMAZ — bir süs değil bir SINIR.
             Text(HuntMetin.t("hunt.rule.noSale"))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
 
             // [K] DOKTRİN DAMGASI.
@@ -336,7 +336,7 @@ struct HuntLedgerView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(HuntMetin.t(etiket))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.rdlMetin.opacity(0.42))
+                .foregroundStyle(Color.rdlSolukIkincil)
             Spacer(minLength: normalizeWidth(6))
             Text(verbatim: deger)
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))

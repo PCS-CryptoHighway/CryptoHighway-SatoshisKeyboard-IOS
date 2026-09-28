@@ -111,7 +111,7 @@ struct ProvingLedgerView: View {
             // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
             Text(ProvingMetin.t("proving.mantra.rate"))
                 .rdlYazi(.mantra)
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))
         }
@@ -125,7 +125,7 @@ struct ProvingLedgerView: View {
         if let acilis = o.acilisTarihi {
             Text(ProvingMetin.tf("proving.opened.on", gunYazisi(acilis)))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(normalize(12))
@@ -189,7 +189,7 @@ struct ProvingLedgerView: View {
                 HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
                     Text(gunYazisi(satir.tarih))
                         .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                     Text(oranYazisi(satir.gosterilenOran))
                         .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                         .foregroundStyle(Color.rdlMetin.opacity(0.85))
@@ -209,7 +209,7 @@ struct ProvingLedgerView: View {
                 // SESSİZ KIRPMA SAYIYI YALAN YAPAR — kırpıldıysa SÖYLENİR.
                 Text(ProvingMetin.t("proving.mantra.line"))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -338,7 +338,7 @@ struct ProvingLedgerView: View {
                             fiyat(satir.closePrice),
                             ProvingMetin.t(satir.outcome.localizationKey)))
                             .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                             .fixedSize(horizontal: false, vertical: true)
 
                         // MESAFE AYRI SATIRDA ve sıfır olması bir KUSUR DEĞİL:
@@ -346,7 +346,7 @@ struct ProvingLedgerView: View {
                         // alır; kural yayınlı, defter onu DOĞRULAR.
                         Text(mesafeYazisi(satir))
                             .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.38))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, normalizeHeight(2))
@@ -366,7 +366,7 @@ struct ProvingLedgerView: View {
     private var dususBosDurum: some View {
         Text(ProvingMetin.t("proving.empty.falls"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+            .foregroundStyle(Color.rdlSoluk)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -383,7 +383,7 @@ struct ProvingLedgerView: View {
             Text(ProvingMetin.t("proving.mantra.line"))
         }
         .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-        .foregroundStyle(Color.rdlMetin.opacity(0.45))
+        .foregroundStyle(Color.rdlSoluk)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -198,7 +198,7 @@ struct LFATutorialView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(24)))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -318,7 +318,7 @@ struct LFATutorialView: View {
                         .lineLimit(1)
                     Text(AppLocale.t(entry.subtitle))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -368,7 +368,7 @@ struct LFATutorialView: View {
                     .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t("Ten rungs. The chip in the chamber shows yours."))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
 
             VStack(spacing: normalizeHeight(4)) {
@@ -379,7 +379,7 @@ struct LFATutorialView: View {
                     HStack(spacing: normalizeWidth(8)) {
                         Text(tier.rung)
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                             .frame(width: normalizeWidth(34), alignment: .leading)
                         Text(tier.label)
                             .foregroundStyle(tier.glow.opacity(0.9))
@@ -396,7 +396,7 @@ struct LFATutorialView: View {
                         Spacer()
                         Text(tier.range)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                         // ✓ sütunu sabit genişlik: tırmanılmamış satırda boş
                         // kalır, aralık sütununun hizası bozulmaz.
                         if climbed {
@@ -437,7 +437,7 @@ struct LFATutorialView: View {
                     .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t(section.subtitle))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
 
             ForEach(section.items, id: \.title) { item in

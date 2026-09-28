@@ -98,7 +98,7 @@ struct TutorialHubView: View {
 
                 Text("Quick guides for every gameplay system.")
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(2))
@@ -147,7 +147,7 @@ struct TutorialHubView: View {
                     .foregroundStyle(Color.rdlMetin)
                 Text(entry.subtitle)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -155,7 +155,7 @@ struct TutorialHubView: View {
 
             Image(systemName: "chevron.right")
                 .font(.system(size: normalize(12), weight: .semibold))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
         .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)

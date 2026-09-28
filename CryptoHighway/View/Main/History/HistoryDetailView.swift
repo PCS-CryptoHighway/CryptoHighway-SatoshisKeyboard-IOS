@@ -66,7 +66,7 @@ struct HistoryDetailView: View {
                     Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
                         .overlay(

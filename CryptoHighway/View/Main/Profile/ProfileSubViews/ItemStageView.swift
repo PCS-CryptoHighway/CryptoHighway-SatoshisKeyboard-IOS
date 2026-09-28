@@ -184,7 +184,7 @@ struct ItemStageView: View {
     private var header: some View {
         HStack {
             Text(AppLocale.t("item.relic.record"))
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
             Spacer()
             Button {
@@ -417,7 +417,7 @@ struct ItemStageView: View {
             if !item.description.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     Text("INSCRIPTION")
-                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                     Text(item.description)
                         .font(.inter(normalize(12), weight: .regular))
@@ -437,7 +437,7 @@ struct ItemStageView: View {
             }
 
             Text(item.itemCode)
-                .foregroundStyle(Color.rdlMetin.opacity(0.25))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
                 .frame(maxWidth: .infinity, alignment: .center)
         }

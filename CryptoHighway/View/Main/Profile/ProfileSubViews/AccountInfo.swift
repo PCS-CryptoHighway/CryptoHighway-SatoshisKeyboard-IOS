@@ -141,13 +141,13 @@ struct AccountInfo: View {
                                         .foregroundStyle(Color.rdlMetin)
                                     Text(LocalizedStringKey("guest.link.rowBody"))
                                         .font(.inter(normalize(11), weight: .regular))
-                                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                        .foregroundStyle(Color.rdlSoluk)
                                         .multilineTextAlignment(.leading)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(.system(size: normalize(11), weight: .semibold))
-                                    .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                                    .foregroundStyle(Color.rdlSolukIkincil)
                             }
                             .padding(normalize(8))
                             .background(
@@ -216,12 +216,12 @@ struct AccountInfo: View {
                                     .foregroundStyle(Color.rdlMetin)
                                 Text(LocalizedStringKey("namecolor.row.body"))
                                     .font(.inter(normalize(11), weight: .medium))
-                                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                    .foregroundStyle(Color.rdlSoluk)
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.system(size: normalize(11), weight: .bold))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         }
                         .padding(.vertical, normalizeHeight(8))
                         .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
@@ -254,12 +254,12 @@ struct AccountInfo: View {
                                 .foregroundStyle(Color.rdlMetin)
                             Text(AppLocale.t("account.seatShare.body"))
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                .foregroundStyle(Color.rdlSoluk)
                         }
                         Spacer()
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: normalize(11), weight: .bold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .padding(.vertical, normalizeHeight(8))
                 }
@@ -288,7 +288,7 @@ struct AccountInfo: View {
                                 .foregroundStyle(Color.rdlMetin)
                             Text("Virtual-only currencies, no real money, deterministic Reforge path")
                                 .font(.inter(normalize(11), weight: .regular))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -298,7 +298,7 @@ struct AccountInfo: View {
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(12), weight: .semibold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .padding(normalizeWidth(12))
                     .background(
@@ -331,7 +331,7 @@ struct AccountInfo: View {
                                 .foregroundStyle(Color.rdlMetin)
                             Text("End your session or permanently delete your account.")
                                 .font(.inter(normalize(11), weight: .regular))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -341,7 +341,7 @@ struct AccountInfo: View {
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(12), weight: .semibold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .padding(normalizeWidth(12))
                     .background(

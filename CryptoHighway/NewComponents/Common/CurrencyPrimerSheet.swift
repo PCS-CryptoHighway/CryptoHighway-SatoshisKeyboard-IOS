@@ -36,7 +36,7 @@ struct CurrencyPrimerSheet: View {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                 }
                 .padding(.top, normalizeHeight(16))

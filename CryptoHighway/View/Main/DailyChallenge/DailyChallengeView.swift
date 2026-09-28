@@ -248,7 +248,7 @@ struct DailyChallengeView: View {
                         .font(.system(size: normalize(11), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
                     Text(AppLocale.t("daily.ch.targetChain"))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                     Text("\(modifier.targetScore)")
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
@@ -348,13 +348,13 @@ struct DailyChallengeView: View {
                 } else {
                     Text(String(format: AppLocale.t("daily.ch.reachTarget"), s.targetChain))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Text(AppLocale.t("daily.ch.loadingProgress"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
             }
         }
         .padding(normalize(12))
@@ -464,7 +464,7 @@ struct DailyChallengeView: View {
                     .rdlYazi(.bolum)
                 Text("00:00")
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
         .padding(normalize(12))
@@ -607,7 +607,7 @@ struct DailyChallengeView: View {
                 .foregroundStyle(Color.rdlMetin)
             Text(msg)
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
             Button {
                 hapticFeedback()   // 12.0 · yeniden deneme

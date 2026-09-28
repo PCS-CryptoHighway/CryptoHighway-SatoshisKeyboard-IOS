@@ -100,7 +100,7 @@ struct ApplySignalSheet: View {
                     VStack(spacing: normalizeHeight(4)) {
                         Text(label)
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                         Text(String(format: "%.2f", value))
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(
@@ -123,7 +123,7 @@ struct ApplySignalSheet: View {
             // Apple 3.1.5(a) — simüle ticaret işareti (signal execute pozisyon açar).
             Text(AppLocale.t("sim.notice.positions"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.bottom, normalizeHeight(8))
@@ -156,7 +156,7 @@ struct ApplySignalSheet: View {
                     } label: {
                         Text(AppLocale.t("Reset to Signal Default"))
                             .font(.inter(normalize(12), weight: .semibold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
@@ -169,10 +169,10 @@ struct ApplySignalSheet: View {
                     HStack(spacing: 6) {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 14))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                         Text(AppLocale.t("Cancel"))
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -235,7 +235,7 @@ private struct AssetAllocationRow: View {
                 HStack {
                     Text(String(format: AppLocale.t("signal.streakDefault"), Int(defaultPercentage)))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     Spacer()
                     Button {
                         SFXManager.shared.haptic(.selectionChange)
@@ -278,7 +278,7 @@ private struct CoinIcon: View {
                 .overlay(
                     Text(String(symbol.prefix(1)).uppercased())
                         .font(.inter(normalize(size * 0.5), weight: .bold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 )
         }
         .frame(width: normalizeWidth(size), height: normalizeWidth(size))

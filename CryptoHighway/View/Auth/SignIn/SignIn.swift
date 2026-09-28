@@ -199,7 +199,7 @@ extension SignIn {
             .padding(.top, normalizeHeight(16))
 
         Text(LocalizedStringKey("Sign in to your CryptoHighway account."))
-            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+            .foregroundStyle(Color.rdlSolukIkincil)
             .font(.inter(normalize(13), weight: .medium))
             .padding(.top, normalizeHeight(6))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -249,7 +249,7 @@ extension SignIn {
                         )
                     Text(LocalizedStringKey(signInVM.forgotPassword))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                 }
             }

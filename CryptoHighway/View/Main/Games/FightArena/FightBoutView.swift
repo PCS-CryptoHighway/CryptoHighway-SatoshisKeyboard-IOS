@@ -120,7 +120,7 @@ struct FightBoutView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: normalize(13), weight: .black))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .frame(width: normalize(34), height: normalize(34))
                     .background(Circle().fill(Color.rdlKart))
             }
@@ -148,7 +148,7 @@ struct FightBoutView: View {
             // Kalan süre — mono, baskısız (ilerleme bilgisi, geri sayım draması değil).
             Text(remainingLabel(nowMs: nowMs))
                 .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .frame(width: normalize(44), alignment: .trailing)
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -366,10 +366,25 @@ struct FightBoutView: View {
 
     // MARK: - Perdeler
 
+    /// Perde katmanı (M1-E E1-7). Koyu temalarda bugünkü derinlik α (Pro
+    /// piksel 0). Açık temada derinlik = zemin (E1-4 kararı: M0 Simple/Focus'ta
+    /// ikinci zemin yok) → beyaz α perde beyaz sahnede GÖRÜNMEZDİ, üç perde
+    /// (sahne · geri sayım · hüküm) tek düzleme iniyordu. Açık temada perde
+    /// `rdlKart` katmanı (M0 panel #F4F4F5) taşır: sahne örtülür, yazı koyu.
+    /// Kare yok (`bout` verisi ister) — türetme: #F4F4F5 üstünde `rdlMetin`
+    /// #111111 ≈ 15:1, `rdlSoluk` #707070 = 4,5:1.
+    private func perde(_ alfa: Double) -> some View {
+        ZStack {
+            Color.rdlDerinlik.opacity(alfa)
+            if TemaYonetici.ortak.etkinTema.acik { Color.rdlKart }
+        }
+        .ignoresSafeArea()
+    }
+
     private func countdownVeil(nowMs: Int) -> some View {
         let step = Int(ceil(Double(-nowMs) / 800.0)) // 3 → 2 → 1
         return ZStack {
-            Color.rdlDerinlik.opacity(0.72).ignoresSafeArea()
+            perde(0.72)
             VStack(spacing: normalizeHeight(12)) {
                 Text(bout.kata.title)
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
@@ -391,7 +406,7 @@ struct FightBoutView: View {
 
     private var submitVeil: some View {
         ZStack {
-            Color.rdlDerinlik.opacity(0.82).ignoresSafeArea()
+            perde(0.82)
             VStack(spacing: normalizeHeight(12)) {
                 if vm.submitError {
                     Text(AppLocale.t("fight.bout.signalLost"))
@@ -415,7 +430,7 @@ struct FightBoutView: View {
                     ProgressView()
                         .tint(stance.accent)
                     Text(AppLocale.t("fight.bout.judging"))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.bolum)
                 }
             }
@@ -485,14 +500,14 @@ struct FightBoutView: View {
                         .tracking(1.5)
                     if result.rewardPercent < 100, let slot = result.rewardSlot {
                         Text(String(format: AppLocale.t("fight.bout.slotYield"), slot, result.rewardPercent))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.satir)
                     }
                 }
                 .padding(.top, normalizeHeight(8))
             } else {
                 Text(AppLocale.t("fight.bout.trainingYield"))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .rdlYazi(.mantra)
                     .padding(.top, normalizeHeight(8))
             }
@@ -526,7 +541,7 @@ struct FightBoutView: View {
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(color)
             Text(label)
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
         }
     }

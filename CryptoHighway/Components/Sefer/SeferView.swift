@@ -170,13 +170,13 @@ struct SeferView: View {
                 // MUTLAK dönüş anı — geri sayım DEĞİL.
                 Text(SeferMetin.t("sefer.backAt") + "  " + donusMetni(s.donus))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
             }
             .frame(minHeight: normalizeHeight(44))
 
             Text(SeferMetin.tf("sefer.returned.body", s.saatSayisi))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
 
             kirilimBlogu(s.kirilim)
@@ -224,7 +224,7 @@ struct SeferView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(SeferMetin.t(etiket))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.rdlMetin.opacity(0.42))
+                .foregroundStyle(Color.rdlSolukIkincil)
             Spacer(minLength: normalizeWidth(6))
             Text(verbatim: deger)
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
@@ -276,11 +276,11 @@ struct SeferView: View {
                         Spacer(minLength: normalizeWidth(6))
                         Text(verbatim: "\(p.saatSayisi)h")
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                     Text(SeferMetin.t(yolAnahtari(p.saatSayisi) + ".lore"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
                     // Kapalı yolun ŞARTI yazılır — kilit okunabilir olmalı.
                     if !acik {
@@ -352,11 +352,11 @@ struct SeferView: View {
                         Spacer(minLength: normalizeWidth(6))
                         Text(verbatim: TrueScale.exact(b.saatlikP1x) + " P1X/h")
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                     Text(SeferMetin.t(anahtar + ".lore"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
                     // Bedel ve şart — ikisi de KAZANIMLA ödenir.
                     if b.zincirHedefi > 0 {

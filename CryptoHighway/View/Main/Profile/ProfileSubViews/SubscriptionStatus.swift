@@ -110,7 +110,7 @@ struct SubscriptionStatus: View {
                                 .foregroundStyle(Color.rdlMetin)
                             Text(AppLocale.t("subs.lifetime.body"))
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -430,7 +430,7 @@ struct SubscriptionStatus: View {
 
                 Text(AppLocale.t("subs.upgrade.body"))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(8))
@@ -463,7 +463,7 @@ struct SubscriptionStatus: View {
                     .foregroundStyle(Color.brandCyan)
                 Text(AppLocale.t("subs.p1xRule"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
 
             VStack(spacing: normalizeHeight(8)) {

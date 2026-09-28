@@ -179,7 +179,7 @@ struct LFAGame: View {
                         .font(.system(size: normalize(7), weight: .bold))
                 }
                 .rdlYazi(.eylem)
-                .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     // His: bu dosyanın kendi deseni (`hapticFeedback()`,
@@ -356,7 +356,7 @@ struct LFAGame: View {
             HStack {
                 Text("BADGE PASSIVE")
                     .font(.inter(normalize(11), weight: .bold))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .tracking(1.5)
                 Spacer()
                 if slot.setComplete {
@@ -370,7 +370,7 @@ struct LFAGame: View {
                     //   ("PARAGON"); rengi de taşıması saf tekrardır.
                     Text("PARAGON \(slot.paragon)")
                         .font(.inter(normalize(11), weight: .bold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
             }
 
@@ -435,14 +435,14 @@ struct LFAGame: View {
                     } else {
                         Text(slot.setComplete ? "Tap to select passive" : "Equip 3 items to unlock")
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
 
                     Spacer()
 
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(12)))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .padding(normalizeWidth(12))
                 .background(
@@ -465,7 +465,7 @@ struct LFAGame: View {
             VStack(spacing: normalizeHeight(6)) {
                 Text("STATS")
                     .font(.inter(normalize(11), weight: .bold))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .tracking(3)
 
                 // Laser Focus Line
@@ -486,7 +486,7 @@ struct LFAGame: View {
                 } label: {
                     Image(systemName: "info.circle")
                         .font(.system(size: normalize(14), weight: .regular))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         .background(
                             Circle()
@@ -553,7 +553,7 @@ struct LFAGame: View {
 
             Text(AppLocale.t("lfa.mr.peakAps"))
                 .font(.inter(normalize(6), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             // Mini laser accent
             Rectangle()

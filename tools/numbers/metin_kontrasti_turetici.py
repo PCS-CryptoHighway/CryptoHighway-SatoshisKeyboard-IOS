@@ -27,7 +27,10 @@ from collections import Counter
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2] / "CryptoHighway"
+if "--kok" in sys.argv:  # M1-E E1-7: başka bir ağacı ölç (önce/sonra karşılaştırması)
+    KOK = Path(sys.argv[sys.argv.index("--kok") + 1]).resolve() / "CryptoHighway"
 RENK_SWIFT = KOK / "Extensions&Enums" / "Color.swift"
+TEMA_SWIFT = KOK / "Extensions&Enums" / "SKTema.swift"
 
 # Asset kataloğundan ÖLÇÜLEN değerler (2026-09-15, Contents.json'lardan)
 ASSET = {
@@ -49,6 +52,33 @@ ASSET = {
 # Kanon zemin: kart = siyah %20 → sayfa zemini (deepNavy)
 SAYFA_ZEMIN = "0A1128"
 KART_SIYAH_ORANI = 0.2
+
+# ── M1-E E1-7 · TEMA KİPİ (`--tema simple|focus|pro`) ─────────────────────
+# Rol jetonları (`rdlMetin`, `rdlSoluk`…) `static var`dır, `Color(hex:)`
+# tablosunda yoktur → tema kipi olmadan 294 yer "çözülemeyen"e düşüyordu
+# (ölçüldü). Tema kipi `SKTema.swift`teki paleti okur, rolleri o temanın
+# değerine bağlar ve zemin/kartı o paletten kurar. Açık temada kart OPAK
+# (#F4F4F5), koyuda bugünkü siyah α0,2 bileşiği.
+ROL_PALET_ALANI = {
+    "rdlMetin": "metin", "rdlMetinYumusak": "metin", "rdlSoluk": "soluk",
+    "rdlSolukIkincil": "soluk", "brandMuted": "soluk", "brandCyan": "vurgu",
+    "rdlVurgu": "vurgu", "rdlAmber": "amber", "brandAmber": "amber",
+    "rdlAltinMetin": "amber",  # açık temada; koyu temada brandGold (aşağıda)
+}
+
+
+def tema_paleti(ad: str) -> dict[str, str] | None:
+    """`SKTema.swift` › `case .<ad>: return SKPalet(...)` alanlarını oku."""
+    if not TEMA_SWIFT.exists():
+        return None
+    t = TEMA_SWIFT.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r"case \." + re.escape(ad) + r":\s*\n\s*return SKPalet\(([^)]*)\)", t)
+    if not m:
+        return None
+    alanlar = dict(re.findall(r'(\w+):\s*"([0-9A-Fa-f]{6})"', m.group(1)))
+    op = re.search(r"kartOpaklik:\s*([0-9.]+)", m.group(1))
+    alanlar["kartOpaklik"] = op.group(1) if op else "1"
+    return alanlar
 
 
 def coz_hex(s: str) -> tuple[int, int, int] | None:
@@ -261,12 +291,29 @@ def main() -> int:
         print(f"🔴 VAKUM: palet yalnız {len(P)} jeton — Color.swift okunamadı.")
         return 1
 
-    zemin_sayfa = coz_hex(SAYFA_ZEMIN)
-    zemin_kart = uzerine((0, 0, 0), KART_SIYAH_ORANI, zemin_sayfa)
+    tema = sys.argv[sys.argv.index("--tema") + 1] if "--tema" in sys.argv else None
+    if tema:
+        pal = tema_paleti(tema)
+        if not pal:
+            print(f"🔴 VAKUM: `{tema}` paleti SKTema.swift'te okunamadı.")
+            return 1
+        zemin_sayfa = coz_hex(pal["zemin"])
+        kart_op = float(pal["kartOpaklik"])
+        zemin_kart = uzerine(coz_hex(pal["kart"]), kart_op, zemin_sayfa)
+        acik = gorece_parlaklik(zemin_sayfa) > 0.5
+        for rol, alan in ROL_PALET_ALANI.items():
+            P[rol] = pal[alan].upper()
+        if not acik:
+            P["rdlAltinMetin"] = P.get("brandGold", "FFD700")
+        zemin_adi = f"tema `{tema}` (SKTema.swift paleti)"
+    else:
+        zemin_sayfa = coz_hex(SAYFA_ZEMIN)
+        zemin_kart = uzerine((0, 0, 0), KART_SIYAH_ORANI, zemin_sayfa)
+        zemin_adi = "deepNavy (tema kipi yok: `--tema simple|focus|pro`)"
     print("ⓘ METİN KONTRASTI — jetondan türetme (kare DEĞİL)\n")
     print(f"   palet         : {len(P)} jeton (Color.swift + asset kataloğu)")
-    print(f"   sayfa zemini  : #{SAYFA_ZEMIN}  (deepNavy)")
-    print(f"   KART zemini   : #%02X%02X%02X  (siyah %%20 → sayfa)" % zemin_kart)
+    print(f"   sayfa zemini  : #%02X%02X%02X  {zemin_adi}" % zemin_sayfa)
+    print(f"   KART zemini   : #%02X%02X%02X" % zemin_kart)
     print("   ⚠ ZEMİN BİR VARSAYIMDIR — vurgu kartları/gradyanlar farklıdır.\n")
 
     dosyalar = sorted(KOK.rglob("*.swift"))

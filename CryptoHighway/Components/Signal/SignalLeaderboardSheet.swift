@@ -37,7 +37,7 @@ struct SignalLeaderboardSheet: View {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(24)))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
@@ -130,7 +130,7 @@ struct SignalLeaderboardSheet: View {
                     Spacer()
                     Text("No data yet")
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     Spacer()
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -219,7 +219,7 @@ struct SignalLeaderboardSheet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Text("You")
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
 
                         // ZERO LAW — sıralanmamışta "#0" değil mühür dili.
                         Text(ZeroLaw.rank(userRank.rank))

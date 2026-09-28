@@ -142,7 +142,7 @@ struct ZincirSahnesi: View {
 
                 Text(altSatir)
                     .rdlYazi(.mantra)
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
             }

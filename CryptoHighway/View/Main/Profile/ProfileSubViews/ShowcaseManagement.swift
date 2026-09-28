@@ -105,7 +105,7 @@ struct ShowcaseManagement: View {
                     // Inventory picker
                     Text(AppLocale.t("showcase.pickFromInventory", value: "Select items from your inventory"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, normalizeWidth(16))
 
@@ -227,7 +227,7 @@ struct ShowcaseManagement: View {
                         // kararın yarısını gizlemektir.
                         if let sahip = altin {
                             Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip)))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .rdlYazi(.satir)
                                 .monospacedDigit()
                         }
@@ -329,7 +329,7 @@ struct ShowcaseManagement: View {
                     // Sunucunun bildirdiği YENİ tavan — istemci saymaz.
                     if let yeniTavan = cosmeticVM.makbuzdakiSlotSayisi {
                         Text(AppLocale.t("cosmetic.receipt.slots", yeniTavan))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.mantra)
                     }
                 }
@@ -342,7 +342,7 @@ struct ShowcaseManagement: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: normalize(16)))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .accessibilityLabel(AppLocale.t("cosmetic.receipt.dismiss"))
             }
@@ -418,7 +418,7 @@ struct ShowcaseManagement: View {
 
                         Text("Empty")
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .frame(width: normalizeWidth(80))
                 }
@@ -496,7 +496,7 @@ struct ShowcaseManagement: View {
                             // tükenmiş relic "x0" basardı.
                             Text(item.quantity > 0 ? "x\(item.quantity)" : ZeroLaw.notYet)
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                                .foregroundStyle(Color.rdlSoluk)
                         }
 
                         Spacer()

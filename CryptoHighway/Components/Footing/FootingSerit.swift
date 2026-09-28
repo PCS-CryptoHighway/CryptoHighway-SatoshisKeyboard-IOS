@@ -304,7 +304,7 @@ struct FootingSerit: View {
                     .foregroundStyle(Color.brandMuted)
                 Text(FootingMetin.t("footing.empty.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     HapticManager.fire(.soft)

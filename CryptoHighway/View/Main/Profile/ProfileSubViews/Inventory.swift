@@ -267,7 +267,7 @@ struct Inventory: View {
                 // taşıyan etikete çevrildi.
                 Text(AppLocale.t("inventory.summary.eyebrow", value: "COLLECTION"))
                     .font(.inter(normalize(10), weight: .bold))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(1.5)
                 // ZERO LAW (Doktrin 2. Kural) — "0 shown" basılmaz. Filtre boşsa
                 // ya da envanter hiç başlamadıysa kelime konuşur; gerçek toplam
@@ -344,13 +344,13 @@ struct Inventory: View {
                     VStack(spacing: normalizeHeight(8)) {
                         Image(systemName: "tray")
                             .font(.system(size: normalize(32), weight: .light))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                         Text(AppLocale.t("inventory.filter.empty.title", selectedFilter.rawValue))
                             .font(.inter(normalize(14), weight: .semibold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                         Text(AppLocale.t("inventory.filter.empty.body"))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
                         // E-10 — şablonun dördüncü ayağı: İLERLETEN buton
@@ -387,7 +387,7 @@ struct Inventory: View {
                                 .rdlYazi(.satir)
                             Text("· \(section.items.count)")
                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                             Rectangle()
                                 .fill(section.tier.frameBorderColor.opacity(0.25))
                                 .frame(height: 0.5)
@@ -455,7 +455,7 @@ struct Inventory: View {
     private var codexSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text("CODEX")
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.bolum)
                 .padding(.top, normalizeHeight(20))
 
@@ -495,7 +495,7 @@ struct Inventory: View {
                 let setOwned = set.codes.filter { ownedCodes.contains($0) }.count
                 Text(setOwned > 0 ? "\(setOwned)/\(set.codes.count)" : ZeroLaw.toTarget(set.codes.count))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 // ZERO LAW — "★ 0/5" basılmaz; yaldız yoksa sayaç sessiz.
                 // brandGold yıldız = ItemIcon köşe yıldızıyla aynı kanon
                 // (kazanılan dil), InventoryPageItem mühür fontuyla aynı sınıf.
@@ -563,7 +563,7 @@ struct Inventory: View {
                                 //    ⇒ nesne hayalet KALIR, adı OKUNUR. α=0.5 → 5.30.
                                 Text(AppLocale.t("item.unforged"))
                                     .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
-                                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                                    .foregroundStyle(Color.rdlSoluk)
                                     .tracking(0.5)
                             }
                         }
@@ -678,7 +678,7 @@ struct Inventory: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text("CATALOG")
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.bolum)
                     Spacer()
                     // ZeroLaw ile aynı sözleşme: yalnız kilitli SAYISI —
@@ -686,7 +686,7 @@ struct Inventory: View {
                     Text(String(format: AppLocale.t("inventory.catalog.lockedCount", value: "%@ LOCKED"),
                                 groupedCount(locked.count)))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .padding(.top, normalizeHeight(20))
 
@@ -769,7 +769,7 @@ struct Inventory: View {
 
             Text(AppLocale.t("empty.inventory.body"))
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(32))

@@ -172,7 +172,7 @@ extension ForgotPasswordVerify {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("auth.verify.noCode"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                     Button(action: resendCode) {
                         Text(AppLocale.t("auth.verify.resend"))
@@ -192,7 +192,7 @@ extension ForgotPasswordVerify {
                     HStack(spacing: normalizeWidth(8)) {
                         Text(AppLocale.t("auth.verify.sendAgain"))
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .opacity(0.6)
 
                         // 🔴 ZERO LAW (2026-08-17) — İKİZDEN AKTARILDI. `VerifyEmail`in
@@ -222,7 +222,7 @@ extension ForgotPasswordVerify {
                     // emsal alınmadı (F3.2 — yeni kalemde cümle-anahtar YASAK).
                     Text(AppLocale.t("auth.forgotVerify.waitLine"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }

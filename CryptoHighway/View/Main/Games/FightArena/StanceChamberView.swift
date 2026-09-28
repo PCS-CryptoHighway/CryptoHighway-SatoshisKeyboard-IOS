@@ -55,7 +55,7 @@ struct StanceChamberView: View {
                         }
 
                         Text(focused.styleSignature)
-                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.satir)
 
                         Text(focused.doctrine)
@@ -127,7 +127,7 @@ struct StanceChamberView: View {
             // Kilit sahiplikten — satış dili YOK, yol tarifi VAR.
             VStack(spacing: 2) {
                 Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 Text(String(format: AppLocale.t("identity.piecesHeld"), focused.ownedCount(items: userVM.userItems), line.codes.count))
                     .font(.inter(normalize(10), weight: .medium))
@@ -164,7 +164,7 @@ struct StanceChamberView: View {
                 if !unlocked {
                     Image(systemName: "lock.fill")
                         .font(.system(size: normalize(7), weight: .bold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.25))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             .frame(maxWidth: .infinity)

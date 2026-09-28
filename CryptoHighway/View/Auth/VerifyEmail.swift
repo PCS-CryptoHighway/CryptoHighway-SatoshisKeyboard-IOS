@@ -194,7 +194,7 @@ struct VerifyEmail: View {
 
                                     Text(LocalizedStringKey("This wait is free. The rest will not be."))
                                         .font(.inter(normalize(12), weight: .medium))
-                                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                        .foregroundStyle(Color.rdlSoluk)
                                         .multilineTextAlignment(.center)
                                 }
                                 .transition(.opacity)

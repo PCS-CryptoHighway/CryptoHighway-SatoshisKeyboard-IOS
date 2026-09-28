@@ -332,7 +332,7 @@ struct BuyItemModal: View {
                                               TrueScale.exact(Int(clamping: mesafe))))
                         }
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(minHeight: normalizeHeight(44))
                         .contentShape(Rectangle())

@@ -148,7 +148,7 @@ struct RecordHallView: View {
 
             Text(RecordHallMetin.t("recordhall.file.pricePath"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -173,7 +173,7 @@ struct RecordHallView: View {
 
                     Text(RecordHallMetin.tf("recordhall.file.power") + " ×\(dosya.power)")
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
 
                     // HANGİ GÜN — bir düşüş dosyası bir ANIN kaydıdır.
                     // Tarihi olmayan yedi özdeş satır bir defter değil bir
@@ -181,7 +181,7 @@ struct RecordHallView: View {
                     if let kapandi = dosya.closedAt {
                         Text(gunYazisi(kapandi))
                             .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
 
                     Spacer(minLength: normalizeWidth(6))
@@ -232,7 +232,7 @@ struct RecordHallView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(RecordHallMetin.t(anahtar))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
             Spacer(minLength: normalizeWidth(6))
             Text(deger ?? RecordHallMetin.t("recordhall.file.none"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
@@ -309,7 +309,7 @@ struct RecordHallView: View {
 
             Text(RecordHallMetin.t("recordhall.pattern.session"))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .padding(.top, normalizeHeight(2))
 
             Text(RecordHallMetin.t(kok + ".session"))
@@ -348,7 +348,7 @@ struct RecordHallView: View {
                     .foregroundStyle(Color.rdlAltinMetin.opacity(0.7))
                 Text(RecordHallMetin.t("recordhall.lesson.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, normalizeHeight(2))
@@ -365,7 +365,7 @@ struct RecordHallView: View {
                 .foregroundStyle(Color.rdlMetin)
             Text(RecordHallMetin.t(alt))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -379,7 +379,7 @@ struct RecordHallView: View {
                 .foregroundStyle(Color.rdlMetin.opacity(0.7))
             Text(RecordHallMetin.t(govde))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
             if let sayac {
                 Text(sayac)
@@ -392,7 +392,7 @@ struct RecordHallView: View {
     private var loreBlogu: some View {
         Text(RecordHallMetin.t("recordhall.lore"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+            .foregroundStyle(Color.rdlSoluk)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))

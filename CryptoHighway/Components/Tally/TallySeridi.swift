@@ -364,7 +364,7 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Image(systemName: "square.dashed")
                 .font(.glifOlcekli(normalize(16), relativeTo: .subheadline, weight: .light))
-                .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(TallyMetin.t("tally.cabinet.empty.title"))
                 .rdlYazi(.bolum)

@@ -119,7 +119,7 @@ struct LeaderBoard: View {
                                 .rdlYazi(.mantra)
                             Text(LocalizedStringKey("lfa.rank.axis.body"))
                                 .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.horizontal, normalizeWidth(24))
@@ -293,12 +293,12 @@ extension LeaderBoard {
             if module == .lfa {
                 Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
             } else {
                 Text(String(format: AppLocale.t("leaderboard.self.row"),
                             me.rank, LeaderBoardListView.skorMetni(me.gosterilenSkor, module: module)))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
             }
             // 🆕 F25.8 — RAKİP: oyun onu ADLANDIRIR. Aynı kişi bu hafta ≥2 günlük
             // dönemde önündeyse: "BU HAFTA 3. KEZ". Rakiplik kazanılır, atanmaz;
@@ -321,7 +321,7 @@ extension LeaderBoard {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(verbatim: AppLocale.t("leaderboard.rewards.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
 
             ForEach(odul.tiers) { kademe in
                 HStack(spacing: normalizeWidth(8)) {

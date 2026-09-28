@@ -144,7 +144,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(fpsLimitDescription)
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -162,7 +162,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(renderScaleDescription)
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -190,7 +190,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(AppLocale.t("settings.graphics.fpsCounter.detail"))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -277,7 +277,7 @@ struct GraphicsSettingsView: View {
                             .foregroundStyle(Color.rdlMetin)
                         Text(q.subtitle)
                             .font(.inter(normalize(11), weight: .regular))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                     Spacer()
                     energyMeter(rank: q.energyRank)
@@ -343,7 +343,7 @@ struct GraphicsSettingsView: View {
         VStack(spacing: normalizeHeight(0)) {
             Text(label)
                 .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
             Text(value)
                 .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                 .foregroundStyle(.brand)
@@ -421,7 +421,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(AppLocale.t("settings.graphics.intensity.detail"))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -431,7 +431,7 @@ struct GraphicsSettingsView: View {
     private var footerNote: some View {
         Text(AppLocale.t("settings.graphics.footer"))
             .font(.inter(normalize(10), weight: .regular))
-            .foregroundStyle(Color.rdlMetin.opacity(0.35))
+            .foregroundStyle(Color.rdlSolukIkincil)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, normalizeHeight(12))
@@ -443,7 +443,7 @@ struct GraphicsSettingsView: View {
         HStack {
             Text(label)
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
             Spacer()
             Text(value)
                 .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
@@ -521,7 +521,7 @@ struct GraphicsSettingsView: View {
             }
             Text(detail)
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .padding(.leading, normalize(20) + normalizeWidth(8))
         }
     }

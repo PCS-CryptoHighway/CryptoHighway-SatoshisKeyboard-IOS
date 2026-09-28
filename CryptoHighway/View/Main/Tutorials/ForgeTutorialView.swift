@@ -83,7 +83,7 @@ struct ForgeTutorialView: View {
         VStack(spacing: normalizeHeight(8)) {
             Text(LocalizedStringKey("forge.tut.footer.line.forge"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
 
             Button {
@@ -117,7 +117,7 @@ struct ForgeTutorialView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: normalize(24)))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -160,7 +160,7 @@ struct ForgeTutorialView: View {
                     .foregroundStyle(Color.rdlMetin)
                 Text(LocalizedStringKey(subtitleKey))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
 
             ForEach(items, id: \.2) { item in

@@ -77,7 +77,7 @@ struct GuestEntryView: View {
                 // kalıcılaşır. Bunu SÖYLEMEMEK, kaybettiren sürprizdir.
                 Text(LocalizedStringKey("guest.entry.deviceBound"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(32))
@@ -109,7 +109,7 @@ struct GuestEntryView: View {
                 } label: {
                     Text(LocalizedStringKey("guest.entry.back"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .underline()
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
