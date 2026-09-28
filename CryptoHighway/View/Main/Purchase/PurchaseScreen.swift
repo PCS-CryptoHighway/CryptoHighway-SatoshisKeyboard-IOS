@@ -3118,7 +3118,7 @@ private struct LFADropRatesSection: View {
             // LFATutorialView ve StreakHubView sunucuyla ayrışırsa kırmızı yanar.
             VStack(spacing: 4) {
                 DropRateRow(tier: AppLocale.t("purchase.drop.none.tier"), subtitle: AppLocale.t("purchase.drop.none.sub"), chance: "98.9%", color: Color.brandMuted)
-                DropRateRow(tier: "Basic", subtitle: AppLocale.t("purchase.drop.basic.sub"), chance: "1.0%", color: .gray)
+                DropRateRow(tier: "Basic", subtitle: AppLocale.t("purchase.drop.basic.sub"), chance: "1.0%", color: Color.dropBasicGri)
                 DropRateRow(tier: "Normal", subtitle: AppLocale.t("purchase.drop.normal.sub"), chance: "0.0999%", color: Color.dropNormal)
                 DropRateRow(tier: "Paragon", subtitle: AppLocale.t("purchase.drop.paragon.sub"), chance: "0.0099%", color: Color.brandGold)
                 DropRateRow(tier: "Ancient", subtitle: AppLocale.t("purchase.drop.ancient.sub"), chance: "0.0009%", color: Color.dropAncientKor)

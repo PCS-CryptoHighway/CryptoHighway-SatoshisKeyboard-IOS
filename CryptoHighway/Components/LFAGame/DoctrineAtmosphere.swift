@@ -183,17 +183,17 @@ struct DoctrineAtmosphere: View {
     }
 
     // Doktrin dünya renkleri (FocusChamberEnvironment WorldConfig ile aynı damar).
-    // FocusChamber ile BİREBİR paylaşılan üç durak token'a çevrildi (kanon yasası ham
-    // kopyayı yasaklıyor); ayrışan altı ara ton ikinci-derece token tablosunun hükmü
-    // Reader'a sorulana kadar ham kalır.
+    // FocusChamber ile BİREBİR paylaşılan üç durak M1-B1'de, ayrışan altı ara ton
+    // M1-E E-1 süpürme (a)'da kanona alındı (değer birebir; D5: FocusChamber ile
+    // birleşmez, fark görünür kalır).
     static func palette(_ set: IdentitySet) -> (top: Color, mid: Color, bottom: Color, accent: Color) {
         switch set {
         case .bushido: // Still Dōjō — sıcak altın
-            return (Color.doktrinBushidoUst, Color(hex: "1E1305"), Color.doktrinBushidoAlt, set.accent)
+            return (Color.doktrinBushidoUst, Color.doktrinBushidoOrta, Color.doktrinBushidoAlt, set.accent)
         case .tempest: // Storm — yüklü cyan
-            return (Color(hex: "00070C"), Color(hex: "05141F"), Color(hex: "00050C"), set.accent)
+            return (Color.doktrinTempestUst, Color.doktrinTempestOrta, Color.doktrinTempestAlt, set.accent)
         case .tetsu: // Forge — molten turuncu
-            return (Color.doktrinTetsuUst, Color(hex: "1E0C06"), Color(hex: "160600"), set.accent)
+            return (Color.doktrinTetsuUst, Color.doktrinTetsuOrta, Color.doktrinTetsuAlt, set.accent)
         }
     }
 }

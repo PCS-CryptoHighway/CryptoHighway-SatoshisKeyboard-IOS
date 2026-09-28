@@ -42,7 +42,7 @@ struct TierSystemTutorialView: View {
             // basamağı için değil (beyaz en yüksek basamak gibi okunur).
             // Burada rol "en alt rung" olduğu için token `brandMuted`.
             color: .brandMuted,
-            backgroundColor: "1F2937",
+            backgroundColor: Color.kademeZeminStandartHex,
             descriptionKey: "tier.tut.standard.desc",
             exampleKey: "tier.tut.standard.example"
         ),
@@ -50,7 +50,7 @@ struct TierSystemTutorialView: View {
             name: "Paragon",
             rangeKey: "tier.tut.paragon.range",
             color: ItemTier.paragon.nameColor,
-            backgroundColor: "1E3A5F",
+            backgroundColor: Color.kademeZeminParagonHex,
             descriptionKey: "tier.tut.paragon.desc",
             exampleKey: "tier.tut.paragon.example"
         ),
@@ -58,7 +58,7 @@ struct TierSystemTutorialView: View {
             name: "Ancient",
             rangeKey: "tier.tut.ancient.range",
             color: ItemTier.ancient.nameColor,
-            backgroundColor: "3D1F00",
+            backgroundColor: Color.kademeZeminAncientHex,
             descriptionKey: "tier.tut.ancient.desc",
             exampleKey: "tier.tut.ancient.example"
         ),
@@ -66,7 +66,7 @@ struct TierSystemTutorialView: View {
             name: "Primal Ancient",
             rangeKey: "tier.tut.primal.range",
             color: ItemTier.primalAncient.nameColor,
-            backgroundColor: "3B0000",
+            backgroundColor: Color.kademeZeminPrimalHex,
             descriptionKey: "tier.tut.primal.desc",
             exampleKey: "tier.tut.primal.example"
         ),

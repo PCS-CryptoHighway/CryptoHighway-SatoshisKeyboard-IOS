@@ -11,7 +11,7 @@ Bu repo `PCS-CryptoHighway/CryptoHighwayIOS`un tam kopyasıdır (geçmişiyle).
 | API tabanı | `SK_API_BASE` derleme ayarı → Info.plist `SKAPIBase` → `APIConfig.adres` (`URL?`). Kodda üretim adresi **yok** (hiçbir yapılandırmada); boş = OFFLINE. TestFlight kapısı izin listesi: yalnız özel ağ IP'si (`scripts/api-kapisi.sh`). |
 | Xcode | Her `xcodebuild`/`xcrun` **`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`** ile koşar; `xcode-select` sistem genelinde değiştirilmez. |
 | Kancalar | `bash tools/hooks/install.sh` — `pre-push` nöbetleri koşar. |
-| Nöbetler | `bash tools/nobetler.sh` (361 nöbet). Sunucu deposunu bulmak için önce `bash tools/ortak/sunucu_koprusu.sh`. Sunucu dalıyla paralel yürüyen dalda (ör. `sk-kaynak` ↔ `../Server-kaynak`) nöbet ve push `SK_SUNUCU_WORKTREE=<kardeş klasör>` ile koşar; köprünün `--yol` kipi çözer, symlink'lere dokunmaz. |
+| Nöbetler | `bash tools/nobetler.sh` (362 nöbet). Sunucu deposunu bulmak için önce `bash tools/ortak/sunucu_koprusu.sh`. Sunucu dalıyla paralel yürüyen dalda (ör. `sk-kaynak` ↔ `../Server-kaynak`) nöbet ve push `SK_SUNUCU_WORKTREE=<kardeş klasör>` ile koşar; köprünün `--yol` kipi çözer, symlink'lere dokunmaz. |
 
 **Eski 1.3 defterleri** `Arsiv/` altındadır (`CLAUDE-1.3.md`, `DURUM-1.3.md`);
 hiçbiri silinmedi.

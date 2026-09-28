@@ -33,6 +33,9 @@ TEMA = os.path.join(KAYNAK, "Extensions&Enums", "SKTema.swift")
 # M1-C3 (2026-09-24): klavye malzemesi aynı sınıftadır — prototipin kademe
 # paleti DİZE tablosu (`SKTema` emsali), prototiple `sk_cekirdek_guard`da eşli.
 MALZEME = os.path.join(KAYNAK, "SK", "Cekirdek", "SKKlavyeMalzemesi.swift")
+# M1-E E-1 süpürme (d): Foundation-only hex taşıyıcı da kanondur — `Color.swift`
+# `Color(hex: RenkHex.x)` diye okur; dizenin evi burası, ham kopya değil.
+RENKHEX = os.path.join(KAYNAK, "Extensions&Enums", "RenkHex.swift")
 TABAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kanon_hex_taban.txt")
 
 
@@ -50,6 +53,10 @@ def main() -> int:
         hexler.setdefault(hx.upper(), ad)
     for ad, hx in re.findall(r'static let (\w+Hex)\s*=\s*"([0-9A-Fa-f]{6})"', cs):
         hexler.setdefault(hx.upper(), ad)
+    if os.path.isfile(RENKHEX):
+        for ad, hx in re.findall(r'static let (\w+)\s*=\s*"([0-9A-Fa-f]{6})"',
+                                  open(RENKHEX, encoding="utf-8").read()):
+            hexler.setdefault(hx.upper(), "RenkHex." + ad)
     # Paletin kendi hex'leri: dokuz temanın rol değerleri de kanondur.
     #
     # ⚠ İKİ DEĞER DIŞARIDA: saf beyaz ve saf siyah. Açık temalar zemin olarak
@@ -78,7 +85,7 @@ def main() -> int:
                 continue
             p = os.path.join(kok, d)
             if os.path.abspath(p) in (os.path.abspath(COLOR), os.path.abspath(TEMA),
-                                      os.path.abspath(MALZEME)):
+                                      os.path.abspath(MALZEME), os.path.abspath(RENKHEX)):
                 continue
             for i, l in enumerate(yorumsuz(open(p, encoding="utf-8", errors="replace").read()).split("\n"), 1):
                 for hx, ad in hexler.items():
