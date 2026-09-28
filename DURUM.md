@@ -2,6 +2,18 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-28 · BONJOUR SUNUCU KEŞFİ (dal `sk-bonjour`, worktree `../IOS-bonjour`, taban `1da020d7` = sk; kardeş `../Server-bonjour`; Opus 5.5 · High; Reader "ilerle … kayipsiz ilerle")
+**Kusur:** TF 2001–2008 Mac'in o günkü Wi-Fi IP'sini ikiliye gömdü (`SKAPIBase`); modem adresi başka cihaza verince build OFFLINE (ORKESTRA-ARSIV 09-24 10:1x; modemde sabit adres yapılamıyor).
+**Yapılan:**
+- **YENİ `Service/Core/SKSunucuKesfiKurali.swift`** (ağsız, swiftc'de koşar): özel ağ süzgeci (RFC 1918; loopback yalnız simülatörde) · `adres(ipv4:port:)` = `http://IP:PORT` (ad asla) · tür Info.plist `NSBonjourServices`ten · anahtar yalnız "YES" · sıra `etkin(kesif:gomulu:)` = keşif → gömülü → nil.
+- **YENİ `Service/Core/SKSunucuKesfi.swift`**: `NWBrowser` `_skgame._tcp` arar, adı "SK Dev Server" olan servisi IPv4'e zorlanmış kısa bir TCP ile çözer (IP okunur, bağlantı kapanır), öne gelişte yeniden çözer. `bekle(tavan: 1,5 sn)` açılış kapısı: keşif kapalıysa SENKRON (sıra bugünküyle aynı).
+- `APIConfig.adres` artık `static var` = `etkin(kesif:, gomulu: gomuluAdres)`; eski gövde `gomuluAdres` (IP'nin ikilideki tek kaynağı). `AppDelegate` `baslat()`; `AppCoordinator.start()` `SessionManager.start` + `fetchDisclaimer` ve `checkMinVersionGate` keşif kapısında.
+- Info.plist: `NSBonjourServices [_skgame._tcp]` · `SKBonjourKesfi = $(SK_BONJOUR_KESFI)`; pbxproj Debug **YES** · Release **NO** (App Store derlemesi yerel ağı aramaz, izin sorulmaz). `testflight.sh` arşive `SK_BONJOUR_KESFI=YES` verir ve arşiv plist'inde doğrular; gömülü IP YEDEK olarak kalır (api-kapısı aynen).
+- DEBUG `-sk_kesif_probe` (`SKSunucuKesfiProbu`): gerçek `APIConfig.adres` + gerçek `GET /app-info/IOS`; oyuncu ekranı değil, Release'te yok.
+- Nöbet **YENİ** `tools/numbers/sunucu_kesfi_guard.py` K1 tek kaynak/gömülü IP yok · K2 `.local` yok · K3 plist+pbxproj · K4 Server sözleşmesi · K5 bağlantı · K6 IPv4+süzgeç · K7 testflight · T tablo (`sunucu_kesfi_probe.swift`). `api_uretim_adresi_guard` Y2 → `gomuluAdres`.
+- Ayrı commit `901b9164`: EN ⓘ aynası Server `sk` @ `13a91769`e tazelendi (`sk_bilgi_kapsami` taban kırmızısı; TR aynası ayrı iş).
+**Kanıt:** (koşuyor — aşağıdaki satır bitince dolar)
+
 ## 2026-09-28 · IAP TELEMETRİ F1–F6 (dal `sk-iap-tel`, worktree `../IOS-iaptel`, taban `589d92b8` = sk; Fable 5.1 · High; kaynak `../DENETIM-IAP-RESTORE-2026-09-28.md` §4–§5)
 **Kusur (denetim, not A):** TF 2008'de Restore sonuçları 11 dk kuyrukta sustu, sonra 30'u aynı saniyede gidip 429 yedi. Sebep iki katlı: `FunnelTelemetry` süreç ömrü boyunca 120'de duruyordu (08:25'te açılan süreç 16:20'de tavandaydı) ve `/logs/error` cihaz kovası başlık gelmediği için IP'ye düşüyordu. Ayrıca kuyruk taşınca en eski satır atılıyordu (para olayı da), `AppStore.sync()` hatasının türü ve iki StoreKit akışının sayısı telemetride yoktu; boş açılış taraması hiç yazılmıyordu. **Restore sınıflama mantığına dokunulmadı** (denetim: değişiklik önerilmiyor).
 **Yapılan:**

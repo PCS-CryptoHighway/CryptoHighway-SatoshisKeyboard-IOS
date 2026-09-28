@@ -118,7 +118,20 @@ struct APIConfig {
     /// çıkmaz, gerçek çevrimdışının aynı hatasıyla düşer (`.notConnectedToInternet`)
     /// ve ekranlar dürüst OFFLINE hâllerini gösterir. Üretim adresi M9'da
     /// build-config'ten gelir. Nöbet: `api_uretim_adresi_guard`.
-    static let adres: URL? = {
+    ///
+    /// ═══ KEŞİF ÖNCE, GÖMÜLÜ ADRES YEDEK (2026-09-28, sk-bonjour) ════════════
+    /// TF'nin gömülü IP'si modem adresi değiştirince bayatlıyordu (OFFLINE).
+    /// Artık etkin taban `SKSunucuKesfiKurali.etkin`: bu oturumda Bonjour ile
+    /// bulunan yerel sunucu (`SKSunucuKesfi`), yoksa gömülü adres, o da yoksa
+    /// `nil` (OFFLINE). Her okuma günceldir — adres oturum ortasında bulunursa
+    /// sonraki istek oraya gider. Nöbet: `sunucu_kesfi_guard`.
+    static var adres: URL? {
+        SKSunucuKesfiKurali.etkin(kesif: SKSunucuKesfi.shared.bulunan, gomulu: gomuluAdres)
+    }
+
+    /// Derlemeye gömülü taban (`SK_API_BASE` → Info.plist `SKAPIBase`). IP'nin
+    /// ikilideki TEK kaynağı; Swift'te başka hiçbir yer `SKAPIBase` okumaz.
+    static let gomuluAdres: URL? = {
         let ham = ((Bundle.main.object(forInfoDictionaryKey: "SKAPIBase") as? String) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !ham.isEmpty, let u = URL(string: ham), u.host != nil else { return nil }

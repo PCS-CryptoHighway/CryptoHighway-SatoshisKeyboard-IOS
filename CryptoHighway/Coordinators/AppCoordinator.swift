@@ -86,6 +86,13 @@ final class AppCoordinator: Coordinator {
 
     func start() {
         #if DEBUG
+        // sk-bonjour — `-sk_kesif_probe`: sunucu keşfinin kare kanıtı (yalıtım;
+        // oturum ve faz gözlemcisi kurulmaz, ölçüm `SKSunucuKesfiProbu`da).
+        if SKSunucuKesfiProbuKapisi.acik {
+            window?.rootViewController = UIHostingController(rootView: SKSunucuKesfiProbu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // h.53 — `-skEsik`: SK eşiği oturumsuz (yalıtım; faz gözlemcisi yok).
         // Disclaimer kararı YEREL okumadır (`checkFirstLaunch`), ağ yok.
         if SKEsikProbu.acik {
@@ -111,8 +118,15 @@ final class AppCoordinator: Coordinator {
         // Dil default'unu (cihaz dili/bölgesi → tr/en) ilk render'dan ÖNCE
         // hesaplat — LanguageManager.init app_language anahtarını set eder.
         _ = LanguageManager.shared
-        SessionManager.shared.start()
-        disclaimerVM.fetchDisclaimer()
+        // YEREL SUNUCU KEŞFİ KAPISI (2026-09-28, sk-bonjour): ilk ağ çağrıları
+        // Bonjour keşfini en çok `SKSunucuKesfi.acilisTavani` bekler (splash
+        // videosunun arkasında), bulunamazsa gömülü adresle gider. Keşif
+        // kapalı derlemede (App Store) blok SENKRON koşar — sıra bugünküyle
+        // aynı. Faz gözlemcisi `.loading`te splash'ta kalır; beklemek onu bozmaz.
+        SKSunucuKesfi.shared.bekle {
+            SessionManager.shared.start()
+            self.disclaimerVM.fetchDisclaimer()
+        }
         self.observePhaseAndRoute()
         self.observeNetworkStatus()
         // Splash'ı root olarak göster ve ardından mevcut oturum durumuna göre yönlendir
@@ -124,8 +138,9 @@ final class AppCoordinator: Coordinator {
         window?.makeKeyAndVisible()
         // Sürüm kapısı KÖK KURULDUKTAN SONRA çağrılır. Sırası ters olsaydı
         // DEBUG probe dalı (senkron) perdeyi kurar, hemen ardından splash onu
-        // EZERDİ — kanıt karesi hiç görünmezdi.
-        self.checkMinVersionGate()
+        // EZERDİ — kanıt karesi hiç görünmezdi. (`getAppInfo` ağa çıkar:
+        // keşif kapısının ardında, yukarıdaki bloktan SONRA sıraya girer.)
+        SKSunucuKesfi.shared.bekle { self.checkMinVersionGate() }
     }
 
     // MARK: - Zorla Güncelleme (minVersion)

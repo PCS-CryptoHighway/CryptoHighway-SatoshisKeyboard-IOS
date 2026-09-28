@@ -79,8 +79,14 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>CryptoHighway connects to a test server on your local network during beta testing.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_skgame._tcp</string>
+	</array>
 	<key>SKAPIBase</key>
 	<string>$(SK_API_BASE)</string>
+	<key>SKBonjourKesfi</key>
+	<string>$(SK_BONJOUR_KESFI)</string>
 	<key>UIDesignRequiresCompatibility</key>
 	<false/>
 </dict>
