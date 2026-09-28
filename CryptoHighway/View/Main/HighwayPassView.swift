@@ -267,7 +267,8 @@ struct HighwayPassView: View {
     private var claimAllButton: some View {
         GradientButton(
             title: vm.claimingKey == "ALL" ? "Claiming…" : "Claim All",
-            gradientColors: [Color.brandGold, Color.brandAmber]
+            gradientColors: [Color.brandGold, Color.brandAmber],
+            murekkep: .inkOnGold
         ) {
             guard vm.claimingKey == nil else { return }
             hapticFeedback()
@@ -770,7 +771,7 @@ struct HighwayPassView: View {
                     if vm.home?.doubleYield == true {
                         Text(AppLocale.t("highway.earn.double", value: "2× ACTIVE"))
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.deepNavy)
+                            .foregroundStyle(Color.inkOnGold)
                             .padding(.horizontal, normalizeWidth(6))
                             .padding(.vertical, normalizeHeight(2))
                             .background(Capsule().fill(Color.brandGold))

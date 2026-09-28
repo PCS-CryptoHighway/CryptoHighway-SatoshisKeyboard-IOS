@@ -271,7 +271,7 @@ struct HistoryView: View {
                         .font(.inter(normalize(13), weight: .black))
                         .tracking(1)
                 }
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(8))
                 .background(

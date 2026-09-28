@@ -468,7 +468,8 @@ struct VIPStatusView: View {
             if !active {
                 GradientButton(
                     title: AppLocale.t("vip.activateCta"),
-                    gradientColors: [accent, accent.opacity(0.6)]
+                    gradientColors: [accent, accent.opacity(0.6)],
+                    murekkep: .inkOnGold
                 ) {
                     hapticFeedback()
                     SFXManager.shared.playEnhanced(ActionSound.select)

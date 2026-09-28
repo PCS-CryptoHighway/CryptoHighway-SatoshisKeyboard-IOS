@@ -260,7 +260,7 @@ struct LFALaserView: View {
                 }
             }
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-            .foregroundStyle(Color.deepNavy)
+            .foregroundStyle(Color.rdlVurguUstu)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(16))
             .background(

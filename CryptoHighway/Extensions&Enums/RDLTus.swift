@@ -71,7 +71,7 @@ private struct RDLTusModifier: ViewModifier {
         case .birincil:
             content
                 .rdlYazi(.eylem)
-                .foregroundStyle(Color.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
                 .frame(minHeight: 44)
                 .background(Capsule().fill(Color.brandCyan))

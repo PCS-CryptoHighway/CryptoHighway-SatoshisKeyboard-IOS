@@ -482,11 +482,7 @@ private struct SKIzBalonKarti: View {
     }
 
     private func durumCumlesi(_ metin: String, renk: Color) -> some View {
-        Text(metin)
-            .rdlYazi(.rozet)
-            .foregroundStyle(renk)
-            .skTekSatir()
-            .frame(height: RDLOlcu.rozetYuksekligi)
+        SKRozet(metin: metin, renk: renk, bicim: .ciplak)
     }
 
     @ViewBuilder
@@ -584,15 +580,9 @@ private struct SKIzBalonKarti: View {
 
     private func rozet(_ k: SKKaynakIziKaydi) -> some View {
         let (anahtar, varsayilan, renk) = Self.rozetBilgisi(k.durumTuru)
-        return Text(k.durumTuru == nil ? k.durum : AppLocale.t(anahtar, value: varsayilan))
-            .rdlYazi(.rozet)
-            .foregroundStyle(renk)
-            .skTekSatir()
-            .padding(.horizontal, normalizeWidth(6))
-            .frame(height: RDLOlcu.rozetYuksekligi)
-            .overlay(
-                RoundedRectangle(cornerRadius: normalize(4)).stroke(renk.opacity(0.5), lineWidth: 1)
-            )
+        // Rozet rolünün tek geometrisi (M1-E, #10).
+        return SKRozet(metin: k.durumTuru == nil ? k.durum : AppLocale.t(anahtar, value: varsayilan),
+                       renk: renk, bicim: .cerceve)
     }
 
     static func rozetBilgisi(_ d: SKIzDurumu?) -> (String, String, Color) {

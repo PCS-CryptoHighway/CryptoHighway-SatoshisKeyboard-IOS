@@ -101,17 +101,17 @@ struct ProvingLedgerView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(ProvingMetin.t("proving.title"))
                 .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(ProvingMetin.t("proving.subtitle"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
             Text(ProvingMetin.t("proving.mantra.rate"))
                 .rdlYazi(.mantra)
-                .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))
         }
@@ -125,7 +125,7 @@ struct ProvingLedgerView: View {
         if let acilis = o.acilisTarihi {
             Text(ProvingMetin.tf("proving.opened.on", gunYazisi(acilis)))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(normalize(12))
@@ -146,7 +146,7 @@ struct ProvingLedgerView: View {
                 .foregroundStyle(o.kanitDili ? Color.brandGold : Color.brandCyan)
             Text(kademeCumlesi(o))
                 .font(.interOlcekli(normalize(13), relativeTo: .subheadline, weight: .medium))
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -189,10 +189,10 @@ struct ProvingLedgerView: View {
                 HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
                     Text(gunYazisi(satir.tarih))
                         .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     Text(oranYazisi(satir.gosterilenOran))
                         .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.85))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.85))
                     Spacer(minLength: normalize(4))
                     // SONUÇ HAM KOD DEĞİL CÜMLEDİR: "true/false" bir defter dili değildir.
                     Text(ProvingMetin.t(satir.tuttu
@@ -209,7 +209,7 @@ struct ProvingLedgerView: View {
                 // SESSİZ KIRPMA SAYIYI YALAN YAPAR — kırpıldıysa SÖYLENİR.
                 Text(ProvingMetin.t("proving.mantra.line"))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -249,7 +249,7 @@ struct ProvingLedgerView: View {
     private var kapsamBlogu: some View {
         Text(ProvingMetin.t("proving.foot.scope"))
             .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-            .foregroundStyle(Color.colorTextDark.opacity(0.58))
+            .foregroundStyle(Color.rdlMetin.opacity(0.58))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))
@@ -274,7 +274,7 @@ struct ProvingLedgerView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(ProvingMetin.t("proving.empty.body"))
                 .font(.interOlcekli(normalize(13), relativeTo: .subheadline, weight: .medium))
-                .foregroundStyle(Color.colorTextDark.opacity(0.8))
+                .foregroundStyle(Color.rdlMetin.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             // ⚠ DÜŞÜŞ CÜMLESİ BURADAN ÇIKARILDI (2026-09-12 simülatör karesi):
             //   bu blok DENEME defteri boşken çizilir ve "No falls recorded"
@@ -323,7 +323,7 @@ struct ProvingLedgerView: View {
                         // gramerin İÇİNDE zaten var; iki kez basmak tekrardı.
                         Text(verbatim: satir.symbol)
                             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
-                            .foregroundStyle(Color.colorTextDark.opacity(0.8))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.8))
 
                         // 🔴 GRAMER BİLDİRİMİN: "%1$@ · threshold %2$@ ·
                         //    closed at %3$@ · %4$@" = tarih · EŞİK · KAPANIŞ
@@ -338,7 +338,7 @@ struct ProvingLedgerView: View {
                             fiyat(satir.closePrice),
                             ProvingMetin.t(satir.outcome.localizationKey)))
                             .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
                             .fixedSize(horizontal: false, vertical: true)
 
                         // MESAFE AYRI SATIRDA ve sıfır olması bir KUSUR DEĞİL:
@@ -346,7 +346,7 @@ struct ProvingLedgerView: View {
                         // alır; kural yayınlı, defter onu DOĞRULAR.
                         Text(mesafeYazisi(satir))
                             .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.colorTextDark.opacity(0.38))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.38))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, normalizeHeight(2))
@@ -366,7 +366,7 @@ struct ProvingLedgerView: View {
     private var dususBosDurum: some View {
         Text(ProvingMetin.t("proving.empty.falls"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.colorTextDark.opacity(0.5))
+            .foregroundStyle(Color.rdlMetin.opacity(0.5))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -383,7 +383,7 @@ struct ProvingLedgerView: View {
             Text(ProvingMetin.t("proving.mantra.line"))
         }
         .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-        .foregroundStyle(Color.colorTextDark.opacity(0.45))
+        .foregroundStyle(Color.rdlMetin.opacity(0.45))
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -397,13 +397,14 @@ struct ProvingLedgerView: View {
         //   kırmızı bir şerit onu öyle gösterir. Kardeş ekran (THE HUNT) aynı
         //   hâli sönük bir kartta söylüyor; ölçü oradan alındı, yeni renk
         //   icat edilmedi.
-        Text(mesaj)
-            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.colorTextMutedDark2)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(12))
-            .cardStyle()
+        // İki katman kartı (M1-E §4): malzeme + iç boşluk sarmalayıcıdan,
+        // tek satır durum yüzeyde — nesir yuvası yok.
+        SKYuzeyKarti {
+            Text(mesaj)
+                .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
+                .foregroundStyle(Color.rdlSolukIkincil)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func gunYazisi(_ t: Date) -> String {

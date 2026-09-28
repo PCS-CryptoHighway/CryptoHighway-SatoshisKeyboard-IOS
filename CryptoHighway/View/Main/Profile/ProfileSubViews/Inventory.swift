@@ -361,7 +361,7 @@ struct Inventory: View {
                         } label: {
                             Text(AppLocale.t("empty.cta.openLFA"))
                                 .font(.inter(normalize(13), weight: .black))
-                                .foregroundStyle(Color.colorBackgroundDark)
+                                .foregroundStyle(Color.rdlVurguUstu)
                                 .padding(.horizontal, normalizeWidth(16))
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(Capsule().fill(Color.brandCyan))
@@ -785,7 +785,7 @@ struct Inventory: View {
                     Text(AppLocale.t("empty.cta.openLFA"))
                 }
                 .font(.inter(normalize(13), weight: .black))
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(12))
                 .background(

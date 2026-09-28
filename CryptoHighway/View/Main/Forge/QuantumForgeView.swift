@@ -1283,7 +1283,7 @@ struct QuantumForgeView: View {
                                     .font(.inter(normalize(12), weight: .black))
                                     .tracking(0.5)
                             }
-                            .foregroundStyle(.colorBackgroundDark)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
                             .background(

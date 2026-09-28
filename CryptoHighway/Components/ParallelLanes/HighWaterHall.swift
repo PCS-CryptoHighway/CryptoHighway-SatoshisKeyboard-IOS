@@ -246,7 +246,7 @@ struct HighWaterHall: View {
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                         .tracking(1)
                 }
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.inkOnGold)
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(6))
                 .background(Capsule().fill(Color.brandGold))

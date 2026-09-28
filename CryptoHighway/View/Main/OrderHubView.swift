@@ -1398,7 +1398,7 @@ private struct OrderJoinPromise: View {
                 } label: {
                     Text(AppLocale.t("equip.empty.cta"))
                         .font(.inter(normalize(13), weight: .black))
-                        .foregroundStyle(Color.colorBackgroundDark)
+                        .foregroundStyle(Color.rdlVurguUstu)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(Color.brandCyan))

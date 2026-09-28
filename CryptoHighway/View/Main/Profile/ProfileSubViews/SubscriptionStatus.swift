@@ -473,7 +473,7 @@ struct SubscriptionStatus: View {
                 } label: {
                     Text(AppLocale.t("subs.viewPlans"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorBackgroundDark)
+                        .foregroundStyle(Color.inkOnGold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
                         .background(

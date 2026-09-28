@@ -738,7 +738,7 @@ struct Wallet: View {
                                     Text(AppLocale.t("empty.cta.openLFA"))
                                 }
                                 .font(.inter(normalize(11), weight: .black))
-                                .foregroundStyle(.colorBackgroundDark)
+                                .foregroundStyle(Color.rdlVurguUstu)
                                 .padding(.horizontal, normalizeWidth(12))
                                 .padding(.vertical, normalizeHeight(8))
                                 .background(Capsule().fill(Color.brandCyan))

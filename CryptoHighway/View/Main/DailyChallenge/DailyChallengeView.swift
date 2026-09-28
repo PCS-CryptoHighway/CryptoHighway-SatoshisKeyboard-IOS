@@ -381,7 +381,7 @@ struct DailyChallengeView: View {
                 }
             }
             .font(.system(size: normalize(14), weight: .black, design: .monospaced))
-            .foregroundStyle(.colorBackgroundDark)
+            .foregroundStyle(Color.inkOnGold)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(12))
             .background(
@@ -579,7 +579,7 @@ struct DailyChallengeView: View {
                     .tracking(1)
             }
             .font(.inter(normalize(14), weight: .black))
-            .foregroundStyle(.colorBackgroundDark)
+            .foregroundStyle(Color.inkOnGold)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(12))
             .background(
@@ -672,7 +672,7 @@ struct DailyChallengeView: View {
                     .tracking(1)
             }
             .font(.inter(normalize(14), weight: .black))
-            .foregroundStyle(.colorBackgroundDark)
+            .foregroundStyle(Color.rdlVurguUstu)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(12))
             .background(

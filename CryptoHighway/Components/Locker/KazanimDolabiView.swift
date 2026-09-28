@@ -128,7 +128,7 @@ struct KazanimDolabiView: View {
 
             Text(LockerMetin.t("locker.subtitle"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,7 +142,7 @@ struct KazanimDolabiView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(LockerMetin.t(kuralAnahtari(ray)))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
 
             ForEach(Array(rayKarolari.enumerated()), id: \.element.id) { indeks, karo in
@@ -185,13 +185,13 @@ struct KazanimDolabiView: View {
                     Spacer(minLength: normalizeWidth(6))
                     Text(LockerMetin.t(KazanimDolabi.varisAnahtari(karo)))
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 }
 
                 // ANAHTAR — kilitli karo da bunu taşır; hedef GİZLENMEZ.
                 Text(anahtarCumlesi(karo))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: normalizeHeight(44), alignment: .leading)
@@ -242,10 +242,10 @@ struct KazanimDolabiView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(LockerMetin.t("locker.empty.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                .foregroundStyle(Color.rdlMetin.opacity(0.72))
             Text(LockerMetin.t("locker.empty.body"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -256,7 +256,7 @@ struct KazanimDolabiView: View {
     private var loreBlogu: some View {
         Text(LockerMetin.t("locker.lore"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.colorTextDark.opacity(0.45))
+            .foregroundStyle(Color.rdlMetin.opacity(0.45))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))

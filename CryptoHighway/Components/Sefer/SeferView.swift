@@ -106,13 +106,13 @@ struct SeferView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(SeferMetin.t("sefer.title"))
                 .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             // Doktrin damgası ALT BAŞLIK yerinde: mekaniğin tamamı tek
             // cümlede. [K] EN kanonik. Maliyet kartında İKİNCİ kez yazılmaz.
             Text(SeferMetin.t("sefer.mantra"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,7 +124,7 @@ struct SeferView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(SeferMetin.t("sefer.cost.header"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                .foregroundStyle(Color.rdlMetin.opacity(0.72))
 
             // Taban oran SUNUCUDAN — istemci tablosunda kopyası yok. Mekanik
             // sayı mekanik aksanı taşır; oran bir KAZANIM bildirimi değildir.
@@ -141,13 +141,14 @@ struct SeferView: View {
 
     /// Ret sebebi OLDUĞU GİBİ söylenir — sessizce yutulmaz.
     private func hataBlogu(_ mesaj: String) -> some View {
-        Text(mesaj)
-            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.colorTextMutedDark2)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(12))
-            .cardStyle()
+        // İki katman kartı (M1-E §4): malzeme + iç boşluk sarmalayıcıdan,
+        // tek satır durum yüzeyde — nesir yuvası yok.
+        SKYuzeyKarti {
+            Text(mesaj)
+                .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
+                .foregroundStyle(Color.rdlSolukIkincil)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: - Açık sefer kartı
@@ -158,7 +159,7 @@ struct SeferView: View {
                 Text(s.dondu ? SeferMetin.t("sefer.returned.title")
                              : SeferMetin.t("sefer.slot.away"))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(s.dondu ? Color.brandCyan : Color.colorTextMutedDark2)
+                    .foregroundStyle(s.dondu ? Color.brandCyan : Color.rdlSolukIkincil)
 
                 // PROVEN — kanıt mührü. Sunucu kapısı (`seferEUygunMu`) yalnız
                 // KAZANILMIŞ edinimi yola alır, yani açık her satır yapısal
@@ -169,13 +170,13 @@ struct SeferView: View {
                 // MUTLAK dönüş anı — geri sayım DEĞİL.
                 Text(SeferMetin.t("sefer.backAt") + "  " + donusMetni(s.donus))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
             }
             .frame(minHeight: normalizeHeight(44))
 
             Text(SeferMetin.tf("sefer.returned.body", s.saatSayisi))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
 
             kirilimBlogu(s.kirilim)
@@ -213,9 +214,8 @@ struct SeferView: View {
             satir("sefer.breakdown.rank", "%\(k.siralamaYuz / 10_000)")
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Spacer(minLength: 0)
-                Text(verbatim: TrueScale.exact(k.toplamP1x) + " P1X")
-                    .font(.monoOlcekli(normalize(12), relativeTo: .caption, weight: .black))
-                    .foregroundStyle(Color.brandCyan)
+                // Para çipinin tek biçimi (M1-E D7: 8 biçim → 1).
+                SKParaCipi(deger: TrueScale.exact(k.toplamP1x), birim: .p1x, renk: .rdlVurgu)
             }
         }
     }
@@ -224,11 +224,11 @@ struct SeferView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(SeferMetin.t(etiket))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.colorTextDark.opacity(0.42))
+                .foregroundStyle(Color.rdlMetin.opacity(0.42))
             Spacer(minLength: normalizeWidth(6))
             Text(verbatim: deger)
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                .foregroundStyle(Color.rdlMetin.opacity(0.72))
         }
     }
 
@@ -248,7 +248,7 @@ struct SeferView: View {
                         .foregroundStyle(acik ? Color.brandCyan : Color.brandMuted)
                     Text(SeferMetin.t(anahtar + ".opens"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextDark.opacity(acik ? 0.58 : 0.42))
+                        .foregroundStyle(Color.rdlMetin.opacity(acik ? 0.58 : 0.42))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -276,11 +276,11 @@ struct SeferView: View {
                         Spacer(minLength: normalizeWidth(6))
                         Text(verbatim: "\(p.saatSayisi)h")
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
                     }
                     Text(SeferMetin.t(yolAnahtari(p.saatSayisi) + ".lore"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         .fixedSize(horizontal: false, vertical: true)
                     // Kapalı yolun ŞARTI yazılır — kilit okunabilir olmalı.
                     if !acik {
@@ -297,7 +297,7 @@ struct SeferView: View {
             // Seçimin yasası — bedel ısırmıyorsa karar yoktur. [K]
             Text(SeferMetin.t("sefer.mantra.cost"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -332,7 +332,7 @@ struct SeferView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(SeferMetin.t("sefer.calibration.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                .foregroundStyle(Color.rdlMetin.opacity(0.72))
 
             ForEach(d.katalog.basamaklar) { b in
                 let ulasildi = b.basamak <= d.kalibrasyonBasamagi
@@ -348,15 +348,15 @@ struct SeferView: View {
                         }
                         Text(SeferMetin.t(anahtar + ".name"))
                             .rdlYazi(.bolum)
-                            .foregroundStyle(ulasildi ? Color.colorTextDark : Color.brandMuted)
+                            .foregroundStyle(ulasildi ? Color.rdlMetin : Color.brandMuted)
                         Spacer(minLength: normalizeWidth(6))
                         Text(verbatim: TrueScale.exact(b.saatlikP1x) + " P1X/h")
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
                     }
                     Text(SeferMetin.t(anahtar + ".lore"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         .fixedSize(horizontal: false, vertical: true)
                     // Bedel ve şart — ikisi de KAZANIMLA ödenir.
                     if b.zincirHedefi > 0 {
@@ -377,13 +377,13 @@ struct SeferView: View {
 
             Text(SeferMetin.t("sefer.calibration.goldReject"))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.colorTextDark.opacity(0.58))
+                .foregroundStyle(Color.rdlMetin.opacity(0.58))
                 .fixedSize(horizontal: false, vertical: true)
 
             // Satılamazlığın kendi cümlesi. [K]
             Text(SeferMetin.t("sefer.mantra.calibration"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -399,7 +399,7 @@ struct SeferView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(SeferMetin.t("sefer.empty"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.58))
+                .foregroundStyle(Color.rdlMetin.opacity(0.58))
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {

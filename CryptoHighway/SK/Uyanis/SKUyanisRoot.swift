@@ -374,34 +374,15 @@ private struct SKUyanisRozeti: View {
     let durum: SKBeslemeDurumu
 
     var body: some View {
+        // Rozet rolünün tek geometrisi `SKRozet` (M1-E, #10): boy, pay ve
+        // çerçeve orada; burada yalnız metin, renk, biçim.
         switch durum {
         case .canli:
-            HStack(spacing: normalize(6)) {
-                Circle().fill(Color.rdlVeri).frame(width: normalize(6), height: normalize(6))
-                Text(SKUyanisMetin.t("uyanis.rozet.canli"))
-            }
-            .rdlYazi(.rozet)
-            .skTekSatir()
-            .foregroundStyle(Color.rdlVeri)
-            .padding(.horizontal, normalize(6))
-            .frame(height: RDLOlcu.rozetYuksekligi)
-            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
+            SKRozet(metin: SKUyanisMetin.t("uyanis.rozet.canli"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
         case .cevrimdisi:
-            Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi"))
-                .rdlYazi(.rozet)
-                .skTekSatir()
-            .skTekSatir()
-                .foregroundStyle(Color.rdlSoluk)
-                .padding(.horizontal, normalize(6))
-                .frame(height: RDLOlcu.rozetYuksekligi)
+            SKRozet(metin: SKUyanisMetin.t("uyanis.rozet.cevrimdisi"), renk: .rdlSoluk, bicim: .ciplak)
         case .baglaniyor:
-            Text(verbatim: "…")
-                .rdlYazi(.rozet)
-                .skTekSatir()
-            .skTekSatir()
-                .foregroundStyle(Color.rdlSoluk)
-                .padding(.horizontal, normalize(6))
-                .frame(height: RDLOlcu.rozetYuksekligi)
+            SKRozet(metin: "…", renk: .rdlSoluk, bicim: .ciplak)
         }
     }
 }

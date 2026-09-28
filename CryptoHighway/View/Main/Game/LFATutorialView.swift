@@ -239,7 +239,7 @@ struct LFATutorialView: View {
                                     .tracking(2)
                             }
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.deepNavy)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(16))
                             .background(
@@ -388,7 +388,7 @@ struct LFATutorialView: View {
                             // Zirve çipi: yalnız ulaşılan EN ÜST basamakta.
                             Text(AppLocale.t("lfa.ladder.yourPeak"))
                                 .rdlYazi(.satir)
-                                .foregroundStyle(Color.deepNavy)
+                                .foregroundStyle(Color.inkOnGold)
                                 .padding(.horizontal, normalizeWidth(6))
                                 .padding(.vertical, normalizeHeight(2))
                                 .background(Capsule().fill(tier.glow))
