@@ -15,7 +15,7 @@ import SwiftUI
 
 private enum StreakPalette {
     static var bgDeepStart: Color { Color.rdlDerinlik }
-    static var bgDeepEnd: Color { Color.bgDeepEnd }
+    static var bgDeepEnd: Color { TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlGirdi }
     static var laserCyan: Color { Color.brandCyan }
     static var laserBlue: Color { Color.brandBlue }
     static var focusHeat: Color { Color.brandAmber }     // amber — canlı streak

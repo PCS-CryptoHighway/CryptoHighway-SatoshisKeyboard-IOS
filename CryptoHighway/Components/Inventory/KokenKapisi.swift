@@ -395,7 +395,7 @@ struct KokenHucresi: View {
         .frame(minHeight: 44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorBackgroundDark.opacity(0.4))
+                .fill(Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
                         // Kanıt satırının çerçevesi de altındır (nötr hücre

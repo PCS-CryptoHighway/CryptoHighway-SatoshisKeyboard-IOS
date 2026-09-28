@@ -49,7 +49,7 @@ struct MineRiftFirstPage: View {
                     
                     Image(selectedAvatarImageName ?? "circle")
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                        .foregroundStyle(.colorSurfaceDark3)
+                        .foregroundStyle(Color.rdlGirdi)
                         .padding(.top, normalizeHeight(24))
                 }
                 

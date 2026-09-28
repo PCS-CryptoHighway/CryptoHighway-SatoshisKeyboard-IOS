@@ -148,7 +148,7 @@ struct VIPStatusView: View {
 
                     TierFrameView(tier: frameTier(s.frameMotif), size: .hero) {
                         KFImage(URL(string: authVM.user?.avatarUrl ?? ""))
-                            .placeholder { Circle().fill(Color.colorSurfaceDark) }
+                            .placeholder { Circle().fill(Color.rdlGirdi) }
                             .cacheMemoryOnly()
                             .resizable()
                             .scaledToFill()
@@ -426,7 +426,7 @@ struct VIPStatusView: View {
                 .progressViewStyle(SpacedLinearProgressStyle(
                     height: normalizeHeight(5),
                     filledColor: accent,
-                    backgroundColor: Color.colorSurfaceDark
+                    backgroundColor: Color.rdlGirdi
                 ))
         }
         .padding(.horizontal, normalizeWidth(16))

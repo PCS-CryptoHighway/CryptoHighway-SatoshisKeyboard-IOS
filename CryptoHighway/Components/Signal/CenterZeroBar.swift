@@ -66,7 +66,7 @@ struct CenterZeroBar: View {
 
 #Preview {
     ZStack{
-        Color.colorSurfaceDark
+        Color.rdlDerinlik
             .ignoresSafeArea()
         CenterZeroBar(
             width: normalizeWidth(180),

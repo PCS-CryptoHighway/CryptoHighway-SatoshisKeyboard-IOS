@@ -218,7 +218,7 @@ struct OrderHubView: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: normalize(2))
-                        .fill(Color.colorSurfaceDark)
+                        .fill(Color.rdlGirdi)
                         .frame(height: normalizeHeight(6))
                     RoundedRectangle(cornerRadius: normalize(2))
                         .fill(acc.opacity(isMine ? 1 : 0.7))

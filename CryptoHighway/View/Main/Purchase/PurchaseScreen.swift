@@ -468,7 +468,7 @@ struct PurchaseScreen: View {
                             .progressViewStyle(SpacedLinearProgressStyle(
                                 height: normalizeHeight(4),
                                 filledColor: accent,
-                                backgroundColor: Color.colorSurfaceDark
+                                backgroundColor: Color.rdlGirdi
                             ))
                             .frame(width: normalizeWidth(150))
                         // ZERO LAW (Doktrin 2. Kural) — "0 pts to X" / "0 lifetime

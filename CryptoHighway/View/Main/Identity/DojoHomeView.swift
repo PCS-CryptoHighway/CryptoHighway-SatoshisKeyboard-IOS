@@ -357,7 +357,7 @@ struct DojoHomeView: View {
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .fill(Color.colorSurfaceDark.opacity(aktif ? 0.5 : 0.28))
+                        .fill(Color.rdlGirdi.opacity(aktif ? 0.5 : 0.28))
                 )
             }
         }

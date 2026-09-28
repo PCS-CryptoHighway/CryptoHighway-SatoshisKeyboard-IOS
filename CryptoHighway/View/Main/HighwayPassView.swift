@@ -527,7 +527,7 @@ struct HighwayPassView: View {
         return ZStack {
             Circle()
                 .fill(isHere ? accent.opacity(0.92)
-                             : (reached ? accent.opacity(0.16) : Color.colorSurfaceDark.opacity(0.5)))
+                             : (reached ? accent.opacity(0.16) : Color.rdlGirdi.opacity(0.5)))
                 .overlay(Circle().strokeBorder(accent.opacity(reached ? 0.7 : 0.25),
                                                lineWidth: isInterchange ? 1.4 : 0.8))
                 .overlay {
@@ -1119,7 +1119,7 @@ private struct HeroXPBar: View {
             let h = normalizeHeight(6)
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color.colorSurfaceDark)
+                    .fill(Color.rdlGirdi)
                     .frame(height: h)
 
                 Capsule()

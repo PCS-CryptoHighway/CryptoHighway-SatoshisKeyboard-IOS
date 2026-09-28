@@ -25,7 +25,7 @@ struct LFALaserView: View {
     private static var accent: Color { Color.brandCyan }
     private static var textBright: Color { Color.rdlMetinYumusak }
     private static var textMuted: Color { Color.brandMuted }
-    private static var bgEnd: Color { Color.bgDeepEnd }
+    private static var bgEnd: Color { TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlZemin }
 
     var body: some View {
         ZStack {

@@ -353,7 +353,7 @@ struct HaritaKartiGorunumu: View {
         .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorSurfaceDark2)
+                .foregroundStyle(Color.rdlGirdi)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(Color.white.opacity(0.08), lineWidth: 0.5)

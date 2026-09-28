@@ -604,7 +604,7 @@ struct LiveEventDetailView: View {
 
             KFImage(URL(string: entry.avatarUrl ?? ""))
                 .placeholder {
-                    Circle().fill(Color.colorSurfaceDark)
+                    Circle().fill(Color.rdlGirdi)
                 }
                 .cacheMemoryOnly()
                 .resizable()

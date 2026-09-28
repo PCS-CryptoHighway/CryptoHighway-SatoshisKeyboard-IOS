@@ -640,7 +640,7 @@ private extension View {
             .padding(normalize(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(8))
-                    .fill(Color.colorBackgroundDark.opacity(0.4))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .stroke(Color.white.opacity(0.06), lineWidth: 0.5)

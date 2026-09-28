@@ -258,7 +258,7 @@ struct BuyItemModal: View {
                         .padding(.leading, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(2))
-                                .foregroundStyle(.colorSurfaceDark2)
+                                .foregroundStyle(Color.rdlGirdi)
                         )
                         .padding(.top, normalizeHeight(24))
                         .padding(.horizontal, normalizeWidth(24))

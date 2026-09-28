@@ -58,7 +58,7 @@ struct AvatarSelection: View {
                 // Seçili Büyük Profil Resmi
                 ZStack {
                     Circle()
-                        .fill(Color.colorSurfaceDark)
+                        .fill(Color.rdlGirdi)
                         .frame(
                             width: normalizeWidth(120),
                             height: normalizeWidth(120)
@@ -81,7 +81,7 @@ struct AvatarSelection: View {
                         Image(systemName: "person.circle.fill")
                             .resizable()
                             // D-10 · sistem grisi değil tema yüzeyi (yüksek-kontrast sistem görünümü gitti)
-                            .foregroundStyle(Color.colorSurfaceDark3)
+                            .foregroundStyle(Color.rdlGirdi)
                             .frame(
                                 width: normalizeWidth(120),
                                 height: normalizeWidth(120)

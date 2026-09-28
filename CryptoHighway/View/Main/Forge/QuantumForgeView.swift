@@ -30,7 +30,7 @@ struct QuantumForgeView: View {
     private static var accent: Color { Color.brandCyan }
     private static var textBright: Color { Color.rdlMetinYumusak }
     private static var textMuted: Color { Color.brandMuted }
-    private static var bgEnd: Color { Color.bgDeepEnd }
+    private static var bgEnd: Color { TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlZemin }
     /// Kuşanılan doktrin accent'i — YALNIZ giriş chrome'u için (StarfieldBackdrop
     /// + eyebrow başlık + reveal). Forge mekaniği/sayı renkleri Self.accent'te
     /// BİREBİR kalır. Doktrin kuşanılmamışsa mevcut cyan'a düşer (nötr/sessiz).

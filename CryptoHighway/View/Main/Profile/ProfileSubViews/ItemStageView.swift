@@ -270,7 +270,7 @@ struct ItemStageView: View {
                     }
                     .foregroundStyle(accent)
                     .padding(normalize(12))
-                    .background(Circle().fill(Color.colorBackgroundDark.opacity(0.72)))
+                    .background(Circle().fill(Color.rdlGirdi))
                     .overlay(Circle().stroke(accent.opacity(0.6), lineWidth: 1))
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                     .allowsHitTesting(false)
@@ -428,7 +428,7 @@ struct ItemStageView: View {
                 .padding(normalize(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(Color.colorBackgroundDark.opacity(0.4))
+                        .fill(Color.rdlKart)
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .stroke(accent.opacity(0.18), lineWidth: 0.5)
@@ -460,7 +460,7 @@ struct ItemStageView: View {
         .padding(normalize(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorBackgroundDark.opacity(0.4))
+                .fill(Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .stroke(Color.white.opacity(0.06), lineWidth: 0.5)

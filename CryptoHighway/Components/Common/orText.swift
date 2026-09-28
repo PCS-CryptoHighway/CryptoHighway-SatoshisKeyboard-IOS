@@ -12,7 +12,7 @@ struct orText: View {
         HStack{
             Rectangle()
                 .frame(height: normalizeHeight(1))
-                .foregroundStyle(.colorSurfaceDark)
+                .foregroundStyle(Color.rdlCizgi)
             
             Text("or")
                 .font(.inter(normalize(12), weight: .regular))
@@ -21,7 +21,7 @@ struct orText: View {
             
             Rectangle()
                 .frame(height: normalizeHeight(1))
-                .foregroundStyle(.colorSurfaceDark)
+                .foregroundStyle(Color.rdlCizgi)
         }
     }
 }

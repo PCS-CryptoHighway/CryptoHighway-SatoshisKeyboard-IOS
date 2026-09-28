@@ -1151,7 +1151,7 @@ struct LFAPlayView: View {
                 // pürüzü). Liquid Glass diline hizalandı.
                 Capsule()
                     .fill(.ultraThinMaterial)
-                    .overlay(Capsule().fill(Color.bgDeepEnd.opacity(0.35)))
+                    .overlay(Capsule().fill((TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlGirdi).opacity(0.35)))
                     .overlay(
                         Capsule()
                             // V13 — kapsül kenarı da aynı kimliği taşır (tek dil).

@@ -303,7 +303,7 @@ struct AccountInfo: View {
                     .padding(normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorSurfaceDark2)
+                            .foregroundStyle(Color.rdlGirdi)
                     )
                 }
                 .buttonStyle(LFAPressStyle())
@@ -346,7 +346,7 @@ struct AccountInfo: View {
                     .padding(normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorSurfaceDark2)
+                            .foregroundStyle(Color.rdlGirdi)
                     )
                 }
                 .buttonStyle(LFAPressStyle())
