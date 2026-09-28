@@ -14,7 +14,7 @@ struct EmptyPositionsView: View {
                 Image("Info")
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
@@ -22,12 +22,12 @@ struct EmptyPositionsView: View {
 
                 Text(AppLocale.t("positions.empty.title"))
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             Text("Open a trade position now!")
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
         }
         .padding(.top, normalizeHeight(64))
     }

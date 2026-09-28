@@ -50,15 +50,15 @@ struct BarterSheet: View {
             Text(AppLocale.t("barter.sheet.title"))
                 .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text("@\(toUsername)")
                 .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("barter.sheet.reason"))
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
 
             if vm.isLoading {
@@ -80,21 +80,21 @@ struct BarterSheet: View {
                     Text(AppLocale.t("barter.sheet.theirs"))
                         .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1)
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     Spacer()
                     Text(verbatim: String(
                         format: AppLocale.t("barter.sheet.theirs.count"),
                         vm.rakipKalemSayisi(myUserId: myUserId)
                     ))
                     .font(.inter(normalize(11), weight: .medium).monospacedDigit())
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 }
 
                 // ── SENİN TARAFIN ─────────────────────────────────────────
                 Text(AppLocale.t("barter.sheet.yours"))
                     .font(.inter(normalize(10), weight: .semibold))
                     .tracking(1)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
 
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(6)) {
@@ -110,17 +110,17 @@ struct BarterSheet: View {
                                 HStack(spacing: normalizeWidth(8)) {
                                     Text(verbatim: item.displayName)
                                         .font(.inter(normalize(13), weight: .medium))
-                                        .foregroundStyle(.colorTextDark)
+                                        .foregroundStyle(Color.rdlMetin)
                                     Spacer()
                                     Text("×\(item.availableQuantity)")
                                         .font(.inter(normalize(12), weight: .regular).monospacedDigit())
-                                        .foregroundStyle(.colorTextMutedDark2)
+                                        .foregroundStyle(Color.rdlSolukIkincil)
                                 }
                                 .padding(.horizontal, normalizeWidth(12))
                                 .padding(.vertical, normalizeHeight(8))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
-                                        .fill(Color.colorSurfaceDark)
+                                        .fill(Color.rdlGirdi)
                                 )
                                 .overlay(
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
@@ -140,14 +140,14 @@ struct BarterSheet: View {
                 // 🔴 İKİ KİLİT KURALI — SÖYLENİR, saklanmaz.
                 Text(AppLocale.t("barter.sheet.warn.reset"))
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
 
                 CustomButton(
                     title: vm.isSaving
                         ? AppLocale.t("barter.sheet.saving")
                         : AppLocale.t("barter.sheet.save"),
-                    bgColor: .colorSurfaceDark,
+                    bgColor: Color.rdlGirdi,
                     textColor: vm.secili.isEmpty ? .colorTextMutedDark2 : .colorPrimary2,
                     action: { vm.masayiKaydet() }
                 )
@@ -157,14 +157,14 @@ struct BarterSheet: View {
                 if vm.secili.isEmpty && !vm.isSaving {
                     Text(AppLocale.t("barter.sheet.pick"))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
 
                 CustomButton(
                     title: vm.isLocking
                         ? AppLocale.t("barter.sheet.locking")
                         : AppLocale.t("barter.sheet.lock"),
-                    bgColor: .colorSurfaceDark,
+                    bgColor: Color.rdlGirdi,
                     textColor: benimKilidim ? .colorTextMutedDark2 : .colorPrimary2,
                     action: {
                         vm.kilitle {
@@ -208,7 +208,7 @@ struct BarterSheet: View {
                 } label: {
                     Text(AppLocale.t("barter.sheet.cancel"))
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .buttonStyle(LFAPressStyle())
             }

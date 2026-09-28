@@ -57,12 +57,12 @@ struct OTPInput: View {
                     ZStack {
                         Text(ch.isEmpty ? " " : ch)
                             .font(.inter(24, weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                     .frame(width: cellW, height: cellH)
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
-                            .stroke(!ch.isEmpty || isActive ? strokeColor : .colorTextDark.opacity(0.1))
+                            .stroke(!ch.isEmpty || isActive ? strokeColor : Color.rdlMetin.opacity(0.1))
                             .fill(!ch.isEmpty || isActive ? .colorTextDark.opacity(0.05) : .clear)
                     )
                     .contentShape(Rectangle())

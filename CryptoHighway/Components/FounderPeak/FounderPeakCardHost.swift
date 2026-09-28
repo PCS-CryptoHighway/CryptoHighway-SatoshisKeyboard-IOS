@@ -174,11 +174,11 @@ private struct FounderPeakCardView: View {
 
         Text(pack.name)
             .font(.inter(normalize(20), weight: .bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.rdlMetin)
 
         Text(FounderOfferViewModel.contentsLine(pack))
             .font(.inter(normalize(12), weight: .medium))
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
             .multilineTextAlignment(.center)
 
         // MONEY IN — Ryu: pre-purchase AİDİYET vaadi, artık GERÇEK SİCİL ile.
@@ -291,7 +291,7 @@ private struct FounderPeakCardView: View {
         } label: {
             Text(AppLocale.t("founder.peak.maybeLater"))
                 .font(.inter(normalize(13), weight: .semibold))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .padding(.vertical, normalizeHeight(6))
         }
         .buttonStyle(ScaleButtonStyle())

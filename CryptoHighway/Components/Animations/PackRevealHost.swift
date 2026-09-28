@@ -409,7 +409,7 @@ struct PackRevealHost: View {
                             if item.quantity > 1 {
                                 Text("×\(item.quantity)")
                                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
                                     .padding(.horizontal, normalize(4))
                                     .padding(.vertical, normalize(0))
                                     .background(

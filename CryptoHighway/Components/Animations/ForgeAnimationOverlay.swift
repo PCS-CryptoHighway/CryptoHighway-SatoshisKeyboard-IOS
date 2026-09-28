@@ -161,7 +161,7 @@ struct ForgeAnimationOverlay: View {
                                 .font(.system(size: normalize(7), weight: .bold))
                         }
                         .rdlYazi(.eylem)
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .padding(.top, normalizeHeight(6))
                         .contentShape(Rectangle())
                         .onTapGesture {
@@ -226,12 +226,12 @@ struct ForgeAnimationOverlay: View {
             default:
                 Text(displayName)
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             Text(AppLocale.t("forge.tierUpgrade"))
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
         }
         .transition(.scale.combined(with: .opacity))
     }
@@ -282,7 +282,7 @@ struct ForgeAnimationOverlay: View {
                 Text(LocalizedStringKey("forge.fail.chance.label"))
                     + Text(verbatim: " · \(Int(result.effectiveChance.rounded()))%")
             )
-            .foregroundStyle(.colorTextDark.opacity(0.4))
+            .foregroundStyle(Color.rdlSolukIkincil)
             .rdlYazi(.satir)
         }
     }
@@ -309,7 +309,7 @@ struct ForgeAnimationOverlay: View {
 
                         Text(LocalizedStringKey("forge.fail.preserved"))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
 
                         // NE ÖDEDİĞİNİ SÖYLE (2026-08-12, ADIM 2).
                         //
@@ -342,7 +342,7 @@ struct ForgeAnimationOverlay: View {
                         // olan çıkış artık kendini söylüyor ve nereye
                         // döndüğünü adlandırıyor: örs hâlâ orada.
                         Text(LocalizedStringKey("forge.fail.cta.anvil"))
-                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.eylem)
                             .padding(.top, normalizeHeight(12))
                     }

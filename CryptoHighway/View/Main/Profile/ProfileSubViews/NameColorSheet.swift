@@ -69,19 +69,19 @@ struct NameColorSheet: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark.ignoresSafeArea()
+            Color.rdlZemin.ignoresSafeArea()
 
             VStack(spacing: normalizeHeight(16)) {
                 HStack {
                     Text(LocalizedStringKey("namecolor.title"))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .rdlYazi(.bolum)
                     Spacer()
                     // his:[YOK] — sheet kapatma; kapanış hareketi geri bildirimdir.
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -89,7 +89,7 @@ struct NameColorSheet: View {
 
                 Text(LocalizedStringKey("namecolor.body"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
 
@@ -120,7 +120,7 @@ struct NameColorSheet: View {
                                                     lineWidth: 2)
                                             )
                                         Text(verbatim: anahtar)
-                                            .foregroundStyle(.colorTextDark.opacity(anahtar == secili ? 0.9 : 0.5))
+                                            .foregroundStyle(Color.rdlMetin.opacity(anahtar == secili ? 0.9 : 0.5))
                                             .rdlYazi(.satir)
                                     }
                                     .frame(maxWidth: .infinity)
@@ -144,21 +144,21 @@ struct NameColorSheet: View {
                             .frame(width: normalize(14), height: normalize(14))
                         Text(LocalizedStringKey("namecolor.priceNote"))
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
 
                     // BAKİYE — fiyatı gösterip bakiyeyi göstermemek, kararın
                     // yarısını gizlemektir. Bilinmiyorsa hiç yazılmaz.
                     if let sahip = altin {
                         Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip)))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.satir)
                             .monospacedDigit()
                         if sahip < katalog.nameColor.priceGold {
                             // Dürüst eksiklik — baskı DEĞİL.
                             Text(AppLocale.t("cosmetic.short",
                                              TrueScale.exact(katalog.nameColor.priceGold - sahip)))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .rdlYazi(.satir)
                         }
                     }
@@ -173,7 +173,7 @@ struct NameColorSheet: View {
                                     .foregroundStyle(Color.rdlAltinMetin)
                                 Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan)))
                                     .font(.inter(normalize(11), weight: .medium))
-                                    .foregroundStyle(.colorTextDark.opacity(0.75))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.75))
                             }
                             // Makbuzun ÖTEKİ yarısı: ne gitti VE ne geldi.
                             // Sunucunun döndürdüğü renk okunur — istemci
@@ -181,7 +181,7 @@ struct NameColorSheet: View {
                             if let renk = vm.makbuzdakiRenk {
                                 Text(AppLocale.t("cosmetic.confirm.color.effect",
                                                  renk.uppercased()))
-                                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                                    .foregroundStyle(Color.rdlSoluk)
                                     .rdlYazi(.mantra)
                             }
                         }

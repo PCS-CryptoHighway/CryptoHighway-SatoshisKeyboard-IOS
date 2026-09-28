@@ -19,11 +19,11 @@
                 ZStack{
                     RoundedRectangle(cornerRadius: normalize(2))
                         .frame(width: normalizeWidth(112), height: normalizeHeight(28))
-                        .foregroundStyle(selected ? .colorSurfaceDark4 : .colorSurfaceDark)
+                        .foregroundStyle(selected ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi)
                     
                     Text(LocalizedStringKey(name))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

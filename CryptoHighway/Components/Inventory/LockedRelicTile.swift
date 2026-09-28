@@ -85,7 +85,7 @@ struct LockedRelicTile: View {
                 //    ⇒ nesne hayalet KALIR, adı OKUNUR. α=0.5 → 5.30.
                 Text(AppLocale.t("item.unforged"))
                     .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(0.5)
             }
         }

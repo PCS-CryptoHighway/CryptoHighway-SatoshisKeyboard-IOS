@@ -57,7 +57,7 @@ struct ReaderLoadingView: View {
                 Text(LocalizedStringKey("reader.loading.title"))
                     .font(.inter(normalize(12), weight: .bold))
                     .tracking(2)
-                    .foregroundStyle(Color.white.opacity(0.92))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.92))
                     .shadow(color: .black.opacity(0.9), radius: 4)
 
                 // Eve dönüş — kuşanılan doktrinin kazanılmış unvanı, dünyanın

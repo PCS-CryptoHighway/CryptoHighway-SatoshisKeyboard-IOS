@@ -35,7 +35,7 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
 
                 Text("\(price) \(currency)")
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(12))
 
                 Text("BUY")
@@ -52,7 +52,7 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
                     .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(.colorSurfaceDark)
+                            .foregroundStyle(Color.rdlGirdi)
                     )
                     .padding(.bottom, normalizeHeight(8))
             }

@@ -74,7 +74,7 @@ private struct DayCell: View {
             } else {
                 Text("\(entry.day)")
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(isNext ? 1.0 : 0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(isNext ? 1.0 : 0.55))
             }
 
             if let item = entry.items.first {

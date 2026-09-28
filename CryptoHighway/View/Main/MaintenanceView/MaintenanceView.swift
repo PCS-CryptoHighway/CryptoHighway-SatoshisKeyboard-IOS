@@ -35,7 +35,7 @@ struct MaintenanceView: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark
+            Color.rdlZemin
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -64,13 +64,13 @@ struct MaintenanceView: View {
 
                 Text(LocalizedStringKey(title))
                     .font(.inter(normalize(24), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(64))
 
                 Text(LocalizedStringKey(description))
                     .font(.inter(normalize(16), weight: .regular))
                     .frame(maxWidth: normalizeWidth(290))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(40))
 

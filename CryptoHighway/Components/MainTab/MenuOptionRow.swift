@@ -24,12 +24,12 @@ struct MenuOptionRow: View {
                         .renderingMode(.template)
                         .scaledToFit()
                         .frame(width: normalizeWidth(22), height: normalizeHeight(22))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 
                 Text(title)
                     .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Spacer()
                 
                 if lockIcon != nil {
@@ -55,7 +55,7 @@ struct MenuOptionRow: View {
 
 #Preview {
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
         
         MenuOptionRow(title: "CryptoHighway", icon: "cryptohighway",lockIcon: "LockKey", selected: false, action: {})

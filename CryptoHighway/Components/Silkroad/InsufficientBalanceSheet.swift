@@ -21,7 +21,7 @@ struct InsufficientBalanceSheet: View {
     var ctaTitle: String = AppLocale.t("insufficient.cta.getGold")
     var body: some View {
         ZStack{
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
             
             VStack{
@@ -34,12 +34,12 @@ struct InsufficientBalanceSheet: View {
                 
                 Text(AppLocale.t("balance.title"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(48))
                 
                 Text(AppLocale.t("balance.body"))
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(32))
                 
@@ -47,18 +47,18 @@ struct InsufficientBalanceSheet: View {
                 Text("ASKING  \(itemPrice)")
                     .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                     .tracking(0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(24))
                 
                 Text(AppLocale.t("balance.purse", yourBalance))
                     .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                     .tracking(0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(4))
 
                 Text(AppLocale.t("caravan.iapDisclaimer"))
                     .font(.inter(normalize(9), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2.opacity(0.6))
+                    .foregroundStyle(Color.rdlSolukIkincil.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(16))
                     .padding(.horizontal, normalizeWidth(24))
@@ -105,11 +105,11 @@ struct InsufficientBalanceSheet: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: normalize(8))
                             .frame(width: normalizeWidth(148), height: normalizeHeight(42))
-                            .foregroundStyle(Color.colorSurfaceDark3)
+                            .foregroundStyle(Color.rdlGirdi)
 
                         Text(isAddFunds ? ctaTitle : "BID/ASK")
                             .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -124,7 +124,7 @@ struct InsufficientBalanceSheet: View {
     @Previewable @State var show: Bool = true
     @Previewable @State var bidAskText: String = ""
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
     }
     .sheet(isPresented: $show) {

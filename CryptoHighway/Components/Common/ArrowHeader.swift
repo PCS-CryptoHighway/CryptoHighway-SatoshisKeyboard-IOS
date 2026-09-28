@@ -47,12 +47,12 @@ struct ArrowHeader: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
             
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             
             Spacer()
             
@@ -65,7 +65,7 @@ struct ArrowHeader: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
         }
@@ -74,7 +74,7 @@ struct ArrowHeader: View {
         .overlay(alignment: .bottom){
             Rectangle()
                 .frame(height: normalizeHeight(1))
-                .foregroundStyle(.colorSurfaceDark)
+                .foregroundStyle(Color.rdlGirdi)
         }
         .padding(.top, normalizeHeight(12))
     }

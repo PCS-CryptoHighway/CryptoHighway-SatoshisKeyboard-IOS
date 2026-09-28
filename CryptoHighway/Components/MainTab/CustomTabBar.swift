@@ -34,7 +34,7 @@ struct NewCustomTabBar: View {
         VStack(spacing: 0) {
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .foregroundStyle(Color.rdlMetin.opacity(0.05))
                 .padding(.bottom, normalizeHeight(8))
 
             HStack(spacing: 0) {
@@ -110,7 +110,7 @@ struct TabBarItem: View {
                         )
                         .symbolEffect(.bounce, value: bounceCounter)
                         .foregroundStyle(
-                            isSelected ? selectedTint : .colorTextDark
+                            isSelected ? selectedTint : Color.rdlMetin
                         )
                 } else {
                     Image(icon)
@@ -122,14 +122,14 @@ struct TabBarItem: View {
                             height: normalizeWidth(20)
                         )
                         .foregroundStyle(
-                            isSelected ? selectedTint : .colorTextDark
+                            isSelected ? selectedTint : Color.rdlMetin
                         )
                 }
 
                 Text(title)
                     .font(.inter(11, weight: .medium))
                     .foregroundStyle(
-                        isSelected ? selectedTint : .colorTextDark
+                        isSelected ? selectedTint : Color.rdlMetin
                     )
             }
             .frame(maxWidth: .infinity)

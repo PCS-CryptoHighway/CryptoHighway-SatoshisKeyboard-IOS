@@ -378,7 +378,7 @@ private struct SetCompletionCeremonyView: View {
 
                 Text(AppLocale.t("identity.setComplete.body"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
 
                 Text(set.doctrineLine)
                     .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
@@ -388,7 +388,7 @@ private struct SetCompletionCeremonyView: View {
 
                 Text(AppLocale.t("identity.setComplete.tapToContinue"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(6))
             }
             .allowsHitTesting(false)

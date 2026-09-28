@@ -95,7 +95,7 @@ struct SicilDetaySheet: View {
 
             Text(SicilMetin.t("sicil.mantra"))
                 .rdlYazi(.mantra)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
@@ -113,7 +113,7 @@ struct SicilDetaySheet: View {
         }
         .padding(normalizeWidth(20))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.colorSurfaceDark2.ignoresSafeArea())
+        .background(Color.rdlGirdi.ignoresSafeArea())
     }
 
     // MARK: - Parçalar
@@ -123,12 +123,12 @@ struct SicilDetaySheet: View {
             // i18n:[K] 2026-09-10 — SUNUCUNUN CÜMLESİ — modelin kendi notu: "İstemci burada metin ÜRETMEZ". Çok dilli sicil sunucu tarafı bir kalemdir.
             Text(satir.ad)
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(SicilMetin.t("sicil.detail.subtitle"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
         }
     }
 
@@ -138,7 +138,7 @@ struct SicilDetaySheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(etiket)
                 .rdlYazi(.satir)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(deger)
                 .font(.inter(normalize(14), weight: .semibold))
@@ -178,7 +178,7 @@ struct SicilDetaySheet: View {
         } else {
             Text(SicilMetin.t("sicil.detail.closed"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -197,7 +197,7 @@ struct SicilDetaySheet: View {
 
             Text(SicilMetin.t("sicil.gild.rule"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(normalizeWidth(12))

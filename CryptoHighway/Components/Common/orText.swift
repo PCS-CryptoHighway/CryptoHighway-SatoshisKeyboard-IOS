@@ -16,7 +16,7 @@ struct orText: View {
             
             Text("or")
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .padding(.horizontal, normalizeWidth(16))
             
             Rectangle()
@@ -28,7 +28,7 @@ struct orText: View {
 
 #Preview {
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
         orText()
     }

@@ -171,12 +171,12 @@ struct WornStateRail: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("dojo.worn.eyebrow"))
                 .rdlYazi(.satir)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             // SLOTUN YASASI — tek cümlede: görünüm gücün yan ürünü değil.
             Text(AppLocale.t("dojo.worn.law"))
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.72))
+                .foregroundStyle(Color.rdlMetin.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -187,7 +187,7 @@ struct WornStateRail: View {
     private var kanalSatiri: some View {
         Text(AppLocale.t("dojo.worn.channel"))
             .rdlYazi(.satir)
-            .foregroundStyle(.colorTextMutedDark2.opacity(0.9))
+            .foregroundStyle(Color.rdlSolukIkincil.opacity(0.9))
     }
 
     // MARK: - Boş durum (B0 — oda FAKİRLEŞMEZ)
@@ -199,7 +199,7 @@ struct WornStateRail: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("dojo.worn.empty"))
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
             kanalSatiri
         }
@@ -229,13 +229,13 @@ struct WornStateRail: View {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: set.dunyaAdi)
                     .rdlYazi(.bolum)
-                    .foregroundStyle(d.acikMi ? set.accent : .colorTextMutedDark2)
+                    .foregroundStyle(d.acikMi ? set.accent : Color.rdlSolukIkincil)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
                 Text(AppLocale.t(set.dunyaCumlesiAnahtari))
                     .font(.inter(normalize(9), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(d.acikMi ? 0.66 : 0.38))
+                    .foregroundStyle(Color.rdlMetin.opacity(d.acikMi ? 0.66 : 0.38))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -251,7 +251,7 @@ struct WornStateRail: View {
             .frame(minHeight: normalizeHeight(76), alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.colorSurfaceDark.opacity(secili ? 0.55 : 0.28))
+                    .fill(Color.rdlGirdi.opacity(secili ? 0.55 : 0.28))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(halkaRengi(d, secili: secili, kanit: kanit),
@@ -297,7 +297,7 @@ struct WornStateRail: View {
                             d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik))
                     .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                     .monospacedDigit()
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             } else {
                 // 🔴 `.acik` ÇİPİ NÖTRDÜR — hat aksanı DEĞİL (2026-09-10, ikinci
                 // tur). İlk yazımda çip aksanla çiziliyordu; BUSHIDŌ'nun aksanı
@@ -308,7 +308,7 @@ struct WornStateRail: View {
                 // Hat rengi kartın BAŞLIĞINDA kalır: o KİMLİKTİR, kanıt değil.
                 Text(AppLocale.t(rutbeAnahtari(d.rutbe)))
                     .rdlYazi(.satir)
-                    .foregroundStyle(kanit ? Color.inkOnGold : Color.colorTextMutedDark2)
+                    .foregroundStyle(kanit ? Color.inkOnGold : Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
                     .background(
@@ -320,7 +320,7 @@ struct WornStateRail: View {
                 if kusanili {
                     Text(AppLocale.t("dojo.worn.chip.worn"))
                         .rdlYazi(.satir)
-                        .foregroundStyle(.colorTextDark.opacity(0.85))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.85))
                 }
             }
         }
@@ -353,7 +353,7 @@ struct WornStateRail: View {
             Text(ustaIlerlemeMetni(d))
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                 .monospacedDigit()
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.85))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.85))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -394,9 +394,9 @@ struct WornStateRail: View {
                     .rdlYazi(.satir)
                 Text(AppLocale.t("dojo.worn.release.note"))
                     .font(.inter(normalize(9), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
-            .foregroundStyle(.colorTextDark.opacity(0.8))
+            .foregroundStyle(Color.rdlMetin.opacity(0.8))
             .frame(maxWidth: .infinity, alignment: .leading)
             // ≥44pt — metin küçük, HEDEF değil.
             .frame(minHeight: normalizeHeight(44), alignment: .leading)

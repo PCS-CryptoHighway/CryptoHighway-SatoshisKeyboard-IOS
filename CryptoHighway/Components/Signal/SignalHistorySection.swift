@@ -21,7 +21,7 @@ struct SignalHistorySection: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text("Streak History")
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
 
             if signalVM.signalCards.isEmpty && !signalVM.isCardsLoading {
@@ -46,7 +46,7 @@ struct SignalHistorySection: View {
 
                     if signalVM.isCardsLoading {
                         ProgressView()
-                            .tint(.colorTextDark)
+                            .tint(Color.rdlMetin)
                             .padding(.vertical, normalizeHeight(12))
                     }
                 }
@@ -78,7 +78,7 @@ struct SignalHistorySection: View {
         .padding(.vertical, normalizeHeight(24))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlKart)
         )
     }
 
@@ -107,18 +107,18 @@ struct SignalHistorySection: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: normalize(24), weight: .light))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .padding(.bottom, normalizeHeight(2))
 
             Text(AppLocale.t("signal.history.empty"))
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
             // SEBEP — "boş" bir olgu; oyuncunun bilmediği ŞART bu satırdadır.
             // Sahte kıtlık ya da zahmetsizlik dili YOK: yalnızca mekanik.
             Text(AppLocale.t("signal.history.empty.body"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))
@@ -148,7 +148,7 @@ struct SignalHistorySection: View {
         .padding(.vertical, normalizeHeight(24))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlKart)
         )
     }
 }
@@ -181,7 +181,7 @@ private struct SignalHistoryCard: View {
             HStack {
                 Text(card.assetsSummary)
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
 
                 Spacer()
@@ -214,7 +214,7 @@ private struct SignalHistoryCard: View {
         .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlKart)
         )
     }
 
@@ -222,7 +222,7 @@ private struct SignalHistoryCard: View {
     private var statusBadge: some View {
         Text(card.statusLabel)
             .font(.inter(normalize(10), weight: .bold))
-            .foregroundStyle(card.isOpen ? .cyan : .colorTextDark.opacity(0.5))
+            .foregroundStyle(card.isOpen ? .cyan : Color.rdlSoluk)
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
             .background(
@@ -235,10 +235,10 @@ private struct SignalHistoryCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text(value)
                 .font(.inter(normalize(12), weight: .semibold))
-                .foregroundStyle(.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
         }
     }
 
@@ -246,7 +246,7 @@ private struct SignalHistoryCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text(String(format: "%+.2f%%", value))
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(value >= 0 ? .colorPrimary1 : .colorError)

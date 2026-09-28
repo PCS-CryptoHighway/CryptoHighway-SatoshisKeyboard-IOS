@@ -30,7 +30,7 @@ struct ExpandablePicker: View {
             // aynı yükseklikte kalır.
             Text(title)
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
@@ -49,7 +49,7 @@ struct ExpandablePicker: View {
                         width: normalizeWidth(20),
                         height: normalizeWidth(20)
                     )
-                    .foregroundColor(.colorTextDark.opacity(0.4))
+                    .foregroundColor(Color.rdlSolukIkincil)
                     .rotationEffect(.degrees(isExpanded ? -180 : 0))
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -114,7 +114,7 @@ struct ExpandablePicker: View {
                         .foregroundStyle(
                             selectedOptionId == option.id
                                 ? .brand
-                                : .colorTextDark
+                                : Color.rdlMetin
                         )
                         .padding(.vertical, normalizeHeight(12))
                         .padding(.horizontal, normalizeWidth(16))
@@ -124,7 +124,7 @@ struct ExpandablePicker: View {
                 if index < options.count - 1 {
                     Rectangle()
                         .frame(height: 1)
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
         }

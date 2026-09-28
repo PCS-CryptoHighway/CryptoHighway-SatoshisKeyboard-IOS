@@ -30,7 +30,7 @@ struct RDLInfoButton: View {
             // soluk + ince ikon. Tap alanı 30pt (ikon küçük ama dokunulabilir).
             Image(systemName: systemName)
                 .font(.system(size: normalize(14), weight: .light))
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .frame(width: normalizeWidth(30), height: normalizeWidth(30))
                 .contentShape(Rectangle())
         }

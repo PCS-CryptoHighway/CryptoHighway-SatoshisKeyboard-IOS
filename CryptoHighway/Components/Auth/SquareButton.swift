@@ -40,7 +40,7 @@ struct SquareButton: View {
         } label: {
             ZStack{
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(width: normalizeWidth(44), height: normalizeHeight(44))
                 
                 Image(iconName)

@@ -133,7 +133,7 @@ struct IdentityLinesRail: View {
                     } else if owned > 0 {
                         HStack(spacing: normalizeWidth(4)) {
                             Text(String(format: AppLocale.t("identity.collected"), owned, set.codes.count))
-                                .foregroundStyle(.white.opacity(0.65))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.65))
                                 .rdlYazi(.satir)
                             // P11 — eksik relic'in gölgesi (grayscale silüet).
                             if let missing = nextMissingCode(set) {

@@ -37,13 +37,13 @@ struct CustomTextInput: View {
                         width: normalizeWidth(20),
                         height: normalizeWidth(20)
                     )
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                 ZStack(alignment: .leading) {
                     if input.isEmpty {
                         Text(LocalizedStringKey(placeholder))
                             .font(.inter(normalize(16), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .allowsHitTesting(false)
                     }
 
@@ -53,7 +53,7 @@ struct CustomTextInput: View {
                         .submitLabel(submit)
                         .onSubmit { onSubmit?() }
                         .font(.inter(normalize(16), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .focused($isFocused)
                         .textInputAutocapitalization(.never)
                         .id("singleStableTextField")

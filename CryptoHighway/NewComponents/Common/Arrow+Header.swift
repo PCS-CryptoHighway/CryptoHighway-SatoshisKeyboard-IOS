@@ -23,7 +23,7 @@ struct Arrow_Header: View {
                     Image("ArrowLeft")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .frame(
                             width: normalizeWidth(20),
                             height: normalizeWidth(20)
@@ -34,7 +34,7 @@ struct Arrow_Header: View {
             
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Spacer()
 

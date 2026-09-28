@@ -222,7 +222,7 @@ struct KokenMuhru: View {
         HStack { Text("GOLD").font(.system(size: 13, design: .monospaced))
                  KokenMuhru(acquisition: "UNKNOWN") }
     }
-    .foregroundStyle(.white)
+    .foregroundStyle(Color.rdlMetin)
     .padding()
-    .background(Color.colorBackgroundDark)
+    .background(Color.rdlZemin)
 }

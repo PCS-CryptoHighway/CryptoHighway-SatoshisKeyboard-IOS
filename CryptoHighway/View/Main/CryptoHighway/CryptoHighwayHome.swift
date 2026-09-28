@@ -39,7 +39,7 @@ struct CryptoHighwayHome: View {
     var body: some View {
         GeometryReader{ geo in
             ZStack(alignment: .bottomTrailing){
-                Color.colorBackgroundDark
+                Color.rdlZemin
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0){
@@ -59,7 +59,7 @@ struct CryptoHighwayHome: View {
                                 .background(
                                     Circle()
                                         .frame(width: normalizeWidth(35), height: normalizeWidth(35))
-                                        .foregroundStyle(.colorSurfaceDark4)
+                                        .foregroundStyle(Color.rdlGirdi)
                                 )
                             
                             UnderlineSegmentedPicker(selection: $selection, items: ["USD", "PCS"])
@@ -72,11 +72,11 @@ struct CryptoHighwayHome: View {
                                     .resizable()
                                     .renderingMode(.template)
                                     .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
                                     .padding(normalize(2))
                                     .background(
                                         RoundedRectangle(cornerRadius: normalize(4))
-                                            .foregroundStyle(.colorSurfaceDark)
+                                            .foregroundStyle(Color.rdlGirdi)
                                     )
                             }
                             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -95,7 +95,7 @@ struct CryptoHighwayHome: View {
                                 if marketplaceVM.pairs.isEmpty {
                                     Text(AppLocale.t("chart.empty.noData"))
                                         .font(.inter(normalize(12), weight: .medium))
-                                        .foregroundStyle(.colorTextMutedDark2)
+                                        .foregroundStyle(Color.rdlSolukIkincil)
                                         .frame(maxWidth: .infinity, alignment: .center)
                                         .padding(.vertical, normalizeHeight(24))
                                 }

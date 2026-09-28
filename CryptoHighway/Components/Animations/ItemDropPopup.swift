@@ -207,10 +207,10 @@ struct ItemDropPopup: View {
                     }
                     Text(itemName)
                         .font(.inter(normalize(12), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     Text(AppLocale.t("celebrate.drop.earned"))
                         .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
@@ -358,7 +358,7 @@ struct ItemDropPopup: View {
                 if textOpacity > 0 {
                     Text(itemName)
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .opacity(textOpacity)
@@ -433,7 +433,7 @@ struct ItemDropPopup: View {
                         }
                     }
                         .rdlYazi(.eylem)
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .opacity(textOpacity)
 
                 }

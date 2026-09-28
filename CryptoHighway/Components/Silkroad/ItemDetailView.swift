@@ -29,7 +29,7 @@ struct ItemDetailView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorBackgroundDark
+            Color.rdlZemin
                 .ignoresSafeArea()
             
             VStack(spacing: 0) {
@@ -43,7 +43,7 @@ struct ItemDetailView: View {
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     
@@ -51,7 +51,7 @@ struct ItemDetailView: View {
                     
                     Text("Item Details")
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     
                     Spacer()
                     
@@ -68,7 +68,7 @@ struct ItemDetailView: View {
                         //MARK: - Big Image
                         ZStack {
                             RoundedRectangle(cornerRadius: normalize(16))
-                                .fill(Color.colorSurfaceDark)
+                                .fill(Color.rdlGirdi)
                                 .frame(height: normalizeHeight(300))
                             
                             ItemIcon(
@@ -92,7 +92,7 @@ struct ItemDetailView: View {
                         HStack(alignment: .center) {
                             Text(itemName)
                                 .font(.inter(normalize(24), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .multilineTextAlignment(.leading)
                             
                             Spacer()
@@ -104,7 +104,7 @@ struct ItemDetailView: View {
                                 
                                 Text(category)
                                     .font(.inter(normalize(14), weight: .medium))
-                                    .foregroundStyle(.colorTextMutedDark2)
+                                    .foregroundStyle(Color.rdlSolukIkincil)
                             }
                         }
                         .padding(.horizontal, normalizeWidth(24))
@@ -121,11 +121,11 @@ struct ItemDetailView: View {
                         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                             Text("Description")
                                 .font(.inter(normalize(16), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             
                             Text(description)
                                 .font(.inter(normalize(14), weight: .regular))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .lineSpacing(4)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

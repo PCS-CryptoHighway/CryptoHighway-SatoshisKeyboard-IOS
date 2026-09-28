@@ -27,7 +27,7 @@ struct UnderlineSegmentedPicker: View {
                     ZStack(alignment: .bottom) {
                         Text(LocalizedStringKey(items[i]))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(6))
 
@@ -63,7 +63,7 @@ struct UnderlineSegmentedImagePicker: View {
                         .renderingMode(.template)
                         .frame(width: iconSize, height: iconSize)
                         .padding(.bottom, normalizeHeight(8))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .overlay(alignment: .bottom) {
                             Rectangle()
                                 .fill(color)
@@ -107,7 +107,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
                         )
                         .foregroundStyle(
                             selection == i
-                                ? .colorTextDark : .colorTextMutedDark
+                                ? Color.rdlMetin : .colorTextMutedDark
                         )
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
@@ -162,7 +162,7 @@ struct ScrollableUnderlinePicker: View {
                                             ? .bold : .medium
                                     )
                                 )
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
 
                             // Alt Çizgi
                             if selection == index {
@@ -218,7 +218,7 @@ struct FilterChipsView: View {
                                 .foregroundStyle(
                                     selection == i
                                         ? .brand
-                                        : .colorTextDark.opacity(0.05)
+                                        : Color.rdlMetin.opacity(0.05)
                                 )
                         )
                 }
@@ -253,7 +253,7 @@ struct StrokeImageTextPicker: View {
                                 .foregroundStyle(
                                     selection == index
                                         ? .brand
-                                        : .colorTextDark.opacity(0.6)
+                                        : Color.rdlMetin.opacity(0.6)
                                 )
                         }
 
@@ -262,14 +262,14 @@ struct StrokeImageTextPicker: View {
                             .foregroundStyle(
                                 selection == index
                                     ? .brand
-                                    : .colorTextDark.opacity(0.6)
+                                    : Color.rdlMetin.opacity(0.6)
                             )
                     }
                     .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(24))
-                            .foregroundStyle(.colorTextDark.opacity(0.05))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.05))
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(24))

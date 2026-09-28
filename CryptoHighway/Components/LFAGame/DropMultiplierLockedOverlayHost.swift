@@ -186,12 +186,12 @@ struct DropMultiplierLockedOverlayHost: View {
                     value: comboDisplay,
                     formatter: { "×\(formatMul($0))" },
                     font: .system(size: normalize(20), weight: .black, design: .monospaced),
-                    color: .colorTextDark
+                    color: Color.rdlMetin
                 )
 
                 Text("combo")
                     .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)
             }
 

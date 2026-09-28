@@ -40,11 +40,11 @@ struct PassiveHarvestSheet: View {
 
             Text(AppLocale.t("lfa.laser.harvestTitle"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("lfa.laser.harvestBody"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
 
@@ -55,11 +55,11 @@ struct PassiveHarvestSheet: View {
                         HStack {
                             Text("Offline Hours")
                                 .font(.inter(normalize(14), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
                             Text("\(result.formattedHours)h")
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.rdlMetin)
                         }
 
                         Divider().background(.colorTextDark.opacity(0.1))
@@ -67,7 +67,7 @@ struct PassiveHarvestSheet: View {
                         HStack {
                             Text("P1X Earned")
                                 .font(.inter(normalize(14), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
                             Text("+\(result.formattedAmount)")
                                 .font(.inter(normalize(14), weight: .bold))
@@ -86,7 +86,7 @@ struct PassiveHarvestSheet: View {
                     } label: {
                         Text("Done")
                             .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(
@@ -98,7 +98,7 @@ struct PassiveHarvestSheet: View {
                 } else {
                     Text(AppLocale.t("lfa.laser.harvestEmpty"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, normalizeWidth(32))
                 }
@@ -109,7 +109,7 @@ struct PassiveHarvestSheet: View {
                 } label: {
                     if tycoonVM.isLoading {
                         ProgressView()
-                            .tint(.white)
+                            .tint(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(
@@ -119,7 +119,7 @@ struct PassiveHarvestSheet: View {
                     } else {
                         Text(AppLocale.t("lfa.laser.claimSentence"))
                             .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(

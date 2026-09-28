@@ -54,7 +54,7 @@ struct SignalReactionsBar: View {
         .padding(.horizontal, normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlKart)
         )
     }
 
@@ -92,17 +92,17 @@ private struct ReactionButton: View {
                 // kapsül genişliği ve `scaleEffect` töreni kaymasın.
                 Image(systemName: symbol)
                     .font(.system(size: normalize(16)))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text("\(count)")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(8))
             .background(
                 Capsule()
-                    .foregroundStyle(.colorTextDark.opacity(0.08))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.08))
             )
         }
         .buttonStyle(LFAPressStyle())

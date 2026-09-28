@@ -170,11 +170,11 @@ struct StreakTutorialSheet: View {
 
             Text(AppLocale.t("streak.tut.title"))
                 .font(.inter(normalize(20), weight: .black))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("streak.tut.sub"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .lineSpacing(3)
                 .padding(.top, normalizeHeight(2))
         }
@@ -213,7 +213,7 @@ struct StreakTutorialSheet: View {
             //   Artık kural rolde: `.bolum` yerele duyarlı büyütür.
             Text(title)
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
 
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 ForEach(bullets.indices, id: \.self) { idx in
@@ -223,7 +223,7 @@ struct StreakTutorialSheet: View {
                             .frame(width: normalize(14), alignment: .leading)
                         Text(text)
                             .font(.inter(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.85))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.85))
                             .lineSpacing(3)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }

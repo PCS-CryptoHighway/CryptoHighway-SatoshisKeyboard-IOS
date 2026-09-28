@@ -123,7 +123,7 @@ struct TopNavigatorBar: View {
                         // C-04 — "LIVE" düştü: solundaki SyncPulseDot aynı iddiayı zaten
                         // taşıyor; 9pt monoda üç iddia okunmuyordu (tekrar = gürültü).
                         Text(String(format: AppLocale.t("nav.onlineSynced"), online, syncedAgo()))
-                            .foregroundStyle(.colorTextDark.opacity(0.65))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.65))
                             .rdlYazi(.satir)
                             .contentTransition(.numericText())
                     } else {
@@ -142,7 +142,7 @@ struct TopNavigatorBar: View {
 
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(10), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
 
                 // Plan §59 — Metric strip horizontal scrollable. Daha çok
@@ -199,11 +199,11 @@ struct TopNavigatorBar: View {
     private func metricCol(label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
         }
         // DALGA 3 OKUNABİLİRLİK SÖZLEŞMESİ — üst barda GENİŞLİK değişmez:
@@ -223,7 +223,7 @@ struct TopNavigatorBar: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("STREAK")
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .rdlYazi(.satir)
                 HStack(spacing: normalizeWidth(4)) {
                     if streak > 0 {
@@ -232,7 +232,7 @@ struct TopNavigatorBar: View {
                     }
                     Text(streak > 0 ? "\(streak)d" : ZeroLaw.dayOne)
                         .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                 }
             }
@@ -375,7 +375,7 @@ private struct PageTitleView: View {
             Text(title)
                 .textCase(.uppercase)
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .tracking(2)
 
             // ══ KAZANILMIŞ UNVAN — aksan kuralının YANINDA ══════════════════

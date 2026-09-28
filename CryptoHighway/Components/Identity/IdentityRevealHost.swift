@@ -220,13 +220,13 @@ struct IdentityRevealHost: View {
 
                 Text(displayName(line))
                     .font(.system(size: normalize(24), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.textBright)
+                    .foregroundStyle(Color.rdlMetinYumusak)
                     .tracking(3)
                     .shadow(color: line.accent.opacity(0.45), radius: 6)
 
                 Text(line.doctrineLine)
                     .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
-                    .foregroundStyle(Color.textBright.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)

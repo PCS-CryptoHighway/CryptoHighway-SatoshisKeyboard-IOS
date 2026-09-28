@@ -381,7 +381,7 @@ struct KokenHucresi: View {
                 .minimumScaleFactor(0.7)
 
             Text(satir)
-                .foregroundStyle(.white.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
@@ -429,5 +429,5 @@ struct KokenHucresi: View {
         KokenHucresi(acquisition: "UNKNOWN", sourceLabel: nil, kapiyiAc: { _ in })
     }
     .padding()
-    .background(Color.colorBackgroundDark)
+    .background(Color.rdlZemin)
 }

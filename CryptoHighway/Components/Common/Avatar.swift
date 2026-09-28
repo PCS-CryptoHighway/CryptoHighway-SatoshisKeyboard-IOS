@@ -85,7 +85,7 @@ struct Avatar: View {
                 .fill(.colorError)
             Text("\(userVM.unreadNotificationCount)")
                 .font(.inter(frame * 0.2, weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .minimumScaleFactor(0.5)
                 .contentTransition(.numericText())
         }

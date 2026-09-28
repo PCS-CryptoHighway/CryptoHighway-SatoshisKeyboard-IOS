@@ -28,7 +28,7 @@ struct TruePositionCard: View {
             HStack(spacing: normalizeWidth(16)) {
                 Text("True Position")
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Spacer()
                 
@@ -72,14 +72,14 @@ struct TruePositionCard: View {
                 if executeCount > 0 {
                     Text("\(executeCount)")
                         .font(.inter(normalize(10), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .contentTransition(.numericText())
                 }
             }
             
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.1))
+                .foregroundStyle(Color.rdlMetin.opacity(0.1))
                 .padding(.vertical, normalizeHeight(12))
 
             // Satırlar (BTC, ETH, CASH vs.)
@@ -88,7 +88,7 @@ struct TruePositionCard: View {
                     GridRow {
                         Text(row.percentage)
                             .font(.inter(normalize(11), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         Text(row.label)
                             .font(.inter(normalize(11), weight: .bold))
@@ -100,7 +100,7 @@ struct TruePositionCard: View {
             
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.1))
+                .foregroundStyle(Color.rdlMetin.opacity(0.1))
                 .padding(.vertical, normalizeHeight(12))
             
             HStack {
@@ -109,7 +109,7 @@ struct TruePositionCard: View {
                     .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                 Text(description)
                     .font(.inter(normalize(11), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 Spacer()
             }
         }
@@ -117,7 +117,7 @@ struct TruePositionCard: View {
         .padding(.horizontal, normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlKart)
         )
     }
 }

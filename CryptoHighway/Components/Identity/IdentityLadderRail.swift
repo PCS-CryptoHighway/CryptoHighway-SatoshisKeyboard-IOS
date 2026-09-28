@@ -204,7 +204,7 @@ struct IdentityLadderRail: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("identity.ladder.header"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             ForEach(Array(KimlikBasamagi.allCases.enumerated()), id: \.offset) { _, basamak in
                 basamakSatiri(basamak)
@@ -213,7 +213,7 @@ struct IdentityLadderRail: View {
             // KANAL — merdiveni gösterip yolunu söylememek bir tuzaktır.
             Text(AppLocale.t("identity.ladder.channel"))
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
 
             // BOŞ DURUM — hiç parça yokken oda FAKİRLEŞMEZ: şartı ve
@@ -221,7 +221,7 @@ struct IdentityLadderRail: View {
             if sahiplenilen == 0 {
                 Text(AppLocale.t("identity.ladder.empty"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -260,7 +260,7 @@ struct IdentityLadderRail: View {
                 if acik {
                     Text(AppLocale.t(basamak.etkisiAnahtari))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(IdentityLadder.sartCumlesi(basamak,
@@ -268,7 +268,7 @@ struct IdentityLadderRail: View {
                                                     toplam: toplam))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .monospacedDigit()
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
         }

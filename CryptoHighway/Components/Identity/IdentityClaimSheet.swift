@@ -48,7 +48,7 @@ struct IdentityClaimSheet: View {
 
             Text(LocalizedStringKey(isFirstNaming ? "identity.claim.title" : "identity.rename.title"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
                 .padding(.top, normalizeHeight(6))
                 .padding(.horizontal, normalizeWidth(24))
@@ -56,7 +56,7 @@ struct IdentityClaimSheet: View {
             if isFirstNaming {
                 Text(LocalizedStringKey("identity.claim.doctrine"))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(24))
@@ -82,8 +82,8 @@ struct IdentityClaimSheet: View {
                 .multilineTextAlignment(.center)
                 .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
                 .padding(normalize(12))
-                .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
-                .foregroundStyle(.colorTextDark)
+                .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
                 .padding(.horizontal, normalizeWidth(24))
                 .onChange(of: username) { _, _ in
@@ -132,7 +132,7 @@ struct IdentityClaimSheet: View {
             if isFirstNaming {
                 Text(LocalizedStringKey("identity.claim.freeNote"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(32))
@@ -141,7 +141,7 @@ struct IdentityClaimSheet: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.colorSurfaceDark)
+        .background(Color.rdlGirdi)
         .contentShape(Rectangle())
         // his:[YOK] — bir KUMANDA değil: boşluğa dokunup klavyeyi kapatma. Her kaçak dokunuş titrerdi.
         .onTapGesture { fieldFocused = false }
@@ -194,14 +194,14 @@ struct IdentityClaimSheet: View {
                     .foregroundStyle(Color.brandAmber)
                 Text(LocalizedStringKey("identity.claim.sealed.title"))
                     .font(.inter(normalize(20), weight: .black))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 // Ad OYUNCUNUN yazdığı şey — veri taşır, verbatim (Y-04).
                 Text(verbatim: name)
                     .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandAmber)
                 Text(LocalizedStringKey("identity.claim.sealed.body"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
             }

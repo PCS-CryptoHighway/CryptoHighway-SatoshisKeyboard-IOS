@@ -33,7 +33,7 @@ struct CustomPasswordInput: View {
                         width: normalizeWidth(20),
                         height: normalizeWidth(20)
                     )
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                 // Text/Secure field
                 Group {
@@ -42,7 +42,7 @@ struct CustomPasswordInput: View {
                             "",
                             text: $password,
                             prompt: Text(LocalizedStringKey(placeholder))
-                                .foregroundStyle(.colorTextDark.opacity(0.4))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         )
                         .focused($isFocused)
                     } else {
@@ -50,13 +50,13 @@ struct CustomPasswordInput: View {
                             "",
                             text: $password,
                             prompt: Text(LocalizedStringKey(placeholder))
-                                .foregroundStyle(.colorTextDark.opacity(0.4))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         )
                         .focused($isFocused)
                     }
                 }
                 .font(.inter(normalize(16), weight: .regular))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.leading, normalizeWidth(4))
 
                 Spacer(minLength: 0)
@@ -75,7 +75,7 @@ struct CustomPasswordInput: View {
                             width: normalizeWidth(20),
                             height: normalizeWidth(20)
                         )
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

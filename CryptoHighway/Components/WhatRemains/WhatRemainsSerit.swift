@@ -63,13 +63,13 @@ struct WhatRemainsSerit: View {
                 if let hata = vm.hataMesaji {
                     Text(hata)
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else if bosMu {
                 Text(WhatRemainsMetin.t("whatRemains.empty"))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 sayaclarBolumu
@@ -89,13 +89,13 @@ struct WhatRemainsSerit: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(WhatRemainsMetin.t("whatRemains.section.counters"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
 
             ForEach(Array((durum?.sayaclar ?? []).enumerated()), id: \.element.id) { indeks, s in
                 HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                     Text(WhatRemainsMetin.t("whatRemains.counter." + s.kod))
                         .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.8))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.8))
                     Spacer(minLength: normalizeWidth(6))
                     // FACT SAYI KISALTILMAZ — sunucunun dizesi olduğu gibi.
                     Text(verbatim: s.deger)
@@ -119,7 +119,7 @@ struct WhatRemainsSerit: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(WhatRemainsMetin.t("whatRemains.section.rungs"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .padding(.top, normalizeHeight(4))
 
             ForEach(Array((durum?.katalog.basamaklar ?? []).enumerated()), id: \.element.id) { indeks, k in
@@ -142,11 +142,11 @@ struct WhatRemainsSerit: View {
                 // Ad SUNUCUNUN — istemci tablosunda kopyası YOK.
                 Text(verbatim: k.adEn)
                     .rdlYazi(.ad)
-                    .foregroundStyle(ulasildi ? Color.brandGold : Color.colorTextDark.opacity(0.55))
+                    .foregroundStyle(ulasildi ? Color.brandGold : Color.rdlSoluk)
                 Spacer(minLength: normalizeWidth(6))
                 Text(verbatim: "\(k.esik)")
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
 
             // 🔴 CÜMLE SUNUCUNUN. iOS tablosunda İKİNCİ bir kopyası vardı ve
@@ -155,7 +155,7 @@ struct WhatRemainsSerit: View {
             // söylediği görünmez.
             Text(verbatim: AppLocale.code.hasPrefix("tr") ? k.satirTr : k.satirEn)
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
 
             if toplandi {
@@ -165,14 +165,14 @@ struct WhatRemainsSerit: View {
             } else if !ulasildi {
                 Text(WhatRemainsMetin.t("whatRemains.state.locked"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             } else if !uygun {
                 // 🔴 ÖNCEDEN SÖYLENİR: misafir hesapta sayaç işler ama ödül
                 // bağlı hesap ister. Emek harcandıktan SONRA söylemek, hiç
                 // söylememenin pahalı biçimidir.
                 Text(WhatRemainsMetin.t("whatRemains.state.guest"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
             } else if vm.toplanan == k.kod {
                 // 🔴 SESSİZ KAPI YOK: toplama sürerken düğme kapanmaz, satır
@@ -180,7 +180,7 @@ struct WhatRemainsSerit: View {
                 // dokunuşla aynı şeydir (`olu_tap_guard` bunu yakaladı).
                 Text(WhatRemainsMetin.t("whatRemains.state.taking"))
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(minHeight: normalizeHeight(44), alignment: .leading)
             } else {
                 Button {
@@ -189,7 +189,7 @@ struct WhatRemainsSerit: View {
                 } label: {
                     Text(WhatRemainsMetin.t("whatRemains.claim.cta"))
                         .rdlYazi(.eylem)
-                        .foregroundStyle(Color.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .frame(minHeight: normalizeHeight(44))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())

@@ -79,11 +79,11 @@ struct LeaderBoardListView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(baslik)
                     .rdlYazi(.bolum)
-                    .foregroundStyle(.colorTextDark.opacity(0.75))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.75))
                 if let govde {
                     Text(govde)
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .lineLimit(2)
                 }
             }
@@ -137,16 +137,16 @@ struct LeaderBoardListView: View {
                 // "SIRA · USERNAME · PUAN" karışımı basıyordu → verbatim EN.
                 Text(verbatim: "RANK")
                     .rdlYazi(.satir)
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
 
                 Text(verbatim: "USERNAME")
                     .rdlYazi(.satir)
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.leading, normalizeWidth(40))
                 Spacer()
                 Text(verbatim: "SCORE")
                     .rdlYazi(.satir)
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             .padding(.top, normalizeHeight(20))
             .padding(.bottom, normalizeHeight(8))
@@ -246,15 +246,15 @@ struct LeaderBoardListView: View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "chart.bar.xaxis")
                 .font(.system(size: normalize(32), weight: .light))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(LocalizedStringKey("lfa.rank.empty.title"))
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
             Text(LocalizedStringKey(emptyStateMessageKey))
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))

@@ -50,7 +50,7 @@ struct Image_TextSheet: View {
 
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -71,7 +71,7 @@ struct Image_TextSheet: View {
 
                 Text(LocalizedStringKey(text))
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(12))
                     .multilineTextAlignment(.center)
 

@@ -88,7 +88,7 @@ struct KanitRafiView: View {
             Text(KanitMetin.t("kanit.mantra"))
                 .font(KanitTip.mono(9, weight: .black, olcek: dinamikTip))
                 .tracking(1.5)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onAppear {
@@ -105,11 +105,11 @@ struct KanitRafiView: View {
             Text(KanitMetin.t("kanit.title"))
                 .font(KanitTip.mono(11, weight: .black, olcek: dinamikTip))
                 .tracking(2)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(KanitMetin.t("kanit.subtitle"))
                 .font(KanitTip.inter(12, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, normalizeHeight(6))
@@ -122,12 +122,12 @@ struct KanitRafiView: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: raf.raf.glif)
                     .font(KanitTip.simge(12, weight: .bold, olcek: dinamikTip))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
 
                 Text(KanitMetin.t(raf.raf.adKey))
                     .font(KanitTip.mono(11, weight: .black, olcek: dinamikTip))
                     .tracking(2)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Spacer(minLength: 0)
 
@@ -136,7 +136,7 @@ struct KanitRafiView: View {
 
             Text(KanitMetin.t(raf.raf.kuralKey))
                 .font(KanitTip.inter(12, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
 
             // KANAL SATIRI — bu raf NASIL kazanılır, adıyla. Kanalsız raf
@@ -160,7 +160,7 @@ struct KanitRafiView: View {
         .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorSurfaceDark2)
+                .fill(Color.rdlGirdi)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .stroke(Color.colorTextMutedDark2.opacity(0.16), lineWidth: 1)
@@ -176,7 +176,7 @@ struct KanitRafiView: View {
         Text(sayacDegeri(raf))
             .font(KanitTip.mono(9, weight: .bold, olcek: dinamikTip))
             .tracking(1)
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
@@ -216,7 +216,7 @@ struct KanitRafiView: View {
             karoAdMetni(karo)
             Text(altSatir(karo))
                 .font(KanitTip.mono(8, weight: .semibold, olcek: dinamikTip))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
@@ -248,7 +248,7 @@ struct KanitRafiView: View {
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorSurfaceDark2.opacity(0.6))
+                .fill(Color.rdlGirdi.opacity(0.6))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .stroke(Color.brandMuted.opacity(0.25), lineWidth: 1)
@@ -277,10 +277,10 @@ struct KanitRafiView: View {
                 Text(verbatim: ZeroLaw.notYet)
                     .font(KanitTip.mono(7, weight: .black, olcek: dinamikTip))
                     .tracking(1)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 Text(sart(karo))
                     .font(KanitTip.mono(8, weight: .semibold, olcek: dinamikTip))
-                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(3)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.8)
@@ -369,7 +369,7 @@ struct KanitRafiView: View {
                 TierFrameView(tier: tier, size: .small) {
                     Image(systemName: "circle.dashed")
                         .font(KanitTip.simge(16, weight: .semibold, olcek: dinamikTip))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .opacity(0.45)
             }
@@ -377,7 +377,7 @@ struct KanitRafiView: View {
         case let .muhur(_, enIyiSira, _, _):
             ZStack {
                 RoundedRectangle(cornerRadius: normalize(8))
-                    .fill(Color.colorSurfaceDark2)
+                    .fill(Color.rdlGirdi)
                     .frame(width: normalize(40), height: normalize(40))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(8))
@@ -386,13 +386,13 @@ struct KanitRafiView: View {
                 if let enIyiSira {
                     Text("#\(enIyiSira)")
                         .font(KanitTip.mono(12, weight: .black, olcek: dinamikTip))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 } else {
                     Image(systemName: "seal")
                         .font(KanitTip.simge(16, weight: .semibold, olcek: dinamikTip))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
 
@@ -411,7 +411,7 @@ struct KanitRafiView: View {
         Text(karoAdi(karo))
             .font(KanitTip.mono(8, weight: .black, olcek: dinamikTip))
             .tracking(1)
-            .foregroundStyle(.colorTextDark)
+            .foregroundStyle(Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }

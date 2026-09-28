@@ -22,27 +22,27 @@ struct TradeItem: View {
 
             Text("\(quantity)")
                 .font(.inter(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .background {
                     Circle()
                         .frame(
                             width: normalizeWidth(30),
                             height: normalizeWidth(30)
                         )
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .padding(.leading, normalizeWidth(16))
 
             Text(tradeText)
                 .font(.inter(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.leading, normalizeWidth(16))
 
             Spacer()
 
             Text("\(price)")
                 .font(.inter(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Button {
                 //Close Trade
@@ -57,7 +57,7 @@ struct TradeItem: View {
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
                     )
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
@@ -66,11 +66,11 @@ struct TradeItem: View {
         .padding(.horizontal, normalizeWidth(4))
         .background(
             RoundedRectangle(cornerRadius: normalize(4))
-                .foregroundStyle(.colorSurfaceDark2)
+                .foregroundStyle(Color.rdlGirdi)
                 .overlay(alignment: .bottom) {
                     RoundedRectangle(cornerRadius: normalize(4))
                         .frame(height: normalizeHeight(1))
-                        .foregroundStyle(.colorSurfaceDark4)
+                        .foregroundStyle(Color.rdlCizgi)
                 }
         )
         .padding(.horizontal, normalizeWidth(16))
@@ -98,19 +98,19 @@ struct InteractiveTradeItem: View {
 
             Text(tradeText)
                 .font(.inter(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.leading, normalizeWidth(6))
 
             Spacer()
 
             Text("\(price)")
                 .font(.inter(normalize(16), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .padding(.leading, normalizeWidth(6))
 
             Text("\(requestPrice)")
                 .font(.inter(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.leading, normalizeWidth(6))
 
             if isInteractive {
@@ -172,7 +172,7 @@ struct InteractiveTradeItem: View {
         .padding(.horizontal, normalizeWidth(4))
         .background(
             RoundedRectangle(cornerRadius: normalize(4))
-                .foregroundStyle(.colorSurfaceDark2)
+                .foregroundStyle(Color.rdlGirdi)
         )
         .padding(.horizontal, normalizeWidth(16))
     }
@@ -180,7 +180,7 @@ struct InteractiveTradeItem: View {
 
 #Preview {
     ZStack {
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
         VStack {
             InteractiveTradeItem(isInteractive: true, tradeText: "Golden")

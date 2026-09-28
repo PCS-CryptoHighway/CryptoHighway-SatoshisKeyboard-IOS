@@ -55,22 +55,22 @@ struct NotificationsItem: View {
             VStack(alignment: .leading) {
                 Text(title)
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 
                 Text("\(notificationName) · \(formattedSentAt)")
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                 Text(isDetail ? description : truncatedDescription)
                     .font(.inter(normalize(13), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(12))
             }
             .padding(.bottom, normalizeHeight(12))
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
             }
 
             Spacer()
@@ -80,7 +80,7 @@ struct NotificationsItem: View {
 
 #Preview {
     ZStack {
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
         VStack(spacing: normalizeHeight(12)){
             NotificationsItem(imageName: "Storefront", notificationName: "MarketPlace", title: "Item", description: "There is a sale on this item")

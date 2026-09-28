@@ -74,16 +74,16 @@ struct ControllersItem: View {
                         .resizable()
                         .renderingMode(.template)
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                         Text(title)
                             .font(.inter(normalize(14), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         Text(subtitle)
                             .font(.inter(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
 
                     Spacer(minLength: 0)
@@ -98,7 +98,7 @@ struct ControllersItem: View {
                                 .resizable()
                                 .renderingMode(.template)
                                 .frame(width: normalizeWidth(10), height: normalizeWidth(10))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         }
                         .buttonStyle(LFAPressStyle())
                     } else {
@@ -106,7 +106,7 @@ struct ControllersItem: View {
                             .resizable()
                             .renderingMode(.template)
                             .frame(width: normalizeWidth(10), height: normalizeWidth(10))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                 }
                 .padding(.top, normalizeHeight(8))
@@ -115,7 +115,7 @@ struct ControllersItem: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius)
-                    .foregroundStyle(.colorSurfaceDark3)
+                    .foregroundStyle(Color.rdlGirdi)
             )
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
         }
@@ -149,6 +149,6 @@ extension ControllersItem {
             }
         }
         .padding(.vertical, normalizeHeight(16))
-        .background(Color.colorSurfaceDark)
+        .background(Color.rdlGirdi)
     }
 }

@@ -22,7 +22,7 @@ struct SelectableTicker: View {
         VStack(spacing: 0) {
             Text(text)
                 .font(.inter(normalize(12), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             LivePriceText(symbol: text, font: .inter(normalize(8), weight: .bold))
         }
         .padding(.vertical, normalizeHeight(2))
@@ -32,7 +32,7 @@ struct SelectableTicker: View {
                 if isSelected {
                     ZStack(alignment: .center) {
                         RoundedRectangle(cornerRadius: normalize(2))
-                            .foregroundStyle(.colorSurfaceDark3)
+                            .foregroundStyle(Color.rdlGirdi)
                         Rectangle()
                             .frame(height: normalizeHeight(1))
                             .foregroundStyle(.colorPrimary2)
@@ -84,9 +84,9 @@ struct SelectableTickerPicker: View {
                 Text(AppLocale.t("sim.badge"))
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
                     .tracking(0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(2))
-                    .background(Color.colorBackgroundDark.opacity(0.85))
+                    .background(Color.rdlZemin.opacity(0.85))
                     .accessibilityLabel(AppLocale.t("a11y.simulated"))
             }
             .onChange(of: selectedSymbol) { _, new in

@@ -42,7 +42,7 @@ struct SettingsSectionTitle: View {
             Text(LocalizedStringKey(title))
                 .textCase(.uppercase)
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
             Spacer()
         }
     }

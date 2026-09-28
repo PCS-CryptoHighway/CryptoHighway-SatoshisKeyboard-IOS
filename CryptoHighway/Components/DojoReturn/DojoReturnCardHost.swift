@@ -171,13 +171,13 @@ struct DojoReturnCardHost: View {
             if daysAway >= 2 {
                 Text(AppLocale.t("dojo.return.daysAway", daysAway))
                     .rdlYazi(.satir)
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
 
             // Tek satır dönüş daveti (worn doktrin aksanı / firstHurt varyantı).
             Text(line)
                 .font(.inter(normalize(13), weight: .semibold))
-                .foregroundStyle(.white.opacity(0.82))
+                .foregroundStyle(Color.rdlMetin.opacity(0.82))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(8))
@@ -213,7 +213,7 @@ struct DojoReturnCardHost: View {
             } label: {
                 Text(AppLocale.t("dojo.return.notNow"))
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .padding(.vertical, normalizeHeight(6))
             }
             .buttonStyle(ScaleButtonStyle())

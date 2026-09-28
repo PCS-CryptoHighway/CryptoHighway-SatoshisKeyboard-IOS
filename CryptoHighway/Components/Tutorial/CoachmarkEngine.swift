@@ -760,11 +760,11 @@ struct CoachmarkOverlayGovde: View {
 
             Text(step.displayTitle)
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(step.displayBody)
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: normalizeWidth(12)) {
@@ -772,7 +772,7 @@ struct CoachmarkOverlayGovde: View {
                 Button { coachmark.skip() } label: {
                     Text(isTR ? "Atla" : "Skip")
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 Spacer()

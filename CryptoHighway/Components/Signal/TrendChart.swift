@@ -27,7 +27,7 @@ struct TrendChart: View {
                    
             }
             .font(.inter(normalize(9), weight: .bold))
-            .foregroundStyle(.colorTextDark.opacity(0.6))
+            .foregroundStyle(Color.rdlMetin.opacity(0.6))
             .padding(.top, normalizeHeight(40))
         }
     }

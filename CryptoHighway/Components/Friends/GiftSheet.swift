@@ -52,16 +52,16 @@ struct GiftSheet: View {
             Text(AppLocale.t("gift.sheet.title"))
                 .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text("@\(toUsername)")
                 .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             // SEBEP — kural, listeye BAKMADAN önce söylenir.
             Text(AppLocale.t("gift.sheet.reason"))
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
 
             if vm.items.isEmpty {
@@ -86,17 +86,17 @@ struct GiftSheet: View {
                                     // cırcırını kırdı.
                                     Text(verbatim: item.displayName)
                                         .font(.inter(normalize(13), weight: .medium))
-                                        .foregroundStyle(.colorTextDark)
+                                        .foregroundStyle(Color.rdlMetin)
                                     Spacer()
                                     Text("×\(item.availableQuantity)")
                                         .font(.inter(normalize(12), weight: .regular).monospacedDigit())
-                                        .foregroundStyle(.colorTextMutedDark2)
+                                        .foregroundStyle(Color.rdlSolukIkincil)
                                 }
                                 .padding(.horizontal, normalizeWidth(12))
                                 .padding(.vertical, normalizeHeight(8))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
-                                        .fill(Color.colorSurfaceDark)
+                                        .fill(Color.rdlGirdi)
                                 )
                                 .overlay(
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
@@ -122,7 +122,7 @@ struct GiftSheet: View {
             if vm.gizlenen > 0 {
                 Text(verbatim: "· \(vm.gizlenen)")
                     .font(.inter(normalize(10), weight: .regular).monospacedDigit())
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .accessibilityLabel(AppLocale.t("gift.sheet.reason"))
             }
 
@@ -130,7 +130,7 @@ struct GiftSheet: View {
                 title: vm.isSending
                     ? AppLocale.t("gift.sheet.sending")
                     : AppLocale.t("gift.sheet.cta"),
-                bgColor: .colorSurfaceDark,
+                bgColor: Color.rdlGirdi,
                 textColor: secili == nil ? .colorTextMutedDark2 : .colorPrimary2,
                 action: {
                     guard let secili else { return }
@@ -155,7 +155,7 @@ struct GiftSheet: View {
             if secili == nil && !vm.isSending {
                 Text(AppLocale.t("gift.sheet.pick"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
 
             if vm.sentItemId != nil {

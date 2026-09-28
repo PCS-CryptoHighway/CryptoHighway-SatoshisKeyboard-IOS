@@ -860,7 +860,7 @@ struct MainTabView: View {
                         .foregroundStyle(barbellFeedbackColor)
                     Text(barbellFeedbackText)
                         .font(.inter(normalize(13), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, normalizeWidth(24))

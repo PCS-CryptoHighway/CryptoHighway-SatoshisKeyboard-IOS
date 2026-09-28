@@ -23,7 +23,7 @@ struct Probabilities: View {
             VStack {
                 Text("Macro\nEnvironment")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .lineLimit(2)
@@ -43,12 +43,12 @@ struct Probabilities: View {
                 // barın renk kuralıyla birebir aynı.
                 Text(LocalizedStringKey(Self.macroVerdictKey(signalVM.signalData?.mtpiValue ?? 0)))
                     .font(.inter(normalize(10), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
 
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
                     .padding(.vertical, normalizeHeight(16))
 
                 ZStack {
@@ -115,20 +115,20 @@ struct Probabilities: View {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
             VStack {
                 Text("Medium")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text("Trend Probability\nIndicator")
                     .font(.inter(normalize(10), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
                     .padding(.vertical, normalizeHeight(16))
 
                 ZStack {
@@ -145,7 +145,7 @@ struct Probabilities: View {
                     VStack {
                         Text("MTPI")
                             .font(.inter(normalize(13), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Text("\(formattedPrice(mtpi))")
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
@@ -153,7 +153,7 @@ struct Probabilities: View {
                                     ? .colorPrimary1
                                     : mtpi < 0
                                         ? .colorError
-                                        : .colorTextDark.opacity(0.5)
+                                        : Color.rdlSoluk
                             )
                             .contentTransition(.numericText())
                             .animation(.snappy, value: mtpi)
@@ -166,21 +166,21 @@ struct Probabilities: View {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
 
             VStack {
                 Text("Long")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text("Trend Probability\nIndicator")
                     .font(.inter(normalize(10), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
                     .padding(.vertical, normalizeHeight(16))
 
                 ZStack(alignment: .center) {
@@ -197,7 +197,7 @@ struct Probabilities: View {
                     VStack {
                         Text("LTPI")
                             .font(.inter(normalize(13), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Text("\(formattedPrice(ltpi))")
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
@@ -205,7 +205,7 @@ struct Probabilities: View {
                                     ? .colorPrimary1
                                     : ltpi < 0
                                         ? .colorError
-                                        : .colorTextDark.opacity(0.5)
+                                        : Color.rdlSoluk
                             )
                             .contentTransition(.numericText())
                             .animation(.snappy, value: ltpi)
@@ -218,7 +218,7 @@ struct Probabilities: View {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
         }
     }

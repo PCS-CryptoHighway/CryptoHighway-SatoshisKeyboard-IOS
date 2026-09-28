@@ -23,12 +23,12 @@ struct LimitMarketPicker: View {
                 } label: {
                     Text(items[i])
                         .font(.inter(normalize(8), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(24))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(4))
-                                .fill(isSelected ? Color.colorSurfaceDark4  : Color.clear)
+                                .fill(isSelected ? Color.rdlVurgu.opacity(0.15) : Color.clear)
                         )
                 }
                 .buttonStyle(LFAPressStyle())

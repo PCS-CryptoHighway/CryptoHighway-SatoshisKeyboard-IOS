@@ -57,10 +57,10 @@ struct ClashLobbyView: View {
             Text(AppLocale.t("clash.lobby.title"))
                 .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text(AppLocale.t("clash.lobby.subtitle"))
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -90,28 +90,28 @@ struct ClashLobbyView: View {
                 if !olculenler.isEmpty {
                     Text(verbatim: olculenler.joined(separator: " · "))
                         .font(.inter(normalize(11), weight: .regular).monospacedDigit())
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 Text(AppLocale.t("clash.queue.window.reason"))
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                 CustomButton(
                     title: AppLocale.t("clash.queue.leave"),
-                    bgColor: .colorSurfaceDark,
-                    textColor: .colorTextMutedDark2,
+                    bgColor: Color.rdlGirdi,
+                    textColor: Color.rdlSolukIkincil,
                     action: { hapticFeedback(); vm.kuyruktanCik() }
                 )
             } else {
                 Text(AppLocale.t("clash.queue.idle"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                 CustomButton(
                     title: vm.yukleniyor
                         ? AppLocale.t("clash.queue.joining")
                         : AppLocale.t("clash.queue.join"),
-                    bgColor: .colorSurfaceDark,
+                    bgColor: Color.rdlGirdi,
                     textColor: .colorPrimary2,
                     action: { hapticFeedback(); vm.kuyrugaGir() }
                 )
@@ -121,7 +121,7 @@ struct ClashLobbyView: View {
         .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark)
+            RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.rdlGirdi)
         )
     }
 
@@ -130,7 +130,7 @@ struct ClashLobbyView: View {
             Text(AppLocale.t("clash.active.title"))
                 .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             ForEach(vm.aktifMaclar, id: \.id) { m in
                 Button {
                     hapticFeedback()
@@ -139,10 +139,10 @@ struct ClashLobbyView: View {
                     HStack(spacing: normalizeWidth(8)) {
                         Text(AppLocale.t("clash.active.turn"))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                         Text(verbatim: "\(m.turn)/6")
                             .font(.inter(normalize(12), weight: .semibold).monospacedDigit())
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Spacer()
                         // 🔴 "SIRA SENDE" — sunucunun `youSubmitted`ı; istemci
                         // bunu HESAPLAMAZ, okur.
@@ -186,22 +186,22 @@ struct ClashLobbyView: View {
             Text(AppLocale.t("clash.ladder.title"))
                 .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             // ⚠ SIRALAMA SATIN ALINAMAZ — modun kendi tezi, ve boşluğun sebebi
             // aynı cümlede: koşulsuz, çünkü ikisi de her hâlde doğru.
             Text(AppLocale.t("clash.ladder.reason"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(Array(vm.ladder.prefix(20).enumerated()), id: \.element.id) { i, r in
                 HStack(spacing: normalizeWidth(8)) {
                     Text(verbatim: "\(i + 1)")
                         .font(.inter(normalize(11), weight: .semibold).monospacedDigit())
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .frame(width: normalizeWidth(22), alignment: .leading)
                     Text(verbatim: String(r.userId.prefix(8)))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     Spacer()
                     Text(verbatim: "\(r.points)")
                         .font(.inter(normalize(12), weight: .semibold).monospacedDigit())

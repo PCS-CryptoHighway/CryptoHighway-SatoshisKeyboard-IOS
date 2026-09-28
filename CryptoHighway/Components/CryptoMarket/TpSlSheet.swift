@@ -42,13 +42,13 @@ struct TpSlSheet: View {
     var saveAction: () -> Void = {}
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Text("TP/SL")
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, normalizeHeight(24))
 
@@ -98,7 +98,7 @@ struct TpSlSheet: View {
                     "Order-level TP/SL is sealed — it would be saved and never fire. Set it on the position after the order fills; there the server enforces it."
                 )
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -119,7 +119,7 @@ struct TpSlSheet: View {
 
                             Text(AppLocale.t("Cancel"))
                                 .font(.inter(normalize(16), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -186,7 +186,7 @@ struct TpSlSheet: View {
                 // Apple 3.1.5(a) — simüle ticaret işareti.
                 Text(AppLocale.t("trade.tpsl.simNote"))
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(16))
 
