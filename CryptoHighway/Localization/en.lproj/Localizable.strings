@@ -4265,3 +4265,5 @@
 "sk.paket.hata.hesap" = "Link your account to open packs.";
 "sk.paket.hata.kapali" = "Packs are not open on this server yet.";
 "sk.paket.hata.ag" = "Server unreachable. Nothing was charged.";
+"sk.paket.defterBosBaslik" = "No openings yet";
+"sk.paket.defterBosKapi" = "How rolls are checked ›";

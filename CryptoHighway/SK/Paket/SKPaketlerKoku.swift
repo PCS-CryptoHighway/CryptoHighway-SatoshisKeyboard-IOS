@@ -43,6 +43,7 @@ private struct SKAcikSandik: Equatable {
 struct SKPaketlerKoku: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject private var userVM: UserViewModel
+    @Environment(\.skBilgiAc) private var bilgiAc
 
     @State private var servis = SKPaketServisi.ortak
     @State private var paralar: [String: SKPaketParasi] = [:]
@@ -58,8 +59,7 @@ struct SKPaketlerKoku: View {
                 ForEach(servis.paketler) { paket in
                     SKPaketKarti(paket: paket,
                                  para: paraBaglami(paket),
-                                 hata: hatalar[paket.id],
-                                 acilabilir: sandik == nil) {
+                                 hata: hatalar[paket.id]) {
                         hatalar[paket.id] = nil
                         onayBekleyen = SKPaketIstegi(paket: paket, para: secilenPara(paket))
                     }
@@ -70,9 +70,10 @@ struct SKPaketlerKoku: View {
             .padding(normalize(12))
             .padding(.bottom, AltSeritAcikligi.pay)
         }
-        .pageTitle(AppLocale.t("sk.paket.sayfa", value: "Packs"))
-        .confirmationDialog(onayBasligi, isPresented: onayAcik, titleVisibility: .visible,
-                            presenting: onayBekleyen) { istek in
+        .pageTitle(sayfaBasligi)
+        // Onay bir ALERT'tir: iki seçenek (Aç · Vazgeç) + mesajda fiyat, ücret,
+        // bakiye. Dize literalleri çağrının DIŞINDA (`alert_dili_guard`).
+        .alert(onayBasligi, isPresented: onayAcik, presenting: onayBekleyen) { istek in
             Button(onayDugmesi(istek)) {
                 sandik = SKAcikSandik(istek: istek, acilis: nil)
                 Task {
@@ -86,7 +87,7 @@ struct SKPaketlerKoku: View {
                     }
                 }
             }
-            Button(AppLocale.t("sk.paket.onay.vazgec", value: "Cancel"), role: .cancel) {}
+            Button(vazgecMetni, role: .cancel) {}
         } message: { istek in
             Text(onayMesaji(istek))
         }
@@ -112,6 +113,8 @@ struct SKPaketlerKoku: View {
     }
 
     // MARK: - Başlık
+
+    private var sayfaBasligi: String { AppLocale.t("sk.paket.sayfa", value: "Packs") }
 
     private var baslik: some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
@@ -160,7 +163,7 @@ struct SKPaketlerKoku: View {
         case .oturumYok:
             return AppLocale.t("sk.paket.oturum", value: "Sign in to open packs.")
         case .kapali(let h):
-            return AppLocale.t(h.metinAnahtari, value: h.varsayilan)
+            return h.metin
         case .hazir:
             return servis.paketler.isEmpty ? AppLocale.t("sk.paket.bos", value: "No packs on this server.") : nil
         }
@@ -180,10 +183,7 @@ struct SKPaketlerKoku: View {
                     .frame(height: RDLOlcu.bilgiCapi)
             }
             if servis.acilislar.isEmpty {
-                Text(AppLocale.t("sk.paket.defterBos", value: "Your openings appear here with their roll and nonce."))
-                    .rdlYazi(.satirMetni)
-                    .skTekSatir()
-                    .foregroundStyle(Color.rdlSoluk)
+                emptyState
             } else {
                 ForEach(servis.acilislar.prefix(6)) { a in
                     HStack(spacing: normalize(8)) {
@@ -207,6 +207,39 @@ struct SKPaketlerKoku: View {
         }
         .padding(RDLOlcu.kartIcBosluk)
         .cardStyle()
+    }
+
+    /// Defterin boş hâli — dört parça (`bos_durum_altin_standart_guard`):
+    /// glif · başlık · SEBEP · kapı. Kapı zarın nasıl doğrulandığını anlatan
+    /// ⓘ sayfasını açar (uydurma satır yok, "yakında" yok).
+    private var emptyState: some View {
+        HStack(alignment: .top, spacing: normalize(8)) {
+            Image(systemName: "shippingbox")
+                .foregroundStyle(Color.rdlSoluk)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: normalize(2)) {
+                Text(AppLocale.t("sk.paket.defterBosBaslik", value: "No openings yet"))
+                    .rdlYazi(.satir)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlMetin)
+                Text(AppLocale.t("sk.paket.defterBos", value: "Your openings appear here with their roll and nonce."))
+                    .rdlYazi(.satirMetni)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+                Button {
+                    hapticFeedback(style: .light)
+                    bilgiAc(SKBilgiIstegi(kimlik: "packs.odds", canli: []))
+                } label: {
+                    Text(AppLocale.t("sk.paket.defterBosKapi", value: "How rolls are checked ›"))
+                        .rdlYazi(.satirMetni)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlVurgu)
+                        .frame(minHeight: normalize(44))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     private var magazaSatiri: some View {
@@ -234,6 +267,8 @@ struct SKPaketlerKoku: View {
     private var onayAcik: Binding<Bool> {
         Binding(get: { onayBekleyen != nil }, set: { if !$0 { onayBekleyen = nil } })
     }
+
+    private var vazgecMetni: String { AppLocale.t("sk.paket.onay.vazgec", value: "Cancel") }
 
     private var onayBasligi: String {
         AppLocale.t("sk.paket.onay.baslik", value: "Open this pack?")

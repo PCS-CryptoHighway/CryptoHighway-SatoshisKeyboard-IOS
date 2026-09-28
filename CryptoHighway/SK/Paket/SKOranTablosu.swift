@@ -62,7 +62,7 @@ struct SKOranTablosu: View {
                     Circle()
                         .fill(satir.nadirlik?.renk ?? Color.rdlSoluk)
                         .frame(width: normalize(8), height: normalize(8))
-                    Text(satir.label)
+                    Text(verbatim: satir.label)
                         .rdlYazi(.satirMetni)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)

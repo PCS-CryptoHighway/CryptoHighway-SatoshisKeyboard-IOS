@@ -21,18 +21,17 @@ struct SKPaketKarti: View {
     @Binding var para: SKPaketParasi
     /// Bu paketin son hatası (409 bakiye) — kartın altında tek satır.
     let hata: SKPaketHatasi?
-    let acilabilir: Bool
     let ac: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(12)) {
             HStack(alignment: .top, spacing: normalize(12)) {
                 VStack(alignment: .leading, spacing: normalize(2)) {
-                    Text(paket.name)
+                    Text(verbatim: paket.name)
                         .rdlYazi(.kartBasligi)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)
-                    Text(paket.blurb)
+                    Text(verbatim: paket.blurb)
                         .rdlYazi(.satirMetni)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlSoluk)
@@ -61,7 +60,7 @@ struct SKPaketKarti: View {
             acDugmesi
 
             if let hata {
-                Text(AppLocale.t(hata.metinAnahtari, value: hata.varsayilan))
+                Text(verbatim: hata.metin)
                     .rdlYazi(.satirMetni)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlZarar)
@@ -79,7 +78,7 @@ struct SKPaketKarti: View {
                     hapticFeedback(style: .light)
                     para = p
                 } label: {
-                    Text(paket.price.deger(p).map { p.metin($0) } ?? "")
+                    Text(verbatim: paket.price.deger(p).map { p.metin($0) } ?? "")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .skTekSatir()
@@ -88,7 +87,8 @@ struct SKPaketKarti: View {
                         .frame(height: normalize(44))
                         .background {
                             RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi)
-                                .fill(secili ? Color.rdlVurgu.opacity(0.10) : Color.clear)
+                                .fill(Color.brandCyan.opacity(0.10))
+                                .opacity(secili ? 1 : 0)
                         }
                         .overlay {
                             RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi)
@@ -111,21 +111,20 @@ struct SKPaketKarti: View {
                 .rdlYazi(.dugme)
                 .monospacedDigit()
                 .skTekSatir()
-                .foregroundStyle(acilabilir ? Color.rdlVurgu : Color.rdlSoluk)
+                .foregroundStyle(Color.rdlVurgu)
                 .frame(maxWidth: .infinity)
                 .frame(height: normalize(44))
                 .background {
                     RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
-                        .fill(Color.rdlVurgu.opacity(acilabilir ? 0.10 : 0))
+                        .fill(Color.brandCyan.opacity(0.10))
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
-                        .stroke(acilabilir ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 2)
+                        .stroke(Color.rdlVurgu, lineWidth: 2)
                 }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!acilabilir)
     }
 
     private var acMetni: String {
@@ -134,7 +133,7 @@ struct SKPaketKarti: View {
         return "\(ac) · \(para.metin(fiyat))"
     }
 
-    private func ucretSatiri(_ fiyat: Int) -> String {
+    private func ucretSatiri(_: Int) -> String {
         let geri = AppLocale.t("sk.paket.geriAlimSatiri", value: "sell-back 85% at opening")
         guard let ucret = paket.chainFee?.deger(para) else { return geri }
         return AppLocale.t("sk.paket.zincirUcreti", value: "+ chain fee") + " \(para.metin(ucret)) · " + geri

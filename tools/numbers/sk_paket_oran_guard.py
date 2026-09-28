@@ -147,9 +147,9 @@ def main():
         for s in ihlal:
             print("   ✕ " + s)
         return 1
-    print("✅ SK paket oranları yalnız sunucudan: %d Swift dosyasında literal oran 0 · "
-          "SK/Paket %d dosyada prototip baz puanı (%d değer) 0 · yüzde DTO'dan türetiliyor"
-          % (len(dosyalar), len(paket_dosyalari), len(oranlar)))
+    print(f"✅ SK paket oranları yalnız sunucudan: {len(dosyalar)} Swift dosyasında literal oran 0 · "
+          f"SK/Paket {len(paket_dosyalari)} dosyada prototip baz puanı ({len(oranlar)} değer) 0 · "
+          f"yüzde DTO'dan türetiliyor")
     return 0
 
 

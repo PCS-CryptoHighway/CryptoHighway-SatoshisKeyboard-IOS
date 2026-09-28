@@ -204,25 +204,15 @@ enum SKPaketHatasi: Error, Equatable {
     case modulKapali               // 404 · 401 (bayrak kapalı)
     case ulasilamadi               // ağ, çözümleme, bilinmeyen
 
-    var metinAnahtari: String {
+    /// Oyuncuya tek satır — anahtar EN+TR tablosunda.
+    var metin: String {
         switch self {
-        case .yetersiz(.gold): return "sk.paket.hata.gold"
-        case .yetersiz(.h2o): return "sk.paket.hata.h2o"
-        case .geriAlimKapali: return "sk.paket.hata.geriAlim"
-        case .hesapGerekli: return "sk.paket.hata.hesap"
-        case .modulKapali: return "sk.paket.hata.kapali"
-        case .ulasilamadi: return "sk.paket.hata.ag"
-        }
-    }
-
-    var varsayilan: String {
-        switch self {
-        case .yetersiz(.gold): return "Not enough gold for this pack."
-        case .yetersiz(.h2o): return "Not enough H2O for this pack."
-        case .geriAlimKapali: return "This item can no longer be sold back."
-        case .hesapGerekli: return "Link your account to open packs."
-        case .modulKapali: return "Packs are not open on this server yet."
-        case .ulasilamadi: return "Server unreachable. Nothing was charged."
+        case .yetersiz(.gold): return AppLocale.t("sk.paket.hata.gold", value: "Not enough gold for this pack.")
+        case .yetersiz(.h2o): return AppLocale.t("sk.paket.hata.h2o", value: "Not enough H2O for this pack.")
+        case .geriAlimKapali: return AppLocale.t("sk.paket.hata.geriAlim", value: "This item can no longer be sold back.")
+        case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Link your account to open packs.")
+        case .modulKapali: return AppLocale.t("sk.paket.hata.kapali", value: "Packs are not open on this server yet.")
+        case .ulasilamadi: return AppLocale.t("sk.paket.hata.ag", value: "Server unreachable. Nothing was charged.")
         }
     }
 

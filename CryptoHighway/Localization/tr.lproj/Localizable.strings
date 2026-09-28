@@ -4089,3 +4089,5 @@
 "sk.paket.hata.hesap" = "Paket açmak için hesabını bağla.";
 "sk.paket.hata.kapali" = "Paketler bu sunucuda henüz açık değil.";
 "sk.paket.hata.ag" = "Sunucuya ulaşılamadı. Hiçbir şey düşülmedi.";
+"sk.paket.defterBosBaslik" = "Henüz açılış yok";
+"sk.paket.defterBosKapi" = "Zar nasıl doğrulanır ›";

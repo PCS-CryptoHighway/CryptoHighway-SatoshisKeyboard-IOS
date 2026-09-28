@@ -33,13 +33,14 @@ struct SKPaketSonucu: View {
 
     var body: some View {
         VStack(spacing: normalize(12)) {
-            Text(AppLocale.t(nadirlik.etiketAnahtari, value: nadirlik.rawValue).uppercased())
-                .rdlYazi(.etiket)
+            // Nadirlik bir ROZETTİR (renkli rol), etiket değil — etiket rolü soluk kalır.
+            Text(AppLocale.t(nadirlik.etiketAnahtari, value: nadirlik.rawValue))
+                .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(nadirlik.renk)
 
             Image(systemName: glif)
-                .font(.system(size: normalize(56), weight: .semibold))
+                .font(.system(.largeTitle, weight: .semibold))
                 .foregroundStyle(nadirlik.renk)
                 .frame(height: normalize(96))
                 .accessibilityHidden(true)
@@ -76,7 +77,7 @@ struct SKPaketSonucu: View {
                     .foregroundStyle(Color.rdlKazanc)
             }
             if let hata {
-                Text(AppLocale.t(hata.metinAnahtari, value: hata.varsayilan))
+                Text(verbatim: hata.metin)
                     .rdlYazi(.satirMetni)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlZarar)
@@ -93,7 +94,6 @@ struct SKPaketSonucu: View {
                               birincil: false) {
                             Task { await geriSat(para) }
                         }
-                        .disabled(satiliyor)
                         SKBilgiDugmesi(kimlik: "packs.buyback")
                             .frame(height: RDLOlcu.bilgiCapi)
                     }
@@ -112,6 +112,9 @@ struct SKPaketSonucu: View {
     }
 
     private func geriSat(_ para: SKPaketParasi) async {
+        // Çift dokunuş iki istek doğurmaz; ikinci dokunuş sessiz değil, aynı
+        // cevabı bekler (düğme görünür kalır — `olu_tap_guard` sessiz kapı).
+        guard !satiliyor else { return }
         satiliyor = true
         defer { satiliyor = false }
         switch await SKPaketServisi.ortak.geriSat(acilis) {

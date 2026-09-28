@@ -54,7 +54,7 @@ struct SKSandik: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: normalize(20)) {
-                Text(paketAdi.uppercased())
+                Text(verbatim: paketAdi)
                     .rdlYazi(.etiket)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
@@ -97,15 +97,19 @@ struct SKSandik: View {
     }
 
     private var sandik: some View {
+        // Kabuk kanondan (`cardStyle`, `kap_zemini_guard` Z1): sandık yeni bir
+        // kart malzemesi doğurmaz; kalın çerçeve ve çapraz kuşaklar soluk rolde.
         ZStack {
-            RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
-                .fill(Color.rdlKart)
-            RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
-                .stroke(Color.rdlSoluk, lineWidth: 4)
-            Rectangle().fill(Color.rdlSoluk).frame(height: normalize(12))
-            Rectangle().fill(Color.rdlSoluk).frame(width: normalize(12))
+            Color.rdlSoluk.frame(height: normalize(12))
+            Color.rdlSoluk.frame(width: normalize(12))
         }
         .frame(width: normalize(208), height: normalize(160))
+        .clipShape(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .cardStyle()
+        .overlay(
+            RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
+                .stroke(Color.rdlSoluk, lineWidth: 4)
+        )
         .keyframeAnimator(initialValue: SandikKaresi(), trigger: sarsTetik) { icerik, k in
             icerik.rotationEffect(.degrees(k.aci)).offset(y: k.y)
         } keyframes: { _ in
