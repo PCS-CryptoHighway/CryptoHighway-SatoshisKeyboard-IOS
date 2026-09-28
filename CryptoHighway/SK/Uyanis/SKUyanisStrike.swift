@@ -98,6 +98,8 @@ struct SKUyanisStrikeTeklifi: View {
     }
 }
 
+/// LONG/SHORT — genel `SKAksiyonTusu` (M1-D I-a, not §9 D7): ölçüler bu
+/// dosyanın sabitleri, roller bileşenin. Öncesi/sonrası kare farkı DURUM'da.
 private struct SKStrikeTusu: View {
     let taraf: SKStrikeTarafi
     let acik: Bool
@@ -105,37 +107,15 @@ private struct SKStrikeTusu: View {
 
     var body: some View {
         let long = taraf == .long
-        let renk = long ? Color.rdlVeri : Color.rdlZarar
-        let kose = RoundedRectangle(cornerRadius: normalize(8))
-        Button {
-            // Basışın hissi (ses akışta: click + thock 0,8); CH'nin haptik ayarına bağlı.
-            SFXManager.shared.haptic(.medium)
-            sec(taraf)
-        } label: {
-            VStack(spacing: normalize(4)) {
-                Image(systemName: long ? "arrow.up" : "arrow.down")
-                    .font(.title3.weight(.bold))
-                Text(SKUyanisMetin.t(long ? "uyanis.strike.long" : "uyanis.strike.short"))
-                    .rdlYazi(.tus)
-                    .skTekSatir()
-                Text(SKUyanisMetin.t(long ? "uyanis.strike.long.alt" : "uyanis.strike.short.alt"))
-                    .rdlYazi(.etiket)
-                    .skTekSatir()
-                    .foregroundStyle(Color.rdlSoluk)
-            }
-            .foregroundStyle(renk)
-            .frame(width: normalize(SKUyanisStrike.tusGenislik), height: normalize(SKUyanisStrike.tusYukseklik))
-            .background(Color.rdlGirdi, in: kose)
-            .overlay(kose.stroke(renk, lineWidth: 2))
-            .background(Color.rdlTusGolgesi.clipShape(kose).offset(y: normalize(SKUyanisStrike.tusGolgesi)))
-            .contentShape(kose)
-        }
-        .buttonStyle(.plain)
-        .disabled(!acik)
-        // ⚠ Ölçüldü (M1-C4c karesi): tek katman olmadan %40 opaklık her
-        //   katmana ayrı uygulanıyor ve gölge tuşun İÇİNDEN görünüyordu.
-        .compositingGroup()
-        .opacity(acik ? 1 : 0.4)
+        SKAksiyonTusu(
+            etiket: SKUyanisMetin.t(long ? "uyanis.strike.long" : "uyanis.strike.short"),
+            ikon: .ustte(long ? "arrow.up" : "arrow.down"),
+            altYazi: SKUyanisMetin.t(long ? "uyanis.strike.long.alt" : "uyanis.strike.short.alt"),
+            renk: long ? Color.rdlVeri : Color.rdlZarar,
+            bicim: .tus(golge: SKUyanisStrike.tusGolgesi),
+            boy: .sabit(genislik: SKUyanisStrike.tusGenislik, yukseklik: SKUyanisStrike.tusYukseklik),
+            acik: acik
+        ) { sec(taraf) }
     }
 }
 

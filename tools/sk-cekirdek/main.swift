@@ -126,6 +126,25 @@ func kotasyonSozlugu(_ yon: SKYon, _ marj: Double, _ kaldirac: Double, _ isaret:
     ]
 }
 
+/// İşaretleme vektörleri (I-c): kotasyondan kurulan pozisyon, üç fiyat, iki an.
+func isaretSozlugu(_ yon: SKYon, _ marj: Double, _ kaldirac: Double, _ isaret: Double,
+                   _ fiyat: Double, _ tutmaMs: Double, _ trailPct: Double?, _ capa: Double) -> [String: Any] {
+    let q = SKPerpsKotasyon.kotasyon(piyasa: BTC, yon: yon, marj: marj, kaldirac: kaldirac, isaretFiyati: isaret)
+    let p = SKAcikPozisyon(yon: yon, marj: marj, buyukluk: q.buyukluk, miktar: q.miktar, girisFiyati: q.girisFiyati,
+                           teminat: q.teminat, acilisMs: 1_000, kapanisUcretiBps: BTC.kapanisUcretiBps,
+                           odunçYuzdeSaatlik: BTC.odunçYuzdeSaatlik, kaymaBps: BTC.kaymaBps,
+                           tp: nil, sl: nil, trailPct: trailPct, trailCapasi: capa)
+    let m = SKPerpsKotasyon.isaretle(p, fiyat: fiyat, simdiMs: 1_000 + tutmaMs)
+    return [
+        "side": yon.rawValue, "margin": marj, "leverage": kaldirac, "mark": isaret, "price": fiyat, "heldMs": tutmaMs,
+        "trailPct": trailPct as Any? ?? NSNull(), "anchor": capa,
+        "exitPrice": m.cikisFiyati, "upnl": m.upnl, "borrow": m.odunc, "closeFee": m.kapanisUcreti,
+        "equity": m.ozSermaye, "pnlNet": m.pnlNet, "pnlPct": m.pnlPct, "liqPrice": m.likidasyonFiyati,
+        "nextAnchor": SKPerpsKotasyon.sonrakiTrailCapasi(p, fiyat: fiyat),
+        "trailStop": SKPerpsKotasyon.trailDurusFiyati(p) as Any? ?? NSNull(),
+    ]
+}
+
 let kaldiracVektorleri: [(SKKademe, Int)] = [
     (.standard, 0), (.standard, 3), (.standard, 10),
     (.paragon, 0), (.paragon, 30), (.paragon, 80),
@@ -210,6 +229,13 @@ cikti["kurallar"] = [
             kotasyonSozlugu(.long, 250, 250, 65_000),
             kotasyonSozlugu(.short, 40, 3, 2_500.5),
         ],
+        "isaretler": [
+            isaretSozlugu(.long, 1_000, 10, 100, 101.5, 3_600_000, nil, 100.01),
+            isaretSozlugu(.long, 1_000, 10, 100, 98, 60_000, 2, 100.01),
+            isaretSozlugu(.short, 1_000, 10, 100, 101.5, 3_600_000, 1.5, 99.99),
+            isaretSozlugu(.short, 40, 3, 2_500.5, 2_400, 7_200_000, nil, 2_500.25),
+            isaretSozlugu(.long, 250, 1, 65_000, 65_650, 2_820_000, 1, 65_100),
+        ],
     ],
 ]
 
@@ -273,6 +299,59 @@ let islemSir = SKIslemKaydi.oturumSirri(dunyaTohumu: "world-1", adres: "addr-1")
 let islemImza = SKIslemKaydi.imzala(islem, sir: islemSir)
 let islemKimlik = SKIslemKaydi.oturumAnahtariId(sir: islemSir)
 
+// (e) KOMUT AYRIŞTIRICI — bağlam ve vektörler `referans-uret.mjs` ile birebir.
+let ajanBaglam = SKAjanBaglam(kaldirac: 2, klavyeAdi: nil, kademe: .paragon, mod: .fun, sembol: "BTC",
+                              fiyatlar: ["BTC": 84_000, "ETH": 2_700, "SOL": 200, "JUP": 0.5],
+                              bakiye: nil, pozisyonlar: [], izlenen: ["SOL"], kosulSayisi: 0)
+let ajanKomutVektorleri = [
+    "", "help", "?", "what can you do", "trade for me", "autopilot please",
+    "swap 2 sol to usdc on jupiter", "buy 10 h2o", "buy 3 sol real",
+    "guide", "what next", "close", "close now", "tp 82000", "tp", "sl 80000", "trail 1%", "trail 0",
+    "craft", "play", "switch to craft", "go to play mode",
+    "clear alerts", "alert sol above 100 then long", "tell me when btc < 80k", "alert eth breaks 3000",
+    "alert above 100", "alerts", "conditions",
+    "unwatch", "unwatch sol", "stop watching eth", "watch eth", "watch all", "watch", "watching",
+    "brief sol", "how is btc looking", "analyze", "what is the trend",
+    "long sol 250", "short btc", "buy eth 100", "sell jup", "sol", "long", "long sol 250 10x", "bitcoin",
+    "my position", "pnl", "quests", "trial", "gold", "balance", "how much h2o",
+    "open forge", "arcade", "take me to the wallet", "show leaderboards", "join royale", "terminal",
+    "what is leverage", "explain batteries", "liquidation", "what is h2o", "keys",
+    "gm", "hello there", "who are you", "satoshi", "thanks", "asdf qwerty zxcv",
+]
+
+/// `AgentAction` JSON'u ile aynı şekil; `nil` alanlar (JS `undefined`) yazılmaz.
+func ajanEylemSozlugu(_ e: SKAjanEylem?) -> Any {
+    guard let e else { return NSNull() }
+    switch e {
+    case .onDoldur(let sembol, let yon, let marj):
+        var d: [String: Any] = ["type": "prefill"]
+        if let sembol { d["marketId"] = sembol }
+        if let yon { d["side"] = yon.rawValue }
+        if let marj { d["margin"] = marj }
+        return d
+    case .tetikler(let tp, let sl, let trail):
+        var d: [String: Any] = ["type": "triggers"]
+        if let tp { d["tp"] = tp }
+        if let sl { d["sl"] = sl }
+        if let trail { d["trailPct"] = trail }
+        return d
+    case .kapat: return ["type": "close"]
+    case .mod(let m): return ["type": "mode", "to": m.prototipAdi]
+    case .git(let r): return ["type": "navigate", "to": r.rawValue]
+    case .izle(let l): return ["type": "watch", "markets": l]
+    case .izlemeyiBirak(let l): return ["type": "unwatch", "markets": l]
+    case .kosul(let k):
+        return ["type": "condition",
+                "condition": ["market": k.sembol, "op": k.yon.rawValue, "price": k.fiyat,
+                              "then": k.sonra.map { $0.rawValue as Any } ?? NSNull()]]
+    case .kosullariTemizle: return ["type": "clear-conditions"]
+    case .okuma(let s): return ["type": "analyze", "marketId": s]
+    case .gercekTakas(let t):
+        return ["type": "realtx", "tx": ["from": t.from.rawValue, "to": t.to.rawValue,
+                                         "amount": t.miktar, "amountIn": t.miktarTarafi.rawValue]]
+    }
+}
+
 func ajanSozlugu(_ metin: String) -> [String: Any] {
     guard let i = SKAjanKomut.takasAyristir(metin) else { return ["metin": metin, "istek": NSNull()] }
     return ["metin": metin, "istek": ["from": i.from.rawValue, "to": i.to.rawValue,
@@ -280,6 +359,26 @@ func ajanSozlugu(_ metin: String) -> [String: Any] {
 }
 
 let denemeEvreleri = [0, 1, 10 * 60_000, 20 * 60_000, 30 * 60_000 - 1_000, 30 * 60_000, 40 * 60_000]
+
+/// Tip denetleyicisi için ayrı ifade (tek büyük sözlük literali zaman aşımına düştü, I-d).
+let ajanKapsamSozlugu: [String: Any] = Dictionary(uniqueKeysWithValues: SKAjan.kapsamlar.map { (k, v) in
+    (k.rawValue, ["watches": v.izleme, "conditions": v.kosul, "deep": v.derin, "crossMarket": v.caprazPiyasa] as [String: Any])
+})
+let ajanKomutSozlukleri: [[String: Any]] = ajanKomutVektorleri.map { t in
+    ["metin": t, "eylem": ajanEylemSozlugu(SKAjan.komut(t, ajanBaglam).eylem)]
+}
+let ajanBolumu: [String: Any] = [
+        "vektorler": ["swap 2 sol to usdc", "swap $1,250.5 usdc for keys", "buy 3 sol",
+                      "buy 10 h2o with usdc", "sell 5 keys", "sell 2 sol for jup",
+                      "swap 0 sol to usdc", "swap 2 sol to sol", "swap 2 xyz to usdc",
+                      "merhaba"].map { ajanSozlugu($0) },
+        "maliyet": ["slippageBps": SKAjanKomut.Maliyet.kaymaBps,
+                    "networkFeeSol": SKAjanKomut.Maliyet.agUcretiSol,
+                    "impact": Dictionary(uniqueKeysWithValues:
+                        SKAjanKomut.Maliyet.etkiYuzdeUsdBasina.map { ($0.key.rawValue, $0.value) })],
+        "kapsam": ajanKapsamSozlugu,
+        "komutlar": ajanKomutSozlukleri,
+    ]
 
 cikti["cekirdekler"] = [
     "arcade": [
@@ -443,16 +542,7 @@ cikti["cekirdekler"] = [
                 oturumAnahtariId: islemKimlik, imza: islemImza, sir: islemSir)],
         ] as [[String: Any]],
     ],
-    "ajan": [
-        "vektorler": ["swap 2 sol to usdc", "swap $1,250.5 usdc for keys", "buy 3 sol",
-                      "buy 10 h2o with usdc", "sell 5 keys", "sell 2 sol for jup",
-                      "swap 0 sol to usdc", "swap 2 sol to sol", "swap 2 xyz to usdc",
-                      "merhaba"].map { ajanSozlugu($0) },
-        "maliyet": ["slippageBps": SKAjanKomut.Maliyet.kaymaBps,
-                    "networkFeeSol": SKAjanKomut.Maliyet.agUcretiSol,
-                    "impact": Dictionary(uniqueKeysWithValues:
-                        SKAjanKomut.Maliyet.etkiYuzdeUsdBasina.map { ($0.key.rawValue, $0.value) })],
-    ],
+    "ajan": ajanBolumu,
     "deneme": [
         "sureMs": SKDeneme.sureMs,
         "acilimlar": SKDeneme.acilimlar.map {

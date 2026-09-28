@@ -253,7 +253,7 @@ struct SKEmirSonucuDTO: Decodable, Equatable {
     let fills: [SKDolumDTO]
 }
 
-struct SKPozisyonDTO: Decodable, Identifiable, Equatable {
+struct SKManipPozisyonDTO: Decodable, Identifiable, Equatable {
     let id: String
     let instrument: String
     let side: String
@@ -331,12 +331,12 @@ struct SKBenimDurumumDTO: Decodable, Equatable {
     let instrument: String
     let bag: SKBenimCantamDTO?
     let openOrders: [SKEmirDTO]
-    let position: SKPozisyonDTO?
+    let position: SKManipPozisyonDTO?
     let markPrice: Double
 }
 
 struct SKPozisyonlarDTO: Decodable, Equatable {
-    let positions: [SKPozisyonDTO]
+    let positions: [SKManipPozisyonDTO]
 }
 
 struct SKEnstrumanlarDTO: Decodable, Equatable {
@@ -555,12 +555,12 @@ final class SKPiyasaServisi {
         try await istek(Endpoint(path: "/sk/manip/order/\(id)", method: .DELETE), govde: Optional<EmptyRequestBody>.none)
     }
 
-    func pozisyonAc(_ inst: String, long: Bool, teminat: Int) async throws -> SKPozisyonDTO {
+    func pozisyonAc(_ inst: String, long: Bool, teminat: Int) async throws -> SKManipPozisyonDTO {
         try await istek(Endpoint(path: "/sk/manip/\(inst)/position", method: .POST),
                         govde: SKPozisyonGovdesi(side: long ? "long" : "short", margin: Double(teminat)))
     }
 
-    func pozisyonKapat(_ id: String) async throws -> SKPozisyonDTO {
+    func pozisyonKapat(_ id: String) async throws -> SKManipPozisyonDTO {
         try await istek(Endpoint(path: "/sk/manip/position/\(id)/close", method: .POST), govde: Optional<EmptyRequestBody>.none)
     }
 

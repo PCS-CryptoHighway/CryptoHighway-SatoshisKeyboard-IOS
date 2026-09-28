@@ -14,7 +14,7 @@ import SwiftUI
 struct SKManipPiyasaKarti: View {
     let enstruman: SKEnstrumanDTO
     let detay: SKLansmanDetayiDTO?
-    let pozisyon: SKPozisyonDTO?
+    let pozisyon: SKManipPozisyonDTO?
     let alarm: SKBalinaDTO?
     let pumping: Bool
     let dumping: Bool

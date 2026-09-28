@@ -101,26 +101,16 @@ private struct SKArcadeKapaliKarti: View {
     }
 }
 
-/// "Open the terminal" — uyanışın tek çıkışı (birincil düğme rolü).
+/// "Open the terminal" — uyanışın tek çıkışı; genel `SKAksiyonTusu`nun
+/// birincil biçimi (M1-D I-a). Tık sesi burada, haptik bileşende.
 struct SKTerminalTusu: View {
     let akis: SKUyanisAkisi
 
     var body: some View {
-        Button {
-            SFXManager.shared.haptic(.medium)
+        SKAksiyonTusu(etiket: SKUyanisMetin.t("uyanis.arcade.terminal"), bicim: .birincil) {
             SKSesCalar.ortak.cal(.click)
             akis.terminaliAc()
-        } label: {
-            Text(SKUyanisMetin.t("uyanis.arcade.terminal"))
-                .rdlYazi(.dugme)
-                .skTekSatir()
-                .foregroundStyle(Color.rdlVurguUstu)
-                .padding(.horizontal, normalize(20))
-                .frame(minHeight: 44)
-                .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(6)))
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
     }
 }
 
@@ -248,6 +238,7 @@ private struct SKArcadeGeriSayim: View {
     }
 }
 
+/// UP/DOWN — genel `SKAksiyonTusu` (M1-D I-a, not §9 D7); kat alt yazıda.
 private struct SKArcadeTarafTusu: View {
     let taraf: SKArcadeTaraf
     let kat: Double
@@ -256,37 +247,16 @@ private struct SKArcadeTarafTusu: View {
     let sec: (SKArcadeTaraf) -> Void
 
     var body: some View {
-        let renk = skTarafRengi(taraf.rawValue)
-        let kose = RoundedRectangle(cornerRadius: normalize(8))
-        Button {
-            SFXManager.shared.haptic(.medium)
-            sec(taraf)
-        } label: {
-            VStack(spacing: normalize(4)) {
-                HStack(spacing: normalize(6)) {
-                    Image(systemName: taraf == .up ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
-                        .font(.caption.weight(.bold))
-                    Text(verbatim: skTarafMetni(taraf.rawValue))
-                        .rdlYazi(.tus)
-                        .skTekSatir()
-                }
-                Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.kat"), SKArcadeBicim.kat(kat)))
-                    .rdlYazi(.etiket)
-                    .skTekSatir()
-                    .monospacedDigit()
-                    .foregroundStyle(Color.rdlSoluk)
-            }
-            .foregroundStyle(renk)
-            .frame(maxWidth: .infinity, minHeight: normalize(72))
-            .background(secili ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi, in: kose)
-            .overlay(kose.stroke(renk, lineWidth: 2))
-            .background(Color.rdlTusGolgesi.clipShape(kose).offset(y: normalize(6)))
-            .contentShape(kose)
-        }
-        .buttonStyle(.plain)
-        .disabled(!acik && !secili)
-        .compositingGroup()
-        .opacity(acik || secili ? 1 : 0.4)
+        SKAksiyonTusu(
+            etiket: skTarafMetni(taraf.rawValue),
+            ikon: .yanda(taraf == .up ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill"),
+            altYazi: String(format: SKUyanisMetin.t("uyanis.arcade.kat"), SKArcadeBicim.kat(kat)),
+            renk: skTarafRengi(taraf.rawValue),
+            bicim: .tus(golge: 6),
+            boy: .esnek(asgariYukseklik: 72),
+            acik: acik,
+            secili: secili
+        ) { sec(taraf) }
     }
 }
 

@@ -1,0 +1,211 @@
+//
+//  SKAksiyonTusu.swift
+//  CryptoHighway · Satoshi's Keyboard · tek aksiyon tuşu (M1-D I-a)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  SK kabuğunun BÜTÜN büyük tuşları bu bileşendir: LONG · SHORT · CLOSE
+//  (terminal), uyanışın LONG/SHORT'u, arcade'in UP/DOWN'u ve "Open the
+//  terminal". Mimari notu §2 + §9 D7: *"üç özel kopya (`SKTerminalTusu`,
+//  `SKStrikeTusu`, `SKArcadeTarafTusu`) bu bileşene indirgenir; mevcut
+//  kareler aynen."* İndirgeme ölçüldü: öncesi/sonrası kareler piksel-diff
+//  (DURUM › M1-D › I-a).
+//
+//  ═══ İKİ BİÇİM, İKİ KARAR ROLÜ, YENİ ROL YOK (plan §0.3 rol kuralları) ═══
+//  · `.tus`      → **Aksiyon tuşu** rolü: 700 · 15 · 0,20 em · büyük harf ·
+//                  köşe 8 · `rdlGirdi` zemin · tarafın renginde 2 pt çerçeve
+//                  · katı gölge `rdlTusGolgesi` (düz ofset dikdörtgen,
+//                  `.shadow` DEĞİL — sıcak yolda gölge yok, not §6).
+//  · `.birincil` → **Birincil düğme** rolü: 700 · 12 · 0,15 em · büyük harf ·
+//                  köşe 6 · `rdlVurgu` dolu · `rdlVurguUstu` yazı · 44 pt.
+//  Punto, aralık, kasa ROLDEN gelir (`RDLYaziRolu`); burada sayı yok.
+//
+//  ═══ BASIŞ = AKSİYON (not §2.6) ═══════════════════════════════════════════
+//  Prototip 52 dosyada `pointerdown` dinler: tuş parmak DEĞDİĞİ an ateşler,
+//  kalktığı an değil. Burada `ButtonStyle`ın `isPressed`i `true` olduğu an
+//  eylem koşar ve `FrameRatePump.iste(0.45)` ile ilk kare 120 Hz'de çizilir.
+//  Bileşen bir `Button`dur (`tap_jesti_guard` mandalı oynamaz; VoiceOver'a
+//  düğme görünür). VoiceOver'ın çift dokunuşu `isPressed` üretmez, `action`
+//  üretir: `SKBasisMandali` o yolu da ateşler ama bir dokunuşu İKİ kez
+//  ateşlemez (basışta yandıysa `action` yutulur).
+//
+//  ═══ KAPALI TUŞ ═══════════════════════════════════════════════════════════
+//  `acik == false` → tuş %40 opak ve basılmaz (M0 `aria-disabled`, uyanış
+//  C4c). `secili` (arcade: girilen taraf) kapalıyken de tam opak kalır ve
+//  vurgu zemini alır. `compositingGroup` ölçüldü (M1-C4c): tek katman
+//  olmadan %40 her katmana ayrı iniyor ve gölge tuşun İÇİNDEN görünüyordu.
+//
+
+import SwiftUI
+
+// MARK: - Biçim
+
+/// Tuşun biçimi — iki KARAR rolünden biri.
+enum SKAksiyonTusuBicimi: Equatable {
+    /// Aksiyon tuşu rolü. `golge`: katı gölgenin dikey ofseti (pt, normalize edilir).
+    case tus(golge: CGFloat)
+    /// Birincil düğme rolü ("Open the terminal").
+    case birincil
+}
+
+/// Tuşun ikonu ve ikonun yeri.
+enum SKAksiyonTusuIkonu: Equatable {
+    /// Yazının ÜSTÜNDE, `.title3` kalın (uyanış LONG/SHORT: `arrow.up`).
+    case ustte(String)
+    /// Yazının YANINDA, `.caption` kalın (arcade UP/DOWN: `arrowtriangle.up.fill`).
+    case yanda(String)
+}
+
+/// Tuşun boyu.
+enum SKAksiyonTusuBoyu: Equatable {
+    /// Sabit kutu (uyanış strike tuşu 144×96, prototip `h-24 w-36`).
+    case sabit(genislik: CGFloat, yukseklik: CGFloat)
+    /// Satırı doldurur, en az bu kadar yüksek (arcade 72, terminal emir paneli).
+    case esnek(asgariYukseklik: CGFloat)
+}
+
+// MARK: - Tuş
+
+struct SKAksiyonTusu: View {
+    /// Görünen yazı — çağıran yerelleştirir; kasa ROLDEN gelir.
+    let etiket: String
+    var ikon: SKAksiyonTusuIkonu? = nil
+    /// Alt satır (`.etiket` rolü, soluk): "price goes up", "×1.94".
+    var altYazi: String? = nil
+    /// Tarafın rengi: yazı + çerçeve (`rdlVeri` yukarı · `rdlZarar` aşağı · `rdlVurgu`).
+    var renk: Color = .rdlVurgu
+    var bicim: SKAksiyonTusuBicimi = .tus(golge: 6)
+    var boy: SKAksiyonTusuBoyu = .esnek(asgariYukseklik: 72)
+    var acik = true
+    var secili = false
+    /// Basışta koşar (parmak değdiği an). `SKBasisMandali` çift ateşi yutar.
+    let basildi: () -> Void
+
+    @State private var mandal = SKBasisMandali()
+
+    var body: some View {
+        Button {
+            mandal.eylemden(basildi)
+        } label: {
+            switch bicim {
+            case .tus(let golge): tusGovdesi(golge: golge)
+            case .birincil: birincilGovde
+            }
+        }
+        .buttonStyle(SKBasisStili(mandal: mandal, basildi: basildi))
+        .disabled(!acik && !secili)
+        .compositingGroup()
+        .opacity(acik || secili ? 1 : 0.4)
+    }
+
+    // ── Aksiyon tuşu rolü ────────────────────────────────────────────────
+
+    private func tusGovdesi(golge: CGFloat) -> some View {
+        let kose = RoundedRectangle(cornerRadius: normalize(8))
+        return VStack(spacing: normalize(4)) {
+            switch ikon {
+            case .ustte(let ad):
+                Image(systemName: ad)
+                    .font(.title3.weight(.bold))
+                yazi
+            case .yanda(let ad):
+                HStack(spacing: normalize(6)) {
+                    Image(systemName: ad)
+                        .font(.caption.weight(.bold))
+                    yazi
+                }
+            case nil:
+                yazi
+            }
+            if let altYazi {
+                Text(verbatim: altYazi)
+                    .rdlYazi(.etiket)
+                    .skTekSatir()
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlSoluk)
+            }
+        }
+        .foregroundStyle(renk)
+        .modifier(SKAksiyonTusuBoyuModifier(boy: boy))
+        .background(secili ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi, in: kose)
+        .overlay(kose.stroke(renk, lineWidth: 2))
+        .background(Color.rdlTusGolgesi.clipShape(kose).offset(y: normalize(golge)))
+        .contentShape(kose)
+    }
+
+    private var yazi: some View {
+        Text(verbatim: etiket)
+            .rdlYazi(.tus)
+            .skTekSatir()
+    }
+
+    // ── Birincil düğme rolü ──────────────────────────────────────────────
+
+    private var birincilGovde: some View {
+        Text(verbatim: etiket)
+            .rdlYazi(.dugme)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlVurguUstu)
+            .padding(.horizontal, normalize(20))
+            .frame(minHeight: 44)
+            .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(6)))
+            .contentShape(Rectangle())
+    }
+}
+
+private struct SKAksiyonTusuBoyuModifier: ViewModifier {
+    let boy: SKAksiyonTusuBoyu
+
+    func body(content: Content) -> some View {
+        switch boy {
+        case .sabit(let g, let y):
+            content.frame(width: normalize(g), height: normalize(y))
+        case .esnek(let asgari):
+            content.frame(maxWidth: .infinity, minHeight: normalize(asgari))
+        }
+    }
+}
+
+// MARK: - Basış mandalı
+
+/// Bir dokunuş bir kez ateşler: basışta (`isPressed`) yandıysa bırakıştaki
+/// `action` yutulur; basış hiç görülmediyse (VoiceOver, donanım klavyesi)
+/// `action` ateşler. `@State`te durur; görünüm yeniden kurulsa da mandal kalır.
+@MainActor
+final class SKBasisMandali {
+    private var basistaYandi = false
+
+    func basistan(_ eylem: () -> Void) {
+        basistaYandi = true
+        FrameRatePump.iste(0.45)
+        SFXManager.shared.haptic(.medium)
+        eylem()
+    }
+
+    /// Bırakış: `action` bu bayrağı zaten düşürdüyse boş; parmak dışarı
+    /// kayıp `action` gelmediyse bir sonraki turda düşer (sonraki VoiceOver
+    /// dokunuşu yutulmasın).
+    func birakildi() {
+        Task { @MainActor [weak self] in self?.basistaYandi = false }
+    }
+
+    func eylemden(_ eylem: () -> Void) {
+        if basistaYandi { basistaYandi = false; return }
+        FrameRatePump.iste(0.45)
+        SFXManager.shared.haptic(.medium)
+        eylem()
+    }
+}
+
+/// Etiketi olduğu gibi çizer (görsel dekor yok — kareler `.plain` ile aynı);
+/// yalnız basışı dinler.
+private struct SKBasisStili: ButtonStyle {
+    let mandal: SKBasisMandali
+    let basildi: () -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, basili in
+                if basili { mandal.basistan(basildi) } else { mandal.birakildi() }
+            }
+    }
+}

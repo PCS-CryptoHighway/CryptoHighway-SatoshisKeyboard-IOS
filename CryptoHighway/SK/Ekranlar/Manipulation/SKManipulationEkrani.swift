@@ -46,7 +46,7 @@ final class SKManipModeli {
     private(set) var balinalar: [SKBalinaDTO] = []
     private(set) var board: SKBoardDTO?
     private(set) var benim: SKBenimDurumumDTO?
-    private(set) var pozisyonlar: [SKPozisyonDTO] = []
+    private(set) var pozisyonlar: [SKManipPozisyonDTO] = []
     private(set) var hata: String?
     private(set) var yukleniyor = false
 

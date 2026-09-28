@@ -88,8 +88,8 @@ private struct SKManipTarafTusu: View {
 struct SKManipPozisyonlarKarti: View {
     @Bindable var model: SKManipModeli
 
-    private var acikOlanlar: [SKPozisyonDTO] { model.pozisyonlar.filter(\.acik) }
-    private var kapananlar: [SKPozisyonDTO] { Array(model.pozisyonlar.filter { !$0.acik }.prefix(4)) }
+    private var acikOlanlar: [SKManipPozisyonDTO] { model.pozisyonlar.filter(\.acik) }
+    private var kapananlar: [SKManipPozisyonDTO] { Array(model.pozisyonlar.filter { !$0.acik }.prefix(4)) }
 
     var body: some View {
         SKYuzeyKarti(baslik: "YOUR POSITIONS", dilAnahtari: "sk.m3.piyasa.pozisyonlar", bilgi: "manip.position") {
@@ -122,7 +122,7 @@ struct SKManipPozisyonlarKarti: View {
 }
 
 private struct SKManipPozisyonSatiri: View {
-    let p: SKPozisyonDTO
+    let p: SKManipPozisyonDTO
     let ticker: String
     let yukleniyor: Bool
     let kapat: () -> Void
