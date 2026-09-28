@@ -1,0 +1,266 @@
+//
+//  SKPiyasaParcalari.swift
+//  CryptoHighway · Satoshi's Keyboard · M3 · Manipulation + Token Launch ortak parçaları (I4-B)
+//
+//  İki ekranın paylaştığı küçük yüzey öğeleri: ekran hâli ve tek satırı,
+//  seçim çipi, birincil/ikincil tuş, durum rozeti, token glifi, etiket–değer
+//  satırı, dürüst hata satırı. Kart = `SKYuzeyKarti`, metin rolleri `RDLYazi`;
+//  burada yeni rol, yeni malzeme doğmaz.
+//
+
+import SwiftUI
+
+/// M3 piyasa ekranlarının dil kısayolu — `sk.m3.piyasa.*` (EN + TR).
+enum SKPiyasaMetin {
+    static func t(_ anahtar: String, _ varsayilan: String) -> String {
+        AppLocale.t(anahtar, value: varsayilan)
+    }
+}
+
+// MARK: - Ekran hâli
+
+/// Sunucunun söylediği hâl. Üçüncü hâl (veri var) bir satır değil ekranın kendisidir.
+enum SKPiyasaDurumu: Equatable {
+    case yukleniyor
+    /// Adres · oturum · ağ yok.
+    case offline
+    /// 404: bayrak kapalı ya da hesap gerek.
+    case kapali
+    /// 200, kayıt yok.
+    case bos
+    case hazir
+
+    var satir: String? {
+        switch self {
+        case .yukleniyor: return SKPiyasaMetin.t("sk.m3.piyasa.durum.yukleniyor", "READING THE SERVER…")
+        case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
+        case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .bos: return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
+        case .hazir: return nil
+        }
+    }
+
+    static func hatadan(_ e: Error) -> SKPiyasaDurumu {
+        switch SKPiyasaHatasi.sinifla(e) {
+        case .modulKapali: return .kapali
+        default: return .offline
+        }
+    }
+}
+
+// MARK: - Seçim çipi
+
+/// Teminat · alım tutarı · dev buy · vesting çipleri. Seçili = vurgu zemini + kenar.
+struct SKSecimCipi: View {
+    let metin: String
+    let secili: Bool
+    let sec: () -> Void
+
+    var body: some View {
+        let kose = RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+        Button {
+            SFXManager.shared.haptic(.light)
+            sec()
+        } label: {
+            Text(verbatim: metin)
+                .rdlYazi(.dugme)
+                .monospacedDigit()
+                .skTekSatir()
+                .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlMetin)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(secili ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi, in: kose)
+                .overlay(kose.stroke(secili ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: secili ? 2 : 1))
+                .contentShape(kose)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(secili ? .isSelected : [])
+    }
+}
+
+// MARK: - Tuşlar
+
+/// Ekranın TEK birincil eylemi: dolu vurgu, tam genişlik (`birincil_eylem_guard`).
+/// Kapalıysa NEDEN kapalı olduğu altında tek satır yazar (`olu_tap_guard`).
+struct SKPiyasaBirincilTus: View {
+    let metin: String
+    var acik: Bool = true
+    /// `acik == false` iken oyuncuya söylenen sebep; kapı sessiz kalmaz.
+    var sebep: String? = nil
+    var yukleniyor: Bool = false
+    let bas: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+        Button {
+            SFXManager.shared.haptic(.medium)
+            SKSesCalar.ortak.cal(.click)
+            bas()
+        } label: {
+            Text(verbatim: metin)
+                .rdlYazi(.dugme)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlVurguUstu)
+                .padding(.horizontal, normalize(16))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.dugmeKosesi)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!acik || yukleniyor)
+        .opacity(acik && !yukleniyor ? 1 : 0.45)
+        if !acik, let sebep {
+            Text(verbatim: sebep)
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+        }
+        }
+    }
+}
+
+/// İkincil eylem: kenarlık, saydam zemin. `renk` rolü (kapatma/satış zarar rengi).
+struct SKPiyasaIkincilTus: View {
+    let metin: String
+    var renk: Color = .rdlVurgu
+    var acik: Bool = true
+    /// `acik == false` iken oyuncuya söylenen sebep.
+    var sebep: String? = nil
+    var yukleniyor: Bool = false
+    let bas: () -> Void
+
+    var body: some View {
+        let kose = RoundedRectangle(cornerRadius: normalize(RDLOlcu.dugmeKosesi))
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+        Button {
+            SFXManager.shared.haptic(.light)
+            bas()
+        } label: {
+            Text(verbatim: metin)
+                .rdlYazi(.dugme)
+                .skTekSatir()
+                .foregroundStyle(renk)
+                .padding(.horizontal, normalize(12))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(kose.stroke(renk.opacity(0.8), lineWidth: 1))
+                .contentShape(kose)
+        }
+        .buttonStyle(.plain)
+        .disabled(!acik || yukleniyor)
+        .opacity(acik && !yukleniyor ? 1 : 0.45)
+        if !acik, let sebep {
+            Text(verbatim: sebep)
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+        }
+        }
+    }
+}
+
+// MARK: - Rozet · glif
+
+/// Token durumu → rozet (prototip `STATUS`): NEW · PUMPING · DUMPING ·
+/// ON THE CURVE · GRADUATED · RUGGED · EXPIRED.
+enum SKTokenDurum {
+    /// Token durumu → rozet (prototip `STATUS`): NEW · PUMPING · DUMPING ·
+    /// ON THE CURVE · GRADUATED · RUGGED · EXPIRED. Kart başlığına da girer.
+    static func rozet(_ durum: String) -> SKRozet {
+        switch durum {
+        case "new": return SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.durum.new", "NEW"), renk: .rdlAmber)
+        case "pumping": return SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.durum.pumping", "PUMPING"), renk: .rdlAmber, bicim: .dolgu, murekkep: .rdlZemin)
+        case "dumping": return SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.durum.dumping", "DUMPING"), renk: .rdlZarar)
+        case "graduated": return SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.durum.graduated", "GRADUATED"), renk: .rdlVeri, bicim: .dolgu, murekkep: .rdlZemin)
+        case "rugged": return SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.durum.rugged", "RUGGED"), renk: .rdlZarar, bicim: .dolgu, murekkep: .rdlZemin)
+        case "expired": return SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.durum.expired", "EXPIRED"), renk: .rdlSoluk)
+        default: return SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.durum.bonding", "ON THE CURVE"), renk: .rdlSoluk)
+        }
+    }
+}
+
+struct SKTokenDurumRozeti: View {
+    let durum: String
+    var body: some View { SKTokenDurum.rozet(durum) }
+}
+
+/// Prototip `TokenGlyph`: ticker'ın ilk iki harfi, üç renkten biri (`glyph % 3`).
+struct SKTokenGlifi: View {
+    let ticker: String
+    let glyph: Int
+    var buyuk: Bool = false
+
+    private var renk: Color {
+        switch ((glyph % 3) + 3) % 3 {
+        case 0: return .rdlAmber
+        case 1: return .rdlVeri
+        default: return .rdlZarar
+        }
+    }
+
+    var body: some View {
+        let boy = normalize(buyuk ? 48 : 36)
+        let kose = RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+        Text(verbatim: String(ticker.prefix(2)))
+            .rdlYazi(buyuk ? .kartBasligi : .rozet)
+            .foregroundStyle(renk)
+            .frame(width: boy, height: boy)
+            .background(Color.rdlGirdi, in: kose)
+            .overlay(kose.stroke(renk, lineWidth: 2))
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Satırlar
+
+/// Etiket solda soluk, değer sağda — prototipin `<dl>` çifti.
+struct SKPiyasaSatiri: View {
+    let etiket: String
+    let deger: String
+    var renk: Color = .rdlMetin
+    var bilgi: String? = nil
+
+    var body: some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Text(verbatim: etiket)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            if let bilgi {
+                SKBilgiDugmesi(kimlik: bilgi).frame(height: RDLOlcu.bilgiCapi)
+            }
+            Spacer(minLength: normalizeWidth(8))
+            Text(verbatim: deger)
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(renk)
+                .skTekSatir()
+        }
+    }
+}
+
+/// Sunucunun tek satır dürüst hatası (409 sözlüğü). Kalıcı değil: sonraki
+/// başarılı eylem siler.
+struct SKPiyasaHataSatiri: View {
+    let metin: String?
+
+    var body: some View {
+        if let metin {
+            Text(verbatim: metin)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlKor)
+                .skTekSatir()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(metin)
+        }
+    }
+}
+
+/// Kâr/zarar rengi yuvarlanmış değerden okunur (`SKStrikeBicim` kuralı).
+func skPiyasaRengi(_ n: Double) -> Color {
+    let y = SKStrikeBicim.yuvarla(n, basamak: 2)
+    return y > 0 ? .rdlVeri : (y < 0 ? .rdlZarar : .rdlSoluk)
+}
+
+func skPiyasaOranRengi(_ oran: Double) -> Color {
+    let y = SKStrikeBicim.yuvarla(oran * 100, basamak: 1)
+    return y > 0 ? .rdlVeri : (y < 0 ? .rdlZarar : .rdlSoluk)
+}

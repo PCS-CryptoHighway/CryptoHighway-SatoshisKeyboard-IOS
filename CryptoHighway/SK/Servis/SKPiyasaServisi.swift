@@ -1,0 +1,602 @@
+//
+//  SKPiyasaServisi.swift
+//  CryptoHighway · Satoshi's Keyboard · M3 · manipülasyon + token lansmanı köprüsü (I4-B)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  `sk-piyasa` modülünün (Server-m3-piyasa · S4-C) iOS yarısı. Manipulation
+//  ve Token Launch ekranları TEK servisten okur: enstrüman = gerçek oyuncu
+//  lansmanı, defter = gerçek limit emirleri, fiyat = eğri. İstemcide para
+//  matematiği YOK: her sayı sunucudan gelir, ekran yalnız çizer.
+//
+//  ═══ SÖZLEŞME (Server-m3-piyasa/DURUM.md › S4-C sözleşme tablosu, birebir) ══
+//    GET  /sk/launch/feed · POST /sk/launch · GET /sk/launch/:id
+//    POST /sk/launch/:id/trade · POST /sk/launch/:id/claim-fees
+//    GET  /sk/manip/instruments · GET /sk/manip/:inst/book
+//    POST /sk/manip/:inst/order · DELETE /sk/manip/order/:id
+//    POST /sk/manip/:inst/position · POST /sk/manip/position/:id/close
+//    GET  /sk/manip/positions · GET /sk/manip/:inst/tape · GET /sk/manip/:inst/whales
+//    GET  /sk/manip/board · GET /sk/manip/:inst/me
+//  Bayraklar `SK_LAUNCH_ENABLED` · `SK_MANIP_ENABLED` KAPALI doğar → 404 =
+//  modül bu sunucuda açık değil (dürüst satır, sahte kart yok).
+//
+//  ═══ ÜÇ DÜRÜST HÂL ════════════════════════════════════════════════════════
+//  OFFLINE (adres yok · oturum yok · ağ yok) · KAPALI (404 / hesap gerek) ·
+//  BOŞ (200, kimse lansman yapmamış). Üçü de ekranın kendi satırıdır; örnek
+//  veri, kayıt oynatma, tohumdan kalabalık YOK (plan §0.3).
+//
+//  ═══ WS (M3-MIMARI-NOTU §4.3 · S4-A açar) ═════════════════════════════════
+//  Konu `'sk'`, alt türler `sk:token {launchId, seq}` · `sk:manip
+//  {instrument}`. Sunucu tarafı S4-A birleşince açılır; bu dosya o güne dek
+//  konuya ABONE OLMAZ (`ws_sozlugu_guard` Y4). Kanal adı ve alt tür sözlüğü
+//  TEK yerde (`SKPiyasaKanali`): S4-A bağlayınca `sinyal(_:)` çağrılır,
+//  ekranlar REST'ten yeniden okur — mesajın kendisi veri taşımaz.
+//
+//  ═══ TAZELEME ≤ 4 Hz (§6) ═════════════════════════════════════════════════
+//  Defter/şerit okumaları `SKPiyasaNabzi` ile 250 ms'ye kenetlenir: art arda
+//  gelen sinyaller tek okumaya iner. Sinyal yokken ekran 5 sn'de bir okur
+//  (WS gelince bu yedek kalır; uyanıştaki 500 ms yoklama TAŞINMADI).
+//
+
+import Combine
+import FirebaseAuth
+import Foundation
+import Observation
+
+// MARK: - Sözleşme · Token Launch
+
+struct SKLansmanKartiDTO: Decodable, Identifiable, Equatable {
+    let id: String
+    let ticker: String
+    let name: String
+    let glyph: Int
+    let mine: Bool
+    /// `new · pumping · dumping · bonding · graduated · rugged · expired`
+    let status: String
+    let launchedAt: String
+    let lastTradeAt: String
+    let priceUsd: Double
+    let marketCapUsd: Double
+    /// 0…1, eğrinin dolma oranı.
+    let graduation: Double
+    let change5m: Double
+    let holders: Int
+    let volumeUsd: Double
+    let antiSniper: Bool
+    let vestPct: Int
+    let trades: Int
+}
+
+struct SKEgriDTO: Decodable, Equatable {
+    let priceUsd: Double
+    let marketCapUsd: Double
+    let raisedUsd: Double
+    let graduationUsd: Double
+    let graduation: Double
+    let graduated: Bool
+    let feeBpsNow: Double
+    let supply: Double
+}
+
+struct SKMumDTO: Decodable, Equatable {
+    /// Saniye (UTC), dakika hizalı.
+    let time: Int
+    let open: Double
+    let high: Double
+    let low: Double
+    let close: Double
+}
+
+struct SKLansmanIslemiDTO: Decodable, Equatable, Identifiable {
+    let seq: Int
+    let at: String
+    let side: String
+    /// `dev · trade · rug · position-open · position-close · liquidation`
+    let kind: String
+    let quoteUsd: Double
+    let tokens: Double
+    let price: Double
+    let mine: Bool
+    var id: Int { seq }
+}
+
+struct SKRugDTO: Decodable, Equatable {
+    let ruggedAt: String?
+    let drop: Double
+}
+
+struct SKCantaDTO: Decodable, Equatable {
+    let amount: Double
+    let devAmount: Double
+    let costUsd: Double
+    let valueIfSoldNowUsd: Double
+    let pnlUsd: Double
+}
+
+struct SKKurucuUcretiDTO: Decodable, Equatable {
+    let unpaidUsd: Double
+    let totalUsd: Double
+    let claimedToday: Bool
+}
+
+struct SKReplayDTO: Decodable, Equatable {
+    let dbTrades: Int
+    let streamLength: Int?
+}
+
+struct SKLansmanDetayiDTO: Decodable, Equatable, Identifiable {
+    let id: String
+    let ticker: String
+    let name: String
+    let glyph: Int
+    let mine: Bool
+    let status: String
+    let launchedAt: String
+    let lastTradeAt: String
+    let priceUsd: Double
+    let marketCapUsd: Double
+    let graduation: Double
+    let change5m: Double
+    let holders: Int
+    let volumeUsd: Double
+    let antiSniper: Bool
+    let vestPct: Int
+    let trades: Int
+    let creatorIsYou: Bool
+    let curve: SKEgriDTO
+    let candles: [SKMumDTO]
+    /// Son 60 gerçek işlem, en eski başta; ad YOK.
+    let tape: [SKLansmanIslemiDTO]
+    let rug: SKRugDTO
+    let graduatedAt: String?
+    let expiredAt: String?
+    let bag: SKCantaDTO?
+    let creatorFees: SKKurucuUcretiDTO?
+    let replay: SKReplayDTO
+
+    var kart: SKLansmanKartiDTO {
+        SKLansmanKartiDTO(id: id, ticker: ticker, name: name, glyph: glyph, mine: mine, status: status,
+                          launchedAt: launchedAt, lastTradeAt: lastTradeAt, priceUsd: priceUsd,
+                          marketCapUsd: marketCapUsd, graduation: graduation, change5m: change5m,
+                          holders: holders, volumeUsd: volumeUsd, antiSniper: antiSniper,
+                          vestPct: vestPct, trades: trades)
+    }
+}
+
+struct SKLansmanAkisiDTO: Decodable, Equatable {
+    let windowMs: Int
+    let launches: [SKLansmanKartiDTO]
+}
+
+struct SKIslemSonucuDTO: Decodable, Equatable {
+    let tradeId: String
+    let seq: Int
+    let side: String
+    let kind: String
+    let tokens: Double
+    let quoteUsd: Double
+    let feeUsd: Double
+    let priceBefore: Double
+    let priceAfter: Double
+    let rug: Bool
+    let status: String
+}
+
+struct SKUcretTalebiDTO: Decodable, Equatable {
+    let claimId: String
+    let amountUsd: Double
+    let day: String
+    let claimedAt: String
+}
+
+// MARK: - Sözleşme · Manipulation
+
+struct SKEnstrumanDTO: Decodable, Identifiable, Equatable {
+    let id: String
+    let ticker: String
+    let name: String
+    let glyph: Int
+    let status: String
+    let priceUsd: Double
+    let marketCapUsd: Double
+    let change1h: Double
+    let volumeUsd: Double
+    let openOrders: Int
+    let bestBid: Double?
+    let bestAsk: Double?
+    let emptyBook: Bool
+    let myOpenOrders: Int
+    let myPosition: Bool
+}
+
+struct SKDefterKademesiDTO: Decodable, Equatable {
+    let price: Double
+    let size: Double
+    let orders: Int
+}
+
+struct SKDefterDTO: Decodable, Equatable {
+    let instrument: String
+    let ticker: String
+    let bids: [SKDefterKademesiDTO]
+    let asks: [SKDefterKademesiDTO]
+    let curvePriceUsd: Double
+    let bestBid: Double?
+    let bestAsk: Double?
+    let spread: Double?
+    let empty: Bool
+    let openOrders: Int
+}
+
+struct SKEmirDTO: Decodable, Identifiable, Equatable {
+    let id: String
+    let instrument: String
+    let side: String
+    let price: Double
+    let size: Double
+    let filled: Double
+    let remaining: Double
+    let status: String
+    let reservedUsd: Double
+    let createdAt: String
+}
+
+struct SKDolumDTO: Decodable, Equatable {
+    let fillId: String
+    let price: Double
+    let qty: Double
+    let quoteUsd: Double
+    let makerOrderId: String
+}
+
+struct SKEmirSonucuDTO: Decodable, Equatable {
+    let order: SKEmirDTO
+    let fills: [SKDolumDTO]
+}
+
+struct SKManipPozisyonDTO: Decodable, Identifiable, Equatable {
+    let id: String
+    let instrument: String
+    let side: String
+    let marginUsd: Double
+    let leverage: Double
+    let qty: Double
+    let entry: Double
+    let liq: Double
+    let gold: Double
+    /// `OPEN · CLOSED · LIQUIDATED`
+    let status: String
+    let openedAt: String
+    let closedAt: String?
+    let closePrice: Double?
+    let pnlUsd: Double?
+    let markPrice: Double?
+    let unrealizedUsd: Double?
+
+    var acik: Bool { status == "OPEN" }
+}
+
+struct SKSeritSatiriDTO: Decodable, Equatable {
+    let at: String
+    let side: String
+    let kind: String
+    let price: Double
+    let tokens: Double
+    let quoteUsd: Double
+    /// `curve · book`
+    let venue: String
+    let mine: Bool
+}
+
+struct SKSeritDTO: Decodable, Equatable {
+    let instrument: String
+    let rows: [SKSeritSatiriDTO]
+}
+
+struct SKBalinaDTO: Decodable, Equatable {
+    let at: String
+    let kind: String
+    let sizeUsd: Double
+    let priceBefore: Double
+    let priceAfter: Double
+    let movePct: Double
+}
+
+struct SKBalinalarDTO: Decodable, Equatable {
+    let instrument: String
+    let windowMs: Int
+    let whales: [SKBalinaDTO]
+}
+
+struct SKBoardSatiriDTO: Decodable, Equatable, Identifiable {
+    let rank: Int
+    let username: String
+    let pnlUsd: Double
+    let trades: Int
+    var id: Int { rank }
+}
+
+struct SKBoardDTO: Decodable, Equatable {
+    let day: String
+    let rows: [SKBoardSatiriDTO]
+    let me: SKBoardSatiriDTO?
+}
+
+struct SKBenimCantamDTO: Decodable, Equatable {
+    let amount: Double
+    let devAmount: Double
+    let costUsd: Double
+}
+
+struct SKBenimDurumumDTO: Decodable, Equatable {
+    let instrument: String
+    let bag: SKBenimCantamDTO?
+    let openOrders: [SKEmirDTO]
+    let position: SKManipPozisyonDTO?
+    let markPrice: Double
+}
+
+struct SKPozisyonlarDTO: Decodable, Equatable {
+    let positions: [SKManipPozisyonDTO]
+}
+
+struct SKEnstrumanlarDTO: Decodable, Equatable {
+    let instruments: [SKEnstrumanDTO]
+}
+
+// MARK: - İstek gövdeleri
+
+private struct SKLansmanGovdesi: Encodable {
+    let name: String
+    let ticker: String
+    let devBuy: Int
+    let antiSniper: Bool
+    let vestPct: Int
+}
+
+private struct SKIslemGovdesi: Encodable {
+    let side: String
+    let amount: Double
+    let dev: Bool?
+}
+
+private struct SKEmirGovdesi: Encodable {
+    let side: String
+    let price: Double
+    let size: Double
+}
+
+private struct SKPozisyonGovdesi: Encodable {
+    let side: String
+    let margin: Double
+}
+
+// MARK: - Hata
+
+/// Sunucunun 409/404 sözlüğü (sözleşme tablosu). Her kod tek satır dürüst
+/// metindir; sınıflandırma dize değil KOD üstünden (`APIError.backendCode`).
+enum SKPiyasaHatasi: Error, Equatable {
+    case tickerGecersiz     // 400 TICKER_INVALID
+    case tickerAlinmis      // 409 TICKER_TAKEN
+    case goldYok            // 409 NO_GOLD
+    case bakiyeYok          // 409 NO_FUNDS
+    case tokenYok           // 409 NO_TOKENS
+    case lansmanBitti       // 409 LAUNCH_EXPIRED
+    case kurucuDegil        // 403 NOT_CREATOR
+    case talepYok           // 409 NOTHING_TO_CLAIM
+    case bugunTalepEdildi   // 409 ALREADY_CLAIMED_TODAY
+    case shortYok           // 409 SHORT_NOT_AVAILABLE
+    case pozisyonAcik       // 409 POSITION_OPEN
+    case pozisyonAcikDegil  // 409 POSITION_NOT_OPEN
+    case emirAcikDegil      // 409 ORDER_NOT_OPEN
+    case bulunamadi         // 404 LAUNCH/INSTRUMENT/ORDER/POSITION_NOT_FOUND
+    case modulKapali        // 404 (kodsuz) · 401 · 409 ACCOUNT_REQUIRED
+    case ulasilamadi
+
+    /// Tek satır dürüst metin (EN + TR); anahtar `sk.m3.piyasa.hata.*`.
+    var metin: String {
+        switch self {
+        case .tickerGecersiz: return AppLocale.t("sk.m3.piyasa.hata.ticker", value: "TICKER · 2–8 LETTERS OR DIGITS, NOT A LIVE COIN")
+        case .tickerAlinmis: return AppLocale.t("sk.m3.piyasa.hata.tickerAlinmis", value: "TICKER · TAKEN")
+        case .goldYok: return AppLocale.t("sk.m3.piyasa.hata.gold", value: "NOT ENOUGH GOLD")
+        case .bakiyeYok: return AppLocale.t("sk.m3.piyasa.hata.bakiye", value: "NOT ENOUGH VIRTUAL $")
+        case .tokenYok: return AppLocale.t("sk.m3.piyasa.hata.token", value: "NOTHING TO SELL")
+        case .lansmanBitti: return AppLocale.t("sk.m3.piyasa.hata.bitti", value: "EXPIRED · NO TRADE FOR 6 H · SELLING STAYS OPEN")
+        case .kurucuDegil: return AppLocale.t("sk.m3.piyasa.hata.kurucu", value: "ONLY THE CREATOR CLAIMS FEES")
+        case .talepYok: return AppLocale.t("sk.m3.piyasa.hata.talepYok", value: "NOTHING TO CLAIM")
+        case .bugunTalepEdildi: return AppLocale.t("sk.m3.piyasa.hata.talepBugun", value: "CLAIMED TODAY · ONCE A DAY")
+        case .shortYok: return AppLocale.t("sk.m3.piyasa.hata.short", value: "SHORT NOT AVAILABLE · NO ONE LENDS THIS TOKEN")
+        case .pozisyonAcik: return AppLocale.t("sk.m3.piyasa.hata.pozisyonAcik", value: "ONE OPEN POSITION PER TOKEN")
+        case .pozisyonAcikDegil: return AppLocale.t("sk.m3.piyasa.hata.pozisyonKapali", value: "POSITION ALREADY CLOSED")
+        case .emirAcikDegil: return AppLocale.t("sk.m3.piyasa.hata.emirKapali", value: "ORDER ALREADY FILLED OR CANCELLED")
+        case .bulunamadi: return AppLocale.t("sk.m3.piyasa.hata.bulunamadi", value: "NOT FOUND · GONE FROM THE FEED")
+        case .modulKapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .ulasilamadi: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
+        }
+    }
+
+    static func sinifla(_ e: Error) -> SKPiyasaHatasi {
+        if let h = e as? SKPiyasaHatasi { return h }
+        guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
+        switch (status, api.backendCode) {
+        case (400, "TICKER_INVALID"): return .tickerGecersiz
+        case (409, "TICKER_TAKEN"): return .tickerAlinmis
+        case (409, "NO_GOLD"): return .goldYok
+        case (409, "NO_FUNDS"): return .bakiyeYok
+        case (409, "NO_TOKENS"): return .tokenYok
+        case (409, "LAUNCH_EXPIRED"): return .lansmanBitti
+        case (403, "NOT_CREATOR"): return .kurucuDegil
+        case (409, "NOTHING_TO_CLAIM"): return .talepYok
+        case (409, "ALREADY_CLAIMED_TODAY"): return .bugunTalepEdildi
+        case (409, "SHORT_NOT_AVAILABLE"): return .shortYok
+        case (409, "POSITION_OPEN"): return .pozisyonAcik
+        case (409, "POSITION_NOT_OPEN"): return .pozisyonAcikDegil
+        case (409, "ORDER_NOT_OPEN"): return .emirAcikDegil
+        case (404, "LAUNCH_NOT_FOUND"), (404, "INSTRUMENT_NOT_FOUND"),
+             (404, "ORDER_NOT_FOUND"), (404, "POSITION_NOT_FOUND"): return .bulunamadi
+        case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali
+        default: return .ulasilamadi
+        }
+    }
+}
+
+// MARK: - WS kanalı (tek sabit; S4-A bağlar)
+
+enum SKPiyasaKanali {
+    /// `RealTimeService.Topic.sk` — konu adı tek yerde.
+    static let konu = "sk"
+    enum AltTur: String, CaseIterable {
+        case token = "sk:token"
+        case manip = "sk:manip"
+    }
+}
+
+/// Bir WS sinyali — veri taşımaz, "yeniden oku" der.
+struct SKPiyasaSinyali: Equatable {
+    let altTur: SKPiyasaKanali.AltTur
+    /// `sk:token` → launchId · `sk:manip` → instrument
+    let kimlik: String?
+    let an: Date
+}
+
+// MARK: - ≤ 4 Hz kenetleme
+
+/// Art arda gelen okuma isteklerini 250 ms'ye kenetler (§6 defter/bant ≤ 4 Hz).
+@MainActor
+final class SKPiyasaNabzi {
+    static let enKisaAralik: TimeInterval = 0.25
+    private var son: Date = .distantPast
+    private var bekleyen: Task<Void, Never>?
+
+    func iste(_ is_: @escaping @MainActor () async -> Void) {
+        let simdi = Date()
+        let gecen = simdi.timeIntervalSince(son)
+        if gecen >= Self.enKisaAralik, bekleyen == nil {
+            son = simdi
+            Task { @MainActor in await is_() }
+            return
+        }
+        guard bekleyen == nil else { return }
+        let kalan = max(0, Self.enKisaAralik - gecen)
+        bekleyen = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(kalan * 1_000_000_000))
+            self?.son = Date()
+            self?.bekleyen = nil
+            await is_()
+        }
+    }
+}
+
+// MARK: - Servis
+
+@MainActor
+@Observable
+final class SKPiyasaServisi {
+    static let ortak = SKPiyasaServisi()
+
+    /// Sinyal yokken ekranın yedek okuma aralığı (WS gelince yedek kalır).
+    static let yedekOkumaSn: UInt64 = 5
+
+    /// S4-A `'sk'` konusunu bağlayınca `sk:token` / `sk:manip` mesajı buraya
+    /// düşer; ekranlar bunu gözler ve REST'ten yeniden okur.
+    private(set) var sonSinyal: SKPiyasaSinyali?
+
+    @ObservationIgnored private let client = APIClient()
+
+    private init() {}
+
+    func sinyal(_ altTur: SKPiyasaKanali.AltTur, kimlik: String?) {
+        sonSinyal = SKPiyasaSinyali(altTur: altTur, kimlik: kimlik, an: Date())
+    }
+
+    /// Adres ya da oturum yoksa istek KURULMAZ — gerçek çevrimdışının hatası.
+    var baglanabilir: Bool { APIConfig.adres != nil && Auth.auth().currentUser != nil }
+
+    // ── Token Launch ────────────────────────────────────────────────────
+
+    func lansmanAkisi() async throws -> SKLansmanAkisiDTO {
+        try await istek(Endpoint(path: "/sk/launch/feed", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func lansmanAc(ad: String, ticker: String, devBuy: Int, antiSniper: Bool, vestPct: Int) async throws -> SKLansmanDetayiDTO {
+        try await istek(Endpoint(path: "/sk/launch", method: .POST),
+                        govde: SKLansmanGovdesi(name: ad, ticker: ticker, devBuy: devBuy, antiSniper: antiSniper, vestPct: vestPct))
+    }
+
+    func lansmanDetayi(_ id: String) async throws -> SKLansmanDetayiDTO {
+        try await istek(Endpoint(path: "/sk/launch/\(id)", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    /// `side buy` → `amount` sanal $; `side sell` → `amount` token.
+    func islem(_ id: String, al: Bool, miktar: Double, dev: Bool = false) async throws -> SKIslemSonucuDTO {
+        try await istek(Endpoint(path: "/sk/launch/\(id)/trade", method: .POST),
+                        govde: SKIslemGovdesi(side: al ? "buy" : "sell", amount: miktar, dev: dev ? true : nil))
+    }
+
+    func ucretTalepEt(_ id: String) async throws -> SKUcretTalebiDTO {
+        try await istek(Endpoint(path: "/sk/launch/\(id)/claim-fees", method: .POST), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    // ── Manipulation ────────────────────────────────────────────────────
+
+    func enstrumanlar() async throws -> SKEnstrumanlarDTO {
+        try await istek(Endpoint(path: "/sk/manip/instruments", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func defter(_ inst: String) async throws -> SKDefterDTO {
+        try await istek(Endpoint(path: "/sk/manip/\(inst)/book", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func emirVer(_ inst: String, alis: Bool, fiyat: Double, adet: Double) async throws -> SKEmirSonucuDTO {
+        try await istek(Endpoint(path: "/sk/manip/\(inst)/order", method: .POST),
+                        govde: SKEmirGovdesi(side: alis ? "BUY" : "SELL", price: fiyat, size: adet))
+    }
+
+    func emirIptal(_ id: String) async throws -> SKEmirDTO {
+        try await istek(Endpoint(path: "/sk/manip/order/\(id)", method: .DELETE), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func pozisyonAc(_ inst: String, long: Bool, teminat: Int) async throws -> SKManipPozisyonDTO {
+        try await istek(Endpoint(path: "/sk/manip/\(inst)/position", method: .POST),
+                        govde: SKPozisyonGovdesi(side: long ? "long" : "short", margin: Double(teminat)))
+    }
+
+    func pozisyonKapat(_ id: String) async throws -> SKManipPozisyonDTO {
+        try await istek(Endpoint(path: "/sk/manip/position/\(id)/close", method: .POST), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func pozisyonlar() async throws -> SKPozisyonlarDTO {
+        try await istek(Endpoint(path: "/sk/manip/positions", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func serit(_ inst: String, limit: Int = 12) async throws -> SKSeritDTO {
+        try await istek(Endpoint(path: "/sk/manip/\(inst)/tape", method: .GET,
+                                 queryItems: [URLQueryItem(name: "limit", value: String(limit))]),
+                        govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func balinalar(_ inst: String) async throws -> SKBalinalarDTO {
+        try await istek(Endpoint(path: "/sk/manip/\(inst)/whales", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func board() async throws -> SKBoardDTO {
+        try await istek(Endpoint(path: "/sk/manip/board", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    func benimDurumum(_ inst: String) async throws -> SKBenimDurumumDTO {
+        try await istek(Endpoint(path: "/sk/manip/\(inst)/me", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    // ── Ortak ───────────────────────────────────────────────────────────
+
+    private func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?) async throws -> C {
+        guard baglanabilir else { throw SKPiyasaHatasi.ulasilamadi }
+        let token = try await Self.ilkDeger(FirebaseAuthService.shared.getTokenAsync())
+        return try await Self.ilkDeger(client.send(e, body: govde,
+                                                   additionalHeaders: ["Authorization": "Bearer \(token)"]))
+    }
+
+    nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
+        for try await v in p.values { return v }
+        throw URLError(.cannotParseResponse)
+    }
+}

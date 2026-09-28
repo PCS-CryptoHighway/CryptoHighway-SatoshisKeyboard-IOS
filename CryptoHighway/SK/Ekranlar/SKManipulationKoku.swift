@@ -1,8 +1,12 @@
 //
 //  SKManipulationKoku.swift
-//  CryptoHighway · Satoshi's Keyboard · M3 · MANIPULATION kökü (I4-K)
+//  CryptoHighway · Satoshi's Keyboard · M3 · MANIPULATION kökü (I4-K → I4-B)
 //
-//  Bugün boş kök: başlık + ⓘ + dürüst OFFLINE (`SKM3KokIskeleti`).
+//  Kök: kaydırma bağlamı BURADA (`kaydirma_baglami_guard`), ekran
+//  `SKManipulationEkrani` (gerçek oyuncu piyasası; OFFLINE / KAPALI / BOŞ
+//  hâlleri ekranın kendi satırı). Ray çipi dünya içinde açıldığında
+//  (`SKRayKoku` `.manipulation` satırı) kök bayrağı `skKabukIcinde` gelir ve
+//  `SKPiyasaBaslik` başlığı çizmez — başlığı ray taşır (M3 birleşimi).
 //
 
 import SwiftUI
@@ -10,8 +14,7 @@ import SwiftUI
 struct SKManipulationKoku: View {
     var body: some View {
         ScrollView {
-            SKM3KokIskeleti(dilAnahtari: "sk.cip.manipulation", baslik: "MANIPULATION",
-                            bilgi: "manip.page")
+            SKManipulationEkrani(itilen: true)
         }
         .skM3KokZemini()
     }
