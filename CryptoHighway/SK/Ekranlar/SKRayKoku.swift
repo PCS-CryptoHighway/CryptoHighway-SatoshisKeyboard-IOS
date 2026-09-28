@@ -1,0 +1,142 @@
+//
+//  SKRayKoku.swift
+//  CryptoHighway · Satoshi's Keyboard · ray çipinin DÜNYA İÇİNDE açılan kökü
+//
+//  ═══ KARAR (orkestra 2026-09-28; kaynak plan §0.3 + M0 anatomisi) ═════════
+//  M0 taslağında bir ray çipine dokununca sayfa DÜNYANIN İÇİNDE değişir: üst
+//  çubuk + pil + ray yerinde kalır, çip seçili çizilir (`rails.js` çip
+//  tıklaması). Bizde `.yol` ekranı İTİYORDU: ray ve üst çubuk kayboluyor,
+//  CH ekranı kendi `HeaderView`ıyla geliyordu (gezinme #8: Pro'da iki, Dōjō'da
+//  üç üst çubuk). Çekmece satırları itilen ekran KALIR — ama artık SK
+//  chrome'uyla (`SKItilenKabuk`), kendi başlığıyla değil.
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  `SKYol → içeride açılan kök görünüm` tablosu — TEK yer. `SKRaySatiri`
+//  dokunuşta buraya sorar; `SKDunyaSekmesi` kökü buradan çizer; `-sk_yol`
+//  kare kapısı da aynı tabloyu okur. Kabuk sözleşmesi (`SKDunya` · `SKYol`
+//  · `SKCekmeceIcerigi`) DEĞİŞMEDİ: çipin hedefi yine `.yol(.activity)`,
+//  nöbet yine aynı satırı ölçer; değişen şey varışın NEREDE çizildiğidir.
+//
+//  ═══ M1-E · E-2 PAYI (bu dosya) ═══════════════════════════════════════════
+//  I4-A (`sk-m3-arcade` @ 59dfddb1) aynı mekanizmayı altı M3 çipi için
+//  yazdı (ARCADE · MANIPULATION · EVENTS · COUNCIL · VOTE · HALL). Burası
+//  CH ekranlarına giden ray çiplerinin tablosudur: varış `MainFlowRouter.Screen`
+//  ve görünüm `router.destinationView(for:)` — ekran tablosu TEK yerde kalır
+//  (`skRotaHedefleri`nin ikiz gerekçesi). Birleşimde iki tablo tek dosyada
+//  buluşur (bilinen çakışma, DURUM'da yazılı): `icerideAcilanlar` birleşimi,
+//  `gorunum` iki `switch`in birleşimi.
+//
+//  ⚠ Kök bayrağı: içeride açılan kök `skKabukIcinde = true` alır
+//    (`SKDunyaKoku` ile aynı), yani `HeaderView` çizmez ve paylaşılan
+//    ekranlar ikinci üst çubuk doğurmaz (A8).
+//  ⚠ Item Terminal içeride açılınca `terminalDeeplink = .item` yazılır
+//    (`navigateToTerminal(.item)`in yaptığı şey); ekran belirince o sekmeye
+//    kayar. TRUE MIND Activity'nin kartına kayar (`activityCipasi`).
+//
+
+import SwiftUI
+
+enum SKRayKoku {
+    /// Activity'de TRUE MIND kartının kaydırma çıpası (`ActivityView` `.id`).
+    static let trueMindCipasi = "truemind"
+
+    /// Ray çipi → Router ekranı. Dünya İÇİNDE açılan CH çipleri; sıra
+    /// `SKYol`ün sırası. Çekmece-yalnız yollar (profile, market, history…)
+    /// burada YOK: onlar rayda değildir, itilir.
+    private static let ekranlar: [SKYol: MainFlowRouter.Screen] = [
+        .activity:       .activity,
+        .itemTerminal:   .newTerminal,
+        .quantumForge:   .quantumForge,
+        .inventory:      .inventory,
+        .leaderboards:   .leaderBoard(context: .cryptoMarket),
+        .wallet:         .wallet,
+        .streakHub:      .streakHub,
+        .dailyChallenge: .dailyChallenge,
+        .achievements:   .achievements,
+        .highwayPass:    .highwayPass,
+        .liveEvents:     .liveEvents,
+        .vip:            .vipStatus,
+        .orders:         .orderHub,
+        .clash:          .clashLobby,
+        .fightArena:     .fightArenaGate,
+        .rift:           .rift,
+        .sefer:          .sefer,
+        .hunt:           .huntLedger,
+        .honestPart:     .provingLedger,
+        .games:          .gamesHub,
+        .tutorials:      .tutorials,
+        .settings:       .settings,
+        .notifications:  .notifications,
+        .trueMind:       .activity,
+        .lfaPlay:        .lfaPlay,
+        .lfaEquipment:   .lfaCoreSettings,
+        .lfaLaser:       .lfaLaser,
+        .dojoHome:       .dojoHome,
+        .packs:          .purchase(tab: .packs),
+    ]
+
+    /// Dünya İÇİNDE açılan ray çipleri. Saf küme — görünüm kurmadan sorulur
+    /// (nöbet ve kare kapısı).
+    static let icerideAcilanlar: Set<SKYol> = Set(ekranlar.keys)
+
+    /// Bu yol bir ray çipi olarak DÜNYA İÇİNDE açılır mı.
+    static func icindeAcilir(_ yol: SKYol) -> Bool {
+        icerideAcilanlar.contains(yol)
+    }
+
+    /// Verilen dünyanın verilen pil tarafındaki rayında, bu yola giden ve
+    /// içeride açılan çip — kare kapısı (`-sk_yol`) bunu sorar.
+    static func cip(_ yol: SKYol, dunya: SKDunya, pilDegeri: String) -> SKCip? {
+        guard icindeAcilir(yol) else { return nil }
+        return dunya.ray(pilDegeri).first {
+            if case .yol(let y) = $0.hedef { return y == yol }
+            return false
+        }
+    }
+
+    /// Çip seçildi — itmenin yaptığı yan etkilerin dünya-içi karşılığı.
+    /// `yurut`un push'u yok; yalnız ekranın beklediği işaretler.
+    @MainActor
+    static func secildi(_ yol: SKYol, router: MainFlowRouter) {
+        switch yol {
+        case .itemTerminal: router.terminalDeeplink = .item
+        case .trueMind:     SKKabukDurumu.ortak.activityCipasi = trueMindCipasi
+        default:            break
+        }
+    }
+
+    /// Dünya sekmesinin KÖKÜ: seçili çip içeride açılıyorsa onun kökü,
+    /// yoksa dünyanın kendi kökü (`SKDunyaKoku`).
+    @MainActor
+    @ViewBuilder
+    static func icerik(dunya: SKDunya, pilDegeri: String, cip: String?) -> some View {
+        if let cip,
+           let hedef = dunya.ray(pilDegeri).first(where: { $0.ad == cip })?.hedef,
+           case .yol(let yol) = hedef,
+           let kok = gorunum(yol) {
+            kok
+                // SK KÖKÜ bayrağı — `SKDunyaKoku` ile aynı sebep (A8).
+                .environment(\.skKabukIcinde, true)
+        } else {
+            SKDunyaKoku(dunya: dunya, pilDegeri: pilDegeri)
+        }
+    }
+
+    /// Tablo. `nil` = bu yol itilir (çekmece varışı).
+    @MainActor
+    static func gorunum(_ yol: SKYol) -> AnyView? {
+        guard let ekran = ekranlar[yol] else { return nil }
+        return AnyView(SKRayEkrani(ekran: ekran))
+    }
+}
+
+/// Router'ın ekran tablosundan çizilen dünya-içi kök. `AnyView` yalnız
+/// dünya kökünde, bir kez — tablo heterojen, sarmalayıcı kaçınılmaz.
+private struct SKRayEkrani: View {
+    let ekran: MainFlowRouter.Screen
+    @EnvironmentObject private var router: MainFlowRouter
+
+    var body: some View {
+        router.destinationView(for: ekran)
+    }
+}

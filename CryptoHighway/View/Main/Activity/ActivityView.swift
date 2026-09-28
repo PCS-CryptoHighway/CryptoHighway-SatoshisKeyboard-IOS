@@ -41,6 +41,19 @@ struct ActivityView: View {
     /// eklemek yeni bir gözlemci demek. `StreakHubView` benzer bir bağı
     /// gerekçesiyle reddetmiş (WS güncellemesi → AttributeGraph cycle).
     /// `userVM` ve `lfaVM` ZATEN buradalar — yeni kaynak doğmuyor.
+
+    /// SK ray çipi TRUE MIND'ın varışı: kabuk durumundaki çıpa varsa oraya kay.
+    private func trueMindCipasinaKay(_ proxy: ScrollViewProxy) {
+        let durum = SKKabukDurumu.ortak
+        guard let cipa = durum.activityCipasi else { return }
+        durum.activityCipasi = nil
+        DispatchQueue.main.async {
+            withAnimation(RDLMotion.honest(RDLMotion.panel)) {
+                proxy.scrollTo(cipa, anchor: .top)
+            }
+        }
+    }
+
     private var activityChamberPhase: ChamberPhase {
         let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
         guard let worn, worn.isComplete(in: userVM.userItems) else { return .idle }
@@ -168,6 +181,9 @@ struct ActivityView: View {
                     // kapısı var; burada ayrı bir flag kontrolü YOK (iki katmanda
                     // iki kapı, bir gün sessizce ayrışır).
                     TrueMindCard()
+                        // TRUE MIND çipinin varışı (M1-E · E-2, notu §9 D8):
+                        // çip ayrı ekran açmaz, buraya kayar (`SKRayKoku.trueMindCipasi`).
+                        .id(SKRayKoku.trueMindCipasi)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
 
@@ -229,6 +245,12 @@ struct ActivityView: View {
                         proxy.scrollTo(sid, anchor: .center)
                     }
                 }
+                // TRUE MIND çipi (SK rayı, M1-E · E-2): Activity'nin kartına
+                // kayar — ayrı ekran yok (notu §9 D8). Belirişte bir kez okur
+                // ve siler; kart karanlıksa (`available` kapısı) çıpa yine
+                // yerinde durur, sayfa oraya kayar.
+                .onAppear { trueMindCipasinaKay(proxy) }
+                .onChange(of: SKKabukDurumu.ortak.activityCipasi) { _, _ in trueMindCipasinaKay(proxy) }
                 }
 
             }

@@ -99,7 +99,7 @@ RAYLAR = {
                     "INVENTORY", "LEADERBOARDS", "WALLET", "STREAK",
                     "DAILY CHALLENGE", "ACHIEVEMENTS", "HIGHWAY PASS",
                     "LIVE EVENTS", "VIP", "ORDERS", "CLASH", "FIGHT ARENA",
-                    "MINERIFT", "BTC FALL", "SEFER", "HUNT", "TME",
+                    "MINERIFT", "BTC FALL", "SEFER", "HUNT", "TRUE MIND",
                     "HONEST PART", "GAMES", "TUTORIALS", "SETTINGS",
                     "NOTIFICATIONS"],
 }
@@ -470,9 +470,11 @@ def davranis_yasalari() -> list[str]:
                 h.append(f"Y5b · ☰ düğmesi `{yasak}` taşıyor — çekmece üst çubuktan AÇILAMAZ")
 
     # ── Y6 · sayaçtan dinleyiciye akış ──────────────────────────────────
-    if "@Environment(\\.skTekrarBasis)privatevartekrarBasis" not in ub \
-            or ".modifier(SKUstBarKoprusu())" not in ub:
-        h.append("Y6 · üst çubuk köprüsü sayacı okumuyor ya da çubuğa takılı değil")
+    # Köprü KÖKTE tek yerde (DENETIM-M1B #47, M1-E · E-2): beş dünyanın
+    # sayacının toplamını alır; çubuk köprü taşımaz.
+    if "lettekrarBasis:Int" not in ub or ".modifier(SKUstBarKoprusu(" in ub \
+            or ".modifier(SKUstBarKoprusu(tekrarBasis:tekrarBasis.values.reduce(0,+)))" not in kk:
+        h.append("Y6 · üst çubuk köprüsü kökte tek yerde değil ya da sayacı almıyor (#47)")
     uo = blok(ub, ".onChange(of:tekrarBasis){")
     for c in ("userVM.getUserWallet(forceRefresh:true)", "userVM.getUnreadNotificationCount()",
               "signalVM.fetchSignalProgress()"):

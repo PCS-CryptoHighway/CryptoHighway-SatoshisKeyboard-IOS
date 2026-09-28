@@ -287,7 +287,7 @@ extension SKDunya {
         .init(ad: "LESSONS",     hedef: .henuzYok("content line")),
         .init(ad: "PATHS",       hedef: .henuzYok("content line")),
         .init(ad: "MASTERCLASS", hedef: .henuzYok("content line")),
-        .init(ad: "TRUE MIND",   hedef: .henuzYok("M1-E")),
+        .init(ad: "TRUE MIND",   hedef: .yol(.trueMind)),
         .init(ad: "TUTORIALS",   hedef: .yol(.tutorials)),
         .init(ad: "PROGRESS",    hedef: .henuzYok("content line")),
     ]
@@ -354,7 +354,8 @@ extension SKDunya {
         .init(ad: "BTC FALL",        hedef: .henuzYok("M4")),
         .init(ad: "SEFER",           hedef: .yol(.sefer)),
         .init(ad: "HUNT",            hedef: .yol(.hunt)),
-        .init(ad: "TME",             hedef: .henuzYok("M1-E")),
+        // TME = True Mind Engine; tek ad TRUE MIND (M1-E · E-2, notu §9 D8).
+        .init(ad: "TRUE MIND",       hedef: .yol(.trueMind)),
         .init(ad: "HONEST PART",     hedef: .yol(.honestPart)),
         .init(ad: "GAMES",           hedef: .yol(.games)),
         .init(ad: "TUTORIALS",       hedef: .yol(.tutorials)),

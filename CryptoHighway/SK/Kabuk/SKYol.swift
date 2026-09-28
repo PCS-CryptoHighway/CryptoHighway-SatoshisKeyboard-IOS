@@ -44,6 +44,9 @@ enum SKYol: String, CaseIterable, Hashable {
     case tutorials
     case settings
     case notifications
+    /// TRUE MIND — ayrı ekran DEĞİL: Activity'nin `TrueMindCard` çıpası
+    /// (M1-E · E-2, mimari notu §9 D8: "bir ad = bir anlam"; TME de bu ad).
+    case trueMind
     case signal
     case lfa
     case lfaPlay
@@ -123,6 +126,9 @@ enum SKYol: String, CaseIterable, Hashable {
         case .tutorials:      router.pushTutorials()
         case .settings:       router.pushSettings()
         case .notifications:  router.pushNotificationsScreen()
+        case .trueMind:
+            SKKabukDurumu.ortak.activityCipasi = SKRayKoku.trueMindCipasi
+            router.skPushActivity()
         case .signal:         router.pushSignal()
         case .lfa:            router.pushLFA()
         case .lfaPlay:        router.pushLFAPlay()

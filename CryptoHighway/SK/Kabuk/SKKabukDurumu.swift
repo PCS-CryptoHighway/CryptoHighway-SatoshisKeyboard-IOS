@@ -104,6 +104,20 @@ final class SKKabukDurumu: ObservableObject {
     /// ve onun tek sahibi `CryptoView`dir — ikinci bir gerçeklik yazmayız.
     @Published private(set) var altPil: [SKDunya: String]
 
+    /// Dünya İÇİNDE açık duran ray çipi (M3 · I4-A, orkestra KARARI 2026-09-28,
+    /// kaynak plan §0.3 + M0 anatomisi): *ray çipleri dünyanın içinde açılır —
+    /// üst çubuk + pil + ray yerinde, çip seçili; çekmece satırları itilen
+    /// ekran kalır.* `nil` = rayın ilk çipi (kök). Kalıcı DEĞİL: bir oturum
+    /// tercihi, kayıt değil — açılış her zaman kökten. Hangi çiplerin içeride
+    /// açıldığını `SKRayKoku` söyler; burada yalnız seçim yaşar.
+    @Published private(set) var rayCipi: [SKDunya: String] = [:]
+
+    /// Activity'nin hangi kartına KAYACAĞI (M1-E · E-2, mimari notu §9 D8):
+    /// TRUE MIND çipi ayrı ekran değildir, Activity'nin `TrueMindCard`
+    /// çıpasıdır. `ActivityView` belirince okur, kayar, siler. Router'a
+    /// yazılmadı: bu bir SK kabuk tercihidir, Classic'in gezinme grafiği değil.
+    @Published var activityCipasi: String?
+
     private init() {
         let d = UserDefaults.standard
         let a = ProcessInfo.processInfo.arguments
@@ -146,12 +160,20 @@ final class SKKabukDurumu: ObservableObject {
 
     func sec(_ dunya: SKDunya, _ deger: String) {
         guard dunya.pil.secenekler.contains(where: { $0.anahtar == deger }) else { return }
+        // Pil rayı değiştirir ve o rayın KÖKÜNE gider (M0 `pill click`):
+        // eski rayın açık çipi yeni rayda yoktur, seçim düşer.
+        rayCipi[dunya] = nil
         if dunya == .terminal {
             mod = SKMod(rawValue: deger) ?? mod
         } else {
             altPil[dunya] = deger
             yaz(dunya, deger)
         }
+    }
+
+    /// Ray çipini dünya içinde aç (`ad`) ya da köke dön (`nil`).
+    func cipSec(_ dunya: SKDunya, _ ad: String?) {
+        if rayCipi[dunya] != ad { rayCipi[dunya] = ad }
     }
 
     /// 🔴 ANAHTARLAR İNŞA EDİLMEZ, YAZILIR.
