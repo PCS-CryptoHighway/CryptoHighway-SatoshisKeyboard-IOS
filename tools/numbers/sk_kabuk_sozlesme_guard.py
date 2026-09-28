@@ -57,6 +57,9 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
            `SKUstBar`ın tek okuyucusu. `SKUstBar`da `cekmeceAc` bir kez
            okunur, bir kez ☰ düğmesinde çağrılır; düğme `.disabled` /
            `.allowsHitTesting(false)` / `.hidden()` taşımaz.
+  Y7 · M3 VARIŞI (I4-K 2026-09-28) — `M3_VARISLARI` tablosundaki yedi ray
+       çipinin `hedef:` ifadesi birebir (`.yol(.arcade)` … LEGEND `.kok`).
+       Çip `henuzYok`a geri düşerse ya da başka yola bağlanırsa KIRMIZI.
   Y6 · SAYAÇTAN DİNLEYİCİYE AKIŞ — `SKUstBarKoprusu` sayacı okur ve değişimde
        cüzdan · zil · seri tazeler, köprü çubuğa takılı; `Signal` sayacı okur,
        değişimde tepe çapasına kayar + `refreshView(ustBarTazeler: true)`,
@@ -102,6 +105,18 @@ RAYLAR = {
                     "MINERIFT", "BTC FALL", "SEFER", "HUNT", "TME",
                     "HONEST PART", "GAMES", "TUTORIALS", "SETTINGS",
                     "NOTIFICATIONS"],
+}
+
+# ── M3 VARIŞ TABLOSU — M3-MIMARI-NOTU §2 + §8 I4-K (2026-09-28) ─────────
+# Rayda yaşayan M3 çipinin GİTTİĞİ yer. Y1 adı ve sırayı ölçer; bu tablo
+# "henüz yok"tan "gerçek köke"ye geçişi kilitler: çip `henuzYok`a geri
+# düşerse ya da başka bir `SKYol`a bağlanırsa KIRMIZI (Y7). Çekmecedeki M3
+# satırları `sk_cekmece_kapsami_guard`ın tablosunda.
+M3_VARISLARI = {
+    "rayFun":    {"ARCADE": ".yol(.arcade)", "MANIPULATION": ".yol(.manipulation)",
+                  "EVENTS": ".yol(.events)"},
+    "rayLegend": {"LEGEND": ".kok", "COUNCIL": ".yol(.council)", "VOTE": ".yol(.vote)",
+                  "HALL OF CHAMPIONS": ".yol(.hallOfChampions)"},
 }
 
 # ── PİL TABLOSU — §0.3 (Fun/Ranked KARAR) + §0.4 h.43 (KARAR 2026-09-21, taslaktaki gibi) ──
@@ -191,6 +206,17 @@ def liste_oku(kod: str, ad: str) -> list[str] | None:
         j += 1
     govde = kod[i:j]
     return re.findall(r'ad:\s*"([^"]*)"', govde)
+
+
+def hedef_oku(kod: str, ad: str) -> dict[str, str] | None:
+    """`static let <ad>` bloğundaki her çipin `hedef:` ifadesi (boşluksuz)."""
+    im = re.search(r"static let " + re.escape(ad) + r"\s*:\s*\[SKCip\]\s*=\s*\[", kod)
+    if not im:
+        return None
+    j = kod.find("\n    ]", im.end())
+    govde = kod[im.end():j if j > 0 else len(kod)]
+    return {m.group(1): re.sub(r"\s+", "", m.group(2))
+            for m in re.finditer(r'ad:\s*"([^"]*)",\s*hedef:\s*(\.[^\n]*?)\),?\s*$', govde, re.M)}
 
 
 def pil_oku(kod: str) -> dict[str, list[tuple[str, str]]]:
@@ -571,6 +597,18 @@ def main() -> int:
             hata.append(f"Y3 · `SKKendiTusu` vakaları {vakalar} — beklenen "
                         "yalnız [tepeYenile, coinDongusu]")
 
+    # ── Y7 · M3 VARIŞI ───────────────────────────────────────────────────
+    m3_sayisi = 0
+    for ray, tablo in M3_VARISLARI.items():
+        hedefler = hedef_oku(kod, ray) or {}
+        for cip, beklenen in tablo.items():
+            m3_sayisi += 1
+            bulunan = hedefler.get(cip)
+            if bulunan != beklenen:
+                hata.append(f"Y7 · `{ray}` › {cip} varışı `{bulunan}` — M3 sözleşmesi `{beklenen}`")
+    if m3_sayisi != 7:
+        hata.append(f"Y7 · VAKUM — M3 varış tablosu {m3_sayisi} çip (7 beklenir)")
+
     hata.extend(davranis_yasalari())
 
     if hata:
@@ -581,7 +619,7 @@ def main() -> int:
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
           f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · her dünya iki aşama, Pro BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
-          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
+          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
           f"hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")

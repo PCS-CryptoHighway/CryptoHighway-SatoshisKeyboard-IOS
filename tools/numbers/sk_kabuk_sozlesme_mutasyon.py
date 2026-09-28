@@ -30,7 +30,7 @@ NOBET = Path(__file__).with_name("sk_kabuk_sozlesme_guard.py")
 
 MUTASYONLAR = [
     ("M1 bir çip düştü (EVENTS)", "Y1",
-     '        .init(ad: "EVENTS",       hedef: .henuzYok("M3")),\n',
+     '        .init(ad: "EVENTS",       hedef: .yol(.events)),\n',
      ''),
     ("M2 ray sırası bozuldu (Pro: ACTIVITY ↔ ITEM TERMINAL)", "Y1",
      '        .init(ad: "ACTIVITY",        hedef: .yol(.activity)),\n'
@@ -175,6 +175,13 @@ MUTASYONLAR += [
      "                    refreshView(ustBarTazeler: true)\n                    signalVM.fetchSignalProgress()\n", "sig"),
     ("F9 aşağı çekip yenileme üst çubuk kipine düştü", "Y6",
      "eylem: { refreshView() }", "eylem: { refreshView(ustBarTazeler: true) }", "sig"),
+    # ── M3 varışı (I4-K 2026-09-28) ─────────────────────────────────────
+    ("V1 M3 çipi henuzYok'a geri düştü (VOTE)", "Y7",
+     '        .init(ad: "VOTE",              hedef: .yol(.vote)),\n',
+     '        .init(ad: "VOTE",              hedef: .henuzYok("M3")),\n'),
+    ("V2 M3 çipi yanlış yola bağlandı (ARCADE → games)", "Y7",
+     '        .init(ad: "ARCADE",       hedef: .yol(.arcade)),\n',
+     '        .init(ad: "ARCADE",       hedef: .yol(.games)),\n'),
 ]
 # ── sk-gezinme 2026-09-26 (DENETIM-GEZINME A2 · A4 · A5 · A7 · A8 · N2–N6) ──
 DUNYA_KOKU = KABUK / "SKDunyaKoku.swift"
