@@ -59,7 +59,7 @@ struct SKOrsPaneli: View {
         .task(id: "\(secili ?? "")|\(boost)|\(seciliNesne?.plus ?? -1)|\(seciliNesne?.tier ?? "")") {
             sunucuOnizlemesi = nil
             guard let id = secili else { return }
-            sunucuOnizlemesi = await servis.onizle(id, boost: boost && (servis.esyalar?.scrolls.boost ?? 0) > 0, copy: true)
+            sunucuOnizlemesi = await servis.onizle(id, boost: boost, copy: true)
         }
     }
 

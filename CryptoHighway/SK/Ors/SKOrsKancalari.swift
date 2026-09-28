@@ -81,7 +81,7 @@ struct SKOrsGovdeKancasi: View {
         }
         .task(id: "\(nesne.id)|\(boost)|\(nesne.plus)|\(nesne.tier)") {
             sunucuOnizlemesi = nil
-            sunucuOnizlemesi = await servis.onizle(nesne.id, boost: boost && (servis.esyalar?.scrolls.boost ?? 0) > 0, copy: true)
+            sunucuOnizlemesi = await servis.onizle(nesne.id, boost: boost, copy: true)
         }
     }
 }

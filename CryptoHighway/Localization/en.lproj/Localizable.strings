@@ -4252,6 +4252,10 @@
 "sk.ors.durum.oturum" = "Sign in to see your keyboards.";
 "sk.ors.durum.yukleniyor" = "Reading your items…";
 "sk.ors.engel.copyyok" = "No Copy Scroll left.";
+"sk.ors.engel.malzeme" = "A Copy Scroll is required as material.";
+"sk.ors.engel.boostyok" = "No Boost Scroll left — switch Boost off.";
+"sk.ors.engel.goldyok" = "Not enough gold for this step.";
+"sk.ors.engel.esyayok" = "That item isn't yours anymore — pick again.";
 "sk.ors.engel.genel" = "This step can't be struck right now.";
 "sk.ors.engel.masterkademe" = "Your Master's tier is below this transformation.";
 "sk.ors.engel.masterseviye" = "Your Master's level caps this item — reforge the Master first.";

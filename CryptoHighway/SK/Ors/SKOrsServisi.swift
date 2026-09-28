@@ -104,10 +104,26 @@ struct SKOrsOnizlemeDTO: Decodable, Equatable {
     let step: SKOrsAdimDTO
     let cost: SKOrsBedelDTO
     let chanceBps: Int
-    /// Sunucunun engel KODU (cümlesi değil): `MASTER_MISSING` · `MASTER_LEVEL`
-    /// · `MASTER_TIER` · `KEYS_REQUIRED` · `NO_COPY_SCROLL` · `TRIAL` · `MAX`.
+    /// Sunucunun engel KODU (S2-b sözleşmesi, ilk tutan): `TRIAL` › `MAX` ›
+    /// `KEYS_REQUIRED` › `MASTER_MISSING`/`MASTER_LEVEL`/`MASTER_TIER` ›
+    /// `MATERIAL_REQUIRED` › `NO_COPY_SCROLL` › `NO_BOOST_SCROLL` › `NO_GOLD` › `NO_FUNDS`.
     let blocker: String?
+    /// Sunucunun engel cümlesi (EN+TR). Varsa katalogdan önce gelir.
+    let blockerText: SKOrsEngelMetniDTO?
     let masterOk: Bool?
+}
+
+struct SKOrsEngelMetniDTO: Decodable, Equatable {
+    let en: String
+    let tr: String?
+
+    /// Uygulama dili TR ve TR cümle varsa o; yoksa EN.
+    var metin: String { AppLocale.code == "tr" ? (tr ?? en) : en }
+}
+
+struct SKOrsTohumDonusuDTO: Decodable, Equatable {
+    let hash: String
+    let rotated: Bool
 }
 
 /// Bir atış — doğrulamanın ham girdisi. Tohum açığa çıktıysa `serverSeed` dolu.
@@ -149,6 +165,8 @@ struct SKOrsVurusCevabiDTO: Decodable, Equatable {
     let roll: SKOrsAtisDTO
     let item: SKOrsNesneDTO
     let log: SKOrsDefterSatiriDTO
+    /// Vuruştan sonra aktif tohum: `rotated` = bu vuruşla döndü (eskisi açığa çıktı).
+    let seed: SKOrsTohumDonusuDTO?
     let streak: SKOrsSeriDTO?
 }
 
@@ -169,6 +187,8 @@ struct SKOrsTohumlarDTO: Decodable, Equatable {
 struct SKOrsIstemciTohumuCevabiDTO: Decodable, Equatable {
     let clientSeed: String
     let seed: SKOrsAktifTohumDTO
+    /// Değişimle açığa çıkan eski tohum (yoksa null).
+    let revealed: SKOrsAcikTohumDTO?
 }
 
 private struct SKOrsVurusGovdesi: Encodable {
@@ -222,15 +242,13 @@ enum SKOrsDurumu: Equatable {
 
 /// Vuruşun sunucu reddi — tek satır, bedel kesilmedi.
 enum SKOrsVurusHatasi: Error, Equatable {
-    case engel(String)      // 409 + kod (Master, Copy Scroll, KEYS, trial)
-    case yetersiz           // 402 — gold ya da $ yetmiyor
+    case engel(String)      // 409 engel kodu · 402 NO_GOLD/NO_FUNDS · 404 KEYBOARD_NOT_FOUND
     case ulasilamadi        // ağ — aynı strikeId ile yeniden denenebilir
-    case kapali             // 404 / 401 / ACCOUNT_REQUIRED
+    case kapali             // 404 bayrak / 401 / 409 ACCOUNT_REQUIRED
 
     var metinAnahtari: String {
         switch self {
         case .engel(let kod): return SKOrsEngelMetni.anahtar(kod)
-        case .yetersiz: return "sk.ors.hata.yetersiz"
         case .ulasilamadi: return "sk.ors.hata.ag"
         case .kapali: return "sk.ors.durum.kapali"
         }
@@ -238,10 +256,13 @@ enum SKOrsVurusHatasi: Error, Equatable {
 
     static func sinifla(_ e: Error) -> SKOrsVurusHatasi {
         if let api = e as? APIError, case .server(let status, _) = api {
+            let kod = api.backendCode ?? ""
             switch status {
-            case 402: return .yetersiz
-            case 409 where api.backendCode == "ACCOUNT_REQUIRED": return .kapali
-            case 409: return .engel(api.backendCode ?? "")
+            case 402: return .engel(kod.isEmpty ? "NO_FUNDS" : kod)
+            case 409 where kod == "ACCOUNT_REQUIRED": return .kapali
+            case 409: return .engel(kod)                       // engel kodu · STRIKE_ID_REUSED
+            case 404 where kod == "KEYBOARD_NOT_FOUND": return .engel(kod)
+            case 400: return .engel(kod)                       // INVALID_STRIKE_ID (istemci kusuru; genel satır)
             case 404, 401: return .kapali
             default: return .ulasilamadi
             }
@@ -259,11 +280,21 @@ enum SKOrsEngelMetni {
         case "MASTER_LEVEL": return "sk.ors.engel.masterseviye"
         case "MASTER_TIER": return "sk.ors.engel.masterkademe"
         case "KEYS_REQUIRED": return "sk.ors.engel.standardbitti"
+        case "MATERIAL_REQUIRED": return "sk.ors.engel.malzeme"
         case "NO_COPY_SCROLL": return "sk.ors.engel.copyyok"
+        case "NO_BOOST_SCROLL": return "sk.ors.engel.boostyok"
+        case "NO_GOLD": return "sk.ors.engel.goldyok"
+        case "NO_FUNDS": return "sk.ors.hata.yetersiz"
+        case "KEYBOARD_NOT_FOUND": return "sk.ors.engel.esyayok"
         case "TRIAL": return "sk.ors.engel.trial"
         case "MAX": return "sk.ors.engel.tepe"
         default: return "sk.ors.engel.genel"
         }
+    }
+
+    /// Önizleme engeli: sunucu cümlesi varsa o (EN/TR), yoksa katalog.
+    static func metin(kod: String, sunucu: SKOrsEngelMetniDTO?) -> String {
+        sunucu?.metin ?? AppLocale.t(anahtar(kod))
     }
 }
 

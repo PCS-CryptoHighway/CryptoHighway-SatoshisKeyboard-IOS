@@ -4076,6 +4076,10 @@
 "sk.ors.durum.oturum" = "Keyboard'larını görmek için giriş yap.";
 "sk.ors.durum.yukleniyor" = "Eşyaların okunuyor…";
 "sk.ors.engel.copyyok" = "Copy Scroll kalmadı.";
+"sk.ors.engel.malzeme" = "Malzeme olarak bir Copy Scroll gerekir.";
+"sk.ors.engel.boostyok" = "Boost Scroll kalmadı — Boost'u kapat.";
+"sk.ors.engel.goldyok" = "Bu adım için gold yetmiyor.";
+"sk.ors.engel.esyayok" = "Bu eşya artık senin değil — yeniden seç.";
 "sk.ors.engel.genel" = "Bu adım şu an atılamaz.";
 "sk.ors.engel.masterkademe" = "Master'ının kademesi bu dönüşümün altında.";
 "sk.ors.engel.masterseviye" = "Master'ının seviyesi bu eşyayı sınırlıyor — önce Master'ı reforge et.";

@@ -37,6 +37,8 @@ struct SKOrsOnizleme: Equatable {
     let sansBps: Int
     /// Engel KODU (`SKOrsEngelMetni`); nil = vurulabilir.
     let engel: String?
+    /// Sunucunun engel cümlesi (yalnız sunucu önizlemesinde).
+    let engelMetni: SKOrsEngelMetniDTO?
     /// Sayılar sunucudan mı (true) yoksa yerel çekirdekten mi.
     let sunucudan: Bool
 }
@@ -49,27 +51,31 @@ enum SKOrsOnizlemeHesabi {
         guard let n = nesne.nesne else { return nil }
         let adim = SKForge.sonrakiAdim(n)
         let bedel = SKForge.adimBedeli(adim, parametreler)
+        // Sıra sunucuyla aynı (S2-b sözleşmesi, ilk tutan): TRIAL › MAX › KEYS ›
+        // Master › (malzeme) › Copy Scroll › Boost Scroll; gold/$ yetersizliği
+        // (NO_GOLD/NO_FUNDS) yalnız sunucuda — bakiye burada okunmaz.
         let yerelEngel: String? = {
             if nesne.trial { return "TRIAL" }
             if adim.tur == .max { return "MAX" }
             if bedel.key > 0 { return "KEYS_REQUIRED" }
-            if kit.copy < 1 { return "NO_COPY_SCROLL" }
             switch SKForge.engel(kindMaster: nesne.master, adim: adim, master: master?.nesne) {
             case .masterYok?: return "MASTER_MISSING"
             case .masterSeviyesiDusuk?: return "MASTER_LEVEL"
             case .masterKademesiDusuk?: return "MASTER_TIER"
-            case nil: return nil
+            case nil: break
             }
+            if kit.copy < 1 { return "NO_COPY_SCROLL" }
+            if boost && kit.boost < 1 { return "NO_BOOST_SCROLL" }
+            return nil
         }()
-        let boostVar = boost && kit.boost > 0
         if let s = sunucu {
             return SKOrsOnizleme(tur: SKForgeAdimTuru(rawValue: s.step.type) ?? adim.tur, nereye: adim.nereye,
                                  gold: s.cost.gold, usdSent: s.cost.usd, sansBps: s.chanceBps,
-                                 engel: s.blocker, sunucudan: true)
+                                 engel: s.blocker, engelMetni: s.blockerText, sunucudan: true)
         }
         return SKOrsOnizleme(tur: adim.tur, nereye: adim.nereye, gold: bedel.gold, usdSent: bedel.usd * 100,
-                             sansBps: SKForge.ihtimalBps(adim, parametreler, boost: boostVar),
-                             engel: yerelEngel, sunucudan: false)
+                             sansBps: SKForge.ihtimalBps(adim, parametreler, boost: boost && kit.boost > 0),
+                             engel: yerelEngel, engelMetni: nil, sunucudan: false)
     }
 
     /// `90%` · `12.5%` — prototipin `toFixed(chance % 100 ? 1 : 0)`i.
@@ -103,7 +109,7 @@ struct SKOrsTarif: View {
                     }
                     if let m = masterSatiri { Text(verbatim: m).rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk) }
                     if let e = o.engel {
-                        Text(verbatim: AppLocale.t(SKOrsEngelMetni.anahtar(e)))
+                        Text(verbatim: SKOrsEngelMetni.metin(kod: e, sunucu: o.engelMetni))
                             .rdlYazi(.satirMetni).skTekSatir()
                             .foregroundStyle(e == "KEYS_REQUIRED" || e == "MAX" ? Color.rdlVeri : Color.rdlZarar)
                     }
@@ -158,10 +164,9 @@ struct SKOrsTarif: View {
                 .rdlYazi(.satirMetni).skTekSatir().monospacedDigit().foregroundStyle(Color.rdlMetin)
             SKBilgiDugmesi(kimlik: "forge.boost").frame(height: RDLOlcu.bilgiCapi)
             Spacer(minLength: normalize(8))
-            Toggle("", isOn: Binding(get: { boost && n > 0 }, set: { boost = $0 && n > 0 }))
+            Toggle("", isOn: $boost)
                 .labelsHidden()
                 .tint(Color.rdlVurgu)
-                .disabled(n < 1)
                 .accessibilityLabel(AppLocale.t("sk.ors.tarif.boostac", value: "Use a Boost Scroll"))
         }
         .frame(minHeight: 44)
