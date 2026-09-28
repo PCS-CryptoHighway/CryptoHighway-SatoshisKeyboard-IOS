@@ -131,10 +131,14 @@ struct TrueMindCard: View {
                 Text(verbatim: "1")
                     .font(.system(size: 34, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
-                Text("tme.floor.title")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .tracking(1.5)
-                    .foregroundStyle(Color.brandCyan)
+                HStack(spacing: 4) {
+                    Text("tme.floor.title")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .tracking(1.5)
+                        .foregroundStyle(Color.brandCyan)
+                    // True Mind'ın anlatısı ⓘ'de (Server `ch.activity.truemind`, iki katman §4).
+                    SKBilgiDugmesi(kimlik: "ch.activity.truemind")
+                }
                 Text("tme.floor.body")
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.white.opacity(0.6))
@@ -318,9 +322,12 @@ struct TrueMindCard: View {
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.6))
             }
-            Text("tme.base.line")
-                .font(.system(size: 8, weight: .regular, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.3))
+            HStack(spacing: 4) {
+                Text("tme.base.line")
+                    .font(.system(size: 8, weight: .regular, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.3))
+                SKBilgiDugmesi(kimlik: "ch.activity.truemind")
+            }
         }
     }
 

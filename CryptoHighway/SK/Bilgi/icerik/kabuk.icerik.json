@@ -47,12 +47,11 @@
   },
   "pro.market": {
    "baslik": "Market switch",
-   "nedir": "Which market Pro is reading: the coin you are on and its markets — BTC; ETH or PAXG; SOL or KEY.",
+   "nedir": "Which market Pro is trading right now, among the markets of the coin you picked.",
    "nasil": [
-    "Press the Pro key again to step the coin: BTC, then ETH, then SOL.",
-    "The switch shows that coin's markets; press one to read it. PAXG rides with ETH, KEY with SOL.",
-    "The rail beside it does not change with the market: Pro keeps one rail.",
-    "A market with no live feed shows OFFLINE and keeps Long and Short off — no made-up price."
+    "Press Pro again to change the coin (BTC, ETH, SOL); the switch then lists that coin's markets: BTC, ETH · PAXG, or SOL · KEY.",
+    "PAXG follows Binance's live PAXG trades. If no price arrives, its pane shows OFFLINE and Long/Short can't be used; no price is filled in.",
+    "KEY stays OFFLINE until its real market opens: no price, no Long or Short. The market you are on is the one drawn bright."
    ],
    "prototip": "KEY has no real market until its phase opens; it stays OFFLINE with one line. PAXG waits for its feed from the server.",
    "dengeler": [

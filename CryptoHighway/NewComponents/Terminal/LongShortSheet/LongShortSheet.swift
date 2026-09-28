@@ -406,6 +406,8 @@ struct LongShortSheet: View {
                     .foregroundStyle(Color.rdlMetin)
 
                 Spacer()
+                // İki katman (M1-E notu §4): kaldıraç/klavye anlatısı ⓘ'de (Server `ch.*`).
+                SKBilgiDugmesi(kimlik: "ch.pro.leverage")
             }
 
             Text(AppLocale.t("trade.leverage.contract"))

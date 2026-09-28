@@ -545,6 +545,8 @@ struct CaravanSection: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .padding(.horizontal, normalizeWidth(32))
+            // Resmi mağazanın anlatısı ⓘ'de (Server `ch.terminal.caravan`, h.50).
+            SKBilgiDugmesi(kimlik: "ch.terminal.caravan")
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, normalizeHeight(32))
@@ -568,6 +570,7 @@ struct CaravanSection: View {
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
+            SKBilgiDugmesi(kimlik: "ch.terminal.caravan")
                 .padding(.horizontal, normalizeWidth(32))
         }
         .frame(maxWidth: .infinity)

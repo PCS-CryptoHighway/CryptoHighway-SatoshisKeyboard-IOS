@@ -1610,7 +1610,7 @@
 "activity.lfa.focusLoop" = "ODAK DÖNGÜSÜ";
 "activity.lfa.enter" = "LFA'YA GİR";
 "activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
-"activity.market.subtitle" = "Pro Trading Sim";
+"activity.market.subtitle" = "Pro Trading · Blockchain";
 "activity.market.simNote" = "Canlı veri · sanal $ — yalnızca oyun.";
 "activity.market.gameplayOnly" = "YALNIZCA OYUN";
 "activity.market.open" = "PİYASAYI AÇ";
@@ -1836,7 +1836,7 @@
 // ── 66-kalem W1 (2026-08-14): E kovası — para/vitrin yüzeyleri ──
 // [K]: lfa.card.activeTitle (LFA açılımı) + üç doktrin daveti (bushido/
 // tempest/tetsu — kazanılmış ses tek dilde) + Barbell/Streak/P1X adları.
-"caravan.sealed.body" = "Pazar açık değil. Eşyalar drop'tan gelir — oyunda kazanılır.";
+"caravan.sealed.body" = "Henüz oyuncu ilanı yok. Resmi mağaza eşyaları Gold ile satar; drop'lar oyundan gelir.";
 "lfa.card.idleTitle" = "İşe koyul.";
 "lfa.card.activeTitle" = "Laser Focus &";
 "lfa.card.invite.bushido" = "still hand. tap to begin";

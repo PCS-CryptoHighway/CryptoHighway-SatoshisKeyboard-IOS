@@ -22,8 +22,9 @@ struct HistoryCard: View {
     var price: String
     var totalAmount: String
     
-    private let cardBackgroundColor = Color.colorSurfaceDark2
-    private let imageBackgroundColor = Color.colorSurfaceDark2
+    // E1-8: `color-surface-dark2` ölü ilan edildi (Reader siliyor) — girdi zemini rolü.
+    private let cardBackgroundColor = Color.rdlGirdi
+    private let imageBackgroundColor = Color.rdlGirdi
     
     var body: some View {
         VStack {

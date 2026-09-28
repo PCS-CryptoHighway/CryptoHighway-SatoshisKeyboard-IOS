@@ -188,9 +188,8 @@ struct SKCaravanOfficialListesi: View {
                 .foregroundStyle(Color.rdlMetin)
             SKRozet(metin: Self.rozet, renk: .rdlVurgu)
             Spacer(minLength: 0)
-            // ⓘ `ch.terminal.caravan` Server E-S'de doğdu (`sk-e`); ayna `sk`ye
-            // birleşince `SKBilgiDugmesi(kimlik: "ch.terminal.caravan")` buraya
-            // (katalogda yokken sarkan kimlik çizilmez — `sk_bilgi_kapsami`).
+            // ⓘ `ch.terminal.caravan` — Server E-S (`sk-e`), aynayla geldi.
+            SKBilgiDugmesi(kimlik: "ch.terminal.caravan")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

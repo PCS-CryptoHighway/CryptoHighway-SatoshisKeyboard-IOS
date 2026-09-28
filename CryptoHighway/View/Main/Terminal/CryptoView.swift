@@ -650,6 +650,8 @@ struct CryptoView: View {
                             .foregroundStyle(Color.rdlSoluk)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
+                        // Barbell'in anlatısı ⓘ'de (Server `ch.pro.barbell`, iki katman §4).
+                        SKBilgiDugmesi(kimlik: "ch.pro.barbell")
                         // KAYNAK İZİ — "%10 eylem havuzu, %90 korunur" kuralı.
                         SKIzKodu("MJKS4MHN")
 

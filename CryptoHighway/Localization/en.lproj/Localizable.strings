@@ -1663,7 +1663,7 @@
 "activity.lfa.focusLoop" = "FOCUS LOOP";
 "activity.lfa.enter" = "ENTER LFA";
 "activity.market.eyebrow" = "◇  MARKET OPERATIONS  ◇";
-"activity.market.subtitle" = "Pro Trading Sim";
+"activity.market.subtitle" = "Pro Trading · Blockchain";
 "activity.market.simNote" = "Live data · virtual $ — gameplay only.";
 "activity.market.gameplayOnly" = "GAMEPLAY ONLY";
 "activity.market.open" = "OPEN MARKET";
@@ -1876,7 +1876,7 @@
 "ads.rail.freeGold" = "FREE GOLD";
 
 // ── 66-kalem W1 (2026-08-14): E kovası — para/vitrin yüzeyleri ──
-"caravan.sealed.body" = "The market is not open. Items come from drops — earn them in play.";
+"caravan.sealed.body" = "No player offers yet. The official store sells items for Gold; drops come from play.";
 "lfa.card.idleTitle" = "Begin the work.";
 "lfa.card.activeTitle" = "Laser Focus &";
 "lfa.card.invite.bushido" = "still hand. tap to begin";
