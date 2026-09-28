@@ -50,7 +50,11 @@ FUNNEL = SERVIS / "FunnelTelemetry.swift"
 AUTH = SERVIS / "AuthTelemetry.swift"
 IAP = SERVIS / "IAPManager.swift"
 PROBE = Path(__file__).resolve().parent / "telemetri_gonderim_probe.swift"
-SUNUCU = Path(os.environ.get("SK_SUNUCU_WORKTREE") or (Path.home() / "Documents/CryptoH1/CryptoHighwayServer"))
+# `SK_SUNUCU_WORKTREE` köprü sözleşmesinde KARDEŞ KLASÖR ADIDIR (`sunucu_koprusu.sh --yol`,
+# ör. `Server-bonjour`); göreli değer cwd'ye değil depo köküne kardeş çözülür (2026-09-28).
+_SW = os.environ.get("SK_SUNUCU_WORKTREE")
+SUNUCU = ((Path(_SW) if Path(_SW).is_absolute() else KOK.parent / _SW) if _SW
+          else (Path.home() / "Documents/CryptoH1/CryptoHighwayServer"))
 UI_LOG_ROUTE = SUNUCU / "src/features/ui-log/ui-log.route.ts"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 PARA_OLAYLARI = ["restore_outcome", "unfinished_delivered", "unfinished_not_delivered", "unfinished_scan"]

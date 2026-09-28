@@ -6,7 +6,7 @@
 //  KANITI. Yalnız DEBUG; Release ikilisinde bu dosyadan tek sembol yok.
 //
 //  NE ÖLÇER: gerçek `APIConfig.adres` (keşif → gömülü → nil sırası) ve o
-//  adrese gerçek bir istek (`GET /app-info/IOS`, önbelleksiz, 3 sn). Her
+//  adrese gerçek bir istek (`GET /app-disclaimer`, bayraksız uç, önbelleksiz, 3 sn). Her
 //  saniye yeniden. `AppCoordinator.probeConnectivity` ile aynı ölçüt: HERHANGİ
 //  bir HTTP cevabı = sunucu var; cevap yoksa OFFLINE. Sahte durum yok.
 //  Oyuncu ekranı değildir (inşaatçı notu oyuncuya ulaşmaz): kökü yalnız bu
@@ -30,7 +30,7 @@ struct SKSunucuKesfiProbu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("SERVER DISCOVERY · DEBUG PROBE").rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
+            Text(verbatim: "PROBE").rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
             HStack(spacing: 8) {
                 Circle().fill(renk).frame(width: 10, height: 10)
                 Text(baslik).rdlYazi(.buyukDeger).foregroundStyle(renk)
@@ -73,7 +73,7 @@ struct SKSunucuKesfiProbu: View {
         case .kapali: return "off"
         case .araniyor: return "searching"
         case .bulundu(let u): return "found · \(u.absoluteString)"
-        case .izinYok: return "local network permission denied"
+        case .izinYok: return "permission-denied"
         case .hata(let h): return "error · \(h)"
         }
     }
@@ -97,12 +97,12 @@ struct SKSunucuKesfiProbu: View {
             return
         }
         let istek = URLRequest(
-            url: taban.appendingPathComponent("app-info/IOS"),
+            url: taban.appendingPathComponent("app-disclaimer"),
             cachePolicy: .reloadIgnoringLocalAndRemoteCacheData,
             timeoutInterval: 3)
         URLSession.shared.dataTask(with: istek) { _, cevap, hata in
             let h = cevap as? HTTPURLResponse
-            let metin = h.map { "GET /app-info/IOS → HTTP \($0.statusCode)" }
+            let metin = h.map { "GET /app-disclaimer → HTTP \($0.statusCode)" }
                 ?? "no response · \((hata as? URLError)?.code.rawValue ?? 0)"
             DispatchQueue.main.async {
                 canli = h != nil

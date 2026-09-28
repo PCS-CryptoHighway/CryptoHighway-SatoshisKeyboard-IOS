@@ -139,7 +139,9 @@ final class SKSunucuKesfi {
             } else if bulunan == nil {
                 yaz(.hata("\(e)"))
             }
+            #if DEBUG
             print("[skKesif] tarayıcı: \(e)")
+            #endif
         default:
             break
         }
@@ -176,7 +178,9 @@ final class SKSunucuKesfi {
                        loopbackSerbest: Self.loopbackSerbest) {
                     self.bulundu(url)
                 } else {
+                    #if DEBUG
                     print("[skKesif] çözülen uç kabul edilmedi (özel ağ IPv4 değil)")
+                    #endif
                 }
                 self.birak(anahtar)
             case .failed, .waiting:
@@ -206,7 +210,9 @@ final class SKSunucuKesfi {
         }
         bekleyen.forEach { $0() }
         guard degisti else { return }
+        #if DEBUG
         print("[skKesif] bulundu: \(url.absoluteString)")
+        #endif
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: .skSunucuAdresiDegisti, object: url)
         }
