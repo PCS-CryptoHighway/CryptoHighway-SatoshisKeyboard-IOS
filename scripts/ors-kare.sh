@@ -56,7 +56,7 @@ kare() { # <dosya> <argümanlar…>
 
 for T in $TEMALAR; do
   kare "ors-ch-$T.png"      -kabukProbe -sk_kabuk sk -sk_tema "$T" -sk_yol quantumForge
-  kare "ors-sk-$T.png"      -kabukProbe -sk_tema "$T" -sk_ors sk
-  kare "ors-verify-$T.png"  -kabukProbe -sk_tema "$T" -sk_ors verify
+  kare "ors-sk-$T.png"      -kabukProbe -sk_kabuk sk -sk_tema "$T" -sk_ors sk
+  kare "ors-verify-$T.png"  -kabukProbe -sk_kabuk sk -sk_tema "$T" -sk_ors verify
 done
 kare "ors-ch-classic-pro.png" -kabukProbe -sk_kabuk classic -sk_tema pro -sk_yol quantumForge

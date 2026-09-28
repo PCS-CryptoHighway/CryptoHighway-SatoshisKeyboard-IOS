@@ -94,6 +94,7 @@ enum SKOrsProbu {
     static func kur(_ pencere: UIWindow?) -> Bool {
         guard let k = kip, k == "sk" || k == "verify" else { return false }
         _ = LanguageManager.shared
+        TemaYonetici.ortak.kapsamSec(.sk)   // SK kapsamı: `-sk_tema` yürürlüğe girsin (Classic'te tema sabit)
         pencere?.rootViewController = UIHostingController(rootView: SKOrsProbuKoku(adaletAcik: k == "verify"))
         pencere?.makeKeyAndVisible()
         return true
