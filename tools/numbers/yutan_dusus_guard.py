@@ -153,6 +153,11 @@ SESLI = re.compile(
     r"onFailure\??\(|onError\??\(|completion\(\s*\.failure|"
     r"\bthrow\b|return\s+\.failure|promise\(\s*\.failure|Fail\(\s*error:|"
     r"handleFailure\w*\(|resume\(\s*throwing:|\.send\(\s*completion:|"
+    # ⑤ SK TERMİNAL HUNİSİ (M1-D I-b, 2026-09-27): `SKTerminalDurumu.hataGoster(_:)`
+    #   hatayı sınıflar ve `SKYuzeyDurumu` tek satırında oyuncuya OKUTUR
+    #   (SKEmirPaneli gövdesi `durumSatiri`yi çizer). Metot çağrısı olduğu için
+    #   ALAN deseni (atama) onu görmüyordu; huni ADIYLA konuşan sayılır.
+    r"\.hataGoster\(|"
     # ④ TİPLİ SONUÇ DÖNDÜRME — 2026-09-15'te ÖLÇÜMLE eklendi.
     #    `catch { return .unverified }` düşüşü YUTMAZ: çağırana ayırt
     #    edilebilir bir sonuç verir. İlk sürüm bunu saymıyordu ve 26'lık

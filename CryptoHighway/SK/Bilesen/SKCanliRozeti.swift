@@ -1,0 +1,93 @@
+//
+//  SKCanliRozeti.swift
+//  CryptoHighway · Satoshi's Keyboard · canlı besleme rozeti (M1-D I-a)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Beslemenin üç hâli tek rozette: **LIVE** · **CONNECTING** · **OFFLINE**
+//  (M0 `statusBadge`, mimari notu §2 + §4.5). SIM yok, replay yok: rozet
+//  yalnız gerçek hâli söyler; OFFLINE gizlenmez, amber yazılır.
+//
+//  ═══ ROL ═════════════════════════════════════════════════════════════════
+//  Rozet rolü (700 · 10 · 0,15 em · büyük harf · 18 pt). Renk: LIVE
+//  `rdlVeri` · CONNECTING `rdlSoluk` · OFFLINE `rdlAmber` (not §2). Çerçeve
+//  M0'daki gibi rengin %60'ı; CONNECTING çerçevesiz (M0 `…`).
+//
+//  ═══ NABIZ (`nabiz: true`) ═══════════════════════════════════════════════
+//  LIVE noktası M0'da `animate-pulse`. Ekranda EN FAZLA BİR rozet nabız
+//  taşır ve o nabız ekranın tek `AmbientBreath`idir (not §6 · `AmbientGate`
+//  DEBUG tekilliği). Bu, `AmbientBreath` başlığındaki *"Terminal'de bilerek
+//  yok"* cümlesinin dürüst istisnasıdır: nefes dekor değil, VERİNİN canlı
+//  olduğunu söyler ve veri canlı değilken (CONNECTING/OFFLINE) hiç kurulmaz.
+//
+
+import SwiftUI
+
+struct SKCanliRozeti: View {
+    let durum: SKBeslemeDurumu
+    /// LIVE noktası nefes alsın mı — ekran başına yalnız BİR rozet `true`.
+    var nabiz = false
+    /// `AmbientGate` anahtarı (ekran başına tek).
+    var nabizAnahtari = "sk.terminal.canli"
+
+    /// LIVE noktası (6 pt). `body`nin ÜSTÜNDE durur: `kap_zemini_guard` bir
+    /// `RoundedRectangle`dan sonraki ilk `.fill(`i kart malzemesi sayar.
+    private var nokta: some View {
+        Circle().fill(Color.rdlVeri).frame(width: normalize(6), height: normalize(6))
+    }
+
+    var body: some View {
+        switch durum {
+        case .canli:
+            HStack(spacing: normalize(6)) {
+                if nabiz {
+                    AmbientBreath(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu) { faz in
+                        nokta.opacity(0.5 + 0.5 * faz)
+                    }
+                } else {
+                    nokta
+                }
+                Text(AppLocale.t("sk.rozet.canli", value: "LIVE"))
+            }
+            .rdlYazi(.rozet)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlVeri)
+            .padding(.horizontal, normalize(6))
+            .frame(height: RDLOlcu.rozetYuksekligi)
+            .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
+            .accessibilityLabel(AppLocale.t("sk.rozet.canli.a11y", value: "Live prices"))
+        case .baglaniyor:
+            Text(AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING"))
+                .rdlYazi(.rozet)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+                .padding(.horizontal, normalize(6))
+                .frame(height: RDLOlcu.rozetYuksekligi)
+        case .cevrimdisi:
+            Text(AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"))
+                .rdlYazi(.rozet)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlAmber)
+                .padding(.horizontal, normalize(6))
+                .frame(height: RDLOlcu.rozetYuksekligi)
+                .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlAmber.opacity(0.6), lineWidth: 1))
+        }
+    }
+
+    /// M0 `animate-pulse` = 2 sn (Tailwind); `RDLMotion.breathPeriod` (4 sn)
+    /// dekoratif nefesin kanonu, bu bir sinyal — prototipin kadansı.
+    static let nabizPeriyodu: Double = 2.0
+}
+
+/// "VIRTUAL $" rozeti — canlı dil (plan §0.3): para çipleri VIRTUAL $,
+/// LIVE rozetinin yanında. Rozet rolü, soluk çerçeve.
+struct SKSanalDolarRozeti: View {
+    var body: some View {
+        Text(AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"))
+            .rdlYazi(.rozet)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlSoluk)
+            .padding(.horizontal, normalize(6))
+            .frame(height: RDLOlcu.rozetYuksekligi)
+            .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlCizgi, lineWidth: 1))
+    }
+}

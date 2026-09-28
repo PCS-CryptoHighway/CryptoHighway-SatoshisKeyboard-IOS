@@ -17,3 +17,5 @@ SK/Cekirdek/SKParcacik.swift#["S", "A", "T", "O", "H", "I", "K", "E", "Y", "1", 
 SK/Cekirdek/SKAjanKomut.swift#s.replacingOccurrences(of: "$", with: "")|ayrıştırıcı deseni: oyuncunun YAZDIĞI "$1,250" biçimini OKUR, ekrana hiçbir şey yazmaz — para iddiası değil
 SK/Uyanis/SKUyanisRoot.swift#return "$" + s|uyanışın canlı BTC fiyatı (USD kotasyon, `PriceStore`) — prototipin `$${fmtPrice}`i; P1X değil
 SK/Bilesen/SKParaCipi.swift#if birim == .dolar { Text(verbatim: "$") }|para çipinin tek biçimi (M1-E D7): `.dolar` birimi sanal doların `$` ÖNEKİDİR (VIRTUAL $ dili, plan §0.3); P1X ayrı birim (`.p1x`), aynı çipte ikisi birden yazılmaz
+SK/Cekirdek/SKSanalDolar.swift|terminalin TEK sanal dolar biçimleyicisi (M1-D not §2): USD kotasyon + işaretli PnL, prototip `fmtPrice`; P1X adı asla (h.34, BK6RHSEH) — `$` burada para iddiasıdır ve VIRTUAL $ rozetiyle yaşar
+SK/Cekirdek/SKAjan.swift|SK·AI ayrıştırıcısı (I-d): oyuncunun YAZDIĞI "$250" / "82k" biçimini OKUR (`sayi`, `fiyatOku`, marj/fiyat düzenli ifadeleri), ekrana hiçbir şey yazmaz — para iddiası değil (emsal SKAjanKomut)

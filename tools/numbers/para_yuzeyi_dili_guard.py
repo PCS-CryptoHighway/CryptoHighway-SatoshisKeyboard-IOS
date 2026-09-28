@@ -66,6 +66,18 @@ YASAK_KALIPLAR = [
 
 KANIT_ORNEGI = '"x" = "Minimum Received";'
 
+# ═══ SK TERMİNAL İSTİSNASI (M1-D I-b, 2026-09-27) — MEKANİZMA VAR ═══════════
+# Bu nöbetin gerekçesi "oyun YAPMADIĞI mekanizmanın dilini konuşamaz". SK
+# CryptoTerminal'in perps modeli (Server `sk-piyasa/perps.rules.ts` `quote` →
+# `impactFee` · `slippageUsd`; `CostBreakdown {impact, slippage}`; iOS saf
+# çekirdek `SKPerpsKotasyon.etkiUcreti` · `kaymaUsd`) fiyat etkisini ve kaymayı
+# GERÇEKTEN hesaplar ve oyuncudan alır (Jupiter Perps kuralı; kaynak izi
+# kodları). Bu yüzden `sk.terminal.` anahtarlarında "Price impact" ve
+# "Slippage (est.)" yapılan şeyin adıdır, ima değil — ve "(est.)" tahmin
+# olduğunu söyler, garanti vermez. İstisna YALNIZ bu önekte; CH Item
+# Terminal'in (PriceInfoSheet vb.) yasağı aynen sürer.
+ISTISNA_ANAHTAR_ONEKI = '"sk.terminal.'
+
 # Bu görünümlerde ham (yerelleştirilmemiş) UI metni olmamalı.
 # ⚠ SAYI/BİRİM interpolasyonları (`Text("\\(x)")`) metin DEĞİLDİR — dışarıda kalır.
 HAM_METIN = re.compile(r'Text\("(?!\\\()[^"]{2,}"\)')
@@ -119,6 +131,10 @@ def main() -> int:
             # kuralın ihlali değildir ([[feedback_yorum_kodu_taklit_eder]] —
             # burada tersi: yorum kusuru değil YASAĞI taklit etti).
             metin = re.sub(r"/\*[\s\S]*?\*/", "", metin)
+            # SK terminal istisnası (başlıktaki gerekçe): satır boşaltılır,
+            # satır SAYISI korunur (numaralar kaymaz).
+            metin = "\n".join("" if l.lstrip().startswith(ISTISNA_ANAHTAR_ONEKI) else l
+                              for l in metin.split("\n"))
         for desen, aciklama in YASAK_KALIPLAR:
             for m in re.finditer(desen, metin, re.I):
                 satir = metin[: m.start()].count("\n") + 1
