@@ -49,6 +49,13 @@ R5 SUNUCU SÖZ DAĞARCIĞI — sunucunun `notification-template.seed.ts` içinde
    ürettiği her `deepLink` değeri istemcinin kabul ettiği sözcüklerden
    biridir. Sunucu gönderip istemci tanımıyorsa link yine ölüdür.
 
+R6 SÖZLEŞME VARIŞI (M3 I4-K, 2026-09-28) — mimari notun sözleşmeye
+   bağladığı yollar YALNIZ var olmaz, DOĞRU YERE iner: `SOZLESME_VARISLARI`
+   tablosundaki her yol kabul kümesinde ve `PushDeepLinkHost`ta kendi
+   `case`inin gövdesi tablodaki çağrıyı taşır. R2 eşitliği "iki listede de
+   var"ı ölçer; "nereye gidiyor"u ölçmez — `/invite` Terminal'e bağlansa R2
+   yeşil kalırdı.
+
 ═══ KENDİ KURULUMUNU ÖLÇMEZ ════════════════════════════════════════════════
 Hiçbir iddia, iddianın yazıldığı dosyadan doğrulanmaz:
   · Info.plist            → hangi şemalar KAYITLI (gerçek)
@@ -184,6 +191,17 @@ def kume_literalleri(kaynak: str, sembol: str) -> set[str] | None:
     return set(re.findall(r'"([^"]+)"', govde))
 
 
+# yol → PushDeepLinkHost gövdesinde bulunması ZORUNLU çağrı (kaynak: M3-MIMARI-NOTU §1.2 · §8 I4-K)
+SOZLESME_VARISLARI = {
+    "/invite": "router.pushSkInviteGift()",
+}
+
+
+def case_govdesi(ham: str, yol: str) -> str | None:
+    m = re.search(r'case\s+"%s"\s*:(.*?)(?=\n\s*case\s+"|\n\s*default\s*:)' % re.escape(yol), ham, flags=re.S)
+    return m.group(1) if m else None
+
+
 def main() -> int:
     ihlaller: list[str] = []
     notlar: list[str] = []
@@ -309,6 +327,16 @@ def main() -> int:
                 "geri çağrılardır; yalnız birini bağlamak linklerin yarısını ölü "
                 "bırakır — ve çalışan yarı, ölü yarıyı gizler."
             )
+
+    # ══ R6 · SÖZLEŞME VARIŞI ══════════════════════════════════════════════
+    for yol, cagri in SOZLESME_VARISLARI.items():
+        if kabul is not None and yol not in kabul:
+            ihlaller.append(f"R6 SÖZLEŞME YOLU YOK: `{yol}` `acceptedPaths`te değil (M3 sözleşmesi).")
+        govde = case_govdesi(push_ham, yol)
+        if govde is None:
+            ihlaller.append(f"R6 SÖZLEŞME YOLU YOK: `PushDeepLinkHost`ta `case \"{yol}\":` yok.")
+        elif cagri not in govde:
+            ihlaller.append(f"R6 YANLIŞ VARIŞ: `{yol}` gövdesi `{cagri}` çağırmıyor — link var ama sözleşmedeki ekrana inmiyor.")
 
     # ══ R5 · SUNUCU SÖZ DAĞARCIĞI ══════════════════════════════════════════
     seed_dosyalari, sunucu_kok = sunucu_seed_dosyalari()

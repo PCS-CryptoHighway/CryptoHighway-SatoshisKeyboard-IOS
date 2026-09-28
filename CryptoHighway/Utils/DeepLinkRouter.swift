@@ -78,6 +78,10 @@ enum DeepLinkRouter {
         // (`deeplink_sahipligi_guard` R5) seed'in DATA dosyasını okumadığı için
         // kör kalmıştı; ikisi aynı turda düzeldi.
         "/inventory",
+        // M3 (I4-K, 2026-09-28): davet linki INVITE & GIFT köküne iner. Üç
+        // yer birlikte: bu küme · `PushDeepLinkHost` · Server seed (S4-E);
+        // `deeplink_sahipligi_guard` R6 varışı da kilitler.
+        "/invite",
     ]
 
     /// Bir URL'in başına gelebilecek HER SONUÇ — `Void` dönen bir işleyici

@@ -94,6 +94,10 @@ struct PushDeepLinkHost: View {
             // burada karşılığı yoktu — bilinmeyen yol güvenli no-op, yani oyuncu
             // ödülünü aramak zorunda kalıyordu. Haber artık ödülün yanına iner.
             router.pushInventory()
+        case "/invite":
+            // M3 (I4-K): davet linkinin evi INVITE & GIFT. Kodu kabul etmek
+            // (`POST /sk/invite/accept`) ekranın işi (I4-D); yol burada biter.
+            router.pushSkInviteGift()
         default:
             // Bilinmeyen yol: no-op — eski build yeni şablon linkinde kırılmaz.
             break
