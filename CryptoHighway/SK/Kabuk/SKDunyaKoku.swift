@@ -13,7 +13,7 @@
 //    · Pro               → `CryptoView`   (resmi CH Pro)      ✅ var
 //    · Fun / Ranked      → SK CryptoTerminal (M1-D)            ✕ yok
 //    · Train · Lessons   → Train (içerik hattı)                ✕ yok
-//    · Keyboard · Legend → Legend (M3)                         ✕ yok
+//    · Keyboard · Legend → `SKLegendKoku` (M3 boş kök)        ✅ var
 //    · Signal · SK·AI    → SK·AI (M1-D)                        ✕ yok
 //
 //  ⚠ OLMAYAN BİR EKRANIN YERİNE YAKIN BİR EKRAN KONMADI. "Fun terminali"
@@ -59,6 +59,9 @@ struct SKDunyaKoku: View {
             Signal(onOpenMarket: { router.navigateToTerminal(.signal) })
         case (.pro, _):
             CryptoView()
+        case (.keyboard, "legend"):
+            // M3 (I4-K): Legend'in kökü artık VAR — boş kök, dürüst OFFLINE.
+            SKLegendKoku()
         default:
             SKBekleyenDunya(dunya: dunya, pilDegeri: pilDegeri)
         }

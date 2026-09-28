@@ -97,6 +97,23 @@ enum SKYol: String, CaseIterable, Hashable {
     /// h.53 — CH `Onboarding` sayfaları (eşik yayındayken eşikte çıkmaz).
     case onboarding
 
+    // ── M3 YÜZEYLERİ (M3-MIMARI-NOTU §2 · I4-K kabuk sözleşmesi) ──────────
+    //
+    // Dokuz çip (Fun rayı 3 · Legend rayı 3 · çekmece 3) bugün BOŞ KÖKE
+    // gider: `SK/Ekranlar/<Ad>Koku.swift` — başlık, ⓘ ve dürüst OFFLINE hâl;
+    // servis yok, sahte satır yok. Ekranı I4-A/B/C/D doldurur, yol değişmez.
+    // LEGEND onuncu kök ama `SKYol` değil: rayının ilk çipidir (`.kok`),
+    // `SKDunyaKoku` onu doğrudan çizer.
+    case arcade
+    case events
+    case manipulation
+    case tokenLaunch
+    case council
+    case vote
+    case hallOfChampions
+    case transparency
+    case inviteGift
+
     @MainActor
     func yurut(_ router: MainFlowRouter) {
         switch self {
@@ -161,6 +178,16 @@ enum SKYol: String, CaseIterable, Hashable {
         case .termsOfUse:           router.pushTermsOfUse()
         case .updatePassword:       router.pushUpdatePassword()
         case .onboarding:           router.pushOnboarding()
+
+        case .arcade:               router.pushSkArcade()
+        case .events:               router.pushSkEvents()
+        case .manipulation:         router.pushSkManipulation()
+        case .tokenLaunch:          router.pushSkTokenLaunch()
+        case .council:              router.pushSkCouncil()
+        case .vote:                 router.pushSkVote()
+        case .hallOfChampions:      router.pushSkHallOfChampions()
+        case .transparency:         router.pushSkTransparency()
+        case .inviteGift:           router.pushSkInviteGift()
         }
     }
 }

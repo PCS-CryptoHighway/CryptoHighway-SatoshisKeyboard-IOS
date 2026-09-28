@@ -271,9 +271,9 @@ extension SKDunya {
     // ── Fun · Ranked ──────────────────────────────────────────────────────
     static let rayFun: [SKCip] = [
         .init(ad: "TERMINAL",     hedef: .kok),
-        .init(ad: "ARCADE",       hedef: .henuzYok("M3")),
-        .init(ad: "MANIPULATION", hedef: .henuzYok("M3")),
-        .init(ad: "EVENTS",       hedef: .henuzYok("M3")),
+        .init(ad: "ARCADE",       hedef: .yol(.arcade)),
+        .init(ad: "MANIPULATION", hedef: .yol(.manipulation)),
+        .init(ad: "EVENTS",       hedef: .yol(.events)),
     ]
     static let rayRanked: [SKCip] = [
         .init(ad: "TERMINAL", hedef: .kok),
@@ -310,9 +310,9 @@ extension SKDunya {
     ]
     static let rayLegend: [SKCip] = [
         .init(ad: "LEGEND",            hedef: .kok),
-        .init(ad: "COUNCIL",           hedef: .henuzYok("M3")),
-        .init(ad: "VOTE",              hedef: .henuzYok("M3")),
-        .init(ad: "HALL OF CHAMPIONS", hedef: .henuzYok("M3")),
+        .init(ad: "COUNCIL",           hedef: .yol(.council)),
+        .init(ad: "VOTE",              hedef: .yol(.vote)),
+        .init(ad: "HALL OF CHAMPIONS", hedef: .yol(.hallOfChampions)),
     ]
 
     // ── Signal ────────────────────────────────────────────────────────────

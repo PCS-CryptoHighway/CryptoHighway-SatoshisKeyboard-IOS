@@ -4042,3 +4042,7 @@
 "sk.bolum.terminal.ranked" = "FUN · RANKED";
 "sk.bolum.train.dojo" = "TRAIN · DŌJŌ";
 "sk.bolum.train.lessons" = "TRAIN · LESSONS";
+
+/* M3 · I4-K — boş kökün tek satır durumu (SKM3KokIskeleti) */
+"sk.m3.durum.offline" = "ÇEVRİMDIŞI · BAĞLI DEĞİL";
+"sk.m3.durum.bos" = "BOŞ · HENÜZ KAYIT YOK";

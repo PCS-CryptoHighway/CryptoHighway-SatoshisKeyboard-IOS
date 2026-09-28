@@ -36,16 +36,17 @@ enum SKCekmeceIcerigi {
 
     /// SK'nin rayda olmayan yüzeyleri (M0 taslağı `chrome.js` SEMBOL
     /// `MORE_SK` + §0.3'ün *"Raydan çıkanlar çekmecede: LFK (bütün sayfa),
-    /// TOKEN LAUNCH, PVP ROYALE, …"* cümlesi). Hiçbiri bugün yazılmadı.
+    /// TOKEN LAUNCH, PVP ROYALE, …"* cümlesi). M3'ün üçü (TOKEN LAUNCH ·
+    /// INVITE & GIFT · TRANSPARENCY) boş köke bağlı (I4-K); ötekiler henüz yok.
     static let skFazlasi: [SKCekmeceSatiri] = [
         .init(ad: "LFK",             hedef: .henuzYok("M4")),
-        .init(ad: "TOKEN LAUNCH",    hedef: .henuzYok("M3")),
+        .init(ad: "TOKEN LAUNCH",    hedef: .yol(.tokenLaunch)),
         .init(ad: "PVP ROYALE",      hedef: .henuzYok("M3")),
         .init(ad: "MERGE FALL",      hedef: .henuzYok("M4")),
         .init(ad: "BOARDS",          hedef: .henuzYok("M2")),
         .init(ad: "STREAK & QUESTS", hedef: .henuzYok("M2")),
-        .init(ad: "INVITE & GIFT",   hedef: .henuzYok("M3")),
-        .init(ad: "TRANSPARENCY",    hedef: .henuzYok("M3")),
+        .init(ad: "INVITE & GIFT",   hedef: .yol(.inviteGift)),
+        .init(ad: "TRANSPARENCY",    hedef: .yol(.transparency)),
         .init(ad: "SK WALLET",       hedef: .henuzYok("M2")),
         .init(ad: "SK INVENTORY",    hedef: .henuzYok("M2")),
     ]

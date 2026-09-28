@@ -189,6 +189,16 @@ final class MainFlowRouter: ObservableObject {
         case gamesHub          // Faz A — Activity > GAME MODULES → üç oyun vitrini
         case fightArenaGate    // Faz A — DŌJŌ giriş (kata merdiveni + Stance Chamber)
         case stanceChamber     // Faz A — duruş vitrini (MLBB skin-preview damarı)
+        // ── M3 · SK yüzeyleri (I4-K) — bugün boş kök, `SK/Ekranlar/*Koku` ──
+        case skArcadeKoku
+        case skEventsKoku
+        case skManipulationKoku
+        case skTokenLaunchKoku
+        case skCouncilKoku
+        case skVoteKoku
+        case skHallOfChampionsKoku
+        case skTransparencyKoku
+        case skInviteGiftKoku
     }
 
     // MARK: - Navigation Loading Overlay
@@ -609,6 +619,52 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.quantumForge)
     }
 
+    // ── M3 · SK yüzeyleri (I4-K). Çağıran tek yer `SKYol.yurut` (+ `/invite`). ──
+    func pushSkArcade() {
+        triggerNavLoading()
+        activePath.append(.skArcadeKoku)
+    }
+
+    func pushSkEvents() {
+        triggerNavLoading()
+        activePath.append(.skEventsKoku)
+    }
+
+    func pushSkManipulation() {
+        triggerNavLoading()
+        activePath.append(.skManipulationKoku)
+    }
+
+    func pushSkTokenLaunch() {
+        triggerNavLoading()
+        activePath.append(.skTokenLaunchKoku)
+    }
+
+    func pushSkCouncil() {
+        triggerNavLoading()
+        activePath.append(.skCouncilKoku)
+    }
+
+    func pushSkVote() {
+        triggerNavLoading()
+        activePath.append(.skVoteKoku)
+    }
+
+    func pushSkHallOfChampions() {
+        triggerNavLoading()
+        activePath.append(.skHallOfChampionsKoku)
+    }
+
+    func pushSkTransparency() {
+        triggerNavLoading()
+        activePath.append(.skTransparencyKoku)
+    }
+
+    func pushSkInviteGift() {
+        triggerNavLoading()
+        activePath.append(.skInviteGiftKoku)
+    }
+
     /// GÜN DEFTERİ — Profile › DAY LEDGER. İki dokunuş (UX sözleşmesi).
     func pushDayLedger() {
         triggerNavLoading()
@@ -968,6 +1024,15 @@ final class MainFlowRouter: ObservableObject {
             case .gamesHub: GamesHubView()
             case .fightArenaGate: DojoGateView()
             case .stanceChamber: StanceChamberView()
+            case .skArcadeKoku: SKArcadeKoku()
+            case .skEventsKoku: SKEventsKoku()
+            case .skManipulationKoku: SKManipulationKoku()
+            case .skTokenLaunchKoku: SKTokenLaunchKoku()
+            case .skCouncilKoku: SKCouncilKoku()
+            case .skVoteKoku: SKVoteKoku()
+            case .skHallOfChampionsKoku: SKHallOfChampionsKoku()
+            case .skTransparencyKoku: SKTransparencyKoku()
+            case .skInviteGiftKoku: SKInviteGiftKoku()
             }
         }
         .navigationBarBackButtonHidden()
