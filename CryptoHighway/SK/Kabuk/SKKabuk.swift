@@ -94,13 +94,18 @@ final class SKUstKayma: ObservableObject {
 struct SKKabuk: ViewModifier {
     let dunya: SKDunya
     let etkinCip: String?
+    /// Çubuk + ray İÇERİĞİN İLK ÇOCUĞU olarak ekranın kendisince çizilir
+    /// (M1-E · E-2, gezinme #9 kalıcı çözüm): Pro'nun yapışkan sekme şeridi
+    /// `safeAreaInset` payının altına değil, çubuk gidince saatin altına
+    /// yapışır. Kök `SKCamCubuk`u içerikte çizer (`skCubukIcerikte`), kabuk
+    /// yalnız saat şeridini bindirir. Ötekilerde çubuk yine inset'tir.
+    var cubukIcerikte = false
 
     func body(content: Content) -> some View {
         content
+            .environment(\.skCubukIcerikte, cubukIcerikte)
             .modifier(SKKaydirmaOkuyucu(dunya: dunya))
-            .safeAreaInset(edge: .top, spacing: 0) {
-                SKUstCam(dunya: dunya, etkinCip: etkinCip)
-            }
+            .modifier(SKUstCamYuvasi(dunya: dunya, etkinCip: etkinCip, icerikte: cubukIcerikte))
             // Alt kapsül BURADA DEĞİL (M1-E · E-2, gezinme "push/pop tek
             // kapsül"): kök ve itilen ekran birer kapsül taşıyınca geçiş
             // karesinde iki canlı cam vardı. Kapsül artık dünyanın
@@ -111,6 +116,23 @@ struct SKKabuk: ViewModifier {
             // HeaderView artık kökte çizilmediği için (`skKabukIcinde`) ve
             // Signal/bekleyen dünyalarda hiç olmadığı için burada (A10).
             .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Üst camın yuvası: inset (varsayılan) ya da içerikte (yalnız saat şeridi).
+private struct SKUstCamYuvasi: ViewModifier {
+    let dunya: SKDunya
+    let etkinCip: String?
+    let icerikte: Bool
+
+    func body(content: Content) -> some View {
+        if icerikte {
+            content.overlay(alignment: .top) { SKSaatSeridi() }
+        } else {
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                SKUstCam(dunya: dunya, etkinCip: etkinCip)
+            }
+        }
     }
 }
 
@@ -136,6 +158,7 @@ struct SKItilenKabuk: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.skKabukIcinde, true)
+            .environment(\.skItilenEkran, true)
             .modifier(SKKaydirmaOkuyucu(dunya: dunya, kayma: kayma))
             .safeAreaInset(edge: .top, spacing: 0) {
                 SKItilenUstCam(dunya: dunya, kayma: kayma)
@@ -270,8 +293,9 @@ private struct SKItilenUstCam: View {
     }
 }
 
-/// Üst çubuk + ray, camda — kök ve itilen ekranın ortak parçası.
-private struct SKCamCubuk: View {
+/// Üst çubuk + ray, camda — kök ve itilen ekranın ortak parçası; çubuğu
+/// içeriğinde taşıyan kök (`skCubukIcerikte`, Pro) bunu ilk çocuk olarak çizer.
+struct SKCamCubuk: View {
     let dunya: SKDunya
     let etkinCip: String?
 
@@ -348,10 +372,26 @@ private struct SKSaatSeridi: View {
     }
 }
 
+private struct SKCubukIcerikteKey: EnvironmentKey { static let defaultValue = false }
+private struct SKItilenEkranKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Kök çubuğu içeriğinde çizer (`SKKabuk.cubukIcerikte`; Pro, #9).
+    var skCubukIcerikte: Bool {
+        get { self[SKCubukIcerikteKey.self] }
+        set { self[SKCubukIcerikteKey.self] = newValue }
+    }
+    /// Görünüm SK'de İTİLEN bir ekran (`SKItilenKabuk`) — kök değil.
+    var skItilenEkran: Bool {
+        get { self[SKItilenEkranKey.self] }
+        set { self[SKItilenEkranKey.self] = newValue }
+    }
+}
+
 extension View {
     /// SK kabuğunu bu görünüme takar. Yalnız DÜNYA KÖKLERİNDE çağrılır.
-    func skKabugu(_ dunya: SKDunya, etkinCip: String?) -> some View {
-        modifier(SKKabuk(dunya: dunya, etkinCip: etkinCip))
+    func skKabugu(_ dunya: SKDunya, etkinCip: String?, cubukIcerikte: Bool = false) -> some View {
+        modifier(SKKabuk(dunya: dunya, etkinCip: etkinCip, cubukIcerikte: cubukIcerikte))
     }
 
     /// 🔴 İKİ SATIRLIK BİR İKİZ, VE SEBEBİ YAZILI.

@@ -149,6 +149,12 @@ struct SKKokKabuk: View {
         // görünmeyen yığına giderdi. Kökün kendi yazdığı değer aynı dünyaya
         // döner, yani döngü yok.
         .onChange(of: router.selectedBottomTab) { _, yeni in disaridanSekme(yeni) }
+        // SK kanalından dünya isteği (router SK dalı → Signal dünyası, M1-E · E-2).
+        .onChange(of: durum.dunyaIstegi) { _, d in
+            guard let d else { return }
+            secim.wrappedValue = d
+            durum.dunyaIstegiAlindi()
+        }
         // #45 · #46 — fiyat sürücüsü ve ambiyans görünen dünyayı izler.
         .onChange(of: dunya) { _, _ in dunyaYanEtkileri() }
         // Train pili (Dōjō ↔ Lessons) ambiyansı değiştirir. PROPERTY okunur
@@ -605,7 +611,10 @@ private struct SKDunyaSekmesi: View {
             SKRayKoku.icerik(dunya: dunya, pilDegeri: pilDegeri, cip: durum.rayCipi[dunya])
                 .skRotaHedefleri(router: router, dunya: dunya)
                 .enableFullSwipeBack()
-                .skKabugu(dunya, etkinCip: durum.rayCipi[dunya] ?? dunya.ray(pilDegeri).first?.ad)
+                // Pro'nun kendi kökü (`CryptoView`) çubuğu içeriğinde çizer (#9);
+                // dünya içinde açılan çipler ve öteki dünyalar inset'te.
+                .skKabugu(dunya, etkinCip: durum.rayCipi[dunya] ?? dunya.ray(pilDegeri).first?.ad,
+                          cubukIcerikte: dunya == .pro && durum.rayCipi[.pro] == nil)
         }
         // Alt kapsül YIĞININ inset'i — kök ve itilen ekranlar aynı payı alır,
         // geçiş karesinde tek cam (M1-E · E-2; gezinme "push/pop tek kapsül").

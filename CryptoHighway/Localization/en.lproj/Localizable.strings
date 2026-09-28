@@ -4486,3 +4486,19 @@
 "sk.pil.paxg" = "PAXG";
 "sk.pil.key" = "KEY";
 "pro.sim.watermark" = "LIVE DATA · VIRTUAL $";
+
+/* M1-E · E-2 — Item Terminal pili · CARAVAN · OFFICIAL · Sade Classic */
+"sk.terminal.pil.coins" = "COINS";
+"sk.terminal.pil.offers" = "OFFERS";
+"sk.terminal.official.link" = "Official store";
+"sk.terminal.official.link.a11y" = "Open the official store";
+"sk.terminal.coins.bos" = "No coin markets yet.";
+"sk.caravan.official.baslik" = "CARAVAN";
+"sk.caravan.official.yukleniyor" = "Reading the official catalog…";
+"sk.caravan.official.cevrimdisi" = "The official store needs the game server.";
+"sk.caravan.official.eksik" = "NOT AVAILABLE";
+"sk.caravan.official.bos" = "No items on the official shelf yet.";
+"sk.caravan.official.al" = "BUY";
+"sk.caravan.official.alindi" = "OWNED";
+"activity.sade.more" = "MORE";
+"activity.sade.more.a11y" = "Show all cards";

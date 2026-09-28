@@ -14,6 +14,9 @@ struct CryptoView: View {
     @EnvironmentObject var router: MainFlowRouter
     /// SK kökü bayrağı (A8) — Classic'te hep `false`.
     @Environment(\.skKabukIcinde) private var skKabukIcinde
+    /// SK: üst çubuk + ray bu ekranın İLK ÇOCUĞU (gezinme #9 kalıcı çözüm):
+    /// yapışkan sekme şeridi çubuk gidince saatin altına yapışır.
+    @Environment(\.skCubukIcerikte) private var skCubukIcerikte
     /// SK "tepeye" kanalı (A4) — Classic'te hep 0, `onChange` koşmaz.
     @Environment(\.skTepeye) private var skTepeye
     /// ScrollView'un İLK çocuğu — gerçek tepe (A2).
@@ -207,6 +210,12 @@ struct CryptoView: View {
                     //   işarete `scrollTo` sayfayı OYNATMADI (4 kare, 4 sn).
                     //   `"top"` işareti de bu yüzden 1 pt.
                     Color.clear.frame(height: 1).id(Self.sayfaTepesi)
+
+                    // Çubuk + ray içeriğin başı (#9): `SKKabuk` bu kökte inset
+                    // koymaz; şerit çubukla birlikte kayar, saatin altına yapışır.
+                    if skCubukIcerikte {
+                        SKCamCubuk(dunya: .pro, etkinCip: "PRO")
+                    }
 
                     // SK kabuğunda kök ekran KENDİ üst çubuğunu çizmez (A8):
                     // `SKUstBar` avatar/☰/GOLD/streak'i taşır; canlılık noktası

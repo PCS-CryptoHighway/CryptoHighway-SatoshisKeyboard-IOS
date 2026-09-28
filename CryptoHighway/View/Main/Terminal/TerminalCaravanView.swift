@@ -86,7 +86,21 @@ struct TerminalCaravanView: View {
 
     @FocusState private var searchFocused: Bool
 
+    /// SK'de İTİLEN ekran olarak (çekmece CARAVAN · "Official store ›") bu
+    /// görünüm CARAVAN · OFFICIAL vitrinidir (h.50, M1-E · E-2). Gömülü
+    /// (Item Terminal içinde) ve Classic'te bugünkü gövde aynen.
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
+    @Environment(\.skItilenEkran) private var skItilenEkran
+
     var body: some View {
+        if skKabukIcinde && skItilenEkran {
+            SKCaravanOfficialListesi()
+        } else {
+            classicGovde
+        }
+    }
+
+    private var classicGovde: some View {
         ZStack(alignment: .bottomTrailing) {
             // 🔴 KAYDIRMA BAĞLAMI (2026-09-12). Bu ekranda HİÇ YOKTU ve probe
             //   jesti bunu adıyla söyledi: `[probe] scroll 0 → SCROLLVIEW YOK`.

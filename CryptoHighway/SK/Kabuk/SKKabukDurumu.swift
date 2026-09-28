@@ -127,6 +127,14 @@ final class SKKabukDurumu: ObservableObject {
     /// yazılmadı: bu bir SK kabuk tercihidir, Classic'in gezinme grafiği değil.
     @Published var activityCipasi: String?
 
+    /// Dünya değişim İSTEĞİ (M1-E · E-2): kabuk dışından (router'ın SK dalı)
+    /// bir dünyaya geçiş — `SKKokKabuk` okur, sekmeyi seçer, siler. Router'ın
+    /// sekme alanına yazılmaz (Classic'te kapalı sekmeye rota `esik`/`terminal
+    /// rotası` nöbetlerinin yasağı); SK'nin dünyası SK'nin kanalından geçer.
+    @Published private(set) var dunyaIstegi: SKDunya?
+    func dunyaIste(_ d: SKDunya) { dunyaIstegi = d }
+    func dunyaIstegiAlindi() { if dunyaIstegi != nil { dunyaIstegi = nil } }
+
     private init() {
         let d = UserDefaults.standard
         let a = ProcessInfo.processInfo.arguments
