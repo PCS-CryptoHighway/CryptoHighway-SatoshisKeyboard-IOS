@@ -21,8 +21,9 @@
 | bitiş → sonuç yanıtı | **284 ms** | **45 · 48 ms** |
 | bitiş → sonuç ekranda (vuruş günlüğü) | — | 58 ms (`endsAt` 29.761 → `strike-result` 29.819) |
 | sonuç → sıralama · sıralama → bağlan | A3 ölçüsü 1805 · 5209 | **1801 · 5203 ms** |
-Kareler (sonra, SK-m1c): `karne/strike-yoklama/sonra-sonuc.png` (canlı → sonuç KARAR 10 dökümü + sıralama) · `sonra-siralama.png` (bağlan kartı). Görsel değişiklik YOK (yalnız yoklama takvimi); M0 karşılaştırması aynı kalır (`karne/m1c/c4e-karsilastirma-m0.png`). Ham kayıt `sayac-once.jsonl` · `sayac-sonra.jsonl` · `olcum.txt` · `analiz.py`. Kare/anatomi nöbetleri (6) ✅.
+Kareler (sonra, SK-m1c): `karne/strike-yoklama/sonra-sonuc.png` (canlı → sonuç KARAR 10 dökümü + sıralama) · `sonra-siralama.png` (bağlan kartı). Görsel değişiklik YOK (yalnız yoklama takvimi); M0 karşılaştırması aynı kalır (`karne/m1c/c4e-karsilastirma-m0.png`). Ham kayıt + alet depoda: `tools/perf/strike-yoklama/` (`olcum.txt` · `sayac-once.jsonl` · `sayac-sonra.jsonl` · `sayac-proxy.mjs` · `analiz.py`); kareler `karne/` kuralı gereği yerel (worktree `../IOS-strike`). Kare/anatomi nöbetleri (6) ✅.
 **Bedel (dürüst):** canlı işaret artık saniyede 1 güncellenir (fiyat ≈ 500 ms'de değişiyor → her iki tikten biri görünür; kombo/tık sesi daha seyrek). **Ölçülemedi:** kombo dönüm noktası sıklığı (kulak/göz) · cihazda (TF) davranış.
+**Son nöbet (03:3x, son ağaç, ana `Server/`):** 357 koştu · tek kırmızı `sk_bilgi_kapsami` (AYNA, taban durumu).
 **Açık:** arcade yoklaması 500 ms (`SKArcadeServisi.yoklamaMs`, saniyede ~2) — aynı tür; ayrı madde önerisi (orkestra). `origin`e push: pre-push `sk_bilgi_kapsami` AYNA kırmızısı yüzünden (taban durumu, `sk-e0` birleşince kapanır) — bkz. rapor.
 
 ## 2026-09-28 · IAP TELEMETRİ F1–F6 (dal `sk-iap-tel`, worktree `../IOS-iaptel`, taban `589d92b8` = sk; Fable 5.1 · High; kaynak `../DENETIM-IAP-RESTORE-2026-09-28.md` §4–§5)

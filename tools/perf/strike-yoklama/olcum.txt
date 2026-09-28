@@ -1,0 +1,26 @@
+# önce (build 1da020d7, 250 ms yoklama) — 03:0x, SK-m1c, test hesabı, LONG
+GET sayısı 55 · süre 15.20 sn · hız 3.55 istek/sn
+aralık ms: medyan 279 · min 262 · max 317
+RTT ms: medyan 16 · max 51
+bitiş (sunucu remainingMs'ten, medyan) → sonuç yanıtı: 284 ms
+açılış POST → sonuç: 15.37 sn
+
+# sonra 1 (build 7a16a078) — LONG
+GET sayısı 16 · süre 15.01 sn · hız 1.00 istek/sn
+aralık ms: medyan 1037 · min 398 · max 1103
+RTT ms: medyan 16 · max 25
+bitiş (sunucu remainingMs'ten, medyan) → sonuç yanıtı: 45 ms
+açılış POST → sonuç: 15.07 sn
+
+# sonra 2 — SHORT (uygulama vuruş günlüğüyle)
+GET sayısı 16 · süre 14.99 sn · hız 1.00 istek/sn
+aralık ms: medyan 1034 · min 357 · max 1089
+RTT ms: medyan 12 · max 35
+bitiş (sunucu remainingMs'ten, medyan) → sonuç yanıtı: 48 ms
+açılış POST → sonuç: 15.07 sn
+
+[03:15:14.773] [skStrike] açıldı short giriş=84421.566999 boyut=5000.0 bitiş=2026-09-28T00:15:29.761Z
+[03:15:29.819] [skStrike] sonuç gösteriliyor (SETTLED, gold=0)
+[03:15:29.819] [skUyanis] vurus=strike-result
+[03:15:31.620] [skUyanis] vurus=leaderboard
+[03:15:36.823] [skUyanis] vurus=connect
