@@ -127,7 +127,7 @@ struct UpgradeBadge: View {
                     // (koyu kart) ve kural da tek: CTA DOLU accent taşır,
                     // metni koyudur. Nötr dalda accent `brandCyan` — yani
                     // henüz ödememiş oyuncu da parlak bir tuş görür.
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(worn == nil ? Color.inkOnAccent : Color.inkOnGold)
                     .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(12))
                     .background(worn?.accent ?? Color.brandCyan)

@@ -242,7 +242,7 @@ struct IdentityRevealHost: View {
                     Text(AppLocale.t("identity.reveal.explore"))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(Color.inkOnAccent)
+                        .foregroundStyle(Color.inkOnGold)
                         .padding(.horizontal, normalizeWidth(24))
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(line.accent))

@@ -41,7 +41,7 @@ def main() -> int:
         print(f"🔴 AÇIK TEMA ZEMİN MANDALI KIRILDI — {len(artis)} dosyada temaya kör zemin, bağlı `rdl*` "
               f"yazıyla buluştu (tabanı aştı). Zemin → `rdlZemin` / `derinlik`.")
         return 1
-    degerler = [k.carpisma(s) for s in m["guncel"].values()]
+    degerler = [k.carpisma(s, y) for y, s in m["guncel"].items()]
     dus = m["dusus"][OLCU]
     kilit = k.kilitle_gerekirse(m)
     ek = f" · {len(dus)} dosyada düştü{', taban kilitlendi' if kilit else ''}" if dus else ""

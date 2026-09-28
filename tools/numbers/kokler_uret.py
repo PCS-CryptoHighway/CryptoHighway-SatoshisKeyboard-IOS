@@ -83,8 +83,16 @@ def say(yorumlu: bool = False) -> dict:
     return tablo
 
 
-def carpisma(s: dict) -> int:
+# Kanon dosyası: roller BURADA tanımlanır ve Pro dalı bugünkü asset'i okur
+# (`rdlZemin` → colorBackgroundDark, `rdlDerinlik` → colorTabBar; M1-E E-1).
+# Bir view değildir, kör zemin + bağlı yazı "aynı ekranda buluşmaz" — sayılmaz.
+KANON = "CryptoHighway/Extensions&Enums/Color.swift"
+
+
+def carpisma(s: dict, yol: str = "") -> int:
     """Bir dosyada temaya kör zemin kökü satırı — yalnız dosya bağlı rol (`rdl*`) de okuyorsa (açık tema çarpışması)."""
+    if yol == KANON:
+        return 0
     return sum(s[k] for k in ZEMIN_KOKLERI) if s.get("rdl", 0) else 0
 
 
@@ -125,7 +133,7 @@ def oku() -> dict:
 # artış varken yazmak o artışı yutardı. Tablo yoksa kırmızı: "taban yok" yeşil
 # sayılmaz (DENETIM-M1B #41).
 OLCULER = {
-    "korBeyaz": lambda s: s.get("korBeyaz", 0),
+    "korBeyaz": lambda s, yol="": s.get("korBeyaz", 0),
     "carpisma": carpisma,
 }
 
@@ -150,7 +158,7 @@ def mandal() -> dict:
     dusus = {o: [] for o in OLCULER}
     for yol in sorted(set(taban) | set(guncel)):
         for o, f in OLCULER.items():
-            a, b = f(taban.get(yol, {})), f(guncel.get(yol, {}))
+            a, b = f(taban.get(yol, {}), yol), f(guncel.get(yol, {}), yol)
             if b > a:
                 artis[o].append((yol, a, b))
             elif b < a:
@@ -171,7 +179,7 @@ def ozet(tablo: dict) -> str:
     kor = sorted(((s["korBeyaz"], y) for y, s in tablo.items() if s["korBeyaz"]), reverse=True)
     parca = [f"{len(tablo)} dosya (sayısı > 0) · kaynak {sum(1 for _ in KAYNAK.rglob('*.swift'))} Swift"]
     parca.append("toplam: " + " · ".join(f"{ad} {t[ad]}" for ad in SUTUNLAR))
-    carp = [c for c in (carpisma(s) for s in tablo.values()) if c]
+    carp = [c for c in (carpisma(s, y) for y, s in tablo.items()) if c]
     parca.append(f"kör beyaz: {t['korBeyaz']} satır / {len(kor)} dosya · zemin kökü satırı: {zemin_koku_sayisi(tablo)}"
                  f" · açık tema çarpışması (kör zemin + rdl aynı dosyada): {sum(carp)} satır / {len(carp)} dosya")
     parca.append("en yoğun kör beyaz: " + " · ".join(f"{Path(y).stem} {n}" for n, y in kor[:10]))

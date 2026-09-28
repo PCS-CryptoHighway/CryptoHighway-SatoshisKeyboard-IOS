@@ -46,7 +46,7 @@ struct ChartErrorView: View {
         }
         .frame(height: normalizeHeight(250))
         .frame(maxWidth: .infinity)
-        .background(Color.inkOnAccent)
+        .background(Color.rdlKart)
         .cornerRadius(normalize(12))
         .overlay(
             RoundedRectangle(cornerRadius: normalize(12))

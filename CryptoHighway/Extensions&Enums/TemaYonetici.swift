@@ -129,6 +129,46 @@ final class TemaYonetici: ObservableObject {
     //
     // Üçü de `etkinTema`dan okur: Classic'te seçim (tema ve yazı) YOK sayılır.
     static var palet: SKPalet { ortak.etkinTema.palet }
+
+    // ═══ DERİNLİK (h.49 · M1-E mimari notu §9 D4, KARAR 16) ═══════════════
+    //
+    // Ekran zemininden bir kademe içerde duran yüzey: oda zemini, sahne
+    // perdesi, hero arka planı. Bugün bu iş dokuz ayrı kör lacivertle
+    // yapılıyor (`colorTabBar` 83 · `zeminBosluk` · `deepNavy`…) ve açık
+    // temada hepsi koyu kalıyor (harita K1–K4).
+    //
+    // TEK FORMÜL, TEK YER: derinlik = zemin ile metin arasında %6. Koyu
+    // temada zeminden biraz açık, açık temada biraz koyu — palete dokuz el
+    // rengi yazılmaz (D4: "ayrı dokuz el rengi = ikinci stil kaynağı").
+    // Tablo AÇILIŞTA BİR KEZ kurulur (`static let`); body'de formül yok
+    // (perf bütçesi §6 "derinlik hesabı açılışta bir kez").
+    //
+    // ⚠ Pro'nun DERİNLİĞİ bu tablodan OKUNMAZ: Pro = bugünkü görünüm, bugünkü
+    //   derinlik `colorTabBar` #031822'dir; o dal `Color.rdlDerinlik`de
+    //   (Color.swift'in "Pro → asset" deseni). Tablo Pro için de hesaplanır
+    //   (formül eksiksiz kalsın) ama Pro'da çağıran yok.
+    static let derinlikTablosu: [SKTema: String] = Dictionary(
+        uniqueKeysWithValues: SKTema.allCases.map { t in
+            (t, karisim(t.palet.zemin, t.palet.metin, oran: derinlikOrani))
+        }
+    )
+    /// %6 — M0 tema tahtasında ölçülen zemin↔panel adımına en yakın tek
+    /// oran (Default: zemin 031822 → panel 0A2230 ≈ metine doğru %5–7).
+    static let derinlikOrani = 0.06
+    static var derinlik: String { derinlikTablosu[ortak.etkinTema] ?? palet.zemin }
+
+    /// İki 6 haneli hex'in doğrusal karışımı (sRGB kanal başına). Tema
+    /// değerleri dizedir (SKTema başlığındaki kapı gerekçesi); karışım da
+    /// dize döner, `Color`a çevirme kanon dosyasının işidir.
+    static func karisim(_ a: String, _ b: String, oran: Double) -> String {
+        guard let x = UInt32(a, radix: 16), let y = UInt32(b, radix: 16) else { return a }
+        func k(_ s: UInt32) -> UInt32 {
+            let p = Double((x >> s) & 0xFF), q = Double((y >> s) & 0xFF)
+            return UInt32((p + (q - p) * oran).rounded()) & 0xFF
+        }
+        return String(format: "%02X%02X%02X", k(16), k(8), k(0))
+    }
+
     static var yazi: SKYaziPreseti {
         ortak.kapsam == .classic ? classicTema.yazi : (ortak.yaziSecimi?.preset ?? ortak.tema.yazi)
     }

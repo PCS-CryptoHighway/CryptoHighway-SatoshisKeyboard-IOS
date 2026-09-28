@@ -3785,6 +3785,7 @@
 "sk.bar.chat" = "Sohbet";
 "sk.birim.gold" = "gold";
 "sk.birim.h2o" = "H2O";
+"sk.birim.p1x" = "P1X";
 /* B2 · çekmece, ray, bekleyen dünya — bekleme hâli: Sealed / Mühürlü (Reader KARARI 2026-09-24;
    SOON · NOT OPEN YET · YAKINDA tarihsiz vaat, doktrin_sesi D1) */
 "sk.cekmece.baslik" = "SATOSHI'S KEYBOARD";

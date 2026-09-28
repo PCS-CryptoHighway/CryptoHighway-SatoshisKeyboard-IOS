@@ -126,7 +126,7 @@ struct IdentityLinesRail: View {
                         // Kazanılan unvan — brandGold kanon.
                         Text(set.title)
                             .rdlYazi(.satir)
-                            .foregroundStyle(Color.inkOnAccent)
+                            .foregroundStyle(Color.inkOnGold)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.brandGold))

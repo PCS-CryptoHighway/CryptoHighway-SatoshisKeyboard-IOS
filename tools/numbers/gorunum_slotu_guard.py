@@ -334,7 +334,8 @@ def main() -> int:
     # yani KANIT ROZETİNİN kendisi. Para nöbeti, para dilinin TERSİNİ suçlamış
     # oldu. Renk jetonu taramadan ayıklanır; ayıklama olmadan bu kapı kendi
     # kendi konusunu yakalayamaz.
-    serit_kucuk = serit.replace("brandGold", "«KANIT»").lower()
+    # M1-E E-1 (G6): `inkOnGold` altın dolgunun mürekkebidir — aynı ayıklama.
+    serit_kucuk = serit.replace("brandGold", "«KANIT»").replace("inkOnGold", "«MÜREKKEP»").lower()
     for kelime in PARA_SOZLUGU:
         if kelime in serit_kucuk:
             ihlaller.append(f"PARA KAPISI · şeritte satış dili: {kelime!r}")

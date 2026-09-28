@@ -23,10 +23,10 @@ struct CircularStrokeImageButton: View {
                 .background(
                     Circle()
                         .stroke(
-                            .colorTextDark.opacity(0.5),
+                            Color.rdlMetin.opacity(0.5),
                             style: StrokeStyle.init(lineWidth: 0.5)
                         )
-                        .fill(Color.inkOnAccent)
+                        .fill(Color.rdlKart)
                         .frame(
                             width: normalizeWidth(34),
                             height: normalizeWidth(34)

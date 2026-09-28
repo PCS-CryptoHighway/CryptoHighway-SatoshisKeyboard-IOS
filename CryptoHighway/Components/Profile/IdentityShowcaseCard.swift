@@ -145,7 +145,7 @@ struct IdentityShowcaseCard: View {
                                 if set.isComplete(in: userVM.userItems) {
                                     Text(set.title)
                                         .rdlYazi(.satir)
-                                        .foregroundStyle(Color.inkOnAccent)
+                                        .foregroundStyle(Color.inkOnGold)
                                         .padding(.horizontal, normalizeWidth(4))
                                         .padding(.vertical, 2)
                                         .background(Capsule().fill(Color.brandGold))

@@ -116,7 +116,7 @@ struct StanceChamberView: View {
             } label: {
                 Text(AppLocale.t("fight.stance.take"))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(Color.inkOnGold)
                     .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(focused.accent))

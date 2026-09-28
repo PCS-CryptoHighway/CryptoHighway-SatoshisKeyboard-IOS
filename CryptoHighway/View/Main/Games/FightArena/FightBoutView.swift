@@ -44,7 +44,7 @@ struct FightBoutView: View {
 
     var body: some View {
         ZStack {
-            Color.inkOnAccent.ignoresSafeArea()
+            Color.rdlDerinlik.ignoresSafeArea()
 
             if let result = vm.finishResult {
                 ceremony(result)
@@ -120,7 +120,7 @@ struct FightBoutView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: normalize(13), weight: .black))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .frame(width: normalize(34), height: normalize(34))
                     .background(Circle().fill(Color.deepNavy.opacity(0.6)))
             }
@@ -130,7 +130,7 @@ struct FightBoutView: View {
             VStack(spacing: 2) {
                 Text(bout.kata.title)
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(2)
                 // ZERO LAW (Doktrin 2. Kural) — bout başında "0/N" değil,
                 // hedefe bakan sıkı biçim; ilk vuruşta sayıya döner.
@@ -148,7 +148,7 @@ struct FightBoutView: View {
             // Kalan süre — mono, baskısız (ilerleme bilgisi, geri sayım draması değil).
             Text(remainingLabel(nowMs: nowMs))
                 .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .frame(width: normalize(44), alignment: .trailing)
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -254,7 +254,7 @@ struct FightBoutView: View {
                     p.move(to: CGPoint(x: hitX, y: laneY - 24))
                     p.addLine(to: CGPoint(x: hitX, y: laneY + 24))
                 },
-                with: .color(Color.colorTextDark.opacity(0.35)),
+                with: .color(Color.rdlMetin.opacity(0.35)),
                 lineWidth: 2
             )
 
@@ -268,7 +268,7 @@ struct FightBoutView: View {
                         let rect = CGRect(x: hitX - 3, y: laneY - 34, width: 6, height: 5)
                         context.fill(
                             Path(roundedRect: rect, cornerRadius: 2),
-                            with: .color(Color.colorTextDark.opacity(alpha))
+                            with: .color(Color.rdlMetin.opacity(alpha))
                         )
                     }
                 }
@@ -369,15 +369,15 @@ struct FightBoutView: View {
     private func countdownVeil(nowMs: Int) -> some View {
         let step = Int(ceil(Double(-nowMs) / 800.0)) // 3 → 2 → 1
         return ZStack {
-            Color.inkOnAccent.opacity(0.72).ignoresSafeArea()
+            Color.rdlDerinlik.opacity(0.72).ignoresSafeArea()
             VStack(spacing: normalizeHeight(12)) {
                 Text(bout.kata.title)
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(bout.kata.line)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(48))
                 Text("\(max(step, 1))")
@@ -391,7 +391,7 @@ struct FightBoutView: View {
 
     private var submitVeil: some View {
         ZStack {
-            Color.inkOnAccent.opacity(0.82).ignoresSafeArea()
+            Color.rdlDerinlik.opacity(0.82).ignoresSafeArea()
             VStack(spacing: normalizeHeight(12)) {
                 if vm.submitError {
                     Text(AppLocale.t("fight.bout.signalLost"))
@@ -415,7 +415,7 @@ struct FightBoutView: View {
                     ProgressView()
                         .tint(stance.accent)
                     Text(AppLocale.t("fight.bout.judging"))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         .rdlYazi(.bolum)
                 }
             }
@@ -485,14 +485,14 @@ struct FightBoutView: View {
                         .tracking(1.5)
                     if result.rewardPercent < 100, let slot = result.rewardSlot {
                         Text(String(format: AppLocale.t("fight.bout.slotYield"), slot, result.rewardPercent))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .rdlYazi(.satir)
                     }
                 }
                 .padding(.top, normalizeHeight(8))
             } else {
                 Text(AppLocale.t("fight.bout.trainingYield"))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
                     .rdlYazi(.mantra)
                     .padding(.top, normalizeHeight(8))
             }
@@ -509,7 +509,7 @@ struct FightBoutView: View {
             // Gelişim satırı — antrenman çerçevesi, asla aşağılama.
             Text(String(format: AppLocale.t("fight.bout.answered"), result.perfects + result.hits, bout.kata.events.count))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
 
             if bestCombo >= 5 {
@@ -526,7 +526,7 @@ struct FightBoutView: View {
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(color)
             Text(label)
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .rdlYazi(.satir)
         }
     }
@@ -546,7 +546,7 @@ struct FightBoutView: View {
                     Text(gateText)
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(Color.inkOnAccent)
+                        .foregroundStyle(Color.inkOnGold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(Color.brandGold))
@@ -584,7 +584,7 @@ struct FightBoutView: View {
                     Text(cta == .attackAgain ? "ATTACK AGAIN" : "ONE MORE BOUT")
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(Color.inkOnAccent)
+                        .foregroundStyle(Color.inkOnGold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
                         .background(
@@ -624,7 +624,7 @@ private struct FightPad: View {
         VStack(spacing: normalizeHeight(4)) {
             Text(label)
                 .font(.system(size: normalize(compact ? 9 : 11), weight: .black, design: .monospaced))
-                .foregroundStyle(isDown ? Color.inkOnAccent : accent)
+                .foregroundStyle(isDown ? Color.inkOnGold : accent)
                 .tracking(1.5)
         }
         .frame(maxWidth: compact ? normalizeWidth(86) : .infinity)

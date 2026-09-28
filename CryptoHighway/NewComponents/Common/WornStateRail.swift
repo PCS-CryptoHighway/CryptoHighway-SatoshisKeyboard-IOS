@@ -308,7 +308,7 @@ struct WornStateRail: View {
                 // Hat rengi kartın BAŞLIĞINDA kalır: o KİMLİKTİR, kanıt değil.
                 Text(AppLocale.t(rutbeAnahtari(d.rutbe)))
                     .rdlYazi(.satir)
-                    .foregroundStyle(kanit ? Color.inkOnAccent : Color.colorTextMutedDark2)
+                    .foregroundStyle(kanit ? Color.inkOnGold : Color.colorTextMutedDark2)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
                     .background(

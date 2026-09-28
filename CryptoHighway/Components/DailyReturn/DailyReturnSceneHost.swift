@@ -446,14 +446,14 @@ struct DailyReturnSceneView: View {
                     } label: {
                         Group {
                             if vm.isClaiming {
-                                ProgressView().tint(Color.inkOnAccent)
+                                ProgressView().tint(Color.inkOnGold)
                             } else {
                                 Text(AppLocale.t("daily.claimDay", today.cycleDay))
                                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                                     .tracking(1.5)
                             }
                         }
-                        .foregroundStyle(Color.inkOnAccent)
+                        .foregroundStyle(Color.inkOnGold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(16))
                         .background(
