@@ -32,7 +32,7 @@ struct WorldChatMesajSatiri: View {
             // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
             Text(verbatim: mesaj.body)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,7 +74,7 @@ struct WorldChatYazmaSeridi: View {
             HStack(spacing: normalizeWidth(8)) {
                 TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(.rdlMetin)
                     .focused(yaziyor)
                     .lineLimit(1...3)
                     .onChange(of: vm.taslak) { _, yeni in
@@ -119,7 +119,7 @@ struct WorldChatModerasyonSayfasi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(verbatim: mesaj.body)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
             CustomButton(
