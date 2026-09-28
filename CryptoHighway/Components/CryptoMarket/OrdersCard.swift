@@ -28,7 +28,7 @@ struct OrdersCard: View {
 
                 Text("\(prettySymbol(coinName))")
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 // Authenticity — pill sideColor'ı yok sayıp hardcoded yeşil
                 // basıyordu: Short order YEŞİL görünüyordu. PositionsCard D1
@@ -46,7 +46,7 @@ struct OrdersCard: View {
                 // Apple 3.1.5(a) — simüle order işareti.
                 Text("SIM")
                     .font(.inter(normalize(9), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
@@ -64,7 +64,7 @@ struct OrdersCard: View {
                         // PARA İŞARETİ (P1XSymbol.swift) — LIMIT bir kripto
                         // KOTASYONU (dolar), SIZE ise P1X. Panoya giden metin
                         // birleştirici karakter taşımaz: birimin adı yazılır.
-                        "\(prettySymbol(coinName)) · \(leverage)x \(side.uppercased()) · LIMIT $\(formattedPrice(limitPrice)) · SIZE \(P1XSymbol.plain(formattedPrice(sizeUsd))) · RESTING · SIMULATED — CryptoHighway"
+                        "\(prettySymbol(coinName)) · \(leverage)x \(side.uppercased()) · LIMIT $\(formattedPrice(limitPrice)) · SIZE \(P1XSymbol.plain(formattedPrice(sizeUsd))) · RESTING · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -97,12 +97,12 @@ struct OrdersCard: View {
                 VStack(alignment: .leading) {
                     Text("Value")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                     // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(marginUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -110,23 +110,23 @@ struct OrdersCard: View {
 
                     Text("Limit Price")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
                     Text("$\(formattedPrice(limitPrice))")
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
 
                     Text("Size")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
                     // PARA İŞARETİ (P1XSymbol.swift) — pozisyon büyüklüğü P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(sizeUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -143,7 +143,7 @@ struct OrdersCard: View {
                 VStack(alignment: .trailing) {
                     Text("Status")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                     Text("RESTING")
                         .rdlYazi(.bolum)
@@ -151,7 +151,7 @@ struct OrdersCard: View {
 
                     Text(AppLocale.t("trade.order.waitsForPrice"))
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(2))
                 }
                 .padding(.top, normalizeHeight(16))
@@ -181,7 +181,7 @@ struct OrdersCard: View {
                     } label: {
                         Text(AppLocale.t("pro.position.addTpsl"))
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .padding(.vertical, normalizeHeight(6))
                             .padding(.horizontal, normalizeWidth(8))
                             .background(
@@ -214,7 +214,7 @@ struct OrdersCard: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(Color.inkOnAccent)
+                .foregroundStyle(Color.rdlKart /* K6 (M1-E · E-2): mürekkep zemin → kart rolü; Pro pikseli oynar (020E14 ≠ rdlKart), gerekçeli */)
                 // Bekleme rimi — living-edge ailesine katılım: statik amber
                 // hairline (shadow yok, heat yok, repeatForever YOK).
                 .overlay(

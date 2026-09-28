@@ -28,7 +28,7 @@ struct PnlInfoCard: View {
     var signal: Double? = nil
 
     private var valueColor: Color {
-        guard let signal, signal != 0 else { return .colorTextDark }
+        guard let signal, signal != 0 else { return .rdlMetin }
         return signal < 0 ? Color.brandRed : Color.brandGreen
     }
     var body: some View {
@@ -36,7 +36,7 @@ struct PnlInfoCard: View {
             // Mikro-künye eyebrow (Vitrin-1 stageTag grameri) — kahraman
             // datum ledger kaydı ağırlığı kazanır.
             Text(title)
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
 
             // Kahraman datum — etiketten net biçimde baskın (14→22pt bold) +
@@ -62,7 +62,7 @@ struct PnlInfoCard: View {
                 //   `.regular` yapmıştım; nöbet yakaladı ve geri alındı.
                 //   Ölçek bir mührün üstünden geçemez.
                 .font(.inter(normalize(11), weight: .light))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .padding(.top, normalizeHeight(8))
         }
         .frame(maxWidth: .infinity, alignment: .leading)

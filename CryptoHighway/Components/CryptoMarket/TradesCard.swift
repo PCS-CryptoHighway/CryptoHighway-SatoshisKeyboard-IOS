@@ -126,7 +126,7 @@ struct TradesCard: View {
 
                 Text(coinName)
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text("\(leverage)x \(side)")
                     .font(.inter(normalize(11), weight: .medium))
@@ -141,7 +141,7 @@ struct TradesCard: View {
                 // Apple 3.1.5(a) — simüle trade işareti.
                 Text("SIM")
                     .font(.inter(normalize(9), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
@@ -174,19 +174,19 @@ struct TradesCard: View {
 
                 Text(formattedLocalDate(closedAt))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
 
             HStack {
                 VStack(alignment: .leading) {
                     Text("Value")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                     // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(marginUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -197,7 +197,7 @@ struct TradesCard: View {
                     // closePrice boşsa (legacy veri) yalnız 'Entry Price' + tek değer.
                     Text(closePrice.isEmpty ? "Entry Price" : "Entry / Close")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
                     Text(
@@ -206,18 +206,18 @@ struct TradesCard: View {
                             : "$\(formattedPrice(entryPrice)) / $\(formattedPrice(closePrice))"
                     )
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
 
                     Text("Size")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
                     // PARA İŞARETİ (P1XSymbol.swift) — pozisyon büyüklüğü P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(sizeUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -229,7 +229,7 @@ struct TradesCard: View {
                 VStack(alignment: .trailing){
                     Text("PnL")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     
                     HStack {
                         Text("\(pnlValueText)")
@@ -260,7 +260,7 @@ struct TradesCard: View {
                     if !liquidationPrice.isEmpty {
                         Text("Liq. Price")
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .padding(.top, normalizeHeight(12))
 
                         Text("$\(formattedPrice(liquidationPrice))")
@@ -271,12 +271,12 @@ struct TradesCard: View {
                     
                     Text("")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
                     
                     Text("")
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                         
                 }
             }
@@ -285,7 +285,7 @@ struct TradesCard: View {
             if let fillDeviationLine {
                 Text(fillDeviationLine)
                     .font(.inter(normalize(9), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, normalizeHeight(8))
@@ -298,7 +298,7 @@ struct TradesCard: View {
                 if closeReason == "LIQUIDATION" {
                     Text(AppLocale.t("trade.ledger.remembers"))
                         .rdlYazi(.satir)
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
 
                 Spacer()
@@ -310,7 +310,7 @@ struct TradesCard: View {
                     UIPasteboard.general.string =
                         // PARA İŞARETİ (P1XSymbol.swift) — ENTRY/CLOSE kripto
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
-                        "\(coinName) · \(leverage)x \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · SIMULATED — CryptoHighway"
+                        "\(coinName) · \(leverage)x \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -337,7 +337,7 @@ struct TradesCard: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16)).foregroundStyle(
-                Color.inkOnAccent
+                Color.rdlKart /* K6 (M1-E · E-2): mürekkep zemin → kart rolü; Pro pikseli oynar (020E14 ≠ rdlKart), gerekçeli */
             )
             // Living record — kapanan trade kuşanılan doktrinin mührünü taşır:
             // kâr = doktrin rengi / zarar = kırmızı, yoğunluk final PnL%'ten.

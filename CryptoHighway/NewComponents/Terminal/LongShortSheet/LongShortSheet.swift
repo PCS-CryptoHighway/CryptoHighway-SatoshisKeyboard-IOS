@@ -144,7 +144,7 @@ struct LongShortSheet: View {
                             .foregroundStyle(
                                 selected
                                     ? accentColor
-                                    : Color.colorTextDark.opacity(0.4)
+                                    : Color.rdlSolukIkincil
                             )
                             .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
@@ -199,7 +199,7 @@ struct LongShortSheet: View {
             CustomButton(
                 title: orderVM.isLoadingCreate ? "..." : (isShort ? "SHORT" : "LONG"),
                 bgColor: isShort ? Color.brandRed : Color.brandGreen,
-                textColor: .colorTextDark,
+                textColor: .rdlMetin,
                 cornerRadius: 12
             ) {
                 // T16 — SESSİZ ÖLÜ TAP YOK. Buton hâlâ soluk görünür ama artık
@@ -313,7 +313,7 @@ struct LongShortSheet: View {
             // Apple 3.1.5(a) — simüle ticaret işareti (order-entry yüzeyi).
             Text(AppLocale.t("sim.notice.trade"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.top, normalizeHeight(8))
 
@@ -403,14 +403,14 @@ struct LongShortSheet: View {
                 // hissiyle çıkar. Alt satır (leverage + compliance) aynen kalır.
                 Text(AppLocale.t("trade.leverage.roadStarts"))
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Spacer()
             }
 
             Text(AppLocale.t("trade.leverage.contract"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
 
             // TAT MERDİVENİ HARİTASI — kapı değil YOL: 4 durak, ItemTier renk
@@ -419,7 +419,7 @@ struct LongShortSheet: View {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t("trade.keyboard.roadTitle"))
                     .rdlYazi(.satir)
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
 
                 HStack(spacing: normalizeWidth(6)) {
                     ForEach(Array([("1x", ItemTier.standard), ("11x", ItemTier.paragon), ("1011x", ItemTier.ancient), ("11011x", ItemTier.primalAncient)].enumerated()), id: \.offset) { idx, stop in
@@ -480,15 +480,15 @@ struct LongShortSheet: View {
                         Text(AppLocale.t("trade.trial.taste"))
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .tracking(1.5)
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Spacer()
                         Text("\(uses) TRADES")
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                     Text(String(format: AppLocale.t("trial.feel.body"), "\(lev)", s.tierLabel ?? AppLocale.t("trial.feel.topTier"), "\(uses)"))
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
                     Button {
                         hapticFeedback()
@@ -576,12 +576,12 @@ struct LongShortSheet: View {
                 HStack(spacing: normalizeWidth(4)) {
                     Text(selectedOrderType.rawValue)
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     Image("CaretDown")
                         .resizable()
                         .renderingMode(.template)
                         .frame(width: normalizeWidth(12), height: normalizeWidth(12))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
                 .padding(.vertical, normalizeHeight(8))
                 .padding(.horizontal, normalizeWidth(8))
@@ -600,7 +600,7 @@ struct LongShortSheet: View {
                 // (referans). Limit fiyat girişi ayrı bir card'da (limitPriceCard).
                 Text("$\(formattedPrice(marketVM.lastPrice))")
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             .padding(.vertical, normalizeHeight(8))
             .padding(.horizontal, normalizeWidth(8))
@@ -624,7 +624,7 @@ struct LongShortSheet: View {
             // kendisi zaten oyun parası olduğunu söylüyor.
             Text("Pay in P1X")
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             // PARA İŞARETİ (P1XSymbol.swift) — ödenen tutar P1X'tir (hemen
             // altındaki bakiye `marketAvailableBalance` = P1X). Hero punto
@@ -634,7 +634,7 @@ struct LongShortSheet: View {
                 Text(formattedPrice(Double(usdAmountInput) ?? 0))
                     .font(.inter(normalize(32), weight: .bold))
             }
-            .foregroundStyle(isLimitPriceActive ? .colorTextDark.opacity(0.4) : .colorTextDark)
+            .foregroundStyle(isLimitPriceActive ? Color.rdlSolukIkincil : Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .padding(.top, normalizeHeight(8))
@@ -650,7 +650,7 @@ struct LongShortSheet: View {
                 // PARA İŞARETİ (P1XSymbol.swift) — kullanılabilir bakiye P1X.
                 Text(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .p1xVoice(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
@@ -685,11 +685,11 @@ struct LongShortSheet: View {
         VStack(spacing: 0) {
             Text("Limit Price")
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text("$\(formattedPrice(Double(limitPriceInput) ?? 0))")
                 .font(.inter(normalize(32), weight: .bold))
-                .foregroundStyle(isLimitPriceActive ? .colorTextDark : .colorTextDark.opacity(0.4))
+                .foregroundStyle(isLimitPriceActive ? Color.rdlMetin : Color.rdlSolukIkincil)
                 .padding(.top, normalizeHeight(8))
 
             Spacer()
@@ -698,11 +698,11 @@ struct LongShortSheet: View {
                 Image(systemName: "pencil")
                     .resizable()
                     .frame(width: normalizeWidth(10), height: normalizeWidth(10))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlSoluk)
 
                 Text(AppLocale.t(isLimitPriceActive ? "terminal.limit.editing" : "terminal.limit.tapToEdit"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlSoluk)
             }
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))
@@ -739,17 +739,17 @@ struct LongShortSheet: View {
             HStack {
                 Text("Entry")
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
                 Text("$\(formattedPrice(marketVM.lastPrice))")
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlSoluk)
             }
 
             HStack {
                 Text("Leverage")
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
                 // 2026-05-04 — Leverage equipped en yüksek level'lı klavyeden
                 // otomatik. User input yok (LFA equipment ekranında değişir).
@@ -778,7 +778,7 @@ struct LongShortSheet: View {
                 } else {
                     Text("—")
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
                 // KAYNAK İZİ — kaldıraç = klavye seviyesi + 1 (değerin sağında).
                 SKIzKodu("KLMKM9Z6")

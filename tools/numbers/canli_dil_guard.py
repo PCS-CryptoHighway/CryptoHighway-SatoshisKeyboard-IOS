@@ -35,7 +35,7 @@ KATALOG = [KOK / f"CryptoHighway/Localization/{d}.lproj/{a}"
 
 # 2026-09-28 ölçümü: 3 pano sicili + 4 disclaimer yedeği (tradingFooter/priceTag × EN/TR)
 # + 2 olumsuzlama (disclaimer gövdesi EN/TR) + hukuki metin (Terms 2, Privacy 2).
-TABAN = 13
+TABAN = 10   # M1-E · E-2: Orders/Positions/Trades kazınan sicil "· VIRTUAL $ · LIVE DATA" (3 satır düştü)
 
 ANAHTAR = re.compile(r"^[a-z0-9]+(?:\.[A-Za-z0-9]+)+$")
 AILE = re.compile(r"simulat|simülas|simüle", re.I)

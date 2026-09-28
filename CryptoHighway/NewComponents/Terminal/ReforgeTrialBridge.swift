@@ -19,7 +19,7 @@ struct ReforgeTrialBridgeLine: View {
     var body: some View {
         if let s = trialVM.status, s.available, s.pathOpen {
             Text(AppLocale.t("trial.complete.forgePath"))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.mantra)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

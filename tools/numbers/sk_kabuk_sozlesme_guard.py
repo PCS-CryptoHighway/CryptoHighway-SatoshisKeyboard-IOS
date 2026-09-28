@@ -110,7 +110,10 @@ PILLER = {
     "train":    [("lessons", "LESSONS"), ("dojo", "DŌJŌ")],
     "keyboard": [("workshop", "WORKSHOP"), ("legend", "LEGEND")],
     "signal":   [("signals", "SIGNALS"), ("ai", "SK·AI")],
-    "pro":      [("BTC", "BTC"), ("ETH", "ETH"), ("SOL", "SOL")],
+    # Pro PİYASA pili (plan §0.3 KARAR; M1-E · E-2): coin tekrar basışla döner,
+    # pil o coinin piyasalarını gösterir — BTC · ETH/PAXG · SOL/KEY. Tablo
+    # `SKDunya.proPiyasalari`nden okunur (coin sırasıyla düzleştirilmiş).
+    "pro":      [("BTC", "BTC"), ("ETH", "ETH"), ("PAXG", "PAXG"), ("SOL", "SOL"), ("KEY", "KEY")],
 }
 
 ASGARI_KAYNAK = 2000
@@ -209,6 +212,10 @@ def pil_oku(kod: str) -> dict[str, list[tuple[str, str]]]:
         ciftler = re.findall(r'anahtar:\s*"([^"]*)",\s*etiket:\s*"([^"]*)"', dal)
         if ciftler:
             bulunan[ad] = ciftler
+    # Pro: piyasa pili `static let proPiyasalari` tablosunda (M1-E · E-2).
+    pm = re.search(r"static let proPiyasalari[^\n]*=\s*\[(.*?)\n    \]", kod, re.S)
+    if pm:
+        bulunan["pro"] = re.findall(r'anahtar:\s*"([^"]*)",\s*etiket:\s*"([^"]*)"', pm.group(1))
     return bulunan
 
 

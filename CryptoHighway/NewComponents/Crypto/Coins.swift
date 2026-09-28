@@ -28,7 +28,7 @@ struct Coins: View {
                         .background {
                             if selectedCoin == coin {
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(Color.colorTabBar)
+                                    .fill(Color.rdlDerinlik)   // seçili coin paneli (E-1: opak panel → derinlik)
                                     .matchedGeometryEffect(id: "coinBackground", in: coinNamespace)
                             }
                         }
@@ -49,13 +49,13 @@ struct Coins: View {
     private func textGradient(isSelected: Bool) -> LinearGradient {
         isSelected
             ? LinearGradient(colors: [.brand, .secimYesili], startPoint: .leading, endPoint: .trailing)
-            : LinearGradient(colors: [.colorTextDark.opacity(0.6)], startPoint: .leading, endPoint: .trailing)
+            : LinearGradient(colors: [Color.rdlSoluk], startPoint: .leading, endPoint: .trailing)
     }
 }
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlZemin.ignoresSafeArea()
         Coins(selectedCoin: .constant("SOL"))
             .padding()
     }

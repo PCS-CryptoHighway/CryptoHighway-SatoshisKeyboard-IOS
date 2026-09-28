@@ -27,7 +27,7 @@ struct CoinStatsCard: View {
                 VStack(alignment: .leading) {
                     Text("5m Vol")
                         .font(.inter(normalize(12), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     Text(formatShort(vol5m))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(changeColor(vol5m))
@@ -37,7 +37,7 @@ struct CoinStatsCard: View {
                 VStack(alignment: .leading) {
                     Text("Net Vol")
                         .font(.inter(normalize(12), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     Text(formatShort(netVol))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(changeColor(netVol))
@@ -58,10 +58,10 @@ struct CoinStatsCard: View {
                 VStack(alignment: .leading) {
                     Text(AppLocale.t("pro.stats.travers24h"))
                         .font(.inter(normalize(12), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     Text(formatCount(travers24h))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -98,7 +98,7 @@ struct CoinStatsCard: View {
         HStack(spacing: normalizeWidth(4)) {
             Text(label)
                 .font(.inter(normalize(12), weight: .semibold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text("\(sign)\(String(format: "%.2f", value))%")
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(color)

@@ -18,7 +18,7 @@ struct ProCoinCard: View {
     private var changeColor: Color {
         if dayChangePct > 0 { return Color.brandCyan }
         if dayChangePct < 0 { return Color.brandRed.opacity(0.85) }
-        return .colorTextMutedDark
+        return .rdlSoluk
     }
 
     private var changeText: String {
@@ -67,12 +67,12 @@ struct ProCoinCard: View {
                     HStack(spacing: 0) {
                         Text(symbol.uppercased())
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         Image("CaretRight")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSoluk)
                             .frame(
                                 width: normalizeWidth(16),
                                 height: normalizeWidth(16)
@@ -82,7 +82,7 @@ struct ProCoinCard: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Text(priceText)
                             .font(.system(size: normalize(12), weight: .medium, design: .monospaced))
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSoluk)
                             .contentTransition(.numericText())
                             // Roll — contentTransition animasyonsuz değişimde
                             // ÇALIŞMAZ; 500ms tick'te rakamlar artık yuvarlanır.

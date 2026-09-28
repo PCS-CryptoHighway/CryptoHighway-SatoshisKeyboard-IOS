@@ -250,7 +250,6 @@ struct ActivityView: View {
                 // ve siler; kart karanlıksa (`available` kapısı) çıpa yine
                 // yerinde durur, sayfa oraya kayar.
                 .onAppear { trueMindCipasinaKay(proxy) }
-                .onChange(of: SKKabukDurumu.ortak.activityCipasi) { _, _ in trueMindCipasinaKay(proxy) }
                 }
 
             }

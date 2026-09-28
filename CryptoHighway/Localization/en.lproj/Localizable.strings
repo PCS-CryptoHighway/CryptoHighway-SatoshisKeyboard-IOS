@@ -4473,3 +4473,16 @@
 "sk.terminal.kayit.gecersiz" = "Invalid";
 "sk.terminal.klavye.baslik" = "EQUIPPED KEYBOARD";
 "sk.terminal.klavye.batarya" = "batteries %@ gold";
+
+/* M1-E · E-2 — Pro (plan §0.3 KARAR: MARKET OPS · BLOCKCHAIN · piyasa pili · tuş adları) */
+"sk.pro.baslik" = "MARKET OPS · BLOCKCHAIN";
+"sk.pro.key.kapali" = "Opens with the real market";
+"sk.pro.tus.reinforce" = "REINFORCE";
+"sk.pro.tus.attack" = "ATTACK";
+"sk.pro.tus.action" = "ACTION";
+"sk.pro.tus.long" = "Long";
+"sk.pro.tus.short" = "Short";
+"sk.pro.tus.realizeAll" = "Realize All";
+"sk.pil.paxg" = "PAXG";
+"sk.pil.key" = "KEY";
+"pro.sim.watermark" = "LIVE DATA · VIRTUAL $";

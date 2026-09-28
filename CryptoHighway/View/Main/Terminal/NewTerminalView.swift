@@ -217,7 +217,7 @@ struct NewTerminalView: View {
                             // Apple 3.1.5(a) — sanal pazar işareti (Terminal yüzeyi).
                             Text(AppLocale.t("terminal.simNotice"))
                                 .font(.inter(normalize(10), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.35))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, normalizeWidth(24))
                                 .padding(.top, normalizeHeight(16))
@@ -764,7 +764,7 @@ private struct TradeSuccessSheetView: View {
 
             Text(title)
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             if quantity > 0 {
                 CountingText(

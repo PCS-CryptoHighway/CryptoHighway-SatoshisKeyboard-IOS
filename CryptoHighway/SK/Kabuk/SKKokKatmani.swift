@@ -285,7 +285,7 @@ private struct SKBildirimTostuHost: View {
                     .foregroundStyle(barbellRengi)
                 Text(barbellMetni)
                     .font(.rdlAile(TemaYonetici.yazi.govde, normalize(13), relativeTo: .footnote, weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, normalizeWidth(24))

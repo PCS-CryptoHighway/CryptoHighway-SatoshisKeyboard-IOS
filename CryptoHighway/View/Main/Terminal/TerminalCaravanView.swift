@@ -232,7 +232,7 @@ struct TerminalCaravanView: View {
                     // his:[YOK] — sheet kapatma (xmark) — kapanış hareketi zaten cevap veriyor.
                     Button { searchText = "" } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .buttonStyle(.plain)
                 }
@@ -258,7 +258,7 @@ struct TerminalCaravanView: View {
                 Image(systemName: "xmark")
                     .resizable()
                     .frame(width: normalizeWidth(18), height: normalizeWidth(18))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(12))
                     .background {
@@ -530,7 +530,7 @@ private struct CaravanThresholdHeader: View {
                 Text(AppLocale.t("caravan.zone.originLine"))
                     .foregroundStyle(.colorTextMutedDark2)
                     .rdlYazi(.mantra)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Spacer(minLength: 0)
             }
             if let worn {
@@ -626,7 +626,7 @@ private struct CaravanLedgerLine: View {
                 + Text(worn.title)
                     .foregroundColor(worn.accent)
                 + Text(AppLocale.t("caravan.house.ledger.hand", peakStr))
-                    .foregroundColor(.colorTextDark)
+                    .foregroundColor(Color.rdlMetin)
                 + Text(chainStreak > 0
                        ? (chainStreak == 1
                           ? AppLocale.t("caravan.house.ledger.daysOne")

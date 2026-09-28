@@ -112,6 +112,15 @@ final class SKKabukDurumu: ObservableObject {
     /// açıldığını `SKRayKoku` söyler; burada yalnız seçim yaşar.
     @Published private(set) var rayCipi: [SKDunya: String] = [:]
 
+    /// Pro'nun COIN'i — TEK kaynak (M1-E · E-2, notu §2.2: "coin seçimi üç
+    /// yerde" → ray pili, ProCoinCard, tekrar basış hepsi buradan okur).
+    /// `CryptoView` kendi `selectedCoin`ini buraya AYNALAR (Classic'te de
+    /// yazar, zararsız); `router.proSelectedCoin` sekme tinti için kalır.
+    @Published private(set) var proCoin: String = SKDunya.proPiyasalari[0].coin
+    /// Pro'nun PİYASASI — coin'in pilindeki seçenek (BTC · ETH/PAXG · SOL/KEY).
+    /// Coin değişince coin'in kendi piyasasına düşer. Oturum tercihi, kayıt değil.
+    @Published private(set) var proPiyasa: String = SKDunya.proPiyasalari[0].coin
+
     /// Activity'nin hangi kartına KAYACAĞI (M1-E · E-2, mimari notu §9 D8):
     /// TRUE MIND çipi ayrı ekran değildir, Activity'nin `TrueMindCard`
     /// çıpasıdır. `ActivityView` belirince okur, kayar, siler. Router'a
@@ -146,6 +155,26 @@ final class SKKabukDurumu: ObservableObject {
             sozluk[dunya] = baslangic(dunya)
         }
         altPil = sozluk
+        // Ölçüm argümanı `-sk_pil pro:<piyasa>` (kare): coin piyasadan çıkar.
+        if let ix = a.firstIndex(of: "-sk_pil"), ix + 1 < a.count {
+            let parca = a[ix + 1].split(separator: ":", maxSplits: 1)
+            if parca.count == 2, parca[0] == "pro",
+               let coin = SKDunya.proCoin(piyasa: String(parca[1])) {
+                proCoin = coin
+                proPiyasa = String(parca[1])
+            }
+        }
+    }
+
+    /// Pro coin'i seçildi (döngü, kart, seçim sayfası → `CryptoView` aynalar):
+    /// piyasa coin'in kendi piyasasına döner.
+    func proCoinSec(_ coin: String) {
+        guard SKDunya.proPiyasalari.contains(where: { $0.coin == coin }) else { return }
+        // Coin AYNIYSA piyasa dokunulmaz (ETH'de PAXG seçiliyken ekranın ETH
+        // aynası piyasayı ETH'ye düşürmesin); coin değişince coin'in piyasası.
+        guard proCoin != coin else { return }
+        proCoin = coin
+        proPiyasa = coin
     }
 
     /// Bir dünyanın BUGÜNKÜ pil değeri. Pro için `proSelectedCoin` dışarıdan
@@ -153,17 +182,20 @@ final class SKKabukDurumu: ObservableObject {
     func pilDegeri(_ dunya: SKDunya, proCoin: String) -> String {
         switch dunya {
         case .terminal: return mod.rawValue
-        case .pro:      return proCoin
+        case .pro:      return proPiyasa   // `proCoin` parametresi Pro'da artık okunmaz (tek kaynak burada)
         default:        return altPil[dunya] ?? dunya.pil.varsayilan
         }
     }
 
     func sec(_ dunya: SKDunya, _ deger: String) {
-        guard dunya.pil.secenekler.contains(where: { $0.anahtar == deger }) else { return }
+        guard dunya.pil(proCoin: proCoin).secenekler.contains(where: { $0.anahtar == deger }) else { return }
         // Pil rayı değiştirir ve o rayın KÖKÜNE gider (M0 `pill click`):
         // eski rayın açık çipi yeni rayda yoktur, seçim düşer.
         rayCipi[dunya] = nil
-        if dunya == .terminal {
+        if dunya == .pro {
+            // Piyasa seçimi: coin değişmez, Pro o coinin öteki piyasasını okur.
+            if proPiyasa != deger { proPiyasa = deger }
+        } else if dunya == .terminal {
             mod = SKMod(rawValue: deger) ?? mod
         } else {
             altPil[dunya] = deger
