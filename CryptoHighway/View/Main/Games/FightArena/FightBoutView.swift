@@ -122,7 +122,7 @@ struct FightBoutView: View {
                     .font(.system(size: normalize(13), weight: .black))
                     .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .frame(width: normalize(34), height: normalize(34))
-                    .background(Circle().fill(Color.deepNavy.opacity(0.6)))
+                    .background(Circle().fill(Color.rdlKart))
             }
 
             Spacer()

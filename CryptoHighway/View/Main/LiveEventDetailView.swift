@@ -323,7 +323,7 @@ struct LiveEventDetailView: View {
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .fill(Color.deepNavy.opacity(0.45))
+                            .fill(Color.rdlKart)
                     )
                 }
             }
@@ -630,7 +630,7 @@ struct LiveEventDetailView: View {
         .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(entry.isMe ? accent.opacity(0.12) : Color.deepNavy.opacity(0.4))
+                .fill(entry.isMe ? accent.opacity(0.12) : Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(entry.isMe ? accent.opacity(0.4) : .clear, lineWidth: 0.5)

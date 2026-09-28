@@ -422,7 +422,7 @@ private struct SetCompletionCeremonyView: View {
             .padding(.vertical, normalizeHeight(20))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy)
+                    .fill(Color.rdlDerinlik)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(

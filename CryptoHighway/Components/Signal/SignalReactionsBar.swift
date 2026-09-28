@@ -112,7 +112,7 @@ private struct ReactionButton: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         SignalReactionsBar()
             .environmentObject(SignalViewModel())
             .padding()

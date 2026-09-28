@@ -490,7 +490,7 @@ struct LFAGame: View {
                         .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         .background(
                             Circle()
-                                .fill(Color.deepNavy.opacity(0.5))
+                                .fill(Color.rdlKart)
                                 .overlay(
                                     Circle()
                                         .strokeBorder(Color.brandCyan.accentBorder(), lineWidth: 0.5)

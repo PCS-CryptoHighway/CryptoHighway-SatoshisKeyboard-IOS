@@ -71,7 +71,7 @@ struct NewCustomTabBar: View {
             }
         }
         .background(
-            Color.colorTabBar
+            Color.rdlDerinlik
                 .ignoresSafeArea(edges: .bottom)
         )
     }
@@ -179,7 +179,7 @@ struct TabBarItem: View {
 
 #Preview {
     ZStack(alignment: .bottom) {
-        Color.colorTabBar
+        Color.rdlDerinlik
             .ignoresSafeArea()
 
         NewCustomTabBar(selectedTab: .constant(.main), activePage: .terminal) {

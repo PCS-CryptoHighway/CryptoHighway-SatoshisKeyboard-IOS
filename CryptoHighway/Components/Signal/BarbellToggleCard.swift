@@ -71,7 +71,7 @@ struct BarbellToggleCard: View {
                 .padding(.vertical, normalizeHeight(16))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .fill(Color.colorTabBar.opacity(0.95))
+                        .fill(Color.rdlDerinlik.opacity(0.95))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(16))
                                 .stroke(feedbackColor.opacity(0.3), lineWidth: 1)
@@ -139,7 +139,7 @@ struct BarbellToggleCard: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         BarbellToggleCard()
             .environmentObject(UserViewModel())
             .padding()

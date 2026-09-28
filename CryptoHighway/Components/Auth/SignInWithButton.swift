@@ -51,7 +51,7 @@ struct SignInWithButton: View {
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(height: normalizeHeight(54))
 
                 HStack {
@@ -65,7 +65,7 @@ struct SignInWithButton: View {
                         .fontWeight(.semibold)
                         .font(.inter(normalize(16)))
                         .lineLimit(1)
-                        .foregroundStyle(.colorBackgroundDark)
+                        .foregroundStyle(Color.rdlZemin)
                 }
                 .padding(.horizontal, normalizeWidth(64))
             }

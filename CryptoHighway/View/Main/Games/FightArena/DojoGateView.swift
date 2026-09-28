@@ -109,7 +109,7 @@ struct DojoGateView: View {
             .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy.opacity(0.55))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .strokeBorder(stance.accent.opacity(0.25), lineWidth: 1)
@@ -158,7 +158,7 @@ struct DojoGateView: View {
             .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(0.4))
+                    .fill(Color.rdlKart)
             )
         }
     }
@@ -188,7 +188,7 @@ struct DojoGateView: View {
             } else {
                 // Home henüz yüklenmediyse sessiz iskelet (tek satır).
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(0.3))
+                    .fill(Color.rdlKart.opacity(0.6))
                     .frame(height: normalizeHeight(64))
             }
         }
@@ -272,7 +272,7 @@ struct DojoGateView: View {
             .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(kata.locked ? 0.25 : 0.5))
+                    .fill(Color.rdlKart.opacity(kata.locked ? 0.5 : 1))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(
@@ -359,7 +359,7 @@ struct DojoGateView: View {
             .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(0.4))
+                    .fill(Color.rdlKart)
             )
         }
     }

@@ -329,7 +329,7 @@ struct LFATutorialView: View {
                 RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                     .fill(
                         LinearGradient(
-                            colors: [Color.deepNavy, Color.bgDeepEnd],
+                            colors: TemaYonetici.ortak.etkinTema == .pro ? [Color.deepNavy, Color.bgDeepEnd] : [Color.rdlKart, Color.rdlKart],
                             startPoint: .bottomLeading,
                             endPoint: .topTrailing
                         )

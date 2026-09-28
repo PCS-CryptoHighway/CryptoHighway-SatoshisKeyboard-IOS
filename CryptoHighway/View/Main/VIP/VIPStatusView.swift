@@ -136,7 +136,7 @@ struct VIPStatusView: View {
                     ThronePlinth()
                         .fill(
                             LinearGradient(
-                                colors: [Color.deepNavy.opacity(0.92), accent.opacity(0.16)],
+                                colors: [Color.rdlDerinlik.opacity(0.92), accent.opacity(0.16)],
                                 startPoint: .bottom, endPoint: .top
                             )
                         )
@@ -319,7 +319,7 @@ struct VIPStatusView: View {
             .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(0.44))
+                    .fill(Color.rdlKart)
                     .overlay(RoundedRectangle(cornerRadius: normalize(12)).strokeBorder(accent.opacity(0.25), lineWidth: 1))
             )
             .padding(.horizontal, normalizeWidth(16))
@@ -486,7 +486,7 @@ struct VIPStatusView: View {
         .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.deepNavy.opacity(0.44))
+                .fill(Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(active ? 0.55 : 0.25), lineWidth: active ? 1.4 : 1)

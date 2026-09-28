@@ -54,7 +54,7 @@ struct ToastMessageView: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     Capsule(style: .continuous)
-                        .fill(Color.deepNavy.opacity(0.45))
+                        .fill(Color.rdlDerinlik.opacity(0.45))
                 )
                 .overlay(
                     Capsule(style: .continuous)
@@ -84,7 +84,7 @@ struct ToastMessageView: View {
 #Preview {
     ZStack {
         LinearGradient(
-            colors: [Color.deepNavy, Color.bgDeepEnd],
+            colors: [Color.rdlDerinlik, Color.rdlZemin],
             startPoint: .top,
             endPoint: .bottom
         ).ignoresSafeArea()

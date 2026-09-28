@@ -124,7 +124,7 @@ struct TruePositionCard: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
 
         TruePositionCard(
             positionName: "Bull",

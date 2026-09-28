@@ -48,7 +48,7 @@ struct RiftView: View {
             .padding(.bottom, normalizeHeight(40))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.colorTabBar)
+        .background(Color.rdlDerinlik)
         .onAppear {
             // ⚠ SIRA: önce AKTİF ODA. Oyuncu bir rift açıp çıktıysa buraya
             // dönünce koşusuna devam etmeli — "RIFT AÇ" gösterip 409 yedirmek

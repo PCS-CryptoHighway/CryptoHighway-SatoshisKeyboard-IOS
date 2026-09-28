@@ -697,7 +697,7 @@ struct CoachmarkOverlayGovde: View {
     // Dim scrim + hedef frame'de "delik" (destinationOut). Tap → next().
     private func dim(rect: CGRect?, size: CGSize) -> some View {
         ZStack {
-            Rectangle().fill(Color.deepNavy.opacity(0.9))
+            Rectangle().fill(Color.black.opacity(0.9))
             if let r = rect {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .frame(width: r.width + normalizeWidth(16), height: r.height + normalizeWidth(16))
@@ -790,7 +790,7 @@ struct CoachmarkOverlayGovde: View {
         }
         .padding(normalizeWidth(16))
         .frame(width: maxWidth, alignment: .leading)
-        .cardStyle(cornerRadius: 16, accent: coachAccent, fill: .colorSurfaceDark)
+        .cardStyle(cornerRadius: 16, accent: coachAccent, fill: TemaYonetici.ortak.etkinTema == .pro ? .colorSurfaceDark : .rdlDerinlik)
         .shadow(color: Color.black.opacity(0.4), radius: 16, y: 6)
     }
 

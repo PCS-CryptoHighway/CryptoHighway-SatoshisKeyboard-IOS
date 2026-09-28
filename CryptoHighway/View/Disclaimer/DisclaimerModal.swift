@@ -23,7 +23,7 @@ struct DisclaimerModal: View {
         ZStack {
             // Backdrop — derin gradient, opaque (non-dismissible mood)
             LinearGradient(
-                colors: [Color.zeminDerinlik, Color.deepNavy],
+                colors: TemaYonetici.ortak.etkinTema == .pro ? [Color.zeminDerinlik, Color.deepNavy] : [Color.rdlZemin, Color.rdlDerinlik],
                 startPoint: .top,
                 endPoint: .bottom
             )

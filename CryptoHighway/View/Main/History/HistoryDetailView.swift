@@ -81,15 +81,15 @@ struct HistoryDetailView: View {
                     // 1. Quote Image (Altta kalan)
                     ItemIcon(itemCode: nil, imageUrl: params.quoteImage, size: normalizeWidth(64))
                         .clipShape(Circle())
-                        .background(Circle().fill(Color.colorTabBar))  // PNG arkası için
+                        .background(Circle().fill(Color.rdlDerinlik))  // PNG arkası için
 
                     // 2. Base Image (Üstte kalan)
                     ItemIcon(itemCode: nil, imageUrl: params.baseImage, size: normalizeWidth(64))
                         .clipShape(Circle())
-                        .background(Circle().fill(Color.colorTabBar))  // PNG arkası için
+                        .background(Circle().fill(Color.rdlDerinlik))  // PNG arkası için
                         .overlay(
                             Circle()
-                                .stroke(Color.colorTabBar, lineWidth: 4)  // Kesik efekti için stroke
+                                .stroke(Color.rdlDerinlik, lineWidth: 4)  // Kesik efekti için stroke
                         )
                         .offset(x: normalizeWidth(24), y: normalizeWidth(24))
                 }

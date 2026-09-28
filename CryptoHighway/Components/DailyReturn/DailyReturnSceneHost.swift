@@ -150,7 +150,7 @@ struct DailyReturnSceneView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            Color.rdlDerinlik.ignoresSafeArea()
 
             StarfieldBackdrop(
                 starCount: 70,

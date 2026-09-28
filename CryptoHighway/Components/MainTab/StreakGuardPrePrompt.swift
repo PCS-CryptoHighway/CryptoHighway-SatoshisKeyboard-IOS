@@ -150,7 +150,7 @@ struct StreakGuardBridge: ViewModifier {
             .padding(.vertical, normalizeHeight(20))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.colorTabBar.opacity(0.97))
+                    .fill(Color.rdlDerinlik.opacity(0.97))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(Color.brandCyan.opacity(0.3), lineWidth: 1)

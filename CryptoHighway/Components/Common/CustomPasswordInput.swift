@@ -97,7 +97,7 @@ struct CustomPasswordInput: View {
 
 #Preview {
     ZStack{
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         CustomPasswordInput(password: .constant(""), placeholder: "Şifreniz", leftIconName: "password", error: false)
             .padding(.horizontal)
     }

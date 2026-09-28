@@ -35,7 +35,7 @@ struct EmptyPositionsView: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         EmptyPositionsView()
     }
 }

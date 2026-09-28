@@ -108,7 +108,7 @@ struct ZincirSahnesi: View {
                     ThronePlinth()
                         .fill(
                             LinearGradient(
-                                colors: [Color.deepNavy.opacity(0.92), aksan.opacity(0.16)],
+                                colors: [Color.rdlDerinlik.opacity(0.92), aksan.opacity(0.16)],
                                 startPoint: .bottom, endPoint: .top
                             )
                         )

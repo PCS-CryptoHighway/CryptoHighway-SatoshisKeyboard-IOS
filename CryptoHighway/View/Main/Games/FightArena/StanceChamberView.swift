@@ -171,7 +171,7 @@ struct StanceChamberView: View {
             .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(isFocused ? 0.65 : 0.35))
+                    .fill(Color.rdlKart.opacity(isFocused ? 1 : 0.55))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(

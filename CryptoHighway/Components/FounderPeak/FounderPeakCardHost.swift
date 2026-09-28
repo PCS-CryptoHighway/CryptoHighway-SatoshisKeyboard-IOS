@@ -120,7 +120,7 @@ private struct FounderPeakCardView: View {
                 topLeadingRadius: normalize(24),
                 topTrailingRadius: normalize(24)
             )
-            .fill(Color.deepNavy)
+            .fill(Color.rdlDerinlik)
             .overlay(
                 UnevenRoundedRectangle(
                     topLeadingRadius: normalize(24),

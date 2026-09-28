@@ -154,7 +154,7 @@ struct DojoHandoffHost: View {
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy.opacity(0.97))
+                    .fill(Color.rdlDerinlik.opacity(0.97))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .strokeBorder(

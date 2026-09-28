@@ -71,7 +71,7 @@ struct PurchaseSuccessOverlay: ViewModifier {
         content.overlay {
             if active {
                 RoundedRectangle(cornerRadius: normalize(cornerRadius))
-                    .fill(Color.deepNavy.opacity(0.96))
+                    .fill(Color.rdlDerinlik.opacity(0.96))
                     .overlay(
                         PurchaseSuccessBadge(
                             accent: accent,

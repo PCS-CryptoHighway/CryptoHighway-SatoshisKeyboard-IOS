@@ -471,7 +471,7 @@ private struct AchievementCelebrationOverlay: View {
                     .padding(.vertical, normalizeHeight(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
-                            .fill(Color.deepNavy)
+                            .fill(Color.rdlDerinlik)
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(16))
                                     .stroke(
@@ -524,7 +524,7 @@ private struct AchievementCelebrationOverlay: View {
                             // buton zemini yalnız `stroke` taşıyordu, DOLGU YOK.
                             // Kapsül aynı, ölçü aynı, yalnız opak zemin eklendi.
                             Capsule()
-                                .fill(Color.deepNavy)
+                                .fill(Color.rdlDerinlik)
                                 .overlay(
                                     Capsule()
                                         .stroke(Color(hex: payload.categoryColor).opacity(0.6), lineWidth: 1)

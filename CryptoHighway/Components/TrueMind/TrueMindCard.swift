@@ -108,7 +108,7 @@ struct TrueMindCard: View {
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.colorTabBar.opacity(0.55))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(Color.brandCyan.opacity(0.18), lineWidth: 1)
@@ -377,7 +377,7 @@ struct TrueMindCard: View {
                 Text(verbatim: etiket)
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .tracking(2)
-                    .foregroundStyle(Color.colorTabBar)
+                    .foregroundStyle(Color.rdlVurguUstu)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(

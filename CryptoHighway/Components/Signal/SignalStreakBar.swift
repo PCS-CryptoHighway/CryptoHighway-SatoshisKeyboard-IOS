@@ -147,7 +147,7 @@ struct SignalStreakBar: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         SignalStreakBar(
             progress: SignalProgress(
                 currentStreak: 7,

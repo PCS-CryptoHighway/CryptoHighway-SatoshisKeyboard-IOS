@@ -199,7 +199,7 @@ struct AvatarSelection: View {
                             .frame(height: 1)
                             .foregroundStyle(Color.rdlMetin.opacity(0.1))
                     }
-                    .background(.colorTabBar)
+                    .background(Color.rdlDerinlik)
                 }
             )
             .onAppear {

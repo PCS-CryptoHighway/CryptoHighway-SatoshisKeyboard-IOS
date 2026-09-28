@@ -174,7 +174,7 @@ struct GiftSheet: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(20))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.colorTabBar)
+        .background(Color.rdlDerinlik)
         .onAppear { vm.load(userItems: userVM.userItems) }
     }
 }

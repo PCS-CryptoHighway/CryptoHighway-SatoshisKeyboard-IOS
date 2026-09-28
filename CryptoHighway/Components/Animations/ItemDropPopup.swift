@@ -217,7 +217,7 @@ struct ItemDropPopup: View {
                 .background(
                     Capsule(style: .continuous)
                         .fill(.ultraThinMaterial)
-                        .overlay(Capsule().fill(Color.deepNavy.opacity(0.55)))
+                        .overlay(Capsule().fill(Color.rdlDerinlik.opacity(0.55)))
                         .overlay(
                             Capsule()
                                 .strokeBorder(Color.brandAmber.opacity(0.2), lineWidth: 0.5)
@@ -442,7 +442,7 @@ struct ItemDropPopup: View {
             .padding(.horizontal, normalizeWidth(32))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy)
+                    .fill(Color.rdlDerinlik)
                     .overlay(
                         // Frame-mog: tier-color vertical gradient stroke,
                         // saat yönünde çizilir. Eski düz hairline opacity

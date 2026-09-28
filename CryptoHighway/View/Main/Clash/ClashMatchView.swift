@@ -52,7 +52,7 @@ struct ClashMatchView: View {
             .padding(.bottom, normalizeHeight(40))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.colorTabBar)
+        .background(Color.rdlDerinlik)
         .onAppear {
             vm.katalogYukle()
             vm.izle(id: clashId)

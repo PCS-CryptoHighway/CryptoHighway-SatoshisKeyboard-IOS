@@ -139,7 +139,7 @@ struct CustomBorderButton: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar
+        Color.rdlDerinlik
             .ignoresSafeArea()
         VStack {
             CustomButton()

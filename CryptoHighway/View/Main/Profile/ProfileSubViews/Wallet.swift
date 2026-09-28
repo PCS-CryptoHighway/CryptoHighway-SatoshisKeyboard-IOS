@@ -447,9 +447,9 @@ struct Wallet: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color.zeminBosluk.opacity(0.5),
-                            Color.deepNavy.opacity(0.5),
-                            Color.zeminBosluk.opacity(0.5)
+                            TemaYonetici.ortak.etkinTema == .pro ? Color.zeminBosluk.opacity(0.5) : Color.rdlDerinlik.opacity(0.5),
+                            TemaYonetici.ortak.etkinTema == .pro ? Color.deepNavy.opacity(0.5) : Color.rdlKart.opacity(0.5),
+                            TemaYonetici.ortak.etkinTema == .pro ? Color.zeminBosluk.opacity(0.5) : Color.rdlDerinlik.opacity(0.5)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing

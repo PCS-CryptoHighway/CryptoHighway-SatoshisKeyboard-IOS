@@ -79,7 +79,7 @@ struct CustomTextInput: View {
 
 #Preview {
     ZStack{
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         CustomTextInput(
             input: .constant(""),
             placeholder: "E-Posta adresiniz",

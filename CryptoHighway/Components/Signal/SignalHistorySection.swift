@@ -268,7 +268,7 @@ private struct SignalHistoryCard: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         ScrollView {
             SignalHistorySection()
                 .padding()

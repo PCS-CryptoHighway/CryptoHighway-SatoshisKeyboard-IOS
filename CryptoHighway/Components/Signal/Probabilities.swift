@@ -233,7 +233,7 @@ struct Probabilities: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar
+        Color.rdlDerinlik
             .ignoresSafeArea()
         VStack {
             Probabilities()

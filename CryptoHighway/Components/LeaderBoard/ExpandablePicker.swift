@@ -160,7 +160,7 @@ struct ExpandablePicker: View {
         ]
     }
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         ExpandablePicker(title: "Select Range", options: pickerOptions)
     }
 }

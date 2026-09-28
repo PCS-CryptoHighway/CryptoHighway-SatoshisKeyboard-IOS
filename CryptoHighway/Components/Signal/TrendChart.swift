@@ -35,7 +35,7 @@ struct TrendChart: View {
 
 #Preview {
     ZStack{
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         TrendChart()
     }
     

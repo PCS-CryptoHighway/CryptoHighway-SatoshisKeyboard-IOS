@@ -1056,7 +1056,7 @@ struct LFAOmegatsuResultHost: View {
         .frame(maxWidth: normalizeWidth(320))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.deepNavy)
+                .fill(Color.rdlDerinlik)
                 .overlay(
                     // 2026-05-08 — Stroke clockwise draw-in (1.0s trim 0→1)
                     // ve corner gem signature (4 köşe diamond fade-in)

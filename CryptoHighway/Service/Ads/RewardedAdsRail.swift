@@ -96,7 +96,7 @@ struct RewardedAdsRail: View {
             .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(0.6))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(placement.accent.opacity(0.3), lineWidth: 1)

@@ -23,7 +23,7 @@ struct Onboarding: View {
     var body: some View {
         ZStack {
             // Brand backdrop
-            Color.colorBackgroundDark.ignoresSafeArea()
+            Color.rdlZemin.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Skip button (top-right) — always available so user isn't trapped

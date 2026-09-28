@@ -251,7 +251,7 @@ struct LFALaserView: View {
         } label: {
             HStack(spacing: 8) {
                 if tycoonVM.isLoading {
-                    ProgressView().tint(Color.deepNavy)
+                    ProgressView().tint(Color.rdlVurguUstu)
                 } else {
                     Image(systemName: "leaf.fill")
                         .font(.system(size: normalize(13), weight: .bold))

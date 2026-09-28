@@ -379,7 +379,7 @@ extension Settings {
             .padding(.horizontal, normalizeWidth(20))
             .background(
                 RoundedRectangle(cornerRadius: normalize(24))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
         }
     }

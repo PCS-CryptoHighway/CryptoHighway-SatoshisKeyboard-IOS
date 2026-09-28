@@ -545,11 +545,11 @@ struct HighwayPassView: View {
             if isFinish {
                 Image(systemName: "flag.checkered")
                     .font(.system(size: normalize(13), weight: .bold))
-                    .foregroundStyle(isHere ? Color.colorTabBar : accent)
+                    .foregroundStyle(isHere ? Color.inkOnGold : accent)
             } else {
                 Text("\(tier)")
                     .font(.system(size: normalize(isInterchange ? 12 : 10), weight: .black, design: .monospaced))
-                    .foregroundStyle(isHere ? Color.colorTabBar : accent)
+                    .foregroundStyle(isHere ? Color.inkOnGold : accent)
             }
         }
     }
@@ -657,7 +657,7 @@ struct HighwayPassView: View {
     private func nodeBackground(accent: Color, state: NodeState) -> some View {
         let claimable = state == .claimable
         RoundedRectangle(cornerRadius: normalize(12))
-            .fill(claimable ? accent.opacity(0.14) : Color.deepNavy.opacity(0.42))
+            .fill(claimable ? accent.opacity(0.14) : Color.rdlKart)
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .strokeBorder(accent.opacity(claimable ? 0.75 : 0.28), lineWidth: claimable ? 1.2 : 0.8)
@@ -830,7 +830,7 @@ struct HighwayPassView: View {
                 }
             }
             .padding(normalize(12))
-            .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.deepNavy.opacity(0.42))
+            .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.rdlKart)
             .padding(.horizontal, normalizeWidth(16))
         }
     }
@@ -895,7 +895,7 @@ struct HighwayPassView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(normalize(12))
-            .cardStyle(cornerRadius: 12, accent: accent, fill: Color.deepNavy.opacity(0.42))
+            .cardStyle(cornerRadius: 12, accent: accent, fill: Color.rdlKart)
             .padding(.horizontal, normalizeWidth(16))
         }
     }

@@ -403,7 +403,7 @@ struct SideMenuView: View {
                     // overlay'den ayırır — minimalist depth cue.
                     .background(
                         LinearGradient(
-                            colors: [Color.deepNavy, Color.bgDeepEnd],
+                            colors: TemaYonetici.ortak.etkinTema == .pro ? [Color.deepNavy, Color.bgDeepEnd] : [Color.rdlDerinlik, Color.rdlZemin],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )

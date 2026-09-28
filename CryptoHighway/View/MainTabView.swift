@@ -867,7 +867,7 @@ struct MainTabView: View {
                 .padding(.vertical, normalizeHeight(16))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .fill(Color.colorTabBar.opacity(0.95))
+                        .fill(Color.rdlDerinlik.opacity(0.95))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(16))
                                 .stroke(barbellFeedbackColor.opacity(0.3), lineWidth: 1)
@@ -952,7 +952,7 @@ struct MainTabView: View {
     private func configureTabBarAppearance() {
         let appearance = UITabBarAppearance()
         appearance.configureWithTransparentBackground()
-        appearance.backgroundColor = UIColor(Color.colorTabBar)
+        appearance.backgroundColor = UIColor(Color.rdlDerinlik)
         appearance.shadowColor = UIColor.white.withAlphaComponent(0.2)
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance

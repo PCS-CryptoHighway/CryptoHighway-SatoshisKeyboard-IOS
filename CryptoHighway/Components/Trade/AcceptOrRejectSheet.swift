@@ -24,7 +24,7 @@ struct AcceptOrRejectSheet: View {
     var mainAction: () -> Void = {}
     var body: some View {
         ZStack{
-            Color.colorBackgroundDark
+            Color.rdlZemin
                 .ignoresSafeArea()
             
             VStack(spacing: 0){

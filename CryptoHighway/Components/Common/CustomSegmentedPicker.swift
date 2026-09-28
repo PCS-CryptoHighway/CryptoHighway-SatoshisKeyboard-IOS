@@ -131,7 +131,7 @@ struct RoundedSegmentedPicker: View {
 #Preview {
     @Previewable @State var selection: Int = 0
     ZStack {
-        Color.colorTabBar
+        Color.rdlDerinlik
             .ignoresSafeArea()
 
         RoundedSegmentedPicker(

@@ -288,7 +288,7 @@ struct StrokeImageTextPicker: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         StrokeImageTextPicker(
             selection: .constant(1),
             items: [("flash", "Swap"), ("notification", "Limit")]

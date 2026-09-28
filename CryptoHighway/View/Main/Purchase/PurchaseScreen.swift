@@ -400,7 +400,7 @@ struct PurchaseScreen: View {
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(Color.colorTabBar)
+                            .fill(Color.rdlDerinlik)
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .stroke(Color.statusAlarm.opacity(0.3), lineWidth: 1)
@@ -1367,7 +1367,7 @@ private struct SubscriptionTierCard: View {
             } label: {
                 Text(actionLabel)
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(isActive ? tierColor : .colorTabBar)
+                    .foregroundStyle(isActive ? tierColor : Color.inkOnGold)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
                     .background(
@@ -1426,7 +1426,7 @@ private struct SubscriptionTierCard: View {
             if let ribbon {
                 Text(ribbon)
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(Color.inkOnGold)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(tierColor))
@@ -2111,7 +2111,7 @@ private struct GoldTierRow: View {
                         Circle()
                             .fill(Color.brandGold)
                             .overlay(
-                                Circle().stroke(Color.inkOnAccent.opacity(0.35), lineWidth: 1)
+                                Circle().stroke(Color.inkOnGold.opacity(0.35), lineWidth: 1)
                             )
                             .frame(width: 40, height: 40)
                             .offset(x: CGFloat(i - coinTier) * 5)
@@ -2121,7 +2121,7 @@ private struct GoldTierRow: View {
                     // satırın sağında, StoreKit'in yerelleştirilmiş hâliyle).
                     Text("G")
                         .font(.inter(normalize(20), weight: .black))
-                        .foregroundStyle(.colorTabBar)
+                        .foregroundStyle(Color.inkOnGold)
                 }
                 .frame(width: 46, height: 40)
 
@@ -2172,13 +2172,13 @@ private struct GoldTierRow: View {
                     } else if purchasing {
                         // Paket/starter ikizleriyle AYNI dil: amber zemin üstünde çark.
                         ProgressView()
-                            .tint(.colorTabBar)
+                            .tint(Color.rdlVurguUstu)
                     } else {
                         Text(price)
                             .font(.inter(normalize(14), weight: .bold))
                     }
                 }
-                .foregroundStyle(.colorTabBar)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(8))
                 .background(
@@ -2211,7 +2211,7 @@ private struct GoldTierRow: View {
             if isBestRate {
                 Text(AppLocale.t("purchase.gold.bestRate"))
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(Color.rdlVurguUstu)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
                     // "BEST RATE" bir SATIŞ iddiasıdır, bir kazanım değil.
@@ -2456,7 +2456,7 @@ private struct PacksContent: View {
                         }
                     }
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTabBar)
+                        .foregroundStyle(Color.rdlVurguUstu)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
                         .background(
@@ -2645,20 +2645,20 @@ private struct PacksContent: View {
                             Group {
                                 if founderVM.isPurchasing {
                                     ProgressView()
-                                        .tint(.colorTabBar)
+                                        .tint(Color.rdlVurguUstu)
                                 } else {
                                     Text(founderPriceReady ? founderVM.displayPrice : AppLocale.t("purchase.founder.get"))
                                         .font(.inter(normalize(16), weight: .bold))
                                 }
                             }
-                            .foregroundStyle(.colorTabBar)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(
                                         LinearGradient(
-                                            colors: [Color.brandAmberBright, Color.brandAmber],
+                                            colors: TemaYonetici.ortak.etkinTema == .pro ? [Color.brandAmberBright, Color.brandAmber] : [Color.rdlAmber, Color.rdlAmber],
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         )
@@ -2768,7 +2768,7 @@ private struct PacksContent: View {
                 Group {
                     if purchasingPackKey == pack.key {
                         ProgressView()
-                            .tint(.colorTabBar)
+                            .tint(Color.rdlVurguUstu)
                     } else if packOwned {
                         HStack(spacing: normalizeWidth(6)) {
                             Image(systemName: "checkmark.seal.fill")
@@ -2781,7 +2781,7 @@ private struct PacksContent: View {
                             .font(.inter(normalize(16), weight: .bold))
                     }
                 }
-                .foregroundStyle(packOwned ? Color.brandCyan : .colorTabBar)
+                .foregroundStyle(packOwned ? Color.brandCyan : Color.rdlVurguUstu)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(12))
                 .background(

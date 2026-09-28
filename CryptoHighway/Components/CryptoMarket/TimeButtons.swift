@@ -81,7 +81,7 @@ struct TimeButtons: View {
     @Previewable @State var intervals: Set<String> = ["1m","1h","4h","1D"]
     @Previewable @State var selectedTime: String = "1s"
     ZStack{
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         TimeButtons(intervals: $intervals, selectedTime: $selectedTime)
             .padding(.leading, normalizeWidth(16))
             .padding(.trailing, normalizeWidth(64))

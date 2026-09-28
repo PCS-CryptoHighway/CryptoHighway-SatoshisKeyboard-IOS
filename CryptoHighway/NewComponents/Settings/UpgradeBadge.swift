@@ -164,7 +164,7 @@ struct UpgradeBadge: View {
                     .frame(width: normalizeWidth(28), height: normalizeWidth(28))
                     .background(Color.colorSurfaceDark)
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(Color.colorTabBar, lineWidth: 2))
+                    .overlay(Circle().stroke(Color.rdlDerinlik, lineWidth: 2))
                     // ⚠ GÖRSEL ÇEMBER 28pt KALIR, DOKUNULABİLİR ALAN 44pt OLUR.
                     //   Emsal `hedef_alani_taban.txt`te yazılı: `PriceInfoSheet`
                     //   kapatma tuşu aynı reçeteyle düzeltildi — *"görsel ölçü

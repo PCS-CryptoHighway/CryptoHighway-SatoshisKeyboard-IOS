@@ -305,7 +305,7 @@ private struct ReaderCanvas: View {
 
 #Preview {
     ZStack {
-        Color.deepNavy.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         ReaderLoadingView()
     }
 }

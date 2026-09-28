@@ -150,7 +150,7 @@ struct StreakTutorialSheet: View {
             .padding(.horizontal, normalizeWidth(24))
             .padding(.top, normalizeHeight(8))
         }
-        .background(Color.deepNavy.ignoresSafeArea())
+        .background(Color.rdlDerinlik.ignoresSafeArea())
         .presentationDragIndicator(.visible)
         .presentationDetents([.large])
     }

@@ -77,7 +77,7 @@ struct OTPInput: View {
 
 #Preview {
     ZStack{
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         OTPInput(code: .constant(""), status: .constant(.none), onComplete: { _ in
             //
         })
