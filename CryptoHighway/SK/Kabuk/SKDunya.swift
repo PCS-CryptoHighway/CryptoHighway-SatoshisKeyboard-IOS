@@ -321,10 +321,12 @@ extension SKDunya {
         .init(ad: "SIGNAL BOARD", hedef: .henuzYok("M3")),
         .init(ad: "ALERTS",       hedef: .henuzYok("M3")),
     ]
+    // I-d (2026-09-27): LIVE FLOW ve TOKEN REPORT `SKAjanDunyasi` gövdesindeki
+    // iki panel — kökün kendisi. Token kartı dürüst kapalı (not §9 D2).
     static let raySkAi: [SKCip] = [
         .init(ad: "SK·AI",        hedef: .kok),
-        .init(ad: "LIVE FLOW",    hedef: .henuzYok("M1-D")),
-        .init(ad: "TOKEN REPORT", hedef: .henuzYok("M1-D")),
+        .init(ad: "LIVE FLOW",    hedef: .kok),
+        .init(ad: "TOKEN REPORT", hedef: .kok),
     ]
 
     // ── Pro ───────────────────────────────────────────────────────────────

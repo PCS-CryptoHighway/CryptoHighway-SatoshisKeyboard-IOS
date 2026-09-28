@@ -1713,13 +1713,115 @@
      "qty": 0.047995201439760056,
      "entryPrice": 2500.24995,
      "openFee": 0.072,
-     "impactFee": 5.76e-7,
+     "impactFee": 5.76e-07,
      "slippageUsd": 0.012001200120016856,
      "closeFee": 0.072,
      "borrowPerHour": 0.0014399999999999999,
      "collateral": 39.927999424,
      "liqPrice": 3324.838351792245,
      "openCosts": 0.08400177612001686
+    }
+   ],
+   "isaretler": [
+    {
+     "side": "long",
+     "margin": 1000,
+     "leverage": 10,
+     "mark": 100,
+     "price": 101.5,
+     "heldMs": 3600000,
+     "trailPct": null,
+     "anchor": 100.01,
+     "exitPrice": 101.48985,
+     "upnl": 147.97020297970192,
+     "borrow": 0.11999999999999998,
+     "closeFee": 6.088782121787821,
+     "equity": 1135.7574208579142,
+     "pnlNet": 135.7574208579142,
+     "pnlPct": 13.57574208579142,
+     "liqPrice": 90.3334941498953,
+     "nextAnchor": 101.5,
+     "trailStop": null
+    },
+    {
+     "side": "long",
+     "margin": 1000,
+     "leverage": 10,
+     "mark": 100,
+     "price": 98,
+     "heldMs": 60000,
+     "trailPct": 2,
+     "anchor": 100.01,
+     "exitPrice": 97.9902,
+     "upnl": -201.95980401959838,
+     "borrow": 0.0019999999999999996,
+     "closeFee": 5.878824117588241,
+     "equity": 786.1553718628134,
+     "pnlNet": -213.84462813718665,
+     "pnlPct": -21.384462813718667,
+     "liqPrice": 90.33231320530494,
+     "nextAnchor": 100.01,
+     "trailStop": 98.0098
+    },
+    {
+     "side": "short",
+     "margin": 1000,
+     "leverage": 10,
+     "mark": 100,
+     "price": 101.5,
+     "heldMs": 3600000,
+     "trailPct": 1.5,
+     "anchor": 99.99,
+     "exitPrice": 101.51015,
+     "upnl": -152.03020302030214,
+     "borrow": 0.11999999999999998,
+     "closeFee": 6.09121812181218,
+     "equity": 835.7545788578857,
+     "pnlNet": -164.2454211421143,
+     "pnlPct": -16.424542114211434,
+     "liqPrice": 109.65102382825879,
+     "nextAnchor": 99.99,
+     "trailStop": 101.48984999999999
+    },
+    {
+     "side": "short",
+     "margin": 40,
+     "leverage": 3,
+     "mark": 2500.5,
+     "price": 2400,
+     "heldMs": 7200000,
+     "trailPct": null,
+     "anchor": 2500.25,
+     "exitPrice": 2400.24,
+     "upnl": 4.799997696230337,
+     "borrow": 0.0028799999999999997,
+     "closeFee": 0.06912000138226179,
+     "equity": 44.65599711884808,
+     "pnlNet": 4.655997118848077,
+     "pnlPct": 11.639992797120193,
+     "liqPrice": 3324.7783877718566,
+     "nextAnchor": 2400,
+     "trailStop": null
+    },
+    {
+     "side": "long",
+     "margin": 250,
+     "leverage": 1,
+     "mark": 65000,
+     "price": 65650,
+     "heldMs": 2820000,
+     "trailPct": 1,
+     "anchor": 65100,
+     "exitPrice": 65643.435,
+     "upnl": 2.4495050494950417,
+     "borrow": 0.00235,
+     "closeFee": 0.151469703029697,
+     "equity": 252.14568284646532,
+     "pnlNet": 2.14568284646532,
+     "pnlPct": 0.858273138586128,
+     "liqPrice": 169.74742417707833,
+     "nextAnchor": 65650,
+     "trailStop": 64449
     }
    ]
   }
@@ -2660,15 +2762,495 @@
    ],
    "maliyet": {
     "slippageBps": 50,
-    "networkFeeSol": 0.000015,
+    "networkFeeSol": 1.5e-05,
     "impact": {
-     "SOL": 4e-7,
+     "SOL": 4e-07,
      "USDC": 0,
-     "H2O": 0.00002,
-     "KEYS": 0.00003,
-     "JUP": 0.000002
+     "H2O": 2e-05,
+     "KEYS": 3e-05,
+     "JUP": 2e-06
     }
-   }
+   },
+   "kapsam": {
+    "standard": {
+     "watches": 1,
+     "conditions": 0,
+     "deep": false,
+     "crossMarket": false
+    },
+    "paragon": {
+     "watches": 2,
+     "conditions": 1,
+     "deep": false,
+     "crossMarket": false
+    },
+    "ancient": {
+     "watches": 3,
+     "conditions": 2,
+     "deep": true,
+     "crossMarket": false
+    },
+    "legendary": {
+     "watches": 4,
+     "conditions": 3,
+     "deep": true,
+     "crossMarket": false
+    },
+    "ancient-legendary": {
+     "watches": 4,
+     "conditions": 5,
+     "deep": true,
+     "crossMarket": true
+    },
+    "primal": {
+     "watches": 4,
+     "conditions": 8,
+     "deep": true,
+     "crossMarket": true
+    },
+    "pal": {
+     "watches": 4,
+     "conditions": 12,
+     "deep": true,
+     "crossMarket": true
+    }
+   },
+   "komutlar": [
+    {
+     "metin": "",
+     "eylem": null
+    },
+    {
+     "metin": "help",
+     "eylem": null
+    },
+    {
+     "metin": "?",
+     "eylem": null
+    },
+    {
+     "metin": "what can you do",
+     "eylem": null
+    },
+    {
+     "metin": "trade for me",
+     "eylem": null
+    },
+    {
+     "metin": "autopilot please",
+     "eylem": null
+    },
+    {
+     "metin": "swap 2 sol to usdc on jupiter",
+     "eylem": {
+      "type": "realtx",
+      "tx": {
+       "from": "SOL",
+       "to": "USDC",
+       "amount": 2,
+       "amountIn": "from"
+      }
+     }
+    },
+    {
+     "metin": "buy 10 h2o",
+     "eylem": null
+    },
+    {
+     "metin": "buy 3 sol real",
+     "eylem": {
+      "type": "realtx",
+      "tx": {
+       "from": "USDC",
+       "to": "SOL",
+       "amount": 3,
+       "amountIn": "to"
+      }
+     }
+    },
+    {
+     "metin": "guide",
+     "eylem": null
+    },
+    {
+     "metin": "what next",
+     "eylem": null
+    },
+    {
+     "metin": "close",
+     "eylem": {
+      "type": "close"
+     }
+    },
+    {
+     "metin": "close now",
+     "eylem": {
+      "type": "close"
+     }
+    },
+    {
+     "metin": "tp 82000",
+     "eylem": {
+      "type": "triggers",
+      "tp": 82000
+     }
+    },
+    {
+     "metin": "tp",
+     "eylem": null
+    },
+    {
+     "metin": "sl 80000",
+     "eylem": {
+      "type": "triggers",
+      "sl": 80000
+     }
+    },
+    {
+     "metin": "trail 1%",
+     "eylem": {
+      "type": "triggers",
+      "trailPct": 1
+     }
+    },
+    {
+     "metin": "trail 0",
+     "eylem": null
+    },
+    {
+     "metin": "craft",
+     "eylem": {
+      "type": "mode",
+      "to": "craft"
+     }
+    },
+    {
+     "metin": "play",
+     "eylem": null
+    },
+    {
+     "metin": "switch to craft",
+     "eylem": {
+      "type": "mode",
+      "to": "craft"
+     }
+    },
+    {
+     "metin": "go to play mode",
+     "eylem": null
+    },
+    {
+     "metin": "clear alerts",
+     "eylem": null
+    },
+    {
+     "metin": "alert sol above 100 then long",
+     "eylem": {
+      "type": "condition",
+      "condition": {
+       "market": "SOL",
+       "op": "above",
+       "price": 100,
+       "then": "long"
+      }
+     }
+    },
+    {
+     "metin": "tell me when btc < 80k",
+     "eylem": {
+      "type": "condition",
+      "condition": {
+       "market": "BTC",
+       "op": "below",
+       "price": 80000,
+       "then": null
+      }
+     }
+    },
+    {
+     "metin": "alert eth breaks 3000",
+     "eylem": {
+      "type": "condition",
+      "condition": {
+       "market": "ETH",
+       "op": "above",
+       "price": 3000,
+       "then": null
+      }
+     }
+    },
+    {
+     "metin": "alert above 100",
+     "eylem": {
+      "type": "condition",
+      "condition": {
+       "market": "BTC",
+       "op": "above",
+       "price": 100,
+       "then": null
+      }
+     }
+    },
+    {
+     "metin": "alerts",
+     "eylem": null
+    },
+    {
+     "metin": "conditions",
+     "eylem": null
+    },
+    {
+     "metin": "unwatch",
+     "eylem": {
+      "type": "unwatch",
+      "markets": [
+       "SOL"
+      ]
+     }
+    },
+    {
+     "metin": "unwatch sol",
+     "eylem": {
+      "type": "unwatch",
+      "markets": [
+       "SOL"
+      ]
+     }
+    },
+    {
+     "metin": "stop watching eth",
+     "eylem": {
+      "type": "unwatch",
+      "markets": [
+       "ETH"
+      ]
+     }
+    },
+    {
+     "metin": "watch eth",
+     "eylem": {
+      "type": "watch",
+      "markets": [
+       "ETH"
+      ]
+     }
+    },
+    {
+     "metin": "watch all",
+     "eylem": null
+    },
+    {
+     "metin": "watch",
+     "eylem": null
+    },
+    {
+     "metin": "watching",
+     "eylem": null
+    },
+    {
+     "metin": "brief sol",
+     "eylem": {
+      "type": "analyze",
+      "marketId": "SOL"
+     }
+    },
+    {
+     "metin": "how is btc looking",
+     "eylem": {
+      "type": "analyze",
+      "marketId": "BTC"
+     }
+    },
+    {
+     "metin": "analyze",
+     "eylem": {
+      "type": "analyze",
+      "marketId": "BTC"
+     }
+    },
+    {
+     "metin": "what is the trend",
+     "eylem": null
+    },
+    {
+     "metin": "long sol 250",
+     "eylem": {
+      "type": "prefill",
+      "marketId": "SOL",
+      "side": "long",
+      "margin": 250
+     }
+    },
+    {
+     "metin": "short btc",
+     "eylem": {
+      "type": "prefill",
+      "marketId": "BTC",
+      "side": "short"
+     }
+    },
+    {
+     "metin": "buy eth 100",
+     "eylem": {
+      "type": "prefill",
+      "marketId": "ETH",
+      "side": "long",
+      "margin": 100
+     }
+    },
+    {
+     "metin": "sell jup",
+     "eylem": {
+      "type": "prefill",
+      "marketId": "JUP",
+      "side": "short"
+     }
+    },
+    {
+     "metin": "sol",
+     "eylem": {
+      "type": "prefill",
+      "marketId": "SOL"
+     }
+    },
+    {
+     "metin": "long",
+     "eylem": {
+      "type": "prefill",
+      "side": "long"
+     }
+    },
+    {
+     "metin": "long sol 250 10x",
+     "eylem": {
+      "type": "prefill",
+      "marketId": "SOL",
+      "side": "long",
+      "margin": 250
+     }
+    },
+    {
+     "metin": "bitcoin",
+     "eylem": {
+      "type": "prefill",
+      "marketId": "BTC"
+     }
+    },
+    {
+     "metin": "my position",
+     "eylem": null
+    },
+    {
+     "metin": "pnl",
+     "eylem": null
+    },
+    {
+     "metin": "quests",
+     "eylem": null
+    },
+    {
+     "metin": "trial",
+     "eylem": null
+    },
+    {
+     "metin": "gold",
+     "eylem": null
+    },
+    {
+     "metin": "balance",
+     "eylem": null
+    },
+    {
+     "metin": "how much h2o",
+     "eylem": null
+    },
+    {
+     "metin": "open forge",
+     "eylem": {
+      "type": "navigate",
+      "to": "/forge"
+     }
+    },
+    {
+     "metin": "arcade",
+     "eylem": {
+      "type": "navigate",
+      "to": "/arcade"
+     }
+    },
+    {
+     "metin": "take me to the wallet",
+     "eylem": {
+      "type": "navigate",
+      "to": "/wallet"
+     }
+    },
+    {
+     "metin": "show leaderboards",
+     "eylem": {
+      "type": "navigate",
+      "to": "/leaderboards"
+     }
+    },
+    {
+     "metin": "join royale",
+     "eylem": {
+      "type": "navigate",
+      "to": "/arena/royale"
+     }
+    },
+    {
+     "metin": "terminal",
+     "eylem": {
+      "type": "navigate",
+      "to": "/terminal"
+     }
+    },
+    {
+     "metin": "what is leverage",
+     "eylem": null
+    },
+    {
+     "metin": "explain batteries",
+     "eylem": null
+    },
+    {
+     "metin": "liquidation",
+     "eylem": null
+    },
+    {
+     "metin": "what is h2o",
+     "eylem": null
+    },
+    {
+     "metin": "keys",
+     "eylem": null
+    },
+    {
+     "metin": "gm",
+     "eylem": null
+    },
+    {
+     "metin": "hello there",
+     "eylem": null
+    },
+    {
+     "metin": "who are you",
+     "eylem": null
+    },
+    {
+     "metin": "satoshi",
+     "eylem": null
+    },
+    {
+     "metin": "thanks",
+     "eylem": null
+    },
+    {
+     "metin": "asdf qwerty zxcv",
+     "eylem": null
+    }
+   ]
   },
   "deneme": {
    "sureMs": 1800000,
@@ -3193,45 +3775,45 @@
      -0.127167687
     ],
     "son32": [
-     4.62e-7,
-     3e-9,
-     -3.38e-7,
-     -7.11e-7,
-     -0.000001065,
-     -0.000001248,
-     -0.000001247,
-     -9.64e-7,
-     -4.8e-7,
-     2.05e-7,
-     7.66e-7,
-     0.000001252,
-     0.00000144,
-     0.000001346,
-     0.000001036,
-     4.55e-7,
-     -2.96e-7,
-     -9.48e-7,
-     -0.000001517,
-     -0.000001705,
-     -0.000001518,
-     -0.000001074,
-     -5.1e-7,
-     2.4e-7,
-     9.18e-7,
-     0.000001313,
-     0.000001414,
-     0.000001352,
-     0.000001014,
-     5.78e-7,
-     -3.4e-8,
-     -5.86e-7
+     4.62e-07,
+     3e-09,
+     -3.38e-07,
+     -7.11e-07,
+     -1.065e-06,
+     -1.248e-06,
+     -1.247e-06,
+     -9.64e-07,
+     -4.8e-07,
+     2.05e-07,
+     7.66e-07,
+     1.252e-06,
+     1.44e-06,
+     1.346e-06,
+     1.036e-06,
+     4.55e-07,
+     -2.96e-07,
+     -9.48e-07,
+     -1.517e-06,
+     -1.705e-06,
+     -1.518e-06,
+     -1.074e-06,
+     -5.1e-07,
+     2.4e-07,
+     9.18e-07,
+     1.313e-06,
+     1.414e-06,
+     1.352e-06,
+     1.014e-06,
+     5.78e-07,
+     -3.4e-08,
+     -5.86e-07
     ],
     "her512": [
      -0.860863388,
      -0.024331979,
      -0.000873552,
-     -0.000064002,
-     -4.55e-7
+     -6.4002e-05,
+     -4.55e-07
     ]
    },
    "thock": {
@@ -3722,7 +4304,7 @@
     "ortalamaMutlak": 0.085760421,
     "ilk32": [
      0,
-     -0.000009072,
+     -9.072e-06,
      -0.000333935,
      -0.000319515,
      -0.001185364,
@@ -3864,11 +4446,11 @@
     "ortalamaMutlak": 0.145409132,
     "ilk32": [
      0,
-     -0.00002125,
-     -0.000021962,
-     -0.000061346,
-     -0.000059876,
-     -0.000087878,
+     -2.125e-05,
+     -2.1962e-05,
+     -6.1346e-05,
+     -5.9876e-05,
+     -8.7878e-05,
      -0.000167616,
      -0.000106378,
      -0.000218128,
@@ -3876,29 +4458,29 @@
      -0.00019771,
      -0.00016401,
      -0.000215882,
-     -0.000025035,
-     -0.000022041,
-     0.000005861,
-     0.000092951,
-     -0.000029279,
+     -2.5035e-05,
+     -2.2041e-05,
+     5.861e-06,
+     9.2951e-05,
+     -2.9279e-05,
      -0.000124479,
      0.000101021,
-     -0.000038374,
+     -3.8374e-05,
      -0.0001941,
      -0.000436415,
-     -0.00009179,
+     -9.179e-05,
      -0.000216008,
      -0.000525476,
      -0.000125307,
      -0.000188125,
      0.000199772,
      0.00018005,
-     -0.000004216,
+     -4.216e-06,
      -0.000143802
     ],
     "son32": [
      -0.000332708,
-     -0.000059667,
+     -5.9667e-05,
      -0.000142296,
      0.00020759,
      0.000172226,
@@ -3908,8 +4490,8 @@
      0.00051414,
      0.000257173,
      0.000220139,
-     -0.000099937,
-     -0.000049497,
+     -9.9937e-05,
+     -4.9497e-05,
      0.000217194,
      0.000433733,
      0.000192507,
@@ -3918,17 +4500,17 @@
      0.000408091,
      0.000315341,
      0.000109957,
-     -0.000013262,
-     0.000066082,
-     -0.000009157,
-     0.00000227,
-     0.000040259,
-     0.000044589,
-     0.000072718,
-     0.000065122,
-     0.000055959,
-     0.000023281,
-     0.000007544
+     -1.3262e-05,
+     6.6082e-05,
+     -9.157e-06,
+     2.27e-06,
+     4.0259e-05,
+     4.4589e-05,
+     7.2718e-05,
+     6.5122e-05,
+     5.5959e-05,
+     2.3281e-05,
+     7.544e-06
     ],
     "her512": [
      0,
@@ -4266,13 +4848,13 @@
     "ortalamaMutlak": 0.313147775,
     "ilk32": [
      0,
-     0.00000289,
-     0.000008669,
-     0.000017335,
-     0.000028884,
-     0.00004331,
-     0.00006061,
-     0.000080775,
+     2.89e-06,
+     8.669e-06,
+     1.7335e-05,
+     2.8884e-05,
+     4.331e-05,
+     6.061e-05,
+     8.0775e-05,
      0.000103798,
      0.000129669,
      0.000158379,
@@ -4563,7 +5145,7 @@
      -0.004296355,
      -0.002724898,
      -0.001293692,
-     -0.000027099,
+     -2.7099e-05,
      0.001097594,
      0.002051824,
      0.002756457,
@@ -4652,7 +5234,7 @@
      -0.000225701,
      -0.000169232,
      -0.000112787,
-     -0.000056374
+     -5.6374e-05
     ],
     "her512": [
      -0.011828908,
@@ -4688,7 +5270,7 @@
     "ortalamaMutlak": 0.236740907,
     "ilk32": [
      0,
-     0.000052378,
+     5.2378e-05,
      0.000154732,
      0.000302832,
      0.000490815,
@@ -4901,38 +5483,38 @@
      -0.584113061
     ],
     "son32": [
-     -1.75e-7,
-     -1.8e-7,
-     -1.83e-7,
-     -1.85e-7,
-     -1.85e-7,
-     -1.76e-7,
-     -1.62e-7,
-     -1.49e-7,
-     -1.35e-7,
-     -1.23e-7,
-     -1.04e-7,
-     -8.2e-8,
-     -6.5e-8,
-     -3.9e-8,
-     -1.8e-8,
-     -2e-9,
-     2.1e-8,
-     5e-8,
-     8.1e-8,
-     1.1e-7,
-     1.35e-7,
-     1.51e-7,
-     1.7e-7,
-     1.82e-7,
-     1.95e-7,
-     2.03e-7,
-     2.15e-7,
-     2.21e-7,
-     2.26e-7,
-     2.36e-7,
-     2.42e-7,
-     2.5e-7
+     -1.75e-07,
+     -1.8e-07,
+     -1.83e-07,
+     -1.85e-07,
+     -1.85e-07,
+     -1.76e-07,
+     -1.62e-07,
+     -1.49e-07,
+     -1.35e-07,
+     -1.23e-07,
+     -1.04e-07,
+     -8.2e-08,
+     -6.5e-08,
+     -3.9e-08,
+     -1.8e-08,
+     -2e-09,
+     2.1e-08,
+     5e-08,
+     8.1e-08,
+     1.1e-07,
+     1.35e-07,
+     1.51e-07,
+     1.7e-07,
+     1.82e-07,
+     1.95e-07,
+     2.03e-07,
+     2.15e-07,
+     2.21e-07,
+     2.26e-07,
+     2.36e-07,
+     2.42e-07,
+     2.5e-07
     ],
     "her512": [
      -0.005598065,
@@ -4962,14 +5544,14 @@
      0.006192128,
      -0.003077019,
      -0.000783103,
-     -0.00000484,
+     -4.84e-06,
      0.000404359,
-     0.000085546,
+     8.5546e-05,
      0.000956963,
      -0.020455189,
      0.084350467,
      0.004175948,
-     0.000026842,
+     2.6842e-05,
      0.004098254,
      -0.333150178,
      0.152714193,
@@ -4980,13 +5562,13 @@
      0.001910511,
      0.00073358,
      0.000360095,
-     0.000041777,
-     0.000010813,
-     0.000024763,
-     0.000004967,
-     -0.000003105,
-     0.000001826,
-     -3.3e-7
+     4.1777e-05,
+     1.0813e-05,
+     2.4763e-05,
+     4.967e-06,
+     -3.105e-06,
+     1.826e-06,
+     -3.3e-07
     ]
    },
    "fire": {
@@ -4996,20 +5578,20 @@
     "ortalamaMutlak": 0.092964889,
     "ilk32": [
      0,
-     0.000002809,
-     0.000011233,
-     0.000006036,
-     -0.000009293,
-     0.000005273,
-     0.00002168,
-     0.000015165,
-     -0.000001099,
-     -0.000006834,
-     0.000025643,
-     -0.000022253,
-     -0.00001991,
-     -0.000017643,
-     -0.000064689,
+     2.809e-06,
+     1.1233e-05,
+     6.036e-06,
+     -9.293e-06,
+     5.273e-06,
+     2.168e-05,
+     1.5165e-05,
+     -1.099e-06,
+     -6.834e-06,
+     2.5643e-05,
+     -2.2253e-05,
+     -1.991e-05,
+     -1.7643e-05,
+     -6.4689e-05,
      -0.000123116,
      -0.000174722,
      -0.000223009,
@@ -5116,7 +5698,7 @@
      -0.199682578,
      -0.028528925,
      -0.070040487,
-     0.000013012,
+     1.3012e-05,
      0.145577297,
      0.101705231,
      -0.179251075,

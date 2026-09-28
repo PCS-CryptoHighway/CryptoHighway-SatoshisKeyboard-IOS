@@ -1,0 +1,503 @@
+//
+//  SKPozisyonPaneli.swift
+//  CryptoHighway · Satoshi's Keyboard · OPEN POSITIONS (M1-D I-c)
+//
+//  ═══ NE (M0 `after-slice1.png` · mimari notu §2 · prototip `PositionPanel.tsx`) ═
+//  "OPEN POSITIONS" · ⓘ terminal.position · boş: "No open position. The
+//  keyboard is cool and waiting." · her açık pozisyon bir `SKPozisyonKarti`:
+//  ↑ LONG BTC · 2.0x · FUN | pnl / pnl % (veri/zarar) · entry · mark · size ·
+//  liq · costs paid · borrow so far · [trailing stop at] · TP / SL / TRAIL %
+//  yerinde düzenleme ("Update orders") · CLOSE.
+//
+//  ═══ YAPRAK KURALI (not §6) ═══════════════════════════════════════════════
+//  Kart fiyatı `SKTerminalBeslemeOkuyucu`dan okur; mark 250 ms'de bir saf
+//  fonksiyonla (`SKPerpsKotasyon.isaretle`, ≤ 50 µs) hesaplanır —
+//  `TimelineView(.animation(minimumInterval: 0.25, paused:))`, LIVE değilken
+//  DURUR (`surekli_kare_guard` S1 kapısı). Para değiştiren sayı sunucudan
+//  gelir (§4.6): kartın PnL'i görüntüdür, karne sunucunun kapanışıdır.
+//
+//  ═══ CLOSE (§2.6 · §9 D4 · D7) ════════════════════════════════════════════
+//  Basışta `POST /positions/:id/close`; cevap = karne. SK·AI "close" deyince
+//  tuş KURULU (8 s, `SKTerminalDurumu.kapatKuruluAni`) — ajan basmaz, oyuncu
+//  basar. 409 `POSITION_STATE_CHANGED` (gözcü önce kapattı) → aynı kayıt
+//  `GET /trades`ten alınır; 409 `PRICE_OFFLINE` → pozisyon açık kalır, tek
+//  satır. OFFLINE'da tuş sönük ve NEDENİ kartta yazar (`olu_tap_guard`).
+//
+//  ═══ KARNE (KARAR 10 · §9 D6 · D7) ════════════════════════════════════════
+//  Kapanan kayıt AYNI yerde aşama değiştirir: kart → `SKKapanisKarnesi`
+//  (brüt → ücret → net · başa baş · hareket · referans = imza kısa kodu ·
+//  "sırada ne var") → "Down to the record ›" ile satır kartına iner. İkinci
+//  ekran yok. Likidasyon: payout 0, `costs.close` görünür, net −teminat
+//  (KARAR 3 dipnotu).
+//
+//  ═══ CH_13 SATIRI ═════════════════════════════════════════════════════════
+//  Tek liste (§4.2) 1.3 döneminden kalan `CH_13` pozisyonu da getirir. O
+//  satır SK formülüyle işaretlenmez: entry · size · liq sunucudan, tek satır
+//  "Classic position · managed in the Classic view"; tetik ve CLOSE yok
+//  (sunucu SK yolunu CH_13'e kapatır: 409 `RULES_VERSION_MISMATCH`).
+//
+
+import SwiftUI
+
+struct SKPozisyonPaneli: View {
+    let mod: SKMod
+    var servis = SKTerminalServisi.ortak
+    @EnvironmentObject private var userVM: UserViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalize(8)) {
+            HStack(spacing: normalize(6)) {
+                SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.poz.baslik", value: "OPEN POSITIONS"))
+                Spacer(minLength: 0)
+                SKBilgiDugmesi(kimlik: "terminal.position")
+                    .frame(height: RDLOlcu.bilgiCapi)
+            }
+            if let k = servis.sonKarne {
+                SKKapanisKarnesi(kayit: k)
+            }
+            if servis.acikPozisyonlar.isEmpty {
+                if servis.sonKarne == nil {
+                    SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.bos",
+                                                     value: "No open position. The keyboard is cool and waiting."))
+                }
+            } else {
+                ForEach(servis.acikPozisyonlar) { p in
+                    if p.rulesVersion == "SK_1" {
+                        SKPozisyonKarti(pozisyon: p, mod: mod)
+                    } else {
+                        SKClassicPozisyonSatiri(pozisyon: p)
+                    }
+                }
+            }
+        }
+        .padding(RDLOlcu.yogunKartIcBosluk)
+        .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+        // E2E 09-28 C11: kapanış hangi yoldan gelirse gelsin (manuel · gözcü WS ·
+        // 409 → kayıttan) ödeme ve gold değişti — çubuk ve klavye yuvası tek yerden tazelenir.
+        .onChange(of: servis.sonKarne?.id) { _, yeni in
+            guard yeni != nil else { return }
+            userVM.refreshAfterAction()
+        }
+    }
+}
+
+// MARK: - Pozisyon kartı (yaprak)
+
+struct SKPozisyonKarti: View {
+    let pozisyon: SKPozisyonDTO
+    let mod: SKMod
+    var servis = SKTerminalServisi.ortak
+    var durum = SKTerminalDurumu.ortak
+
+    @EnvironmentObject private var userVM: UserViewModel
+    @State private var tpMetni = ""
+    @State private var slMetni = ""
+    @State private var trailMetni = ""
+    @State private var mesgul = false
+    @State private var satir: SKTerminalHatasi?
+    /// Yerel trailing çapası (yalnız GÖRÜNTÜ; sunucununki bağlayıcı, ≤ 1 yazma/s).
+    @State private var yerelCapa: Double?
+    /// Likidasyona yaklaşma uyarısı pozisyon başına BİR kez (§9 D5).
+    @State private var uyarildi = false
+    @State private var tusMerkezi: CGPoint = .zero
+
+    /// SK·AI'ın kurduğu CLOSE tuşu bu kadar süre kurulu kalır (prototip `armedClose` 8 s).
+    static let kuruluSuresiMs = 8_000
+
+    private var cekirdek: SKAcikPozisyon {
+        SKAcikPozisyon(
+            yon: SKYon(rawValue: pozisyon.side) ?? .long, marj: pozisyon.marginUsd,
+            buyukluk: pozisyon.sizeUsd, miktar: pozisyon.qty, girisFiyati: pozisyon.entryPrice,
+            teminat: pozisyon.collateralUsd,
+            acilisMs: (SKZamanYazisi.tarih(pozisyon.openedAt)?.timeIntervalSince1970 ?? 0) * 1000,
+            kapanisUcretiBps: pozisyon.feeSnapshot.closeFeeBps,
+            odunçYuzdeSaatlik: pozisyon.feeSnapshot.borrowPctPerHour,
+            kaymaBps: pozisyon.feeSnapshot.slippageBps,
+            tp: pozisyon.tp, sl: pozisyon.sl, trailPct: pozisyon.trailPct,
+            trailCapasi: max(yerelCapa ?? 0, pozisyon.trailAnchor ?? pozisyon.entryPrice))
+    }
+
+    private var long: Bool { pozisyon.side == "long" }
+    /// FUN / RANKED rozeti — `yazi_rolu` R5: yerele SABİT büyütme (ASCII mod adı; Türkçe i→I tuzağı yok).
+    private var modAdi: String { SKModRozeti.ad(pozisyon.mode, varsayilan: mod) }
+    private var odenen: Double { pozisyon.costsSoFar.open + pozisyon.costsSoFar.impact + pozisyon.costsSoFar.slipEntry }
+
+    var body: some View {
+        SKTerminalBeslemeOkuyucu(sembol: pozisyon.marketId) { d, tik, _ in
+            TimelineView(.animation(minimumInterval: 0.25, paused: d != .canli)) { baglam in
+                let fiyat = d == .canli ? tik?.price : nil
+                let isaret = fiyat.map {
+                    SKPerpsKotasyon.isaretle(cekirdek, fiyat: $0, simdiMs: baglam.date.timeIntervalSince1970 * 1000)
+                }
+                let kurulu = durum.kapatKuruluAni.map {
+                    baglam.date.timeIntervalSince($0) * 1000 < Double(Self.kuruluSuresiMs)
+                } ?? false
+                govde(d, isaret: isaret, kurulu: kurulu)
+                    .onChange(of: fiyat) { _, f in
+                        guard let f, pozisyon.trailPct != nil else { return }
+                        // Prototip ratchet'i: yalnız yerel önizleme, sunucu yazmaz.
+                        yerelCapa = SKPerpsKotasyon.sonrakiTrailCapasi(cekirdek, fiyat: f)
+                    }
+            }
+        }
+        .padding(RDLOlcu.yogunKartIcBosluk)
+        .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+        .onAppear { alanlariDoldur() }
+        .onChange(of: pozisyon) { _, _ in alanlariDoldur() }
+    }
+
+    private func alanlariDoldur() {
+        tpMetni = pozisyon.tp.map(Self.sayiMetni) ?? ""
+        slMetni = pozisyon.sl.map(Self.sayiMetni) ?? ""
+        trailMetni = pozisyon.trailPct.map(Self.sayiMetni) ?? ""
+    }
+
+    private static func sayiMetni(_ d: Double) -> String {
+        d == d.rounded() ? String(Int(d)) : String(d)
+    }
+
+    @ViewBuilder
+    private func govde(_ d: SKBeslemeDurumu, isaret: SKPozisyonIsareti?, kurulu: Bool) -> some View {
+        VStack(alignment: .leading, spacing: normalize(8)) {
+            baslik(isaret)
+            satirlar(isaret)
+            if let m = isaret, !uyarildi,
+               let oran = SKPerpsKotasyon.likidasyonaKalanOran(girisFiyati: pozisyon.entryPrice, isaret: m.fiyat,
+                                                              likidasyon: m.likidasyonFiyati),
+               oran < 0.25 {
+                // §9 D5: amber, tek satır, akışı bölmez; likidasyonun kendisi kırmızı ve karnedir.
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.likYakin",
+                                                 SKSanalDolar.fiyat(abs(m.fiyat - m.likidasyonFiyati))),
+                              renk: .rdlAmber)
+                    .monospacedDigit()
+                    .onAppear { uyarildi = true }
+            }
+            tetikler
+            eylemler(d, kurulu: kurulu)
+            if let satir {
+                SKYuzeyDurumu(metin: AppLocale.t(satir.metinAnahtari), renk: .rdlAmber)
+            } else if d != .canli {
+                // OFFLINE'da CLOSE sönük — NEDENİ burada (§4.5: pozisyon donuk, fiyat uydurulmaz).
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.cevrimdisi",
+                                                 value: "Feed offline · position frozen until prices return"))
+            }
+        }
+    }
+
+    // ── Başlık: taraf · piyasa · kaldıraç · mod | pnl ─────────────────────
+
+    private func baslik(_ m: SKPozisyonIsareti?) -> some View {
+        HStack(alignment: .top, spacing: normalize(8)) {
+            VStack(alignment: .leading, spacing: normalize(4)) {
+                Text(verbatim: (long ? "↑ " : "↓ ")
+                     + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
+                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage)) · " + modAdi)
+                    .rdlYazi(.satirMetni).bold()
+                    .monospacedDigit()
+                    .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
+                    .skTekSatir()
+                Text(verbatim: SKKlavyeMerdiveni.gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage) ?? .standard, arti: 0))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: normalize(4)) {
+                SKYuzeyDegeri(metin: m.map { SKSanalDolar.isaretli($0.pnlNet) } ?? "—",
+                              renk: (m?.pnlNet ?? 0) < 0 ? .rdlZarar : .rdlVeri)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                Text(verbatim: m.map { SKSanalDolar.yuzde($0.pnlPct) } ?? "")
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle((m?.pnlNet ?? 0) < 0 ? Color.rdlZarar : Color.rdlVeri)
+                    .skTekSatir()
+            }
+        }
+    }
+
+    // ── dl: entry · mark · size · liq · costs paid · borrow · trailing ────
+
+    private func satirlar(_ m: SKPozisyonIsareti?) -> some View {
+        let p = { (v: Double?) -> String in v.map(SKSanalDolar.fiyat) ?? "—" }
+        return VStack(spacing: normalize(4)) {
+            HStack(spacing: normalize(16)) {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "entry"), deger: p(pozisyon.entryPrice))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.mark", value: "mark"), deger: p(m?.fiyat))
+            }
+            HStack(spacing: normalize(16)) {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"),
+                                 deger: p(m?.likidasyonFiyati ?? pozisyon.liqPrice),
+                                 bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
+            }
+            HStack(spacing: normalize(16)) {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odenen", value: "costs paid"),
+                                 deger: SKSanalDolar.metin(odenen), bilgi: "terminal.costs")
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odunc", value: "borrow so far"),
+                                 deger: m.map { SKSanalDolar.metin($0.odunc) } ?? "—", bilgi: "terminal.costs")
+            }
+            if pozisyon.trailPct != nil {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.trail", value: "trailing stop at"),
+                                 deger: p(SKPerpsKotasyon.trailDurusFiyati(cekirdek)), bilgi: "terminal.orders")
+            }
+        }
+    }
+
+    // ── TP · SL · TRAIL % düzenleme ───────────────────────────────────────
+
+    private var tetikler: some View {
+        HStack(alignment: .top, spacing: normalize(6)) {
+            VStack(alignment: .leading, spacing: normalize(4)) {
+                SKYuzeyEtiketi(metin: "TP")
+                SKGirdiAlani(metin: $tpMetni, yerTutucu: AppLocale.t("sk.terminal.fiyat"))
+            }
+            VStack(alignment: .leading, spacing: normalize(4)) {
+                SKYuzeyEtiketi(metin: "SL")
+                SKGirdiAlani(metin: $slMetni, yerTutucu: AppLocale.t("sk.terminal.fiyat"))
+            }
+            VStack(alignment: .leading, spacing: normalize(4)) {
+                SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.poz.trailPct", value: "TRAIL %"))
+                SKGirdiAlani(metin: $trailMetni, yerTutucu: "%")
+            }
+        }
+    }
+
+    /// E2E 09-28 C8: TR "EMİRLERİ GÜNCELLE" + KAPAT bir satıra sığmayınca KAPAT sağ
+    /// kenardan taşıyor, iki ⓘ ortada başıboş kalıyordu. Her ⓘ kendi tuşunun
+    /// yanında (ⓘ ait olduğu öğenin yerinde kalır, §0.3); sığmazsa iki satır.
+    private func eylemler(_ d: SKBeslemeDurumu, kurulu: Bool) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: normalize(8)) {
+                guncelleTusu
+                Spacer(minLength: normalize(8))
+                kapatTusu(d, kurulu: kurulu)
+            }
+            VStack(alignment: .leading, spacing: normalize(8)) {
+                guncelleTusu
+                kapatTusu(d, kurulu: kurulu)
+            }
+        }
+    }
+
+    private var guncelleTusu: some View {
+        HStack(spacing: normalize(4)) {
+            SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.poz.guncelle", value: "UPDATE ORDERS"),
+                          bicim: .birincil, boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                tetikleriUygula()
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            SKBilgiDugmesi(kimlik: "terminal.orders")
+                .frame(height: RDLOlcu.bilgiCapi)
+        }
+    }
+
+    private func kapatTusu(_ d: SKBeslemeDurumu, kurulu: Bool) -> some View {
+        HStack(spacing: normalize(4)) {
+            SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.poz.kapat", value: "CLOSE"),
+                          renk: .rdlAmber, bicim: .tus(golge: 5), boy: .esnek(asgariYukseklik: 44),
+                          acik: d == .canli && !mesgul, secili: kurulu) {
+                kapat()
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .onGeometryChange(for: CGPoint.self) { CGPoint(x: $0.frame(in: .global).midX, y: $0.frame(in: .global).midY) }
+                action: { tusMerkezi = $0 }
+            SKBilgiDugmesi(kimlik: "terminal.close")
+                .frame(height: RDLOlcu.bilgiCapi)
+        }
+    }
+
+    // ── Sunucu: tetikler ───────────────────────────────────────────────────
+
+    private func tetikleriUygula() {
+        guard !mesgul else { return }
+        func deger(_ metin: String, _ eski: Double?) -> SKTetikDegeri {
+            let yeni = SKTerminalDurumu.sayi(metin)
+            if metin.trimmingCharacters(in: .whitespaces).isEmpty { return eski == nil ? .dokunma : .kaldir }
+            guard let yeni else { return .dokunma }
+            return yeni == eski ? .dokunma : .koy(yeni)
+        }
+        let g = SKTetikIstegi(tp: deger(tpMetni, pozisyon.tp), sl: deger(slMetni, pozisyon.sl),
+                              trailPct: deger(trailMetni, pozisyon.trailPct))
+        guard g.tp != .dokunma || g.sl != .dokunma || g.trailPct != .dokunma else { return }
+        mesgul = true
+        satir = nil
+        Task {
+            do {
+                _ = try await servis.tetikler(pozisyon.id, g)
+                SKSesCalar.ortak.cal(.tick, kazanc: 0.4)
+            } catch {
+                satir = SKTerminalHatasi.sinifla(error)
+            }
+            mesgul = false
+        }
+    }
+
+    // ── Sunucu: kapanış (karne) ────────────────────────────────────────────
+
+    private func kapat() {
+        guard !mesgul else { return }
+        mesgul = true
+        satir = nil
+        durum.kapatKurulumuDus()
+        SKParcacikHavuzu.ortak.yay(.spark, nokta: tusMerkezi, sayi: 30, guc: 1.1)
+        Task {
+            do {
+                let k = try await servis.kapat(pozisyon.id, clientKey: UUID().uuidString)
+                servis.karneGoster(k)
+                SKSesCalar.ortak.cal(k.pnlNetUsd < 0 ? .hiss : .chime, kazanc: 0.5)
+            } catch let h as SKTerminalHatasi where h == .durumDegisti {
+                // Gözcü önce kapattı: aynı kayıt kayıttan (§4.2 close satırı).
+                await servis.karneyiKayittanAl(pozisyon.id)
+            } catch {
+                satir = SKTerminalHatasi.sinifla(error)
+            }
+            mesgul = false
+        }
+    }
+}
+
+// MARK: - CH_13 satırı (tek liste)
+
+private struct SKClassicPozisyonSatiri: View {
+    let pozisyon: SKPozisyonDTO
+
+    var body: some View {
+        let long = pozisyon.side == "long"
+        VStack(alignment: .leading, spacing: normalize(4)) {
+            HStack(spacing: normalize(6)) {
+                Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
+                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage))")
+                    .rdlYazi(.satirMetni).bold()
+                    .monospacedDigit()
+                    .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
+                    .skTekSatir()
+                Spacer(minLength: 0)
+                Text(verbatim: "CH_13")
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+                    .padding(.horizontal, normalize(6))
+                    .frame(height: RDLOlcu.rozetYuksekligi)
+                    .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
+            }
+            HStack(spacing: normalize(16)) {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice),
+                                 degerRengi: .rdlZarar)
+            }
+            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.classic", value: "Classic position · managed in the Classic view"))
+        }
+        .padding(RDLOlcu.yogunKartIcBosluk)
+        .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+    }
+}
+
+// MARK: - Kapanış karnesi (KARAR 10 · §9 D6)
+
+/// Aynı kayıt aşama değiştirir (§9 D7): pozisyon kartının yerinde durur,
+/// "Down to the record ›" ile satır kartına iner. Brüt → ücret → net · başa
+/// baş · hareket · ödeme · referans (imza kısa kodu ya da "unsigned").
+struct SKKapanisKarnesi: View {
+    let kayit: SKKapaliIslemDTO
+    var servis = SKTerminalServisi.ortak
+
+    private var likidasyon: Bool { kayit.reason == "liquidation" }
+    private var long: Bool { kayit.side == "long" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalize(8)) {
+            HStack(alignment: .top, spacing: normalize(8)) {
+                VStack(alignment: .leading, spacing: normalize(4)) {
+                    Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
+                         + " \(kayit.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage))")
+                        .rdlYazi(.satirMetni).bold()
+                        .monospacedDigit()
+                        .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
+                        .skTekSatir()
+                    Text(verbatim: SKIslemSebebi.metin(kayit.reason))
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(likidasyon ? Color.rdlZarar : Color.rdlSoluk)
+                        .skTekSatir()
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: normalize(4)) {
+                    SKYuzeyDegeri(metin: SKSanalDolar.isaretli(kayit.pnlNetUsd),
+                                  renk: kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri)
+                        .monospacedDigit()
+                    Text(verbatim: SKSanalDolar.yuzde(kayit.pnlPct))
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .foregroundStyle(kayit.pnlNetUsd < 0 ? Color.rdlZarar : Color.rdlVeri)
+                        .skTekSatir()
+                }
+            }
+            VStack(spacing: normalize(4)) {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.brut", value: "Gross"), deger: SKSanalDolar.isaretli(kayit.gross))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.ucret", value: "Costs"),
+                                 deger: "-" + SKSanalDolar.metin(kayit.costs.total), bilgi: "terminal.costs")
+                if likidasyon {
+                    // KARAR 3 dipnotu: çıkış ücreti kaybedilen teminattan, görünür.
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.kapanisUcreti", value: "Close fee · from lost collateral"),
+                                     deger: SKSanalDolar.metin(kayit.costs.close))
+                }
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.net", value: "Net"), deger: SKSanalDolar.isaretli(kayit.pnlNetUsd),
+                                 degerRengi: kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri)
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move"),
+                                 deger: SKSanalDolar.yuzde(kayit.breakEvenMovePct))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.hareket", value: "Price move"), deger: SKSanalDolar.yuzde(kayit.movePct))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.odeme", value: "Paid out"), deger: SKSanalDolar.metin(kayit.payoutUsd))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.referans", value: "Reference"),
+                                 deger: SKIslemDogrulama.kisaKod(kayit) ?? AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"),
+                                 bilgi: "terminal.history")
+            }
+            HStack(spacing: normalize(6)) {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.karne.sirada",
+                                                 value: "Next: the record below keeps this trade, signed."))
+                Spacer(minLength: 0)
+                Button {
+                    hapticFeedback(style: .light)
+                    servis.karneDus()
+                } label: {
+                    Text(AppLocale.t("sk.terminal.karne.indir", value: "Down to the record ›"))
+                        .rdlYazi(.dugme)
+                        .foregroundStyle(Color.rdlVurgu)
+                        .skTekSatir()
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(RDLOlcu.yogunKartIcBosluk)
+        .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
+            .stroke(likidasyon ? Color.rdlZarar : Color.rdlCizgi, lineWidth: 1))
+    }
+}
+
+/// Kapanış sebebi → oyuncu dili (prototip `TradeHistory.tsx` `REASON`).
+enum SKIslemSebebi {
+    static func metin(_ sebep: String) -> String {
+        switch sebep {
+        case "manual": return AppLocale.t("sk.terminal.sebep.manual", value: "closed")
+        case "liquidation": return AppLocale.t("sk.terminal.sebep.liquidation", value: "liquidated")
+        case "stop-loss": return AppLocale.t("sk.terminal.sebep.sl", value: "stop-loss")
+        case "take-profit": return AppLocale.t("sk.terminal.sebep.tp", value: "take-profit")
+        case "trailing-stop": return AppLocale.t("sk.terminal.sebep.trail", value: "trailing stop")
+        default: return sebep
+        }
+    }
+}
+
+/// Mod rozeti metni ("FUN" · "RANKED"): ASCII ad, yerele sabit büyütme
+/// (`yazi_rolu` R5 — `String.uppercased()` Türkçede i → I; burada yerel
+/// `en_US_POSIX`e mühürlü, emsal `SKKlavyeSanati.kapakYazisi`).
+enum SKModRozeti {
+    static func ad(_ ham: String, varsayilan: SKMod) -> String {
+        (SKMod(rawValue: ham) ?? varsayilan).tusAdi.uppercased(with: Locale(identifier: "en_US_POSIX"))
+    }
+}

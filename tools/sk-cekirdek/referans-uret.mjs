@@ -319,6 +319,27 @@ function parcacikBoyasi(ham) {
 }
 
 // ── (B) iOS'un kalan saf çekirdekleri ─────────────────────────────────────
+const AJAN_BAGLAM = {
+  leverage: 2, keyboardName: null, tier: 'paragon', mode: 'play', marketId: 'BTC',
+  prices: { BTC: 84_000, ETH: 2_700, SOL: 200, JUP: 0.5 },
+  positions: [], watches: ['SOL'], conditions: [],
+};
+const AJAN_KOMUT_VEKTORLERI = [
+  '', 'help', '?', 'what can you do', 'trade for me', 'autopilot please',
+  'swap 2 sol to usdc on jupiter', 'buy 10 h2o', 'buy 3 sol real',
+  'guide', 'what next', 'close', 'close now', 'tp 82000', 'tp', 'sl 80000', 'trail 1%', 'trail 0',
+  'craft', 'play', 'switch to craft', 'go to play mode',
+  'clear alerts', 'alert sol above 100 then long', 'tell me when btc < 80k', 'alert eth breaks 3000',
+  'alert above 100', 'alerts', 'conditions',
+  'unwatch', 'unwatch sol', 'stop watching eth', 'watch eth', 'watch all', 'watch', 'watching',
+  'brief sol', 'how is btc looking', 'analyze', 'what is the trend',
+  'long sol 250', 'short btc', 'buy eth 100', 'sell jup', 'sol', 'long', 'long sol 250 10x', 'bitcoin',
+  'my position', 'pnl', 'quests', 'trial', 'gold', 'balance', 'how much h2o',
+  'open forge', 'arcade', 'take me to the wallet', 'show leaderboards', 'join royale', 'terminal',
+  'what is leverage', 'explain batteries', 'liquidation', 'what is h2o', 'keys',
+  'gm', 'hello there', 'who are you', 'satoshi', 'thanks', 'asdf qwerty zxcv',
+];
+
 async function cekirdekler() {
   const arcade = await ice('src/sim/arcade.ts');
   const arena = await ice('src/sim/arena.ts');
@@ -499,6 +520,14 @@ async function cekirdekler() {
       ].map((t) => ({ metin: t, istek: agent.parseRealTx(t) })),
       maliyet: { slippageBps: agent.REAL_TX.slippageBps, networkFeeSol: agent.REAL_TX.networkFeeSol,
                  impact: agent.REAL_TX.impactPctPerUsd },
+      // (e) KOMUT AYRIŞTIRICI (M1-D I-d): `parseCommand`in EYLEMİ — tür + alanlar.
+      // Cümle metni karşılaştırılmaz (ürün dili Fun/Ranked + EN/TR); eylem
+      // birebir. Bağlam sabit: Paragon, 2.0x, Play, BTC, SOL izleniyor.
+      kapsam: Object.fromEntries(Object.entries(agent.AGENT_SCOPE).map(([t, s]) => [t, { watches: s.watches, conditions: s.conditions, deep: s.deep, crossMarket: s.crossMarket }])),
+      komutlar: AJAN_KOMUT_VEKTORLERI.map((t) => {
+        const a = agent.parseCommand(t, AJAN_BAGLAM).action;
+        return { metin: t, eylem: a == null ? null : JSON.parse(JSON.stringify(a)) };
+      }),
     },
     deneme: {
       sureMs: 30 * 60_000,
@@ -567,6 +596,25 @@ async function kurallar() {
     };
   };
 
+  // İşaretleme (I-c): `openPosition` yerine kotasyondan kurulan Position; alanlar `markPosition`ın okudukları.
+  const mk = (side, margin, leverage, mark, price, heldMs, trailPct, anchor) => {
+    const r = pp.quote(BTC, side, margin, leverage, mark);
+    const pos = {
+      id: 'v', marketId: 'BTC', side, leverage, margin, size: r.size, qty: r.qty, entryPrice: r.entryPrice,
+      markAtOpen: mark, openedAt: 1_000, keyboardId: 'k', mode: 'play', waived: false,
+      openFee: r.openFee, impactFee: r.impactFee, entrySlippageUsd: r.slippageUsd, collateral: r.collateral,
+      closeFeeBps: BTC.closeFeeBps, borrowPctPerHour: BTC.borrowPctPerHour, slippageBps: BTC.slippageBps,
+      tp: null, sl: null, trailPct, trailAnchor: anchor,
+    };
+    const m = pp.markPosition(pos, price, 1_000 + heldMs);
+    return {
+      side, margin, leverage, mark, price, heldMs, trailPct, anchor,
+      exitPrice: m.exitPrice, upnl: m.upnl, borrow: m.borrow, closeFee: m.closeFee,
+      equity: m.equity, pnlNet: m.pnlNet, pnlPct: m.pnlPct, liqPrice: m.liqPrice,
+      nextAnchor: pp.nextTrailAnchor(pos, price), trailStop: pp.trailStopPrice(pos),
+    };
+  };
+
   return {
     merdiven: {
       TOTAL_LEVELS: kb.TOTAL_LEVELS,
@@ -622,6 +670,13 @@ async function kurallar() {
         q('long', 1_000, 5, 100),
         q('long', 250, 250, 65_000),
         q('short', 40, 3, 2_500.5),
+      ],
+      isaretler: [
+        mk('long', 1_000, 10, 100, 101.5, 3_600_000, null, 100.01),
+        mk('long', 1_000, 10, 100, 98, 60_000, 2, 100.01),
+        mk('short', 1_000, 10, 100, 101.5, 3_600_000, 1.5, 99.99),
+        mk('short', 40, 3, 2_500.5, 2_400, 7_200_000, null, 2_500.25),
+        mk('long', 250, 1, 65_000, 65_650, 2_820_000, 1, 65_100),
       ],
     },
   };

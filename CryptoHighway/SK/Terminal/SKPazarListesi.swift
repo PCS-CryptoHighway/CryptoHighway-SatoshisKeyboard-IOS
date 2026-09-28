@@ -1,0 +1,106 @@
+//
+//  SKPazarListesi.swift
+//  CryptoHighway · Satoshi's Keyboard · MARKETS şeridi (M1-D I-b)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Taslağın MARKETS başlığı (etiket + ⓘ terminal.markets · sağda besleme
+//  rozeti + ⓘ terminal.feed) ve yatay şerit: 4 × `SKPazarKarti` (BTC · ETH ·
+//  SOL · JUP; h.42 KEY yok, h.31 coin eşyası yok). Kart en az 124 pt
+//  (`min-w-[124px]`): sembol 12 kalın · ad 10 soluk · fiyat 12 tabular `rdlVeri`.
+//  Seçili kart: vurgu çerçevesi + vurgu %10 zemin (M0 `border-amber bg-amber/10`).
+//
+//  ═══ YAPRAK KURALI ═══════════════════════════════════════════════════════
+//  Her kart KENDİ sembolünün fiyatını `SKTerminalBeslemeOkuyucu` ile okur;
+//  şerit ve kök `PriceStore` okumaz. Piyasa listesi sunucudan
+//  (`SKTerminalServisi.pazarlar`); sunucu kapalıyken dört sembol yine
+//  çizilir (fiyat canlı WS'den) — ücret tablosu olmadan kotasyon yok, kart
+//  yalnız fiyat söyler.
+//
+
+import SwiftUI
+
+struct SKPazarListesi: View {
+    /// Sunucu yoksa da çizilen dört piyasa (sözleşme §3.7 tablosu).
+    static let semboller = ["BTC", "ETH", "SOL", "JUP"]
+    static let adlar = ["BTC": "Bitcoin", "ETH": "Ethereum", "SOL": "Solana", "JUP": "Jupiter"]
+
+    var durum = SKTerminalDurumu.ortak
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalize(6)) {
+            HStack(spacing: normalize(6)) {
+                SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.markets", value: "MARKETS"), bilgi: "terminal.markets")
+                Spacer(minLength: 0)
+                SKTerminalBeslemeOkuyucu(sembol: durum.sembol) { d, _, _ in
+                    SKCanliRozeti(durum: d)
+                }
+                SKBilgiDugmesi(kimlik: "terminal.feed")
+                    .frame(height: RDLOlcu.bilgiCapi)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: normalize(6)) {
+                    ForEach(Self.semboller, id: \.self) { s in
+                        SKPazarKarti(sembol: s, ad: Self.adlar[s] ?? s, secili: durum.sembol == s) {
+                            durum.sembol = s
+                        }
+                    }
+                }
+            }
+        }
+        .padding(RDLOlcu.yogunKartIcBosluk)
+        .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+    }
+}
+
+/// Bir piyasa kartı — yaprak: kendi fiyatını okur.
+struct SKPazarKarti: View {
+    let sembol: String
+    let ad: String
+    let secili: Bool
+    let sec: () -> Void
+
+    var body: some View {
+        let kose = RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
+        Button {
+            hapticFeedback(style: .light)
+            sec()
+        } label: {
+            SKTerminalBeslemeOkuyucu(sembol: sembol) { d, tik, yasMs in
+                // E2E 09-28 C2: OFFLINE'da başlık "son görülen $X · N s" derken kart "—"
+                // diyordu — iki yüzey iki dil. Kart da aynı yasayı konuşur (§4.5): son
+                // görülen fiyat SOLUK durur, adın yerine "son görülen · N s"; tik hiç
+                // gelmediyse "—" (uydurma yok).
+                let sonGorulen = d == .cevrimdisi && tik != nil && yasMs != nil
+                HStack(alignment: .center, spacing: normalize(8)) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: sembol)
+                            .rdlYazi(.kartBasligi)
+                            .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlMetin)
+                            .skTekSatir()
+                        Text(sonGorulen ? AppLocale.t("sk.terminal.sonGorulenKisa", (yasMs ?? 0) / 1000)
+                                        : ad)
+                            .rdlYazi(.etiket)
+                            .foregroundStyle(Color.rdlSoluk)   // etiket rolü soluk (sk_etiket_rengi E1); OFFLINE rengini rozet taşır
+                            .monospacedDigit()
+                            .skTekSatir()
+                    }
+                    Spacer(minLength: 0)
+                    Text(verbatim: d == .canli || sonGorulen ? SKSanalDolar.metin(tik?.price ?? .nan) : "—")
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .foregroundStyle(d == .canli ? Color.rdlVeri : Color.rdlSoluk)
+                        .skTekSatir()
+                }
+                .padding(.horizontal, normalize(8))
+                .frame(minWidth: normalize(124), minHeight: 44)
+                .background(secili ? Color.rdlVurgu.opacity(0.10) : Color.rdlGirdi, in: kose)
+                .overlay(kose.stroke(secili ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 1))
+                .contentShape(kose)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: "\(ad) \(sembol)"))
+        .accessibilityAddTraits(secili ? .isSelected : [])
+    }
+}
