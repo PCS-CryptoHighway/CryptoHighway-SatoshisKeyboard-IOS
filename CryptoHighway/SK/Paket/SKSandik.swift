@@ -85,7 +85,7 @@ struct SKSandik: View {
             hapticFeedback(style: .medium)
             if hareketAcik { sarsTetik += 1 }
             try? await Task.sleep(for: .seconds(hareketAcik ? Self.sure : 0))
-            RDLMotion.akici(.reveal) { sarsintiBitti = true }
+            RDLMotion.akici(RDLMotion.reveal) { sarsintiBitti = true }
         }
         // Sonuç GÖRÜNDÜĞÜ an (sarsıntı bitti VE cevap geldi — hangisi sonra
         // olursa) üç duyu bir kez çalar. `.task` kopyası bayat `acilis` taşır;

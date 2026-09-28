@@ -80,7 +80,7 @@ struct SKPaketlerKoku: View {
                     let sonuc = await SKPaketServisi.ortak.paketAc(istek.paket, para: istek.para)
                     switch sonuc {
                     case .success(let a):
-                        RDLMotion.akici(.reveal) { sandik?.acilis = a }
+                        RDLMotion.akici(RDLMotion.reveal) { sandik?.acilis = a }
                     case .failure(let h):
                         sandik = nil
                         hatalar[istek.paket.id] = h
@@ -96,7 +96,7 @@ struct SKPaketlerKoku: View {
                 SKSandik(paketAdi: s.istek.paket.name,
                          acilis: s.acilis,
                          odenen: odenenMetni(s)) {
-                    RDLMotion.akici(.state) { sandik = nil }
+                    RDLMotion.akici(RDLMotion.state) { sandik = nil }
                 }
                 .transition(.opacity)
             }
@@ -289,7 +289,7 @@ struct SKPaketlerKoku: View {
             }
             satirlar.append(fiyat)
         }
-        satirlar.append(AppLocale.t("cosmetic.balance", value: "Balance") + ": " + bakiye(i.para))
+        satirlar.append(AppLocale.t("sk.paket.bakiye", value: "Balance") + ": " + bakiye(i.para))
         satirlar.append(AppLocale.t("sk.paket.onay.geriAlim",
                                     value: "You can sell the item back for 85% right after opening."))
         return satirlar.joined(separator: "\n")
@@ -311,7 +311,7 @@ struct SKPaketlerKoku: View {
     }
 
     private var bakiyeMetni: String {
-        AppLocale.t("cosmetic.balance", value: "Balance") + ": " + bakiye(.gold)
+        AppLocale.t("sk.paket.bakiye", value: "Balance") + ": " + bakiye(.gold)
             + (servis.bakiye?.deger(.h2o) != nil ? " · " + bakiye(.h2o) : "")
     }
 
