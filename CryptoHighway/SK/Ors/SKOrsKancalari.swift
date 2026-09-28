@@ -31,10 +31,7 @@
 
 import SwiftUI
 
-// MÜHÜR 2026-09-28 — `SKOrsSeciciKancasi` · `SKOrsGovdeKancasi` · `SKOrsKartlarKancasi`
-// çağıranı `QuantumForgeView.swift` K1–K3 kancalarıdır; o dosya E-1'in
-// (M2-MIMARI-NOTU §8.3), kanca commit'i E-1 DURUM'da "QuantumForge geçti"
-// yazınca atılır. O ana dek bu üç görünüm kasıtlı olarak çağrısızdır.
+// Çağıran: `QuantumForgeView.swift` K1–K4 (M2 I3a-4, E-1 `sk-tema` @ 50727822 üstüne).
 
 /// Kancaların ortak okuması: servis hazır mı, seçilen kimlik hangi nesne.
 @MainActor

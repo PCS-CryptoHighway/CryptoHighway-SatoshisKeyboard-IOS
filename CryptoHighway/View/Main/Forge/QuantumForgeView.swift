@@ -25,6 +25,7 @@ struct QuantumForgeView: View {
     @State private var stageItem: UserItem? = nil
     /// DI tören girişi — altar tek-atış reveal bayrağı (repeatForever YOK).
     @State private var didRevealEntry = false
+    @State private var skSecili: String?   // M2 I3-a K4 — SK klavye motoru seçimi (SK/Ors/SKOrsKancalari.swift)
 
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
     private static var accent: Color { Color.brandCyan }
@@ -143,6 +144,7 @@ struct QuantumForgeView: View {
 
                             // Item Selection / Preview — mevcut sub-section'lar bgEnd
                             // card pattern'i içine taşınır.
+                            if let sk = SKOrsKancaDurumu.nesne(skSecili) { SKOrsGovdeKancasi(nesne: sk) } else   // M2 I3-a K2
                             if let item = vm.selectedItem, let preview = vm.preview {
                                 targetItemSection(item: item, preview: preview)
                                 if vm.isAtMaxLevel {
@@ -164,6 +166,7 @@ struct QuantumForgeView: View {
                             } else {
                                 emptyState
                             }
+                            SKOrsKartlarKancasi().yukleyerek()   // M2 I3-a K3 — merdiven · FAIRNESS · log (SK eşyası yoksa boş)
 
                             // ═══ PARA BEYANI — YÜZEYİN KENDİSİNDE (2026-08-22) ═══
                             //
@@ -308,6 +311,8 @@ struct QuantumForgeView: View {
         }
         #endif
         .pageTitle(AppLocale.t("page.quantumForge"))
+        .onChange(of: skSecili) { _, y in if y != nil { vm.selectedItem = nil; showItemPicker = false } }   // M2 I3-a K4
+        .onChange(of: vm.selectedItem?.id) { _, y in if y != nil { skSecili = nil } }                       // M2 I3-a K4
         .sheet(isPresented: $showItemPicker) {
             itemPickerSheet
                 .presentationDetents([.medium, .large])
@@ -1209,6 +1214,7 @@ struct QuantumForgeView: View {
                 }
             } else {
                 ScrollView(showsIndicators: false) {
+                    SKOrsSeciciKancasi(secili: $skSecili)   // M2 I3-a K1 — SK klavye/Master satırları CH listesinin üstünde
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(vm.refinableItems) { item in
                             Button {
