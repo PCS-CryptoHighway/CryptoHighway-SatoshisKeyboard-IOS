@@ -66,20 +66,27 @@ struct SKPazarKarti: View {
             hapticFeedback(style: .light)
             sec()
         } label: {
-            SKTerminalBeslemeOkuyucu(sembol: sembol) { d, tik, _ in
+            SKTerminalBeslemeOkuyucu(sembol: sembol) { d, tik, yasMs in
+                // E2E 09-28 C2: OFFLINE'da başlık "son görülen $X · N s" derken kart "—"
+                // diyordu — iki yüzey iki dil. Kart da aynı yasayı konuşur (§4.5): son
+                // görülen fiyat SOLUK durur, adın yerine "son görülen · N s"; tik hiç
+                // gelmediyse "—" (uydurma yok).
+                let sonGorulen = d == .cevrimdisi && tik != nil && yasMs != nil
                 HStack(alignment: .center, spacing: normalize(8)) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: sembol)
                             .rdlYazi(.kartBasligi)
                             .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlMetin)
                             .skTekSatir()
-                        Text(verbatim: ad)
+                        Text(sonGorulen ? AppLocale.t("sk.terminal.sonGorulenKisa", (yasMs ?? 0) / 1000)
+                                        : ad)
                             .rdlYazi(.etiket)
-                            .foregroundStyle(Color.rdlSoluk)
+                            .foregroundStyle(Color.rdlSoluk)   // etiket rolü soluk (sk_etiket_rengi E1); OFFLINE rengini rozet taşır
+                            .monospacedDigit()
                             .skTekSatir()
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: d == .canli ? SKSanalDolar.metin(tik?.price ?? .nan) : "—")
+                    Text(verbatim: d == .canli || sonGorulen ? SKSanalDolar.metin(tik?.price ?? .nan) : "—")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(d == .canli ? Color.rdlVeri : Color.rdlSoluk)

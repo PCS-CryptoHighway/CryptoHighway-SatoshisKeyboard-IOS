@@ -42,6 +42,7 @@ import SwiftUI
 struct SKPozisyonPaneli: View {
     let mod: SKMod
     var servis = SKTerminalServisi.ortak
+    @EnvironmentObject private var userVM: UserViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
@@ -72,6 +73,12 @@ struct SKPozisyonPaneli: View {
         .padding(RDLOlcu.yogunKartIcBosluk)
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+        // E2E 09-28 C11: kapanış hangi yoldan gelirse gelsin (manuel · gözcü WS ·
+        // 409 → kayıttan) ödeme ve gold değişti — çubuk ve klavye yuvası tek yerden tazelenir.
+        .onChange(of: servis.sonKarne?.id) { _, yeni in
+            guard yeni != nil else { return }
+            userVM.refreshAfterAction()
+        }
     }
 }
 
@@ -258,8 +265,25 @@ struct SKPozisyonKarti: View {
         }
     }
 
+    /// E2E 09-28 C8: TR "EMİRLERİ GÜNCELLE" + KAPAT bir satıra sığmayınca KAPAT sağ
+    /// kenardan taşıyor, iki ⓘ ortada başıboş kalıyordu. Her ⓘ kendi tuşunun
+    /// yanında (ⓘ ait olduğu öğenin yerinde kalır, §0.3); sığmazsa iki satır.
     private func eylemler(_ d: SKBeslemeDurumu, kurulu: Bool) -> some View {
-        HStack(spacing: normalize(8)) {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: normalize(8)) {
+                guncelleTusu
+                Spacer(minLength: normalize(8))
+                kapatTusu(d, kurulu: kurulu)
+            }
+            VStack(alignment: .leading, spacing: normalize(8)) {
+                guncelleTusu
+                kapatTusu(d, kurulu: kurulu)
+            }
+        }
+    }
+
+    private var guncelleTusu: some View {
+        HStack(spacing: normalize(4)) {
             SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.poz.guncelle", value: "UPDATE ORDERS"),
                           bicim: .birincil, boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
                 tetikleriUygula()
@@ -267,9 +291,11 @@ struct SKPozisyonKarti: View {
             .fixedSize(horizontal: true, vertical: false)
             SKBilgiDugmesi(kimlik: "terminal.orders")
                 .frame(height: RDLOlcu.bilgiCapi)
-            Spacer(minLength: 0)
-            SKBilgiDugmesi(kimlik: "terminal.close")
-                .frame(height: RDLOlcu.bilgiCapi)
+        }
+    }
+
+    private func kapatTusu(_ d: SKBeslemeDurumu, kurulu: Bool) -> some View {
+        HStack(spacing: normalize(4)) {
             SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.poz.kapat", value: "CLOSE"),
                           renk: .rdlAmber, bicim: .tus(golge: 5), boy: .esnek(asgariYukseklik: 44),
                           acik: d == .canli && !mesgul, secili: kurulu) {
@@ -278,6 +304,8 @@ struct SKPozisyonKarti: View {
             .fixedSize(horizontal: true, vertical: false)
             .onGeometryChange(for: CGPoint.self) { CGPoint(x: $0.frame(in: .global).midX, y: $0.frame(in: .global).midY) }
                 action: { tusMerkezi = $0 }
+            SKBilgiDugmesi(kimlik: "terminal.close")
+                .frame(height: RDLOlcu.bilgiCapi)
         }
     }
 
@@ -320,11 +348,9 @@ struct SKPozisyonKarti: View {
                 let k = try await servis.kapat(pozisyon.id, clientKey: UUID().uuidString)
                 servis.karneGoster(k)
                 SKSesCalar.ortak.cal(k.pnlNetUsd < 0 ? .hiss : .chime, kazanc: 0.5)
-                userVM.refreshAfterAction()
             } catch let h as SKTerminalHatasi where h == .durumDegisti {
                 // Gözcü önce kapattı: aynı kayıt kayıttan (§4.2 close satırı).
                 await servis.karneyiKayittanAl(pozisyon.id)
-                userVM.refreshAfterAction()
             } catch {
                 satir = SKTerminalHatasi.sinifla(error)
             }

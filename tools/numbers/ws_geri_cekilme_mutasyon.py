@@ -24,6 +24,10 @@ GUARD = BURASI / "ws_geri_cekilme_guard.py"
 KOK = BURASI.parents[1]
 POLITIKA = KOK / "CryptoHighway/Service/RealTime/WSGeriCekilme.swift"
 SERVIS = KOK / "CryptoHighway/Service/RealTime/RealTimeService.swift"
+TERMINAL = KOK / "CryptoHighway/SK/Terminal/SKTerminalServisi.swift"
+EMIR = KOK / "CryptoHighway/SK/Terminal/SKEmirPaneli.swift"
+HEDEFLER = {"politika": (POLITIKA, "--politika"), "servis": (SERVIS, "--servis"),
+            "terminal": (TERMINAL, "--terminal"), "emir": (EMIR, "--emir")}
 
 # (ad, hedef, eski, yeni, beklenen kırmızı işaret, anlam)
 MUTASYONLAR = [
@@ -41,12 +45,17 @@ MUTASYONLAR = [
     ("M6", "servis", "return WSGeriCekilme.gecikme(deneme: reconnectAttempt, tavan: config.maxReconnectDelay)",
      "return min(config.maxReconnectDelay, pow(2, Double(reconnectAttempt - 1)))", "W2",
      "ikinci formül — nöbetin ölçtüğü politika serviste koşmaz"),
+    ("M7", "terminal", "                    guard let self, self.acik != true else { return }\n                    Task { await self.yenile() }",
+     "                    guard let self, self.acik != true else { return }", "W5",
+     "soket bağlanınca servis yeniden yüklenmez → kotasyon '—' kalır (06:04 ölçümü)"),
+    ("M8", "emir", '.task(id: "\\(durum.kotasyonAnahtari)|\\(servis.acik == true)")', '.task(id: durum.kotasyonAnahtari)',
+     "W6", "servis açılınca yazılı teminat kotasyon almaz"),
 ]
 KONTROL = ("K1", "politika", "//  M1-D onarım A1", "//  M1-D onarım A1 [kontrol]", None, "yorum — YEŞİL kalmalı")
 
 
 def kos(ad, hedef, eski, yeni):
-    kaynak = POLITIKA if hedef == "politika" else SERVIS
+    kaynak, bayrak = HEDEFLER[hedef]
     metin = kaynak.read_text(encoding="utf-8")
     yeni_metin = metin.replace(eski, yeni, 1)
     if yeni_metin == metin:
@@ -54,13 +63,12 @@ def kos(ad, hedef, eski, yeni):
     with tempfile.TemporaryDirectory(prefix="sk-ws-golge-") as d:
         golge = Path(d) / kaynak.name
         golge.write_text(yeni_metin, encoding="utf-8")
-        arg = ["--politika", str(golge)] if hedef == "politika" else ["--servis", str(golge)]
-        r = subprocess.run(["python3", str(GUARD), *arg], capture_output=True, text=True, timeout=600)
+        r = subprocess.run(["python3", str(GUARD), bayrak, str(golge)], capture_output=True, text=True, timeout=600)
     return r.returncode, r.stdout
 
 
 def main() -> int:
-    once = (POLITIKA.read_bytes(), SERVIS.read_bytes())
+    once = tuple(p.read_bytes() for p, _ in HEDEFLER.values())
     basarisiz = 0
     for ad, hedef, eski, yeni, isaret, anlam in [KONTROL, *MUTASYONLAR]:
         kod, cikti = kos(ad, hedef, eski, yeni)
@@ -71,7 +79,7 @@ def main() -> int:
         basarisiz += 0 if iyi else 1
         satir = next((l.strip() for l in cikti.splitlines() if isaret and f"✕ {isaret}" in l), cikti.strip().splitlines()[0] if cikti.strip() else cikti)
         print(f"{'✓' if iyi else '✕'} {ad} ({anlam}) → çıkış {kod} · {satir[:160]}")
-    if (POLITIKA.read_bytes(), SERVIS.read_bytes()) != once:
+    if tuple(p.read_bytes() for p, _ in HEDEFLER.values()) != once:
         print("🔴 CANLI AĞAÇ DEĞİŞTİ — koşucu kusurlu")
         return 1
     print(f"{'✅' if basarisiz == 0 else '🔴'} WS GERİ ÇEKİLME MUTASYONU: {len(MUTASYONLAR)} mutasyon + 1 kontrol, {basarisiz} başarısız · canlı ağaç aynı")

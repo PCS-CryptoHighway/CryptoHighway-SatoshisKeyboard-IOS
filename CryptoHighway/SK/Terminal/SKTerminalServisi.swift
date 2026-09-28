@@ -401,6 +401,21 @@ final class SKTerminalServisi {
                 MainActor.assumeIsolated { self?.wsKapanis(veri) }
             }
             .store(in: &abonelik)
+        // A1'in ikinci yarısı (onarım 09-28, canlı ölçüldü): sunucu döndüğünde soket
+        // bağlanıyor ama terminal uçları ilk yüklemede düştüyse (`acik == false`,
+        // "Henüz canlı kaynak yok") servis KAPALI kalıyordu — kotasyon "—", LONG sönük.
+        // Soket her bağlandığında kapalı servis yeniden yüklenir (açıksa dokunulmaz).
+        RealTimeCenter.shared.service.statePublisher
+            .removeDuplicates()
+            .filter { $0 == .connected }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.acik != true else { return }
+                    Task { await self.yenile() }
+                }
+            }
+            .store(in: &abonelik)
         #if DEBUG
         kareProbunuKur()
         #endif
@@ -428,9 +443,14 @@ final class SKTerminalServisi {
             async let tr: SKIslemSayfasiDTO = istek(Endpoint(path: "/sk/terminal/trades", method: .GET,
                                                              queryItems: [URLQueryItem(name: "limit", value: "12")]),
                                                     govde: Optional<EmptyRequestBody>.none)
-            async let k: SKImzaAnahtariDTO = istek(Endpoint(path: "/sk/terminal/signing-key", method: .GET),
-                                                   govde: Optional<EmptyRequestBody>.none)
-            let (pz, pl, ts, ka) = try await (p, poz, tr, k)
+            // İmza anahtarı İSTEĞE BAĞLI (K4: anahtarsız sunucuda kapanış olur, imza
+            // null; onarım 09-28 06:07 ölçümü: `signing-key` 503 iken dört istek tek
+            // pakette düşüyor, terminal "Henüz canlı kaynak yok" ile KAPALI kalıyordu).
+            // Anahtar yoksa Verify çizilmez ("unsigned"); terminal açılır.
+            async let k: SKImzaAnahtariDTO? = try? istek(Endpoint(path: "/sk/terminal/signing-key", method: .GET),
+                                                         govde: Optional<EmptyRequestBody>.none)
+            let (pz, pl, ts) = try await (p, poz, tr)
+            let ka = await k
             pazarlar = pz
             acikPozisyonlar = pl.open
             islemler = ts.items

@@ -82,6 +82,9 @@ extension SKSanalDolar {
         let f = NumberFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.numberStyle = .decimal
+        // E2E 09-28 C8: `en_US_POSIX` gruplamayı KAPALI doğurur ("$84409.83");
+        // `metin` gibi açıkça açılır — kart ↔ kotasyon aynı biçim.
+        f.usesGroupingSeparator = true
         f.groupingSeparator = ","
         f.decimalSeparator = "."
         let b = fiyatBasamagi(fiyat)

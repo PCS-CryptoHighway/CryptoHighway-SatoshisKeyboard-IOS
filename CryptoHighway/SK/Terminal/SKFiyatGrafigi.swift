@@ -34,6 +34,12 @@ struct SKFiyatGrafigi: View {
     @State private var gorunur = false
     @State private var yuklemeNotu: SKTerminalHatasi?
     @State private var yukluSembol = ""
+    /// E2E 09-28 C5: ilk `GET /market/chart` düşünce (açılış yarışı: oturum/HTTP
+    /// henüz hazır değil) grafik boş kalıyor, yalnız kaydırıp geri gelince
+    /// (`onAppear`) doluyordu. Düşen yükleme görünürken geri çekilmeyle yeniden
+    /// denenir; soket bağlanınca boş grafik yeniden ister.
+    @State private var denemeSayaci = 0
+    static let yenidenDenemeSn: [Double] = [2, 4, 8, 15, 30]
 
     /// Canlı tikin grafiğe iniş kadansı (not §6: ≤ 4 Hz).
     static let tikAraligi: TimeInterval = 0.25
@@ -50,9 +56,21 @@ struct SKFiyatGrafigi: View {
         }
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
-        .task(id: "\(sembol)|\(gorunur)") {
+        .task(id: "\(sembol)|\(gorunur)|\(denemeSayaci)") {
             guard gorunur else { return }
             await yukle()
+            // C5: düştüyse bekleyip yeniden dene (görünürken; task id değişince eskisi düşer).
+            guard mumlar.isEmpty, yuklemeNotu != nil, yuklemeNotu != .hesapGerekli else { return }
+            let bekle = Self.yenidenDenemeSn[min(denemeSayaci, Self.yenidenDenemeSn.count - 1)]
+            try? await Task.sleep(for: .seconds(bekle))
+            guard !Task.isCancelled, gorunur else { return }
+            denemeSayaci += 1
+        }
+        .onReceive(RealTimeCenter.shared.service.statePublisher
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)) { s in
+            // C5: sunucu döndü — boş grafik hemen yeniden ister (geri çekilmeyi beklemez).
+            if s == .connected, gorunur, mumlar.isEmpty { denemeSayaci += 1 }
         }
         .onReceive(RealTimeCenter.shared.service.marketPriceUpdates
             .throttle(for: .seconds(Self.tikAraligi), scheduler: DispatchQueue.main, latest: true)) { fiyatlar in

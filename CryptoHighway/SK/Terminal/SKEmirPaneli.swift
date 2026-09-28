@@ -43,6 +43,10 @@ struct SKEmirPaneli: View {
 
     /// Sunucu kotasyonu için bekleme (yazarken her tuşta istek atılmaz).
     static let kotasyonGecikmesiMs = 400
+    /// E2E 09-28 C6: "Entry (est.)" bayatlamasın — fiyat tazelik yasasıyla aynı
+    /// kadansta (`SKTerminalTazelik.tazeMs`) sunucudan yeniden istenir; hata
+    /// dönerse döngü durur (409 Ranked kapalı her 5 s'de vurmasın).
+    static let kotasyonTazelemeMs = SKTerminalTazelik.tazeMs
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
@@ -60,7 +64,8 @@ struct SKEmirPaneli: View {
         .padding(RDLOlcu.yogunKartIcBosluk)
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
-        .task(id: durum.kotasyonAnahtari) { await kotasyonIste() }
+        // Servis kapalıyken (sunucu yoktu) yazılan teminat, servis açılınca kotasyon alsın.
+        .task(id: "\(durum.kotasyonAnahtari)|\(servis.acik == true)") { await kotasyonIste() }
     }
 
     // ── Başlık ───────────────────────────────────────────────────────────
@@ -160,16 +165,19 @@ struct SKEmirPaneli: View {
         let anahtar = durum.kotasyonAnahtari
         guard servis.acik == true, let m = durum.marj, m > 0 else { durum.kotasyonDustu(); return }
         try? await Task.sleep(for: .milliseconds(Self.kotasyonGecikmesiMs))
-        guard !Task.isCancelled else { return }
-        do {
-            let k = try await servis.kotasyon(SKKotasyonIstegi(marketId: durum.sembol, side: SKYon.long.rawValue,
-                                                                margin: m, mode: mod.rawValue))
-            guard !Task.isCancelled else { return }
-            durum.kotasyonGeldi(k, anahtar: anahtar)
-            durum.durum(nil)
-        } catch {
-            durum.kotasyonDustu()
-            durum.hataGoster(error)
+        while !Task.isCancelled {
+            do {
+                let k = try await servis.kotasyon(SKKotasyonIstegi(marketId: durum.sembol, side: SKYon.long.rawValue,
+                                                                    margin: m, mode: mod.rawValue))
+                guard !Task.isCancelled else { return }
+                durum.kotasyonGeldi(k, anahtar: anahtar)
+                durum.durum(nil)
+            } catch {
+                durum.kotasyonDustu()
+                durum.hataGoster(error)
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(Self.kotasyonTazelemeMs))
         }
     }
 
@@ -188,6 +196,11 @@ struct SKEmirPaneli: View {
             do {
                 _ = try await servis.ac(istek)
                 SKSesCalar.ortak.cal(.chime, kazanc: 0.5)
+                // E2E 09-28 C7: tetikler artık pozisyon kartında yaşar; formda kalırsa
+                // bir sonraki açılış kaymış fiyatla 422 yer. Teminat kalır.
+                durum.tpMetni = ""; durum.slMetni = ""; durum.trailMetni = ""
+                // C11: teminat + gold değişti — çubuk ve klavye yuvası aynı anda tazelensin.
+                userVM.refreshAfterAction()
             } catch {
                 durum.hataGoster(error)
             }

@@ -4222,6 +4222,7 @@
 "sk.rozet.sanal" = "VIRTUAL $";
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 MIN";
 "sk.terminal.sonGorulen" = "last seen %@ · %d s";
+"sk.terminal.sonGorulenKisa" = "last seen · %d s";
 "sk.terminal.baglaniyor" = "Connecting to live prices · up to 8 s";
 "sk.terminal.kapali" = "The terminal is not open on this server yet.";
 "sk.terminal.hata.fiyat" = "Feed offline · nothing opened";

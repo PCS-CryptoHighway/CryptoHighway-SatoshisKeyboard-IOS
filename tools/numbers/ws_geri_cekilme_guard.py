@@ -18,6 +18,11 @@ Açık pozisyonlu oyuncu CLOSE'a basamıyor, gözcünün kapanışını görmüy
      merkez tavanı `WSGeriCekilme.tavan`.
   W3 ÖN PLAN — servis `willEnterForegroundNotification` dinler; `onPlanaGeldi`
      gövdesi `connectInternal()`den ÖNCE `reconnectAttempt = 0` yazar.
+  W5 SERVİS DE DÖNER — `SKTerminalServisi` soket `.connected` olunca kapalı
+     servisi (`acik != true`) `yenile()` ile yeniden yükler (canlı ölçüldü 09-28
+     06:04: soket bağlandı, kotasyon "—" kaldı — "Henüz canlı kaynak yok").
+  W6 KOTASYON UYANIR — `SKEmirPaneli` kotasyon görevinin kimliği `servis.acik`i
+     taşır; servis açılınca yazılı teminat kotasyon alır.
   W4 GERÇEK ZAMAN — `WSGeriCekilme.swift` + `ws_geri_cekilme_probe.swift` swiftc
      ile derlenir ve KOŞAR (≥ 11 iddia, 0 düşen): tavan 30–60 s, sınır yok,
      kesinti 31/60/120/600/3600 s → dönüşten sonra CANLI ≤ tavan + 5 s; kontrol:
@@ -42,6 +47,8 @@ KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
 POLITIKA = KAYNAK / "Service/RealTime/WSGeriCekilme.swift"
 SERVIS = KAYNAK / "Service/RealTime/RealTimeService.swift"
+TERMINAL_SERVISI = KAYNAK / "SK/Terminal/SKTerminalServisi.swift"
+EMIR_PANELI = KAYNAK / "SK/Terminal/SKEmirPaneli.swift"
 PROBE = Path(__file__).resolve().parent / "ws_geri_cekilme_probe.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
@@ -80,8 +87,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--politika", type=Path, default=POLITIKA)
     ap.add_argument("--servis", type=Path, default=SERVIS)
+    ap.add_argument("--terminal", type=Path, default=TERMINAL_SERVISI)
+    ap.add_argument("--emir", type=Path, default=EMIR_PANELI)
     a = ap.parse_args()
-    for p in (a.politika, a.servis, PROBE):
+    for p in (a.politika, a.servis, a.terminal, a.emir, PROBE):
         if not p.is_file():
             print(f"🔴 ÖLÇÜLEMEDİ: {p} yok")
             return 2
@@ -105,6 +114,15 @@ def main() -> int:
     if not g or "reconnectAttempt = 0" not in g or "connectInternal()" not in g \
             or g.find("reconnectAttempt = 0") > g.find("connectInternal()"):
         kirmizi.append("W3 ÖN PLANDA SAYAÇ: `onPlanaGeldi` `connectInternal()`den önce `reconnectAttempt = 0` yazmıyor")
+    ts = yorumsuz(a.terminal.read_text(encoding="utf-8"))
+    init = govde(ts, "private init()")
+    if not init or ".filter { $0 == .connected }" not in init or "yenile()" not in init \
+            or "self.acik != true" not in init:
+        kirmizi.append("W5 SERVİS DÖNMÜYOR: `SKTerminalServisi.init` soket `.connected` olunca kapalı servisi `yenile()` etmiyor")
+    em = yorumsuz(a.emir.read_text(encoding="utf-8"))
+    m = re.search(r'\.task\(id: "([^"]*)"\) \{ await kotasyonIste\(\) \}', em)
+    if not m or "servis.acik" not in m.group(1) or "durum.kotasyonAnahtari" not in m.group(1):
+        kirmizi.append("W6 KOTASYON UYANMIYOR: `SKEmirPaneli` kotasyon görevinin kimliğinde `servis.acik` yok")
     ok, fikstur = fikstur_kos(a.politika)
     if not ok:
         kirmizi.append(f"W4 GERÇEK ZAMAN: {fikstur}")
@@ -113,7 +131,7 @@ def main() -> int:
         for k in kirmizi:
             print(f"   ✕ {k}")
         return 1
-    print(f"✅ WS GERİ ÇEKİLME: {fikstur} · sınır yok · tek formül · ön planda sayaç sıfır + hemen dene")
+    print(f"✅ WS GERİ ÇEKİLME: {fikstur} · sınır yok · tek formül · ön planda sayaç sıfır + hemen dene · servis ve kotasyon soketle döner")
     return 0
 
 

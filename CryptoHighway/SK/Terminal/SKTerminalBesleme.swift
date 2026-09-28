@@ -22,6 +22,7 @@
 //
 
 import Combine
+import OSLog
 import QuartzCore
 import SwiftUI
 
@@ -82,6 +83,11 @@ final class SKTerminalBeslemeSaati {
         sonTik[Self.temizle(sembol)].map { Int(((simdi - $0) * 1000).rounded()) }
     }
 
+    /// WS'ten bu sembol için gelen SON fiyat (C4 ölçümü; `PriceStore`dan bağımsız).
+    func sonFiyat(_ sembol: String) -> Double? {
+        gecmis[Self.temizle(sembol)]?.last?.fiyat
+    }
+
     /// Son 5 dk hareketi (`SKAjan.hareketPct`); pencere ≥ 60 s dolmadan `nil`.
     func hareketPct(_ sembol: String) -> Double? {
         SKAjan.hareketPct(gecmis: gecmis[Self.temizle(sembol)] ?? [],
@@ -128,6 +134,12 @@ struct SKTerminalBeslemeOkuyucu<Icerik: View>: View {
         TimelineView(.periodic(from: .now, by: Double(SKTerminalTazelik.denetimMs) / 1000)) { _ in
             let temiz = SKTerminalBeslemeSaati.temizle(sembol)
             let tik = fiyatlar.tickers[temiz] ?? fiyatlar.tickers[temiz + "USDT"]
+            #if DEBUG
+            let _ = SKBeslemeSapmaOlcumu.olc(sembol: temiz, gosterilen: tik?.price,
+                                     ciplak: fiyatlar.tickers[temiz]?.price,
+                                     usdt: fiyatlar.tickers[temiz + "USDT"]?.price,
+                                     wsSon: SKTerminalBeslemeSaati.ortak.sonFiyat(temiz))
+            #endif
             let simdi = CACurrentMediaTime()
             let yas = SKTerminalBeslemeSaati.ortak.yasMs(temiz, simdi: simdi)
             let durum = SKTerminalBesleme.durum(
@@ -141,3 +153,33 @@ struct SKTerminalBeslemeOkuyucu<Icerik: View>: View {
             .receive(on: DispatchQueue.main)) { soket = $0 }
     }
 }
+
+#if DEBUG
+/// E2E 09-28 **C4 — yalnız ölçüm, düzeltme yok.** Denetimde kart bir kez $84,304.00
+/// gösterdi; sunucu tikleri o aralıkta 84.390'ın altına inmemişti. Yeniden
+/// üretilemedi. Bu ölçüm, kartın okuduğu `PriceStore` fiyatı ile bu dosyanın
+/// WS'ten kaydettiği son tik arasındaki sapmayı (> 2 bps) ve iki anahtarın
+/// (`BTC` · `BTCUSDT`) ayrı fiyat taşıyıp taşımadığını `os_log`a yazar:
+/// `log show --predicate 'subsystem == "sk.terminal"'`. Aynı sapma bir kez yazılır.
+@MainActor
+enum SKBeslemeSapmaOlcumu {
+    private static let gunluk = Logger(subsystem: "sk.terminal", category: "besleme")
+    private static var yazilan: Set<String> = []
+    static let esikBps = 2.0
+
+    static func olc(sembol: String, gosterilen: Double?, ciplak: Double?, usdt: Double?, wsSon: Double?) {
+        guard let g = gosterilen, g > 0 else { return }
+        var notlar: [String] = []
+        if let w = wsSon, w > 0, abs(g - w) / w * 10_000 > esikBps {
+            notlar.append("gosterilen=\(g) wsSon=\(w) sapmaBps=\(String(format: "%.1f", abs(g - w) / w * 10_000))")
+        }
+        if let c = ciplak, let u = usdt, c != u {
+            notlar.append("ikiAnahtar ciplak=\(c) usdt=\(u)")
+        }
+        guard !notlar.isEmpty else { return }
+        let anahtar = sembol + "|" + notlar.joined(separator: ";")
+        guard yazilan.insert(anahtar).inserted else { return }
+        gunluk.notice("C4 SAPMA \(sembol, privacy: .public) \(notlar.joined(separator: " · "), privacy: .public)")
+    }
+}
+#endif

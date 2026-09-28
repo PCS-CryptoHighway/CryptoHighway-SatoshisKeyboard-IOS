@@ -38,7 +38,9 @@ import SwiftUI
 
 struct SKUstBarOzeti: Equatable {
     var avatarUrl: String = ""
-    /// Sanal $ (P1X). Okunamıyorsa `-`.
+    /// Sanal $ — h.34: 100 P1X = 1 $, P1X adı görünmez; terminalle AYNI biçim
+    /// (`SKSanalDolar.metin`, E2E 09-28 C3: çubuk "3,000" ↔ form $30 karışıklığı).
+    /// Okunamıyorsa `-`.
     var para: String = "-"
     var gold: String = "-"
     /// H2O — kaynağı M2'de doğar (plan §0.3 "H2O IAP").
@@ -104,7 +106,7 @@ struct SKUstBarKoprusu: ViewModifier {
         let p = signalVM.signalProgress
         let ozet = SKUstBarOzeti(
             avatarUrl: authVM.user?.avatarUrl ?? "",
-            para: userVM.wallet.map { TrueScale.exactAmount($0.p1xBalance) } ?? "-",
+            para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100) } ?? "-",
             gold: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
             h2o: "-",
             seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,
