@@ -55,12 +55,12 @@ struct StanceChamberView: View {
                         }
 
                         Text(focused.styleSignature)
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .rdlYazi(.satir)
 
                         Text(focused.doctrine)
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(40))
                             .padding(.top, normalizeHeight(2))
@@ -127,11 +127,11 @@ struct StanceChamberView: View {
             // Kilit sahiplikten — satış dili YOK, yol tarifi VAR.
             VStack(spacing: 2) {
                 Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     .rdlYazi(.satir)
                 Text(String(format: AppLocale.t("identity.piecesHeld"), focused.ownedCount(items: userVM.userItems), line.codes.count))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(48))
             }
@@ -150,21 +150,21 @@ struct StanceChamberView: View {
             focused = stance
         } label: {
             VStack(spacing: normalizeHeight(6)) {
-                FighterGlyph(accent: unlocked ? stance.accent : Color.colorTextDark.opacity(0.2))
+                FighterGlyph(accent: unlocked ? stance.accent : Color.rdlMetin.opacity(0.2))
                     .frame(width: normalize(26), height: normalize(40))
                     .opacity(unlocked ? 1 : 0.55)
 
                 Text(stance.title)
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(
-                        isFocused ? stance.accent : .colorTextDark.opacity(unlocked ? 0.55 : 0.3)
+                        isFocused ? stance.accent : Color.rdlMetin.opacity(unlocked ? 0.55 : 0.3)
                     )
                     .tracking(1)
 
                 if !unlocked {
                     Image(systemName: "lock.fill")
                         .font(.system(size: normalize(7), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.25))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.25))
                 }
             }
             .frame(maxWidth: .infinity)
@@ -175,7 +175,7 @@ struct StanceChamberView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(
-                                isFocused ? stance.accent.opacity(0.5) : Color.colorTextDark.opacity(0.06),
+                                isFocused ? stance.accent.opacity(0.5) : Color.rdlMetin.opacity(0.06),
                                 lineWidth: 1
                             )
                     )

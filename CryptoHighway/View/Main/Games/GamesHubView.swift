@@ -36,11 +36,11 @@ struct GamesHubView: View {
                         // Vitrin girişi — modüllerin tek cümlelik felsefesi.
                         VStack(spacing: normalizeHeight(4)) {
                             Text(AppLocale.t("games.hub.title"))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                                 .rdlYazi(.bolum)
                             Text(AppLocale.t("games.hub.subtitle"))
                                 .font(.inter(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         }
                         .padding(.top, normalizeHeight(16))
                         .padding(.bottom, normalizeHeight(6))
@@ -107,11 +107,11 @@ struct GamesHubView: View {
                 }
                 Text("MINERIFT")
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(AppLocale.t("rift.subtitle"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 4) {
                     Spacer()
@@ -152,11 +152,11 @@ struct GamesHubView: View {
                 }
                 Text("CLASH")
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(AppLocale.t("clash.lobby.subtitle"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 4) {
                     Spacer()
@@ -198,12 +198,12 @@ struct GamesHubView: View {
 
                 Text("DŌJŌ")
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
 
                 Text(AppLocale.t("gamesHub.sub"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: normalizeWidth(8)) {
@@ -215,7 +215,7 @@ struct GamesHubView: View {
                         Text(used > 0
                              ? String(format: AppLocale.t("games.bouts.used"), "\(used)", "\(daily.fullSlots)")
                              : String(format: AppLocale.t("games.bouts.allOpen"), "\(daily.fullSlots)"))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .rdlYazi(.satir)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -249,23 +249,23 @@ struct GamesHubView: View {
         HStack(spacing: normalizeWidth(12)) {
             Image(systemName: icon)
                 .font(.system(size: normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.25))
+                .foregroundStyle(Color.rdlMetin.opacity(0.25))
                 .frame(width: normalize(36), height: normalize(36))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.35))
                     .tracking(2)
                 Text(subtitle)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.25))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.25))
             }
 
             Spacer()
 
             Text(AppLocale.t("games.hub.inForging"))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 .rdlYazi(.satir)
         }
         .padding(normalize(12))

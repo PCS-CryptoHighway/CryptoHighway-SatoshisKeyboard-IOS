@@ -118,7 +118,7 @@ struct LFAPairSelectCard: View {
                     HStack(spacing: 0) {
                         Text(mode.title)
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         Image("CaretRight")
                             .resizable()
@@ -251,7 +251,7 @@ struct LFAModeSelectSheet: View {
             HStack {
                 Text(AppLocale.t("lfa.pair.selectMode"))
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Spacer()
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -292,7 +292,7 @@ struct LFAModeSelectSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(mode.title)
                                     .font(.inter(normalize(14), weight: .bold))
-                                    .foregroundStyle(currentMode == mode ? accent : .colorTextDark)
+                                    .foregroundStyle(currentMode == mode ? accent : Color.rdlMetin)
 
                                 Text(mode.subtitle)
                                     .font(.inter(normalize(12), weight: .medium))

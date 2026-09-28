@@ -190,7 +190,7 @@ struct LFATutorialView: View {
                 HStack {
                     Text(AppLocale.t("How to Play"))
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     Spacer()
                     // his:[YOK]
                     Button {
@@ -198,7 +198,7 @@ struct LFATutorialView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(24)))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -314,11 +314,11 @@ struct LFATutorialView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
                         .font(.inter(normalize(13), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                     Text(AppLocale.t(entry.subtitle))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -365,10 +365,10 @@ struct LFATutorialView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t("Combo Ladder"))
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t("Ten rungs. The chip in the chamber shows yours."))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
             }
 
             VStack(spacing: normalizeHeight(4)) {
@@ -379,7 +379,7 @@ struct LFATutorialView: View {
                     HStack(spacing: normalizeWidth(8)) {
                         Text(tier.rung)
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .frame(width: normalizeWidth(34), alignment: .leading)
                         Text(tier.label)
                             .foregroundStyle(tier.glow.opacity(0.9))
@@ -396,7 +396,7 @@ struct LFATutorialView: View {
                         Spacer()
                         Text(tier.range)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         // ✓ sütunu sabit genişlik: tırmanılmamış satırda boş
                         // kalır, aralık sütununun hizası bozulmaz.
                         if climbed {
@@ -434,10 +434,10 @@ struct LFATutorialView: View {
                 // here was typed…"); TR karşılıkları Localizable'da lock-step.
                 Text(AppLocale.t(section.title))
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t(section.subtitle))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
             }
 
             ForEach(section.items, id: \.title) { item in
@@ -463,10 +463,10 @@ struct LFATutorialView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t(item.title))
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t(item.description))
                     .font(.inter(normalize(13), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.65))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

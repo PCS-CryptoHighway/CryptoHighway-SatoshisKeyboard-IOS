@@ -209,7 +209,7 @@ struct VIPStatusView: View {
                 .foregroundStyle(Color.black.opacity(0.55))
                 .offset(y: 1)
             Text(text)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
         .font(.inter(normalize(size), weight: .bold))
     }
@@ -245,7 +245,7 @@ struct VIPStatusView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("vip.card.carvedLifetime"))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 // ZERO LAW (Doktrin 2. Kural) — tahtın "CARVED · LIFETIME"
                 // anıtı yeni oyuncuda kocaman bir "0" oyuyordu. Sayaç
@@ -301,7 +301,7 @@ struct VIPStatusView: View {
             let current = s.tier ?? 0
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("vip.ladder.title"))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.bolum)
 
                 ForEach(tiers, id: \.tier) { t in
@@ -311,7 +311,7 @@ struct VIPStatusView: View {
                 // Dürüst cümle — puan NEREDEN gelir, neye DÖNÜŞMEZ.
                 Text(AppLocale.t("vip.howPoints"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, normalizeHeight(2))
             }
@@ -341,18 +341,18 @@ struct VIPStatusView: View {
             TierFrameView(tier: frameTier(t.frameMotif), size: .small) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(12), weight: .black))
-                    .foregroundStyle(lit ? rungColor : Color.colorTextMutedDark2)
+                    .foregroundStyle(lit ? rungColor : Color.rdlSolukIkincil)
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: t.name)
                     .rdlYazi(.bolum)
-                    .foregroundStyle(here ? accent : (lit ? Color.colorTextDark : Color.colorTextMutedDark2))
+                    .foregroundStyle(here ? accent : (lit ? Color.rdlMetin : Color.rdlSolukIkincil))
                 // ZERO LAW — giriş kademesinin eşiği 0'dır; "0 puan" basılmaz.
                 Text(t.minPoints > 0
                      ? AppLocale.t("vip.ladder.threshold", formatToShortNumber(t.minPoints))
                      : AppLocale.t("vip.ladder.entry"))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 // 🔴 BASAMAK NE VERDİĞİNİ SÖYLER (2026-09-13).
                 //    Merdiven yalnız EŞİĞİ yazıyordu: oyuncu 5K/20K/60K/150K
                 //    puanlık PARALI bir merdiven görüyor ve hiçbir basamağın
@@ -372,7 +372,7 @@ struct VIPStatusView: View {
                     Text(AppLocale.t("vip.perk.stipend", TrueScale.exact(odenek)))
                         .font(.system(.caption2, design: .monospaced))
                         .foregroundStyle(lit ? rungColor.opacity(0.85)
-                                             : Color.colorTextMutedDark2.opacity(0.8))
+                                             : Color.rdlSolukIkincil.opacity(0.8))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -389,7 +389,7 @@ struct VIPStatusView: View {
             } else {
                 Image(systemName: "lock.fill")
                     .font(.system(size: normalize(11), weight: .bold))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
         .padding(.horizontal, normalizeWidth(8))
@@ -420,7 +420,7 @@ struct VIPStatusView: View {
                      ? AppLocale.t("vip.ptsToGo", formatToShortNumber("\(next.pointsNeeded)"))
                      : AppLocale.t("vip.tierReady"))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             ProgressView(value: min(1.0, into / band))
                 .progressViewStyle(SpacedLinearProgressStyle(
@@ -453,9 +453,9 @@ struct VIPStatusView: View {
             HStack(spacing: 6) {
                 Image(systemName: active ? "checkmark.seal.fill" : "lock.fill")
                     .font(.system(size: normalize(11), weight: .bold))
-                    .foregroundStyle(active ? Color.brandGreen : .colorTextMutedDark2)
+                    .foregroundStyle(active ? Color.brandGreen : Color.rdlSolukIkincil)
                 Text(active ? AppLocale.t("vip.perksActive") : AppLocale.t("vip.perksInactive"))
-                    .foregroundStyle(active ? Color.brandGreen : .colorTextMutedDark2)
+                    .foregroundStyle(active ? Color.brandGreen : Color.rdlSolukIkincil)
                     .rdlYazi(.bolum)
             }
 
@@ -478,7 +478,7 @@ struct VIPStatusView: View {
                 .padding(.top, normalizeHeight(4))
                 Text(AppLocale.t("vip.permanentNote"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
             }
         }
@@ -501,10 +501,10 @@ struct VIPStatusView: View {
         HStack(spacing: normalizeWidth(8)) {
             Image(systemName: icon)
                 .font(.system(size: normalize(11), weight: .bold))
-                .foregroundStyle(on ? accent : .colorTextMutedDark2)
+                .foregroundStyle(on ? accent : Color.rdlSolukIkincil)
             Text(text)
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(on ? .colorTextDark : .colorTextMutedDark2)
+                .foregroundStyle(on ? Color.rdlMetin : Color.rdlSolukIkincil)
             Spacer()
         }
         .opacity(on ? 1 : 0.6)
@@ -513,7 +513,7 @@ struct VIPStatusView: View {
     private var guardrailNote: some View {
         Text(AppLocale.t("vip.guardrail"))
             .font(.inter(normalize(10), weight: .medium))
-            .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
+            .foregroundStyle(Color.rdlSolukIkincil.opacity(0.7))
             .multilineTextAlignment(.center)
             .padding(.horizontal, normalizeWidth(24))
             .padding(.top, normalizeHeight(4))
@@ -523,13 +523,13 @@ struct VIPStatusView: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "crown")
                 .font(.system(size: normalize(32), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.5))
             Text("Sealed.")
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Text(AppLocale.t("vip.sealed.body"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(40))
         }
@@ -570,7 +570,7 @@ private struct ThroneReignLedger: View {
                 // Yerleşik hükümdar / ilk ziyaret — doktrin sözü (statik flavor korunur).
                 Text(doctrineLine)
                     .font(.inter(normalize(9), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
             }
         }
@@ -643,7 +643,7 @@ private struct ThroneCourtStanding: View {
                 // Dürüst aspirasyon — Vanguard'daki isimler o statüyü kazandı.
                 Text(AppLocale.t("vip.vanguard.risesAbove"))
                     .font(.inter(normalize(8), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .italic()
             }
         }

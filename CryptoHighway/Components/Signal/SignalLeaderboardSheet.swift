@@ -31,13 +31,13 @@ struct SignalLeaderboardSheet: View {
                 HStack {
                     Text("Streak Leaderboard")
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     Spacer()
                     // his:[YOK] — sheet kapatma (xmark).
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(24)))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
@@ -80,7 +80,7 @@ struct SignalLeaderboardSheet: View {
                 } label: {
                     Text(tab.rawValue)
                         .font(.inter(normalize(14), weight: selectedTab == tab ? .bold : .medium))
-                        .foregroundStyle(selectedTab == tab ? .colorTextDark : .colorTextDark.opacity(0.4))
+                        .foregroundStyle(selectedTab == tab ? Color.rdlMetin : Color.rdlMetin.opacity(0.4))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(8))
                         .background(
@@ -103,15 +103,15 @@ struct SignalLeaderboardSheet: View {
         HStack {
             Text("Rank")
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
             Text("User")
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .padding(.leading, normalizeWidth(40))
             Spacer()
             Text(selectedTab == .streak ? "Days" : "Count")
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
         }
         .padding(.horizontal, normalizeWidth(16))
     }
@@ -122,7 +122,7 @@ struct SignalLeaderboardSheet: View {
             if signalVM.isLeaderboardLoading {
                 Spacer()
                 ProgressView()
-                    .tint(.colorTextDark)
+                    .tint(Color.rdlMetin)
                 Spacer()
             } else {
                 let entries = currentEntries
@@ -130,7 +130,7 @@ struct SignalLeaderboardSheet: View {
                     Spacer()
                     Text("No data yet")
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     Spacer()
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -162,7 +162,7 @@ struct SignalLeaderboardSheet: View {
                 if entry.rank > 3 {
                     Text("\(entry.rank)")
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 }
             }
 
@@ -173,7 +173,7 @@ struct SignalLeaderboardSheet: View {
             // Username
             Text(entry.username)
                 .font(.inter(normalize(14), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
                 .padding(.leading, normalizeWidth(8))
 
@@ -199,7 +199,7 @@ struct SignalLeaderboardSheet: View {
         .overlay(alignment: .bottom) {
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.06))
+                .foregroundStyle(Color.rdlMetin.opacity(0.06))
                 .padding(.horizontal, normalizeWidth(16))
         }
     }
@@ -214,12 +214,12 @@ struct SignalLeaderboardSheet: View {
                 VStack(spacing: 0) {
                     Rectangle()
                         .frame(height: 1)
-                        .foregroundStyle(.colorTextDark.opacity(0.1))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.1))
 
                     HStack(spacing: normalizeWidth(6)) {
                         Text("You")
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
 
                         // ZERO LAW — sıralanmamışta "#0" değil mühür dili.
                         Text(ZeroLaw.rank(userRank.rank))
@@ -232,7 +232,7 @@ struct SignalLeaderboardSheet: View {
 
                     leaderboardRow(entry: userRank)
                 }
-                .background(.colorTabBar)
+                .background(Color.rdlDerinlik)   // M1-E: yapışkan satır zemini, derinlik rolü
             }
         }
     }

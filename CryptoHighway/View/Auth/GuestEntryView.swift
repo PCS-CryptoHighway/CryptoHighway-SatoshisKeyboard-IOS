@@ -43,7 +43,7 @@ struct GuestEntryView: View {
 
                 Text(LocalizedStringKey("guest.entry.title"))
                     .font(.inter(normalize(24), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(6))
                     .padding(.horizontal, normalizeWidth(24))
@@ -51,7 +51,7 @@ struct GuestEntryView: View {
                 // Doktrin cümlesi — AuthOptions ile aynı damar: bedel saklanmaz.
                 Text(LocalizedStringKey("guest.entry.doctrine"))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(24))
@@ -77,7 +77,7 @@ struct GuestEntryView: View {
                 // kalıcılaşır. Bunu SÖYLEMEMEK, kaybettiren sürprizdir.
                 Text(LocalizedStringKey("guest.entry.deviceBound"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(32))
@@ -109,7 +109,7 @@ struct GuestEntryView: View {
                 } label: {
                     Text(LocalizedStringKey("guest.entry.back"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .underline()
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

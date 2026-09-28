@@ -57,7 +57,14 @@ SUTUNLAR = [ad for ad, _ in DESENLER]
 _DERLI = [(ad, re.compile(d)) for ad, d in DESENLER]
 
 # Temaya kör ZEMİN kökleri (harita K1–K4 + ikinci halka; mimari notu §7.1).
-ZEMIN_KOKLERI = ("Doctrine", "FocusCh", "Starfield", "Threshold", "colorTabBar", "deepNavy")
+# M1-E E-1 (K1–K4 kökleri temaya bağlandı): DoctrineAtmosphere'in kuşanmasız
+# dalı, FocusChamber nötr odası, StarfieldBackdrop zemini ve ThresholdBackdrop
+# tabanı artık `rdlDerinlik`/`rdlZemin` okur — bir dosyada ADLARININ geçmesi
+# kör zemin değildir. Kör kalan kökler LİTERAL kullanımlardır: `colorTabBar`
+# ve `deepNavy` (ikinci halka). Dört sütun tabloda SAYILMAYA devam eder
+# (kaskad haritası için), yalnız çarpışma ölçüsünden düşer.
+ZEMIN_KOKLERI = ("colorTabBar", "deepNavy")
+TEMA_DALI = re.compile(r"\b(pro|acik|etkinTema)\b[^?\n]*\?")
 
 
 def _kod(satir: str) -> str:
@@ -76,6 +83,11 @@ def say(yorumlu: bool = False) -> dict:
                 continue
             for ad, rx in _DERLI:
                 if rx.search(govde):
+                    # Tema DALI taşıyan satır kör zemin değildir: Pro'nun bugünkü
+                    # değeri (`pro ? .deepNavy : .rdlZemin`) bilerek kördür, açık
+                    # temalar rolü okur (Color.swift "Pro → asset" deseni, M1-E K1–K4).
+                    if ad in ZEMIN_KOKLERI and TEMA_DALI.search(govde):
+                        continue
                     sayim[ad] += 1
         if any(sayim.values()):
             sayim["satir"] = len(satirlar)

@@ -112,10 +112,10 @@ struct PriceSheet: View {
                 VStack(alignment: .leading) {
                     Text(AppLocale.t("trade.priceSheet.trigger"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Text(AppLocale.t("trade.priceSheet.useMarket"))
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 }
 
                 Spacer()
@@ -124,7 +124,7 @@ struct PriceSheet: View {
                     .font(.inter(normalize(14), weight: .semibold))
                     + Text("\(quoteAssetName)")
                     .font(.inter(normalize(11), weight: .regular)))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
             .padding(.vertical, normalizeHeight(12))
             .padding(.horizontal, normalizeWidth(16))
@@ -145,7 +145,7 @@ struct PriceSheet: View {
                 HStack {
                     Text(AppLocale.t("trade.priceSheet.expiry"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                     Spacer()
 
@@ -159,7 +159,7 @@ struct PriceSheet: View {
                             // Sözleşme değil GÖRÜNTÜ basılır (bkz. ExpiryType).
                             Text(LocalizedStringKey(selectedExpiry.displayKey))
                                 .font(.inter(normalize(14), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
 
                             Image("CaretDown")
                                 .resizable()
@@ -168,7 +168,7 @@ struct PriceSheet: View {
                                     width: normalizeWidth(16),
                                     height: normalizeWidth(16)
                                 )
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .rotationEffect(
                                     .degrees(showExpiryActionSheet ? 180 : 0)
                                 )
@@ -203,7 +203,7 @@ struct PriceSheet: View {
 
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.2))
+                .foregroundStyle(Color.rdlMetin.opacity(0.2))
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(24))
 
@@ -211,7 +211,7 @@ struct PriceSheet: View {
                 HStack {
                     Text(AppLocale.t("trade.priceSheet.summary"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                     Spacer()
 
@@ -229,20 +229,20 @@ struct PriceSheet: View {
                             width: normalizeWidth(12),
                             height: normalizeWidth(12)
                         )
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                     buildImageView(code: secondCode, url: secondUrl)
                 }
 
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.2))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.2))
                     .padding(.top, normalizeHeight(16))
 
                 HStack {
                     (Text("\(triggerTitle) ")
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         + Text(
                             "\(formattedPrice(priceText)) \(quoteAssetName)"
                         )
@@ -269,7 +269,7 @@ struct PriceSheet: View {
             if !isExpiryWindowValid {
                 Text(LocalizedStringKey("pricesheet.expiry.customRequired"))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(16))
@@ -405,7 +405,7 @@ struct PriceSheet: View {
                     )
                     Text(drumLabel(value: selectedDays, unit: "days"))
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 }
 
                 VStack(spacing: normalizeHeight(8)) {
@@ -417,7 +417,7 @@ struct PriceSheet: View {
                     )
                     Text(drumLabel(value: selectedHours, unit: "hours"))
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 }
 
                 VStack(spacing: normalizeHeight(8)) {
@@ -429,7 +429,7 @@ struct PriceSheet: View {
                     )
                     Text(drumLabel(value: selectedMinutes, unit: "min"))
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 }
             }
         }
@@ -536,8 +536,8 @@ struct PriceSheet: View {
                             )
                             .foregroundStyle(
                                 isSelected(item)
-                                    ? .colorTextDark
-                                    : .colorTextDark.opacity(0.35)
+                                    ? Color.rdlMetin
+                                    : Color.rdlMetin.opacity(0.35)
                             )
                     }
                     .frame(height: itemH)
@@ -587,7 +587,7 @@ struct PriceSheet: View {
                         .foregroundStyle(
                             selectedExpiry == option
                             ? .brand
-                                : .colorTextDark
+                                : Color.rdlMetin
                         )
                         .padding(.vertical, normalizeHeight(12))
                         .padding(.horizontal, normalizeWidth(16))
@@ -597,7 +597,7 @@ struct PriceSheet: View {
                 if index < ExpiryType.allCases.count - 1 {
                     Rectangle()
                         .frame(height: 1)
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 }
             }
         }

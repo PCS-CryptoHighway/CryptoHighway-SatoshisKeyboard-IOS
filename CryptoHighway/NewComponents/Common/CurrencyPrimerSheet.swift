@@ -30,13 +30,13 @@ struct CurrencyPrimerSheet: View {
                 HStack {
                     Text(LocalizedStringKey("currency.rule.title"))
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     Spacer()
                     // his:[YOK] — sheet kapatma (xmark). Kapanış animasyonunun kendisi geri bildirimdir; ek his gürültü olur.
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
                 }
                 .padding(.top, normalizeHeight(16))
@@ -73,7 +73,7 @@ struct CurrencyPrimerSheet: View {
                     } label: {
                         Text(AppLocale.t("currency.primer.cta.p1x"))
                             .font(.inter(normalize(12), weight: .black))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(

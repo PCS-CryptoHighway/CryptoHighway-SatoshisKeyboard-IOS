@@ -66,7 +66,7 @@ struct HistoryDetailView: View {
                     Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
                         .overlay(
@@ -96,7 +96,7 @@ struct HistoryDetailView: View {
                 .padding(.top, normalizeHeight(20))
 
                 Text("\(params.quoteName) → \(params.baseName)")
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .font(.inter(normalize(24), weight: .bold))
                     .padding(.top, normalizeHeight(48))
 
@@ -127,7 +127,7 @@ struct HistoryDetailView: View {
                         title: "Rate",
                         value:
                             "1 \(params.quoteName) = \(formattedPrice(params.price)) \(params.baseName)",
-                        valueColor: .colorTextDark
+                        valueColor: Color.rdlMetin
                     )
                     DetailRow(
                         title: "Status",
@@ -137,13 +137,13 @@ struct HistoryDetailView: View {
                     DetailRow(
                         title: AppLocale.t("history.dateCreated"),
                         value: params.date,
-                        valueColor: .colorTextDark
+                        valueColor: Color.rdlMetin
                     )
                 }
                 .padding(normalize(16))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .foregroundStyle(.colorTextDark.opacity(0.05))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.05))
                 )
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
@@ -153,13 +153,13 @@ struct HistoryDetailView: View {
                     router.pop()
                 } label: {
                     Text("Dismiss")
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .font(.inter(normalize(16), weight: .semibold))
                         .padding(.vertical, normalizeHeight(12))
                         .frame(maxWidth: .infinity)
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
-                                .foregroundStyle(.colorTextDark.opacity(0.05)))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.05)))
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 .padding(.horizontal, normalizeWidth(16))
@@ -182,7 +182,7 @@ struct DetailRow: View {
         HStack {
             Text(title)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
             Spacer()
             Text(value)
                 .font(.inter(normalize(13), weight: .medium))

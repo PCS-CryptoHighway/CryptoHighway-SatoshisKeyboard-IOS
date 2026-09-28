@@ -82,7 +82,7 @@ struct BuyItemModal: View {
     private var purseLine: some View {
         Text(String(format: AppLocale.t("merchant.purse.line"), purseText))
             .rdlYazi(.bolum)
-            .foregroundStyle(purseSufficient ? Color.colorTextMutedDark2 : Color.colorError.opacity(0.85))
+            .foregroundStyle(purseSufficient ? Color.rdlSolukIkincil : Color.colorError.opacity(0.85))
     }
 
     var body: some View {
@@ -107,7 +107,7 @@ struct BuyItemModal: View {
                                 if itemsVM.getItemsByIdLoading {
                                     // İstek uçuşta — kilit + spinner (ölü buton yok).
                                     ProgressView()
-                                        .tint(.colorTextMutedDark2)
+                                        .tint(Color.rdlSolukIkincil)
                                         .frame(
                                             width: normalizeWidth(20),
                                             height: normalizeWidth(20)
@@ -120,7 +120,7 @@ struct BuyItemModal: View {
                                             width: normalizeWidth(20),
                                             height: normalizeWidth(20)
                                         )
-                                        .foregroundStyle(.colorTextMutedDark2)
+                                        .foregroundStyle(Color.rdlSolukIkincil)
                                 }
                             }
                             .disabled(itemsVM.getItemsByIdLoading)
@@ -167,7 +167,7 @@ struct BuyItemModal: View {
                         HStack {
                             Text(itemText)
                                 .font(.inter(normalize(14), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
 
                             // Fiyat plakası — mono tabular (terminal rakam ailesi).
                             // SAYI POLİTİKASI §7b.2 FACT-4/FACT-5 — bu bir SATIN
@@ -182,7 +182,7 @@ struct BuyItemModal: View {
                             .tracking(0.5)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         }
                         .padding(.top, normalizeHeight(8))
@@ -215,7 +215,7 @@ struct BuyItemModal: View {
                         if let code = itemCode, IdentitySet.kozmetikParcaMi(code) {
                             Text(AppLocale.t("merchant.buy.cosmeticOnly"))
                                 .rdlYazi(.bolum)
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, normalizeWidth(40))
                                 .padding(.top, normalizeHeight(8))
@@ -235,7 +235,7 @@ struct BuyItemModal: View {
 
                         Text(description)
                             .font(.inter(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.85))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.85))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(48))
                             .padding(.top, normalizeHeight(16))
@@ -248,10 +248,10 @@ struct BuyItemModal: View {
                                     "Add a short note for the seller (optional)."
                                 )
                                 .italic()
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         )
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .textFieldStyle(.plain)
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(20))
@@ -286,7 +286,7 @@ struct BuyItemModal: View {
                     // Temiz, kullanıcı-dostu boş-durum mesajı.
                     Text(AppLocale.t("merchant.buy.unavailable"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .multilineTextAlignment(.center)
                         .padding(normalize(16))
                 }
@@ -332,7 +332,7 @@ struct BuyItemModal: View {
                                               TrueScale.exact(Int(clamping: mesafe))))
                         }
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(minHeight: normalizeHeight(44))
                         .contentShape(Rectangle())
@@ -368,7 +368,7 @@ struct BuyItemModal: View {
 
                             Text(LocalizedStringKey(actionTitle))
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                     }
                     .buttonStyle(LFAPressStyle())

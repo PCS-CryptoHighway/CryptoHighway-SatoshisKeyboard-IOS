@@ -165,7 +165,7 @@ struct OrderHubView: View {
                 } else {
                     Text(AppLocale.t("orders.convergence.thisWeek"))
                         .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -181,7 +181,7 @@ struct OrderHubView: View {
 
             Text(LocalizedStringKey("orderhub.percapita.explain"))
                 .font(.inter(normalize(9), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.7))
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(2))
         }
@@ -194,10 +194,10 @@ struct OrderHubView: View {
             HStack(spacing: normalizeWidth(8)) {
                 Text("\(rank)")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(rank == 1 ? Color.brandGold : .colorTextMutedDark2)
+                    .foregroundStyle(rank == 1 ? Color.brandGold : Color.rdlSolukIkincil)
                     .frame(width: normalizeWidth(16))
                 Text(people(o.order))
-                    .foregroundStyle(isMine ? acc : .colorTextDark)
+                    .foregroundStyle(isMine ? acc : Color.rdlMetin)
                     .rdlYazi(.bolum)
                 if isMine {
                     Text("YOU")
@@ -212,7 +212,7 @@ struct OrderHubView: View {
                 // "0 / member" basmaz; disiplin sayacı kelimeyle konuşur.
                 Text("\(o.perCapita > 0 ? formatToShortNumber("\(o.perCapita)") : ZeroLaw.notYet) / member")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             // per-capita bar
             GeometryReader { geo in
@@ -282,7 +282,7 @@ struct OrderHubView: View {
                     .padding(.top, normalize(0))
                 Text(ob.text)
                     .font(.inter(normalize(11), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
@@ -376,7 +376,7 @@ struct OrderHubView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("orders.yourContribution"))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 // ZERO LAW (Doktrin 2. Kural) — haftalık Convergence reset'inden
                 // sonra katkı "0" basıyordu; sıralanmamış üye "—" görüyordu.
@@ -390,7 +390,7 @@ struct OrderHubView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(AppLocale.t("orders.yourRank"))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 let rankText = ZeroLaw.rank(me.rank)
                 Text(rankText)
@@ -398,7 +398,7 @@ struct OrderHubView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.rankVoice(me.rank))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -438,7 +438,7 @@ struct OrderHubView: View {
             let nufusKanitli = (members ?? 0) >= 2
             Text(AppLocale.t(nufusKanitli ? "orderhub.feeds.line" : "orderhub.feeds.quiet", people(me.order)))
                 .font(.inter(normalize(9), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.7))
                 .padding(.top, normalizeHeight(4))
                 .offset(y: normalizeHeight(20))
         }
@@ -468,7 +468,7 @@ struct OrderHubView: View {
                                 .frame(width: normalizeWidth(18))
                             Text(v.name)
                                 .font(.inter(normalize(12), weight: .semibold))
-                                .foregroundStyle(v.isMe ? accent : .colorTextDark)
+                                .foregroundStyle(v.isMe ? accent : Color.rdlMetin)
                                 .lineLimit(1)
                             if v.isMe {
                                 Text("YOU")
@@ -481,7 +481,7 @@ struct OrderHubView: View {
                                 .font(.system(size: normalize(v.points > 0 ? 11 : 9), weight: .black, design: .monospaced))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                         .padding(.horizontal, normalizeWidth(12))
                         .padding(.vertical, normalizeHeight(6))
@@ -547,7 +547,7 @@ struct OrderHubView: View {
                 .frame(width: normalizeWidth(14))
             Text(text)
                 .font(.inter(normalize(9), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             Spacer(minLength: 0)
@@ -589,7 +589,7 @@ struct OrderHubView: View {
                          ? "1 of your people saw your mark"
                          : "\(salutes.witnessed) of your people saw your marks")
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Spacer(minLength: 0)
@@ -601,7 +601,7 @@ struct OrderHubView: View {
             if let refusal = salutes.refusal {
                 Text(refusal)
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(2)
                     .padding(.horizontal, normalizeWidth(16))
             }
@@ -651,7 +651,7 @@ struct OrderHubView: View {
                      : "EARNED IN LFA")
                     .rdlYazi(.satir)
             }
-            .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.colorTextMutedDark2)
+            .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.rdlSolukIkincil)
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(2))
             .background(
@@ -675,7 +675,7 @@ struct OrderHubView: View {
                 .frame(width: normalizeWidth(18))
             Text(username)
                 .font(.inter(normalize(11), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
             Text(label)
                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
@@ -684,7 +684,7 @@ struct OrderHubView: View {
             Spacer()
             Text(relativeShort(at))
                 .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             if let salute {
                 saluteControl(salute, accent: accent)
             }
@@ -710,7 +710,7 @@ struct OrderHubView: View {
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 }
             }
-            .foregroundStyle(item.salutes > 0 ? accent.opacity(0.9) : Color.colorTextMutedDark2)
+            .foregroundStyle(item.salutes > 0 ? accent.opacity(0.9) : Color.rdlSolukIkincil)
             .frame(minWidth: normalizeWidth(26), alignment: .trailing)
         } else {
             Button {
@@ -724,7 +724,7 @@ struct OrderHubView: View {
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     }
                 }
-                .foregroundStyle(item.saluted ? accent : (salutes.remaining > 0 ? accent.opacity(0.55) : Color.colorTextMutedDark2))
+                .foregroundStyle(item.saluted ? accent : (salutes.remaining > 0 ? accent.opacity(0.55) : Color.rdlSolukIkincil))
                 .frame(minWidth: normalizeWidth(26), alignment: .trailing)
                 .contentShape(Rectangle())
             }
@@ -843,7 +843,7 @@ private struct OrderHomecomingBanner: View {
                         ? AppLocale.t("orderhub.away.one")
                         : AppLocale.t("orderhub.away.many", daysAway))
                         .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -857,7 +857,7 @@ private struct OrderHomecomingBanner: View {
                             .padding(.top, normalize(4))
                         Text(line)
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -1043,7 +1043,7 @@ private struct CrestHall: View {
                      ? "\(crests) Convergence\(crests == 1 ? "" : "s") won \u{2014} yours to keep"
                      : "The permanent record of your Order's victories")
                     .font(.inter(normalize(9), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -1097,7 +1097,7 @@ private struct CrestHall: View {
                 .foregroundStyle(accent.opacity(0.3))
             Text(AppLocale.t("orders.crest.empty"))
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -1178,13 +1178,13 @@ private struct OrderConvergenceUrgencyCard: View {
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: normalizeWidth(6))
                 Text(String(format: AppLocale.t("orders.hub.closesIn"), closesIn))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                     .fixedSize()
             }
             Text(detail)
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, normalizeWidth(12))
@@ -1255,7 +1255,7 @@ private struct OrderHeroBanner: View {
                     .shadow(color: accent.glowShadow(), radius: normalize(10))
                 if let peopleName {
                     Text(AppLocale.t("orders.youAreOneOf"))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .rdlYazi(.satir)
                     Text(peopleName.uppercased())
                         .font(.inter(normalize(20), weight: .bold))
@@ -1263,7 +1263,7 @@ private struct OrderHeroBanner: View {
                     if let doctrineLine {
                         Text(doctrineLine)
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .italic()
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
@@ -1286,7 +1286,7 @@ private struct OrderHeroBanner: View {
                 } else {
                     Text(AppLocale.t("orders.threeOrders"))
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -1364,10 +1364,10 @@ private struct OrderJoinPromise: View {
             VStack(spacing: normalizeHeight(6)) {
                 Text(AppLocale.t("orders.joinRequirement"))
                     .font(.inter(normalize(12), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t("orders.hub.belongBody"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(32))
 
@@ -1449,10 +1449,10 @@ private struct OrderDarkPromise: View {
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("orders.sealed.title"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t("orders.belong"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
             }
             .opacity(textIn ? 1 : 0)

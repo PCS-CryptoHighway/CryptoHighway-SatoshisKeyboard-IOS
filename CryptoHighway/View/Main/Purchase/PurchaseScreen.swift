@@ -315,7 +315,7 @@ struct PurchaseScreen: View {
                                      ? "purchase.legal.autorenew"
                                      : "purchase.legal.onetime"))
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.white.opacity(0.3))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                         .multilineTextAlignment(.center)
 
                     HStack(spacing: normalizeWidth(6)) {
@@ -329,7 +329,7 @@ struct PurchaseScreen: View {
                         }
                         Text("·")
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.white.opacity(0.3))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
                         Button {
                             hapticFeedback()
                             activeSheet = .privacy
@@ -393,7 +393,7 @@ struct PurchaseScreen: View {
                     // Anlamsal rol: oyuncu yazıyı büyüttüyse not da büyür
                     // (dinamik_tip_guard — sabit punto mandalı).
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.colorTextDark.opacity(0.85))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(16))
@@ -478,14 +478,14 @@ struct PurchaseScreen: View {
                                       formatToShortNumber("\(next.pointsNeeded)"), next.name)
                              : String(format: AppLocale.t("purchase.vip.ready"), next.name.uppercased()))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     } else {
                         let lifetime = s.lifetimePoints ?? 0
                         Text(lifetime > 0
                              ? String(format: AppLocale.t("purchase.vip.lifetimeMax"), formatToShortNumber("\(lifetime)"))
                              : String(format: AppLocale.t("purchase.vip.lifetimeNone"), ZeroLaw.notYet))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                 }
 
@@ -521,7 +521,7 @@ struct PurchaseScreen: View {
                     Text(tab.displayName)
                         .font(.inter(normalize(12), weight: .semibold))
                         // Seçili sekme 'senin' renginde (nötr: .white).
-                        .foregroundStyle(selectedTab == tab ? Color.brandCyan : .white.opacity(0.4))
+                        .foregroundStyle(selectedTab == tab ? Color.brandCyan : Color.rdlMetin.opacity(0.4))
                         .padding(.vertical, normalizeHeight(8))
                         .frame(maxWidth: .infinity)
                         .background {
@@ -912,7 +912,7 @@ private struct SubscriptionsContent: View {
             // fayda cümlesi yoktu; grubun en iyi cümlesi kart içinde gömülüydü.
             // Eyebrow olarak terfi — 4 kartın ortak sözleşmesi tek satırda.
             Text(AppLocale.t("purchase.subs.wiifm"))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.mantra)
                 .frame(maxWidth: .infinity, alignment: .center)
 
@@ -1155,12 +1155,12 @@ private struct CompareTiersTutorialLink: View {
                         .font(.inter(normalize(13), weight: .bold))
                     Text(AppLocale.t("purchase.compare.sub"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: normalize(11), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
             }
             .foregroundStyle(.brand)
             .padding(normalize(12))
@@ -1299,7 +1299,7 @@ private struct SubscriptionTierCard: View {
 
                 Text(streakBadge)
                     .font(.inter(normalize(10), weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
@@ -1318,11 +1318,11 @@ private struct SubscriptionTierCard: View {
             // Title & description
             Text(title)
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(description)
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             // Grind-atlama satırı — tier'ın asıl kancası (LFA buff süresi).
@@ -1396,7 +1396,7 @@ private struct SubscriptionTierCard: View {
             if let trialLine, !isActive, !isPurchaseBlocked {
                 Text(trialLine)
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
@@ -1406,7 +1406,7 @@ private struct SubscriptionTierCard: View {
             if isPurchaseBlocked && !isActive {
                 Text(AppLocale.t("offer.fault.storeNotReady"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
         }
@@ -1504,7 +1504,7 @@ private struct GrantCollectionStrip: View {
                             if isOwned {
                                 Image(systemName: "checkmark.circle.fill")
                                     .font(.system(size: normalize(9), weight: .black))
-                                    .foregroundStyle(.white.opacity(0.75))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.75))
                                     .shadow(color: .black.opacity(0.9), radius: 1)
                                     .offset(x: normalize(3), y: -normalize(3))
                                     .allowsHitTesting(false)
@@ -1523,7 +1523,7 @@ private struct GrantCollectionStrip: View {
                     .rdlYazi(.mantra)
             } else {
                 Text(AppLocale.t("purchase.subs.ownedRenews"))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
                     .rdlYazi(.mantra)
             }
         }
@@ -1571,7 +1571,7 @@ private struct PathLedger: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     Text(String(format: AppLocale.t("purchase.path.walked"), title))
                         .font(.inter(normalize(12), weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.82))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.82))
                         .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: normalizeWidth(16)) {
@@ -1599,7 +1599,7 @@ private struct PathLedger: View {
                 // Yeni oyuncu — hiç sinyal yok: mevcut jenerik ANT birebir korunur.
                 Text(AppLocale.t("purchase.pathVow.neutral"))
                     .font(.inter(normalize(12), weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.82))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -1623,7 +1623,7 @@ private struct PathLedger: View {
                 .foregroundStyle(accent)
             Text(label)
                 .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.42))
+                .foregroundStyle(Color.rdlMetin.opacity(0.42))
                 .tracking(0.5)
         }
     }
@@ -1683,7 +1683,7 @@ private struct OrderStandingStrand: View {
                     if let members, members > 0 {
                         Text(String(format: AppLocale.t("purchase.orders.stand"), formatToShortNumber(members), peopleUpper(me.order)))
                             .font(.inter(normalize(11), weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.82))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.82))
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -1734,11 +1734,11 @@ private struct VaultProvisionLine: View {
         return Group {
             (
                 Text(AppLocale.t("purchase.goldRail.orderLine.prefix"))
-                    .foregroundColor(.colorTextMutedDark2)
+                    .foregroundColor(Color.rdlSolukIkincil)
                 + Text(name)
                     .foregroundColor(tint)
                 + Text(AppLocale.t("purchase.goldRail.orderLine.suffix"))
-                    .foregroundColor(.colorTextMutedDark2)
+                    .foregroundColor(Color.rdlSolukIkincil)
             )
             .font(.inter(normalize(10), weight: .medium))
             .multilineTextAlignment(.center)
@@ -1840,7 +1840,7 @@ private struct GoldContent: View {
 
                 Text(AppLocale.t("purchase.goldRail.subtitle"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
 
                 // MONEY IN — satın-alma ÖNCESİ aidiyet dokunuşu (Coronation
                 // satın-alma SONRASI; bu onun eşiği). Kuşanılan doktrin Vault'u
@@ -1858,7 +1858,7 @@ private struct GoldContent: View {
                     Text(LocalizedStringKey("currency.rule.strip"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .tracking(1)
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
@@ -1932,7 +1932,7 @@ private struct GoldContent: View {
                         .foregroundStyle(Color.statusAlarm)
                     Text(goldErr)
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.85))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -2013,7 +2013,7 @@ private struct GoldContent: View {
                 if caravanTopupsVM.isLoading {
                     Text(AppLocale.t("purchase.gold.loading"))
                         .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(20))
                 } else {
@@ -2040,12 +2040,12 @@ private struct GoldContent: View {
                         .foregroundStyle(.brand)
                     Text(AppLocale.t("purchase.gold.what"))
                         .font(.inter(normalize(12), weight: .bold))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 }
 
                 Text(AppLocale.t("purchase.gold.body"))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, normalizeHeight(16))
@@ -2128,7 +2128,7 @@ private struct GoldTierRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                     Text(amount)
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(Color.brandGold.opacity(0.7))
@@ -2136,7 +2136,7 @@ private struct GoldTierRow: View {
                     if let coversLine {
                         Text(coversLine)
                             .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.35))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
                     }
                     // FİYAT YOKKEN SEBEP SÖYLENİR — sessiz ölü buton yok.
                     // İkizlerin (SubscriptionTierCard / starter) BASTIĞI
@@ -2144,7 +2144,7 @@ private struct GoldTierRow: View {
                     if isPriceUnready {
                         Text(AppLocale.t("offer.fault.storeNotReady"))
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     // P2 — satın alma onayı: '+N GOLD' mono satır (1.6s).
                     if justBought {
@@ -2311,7 +2311,7 @@ private struct PacksContent: View {
 
                     Text(AppLocale.t("purchase.starter.oneTime"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(
@@ -2321,7 +2321,7 @@ private struct PacksContent: View {
 
                 Text(AppLocale.t("purchase.starter.blurb"))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                 // Core 4 sahiplik — starter pack'in KENDİ envanterinde dolduracağı
                 // gerçek boşluk (sahip olduğun soluk+checkmark, eksik parlak+ring;
@@ -2473,7 +2473,7 @@ private struct PacksContent: View {
                 if !starterReady {
                     Text(AppLocale.t("offer.fault.storeNotReady"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
             }
@@ -2592,7 +2592,7 @@ private struct PacksContent: View {
 
                             Text(AppLocale.t("purchase.founder.genesisOnly"))
                                 .font(.inter(normalize(10), weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.rdlMetin)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
@@ -2602,7 +2602,7 @@ private struct PacksContent: View {
 
                         Text(pack.description ?? AppLocale.t("purchase.founder.blurb"))
                             .font(.inter(normalize(12), weight: .regular))
-                            .foregroundStyle(.white.opacity(0.6))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                         VStack(alignment: .leading, spacing: 8) {
                             if pack.gold > 0 {
@@ -2674,7 +2674,7 @@ private struct PacksContent: View {
                         if !founderPriceReady && !founderVM.isPurchasing {
                             Text(AppLocale.t("offer.fault.storeNotReady"))
                                 .font(.inter(normalize(10), weight: .medium))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .frame(maxWidth: .infinity, alignment: .center)
                         }
 
@@ -2726,7 +2726,7 @@ private struct PacksContent: View {
 
                 Text(AppLocale.t("purchase.starter.oneTime"))
                     .font(.inter(normalize(10), weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
@@ -2737,7 +2737,7 @@ private struct PacksContent: View {
             if let description = pack.description, !description.isEmpty {
                 Text(description)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
             }
 
             // Items list — içerik server-driven (gold + itemsJson).
@@ -3038,19 +3038,19 @@ private struct PackItem: View {
                     .frame(width: 8, height: 8)
                 Text(text)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.8))
                 if lore != nil {
                     // RDLInfoButton reçetesi: dairesiz, alçak voltaj (0.45).
                     Image(systemName: "info.circle")
                         .font(.system(size: normalize(11)))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 }
             }
             if loreOpen, let lore {
                 Text(lore)
                     .font(.inter(normalize(10), weight: .medium))
                     .italic()
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 16)
                     .transition(.opacity)
@@ -3078,11 +3078,11 @@ private struct LFADropRatesSection: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("purchase.drop.title"))
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
             Text(AppLocale.t("purchase.drop.sub"))
                 .font(.inter(normalize(11), weight: .regular))
-                .foregroundStyle(.white.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
 
             // Hüküm süpürmesi: tablo backend gerçeğinden (lfa.config.ts) sapmıştı —
             // iki tier tek satıra sıkışmış, Primal 10× yanlış basılmıştı.
@@ -3146,10 +3146,10 @@ private struct DropRateRow: View {
                 Circle().fill(color).frame(width: 8, height: 8)
                 Text(tier)
                     .font(.inter(normalize(11), weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 Text("— \(subtitle)")
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
             }
             Spacer()
             Text(chance)
@@ -3171,10 +3171,10 @@ private struct SectionLabel: View {
         HStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.system(size: normalize(11)))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
             Text(text)
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
         }
         .padding(.top, 4)
     }
@@ -3192,7 +3192,7 @@ private struct BulletRow: View {
                 .padding(.top, 4)
             Text(text)
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Color.rdlMetin.opacity(0.8))
         }
     }
 }
@@ -3221,7 +3221,7 @@ private struct StoreGuideModal: View {
                     Spacer()
                     Text(AppLocale.t("guide.title"))
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                     Spacer()
                     // Balance spacer
                     Text(AppLocale.t("purchase.done")).opacity(0)
@@ -3302,7 +3302,7 @@ private struct StoreGuideModal: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.inter(normalize(13), weight: .bold))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
 
             ForEach(items, id: \.self) { item in
                 HStack(alignment: .top, spacing: 8) {
@@ -3311,7 +3311,7 @@ private struct StoreGuideModal: View {
                         .foregroundStyle(.brand)
                     Text(item)
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

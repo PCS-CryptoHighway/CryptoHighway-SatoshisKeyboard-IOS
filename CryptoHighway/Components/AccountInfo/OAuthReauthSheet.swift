@@ -21,12 +21,12 @@ struct OAuthReauthSheet: View {
         VStack(spacing: 24) {
             Text("Re-authenticate")
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(32))
 
             Text("Re-authenticate to permanently delete your account.")
                 .font(.inter(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
 
@@ -52,7 +52,7 @@ struct OAuthReauthSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(Color.oauthMurekkep)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.rdlMetin)
                             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                     }
                     .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — sheet'in ANA eylemi (Apple ile doğrula)
@@ -83,7 +83,7 @@ struct OAuthReauthSheet: View {
 
             Button(AppLocale.t("common.cancel"), role: .cancel, action: onCancel)
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .padding(.bottom, normalizeHeight(24))
         }
         .frame(maxWidth: .infinity)

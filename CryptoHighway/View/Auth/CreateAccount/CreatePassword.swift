@@ -148,7 +148,7 @@ struct CreatePassword: View {
                     )
                 }
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, normalizeHeight(16))
                 .padding(.horizontal, normalizeWidth(16))
@@ -171,7 +171,7 @@ struct CreatePassword: View {
                         ? .brand.opacity(0.1)
                         : .brandTunes500,
                         textColor: isButtonDisabled
-                            ? .colorTextDark.opacity(0.4)
+                            ? Color.rdlMetin.opacity(0.4)
                         : .brandTunes950
                     ) {
                         router.password = password

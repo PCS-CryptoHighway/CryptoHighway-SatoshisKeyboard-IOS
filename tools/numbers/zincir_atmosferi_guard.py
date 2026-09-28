@@ -69,13 +69,16 @@ ZINCIR_BASI = (
 # Taban rengin SUSTURULMASI: `Color.colorTabBar` tek başına bir satırda
 # (gradient içindeki `Color.colorTabBar, .clear` DEĞİL — orada hemen virgül
 # gelir) ve peşinden zincirin herhangi bir yerinde allowsHitTesting(false).
+# M1-E K4 (E-1): taban artık `Color.rdlDerinlik` (Pro'da `colorTabBar`ın
+# kendisi). Sözleşme rengin ADI değil katmanın VARLIĞI ve dokunulabilirliğidir;
+# iki yazım da tabandır.
 TABAN_SUSTURULDU = re.compile(
-    r"Color\.colorTabBar[ \t]*\r?\n"
+    r"Color\.(?:colorTabBar|rdlDerinlik)[ \t]*\r?\n"
     r"(?:[ \t]*\.[A-Za-z_][A-Za-z0-9_]*\([^\n]*\)[ \t]*\r?\n)*?"
     r"[ \t]*\.allowsHitTesting\([ \t]*false[ \t]*\)"
 )
 # Taban katmanın VARLIĞI (çıplak `Color.colorTabBar` satırı).
-TABAN_VAR = re.compile(r"Color\.colorTabBar[ \t]*\r?\n")
+TABAN_VAR = re.compile(r"Color\.(?:colorTabBar|rdlDerinlik)[ \t]*\r?\n")
 
 GORSEL = re.compile(r'Image\("startBG"\)')
 

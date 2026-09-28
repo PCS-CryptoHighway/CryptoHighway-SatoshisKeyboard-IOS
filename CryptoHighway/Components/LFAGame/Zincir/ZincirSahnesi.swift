@@ -142,7 +142,7 @@ struct ZincirSahnesi: View {
 
                 Text(altSatir)
                     .rdlYazi(.mantra)
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
             }
@@ -189,7 +189,7 @@ struct ZincirSahnesi: View {
                 .foregroundStyle(Color.black.opacity(0.55))
                 .offset(y: 1)
             Text(text)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
         .font(.interOlcekli(normalize(size), relativeTo: .title3, weight: .bold))
         .tracking(2)

@@ -321,7 +321,7 @@ struct DailyReturnSceneView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: normalize(14), weight: .bold))
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .frame(width: normalize(36), height: normalize(36))
                         .background(Circle().fill(Color.white.opacity(0.08)))
                 }
@@ -336,7 +336,7 @@ struct DailyReturnSceneView: View {
 
             Text(headerTitle)
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
         }
     }
@@ -367,7 +367,7 @@ struct DailyReturnSceneView: View {
                 Text(cur > 0 ? AppLocale.t("daily.returnStreak.day", cur)
                              : AppLocale.t("daily.returnStreak.zero", ZeroLaw.dayOne))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(1)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -389,7 +389,7 @@ struct DailyReturnSceneView: View {
                    let total = vm.home?.track?.count, total > 0 {
                     Text(AppLocale.t("daily.return.trackKept", day, total))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.65))
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                 }
@@ -486,7 +486,7 @@ struct DailyReturnSceneView: View {
                     .foregroundStyle(Color.brandCyan)
                 Text(AppLocale.t("daily.return.claimed"))
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.85))
             }
 
             // Countdown pill — yalnız sahne görünürken tiklar (kozmetik;
@@ -586,7 +586,7 @@ struct DailyReturnSceneView: View {
             // claimedState + countdown pill'de var; bu slot artık geçmişi taşır.
             Text(returnMemoryLine)
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
 
             // YÜKÜMLÜLÜK — GERÇEK Order-gerçeği tek satır: "Order'ın bugün sana
             // muhtaç." Server-authoritative Convergence standings'ten okunur;
@@ -612,7 +612,7 @@ struct DailyReturnSceneView: View {
             // Şeffaflık satırı — deterministik tablo, sürpriz yok (guardrail).
             Text(AppLocale.t("daily.transparency"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.white.opacity(0.35))
+                .foregroundStyle(Color.rdlMetin.opacity(0.35))
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, normalizeWidth(24))
@@ -657,14 +657,14 @@ private struct HighwayPassProximityNudge: View {
                                 .rdlYazi(.satir)
                             Text(model.line)
                                 .font(.inter(normalize(11), weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.9))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.9))
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(11), weight: .bold))
-                            .foregroundStyle(.white.opacity(0.4))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(12))

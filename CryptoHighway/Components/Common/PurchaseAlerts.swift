@@ -132,7 +132,7 @@ struct PurchaseNoticeCard: View {
                     .foregroundStyle(bildirim.vurgu)
                 Text(bildirim.baslik)
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
@@ -144,7 +144,7 @@ struct PurchaseNoticeCard: View {
             ScrollView {
                 Text(bildirim.govde)
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .lineSpacing(normalizeHeight(3))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -180,7 +180,7 @@ struct PurchaseNoticeCard: View {
                 } label: {
                     Text(AppLocale.t("common.ok"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
                 }

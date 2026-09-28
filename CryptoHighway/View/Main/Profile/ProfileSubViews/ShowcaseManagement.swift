@@ -81,7 +81,7 @@ struct ShowcaseManagement: View {
                         Text(String(format: AppLocale.t("showcase.nSlot", value: "%d-Slot Display"),
                                     cosmeticVM.showcaseSlots))
                             .font(.inter(normalize(20), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Spacer()
                         // ZERO LAW (Doktrin 2. Kural) — hiç seçilmemişte sıfır
                         // glifi değil, hedefe bakan biçim.
@@ -105,7 +105,7 @@ struct ShowcaseManagement: View {
                     // Inventory picker
                     Text(AppLocale.t("showcase.pickFromInventory", value: "Select items from your inventory"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, normalizeWidth(16))
 
@@ -139,7 +139,7 @@ struct ShowcaseManagement: View {
                     } label: {
                         if showcaseVM.isSaving {
                             ProgressView()
-                                .tint(.white)
+                                .tint(Color.rdlMetin)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(
@@ -149,7 +149,7 @@ struct ShowcaseManagement: View {
                         } else {
                             Text(AppLocale.t("showcase.save", value: "Save Showcase"))
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.rdlVurguUstu)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(
@@ -221,13 +221,13 @@ struct ShowcaseManagement: View {
                             .rdlYazi(.bolum)
                         Text(LocalizedStringKey("showcase.slot.buy.body"))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.75))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.75))
                         // BAKİYE — bu ekranın hiçbir yerinde oyuncunun kendi
                         // Gold'u YAZMIYORDU. Fiyatı görüp bakiyeyi görmemek,
                         // kararın yarısını gizlemektir.
                         if let sahip = altin {
                             Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip)))
-                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                                 .rdlYazi(.satir)
                                 .monospacedDigit()
                         }
@@ -235,7 +235,7 @@ struct ShowcaseManagement: View {
                             // Dürüst eksiklik — baskı DEĞİL: geri sayım yok,
                             // "son şans" yok, yalnız eksik tutar.
                             Text(AppLocale.t("cosmetic.short", TrueScale.exact(fiyat - sahip)))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .rdlYazi(.satir)
                         }
                     }
@@ -325,11 +325,11 @@ struct ShowcaseManagement: View {
                         .rdlYazi(.bolum)
                     Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan)))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.75))
                     // Sunucunun bildirdiği YENİ tavan — istemci saymaz.
                     if let yeniTavan = cosmeticVM.makbuzdakiSlotSayisi {
                         Text(AppLocale.t("cosmetic.receipt.slots", yeniTavan))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .rdlYazi(.mantra)
                     }
                 }
@@ -342,7 +342,7 @@ struct ShowcaseManagement: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: normalize(16)))
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
                 }
                 .accessibilityLabel(AppLocale.t("cosmetic.receipt.dismiss"))
             }
@@ -401,7 +401,7 @@ struct ShowcaseManagement: View {
                         // i18n:[K] 2026-09-10 — EŞYA ADI — kayıtlı hüküm gereği kanonik ve DEĞİŞMEZ: bunlar eşyadır, mekanik değil. Çeviri eşyanın kimliğini ikiye böler.
                         Text(item.name)
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .lineLimit(1)
                     }
                     .frame(width: normalizeWidth(80))
@@ -413,12 +413,12 @@ struct ShowcaseManagement: View {
                             .overlay(
                                 Image(systemName: "plus")
                                     .font(.system(size: normalize(16)))
-                                    .foregroundStyle(.colorTextDark.opacity(0.2))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.2))
                             )
 
                         Text("Empty")
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.3))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     }
                     .frame(width: normalizeWidth(80))
                 }
@@ -450,11 +450,11 @@ struct ShowcaseManagement: View {
                 // 🔴 TAVAN SUNUCUDAN (burada ÜÇ yerde birden sabitti).
                 Text(String(format: AppLocale.t("showcase.limit.count"), secili, tavan))
                     .font(.inter(normalize(12), weight: .bold))
-                    .foregroundStyle(secili >= tavan ? .brand : .colorTextMutedDark2)
+                    .foregroundStyle(secili >= tavan ? .brand : Color.rdlSolukIkincil)
                 if secili >= tavan {
                     Text(AppLocale.t("showcase.limit.full"))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 Spacer()
             }
@@ -491,19 +491,19 @@ struct ShowcaseManagement: View {
                             // i18n:[K] 2026-09-10 — EŞYA ADI — aynı kanon; vitrinde görünen ad sunucunun verdiği addır.
                             Text(item.displayName)
                                 .font(.inter(normalize(14), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             // ZERO LAW — bu seçici userItems'ı filtrelemiyor;
                             // tükenmiş relic "x0" basardı.
                             Text(item.quantity > 0 ? "x\(item.quantity)" : ZeroLaw.notYet)
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         }
 
                         Spacer()
 
                         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(isSelected ? .brand : .colorTextDark.opacity(0.3))
+                            .foregroundStyle(isSelected ? .brand : Color.rdlMetin.opacity(0.3))
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))

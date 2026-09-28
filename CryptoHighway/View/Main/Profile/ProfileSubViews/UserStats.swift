@@ -37,7 +37,7 @@ struct UserStats: View {
 
                     Text(AppLocale.t("stats.careerPerformance"))
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     // Game picker
                     gamePicker
@@ -81,7 +81,7 @@ struct UserStats: View {
                     } label: {
                         Text(statsVM.displayName(for: title))
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(isSelected ? .white : .colorTextDark.opacity(0.6))
+                            .foregroundStyle(isSelected ? Color.rdlMetin : Color.rdlMetin.opacity(0.6))
                             .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
                             .background(
@@ -143,7 +143,7 @@ struct UserStats: View {
                         .rdlYazi(.satir)
                     Text(AppLocale.t("stats.careerBest"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 Spacer()
             }
@@ -151,7 +151,7 @@ struct UserStats: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("RANK")
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         .rdlYazi(.satir)
                     // ZERO LAW (Doktrin 2. Kural) — sıralanmamış kariyerde 28pt
                     // bir "—" duruyordu. Yokluk işareti yerine mühür dili:
@@ -165,7 +165,7 @@ struct UserStats: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .frame(height: normalize(34), alignment: .leading)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .accessibilityLabel(ZeroLaw.rankVoice(info.rank))
                 }
 
@@ -173,7 +173,7 @@ struct UserStats: View {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("SCORE")
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         .rdlYazi(.satir)
                     // ZERO LAW — kariyer skoru hiç işaretlenmediyse ("-" / "0")
                     // rekor dili: UNMARKED. Sahte skor uydurulmaz.
@@ -220,18 +220,18 @@ struct UserStats: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(m.periodLabel) · \(m.formattedPeriod)")
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         Text(m.isSealed
                              ? String(format: AppLocale.t("stats.sealed.at"), m.formattedSealedAt ?? "")
                              : AppLocale.t("stats.sealed.pending"))
-                            .foregroundStyle(m.isSealed ? Color.brandCyan.opacity(0.9) : .colorTextDark.opacity(0.35))
+                            .foregroundStyle(m.isSealed ? Color.brandCyan.opacity(0.9) : Color.rdlMetin.opacity(0.35))
                             .rdlYazi(.satir)
                     }
                     Spacer()
                     // ZERO LAW — geçmiş dönem satırı "0" basmaz.
                     Text(ZeroLaw.count(formatted: formatToShortNumber(Double(m.score) ?? 0), empty: ZeroLaw.unmarked))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
             }
         }
@@ -256,7 +256,7 @@ struct UserStats: View {
             if period.bestRanks.isEmpty {
                 Text(AppLocale.t("stats.noRecords"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     .padding(.vertical, normalizeHeight(8))
             } else {
                 ForEach(period.bestRanks) { entry in
@@ -277,13 +277,13 @@ struct UserStats: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(entry.formattedPeriod)
                                 .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                             // ZERO LAW — geçmiş dönem satırı "0" basmaz.
                             Text(ZeroLaw.count(formatted: entry.formattedScore, empty: ZeroLaw.unmarked))
                                 .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                         .padding(.leading, normalizeWidth(4))
 
@@ -309,7 +309,7 @@ struct UserStats: View {
         case 1: return Color.brandGold
         case 2: return Color.madalyaGumus
         case 3: return Color.madalyaBronz
-        default: return .colorTextDark
+        default: return Color.rdlMetin
         }
     }
 }

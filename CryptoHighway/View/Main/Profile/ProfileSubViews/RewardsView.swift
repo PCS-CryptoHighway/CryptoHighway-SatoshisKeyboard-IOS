@@ -41,7 +41,7 @@ struct RewardsView: View {
 
                         Text(AppLocale.t("rewards.active"))
                             .font(.inter(normalize(20), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                     if rewardVM.isLoading {
                         ProgressView()
@@ -91,15 +91,15 @@ struct RewardsView: View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "gift")
                 .font(.system(size: normalize(40)))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlMetin.opacity(0.3))
 
             Text(AppLocale.t("rewards.empty.title"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("rewards.empty.body"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
 
@@ -181,7 +181,7 @@ struct RewardsView: View {
                             .foregroundStyle(
                                 campaign.isActive
                                     ? Color.brandPurple
-                                    : .colorTextDark.opacity(0.3)
+                                    : Color.rdlMetin.opacity(0.3)
                             )
                     }
 
@@ -191,12 +191,12 @@ struct RewardsView: View {
                             .foregroundStyle(
                                 campaign.isActive
                                     ? Color.brandPurple
-                                    : .colorTextDark.opacity(0.4)
+                                    : Color.rdlMetin.opacity(0.4)
                             )
                             .tracking(2)
                         Text(campaign.name)
                             .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                 }
 
@@ -207,7 +207,7 @@ struct RewardsView: View {
             if let description = campaign.description, !description.isEmpty {
                 Text(description)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.65))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -242,11 +242,11 @@ struct RewardsView: View {
     private func infoChip(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(label)
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
     }
 

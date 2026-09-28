@@ -53,7 +53,7 @@ struct LiveEventDetailView: View {
             } else {
                 Text(AppLocale.t("event.detail.unavailable"))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
         .pageTitle(AppLocale.t("page.event"))
@@ -171,10 +171,10 @@ struct LiveEventDetailView: View {
                     )
                 Text(detail.title)
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                 Text(headerTiming(detail))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.bolum)
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -208,7 +208,7 @@ struct LiveEventDetailView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("event.detail.yourRank"))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 // ZERO LAW (Doktrin 2. Kural) — kayıt olmuş ama henüz skor
                 // üretmemiş oyuncu "—" rank + "0" skor görüyordu.
@@ -223,14 +223,14 @@ struct LiveEventDetailView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(AppLocale.t("event.detail.yourScore"))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 Text(detail.score > 0 ? formatToShortNumber("\(detail.score)") : ZeroLaw.notYet)
                     .font(.system(size: normalize(detail.score > 0 ? 20 : 13), weight: .black, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.countVoice(detail.score, label: AppLocale.t("event.score")))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -263,7 +263,7 @@ struct LiveEventDetailView: View {
     private func scoreSourceLine() -> some View {
         Text(AppLocale.t("event.detail.scoreSource"))
             .font(.inter(normalize(10), weight: .medium))
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, normalizeWidth(16))
     }
@@ -310,7 +310,7 @@ struct LiveEventDetailView: View {
                              ? AppLocale.t("event.rank.one", tier.rankStart)
                              : String(format: AppLocale.t("event.rank.range"), tier.rankStart, tier.rankEnd))
                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Spacer()
                         if let gold = tier.gold, gold > 0 {
                             // GEREK-0084 · ödül miktarı tam (FACT-4).
@@ -388,10 +388,10 @@ struct LiveEventDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(pack.name)
                         .font(.inter(normalize(12), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                     Text(AppLocale.t("event.detail.packLimited"))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .rdlYazi(.satir)
                 }
                 Spacer()
@@ -579,7 +579,7 @@ struct LiveEventDetailView: View {
                     // uydurma rakip asla eklenmez.
                     if lb.entries.count == 1, lb.entries[0].isMe {
                         Text(AppLocale.t("event.detail.boardFirstStands"))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .rdlYazi(.mantra)
                             .padding(.top, normalizeHeight(4))
                     }
@@ -588,7 +588,7 @@ struct LiveEventDetailView: View {
             } else {
                 Text(AppLocale.t("event.detail.beFirst"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(4))
             }
@@ -599,7 +599,7 @@ struct LiveEventDetailView: View {
         HStack(spacing: normalizeWidth(8)) {
             Text("\(entry.rank)")
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                .foregroundStyle(entry.rank <= 3 ? Color.brandGold : .colorTextMutedDark2)
+                .foregroundStyle(entry.rank <= 3 ? Color.brandGold : Color.rdlSolukIkincil)
                 .frame(width: normalizeWidth(26), alignment: .leading)
 
             KFImage(URL(string: entry.avatarUrl ?? ""))
@@ -614,7 +614,7 @@ struct LiveEventDetailView: View {
 
             Text(entry.name)
                 .font(.inter(normalize(12), weight: .semibold))
-                .foregroundStyle(entry.isMe ? accent : .colorTextDark)
+                .foregroundStyle(entry.isMe ? accent : Color.rdlMetin)
                 .lineLimit(1)
 
             Spacer()
@@ -624,7 +624,7 @@ struct LiveEventDetailView: View {
                 .font(.system(size: normalize(entry.score > 0 ? 12 : 9), weight: .black, design: .monospaced))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
         .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(8))

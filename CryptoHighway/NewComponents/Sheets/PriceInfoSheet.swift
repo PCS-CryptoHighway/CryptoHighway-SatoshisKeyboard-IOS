@@ -39,7 +39,7 @@ struct PriceInfoSheet: View {
                 HStack{
                     Spacer()
                     Text(AppLocale.t("trade.priceInfo.title"))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .font(.inter(normalize(20), weight: .bold))
                     Spacer()
                     Button {
@@ -49,7 +49,7 @@ struct PriceInfoSheet: View {
                         Image("XThin")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                             // 12.4 · HEDEF ALANI (Apple HIG ≥44pt). Glif 16pt,
                             // padding'le etkin alan 32pt kalıyordu — kapatma
@@ -60,7 +60,7 @@ struct PriceInfoSheet: View {
                             .padding(normalize(8))
                             .background {
                                 Circle()
-                                    .foregroundStyle(.colorTextDark.opacity(0.05))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.05))
                             }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -71,11 +71,11 @@ struct PriceInfoSheet: View {
                 
                 HStack{
                     Text(AppLocale.t("trade.priceInfo.rate"))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     
                     Text(rate)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .font(.inter(normalize(13), weight: .semibold))
                     
                 }
@@ -84,11 +84,11 @@ struct PriceInfoSheet: View {
                 
                 HStack{
                     Text(AppLocale.t("trade.priceInfo.diff"))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     
                     Text(priceImpact)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .font(.inter(normalize(13), weight: .semibold))
                     
                 }
@@ -97,11 +97,11 @@ struct PriceInfoSheet: View {
                 
                 HStack{
                     Text(AppLocale.t("trade.priceInfo.total"))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     
                     Text(minReceived)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .font(.inter(normalize(13), weight: .semibold))
                     
                 }

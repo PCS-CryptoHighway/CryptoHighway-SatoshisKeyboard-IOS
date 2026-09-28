@@ -92,7 +92,7 @@ struct DojoGateView: View {
                         }
                     }
                     Text(stance.styleSignature)
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .rdlYazi(.satir)
                 }
 
@@ -104,7 +104,7 @@ struct DojoGateView: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(8), weight: .black))
                 }
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             }
             .padding(normalize(12))
             .background(
@@ -127,12 +127,12 @@ struct DojoGateView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("fight.gate.rewardSlots"))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         .rdlYazi(.satir)
                     Spacer()
                     Text(slotStateLine(daily))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(daily.nextRewardPercent > 0 ? Color.brandGold : .colorTextDark.opacity(0.4))
+                        .foregroundStyle(daily.nextRewardPercent > 0 ? Color.brandGold : Color.rdlMetin.opacity(0.4))
                 }
 
                 HStack(spacing: normalizeWidth(4)) {
@@ -143,7 +143,7 @@ struct DojoGateView: View {
                             .fill(
                                 used
                                     ? (isFull ? Color.brandGold.opacity(0.85) : Color.brandGold.opacity(0.5))
-                                    : Color.colorTextDark.opacity(isFull ? 0.14 : 0.08)
+                                    : Color.rdlMetin.opacity(isFull ? 0.14 : 0.08)
                             )
                             .frame(height: normalizeHeight(isFull ? 8 : 6))
                     }
@@ -152,7 +152,7 @@ struct DojoGateView: View {
                 if daily.nextRewardPercent == 0 {
                     Text(AppLocale.t("fight.dojo.slotsSettled"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             .padding(normalize(12))
@@ -175,7 +175,7 @@ struct DojoGateView: View {
     private var kataLadder: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("fight.gate.kataLadder"))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .rdlYazi(.satir)
                 .padding(.horizontal, normalizeWidth(2))
 
@@ -208,20 +208,20 @@ struct DojoGateView: View {
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(8))
                                 .strokeBorder(
-                                    kata.locked ? Color.colorTextDark.opacity(0.1) : stance.accent.opacity(0.35),
+                                    kata.locked ? Color.rdlMetin.opacity(0.1) : stance.accent.opacity(0.35),
                                     lineWidth: 1
                                 )
                         )
                     Text(String(format: "%02d", kata.index))
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                        .foregroundStyle(kata.locked ? .colorTextDark.opacity(0.3) : stance.accent)
+                        .foregroundStyle(kata.locked ? Color.rdlMetin.opacity(0.3) : stance.accent)
                 }
                 .frame(width: normalize(38), height: normalize(38))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kata.title)
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                        .foregroundStyle(kata.locked ? .colorTextDark.opacity(0.35) : .colorTextDark)
+                        .foregroundStyle(kata.locked ? Color.rdlMetin.opacity(0.35) : Color.rdlMetin)
                         .tracking(1.5)
                     // 🔴 KİLİTLİ SATIR [Ç], KATA SATIRI [K] — ve ayrım F3.1'in kendisi.
                     // `kata.line` bir DOKTRİN cümlesidir: hiçbir şey AÇIKLAMAZ,
@@ -232,7 +232,7 @@ struct DojoGateView: View {
                     // göründü. Ölçüm karesi: `karne/probe/dojo.png` (2026-08-28).
                     Text(kata.locked ? AppLocale.t("fight.kata.locked") : kata.line)
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                 }
 
@@ -241,7 +241,7 @@ struct DojoGateView: View {
                 if kata.locked {
                     Image(systemName: "lock.fill")
                         .font(.system(size: normalize(11), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.25))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.25))
                 } else if vm.startingKataId == kata.id {
                     ProgressView()
                         .tint(stance.accent)
@@ -260,11 +260,11 @@ struct DojoGateView: View {
                                 .rdlYazi(.satir)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .foregroundStyle(.colorTextDark.opacity(0.25))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.25))
                         }
                         Text(String(format: AppLocale.t("fight.dojo.kataLine"), kata.eventCount, kata.durationMs / 1000))
                             .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
                             .tracking(0.5)
                     }
                 }
@@ -323,7 +323,7 @@ struct DojoGateView: View {
         if !kusaklar.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("fight.gate.rewardTable"))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .rdlYazi(.satir)
 
                 HStack(spacing: normalizeWidth(8)) {
@@ -354,7 +354,7 @@ struct DojoGateView: View {
 
                 Text(AppLocale.t("fight.dojo.slotRule"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             .padding(normalize(12))
             .background(

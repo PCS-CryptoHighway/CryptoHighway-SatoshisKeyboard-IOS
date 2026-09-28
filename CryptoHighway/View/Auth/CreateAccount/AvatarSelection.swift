@@ -46,7 +46,7 @@ struct AvatarSelection: View {
                         // avatar anytime." ile aynı sözü söyler.
                         Text(LocalizedStringKey("Later"))
                             .font(.inter(normalize(13), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
@@ -92,12 +92,12 @@ struct AvatarSelection: View {
 
                 Text(router.createName)
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(16))
 
                 Text("@\(router.createUsername.replacingOccurrences(of: "@", with: ""))")
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                 // KATEGORİ SEÇİMİ
                 HStack(spacing: normalizeWidth(12)) {
@@ -190,14 +190,14 @@ struct AvatarSelection: View {
                             "You can change your avatar anytime."
                         )
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .padding(.top, normalizeHeight(16))
                     }
                     .padding(.horizontal, normalizeWidth(16))
                     .overlay(alignment: .top) {
                         Rectangle()
                             .frame(height: 1)
-                            .foregroundStyle(.colorTextDark.opacity(0.1))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.1))
                     }
                     .background(.colorTabBar)
                 }

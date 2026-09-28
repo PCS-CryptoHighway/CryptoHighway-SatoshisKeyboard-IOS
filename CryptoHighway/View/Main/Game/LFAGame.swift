@@ -24,7 +24,7 @@ struct LFAGame: View {
     // minimalist hero (concentric rings + scope icon) + bgEnd card'lar +
     // monospaced HUD typography + accent solid PLAY button.
     private static var accent: Color { Color.brandCyan }
-    private static var textBright: Color { Color.textBright }
+    private static var textBright: Color { Color.rdlMetinYumusak }
     private static var textMuted: Color { Color.brandMuted }
     private static var bgEnd: Color { Color.bgDeepEnd }
 
@@ -179,7 +179,7 @@ struct LFAGame: View {
                         .font(.system(size: normalize(7), weight: .bold))
                 }
                 .rdlYazi(.eylem)
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlMetin.opacity(0.35))
                 .contentShape(Rectangle())
                 .onTapGesture {
                     // His: bu dosyanın kendi deseni (`hapticFeedback()`,
@@ -356,7 +356,7 @@ struct LFAGame: View {
             HStack {
                 Text("BADGE PASSIVE")
                     .font(.inter(normalize(11), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     .tracking(1.5)
                 Spacer()
                 if slot.setComplete {
@@ -370,7 +370,7 @@ struct LFAGame: View {
                     //   ("PARAGON"); rengi de taşıması saf tekrardır.
                     Text("PARAGON \(slot.paragon)")
                         .font(.inter(normalize(11), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 }
             }
 
@@ -408,7 +408,7 @@ struct LFAGame: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(Self.pasifAdi(passive))
                                 .font(.inter(normalize(13), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             if let passives = slot.passives {
                                 // ⚠ ADLANDIRAMADIĞIMI GÖSTERMİYORUM (ölçüldü):
                                 //   sunucuda `passives` bir `Record<string, number>`
@@ -435,14 +435,14 @@ struct LFAGame: View {
                     } else {
                         Text(slot.setComplete ? "Tap to select passive" : "Equip 3 items to unlock")
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
 
                     Spacer()
 
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(12)))
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 }
                 .padding(normalizeWidth(12))
                 .background(
@@ -465,7 +465,7 @@ struct LFAGame: View {
             VStack(spacing: normalizeHeight(6)) {
                 Text("STATS")
                     .font(.inter(normalize(11), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.3))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     .tracking(3)
 
                 // Laser Focus Line
@@ -486,7 +486,7 @@ struct LFAGame: View {
                 } label: {
                     Image(systemName: "info.circle")
                         .font(.system(size: normalize(14), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         .background(
                             Circle()
@@ -528,7 +528,7 @@ struct LFAGame: View {
 
                 Text("MR")
                     .font(.inter(normalize(7), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
                     .textCase(.uppercase)
             }
 
@@ -553,7 +553,7 @@ struct LFAGame: View {
 
             Text(AppLocale.t("lfa.mr.peakAps"))
                 .font(.inter(normalize(6), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
 
             // Mini laser accent
             Rectangle()

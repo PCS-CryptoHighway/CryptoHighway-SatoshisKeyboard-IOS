@@ -77,13 +77,13 @@ struct StartView: View {
 
                 Text(welcomeText)
                     .font(.inter(normalize(24), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(6))
                     .multilineTextAlignment(.center)
 
                 Text("start_description")
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.8))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.8))
                     .padding(.top, normalizeHeight(16))
                     .multilineTextAlignment(.center)
 
@@ -192,10 +192,10 @@ struct StartView: View {
             .safeAreaInset(edge: .bottom) {
                 Text(termsAndPrivacyText)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, normalizeHeight(16))
-                    .tint(.colorTextDark)
+                    .tint(Color.rdlMetin)
                     .environment(\.openURL, OpenURLAction { url in
                         if url.absoluteString == "app://terms" {
                             showTermsOfUse = true

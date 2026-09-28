@@ -57,7 +57,7 @@ struct CreateName: View {
                     )
                 )
                 .font(.inter(normalize(24), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
                 .focused($isFocused)
                 .submitLabel(.continue)

@@ -21,7 +21,7 @@ private enum StreakPalette {
     static var focusHeat: Color { Color.brandAmber }     // amber — canlı streak
     static var flameRed: Color { Color.brandRed }     // kırık / risk
     static var flowPurple: Color { Color.brandPurple }
-    static var textBright: Color { Color.textBright }
+    static var textBright: Color { Color.rdlMetinYumusak }
     static var textMuted: Color { Color.brandMuted }
 }
 

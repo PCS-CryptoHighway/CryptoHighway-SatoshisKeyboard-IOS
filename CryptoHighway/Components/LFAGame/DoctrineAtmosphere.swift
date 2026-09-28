@@ -170,7 +170,11 @@ struct DoctrineAtmosphere: View {
                         )
                     }
                 } else {
-                    Color.colorTabBar
+                    // M1-E K1 (mimari notu §5.1 adım 3): kuşanmasız zemin temaya
+                    // BAĞLI derinlik rolü — Pro'da bugünkü `colorTabBar`ın kendisi
+                    // (`rdlDerinlik` Pro dalı), açık temalarda #F1F1F1. Kuşanılmış
+                    // doktrin dalı KİMLİKTİR, temaya bağlanmaz (D5).
+                    Color.rdlDerinlik
                 }
             }
         }
@@ -214,7 +218,7 @@ struct DoctrineBarTint: View {
                 c.accent.opacity(0.05).blendMode(.plusLighter)  // atmosfer wash'i eşle
             }
         } else {
-            Color.colorTabBar
+            Color.rdlDerinlik   // M1-E K1: kuşanmasız şerit = derinlik rolü
         }
     }
 }

@@ -134,7 +134,7 @@ struct HighwayPassView: View {
 
                 Text(seasonDisplayTitle(season.title))
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
 
                 // MONEY IN — Ryu: pass yolculuğu KUŞANILAN doktrinin YOLU/seferi, ama
@@ -154,7 +154,7 @@ struct HighwayPassView: View {
                 } else {
                     // >48h — mevcut nötr gri metin AYNEN (sıfır regresyon).
                     Text(remainingText(season.endsAt))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .rdlYazi(.bolum)
                 }
 
@@ -188,7 +188,7 @@ struct HighwayPassView: View {
                      ? "MAX"
                      : "\(progress.xpIntoTier > 0 ? hxpNumber(progress.xpIntoTier) : ZeroLaw.notYet) / \(hxpNumber(progress.xpForNextTier)) HXP")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -242,7 +242,7 @@ struct HighwayPassView: View {
                  ? AppLocale.t("pass.buy.closing")
                  : AppLocale.t("pass.buy.neutral"))
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(finalWindow ? accent : Color.colorTextMutedDark2)
+                .foregroundStyle(finalWindow ? accent : Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
         }
@@ -320,7 +320,7 @@ struct HighwayPassView: View {
                             .rdlYazi(.bolum)
                         Text(LocalizedStringKey("season.guest.notice.body"))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.85))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.85))
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.leading)
                     }
@@ -367,7 +367,7 @@ struct HighwayPassView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(a.title)
                                 .font(.inter(normalize(12), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             // Çoğul: `.stringsdict` altyapısı henüz yok
                             // (plan S-08) → tekil/çoğul iki AYRI anahtar.
                             // Elle dize birleştirme YAPILMAZ.
@@ -382,7 +382,7 @@ struct HighwayPassView: View {
                                 : Text(String(format: AppLocale.t("highway.archive.waiting.n", value: "%d rewards still waiting"),
                                               a.claimableCount))
                                 .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         }
                         Spacer()
                         // Şerit kapanmaz sözleşmesinin görünür hâli.
@@ -403,7 +403,7 @@ struct HighwayPassView: View {
 
                 Text(LocalizedStringKey("highway.archive.footnote"))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2.opacity(0.75))
+                    .foregroundStyle(Color.rdlSolukIkincil.opacity(0.75))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, normalizeWidth(16))
@@ -523,7 +523,7 @@ struct HighwayPassView: View {
         // dosyanın kendi kuralı (`progress.tier > 0 ? "TIER n" : notYet`) ve
         // auto-scroll'un `guard progress.tier > 1`'i ile aynı hizada.
         let isHere = currentTier >= 1 && tier == currentTier
-        let accent: Color = reached ? Color.brandGold : Color.colorTextMutedDark2
+        let accent: Color = reached ? Color.brandGold : Color.rdlSolukIkincil
         return ZStack {
             Circle()
                 .fill(isHere ? accent.opacity(0.92)
@@ -787,7 +787,7 @@ struct HighwayPassView: View {
                                 .frame(width: normalize(18))
                             Text(source.name)
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(source.kota.dolu ? .colorTextMutedDark2 : .colorTextDark)
+                                .foregroundStyle(source.kota.dolu ? Color.rdlSolukIkincil : Color.rdlMetin)
                             Spacer()
                             Text(verbatim: "+\(source.kota.xp)")
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -799,8 +799,8 @@ struct HighwayPassView: View {
                             Text(verbatim: "\(source.kota.used)/\(source.kota.dailyCap)")
                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(source.kota.dolu
-                                                 ? .colorTextMutedDark2
-                                                 : .colorTextDark.opacity(0.7))
+                                                 ? Color.rdlSolukIkincil
+                                                 : Color.rdlMetin.opacity(0.7))
                                 .frame(width: normalizeWidth(48), alignment: .trailing)
                                 .accessibilityLabel(
                                     String(format: AppLocale.t("highway.earn.usedA11y",
@@ -824,7 +824,7 @@ struct HighwayPassView: View {
                                           + "Your runs still count — score, P1X and drops are "
                                           + "unaffected. HXP renews tomorrow."))
                         .font(.inter(normalize(9), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, normalizeHeight(2))
                 }
@@ -880,7 +880,7 @@ struct HighwayPassView: View {
                 }
 
                 Text(String(format: AppLocale.t("highway.milestone.tier", value: "TIER %d"), next.tier))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
 
                 if next.claimable {
@@ -889,7 +889,7 @@ struct HighwayPassView: View {
                         .rdlYazi(.satir)
                 } else if needed > 0 {
                     Text(String(format: AppLocale.t("highway.milestone.away", value: "%@ HXP TO GO"), hxpNumber(needed)))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .rdlYazi(.satir)
                 }
             }
@@ -910,7 +910,7 @@ struct HighwayPassView: View {
         if let secs = remainingSeconds(endsAt), secs > 0 {
             // Görsel tur 2026-08 (tur 3) — mono eyebrow satırı EN-kanonik (verbatim).
             Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.ledger(secs)))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
         }
     }
@@ -1088,7 +1088,7 @@ private struct SeasonClosingLabel: View {
             )
             Text(AppLocale.t("pass.closing.note"))   // "Season 1" sabiti kaldırıldı — bkz. yukarıdaki not
                 .rdlYazi(.mantra)
-                .foregroundStyle(Color.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(20))
         }
@@ -1202,10 +1202,10 @@ private struct SeasonPromiseState: View {
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("pass.noSeason"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t("pass.next.paving"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(40))
             }

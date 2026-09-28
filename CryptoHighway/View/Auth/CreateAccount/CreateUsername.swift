@@ -35,7 +35,7 @@ struct CreateUsername: View {
 
                 Text(LocalizedStringKey("This is the name the leaderboard will carry."))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .padding(.top, normalizeHeight(6))
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -136,7 +136,7 @@ struct CreateUsername: View {
                             ? .brand.opacity(0.1)
                             : .brandTunes500,
                         textColor: isButtonDisabled
-                            ? .colorTextDark.opacity(0.4)
+                            ? Color.rdlMetin.opacity(0.4)
                         : .brandTunes950
                     ) {
                         guard !isButtonDisabled else { return }

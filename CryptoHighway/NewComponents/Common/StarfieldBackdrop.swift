@@ -27,9 +27,14 @@ struct StarfieldBackdrop: View {
     // "tema kırık"). Worn varsa DoctrineAtmosphere paleti; yoksa soğuk deep-space.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
-    private var gradTop: Color { worn.map { DoctrineAtmosphere.palette($0).top } ?? Color.zeminBosluk }
-    private var gradMid: Color { worn.map { DoctrineAtmosphere.palette($0).mid } ?? Color.deepNavy }
-    private var gradBottom: Color { worn.map { DoctrineAtmosphere.palette($0).bottom } ?? Color.zeminBosluk }
+    // M1-E K3: kuşanmasız zemin temaya BAĞLI. Pro dalı bugünkü değerleri okur
+    // (zeminBosluk · deepNavy — Classic piksel 0); öteki temalar derinlik ↔ zemin.
+    private var pro: Bool { TemaYonetici.ortak.etkinTema == .pro }
+    private var gradTop: Color { worn.map { DoctrineAtmosphere.palette($0).top } ?? (pro ? Color.zeminBosluk : Color.rdlDerinlik) }
+    private var gradMid: Color { worn.map { DoctrineAtmosphere.palette($0).mid } ?? (pro ? Color.deepNavy : Color.rdlZemin) }
+    private var gradBottom: Color { worn.map { DoctrineAtmosphere.palette($0).bottom } ?? (pro ? Color.zeminBosluk : Color.rdlDerinlik) }
+    /// Yıldız: koyu temada beyaz, açık temada mürekkep (beyaz yıldız beyaz gökte görünmez).
+    private var yildizRengi: Color { TemaYonetici.ortak.etkinTema.acik ? Color.rdlMetin : Color.rdlMetin }
     private var glowAccent: Color { worn?.accent ?? accent }
 
     /// Pre-computed star geometry — stable across renders, no per-frame
@@ -78,7 +83,7 @@ struct StarfieldBackdrop: View {
                 ForEach(0..<stars.count, id: \.self) { i in
                     let star = stars[i]
                     Circle()
-                        .fill(.white.opacity(star.alpha))
+                        .fill(yildizRengi.opacity(star.alpha))
                         .frame(width: star.size, height: star.size)
                         .position(
                             x: star.x * geo.size.width,

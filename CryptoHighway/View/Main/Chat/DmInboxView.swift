@@ -79,11 +79,11 @@ struct DmInboxView: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(verbatim: "@\(t.displayName)")
                         .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
                     Text(verbatim: t.sonMesaj)
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                 }
                 Spacer()
@@ -91,7 +91,7 @@ struct DmInboxView: View {
                     // ⚠ SAYI UYDURULMAZ: sunucunun saydığı okunmamış.
                     Text(verbatim: "\(min(t.okunmamis, 99))")
                         .font(.inter(normalize(10), weight: .semibold).monospacedDigit())
-                        .foregroundStyle(.colorTabBar)
+                        .foregroundStyle(Color.inkOnGold)   // M1-E: kör turuncu dolgu (colorPrimary2) üstü kör mürekkep
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
                         .background(Capsule().fill(Color.colorPrimary2))
