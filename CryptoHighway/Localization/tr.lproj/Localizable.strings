@@ -4398,7 +4398,7 @@
 "sk.paket.defterBos" = "Açılışların zarı ve nonce'uyla burada görünür.";
 "sk.paket.satildi" = "geri satıldı";
 "sk.paket.kozmetik" = "Kozmetik";
-"sk.paket.magaza" = "Mağaza paketleri";
+"sk.paket.magaza" = "Store paketleri";
 "sk.paket.onay.baslik" = "Bu paketi açalım mı?";
 "sk.paket.onay.ac" = "Aç";
 "sk.paket.onay.fiyat" = "Fiyat";
