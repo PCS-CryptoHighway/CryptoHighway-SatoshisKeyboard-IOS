@@ -4158,6 +4158,7 @@
 "sk.terminal.trail" = "İZLEYEN STOP";
 "sk.terminal.fiyat" = "fiyat";
 "sk.terminal.mesafe" = "mesafe";
+"sk.klavye.tamam" = "Tamam";
 "sk.terminal.k.size" = "Büyüklük";
 "sk.terminal.k.entry" = "Giriş (tahmini)";
 "sk.terminal.k.openFee" = "Açılış ücreti";
