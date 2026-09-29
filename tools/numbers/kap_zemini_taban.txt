@@ -1,3 +1,3 @@
 # KAP ZEMİNİ MANDALI — ayrı kart malzemesi · kanonik kabuk çağrısı
-# MANDAL: 133/99 + 136/76 → 131/103 (dalga 2 birleşimi, nöbet yeniden ölçtü)
-131 103
+# MANDAL: 139/77 → 131/108
+131 108

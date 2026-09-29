@@ -875,6 +875,60 @@ async function malzeme() {
     uyanik,
     flas,
     sureler,
+    doku: doku(),
+  };
+}
+
+/**
+ * (M2 · I3-i) Klavyenin DOKUSU — renk dışı malzeme: `KeyboardArt.tsx`in
+ * ENGRAVED/CRACKS dizileri, `wear` deseni, `seams`, `soft`/`glow` filtreleri,
+ * köz sızıntısı; `keyboard.css`in `.engrave`/`.engrave-glow`/`.cracks`/`.seams`
+ * kuralları; `app.css`in `heartbeat` ve `ember-flicker` keyframe'leri.
+ */
+function doku() {
+  const hx = (s) => s.replace('#', '').toUpperCase();
+  const art = readFileSync(join(KOK, 'src/components/keyboard/KeyboardArt.tsx'), 'utf8');
+  const css = readFileSync(join(KOK, 'src/styles/keyboard.css'), 'utf8');
+  const app = readFileSync(join(KOK, 'src/styles/app.css'), 'utf8');
+  const sart = (m, ad) => { if (!m) throw new Error(`ÇIPA KAYDI: ${ad}`); return m; };
+  const dizi = (ad) => {
+    const m = sart(art.match(new RegExp(`const ${ad} = \\[([\\s\\S]*?)\\]\\n`)), `KeyboardArt.tsx ${ad}`);
+    return [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1]);
+  };
+  const blur = (id) => Number(sart(art.match(new RegExp(`id=\\{\`${id}-\\$\\{uid\\}\`\\}[^>]*>\\s*<feGaussianBlur stdDeviation="([\\d.]+)"`)), `${id} filtresi`)[1]);
+  const asinma = sart(art.match(/<pattern id=\{`wear-\$\{uid\}`\} width="(\d+)" height="\d+" patternUnits="userSpaceOnUse" patternTransform="rotate\((\d+)\)">\s*<line[^>]*stroke="(#[0-9a-fA-F]{6})" strokeWidth="([\d.]+)" opacity="([\d.]+)"/), 'wear deseni');
+  const dikis = sart(art.match(/className="seams" x=\{PAD - (\d+)\}[^>]*rx="(\d+)" fill="(#[0-9a-fA-F]{6})"/), 'seams');
+  const catlak = sart(art.match(/strokeWidth="(\d+)">\s*\{CRACKS[\s\S]*?<g stroke="(#[0-9a-fA-F]{6})" strokeWidth="(\d+)">/), 'çatlak çizgileri');
+  const sizinti = sart(art.match(/legend \? 0\.4 : ([\d.]+)\)\s*\}, legend \? \d+ : (\d+)\)/), 'köz sızıntısı');
+  const kural = (secici) => { const i = css.indexOf(secici + ' {'); if (i < 0) throw new Error(`ÇIPA KAYDI: ${secici}`); return css.slice(i, css.indexOf('}', i)); };
+  const eng = kural('.kb .engrave');
+  const anim = (secici, ad) => { const m = sart(kural(secici).match(new RegExp(`animation: ${ad} ([\\d.]+)s ease-in-out infinite`)), `${secici} animasyonu`); return Math.round(Number(m[1]) * 1000); };
+  const kareler = (ad) => {
+    const i = app.indexOf(`@keyframes ${ad} {`); if (i < 0) throw new Error(`ÇIPA KAYDI: @keyframes ${ad}`);
+    let d = 0, j = app.indexOf("{", i); do { if (app[j] === '{') d++; else if (app[j] === '}') d--; j++; } while (d > 0);
+    const govde = app.slice(app.indexOf('{', i) + 1, j - 1);
+    const out = [];
+    for (const m of govde.matchAll(/([\d%,\s]+)\{\s*opacity:\s*([\d.]+);\s*\}/g)) {
+      for (const y of m[1].split(',').map((s) => s.trim()).filter(Boolean)) out.push([Number(y.replace('%', '')) / 100, Number(m[2])]);
+    }
+    return out.sort((a, b) => a[0] - b[0]);
+  };
+  return {
+    kazima: dizi('ENGRAVED'),
+    catlaklar: dizi('CRACKS'),
+    parlamaBulanik: blur('glow'),
+    yumusakBulanik: blur('soft'),
+    asinma: { adim: Number(asinma[1]), aci: Number(asinma[2]), renk: hx(asinma[3]), kalinlik: Number(asinma[4]), opaklik: Number(asinma[5]) },
+    dikis: { tasma: Number(dikis[1]), kose: Number(dikis[2]), renk: hx(dikis[3]) },
+    catlak: { pariltiKalinlik: Number(catlak[1]), cekirdek: hx(catlak[2]), cekirdekKalinlik: Number(catlak[3]) },
+    kazimaYazi: { punto: Number(sart(eng.match(/font-size: (\d+)px/), '.engrave punto')[1]), aralikEm: Number(sart(eng.match(/letter-spacing: ([\d.]+)em/), '.engrave aralık')[1]) },
+    kazimaParilti: Number(sart(kural('.kb .engrave-glow').match(/opacity: ([\d.]+)/), 'engrave-glow')[1]),
+    kazimaPariltiAL: Number(sart(kural('.kb.tier-ancient-legendary .engrave-glow').match(/opacity: ([\d.]+)/), 'AL engrave-glow')[1]),
+    kalpAtisiMs: anim('.kb .cracks', 'heartbeat'),
+    korTitremesiMs: anim('.kb .seams', 'ember-flicker'),
+    kalpAtisi: kareler('heartbeat'),
+    korTitremesi: kareler('ember-flicker'),
+    sizinti: { ms: Number(sizinti[2]), guc: Number(sizinti[1]) },
   };
 }
 

@@ -640,6 +640,25 @@ cikti["malzeme"] = [
                 "glowMs": SKKlavyeMalzemesi.parlamaGecisMs,
                 "flashLayerMs": SKKlavyeMalzemesi.flasKatmaniMs,
                 "pressPx": SKKlavyeMalzemesi.basisCokmesi],
+    // (M2 · I3-i) doku — `KeyboardArt.tsx` + `keyboard.css` + `app.css`
+    "doku": {
+        let d = SKKlavyeDokuVerisi.self
+        let kareler = { (k: [SKKareNoktasi]) in k.map { [$0.oran, $0.deger] } }
+        return [
+            "kazima": d.kazima, "catlaklar": d.catlaklar,
+            "parlamaBulanik": d.parlamaBulanik, "yumusakBulanik": d.yumusakBulanik,
+            "asinma": ["adim": d.asinmaAdimi, "aci": d.asinmaAcisi, "renk": d.asinma,
+                       "kalinlik": d.asinmaKalinlik, "opaklik": d.asinmaOpaklik],
+            "dikis": ["tasma": d.dikisTasma, "kose": d.dikisKose, "renk": d.dikis],
+            "catlak": ["pariltiKalinlik": d.catlakPariltiKalinlik, "cekirdek": d.catlakCekirdek,
+                       "cekirdekKalinlik": d.catlakCekirdekKalinlik],
+            "kazimaYazi": ["punto": d.kazimaPunto, "aralikEm": d.kazimaAralikEm],
+            "kazimaParilti": d.kazimaParilti, "kazimaPariltiAL": d.kazimaPariltiAL,
+            "kalpAtisiMs": d.kalpAtisiMs, "korTitremesiMs": d.korTitremesiMs,
+            "kalpAtisi": kareler(d.kalpAtisi), "korTitremesi": kareler(d.korTitremesi),
+            "sizinti": ["ms": d.korSizintisiMs, "guc": d.korSizintisiGucu],
+        ] as [String: Any]
+    }(),
 ] as [String: Any]
 
 // Besleme tazeliği (denetim D, 2026-09-25) — prototip `sim/prices.ts`.
