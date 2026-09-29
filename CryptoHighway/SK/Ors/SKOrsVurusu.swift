@@ -83,7 +83,8 @@ struct SKOrsVurusu: View {
     // MARK: - Parçalar
 
     private var baslik: String {
-        nesne.master
+        if nesne.efsane { return SKOrsMetin.efsaneAdi } // yanmış PAL, PAL diye yazılmaz (KARAR 28 b)
+        return nesne.master
             ? "\(AppLocale.t("sk.ors.masterad", value: "Quantum Reforge Master")) \(SKOrsMetin.kademeAdi(nesne.tier)) +\(nesne.plus)"
             : SKKlavyeMerdiveni.klavyeAdi(nesne.kademe ?? .standard, nesne.plus)
     }
@@ -95,7 +96,8 @@ struct SKOrsVurusu: View {
     private var kademeSatiri: String {
         let ad = SKOrsMetin.kademeAdi(nesne.tier).uppercased()
         guard !nesne.master, let k = nesne.kademe else { return ad }
-        return "\(ad) · \(SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(k, nesne.plus)))"
+        let x = SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(k, nesne.plus))
+        return nesne.efsane ? x : "\(ad) · \(x)"
     }
 
     private var siradakiSatiri: String {

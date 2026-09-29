@@ -92,7 +92,7 @@ struct SKOrsKartlarKancasi: View {
 
     private var sizinki: SKKademe? {
         let k = servis.esyalar?.keyboards ?? []
-        return (k.first { $0.equipped == true && !$0.trial } ?? k.first { !$0.trial })?.kademe
+        return (k.first { $0.equipped == true && $0.elde } ?? k.first { $0.elde })?.kademe
     }
 
     var body: some View {

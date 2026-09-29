@@ -363,7 +363,8 @@ fi
 # 2026-09-29 · M2 iOS birleşimi: sk 362 + sk_adalet_guard (I3-a) + sk_paket_oran_guard (I3-b) = 364 (ölçüldü).
 # 2026-09-29 · dalga 3 birleşimi: sk 364 + M2'nin iki nöbeti (sk_adalet_guard · sk_paket_oran_guard) = 366 (ölçüldü).
 # 2026-09-29 · tuş etiketi birleşimi: sk 366 + tus_ic_boslugu_guard = 367 (ölçüldü).
-NOBET_TABANI=368
+# 2026-09-29 · yarım-yukarı birleşimi: sk 368 (efsane) + yarim_yukari_kisaltma_guard = 369 (ölçüldü).
+NOBET_TABANI=369
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

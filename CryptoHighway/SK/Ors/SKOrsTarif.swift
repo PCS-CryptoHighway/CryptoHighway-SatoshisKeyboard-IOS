@@ -51,10 +51,11 @@ enum SKOrsOnizlemeHesabi {
         guard let n = nesne.nesne else { return nil }
         let adim = SKForge.sonrakiAdim(n)
         let bedel = SKForge.adimBedeli(adim, parametreler)
-        // Sıra sunucuyla aynı (S2-b sözleşmesi, ilk tutan): TRIAL › MAX › KEYS ›
+        // Sıra sunucuyla aynı (S2-b sözleşmesi, ilk tutan): LEGEND_LOST › TRIAL › MAX › KEYS ›
         // Master › (malzeme) › Copy Scroll › Boost Scroll; gold/$ yetersizliği
         // (NO_GOLD/NO_FUNDS) yalnız sunucuda — bakiye burada okunmaz.
         let yerelEngel: String? = {
+            if nesne.kayip { return "LEGEND_LOST" }
             if nesne.trial { return "TRIAL" }
             if adim.tur == .max { return "MAX" }
             if bedel.key > 0 { return "KEYS_REQUIRED" }

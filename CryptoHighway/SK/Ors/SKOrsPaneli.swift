@@ -39,7 +39,7 @@ struct SKOrsPaneli: View {
     /// Merdivendeki işaret: kuşanılmış klavye, yoksa ilk trial olmayan.
     private var sizinki: SKKademe? {
         let k = servis.esyalar?.keyboards ?? []
-        return (k.first { $0.equipped == true && !$0.trial } ?? k.first { !$0.trial })?.kademe
+        return (k.first { $0.equipped == true && $0.elde } ?? k.first { $0.elde })?.kademe
     }
 
     var body: some View {
@@ -67,7 +67,7 @@ struct SKOrsPaneli: View {
     private func varsayilaniSec(_ e: SKOrsEsyalarDTO?) {
         guard let e else { return }
         if let id = secili, (e.masters + e.keyboards).contains(where: { $0.id == id }) { return }
-        secili = e.masters.first?.id ?? e.keyboards.first { !$0.trial }?.id
+        secili = e.masters.first?.id ?? e.keyboards.first { $0.elde }?.id
     }
 }
 

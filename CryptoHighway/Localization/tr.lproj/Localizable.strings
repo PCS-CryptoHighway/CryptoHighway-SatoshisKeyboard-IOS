@@ -4592,6 +4592,7 @@
 "sk.ors.engel.masteryok" = "Önce bir Quantum Reforge Master gerekir.";
 "sk.ors.engel.standardbitti" = "Standard merdiveni tamam.";
 "sk.ors.engel.tepe" = "Merdivenin tepesi.";
+"sk.ors.engel.kayip" = "Bu Satoshi's Keyboard sonraki koruyucuya kaybedildi. Kaybedilen Keyboard reforge edilemez.";
 "sk.ors.engel.trial" = "Trial keyboard'lar reforge edilmez.";
 "sk.ors.hata.ag" = "Sunucuya ulaşılamadı — yeniden dokun, aynı vuruş yeniden gider.";
 "sk.ors.hata.yetersiz" = "Bu adım için gold ya da Sanal $ yetmiyor.";
@@ -4611,12 +4612,15 @@
 "sk.ors.orsu.vur" = "VUR";
 "sk.ors.probe.baslik" = "QUANTUM REFORGE";
 "sk.ors.rozet.oyunici" = "OYUN İÇİ";
+"sk.ors.rozet.kayip" = "KAYBEDİLDİ";
 "sk.ors.rozet.trial" = "TRIAL";
 "sk.ors.secici.baslik" = "KEYBOARD & MASTER";
 "sk.ors.secici.klavyeler" = "KEYBOARDS";
 "sk.ors.secici.klavyeyok" = "Henüz keyboard yok.";
 "sk.ors.secici.master" = "QUANTUM REFORGE MASTER";
 "sk.ors.secici.masteryok" = "Henüz Master yok.";
+"sk.ors.secici.kayip" = "Koruyucu No. %d aldı";
+"sk.ors.secici.kayipnosuz" = "Kaybedildi · reforge edilemez";
 "sk.ors.secici.trial" = "Trial · reforge edilmez";
 "sk.ors.seviye" = "seviye %d";
 "sk.ors.tarif.baslik" = "TARİF";
