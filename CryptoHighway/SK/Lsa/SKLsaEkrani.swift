@@ -73,11 +73,12 @@ private struct SKLsaKurulKarti: View {
                 Text(kurul.you.map { SKLsaMetin.f("lsa.board.rank", SKLsaMetin.tam($0.rank), toplam, enIyi) }
                      ?? SKLsaMetin.f("lsa.board.unranked", toplam, enIyi))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
-                TimelineView(.periodic(from: .now, by: 1)) { b in
-                    let kesim = SKM3Istemci.an(kurul.windowStart).map {
-                        Date(timeIntervalSince1970: Double(SKKesimTakvimi.sonrakiKesim(
-                            pencereBasi: Int($0.timeIntervalSince1970 * 1000))) / 1000)
-                    }
+                let kesim = SKM3Istemci.an(kurul.windowStart).map {
+                    Date(timeIntervalSince1970: Double(SKKesimTakvimi.sonrakiKesim(
+                        pencereBasi: Int($0.timeIntervalSince1970 * 1000))) / 1000)
+                }
+                // Kadans kalan süreden (`CountdownCadence`): uzakken dakikalık, sonda saniyelik.
+                TimelineView(.countdown(deadline: kesim)) { b in
                     Text(SKLsaMetin.f("lsa.board.leader", kurul.rows.first.map { SKLsaMetin.tam($0.score) } ?? "—",
                                       SKM3Bicim.kalan(kesim, simdi: b.date)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -505,27 +506,21 @@ private struct SKLsaDefter: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            if defter.isEmpty {
-                emptyState
-            } else {
-                ForEach(defter) { l in
-                    HStack(spacing: normalizeWidth(6)) {
-                        Text(verbatim: sol(l)).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                        Spacer(minLength: 0)
-                        Text(verbatim: SKSanalDolar.isaretli(l.pnlNet) + (l.puan > 0 ? " · +" + SKLsaMetin.tam(l.puan) : ""))
-                            .rdlYazi(.satirMetni).monospacedDigit()
-                            .foregroundStyle(l.pnlNet >= 0 ? Color.rdlVeri : Color.rdlZarar)
-                            .skTekSatir()
-                    }
+            // Kuralın kendisi (prototip boş defterde yazar): kombo nasıl büyür,
+            // nasıl kırılır — defterin açıklaması, boş-durum değil; hep üstte.
+            Text(SKLsaMetin.t("lsa.log.empty"))
+                .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+            ForEach(defter) { l in
+                HStack(spacing: normalizeWidth(6)) {
+                    Text(verbatim: sol(l)).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    Spacer(minLength: 0)
+                    Text(verbatim: SKSanalDolar.isaretli(l.pnlNet) + (l.puan > 0 ? " · +" + SKLsaMetin.tam(l.puan) : ""))
+                        .rdlYazi(.satirMetni).monospacedDigit()
+                        .foregroundStyle(l.pnlNet >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                        .skTekSatir()
                 }
             }
         }
-    }
-
-    /// Boş defter: kuralın kendisi (prototip `focus.log.length === 0`).
-    private var emptyState: some View {
-        Text(SKLsaMetin.t("lsa.log.empty"))
-            .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
     }
 
     private func sol(_ l: SKLsaDefterSatiri) -> String {
