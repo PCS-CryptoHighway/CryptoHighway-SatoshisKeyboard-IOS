@@ -46,6 +46,10 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 CEKIRDEK = KOK / "CryptoHighway/SK/Cekirdek"
+# Kanonik kısaltma geçidi (SAYI POLİTİKASI §7b.5, floor): `SKSanalDolar.kisa`
+# onu çağırır (2026-09-29, half-up yasağı). Yalnız Foundation; çekirdekle
+# birlikte derlenir ve önbellek anahtarına girer.
+KANONIK = [KOK / "CryptoHighway/Extensions&Enums/SymbolFormatting.swift"]
 ARAC = KOK / "tools/sk-cekirdek"
 URETICI = ARAC / "referans-uret.mjs"
 REFERANS = ARAC / "referans.json"
@@ -98,6 +102,10 @@ def swift_olcumu() -> tuple[dict | None, str]:
     kaynaklar = sorted(CEKIRDEK.glob("*.swift"))
     if not kaynaklar:
         return None, f"çekirdek dosyası yok: {CEKIRDEK}"
+    eksik = [str(k) for k in KANONIK if not k.is_file()]
+    if eksik:
+        return None, f"kanonik geçit yok: {eksik}"
+    kaynaklar += KANONIK
 
     # ── DERLEME ÖNBELLEĞİ ────────────────────────────────────────────────
     # Ölçüldü (2026-09-21): `swiftc` bu ağaçta 22-25 sn sürüyor ve nöbetin

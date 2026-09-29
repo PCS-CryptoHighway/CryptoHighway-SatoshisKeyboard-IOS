@@ -13,7 +13,9 @@
 //  istemcide yoktur (not §4.6: istemcide para matematiği yok).
 //
 //  ═══ SAF ═════════════════════════════════════════════════════════════════
-//  Foundation dışında bağımlılık yok; `tools/sk-cekirdek` harness'ı derler.
+//  Foundation + kanonik kısaltma geçidi `formatToShortNumber`
+//  (`Extensions&Enums/SymbolFormatting.swift`, yalnız Foundation) dışında
+//  bağımlılık yok; `tools/sk-cekirdek` harness'ı ikisini birlikte derler.
 //  Yuvarlama `halfUp` = JS `halfExpand` (yarım sıfırdan uzağa), `en_US_POSIX`
 //  (fiyat bir sayıdır, cümle değil — dil değişse de biçim değişmez).
 //
@@ -46,19 +48,20 @@ public enum SKSanalDolar {
         return (usd >= 0 ? "+" : "-") + "$" + s
     }
 
-    /// Yüzde: `+0.30%` · `-1.20%` (prototip `pnlPct.toFixed(2)`).
-    /// Kısa büyüklük — `$1.2M` · `$850K` · `$0` (prototip `fmtCompact`; akış paneli).
+    /// Kısa büyüklük — `$1.2M` · `$850K` · `$12.3K` · `$0` (prototip `fmtCompact`; akış paneli).
+    /// Kanonik geçit `formatToShortNumber` üzerinden: SAYI POLİTİKASI §7b.5 —
+    /// yuvarlama oyuncunun lehine olamaz, yön `floor` ($1.25M → "$1.2M", "$1.3M"
+    /// DEĞİL). Yerel `%.Nf` + sonek kopyası HALF-UP'tır ve yasaktır (Server
+    /// nöbeti `tests/faz3/half-up-rounding-ban.test.ts`). $1000 altı prototip
+    /// gibi ondalıksız: tam sayıya `floor`. İşaret geçide işaretli gider
+    /// (negatif −∞'a yuvarlanır: kayıp küçük görünmez), "$" işaretten sonra.
     public static func kisa(_ usd: Double) -> String {
         guard usd.isFinite else { return "—" }
-        let a = abs(usd)
-        let govde: String
-        if a >= 1_000_000_000 { govde = String(format: "%.1fB", a / 1_000_000_000) }
-        else if a >= 1_000_000 { govde = String(format: "%.1fM", a / 1_000_000) }
-        else if a >= 1_000 { govde = String(format: "%.0fK", a / 1_000) }
-        else { govde = String(format: "%.0f", a) }
-        return (usd < 0 ? "-" : "") + "$" + govde.replacingOccurrences(of: ".0M", with: "M").replacingOccurrences(of: ".0B", with: "B")
+        let govde = formatToShortNumber(abs(usd) < 1_000 ? usd.rounded(.down) : usd)
+        return govde.hasPrefix("-") ? "-$" + govde.dropFirst() : "$" + govde
     }
 
+    /// Yüzde: `+0.30%` · `-1.20%` (prototip `pnlPct.toFixed(2)`).
     public static func yuzde(_ pct: Double) -> String {
         guard pct.isFinite else { return "—" }
         return (pct >= 0 ? "+" : "-") + String(format: "%.2f", abs(pct)) + "%"
