@@ -15,11 +15,12 @@
 //    SONUÇ     not (S/A/B/C) · SESSION OVER · <COIN> · PnL · puan · gold
 //              ⓘ lfa.grade — sayıların HEPSİ sunucunun `result`ı
 //
-//  ═══ PROTOTİPTE OLUP BURADA OLMAYAN İKİ ŞEY (dürüst, DURUM'da) ════════════
+//  ═══ PROTOTİPTE OLUP BURADA OLMAYAN (dürüst, DURUM'da) ═══════════════════
 //  · Klavye kısayolları (↑/L · ↓/S · Space/X · 1 2 3): telefonda donanım
 //    klavyesi yok; tuşlar basışla ateşler.
-//  · "End session": sunucuda erken bitiş ucu YOK (`sk-lfk` yalnız start ·
-//    GET · power). Uydurma bitiş yazılmaz; seans vadede biter.
+//  · "End session" (M4 istemci dilimi): durum satırının sonunda kutulu
+//    END SESSION → `POST /sk/lfk/focus/:id/end`; sonuç vadeyle aynı yoldan.
+//    Fiyat yoksa seans sürer, satır bunu söyler, tuş YENİDEN DENE olur.
 //
 //  ═══ KARE KADANSI ════════════════════════════════════════════════════════
 //  Tek kadans `SKTerminalBeslemeOkuyucu`nun `.periodic` 1 s'si (fiyat, PnL,
@@ -431,12 +432,26 @@ private struct SKLsaSeansKarti: View {
                 if vm.sansKurulu {
                     SKRozet(metin: SKLsaMetin.t("lsa.lucky"), renk: .rdlVeri, bicim: .cerceve)
                 }
+                SKLsaBitirTusu(vm: vm)
             }
             if vm.kapaniyor {
                 SKYuzeyDurumu(metin: SKLsaMetin.t("lsa.settling"), renk: .rdlAmber)
+            } else if vm.bitiyor {
+                SKYuzeyDurumu(metin: SKLsaMetin.t("lsa.ending"), renk: .rdlSoluk)
+            } else if let h = vm.bitisHatasi, let s = vm.seans {
+                SKYuzeyDurumu(metin: bitisHatasiMetni(h, pazar: s.market), renk: .rdlAmber)
             } else if let u = vm.uyari {
                 SKYuzeyDurumu(metin: SKLsaMetin.t(u.metinAnahtari), renk: .rdlAmber)
             }
+        }
+    }
+
+    /// Erken bitiş düşmedi: seansın hâlâ sürdüğünü söyleyen tek satır.
+    private func bitisHatasiMetni(_ h: SKLsaHatasi, pazar: String) -> String {
+        switch h {
+        case .fiyatYok: return SKLsaMetin.f("lsa.end.offline", pazar)
+        case .ulasilamadi: return SKLsaMetin.t("lsa.end.network")
+        default: return SKLsaMetin.t(h.metinAnahtari)
         }
     }
 
@@ -450,6 +465,40 @@ private struct SKLsaSeansKarti: View {
         }
         return SKLsaMetin.f("lsa.flat", SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(.standard, 0)),
                             SKSanalDolar.metin(s.bankrollP1x / 100))
+    }
+}
+
+// MARK: - END SESSION (prototip durum satırının sonu)
+
+/// Kutulu küçük tuş: seansı vadeden önce bitirir (onay yok — prototip tek
+/// basış). Erken bitiş düşmediyse aynı yerde YENİDEN DENE olur. Canlı
+/// fiyat beslemesine bakmaz: fiyatın yetip yetmediğine sunucu karar verir.
+private struct SKLsaBitirTusu: View {
+    let vm: SKLsaViewModel
+
+    var body: some View {
+        let yeniden = vm.bitisHatasi != nil
+        // Akışkan: bir istek sürerken ya da vade kapanışı sunucudayken (o
+        // satır "Time is up · the server is closing" yazar); kendiliğinden açılır.
+        let isleniyor = vm.mesgul || vm.kapaniyor
+        Button {
+            hapticFeedback(style: .light)
+            vm.erkenBitir()
+        } label: {
+            Text(SKLsaMetin.t(yeniden ? "lsa.end.retry" : "lsa.end"))
+                .rdlYazi(.dugme)
+                .foregroundStyle(yeniden ? Color.rdlAmber : Color.rdlSoluk)
+                .skTekSatir()
+                .rdlTusIcBoslugu(.dugme, 8)
+                .padding(.vertical, normalizeHeight(4))
+                .overlay(RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
+                    .stroke(yeniden ? Color.rdlAmber : Color.rdlCizgi, lineWidth: 1))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isleniyor ? 0.45 : 1)
+        .disabled(isleniyor)
+        .accessibilityLabel(Text(SKLsaMetin.t(yeniden ? "lsa.end.retry" : "lsa.end")))
     }
 }
 
