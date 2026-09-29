@@ -90,7 +90,7 @@ struct CreateAccount: View {
                     // çevirisi kaybolmasın diye yenisi iki dilde de yazıldı).
                     Text(LocalizedStringKey("Every name here was typed, not wished."))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .padding(.top, normalizeHeight(6))
 
                     CustomTextInput(
@@ -113,7 +113,7 @@ struct CreateAccount: View {
                         VStack(spacing: normalizeHeight(8)) {
                             Text(LocalizedStringKey("auth.gate.registeredTitle"))
                                 .font(.inter(normalize(13), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .multilineTextAlignment(.center)
                             HStack(spacing: normalizeWidth(20)) {
                                 Button {
@@ -134,7 +134,7 @@ struct CreateAccount: View {
                                 } label: {
                                     Text(LocalizedStringKey("auth.gate.forgotPassword"))
                                         .font(.inter(normalize(13), weight: .medium))
-                                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                                 }
                                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                             }

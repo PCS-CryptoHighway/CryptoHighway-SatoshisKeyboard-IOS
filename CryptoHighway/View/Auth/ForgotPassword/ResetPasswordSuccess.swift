@@ -26,12 +26,12 @@ struct ResetPasswordSuccess: View {
 
                 Text(AppLocale.t("auth.resetDone.title"))
                     .font(.inter(normalize(24), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
 
                 Text(AppLocale.t("auth.resetDone.body"))
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(16))
 

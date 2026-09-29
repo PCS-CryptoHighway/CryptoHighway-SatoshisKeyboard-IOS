@@ -132,7 +132,7 @@ struct DayLedgerView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(DayLedgerMetin.t("dayLedger.title"))
                 .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             // [K] MÜHÜRLÜ — doktrin damgası çevrilmez, TR tablosunda da EN durur.
             Text(DayLedgerMetin.t("dayLedger.mantra"))
@@ -142,7 +142,7 @@ struct DayLedgerView: View {
 
             Text(DayLedgerMetin.t("dayLedger.intro"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,14 +157,14 @@ struct DayLedgerView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(DayLedgerMetin.t(ritim.baslikAnahtari))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(ritim.doner ? Color.colorTextDark : Color.brandGold)
+                    .foregroundStyle(ritim.doner ? Color.rdlMetin : Color.brandGold)
 
                 // Saat cümlesi bir BEYANDIR, geri sayım değil: ne kadar
                 // kaldığını söylemez, ne zaman döndüğünü söyler.
                 HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                     Text(DayLedgerMetin.t(ritim.saatAnahtari))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         .fixedSize(horizontal: false, vertical: true)
                     // KAYNAK İZİ — günlük dönüm 00:00 UTC (kesim takvimi).
                     if ritim == .gun {
@@ -214,7 +214,7 @@ struct DayLedgerView: View {
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Text(ad)
                     .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.86))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.86))
 
                 Spacer(minLength: normalizeWidth(8))
 
@@ -234,7 +234,7 @@ struct DayLedgerView: View {
                 } label: {
                     Image(systemName: "info.circle")
                         .font(.glifOlcekli(normalize(12), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         .frame(width: normalizeWidth(44), height: normalizeHeight(44))
                         .contentShape(Rectangle())
                 }
@@ -246,7 +246,7 @@ struct DayLedgerView: View {
             if acik {
                 Text(DayLedgerMetin.t("dayLedger.info.source"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -263,8 +263,8 @@ struct DayLedgerView: View {
     ///   iddia tam olarak budur; `altin_yasasi_guard` onu yakaladı.
     private func sayiRengi(_ cizilecek: DayLedgerKaynak.Cizilecek) -> Color {
         if cizilecek.satir.ritim == .kalici { return Color.brandGold }
-        if cizilecek.okuma.dolu { return Color.colorTextMutedDark2 }
-        return Color.colorTextDark
+        if cizilecek.okuma.dolu { return Color.rdlSolukIkincil }
+        return Color.rdlMetin
     }
 
     /// VoiceOver cümlesi. Kota DOLDUĞUNDA ayrı cümle okunur: "doldu" tek
@@ -308,7 +308,7 @@ struct DayLedgerView: View {
                                            DayLedgerMetin.t(c.satir.adAnahtari),
                                            s.kullanilan, s.tavan))
                         .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                        .foregroundStyle(Color.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -318,14 +318,14 @@ struct DayLedgerView: View {
             if DayLedgerReading.hxpTesellisiGerekliMi(dolanlar.map(\.satir.kimlik)) {
                 Text(DayLedgerMetin.t("dayLedger.day.capFull.hxp"))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             // Tavan OLAY sayar, puan değil — ×2 penceresinde de yerinde durur.
             Text(DayLedgerMetin.t("dayLedger.cap.counts"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -340,7 +340,7 @@ struct DayLedgerView: View {
     private var bosDurum: some View {
         Text(DayLedgerMetin.t("dayLedger.empty"))
             .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-            .foregroundStyle(.colorTextDark.opacity(0.62))
+            .foregroundStyle(Color.rdlMetin.opacity(0.62))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))
@@ -352,7 +352,7 @@ struct DayLedgerView: View {
     private var loreBlogu: some View {
         Text(DayLedgerMetin.t("dayLedger.lore"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(.colorTextDark.opacity(0.45))
+            .foregroundStyle(Color.rdlMetin.opacity(0.45))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))

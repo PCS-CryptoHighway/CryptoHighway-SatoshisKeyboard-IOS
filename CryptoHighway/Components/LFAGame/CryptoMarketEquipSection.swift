@@ -19,7 +19,7 @@ struct CryptoMarketEquipSection: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("CRYPTO EQUIPMENT")
                 .font(.inter(normalize(11), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .tracking(1.5)
 
             HStack(spacing: normalizeWidth(12)) {
@@ -84,23 +84,23 @@ struct CryptoMarketEquipSection: View {
                     //    (LFA ekipman ekranında piksel ölçüldü: %19 kırmızı).
                     Text(item.displayName)
                         .font(.inter(normalize(10), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else {
                     RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
-                        .foregroundStyle(.colorTextDark.opacity(0.2))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.2))
                         .frame(width: normalizeWidth(40), height: normalizeWidth(40))
                         .overlay(
                             Image(systemName: "plus")
                                 .font(.system(size: normalize(16), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.3))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.3))
                         )
 
                     Text("Slot \(slot)")
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 }
             }
             .frame(maxWidth: .infinity)
@@ -114,7 +114,7 @@ struct CryptoMarketEquipSection: View {
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .stroke(
-                        item != nil ? Color.brandCyan.opacity(0.3) : .white.opacity(0.1),
+                        item != nil ? Color.brandCyan.opacity(0.3) : Color.rdlMetin.opacity(0.1),
                         lineWidth: 1
                     )
             )
@@ -145,7 +145,7 @@ struct CryptoMarketEquipSection: View {
         return VStack(spacing: 0) {
             Text(String(format: AppLocale.t("equip.toSlot"), selectedSlot ?? 1))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
 
@@ -153,7 +153,7 @@ struct CryptoMarketEquipSection: View {
             if let mevcut = mevcutEsya {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("equip.current.label"))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .rdlYazi(.satir)
                     // i18n:[K] 2026-09-10 — EŞYA ADI — kayıtlı hüküm gereği [K] mühürlü ve DEĞİŞMEZ: bunlar eşyadır, mekanik değil.
                     Text(mevcut.displayName)
@@ -164,7 +164,7 @@ struct CryptoMarketEquipSection: View {
                        let etki = taslak.statSatiri(level: mevcut.level ?? 0) {
                         Text(etki)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .lineLimit(1)
                     }
                 }
@@ -179,7 +179,7 @@ struct CryptoMarketEquipSection: View {
                 Spacer()
                 Text("No items available")
                     .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 Spacer()
             } else {
                 ScrollView(showsIndicators: false) {
@@ -203,17 +203,17 @@ struct CryptoMarketEquipSection: View {
                                         //    SOLUNDA `TierFrameView(.medium)` var.
                                         Text(item.displayName)
                                             .font(.inter(normalize(14), weight: .semibold))
-                                            .foregroundStyle(.colorTextDark)
+                                            .foregroundStyle(Color.rdlMetin)
 
                                         Text("Qty: \(item.availableQuantity)")
                                             .font(.inter(normalize(11), weight: .medium))
-                                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
                                         if let taslak = ItemBlueprint.from(itemCode: item.itemCode),
                                            let etki = taslak.statSatiri(level: item.level ?? 0) {
                                             // Adayın statı — kıyasın öteki yarısı.
                                             Text(etki)
                                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                                                 .lineLimit(1)
                                         }
                                     }
@@ -222,7 +222,7 @@ struct CryptoMarketEquipSection: View {
 
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: normalize(12)))
-                                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                                 }
                                 .padding(normalizeWidth(12))
                                 // 🔴 KENAR ARTIK KARTIN — VIP'İN DİLİ (2026-09-15 · hüküm 21.230)

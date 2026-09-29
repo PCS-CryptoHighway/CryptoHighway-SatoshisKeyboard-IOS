@@ -62,7 +62,7 @@ struct ForgotPassword: View {
                     )
                     .font(.inter(normalize(13), weight: .medium))
                     .multilineTextAlignment(.leading)
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     Spacer()
                 }
                 .padding(.top, normalizeHeight(20))

@@ -160,11 +160,11 @@ struct DailyChallengeView: View {
 
             Text(AppLocale.t("daily.ch.todayModifier"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("daily.ch.subtitle"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))
@@ -191,7 +191,7 @@ struct DailyChallengeView: View {
                         .rdlYazi(.satir)
                     Text(modifier.title)
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 Spacer()
                 // 🔴 BU ROZET YALAN SÖYLÜYORDU (2026-08-22).
@@ -225,19 +225,19 @@ struct DailyChallengeView: View {
                         // çarpan ödül vaadi değildir, o rengi hak etmez.
                         .foregroundStyle(modifier.bonusMultiplier > 1.0
                             ? Color.brandGold
-                            : Color.colorTextDark.opacity(0.65))
+                            : Color.rdlMetin.opacity(0.65))
                         .contentTransition(.numericText())
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(4))
                         .brandChipBackground(accent: modifier.bonusMultiplier > 1.0
                             ? Color.brandGold
-                            : Color.colorTextDark.opacity(0.35))
+                            : Color.rdlMetin.opacity(0.35))
                 }
             }
 
             Text(modifier.description)
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .foregroundStyle(Color.rdlMetin.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
 
             // ZERO LAW (Doktrin 2. Kural) — hedefsiz (0) bir "TARGET CHAIN"
@@ -248,11 +248,11 @@ struct DailyChallengeView: View {
                         .font(.system(size: normalize(11), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
                     Text(AppLocale.t("daily.ch.targetChain"))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         .rdlYazi(.satir)
                     Text("\(modifier.targetScore)")
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                 }
                 .padding(.top, normalizeHeight(2))
@@ -299,7 +299,7 @@ struct DailyChallengeView: View {
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .accessibilityLabel(s.currentChain > 0
                             ? "\(s.currentChain) of \(s.targetChain) chains"
@@ -348,13 +348,13 @@ struct DailyChallengeView: View {
                 } else {
                     Text(String(format: AppLocale.t("daily.ch.reachTarget"), s.targetChain))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Text(AppLocale.t("daily.ch.loadingProgress"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
             }
         }
         .padding(normalize(12))
@@ -381,7 +381,7 @@ struct DailyChallengeView: View {
                 }
             }
             .font(.system(size: normalize(14), weight: .black, design: .monospaced))
-            .foregroundStyle(.colorBackgroundDark)
+            .foregroundStyle(Color.inkOnGold)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(12))
             .background(
@@ -453,7 +453,7 @@ struct DailyChallengeView: View {
                         .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                 }
             }
@@ -464,7 +464,7 @@ struct DailyChallengeView: View {
                     .rdlYazi(.bolum)
                 Text("00:00")
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
             }
         }
         .padding(normalize(12))
@@ -502,7 +502,7 @@ struct DailyChallengeView: View {
         return VStack(spacing: normalizeHeight(6)) {
             if let gun = WeekRailFormat.gunAdi(date) {
                 Text(gun)
-                    .foregroundStyle(isToday ? accent : Color.colorTextDark.opacity(0.5))
+                    .foregroundStyle(isToday ? accent : Color.rdlMetin.opacity(0.5))
                     .rdlYazi(.satir)
             }
             ZStack {
@@ -511,11 +511,11 @@ struct DailyChallengeView: View {
                     .frame(width: normalize(32), height: normalize(32))
                 Image(systemName: iconForModifier(modifier.id))
                     .font(.system(size: normalize(14), weight: .bold))
-                    .foregroundStyle(isToday ? accent : Color.colorTextDark.opacity(0.7))
+                    .foregroundStyle(isToday ? accent : Color.rdlMetin.opacity(0.7))
             }
             Text(modifier.title)
                 .font(.inter(normalize(9), weight: isToday ? .bold : .medium))
-                .foregroundStyle(Color.colorTextDark.opacity(isToday ? 0.95 : 0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(isToday ? 0.95 : 0.6))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
@@ -554,7 +554,7 @@ struct DailyChallengeView: View {
                 .frame(width: normalize(20))
             Text(text)
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .foregroundStyle(Color.rdlMetin.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -579,7 +579,7 @@ struct DailyChallengeView: View {
                     .tracking(1)
             }
             .font(.inter(normalize(14), weight: .black))
-            .foregroundStyle(.colorBackgroundDark)
+            .foregroundStyle(Color.inkOnGold)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(12))
             .background(
@@ -604,10 +604,10 @@ struct DailyChallengeView: View {
                 .foregroundStyle(.colorError)
             Text(AppLocale.t("daily.ch.loadError"))
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Text(msg)
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .multilineTextAlignment(.center)
             Button {
                 hapticFeedback()   // 12.0 · yeniden deneme
@@ -672,7 +672,7 @@ struct DailyChallengeView: View {
                     .tracking(1)
             }
             .font(.inter(normalize(14), weight: .black))
-            .foregroundStyle(.colorBackgroundDark)
+            .foregroundStyle(Color.rdlVurguUstu)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(12))
             .background(

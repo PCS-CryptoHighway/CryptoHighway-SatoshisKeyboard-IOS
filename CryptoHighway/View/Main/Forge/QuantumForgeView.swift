@@ -25,10 +25,11 @@ struct QuantumForgeView: View {
     @State private var stageItem: UserItem? = nil
     /// DI tören girişi — altar tek-atış reveal bayrağı (repeatForever YOK).
     @State private var didRevealEntry = false
+    @State private var skSecili: String?   // M2 I3-a K4 — SK klavye motoru seçimi (SK/Ors/SKOrsKancalari.swift)
 
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
     private static var accent: Color { Color.brandCyan }
-    private static var textBright: Color { Color.textBright }
+    private static var textBright: Color { Color.rdlMetinYumusak }
     private static var textMuted: Color { Color.brandMuted }
     private static var bgEnd: Color { Color.bgDeepEnd }
     /// Kuşanılan doktrin accent'i — YALNIZ giriş chrome'u için (StarfieldBackdrop
@@ -143,6 +144,7 @@ struct QuantumForgeView: View {
 
                             // Item Selection / Preview — mevcut sub-section'lar bgEnd
                             // card pattern'i içine taşınır.
+                            if let sk = SKOrsKancaDurumu.nesne(skSecili) { SKOrsGovdeKancasi(nesne: sk) } else   // M2 I3-a K2
                             if let item = vm.selectedItem, let preview = vm.preview {
                                 targetItemSection(item: item, preview: preview)
                                 if vm.isAtMaxLevel {
@@ -164,6 +166,7 @@ struct QuantumForgeView: View {
                             } else {
                                 emptyState
                             }
+                            SKOrsKartlarKancasi().yukleyerek()   // M2 I3-a K3 — merdiven · FAIRNESS · log (SK eşyası yoksa boş)
 
                             // ═══ PARA BEYANI — YÜZEYİN KENDİSİNDE (2026-08-22) ═══
                             //
@@ -212,7 +215,7 @@ struct QuantumForgeView: View {
                             // bir beyan, beyan değildir.
                             Text(AppLocale.t("forge.compliance.currency"))
                                 .font(.inter(normalize(10), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity)
@@ -308,6 +311,8 @@ struct QuantumForgeView: View {
         }
         #endif
         .pageTitle(AppLocale.t("page.quantumForge"))
+        .onChange(of: skSecili) { _, y in if y != nil { vm.selectedItem = nil; showItemPicker = false } }   // M2 I3-a K4
+        .onChange(of: vm.selectedItem?.id) { _, y in if y != nil { skSecili = nil } }                       // M2 I3-a K4
         .sheet(isPresented: $showItemPicker) {
             itemPickerSheet
                 .presentationDetents([.medium, .large])
@@ -444,11 +449,11 @@ struct QuantumForgeView: View {
 
             Text(LocalizedStringKey("forge.empty.title"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(LocalizedStringKey("forge.empty.body"))
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
 
             Button {
                 hapticFeedback()
@@ -459,7 +464,7 @@ struct QuantumForgeView: View {
                     Text(LocalizedStringKey("forge.cta.chooseItem"))
                 }
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
@@ -487,7 +492,7 @@ struct QuantumForgeView: View {
                     Text(LocalizedStringKey("forge.link.guide"))
                         .font(.inter(normalize(12), weight: .semibold))
                 }
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .padding(.top, normalizeHeight(4))
             }
             .buttonStyle(LFAPressStyle())
@@ -516,7 +521,7 @@ struct QuantumForgeView: View {
                     //    önizlemesi de dokunulmadan kaldı: orada kademe KONUdur.
                     Text(item.displayName)
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
             }
             // 🔴 BASIŞ EKSİKTİ (2026-09-15 · hüküm 21.234) — kart dokunulabilir
@@ -539,7 +544,7 @@ struct QuantumForgeView: View {
                 if preview.isTierUpgrade {
                     Text(LocalizedStringKey("forge.result.tierUpgrade"))
                         .font(.inter(normalize(11), weight: .black))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                         .padding(.horizontal, normalizeWidth(12))
                         .padding(.vertical, normalizeHeight(4))
                         // Rozet HEDEF tier'ın renginde (Paragon mavi / Ancient
@@ -578,7 +583,7 @@ struct QuantumForgeView: View {
                     HStack(spacing: normalizeWidth(6)) {
                         // i18n:[K] 2026-09-10 — KANONİK STAT ETİKETİ — mekaniğin adı (faz/yığın); çevrilirse Reforge sözlüğü ikiye böler.
                         Text(taslak.statLabel)
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .rdlYazi(.satir)
                         Text(delta)
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
@@ -622,7 +627,7 @@ struct QuantumForgeView: View {
 
             Text(LocalizedStringKey("forge.primal.max.body"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(20))
@@ -654,7 +659,7 @@ struct QuantumForgeView: View {
             // Cost card
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(LocalizedStringKey("forge.label.cost"))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     .rdlYazi(.satir)
 
                 // 2026-07-19 görsel denetim — "$" simgesi P1X için yanlış dil:
@@ -666,7 +671,7 @@ struct QuantumForgeView: View {
                         .rdlYazi(.bolum)
                     Text(preview.formattedP1xCost.replacingOccurrences(of: P1XSymbol.symbol, with: ""))
                         .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
 
                 HStack(spacing: 6) {
@@ -697,7 +702,7 @@ struct QuantumForgeView: View {
                 // Row 1 — SUCCESS RATE label (left) + bonus chips (right)
                 HStack(spacing: normalizeWidth(6)) {
                     Text(LocalizedStringKey("forge.label.successRate"))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .rdlYazi(.satir)
 
                     Spacer()
@@ -714,7 +719,7 @@ struct QuantumForgeView: View {
                 HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                     Text(String(format: "%.0f%%", vm.effectiveChance))
                         .font(.inter(normalize(24), weight: .black))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
 
                     // P4 — GUARANTEED anı: oyuncunun kaynak yatırıp kesinliği
@@ -733,7 +738,7 @@ struct QuantumForgeView: View {
                     } else {
                         Text(String(format: "Base %.0f%%", preview.baseChance))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                     }
 
                     Spacer()
@@ -792,7 +797,7 @@ struct QuantumForgeView: View {
                 } else {
                     Text(LocalizedStringKey("forge.chance.deterministic"))
                         .font(.inter(normalize(9), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -849,7 +854,7 @@ struct QuantumForgeView: View {
     private func sacrificeSection(preview: RefinementPreviewResponse) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(LocalizedStringKey("forge.label.material"))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .rdlYazi(.satir)
 
             if !vm.useCopyScroll {
@@ -871,7 +876,7 @@ struct QuantumForgeView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(sacrifice.displayName)
                                     .font(.inter(normalize(13), weight: .semibold))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
 
                                 if vm.hasEqualLevelBonus {
                                     Text(AppLocale.t("forge.equalLevelBonus"))
@@ -888,14 +893,14 @@ struct QuantumForgeView: View {
                                 .foregroundStyle(Color.tierAncient)
                             Text(LocalizedStringKey("forge.cta.selectSacrifice"))
                                 .font(.inter(normalize(13), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         }
 
                         Spacer()
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(12)))
-                            .foregroundStyle(.colorTextDark.opacity(0.3))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     }
                     .padding(normalizeWidth(12))
                     .background(
@@ -918,22 +923,22 @@ struct QuantumForgeView: View {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: vm.useCopyScroll ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(vm.useCopyScroll ? Color.brandCyan : .colorTextDark.opacity(0.3))
+                            .foregroundStyle(vm.useCopyScroll ? Color.brandCyan : Color.rdlMetin.opacity(0.3))
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Copy Scroll")
                                 .font(.inter(normalize(13), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             (Text(LocalizedStringKey("forge.count.available")) + Text(verbatim: " · \(vm.copyScrollCount)"))
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.4))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         }
 
                         Spacer()
 
                         if vm.copyScrollCount == 0 {
                             Image(systemName: "lock.fill")
-                                .foregroundStyle(.colorTextDark.opacity(0.3))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.3))
                         }
                     }
                     .padding(normalizeWidth(12))
@@ -953,10 +958,10 @@ struct QuantumForgeView: View {
             } else if let preview = vm.preview, !preview.copyScrollAllowed {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "lock.fill")
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     (Text(verbatim: "Copy Scroll ") + Text(LocalizedStringKey("forge.copyscroll.range")))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 }
                 .padding(normalizeWidth(12))
                 .background(
@@ -972,7 +977,7 @@ struct QuantumForgeView: View {
     private var boostScrollSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(LocalizedStringKey("forge.label.boostScrolls"))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .rdlYazi(.satir)
 
             HStack {
@@ -984,7 +989,7 @@ struct QuantumForgeView: View {
                 } label: {
                     Image(systemName: "minus.circle.fill")
                         .font(.system(size: normalize(24)))
-                        .foregroundStyle(vm.boostScrollsUsed > 0 ? Color.brandBlue : .colorTextDark.opacity(0.2))
+                        .foregroundStyle(vm.boostScrollsUsed > 0 ? Color.brandBlue : Color.rdlMetin.opacity(0.2))
                 }
                 .disabled(vm.boostScrollsUsed == 0)
 
@@ -993,15 +998,15 @@ struct QuantumForgeView: View {
                 VStack(spacing: 2) {
                     Text("\(vm.boostScrollsUsed)/5")
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .animation(.snappy(duration: 0.25), value: vm.boostScrollsUsed)
                     Text(LocalizedStringKey("forge.boost.rule"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     (Text(LocalizedStringKey("forge.count.available")) + Text(verbatim: " · \(vm.boostScrollCount)"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 }
 
                 Spacer()
@@ -1012,7 +1017,7 @@ struct QuantumForgeView: View {
                 } label: {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: normalize(24)))
-                        .foregroundStyle(vm.boostScrollsUsed < 5 && vm.boostScrollsUsed < vm.boostScrollCount ? Color.brandBlue : .colorTextDark.opacity(0.2))
+                        .foregroundStyle(vm.boostScrollsUsed < 5 && vm.boostScrollsUsed < vm.boostScrollCount ? Color.brandBlue : Color.rdlMetin.opacity(0.2))
                 }
                 .disabled(vm.boostScrollsUsed >= 5 || vm.boostScrollsUsed >= vm.boostScrollCount)
             }
@@ -1031,7 +1036,7 @@ struct QuantumForgeView: View {
             // i18n:[K] — MEKANİK ADI. `RefineMaster` kanonik item, "REFINE FIRE"
                 // onun eylemi; ikisi de F3.1 [K] listesinde.
                 Text("REFINE FIRE (RefineMaster)")
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .rdlYazi(.bolum)
 
             HStack(spacing: normalizeWidth(8)) {
@@ -1113,7 +1118,7 @@ struct QuantumForgeView: View {
                 HStack(spacing: normalizeWidth(8)) {
                     if vm.isForging {
                         ProgressView()
-                            .tint(.white)
+                            .tint(Color.rdlMetin)
                     } else {
                         Image(systemName: "flame.fill")
                         // i18n:[K] — ÖZELLİK ADI (glossary_naming: Quantum · Forge).
@@ -1121,7 +1126,7 @@ struct QuantumForgeView: View {
                     }
                 }
                 .font(.inter(normalize(16), weight: .black))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(16))
                 .background(
@@ -1156,7 +1161,7 @@ struct QuantumForgeView: View {
                     Text(reason)
                         .font(.inter(normalize(11), weight: .semibold))
                 }
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .padding(.horizontal, normalizeWidth(8))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1171,7 +1176,7 @@ struct QuantumForgeView: View {
         VStack(spacing: 0) {
             Text(LocalizedStringKey("forge.sheet.selectItem"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
 
@@ -1185,22 +1190,22 @@ struct QuantumForgeView: View {
 
                     Image(systemName: "wand.and.stars")
                         .font(.system(size: normalize(32), weight: .light))
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
 
                     Text(LocalizedStringKey("forge.empty.items.title"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
                     Text(LocalizedStringKey("forge.empty.items.reason"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, normalizeWidth(24))
 
                     Text(LocalizedStringKey("forge.empty.items.how"))
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, normalizeWidth(32))
@@ -1209,6 +1214,7 @@ struct QuantumForgeView: View {
                 }
             } else {
                 ScrollView(showsIndicators: false) {
+                    SKOrsSeciciKancasi(secili: $skSecili)   // M2 I3-a K1 — SK klavye/Master satırları CH listesinin üstünde
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(vm.refinableItems) { item in
                             Button {
@@ -1234,7 +1240,7 @@ struct QuantumForgeView: View {
         VStack(spacing: 0) {
             Text(LocalizedStringKey("forge.sheet.selectSacrifice"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
 
@@ -1253,16 +1259,16 @@ struct QuantumForgeView: View {
 
                     Image(systemName: "scribble.variable")
                         .font(.system(size: normalize(32), weight: .light))
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
 
                     Text(LocalizedStringKey("forge.empty.sacrifice.title"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
                     if let target = vm.selectedItem {
                         Text(sacrificeNeedCopy(for: target))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, normalizeWidth(24))
@@ -1283,7 +1289,7 @@ struct QuantumForgeView: View {
                                     .font(.inter(normalize(12), weight: .black))
                                     .tracking(0.5)
                             }
-                            .foregroundStyle(.colorBackgroundDark)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
                             .background(
@@ -1299,7 +1305,7 @@ struct QuantumForgeView: View {
                         VStack(spacing: normalizeHeight(8)) {
                             Text(AppLocale.t("forge.scroll.source"))
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                                 .multilineTextAlignment(.center)
                             Button {
                                 hapticFeedback()
@@ -1417,17 +1423,17 @@ struct QuantumForgeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayName)
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 (Text(LocalizedStringKey("forge.qty")) + Text(verbatim: " \(item.availableQuantity)"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
             }
 
             Spacer()
 
             Image(systemName: "chevron.right")
                 .font(.system(size: normalize(12)))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlMetin.opacity(0.3))
         }
         .padding(normalizeWidth(12))
         // 🔴 KENAR ARTIK KARTIN — VIP'İN DİLİ (2026-09-15 · hüküm 21.230)

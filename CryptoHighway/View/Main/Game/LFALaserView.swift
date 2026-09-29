@@ -23,7 +23,7 @@ struct LFALaserView: View {
     @EnvironmentObject var router: MainFlowRouter
 
     private static var accent: Color { Color.brandCyan }
-    private static var textBright: Color { Color.textBright }
+    private static var textBright: Color { Color.rdlMetinYumusak }
     private static var textMuted: Color { Color.brandMuted }
     private static var bgEnd: Color { Color.bgDeepEnd }
 
@@ -260,7 +260,7 @@ struct LFALaserView: View {
                 }
             }
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-            .foregroundStyle(Color.deepNavy)
+            .foregroundStyle(Color.rdlVurguUstu)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(16))
             .background(

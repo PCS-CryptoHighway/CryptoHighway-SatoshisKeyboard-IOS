@@ -86,6 +86,7 @@ final class AppCoordinator: Coordinator {
 
     func start() {
         #if DEBUG
+        if SKOrsProbu.kur(window) { return }   // M2 I3-a: `-sk_ors` kare kökü (SKOrsPaneli.swift)
         // h.53 — `-skEsik`: SK eşiği oturumsuz (yalıtım; faz gözlemcisi yok).
         // Disclaimer kararı YEREL okumadır (`checkFirstLaunch`), ağ yok.
         if SKEsikProbu.acik {

@@ -204,7 +204,7 @@ struct DoctrineInvestitureHost: View {
             if line.isComplete(in: userVM.userItems) {
                 Text(line.title)
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(Color.inkOnGold)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(Color.brandGold))

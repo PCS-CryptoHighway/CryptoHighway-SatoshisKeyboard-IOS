@@ -184,7 +184,7 @@ struct ItemStageView: View {
     private var header: some View {
         HStack {
             Text(AppLocale.t("item.relic.record"))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .rdlYazi(.satir)
             Spacer()
             Button {
@@ -193,7 +193,7 @@ struct ItemStageView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: normalize(14), weight: .bold))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
                     .frame(width: normalize(34), height: normalize(34))
                     .background(Circle().fill(Color.white.opacity(0.08)))
             }
@@ -217,7 +217,7 @@ struct ItemStageView: View {
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(
                     item.tierInfo.tier == .standard
-                        ? Color.white.opacity(0.5)
+                        ? Color.rdlMetin.opacity(0.5)
                         : item.tierInfo.tier.nameColor
                 )
                 .tracking(2)
@@ -281,7 +281,7 @@ struct ItemStageView: View {
                 // Temiz relic adı — tier öneki künyede, burada tekrar yok.
                 Text(item.name)
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
 
@@ -297,7 +297,7 @@ struct ItemStageView: View {
                     Text("“\(lore)”")
                         .font(.inter(normalize(11), weight: .medium))
                         .italic()
-                        .foregroundStyle((line?.accent ?? Color.white).opacity(0.65))
+                        .foregroundStyle((line?.accent ?? Color.rdlMetin).opacity(0.65))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, normalizeWidth(32))
@@ -417,11 +417,11 @@ struct ItemStageView: View {
             if !item.description.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     Text("INSCRIPTION")
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         .rdlYazi(.satir)
                     Text(item.description)
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.75))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -437,7 +437,7 @@ struct ItemStageView: View {
             }
 
             Text(item.itemCode)
-                .foregroundStyle(.white.opacity(0.25))
+                .foregroundStyle(Color.rdlMetin.opacity(0.25))
                 .rdlYazi(.satir)
                 .frame(maxWidth: .infinity, alignment: .center)
         }
@@ -448,11 +448,11 @@ struct ItemStageView: View {
     private func statCell(_ label: String, _ value: String, accent: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(label)
-                .foregroundStyle((accent ?? Color.white).opacity(accent == nil ? 0.4 : 0.8))
+                .foregroundStyle((accent ?? Color.rdlMetin).opacity(accent == nil ? 0.4 : 0.8))
                 .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                .foregroundStyle(accent ?? Color.colorTextDark)
+                .foregroundStyle(accent ?? Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

@@ -47,12 +47,12 @@ struct ApplySignalSheet: View {
             // Header
             Text(AppLocale.t("Review Signal"))
                 .font(.inter(normalize(24), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(24))
 
             Text(AppLocale.t("Adjust allocations. Total must equal 100%."))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.top, normalizeHeight(8))
@@ -61,7 +61,7 @@ struct ApplySignalSheet: View {
             HStack {
                 Text(AppLocale.t("Total:"))
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 Spacer()
                 Text("\(Int(totalAllocation))%")
                     .font(.inter(normalize(16), weight: .black))
@@ -100,11 +100,11 @@ struct ApplySignalSheet: View {
                     VStack(spacing: normalizeHeight(4)) {
                         Text(label)
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                         Text(String(format: "%.2f", value))
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(
-                                value > 0 ? .brand : value < 0 ? Color.brandRed : .colorTextDark
+                                value > 0 ? .brand : value < 0 ? Color.brandRed : Color.rdlMetin
                             )
                     }
                     .frame(maxWidth: .infinity)
@@ -123,7 +123,7 @@ struct ApplySignalSheet: View {
             // Apple 3.1.5(a) — simüle ticaret işareti (signal execute pozisyon açar).
             Text(AppLocale.t("sim.notice.positions"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.bottom, normalizeHeight(8))
@@ -140,7 +140,7 @@ struct ApplySignalSheet: View {
                     CustomButton(
                         title: isValid ? "Confirm & Execute" : "Total must be 100%",
                         bgColor: .brand,
-                        textColor: .colorTabBar,
+                        textColor: .rdlVurguUstu,   // M1-E K7: vurgu dolgusunun mürekkebi
                         cornerRadius: 12
                     ) {
                         guard isValid else { return }
@@ -156,7 +156,7 @@ struct ApplySignalSheet: View {
                     } label: {
                         Text(AppLocale.t("Reset to Signal Default"))
                             .font(.inter(normalize(12), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
@@ -169,10 +169,10 @@ struct ApplySignalSheet: View {
                     HStack(spacing: 6) {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 14))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         Text(AppLocale.t("Cancel"))
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -210,7 +210,7 @@ private struct AssetAllocationRow: View {
                     CoinIcon(symbol: symbol, size: 28)
                     Text(symbol.uppercased())
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
 
                 Spacer()
@@ -235,7 +235,7 @@ private struct AssetAllocationRow: View {
                 HStack {
                     Text(String(format: AppLocale.t("signal.streakDefault"), Int(defaultPercentage)))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     Spacer()
                     Button {
                         SFXManager.shared.haptic(.selectionChange)
@@ -278,7 +278,7 @@ private struct CoinIcon: View {
                 .overlay(
                     Text(String(symbol.prefix(1)).uppercased())
                         .font(.inter(normalize(size * 0.5), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 )
         }
         .frame(width: normalizeWidth(size), height: normalizeWidth(size))
@@ -287,7 +287,7 @@ private struct CoinIcon: View {
 }
 
 #Preview {
-    Color.colorTabBar.ignoresSafeArea()
+    Color.rdlDerinlik.ignoresSafeArea()   // M1-E: derinlik rolü
         .sheet(isPresented: .constant(true)) {
             ApplySignalSheet(onExecute: { _ in }, onCancel: {})
                 .environmentObject(SignalViewModel())

@@ -158,7 +158,7 @@ struct DojoHomeView: View {
         VStack(spacing: normalizeHeight(6)) {
             Text(AppLocale.t("dojo.home.eyebrow"))
                 .rdlYazi(.satir)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             // Kazanılmış unvan — 5/5'te brandGold, değilse hat aksanı.
             // Kuşanmamışta bileşen kendi nötr hâlini çiziyor (RONIN dili).
@@ -178,7 +178,7 @@ struct DojoHomeView: View {
             // C14 cırcırının kendi taban dosyası düşürme yolunu böyle yazıyor.
             Text(verbatim: set.doctrineLine)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.82))
+                .foregroundStyle(Color.rdlMetin.opacity(0.82))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(12))
 
@@ -247,7 +247,7 @@ struct DojoHomeView: View {
             // Unvan da [K]: STILL HAND / STORMBORN / UNBROKEN çevrilmez.
             Text(verbatim: set.title)
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
     }
 
@@ -257,7 +257,7 @@ struct DojoHomeView: View {
         VStack(spacing: normalizeHeight(12)) {
             Text(AppLocale.t("dojo.home.unsworn.body"))
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.78))
+                .foregroundStyle(Color.rdlMetin.opacity(0.78))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(16))
 
@@ -288,7 +288,7 @@ struct DojoHomeView: View {
         VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("dojo.home.lines"))
                 .rdlYazi(.satir)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             ForEach(IdentitySet.allCases, id: \.self) { set in
                 let n = sahiplenilen(set)
@@ -324,7 +324,7 @@ struct DojoHomeView: View {
                         .font(.system(size: normalize(11), weight: aktif ? .black : .medium,
                                       design: .monospaced))
                         .tracking(1.5)
-                        .foregroundStyle((aktif || cevap) ? set.accent : .colorTextMutedDark2)
+                        .foregroundStyle((aktif || cevap) ? set.accent : Color.rdlSolukIkincil)
 
                     Spacer()
 
@@ -333,7 +333,7 @@ struct DojoHomeView: View {
                         .monospacedDigit()
                         .foregroundStyle(n == set.codes.count
                                          ? Color.brandGold
-                                         : .colorTextMutedDark2)
+                                         : Color.rdlSolukIkincil)
                 }
 
                     if durus {

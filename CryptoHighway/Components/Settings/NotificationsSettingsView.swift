@@ -207,13 +207,13 @@ extension NotificationsSettingsView {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("Game Reminders")
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
                     Text("Streak Reminder")
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Text("22 h after each Omegatsu — \"your streak is at risk\"")
                         .font(.inter(normalize(12), weight: .regular))
@@ -266,7 +266,7 @@ extension NotificationsSettingsView {
                 VStack(alignment: .leading) {
                     Text(AppLocale.t("settings.notif.dailyReturn"))
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     // W8 (Z-14 hizası) — ayar satırı GERÇEKTEN gönderilen
                     // cümleyi alıntılar (DailyReturnReminderScheduler başlığı).
@@ -326,7 +326,7 @@ extension NotificationsSettingsView {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 Text(AppLocale.t("notifications.primer.title"))
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text(AppLocale.t("notifications.primer.body"))
                     .font(.inter(normalize(13), weight: .regular))
@@ -343,7 +343,7 @@ extension NotificationsSettingsView {
                         // için ikinci anahtar, ikinci gerçektir.
                         Text(AppLocale.t("common.notNow"))
                             .font(.inter(normalize(12), weight: .black))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(
@@ -362,7 +362,7 @@ extension NotificationsSettingsView {
                     } label: {
                         Text(AppLocale.t("notifications.primer.cta"))
                             .font(.inter(normalize(12), weight: .black))
-                            .foregroundStyle(.colorBackgroundDark)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(Capsule().fill(Color.brandCyan))
@@ -384,12 +384,12 @@ extension NotificationsSettingsView {
         VStack(alignment: .leading) {
             Text("General")
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
                     Text("Push Notifications")
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Text("Enable or disable push notifications")
                         .font(.inter(normalize(12), weight: .regular))
@@ -423,7 +423,7 @@ extension NotificationsSettingsView {
         HStack {
             Text("Notification Topics")
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
         }
         .padding(.top, normalizeHeight(32))
@@ -476,7 +476,7 @@ extension NotificationsSettingsView {
         if notificationsPreferencesVM.isGetUserNotificationsPreferencesLoading {
             ProgressView()
                 .scaleEffect(1.5)
-                .tint(.white)
+                .tint(Color.rdlMetin)
         }
     }
 
@@ -491,7 +491,7 @@ extension NotificationsSettingsView {
                 .frame(width: normalize(24))
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(14), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
             Toggle("", isOn: isOn)
                 .labelsHidden()

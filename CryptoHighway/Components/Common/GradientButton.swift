@@ -10,13 +10,16 @@ import SwiftUI
 struct GradientButton: View {
     var title: String
     var gradientColors: [Color]
+    /// Dolgunun üstündeki mürekkep: vurgu dolgusu → `rdlVurguUstu` (varsayılan),
+    /// altın/kimlik dolgusu → `inkOnGold` (M1-E G6). Çağıran dolgusuna göre verir.
+    var murekkep: Color = .rdlVurguUstu
     var action: () -> Void
     
     var body: some View {
         Button(action: action) {
             Text(LocalizedStringKey(title))
                 .font(.inter(16, weight: .bold))
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(murekkep)
                 .frame(
                     width: normalizeWidth(350),
                     height: normalizeHeight(60)

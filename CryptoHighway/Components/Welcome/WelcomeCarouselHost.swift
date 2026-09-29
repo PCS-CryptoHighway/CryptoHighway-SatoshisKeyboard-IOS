@@ -134,7 +134,7 @@ private struct WelcomeCarouselView: View {
                         } label: {
                             Text("Skip")
                                 .font(.inter(normalize(13), weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.5))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                                 .padding(normalize(12))
                         }
                         .buttonStyle(ScaleButtonStyle())
@@ -226,12 +226,12 @@ private struct WelcomeCarouselView: View {
 
             Text(title)
                 .font(.inter(normalize(24), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
 
             Text(bodyText)
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
                 .padding(.horizontal, normalizeWidth(32))

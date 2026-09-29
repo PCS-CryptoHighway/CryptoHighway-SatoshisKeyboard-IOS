@@ -779,7 +779,7 @@ struct CoachmarkOverlayGovde: View {
                 Button { coachmark.next() } label: {
                     Text(coachmark.isLastStep ? (isTR ? "Anladım" : "Got it") : (isTR ? "İleri" : "Next"))
                         .font(.inter(normalize(13), weight: .bold))
-                        .foregroundStyle(Color.deepNavy)
+                        .foregroundStyle(IdentitySet(rawValue: wornRaw) == nil ? Color.rdlVurguUstu : Color.inkOnGold)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.vertical, normalizeHeight(8))
                         .background(Capsule().fill(coachAccent))

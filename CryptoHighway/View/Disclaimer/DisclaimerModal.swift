@@ -139,7 +139,7 @@ struct DisclaimerModal: View {
                     Image(systemName: "arrow.right")
                         .font(.system(size: normalize(11), weight: .bold))
                 }
-                .foregroundStyle(Color.deepNavy)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(16))
                 .background(

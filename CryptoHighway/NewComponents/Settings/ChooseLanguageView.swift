@@ -71,7 +71,7 @@ struct ChooseLanguageItem: View {
                     VStack(alignment: .leading) {
                         Text(title)
                             .font(.inter(normalize(16), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         Text(description)
                             .font(.inter(normalize(13), weight: .regular))
@@ -98,7 +98,7 @@ struct ChooseLanguageItem: View {
                                     width: normalizeWidth(24),
                                     height: normalizeWidth(24)
                                 )
-                                .foregroundStyle(.colorTextDark.opacity(0.1))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.1))
                         }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -106,7 +106,7 @@ struct ChooseLanguageItem: View {
 
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
                     .padding(.vertical, normalizeHeight(20))
             }
 

@@ -73,7 +73,7 @@ struct LiveEventCalendarView: View {
                         events: cal.now ?? [], emptyKey: "events.cal.now.empty")
                 section(title: AppLocale.t("events.cal.startingSoon"), accent: .brandAmber,
                         events: cal.soon ?? [], emptyKey: "events.cal.soon.empty")
-                section(title: AppLocale.t("events.cal.recent"), accent: .colorTextMutedDark2,
+                section(title: AppLocale.t("events.cal.recent"), accent: Color.rdlSolukIkincil,
                         events: cal.past ?? [], emptyKey: "events.cal.recent.empty")
 
                 // KOŞUL DÜZELTİLDİ (2026-08-12): eskiden bu satır ancak
@@ -109,7 +109,7 @@ struct LiveEventCalendarView: View {
                 }
                 Text(AppLocale.t("event.calendar.tagline"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
         }
     }
@@ -155,7 +155,7 @@ struct LiveEventCalendarView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundStyle(.colorTextDark)
+        .foregroundStyle(Color.rdlMetin)
         .opacity(0.45)
         .padding(.horizontal, normalizeWidth(16))
     }
@@ -185,12 +185,12 @@ struct LiveEventCalendarView: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(event.title)
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .tracking(0.5)
                         .lineLimit(1)
                     Text(countdownText(event))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     if event.enrolled {
                         HStack(spacing: 2) {
                             Image(systemName: "checkmark.seal.fill")
@@ -246,13 +246,13 @@ struct LiveEventCalendarView: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "calendar.badge.clock")
                 .font(.system(size: normalize(32), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.5))
             Text(LocalizedStringKey("events.sealed.title"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Text(LocalizedStringKey("events.sealed.body"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(40))
         }
@@ -280,13 +280,13 @@ struct LiveEventCalendarView: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "calendar.badge.clock")
                 .font(.system(size: normalize(32), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.5))
             Text(LocalizedStringKey("events.none.title"))
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Text(LocalizedStringKey(sezonCanli ? "events.none.body" : "events.none.bodyNoSeason"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
 

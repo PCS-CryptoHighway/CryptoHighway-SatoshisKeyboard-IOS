@@ -126,7 +126,7 @@ struct FullPathCostView: View {
 
             Text(AppLocale.t("forge.fullPath.subtitle"))
                 .font(.inter(normalize(16), weight: .black))
-                .foregroundStyle(Color.textBright)
+                .foregroundStyle(Color.rdlMetinYumusak)
                 .tracking(1)
 
             Text(AppLocale.t("forge.path.honesty"))
@@ -165,7 +165,7 @@ struct FullPathCostView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(segment.chanceNote)
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Color.textBright.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                 if let extras = segment.extrasNote {
                     Text(extras)
                         .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
@@ -228,7 +228,7 @@ struct FullPathCostView: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
             Text(AppLocale.t("forge.fullPath.primalLaw"))
-                .foregroundStyle(Color.textBright.opacity(0.7))
+                .foregroundStyle(Color.rdlMetinYumusak.opacity(0.7))
                 .rdlYazi(.mantra)
                 .multilineTextAlignment(.center)
         }
@@ -249,7 +249,7 @@ struct FullPathCostView: View {
                     weight: .black,
                     design: .monospaced
                 ))
-                .foregroundStyle(emphasized ? Color.brandCyan : Color.textBright)
+                .foregroundStyle(emphasized ? Color.brandCyan : Color.rdlMetinYumusak)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }

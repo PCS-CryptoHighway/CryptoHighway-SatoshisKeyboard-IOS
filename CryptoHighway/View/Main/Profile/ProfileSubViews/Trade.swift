@@ -479,15 +479,15 @@ struct Trade: View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "tray")
                 .font(.system(size: normalize(32), weight: .light))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlMetin.opacity(0.35))
 
             Text(title)
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
             Text(message)
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))
@@ -504,7 +504,7 @@ struct Trade: View {
                         .font(.inter(normalize(11), weight: .black))
                         .tracking(1)
                 }
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
                 .background(

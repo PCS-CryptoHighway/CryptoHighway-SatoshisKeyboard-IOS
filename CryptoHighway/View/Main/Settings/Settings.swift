@@ -182,12 +182,12 @@ extension Settings {
                     HStack {
                         Image(systemName: sfxEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(sfxEnabled ? .brand : .colorTextDark.opacity(0.4))
+                            .foregroundStyle(sfxEnabled ? .brand : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $sfxEnabled) {
                             Text("Sound Effects")
                                 .font(.inter(normalize(14), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                         .tint(.brand)
                         // Canlı teyit — SFX açılınca kendini duyurur (feeling).
@@ -199,12 +199,12 @@ extension Settings {
                     HStack {
                         Image(systemName: hapticEnabled ? "iphone.radiowaves.left.and.right" : "iphone.slash")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(hapticEnabled ? .brand : .colorTextDark.opacity(0.4))
+                            .foregroundStyle(hapticEnabled ? .brand : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $hapticEnabled) {
                             Text("Haptic Feedback")
                                 .font(.inter(normalize(14), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                         .tint(.brand)
                         // Parmakta canlı teyit — haptik açılınca hissedilir.
@@ -216,12 +216,12 @@ extension Settings {
                     HStack {
                         Image(systemName: ambienceEnabled ? "speaker.wave.3.fill" : "speaker.wave.3")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(ambienceEnabled ? .brand : .colorTextDark.opacity(0.4))
+                            .foregroundStyle(ambienceEnabled ? .brand : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $ambienceEnabled) {
                             Text("Ambience")
                                 .font(.inter(normalize(14), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                         .tint(.brand)
                         .onChange(of: ambienceEnabled) { _, on in
@@ -311,18 +311,18 @@ extension Settings {
                         HStack {
                             Text("Contact Us")
                                 .font(.inter(normalize(14), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
 
                             Spacer()
 
                             if emailCopied {
                                 Text("Copied!")
                                     .font(.inter(normalize(13), weight: .regular))
-                                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             } else {
                                 Text(verbatim: "support@cryptohighway.app")
                                     .font(.inter(normalize(13), weight: .regular))
-                                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             }
                         }
                         .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
@@ -358,7 +358,7 @@ extension Settings {
                     Text(AppLocale.t("legal.rightsReserved"))
                 }
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .frame(maxWidth: .infinity)
                 .padding(.top, normalizeHeight(24))
                 .padding(.bottom, normalizeHeight(12))
@@ -397,14 +397,14 @@ extension Settings {
                 HStack {
                     Text(LocalizedStringKey(title))
                         .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Spacer()
 
                     if let subtitle {
                         Text(subtitle)
                             .font(.inter(normalize(13), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     }
 
                     Image("CaretRight")
@@ -413,7 +413,7 @@ extension Settings {
                             width: normalizeWidth(12),
                             height: normalizeWidth(12)
                         )
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                 }
                 .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
@@ -428,7 +428,7 @@ extension Settings {
         var body: some View {
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .foregroundStyle(Color.rdlMetin.opacity(0.05))
         }
     }
 }

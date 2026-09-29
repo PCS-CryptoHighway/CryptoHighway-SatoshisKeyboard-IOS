@@ -50,11 +50,11 @@ struct PrivacyPolicySheet: View {
                         Group {
                             Text(headerTitle)
                                 .font(.inter(normalize(24), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
 
                             Text(lastUpdatedLabel)
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .padding(.bottom, normalize(8))
 
                             Divider()
@@ -87,16 +87,16 @@ struct PrivacyPolicySheet: View {
             HStack(alignment: .top, spacing: normalizeWidth(8)) {
                 Text(number)
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text(title)
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             Text(content)
                 .font(.inter(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
         }

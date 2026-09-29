@@ -42,7 +42,7 @@ struct VerifyEmail: View {
                     ZStack {
                         Text(AppLocale.t("auth.verify.title"))
                             .font(.inter(16, weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         
                         HStack {
                             // his:[YOK] — GERİ / KAPATMA. Kapanış animasyonunun kendisi geri bildirimdir
@@ -55,7 +55,7 @@ struct VerifyEmail: View {
                                     .renderingMode(.template)
                                     .resizable()
                                     .frame(width: normalizeWidth(24), height: normalizeHeight(24))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
                             }
                             Spacer()
                         }
@@ -70,7 +70,7 @@ struct VerifyEmail: View {
 
                             Text(AppLocale.t("auth.verify.prompt"))
                                 .font(.inter(20, weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .padding(.top, normalizeHeight(6))
                             
                             // FIX (audit MEDIUM): kod gönderme/doğrulama router.createEmail
@@ -88,12 +88,12 @@ struct VerifyEmail: View {
                             Text(String(format: AppLocale.t("auth.verify.sentTo"),
                                         router.createEmail))
                                 .font(.inter(14))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .padding(.top, normalizeHeight(16))
                             
                             Text(AppLocale.t("auth.verify.checkInbox"))
                                 .font(.inter(14))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                         Spacer()
                     }
@@ -148,7 +148,7 @@ struct VerifyEmail: View {
                                 HStack(spacing: normalizeWidth(6)) {
                                     Text(AppLocale.t("auth.verify.noCode"))
                                         .font(.inter(14, weight: .regular))
-                                        .foregroundStyle(.colorTextDark)
+                                        .foregroundStyle(Color.rdlMetin)
                                     
                                     Button(action: resendCode) {
                                         Text(AppLocale.t("auth.verify.resend"))
@@ -180,7 +180,7 @@ struct VerifyEmail: View {
                                     HStack(spacing: normalizeWidth(8)) {
                                         Text(AppLocale.t("auth.verify.sendAgain"))
                                             .font(.inter(14, weight: .semibold))
-                                            .foregroundStyle(.colorTextDark)
+                                            .foregroundStyle(Color.rdlMetin)
                                             .opacity(0.6)
 
                                         // ZERO LAW — ticker remainingSec = 0 ile
@@ -189,12 +189,12 @@ struct VerifyEmail: View {
                                         Text(timeString(max(1, remainingSec)))
                                             .font(.inter(14))
                                             .monospacedDigit()
-                                            .foregroundStyle(.colorTextDark)
+                                            .foregroundStyle(Color.rdlMetin)
                                     }
 
                                     Text(LocalizedStringKey("This wait is free. The rest will not be."))
                                         .font(.inter(normalize(12), weight: .medium))
-                                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                                         .multilineTextAlignment(.center)
                                 }
                                 .transition(.opacity)

@@ -353,11 +353,16 @@ struct FocusChamberEnvironment: View {
     /// katmanlar kalır). Davet edici, sessiz: RONIN nötrlüğü ama BOŞLUK değil.
     @ViewBuilder
     private func neutralChamber(w: CGFloat, h: CGFloat) -> some View {
+        // M1-E K2: nötr oda temaya BAĞLI — `rdlDerinlik` (Pro'da bugünkü
+        // `colorTabBar`ın kendisi). Gölge/vinyet açık temada mürekkep α'sıyla,
+        // koyu temada bugünkü değerlerle (Pro dalı = bugün).
+        let acik = TemaYonetici.ortak.etkinTema.acik
         ZStack {
-            Color.colorTabBar
+            Color.rdlDerinlik
             // Hafif derinlik gradyanı — düz renk yerine "oda" hissi (statik).
             LinearGradient(
-                colors: [Color.brandCyan.opacity(0.05), .clear, Color.deepNavy.opacity(0.4)],
+                colors: [Color.rdlVurgu.opacity(0.05), .clear,
+                         acik ? Color.rdlMetin.opacity(0.06) : Color.deepNavy.opacity(0.4)],
                 startPoint: .top, endPoint: .bottom
             )
             // K28 — UFUK IZGARASI: nefes alan retrowave zemin (Kademe 1 inişi).
@@ -375,7 +380,7 @@ struct FocusChamberEnvironment: View {
             }
             // Odak vinyeti — kuşanılı dünyaların sakin ucuyla aynı dil (statik).
             RadialGradient(
-                colors: [.clear, .clear, Color.black.opacity(0.42)],
+                colors: [.clear, .clear, Color.black.opacity(acik ? 0.06 : 0.42)],
                 center: .center,
                 startRadius: min(w, h) * 0.28,
                 endRadius: max(w, h) * 0.8
@@ -670,11 +675,19 @@ private struct WorldConfig {
         self.glowCenter = glowCenter; self.moteCount = moteCount
     }
 
-    static let neutral = WorldConfig(
-        top: Color.zeminBosluk, mid: Color.zeminBoslukOrta, bottom: Color.zeminBosluk,
-        accent: Color.brandCyan, motif: .chamber,
-        glowCenter: UnitPoint(x: 0.5, y: 0.4), moteCount: 12
-    )
+    /// M1-E K2: donuk `static let` canlı okumaya döndü (harita §6.6 — tema
+    /// açılışta seçildiği için değer aynıydı, canlı geçişte eski temada
+    /// kalırdı). Pro dalı bugünkü boşluk lacivertleri; öteki temalar derinlik ↔ zemin.
+    static var neutral: WorldConfig {
+        let pro = TemaYonetici.ortak.etkinTema == .pro
+        return WorldConfig(
+            top: pro ? Color.zeminBosluk : Color.rdlDerinlik,
+            mid: pro ? Color.zeminBoslukOrta : Color.rdlZemin,
+            bottom: pro ? Color.zeminBosluk : Color.rdlDerinlik,
+            accent: Color.rdlVurgu, motif: .chamber,
+            glowCenter: UnitPoint(x: 0.5, y: 0.4), moteCount: 12
+        )
+    }
 }
 
 // MARK: - Parçacık (index-hash seeded — deterministik, Canvas yok)

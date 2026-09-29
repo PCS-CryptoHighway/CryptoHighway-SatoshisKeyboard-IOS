@@ -21,7 +21,7 @@ struct SubscriptionStatus: View {
                     Text("Subscription")
                         .padding(.top, normalizeHeight(20))
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, normalizeWidth(16))
 
@@ -69,7 +69,7 @@ struct SubscriptionStatus: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(sub.tierName)
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Text(isEarlyAdopter ? AppLocale.t("subs.activeEarly") : AppLocale.t("subs.active"))
                         .font(.inter(normalize(13), weight: .medium))
@@ -107,10 +107,10 @@ struct SubscriptionStatus: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(AppLocale.t("subs.lifetime.title"))
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             Text(AppLocale.t("subs.lifetime.body"))
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -149,24 +149,24 @@ struct SubscriptionStatus: View {
                              ? AppLocale.t("subs.renewsOn")
                              : AppLocale.t("subs.expiresOn"))
                             .font(.inter(normalize(14), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         Spacer()
                         Text(expiryDate, style: .date)
                             .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                 }
 
                 HStack {
                     Text(AppLocale.t("subs.autoRenew"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     Text(sub.isAutoRenewing
                          ? AppLocale.t("subs.autoRenew.on")
                          : AppLocale.t("subs.autoRenew.off"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(sub.isAutoRenewing ? .brand : .colorTextDark.opacity(0.5))
+                        .foregroundStyle(sub.isAutoRenewing ? .brand : Color.rdlMetin.opacity(0.5))
                 }
 
                 // A · SONUÇLU — abonelik yönetimi (iptal/restore) kapısı.
@@ -180,7 +180,7 @@ struct SubscriptionStatus: View {
                         Text(AppLocale.t("subs.manage"))
                             .font(.inter(normalize(14), weight: .semibold))
                     }
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
                     .background(
@@ -245,7 +245,7 @@ struct SubscriptionStatus: View {
                         .foregroundStyle(order.accent)
                         .rdlYazi(.bolum)
                     Text("PATRON")
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .rdlYazi(.bolum)
                 }
 
@@ -259,7 +259,7 @@ struct SubscriptionStatus: View {
                                             order.title.capitalized, snap.tenureDays, snap.sinceLabel)
                          : AppLocale.t("subs.tenure.dayOne", order.title.capitalized, snap.sinceLabel))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
 
                     if let rec = snap.recognition {
@@ -280,7 +280,7 @@ struct SubscriptionStatus: View {
                     // startsAt yok/parse edilemedi → gerçek-veri yok → kimlik cümlesi (fallback).
                     Text(AppLocale.t("subs.placeHolds", order.title.capitalized))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -426,11 +426,11 @@ struct SubscriptionStatus: View {
 
                 Text(AppLocale.t("subs.upgrade.title"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text(AppLocale.t("subs.upgrade.body"))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(8))
@@ -463,7 +463,7 @@ struct SubscriptionStatus: View {
                     .foregroundStyle(Color.brandCyan)
                 Text(AppLocale.t("subs.p1xRule"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
             }
 
             VStack(spacing: normalizeHeight(8)) {
@@ -473,7 +473,7 @@ struct SubscriptionStatus: View {
                 } label: {
                     Text(AppLocale.t("subs.viewPlans"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorBackgroundDark)
+                        .foregroundStyle(Color.inkOnGold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
                         .background(
@@ -500,7 +500,7 @@ struct SubscriptionStatus: View {
                         Text(AppLocale.t("subs.compare"))
                             .font(.inter(normalize(12), weight: .semibold))
                     }
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · planları karşılaştır — ikincil bağlantı
             }

@@ -168,7 +168,18 @@ extension Color {
     // etiketi, QuestStrip tint). Yani rolü "koyu renk" değil MÜREKKEP.
     // `deepNavy` DEĞİLDİR (0A1128) — ayrı değer, ayrı iş.
     /// TEMA ROLÜ — `vurgu üstü` (Pro: #020E14).
+    ///
+    /// ⚠ YALNIZ `rdlVurgu` DOLGUSUNUN MÜREKKEBİDİR (M1-E G6, mimari notu
+    ///   §5.2). 17 satır bunu ALTIN dolgunun üstüne de sürüyordu; Simple'da
+    ///   vurgu üstü #FFFFFF olur ve altın (#FFD700) üstünde 1,40:1'e düşer.
+    ///   Altın ve doktrin aksanı KİMLİKTİR, temaya bağlanmaz — mürekkebi de
+    ///   bağlanmaz: `inkOnGold`.
     static var inkOnAccent: Color { Color(hex: TemaYonetici.palet.vurguUstu) }
+    /// KİMLİK DOLGUSUNUN MÜREKKEBİ — `brandGold` ve doktrin aksanları
+    /// (`IdentitySet.accent`: bushido/tempest/tetsu) üstündeki yazı. Değer
+    /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —
+    /// ama KÖR: tema değişince altın değişmez, mürekkebi de değişmez.
+    static let inkOnGold = Color(hex: "020E14")
     //
     // `brandAmberBright` — 15 çağrı; brandAmber'ın gradyanlardaki PARLAK EŞİ
     // (CaravanSection gold gradyanı, StreakBadge t2 — kodun kendi yorumu
@@ -565,6 +576,16 @@ extension Color {
             UIColor(Color(hex: TemaYonetici.palet.kart)).getRed(&r, green: &g, blue: &b, alpha: &a)
             return Color(red: r * 0.55, green: g * 0.55, blue: b * 0.55)
         }
+    }
+    /// DERİNLİK (h.49 · M1-E D4): zeminden bir kademe içerdeki yüzey — oda
+    /// zemini, sahne perdesi, hero arka planı. Formül `TemaYonetici.derinlik`
+    /// (zemin↔metin %6, açılışta bir kez). Pro dalı BUGÜNKÜ kaynağı okur:
+    /// `colorTabBar` #031822 — DoctrineAtmosphere'in kuşanmasız dalı,
+    /// ThresholdBackdrop'un tabanı ve FocusChamber'ın nötr odası bugün bu
+    /// asset'i boyuyor (83 satır). Yani Classic'te ve SK Pro'da piksel oynamaz.
+    static var rdlDerinlik: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorTabBar
+                                        : Color(hex: TemaYonetici.derinlik)
     }
     /// Cam chrome'un tüle rengi: zemin α0,62 — M0 `.chrome` kuralı
     /// `color-mix(in srgb, var(--bg) 62%, transparent)` + bulanıklık. Malzeme

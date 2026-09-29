@@ -20,13 +20,13 @@ struct ChartErrorView: View {
             
             Text(AppLocale.t("chart.err.feedDropped"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
             
             Text(message)
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             
@@ -46,7 +46,7 @@ struct ChartErrorView: View {
         }
         .frame(height: normalizeHeight(250))
         .frame(maxWidth: .infinity)
-        .background(Color.inkOnAccent)
+        .background(Color.rdlKart)
         .cornerRadius(normalize(12))
         .overlay(
             RoundedRectangle(cornerRadius: normalize(12))

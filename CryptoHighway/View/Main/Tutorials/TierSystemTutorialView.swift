@@ -94,13 +94,13 @@ struct TierSystemTutorialView: View {
         HStack {
             Text(LocalizedStringKey("tier.tut.title"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: normalize(24)))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -122,11 +122,11 @@ struct TierSystemTutorialView: View {
 
             Text(LocalizedStringKey("tier.tut.hero.title"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(LocalizedStringKey("tier.tut.hero.desc"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))
@@ -137,7 +137,7 @@ struct TierSystemTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(LocalizedStringKey("tier.tut.ladder.header"))
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .tracking(1.5)
                 .padding(.horizontal, normalizeWidth(16))
 
@@ -170,7 +170,7 @@ struct TierSystemTutorialView: View {
                         .foregroundStyle(tier.color)
                     Text(LocalizedStringKey(tier.rangeKey))
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .tracking(0.5)
                 }
                 Spacer()
@@ -178,7 +178,7 @@ struct TierSystemTutorialView: View {
 
             Text(LocalizedStringKey(tier.descriptionKey))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 6) {
@@ -187,7 +187,7 @@ struct TierSystemTutorialView: View {
                     .foregroundStyle(tier.color.opacity(0.7))
                 Text(LocalizedStringKey(tier.exampleKey))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
             }
         }
         .padding(normalize(12))
@@ -206,7 +206,7 @@ struct TierSystemTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(LocalizedStringKey("tier.tut.rules.header"))
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .tracking(1.5)
 
             ruleRow(
@@ -252,7 +252,7 @@ struct TierSystemTutorialView: View {
             // K-D — kapanış satırı: merdivenin tırmanıldığı yer adıyla anılır.
             Text(LocalizedStringKey("tier.tut.footer.line"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, normalizeHeight(6))
 
@@ -292,10 +292,10 @@ struct TierSystemTutorialView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(titleKey))
                     .font(.inter(normalize(13), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(LocalizedStringKey(descKey))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

@@ -74,7 +74,7 @@ struct Notifications: View {
                         } label: {
                             Text("Read All")
                                 .font(.inter(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                                 .padding(.vertical, normalizeHeight(8))
                                 .padding(.horizontal, normalizeWidth(12))
                                 .background(
@@ -141,7 +141,7 @@ struct Notifications: View {
                                         .foregroundStyle(
                                             selectedTab == type
                                                 ? .brand
-                                                : .colorTextDark.opacity(0.6)
+                                                : Color.rdlMetin.opacity(0.6)
                                         )
                                         .padding(
                                             .vertical,
@@ -199,7 +199,7 @@ struct Notifications: View {
                             .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         Text(AppLocale.t("notif.list.loadFail"))
                             .font(.inter(normalize(14), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .multilineTextAlignment(.center)
                         // 🔴 HATA EKRANINDA KURTARMA TUŞU ÇIPLAKTI (2026-09-15)
                         //    Reader: *"butonlar görsel deneyim hâlâ bozuk."*
@@ -315,12 +315,12 @@ struct Notifications: View {
 
             Text(AppLocale.t("notif.list.empty.title"))
                 .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(12))
 
             Text(AppLocale.t("notif.list.empty.body"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))

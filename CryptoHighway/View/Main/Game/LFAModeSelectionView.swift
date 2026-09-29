@@ -25,12 +25,12 @@ struct LFAModeSelectionView: View {
                         VStack(spacing: normalizeHeight(6)) {
                             Text("LASER FOCUS AGAIN CORE")
                                 .font(.inter(normalize(13), weight: .bold))
-                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                                 .tracking(2)
 
                             Text(AppLocale.t("lfa.mode.tagline"))
                                 .font(.inter(normalize(14), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.7))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         }
                         .padding(.top, normalizeHeight(20))
 
@@ -54,18 +54,18 @@ struct LFAModeSelectionView: View {
                                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                                     Text("Core")
                                         .font(.inter(normalize(16), weight: .bold))
-                                        .foregroundStyle(.colorTextDark)
+                                        .foregroundStyle(Color.rdlMetin)
 
                                     Text("Tap, combo, unleash Omegatsu")
                                         .font(.inter(normalize(12), weight: .medium))
-                                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
                                 }
 
                                 Spacer()
 
                                 Image(systemName: "chevron.right")
                                     .font(.system(size: normalize(14), weight: .semibold))
-                                    .foregroundStyle(.colorTextDark.opacity(0.3))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
                             }
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.vertical, normalizeHeight(16))

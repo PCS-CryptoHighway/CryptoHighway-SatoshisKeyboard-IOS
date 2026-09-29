@@ -64,14 +64,14 @@ struct DirectMessageView: View {
                 // yazmak sessiz bir hatadır.
                 Text(verbatim: "@\(vm.peerUsername)")
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
 
                 Text(AppLocale.t("chat.moderation.note"))
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(6))
@@ -82,7 +82,7 @@ struct DirectMessageView: View {
                     // derdi — oysa daha BAĞLANMADIK.
                     Text(AppLocale.t("dm.connecting"))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(6))
                 }
 
@@ -142,11 +142,11 @@ struct DirectMessageView: View {
         return VStack(alignment: benim ? .trailing : .leading, spacing: normalizeHeight(2)) {
             Text(verbatim: benim ? AppLocale.t("dm.you") : vm.peerUsername)
                 .font(.inter(normalize(9), weight: .semibold))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
             Text(verbatim: m.body)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: benim ? .trailing : .leading)
@@ -175,7 +175,7 @@ struct DirectMessageView: View {
             HStack(spacing: normalizeWidth(8)) {
                 TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .focused($yaziyor)
                     .lineLimit(1...3)
                     .onChange(of: vm.taslak) { _, yeni in
@@ -192,7 +192,7 @@ struct DirectMessageView: View {
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(
                             vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty
-                                ? .colorTextMutedDark2 : .colorPrimary2
+                                ? Color.rdlSolukIkincil : .colorPrimary2
                         )
                 }
                 .buttonStyle(LFAPressStyle())
@@ -213,7 +213,7 @@ struct DirectMessageView: View {
             if vm.kanalAnahtari == nil {
                 Text(AppLocale.t("dm.connecting"))
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -224,7 +224,7 @@ struct DirectMessageView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(verbatim: m.body)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
             CustomButton(
@@ -251,12 +251,12 @@ struct DirectMessageView: View {
 
             Text(AppLocale.t("chat.moderation.note"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(20))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.colorTabBar)
+        .background(Color.rdlDerinlik)   // M1-E: derinlik rolü
     }
 }

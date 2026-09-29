@@ -68,8 +68,8 @@ import SwiftUI
 enum UnvanMuhruDili {
     /// KAZANILMIŞ — kanıt rozeti. Altın yalnız burada.
     static let kazanilmisDolgu = Color.brandGold
-    /// KAZANILMIŞ — altın zeminin üstündeki mürekkep (RDL `inkOnAccent`).
-    static var kazanilmisMurekkep: Color { Color.inkOnAccent }
+    /// KAZANILMIŞ — altın zeminin üstündeki mürekkep (RDL `inkOnGold` — kimlik dolgusunun kör mürekkebi, M1-E G6).
+    static var kazanilmisMurekkep: Color { Color.inkOnGold }
     /// KAZANILMIŞ — mührün ŞEKLİ. Renkten bağımsız ikinci kanal.
     static let kazanilmisGlif = "checkmark.seal.fill"
 

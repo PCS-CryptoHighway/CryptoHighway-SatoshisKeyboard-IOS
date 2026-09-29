@@ -113,7 +113,7 @@ struct HistoryView: View {
                     Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
                         .overlay(
@@ -243,7 +243,7 @@ struct HistoryView: View {
 
             Image(systemName: "tray")
                 .font(.system(size: normalize(40), weight: .light))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlMetin.opacity(0.35))
                 .shadow(
                     color: (didReveal && isWorn) ? Color.brandCyan.glowShadow() : .clear,
                     radius: normalize(18)
@@ -251,11 +251,11 @@ struct HistoryView: View {
 
             Text("No marketplace activity yet")
                 .font(.inter(normalize(14), weight: .semibold))
-                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
             Text("Trades you complete in the Terminal marketplace appear here.")
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(40))
 
@@ -271,7 +271,7 @@ struct HistoryView: View {
                         .font(.inter(normalize(13), weight: .black))
                         .tracking(1)
                 }
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(8))
                 .background(

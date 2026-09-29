@@ -104,7 +104,7 @@ struct AccountInfo: View {
                         }
                         Text(authVM.user?.username ?? "—")
                             .font(.inter(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         // S8 kalıcı giriş: isimsizse "ismini talep et", isimliyse
                         // bedelli değiştirme — ikisi de AYNI sheet, karar sunucuda.
                         if claimVM.state?.enabled == true,
@@ -138,16 +138,16 @@ struct AccountInfo: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(LocalizedStringKey("guest.link.rowTitle"))
                                         .font(.inter(normalize(13), weight: .bold))
-                                        .foregroundStyle(.colorTextDark)
+                                        .foregroundStyle(Color.rdlMetin)
                                     Text(LocalizedStringKey("guest.link.rowBody"))
                                         .font(.inter(normalize(11), weight: .regular))
-                                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                                         .multilineTextAlignment(.leading)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(.system(size: normalize(11), weight: .semibold))
-                                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.35))
                             }
                             .padding(normalize(8))
                             .background(
@@ -213,15 +213,15 @@ struct AccountInfo: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(LocalizedStringKey("namecolor.row.title"))
                                     .font(.inter(normalize(14), weight: .bold))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
                                 Text(LocalizedStringKey("namecolor.row.body"))
                                     .font(.inter(normalize(11), weight: .medium))
-                                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.system(size: normalize(11), weight: .bold))
-                                .foregroundStyle(.colorTextDark.opacity(0.3))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.3))
                         }
                         .padding(.vertical, normalizeHeight(8))
                         .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
@@ -251,15 +251,15 @@ struct AccountInfo: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(AppLocale.t("account.seatShare.title"))
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             Text(AppLocale.t("account.seatShare.body"))
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         }
                         Spacer()
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: normalize(11), weight: .bold))
-                            .foregroundStyle(.colorTextDark.opacity(0.3))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     }
                     .padding(.vertical, normalizeHeight(8))
                 }
@@ -285,10 +285,10 @@ struct AccountInfo: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Disclaimer")
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             Text("Virtual-only currencies, no real money, deterministic Reforge path")
                                 .font(.inter(normalize(11), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -298,7 +298,7 @@ struct AccountInfo: View {
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(12), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
                     }
                     .padding(normalizeWidth(12))
                     .background(
@@ -328,10 +328,10 @@ struct AccountInfo: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Sign out / Delete account")
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             Text("End your session or permanently delete your account.")
                                 .font(.inter(normalize(11), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -341,7 +341,7 @@ struct AccountInfo: View {
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(12), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
                     }
                     .padding(normalizeWidth(12))
                     .background(
@@ -664,7 +664,7 @@ struct AccountInfo: View {
             // NE OLDU + NE YAPILACAK — tek cümle, vaat yok.
             Text(AppLocale.t("account.email.unverified.body"))
                 .font(.inter(normalize(11), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let hata = dogrulamaHatasi {
@@ -694,7 +694,7 @@ struct AccountInfo: View {
                                      ? "account.email.verification.resend"
                                      : "account.email.verification.send"))
                         .font(.inter(normalize(12), weight: .black))
-                        .foregroundStyle(Color.colorBackgroundDark)
+                        .foregroundStyle(Color.rdlVurguUstu)
                 }
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))

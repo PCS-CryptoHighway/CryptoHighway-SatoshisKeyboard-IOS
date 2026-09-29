@@ -89,13 +89,13 @@ struct SubscriptionTutorialView: View {
         HStack {
             Text(AppLocale.t("subsTut.title"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: normalize(24)))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         }
@@ -118,11 +118,11 @@ struct SubscriptionTutorialView: View {
 
             Text(AppLocale.t("subsTut.hero.title"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("subsTut.hero.body"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(20))
@@ -137,10 +137,10 @@ struct SubscriptionTutorialView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("subs.p1xRuleShort"))
                     .font(.inter(normalize(13), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(AppLocale.t("subsTut.compliance.body"))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -175,7 +175,7 @@ struct SubscriptionTutorialView: View {
                         .foregroundStyle(Color(hex: tier.color))
                     Text(tier.tagline)
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -186,7 +186,7 @@ struct SubscriptionTutorialView: View {
 
             Text(tier.note)
                 .font(.inter(normalize(11), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))
         }
@@ -206,16 +206,16 @@ struct SubscriptionTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(label)
                 .font(.inter(normalize(9), weight: .black))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 .tracking(1)
             ForEach(lines, id: \.self) { line in
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: normalize(11)))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     Text(line)
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.85))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -228,12 +228,12 @@ struct SubscriptionTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("subsTut.billing.title"))
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .tracking(1.5)
 
             Text(AppLocale.t("subsTut.billing.body"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(normalize(12))

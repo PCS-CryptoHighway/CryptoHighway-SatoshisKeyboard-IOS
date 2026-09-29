@@ -114,7 +114,7 @@ struct AuthOptions: View {
                     Text("CRYPTOHIGHWAY")
                         .font(.inter(normalize(14), weight: .semibold))
                         .tracking(normalize(5.5))
-                        .foregroundStyle(.colorTextDark.opacity(0.72))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.72))
                         .padding(.top, normalizeHeight(20))
 
                     // KÜNYE işaretin ALTINDA, ondan kopuk değil: ikisi tek bir
@@ -137,7 +137,7 @@ struct AuthOptions: View {
                     }
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                     .tracking(normalize(1.2))
-                    .foregroundStyle(.colorTextDark.opacity(0.32))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.32))
                     .multilineTextAlignment(.center)
 
                     Spacer(minLength: 0)
@@ -169,7 +169,7 @@ struct AuthOptions: View {
                     // Üst sınır sabit `2` idi — dizi kısalsaydı ÇÖKERDİ.
                     Text(LocalizedStringKey(Self.gateLines[min(max(currentPage, 0), Self.gateLines.count - 1)]))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(8))
                         .padding(.horizontal, normalizeWidth(24))
@@ -209,7 +209,7 @@ struct AuthOptions: View {
                         CustomButton(
                             title: signIn,
                             bgColor: .clear,
-                            textColor: .colorTextDark
+                            textColor: Color.rdlMetin
                         ) {
                             router.pushSignIn()
                         }
@@ -235,7 +235,7 @@ struct AuthOptions: View {
                             // (§3.3 kararı devrilmedi); değişen yalnız görünürlük.
                             Text(LocalizedStringKey("guest.entry.cta"))
                                 .font(.inter(normalize(14), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.85))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.85))
                                 .underline()
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

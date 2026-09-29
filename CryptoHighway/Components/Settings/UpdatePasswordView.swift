@@ -78,7 +78,7 @@ struct UpdatePasswordView: View {
                         HStack {
                             Text("Current Password")
                                 .font(.inter(normalize(13), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
                         }
                         .padding(.top, normalizeHeight(24))
@@ -92,7 +92,7 @@ struct UpdatePasswordView: View {
                         HStack {
                             Text("New Password")
                                 .font(.inter(normalize(13), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
                         }
                         .padding(.top, normalizeHeight(16))
@@ -107,7 +107,7 @@ struct UpdatePasswordView: View {
                         HStack {
                             Text("Confirm New Password")
                                 .font(.inter(normalize(13), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
                         }
                         .padding(.top, normalizeHeight(16))
@@ -169,7 +169,7 @@ struct UpdatePasswordView: View {
                             )
                         }
                         .font(.inter(normalize(13), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, normalizeHeight(16))
                         .padding(.horizontal, normalizeWidth(16))
@@ -197,7 +197,7 @@ struct UpdatePasswordView: View {
                         ? .brand.opacity(0.1)
                         : .brandTunes500,
                         textColor: isButtonDisabled
-                        ? .colorTextDark.opacity(0.4)
+                        ? Color.rdlMetin.opacity(0.4)
                         : .brandTunes950
                     ) {
                         performUpdate()

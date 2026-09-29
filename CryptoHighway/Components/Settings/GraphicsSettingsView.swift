@@ -144,7 +144,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(fpsLimitDescription)
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -162,7 +162,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(renderScaleDescription)
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -172,12 +172,12 @@ struct GraphicsSettingsView: View {
                 HStack {
                     Image(systemName: "speedometer")
                         .font(.system(size: normalize(14), weight: .semibold))
-                        .foregroundStyle(fxFPSCounter ? .brand : .colorTextDark.opacity(0.4))
+                        .foregroundStyle(fxFPSCounter ? .brand : Color.rdlMetin.opacity(0.4))
                         .frame(width: normalize(20))
                     Toggle(isOn: $fxFPSCounter) {
                         Text(AppLocale.t("settings.graphics.fpsCounter"))
                             .font(.inter(normalize(14), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                     .tint(.brand)
                     .onChange(of: fxFPSCounter) { _, on in
@@ -190,7 +190,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(AppLocale.t("settings.graphics.fpsCounter.detail"))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -234,7 +234,7 @@ struct GraphicsSettingsView: View {
                         .foregroundStyle(Color.brandAmberBright)
                     Text(AppLocale.t("settings.graphics.custom"))
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.75))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -274,16 +274,16 @@ struct GraphicsSettingsView: View {
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         Text(q.title)
                             .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Text(q.subtitle)
                             .font(.inter(normalize(11), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
                     }
                     Spacer()
                     energyMeter(rank: q.energyRank)
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: normalize(16), weight: .semibold))
-                        .foregroundStyle(selected ? .brand : .colorTextDark.opacity(0.25))
+                        .foregroundStyle(selected ? .brand : Color.rdlMetin.opacity(0.25))
                 }
 
                 if showSpec {
@@ -306,7 +306,7 @@ struct GraphicsSettingsView: View {
                                     .foregroundStyle(.brand.opacity(0.7))
                                 Text(line)
                                     .font(.inter(normalize(11), weight: .regular))
-                                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -343,7 +343,7 @@ struct GraphicsSettingsView: View {
         VStack(spacing: normalizeHeight(0)) {
             Text(label)
                 .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
             Text(value)
                 .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                 .foregroundStyle(.brand)
@@ -421,7 +421,7 @@ struct GraphicsSettingsView: View {
                 }
                 Text(AppLocale.t("settings.graphics.intensity.detail"))
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -431,7 +431,7 @@ struct GraphicsSettingsView: View {
     private var footerNote: some View {
         Text(AppLocale.t("settings.graphics.footer"))
             .font(.inter(normalize(10), weight: .regular))
-            .foregroundStyle(.colorTextDark.opacity(0.35))
+            .foregroundStyle(Color.rdlMetin.opacity(0.35))
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, normalizeHeight(12))
@@ -443,11 +443,11 @@ struct GraphicsSettingsView: View {
         HStack {
             Text(label)
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
             Spacer()
             Text(value)
                 .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.85))
+                .foregroundStyle(Color.rdlMetin.opacity(0.85))
         }
     }
 
@@ -459,7 +459,7 @@ struct GraphicsSettingsView: View {
                 .frame(width: normalize(20))
             Text(title)
                 .font(.inter(normalize(14), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
         }
     }
@@ -482,7 +482,7 @@ struct GraphicsSettingsView: View {
                 } label: {
                     Text(label)
                         .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
-                        .foregroundStyle(on ? Color.black : .colorTextDark.opacity(0.6))
+                        .foregroundStyle(on ? Color.black : Color.rdlMetin.opacity(0.6))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(8))
                         .background(
@@ -490,7 +490,7 @@ struct GraphicsSettingsView: View {
                                 .fill(on ? Color.brand : Color.white.opacity(0.05))
                                 .overlay(
                                     Capsule().stroke(
-                                        on ? Color.brand : Color.white.opacity(0.1),
+                                        on ? Color.brand : Color.rdlMetin.opacity(0.1),
                                         lineWidth: 1
                                     )
                                 )
@@ -506,12 +506,12 @@ struct GraphicsSettingsView: View {
             HStack {
                 Image(systemName: icon)
                     .font(.system(size: normalize(14), weight: .semibold))
-                    .foregroundStyle(isOn.wrappedValue ? .brand : .colorTextDark.opacity(0.4))
+                    .foregroundStyle(isOn.wrappedValue ? .brand : Color.rdlMetin.opacity(0.4))
                     .frame(width: normalize(20))
                 Toggle(isOn: isOn) {
                     Text(title)
                         .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 .tint(.brand)
                 .onChange(of: isOn.wrappedValue) { _, on in
@@ -521,7 +521,7 @@ struct GraphicsSettingsView: View {
             }
             Text(detail)
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .padding(.leading, normalize(20) + normalizeWidth(8))
         }
     }
@@ -555,7 +555,7 @@ private struct FlowChips: View {
             ForEach(row, id: \.label) { chip in
                 Text(chip.label)
                     .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                    .foregroundStyle(chip.on ? Color.statusOk : .colorTextDark.opacity(0.35))
+                    .foregroundStyle(chip.on ? Color.statusOk : Color.rdlMetin.opacity(0.35))
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
                     .background(

@@ -80,7 +80,7 @@ struct MarketingConsentSheet: View {
                         ? "consent.marketing.saving"
                         : "consent.marketing.accept"))
                         .font(.inter(normalize(14), weight: .black))
-                        .foregroundStyle(.colorBackgroundDark)
+                        .foregroundStyle(Color.rdlVurguUstu)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
                     .background(Capsule().fill(Color.brandCyan))

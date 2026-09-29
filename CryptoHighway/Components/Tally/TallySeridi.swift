@@ -98,11 +98,11 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(TallyMetin.t("tally.subtitle"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -113,7 +113,7 @@ struct TallySeridi: View {
     private var kayitDurumu: some View {
         Text(TallyMetin.t(okunuyor ? "tally.record.reading" : "tally.record.silent"))
             .rdlYazi(.satir)
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -121,7 +121,7 @@ struct TallySeridi: View {
     private var toplamNotu: some View {
         Text(TallyMetin.t("tally.record.total"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -133,11 +133,11 @@ struct TallySeridi: View {
                 Text(TallyMetin.tf("tally.count", vurus))
                     .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                     .tracking(1.5)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Spacer(minLength: 0)
                 Text(sonrakiMetni)
                     .rdlYazi(.satir)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.trailing)
             }
 
@@ -150,7 +150,7 @@ struct TallySeridi: View {
 
             Text(TallyMetin.tf("tally.knot", TallyHatti.ulasilan(vurus: vurus), TallyHatti.sayi))
                 .rdlYazi(.satir)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sesliCumle)
@@ -215,11 +215,11 @@ struct TallySeridi: View {
     private func kilitliEtiket(_ esik: Int) -> some View {
         VStack(spacing: normalizeHeight(4)) {
             Circle()
-                .stroke(Color.colorTextMutedDark2.opacity(0.35), lineWidth: 1)
+                .stroke(Color.rdlSolukIkincil.opacity(0.35), lineWidth: 1)
                 .frame(width: normalize(8), height: normalize(8))
             Text(TallyMetin.tf("tally.locked", esik))
                 .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
-                .foregroundStyle(Color.colorTextMutedDark2.opacity(0.7))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.7))
         }
     }
 
@@ -264,7 +264,7 @@ struct TallySeridi: View {
                     .foregroundStyle(Color.brandGold)
                 Text(TallyMetin.sigilLore(dugum.sigilId))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -289,7 +289,7 @@ struct TallySeridi: View {
         } label: {
             Text(TallyMetin.t("tally.draw"))
                 .rdlYazi(.eylem)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.horizontal, normalizeWidth(8))
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -308,7 +308,7 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.source.header"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             kaynakSatiri(TallyMetin.t("tally.source.chain"), zincirBasamakMetni)
             kaynakSatiri(TallyMetin.tf("tally.source.gild", IdentityAppearanceSlot.ustaEsik),
@@ -325,7 +325,7 @@ struct TallySeridi: View {
 
             Text(TallyMetin.t("tally.bought.rule"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -345,7 +345,7 @@ struct TallySeridi: View {
             Spacer(minLength: 0)
             Text(deger)
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.trailing)
         }
     }
@@ -364,16 +364,16 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Image(systemName: "square.dashed")
                 .font(.glifOlcekli(normalize(16), relativeTo: .subheadline, weight: .light))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlMetin.opacity(0.35))
 
             Text(TallyMetin.t("tally.cabinet.empty.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
 
             // SEBEP — mekaniğin kendisi: ilk düğüm kaç vuruş uzakta.
             Text(TallyMetin.t("tally.cabinet.empty"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             // KAPI — YENİ bir düğme çizilmez: bekleyen düğümün çekme
@@ -391,7 +391,7 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(TallyMetin.t("tally.cabinet.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             let kayitlar = (defter?.drawn ?? []).sorted { $0.knot < $1.knot }
             if kayitlar.isEmpty {
@@ -430,7 +430,7 @@ struct TallySeridi: View {
     private var mantraSatiri: some View {
         Text(TallyMetin.t("tally.mantra"))
             .rdlYazi(.mantra)
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
             .fixedSize(horizontal: false, vertical: true)
     }
 

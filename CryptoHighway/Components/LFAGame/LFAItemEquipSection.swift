@@ -42,7 +42,7 @@ struct LFAItemEquipSection: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("EQUIPMENT")
                 .font(.inter(normalize(11), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .tracking(1.5)
 
             HStack(spacing: normalizeWidth(12)) {
@@ -182,7 +182,7 @@ struct LFAItemEquipSection: View {
                     VStack(spacing: normalizeHeight(2)) {
                         Text(item.name)
                             .font(.inter(normalize(11), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.85)
@@ -225,29 +225,29 @@ struct LFAItemEquipSection: View {
                             // çerçevenin taşımadığı tek olgu odur.
                             Text("+\(dl)")
                                 .rdlYazi(.satir)
-                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         }
                     }
                 } else {
                     RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
-                        .foregroundStyle(.colorTextDark.opacity(0.2))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.2))
                         .frame(width: normalizeWidth(40), height: normalizeWidth(40))
                         .overlay(
                             Image(systemName: "plus")
                                 .font(.system(size: normalize(16), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.3))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.3))
                         )
 
                     Text("Slot \(slot)")
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                     // Standing etiket (derin-okuma OPEN kalemi) — boş slot
                     // yalnız numara değil, İLERLETEN davet taşır (E-01 dili).
                     Text(AppLocale.t("equip.slot.tap"))
                         .font(.system(size: normalize(7), weight: .semibold, design: .monospaced))
                         .tracking(0.5)
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 }
             }
             .frame(maxWidth: .infinity)
@@ -261,7 +261,7 @@ struct LFAItemEquipSection: View {
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(8))
                     .stroke(
-                        item != nil ? Color.brandCyan.opacity(0.3) : .white.opacity(0.1),
+                        item != nil ? Color.brandCyan.opacity(0.3) : Color.rdlMetin.opacity(0.1),
                         lineWidth: 1
                     )
             )
@@ -313,7 +313,7 @@ struct LFAItemEquipSection: View {
         return VStack(spacing: 0) {
             Text(String(format: AppLocale.t("equip.toSlot"), selectedSlot ?? 1))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
 
@@ -321,7 +321,7 @@ struct LFAItemEquipSection: View {
             if let mevcut = mevcutEsya {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("equip.current.label"))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .rdlYazi(.satir)
                     // i18n:[K] 2026-09-10 — EŞYA ADI — [K] mühürlü kanonik ad; çeviri eşyanın kimliğini böler.
                     // ⚠ BURASI İSTİSNADIR VE GEREKÇESİ ÖLÇÜLDÜ: bu satırın
@@ -339,7 +339,7 @@ struct LFAItemEquipSection: View {
                        let etki = taslak.statSatiri(level: mevcut.level ?? 0) {
                         Text(etki)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
                             .lineLimit(1)
                     }
                 }
@@ -399,17 +399,17 @@ struct LFAItemEquipSection: View {
                                         //    ben "bitti" dedikten SONRA yakaladı.
                                         Text(item.displayName)
                                             .font(.inter(normalize(14), weight: .semibold))
-                                            .foregroundStyle(.colorTextDark)
+                                            .foregroundStyle(Color.rdlMetin)
 
                                         Text("Qty: \(item.availableQuantity)")
                                             .font(.inter(normalize(11), weight: .medium))
-                                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
                                         if let taslak = ItemBlueprint.from(itemCode: item.itemCode),
                                            let etki = taslak.statSatiri(level: item.level ?? 0) {
                                             // Adayın statı — kıyasın öteki yarısı.
                                             Text(etki)
                                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                                                 .lineLimit(1)
                                         }
                                     }
@@ -418,7 +418,7 @@ struct LFAItemEquipSection: View {
 
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: normalize(12)))
-                                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
                                 }
                                 .padding(normalizeWidth(12))
                                 // 🔴 KENAR ARTIK KARTIN — VIP'İN DİLİ (2026-09-15 · hüküm 21.230)

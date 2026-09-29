@@ -267,14 +267,14 @@ struct Inventory: View {
                 // taşıyan etikete çevrildi.
                 Text(AppLocale.t("inventory.summary.eyebrow", value: "COLLECTION"))
                     .font(.inter(normalize(10), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
                     .tracking(1.5)
                 // ZERO LAW (Doktrin 2. Kural) — "0 shown" basılmaz. Filtre boşsa
                 // ya da envanter hiç başlamadıysa kelime konuşur; gerçek toplam
                 // korunur (veri uydurulmaz, yalnız sıfır glifi kaldırılır).
                 Text(summaryCountText)
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
             Spacer()
             // K5 (Adım 5) — TIER KÖPRÜSÜ: "Ancient +1 Keyboard" bağlamsız
@@ -344,13 +344,13 @@ struct Inventory: View {
                     VStack(spacing: normalizeHeight(8)) {
                         Image(systemName: "tray")
                             .font(.system(size: normalize(32), weight: .light))
-                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.35))
                         Text(AppLocale.t("inventory.filter.empty.title", selectedFilter.rawValue))
                             .font(.inter(normalize(14), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         Text(AppLocale.t("inventory.filter.empty.body"))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
                         // E-10 — şablonun dördüncü ayağı: İLERLETEN buton
@@ -361,7 +361,7 @@ struct Inventory: View {
                         } label: {
                             Text(AppLocale.t("empty.cta.openLFA"))
                                 .font(.inter(normalize(13), weight: .black))
-                                .foregroundStyle(Color.colorBackgroundDark)
+                                .foregroundStyle(Color.rdlVurguUstu)
                                 .padding(.horizontal, normalizeWidth(16))
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(Capsule().fill(Color.brandCyan))
@@ -387,7 +387,7 @@ struct Inventory: View {
                                 .rdlYazi(.satir)
                             Text("· \(section.items.count)")
                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.35))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.35))
                             Rectangle()
                                 .fill(section.tier.frameBorderColor.opacity(0.25))
                                 .frame(height: 0.5)
@@ -455,7 +455,7 @@ struct Inventory: View {
     private var codexSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text("CODEX")
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .rdlYazi(.bolum)
                 .padding(.top, normalizeHeight(20))
 
@@ -485,7 +485,7 @@ struct Inventory: View {
                     // Kazanılan unvan — brandGold kanon.
                     Text(set.title)
                         .rdlYazi(.satir)
-                        .foregroundStyle(Color.inkOnAccent)
+                        .foregroundStyle(Color.inkOnGold)
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color.brandGold))
@@ -495,7 +495,7 @@ struct Inventory: View {
                 let setOwned = set.codes.filter { ownedCodes.contains($0) }.count
                 Text(setOwned > 0 ? "\(setOwned)/\(set.codes.count)" : ZeroLaw.toTarget(set.codes.count))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 // ZERO LAW — "★ 0/5" basılmaz; yaldız yoksa sayaç sessiz.
                 // brandGold yıldız = ItemIcon köşe yıldızıyla aynı kanon
                 // (kazanılan dil), InventoryPageItem mühür fontuyla aynı sınıf.
@@ -563,7 +563,7 @@ struct Inventory: View {
                                 //    ⇒ nesne hayalet KALIR, adı OKUNUR. α=0.5 → 5.30.
                                 Text(AppLocale.t("item.unforged"))
                                     .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.5))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
                                     .tracking(0.5)
                             }
                         }
@@ -576,7 +576,7 @@ struct Inventory: View {
             // Devre durumu — tam set kesintisiz, eksikte kesikli (P6 dili).
             IdentityCircuitLine()
                 .stroke(
-                    complete ? set.accent.opacity(0.25) : Color.white.opacity(0.12),
+                    complete ? set.accent.opacity(0.25) : Color.rdlMetin.opacity(0.12),
                     style: StrokeStyle(lineWidth: 1, dash: complete ? [] : [2, 3])
                 )
                 .frame(height: 1)
@@ -678,7 +678,7 @@ struct Inventory: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text("CATALOG")
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .rdlYazi(.bolum)
                     Spacer()
                     // ZeroLaw ile aynı sözleşme: yalnız kilitli SAYISI —
@@ -686,7 +686,7 @@ struct Inventory: View {
                     Text(String(format: AppLocale.t("inventory.catalog.lockedCount", value: "%@ LOCKED"),
                                 groupedCount(locked.count)))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.35))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
                 }
                 .padding(.top, normalizeHeight(20))
 
@@ -765,11 +765,11 @@ struct Inventory: View {
             // kopyasıydı ve ikisi zamanla ayrışabilirdi.
             Text(AppLocale.t("empty.inventory.title"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("empty.inventory.body"))
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(32))
@@ -785,7 +785,7 @@ struct Inventory: View {
                     Text(AppLocale.t("empty.cta.openLFA"))
                 }
                 .font(.inter(normalize(13), weight: .black))
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(12))
                 .background(

@@ -199,7 +199,7 @@ extension SignIn {
             .padding(.top, normalizeHeight(16))
 
         Text(LocalizedStringKey("Sign in to your CryptoHighway account."))
-            .foregroundStyle(.colorTextDark.opacity(0.4))
+            .foregroundStyle(Color.rdlMetin.opacity(0.4))
             .font(.inter(normalize(13), weight: .medium))
             .padding(.top, normalizeHeight(6))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -242,14 +242,14 @@ extension SignIn {
                     Image("fish")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .frame(
                             width: normalizeWidth(16),
                             height: normalizeWidth(16)
                         )
                     Text(LocalizedStringKey(signInVM.forgotPassword))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
 
                 }
             }
@@ -282,7 +282,7 @@ extension SignIn {
                     ? .brandTunes500
                     : .brand.opacity(0.1),
                 textColor: isFormValid
-                ? .brandTunes950 : .colorTextDark.opacity(0.4)
+                ? .brandTunes950 : Color.rdlMetin.opacity(0.4)
             ) {
                 //MARK: Sign In Button
                 trySignIn()

@@ -578,7 +578,7 @@ struct LFAPlayView: View {
                 VStack(spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("lfa.mantra.line1"))
                         .font(.system(size: normalize(24), weight: .black, design: .monospaced))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                         .tracking(3)
                     Text(AppLocale.t("lfa.mantra.line2"))
                         .font(.system(size: normalize(32), weight: .black, design: .monospaced))
@@ -1424,9 +1424,9 @@ struct LFAPlayView: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(26), height: normalizeWidth(26))
-                    .foregroundStyle(isActive ? .white : .white.opacity(0.55))
+                    .foregroundStyle(isActive ? Color.rdlMetin : Color.rdlMetin.opacity(0.55))
                 Text("TAP")
-                    .foregroundStyle(isActive ? .white.opacity(0.95) : .white.opacity(0.45))
+                    .foregroundStyle(isActive ? Color.rdlMetin.opacity(0.95) : Color.rdlMetin.opacity(0.45))
                     .rdlYazi(.satir)
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
             }
@@ -1467,13 +1467,13 @@ struct LFAPlayView: View {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .font(.system(size: normalize(20), weight: .semibold))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? .white : Color.brandAmber.opacity(0.4)
+                        lfaStore.canUltimate ? Color.rdlMetin : Color.brandAmber.opacity(0.4)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canUltimate)
                 Text("ULTI")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? .white.opacity(0.95) : Color.brandAmber.opacity(0.4)
+                        lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : Color.brandAmber.opacity(0.4)
                     )
                     .tracking(1.5)
                 actionSubLabel("lfa.action.ulti.sub",
@@ -1547,13 +1547,13 @@ struct LFAPlayView: View {
                 Image(systemName: lfaStore.canOmegatsu ? "scope" : "circle.dashed")
                     .font(.system(size: normalize(20), weight: .semibold))
                     .foregroundStyle(
-                        lfaStore.canOmegatsu ? .white : Color.brandPurple.opacity(0.45)
+                        lfaStore.canOmegatsu ? Color.rdlMetin : Color.brandPurple.opacity(0.45)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canOmegatsu)
                 Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(
-                        lfaStore.canOmegatsu ? .white.opacity(0.95) : Color.brandPurple.opacity(0.5)
+                        lfaStore.canOmegatsu ? Color.rdlMetin.opacity(0.95) : Color.brandPurple.opacity(0.5)
                     )
                     .tracking(1.5)
                     .contentTransition(.identity)
@@ -2219,7 +2219,7 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .mythic:       return Color.tierPro      // violet (mythic)
         case .godlike:      return Color.brandPurple      // deep purple
         case .transcendent: return Color.comboTranscendent      // gold shimmer
-        case .absolute:     return Color.white      // pure white (transcend)
+        case .absolute:     return Color.rdlMetin      // pure white (transcend)
         }
     }
 

@@ -95,7 +95,9 @@ def main() -> int:
             t = suz(p.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError):
             continue
-        kanon += len(re.findall(r"\.cardStyle\s*\(", t))
+        # M1-E §4: `SKYuzeyKarti` kanonik kabuğun SK sarmalayıcısıdır (içinde
+        # `cardStyle` çağırır); ona inen bir kart kanondan DÜŞMEZ, kanona girer.
+        kanon += len(re.findall(r"\.cardStyle\s*\(|\bSKYuzeyKarti\s*[({]", t))
         for k in KAP.finditer(t):
             kap += 1
             m = FILL.search(t[k.end():k.end() + 260])

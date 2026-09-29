@@ -353,7 +353,7 @@ struct Wallet: View {
 
                         Text("Barbell Strategy")
                             .font(.inter(normalize(20), weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                     Spacer()
                 }
@@ -391,7 +391,7 @@ struct Wallet: View {
                 // E-13 — Aşama-5 konum cümlesi: oyunun tezini bu ekrana
                 // mühürler (kaynak: ana plan karşı-konumlama kararı).
                 Text(AppLocale.t("wallet.barbell.positioning"))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.mantra)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(6))
@@ -418,7 +418,7 @@ struct Wallet: View {
 
                 Text(title)
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
 
                 if let iz {
                     Spacer(minLength: normalizeWidth(8))
@@ -428,7 +428,7 @@ struct Wallet: View {
 
             Text(body)
                 .font(.inter(normalize(14), weight: .regular))
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(Color.rdlMetin.opacity(0.75))
                 .lineSpacing(4)
         }
         .padding(normalizeWidth(16))
@@ -520,7 +520,7 @@ struct Wallet: View {
                 // Wallet label
                 Text(AppLocale.t("wallet.p1x"))
                     .font(.inter(normalize(10), weight: .black))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
                     .tracking(2)
 
                 // Balance — primary display.
@@ -536,7 +536,7 @@ struct Wallet: View {
                         .contentTransition(.numericText())
                 }
                 .font(.inter(normalize(32), weight: .black))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 // Görsel tur 2026-08 — katrilyon ölçekli bakiye kartın iç
@@ -563,7 +563,7 @@ struct Wallet: View {
                 Text(AppLocale.t("sim.badge"))
                     .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                     .tracking(1)
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(.colorTextDark.opacity(0.10)))
@@ -580,7 +580,7 @@ struct Wallet: View {
                 } label: {
                     Text(LocalizedStringKey("currency.rule.wallet"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(LFAPressStyle())
@@ -617,7 +617,7 @@ struct Wallet: View {
 
                 Text(title)
                     .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
 
                 Text(subtitle)
                     .font(.inter(normalize(12), weight: .medium))
@@ -635,7 +635,7 @@ struct Wallet: View {
                     .font(.system(size: normalize(24), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
-            .foregroundStyle(.colorTextDark)
+            .foregroundStyle(Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .p1xVoiceGroup(TrueScale.exactMoney(balance))
@@ -666,7 +666,7 @@ struct Wallet: View {
 
                     Text("Item")
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 }
 
                 // ZERO LAW (Doktrin 2. Kural) — koleksiyon sayacı ("0 Items")
@@ -677,7 +677,7 @@ struct Wallet: View {
                                   weight: .bold, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
                     .accessibilityLabel(ZeroLaw.countVoice(totalItemCount, label: AppLocale.t("a11y.noun.items")))
             }
@@ -693,7 +693,7 @@ struct Wallet: View {
                 HStack {
                     Text(AppLocale.t("wallet.yourItems"))
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Spacer()
 
@@ -723,10 +723,10 @@ struct Wallet: View {
                         VStack(spacing: normalizeHeight(8)) {
                             Text(AppLocale.t("empty.wallet.items.title"))
                                 .font(.inter(normalize(13), weight: .semibold))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                             Text(AppLocale.t("empty.wallet.items.body"))
                                 .font(.inter(normalize(11), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.35))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.35))
                                 .multilineTextAlignment(.center)
                             // B · KÖPRÜ — boş durum CTA'sı.
                             Button {
@@ -738,7 +738,7 @@ struct Wallet: View {
                                     Text(AppLocale.t("empty.cta.openLFA"))
                                 }
                                 .font(.inter(normalize(11), weight: .black))
-                                .foregroundStyle(.colorBackgroundDark)
+                                .foregroundStyle(Color.rdlVurguUstu)
                                 .padding(.horizontal, normalizeWidth(12))
                                 .padding(.vertical, normalizeHeight(8))
                                 .background(Capsule().fill(Color.brandCyan))
@@ -780,7 +780,7 @@ struct Wallet: View {
     private var cryptoMarketCard: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
+        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
         let hasPositions = !positionsVM.openPositions.isEmpty
 
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -791,7 +791,7 @@ struct Wallet: View {
 
                 Text("CryptoMarket")
                     .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
 
                 Text(percentLabel(userVM.wallet?.marketPayYuzde ?? (isBarbellOn ? 10 : 0)))
                     .font(.inter(normalize(12), weight: .medium))
@@ -803,11 +803,11 @@ struct Wallet: View {
                     HStack(spacing: normalizeWidth(4)) {
                         Text("\(positionsVM.openPositions.count) open")
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(10), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.3))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     }
                 }
             }
@@ -822,7 +822,7 @@ struct Wallet: View {
                     .font(.system(size: normalize(24), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
-            .foregroundStyle(.colorTextDark)
+            .foregroundStyle(Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .p1xVoiceGroup(TrueScale.exactMoney(pazarGosterim))
@@ -839,7 +839,7 @@ struct Wallet: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Text("uPNL")
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
 
                     Text(pnlString)
                         .font(.inter(normalize(12), weight: .bold))
@@ -880,7 +880,7 @@ struct Wallet: View {
             // oyun-içi paradır ve orada `currency.rule.wallet` yerini tutar.
             Text(AppLocale.t("sim.notice.positions"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .padding(.top, normalizeHeight(6))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -910,7 +910,7 @@ struct Wallet: View {
     private var cryptoMarketRealizeSheet: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
+        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
         let pnlSign = isPositive && pnl != 0 ? "+" : ""
         // PARA İŞARETİ (P1XSymbol.swift) — realize edilecek PnL P1X cinsindendir.
         let pnlString = P1XSymbol.mark(
@@ -927,17 +927,17 @@ struct Wallet: View {
 
             Text(AppLocale.t("wallet.realizeAll"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
 
             VStack(spacing: normalizeHeight(12)) {
                 HStack {
                     Text(AppLocale.t("wallet.openPositions"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     Text("\(count)")
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                 }
 
                 Divider().background(.colorTextDark.opacity(0.1))
@@ -945,12 +945,12 @@ struct Wallet: View {
                 HStack {
                     Text(AppLocale.t("wallet.cmBalance"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     // PARA İŞARETİ (P1XSymbol.swift) — havuz bakiyesi P1X.
                     Text(P1XSymbol.mark(formattedPrice(cryptoBalance)))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .p1xVoice(P1XSymbol.mark(formattedPrice(cryptoBalance)))
@@ -961,7 +961,7 @@ struct Wallet: View {
                 HStack {
                     Text(AppLocale.t("wallet.unrealizedPnl"))
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     Text(pnlString)
                         .font(.inter(normalize(14), weight: .bold))
@@ -982,7 +982,7 @@ struct Wallet: View {
             // ÇOĞUL KURALI VERİDE (PK-dil-22) — bkz. Localizable.stringsdict.
             Text(AppLocale.plural("wallet.realizeAll.body", count))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
 
@@ -1014,7 +1014,7 @@ struct Wallet: View {
             CustomButton(
                 title: positionsVM.isClosingAllPositions ? "Realizing..." : AppLocale.t("wallet.realizeAll.confirm"),
                 bgColor: pnlColor,
-                textColor: .white,
+                textColor: Color.rdlMetin,
                 cornerRadius: 12
             ) {
                 let totalPnl = NSDecimalNumber(decimal: realTimeVM.unrealizedPnl).doubleValue
@@ -1066,14 +1066,14 @@ struct Wallet: View {
 
             Text(name)
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Spacer()
 
             // ZERO LAW — tükenmiş item satırı "x0" basmaz.
             Text(quantity > 0 ? "x\(quantity)" : ZeroLaw.notYet)
                 .font(.inter(normalize(quantity > 0 ? 14 : 11), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
     }
 

@@ -55,7 +55,8 @@ struct ThresholdBackdrop: View {
         GeometryReader { geo in
             ZStack {
                 // DOKUNULABİLİR katman — klavye-dismiss'in taşıyıcısı.
-                Color.colorTabBar
+                // M1-E K4: derinlik rolü (Pro'da `colorTabBar`ın kendisi).
+                Color.rdlDerinlik
 
                 if worn != nil {
                     // DoctrineAtmosphere kendi içinde allowsHitTesting(false).
@@ -75,13 +76,13 @@ struct ThresholdBackdrop: View {
                         .clipped()
                         .overlay(alignment: .top) {
                             LinearGradient(
-                                colors: [Color.colorTabBar, .clear],
+                                colors: [Color.rdlDerinlik, .clear],
                                 startPoint: .bottom, endPoint: .top
                             )
                         }
                         .overlay(alignment: .bottom) {
                             LinearGradient(
-                                colors: [Color.colorTabBar.opacity(0.6), .clear],
+                                colors: [Color.rdlDerinlik.opacity(0.6), .clear],
                                 startPoint: .top, endPoint: .bottom
                             )
                         }

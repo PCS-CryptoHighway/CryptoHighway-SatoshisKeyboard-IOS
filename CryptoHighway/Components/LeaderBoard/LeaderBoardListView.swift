@@ -272,7 +272,7 @@ struct LeaderBoardListView: View {
                         .font(.inter(normalize(11), weight: .black))
                         .tracking(1)
                 }
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
                 .background(

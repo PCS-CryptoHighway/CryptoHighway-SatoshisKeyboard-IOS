@@ -187,7 +187,7 @@ struct AchievementsView: View {
                         vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)" : ZeroLaw.notYet,
                         "\(vm.totalCount)"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .accessibilityLabel(ZeroLaw.countVoice(vm.totalUnlocked, label: AppLocale.t("a11y.noun.achievementsUnlocked")))
 
             ProgressView(value: vm.totalCount > 0 ? Double(vm.totalUnlocked) / Double(vm.totalCount) : 0)
@@ -325,7 +325,7 @@ struct AchievementsView: View {
                         .foregroundStyle(
                             nearThreshold
                                 ? color.opacity(0.7)
-                                : .colorTextDark.opacity(0.3)
+                                : Color.rdlMetin.opacity(0.3)
                         )
                 }
             }
@@ -333,7 +333,7 @@ struct AchievementsView: View {
 
             Text(ach.title)
                 .font(.inter(normalize(11), weight: .bold))
-                .foregroundStyle(ach.unlocked ? .colorTextDark : .colorTextDark.opacity(0.4))
+                .foregroundStyle(ach.unlocked ? Color.rdlMetin : Color.rdlMetin.opacity(0.4))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
@@ -351,7 +351,7 @@ struct AchievementsView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(
-                        nearThreshold ? color.opacity(0.85) : .colorTextDark.opacity(0.45)
+                        nearThreshold ? color.opacity(0.85) : Color.rdlMetin.opacity(0.45)
                     )
                     .accessibilityLabel(ach.progress > 0
                         ? "\(ach.progress) of \(ach.threshold)"

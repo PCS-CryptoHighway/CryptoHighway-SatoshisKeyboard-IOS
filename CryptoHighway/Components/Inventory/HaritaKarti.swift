@@ -291,7 +291,7 @@ struct HaritaBolumu: View {
             } label: {
                 Text(HaritaMetin.t("harita.empty.cta"))
                     .font(HaritaTip.inter(13, weight: .black))
-                    .foregroundStyle(Color.colorBackgroundDark)
+                    .foregroundStyle(Color.rdlVurguUstu)
                     // 🔴 KAPININ ADI KIRPILMAZ (2026-09-13, G-serisi).
                     // `karne/probe/inventory-alt.png`: `OPEN QUANTUM REFOR…`
                     // Boş-durum kapısının ÜSTÜNDEKİ YAZI kesilirse oyuncu

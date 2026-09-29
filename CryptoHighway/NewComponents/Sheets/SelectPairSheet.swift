@@ -99,7 +99,7 @@ struct SelectPairSheet: View {
 
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.05))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.05))
 
                 // MARK: - List
                 // 2026-07-20 fix (kullanıcı raporu) — skeleton YALNIZ liste
@@ -141,7 +141,7 @@ struct SelectPairSheet: View {
                                        searchText.isEmpty {
                                         Text(AppLocale.t("pair.owned.emptyTitle"))
                                             .font(.inter(14, weight: .semibold))
-                                            .foregroundStyle(.colorTextDark)
+                                            .foregroundStyle(Color.rdlMetin)
                                         Button {
                                             HapticManager.fire(.tap)
                                             withAnimation(RDLMotion.honest(.easeInOut(duration: 0.2))) {
@@ -163,7 +163,7 @@ struct SelectPairSheet: View {
                                             : "Pairs couldn't be loaded."
                                     )
                                     .font(.inter(14, weight: .semibold))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
 
                                     // Arama sonucu boşsa çıkmaz sokak bırakma.
                                     if !marketPlaceVM.pairs.isEmpty, !searchText.isEmpty {
@@ -267,7 +267,7 @@ struct ShowcaseHeroCard: View {
 
             Text(pair.baseItemName)
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
 
             HStack {
                 Spacer()
@@ -312,7 +312,7 @@ struct PairRowItem: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(pair.baseItemName)/\(pair.quoteItemName ?? pair.quoteAsset)")
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(pair.volume24h)))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark)
@@ -324,7 +324,7 @@ struct PairRowItem: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(pair.lastPrice ?? "")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
 
                 // Fiyat değişimi
                 Text("\(pair.priceChange24h)%")

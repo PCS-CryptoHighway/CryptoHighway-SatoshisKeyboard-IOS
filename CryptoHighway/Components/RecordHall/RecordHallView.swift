@@ -98,7 +98,7 @@ struct RecordHallView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(RecordHallMetin.t("recordhall.title"))
                 .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             // ⚠ `recordhall.subtitle` BURADA BASILMAZ: o cümle
             //   `recordhall.intro`nun İLK CÜMLESİDİR ve ikisi arka arkaya
@@ -107,7 +107,7 @@ struct RecordHallView: View {
             //   işi artık ekranın ADINI söylemek.
             Text(RecordHallMetin.t("recordhall.intro"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -140,7 +140,7 @@ struct RecordHallView: View {
                 if sonuc.atlanan > 0 {
                     Text(verbatim: "DEBUG · \(sonuc.atlanan) satır çözülemedi")
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .accessibilityHidden(true)
                 }
                 #endif
@@ -148,7 +148,7 @@ struct RecordHallView: View {
 
             Text(RecordHallMetin.t("recordhall.file.pricePath"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -169,11 +169,11 @@ struct RecordHallView: View {
                     Text(verbatim: dosya.symbol)
                         .font(.monoOlcekli(normalize(12), relativeTo: .caption, weight: .black))
                         .tracking(1)
-                        .foregroundStyle(Color.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Text(RecordHallMetin.tf("recordhall.file.power") + " ×\(dosya.power)")
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.5))
 
                     // HANGİ GÜN — bir düşüş dosyası bir ANIN kaydıdır.
                     // Tarihi olmayan yedi özdeş satır bir defter değil bir
@@ -181,7 +181,7 @@ struct RecordHallView: View {
                     if let kapandi = dosya.closedAt {
                         Text(gunYazisi(kapandi))
                             .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
 
                     Spacer(minLength: normalizeWidth(6))
@@ -190,7 +190,7 @@ struct RecordHallView: View {
                     Text(RecordHallMetin.t(dosya.stopLine == nil
                                            ? "recordhall.file.none" : "recordhall.file.yourLine"))
                         .rdlYazi(.satir)
-                        .foregroundStyle(Color.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                     // AÇILIR OLDUĞUNU SÖYLEYEN İŞARET. Kart dört alan söz
                     // veriyor ve dördü de satırın ARKASINDAYDI; satırda
@@ -198,7 +198,7 @@ struct RecordHallView: View {
                     // tutan gövde arasında görünmez bir kapı duruyordu.
                     Image(systemName: "chevron.right")
                         .font(.system(.caption2).weight(.semibold))
-                        .foregroundStyle(Color.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .rotationEffect(.degrees(acik ? 90 : 0))
                 }
                 .frame(minHeight: normalizeHeight(44))
@@ -232,11 +232,11 @@ struct RecordHallView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(RecordHallMetin.t(anahtar))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
             Spacer(minLength: normalizeWidth(6))
             Text(deger ?? RecordHallMetin.t("recordhall.file.none"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(deger == nil ? Color.colorTextMutedDark2 : Color.colorTextDark)
+                .foregroundStyle(deger == nil ? Color.rdlSolukIkincil : Color.rdlMetin)
         }
     }
 
@@ -300,21 +300,21 @@ struct RecordHallView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(RecordHallMetin.t(kok + ".title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(RecordHallMetin.t(kok + ".body"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(RecordHallMetin.t("recordhall.pattern.session"))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 .padding(.top, normalizeHeight(2))
 
             Text(RecordHallMetin.t(kok + ".session"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.colorTextDark.opacity(0.78))
+                .foregroundStyle(Color.rdlMetin.opacity(0.78))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let ders { dersDurumu(ders) }
@@ -336,7 +336,7 @@ struct RecordHallView: View {
                  ? RecordHallMetin.tf("recordhall.lesson.open.since", positionsSince)
                  : RecordHallMetin.t("recordhall.lesson.open"))
                 .rdlYazi(.eylem)
-                .foregroundStyle(Color.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .accessibilityLabel(RecordHallMetin.t("recordhall.a11y.lesson.open"))
         case let .taken(_, onAttempt):
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
@@ -348,7 +348,7 @@ struct RecordHallView: View {
                     .foregroundStyle(Color.brandGold.opacity(0.7))
                 Text(RecordHallMetin.t("recordhall.lesson.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, normalizeHeight(2))
@@ -362,10 +362,10 @@ struct RecordHallView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(RecordHallMetin.t(baslik))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Text(RecordHallMetin.t(alt))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -376,15 +376,15 @@ struct RecordHallView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(RecordHallMetin.t(baslik))
                 .rdlYazi(.bolum)
-                .foregroundStyle(Color.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
             Text(RecordHallMetin.t(govde))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlMetin.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
             if let sayac {
                 Text(sayac)
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
     }
@@ -392,7 +392,7 @@ struct RecordHallView: View {
     private var loreBlogu: some View {
         Text(RecordHallMetin.t("recordhall.lore"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.colorTextDark.opacity(0.45))
+            .foregroundStyle(Color.rdlMetin.opacity(0.45))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))

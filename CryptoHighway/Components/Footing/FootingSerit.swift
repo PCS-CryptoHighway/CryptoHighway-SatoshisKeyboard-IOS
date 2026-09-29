@@ -123,7 +123,7 @@ struct FootingSerit: View {
             if let sonuc {
                 Text(sonuc)
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
             }
             mantraSatiri
@@ -177,11 +177,11 @@ struct FootingSerit: View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(FootingMetin.t("footing.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(FootingMetin.t("footing.subtitle"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -212,13 +212,13 @@ struct FootingSerit: View {
                      ? FootingMetin.tf("footing.locked.I", kapi.threshold)
                      : FootingMetin.tf("footing.locked.II", kapi.threshold))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
                 // ÖLÇÜLMEYEN İLERLEME BASILMAZ — `nil` ile `0` AYRI şeylerdir.
                 if let ilerleme = kapi.progress {
                     Text(FootingMetin.tf("footing.locked.progress", ilerleme, kapi.threshold))
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             Spacer(minLength: 0)
@@ -248,7 +248,7 @@ struct FootingSerit: View {
                 if plan.missingCount > 0 {
                     Text(FootingMetin.t("footing.piece.missing"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             Spacer(minLength: 0)
@@ -263,7 +263,7 @@ struct FootingSerit: View {
             } label: {
                 Text(FootingMetin.t("footing.set"))
                     .rdlYazi(.satir)
-                    .foregroundStyle(.colorBackgroundDark)
+                    .foregroundStyle(Color.inkOnGold)
                     .padding(.horizontal, normalizeWidth(12))
                     .frame(minHeight: 44)
                     .background(Capsule().fill(Color.brandGold))
@@ -304,7 +304,7 @@ struct FootingSerit: View {
                     .foregroundStyle(Color.brandMuted)
                 Text(FootingMetin.t("footing.empty.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     HapticManager.fire(.soft)
@@ -340,7 +340,7 @@ struct FootingSerit: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             TextField(FootingCore.defaultName(forOrdinal: ordinal), text: $taslakAd)
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .padding(.horizontal, normalizeWidth(8))
@@ -350,7 +350,7 @@ struct FootingSerit: View {
 
             Text(FootingMetin.t("footing.write.hint"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: normalizeWidth(8)) {
@@ -381,7 +381,7 @@ struct FootingSerit: View {
                 } label: {
                     Text(AppLocale.t("common.cancel"))
                         .rdlYazi(.eylem)
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.horizontal, normalizeWidth(8))
                         .frame(minHeight: 44)
                 }
@@ -405,7 +405,7 @@ struct FootingSerit: View {
              ? FootingMetin.t("footing.mantra.neverStands")
              : FootingMetin.t("footing.mantra.remembers"))
             .rdlYazi(.mantra)
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
     }
 
     // MARK: - Eylemler

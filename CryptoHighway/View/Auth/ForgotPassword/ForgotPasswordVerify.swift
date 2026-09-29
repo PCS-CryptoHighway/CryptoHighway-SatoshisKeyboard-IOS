@@ -116,7 +116,7 @@ extension ForgotPasswordVerify {
                         width: normalizeWidth(24),
                         height: normalizeWidth(24)
                     )
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
             Spacer()
         }
@@ -135,7 +135,7 @@ extension ForgotPasswordVerify {
         HStack {
             Text(AppLocale.t("auth.verify.checkEmail"))
                 .font(.inter(normalize(24), weight: .bold))
-                .foregroundColor(.colorTextDark)
+                .foregroundColor(Color.rdlMetin)
             Spacer()
         }
         .padding(.top, normalizeHeight(6))
@@ -143,7 +143,7 @@ extension ForgotPasswordVerify {
         HStack {
             Text(String(format: AppLocale.t("auth.verify.sentTo"), $router.forgotEmail.wrappedValue))
                 .font(.inter(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
         }
         .padding(.top, normalizeHeight(20))
@@ -172,12 +172,12 @@ extension ForgotPasswordVerify {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("auth.verify.noCode"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
 
                     Button(action: resendCode) {
                         Text(AppLocale.t("auth.verify.resend"))
                             .font(.inter(normalize(13), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                     .buttonStyle(.plain)
                 }
@@ -192,7 +192,7 @@ extension ForgotPasswordVerify {
                     HStack(spacing: normalizeWidth(8)) {
                         Text(AppLocale.t("auth.verify.sendAgain"))
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
                             .opacity(0.6)
 
                         // 🔴 ZERO LAW (2026-08-17) — İKİZDEN AKTARILDI. `VerifyEmail`in
@@ -203,7 +203,7 @@ extension ForgotPasswordVerify {
                         // sıfır glifi burada da basılabiliyordu.
                         Text(timeString(max(1, remainingSec)))
                             .font(.inter(normalize(13), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
 
                     // ── DOKTRİN SATIRI (2026-08-17) — kurtarma bekleyişi SESSİZ
@@ -222,7 +222,7 @@ extension ForgotPasswordVerify {
                     // emsal alınmadı (F3.2 — yeni kalemde cümle-anahtar YASAK).
                     Text(AppLocale.t("auth.forgotVerify.waitLine"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
