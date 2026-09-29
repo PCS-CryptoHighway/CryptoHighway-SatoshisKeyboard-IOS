@@ -4619,7 +4619,7 @@
 "sk.ors.secici.klavyeyok" = "Henüz keyboard yok.";
 "sk.ors.secici.master" = "QUANTUM REFORGE MASTER";
 "sk.ors.secici.masteryok" = "Henüz Master yok.";
-"sk.ors.secici.kayip" = "Kaybedildi · Koruyucu No. %d aldı";
+"sk.ors.secici.kayip" = "Koruyucu No. %d aldı";
 "sk.ors.secici.kayipnosuz" = "Kaybedildi · reforge edilemez";
 "sk.ors.secici.trial" = "Trial · reforge edilmez";
 "sk.ors.seviye" = "seviye %d";
