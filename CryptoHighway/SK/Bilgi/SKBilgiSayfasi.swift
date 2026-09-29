@@ -278,6 +278,7 @@ struct SKBilgiSayfasi: View {
                 .rdlYazi(.dugme)
                 .foregroundStyle(Color.inkOnAccent)
                 .skTekSatir()
+                .rdlTusIcBoslugu(.dugme)
                 .frame(maxWidth: .infinity)
                 // 44 MUTLAK (HIG): `normalize(44)` 402 pt'te 41'e iniyordu ve uyanışın
                 // 44'lük düğmeleriyle (BAĞLA · TERMİNALİ AÇ) boyu tutmuyordu (orkestra 11).

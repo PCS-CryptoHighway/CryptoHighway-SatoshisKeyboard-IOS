@@ -118,6 +118,38 @@ private struct SKArcadeTurKarti: View {
     let akis: SKUyanisAkisi
     let tur: SKArcadeTurDTO
 
+    private func miktarCipleri(girdi: Bool) -> some View {
+        HStack(spacing: normalize(8)) {
+            ForEach(tur.stakes, id: \.self) { m in
+                let secili = akis.arcadeMiktar == m
+                Button {
+                    SFXManager.shared.haptic(.light)
+                    akis.arcadeMiktarSec(m)
+                } label: {
+                    Text(verbatim: SKStrikeBicim.dolar(m))
+                        .rdlYazi(.rozet)
+                        .skTekSatir()
+                        .monospacedDigit()
+                        .foregroundStyle(secili ? Color.rdlVurguUstu : Color.rdlVurgu)
+                        .rdlTusIcBoslugu(.rozet, 8)
+                        .frame(minHeight: 44)
+                        .background(secili ? Color.rdlVurgu : Color.clear, in: RoundedRectangle(cornerRadius: normalize(2)))
+                        .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(secili ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 1))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(girdi)
+                .opacity(girdi ? 0.4 : 1)
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var girisYazisi: some View {
+        Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.giris"), "\(tur.entryGold)"))
+            .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
+    }
+
     var body: some View {
         let girdi = tur.myEntryId != nil
         let toplam = tur.pools.up + tur.pools.down
@@ -163,31 +195,19 @@ private struct SKArcadeTurKarti: View {
                 SKArcadeTarafTusu(taraf: .down, kat: kat(.down), secili: tur.myEntryId != nil && akis.arcadeGiris?.side == "down",
                                   acik: !girdi && tur.live) { akis.arcadeSec($0) }
             }
-            HStack(spacing: normalize(8)) {
-                ForEach(tur.stakes, id: \.self) { m in
-                    let secili = akis.arcadeMiktar == m
-                    Button {
-                        SFXManager.shared.haptic(.light)
-                        akis.arcadeMiktarSec(m)
-                    } label: {
-                        Text(verbatim: SKStrikeBicim.dolar(m))
-                            .rdlYazi(.rozet)
-                            .skTekSatir()
-                            .monospacedDigit()
-                            .foregroundStyle(secili ? Color.rdlVurguUstu : Color.rdlVurgu)
-                            .padding(.horizontal, normalize(8))
-                            .frame(minHeight: 44)
-                            .background(secili ? Color.rdlVurgu : Color.clear, in: RoundedRectangle(cornerRadius: normalize(2)))
-                            .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(secili ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 1))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(girdi)
-                    .opacity(girdi ? 0.4 : 1)
+            // Genişlik kuralı (sk-tus-etiket): tutar çipi SIKIŞMAZ — "$100" "$10…"a
+            // kırpılıyordu. Satır sığmazsa giriş yazısı alt satıra iner.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: normalize(8)) {
+                    miktarCipleri(girdi: girdi)
+                    Spacer(minLength: 0)
+                    girisYazisi
                 }
-                Spacer(minLength: 0)
-                Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.giris"), "\(tur.entryGold)"))
-                    .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
+                VStack(alignment: .leading, spacing: normalize(8)) {
+                    miktarCipleri(girdi: girdi)
+                    girisYazisi
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             // Durum satırı: içindesin · bir taraf seç · neden olmadı · fiyat yok.
             Text(verbatim: durumSatiri(girdi: girdi))
@@ -385,7 +405,7 @@ struct SKUyanisArcadeSonucu: View {
                     } label: {
                         Text(SKUyanisMetin.t("uyanis.arcade.sonraki"))
                             .rdlYazi(.dugme).skTekSatir().foregroundStyle(Color.rdlVurgu)
-                            .padding(.horizontal, normalize(12))
+                            .rdlTusIcBoslugu(.dugme, 12)
                             .frame(minHeight: 44)
                             .overlay(RoundedRectangle(cornerRadius: normalize(6)).stroke(Color.rdlCizgi, lineWidth: 1).padding(.vertical, normalize(8)))
                             .contentShape(Rectangle())

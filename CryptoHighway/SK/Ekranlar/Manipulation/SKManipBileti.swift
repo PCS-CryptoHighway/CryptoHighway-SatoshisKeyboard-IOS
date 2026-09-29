@@ -71,6 +71,7 @@ private struct SKManipTarafTusu: View {
                     .rdlYazi(.tus).skTekSatir()
             }
             .foregroundStyle(renk)
+            .rdlTusIcBoslugu(.tus)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(secili ? renk.opacity(0.15) : Color.rdlGirdi, in: kose)
             .overlay(kose.stroke(renk, lineWidth: 2))

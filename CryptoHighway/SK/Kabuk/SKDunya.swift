@@ -335,7 +335,9 @@ extension SKDunya {
         .init(ad: "LASER",           hedef: .yol(.laser)),
         .init(ad: "FORGE",           hedef: .henuzYok("M2")),
         .init(ad: "QUANTUM REFORGE", hedef: .yol(.quantumForge)),
-        .init(ad: "PACKS",           hedef: .yol(.packs)),
+        // M2 I3-k kararı (M2 notu §8.2): Workshop PACKS = SK açık oranlı paketler. Mağaza
+        // paketleri (`.packs`) çekmecede ve Packs ekranının "Store bundles ›" satırında kalır.
+        .init(ad: "PACKS",           hedef: .yol(.skPacks)),
         .init(ad: "INVENTORY",       hedef: .yol(.inventory)),
     ]
     static let rayLegend: [SKCip] = [

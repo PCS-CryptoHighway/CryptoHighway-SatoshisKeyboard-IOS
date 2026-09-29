@@ -18,6 +18,8 @@
 //  · `.birincil` → **Birincil düğme** rolü: 700 · 12 · 0,15 em · büyük harf ·
 //                  köşe 6 · `rdlVurgu` dolu · `rdlVurguUstu` yazı · 44 pt.
 //  Punto, aralık, kasa ROLDEN gelir (`RDLYaziRolu`); burada sayı yok.
+//  İç boşluk da tek yerden: `rdlTusIcBoslugu` (09-29 · KAPAT'ın "K"si
+//  `.fixedSize` altında çerçeveye değiyordu; `tus_ic_boslugu_guard`).
 //
 //  ═══ BASIŞ = AKSİYON (not §2.6) ═══════════════════════════════════════════
 //  Prototip 52 dosyada `pointerdown` dinler: tuş parmak DEĞDİĞİ an ateşler,
@@ -125,6 +127,7 @@ struct SKAksiyonTusu: View {
             }
         }
         .foregroundStyle(renk)
+        .rdlTusIcBoslugu(.tus)
         .modifier(SKAksiyonTusuBoyuModifier(boy: boy))
         .background(secili ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi, in: kose)
         .overlay(kose.stroke(renk, lineWidth: 2))
@@ -145,7 +148,7 @@ struct SKAksiyonTusu: View {
             .rdlYazi(.dugme)
             .skTekSatir()
             .foregroundStyle(Color.rdlVurguUstu)
-            .padding(.horizontal, normalize(20))
+            .rdlTusIcBoslugu(.dugme, 20)
             .frame(minHeight: 44)
             .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(6)))
             .contentShape(Rectangle())

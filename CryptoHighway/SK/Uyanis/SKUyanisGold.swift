@@ -135,7 +135,7 @@ struct SKUcanGold: View {
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlVurguUstu)
-                .padding(.horizontal, normalize(8))
+                .rdlTusIcBoslugu(.rozet, 8)
                 .frame(height: RDLOlcu.rozetYuksekligi)
                 .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(2)))
                 .scaleEffect(vardi ? 0.6 : 1)

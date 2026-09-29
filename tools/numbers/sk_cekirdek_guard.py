@@ -68,8 +68,8 @@ HARNESS = ARAC / "main.swift"
 
 # Y3 — karşılaştırılan yaprak alan sayısının tabanı. Yalnız YUKARI çekilir
 # (her yeni bölüm taşındığında, ölçülen sayıyla); düşerse kapsam daralmış
-# demektir. Ölçüm tarihçesi: 810 (düzen) → 2897 (+ses) → 2945 (+vuruşlar) → 3336 (+kurallar) → 4224 (+kalan çekirdekler), 2026-09-21 → 4320 (+malzeme, M1-C3), 2026-09-24 → 4336 (+besleme tazeliği, denetim D), 2026-09-25 → 4358 (+parçacık boyası, M1-C4), 2026-09-25 → 4359 (+TRANSFORM_MS, M1-C4d), 2026-09-25 → 4365 (+IDENTITY_MS + klavye ısısı, M1-C5b), 2026-09-26 → 4595 (+SK·AI kapsam tablosu + 73 komut vektörünün eylemi, M1-D I-d), 2026-09-27 → 6193 (+lfa 1019 · btcfall 360 · 52 kural vektörü 219, M4 I5-0), 2026-09-29.
-VAKUM_TABANI = 6193
+# demektir. Ölçüm tarihçesi: 810 (düzen) → 2897 (+ses) → 2945 (+vuruşlar) → 3336 (+kurallar) → 4224 (+kalan çekirdekler), 2026-09-21 → 4320 (+malzeme, M1-C3), 2026-09-24 → 4336 (+besleme tazeliği, denetim D), 2026-09-25 → 4358 (+parçacık boyası, M1-C4), 2026-09-25 → 4359 (+TRANSFORM_MS, M1-C4d), 2026-09-25 → 4365 (+IDENTITY_MS + klavye ısısı, M1-C5b), 2026-09-26 → 4595 (+SK·AI kapsam tablosu + 73 komut vektörünün eylemi, M1-D I-d), 2026-09-27 → 4413 (+doku, M2 I3-i; 4365 tabanından), 2026-09-28 → 4733 (M2 iOS entegrasyonu: sk 4595 + doku + ors çekirdeği, birleşimde ölçüldü), 2026-09-29 → 6272 (+lfa 1019 · btcfall 360 · 57 kural vektörü, M4 I5-0; sk 4733 üstüne, Server-m4-birlesim c02ecd09), 2026-09-29.
+VAKUM_TABANI = 6272
 
 KOPRU = KOK / "tools/ortak/sunucu_koprusu.sh"
 

@@ -50,7 +50,7 @@ struct SKRozet: View {
                 .skTekSatir()
         }
         .foregroundStyle(bicim == .dolgu ? murekkep : renk)
-        .padding(.horizontal, normalize(6))
+        .rdlTusIcBoslugu(.rozet, 6)
         .frame(height: RDLOlcu.rozetYuksekligi)
         // Dolgu KART MALZEMESİ değildir (`kap_zemini_guard` Z1 kart kabını
         // sayar); rozet rengin kendisini giyer — `background(_:in:)` idiomu.
