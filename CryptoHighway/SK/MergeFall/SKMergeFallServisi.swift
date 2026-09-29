@@ -4,7 +4,10 @@
 //
 //  ═══ SÖZLEŞME (Server `sk-merge-fall/merge-fall.route.ts`, S5-b, birebir) ══
 //    POST /sk/merge-fall/start       → 201 { id, seed, startedAt, cols, rows,
-//                                        market, price:{price,at}, abandoned }
+//                                        market, price:{price,at}, abandoned,
+//                                        volSamples:[{t,price}] }
+//                                      (volSamples = sunucunun oyun öncesi 60 sn
+//                                      BTC örnekleri, `volSamplesJson`ın aynısı)
 //                                      409 MARKET_OFFLINE (taze BTC tiki yok)
 //    POST /sk/merge-fall/:id/finish  { moves:[{i,col}] } → sonuç (DONE|VOID)
 //    GET  /sk/merge-fall/games       → { games:[…] } (kendi son oyunların)
@@ -27,6 +30,12 @@ struct SKMfFiyatDTO: Decodable, Equatable {
     let at: String
 }
 
+/// Sunucunun BTC örneği (Server `MfSample`): `t` ms, saniyede bir.
+struct SKMfOrnekDTO: Decodable, Equatable {
+    let t: Double
+    let price: Double
+}
+
 struct SKMfBaslangicDTO: Decodable, Equatable {
     let id: String
     let seed: Double
@@ -36,6 +45,8 @@ struct SKMfBaslangicDTO: Decodable, Equatable {
     let market: String
     let price: SKMfFiyatDTO
     let abandoned: [String]
+    /// Oyun öncesi 60 sn — istemcinin hızı bununla ısınır (tek kaynak; bulgu I5-c).
+    let volSamples: [SKMfOrnekDTO]
 
     /// Sunucu 32 bit üretir (`randomInt(0, 2 ** 32)`); taşarsa oyun başlamaz.
     var tohum: UInt32? { UInt32(exactly: seed) }
