@@ -114,13 +114,25 @@ struct SKKabuk: ViewModifier {
 /// Neden burada, kökün ZStack'inde değil: `SKAltNavigator.swift` başlığı.
 /// Sistem çubuğu gizli (`SKDunyaSekmesi`), içerik payını bu inset verir
 /// (61 + 8 − 12 = 57 pt; native 49).
+///
+/// ⚠ KLAVYE AÇIKKEN İNSETTEN ÇIKAR (orkestra 2026-09-29, `sk` e17133ed):
+///   inset klavyenin güvenli alanına oturduğu için kapsül klavyenin ÜSTÜNDE
+///   yüzüyor, TEMİNAT'ın altındaki formu örtüyordu. Kaydırmada küçülür,
+///   gizlenmez (Y3) — bu kaydırma değil klavye durumu; klavye kapanınca
+///   aynı yerde döner; açıkken yerinde "Tamam" çubuğu durur (sayı klavyesinde
+///   Return yok). Okunan tek kaynak `SKKlavye.ortak.acik` (olayda değişir).
 struct SKAltKapsul: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                SKAltNavigator()
-                    .padding(.top, normalize(SKAltNavigator.insetUst))
-                    .padding(.bottom, normalize(SKAltNavigator.insetAlt))
+                if SKKlavye.ortak.acik {
+                    // Kapsülün yerinde, klavyenin hemen üstünde "Tamam" (`SKSayiKlavyesi`).
+                    SKKlavyeCubugu()
+                } else {
+                    SKAltNavigator()
+                        .padding(.top, normalize(SKAltNavigator.insetUst))
+                        .padding(.bottom, normalize(SKAltNavigator.insetAlt))
+                }
             }
     }
 }

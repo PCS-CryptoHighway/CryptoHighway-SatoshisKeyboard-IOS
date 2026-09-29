@@ -4330,6 +4330,7 @@
 "sk.terminal.trail" = "TRAILING STOP";
 "sk.terminal.fiyat" = "price";
 "sk.terminal.mesafe" = "distance";
+"sk.klavye.tamam" = "Done";
 "sk.terminal.k.size" = "Size";
 "sk.terminal.k.entry" = "Entry (est.)";
 "sk.terminal.k.openFee" = "Open fee";

@@ -80,6 +80,8 @@ struct OpenMerchant: View {
         .presentationDragIndicator(.visible)
         .endEditingOnDrag()
         .scrollDismissesKeyboard(.interactively)
+        // Fiyat · adet · toplam sayı klavyesi: "Tamam" + dışarı dokunuş (`SKSayiKlavyesi`).
+        .skSayiKlavyesiKapanisi(cubuk: true)
         .onChange(of: price) { _, _ in recalcFromPriceAndAmount() }
         .onChange(of: quantity) { _, _ in recalcFromPriceAndAmount() }
         .onChange(of: total) { _, _ in recalcFromTotalAndAmount() }

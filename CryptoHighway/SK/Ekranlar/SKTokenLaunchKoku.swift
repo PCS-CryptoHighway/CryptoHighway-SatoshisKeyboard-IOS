@@ -15,5 +15,7 @@ struct SKTokenLaunchKoku: View {
             SKTokenLaunchEkrani(itilen: true)
         }
         .skM3KokZemini()
+        // lansman formu girdileri: "Tamam" + dışarı dokunuş (`SKSayiKlavyesi`).
+        .skSayiKlavyesiKapanisi()
     }
 }

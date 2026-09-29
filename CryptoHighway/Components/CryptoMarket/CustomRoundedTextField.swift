@@ -42,19 +42,28 @@ struct CustomRoundedTextField: View {
                         // Done button — numberPad/decimalPad'de iOS'ta
                         // Return tuşu yok; toolbar olmadan kullanıcı klavyeyi
                         // dışına dokunmadan kapatamıyordu.
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            // his:[YOK]
-                            Button {
-                                isFocused = false
-                            } label: {
-                                Text("DONE")
-                                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                                    .foregroundStyle(Color.brandCyan)
-                                    .tracking(2)
+                        // 2026-09-29 (SK teminat klavyesi, rol kuralı): yalnız
+                        // ODAKTAKİ alan öğe verir — ekranda iki alan varken
+                        // (LeverageLimitMarket, TpSl) iki DONE üst üste binmesin;
+                        // etiket yerelleştirildi (`sk.klavye.tamam`, EN Done · TR Tamam).
+                        if isFocused {
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                // his:[YOK]
+                                Button {
+                                    isFocused = false
+                                } label: {
+                                    Text(verbatim: AppLocale.t("sk.klavye.tamam", value: "Done"))
+                                        .textCase(.uppercase)
+                                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                                        .foregroundStyle(Color.brandCyan)
+                                        .tracking(2)
+                                }
                             }
                         }
                     }
+                    // Odak dışı dokunuş klavyeyi kapatır (SK teminat klavyesiyle aynı kapı).
+                    .skKlavyeDisDokunusKapisi()
 
                 if let suffix {
                     Text(suffix)
