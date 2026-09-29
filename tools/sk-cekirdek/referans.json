@@ -6079,6 +6079,96 @@
    "glowMs": 500,
    "flashLayerMs": 900,
    "pressPx": 3
+  },
+  "doku": {
+   "kazima": [
+    "nVersion=1  hashPrevBlock=00000000  nTime=1231006505  nBits=0x1d00ffff  nNonce=2083236893",
+    "hashMerkleRoot=4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b  reward=50"
+   ],
+   "catlaklar": [
+    "M118 348 L150 300 L138 262 L184 210 L174 168 L212 128",
+    "M702 22 L690 72 L732 112 L716 162 L760 214 L748 250",
+    "M428 364 L452 322 L438 292 L480 262 L472 232"
+   ],
+   "parlamaBulanik": 9,
+   "yumusakBulanik": 2.4,
+   "asinma": {
+    "adim": 18,
+    "aci": 28,
+    "renk": "FFFFFF",
+    "kalinlik": 0.6,
+    "opaklik": 0.05
+   },
+   "dikis": {
+    "tasma": 2,
+    "kose": 10,
+    "renk": "FF6A1F"
+   },
+   "catlak": {
+    "pariltiKalinlik": 7,
+    "cekirdek": "FFD27A",
+    "cekirdekKalinlik": 2
+   },
+   "kazimaYazi": {
+    "punto": 11,
+    "aralikEm": 0.06
+   },
+   "kazimaParilti": 0.7,
+   "kazimaPariltiAL": 1,
+   "kalpAtisiMs": 1150,
+   "korTitremesiMs": 1600,
+   "kalpAtisi": [
+    [
+     0,
+     0.35
+    ],
+    [
+     0.12,
+     1
+    ],
+    [
+     0.24,
+     0.5
+    ],
+    [
+     0.36,
+     0.95
+    ],
+    [
+     0.6,
+     0.4
+    ],
+    [
+     1,
+     0.35
+    ]
+   ],
+   "korTitremesi": [
+    [
+     0,
+     0.75
+    ],
+    [
+     0.3,
+     1
+    ],
+    [
+     0.55,
+     0.6
+    ],
+    [
+     0.8,
+     0.95
+    ],
+    [
+     1,
+     0.75
+    ]
+   ],
+   "sizinti": {
+    "ms": 380,
+    "guc": 0.6
+   }
   }
  },
  "besleme": {

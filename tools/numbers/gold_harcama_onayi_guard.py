@@ -46,6 +46,13 @@ KONUMU o aralıkların içinde değilse KIRMIZI.
       taşıyamaz. Onay adımı bir FREN'dir, bir upsell yüzeyi değil.
   Y5  VAKUM: türetme boş küme verirse KIRMIZI. `all([])` doğrudur ve bu bir
       hüküm değildir ([[feedback_vakum_basari]]).
+  Y6  SK PAKET GİRİŞİ (M2 · I3-b, 2026-09-28; M2 §2.2 "paket girişine
+      uygulanır"). Harcama ucu bu kez `SKPaketServisi`dir: gövdesinde
+      `/sk/packs/open` geçen fonksiyonlar TÜRETİLİR; her çağrı yeri bir onay
+      gövdesinin İÇİNDE (Y1), çağıran ekran bakiyeyi okur (Y2), makbuz
+      anahtarı `sk.paket.makbuz` EN+TR'de ve bir yüzeyde okunur (Y3),
+      `sk.paket.onay.*` / makbuz dizelerinde baskı dili yok (Y4). Türetme
+      boşsa VAKUM (Y5).
 
 Kullanım:  python3 tools/numbers/gold_harcama_onayi_guard.py
 Çıkış   :  0 yeşil · 1 ihlal · 2 vakum
@@ -62,6 +69,10 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 UYGULAMA = KOK / "CryptoHighway"
 VM = UYGULAMA / "ViewModel/CosmeticViewModel.swift"
 SERVIS = UYGULAMA / "Service/BackendService/CosmeticService.swift"
+# Y6 — SK paket harcaması (gold/H2O), M2 · I3-b.
+PAKET_SERVIS = UYGULAMA / "SK/Paket/SKPaketServisi.swift"
+PAKET_UCU = "\"/sk/packs/open\""  # tırnaklı: "/sk/packs/openings" eşleşmesin (ölçüldü)
+PAKET_MAKBUZ = "sk.paket.makbuz"
 TABLOLAR = {
     "EN": UYGULAMA / "Localization/en.lproj/Localizable.strings",
     "TR": UYGULAMA / "Localization/tr.lproj/Localizable.strings",
@@ -258,6 +269,61 @@ def main():
         return vakum("Onay/makbuz dizelerinden HİÇBİRİ bulunamadı — baskı dili "
                      "denetimi boş kümede koştu.")
 
+    # ═══ Y6 · SK PAKET GİRİŞİ ════════════════════════════════════════════
+    if not PAKET_SERVIS.exists():
+        return vakum("SK paket servisi yok — %s" % PAKET_SERVIS)
+    paket_kod = yorumsuz(PAKET_SERVIS.read_text(encoding="utf-8"))
+    paket_harcayan = set()
+    for m in re.finditer(r"func\s+(\w+)\s*\(", paket_kod):
+        par_ac = paket_kod.index("(", m.end() - 1)
+        par_kapa = _es_parantez(paket_kod, par_ac, "(", ")")
+        govde_ac = paket_kod.find("{", par_kapa) if par_kapa != -1 else -1
+        if govde_ac == -1:
+            continue
+        govde_son = _es_parantez(paket_kod, govde_ac, "{", "}")
+        if PAKET_UCU in paket_kod[govde_ac:govde_son if govde_son != -1 else len(paket_kod)]:
+            paket_harcayan.add(m.group(1))
+    if not paket_harcayan:
+        return vakum("`SKPaketServisi` içinde `%s` ucunu çağıran fonksiyon yok — "
+                     "paket harcaması ölçülemiyor." % PAKET_UCU)
+    paket_cagri = 0
+    for p in sorted(UYGULAMA.rglob("*.swift")):
+        if p.resolve() == PAKET_SERVIS.resolve():
+            continue
+        kod = yorumsuz(p.read_text(encoding="utf-8", errors="replace"))
+        yerler = [(ad, m.start()) for ad in paket_harcayan
+                  for m in re.finditer(r"\.\s*" + re.escape(ad) + r"\s*\(", kod)]
+        if not yerler:
+            continue
+        araliklar = _onay_gövdeleri(kod)
+        for ad, off in yerler:
+            paket_cagri += 1
+            if not any(a <= off <= b for a, b in araliklar):
+                ihlal.append("Y6 %s → `%s(` onay gövdesinin dışında — paket tek "
+                             "dokunuşta açılıyor." % (p.relative_to(KOK), ad))
+        if BAKIYE_ALANI not in kod:
+            ihlal.append("Y6 %s paket açıyor ama bakiyeyi (`%s`) okumuyor."
+                         % (p.relative_to(KOK), BAKIYE_ALANI))
+    if paket_cagri == 0:
+        return vakum("Paket harcama fonksiyonlarının (%s) çağrı yeri yok."
+                     % ", ".join(sorted(paket_harcayan)))
+    for dil, kayitlar in tablolar.items():
+        if PAKET_MAKBUZ not in kayitlar:
+            ihlal.append("Y6 `%s` %s tablosunda yok — paket makbuzu karışık dilli."
+                         % (PAKET_MAKBUZ, dil))
+        for anahtar, deger in kayitlar.items():
+            if not (anahtar.startswith("sk.paket.onay") or anahtar in (PAKET_MAKBUZ, "sk.paket.iadeMakbuzu")):
+                continue
+            denetlenen += 1
+            for sz in BASKI_SOZCUKLERI:
+                if sz in deger.lower():
+                    ihlal.append("Y6 %s `%s` = %r baskı dili taşıyor (%r)." % (dil, anahtar, deger, sz))
+    makbuz_yuzeyi = sum(
+        1 for p in UYGULAMA.rglob("*.swift")
+        if ('"%s"' % PAKET_MAKBUZ) in yorumsuz(p.read_text(encoding="utf-8", errors="replace")))
+    if makbuz_yuzeyi == 0:
+        ihlal.append("Y6 paket makbuzu (`%s`) hiçbir yüzeyde okunmuyor." % PAKET_MAKBUZ)
+
     if ihlal:
         print("🔴 GOLD HARCAMA ONAYI KIRILDI — %d ihlal:" % len(ihlal))
         for s in ihlal:
@@ -273,6 +339,8 @@ def main():
           "baskı dili yok"
           % (toplam_cagri, ", ".join(sorted(harcayanlar)), len(cagri_yerleri),
              ", ".join(sorted(okuyucu_kapilar)), yuzeyde, denetlenen))
+    print("   + SK paket girişi: %d çağrı (%s) onay gövdesinde · makbuz %d yüzeyde"
+          % (paket_cagri, ", ".join(sorted(paket_harcayan)), makbuz_yuzeyi))
     return 0
 
 

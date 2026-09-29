@@ -360,6 +360,7 @@ fi
 #   yükseltir; unutursa suit onu O commit'te yakalar.
 # ⚠ TABAN YALNIZ SIKILIR. Aşağı çekmek (nöbet silmek) ayrı bir GEREKÇE ister
 #   ve o gerekçe bu satırın üstüne tarihli yazılır.
+# 2026-09-29 · M2 iOS birleşimi: sk 362 + sk_adalet_guard (I3-a) + sk_paket_oran_guard (I3-b) = 364 (ölçüldü).
 NOBET_TABANI=364
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

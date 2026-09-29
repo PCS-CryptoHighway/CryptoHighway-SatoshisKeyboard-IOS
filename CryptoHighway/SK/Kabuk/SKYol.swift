@@ -54,6 +54,7 @@ enum SKYol: String, CaseIterable, Hashable {
     case lfaLaser
     case dojoHome
     case packs
+    case skPacks
 
     // ── RAYDA OLMAYAN, ÇEKMECEDE OLAN CH YÜZEYLERİ ───────────────────────
     //
@@ -153,6 +154,7 @@ enum SKYol: String, CaseIterable, Hashable {
         case .lfaLaser:       router.pushLFALaser()
         case .dojoHome:       router.pushDojoHome()
         case .packs:          router.pushPurchase(tab: .packs)
+        case .skPacks:        router.pushSKPaketler()
 
         case .profile:              router.pushProfile(context: .terminal)
         case .accountInfo:          router.pushAccountInfo()
