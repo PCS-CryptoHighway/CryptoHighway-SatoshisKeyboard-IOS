@@ -6,7 +6,8 @@ SK KABUK SÖZLEŞMESİ NÖBETİ — beş dünyanın rayı plan §0.3'ün rayı m
 ═══ NEDEN DOĞDU ══════════════════════════════════════════════════════════════
 Ray listeleri bir ÇİZİM değil, bir KARARDIR: plan §0.3 "Raylar" maddesi 61 çipi
 sırasıyla sayıyor (düzeltme 2026-09-22, denetim #39: eski metin "66" diyordu;
-plan ve nöbetin kendi sayımı 61). Böyle bir liste koda girdiğinde iki şey olur ve ikisi de
+plan ve nöbetin kendi sayımı 61; M2 D1 2026-09-29: Workshop FORGE çipi QUANTUM
+REFORGE'a birleşti → 60). Böyle bir liste koda girdiğinde iki şey olur ve ikisi de
 sessizdir: (1) bir çip bir turda düşer ve kimse fark etmez — ekranda bir düğme
 eksiktir, "zaten öyleydi" sanılır; (2) sıra değişir — sıra da kararın parçası,
 çünkü rayın ilk çipi o dünyanın KÖKÜDÜR.
@@ -60,6 +61,10 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
   Y7 · M3 VARIŞI (I4-K 2026-09-28) — `M3_VARISLARI` tablosundaki yedi ray
        çipinin `hedef:` ifadesi birebir (`.yol(.arcade)` … LEGEND `.kok`).
        Çip `henuzYok`a geri düşerse ya da başka yola bağlanırsa KIRMIZI.
+       Y7b · M2 VARIŞI (I3-k 2026-09-29) — `M2_VARISLARI`: Workshop QUANTUM
+       REFORGE `.yol(.quantumForge)` · PACKS `.yol(.skPacks)` (SK açık oranlı
+       paketler; mağaza `.packs` çekmecede kalır). FORGE çipi M2 D1 ile birleşti
+       (tek ad, tek giriş) — Y1 tablosunda yok, geri dönerse Y1 KIRMIZI.
   Y6 · SAYAÇTAN DİNLEYİCİYE AKIŞ — `SKUstBarKoprusu` sayacı okur ve değişimde
        cüzdan · zil · seri tazeler, köprü çubuğa takılı; `Signal` sayacı okur,
        değişimde tepe çapasına kayar + `refreshView(ustBarTazeler: true)`,
@@ -93,8 +98,8 @@ RAYLAR = {
     "rayLessons":  ["TRAIN", "LESSONS", "PATHS", "MASTERCLASS", "TRUE MIND",
                     "TUTORIALS", "PROGRESS"],
     "rayDojo":     ["LFA", "LFA PLAY", "LFA EQUIPMENT", "LFA LASER", "PRACTICE"],
-    "rayWorkshop": ["KEYBOARD", "LASER", "FORGE", "QUANTUM REFORGE", "PACKS",
-                    "INVENTORY"],
+    # M2 D1 (h.29 tek giriş · T18): FORGE çipi QUANTUM REFORGE'a birleşti.
+    "rayWorkshop": ["KEYBOARD", "LASER", "QUANTUM REFORGE", "PACKS", "INVENTORY"],
     "rayLegend":   ["LEGEND", "COUNCIL", "VOTE", "HALL OF CHAMPIONS"],
     "raySignals":  ["SIGNAL", "SIGNAL BOARD", "ALERTS"],
     "raySkAi":     ["SK·AI", "LIVE FLOW", "TOKEN REPORT"],
@@ -117,6 +122,11 @@ M3_VARISLARI = {
                   "EVENTS": ".yol(.events)"},
     "rayLegend": {"LEGEND": ".kok", "COUNCIL": ".yol(.council)", "VOTE": ".yol(.vote)",
                   "HALL OF CHAMPIONS": ".yol(.hallOfChampions)"},
+}
+
+# ── M2 VARIŞ TABLOSU — M2-MIMARI-NOTU §8.2 I3-k · §9 D1 (2026-09-29) ─────
+M2_VARISLARI = {
+    "rayWorkshop": {"QUANTUM REFORGE": ".yol(.quantumForge)", "PACKS": ".yol(.skPacks)"},
 }
 
 # ── PİL TABLOSU — §0.3 (Fun/Ranked KARAR) + §0.4 h.43 (KARAR 2026-09-21, taslaktaki gibi) ──
@@ -617,6 +627,16 @@ def main() -> int:
                 hata.append(f"Y7 · `{ray}` › {cip} varışı `{bulunan}` — M3 sözleşmesi `{beklenen}`")
     if m3_sayisi != 7:
         hata.append(f"Y7 · VAKUM — M3 varış tablosu {m3_sayisi} çip (7 beklenir)")
+    m2_sayisi = 0
+    for ray, tablo in M2_VARISLARI.items():
+        hedefler = hedef_oku(kod, ray) or {}
+        for cip, beklenen in tablo.items():
+            m2_sayisi += 1
+            bulunan = hedefler.get(cip)
+            if bulunan != beklenen:
+                hata.append(f"Y7b · `{ray}` › {cip} varışı `{bulunan}` — M2 sözleşmesi `{beklenen}`")
+    if m2_sayisi != 2:
+        hata.append(f"Y7b · VAKUM — M2 varış tablosu {m2_sayisi} çip (2 beklenir)")
 
     hata.extend(davranis_yasalari())
 
@@ -628,7 +648,7 @@ def main() -> int:
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
           f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · her dünya iki aşama, Pro BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
-          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
+          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · M2 varışı Y7b ({m2_sayisi} çip) · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
           f"hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")

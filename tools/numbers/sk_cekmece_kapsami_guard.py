@@ -25,6 +25,9 @@ kapı kuruldu.
   C4 · M3 VARIŞI — çekmecedeki M3 satırları (TOKEN LAUNCH · INVITE & GIFT ·
        TRANSPARENCY) tablodaki yola bağlı; `henuzYok`a geri düşerse KIRMIZI.
        Raydaki M3 çipleri `sk_kabuk_sozlesme_guard` Y7'de.
+       C4b · M2 VARIŞI (I3-k 2026-09-29, M2 notu §9 D2 "tek ekran, iki kapı") —
+       BOARDS · STREAK & QUESTS · SK WALLET · SK INVENTORY mevcut ekrana bağlı;
+       `henuzYok`a geri düşerse ya da başka yola bağlanırsa KIRMIZI.
 
 ═══ VAKUM ════════════════════════════════════════════════════════════════════
 Yorumlar sökülür (`sk_kabuk_sozlesme_guard.kodu_ayikla`, kendi sınavıyla).
@@ -51,6 +54,11 @@ SK_FAZLASI = ["LFK", "TOKEN LAUNCH", "PVP ROYALE", "MERGE FALL", "BOARDS",
 M3_CEKMECE = {"TOKEN LAUNCH": ".yol(.tokenLaunch)",
               "INVITE & GIFT": ".yol(.inviteGift)",
               "TRANSPARENCY": ".yol(.transparency)"}
+# M2-MIMARI-NOTU §8.2 I3-k · §9 D2
+M2_CEKMECE = {"BOARDS": ".yol(.leaderboards)",
+              "STREAK & QUESTS": ".yol(.streakHub)",
+              "SK WALLET": ".yol(.wallet)",
+              "SK INVENTORY": ".yol(.inventory)"}
 ASGARI_YOL = 60
 DUNYA_KOKU = KABUK / "SKDunyaKoku.swift"
 # yol → SKDunyaKoku'daki çizim ifadesi (kodda, yorumda değil)
@@ -124,6 +132,9 @@ def main() -> int:
     for ad, beklenen in M3_CEKMECE.items():
         if fazla.get(ad) != beklenen:
             hata.append(f"C4 · çekmece › {ad} varışı `{fazla.get(ad)}` — M3 sözleşmesi `{beklenen}`")
+    for ad, beklenen in M2_CEKMECE.items():
+        if fazla.get(ad) != beklenen:
+            hata.append(f"C4b · çekmece › {ad} varışı `{fazla.get(ad)}` — M2 sözleşmesi `{beklenen}`")
 
     if hata:
         print("🔴 SK ÇEKMECE KAPSAMI:")
@@ -132,7 +143,7 @@ def main() -> int:
         return 1
     print(f"✅ SK ÇEKMECE KAPSAMI: {len(vakalar)} `SKYol` vakasının hepsi rayda ya da çekmecede "
           f"(C1; {len(KOK_OLARAK)}'si dünya kökü C1b) · hayalet yol 0 (C2) · skFazlasi {len(SK_FAZLASI)} satır sırasıyla (C3) · "
-          f"M3 çekmece varışı {len(M3_CEKMECE)} (C4)")
+          f"M3 çekmece varışı {len(M3_CEKMECE)} (C4) · M2 çekmece varışı {len(M2_CEKMECE)} (C4b)")
     return 0
 
 
