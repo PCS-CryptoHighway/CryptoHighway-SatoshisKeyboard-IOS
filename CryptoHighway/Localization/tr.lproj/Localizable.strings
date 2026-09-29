@@ -3668,6 +3668,10 @@
 "errors.social.giftNoItem" = "Hediye edecek bir eşya seçmedin.";
 "errors.social.giftNoTarget" = "Hediyenin alıcısı seçilmedi.";
 "errors.social.giftSelf" = "Kendine hediye gönderemezsin.";
+"errors.social.giftClaimed" = "Bu hediye zaten alındı.";
+"errors.social.giftCodeInvalid" = "Hediye kodu 16 karakter olmalı.";
+"errors.social.giftNotFound" = "Hediye bulunamadı.";
+"errors.social.giftReturned" = "Hediye gönderene geri döndü.";
 "errors.social.barterBadQuantity" = "Adet en az 1 olan bir tam sayı olmalı.";
 "errors.social.clashBadSlot" = "O konum sınırın dışında.";
 "errors.social.clashBadTurn" = "O el sınırın dışında.";

@@ -34,8 +34,32 @@ SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
 
 
 def yorumsuz(s):
-    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
-    return re.sub(r"^[^\S\n]*//.*$", "", s, flags=re.M)
+    """Yorumları siler; DİZE içindeki `/*` ve `//` yorum sayılmaz.
+
+    09-29 (dalga 2): sunucu bayrak açıklaması `/sk/arcade/*` taşıyınca saf
+    `/\*.*?\*/` regex'i dizenin ortasından bir sonraki `*/`e dek her şeyi
+    yuttu, defter 32 anahtardan 4'e düştü ve nöbet VAKUM verdi (ölçüm yok ≠
+    temiz, ama sebep nöbetin kendi ayrıştırıcısıydı). ' ve " dizesi satır
+    sonunda biter (kapanmamış tırnak taramayı bozmasın); ` çok satırlıdır.
+    """
+    out, i, n, q = [], 0, len(s), None
+    while i < n:
+        c = s[i]
+        if q:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(s[i + 1]); i += 2; continue
+            if c == q or (c == "\n" and q != "`"):
+                q = None
+            i += 1; continue
+        if c in "'\"`":
+            q = c; out.append(c); i += 1; continue
+        if s.startswith("/*", i):
+            j = s.find("*/", i + 2); i = n if j < 0 else j + 2; continue
+        if s.startswith("//", i):
+            j = s.find("\n", i); i = n if j < 0 else j; continue
+        out.append(c); i += 1
+    return "".join(out)
 
 
 def sunucu_defteri(ust=None):
