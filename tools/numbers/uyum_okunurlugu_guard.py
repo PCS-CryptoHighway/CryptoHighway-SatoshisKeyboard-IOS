@@ -69,6 +69,11 @@ def main() -> int:
     t = ROZET.read_text(encoding="utf-8")
     a = opaklik(t, r'Text\(AppLocale\.t\("sim\.badge"\)\)(?:.|\n)*?'
                    r'\.foregroundStyle\(\.colorTextDark\.opacity\((0?\.\d+)\)\)')
+    # M1-E E2-2: rozet metni adsız α yerine ROL (`Color.rdlSoluk`, her temada
+    # AA — E1-7 dip kuralının ikizi); SK'de rozet çifti `SKCanliRozeti`.
+    if a is None and re.search(r'Text\(AppLocale\.t\("sim\.badge"\)\)(?:.|\n)*?'
+                               r'\.foregroundStyle\(Color\.rdlSoluk\)', t):
+        a = 1.0
     if a is None:
         print("🔴 U0 VAKUM: rozetin opaklık çapası BULUNAMADI — "
               "nöbet konusunu göremiyor, bu 'temiz' değil KÖRLÜK.")

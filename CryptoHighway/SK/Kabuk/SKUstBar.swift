@@ -43,8 +43,11 @@ struct SKUstBarOzeti: Equatable {
     /// Okunamıyorsa `-`.
     var para: String = "-"
     var gold: String = "-"
-    /// H2O — kaynağı M2'de doğar (plan §0.3 "H2O IAP").
-    var h2o: String = "-"
+    /// H2O — kaynağı M2'de doğar (plan §0.3 "H2O IAP"). Kaynak gelene dek
+    /// `nil` ve çip HİÇ ÇİZİLMEZ (M1-E · E-2, notu §9 D7: yapılmamış şey
+    /// gösterilmez; "—" basmak "ölçtüm, boştu" demekti). Eksiltme değil:
+    /// M2 kaynağı bağlayınca çip aynı yuvada belirir.
+    var h2o: String? = nil
     /// Gösterilecek seri; 0 ise `DAY ONE` basılır (kırık seri sayı göstermez).
     var seri: Int = 0
     var okunmamis: Int = 0
@@ -96,8 +99,10 @@ struct SKUstBarKoprusu: ViewModifier {
     /// Canlılık noktası için (A8). Dördüncü yayıncı; özet `Equatable`,
     /// yalnız değer değişince yayınlanır.
     @EnvironmentObject private var realTimeVM: RealTimeViewModel
-    /// Bu dünyanın tekrar basış sayacı (Reader KARARI 2026-09-23).
-    @Environment(\.skTekrarBasis) private var tekrarBasis
+    /// Tekrar basış sayacı (Reader KARARI 2026-09-23) — köprü artık KÖKTE tek
+    /// yerde takılı (DENETIM-M1B #47), beş dünyanın sayacının toplamını alır:
+    /// her basış tek tazeleme. Eski hâl beş çubuğa beş köprü takıyordu.
+    let tekrarBasis: Int
 
     func body(content: Content) -> some View {
         // Bu gövde üç yayıncının her yayınında yeniden DEĞERLENDİRİLİR; ama
@@ -108,7 +113,7 @@ struct SKUstBarKoprusu: ViewModifier {
             avatarUrl: authVM.user?.avatarUrl ?? "",
             para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100) } ?? "-",
             gold: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
-            h2o: "-",
+            h2o: nil,
             seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,
                                           sonAktifISO: p?.lastActiveDate),
             okunmamis: userVM.unreadNotificationCount,
@@ -199,9 +204,11 @@ struct SKUstBar: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: normalizeWidth(4)) {
                     rehberCipi
-                    deger(depo.ozet.para, etiket: nil, renk: .rdlVurgu)
-                    deger(depo.ozet.gold, etiket: "sk.birim.gold", renk: .rdlMetin)
-                    deger(depo.ozet.h2o, etiket: "sk.birim.h2o", renk: .rdlVeri)
+                    // Para çipleri TEK bileşenden (`SKParaCipi`, G8 "8 biçim → 1").
+                    // `para` zaten "$…" biçiminde gelir (`SKSanalDolar.metin`).
+                    cuzdanCipi(SKParaCipi(deger: depo.ozet.para, birim: .yok, renk: .rdlVurgu))
+                    cuzdanCipi(SKParaCipi(deger: depo.ozet.gold, birim: .gold, renk: .rdlMetin))
+                    cuzdanCipi(SKParaCipi(deger: depo.ozet.h2o, birim: .h2o, renk: .rdlVeri))
                     seriDugmesi
                     // Sohbet ve zil ŞERİTTE DEĞİL: eylem tuşları sağda sabit durur
                     // (aşağıda); şeritte yalnız veri çipleri kayar (orkestra 12:
@@ -243,7 +250,7 @@ struct SKUstBar: View {
         //   İKİ KEZ ödemek olurdu — ilk karede şeridi taşırdı ve GUIDE çipi
         //   kırpıldı. Ray satırının 12pt'si duruyor; iki satır 2pt farkla
         //   hizalı (ölçüldü, 402pt karede).
-        .modifier(SKUstBarKoprusu())
+        // Köprü BURADA DEĞİL (#47): `SKKokKabuk.body` tek yerde takar.
     }
 
     // ── Parçalar ─────────────────────────────────────────────────────────
@@ -286,25 +293,14 @@ struct SKUstBar: View {
         .fixedSize()
     }
 
-    /// ⚠ DEĞER VE BİRİM AYRI `Text`LERDİR, BİR ENTERPOLASYON DEĞİL.
-    ///   `Text("\(gold) gold")` yazmak `strings_doctor` C11'e (enterpolasyonlu
-    ///   ham nesir) bir borç daha eklerdi ve o borç haklı: "gold" sözcüğü
-    ///   çevrilebilir, sayı değildir. Ayrık yazım hem borcu doğurmaz hem de
-    ///   dil katmanına bugünden bağlar.
-    private func deger(_ metin: String, etiket: String?, renk: Color) -> some View {
+    /// Cüzdana giden para çipi. Değer ve birim `SKParaCipi`de ayrı `Text`ler
+    /// (`strings_doctor` C11: enterpolasyonlu ham nesir yok); `deger: nil`
+    /// olan çip hiç çizilmez (H2O, D7).
+    private func cuzdanCipi(_ cip: SKParaCipi) -> some View {
         Button {
             hapticFeedback()
             router.pushWallet()
-        } label: {
-            HStack(spacing: normalizeWidth(2)) {
-                Text(verbatim: metin).monospacedDigit()
-                if let etiket {
-                    Text(AppLocale.t(etiket, value: etiket == "sk.birim.gold" ? "gold" : "H2O"))
-                }
-            }
-            .rdlYazi(.satirMetni)
-            .foregroundStyle(renk)
-        }
+        } label: { cip }
         .buttonStyle(.plain)
         .fixedSize()
     }
@@ -322,9 +318,10 @@ struct SKUstBar: View {
                 Text(Image(systemName: "flame.fill"))
                     .foregroundStyle(Color.brandRed)
                 // ZERO LAW — kırık/başlamamış seri SAYI göstermez.
+                // Seri > 0'da "Day" sözcüğü DÜŞER (M1-E · E-2, notu §9 D7):
+                // alev + sayı yeter (🔥 12), şerit 402 pt'te taşıyordu;
+                // sesli okuma `daysVoice` sözcüğü söyler (aşağıda).
                 if depo.ozet.seri > 0 {
-                    Text(AppLocale.t("sk.bar.day", value: "Day"))
-                        .foregroundStyle(Color.rdlMetin)
                     Text(verbatim: TrueScale.exact(depo.ozet.seri))
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlMetin)
@@ -403,13 +400,14 @@ struct SKBakiyeSeridi: View {
 
     var body: some View {
         HStack(spacing: normalizeWidth(4)) {
-            Text(verbatim: ozet.para).monospacedDigit()
+            SKParaCipi(deger: ozet.para, birim: .yok)
             Text(verbatim: "·")
-            Text(verbatim: ozet.gold).monospacedDigit()
-            Text(AppLocale.t("sk.birim.gold", value: "gold"))
-            Text(verbatim: "·")
-            Text(verbatim: ozet.h2o).monospacedDigit()
-            Text(AppLocale.t("sk.birim.h2o", value: "H2O"))
+            SKParaCipi(deger: ozet.gold, birim: .gold)
+            // H2O kaynağı gelene dek yok (D7) — ayraç da onunla gelir.
+            if ozet.h2o != nil {
+                Text(verbatim: "·")
+                SKParaCipi(deger: ozet.h2o, birim: .h2o)
+            }
         }
         .rdlYazi(.satirMetni)
     }

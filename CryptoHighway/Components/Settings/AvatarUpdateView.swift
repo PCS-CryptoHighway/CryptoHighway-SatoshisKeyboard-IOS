@@ -25,7 +25,7 @@ struct AvatarUpdateView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.rdlGirdi
+                Color.rdlGirdi   // E1-8: `color-surface-dark2` ölü; girdi zemini rolü
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {

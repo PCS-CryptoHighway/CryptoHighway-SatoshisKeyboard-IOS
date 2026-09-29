@@ -195,11 +195,41 @@ extension SKDunya {
                                       .init(anahtar: "ai", etiket: "SK·AI")],
                          bilgiKimligi: "pill.sig")
         case .pro:
-            return SKPil(secenekler: [.init(anahtar: "BTC", etiket: "BTC"),
-                                      .init(anahtar: "ETH", etiket: "ETH"),
-                                      .init(anahtar: "SOL", etiket: "SOL")],
-                         bilgiKimligi: "pro.market")
+            // Pro'nun pili COIN'e göre değişir (aşağıda `proPili(coin:)`);
+            // sözleşmenin sabit girişi açılış coin'inin pilidir.
+            return Self.proPili(coin: Self.proPiyasalari[0].coin)
         }
+    }
+
+    /// Bu dünyanın pili, Pro'da SEÇİLİ COIN'in piyasalarıyla (M1-E · E-2).
+    func pil(proCoin: String) -> SKPil {
+        self == .pro ? Self.proPili(coin: proCoin) : pil
+    }
+
+    // ── Pro piyasa pili (plan §0.3 KARAR "piyasa pili"; M1-E · E-2, notu §2.2) ──
+    //
+    // Coin tekrar basışla döner (BTC → ETH → SOL, Y4d aynen); pil o coinin
+    // PİYASALARINI gösterir: BTC'de [BTC] · ETH'de [ETH | PAXG] · SOL'da
+    // [SOL | KEY]. PAXG akışı Server işi (E-S): gelmezse bölme OFFLINE
+    // rozetiyle durur, sahte fiyat yok. KEY (h.42) Faz 3'e dek OFFLINE,
+    // Long/Short çizilmez. `sk_kabuk_sozlesme_guard` Y2 bu tabloyu ölçer.
+    static let proPiyasalari: [(coin: String, piyasalar: [SKPilSecenegi])] = [
+        ("BTC", [.init(anahtar: "BTC", etiket: "BTC")]),
+        ("ETH", [.init(anahtar: "ETH", etiket: "ETH"),
+                 .init(anahtar: "PAXG", etiket: "PAXG")]),
+        ("SOL", [.init(anahtar: "SOL", etiket: "SOL"),
+                 .init(anahtar: "KEY", etiket: "KEY")]),
+    ]
+
+    /// Coin'in piyasa pili; tanınmayan coin ilk coin'in piline düşer.
+    static func proPili(coin: String) -> SKPil {
+        let p = proPiyasalari.first { $0.coin == coin }?.piyasalar ?? proPiyasalari[0].piyasalar
+        return SKPil(secenekler: p, bilgiKimligi: "pro.market")
+    }
+
+    /// Bir piyasanın coin'i (`PAXG` → `ETH`, `KEY` → `SOL`); bilinmeyen → `nil`.
+    static func proCoin(piyasa: String) -> String? {
+        proPiyasalari.first { $0.piyasalar.contains { $0.anahtar == piyasa } }?.coin
     }
 }
 
@@ -287,7 +317,7 @@ extension SKDunya {
         .init(ad: "LESSONS",     hedef: .henuzYok("content line")),
         .init(ad: "PATHS",       hedef: .henuzYok("content line")),
         .init(ad: "MASTERCLASS", hedef: .henuzYok("content line")),
-        .init(ad: "TRUE MIND",   hedef: .henuzYok("M1-E")),
+        .init(ad: "TRUE MIND",   hedef: .yol(.trueMind)),
         .init(ad: "TUTORIALS",   hedef: .yol(.tutorials)),
         .init(ad: "PROGRESS",    hedef: .henuzYok("content line")),
     ]
@@ -354,7 +384,8 @@ extension SKDunya {
         .init(ad: "BTC FALL",        hedef: .henuzYok("M4")),
         .init(ad: "SEFER",           hedef: .yol(.sefer)),
         .init(ad: "HUNT",            hedef: .yol(.hunt)),
-        .init(ad: "TME",             hedef: .henuzYok("M1-E")),
+        // TME = True Mind Engine; tek ad TRUE MIND (M1-E · E-2, notu §9 D8).
+        .init(ad: "TRUE MIND",       hedef: .yol(.trueMind)),
         .init(ad: "HONEST PART",     hedef: .yol(.honestPart)),
         .init(ad: "GAMES",           hedef: .yol(.games)),
         .init(ad: "TUTORIALS",       hedef: .yol(.tutorials)),

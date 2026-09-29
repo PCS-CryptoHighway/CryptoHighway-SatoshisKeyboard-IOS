@@ -81,9 +81,12 @@ struct SKBilgiDugmesi: View {
     var dokunmaKaymasi: CGFloat = 0
 
     @Environment(\.skBilgiAc) private var ac
+    /// Katalog arka planda çözülür (#49); hazır olana dek düğme çizilmez —
+    /// ilk kare ana iş parçacığında 36 JSON beklemez.
+    @ObservedObject private var katalog = SKBilgiKatalog.Durum.ortak
 
     var body: some View {
-        if SKBilgiGorunurlugu.cizilir(kimlik) {
+        if katalog.hazir, SKBilgiGorunurlugu.cizilir(kimlik) {
             Button {
                 hapticFeedback(style: .light)
                 ac(SKBilgiIstegi(kimlik: kimlik, canli: canli))

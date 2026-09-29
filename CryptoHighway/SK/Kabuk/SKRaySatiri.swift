@@ -111,6 +111,9 @@ struct SKRaySatiri: View {
         durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)
     }
 
+    /// Bu dünyanın pili — Pro'da seçili coin'in piyasaları (M1-E · E-2).
+    private var pilim: SKPil { dunya.pil(proCoin: durum.proCoin) }
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: normalizeWidth(2)) {
@@ -135,7 +138,7 @@ struct SKRaySatiri: View {
 
     private var pil: some View {
         HStack(spacing: 0) {
-            ForEach(dunya.pil.secenekler, id: \.anahtar) { secenek in
+            ForEach(pilim.secenekler, id: \.anahtar) { secenek in
                 let secili = secenek.anahtar == pilDegeri
                 Button {
                     hapticFeedback(style: .light)
@@ -189,8 +192,9 @@ struct SKRaySatiri: View {
     ///   Doğrudan seçim h.43 kararıyla birlikte M1-E'de.
     private func pilSec(_ anahtar: String) {
         if dunya == .pro {
-            guard anahtar != router.proSelectedCoin else { return }
-            router.proCoinCycleCounter += 1
+            // Piyasa pili (KARAR): coin döngüsü tekrar basışın; pil o coinin
+            // piyasasını seçer (BTC · ETH/PAXG · SOL/KEY). Kök değişmez.
+            durum.sec(.pro, anahtar)
             return
         }
         durum.sec(dunya, anahtar)
@@ -205,7 +209,7 @@ struct SKRaySatiri: View {
     /// görünürlük (h.44) ve "sayfası yoksa çıkma" kuralı tek yerde yaşar.
     /// Bu satırın işi yalnız KİMLİĞİ ve CANLI DEĞERLERİ vermek.
     private var bilgiDugmesi: some View {
-        SKBilgiDugmesi(kimlik: dunya.pil.bilgiKimligi, canli: canliDegerler)
+        SKBilgiDugmesi(kimlik: pilim.bilgiKimligi, canli: canliDegerler)
             .padding(.horizontal, normalizeWidth(4))
     }
 
@@ -263,6 +267,7 @@ struct SKRaySatiri: View {
         case .yol(let yol):
             if SKRayKoku.icindeAcilir(yol) {
                 durum.cipSec(dunya, cip.ad)
+                SKRayKoku.secildi(yol, router: router)
                 router.popToRoot()
             } else {
                 yol.yurut(router)
@@ -305,7 +310,9 @@ enum SKRayBilgisi {
     static func canli(dunya: SKDunya, pilDegeri: String) -> [SKCanliDeger] {
         let cipler = dunya.ray(pilDegeri)
         let acik = cipler.filter { $0.hedef.hazirMi }.count
-        let secenekler = dunya.pil.secenekler
+        // Pro'da pil piyasanın coin'ine göre (M1-E · E-2).
+        let proCoin = dunya == .pro ? (SKDunya.proCoin(piyasa: pilDegeri) ?? pilDegeri) : ""
+        let secenekler = dunya.pil(proCoin: proCoin).secenekler
         let etiket = secenekler.first { $0.anahtar == pilDegeri }?.etiket ?? pilDegeri
 
         var liste = [
@@ -319,10 +326,13 @@ enum SKRayBilgisi {
 
         // Pro'nun pili döngüyü BİR ADIM ilerletir (sebebi `pilSec`te yazılı);
         // sayfa da o yüzden "şimdi hangisi" değil "basarsan hangisi" der.
-        if dunya == .pro, let ix = secenekler.firstIndex(where: { $0.anahtar == pilDegeri }) {
+        if dunya == .pro {
+            // Tekrar basış COIN'i döndürür (Y4d): sıradaki coin, piyasa değil.
+            let coinler = SKDunya.proPiyasalari.map(\.coin)
+            let ix = coinler.firstIndex(of: proCoin) ?? 0
             liste.append(SKCanliDeger(
                 etiket: AppLocale.t("sk.bilgi.canli.sonraki", value: "NEXT ON PRESS"),
-                deger: secenekler[(ix + 1) % secenekler.count].etiket))
+                deger: coinler[(ix + 1) % coinler.count]))
         }
         return liste
     }

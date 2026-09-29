@@ -129,7 +129,12 @@ struct SideMenuView: View {
                         // "aynı rol, iki gramer" bir söz değil tek koddur.
                         // Bileşen yalnız rol token'ları okur — bu dosyaya
                         // yedinci bir ham hex girmez.
-                        SKKabukAnahtari(kapanis: closeMenu)
+                        // Classic'in kendi zamanlaması (`handleAction` 0,18 sn) aynen;
+                        // anahtar kapanış bitince çalışacak işi alır (SK #50).
+                        SKKabukAnahtari(kapanis: { sonra in
+                            closeMenu()
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { sonra() }
+                        })
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(12))
 

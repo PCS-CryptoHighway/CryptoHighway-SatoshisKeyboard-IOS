@@ -36,15 +36,23 @@ struct HeaderView: View {
     private let showUPNL = false
     private let showStreakIndicator = false
 
+    /// SK kabuğunun bayrağı (A8; M1-E · E-2 itilen ekranlara da yayıldı):
+    /// SK'de bu başlık HİÇ çizilmez — üst çubuk (`SKUstBar`) avatar, ☰,
+    /// bakiye, seri ve canlılık noktasını taşır; gezinme çubuğunu
+    /// `SKKabuk`/`SKItilenKabuk` gizler. Classic bayrağı hiç yazmaz ⇒ aynen.
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
+
     var body: some View {
-        Group {
-            if compact {
-                compactBody
-            } else {
-                TopNavigatorBar()
+        if !skKabukIcinde {
+            Group {
+                if compact {
+                    compactBody
+                } else {
+                    TopNavigatorBar()
+                }
             }
+            .toolbar(.hidden, for: .navigationBar)
         }
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     /// Kompakt tek satır nav — page title + online + streak. 2026-05-03

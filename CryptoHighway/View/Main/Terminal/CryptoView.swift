@@ -14,6 +14,9 @@ struct CryptoView: View {
     @EnvironmentObject var router: MainFlowRouter
     /// SK kökü bayrağı (A8) — Classic'te hep `false`.
     @Environment(\.skKabukIcinde) private var skKabukIcinde
+    /// SK: üst çubuk + ray bu ekranın İLK ÇOCUĞU (gezinme #9 kalıcı çözüm):
+    /// yapışkan sekme şeridi çubuk gidince saatin altına yapışır.
+    @Environment(\.skCubukIcerikte) private var skCubukIcerikte
     /// SK "tepeye" kanalı (A4) — Classic'te hep 0, `onChange` koşmaz.
     @Environment(\.skTepeye) private var skTepeye
     /// ScrollView'un İLK çocuğu — gerçek tepe (A2).
@@ -46,7 +49,26 @@ struct CryptoView: View {
     @State private var attackType: AttackType = .bull
     @State private var attackLeverage: Int = 1
 
-    private var symbol: String { selectedCoin + "USDT" }
+    /// SK piyasası (M1-E · E-2, plan §0.3 "piyasa pili"): coin'in pilinden
+    /// seçilen piyasa (BTC · ETH/PAXG · SOL/KEY). Kaynağı `SKKabukDurumu`,
+    /// buraya `SKProPiyasaKoprusu` yaprağıyla iner (kök gözlem eklemez).
+    /// Classic bu değeri hiç okumaz: `piyasa` orada `selectedCoin`dir.
+    @State private var skPiyasa: String = "BTC"
+    private var piyasa: String { skKabukIcinde ? skPiyasa : selectedCoin }
+    /// KEY (h.42): Faz 3'e kadar gerçek piyasası yok — akış istenmez,
+    /// bölme OFFLINE rozeti + tek satırla durur, Long/Short çizilmez.
+    private var keyPiyasasi: Bool { skKabukIcinde && piyasa == "KEY" }
+    private var symbol: String { piyasa + "USDT" }
+
+    /// Fiyat akışının dürüst hâli (SK rozeti): adres yok / KEY → OFFLINE;
+    /// fiyat geldi → LIVE; yükleniyor → CONNECTING; yoksa OFFLINE (PAXG
+    /// akışı Server'da doğana dek burada durur — sahte fiyat yok).
+    private var beslemeDurumu: SKBeslemeDurumu {
+        guard !keyPiyasasi, APIConfig.adres != nil else { return .cevrimdisi }
+        if marketVM.lastPrice > 0 && realTimeVM.isSocketConnected { return .canli }
+        if marketVM.isLoading { return .baglaniyor }
+        return .cevrimdisi
+    }
 
     /// The Heater — Pro dünyası açık kitabınla SURGE eder. COARSE bucket (per-tick
     /// re-render YOK): pozisyon yok → dormant (.idle); pozisyon var kâr yok →
@@ -94,6 +116,41 @@ struct CryptoView: View {
     /// reddeder. Işıltı `isLoading`e bağlıdır: istek sürerken hareket eder,
     /// istek bitmiş ama mum gelmemişse DURUR. Duran bir istek "yükleniyor"
     /// diye yalan söylemez.
+
+    /// Aksiyon paneli — ayrı gövde: tip çözümleyici üç kapanışlı çağrıyı
+    /// LazyVStack içinde çözemedi (M1-E · E-2, `canliAkis`/`keyPiyasasi` eklenince).
+    private var aksiyonPaneli: some View {
+        ProActionPanel(
+            canliAkis: beslemeDurumu == .canli,
+            keyPiyasasi: keyPiyasasi,
+            onAttack: {
+                SFXManager.shared.playEnhanced(ActionSound.attack)
+                HapticManager.fire(.heavy)
+                if userVM.wallet?.isBarbellActive == true {
+                    tradeIsShort = true
+                    showTradeSheet = true
+                } else {
+                    showBarbellWarning = true
+                }
+            },
+            onAction: {
+                SFXManager.shared.playEnhanced(ActionSound.harvest)
+                HapticManager.fire(.rigid)
+                showRealizeSheet = true
+            },
+            onReinforce: {
+                SFXManager.shared.playEnhanced(ActionSound.attack)
+                HapticManager.fire(.heavy)
+                if userVM.wallet?.isBarbellActive == true {
+                    tradeIsShort = false
+                    showTradeSheet = true
+                } else {
+                    showBarbellWarning = true
+                }
+            }
+        )
+    }
+
     @ViewBuilder
     private var proChartState: some View {
         if let hata = marketVM.lastError, marketVM.candles.isEmpty {
@@ -110,7 +167,7 @@ struct CryptoView: View {
             )
         } else if marketVM.candles.isEmpty {
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.inkOnAccent)
+                .fill(Color.rdlKart)   // K6 (M1-E · E-2): boş mum yer tutucusu kart rolü
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .fill(.colorBlack.opacity(0.2))
@@ -154,6 +211,12 @@ struct CryptoView: View {
                     //   `"top"` işareti de bu yüzden 1 pt.
                     Color.clear.frame(height: 1).id(Self.sayfaTepesi)
 
+                    // Çubuk + ray içeriğin başı (#9): `SKKabuk` bu kökte inset
+                    // koymaz; şerit çubukla birlikte kayar, saatin altına yapışır.
+                    if skCubukIcerikte {
+                        SKCamCubuk(dunya: .pro, etkinCip: "PRO")
+                    }
+
                     // SK kabuğunda kök ekran KENDİ üst çubuğunu çizmez (A8):
                     // `SKUstBar` avatar/☰/GOLD/streak'i taşır; canlılık noktası
                     // ve tur tekrar düğmesi de oraya taşındı. Classic'te bayrak
@@ -164,6 +227,17 @@ struct CryptoView: View {
                                 CoachmarkReplayButton(screen: .pro)
                                     .padding(.trailing, normalizeWidth(12))
                             }
+                    } else {
+                        // SK ekran başı (plan §0.3 KARAR "MARKET OPS · BLOCKCHAIN";
+                        // #17 20 px ekran başı kademesi). Classic başlığı
+                        // `HeaderView`in zincirinde kalır.
+                        Text(AppLocale.t("sk.pro.baslik", value: "MARKET OPS · BLOCKCHAIN"))
+                            .rdlYazi(.ekranDegeri)
+                            .skTekSatir()
+                            .foregroundStyle(Color.rdlMetin)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, normalizeWidth(16))
+                            .padding(.top, normalizeHeight(12))
                     }
 
                     /// Selected coin card — Terminal sayfasının `TerminalMerchantsCard`
@@ -192,13 +266,26 @@ struct CryptoView: View {
                         // transparent bg + 12pt padding). TerminalValueCard
                         // ve diğer 4-card stack ile aynı görsel dilde.
                         VStack(spacing: normalizeHeight(8)) {
+                            if keyPiyasasi {
+                                // KEY bölmesi yerinde (h.42): OFFLINE rozeti + tek
+                                // satır durum; grafik ve fiyat çizilmez (veri yok).
+                                HStack(spacing: normalize(6)) {
+                                    SKCanliRozeti(durum: .cevrimdisi)
+                                    SKSanalDolarRozeti()
+                                    Spacer(minLength: 0)
+                                }
+                                SKYuzeyDurumu(metin: "Opens with the real market",
+                                              dilAnahtari: "sk.pro.key.kapali")
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            } else {
                             CoinValue(
                                 price: marketVM.lastPrice,
                                 change: marketVM.dayChange,
                                 changePct: marketVM.dayChangePct,
                                 high24: marketVM.day24High,
                                 low24: marketVM.day24Low,
-                                vol24: marketVM.day24Vol
+                                vol24: marketVM.day24Vol,
+                                besleme: skKabukIcinde ? beslemeDurumu : nil
                             )
 
                             if !positionsVM.openPositions.isEmpty {
@@ -240,6 +327,7 @@ struct CryptoView: View {
                             // DATA") + alttaki TradingDisclaimerFooter zaten aynı
                             // mesajı taşıyor; üçüncü katman bilgi gürültüsüydü.
                             // Compliance mesajı korunuyor (watermark + footer).
+                            }   // !keyPiyasasi
                         }
                         // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
                         //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
@@ -267,33 +355,7 @@ struct CryptoView: View {
                         // 14pt vertical padding, 12pt corner radius, 16pt
                         // semibold font. Padding mirror: top 8 / bottom 10 /
                         // horizontal 16.
-                        ProActionPanel(
-                            onAttack: {
-                                SFXManager.shared.playEnhanced(ActionSound.attack)
-                                HapticManager.fire(.heavy)
-                                if userVM.wallet?.isBarbellActive == true {
-                                    tradeIsShort = true
-                                    showTradeSheet = true
-                                } else {
-                                    showBarbellWarning = true
-                                }
-                            },
-                            onAction: {
-                                SFXManager.shared.playEnhanced(ActionSound.harvest)
-                                HapticManager.fire(.rigid)
-                                showRealizeSheet = true
-                            },
-                            onReinforce: {
-                                SFXManager.shared.playEnhanced(ActionSound.attack)
-                                HapticManager.fire(.heavy)
-                                if userVM.wallet?.isBarbellActive == true {
-                                    tradeIsShort = false
-                                    showTradeSheet = true
-                                } else {
-                                    showBarbellWarning = true
-                                }
-                            }
-                        )
+                        aksiyonPaneli
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(8))
@@ -443,12 +505,18 @@ struct CryptoView: View {
                     handleRefresh(isForced: false)
                 }
                 .onChange(of: symbol) { _, _ in
+                    // KEY'in gerçek piyasası yok (h.42): akış istenmez, durur.
+                    guard !keyPiyasasi else { marketVM.stop(); return }
                     marketVM.start(
                         symbol: symbol,
                         interval: selectedInterval,
                         forceRefresh: true
                     )
                 }
+                // SK piyasa köprüsü (M1-E · E-2): `SKKabukDurumu.proPiyasa` →
+                // `skPiyasa`; `selectedCoin` → `proCoin` (tek kaynak). Yaprak
+                // gözler, kök gözlemez (kök gözlem ilkesi).
+                .modifier(SKProPiyasaKoprusu(sk: skKabukIcinde, coin: $selectedCoin, piyasa: $skPiyasa))
                 .onChange(of: selectedInterval) { _, _ in
                     marketVM.start(
                         symbol: symbol,
@@ -559,7 +627,7 @@ struct CryptoView: View {
                         userVM.getUserWallet(forceRefresh: true)
                     }
                 ) {
-                    LongShortSheet(coinName: selectedCoin, isShort: tradeIsShort)
+                    LongShortSheet(coinName: piyasa, isShort: tradeIsShort)
                         .id(tradeIsShort)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
@@ -575,13 +643,15 @@ struct CryptoView: View {
 
                         Text(AppLocale.t("trade.barbell.offTitle"))
                             .font(.inter(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         Text(AppLocale.t("trade.barbell.offBody"))
                             .font(.inter(normalize(14), weight: .regular))
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSoluk)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
+                        // Barbell'in anlatısı ⓘ'de (Server `ch.pro.barbell`, iki katman §4).
+                        SKBilgiDugmesi(kimlik: "ch.pro.barbell")
                         // KAYNAK İZİ — "%10 eylem havuzu, %90 korunur" kuralı.
                         SKIzKodu("MJKS4MHN")
 
@@ -699,7 +769,7 @@ struct CryptoView: View {
         // Kâr = kuşanılan doktrinin accent'i (statik renk kaynağı); zarar/nötr kanonik.
         // Kuşansız (worn=nil) → .colorPrimary1 ile birebir eski nötr hal (sıfır regresyon).
         let wornAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
-        let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? (wornAccent ?? .colorPrimary1) : .colorError)
+        let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? (wornAccent ?? .colorPrimary1) : .colorError)
         let pnlSign = isPositive && pnl != 0 ? "+" : ""
         // PARA İŞARETİ (P1XSymbol.swift) — uPNL P1X cinsindendir.
         let pnlString = P1XSymbol.mark(
@@ -710,7 +780,7 @@ struct CryptoView: View {
         return HStack(spacing: normalizeWidth(8)) {
             Text(AppLocale.t("pro.hud.upnlSim"))
                 .font(.inter(normalize(12), weight: .semibold))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
 
             Text(pnlString)
                 .font(.inter(normalize(14), weight: .bold))
@@ -725,11 +795,11 @@ struct CryptoView: View {
 
             Text("\(positionsVM.openPositions.count) open")
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Image(systemName: "chevron.right")
                 .font(.system(size: normalize(10), weight: .semibold))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
         // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
         //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
@@ -755,7 +825,7 @@ struct CryptoView: View {
     private var realizeSheet: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
+        let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? .colorPrimary1 : .colorError)
         let pnlSign = isPositive && pnl != 0 ? "+" : ""
         // PARA İŞARETİ (P1XSymbol.swift) — realize edilecek PnL P1X cinsindendir.
         let pnlString = P1XSymbol.mark(
@@ -772,17 +842,17 @@ struct CryptoView: View {
 
             Text("Realize All Positions")
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
 
             VStack(spacing: normalizeHeight(12)) {
                 HStack {
                     Text("Open Positions")
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                     Spacer()
                     Text("\(count)")
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                 }
 
                 Divider().background(.colorTextDark.opacity(0.1))
@@ -790,7 +860,7 @@ struct CryptoView: View {
                 HStack {
                     Text("uPNL")
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                     Spacer()
                     Text(pnlString)
                         .font(.inter(normalize(14), weight: .bold))
@@ -812,7 +882,7 @@ struct CryptoView: View {
 
             Text(String(format: AppLocale.t("positions.closeAll.body"), "\(count)"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
 
@@ -944,7 +1014,7 @@ private struct CryptoCoinSelectSheet: View {
             HStack {
                 Text(AppLocale.t("pro.coinSelect.title"))
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Spacer()
                 // KAYNAK İZİ — listelenen çiftler Binance spot'ta işlem görür.
                 SKIzKodu("FKFSJ7D8")
@@ -963,7 +1033,7 @@ private struct CryptoCoinSelectSheet: View {
                     .foregroundStyle(Color.brandCyan.opacity(0.8))
                 Text(AppLocale.t("pro.coinSelect.tip"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                 Spacer()
@@ -981,11 +1051,11 @@ private struct CryptoCoinSelectSheet: View {
                         HStack {
                             Text(coin.symbol)
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
 
                             Text(coin.name)
                                 .font(.inter(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(Color.rdlSoluk)
 
                             Spacer()
 
@@ -1029,11 +1099,11 @@ private struct SimulationNoticeSheet: View {
 
             Text(AppLocale.t("pro.simSheet.title"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("pro.simSheet.body1"))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
             // KAYNAK İZİ — fiyatın kaynağı (Binance kamu verisi); paragrafın izi.
@@ -1041,7 +1111,7 @@ private struct SimulationNoticeSheet: View {
 
             Text(AppLocale.t("pro.simSheet.body2"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.top, normalizeHeight(6))
@@ -1069,5 +1139,39 @@ private struct SimulationNoticeSheet: View {
             .padding(.bottom, normalizeHeight(24))
         }
         .skIzAltSahnesi("proSim")
+    }
+}
+
+
+// MARK: - SK piyasa köprüsü (M1-E · E-2)
+
+/// `SKKabukDurumu.proPiyasa`yı `CryptoView`e indirir ve `selectedCoin`i
+/// `proCoin`e aynalar. Yaprak: kabuk durumu değişince yalnız bu gövde koşar,
+/// `content` opaktır (`SKUstBarKoprusu` emsali). Classic'te (`sk == false`)
+/// yazmaz, okumaz.
+private struct SKProPiyasaKoprusu: ViewModifier {
+    let sk: Bool
+    @Binding var coin: String
+    @Binding var piyasa: String
+    @ObservedObject private var durum = SKKabukDurumu.ortak
+
+    func body(content: Content) -> some View {
+        content
+            // Kabuk → ekran (belirişte de): coin ve piyasa TEK kaynaktan iner
+            // (`-sk_pil pro:PAXG` kare argümanı, ray pili). Aynı değerse yazmaz.
+            .onChange(of: durum.proCoin, initial: true) { _, yeni in
+                guard sk, coin != yeni else { return }
+                coin = yeni
+            }
+            .onChange(of: durum.proPiyasa, initial: true) { _, yeni in
+                guard sk, piyasa != yeni else { return }
+                piyasa = yeni
+            }
+            // Ekran → kabuk (döngü, kart, seçim sayfası): belirişte DEĞİL —
+            // ekranın "BTC" varsayılanı kabuğun seçimini ezmesin.
+            .onChange(of: coin) { _, yeni in
+                guard sk else { return }
+                durum.proCoinSec(yeni)
+            }
     }
 }

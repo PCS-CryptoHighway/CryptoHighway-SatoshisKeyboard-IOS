@@ -18,7 +18,7 @@ struct LiveFeedView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .font(.inter(normalize(11), weight: .regular))
-            .foregroundStyle(.colorTextDark.opacity(0.4))
+            .foregroundStyle(Color.rdlSolukIkincil)
             .padding(.bottom, normalizeHeight(2))
 
             ForEach(trades) { trade in
@@ -39,7 +39,7 @@ struct LiveFeedView: View {
             HStack(spacing: normalizeWidth(4)) {
                 Text(elapsed)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlSoluk)
                 Text(label)
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(color)

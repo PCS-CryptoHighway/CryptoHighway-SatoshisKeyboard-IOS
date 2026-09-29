@@ -893,6 +893,14 @@ final class MainFlowRouter: ObservableObject {
         //   ekran birikiyordu. SK kökü `activeTab`i görünen dünyaya eşitler
         //   (#42), yani `activePath` görünen yığındır. Classic dalı değişmedi.
         if SKKabukSecimi.ortak.mod == .sk {
+            // Streak/Signal sekmesi SK'de Item Terminal'in içinde DEĞİL (M1-E ·
+            // E-2, notu §2.3): aynı görünüm iki yerde çizilmez; Signal'in evi
+            // Signal dünyasıdır. Öteki sekmeler Item Terminal'i açar.
+            if tab == .signal {
+                terminalDeeplink = nil
+                SKKabukDurumu.ortak.dunyaIste(.signal)
+                return
+            }
             if activePath.last != .newTerminal { activePath.append(.newTerminal) }
             return
         }

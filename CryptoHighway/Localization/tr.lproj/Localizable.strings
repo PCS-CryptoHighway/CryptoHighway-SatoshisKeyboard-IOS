@@ -1610,7 +1610,7 @@
 "activity.lfa.focusLoop" = "ODAK DÖNGÜSÜ";
 "activity.lfa.enter" = "LFA'YA GİR";
 "activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
-"activity.market.subtitle" = "Pro Trading Sim";
+"activity.market.subtitle" = "Pro Trading · Blockchain";
 "activity.market.simNote" = "Canlı veri · sanal $ — yalnızca oyun.";
 "activity.market.gameplayOnly" = "YALNIZCA OYUN";
 "activity.market.open" = "PİYASAYI AÇ";
@@ -1836,7 +1836,7 @@
 // ── 66-kalem W1 (2026-08-14): E kovası — para/vitrin yüzeyleri ──
 // [K]: lfa.card.activeTitle (LFA açılımı) + üç doktrin daveti (bushido/
 // tempest/tetsu — kazanılmış ses tek dilde) + Barbell/Streak/P1X adları.
-"caravan.sealed.body" = "Pazar açık değil. Eşyalar drop'tan gelir — oyunda kazanılır.";
+"caravan.sealed.body" = "Henüz oyuncu ilanı yok. Resmi mağaza eşyaları Gold ile satar; drop'lar oyundan gelir.";
 "lfa.card.idleTitle" = "İşe koyul.";
 "lfa.card.activeTitle" = "Laser Focus &";
 "lfa.card.invite.bushido" = "still hand. tap to begin";
@@ -4515,3 +4515,32 @@
 "sk.m3.piyasa.emir.eksik" = "ÖNCE FİYAT VE ADET GİR";
 "sk.m3.piyasa.form.eksik" = "ÖNCE AD 2–24 · TICKER 2–8";
 "sk.m3.piyasa.serit.defter" = "DEFTER";
+
+/* M1-E · E-2 — Pro (plan §0.3 KARAR: MARKET OPS · BLOCKCHAIN · piyasa pili · tuş adları) */
+"sk.pro.baslik" = "MARKET OPS · BLOCKCHAIN";
+"sk.pro.key.kapali" = "Gerçek piyasasıyla açılır";
+"sk.pro.tus.reinforce" = "REINFORCE";
+"sk.pro.tus.attack" = "ATTACK";
+"sk.pro.tus.action" = "ACTION";
+"sk.pro.tus.long" = "Long";
+"sk.pro.tus.short" = "Short";
+"sk.pro.tus.realizeAll" = "Tümünü Gerçekleştir";
+"sk.pil.paxg" = "PAXG";
+"sk.pil.key" = "KEY";
+"pro.sim.watermark" = "CANLI VERİ · SANAL $";
+
+/* M1-E · E-2 — Item Terminal pili · CARAVAN · OFFICIAL · Sade Classic */
+"sk.terminal.pil.coins" = "COINS";
+"sk.terminal.pil.offers" = "OFFERS";
+"sk.terminal.official.link" = "Resmi mağaza";
+"sk.terminal.official.link.a11y" = "Resmi mağazayı aç";
+"sk.terminal.coins.bos" = "Henüz coin piyasası yok.";
+"sk.caravan.official.baslik" = "CARAVAN";
+"sk.caravan.official.yukleniyor" = "Resmi katalog okunuyor…";
+"sk.caravan.official.cevrimdisi" = "Resmi mağaza oyun sunucusunu ister.";
+"sk.caravan.official.eksik" = "MEVCUT DEĞİL";
+"sk.caravan.official.bos" = "Resmi rafta henüz eşya yok.";
+"sk.caravan.official.al" = "AL";
+"sk.caravan.official.alindi" = "SENDE";
+"activity.sade.more" = "DAHASI";
+"activity.sade.more.a11y" = "Bütün kartları göster";

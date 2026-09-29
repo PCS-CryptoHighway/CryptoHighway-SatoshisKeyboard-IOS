@@ -116,7 +116,7 @@ struct CoinDetailView: View {
                                                         weight: .semibold
                                                     )
                                                 )
-                                                .foregroundStyle(.colorTextDark)
+                                                .foregroundStyle(Color.rdlMetin)
                                                 .frame(
                                                     maxWidth: .infinity,
                                                     alignment: .leading
@@ -155,7 +155,7 @@ struct CoinDetailView: View {
                                 coinDetailOptions
                                     .padding(.horizontal, normalizeWidth(16))
                                     .padding(.bottom, normalizeWidth(8))
-                                    .background(Color.colorTabBar)
+                                    .background(Color.rdlDerinlik)   // yapışkan şerit zemini (DoctrineBarTint eşi)
                             }
                         }
 
@@ -197,7 +197,7 @@ struct CoinDetailView: View {
                 .padding(.top, normalizeHeight(12))
                 .padding(.bottom, normalizeHeight(16))
             }
-            .background(Color.colorTabBar)
+            .background(Color.rdlDerinlik)
         }
         .onChange(of: selectedInterval) { _, _ in
             guard !isItemContext else { return }
@@ -243,7 +243,7 @@ struct CoinDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("About \(symbol)")
                 .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(24))
 
@@ -258,7 +258,7 @@ struct CoinDetailView: View {
                 ZStack(alignment: .bottom) {
                     Text(desc)
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .multilineTextAlignment(.leading)
                         .lineLimit(isDescriptionExpanded ? nil : 5)
                         .padding(.horizontal, normalizeWidth(16))
@@ -266,7 +266,7 @@ struct CoinDetailView: View {
 
                     if !isDescriptionExpanded {
                         LinearGradient(
-                            colors: [.colorTabBar.opacity(0), .colorTabBar],
+                            colors: [Color.rdlDerinlik.opacity(0), Color.rdlDerinlik],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -312,10 +312,10 @@ struct CoinDetailView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(label)
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlSoluk)
             Text(value)
                 .font(.inter(normalize(14), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, normalizeHeight(12))

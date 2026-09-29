@@ -140,6 +140,8 @@ struct LFAActivityCard: View {
                     .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                // LFA anlatısı ⓘ'de (Server `ch.activity.lfa`, iki katman §4).
+                SKBilgiDugmesi(kimlik: "ch.activity.lfa")
             }
 
             Spacer(minLength: 0)

@@ -17,6 +17,11 @@ struct NewTerminalView: View {
     @AppStorage(HeaterPhaseBridge.key) private var heaterFaz: Int = 0
 
     @State private var priceInfoSheet = false
+    /// SK pili (M1-E · E-2, notu §2.3): COINS · OFFERS. OFFERS bugünkü Item
+    /// sekmesi (oyuncu ilanları, eşleşme motoru); COINS coin eşyaları (h.31)
+    /// — sunucuda coin eşyası henüz YOK (E-S ölçtü): dürüst boş hâl.
+    @State private var skSekme: SKTerminalSekmesi = .offers
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
     /// ADIM-6 [4] — alım başarısından kervana köprü: sheet kapanınca
     /// storeSection'a programatik kaydırma (proxy sheet scope'unda yok;
     /// coachmark scrollToken deseniyle aynı köprü).
@@ -172,11 +177,19 @@ struct NewTerminalView: View {
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {
                             // 1) Item swap (4 card) — selectedPair UI
+                            if skKabukIcinde {
+                                skPilSatiri
+                            }
+                            if skKabukIcinde && skSekme == .coins {
+                                skCoinsBosHal
+                                    .id("itemSection")
+                            } else {
                             ItemSectionContent(
                                 vm: vm,
                                 priceInfoSheet: $priceInfoSheet
                             )
                             .id("itemSection")
+                            }
                             // NOT: terminal.items + terminal.swap anchor'ları
                             // ItemSectionContent İÇİNDE (value/cash card) — container'a
                             // anchor koymak içtekini gölgeliyordu (swap fade-only bug'ı).
@@ -209,15 +222,21 @@ struct NewTerminalView: View {
                             // VITRIN-1 — al-sat onarımı: tap delegasyonu
                             // kaldırıldı; TerminalCaravanView owner→delete /
                             // non-owner→BuyItemModal sheet'lerini kendi açar.
+                            // SK: Store (IAP CTA + Merchant Zone) burada gömülü
+                            // ÇİZİLMEZ — resmi vitrin kendi ekranı (CARAVAN ·
+                            // OFFICIAL, üstteki "Official store ›"), IAP Keyboard ›
+                            // PACKS'te; oyuncu ilanları OFFERS'ın kendisi. Classic aynen.
+                            if !skKabukIcinde {
                             TerminalCaravanView()
                             .id("storeSection")
                             .padding(.top, normalizeHeight(16))
                             .coachmarkAnchor("terminal.store")
+                            }
 
                             // Apple 3.1.5(a) — sanal pazar işareti (Terminal yüzeyi).
                             Text(AppLocale.t("terminal.simNotice"))
                                 .font(.inter(normalize(10), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.35))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, normalizeWidth(24))
                                 .padding(.top, normalizeHeight(16))
@@ -313,6 +332,44 @@ struct NewTerminalView: View {
 
     /// scrollOffset 20pt'den fazla olunca numpad fade-out → IAP cards
     /// yukarı çekilir. Yukarı geri scroll edilirse numpad re-appear.
+    // MARK: - SK pili (COINS · OFFERS) + Official store ›
+
+    private var skPilSatiri: some View {
+        HStack(spacing: normalize(8)) {
+            SKTerminalPili(secim: $skSekme)
+            Spacer(minLength: 0)
+            Button {
+                hapticFeedback()
+                router.pushTerminalCaravan()
+            } label: {
+                HStack(spacing: normalize(4)) {
+                    Text(AppLocale.t("sk.terminal.official.link", value: "Official store"))
+                    Text(verbatim: "›")
+                }
+                .rdlYazi(.satirMetni)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlVurgu)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(AppLocale.t("sk.terminal.official.link.a11y", value: "Open the official store"))
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(8))
+    }
+
+    /// COINS — coin eşyası sunucuda henüz yok (E-S 2026-09-28 ölçümü: dev DB 0,
+    /// kod 0); "her şey gerçek": boş piyasa dürüst boş, sahte satır yok.
+    private var skCoinsBosHal: some View {
+        SKYuzeyKarti(baslik: "COINS", dilAnahtari: "sk.terminal.pil.coins",
+                     rozet: SKRozet(metin: "OFFLINE", renk: .rdlAmber)) {
+            SKYuzeyDurumu(metin: "No coin markets yet.", dilAnahtari: "sk.terminal.coins.bos")
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(12))
+    }
+
     private var numpadVisible: Bool {
         // Tutorial turu sırasında action panel'e scroll edilince scrollOffset 20'yi
         // geçip numpad gizlenirdi (spotlight'lanan eleman kaybolurdu); tur boyunca görünür tut.
@@ -764,7 +821,7 @@ private struct TradeSuccessSheetView: View {
 
             Text(title)
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             if quantity > 0 {
                 CountingText(
@@ -865,5 +922,52 @@ private struct TerminalWalletPrefetch: View {
             .environmentObject(MainFlowRouter())
             .environmentObject(TutorialCoordinator())
             .environmentObject(DisclaimerViewModel())
+    }
+}
+
+
+// MARK: - SK terminal pili (M1-E · E-2)
+
+enum SKTerminalSekmesi: String, CaseIterable {
+    case coins, offers
+    var etiket: String { self == .coins ? "COINS" : "OFFERS" }
+    var dilAnahtari: String { "sk.terminal.pil." + rawValue }
+}
+
+/// İki seçenekli pil — ray pilinin geometrisi (`SKRaySatiri.pil` ile aynı rol).
+struct SKTerminalPili: View {
+    @Binding var secim: SKTerminalSekmesi
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(SKTerminalSekmesi.allCases, id: \.rawValue) { s in
+                let secili = s == secim
+                Button {
+                    hapticFeedback(style: .light)
+                    secim = s
+                } label: {
+                    Text(AppLocale.t(s.dilAnahtari, value: s.etiket))
+                        .rdlYazi(.rozet)
+                        .skTekSatir()
+                        // Ray pilinin birebir görünümü (`SKRaySatiri.pil`: aynı rol, aynı malzeme).
+                        .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
+                        .padding(.horizontal, normalizeWidth(8))
+                        .padding(.vertical, normalize(2))
+                        .background {
+                            if secili {
+                                RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+                                    .fill(Color.brandCyan)
+                            }
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(normalize(2))
+        .overlay(RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+        .fixedSize()
     }
 }

@@ -30,7 +30,7 @@ struct PnlAnalysisView: View {
                 // all-time sayıları 24 saatlik sanıyordu. Backend period
                 // parametresi bağlanana kadar tek dürüst pencere: ALL TIME.
                 Text(AppLocale.t("pnl.window.allTime"))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .rdlYazi(.bolum)
                     .padding(.top, normalizeHeight(20))
                     .padding(.bottom, normalizeHeight(20))

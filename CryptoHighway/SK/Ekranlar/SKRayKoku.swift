@@ -1,36 +1,93 @@
 //
 //  SKRayKoku.swift
-//  CryptoHighway · Satoshi's Keyboard · ray çipinin DÜNYA İÇİNDE açılan kökü (M3 · I4-A)
+//  CryptoHighway · Satoshi's Keyboard · ray çipinin DÜNYA İÇİNDE açılan kökü (M3 · I4-A + M1-E · E-2)
 //
 //  ═══ KARAR (orkestra 2026-09-28; kaynak plan §0.3 + M0 anatomisi) ═════════
-//  M0 taslağında bir ray çipine (ARCADE · MANIPULATION · EVENTS · COUNCIL ·
-//  VOTE · HALL OF CHAMPIONS) dokununca sayfa DÜNYANIN İÇİNDE değişir: üst
-//  çubuk + FUN/RANKED pili + ray yerinde kalır, çip seçili çizilir
-//  (`rails.js` çip tıklaması). I4-K'nın karesi farkı ölçtü: bizde `.yol`
-//  ekranı İTİYORDU, ray ve üst çubuk kayboluyordu, geri tuşu yoktu.
-//  Çekmece satırları itilen ekran KALIR (kendi başlığıyla).
+//  M0 taslağında bir ray çipine dokununca sayfa DÜNYANIN İÇİNDE değişir: üst
+//  çubuk + pil + ray yerinde kalır, çip seçili çizilir (`rails.js` çip
+//  tıklaması). Bizde `.yol` ekranı İTİYORDU: ray ve üst çubuk kayboluyor,
+//  CH ekranı kendi `HeaderView`ıyla geliyordu (gezinme #8: Pro'da iki, Dōjō'da
+//  üç üst çubuk). Çekmece satırları itilen ekran KALIR — ama artık SK
+//  chrome'uyla (`SKItilenKabuk`), kendi başlığıyla değil.
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  `SKYol → içeride açılan kök görünüm` tablosu — TEK yer. `SKRaySatiri`
 //  dokunuşta buraya sorar; `SKDunyaSekmesi` kökü buradan çizer; `-sk_yol`
 //  kare kapısı da aynı tabloyu okur. Kabuk sözleşmesi (`SKDunya` · `SKYol`
-//  · `SKCekmeceIcerigi`) DEĞİŞMEDİ: çipin hedefi yine `.yol(.arcade)`,
+//  · `SKCekmeceIcerigi`) DEĞİŞMEDİ: çipin hedefi yine `.yol(.activity)`,
 //  nöbet yine aynı satırı ölçer; değişen şey varışın NEREDE çizildiğidir.
 //
-//  ⚠ I4-B/C/D bu dosyaya DOKUNMAZ: altı M3 çipinin kökü zaten buradadır
-//    (I4-K'nın boş kökleri); her dilim kendi `SK<Ad>Koku`sunu doldurur.
+//  ═══ M1-E · E-2 PAYI (bu dosya) ═══════════════════════════════════════════
+//  I4-A (`sk-m3-arcade` @ 59dfddb1) aynı mekanizmayı altı M3 çipi için
+//  yazdı (ARCADE · MANIPULATION · EVENTS · COUNCIL · VOTE · HALL). Burası
+//  CH ekranlarına giden ray çiplerinin tablosudur: varış `MainFlowRouter.Screen`
+//  ve görünüm `router.destinationView(for:)` — ekran tablosu TEK yerde kalır
+//  (`skRotaHedefleri`nin ikiz gerekçesi). Birleşimde iki tablo tek dosyada
+//  buluşur (bilinen çakışma, DURUM'da yazılı): `icerideAcilanlar` birleşimi,
+//  `gorunum` iki `switch`in birleşimi.
+//
+//  ═══ M3 · I4-A PAYI (dalga 2 birleşimi) ═══════════════════════════════════
+//  Altı M3 çipi (Fun rayı 3 · Legend rayı 3) kendi `SK<Ad>Koku`suyla çizilir
+//  (`m3Kokleri`); CH çipleri `ekranlar` tablosundan. I4-B/C/D bu dosyaya
+//  DOKUNMAZ: her dilim yalnız kendi `SK<Ad>Koku`sunu doldurur. Aynı görünüm
+//  çekmeceden İTİLİRSE bayrak yoktur ve başlığını kendi yazar.
+//
 //  ⚠ Kök bayrağı: içeride açılan kök `skKabukIcinde = true` alır
-//    (`SKDunyaKoku` ile aynı), yani `pageTitle` çizmez ve paylaşılan
-//    ekranlar ikinci üst çubuk doğurmaz (A8). Aynı görünüm çekmeceden
-//    İTİLİRSE bayrak yoktur ve başlığını kendi yazar.
+//    (`SKDunyaKoku` ile aynı), yani `HeaderView` çizmez ve paylaşılan
+//    ekranlar ikinci üst çubuk doğurmaz (A8).
+//  ⚠ Item Terminal içeride açılınca `terminalDeeplink = .item` yazılır
+//    (`navigateToTerminal(.item)`in yaptığı şey); ekran belirince o sekmeye
+//    kayar. TRUE MIND Activity'nin kartına kayar (`activityCipasi`).
 //
 
 import SwiftUI
 
 enum SKRayKoku {
-    /// Dünya İÇİNDE açılan altı ray çipi (M3 notu §2: Fun rayı 3 · Legend
-    /// rayı 3). Saf küme — görünüm kurmadan sorulur (nöbet ve kare kapısı).
-    static let icerideAcilanlar: Set<SKYol> = [.arcade, .manipulation, .events, .council, .vote, .hallOfChampions]
+    /// Activity'de TRUE MIND kartının kaydırma çıpası (`ActivityView` `.id`).
+    static let trueMindCipasi = "truemind"
+
+    /// Ray çipi → Router ekranı. Dünya İÇİNDE açılan CH çipleri; sıra
+    /// `SKYol`ün sırası. Çekmece-yalnız yollar (profile, market, history…)
+    /// burada YOK: onlar rayda değildir, itilir.
+    private static let ekranlar: [SKYol: MainFlowRouter.Screen] = [
+        .activity:       .activity,
+        .itemTerminal:   .newTerminal,
+        .quantumForge:   .quantumForge,
+        .inventory:      .inventory,
+        .leaderboards:   .leaderBoard(context: .cryptoMarket),
+        .wallet:         .wallet,
+        .streakHub:      .streakHub,
+        .dailyChallenge: .dailyChallenge,
+        .achievements:   .achievements,
+        .highwayPass:    .highwayPass,
+        .liveEvents:     .liveEvents,
+        .vip:            .vipStatus,
+        .orders:         .orderHub,
+        .clash:          .clashLobby,
+        .fightArena:     .fightArenaGate,
+        .rift:           .rift,
+        .sefer:          .sefer,
+        .hunt:           .huntLedger,
+        .honestPart:     .provingLedger,
+        .games:          .gamesHub,
+        .tutorials:      .tutorials,
+        .settings:       .settings,
+        .notifications:  .notifications,
+        .trueMind:       .activity,
+        .lfaPlay:        .lfaPlay,
+        .lfaEquipment:   .lfaCoreSettings,
+        .lfaLaser:       .lfaLaser,
+        .dojoHome:       .dojoHome,
+        .packs:          .purchase(tab: .packs),
+    ]
+
+    /// Dünya İÇİNDE açılan altı M3 ray çipi (M3 notu §2: Fun rayı 3 · Legend
+    /// rayı 3) — kendi köküyle.
+    private static let m3Kokleri: Set<SKYol> = [.arcade, .manipulation, .events, .council, .vote, .hallOfChampions]
+
+    /// Dünya İÇİNDE açılan ray çipleri (M3 kökleri ∪ CH ekranları). Saf küme —
+    /// görünüm kurmadan sorulur (nöbet ve kare kapısı).
+    static let icerideAcilanlar: Set<SKYol> = m3Kokleri.union(ekranlar.keys)
 
     /// Bu yol bir ray çipi olarak DÜNYA İÇİNDE açılır mı.
     static func icindeAcilir(_ yol: SKYol) -> Bool {
@@ -44,6 +101,17 @@ enum SKRayKoku {
         return dunya.ray(pilDegeri).first {
             if case .yol(let y) = $0.hedef { return y == yol }
             return false
+        }
+    }
+
+    /// Çip seçildi — itmenin yaptığı yan etkilerin dünya-içi karşılığı.
+    /// `yurut`un push'u yok; yalnız ekranın beklediği işaretler.
+    @MainActor
+    static func secildi(_ yol: SKYol, router: MainFlowRouter) {
+        switch yol {
+        case .itemTerminal: router.terminalDeeplink = .item
+        case .trueMind:     SKKabukDurumu.ortak.activityCipasi = trueMindCipasi
+        default:            break
         }
     }
 
@@ -64,12 +132,11 @@ enum SKRayKoku {
         }
     }
 
-    /// Tablo. `nil` = bu yol itilir (CH ekranı ya da çekmece varışı).
-    /// ⚠ `icerideAcilanlar` ile birebir; ayrışırsa çip seçilir ama kök
-    ///   dünyanın kendi köküne düşer — DEBUG'da yakalanır.
+    /// Tablo. `nil` = bu yol itilir (çekmece varışı).
+    /// ⚠ İki kaynak ayrık: bir yol hem M3 kökü hem CH ekranı olamaz — DEBUG'da yakalanır.
     @MainActor
     static func gorunum(_ yol: SKYol) -> AnyView? {
-        assert(icerideAcilanlar.contains(yol) == ([SKYol.arcade, .manipulation, .events, .council, .vote, .hallOfChampions].contains(yol)))
+        assert(m3Kokleri.isDisjoint(with: ekranlar.keys))
         switch yol {
         case .arcade:          return AnyView(SKArcadeKoku())
         case .manipulation:    return AnyView(SKManipulationKoku())
@@ -77,7 +144,20 @@ enum SKRayKoku {
         case .council:         return AnyView(SKCouncilKoku())
         case .vote:            return AnyView(SKVoteKoku())
         case .hallOfChampions: return AnyView(SKHallOfChampionsKoku())
-        default:               return nil
+        default:               break
         }
+        guard let ekran = ekranlar[yol] else { return nil }
+        return AnyView(SKRayEkrani(ekran: ekran))
+    }
+}
+
+/// Router'ın ekran tablosundan çizilen dünya-içi kök. `AnyView` yalnız
+/// dünya kökünde, bir kez — tablo heterojen, sarmalayıcı kaçınılmaz.
+private struct SKRayEkrani: View {
+    let ekran: MainFlowRouter.Screen
+    @EnvironmentObject private var router: MainFlowRouter
+
+    var body: some View {
+        router.destinationView(for: ekran)
     }
 }

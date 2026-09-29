@@ -86,7 +86,21 @@ struct TerminalCaravanView: View {
 
     @FocusState private var searchFocused: Bool
 
+    /// SK'de İTİLEN ekran olarak (çekmece CARAVAN · "Official store ›") bu
+    /// görünüm CARAVAN · OFFICIAL vitrinidir (h.50, M1-E · E-2). Gömülü
+    /// (Item Terminal içinde) ve Classic'te bugünkü gövde aynen.
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
+    @Environment(\.skItilenEkran) private var skItilenEkran
+
     var body: some View {
+        if skKabukIcinde && skItilenEkran {
+            SKCaravanOfficialListesi()
+        } else {
+            classicGovde
+        }
+    }
+
+    private var classicGovde: some View {
         ZStack(alignment: .bottomTrailing) {
             // 🔴 KAYDIRMA BAĞLAMI (2026-09-12). Bu ekranda HİÇ YOKTU ve probe
             //   jesti bunu adıyla söyledi: `[probe] scroll 0 → SCROLLVIEW YOK`.
@@ -232,7 +246,7 @@ struct TerminalCaravanView: View {
                     // his:[YOK] — sheet kapatma (xmark) — kapanış hareketi zaten cevap veriyor.
                     Button { searchText = "" } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .buttonStyle(.plain)
                 }
@@ -258,7 +272,7 @@ struct TerminalCaravanView: View {
                 Image(systemName: "xmark")
                     .resizable()
                     .frame(width: normalizeWidth(18), height: normalizeWidth(18))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(12))
                     .background {
@@ -530,7 +544,7 @@ private struct CaravanThresholdHeader: View {
                 Text(AppLocale.t("caravan.zone.originLine"))
                     .foregroundStyle(.colorTextMutedDark2)
                     .rdlYazi(.mantra)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Spacer(minLength: 0)
             }
             if let worn {
@@ -626,7 +640,7 @@ private struct CaravanLedgerLine: View {
                 + Text(worn.title)
                     .foregroundColor(worn.accent)
                 + Text(AppLocale.t("caravan.house.ledger.hand", peakStr))
-                    .foregroundColor(.colorTextDark)
+                    .foregroundColor(Color.rdlMetin)
                 + Text(chainStreak > 0
                        ? (chainStreak == 1
                           ? AppLocale.t("caravan.house.ledger.daysOne")

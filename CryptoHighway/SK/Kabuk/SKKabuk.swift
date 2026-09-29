@@ -94,14 +94,23 @@ final class SKUstKayma: ObservableObject {
 struct SKKabuk: ViewModifier {
     let dunya: SKDunya
     let etkinCip: String?
+    /// Çubuk + ray İÇERİĞİN İLK ÇOCUĞU olarak ekranın kendisince çizilir
+    /// (M1-E · E-2, gezinme #9 kalıcı çözüm): Pro'nun yapışkan sekme şeridi
+    /// `safeAreaInset` payının altına değil, çubuk gidince saatin altına
+    /// yapışır. Kök `SKCamCubuk`u içerikte çizer (`skCubukIcerikte`), kabuk
+    /// yalnız saat şeridini bindirir. Ötekilerde çubuk yine inset'tir.
+    var cubukIcerikte = false
 
     func body(content: Content) -> some View {
         content
+            .environment(\.skCubukIcerikte, cubukIcerikte)
             .modifier(SKKaydirmaOkuyucu(dunya: dunya))
-            .safeAreaInset(edge: .top, spacing: 0) {
-                SKUstCam(dunya: dunya, etkinCip: etkinCip)
-            }
-            .modifier(SKAltKapsul())
+            .modifier(SKUstCamYuvasi(dunya: dunya, etkinCip: etkinCip, icerikte: cubukIcerikte))
+            // Alt kapsül BURADA DEĞİL (M1-E · E-2, gezinme "push/pop tek
+            // kapsül"): kök ve itilen ekran birer kapsül taşıyınca geçiş
+            // karesinde iki canlı cam vardı. Kapsül artık dünyanın
+            // `NavigationStack`ine takılı (`SKDunyaSekmesi`), yığındaki her
+            // ekran aynı inset'i alır — tek örnek, tek bulanıklık.
             // Sistem gezinme çubuğu SK kökünde ÇİZİLMEZ — beş dünya birden.
             // Önce bunu yalnız `HeaderView` (Pro, Dōjō) yapıyordu; SK'de
             // HeaderView artık kökte çizilmediği için (`skKabukIcinde`) ve
@@ -110,10 +119,61 @@ struct SKKabuk: ViewModifier {
     }
 }
 
-/// Alt kapsül — içeriğin `safeAreaInset`i (dünya kökü + itilen ekranlar).
-/// Neden burada, kökün ZStack'inde değil: `SKAltNavigator.swift` başlığı.
-/// Sistem çubuğu gizli (`SKDunyaSekmesi`), içerik payını bu inset verir
-/// (61 + 8 − 12 = 57 pt; native 49).
+/// Üst camın yuvası: inset (varsayılan) ya da içerikte (yalnız saat şeridi).
+private struct SKUstCamYuvasi: ViewModifier {
+    let dunya: SKDunya
+    let etkinCip: String?
+    let icerikte: Bool
+
+    func body(content: Content) -> some View {
+        if icerikte {
+            content.overlay(alignment: .top) { SKSaatSeridi() }
+        } else {
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                SKUstCam(dunya: dunya, etkinCip: etkinCip)
+            }
+        }
+    }
+}
+
+/// İTİLEN ekranın SK chrome'u (M1-E · E-2 — A8 bayrağının itilen ekranlara
+/// yayılımı; mimari notu §3.1–§3.2, gezinme #8 kalıcı çözüm).
+///
+/// Kural: CH ekranı SK'de = GÖVDE. Ekranın kendi `HeaderView`ı SK'de hiç
+/// çizilmez (`skKabukIcinde` bayrağı; `HeaderView.body` onu okur), üst chrome
+/// SK'nin: aynı cam üst çubuk + ray, kendi kaymasıyla. M0 taslağında
+/// çekmeceden açılan ekran da üst çubuk + rayla durur (`chrome.js` her
+/// ekranda `topbar()` çizer, seçili çip yoksa ray çipsiz) — burası onun
+/// iOS'taki karşılığı. Rayın bir çipine dokunmak köke döner ve çipi dünya
+/// içinde açar (`SKRaySatiri.cipGit`).
+///
+/// ⚠ KAYMA DÜNYANIN DEĞİL, BU EKRANIN (A1'in devamı): itilen ekranın
+///   kaydırması dünyanın `SKUstKayma.icin(dunya)` değerine yazılsaydı geri
+///   dönünce kökün çubuğu itilen ekranın ofsetiyle ekran dışında kalırdı.
+///   Her itilen ekran kendi `SKUstKayma` örneğini taşır, popta gider.
+struct SKItilenKabuk: ViewModifier {
+    let dunya: SKDunya
+    @StateObject private var kayma = SKUstKayma()
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.skKabukIcinde, true)
+            .environment(\.skItilenEkran, true)
+            .modifier(SKKaydirmaOkuyucu(dunya: dunya, kayma: kayma))
+            .safeAreaInset(edge: .top, spacing: 0) {
+                SKItilenUstCam(dunya: dunya, kayma: kayma)
+            }
+            // `HeaderView` SK'de çizilmediği için gezinme çubuğunu artık o
+            // gizlemiyor; itilen ekranda gizleyen tek satır bu (N7'nin ikizi).
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Alt kapsül — yığının `safeAreaInset`i (dünya kökü + itilen ekranlar aynı
+/// inset'i alır; `SKDunyaSekmesi` NavigationStack'e takar).
+/// Neden içeriğin inset'i, kökün ZStack'inde değil: `SKAltNavigator.swift`
+/// başlığı. Sistem çubuğu gizli (`SKDunyaSekmesi`), içerik payını bu inset
+/// verir (61 + 8 − 12 = 57 pt; native 49).
 struct SKAltKapsul: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -148,6 +208,8 @@ struct SKKaydirmaOlcusu: Equatable {
 /// çubuk DÜNYA BAŞINA (`SKUstKayma.icin`). Yatay kapların yayını YUTULUR.
 private struct SKKaydirmaOkuyucu: ViewModifier {
     let dunya: SKDunya
+    /// İtilen ekranın KENDİ kanalı (`SKItilenKabuk`); `nil` = dünyanın kanalı.
+    var kayma: SKUstKayma? = nil
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
@@ -167,6 +229,8 @@ private struct SKKaydirmaOkuyucu: ViewModifier {
                     }
                     MainActor.assumeIsolated {
                         NavigatorKuculmesi.skKabuk.kaydirdi(olcu.ofset)
+                        // İtilen ekran kendi kanalına, kök dünyanın kanalına (A1).
+                        if let kayma { kayma.yaz(olcu.ofset); return }
                         SKUstKayma.icin(dunya).yaz(olcu.ofset)
                     }
                 }
@@ -208,15 +272,39 @@ private struct SKUstCam: View {
     let etkinCip: String?
 
     var body: some View {
+        SKCamCubuk(dunya: dunya, etkinCip: etkinCip)
+        .modifier(SKUstKaymaEfekti(dunya: dunya))
+        // Saat şeridi — kayan çubuğun ÜSTÜNDE, sabit; içerik ve çubuk saatin
+        // altından geçer.
+        .overlay(alignment: .top) { SKSaatSeridi() }
+    }
+}
+
+/// İtilen ekranın camı: aynı çubuk + ray, kayma bu ekranın kanalından
+/// (`SKItilenKabuk`), ray çipsiz (çekmeceden açılan ekranın çipi yok).
+private struct SKItilenUstCam: View {
+    let dunya: SKDunya
+    let kayma: SKUstKayma
+
+    var body: some View {
+        SKCamCubuk(dunya: dunya, etkinCip: nil)
+            .modifier(SKUstKaymaEfekti(kayma: kayma))
+            .overlay(alignment: .top) { SKSaatSeridi() }
+    }
+}
+
+/// Üst çubuk + ray, camda — kök ve itilen ekranın ortak parçası; çubuğu
+/// içeriğinde taşıyan kök (`skCubukIcerikte`, Pro) bunu ilk çocuk olarak çizer.
+struct SKCamCubuk: View {
+    let dunya: SKDunya
+    let etkinCip: String?
+
+    var body: some View {
         VStack(spacing: 0) {
             SKUstBar(dunya: dunya)
             SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
         }
         .background(SKCamZemin())
-        .modifier(SKUstKaymaEfekti(dunya: dunya))
-        // Saat şeridi — kayan çubuğun ÜSTÜNDE, sabit; içerik ve çubuk saatin
-        // altından geçer.
-        .overlay(alignment: .top) { SKSaatSeridi() }
     }
 }
 
@@ -239,6 +327,11 @@ private struct SKUstKaymaEfekti: ViewModifier {
 
     init(dunya: SKDunya) {
         _kayma = ObservedObject(wrappedValue: SKUstKayma.icin(dunya))
+    }
+
+    /// İtilen ekranın kendi kanalı (`SKItilenKabuk`).
+    init(kayma: SKUstKayma) {
+        _kayma = ObservedObject(wrappedValue: kayma)
     }
 
     func body(content: Content) -> some View {
@@ -279,10 +372,26 @@ private struct SKSaatSeridi: View {
     }
 }
 
+private struct SKCubukIcerikteKey: EnvironmentKey { static let defaultValue = false }
+private struct SKItilenEkranKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Kök çubuğu içeriğinde çizer (`SKKabuk.cubukIcerikte`; Pro, #9).
+    var skCubukIcerikte: Bool {
+        get { self[SKCubukIcerikteKey.self] }
+        set { self[SKCubukIcerikteKey.self] = newValue }
+    }
+    /// Görünüm SK'de İTİLEN bir ekran (`SKItilenKabuk`) — kök değil.
+    var skItilenEkran: Bool {
+        get { self[SKItilenEkranKey.self] }
+        set { self[SKItilenEkranKey.self] = newValue }
+    }
+}
+
 extension View {
     /// SK kabuğunu bu görünüme takar. Yalnız DÜNYA KÖKLERİNDE çağrılır.
-    func skKabugu(_ dunya: SKDunya, etkinCip: String?) -> some View {
-        modifier(SKKabuk(dunya: dunya, etkinCip: etkinCip))
+    func skKabugu(_ dunya: SKDunya, etkinCip: String?, cubukIcerikte: Bool = false) -> some View {
+        modifier(SKKabuk(dunya: dunya, etkinCip: etkinCip, cubukIcerikte: cubukIcerikte))
     }
 
     /// 🔴 İKİ SATIRLIK BİR İKİZ, VE SEBEBİ YAZILI.
@@ -296,11 +405,12 @@ extension View {
     /// ⚠ İKİZ OLAN ŞEY BAĞLAMA, HEDEF DEĞİL: her iki taraf da
     ///   `MainFlowRouter.destinationView(for:)`i çağırır. Ekran tablosu TEK
     ///   yerdedir; bir ekran eklenince iki kabukta da doğar.
-    func skRotaHedefleri(router: MainFlowRouter) -> some View {
+    func skRotaHedefleri(router: MainFlowRouter, dunya: SKDunya) -> some View {
         navigationDestination(for: MainFlowRouter.Screen.self) { ekran in
             router.destinationView(for: ekran)
-                // Kapsül itilen ekranda da durur (native çubuk gibi).
-                .modifier(SKAltKapsul())
+                // İtilen ekran SK chrome'unu giyer: A8 bayrağı + cam üst
+                // çubuk + ray (M1-E · E-2). Kapsül yığının inset'i, burada değil.
+                .modifier(SKItilenKabuk(dunya: dunya))
         }
     }
 }

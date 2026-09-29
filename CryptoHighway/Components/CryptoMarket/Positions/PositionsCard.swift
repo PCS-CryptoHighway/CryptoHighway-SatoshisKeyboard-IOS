@@ -103,7 +103,7 @@ struct PositionsCard: View {
 
                 Text("\(prettySymbol(coinName))")
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 // Authenticity D1 (yasa 1,4) — pozisyonun yönü kartta HİÇ
                 // görünmüyordu ve sideColor hiç kullanılmıyordu: pill'e
@@ -124,7 +124,7 @@ struct PositionsCard: View {
                 // Apple 3.1.5(a) — simüle pozisyon işareti.
                 Text("SIM")
                     .font(.inter(normalize(9), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
@@ -142,7 +142,7 @@ struct PositionsCard: View {
                     UIPasteboard.general.string =
                         // PARA İŞARETİ (P1XSymbol.swift) — ENTRY bir kripto
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
-                        "\(prettySymbol(coinName)) · \(derivedKeyboardLabel) · \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice)) · PNL \(pnlValuePlain) (\(pnlPercentText)) · SIMULATED — CryptoHighway"
+                        "\(prettySymbol(coinName)) · \(derivedKeyboardLabel) · \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice)) · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -177,14 +177,14 @@ struct PositionsCard: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Text("Value")
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                         SKIzKodu("BK6RHSEH")
                     }
 
                     // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(marginUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .p1xVoice(P1XSymbol.mark(formattedPrice(marginUsd)))
@@ -193,22 +193,22 @@ struct PositionsCard: View {
                     // yalnız entry basıyordu; gerçeğe hizalandı: 'Entry Price'.
                     Text(AppLocale.t("pro.position.entryPrice"))
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
                     Text("$\(formattedPrice(entryPrice))")
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Text("Size")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
                     // PARA İŞARETİ (P1XSymbol.swift) — pozisyon büyüklüğü P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(sizeUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .p1xVoice(P1XSymbol.mark(formattedPrice(sizeUsd)))
@@ -226,7 +226,7 @@ struct PositionsCard: View {
                         SKIzKodu("MJEZEG9C")
                         Text("PnL")
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
 
                     HStack {
@@ -258,7 +258,7 @@ struct PositionsCard: View {
                         SKIzKodu("FK24X5TE")
                         Text("Liq. Price")
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .padding(.top, normalizeHeight(12))
 
@@ -275,7 +275,7 @@ struct PositionsCard: View {
                             SKIzKodu("LKJJH18R")
                             Text(AppLocale.t("pro.position.marginBurn"))
                                 .font(.inter(normalize(10), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.4))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                         }
                         .padding(.top, normalizeHeight(12))
 
@@ -287,12 +287,12 @@ struct PositionsCard: View {
                     } else {
                         Text("")
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .padding(.top, normalizeHeight(12))
 
                         Text("")
                             .font(.inter(normalize(11), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                 }
             }
@@ -306,7 +306,7 @@ struct PositionsCard: View {
                 } label: {
                     Text(AppLocale.t("pro.position.addTpsl"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .padding(.vertical, normalizeHeight(6))
                         .padding(.horizontal, normalizeWidth(8))
                         .background(
@@ -338,7 +338,7 @@ struct PositionsCard: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(Color.inkOnAccent)
+                .foregroundStyle(Color.rdlKart /* K6 (M1-E · E-2): mürekkep zemin → kart rolü; Pro pikseli oynar (020E14 ≠ rdlKart), gerekçeli */)
                 // Living edge — PnL%'e göre kenar rimi (kâr doktrin rengi / zarar
                 // kırmızı); +240% pozisyon KUPA gibi ışır, likidasyona yakın zarar
                 // güçlü kırmızı. Continuous, repeatForever YOK.
@@ -360,7 +360,7 @@ struct PositionsCard: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar
+        Color.rdlZemin
             .ignoresSafeArea()
 
         PositionsCard(isButtonVisible: true)
