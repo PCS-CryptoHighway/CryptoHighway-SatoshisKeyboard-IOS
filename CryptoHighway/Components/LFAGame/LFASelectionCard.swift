@@ -20,7 +20,7 @@ struct LFASelectionCard<T: Hashable>: View {
             // BAŞLIK KISMI
             Text(title)
                 .font(.inter(normalize(12), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, normalizeHeight(8))
                 .padding(.horizontal, normalizeWidth(16))
@@ -38,7 +38,7 @@ struct LFASelectionCard<T: Hashable>: View {
                             Text(titleProvider(option))
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(
-                                    selection == option ? .colorPrimary1 : .colorTextDark
+                                    selection == option ? .colorPrimary1 : Color.rdlMetin
                                 )
                             
                             Spacer()
@@ -63,7 +63,7 @@ struct LFASelectionCard<T: Hashable>: View {
                     }
                 }
             }
-            .background(Color.colorSurfaceDark.opacity(0.5))
+            .background(Color.rdlGirdi.opacity(0.5))
             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))

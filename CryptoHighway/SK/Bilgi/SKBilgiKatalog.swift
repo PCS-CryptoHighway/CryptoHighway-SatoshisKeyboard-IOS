@@ -93,6 +93,33 @@ enum SKBilgiKatalog {
 
     private static let tani: Tani = yukle()
 
+    /// Katalog HAZIR mı — bloklamayan bakış (DENETIM-M1B #49). `tani` bir
+    /// `static let`tir: ilk okuyan iş parçacığı çözümü bekler. İlk SK
+    /// karesindeki ⓘ düğmeleri bunu okur ve katalog gelene dek çizilmez;
+    /// `sayfa(_:)` çağıran (sayfa açma, kare argümanı) yine bekler.
+    @MainActor
+    final class Durum: ObservableObject {
+        static let ortak = Durum()
+        @Published fileprivate(set) var hazir = false
+        private init() {}
+    }
+
+    private static var onyuklemeBasladi = false
+
+    /// Kataloğu ARKA PLANDA çöz; bitince `Durum.ortak.hazir` yayınlanır.
+    /// Süreç başına bir kez; ikinci çağrı boş döner.
+    @MainActor
+    static func onyukle() {
+        guard !onyuklemeBasladi else { return }
+        onyuklemeBasladi = true
+        Task.detached(priority: .utility) {
+            _ = tani
+            _ = trAyna
+            _ = trKabuk
+            await MainActor.run { Durum.ortak.hazir = true }
+        }
+    }
+
     /// Sayfayı UYGULAMA dilinde verir. TR'de sıra: (1) kabuğun kendi TR'si
     /// (`icerik-tr/kabuk.icerik.tr.json`, yerli) → (2) aynalı TR — YALNIZ
     /// manifestin `aynaliTr` listesindeki, Server'da `onayli` gruplar

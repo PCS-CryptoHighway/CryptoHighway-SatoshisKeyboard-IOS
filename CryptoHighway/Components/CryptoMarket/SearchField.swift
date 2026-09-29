@@ -15,19 +15,19 @@ struct SearchField: View {
                 .resizable()
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(20), height: normalizeWidth(20))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             
             TextField(
                 "",
                 text: $searchText,
-                prompt: Text("Search...").foregroundStyle(.colorTextDark)
+                prompt: Text("Search...").foregroundStyle(Color.rdlMetin)
             )
             .font(.inter(normalize(14), weight: .regular))
-            .foregroundStyle(.colorTextDark)
+            .foregroundStyle(Color.rdlMetin)
         }
         .padding(.leading, normalizeWidth(16))
         .padding(.vertical, normalizeWidth(6))
-        .background(Color.colorSurfaceDark4)
+        .background(Color.rdlGirdi)
         .clipShape(RoundedRectangle(cornerRadius: normalize(6)))
     }
 }
@@ -41,19 +41,19 @@ struct PairSearchField: View {
                 .resizable()
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(20), height: normalizeWidth(20))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             
             TextField(
                 "",
                 text: $searchText,
-                prompt: Text("Search...").foregroundStyle(.colorTextDark.opacity(0.4))
+                prompt: Text("Search...").foregroundStyle(Color.rdlSolukIkincil)
             )
             .font(.inter(normalize(14), weight: .semibold))
-            .foregroundStyle(.colorTextDark)
+            .foregroundStyle(Color.rdlMetin)
         }
         .padding(.leading, normalizeWidth(16))
         .padding(.vertical, normalizeWidth(12))
-        .background(.colorBlack.opacity(0.2))
+        .background(Color.rdlKart)
         .applyConcentricity()
     }
 }

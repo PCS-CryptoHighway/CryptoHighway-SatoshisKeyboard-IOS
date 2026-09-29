@@ -23,6 +23,10 @@ struct CoinValue: View {
     let high24: Double
     let low24: Double
     let vol24: Double
+    /// SK: fiyat akışının durumu — rozet çifti `● LIVE · VIRTUAL $` (canlı dil
+    /// KARAR; notu §2.2). `nil` = Classic: bugünkü tek çip (metni E-0'da
+    /// "VIRTUAL $" oldu).
+    var besleme: SKBeslemeDurumu? = nil
 
     private var isPositive: Bool { change >= 0 }
     private var changeColor: Color { isPositive ? .colorPrimary1 : .colorError }
@@ -50,7 +54,7 @@ struct CoinValue: View {
 
                     Text("$")
                         .font(.inter(normalize(32), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
 
                     // Apple 3.1.5(a) — her simüle fiyat yüzeyi açıkça işaretli.
@@ -62,15 +66,21 @@ struct CoinValue: View {
                     //    ⚠ Karede 2.53:1 ölçülmüştü; 8pt'de hiçbir piksel tam
                     //      güce ulaşmadığı için KARE ÖLÇÜMÜ küçük metinde
                     //      gerçeğinden sönük çıkar. Karar TÜRETMEYE göre verildi.
-                    Text(AppLocale.t("sim.badge"))
-                        .font(.system(size: normalize(8), weight: .bold, design: .rounded))
-                        .tracking(1)
-                        .foregroundStyle(.colorTextDark.opacity(0.58))
-                        .padding(.horizontal, normalizeWidth(4))
-                        .padding(.vertical, normalizeHeight(2))
-                        .background(
-                            Capsule().fill(.colorTextDark.opacity(0.10))
-                        )
+                    if let besleme {
+                        // SK: canlılık + sanal $ (rozet rolü, 18 px — `SKCanliRozeti`).
+                        SKCanliRozeti(durum: besleme)
+                        SKSanalDolarRozeti()
+                    } else {
+                        Text(AppLocale.t("sim.badge"))
+                            .font(.system(size: normalize(8), weight: .bold, design: .rounded))
+                            .tracking(1)
+                            .foregroundStyle(Color.rdlSoluk)
+                            .padding(.horizontal, normalizeWidth(4))
+                            .padding(.vertical, normalizeHeight(2))
+                            .background(
+                                Capsule().fill(Color.rdlGirdi)
+                            )
+                    }
 
                     // KAYNAK İZİ — fiyatın kaynağı (Binance kamu verisi). Aynı
                     // kartın grafiğindeki filigranın "FROM LIVE MARKET DATA"
@@ -89,7 +99,7 @@ struct CoinValue: View {
                 // ALT SATIR — rakamlar (kullanıcı: bir alt satırda dursun). $ üstte.
                 Text(priceDigits(price))
                     .font(.inter(normalize(32), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
                     .animation(.easeInOut(duration: 0.3), value: price)
                     // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır.
@@ -128,26 +138,26 @@ struct CoinValue: View {
                     VStack(alignment: .leading) {
                         Text(AppLocale.t("24h Vol"))
                             .font(.inter(normalize(11), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                         Text(AppLocale.t("24h High"))
                             .font(.inter(normalize(11), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                         Text(AppLocale.t("24h Low"))
                             .font(.inter(normalize(11), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .padding(.trailing, normalizeWidth(8))
 
                     VStack(alignment: .trailing) {
                         Text(formatVol(vol24))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Text(formatPrice(high24))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Text(formatPrice(low24))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                 }
             }
@@ -180,7 +190,7 @@ struct CoinValue: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlZemin.ignoresSafeArea()
         CoinValue(price: 90.18, change: 2.18, changePct: 2.53, high24: 90.27, low24: 82.35, vol24: 237_000_000)
             .padding(.horizontal, 16)
     }

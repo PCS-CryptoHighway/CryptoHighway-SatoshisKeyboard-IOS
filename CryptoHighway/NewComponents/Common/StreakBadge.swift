@@ -112,7 +112,7 @@ struct StreakBadgeView: View {
                 StreakBadgeView(streak: days, size: 36, showHalo: true)
                 Text("\(days) days → T\(StreakTier.forStreak(days).rawValue)")
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
             }
         }
     }

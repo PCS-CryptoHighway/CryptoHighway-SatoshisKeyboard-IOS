@@ -78,7 +78,7 @@ struct HoloFrame<Content: View>: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(
-                        Capsule().fill(Color.colorBackgroundDark)
+                        Capsule().fill(Color.rdlZemin)
                     )
                     .overlay(
                         Capsule().stroke(accent.color.opacity(0.5), lineWidth: 0.5)

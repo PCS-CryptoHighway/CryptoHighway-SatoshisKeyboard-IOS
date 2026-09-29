@@ -73,7 +73,7 @@ struct ResetPassword: View {
                         AppLocale.t("auth.reset.body")
                     )
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.leading)
                     Spacer()
                 }

@@ -187,7 +187,7 @@ struct LineDepthRail: View {
 
             Text(AppLocale.t("identity.depth.subtitle"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.textBright.opacity(0.7))
+                .foregroundStyle(Color.rdlMetinYumusak.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
 
             if sonuc.sahiplenilen == 0 {
@@ -210,17 +210,17 @@ struct LineDepthRail: View {
             // söylememek tuzaktır.
             Text(AppLocale.t("identity.depth.fuel"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.textBright.opacity(0.6))
+                .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
             Text(AppLocale.t("identity.depth.ceiling"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.textBright.opacity(0.6))
+                .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             // GERİ ALMA — bir düğme değil, yazılı bir yokluk.
             Text(AppLocale.t("identity.depth.reset"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.textBright.opacity(0.6))
+                .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -248,7 +248,7 @@ struct LineDepthRail: View {
                     .foregroundStyle(Color.brandMuted)
                 Text(AppLocale.t("identity.depth.ceiling.wall"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                    .foregroundStyle(Color.textBright.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -260,7 +260,7 @@ struct LineDepthRail: View {
                     .foregroundStyle(renk(sonuc.ton))
                 Text(verbatim: k.cumle)
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                    .foregroundStyle(Color.textBright.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetinYumusak.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -303,7 +303,7 @@ struct LineDepthRail: View {
             // SEBEP — "boş" bir olgu; oyuncunun bilmediği MEKANİK bu satırda.
             Text(AppLocale.t("identity.depth.empty.why"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
 
             // KAPI — kuşanma ODA'da yapılır; boş durum çıkmaz olamaz.

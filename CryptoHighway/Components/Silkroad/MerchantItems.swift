@@ -178,11 +178,11 @@ struct MerchantItems: View {
 
             Text(title)
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(message)
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))

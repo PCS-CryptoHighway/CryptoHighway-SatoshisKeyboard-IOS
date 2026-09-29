@@ -35,12 +35,12 @@ struct ToastMessageView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
 
                 Text(message)
                     .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
@@ -54,7 +54,7 @@ struct ToastMessageView: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     Capsule(style: .continuous)
-                        .fill(Color.deepNavy.opacity(0.45))
+                        .fill(Color.rdlDerinlik.opacity(0.45))
                 )
                 .overlay(
                     Capsule(style: .continuous)
@@ -84,7 +84,7 @@ struct ToastMessageView: View {
 #Preview {
     ZStack {
         LinearGradient(
-            colors: [Color.deepNavy, Color.bgDeepEnd],
+            colors: [Color.rdlDerinlik, Color.rdlZemin],
             startPoint: .top,
             endPoint: .bottom
         ).ignoresSafeArea()

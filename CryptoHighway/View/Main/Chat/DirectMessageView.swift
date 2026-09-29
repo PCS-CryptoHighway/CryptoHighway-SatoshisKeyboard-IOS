@@ -205,7 +205,7 @@ struct DirectMessageView: View {
             .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalizeWidth(8))
-                    .fill(Color.colorSurfaceDark)
+                    .fill(Color.rdlGirdi)
             )
 
             // ⚠ SESSİZ KAPI OLMAZ: buton kapalıysa oyuncu NEDEN kapalı
@@ -229,7 +229,7 @@ struct DirectMessageView: View {
 
             CustomButton(
                 title: AppLocale.t("chat.action.report"),
-                bgColor: .colorSurfaceDark,
+                bgColor: .rdlGirdi,
                 textColor: .colorPrimary2,
                 action: {
                     vm.raporla(messageId: m.id, reason: AppLocale.t("chat.report.reason"))
@@ -239,7 +239,7 @@ struct DirectMessageView: View {
 
             CustomButton(
                 title: AppLocale.t("chat.action.block"),
-                bgColor: .colorSurfaceDark,
+                bgColor: .rdlGirdi,
                 textColor: Color.brandRed,
                 action: {
                     secilenMesaj = nil

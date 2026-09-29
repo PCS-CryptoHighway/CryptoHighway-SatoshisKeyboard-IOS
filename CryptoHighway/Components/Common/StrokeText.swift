@@ -12,7 +12,7 @@ struct StrokeText: View {
     var body: some View {
         Text(text)
             .font(.inter(normalize(14), weight: .regular))
-            .foregroundStyle(.colorTextDark)
+            .foregroundStyle(Color.rdlMetin)
             .padding(.vertical, normalizeHeight(8))
             .padding(.horizontal, normalizeWidth(48))
             .overlay(

@@ -129,7 +129,12 @@ struct SideMenuView: View {
                         // "aynı rol, iki gramer" bir söz değil tek koddur.
                         // Bileşen yalnız rol token'ları okur — bu dosyaya
                         // yedinci bir ham hex girmez.
-                        SKKabukAnahtari(kapanis: closeMenu)
+                        // Classic'in kendi zamanlaması (`handleAction` 0,18 sn) aynen;
+                        // anahtar kapanış bitince çalışacak işi alır (SK #50).
+                        SKKabukAnahtari(kapanis: { sonra in
+                            closeMenu()
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { sonra() }
+                        })
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(12))
 
@@ -403,7 +408,7 @@ struct SideMenuView: View {
                     // overlay'den ayırır — minimalist depth cue.
                     .background(
                         LinearGradient(
-                            colors: [Color.deepNavy, Color.bgDeepEnd],
+                            colors: TemaYonetici.ortak.etkinTema == .pro ? [Color.deepNavy, Color.bgDeepEnd] : [Color.rdlDerinlik, Color.rdlZemin],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -677,7 +682,7 @@ struct SideMenuView: View {
                     )
                     Text(AppLocale.t("menu.identity.guest.note"))
                         .font(.inter(normalize(9), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .lineLimit(2)
                 }
 
@@ -695,7 +700,7 @@ struct SideMenuView: View {
                     if activeLine == nil {
                         Text(AppLocale.t("menu.identity.tworoads"))
                             .font(.inter(normalize(9), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                 }
             }
@@ -981,7 +986,7 @@ struct MenuRowButton: View {
             HStack(spacing: normalizeWidth(12)) {
                 Image(systemName: icon)
                     .font(.system(size: normalize(14), weight: .medium))
-                    .foregroundStyle(isLocked ? accent.opacity(0.5) : Color.colorTextDark.opacity(0.55))
+                    .foregroundStyle(isLocked ? accent.opacity(0.5) : Color.rdlSoluk)
                     .frame(width: normalizeWidth(22), alignment: .center)
 
                 // ADIM-6 [12] — satır adı sözlükten geçer: kanonik adlar
@@ -989,7 +994,7 @@ struct MenuRowButton: View {
                 // betimleyici adlar TR sözlük çiftinden okunur (K3 hükmü).
                 Text(LocalizedStringKey(title))
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.42 : 0.9))
+                    .foregroundStyle(Color.rdlMetin.opacity(isLocked ? 0.42 : 0.9))
 
                 if isLocked {
                     // "SOON" korunur ama artık doktrin aksanında ayrılmış-koltuk
@@ -1106,7 +1111,7 @@ struct LargeActionButton: View {
                         .foregroundStyle(
                             isStroked && gradient != nil
                                 ? AnyShapeStyle(gradient!)
-                                : AnyShapeStyle(iconColor ?? .white)
+                                : AnyShapeStyle(iconColor ?? Color.rdlMetin)
                         )
 
                     // Görsel tur 2026-08 — çekmece EN-kanonik (ACCOUNT
@@ -1118,7 +1123,7 @@ struct LargeActionButton: View {
                         .foregroundStyle(
                             isStroked && gradient != nil
                                 ? AnyShapeStyle(gradient!)
-                                : AnyShapeStyle(textColor ?? .white)
+                                : AnyShapeStyle(textColor ?? Color.rdlMetin)
                         )
                 }
             }

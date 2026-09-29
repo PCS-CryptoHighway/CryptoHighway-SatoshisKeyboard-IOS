@@ -41,7 +41,7 @@ struct CustomSegmentedPicker: View {
     @Binding var selection: Int
     let items: [String]
     var maxWidth: CGFloat = .infinity
-    var backgroundColor: Color = .colorSurfaceDark
+    var backgroundColor: Color = Color.rdlGirdi
 
     var body: some View {
         HStack(spacing: 0) {
@@ -53,13 +53,13 @@ struct CustomSegmentedPicker: View {
                 } label: {
                     Text(LocalizedStringKey(items[i]))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .frame(maxWidth: maxWidth)
                         .padding(.vertical, normalizeHeight(4))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(2))
                                 .fill(
-                                    selection == i ? .colorSurfaceDark4 : .clear
+                                    selection == i ? Color.rdlVurgu.opacity(0.15) : Color.clear
                                 )
                         )
                 }
@@ -76,7 +76,7 @@ struct RoundedSegmentedPicker: View {
     @Binding var selection: Int
     let items: [String]
     var maxWidth: CGFloat = .infinity
-    var backgroundColor: Color = .colorBackgroundDark.opacity(0.2)
+    var backgroundColor: Color = .rdlKart
 
     @Namespace private var animation
 
@@ -98,7 +98,7 @@ struct RoundedSegmentedPicker: View {
                         .foregroundStyle(
                             selection == i
                             ? .brand
-                                : .colorTextDark.opacity(0.6)
+                                : Color.rdlMetin.opacity(0.6)
                         )
                         .frame(maxWidth: maxWidth)
                         .padding(.vertical, normalizeHeight(8))
@@ -131,7 +131,7 @@ struct RoundedSegmentedPicker: View {
 #Preview {
     @Previewable @State var selection: Int = 0
     ZStack {
-        Color.colorTabBar
+        Color.rdlDerinlik
             .ignoresSafeArea()
 
         RoundedSegmentedPicker(

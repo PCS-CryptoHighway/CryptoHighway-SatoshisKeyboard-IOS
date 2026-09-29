@@ -45,18 +45,18 @@ struct InfoCloseSheet: View {
     var action: () -> Void = { }
     var body: some View {
         ZStack{
-            Color.colorBackgroundDark
+            Color.rdlZemin
                 .ignoresSafeArea()
             
                 VStack(spacing: 0){
                     Text("Harvest Profits")
                         .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .padding(.top, normalizeHeight(32))
                     
                     Text("No profits available to harvest right now.")
                         .font(.inter(normalize(16), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .padding(.top, normalizeHeight(32))
                     
                     CustomButton(title: "Close", bgColor: .colorPrimary1, textColor: .colorBackgroundDark) {
@@ -75,7 +75,7 @@ struct InfoCloseSheet: View {
 #Preview {
     @Previewable @State var show = true
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
     }
     .sheet(isPresented: $show) {

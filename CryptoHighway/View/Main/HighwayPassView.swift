@@ -126,9 +126,9 @@ struct HighwayPassView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "flag.checkered")
                         .font(.system(size: normalize(12), weight: .bold))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                     Text(AppLocale.t("pass.title"))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .rdlYazi(.bolum)
                 }
 
@@ -177,7 +177,7 @@ struct HighwayPassView: View {
                 // rakam değil ileri bakan dil; hedef HXP korunur.
                 Text(progress.tier > 0 ? "TIER \(progress.tier)" : AppLocale.t("pass.tier.approaching"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer()
@@ -527,7 +527,7 @@ struct HighwayPassView: View {
         return ZStack {
             Circle()
                 .fill(isHere ? accent.opacity(0.92)
-                             : (reached ? accent.opacity(0.16) : Color.colorSurfaceDark.opacity(0.5)))
+                             : (reached ? accent.opacity(0.16) : Color.rdlGirdi.opacity(0.5)))
                 .overlay(Circle().strokeBorder(accent.opacity(reached ? 0.7 : 0.25),
                                                lineWidth: isInterchange ? 1.4 : 0.8))
                 .overlay {
@@ -545,11 +545,11 @@ struct HighwayPassView: View {
             if isFinish {
                 Image(systemName: "flag.checkered")
                     .font(.system(size: normalize(13), weight: .bold))
-                    .foregroundStyle(isHere ? Color.colorTabBar : accent)
+                    .foregroundStyle(isHere ? Color.inkOnGold : accent)
             } else {
                 Text("\(tier)")
                     .font(.system(size: normalize(isInterchange ? 12 : 10), weight: .black, design: .monospaced))
-                    .foregroundStyle(isHere ? Color.colorTabBar : accent)
+                    .foregroundStyle(isHere ? Color.inkOnGold : accent)
             }
         }
     }
@@ -657,7 +657,7 @@ struct HighwayPassView: View {
     private func nodeBackground(accent: Color, state: NodeState) -> some View {
         let claimable = state == .claimable
         RoundedRectangle(cornerRadius: normalize(12))
-            .fill(claimable ? accent.opacity(0.14) : Color.deepNavy.opacity(0.42))
+            .fill(claimable ? accent.opacity(0.14) : Color.rdlKart)
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .strokeBorder(accent.opacity(claimable ? 0.75 : 0.28), lineWidth: claimable ? 1.2 : 0.8)
@@ -757,13 +757,13 @@ struct HighwayPassView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: normalize(10), weight: .bold))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                     // Görsel tur 2026-08 (tur 3) — mono eyebrow'lar EN-kanonik
                     // ("HIGHWAY PASS" ile aynı konvansiyon); TR cihazda "HXP KAZAN"
                     // basıp eyebrow dilini bölüyordu → verbatim EN. Satır İÇERİKLERİ
                     // (Günlük giriş vb.) lokalize kalır.
                     Text(AppLocale.t("pass.earnHxp"))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .rdlYazi(.bolum)
                     Spacer()
                     // 2× ROZETİ — sunucu bayrağı. `xp` değerleri zaten 2×
@@ -783,7 +783,7 @@ struct HighwayPassView: View {
                         HStack(spacing: normalizeWidth(8)) {
                             Image(systemName: source.icon)
                                 .font(.system(size: normalize(12), weight: .semibold))
-                                .foregroundStyle(Color.brandGold.opacity(source.kota.dolu ? 0.35 : 0.8))
+                                .foregroundStyle(Color.rdlAltinMetin.opacity(source.kota.dolu ? 0.35 : 0.8))
                                 .frame(width: normalize(18))
                             Text(source.name)
                                 .font(.inter(normalize(11), weight: .medium))
@@ -830,7 +830,7 @@ struct HighwayPassView: View {
                 }
             }
             .padding(normalize(12))
-            .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.deepNavy.opacity(0.42))
+            .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.rdlKart)
             .padding(.horizontal, normalizeWidth(16))
         }
     }
@@ -895,7 +895,7 @@ struct HighwayPassView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(normalize(12))
-            .cardStyle(cornerRadius: 12, accent: accent, fill: Color.deepNavy.opacity(0.42))
+            .cardStyle(cornerRadius: 12, accent: accent, fill: Color.rdlKart)
             .padding(.horizontal, normalizeWidth(16))
         }
     }
@@ -1119,7 +1119,7 @@ private struct HeroXPBar: View {
             let h = normalizeHeight(6)
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color.colorSurfaceDark)
+                    .fill(Color.rdlGirdi)
                     .frame(height: h)
 
                 Capsule()

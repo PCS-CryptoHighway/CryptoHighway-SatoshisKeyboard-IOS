@@ -43,7 +43,7 @@ struct CustomSheetView: View {
     
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
             VStack{
                 HStack{
@@ -56,7 +56,7 @@ struct CustomSheetView: View {
                             .resizable()
                             .renderingMode(.template)
                             .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                     }
                 }
                 .padding(.bottom, normalizeHeight(16))
@@ -66,12 +66,12 @@ struct CustomSheetView: View {
                 
                 Text(LocalizedStringKey(firstText))
                     .font(.inter(normalize(20), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(40))
                 
                 Text(LocalizedStringKey(secondText))
                     .font(.inter(normalize(20), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(40))
                     .multilineTextAlignment(.center)
                 

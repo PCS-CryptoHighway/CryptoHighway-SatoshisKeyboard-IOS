@@ -82,7 +82,7 @@ struct SubscriptionCompareStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("purchase.subs.compare"))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.bolum)
 
             VStack(spacing: 0) {
@@ -103,7 +103,7 @@ struct SubscriptionCompareStrip: View {
                     HStack(spacing: 0) {
                         Text(row.label)
                             .font(.inter(normalize(10), weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.65))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.65))
                             .frame(width: normalizeWidth(86), alignment: .leading)
 
                         ForEach(Array(row.values.enumerated()), id: \.offset) { col, value in
@@ -112,7 +112,7 @@ struct SubscriptionCompareStrip: View {
                                 .foregroundStyle(
                                     row.highlightLast && col == 3
                                         ? Self.tierColors[3]
-                                        : .white.opacity(0.85)
+                                        : Color.rdlMetin.opacity(0.85)
                                 )
                                 .frame(maxWidth: .infinity)
                         }

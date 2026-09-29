@@ -47,7 +47,7 @@
 #   bir üyesi; yalnız onu değiştirmek tutarsızlığı AZALTMAZ, ARTIRIR
 #   (ücretsiz Gold altınsız, satın alınan Gold altınlı kalır).
 
-TANIM|Extensions&Enums/Color.swift|Color|0,0,2|token'ın kendi bildirimi (`static let brandGold`); ölçülen tanım, tüketici değil.
+TANIM|Extensions&Enums/Color.swift|Color|0,0,4|token'ın kendi bildirimi (`static let brandGold`) + M1-E E1-7 `rdlAltinMetin` rolünün tanımı (altının METİN rolü: koyu temada brandGold, açık temada palet.amber); ölçülen tanım, tüketici değil.
 
 # ── KAZANILDI — yasanın örnek uygulamaları ──────────────────────────────────
 KAZANILDI|NewComponents/Activity/CharacterHeroCard.swift|CharacterHeroCard|4,8,2|`isEarned ? Color.brandGold : accent` — altın DOĞRUDAN kazanım bayrağına kapılı; yasanın kanonik uygulaması.

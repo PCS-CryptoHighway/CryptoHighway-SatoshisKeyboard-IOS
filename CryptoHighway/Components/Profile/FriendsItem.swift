@@ -19,7 +19,7 @@ struct FriendsItem: View {
 
             Text("@\(username.replacingOccurrences(of: "@", with: ""))")
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
         }
         .padding(.leading, normalizeWidth(24))

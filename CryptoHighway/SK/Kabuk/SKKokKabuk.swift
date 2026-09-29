@@ -111,6 +111,11 @@ struct SKKokKabuk: View {
             .environment(\.skSekmeSec, { secim.wrappedValue = $0 })
             .environment(\.skCekmeceAc, { cekmeceAcik = true })
             .environment(\.skBilgiAc, { bilgiIstegi = $0 })
+            // Üst çubuk köprüsü TEK yerde (DENETIM-M1B #47, M1-E · E-2): beş
+            // dünyanın çubuğu + itilen ekranların çubukları aynı depoyu okur;
+            // ViewModel'leri okuyan köprü kökte bir kez takılır. Tekrar basış
+            // sayacı beş dünyanın toplamı — her basış tek tazeleme doğurur.
+            .modifier(SKUstBarKoprusu(tekrarBasis: tekrarBasis.values.reduce(0, +)))
 
             SKCekmece(acik: $cekmeceAcik)
             SKBilgiSayfasi(istek: $bilgiIstegi)
@@ -144,6 +149,12 @@ struct SKKokKabuk: View {
         // görünmeyen yığına giderdi. Kökün kendi yazdığı değer aynı dünyaya
         // döner, yani döngü yok.
         .onChange(of: router.selectedBottomTab) { _, yeni in disaridanSekme(yeni) }
+        // SK kanalından dünya isteği (router SK dalı → Signal dünyası, M1-E · E-2).
+        .onChange(of: durum.dunyaIstegi) { _, d in
+            guard let d else { return }
+            secim.wrappedValue = d
+            durum.dunyaIstegiAlindi()
+        }
         // #45 · #46 — fiyat sürücüsü ve ambiyans görünen dünyayı izler.
         .onChange(of: dunya) { _, _ in dunyaYanEtkileri() }
         // Train pili (Dōjō ↔ Lessons) ambiyansı değiştirir. PROPERTY okunur
@@ -157,6 +168,9 @@ struct SKKokKabuk: View {
             PriceTickService.shared.setProTabVisible(false)
         }
         .onAppear {
+            // ⓘ kataloğu ARKA PLANDA (DENETIM-M1B #49): ilk SK karesi 36 JSON'u
+            // ana iş parçacığında çözmesin; ⓘ düğmeleri katalog hazır olunca belirir.
+            SKBilgiKatalog.onyukle()
             router.activeTab = dunya.yigin
             router.selectedBottomTab = dunya.yigin
             dunyaYanEtkileri()
@@ -252,6 +266,7 @@ struct SKKokKabuk: View {
         let pil = durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)
         if let cip = SKRayKoku.cip(yol, dunya: dunya, pilDegeri: pil) {
             durum.cipSec(dunya, cip.ad)
+            SKRayKoku.secildi(yol, router: router)
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + SKKokKabuk.yolGecikmesi) {
@@ -594,10 +609,16 @@ private struct SKDunyaSekmesi: View {
             // Kökte ya dünyanın kendi kökü ya da dünya İÇİNDE açılan ray çipi
             // (M3 · I4-A `SKRayKoku`); ray seçili çipi gösterir.
             SKRayKoku.icerik(dunya: dunya, pilDegeri: pilDegeri, cip: durum.rayCipi[dunya])
-                .skRotaHedefleri(router: router)
+                .skRotaHedefleri(router: router, dunya: dunya)
                 .enableFullSwipeBack()
-                .skKabugu(dunya, etkinCip: durum.rayCipi[dunya] ?? dunya.ray(pilDegeri).first?.ad)
+                // Pro'nun kendi kökü (`CryptoView`) çubuğu içeriğinde çizer (#9);
+                // dünya içinde açılan çipler ve öteki dünyalar inset'te.
+                .skKabugu(dunya, etkinCip: durum.rayCipi[dunya] ?? dunya.ray(pilDegeri).first?.ad,
+                          cubukIcerikte: dunya == .pro && durum.rayCipi[.pro] == nil)
         }
+        // Alt kapsül YIĞININ inset'i — kök ve itilen ekranlar aynı payı alır,
+        // geçiş karesinde tek cam (M1-E · E-2; gezinme "push/pop tek kapsül").
+        .modifier(SKAltKapsul())
         .environment(\.skTekrarBasis, tekrar)
         .environment(\.skTepeye, tepe)
         // Sistem sekme çubuğu SK'de çizilmez — kapsül `SKAltKapsul`

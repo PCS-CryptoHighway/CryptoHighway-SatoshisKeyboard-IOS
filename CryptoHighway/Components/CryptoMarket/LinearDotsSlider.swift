@@ -97,7 +97,7 @@ struct LinearDotsSlider: View {
                     if !showBubbleOnlyWhileDragging || isDraggingState {
                         ValueBubble(
                             text: valueLabel(value),
-                            bgColor: .colorSurfaceDark4,
+                            bgColor: .rdlGirdi,
                             textColor: .colorTextDark
                         )
                         .frame(width: bubbleW, height: bubbleH)

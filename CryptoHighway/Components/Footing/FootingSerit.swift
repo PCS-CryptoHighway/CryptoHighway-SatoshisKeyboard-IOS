@@ -243,7 +243,7 @@ struct FootingSerit: View {
                 // Oyuncunun kendi yazdığı ad — çevrilmez, olduğu gibi basılır.
                 Text(verbatim: footing.name)
                     .rdlYazi(.bolum)
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .lineLimit(1)
                 if plan.missingCount > 0 {
                     Text(FootingMetin.t("footing.piece.missing"))
@@ -280,7 +280,7 @@ struct FootingSerit: View {
                 } label: {
                     Text(FootingMetin.t("footing.carry"))
                         .rdlYazi(.eylem)
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .padding(.horizontal, normalizeWidth(8))
                         .frame(minHeight: 44)
                 }
@@ -304,7 +304,7 @@ struct FootingSerit: View {
                     .foregroundStyle(Color.brandMuted)
                 Text(FootingMetin.t("footing.empty.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     HapticManager.fire(.soft)

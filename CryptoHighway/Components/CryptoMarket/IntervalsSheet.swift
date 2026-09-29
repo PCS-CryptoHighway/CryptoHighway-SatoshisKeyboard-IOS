@@ -28,13 +28,13 @@ struct IntervalsSheet: View {
 //    var goToIntervals: () -> Void = {}
     var body: some View {
         ZStack{
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
             
             VStack{
                 Text("Intervals")
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(24))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 
@@ -43,12 +43,12 @@ struct IntervalsSheet: View {
                         let isSelected = selected.contains(time)
                         Text(time)
                             .font(.inter(normalize(16), weight: .regular))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .frame(minWidth: normalizeWidth(72), minHeight: normalizeWidth(40))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(8))
                                     .stroke(lineWidth: normalize(1))
-                                    .foregroundStyle(isSelected ? .colorPrimary2 : .colorTextDark)
+                                    .foregroundStyle(isSelected ? .colorPrimary2 : Color.rdlMetin)
                             )
                             .onTapGesture {
                                 hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
@@ -67,7 +67,7 @@ struct IntervalsSheet: View {
                 Rectangle()
                     .frame(height: normalizeHeight(1))
                     .frame(maxWidth: .infinity)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, -normalizeWidth(30))
                     .padding(.top, normalizeHeight(32))
                 
@@ -103,7 +103,7 @@ struct IntervalsSheet: View {
     @Previewable @State var show = true
     @Previewable @State var selected: Set<String> = []
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
     }
     .sheet(isPresented: $show) {

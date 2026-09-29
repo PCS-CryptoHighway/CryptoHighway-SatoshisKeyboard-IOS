@@ -38,7 +38,7 @@ struct EmptyListView: View {
                     .foregroundStyle(
                         isError
                             ? Color.colorError.opacity(0.9)
-                            : (worn?.accent.opacity(0.9) ?? Color.colorTextDark)
+                            : (worn?.accent.opacity(0.9) ?? Color.rdlMetin)
                     )
                     .frame(
                         width: normalizeWidth(16),
@@ -47,12 +47,12 @@ struct EmptyListView: View {
 
                 Text(title)
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             Text(subtitle)
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
 

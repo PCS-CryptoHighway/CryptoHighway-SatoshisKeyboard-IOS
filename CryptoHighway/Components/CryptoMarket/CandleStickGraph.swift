@@ -75,7 +75,7 @@ struct PriceLineChart: View {
             // placeholder'ı asla gösterilmiyordu. Niyet boş veri durumu: items.isEmpty.
             if items.isEmpty {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.colorBackgroundDark.opacity(0.6))
+                    .fill(Color.rdlKart)
                     .frame(
                         width: normalizeWidth(360),
                         height: normalizeHeight(260)
@@ -122,10 +122,10 @@ struct PriceLineChart: View {
                 .chartXAxis {
                     AxisMarks(values: ticks) { v in
                         AxisGridLine()
-                        AxisTick().foregroundStyle(Color.colorTextDark)
+                        AxisTick().foregroundStyle(Color.rdlMetin)
                         if let d: Date = v.as(Date.self) {
                             AxisValueLabel { Text(d, format: xLabelFormat) }
-                                .foregroundStyle(Color.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                     }
                 }
@@ -135,11 +135,11 @@ struct PriceLineChart: View {
                         values: .automatic
                     ) { v in
                         AxisGridLine()
-                        AxisTick().foregroundStyle(Color.colorTextDark)
+                        AxisTick().foregroundStyle(Color.rdlMetin)
                         if let val: Double = v.as(Double.self) {
                             AxisValueLabel { Text(formattedPrice(val))
                             }
-                                .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .font(.caption2)
                         }
                     }
@@ -226,19 +226,19 @@ private func currentPriceIndicator(
     // 1. Yatay Kesikli Çizgi
     RuleMark(y: .value("Current Price", item.close))
         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+        .foregroundStyle(Color.rdlSoluk)
         
         .annotation(position: .trailing, alignment: .leading) {
             LivePriceText(
                 symbol: symbol,
                 font: .caption2.bold(),
-                forcedColor: .colorTextDark
+                forcedColor: Color.rdlMetin
             )
             .padding(.horizontal, 4)
             .padding(.vertical, 2)
             .background(
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.colorSurfaceDark2)
+                    .fill(Color.rdlGirdi)
             )
         }
 
@@ -247,7 +247,7 @@ private func currentPriceIndicator(
         y: .value("Close", item.close)
     )
     .symbolSize(8)
-    .foregroundStyle(Color.colorTextDark.opacity(0.5 ))
+    .foregroundStyle(Color.rdlMetin.opacity(0.5 ))
 }
 
 @ChartContentBuilder
@@ -301,7 +301,7 @@ private func inspectContent(
 
         RuleMark(x: .value("Time", h.day))
             .lineStyle(.init(lineWidth: 1, dash: [2, 2]))
-            .foregroundStyle(Color.colorTextDark.opacity(0.5))
+            .foregroundStyle(Color.rdlSoluk)
 
         PointMark(
             x: .value("Time", h.day),
@@ -323,7 +323,7 @@ private func inspectContent(
             .padding(6)
             .background(
                 RoundedRectangle(cornerRadius: 6).foregroundStyle(
-                    .colorTextMutedDark2
+                    Color.rdlSolukIkincil
                 )
             )
         }

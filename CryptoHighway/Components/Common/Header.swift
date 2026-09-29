@@ -17,7 +17,7 @@ struct Header: View {
             HStack {
                 Text(LocalizedStringKey(pageName))
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .onTapGesture {
                         // Çekmece açılışı her ekranda yaşanır; sessiz
                         // olması hatayı EN ÇOK tekrarlanan yere koyar.

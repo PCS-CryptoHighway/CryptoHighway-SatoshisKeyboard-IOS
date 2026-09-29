@@ -114,7 +114,7 @@ struct SelectPairSheet: View {
                         LazyVStack(spacing: normalizeHeight(16)) {
                             ForEach(0..<6, id: \.self) { _ in
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(.colorBlack.opacity(0.2))
+                                    .fill(Color.rdlKart)
                                     .frame(height: normalize(56))
                                     .shimmering()
                             }
@@ -150,7 +150,7 @@ struct SelectPairSheet: View {
                                         } label: {
                                             Text(AppLocale.t("pair.owned.buyFirst"))
                                                 .font(.inter(13, weight: .black))
-                                                .foregroundStyle(.colorTabBar)
+                                                .foregroundStyle(Color.rdlVurguUstu)
                                                 .padding(.horizontal, normalizeWidth(20))
                                                 .padding(.vertical, normalizeHeight(8))
                                                 .background(Capsule().fill(Color.brandCyan))
@@ -179,7 +179,7 @@ struct SelectPairSheet: View {
                                         } label: {
                                             Text("Try Again")
                                                 .font(.inter(13, weight: .bold))
-                                                .foregroundStyle(.colorTabBar)
+                                                .foregroundStyle(Color.rdlVurguUstu)
                                                 .padding(.horizontal, normalizeWidth(20))
                                                 .padding(.vertical, normalizeHeight(8))
                                                 .background(
@@ -283,7 +283,7 @@ struct ShowcaseHeroCard: View {
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.deepNavy)
+                .fill(Color.rdlDerinlik)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(0.35), lineWidth: 1)

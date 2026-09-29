@@ -91,7 +91,7 @@ struct RewardsView: View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "gift")
                 .font(.system(size: normalize(40)))
-                .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(AppLocale.t("rewards.empty.title"))
                 .font(.inter(normalize(16), weight: .bold))
@@ -242,7 +242,7 @@ struct RewardsView: View {
     private func infoChip(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(label)
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(13), weight: .black, design: .monospaced))

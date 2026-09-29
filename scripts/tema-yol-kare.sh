@@ -5,6 +5,11 @@
 #
 #   bash scripts/tema-yol-kare.sh karne/m1e/e1/once fightArena streakHub
 #   CHW_SIM=<udid> CHW_TEMALAR="pro simple" bash scripts/tema-yol-kare.sh /tmp/x market
+#   CHW_EK="-sk_dunya pro" bash scripts/tema-yol-kare.sh karne/x activity   # dünya İÇİNDE (M1-E · E-2)
+#
+# CHW_EK: SK karelerine eklenen ham argümanlar (ör. `-sk_dunya pro -sk_pil
+# train:lessons`). `-sk_yol` açık dünyanın rayında dünya içinde açılan bir
+# çipse kare o yoldan (üst çubuk + ray yerinde, çip seçili); değilse itilir.
 #
 # NE İŞE YARAR: `kabuk-kare.sh` beş dünyanın KÖKÜNÜ çeker; M1-E tema kapısı
 # ise 64 CH ekranının HER BİRİNİ üç temada (Pro · Simple · Focus) ve Classic
@@ -72,7 +77,8 @@ kare() {  # kare <dosya-adı> <ek argümanlar...>
 
 for YOL in "$@"; do
   for T in $TEMALAR; do
-    kare "$YOL-$T" -sk_kabuk sk -sk_tema "$T" -sk_yol "$YOL"
+    # shellcheck disable=SC2086
+    kare "$YOL-$T" -sk_kabuk sk -sk_tema "$T" ${CHW_EK:-} -sk_yol "$YOL"
   done
   R=$(classic_rota "$YOL")
   if [ -n "$R" ]; then

@@ -59,7 +59,7 @@ struct MineRiftSecondPage: View {
                         .resizable()
                         .renderingMode(.template)
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 
                 Spacer()
@@ -88,7 +88,7 @@ struct MineRiftSecondPage: View {
                     
                     Image(selectedAvatarImageName ?? (avatarColored ? "circlecolored" : "circle"))
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                        .foregroundStyle(.colorSurfaceDark3)
+                        .foregroundStyle(Color.rdlGirdi)
                         .padding(.top, normalizeHeight(24))
                         .onTapGesture {
                             toggleCircleExclusive()
@@ -113,7 +113,7 @@ struct MineRiftSecondPage: View {
                         Image("CaretDownFill")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.colorSurfaceDark)
+                            .foregroundStyle(Color.rdlGirdi)
                             .frame(width: normalizeWidth(30), height: normalizeHeight(30))
                     }
                     
@@ -123,7 +123,7 @@ struct MineRiftSecondPage: View {
                         Image("CaretDownFill")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.colorSurfaceDark)
+                            .foregroundStyle(Color.rdlGirdi)
                             .frame(width: normalizeWidth(30), height: normalizeHeight(30))
                     }
                     

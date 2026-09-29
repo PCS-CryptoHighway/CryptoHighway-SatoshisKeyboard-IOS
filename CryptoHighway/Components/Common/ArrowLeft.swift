@@ -44,7 +44,7 @@ struct ArrowLeft: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
             Spacer()
         }

@@ -212,7 +212,7 @@ struct LiveEventCalendarView: View {
             .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(0.55))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(0.3), lineWidth: 1)

@@ -131,7 +131,7 @@ struct PriceSheet: View {
             .background(
                 ZStack {
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .foregroundStyle(.colorBlack.opacity(0.2))
+                        .foregroundStyle(Color.rdlKart)
                     RoundedRectangle(cornerRadius: normalize(16))
                         .stroke(.brandTunes500, lineWidth: 1)
 
@@ -196,7 +196,7 @@ struct PriceSheet: View {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(8))
@@ -256,7 +256,7 @@ struct PriceSheet: View {
             .padding(normalize(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
             .padding(.top, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(16))

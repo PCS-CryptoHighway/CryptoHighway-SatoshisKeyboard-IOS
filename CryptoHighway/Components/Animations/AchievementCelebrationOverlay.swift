@@ -432,10 +432,10 @@ private struct AchievementCelebrationOverlay: View {
                             .rdlYazi(.bolum)
                         Text(payload.title)
                             .font(.inter(normalize(24), weight: .black))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.rdlMetin)
                         Text(payload.description)
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.7))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, normalizeWidth(40))
@@ -471,7 +471,7 @@ private struct AchievementCelebrationOverlay: View {
                     .padding(.vertical, normalizeHeight(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
-                            .fill(Color.deepNavy)
+                            .fill(Color.rdlDerinlik)
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(16))
                                     .stroke(
@@ -524,7 +524,7 @@ private struct AchievementCelebrationOverlay: View {
                             // buton zemini yalnız `stroke` taşıyordu, DOLGU YOK.
                             // Kapsül aynı, ölçü aynı, yalnız opak zemin eklendi.
                             Capsule()
-                                .fill(Color.deepNavy)
+                                .fill(Color.rdlDerinlik)
                                 .overlay(
                                     Capsule()
                                         .stroke(Color(hex: payload.categoryColor).opacity(0.6), lineWidth: 1)

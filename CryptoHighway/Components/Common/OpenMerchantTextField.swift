@@ -14,17 +14,17 @@ struct OpenMerchantTextField: View {
         HStack{
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             
             Spacer()
             
             TextField("", text: $text)
                 .frame(width: normalizeWidth(145), height: normalizeHeight(40))
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.horizontal, normalizeWidth(8))
                 .background(
-                    Color.colorSurfaceDark3
+                    Color.rdlGirdi
                 )
                 .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
                 .keyboardType(.numberPad)

@@ -77,11 +77,11 @@ struct CaravanBuyCard: View {
                             width: normalizeWidth(54),
                             height: normalizeHeight(36)
                         )
-                        .foregroundStyle(.colorBackgroundDark)
+                        .foregroundStyle(Color.rdlGirdi)
 
                     Text(amount)
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
             }
         )

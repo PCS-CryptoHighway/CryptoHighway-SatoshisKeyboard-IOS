@@ -101,11 +101,11 @@ struct HighWaterHall: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(ParallelLanesMetin.t("highwater.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(ParallelLanesMetin.t("highwater.subtitle"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -129,12 +129,12 @@ struct HighWaterHall: View {
 
                 Text(okumaCumlesi(okuma))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(ParallelLanesMetin.t("highwater.measure.\(olcu.key).desc"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.42))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -185,7 +185,7 @@ struct HighWaterHall: View {
     private var ikizNotu: some View {
         Text(ParallelLanesMetin.t("highwater.twin"))
             .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(.colorTextMutedDark2)
+            .foregroundStyle(Color.rdlSolukIkincil)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -199,12 +199,12 @@ struct HighWaterHall: View {
             // çözücü EN yedeğe düşer.
             Text(ParallelLanesMetin.t("highwater.mantra"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.brandGold.opacity(0.85))
+                .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(ParallelLanesMetin.t("highwater.mantra.earnedby"))
                 .rdlYazi(.mantra)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
         .padding(.top, normalizeHeight(2))
     }
@@ -227,7 +227,7 @@ struct HighWaterHall: View {
             // şey OLMADIĞI aynı cümlede yazılı.
             Text(ParallelLanesMetin.t("highwater.empty"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             // KAPI — oynamanın yapıldığı yer. Boş durum çıkmaz olamaz.

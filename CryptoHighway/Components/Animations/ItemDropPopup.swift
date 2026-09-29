@@ -207,17 +207,17 @@ struct ItemDropPopup: View {
                     }
                     Text(itemName)
                         .font(.inter(normalize(12), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                     Text(AppLocale.t("celebrate.drop.earned"))
                         .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     Capsule(style: .continuous)
                         .fill(.ultraThinMaterial)
-                        .overlay(Capsule().fill(Color.deepNavy.opacity(0.55)))
+                        .overlay(Capsule().fill(Color.rdlDerinlik.opacity(0.55)))
                         .overlay(
                             Capsule()
                                 .strokeBorder(Color.brandAmber.opacity(0.2), lineWidth: 0.5)
@@ -358,7 +358,7 @@ struct ItemDropPopup: View {
                 if textOpacity > 0 {
                     Text(itemName)
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .opacity(textOpacity)
@@ -433,7 +433,7 @@ struct ItemDropPopup: View {
                         }
                     }
                         .rdlYazi(.eylem)
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .opacity(textOpacity)
 
                 }
@@ -442,7 +442,7 @@ struct ItemDropPopup: View {
             .padding(.horizontal, normalizeWidth(32))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy)
+                    .fill(Color.rdlDerinlik)
                     .overlay(
                         // Frame-mog: tier-color vertical gradient stroke,
                         // saat yönünde çizilir. Eski düz hairline opacity

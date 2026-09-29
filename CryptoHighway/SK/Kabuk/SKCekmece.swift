@@ -59,7 +59,7 @@ struct SKCekmece: View {
                 //   liste YENİDEN kurulurdu. Artık kareyi yalnız bu dış
                 //   sarmalayıcının `offset`i okur; gövde kendi yayıncıları
                 //   (router · durum · üst bar deposu) değişince yenilenir.
-                SKCekmeceGovdesi(kapat: kapat)
+                SKCekmeceGovdesi(kapat: kapatVeSonra)
                     .equatable()
                     .frame(width: genislik)
                     .background(Color.rdlZemin.ignoresSafeArea())
@@ -79,10 +79,20 @@ struct SKCekmece: View {
 
     // ── Davranış ─────────────────────────────────────────────────────────
 
-    private func kapat() {
-        withAnimation(RDLMotion.honest(RDLMotion.panel)) {
+    private func kapat() { kapat(sonra: nil) }
+    /// Gövdeye verilen biçim (`SKCekmeceGovdesi.kapat`).
+    private var kapatVeSonra: ((() -> Void)?) -> Void { { kapat(sonra: $0) } }
+
+    /// Kapanış animasyonu BİTİNCE `sonra` (DENETIM-M1B #50): eski hâl
+    /// 0,18 sn'lik bir `asyncAfter` tahminiydi; hareket kanon yaydan
+    /// (`RDLMotion.panel`) gelir ve süresi ayarla değişir — tamamlanma
+    /// animasyonun kendisinden okunur, saatten değil.
+    private func kapat(sonra: (() -> Void)?) {
+        withAnimation(RDLMotion.honest(RDLMotion.panel), completionCriteria: .removed) {
             acik = false
             kaydirma = 0
+        } completion: {
+            sonra?()
         }
     }
 
@@ -110,7 +120,8 @@ struct SKCekmece: View {
 /// örneği de doğru yere yazar. Gövdeyi yenileyen şey kendi gözlediği
 /// yayıncılardır (router · durum · üst bar deposu), ebeveynin karesi değil.
 private struct SKCekmeceGovdesi: View, Equatable {
-    let kapat: () -> Void
+    /// Kapat; verilen iş kapanış animasyonu BİTİNCE koşar (#50).
+    let kapat: ((() -> Void)?) -> Void
 
     @EnvironmentObject private var router: MainFlowRouter
     /// Tur tekrarı için (orkestra 2026-09-26): `start(_:)` çağrılır, gözlenmez
@@ -177,7 +188,7 @@ private struct SKCekmeceGovdesi: View, Equatable {
     ///   Classic'in çekmecesinde de aynı yerde — aynı rol, iki gramer.
     private var kabukAnahtari: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SKKabukAnahtari(kapanis: kapat)
+            SKKabukAnahtari(kapanis: { sonra in kapat(sonra) })
             Rectangle()
                 .fill(Color.rdlCizgi)
                 .frame(height: 1)
@@ -226,7 +237,7 @@ private struct SKCekmeceGovdesi: View, Equatable {
     private func turSatiri(dunya: SKDunya, ekran: CoachmarkScreen) -> some View {
         Button {
             hapticFeedback(style: .light)
-            kapat()
+            kapat(nil)
             if dunya == .train { durum.sec(.train, "dojo") }
             router.selectedBottomTab = dunya.yigin
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -308,11 +319,9 @@ private struct SKCekmeceGovdesi: View, Equatable {
 
     private func git(_ hedef: SKCipHedefi) {
         guard case .yol(let yol) = hedef else { return }
-        // Önce kapan, sonra yürü — `SideMenuView.handleAction`ın zamanlaması.
-        kapat()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            yol.yurut(router)
-        }
+        // Önce kapan, sonra yürü — `SideMenuView.handleAction`ın sırası;
+        // zamanlama animasyonun tamamlanmasından (#50).
+        kapat({ yol.yurut(router) })
     }
 
 }

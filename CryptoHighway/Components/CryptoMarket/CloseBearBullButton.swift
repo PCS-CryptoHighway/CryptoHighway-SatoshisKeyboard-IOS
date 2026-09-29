@@ -18,7 +18,7 @@ struct CloseBearBullButton: View {
         } label: {
             Text(LocalizedStringKey(text))
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
     }

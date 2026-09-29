@@ -165,8 +165,8 @@ struct TerminalNumpad: View {
     }
 
     private func textColor(for str: String) -> Color {
-        if str == "," { return .colorTextDark }
-        return isActionBtn(str) ? .brand: .colorTextDark
+        if str == "," { return .rdlMetin }
+        return isActionBtn(str) ? .brand: .rdlMetin
     }
 
     private func getBackgroundColor(for item: KeypadItem) -> Color {
@@ -297,7 +297,7 @@ struct TerminalNumpad: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar
+        Color.rdlZemin
             .ignoresSafeArea()
         VStack {
             NewActionButton(name: "Test")

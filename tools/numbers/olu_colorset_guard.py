@@ -57,7 +57,9 @@ def main() -> int:
             continue
         cc = camel(c)
         n = len(re.findall(r'Color\(\s*"%s"\s*\)' % re.escape(c), metin))
-        n += len(re.findall(r'(?<![A-Za-z0-9_])\.%s\b' % re.escape(cc), metin))
+        # `Color.colorX` (açık tip) de bir anmadır — M1-E E1-8'de ölçüldü: yalnız
+        # örtük `.colorX` sayılıyordu, `Color.colorSurfaceDark3` görünmüyordu.
+        n += len(re.findall(r'(?<![A-Za-z0-9_])(?:Color)?\.%s\b' % re.escape(cc), metin))
         if n:
             anilan += 1
         else:

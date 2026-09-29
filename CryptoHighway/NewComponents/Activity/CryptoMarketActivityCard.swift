@@ -73,6 +73,8 @@ struct CryptoMarketActivityCard: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Market Ops anlatısı ⓘ'de (Server `ch.activity.market`, iki katman §4).
+            SKBilgiDugmesi(kimlik: "ch.activity.market")
 
             Spacer(minLength: 0)
 

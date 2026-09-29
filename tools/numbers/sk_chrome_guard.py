@@ -165,8 +165,14 @@ def main() -> int:
                 hata.append(f"Y3 kapsül `kucul` ile `{yasak}` bağlanmış — küçülür, gizlenmez")
     if ".toolbar(.hidden, for: .tabBar)" not in kok:
         hata.append("Y3 sistem sekme çubuğu SK yığınında gizli değil")
-    if kabuk.count(".modifier(SKAltKapsul())") < 2:
-        hata.append("Y3 `SKAltKapsul` hem dünya kökünde hem itilen ekranlarda değil")
+    # Kapsül YIĞININ inset'i (M1-E · E-2, gezinme "push/pop tek kapsül"):
+    # `SKDunyaSekmesi` NavigationStack'e bir kez takar; kök ve itilen ekran
+    # ayrı kapsül taşımaz (geçişte tek cam).
+    if kok.count(".modifier(SKAltKapsul())") != 1 or ".modifier(SKAltKapsul())" in kabuk:
+        hata.append("Y3 `SKAltKapsul` yığında tek yerde (NavigationStack) değil")
+    if ".modifier(SKItilenKabuk(dunya: dunya))" not in kabuk \
+            or ".environment(\\.skKabukIcinde, true)" not in govde(kabuk, "SKItilenKabuk"):
+        hata.append("Y3 itilen ekran SK chrome'unu giymiyor (`SKItilenKabuk` + `skKabukIcinde`)")
 
     # Y4
     if ".preferredColorScheme(TemaYonetici.ortak.tema.renkSemasi)" not in kok:

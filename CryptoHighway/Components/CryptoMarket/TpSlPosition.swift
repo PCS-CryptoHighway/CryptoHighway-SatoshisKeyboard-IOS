@@ -155,7 +155,7 @@ struct TpSlPosition: View {
     private func hint(_ text: String, warning: Bool = false) -> some View {
         Text(text)
             .font(.inter(normalize(9), weight: .regular))
-            .foregroundStyle(warning ? Color.colorError : .colorTextMutedDark2)
+            .foregroundStyle(warning ? Color.colorError : Color.rdlSolukIkincil)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, normalizeHeight(4))
@@ -175,14 +175,14 @@ struct TpSlPosition: View {
 
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
                 Text("TP/SL")
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, normalizeHeight(24))
 
@@ -250,7 +250,7 @@ struct TpSlPosition: View {
 
                             Text(AppLocale.t("Cancel"))
                                 .font(.inter(normalize(16), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -314,7 +314,7 @@ struct TpSlPosition: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("trade.tpsl.triggersNote"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     // KAYNAK İZİ — tetik, seviyeyi geçen tick'ten dolar.
                     SKIzKodu("EKY78QTP")
                 }
@@ -325,7 +325,7 @@ struct TpSlPosition: View {
                     "When the market crosses your level, the position closes at the price of the tick that crossed it — which can be past your level, for better or worse."
                 )
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(2))
@@ -334,7 +334,7 @@ struct TpSlPosition: View {
                 // pozisyon TP/SL formunda sim işareti eksikti).
                 Text(AppLocale.t("trade.tpsl.simNote"))
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(8))
 

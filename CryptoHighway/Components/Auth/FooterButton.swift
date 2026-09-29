@@ -15,7 +15,7 @@ struct FooterButton: View {
         HStack {
             Text(LocalizedStringKey(firstText))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Button(
                 action: {
@@ -26,7 +26,7 @@ struct FooterButton: View {
                 label: {
                     Text(LocalizedStringKey(secondText))
                         .font(.inter(normalize(12), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 }
             )
             .buttonStyle(ScaleButtonStyle())   // 12.1 · kayıt bağlantısı — ikincil

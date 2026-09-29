@@ -36,7 +36,7 @@ struct FriendsDetailItem: View {
 
             Text(LocalizedStringKey("@\(username)"))
                 .font(.inter(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
     }
 
@@ -134,7 +134,7 @@ struct FriendsDetailItem: View {
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(4))
-        .background(Color.colorBlack.opacity(0.2))
+        .background(Color.rdlKart)
         .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
         .padding(.horizontal, normalizeWidth(16))
     }
@@ -151,7 +151,7 @@ struct FriendsRequestDetailItem: View {
 
             Text(LocalizedStringKey("@\(username)"))
                 .font(.inter(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
 
             Button {
@@ -175,7 +175,7 @@ struct FriendsRequestDetailItem: View {
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(4))
-        .background(Color.colorBlack.opacity(0.2))
+        .background(Color.rdlKart)
         .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
         .padding(.horizontal, normalizeWidth(16))
     }

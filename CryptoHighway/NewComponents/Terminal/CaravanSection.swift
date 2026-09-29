@@ -92,7 +92,7 @@ struct CaravanSection: View {
         // Plan §60 PASS 8 — text polish
         Text(AppLocale.t("caravan.iapDisclaimer"))
             .font(.inter(normalize(9), weight: .medium))
-            .foregroundStyle(.colorTextDark.opacity(0.3))
+            .foregroundStyle(Color.rdlSolukIkincil)
             .multilineTextAlignment(.center)
             .padding(.top, normalizeHeight(8))
             .padding(.horizontal, normalizeWidth(16))
@@ -536,7 +536,7 @@ struct CaravanSection: View {
 
             Text("Sealed.")
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .tracking(1.5)
 
             Text(AppLocale.t("caravan.sealed.body"))
@@ -545,6 +545,8 @@ struct CaravanSection: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .padding(.horizontal, normalizeWidth(32))
+            // Resmi mağazanın anlatısı ⓘ'de (Server `ch.terminal.caravan`, h.50).
+            SKBilgiDugmesi(kimlik: "ch.terminal.caravan")
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, normalizeHeight(32))
@@ -560,7 +562,7 @@ struct CaravanSection: View {
 
             Text(AppLocale.t("caravan.p1x.earnedTitle"))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .tracking(1.5)
 
             Text(AppLocale.t("caravan.p1x.earnedBody"))
@@ -568,6 +570,7 @@ struct CaravanSection: View {
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
+            SKBilgiDugmesi(kimlik: "ch.terminal.caravan")
                 .padding(.horizontal, normalizeWidth(32))
         }
         .frame(maxWidth: .infinity)
@@ -595,7 +598,7 @@ struct CaravanSection: View {
 
                 Text("Gold")
                     .font(.inter(normalize(20), weight: .black))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(1.5)
 
                 Text(AppLocale.t("caravan.gold.blurb"))
@@ -893,7 +896,7 @@ struct CaravanSection: View {
 
                 Text("Premium")
                     .font(.inter(normalize(20), weight: .black))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .tracking(1.5)
 
                 // Tekilleştirme (inceleme #1) + zahmetsizlik-dili temizliği:
@@ -972,7 +975,7 @@ private struct DoctrineOffersEyebrow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text("OFFERS")
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
 
             if let worn, let ledgerLine {

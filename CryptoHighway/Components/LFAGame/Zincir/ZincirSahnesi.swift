@@ -108,7 +108,7 @@ struct ZincirSahnesi: View {
                     ThronePlinth()
                         .fill(
                             LinearGradient(
-                                colors: [Color.deepNavy.opacity(0.92), aksan.opacity(0.16)],
+                                colors: [Color.rdlDerinlik.opacity(0.92), aksan.opacity(0.16)],
                                 startPoint: .bottom, endPoint: .top
                             )
                         )
@@ -142,7 +142,7 @@ struct ZincirSahnesi: View {
 
                 Text(altSatir)
                     .rdlYazi(.mantra)
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
             }

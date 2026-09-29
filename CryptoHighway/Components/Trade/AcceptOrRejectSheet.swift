@@ -24,13 +24,13 @@ struct AcceptOrRejectSheet: View {
     var mainAction: () -> Void = {}
     var body: some View {
         ZStack{
-            Color.colorBackgroundDark
+            Color.rdlZemin
                 .ignoresSafeArea()
             
             VStack(spacing: 0){
                 Text(LocalizedStringKey(text))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(32))
                 
                 Spacer()
@@ -46,11 +46,11 @@ struct AcceptOrRejectSheet: View {
                                     width: normalizeWidth(160),
                                     height: normalizeHeight(40)
                                 )
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
 
                             Text(AppLocale.t("trade.offer.cancel"))
                                 .font(.inter(normalize(16), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

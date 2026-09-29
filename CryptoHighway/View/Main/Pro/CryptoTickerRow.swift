@@ -21,7 +21,7 @@ struct CryptoTickerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(baseSymbol)/USDT")
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(ticker.quoteVolume)))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(Color.celikSoluk)
@@ -32,7 +32,7 @@ struct CryptoTickerRow: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(ticker.lastPrice)
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                 Text("\(ticker.priceChangePercent)%")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(isPositive ? Color.green : Color.red)
@@ -41,8 +41,8 @@ struct CryptoTickerRow: View {
         .padding(normalize(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.colorTabBar)
-                .stroke(Color.white.opacity(0.05), lineWidth: 1)
+                .fill(Color.rdlDerinlik)   // opak satır paneli (E-1 kuralı)
+                .stroke(Color.rdlCizgi, lineWidth: 1)
         )
     }
 }

@@ -11,7 +11,7 @@ struct SpacedLinearProgressStyle: ProgressViewStyle {
     var height: CGFloat = normalizeHeight(4)
     var spacing: CGFloat = 4
     var filledColor: Color = .colorPrimary1
-    var backgroundColor: Color = .colorSurfaceDark
+    var backgroundColor: Color = .rdlGirdi
     
     func makeBody(configuration: Configuration) -> some View {
         GeometryReader { geo in

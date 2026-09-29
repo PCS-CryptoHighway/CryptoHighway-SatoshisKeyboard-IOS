@@ -65,7 +65,7 @@ struct TerminalValueCard: View {
                     .monospacedDigit()
                     // KADEME 1 — vuruş anında ısı/buz, sonra öz renge döner
                     // (vuruş dışında canlıyla AYNI koyu ton — K25 güvencesi).
-                    .foregroundStyle(pulseTint ?? .colorTextDark)
+                    .foregroundStyle(pulseTint ?? .rdlMetin)
                     .shadow(
                         color: (pulseTint ?? .clear).opacity(pulseGlow > 0 ? 0.55 : 0),
                         radius: pulseGlow)
@@ -102,7 +102,7 @@ struct TerminalValueCard: View {
                     Text(text)
                         .font(.inter(12, weight: .medium))
                         .monospacedDigit()
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                         .contentTransition(.numericText())
                         .animation(RDLMotion.honest(RDLMotion.reveal), value: text)
                         .redacted(reason: showSkeleton ? .placeholder : [])
@@ -115,7 +115,7 @@ struct TerminalValueCard: View {
                 Text(AppLocale.t("sim.badge"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(2)
-                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
                     .overlay(

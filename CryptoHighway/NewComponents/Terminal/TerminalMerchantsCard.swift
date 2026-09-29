@@ -80,12 +80,12 @@ struct TerminalMerchantsCard: View {
                     HStack(spacing: 0) {
                         Text(displayAsset ?? "Select Pair")
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
 
                         Image("CaretRight")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSoluk)
                             .frame(
                                 width: normalizeWidth(16),
                                 height: normalizeWidth(16)
@@ -96,7 +96,7 @@ struct TerminalMerchantsCard: View {
                         Image("Wallet")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSoluk)
                             .frame(
                                 width: normalizeWidth(10),
                                 height: normalizeWidth(10)
@@ -125,7 +125,7 @@ struct TerminalMerchantsCard: View {
                                 Text(P1XSymbol.mark(bal))
                                 .font(.inter(normalize(11), weight: .regular))
                                 .monospacedDigit()
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .p1xVoice(P1XSymbol.mark(bal))
                                 // Dolumun ele düşüşü — trade sonrası bakiye
                                 // ışınlanmaz, yuvarlanır (veri-tetikli tek-atış).
@@ -143,7 +143,7 @@ struct TerminalMerchantsCard: View {
                                         .inter(11, weight: .regular)
                                     )
                                     .monospacedDigit()
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
                                     .contentTransition(.numericText())
                                     .animation(
                                         RDLMotion.settle,
@@ -154,7 +154,7 @@ struct TerminalMerchantsCard: View {
                             Text("Select Pair")
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(
-                                    .colorTextDark.opacity(0.6)
+                                    Color.rdlSoluk
                                 )
                         }
                     }
@@ -224,7 +224,7 @@ struct TerminalMerchantsCard: View {
                 if showsChart {
                     Image(systemName: "chart.xyaxis.line")
                         .font(.system(size: normalize(9), weight: .semibold))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSoluk)
                 }
                 // Görsel tur 2 — ham "60000" kur satırının "60,000.00"
                 // biçimiyle çelişiyordu (girilen tutar sanılıyordu);
@@ -248,8 +248,8 @@ struct TerminalMerchantsCard: View {
                     // Bayat fiyat SÖNÜK basılır — silinmez (tarihsel bilgi
                     // değerlidir), ama bugünün fiyatı gibi de parlamaz.
                     .foregroundStyle(pair.lastPriceStale == true
-                                     ? Color.colorTextMutedDark
-                                     : Color.colorTextDark)
+                                     ? Color.rdlSoluk
+                                     : Color.rdlMetin)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     // Roll animasyonu — contentTransition animasyonsuz

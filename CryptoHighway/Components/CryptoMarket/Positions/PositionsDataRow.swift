@@ -10,7 +10,7 @@ import SwiftUI
 struct PositionsDataRow: View {
     let title: String
     let value: String
-    var valueColor: Color = .colorTextDark
+    var valueColor: Color = Color.rdlMetin
     
     var body: some View {
         HStack {
@@ -36,11 +36,11 @@ struct PositionActionButton: View {
         Button(action: action) {
             Text(title)
                 .font(.inter(normalize(12), weight: isPrimary ? .medium : .regular))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.vertical, normalizeHeight(2))
                 .padding(.horizontal, isPrimary ? normalizeWidth(4) : 0)
                 .background(
-                    isPrimary ? RoundedRectangle(cornerRadius: normalize(4)).foregroundStyle(.colorSurfaceDark) : nil
+                    isPrimary ? RoundedRectangle(cornerRadius: normalize(4)).foregroundStyle(Color.rdlGirdi) : nil
                 )
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · satır eylemi — ikincil

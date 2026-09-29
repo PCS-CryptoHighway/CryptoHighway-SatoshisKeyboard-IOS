@@ -118,7 +118,7 @@ struct KeyNetworkSerit: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(KeyNetworkMetin.t(etiket))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.rdlMetin.opacity(0.42))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .frame(width: normalizeWidth(52), alignment: .leading)
             Text(deger)
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
@@ -142,7 +142,7 @@ struct KeyNetworkSerit: View {
         if kimlik == .ucuncuYuva {
             Text(KeyNetworkMetin.t(kimlik.kok + ".how"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.48))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

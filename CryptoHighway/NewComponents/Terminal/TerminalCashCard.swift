@@ -63,13 +63,13 @@ struct TerminalCashCard: View {
                                     ?? "Select Pair")
                     )
                     .font(.inter(13, weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 }
                 HStack {
                     Image("Wallet")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSoluk)
                         .frame(
                             width: normalizeWidth(10),
                             height: normalizeWidth(10)
@@ -93,7 +93,7 @@ struct TerminalCashCard: View {
                                 userVM.wallet?.usdBalance ?? "-")
                             Text(P1XSymbol.mark(bal))
                                 .font(.inter(11, weight: .regular))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .p1xVoice(P1XSymbol.mark(bal))
                         } else {
                             // Tek sayı lehçesi — `Text("\(Int)")` cihaz
@@ -101,12 +101,12 @@ struct TerminalCashCard: View {
                             // satırı en_US konuşur; formattedQuantity hizalar.
                             Text(formattedQuantity(userItem?.availableQuantity ?? 0))
                                 .font(.inter(11, weight: .regular))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                         }
                     } else {
                         Text("Select Pair")
                             .font(.inter(11, weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                 }
             }
@@ -117,7 +117,7 @@ struct TerminalCashCard: View {
                 // Canlı binlik ayraç — TerminalValueCard ile aynı gösterim.
                 Text(formattedQuantity(valueText))
                     .font(.inter(13, weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
 
                 // GERÇEK fix (görsel tur 2) — input doluyken satır asla
@@ -171,7 +171,7 @@ struct TerminalCashCard: View {
             }) {
                 ZStack {
                     Circle()
-                        .foregroundStyle(.colorTabBar)
+                        .foregroundStyle(Color.rdlDerinlik)   // tuş dairesi (E-1: opak panel → derinlik)
                         .frame(
                             width: normalizeWidth(44),
                             height: normalizeWidth(44)

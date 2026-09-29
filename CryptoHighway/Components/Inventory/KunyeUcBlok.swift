@@ -616,7 +616,7 @@ struct KunyeUcBlok: View {
         Text(metin)
             .font(.system(.caption2, design: .monospaced, weight: .black))
             .tracking(1.5)
-            .foregroundStyle(Color.white.opacity(0.4))
+            .foregroundStyle(Color.rdlSolukIkincil)
     }
 
     private func satirMetni(_ satir: KunyeSatir) -> some View {
@@ -625,7 +625,7 @@ struct KunyeUcBlok: View {
         return Text(verbatim: satir.metin)
             .font(.system(deger ? .caption : .caption2, design: .monospaced, weight: deger ? .bold : .black))
             .tracking(deger ? 0.3 : 0.8)
-            .foregroundStyle(deger ? Color.colorTextDark : Color.white.opacity(0.35))
+            .foregroundStyle(deger ? Color.rdlMetin : Color.rdlSolukIkincil)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -640,7 +640,7 @@ private extension View {
             .padding(normalize(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(8))
-                    .fill(Color.colorBackgroundDark.opacity(0.4))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
@@ -669,6 +669,6 @@ private extension View {
         ))
     }
     .padding()
-    .background(Color.colorBackgroundDark)
+    .background(Color.rdlZemin)
     .environmentObject(UserViewModel())
 }

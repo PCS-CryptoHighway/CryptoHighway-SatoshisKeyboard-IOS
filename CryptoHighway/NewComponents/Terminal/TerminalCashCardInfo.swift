@@ -103,14 +103,14 @@ struct TerminalCashCardInfo: View {
             Image(systemName: "lock.fill")
                 .font(.system(size: normalize(12), weight: .semibold))
                 .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             // Görsel tur 2 — String parametreli Text lokalize ETMEZ (literal
             // "Market Price" → "Piyasa Fiyatı" olurken "Limit Price" ham EN
             // kalıyordu); NSLocalizedString mevcut anahtarlardan geçirir.
             Text(AppLocale.t(label))
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Spacer()
         }
@@ -137,7 +137,7 @@ struct TerminalCashCardInfo: View {
 
                 Text("Market Price")
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             Spacer()
@@ -165,7 +165,7 @@ struct TerminalCashCardInfo: View {
                         )
                         .font(.inter(12, weight: .regular))
                         .foregroundStyle(
-                            .colorTextDark.opacity(isStalePrice ? 0.45 : 0.6)
+                            Color.rdlSoluk
                         )
 
                         // İŞLEV #2 (görünür yüz) — bayat fiyat BAYAT diye
@@ -205,7 +205,7 @@ struct TerminalCashCardInfo: View {
 
                 Text("Limit Price")
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             Spacer()
@@ -217,7 +217,7 @@ struct TerminalCashCardInfo: View {
                 HStack {
                     Text("Set")
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
 
                     Image("CaretRight")
                         .resizable()
@@ -225,7 +225,7 @@ struct TerminalCashCardInfo: View {
                             width: normalizeWidth(12),
                             height: normalizeWidth(12)
                         )
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlSoluk)
                 }
             }
             // 🔴 BASIŞ EKSİKTİ (2026-09-15 · hüküm 21.234) — limit fiyat

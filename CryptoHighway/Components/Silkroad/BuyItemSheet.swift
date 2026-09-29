@@ -258,7 +258,7 @@ struct BuyItemModal: View {
                         .padding(.leading, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(2))
-                                .foregroundStyle(.colorSurfaceDark2)
+                                .foregroundStyle(Color.rdlGirdi)
                         )
                         .padding(.top, normalizeHeight(24))
                         .padding(.horizontal, normalizeWidth(24))
@@ -334,7 +334,7 @@ struct BuyItemModal: View {
                                               TrueScale.exact(Int(clamping: mesafe))))
                         }
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(minHeight: normalizeHeight(44))
                         .contentShape(Rectangle())

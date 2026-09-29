@@ -48,7 +48,7 @@ struct RiftView: View {
             .padding(.bottom, normalizeHeight(40))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.colorTabBar)
+        .background(Color.rdlDerinlik)
         .onAppear {
             // ⚠ SIRA: önce AKTİF ODA. Oyuncu bir rift açıp çıktıysa buraya
             // dönünce koşusuna devam etmeli — "RIFT AÇ" gösterip 409 yedirmek
@@ -69,10 +69,10 @@ struct RiftView: View {
             Text(AppLocale.t("rift.title"))
                 .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text(AppLocale.t("rift.subtitle"))
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -81,13 +81,13 @@ struct RiftView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("rift.enter.reason"))
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
             CustomButton(
                 title: vm.yukleniyor
                     ? AppLocale.t("rift.enter.opening")
                     : AppLocale.t("rift.enter.cta"),
-                bgColor: .colorSurfaceDark,
+                bgColor: Color.rdlGirdi,
                 textColor: .colorPrimary2,
                 action: { hapticFeedback(); vm.odaKur(tier: nil) }
             )
@@ -95,7 +95,7 @@ struct RiftView: View {
         }
         .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark))
+        .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.rdlGirdi))
     }
 
     private func derinlikKarti(_ s: RiftState) -> some View {
@@ -104,7 +104,7 @@ struct RiftView: View {
                 Text(AppLocale.t("rift.depth"))
                     .font(.inter(normalize(9), weight: .semibold))
                     .tracking(1)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 Text(verbatim: "\(s.depth)")
                     .font(.inter(normalize(32), weight: .semibold).monospacedDigit())
                     .foregroundStyle(.colorPrimary2)
@@ -114,7 +114,7 @@ struct RiftView: View {
                 if let k = s.nextKeyDepth {
                     Text(String(format: AppLocale.t("rift.nextKey"), k))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             // İlerleme — sunucunun verdiği iki sayıdan, formülsüz.
@@ -123,11 +123,11 @@ struct RiftView: View {
                 .tint(.colorPrimary2)
             Text(String(format: AppLocale.t("rift.remaining"), s.remaining, s.resistance))
                 .font(.inter(normalize(10), weight: .regular).monospacedDigit())
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
         .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark))
+        .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.rdlGirdi))
     }
 
     private func kadroSatiri(_ s: RiftState) -> some View {
@@ -136,10 +136,10 @@ struct RiftView: View {
             // co-op bir modu tek kişilikmiş gibi göstermek olurdu.
             Text(String(format: AppLocale.t("rift.crew"), s.activePlayers, s.pooled))
                 .font(.inter(normalize(11), weight: .medium).monospacedDigit())
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Text(String(format: AppLocale.t("rift.yours"), s.yourMined))
                 .font(.inter(normalize(10), weight: .regular).monospacedDigit())
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
     }
 
@@ -148,7 +148,7 @@ struct RiftView: View {
             if s.status == "RUNNING" {
                 CustomButton(
                     title: vm.bekliyor ? AppLocale.t("rift.mine.wait") : AppLocale.t("rift.mine"),
-                    bgColor: .colorSurfaceDark,
+                    bgColor: Color.rdlGirdi,
                     textColor: vm.bekliyor ? .colorTextMutedDark2 : .colorPrimary2,
                     action: { hapticFeedback(); vm.kaz() }
                 )
@@ -158,12 +158,12 @@ struct RiftView: View {
                 if vm.bekliyor {
                     Text(String(format: AppLocale.t("rift.mine.cooldown"), s.mineCooldownMs))
                         .font(.inter(normalize(10), weight: .regular).monospacedDigit())
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             } else {
                 CustomButton(
                     title: AppLocale.t("rift.start"),
-                    bgColor: .colorSurfaceDark,
+                    bgColor: Color.rdlGirdi,
                     textColor: .colorPrimary2,
                     action: { hapticFeedback(); vm.basla() }
                 )
@@ -171,7 +171,7 @@ struct RiftView: View {
             // ⚠ GRIND GERÇEK KALIR: hızlandırıcı YOK ve bu yazılı.
             Text(AppLocale.t("rift.grind.honest"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -181,11 +181,11 @@ struct RiftView: View {
             Text(AppLocale.t("rift.keys.title"))
                 .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             // Sebep KOŞULSUZ — boş da dolu da doğru (Clash lobisinin dersi).
             Text(AppLocale.t("rift.keys.reason"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
             // 🔴 ÜÇ HÂL TEK BOŞLUĞA ÇÖKÜYORDU (2026-09-15, ekran turu).
             //
@@ -238,7 +238,7 @@ struct RiftView: View {
                                 .foregroundStyle(.colorPrimary2)
                             Text(verbatim: k.tier)
                                 .font(.inter(normalize(11), weight: .semibold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             Spacer()
                         }
                         .padding(.vertical, normalizeHeight(2))

@@ -74,18 +74,18 @@ struct InventoryPageItem: View {
                     //    ("PARAGON +3"). Rengi de taşıması saf tekrardır ve
                     //    satırı kademenin rengine boyar.
                     Text(info.stageTag)
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                 }
 
                 HStack(spacing: normalizeWidth(6)) {
                     Text(title)
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                     Text("×\(quantity)")
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                     if isNew {
                         // FIRST MARKS — taze dövülmüş relic (createdAt gerçeği).
                         Text("▲")
@@ -114,13 +114,13 @@ struct InventoryPageItem: View {
                             Text("\(m)")
                                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         }
-                        .foregroundStyle(Color.brandGold.opacity(0.85))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                     }
                 }
 
                 Text(description)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .lineLimit(2)
 
                 // K5 (Adım 5) — KÖKEN SATIRI: "+N"in anlamı değil KAYNAĞI
@@ -155,7 +155,7 @@ struct InventoryPageItem: View {
                             : "UNFORGED · BASE"
                     )
                     .rdlYazi(.satir)
-                    .foregroundStyle(.colorTextDark.opacity(0.32))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             .padding(.leading, normalizeWidth(16))
@@ -168,7 +168,7 @@ struct InventoryPageItem: View {
         // fitili (hepsi statik; Standard'da nötr — eski görünüm birebir).
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorSurfaceDark2)
+                .foregroundStyle(Color.rdlGirdi)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .fill(

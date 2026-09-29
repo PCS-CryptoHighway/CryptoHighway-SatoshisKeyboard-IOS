@@ -69,18 +69,18 @@ struct SicilKaidesi: View {
         HStack(spacing: normalizeWidth(8)) {
             Image(systemName: hat.glif)
                 .font(.system(size: normalize(12), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(SicilMetin.t(hat.adKey))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Spacer(minLength: 0)
 
             if !satirlar.isEmpty {
                 Text(SicilMetin.tf("sicil.count.format", satirlar.count))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
     }
@@ -92,7 +92,7 @@ struct SicilKaidesi: View {
     private var kaideZemini: some View {
         ZStack {
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorSurfaceDark2)
+                .fill(Color.rdlGirdi)
             if satirlar.isEmpty {
                 kaideIsigi
             }
@@ -126,18 +126,18 @@ struct SicilKaidesi: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "circle.dashed")
                     .font(.system(size: normalize(14), weight: .semibold))
-                    .foregroundStyle(Color.brandGold.opacity(0.75))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.75))
 
                 Text(SicilMetin.t(hat.bosBaslikKey))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             // SEBEP — boşluk bir olgudur; sebebi oyuncunun bilmediği şeydir.
             // Bu kanalın kuralı: raf boşken bile hedef YAZILIDIR.
             Text(SicilMetin.t(hat.kuralKey))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
 
             // ⚠ `sicil.empty.shelfFree` BURADA BASILMAZ. O cümlenin
@@ -169,7 +169,7 @@ struct SicilKaidesi: View {
             // kaybolmaz, ne olduğunu anlatmaya devam eder.
             Text(SicilMetin.t(hat.kuralKey))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, normalizeHeight(2))
 
@@ -206,13 +206,13 @@ struct SicilKaidesi: View {
                 // i18n:[K] 2026-09-10 — SUNUCUNUN CÜMLESİ — kaideye düşen kaydın kendi adı, istemci üretmez.
                 Text(satir.ad)
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
 
                 if let etiket = satir.kaynakEtiketi {
                     Text(etiket)
                         .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                        .foregroundStyle(Color.brandGold.opacity(0.85))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                         .lineLimit(1)
                 }
             }
@@ -222,7 +222,7 @@ struct SicilKaidesi: View {
             if satir.yaldizli {
                 Text(SicilMetin.t("sicil.gild.title"))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
                     .background(
@@ -281,7 +281,7 @@ struct SicilNotrOzet: View {
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorSurfaceDark2.opacity(0.6))
+                .fill(Color.rdlGirdi.opacity(0.6))
         )
     }
 }

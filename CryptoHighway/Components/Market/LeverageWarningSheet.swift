@@ -31,13 +31,13 @@ struct LeverageWarningSheet: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark.ignoresSafeArea()
+            Color.rdlZemin.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: normalizeHeight(24)) {
 
                 Text("market.leverageWarning.title")
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(16))
 
@@ -85,7 +85,7 @@ struct LeverageWarningSheet: View {
                             if dontShowFor30Days {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 12, weight: .bold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Color.rdlMetin)
                             }
                         }
 
@@ -121,11 +121,11 @@ struct LeverageWarningSheet: View {
         HStack(alignment: .top, spacing: normalizeWidth(8)) {
             Text("•")
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(Color.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(text)
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(Color.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

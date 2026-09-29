@@ -23,7 +23,7 @@ struct DisclaimerModal: View {
         ZStack {
             // Backdrop — derin gradient, opaque (non-dismissible mood)
             LinearGradient(
-                colors: [Color.zeminDerinlik, Color.deepNavy],
+                colors: TemaYonetici.ortak.etkinTema == .pro ? [Color.zeminDerinlik, Color.deepNavy] : [Color.rdlZemin, Color.rdlDerinlik],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -79,7 +79,7 @@ struct DisclaimerModal: View {
             // MARK: Title
             Text(disclaimerVM.firstLaunchTitle)
                 .font(.inter(normalize(20), weight: .black))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(12))
@@ -96,7 +96,7 @@ struct DisclaimerModal: View {
             ScrollView(showsIndicators: false) {
                 Text(disclaimerVM.firstLaunchBody)
                     .font(.system(size: normalize(12), weight: .regular, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.78))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.78))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(4)

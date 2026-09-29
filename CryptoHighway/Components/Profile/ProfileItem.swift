@@ -48,7 +48,7 @@ struct ProfileItem: View {
         }
         .background(
             RoundedRectangle(cornerRadius: normalize(6))
-                .foregroundStyle(.colorSurfaceDark2)
+                .foregroundStyle(Color.rdlGirdi)
                 .animation(.easeInOut(duration: 0.3), value: isExpanded)
                 .padding(.horizontal, normalizeWidth(16))
         )
@@ -63,11 +63,11 @@ struct ProfileItem: View {
                 .resizable()
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(LocalizedStringKey(itemTitle))
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Spacer()
 
@@ -92,7 +92,7 @@ struct ProfileItem: View {
             if badgeCount > 0 {
                 Text("\(badgeCount)")
                     .font(.inter(normalize(10), weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(normalize(6))
                     .background(Circle().fill(Color.red))
                     .padding(.leading, normalizeWidth(4))
@@ -112,7 +112,7 @@ struct ProfileItem: View {
                             width: normalizeWidth(16),
                             height: normalizeWidth(16)
                         )
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .rotationEffect(.degrees(isExpanded ? -180 : 0))
                 }
                 .buttonStyle(LFAPressStyle())
@@ -151,11 +151,11 @@ struct ProfileItem: View {
             HStack {
                 Text("Balance")
                     .font(.inter(normalize(16), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
                 Text("\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X")
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -163,13 +163,13 @@ struct ProfileItem: View {
             HStack {
                 Text("GOLD")
                     .font(.inter(normalize(16), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
                 Text(
                     "\(TrueScale.exact(userVM.goldItem?.availableQuantity ?? 0))"
                 )
                 .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -183,7 +183,7 @@ struct ProfileItem: View {
                 Text(LocalizedStringKey("currency.rule.strip"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -270,11 +270,11 @@ struct ProfileItem: View {
                 VStack(spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("empty.inventory.title"))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                     Text(AppLocale.t("empty.inventory.body"))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, normalizeHeight(12))

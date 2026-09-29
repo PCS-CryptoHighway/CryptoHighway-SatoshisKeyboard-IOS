@@ -57,7 +57,7 @@ struct Friends: View {
             Text(AppLocale.t("friends.add.title"))
                 .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             CustomTextInput(
                 input: $yeniKullaniciAdi,
@@ -74,7 +74,7 @@ struct Friends: View {
                 title: friendsVM.isSendingRequest
                     ? AppLocale.t("friends.add.sending")
                     : AppLocale.t("friends.add.cta"),
-                bgColor: .colorSurfaceDark,
+                bgColor: Color.rdlGirdi,
                 textColor: .colorPrimary2,
                 action: { gonder() }
             )
@@ -180,12 +180,12 @@ struct Friends: View {
                         // Gönderme yolu geldiği gün bu iki dize geri gelir.
                         Text(LocalizedStringKey("friends.empty.title"))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .padding(.top, normalizeHeight(8))
 
                         Text(LocalizedStringKey("friends.empty.reason"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(8))
                     } else {
@@ -275,13 +275,13 @@ struct Friends: View {
 
                         Text(LocalizedStringKey("friends.requests.empty.title"))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .padding(.top, normalizeHeight(8))
 
                         // Aynı gerçek: davet edebilecek bir istemci yok.
                         Text(LocalizedStringKey("friends.requests.empty.reason"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(8))
                     } else {

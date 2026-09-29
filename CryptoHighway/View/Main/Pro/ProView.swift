@@ -151,7 +151,7 @@ private struct CoinSelectSheet: View {
             HStack {
                 Text(AppLocale.t("pro.coinSelect.title"))
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Spacer()
                 Button {
                     hapticFeedback()   // 12.0
@@ -159,7 +159,7 @@ private struct CoinSelectSheet: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSoluk)
                 }
             }
             .padding(.horizontal, normalizeWidth(16))

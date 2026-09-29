@@ -224,7 +224,7 @@ struct MarketProvenanceLine: View {
             //    kapı geçildi. Şerit hâlâ karttaki EN SESSİZ şey.
             //    ⚠ Bir sayı yorumda değil ÖLÇÜMDE doğrulanır: değişiklik
             //      sonrası kare yeniden ölçüldü.
-            .foregroundStyle(.colorTextDark.opacity(0.58))
+            .foregroundStyle(Color.rdlSoluk)
             .rdlYazi(.satir)
             .lineLimit(1)
             .minimumScaleFactor(0.6)

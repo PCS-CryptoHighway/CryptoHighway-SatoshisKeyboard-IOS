@@ -60,11 +60,76 @@
 import SwiftUI
 
 struct ProActionPanel: View {
+    /// SK: fiyat akışı canlı mı — değilse Long/Short SÖNÜK (sahte fiyatla
+    /// pozisyon açılmaz; sunucu zaten reddeder, tuş bunu önceden söyler).
+    var canliAkis: Bool = true
+    /// SK: KEY piyasası (h.42) — Long/Short ÇİZİLMEZ (gizli değil, yok);
+    /// ACTION (Realize All) kalır, açık pozisyonlar coin'e bağlı değildir.
+    var keyPiyasasi: Bool = false
     var onAttack: () -> Void
     var onAction: () -> Void
     var onReinforce: () -> Void
 
+    /// SK kabuğunda tuşlar `SKAksiyonTusu` (M1-D birleşik tuş; plan §0.3
+    /// KARAR: REINFORCE / Long · ATTACK / Short · ACTION / Realize All —
+    /// M0 `pro` kartı: ↑ LONG · ↓ SHORT satırı, altında REALIZE). Classic
+    /// bugünkü üç bölgeli paneli aynen çizer (piksel 0).
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
+
     var body: some View {
+        if skKabukIcinde {
+            skGovde
+        } else {
+            classicGovde
+        }
+    }
+
+    // ── SK ───────────────────────────────────────────────────────────────
+
+    private var skGovde: some View {
+        VStack(spacing: normalize(8)) {
+            if !keyPiyasasi {
+                HStack(spacing: normalize(8)) {
+                    SKAksiyonTusu(
+                        etiket: AppLocale.t("sk.pro.tus.reinforce", value: "REINFORCE"),
+                        ikon: .yanda("arrow.up"),
+                        altYazi: AppLocale.t("sk.pro.tus.long", value: "Long"),
+                        renk: .rdlKazanc,
+                        boy: .esnek(asgariYukseklik: 56),
+                        acik: canliAkis,
+                        basildi: onReinforce
+                    )
+                    .coachmarkAnchor("pro.reinforce")
+                    .accessibilityLabel(Text(LocalizedStringKey("pro.zone.long.a11y")))
+
+                    SKAksiyonTusu(
+                        etiket: AppLocale.t("sk.pro.tus.attack", value: "ATTACK"),
+                        ikon: .yanda("arrow.down"),
+                        altYazi: AppLocale.t("sk.pro.tus.short", value: "Short"),
+                        renk: .rdlZarar,
+                        boy: .esnek(asgariYukseklik: 56),
+                        acik: canliAkis,
+                        basildi: onAttack
+                    )
+                    .coachmarkAnchor("pro.attack")
+                    .accessibilityLabel(Text(LocalizedStringKey("pro.zone.short.a11y")))
+                }
+            }
+            SKAksiyonTusu(
+                etiket: AppLocale.t("sk.pro.tus.action", value: "ACTION"),
+                altYazi: AppLocale.t("sk.pro.tus.realizeAll", value: "Realize All"),
+                renk: .rdlVurgu,
+                boy: .esnek(asgariYukseklik: 44),
+                basildi: onAction
+            )
+            .coachmarkAnchor("pro.action")
+            .accessibilityLabel(Text(LocalizedStringKey("pro.zone.realize.a11y")))
+        }
+    }
+
+    // ── Classic (bugünkü panel, dokunulmadı) ─────────────────────────────
+
+    private var classicGovde: some View {
         HStack(spacing: 0) {
             zoneButton(label: "A", sub: "pro.zone.short", a11y: "pro.zone.short.a11y",
                        yon: .brandRed, action: onAttack)
@@ -152,10 +217,10 @@ struct ProActionPanel: View {
             VStack(spacing: normalizeHeight(0)) {
                 Text(label)
                     .font(.inter(14, weight: .semibold))
-                    .foregroundStyle(Color.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(LocalizedStringKey(sub))
                     .rdlYazi(.satir)
-                    .foregroundStyle(yon ?? Color.colorTextMutedDark)
+                    .foregroundStyle(yon ?? Color.rdlSoluk)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(8))

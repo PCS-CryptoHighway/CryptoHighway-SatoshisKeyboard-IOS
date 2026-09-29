@@ -259,7 +259,7 @@ extension NotificationsSettingsView {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(24))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
 
             HStack(alignment: .center) {
@@ -298,7 +298,7 @@ extension NotificationsSettingsView {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(24))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
         }
         .padding(.top, normalizeHeight(16))
@@ -412,7 +412,7 @@ extension NotificationsSettingsView {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(24))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
         }
         .padding(.top, normalizeHeight(20))

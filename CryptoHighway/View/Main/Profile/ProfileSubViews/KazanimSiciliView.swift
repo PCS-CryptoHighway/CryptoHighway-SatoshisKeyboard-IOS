@@ -97,7 +97,7 @@ struct KazanimSiciliView: View {
                 if bosKaideVar {
                     Text(SicilMetin.t("sicil.empty.shelfFree"))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -107,7 +107,7 @@ struct KazanimSiciliView: View {
 
                 Text(SicilMetin.t("sicil.mantra"))
                     .rdlYazi(.mantra)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(4))
 
                 Spacer().frame(height: normalizeHeight(32))
@@ -129,11 +129,11 @@ struct KazanimSiciliView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(SicilMetin.t("sicil.title"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
 
             Text(SicilMetin.t("sicil.subtitle"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -22,6 +22,16 @@ struct ActivityView: View {
     // olunca positionsVM/signalVM/pnlStatsVM scoped observer'lar kurulur
     // (ActivityExtras leaf pattern korunur — body re-render impact minimal).
     private let showExtraModules = true
+    /// Sade Classic (plan §0.3 KARAR 2026-09-20; M1-E · E-2, notu §2.4, §9 D2):
+    /// Classic'te Activity yalnız altı çekirdek kartla açılır — Item Terminal ·
+    /// Loadout · True Position · Daily Streak · Daily Ops · Market Ops — ve tek
+    /// `MORE ›` satırı kalan kartları AÇAR (hiçbiri silinmez: çekmecede karşılığı
+    /// olmayan kartlar — True Mind, Focus Loop, Signal — burada, satırın altında;
+    /// "rayda olmayan her şey çekmecede"nin Classic'te tek karşılığı bu satırdır).
+    /// SK'de Activity tam (bayrak `skKabukIcinde`).
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
+    @State private var sadeAcik = false
+    private var sadeClassic: Bool { !skKabukIcinde && !sadeAcik }
 
     /// Activity dünyasının coşku fazı — KAZANILMIŞLIKTAN türer, oyundan değil.
     ///
@@ -41,6 +51,19 @@ struct ActivityView: View {
     /// eklemek yeni bir gözlemci demek. `StreakHubView` benzer bir bağı
     /// gerekçesiyle reddetmiş (WS güncellemesi → AttributeGraph cycle).
     /// `userVM` ve `lfaVM` ZATEN buradalar — yeni kaynak doğmuyor.
+
+    /// SK ray çipi TRUE MIND'ın varışı: kabuk durumundaki çıpa varsa oraya kay.
+    private func trueMindCipasinaKay(_ proxy: ScrollViewProxy) {
+        let durum = SKKabukDurumu.ortak
+        guard let cipa = durum.activityCipasi else { return }
+        durum.activityCipasi = nil
+        DispatchQueue.main.async {
+            withAnimation(RDLMotion.honest(RDLMotion.panel)) {
+                proxy.scrollTo(cipa, anchor: .top)
+            }
+        }
+    }
+
     private var activityChamberPhase: ChamberPhase {
         let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
         guard let worn, worn.isComplete(in: userVM.userItems) else { return .idle }
@@ -140,6 +163,51 @@ struct ActivityView: View {
                     //    Signal varsayılan `onOpenMarket: {}` alıyordu — pozisyon
                     //    satırına dokunmak SUSUYORDU. Router'ın `.signal` rotası
                     //    ile aynı varış: pozisyonun evi Terminal.
+                    if sadeClassic {
+                        // Sade Classic — altı çekirdek kart, KARAR sırasıyla.
+                        IdentityLinesRail(switchesToTerminal: true)          // Item Terminal
+                            .padding(.top, normalizeHeight(12))
+                        CharacterHeroCard()                                    // Loadout
+                            .padding(.horizontal, normalizeWidth(16))
+                            .padding(.top, normalizeHeight(16))
+                            .coachmarkAnchor("activity.hero")
+                        if showExtraModules {
+                            ActivityExtrasPnlCard()                            // True Position
+                        }
+                        DailyReturnActivityCard()                              // Daily Streak
+                        QuestStripView()                                       // Daily Ops
+                            .padding(.top, normalizeHeight(12))
+                        Button {                                               // Market Ops
+                            hapticFeedback()
+                            router.selectedBottomTab = .pro
+                            router.activeTab = .pro
+                        } label: {
+                            CryptoMarketActivityCard()
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(12))
+                        Button {
+                            hapticFeedback()
+                            withAnimation(RDLMotion.honest(RDLMotion.panel)) { sadeAcik = true }
+                        } label: {
+                            HStack {
+                                Text(AppLocale.t("activity.sade.more", value: "MORE"))
+                                    .rdlYazi(.dugme)
+                                    .skTekSatir()
+                                Text(verbatim: "›")
+                                    .rdlYazi(.dugme)
+                            }
+                            .foregroundStyle(Color.rdlVurgu)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(16))
+                        .accessibilityLabel(AppLocale.t("activity.sade.more.a11y", value: "Show all cards"))
+                    } else {
                     Signal(pageName: "Activity", gomulu: true,
                            onOpenMarket: { router.navigateToTerminal(.signal) })
                         .padding(.horizontal, normalizeWidth(16))
@@ -168,6 +236,9 @@ struct ActivityView: View {
                     // kapısı var; burada ayrı bir flag kontrolü YOK (iki katmanda
                     // iki kapı, bir gün sessizce ayrışır).
                     TrueMindCard()
+                        // TRUE MIND çipinin varışı (M1-E · E-2, notu §9 D8):
+                        // çip ayrı ekran açmaz, buraya kayar (`SKRayKoku.trueMindCipasi`).
+                        .id(SKRayKoku.trueMindCipasi)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
 
@@ -202,7 +273,8 @@ struct ActivityView: View {
                         .id("activity.core")
                         .coachmarkAnchor("activity.core")
 
-                    if showExtraModules {
+                    }
+                    if showExtraModules && !sadeClassic {
                         ActivityExtrasNavSection()
                             .id("activity.nav")
                             .coachmarkAnchor("activity.nav")
@@ -229,6 +301,11 @@ struct ActivityView: View {
                         proxy.scrollTo(sid, anchor: .center)
                     }
                 }
+                // TRUE MIND çipi (SK rayı, M1-E · E-2): Activity'nin kartına
+                // kayar — ayrı ekran yok (notu §9 D8). Belirişte bir kez okur
+                // ve siler; kart karanlıksa (`available` kapısı) çıpa yine
+                // yerinde durur, sayfa oraya kayar.
+                .onAppear { trueMindCipasinaKay(proxy) }
                 }
 
             }

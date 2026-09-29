@@ -479,7 +479,7 @@ struct Trade: View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "tray")
                 .font(.system(size: normalize(32), weight: .light))
-                .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(title)
                 .font(.inter(normalize(14), weight: .bold))
@@ -487,7 +487,7 @@ struct Trade: View {
 
             Text(message)
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))

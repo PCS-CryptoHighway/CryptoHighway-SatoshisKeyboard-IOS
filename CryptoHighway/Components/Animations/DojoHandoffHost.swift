@@ -142,7 +142,7 @@ struct DojoHandoffHost: View {
                         .rdlYazi(.bolum)
                     Text(LocalizedStringKey("handoff.provisions.body"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 Spacer(minLength: normalizeWidth(8))
                 Image(systemName: "chevron.right")
@@ -154,7 +154,7 @@ struct DojoHandoffHost: View {
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy.opacity(0.97))
+                    .fill(Color.rdlDerinlik.opacity(0.97))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .strokeBorder(

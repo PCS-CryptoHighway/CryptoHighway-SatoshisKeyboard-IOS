@@ -267,7 +267,7 @@ struct DojoHomeView: View {
             } label: {
                 Text(AppLocale.t("dojo.home.unsworn.cta"))
                     .rdlYazi(.eylem)
-                    .foregroundStyle(.colorTabBar)
+                    .foregroundStyle(Color.rdlVurguUstu)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(Color.brandCyan))
@@ -357,7 +357,7 @@ struct DojoHomeView: View {
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .fill(Color.colorSurfaceDark.opacity(aktif ? 0.5 : 0.28))
+                        .fill(Color.rdlGirdi.opacity(aktif ? 0.5 : 0.28))
                 )
             }
         }

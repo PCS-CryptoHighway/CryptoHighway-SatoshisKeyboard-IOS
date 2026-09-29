@@ -50,7 +50,7 @@ struct BodiesAndChips: View {
   
     var body: some View {
         ZStack{
-            Color.colorSurfaceDark
+            (TemaYonetici.ortak.etkinTema == .pro ? Color.colorSurfaceDark : Color.rdlDerinlik)
                 .ignoresSafeArea()
             
             VStack{
@@ -73,7 +73,7 @@ struct BodiesAndChips: View {
                     .tag(0)
                     .padding(.top, normalizeHeight(8))
                     .background(
-                        Color.colorSurfaceDark
+                        Color.rdlGirdi
                     )
 //                    .highPriorityGesture(DragGesture())
                     
@@ -85,7 +85,7 @@ struct BodiesAndChips: View {
                     .tag(1)
                     .padding(.top, normalizeHeight(8))
                     .background(
-                        Color.colorSurfaceDark
+                        Color.rdlGirdi
                     )
 //                    .highPriorityGesture(DragGesture())
                     
@@ -97,7 +97,7 @@ struct BodiesAndChips: View {
                     .tag(2)
                     .padding(.top, normalizeHeight(8))
                     .background(
-                        Color.colorSurfaceDark
+                        Color.rdlGirdi
                     )
 //                    .highPriorityGesture(DragGesture())
                 }

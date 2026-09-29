@@ -14,14 +14,14 @@ struct CreateStoreItem: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         ZStack{
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
             
             VStack{
                 
                 Text(AppLocale.t("chrome.inventory"))
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(32))
                     .padding(.bottom, normalizeHeight(8))
                     .overlay(alignment: .bottom){
@@ -37,7 +37,7 @@ struct CreateStoreItem: View {
                     VStack(spacing: normalizeHeight(8)) {
                         ForEach(0..<4, id: \.self) { _ in
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .fill(Color.colorSurfaceDark3.opacity(0.6))
+                                .fill(Color.rdlGirdi.opacity(0.6))
                                 .frame(height: normalizeHeight(56))
                                 .shimmering(active: true)
                         }
@@ -51,7 +51,7 @@ struct CreateStoreItem: View {
                             .resizable()
                             .renderingMode(.template)
                             .frame(width: normalizeWidth(172), height: normalizeWidth(172))
-                            .foregroundStyle(.colorSurfaceDark3)
+                            .foregroundStyle(Color.rdlGirdi)
                         
                         // Adım 6 — ÇELİŞKİ FIX'İ: bu ekran "pazara git" derken
                         // Inventory "LFA oyna" diyordu; oyuncu iki zıt tavsiye
@@ -64,13 +64,13 @@ struct CreateStoreItem: View {
                             Text(LocalizedStringKey("createstore.empty.title"))
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(24), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .padding(.top, normalizeHeight(8))
 
                             Text(LocalizedStringKey("createstore.empty.body"))
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
 
                             Button {
                                 hapticFeedback()
@@ -98,17 +98,17 @@ struct CreateStoreItem: View {
                             .resizable()
                             .renderingMode(.template)
                             .frame(width: normalizeWidth(172), height: normalizeWidth(172))
-                            .foregroundStyle(.colorSurfaceDark3)
+                            .foregroundStyle(Color.rdlGirdi)
                         VStack(spacing: normalizeHeight(16)) {
                             Text(LocalizedStringKey("createstore.empty.listable.title"))
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(24), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .padding(.top, normalizeHeight(8))
                             Text(LocalizedStringKey("createstore.empty.listable.body"))
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                             Button {
                                 hapticFeedback()
                                 router.pushLFA()
@@ -161,7 +161,7 @@ struct CreateStoreItem: View {
 #Preview{
     @Previewable @State var show = true
     ZStack{
-        Color.colorBackgroundDark.ignoresSafeArea()
+        Color.rdlZemin.ignoresSafeArea()
     }
     .sheet(isPresented: $show) {
         CreateStoreItem()

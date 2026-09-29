@@ -32,7 +32,7 @@ struct ProfileHeader: View {
                 
                 Text(username)
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .onTapGesture {
                         hapticFeedback()
                         router.pushAccountInfo()
@@ -50,7 +50,7 @@ struct ProfileHeader: View {
                         .resizable()
                         .renderingMode(.template)
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 

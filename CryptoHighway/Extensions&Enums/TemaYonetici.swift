@@ -147,9 +147,15 @@ final class TemaYonetici: ObservableObject {
     //   derinlik `colorTabBar` #031822'dir; o dal `Color.rdlDerinlik`de
     //   (Color.swift'in "Pro → asset" deseni). Tablo Pro için de hesaplanır
     //   (formül eksiksiz kalsın) ama Pro'da çağıran yok.
+    // ⚠ AÇIK TEMADA DERİNLİK = ZEMİN (M1-E E1-4, ölçüldü): %6 formülü Simple'da
+    //   F1F1F1 veriyordu — kartın (F4F4F5) KOYUSU; kart derinlik üstünde kayboldu
+    //   (GamesHub Simple karesi, `karne/m1e/e1/h2`). M0 Simple/Focus'ta ikinci bir
+    //   zemin yok: gövde #FFFFFF, panel #F4F4F5 + hairline (`--line`). Formül koyu
+    //   temalarda aynen; açık temada tablo zemini yazar. Rol sırası açıkta:
+    //   zemin FFFFFF < kart F4F4F5 < girdi EBEBED (koyulaşan = derinleşen).
     static let derinlikTablosu: [SKTema: String] = Dictionary(
         uniqueKeysWithValues: SKTema.allCases.map { t in
-            (t, karisim(t.palet.zemin, t.palet.metin, oran: derinlikOrani))
+            (t, t.acik ? t.palet.zemin : karisim(t.palet.zemin, t.palet.metin, oran: derinlikOrani))
         }
     )
     /// %6 — M0 tema tahtasında ölçülen zemin↔panel adımına en yakın tek

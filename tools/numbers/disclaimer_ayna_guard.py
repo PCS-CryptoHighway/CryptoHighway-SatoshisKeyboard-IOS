@@ -29,7 +29,27 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 IOS = Path(os.environ.get("DISCLAIMER_AYNA_IOS", KOK / "CryptoHighway/ViewModel/DisclaimerViewModel.swift"))
-SUNUCU = KOK.parent / "CryptoHighwayServer" / "src/features/app/disclaimer.config.ts"
+SUNUCU_DOSYA = "src/features/app/disclaimer.config.ts"
+
+
+def sunucu_yolu() -> Path:
+    """Varsayılan: ana `Server/` (`CryptoHighwayServer` köprüsü). Paralel Server
+    dalına karşı birleşim doğrulamasında `SK_SUNUCU_WORKTREE=<kardeş klasör>`
+    verilir ve yalnız `tools/ortak/sunucu_koprusu.sh --yol` çözer (ios_sozlesme ·
+    ws_sozlugu ile tek kural). 09-29 dalga 2: nöbet bu değişkeni dinlemiyordu —
+    ana Server eski SHA'dayken iOS yedeği hedef sunucu metnine göre DOĞRU olsa da
+    kırmızıydı (ORKESTRA.md › Tuzaklar "aynalı guard'lar ana Server/i okur").
+    Değişken var ama çözülmüyorsa ÖLÇÜLEMEDİ — sessizce ana Server'a dönmez."""
+    if not os.environ.get("SK_SUNUCU_WORKTREE"):
+        return KOK.parent / "CryptoHighwayServer" / SUNUCU_DOSYA
+    import subprocess
+    r = subprocess.run(["bash", str(KOK / "tools/ortak/sunucu_koprusu.sh"), "--yol"],
+                       capture_output=True, text=True)
+    yol = r.stdout.strip() if r.returncode == 0 else ""
+    return Path(yol) / SUNUCU_DOSYA if yol else Path("/SK_SUNUCU_WORKTREE-cozulemedi") / SUNUCU_DOSYA
+
+
+SUNUCU = sunucu_yolu()
 
 
 def olculemedi(m: str) -> int:

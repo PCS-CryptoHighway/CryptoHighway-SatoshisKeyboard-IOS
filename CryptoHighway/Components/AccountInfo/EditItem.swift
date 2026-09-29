@@ -14,7 +14,7 @@ struct EditItem: View {
         HStack{
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             Spacer()
             
             // ⚠ `info` VERİDİR (e-posta adresi), anahtar DEĞİL. `LocalizedStringKey`e
@@ -23,14 +23,14 @@ struct EditItem: View {
             // `title` anahtar olduğu için LSK kalır — ikisi AYNI tip değildir.
             Text(verbatim: info)
                 .font(.inter(normalize(12), weight: .medium))
-                .tint(.colorTextDark)
+                .tint(Color.rdlMetin)
         }
     }
 }
 
 #Preview {
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
         EditItem(title: "Registration Info", info: "sefades@icloud.com")
             .padding(.horizontal)

@@ -190,7 +190,7 @@ struct KokenMuhru: View {
                 // durur; bu mühür YALNIZ kazanılmış satırda doğduğu için
                 // altın burada meşrudur. KAZANILAN ile SATIN ALINAN aynı
                 // görsel dili paylaşmaz — ayrım token düzeyinde yazılıdır.
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
                 .padding(.horizontal, normalize(4))
                 .padding(.vertical, normalize(2))
                 .background(
@@ -222,7 +222,7 @@ struct KokenMuhru: View {
         HStack { Text("GOLD").font(.system(size: 13, design: .monospaced))
                  KokenMuhru(acquisition: "UNKNOWN") }
     }
-    .foregroundStyle(.white)
+    .foregroundStyle(Color.rdlMetin)
     .padding()
-    .background(Color.colorBackgroundDark)
+    .background(Color.rdlZemin)
 }

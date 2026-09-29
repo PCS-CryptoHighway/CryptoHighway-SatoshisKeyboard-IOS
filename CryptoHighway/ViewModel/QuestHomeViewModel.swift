@@ -9,7 +9,6 @@
 
 import Combine
 import Foundation
-import SwiftUI  // 13.2 hex göçü: `Color.<token>Hex` sabitleri için
 
 @MainActor
 final class QuestHomeViewModel: ObservableObject {
@@ -76,7 +75,7 @@ final class QuestHomeViewModel: ObservableObject {
                                 "title": AppLocale.t("guest.claim.gateTitle"),
                                 "message": AppLocale.t("errors.backend.accountLinkRequired"),
                                 "icon": "person.crop.circle.badge.exclamationmark",
-                                "color": Color.statusRehberHex,
+                                "color": RenkHex.statusRehber,
                             ]
                         )
                         // `object` = duvarı açan yüzeyin adı (PK-surec-09) —
@@ -96,7 +95,7 @@ final class QuestHomeViewModel: ObservableObject {
                             "title": AppLocale.t("quest.claim.failTitle"),
                             "message": AppLocale.t("quest.claim.failBody"),
                             "icon": "seal",
-                            "color": Color.statusRehberHex,
+                            "color": RenkHex.statusRehber,
                         ]
                     )
                 }

@@ -66,7 +66,7 @@ import SwiftUI
 // etmez. Nöbet: `tools/numbers/devre_disi_cta_guard.py`.
 struct CustomButton: View {
     var title: String = "Button"
-    var bgColor: Color = .colorSurfaceDark
+    var bgColor: Color = .rdlGirdi
     var textColor: Color = .colorTextDark
     var cornerRadius: CGFloat = 12
     var action: () -> Void = {}
@@ -84,7 +84,7 @@ struct CustomButton: View {
                 .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(cornerRadius))
-                        .foregroundStyle(isEnabled ? bgColor : Color.colorSurfaceDark)
+                        .foregroundStyle(isEnabled ? bgColor : Color.rdlGirdi)
                 )
         }
         // RDL merdiveni — BİRİNCİL basamak. Eksik olan buydu: haptik vardı,
@@ -103,7 +103,7 @@ struct CustomButton: View {
 /// İKİSİNİ birden kaçırıyordu (ne bası, ne haptik).
 struct CustomBorderButton: View {
     var title: String = "Button"
-    var bgColor: Color = .colorSurfaceDark
+    var bgColor: Color = .rdlGirdi
     var textColor: Color = .colorTextDark
     var height: CGFloat = 10
     var width: CGFloat = 10
@@ -139,7 +139,7 @@ struct CustomBorderButton: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar
+        Color.rdlDerinlik
             .ignoresSafeArea()
         VStack {
             CustomButton()

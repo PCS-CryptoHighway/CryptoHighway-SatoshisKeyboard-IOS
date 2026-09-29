@@ -32,12 +32,12 @@ struct ItemView: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text("\(item.name) x\(item.quantity)")
                         .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                     
                     Text(item.description)
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                 }
                 
@@ -54,14 +54,14 @@ struct ItemView: View {
                         .tracking(0.5)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
             }
             .padding(.vertical, normalizeHeight(12))
             .padding(.horizontal, normalizeWidth(16))
             // Token fix — hardcoded hex zemin bölge standardına çekildi
             // (altta DoctrineAtmosphere nefes alır).
-            .background(Color.colorBlack.opacity(0.2))
+            .background(Color.rdlKart)
             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             // Doktrin kenarı — yalnız kuşanılıyken (unworn → sıfır, birebir eski).
             .overlay(
@@ -86,7 +86,7 @@ struct ItemView: View {
                             .padding(.bottom, normalizeHeight(8))
                         Text("owner")
                             .font(.inter(normalize(8), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .rotationEffect(.degrees(-45))
                             .padding(.bottom, normalizeHeight(24))
                     }
@@ -124,7 +124,7 @@ extension StoreItem {
 #Preview("Item Preview – Dark Mode") {
    @Previewable @State var ownerItem: Bool = false
     ZStack {
-        Color.colorBackgroundDark.ignoresSafeArea()
+        Color.rdlZemin.ignoresSafeArea()
         ItemView(item: .preview, ownerItem: ownerItem)
             .padding()
             // B · SEÇİM — sahiplik filtresi.

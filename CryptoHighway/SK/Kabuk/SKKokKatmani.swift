@@ -48,6 +48,11 @@ extension View {
 struct SKKokKatmani: ViewModifier {
     @Binding var cekmeceAcik: Bool
     @EnvironmentObject private var router: MainFlowRouter
+    /// Kök yan etkileri KÖKÜN ÖMRÜNE bağlı (DENETIM-M1B #52): `onAppear`
+    /// kökün her yeniden belirişinde (uyanış çıkışı, tam ekran örtü kapanışı)
+    /// koşar ve uzak yapılandırma/deney tazelemesini yineliyordu. Bir kök
+    /// örneği = bir kez.
+    @State private var kokGoruldu = false
 
     func body(content: Content) -> some View {
         content
@@ -60,7 +65,11 @@ struct SKKokKatmani: ViewModifier {
             .overlay { SKDisclaimerHost() }
             .modifier(SKCoachmarkKoprusu())
             .overlay { CoachmarkOverlayView() }
-            .onAppear { SKKokYanEtkileri.kokGorundu(router: router) }
+            .onAppear {
+                guard !kokGoruldu else { return }
+                kokGoruldu = true
+                SKKokYanEtkileri.kokGorundu(router: router)
+            }
             // Classic'in `.traumaShake()` + en sondaki Omegatsu sonucu:
             // dünya sarsılırken tören SABİT kalır (MainTabView sonu, aynı sıra).
             .traumaShake()
@@ -276,7 +285,7 @@ private struct SKBildirimTostuHost: View {
                     .foregroundStyle(barbellRengi)
                 Text(barbellMetni)
                     .font(.rdlAile(TemaYonetici.yazi.govde, normalize(13), relativeTo: .footnote, weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, normalizeWidth(24))

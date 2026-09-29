@@ -17,7 +17,7 @@ struct Score: View {
         ZStack{
             RoundedRectangle(cornerRadius: normalize(4))
                 .frame(width: normalizeWidth(52), height: normalizeHeight(24))
-                .foregroundStyle(.colorSurfaceDark)
+                .foregroundStyle(Color.rdlGirdi)
             
             HStack{
                 Image(iconName)

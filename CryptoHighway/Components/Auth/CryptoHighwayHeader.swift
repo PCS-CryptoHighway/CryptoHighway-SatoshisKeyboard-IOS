@@ -17,7 +17,7 @@ struct CryptoHighwayHeader: View {
             
             Text(navigationTitle)
                 .font(.inter(20, weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             Spacer()
         }
         .padding(.top, normalizeHeight(32))

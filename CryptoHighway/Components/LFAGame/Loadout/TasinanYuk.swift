@@ -90,14 +90,14 @@ struct TasinanYuk: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(YukMetin.t("loadout.title"))
                 .rdlYazi(.bolum)
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             VStack(spacing: normalizeHeight(4)) {
                 ForEach(kadranlar, id: \.ad) { kadran in
                     HStack(spacing: normalizeWidth(8)) {
                         Text(kadran.ad)
                             .rdlYazi(.satir)
-                            .foregroundStyle(.colorTextDark.opacity(kadran.ciplak ? 0.35 : 0.6))
+                            .foregroundStyle(Color.rdlMetin.opacity(kadran.ciplak ? 0.35 : 0.6))
 
                         // Noktalı köprü — göz adı değere kayıtsız bağlar.
                         Rectangle()
@@ -107,7 +107,7 @@ struct TasinanYuk: View {
                         Text(kadran.ciplak ? YukMetin.t("loadout.bare") : (kadran.deger ?? ""))
                             .rdlYazi(.satir)
                             .foregroundStyle(kadran.ciplak
-                                             ? Color.colorTextDark.opacity(0.35)
+                                             ? Color.rdlSolukIkincil
                                              : Color.brandCyan)
                             .monospacedDigit()
                             .lineLimit(1)
@@ -124,7 +124,7 @@ struct TasinanYuk: View {
 
             Text(YukMetin.t("loadout.note"))
                 .rdlYazi(.mantra)
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

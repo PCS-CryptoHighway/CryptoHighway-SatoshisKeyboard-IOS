@@ -30,7 +30,7 @@ struct MerchantSearchFilter: View {
                                 .foregroundStyle(
                                     selectedSearchIndex == i
                                         ? .brand
-                                        : .colorTextDark.opacity(0.6)
+                                        : Color.rdlMetin.opacity(0.6)
                                 )
                                 .lineLimit(1)
                                 .padding(.vertical, normalizeHeight(8))
@@ -53,7 +53,7 @@ struct MerchantSearchFilter: View {
             .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlKart)
             )
 
             // MARK: - Search Toggle Button
@@ -71,7 +71,7 @@ struct MerchantSearchFilter: View {
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
                     )
-                    .foregroundStyle(showSearch ? .brand : .colorTextDark)
+                    .foregroundStyle(showSearch ? .brand : Color.rdlMetin)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
@@ -79,7 +79,7 @@ struct MerchantSearchFilter: View {
                             .foregroundStyle(
                                 showSearch
                                     ? .brand.opacity(0.2)
-                                    : .colorBlack.opacity(0.2)
+                                    : Color.rdlKart
                             )
                     )
             }
@@ -97,7 +97,7 @@ struct MerchantSearchFilter: View {
                 Image(sort == "asc" ? "ArrowsDownUp" : "ArrowsDownUp2")
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
@@ -106,7 +106,7 @@ struct MerchantSearchFilter: View {
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorBlack.opacity(0.2))
+                            .foregroundStyle(Color.rdlKart)
                     )
             }
         }

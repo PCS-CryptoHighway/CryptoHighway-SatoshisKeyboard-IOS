@@ -69,6 +69,11 @@ def main() -> int:
     t = ROZET.read_text(encoding="utf-8")
     a = opaklik(t, r'Text\(AppLocale\.t\("sim\.badge"\)\)(?:.|\n)*?'
                    r'\.foregroundStyle\(\.colorTextDark\.opacity\((0?\.\d+)\)\)')
+    # M1-E E2-2: rozet metni adsız α yerine ROL (`Color.rdlSoluk`, her temada
+    # AA — E1-7 dip kuralının ikizi); SK'de rozet çifti `SKCanliRozeti`.
+    if a is None and re.search(r'Text\(AppLocale\.t\("sim\.badge"\)\)(?:.|\n)*?'
+                               r'\.foregroundStyle\(Color\.rdlSoluk\)', t):
+        a = 1.0
     if a is None:
         print("🔴 U0 VAKUM: rozetin opaklık çapası BULUNAMADI — "
               "nöbet konusunu göremiyor, bu 'temiz' değil KÖRLÜK.")
@@ -91,6 +96,11 @@ def main() -> int:
     # yakaladı: koştu, kırmızı yandı, çapanın koptuğunu SÖYLEDİ.
     b = opaklik(t2, r'\.foregroundStyle\((?:\.colorTextDark|Color\.rdlMetin)'
                     r'\.opacity\((0?\.\d+)\)\)')
+    # M1-E E1-7: adsız α yerine ROL (`Color.rdlSoluk`, her temada AA — Pro
+    # #94A3B8, Simple/Focus #707070 = M0 `--muted`). Rolün α'sı 1; çapa
+    # rol biçimini de tanır, yoksa doğru bir değişimde vakuma düşerdi.
+    if b is None and re.search(r'\.foregroundStyle\(Color\.rdlSoluk\)', t2):
+        b = 1.0
     if b is None:
         print("🔴 U0 VAKUM: dip uyarının opaklık çapası BULUNAMADI.")
         return 1

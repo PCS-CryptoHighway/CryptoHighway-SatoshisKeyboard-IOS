@@ -12,23 +12,23 @@ struct orText: View {
         HStack{
             Rectangle()
                 .frame(height: normalizeHeight(1))
-                .foregroundStyle(.colorSurfaceDark)
+                .foregroundStyle(Color.rdlCizgi)
             
             Text("or")
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .padding(.horizontal, normalizeWidth(16))
             
             Rectangle()
                 .frame(height: normalizeHeight(1))
-                .foregroundStyle(.colorSurfaceDark)
+                .foregroundStyle(Color.rdlCizgi)
         }
     }
 }
 
 #Preview {
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
         orText()
     }

@@ -71,7 +71,7 @@ struct FavoritesCoinsAndSearch: View {
                 Image("MagnifyingGlass")
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(
                         width: normalizeWidth(20),
                         height: normalizeWidth(20)

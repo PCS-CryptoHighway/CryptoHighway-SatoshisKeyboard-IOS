@@ -23,8 +23,9 @@
 //  ═══ NİYE ÖNCE ÇEKMECE KAPANIR, SONRA KABUK DEĞİŞİR ═══════════════════════
 //  Kabuk değişimi kök ağacını yıkar. O yıkım bir çekmece açıkken olursa
 //  oyuncu kapanmayan bir panelin altından başka bir uygulamaya düşer. Bu
-//  yüzden `kapanis` çağrılır, sonra `SKCekmece.git`in kanıtlanmış 0,18 sn'si
-//  beklenir — aynı zamanlama, aynı sebep ("önce kapan, sonra yürü").
+//  yüzden `kapanis` çağrılır ve kabuk değişimi ona verilir: SK çekmecesi işi
+//  kapanış ANİMASYONU bitince koşturur (`SKCekmece.kapat(sonra:)`, #50),
+//  Classic yan menüsü kendi 0,18 sn'siyle — "önce kapan, sonra yürü".
 //
 
 import SwiftUI
@@ -33,7 +34,8 @@ struct SKKabukAnahtari: View {
 
     /// Çağıran yerin kapanışı (çekmece kapatma). Ayarlar'da ve kartta YOK —
     /// orada kapanacak bir panel de yoktur.
-    var kapanis: (() -> Void)?
+    /// Kapanış: verilen işi kapanış BİTİNCE çağırır (#50; `SKCekmece.kapat`).
+    var kapanis: ((@escaping () -> Void) -> Void)?
 
     /// "MODE" etiketi çizilsin mi. Ayarlar'da `false`: o sayfanın kendi
     /// bölüm başlığı zaten "Mode" diyor ve aynı kelimeyi iki kez basmak
@@ -103,9 +105,6 @@ struct SKKabukAnahtari: View {
             secim.sec(kabuk)
             return
         }
-        kapanis()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            secim.sec(kabuk)
-        }
+        kapanis { secim.sec(kabuk) }
     }
 }

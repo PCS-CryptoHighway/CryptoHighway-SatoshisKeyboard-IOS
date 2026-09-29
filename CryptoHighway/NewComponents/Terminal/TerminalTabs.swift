@@ -34,7 +34,7 @@ struct DoctrineSelectedTabBackground: View {
 private struct DoctrineTabAccent {
     static func color(worn: String, isSelected: Bool) -> Color {
         let accent = IdentitySet(rawValue: worn)?.accent ?? .brand
-        return isSelected ? accent : .colorTextDark.opacity(0.6)
+        return isSelected ? accent : .rdlSoluk
     }
 }
 
@@ -259,7 +259,7 @@ struct ProTabs: View {
 #Preview {
     @Previewable @State var selectedTab: TerminalTab = .store
     ZStack {
-        Color.colorTabBar
+        Color.rdlZemin
             .ignoresSafeArea()
         TerminalTabs(selectedTab: $selectedTab)
             .padding(.horizontal, normalizeWidth(16))

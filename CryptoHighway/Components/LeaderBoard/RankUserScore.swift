@@ -196,7 +196,7 @@ struct RankUserScore: View {
                 HStack(spacing: normalizeWidth(4)) {
                     Text(displayTitle)
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(vipAccent ?? .colorTextDark) // VIP isim rengi (kozmetik)
+                        .foregroundStyle(vipAccent ?? Color.rdlMetin) // VIP isim rengi (kozmetik)
                         .lineLimit(1)
 
                     // FAZ-5 VIP mini rozet — tier renginde küçük taç (kozmetik).
@@ -296,7 +296,7 @@ struct RankUserScore: View {
                 if showsSubtitle {
                     Text(username)
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .lineLimit(1)
                 }
             }
@@ -376,7 +376,7 @@ struct RankUserScore: View {
 
 #Preview {
     ZStack {
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
         VStack {
             RankUserScore()
