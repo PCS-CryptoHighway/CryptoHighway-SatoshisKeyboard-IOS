@@ -4768,6 +4768,7 @@
 "sk.ors.engel.masteryok" = "You need a Quantum Reforge Master first.";
 "sk.ors.engel.standardbitti" = "Standard ladder complete.";
 "sk.ors.engel.tepe" = "The top of the ladder.";
+"sk.ors.engel.kayip" = "This Satoshi's Keyboard was lost to the next keeper. A lost keyboard can't be reforged.";
 "sk.ors.engel.trial" = "Trial keyboards can't be reforged.";
 "sk.ors.hata.ag" = "Couldn't reach the server — tap again, the same strike is resent.";
 "sk.ors.hata.yetersiz" = "Not enough gold or Virtual $ for this step.";
@@ -4787,12 +4788,15 @@
 "sk.ors.orsu.vur" = "STRIKE";
 "sk.ors.probe.baslik" = "QUANTUM REFORGE";
 "sk.ors.rozet.oyunici" = "IN-GAME";
+"sk.ors.rozet.kayip" = "LOST";
 "sk.ors.rozet.trial" = "TRIAL";
 "sk.ors.secici.baslik" = "KEYBOARD & MASTER";
 "sk.ors.secici.klavyeler" = "KEYBOARDS";
 "sk.ors.secici.klavyeyok" = "No keyboards yet.";
 "sk.ors.secici.master" = "QUANTUM REFORGE MASTER";
 "sk.ors.secici.masteryok" = "No Master yet.";
+"sk.ors.secici.kayip" = "Lost to Keeper No. %d";
+"sk.ors.secici.kayipnosuz" = "Lost · can't be reforged";
 "sk.ors.secici.trial" = "Trial · can't be reforged";
 "sk.ors.seviye" = "level %d";
 "sk.ors.tarif.baslik" = "RECIPE";
