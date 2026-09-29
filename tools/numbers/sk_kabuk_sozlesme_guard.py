@@ -60,6 +60,10 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
   Y7 · M3 VARIŞI (I4-K 2026-09-28) — `M3_VARISLARI` tablosundaki yedi ray
        çipinin `hedef:` ifadesi birebir (`.yol(.arcade)` … LEGEND `.kok`).
        Çip `henuzYok`a geri düşerse ya da başka yola bağlanırsa KIRMIZI.
+  Y8 · M4 VARIŞI (I5-0 2026-09-29) — `M4_VARISLARI` tablosundaki dört ray
+       çipinin (Ranked PVP · LSA · Workshop LASER · Pro BTC FALL) `hedef:`
+       ifadesi birebir. PVP Arena'dır, M4'ün (M4 notu §1.2 G1). Çekmecedeki üç
+       M4 satırı `sk_cekmece_kapsami_guard` C5'te.
   Y6 · SAYAÇTAN DİNLEYİCİYE AKIŞ — `SKUstBarKoprusu` sayacı okur ve değişimde
        cüzdan · zil · seri tazeler, köprü çubuğa takılı; `Signal` sayacı okur,
        değişimde tepe çapasına kayar + `refreshView(ustBarTazeler: true)`,
@@ -117,6 +121,15 @@ M3_VARISLARI = {
                   "EVENTS": ".yol(.events)"},
     "rayLegend": {"LEGEND": ".kok", "COUNCIL": ".yol(.council)", "VOTE": ".yol(.vote)",
                   "HALL OF CHAMPIONS": ".yol(.hallOfChampions)"},
+}
+
+# ── M4 VARIŞ TABLOSU — M4-MIMARI-NOTU §2.5 + §8.1 I5-0 (2026-09-29) ─────
+# Y7'nin ikizi: `henuzYok("M4")` / PVP'nin eski `henuzYok("M3")` etiketi
+# geri gelirse ya da çip başka bir yola bağlanırsa KIRMIZI (Y8).
+M4_VARISLARI = {
+    "rayRanked":   {"PVP": ".yol(.arenaDuel)", "LSA": ".yol(.lsa)"},
+    "rayWorkshop": {"LASER": ".yol(.laser)"},
+    "rayPro":      {"BTC FALL": ".yol(.btcFall)"},
 }
 
 # ── PİL TABLOSU — §0.3 (Fun/Ranked KARAR) + §0.4 h.43 (KARAR 2026-09-21, taslaktaki gibi) ──
@@ -618,6 +631,18 @@ def main() -> int:
     if m3_sayisi != 7:
         hata.append(f"Y7 · VAKUM — M3 varış tablosu {m3_sayisi} çip (7 beklenir)")
 
+    # ── Y8 · M4 VARIŞI ───────────────────────────────────────────────────
+    m4_sayisi = 0
+    for ray, tablo in M4_VARISLARI.items():
+        hedefler = hedef_oku(kod, ray) or {}
+        for cip, beklenen in tablo.items():
+            m4_sayisi += 1
+            bulunan = hedefler.get(cip)
+            if bulunan != beklenen:
+                hata.append(f"Y8 · `{ray}` › {cip} varışı `{bulunan}` — M4 sözleşmesi `{beklenen}`")
+    if m4_sayisi != 4:
+        hata.append(f"Y8 · VAKUM — M4 varış tablosu {m4_sayisi} çip (4 beklenir)")
+
     hata.extend(davranis_yasalari())
 
     if hata:
@@ -628,7 +653,7 @@ def main() -> int:
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
           f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · her dünya iki aşama, Pro BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
-          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
+          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · M4 varışı Y8 ({m4_sayisi} çip) · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
           f"hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")

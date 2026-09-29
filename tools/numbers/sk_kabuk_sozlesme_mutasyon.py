@@ -182,6 +182,13 @@ MUTASYONLAR += [
     ("V2 M3 çipi yanlış yola bağlandı (ARCADE → games)", "Y7",
      '        .init(ad: "ARCADE",       hedef: .yol(.arcade)),\n',
      '        .init(ad: "ARCADE",       hedef: .yol(.games)),\n'),
+    # ── M4 varışı (I5-0 2026-09-29) ─────────────────────────────────────
+    ("V3 M4 çipi henuzYok'a geri düştü (LASER)", "Y8",
+     '        .init(ad: "LASER",           hedef: .yol(.laser)),\n',
+     '        .init(ad: "LASER",           hedef: .henuzYok("M4")),\n'),
+    ("V4 PVP eski M3 etiketine döndü", "Y8",
+     '        .init(ad: "PVP",      hedef: .yol(.arenaDuel)),\n',
+     '        .init(ad: "PVP",      hedef: .henuzYok("M3")),\n'),
 ]
 # ── sk-gezinme 2026-09-26 (DENETIM-GEZINME A2 · A4 · A5 · A7 · A8 · N2–N6) ──
 DUNYA_KOKU = KABUK / "SKDunyaKoku.swift"

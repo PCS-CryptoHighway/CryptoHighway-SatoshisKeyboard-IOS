@@ -307,8 +307,8 @@ extension SKDunya {
     ]
     static let rayRanked: [SKCip] = [
         .init(ad: "TERMINAL", hedef: .kok),
-        .init(ad: "PVP",      hedef: .henuzYok("M3")),
-        .init(ad: "LSA",      hedef: .henuzYok("M4")),
+        .init(ad: "PVP",      hedef: .yol(.arenaDuel)),
+        .init(ad: "LSA",      hedef: .yol(.lsa)),
     ]
 
     // ── Train ─────────────────────────────────────────────────────────────
@@ -332,7 +332,7 @@ extension SKDunya {
     // ── Keyboard ──────────────────────────────────────────────────────────
     static let rayWorkshop: [SKCip] = [
         .init(ad: "KEYBOARD",        hedef: .kok),
-        .init(ad: "LASER",           hedef: .henuzYok("M4")),
+        .init(ad: "LASER",           hedef: .yol(.laser)),
         .init(ad: "FORGE",           hedef: .henuzYok("M2")),
         .init(ad: "QUANTUM REFORGE", hedef: .yol(.quantumForge)),
         .init(ad: "PACKS",           hedef: .yol(.packs)),
@@ -381,7 +381,7 @@ extension SKDunya {
         .init(ad: "CLASH",           hedef: .yol(.clash)),
         .init(ad: "FIGHT ARENA",     hedef: .yol(.fightArena)),
         .init(ad: "MINERIFT",        hedef: .yol(.rift)),
-        .init(ad: "BTC FALL",        hedef: .henuzYok("M4")),
+        .init(ad: "BTC FALL",        hedef: .yol(.btcFall)),
         .init(ad: "SEFER",           hedef: .yol(.sefer)),
         .init(ad: "HUNT",            hedef: .yol(.hunt)),
         // TME = True Mind Engine; tek ad TRUE MIND (M1-E · E-2, notu §9 D8).

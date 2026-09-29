@@ -1,0 +1,11 @@
+/* SKArena.strings (EN) — M4 · I5-0 iskeleti.
+   ARENA — düello + royale (lig kimlikleri `SKLig.swift`)
+   Kod yalnız kimlik taşır; metin bu tablodadır, EN kanonik gövde `SKM4Metin.swift`
+   yedeğiyle BİREBİR. Ekran dilimleri (I5-a…e) kendi anahtarlarını buraya ekler. */
+
+"arena.league.copper" = "Copper";
+"arena.league.iron" = "Iron";
+"arena.league.steel" = "Steel";
+"arena.league.titanium" = "Titanium";
+"arena.league.obsidian" = "Obsidian";
+"arena.league.genesis" = "Genesis";

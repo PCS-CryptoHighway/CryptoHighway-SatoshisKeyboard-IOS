@@ -1,0 +1,29 @@
+/* SKLfk.strings (EN) — M4 · I5-0 iskeleti.
+   LFK — LASER + LSA + LFK eşyaları (kimlikler `SKLfk.swift`: SKLfkTaban · SKLfkEk)
+   Kod yalnız kimlik taşır; metin bu tablodadır, EN kanonik gövde `SKM4Metin.swift`
+   yedeğiyle BİREBİR. Ekran dilimleri (I5-a…e) kendi anahtarlarını buraya ekler. */
+
+"lfk.base.lens.name" = "Focus Lens";
+"lfk.base.lens.passive" = "targets burn longer";
+"lfk.base.lens.active" = "Slow Glow";
+"lfk.base.lens.active.describe" = "For 6 seconds new targets burn twice as long.";
+"lfk.base.diode.name" = "Laser Diode";
+"lfk.base.diode.passive" = "combo window";
+"lfk.base.diode.active" = "Overcharge";
+"lfk.base.diode.active.describe" = "The next 8 hits add 2 to the combo.";
+"lfk.base.sigil.name" = "Keycap Sigil";
+"lfk.base.sigil.passive" = "drop chance";
+"lfk.base.sigil.active" = "Lucky Strike";
+"lfk.base.sigil.active.describe" = "The next drop roll has double the chance.";
+"lfk.base.heatsink.name" = "Heat Sink";
+"lfk.base.heatsink.passive" = "slower combo drain";
+"lfk.base.heatsink.active" = "Cool Head";
+"lfk.base.heatsink.active.describe" = "The next broken combo is saved.";
+"lfk.base.scope.name" = "Steady Scope";
+"lfk.base.scope.passive" = "a losing close this small keeps the focus combo";
+"lfk.base.scope.active" = "Lock-on";
+"lfk.base.scope.active.describe" = "For 30 seconds profitable closes add 2 to the combo.";
+"lfk.affix.gold" = "run gold";
+"lfk.affix.points" = "points";
+"lfk.affix.drop" = "drop chance";
+"lfk.affix.window" = "combo window";

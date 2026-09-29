@@ -1,0 +1,29 @@
+/* SKLfk.strings (TR) — M4 · I5-0 iskeleti.
+   LFK — LASER + LSA + LFK eşyaları (kimlikler `SKLfk.swift`: SKLfkTaban · SKLfkEk)
+   Kod yalnız kimlik taşır; metin bu tablodadır, EN kanonik gövde `SKM4Metin.swift`
+   yedeğiyle BİREBİR. Ekran dilimleri (I5-a…e) kendi anahtarlarını buraya ekler. */
+
+"lfk.base.lens.name" = "Focus Lens";
+"lfk.base.lens.passive" = "hedefler daha uzun yanar";
+"lfk.base.lens.active" = "Slow Glow";
+"lfk.base.lens.active.describe" = "6 saniye boyunca yeni hedefler iki kat uzun yanar.";
+"lfk.base.diode.name" = "Laser Diode";
+"lfk.base.diode.passive" = "kombo penceresi";
+"lfk.base.diode.active" = "Overcharge";
+"lfk.base.diode.active.describe" = "Sonraki 8 isabet komboya 2 ekler.";
+"lfk.base.sigil.name" = "Keycap Sigil";
+"lfk.base.sigil.passive" = "düşüş şansı";
+"lfk.base.sigil.active" = "Lucky Strike";
+"lfk.base.sigil.active.describe" = "Sonraki düşüş atışının şansı iki katıdır.";
+"lfk.base.heatsink.name" = "Heat Sink";
+"lfk.base.heatsink.passive" = "kombo daha yavaş erir";
+"lfk.base.heatsink.active" = "Cool Head";
+"lfk.base.heatsink.active.describe" = "Kırılan sonraki kombo kurtarılır.";
+"lfk.base.scope.name" = "Steady Scope";
+"lfk.base.scope.passive" = "bu kadar küçük zararlı kapanış odak kombosunu korur";
+"lfk.base.scope.active" = "Lock-on";
+"lfk.base.scope.active.describe" = "30 saniye boyunca kârlı kapanışlar komboya 2 ekler.";
+"lfk.affix.gold" = "koşu gold'u";
+"lfk.affix.points" = "puan";
+"lfk.affix.drop" = "düşüş şansı";
+"lfk.affix.window" = "kombo penceresi";

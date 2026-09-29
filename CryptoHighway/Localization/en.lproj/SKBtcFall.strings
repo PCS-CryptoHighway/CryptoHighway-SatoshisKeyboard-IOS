@@ -1,0 +1,13 @@
+/* SKBtcFall.strings (EN) — M4 · I5-0 iskeleti.
+   BTC FALL — dört güç (kimlikler `SKBtcFallKurali.swift` › SKBtcFallGucu). Marka adı METİNDE geçmez; kademeler yalnız sanatla çizilir.
+   Kod yalnız kimlik taşır; metin bu tablodadır, EN kanonik gövde `SKM4Metin.swift`
+   yedeğiyle BİREBİR. Ekran dilimleri (I5-a…e) kendi anahtarlarını buraya ekler. */
+
+"btcfall.power.token_burn" = "TOKEN BURN";
+"btcfall.power.token_burn.describe" = "Removes the coin you pick.";
+"btcfall.power.pump_it" = "PUMP IT";
+"btcfall.power.pump_it.describe" = "Lifts the coin you pick one tier.";
+"btcfall.power.p2p_swap" = "P2P SWAP";
+"btcfall.power.p2p_swap.describe" = "Swaps the places of two coins.";
+"btcfall.power.dust_sweep" = "DUST SWEEP";
+"btcfall.power.dust_sweep.describe" = "Clears every coin of the lowest tier in the box.";

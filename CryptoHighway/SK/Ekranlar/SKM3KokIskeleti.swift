@@ -45,8 +45,9 @@ struct SKM3KokIskeleti: View {
     /// ikinci bir ad doğmaz.
     let dilAnahtari: String
     let baslik: String
-    /// ⓘ sayfası (`arcade.page` gibi). Katalogda yoksa ⓘ çizilmez.
-    let bilgi: String
+    /// ⓘ sayfası (`arcade.page` gibi). Katalogda yoksa ⓘ çizilmez; `nil` =
+    /// sayfası henüz sunucuda doğmamış yüzey (M4 BTC FALL: `btcfall.*` S5-d'nin).
+    let bilgi: String?
     var durum: SKM3KokDurumu = .offline
     /// İtilen ekran kendi başlığını yazar; dünya kökü (Legend) yazmaz —
     /// başlığı SK üst çubuğu taşır.

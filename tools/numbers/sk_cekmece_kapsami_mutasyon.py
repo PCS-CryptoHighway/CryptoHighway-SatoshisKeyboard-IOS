@@ -27,15 +27,18 @@ MUTASYONLAR = [
      '        .init(ad: "TRANSPARENCY",    hedef: .yol(.transparency)),\n',
      '        // .init(ad: "TRANSPARENCY",    hedef: .yol(.transparency)),\n'),
     ("K4 skFazlasi sırası bozuldu", "C3", "cek",
-     '        .init(ad: "LFK",             hedef: .henuzYok("M4")),\n'
+     '        .init(ad: "LFK",             hedef: .yol(.lfk)),\n'
      '        .init(ad: "TOKEN LAUNCH",    hedef: .yol(.tokenLaunch)),\n',
      '        .init(ad: "TOKEN LAUNCH",    hedef: .yol(.tokenLaunch)),\n'
-     '        .init(ad: "LFK",             hedef: .henuzYok("M4")),\n'),
+     '        .init(ad: "LFK",             hedef: .yol(.lfk)),\n'),
     ("K5 M3 çekmece satırı henuzYok'a döndü", "C4", "cek",
      '        .init(ad: "INVITE & GIFT",   hedef: .yol(.inviteGift)),\n',
      '        .init(ad: "INVITE & GIFT",   hedef: .henuzYok("M3")),\n'),
     ("K6 dünya kökü çizimi söküldü (Dōjō)", "C1b", "kok",
      "            LFAPlayView()\n", "            EmptyView()\n"),
+    ("K7 M4 çekmece satırı henuzYok'a döndü (MERGE FALL)", "C5", "cek",
+     '        .init(ad: "MERGE FALL",      hedef: .yol(.mergeFall)),\n',
+     '        .init(ad: "MERGE FALL",      hedef: .henuzYok("M4")),\n'),
 ]
 
 

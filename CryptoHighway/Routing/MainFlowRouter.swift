@@ -199,6 +199,14 @@ final class MainFlowRouter: ObservableObject {
         case skHallOfChampionsKoku
         case skTransparencyKoku
         case skInviteGiftKoku
+        // ── M4 · SK yüzeyleri (I5-0) — bugün boş kök, `SK/Ekranlar/*Koku` ──
+        case skLfkKoku
+        case skLaserKoku
+        case skLsaKoku
+        case skMergeFallKoku
+        case skArenaDuelKoku
+        case skArenaRoyaleKoku
+        case skBtcFallKoku
     }
 
     // MARK: - Navigation Loading Overlay
@@ -665,6 +673,42 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.skInviteGiftKoku)
     }
 
+    // ── M4 · SK yüzeyleri (I5-0). Çağıran tek yer `SKYol.yurut`. ──
+    func pushSkLfk() {
+        triggerNavLoading()
+        activePath.append(.skLfkKoku)
+    }
+
+    func pushSkLaser() {
+        triggerNavLoading()
+        activePath.append(.skLaserKoku)
+    }
+
+    func pushSkLsa() {
+        triggerNavLoading()
+        activePath.append(.skLsaKoku)
+    }
+
+    func pushSkMergeFall() {
+        triggerNavLoading()
+        activePath.append(.skMergeFallKoku)
+    }
+
+    func pushSkArenaDuel() {
+        triggerNavLoading()
+        activePath.append(.skArenaDuelKoku)
+    }
+
+    func pushSkArenaRoyale() {
+        triggerNavLoading()
+        activePath.append(.skArenaRoyaleKoku)
+    }
+
+    func pushSkBtcFall() {
+        triggerNavLoading()
+        activePath.append(.skBtcFallKoku)
+    }
+
     /// GÜN DEFTERİ — Profile › DAY LEDGER. İki dokunuş (UX sözleşmesi).
     func pushDayLedger() {
         triggerNavLoading()
@@ -1041,6 +1085,13 @@ final class MainFlowRouter: ObservableObject {
             case .skHallOfChampionsKoku: SKHallOfChampionsKoku()
             case .skTransparencyKoku: SKTransparencyKoku()
             case .skInviteGiftKoku: SKInviteGiftKoku()
+            case .skLfkKoku: SKLfkKoku()
+            case .skLaserKoku: SKLaserKoku()
+            case .skLsaKoku: SKLsaKoku()
+            case .skMergeFallKoku: SKMergeFallKoku()
+            case .skArenaDuelKoku: SKArenaDuelKoku()
+            case .skArenaRoyaleKoku: SKArenaRoyaleKoku()
+            case .skBtcFallKoku: SKBtcFallKoku()
             }
         }
         .navigationBarBackButtonHidden()

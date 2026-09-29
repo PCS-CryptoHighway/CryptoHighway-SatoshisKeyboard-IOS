@@ -117,6 +117,21 @@ enum SKYol: String, CaseIterable, Hashable {
     case transparency
     case inviteGift
 
+    // ── M4 YÜZEYLERİ (M4-MIMARI-NOTU §2.5 · I5-0 yol sözleşmesi) ──────────
+    //
+    // Yedi giriş (Ranked rayı PVP · LSA · Workshop rayı LASER · Pro rayı
+    // BTC FALL · çekmece LFK · PVP ROYALE · MERGE FALL) bugün BOŞ KÖKE gider:
+    // `SK/Ekranlar/<Ad>Koku.swift` — başlık, ⓘ ve dürüst OFFLINE hâl; servis
+    // yok, sahte satır yok. Ekranı I5-a/b/c/d/e doldurur, yol değişmez.
+    // PVP ile PVP ROYALE Arena'dır ve M4'ündür (M4 §1.2 G1).
+    case lfk
+    case laser
+    case lsa
+    case mergeFall
+    case arenaDuel
+    case arenaRoyale
+    case btcFall
+
     @MainActor
     func yurut(_ router: MainFlowRouter) {
         switch self {
@@ -194,6 +209,14 @@ enum SKYol: String, CaseIterable, Hashable {
         case .hallOfChampions:      router.pushSkHallOfChampions()
         case .transparency:         router.pushSkTransparency()
         case .inviteGift:           router.pushSkInviteGift()
+
+        case .lfk:                  router.pushSkLfk()
+        case .laser:                router.pushSkLaser()
+        case .lsa:                  router.pushSkLsa()
+        case .mergeFall:            router.pushSkMergeFall()
+        case .arenaDuel:            router.pushSkArenaDuel()
+        case .arenaRoyale:          router.pushSkArenaRoyale()
+        case .btcFall:              router.pushSkBtcFall()
         }
     }
 }

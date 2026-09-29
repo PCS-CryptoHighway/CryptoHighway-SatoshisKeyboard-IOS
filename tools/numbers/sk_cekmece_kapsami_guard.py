@@ -25,6 +25,9 @@ kapı kuruldu.
   C4 · M3 VARIŞI — çekmecedeki M3 satırları (TOKEN LAUNCH · INVITE & GIFT ·
        TRANSPARENCY) tablodaki yola bağlı; `henuzYok`a geri düşerse KIRMIZI.
        Raydaki M3 çipleri `sk_kabuk_sozlesme_guard` Y7'de.
+  C5 · M4 VARIŞI (I5-0 2026-09-29) — çekmecedeki M4 satırları (LFK · PVP
+       ROYALE · MERGE FALL) tablodaki yola bağlı; PVP ROYALE Arena'dır, M4'ün
+       (M4 notu §1.2 G1). Raydaki dört M4 çipi `sk_kabuk_sozlesme_guard` Y8'de.
 
 ═══ VAKUM ════════════════════════════════════════════════════════════════════
 Yorumlar sökülür (`sk_kabuk_sozlesme_guard.kodu_ayikla`, kendi sınavıyla).
@@ -51,6 +54,10 @@ SK_FAZLASI = ["LFK", "TOKEN LAUNCH", "PVP ROYALE", "MERGE FALL", "BOARDS",
 M3_CEKMECE = {"TOKEN LAUNCH": ".yol(.tokenLaunch)",
               "INVITE & GIFT": ".yol(.inviteGift)",
               "TRANSPARENCY": ".yol(.transparency)"}
+# M4-MIMARI-NOTU §2.5 · §8.1 I5-0
+M4_CEKMECE = {"LFK": ".yol(.lfk)",
+              "PVP ROYALE": ".yol(.arenaRoyale)",
+              "MERGE FALL": ".yol(.mergeFall)"}
 ASGARI_YOL = 60
 DUNYA_KOKU = KABUK / "SKDunyaKoku.swift"
 # yol → SKDunyaKoku'daki çizim ifadesi (kodda, yorumda değil)
@@ -124,6 +131,9 @@ def main() -> int:
     for ad, beklenen in M3_CEKMECE.items():
         if fazla.get(ad) != beklenen:
             hata.append(f"C4 · çekmece › {ad} varışı `{fazla.get(ad)}` — M3 sözleşmesi `{beklenen}`")
+    for ad, beklenen in M4_CEKMECE.items():
+        if fazla.get(ad) != beklenen:
+            hata.append(f"C5 · çekmece › {ad} varışı `{fazla.get(ad)}` — M4 sözleşmesi `{beklenen}`")
 
     if hata:
         print("🔴 SK ÇEKMECE KAPSAMI:")
@@ -132,7 +142,7 @@ def main() -> int:
         return 1
     print(f"✅ SK ÇEKMECE KAPSAMI: {len(vakalar)} `SKYol` vakasının hepsi rayda ya da çekmecede "
           f"(C1; {len(KOK_OLARAK)}'si dünya kökü C1b) · hayalet yol 0 (C2) · skFazlasi {len(SK_FAZLASI)} satır sırasıyla (C3) · "
-          f"M3 çekmece varışı {len(M3_CEKMECE)} (C4)")
+          f"M3 çekmece varışı {len(M3_CEKMECE)} (C4) · M4 çekmece varışı {len(M4_CEKMECE)} (C5)")
     return 0
 
 

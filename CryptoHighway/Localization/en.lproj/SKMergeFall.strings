@@ -1,0 +1,9 @@
+/* SKMergeFall.strings (EN) — M4 · I5-0 iskeleti.
+   SK MERGE FALL (kademeler `SKMergeFall.swift`, kozmetik zarı `SKMergeFallDusus.swift`)
+   Kod yalnız kimlik taşır; metin bu tablodadır, EN kanonik gövde `SKM4Metin.swift`
+   yedeğiyle BİREBİR. Ekran dilimleri (I5-a…e) kendi anahtarlarını buraya ekler. */
+
+"mf.rarity.common" = "Common";
+"mf.rarity.rare" = "Rare";
+"mf.rarity.epic" = "Epic";
+"mf.rarity.relic" = "Relic";

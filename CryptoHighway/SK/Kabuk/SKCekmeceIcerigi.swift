@@ -37,12 +37,13 @@ enum SKCekmeceIcerigi {
     /// SK'nin rayda olmayan yüzeyleri (M0 taslağı `chrome.js` SEMBOL
     /// `MORE_SK` + §0.3'ün *"Raydan çıkanlar çekmecede: LFK (bütün sayfa),
     /// TOKEN LAUNCH, PVP ROYALE, …"* cümlesi). M3'ün üçü (TOKEN LAUNCH ·
-    /// INVITE & GIFT · TRANSPARENCY) boş köke bağlı (I4-K); ötekiler henüz yok.
+    /// INVITE & GIFT · TRANSPARENCY) boş köke bağlı (I4-K); M4'ün üçü (LFK ·
+    /// PVP ROYALE · MERGE FALL) boş köke bağlı (I5-0); ötekiler henüz yok.
     static let skFazlasi: [SKCekmeceSatiri] = [
-        .init(ad: "LFK",             hedef: .henuzYok("M4")),
+        .init(ad: "LFK",             hedef: .yol(.lfk)),
         .init(ad: "TOKEN LAUNCH",    hedef: .yol(.tokenLaunch)),
-        .init(ad: "PVP ROYALE",      hedef: .henuzYok("M3")),
-        .init(ad: "MERGE FALL",      hedef: .henuzYok("M4")),
+        .init(ad: "PVP ROYALE",      hedef: .yol(.arenaRoyale)),
+        .init(ad: "MERGE FALL",      hedef: .yol(.mergeFall)),
         .init(ad: "BOARDS",          hedef: .henuzYok("M2")),
         .init(ad: "STREAK & QUESTS", hedef: .henuzYok("M2")),
         .init(ad: "INVITE & GIFT",   hedef: .yol(.inviteGift)),
