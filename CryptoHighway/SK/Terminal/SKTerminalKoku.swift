@@ -85,6 +85,8 @@ struct SKTerminalKoku: View {
                 .padding(.bottom, normalize(16))
             }
             .scrollDismissesKeyboard(.interactively)
+            // TEMİNAT · KÂR AL · ZARAR DURDUR · TRAILING: "Tamam" + dışarı dokunuş (grafik jesti yutsa da).
+            .skSayiKlavyesiKapanisi()
             .background(Color.rdlZemin)
             // I-c: CLOSE kıvılcımı ve klavye buharı (tuval `paused` — akmıyorken kare yok).
             .overlay { SKParcacikKatmani(havuz: .ortak) }

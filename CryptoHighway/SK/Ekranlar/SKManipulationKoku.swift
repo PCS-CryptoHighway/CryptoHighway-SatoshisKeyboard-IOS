@@ -17,5 +17,7 @@ struct SKManipulationKoku: View {
             SKManipulationEkrani(itilen: true)
         }
         .skM3KokZemini()
+        // piyasa emri: fiyat · adet (sayı klavyesi): "Tamam" + dışarı dokunuş (`SKSayiKlavyesi`).
+        .skSayiKlavyesiKapanisi()
     }
 }

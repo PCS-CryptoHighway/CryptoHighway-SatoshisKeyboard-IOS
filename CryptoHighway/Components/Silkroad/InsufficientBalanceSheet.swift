@@ -82,6 +82,8 @@ struct InsufficientBalanceSheet: View {
         }
         .presentationDetents([.height(normalizeHeight(454))])
         .scrollDismissesKeyboard(.immediately)
+        // BID/ASK sayı klavyesi: "Tamam" + dışarı dokunuş (`SKSayiKlavyesi`).
+        .skSayiKlavyesiKapanisi(cubuk: true)
         .safeAreaInset(edge: .bottom) {
             HStack{
                 BidAskButton(bidAskText: $bidAskText)

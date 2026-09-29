@@ -302,6 +302,8 @@ struct BuyItemModal: View {
             .presentationDetents([.height(normalizeHeight(454))])
             .presentationDragIndicator(.visible)
             .scrollDismissesKeyboard(.interactively)
+            // BID/ASK sayı klavyesi: "Tamam" + dışarı dokunuş (`SKSayiKlavyesi`).
+            .skSayiKlavyesiKapanisi(cubuk: true)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: normalizeHeight(6)) {
                 // ⛏ AV DEFTERİ — TEKLİF ve SATIN ALMA yanında ÜÇÜNCÜ YOL:
