@@ -59,13 +59,24 @@ struct SKOrsNesneDTO: Decodable, Equatable, Identifiable {
     let equipped: Bool?
     /// Trial klavye: süre sonu (sunucu saati). Trial klavye reforge edilmez.
     let trialEndsAt: String?
-    /// `ACTIVE` · `EMBER`
+    /// `ACTIVE` · `EMBER` — EMBER iki anlam taşır; ayrımı `kayip`/`trial` yapar.
     let status: String?
+    /// Satoshi's Keyboard (yanmış PAL): koruyucuda ya da kaybedilmiş.
+    let legend: Bool?
+    /// DERSLER KARAR 28 (b): kaybedilmiş Satoshi's Keyboard (`legend && EMBER`).
+    let lost: Bool?
+    /// Kaybedildiyse onu alan koruyucunun no'su; sunucu bilmiyorsa nil.
+    let lostToKeeperNo: Int?
 
     var master: Bool { kind.uppercased() == "MASTER" }
     var kademe: SKKademe? { SKOrsKademe.coz(tier) }
     var nesne: SKForgeNesne? { kademe.map { SKForgeNesne(kademe: $0, arti: plus) } }
-    var trial: Bool { trialEndsAt != nil || status?.uppercased() == "EMBER" }
+    var efsane: Bool { legend == true }
+    /// Kaybedilen Satoshi's Keyboard deneme DEĞİLDİR (bir ad, bir anlam).
+    var kayip: Bool { lost ?? (efsane && status?.uppercased() == "EMBER") }
+    var trial: Bool { !kayip && (trialEndsAt != nil || status?.uppercased() == "EMBER") }
+    /// Seçilebilir ve reforge'a girebilir: ne deneme ne kaybedilmiş.
+    var elde: Bool { !trial && !kayip }
 }
 
 struct SKOrsKitDTO: Decodable, Equatable {
@@ -104,7 +115,7 @@ struct SKOrsOnizlemeDTO: Decodable, Equatable {
     let step: SKOrsAdimDTO
     let cost: SKOrsBedelDTO
     let chanceBps: Int
-    /// Sunucunun engel KODU (S2-b sözleşmesi, ilk tutan): `TRIAL` › `MAX` ›
+    /// Sunucunun engel KODU (S2-b sözleşmesi, ilk tutan): `LEGEND_LOST` › `TRIAL` › `MAX` ›
     /// `KEYS_REQUIRED` › `MASTER_MISSING`/`MASTER_LEVEL`/`MASTER_TIER` ›
     /// `MATERIAL_REQUIRED` › `NO_COPY_SCROLL` › `NO_BOOST_SCROLL` › `NO_GOLD` › `NO_FUNDS`.
     let blocker: String?
@@ -286,6 +297,7 @@ enum SKOrsEngelMetni {
         case "NO_GOLD": return "sk.ors.engel.goldyok"
         case "NO_FUNDS": return "sk.ors.hata.yetersiz"
         case "KEYBOARD_NOT_FOUND": return "sk.ors.engel.esyayok"
+        case "LEGEND_LOST": return "sk.ors.engel.kayip"
         case "TRIAL": return "sk.ors.engel.trial"
         case "MAX": return "sk.ors.engel.tepe"
         default: return "sk.ors.engel.genel"

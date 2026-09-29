@@ -104,7 +104,7 @@ struct SKOrsKlavyeSecici: View {
     private func satir(_ n: SKOrsNesneDTO) -> some View {
         let aktif = secili == n.id
         return Button {
-            guard !n.trial else { return }
+            guard n.elde else { return }
             SFXManager.shared.haptic(.selectionChange)
             secili = n.id
         } label: {
@@ -118,9 +118,7 @@ struct SKOrsKlavyeSecici: View {
                         .foregroundStyle(Color.rdlSoluk)
                 }
                 Spacer(minLength: normalize(8))
-                SKOrsRozet(metin: n.trial ? AppLocale.t("sk.ors.rozet.trial", value: "TRIAL")
-                                          : AppLocale.t("sk.ors.rozet.oyunici", value: "IN-GAME"),
-                           renk: n.trial ? Color.rdlSoluk : Color.rdlVurgu)
+                SKOrsRozet(metin: SKOrsMetin.rozet(n), renk: n.elde ? Color.rdlVurgu : Color.rdlSoluk)
             }
             .padding(.horizontal, normalize(12))
             .frame(minHeight: 44)
@@ -131,7 +129,7 @@ struct SKOrsKlavyeSecici: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .opacity(n.trial ? 0.4 : 1)
+        .opacity(n.elde ? 1 : 0.4)
         .accessibilityAddTraits(aktif ? .isSelected : [])
     }
 }
@@ -143,12 +141,30 @@ enum SKOrsMetin {
         SKOrsKademe.coz(ham).map(SKKlavyeMerdiveni.kademeAdi) ?? ham
     }
 
+    /// Satoshi's Keyboard kanonik addır (çevrilmez, eki yoktur): koruyucunun
+    /// elindeki de kaybedilen de bu adla görünür; yanmış PAL, PAL diye yazılmaz
+    /// (DERSLER KARAR 28 b).
+    static let efsaneAdi = "Satoshi's Keyboard"
+
     static func ad(_ n: SKOrsNesneDTO) -> String {
-        n.master ? AppLocale.t("sk.ors.masterad", value: "Quantum Reforge Master")
-                 : "\(kademeAdi(n.tier)) +\(n.plus)"
+        if n.master { return AppLocale.t("sk.ors.masterad", value: "Quantum Reforge Master") }
+        if n.efsane { return efsaneAdi }
+        return "\(kademeAdi(n.tier)) +\(n.plus)"
+    }
+
+    static func rozet(_ n: SKOrsNesneDTO) -> String {
+        if n.kayip { return AppLocale.t("sk.ors.rozet.kayip", value: "LOST") }
+        if n.trial { return AppLocale.t("sk.ors.rozet.trial", value: "TRIAL") }
+        return AppLocale.t("sk.ors.rozet.oyunici", value: "IN-GAME")
     }
 
     static func altSatir(_ n: SKOrsNesneDTO) -> String {
+        if n.kayip {
+            guard let no = n.lostToKeeperNo else {
+                return AppLocale.t("sk.ors.secici.kayipnosuz", value: "Lost · can't be reforged")
+            }
+            return String(format: AppLocale.t("sk.ors.secici.kayip", value: "Lost to Keeper No. %d"), no)
+        }
         if n.trial { return AppLocale.t("sk.ors.secici.trial", value: "Trial · can't be reforged") }
         let seviye = n.nesne.map { SKForge.genelSeviye($0) } ?? n.plus
         let seviyeMetni = String(format: AppLocale.t("sk.ors.seviye", value: "level %d"), seviye)
