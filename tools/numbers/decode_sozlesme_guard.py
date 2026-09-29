@@ -54,6 +54,9 @@ SUNUCU_ADAYLARI = [
 # Bölme sonucu tamsayıya çevrilmişse alan GÜVENLİDİR.
 KIRPMA = re.compile(r"Math\.(floor|ceil|round|trunc)|\|\s*0\b|toFixed\(\s*0\s*\)")
 
+# `ad = (args) => …` / `ad = async (args) => …` — ok fonksiyonu TANIMI, alan değil.
+OK_FONKSIYON = re.compile(r"\s*(?:async\s+)?\([^()]*\)\s*(?::\s*[^=]+?)?=>")
+
 # Sayı olmayan / anlamı bölme olmayan adlar (yol ayracı, tarih, oran-metni…).
 YOKSAY = {"path", "url", "dir", "date", "key", "id"}
 
@@ -108,6 +111,13 @@ def main() -> int:
                 continue
             if KIRPMA.search(ifade):
                 continue
+            # 🔴 YANLIŞ POZİTİF (dalga 3 birleşimi, 2026-09-29): `const keys = (u: bigint | number)
+            # => Number(u) / KEY_PER_KEYS` (efsane.service.ts) bir ALAN değil, YARDIMCI FONKSİYON
+            # tanımı. Ada göre eşleme onu forge bedelinin `keys` alanıyla (sunucuda `Math.round`,
+            # tamsayı keyUnits) karıştırdı. Fonksiyonun döndürdüğü değer zaten kapsam dışıdır
+            # ("fonksiyon dönüşünden gelen bölmeler görülmez"); tanımın kendisi de sayılmaz.
+            if OK_FONKSIYON.match(ifade):
+                continue
             bolunen.setdefault(ad, f"{y.name}: {ad} = {ifade.strip()[:60]}")
 
     # ── 1b. ŞEMADA `Int` OLARAK VAR OLAN ADLAR ELENİR (ad çakışması).
@@ -133,6 +143,11 @@ def main() -> int:
     for ad in list(bolunen):
         if ad in sema_int:
             del bolunen[ad]
+
+    # 🔴 VAKUM (ok fonksiyonu süzgeci): tanım elenir, doğrudan alan bölmesi elenmez.
+    if not OK_FONKSIYON.match(" (u: bigint | number) => Number(u) / K") or OK_FONKSIYON.match(" balanceValue / goldPrice"):
+        print("🔴 DEDEKTÖR BOZUK: ok fonksiyonu süzgeci tanımı ayırt edemiyor.")
+        return 1
 
     # 🔴 VAKUM: bilinen pozitif yakalanıyor mu?
     if "goldValue" not in bolunen:
