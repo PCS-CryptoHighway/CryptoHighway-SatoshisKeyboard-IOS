@@ -116,6 +116,7 @@ struct SKYeniKabukKarti: View {
                 .rdlYazi(.dugme)
                 .skTekSatir()
                 .foregroundStyle(birincil ? Color.inkOnAccent : Color.rdlMetin)
+                .rdlTusIcBoslugu(.dugme)
                 .frame(maxWidth: .infinity)
                 // 44 pt DOKUNMA HEDEFİ — `hedef_alani_guard`ın yasası.
                 .frame(height: normalize(44))

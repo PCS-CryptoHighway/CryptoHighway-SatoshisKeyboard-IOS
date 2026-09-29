@@ -143,7 +143,7 @@ struct SKAdaletKarti: View {
                     Text(verbatim: AppLocale.t("sk.ors.adalet.verify", value: "VERIFY"))
                         .rdlYazi(.dugme).skTekSatir()
                         .foregroundStyle(Color.rdlVurguUstu)
-                        .padding(.horizontal, normalize(12))
+                        .rdlTusIcBoslugu(.dugme, 12)
                         .frame(minHeight: 44)
                         .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi))
                 }
@@ -164,7 +164,7 @@ struct SKAdaletKarti: View {
                     Text(verbatim: AppLocale.t("sk.ors.adalet.yenitohum", value: "New seed"))
                         .rdlYazi(.dugme).skTekSatir()
                         .foregroundStyle(Color.rdlVurgu)
-                        .padding(.horizontal, normalize(12))
+                        .rdlTusIcBoslugu(.dugme, 12)
                         .frame(minHeight: 44)
                         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
                 }

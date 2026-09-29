@@ -166,6 +166,7 @@ struct SKEsikGorunumu: View {
                     .rdlYazi(.dugme)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlVurguUstu)
+                    .rdlTusIcBoslugu(.dugme)
                     .frame(maxWidth: .infinity)
                     .frame(height: normalize(44))
                     .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi))
@@ -356,7 +357,7 @@ struct SKEsikSeciciSayfasi: View {
                         .rdlYazi(.dugme)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)
-                        .padding(.horizontal, normalize(12))
+                        .rdlTusIcBoslugu(.dugme, 12)
                         .frame(height: normalize(44))
                 }
                 .buttonStyle(ScaleButtonStyle())

@@ -58,7 +58,7 @@ struct SKOrsRozet: View {
         Text(verbatim: metin)
             .rdlYazi(.rozet).skTekSatir()
             .foregroundStyle(renk)
-            .padding(.horizontal, normalize(6))
+            .rdlTusIcBoslugu(.rozet, 6)
             .frame(height: RDLOlcu.rozetYuksekligi)
             .overlay(RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi).stroke(renk.opacity(0.6), lineWidth: 1))
     }

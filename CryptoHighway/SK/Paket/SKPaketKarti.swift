@@ -112,6 +112,7 @@ struct SKPaketKarti: View {
                 .monospacedDigit()
                 .skTekSatir()
                 .foregroundStyle(Color.rdlVurgu)
+                .rdlTusIcBoslugu(.dugme)
                 .frame(maxWidth: .infinity)
                 .frame(height: normalize(44))
                 .background {

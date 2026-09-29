@@ -107,7 +107,7 @@ struct SKOyunIciRozeti: View {
         Text(AppLocale.t("sk.rozet.oyunIci", value: "IN-GAME"))
             .rdlYazi(.rozet)
             .foregroundStyle(Color.rdlSoluk)
-            .padding(.horizontal, normalize(6))
+            .rdlTusIcBoslugu(.rozet, 6)
             .frame(height: RDLOlcu.rozetYuksekligi)
             .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
             .skTekSatir()

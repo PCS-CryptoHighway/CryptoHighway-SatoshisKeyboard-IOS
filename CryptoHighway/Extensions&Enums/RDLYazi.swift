@@ -247,4 +247,19 @@ extension View {
             .tracking(rol.araliki)
             .textCase(rol.kasa)
     }
+
+    /// ÇERÇEVELİ/DOLU TUŞ ETİKETİNİN İÇ BOŞLUĞU — tek yer (sk-tus-etiket, 09-29).
+    ///
+    /// Bulgu: Terminal kartının KAPAT'ı `.fixedSize` ile yazı genişliğine
+    /// daraldı ve iç boşluk YOKTU → "K" çerçeveye değdi (EN "CLOSE" de).
+    /// İkinci ders: SwiftUI `tracking` son harften SONRA da aralık bırakır;
+    /// ortalı etikette yazı `araliki` kadar sola kayar. Sol boşluk bu kadar
+    /// fazla verilir ki harfler çerçevenin ortasında dursun.
+    ///
+    /// Çerçeve/zemin bu çağrıdan SONRA gelir. `tus_ic_boslugu_guard` ölçer.
+    func rdlTusIcBoslugu(_ rol: RDLYaziRolu, _ yatay: CGFloat = 12) -> some View {
+        self
+            .padding(.leading, normalize(yatay) + rol.araliki)
+            .padding(.trailing, normalize(yatay))
+    }
 }

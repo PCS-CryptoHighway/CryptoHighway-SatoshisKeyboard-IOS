@@ -111,15 +111,19 @@ struct SKTurMasasi: View {
                                  secili: acik?.side == "down", acik: !girdi && havuz.live) { servis.gir(.down) }
                     }
 
-                    // Miktar + giriş bedeli
-                    HStack(spacing: normalizeWidth(8)) {
-                        SKMiktarCipleri(miktarlar: servis.stakes, secili: servis.miktar, acik: !girdi) { servis.miktarSec($0) }
-                        Spacer(minLength: 0)
-                        Text(verbatim: String(format: AppLocale.t("sk.arcade.giris", value: "entry %@ gold · no cancel"),
-                                              "\(servis.entryGold)"))
-                            .rdlYazi(.etiket)
-                            .skTekSatir()
-                            .foregroundStyle(Color.rdlSoluk)
+                    // Miktar + giriş bedeli. Genişlik kuralı (sk-tus-etiket): çipler
+                    // SIKIŞMAZ ("$100" "$10…"a kırpılıyordu); sığmazsa yazı alta iner.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: normalizeWidth(8)) {
+                            miktarCipleri(girdi: girdi)
+                            Spacer(minLength: 0)
+                            girisBedeli
+                        }
+                        VStack(alignment: .leading, spacing: normalize(8)) {
+                            miktarCipleri(girdi: girdi)
+                            girisBedeli
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
                     // Tek satır durum
@@ -140,6 +144,19 @@ struct SKTurMasasi: View {
                 }
             }
         }
+    }
+
+    private func miktarCipleri(girdi: Bool) -> some View {
+        SKMiktarCipleri(miktarlar: servis.stakes, secili: servis.miktar, acik: !girdi) { servis.miktarSec($0) }
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var girisBedeli: some View {
+        Text(verbatim: String(format: AppLocale.t("sk.arcade.giris", value: "entry %@ gold · no cancel"),
+                              "\(servis.entryGold)"))
+            .rdlYazi(.etiket)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlSoluk)
     }
 
     /// Kilitli kendi girişin: kilit · şimdi · sen · kazanıyor/kaybediyor · kapanış.

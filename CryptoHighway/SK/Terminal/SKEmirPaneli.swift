@@ -292,7 +292,7 @@ struct SKYuzdeCipi: View {
                 .rdlYazi(.rozet)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
-                .padding(.horizontal, sikisik ? normalize(8) : 0)
+                .rdlTusIcBoslugu(.rozet, sikisik ? 8 : 4)
                 .frame(maxWidth: sikisik ? nil : .infinity, minHeight: 44)
                 .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
                 .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))

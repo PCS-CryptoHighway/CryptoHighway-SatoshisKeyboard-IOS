@@ -85,7 +85,7 @@ struct SKAjanPaneli: View {
                         .skTekSatir()
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlVurguUstu)
-                        .padding(.horizontal, normalize(6))
+                        .rdlTusIcBoslugu(.rozet, 6)
                         .frame(height: RDLOlcu.rozetYuksekligi)
                         .background(Color.rdlVeri, in: Capsule())
                 }

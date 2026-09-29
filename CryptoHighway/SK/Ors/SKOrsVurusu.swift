@@ -122,7 +122,7 @@ struct SKOrsVurusu: View {
                  : AppLocale.t("sk.ors.orsu.vur", value: "STRIKE"))
                 .rdlYazi(.tus).skTekSatir()
                 .foregroundStyle(Color.rdlVurgu)
-                .padding(.horizontal, normalize(32))
+                .rdlTusIcBoslugu(.tus, 32)
                 .frame(minHeight: 52)
                 .background(Color.rdlVurgu.opacity(0.10), in: RoundedRectangle(cornerRadius: RDLOlcu.tusKosesi))
                 .overlay(RoundedRectangle(cornerRadius: RDLOlcu.tusKosesi).stroke(Color.rdlVurgu, lineWidth: 2))

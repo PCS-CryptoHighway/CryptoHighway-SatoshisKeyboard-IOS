@@ -87,7 +87,7 @@ struct SKArcadeKoku: View {
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlSoluk)
-                .padding(.horizontal, normalizeWidth(8))
+                .rdlTusIcBoslugu(.rozet, 8)
                 .frame(height: RDLOlcu.rozetYuksekligi + normalize(6))
                 .background(secili ? Color.rdlVurgu.opacity(0.10) : Color.clear,
                             in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))

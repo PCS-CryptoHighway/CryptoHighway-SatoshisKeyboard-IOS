@@ -76,7 +76,7 @@ struct SKKulvarPaneli: View {
                     .skTekSatir()
                     .foregroundStyle(Color.rdlVeri)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .padding(.horizontal, normalize(8))
+                    .rdlTusIcBoslugu(.dugme, 8)
                     .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
                     .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlVeri.opacity(0.5), lineWidth: 1))
                     .contentShape(Rectangle())

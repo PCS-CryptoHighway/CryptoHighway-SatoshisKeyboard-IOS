@@ -379,7 +379,7 @@ private struct SKClassicPozisyonSatiri: View {
                     .rdlYazi(.rozet)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
-                    .padding(.horizontal, normalize(6))
+                    .rdlTusIcBoslugu(.rozet, 6)
                     .frame(height: RDLOlcu.rozetYuksekligi)
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
             }

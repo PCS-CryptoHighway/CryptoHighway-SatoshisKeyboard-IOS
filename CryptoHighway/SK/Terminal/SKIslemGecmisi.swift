@@ -91,7 +91,7 @@ struct SKIslemSatirKarti: View {
                 Text(verbatim: SKModRozeti.ad(kayit.mode, varsayilan: .fun))
                     .rdlYazi(.rozet)
                     .foregroundStyle(Color.rdlSoluk)
-                    .padding(.horizontal, normalize(6))
+                    .rdlTusIcBoslugu(.rozet, 6)
                     .frame(height: RDLOlcu.rozetYuksekligi)
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
                     .skTekSatir()
@@ -156,7 +156,7 @@ struct SKIslemSatirKarti: View {
                 }
             }
                 .foregroundStyle(renk)
-                .padding(.horizontal, normalize(8))
+                .rdlTusIcBoslugu(.rozet, 8)
                 .frame(minHeight: 44)
                 .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(renk.opacity(0.6), lineWidth: 1)
                     .frame(height: RDLOlcu.rozetYuksekligi + normalize(8)))

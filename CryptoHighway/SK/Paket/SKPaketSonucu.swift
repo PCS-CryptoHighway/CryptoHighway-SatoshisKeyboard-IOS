@@ -171,6 +171,7 @@ struct SKPaketSonucu: View {
                 .monospacedDigit()
                 .skTekSatir()
                 .foregroundStyle(birincil ? Color.inkOnAccent : Color.rdlMetin)
+                .rdlTusIcBoslugu(.dugme)
                 .frame(maxWidth: .infinity)
                 .frame(height: normalize(44))
                 .background {
