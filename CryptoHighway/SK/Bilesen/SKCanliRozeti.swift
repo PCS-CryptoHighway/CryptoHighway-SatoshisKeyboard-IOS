@@ -51,7 +51,7 @@ struct SKCanliRozeti: View {
             .rdlYazi(.rozet)
             .skTekSatir()
             .foregroundStyle(Color.rdlVeri)
-            .padding(.horizontal, normalize(6))
+            .rdlTusIcBoslugu(.rozet, 6)
             .frame(height: RDLOlcu.rozetYuksekligi)
             .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
             .accessibilityLabel(AppLocale.t("sk.rozet.canli.a11y", value: "Live prices"))
@@ -67,7 +67,7 @@ struct SKCanliRozeti: View {
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlAmber)
-                .padding(.horizontal, normalize(6))
+                .rdlTusIcBoslugu(.rozet, 6)
                 .frame(height: RDLOlcu.rozetYuksekligi)
                 .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlAmber.opacity(0.6), lineWidth: 1))
         }
@@ -86,7 +86,7 @@ struct SKSanalDolarRozeti: View {
             .rdlYazi(.rozet)
             .skTekSatir()
             .foregroundStyle(Color.rdlSoluk)
-            .padding(.horizontal, normalize(6))
+            .rdlTusIcBoslugu(.rozet, 6)
             .frame(height: RDLOlcu.rozetYuksekligi)
             .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlCizgi, lineWidth: 1))
     }

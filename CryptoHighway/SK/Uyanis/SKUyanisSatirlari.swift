@@ -152,7 +152,7 @@ struct SKUyanisAISatiri: View {
                         .rdlYazi(.rozet)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlVeri.opacity(0.6))
-                        .padding(.horizontal, normalize(6))
+                        .rdlTusIcBoslugu(.rozet, 6)
                         .frame(height: RDLOlcu.rozetYuksekligi)
                         .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
                     HStack(alignment: .firstTextBaseline, spacing: normalize(2)) {

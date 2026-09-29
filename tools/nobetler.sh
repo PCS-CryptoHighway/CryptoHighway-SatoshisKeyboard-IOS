@@ -360,7 +360,7 @@ fi
 #   yükseltir; unutursa suit onu O commit'te yakalar.
 # ⚠ TABAN YALNIZ SIKILIR. Aşağı çekmek (nöbet silmek) ayrı bir GEREKÇE ister
 #   ve o gerekçe bu satırın üstüne tarihli yazılır.
-NOBET_TABANI=364
+NOBET_TABANI=365
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -146,7 +146,7 @@ struct SKMiktarCipleri: View {
                         .skTekSatir()
                         .monospacedDigit()
                         .foregroundStyle(s ? Color.rdlVurguUstu : Color.rdlVurgu)
-                        .padding(.horizontal, normalizeWidth(8))
+                        .rdlTusIcBoslugu(.rozet, 8)
                         .frame(minHeight: normalize(28))
                         .background(s ? Color.rdlVurgu : Color.clear,
                                     in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))

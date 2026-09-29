@@ -282,7 +282,7 @@ struct SKUstBar: View {
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)
-                .padding(.horizontal, normalizeWidth(4))
+                .rdlTusIcBoslugu(.rozet, 4)
                 .padding(.vertical, normalize(2))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
@@ -361,7 +361,7 @@ struct SKUstBar: View {
                             .skTekSatir()
                             .monospacedDigit()
                             .foregroundStyle(Color.inkOnAccent)
-                            .padding(.horizontal, normalizeWidth(4))
+                            .rdlTusIcBoslugu(.rozet, 4)
                             .background(Capsule().fill(Color.brandRed))
                             .offset(x: normalizeWidth(6), y: -normalize(5))
                     }
