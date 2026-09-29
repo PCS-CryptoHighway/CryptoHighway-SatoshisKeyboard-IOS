@@ -13,12 +13,11 @@ D1 · Literal `AppLocale.t("sk.…", value:)` çağrılarının anahtarı EN+TR'
 D2 · Türetilen çip · pil · çekmece · bölüm · sekme anahtarları EN+TR'de.
 D3 · VAKUM: türetilen anahtar sayısı < 100 ise tarama kör.
 
-AÇIK İSTİSNA (dar, gerekçeli, kendiliğinden kapanır):
-  · `sk.cip.forge` — Keyboard rayındaki FORGE çipi `henuzYok("M2")` (kapalı,
-    dokunulamaz). Katalogda "FORGE" yazmak `quantum_reforge_adi_guard`ı
-    kırıyor (Reader T18: "Onun ismi Quantum Reforge") — ad h.29 "tek Forge
-    ekranı" ile çelişiyor; karar orkestrada. M2 çipi açarken adıyla birlikte
-    kataloğa girer ve bu satır silinir.
+AÇIK İSTİSNA: yok.
+  · KAPANDI 2026-09-29 (M2 I3-k): `sk.cip.forge` — Keyboard rayındaki FORGE
+    çipi `henuzYok("M2")` idi; katalogda "FORGE" yazmak `quantum_reforge_adi_guard`ı
+    kırıyordu (T18 "Onun ismi Quantum Reforge"). M2 notu §9 D1: çip QUANTUM
+    REFORGE'a birleşti, anahtar DOĞMAZ → istisna kümesi boş.
 """
 import re
 import sys
@@ -30,7 +29,7 @@ KABUK = SK / "Kabuk"
 KAT = {d: KOK / f"CryptoHighway/Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
 
 
-ISTISNA = {"sk.cip.forge"}   # docstring › AÇIK İSTİSNA
+ISTISNA: set[str] = set()   # docstring › AÇIK İSTİSNA (boş)
 
 
 def slug(ad: str) -> str:

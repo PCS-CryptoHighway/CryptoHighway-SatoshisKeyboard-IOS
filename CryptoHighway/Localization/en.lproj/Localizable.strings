@@ -4037,8 +4037,8 @@
    Koddaki kuruluşla birebir: sk.pil.<anahtar> · sk.cip.<çip adı> · sk.cekmece.<satır>
    · sk.bolum.<başlık> (SKDilAnahtari.slug). Ad değerleri (mod, dünya, oyun, ekran adı)
    çevrilmez: Reader KARARI 2026-09-24. Slug `&`ı artık atıyor (streak.quests · invite.gift). Bilerek yok: sk.cip.forge ·
-   sk.cekmece.forge (quantum_reforge_adi_guard 'Forge'u eski mekanik adı sayıyor; SK Forge
-   ayrı mı, h.29 Reader'da). */
+   sk.cekmece.forge — DOĞMAZ (M2 notu §9 D1, 2026-09-29: FORGE çipi QUANTUM REFORGE'a
+   birleşti; tek ad T18, tek giriş h.29). */
 /* pil */
 "sk.pil.ai" = "SK·AI";
 "sk.pil.btc" = "BTC";

@@ -78,7 +78,9 @@ enum SKRayKoku {
         .lfaEquipment:   .lfaCoreSettings,
         .lfaLaser:       .lfaLaser,
         .dojoHome:       .dojoHome,
-        .packs:          .purchase(tab: .packs),
+        // M2 I3-k: Workshop PACKS çipi `.skPacks` (SK açık oranlı paketler). Mağaza
+        // paketleri `.packs` artık yalnız çekmece satırı — itilir, bu tabloda değil.
+        .skPacks:        .skPaketlerKoku,
     ]
 
     /// Dünya İÇİNDE açılan altı M3 ray çipi (M3 notu §2: Fun rayı 3 · Legend
