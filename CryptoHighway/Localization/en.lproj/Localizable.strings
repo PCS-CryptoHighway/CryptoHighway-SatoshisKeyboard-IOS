@@ -3829,6 +3829,10 @@
 "errors.social.giftNoItem" = "userItemId is required";
 "errors.social.giftNoTarget" = "toUserId is required";
 "errors.social.giftSelf" = "Cannot gift to yourself";
+"errors.social.giftClaimed" = "Gift already claimed";
+"errors.social.giftCodeInvalid" = "Gift code must be 16 characters";
+"errors.social.giftNotFound" = "Gift not found";
+"errors.social.giftReturned" = "Gift went back to the sender";
 "errors.social.barterBadQuantity" = "Quantity must be a whole number of at least 1";
 "errors.social.clashBadSlot" = "That location is out of range";
 "errors.social.clashBadTurn" = "That turn is out of range";
