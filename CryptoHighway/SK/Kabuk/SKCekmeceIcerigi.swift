@@ -37,18 +37,20 @@ enum SKCekmeceIcerigi {
     /// SK'nin rayda olmayan yüzeyleri (M0 taslağı `chrome.js` SEMBOL
     /// `MORE_SK` + §0.3'ün *"Raydan çıkanlar çekmecede: LFK (bütün sayfa),
     /// TOKEN LAUNCH, PVP ROYALE, …"* cümlesi). M3'ün üçü (TOKEN LAUNCH ·
-    /// INVITE & GIFT · TRANSPARENCY) boş köke bağlı (I4-K); ötekiler henüz yok.
+    /// INVITE & GIFT · TRANSPARENCY) boş köke bağlı (I4-K); M2'nin dördü (BOARDS ·
+    /// STREAK & QUESTS · SK WALLET · SK INVENTORY) mevcut ekranın ikinci kapısı (M2 D2,
+    /// I3-k) — ikinci ekran doğmaz. Ötekiler henüz yok.
     static let skFazlasi: [SKCekmeceSatiri] = [
         .init(ad: "LFK",             hedef: .henuzYok("M4")),
         .init(ad: "TOKEN LAUNCH",    hedef: .yol(.tokenLaunch)),
         .init(ad: "PVP ROYALE",      hedef: .henuzYok("M3")),
         .init(ad: "MERGE FALL",      hedef: .henuzYok("M4")),
-        .init(ad: "BOARDS",          hedef: .henuzYok("M2")),
-        .init(ad: "STREAK & QUESTS", hedef: .henuzYok("M2")),
+        .init(ad: "BOARDS",          hedef: .yol(.leaderboards)),
+        .init(ad: "STREAK & QUESTS", hedef: .yol(.streakHub)),
         .init(ad: "INVITE & GIFT",   hedef: .yol(.inviteGift)),
         .init(ad: "TRANSPARENCY",    hedef: .yol(.transparency)),
-        .init(ad: "SK WALLET",       hedef: .henuzYok("M2")),
-        .init(ad: "SK INVENTORY",    hedef: .henuzYok("M2")),
+        .init(ad: "SK WALLET",       hedef: .yol(.wallet)),
+        .init(ad: "SK INVENTORY",    hedef: .yol(.inventory)),
     ]
 
     /// Bugün var olan ve HİÇBİR RAYDA olmayan CH yüzeyleri. Sıra bir

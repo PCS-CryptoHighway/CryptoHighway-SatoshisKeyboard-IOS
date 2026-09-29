@@ -333,7 +333,8 @@ extension SKDunya {
     static let rayWorkshop: [SKCip] = [
         .init(ad: "KEYBOARD",        hedef: .kok),
         .init(ad: "LASER",           hedef: .henuzYok("M4")),
-        .init(ad: "FORGE",           hedef: .henuzYok("M2")),
+        // M2 D1 (h.29 tek giriş · T18 ad): FORGE çipi QUANTUM REFORGE'a birleşti — klavye örsü
+        // o ekranın içinde; `sk.cip.forge` doğmaz.
         .init(ad: "QUANTUM REFORGE", hedef: .yol(.quantumForge)),
         // M2 I3-k kararı (M2 notu §8.2): Workshop PACKS = SK açık oranlı paketler. Mağaza
         // paketleri (`.packs`) çekmecede ve Packs ekranının "Store bundles ›" satırında kalır.
