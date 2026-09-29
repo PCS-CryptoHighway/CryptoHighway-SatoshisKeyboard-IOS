@@ -6102,5 +6102,2296 @@
    true,
    true
   ]
+ },
+ "lfa": {
+  "sabitler": {
+   "reflex": {
+    "runMs": 45000,
+    "lifeStartMs": 1500,
+    "lifeEndMs": 700,
+    "gapMs": 150,
+    "windowStartMs": 1700,
+    "windowStepMs": 40,
+    "windowMaxMs": 2800,
+    "missPenaltyMs": 450,
+    "comboCap": 40,
+    "dropEvery": 10,
+    "maxRolls": 4
+   },
+   "focus": {
+    "stake": 1000,
+    "durationsMs": [
+     60000,
+     180000,
+     300000
+    ],
+    "winPoints": 250,
+    "pnlPointsPerPct": 1000
+   },
+   "maxPlus": 10,
+   "rarities": [
+    "common",
+    "rare",
+    "epic",
+    "relic"
+   ],
+   "rarityPower": [
+    1,
+    1.25,
+    1.5,
+    2
+   ],
+   "bases": [
+    {
+     "id": "lens",
+     "mode": "reflex",
+     "unit": "%",
+     "min": 4,
+     "max": 8,
+     "active": "slow-glow",
+     "durationMs": 6000
+    },
+    {
+     "id": "diode",
+     "mode": "reflex",
+     "unit": "ms",
+     "min": 60,
+     "max": 120,
+     "active": "overcharge",
+     "durationMs": 0
+    },
+    {
+     "id": "sigil",
+     "mode": "both",
+     "unit": "%",
+     "min": 5,
+     "max": 10,
+     "active": "lucky-strike",
+     "durationMs": 0
+    },
+    {
+     "id": "heatsink",
+     "mode": "reflex",
+     "unit": "%",
+     "min": 5,
+     "max": 10,
+     "active": "cool-head",
+     "durationMs": 0
+    },
+    {
+     "id": "scope",
+     "mode": "focus",
+     "unit": "%",
+     "min": 0.5,
+     "max": 1,
+     "active": "lock-on",
+     "durationMs": 30000
+    }
+   ],
+   "affixes": [
+    {
+     "id": "gold",
+     "unit": "%",
+     "min": 5,
+     "max": 15
+    },
+    {
+     "id": "points",
+     "unit": "%",
+     "min": 3,
+     "max": 8
+    },
+    {
+     "id": "drop",
+     "unit": "%",
+     "min": 3,
+     "max": 8
+    },
+    {
+     "id": "window",
+     "unit": "ms",
+     "min": 30,
+     "max": 80
+    }
+   ],
+   "gradeGold": [
+    20,
+    10,
+    5,
+    2
+   ]
+  },
+  "hedefKodlari": [
+   "KeyQ",
+   "KeyW",
+   "KeyE",
+   "KeyR",
+   "KeyT",
+   "KeyY",
+   "KeyU",
+   "KeyI",
+   "KeyO",
+   "KeyP",
+   "KeyA",
+   "KeyS",
+   "KeyD",
+   "KeyF",
+   "KeyG",
+   "KeyH",
+   "KeyJ",
+   "KeyK",
+   "KeyL",
+   "KeyZ",
+   "KeyX",
+   "KeyC",
+   "KeyV",
+   "KeyB",
+   "KeyN",
+   "KeyM"
+  ],
+  "hedefler": [
+   {
+    "seed": 2586736989,
+    "index": 0,
+    "bos": "KeyF",
+    "kacinan": "KeyR"
+   },
+   {
+    "seed": 2586736989,
+    "index": 1,
+    "bos": "KeyI",
+    "kacinan": "KeyQ"
+   },
+   {
+    "seed": 2586736989,
+    "index": 2,
+    "bos": "KeyZ",
+    "kacinan": "KeyO"
+   },
+   {
+    "seed": 2586736989,
+    "index": 3,
+    "bos": "KeyB",
+    "kacinan": "KeyK"
+   },
+   {
+    "seed": 2586736989,
+    "index": 4,
+    "bos": "KeyE",
+    "kacinan": "KeyS"
+   },
+   {
+    "seed": 2586736989,
+    "index": 5,
+    "bos": "KeyA",
+    "kacinan": "KeyV"
+   },
+   {
+    "seed": 2586736989,
+    "index": 6,
+    "bos": "KeyV",
+    "kacinan": "KeyH"
+   },
+   {
+    "seed": 2586736989,
+    "index": 7,
+    "bos": "KeyF",
+    "kacinan": "KeyJ"
+   },
+   {
+    "seed": 2586736989,
+    "index": 8,
+    "bos": "KeyV",
+    "kacinan": "KeyM"
+   },
+   {
+    "seed": 2586736989,
+    "index": 9,
+    "bos": "KeyF",
+    "kacinan": "KeyN"
+   },
+   {
+    "seed": 12345,
+    "index": 0,
+    "bos": "KeyU",
+    "kacinan": "KeyJ"
+   },
+   {
+    "seed": 12345,
+    "index": 1,
+    "bos": "KeyB",
+    "kacinan": "KeyM"
+   },
+   {
+    "seed": 12345,
+    "index": 2,
+    "bos": "KeyU",
+    "kacinan": "KeyN"
+   },
+   {
+    "seed": 12345,
+    "index": 3,
+    "bos": "KeyY",
+    "kacinan": "KeyQ"
+   },
+   {
+    "seed": 12345,
+    "index": 4,
+    "bos": "KeyQ",
+    "kacinan": "KeyK"
+   },
+   {
+    "seed": 12345,
+    "index": 5,
+    "bos": "KeyE",
+    "kacinan": "KeyH"
+   },
+   {
+    "seed": 12345,
+    "index": 6,
+    "bos": "KeyG",
+    "kacinan": "KeyS"
+   },
+   {
+    "seed": 12345,
+    "index": 7,
+    "bos": "KeyW",
+    "kacinan": "KeyB"
+   },
+   {
+    "seed": 12345,
+    "index": 8,
+    "bos": "KeyV",
+    "kacinan": "KeyB"
+   },
+   {
+    "seed": 12345,
+    "index": 9,
+    "bos": "KeyE",
+    "kacinan": "KeyQ"
+   }
+  ],
+  "omur": [
+   {
+    "gecen": 0,
+    "bonus": 0,
+    "ms": 1500
+   },
+   {
+    "gecen": 0,
+    "bonus": 10,
+    "ms": 1650.0000000000002
+   },
+   {
+    "gecen": 11250,
+    "bonus": 0,
+    "ms": 1300
+   },
+   {
+    "gecen": 11250,
+    "bonus": 10,
+    "ms": 1430.0000000000002
+   },
+   {
+    "gecen": 22500,
+    "bonus": 0,
+    "ms": 1100
+   },
+   {
+    "gecen": 22500,
+    "bonus": 10,
+    "ms": 1210
+   },
+   {
+    "gecen": 45000,
+    "bonus": 0,
+    "ms": 700
+   },
+   {
+    "gecen": 45000,
+    "bonus": 10,
+    "ms": 770.0000000000001
+   },
+   {
+    "gecen": 90000,
+    "bonus": 0,
+    "ms": 700
+   },
+   {
+    "gecen": 90000,
+    "bonus": 10,
+    "ms": 770.0000000000001
+   }
+  ],
+  "enCokHedef": [
+   {
+    "gecen": 0,
+    "sayi": 1
+   },
+   {
+    "gecen": 14999,
+    "sayi": 1
+   },
+   {
+    "gecen": 15000,
+    "sayi": 2
+   },
+   {
+    "gecen": 29999,
+    "sayi": 2
+   },
+   {
+    "gecen": 30000,
+    "sayi": 3
+   },
+   {
+    "gecen": 44999,
+    "sayi": 3
+   }
+  ],
+  "kombo": [
+   {
+    "kombo": -1,
+    "carpan": 1,
+    "pencere": 1700,
+    "pencereBonus": 1800,
+    "dusme": 0.1,
+    "dusmeBonus": 0.15000000000000002,
+    "agirlik": [
+     7000,
+     2200,
+     700,
+     100
+    ]
+   },
+   {
+    "kombo": 0,
+    "carpan": 1,
+    "pencere": 1700,
+    "pencereBonus": 1800,
+    "dusme": 0.1,
+    "dusmeBonus": 0.15000000000000002,
+    "agirlik": [
+     7000,
+     2200,
+     700,
+     100
+    ]
+   },
+   {
+    "kombo": 1,
+    "carpan": 1.1,
+    "pencere": 1740,
+    "pencereBonus": 1840,
+    "dusme": 0.11,
+    "dusmeBonus": 0.165,
+    "agirlik": [
+     6925,
+     2228,
+     733,
+     115
+    ]
+   },
+   {
+    "kombo": 10,
+    "carpan": 2,
+    "pencere": 2100,
+    "pencereBonus": 2200,
+    "dusme": 0.2,
+    "dusmeBonus": 0.30000000000000004,
+    "agirlik": [
+     6250,
+     2475,
+     1025,
+     250
+    ]
+   },
+   {
+    "kombo": 39,
+    "carpan": 4.9,
+    "pencere": 2800,
+    "pencereBonus": 2900,
+    "dusme": 0.49,
+    "dusmeBonus": 0.735,
+    "agirlik": [
+     4075,
+     3273,
+     1968,
+     685
+    ]
+   },
+   {
+    "kombo": 40,
+    "carpan": 5,
+    "pencere": 2800,
+    "pencereBonus": 2900,
+    "dusme": 0.5,
+    "dusmeBonus": 0.75,
+    "agirlik": [
+     4000,
+     3300,
+     2000,
+     700
+    ]
+   },
+   {
+    "kombo": 41,
+    "carpan": 5,
+    "pencere": 2800,
+    "pencereBonus": 2900,
+    "dusme": 0.51,
+    "dusmeBonus": 0.75,
+    "agirlik": [
+     4000,
+     3300,
+     2000,
+     700
+    ]
+   },
+   {
+    "kombo": 90,
+    "carpan": 5,
+    "pencere": 2800,
+    "pencereBonus": 2900,
+    "dusme": 0.6,
+    "dusmeBonus": 0.75,
+    "agirlik": [
+     4000,
+     3300,
+     2000,
+     700
+    ]
+   }
+  ],
+  "vurus": [
+   {
+    "kombo": 0,
+    "tepki": 0,
+    "omur": 1000,
+    "bonus": 0,
+    "puan": 150
+   },
+   {
+    "kombo": 10,
+    "tepki": 500,
+    "omur": 1000,
+    "bonus": 0,
+    "puan": 250
+   },
+   {
+    "kombo": 40,
+    "tepki": 999,
+    "omur": 1000,
+    "bonus": 20,
+    "puan": 600
+   },
+   {
+    "kombo": 5,
+    "tepki": 1500,
+    "omur": 1000,
+    "bonus": 0,
+    "puan": 150
+   },
+   {
+    "kombo": 3,
+    "tepki": 250,
+    "omur": 700,
+    "bonus": 7.5,
+    "puan": 185
+   }
+  ],
+  "nadirlikSec": [
+   {
+    "kombo": 0,
+    "u": 0,
+    "nadirlik": "common"
+   },
+   {
+    "kombo": 0,
+    "u": 0.5,
+    "nadirlik": "common"
+   },
+   {
+    "kombo": 0,
+    "u": 0.7,
+    "nadirlik": "rare"
+   },
+   {
+    "kombo": 0,
+    "u": 0.9,
+    "nadirlik": "rare"
+   },
+   {
+    "kombo": 0,
+    "u": 0.99,
+    "nadirlik": "relic"
+   },
+   {
+    "kombo": 20,
+    "u": 0,
+    "nadirlik": "common"
+   },
+   {
+    "kombo": 20,
+    "u": 0.5,
+    "nadirlik": "common"
+   },
+   {
+    "kombo": 20,
+    "u": 0.7,
+    "nadirlik": "rare"
+   },
+   {
+    "kombo": 20,
+    "u": 0.9,
+    "nadirlik": "epic"
+   },
+   {
+    "kombo": 20,
+    "u": 0.99,
+    "nadirlik": "relic"
+   },
+   {
+    "kombo": 40,
+    "u": 0,
+    "nadirlik": "common"
+   },
+   {
+    "kombo": 40,
+    "u": 0.5,
+    "nadirlik": "rare"
+   },
+   {
+    "kombo": 40,
+    "u": 0.7,
+    "nadirlik": "rare"
+   },
+   {
+    "kombo": 40,
+    "u": 0.9,
+    "nadirlik": "epic"
+   },
+   {
+    "kombo": 40,
+    "u": 0.99,
+    "nadirlik": "relic"
+   }
+  ],
+  "pasif": [
+   {
+    "base": "lens",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0,
+    "deger": 4
+   },
+   {
+    "base": "lens",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 6
+   },
+   {
+    "base": "lens",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 1,
+    "deger": 8
+   },
+   {
+    "base": "lens",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0,
+    "deger": 5.6
+   },
+   {
+    "base": "lens",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 8.4
+   },
+   {
+    "base": "lens",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 1,
+    "deger": 11.2
+   },
+   {
+    "base": "lens",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0,
+    "deger": 8
+   },
+   {
+    "base": "lens",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 12
+   },
+   {
+    "base": "lens",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 1,
+    "deger": 16
+   },
+   {
+    "base": "lens",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0,
+    "deger": 11.2
+   },
+   {
+    "base": "lens",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 16.8
+   },
+   {
+    "base": "lens",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 1,
+    "deger": 22.4
+   },
+   {
+    "base": "diode",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0,
+    "deger": 60
+   },
+   {
+    "base": "diode",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 90
+   },
+   {
+    "base": "diode",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 1,
+    "deger": 120
+   },
+   {
+    "base": "diode",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0,
+    "deger": 84
+   },
+   {
+    "base": "diode",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 126
+   },
+   {
+    "base": "diode",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 1,
+    "deger": 168
+   },
+   {
+    "base": "diode",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0,
+    "deger": 120
+   },
+   {
+    "base": "diode",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 180
+   },
+   {
+    "base": "diode",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 1,
+    "deger": 240
+   },
+   {
+    "base": "diode",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0,
+    "deger": 168
+   },
+   {
+    "base": "diode",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 252
+   },
+   {
+    "base": "diode",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 1,
+    "deger": 336
+   },
+   {
+    "base": "sigil",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0,
+    "deger": 5
+   },
+   {
+    "base": "sigil",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 7.5
+   },
+   {
+    "base": "sigil",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 1,
+    "deger": 10
+   },
+   {
+    "base": "sigil",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0,
+    "deger": 7
+   },
+   {
+    "base": "sigil",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 10.5
+   },
+   {
+    "base": "sigil",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 1,
+    "deger": 14
+   },
+   {
+    "base": "sigil",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0,
+    "deger": 10
+   },
+   {
+    "base": "sigil",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 15
+   },
+   {
+    "base": "sigil",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 1,
+    "deger": 20
+   },
+   {
+    "base": "sigil",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0,
+    "deger": 14
+   },
+   {
+    "base": "sigil",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 21
+   },
+   {
+    "base": "sigil",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 1,
+    "deger": 28
+   },
+   {
+    "base": "heatsink",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0,
+    "deger": 5
+   },
+   {
+    "base": "heatsink",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 7.5
+   },
+   {
+    "base": "heatsink",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 1,
+    "deger": 10
+   },
+   {
+    "base": "heatsink",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0,
+    "deger": 7
+   },
+   {
+    "base": "heatsink",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 10.5
+   },
+   {
+    "base": "heatsink",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 1,
+    "deger": 14
+   },
+   {
+    "base": "heatsink",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0,
+    "deger": 10
+   },
+   {
+    "base": "heatsink",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 15
+   },
+   {
+    "base": "heatsink",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 1,
+    "deger": 20
+   },
+   {
+    "base": "heatsink",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0,
+    "deger": 14
+   },
+   {
+    "base": "heatsink",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 21
+   },
+   {
+    "base": "heatsink",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 1,
+    "deger": 28
+   },
+   {
+    "base": "scope",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0,
+    "deger": 0.5
+   },
+   {
+    "base": "scope",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 0.75
+   },
+   {
+    "base": "scope",
+    "rarity": "common",
+    "plus": 0,
+    "roll": 1,
+    "deger": 1
+   },
+   {
+    "base": "scope",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0,
+    "deger": 0.7
+   },
+   {
+    "base": "scope",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 1.05
+   },
+   {
+    "base": "scope",
+    "rarity": "common",
+    "plus": 10,
+    "roll": 1,
+    "deger": 1.4
+   },
+   {
+    "base": "scope",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0,
+    "deger": 1
+   },
+   {
+    "base": "scope",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 0.5,
+    "deger": 1.5
+   },
+   {
+    "base": "scope",
+    "rarity": "relic",
+    "plus": 0,
+    "roll": 1,
+    "deger": 2
+   },
+   {
+    "base": "scope",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0,
+    "deger": 1.4
+   },
+   {
+    "base": "scope",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 0.5,
+    "deger": 2.1
+   },
+   {
+    "base": "scope",
+    "rarity": "relic",
+    "plus": 10,
+    "roll": 1,
+    "deger": 2.8
+   }
+  ],
+  "ek": [
+   {
+    "affix": "gold",
+    "affixRoll": 0,
+    "plus": 0,
+    "deger": 5
+   },
+   {
+    "affix": "gold",
+    "affixRoll": 0,
+    "plus": 5,
+    "deger": 6
+   },
+   {
+    "affix": "gold",
+    "affixRoll": 0.37,
+    "plus": 0,
+    "deger": 8.7
+   },
+   {
+    "affix": "gold",
+    "affixRoll": 0.37,
+    "plus": 5,
+    "deger": 10.44
+   },
+   {
+    "affix": "gold",
+    "affixRoll": 1,
+    "plus": 0,
+    "deger": 15
+   },
+   {
+    "affix": "gold",
+    "affixRoll": 1,
+    "plus": 5,
+    "deger": 18
+   },
+   {
+    "affix": "points",
+    "affixRoll": 0,
+    "plus": 0,
+    "deger": 3
+   },
+   {
+    "affix": "points",
+    "affixRoll": 0,
+    "plus": 5,
+    "deger": 3.6
+   },
+   {
+    "affix": "points",
+    "affixRoll": 0.37,
+    "plus": 0,
+    "deger": 4.85
+   },
+   {
+    "affix": "points",
+    "affixRoll": 0.37,
+    "plus": 5,
+    "deger": 5.82
+   },
+   {
+    "affix": "points",
+    "affixRoll": 1,
+    "plus": 0,
+    "deger": 8
+   },
+   {
+    "affix": "points",
+    "affixRoll": 1,
+    "plus": 5,
+    "deger": 9.6
+   },
+   {
+    "affix": "drop",
+    "affixRoll": 0,
+    "plus": 0,
+    "deger": 3
+   },
+   {
+    "affix": "drop",
+    "affixRoll": 0,
+    "plus": 5,
+    "deger": 3.6
+   },
+   {
+    "affix": "drop",
+    "affixRoll": 0.37,
+    "plus": 0,
+    "deger": 4.85
+   },
+   {
+    "affix": "drop",
+    "affixRoll": 0.37,
+    "plus": 5,
+    "deger": 5.82
+   },
+   {
+    "affix": "drop",
+    "affixRoll": 1,
+    "plus": 0,
+    "deger": 8
+   },
+   {
+    "affix": "drop",
+    "affixRoll": 1,
+    "plus": 5,
+    "deger": 9.6
+   },
+   {
+    "affix": "window",
+    "affixRoll": 0,
+    "plus": 0,
+    "deger": 30
+   },
+   {
+    "affix": "window",
+    "affixRoll": 0,
+    "plus": 5,
+    "deger": 36
+   },
+   {
+    "affix": "window",
+    "affixRoll": 0.37,
+    "plus": 0,
+    "deger": 49
+   },
+   {
+    "affix": "window",
+    "affixRoll": 0.37,
+    "plus": 5,
+    "deger": 58
+   },
+   {
+    "affix": "window",
+    "affixRoll": 1,
+    "plus": 0,
+    "deger": 80
+   },
+   {
+    "affix": "window",
+    "affixRoll": 1,
+    "plus": 5,
+    "deger": 96
+   }
+  ],
+  "arti": [
+   {
+    "plus": 0,
+    "sansBps": 9000,
+    "bedel": 15
+   },
+   {
+    "plus": 1,
+    "sansBps": 8500,
+    "bedel": 23
+   },
+   {
+    "plus": 2,
+    "sansBps": 8000,
+    "bedel": 34
+   },
+   {
+    "plus": 3,
+    "sansBps": 7000,
+    "bedel": 51
+   },
+   {
+    "plus": 4,
+    "sansBps": 6000,
+    "bedel": 76
+   },
+   {
+    "plus": 5,
+    "sansBps": 5000,
+    "bedel": 114
+   },
+   {
+    "plus": 6,
+    "sansBps": 4200,
+    "bedel": 171
+   },
+   {
+    "plus": 7,
+    "sansBps": 3500,
+    "bedel": 256
+   },
+   {
+    "plus": 8,
+    "sansBps": 2800,
+    "bedel": 384
+   },
+   {
+    "plus": 9,
+    "sansBps": 2200,
+    "bedel": 577
+   },
+   {
+    "plus": 10,
+    "sansBps": 0,
+    "bedel": 865
+   },
+   {
+    "plus": 11,
+    "sansBps": 0,
+    "bedel": 1297
+   }
+  ],
+  "reforgeBedeli": [
+   {
+    "rarity": "common",
+    "gold": 25
+   },
+   {
+    "rarity": "rare",
+    "gold": 31
+   },
+   {
+    "rarity": "epic",
+    "gold": 38
+   },
+   {
+    "rarity": "relic",
+    "gold": 50
+   }
+  ],
+  "reforge": [
+   {
+    "affixBps": 0,
+    "rollBps": 0,
+    "affix": "gold",
+    "affixRoll": 0
+   },
+   {
+    "affixBps": 2499,
+    "rollBps": 9999,
+    "affix": "gold",
+    "affixRoll": 1
+   },
+   {
+    "affixBps": 2500,
+    "rollBps": 5000,
+    "affix": "points",
+    "affixRoll": 0.5000500050005
+   },
+   {
+    "affixBps": 9999,
+    "rollBps": 1234,
+    "affix": "window",
+    "affixRoll": 0.12341234123412341
+   }
+  ],
+  "donanim": [
+   {
+    "lifePct": 6,
+    "windowMs": 191,
+    "dropPct": 27.3,
+    "drainPct": 24.32,
+    "pointsPct": 8.32,
+    "goldPct": 10,
+    "keepLossPct": 0
+   },
+   {
+    "lifePct": 0,
+    "windowMs": 59,
+    "dropPct": 0,
+    "drainPct": 60,
+    "pointsPct": 0,
+    "goldPct": 40,
+    "keepLossPct": 2.8
+   }
+  ],
+  "dusus": [
+   {
+    "kind": "item",
+    "chance": 0.1,
+    "baseId": "lens",
+    "rarity": "common",
+    "roll": 0.3322921907529235,
+    "affix": "drop",
+    "affixRoll": 0.4382622395642102
+   },
+   {
+    "kind": "item",
+    "chance": 0.1,
+    "baseId": "scope",
+    "rarity": "epic",
+    "roll": 0.7109843876678497,
+    "affix": "window",
+    "affixRoll": 0.649596864823252
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "item",
+    "chance": 0.1,
+    "baseId": "diode",
+    "rarity": "common",
+    "roll": 0.9656729614362121,
+    "affix": "gold",
+    "affixRoll": 0.485077035613358
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "none",
+    "chance": 0.1
+   },
+   {
+    "kind": "item",
+    "chance": 0.4,
+    "baseId": "lens",
+    "rarity": "common",
+    "roll": 0.3322921907529235,
+    "affix": "drop",
+    "affixRoll": 0.4382622395642102
+   },
+   {
+    "kind": "item",
+    "chance": 0.4,
+    "baseId": "scope",
+    "rarity": "relic",
+    "roll": 0.7109843876678497,
+    "affix": "window",
+    "affixRoll": 0.649596864823252
+   },
+   {
+    "kind": "none",
+    "chance": 0.4
+   },
+   {
+    "kind": "none",
+    "chance": 0.4
+   },
+   {
+    "kind": "gold",
+    "gold": 12,
+    "chance": 0.4
+   },
+   {
+    "kind": "none",
+    "chance": 0.4
+   },
+   {
+    "kind": "item",
+    "chance": 0.4,
+    "baseId": "sigil",
+    "rarity": "epic",
+    "roll": 0.8102071557659656,
+    "affix": "window",
+    "affixRoll": 0.5728351182769984
+   },
+   {
+    "kind": "item",
+    "chance": 0.4,
+    "baseId": "diode",
+    "rarity": "common",
+    "roll": 0.9656729614362121,
+    "affix": "gold",
+    "affixRoll": 0.485077035613358
+   },
+   {
+    "kind": "none",
+    "chance": 0.4
+   },
+   {
+    "kind": "none",
+    "chance": 0.4
+   },
+   {
+    "kind": "none",
+    "chance": 0.4
+   },
+   {
+    "kind": "none",
+    "chance": 0.4
+   },
+   {
+    "kind": "item",
+    "chance": 1,
+    "baseId": "sigil",
+    "rarity": "common",
+    "roll": 0.8671597510110587,
+    "affix": "points",
+    "affixRoll": 0.25186336669139564
+   },
+   {
+    "kind": "item",
+    "chance": 1,
+    "baseId": "heatsink",
+    "rarity": "relic",
+    "roll": 0.7375096073374152,
+    "affix": "window",
+    "affixRoll": 0.8068278473801911
+   }
+  ],
+  "odakDusmeKombosu": [
+   0,
+   5,
+   35
+  ],
+  "not": [
+   {
+    "kalite": 0,
+    "not": "C"
+   },
+   {
+    "kalite": 0.49,
+    "not": "C"
+   },
+   {
+    "kalite": 0.5,
+    "not": "B"
+   },
+   {
+    "kalite": 0.69,
+    "not": "B"
+   },
+   {
+    "kalite": 0.7,
+    "not": "A"
+   },
+   {
+    "kalite": 0.849,
+    "not": "A"
+   },
+   {
+    "kalite": 0.85,
+    "not": "S"
+   },
+   {
+    "kalite": 1,
+    "not": "S"
+   }
+  ],
+  "laserKalitesi": [
+   0.22249999999999998,
+   0.9800000000000001,
+   0
+  ],
+  "lsaKalitesi": [
+   0.94,
+   0.26666666666666666,
+   0.06999999999999999
+  ],
+  "kosuGold": [
+   {
+    "not": "S",
+    "goldYuzde": 0,
+    "gold": 20
+   },
+   {
+    "not": "S",
+    "goldYuzde": 12.5,
+    "gold": 22.5
+   },
+   {
+    "not": "A",
+    "goldYuzde": 0,
+    "gold": 10
+   },
+   {
+    "not": "A",
+    "goldYuzde": 12.5,
+    "gold": 11.3
+   },
+   {
+    "not": "B",
+    "goldYuzde": 0,
+    "gold": 5
+   },
+   {
+    "not": "B",
+    "goldYuzde": 12.5,
+    "gold": 5.6
+   },
+   {
+    "not": "C",
+    "goldYuzde": 0,
+    "gold": 2
+   },
+   {
+    "not": "C",
+    "goldYuzde": 12.5,
+    "gold": 2.3
+   }
+  ],
+  "lsaKapanisi": [
+   {
+    "win": true,
+    "broke": false,
+    "comboAfter": 3,
+    "points": 325
+   },
+   {
+    "win": true,
+    "broke": false,
+    "comboAfter": 4,
+    "points": 375
+   },
+   {
+    "win": false,
+    "broke": false,
+    "comboAfter": 4,
+    "points": 0
+   },
+   {
+    "win": false,
+    "broke": true,
+    "comboAfter": 0,
+    "points": 0
+   },
+   {
+    "win": false,
+    "broke": true,
+    "comboAfter": 0,
+    "points": 0
+   }
+  ],
+  "lsaBitisPuani": [
+   0,
+   1500,
+   133
+  ]
+ },
+ "btcfall": {
+  "kademeler": [
+   {
+    "tier": 1,
+    "art": "DOGE"
+   },
+   {
+    "tier": 2,
+    "art": "MATIC"
+   },
+   {
+    "tier": 3,
+    "art": "USDT"
+   },
+   {
+    "tier": 4,
+    "art": "XRP"
+   },
+   {
+    "tier": 5,
+    "art": "NEO"
+   },
+   {
+    "tier": 6,
+    "art": "SOL"
+   },
+   {
+    "tier": 7,
+    "art": "ETH"
+   },
+   {
+    "tier": 8,
+    "art": "BTC"
+   },
+   {
+    "tier": 9,
+    "art": "PIX"
+   }
+  ],
+  "sabitler": {
+   "maxTier": 9,
+   "dropWeights": [
+    5,
+    3,
+    2
+   ],
+   "openingCount": 12,
+   "openingWeights": [
+    4,
+    3,
+    2,
+    1
+   ],
+   "openingStepMs": 20,
+   "dropIntervalMs": 650,
+   "dangerGraceMs": 200,
+   "dangerMs": 2000,
+   "powerCooldownMs": 5000,
+   "powers": [
+    "TOKEN_BURN",
+    "PUMP_IT",
+    "P2P_SWAP",
+    "DUST_SWEEP"
+   ]
+  },
+  "kademePuani": [
+   {
+    "tier": -1,
+    "puan": 0
+   },
+   {
+    "tier": 0,
+    "puan": 0
+   },
+   {
+    "tier": 1,
+    "puan": 0
+   },
+   {
+    "tier": 2,
+    "puan": 2
+   },
+   {
+    "tier": 3,
+    "puan": 4
+   },
+   {
+    "tier": 4,
+    "puan": 8
+   },
+   {
+    "tier": 5,
+    "puan": 16
+   },
+   {
+    "tier": 6,
+    "puan": 32
+   },
+   {
+    "tier": 7,
+    "puan": 64
+   },
+   {
+    "tier": 8,
+    "puan": 128
+   },
+   {
+    "tier": 9,
+    "puan": 256
+   },
+   {
+    "tier": 10,
+    "puan": 0
+   },
+   {
+    "tier": 11,
+    "puan": 0
+   }
+  ],
+  "birlesmePuani": [
+   {
+    "tier": 0,
+    "puan": 0
+   },
+   {
+    "tier": 1,
+    "puan": 2
+   },
+   {
+    "tier": 2,
+    "puan": 4
+   },
+   {
+    "tier": 3,
+    "puan": 8
+   },
+   {
+    "tier": 4,
+    "puan": 16
+   },
+   {
+    "tier": 5,
+    "puan": 32
+   },
+   {
+    "tier": 6,
+    "puan": 64
+   },
+   {
+    "tier": 7,
+    "puan": 128
+   },
+   {
+    "tier": 8,
+    "puan": 256
+   },
+   {
+    "tier": 9,
+    "puan": 0
+   },
+   {
+    "tier": 10,
+    "puan": 0
+   }
+  ],
+  "gucPuani": [
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 1,
+    "adet": 0,
+    "puan": 2
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 1,
+    "adet": 1,
+    "puan": 2
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 1,
+    "adet": 3,
+    "puan": 2
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 5,
+    "adet": 0,
+    "puan": 32
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 5,
+    "adet": 1,
+    "puan": 32
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 5,
+    "adet": 3,
+    "puan": 32
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 8,
+    "adet": 0,
+    "puan": 256
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 8,
+    "adet": 1,
+    "puan": 256
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 8,
+    "adet": 3,
+    "puan": 256
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 9,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 9,
+    "adet": 1,
+    "puan": 0
+   },
+   {
+    "guc": "TOKEN_BURN",
+    "tier": 9,
+    "adet": 3,
+    "puan": 0
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 1,
+    "adet": 0,
+    "puan": 2
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 1,
+    "adet": 1,
+    "puan": 2
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 1,
+    "adet": 3,
+    "puan": 2
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 5,
+    "adet": 0,
+    "puan": 32
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 5,
+    "adet": 1,
+    "puan": 32
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 5,
+    "adet": 3,
+    "puan": 32
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 8,
+    "adet": 0,
+    "puan": 256
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 8,
+    "adet": 1,
+    "puan": 256
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 8,
+    "adet": 3,
+    "puan": 256
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 9,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 9,
+    "adet": 1,
+    "puan": 0
+   },
+   {
+    "guc": "PUMP_IT",
+    "tier": 9,
+    "adet": 3,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 1,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 1,
+    "adet": 1,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 1,
+    "adet": 3,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 5,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 5,
+    "adet": 1,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 5,
+    "adet": 3,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 8,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 8,
+    "adet": 1,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 8,
+    "adet": 3,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 9,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 9,
+    "adet": 1,
+    "puan": 0
+   },
+   {
+    "guc": "P2P_SWAP",
+    "tier": 9,
+    "adet": 3,
+    "puan": 0
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 1,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 1,
+    "adet": 1,
+    "puan": 2
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 1,
+    "adet": 3,
+    "puan": 6
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 5,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 5,
+    "adet": 1,
+    "puan": 32
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 5,
+    "adet": 3,
+    "puan": 96
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 8,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 8,
+    "adet": 1,
+    "puan": 256
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 8,
+    "adet": 3,
+    "puan": 768
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 9,
+    "adet": 0,
+    "puan": 0
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 9,
+    "adet": 1,
+    "puan": 0
+   },
+   {
+    "guc": "DUST_SWEEP",
+    "tier": 9,
+    "adet": 3,
+    "puan": 0
+   }
+  ],
+  "dusme": [
+   1,
+   1,
+   2,
+   1,
+   1,
+   3,
+   2,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   1,
+   3,
+   1,
+   3,
+   1,
+   1,
+   1,
+   1,
+   2,
+   3,
+   3,
+   1,
+   3,
+   2,
+   1,
+   3,
+   1,
+   2,
+   3,
+   1,
+   2,
+   1,
+   1,
+   1,
+   1,
+   2,
+   1,
+   1,
+   1,
+   1,
+   3,
+   1,
+   1,
+   2,
+   2,
+   1,
+   1,
+   2,
+   1,
+   1,
+   2,
+   1,
+   1,
+   2,
+   2,
+   1,
+   2
+  ],
+  "acilis": [
+   1,
+   2,
+   4,
+   2,
+   2,
+   3,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   1,
+   1,
+   2,
+   1,
+   2,
+   1,
+   2,
+   1,
+   1
+  ]
+ },
+ "vektorler": {
+  "lfk.m7.01": {
+   "durum": "gecti",
+   "iddia": 4
+  },
+  "lfk.m7.02": {
+   "durum": "gecti",
+   "iddia": 5
+  },
+  "lfk.m7.03": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "lfk.m7.04": {
+   "durum": "gecti",
+   "iddia": 50
+  },
+  "lfk.m7.05": {
+   "durum": "gecti",
+   "iddia": 8
+  },
+  "lfk.m7.06": {
+   "durum": "gecti",
+   "iddia": 4
+  },
+  "lfk.m7.07": {
+   "durum": "gecti",
+   "iddia": 4
+  },
+  "lfk.m7.08": {
+   "durum": "gecti",
+   "iddia": 6
+  },
+  "lfk.m7.09": {
+   "durum": "gecti",
+   "iddia": 4
+  },
+  "lfk.m7.10": {
+   "durum": "gecti",
+   "iddia": 4
+  },
+  "lfk.m7.11": {
+   "durum": "gecti",
+   "iddia": 6
+  },
+  "lfk.m7.12": {
+   "durum": "gecti",
+   "iddia": 4
+  },
+  "lfk.m7.13": {
+   "durum": "gecti",
+   "iddia": 1
+  },
+  "lfk.yeni.laser-replay-01": {
+   "durum": "todo"
+  },
+  "lfk.yeni.laser-replay-02": {
+   "durum": "todo"
+  },
+  "lfk.yeni.laser-replay-03": {
+   "durum": "todo"
+  },
+  "merge-fall.m8.01": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "merge-fall.m8.02": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "merge-fall.m8.03": {
+   "durum": "gecti",
+   "iddia": 2
+  },
+  "merge-fall.m8.04": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "merge-fall.m8.05": {
+   "durum": "gecti",
+   "iddia": 2
+  },
+  "merge-fall.m8.06": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "merge-fall.m8.07": {
+   "durum": "gecti",
+   "iddia": 5
+  },
+  "merge-fall.m8.08": {
+   "durum": "gecti",
+   "iddia": 5
+  },
+  "merge-fall.m8.09": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "merge-fall.m8.10": {
+   "durum": "gecti",
+   "iddia": 1
+  },
+  "merge-fall.yeni.replay-01": {
+   "durum": "todo"
+  },
+  "merge-fall.yeni.replay-02": {
+   "durum": "todo"
+  },
+  "merge-fall.yeni.replay-03": {
+   "durum": "todo"
+  },
+  "arena.m9.01": {
+   "durum": "gecti",
+   "iddia": 5
+  },
+  "arena.m9.02": {
+   "durum": "gecti",
+   "iddia": 5
+  },
+  "arena.m9.03": {
+   "durum": "gecti",
+   "iddia": 10
+  },
+  "arena.m9.04": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "arena.m9.05": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "arena.m9.06": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "arena.m9.07": {
+   "durum": "gecti",
+   "iddia": 41
+  },
+  "arena.m9.08": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "arena.m9.09": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "arena.m9.10": {
+   "durum": "gecti",
+   "iddia": 1
+  },
+  "arena.m9.11": {
+   "durum": "gecti",
+   "iddia": 3
+  },
+  "arena.m9.12": {
+   "durum": "gecti",
+   "iddia": 2
+  },
+  "arena.m9-store.01": {
+   "durum": "gecti",
+   "iddia": 13
+  },
+  "arena.m9-store.02": {
+   "durum": "gecti",
+   "iddia": 4
+  },
+  "arena.m9-store.03": {
+   "durum": "gecti",
+   "iddia": 6
+  },
+  "arena.m9-store.04": {
+   "durum": "gecti",
+   "iddia": 2
+  },
+  "arena.m9-store.05": {
+   "durum": "gecti",
+   "iddia": 9
+  },
+  "arena.yeni.royale-iptal-01": {
+   "durum": "todo"
+  },
+  "arena.yeni.offline-409-01": {
+   "durum": "todo"
+  },
+  "btc-fall.yeni.korunum-01": {
+   "durum": "todo"
+  },
+  "btc-fall.yeni.korunum-02": {
+   "durum": "todo"
+  },
+  "btc-fall.yeni.korunum-03": {
+   "durum": "todo"
+  },
+  "btc-fall.yeni.korunum-04": {
+   "durum": "todo"
+  }
  }
 }

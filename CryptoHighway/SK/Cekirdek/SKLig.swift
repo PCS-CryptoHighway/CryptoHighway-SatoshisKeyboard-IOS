@@ -92,4 +92,62 @@ public enum SKLig {
     public static func royaleKozmetigi(sira: Int) -> String? {
         sira == 1 ? "epic" : sira <= 3 ? "rare" : nil
     }
+
+    // ── M4 · I5-0: düello/royale ödülü ve royale takvimi (arena.ts 100-154) ──
+    // Rakip üretmez: kimin elendiği/kazandığı gerçek koltuklardan gelir.
+
+    public static func duelloGold(_ sonuc: SKDuelloSonucu) -> Int {
+        sonuc == .kazanc ? 10 : sonuc == .beraberlik ? 5 : 0
+    }
+
+    public static func royaleGold(sira: Int) -> Int {
+        sira == 1 ? 50 : sira == 2 ? 30 : sira == 3 ? 20 : sira <= 10 ? 5 : 1
+    }
+
+    /// Royale piyasaları, dönüş sırasıyla.
+    public static let royalePiyasalari: [String] = ["BTC", "ETH", "SOL"]
+
+    /// Royale saatin her onuncu dakikasında başlar; lobi beş dakika önce açılır.
+    public static func royaleTakvimi(simdiMs: Double) -> (baslar: Double, lobiAcilir: Double, piyasa: String) {
+        let her = Double(SKArenaSabitleri.royaleHerMs)
+        let baslar = ((simdiMs + 1) / her).rounded(.up) * her
+        return (baslar, baslar - Double(SKArenaSabitleri.royaleLobiMs), royalePiyasasi(baslarMs: baslar))
+    }
+
+    public static func royalePiyasasi(baslarMs: Double) -> String {
+        let n = Int((baslarMs / Double(SKArenaSabitleri.royaleHerMs)).rounded(.down))
+        return royalePiyasalari[((n % royalePiyasalari.count) + royalePiyasalari.count) % royalePiyasalari.count]
+    }
+
+    /// Sıradaki elenen: ayaktakiler içinde en düşük PnL (eşitlikte sonraki).
+    /// Tek kişi kaldıysa `nil`.
+    public static func siradakiElenen(_ koltuklar: [(id: String, pnlYuzde: Double, elendi: Bool)]) -> String? {
+        let ayakta = koltuklar.filter { !$0.elendi }
+        guard ayakta.count > 1, var en = ayakta.first else { return nil }
+        for k in ayakta where k.pnlYuzde <= en.pnlYuzde { en = k }
+        return en.id
+    }
+
+    /// İlk elenen sonuncu olur; ayakta kalan birinci.
+    public static func elenenSirasi(simdiyeDekElenen: Int, oyuncu: Int = SKArenaSabitleri.royaleOyuncu) -> Int {
+        oyuncu - simdiyeDekElenen
+    }
+
+    /// Sıra adı, sıralamanın gösterdiği gibi: 1st · 2nd · 3rd · 11th · 21st.
+    public static func siraAdi(_ n: Int) -> String {
+        let yuz = n % 100
+        let ek = (11...13).contains(yuz) ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th"
+        return binlik(abs(n)) + ek
+    }
+
+    /// `en-US` binlik ayırıcısı (prototipin `fmtInt`i; yerel ayara bağlı değil).
+    private static func binlik(_ n: Int) -> String {
+        let s = String(n)
+        var out = ""
+        for (i, c) in s.enumerated() {
+            if i > 0 && (s.count - i) % 3 == 0 { out.append(",") }
+            out.append(c)
+        }
+        return out
+    }
 }

@@ -14,6 +14,9 @@ BİREBİR koşar:
   M5 sentez sırasında click ↔ thock                           DURUM "(b) SKSesSentezi" (132 fark)
   M6 bakım oranı 0,002 → 0,0021                               DURUM "(d) Kural vektörleri" (6 fark)
   M7 Primal bandı 1250 → 1249 seviye                          DURUM "(d) Kural vektörleri" (11 fark)
+  (M4 · I5-0) M10 LASER pencere adımı 40 → 41 · M11 BTC Fall düşme ağırlığı
+  5 → 6 · M12 royale 1. gold 50 → 51 (vektör m9.09) · M13 Swift kaydına bot
+  rakip köprüsü (`duelOpponent`) — Swift farkı kapanınca nöbet KIRMIZI.
 
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → KIRMIZI (çıkış 1,
 Y2 EŞLİK) bekle → `finally` içinde BAYT BAYT geri yaz. Sonunda nöbet yeniden
@@ -40,6 +43,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 NOBET = Path(__file__).with_name("sk_cekirdek_guard.py")
 C = KOK / "CryptoHighway" / "SK" / "Cekirdek"
+ARAC = KOK / "tools" / "sk-cekirdek"
 
 # (ad, dosya, eski, yeni, DURUM'un andığı fark sayısı ya da None)
 MUTASYONLAR = [
@@ -75,6 +79,19 @@ MUTASYONLAR = [
     ("M9 köz eşiği 0,5 → 0,51", C / "SKKlavyeMalzemesi.swift",
      "kozEsik: 0.5, kozBulanik: 8,",
      "kozEsik: 0.51, kozBulanik: 8,", 1),
+    # M4 · I5-0: LFK · BTC Fall · arena vektörü · Swift farkı tablosu.
+    ("M10 LASER pencere adımı 40 → 41", C / "SKLfk.swift",
+     "public static let pencereAdimMs: Double = 40",
+     "public static let pencereAdimMs: Double = 41", None),
+    ("M11 BTC Fall düşme ağırlığı 5 → 6", C / "SKBtcFallKurali.swift",
+     "public static let dusmeAgirliklari: [Double] = [5, 3, 2]",
+     "public static let dusmeAgirliklari: [Double] = [6, 3, 2]", None),
+    ("M12 royale 1. gold 50 → 51", C / "SKLig.swift",
+     "sira == 1 ? 50 : sira == 2 ? 30",
+     "sira == 1 ? 51 : sira == 2 ? 30", None),
+    ("M13 Swift kaydına bot rakip köprüsü", ARAC / "VektorKaydi.swift",
+     '        "fmtOrdinal": { a in',
+     '        "duelOpponent": { _ in .bos },\n        "fmtOrdinal": { a in', None),
 ]
 
 

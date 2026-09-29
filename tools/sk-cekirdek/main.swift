@@ -651,4 +651,154 @@ cikti["besleme"] = [
     "bayat": beslemeYaslari.map { SKBeslemeTazeligi.bayat(yasMs: $0) },
 ] as [String: Any]
 
+// ── (M4 · I5-0) LFK — `SKLfk` (prototip `sim/lfa.ts`) ─────────────────────
+// Referans üreticinin `lfa()` bölümüyle AYNI girdiler, AYNI anahtarlar.
+func lfkEsya(_ t: SKLfkTaban, _ n: SKLfkNadirlik, _ p: Int, _ z: Double,
+             _ e: SKLfkEk = .gold, _ ez: Double = 0) -> SKLfkEsya {
+    SKLfkEsya(taban: t, nadirlik: n, arti: p, zar: z, ek: e, ekZar: ez)
+}
+func lfkDusus(_ d: SKLfkDusus) -> [String: Any] {
+    switch d {
+    case .yok(let s): return ["kind": "none", "chance": s]
+    case .gold(let g, let s): return ["kind": "gold", "gold": g, "chance": s]
+    case .esya(let s, let t, let n, let z, let e, let ez):
+        return ["kind": "item", "chance": s, "baseId": t.rawValue, "rarity": n.rawValue,
+                "roll": z, "affix": e.rawValue, "affixRoll": ez]
+    }
+}
+func lfkEtki(_ e: SKLfkEtkiler) -> [String: Any] {
+    ["lifePct": e.omurYuzde, "windowMs": e.pencereMs, "dropPct": e.dusmeYuzde, "drainPct": e.erimeYuzde,
+     "pointsPct": e.puanYuzde, "goldPct": e.goldYuzde, "keepLossPct": e.kayipKorumaYuzde]
+}
+let lfkTohumlari: [UInt32] = [SKHash.tohum("m7"), 12_345]
+let lfkKombolari: [Double] = [-1, 0, 1, 10, 39, 40, 41, 90]
+let lfkDonanimlari: [[SKLfkEsya]] = [
+    [lfkEsya(.lens, .common, 0, 0.5, .gold, 0.5), lfkEsya(.diode, .rare, 3, 0.2, .window, 1),
+     lfkEsya(.sigil, .epic, 10, 1, .drop, 0.3), lfkEsya(.heatsink, .relic, 7, 0.9, .points, 0.7)],
+    [lfkEsya(.scope, .common, 0, 0, .gold, 0), lfkEsya(.scope, .relic, 10, 1, .window, 0.25)]
+        + Array(repeating: lfkEsya(.heatsink, .relic, 10, 1), count: 5),
+]
+let lfkNotlari: [SKLfkNot] = [.S, .A, .B, .C]
+cikti["lfa"] = [
+    "sabitler": [
+        "reflex": ["runMs": SKLaserSabitleri.kosuMs, "lifeStartMs": SKLaserSabitleri.omurBaslangicMs,
+                   "lifeEndMs": SKLaserSabitleri.omurBitisMs, "gapMs": SKLaserSabitleri.aralikMs,
+                   "windowStartMs": SKLaserSabitleri.pencereBaslangicMs,
+                   "windowStepMs": SKLaserSabitleri.pencereAdimMs,
+                   "windowMaxMs": SKLaserSabitleri.pencereTavaniMs,
+                   "missPenaltyMs": SKLaserSabitleri.iskaCezasiMs, "comboCap": SKLaserSabitleri.komboTavani,
+                   "dropEvery": SKLaserSabitleri.dusmeAraligi, "maxRolls": SKLaserSabitleri.enCokZar],
+        "focus": ["stake": SKLsaSabitleri.stake, "durationsMs": SKLsaSabitleri.surelerMs,
+                  "winPoints": SKLsaSabitleri.kazancPuani, "pnlPointsPerPct": SKLsaSabitleri.pnlYuzdeBasinaPuan],
+        "maxPlus": SKLfk.artiTavani,
+        "rarities": SKLfkNadirlik.allCases.map { $0.rawValue },
+        "rarityPower": SKLfkNadirlik.allCases.map { $0.guc },
+        "bases": SKLfkTaban.allCases.map {
+            ["id": $0.rawValue, "mode": $0.mod.rawValue, "unit": $0.pasif.birim.rawValue, "min": $0.pasif.min,
+             "max": $0.pasif.max, "active": $0.aktif.id, "durationMs": $0.aktif.sureMs] as [String: Any]
+        },
+        "affixes": SKLfkEk.allCases.map {
+            ["id": $0.rawValue, "unit": $0.aralik.birim.rawValue, "min": $0.aralik.min, "max": $0.aralik.max] as [String: Any]
+        },
+        "gradeGold": lfkNotlari.map { $0.gold },
+    ] as [String: Any],
+    "hedefKodlari": SKLfk.hedefKodlari,
+    "hedefler": lfkTohumlari.flatMap { s in (0..<10).map { i -> [String: Any] in
+        let bos = SKLfk.hedefKodu(tohum: s, indeks: i, kacin: [])
+        return ["seed": s, "index": i, "bos": bos, "kacinan": SKLfk.hedefKodu(tohum: s, indeks: i, kacin: [bos])]
+    } },
+    "omur": [0.0, 11_250, 22_500, 45_000, 90_000].flatMap { e in [0.0, 10].map { b in
+        ["gecen": e, "bonus": b, "ms": SKLfk.hedefOmruMs(gecenMs: e, bonusYuzde: b)] as [String: Any]
+    } },
+    "enCokHedef": [0.0, 14_999, 15_000, 29_999, 30_000, 44_999].map {
+        ["gecen": $0, "sayi": SKLfk.enCokHedef(gecenMs: $0)] as [String: Any]
+    },
+    "kombo": lfkKombolari.map { c in
+        ["kombo": c, "carpan": SKLfk.komboCarpani(c), "pencere": SKLfk.komboPenceresiMs(c),
+         "pencereBonus": SKLfk.komboPenceresiMs(c, bonusMs: 100), "dusme": SKLfk.dusmeSansi(kombo: c),
+         "dusmeBonus": SKLfk.dusmeSansi(kombo: c, bonusYuzde: 50),
+         "agirlik": SKLfk.nadirlikAgirliklari(kombo: c)] as [String: Any]
+    },
+    "vurus": [[0.0, 0, 1_000, 0], [10, 500, 1_000, 0], [40, 999, 1_000, 20], [5, 1_500, 1_000, 0], [3, 250, 700, 7.5]]
+        .map { v in
+            ["kombo": v[0], "tepki": v[1], "omur": v[2], "bonus": v[3],
+             "puan": SKLfk.vurusPuani(kombo: v[0], tepkiMs: v[1], omurMs: v[2], bonusYuzde: v[3])] as [String: Any]
+        },
+    "nadirlikSec": [0.0, 20, 40].flatMap { c in [0.0, 0.5, 0.7, 0.9, 0.99].map { u in
+        ["kombo": c, "u": u, "nadirlik": SKLfk.nadirlikSec(kombo: c, u: u).rawValue] as [String: Any]
+    } },
+    "pasif": SKLfkTaban.allCases.flatMap { t in [SKLfkNadirlik.common, .relic].flatMap { n in
+        [0, 10].flatMap { p in [0.0, 0.5, 1].map { z in
+            ["base": t.rawValue, "rarity": n.rawValue, "plus": p, "roll": z,
+             "deger": SKLfk.pasifDeger(lfkEsya(t, n, p, z))] as [String: Any]
+        } }
+    } },
+    "ek": SKLfkEk.allCases.flatMap { e in [0.0, 0.37, 1].flatMap { z in [0, 5].map { p in
+        ["affix": e.rawValue, "affixRoll": z, "plus": p, "deger": SKLfk.ekDegeri(ek: e, ekZar: z, arti: p)] as [String: Any]
+    } } },
+    "arti": (0..<12).map { ["plus": $0, "sansBps": SKLfk.artiSansiBps($0), "bedel": SKLfk.artiBedeliGold($0)] as [String: Any] },
+    "reforgeBedeli": SKLfkNadirlik.allCases.map {
+        ["rarity": $0.rawValue, "gold": SKLfk.yenidenDovmeBedeliGold($0)] as [String: Any]
+    },
+    "reforge": [(0, 0), (2_499, 9_999), (2_500, 5_000), (9_999, 1_234)].map { a, r in
+        let x = SKLfk.ekYenidenDov(ekBps: a, zarBps: r)
+        return ["affixBps": a, "rollBps": r, "affix": x.ek.rawValue, "affixRoll": x.ekZar] as [String: Any]
+    },
+    "donanim": lfkDonanimlari.map { lfkEtki(SKLfk.donanimEtkileri($0)) },
+    "dusus": [0.0, 30].flatMap { c in (0..<12).map { i in
+        lfkDusus(SKLfk.dususAt(tohum: "s", kosuId: "r1", indeks: i, kombo: c, bonusYuzde: 0))
+    } } + [
+        lfkDusus(SKLfk.dususAt(tohum: "s", kosuId: "r2", indeks: 0, kombo: 5, bonusYuzde: 20, zorla: .item)),
+        lfkDusus(SKLfk.dususAt(tohum: "s", kosuId: "r2", indeks: 1, kombo: 0, bonusYuzde: 0, zorla: .relic)),
+    ],
+    "odakDusmeKombosu": [0, 1, 7].map { SKLfk.odakDusmeKombosu($0) },
+    "not": [0.0, 0.49, 0.5, 0.69, 0.7, 0.849, 0.85, 1].map {
+        ["kalite": $0, "not": SKLfk.not(kalite: $0).rawValue] as [String: Any]
+    },
+    "laserKalitesi": [
+        SKLfk.laserKalitesi(enIyiKombo: 5, isabet: 10, iska: 10, yanlis: 5, ortTepkiOrani: 0.8),
+        SKLfk.laserKalitesi(enIyiKombo: 40, isabet: 50, iska: 0, yanlis: 0, ortTepkiOrani: 0.1),
+        SKLfk.laserKalitesi(enIyiKombo: 0, isabet: 0, iska: 0, yanlis: 0, ortTepkiOrani: 0.5),
+    ],
+    "lsaKalitesi": [
+        SKLfk.lsaKalitesi(enIyiKombo: 6, kazanc: 8, islem: 10, pnlYuzde: 2),
+        SKLfk.lsaKalitesi(enIyiKombo: 2, kazanc: 1, islem: 3, pnlYuzde: -1),
+        SKLfk.lsaKalitesi(enIyiKombo: 0, kazanc: 0, islem: 0, pnlYuzde: 0.7),
+    ],
+    "kosuGold": lfkNotlari.flatMap { g in [0.0, 12.5].map { p in
+        ["not": g.rawValue, "goldYuzde": p, "gold": SKLfk.kosuGold(not: g, goldYuzde: p)] as [String: Any]
+    } },
+    "lsaKapanisi": [
+        SKLfk.lsaKapanisi(kombo: 2, pnlNet: 5, oncekiBakiye: 1_000, kayipKorumaYuzde: 0, kilitli: false, puanYuzde: 0),
+        SKLfk.lsaKapanisi(kombo: 2, pnlNet: 5, oncekiBakiye: 1_000, kayipKorumaYuzde: 0, kilitli: true, puanYuzde: 7),
+        SKLfk.lsaKapanisi(kombo: 4, pnlNet: -5, oncekiBakiye: 1_000, kayipKorumaYuzde: 1, kilitli: false, puanYuzde: 0),
+        SKLfk.lsaKapanisi(kombo: 4, pnlNet: -20, oncekiBakiye: 1_000, kayipKorumaYuzde: 1, kilitli: false, puanYuzde: 0),
+        SKLfk.lsaKapanisi(kombo: 3, pnlNet: 0, oncekiBakiye: 0, kayipKorumaYuzde: 0, kilitli: false, puanYuzde: 0),
+    ].map { ["win": $0.kazanc, "broke": $0.kirildi, "comboAfter": $0.komboSonra, "points": $0.puan] as [String: Any] },
+    "lsaBitisPuani": [(-3.0, 0.0), (1.5, 0), (0.123, 8)].map { SKLfk.lsaBitisPuani(pnlYuzde: $0.0, puanYuzde: $0.1) },
+] as [String: Any]
+
+// ── (M4 · I5-0) BTC FALL — `SKBtcFallKurali` (sunucu `btc-fall.rules.ts`) ──
+let btcTohumlari = ["s", "game-42"]
+cikti["btcfall"] = [
+    "kademeler": SKBtcFallKurali.kademeler.map { ["tier": $0.kademe, "art": $0.art] as [String: Any] },
+    "sabitler": [
+        "maxTier": SKBtcFallKurali.tepeKademe, "dropWeights": SKBtcFallKurali.dusmeAgirliklari,
+        "openingCount": SKBtcFallKurali.acilisSayisi, "openingWeights": SKBtcFallKurali.acilisAgirliklari,
+        "openingStepMs": SKBtcFallKurali.acilisAdimMs, "dropIntervalMs": SKBtcFallKurali.dusmeAraligiMs,
+        "dangerGraceMs": SKBtcFallKurali.tehlikeBeklemeMs, "dangerMs": SKBtcFallKurali.tehlikeMs,
+        "powerCooldownMs": SKBtcFallKurali.gucBeklemeMs, "powers": SKBtcFallGucu.allCases.map { $0.rawValue },
+    ] as [String: Any],
+    "kademePuani": (-1...11).map { ["tier": $0, "puan": SKBtcFallKurali.kademePuani($0)] as [String: Any] },
+    "birlesmePuani": (0...10).map { ["tier": $0, "puan": SKBtcFallKurali.birlesmePuani($0)] as [String: Any] },
+    "gucPuani": SKBtcFallGucu.allCases.flatMap { p in [1, 5, 8, 9].flatMap { t in [0.0, 1, 3].map { n in
+        ["guc": p.rawValue, "tier": t, "adet": n, "puan": SKBtcFallKurali.gucPuani(p, kademe: t, adet: n)] as [String: Any]
+    } } },
+    "dusme": btcTohumlari.flatMap { s in (0..<30).map { SKBtcFallKurali.dusmeKademesi(tohum: s, indeks: $0) } },
+    "acilis": btcTohumlari.flatMap { s in (0..<12).map { SKBtcFallKurali.acilisKademesi(tohum: s, indeks: $0) } },
+] as [String: Any]
+
+// ── (M4 · I5-0) KURAL VEKTÖRLERİ — sunucunun JSON'u, Swift yorumuyla ───────
+cikti["vektorler"] = vektorBolumu(skVektorKaydi)
+
 print(j(cikti))

@@ -895,6 +895,209 @@ function besleme() {
   return { STALE_MS, CHECK_MS: sayi(aralik[1]), yaslar, bayat: yaslar.map((y) => y > STALE_MS) };
 }
 
+// ── (M4 · I5-0) SUNUCU KÖKÜ ───────────────────────────────────────────────
+// M4'ün iki kaynağı sunucudadır: BTC Fall kuralları (prototipte BTC Fall YOK;
+// kaynak Unity → `Server/src/features/sk-arena/btc-fall.rules.ts`) ve kural
+// vektörleri (`Server/tests/sk/vektorler/*.json`, tek kaynak üç tüketici).
+// Kök: nöbet `SK_SUNUCU_KOKU` verir (`sunucu_koprusu.sh --yol`); elle koşuda
+// `SK_SUNUCU_WORKTREE` (KARDEŞ klasör adı, yol değil) ya da ana `Server`.
+function sunucuKoku() {
+  if (process.env.SK_SUNUCU_KOKU) return process.env.SK_SUNUCU_KOKU;
+  const ad = process.env.SK_SUNUCU_WORKTREE || 'Server';
+  if (ad === '.' || ad === '..' || ad.includes('/')) {
+    throw new Error(`SK_SUNUCU_WORKTREE yalnız kardeş klasör adı olabilir: '${ad}'`);
+  }
+  return resolve(IOS_KOK, '..', ad);
+}
+
+const sunucuIce = async (yol) => {
+  const tam = join(sunucuKoku(), yol);
+  if (!existsSync(tam)) throw new Error(`sunucu dosyası yok: ${yol} (kök ${sunucuKoku().replace(homedir(), '~')})`);
+  return import(pathToFileURL(tam).href);
+};
+
+// ── (M4 · I5-0) LFK — prototip `sim/lfa.ts` ────────────────────────────────
+async function lfa() {
+  const l = await ice('src/sim/lfa.ts');
+  const hash = await ice('src/sim/hash.ts');
+  const tohumlar = [hash.seedHash('m7'), 12_345];
+  const kombolar = [-1, 0, 1, 10, 39, 40, 41, 90];
+  const esya = (baseId, rarity, plus, roll, affix = 'gold', affixRoll = 0) =>
+    ({ baseId, rarity, plus, roll, affix, affixRoll });
+  const donanimlar = [
+    [esya('lens', 'common', 0, 0.5, 'gold', 0.5), esya('diode', 'rare', 3, 0.2, 'window', 1),
+     esya('sigil', 'epic', 10, 1, 'drop', 0.3), esya('heatsink', 'relic', 7, 0.9, 'points', 0.7)],
+    [esya('scope', 'common', 0, 0, 'gold', 0), esya('scope', 'relic', 10, 1, 'window', 0.25),
+     esya('heatsink', 'relic', 10, 1), esya('heatsink', 'relic', 10, 1), esya('heatsink', 'relic', 10, 1),
+     esya('heatsink', 'relic', 10, 1), esya('heatsink', 'relic', 10, 1)],
+  ];
+  const dusus = (d) => ({ ...d });
+  return {
+    sabitler: {
+      reflex: { ...l.REFLEX },
+      focus: { stake: l.FOCUS.stake, durationsMs: [...l.FOCUS.durationsMs], winPoints: l.FOCUS.winPoints,
+               pnlPointsPerPct: l.FOCUS.pnlPointsPerPct },
+      maxPlus: l.LFA_MAX_PLUS,
+      rarities: [...l.RARITIES],
+      rarityPower: l.RARITIES.map((r) => l.RARITY_POWER[r]),
+      bases: l.LFA_BASES.map((b) => ({ id: b.id, mode: b.mode, unit: b.passive.unit, min: b.passive.min,
+                                       max: b.passive.max, active: b.active.id, durationMs: b.active.durationMs })),
+      affixes: l.AFFIX_IDS.map((a) => ({ id: a, unit: l.LFA_AFFIXES[a].unit, min: l.LFA_AFFIXES[a].min,
+                                         max: l.LFA_AFFIXES[a].max })),
+      gradeGold: ['S', 'A', 'B', 'C'].map((g) => l.GRADE_GOLD[g]),
+    },
+    hedefKodlari: [...l.TARGET_CODES],
+    hedefler: tohumlar.flatMap((s) => Array.from({ length: 10 }, (_, i) => {
+      const bos = l.targetCode(s, i, []);
+      return { seed: s, index: i, bos, kacinan: l.targetCode(s, i, [bos]) };
+    })),
+    omur: [0, 11_250, 22_500, 45_000, 90_000].flatMap((e) => [0, 10].map((b) =>
+      ({ gecen: e, bonus: b, ms: l.targetLifeMs(e, b) }))),
+    enCokHedef: [0, 14_999, 15_000, 29_999, 30_000, 44_999].map((e) => ({ gecen: e, sayi: l.maxTargetsAt(e) })),
+    kombo: kombolar.map((c) => ({
+      kombo: c, carpan: l.comboMultiplier(c), pencere: l.comboWindowMs(c), pencereBonus: l.comboWindowMs(c, 100),
+      dusme: l.dropChance(c), dusmeBonus: l.dropChance(c, 50), agirlik: l.rarityWeights(c),
+    })),
+    vurus: [[0, 0, 1_000, 0], [10, 500, 1_000, 0], [40, 999, 1_000, 20], [5, 1_500, 1_000, 0], [3, 250, 700, 7.5]]
+      .map(([c, r, life, b]) => ({ kombo: c, tepki: r, omur: life, bonus: b, puan: l.hitPoints(c, r, life, b) })),
+    nadirlikSec: [0, 20, 40].flatMap((c) => [0, 0.5, 0.7, 0.9, 0.99].map((u) =>
+      ({ kombo: c, u, nadirlik: l.pickRarity(c, u) }))),
+    pasif: l.LFA_BASES.flatMap((b) => ['common', 'relic'].flatMap((r) => [0, 10].flatMap((p) => [0, 0.5, 1].map((z) =>
+      ({ base: b.id, rarity: r, plus: p, roll: z, deger: l.passiveValue(esya(b.id, r, p, z)) }))))),
+    ek: l.AFFIX_IDS.flatMap((a) => [0, 0.37, 1].flatMap((z) => [0, 5].map((p) =>
+      ({ affix: a, affixRoll: z, plus: p, deger: l.affixValue({ affix: a, affixRoll: z, plus: p }) })))),
+    arti: Array.from({ length: 12 }, (_, p) => ({ plus: p, sansBps: l.plusChanceBps(p), bedel: l.plusCostGold(p) })),
+    reforgeBedeli: l.RARITIES.map((r) => ({ rarity: r, gold: l.reforgeCostGold(r) })),
+    reforge: [[0, 0], [2_499, 9_999], [2_500, 5_000], [9_999, 1_234]].map(([a, r]) =>
+      ({ affixBps: a, rollBps: r, ...l.reforgeAffix(a, r) })),
+    donanim: donanimlar.map((d) => l.loadoutEffects(d)),
+    dusus: [
+      ...[0, 30].flatMap((c) => Array.from({ length: 12 }, (_, i) =>
+        dusus(l.rollDrop({ seed: 's', runId: 'r1', index: i, combo: c, bonusPct: 0 })))),
+      dusus(l.rollDrop({ seed: 's', runId: 'r2', index: 0, combo: 5, bonusPct: 20, force: 'item' })),
+      dusus(l.rollDrop({ seed: 's', runId: 'r2', index: 1, combo: 0, bonusPct: 0, force: 'relic' })),
+    ],
+    odakDusmeKombosu: [0, 1, 7].map((n) => l.focusDropCombo(n)),
+    not: [0, 0.49, 0.5, 0.69, 0.7, 0.849, 0.85, 1].map((q) => ({ kalite: q, not: l.gradeOf(q) })),
+    laserKalitesi: [
+      { maxCombo: 5, hits: 10, misses: 10, wrong: 5, avgReactionRatio: 0.8 },
+      { maxCombo: 40, hits: 50, misses: 0, wrong: 0, avgReactionRatio: 0.1 },
+      { maxCombo: 0, hits: 0, misses: 0, wrong: 0, avgReactionRatio: 0.5 },
+    ].map((r) => l.reflexQuality(r)),
+    lsaKalitesi: [
+      { maxCombo: 6, wins: 8, trades: 10, pnlPct: 2 },
+      { maxCombo: 2, wins: 1, trades: 3, pnlPct: -1 },
+      { maxCombo: 0, wins: 0, trades: 0, pnlPct: 0.7 },
+    ].map((r) => l.focusQuality(r)),
+    kosuGold: ['S', 'A', 'B', 'C'].flatMap((g) => [0, 12.5].map((p) => ({ not: g, goldYuzde: p, gold: l.runGold(g, p) }))),
+    lsaKapanisi: [
+      { combo: 2, pnlNet: 5, balanceBefore: 1_000, keepLossPct: 0, lockOn: false, pointsPct: 0 },
+      { combo: 2, pnlNet: 5, balanceBefore: 1_000, keepLossPct: 0, lockOn: true, pointsPct: 7 },
+      { combo: 4, pnlNet: -5, balanceBefore: 1_000, keepLossPct: 1, lockOn: false, pointsPct: 0 },
+      { combo: 4, pnlNet: -20, balanceBefore: 1_000, keepLossPct: 1, lockOn: false, pointsPct: 0 },
+      { combo: 3, pnlNet: 0, balanceBefore: 0, keepLossPct: 0, lockOn: false, pointsPct: 0 },
+    ].map((a) => ({ ...l.focusClose(a) })),
+    lsaBitisPuani: [[-3, 0], [1.5, 0], [0.123, 8]].map(([p, b]) => l.focusEndPoints(p, b)),
+  };
+}
+
+// ── (M4 · I5-0) BTC FALL — sunucu `btc-fall.rules.ts` (kaynak Unity) ───────
+async function btcfall() {
+  const b = await sunucuIce('src/features/sk-arena/btc-fall.rules.ts');
+  const tohumlar = ['s', 'game-42'];
+  return {
+    kademeler: b.BTC_FALL_TIERS.map((t) => ({ tier: t.tier, art: t.art })),
+    sabitler: {
+      maxTier: b.BTC_FALL.maxTier, dropWeights: [...b.BTC_FALL.dropWeights],
+      openingCount: b.BTC_FALL.opening.count, openingWeights: [...b.BTC_FALL.opening.weights],
+      openingStepMs: b.BTC_FALL.opening.stepMs, dropIntervalMs: b.BTC_FALL.dropIntervalMs,
+      dangerGraceMs: b.BTC_FALL.dangerGraceMs, dangerMs: b.BTC_FALL.dangerMs,
+      powerCooldownMs: b.BTC_FALL.powerCooldownMs, powers: [...b.BTC_FALL_POWERS],
+    },
+    kademePuani: Array.from({ length: 13 }, (_, i) => i - 1).map((t) => ({ tier: t, puan: b.tierPoints(t) })),
+    birlesmePuani: Array.from({ length: 11 }, (_, t) => ({ tier: t, puan: b.mergePoints(t) })),
+    gucPuani: b.BTC_FALL_POWERS.flatMap((p) => [1, 5, 8, 9].flatMap((t) => [0, 1, 3].map((n) =>
+      ({ guc: p, tier: t, adet: n, puan: b.powerPoints(p, t, n) })))),
+    dusme: tohumlar.flatMap((s) => Array.from({ length: 30 }, (_, i) => b.dropTier(s, i))),
+    acilis: tohumlar.flatMap((s) => Array.from({ length: 12 }, (_, i) => b.openingTier(s, i))),
+  };
+}
+
+// ── (M4 · I5-0) KURAL VEKTÖRLERİ — prototipin KENDİ koduna karşı ──────────
+// Sunucunun TEK yorumlayıcısı (`tests/sk/vektorler/yorumlayici.ts`) aynen
+// koşar; kayıt prototipin fonksiyonlarıdır (store dahil — m9-store
+// senaryoları). Swift aynı dosyaları `tools/sk-cekirdek/Vektor.swift` ile
+// yorumlar; nöbet iki sonucu vektör vektör karşılaştırır.
+const VEKTOR_DOSYALARI = ['lfk', 'merge-fall', 'arena', 'btc-fall'];
+
+async function vektorler() {
+  const { stripTypeScriptTypes } = await import('node:module');
+  const kok = sunucuKoku();
+  const dizin = join(kok, 'tests/sk/vektorler');
+  const yol = join(dizin, 'yorumlayici.ts');
+  if (!existsSync(yol)) throw new Error(`vektör yorumlayıcısı yok: tests/sk/vektorler/yorumlayici.ts`);
+  // Parametre özellikleri (`constructor(public readonly …)`) tip-soymayla
+  // koşmaz → `transform` kipi; kaynak DEĞİŞMEZ, bellekte dönüştürülür.
+  const js = stripTypeScriptTypes(readFileSync(yol, 'utf8'), { mode: 'transform' });
+  const y = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+
+  // Prototip deposu tarayıcı belleğine yazar; testteki bellek ikamesi (m9-store.test.ts:3-12).
+  const bellek = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => bellek.get(k) ?? null, setItem: (k, v) => void bellek.set(k, v),
+    removeItem: (k) => void bellek.delete(k), clear: () => bellek.clear(), key: () => null, length: 0,
+  };
+  const lfaM = await ice('src/sim/lfa.ts');
+  const mfM = await ice('src/sim/merge-fall.ts');
+  const arenaM = await ice('src/sim/arena.ts');
+  const { seedHash } = await ice('src/sim/hash.ts');
+  const { visiblePath } = await ice('src/sim/trial.ts');
+  const { fmtOrdinal } = await ice('src/core/format.ts');
+  const { buildCutoffRecord } = await ice('src/store/cutoff.ts');
+  const { useGame } = await ice('src/store/store.ts');
+
+  const fn = Object.fromEntries(Object.entries({ ...lfaM, ...mfM, ...arenaM, seedHash, visiblePath, fmtOrdinal,
+    buildCutoffRecord }).filter(([, f]) => typeof f === 'function'));
+  fn['store.getState'] = () => useGame.getState();
+  fn['store.setState'] = (s) => useGame.setState(s);
+  fn['store.reset'] = () => { bellek.clear(); useGame.setState(useGame.getInitialState(), true); };
+  const kayit = { fn, sabit: { REFLEX: lfaM.REFLEX, MF: mfM.MF, PAL_TIER: mfM.PAL_TIER, ARENA: arenaM.ARENA } };
+
+  const cagrilar = (x, out = new Set()) => {
+    if (Array.isArray(x)) x.forEach((e) => cagrilar(e, out));
+    else if (x && typeof x === 'object') {
+      if (typeof x.$cagir === 'string' && !x.$cagir.startsWith('@')) out.add(x.$cagir);
+      Object.values(x).forEach((e) => cagrilar(e, out));
+    }
+    return out;
+  };
+
+  const sonuc = {};
+  for (const ad of VEKTOR_DOSYALARI) {
+    const dosya = join(dizin, `${ad}.json`);
+    if (!existsSync(dosya)) throw new Error(`vektör dosyası yok: tests/sk/vektorler/${ad}.json`);
+    const j = JSON.parse(readFileSync(dosya, 'utf8'));
+    for (const v of j.vektorler) {
+      if (v.tur === 'iskelet') { sonuc[v.id] = { durum: 'todo' }; continue; }
+      // Depo eylemleri ad ad (`store.joinRoyale` → `getState().joinRoyale`).
+      for (const c of cagrilar(v.adimlar)) {
+        if (c.startsWith('store.') && !fn[c]) fn[c] = (...a) => useGame.getState()[c.slice(6)](...a);
+      }
+      try {
+        const r = y.kos(v, kayit);
+        sonuc[v.id] = { durum: 'gecti', iddia: r.iddia };
+      } catch (e) {
+        if (e instanceof y.KuralFarki) {
+          sonuc[v.id] = { durum: 'fark', eksik: [...cagrilar(v.adimlar)].filter((c) => typeof fn[c] !== 'function').sort() };
+        } else {
+          sonuc[v.id] = { durum: 'kirmizi', hata: String(e.message ?? e) };
+        }
+      }
+    }
+  }
+  return sonuc;
+}
+
 async function main() {
   const bolum = process.argv.includes('--bolum') ? process.argv[process.argv.indexOf('--bolum') + 1] : null;
   const tam = process.argv.includes('--tam-ses');
@@ -915,6 +1118,9 @@ async function main() {
     ses: sesOzeti(await sesler()),
     malzeme: await malzeme(),
     besleme: besleme(),
+    lfa: await lfa(),
+    btcfall: await btcfall(),
+    vektorler: await vektorler(),
   };
   const secili = bolum ? { kaynak: rapor.kaynak, [bolum]: rapor[bolum] } : rapor;
   process.stdout.write(JSON.stringify(secili, null, 1));
