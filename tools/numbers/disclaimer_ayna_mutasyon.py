@@ -9,6 +9,9 @@ Gerçek dosyaya dokunmaz: bozuk kopya scratch'e yazılır, nöbet
   M3 EN başlık 1.3'e ("Welcome to CryptoHighway")
   M4 TR son satır silinir (satır sayısı)
   M5 EN düğme ("I understand", büyük/küçük harf)
+  M6 EN Jupiter maddesinin JUP referans cümlesi sökülür (09-28 hâli)
+  M7 TR Jupiter maddesinde PAXG düşer
+  M8 EN Jupiter maddesi Binance maddesinin önüne geçer (sıra)
 
 Elle koşum:  python3 tools/numbers/disclaimer_ayna_mutasyon.py
 """
@@ -31,6 +34,15 @@ MUTASYONLAR = [
     ("M3 eski başlık", 'title: "Live Data · Virtual $"', 'title: "Welcome to CryptoHighway"'),
     ("M4 satır sil", '                "• Devam ederek, bunun gerçek dünya parasal değeri olmayan bir oyun olduğunu anladığını ve bu şartları kabul ettiğini onaylarsın.",\n', ""),
     ("M5 düğme", 'acceptLabel: "I Understand"', 'acceptLabel: "I understand"'),
+    # 09-29 Jupiter maddesi (Server 4c470974): JUP referans cümlesi + PAXG + yer.
+    ("M6 JUP cümlesi sökülür", '"• BTC, ETH, SOL, JUP and PAXG appear only as live price references for gameplay. CryptoHighway',
+     '"• CryptoHighway'),
+    ("M7 TR PAXG düşer", "• BTC, ETH, SOL, JUP ve PAXG yalnızca", "• BTC, ETH, SOL ve JUP yalnızca"),
+    ("M8 Jupiter Binance'in önüne",
+     '                "• Binance is a trademark of its owner. CryptoHighway is not affiliated with, endorsed by, sponsored by or licensed by Binance. We only read its public market data.",\n'
+     '                "• BTC, ETH, SOL, JUP and PAXG appear only as live price references for gameplay. CryptoHighway is not affiliated with Jupiter or any other crypto project, and it does not sell, hold or transfer any crypto asset.",\n',
+     '                "• BTC, ETH, SOL, JUP and PAXG appear only as live price references for gameplay. CryptoHighway is not affiliated with Jupiter or any other crypto project, and it does not sell, hold or transfer any crypto asset.",\n'
+     '                "• Binance is a trademark of its owner. CryptoHighway is not affiliated with, endorsed by, sponsored by or licensed by Binance. We only read its public market data.",\n'),
 ]
 
 
