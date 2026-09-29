@@ -447,9 +447,9 @@ struct Wallet: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color.zeminBosluk.opacity(0.5),
-                            Color.deepNavy.opacity(0.5),
-                            Color.zeminBosluk.opacity(0.5)
+                            TemaYonetici.ortak.etkinTema == .pro ? Color.zeminBosluk.opacity(0.5) : Color.rdlDerinlik.opacity(0.5),
+                            TemaYonetici.ortak.etkinTema == .pro ? Color.deepNavy.opacity(0.5) : Color.rdlKart.opacity(0.5),
+                            TemaYonetici.ortak.etkinTema == .pro ? Color.zeminBosluk.opacity(0.5) : Color.rdlDerinlik.opacity(0.5)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -520,7 +520,7 @@ struct Wallet: View {
                 // Wallet label
                 Text(AppLocale.t("wallet.p1x"))
                     .font(.inter(normalize(10), weight: .black))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(2)
 
                 // Balance — primary display.
@@ -563,7 +563,7 @@ struct Wallet: View {
                 Text(AppLocale.t("sim.badge"))
                     .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                     .tracking(1)
-                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(.colorTextDark.opacity(0.10)))
@@ -580,7 +580,7 @@ struct Wallet: View {
                 } label: {
                     Text(LocalizedStringKey("currency.rule.wallet"))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(LFAPressStyle())
@@ -723,10 +723,10 @@ struct Wallet: View {
                         VStack(spacing: normalizeHeight(8)) {
                             Text(AppLocale.t("empty.wallet.items.title"))
                                 .font(.inter(normalize(13), weight: .semibold))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                .foregroundStyle(Color.rdlSoluk)
                             Text(AppLocale.t("empty.wallet.items.body"))
                                 .font(.inter(normalize(11), weight: .regular))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .multilineTextAlignment(.center)
                             // B · KÖPRÜ — boş durum CTA'sı.
                             Button {
@@ -803,11 +803,11 @@ struct Wallet: View {
                     HStack(spacing: normalizeWidth(4)) {
                         Text("\(positionsVM.openPositions.count) open")
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
 
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(10), weight: .semibold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                 }
             }
@@ -839,7 +839,7 @@ struct Wallet: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Text("uPNL")
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
 
                     Text(pnlString)
                         .font(.inter(normalize(12), weight: .bold))
@@ -982,7 +982,7 @@ struct Wallet: View {
             // ÇOĞUL KURALI VERİDE (PK-dil-22) — bkz. Localizable.stringsdict.
             Text(AppLocale.plural("wallet.realizeAll.body", count))
                 .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
 

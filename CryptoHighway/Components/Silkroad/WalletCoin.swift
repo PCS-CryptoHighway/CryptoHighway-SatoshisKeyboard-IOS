@@ -30,7 +30,7 @@ struct WalletCoin: View {
         VStack(spacing: 0) {
             Text(coinName)
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text(coinValue)
                 .font(.inter(normalize(10), weight: .medium))
                 // 🔴 FACT-BALANCE SIĞDIRMASI (2026-08-21) — bkz. HeaderCoin.
@@ -38,11 +38,11 @@ struct WalletCoin: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .foregroundStyle(color ?? .colorTextMutedDark2)
+                .foregroundStyle(color ?? Color.rdlSolukIkincil)
         }
         .padding(.horizontal, normalizeWidth(6))
         .frame(minWidth: normalizeWidth(40), minHeight: normalizeHeight(30))
-        .background(Color.colorSurfaceDark)
+        .background(Color.rdlGirdi)
     }
 }
 

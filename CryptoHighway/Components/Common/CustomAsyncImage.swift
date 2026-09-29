@@ -36,7 +36,7 @@ struct CustomAsyncImage: View {
                     )
                     .background {
                         RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(.colorSurfaceDark)
+                            .foregroundStyle(Color.rdlGirdi)
                     }
             }
         } else {
@@ -62,7 +62,7 @@ struct CustomAsyncImage: View {
                 )
                 .background {
                     RoundedRectangle(cornerRadius: normalize(4))
-                        .foregroundStyle(.colorSurfaceDark)
+                        .foregroundStyle(Color.rdlGirdi)
                 }
         }
 

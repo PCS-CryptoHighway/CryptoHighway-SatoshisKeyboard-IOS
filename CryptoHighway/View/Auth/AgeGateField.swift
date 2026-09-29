@@ -24,7 +24,7 @@ struct AgeGateField: View {
         VStack(spacing: normalizeHeight(6)) {
             Text("Date of Birth")
                 .font(.inter(normalize(12), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
             DatePicker(
                 "",

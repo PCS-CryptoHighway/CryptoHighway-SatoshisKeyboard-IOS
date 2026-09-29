@@ -165,7 +165,7 @@ struct DoctrineInvestitureHost: View {
 
             Text(String(format: AppLocale.t("identity.investiture"), displayName(line)))
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
-                .foregroundStyle(Color.textBright)
+                .foregroundStyle(Color.rdlMetinYumusak)
                 .tracking(2)
                 .multilineTextAlignment(.center)
                 .shadow(color: line.accent.opacity(0.45), radius: 6)
@@ -193,7 +193,7 @@ struct DoctrineInvestitureHost: View {
                         .foregroundStyle(line.accent.opacity(0.5))
                         .tracking(2)
                     Text(journey)
-                        .foregroundStyle(Color.textBright.opacity(0.8))
+                        .foregroundStyle(Color.rdlMetinYumusak.opacity(0.8))
                         .rdlYazi(.bolum)
                         .multilineTextAlignment(.center)
                 }
@@ -215,7 +215,7 @@ struct DoctrineInvestitureHost: View {
         .frame(maxWidth: normalizeWidth(320))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.deepNavy)
+                .fill(Color.rdlDerinlik)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
                         .stroke(

@@ -22,7 +22,7 @@ struct BarbellToggleCard: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text("Barbell Mode")
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Text(isBarbellOn ? "10% market risk active" : "Market risk disabled")
                         .font(.inter(normalize(11), weight: .medium))
@@ -54,7 +54,7 @@ struct BarbellToggleCard: View {
         .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlKart)
         )
         .overlay {
             if showFeedback, let text = feedbackText {
@@ -64,14 +64,14 @@ struct BarbellToggleCard: View {
                         .foregroundStyle(feedbackColor)
                     Text(text)
                         .font(.inter(normalize(13), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.vertical, normalizeHeight(16))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .fill(Color.colorTabBar.opacity(0.95))
+                        .fill(Color.rdlDerinlik.opacity(0.95))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(16))
                                 .stroke(feedbackColor.opacity(0.3), lineWidth: 1)
@@ -139,7 +139,7 @@ struct BarbellToggleCard: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         BarbellToggleCard()
             .environmentObject(UserViewModel())
             .padding()

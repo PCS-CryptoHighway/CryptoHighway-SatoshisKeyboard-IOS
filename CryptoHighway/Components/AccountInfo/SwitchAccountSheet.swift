@@ -44,12 +44,12 @@ struct SwitchAccountSheet: View {
             } label: {
                 Text("Logout")
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.vertical, normalizeHeight(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .frame(width: normalizeWidth(350))
-                            .foregroundStyle(.colorSurfaceDark4)
+                            .foregroundStyle(Color.rdlGirdi)
                     )
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(48))
@@ -81,7 +81,7 @@ struct SwitchAccountSheet: View {
         }
         .frame(maxWidth: .infinity)
         .background(
-            Color.colorSurfaceDark
+            Color.rdlGirdi
         )
         .presentationDetents([.height(normalizeHeight(180))])
         .presentationDragIndicator(.visible)
@@ -132,7 +132,7 @@ struct SwitchAccountSheet: View {
 #Preview {
     @Previewable @State var showSheet = true
     ZStack{
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
     }
     .sheet(isPresented: $showSheet) {

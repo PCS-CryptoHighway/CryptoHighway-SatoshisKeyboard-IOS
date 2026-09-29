@@ -26,7 +26,7 @@ struct ChartErrorView: View {
             
             Text(message)
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             

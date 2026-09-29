@@ -22,8 +22,8 @@ struct HistoryCard: View {
     var price: String
     var totalAmount: String
     
-    private let cardBackgroundColor = Color.colorSurfaceDark2
-    private let imageBackgroundColor = Color.colorSurfaceDark2
+    private var cardBackgroundColor: Color { .rdlGirdi }
+    private var imageBackgroundColor: Color { .rdlGirdi }
     
     var body: some View {
         VStack {
@@ -36,28 +36,28 @@ struct HistoryCard: View {
                             width: normalizeWidth(12),
                             height: normalizeWidth(12)
                         )
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     Text(title)
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 .padding(.vertical, normalizeHeight(6))
                 .padding(.horizontal, normalizeWidth(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .foregroundStyle(.colorTextDark.opacity(0.05))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.05))
                 )
 
                 Spacer()
 
                 Text(date)
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .foregroundStyle(Color.rdlMetin.opacity(0.05))
                 .padding(.horizontal, -normalizeWidth(7))
 
             HStack {
@@ -79,7 +79,7 @@ struct HistoryCard: View {
                 VStack(alignment: .leading) {
                     Text("\(quoteItemName) → \(baseItemName)")
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
 
                     // 🔴 Apple 3.1.5(a) — SİMÜLE FİYAT İŞARETİ (2026-08-22).
                     //
@@ -106,7 +106,7 @@ struct HistoryCard: View {
                         "\(baseItemName) / \(quoteItemName) · \(formattedPrice(price)) · virtual $"
                     )
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .padding(.leading, normalizeWidth(12))
 
@@ -119,7 +119,7 @@ struct HistoryCard: View {
 
                     Text("-\(totalAmount)")
                         .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .padding(.leading, normalizeWidth(12))
             }

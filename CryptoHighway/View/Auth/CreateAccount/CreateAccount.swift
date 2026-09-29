@@ -90,7 +90,7 @@ struct CreateAccount: View {
                     // çevirisi kaybolmasın diye yenisi iki dilde de yazıldı).
                     Text(LocalizedStringKey("Every name here was typed, not wished."))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(6))
 
                     CustomTextInput(

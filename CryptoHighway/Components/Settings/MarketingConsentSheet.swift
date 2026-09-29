@@ -24,7 +24,7 @@ struct MarketingConsentSheet: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark.ignoresSafeArea()
+            Color.rdlZemin.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: normalizeHeight(16)) {
                 HStack {
@@ -32,7 +32,7 @@ struct MarketingConsentSheet: View {
                         .font(.system(size: normalize(14), weight: .semibold))
                         .foregroundStyle(Color.brandCyan)
                     Text(LocalizedStringKey("consent.marketing.title"))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .rdlYazi(.bolum)
                     Spacer()
                     // his:[YOK] — kapatma; kapanış hareketi geri bildirimdir.
@@ -40,18 +40,18 @@ struct MarketingConsentSheet: View {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                 }
 
                 Text(LocalizedStringKey("consent.marketing.body"))
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.8))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(LocalizedStringKey("consent.marketing.withdraw"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let hata = vm.errorMessage {

@@ -25,14 +25,14 @@ struct CustomRoundedTextField: View {
             if value.isEmpty {
                 Text(placeholder)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity, alignment: alignment)
             }
 
             HStack(spacing: normalizeWidth(4)) {
                 TextField("", text: $value)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(textAlignment)
                     // .decimalPad — fiyat ve amount girişleri için doğru tip;
                     // numberPad'de nokta tuşu yoktu, "118.500" girilemiyordu.
@@ -59,7 +59,7 @@ struct CustomRoundedTextField: View {
                 if let suffix {
                     Text(suffix)
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.trailing, normalizeWidth(2))
                         .allowsHitTesting(false)
                 }
@@ -72,7 +72,7 @@ struct CustomRoundedTextField: View {
             // Frame-mog: focus-aware stroke. Idle muted hairline, focused
             // cyan accent (1pt). 0.18s easeInOut geçişi.
             RoundedRectangle(cornerRadius: normalize(4))
-                .foregroundStyle(.colorSurfaceDark4)
+                .foregroundStyle(Color.rdlGirdi)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(4))
                         .strokeBorder(

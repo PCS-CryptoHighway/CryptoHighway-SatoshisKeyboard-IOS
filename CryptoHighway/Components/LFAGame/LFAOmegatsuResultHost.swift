@@ -651,7 +651,7 @@ struct LFAOmegatsuResultHost: View {
 
                     Text("CHAIN COMPLETE")
                         .font(.inter(normalize(20), weight: .black))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .tracking(1)
 
                     // 🔴 SESSİZ CEZA BİTTİ (2026-08-21) — turnusol T4 DÜRÜST.
@@ -765,11 +765,11 @@ struct LFAOmegatsuResultHost: View {
                         // ⚠ Tören zamanlaması/spring/ölçek/ses AYNEN — yalnız metin.
                         Text(verbatim: "DAY ONE")
                             .font(.inter(normalize(11), weight: .black))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .tracking(2)
                         Text(AppLocale.t("streak.first.keepAlive"))
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
@@ -945,7 +945,7 @@ struct LFAOmegatsuResultHost: View {
                             Text(verbatim: tmeNamingLine)
                                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                                 .tracking(0.5)
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -967,7 +967,7 @@ struct LFAOmegatsuResultHost: View {
                             .foregroundStyle(Color.brandCyan)
                         Text("daily streak bonus")
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                            .foregroundStyle(Color.rdlSoluk)
                             .tracking(0.5)
                         Text("+\(formatP1xReward(rewardNum)) P1X")
                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
@@ -1002,7 +1002,7 @@ struct LFAOmegatsuResultHost: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(formatItemName(drop.itemName, level: drop.level))
                                 .font(.inter(normalize(13), weight: .bold))
-                                .foregroundStyle(.colorTextDark)
+                                .foregroundStyle(Color.rdlMetin)
                                 .lineLimit(1)
                             Text(drop.tierDisplay)
                                 .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
@@ -1037,7 +1037,7 @@ struct LFAOmegatsuResultHost: View {
                 // Plan §42 — Brand tagline footer. Kartın en altında,
                 // mütevazı, brand identity vurgusu.
                 Text("LASER FOCUS AGAIN")
-                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                     .padding(.top, normalizeHeight(8))
 
@@ -1045,7 +1045,7 @@ struct LFAOmegatsuResultHost: View {
                 // kovalamaz, oda bekler; kapanış oyuncunun dokunuşudur.
                 Text(AppLocale.t("lfa.omegatsu.chamberOpen"))
                     .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)
                     .padding(.top, normalizeHeight(4))
 
@@ -1056,7 +1056,7 @@ struct LFAOmegatsuResultHost: View {
         .frame(maxWidth: normalizeWidth(320))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.deepNavy)
+                .fill(Color.rdlDerinlik)
                 .overlay(
                     // 2026-05-08 — Stroke clockwise draw-in (1.0s trim 0→1)
                     // ve corner gem signature (4 köşe diamond fade-in)
@@ -1115,7 +1115,7 @@ struct LFAOmegatsuResultHost: View {
             // (iOS-native restraint, hâlâ vurgulu ama "gereksiz kalın" değil).
             Text("TRY AGAIN")
                 .font(.system(size: normalize(24), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .tracking(3)
                 .shadow(color: cyan.opacity(0.45), radius: 6)
                 .scaleEffect(tryAgainHeroScale)
@@ -1126,7 +1126,7 @@ struct LFAOmegatsuResultHost: View {
                  ? "Every attempt adds to the chain."
                  : tryAgainMessage)
                 .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1172,7 +1172,7 @@ struct LFAOmegatsuResultHost: View {
         VStack(spacing: 4) {
             Text(label)
                 .font(.inter(normalize(9), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1.5)
             // 2026-05-08 — Stat rakamları .black → .heavy (iOS-native restraint).
             Text(value)
@@ -1202,7 +1202,7 @@ struct LFAOmegatsuResultHost: View {
         VStack(spacing: 4) {
             Text(label)
                 .font(.inter(normalize(9), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1.5)
             CountingText(
                 value: value,

@@ -97,7 +97,7 @@ struct ScoreHeading: View, Equatable {
                     coinValue: userVM.wallet.map {
                         TrueScale.exactAmount($0.p1xBalance)
                     } ?? "…",
-                    color: .colorTextDark
+                    color: Color.rdlMetin
                 )
                 .onTapGesture {
                     hapticFeedback()   // 12.0 · CÜZDANA iniş (para yüzeyi)
@@ -120,7 +120,7 @@ struct ScoreHeading: View, Equatable {
                 Text(LocalizedStringKey("currency.rule.strip"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)

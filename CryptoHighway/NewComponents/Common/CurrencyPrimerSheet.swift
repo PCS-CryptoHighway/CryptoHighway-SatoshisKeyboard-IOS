@@ -36,7 +36,7 @@ struct CurrencyPrimerSheet: View {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                 }
                 .padding(.top, normalizeHeight(16))
@@ -89,7 +89,7 @@ struct CurrencyPrimerSheet: View {
                     } label: {
                         Text(AppLocale.t("currency.primer.cta.gold"))
                             .font(.inter(normalize(12), weight: .black))
-                            .foregroundStyle(.colorBackgroundDark)
+                            .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(Capsule().fill(Color.brandCyan))

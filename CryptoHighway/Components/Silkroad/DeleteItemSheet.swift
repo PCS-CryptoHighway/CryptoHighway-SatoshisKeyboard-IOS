@@ -21,13 +21,13 @@ struct DeleteItemSheet: View {
     var action: () -> Void = {}
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
 
             VStack {
                 Text(LocalizedStringKey(title))
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(24))
 
                 Text(LocalizedStringKey(description))
@@ -47,7 +47,7 @@ struct DeleteItemSheet: View {
                     } label: {
                         Text(cancelButtonName)
                             .font(.inter(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .padding(.vertical, normalizeHeight(8))
                             .frame(width: normalizeWidth(140))
                             .padding(.horizontal, normalizeWidth(8))
@@ -55,7 +55,7 @@ struct DeleteItemSheet: View {
                                 (buttonColors != nil
                                     && buttonColors!.indices.contains(0))
                                     ? buttonColors![0]
-                                    : Color.colorSurfaceDark4
+                                    : Color.rdlGirdi
                             )
                             .clipShape(
                                 RoundedRectangle(cornerRadius: normalize(16))
@@ -71,7 +71,7 @@ struct DeleteItemSheet: View {
                     } label: {
                         Text(LocalizedStringKey(actionButtonName))
                             .font(.inter(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .padding(.vertical, normalizeHeight(8))
                             .frame(width: normalizeWidth(140))
                             .padding(.horizontal, normalizeWidth(8))
@@ -100,7 +100,7 @@ struct DeleteItemSheet: View {
 
 #Preview {
     ZStack {
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
     }
     .sheet(

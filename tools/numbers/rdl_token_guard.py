@@ -116,7 +116,12 @@ TARAMA_KOKU = "CryptoHighway"
 # her çağrı defalarca sayılır; mandal bir gecede anlamını kaybeder.
 DISLANAN = ("/build/", "DerivedData", "/Pods/", "/.build/")
 
-KANON = "CryptoHighway/Extensions&Enums/Color.swift"
+# M1-E E-1 süpürme (d) ①: KANON bir LİSTE — Color.swift (rol → renk) + RenkHex.swift
+# (Foundation-only hex taşıyıcı; ViewModel/Service SwiftUI'siz kalsın diye).
+# ② ancak bundan SONRA gelir: hex'ler taşıyıcıya, altı `import SwiftUI` düşer
+# (`import_swiftui_guard` + mutasyonu). Ters sıra kırmızı.
+KANON = ("CryptoHighway/Extensions&Enums/Color.swift",
+         "CryptoHighway/Extensions&Enums/RenkHex.swift")
 
 # Kanon DEĞİL ama yapısı kanonla aynı (girdi→renk tablosu). Mandalın içinde
 # kalırlar; yalnız raporda ayrı gösterilirler.
@@ -229,7 +234,7 @@ def sayim(kok_adi: str | None = None):
         # GERÇEK taban dosyasıyla aynı yolları üretir ve mutasyon, kapının
         # kendi kurulumuna değil YAŞAYAN tabana karşı kanıtlanır.
         rel = yol.relative_to(kok.parent).as_posix()
-        kanon_mu = rel == KANON
+        kanon_mu = rel in KANON
         for m in CAGRI.finditer(kod):
             govde = _arg_bolgesi(kod, m.start())
             if govde is None:
@@ -486,7 +491,7 @@ def main(kok_adi: str | None = None, taban_adi: str | None = None,
     # ── 🔴 VAKUM 3: kanon bulunamadı. Bulunmazsa kanonun kendi token
     # tanımları "kanon dışı literal" sayılır ve mandal 21 kalem şişer.
     if kanon_isabet == 0:
-        print(f"🔴 VAKUM: kanon dosyasında hiç isabet yok → {KANON}")
+        print(f"🔴 VAKUM: kanon dosyasında hiç isabet yok → {KANON[0]}")
         print("   Kanon görülmeden 'kanon dışı' sayılamaz.")
         return 2
 
@@ -532,7 +537,7 @@ def main(kok_adi: str | None = None, taban_adi: str | None = None,
             kirmizi = True
             print(f"🔴 {sinif} toplamı taşıyor: {sayilar[sinif]} > taban {cfg['toplam'][sinif]}")
     if kirmizi:
-        print(f"   Renk token'dan gelir: {KANON} içindeki token'ı kullan.")
+        print(f"   Renk token'dan gelir: {KANON[0]} içindeki token'ı kullan.")
         print("   Veri güdümlü renk gerekiyorsa hex'i literal DEĞİL değişken geçir.")
         return 1
 

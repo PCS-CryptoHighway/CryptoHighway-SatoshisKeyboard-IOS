@@ -28,11 +28,11 @@ struct WorldChatMesajSatiri: View {
             // Uydurma takma ad ÜRETİLMEZ — olmayan bir kişi gösterirdi.
             Text(verbatim: mesaj.senderId == benimId ? "•" : mesaj.displayName)
                 .font(.inter(normalize(9), weight: .semibold))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
             Text(verbatim: mesaj.body)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -58,7 +58,7 @@ struct WorldChatYazmaSeridi: View {
                 // DÜRÜST BAĞLANTI HÂLİ: gönder tuşu NEDEN kapalı — sayı uydurulmaz, durum söylenir.
                 Text(AppLocale.t("chat.offline"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             if let hata = vm.gonderimHatasi {
                 Text(hata)
@@ -74,7 +74,7 @@ struct WorldChatYazmaSeridi: View {
             HStack(spacing: normalizeWidth(8)) {
                 TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
                     .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .focused(yaziyor)
                     .lineLimit(1...3)
                     .onChange(of: vm.taslak) { _, yeni in
@@ -93,7 +93,7 @@ struct WorldChatYazmaSeridi: View {
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(
                             vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty
-                                ? .colorTextMutedDark2 : .colorPrimary2
+                                ? Color.rdlSolukIkincil : .colorPrimary2
                         )
                 }
                 .buttonStyle(LFAPressStyle())
@@ -103,7 +103,7 @@ struct WorldChatYazmaSeridi: View {
             .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalizeWidth(8))
-                    .fill(Color.colorSurfaceDark)
+                    .fill(Color.rdlGirdi)
             )
         }
     }
@@ -119,12 +119,12 @@ struct WorldChatModerasyonSayfasi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(verbatim: mesaj.body)
                 .font(.inter(normalize(13), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
             CustomButton(
                 title: AppLocale.t("chat.action.report"),
-                bgColor: .colorSurfaceDark,
+                bgColor: Color.rdlGirdi,
                 textColor: .colorPrimary2,
                 action: {
                     vm.raporla(messageId: mesaj.id, reason: AppLocale.t("chat.report.reason"))
@@ -134,7 +134,7 @@ struct WorldChatModerasyonSayfasi: View {
 
             CustomButton(
                 title: AppLocale.t("chat.action.block"),
-                bgColor: .colorSurfaceDark,
+                bgColor: Color.rdlGirdi,
                 textColor: Color.brandRed,
                 action: {
                     vm.engelle(userId: mesaj.senderId)
@@ -144,12 +144,12 @@ struct WorldChatModerasyonSayfasi: View {
 
             Text(AppLocale.t("chat.moderation.note"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(20))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.colorTabBar)
+        .background(Color.rdlDerinlik)
     }
 }

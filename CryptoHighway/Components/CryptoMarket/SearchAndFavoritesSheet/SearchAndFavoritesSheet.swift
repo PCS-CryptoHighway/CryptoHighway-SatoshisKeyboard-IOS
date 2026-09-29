@@ -29,7 +29,7 @@ struct SearchAndFavoritesSheet: View {
 
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark.ignoresSafeArea()
+            Color.rdlGirdi.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Search
@@ -55,7 +55,7 @@ struct SearchAndFavoritesSheet: View {
                 Text(AppLocale.t("sim.badge"))
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
                     .tracking(0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(6))
                     .accessibilityLabel(AppLocale.t("a11y.simulated"))

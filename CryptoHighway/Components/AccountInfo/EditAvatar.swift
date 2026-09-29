@@ -24,11 +24,11 @@ struct EditAvatar: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(6), height: normalizeWidth(6))
-                    .foregroundStyle(.colorSurfaceDark4)
+                    .foregroundStyle(Color.rdlGirdi)
                     .background(
                         Circle()
                             .frame(width: normalizeWidth(12), height: normalizeWidth(12))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     )
                     .padding(.bottom, normalizeHeight(4))
                     .padding(.trailing, normalizeWidth(4))

@@ -186,12 +186,12 @@ struct DropMultiplierLockedOverlayHost: View {
                     value: comboDisplay,
                     formatter: { "×\(formatMul($0))" },
                     font: .system(size: normalize(20), weight: .black, design: .monospaced),
-                    color: .colorTextDark
+                    color: Color.rdlMetin
                 )
 
                 Text("combo")
                     .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)
             }
 
@@ -211,7 +211,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
-                        .fill(Color.deepNavy.opacity(0.45))
+                        .fill(Color.rdlDerinlik.opacity(0.45))
                 )
                 .overlay(
                     // Frame-mog: cyan vertical-gradient stroke, saat yönünde

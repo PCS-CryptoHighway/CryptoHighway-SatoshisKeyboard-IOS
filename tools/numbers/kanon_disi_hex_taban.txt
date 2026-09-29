@@ -1,5 +1,5 @@
-15
+4
 # KANON DIŞI HAM HEX MANDALI — kaynakta kanona ÜYE OLMAYAN renk.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: nöbet düşen
 # sayıyı kendisi kilitler.
-# MANDAL: 71 → 15 — kendiliğinden kilitlendi.
+# MANDAL: 15 → 4 — kendiliğinden kilitlendi.

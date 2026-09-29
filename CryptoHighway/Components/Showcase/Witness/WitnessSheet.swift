@@ -74,7 +74,7 @@ struct WitnessSheet: View {
     var body: some View {
         ZStack {
             // Düz zemin — blur/material YOK (taban kırmızı, PARK-OLCUM).
-            Color.bgDeepEnd.ignoresSafeArea()
+            (TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlZemin).ignoresSafeArea()
 
             VStack(spacing: 0) {
                 ustBar
@@ -114,12 +114,12 @@ struct WitnessSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(gorunenAd)
                     .font(WitnessTip.inter(14, weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
                 if gorunenAd.caseInsensitiveCompare(username) != .orderedSame {
                     Text(verbatim: "@\(username)")
                         .font(WitnessTip.inter(11))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .lineLimit(1)
                 }
             }
@@ -130,7 +130,7 @@ struct WitnessSheet: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(WitnessTip.simge(13, weight: .bold, olcek: dinamikTip))
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
                     // 44×44 pt MUTLAK — HIG tabanı; küçük ekranda normalize ile altına inmez.
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
@@ -191,7 +191,7 @@ struct WitnessSheet: View {
             Text(WitnessMetin.sec(zarf.copy.heading))
                 .font(WitnessTip.mono(11, weight: .black, olcek: dinamikTip))
                 .tracking(1.5)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Color.rdlMetin.opacity(0.85))
 
             if let s = zarf.standing {
                 // Duruş bir KONUM cümlesidir (kendi-satırın dili), rozet değil:
@@ -203,13 +203,13 @@ struct WitnessSheet: View {
                     Text(String(format: AppLocale.t("witness.standing.line"), s.rank, donemAdi(s.periodType)))
                         .font(WitnessTip.mono(10, weight: .black, olcek: dinamikTip))
                         .tracking(1)
-                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.75))
                 }
             }
 
             Text(WitnessMetin.sec(zarf.copy.body))
                 .font(WitnessTip.inter(12, weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -238,7 +238,7 @@ struct WitnessSheet: View {
 
             Text(WitnessMetin.sec(zarf.copy.legend))
                 .font(WitnessTip.inter(10, weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -263,7 +263,7 @@ struct WitnessSheet: View {
         Text(verbatim: metin)
             .font(WitnessTip.mono(9, weight: .black, olcek: dinamikTip))
             .tracking(1.5)
-            .foregroundStyle(.colorTextDark.opacity(0.4))
+            .foregroundStyle(Color.rdlSolukIkincil)
     }
 
     // MARK: - Mantra (damga — EN kalır, çevrilmez)
@@ -272,7 +272,7 @@ struct WitnessSheet: View {
         Text(verbatim: zarf.copy.mantra.en)
             .font(WitnessTip.mono(10, weight: .medium, olcek: dinamikTip))
             .italic()
-            .foregroundStyle(.colorTextDark.opacity(0.4))
+            .foregroundStyle(Color.rdlSolukIkincil)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, normalizeHeight(4))
     }
@@ -312,14 +312,14 @@ struct WitnessSheet: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "square.dashed")
                 .font(WitnessTip.simge(28, weight: .light, olcek: dinamikTip))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             eyebrow("CARRIED")
 
             if let zarf = vm.zarf {
                 Text(WitnessMetin.sec(zarf.copy.legend))
                     .font(WitnessTip.inter(11, weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -341,17 +341,17 @@ struct WitnessSheet: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "eye.slash")
                 .font(WitnessTip.simge(28, weight: .light, olcek: dinamikTip))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             if let zarf = vm.zarf {
                 Text(WitnessMetin.sec(zarf.copy.heading))
                     .font(WitnessTip.mono(11, weight: .black, olcek: dinamikTip))
                     .tracking(1.5)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.85))
 
                 Text(WitnessMetin.sec(zarf.copy.body))
                     .font(WitnessTip.inter(11, weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }

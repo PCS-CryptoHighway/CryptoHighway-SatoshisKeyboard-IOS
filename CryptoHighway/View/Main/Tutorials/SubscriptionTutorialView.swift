@@ -95,7 +95,7 @@ struct SubscriptionTutorialView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: normalize(24)))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         }
@@ -186,7 +186,7 @@ struct SubscriptionTutorialView: View {
 
             Text(tier.note)
                 .font(.inter(normalize(11), weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))
         }
@@ -206,13 +206,13 @@ struct SubscriptionTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(label)
                 .font(.inter(normalize(9), weight: .black))
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .tracking(1)
             ForEach(lines, id: \.self) { line in
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: normalize(11)))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     Text(line)
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.rdlMetin.opacity(0.85))
@@ -228,7 +228,7 @@ struct SubscriptionTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("subsTut.billing.title"))
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1.5)
 
             Text(AppLocale.t("subsTut.billing.body"))
@@ -240,7 +240,7 @@ struct SubscriptionTutorialView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.colorBackgroundDark.opacity(0.4))
+                .fill(Color.rdlKart)
         )
     }
 }

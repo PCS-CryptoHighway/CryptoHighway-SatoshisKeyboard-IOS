@@ -27,7 +27,7 @@ struct CryptoEquipmentView: View {
     private static var accent: Color { Color.brandCyan }
     private static var textBright: Color { Color.rdlMetinYumusak }
     private static var textMuted: Color { Color.brandMuted }
-    private static var bgEnd: Color { Color.bgDeepEnd }
+    private static var bgEnd: Color { TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlZemin }
 
     var body: some View {
         ZStack {
@@ -187,7 +187,7 @@ struct CryptoEquipmentView: View {
             .cardStyle(
                 cornerRadius: normalize(16),
                 accent: Self.accent,
-                fill: Self.bgEnd.opacity(0.5)
+                fill: TemaYonetici.ortak.etkinTema == .pro ? Self.bgEnd.opacity(0.5) : Color.rdlKart
             )
     }
 
@@ -298,7 +298,7 @@ struct CryptoEquipmentView: View {
             if let mevcut = mevcutEsya {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("equip.current.label"))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .rdlYazi(.satir)
                     // i18n:[K] 2026-09-10 — EŞYA ADI — [K] mühürlü kanonik ad.
                     Text(mevcut.displayName)
@@ -309,7 +309,7 @@ struct CryptoEquipmentView: View {
                        let etki = taslak.statSatiri(level: mevcut.level ?? 0) {
                         Text(etki)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                             .lineLimit(1)
                     }
                 }
@@ -360,13 +360,13 @@ struct CryptoEquipmentView: View {
 
                                         Text("Qty: \(item.availableQuantity)")
                                             .font(.inter(normalize(11), weight: .medium))
-                                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                                            .foregroundStyle(Color.rdlSolukIkincil)
                                         if let taslak = ItemBlueprint.from(itemCode: item.itemCode),
                                            let etki = taslak.statSatiri(level: item.level ?? 0) {
                                             // Adayın statı — kıyasın öteki yarısı.
                                             Text(etki)
                                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                                                .foregroundStyle(Color.rdlSoluk)
                                                 .lineLimit(1)
                                         }
                                     }
@@ -375,7 +375,7 @@ struct CryptoEquipmentView: View {
 
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: normalize(12)))
-                                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                                        .foregroundStyle(Color.rdlSolukIkincil)
                                 }
                                 .padding(normalizeWidth(12))
                                 // 🔴 KENAR ARTIK KARTIN — VIP'İN DİLİ (2026-09-15 · hüküm 21.230)

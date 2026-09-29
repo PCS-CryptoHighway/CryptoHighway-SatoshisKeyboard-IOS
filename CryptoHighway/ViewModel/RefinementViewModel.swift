@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI  // 13.2 hex göçü: Color.<token> sabitleri için
 import Combine
 
 @MainActor
@@ -504,7 +503,7 @@ final class RefinementViewModel: ObservableObject {
                             "title": "Forge Unavailable",
                             "message": mapped,
                             "icon": "exclamationmark.triangle.fill",
-                            "color": Color.hataMercanHex,
+                            "color": RenkHex.hataMercan,
                         ]
                     )
                 }

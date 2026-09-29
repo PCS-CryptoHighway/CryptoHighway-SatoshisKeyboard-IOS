@@ -42,7 +42,7 @@ struct TierSystemTutorialView: View {
             // basamağı için değil (beyaz en yüksek basamak gibi okunur).
             // Burada rol "en alt rung" olduğu için token `brandMuted`.
             color: .brandMuted,
-            backgroundColor: "1F2937",
+            backgroundColor: Color.kademeZeminStandartHex,
             descriptionKey: "tier.tut.standard.desc",
             exampleKey: "tier.tut.standard.example"
         ),
@@ -50,7 +50,7 @@ struct TierSystemTutorialView: View {
             name: "Paragon",
             rangeKey: "tier.tut.paragon.range",
             color: ItemTier.paragon.nameColor,
-            backgroundColor: "1E3A5F",
+            backgroundColor: Color.kademeZeminParagonHex,
             descriptionKey: "tier.tut.paragon.desc",
             exampleKey: "tier.tut.paragon.example"
         ),
@@ -58,7 +58,7 @@ struct TierSystemTutorialView: View {
             name: "Ancient",
             rangeKey: "tier.tut.ancient.range",
             color: ItemTier.ancient.nameColor,
-            backgroundColor: "3D1F00",
+            backgroundColor: Color.kademeZeminAncientHex,
             descriptionKey: "tier.tut.ancient.desc",
             exampleKey: "tier.tut.ancient.example"
         ),
@@ -66,7 +66,7 @@ struct TierSystemTutorialView: View {
             name: "Primal Ancient",
             rangeKey: "tier.tut.primal.range",
             color: ItemTier.primalAncient.nameColor,
-            backgroundColor: "3B0000",
+            backgroundColor: Color.kademeZeminPrimalHex,
             descriptionKey: "tier.tut.primal.desc",
             exampleKey: "tier.tut.primal.example"
         ),
@@ -100,7 +100,7 @@ struct TierSystemTutorialView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: normalize(24)))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -137,7 +137,7 @@ struct TierSystemTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(LocalizedStringKey("tier.tut.ladder.header"))
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1.5)
                 .padding(.horizontal, normalizeWidth(16))
 
@@ -170,7 +170,7 @@ struct TierSystemTutorialView: View {
                         .foregroundStyle(tier.color)
                     Text(LocalizedStringKey(tier.rangeKey))
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .tracking(0.5)
                 }
                 Spacer()
@@ -187,7 +187,7 @@ struct TierSystemTutorialView: View {
                     .foregroundStyle(tier.color.opacity(0.7))
                 Text(LocalizedStringKey(tier.exampleKey))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .foregroundStyle(Color.rdlSoluk)
             }
         }
         .padding(normalize(12))
@@ -206,7 +206,7 @@ struct TierSystemTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(LocalizedStringKey("tier.tut.rules.header"))
                 .font(.inter(normalize(10), weight: .bold))
-                .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1.5)
 
             ruleRow(
@@ -252,7 +252,7 @@ struct TierSystemTutorialView: View {
             // K-D — kapanış satırı: merdivenin tırmanıldığı yer adıyla anılır.
             Text(LocalizedStringKey("tier.tut.footer.line"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, normalizeHeight(6))
 
@@ -304,7 +304,7 @@ struct TierSystemTutorialView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.colorBackgroundDark.opacity(0.4))
+                .fill(Color.rdlKart)
         )
     }
 }

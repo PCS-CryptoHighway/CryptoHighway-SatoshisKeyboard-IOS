@@ -152,7 +152,7 @@ struct MyOrdersView: View {
         .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(4))
-                .foregroundStyle(.colorSurfaceDark2)
+                .foregroundStyle(Color.rdlGirdi)
         )
         .padding(.horizontal, normalizeWidth(16))
     }

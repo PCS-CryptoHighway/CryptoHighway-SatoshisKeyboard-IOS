@@ -13,17 +13,17 @@ struct BidAskButton: View {
         ZStack {
             RoundedRectangle(cornerRadius: normalize(8))
                 .frame(width: normalizeWidth(148), height: normalizeHeight(42))
-                .foregroundStyle(.colorSurfaceDark3)
+                .foregroundStyle(Color.rdlGirdi)
             TextField(
                 "",
                 text: $bidAskText,
                 prompt: Text("BID/ASK")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             )
             .font(.inter(normalize(14), weight: .bold))
             .keyboardType(.numberPad)
-            .foregroundStyle(.colorTextDark)
+            .foregroundStyle(Color.rdlMetin)
             .textFieldStyle(.plain)
             .multilineTextAlignment(.center)
             .frame(width: normalizeWidth(110), height: normalizeHeight(36))

@@ -24,7 +24,7 @@ struct OpenMerchant: View {
 
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark.ignoresSafeArea()
+            Color.rdlGirdi.ignoresSafeArea()
 
             // İçerik
             VStack(spacing: 0) {
@@ -50,13 +50,13 @@ struct OpenMerchant: View {
                     "",
                     text: $note,
                     prompt: Text("Add a note for buyer (optional)")
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 )
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(12))
-                .background(Color.colorSurfaceDark3)
+                .background(Color.rdlGirdi)
                 .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(24))
@@ -93,10 +93,10 @@ struct OpenMerchant: View {
             // defter sesi eklenir (CaravanLedgerLine anlatısıyla aynı dünya).
             Text(AppLocale.t("merchant.ledger.listing"))
                 .rdlYazi(.satir)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text("Open Merchant")
                 .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
         }
         .padding(.top, normalizeHeight(32))
         .padding(.bottom, normalizeHeight(8))
@@ -128,7 +128,7 @@ struct OpenMerchant: View {
                     .padding(normalize(2))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(.colorSurfaceDark)
+                            .foregroundStyle(Color.rdlGirdi)
                     )
                     .padding(.leading, normalizeWidth(16))
             } else {
@@ -142,7 +142,7 @@ struct OpenMerchant: View {
                     .padding(normalize(2))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(.colorSurfaceDark2)
+                            .foregroundStyle(Color.rdlGirdi)
                     )
                     .padding(.leading, normalizeWidth(16))
             }
@@ -150,11 +150,11 @@ struct OpenMerchant: View {
             VStack(alignment: .leading) {
                 Text(item.name)
                     .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text(item.description)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(2)
             }
             Spacer()
@@ -163,7 +163,7 @@ struct OpenMerchant: View {
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: normalize(6))
-                .foregroundStyle(.colorSurfaceDark3)
+                .foregroundStyle(Color.rdlGirdi)
         )
     }
 
@@ -175,10 +175,10 @@ struct OpenMerchant: View {
             } label: {
                 Text("Cancel")
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
-                    .background(Color.colorSurfaceDark3)
+                    .background(Color.rdlGirdi)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -211,7 +211,7 @@ struct OpenMerchant: View {
             if price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0") {
                 Text(AppLocale.t("merchant.list.needPriceQty"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(6))
             }
@@ -277,7 +277,7 @@ struct OpenMerchant: View {
         @Previewable @State var note: String = ""
         @Previewable @State var show = true
         ZStack {
-            Color.colorSurfaceDark
+            Color.rdlGirdi
                 .ignoresSafeArea()
         }
         .sheet(isPresented: $show) {

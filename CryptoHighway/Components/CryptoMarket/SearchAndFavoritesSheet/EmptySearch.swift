@@ -21,7 +21,7 @@ struct EmptySearch: View {
                 .font(
                     .inter(normalize(12), weight: .regular)
                 )
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
     }
 }

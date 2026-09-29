@@ -1151,7 +1151,7 @@ struct LFAPlayView: View {
                 // pürüzü). Liquid Glass diline hizalandı.
                 Capsule()
                     .fill(.ultraThinMaterial)
-                    .overlay(Capsule().fill(Color.bgDeepEnd.opacity(0.35)))
+                    .overlay(Capsule().fill((TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlGirdi).opacity(0.35)))
                     .overlay(
                         Capsule()
                             // V13 — kapsül kenarı da aynı kimliği taşır (tek dil).
@@ -1624,7 +1624,7 @@ struct LFAPlayView: View {
         if visible {
             Text(text)
                 .font(.inter(normalize(10), weight: .black))
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlVurguUstu)
                 .tracking(1)
                 .padding(.horizontal, normalizeWidth(8))
                 .padding(.vertical, normalizeHeight(4))
@@ -1651,7 +1651,7 @@ struct LFAPlayView: View {
             .padding(.vertical, normalizeHeight(2))
             .background(
                 Capsule()
-                    .fill(Color.deepNavy.opacity(0.88))
+                    .fill(Color.rdlDerinlik.opacity(0.88))
                     .overlay(Capsule().strokeBorder(wornAccent.opacity(0.35), lineWidth: 0.5))
             )
             .allowsHitTesting(false)

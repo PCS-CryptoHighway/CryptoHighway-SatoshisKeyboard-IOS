@@ -23,7 +23,7 @@ struct Onboarding: View {
     var body: some View {
         ZStack {
             // Brand backdrop
-            Color.colorBackgroundDark.ignoresSafeArea()
+            Color.rdlZemin.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Skip button (top-right) — always available so user isn't trapped
@@ -40,7 +40,7 @@ struct Onboarding: View {
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · atla — ikincil; çıkış ucuz kalır
                         .font(.inter(14, weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                        .foregroundStyle(Color.rdlSoluk)
                         .padding(.trailing, normalizeWidth(20))
                         .padding(.top, normalizeHeight(16))
                     }
@@ -179,7 +179,7 @@ struct Onboarding: View {
             // yalnız kanonik hâline getirilir.
             Text(AppLocale.t("onboarding.s1.position"))
                 .font(.inter(13, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
                 .fixedSize(horizontal: false, vertical: true)
@@ -332,7 +332,7 @@ struct Onboarding: View {
 
             VStack(spacing: normalizeHeight(6)) {
                 Text(AppLocale.t("onboarding.s4.eyebrow"))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .rdlYazi(.bolum)
                 Text(AppLocale.t("onboarding.s4.title"))
                     .font(.inter(24, weight: .bold))
@@ -352,7 +352,7 @@ struct Onboarding: View {
 
             Text(AppLocale.t("onboarding.oath.note"))
                 .font(.inter(11, weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
                 .padding(.top, normalizeHeight(4))

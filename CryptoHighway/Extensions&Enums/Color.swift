@@ -180,6 +180,19 @@ extension Color {
     /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —
     /// ama KÖR: tema değişince altın değişmez, mürekkebi de değişmez.
     static let inkOnGold = Color(hex: "020E14")
+    /// ALTIN METİN (M1-E E1-7): `brandGold` YAZI ya da GLİF olarak — dolgu
+    /// değil. Ölçüldü: Simple'da açık kart üstünde altın başlık **3,73:1**
+    /// (`karne/m1e/kontrast.tsv`, PurchaseScreen). Altın DOLGU kimliktir ve
+    /// temaya bağlanmaz (mürekkebi `inkOnGold`); altın YAZI ise bir metin
+    /// rolüdür ve zeminini okumak zorundadır. Koyu temalarda bugünkü
+    /// `brandGold` (Pro piksel 0); açık temalarda M0'ın amber kuralı
+    /// (`ch-sk-m0.html` simple/focus `--amber: #4a4a4a` — renkli vurgu koyu
+    /// griye iner, gövde metninden bir kademe ayrı kalır) = `palet.amber`.
+    /// KARAR dayanağı (KARAR 16): SM › Full Web Design Project Walkthrough
+    /// (2026)/02-ALTYAZI.md:483 "Design — a lot of it's about CONSISTENCY".
+    static var rdlAltinMetin: Color {
+        TemaYonetici.ortak.etkinTema.acik ? Color(hex: TemaYonetici.palet.amber) : brandGold
+    }
     //
     // `brandAmberBright` — 15 çağrı; brandAmber'ın gradyanlardaki PARLAK EŞİ
     // (CaravanSection gold gradyanı, StreakBadge t2 — kodun kendi yorumu
@@ -667,13 +680,15 @@ extension Color {
     // ── DROP KADEME MERDİVENİ ────────────────────────────────────────────
     // `StreakHubView.dropTiers` ile `PurchaseScreen`in DropRateRow listesi
     // AYNI tabloyu iki kez yazıyor. Primal ve Paragon zaten kanondan geliyor.
-    // ⚠ ÖLÇÜLEN SÜRÜKLENME (düzeltilmedi, Reader'a): "Basic" satırı
-    //   StreakHubView'da `808080`, PurchaseScreen'de `.gray` — aynı satır,
-    //   iki ekranda İKİ AYRI gri. Birleştirmek bir RENK kararıdır.
-    // ⚠ "Ancient" burada FF4500, kanon `tierAncient` ise F97316 — aynı AD,
-    //   iki ayrı DEĞER. Değer korundu; birleştirme Reader'ın kararı.
-    static let dropAncientKorHex = "FF4500"
-    static let dropAncientKor = Color(hex: dropAncientKorHex)
+    // "Basic" satırı StreakHubView'da `808080`, PurchaseScreen'de `.gray` idi —
+    //   M1-E E-1 süpürme (e) ile ikisi de `dropBasicGri` (aşağıdaki karar notu).
+    // M1-E E-1 süpürme (e) — KARAR (dersler, KARAR 16): "Ancient" TEK DEĞER =
+    //   kanon `tierAncient` (F97316); FF4500 düştü. "Basic" TEK DEĞER = 808080
+    //   (PurchaseScreen `.gray` de buna indi). Dayanak: SM › Full Web Design
+    //   Project Walkthrough (2026) 02-ALTYAZI.md:483 "Design — a lot of it's
+    //   about CONSISTENCY", :766 "design system: to make sure it's consistent".
+    static let dropAncientKorHex = tierAncientHex
+    static let dropAncientKor = tierAncient
     static let dropBasicGriHex = "808080"
     static let dropBasicGri   = Color(hex: dropBasicGriHex)
     /// Aynı gümüş, ikinci rol: drop tablosunun "Normal" kademesi.
@@ -731,10 +746,10 @@ extension Color {
     static let aksiyonZemini = Color(hex: "0E7471")
     /// DURUM ailesinin üçüncü üyesi: `statusOk` ve `statusAlarm` vardı,
     /// "yönlendirme" hâlinin adı yoktu (`AuthGuardLine.guidance`).
-    static let statusRehberHex = "FFB86C"
+    static let statusRehberHex = RenkHex.statusRehber  // evi RenkHex (süpürme d)
     static let statusRehber = Color(hex: statusRehberHex)
     /// Hata mercanı — eşya sahne uyarısı. `brandRed` (EF4444) DEĞİLDİR.
-    static let hataMercanHex = "FF6467"
+    static let hataMercanHex = RenkHex.hataMercan  // evi RenkHex (süpürme d)
     static let hataMercan = Color(hex: hataMercanHex)
     /// Mühür kırmızısı — kademe çerçevesinin dövülmüş kızıl damgası.
     static let muhurKirmizi = Color(hex: "A32C2C")
@@ -785,6 +800,29 @@ extension Color {
     static let doktrinBushidoAlt = Color(hex: "060400")
     /// İki tabloda da birebir aynı.
     static let doktrinTetsuUst = Color(hex: "0C0400")
+    // M1-E E-1 süpürme (a) (arşiv Parti 4 hükmü): ikinci-derece tabloların kalan
+    // 11 literali kanon adı aldı, DEĞER BİREBİR. Doktrin atmosferinin ayrışan altı
+    // ara tonu (FocusChamber ile farkı D5: birleşmez, iki kare) + eşya kademesinin
+    // dört zemini ve ancient ad rengi. Tablolar artık tek dil konuşuyor.
+    static let doktrinBushidoOrta = Color(hex: "1E1305")
+    static let doktrinTempestUst  = Color(hex: "00070C")
+    static let doktrinTempestOrta = Color(hex: "05141F")
+    static let doktrinTempestAlt  = Color(hex: "00050C")
+    static let doktrinTetsuOrta   = Color(hex: "1E0C06")
+    static let doktrinTetsuAlt    = Color(hex: "160600")
+    /// Eşya kademesi ad rengi (ancient) — `tierAncient`in (F97316) parlak eşi, kimlik.
+    static let kademeAncientAd    = Color(hex: "FB923C")
+    /// Eşya kademesi kart zeminleri (`ItemTier.backgroundColor`), kimlik — temaya bağlanmaz.
+    /// `TierSystemTutorialView` aynı dört zemini VERİ DİZESİ olarak taşıyordu
+    /// (kanon adı doğunca `kanon_hex_guard` 4 ham kopya yakaladı) → `<token>Hex`.
+    static let kademeZeminStandartHex = "1F2937"
+    static let kademeZeminParagonHex  = "1E3A5F"
+    static let kademeZeminAncientHex  = "3D1F00"
+    static let kademeZeminPrimalHex   = "3B0000"
+    static let kademeZeminStandart = Color(hex: kademeZeminStandartHex)
+    static let kademeZeminParagon  = Color(hex: kademeZeminParagonHex)
+    static let kademeZeminAncient  = Color(hex: kademeZeminAncientHex)
+    static let kademeZeminPrimal   = Color(hex: kademeZeminPrimalHex)
     /// Yalnız odanın (FocusChamber) değeri — DoctrineAtmosphere'de 1E1305.
     static let odaBushidoOrta = Color(hex: "241705")
     /// Yalnız odanın değeri — DoctrineAtmosphere'de 00070C.

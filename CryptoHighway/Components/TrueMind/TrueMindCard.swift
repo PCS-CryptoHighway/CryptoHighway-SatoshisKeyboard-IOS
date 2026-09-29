@@ -108,7 +108,7 @@ struct TrueMindCard: View {
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.colorTabBar.opacity(0.55))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(Color.brandCyan.opacity(0.18), lineWidth: 1)
@@ -130,14 +130,14 @@ struct TrueMindCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: "1")
                     .font(.system(size: 34, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                 Text("tme.floor.title")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(Color.brandCyan)
                 Text("tme.floor.body")
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.bottom, 4)
@@ -157,7 +157,7 @@ struct TrueMindCard: View {
                 .font(.system(size: 9, weight: .semibold, design: .monospaced))
                 .tracking(1)
                 .foregroundStyle(
-                    h.league.slipping ? Color.brandAmber : Color.white.opacity(0.55)
+                    h.league.slipping ? Color.brandAmber : Color.rdlSoluk
                 )
         }
     }
@@ -171,16 +171,16 @@ struct TrueMindCard: View {
             if TrueMind.showsCount(h.today.remaining) {
                 Text(verbatim: "\(h.today.remaining)")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.rdlMetin)
                 Text("tme.day.toGo")
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
             } else {
                 Text("tme.day.open")
                     .font(.system(size: 15, weight: .semibold, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(.white.opacity(0.75))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.75))
             }
         }
         .lineLimit(1)
@@ -210,7 +210,7 @@ struct TrueMindCard: View {
                 Text(verbatim: "DEBT")
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
                     .tracking(1.5)
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 Text(verbatim: "\(h.debt.amount)")
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
                     .foregroundStyle(accent(h.debt.tier))
@@ -248,7 +248,7 @@ struct TrueMindCard: View {
                         Text(verbatim: "THE STANDING")
                             .font(.system(size: 8, weight: .bold, design: .monospaced))
                             .tracking(1.5)
-                            .foregroundStyle(.white.opacity(0.35))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                         // 🔴 `run` ŞEKİL olarak — rakam ASLA. Pip sayısı bugünün
                         // tavanına çapalı: oyuncu neyi tuttuğunu SAYMADAN görür.
                         Text(verbatim: TrueMind.sittingPips(
@@ -256,13 +256,13 @@ struct TrueMindCard: View {
                             target: max(h.stand.capToday, h.stand.run)
                         ))
                         .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(h.stand.chainOpen ? Color.brandCyan : .white.opacity(0.5))
+                        .foregroundStyle(h.stand.chainOpen ? Color.brandCyan : Color.rdlSoluk)
                     }
                     // KANIT sayıları — bunlar duruş sayısı değil, hiç düşmezler.
                     Text(verbatim: "PROOF \(TrueMind.floor1(h.stand.lifetime)) · PEAK \(TrueMind.floor1(h.stand.peak))")
                         .font(.system(size: 8, weight: .medium, design: .monospaced))
                         .tracking(0.5)
-                        .foregroundStyle(.white.opacity(0.28))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
         }
@@ -290,7 +290,7 @@ struct TrueMindCard: View {
                 Text(verbatim: satir)
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .tracking(0.5)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -312,15 +312,15 @@ struct TrueMindCard: View {
                 Text(verbatim: "WILL")
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
                     .tracking(1.5)
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                 // 🔴 DURUŞ sayısı — TEK GEÇİTTEN geçer.
                 Text(verbatim: TrueMind.floor1(h.state.willDays))
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
             }
             Text("tme.base.line")
                 .font(.system(size: 8, weight: .regular, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.3))
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
     }
 
@@ -377,7 +377,7 @@ struct TrueMindCard: View {
                 Text(verbatim: etiket)
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .tracking(2)
-                    .foregroundStyle(Color.colorTabBar)
+                    .foregroundStyle(Color.rdlVurguUstu)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(

@@ -36,7 +36,7 @@ struct GamesHubView: View {
                         // Vitrin girişi — modüllerin tek cümlelik felsefesi.
                         VStack(spacing: normalizeHeight(4)) {
                             Text(AppLocale.t("games.hub.title"))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .rdlYazi(.bolum)
                             Text(AppLocale.t("games.hub.subtitle"))
                                 .font(.inter(normalize(12), weight: .medium))
@@ -125,7 +125,7 @@ struct GamesHubView: View {
             }
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark))
+            .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.rdlKart))
             .overlay(
                 RoundedRectangle(cornerRadius: normalizeWidth(12))
                     .stroke(Color.brandCyan.opacity(0.35), lineWidth: 1)
@@ -172,7 +172,7 @@ struct GamesHubView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: normalizeWidth(12))
-                    .fill(Color.colorSurfaceDark)
+                    .fill(Color.rdlKart)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: normalizeWidth(12))
@@ -215,7 +215,7 @@ struct GamesHubView: View {
                         Text(used > 0
                              ? String(format: AppLocale.t("games.bouts.used"), "\(used)", "\(daily.fullSlots)")
                              : String(format: AppLocale.t("games.bouts.allOpen"), "\(daily.fullSlots)"))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                            .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.satir)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -233,7 +233,7 @@ struct GamesHubView: View {
             .padding(normalize(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy.opacity(0.6))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .strokeBorder(Color.brandCyan.opacity(0.25), lineWidth: 1)
@@ -249,32 +249,35 @@ struct GamesHubView: View {
         HStack(spacing: normalizeWidth(12)) {
             Image(systemName: icon)
                 .font(.system(size: normalize(16), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.25))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .frame(width: normalize(36), height: normalize(36))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .tracking(2)
                 Text(subtitle)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.25))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
 
             Spacer()
 
             Text(AppLocale.t("games.hub.inForging"))
-                .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
         }
         .padding(normalize(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.deepNavy.opacity(0.3))
+                // Kilitli modül de bir KART: malzeme tam, kenar temanın hairline'ı
+                // (`rdlCizgi` = M0 `--line`). Kart α0,6 + beyaz α0,06 kenar Simple'da
+                // görünmez oluyordu (E1-4 karesi); sönüklük yazının α'sında kalır.
+                .fill(Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .strokeBorder(Color.colorTextDark.opacity(0.06), lineWidth: 1)
+                        .strokeBorder(Color.rdlCizgi, lineWidth: 1)
                 )
         )
     }

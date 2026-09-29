@@ -409,12 +409,12 @@ struct PackRevealHost: View {
                             if item.quantity > 1 {
                                 Text("×\(item.quantity)")
                                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(Color.rdlMetin)
                                     .padding(.horizontal, normalize(4))
                                     .padding(.vertical, normalize(0))
                                     .background(
                                         Capsule()
-                                            .fill(Color.deepNavy.opacity(0.92))
+                                            .fill(Color.rdlDerinlik.opacity(0.92))
                                             .overlay(Capsule().strokeBorder(accent.opacity(0.4), lineWidth: 0.5))
                                     )
                                     .offset(x: normalize(6), y: -normalize(4))
@@ -430,7 +430,7 @@ struct PackRevealHost: View {
         .padding(.vertical, normalizeHeight(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.deepNavy.opacity(0.96))
+                .fill(Color.rdlDerinlik.opacity(0.96))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
                         .strokeBorder(

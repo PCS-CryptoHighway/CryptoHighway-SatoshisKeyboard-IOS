@@ -144,7 +144,7 @@ struct LFAPairSelectCard: View {
                 case .card:
                     // AYNEN — diğer 5 mode ve Pro/Terminal paritesi bozulmaz.
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(.colorBlack.opacity(0.2))
+                        .fill(Color.rdlKart)
                 case .lintel:
                     // Dolgu KALKAR; yerine tek alt hairline. Aynı ikon/başlık/
                     // caret, aynı dokunma alanı, aynı sheet — yalnız AĞIRLIK gider.

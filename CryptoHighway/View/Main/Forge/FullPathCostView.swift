@@ -177,7 +177,7 @@ struct FullPathCostView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.bgDeepEnd.opacity(0.42))
+                .fill((TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd.opacity(0.42) : Color.rdlKart))
                 .overlay(alignment: .leading) {
                     Rectangle()
                         .fill(segment.accent)

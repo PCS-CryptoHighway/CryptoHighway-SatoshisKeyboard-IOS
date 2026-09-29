@@ -144,7 +144,7 @@ extension ItemTier {
         switch self {
         case .standard:      return .white
         case .paragon:       return Color.brandBlue
-        case .ancient:       return Color(hex: "FB923C")
+        case .ancient:       return Color.kademeAncientAd
         case .primalAncient: return Color.brandRed
         }
     }
@@ -161,10 +161,10 @@ extension ItemTier {
 
     var backgroundColor: Color {
         switch self {
-        case .standard:      return Color(hex: "1F2937")
-        case .paragon:       return Color(hex: "1E3A5F")
-        case .ancient:       return Color(hex: "3D1F00")
-        case .primalAncient: return Color(hex: "3B0000")
+        case .standard:      return Color.kademeZeminStandart
+        case .paragon:       return Color.kademeZeminParagon
+        case .ancient:       return Color.kademeZeminAncient
+        case .primalAncient: return Color.kademeZeminPrimal
         }
     }
 }

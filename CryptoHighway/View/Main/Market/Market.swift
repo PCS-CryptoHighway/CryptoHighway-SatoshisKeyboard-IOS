@@ -317,7 +317,7 @@ struct Market: View {
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))
-        .background(Color.colorTabBar)
+        .background(Color.rdlDerinlik)
     }
 
     // Close Button Helper

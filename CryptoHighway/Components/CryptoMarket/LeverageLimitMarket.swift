@@ -166,7 +166,7 @@ struct LeverageLimitMarket: View {
 
                         Text("\(lfaVM.keyboardLeverage)x")
                             .font(.system(size: normalize(14), weight: .black, design: .monospaced))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                             .tracking(0.5)
                             .contentTransition(.numericText())
                     }

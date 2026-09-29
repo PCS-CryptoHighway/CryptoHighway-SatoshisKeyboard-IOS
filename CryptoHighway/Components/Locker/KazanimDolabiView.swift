@@ -124,7 +124,7 @@ struct KazanimDolabiView: View {
             // Sayaç YALNIZ kanıtı sayar — satın alınan aynı paydaya girmez.
             Text(LockerMetin.tf("locker.counter", sayac.kazanilmis, sayac.toplam))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
 
             Text(LockerMetin.t("locker.subtitle"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
@@ -142,7 +142,7 @@ struct KazanimDolabiView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(LockerMetin.t(kuralAnahtari(ray)))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
 
             ForEach(Array(rayKarolari.enumerated()), id: \.element.id) { indeks, karo in
@@ -185,7 +185,7 @@ struct KazanimDolabiView: View {
                     Spacer(minLength: normalizeWidth(6))
                     Text(LockerMetin.t(KazanimDolabi.varisAnahtari(karo)))
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
 
                 // ANAHTAR — kilitli karo da bunu taşır; hedef GİZLENMEZ.
@@ -245,7 +245,7 @@ struct KazanimDolabiView: View {
                 .foregroundStyle(Color.rdlMetin.opacity(0.72))
             Text(LockerMetin.t("locker.empty.body"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -256,7 +256,7 @@ struct KazanimDolabiView: View {
     private var loreBlogu: some View {
         Text(LockerMetin.t("locker.lore"))
             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-            .foregroundStyle(Color.rdlMetin.opacity(0.45))
+            .foregroundStyle(Color.rdlSoluk)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))

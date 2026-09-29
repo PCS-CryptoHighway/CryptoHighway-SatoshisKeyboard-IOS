@@ -25,14 +25,14 @@ struct AvatarUpdateView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.colorSurfaceDark2
+                Color.rdlGirdi
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     HStack {
                         Text("choose an avatar*")
                             .font(.inter(normalize(16), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Spacer()
                     }
                     .padding(.top, normalizeHeight(32))
@@ -40,7 +40,7 @@ struct AvatarUpdateView: View {
 
                     ZStack {
                         Circle()
-                            .fill(Color.colorSurfaceDark)
+                            .fill(Color.rdlGirdi)
                             .frame(
                                 width: normalizeWidth(120),
                                 height: normalizeWidth(120)
@@ -159,7 +159,7 @@ struct AvatarUpdateView: View {
     @Previewable @State var show = true
     @Previewable @State var avatarUrl: String = ""
     ZStack {
-        Color.colorBackgroundDark
+        Color.rdlZemin
             .ignoresSafeArea()
     }
     .sheet(isPresented: $show) {

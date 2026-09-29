@@ -134,7 +134,7 @@ private struct WelcomeCarouselView: View {
                         } label: {
                             Text("Skip")
                                 .font(.inter(normalize(13), weight: .semibold))
-                                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .padding(normalize(12))
                         }
                         .buttonStyle(ScaleButtonStyle())

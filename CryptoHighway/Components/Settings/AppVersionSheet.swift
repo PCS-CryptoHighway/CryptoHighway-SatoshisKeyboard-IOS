@@ -11,14 +11,14 @@ struct AppVersionSheet: View {
     @EnvironmentObject var appInfoVM: AppInfoViewModel
     var body: some View {
         ZStack {
-            Color.colorSurfaceDark2.ignoresSafeArea()
+            Color.rdlGirdi.ignoresSafeArea()
             
             VStack(spacing: 0){
                 HStack {
                     VStack(alignment: .leading) {
                         Text("App Version")
                             .font(.inter(normalize(24), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         
                         Text("App Information")
                             .font(.inter(normalize(16), weight: .regular))
@@ -44,7 +44,7 @@ struct AppVersionSheet: View {
                 
                 Rectangle()
                     .frame(height: 0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(16))
                 
                 HStack{
@@ -62,7 +62,7 @@ struct AppVersionSheet: View {
                 
                 Rectangle()
                     .frame(height: 0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(16))
                 
                 HStack{
@@ -80,7 +80,7 @@ struct AppVersionSheet: View {
                 
                 Rectangle()
                     .frame(height: 0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(16))
                 
                 Spacer()

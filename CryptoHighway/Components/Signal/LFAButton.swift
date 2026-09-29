@@ -245,7 +245,7 @@ struct LFAButton: View {
                             width: normalizeWidth(25),
                             height: normalizeWidth(25)
                         )
-                        .foregroundStyle(.white.opacity(0.95))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.95))
                 }
             }
             .buttonStyle(LFAPressStyle())
@@ -425,7 +425,7 @@ struct LFAButton: View {
                         Text(verbatim: "ONE · \(AppLocale.t("lfa.action.one.sub"))")
                             .font(.system(size: normalize(6), weight: .black, design: .monospaced))
                             .tracking(1)
-                            .foregroundStyle(.white.opacity(0.35))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .offset(y: normalize(13))
                             .allowsHitTesting(false)
                     }
@@ -585,7 +585,7 @@ extension View {
 
 #Preview {
     ZStack {
-        Color.colorBackgroundDark.ignoresSafeArea()
+        Color.rdlZemin.ignoresSafeArea()
         LFAButton()
             .environmentObject(LFAViewModel())
             .environmentObject(LFAStore())

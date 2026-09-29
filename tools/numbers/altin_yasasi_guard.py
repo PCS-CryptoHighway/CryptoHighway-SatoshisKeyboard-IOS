@@ -156,6 +156,11 @@ def olc() -> tuple[dict[tuple[str, str], dict[str, int]], int, int, int]:
         if any(p in str(yol) for p in HARIC):
             continue
         ham = yol.read_text(encoding="utf-8", errors="replace")
+        # M1-E E1-7: `rdlAltinMetin` altının METİN/GLİF rolüdür (koyu temada
+        # `brandGold`un ta kendisi, açık temada M0 amber kuralı). Yasa rengin
+        # ADINI değil altının YERİNİ sayar; rol adı da aynı hesaba girer,
+        # yoksa 73 tint çapası "kayboldu" görünürdü.
+        ham = ham.replace("rdlAltinMetin", TOKEN)
         if TOKEN not in ham:
             continue
         naif += ham.count(TOKEN)

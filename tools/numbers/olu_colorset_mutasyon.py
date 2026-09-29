@@ -3,7 +3,9 @@
 ÖLÜ COLORSET — mutasyon koşusu
 
   MC1 · pakete kodda anılmayan `Zz.colorset` eklenir            → 🔴 (Y1)
-  MC2 · anılan bir colorset'in tek kullanımı yorumlanır (lfa-first-purple, 1 çağrı) → 🔴 (Y1)
+  MC2 · anılan bir colorset'in tek kullanımı başka ada çevrilir (color-surface-dark3, 1 çağrı) → 🔴 (Y1)
+  ⚠ Çıpa M1-E E1-8'de değişti: `lfaFirstPurple` yalnız bir YORUMDA kalmıştı (sk'de de), koşu
+    'çıpa yok' diye duruyordu; `Color.colorSurfaceDark3` (MainTabView, Classic kökü) tek kullanım.
   KONTROL · Color.swift'te yorum satırı değişir                 → 🟢
 Sahte colorset dizini ve dosya yedeği koşu sonunda geri alınır; SHA karşılaştırması basılır.
 Kaynağı değiştirir — keşif deseni tek parça yazılmaz.
@@ -37,7 +39,7 @@ def bul_tek_kullanim(sembol):
     """`.lfaFirstPurple` gibi tek çağrılı bir sembolün geçtiği dosyayı bulur."""
     for p in KAYNAK.rglob('*.swift'):
         s = p.read_text(encoding='utf-8', errors='replace')
-        if re.search(r'(?<![A-Za-z0-9_])\.%s\b' % sembol, s):
+        if re.search(r'(?<![A-Za-z0-9_])(?:Color)?\.%s\b' % sembol, s):
             return p
     return None
 
@@ -57,17 +59,17 @@ def main():
     print(f"{'✅' if ok else '🔴'} MC1 · anılmayan Zz.colorset eklenir           exit={kod} (beklenen 1)")
     sonuc.append(ok)
     # MC2
-    dosya = bul_tek_kullanim('lfaFirstPurple')
+    dosya = bul_tek_kullanim('colorSurfaceDark3')
     if dosya is None:
-        print("🔴 MC2 · çıpa yok (lfaFirstPurple kullanımı bulunamadı)"); return 1
+        print("🔴 MC2 · çıpa yok (colorSurfaceDark3 kullanımı bulunamadı)"); return 1
     yedek = YEDEK / dosya.name
     shutil.copyfile(dosya, yedek)
     ilk = sha(dosya)
     s = dosya.read_text(encoding='utf-8')
-    dosya.write_text(re.sub(r'(?<![A-Za-z0-9_])\.lfaFirstPurple\b', '.lfaFirstBlue', s), encoding='utf-8')
+    dosya.write_text(re.sub(r'(?<![A-Za-z0-9_])((?:Color)?\.)colorSurfaceDark3\b', r'\1colorSurfaceDark', s), encoding='utf-8')
     kod, cikti = nobet()
     shutil.copyfile(yedek, dosya)
-    ok = kod == 1 and 'lfa-first-purple' in cikti
+    ok = kod == 1 and 'color-surface-dark3' in cikti
     print(f"{'✅' if ok else '🔴'} MC2 · tek kullanımlı colorset ölür ({dosya.name}) exit={kod} (beklenen 1)")
     sonuc.append(ok)
     # KONTROL

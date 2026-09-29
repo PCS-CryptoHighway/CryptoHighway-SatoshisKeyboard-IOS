@@ -234,18 +234,18 @@ struct HaritaBolumu: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text(HaritaMetin.t("harita.title"))
                     .font(HaritaTip.mono(.caption, weight: .black))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(2)
                 Spacer()
                 Text(sayacMetni(sayim))
                     .font(HaritaTip.mono(.caption2, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             .padding(.top, normalizeHeight(20))
 
             Text(HaritaMetin.t("harita.subtitle"))
                 .font(HaritaTip.inter(11, weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -274,13 +274,13 @@ struct HaritaBolumu: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "map")
                 .font(.system(.title, weight: .light))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text(HaritaMetin.t("harita.empty.title"))
                 .font(HaritaTip.inter(14, weight: .semibold))
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
             Text(HaritaMetin.t("harita.empty.body"))
                 .font(HaritaTip.inter(11, weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))
@@ -353,7 +353,7 @@ struct HaritaKartiGorunumu: View {
         .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorSurfaceDark2)
+                .foregroundStyle(Color.rdlGirdi)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
@@ -378,11 +378,11 @@ struct HaritaKartiGorunumu: View {
                 // SUNUCUDAN gelir (`KanalSatiri.ad/adTr`) — dil orada seçilir.
             Text(verbatim: kart.name)
                     .font(HaritaTip.inter(14, weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.7))
                     .lineLimit(1)
                 Text(HaritaMetin.t("harita.card.unheld"))
                     .font(HaritaTip.mono(.caption2, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .tracking(1)
             }
             Spacer(minLength: 0)
@@ -396,12 +396,12 @@ struct HaritaKartiGorunumu: View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(bos.ad.uppercased(with: LanguageManager.shared.locale))
                 .font(HaritaTip.mono(.caption2, weight: .black))
-                .foregroundStyle(.white.opacity(0.4))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1)
             // SUNUCUDAN gelir (`KanalSatiri.satir/satirTr`) — dil orada seçilir.
             Text(verbatim: bos.satir)
                 .font(HaritaTip.mono(.caption2, weight: .bold))
-                .foregroundStyle(.white.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -496,12 +496,12 @@ struct HaritaKartiGorunumu: View {
                      ? HaritaMetin.t("harita.less")
                      : HaritaMetin.tf("harita.more", HaritaBicim.sayi(gizli)))
                     .font(HaritaTip.mono(.caption2, weight: .black))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)
                 Spacer(minLength: 0)
                 Image(systemName: acik ? "chevron.up" : "chevron.down")
                     .font(HaritaTip.simge(weight: .bold))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 44)
@@ -524,7 +524,7 @@ struct HaritaOkumaNotu: View {
         HStack(spacing: normalizeWidth(8)) {
             Text(HaritaMetin.t("harita.failed.title"))
                 .font(HaritaTip.mono(.caption2, weight: .black))
-                .foregroundStyle(.white.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
                 .tracking(1)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -581,6 +581,6 @@ struct HaritaOkumaNotu: View {
     return ScrollView {
         HaritaBolumu(kartlar: [kart, yolsuz], doktrinKodlari: [], sarfKodlari: [])
     }
-    .background(Color.colorBackgroundDark)
+    .background(Color.rdlZemin)
     .environmentObject(MainFlowRouter())
 }

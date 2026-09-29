@@ -316,14 +316,14 @@ struct LiveEventDetailView: View {
                             // GEREK-0084 · ödül miktarı tam (FACT-4).
                             Text("+\(TrueScale.exact(gold)) Gold")
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                                .foregroundStyle(Color.brandGold)
+                                .foregroundStyle(Color.rdlAltinMetin)
                         }
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .fill(Color.deepNavy.opacity(0.45))
+                            .fill(Color.rdlKart)
                     )
                 }
             }
@@ -604,7 +604,7 @@ struct LiveEventDetailView: View {
 
             KFImage(URL(string: entry.avatarUrl ?? ""))
                 .placeholder {
-                    Circle().fill(Color.colorSurfaceDark)
+                    Circle().fill(Color.rdlGirdi)
                 }
                 .cacheMemoryOnly()
                 .resizable()
@@ -630,7 +630,7 @@ struct LiveEventDetailView: View {
         .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(entry.isMe ? accent.opacity(0.12) : Color.deepNavy.opacity(0.4))
+                .fill(entry.isMe ? accent.opacity(0.12) : Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(entry.isMe ? accent.opacity(0.4) : .clear, lineWidth: 0.5)

@@ -41,7 +41,7 @@ private struct AvatarGridCell: View {
                 // Arkaplan Çemberi
                 Circle()
                     .frame(width: normalizeWidth(105), height: normalizeWidth(105))
-                    .foregroundStyle(.colorSurfaceDark)
+                    .foregroundStyle(Color.rdlGirdi)
 
                 // URL'den Resim Yükleme
                 if isFailed {

@@ -106,11 +106,11 @@ struct StreakGuardBridge: ViewModifier {
                 Text(AppLocale.t("notif.preprompt.title"))
                     .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 Text(AppLocale.t("notif.preprompt.body"))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.8))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.8))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(8))
 
@@ -150,7 +150,7 @@ struct StreakGuardBridge: ViewModifier {
             .padding(.vertical, normalizeHeight(20))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.colorTabBar.opacity(0.97))
+                    .fill(Color.rdlDerinlik.opacity(0.97))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(Color.brandCyan.opacity(0.3), lineWidth: 1)

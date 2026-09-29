@@ -36,7 +36,7 @@ struct RewardedAdsRail: View {
             if !manager.readyShopPlacements.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                     Text(AppLocale.t("ads.rail.freeGold"))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                         .padding(.horizontal, normalizeWidth(16))
 
@@ -79,7 +79,7 @@ struct RewardedAdsRail: View {
                         .rdlYazi(.bolum)
                     Text(placement.line)
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                 }
 
@@ -96,7 +96,7 @@ struct RewardedAdsRail: View {
             .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.deepNavy.opacity(0.6))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(placement.accent.opacity(0.3), lineWidth: 1)

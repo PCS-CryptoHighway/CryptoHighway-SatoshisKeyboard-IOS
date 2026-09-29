@@ -56,7 +56,7 @@ struct FavoritesRow<PriceContent: View>: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 (Text(shortSymbol)
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     + Text(pairSuffix)
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark))

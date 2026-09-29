@@ -130,14 +130,14 @@ struct IdentityShowcaseCard: View {
                     } else {
                         Image(systemName: "text.quote")
                             .font(.system(size: normalize(20), weight: .black))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .frame(width: normalize(44), height: normalize(44))
                     }
 
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         HStack(spacing: normalizeWidth(6)) {
                             Text(AppLocale.t("profile.identity.dojoTitle"))
-                                .foregroundStyle(.white.opacity(0.85))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.85))
                                 .rdlYazi(.bolum)
 
                             // Kazanılmış unvanlar (set 5/5) — brandGold kanon.
@@ -195,7 +195,7 @@ struct IdentityShowcaseCard: View {
                         // yerine hedefe bakan biçim; kazanım sayacı sıfır
                         // basmaz, hedef görünür kalır.
                         Text("MANTRAS EARNED \(earnedMantraCount > 0 ? "\(earnedMantraCount)/\(MantraVault.earnable.count)" : ZeroLaw.toTarget(MantraVault.earnable.count))")
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.mantra)
 
                         // Ryu Etkisi — kuşanılan doktrinin kalıcı felsefe sesi
@@ -230,7 +230,7 @@ struct IdentityShowcaseCard: View {
 
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(12), weight: .bold))
-                        .foregroundStyle(.white.opacity(0.3))
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(12))

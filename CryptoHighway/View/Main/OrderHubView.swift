@@ -150,7 +150,7 @@ struct OrderHubView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
                 Text(AppLocale.t("orders.convergence.title"))
-                    .foregroundStyle(Color.brandGold.opacity(0.85))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                     .rdlYazi(.bolum)
                 Spacer()
                 if let closes = convergenceCloseText(weekKey: weekKey) {
@@ -218,7 +218,7 @@ struct OrderHubView: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: normalize(2))
-                        .fill(Color.colorSurfaceDark)
+                        .fill(Color.rdlGirdi)
                         .frame(height: normalizeHeight(6))
                     RoundedRectangle(cornerRadius: normalize(2))
                         .fill(acc.opacity(isMine ? 1 : 0.7))
@@ -231,7 +231,7 @@ struct OrderHubView: View {
         .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(isMine ? acc.opacity(0.1) : Color.deepNavy.opacity(0.42))
+                .fill(isMine ? acc.opacity(0.1) : Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(acc.opacity(isMine ? 0.4 : 0.15), lineWidth: isMine ? 1 : 0.5)
@@ -487,7 +487,7 @@ struct OrderHubView: View {
                         .padding(.vertical, normalizeHeight(6))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .fill(v.isMe ? accent.opacity(0.1) : Color.deepNavy.opacity(0.4))
+                                .fill(v.isMe ? accent.opacity(0.1) : Color.rdlKart)
                         )
                         if v.isMe {
                             vanguardRivalCallout(vanguard, accent: accent)
@@ -693,7 +693,7 @@ struct OrderHubView: View {
         .padding(.vertical, normalizeHeight(6))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.deepNavy.opacity(0.4))
+                .fill(Color.rdlKart)
         )
     }
 
@@ -1104,7 +1104,7 @@ private struct CrestHall: View {
         .padding(.vertical, normalizeHeight(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.deepNavy.opacity(0.35))
+                .fill(Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(0.22), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))

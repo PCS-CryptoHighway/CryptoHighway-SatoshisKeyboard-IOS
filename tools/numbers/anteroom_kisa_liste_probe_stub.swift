@@ -64,4 +64,6 @@ extension Color {
     static let brandCyan = Color.cyan
     static let colorTextDark = Color.primary
     static let colorBlack = Color.black
+    /// M1-E E1-7: kart malzemesi rolü (Pro'da `colorBlack` α0,2 — aynı değer).
+    static var rdlKart: Color { Color.black.opacity(0.2) }
 }

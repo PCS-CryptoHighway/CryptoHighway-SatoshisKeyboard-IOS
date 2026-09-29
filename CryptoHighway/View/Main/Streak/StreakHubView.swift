@@ -14,8 +14,8 @@ import SwiftUI
 // MARK: - Palet (LFACore ile uyumlu)
 
 private enum StreakPalette {
-    static var bgDeepStart: Color { Color.deepNavy }
-    static var bgDeepEnd: Color { Color.bgDeepEnd }
+    static var bgDeepStart: Color { Color.rdlDerinlik }
+    static var bgDeepEnd: Color { TemaYonetici.ortak.etkinTema == .pro ? Color.bgDeepEnd : Color.rdlGirdi }
     static var laserCyan: Color { Color.brandCyan }
     static var laserBlue: Color { Color.brandBlue }
     static var focusHeat: Color { Color.brandAmber }     // amber — canlı streak
@@ -584,7 +584,7 @@ struct StreakHubView: View {
                 .contentTransition(.numericText())
             Text(hint)
                 .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                .foregroundStyle(StreakPalette.textMuted.opacity(0.6))
+                .foregroundStyle(StreakPalette.textMuted)
                 .tracking(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -787,7 +787,7 @@ struct StreakHubView: View {
             // Gerçek zincir, tek cümlede — çarpan vaadi yok, mekanizma var.
             Text(LocalizedStringKey("streak.drop.chain"))
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                .foregroundStyle(StreakPalette.textMuted.opacity(0.6))
+                .foregroundStyle(StreakPalette.textMuted)
                 .tracking(0.5)
                 .padding(.top, normalizeHeight(2))
         }

@@ -18,11 +18,11 @@ struct CircularButton: View {
                 .resizable()
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(18), height: normalizeWidth(18))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .background(
                     Circle()
                         .frame(width: normalizeWidth(36), height: normalizeWidth(36))
-                        .foregroundStyle(.colorSurfaceDark)
+                        .foregroundStyle(Color.rdlGirdi)
                 )
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

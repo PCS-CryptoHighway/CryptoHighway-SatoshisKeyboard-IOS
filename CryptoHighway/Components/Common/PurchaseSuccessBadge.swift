@@ -30,13 +30,13 @@ struct PurchaseSuccessBadge: View {
             Text(title)
                 .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                 .tracking(1.5)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
 
             if let subtitle {
                 Text(subtitle)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
             }
 
@@ -45,7 +45,7 @@ struct PurchaseSuccessBadge: View {
                     ForEach(lines, id: \.self) { line in
                         Text(line)
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.65))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     }
                 }
                 .padding(.top, 2)
@@ -71,7 +71,7 @@ struct PurchaseSuccessOverlay: ViewModifier {
         content.overlay {
             if active {
                 RoundedRectangle(cornerRadius: normalize(cornerRadius))
-                    .fill(Color.deepNavy.opacity(0.96))
+                    .fill(Color.rdlDerinlik.opacity(0.96))
                     .overlay(
                         PurchaseSuccessBadge(
                             accent: accent,

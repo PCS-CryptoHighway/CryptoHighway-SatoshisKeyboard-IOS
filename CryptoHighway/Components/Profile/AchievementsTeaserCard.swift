@@ -56,7 +56,7 @@ struct AchievementsTeaserCard: View {
                     HStack {
                         Text(AppLocale.t("chrome.achievements"))
                             .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                            .foregroundStyle(Color.rdlMetin)
                         Spacer()
                         // ZERO LAW (Doktrin 2. Kural) — "0 / 42" yerine hedefe
                         // bakan sıkı biçim; sahte ilerleme uydurulmaz.
@@ -93,18 +93,18 @@ struct AchievementsTeaserCard: View {
                                 .foregroundStyle(Color(hex: unlock.category.color))
                             Text("Latest: \(unlock.title)")
                                 .font(.inter(normalize(10), weight: .semibold))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .lineLimit(1)
                         }
                     } else if let nextUp = nextLockedAchievement {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.right.circle")
                                 .font(.system(size: normalize(9)))
-                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                .foregroundStyle(Color.rdlSoluk)
                             // ZERO LAW — "· 0/10" yerine hedefe bakan biçim.
                             Text("Next: \(nextUp.title) · \(nextUp.progress > 0 ? "\(nextUp.progress)/\(nextUp.threshold)" : ZeroLaw.toTarget(nextUp.threshold))")
                                 .font(.inter(normalize(10), weight: .semibold))
-                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                                .foregroundStyle(Color.rdlSoluk)
                                 .lineLimit(1)
                         }
                     }
@@ -112,12 +112,12 @@ struct AchievementsTeaserCard: View {
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: normalize(12), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.colorBackgroundDark.opacity(0.45))
+                    .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .stroke(accent.accentBorder(), lineWidth: 0.5)

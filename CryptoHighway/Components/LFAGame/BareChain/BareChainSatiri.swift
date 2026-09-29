@@ -81,7 +81,7 @@ struct BareChainSatiri: View {
                         .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
                 }
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                .foregroundStyle(Color.colorTextDark.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(minHeight: normalizeHeight(BareChainCekirdegi.hedefMinPt))
@@ -113,12 +113,12 @@ private struct BareChainNotu: View {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 Text(BareChainMetin.t("barechain.title"))
                     .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
-                    .foregroundStyle(Color.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
 
                 // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
                 Text(BareChainMetin.t("barechain.note.mantra"))
                     .rdlYazi(.mantra)
-                    .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.72))
 
                 paragraf("barechain.note.lore")
                 paragraf("barechain.note.return")
@@ -135,8 +135,8 @@ private struct BareChainNotu: View {
                     Text(BareChainMetin.t(sicil.anahtar))
                         .rdlYazi(.bolum)
                         .foregroundStyle(sicil.altin
-                                         ? Color.colorTextDark
-                                         : Color.colorTextDark.opacity(0.55))
+                                         ? Color.rdlMetin
+                                         : Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -154,7 +154,7 @@ private struct BareChainNotu: View {
             Button { kapat() } label: {
                 Image(systemName: "xmark")
                     .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .bold))
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(width: normalize(44), height: normalize(44))
                     .contentShape(Rectangle())
             }
@@ -165,7 +165,7 @@ private struct BareChainNotu: View {
     private func paragraf(_ anahtar: String) -> some View {
         Text(BareChainMetin.t(anahtar))
             .font(.interOlcekli(normalize(12), relativeTo: .callout, weight: .regular))
-            .foregroundStyle(Color.colorTextDark.opacity(0.62))
+            .foregroundStyle(Color.rdlMetin.opacity(0.62))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

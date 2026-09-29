@@ -521,10 +521,10 @@ private struct FPSCounterBody: View {
                 .contentTransition(.numericText())
             Text("FPS")
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.45))
+                .foregroundStyle(Color.rdlSoluk)
             Text(String(format: "%.1f ms", monitor.frameMs))
                 .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
             // Kriterin İKİ yarısı ayrı ayrı ve kendi rengiyle basılır — hangi
             // yarının düştüğü tek bakışta okunsun diye. H = hitch ms/s (≤ 5),
             // min = gözlenen en kötü pencere (≥ 110).

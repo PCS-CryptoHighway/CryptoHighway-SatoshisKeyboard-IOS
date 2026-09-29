@@ -50,7 +50,7 @@ struct TermsAndPrivacyPolicy: View {
             // 1. Satır: "By using CryptoHighway..."
             Text(LocalizedStringKey(firstText))
                 .font(.inter(12, weight: .regular))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
             
             // 2. Satır: Linklerin olduğu kısım
             HStack(spacing: 0) {
@@ -68,7 +68,7 @@ struct TermsAndPrivacyPolicy: View {
                 // " and "
                 Text(LocalizedStringKey(and))
                     .font(.inter(12, weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 
                 // PRIVACY POLICY BUTONU
                 Text(LocalizedStringKey(privacyPolicy))

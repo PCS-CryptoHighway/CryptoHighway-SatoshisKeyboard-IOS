@@ -73,7 +73,7 @@ struct SignalStreakBar: View {
         .padding(.horizontal, normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlKart)
         )
     }
 
@@ -89,11 +89,11 @@ struct SignalStreakBar: View {
         return HStack(spacing: normalizeWidth(4)) {
             Text(s > 0 ? "\(s)" : "DAY")
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
             Text(s > 0 ? "day" : "ONE")
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ZeroLaw.daysVoice(s))
@@ -101,7 +101,7 @@ struct SignalStreakBar: View {
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
-                .foregroundStyle(.colorTextDark.opacity(0.08))
+                .foregroundStyle(Color.rdlMetin.opacity(0.08))
         )
     }
 
@@ -116,7 +116,7 @@ struct SignalStreakBar: View {
                 .contentTransition(.numericText())
             Text(levelName)
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
@@ -133,21 +133,21 @@ struct SignalStreakBar: View {
                 .font(.inter(normalize(11), weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .contentTransition(.numericText())
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
-                .foregroundStyle(.colorTextDark.opacity(0.08))
+                .foregroundStyle(Color.rdlMetin.opacity(0.08))
         )
     }
 }
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         SignalStreakBar(
             progress: SignalProgress(
                 currentStreak: 7,

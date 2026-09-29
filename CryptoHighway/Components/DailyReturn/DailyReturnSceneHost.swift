@@ -150,7 +150,7 @@ struct DailyReturnSceneView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            Color.rdlDerinlik.ignoresSafeArea()
 
             StarfieldBackdrop(
                 starCount: 70,
@@ -375,7 +375,7 @@ struct DailyReturnSceneView: View {
                     .accessibilityLabel(ZeroLaw.daysVoice(cur, noun: AppLocale.t("a11y.noun.dayReturnStreak")))
 
                 Text(best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.unmarked)")
-                    .foregroundStyle(Color.brandGold.opacity(0.8))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
                     .rdlYazi(.bolum)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -415,14 +415,14 @@ struct DailyReturnSceneView: View {
                         // TR karşılığı yoktur ve olsaydı para dilini bölerdi.
                         Text("+\(slot.gold) GOLD")
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandGold)
+                            .foregroundStyle(Color.rdlAltinMetin)
                             .contentTransition(.numericText())
                     }
                 } else {
                     // i18n:[K] — yukarıdaki mührün ikizi (büyük punto varyantı).
                     Text("+\(slot.gold) GOLD")
                         .font(.system(size: normalize(24), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandGold)
+                        .foregroundStyle(Color.rdlAltinMetin)
                         .contentTransition(.numericText())
                 }
             }
@@ -500,7 +500,7 @@ struct DailyReturnSceneView: View {
             TimelineView(.countdown(secondsLeft: vm.secondsUntilNextClaim())) { context in
                 Text(vm.countdownText(now: context.date))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.brandGold)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .tracking(1.5)
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))
@@ -586,7 +586,7 @@ struct DailyReturnSceneView: View {
             // claimedState + countdown pill'de var; bu slot artık geçmişi taşır.
             Text(returnMemoryLine)
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                .foregroundStyle(Color.rdlSoluk)
 
             // YÜKÜMLÜLÜK — GERÇEK Order-gerçeği tek satır: "Order'ın bugün sana
             // muhtaç." Server-authoritative Convergence standings'ten okunur;
@@ -612,7 +612,7 @@ struct DailyReturnSceneView: View {
             // Şeffaflık satırı — deterministik tablo, sürpriz yok (guardrail).
             Text(AppLocale.t("daily.transparency"))
                 .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(Color.rdlMetin.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, normalizeWidth(24))
@@ -664,7 +664,7 @@ private struct HighwayPassProximityNudge: View {
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(11), weight: .bold))
-                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(Color.rdlSolukIkincil)
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(12))

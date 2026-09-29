@@ -42,7 +42,7 @@ struct MineRiftGameOptions: View {
                         .resizable()
                         .renderingMode(.template)
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 
                 Spacer()
@@ -58,7 +58,7 @@ struct MineRiftGameOptions: View {
                 
                 Image(selectedAvatarImageName ?? "circle")
                     .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                    .foregroundStyle(.colorSurfaceDark3)
+                    .foregroundStyle(Color.rdlGirdi)
                     .padding(.top, normalizeHeight(64))
             }
             
@@ -68,7 +68,7 @@ struct MineRiftGameOptions: View {
                 } label: {
                     Text("Solo")
                         .font(.inter(normalize(16), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 
                 Button {
@@ -76,7 +76,7 @@ struct MineRiftGameOptions: View {
                 } label: {
                     Text("Party")
                         .font(.inter(normalize(16), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 
                 Button {
@@ -84,7 +84,7 @@ struct MineRiftGameOptions: View {
                 } label: {
                     Text("Create")
                         .font(.inter(normalize(16), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 
                 Button {
@@ -92,7 +92,7 @@ struct MineRiftGameOptions: View {
                 } label: {
                     Text("Join")
                         .font(.inter(normalize(16), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
             .padding(.top, normalizeHeight(48))

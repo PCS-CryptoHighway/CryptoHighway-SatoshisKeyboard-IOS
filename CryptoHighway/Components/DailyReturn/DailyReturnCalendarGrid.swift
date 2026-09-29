@@ -74,7 +74,7 @@ private struct DayCell: View {
             } else {
                 Text("\(entry.day)")
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(isNext ? 1.0 : 0.55))
+                    .foregroundStyle(Color.rdlMetin.opacity(isNext ? 1.0 : 0.55))
             }
 
             if let item = entry.items.first {
@@ -82,7 +82,7 @@ private struct DayCell: View {
             } else {
                 Text("\(entry.gold)g")
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Color.brandGold.opacity(isNext ? 1.0 : 0.7))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(isNext ? 1.0 : 0.7))
             }
         }
         .frame(maxWidth: .infinity)

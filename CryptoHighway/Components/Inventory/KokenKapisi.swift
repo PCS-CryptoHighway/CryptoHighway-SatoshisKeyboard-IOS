@@ -364,24 +364,24 @@ struct KokenHucresi: View {
                     // 🔴 KANIT ALTINDIR. Kazanılmamış hücreler bandın nötr
                     // dilinde (beyaz %40) durur; bu hücre YALNIZ kazanılmış
                     // satırda doğduğu için altın burada meşrudur.
-                    .foregroundStyle(Color.brandGold.opacity(0.8))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
                     .tracking(1.5)
                 Spacer(minLength: 0)
                 if kapi.acikMi {
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(7), weight: .bold))
-                        .foregroundStyle(Color.brandGold.opacity(0.55))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.55))
                 }
             }
 
             Text(govde)
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(Color.rdlAltinMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
             Text(satir)
-                .foregroundStyle(.white.opacity(0.35))
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
@@ -395,7 +395,7 @@ struct KokenHucresi: View {
         .frame(minHeight: 44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorBackgroundDark.opacity(0.4))
+                .fill(Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
                         // Kanıt satırının çerçevesi de altındır (nötr hücre
@@ -429,5 +429,5 @@ struct KokenHucresi: View {
         KokenHucresi(acquisition: "UNKNOWN", sourceLabel: nil, kapiyiAc: { _ in })
     }
     .padding()
-    .background(Color.colorBackgroundDark)
+    .background(Color.rdlZemin)
 }

@@ -40,12 +40,10 @@
 # kayar ve kalemi yanlışlıkla "açık" gösterirdi.
 
 [LITERAL_TOPLAM]
-17
+6
 
 [LITERAL_TABAN]
-CryptoHighway/Components/LFAGame/DoctrineAtmosphere.swift · 6
 CryptoHighway/Components/MainTab/SideMenuView.swift · 6
-CryptoHighway/Model/ItemTier.swift · 5
 
 [KARMA_TOPLAM]
 0

@@ -12,7 +12,6 @@
 
 import Combine
 import Foundation
-import SwiftUI  // 13.2 hex göçü: `Color.<token>Hex` sabitleri için
 
 @MainActor
 final class LiveEventsViewModel: ObservableObject {
@@ -148,7 +147,7 @@ final class LiveEventDetailViewModel: ObservableObject {
                             "title": AppLocale.t("event.err.title"),
                             "message": AppLocale.t("event.err.body"),
                             "icon": "seal",
-                            "color": Color.statusRehberHex,
+                            "color": RenkHex.statusRehber,
                         ]
                     )
                 }

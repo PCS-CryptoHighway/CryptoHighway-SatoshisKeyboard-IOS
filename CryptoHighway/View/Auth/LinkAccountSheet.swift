@@ -89,14 +89,14 @@ struct LinkAccountSheet: View {
 
             Text(LocalizedStringKey("guest.link.title"))
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
                 .padding(.top, normalizeHeight(6))
                 .padding(.horizontal, normalizeWidth(24))
 
             Text(LocalizedStringKey("guest.link.subtitle"))
                 .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .padding(.top, normalizeHeight(8))
                 .padding(.horizontal, normalizeWidth(24))
@@ -109,13 +109,13 @@ struct LinkAccountSheet: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .padding(normalize(12))
-                        .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
-                        .foregroundStyle(.colorTextDark)
+                        .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
+                        .foregroundStyle(Color.rdlMetin)
 
                     SecureField("Password (min 8)", text: $password)
                         .padding(normalize(12))
-                        .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
-                        .foregroundStyle(.colorTextDark)
+                        .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
+                        .foregroundStyle(Color.rdlMetin)
                 }
                 .padding(.top, normalizeHeight(24))
                 .padding(.horizontal, normalizeWidth(20))
@@ -136,7 +136,7 @@ struct LinkAccountSheet: View {
             case .code:
                 Text(LocalizedStringKey("guest.link.codeHint"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(20))
                     .padding(.horizontal, normalizeWidth(24))
@@ -146,8 +146,8 @@ struct LinkAccountSheet: View {
                     .multilineTextAlignment(.center)
                     .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
                     .padding(normalize(12))
-                    .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
-                    .foregroundStyle(.colorTextDark)
+                    .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(64))
 
@@ -168,7 +168,7 @@ struct LinkAccountSheet: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.colorSurfaceDark)
+        .background(Color.rdlGirdi)
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(isWorking)

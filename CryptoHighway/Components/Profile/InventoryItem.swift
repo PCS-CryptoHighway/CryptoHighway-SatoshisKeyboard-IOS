@@ -22,16 +22,16 @@ struct InventoryItem: View {
             )
             .background(
                 RoundedRectangle(cornerRadius: normalize(4))
-                    .foregroundStyle(.colorSurfaceDark)
+                    .foregroundStyle(Color.rdlGirdi)
             )
 
             VStack(alignment: .leading) {
                 Text(title)
                     .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                 Text(description)
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             Spacer()
         }

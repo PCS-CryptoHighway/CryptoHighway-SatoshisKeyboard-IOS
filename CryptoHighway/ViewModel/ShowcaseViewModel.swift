@@ -5,7 +5,6 @@
 
 import Combine
 import Foundation
-import SwiftUI  // 13.2 hex göçü: Color.<token> sabitleri için
 
 final class ShowcaseViewModel: ObservableObject {
     @Published var showcaseItems: [ShowcaseItem] = []
@@ -84,7 +83,7 @@ final class ShowcaseViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Showcase Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": Color.hataMercanHex]
+                        userInfo: ["title": "Showcase Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
                     )
                 }
             } receiveValue: { [weak self] response in

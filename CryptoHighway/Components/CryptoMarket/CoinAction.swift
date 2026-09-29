@@ -15,7 +15,7 @@ struct CoinAction: View {
             HStack{
                 Text(text)
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.trailing, normalizeWidth(8))
                 
                 Text(pnl)
@@ -43,7 +43,7 @@ struct CoinAction: View {
                 Text(AppLocale.t("sim.badge"))
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
                     .tracking(0.5)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.leading, normalizeWidth(4))
                     .accessibilityLabel(AppLocale.t("a11y.simulated"))
             }
