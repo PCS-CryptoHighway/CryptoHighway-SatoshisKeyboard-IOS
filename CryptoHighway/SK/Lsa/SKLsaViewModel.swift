@@ -1,0 +1,420 @@
+//
+//  SKLsaViewModel.swift
+//  CryptoHighway · Satoshi's Keyboard · M4 · LSA odak seansının durumu (I5-b)
+//
+//  ═══ ÜÇ AN (prototip `FocusSession.tsx`) ══════════════════════════════════
+//  HAZIRLIK (coin · süre · bankrol · batarya · LOCK ON) → SEANS (halka saat,
+//  canlı fiyat, SESSION · FOCUS COMBO · POINTS, grafik, ↑ LONG · CLOSE ·
+//  ↓ SHORT, eşya güçleri, kapanış defteri) → SONUÇ (not, PnL, puan, gold,
+//  düşüş — SUNUCUNUN `result`ı). Açık seans varsa ekran doğrudan SEANS'ta
+//  açılır (`GET /sk/lfk/me` → `openFocus`).
+//
+//  ═══ PARA SUNUCUDA, KOMBO ÖNİZLEMEDE (M4 notu §4.6) ══════════════════════
+//  Pozisyon açılışı, kapanışı, ödemesi ve nakit sunucunun (`sk-terminal`
+//  maç dalı). Seans içindeki FOCUS COMBO ve POINTS, sunucunun kapanış
+//  karnelerinden (`pnlNetUsd`) SAF çekirdekle (`SKLfk.lsaKapanisi`) çizilen
+//  ÖNİZLEMEDİR — Server `focusResult` aynı kuralla seans sonunda defterden
+//  hesaplar ve sonuç kartı YALNIZ onu yazar.
+//
+//  ═══ SAAT ═════════════════════════════════════════════════════════════════
+//  Bitiş anı yerelde `remainingMs`ten kurulur (sunucu saatiyle cihaz saati
+//  farkı taşınmaz). Vade gelince seans REST'ten okunur (`GET` sunucuda
+//  bitirir); fiyat yoksa sunucu 60 s bekler — okuma o süre boyunca 2 s
+//  arayla tekrarlanır, sonra durur (WS `sk:lfk ended` gelirse hemen).
+//
+
+import Combine
+import Foundation
+import Observation
+import SwiftUI
+
+/// Seans içi kapanış defterinin bir satırı (prototip `focus.log`).
+struct SKLsaDefterSatiri: Identifiable, Equatable {
+    let id: String
+    let long: Bool
+    let pnlNet: Double
+    let kazanc: Bool
+    let kombo: Int
+    let puan: Int
+    let korundu: Bool
+}
+
+/// Grafiğin üstündeki kısa afiş (prototip `banner`, 1,8 s).
+struct SKLsaAfis: Equatable {
+    let id: Int
+    let metin: String
+    let renk: Color
+}
+
+enum SKLsaEylem: Equatable { case long, short, kapat }
+
+@MainActor
+@Observable
+final class SKLsaViewModel {
+    static let ortak = SKLsaViewModel()
+
+    /// Afişin ekranda kalma süresi (prototip 1 800 ms).
+    static let afisSuresi: Double = 1.8
+    /// Vade sonrası okuma aralığı ve tavanı (Server `FOCUS_OFFLINE_VOID_MS` 60 s + pay).
+    static let vadeOkumaAraligi: Double = 2
+    static let vadeOkumaTavani = 40
+
+    private(set) var baglanti: SKM3ServisHali = .bilinmiyor
+    /// 404 — modül bu sunucuda açık değil (bayrak kapalı).
+    private(set) var kapali = false
+    private(set) var pazarlar: [SKPazarDTO] = []
+    private(set) var esyalar: [SKLsaEsyaDTO] = []
+    var coin = "BTC"
+    var sureS = SKLsaService.sureler[1]
+
+    /// Açık seans (SEANS anı).
+    private(set) var seans: SKLsaSeansDTO?
+    /// Seansın yerel bitiş anı.
+    private(set) var bitis: Date?
+    private(set) var pozisyon: SKPozisyonDTO?
+    private(set) var defter: [SKLsaDefterSatiri] = []
+    private(set) var kombo = 0
+    private(set) var puan = 0
+    /// Vade geçti, sunucunun sonucu bekleniyor.
+    private(set) var kapaniyor = false
+    /// Biten seans (SONUÇ anı) — sunucunun `result`ı.
+    private(set) var sonuc: SKLsaSeansDTO?
+    private(set) var mesgul = false
+    private(set) var uyari: SKLsaHatasi?
+    private(set) var afis: SKLsaAfis?
+    /// Parçacık/afiş için eylem satırının ekrandaki yeri (global).
+    var eylemAlani: CGRect = .zero
+
+    @ObservationIgnored private let servis = SKLsaService.ortak
+    @ObservationIgnored private var abonelikler = Set<AnyCancellable>()
+    @ObservationIgnored private var acik = false
+    @ObservationIgnored private var afisSayaci = 0
+    @ObservationIgnored private var vadeIsi: Task<Void, Never>?
+    /// Önizleme bakiyesi (Server `focusResult` `balance`: stake + Σ pnlNet).
+    @ObservationIgnored private var onizlemeBakiye: Double = SKLsaSabitleri.stake
+    private var sansli = false
+    @ObservationIgnored private var kalpAtisi = -1
+
+    private init() {}
+
+    // ── Yaşam döngüsü ─────────────────────────────────────────────────────
+
+    func ac() {
+        guard !acik else { return }
+        acik = true
+        let merkez = RealTimeCenter.shared
+        merkez.subscribeSk()
+        merkez.skUpdates
+            .filter { $0.tur == "sk:lfk" }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] kare in
+                MainActor.assumeIsolated { self?.kareGeldi(kare) }
+            }
+            .store(in: &abonelikler)
+        merkez.service.skPositionClosedUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] veri in
+                MainActor.assumeIsolated { self?.wsKapanis(veri) }
+            }
+            .store(in: &abonelikler)
+        Task { await yenile() }
+    }
+
+    func kapat() {
+        guard acik else { return }
+        acik = false
+        abonelikler.removeAll()
+        RealTimeCenter.shared.unsubscribeSk()
+    }
+
+    /// Tam okuma: takılı eşyalar + açık seans + coin listesi.
+    func yenile() async {
+        guard servis.istenebilir else {
+            baglanti = .offline
+            return
+        }
+        do {
+            let ben = try await servis.ben()
+            esyalar = ben.loadout
+            kapali = false
+            baglanti = .hazir
+            if let s = ben.openFocus, s.acik {
+                seansiKur(s, yeni: seans?.sessionId != s.sessionId)
+            }
+        } catch {
+            let h = SKLsaHatasi.sinifla(error)
+            kapali = h == .modulKapali
+            baglanti = .offline
+            return
+        }
+        // Coin listesi terminalin kendi ucundan; düşerse sunucunun dört piyasası
+        // (`odakBaslatSchema` enum'u) yerine boş liste değil, eldeki liste kalır.
+        if let p = try? await servis.pazarlar(), !p.isEmpty { pazarlar = p }
+    }
+
+    // ── HAZIRLIK ──────────────────────────────────────────────────────────
+
+    func baslat() {
+        guard seans == nil, !mesgul else { return }
+        mesgul = true
+        uyari = nil
+        let secilen = coin
+        Task {
+            defer { mesgul = false }
+            do {
+                let s = try await servis.baslat(sureS: sureS, pazar: secilen, anahtar: UUID().uuidString)
+                sonuc = nil
+                seansiKur(s, yeni: true)
+                SKSesCalar.ortak.cal(.wake, kazanc: 0.6)
+                soyle(SKLsaMetin.f("lsa.banner.locked", secilen), renk: .rdlVurgu)
+            } catch {
+                SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
+                hataya(SKLsaHatasi.sinifla(error))
+            }
+        }
+    }
+
+    private func seansiKur(_ s: SKLsaSeansDTO, yeni: Bool) {
+        seans = s
+        bitis = Date().addingTimeInterval(s.remainingMs / 1_000)
+        if !s.loadout.isEmpty || esyalar.isEmpty { esyalar = s.loadout }
+        coin = s.market
+        if yeni {
+            pozisyon = nil
+            defter = []
+            kombo = 0
+            puan = 0
+            onizlemeBakiye = SKLsaSabitleri.stake
+            kalpAtisi = -1
+        }
+        // Yeniden açılışta: Lucky Strike ateşlendiyse ve defter boşsa kurulu sayılır.
+        if yeni || defter.isEmpty {
+            sansli = s.powers.contains { g in s.loadout.contains { $0.id == g.itemId && $0.active.id == "lucky-strike" } }
+        }
+        kapaniyor = false
+        vadeyiKur()
+    }
+
+    // ── SEANS ─────────────────────────────────────────────────────────────
+
+    /// Basış = aksiyon (M1-D §2.6). Açık pozisyon varsa ÖNCE kapanır (prototip
+    /// `focusTrade`: yön değişimi ve aynı yöne ikinci basış kapanışla başlar).
+    func eylem(_ e: SKLsaEylem) {
+        guard let s = seans, !mesgul else { return }
+        guard let bitis, bitis > Date() else {
+            soyle(SKLsaMetin.t("lsa.banner.timeUp"), renk: .rdlZarar)
+            return
+        }
+        if e == .kapat && pozisyon == nil { return }
+        mesgul = true
+        uyari = nil
+        Task {
+            defer { mesgul = false }
+            do {
+                if let p = pozisyon {
+                    let k = try await servis.kapat(p.id)
+                    kapandi(k, pozisyonId: p.id)
+                    if let taze = try? await servis.seans(s.sessionId), taze.acik { seans = taze }
+                }
+                guard e != .kapat, let guncel = seans else { return }
+                let nakit = (guncel.bankrollP1x / 100).rounded(.down)
+                guard nakit >= 1 else { return }
+                let p = try await servis.ac(seans: guncel.sessionId, pazar: guncel.market,
+                                            taraf: e == .long ? "long" : "short", teminat: nakit)
+                pozisyon = p
+                SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
+                if let taze = try? await servis.seans(guncel.sessionId), taze.acik { seans = taze }
+            } catch {
+                let h = SKLsaHatasi.sinifla(error)
+                if h == .durumDegisti { pozisyon = nil }
+                if h == .seansBitti { soyle(SKLsaMetin.t("lsa.banner.timeUp"), renk: .rdlZarar) }
+                SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
+                hataya(h)
+            }
+        }
+    }
+
+    /// Kapanış karnesi → önizleme kombo/puan + defter satırı + afiş + ses.
+    private func kapandi(_ k: SKKapaliIslemDTO, pozisyonId: String) {
+        guard pozisyon?.id == pozisyonId else { return }
+        pozisyon = nil
+        let etki = SKLfk.donanimEtkileri(esyalar.compactMap(\.cekirdek))
+        let an = SKM3Istemci.an(k.closedAt) ?? Date()
+        let c = SKLfk.lsaKapanisi(kombo: kombo, pnlNet: k.pnlNetUsd, oncekiBakiye: onizlemeBakiye,
+                                  kayipKorumaYuzde: etki.kayipKorumaYuzde, kilitli: kilitliMi(an),
+                                  puanYuzde: etki.puanYuzde)
+        onizlemeBakiye += k.pnlNetUsd
+        kombo = c.komboSonra
+        puan += c.puan
+        defter.insert(SKLsaDefterSatiri(id: k.id, long: k.side == "long", pnlNet: k.pnlNetUsd, kazanc: c.kazanc,
+                                        kombo: c.komboSonra, puan: c.puan, korundu: !c.kazanc && !c.kirildi),
+                      at: 0)
+        if defter.count > 30 { defter.removeLast(defter.count - 30) }
+        let nokta = CGPoint(x: eylemAlani.midX, y: eylemAlani.midY)
+        if c.kazanc {
+            SKSesCalar.ortak.cal(.zap, kazanc: 0.5, perde: 1 + Double(min(c.komboSonra, 10)) / 20)
+            SKParcacikHavuzu.ortak.yay(.spark, nokta: nokta, sayi: 16 + c.komboSonra * 4, guc: 1)
+            soyle(SKLsaMetin.f("lsa.banner.win", SKLsaMetin.tam(c.puan), c.komboSonra), renk: .rdlVurgu)
+            if c.komboSonra >= 2 { sansli = false }
+        } else if c.kirildi {
+            SKSesCalar.ortak.cal(.hiss, kazanc: 0.45)
+            SKParcacikHavuzu.ortak.yay(.steam, nokta: nokta, sayi: 16, guc: 1)
+            soyle(SKLsaMetin.f("lsa.banner.broken", SKSanalDolar.isaretli(k.pnlNetUsd)), renk: .rdlZarar)
+        } else {
+            SKSesCalar.ortak.cal(.stamp, kazanc: 0.5)
+            soyle(SKLsaMetin.f("lsa.banner.kept", SKSanalDolar.isaretli(k.pnlNetUsd)), renk: .rdlVeri)
+        }
+    }
+
+    /// Lock-on güç anından itibaren süresi kadar (Server `focusResult`).
+    private func kilitliMi(_ an: Date) -> Bool {
+        guard let s = seans else { return false }
+        return s.powers.contains { g in
+            guard let e = s.loadout.first(where: { $0.id == g.itemId }), e.active.id == "lock-on" else { return false }
+            let bas = g.at / 1_000
+            return an.timeIntervalSince1970 >= bas && an.timeIntervalSince1970 < bas + e.active.durationMs / 1_000
+        }
+    }
+
+    /// Lock-on şu an açık mı (rozet).
+    func kilitAcik(_ simdi: Date) -> Bool { kilitliMi(simdi) }
+
+    /// Lucky Strike kurulu mu (bir sonraki düşüş zarı; ×2+ kazançta harcanır — Server `focusResult`).
+    var sansKurulu: Bool { sansli }
+
+    /// Bir sonraki kazançlı kapanışın düşüş şansı (prototip `nextChance`, ×2'den).
+    var siradakiDususSansi: Double {
+        let etki = SKLfk.donanimEtkileri(esyalar.compactMap(\.cekirdek))
+        let k = SKLfk.odakDusmeKombosu(max(2, kombo + 1))
+        return SKLfk.dusmeSansi(kombo: Double(k), bonusYuzde: etki.dusmeYuzde + (sansKurulu ? 100 : 0))
+    }
+
+    func gucKullan(_ esya: SKLsaEsyaDTO) {
+        guard let s = seans, !mesgul else { return }
+        guard esya.odakGucu else {
+            soyle(SKLsaMetin.f("lsa.banner.reflexOnly", SKLsaMetin.gucAdi(esya).uppercased()), renk: .rdlAmber)
+            return
+        }
+        guard !s.powers.contains(where: { $0.itemId == esya.id }) else { return }
+        mesgul = true
+        Task {
+            defer { mesgul = false }
+            do {
+                seans = try await servis.guc(s.sessionId, esya: esya.id)
+                if esya.active.id == "lucky-strike" { sansli = true }
+                SKSesCalar.ortak.cal(.whoosh, kazanc: 0.55)
+                soyle(SKLsaMetin.gucAdi(esya).uppercased(), renk: .rdlVeri)
+            } catch {
+                hataya(SKLsaHatasi.sinifla(error))
+            }
+        }
+    }
+
+    /// Son 10 saniyenin kalp atışı (prototip `heartbeat`, hızlanarak).
+    func saniye(_ kalan: Int) {
+        guard seans != nil, kalan <= 10, kalan > 0, kalan != kalpAtisi else { return }
+        kalpAtisi = kalan
+        SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.5, perde: 1 + Double(10 - kalan) * 0.03)
+    }
+
+    // ── Vade · sonuç ─────────────────────────────────────────────────────
+
+    private func vadeyiKur() {
+        vadeIsi?.cancel()
+        guard let s = seans, let bitis else { return }
+        let id = s.sessionId
+        vadeIsi = Task { [weak self] in
+            let bekle = max(0, bitis.timeIntervalSinceNow) + 0.5
+            try? await Task.sleep(for: .seconds(bekle))
+            guard !Task.isCancelled else { return }
+            self?.kapaniyor = true
+            for _ in 0..<Self.vadeOkumaTavani {
+                guard !Task.isCancelled, let self else { return }
+                if await self.sonucuOku(id) { return }
+                try? await Task.sleep(for: .seconds(Self.vadeOkumaAraligi))
+            }
+        }
+    }
+
+    /// Seansı okur; bittiyse SONUÇ'a geçer. Dönüş: bitti mi.
+    @discardableResult
+    private func sonucuOku(_ id: String) async -> Bool {
+        do {
+            let s = try await servis.seans(id)
+            guard !s.acik else {
+                if seans?.sessionId == id { seans = s }
+                return false
+            }
+            bitir(s)
+            return true
+        } catch {
+            hataya(SKLsaHatasi.sinifla(error))
+            return false
+        }
+    }
+
+    private func bitir(_ s: SKLsaSeansDTO) {
+        guard seans?.sessionId == s.sessionId else { return }
+        vadeIsi?.cancel()
+        seans = nil
+        bitis = nil
+        pozisyon = nil
+        kapaniyor = false
+        sonuc = s
+        if let r = s.result, r.grade == "S" || r.grade == "A", r.voidReason == nil {
+            SKSesCalar.ortak.cal(.chime, kazanc: 0.8)
+            SKParcacikHavuzu.ortak.yay(.keycap, nokta: CGPoint(x: eylemAlani.midX, y: eylemAlani.midY), sayi: 60, guc: 1.3)
+        } else {
+            SKSesCalar.ortak.cal(.thock, kazanc: 0.6)
+        }
+    }
+
+    func sonucuKapat() { sonuc = nil }
+
+    // ── Yayın ─────────────────────────────────────────────────────────────
+
+    /// `sk:lfk {matchId, kind: ended}` — kare bildirimdir; seans REST'ten okunur.
+    private func kareGeldi(_ kare: SKYayinKaresi) {
+        guard acik, let s = seans, kare.metin("matchId") == s.sessionId, kare.metin("kind") == "ended" else { return }
+        Task { await sonucuOku(s.sessionId) }
+    }
+
+    /// Gözcü (TP/SL/likidasyon) açık seans pozisyonunu kapattıysa: aynı karne yolu.
+    private func wsKapanis(_ veri: Data) {
+        guard let p = pozisyon, let k = try? JSONDecoder().decode(SKKapaliIslemDTO.self, from: veri), k.id == p.id else { return }
+        kapandi(k, pozisyonId: p.id)
+        guard let s = seans else { return }
+        Task { if let taze = try? await servis.seans(s.sessionId), taze.acik { seans = taze } }
+    }
+
+    // ── Yardımcılar ──────────────────────────────────────────────────────
+
+    private func hataya(_ h: SKLsaHatasi) {
+        if h.baglantiHatasi {
+            kapali = h == .modulKapali
+            baglanti = .offline
+            uyari = nil
+        } else {
+            uyari = h
+        }
+    }
+
+    private func soyle(_ metin: String, renk: Color) {
+        afisSayaci += 1
+        let id = afisSayaci
+        afis = SKLsaAfis(id: id, metin: metin, renk: renk)
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.afisSuresi))
+            if self?.afis?.id == id { self?.afis = nil }
+        }
+    }
+
+    /// Seansın canlı öz sermayesi: maç nakdi + açık pozisyonun kapanış değeri
+    /// (`ozSermaye` önizleme, `SKPerpsKotasyon`). Fiyat yoksa nakit + teminat.
+    func ozSermaye(isaret: SKPozisyonIsareti?) -> Double? {
+        guard let s = seans else { return nil }
+        let nakit = s.bankrollP1x / 100
+        guard let p = pozisyon else { return nakit }
+        return nakit + (isaret?.ozSermaye ?? p.collateralUsd)
+    }
+}
