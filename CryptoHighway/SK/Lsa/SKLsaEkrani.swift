@@ -33,13 +33,13 @@ struct SKLsaEkrani: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 switch vm.baglanti {
                 case .hazir:
                     if vm.seans != nil {
                         SKLsaSeansKarti(vm: vm)
                     } else {
+                        if let k = vm.kurul { SKLsaKurulKarti(kurul: k) }
                         SKLsaHazirlikKarti(vm: vm)
                     }
                 case .offline, .bilinmiyor:
@@ -47,15 +47,42 @@ struct SKLsaEkrani: View {
                         SKYuzeyDurumu(metin: vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
                     }
                 }
-            }
-            .padding(normalize(12))
-            .padding(.bottom, AltSeritAcikligi.pay)
         }
-        .skM3KokZemini()
+        .padding(normalize(12))
+        .padding(.bottom, AltSeritAcikligi.pay)
         .onAppear { vm.ac() }
         .onDisappear { vm.kapat() }
         .onChange(of: scenePhase) { _, yeni in
             if yeni == .active { Task { await vm.yenile() } }
+        }
+    }
+}
+
+// MARK: - BUGÜNÜN KURULU (M0 `lsa` karesinin ilk kartı; prototip `Lfa.tsx` board kartı)
+
+/// Gerçek satırlar (bot yok, §9 D10): sıradaysan `#n of N`, değilsen "not
+/// ranked yet"; lider ve kesime kalan süre. Kimse oynamadıysa N = 0, lider "—".
+private struct SKLsaKurulKarti: View {
+    let kurul: SKLsaKurulDTO
+
+    var body: some View {
+        SKYuzeyKarti(baslik: SKLsaMetin.t("lsa.board.title"), bilgi: "lfa.board") {
+            let enIyi = SKLsaMetin.tam(kurul.you?.score ?? 0)
+            let toplam = SKLsaMetin.tam(kurul.total)
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                Text(kurul.you.map { SKLsaMetin.f("lsa.board.rank", SKLsaMetin.tam($0.rank), toplam, enIyi) }
+                     ?? SKLsaMetin.f("lsa.board.unranked", toplam, enIyi))
+                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
+                TimelineView(.periodic(from: .now, by: 1)) { b in
+                    let kesim = SKM3Istemci.an(kurul.windowStart).map {
+                        Date(timeIntervalSince1970: Double(SKKesimTakvimi.sonrakiKesim(
+                            pencereBasi: Int($0.timeIntervalSince1970 * 1000))) / 1000)
+                    }
+                    Text(SKLsaMetin.f("lsa.board.leader", kurul.rows.first.map { SKLsaMetin.tam($0.score) } ?? "—",
+                                      SKM3Bicim.kalan(kesim, simdi: b.date)))
+                        .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                }
+            }
         }
     }
 }
@@ -77,10 +104,10 @@ private struct SKLsaHazirlikKarti: View {
 
     var body: some View {
         SKYuzeyKarti(baslik: SKLsaMetin.t("lsa.title"), bilgi: "lfa.focus") {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 if let s = vm.sonuc { SKLsaSonucKarti(seans: s) }
 
-                Text(SKLsaMetin.t("lsa.coin")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
+                Text(SKLsaMetin.t("lsa.coin")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: normalizeWidth(6)), GridItem(.flexible())],
                           spacing: normalizeHeight(6)) {
                     ForEach(coinler, id: \.id) { c in
@@ -88,7 +115,7 @@ private struct SKLsaHazirlikKarti: View {
                     }
                 }
 
-                Text(SKLsaMetin.t("lsa.length")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
+                Text(SKLsaMetin.t("lsa.length")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 HStack(spacing: normalizeWidth(6)) {
                     ForEach(SKLsaService.sureler, id: \.self) { s in
                         SKLsaSureTusu(metin: SKLsaMetin.f("lsa.minutes", s / 60), secili: vm.sureS == s) { vm.sureS = s }
@@ -172,7 +199,7 @@ private struct SKLsaSureTusu: View {
                 .skTekSatir()
                 .frame(maxWidth: .infinity)
                 .rdlTusIcBoslugu(.dugme, 6)
-                .padding(.vertical, normalizeHeight(7))
+                .padding(.vertical, normalizeHeight(8))
                 .background(secili ? Color.rdlVurgu : Color.clear,
                             in: RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi))
                 .overlay(RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
@@ -195,32 +222,34 @@ private struct SKLsaSonucKarti: View {
             if r.voidReason != nil {
                 SKYuzeyDurumu(metin: SKLsaMetin.t("lsa.result.void"), renk: .rdlAmber)
             } else {
-                HStack(alignment: .center, spacing: normalizeWidth(14)) {
+                HStack(alignment: .center, spacing: normalizeWidth(12)) {
                     Text(verbatim: r.grade)
                         .rdlYazi(.ekranDegeri)
                         .foregroundStyle(Color.rdlVurgu)
                         .skTekSatir()
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                        Text(SKLsaMetin.f("lsa.result.over", seans.market))
-                            .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        HStack(spacing: normalizeWidth(4)) {
+                            Text(SKLsaMetin.f("lsa.result.over", seans.market))
+                                .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            SKBilgiDugmesi(kimlik: "lfa.grade")
+                        }
                         let pnl = r.equityEndP1x / 100 - seans.stakeP1x / 100
                         Text(verbatim: SKSanalDolar.isaretli(pnl) + " (" + SKSanalDolar.yuzde(r.pnlPct) + ")")
                             .rdlYazi(.buyukDeger).monospacedDigit()
                             .foregroundStyle(pnl >= 0 ? Color.rdlVeri : Color.rdlZarar)
                             .skTekSatir()
-                        HStack(spacing: normalizeWidth(4)) {
-                            Text(SKLsaMetin.f("lsa.result.line", SKLsaMetin.tam(r.points), r.trades, r.wins, r.maxCombo))
-                                .rdlYazi(.satirMetni).monospacedDigit()
-                                .foregroundStyle(Color.rdlMetin)
-                            SKBilgiDugmesi(kimlik: "lfa.grade")
-                        }
+                        Text(SKLsaMetin.f("lsa.result.line", SKLsaMetin.tam(r.points), r.trades, r.wins, r.maxCombo))
+                            .rdlYazi(.satirMetni).monospacedDigit()
+                            .foregroundStyle(Color.rdlMetin)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(verbatim: altinSatiri(r))
                             .rdlYazi(.satirMetni).monospacedDigit()
                             .foregroundStyle(Color.rdlVurgu)
                             .skTekSatir()
                     }
                 }
-                .padding(normalize(10))
+                .padding(normalize(8))
                 .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlVurgu.opacity(0.5), lineWidth: 1))
             }
         }
@@ -248,7 +277,7 @@ private struct SKLsaSeansKarti: View {
                 let isaret = fiyat.flatMap { f in
                     vm.pozisyon.map { SKPerpsKotasyon.isaretle(Self.cekirdek($0), fiyat: f, simdiMs: simdi.timeIntervalSince1970 * 1000) }
                 }
-                VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     ust(s, pazar: pazar, d: d, fiyat: fiyat, isaret: isaret, simdi: simdi)
                     grafik(s)
                     eylemler(d)
@@ -286,7 +315,7 @@ private struct SKLsaSeansKarti: View {
         let kalan = max(0, (vm.bitis ?? simdi).timeIntervalSince(simdi))
         let ozSermaye = vm.ozSermaye(isaret: isaret)
         let seansPnl = ozSermaye.map { $0 - s.stakeP1x / 100 }
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(12)) {
                 ZStack {
                     Circle().stroke(Color.rdlCizgi, lineWidth: normalize(4))
@@ -303,7 +332,7 @@ private struct SKLsaSeansKarti: View {
                 .onChange(of: Int(kalan.rounded(.up))) { _, sn in vm.saniye(sn) }
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     HStack(spacing: normalizeWidth(6)) {
-                        Text(SKLsaMetin.f("lsa.lockedOn", (pazar?.name ?? s.market).uppercased()))
+                        Text(SKLsaMetin.f("lsa.lockedOn", pazar?.name ?? s.market))
                             .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                         SKCanliRozeti(durum: d)
                     }
@@ -329,13 +358,15 @@ private struct SKLsaSeansKarti: View {
         }
     }
 
+    /// Üç sütun aynı hizada: etiket satırı ⓘ taşımaz (dar sütunda etiketi
+    /// kırpıyordu, ⓘ'siz sütun yukarı kayıyordu); ⓘ değerin yanında.
     private func sutun(_ etiket: String, bilgi: String?, deger: String, renk: Color, alt: String) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            HStack(spacing: normalizeWidth(3)) {
-                Text(verbatim: etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+            Text(verbatim: etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+            HStack(spacing: normalizeWidth(4)) {
+                Text(verbatim: deger).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(renk).skTekSatir()
                 if let bilgi { SKBilgiDugmesi(kimlik: bilgi) }
             }
-            Text(verbatim: deger).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(renk).skTekSatir()
             Text(verbatim: alt).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -355,14 +386,14 @@ private struct SKLsaSeansKarti: View {
                     Text(verbatim: a.metin)
                         .rdlYazi(.tus)
                         .foregroundStyle(a.renk)
-                        .multilineTextAlignment(.center)
+                        .skTekSatir()
                         .padding(.top, normalizeHeight(8))
                         .id(a.id)
                         .transition(.scale(scale: 1.25).combined(with: .opacity))
                         .allowsHitTesting(false)
                 }
             }
-            .animation(RDLMotion.state, value: vm.afis)
+            .animation(RDLMotion.honest(RDLMotion.state), value: vm.afis)
     }
 
     // ── ↑ LONG · CLOSE · ↓ SHORT ─────────────────────────────────────────
@@ -445,9 +476,10 @@ private struct SKLsaGucler: View {
         let kullanilir = (esya?.odakGucu ?? false) && !harcandi
         return Button {
             guard let esya else { return }
+            hapticFeedback(style: .light)
             vm.gucKullan(esya)
         } label: {
-            VStack(alignment: .leading, spacing: normalizeHeight(1)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(verbatim: "\(yuva + 1) · " + (esya.map(SKLsaMetin.gucAdi) ?? SKLsaMetin.t("lsa.power.empty")))
                     .rdlYazi(.dugme).foregroundStyle(Color.rdlVurgu).skTekSatir()
                 Text(verbatim: esya.map { $0.odakGucu ? SKLsaMetin.esyaAdi($0) : SKLsaMetin.t("lsa.power.reflexOnly") } ?? "—")
@@ -455,7 +487,7 @@ private struct SKLsaGucler: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .rdlTusIcBoslugu(.dugme, 6)
-            .padding(.vertical, normalizeHeight(5))
+            .padding(.vertical, normalizeHeight(6))
             .overlay(RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
                 .stroke(kullanilir ? Color.rdlVurgu.opacity(0.6) : Color.rdlCizgi, lineWidth: 1))
             .opacity(kullanilir ? 1 : 0.45)
@@ -474,8 +506,7 @@ private struct SKLsaDefter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             if defter.isEmpty {
-                Text(SKLsaMetin.t("lsa.log.empty"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+                emptyState
             } else {
                 ForEach(defter) { l in
                     HStack(spacing: normalizeWidth(6)) {
@@ -489,6 +520,12 @@ private struct SKLsaDefter: View {
                 }
             }
         }
+    }
+
+    /// Boş defter: kuralın kendisi (prototip `focus.log.length === 0`).
+    private var emptyState: some View {
+        Text(SKLsaMetin.t("lsa.log.empty"))
+            .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
     }
 
     private func sol(_ l: SKLsaDefterSatiri) -> String {

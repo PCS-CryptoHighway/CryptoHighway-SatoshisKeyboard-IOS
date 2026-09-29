@@ -104,6 +104,10 @@ enum SKLfkMetin {
         "lsa.error.account": "Create the account before playing",
         "lsa.error.closed": "NOT OPEN ON THIS SERVER",
         "lsa.error.network": "The server did not answer · nothing changed",
+        "lsa.board.title": "TODAY'S LFK BOARD",
+        "lsa.board.rank": "#%1$@ of %2$@ · best %3$@",
+        "lsa.board.unranked": "not ranked yet of %1$@ · best %2$@",
+        "lsa.board.leader": "leader %1$@ · cutoff in %2$@",
     ]
 
     static func t(_ key: String) -> String { SKM4Metin.coz(key, tablo: tablo, yedek: enYedek) }

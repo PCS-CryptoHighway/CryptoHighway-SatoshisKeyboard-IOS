@@ -12,6 +12,9 @@ import SwiftUI
 
 struct SKLsaKoku: View {
     var body: some View {
-        SKLsaEkrani()
+        ScrollView {
+            SKLsaEkrani()
+        }
+        .skM3KokZemini()
     }
 }

@@ -64,6 +64,7 @@ final class SKLsaViewModel {
     private(set) var kapali = false
     private(set) var pazarlar: [SKPazarDTO] = []
     private(set) var esyalar: [SKLsaEsyaDTO] = []
+    private(set) var kurul: SKLsaKurulDTO?
     var coin = "BTC"
     var sureS = SKLsaService.sureler[1]
 
@@ -136,6 +137,7 @@ final class SKLsaViewModel {
         do {
             let ben = try await servis.ben()
             esyalar = ben.loadout
+            kurul = ben.board
             kapali = false
             baglanti = .hazir
             if let s = ben.openFocus, s.acik {
@@ -150,6 +152,9 @@ final class SKLsaViewModel {
         // Coin listesi terminalin kendi ucundan; düşerse sunucunun dört piyasası
         // (`odakBaslatSchema` enum'u) yerine boş liste değil, eldeki liste kalır.
         if let p = try? await servis.pazarlar(), !p.isEmpty { pazarlar = p }
+        #if DEBUG
+        probuKur()
+        #endif
     }
 
     // ── HAZIRLIK ──────────────────────────────────────────────────────────
@@ -169,7 +174,8 @@ final class SKLsaViewModel {
                 soyle(SKLsaMetin.f("lsa.banner.locked", secilen), renk: .rdlVurgu)
             } catch {
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
-                hataya(SKLsaHatasi.sinifla(error))
+                uyari = SKLsaHatasi.sinifla(error)
+                baglantiyiDenetle()
             }
         }
     }
@@ -229,7 +235,8 @@ final class SKLsaViewModel {
                 if h == .durumDegisti { pozisyon = nil }
                 if h == .seansBitti { soyle(SKLsaMetin.t("lsa.banner.timeUp"), renk: .rdlZarar) }
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
-                hataya(h)
+                uyari = h
+                baglantiyiDenetle()
             }
         }
     }
@@ -292,7 +299,7 @@ final class SKLsaViewModel {
     func gucKullan(_ esya: SKLsaEsyaDTO) {
         guard let s = seans, !mesgul else { return }
         guard esya.odakGucu else {
-            soyle(SKLsaMetin.f("lsa.banner.reflexOnly", SKLsaMetin.gucAdi(esya).uppercased()), renk: .rdlAmber)
+            soyle(SKLsaMetin.f("lsa.banner.reflexOnly", SKLsaMetin.gucAdi(esya)), renk: .rdlAmber)
             return
         }
         guard !s.powers.contains(where: { $0.itemId == esya.id }) else { return }
@@ -303,9 +310,10 @@ final class SKLsaViewModel {
                 seans = try await servis.guc(s.sessionId, esya: esya.id)
                 if esya.active.id == "lucky-strike" { sansli = true }
                 SKSesCalar.ortak.cal(.whoosh, kazanc: 0.55)
-                soyle(SKLsaMetin.gucAdi(esya).uppercased(), renk: .rdlVeri)
+                soyle(SKLsaMetin.gucAdi(esya), renk: .rdlVeri)
             } catch {
-                hataya(SKLsaHatasi.sinifla(error))
+                uyari = SKLsaHatasi.sinifla(error)
+                baglantiyiDenetle()
             }
         }
     }
@@ -341,6 +349,9 @@ final class SKLsaViewModel {
     private func sonucuOku(_ id: String) async -> Bool {
         do {
             let s = try await servis.seans(id)
+            // Sunucu cevap verdi: araya giren bir ağ düşüşü OFFLINE'ı kalıcı bırakmaz.
+            baglanti = .hazir
+            kapali = false
             guard !s.acik else {
                 if seans?.sessionId == id { seans = s }
                 return false
@@ -348,7 +359,8 @@ final class SKLsaViewModel {
             bitir(s)
             return true
         } catch {
-            hataya(SKLsaHatasi.sinifla(error))
+            uyari = SKLsaHatasi.sinifla(error)
+            baglantiyiDenetle()
             return false
         }
     }
@@ -361,6 +373,7 @@ final class SKLsaViewModel {
         pozisyon = nil
         kapaniyor = false
         sonuc = s
+        Task { await yenile() }   // kurul bu seansla değişti
         if let r = s.result, r.grade == "S" || r.grade == "A", r.voidReason == nil {
             SKSesCalar.ortak.cal(.chime, kazanc: 0.8)
             SKParcacikHavuzu.ortak.yay(.keycap, nokta: CGPoint(x: eylemAlani.midX, y: eylemAlani.midY), sayi: 60, guc: 1.3)
@@ -389,14 +402,13 @@ final class SKLsaViewModel {
 
     // ── Yardımcılar ──────────────────────────────────────────────────────
 
-    private func hataya(_ h: SKLsaHatasi) {
-        if h.baglantiHatasi {
-            kapali = h == .modulKapali
-            baglanti = .offline
-            uyari = nil
-        } else {
-            uyari = h
-        }
+    /// Uyarı bir BAĞLANTI hatasıysa (adres · oturum · bayrak · ağ) tek satır
+    /// değil kökün hâlidir: ekran OFFLINE / "bu sunucuda açık değil" yazar.
+    private func baglantiyiDenetle() {
+        guard let h = uyari, h.baglantiHatasi else { return }
+        kapali = h == .modulKapali
+        baglanti = .offline
+        uyari = nil
     }
 
     private func soyle(_ metin: String, renk: Color) {
@@ -408,6 +420,37 @@ final class SKLsaViewModel {
             if self?.afis?.id == id { self?.afis = nil }
         }
     }
+
+    // MARK: - 🔴 SEANS ARGÜMANI (DEBUG-ONLY) — `-sk_lsa_probe oto`
+    //
+    // Uçtan uca 60 s seansın kanıtı art arda BASIŞLAR ister; bu Mac'te
+    // simülatör panelinin dokunuş izni yok ve `xcrun simctl` dokunamaz
+    // (emsal `-sk_tekrar_probe`, `-sk_cift_probe`). Argüman oyuncunun
+    // basışının koştuğu kodun TA KENDİSİNİ çağırır — `baslat()` · `eylem(_:)`
+    // — sunucuya gerçek istek, gerçek fiyat, gerçek sonuç; sahte veri YOK.
+    // Takvim (seans başından): +6 s ↑ LONG · +24 s CLOSE · +30 s ↓ SHORT;
+    // SHORT açık kalır, vadede sunucu kapatır. Başlangıç, hazırlık karesi
+    // için 8 s bekler. ⚠ RELEASE'te bu kod DERLENMEZ.
+    #if DEBUG
+    @ObservationIgnored private var probeKuruldu = false
+
+    func probuKur() {
+        let a = ProcessInfo.processInfo.arguments
+        guard !probeKuruldu, let ix = a.firstIndex(of: "-sk_lsa_probe"), ix + 1 < a.count, a[ix + 1] == "oto" else { return }
+        probeKuruldu = true
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(8))
+            guard let self, self.baglanti == .hazir, self.seans == nil else { return }
+            self.coin = "BTC"
+            self.sureS = SKLsaService.sureler[0]
+            self.baslat()
+            for (an, e) in [(6.0, SKLsaEylem.long), (18, .kapat), (6, .short)] {
+                try? await Task.sleep(for: .seconds(an))
+                self.eylem(e)
+            }
+        }
+    }
+    #endif
 
     /// Seansın canlı öz sermayesi: maç nakdi + açık pozisyonun kapanış değeri
     /// (`ozSermaye` önizleme, `SKPerpsKotasyon`). Fiyat yoksa nakit + teminat.

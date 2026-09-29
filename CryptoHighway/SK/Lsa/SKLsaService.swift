@@ -105,10 +105,29 @@ struct SKLsaSeansDTO: Decodable, Equatable {
     var acik: Bool { status == "OPEN" }
 }
 
+/// Bugünün LFK kurulu (Server `board.reader.ts` `lfkBoard`): LASER + odak
+/// koşularının GERÇEK satırları, kullanıcı başına en iyisi; kimse yoksa boş.
+struct SKLsaKurulDTO: Decodable, Equatable {
+    struct Satir: Decodable, Equatable {
+        let rank: Int
+        let score: Int
+        let runs: Int
+        let you: Bool
+    }
+    let windowStart: String
+    let rows: [Satir]
+    let you: Satir?
+    let total: Int
+}
+
 struct SKLsaBenDTO: Decodable, Equatable {
     let loadout: [SKLsaEsyaDTO]
     let openFocus: SKLsaSeansDTO?
+    let board: SKLsaKurulDTO
 }
+
+/// `sk-lfk` gövdesi `{ data }` zarfındadır (M4 notu §4 başlığı); terminal uçları çıplaktır.
+private struct SKLsaZarf<T: Decodable>: Decodable { let data: T }
 
 private struct SKLsaBaslatGovdesi: Encodable {
     let durationS: Int
@@ -201,7 +220,7 @@ final class SKLsaService {
     var istenebilir: Bool { SKM3Istemci.istenebilir }
 
     func ben() async throws -> SKLsaBenDTO {
-        try await sarili { try await SKM3Istemci.al("/sk/lfk/me", client: self.client) }
+        try await sarili { let z: SKLsaZarf<SKLsaBenDTO> = try await SKM3Istemci.al("/sk/lfk/me", client: self.client); return z.data }
     }
 
     func pazarlar() async throws -> [SKPazarDTO] {
@@ -210,20 +229,23 @@ final class SKLsaService {
 
     func baslat(sureS: Int, pazar: String, anahtar: String) async throws -> SKLsaSeansDTO {
         try await sarili {
-            try await SKM3Istemci.gonder("/sk/lfk/focus/start",
-                                         govde: SKLsaBaslatGovdesi(durationS: sureS, market: pazar, clientKey: anahtar),
-                                         client: self.client)
+            let z: SKLsaZarf<SKLsaSeansDTO> = try await SKM3Istemci.gonder(
+                "/sk/lfk/focus/start",
+                govde: SKLsaBaslatGovdesi(durationS: sureS, market: pazar, clientKey: anahtar),
+                client: self.client)
+            return z.data
         }
     }
 
     func seans(_ id: String) async throws -> SKLsaSeansDTO {
-        try await sarili { try await SKM3Istemci.al("/sk/lfk/focus/\(id)", client: self.client) }
+        try await sarili { let z: SKLsaZarf<SKLsaSeansDTO> = try await SKM3Istemci.al("/sk/lfk/focus/\(id)", client: self.client); return z.data }
     }
 
     func guc(_ id: String, esya: String) async throws -> SKLsaSeansDTO {
         try await sarili {
-            try await SKM3Istemci.gonder("/sk/lfk/focus/\(id)/power", govde: SKLsaGucGovdesi(itemId: esya),
-                                         client: self.client)
+            let z: SKLsaZarf<SKLsaSeansDTO> = try await SKM3Istemci.gonder(
+                "/sk/lfk/focus/\(id)/power", govde: SKLsaGucGovdesi(itemId: esya), client: self.client)
+            return z.data
         }
     }
 
