@@ -16,10 +16,12 @@ alınabilir.
 
 Koşum:
     python3 tools/numbers/kare_uyumu_mutasyon.py
+    python3 tools/numbers/kare_uyumu_mutasyon.py --gradyan-cipasi   # V3c çıpasını yeniden üret
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +30,7 @@ BURASI = Path(__file__).resolve().parent
 KOK = BURASI.parents[1]
 NOBET = BURASI / "kare_uyumu_guard.py"
 CIPA = BURASI / "fikstur/kare-uyumu-cipa.png"
+GRADYAN_CIPA = BURASI / "fikstur/kare-uyumu-gradyan.png"
 TABAN = BURASI / "kare_uyumu_taban.txt"
 KARNE = KOK / "karne/kare-uyumu"
 
@@ -39,22 +42,19 @@ def kos() -> tuple[int, str]:
     return r.returncode, r.stdout + r.stderr
 
 
-def cipa_yaz(bozuk: tuple[int, int, int], kanon: tuple[int, int, int]) -> None:
-    """Çıpayı verilen iki renkle yeniden üretir (mutasyon aracı)."""
+W, H, ZEMIN = 414, 900, (11, 20, 26)
+
+
+def png_yaz(yol: Path, piksel) -> None:
+    """`piksel(x, y) -> (r, g, b)` ile W×H RGBA PNG yazar (bağımlılıksız)."""
     import struct
     import zlib
 
-    W, H, ZEMIN = 414, 900, (11, 20, 26)
     satirlar = bytearray()
     for y in range(H):
         satirlar.append(0)
         for x in range(W):
-            if 200 <= y < 400 and 60 <= x < 354:
-                r, g, b = bozuk
-            elif 500 <= y < 620 and 60 <= x < 354:
-                r, g, b = kanon
-            else:
-                r, g, b = ZEMIN
+            r, g, b = piksel(x, y)
             satirlar += bytes((r, g, b, 255))
 
     def parca(t: bytes, g: bytes) -> bytes:
@@ -65,7 +65,39 @@ def cipa_yaz(bozuk: tuple[int, int, int], kanon: tuple[int, int, int]) -> None:
     d += parca(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 6, 0, 0, 0))
     d += parca(b"IDAT", zlib.compress(bytes(satirlar), 9))
     d += parca(b"IEND", b"")
-    CIPA.write_bytes(d)
+    yol.write_bytes(d)
+
+
+def cipa_yaz(bozuk: tuple[int, int, int], kanon: tuple[int, int, int]) -> None:
+    """Çıpayı verilen iki renkle yeniden üretir (mutasyon aracı)."""
+    def piksel(x: int, y: int) -> tuple[int, int, int]:
+        if 200 <= y < 400 and 60 <= x < 354:
+            return bozuk
+        if 500 <= y < 620 and 60 <= x < 354:
+            return kanon
+        return ZEMIN
+    png_yaz(CIPA, piksel)
+
+
+# V3c çıpasının uçları: `HighwayPassView.swift` →
+#   `gradientColors: [Color.tierPremium, Color.brandBlue]` (Pro tema hex'leri).
+# ⚠ Bu çift SEÇİLDİ, rastgele değil: 40 bildirilmiş çiftin içinde ara tonları
+#   ① (zemin → token) yolunun HİÇ açıklayamadığı, yalnız ② (token → token)
+#   yolunun açıkladığı tek temiz çift bu (2026-09-30 ölçümü: çiftler doluyken
+#   0/63 ton kanon dışı, boşken 31/63). Token hex'i değişirse V3c kırmızı
+#   yanar ve çıpa buradan yeniden üretilir.
+GRADYAN_UCLARI = ((0, 191, 255), (96, 165, 250))   # tierPremium, brandBlue
+
+
+def gradyan_cipasi_yaz() -> None:
+    (a, b) = GRADYAN_UCLARI
+
+    def piksel(x: int, y: int) -> tuple[int, int, int]:
+        if 200 <= y < 400 and 60 <= x < 354:
+            t = (x - 60) / (354 - 1 - 60)
+            return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+        return ZEMIN
+    png_yaz(GRADYAN_CIPA, piksel)
 
 
 # (ad, ne yapar, hangi yasayı kırar, çıktıda aranan iz)
@@ -120,11 +152,17 @@ MUTASYONLAR = [
                 "    return sorted(ciftler)", "    return []", 1),
             encoding="utf-8"),
         # ⚠ Kaynaktan okunan gradyan çiftleri bu yasanın TAŞIYICI parçası:
-        #   boşalırsa `highwaypass`in bildirilmiş `tierPremium→brandBlue`
-        #   geçişi yeniden "kanon dışı" olur ve G2 patlar. Görülmezse, çift
-        #   listesi hiç okunmuyor demektir (vakum: varlık ≠ kullanım).
-        "G2 — kaynak çiftleri boşalırsa bildirilmiş gradyanlar kanon dışı olmalı",
-        "MANDAL KIRILDI",
+        #   boşalırsa bildirilmiş `tierPremium→brandBlue` geçişi yeniden
+        #   "kanon dışı" olur. Görülmezse, çift listesi hiç okunmuyor demektir
+        #   (vakum: varlık ≠ kullanım).
+        # 🔴 BEKLENTİ DEĞİŞTİ ÇÜNKÜ DÜNYA DEĞİŞTİ (2026-09-30). Eski iz
+        #   "MANDAL KIRILDI"ydı ve 1.3'ün `highwaypass` karesine yaslanıyordu.
+        #   2.0'ın 42 karesi bildirilmiş gradyan TAŞIMIYOR ⇒ mutasyon hiçbir
+        #   sayıyı değiştirmedi ve KAÇTI. Artık sınav canlı karelere değil
+        #   V3c gradyan çıpasına bağlı: kare yoksa da, kareler gradyansızsa da
+        #   gözlenir.
+        "G2/V3c — kaynak çiftleri boşalırsa bildirilmiş gradyan çıpası kanon dışı olmalı",
+        "VAKUM V3c",
     ),
     (
         "muafiyet-kaldirildi",
@@ -161,14 +199,18 @@ MUTASYONLAR = [
         #   aileler bölünür (G1 artar) ama bazı G3'ler de muafiyete takılır
         #   (azalır) ve toplam tesadüfen aynı kalabilir — nitekim kaldı.
         #   Gözlenecek şey SAYININ kendisi değil, aracın kendi ÇÖZÜNÜRLÜK
-        #   beyanıdır: birleşme yoksa 37 token 37 aile olur.
+        #   beyanıdır: birleşme yoksa N token N aile olur.
+        # ⚠ İZ BİR DESENDİR, SAYI DEĞİL (2026-09-30): eski iz "37 kanon token
+        #   → 37 …" literaliydi; kanon 121'e büyüyünce iz çürüdü ve mutasyon
+        #   KAÇTI. Geri başvuru (\1) iki sayının EŞİT olduğunu sınar; kanon
+        #   ne kadar büyürse büyüsün mutasyonsuz koşuda (N → M, M < N) tutmaz.
         "ÇÖZÜNÜRLÜK — birleştirme kapalıyken araç sahte kesinlik üretir",
-        "37 kanon token → 37 AYIRT EDİLEBİLİR aile",
+        re.compile(r"ÇÖZÜNÜRLÜK: (\d+) kanon token → \1 AYIRT EDİLEBİLİR aile"),
     ),
     (
         "taban-sifir",
         lambda: TABAN.write_text("0\n", encoding="utf-8"),
-        "MANDAL — ölçülen 6 ihlal taban 0'ı aşmalı",
+        "MANDAL — ölçülen ihlaller taban 0'ı aşmalı",
         "MANDAL KIRILDI",
     ),
 ]
@@ -215,13 +257,13 @@ def main() -> int:
                 )
                 continue
             kod, cikti = kos()
-            gordu = iz in cikti
+            gordu = bool(iz.search(cikti)) if isinstance(iz, re.Pattern) else iz in cikti
             basarili += 1 if gordu else 0
             satirlar.append(
                 f"{ad:<28} → exit {kod}  {'🔴 GÖRDÜ' if gordu else '🟢 KAÇTI'}   [{yasa}]"
             )
             if not gordu:
-                satirlar.append(f"   ⚠ beklenen iz bulunamadı: {iz!r}")
+                satirlar.append(f"   ⚠ beklenen iz bulunamadı: {getattr(iz, 'pattern', iz)!r}")
                 satirlar.append("   " + cikti.strip().replace("\n", "\n   ")[:700])
 
         for p, b in yedekler.items():
@@ -248,5 +290,9 @@ def main() -> int:
 
 
 # ⚠ `sys.exit(main())` BİLEREK YAZILMADI — bu bir koşucu, nöbet değil.
+if "--gradyan-cipasi" in sys.argv:
+    gradyan_cipasi_yaz()
+    print(f"→ {GRADYAN_CIPA}")
+    sys.exit(0)
 _kod = main()
 sys.exit(_kod)

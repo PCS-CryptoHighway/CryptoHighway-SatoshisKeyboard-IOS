@@ -75,6 +75,13 @@ DEĞİL KIRMIZI olur ([[feedback_vakum_basari]]):
       göremezse ya da turkuazı YANLIŞLIKLA ihlal sayarsa kendi ölçüsü
       ölmüştür — ikisi de ayrı kapı. Çıpa ağacın içinde ama `karne/probe`
       DIŞINDA durur: temizlik onu silmez (hüküm 21.140).
+  V3c GRADYAN ÇIPASI: `fikstur/kare-uyumu-gradyan.png` kaynağın BİLDİRDİĞİ
+      bir geçişi (`HighwayPassView`: `[Color.tierPremium, Color.brandBlue]`)
+      yatay şerit olarak taşır. Ara tonları yalnız ② (token → token) yolu
+      açıklar; araç şeridi `a~b` ailesi olarak tanımıyorsa ya da ara tonları
+      kanon dışı sayıyorsa gradyan çiftleri OKUNMUYOR demektir. Canlı karelere
+      bağlı değildir — 2.0 kareleri bildirilmiş gradyan taşımayabilir
+      (2026-09-30: 42 karede taşımadı, mutasyon bu yüzden kaçtı).
 
 ═══ KÖR NOKTA — ÖLÇÜLDÜ, YAZILDI, GİZLENMEDİ ═══════════════════════════════
 Bu araç ŞUNLARI GÖRMEZ ve yeşili onları aklamaz:
@@ -125,6 +132,8 @@ KANON_DOSYASI = KOK / "CryptoHighway/Extensions&Enums/Color.swift"
 KIMLIK_DOSYASI = KOK / "CryptoHighway/Extensions&Enums/KimlikRenkleri.swift"
 KARE_DIZINI = KOK / "karne/probe"
 CIPA = Path(__file__).resolve().parent / "fikstur/kare-uyumu-cipa.png"
+GRADYAN_CIPA = Path(__file__).resolve().parent / "fikstur/kare-uyumu-gradyan.png"
+GRADYAN_UCLARI = ("tierPremium", "brandBlue")   # HighwayPassView.swift
 TABAN_DOSYASI = Path(__file__).resolve().parent / "kare_uyumu_taban.txt"
 
 # ── Eşikler ───────────────────────────────────────────────────────────────
@@ -587,6 +596,27 @@ def main() -> int:
               "Araç kanonu da göremiyorsa 'kanon dışı' sayımı anlamsızdır.")
         return 1
 
+    # ── V3c — gradyan yolu (②) canlı karelerden BAĞIMSIZ sınanır ─────────
+    if not GRADYAN_CIPA.exists():
+        print(f"🔴 VAKUM V3c — gradyan çıpası yok: {GRADYAN_CIPA}")
+        return 1
+    try:
+        g_aile, g_yabanci, _ = kare_olc(GRADYAN_CIPA, kanon, ciftler)
+    except ValueError as e:
+        print(f"🔴 VAKUM V3c — gradyan çıpası çözülemedi: {e}")
+        return 1
+    # Üyelik: aile `a|b~c|d` biçiminde olabilir — iki ucu da üyelerde ara.
+    def _uclar(aile: str) -> set[str]:
+        return {u for yan in aile.split("~") for u in yan.split("|")}
+    tanindi = any("~" in a and set(GRADYAN_UCLARI) <= _uclar(a) for a in g_aile)
+    if g_yabanci or not tanindi:
+        print(f"🔴 VAKUM V3c — ÇIPADAKİ BİLDİRİLMİŞ GRADYAN "
+              f"({GRADYAN_UCLARI[0]}→{GRADYAN_UCLARI[1]}) TANINMADI "
+              f"(kanon dışı {len(g_yabanci)} ton · gradyan çifti {len(ciftler)}). "
+              "Gradyan çiftleri okunmuyor ya da çıpa bayat "
+              "(yeniden üret: kare_uyumu_mutasyon.py --gradyan-cipasi).")
+        return 1
+
     kareler = sorted(p for p in KARE_DIZINI.glob("*.png"))
     if not kareler:
         # ═══ M1-B5 PENCERESİ (Reader hükmü 2026-09-21) ═════════════════════
@@ -668,7 +698,8 @@ def main() -> int:
 
     if rapor:
         print(f"ⓘ KANON {len(kanon)} token · {len(tablo)} kare")
-        print(f"ⓘ ÇIPA: kanon dışı {len(c_yabanci)} görüldü ✓ · kanon içi brandCyan tanındı ✓\n")
+        print(f"ⓘ ÇIPA: kanon dışı {len(c_yabanci)} görüldü ✓ · kanon içi brandCyan tanındı ✓ · "
+              f"gradyan {GRADYAN_UCLARI[0]}→{GRADYAN_UCLARI[1]} tanındı ✓ ({len(ciftler)} çift)\n")
         for ad in sorted(tablo):
             aileler, yabanci = tablo[ad]
             isaret = "🔴" if (len(aileler) > TAVAN_AKSAN or yabanci) else "  "
