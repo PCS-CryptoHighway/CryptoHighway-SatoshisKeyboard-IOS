@@ -12,6 +12,7 @@
 //    POST /sk/lfk/focus/start                → {durationS, market, clientKey} → seans
 //    GET  /sk/lfk/focus/:id                  → seansın hâli; vade geldiyse sunucu bitirir
 //    POST /sk/lfk/focus/:id/power            → Lock-on · Lucky Strike (eşya başına bir kez)
+//    POST /sk/lfk/focus/:id/end              → erken bitiş (idempotent; fiyat yoksa 409 MARKET_OFFLINE, seans açık kalır)
 //    GET  /sk/terminal/markets               → coin listesi + besleme hâli (OKUNUR)
 //    POST /sk/terminal/positions  + matchId  → maç bankrolundan açılış
 //    POST /sk/terminal/positions/:id/close   → kapanış karnesi (ödeme maç nakdine)
@@ -139,6 +140,9 @@ private struct SKLsaGucGovdesi: Encodable {
     let itemId: String
 }
 
+/// Erken bitişin gövdesi boş nesnedir (`{}`).
+private struct SKLsaBosGovde: Encodable {}
+
 /// Terminalin açılış gövdesi + `matchId` (Server `terminal.schema.ts`).
 private struct SKLsaAcilisGovdesi: Encodable {
     let marketId: String
@@ -245,6 +249,16 @@ final class SKLsaService {
         try await sarili {
             let z: SKLsaZarf<SKLsaSeansDTO> = try await SKM3Istemci.gonder(
                 "/sk/lfk/focus/\(id)/power", govde: SKLsaGucGovdesi(itemId: esya), client: self.client)
+            return z.data
+        }
+    }
+
+    /// Erken bitiş: gövde yok (sunucu seansın kendi pozisyonlarını kapatır).
+    /// DONE/VOID seans aynen döner; açık pozisyon varken canlı fiyat yoksa 409 `MARKET_OFFLINE`.
+    func bitir(_ id: String) async throws -> SKLsaSeansDTO {
+        try await sarili {
+            let z: SKLsaZarf<SKLsaSeansDTO> = try await SKM3Istemci.gonder(
+                "/sk/lfk/focus/\(id)/end", govde: SKLsaBosGovde(), client: self.client)
             return z.data
         }
     }

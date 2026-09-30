@@ -78,6 +78,10 @@ final class SKLsaViewModel {
     private(set) var puan = 0
     /// Vade geçti, sunucunun sonucu bekleniyor.
     private(set) var kapaniyor = false
+    /// Oyuncu "End session"a bastı, sunucunun cevabı bekleniyor.
+    private(set) var bitiyor = false
+    /// Erken bitiş düşmedi (409 `MARKET_OFFLINE` · ağ): seans AÇIK kalır, tek satır + yeniden dene.
+    private(set) var bitisHatasi: SKLsaHatasi?
     /// Biten seans (SONUÇ anı) — sunucunun `result`ı.
     private(set) var sonuc: SKLsaSeansDTO?
     private(set) var mesgul = false
@@ -198,6 +202,7 @@ final class SKLsaViewModel {
             sansli = s.powers.contains { g in s.loadout.contains { $0.id == g.itemId && $0.active.id == "lucky-strike" } }
         }
         kapaniyor = false
+        bitisHatasi = nil
         vadeyiKur()
     }
 
@@ -325,6 +330,47 @@ final class SKLsaViewModel {
         SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.5, perde: 1 + Double(10 - kalan) * 0.03)
     }
 
+    // ── Erken bitiş (prototip "End session" → `finishFocus`) ───────────────
+
+    /// `POST /sk/lfk/focus/:id/end`: açık pozisyon terminalin kapanış yolundan
+    /// canlı fiyatla kapanır, sonuç vade bitişinin AYNI hesabıdır (Server
+    /// `odakBitir`). Cevap SONUÇ anına vadeyle aynı yoldan (`bitir`) geçer.
+    /// Uç idempotent: vade araya girdiyse de biten seans döner. Fiyat yoksa
+    /// (409 `MARKET_OFFLINE`) seans AÇIK kalır — tek satır + yeniden dene.
+    /// Onay sorulmaz (prototip tek basışla bitirir).
+    func erkenBitir() {
+        guard let s = seans, !mesgul, !bitiyor else { return }
+        mesgul = true
+        bitiyor = true
+        uyari = nil
+        bitisHatasi = nil
+        Task {
+            defer {
+                mesgul = false
+                bitiyor = false
+            }
+            do {
+                let biten = try await servis.bitir(s.sessionId)
+                baglanti = .hazir
+                if biten.acik {
+                    // Sözleşme dışı (sunucu açık seansı 409'la döner) — seans sürer, uydurma sonuç yok.
+                    bitisHatasi = .ulasilamadi
+                    return
+                }
+                bitir(biten)
+            } catch {
+                let h = SKLsaHatasi.sinifla(error)
+                SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
+                if h == .modulKapali || h == .hesapGerekli {
+                    uyari = h
+                    baglantiyiDenetle()
+                } else {
+                    bitisHatasi = h
+                }
+            }
+        }
+    }
+
     // ── Vade · sonuç ─────────────────────────────────────────────────────
 
     private func vadeyiKur() {
@@ -372,6 +418,7 @@ final class SKLsaViewModel {
         bitis = nil
         pozisyon = nil
         kapaniyor = false
+        bitisHatasi = nil
         sonuc = s
         Task { await yenile() }   // kurul bu seansla değişti
         if let r = s.result, r.grade == "S" || r.grade == "A", r.voidReason == nil {
@@ -431,22 +478,42 @@ final class SKLsaViewModel {
     // Takvim (seans başından): +6 s ↑ LONG · +24 s CLOSE · +30 s ↓ SHORT;
     // SHORT açık kalır, vadede sunucu kapatır. Başlangıç, hazırlık karesi
     // için 8 s bekler. ⚠ RELEASE'te bu kod DERLENMEZ.
+    //   `erken`          5 dk seans · +6 s ↑ LONG · +20 s END SESSION (açık
+    //                    LONG sunucuda canlı fiyatla kapanır → SONUÇ).
+    //   `erken-offline`  5 dk seans · +6 s ↑ LONG · +75 s END SESSION (bu
+    //                    arada sunucunun fiyat beslemesi kesilir → 409 satırı)
+    //                    · +60 s YENİDEN DENE (besleme geri geldi → SONUÇ).
     #if DEBUG
     @ObservationIgnored private var probeKuruldu = false
 
     func probuKur() {
         let a = ProcessInfo.processInfo.arguments
-        guard !probeKuruldu, let ix = a.firstIndex(of: "-sk_lsa_probe"), ix + 1 < a.count, a[ix + 1] == "oto" else { return }
+        guard !probeKuruldu, let ix = a.firstIndex(of: "-sk_lsa_probe"), ix + 1 < a.count else { return }
+        let kip = a[ix + 1]
+        guard ["oto", "erken", "erken-offline"].contains(kip) else { return }
         probeKuruldu = true
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(8))
             guard let self, self.baglanti == .hazir, self.seans == nil else { return }
             self.coin = "BTC"
-            self.sureS = SKLsaService.sureler[0]
+            if kip == "oto" {
+                self.sureS = SKLsaService.sureler[0]
+                self.baslat()
+                for (an, e) in [(6.0, SKLsaEylem.long), (18, .kapat), (6, .short)] {
+                    try? await Task.sleep(for: .seconds(an))
+                    self.eylem(e)
+                }
+                return
+            }
+            self.sureS = SKLsaService.sureler[2]
             self.baslat()
-            for (an, e) in [(6.0, SKLsaEylem.long), (18, .kapat), (6, .short)] {
+            try? await Task.sleep(for: .seconds(6))
+            self.eylem(.long)
+            let bitisler: [Double] = kip == "erken" ? [20] : [75, 60]
+            for an in bitisler {
                 try? await Task.sleep(for: .seconds(an))
-                self.eylem(e)
+                guard self.seans != nil else { return }
+                self.erkenBitir()
             }
         }
     }
