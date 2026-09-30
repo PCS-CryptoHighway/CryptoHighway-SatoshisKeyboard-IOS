@@ -14,6 +14,14 @@
 //  çağrısını karşılar. Bekçi görevleri (BTC tazeliği, PAL duraklaması,
 //  bildiri) kare değil zaman aşımıdır — birer `Task.sleep`, döngü yok.
 //
+//  ═══ ISINMA (bulgu I5-c → Server `start.volSamples`) ══════════════════════
+//  Hız ilk dakikadan gerçek: `start` sunucunun oyun öncesi 60 sn örneklerini
+//  döner (TOO_SLOW sınırını hesapladığı dizinin AYNISI). Oyun başlarken örnek
+//  dizisi O diziyle kurulur; istemcinin kendi tikleri yalnız sunucunun son
+//  örneğinden SONRAKİ saniyeler için eklenir ve oyun boyunca eklenmeye devam
+//  eder. Sunucu boş dizi dönerse (tik yok) kendi örnekleri kalır — sessiz
+//  sabit hız yok. Hamle defteri ve skor bundan etkilenmez (replay aynı).
+//
 //  ═══ OFFLINE (notu §4.5 · §9 D5) ═══════════════════════════════════════════
 //  Hız canlı BTC'den gelir: son 60 sn'nin aralığı (`aralikYuzdesi`) →
 //  `dususMsSatirBasina`. Akış 5 sn susarsa (`SKTerminalTazelik`, sunucunun
@@ -129,15 +137,36 @@ final class SKMergeFallOyunu {
         } else {
             ornekler.append((simdi, fiyat))
         }
-        ornekler.removeAll { $0.t < simdi - Self.ornekPenceresiMs }
-        volYuzde = SKMergeFall.aralikYuzdesi(ornekler, simdi: simdi)
-        dususMs = SKMergeFall.dususMsSatirBasina(volatiliteYuzde: volYuzde)
+        hiziOlc(simdi: simdi)
         if besleme != .canli {
             besleme = .canli
             // Durduğu yerden: bekleme adıma sayılmaz.
             sonAdim = Date()
         }
         tazelikBekcisiniKur(ms: SKTerminalTazelik.tazeMs)
+    }
+
+    private func hiziOlc(simdi: Int) {
+        ornekler.removeAll { $0.t < simdi - Self.ornekPenceresiMs }
+        volYuzde = SKMergeFall.aralikYuzdesi(ornekler, simdi: simdi)
+        dususMs = SKMergeFall.dususMsSatirBasina(volatiliteYuzde: volYuzde)
+    }
+
+    /// Oyun başında: sunucunun 60 sn'si taban, kendi örneklerim yalnız onun
+    /// son saniyesinden sonrası. Sunucu boş döndüyse kendi örneklerim kalır.
+    private func isit(_ sunucu: [SKMfOrnekDTO]) {
+        let taban = sunucu
+            .filter { $0.t.isFinite && $0.price > 0 }
+            .map { (t: Int($0.t.rounded(.down)), fiyat: $0.price) }
+            .sorted { $0.t < $1.t }
+        guard let sonSaniye = taban.last.map({ $0.t / 1000 }) else { return }
+        let kendi = ornekler.count
+        ornekler = taban + ornekler.filter { $0.t / 1000 > sonSaniye }
+        hiziOlc(simdi: Int((Date().timeIntervalSince1970 * 1000).rounded()))
+        #if DEBUG
+        print("[skMF] isinma sunucu=\(taban.count) kendi=\(kendi) birlesik=\(ornekler.count) "
+              + "vol=\(String(format: "%.4f", volYuzde)) dususMs=\(dususMs)")
+        #endif
     }
 
     private func tazelikBekcisiniKur(ms: Int) {
@@ -212,6 +241,7 @@ final class SKMergeFallOyunu {
                     return
                 }
                 oyunId = b.id
+                isit(b.volSamples)
                 defter = SKMergeFallDefter(tohum: tohum)
                 sonuc = nil
                 bitisHatasi = nil
@@ -318,6 +348,7 @@ final class SKMergeFallOyunu {
                   + "sunucu=\(s.score.map(String.init) ?? "-")/\(s.merges.map(String.init) ?? "-")/"
                   + "\(s.chainMax.map(String.init) ?? "-")/\(s.tierMax.map(String.init) ?? "-")/"
                   + "\(s.pals.map(String.init) ?? "-") hamle=\(d.hamleler.count) gold=\(s.gold) "
+                  + "sunucuHiz=\(s.speed.fallMsMin.map(String.init) ?? "-")..\(s.speed.fallMsMax.map(String.init) ?? "-") "
                   + "esles=\(onizlemeEslesti.map { $0 ? "EVET" : "HAYIR" } ?? "-")")
             #endif
             if let enIyi = s.drops.max(by: { $0.tier < $1.tier }) {
