@@ -130,6 +130,24 @@ tazelik_kapisi "$SIM" "$BUNDLE" "$IOS_DIR" || exit 1
 # ── 1/4 token: yoksa ya da 50 dakikadan eskiyse yeniden bas ────────────────
 # (Firebase custom token ömrü 1 saat — 50 dk eşiği ölçüm ortasında düşmesini
 #  engeller. "Dosya var" ≠ "token geçerli"; süre de ÖLÇÜLÜR.)
+#
+# ── CHW_OTURUM=sim (2026-09-30, saatli onarımı) ─────────────────────────────
+# Test hesabı MİSAFİR (anonim) ve `-fbCustomToken` kancası onu içeri almıyor
+# (DURUM 2026-09-28 5. tur: custom-token oturumu anonim sayılmaz → e-posta
+# kapısı). Oturum SİMÜLATÖRÜN KENDİSİNDE zaten varsa (ör. `SK-m1c` klonu —
+# test hesabının anonim oturumu anahtarlıkta) token gerekmez: argüman
+# verilmez, uygulama kendi oturumuyla açılır. Varsayılan yol DEĞİŞMEDİ.
+# ⚠ Oturumun gerçekten açık olduğunu bu betik ÖLÇMEZ — kare gözle okunur
+#   (giriş ekranı çıktıysa kanıt değildir; aşağıdaki son uyarı aynı).
+# CHW_KABUK=classic|sk → mevcut `-sk_kabuk` ölçüm argümanı (kalıcı seçimi
+# ezmez, bkz. `KabukModu.baslangic`). `-uiProbe` rotaları Classic kökünde
+# (`MainTabView`) yaşar; SK kabuğunda seçili hesapta argümansız rota işlemez.
+OTURUM_ARG=()
+KABUK_ARG=()
+[ -n "${CHW_KABUK:-}" ] && KABUK_ARG=(-sk_kabuk "$CHW_KABUK")
+if [ "${CHW_OTURUM:-}" = "sim" ]; then
+  echo "== 1/4 token: ATLANDI (CHW_OTURUM=sim — simülatörün mevcut oturumu) =="
+else
 MINT="$IOS_DIR/../CryptoH1/CryptoHighwayServer/scripts/mint-sim-token.sh"
 TAZE=0
 if [ -f "$TOKEN_FILE" ]; then
@@ -152,6 +170,8 @@ if [ ${#TOK} -lt 200 ]; then
   exit 1
 fi
 echo "   token uzunluğu ${#TOK} bayt (değer BASILMADI)"
+OTURUM_ARG=(-fbCustomToken "$TOK")
+fi
 
 # ── 2/4 tohum koşusu: perdeleri "görüldü" işaretle, sonra kapat ────────────
 # ── DURUM ÇUBUĞU SABİTLENİR (2026-09-10) ──────────────────────────────────
@@ -202,7 +222,7 @@ else
   # — dil yolunu düzeltirken dilsiz yolu bozmak.
   DIL_ARG=()
 fi
-xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop ${DIL_ARG[@]+"${DIL_ARG[@]}"} >/dev/null
+xcrun simctl launch "$SIM" "$BUNDLE" ${OTURUM_ARG[@]+"${OTURUM_ARG[@]}"} ${KABUK_ARG[@]+"${KABUK_ARG[@]}"} -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop ${DIL_ARG[@]+"${DIL_ARG[@]}"} >/dev/null
 sleep 6
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
@@ -219,7 +239,7 @@ kare_cek() {   # $1 rota · $2 çıktı png · $3.. ek launch argümanı
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$SIM" "$BUNDLE" \
-    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop \
+    ${OTURUM_ARG[@]+"${OTURUM_ARG[@]}"} ${KABUK_ARG[@]+"${KABUK_ARG[@]}"} -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop \
     ${DIL_ARG[@]+"${DIL_ARG[@]}"} -uiProbe "$rota" "$@" >/dev/null
   # ⚠ 10 sn YETMİYOR: taze kurulumdan sonraki İLK açılışta kare yükleme
   # perdesini yakaladı (2026-08-27, ölçüldü — "The Reader on The Keyboard"
