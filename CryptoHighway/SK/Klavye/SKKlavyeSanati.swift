@@ -97,7 +97,7 @@ struct SKKlavyeSanati: View {
     ///   bir kez kurulur. R5'in `Text(x.uppercased())` sayacı bu satırı
     ///   GÖRMEZ — bu bilerek ve yazılı.
     static let kapakYazisi: [String: String] = Dictionary(uniqueKeysWithValues:
-        SKKlavyeDuzeni.tuslar.map { ($0.kod, $0.etiket.uppercased(with: Locale(identifier: "en_US_POSIX"))) })
+        SKKlavyeDuzeni.tuslar.map { ($0.kod, $0.etiket.buyukHarf(.kod)) })
 
     static let g = SKKlavyeDuzeni.genislik
     static let y = SKKlavyeDuzeni.yukseklik

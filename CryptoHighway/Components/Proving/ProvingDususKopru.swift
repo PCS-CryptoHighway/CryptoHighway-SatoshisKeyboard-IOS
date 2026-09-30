@@ -58,7 +58,7 @@ enum ProvingDususKopru {
                 symbol: p.symbol,
                 leverage: p.leverage ?? 1,
                 closedAt: kapanisTarihi,
-                isLong: (p.direction ?? "LONG").uppercased() != "SHORT",
+                isLong: (p.direction ?? "LONG").buyukHarf(.kod) != "SHORT",
                 entryPrice: giris,
                 declaredLevel: ilanEdilen,
                 closePrice: kapanis,

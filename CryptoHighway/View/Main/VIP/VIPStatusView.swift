@@ -411,7 +411,7 @@ struct VIPStatusView: View {
         let band = Double(max(1, s.pointsForNextTier ?? 1))
         return VStack(spacing: normalizeHeight(4)) {
             HStack {
-                Text(AppLocale.t("vip.next", next.name.uppercased()))
+                Text(AppLocale.t("vip.next", next.name.buyukHarf(.kod)))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                 Spacer()

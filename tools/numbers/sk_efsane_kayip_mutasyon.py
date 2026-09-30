@@ -52,8 +52,8 @@ def degis(p, eski, yeni):
 
 MUTASYONLAR = [
     ("M1 trial eski hâl", SERVIS,
-     'var trial: Bool { !kayip && (trialEndsAt != nil || status?.uppercased() == "EMBER") }',
-     'var trial: Bool { trialEndsAt != nil || status?.uppercased() == "EMBER" }'),
+     'var trial: Bool { !kayip && (trialEndsAt != nil || status?.buyukHarf(.kod) == "EMBER") }',
+     'var trial: Bool { trialEndsAt != nil || status?.buyukHarf(.kod) == "EMBER" }'),
     ("M2 seçici trial süzgeci", SECICI, "guard n.elde else { return }", "guard !n.trial else { return }"),
     ("M3 ad kademe adıyla", SECICI, "        if n.efsane { return efsaneAdi }\n", ""),
     ("M4 örs başlığı", VURUS, "        if nesne.efsane { return SKOrsMetin.efsaneAdi }", "        if false { return SKOrsMetin.efsaneAdi }"),

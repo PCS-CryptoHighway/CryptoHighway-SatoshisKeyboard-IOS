@@ -14,12 +14,12 @@ struct FavoritesCoinsAndSearch: View {
     var onAnyTap: () -> Void = {}
 
     private func toBackend(_ s: String) -> String {
-        let up = s.uppercased()
+        let up = s.buyukHarf(.kod)
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
     
     private func toShort(_ s: String) -> String {
-        let up = s.uppercased()
+        let up = s.buyukHarf(.kod)
         return up.hasSuffix("USDT") ? String(up.dropLast(4)) : up
     }
 

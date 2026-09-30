@@ -157,7 +157,7 @@ struct TrueMindCard: View {
                 .foregroundStyle(Color.brandCyan.opacity(0.75))
             Spacer(minLength: 0)
             // Lig adı sunucudan gelir ve KANONİK addır — çevrilmez.
-            Text(verbatim: h.league.name.uppercased())
+            Text(verbatim: h.league.name.buyukHarf(.kod))
                 .font(.system(size: 9, weight: .semibold, design: .monospaced))
                 .tracking(1)
                 .foregroundStyle(

@@ -936,7 +936,7 @@ struct HighwayPassView: View {
     private func seasonDisplayTitle(_ raw: String) -> String {
         let prefix = "HIGHWAY PASS"
         var t = raw.trimmingCharacters(in: .whitespaces)
-        guard t.uppercased().hasPrefix(prefix) else { return t }
+        guard t.buyukHarf(.kod).hasPrefix(prefix) else { return t }
         t = String(t.dropFirst(prefix.count))
         t = t.trimmingCharacters(in: CharacterSet(charactersIn: " -—–·:"))
         return t.isEmpty ? raw : t

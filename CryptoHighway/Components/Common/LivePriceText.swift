@@ -35,7 +35,7 @@ struct LivePriceText: View {
     @ObservedObject private var store = PriceStore.shared
 
     private var normalizedSymbol: String {
-        let uppercased = symbol.uppercased()
+        let uppercased = symbol.buyukHarf(.kod)
         if uppercased.hasSuffix("USDT") {
             return uppercased
         } else {

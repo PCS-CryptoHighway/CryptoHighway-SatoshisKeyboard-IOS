@@ -85,7 +85,7 @@ struct SideMenuView: View {
         if let line = activeLine {
             let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
             let have = line.codes.filter { owned.contains($0) }.count
-            return ("\(line.rawValue.uppercased()) · \(have)/\(line.codes.count)", false)
+            return ("\(line.rawValue.buyukHarf(.kod)) · \(have)/\(line.codes.count)", false)
         }
         return ("UNSWORN INITIATE", false)
     }
@@ -873,7 +873,7 @@ struct CollapsibleMenuSection<Content: View>: View {
                     //   DEĞİL (yukarıdaki W8/K3 notu): dönüşmüş uppercase hâli
                     //   sözlük anahtarıdır. Yerele duyarlı yapmak anahtarı
                     //   bozar ve satır çevrilmez. DOKUNULMAZ.
-                    Text(LocalizedStringKey(title.replacingOccurrences(of: "-", with: " ").uppercased()))
+                    Text(LocalizedStringKey(title.replacingOccurrences(of: "-", with: " ").buyukHarf(.kod)))
                         .rdlYazi(.bolum)
                         .foregroundStyle(isExpanded ? accent : mutedTitle)
                     Spacer()

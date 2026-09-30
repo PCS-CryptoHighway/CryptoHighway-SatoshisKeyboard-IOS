@@ -163,6 +163,8 @@ def swift_olcumu() -> tuple[dict | None, str]:
     if eksik:
         return None, f"kanonik geçit yok: {eksik}"
     kaynaklar += KANONIK
+    # Büyük harf yardımcısı (sk-dil-tarama): çekirdek `buyukHarf(.kod)` çağırır; tek başına derlemede yanına alınır.
+    kaynaklar.append(KOK / "CryptoHighway/Utils/BuyukHarf.swift")
 
     # ── DERLEME ÖNBELLEĞİ ────────────────────────────────────────────────
     # Ölçüldü (2026-09-21): `swiftc` bu ağaçta 22-25 sn sürüyor ve nöbetin

@@ -79,7 +79,7 @@ struct HeaderView: View {
             Text(live == nil && streak == nil && !nokta ? headline : "\(headline) · ")
                 // Büyük harf BURADA verilir — `.textCase` yerele duyarlıdır,
                 // `.uppercased()` değildi (hüküm 21.179 · Türkçe i → İ).
-                .textCase(.uppercase)
+                .appBuyukHarf()
             if let live, !nokta {
                 Text(live)
                     .frame(minWidth: normalizeWidth(92))
@@ -125,7 +125,7 @@ struct HeaderView: View {
         // o yüzden anahtar YERELDEN BAĞIMSIZ üretilmelidir. `.uppercased()`
         // burada DOĞRUDUR ve dokunulmaz: yerele duyarlı bir büyütme
         // Türkçe'de "Terminal" → "TERMİNAL" yapar ve dal DÜŞER.
-        let anahtar = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
+        let anahtar = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.buyukHarf(.kod)
         // KAPSAMA OKUMASI (L3) — zincir yüzeylerinde başlık, doktrinin kendi
         // notasyonunu basar: LFA( ItemTerminal( CryptoMarket ) ). Zincir DIŞI
         // ekranlarda (Settings, Profile, Leaderboard, Update Password…) mevcut

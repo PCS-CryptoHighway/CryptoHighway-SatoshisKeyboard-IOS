@@ -643,7 +643,7 @@ struct LFAOmegatsuResultHost: View {
                         Circle()
                             .fill(tierAccent)
                             .frame(width: normalize(6), height: normalize(6))
-                        Text(result.dropTier.uppercased())
+                        Text(result.dropTier.buyukHarf(.kod))
                             .font(.inter(normalize(11), weight: .black))
                             .foregroundStyle(tierAccent)
                             .tracking(2)

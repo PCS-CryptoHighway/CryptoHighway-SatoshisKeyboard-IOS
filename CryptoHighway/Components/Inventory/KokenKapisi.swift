@@ -289,7 +289,7 @@ enum KokenSozlugu {
     }
 
     private static func jeton(_ ham: String) -> String? {
-        let t = ham.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let t = ham.trimmingCharacters(in: .whitespacesAndNewlines).buyukHarf(.kod)
         guard !t.isEmpty, t.count <= KUYRUK_TAVANI else { return nil }
         guard t.unicodeScalars.allSatisfy({ IZINLI.contains($0) }) else { return nil }
         return t

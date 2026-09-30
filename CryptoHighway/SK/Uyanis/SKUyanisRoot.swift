@@ -246,7 +246,7 @@ private final class SKBeslemeSaati {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] fiyatlar in
                 let btcVar = fiyatlar.contains { sembol, fiyat in
-                    fiyat > 0 && sembol.uppercased()
+                    fiyat > 0 && sembol.buyukHarf(.kod)
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "") == "BTC"
                 }

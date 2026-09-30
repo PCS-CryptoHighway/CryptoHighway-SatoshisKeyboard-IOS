@@ -31,7 +31,7 @@ struct Notifications: View {
             return Array(userVM.notificationsItems)
         } else {
             return userVM.notificationsItems.filter { item in
-                return item.topic.uppercased() == selectedTab.rawValue
+                return item.topic.buyukHarf(.kod) == selectedTab.rawValue
             }
         }
     }
@@ -234,7 +234,7 @@ struct Notifications: View {
                             ) { item in
                                 let notificationType =
                                     NotificationType(
-                                        rawValue: item.topic.uppercased()
+                                        rawValue: item.topic.buyukHarf(.kod)
                                     ) ?? .system
                                 NotificationsItem(
                                     imageName: notificationType.iconName,
@@ -352,7 +352,7 @@ struct Notifications: View {
         // Deep-link based on topic. Plan §29 retention loop:
         // tap → land on the relevant surface so the notification is
         // actionable, not just informational.
-        let topic = item.topic.uppercased()
+        let topic = item.topic.buyukHarf(.kod)
         switch topic {
         case "MARKETPLACE":
             router.selectedBottomTab = .main

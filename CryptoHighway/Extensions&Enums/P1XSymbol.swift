@@ -149,7 +149,7 @@ enum P1XSymbol {
     /// (bilinmeyen bir kod para sayılmaz; "Select Pair" da buraya düşer).
     static func isSoftCurrency(_ backendCode: String?) -> Bool {
         guard let backendCode else { return false }
-        return softCurrencyCodes.contains(backendCode.uppercased())
+        return softCurrencyCodes.contains(backendCode.buyukHarf(.kod))
     }
 
     // MARK: - Birim ADI geçidi (backend kodu → oyuncunun gördüğü ad)

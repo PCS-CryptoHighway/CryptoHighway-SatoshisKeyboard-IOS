@@ -94,6 +94,7 @@ reports/**/orijinal/
 
 # mutasyon koşusu yedek dizinleri (nokta önekli, takipsiz) — commit'e GİRMEZ (2026-09-10)
 tools/numbers/.mutasyon-*/
+tools/i18n/.mutasyon-*/
 tools/numbers/.mutasyon-gorsel-kademe1/
 tools/numbers/.mutasyon-gorsel-kademe2/
 tools/numbers/.mutasyon-jeton-hayaleti/

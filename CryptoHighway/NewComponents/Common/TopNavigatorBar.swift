@@ -373,7 +373,7 @@ private struct PageTitleView: View {
             // `.uppercased()` YERELE DUYARSIZDI: Türkçe'de "Bildirimler" →
             // "BILDIRIMLER" (noktasız I). `.textCase(.uppercase)` duyarlıdır.
             Text(title)
-                .textCase(.uppercase)
+                .appBuyukHarf()
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.rdlMetin)
                 .tracking(2)
