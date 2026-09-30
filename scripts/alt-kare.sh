@@ -64,15 +64,23 @@ fi
 . "$KOK/scripts/tazelik-kapisi.sh"
 tazelik_kapisi "$SIM" "$BUNDLE" "$KOK" || exit 1
 
+# CHW_OTURUM=sim · CHW_KABUK=<mod> — `sim-probe.sh` ile aynı iki seçenek
+# (gerekçe orada): simülatörün mevcut oturumu, token yok; varsayılan yol aynı.
+OTURUM_ARG=()
+KABUK_ARG=()
+[ -n "${CHW_KABUK:-}" ] && KABUK_ARG=(-sk_kabuk "$CHW_KABUK")
+if [ "${CHW_OTURUM:-}" != "sim" ]; then
 [ -f "$KOK/.sim-token" ] || { echo "🔴 .sim-token yok — önce scripts/sim-probe.sh koş."; exit 1; }
 TOK="$(cat "$KOK/.sim-token")"   # ⚠ DEĞER BASILMAZ
+OTURUM_ARG=(-fbCustomToken "$TOK")
+fi
 
 for ROTA in "$@"; do
   PNG="$KOK/karne/probe/${ROTA}-alt.png"
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$SIM" "$BUNDLE" \
-    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn \
+    ${OTURUM_ARG[@]+"${OTURUM_ARG[@]}"} ${KABUK_ARG[@]+"${KABUK_ARG[@]}"} -seedProbeDefaults -noPushPrompt -noAutoDailyReturn \
     -noAchievementPop -uiProbe "$ROTA" -probeScroll -1 -probeDelay 10 >/dev/null
   sleep 18
   # ESKİ KAREYİ SİL: dosyanın VARLIĞI çekimin BAŞARISI değildir.
