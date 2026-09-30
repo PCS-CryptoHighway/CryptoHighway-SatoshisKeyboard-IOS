@@ -1,4 +1,4 @@
-6
+5
 # ═══════════════════════════════════════════════════════════════════════════
 # NÖBET VAKUM TABANI — boş ağaçta "temiz" diyen nöbet sayısı (indeks:16.4)
 #
@@ -80,3 +80,11 @@
 #   sahibi (`anayasa_kapi_kaydi_guard`) KÖR listesinden çıkınca KIRMIZI yakar.
 #   Onarım #30'un (KAYIT_ESAS, Reader kararı) aynı nöbetinde; o karar gelmeden
 #   nöbete dokunulmadı. DURUM.md AÇIK İSTİSNALAR satır 8.
+# ── 2026-09-28 · MANDAL 6 → 5 · GEÇİCİ YÜKSELİŞ KAPANDI (son gün 2026-10-05) ─
+#   `anayasa_kapi_kaydi_guard` hükmü iOS uygulama ağacına bağlandı: ağaçtaki
+#   `CryptoHighway/**/*.swift` dosyalarında tek GEREK anması yoksa "VAKUM"
+#   deyip 1 döner (uygulama ≠ kapı ayrımı ölçülemez). Bugün 28 Swift dosyası
+#   anıyor; boş ağaçta 0 ⇒ nöbet KÖR listesinden çıktı, KÖR 6 → 5.
+#   Mutasyon: `anayasa_kapi_kaydi_mutasyon.py` M4 (ağaç okunmaz → KIRMIZI).
+#   `nobet_vakum_kapisi.py` GECICI_YUKSELIS bloğu aynı commit'te silindi.
+#   Kalan 5 KÖR = üstteki KAPSAM DIŞI listesi (4) + yesil_kapsami_guard.
