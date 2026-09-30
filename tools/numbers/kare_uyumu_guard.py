@@ -180,6 +180,31 @@ MIN_ALFA = 0.25       # α bunun altındaysa renk zemine o kadar karışmış ki
 # ⚠ BİR DAHA OLURSA AYIRT ET: mandal yükselirken kare SAYISI da arttıysa
 #   soru "ne bozuldu" değil "neye ilk kez bakıldı"dır. İkisi aynı sayıyı
 #   üretir, aynı şey DEĞİLDİR.
+#
+# ═══ 🔴 MANDAL 5 → 11 (2026-09-30, `sk-saatli2`) — 2.0'IN İLK ÖLÇÜMÜ ══════
+# Yukarıdaki kuralın ikinci uygulaması, aynı ayrımla: kare sayısı 0 → 42.
+#   · Taban 5, 1.3 ağacının 81 karelik setinde ölçülmüştü (`a53251f5`).
+#     2.0 klonunda `karne/probe` hiç kare görmedi (M1-B5 penceresi); o set
+#     bu depoda YOK ve karşılaştırılamaz.
+#   · 42 kare = `sim-probe.sh`in salt-gezinme rotalarının TAMAMI, rota başına
+#     bir kare (`CHW_OTURUM=sim CHW_KABUK=classic`, `SK-saatli` = `SK-m1c`
+#     klonu, test hesabının kendi oturumu, ana sunucu 3000). Sahne basan
+#     rotalar (`packreveal`, `founder*`, `drop*`, `forgenow/gate`,
+#     `orderjoin`, `identityclaim`, `riftnow`, `omegatsu`, `dupactivity`)
+#     BİLEREK dışarıda: uydurma yükle kurulan kare ölçüm değildir.
+#   · Dip kareleri (`alt-kare.sh`) ölçüldü ve sete ALINMADI: 13'ü kaydı,
+#     11'i içerikçe farklıydı; 53 kare → 13 ihlal. Aynı ekranın dip karesi
+#     o ekranın rengini ikinci kez sayıyor (G3 `activity` + `activity-alt`
+#     aynı aileyi iki ihlal yapıyor) — süreklilik değil tekrar ölçülür.
+# ⚠ ON BİR İHLAL AKLANMADI — BORÇ (sahibi M1-E renk göçü, E-1):
+#   G1 `activity` 5 aile (aksiyonZemini · amber · cyan · kademeZeminParagon ·
+#      setTempest) — 1.3'teki `activity-alt` borcunun aynısı, hub kartları.
+#   G3 `achievements` brandPurple · `activity` aksiyonZemini +
+#      kademeZeminParagon · `forge` rdlVeri + brandBlue · `market`
+#      muhurKirmizi + kervanYesiliKoyu · `sicil` comboTranscendent ·
+#      `terminal` brandGreen|rdlKazanc · `wallet` celik*/griNotr.
+#   Mandal buradan yalnız DÜŞER; renk göçü bir aileyi kanona çektiğinde
+#   "MANDAL SIKILABİLİR" basılır ve taban aynı commit'te iner.
 TAVAN_AKSAN = 4
 KOMSU = 2
 
