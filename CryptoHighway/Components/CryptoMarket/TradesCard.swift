@@ -310,7 +310,7 @@ struct TradesCard: View {
                     UIPasteboard.general.string =
                         // PARA İŞARETİ (P1XSymbol.swift) — ENTRY/CLOSE kripto
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
-                        "\(coinName) · \(leverage)x \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
+                        "\(coinName) · \(leverage)x \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {

@@ -46,6 +46,8 @@ SHORTLIST = KOK / "CryptoHighway/Components/LFAGame/Anteroom/AnteroomShortlist.s
 EQUIPMENT = KOK / "CryptoHighway/Model/LFAEquipment.swift"
 STUB = BURASI / "anteroom_kisa_liste_probe_stub.swift"
 PROBE = BURASI / "anteroom_kisa_liste_probe.swift"
+# Büyük harf yardımcısı (sk-dil-tarama): çekirdek `buyukHarf(.kod)` çağırır; tek başına derlemede yanına alınır.
+BUYUK_HARF = KOK / "CryptoHighway/Utils/BuyukHarf.swift"
 
 # VAKUM TABANI — fikstür bundan az iddia koşarsa kördür (2026-09-10 ölçümü: 29).
 TABAN_IDDIA = 26
@@ -58,7 +60,7 @@ def derle_ve_kos(shortlist: Path) -> tuple[str, int, str]:
         ikili = Path(d) / "probe"
         derle = subprocess.run(
             ["xcrun", "swiftc", "-O", "-parse-as-library",
-             str(EQUIPMENT), str(shortlist), str(STUB), str(PROBE), "-o", str(ikili)],
+             str(EQUIPMENT), str(shortlist), str(BUYUK_HARF), str(STUB), str(PROBE), "-o", str(ikili)],
             capture_output=True, text=True,
             env={**os.environ, "DEVELOPER_DIR": dev}, timeout=600,
         )

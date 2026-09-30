@@ -1497,7 +1497,7 @@ def main():
     # (`.uppercased()`) ihlali kapatmaz — büyük harfe çevrilmiş model metni de
     # çevrilmemiş model metnidir.
     C14_UYE = re.compile(r'^[A-Za-z_]\w*(?:\??\.[A-Za-z_]\w*)+'
-                         r'(?:\.(?:uppercased|lowercased|capitalized)\(\))?$')
+                         r'(?:\.(?:uppercased|lowercased|capitalized)\(\)|\.buyukHarf\(\.\w+\))?$')
     c14_ham = c14_i = c14_ii = 0
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)

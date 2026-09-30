@@ -18,12 +18,12 @@ struct SearchAndFavoritesSheet: View {
     @Binding var searchText: String
 
     private func toBackend(_ s: String) -> String {
-        let up = s.uppercased()
+        let up = s.buyukHarf(.kod)
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
     
     private func toShort(_ s: String) -> String {
-        let up = s.uppercased()
+        let up = s.buyukHarf(.kod)
         return up.hasSuffix("USDT") ? String(up.dropLast(4)) : up
     }
 
@@ -104,8 +104,8 @@ struct SearchAndFavoritesSheet: View {
                         } else {
                             LazyVStack(spacing: normalizeHeight(8)) {
                                 ForEach(displayList, id: \.symbol) { info in
-                                    let bsym = info.symbol.uppercased()
-                                    let short = info.baseAsset.uppercased()
+                                    let bsym = info.symbol.buyukHarf(.kod)
+                                    let short = info.baseAsset.buyukHarf(.kod)
                                     let fav = favoritesVM.isFavorite(short)
 
                                     // Yardımcı Container Kullanıyoruz
@@ -141,10 +141,10 @@ struct SearchAndFavoritesSheet: View {
     }
 
     private func matches(_ query: String, coin: String) -> Bool {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).buyukHarf(.kod)
         if q.isEmpty { return true }
-        let base = coin.uppercased()
-        let full = toBackend(coin).uppercased()
+        let base = coin.buyukHarf(.kod)
+        let full = toBackend(coin).buyukHarf(.kod)
         return base.contains(q) || full.contains(q)
     }
 }

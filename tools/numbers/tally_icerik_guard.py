@@ -248,7 +248,8 @@ def sinav_kos(kok: Path) -> tuple[bool, str]:
     with tempfile.TemporaryDirectory() as tmp:
         cikti = Path(tmp) / "sinav"
         derle = subprocess.run(
-            ["xcrun", "swiftc", "-O", "-o", str(cikti), str(kok / CEKIRDEK), str(kok / SINAV)],
+            ["xcrun", "swiftc", "-O", "-o", str(cikti), str(kok / CEKIRDEK),
+             str(kok / "CryptoHighway/Utils/BuyukHarf.swift"), str(kok / SINAV)],
             capture_output=True, text=True,
         )
         if derle.returncode != 0:

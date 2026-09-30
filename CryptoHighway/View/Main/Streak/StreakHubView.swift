@@ -338,7 +338,7 @@ struct StreakHubView: View {
                 .font(.inter(normalize(13), weight: .semibold))
                 .foregroundStyle(StreakPalette.textMuted)
                 .tracking(2)
-                .textCase(.uppercase)
+                .appBuyukHarf()
 
             activityStateLabel
                 .padding(.top, normalizeHeight(8))

@@ -117,7 +117,7 @@ struct IdentityLinesRail: View {
                 ItemIcon(itemCode: heroCode(set), imageUrl: nil, size: normalize(40), gilded: complete)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(set.rawValue.uppercased())
+                    Text(set.rawValue.buyukHarf(.kod))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(set.accent)
                         .tracking(1.5)

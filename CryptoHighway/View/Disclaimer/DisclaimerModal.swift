@@ -133,7 +133,7 @@ struct DisclaimerModal: View {
                 HStack(spacing: normalizeWidth(8)) {
                     // `.uppercased()` yerele duyarsızdı (Türkçe i → I).
                     Text(disclaimerVM.firstLaunchAcceptLabel)
-                        .textCase(.uppercase)
+                        .appBuyukHarf()
                         .font(.inter(normalize(13), weight: .black))
                         .tracking(2)
                     Image(systemName: "arrow.right")

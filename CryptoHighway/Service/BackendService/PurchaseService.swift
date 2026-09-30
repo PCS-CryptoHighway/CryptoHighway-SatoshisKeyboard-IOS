@@ -209,7 +209,7 @@ final class PurchaseService {
         // Geri alınmış (REFUNDED/CANCELED) bir satır da bu daldan geçer ve
         // eskiden "zaten senin" diye raporlanıyordu — sahiplik yokken.
         // Durum bilinmiyorsa bugünkü davranış AYNEN korunur.
-        switch res.data?.status?.uppercased() {
+        switch res.data?.status?.buyukHarf(.kod) {
         case "REFUNDED", "CANCELED": return .reversed
         default: return .alreadyOwned
         }

@@ -143,7 +143,7 @@ struct SKPiyasaGirdisi: View {
             .background(Color.rdlGirdi, in: kose)
             .overlay(kose.stroke(Color.rdlCizgi, lineWidth: 1))
             .onChange(of: metin) { _, y in
-                var s = buyukHarf ? y.uppercased() : y
+                var s = buyukHarf ? y.buyukHarf(.kod) : y
                 if s.count > enFazla { s = String(s.prefix(enFazla)) }
                 if s != y { metin = s }
             }

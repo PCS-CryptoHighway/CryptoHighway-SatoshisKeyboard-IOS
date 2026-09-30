@@ -49,7 +49,7 @@ class MarketScreenViewModel: ObservableObject {
 
     // MARK: - Computed Helpers
     var backendSymbol: String {
-        let up = selectedSymbol.uppercased()
+        let up = selectedSymbol.buyukHarf(.kod)
         return up.hasSuffix("USD") ? up : up + "USD"
     }
 
@@ -70,7 +70,7 @@ class MarketScreenViewModel: ObservableObject {
 
     /// Backend formatına çevirici (View içinde helper olarak vardı)
     func toBackend(_ s: String) -> String {
-        let up = s.uppercased()
+        let up = s.buyukHarf(.kod)
         return up.hasSuffix("USD") ? up : up + "USD"
     }
 

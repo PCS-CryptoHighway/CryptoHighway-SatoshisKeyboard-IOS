@@ -62,7 +62,7 @@ enum TradeDirection {
 ///  • "LONG"    — `side` alanının donmuş çıktısı; bir ATTACK satırını temsil eder
 /// Simetrik olarak "REINFORCE" ve "SHORT" LONG anlamına gelir.
 private func legacySideIsShort(_ raw: String) -> Bool {
-    switch raw.uppercased() {
+    switch raw.buyukHarf(.kod) {
     case "ATTACK", "LONG":
         return true
     default:
@@ -73,7 +73,7 @@ private func legacySideIsShort(_ raw: String) -> Bool {
 /// Tek karar noktası: additive `direction` varsa o, yoksa donmuş `side`.
 func resolveDirection(direction: String?, side: String?) -> TradeDirection {
     if let direction, !direction.isEmpty {
-        switch direction.uppercased() {
+        switch direction.buyukHarf(.kod) {
         case "SHORT": return .short
         case "LONG":  return .long
         default:      break // tanınmayan değer → `side` fallback'ine düş

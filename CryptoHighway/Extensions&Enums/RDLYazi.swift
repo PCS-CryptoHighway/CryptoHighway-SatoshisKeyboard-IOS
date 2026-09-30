@@ -246,6 +246,9 @@ extension View {
                            weight: rol.agirlik))
             .tracking(rol.araliki)
             .textCase(rol.kasa)
+            // Kasanın yereli UYGULAMA dilidir, cihazınki değil (sk-dil-tarama:
+            // ortamı kurulmamış kökte EN "TRIAL" → "TRİAL"). `AppLocale.appBuyukHarf` ile aynı.
+            .environment(\.locale, AppLocale.locale)
     }
 
     /// ÇERÇEVELİ/DOLU TUŞ ETİKETİNİN İÇ BOŞLUĞU — tek yer (sk-tus-etiket, 09-29).

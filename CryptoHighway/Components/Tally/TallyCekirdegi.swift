@@ -51,7 +51,7 @@ enum TallyAilesi: String, CaseIterable, Codable {
     case line
 
     /// Sunucu `family` alanındaki büyük harfli ad.
-    var sunucuAdi: String { rawValue.uppercased() }
+    var sunucuAdi: String { rawValue.buyukHarf(.kod) }
 }
 
 /// Ailelerin vuruş tablosu — `toplama-hatti-icerik.json` → `aileler` aynası.

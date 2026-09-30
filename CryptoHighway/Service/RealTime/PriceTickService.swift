@@ -141,7 +141,7 @@ final class PriceTickService {
                     // "BTC" hem "BTCUSDT" form PriceStore'a yazılır; tüm
                     // observer'lar (PositionsVM "BTC", MarketVM "BTC",
                     // legacy USDT-formatted leaf'ler) match eder.
-                    let upper = ticker.symbol.uppercased()
+                    let upper = ticker.symbol.buyukHarf(.kod)
                     let base = upper
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "")

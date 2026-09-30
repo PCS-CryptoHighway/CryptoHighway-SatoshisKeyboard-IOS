@@ -12,7 +12,7 @@ struct CoinIconService {
     /// "BTCUSDT", "BTC", "btc" gibi her formattan URL üretir
     static func url(for symbol: String) -> URL? {
         let base = symbol
-            .uppercased()
+            .buyukHarf(.kod)
             .replacingOccurrences(of: "USDT", with: "")
             .replacingOccurrences(of: "BUSD", with: "")
             .lowercased()

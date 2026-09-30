@@ -92,10 +92,10 @@ enum ClosePopDedup {
 
     static func shouldSkip(_ p: PnLClosePayload) -> Bool {
         let now = Date()
-        let isLiquidation = (p.closeReason ?? "").uppercased() == "LIQUIDATION"
+        let isLiquidation = (p.closeReason ?? "").buyukHarf(.kod) == "LIQUIDATION"
 
         // Toplu realize (close-all) — pencereyi aç, kendisi her zaman geçer.
-        if p.positionId == nil && p.symbol.uppercased() == "ALL" {
+        if p.positionId == nil && p.symbol.buyukHarf(.kod) == "ALL" {
             aggregateUntil = now.addingTimeInterval(aggregateWindow)
             return false
         }

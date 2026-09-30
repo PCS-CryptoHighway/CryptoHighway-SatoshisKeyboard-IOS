@@ -149,7 +149,7 @@ struct CaravanSection: View {
                             }
 
                             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                                Text(pack.name.uppercased())
+                                Text(pack.name.buyukHarf(.kod))
                                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                                     .foregroundStyle(Color.kervanAltini)
                                     .tracking(1)
@@ -710,7 +710,7 @@ struct CaravanSection: View {
                     .rdlYazi(.bolum)
 
                 // Tier name — büyük HUD title
-                Text(tierName.uppercased())
+                Text(tierName.buyukHarf(.kod))
                     .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(
                         LinearGradient(

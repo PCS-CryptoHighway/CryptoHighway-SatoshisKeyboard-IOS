@@ -192,7 +192,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                             // MONEY IN — Gold/P1X top-up de TAÇ GİYME TÖRENİ (ascension).
                             // Şiddet MİKTARA göre ölçekli: küçük kıvılcım → büyük supernova.
                             let amt = Int(item.amount) ?? 0
-                            let isGold = item.currency.uppercased().contains("GOLD")
+                            let isGold = item.currency.buyukHarf(.kod).contains("GOLD")
                             let rank = amt >= 100_000 ? 3 : (amt >= 10_000 ? 2 : (amt >= 1_000 ? 1 : 0))
                             // MONEY IN — kişiselleştirilmiş ray teklifinden gelindiyse taç
                             // O offer'ın adıyla (consume-once); yoksa generic (fallback).
@@ -205,7 +205,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                                     // ham backend kodunu basıyordu ("USD
                                     // SECURED" / "+1000 USD"); verilen birim P1X.
                                     title: crown?.title ?? (isGold ? AppLocale.t("topup.secured.gold")
-                                                                   : AppLocale.t("topup.secured.other", P1XSymbol.displayCode(item.currency).uppercased())),
+                                                                   : AppLocale.t("topup.secured.other", P1XSymbol.displayCode(item.currency).buyukHarf(.kod))),
                                     subtitle: crown?.subtitle ?? "+\(item.amount) \(isGold ? "Gold" : P1XSymbol.displayCode(item.currency))",
                                     accentHex: isGold ? Color.brandAmberBrightHex : Color.tierProHex,
                                     rank: rank,
@@ -264,9 +264,9 @@ final class CaravanTopupsViewModel: ObservableObject {
         } receiveValue: { [weak self] list in
             guard let self else { return }
             // Server-side USD/PCS döndü; all’ı da güncellemek istersen burada birleştirip dedup edebilirsin.
-            if currency.uppercased() == "USD" {
+            if currency.buyukHarf(.kod) == "USD" {
                 self.usd = list
-            } else if currency.uppercased() == "GOLD" {
+            } else if currency.buyukHarf(.kod) == "GOLD" {
                 self.gold = list
             }
             self.displayed = list
@@ -278,7 +278,7 @@ final class CaravanTopupsViewModel: ObservableObject {
 
     private func applyIncoming(_ items: [CaravanTopups]) {
         all = items
-        usd = items.filter { $0.currency.uppercased() == "USD" }
-        gold = items.filter { $0.currency.uppercased() == "GOLD" }
+        usd = items.filter { $0.currency.buyukHarf(.kod) == "USD" }
+        gold = items.filter { $0.currency.buyukHarf(.kod) == "GOLD" }
     }
 }

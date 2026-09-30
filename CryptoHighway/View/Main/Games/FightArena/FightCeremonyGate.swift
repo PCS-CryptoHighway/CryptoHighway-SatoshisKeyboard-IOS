@@ -54,6 +54,6 @@ enum FightCeremonyCTA: Equatable {
     /// başlıkları doktrin sesidir, çevrilmez — FightStance ile aynı sınıf).
     /// Hem SIRA (numara) hem AD taşır: numara merdiveni, ad kazanımı söyler.
     static func gateLabel(index: Int, title: String) -> String {
-        "KATA \(String(format: "%02d", index)) · \(title.uppercased()) ›"
+        "KATA \(String(format: "%02d", index)) · \(title.buyukHarf(.kod)) ›"
     }
 }

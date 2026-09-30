@@ -95,7 +95,7 @@ public enum RecordHallCloseReason: String, Sendable, Equatable {
 
     public static func from(raw: String?) -> RecordHallCloseReason? {
         guard let raw else { return nil }
-        return RecordHallCloseReason(rawValue: raw.uppercased())
+        return RecordHallCloseReason(rawValue: raw.buyukHarf(.kod))
     }
 }
 

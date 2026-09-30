@@ -422,12 +422,12 @@ struct KanitRafiView: View {
         switch karo.govde {
         case let .forge(_, esik, _, _):
             // i18n:[K] 2026-09-10 — tier adı deponun kanon sözlüğünden (TierDisplayInfo), çevrilmez.
-            return TierDisplayInfo.from(internalLevel: esik).prefix.uppercased()
+            return TierDisplayInfo.from(internalLevel: esik).prefix.buyukHarf(.kod)
         case let .muhur(periodType, _, _, _):
             return donemAdi(periodType)
         case let .yaldiz(set, _, _, _):
             // i18n:[K] 2026-09-10 — hat adı (BUSHIDO · TEMPEST · TETSU) kanon, codexRow ile aynı.
-            return set.rawValue.uppercased()
+            return set.rawValue.buyukHarf(.kod)
         }
     }
 

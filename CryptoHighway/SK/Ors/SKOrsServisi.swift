@@ -68,13 +68,13 @@ struct SKOrsNesneDTO: Decodable, Equatable, Identifiable {
     /// Kaybedildiyse onu alan koruyucunun no'su; sunucu bilmiyorsa nil.
     let lostToKeeperNo: Int?
 
-    var master: Bool { kind.uppercased() == "MASTER" }
+    var master: Bool { kind.buyukHarf(.kod) == "MASTER" }
     var kademe: SKKademe? { SKOrsKademe.coz(tier) }
     var nesne: SKForgeNesne? { kademe.map { SKForgeNesne(kademe: $0, arti: plus) } }
     var efsane: Bool { legend == true }
     /// Kaybedilen Satoshi's Keyboard deneme DEĞİLDİR (bir ad, bir anlam).
-    var kayip: Bool { lost ?? (efsane && status?.uppercased() == "EMBER") }
-    var trial: Bool { !kayip && (trialEndsAt != nil || status?.uppercased() == "EMBER") }
+    var kayip: Bool { lost ?? (efsane && status?.buyukHarf(.kod) == "EMBER") }
+    var trial: Bool { !kayip && (trialEndsAt != nil || status?.buyukHarf(.kod) == "EMBER") }
     /// Seçilebilir ve reforge'a girebilir: ne deneme ne kaybedilmiş.
     var elde: Bool { !trial && !kayip }
 }
@@ -163,7 +163,7 @@ struct SKOrsDefterSatiriDTO: Decodable, Equatable, Identifiable {
     let createdAt: String
     let roll: SKOrsAtisDTO
 
-    var master: Bool { kind?.uppercased() == "MASTER" }
+    var master: Bool { kind?.buyukHarf(.kod) == "MASTER" }
     var donusum: Bool { fromTier != toTier }
 }
 
