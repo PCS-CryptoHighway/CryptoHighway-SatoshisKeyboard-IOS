@@ -129,10 +129,13 @@ MUTASYONLAR = [
     (
         "bilesen-ad-buyutuldu",
         "BİLEŞEN",
-        lambda: yazB("case .bolum, .satir, .eylem, .ad: return .uppercase\n"
-                     "        case .mantra: return nil",
-                     "case .bolum, .satir, .eylem: return .uppercase\n"
-                     "        case .ad, .mantra: return nil"),
+        # ⚠ Çıpa 2026-09-30 (sk-dil-2) onarıldı: kasa tablosu iki `uppercase`
+        #   satırına ve `.ad, .mantra, .kartBasligi, …` nil satırına bölünmüştü;
+        #   eski iki satırlık çıpa `origin/sk`te de yoktu ve koşucu AssertionError
+        #   ile düşüyordu — hiçbir mutasyon kırmızı yakamıyordu.
+        lambda: yazB("case .ad: return .uppercase\n"
+                     "        case .mantra, .kartBasligi,",
+                     "case .ad, .mantra, .kartBasligi,"),
         # 🔴 Bir sigilin ADI büyütülürse bağırır ve anlamı bozulur —
         #   bu, kasa role bağlıyken YASADIR, tercih değil.
         "R2 — `.ad` büyük harfe kayarsa kasa-rol bağı kırılmıştır",
