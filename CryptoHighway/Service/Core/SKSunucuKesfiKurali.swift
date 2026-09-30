@@ -31,8 +31,11 @@ enum SKSunucuKesfiKurali {
     /// Keşif anahtarı: Info.plist `SKBonjourKesfi` = `$(SK_BONJOUR_KESFI)`;
     /// yalnız "YES" açar (Debug + testflight.sh). Boş/NO = keşif YOK — App Store
     /// derlemesi yerel ağı ARAMAZ ve izin sorusu çıkmaz.
+    /// Makine değeri: büyütülmez, yerelsiz karşılaştırılır (`buyuk_harf_yereli_guard` B1;
+    /// dosya `swiftc` ile tek başına derlendiği için `BuyukHarf` yardımcısı alınamaz).
     static func acikMi(_ deger: Any?) -> Bool {
-        (deger as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() == "YES"
+        (deger as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            .compare("YES", options: .caseInsensitive, locale: nil) == .orderedSame
     }
 
     /// Çözülen IPv4 kabul edilir mi? Yalnız özel ağ (RFC 1918: 10/8 ·
