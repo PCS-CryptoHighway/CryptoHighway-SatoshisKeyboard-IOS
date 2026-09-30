@@ -99,13 +99,13 @@ final class CaravanTopupsRepository {
         prefetchLimit: Int = 20
     ) -> AnyPublisher<[CaravanTopups], Error> {
 
-        let normalized = currency.uppercased()
+        let normalized = currency.buyukHarf(.kod)
 
         // Client-side: önce tüm listeyi al, sonra filtrele
         guard forceServerFilter else {
             return fetchAll(forceRefresh: false, prefetchLimit: prefetchLimit)
                 .map { all in
-                    all.filter { $0.currency.uppercased() == normalized }
+                    all.filter { $0.currency.buyukHarf(.kod) == normalized }
                 }
                 .eraseToAnyPublisher()
         }

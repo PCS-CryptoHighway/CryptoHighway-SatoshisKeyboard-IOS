@@ -109,7 +109,7 @@ struct PositionsCard: View {
                 // görünmüyordu ve sideColor hiç kullanılmıyordu: pill'e
                 // '· LONG/SHORT' soneki + rengi sideColor'dan (Short artık
                 // yeşil pill'de durmaz — TradesCard dürüstlüğü buraya geldi).
-                Text("\(derivedKeyboardLabel) · \(side.uppercased())")
+                Text("\(derivedKeyboardLabel) · \(side.buyukHarf(.kod))")
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(sideColor)
                     .lineLimit(1)
@@ -142,7 +142,7 @@ struct PositionsCard: View {
                     UIPasteboard.general.string =
                         // PARA İŞARETİ (P1XSymbol.swift) — ENTRY bir kripto
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
-                        "\(prettySymbol(coinName)) · \(derivedKeyboardLabel) · \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice)) · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
+                        "\(prettySymbol(coinName)) · \(derivedKeyboardLabel) · \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice)) · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {

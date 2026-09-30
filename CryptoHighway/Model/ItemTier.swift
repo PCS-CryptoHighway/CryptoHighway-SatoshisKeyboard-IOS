@@ -179,7 +179,7 @@ extension TierDisplayInfo {
         // i18n:[K] — TIER ADI (F3.1). "MAX" merdivenin tepesi, çevrilmez.
             if isPrimalAncient { return "PRIMAL ANCIENT · MAX" }
         guard !prefix.isEmpty else { return "" }
-        var tag = prefix.uppercased()
+        var tag = prefix.buyukHarf(.kod)
         if let dl = displayLevel { tag += " +\(dl)" }
         return tag
     }

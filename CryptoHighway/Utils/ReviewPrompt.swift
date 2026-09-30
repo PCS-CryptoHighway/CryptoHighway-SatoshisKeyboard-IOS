@@ -286,7 +286,7 @@ enum ReviewPrompt {
         guard let p = note.object as? PnLClosePayload else { return }
 
         // LİKİDASYON = ACI. Kazanım değil; üstelik istemi susturur.
-        if (p.closeReason ?? "").uppercased() == "LIQUIDATION" {
+        if (p.closeReason ?? "").buyukHarf(.kod) == "LIQUIDATION" {
             registerHurt()
             return
         }

@@ -65,7 +65,7 @@ struct ProCoinCard: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 0) {
-                        Text(symbol.uppercased())
+                        Text(symbol.buyukHarf(.kod))
                             .font(.inter(normalize(13), weight: .semibold))
                             .foregroundStyle(Color.rdlMetin)
 

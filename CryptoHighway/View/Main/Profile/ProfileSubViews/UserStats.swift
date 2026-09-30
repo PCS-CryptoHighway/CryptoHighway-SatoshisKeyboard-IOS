@@ -294,7 +294,7 @@ struct UserStats: View {
             }
         }
         .padding(normalizeWidth(12))
-        .holoFrame(accent: .cyan, label: title.uppercased().prefix(6) == "DAILY " ? "DAY" : "PERIOD")
+        .holoFrame(accent: .cyan, label: title.buyukHarf(.kod).prefix(6) == "DAILY " ? "DAY" : "PERIOD")
     }
 
     private func periodIcon(_ title: String) -> String {

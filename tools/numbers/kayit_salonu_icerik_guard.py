@@ -911,7 +911,7 @@ def kosu(strict=False):
                 ihlaller.append(f"Y10 · saf çekirdek {ad} taşıyor")
         if strict:
             try:
-                p = subprocess.run(["xcrun", "swiftc", "-typecheck", "-parse-as-library", str(cekirdek)], capture_output=True, text=True, timeout=240)
+                p = subprocess.run(["xcrun", "swiftc", "-typecheck", "-parse-as-library", str(cekirdek), str(KOK / "CryptoHighway/Utils/BuyukHarf.swift")], capture_output=True, text=True, timeout=240)
                 sayac["typecheck"] = f"exit={p.returncode}"
                 if p.returncode != 0:
                     ihlaller.append(f"Y10 · saf çekirdek typecheck KIRMIZI: {p.stderr.strip().splitlines()[:1]}")

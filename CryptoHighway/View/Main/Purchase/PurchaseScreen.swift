@@ -476,7 +476,7 @@ struct PurchaseScreen: View {
                         Text(next.pointsNeeded > 0
                              ? String(format: AppLocale.t("purchase.vip.ptsTo"),
                                       formatToShortNumber("\(next.pointsNeeded)"), next.name)
-                             : String(format: AppLocale.t("purchase.vip.ready"), next.name.uppercased()))
+                             : String(format: AppLocale.t("purchase.vip.ready"), next.name.buyukHarf(.kod)))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlSolukIkincil)
                     } else {
@@ -1667,7 +1667,7 @@ private struct OrderStandingStrand: View {
     // (PathLedger sahibi → dilüsyon önlendi); "rise to meet them" imrenme/hedef.
     private func vanguardLine(leader: OrderVanguardItemDTO, order: String) -> String {
         if leader.isMe { return String(format: AppLocale.t("purchase.orders.lead"), peopleLower(order)) }
-        return String(format: AppLocale.t("purchase.orders.vanguard"), leader.name.uppercased())
+        return String(format: AppLocale.t("purchase.orders.vanguard"), leader.name.buyukHarf(.kod))
     }
 
     var body: some View {
@@ -2583,7 +2583,7 @@ private struct PacksContent: View {
                             HStack(spacing: normalizeWidth(6)) {
                                 Image(systemName: "crown.fill")
                                     .font(.system(size: normalize(14), weight: .black))
-                                Text(pack.name.uppercased())
+                                Text(pack.name.buyukHarf(.kod))
                                     .font(.inter(normalize(16), weight: .black))
                             }
                             .foregroundStyle(Color.kervanAltini)
@@ -2718,7 +2718,7 @@ private struct PacksContent: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             // Header
             HStack {
-                Text(pack.name.uppercased())
+                Text(pack.name.buyukHarf(.kod))
                     .font(.inter(normalize(16), weight: .black))
                     .foregroundStyle(.brand)
 
@@ -2813,7 +2813,7 @@ private struct PacksContent: View {
         .purchaseSuccessOverlay(
             active: packPurchasedKey == pack.key,
             accent: .brandAmber,
-            title: String(format: AppLocale.t("purchase.founder.delivered"), pack.name.uppercased()),
+            title: String(format: AppLocale.t("purchase.founder.delivered"), pack.name.buyukHarf(.kod)),
             // ERİŞİM ÜRÜNÜ ≠ İÇERİK ÜRÜNÜ (2026-08-10 skill denetimi): Highway
             // Pass Premium gibi paketler `gold: 0, itemsJson: []` taşır — sattığı
             // şey bir ERİŞİM kilidi. Eski hâl her pakete "Items added to

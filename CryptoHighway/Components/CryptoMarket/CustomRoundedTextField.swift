@@ -54,7 +54,7 @@ struct CustomRoundedTextField: View {
                                     isFocused = false
                                 } label: {
                                     Text(verbatim: AppLocale.t("sk.klavye.tamam", value: "Done"))
-                                        .textCase(.uppercase)
+                                        .appBuyukHarf()
                                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                                         .foregroundStyle(Color.brandCyan)
                                         .tracking(2)

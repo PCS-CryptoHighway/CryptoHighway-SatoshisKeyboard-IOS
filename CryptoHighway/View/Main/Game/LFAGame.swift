@@ -342,10 +342,10 @@ struct LFAGame: View {
     /// ve `ham_kayit_ekranda_guard` o hâli görebilsin diye gizlenmez.
     static func pasifAdi(_ kod: String) -> String {
         let buyuk = kod.contains("_")
-            ? kod.uppercased()
+            ? kod.buyukHarf(.kod)
             : kod.reduce(into: "") { acc, ch in
                 if ch.isUppercase, !acc.isEmpty { acc.append("_") }
-                acc.append(Character(ch.uppercased()))
+                acc.append(Character(ch.buyukHarf(.kod)))
             }
         let cozulen = AppLocale.t("stat.\(buyuk)")
         return cozulen == "stat.\(buyuk)" ? kod : cozulen
@@ -529,7 +529,7 @@ struct LFAGame: View {
                 Text("MR")
                     .font(.inter(normalize(7), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.7))
-                    .textCase(.uppercase)
+                    .appBuyukHarf()
             }
 
             Text(mrValue)

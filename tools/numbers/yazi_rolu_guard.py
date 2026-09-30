@@ -105,7 +105,10 @@ BUYUK_ROLLER = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus", "i
 DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "ekranDegeri", "sonucDegeri", "satirMetni", "bilgi")
 MONO_TABAN = 0          # ÖLÇÜLDÜ 2026-09-14, GENİŞ süpürgeden SONRA
                         # (dar taramada 6 görünüyordu; gerçek kapsam 365'ti)
-UPPERCASED_TABAN = 14   # ÖLÇÜLDÜ 2026-09-14, düzeltmeden SONRA (başta 29):
+UPPERCASED_TABAN = 0    # 2026-09-30 (sk-dil-tarama): 14 → 0. Çıplak `.uppercased()`
+                        # kodda kalmadı; her büyütme `buyukHarf(.dil|.kod)` ile
+                        # yerelini yazar (`buyuk_harf_yereli_guard`).
+                        # Eski not — ÖLÇÜLDÜ 2026-09-14, düzeltmeden SONRA (başta 29):
                         # 15'i eyebrow sahasından söküldü, 3'ü elle düzeltildi
                         # (HeaderView · TopNavigatorBar · DisclaimerModal).
                         # Kalan 14'ün 13'ü ASCII kod ya da sunucudan gelen

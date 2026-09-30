@@ -223,7 +223,7 @@ enum SKAjanSozMetni {
         case .tetikSayiIste(let alan): return t("sk.ajan.tetikSayiIste", alan, alan == "trail" ? "1%" : "210")
         case .tetikFormda(let alan, let deger):
             let etiket = alan == "trail" ? t("sk.ajan.trailingEtiketi", SKAjanDurumu.sayiMetni(deger))
-                : "\(alan.uppercased()) \(SKAjanDurumu.sayiMetni(deger))"
+                : "\(alan.buyukHarf(.kod)) \(SKAjanDurumu.sayiMetni(deger))"
             return t("sk.ajan.tetikFormda", etiket)
         case .modZaten(let m): return t("sk.ajan.modZaten", modAdi(m))
         case .modGecis(let m, let deneme):

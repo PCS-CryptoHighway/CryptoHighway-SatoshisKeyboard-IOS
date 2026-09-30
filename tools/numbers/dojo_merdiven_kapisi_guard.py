@@ -67,6 +67,8 @@ BOUT = KOK / "CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift"
 DTO = KOK / "CryptoHighway/Service/BackendService/FightArenaService.swift"
 VM = KOK / "CryptoHighway/ViewModel/FightArenaViewModel.swift"
 PROBE = Path(__file__).resolve().parent / "dojo_merdiven_kapisi_probe.swift"
+# Büyük harf yardımcısı (sk-dil-tarama): çekirdek `buyukHarf(.kod)` çağırır; tek başına derlemede yanına alınır.
+BUYUK_HARF = KOK / "CryptoHighway/Utils/BuyukHarf.swift"
 
 
 def yorumsuz(s: str) -> str:
@@ -157,7 +159,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="chw-merdiven-") as d:
         cikti = Path(d) / "probe"
         derle = subprocess.run(
-            ["xcrun", "swiftc", "-O", "-parse-as-library", str(GATE), str(PROBE), "-o", str(cikti)],
+            ["xcrun", "swiftc", "-O", "-parse-as-library", str(GATE), str(BUYUK_HARF), str(PROBE), "-o", str(cikti)],
             capture_output=True,
             text=True,
             env={**os.environ, "DEVELOPER_DIR": dev},

@@ -41,9 +41,7 @@ enum AppLocale {
 
     /// Oyuncunun uygulama içinden seçtiği dil kodu. `LanguageManager` bu
     /// anahtarı ilk açılışta cihaz dilinden tohumlar.
-    static var code: String {
-        UserDefaults.standard.string(forKey: "app_language") ?? "en"
-    }
+    static var code: String { UygulamaDili.kod }
 
     /// Dil koduna göre `.lproj` bundle'ı. Dil koduyla anahtarlı önbellek —
     /// dil değişince farklı girdi kullanılır, bayat kalmaz.
@@ -130,4 +128,7 @@ enum AppLocale {
         let resolved = bundle(for: code).localizedString(forKey: key, value: value, table: nil)
         return resolved.isEmpty ? value : resolved
     }
+
+    /// Uygulama dilinin yereli — tek kaynak `UygulamaDili` (Utils/BuyukHarf.swift).
+    static var locale: Locale { UygulamaDili.yerel }
 }

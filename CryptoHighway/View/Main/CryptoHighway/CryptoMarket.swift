@@ -76,7 +76,7 @@ struct CryptoMarket: View {
     @FocusState private var isCoinFocused: Bool
 
     private func toBackend(_ s: String) -> String {
-        let up = s.uppercased()
+        let up = s.buyukHarf(.kod)
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
 

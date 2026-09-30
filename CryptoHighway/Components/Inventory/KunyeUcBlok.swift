@@ -247,7 +247,7 @@ enum KunyeMerdiven {
     static func ad(_ tier: ItemTier) -> String {
         let prefix = TierDisplayInfo.from(internalLevel: taban(tier)).prefix
         // i18n:[K] — TIER ADI (F3.1); sahne de aynı literali basar.
-        return prefix.isEmpty ? "STANDARD" : prefix.uppercased()
+        return prefix.isEmpty ? "STANDARD" : prefix.buyukHarf(.kod)
     }
 
     /// Basamağın aralığı: "+0 → +9" · "+0 → +999" · "+0 → +9999" · "MAX".
@@ -272,7 +272,7 @@ enum KunyeMerdiven {
         if info.isPrimalAncient { return info.stageTag }
         let dl = info.displayLevel ?? 0
         if info.prefix.isEmpty { return "+\(dl)" }
-        return info.prefix.uppercased() + " +\(dl)"
+        return info.prefix.buyukHarf(.kod) + " +\(dl)"
     }
 
     /// Kilitli basamağın ŞARTI. Şart bir teselli değil bir ölçüdür ve
@@ -577,7 +577,7 @@ struct KunyeUcBlok: View {
             let sahip = IdentityLadder.sahiplenilen(hat, items: userVM.userItems)
             satirlar.append(KunyeSatir(
                 KunyeMetin.tf("kunye.hand.set",
-                              hat.rawValue.uppercased(),
+                              hat.rawValue.buyukHarf(.kod),
                               TrueScale.exact(sahip),
                               TrueScale.exact(hat.codes.count)),
                 ton: .deger

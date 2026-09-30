@@ -92,7 +92,7 @@ public enum ReckoningOutcome: String, Sendable, Equatable {
     /// Sunucunun ham `closeReason` kodunu okur. Bilinmeyen/kapsam dışı sebep
     /// `nil` döner — ham kod ASLA ekrana basılmaz.
     public static func from(closeReason raw: String?) -> ReckoningOutcome? {
-        switch raw?.uppercased() {
+        switch raw?.buyukHarf(.kod) {
         case "LIQUIDATION": return .market
         case "STOP_LOSS":   return .stop
         default:            return nil

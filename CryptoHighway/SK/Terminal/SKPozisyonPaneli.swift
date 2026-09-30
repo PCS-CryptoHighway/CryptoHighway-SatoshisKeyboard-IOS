@@ -498,6 +498,6 @@ enum SKIslemSebebi {
 /// `en_US_POSIX`e mühürlü, emsal `SKKlavyeSanati.kapakYazisi`).
 enum SKModRozeti {
     static func ad(_ ham: String, varsayilan: SKMod) -> String {
-        (SKMod(rawValue: ham) ?? varsayilan).tusAdi.uppercased(with: Locale(identifier: "en_US_POSIX"))
+        (SKMod(rawValue: ham) ?? varsayilan).tusAdi.buyukHarf(.kod)
     }
 }

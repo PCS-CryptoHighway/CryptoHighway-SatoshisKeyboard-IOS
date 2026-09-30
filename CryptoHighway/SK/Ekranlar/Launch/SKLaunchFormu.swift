@@ -23,7 +23,7 @@ struct SKLaunchFormu: View {
                 SKYuzeyEtiketi(metin: "TICKER", dilAnahtari: "sk.m3.piyasa.form.ticker")
                 SKPiyasaGirdisi(yerTutucu: SKPiyasaMetin.t("sk.m3.piyasa.form.tickerIpucu", "2–8 LETTERS OR DIGITS"), metin: $model.ticker, buyukHarf: true, enFazla: 8)
                     .onChange(of: model.ticker) { _, y in
-                        let s = y.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
+                        let s = y.buyukHarf(.kod).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
                         if s != y { model.ticker = s }
                     }
                 SKYuzeyEtiketi(metin: "DEV BUY", dilAnahtari: "sk.m3.piyasa.form.devBuy", bilgi: "launch.rug")

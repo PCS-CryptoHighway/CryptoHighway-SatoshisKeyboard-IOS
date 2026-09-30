@@ -180,7 +180,7 @@ struct NameColorSheet: View {
                             // "herhâlde seçtiğim olmuştur" demez.
                             if let renk = vm.makbuzdakiRenk {
                                 Text(AppLocale.t("cosmetic.confirm.color.effect",
-                                                 renk.uppercased()))
+                                                 renk.buyukHarf(.kod)))
                                     .foregroundStyle(Color.rdlSoluk)
                                     .rdlYazi(.mantra)
                             }
@@ -244,7 +244,7 @@ struct NameColorSheet: View {
         guard let fiyat = vm.catalog?.nameColor.priceGold else { return "" }
         var satirlar = [
             AppLocale.t("cosmetic.confirm.color.effect",
-                        (onaylanacak ?? "").uppercased()),
+                        (onaylanacak ?? "").buyukHarf(.kod)),
             AppLocale.t("cosmetic.confirm.cost", TrueScale.exact(fiyat)),
         ]
         if let sahip = altin {

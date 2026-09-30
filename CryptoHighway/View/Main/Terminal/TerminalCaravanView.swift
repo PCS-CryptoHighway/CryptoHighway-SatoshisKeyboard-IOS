@@ -441,7 +441,7 @@ struct TerminalCaravanView: View {
                                 NotificationCenter.default.post(
                                     name: .realizePop,
                                     object: RealizePayload(
-                                        heroText: item.name.uppercased(),
+                                        heroText: item.name.buyukHarf(.kod),
                                         subtitle: AppLocale.t("market.joinedCaravan"),
                                         magnitude: .medium,
                                         tone: .gain,
