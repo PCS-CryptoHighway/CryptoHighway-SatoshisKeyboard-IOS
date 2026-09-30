@@ -79,6 +79,14 @@ else
 fi
 echo "== 0/1 API kapısı (kaynak: $API_KAYNAK) =="
 api_kapisi "$API_ETKIN" || exit 1
+# YEREL SUNUCU KEŞFİ (2026-09-28, sk-bonjour): TF derlemesi sunucuyu Bonjour
+#   servis türüyle (`_skgame._tcp`, "SK Dev Server") arar; yukarıdaki gömülü IP
+#   yalnız YEDEKTİR — Mac'in adresi değişse de build bağlanır. Release'in kendi
+#   değeri NO (App Store derlemesi yerel ağı aramaz); TF'ye YES burada verilir
+#   ve arşivin Info.plist'inde aşağıda doğrulanır. Sunucu tarafı:
+#   `SK_BONJOUR_ENABLED=true HOST=0.0.0.0 npm run dev` (Server/DURUM).
+KESIF_ARGS=(SK_BONJOUR_KESFI=YES)
+echo "   📡 keşif: Bonjour _skgame._tcp açık (gömülü adres yedek)"
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── 🔴 KAPI 0/3 — ENTITLEMENTS + KİMLİK (2026-08-22 eklendi) ─────────────────
@@ -384,7 +392,7 @@ fi
 ARCHIVE="$WORK/CryptoHighway-$BUILD.xcarchive"
 echo "== 1/3 arşiv (Release) =="
 xcodebuild -scheme CryptoHighway -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath "$ARCHIVE" -allowProvisioningUpdates "${API_ARGS[@]}" archive 2>&1 \
+  -archivePath "$ARCHIVE" -allowProvisioningUpdates "${API_ARGS[@]}" "${KESIF_ARGS[@]}" archive 2>&1 \
   | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" | grep -v AssetCatalog
 
 [ -d "$ARCHIVE" ] || { echo "🔴 arşiv üretilmedi"; exit 1; }
@@ -396,6 +404,10 @@ ARSIV_API=$(plutil -extract SKAPIBase raw "$ARCHIVE"/Products/Applications/*.app
 [ "$ARSIV_API" = "$API_ETKIN" ] || {
   echo "🔴 arşivin SKAPIBase='${ARSIV_API:-<yok>}' ama kapı '$API_ETKIN' onayladı — export YOK"; exit 1; }
 echo "   🌐 arşiv doğrulandı: SKAPIBase=$ARSIV_API"
+ARSIV_KESIF=$(plutil -extract SKBonjourKesfi raw "$ARCHIVE"/Products/Applications/*.app/Info.plist 2>/dev/null || true)
+[ "$ARSIV_KESIF" = YES ] || {
+  echo "🔴 arşivin SKBonjourKesfi='${ARSIV_KESIF:-<yok>}' (YES bekleniyordu) — build sunucuyu aramaz, export YOK"; exit 1; }
+echo "   📡 arşiv doğrulandı: SKBonjourKesfi=YES"
 
 DEST=upload
 [ "$CHW_UPLOAD" = "0" ] && DEST=export

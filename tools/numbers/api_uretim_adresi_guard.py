@@ -10,7 +10,8 @@ Bu nöbet o çarenin geri sökülmesini yakalar.
 Ölçer (yorumlar sökülür):
   Y1 · `struct APIConfig` gövdesinde HİÇBİR adres dizgesi yok (`"http…"`,
        `"ws…"`) — yedek, hangi adres olursa olsun, kara listeye dönüştür.
-  Y2 · `APIConfig.adres` `URL?` ve bir `return nil` yolu var (boş = OFFLINE).
+  Y2 · `APIConfig.gomuluAdres` `URL?` ve bir `return nil` yolu var (boş = OFFLINE);
+       `adres` = keşif ?? gömülü (2026-09-28, `sunucu_kesfi_guard` K5).
   Y3 · `CryptoHighway/**/*.swift` içinde üretim API'si yok: `api.cryptohighway.app`
        (büyük/küçük harf, sondaki nokta dahil), ham üretim IP'si `56.228.79.197`,
        ya da herhangi bir `*.cryptohighway.app` ALT ALANINA giden adres dizgesi.
@@ -72,10 +73,14 @@ def tara() -> tuple[int, list[str]]:
         satir = g[ADRES_DIZGESI.search(g).start():].split("\n", 1)[0]
         hata.append(f"Y1 · APIConfig gövdesinde adres dizgesi (yedek geri geldi): {satir.strip()}")
     olcum += 1
-    if not re.search(r"static\s+let\s+adres\s*:\s*URL\?", g):
-        hata.append("Y2 · `static let adres: URL?` yok — adres yokken OFFLINE yolu ölçülemiyor")
-    elif "return nil" not in g:
-        hata.append("Y2 · `APIConfig.adres` hiç `nil` dönmüyor — boş adres OFFLINE olmuyor")
+    # 2026-09-28 (sk-bonjour): taban artık iki katmanlı — `adres` keşif ?? gömülü
+    # (`sunucu_kesfi_guard` K5), gömülü katman `gomuluAdres`. OFFLINE yolu
+    # gömülü katmanın `nil`idir; keşif yalnız özel ağ IP'si üretir.
+    gm = re.search(r"static\s+let\s+gomuluAdres\s*:\s*URL\?", g)
+    if not gm:
+        hata.append("Y2 · `static let gomuluAdres: URL?` yok — adres yokken OFFLINE yolu ölçülemiyor")
+    elif "return nil" not in govde(g, gm.end()):
+        hata.append("Y2 · `APIConfig.gomuluAdres` hiç `nil` dönmüyor — boş adres OFFLINE olmuyor")
 
     for f in sorted(UYG.rglob("*.swift")):
         k = yorumsuz(f.read_text(encoding="utf-8", errors="ignore"))

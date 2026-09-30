@@ -289,6 +289,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2008;
 				SK_API_BASE = "http://localhost:3000";
+				SK_BONJOUR_KESFI = YES;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -331,6 +332,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2008;
 				SK_API_BASE = "";
+				SK_BONJOUR_KESFI = NO;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",

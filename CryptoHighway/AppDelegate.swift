@@ -58,6 +58,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         //      bozulmaz ve bu yüzden telemetriden ÖNCE çağrılabilir.
         GorselBellekKapisi.kur()
 
+        // YEREL SUNUCU KEŞFİ (2026-09-28, sk-bonjour) — ağ işi kendi kuyruğunda,
+        // ana iş parçacığını bekletmez. Yalnız `SKBonjourKesfi = YES` derlemede
+        // (Debug + TestFlight) tarayıcı kurar; App Store derlemesinde no-op.
+        // Telemetriden ÖNCE: ilk gönderim bulunan adrese gidebilsin.
+        SKSunucuKesfi.shared.baslat()
+
         FunnelTelemetry.shared.beginSession()
         FunnelTelemetry.shared.installCrashHandlers()
         // 2026-08-16 — `unclean_shutdown` gerçek kurulumlarda %70'ti ve NEDENİ
