@@ -94,7 +94,7 @@ struct SKOrsVurusu: View {
     }
 
     private var kademeSatiri: String {
-        let ad = SKOrsMetin.kademeAdi(nesne.tier).uppercased()
+        let ad = SKOrsMetin.kademeAdi(nesne.tier).buyukHarf(.kod)
         guard !nesne.master, let k = nesne.kademe else { return ad }
         let x = SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(k, nesne.plus))
         return nesne.efsane ? x : "\(ad) · \(x)"

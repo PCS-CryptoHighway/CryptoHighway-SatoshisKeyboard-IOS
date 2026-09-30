@@ -102,7 +102,7 @@ struct AnteroomShortlistFilterRow: View {
         } label: {
             // ZATEN ÇEVRİLİ: `statLabel` kaynağında `AppLocale.t("stat." + rawValue)`.
             Text(verbatim: kind.statLabel)
-                .textCase(.uppercase)
+                .appBuyukHarf()
                 .font(.system(.caption2, design: .monospaced, weight: .bold))
                 .tracking(1)
                 .lineLimit(1)

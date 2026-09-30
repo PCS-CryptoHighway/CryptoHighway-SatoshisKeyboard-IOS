@@ -348,7 +348,7 @@ struct Market: View {
                             symbol: "ALL",
                             // Kutlama etiketi — davranış etkilemez, ham enum
                             // yerine kullanıcı kelimesi gider.
-                            side: direction?.displayName.uppercased() ?? "REALIZE"
+                            side: direction?.displayName.buyukHarf(.kod) ?? "REALIZE"
                         )
                     )
                 }

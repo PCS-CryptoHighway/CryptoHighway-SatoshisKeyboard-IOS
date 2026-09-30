@@ -1485,6 +1485,10 @@
 "chat.action.block" = "ENGELLE";
 "chat.reported" = "Raporlandı. Bir insan okuyacak.";
 "chat.blocked" = "Engellendi. Onu bir daha görmeyeceksin.";
+"chat.block.done" = "Engellendi. Onu bir daha görmeyeceksin.";
+"chat.block.failed" = "Engellenemedi — tekrar dene.";
+"chat.report.done" = "Raporlandı. Bir insan okuyacak.";
+"chat.report.failed" = "Rapor gitmedi — tekrar dene.";
 "chat.report.reason" = "Dünya sohbetinden raporlandı";
 "chat.moderation.note" = "Bir mesajı raporlayabilir ya da bir oyuncuyu engelleyebilirsin. Engelleme anında geçerlidir ve onu her yerde gizler.";
 "loading.chat" = "KANAL AÇILIYOR";
@@ -4535,8 +4539,8 @@
 "pro.sim.watermark" = "CANLI VERİ · SANAL $";
 
 /* M1-E · E-2 — Item Terminal pili · CARAVAN · OFFICIAL · Sade Classic */
-"sk.terminal.pil.coins" = "COINS";
-"sk.terminal.pil.offers" = "OFFERS";
+"sk.terminal.pil.coins" = "COIN'LER";
+"sk.terminal.pil.offers" = "TEKLİFLER";
 "sk.terminal.official.link" = "Resmi mağaza";
 "sk.terminal.official.link.a11y" = "Resmi mağazayı aç";
 "sk.terminal.coins.bos" = "Henüz coin piyasası yok.";
@@ -4593,7 +4597,7 @@
 "sk.ors.engel.standardbitti" = "Standard merdiveni tamam.";
 "sk.ors.engel.tepe" = "Merdivenin tepesi.";
 "sk.ors.engel.kayip" = "Bu Satoshi's Keyboard sonraki koruyucuya kaybedildi. Kaybedilen Keyboard reforge edilemez.";
-"sk.ors.engel.trial" = "Trial keyboard'lar reforge edilmez.";
+"sk.ors.engel.trial" = "Deneme keyboard'ları reforge edilmez.";
 "sk.ors.hata.ag" = "Sunucuya ulaşılamadı — yeniden dokun, aynı vuruş yeniden gider.";
 "sk.ors.hata.yetersiz" = "Bu adım için gold ya da Sanal $ yetmiyor.";
 "sk.ors.masterad" = "Quantum Reforge Master";
@@ -4613,15 +4617,15 @@
 "sk.ors.probe.baslik" = "QUANTUM REFORGE";
 "sk.ors.rozet.oyunici" = "OYUN İÇİ";
 "sk.ors.rozet.kayip" = "KAYBEDİLDİ";
-"sk.ors.rozet.trial" = "TRIAL";
-"sk.ors.secici.baslik" = "KEYBOARD & MASTER";
-"sk.ors.secici.klavyeler" = "KEYBOARDS";
+"sk.ors.rozet.trial" = "DENEME";
+"sk.ors.secici.baslik" = "KEYBOARD VE MASTER";
+"sk.ors.secici.klavyeler" = "KEYBOARD'LAR";
 "sk.ors.secici.klavyeyok" = "Henüz keyboard yok.";
 "sk.ors.secici.master" = "QUANTUM REFORGE MASTER";
 "sk.ors.secici.masteryok" = "Henüz Master yok.";
 "sk.ors.secici.kayip" = "Koruyucu No. %d aldı";
 "sk.ors.secici.kayipnosuz" = "Kaybedildi · reforge edilemez";
-"sk.ors.secici.trial" = "Trial · reforge edilmez";
+"sk.ors.secici.trial" = "Deneme · reforge edilmez";
 "sk.ors.seviye" = "seviye %d";
 "sk.ors.tarif.baslik" = "TARİF";
 "sk.ors.tarif.boost" = "Boost Scroll ×%d";

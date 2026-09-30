@@ -178,7 +178,7 @@ final class CaravanViewModel: ObservableObject {
                             NotificationCenter.default.post(
                                 name: .purchaseAscension,
                                 object: PurchaseAscensionPayload(
-                                    title: crown?.title ?? item.name.uppercased(),
+                                    title: crown?.title ?? item.name.buyukHarf(.kod),
                                     subtitle: crown?.subtitle ?? "Secured to your arsenal.",
                                     accentHex: Color.brandAmberBrightHex,
                                     rank: 1,

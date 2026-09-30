@@ -208,7 +208,7 @@ private struct AssetAllocationRow: View {
                 // Coin icon + name
                 HStack(spacing: normalizeWidth(8)) {
                     CoinIcon(symbol: symbol, size: 28)
-                    Text(symbol.uppercased())
+                    Text(symbol.buyukHarf(.kod))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                 }
@@ -276,7 +276,7 @@ private struct CoinIcon: View {
             Circle()
                 .fill(.colorTextDark.opacity(0.1))
                 .overlay(
-                    Text(String(symbol.prefix(1)).uppercased())
+                    Text(String(symbol.prefix(1)).buyukHarf(.kod))
                         .font(.inter(normalize(size * 0.5), weight: .bold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                 )

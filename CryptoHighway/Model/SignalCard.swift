@@ -41,7 +41,7 @@ struct SignalCard: Decodable, Identifiable {
     /// oyuncu makinenin kelimesini okur. Tanınmayan durumda ZERO LAW'ın
     /// `unknown`ı basılır — bilmediğimizi söylemek, uydurmaktan dürüsttür.
     var statusLabel: String {
-        switch status.uppercased() {
+        switch status.buyukHarf(.kod) {
         case "OPEN":   return AppLocale.t("signal.status.open", value: "OPEN")
         case "CLOSED": return AppLocale.t("signal.status.closed", value: "CLOSED")
         default:       return ZeroLaw.unknown

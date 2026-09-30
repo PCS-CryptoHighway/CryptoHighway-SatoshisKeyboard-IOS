@@ -21,13 +21,13 @@
 "highwater.rung.top" = "Son basamak. Bu ölçüde bir sonraki sayı yok.";
 "highwater.measure.combo.title" = "%d COMBO";
 "highwater.measure.combo.desc" = "Tek bir koşuda, pencere kapanmadan önce tuttuğun en uzun zincir.";
-"highwater.measure.chains.title" = "%d CHAINS";
+"highwater.measure.chains.title" = "%d ZİNCİR";
 "highwater.measure.chains.desc" = "Seriyi kırmadan arka arkaya bitirdiğin en fazla koşu.";
-"highwater.measure.aps.title" = "%d APS PEAK";
+"highwater.measure.aps.title" = "%d APS ZİRVESİ";
 "highwater.measure.aps.desc" = "En hızlı tek saniyen; yalnız Omegatsu açıkken ölçülür. Aşağı yuvarlanır: ulaşmadığın bir zirve senin değildir.";
-"highwater.measure.plays.title" = "%d PLAYS";
+"highwater.measure.plays.title" = "%d KOŞU";
 "highwater.measure.plays.desc" = "Bitirdiğin her koşu. Bu ölçü yalnız sayar, ve saymak yeter.";
-"highwater.measure.watch.title" = "%d-DAY WATCH";
+"highwater.measure.watch.title" = "%d GÜNLÜK NÖBET";
 "highwater.measure.watch.desc" = "Şimdiye kadar tuttuğun en uzun nöbet: en iyi hâlinde üst üste döndüğün gün sayısı. Bir seri kırılınca bu düşmez.";
 "highwater.lore" = "Yüksek su işareti bir hatıra değildir. Suyun ulaştığı tam yüksekliğe, ulaştığı gün, taşa açılmış bir çizgidir; sonradan kimse tartışmasın diye. Su her zaman geri çekilir. Çizgi çekilmez. Bu salon o taştır: beş ölçü, her biri 'ne kadar ilerledin' sorusunun başka bir sorulma biçimi; hiçbiri ötekiyle çelişemez, çünkü hiçbiri aynı şeyi ölçmüyor. Birinde sonuncu olacaksın. Aynı gün, aynı seanstan, aynı ellerle, bir başkasında birinci olacaksın. İki sayı da yalan değil, ikisi de senin tamamın değil. Taşın yapmayı reddettiği tek şey geri inmektir.";
 "highwater.a11y.rung" = "%1$@. Şimdi %2$@, sonraki %3$@, %4$@ kaldı.";

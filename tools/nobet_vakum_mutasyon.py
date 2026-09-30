@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-`nobet_vakum_kapisi` GEÇİCİ YÜKSELİŞİ KÖR MÜ? — mutasyon sınavı (2026-09-22,
-denetim M1-B #33).
+`nobet_vakum_kapisi` MANDALI KÖR MÜ? — mutasyon sınavı (2026-09-22,
+denetim M1-B #33; 2026-09-28 geçici yükseliş kapandı, taban 5).
 
-Taban 5 → 6 yükselişi artık adlı ve tarihlidir. Bu betik o iki bağın ve
-mandalın kendisinin gerçekten kırmızı yaktığını gösterir.
+Bu betik mandalın iki yönde de gerçekten kırmızı yaktığını gösterir.
 
 ⚠ CANLI AĞACA DOKUNMAZ: `tools/` geçici bir köke kopyalanır, mutasyon
   KOPYADA yapılır ve kopyadaki kapı koşulur (kapı kökünü kendi yerinden
@@ -36,16 +35,12 @@ def taban_mut(kaynak: str, deger: int) -> str:
 
 
 MUTASYONLAR = [
-    ("M1 son gün geçmişte", KAPI,
-     lambda s: kapi_mut(s, '"son_gun": "2026-10-05"', '"son_gun": "2000-01-01"'),
-     "SÜRE DOLDU"),
-    ("M2 yükselişin sahibi başka nöbet", KAPI,
-     lambda s: kapi_mut(s, '"nobet": "tools/numbers/anayasa_kapi_kaydi_guard.py"',
-                        '"nobet": "tools/numbers/olmayan_guard.py"'),
-     "SAHİBİ KÖR DEĞİL"),
-    ("M3 taban 6 → 7 (genişleme)", TABAN, lambda s: taban_mut(s, 7),
-     "gerekçesiz genişleme"),
-    ("M4 taban 6 → 5 (kör 6 > taban)", TABAN, lambda s: taban_mut(s, 5),
+    # ⓘ 2026-09-28: GECICI_YUKSELIS bloğu kapandı (taban 6 → 5); onun iki
+    #   mutasyonu (son gün · sahip) konusuyla birlikte gitti. Kalan: mandalın
+    #   iki yönü — taban kör sayının üstünde de altında da kırmızı.
+    ("M1 taban 5 → 6 (kör 5 < taban)", TABAN, lambda s: taban_mut(s, 6),
+     "TABAN DÜŞÜRÜLEBİLİR"),
+    ("M2 taban 5 → 4 (kör 5 > taban)", TABAN, lambda s: taban_mut(s, 4),
      "MANDAL KIRILDI"),
 ]
 

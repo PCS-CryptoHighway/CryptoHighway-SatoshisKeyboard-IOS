@@ -406,7 +406,7 @@ struct ProfileItem: View {
                 LazyVStack(spacing: normalizeHeight(8)) {
                     ForEach(Array(userVM.notificationsItems.prefix(3))) {
                         item in
-                        let notificationType = NotificationType(rawValue: item.topic.uppercased()) ?? .system
+                        let notificationType = NotificationType(rawValue: item.topic.buyukHarf(.kod)) ?? .system
                         NotificationsItem(
                             imageName: notificationType.iconName,
                             notificationName: item.topic,

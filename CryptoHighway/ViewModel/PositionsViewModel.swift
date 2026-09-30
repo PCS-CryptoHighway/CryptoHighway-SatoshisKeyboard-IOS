@@ -631,7 +631,7 @@ final class PositionsViewModel: ObservableObject {
             guard let pos = closedPositions.first(where: { $0.id == id }) else {
                 continue  // CLOSED cache henüz yetişmedi; sonraki refresh tick'inde yakalar
             }
-            let reason = (pos.closeReason ?? "USER").uppercased()
+            let reason = (pos.closeReason ?? "USER").buyukHarf(.kod)
             // USER/MANUAL → manual close akışı zaten post etti, skip (çift overlay yok)
             guard reason != "USER", reason != "MANUAL" else { continue }
             let pnl = Double(pos.pnlUsd) ?? 0

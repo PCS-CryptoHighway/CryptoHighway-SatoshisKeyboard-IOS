@@ -95,7 +95,7 @@ struct LongShortSheet: View {
     }
 
     private var backendSymbol: String {
-        let up = coinName.uppercased()
+        let up = coinName.buyukHarf(.kod)
         return up.hasSuffix("USD") ? up : up + "USD"
     }
 
@@ -536,7 +536,7 @@ struct LongShortSheet: View {
                     // Türkçe oynayan oyuncuya İngilizce çıkıyordu.
                     Text(AppLocale.t("terminal.trial.active",
                                      "\(lev)",
-                                     s.tierLabel.map { " · \($0.uppercased())" } ?? "",
+                                     s.tierLabel.map { " · \($0.buyukHarf(.kod))" } ?? "",
                                      "\(left)", "\(total)"))
                         .rdlYazi(.mantra)
                         .foregroundStyle(Color.brandAmber)

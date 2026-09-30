@@ -45,7 +45,7 @@ enum RelicTime {
     /// ISO → "12 MAY 2026"; parse edilemezse nil (çağıran "—" basar).
     static func stampLabel(_ raw: String?) -> String? {
         guard let d = parse(raw) else { return nil }
-        return display.string(from: d).uppercased()
+        return display.string(from: d).buyukHarf(.kod)
     }
 }
 

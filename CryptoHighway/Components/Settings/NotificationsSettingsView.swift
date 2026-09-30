@@ -595,7 +595,7 @@ extension NotificationsSettingsView {
     private func updateUIToggles(with data: NotificationsPreferencesData) {
         //        print("📥 Backend Data: Enabled: \(data.pushEnabled), Topics: \(data.allowedTopics)")
 
-        let activeTopics = Set(data.allowedTopics.map { $0.uppercased() })
+        let activeTopics = Set(data.allowedTopics.map { $0.buyukHarf(.kod) })
 
         DispatchQueue.main.async {
             withAnimation {

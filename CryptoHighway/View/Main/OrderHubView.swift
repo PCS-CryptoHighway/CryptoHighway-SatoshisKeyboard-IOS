@@ -266,7 +266,7 @@ struct OrderHubView: View {
     /// people() "the Stormborn" → cümle başı "The Stormborn".
     private func peopleTitle(_ order: String) -> String {
         let p = people(order)
-        return p.prefix(1).uppercased() + p.dropFirst()
+        return p.prefix(1).buyukHarf(.kod) + p.dropFirst()
     }
 
     /// Convergence obligation strip — doktrin aksanı (kazanılmış kimlik rengi;
@@ -1156,7 +1156,7 @@ private struct OrderConvergenceUrgencyCard: View {
     @State private var reveal = false
 
     private var headline: String {
-        behind ? "\(myPeople.uppercased()) NEAR THE CREST" : "HOLD THE CREST"
+        behind ? "\(myPeople.buyukHarf(.kod)) NEAR THE CREST" : "HOLD THE CREST"
     }
     private var detail: String {
         behind
@@ -1257,7 +1257,7 @@ private struct OrderHeroBanner: View {
                     Text(AppLocale.t("orders.youAreOneOf"))
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .rdlYazi(.satir)
-                    Text(peopleName.uppercased())
+                    Text(peopleName.buyukHarf(.kod))
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(accent)
                     if let doctrineLine {

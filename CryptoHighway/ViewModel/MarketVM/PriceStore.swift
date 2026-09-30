@@ -96,7 +96,7 @@ final class PriceStore: ObservableObject {
                 // satır** sözlüğü tek atamayla yeniler ⇒ SwiftUI için 1 yayın.
                 var next = self.tickers  // COW: yalnız gerçekten değiştirilirse ayrılır
                 for (symbol, price) in prices {
-                    let upper = symbol.uppercased()
+                    let upper = symbol.buyukHarf(.kod)
                     let base = upper
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "")

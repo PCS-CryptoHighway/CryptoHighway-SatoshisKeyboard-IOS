@@ -109,7 +109,7 @@ MUTASYONLAR = [
     (
         "buyutme-taban-eksi",
         "NOBET",
-        lambda: yazN("UPPERCASED_TABAN = -1", "UPPERCASED_TABAN = 14"),
+        lambda: yazN("UPPERCASED_TABAN = -1", "UPPERCASED_TABAN = 0"),
         # 🔴 TÜRKÇE I: `String.uppercased()` yerele duyarsızdır ve
         #   "Bildirimler" → "BILDIRIMLER" üretir (doğrusu "BİLDİRİMLER").
         #   Kalan 14 saha ASCII kod ya da sunucudan gelen İngilizce ürün

@@ -74,7 +74,7 @@ final class SKTerminalBeslemeSaati {
 
     /// `BTCUSDT` → `BTC` (`SKBeslemeSaati` ile aynı temizleme).
     nonisolated static func temizle(_ sembol: String) -> String {
-        sembol.uppercased()
+        sembol.buyukHarf(.kod)
             .replacingOccurrences(of: "USDT", with: "")
             .replacingOccurrences(of: "USD", with: "")
     }

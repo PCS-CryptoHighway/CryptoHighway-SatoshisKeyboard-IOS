@@ -394,7 +394,8 @@ struct HaritaKartiGorunumu: View {
 
     private func bosSatiri(_ bos: HaritaBosMetin) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            Text(bos.ad.uppercased(with: LanguageManager.shared.locale))
+            // Sunucunun cümlesi (dil sunucuda seçilir) — VERİ beyanı, anahtar araması yok.
+            Text(verbatim: bos.ad.buyukHarf(.dil))
                 .font(HaritaTip.mono(.caption2, weight: .black))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1)
@@ -413,7 +414,7 @@ struct HaritaKartiGorunumu: View {
 
     private func kanalAdi(_ kanal: HaritaKanali) -> String {
         let ham = HaritaDil.tr ? kanal.adTr : kanal.ad
-        return ham.uppercased(with: LanguageManager.shared.locale)
+        return ham.buyukHarf(.dil)
     }
 
     private func kanalCumlesi(_ kanal: HaritaKanali) -> String {
