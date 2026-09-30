@@ -143,7 +143,7 @@ struct CryptoEquipmentView: View {
             }
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("CRYPTO EQUIPMENT")
+                Text(AppLocale.t("lfa.equipment.cryptoTitle"))
                     .foregroundStyle(Self.accent)
                     .rdlYazi(.bolum)
 

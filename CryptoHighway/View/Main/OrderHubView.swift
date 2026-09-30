@@ -453,7 +453,7 @@ struct OrderHubView: View {
         // çok-kişili yarışta görünür.
         let solo = vanguard.count == 1 && vanguard.first?.isMe == true
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text(solo ? "YOUR WATCH · THIS WEEK" : "VANGUARD · THIS WEEK")
+            Text(AppLocale.t(solo ? "orderHub.week.solo" : "orderHub.week.vanguard"))
                 .foregroundStyle(accent.opacity(0.85))
                 .rdlYazi(.bolum)
                 .padding(.horizontal, normalizeWidth(16))

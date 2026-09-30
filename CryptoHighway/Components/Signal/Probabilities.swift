@@ -122,7 +122,7 @@ struct Probabilities: View {
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
 
-                Text("Trend Probability\nIndicator")
+                Text(AppLocale.t("signal.trendProbability"))
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
@@ -174,7 +174,7 @@ struct Probabilities: View {
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
 
-                Text("Trend Probability\nIndicator")
+                Text(AppLocale.t("signal.trendProbability"))
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)

@@ -135,7 +135,7 @@ struct TerminalCashCardInfo: View {
                     )
                     .foregroundStyle(.brand)
 
-                Text("Market Price")
+                Text(AppLocale.t("terminal.marketPrice"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin)
             }
@@ -156,7 +156,7 @@ struct TerminalCashCardInfo: View {
 
                 HStack(spacing: 0) {
                     if isLoading {
-                        Text("Loading price information...")
+                        Text(AppLocale.t("terminal.priceLoading"))
                             .font(.inter(12, weight: .regular))
                             .foregroundStyle(.white.opacity(0.3))
                     } else {
@@ -203,7 +203,7 @@ struct TerminalCashCardInfo: View {
                     )
                     .foregroundStyle(.brand)
 
-                Text("Limit Price")
+                Text(AppLocale.t("terminal.limitPrice"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin)
             }

@@ -108,7 +108,7 @@ struct OrdersCard: View {
                         .minimumScaleFactor(0.7)
                         .p1xVoice(P1XSymbol.mark(formattedPrice(marginUsd)))
 
-                    Text("Limit Price")
+                    Text(AppLocale.t("terminal.limitPrice"))
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))

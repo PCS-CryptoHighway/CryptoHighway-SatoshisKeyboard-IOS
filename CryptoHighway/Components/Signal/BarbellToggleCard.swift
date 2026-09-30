@@ -20,11 +20,11 @@ struct BarbellToggleCard: View {
         VStack(spacing: normalizeHeight(8)) {
             HStack {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                    Text("Barbell Mode")
+                    Text(AppLocale.t("signal.barbell.mode"))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
 
-                    Text(isBarbellOn ? "10% market risk active" : "Market risk disabled")
+                    Text(AppLocale.t(isBarbellOn ? "signal.barbell.riskOn" : "signal.barbell.riskOff"))
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color.brandCyan)
                 }
@@ -90,7 +90,7 @@ struct BarbellToggleCard: View {
                 turnOff()
             }
         } message: {
-            Text("Turning off Barbell will close all open positions. Continue?")
+            Text(AppLocale.t("signal.barbell.offConfirm"))
         }
     }
 

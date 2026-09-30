@@ -578,7 +578,7 @@ struct FightBoutView: View {
                     // çevrilirse töreni TAŞIYAN cümle değil, TARİFİ olur.
                     // ⚠ `[K]` değil `[K-BLOK]`: C8/C9 yalnız blok mührünü okur
                     // (`c8_full` döngüsü `bloklu_K`ya bakar, `kasitli_K`ya değil).
-                    Text("ONE MORE BOUT")
+                    Text(AppLocale.t("fight.cta.oneMore"))
                         .rdlYazi(.bolum)
                         .foregroundStyle(stance.accent)
                         .frame(maxWidth: .infinity)
@@ -596,7 +596,7 @@ struct FightBoutView: View {
                 } label: {
                     // i18n:[K] 2026-09-10 — dövüş töreni damgası — TME'nin 'bir kez daha' çağrısı. Doktrin metni EN-kanonik
                     // kalır; çevrilirse töreni taşıyan cümle değil, tarifi olur.
-                    Text(cta == .attackAgain ? "ATTACK AGAIN" : "ONE MORE BOUT")
+                    Text(AppLocale.t(cta == .attackAgain ? "fight.cta.attackAgain" : "fight.cta.oneMore"))
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color.inkOnGold)

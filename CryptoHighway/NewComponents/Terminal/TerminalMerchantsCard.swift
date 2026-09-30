@@ -151,7 +151,7 @@ struct TerminalMerchantsCard: View {
                                     )
                             }
                         } else {
-                            Text("Select Pair")
+                            Text(AppLocale.t("terminal.selectPair"))
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(
                                     Color.rdlSoluk

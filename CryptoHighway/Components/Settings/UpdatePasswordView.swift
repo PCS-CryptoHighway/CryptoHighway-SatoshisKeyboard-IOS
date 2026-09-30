@@ -76,7 +76,7 @@ struct UpdatePasswordView: View {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
                     VStack(spacing: 0) {
                         HStack {
-                            Text("Current Password")
+                            Text(AppLocale.t("settings.password.current"))
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
@@ -90,7 +90,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(12))
                         
                         HStack {
-                            Text("New Password")
+                            Text(AppLocale.t("settings.password.new"))
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
@@ -105,7 +105,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(12))
                         
                         HStack {
-                            Text("Confirm New Password")
+                            Text(AppLocale.t("settings.password.confirm"))
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
@@ -120,7 +120,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(12))
                         
                         HStack {
-                            Text("Passwords do not match")
+                            Text(AppLocale.t("auth.password.mismatch"))
                                 .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorError)
                             Spacer()
@@ -211,7 +211,7 @@ struct UpdatePasswordView: View {
                     router.pop()
                 }
             } message: {
-                Text("Password updated.")
+                Text(AppLocale.t("settings.password.updated"))
             }
             // N-12 (2026-08-11): HATA alert'i `router.pop()` yapıyordu — yani
             // "mevcut şifren yanlış" diyip oyuncuyu ekrandan ATIYORDU; yeniden

@@ -195,7 +195,7 @@ struct TradesCard: View {
                     // Authenticity D1 (yasa 1,4) — 'Entry / Mark' etiketi tek değer
                     // basıyordu; kapanmış trade'de gerçek olan Entry / Close ikilisidir.
                     // closePrice boşsa (legacy veri) yalnız 'Entry Price' + tek değer.
-                    Text(closePrice.isEmpty ? "Entry Price" : "Entry / Close")
+                    Text(AppLocale.t(closePrice.isEmpty ? "market.trade.entryPrice" : "market.trade.entryClose"))
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
@@ -258,7 +258,7 @@ struct TradesCard: View {
                     // Authenticity D1 (yasa 1) — Liq. Price yalnız GERÇEK veri varsa
                     // basılır; placeholder'lı sahte '$1,234' satırı tamamen gitti.
                     if !liquidationPrice.isEmpty {
-                        Text("Liq. Price")
+                        Text(AppLocale.t("market.liqPrice"))
                             .font(.inter(normalize(10), weight: .regular))
                             .foregroundStyle(Color.rdlSolukIkincil)
                             .padding(.top, normalizeHeight(12))

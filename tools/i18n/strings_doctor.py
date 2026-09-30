@@ -995,6 +995,19 @@ def main():
     # Kapsam: yalnız NESİR. Tek kelimelik etiketler, sayı/sembol dizeleri,
     # SF Symbol adları, `verbatim:` ve zaten anahtarlı olanlar sayılmaz.
     PROSE = re.compile(r'(?<![\w.])Text\(\s*"([^"\\]{6,})"\s*\)')
+    # 🔴 İKİ KÖR NOKTA KAPATILDI (sk-dil-2, 2026-09-30). TR karesinde
+    # Activity'nin Pro kartı "Live-data leverage. Virtual coins." diye
+    # İngilizce basıyordu ve C8 90'ı sayarken onu SAYMIYORDU:
+    #   1. KAÇIŞLI literal — `[^"\\]` ters bölüyü dışlıyordu; `\n` taşıyan
+    #      her çok satırlı cümle (5 saha) C8'in dışındaydı.
+    #   2. TERNARY dalı — `Text(x ? "Show Less" : "Read More")` (11 saha,
+    #      8'inin TR karşılığı HİÇ yoktu) kalıba uymuyordu.
+    # İkisi de aynı listeye aynı ölçütle (≥ 6 harf, boşluk, harf) girer.
+    # Enterpolasyon (`\(`) C11'in işidir, burada dışarıda kalır. Kendi TR
+    # sözlüğünü taşıyan dosya (CoachmarkEngine sınıfı, C10'daki ölçüt) muaf.
+    PROSE_KACIS = re.compile(r'(?<![\w.])Text\(\s*"((?:[^"\\]|\\[^(])*\\[^(](?:[^"\\]|\\[^(])*)"\s*\)')
+    PROSE_UCLU = re.compile(r'(?<![\w.])Text\([^")]*\?\s*"((?:[^"\\]|\\[^(])*)"\s*:\s*"((?:[^"\\]|\\[^(])*)"\s*\)')
+    C8_TR_CHARS = re.compile(r'[çğıöşüÇĞİÖŞÜ]')
     # 🔴 C9'UN KÖR NOKTASI BURADA DOĞUYORDU (onarıldı 2026-08-17).
     # C8 kaydını `lit[:56]` ile KIRPIYOR — bu bir RAPORLAMA biçimidir (uzun
     # satır terminali taşırır), veri sınırı DEĞİL. Ama C9 üyelik testini o
@@ -1024,12 +1037,19 @@ def main():
             _ham = f.read()
         satirlar = yorum_maskele(_ham).split("\n")
         gizli = gorunmez_satirlar(_ham.split("\n")) | bloklu_K(_ham.split("\n"))
+        kendi_tr = ("isTR" in _ham or "isTurkish" in _ham) and len(C8_TR_CHARS.findall(_ham)) > 40
         for i, line in enumerate(satirlar, 1):
                 stripped = line.lstrip()
                 if stripped.startswith("//") or i in gizli:
                     continue
-                for m in PROSE.finditer(line):
-                    lit = m.group(1)
+                adaylar = [m.group(1) for m in PROSE.finditer(line)]
+                adaylar += [m.group(1) for m in PROSE_KACIS.finditer(line)]
+                if not kendi_tr:
+                    for m in PROSE_UCLU.finditer(line):
+                        adaylar += [m.group(1), m.group(2)]
+                for lit in adaylar:
+                    if len(lit) < 6:
+                        continue
                     if " " not in lit:            # tek kelime → etiket, nesir değil
                         continue
                     if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", lit):

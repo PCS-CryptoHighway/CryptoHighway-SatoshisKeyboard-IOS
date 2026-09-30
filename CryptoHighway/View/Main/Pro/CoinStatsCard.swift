@@ -25,7 +25,7 @@ struct CoinStatsCard: View {
             // MARK: Vol row
             HStack {
                 VStack(alignment: .leading) {
-                    Text("5m Vol")
+                    Text(AppLocale.t("coin.stats.vol5m"))
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                     Text(formatShort(vol5m))
@@ -35,7 +35,7 @@ struct CoinStatsCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .leading) {
-                    Text("Net Vol")
+                    Text(AppLocale.t("coin.stats.netVol"))
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                     Text(formatShort(netVol))

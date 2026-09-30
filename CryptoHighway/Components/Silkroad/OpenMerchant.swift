@@ -49,7 +49,7 @@ struct OpenMerchant: View {
                 TextField(
                     "",
                     text: $note,
-                    prompt: Text("Add a note for buyer (optional)")
+                    prompt: Text(AppLocale.t("silkroad.merchant.note"))
                         .foregroundStyle(Color.rdlMetin)
                 )
                 .font(.inter(normalize(12), weight: .regular))
@@ -96,7 +96,7 @@ struct OpenMerchant: View {
             Text(AppLocale.t("merchant.ledger.listing"))
                 .rdlYazi(.satir)
                 .foregroundStyle(Color.rdlSolukIkincil)
-            Text("Open Merchant")
+            Text(AppLocale.t("silkroad.merchant.open"))
                 .font(.inter(normalize(16), weight: .semibold))
                 .foregroundStyle(Color.rdlMetin)
         }
@@ -191,7 +191,7 @@ struct OpenMerchant: View {
                 hapticFeedback()
                 listForSaleAction()
             } label: {
-                Text("List for Sale")
+                Text(AppLocale.t("silkroad.merchant.list"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity)

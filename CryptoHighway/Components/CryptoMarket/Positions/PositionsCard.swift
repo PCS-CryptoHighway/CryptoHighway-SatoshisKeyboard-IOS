@@ -256,7 +256,7 @@ struct PositionsCard: View {
 
                     HStack(spacing: normalizeWidth(6)) {
                         SKIzKodu("FK24X5TE")
-                        Text("Liq. Price")
+                        Text(AppLocale.t("market.liqPrice"))
                             .font(.inter(normalize(10), weight: .regular))
                             .foregroundStyle(Color.rdlSolukIkincil)
                     }

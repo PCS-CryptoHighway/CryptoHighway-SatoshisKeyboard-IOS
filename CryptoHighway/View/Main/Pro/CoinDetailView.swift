@@ -109,7 +109,7 @@ struct CoinDetailView: View {
                                                     normalizeHeight(20)
                                                 )
 
-                                            Text("Token Info")
+                                            Text(AppLocale.t("coin.tokenInfo"))
                                                 .font(
                                                     .inter(
                                                         normalize(16),
@@ -281,7 +281,7 @@ struct CoinDetailView: View {
                     }
                 } label: {
                     HStack(spacing: normalizeWidth(4)) {
-                        Text(isDescriptionExpanded ? "Show Less" : "Read More")
+                        Text(AppLocale.t(isDescriptionExpanded ? "coin.desc.less" : "coin.desc.more"))
                             .font(.inter(normalize(10), weight: .regular))
                             .foregroundStyle(.brand)
 

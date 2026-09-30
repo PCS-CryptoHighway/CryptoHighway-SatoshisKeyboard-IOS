@@ -354,7 +354,7 @@ struct LFAGame: View {
     private func badgePassiveSection(_ slot: BadgeSlot) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
-                Text("BADGE PASSIVE")
+                Text(AppLocale.t("lfa.badgePassive"))
                     .font(.inter(normalize(11), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .tracking(1.5)
@@ -433,7 +433,7 @@ struct LFAGame: View {
                             }
                         }
                     } else {
-                        Text(slot.setComplete ? "Tap to select passive" : "Equip 3 items to unlock")
+                        Text(AppLocale.t(slot.setComplete ? "lfa.passive.select" : "lfa.passive.locked"))
                             .font(.inter(normalize(13), weight: .medium))
                             .foregroundStyle(Color.rdlSoluk)
                     }

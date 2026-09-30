@@ -334,7 +334,7 @@ struct StreakHubView: View {
 
             // ZERO LAW — hero kelimeye düştüğünde alt başlık "DAY ONE / DAY
             // STREAK" tekrarına düşmesin; eşik dili konuşur.
-            Text(streak > 0 ? "day streak" : "the chain starts here")
+            Text(AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start"))
                 .font(.inter(normalize(13), weight: .semibold))
                 .foregroundStyle(StreakPalette.textMuted)
                 .tracking(2)
@@ -929,7 +929,7 @@ struct StreakHubView: View {
                 Image(systemName: "rectangle.3.group.fill")
                     .font(.system(size: normalize(14), weight: .semibold))
                     .foregroundStyle(StreakPalette.flowPurple)
-                Text("Streak Badges")
+                Text(AppLocale.t("streak.badges.title"))
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(StreakPalette.textBright)
             }
@@ -1041,7 +1041,7 @@ struct StreakHubView: View {
             HStack(spacing: 8) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(13), weight: .bold))
-                Text(hasChain ? "PLAY TO CONTINUE STREAK" : "PLAY TO BEGIN THE CHAIN")
+                Text(AppLocale.t(hasChain ? "streak.cta.continue" : "streak.cta.begin"))
                     .tracking(2)
             }
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))

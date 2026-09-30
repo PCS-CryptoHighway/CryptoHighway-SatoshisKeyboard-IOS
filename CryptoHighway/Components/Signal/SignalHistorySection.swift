@@ -19,7 +19,7 @@ struct SignalHistorySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            Text("Streak History")
+            Text(AppLocale.t("signal.streakHistory"))
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))

@@ -23,7 +23,7 @@ struct LFAModeSelectionView: View {
 
                         // Title
                         VStack(spacing: normalizeHeight(6)) {
-                            Text("LASER FOCUS AGAIN CORE")
+                            Text(AppLocale.t("lfa.mode.core"))
                                 .font(.inter(normalize(13), weight: .bold))
                                 .foregroundStyle(Color.rdlSoluk)
                                 .tracking(2)
@@ -56,7 +56,7 @@ struct LFAModeSelectionView: View {
                                         .font(.inter(normalize(16), weight: .bold))
                                         .foregroundStyle(Color.rdlMetin)
 
-                                    Text("Tap, combo, unleash Omegatsu")
+                                    Text(AppLocale.t("lfa.mode.coreSub"))
                                         .font(.inter(normalize(12), weight: .medium))
                                         .foregroundStyle(Color.rdlSoluk)
                                 }

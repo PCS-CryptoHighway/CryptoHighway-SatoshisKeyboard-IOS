@@ -177,7 +177,7 @@ struct SelectPairSheet: View {
                                             HapticManager.fire(.tap)
                                             marketPlaceVM.getPairs()
                                         } label: {
-                                            Text("Try Again")
+                                            Text(AppLocale.t("pair.sheet.tryAgain"))
                                                 .font(.inter(13, weight: .bold))
                                                 .foregroundStyle(Color.rdlVurguUstu)
                                                 .padding(.horizontal, normalizeWidth(20))

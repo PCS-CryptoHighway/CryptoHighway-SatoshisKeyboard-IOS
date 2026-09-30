@@ -30,7 +30,7 @@ struct AvatarUpdateView: View {
 
                 VStack(spacing: 0) {
                     HStack {
-                        Text("choose an avatar*")
+                        Text(AppLocale.t("settings.avatar.choose"))
                             .font(.inter(normalize(16), weight: .medium))
                             .foregroundStyle(Color.rdlMetin)
                         Spacer()

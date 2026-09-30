@@ -217,7 +217,7 @@ struct LFALaserView: View {
     private func resultBlock(result: TycoonHarvestResult) -> some View {
         VStack(spacing: normalizeHeight(12)) {
             VStack(spacing: normalizeHeight(4)) {
-                Text("OFFLINE HOURS")
+                Text(AppLocale.t("lfa.laser.offlineHours"))
                     .foregroundStyle(Self.textMuted)
                     .rdlYazi(.satir)
                 Text("\(result.formattedHours)h")
@@ -231,7 +231,7 @@ struct LFALaserView: View {
                 .padding(.horizontal, normalizeWidth(40))
 
             VStack(spacing: normalizeHeight(4)) {
-                Text("P1X EARNED")
+                Text(AppLocale.t("lfa.laser.p1xEarned"))
                     .foregroundStyle(Self.textMuted)
                     .rdlYazi(.satir)
                 Text("+\(result.formattedAmount)")
@@ -283,7 +283,7 @@ struct LFALaserView: View {
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: normalize(11), weight: .semibold))
-                Text("MANAGE EQUIPMENT")
+                Text(AppLocale.t("lfa.laser.manageEquipment"))
                     .rdlYazi(.bolum)
                 Image(systemName: "arrow.right")
                     .font(.system(size: normalize(10), weight: .bold))

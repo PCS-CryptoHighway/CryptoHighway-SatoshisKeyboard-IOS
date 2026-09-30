@@ -17,7 +17,7 @@ struct CryptoMarketEquipSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("CRYPTO EQUIPMENT")
+            Text(AppLocale.t("lfa.equipment.cryptoTitle"))
                 .font(.inter(normalize(11), weight: .bold))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .tracking(1.5)
@@ -177,7 +177,7 @@ struct CryptoMarketEquipSection: View {
 
             if pickerItems.isEmpty {
                 Spacer()
-                Text("No items available")
+                Text(AppLocale.t("lfa.equipment.empty"))
                     .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()

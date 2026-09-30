@@ -49,7 +49,7 @@ struct ItemDetailView: View {
                     
                     Spacer()
                     
-                    Text("Item Details")
+                    Text(AppLocale.t("silkroad.itemDetails"))
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                     

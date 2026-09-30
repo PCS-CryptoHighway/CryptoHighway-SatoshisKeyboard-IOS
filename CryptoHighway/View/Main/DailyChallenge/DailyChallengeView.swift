@@ -104,7 +104,7 @@ struct DailyChallengeView: View {
             vm.fetchToday()
             vm.fetchStatus()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
-            router.pageTitle = "Daily Challenge"
+            router.pageTitle = AppLocale.t("page.dailyChallenge")
         }
         .onReceive(NotificationCenter.default.publisher(for: .gameActionPerformed)) { _ in
             vm.fetchStatus()

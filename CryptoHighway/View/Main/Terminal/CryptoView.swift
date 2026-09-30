@@ -840,13 +840,13 @@ struct CryptoView: View {
                 .foregroundStyle(pnlColor)
                 .padding(.top, normalizeHeight(8))
 
-            Text("Realize All Positions")
+            Text(AppLocale.t("terminal.realizeAll"))
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
 
             VStack(spacing: normalizeHeight(12)) {
                 HStack {
-                    Text("Open Positions")
+                    Text(AppLocale.t("terminal.openPositions"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                     Spacer()

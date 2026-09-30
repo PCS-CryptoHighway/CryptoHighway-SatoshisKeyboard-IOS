@@ -249,11 +249,11 @@ struct HistoryView: View {
                     radius: normalize(18)
                 )
 
-            Text("No marketplace activity yet")
+            Text(AppLocale.t("history.market.empty"))
                 .font(.inter(normalize(14), weight: .semibold))
                 .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
-            Text("Trades you complete in the Terminal marketplace appear here.")
+            Text(AppLocale.t("history.market.emptyBody"))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
@@ -267,7 +267,7 @@ struct HistoryView: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "arrow.right.circle.fill")
                         .font(.system(size: normalize(13), weight: .semibold))
-                    Text("Open Marketplace")
+                    Text(AppLocale.t("history.market.open"))
                         .font(.inter(normalize(13), weight: .black))
                         .tracking(1)
                 }

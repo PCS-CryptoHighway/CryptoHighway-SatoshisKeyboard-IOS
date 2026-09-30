@@ -1,4 +1,4 @@
-18
+5
 # PARA YÜZEYİ DİL BORCU — MANDAL (yalnız DÜŞER).
 #
 # KAPSAM: C8 + C11 + C12 · yol deseni Purchase/ · Silkroad/ · Terminal/ ·
@@ -41,3 +41,4 @@
 #   ⚠ SINIR dürüstçe: "ulaşılamaz" = 77 dosyalık ÖLÇÜLMÜŞ yüzey kümesinde
 #   YOK demektir, "ölü kod" demek DEĞİL. Yokluk iddiası kapsam ister
 #   ([[feedback_yokluk_iddiasi]]).
+# 2026-09-30 · sk-dil-2: C8 para yüzeyi 13 → 0 (Terminal/Silkroad ham nesri anahtara taşındı); kalan 5 = C11/C12.

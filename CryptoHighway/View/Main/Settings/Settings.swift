@@ -185,7 +185,7 @@ extension Settings {
                             .foregroundStyle(sfxEnabled ? .brand : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $sfxEnabled) {
-                            Text("Sound Effects")
+                            Text(AppLocale.t("settings.soundEffects"))
                                 .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)
                         }
@@ -202,7 +202,7 @@ extension Settings {
                             .foregroundStyle(hapticEnabled ? .brand : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $hapticEnabled) {
-                            Text("Haptic Feedback")
+                            Text(AppLocale.t("settings.haptics"))
                                 .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)
                         }
@@ -309,7 +309,7 @@ extension Settings {
                         }
                     } label: {
                         HStack {
-                            Text("Contact Us")
+                            Text(AppLocale.t("settings.contactUs"))
                                 .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)
 

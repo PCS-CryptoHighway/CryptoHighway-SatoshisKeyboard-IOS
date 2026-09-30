@@ -619,7 +619,7 @@ struct QuantumForgeView: View {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(Color.brandRed)
-                Text("PRIMAL ANCIENT")
+                Text(AppLocale.t("forge.primalAncient"))
                     .font(.inter(normalize(14), weight: .black))
                     .foregroundStyle(Color.brandRed)
                     .tracking(1)
@@ -926,7 +926,7 @@ struct QuantumForgeView: View {
                             .foregroundStyle(vm.useCopyScroll ? Color.brandCyan : Color.rdlMetin.opacity(0.3))
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Copy Scroll")
+                            Text(AppLocale.t("forge.copyScroll"))
                                 .font(.inter(normalize(13), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)
                             (Text(LocalizedStringKey("forge.count.available")) + Text(verbatim: " · \(vm.copyScrollCount)"))
@@ -1035,7 +1035,7 @@ struct QuantumForgeView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             // i18n:[K] — MEKANİK ADI. `RefineMaster` kanonik item, "REFINE FIRE"
                 // onun eylemi; ikisi de F3.1 [K] listesinde.
-                Text("REFINE FIRE (RefineMaster)")
+                Text(AppLocale.t("forge.refineFire"))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.bolum)
 
@@ -1122,7 +1122,7 @@ struct QuantumForgeView: View {
                     } else {
                         Image(systemName: "flame.fill")
                         // i18n:[K] — ÖZELLİK ADI (glossary_naming: Quantum · Forge).
-                        Text("QUANTUM REFORGE")
+                        Text(AppLocale.t("forge.quantumReforge.caps"))
                     }
                 }
                 .font(.inter(normalize(16), weight: .black))

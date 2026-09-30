@@ -351,7 +351,7 @@ struct Wallet: View {
                             .font(.system(size: normalize(40)))
                             .foregroundStyle(Color.brandCyan)
 
-                        Text("Barbell Strategy")
+                        Text(AppLocale.t("wallet.barbellStrategy"))
                             .font(.inter(normalize(20), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
                     }

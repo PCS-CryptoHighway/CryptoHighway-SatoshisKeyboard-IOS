@@ -364,7 +364,8 @@ fi
 # 2026-09-29 · dalga 3 birleşimi: sk 364 + M2'nin iki nöbeti (sk_adalet_guard · sk_paket_oran_guard) = 366 (ölçüldü).
 # 2026-09-29 · tuş etiketi birleşimi: sk 366 + tus_ic_boslugu_guard = 367 (ölçüldü).
 # 2026-09-29 · yarım-yukarı birleşimi: sk 368 (efsane) + yarim_yukari_kisaltma_guard = 369 (ölçüldü).
-NOBET_TABANI=371
+# 2026-09-30 · sk-dil-2: 371 + tr_buyuk_ad_guard (TR'de İngilizce ad TR yereliyle büyütülüyordu: ACTİVİTY) = 372.
+NOBET_TABANI=372
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -186,7 +186,7 @@ struct RewardsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(campaign.isActive ? "ACTIVE" : "ENDED")
+                        Text(AppLocale.t(campaign.isActive ? "rewards.campaign.active" : "rewards.campaign.ended"))
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(
                                 campaign.isActive

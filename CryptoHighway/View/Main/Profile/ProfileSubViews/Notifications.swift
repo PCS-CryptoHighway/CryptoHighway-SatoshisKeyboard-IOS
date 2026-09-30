@@ -72,7 +72,7 @@ struct Notifications: View {
                             SFXManager.shared.playEnhanced(.success, haptic: .successPop)
                             userVM.readAllNotifications()
                         } label: {
-                            Text("Read All")
+                            Text(AppLocale.t("notifications.readAll"))
                                 .font(.inter(normalize(12), weight: .medium))
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                                 .padding(.vertical, normalizeHeight(8))
@@ -331,7 +331,7 @@ struct Notifications: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "gear")
-                    Text("Notification preferences")
+                    Text(AppLocale.t("notifications.preferences"))
                 }
                 .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(.brand)

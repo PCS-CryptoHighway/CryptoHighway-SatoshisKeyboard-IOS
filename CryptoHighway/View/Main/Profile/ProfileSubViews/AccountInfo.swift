@@ -286,7 +286,7 @@ struct AccountInfo: View {
                             Text("Disclaimer")
                                 .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(Color.rdlMetin)
-                            Text("Virtual-only currencies, no real money, deterministic Reforge path")
+                            Text(AppLocale.t("account.info.virtualOnly"))
                                 .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(Color.rdlSoluk)
                                 .lineLimit(2)
@@ -326,10 +326,10 @@ struct AccountInfo: View {
                             .frame(width: normalizeWidth(28))
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Sign out / Delete account")
+                            Text(AppLocale.t("account.signOutDelete.title"))
                                 .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(Color.rdlMetin)
-                            Text("End your session or permanently delete your account.")
+                            Text(AppLocale.t("account.signOutDelete.body"))
                                 .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(Color.rdlSoluk)
                                 .lineLimit(2)

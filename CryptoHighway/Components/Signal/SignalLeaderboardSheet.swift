@@ -29,7 +29,7 @@ struct SignalLeaderboardSheet: View {
             VStack(spacing: 0) {
                 // Header
                 HStack {
-                    Text("Streak Leaderboard")
+                    Text(AppLocale.t("signal.leaderboard.title"))
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                     Spacer()
@@ -128,7 +128,7 @@ struct SignalLeaderboardSheet: View {
                 let entries = currentEntries
                 if entries.isEmpty {
                     Spacer()
-                    Text("No data yet")
+                    Text(AppLocale.t("signal.leaderboard.empty"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(Color.rdlSolukIkincil)
                     Spacer()

@@ -22,7 +22,7 @@ struct AgeGateField: View {
 
     var body: some View {
         VStack(spacing: normalizeHeight(6)) {
-            Text("Date of Birth")
+            Text(AppLocale.t("auth.dob"))
                 .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
 

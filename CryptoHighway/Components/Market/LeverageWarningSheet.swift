@@ -90,7 +90,7 @@ struct LeverageWarningSheet: View {
                         }
 
                         // Label
-                        Text("Don't show again for 30 days")
+                        Text(AppLocale.t("leverage.warning.snooze"))
                             .font(.inter(normalize(14), weight: .medium))
                             .foregroundStyle(Color.colorTextMutedDark)
                     }

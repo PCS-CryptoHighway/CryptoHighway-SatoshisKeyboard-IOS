@@ -624,7 +624,7 @@ struct LongShortSheet: View {
             // (gerçek dolar iması). Oyunun para birimi P1X'tir ve parayla
             // satın alınamaz. "(virtual)" ibaresi gereksizleşti: sembolün
             // kendisi zaten oyun parası olduğunu söylüyor.
-            Text("Pay in P1X")
+            Text(AppLocale.t("terminal.payInP1x"))
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSolukIkincil)
 
@@ -685,7 +685,7 @@ struct LongShortSheet: View {
     /// brand-tinted border ile vurgulu.
     private var limitPriceCard: some View {
         VStack(spacing: 0) {
-            Text("Limit Price")
+            Text(AppLocale.t("terminal.limitPrice"))
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSolukIkincil)
 

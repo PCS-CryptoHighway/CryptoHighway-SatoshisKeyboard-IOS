@@ -53,7 +53,7 @@ struct PassiveHarvestSheet: View {
                 if result.claimed {
                     VStack(spacing: normalizeHeight(12)) {
                         HStack {
-                            Text("Offline Hours")
+                            Text(AppLocale.t("harvest.passive.offlineHours"))
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
@@ -65,7 +65,7 @@ struct PassiveHarvestSheet: View {
                         Divider().background(.colorTextDark.opacity(0.1))
 
                         HStack {
-                            Text("P1X Earned")
+                            Text(AppLocale.t("harvest.passive.p1xEarned"))
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()

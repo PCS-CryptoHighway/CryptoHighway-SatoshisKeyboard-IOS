@@ -49,12 +49,12 @@ struct InfoCloseSheet: View {
                 .ignoresSafeArea()
             
                 VStack(spacing: 0){
-                    Text("Harvest Profits")
+                    Text(AppLocale.t("harvest.title"))
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                         .padding(.top, normalizeHeight(32))
                     
-                    Text("No profits available to harvest right now.")
+                    Text(AppLocale.t("harvest.empty"))
                         .font(.inter(normalize(16), weight: .regular))
                         .foregroundStyle(Color.rdlMetin)
                         .padding(.top, normalizeHeight(32))

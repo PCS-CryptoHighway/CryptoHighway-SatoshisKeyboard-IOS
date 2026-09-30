@@ -205,17 +205,17 @@ extension NotificationsSettingsView {
     /// reminder immediately.
     private var gameRemindersSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("Game Reminders")
+            Text(AppLocale.t("settings.notif.gameReminders"))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
-                    Text("Streak Reminder")
+                    Text(AppLocale.t("settings.notif.streakReminder"))
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
 
-                    Text("22 h after each Omegatsu — \"your streak is at risk\"")
+                    Text(AppLocale.t("settings.notif.streakReminderHint"))
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
                 }
@@ -387,11 +387,11 @@ extension NotificationsSettingsView {
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
-                    Text("Push Notifications")
+                    Text(AppLocale.t("settings.notif.push"))
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
 
-                    Text("Enable or disable push notifications")
+                    Text(AppLocale.t("settings.notif.pushHint"))
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
                 }
@@ -421,7 +421,7 @@ extension NotificationsSettingsView {
 
     private var topicsHeaderView: some View {
         HStack {
-            Text("Notification Topics")
+            Text(AppLocale.t("settings.notif.topics"))
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
             Spacer()

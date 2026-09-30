@@ -55,6 +55,9 @@ BASLIK = re.compile(r"^[·🔴✅⚠]\s+(C\d+)\s")
 #   gelen metin. Onun borcu ayrı ve daha büyük (173), kendi cırcırı var; buraya
 #   katmak iki farklı kusuru tek sayıda eritirdi ([[feedback_ham_sayi_yaniltir]]).
 SINIFLAR = ("C8", "C11", "C12")
+# Raporun kendi başlığındaki sayı (`· C8 …: N`) — vakum bunu çıkarılan
+# bulgu sayısıyla karşılaştırır.
+BASLIK_SAYISI: dict = {}
 
 
 def c8_bulgulari(cikti: str):
@@ -70,6 +73,9 @@ def c8_bulgulari(cikti: str):
         m = BASLIK.match(s)
         if m:
             sinif = m.group(1)
+            if sinif in SINIFLAR:
+                sayi = re.search(r":\s*(\d+)", s[m.end():])
+                BASLIK_SAYISI[sinif] = int(sayi.group(1)) if sayi else -1
             continue
         if sinif in SINIFLAR:
             b = BULGU.match(s)
@@ -124,10 +130,29 @@ def main() -> int:
                        capture_output=True, text=True, cwd=str(KOK), timeout=900)
     cikti = (r.stdout or "") + (r.stderr or "")
 
+    BASLIK_SAYISI.clear()
     hepsi = c8_bulgulari(cikti)
     # VAKUM: C8 bloğu hiç görünmediyse "0 para borcu" İYİ HABER DEĞİLDİR.
-    if len(hepsi) < 20:
-        print(f"🔴 VAKUM: {'/'.join(SINIFLAR)} bloklarından yalnız {len(hepsi)} bulgu okundu — "
+    # 🔴 ESKİ ÖLÇÜT "≥ 20 bulgu" İDİ (sk-dil-2, 2026-09-30): borç ERİDİKÇE
+    #   (C8 90 → 0) kapı kendi başarısını vakum sanıp kırmızı yandı. Ölçüt
+    #   artık SAYI değil BÜTÜNLÜK: üç blok başlığı da raporda VAR ve her
+    #   bloktan çıkarılan bulgu sayısı başlığın kendi söylediği sayıya EŞİT.
+    #   Rapor biçimi değişirse ya da `--tam` keserse eşitlik bozulur.
+    eksik = [s for s in SINIFLAR if s not in BASLIK_SAYISI]
+    sayim = {s: 0 for s in SINIFLAR}
+    sinif = None
+    for satir in cikti.splitlines():
+        s = re.sub(r"\x1b\[[0-9;]*m", "", satir)
+        m = BASLIK.match(s)
+        if m:
+            sinif = m.group(1)
+            continue
+        if sinif in SINIFLAR and BULGU.match(s):
+            sayim[sinif] += 1
+    uyusmaz = [f"{s} başlık {BASLIK_SAYISI[s]} ≠ okunan {sayim[s]}"
+               for s in SINIFLAR if s in BASLIK_SAYISI and BASLIK_SAYISI[s] != sayim[s]]
+    if eksik or uyusmaz:
+        print(f"🔴 VAKUM: blok başlığı yok {eksik} · {' · '.join(uyusmaz)} — "
               "rapor biçimi değişmiş ya da `--tam` kesiliyor. "
               "'Sıfır para borcu' burada ÖLÇÜLMEMEKTİR.")
         return 1

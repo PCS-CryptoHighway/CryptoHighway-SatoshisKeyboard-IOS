@@ -319,7 +319,10 @@ struct ActivityView: View {
                 lfaVM.fetchEquippedItems()
             }
             // Plan §59 PASS 2 — page title sol-üst Top-Navigator yukarısı
-            router.pageTitle = "Activity"
+            // Sekme ADI (kanonik, çevrilmez: `sk.cip.activity` = "ACTIVITY" iki dilde).
+            // Büyük harfle YAZILIR: başlık uygulama yereliyle büyütülür ve TR'de
+            // "Activity" → "ACTİVİTY" oluyordu (sk-dil-2). Zincir anahtarı `.kod` ile aynı.
+            router.pageTitle = "ACTIVITY"
             if !disclaimerVM.showFirstLaunchModal {
                 coachmark.startIfNeeded(.activity)
             }

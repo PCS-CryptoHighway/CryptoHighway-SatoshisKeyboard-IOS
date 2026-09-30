@@ -26,7 +26,7 @@ struct TruePositionCard: View {
         VStack(spacing: 0) {
             // Header
             HStack(spacing: normalizeWidth(16)) {
-                Text("True Position")
+                Text(AppLocale.t("signal.truePosition"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
 

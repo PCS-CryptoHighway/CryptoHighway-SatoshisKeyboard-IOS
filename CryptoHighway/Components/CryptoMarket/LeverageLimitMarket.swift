@@ -148,7 +148,7 @@ struct LeverageLimitMarket: View {
                     .fill(keyboardAccent)
                     .frame(width: normalize(5), height: normalize(5))
 
-                Text(lfaVM.isKeyboardEquipped ? "KEYBOARD" : "NO KEYBOARD")
+                Text(AppLocale.t(lfaVM.isKeyboardEquipped ? "market.leverage.keyboard" : "market.leverage.noKeyboard"))
                     .foregroundStyle(keyboardAccent)
                     .rdlYazi(.bolum)
 

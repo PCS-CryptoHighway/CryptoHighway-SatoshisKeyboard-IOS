@@ -165,7 +165,7 @@ struct TopNavigatorBar: View {
                         divider
                         // C-03 — bağlı-ama-0 hâlinde "0" basılıyordu (bayat/oturmamış sayı);
                         // sayı ancak GERÇEKTEN varsa basılır.
-                        metricCol(label: "online", value: realTimeVM.isSocketConnected && online > 0 ? "\(online)" : "—")
+                        metricCol(label: AppLocale.t("nav.metric.online"), value: realTimeVM.isSocketConnected && online > 0 ? "\(online)" : "—")
                     }
                     .scrollTargetLayout()
                 }

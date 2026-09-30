@@ -25,7 +25,7 @@ struct EmptyPositionsView: View {
                     .foregroundStyle(Color.rdlMetin)
             }
 
-            Text("Open a trade position now!")
+            Text(AppLocale.t("market.positions.emptyCta"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
         }

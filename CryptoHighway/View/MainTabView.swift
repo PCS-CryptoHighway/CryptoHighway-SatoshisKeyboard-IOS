@@ -469,7 +469,7 @@ struct MainTabView: View {
                     .toolbar(.visible, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("scope"))
-                        Text("LFA Play")
+                        Text(AppLocale.t("tab.lfaPlay"))
                     }
                     .tag(BottomTab.lfa)
                 }

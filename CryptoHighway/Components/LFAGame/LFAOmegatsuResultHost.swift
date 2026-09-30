@@ -649,7 +649,7 @@ struct LFAOmegatsuResultHost: View {
                             .tracking(2)
                     }
 
-                    Text("CHAIN COMPLETE")
+                    Text(AppLocale.t("omegatsu.result.chainComplete"))
                         .font(.inter(normalize(20), weight: .black))
                         .foregroundStyle(Color.rdlMetin)
                         .tracking(1)
@@ -965,7 +965,7 @@ struct LFAOmegatsuResultHost: View {
                         Image(systemName: "sparkle")
                             .font(.system(size: normalize(10), weight: .semibold))
                             .foregroundStyle(Color.brandCyan)
-                        Text("daily streak bonus")
+                        Text(AppLocale.t("omegatsu.result.dailyStreakBonus"))
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(Color.rdlSoluk)
                             .tracking(0.5)
@@ -1036,7 +1036,7 @@ struct LFAOmegatsuResultHost: View {
 
                 // Plan §42 — Brand tagline footer. Kartın en altında,
                 // mütevazı, brand identity vurgusu.
-                Text("LASER FOCUS AGAIN")
+                Text(AppLocale.t("omegatsu.result.lfaAgain"))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                     .padding(.top, normalizeHeight(8))
@@ -1113,7 +1113,7 @@ struct LFAOmegatsuResultHost: View {
 
             // Hero "TRY AGAIN" — 24pt mono. 2026-05-08 weight .black → .heavy
             // (iOS-native restraint, hâlâ vurgulu ama "gereksiz kalın" değil).
-            Text("TRY AGAIN")
+            Text(AppLocale.t("omegatsu.result.tryAgain"))
                 .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.rdlMetin)
                 .tracking(3)

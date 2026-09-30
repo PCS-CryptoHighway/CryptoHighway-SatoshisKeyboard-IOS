@@ -268,7 +268,7 @@ struct LeaderBoardListView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "scope")
                         .font(.system(size: normalize(11), weight: .semibold))
-                    Text("Play Laser Focus Again")
+                    Text(AppLocale.t("leaderboard.playLfa"))
                         .font(.inter(normalize(11), weight: .black))
                         .tracking(1)
                 }

@@ -84,7 +84,7 @@ struct LFAActivityCard: View {
                 Text(AppLocale.t("activity.lfa.protocol"))
                     .foregroundStyle(purple)
                     .rdlYazi(.satir)
-                Text("Laser Focus Again")
+                Text(AppLocale.t("lfa.name"))
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
             }
@@ -129,13 +129,13 @@ struct LFAActivityCard: View {
                     .foregroundStyle(purple)
                     .rdlYazi(.satir)
 
-                Text("Laser Focus Again")
+                Text(AppLocale.t("lfa.name"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
-                Text("Chain-link focus state.\nTrain sustained attention. Earn Gold drops.")
+                Text(AppLocale.t("activity.lfa.desc"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .lineLimit(2)

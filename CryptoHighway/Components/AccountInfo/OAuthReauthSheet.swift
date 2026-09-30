@@ -24,7 +24,7 @@ struct OAuthReauthSheet: View {
                 .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(32))
 
-            Text("Re-authenticate to permanently delete your account.")
+            Text(AppLocale.t("account.delete.reauth"))
                 .font(.inter(normalize(14), weight: .regular))
                 .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .multilineTextAlignment(.center)

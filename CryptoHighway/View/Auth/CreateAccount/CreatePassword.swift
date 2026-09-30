@@ -80,7 +80,7 @@ struct CreatePassword: View {
 
                 if error {
                     HStack {
-                        Text("Passwords do not match")
+                        Text(AppLocale.t("auth.password.mismatch"))
                             .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.colorError)
 

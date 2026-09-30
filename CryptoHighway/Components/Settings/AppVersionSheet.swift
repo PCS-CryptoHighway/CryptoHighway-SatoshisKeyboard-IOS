@@ -16,11 +16,11 @@ struct AppVersionSheet: View {
             VStack(spacing: 0){
                 HStack {
                     VStack(alignment: .leading) {
-                        Text("App Version")
+                        Text(AppLocale.t("settings.appVersion.title"))
                             .font(.inter(normalize(24), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
                         
-                        Text("App Information")
+                        Text(AppLocale.t("settings.appVersion.info"))
                             .font(.inter(normalize(16), weight: .regular))
                             .foregroundStyle(.colorTextMutedDark)
                     }
@@ -48,7 +48,7 @@ struct AppVersionSheet: View {
                     .padding(.top, normalizeHeight(16))
                 
                 HStack{
-                    Text("Build Number")
+                    Text(AppLocale.t("settings.appVersion.build"))
                         .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                     

@@ -63,7 +63,7 @@ struct SwitchAccountSheet: View {
                 //MARK: Logout
                 deleteAccount()
             } label: {
-                Text("Delete Account")
+                Text(AppLocale.t("account.delete.title"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorError)
                     .padding(.vertical, normalizeHeight(16))

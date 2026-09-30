@@ -210,7 +210,7 @@ struct Onboarding: View {
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
                     .rdlYazi(.bolum)
 
-                Text("Laser Focus Again")
+                Text(AppLocale.t("lfa.name"))
                     .font(.inter(24, weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
 
@@ -298,7 +298,7 @@ struct Onboarding: View {
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
                     .rdlYazi(.bolum)
 
-                Text("Quantum Reforge")
+                Text(AppLocale.t("onboarding.quantumReforge"))
                     .font(.inter(24, weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
 

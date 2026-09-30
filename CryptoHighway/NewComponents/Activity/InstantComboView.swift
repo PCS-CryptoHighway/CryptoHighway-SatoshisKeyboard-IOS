@@ -390,7 +390,7 @@ struct InstantComboView: View {
 
         case .firstTap:
             HStack(spacing: normalize(8)) {
-                Text("Laser Focus! &")
+                Text(AppLocale.t("lfa.combo.firstTap"))
                     .foregroundStyle(LFACorePalette.textBright)
                     .font(.inter(normalize(12), weight: .semibold))
                 comboCounter

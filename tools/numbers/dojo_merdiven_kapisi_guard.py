@@ -149,10 +149,16 @@ def main() -> int:
                 "`.openGate` dalında rematch YOK — kapı açılırken tekrar antrenman "
                 "hakkı silinmiş (ikincil satır kaybolamaz)"
             )
-    if '"ONE MORE BOUT"' not in bout:
-        hata.append('"ONE MORE BOUT" dosyadan SİLİNMİŞ — tekrar antrenman hakkı kayboldu')
-    if '"ATTACK AGAIN"' not in bout:
-        hata.append('"ATTACK AGAIN" dosyadan SİLİNMİŞ — yenilgi dili kayboldu')
+    # sk-dil-2 (2026-09-30): iki etiket ham literalden nokta-anahtara taşındı
+    # (TR'de İngilizce basıyordu). Hak, dosyada ANAHTARIYLA ve EN tablosunda
+    # AYNI metinle durmalı — ikisinden biri yoksa hak kaybolmuş sayılır.
+    en_tablo = (KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings").read_text(encoding="utf-8")
+    for metin, anahtar, kayip in (("ONE MORE BOUT", "fight.cta.oneMore", "tekrar antrenman hakkı kayboldu"),
+                                  ("ATTACK AGAIN", "fight.cta.attackAgain", "yenilgi dili kayboldu")):
+        if f'"{metin}"' in bout:
+            continue
+        if f'"{anahtar}"' not in bout or f'"{anahtar}" = "{metin}";' not in en_tablo:
+            hata.append(f'"{metin}" dosyadan SİLİNMİŞ (ne literal ne `{anahtar}`) — {kayip}')
 
     # ── KATMAN 1: FİKSTÜR SINAVI (derle + KOŞTUR) ────────────────────────
     dev = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")

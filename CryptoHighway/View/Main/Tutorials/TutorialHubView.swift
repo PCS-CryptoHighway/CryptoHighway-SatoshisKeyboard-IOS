@@ -80,7 +80,7 @@ struct TutorialHubView: View {
                             .frame(width: normalize(3), height: normalize(22))
                             .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3))
                     }
-                    Text("How to Play")
+                    Text(AppLocale.t("tutorials.hub.title"))
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                     Spacer()
@@ -96,7 +96,7 @@ struct TutorialHubView: View {
                     }
                 }
 
-                Text("Quick guides for every gameplay system.")
+                Text(AppLocale.t("tutorials.hub.subtitle"))
                     .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -52,7 +52,7 @@ struct CreateName: View {
                 TextField(
                     "",
                     text: $name,
-                    prompt: Text("Type your name").foregroundStyle(
+                    prompt: Text(AppLocale.t("auth.name.placeholder")).foregroundStyle(
                         .colorTextDark.opacity(0.2)
                     )
                 )
