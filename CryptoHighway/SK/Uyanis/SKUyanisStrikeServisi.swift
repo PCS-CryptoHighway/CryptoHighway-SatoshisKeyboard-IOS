@@ -156,16 +156,36 @@ enum SKStrikeHatasi: Error, Equatable {
     }
 }
 
+// MARK: - Yoklama takvimi
+
+/// Canlı strike yoklamasının TEK sabiti + bitişe hizalı son uyanış
+/// (nöbet `sk_strike_yoklama_guard`; DURUM › "Strike yoklaması 1/sn").
+///
+/// Eski hız 250 ms idi (istek + 250 ms uyku ⇒ yerelde saniyede ~4). Sunucunun
+/// fiyatı ≈ 500 ms'de bir değişir (`market:ticks:BTC:1s`), yani isteklerin
+/// yarısı aynı sayıyı getiriyordu. Şimdi saniyede 1; son uyanış sunucunun
+/// `remainingMs`ine hizalı, sonuç gecikmesine yoklama aralığı EKLENMEZ.
+/// KARAR 16 (dersler): WS itmesi değil — yeni kanal + onarımdaki soket
+/// istemcisi yeni kırılma noktası olurdu.
+/// ⚠ Bu blok bağımlılıksız kalır: nöbet onu söküp tek başına derler.
+enum SKStrikeYoklama {
+    static let aralikMs = 1000
+
+    /// Bir sonraki GET'e kadar uyku. `kalanMs` son cevabın `remainingMs`i;
+    /// bilinmiyorsa (ağ hatası) ya da ≤ 0 ise (sunucu henüz kapatmadı) aralık
+    /// — sıkı döngü yok.
+    static func sonrakiBeklemeMs(kalanMs: Int?) -> Int {
+        guard let k = kalanMs, k > 0 else { return aralikMs }
+        return min(aralikMs, k)
+    }
+}
+
 // MARK: - Servis
 
 @MainActor
 @Observable
 final class SKStrikeServisi {
     static let ortak = SKStrikeServisi()
-
-    /// Sunucu tik aralığı 500 ms (Server DURUM › strike); yoklama 250 ms'de
-    /// bir: faz farkı yüzünden bir tik en çok 250 ms geç görünür.
-    static let yoklamaMs = 250
 
     /// `nil` = henüz sorulmadı · `false` = kapalı (bayrak, adres ya da oturum yok).
     private(set) var acik: Bool?

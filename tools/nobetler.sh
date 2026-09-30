@@ -365,7 +365,8 @@ fi
 # 2026-09-29 · tuş etiketi birleşimi: sk 366 + tus_ic_boslugu_guard = 367 (ölçüldü).
 # 2026-09-29 · yarım-yukarı birleşimi: sk 368 (efsane) + yarim_yukari_kisaltma_guard = 369 (ölçüldü).
 # 2026-09-30 · birikim: sk 369 + sunucu_kesfi_guard (sk-bonjour) = 370.
-NOBET_TABANI=370
+# 2026-09-30 · birikim: 370 + sk_strike_yoklama_guard (sk-strike) = 371.
+NOBET_TABANI=371
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
