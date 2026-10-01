@@ -26,7 +26,8 @@ birebir portudur; bu nöbet "birebir"i ÖLÇER.
   V1  ≥ 300 koşu · ≥ TABAN_ALAN karşılaştırılan alan.
   V2  Kapsam: dört notun (S/A/B/C) her biri ≥ 1 koşu · eşya drop'u ≥ 1 ·
       güç ateşi ≥ 1 · sönme anının TAM üstüne basış ≥ 1 · aynı ms'ye ikinci
-      basış ≥ 1. "Fark yok" bunlar olmadan bir şey söylemez.
+      basış ≥ 1 ·
+      GEÇ TESLİM (damgası motorun işlediği andan önce) dokunuş ≥ 1. "Fark yok" bunlar olmadan bir şey söylemez.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: node, swiftc ya da sunucu kökü yoksa çıkış 2.
 ⚠ NE ÖLÇMEZ: ağ, ekran, gerçek parmak. Mutasyon sınavı
@@ -131,7 +132,7 @@ def main() -> int:
     kirmizi: list[str] = []
     if s["kosu"] < KOSU or s["alan"] < TABAN_ALAN:
         kirmizi.append(f"V1 VAKUM: {s['kosu']} koşu / {s['alan']} alan (taban {KOSU} / {TABAN_ALAN})")
-    eksik = [k for k in ("S", "A", "B", "C", "esyaDususu", "guc", "sinirBasisi", "ayniMs") if s.get(k, 0) < 1]
+    eksik = [k for k in ("S", "A", "B", "C", "esyaDususu", "guc", "sinirBasisi", "ayniMs", "gecTeslim") if s.get(k, 0) < 1]
     if eksik:
         kirmizi.append(f"V2 KAPSAM: hiç görülmedi → {', '.join(eksik)}")
     if sonuc["cipa"] != "yeşil":

@@ -85,7 +85,7 @@ for k in 0..<N {
     var planli: [Int: Double] = [:]
     var gucAnlari: [(String, Double)] = donanim.map { ($0.id, r.u() * kosu * 0.9) }
     if k % 7 == 0, let d = donanim.first { gucAnlari.append((d.id, r.u() * kosu)) }  // ikinci ateş denemesi
-    var ornek: [String: Int] = ["sinirBasisi": 0, "ayniMs": 0, "takilma": 0]
+    var ornek: [String: Int] = ["sinirBasisi": 0, "ayniMs": 0, "takilma": 0, "gecTeslim": 0]
     var t: Double = 0
     while t < kosu {
         let takilma = r.u() < 0.01
@@ -110,7 +110,8 @@ for k in 0..<N {
             continue
         }
         for h in m.hedefler where (planli[h.indeks] ?? .infinity) <= t {
-            m.bas(h.kod, t)
+            // Geç teslim: dokunuşun damgası motorun işlediği andan ÖNCE olabilir.
+            if r.u() < 0.05 { ornek["gecTeslim"]! += 1; m.bas(h.kod, max(0, t - r.u() * 150)) } else { m.bas(h.kod, t) }
         }
         if r.u() < yanlisOrani {
             let lit = Set(m.hedefler.map(\.kod))

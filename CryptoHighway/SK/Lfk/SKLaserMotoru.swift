@@ -248,10 +248,14 @@ final class SKLaserMotoru {
 
     // MARK: - Defter olayları (oyuncu)
 
-    /// Defter anı: kesin artan; koşu sonuna ulaşan basış kabul edilmez.
+    /// Defter anı: kesin artan ve İŞLENMİŞ son iç olaydan önce değil (geç
+    /// teslim edilen dokunuş — ör. kaydırma görünümünün gecikmesi — motorun
+    /// zaten işlediği bir sönme/doğumun öncesine yazılırsa sunucu olayları
+    /// başka sırayla oynar); koşu sonuna ulaşan basış kabul edilmez.
     private func defterAni(_ t: Double) -> Double? {
         guard !bitti else { return nil }
-        let a = t <= sonDefterAni ? sonDefterAni.nextUp : t
+        let t0 = max(t, simdi)
+        let a = t0 <= sonDefterAni ? sonDefterAni.nextUp : t0
         guard a < SKLaserSabitleri.kosuMs else { return nil }
         sonDefterAni = a
         return a

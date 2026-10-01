@@ -28,7 +28,7 @@ const farklar = []
 const esit = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a === b || Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)) : a === b)
 const ALANLAR = ['points', 'hits', 'misses', 'wrong', 'maxCombo', 'spawned', 'avgReactionRatio', 'quality', 'grade', 'runGold', 'pouchGold', 'gold']
 const DUSUS = ['kind', 'chance', 'gold', 'baseId', 'rarity', 'roll', 'affix', 'affixRoll']
-const sayac = { kosu: 0, alan: 0, vurus: 0, yanlis: 0, guc: 0, dusus: 0, esyaDususu: 0, sinirBasisi: 0, ayniMs: 0, takilma: 0, S: 0, A: 0, B: 0, C: 0 }
+const sayac = { kosu: 0, alan: 0, vurus: 0, yanlis: 0, guc: 0, dusus: 0, esyaDususu: 0, sinirBasisi: 0, ayniMs: 0, takilma: 0, gecTeslim: 0, S: 0, A: 0, B: 0, C: 0 }
 
 for (const k of kosular) {
   const r = replayLaser({ seed: k.seed, runId: k.runId, ledger: k.ledger, loadout: k.loadout, forceFirstItem: k.forceFirstItem })
@@ -49,7 +49,7 @@ for (const k of kosular) {
   })
   sayac.vurus += r.hits; sayac.yanlis += r.wrong; sayac.guc += (k.ledger.powers ?? []).length; sayac.dusus += r.drops.length
   sayac[r.grade]++
-  for (const a of ['sinirBasisi', 'ayniMs', 'takilma']) sayac[a] += k.ornek?.[a] ?? 0
+  for (const a of ['sinirBasisi', 'ayniMs', 'takilma', 'gecTeslim']) sayac[a] += k.ornek?.[a] ?? 0
 }
 
 // Denetim çıpası: karşılaştırma VOID'u görebiliyor mu.

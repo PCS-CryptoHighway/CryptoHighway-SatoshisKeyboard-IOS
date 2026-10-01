@@ -38,7 +38,8 @@ MUTANTLAR = [
     ("kalkan", "if kalkan {", "if false {"),
     ("sansli", "(sansli ? 100 : 0)", "0"),
     ("ilk-esya", "zorla: esyaZorla ? .item : nil", "zorla: nil"),
-    ("ulp", "t <= sonDefterAni ? sonDefterAni.nextUp : t", "t"),
+    ("ulp", "t0 <= sonDefterAni ? sonDefterAni.nextUp : t0", "t0"),
+    ("gec-teslim", "let t0 = max(t, simdi)", "let t0 = t"),
     ("ilk-dogus", "static let ilkDogusMs: Double = 250", "static let ilkDogusMs: Double = 251"),
 ]
 
