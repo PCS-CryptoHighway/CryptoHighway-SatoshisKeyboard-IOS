@@ -1,0 +1,69 @@
+/* SKCoin.strings (TR) — E-3/COINS · Item Terminal SK gövdesi: COINS + Kasa + CARAVAN · OFFICIAL alımı.
+   Kod yalnız kimlik taşır; metin bu tablodadır, EN kanonik gövde `SKCoinMetin.swift`
+   yedeğiyle BİREBİR (`sk_coins_guard` K6). Kasanın görünen adı KARAR 22 (d) ile:
+   ad yapılan işi söyler — Strategic Marketing / FULL GMB + SEO PROJECT WALKTHROUGH (2026)
+   02-ALTYAZI.md satır 446–453 (tam yol `SKCoinsGovdesi.swift` başlığında). */
+
+"coin.yukleniyor" = "Coin piyasaları okunuyor…";
+"coin.cevrimdisi" = "Coin piyasaları oyun sunucusuna bağlı.";
+"coin.defter" = "DEFTER";
+"coin.defter.bos" = "Henüz teklif yok.";
+"coin.defter.alis" = "alış %@";
+"coin.defter.satis" = "satış %@";
+"coin.defter.emir" = "%d açık";
+"coin.kasa.ad" = "CANLI FİYAT MASASI";
+"coin.kasa.kapali" = "Canlı fiyat masası kapalı.";
+"coin.kasa.cevrimdisi" = "Canlı fiyat masası oyun sunucusuna bağlı.";
+"coin.kasa.al" = "AL";
+"coin.kasa.sat" = "SAT";
+"coin.kasa.canliFiyattan" = "canlı fiyattan";
+"coin.kasa.defter.baslik" = "CANLI FİYAT MASASI · İŞLEMLERİN";
+"coin.kasa.defter.bos" = "Henüz işlem yok.";
+"coin.kasa.defter.devam" = "Önceki işlemler ›";
+"coin.kasa.satir.alis" = "AL %1$@ %2$@";
+"coin.kasa.satir.satis" = "SAT %1$@ %2$@";
+"coin.kasa.satir.fiyat" = "fiyat %@";
+"coin.kasa.suruyor" = "DOLUYOR…";
+"coin.kasa.gozden" = "GÖZDEN GEÇİR";
+"coin.kasa.onay.al" = "Al";
+"coin.kasa.onay.sat" = "Sat";
+"coin.kasa.onay.vazgec" = "Vazgeç";
+"coin.kasa.onay.baslik.al" = "%1$@ %2$@ canlı fiyattan alınsın mı?";
+"coin.kasa.onay.baslik.sat" = "%1$@ %2$@ canlı fiyattan satılsın mı?";
+"coin.kasa.onay.mesaj.al" = "%2$@ ücret dahil yaklaşık %1$@. Dolum, onayladığın andaki fiyatla yapılır.";
+"coin.kasa.onay.mesaj.sat" = "%2$@ ücret düşülünce yaklaşık %1$@. Dolum, onayladığın andaki fiyatla yapılır.";
+"coin.kasa.canliFiyat" = "CANLI FİYAT";
+"coin.kasa.adet" = "MİKTAR";
+"coin.kasa.ipucu" = "adım %1$@ · en az %2$@";
+"coin.kasa.deger" = "DEĞER";
+"coin.kasa.ucret" = "ÜCRET · %%0,1";
+"coin.kasa.odersin" = "ÖDERSİN";
+"coin.kasa.alirsin" = "ALIRSIN";
+"coin.kasa.bakiye" = "BAKİYE";
+"coin.kasa.makbuz.alis" = "ÖDENEN %1$@ · ÜCRET %2$@";
+"coin.kasa.makbuz.satis" = "ALINAN %1$@ · ÜCRET %2$@";
+"coin.kasa.hata.fiyat" = "Şu an canlı fiyat yok; işlem yapılmaz.";
+"coin.kasa.hata.ray" = "Bu coin COINS rayında açık değil.";
+"coin.kasa.hata.bakiye" = "Yeterli VIRTUAL $ yok.";
+"coin.kasa.hata.coin" = "Bu coinden o kadar yok.";
+"coin.kasa.hata.tavan" = "Tek bir varlık için fazla büyük.";
+"coin.kasa.hata.anahtar" = "Bu işlem başka sayılarla gönderilmişti; yeniden gözden geçir.";
+"coin.kasa.hata.asgari" = "Asgari işlem tutarının altında.";
+"coin.kasa.hata.adimAlti" = "En küçük miktarın (bir adım) altında.";
+"coin.kasa.hata.adimDisi" = "Miktar adımın tam katı olmalı.";
+"coin.kasa.hata.bicim" = "0.5 gibi bir miktar gir.";
+"coin.kasa.hata.ag" = "Sunucuya ulaşılamadı; yeniden dene, iki kez ödemezsin.";
+
+/* CARAVAN · OFFICIAL alımı — onay · adet · makbuz (h.50). */
+"caravan.resmi.adet" = "ADET";
+"caravan.resmi.toplam" = "TOPLAM";
+"caravan.resmi.onay.baslik" = "%1$@ ×%2$d alınsın mı?";
+"caravan.resmi.onay.mesaj" = "%2$@ gold'undan %1$@ gold.";
+"caravan.resmi.onay.al" = "Al";
+"caravan.resmi.onay.vazgec" = "Vazgeç";
+"caravan.resmi.makbuz" = "−%@ GOLD · CARAVAN · OFFICIAL";
+"caravan.resmi.hata.gold" = "Yeterli gold yok.";
+"caravan.resmi.hata.adet" = "Bu adet kabul edilmiyor.";
+"caravan.resmi.hata.yok" = "Resmi raf bu eşyayı artık satmıyor.";
+"caravan.resmi.hata.anahtar" = "Bu alım başka bir seçimle gönderilmişti; yeniden dene.";
+"caravan.resmi.hata.ag" = "Sunucuya ulaşılamadı; yeniden dene, iki kez ödemezsin.";

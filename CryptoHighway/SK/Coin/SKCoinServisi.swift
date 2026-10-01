@@ -1,0 +1,196 @@
+//
+//  SKCoinServisi.swift
+//  CryptoHighway · Satoshi's Keyboard · COINS piyasası + Kasa istemcisi (E-3/COINS)
+//
+//  ═══ UÇLAR (Server `sk`, `Server/DURUM.md` G6) ════════════════════════════
+//  · `GET /marketplace/pairs`               → coin ağları (`coinSymbol` dolu)
+//  · `GET /marketplace/snapshot/:id`        → defter (yalnız oyuncu emirleri)
+//  · `POST /marketplace/coins/vault/trade`  → Kasa BUY/SELL (canlı tik, %0,1)
+//  · `GET /marketplace/coins/vault/history` → oyuncunun Kasa defteri
+//  Kasa uçları `SK_COIN_KASA_ENABLED` arkasında: kapalıyken 404 ⇒ Kasa
+//  "kapalı" yazılır (KARAR 24 (c): eksik parça kendi öğesinde, adıyla).
+//
+//  ═══ HER ŞEY GERÇEK ═══════════════════════════════════════════════════════
+//  Adres/oturum yok ya da ağ düştü ⇒ OFFLINE (gerçek bağlantıdan). Sunucu
+//  cevap verdi ama coin ağı yoksa ⇒ "henüz coin piyasası yok" (ikisi aynı
+//  şekle girmez). Defter boşsa boş yazılır; Kasa deftere emir koymaz ve
+//  derinlik göstermez (KARAR 27 (a)(4)).
+//
+//  ═══ ELDE TUTMA OKUNAMIYOR (ölçüldü 2026-10-01) ═══════════════════════════
+//  Coin `UserItem.quantityE8`te durur, int4 `quantity` 0'dır; `GET /user/items`
+//  ve `GET /user/items/:itemId` `quantity > 0` süzer ve E8 alanını taşımaz ⇒
+//  sunucuda oyuncunun coin adedini okuyan uç YOK. İstemci adedi tarihçeden
+//  TÜRETMEZ (defter dolumları da adet değiştirir; türetme uydurma olurdu) —
+//  adet satırı uç gelene dek çizilmez. Rapor: E-3/COINS DURUM.
+//
+
+import Foundation
+import Observation
+
+/// Kasa uçlarının oyuncuya söylenen hâli.
+enum SKKasaErisimi: Equatable {
+    case bilinmiyor
+    /// Uç cevap verdi (tarihçe okundu).
+    case acik
+    /// 404 — `SK_COIN_KASA_ENABLED` bu hesap için kapalı.
+    case kapali
+    /// Adres · oturum · ağ yok.
+    case offline
+}
+
+/// Kasa takasının oyuncuya söylenecek sonucu (Server kodları birebir).
+enum SKKasaHatasi: Error, Equatable {
+    case fiyatYok              // 409 PRICE_OFFLINE
+    case rayKapali             // 409 COIN_RAIL_NOT_OPEN
+    case bakiyeYok             // 409 INSUFFICIENT_USD
+    case coinYok               // 409 INSUFFICIENT_QUANTITY
+    case satirTavani           // 409 COIN_AMOUNT_EXCEEDS_ROW
+    case anahtarBaska          // 409 CLIENT_KEY_REUSED
+    case asgariAlti            // 400 COIN_NOTIONAL_BELOW_MINIMUM
+    case adimAlti              // 400 COIN_AMOUNT_BELOW_MINIMUM
+    case adimDisi              // 400 COIN_PRECISION
+    case adetBicimsiz          // 400 COIN_AMOUNT_INVALID · INVALID_REQUEST
+    case kapali                // 404 bayrak · 401
+    case ulasilamadi           // ağ / bilinmeyen
+
+    var metinAnahtari: String {
+        switch self {
+        case .fiyatYok: return "coin.kasa.hata.fiyat"
+        case .rayKapali: return "coin.kasa.hata.ray"
+        case .bakiyeYok: return "coin.kasa.hata.bakiye"
+        case .coinYok: return "coin.kasa.hata.coin"
+        case .satirTavani: return "coin.kasa.hata.tavan"
+        case .anahtarBaska: return "coin.kasa.hata.anahtar"
+        case .asgariAlti: return "coin.kasa.hata.asgari"
+        case .adimAlti: return "coin.kasa.hata.adimAlti"
+        case .adimDisi: return "coin.kasa.hata.adimDisi"
+        case .adetBicimsiz: return "coin.kasa.hata.bicim"
+        case .kapali: return "coin.kasa.kapali"
+        case .ulasilamadi: return "coin.kasa.hata.ag"
+        }
+    }
+
+    static func sinifla(_ e: Error) -> SKKasaHatasi {
+        guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
+        switch (status, api.backendCode) {
+        case (409, "PRICE_OFFLINE"): return .fiyatYok
+        case (409, "COIN_RAIL_NOT_OPEN"): return .rayKapali
+        case (409, "INSUFFICIENT_USD"): return .bakiyeYok
+        case (409, "INSUFFICIENT_QUANTITY"): return .coinYok
+        case (409, "COIN_AMOUNT_EXCEEDS_ROW"): return .satirTavani
+        case (409, "CLIENT_KEY_REUSED"): return .anahtarBaska
+        case (400, "COIN_NOTIONAL_BELOW_MINIMUM"): return .asgariAlti
+        case (400, "COIN_AMOUNT_BELOW_MINIMUM"): return .adimAlti
+        case (400, "COIN_PRECISION"): return .adimDisi
+        case (400, _): return .adetBicimsiz
+        case (404, _), (401, _): return .kapali
+        default: return .ulasilamadi
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class SKCoinServisi {
+    static let ortak = SKCoinServisi()
+
+    /// Piyasa listesinin hâli (`SKM3ServisHali` sözleşmesi).
+    private(set) var hal: SKM3ServisHali = .bilinmiyor
+    /// Coin ağları, ilan sırasıyla. Boş + `.hazir` = sunucuda coin ağı yok.
+    private(set) var ciftler: [SKCoinCifti] = []
+    /// Sembol → defter. Okunamayan defter anahtarda yoktur (uydurulmaz).
+    private(set) var defterler: [String: SKCoinDefteri] = [:]
+    private(set) var kasa: SKKasaErisimi = .bilinmiyor
+    private(set) var tarihce: [SKKasaIslemi] = []
+    private(set) var tarihceSonraki: String?
+    private(set) var yukleniyor = false
+
+    private let client = APIClient()
+    private init() {}
+
+    func cift(_ sembol: String) -> SKCoinCifti? { ciftler.first { $0.coinSymbol == sembol } }
+
+    // MARK: Okuma
+
+    func yukle() async {
+        guard SKM3Istemci.istenebilir else {
+            hal = .offline
+            kasa = .offline
+            return
+        }
+        if yukleniyor { return }
+        yukleniyor = true
+        defer { yukleniyor = false }
+        do {
+            let z: SKCoinCiftleriZarfi = try await SKM3Istemci.al("/marketplace/pairs", client: client)
+            ciftler = z.data
+                .filter { $0.coinSymbol != nil && $0.status == "ACTIVE" }
+                .sorted { SKCoinKumesi.siraNo($0.coinSymbol ?? "") < SKCoinKumesi.siraNo($1.coinSymbol ?? "") }
+            hal = .hazir
+        } catch {
+            hal = .offline
+            kasa = .offline
+            return
+        }
+        await defterleriTazele()
+        await tarihceyiTazele()
+    }
+
+    func defterleriTazele() async {
+        guard SKM3Istemci.istenebilir else { return }
+        var yeni: [String: SKCoinDefteri] = [:]
+        for c in ciftler {
+            guard let sembol = c.coinSymbol else { continue }
+            if let z: SKCoinDefteriZarfi = try? await SKM3Istemci.al("/marketplace/snapshot/\(c.id)", client: client) {
+                yeni[sembol] = z.data
+            }
+        }
+        defterler = yeni
+    }
+
+    func tarihceyiTazele() async {
+        guard SKM3Istemci.istenebilir else { kasa = .offline; return }
+        do {
+            let z: SKKasaTarihcesiZarfi = try await SKM3Istemci.al(
+                "/marketplace/coins/vault/history",
+                sorgu: [URLQueryItem(name: "limit", value: "20")], client: client)
+            tarihce = z.data.items
+            tarihceSonraki = z.data.next
+            kasa = .acik
+        } catch {
+            kasa = SKKasaHatasi.sinifla(error) == .kapali ? .kapali : .offline
+        }
+    }
+
+    func tarihceDevami() async {
+        guard let imlec = tarihceSonraki, SKM3Istemci.istenebilir else { return }
+        if let z: SKKasaTarihcesiZarfi = try? await SKM3Istemci.al(
+            "/marketplace/coins/vault/history",
+            sorgu: [URLQueryItem(name: "cursor", value: imlec), URLQueryItem(name: "limit", value: "20")],
+            client: client) {
+            tarihce += z.data.items.filter { y in !tarihce.contains { $0.id == y.id } }
+            tarihceSonraki = z.data.next
+        }
+    }
+
+    // MARK: Yazma — Kasa takası (tek boğaz; yalnız onay gövdesinden çağrılır)
+
+    /// Kasa BUY/SELL. `anahtar` çağıranın tuttuğu tekrar anahtarıdır: ağ
+    /// hatasından sonra AYNI anahtarla yeniden denemek ikinci kez ödemez.
+    func kasaTakasi(_ istek: SKKasaIstegi) async -> Result<SKKasaIslemi, SKKasaHatasi> {
+        guard SKM3Istemci.istenebilir else { return .failure(.ulasilamadi) }
+        do {
+            let z: SKKasaIslemiZarfi = try await SKM3Istemci.gonder(
+                "/marketplace/coins/vault/trade", govde: istek, client: client)
+            if !tarihce.contains(where: { $0.id == z.data.id }) {
+                tarihce.insert(z.data, at: 0)
+            }
+            kasa = .acik
+            return .success(z.data)
+        } catch {
+            let h = SKKasaHatasi.sinifla(error)
+            if h == .kapali { kasa = .kapali }
+            return .failure(h)
+        }
+    }
+}

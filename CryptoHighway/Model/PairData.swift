@@ -36,4 +36,9 @@ struct PairData: Decodable, Identifiable, Equatable {
     /// kalır ve yüzeyler "bilinmiyor" diye davranır — bilinmeyeni "taze"
     /// saymak bu turda kapatılan yalanı geri getirirdi.
     let lastPriceStale: Bool?
+    /// E-3/COINS — coin ağının sembolü ('BTC' … 'PAXG'); genel ağda `nil`. Coin
+    /// ağında adetler METİN gelir (KARAR 25) ⇒ bu çift OFFERS'ın tamsayı akışına
+    /// girmez, COINS (`SKCoinServisi`) kendi listesini okur. `var` + varsayılan:
+    /// üye-bazlı kurucu (önizleme) değişmez; `Decodable` alanı yine okur.
+    var coinSymbol: String? = nil
 }

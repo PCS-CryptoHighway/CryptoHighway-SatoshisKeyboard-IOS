@@ -91,9 +91,13 @@ struct TerminalCaravanView: View {
     /// (Item Terminal içinde) ve Classic'te bugünkü gövde aynen.
     @Environment(\.skKabukIcinde) private var skKabukIcinde
     @Environment(\.skItilenEkran) private var skItilenEkran
+    /// E-3/COINS — Item Terminal'in İÇİNDE gömülü çizim. Ortam bayrağı yetmez:
+    /// Item Terminal çekmeceden İTİLDİĞİNDE `skItilenEkran` gömülü bu görünüme de
+    /// yayılır ve CARAVAN ekranı Item Terminal'in içine düşerdi.
+    var gomulu: Bool = false
 
     var body: some View {
-        if skKabukIcinde && skItilenEkran {
+        if skKabukIcinde && skItilenEkran && !gomulu {
             SKCaravanOfficialListesi()
         } else {
             classicGovde
@@ -112,8 +116,13 @@ struct TerminalCaravanView: View {
             ScrollView {
             VStack(spacing: 0) {
                 if !showSearch {
+                    // E-3/COINS — SK'de bu gövde Item Terminal › OFFERS'ta gömülüdür
+                    // ve yalnız OYUNCU ilanlarını taşır (Merchant Zone); sistemin
+                    // teklif rayları SK'nin CARAVAN ekranında (h.50 ayrımı).
+                    if !skKabukIcinde {
                     CaravanSection()
                         .padding(.top, normalizeHeight(20))
+                    }
 
                     CaravanThresholdHeader(
                         setComplete: IdentitySet(
