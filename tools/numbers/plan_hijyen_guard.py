@@ -44,11 +44,11 @@ from pathlib import Path
 IOS_KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(IOS_KOK / "tools" / "ortak"))
 from kaynak import yorumsuz  # noqa: E402
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 KAYNAK = IOS_KOK / "CryptoHighway"
 
 SUNUCU_ADAYLARI = [
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-    IOS_KOK.parent / "CryptoHighwayServer",
+    *ortak_adaylar("kardes", "kok"),
 ]
 PLAN_REL = Path("docs/uzlastirilmis-plan-2026-08-11.md")
 

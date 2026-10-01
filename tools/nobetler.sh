@@ -371,7 +371,9 @@ fi
 # 2026-10-01 · sk-i18n-ayna (I-A1): sk 374 + sk_i18n_ayna_guard (sk.* Server → iOS aynası; elle değişen satır kırmızı) = 375.
 # 2026-10-01 · iOS dalga-4 (sk-dalga4): 375 + sk_laser_esligi_guard + sk_rota_guard (sk-laser) + sk_arena_guard + sk_cuzdan_durtusu_guard (sk-arena) + sk_btcfall_guard (sk-btc-fall) = 380 — diskte bağımsız sayımla ölçüldü (dallar ayrı ayrı 374'ten 376 · 376 · 375 yazmıştı).
 # 2026-10-01 · sk-durustluk birleşimi: sk 380 + durustluk_guard (Android dilimlerinin iOS'ta bulduğu 11 kusur, D1–D11) = 381.
-NOBET_TABANI=381
+# 2026-10-01 · iOS-KOPRU-18 (sk-kopru-18 ← sk-dalga4): 380 + sunucu_koku_guard (sunucu kökü tek kapıdan; sabit CryptoH1 yolu okuyan nöbet kalmadı) = 381 — diskte bağımsız sayımla ölçüldü.
+# 2026-10-02 · iOS dalga-5 (sk-dalga5 = sk-durustluk + sk-kapsam-capa + sk-kopru-18): 380 + durustluk_guard + sunucu_koku_guard = 382 — birleşimde iki satır toplandı, diskte bağımsız sayımla ölçülecek.
+NOBET_TABANI=382
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

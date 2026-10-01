@@ -58,11 +58,13 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'tools' / 'ortak'))
 from kaynak import yorumsuz  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 ITEM_TIER = KOK / 'CryptoHighway' / 'Model' / 'ItemTier.swift'
 LFA_HOST = (KOK / 'CryptoHighway' / 'Components' / 'LFAGame'
             / 'LFAOmegatsuResultHost.swift')
-SUNUCU = (KOK.parent / 'CryptoH1' / 'CryptoHighwayServer' / 'src' / 'features'
+SUNUCU = (ortak_kok("kardes") / 'src' / 'features'
           / 'lfa' / 'lfa.drop.ts')
 
 # istemci köprüsündeki sabit adı → sunucudaki beklenen seviye

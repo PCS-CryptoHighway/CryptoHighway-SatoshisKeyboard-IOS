@@ -121,6 +121,7 @@ from rdl_tokenlari import pro_hex as _pro_hex  # noqa: E402  (M1-B1 · tema-inde
 #   `// "olu" = "B";`       → `                     `  → SAYILMAZ ✅
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
 from kaynak import strings_kayitlari, yorumsuz  # noqa: E402
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 PAKET = KOK / "ContentPacks/kazanim-dolabi"
 ICERIK = PAKET / "kazanim-dolabi-icerik.json"
@@ -134,10 +135,7 @@ PERF = KOK / "karne/perf-taban-2026-08-22/OLCUM.md"
 CANLI_EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 KARDES_EN = KOK / "ContentPacks/kavsak-haritasi/Interchange.en.strings.pending"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 ihlaller: list[str] = []
 sayac = {"kalem": 0, "dize": 0, "capa": 0, "hal": 0, "ray": 0}

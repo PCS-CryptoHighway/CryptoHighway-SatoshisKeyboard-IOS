@@ -111,6 +111,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
 from kaynak import strings_kayitlari, yorumsuz  # noqa: E402
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 
@@ -213,7 +214,7 @@ def sunucu_kokunu_bul(gereken: list[str]) -> Path | None:
     adaylar: list[Path] = []
     if os.environ.get("CHW_SERVER"):
         adaylar.append(Path(os.environ["CHW_SERVER"]))
-    tabani = IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer"
+    tabani = ortak_kok("kardes")
     wt = tabani / ".claude" / "worktrees"
     if wt.is_dir():
         adaylar.extend(sorted(p for p in wt.iterdir() if p.is_dir()))

@@ -47,14 +47,16 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 IOS = KOK / "CryptoHighway/Extensions&Enums/MarketIntervals.swift"
 
 # İki depo yan yana durur; sunucu bir worktree'de olabilir.
 SUNUCU_ADAYLARI = [
-    KOK.parent / "CryptoH1/CryptoHighwayServer/src/features/market/market.service.ts",
-    KOK.parent / "CryptoH1/CryptoHighwayServer/src/features/market/market.service.ts",
+    ortak_kok("kardes") / "src/features/market/market.service.ts",
+    ortak_kok("kardes") / "src/features/market/market.service.ts",
 ]
 
 # Aralık listesi ELLE yazılmamalı — bu dosyalar tek kaynaktan okur.

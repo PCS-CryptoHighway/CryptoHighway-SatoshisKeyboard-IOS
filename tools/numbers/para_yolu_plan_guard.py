@@ -65,6 +65,8 @@ import os
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 
@@ -83,8 +85,7 @@ PLAN_ORTU = os.environ.get("PARA_YOLU_PLANLARI")
 if PLAN_ORTU:
     PLAN_ADAYLARI = [Path(y) for y in PLAN_ORTU.split(os.pathsep) if y]
 SUNUCU_ADAYLARI = [
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-    IOS_KOK.parent / "CryptoHighwayServer",
+    *ortak_adaylar("kardes", "kok"),
 ]
 
 # ── A. ADLI KAPSAM — anayasa GEREK-0876 `kapsam` alanının kendisi.

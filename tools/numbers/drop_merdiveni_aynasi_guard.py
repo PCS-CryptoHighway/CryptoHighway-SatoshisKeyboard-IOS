@@ -105,6 +105,7 @@ from pathlib import Path
 IOS_KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(IOS_KOK / "tools" / "ortak"))
 from kaynak import strings_kayitlari, yorumsuz  # noqa: E402
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 PAYWALL = IOS_KOK / "CryptoHighway" / "View" / "Main" / "Purchase" / "PurchaseScreen.swift"
 ELKITABI = IOS_KOK / "CryptoHighway" / "View" / "Main" / "Game" / "LFATutorialView.swift"
@@ -114,8 +115,7 @@ TABLOLAR = {
     "tr": IOS_KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Localizable.strings",
 }
 SUNUCU_ADAYLARI = [
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-    IOS_KOK.parent / "CryptoHighwayServer",
+    *ortak_adaylar("kardes", "kok"),
 ]
 
 TIER_TOL = 1e-9      # tier oranı: yuvarlama YOK

@@ -33,12 +33,11 @@ olur ([[feedback_dolu_alan_dogru_deger_degil]] — dolu alan doğru değer deği
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS = Path(__file__).resolve().parent.parent.parent
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 SUNUCU_DOSYA = "src/features/mission/mission.progress.service.ts"
 SABIT = "PAID_TIER_RECOVERY_STREAK"
 ANAHTAR = "subs.premium.desc"

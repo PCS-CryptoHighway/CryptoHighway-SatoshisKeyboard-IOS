@@ -82,6 +82,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 ICERIK = KOK / "ContentPacks/av-defteri/av-defteri-icerik.json"
@@ -92,10 +94,7 @@ CEKIRDEK = SWIFT_DIZIN / "AvDefteriCekirdegi.swift"
 SINAV = KOK / "tools/av-defteri/av_defteri_cekirdek_sinav.swift"
 KAYNAK_DIZIN = KOK / "CryptoHighway"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 # Kalem taşıyan bölümler — listeler ve tekil nesneler; hepsi `kanal` ZORUNLU.
 KALEM_LISTELERI = ["mantralar", "hedef_turleri", "slotlar", "mesafe_dili"]

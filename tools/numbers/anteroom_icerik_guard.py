@@ -82,6 +82,8 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 ICERIK = KOK / "ContentPacks/anteroom/anteroom-icerik.json"
@@ -113,10 +115,7 @@ UYDURMA_UYUM = [
 ]
 
 # Sunucu deposu — iki aday (ana çalışma kopyası + worktree'ler).
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 # Kalem taşıyan bölümler — hepsi `kanal` ZORUNLU.
 KALEM_BOLUMLERI = ["mantralar", "okumalar", "gunun_operasyonu", "kesikler", "durus_slotlari", "kisa_liste_suzgeci"]

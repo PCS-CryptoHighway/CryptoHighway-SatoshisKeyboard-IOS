@@ -17,16 +17,15 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/push_varisi_guard.py"
 KARNE = KOK / "reports/push-varisi/karne.txt"
 HOST = KOK / "CryptoHighway/Components/MainTab/PushDeepLinkHost.swift"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 SABLON = next((a / "src/seed/notification-templates.data.ts"
                for a in SUNUCU_ADAYLARI
                if (a / "src/seed/notification-templates.data.ts").is_file()), None)

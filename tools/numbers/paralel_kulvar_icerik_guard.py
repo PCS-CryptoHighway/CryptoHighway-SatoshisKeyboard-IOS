@@ -51,13 +51,12 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(os.environ.get("CHW_IOS_KOK", Path(__file__).resolve().parents[2]))
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 JSON_YOLU = IOS_KOK / "ContentPacks/paralel-kulvar/paralel-kulvar-icerik.json"
 EN_YOLU = IOS_KOK / "ContentPacks/paralel-kulvar/ParallelLanes.en.strings.pending"
