@@ -51,18 +51,18 @@ enum SKBtcFallVarlik {
 
     static func logoAdi(_ k: Int) -> String { "BtcFallT\(i(k) + 1)" }
     /// `ItemDataSO.tierColor` (renk seti — kodda hex yok), T1…T9.
-    static let kademeRenkleri: [UIColor?] = [
+    static let kademeRenkleri: [UIColor] = [
         UIColor(Color("BtcFallRenkT1")), UIColor(Color("BtcFallRenkT2")), UIColor(Color("BtcFallRenkT3")),
         UIColor(Color("BtcFallRenkT4")), UIColor(Color("BtcFallRenkT5")), UIColor(Color("BtcFallRenkT6")),
         UIColor(Color("BtcFallRenkT7")), UIColor(Color("BtcFallRenkT8")), UIColor(Color("BtcFallRenkT9")),
     ]
-    static func renk(_ k: Int) -> UIColor { kademeRenkleri[i(k)] ?? .clear }
+    static func renk(_ k: Int) -> UIColor { kademeRenkleri[i(k)] }
     /// Sahne renkleri (Unity sahne/prefab değerleri): tehlike (1,0,0,0,8) ·
     /// kılavuz beyaz · seçim halkası beyaz · seçildi yeşil.
-    static let tehlikeRengi = UIColor(Color("BtcFallTehlike")) ?? .clear
-    static let kilavuzRengi = UIColor(Color("BtcFallKilavuz")) ?? .clear
-    static let secimRengi = UIColor(Color("BtcFallSecim")) ?? .clear
-    static let secildiRengi = UIColor(Color("BtcFallSecildi")) ?? .clear
+    static let tehlikeRengi = UIColor(Color("BtcFallTehlike"))
+    static let kilavuzRengi = UIColor(Color("BtcFallKilavuz"))
+    static let secimRengi = UIColor(Color("BtcFallSecim"))
+    static let secildiRengi = UIColor(Color("BtcFallSecildi"))
 
     // ── Dokular: tek seferlik yükleme, ölçülen bellek ─────────────────────
     @MainActor static let dokular: [SKTexture] = (1...9).map { SKTexture(imageNamed: logoAdi($0)) }

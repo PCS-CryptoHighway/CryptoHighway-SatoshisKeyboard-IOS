@@ -17,6 +17,9 @@ import SwiftUI
 struct SKBtcFallGorunumu: UIViewRepresentable {
     let sahne: SKBtcFallSahnesi
     let duraklat: Bool
+    /// Tema rolleri: oyun alanının zemini (`rdlKart`, kartla bir) ve metin (`rdlMetin`).
+    let zemin: UIColor
+    let metin: UIColor
 
     func makeUIView(context: Context) -> SKView {
         let v = SKView()
@@ -24,12 +27,14 @@ struct SKBtcFallGorunumu: UIViewRepresentable {
         v.ignoresSiblingOrder = true
         v.shouldCullNonVisibleNodes = true
         v.isMultipleTouchEnabled = false
+        sahne.temaUygula(zemin: zemin, metin: metin)
         v.presentScene(sahne)
         v.isPaused = duraklat
         return v
     }
 
     func updateUIView(_ v: SKView, context: Context) {
+        sahne.temaUygula(zemin: zemin, metin: metin)
         if v.scene !== sahne { v.presentScene(sahne) }
         if v.isPaused != duraklat { v.isPaused = duraklat }
         if sahne.isPaused { sahne.isPaused = false }

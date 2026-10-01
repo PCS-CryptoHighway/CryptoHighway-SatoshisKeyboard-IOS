@@ -72,6 +72,9 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
     private static let sarsAnahtari = "kamera.sars"
 
     weak var dinleyici: SKBtcFallSahneDinleyici?
+    /// Temanın metin rolü (`rdlMetin`) — kılavuz ve uçan puan bunu boyar. Unity
+    /// beyazdı (koyu zemin); açık temada beyaz kaybolurdu (`kor_beyaz_guard`).
+    private(set) var metinRengi: UIColor = SKBtcFallVarlik.kilavuzRengi
     let dunya: SKBtcFallDunya
     var hareketiAzalt = false
 
@@ -160,6 +163,8 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
         kok.addChild(tehlike)
 
         kilavuz.anchorPoint = CGPoint(x: 0.5, y: 1)
+        kilavuz.colorBlendFactor = 1
+        kilavuz.color = metinRengi
         kilavuz.zPosition = 6
         kilavuz.isHidden = true
         kok.addChild(kilavuz)
@@ -204,6 +209,15 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
         }
         return SKTexture(image: img)
     }()
+
+    /// Tema değişince (zemin + metin rolü) — yalnız fark varsa yazar.
+    func temaUygula(zemin: UIColor, metin: UIColor) {
+        if backgroundColor != zemin { backgroundColor = zemin }
+        if metinRengi != metin {
+            metinRengi = metin
+            kilavuz.color = metin
+        }
+    }
 
     // MARK: - Koşu
 
@@ -382,9 +396,9 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
         return true
     }
 
-    /// Seçilebilir topların konumları (prob ve VoiceOver).
+    /// Henüz seçilmemiş, seçilebilir topların ŞU ANKİ konumları (prob).
     var secilebilirler: [(kademe: Int, konum: CGPoint)] {
-        toplar.filter(\.secilebilir).map { ($0.kademe, $0.position) }
+        toplar.filter { $0.secilebilir && !secilenler.contains($0) }.map { ($0.kademe, $0.position) }
     }
 
     private func secimiKapat() {
@@ -448,6 +462,10 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
         let dt = min(0.1, max(0, currentTime - (sonAn ?? currentTime)))
         sonAn = currentTime
         sonDt = dt
+        #if DEBUG
+        olcer.kare(dt: dt, an: CACurrentMediaTime(), toplar: toplar.count)
+        defer { olcer.updateBitti(CACurrentMediaTime()) }
+        #endif
         guard canli else { return }
         simT += dt
 
@@ -515,6 +533,9 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
     }
 
     override func didSimulatePhysics() {
+        #if DEBUG
+        olcer.fizikBitti(CACurrentMediaTime())
+        #endif
         guard canli else { return }
         // Kapasite sensörü: 0,2 sn bekleme + 2 sn tehlike; bölge boşalınca sıfır.
         let d = dunya, p = Self.ptm
@@ -548,6 +569,9 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
     }
 
     private var sonDt: TimeInterval = 0
+    #if DEBUG
+    private var olcer = SKBtcFallKareOlcer()
+    #endif
 
     /// 0…1 — sensörün 2 sn sayacı (0,2 sn bekleme sonrası).
     var tehlikeIlerlemesi: CGFloat {
@@ -704,11 +728,12 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
     private func puanUcur(_ puan: Int, _ konum: CGPoint, kademe: Int) {
         guard puan > 0 else { return }
         sars(yogunluk: CGFloat(kademe) / 10)
-        let l = SKLabelNode()
-        l.attributedText = NSAttributedString(string: "+\(puan)", attributes: [
-            .font: SKBtcFallSahnesi.puanYazisi(0.42 * Self.ptm),
-            .foregroundColor: SKBtcFallVarlik.kilavuzRengi,
-        ])
+        // Düz `text` + yazı adı: `attributedText` her etikette metni yeniden dizip
+        // ölçüyordu (perf ölçümü 2026-10-01, birleşme başına bir etiket).
+        let l = SKLabelNode(fontNamed: Self.puanYaziAdi)
+        l.fontSize = 0.42 * Self.ptm
+        l.fontColor = metinRengi
+        l.text = "+\(puan)"
         l.verticalAlignmentMode = .center
         let h = 30 / max(1, (view?.bounds.height ?? 600)) * size.height
         l.position = CGPoint(x: konum.x + CGFloat.random(in: -h...h), y: konum.y + CGFloat.random(in: -h...h))
@@ -727,6 +752,8 @@ final class SKBtcFallSahnesi: SKScene, SKPhysicsContactDelegate {
             .removeFromParent(),
         ]))
     }
+
+    private static let puanYaziAdi = puanYazisi(20).fontName
 
     static func puanYazisi(_ boy: CGFloat) -> UIFont {
         switch TemaYonetici.yazi.govde {
@@ -777,6 +804,7 @@ final class SKBtcFallTop: SKSpriteNode {
     var birlesiyor = false
     var birlesmeBas: CGPoint = .zero
     private(set) var dogumKalan: TimeInterval = 0
+    private var govdeOlcegi: CGFloat = 0
     private var halka: SKSpriteNode?
     private var nabizli = false
 
@@ -802,7 +830,10 @@ final class SKBtcFallTop: SKSpriteNode {
         dogumKalan = max(0, dogumKalan - dt)
         let s = max(0.0001, SKBtcFallSahnesi.outBack(CGFloat(1 - dogumKalan / sure)))
         setScale(s)
-        if physicsBody != nil { govdeKur(olcek: s) }
+        // Çarpıştırıcı sprite'la büyür (Unity ölçeği), ama her karede değil:
+        // ölçek %8 değiştikçe ve son karede (gövde kurulumu temas listesini
+        // sıfırlar — her karede kurmak birleşme/ses temaslarını çoğaltıyordu).
+        if physicsBody != nil, dogumKalan == 0 || abs(s - govdeOlcegi) >= 0.08 { govdeKur(olcek: s) }
     }
 
     /// Dinamik gövde (Unity `DropItem`).
@@ -811,6 +842,7 @@ final class SKBtcFallTop: SKSpriteNode {
     }
 
     private func govdeKur(olcek: CGFloat) {
+        govdeOlcegi = olcek
         let eski = physicsBody
         let b = SKPhysicsBody(circleOfRadius: max(0.5, SKBtcFallVarlik.yaricap(kademe) * SKBtcFallSahnesi.ptm * olcek))
         b.mass = SKBtcFallVarlik.kutle(kademe)
@@ -862,3 +894,46 @@ final class SKBtcFallTop: SKSpriteNode {
         h.color = SKBtcFallVarlik.secildiRengi
     }
 }
+
+#if DEBUG
+/// DEBUG kare ölçeri: 10 sn'de bir kare aralığı (ort · p95 · en kötü), sahnenin
+/// `update` süresi ve fizik adımı süresi (update sonu → didSimulatePhysics).
+/// Simülatör/makine yükünden bağımsız olarak OYUNUN KENDİ kare maliyetini söyler.
+struct SKBtcFallKareOlcer {
+    private var araliklar: [Double] = []
+    private var updateMs: [Double] = []
+    private var fizikMs: [Double] = []
+    private var updateBas: CFTimeInterval = 0
+    private var updateSon: CFTimeInterval = 0
+    private var pencereBas: CFTimeInterval = 0
+    private var top = 0
+
+    mutating func kare(dt: TimeInterval, an: CFTimeInterval, toplar: Int) {
+        updateBas = an
+        top = toplar
+        if dt > 0 { araliklar.append(dt * 1000) }
+        if pencereBas == 0 { pencereBas = an }
+        if an - pencereBas >= 10, !araliklar.isEmpty { yaz(an) }
+    }
+
+    mutating func updateBitti(_ an: CFTimeInterval) {
+        updateSon = an
+        updateMs.append((an - updateBas) * 1000)
+    }
+
+    mutating func fizikBitti(_ an: CFTimeInterval) {
+        if updateSon > 0 { fizikMs.append((an - updateSon) * 1000) }
+    }
+
+    private mutating func yaz(_ an: CFTimeInterval) {
+        func p95(_ d: [Double]) -> Double { d.sorted()[min(d.count - 1, Int(Double(d.count) * 0.95))] }
+        func ort(_ d: [Double]) -> Double { d.isEmpty ? 0 : d.reduce(0, +) / Double(d.count) }
+        let f = String(format: "%.2f", ort(fizikMs)), fp = String(format: "%.2f", fizikMs.isEmpty ? 0 : p95(fizikMs))
+        print("[skBTC] kare \(araliklar.count)/10s · aralık ort \(String(format: "%.1f", ort(araliklar))) p95 \(String(format: "%.1f", p95(araliklar))) max \(String(format: "%.1f", araliklar.max() ?? 0)) ms · update ort \(String(format: "%.2f", ort(updateMs))) p95 \(String(format: "%.2f", p95(updateMs))) ms · fizik ort \(f) p95 \(fp) ms · top \(top)")
+        araliklar.removeAll(keepingCapacity: true)
+        updateMs.removeAll(keepingCapacity: true)
+        fizikMs.removeAll(keepingCapacity: true)
+        pencereBas = an
+    }
+}
+#endif

@@ -86,11 +86,14 @@ enum SKBtcFallProbu {
         guard oyun.kalanStok(g) > 0 else { return true }
         guard oyun.gucKullanilabilir(g) else { return false }
         oyun.gucTusu(g)
-        let hedef = SKBtcFallSahnesi.hedefSayisi(g)
-        for (_, konum) in oyun.sahne.secilebilirler.prefix(hedef) {
+        // Her dokunuştan ÖNCE güncel konum okunur: toplar fizikle kayar
+        // (ilk yazım listeyi baştan alıyordu → ikinci dokunuş ıskaladı, ölçüldü).
+        for _ in 0..<SKBtcFallSahnesi.hedefSayisi(g) {
             try? await Task.sleep(for: .milliseconds(300))
-            oyun.sahne.secimeDokun(konum)
+            guard oyun.secilenGuc == g, let k = oyun.sahne.secilebilirler.first else { break }
+            oyun.sahne.secimeDokun(k.konum)
         }
+        if oyun.secilenGuc == g { oyun.gucTusu(g) }   // hedef yoksa vazgeç (tuşa yeniden basmak)
         print("[skBTC] güç \(g.rawValue) kullanıldı · kalan \(oyun.kalanStok(g))")
         return true
     }

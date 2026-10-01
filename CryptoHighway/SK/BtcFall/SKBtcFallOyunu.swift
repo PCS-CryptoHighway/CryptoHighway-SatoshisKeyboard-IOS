@@ -36,7 +36,16 @@ final class SKBtcFallOyunu: SKBtcFallSahneDinleyici {
     enum Asama: Equatable { case bekliyor, basliyor, canli, gonderiliyor, bitti }
 
     private(set) var asama: Asama = .bekliyor
-    private(set) var defter: SKBtcFallDefter?
+    /// Defter GÖZLENMEZ (her olay bütün ekranı geçersiz kılardı — perf ölçümü
+    /// 2026-10-01): ekranın okuduğu sayılar aşağıda ayrı ayrı aynalanır, her
+    /// görünüm yalnız okuduğu sayı değişince çizilir.
+    @ObservationIgnored private(set) var defter: SKBtcFallDefter? { didSet { aynala() } }
+    private(set) var puan = 0
+    private(set) var birlesme = 0
+    private(set) var dusus = 0
+    private(set) var enYuksek = 0
+    private(set) var kullanilanGuc: [SKBtcFallGucu: Int] = [:]
+    private(set) var defterVar = false
     private(set) var stok: [SKBtcFallGucu: Int] = [:]
     private(set) var sonuc: SKBtcFallSonucDTO?
     private(set) var bitisHatasi: SKBtcFallHata?
@@ -67,10 +76,19 @@ final class SKBtcFallOyunu: SKBtcFallSahneDinleyici {
     }()
     @ObservationIgnored private var acik = false
 
-    var puan: Int { defter?.onizleme ?? 0 }
-    var birlesme: Int { defter?.birlesmeSayisi ?? 0 }
-    var dusus: Int { defter?.dususSayisi ?? 0 }
-    var enYuksek: Int { defter?.enYuksek ?? 0 }
+    /// Defterin ekrana giden sayıları — yalnız DEĞİŞENİ yazar (gözlem değişmeyende tetiklenmez).
+    private func aynala() {
+        let d = defter
+        if puan != (d?.onizleme ?? 0) { puan = d?.onizleme ?? 0 }
+        if birlesme != (d?.birlesmeSayisi ?? 0) { birlesme = d?.birlesmeSayisi ?? 0 }
+        if dusus != (d?.dususSayisi ?? 0) { dusus = d?.dususSayisi ?? 0 }
+        if enYuksek != (d?.enYuksek ?? 0) { enYuksek = d?.enYuksek ?? 0 }
+        for g in SKBtcFallGucu.allCases {
+            let n = d?.kullanilan(g) ?? 0
+            if kullanilanGuc[g] != n { kullanilanGuc[g] = n }
+        }
+        if defterVar != (d != nil) { defterVar = d != nil }
+    }
     var baslatilabilir: Bool { SKM3Istemci.istenebilir && asama != .basliyor && asama != .gonderiliyor }
 
     // ── Yaşam döngüsü ─────────────────────────────────────────────────────
@@ -144,7 +162,10 @@ final class SKBtcFallOyunu: SKBtcFallSahneDinleyici {
 
     // ── Güçler ────────────────────────────────────────────────────────────
 
-    func kalanStok(_ g: SKBtcFallGucu) -> Int { max(0, (stok[g] ?? 0) - (defter?.kullanilan(g) ?? 0)) }
+    /// Stok sunucudan geldi mi (ilk `start`tan önce bilinmez).
+    var stokBilinir: Bool { !stok.isEmpty }
+
+    func kalanStok(_ g: SKBtcFallGucu) -> Int { max(0, (stok[g] ?? 0) - (kullanilanGuc[g] ?? 0)) }
 
     /// Beklemenin bitiş anı (duvar saati; sunucu da defterin `t`siyle ölçer).
     func beklemeBitisi(_ g: SKBtcFallGucu) -> Date? {

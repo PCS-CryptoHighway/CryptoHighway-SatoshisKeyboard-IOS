@@ -33,7 +33,7 @@ struct SKBtcFallEkrani: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             oyunPaneli
                 .containerRelativeFrame(.vertical) { boy, _ in boy - AltSeritAcikligi.pay - normalize(24) }
-            SKBtcFallMerdiveni(enYuksek: oyun.enYuksek)
+            SKBtcFallMerdiveni(oyun: oyun)
         }
         .padding(normalize(12))
         .padding(.bottom, AltSeritAcikligi.pay)
@@ -61,7 +61,7 @@ struct SKBtcFallEkrani: View {
     private var oyunPaneli: some View {
         SKYuzeyKarti(baslik: SKBtcFallMetin.t("btcfall.play.title"), bilgi: "btcfall.page", rozet: rozet) {
             VStack(spacing: normalizeHeight(8)) {
-                hud
+                SKBtcFallHud(oyun: oyun)
                 GeometryReader { g in
                     let oran = oyun.sahne.dunya.pencereOrani
                     let y = min(g.size.height, g.size.width / oran)
@@ -84,8 +84,8 @@ struct SKBtcFallEkrani: View {
 
     private var kutu: some View {
         ZStack {
-            SKBtcFallGorunumu(sahne: oyun.sahne, duraklat: !cizer)
-                .onAppear { oyun.sahne.backgroundColor = UIColor(Color.rdlZemin) }
+            SKBtcFallGorunumu(sahne: oyun.sahne, duraklat: !cizer,
+                              zemin: UIColor(Color.rdlKart), metin: UIColor(Color.rdlMetin))
                 .accessibilityElement()
                 .accessibilityLabel(SKBtcFallMetin.t("btcfall.a11y.box"))
                 .accessibilityHint(SKBtcFallMetin.t("btcfall.a11y.hint"))
@@ -99,9 +99,16 @@ struct SKBtcFallEkrani: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
     }
+}
 
-    /// SCORE · NEXT · BEST HERE (Unity HUD skoru + `NextItemPanelUI`).
-    private var hud: some View {
+// MARK: - HUD
+
+/// SCORE · NEXT · BEST HERE (Unity HUD skoru + `NextItemPanelUI`). Ayrı görünüm:
+/// sayılar her olayda değişir, yalnız bu kutu yeniden çizilir (ekranın gövdesi değil).
+struct SKBtcFallHud: View {
+    let oyun: SKBtcFallOyunu
+
+    var body: some View {
         HStack(alignment: .top, spacing: normalizeWidth(8)) {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 SKYuzeyEtiketi(metin: SKBtcFallMetin.t("btcfall.hud.score"), bilgi: "btcfall.score")
@@ -181,11 +188,22 @@ struct SKBtcFallGucleri: View {
                     SKBtcFallGucTusu(oyun: oyun, guc: g)
                 }
             }
-            if let g = oyun.secilenGuc {
-                SKYuzeyDurumu(metin: SKBtcFallMetin.t(SKBtcFallSahnesi.hedefSayisi(g) == 2
-                                                      ? "btcfall.powers.pick2" : "btcfall.powers.pick1"),
-                              renk: .rdlVurgu)
+            // Seçim yönergesi + END RUN — satır her zaman yer tutar (kutu boyu oynamaz).
+            HStack(spacing: normalizeWidth(8)) {
+                if let g = oyun.secilenGuc {
+                    SKYuzeyDurumu(metin: SKBtcFallMetin.t(SKBtcFallSahnesi.hedefSayisi(g) == 2
+                                                          ? "btcfall.powers.pick2" : "btcfall.powers.pick1"),
+                                  renk: .rdlVurgu)
+                }
+                Spacer(minLength: 0)
+                if oyun.asama == .canli && !oyun.cikisSoruluyor {
+                    SKAksiyonTusu(etiket: SKBtcFallMetin.t("btcfall.leave"), renk: .rdlSoluk, bicim: .tus(golge: 0),
+                                  boy: .sabit(genislik: 150, yukseklik: 30)) {
+                        oyun.cikisiSor(true)
+                    }
+                }
             }
+            .frame(minHeight: normalize(30))
         }
     }
 }
@@ -207,6 +225,8 @@ struct SKBtcFallGucTusu: View {
 
     /// Tuş neden kapalı: stok yok · bekliyor · koşu yok.
     private var kapaliNedeni: String {
+        // Stok koşunun `start` cevabıyla gelir; ondan önce bilinmez (0 değil).
+        if !oyun.stokBilinir { return SKBtcFallMetin.t("btcfall.powers.unknown") }
         if oyun.kalanStok(guc) == 0 { return SKBtcFallMetin.t("btcfall.powers.none") }
         if oyun.beklemeBitisi(guc) != nil { return SKBtcFallMetin.t("btcfall.powers.wait") }
         if oyun.asama != .canli {
@@ -266,9 +286,10 @@ struct SKBtcFallGucTusu: View {
 // MARK: - Merdiven
 
 struct SKBtcFallMerdiveni: View {
-    let enYuksek: Int
+    let oyun: SKBtcFallOyunu
 
     var body: some View {
+        let enYuksek = oyun.enYuksek
         SKYuzeyKarti(baslik: SKBtcFallMetin.t("btcfall.ladder.title"), bilgi: "btcfall.tiers") {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 ForEach(1...SKBtcFallKurali.tepeKademe, id: \.self) { k in

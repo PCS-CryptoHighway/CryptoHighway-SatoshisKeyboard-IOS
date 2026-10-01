@@ -28,7 +28,7 @@
 "btcfall.start" = "BAŞLA";
 "btcfall.start.hint" = "Nişan için sürükle, düşürmek için bırak.";
 "btcfall.start.wait" = "Oyun sunucusundan tohum alınıyor";
-"btcfall.start.ready" = "Tohumu oyun sunucusu verir, skoru o sayar";
+"btcfall.start.ready" = "Skoru sunucu sayar";
 "btcfall.leave" = "KOŞUYU BİTİR";
 "btcfall.leave.title" = "Koşu şimdi bitsin mi?";
 "btcfall.leave.later" = "Ekrandan çıkmak koşuyu sonraya saklar.";
@@ -58,5 +58,6 @@
 "btcfall.a11y.hint" = "Nişan için yukarı ya da aşağı kaydır, düşürmek için çift dokun.";
 "btcfall.powers.none" = "stok yok";
 "btcfall.powers.wait" = "bekliyor";
-"btcfall.powers.idle" = "stok %d · koşuda";
+"btcfall.powers.idle" = "stok %d";
 "btcfall.powers.busy" = "başka güç açık";
+"btcfall.powers.unknown" = "stok —";

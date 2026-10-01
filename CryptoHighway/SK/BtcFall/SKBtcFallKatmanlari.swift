@@ -8,7 +8,8 @@
 //   · bitti     — kutu taştı / kenardan düştü / oyuncu bitirdi; skor
 //                 SUNUCUNUN, VOID sebebiyle; gönderilemeyen defter tekrar;
 //   · çıkış     — "koşu şimdi bitsin mi" (Unity `LeavePanel`: Quit/Cancel).
-//  Canlıyken kutunun sağ üstünde tek küçük tuş: END RUN.
+//  END RUN tuşu kutunun DIŞINDA (güç satırının altında): kutunun üstü
+//  düşürme bölgesidir, orada bir tuş parmağın sürüklemesini keserdi.
 //  Açıklama cümleleri ⓘ'dedir (`btcfall.gameover` · `btcfall.score`).
 //
 
@@ -27,8 +28,6 @@ struct SKBtcFallKatmanlari: View {
             case .canli:
                 if oyun.cikisSoruluyor {
                     perde { cikis }
-                } else {
-                    bitirTusu
                 }
             }
         }
@@ -76,21 +75,7 @@ struct SKBtcFallKatmanlari: View {
         return SKBtcFallMetin.t("btcfall.start.ready")
     }
 
-    // ── Canlı: bitir tuşu ve onayı ───────────────────────────────────────
-
-    private var bitirTusu: some View {
-        VStack {
-            HStack {
-                Spacer()
-                SKAksiyonTusu(etiket: SKBtcFallMetin.t("btcfall.leave"), renk: .rdlSoluk, bicim: .tus(golge: 0),
-                              boy: .sabit(genislik: 150, yukseklik: 30)) {
-                    oyun.cikisiSor(true)
-                }
-            }
-            Spacer()
-        }
-        .padding(normalize(6))
-    }
+    // ── Canlı: bitirme onayı ─────────────────────────────────────────────
 
     @ViewBuilder
     private var cikis: some View {
@@ -148,7 +133,7 @@ struct SKBtcFallKatmanlari: View {
     }
 
     private var bitisSebebi: String {
-        if oyun.defter == nil { return "" }
+        if !oyun.defterVar { return "" }
         if oyun.disariDustu { return SKBtcFallMetin.t("btcfall.over.out") }
         return SKBtcFallMetin.t(oyun.oyuncuBitirdi ? "btcfall.over.quit" : "btcfall.over.sensor")
     }
@@ -163,10 +148,8 @@ struct SKBtcFallKatmanlari: View {
             case (_, let s?, _) where !s.valid:
                 SKRozet(metin: SKBtcFallMetin.t("btcfall.verify.void"), renk: .rdlZarar)
                 SKYuzeyDurumu(metin: voidSebebi(s.voidKodu), renk: .rdlZarar)
-            case (_, let s?, _):
+            case (_, _?, _):
                 SKRozet(metin: SKBtcFallMetin.t("btcfall.verify.ok"), renk: .rdlKazanc, nokta: true)
-                SKYuzeyDurumu(metin: String(format: SKBtcFallMetin.t("btcfall.verify.paid"),
-                                            SKBtcFallBicim.dolar(s.payoutP1x)), renk: .rdlKazanc)
             case (_, nil, .zatenBitti?):
                 SKRozet(metin: SKBtcFallMetin.t("btcfall.verify.ok"), renk: .rdlSoluk)
                 SKYuzeyDurumu(metin: SKBtcFallMetin.t("btcfall.verify.already"))
@@ -180,6 +163,10 @@ struct SKBtcFallKatmanlari: View {
                 EmptyView()
             }
             SKBilgiDugmesi(kimlik: "btcfall.score")
+        }
+        if let s = oyun.sonuc, s.valid {
+            SKYuzeyDurumu(metin: String(format: SKBtcFallMetin.t("btcfall.verify.paid"),
+                                        SKBtcFallBicim.dolar(s.payoutP1x)), renk: .rdlKazanc)
         }
         if oyun.onizlemeEslesti == false {
             SKYuzeyDurumu(metin: String(format: SKBtcFallMetin.t("btcfall.verify.preview"),

@@ -224,7 +224,7 @@ enum SKBtcFallMetin {
         "btcfall.start": "START",
         "btcfall.start.hint": "Drag to aim, let go to drop.",
         "btcfall.start.wait": "Getting a seed from the game server",
-        "btcfall.start.ready": "The game server gives the seed and counts the score",
+        "btcfall.start.ready": "The server counts the score",
         "btcfall.leave": "END RUN",
         "btcfall.leave.title": "End this run now?",
         "btcfall.leave.later": "Leaving the screen keeps the run for later.",
@@ -254,8 +254,9 @@ enum SKBtcFallMetin {
         "btcfall.a11y.hint": "Swipe up or down to aim, double-tap to drop.",
         "btcfall.powers.none": "none left",
         "btcfall.powers.wait": "cooling down",
-        "btcfall.powers.idle": "stock %d · in a run",
+        "btcfall.powers.idle": "stock %d",
         "btcfall.powers.busy": "another power is open",
+        "btcfall.powers.unknown": "stock —",
     ]
 
     static func t(_ key: String) -> String { SKM4Metin.coz(key, tablo: tablo, yedek: enYedek) }
