@@ -30,6 +30,8 @@ anlık görüntüye Türkçe İ'li kod ⇒ 🔴 · anlık görüntü canlı enum
 """
 import re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 APP = KOK / "CryptoHighway"
@@ -37,7 +39,7 @@ ANLIK = Path(__file__).resolve().parent / "sunucu-hata-kodlari.txt"
 APPERR = APP / "Model/AppError.swift"
 MAPPER = APP / "Utils/ErrorMapper.swift"
 # Sunucu deposu (varsa) — bu makinedeki kanonik yol.
-SUNUCU = Path.home() / "Documents/CryptoH1/CryptoHighwayServer/src/core/types/error.ts"
+SUNUCU = ortak_kok("ev") / "src/core/types/error.ts"
 
 ASCII_KOD = re.compile(r"^[A-Z0-9_]+$")
 

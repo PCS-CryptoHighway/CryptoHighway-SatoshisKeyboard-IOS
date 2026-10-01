@@ -78,10 +78,11 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ortak"))
 from kaynak import strings_kayitlari, yorumsuz  # noqa: E402
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 _VARSAYILAN_KOK = pathlib.Path(__file__).resolve().parents[2]
 IOS_KOK = pathlib.Path(os.environ.get("KUNYE_KOK") or _VARSAYILAN_KOK)
-SRV_KOK = pathlib.Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
+SRV_KOK = ortak_kok("ev")
 
 KUNYE = IOS_KOK / "CryptoHighway/Components/Inventory/KunyeUcBlok.swift"
 METIN = IOS_KOK / "CryptoHighway/Components/Inventory/KunyeMetin.swift"

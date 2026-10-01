@@ -26,6 +26,8 @@ import os
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 IOS = Path(os.environ.get("DISCLAIMER_AYNA_IOS", KOK / "CryptoHighway/ViewModel/DisclaimerViewModel.swift"))
@@ -39,14 +41,10 @@ def sunucu_yolu() -> Path:
     ws_sozlugu ile tek kural). 09-29 dalga 2: nöbet bu değişkeni dinlemiyordu —
     ana Server eski SHA'dayken iOS yedeği hedef sunucu metnine göre DOĞRU olsa da
     kırmızıydı (ORKESTRA.md › Tuzaklar "aynalı guard'lar ana Server/i okur").
-    Değişken var ama çözülmüyorsa ÖLÇÜLEMEDİ — sessizce ana Server'a dönmez."""
-    if not os.environ.get("SK_SUNUCU_WORKTREE"):
-        return KOK.parent / "CryptoHighwayServer" / SUNUCU_DOSYA
-    import subprocess
-    r = subprocess.run(["bash", str(KOK / "tools/ortak/sunucu_koprusu.sh"), "--yol"],
-                       capture_output=True, text=True)
-    yol = r.stdout.strip() if r.returncode == 0 else ""
-    return Path(yol) / SUNUCU_DOSYA if yol else Path("/SK_SUNUCU_WORKTREE-cozulemedi") / SUNUCU_DOSYA
+    Değişken var ama çözülmüyorsa ÖLÇÜLEMEDİ — sessizce ana Server'a dönmez.
+    10-01 iOS-KOPRU-18: çözüm `tools/ortak/sunucu_kok.py`de (tek kapı; `CHW_SERVER`
+    de dinlenir, çözülmeyen değişken orada 2 ile durur)."""
+    return ortak_kok("kok") / SUNUCU_DOSYA
 
 
 SUNUCU = sunucu_yolu()

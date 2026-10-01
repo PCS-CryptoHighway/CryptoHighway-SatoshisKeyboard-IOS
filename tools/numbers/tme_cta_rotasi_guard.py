@@ -30,15 +30,14 @@ sahip olamaz ([[feedback_vakum_basari]]).
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 KART = "CryptoHighway/Components/TrueMind/TrueMindCard.swift"
 TAB = "CryptoHighway/View/MainTabView.swift"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 SUNUCU_DOSYA = "src/features/tme/tme.service.ts"
 
 # `case "lfa":` — Swift switch kolu. Yorumdaki `"lfa"` YAKALANMAZ çünkü

@@ -25,11 +25,12 @@ Yorumlar sökülerek ölçülür.
 import os
 import re
 import sys
+sys.path.insert(0, str(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ortak")))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RT = os.path.join(IOS, "CryptoHighway", "Service", "RealTime", "RealTimeService.swift")
-SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
-          os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer")]
+SUNUCU = [str(p) for p in ortak_adaylar("ev")]
 
 
 # konu → (sahibi, gerekçe). Sunucu tanıyınca Y4b bu satırı sildirir.

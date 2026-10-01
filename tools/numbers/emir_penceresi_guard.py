@@ -34,9 +34,11 @@ MUTASYON KANITI:
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
-SUNUCU = Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
+SUNUCU = ortak_kok("ev")
 KANON = SUNUCU / "src/features/marketplace/deployment/emir-penceresi.ts"
 SHEET = IOS_KOK / "CryptoHighway/NewComponents/Sheets/PriceSheet.swift"
 

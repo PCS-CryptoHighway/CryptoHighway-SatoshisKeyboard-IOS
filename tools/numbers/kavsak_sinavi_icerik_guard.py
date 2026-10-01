@@ -70,6 +70,8 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Optional
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 PAKET = KOK / "ContentPacks/kavsak-sinavi"
@@ -83,10 +85,7 @@ RENK = KOK / "CryptoHighway/Extensions&Enums/Color.swift"
 PERF = KOK / "karne/perf-taban-2026-08-22/OLCUM.md"
 KARDES_EN = KOK / "ContentPacks/kavsak-haritasi/Interchange.en.strings.pending"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 ihlaller = []
 sayac = {"kalem": 0, "dize": 0, "capa": 0, "olcu": 0, "swift_iddia": 0}

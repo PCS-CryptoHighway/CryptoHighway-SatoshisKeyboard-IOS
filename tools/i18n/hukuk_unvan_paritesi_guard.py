@@ -85,6 +85,8 @@ IOS_KOK = ARAC_KOK.parent                               # …/CryptoHighwayIOS
 sys.path.insert(0, str(ARAC_KOK / "numbers"))
 
 from muhur_envanter_guard import kodu_ayikla  # noqa: E402  (İKİZ YARATMA: tek tanım)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 # ── Kanonik iki biçim. Kaynağı `legal.route.ts`; burada yalnız KARŞILAŞTIRMA
 #    için tutulur, karar için değil.
@@ -118,8 +120,7 @@ BEYAZ_LISTE: dict[str, str] = {
 GEREKCE_ASGARI = 60  # karakter — "ok" ya da "gerekli" bir gerekçe değildir
 
 SUNUCU_ADAYLARI = [
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-    IOS_KOK.parent / "CryptoHighwayServer",
+    *ortak_adaylar("kardes", "kok"),
 ]
 LEGAL_REL = Path("src/features/app/legal.route.ts")
 

@@ -82,9 +82,11 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'tools' / 'ortak'))
 from kaynak import yorumsuz  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS = KOK / 'CryptoHighway'
-SRV = Path.home() / 'Documents' / 'CryptoH1' / 'CryptoHighwayServer'
+SRV = ortak_kok("ev")
 MUHUR_TABAN = Path(__file__).with_name('paket_ici_muhur_taban.txt')
 
 TIP_BASI = re.compile(
