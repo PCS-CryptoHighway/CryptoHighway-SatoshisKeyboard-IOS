@@ -137,7 +137,7 @@ struct VerifyEmail: View {
 
                     // Success → button, else → resend/timer
                     if otpStatus == .success {
-                        CustomButton(title: "Create your account", bgColor: .brandTunes500, textColor: .brandTunes950) {
+                        CustomButton(title: AppLocale.t("auth.verify.createAccount"), bgColor: .brandTunes500, textColor: .brandTunes950) {
                             router.pushCreateName()
                         }
                         .padding(.top, normalizeHeight(64))

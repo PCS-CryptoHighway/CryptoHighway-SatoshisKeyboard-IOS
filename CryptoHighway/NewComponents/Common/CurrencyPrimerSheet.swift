@@ -48,7 +48,7 @@ struct CurrencyPrimerSheet: View {
                 )
 
                 PnlInfoCard(
-                    title: "GOLD",
+                    title: AppLocale.t("currency.gold.name"),
                     value: AppLocale.t("currency.gold.value"),
                     description: AppLocale.t("currency.gold.desc")
                 )

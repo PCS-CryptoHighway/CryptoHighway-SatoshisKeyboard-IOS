@@ -19,7 +19,7 @@ struct CoinStatsCard: View {
                 changeItem(label: "5m",  value: change5m)
                 changeItem(label: "1h",  value: change1h)
                 changeItem(label: "6h",  value: change6h)
-                changeItem(label: "24h", value: change24h)
+                changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h)
             }
 
             // MARK: Vol row

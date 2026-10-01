@@ -20,6 +20,121 @@
 - **Kanıt:** `SK_SUNUCU_WORKTREE=Server-i18n2 ayna.py --i18n` → güncellenen 0 · eklenen 0 · fazla 0; iki `.strings` sha256 önce = sonra (**diff 0**). `--i18n --dogrula` → ✅ EN 862 · TR 862 · 24 grup · **fark 0** · yüzde kaçışlı 6 · öz-sınav 6/6 · fazla 0/0. Çapraz: Server'ın kendi `i18n-tohum.mjs --denetle` (`CHW_IOS_KOK=IOS-i18n`) → fark 0, anahtar farkı 0/0/0; Server ağacı temiz. Tam nöbet `SK_SUNUCU_WORKTREE=Server-i18n2 CHW_SERVER=…/Server-i18n2 bash tools/nobetler.sh < /dev/null` → **✅ 375 NÖBET, KIRMIZI YOK** (keşif 375 = bağımsız sayım 375; vakum mandalı tutuyor; filo 279 s). Debug (generic iOS Simulator) **BUILD SUCCEEDED**.
 - **Birleşim sırası:** ayna kaynağı `Server-i18n2` → bu dal yalnız Server `sk-i18n-2` ile aynı dalgada `sk`ye girer. Ana `Server` (`sk` @ `07838f36`, 244 anahtarlık eski katalog) ile ölçüldü: fark 0 ama fazla 618/618 + kaynak özeti + vakum → `sk_i18n_ayna` kırmızı (beklenen). Bundan sonra aynalı bir `sk.*` METNİ iOS'ta elle değişmez: önce Server JSON, sonra `ayna.py --i18n`. Paralel dalların YENİ `sk.*` anahtarları fazla olarak yeşil kalır; Server'a taşınınca aynalı olur.
 
+## 2026-10-01 · DİL SÜPÜRMESİ 3. TUR — C4 cümle-anahtar yolu + TR büyük ad kapsayıcı/bileşen (dal `sk-dil-3`, worktree `../IOS-dil3`, taban `origin/sk` @ `4e6228de`; Opus 5.5 · Medium) · **`sk`ye BİRLEŞMEDİ** (orkestra)
+- **(1) C4 · 23 → 118 yer:** dil-2'nin silemediği 23 cümle-anahtar `Button("…")` / `title:` / `.alert("…")` / `TextField("…")` / `router.pageTitle =` / `Text(x ?? "…")` yollarıyla hâlâ literaldi. Aynı sınıf ölçüldü: **118 yer / 94 cümle-anahtar / 49 dosya**. Bir kısmı TR'de İngilizce basıyordu (çevirisi tabloda olduğu hâlde): `Text(String)` çizen bileşen (`ActivitySectionLabel` EQUIPMENT · `TabItem` Item · `HoloFrame` SEALED · `costColumn` · `changeItem` 24h · `dateLabel` Entry · `zoneButton` Action) ve `Text(x ?? "Select Pair")` · `Text(i == 0 ? "All" : …)` · `Text(… ?? "CONTINUE")` · `Text(isAddFunds ? … : "BID/ASK")` dalları. Hepsi `AppLocale.t("nokta.anahtar")`a bağlandı; **72 yeni anahtar** EN+TR (TR = eski cümle-anahtarın TR değeri, anlam değişmedi; özel adlar çevrilmedi) + 27 var olan anahtar yeniden kullanıldı. Yeni blok dil-2 bloğunun ÖNÜNE eklendi (EOF'a ekleyen paralel oturumlarla çakışmasın). Koddan tamamen çıkan **56 cümle-anahtar silindi → C4 644 → 588** (C20 334 değişmedi). Rol düzeltmesi: menü "Orders" satırı TR'de "Emirler" basıyordu; `Orders` kanonik ad (`kanonik_ad_guard`) ve sayfa başlığı `page.orders` TR "Orders" → menü satırı `page.orders`a bağlandı. Dil seçicide açıklama satırı `language.option.{turkish,english}` (TR "Türkçe"/"İngilizce" — "İngilizce" tek yeni TR metni); başlıklar endonim kaldı.
+- **Bilerek literal kalanlar (kimlik, ekran metni değil):** `CollapsibleMenuSection(title: "Daily")` (bölüm kimliği; ekrana `buyukHarf(.kod)` ile "DAILY" anahtarı gider) · `router.pageTitle = "LFA Play"` (`ChainNesting.surface` eşleşme anahtarı; ekrana zincir notasyonu gider — çevrilirse TR'de zincir düşer) · `HeaderCoin(label: "GOLD")` (`i18n:[K]`; `para_ayrimi_guard` etiket↔kaynak bağını literalden okur — ilk turda anahtara taşınınca tam nöbetin tek kırmızısı oydu, geri alındı) · CoachmarkEngine (kendi TR sözlüğü) · `displayName`/`tierHeading`/`SKCip.ad`/`case "QUANTUM REFORGE"` (sözlük araması yok; özel ad).
+- **C10 genişledi (`strings_doctor`):** görünür KONUMDAKİ (parametre · demet · `Button/TextField/SecureField/Label/…` kurucusu · `.alert/.navigationTitle/.accessibilityLabel/…` · sayfa başlığı · `Text(` dalı, dosya geneli dengeli) literal bir cümle-anahtarsa bulgu; kelime/uzunluk eşiği yok. Sorgu argümanı (`AppLocale.t(k)`, `SKPiyasaMetin.t(k, "BUY")`, `value:`) konum sayılmaz (kapanmamış her parantezin sahibine bakılır). İki kimlik muafiyeti ölçülü ve mutasyonlu; zincir tablosu HeaderView'dan OKUNUR. Vakum: konum nüfusu (parametre 2918 · demet 23 · kurucu 142 · niteleyici 199 · sayfa başlığı 57 · text-dal 266 · zincir 12; eşik ≈ yarısı) + her tür için sentetik çapa → exit 2. C10 0 = taban 0.
+- **(2) `tr_buyuk_ad_guard` kör noktası kapandı:** K3 KAPSAYICI — rol bir `{…}` bloğuna bağlıysa (`HStack{…}.rdlYazi(.rozet)`, `.overlay{}` atlanır) bloğun tamamı yargılanır (7 bağlam; bağımsız sayım da 7). K4 ORTAK BİLEŞEN — parametre yolu `Text(LocalizedStringKey(p))` / `Text(AppLocale.t(p))` / `Text(verbatim: p)` biçimlerini de tanır (27 bileşen; `SettingsSectionTitle` · `zoneButton(sub:)` · SK tuşları …), rol ifadeyle gelebilir (`.rdlYazi(buyuk ? .kartBasligi : .rozet)`, `.appBuyukHarf(.uppercase)`); çağrı yerinde yalnız o parametrenin değeri okunur (satırın kalanı sızınca `zoneButton` a11y anahtarı yanlış alarm veriyordu). Taban kodda (`4e6228de`) eski nöbet 0, yeni nöbet **3** yakaladı: `SettingsSectionTitle(title: "Visuals" | "Account & Security" | "Legal & Policies")` — üçü (1)'de nokta-anahtara bağlandı; bugün **613 bağlam · 548 anahtar · 160 parametre yolu · 7 kapsayıcı · 27 bileşen, temiz**. Ürün kodunda yeni büyütme çağrısı yok (tek yardımcı `BuyukHarf.swift` aynen; `buyuk_harf_yereli_guard` yeşil). Vakum: kapsayıcı ≥ 4 · parametre yolu ≥ 80 · bileşen ≥ 12.
+- **Mutasyon `tools/i18n/dil3_mutasyon.py` → 15/15 + kontrol yeşil; taban nöbet 8/8 kör noktayı KAÇIRDI** (C10 beş konum türü · K3 kardeş Text · K4 LSK bileşeni · K4 koşullu rol — her satırda `4e6228de` nöbeti exit 0) · muafiyet/hassasiyet: "Daily" muafiyeti kalkınca görünür · sorgu yardımcısı körse "BUY" yanlış alarmı · a11y sızıntısı · vakum ×4 (çapa · zincir · kapsayıcı · bileşen). Karne gitignore'lu `karne/dil3/karne.txt`.
+- **Kanıt:** `bash tools/nobetler.sh < /dev/null` → **✅ 374 NÖBET, KIRMIZI YOK** (keşif 374 · bağımsız sayım 374 · koşan 374; `b55abf02`) · mutasyon ikinci koşu yine 15/15 · taban 8/8 · Debug `xcodebuild` (generic iOS Simulator, scratchpad dd, `CODE_SIGNING_ALLOWED=NO`) **BUILD SUCCEEDED** ×2 (`fb2f77e5`+çalışma ağacı, sonra `b55abf02`) · ad taraması 0. `NOBET_TABANI` 374 değişmedi (yeni nöbet yok; mutasyon koşucusu keşif dışı).
+- **Ölçülemedi:** simülatör karesi (makine sınırı dolu, orkestra yasağı) — TR/EN ekran görüntüsü YOK; kanıt bundle tablosu + nöbet + mutasyon. Dilim dışında ölçülüp ayrıştırılmayan aynı aile izleri: cümle-anahtar literali ~230 konumsal argüman/dizi/sözlük (`AuthGuardLine(.fault, "…")`, şifre kural dizileri …) · 35 özellik varsayılanı (`var signIn: String = "Sign in"`) · 94 tek kelimelik `Text("OK")` · 78 kimlik/karşılaştırma — hangisinin ekrana gittiği tek tek ÖLÇÜLMEDİ (sınıflama sezgisel).
+
+<details><summary>Değişen anahtarlar — EN/TR sözlüğü (72 yeni · 27 yeniden kullanılan)</summary>
+
+| anahtar | EN | TR | |
+|---|---|---|---|
+| `a11y.brand.mark` | CryptoHighway | CryptoHighway | yeni |
+| `account.delete.title` | Delete Account | Hesabı Sil | var |
+| `ach.celebration.continue` | CONTINUE | DEVAM ET | yeni |
+| `activity.section.equipment` | EQUIPMENT | EKİPMAN | yeni |
+| `activity.section.lfa` | LASER FOCUS AGAIN | LASER FOCUS AGAIN | yeni |
+| `auth.chooseAvatar.pick` | Pick an avatar | Bir avatar seç | var |
+| `auth.link.code` | Code | Kod | yeni |
+| `auth.link.email` | Email | E-posta | yeni |
+| `auth.link.password` | Password (min 8) | Parola (en az 8 karakter) | yeni |
+| `auth.username.title` | Choose your username | Kullanıcı adınızı belirleyin | yeni |
+| `auth.verify.createAccount` | Create your account | Hesabınızı oluşturun | yeni |
+| `chrome.tutorials` | Tutorials | Rehberler | var |
+| `coin.stats.change24h` | 24h | 24sa | yeni |
+| `common.close` | Close | Kapat | yeni |
+| `common.error` | Error | Hata | var |
+| `common.ok` | OK | Tamam | var |
+| `common.sealed` | SEALED | MÜHÜRLÜ | yeni |
+| `common.settings` | Settings | Ayarlar | var |
+| `common.tryAgain` | Try again | Tekrar dene | yeni |
+| `currency.gold.name` | GOLD | GOLD | yeni |
+| `forge.primalAncient` | PRIMAL ANCIENT | PRIMAL ANCIENT | var |
+| `friends.remove.done` | Removed from your friends list. | Arkadaş listenizden kaldırıldı. | yeni |
+| `friends.remove.title` | Remove friend? | Arkadaş kaldırılsın mı? | yeni |
+| `header.coin.upnl` | uPNL | uPNL | yeni |
+| `history.detail.rate` | Rate | Oran | yeni |
+| `language.option.english` | English | İngilizce | yeni |
+| `language.option.turkish` | Turkish | Türkçe | yeni |
+| `lfa.equipment.name` | LFA Equipment | LFA Teçhizatı | yeni |
+| `lfa.hub.name` | LFA Hub | LFA Hub | yeni |
+| `lfa.laser.name` | LFA Laser | LFA Laser | yeni |
+| `lfa.name` | Laser Focus Again | Laser Focus Again | var |
+| `lfa.score.title` | SCORE | PUAN | yeni |
+| `lfa.tut.chain.omeg.t` | Omegatsu | Omegatsu | yeni |
+| `lfa.tut.chain.ulti.t` | Ultimate | Ultimate | yeni |
+| `lfa.tutorial.hurts.i3.d` | It is going to hurt more. That is the point. | Daha çok acıyacak. Zaten mesele bu. | yeni |
+| `lfa.tutorial.onegetsu.title` | Onegetsu | Onegetsu | yeni |
+| `maintenance.offline.body` | Please check your internet connection and try again. | Lütfen internet bağlantını kontrol edip tekrar dene. | yeni |
+| `maintenance.offline.title` | No Internet Connection | İnternet Bağlantısı Yok | yeni |
+| `market.delete.title` | Delete Listing? | İlan Silinsin mi? | var |
+| `market.side.long` | Long | Long | yeni |
+| `market.side.short` | Short | Short | yeni |
+| `menu.row.goldAuction` | Gold-Auction | Gold-Auction | yeni |
+| `menu.row.itemTerminal` | Item-Terminal | Item-Terminal | yeni |
+| `menu.row.leaderboards` | Leaderboards | Leaderboards | yeni |
+| `menu.row.quantumReforge` | Quantum-Reforge | Quantum-Reforge | yeni |
+| `menu.row.vip` | VIP/Membership | VIP/Üyelik | yeni |
+| `onboarding.point.combo.chain` | Chain into Ultimate, then Omegatsu | Ultimate'e, oradan Omegatsu'ya zincirle | yeni |
+| `onboarding.point.combo.complete` | Complete an Omegatsu — earn rewards | Bir Omegatsu tamamla — ödülünü kazan | yeni |
+| `onboarding.point.combo.tapSwipe` | Tap & swipe to build your combo | Dokun ve kaydır — combonu inşa et | yeni |
+| `onboarding.point.forge.guaranteed` | Always a 100% guaranteed path with max resources | Maksimum kaynakla her zaman %100 garantili yol | yeni |
+| `onboarding.point.forge.probability` | Probability shown before you commit — no surprises | Olasılık taahhütten önce gösterilir — sürpriz yok | yeni |
+| `onboarding.point.streak.miss` | Miss a day — back to day one. Discipline matters. | Bir gün kaçır — ilk güne dön. Disiplin her şeydir. | yeni |
+| `onboarding.point.streak.multiplies` | Streak multiplies your combo — bigger combos, richer Omegatsu drops | Streak combonu çarpar — büyük combo, zengin Omegatsu drop'u | yeni |
+| `onboarding.point.streak.showUp` | Show up every day to keep the flame | Alevi korumak için her gün gel | yeni |
+| `page.achievements` | Achievements | Başarılar | var |
+| `page.history` | History | Geçmiş | var |
+| `page.inventory` | Inventory | Envanter | var |
+| `page.language` | Language | Dil | var |
+| `page.orders` | Orders | Orders | var |
+| `page.pro` | Pro | Pro | var |
+| `page.trade` | Trade | Trade | var |
+| `page.wallet` | Wallet | Cüzdan | var |
+| `pnl.analysis.balance` | Balance | Bakiye | yeni |
+| `pnl.analysis.total` | Total PnL | Toplam PnL | yeni |
+| `pro.zone.action` | Action | Aksiyon | yeni |
+| `purchase.legal.privacy` | Privacy Policy | Gizlilik Politikası | var |
+| `purchase.legal.terms` | Terms of Use | Kullanım Koşulları | var |
+| `settings.notif.topic.marketing` | Marketing | Pazarlama | yeni |
+| `settings.notif.topic.marketplace` | MarketPlace | MarketPlace | yeni |
+| `settings.notif.topic.social` | Social | Sosyal | yeni |
+| `settings.notif.topic.system` | System | Sistem | yeni |
+| `settings.notif.topic.trade` | Trade | Trade | yeni |
+| `settings.password.confirm` | Confirm New Password | Yeni Şifreyi Onayla | var |
+| `settings.password.current` | Current Password | Mevcut Şifre | var |
+| `settings.password.new` | New Password | Yeni Şifre | var |
+| `settings.password.title` | Change Your Password | Şifremi Değiştir | yeni |
+| `settings.row.changePassword` | Change Password | Şifreni Değiştir | yeni |
+| `settings.row.checkUpdates` | Check for Updates | Güncellemeleri Kontrol Et | yeni |
+| `settings.row.disclaimer` | Disclaimer | Yasal Uyarı | yeni |
+| `settings.row.graphics` | Graphics & Performance | Grafik & Performans | yeni |
+| `settings.section.about` | About | Hakkında | yeni |
+| `settings.section.account` | Account & Security | Hesap & Güvenlik | yeni |
+| `settings.section.feedback` | Feedback | Geri Bildirim | yeni |
+| `settings.section.general` | General | Genel | yeni |
+| `settings.section.legal` | Legal & Policies | Yasal & Politikalar | yeni |
+| `settings.section.visuals` | Visuals | Görseller | yeni |
+| `signal.history.entry` | Entry | Giriş | yeni |
+| `signal.streak.day` | day | gün | yeni |
+| `silkroad.filter.all` | All | Tümü | yeni |
+| `silkroad.insufficient.bidAsk` | BID/ASK | TEKLİF/SOR | yeni |
+| `terminal.limitPrice` | Limit Price | Limit Fiyat | var |
+| `terminal.marketPrice` | Market Price | Piyasa Fiyatı | var |
+| `terminal.selectPair` | Select Pair | Pair Seç | var |
+| `terminal.tab.gold` | Gold | Gold | yeni |
+| `terminal.tab.item` | Item | Eşya | yeni |
+| `terminal.tab.premium` | Premium | Premium | yeni |
+| `tier.tut.title` | Tier System | Tier Sistemi | var |
+| `tpsl.price.placeholder` | Price | Değer | yeni |
+| `wallet.barbellStrategy` | Barbell Strategy | Barbell Stratejisi | var |
+
+</details>
+
 ## 2026-09-30 · DİL SÜPÜRMESİ 2. TUR — C8 ham nesir + TR'de İngilizce adın büyütülmesi (dal `sk-dil-2`, worktree `../IOS-dil2`, taban `origin/sk` @ `7bab2b4e`; Opus 5.5 · Medium) · **`sk`ye BİRLEŞMEDİ** (orkestra)
 - **(1) C8 90 → 0 + iki kör nokta:** Classic'te `Text("cümle")` ile ekrana giden ham nesir `AppLocale.t("nokta.anahtar")`a taşındı — 106 satır / 55 dosya: C8'in 90'ı + C8'in GÖRMEDİĞİ 5 kaçışlı literal (`\n`: Activity Pro/LFA kart açıklamaları — TR karede İngilizce basan "Live-data leverage. Virtual coins." bu sınıftı) + 11 ternary (`Text(x ? "Show Less" : "Read More")`; 8'inin TR karşılığı HİÇ yoktu). 104 yeni anahtar EN+TR (TR = eski cümle-anahtarın TR değeri; yoksa yeni yazıldı: Giriş Fiyatı · KEYBOARD YOK · NÖBETİN · BU HAFTA · Devamını Oku · zincir burada başlıyor · AKTİF/BİTTİ · YENİDEN SALDIR/BİR MAÇ DAHA …). Anlam değişmedi; özel adlar çevrilmedi (Laser Focus Again, Quantum Reforge, Copy Scroll, PRIMAL ANCIENT). "&" bağlaç → "ve" (`lfa.combo.firstTap`). Yetim kalan 66 cümle-anahtar silindi → C4 710 → **644**, C20 334 (değişmedi). Kendi TR sözlüğünü taşıyan `CoachmarkEngine` (C10 ölçütü) muaf.
 - **(2) "ACTİVİTY" sınıfı — ölçüldü, 7 yer:** büyük harf rolü uygulama yereliyle büyütür; TR'de İngilizce kalan kelime `i → İ` alıyordu. Ad olanlar BÜYÜK harfle saklandı: `router.pageTitle = "ACTIVITY"` (sekme adı kanonik, `sk.cip.activity`=ACTIVITY) · `page.highwayPass` TR "HIGHWAY PASS" · `uyanis.{sonuc,tablo}.baslik` TR "İlk STRIKE" · `forge.refineFire` TR "REFINE FIRE (REFINEMASTER)". Sözcük olanlar çevrildi: üst şerit `online` → `nav.metric.online` ("çevrimiçi" → ÇEVRİMİÇİ) · sayfa başlığı "Daily Challenge" → `page.dailyChallenge` (Günlük Görev) · "the chain starts here" → zincir burada başlıyor. Gerekçeli istisna 1: `page.terminal` "Terminal" (TR sözcüğü; TERMİNAL doğru Türkçe).

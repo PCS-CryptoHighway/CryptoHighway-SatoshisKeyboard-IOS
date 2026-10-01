@@ -67,10 +67,10 @@ struct TerminalCashCardInfo: View {
             //   SELL → Limit  (active ✓), Market (locked 🔒) — sadece limit sell
             if isBuyMode {
                 marketRow
-                lockedRow(label: "Limit Price", reasonKey: "trade.locked.limitOnBuy")
+                lockedRow(label: AppLocale.t("terminal.limitPrice"), reasonKey: "trade.locked.limitOnBuy")
             } else {
                 limitRow
-                lockedRow(label: "Market Price", reasonKey: "trade.locked.marketOnSell")
+                lockedRow(label: AppLocale.t("terminal.marketPrice"), reasonKey: "trade.locked.marketOnSell")
             }
         }
         .padding(.horizontal, normalizeWidth(16))

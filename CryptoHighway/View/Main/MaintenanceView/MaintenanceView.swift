@@ -93,7 +93,7 @@ struct MaintenanceView: View {
                     .animation(.easeOut(duration: 0.18), value: isRetrying)
 
                     CustomButton(
-                        title: "Try again",
+                        title: AppLocale.t("common.tryAgain"),
                         bgColor: isRetrying
                             ? .brand.opacity(0.1) : .brandTunes500,
                         textColor: isRetrying

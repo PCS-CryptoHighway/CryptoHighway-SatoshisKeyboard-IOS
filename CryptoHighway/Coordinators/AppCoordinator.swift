@@ -320,8 +320,8 @@ final class AppCoordinator: Coordinator {
         isShowingNoInternet = true
 
         let maintenanceView = MaintenanceView(
-            title: "No Internet Connection",
-            description: "Please check your internet connection and try again.",
+            title: AppLocale.t("maintenance.offline.title"),
+            description: AppLocale.t("maintenance.offline.body"),
             onRetry: { [weak self] done in
                 self?.retryAfterNoInternet(done)
             }
