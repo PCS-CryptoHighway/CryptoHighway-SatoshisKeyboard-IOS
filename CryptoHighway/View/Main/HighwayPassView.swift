@@ -821,7 +821,7 @@ struct HighwayPassView: View {
                 if kotasiDolanVar {
                     Text(AppLocale.t("highway.earn.capReached",
                                      value: "Today's HXP quota is full for the dimmed rows. "
-                                          + "Your runs still count — score, P1X and drops are "
+                                          + "Your runs still count — score, Virtual $ and drops are "
                                           + "unaffected. HXP renews tomorrow."))
                         .font(.inter(normalize(9), weight: .medium))
                         .foregroundStyle(Color.rdlSolukIkincil)

@@ -373,7 +373,9 @@ fi
 # 2026-10-01 · sk-durustluk birleşimi: sk 380 + durustluk_guard (Android dilimlerinin iOS'ta bulduğu 11 kusur, D1–D11) = 381.
 # 2026-10-01 · iOS-KOPRU-18 (sk-kopru-18 ← sk-dalga4): 380 + sunucu_koku_guard (sunucu kökü tek kapıdan; sabit CryptoH1 yolu okuyan nöbet kalmadı) = 381 — diskte bağımsız sayımla ölçüldü.
 # 2026-10-02 · iOS dalga-5 (sk-dalga5 = sk-durustluk + sk-kapsam-capa + sk-kopru-18): 380 + durustluk_guard + sunucu_koku_guard = 382 — birleşimde iki satır toplandı, diskte bağımsız sayımla ölçülecek.
-NOBET_TABANI=382
+# 2026-10-02 · sk-p1x-ad (C8): 380 + p1x_ad_guard (oyuncu dizelerinde P1X adı; R4 kod birimi istisnaları adla) = 381.
+# 2026-10-02 · iOS dalga-5 + sk-p1x-ad: 382 + p1x_ad_guard = 383.
+NOBET_TABANI=383
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
