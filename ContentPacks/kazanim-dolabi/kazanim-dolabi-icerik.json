@@ -86,7 +86,7 @@
         "ray": "muhur",
         "depo": "sunucu",
         "dosya": "src/features/orders/orders.service.ts",
-        "sembol": "prisma.userOrderCrest.upsert",
+        "sembol": "prisma.userOrderCrest.createMany",
         "rol": "yazici",
         "ne": "settleConvergence içinde, YALNIZ `points: { gt: 0 }` katkı veren üyeye (satır 402 havuz koşulu → 448 upsert). Mühür satın alınamaz; şema onu bir OLGU olarak tutar."
       },
