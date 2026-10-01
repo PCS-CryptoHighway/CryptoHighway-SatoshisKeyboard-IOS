@@ -90,3 +90,9 @@
 "lsa.board.rank" = "%2$@ oyuncu içinde #%1$@ · en iyi %3$@";
 "lsa.board.unranked" = "henüz sırada değil · %1$@ oyuncu · en iyi %2$@";
 "lsa.board.leader" = "lider %1$@ · kesime %2$@";
+"laser.void" = "Koşu doğrulanamadı";
+"laser.error.expired" = "Koşu çok uzun açık kaldı, sayılmadı";
+"laser.error.missing" = "Sunucuda bu koşunun kaydı yok";
+"lfk.error.item" = "Bu eşya artık envanterinde değil";
+"lfk.error.full" = "Üç yuva da dolu · önce birini çıkar";
+"lfk.forge.closed" = "+ ve reforge, forge'un doğrulanabilir zarıyla açılır";

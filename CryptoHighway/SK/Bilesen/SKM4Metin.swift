@@ -113,6 +113,12 @@ enum SKLfkMetin {
         "lsa.board.rank": "#%1$@ of %2$@ · best %3$@",
         "lsa.board.unranked": "not ranked yet of %1$@ · best %2$@",
         "lsa.board.leader": "leader %1$@ · cutoff in %2$@",
+        "laser.void": "Run could not be verified",
+        "laser.error.expired": "The run was open too long and was not counted",
+        "laser.error.missing": "The server has no record of this run",
+        "lfk.error.item": "This item is no longer in your inventory",
+        "lfk.error.full": "All three slots are taken · unequip one first",
+        "lfk.forge.closed": "+ and reforge open with the forge's verifiable dice",
     ]
 
     static func t(_ key: String) -> String { SKM4Metin.coz(key, tablo: tablo, yedek: enYedek) }
