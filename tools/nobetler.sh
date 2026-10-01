@@ -375,7 +375,9 @@ fi
 # 2026-10-02 · iOS dalga-5 (sk-dalga5 = sk-durustluk + sk-kapsam-capa + sk-kopru-18): 380 + durustluk_guard + sunucu_koku_guard = 382 — birleşimde iki satır toplandı, diskte bağımsız sayımla ölçülecek.
 # 2026-10-02 · sk-p1x-ad (C8): 380 + p1x_ad_guard (oyuncu dizelerinde P1X adı; R4 kod birimi istisnaları adla) = 381.
 # 2026-10-02 · iOS dalga-5 + sk-p1x-ad: 382 + p1x_ad_guard = 383.
-NOBET_TABANI=383
+# 2026-10-02 · sk-coins (E-3/COINS): 380 + sk_coins_guard (Kasa + CARAVAN · OFFICIAL para yolu: onay · Decimal · METİN adet · yedek fiyat yok · tekrar anahtarı) = 381.
+# 2026-10-02 · iOS dalga-5 + sk-coins (E-3): 383 + sk_coins_guard = 384.
+NOBET_TABANI=384
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
