@@ -8,4 +8,7 @@
 # 2026-09-22 · TABAN DOĞDU — 3, ağaçta ölçüldü (hepsi SK/Bilgi/SKBilgiKatalog.swift):
 #   SKBilgiSayfa · Ayna · Dosya — ⓘ kataloğu ve manifesti uygulama paketinde
 #   durur (Reader kararı K1=A), sunucu bu JSON'u hiç göndermez.
-3
+# 2026-10-01 · +4 (M4 · I5-e, SK/BtcFall): SKBtcFallDefter · SKBtcFallTopKaydi ·
+#   SKBtcFallKayit.Kosu · SKBtcFallKayit.Durum — BTC Fall'un cihaz diskindeki koşu
+#   kaydı (Unity `BoardSaveManager` karşılığı) ve hesap durumu; ağ yanıtı değil.
+7

@@ -1,19 +1,35 @@
 //
 //  SKBtcFallKoku.swift
-//  CryptoHighway · Satoshi's Keyboard · M4 · BTC FALL kökü (I5-0)
+//  CryptoHighway · Satoshi's Keyboard · M4 · BTC FALL kökü (I5-0 → I5-e)
 //
-//  Bugün boş kök (Pro rayı; CH BTC Fall (SpriteKit)): başlık + ⓘ + dürüst OFFLINE
-//  (`SKM3KokIskeleti` — M3'ün boş kök iskeleti, ikinci iskelet doğmadı).
+//  Pro rayının BTC FALL çipi (ve Classic'te GamesHub'ın MERGEFALL kartı)
+//  buraya iter. I5-0'da boş kökün iskeletiydi; I5-e ekranı koydu:
+//  `SKBtcFallEkrani` (SK/BtcFall). Kaydırma bağlamı kökte kalır
+//  (`kaydirma_baglami_guard`); koşu canlıyken kaydırma kapalıdır — sürükleme
+//  kutuya gider. Başlık iskeletin kuralıyla: itilen ekran kendi başlığını
+//  yazar, dünya içinde yazmaz.
 //
 
 import SwiftUI
 
 struct SKBtcFallKoku: View {
+    static let dilAnahtari = "sk.cip.btc.fall"
+    @Environment(\.skKabukIcinde) private var kabukIcinde
+    @State private var oyun = SKBtcFallOyunu()
+
     var body: some View {
-        ScrollView {
-            SKM3KokIskeleti(dilAnahtari: "sk.cip.btc.fall", baslik: "BTC FALL",
-                            bilgi: nil)
+        if kabukIcinde {
+            govde
+        } else {
+            govde.pageTitle(AppLocale.t(Self.dilAnahtari))
         }
+    }
+
+    private var govde: some View {
+        ScrollView {
+            SKBtcFallEkrani(oyun: oyun)
+        }
+        .scrollDisabled(oyun.asama == .canli)
         .skM3KokZemini()
     }
 }

@@ -58,7 +58,7 @@ struct GamesHubView: View {
                             clashCard
                         }
 
-                        forgingCard(
+                        SKBtcFallHubKarti(
                             title: "MERGEFALL",
                             subtitle: AppLocale.t("games.mergefall.subtitle"),
                             icon: "square.stack.3d.down.forward"
