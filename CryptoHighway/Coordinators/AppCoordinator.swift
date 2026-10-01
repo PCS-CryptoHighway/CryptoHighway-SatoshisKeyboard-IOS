@@ -60,6 +60,8 @@ final class AppCoordinator: Coordinator {
     /// Uyanış "Open the terminal" ile bitti ve oyuncunun seçimi Classic'te kaldı
     /// (h.46a): etiket = varış — Classic'in Terminal ekranı yeni kökte itilir.
     private var classicTerminalIstegi = false
+    /// M5 · I6-b sunum paneli: bir sonraki uyanış kökü bu vuruştan başlar (`SKSunumKapisi`).
+    private var sunumVurusu: SKVurus?
 
     init(window: UIWindow?) {
         self.window = window
@@ -85,6 +87,9 @@ final class AppCoordinator: Coordinator {
     }()
 
     func start() {
+        SKSunumKapisi.ortak.bagla(pencere: window) { [weak self] v in   // M5 · I6-b presenter (yetkisizde jest yok)
+            self?.sunumVurusu = v; self?.uyanisHost = nil; self?.startMainFlow()
+        }
         #if DEBUG
         if SKOrsProbu.kur(window) { return }   // M2 I3-a: `-sk_ors` kare kökü (SKOrsPaneli.swift)
         // sk-bonjour — `-sk_kesif_probe`: sunucu keşfinin kare kanıtı (yalıtım;
@@ -475,6 +480,7 @@ final class AppCoordinator: Coordinator {
 
     private func startAuthFlow(resumeProfile: Bool = false) {
         isShowingAuthFlow = true
+        SKSunumKapisi.ortak.sok()   // M5 · I6-b: oturum yok → presenter sökülür
         // CRITICAL FIX: Splash video auth akışına geçince root'tan kaldırılır;
         // bu durumda `AVPlayerItemDidPlayToEndTime` hiç tetiklenmez →
         // `handleVideoFinished()` çağrılmaz → `isVideoFinished` false kalır.
@@ -612,6 +618,7 @@ final class AppCoordinator: Coordinator {
             return
         }
         isShowingAuthFlow = false
+        SKSunumKapisi.ortak.yokla()   // M5 · I6-b: sunucu yetki verirse jest bağlanır
         // Real-time subscription'ları başlat (bir kere, app lifecycle boyunca)
         realTimeVM.startListening()
         
@@ -638,16 +645,17 @@ final class AppCoordinator: Coordinator {
         //   kabuğunu Fun › Terminal'de açar. Sürüm duvarı ve çevrimdışı perde
         //   guard'ları aşağıda olduğu için İKİ yolu da korur.
         let hosting: UIViewController
-        let uyanisAcik = SKUyanisKapisi.acik
+        let uyanisAcik = SKUyanisKapisi.acik || sunumVurusu != nil
         // Tema kapsamı kökle birlikte (1b): uyanış SK'dir; öteki yol açık kabuk.
         TemaYonetici.ortak.kapsamSec(uyanisAcik ? .sk : SKKabukSecimi.ortak.mod)
         if uyanisAcik {
             // h.46a: cevapsız oyuncunun kabuk seçimi BAŞLARKEN SK yazılır
             // (yarıda kesilirse Classic'te açılmasın); cevaplıysa korunur.
             let yanitliydi = SKUyanisKaydi.basla()
-            let akis = SKUyanisAkisi(baslangic: SKUyanisProbu.baslangic ?? .intro,
+            let akis = SKUyanisAkisi(baslangic: sunumVurusu ?? SKUyanisProbu.baslangic ?? .intro,
                                      basladigindaYanitliydi: yanitliydi) { [weak self] varis in
                 self?.uyanisHost = nil
+                self?.sunumVurusu = nil
                 // Plan §0.3: "Open the terminal → Fun › Terminal". SK'de kabuk durumu
                 // Fun › Terminal'i seçti (`SKUyanisKaydi.tamamla`); Classic'te (seçim
                 // korunur) aynı söz Classic'in Terminal ekranına gider — düğme ne diyorsa oraya.

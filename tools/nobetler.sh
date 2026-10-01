@@ -368,7 +368,8 @@ fi
 # 2026-09-30 · birikim: 370 + sk_strike_yoklama_guard (sk-strike) = 371.
 # 2026-09-30 · birikim + dil taraması (sk 7bab2b4e, 369 + 2 nöbet = 371): 371 + 2 = 373.
 # 2026-09-30 · sk-dil-2 birleşimi: sk 373 + tr_buyuk_ad_guard (TR'de İngilizce ad TR yereliyle büyütülüyordu: ACTİVİTY) = 374.
-NOBET_TABANI=374
+# 2026-10-01 · sk-m5-sunum (M5 · I6-b presenter iOS): 374 + sk_sunum_guard = 375.
+NOBET_TABANI=375
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
