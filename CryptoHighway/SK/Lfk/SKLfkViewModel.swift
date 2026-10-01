@@ -102,7 +102,9 @@ final class SKLfkViewModel {
     private(set) var nabizAni: Date?
     private(set) var disFlas: SKKlavyeDisFlas?
     /// Yanlış tuşta klavye sarsılır: son yanlışın anı (prototip `animate-shake`).
-    @ObservationIgnored private(set) var sarsintiAni: CFTimeInterval = 0
+    @ObservationIgnored private var sarsintiAni: CFTimeInterval = 0
+    /// O anki yatay sarsıntı (pt) — yalnız yanlıştan sonraki 300 ms'de değişir.
+    private(set) var sarsinti: CGFloat = 0
 
     /// Çizim katmanının okuduğu motor (kare başına gözlenmez).
     @ObservationIgnored private(set) var motor: SKLaserMotoru?
@@ -248,11 +250,20 @@ final class SKLfkViewModel {
             bitir()
             return
         }
+        // Yanlış tuşta 300 ms sönen yatay sarsıntı (prototip `animate-shake`);
+        // dışında değer yazılmaz (gözlemci her kare uyanmasın).
+        let g = an - sarsintiAni
+        if g >= 0, g < 0.3 {
+            sarsinti = CGFloat(sin(g * 60) * 4 * (1 - g / 0.3))
+        } else if sarsinti != 0 {
+            sarsinti = 0
+        }
         if an - sonHud >= Self.hudAraligi {
             sonHud = an
-            hud = m.hud(t)
-            poplar.removeAll { an - $0.an > Self.popSuresi }
-            isinlar.removeAll { an - $0.an > Self.isinSuresi }
+            let yeni = m.hud(t)
+            if yeni != hud { hud = yeni }
+            if poplar.contains(where: { an - $0.an > Self.popSuresi }) { poplar.removeAll { an - $0.an > Self.popSuresi } }
+            if isinlar.contains(where: { an - $0.an > Self.isinSuresi }) { isinlar.removeAll { an - $0.an > Self.isinSuresi } }
         }
     }
 

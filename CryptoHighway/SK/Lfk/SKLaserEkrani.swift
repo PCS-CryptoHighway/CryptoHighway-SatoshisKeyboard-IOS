@@ -145,23 +145,24 @@ private struct SKLaserOyunAlani: View {
 
     var body: some View {
         ZStack {
-            TimelineView(.animation(paused: !vm.canli)) { baglam in
-                let an = CACurrentMediaTime()
-                ZStack {
-                    SKKlavyeSanati(kademe: .standard, uyanik: vm.canli, uyanmaAni: nil, koken: nil,
-                                   basildi: { _, _ in }, isi: vm.isi, nabizAni: vm.nabizAni, disFlas: vm.disFlas)
-                    SKLaserHedefKatmani(vm: vm, an: an)
-                        .allowsHitTesting(false)
-                    if vm.canli {
-                        SKLaserDokunusYuzeyi { nokta, zaman, olcek in
-                            let kod = SKKlavyeSanati.tus(nokta: CGPoint(x: nokta.x / olcek, y: nokta.y / olcek))
-                            vm.dokun(kod, an: zaman)
-                        }
+            // Kare başına yalnız hedef katmanı yeniden kurulur; klavye sanatı ve
+            // dokunuş yüzeyi zaman çizelgesinin DIŞINDA (kendi girdileri değişince).
+            ZStack {
+                SKKlavyeSanati(kademe: .standard, uyanik: vm.canli, uyanmaAni: nil, koken: nil,
+                               basildi: { _, _ in }, isi: vm.isi, nabizAni: vm.nabizAni, disFlas: vm.disFlas)
+                TimelineView(.animation(paused: !vm.canli)) { baglam in
+                    SKLaserHedefKatmani(vm: vm, an: CACurrentMediaTime())
+                        .onChange(of: baglam.date) { _, _ in vm.tik(CACurrentMediaTime()) }
+                }
+                .allowsHitTesting(false)
+                if vm.canli {
+                    SKLaserDokunusYuzeyi { nokta, zaman, olcek in
+                        let kod = SKKlavyeSanati.tus(nokta: CGPoint(x: nokta.x / olcek, y: nokta.y / olcek))
+                        vm.dokun(kod, an: zaman)
                     }
                 }
-                .offset(x: sarsinti(an))
-                .onChange(of: baglam.date) { _, _ in vm.tik(CACurrentMediaTime()) }
             }
+            .offset(x: vm.sarsinti)
             .aspectRatio(SKKlavyeDuzeni.genislik / SKKlavyeDuzeni.yukseklik, contentMode: .fit)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { vm.klavyeCercevesi = $0 }
 
@@ -183,12 +184,6 @@ private struct SKLaserOyunAlani: View {
         }
     }
 
-    /// Yanlış tuşta 300 ms sönen yatay sarsıntı (prototip `animate-shake`).
-    private func sarsinti(_ an: CFTimeInterval) -> CGFloat {
-        let g = an - vm.sarsintiAni
-        guard vm.canli, g >= 0, g < 0.3 else { return 0 }
-        return CGFloat(sin(g * 60) * 4 * (1 - g / 0.3))
-    }
 }
 
 /// Hedefler, ışınlar ve pop'lar — tek Canvas + en çok altı yazı.

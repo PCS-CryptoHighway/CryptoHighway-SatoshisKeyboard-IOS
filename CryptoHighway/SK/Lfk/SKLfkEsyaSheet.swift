@@ -83,6 +83,13 @@ struct SKLfkEsyaSheet: View {
             }
         }
         .background(Color.rdlZemin.ignoresSafeArea())
+        #if DEBUG
+        .task {
+            guard SKLaserProbu.esyaDegistir, let e = esya else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            vm.tak(e, !vm.takili(e))
+        }
+        #endif
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }

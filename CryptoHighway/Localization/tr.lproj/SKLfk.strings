@@ -132,7 +132,8 @@
 "lfk.unequip" = "ÇIKAR";
 "lfk.equipped" = "TAKILI";
 "lfk.items" = "LFK EŞYALARIN · %d";
-"lfk.items.empty" = "Henüz eşya yok. Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk refleks zarın kesin eşyadır.";
+"lfk.items.empty" = "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk refleks zarın kesin eşyadır.";
+"lfk.items.empty.title" = "Henüz eşya yok";
 "lfk.loadout" = "DONANIM · GÜÇLER YALNIZ LFK'DA ÇALIŞIR";
 "lfk.rarity.common" = "Yaygın";
 "lfk.rarity.rare" = "Nadir";

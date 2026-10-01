@@ -46,7 +46,10 @@ struct SKLfkSayfasi: View {
         .sheet(item: $secili) { e in SKLfkEsyaSheet(vm: vm, esyaId: e.id) }
         .onChange(of: vm.baglanti) { _, _ in
             #if DEBUG
-            if SKLaserProbu.esyaSheet, secili == nil, let ilk = vm.esyalar.first { secili = ilk }
+            if let s = SKLaserProbu.esyaSecimi, secili == nil {
+                secili = s == "takili" ? vm.esyalar.first(where: vm.takili)
+                    : Int(s).flatMap { $0 < vm.esyalar.count ? vm.esyalar[$0] : nil }
+            }
             #endif
         }
     }
@@ -158,11 +161,34 @@ struct SKLfkEsyaKartlari: View {
         }
     }
 
-    /// Eşya yokken: nasıl düşeceğini söyleyen tek paragraf (prototip metni).
+    /// Eşya yokken (altın standart): glif · olgu · SEBEP (nasıl düşer,
+    /// prototip metni) · kapı (koşuyu başlat — eşyalar kombodan düşer).
     private var emptyState: some View {
-        Text(SKLfkMetin.t("lfk.items.empty"))
-            .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "scope")
+                    .font(.body)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .accessibilityHidden(true)
+                Text(SKLfkMetin.t("lfk.items.empty.title"))
+                    .rdlYazi(.satirMetni).bold().foregroundStyle(Color.rdlMetin).skTekSatir()
+            }
+            Text(SKLfkMetin.t("lfk.items.empty"))
+                .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                hapticFeedback(style: .light)
+                vm.baslat()
+            } label: {
+                Text(SKLfkMetin.t("laser.start"))
+                    .rdlYazi(.dugme).foregroundStyle(Color.rdlVurgu).skTekSatir()
+                    .rdlTusIcBoslugu(.dugme, 8)
+                    .padding(.vertical, normalizeHeight(6))
+                    .overlay(RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi).stroke(Color.rdlVurgu, lineWidth: 1))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private func yuvaSatiri(_ yuva: Int, esya: SKLfkEsyaDTO?) -> some View {
