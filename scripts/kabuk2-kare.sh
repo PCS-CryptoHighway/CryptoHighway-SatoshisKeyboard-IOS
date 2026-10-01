@@ -24,7 +24,7 @@ DILLER=${CHW_DILLER:-en tr}
 TEMA=${CHW_TEMA:-default}
 
 [ $# -lt 1 ] && { echo "kullanım: CHW_SIM=<udid> bash scripts/kabuk2-kare.sh <çıkış-klasörü>"; exit 1; }
-OUT="$1"; mkdir -p "$OUT"
+OUT="$1"; mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"   # `simctl launch --stdout` mutlak yol ister
 [ -z "${CHW_SIM:-}" ] && { echo "🔴 CHW_SIM verilmedi (paylaşılan simülatörde yanlış cihaza çekmemek için zorunlu)."; exit 1; }
 SIM="$CHW_SIM"
 
@@ -42,6 +42,31 @@ kare() {  # kare <ad> <dil> <ek argümanlar...>
   xcrun simctl terminate "$SIM" "$B" >/dev/null 2>&1 || true
   echo "   $AD-$DIL → $OUT/$AD-$DIL.png"
 }
+
+# ── ELLE KİPİ: `bash scripts/kabuk2-kare.sh <klasör> elle` ────────────────
+# Çekmecenin 11 satırı (9 dünya kökü + LIVE FLOW + TOKEN REPORT) tek tek:
+# çekmece Pro'da açık doğar (Pro'da ACTIVITY çipi açık — kök satırı çipi de
+# düşürmeli), `-sk_cekmece_git` satırın düğmesinin çağırdığı `git(satir)`ı
+# çağırır; kare "sonra"yı, `<ad>.log` probun önce/sonra satırını taşır.
+if [ "${2:-}" = "elle" ]; then
+  mkdir -p "$OUT/elle"
+  i=0
+  for SATIR in "terminal:fun/TERMINAL" "terminal:ranked/TERMINAL" "train:lessons/TRAIN" \
+               "train:dojo/LFA" "keyboard:workshop/KEYBOARD" "keyboard:legend/LEGEND" \
+               "signal:signals/SIGNAL" "signal:ai/SK·AI" "pro:BTC/PRO" \
+               "signal:ai/LIVE FLOW" "signal:ai/TOKEN REPORT"; do
+    i=$((i+1)); AD=$(printf "%02d-%s" $i "$(echo "$SATIR" | tr ':/ ·' '----')")
+    xcrun simctl launch --terminate-running-process --stdout=/dev/null --stderr="$OUT/elle/$AD.log" "$SIM" "$B" \
+      -kabukProbe -seedProbeDefaults -noPushPrompt -noAchievementPop -noAutoDailyReturn \
+      -sk_tema "$TEMA" -sk_kabuk sk -app_language en -sk_dunya pro -sk_yol activity \
+      -sk_cekmece -sk_cekmece_git "$SATIR" >/dev/null 2>&1
+    python3 -c "import time;time.sleep(${BEKLE}+4)"
+    xcrun simctl io "$SIM" screenshot --type=png "$OUT/elle/$AD.png" >/dev/null 2>&1
+    xcrun simctl terminate "$SIM" "$B" >/dev/null 2>&1 || true
+    echo "   $AD → $(grep -h skCekmeceProbe "$OUT/elle/$AD.log" | tr '\n' ' ')"
+  done
+  exit 0
+fi
 
 for L in $DILLER; do
   kare cekmece       "$L" -sk_dunya terminal -sk_pil terminal:fun -sk_cekmece

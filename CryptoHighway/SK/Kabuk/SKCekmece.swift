@@ -148,7 +148,41 @@ private struct SKCekmeceGovdesi: View, Equatable {
                 PulseLedger.shared.refresh()
                 DmInboxViewModel.shared.fetchIfStale()
                 kapilar.tazele()
+                satirProbu()
             }
+    }
+
+    /// 🔴 SATIR PROBU — `-sk_cekmece_git <dünya>:<pil>/<SATIR>`, DEBUG-ONLY (I4-K2).
+    ///
+    /// Elle denemenin ölçüm kapısı: simülatör dokunuşu bu oturuma verilmediğinde
+    /// (cihaz erişim isteği cevapsız) satırın düğmesinin çağırdığı `git(satir)`
+    /// ÇAĞRILIR — taklidi değil, aynı fonksiyon (emsal `-sk_yol`, `-sk_tekrar_probe`).
+    /// Satır, çekmecenin kurduğu biçimle kurulur (dünya + pil + raydaki hedef);
+    /// bilinmeyen satır sessizce yutulur, uydurma varış doğmaz. Sonuç konsola:
+    /// `[skCekmeceProbe] …` (görünen yığın · açık çip · pil · kapalı kapılar). ⚠ RELEASE'te derlenmez.
+    private func satirProbu() {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_cekmece_git"), ix + 1 < a.count else { return }
+        let parca = a[ix + 1].split(separator: "/", maxSplits: 1).map(String.init)
+        let yer = parca.first?.split(separator: ":", maxSplits: 1).map(String.init) ?? []
+        guard parca.count == 2, yer.count == 2, let d = SKDunya(rawValue: yer[0]),
+              let cip = d.ray(yer[1]).first(where: { $0.ad == parca[1] }) else { return }
+        let satir = SKCekmeceSatiri(ad: cip.ad, hedef: cip.hedef, dunya: d, pil: yer[1])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            // NSLog (stderr, tamponsuz): `print` dosyaya yönlenince süreç
+            // sonlanmadan yazılmıyordu (ölçüldü: 11 koşuda 0 bayt).
+            NSLog("[skCekmeceProbe] dokunuş %@ önce activeTab=%@ çip=%@ kapalıKapılar=%@",
+                  "\(d.rawValue):\(yer[1])/\(cip.ad)", "\(router.activeTab)", durum.rayCipi[d] ?? "—",
+                  kapilar.kapali.map(\.rawValue).sorted().joined(separator: ","))
+            git(satir)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                NSLog("[skCekmeceProbe] sonra activeTab=%@ pil=%@ çip=%@ yığın=%d",
+                      "\(router.activeTab)", durum.pilDegeri(d, proCoin: ""), durum.rayCipi[d] ?? "—",
+                      router.activePathFor(router.activeTab).count)
+            }
+        }
+        #endif
     }
 
     // ── Gövde ────────────────────────────────────────────────────────────

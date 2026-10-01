@@ -78,7 +78,8 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
   Y10 · SUNUCU KAPISI (I4-K2 · 1.3 `FeatureGate`) — `KAPILAR` tablosu: yedi
        Pro çipinin yolu `SKCipKapisi.kapi`da kendi kapısına bağlı, kapı
        `SKKapiDurumu.olc`ta 1.3'ün okuduğu kaynaktan ölçülür, ray satırı
-       kapalı çipi BASILMAZ çizer, kök belirişi kaynakları tazeler.
+       kapalı çipte ekranı AÇMAZ ve nedenini söyler (tost), kök belirişi
+       kaynakları tazeler.
   Y11 · TRAIN VARSAYILANI (KARAR 16, I4-K2) — Train pili `acikVarsayilan:
        "dojo"`; `SKPil.varsayilan` açık varsayılanı okur, açılış onu kullanır.
   Y12 · DÜNYA ROZETİ (I4-K2 · 1.3 `MainTabView` `.badge`) — `SKAltNavigator.

@@ -23,7 +23,7 @@ enum SKKabukMetin {
         "kabuk.kapi.ipucu": "Closed on the server right now",
         "kabuk.rozet.toplanacak": "%d to collect",
         "kabuk.rozet.seri": "Streak at risk",
-        "kabuk.sayfa.akis": "Big positions from real players, opened or liquidated. No bots, no names.",
+        "kabuk.sayfa.akis": "Real players' big opens and liquidations. No bots, no names.",
         "kabuk.sayfa.jeton": "Checks on the selected coin, filled only from a live source.",
         "kabuk.sayfa.tahta": "Today's Fun board: real players, reset at 00:00 UTC.",
     ]
