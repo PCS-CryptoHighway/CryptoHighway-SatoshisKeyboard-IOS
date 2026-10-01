@@ -33,6 +33,7 @@ CIPA = BURASI / "fikstur/kare-uyumu-cipa.png"
 GRADYAN_CIPA = BURASI / "fikstur/kare-uyumu-gradyan.png"
 TABAN = BURASI / "kare_uyumu_taban.txt"
 KARNE = KOK / "karne/kare-uyumu"
+KARE_PROBE = KOK / "karne/probe"
 
 
 def kos() -> tuple[int, str]:
@@ -232,6 +233,7 @@ def main() -> int:
 
     satirlar: list[str] = []
     basarili = 0
+    toplam = len(MUTASYONLAR) + 1   # + kareler-yok
     try:
         kod, cikti = kos()
         m0 = kod == 0
@@ -266,8 +268,30 @@ def main() -> int:
                 satirlar.append(f"   ⚠ beklenen iz bulunamadı: {getattr(iz, 'pattern', iz)!r}")
                 satirlar.append("   " + cikti.strip().replace("\n", "\n   ")[:700])
 
+        # kareler-yok (2026-10-02, IOS-1005): M1-B5 pencere dalı söküldü —
+        #   kare dizini yoksa nöbet TARİHE BAKMADAN kırmızı olmalı. Dizin
+        #   kenara alınır ve geri konur (dosyaların kendisi yazılmaz).
         for p, b in yedekler.items():
             p.write_bytes(b)
+        ad_k = "kareler-yok"
+        kenara = KARE_PROBE.with_name(KARE_PROBE.name + ".mut-kenara")
+        if not KARE_PROBE.is_dir():
+            satirlar.append(f"{ad_k:<28} → 🔴 KOŞUCU HATASI: {KARE_PROBE} yok — sınav koşmadı")
+        else:
+            try:
+                KARE_PROBE.rename(kenara)
+                kod, cikti = kos()
+            finally:
+                if kenara.exists():
+                    kenara.rename(KARE_PROBE)
+            gordu = kod == 1 and "VAKUM —" in cikti
+            basarili += 1 if gordu else 0
+            satirlar.append(
+                f"{ad_k:<28} → exit {kod}  {'🔴 GÖRDÜ' if gordu else '🟢 KAÇTI'}   "
+                f"[VAKUM — kare yoksa tarihsiz kırmızı]")
+            if not gordu:
+                satirlar.append("   " + cikti.strip().replace("\n", "\n   ")[:700])
+
         ad, uygula, yasa = KONTROL
         uygula()
         kod, _ = kos()
@@ -278,7 +302,7 @@ def main() -> int:
             p.write_bytes(b)
 
     ozet = (
-        f"\nKARNE: {basarili}/{len(MUTASYONLAR)} mutasyon görüldü · "
+        f"\nKARNE: {basarili}/{toplam} mutasyon görüldü · "
         f"kontrol {'yeşil' if kontrol_ok else 'KIRMIZI'}"
     )
     satirlar.append(ozet)
@@ -286,7 +310,7 @@ def main() -> int:
     print(metin)
     (KARNE / "karne.txt").write_text(metin + "\n", encoding="utf-8")
     print(f"\n→ {KARNE / 'karne.txt'}")
-    return 0 if (basarili == len(MUTASYONLAR) and kontrol_ok and m0) else 1
+    return 0 if (basarili == toplam and kontrol_ok and m0) else 1
 
 
 # ⚠ `sys.exit(main())` BİLEREK YAZILMADI — bu bir koşucu, nöbet değil.

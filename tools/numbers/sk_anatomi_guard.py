@@ -23,9 +23,9 @@ yazılmadı. Ama çizelgenin kendisi BUGÜN var ve bugünden ölçülebilir. İs
   A3 ZAMAN — Adlandırılmış zamanlamalar (`T_PROMPT`, `WAKE_MS` …) Swift'te
      aynı sayıyı taşıyor ve tablo saniyeleri ARTAN sırada.
 
-  ⏸ A4 KARELER — `-skBeat` ile 13 kare. **Bugün koşmuyor** ve bunu SÖYLÜYOR;
-     "ölçmedim" ile "temiz" aynı şekle sahip olmasın. Kendiliğinden açılır:
-     kareler doğduğu an ölçmeye başlar.
+  A4 KARELER — `-skBeat` ile 13 kare (`karne/skbeat`, depoda). Her vuruşun
+     gerçek, bayt olarak farklı bir PNG'si olmalı; eksik kare HER GÜN kırmızı.
+     (İstisna penceresi 2026-10-02'de söküldü — aşağıda `KARE_DIZINI` notu.)
 
 ═══ NEDEN AYRI NÖBET (sk_cekirdek_guard varken) ══════════════════════════════
 `sk_cekirdek_guard` sayı EŞLİĞİNİ ölçer: iki taraf aynı sayıyı mı veriyor.
@@ -50,18 +50,16 @@ CEKIRDEK = KOK / "CryptoHighway/SK/Cekirdek"
 VURUS_SWIFT = CEKIRDEK / "SKUyanisVuruslari.swift"
 URETICI = KOK / "tools/sk-cekirdek/referans-uret.mjs"
 
-# A4'ün açılacağı yer: kareler buraya düşecek (M1-C).
+# A4'ün ölçtüğü yer: 13 vuruş karesi (M1-C), depoda (`.gitignore` istisnası).
 KARE_DIZINI = KOK / "karne/skbeat"
-# Kareler doğmazsa bu nöbet sonsuza kadar sessiz kalmasın.
-# 🔴 SIKILDI (2026-09-22, orkestra denetimi #32): pencere 2026-12-31'e
-#   kadar açıktı ve Reader'ın açık istisnalar tablosunda YOKTU — 100 gün
-#   boyunca 13 kare ölçülmeden yeşil dönüyordu. Muafiyet genişletilmez,
-#   yalnız sıkılır: son gün artık `kare_uyumu_guard`ın M1-B5 penceresiyle
-#   AYNI (2026-10-05, 14 gün). O gün dahil muaf, ERTESİ GÜN kırmızı ve
-#   hiçbir şey onu susturmaz. Uzatmak isteyen, uzatmayı BURAYA gerekçesiyle
-#   ve istisnalar tablosuna satırıyla yazmak zorunda.
-#   Tarihin geçtiği gün kırmızı yandığı `sk_anatomi_mutasyon.py` M4'te ölçülür.
-KARE_SON_TARIH = "2026-10-05"
+# ⓘ İSTİSNA PENCERESİ KAPANDI (2026-10-02, IOS-1005 · DURUM AÇIK İSTİSNALAR #10):
+#   A4, kareler doğana dek tarihli bir muafiyetle geçiyordu (önce 2026-12-31,
+#   denetim #32 ile 2026-10-05'e sıkıldı; o gün dahil ⏸, ertesi gün 🔴).
+#   Kapanma koşulu gerçekleşti: 13 kare gerçek koşulardan depoya girdi
+#   (son ikisi `b93b0353`, 2026-09-30). Vakum tabanının emsaliyle
+#   (`b59bb2cb`) tarihli dal aynı işte söküldü: artık eksik/bozuk/tekrar kare
+#   HER GÜN kırmızıdır, tarih okunmaz. Mutasyon `sk_anatomi_mutasyon.py`
+#   M4 (bir kare eksik) + M4b (dizin yok).
 
 # `waking` — tabloda olmayan tek vuruş. Bu fark bir kusur değil, bir KARAR.
 TABLO_DISI = {"waking"}
@@ -185,73 +183,39 @@ def main() -> int:
     print(f"ⓘ SK ANATOMİ: {len(sira)} vuruş · {len(tablo_idler)} tablo satırı · "
           f"{len(zaman)} adlandırılmış zamanlama")
 
-    # ── A4 KARELER (bugün kapalı, kendiliğinden açılır) ────────────────────
-    a4_muaf = False
+    # ── A4 KARELER ─────────────────────────────────────────────────────────
+    # Her kare ÖLÇÜLÜR — adı bir vuruş olmalı, gerçek PNG olmalı, boş
+    # olmamalı (bozuk kare "var" sayılmaz). Eksik kare ADIYLA basılır ve
+    # KIRMIZIDIR: tarihli istisna kapandı (bkz. `KARE_DIZINI` notu).
     kareler = sorted(KARE_DIZINI.glob("*.png")) if KARE_DIZINI.is_dir() else []
-    # ── A4 KISMİ (M1-C3, 2026-09-24) ─────────────────────────────────────
-    # Kareler vuruş vuruş doğuyor (C3: ilk dört). Önceki hâl "bir kare bile
-    # varsa 13'ü iste" diyordu; ilk dört kareyi eklemek nöbeti son günden
-    # ÖNCE kırmızıya düşürür ve kareleri eklememeye TEŞVİK ederdi. Artık:
-    #   · her kare ÖLÇÜLÜR — adı bir vuruş olmalı, gerçek PNG olmalı, boş
-    #     olmamalı (bozuk kare "var" sayılmaz, kırmızı);
-    #   · eksikler ADIYLA basılır; son güne kadar ⏸ KISMİ, ertesi gün 🔴.
-    # İstisna genişlemedi: son gün aynı (`KARE_SON_TARIH`).
-    if kareler:
-        from datetime import date
-        gecerli_ad = set(sira)
-        bozuk = []
-        for k in kareler:
-            if k.stem not in gecerli_ad:
-                bozuk.append(f"{k.name} (vuruş adı değil)")
-                continue
-            bas = k.read_bytes()[:8]
-            if bas != b"\x89PNG\r\n\x1a\n" or k.stat().st_size < 20_000:
-                bozuk.append(f"{k.name} (PNG değil ya da {k.stat().st_size} bayt)")
-        # 🔴 TEKRAR KARE (orkestra denetimi D, 2026-09-25): aynı PNG'yi 13
-        #   ada kopyalamak "13 kare" saydırırdı ve 5 Ekim kabulünü boşaltırdı.
-        #   Her vuruşun karesi bayt olarak FARKLI olmalı (md5).
-        import hashlib
-        ozet = {}
-        for k in kareler:
-            if k.stem in gecerli_ad and k.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n":
-                ozet.setdefault(hashlib.md5(k.read_bytes()).hexdigest(), []).append(k.name)
-        for adlar in ozet.values():
-            if len(adlar) > 1:
-                bozuk.append(f"{' = '.join(adlar)} (aynı kare — tekrar sayılmaz)")
-        if bozuk:
-            kirmizi.append(f"A4 KARE BOZUK: {bozuk[:5]}")
-        eksik = [v for v in sira if not (KARE_DIZINI / f"{v}.png").is_file()]
-        if eksik:
-            kalan = (date.fromisoformat(KARE_SON_TARIH) - date.today()).days
-            if kalan < 0:
-                kirmizi.append(f"A4 KARE: {len(eksik)} vuruşun karesi yok ve son tarih "
-                               f"({KARE_SON_TARIH}) geçti: {eksik}")
-            else:
-                a4_muaf = True
-                print(f"   ⏸ A4 KISMİ — {13 - len(eksik)}/13 kare ölçüldü; eksik: {eksik}")
-                print(f"     {KARE_SON_TARIH}'ten sonra kırmızı. Kalan {kalan} gün. "
-                      "Eksik kare ÖLÇÜLMEDİ, temiz DEĞİL.")
-        elif not bozuk:
-            print(f"   ✅ A4 KARE: {len(kareler)} kare, 13 vuruşun hepsi")
-    else:
-        # 🔴 MUAF GEÇİŞ HER KOŞUDA KENDİNİ SÖYLER (2026-09-22, #32): önceki
-        #   hâl tek bir ⏸ satırı basıp "✅ SK ANATOMİ" ile bitiyordu; koşucu
-        #   yalnız ✅ satırını gösterdiği için süit özeti "A4 ölçüldü" diye
-        #   okunuyordu. Artık gerekçe + kapanma koşulu + son gün her koşuda
-        #   basılır VE yeşil satırın kendisi "A4 ÖLÇÜLMEDİ" der.
-        from datetime import date
-        son = date.fromisoformat(KARE_SON_TARIH)
-        kalan = (son - date.today()).days
-        if kalan < 0:
-            kirmizi.append(
-                f"A4 KARE: `{KARE_DIZINI.relative_to(KOK)}` hâlâ boş ve son tarih "
-                f"({KARE_SON_TARIH}) geçti — uyanış karesiz kaldı")
-        else:
-            a4_muaf = True
-            print(f"   ⏸ A4 ÖLÇÜLMEDİ — istisna, {KARE_SON_TARIH}'ten sonra kırmızı; "
-                  f"kapanma: 13 kare doğunca (`-skBeat` → `{KARE_DIZINI.relative_to(KOK)}`)")
-            print(f"     Gerekçe: uyanış ekranı M1-C'nin işi, kareler henüz üretilmedi. "
-                  f"Kalan {kalan} gün. ÖLÇÜLMEDİ, temiz DEĞİL.")
+    gecerli_ad = set(sira)
+    bozuk = []
+    for k in kareler:
+        if k.stem not in gecerli_ad:
+            bozuk.append(f"{k.name} (vuruş adı değil)")
+            continue
+        bas = k.read_bytes()[:8]
+        if bas != b"\x89PNG\r\n\x1a\n" or k.stat().st_size < 20_000:
+            bozuk.append(f"{k.name} (PNG değil ya da {k.stat().st_size} bayt)")
+    # 🔴 TEKRAR KARE (orkestra denetimi D, 2026-09-25): aynı PNG'yi 13
+    #   ada kopyalamak "13 kare" saydırırdı. Her vuruşun karesi bayt olarak
+    #   FARKLI olmalı (md5).
+    import hashlib
+    ozet = {}
+    for k in kareler:
+        if k.stem in gecerli_ad and k.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n":
+            ozet.setdefault(hashlib.md5(k.read_bytes()).hexdigest(), []).append(k.name)
+    for adlar in ozet.values():
+        if len(adlar) > 1:
+            bozuk.append(f"{' = '.join(adlar)} (aynı kare — tekrar sayılmaz)")
+    if bozuk:
+        kirmizi.append(f"A4 KARE BOZUK: {bozuk[:5]}")
+    eksik = [v for v in sira if not (KARE_DIZINI / f"{v}.png").is_file()]
+    if eksik:
+        kirmizi.append(f"A4 KARE: {len(eksik)}/{len(sira)} vuruşun karesi yok "
+                       f"(`{KARE_DIZINI.relative_to(KOK)}`): {eksik}")
+    elif not bozuk:
+        print(f"   ✅ A4 KARE: {len(kareler)} kare, {len(sira)} vuruşun hepsi")
 
     if kirmizi:
         print(f"🔴 SK ANATOMİ: {len(kirmizi)} ihlal")
@@ -259,10 +223,7 @@ def main() -> int:
             print(f"   ✕ {k}")
         return 1
 
-    if a4_muaf:
-        print(f"✅ SK ANATOMİ (iskelet): A1-A3 tutuyor · A4 EKSİK (istisna, son {KARE_SON_TARIH})")
-    else:
-        print("✅ SK ANATOMİ: A1-A3 tutuyor · A4 13 kare ölçüldü")
+    print("✅ SK ANATOMİ: A1-A3 tutuyor · A4 13 kare ölçüldü")
     return 0
 
 
