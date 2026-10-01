@@ -133,6 +133,21 @@ enum SKYol: String, CaseIterable, Hashable {
     case arenaRoyale
     case btcFall
 
+    // ── KABUK 2 YÜZEYLERİ (denetim EKSİLTME 2026-10-01 · I4-K2) ───────────
+    //
+    // Altı SK sayfası. Dördü rayın çipi ve DÜNYA İÇİNDE açılır (`SKRayKoku`):
+    // Signal › SIGNAL BOARD · ALERTS, SK·AI › LIVE FLOW · TOKEN REPORT. Biri
+    // dünyanın KÖKÜ (`skEnvanter` — Keyboard › Workshop, `SKDunyaKoku` çizer;
+    // `.signal`/`.lfa` emsali), biri çekmece satırı (`skBoards` — MORE · SK ›
+    // BOARDS). Envanter, Boards ve Alerts bugün dürüst iskelet; doldurulacak
+    // dilim yalnız bu yorumda yaşar (I3-c · M3-Boards · SK·AI uyarıları).
+    case skEnvanter
+    case skBoards
+    case skUyarilar
+    case skAkis
+    case skJeton
+    case skSinyalTahtasi
+
     @MainActor
     func yurut(_ router: MainFlowRouter) {
         switch self {
@@ -219,6 +234,13 @@ enum SKYol: String, CaseIterable, Hashable {
         case .arenaDuel:            router.pushSkArenaDuel()
         case .arenaRoyale:          router.pushSkArenaRoyale()
         case .btcFall:              router.pushSkBtcFall()
+
+        case .skEnvanter:           router.pushSkEnvanter()
+        case .skBoards:             router.pushSkBoards()
+        case .skUyarilar:           router.pushSkUyarilar()
+        case .skAkis:               router.pushSkAkis()
+        case .skJeton:              router.pushSkJeton()
+        case .skSinyalTahtasi:      router.pushSkSinyalTahtasi()
         }
     }
 }

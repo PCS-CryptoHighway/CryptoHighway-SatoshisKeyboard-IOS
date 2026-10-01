@@ -1,0 +1,16 @@
+/* SKKabuk.strings (EN) — Satoshi's Keyboard kabuğu, yerli metin (I4-K2).
+   Aynalı `sk.*` anahtarları burada YOK (evleri Server, `ayna.py --i18n`).
+   EN kanonik gövde `SKKabukMetin.swift` yedeğiyle BİREBİR. */
+
+/* Sunucu kapısı — bayrak kapalı çip/satır */
+"kabuk.kapi.kapali" = "CLOSED";
+"kabuk.kapi.ipucu" = "Closed on the server right now";
+
+/* Alt navigatör rozeti (erişilebilirlik) */
+"kabuk.rozet.toplanacak" = "%d to collect";
+"kabuk.rozet.seri" = "Streak at risk";
+
+/* Dünya içinde açılan SK sayfalarının tek satır açıklaması */
+"kabuk.sayfa.akis" = "Big positions from real players, opened or liquidated. No bots, no names.";
+"kabuk.sayfa.jeton" = "Checks on the selected coin, filled only from a live source.";
+"kabuk.sayfa.tahta" = "Today's Fun board: real players, reset at 00:00 UTC.";

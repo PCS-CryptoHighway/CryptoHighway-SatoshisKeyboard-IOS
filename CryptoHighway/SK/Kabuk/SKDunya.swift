@@ -165,8 +165,12 @@ struct SKPil {
     let secenekler: [SKPilSecenegi]
     /// Pilin ⓘ'sinin kimliği (bilgi sayfası M1-B3'te doğar).
     let bilgiKimligi: String
+    /// Varsayılan seçenek AÇIKÇA yazılırsa (Train: DŌJŌ) o; yazılmazsa ilk
+    /// seçenek. Seçeneklerin SIRASI M0'ın `data-val` sırasıdır ve kararın
+    /// parçasıdır (Y2); varsayılan ondan ayrı bir karardır.
+    var acikVarsayilan: String? = nil
     /// Varsayılan seçenek — kayıt yoksa bu doğar.
-    var varsayilan: String { secenekler[0].anahtar }
+    var varsayilan: String { acikVarsayilan ?? secenekler[0].anahtar }
 }
 
 extension SKDunya {
@@ -183,9 +187,15 @@ extension SKDunya {
                                       .init(anahtar: "ranked", etiket: "RANKED")],
                          bilgiKimligi: "craft.mode")
         case .train:
+            // 🔴 VARSAYILAN DŌJŌ (KARAR 16, I4-K2 2026-10-02 — ders atfı
+            //   `IOS/DURUM.md` › I4-K2): LESSONS kökü bugün dürüst "NOT OPEN
+            //   YET"; Train'e ilk basan oyuncu boş sayfaya değil oynanan
+            //   pratiğe iner. LESSONS çipi ve pili yerinde, bir basış uzakta.
+            //   Ders hattı açılınca (`DERSLER.md` adım 3) bu satır `nil`e döner.
             return SKPil(secenekler: [.init(anahtar: "lessons", etiket: "LESSONS"),
                                       .init(anahtar: "dojo", etiket: "DŌJŌ")],
-                         bilgiKimligi: "pill.mid")
+                         bilgiKimligi: "pill.mid",
+                         acikVarsayilan: "dojo")
         case .keyboard:
             return SKPil(secenekler: [.init(anahtar: "workshop", etiket: "WORKSHOP"),
                                       .init(anahtar: "legend", etiket: "LEGEND")],
@@ -349,17 +359,21 @@ extension SKDunya {
     ]
 
     // ── Signal ────────────────────────────────────────────────────────────
+    // I4-K2 (denetim EKSİLTME 2026-10-01): iki ölü çip kendi sayfasına —
+    // SIGNAL BOARD = `SKTahtaPaneli` tam sayfa (M0 `sig-board`), ALERTS =
+    // dürüst iskelet (M0 `sig-alerts`; SK·AI uyarıları dolduracak).
     static let raySignals: [SKCip] = [
         .init(ad: "SIGNAL",       hedef: .kok),
-        .init(ad: "SIGNAL BOARD", hedef: .henuzYok("M3")),
-        .init(ad: "ALERTS",       hedef: .henuzYok("M3")),
+        .init(ad: "SIGNAL BOARD", hedef: .yol(.skSinyalTahtasi)),
+        .init(ad: "ALERTS",       hedef: .yol(.skUyarilar)),
     ]
-    // I-d (2026-09-27): LIVE FLOW ve TOKEN REPORT `SKAjanDunyasi` gövdesindeki
-    // iki panel — kökün kendisi. Token kartı dürüst kapalı (not §9 D2).
+    // I-d (2026-09-27) iki paneli kökün gövdesine koydu; çip dokunuşu görünür
+    // bir şey yapmıyordu (denetim EKSİLTME). I4-K2: M0 `sig-flow` / `sig-token`
+    // gibi KENDİ sayfaları (başlık + açıklama + panel). Kök gövdesi aynen.
     static let raySkAi: [SKCip] = [
         .init(ad: "SK·AI",        hedef: .kok),
-        .init(ad: "LIVE FLOW",    hedef: .kok),
-        .init(ad: "TOKEN REPORT", hedef: .kok),
+        .init(ad: "LIVE FLOW",    hedef: .yol(.skAkis)),
+        .init(ad: "TOKEN REPORT", hedef: .yol(.skJeton)),
     ]
 
     // ── Pro ───────────────────────────────────────────────────────────────
@@ -395,4 +409,44 @@ extension SKDunya {
         .init(ad: "SETTINGS",        hedef: .yol(.settings)),
         .init(ad: "NOTIFICATIONS",   hedef: .yol(.notifications)),
     ]
+}
+
+// MARK: - Sunucu kapısı (I4-K2 · 1.3 `FeatureGate` notu)
+
+/// Sunucu bayrağına bağlı çipler — 1.3 bu girişleri bayrak kapalıyken
+/// GİZLİYORDU (`SideMenuView` · `GamesHubView`; `FeatureGate`: *"istemci önce
+/// açılırsa oyuncu 404 alan bir menü görür"*). SK'de ray kararı gereği çip
+/// yerinde KALIR (eksiltme yasak) ama kapı kapalıyken dürüst KAPALI çizilir:
+/// sönük, basılmaz, çekmecede "CLOSED" rozeti. Kapının ne okuduğu (uzak bayrak
+/// ya da sunucunun `available` alanı) `SKKapiDurumu.olc`ta; burada yalnız
+/// HANGİ yolun HANGİ kapıya bağlı olduğu yazar — `sk_kabuk_sozlesme_guard` Y9
+/// bu tabloyu satır satır ölçer.
+enum SKCipKapisi: String, CaseIterable {
+    case clash
+    case rift
+    case fightArena
+    case orders
+    case highwayPass
+    case liveEvents
+    case vip
+
+    /// Yolun kapısı; kapısız yol `nil`.
+    static func kapi(_ yol: SKYol) -> SKCipKapisi? {
+        switch yol {
+        case .clash:       return .clash
+        case .rift:        return .rift
+        case .fightArena:  return .fightArena
+        case .orders:      return .orders
+        case .highwayPass: return .highwayPass
+        case .liveEvents:  return .liveEvents
+        case .vip:         return .vip
+        default:           return nil
+        }
+    }
+
+    /// Hedefin kapısı — yalnız `.yol` hedefleri kapı taşır.
+    static func kapi(_ hedef: SKCipHedefi) -> SKCipKapisi? {
+        if case .yol(let y) = hedef { return kapi(y) }
+        return nil
+    }
 }
