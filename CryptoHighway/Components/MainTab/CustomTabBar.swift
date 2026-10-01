@@ -62,7 +62,7 @@ struct NewCustomTabBar: View {
                 // 3. PRO (SAĞ) — SF Symbol
                 TabBarItem(
                     icon: "chart.line.uptrend.xyaxis",
-                    title: "Pro",
+                    title: AppLocale.t("page.pro"),
                     isSystemImage: true,
                     isSelected: selectedTab == .pro,
                     wornAccent: wornAccent,

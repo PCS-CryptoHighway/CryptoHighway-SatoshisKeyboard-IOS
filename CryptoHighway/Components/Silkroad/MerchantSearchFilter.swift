@@ -25,7 +25,7 @@ struct MerchantSearchFilter: View {
                             hapticFeedback()
                             selectedSearchIndex = i
                         }) {
-                            Text(i == 0 ? "All" : games[i - 1].name)
+                            Text(i == 0 ? AppLocale.t("silkroad.filter.all") : games[i - 1].name)
                                 .font(.inter(normalize(12), weight: .medium))
                                 .foregroundStyle(
                                     selectedSearchIndex == i

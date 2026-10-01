@@ -57,7 +57,7 @@ struct LFALaserView: View {
             } // VStack
         }
         .navigationBarBackButtonHidden(false)
-        .navigationTitle("LFA Laser")
+        .navigationTitle(AppLocale.t("lfa.laser.name"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             userVM.getUserWallet(forceRefresh: true)

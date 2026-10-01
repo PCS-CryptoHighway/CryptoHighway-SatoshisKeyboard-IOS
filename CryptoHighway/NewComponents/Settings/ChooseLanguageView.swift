@@ -28,7 +28,7 @@ struct ChooseLanguageView: View {
                     ChooseLanguageItem(
                         flagName: "tr-flag",
                         title: "Türkçe",
-                        description: "Turkish",
+                        description: AppLocale.t("language.option.turkish"),
                         isSelected: currentLanguage == "tr"
                     ) {
                         LanguageManager.shared.setLanguage("tr")
@@ -36,7 +36,7 @@ struct ChooseLanguageView: View {
                     ChooseLanguageItem(
                         flagName: "en-flag",
                         title: "English",
-                        description: "English",
+                        description: AppLocale.t("language.option.english"),
                         isSelected: currentLanguage == "en"
                     ) {
                         LanguageManager.shared.setLanguage("en")

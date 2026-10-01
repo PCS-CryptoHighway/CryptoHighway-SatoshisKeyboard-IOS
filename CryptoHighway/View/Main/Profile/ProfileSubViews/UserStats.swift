@@ -236,7 +236,7 @@ struct UserStats: View {
             }
         }
         .padding(normalizeWidth(16))
-        .holoFrame(accent: .orange, label: "SEALED")
+        .holoFrame(accent: .orange, label: AppLocale.t("common.sealed"))
     }
 
     // MARK: - Period Card (HoloFrame wrapped)

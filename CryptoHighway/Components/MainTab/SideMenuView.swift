@@ -166,13 +166,13 @@ struct SideMenuView: View {
                                     onToggle: { open in lastSection = open ? "Account-Management" : "" },
                                     revealIndex: 1, revealOn: sectionsIn
                                 ) {
-                                    MenuRowButton(icon: "clock.arrow.circlepath", title: "History") {
+                                    MenuRowButton(icon: "clock.arrow.circlepath", title: AppLocale.t("page.history")) {
                                         handleAction { router.pushHistoryView() }
                                     }
-                                    MenuRowButton(icon: "archivebox", title: "Inventory") {
+                                    MenuRowButton(icon: "archivebox", title: AppLocale.t("page.inventory")) {
                                         handleAction { router.pushInventory() }
                                     }
-                                    MenuRowButton(icon: "trophy", title: "Leaderboards") {
+                                    MenuRowButton(icon: "trophy", title: AppLocale.t("menu.row.leaderboards")) {
                                         handleAction { router.pushLeaderBoard(context: .lfa) }
                                     }
                                     // 🔴 MARKET — 2026-09-14'te ölü yüzeyden
@@ -223,7 +223,7 @@ struct SideMenuView: View {
                                                   pulseKind: .notice) {
                                         handleAction { router.pushNotificationsScreen() }
                                     }
-                                    MenuRowButton(icon: "creditcard", title: "Wallet") {
+                                    MenuRowButton(icon: "creditcard", title: AppLocale.t("page.wallet")) {
                                         handleAction { router.pushWallet() }
                                     }
                                 }
@@ -248,21 +248,21 @@ struct SideMenuView: View {
                                     onToggle: { open in lastSection = open ? "Try-Train" : "" },
                                     revealIndex: 2, revealOn: sectionsIn
                                 ) {
-                                    MenuRowButton(icon: "scope", title: "Laser Focus Again") {
+                                    MenuRowButton(icon: "scope", title: AppLocale.t("lfa.name")) {
                                         handleAction { router.pushLFA() }
                                     }
-                                    MenuRowButton(icon: "wrench.and.screwdriver", title: "LFA Equipment") {
+                                    MenuRowButton(icon: "wrench.and.screwdriver", title: AppLocale.t("lfa.equipment.name")) {
                                         handleAction { router.pushLFACoreSettings() }
                                     }
-                                    MenuRowButton(icon: "rays", title: "LFA Laser") {
+                                    MenuRowButton(icon: "rays", title: AppLocale.t("lfa.laser.name")) {
                                         handleAction { router.pushLFALaser() }
                                     }
-                                    MenuRowButton(icon: "flame", title: "LFA Hub") {
+                                    MenuRowButton(icon: "flame", title: AppLocale.t("lfa.hub.name")) {
                                         handleAction { router.pushStreakHub() }
                                     }
                                     // Community — Doctrine Orders (yalnız aktifken).
                                     if ordersVM.available {
-                                        MenuRowButton(icon: "person.3.fill", title: "Orders") {
+                                        MenuRowButton(icon: "person.3.fill", title: AppLocale.t("page.orders")) {
                                             handleAction { router.pushOrderHub() }
                                         }
                                     }
@@ -274,10 +274,10 @@ struct SideMenuView: View {
                                     onToggle: { open in lastSection = open ? "Trade-Forge" : "" },
                                     revealIndex: 3, revealOn: sectionsIn
                                 ) {
-                                    MenuRowButton(icon: "hammer", title: "Quantum-Reforge") {
+                                    MenuRowButton(icon: "hammer", title: AppLocale.t("menu.row.quantumReforge")) {
                                         handleAction { router.pushQuantumForge() }
                                     }
-                                    MenuRowButton(icon: "bag", title: "Item-Terminal") {
+                                    MenuRowButton(icon: "bag", title: AppLocale.t("menu.row.itemTerminal")) {
                                         handleAction { router.navigateToTerminal(.item) }
                                     }
                                     // C-13 — Pro, Try-Train'den BURAYA taşındı: Pro bir
@@ -286,7 +286,7 @@ struct SideMenuView: View {
                                     // .reforgeTrial kategorisi .tryTrain KALIR (tadım
                                     // sinyalinin rollup'ı orada — çelişki değil: satırın
                                     // rotası neredeyse rozet oraya işaret eder).
-                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Pro",
+                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: AppLocale.t("page.pro"),
                                                   pulseCount: pulse.count(.reforgeTrial),
                                                   pulseKind: .notice) {
                                         handleAction {
@@ -307,7 +307,7 @@ struct SideMenuView: View {
                                     // vaat kalabalığı satıyordu; tek satır "kazanılan
                                     // dünyalar" sözleşmesini taşır. Satır adları [K] olarak
                                     // toast gövdesinde yaşar; rotalar zaten yoktu.
-                                    MenuRowButton(icon: "lock.square.stack", title: "SEALED", isLocked: true, accent: accent) {}
+                                    MenuRowButton(icon: "lock.square.stack", title: AppLocale.t("common.sealed"), isLocked: true, accent: accent) {}
                                 }
 
                                 CollapsibleMenuSection(
@@ -327,7 +327,7 @@ struct SideMenuView: View {
                                     ) {
                                         handleAction { router.pushDailyChallenge() }
                                     }
-                                    MenuRowButton(icon: "rosette", title: "Achievements") {
+                                    MenuRowButton(icon: "rosette", title: AppLocale.t("page.achievements")) {
                                         handleAction { router.pushAchievements() }
                                     }
                                     // FAZ-3 — Highway Pass; yalnız aktif sezon varsa görünür
@@ -361,11 +361,11 @@ struct SideMenuView: View {
                                 ) {
                                     // FAZ-5 — VIP/Membership; yalnız VIP aktifken görünür.
                                     if vipVM.available {
-                                        MenuRowButton(icon: "crown", title: "VIP/Membership") {
+                                        MenuRowButton(icon: "crown", title: AppLocale.t("menu.row.vip")) {
                                             handleAction { router.pushVipStatus() }
                                         }
                                     }
-                                    MenuRowButton(icon: "hammer.circle", title: "Gold-Auction", isLocked: true, accent: accent) {}
+                                    MenuRowButton(icon: "hammer.circle", title: AppLocale.t("menu.row.goldAuction"), isLocked: true, accent: accent) {}
                                 }
 
                                 CollapsibleMenuSection(
@@ -374,7 +374,7 @@ struct SideMenuView: View {
                                     onToggle: { open in lastSection = open ? "Help" : "" },
                                     revealIndex: 7, revealOn: sectionsIn
                                 ) {
-                                    MenuRowButton(icon: "book", title: "Tutorials") {
+                                    MenuRowButton(icon: "book", title: AppLocale.t("chrome.tutorials")) {
                                         handleAction { router.pushTutorials() }
                                     }
                                 }
@@ -756,7 +756,7 @@ struct SideMenuView: View {
 
             LargeActionButton(
                 icon: "GearSix",
-                title: "Settings",
+                title: AppLocale.t("common.settings"),
                 iconColor: Color(hex: "B9C7C7"),
                 textColor: Color(hex: "B9C7C7"),
                 backgroundColor: Color(hex: "000304").opacity(0.26),

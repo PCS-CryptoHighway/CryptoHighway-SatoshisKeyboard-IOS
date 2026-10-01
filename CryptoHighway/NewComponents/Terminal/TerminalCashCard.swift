@@ -56,11 +56,11 @@ struct TerminalCashCard: View {
                 HStack(spacing: 0) {
                     Text(
                         isBuyMode
-                            ? (pair?.baseItemName ?? "Select Pair")
+                            ? (pair?.baseItemName ?? AppLocale.t("terminal.selectPair"))
                             // PARA İŞARETİ — ham "USD" kodu başlığa sızıyordu.
                             : P1XSymbol.displayCode(
                                 pair?.quoteItemName ?? pair?.quoteAsset
-                                    ?? "Select Pair")
+                                    ?? AppLocale.t("terminal.selectPair"))
                     )
                     .font(.inter(13, weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)

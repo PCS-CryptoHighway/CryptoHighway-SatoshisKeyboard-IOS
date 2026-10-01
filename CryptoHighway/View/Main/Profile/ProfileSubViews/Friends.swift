@@ -368,7 +368,7 @@ struct Friends: View {
                 .presentationDetents([.height(normalizeHeight(620))])
             case .silmeOnayi:
                 DeleteItemSheet(
-                    title: "Remove friend?",
+                    title: AppLocale.t("friends.remove.title"),
                     description:
                         "You’ll no longer see this player in your friends list.",
                     action: {
@@ -378,7 +378,7 @@ struct Friends: View {
             case .silmeBasarili:
                 Image_TextSheet(
                     imageName: "success-2",
-                    text: "Removed from your friends list."
+                    text: AppLocale.t("friends.remove.done")
                 )
                 .presentationDragIndicator(.visible)
                 .presentationDetents([.height(normalizeHeight(212))])

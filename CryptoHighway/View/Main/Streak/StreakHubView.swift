@@ -146,7 +146,7 @@ struct StreakHubView: View {
         .onAppear {
             triggerSyncedRefresh()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
-            router.pageTitle = "LFA Hub"
+            router.pageTitle = AppLocale.t("lfa.hub.name")
             // Ryu Etkisi — chrome accent'i oturumda TEK kez içeri açılır (yalnız
             // doktrin kuşanılmışsa). Guard !chromeRevealed → tab yeniden
             // göründüğünde tekrar tetiklenmez. Mekaniğe/sayıya temas yok.

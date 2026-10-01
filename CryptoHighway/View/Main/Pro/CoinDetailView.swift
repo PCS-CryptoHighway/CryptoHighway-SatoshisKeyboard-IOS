@@ -180,7 +180,7 @@ struct CoinDetailView: View {
             VStack(spacing: 0) {
 
                 CustomButton(
-                    title: "Trade",
+                    title: AppLocale.t("page.trade"),
                     bgColor: .brand,
                     textColor: .colorBlack,
                     cornerRadius: 12

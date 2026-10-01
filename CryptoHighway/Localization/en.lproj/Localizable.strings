@@ -23,7 +23,6 @@
 "Delete" = "Delete";
 "Apply" = "Apply";
 "common.seeAll" = "See All";
-"Delete Account" = "Delete Account";
 "Save" = "Save";
 "Okay" = "Okay";
 "Upgrade" = "Upgrade";
@@ -69,7 +68,6 @@
 "Login Failed" = "Login Failed";
 
 //Verify Email View
-"Create your account" = "Create your account";
 "Send code again" = "Send code again";
 
 //Start View
@@ -92,8 +90,6 @@
 //Reset Password View
 "Reset Password" = "Reset Password";
 "Your new password must be different from previous used password." = "Your new password must be different from previous used password.";
-"New Password" = "New Password";
-"Confirm New Password" = "Confirm New Password";
 "Use 8 or more characters with a mix of letters, numbers, and symbols." = "Use 8 or more characters with a mix of letters, numbers, and symbols.";
 "Password Changed" = "Password Changed";
 "Your password has been changed successfully" = "Your password has been changed successfully";
@@ -153,10 +149,8 @@
 "Retry" = "Retry";
 "No requests yet" = "No requests yet";
 "You will see your requests here once someone invites you." = "You will see your requests here once someone invites you.";
-"Remove friend?" = "Remove friend?";
 "You'll no longer see this player in your friends list." = "You'll no longer see this player in your friends list.";
 "You’ll no longer see this player in your friends list." = "You’ll no longer see this player in your friends list.";
-"Removed from your friends list." = "Removed from your friends list.";
 
 //Inventory View
 "Inventory" = "Inventory";
@@ -191,10 +185,7 @@
 "Today PNL" = "Today PNL";
 
 //Settings View
-"Settings" = "Settings";
 "General" = "General";
-"Language" = "Language";
-"Turkish" = "Turkish";
 "Currency Display" = "Currency Display";
 "Payment Currency" = "Payment Currency";
 "Timezone & Chart Settings" = "Timezone & Chart Settings";
@@ -203,7 +194,6 @@
 "Dark" = "Dark";
 "Price Color Preference" = "Price Color Preference";
 "Sound" = "Sound";
-"Account & Security" = "Account & Security";
 "Username" = "Username";
 "Linked Accounts" = "Linked Accounts";
 "App Management" = "App Management";
@@ -216,20 +206,14 @@
 "Terms of Use" = "Terms of Use";
 "Risk Disclaimer" = "Risk Disclaimer";
 "Code of Conduct" = "Code of Conduct";
-"About" = "About";
-"Check for Updates" = "Check for Updates";
 "Follow Us" = "Follow Us";
-"Change Password" = "Change Password";
 "Change Language" = "Change Language";
 "You can change the language to English or Turkish." = "You can change the language to English or Turkish.";
-"Legal & Policies" = "Legal & Policies";
 "Notification Settings" = "Notification Settings";
 "Select which types of notifications you want to receive" = "Select which types of notifications you want to receive";
-"Current Password" = "Current Password";
 "Update Password" = "Update Password";
 "Enter your current password and choose a new one to update your account security." = "Enter your current password and choose a new one to update your account security.";
 // "Version" duplicate — Plan §60.14.4 cleanup; tek tanım aşağıda //All Right Reserved + Version bölümünde.
-"Change Your Password" = "Change Your Password";
 "Copied!" = "Copied!";
 "legal.rightsReserved" = "All Rights Reserved";
 "Version" = "Version";
@@ -237,7 +221,6 @@
 //Terminal View
 "Caravan" = "Caravan";
 "Merchant" = "Merchant";
-"Delete Listing?" = "Delete Listing?";
 "This will remove your listing from the market.\n You can’t undo this action." = "This will remove your listing from the market.\n You can’t undo this action.";
 "Item listed successfully!" = "Item listed successfully!";
 "No Items Yet!" = "No Items Yet!";
@@ -245,7 +228,6 @@
 "Price" = "Price";
 "Quantity" = "Quantity";
 "Total" = "Total";
-"Open Merchant" = "Open Merchant";
 // "Items" duplicate — Plan §60.14.4 cleanup; tek tanım //Side Menu View bölümünde.
 
 //Streak View
@@ -478,17 +460,14 @@
 "onboarding.s2.subtitle" = "The heart of the game.";
 "onboarding.s3.title" = "Build Your Streak";
 "onboarding.s3.subtitle" = "One Omegatsu a day.";
-"Quantum Reforge" = "Quantum Reforge";
 "onboarding.forge.subtitle" = "Upgrade your gear.";
 "Ready to Begin?" = "Ready to Begin?";
 "Your first Omegatsu is waiting." = "Your first Omegatsu is waiting.";
 "A sci-fi focus-training game on live data.\nNothing here is real money — just deep play." = "A sci-fi focus-training game on live data.\nNothing here is real money — just deep play.";
 
 //Plan §60.14.5 PASS 12 (2026-04-27) — Auth flow + Profile TR baked-in fix
-"Choose your username" = "Choose your username";
 "Available" = "Available";
 "Username already taken" = "Username already taken";
-"Pick an avatar" = "Pick an avatar";
 "Skip" = "Skip";
 "Sign In Again" = "Sign In Again";
 "Verify Code" = "Verify Code";
@@ -510,7 +489,6 @@
 "Earned in Gameplay" = "Earned in Gameplay";
 "Inventory Empty" = "Inventory Empty";
 "Add TPSL" = "Add TPSL";
-"Haptic Feedback" = "Haptic Feedback";
 "Manage Subscription" = "Manage Subscription";
 "Lifetime gift from launch" = "Lifetime gift from launch";
 "Active Campaigns" = "Active Campaigns";
@@ -521,11 +499,8 @@
 "Expires" = "Expires";
 "Expiry" = "Expiry";
 "Balance" = "Balance";
-"Limit Price" = "Limit Price";
-"Liq. Price" = "Liq. Price";
 "Long" = "Long";
 "Short" = "Short";
-"Market Price" = "Market Price";
 "Leverage" = "Leverage";
 "Leverage Cost" = "Leverage Cost";
 "Entry" = "Entry";
@@ -561,10 +536,8 @@
 "lfa.drop.locked.banner" = "DROP LOCKED";
 "lfa.outbox.dropped" = "%d taps didn't count — the line was down too long.";
 "AVAILABLE" = "AVAILABLE";
-"CONTINUE" = "CONTINUE";
 "CRYPTO EQUIPMENT" = "CRYPTO EQUIPMENT";
 "CRYPTOHIGHWAY" = "CRYPTOHIGHWAY";
-"LASER FOCUS AGAIN" = "LASER FOCUS AGAIN";
 "LASER FOCUS AGAIN DROP RATES" = "LASER FOCUS AGAIN DROP RATES";
 "MATERIAL" = "MATERIAL";
 "MODIFIER" = "MODIFIER";
@@ -573,7 +546,6 @@
 
 //LFA + Streak + Forge brand labels
 "AGAIN." = "AGAIN.";
-"Achievements" = "Achievements";
 "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.";
 "Attach" = "Attach";
 "BUY FROM MARKET" = "BUY FROM MARKET";
@@ -621,7 +593,6 @@
 "No Items Found" = "No Items Found";
 "No Keyboard Equipped" = "No Keyboard Equipped";
 "No active streak" = "No active streak";
-"No items available" = "No items available";
 "No items in your\n inventory!" = "No items in your\n inventory!";
 "No items yet.\n Explore the market to start trading." = "No items yet.\n Explore the market to start trading.";
 "No offline earnings available yet. Come back later!" = "No offline earnings available yet. Come back later!";
@@ -659,7 +630,6 @@
 "Profile" = "Profile";
 "QUANTUM REFORGE" = "QUANTUM REFORGE";
 "RANK" = "RANK";
-"Rate" = "Rate";
 "Real-time WebSocket gameplay" = "Real-time WebSocket gameplay";
 "RefineMaster is exempt from this check" = "RefineMaster is exempt from this check";
 "RefineMaster required" = "RefineMaster required";
@@ -678,7 +648,6 @@
 "Same Stack" = "Same Stack";
 "Save Showcase" = "Save Showcase";
 "Select Item to Reforge" = "Select Item to Reforge";
-"Select Pair" = "Select Pair";
 "Select Sacrifice" = "Select Sacrifice";
 "Select Sacrifice Item" = "Select Sacrifice Item";
 "Select an Item to Reforge" = "Select an Item to Reforge";
@@ -705,18 +674,15 @@
 "TRY AGAIN" = "TRY AGAIN";
 "Take Profit" = "Take Profit";
 "Tap to start your first combo" = "Tap to start your first combo";
-"Try Again" = "Try Again";
 "Your Items" = "Your Items";
 "Terminal" = "Terminal";
 "The Reader on The Keyboard" = "The Reader on The Keyboard";
 "Tier Floor" = "Tier Floor";
-"Tier System" = "Tier System";
 "Time" = "Time";
 "Today's Modifier" = "Today's Modifier";
 "Today's PNL" = "Today's PNL";
 "Tokens" = "Tokens";
 "Tomorrow's chain: " = "Tomorrow's chain: ";
-"Total PnL" = "Total PnL";
 "Total Shared: 40.000 USDT" = "Total Shared: 40.000 USDT";
 "Total:" = "Total:";
 "Trigger Price" = "Trigger Price";
@@ -757,8 +723,6 @@
 "✓ Unlocked" = "✓ Unlocked";
 
 // Graphics & Performance paneli (build 216)
-"Visuals" = "Visuals";
-"Graphics & Performance" = "Graphics & Performance";
 
 // TP/SL — yalnız FALLBACK metinleri. Sunucu bu kodlarla birlikte RAKAMLI bir
 // cümle döner ve `AppError.localizedMessage` onu tercih eder; buradaki
@@ -815,13 +779,10 @@
 "lfa.dojo.bridge.3" = "Train the hand now — it will hurt more out there.";
 
 // Çevrimdışı ekranının çıkış kapısı (2026-08-05) — butonsuz ekran kalıcıydı.
-"Try again" = "Try again";
 "Checking connection…" = "Checking connection…";
 "Still no connection. Check Wi-Fi or mobile data." = "Still no connection. Check Wi-Fi or mobile data.";
 
 // Aynı perdenin BAŞLIĞI ve GÖVDESİ (2026-08-12) — lock-step karşılığı.
-"No Internet Connection" = "No Internet Connection";
-"Please check your internet connection and try again." = "Please check your internet connection and try again.";
 // NOT: "System Maintenance" zaten satır 149'da var — tekrar YAZILMAZ (C1).
 "We're performing scheduled maintenance to improve the platform. We'll be back shortly." = "We're performing scheduled maintenance to improve the platform. We'll be back shortly.";
 
@@ -865,7 +826,6 @@
 "lfa.manual.a11y" = "LFA manual — rates, windows, drops";
 "lfa.name.aps" = "ATTACKS PER SECOND";
 "lfa.name.tier" = "COMBO TIER · 10 RUNGS";
-"How to Play" = "How to Play";
 "Combo Ladder" = "Combo Ladder";
 "Ten rungs. The chip in the chamber shows yours." = "Ten rungs. The chip in the chamber shows yours.";
 
@@ -1019,7 +979,6 @@
 "forge.fullPathCost" = "Full path cost";
 "forge.hero.title" = "Item Reforge";
 "forge.hero.desc" = "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher reforge levels amplify Master passives.";
-"Feedback" = "Feedback";
 "Ambience" = "Ambience";
 "account.delete.confirm.subscriptionWarning" = "Active subscriptions are NOT cancelled by deleting your account — manage them in Settings → Apple Account → Subscriptions.";
 "account.delete.loss.title" = "This is what disappears with it:";
@@ -1030,16 +989,6 @@
 "Error" = "Error";
 "An unknown error occurred." = "An unknown error occurred.";
 "Sign-Up Failed" = "Sign-Up Failed";
-"Password (min 8)" = "Password (min 8)";
-"Code" = "Code";
-"Tap & swipe to build your combo" = "Tap & swipe to build your combo";
-"Chain into Ultimate, then Omegatsu" = "Chain into Ultimate, then Omegatsu";
-"Complete an Omegatsu — earn rewards" = "Complete an Omegatsu — earn rewards";
-"Show up every day to keep the flame" = "Show up every day to keep the flame";
-"Streak multiplies your combo — bigger combos, richer Omegatsu drops" = "Streak multiplies your combo — bigger combos, richer Omegatsu drops";
-"Miss a day — back to day one. Discipline matters." = "Miss a day — back to day one. Discipline matters.";
-"Always a 100% guaranteed path with max resources" = "Always a 100% guaranteed path with max resources";
-"Probability shown before you commit — no surprises" = "Probability shown before you commit — no surprises";
 "Choose who you\'ll become." = "Choose who you\'ll become.";
 "onboarding.oath.note" = "Wear a doctrine and the whole world answers. The gild on it is never bought — earned in play.";
 "genesis.window.open" = "FIRST WIN — GENESIS WINDOW OPEN";
@@ -1949,19 +1898,14 @@
 "DAILY" = "DAILY";
 "MARKETPLACE" = "MARKETPLACE";
 "HELP" = "HELP";
-"Tutorials" = "Tutorials";
 "Wallet" = "Wallet";
 "LFA Equipment" = "LFA Equipment";
-"VIP/Membership" = "VIP/Membership";
 "Fight-Arena" = "Fight-Arena";
-"Gold-Auction" = "Gold-Auction";
-"Item-Terminal" = "Item-Terminal";
 "LFA Hub" = "LFA Hub";
 "LFA Laser" = "LFA Laser";
 "Leaderboards" = "Leaderboards";
 "Merge-Fall" = "Merge-Fall";
 "Mine-Rift" = "Mine-Rift";
-"Quantum-Reforge" = "Quantum-Reforge";
 "menu.sealed.title" = "Sealed.";
 "menu.sealed.body" = "Earned worlds open later.";
 "market.cta.earnP1x" = "Earn P1X in LFA";
@@ -4361,7 +4305,7 @@
 "sk.ajan.yardim.5paragon" = "Conditions · open at Paragon";
 "sk.ajan.yardim.6" = "Real money · not in this app (App Store rules); the game runs on virtual $";
 "sk.ajan.tetigiBenCekmem" = "I never pull the trigger. I fill the order and the key is yours: that keeps the leaderboards a human race.";
-"sk.ajan.gercekTakasSoyle" = "Tell me the amount and the tokens, like \"buy 10 H2O on Jupiter\".";
+"sk.ajan.gercekTakasSoyle" = "Tell me the amount and the tokens, like \"buy 10 H2O on-chain\".";
 "sk.ajan.oyunMuGercekMi" = "Game or real? In the game, gold loads batteries and opens packs. Real swaps are not part of this app.";
 "sk.ajan.rehber" = "Your first steps begin with the First Strike on the landing page; your quests keep going from there.";
 "sk.ajan.kapatKuruldu" = "The CLOSE key on your position is armed. Press it to take the result. I never pull the trigger.";
@@ -4800,6 +4744,84 @@
 "sk.paket.defterBosKapi" = "How rolls are checked ›";
 "sk.paket.bakiye" = "Balance";
 "sk.paket.geriAlimTutari" = "sell-back at opening";
+
+/* ── C4 cümle-anahtar → nokta-anahtar (sk-dil-3, 2026-10-01) ────────────
+   `Button("…")` / `title:` / `.alert("…")` / `TextField("…")` gibi
+   yollarla ekrana giden cümle-anahtarlar `AppLocale.t("nokta.anahtar")`a
+   bağlandı. TR değeri eski cümle-anahtarın TR değeridir (anlam değişmedi);
+   özel adlar çevrilmedi. */
+"a11y.brand.mark" = "CryptoHighway";
+"ach.celebration.continue" = "CONTINUE";
+"activity.section.equipment" = "EQUIPMENT";
+"activity.section.lfa" = "LASER FOCUS AGAIN";
+"auth.link.code" = "Code";
+"auth.link.email" = "Email";
+"auth.link.password" = "Password (min 8)";
+"auth.username.title" = "Choose your username";
+"auth.verify.createAccount" = "Create your account";
+"coin.stats.change24h" = "24h";
+"common.close" = "Close";
+"common.sealed" = "SEALED";
+"common.tryAgain" = "Try again";
+"currency.gold.name" = "GOLD";
+"friends.remove.done" = "Removed from your friends list.";
+"friends.remove.title" = "Remove friend?";
+"header.coin.upnl" = "uPNL";
+"history.detail.rate" = "Rate";
+"language.option.english" = "English";
+"language.option.turkish" = "Turkish";
+"lfa.equipment.name" = "LFA Equipment";
+"lfa.hub.name" = "LFA Hub";
+"lfa.laser.name" = "LFA Laser";
+"lfa.score.title" = "SCORE";
+"lfa.tut.chain.omeg.t" = "Omegatsu";
+"lfa.tut.chain.ulti.t" = "Ultimate";
+"lfa.tutorial.hurts.i3.d" = "It is going to hurt more. That is the point.";
+"lfa.tutorial.onegetsu.title" = "Onegetsu";
+"maintenance.offline.body" = "Please check your internet connection and try again.";
+"maintenance.offline.title" = "No Internet Connection";
+"market.side.long" = "Long";
+"market.side.short" = "Short";
+"menu.row.goldAuction" = "Gold-Auction";
+"menu.row.itemTerminal" = "Item-Terminal";
+"menu.row.leaderboards" = "Leaderboards";
+"menu.row.quantumReforge" = "Quantum-Reforge";
+"menu.row.vip" = "VIP/Membership";
+"onboarding.point.combo.chain" = "Chain into Ultimate, then Omegatsu";
+"onboarding.point.combo.complete" = "Complete an Omegatsu — earn rewards";
+"onboarding.point.combo.tapSwipe" = "Tap & swipe to build your combo";
+"onboarding.point.forge.guaranteed" = "Always a 100% guaranteed path with max resources";
+"onboarding.point.forge.probability" = "Probability shown before you commit — no surprises";
+"onboarding.point.streak.miss" = "Miss a day — back to day one. Discipline matters.";
+"onboarding.point.streak.multiplies" = "Streak multiplies your combo — bigger combos, richer Omegatsu drops";
+"onboarding.point.streak.showUp" = "Show up every day to keep the flame";
+"pnl.analysis.balance" = "Balance";
+"pnl.analysis.total" = "Total PnL";
+"pro.zone.action" = "Action";
+"settings.notif.topic.marketing" = "Marketing";
+"settings.notif.topic.marketplace" = "MarketPlace";
+"settings.notif.topic.social" = "Social";
+"settings.notif.topic.system" = "System";
+"settings.notif.topic.trade" = "Trade";
+"settings.password.title" = "Change Your Password";
+"settings.row.changePassword" = "Change Password";
+"settings.row.checkUpdates" = "Check for Updates";
+"settings.row.disclaimer" = "Disclaimer";
+"settings.row.graphics" = "Graphics & Performance";
+"settings.section.about" = "About";
+"settings.section.account" = "Account & Security";
+"settings.section.feedback" = "Feedback";
+"settings.section.general" = "General";
+"settings.section.legal" = "Legal & Policies";
+"settings.section.visuals" = "Visuals";
+"signal.history.entry" = "Entry";
+"signal.streak.day" = "day";
+"silkroad.filter.all" = "All";
+"silkroad.insufficient.bidAsk" = "BID/ASK";
+"terminal.tab.gold" = "Gold";
+"terminal.tab.item" = "Item";
+"terminal.tab.premium" = "Premium";
+"tpsl.price.placeholder" = "Price";
 
 /* ── C8 göçü (sk-dil-2, 2026-09-30) ─────────────────────────────────
    Classic'te `Text("cümle")` ile ekrana giden ham nesir nokta-anahtara

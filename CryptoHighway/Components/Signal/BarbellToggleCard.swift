@@ -84,7 +84,7 @@ struct BarbellToggleCard: View {
         .onAppear {
             isBarbellOn = userVM.wallet?.strategyMode == "BARBELL"
         }
-        .alert("Barbell Strategy", isPresented: $showConfirm) {
+        .alert(AppLocale.t("wallet.barbellStrategy"), isPresented: $showConfirm) {
             Button(AppLocale.t("common.cancel"), role: .cancel) {}
             Button(AppLocale.t("common.continue"), role: .destructive) {
                 turnOff()
