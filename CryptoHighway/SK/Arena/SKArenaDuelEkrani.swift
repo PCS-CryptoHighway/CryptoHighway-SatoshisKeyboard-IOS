@@ -1,0 +1,444 @@
+//
+//  SKArenaDuelEkrani.swift
+//  CryptoHighway · Satoshi's Keyboard · M4 · ARENA düellosu (I5-d)
+//
+//  ═══ YERLEŞİM (prototip `ArenaDuel.tsx`, telefon tek sütun) ══════════════
+//    BAŞLIK    PvP Arena · ELO ligi · bugünün kurulu · DUEL / BATTLE ROYALE
+//    HAZIRLIK  (sonuç kartı) · NEW DUEL · piyasa (sunucu rotasyonu) · süre
+//              1/3/5 dk · bakiye · batarya · FIND AN OPPONENT · kurallar
+//    KUYRUK    gerçek bekleme · gerçek pencere · aynı süreyi bekleyen GERÇEK
+//              sayı · LEAVE THE QUEUE
+//    DÜELLO    halka saat + piyasa + fiyat │ pes et · iki PnL çubuğu ·
+//              grafik · ↑ LONG · CLOSE · ↓ SHORT · durum satırı · VS perdesi
+//    GEÇMİŞ    YOUR DUELS (sunucunun satırları)
+//
+//  Kadans: `SKTerminalBeslemeOkuyucu`nun `.periodic` 1 s'si (fiyat, saat);
+//  equity sunucu tikiyle (≤ 1/s) okunur. `TimelineView(.animation)` YOK.
+//
+
+import SwiftUI
+
+struct SKArenaDuelEkrani: View {
+    @State private var vm = SKArenaViewModel.ortak
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            switch vm.baglanti {
+            case .hazir:
+                SKArenaBaslik(sekme: .duello, derece: vm.derece, kurul: vm.kurul,
+                              duelloSuruyor: vm.duello != nil)
+                if vm.duello != nil {
+                    SKArenaDuelloKarti(vm: vm)
+                } else {
+                    if let s = vm.sonuc { SKArenaDuelloSonucKarti(vm: vm, d: s) }
+                    if vm.kuyruk != nil {
+                        SKArenaKuyrukKarti(vm: vm)
+                    } else {
+                        SKArenaHazirlikKarti(vm: vm)
+                    }
+                    SKArenaKurallarKarti()
+                }
+                SKArenaDuelloGecmisi(gecmis: vm.gecmis)
+            case .offline, .bilinmiyor:
+                SKYuzeyKarti(baslik: "PVP", dilAnahtari: "sk.cip.pvp", bilgi: "arena.duel") {
+                    SKYuzeyDurumu(metin: vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
+                }
+            }
+        }
+        .padding(normalize(12))
+        .padding(.bottom, AltSeritAcikligi.pay)
+        .onAppear { vm.ac() }
+        .onDisappear { vm.kapat() }
+        .onChange(of: scenePhase) { _, yeni in
+            if yeni == .active { Task { await vm.yenile() } }
+        }
+    }
+}
+
+// MARK: - HAZIRLIK
+
+private struct SKArenaHazirlikKarti: View {
+    let vm: SKArenaViewModel
+
+    var body: some View {
+        SKYuzeyKarti(baslik: SKArenaMetin.t("arena.duel.new"), bilgi: "arena.duel") {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                SKTerminalBeslemeOkuyucu(sembol: vm.piyasa) { d, tik, _ in
+                    HStack(spacing: normalizeWidth(8)) {
+                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                            Text(SKArenaMetin.t("arena.market")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            HStack(spacing: normalizeWidth(6)) {
+                                Text(verbatim: vm.piyasa).rdlYazi(.dugme).foregroundStyle(Color.rdlVurgu).skTekSatir()
+                                Text(verbatim: d == .canli ? (tik.map { SKSanalDolar.fiyat($0.price) } ?? "…") : "…")
+                                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                                SKCanliRozeti(durum: d)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+                Text(SKArenaMetin.t("arena.length")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                HStack(spacing: normalizeWidth(6)) {
+                    ForEach(SKArenaService.sureler, id: \.self) { s in
+                        SKArenaSureTusu(sureS: s, secili: vm.sureS == s) { vm.sureS = s }
+                    }
+                }
+                VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                    satir(SKArenaMetin.t("arena.stake"), SKArenaMetin.f("arena.stake.value", SKSanalDolar.metin(SKArenaSabitleri.bakiye)))
+                    satir(SKArenaMetin.t("arena.battery"), SKArenaMetin.t("arena.battery.value"))
+                }
+                SKAksiyonTusu(etiket: SKArenaMetin.f("arena.find", vm.piyasa, vm.sureS / 60),
+                              bicim: .birincil, boy: .esnek(asgariYukseklik: 48),
+                              acik: !vm.mesgul) { vm.rakipBul() }
+                if let u = vm.uyari {
+                    SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                }
+                Text(SKArenaMetin.t("arena.duel.hint"))
+                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+            }
+        }
+    }
+
+    private func satir(_ sol: String, _ sag: String) -> some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Text(verbatim: sol).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+            Spacer(minLength: 0)
+            Text(verbatim: sag).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
+        }
+    }
+}
+
+struct SKArenaSureTusu: View {
+    let sureS: Int
+    let secili: Bool
+    let sec: () -> Void
+
+    var body: some View {
+        Button(action: sec) {
+            Text(verbatim: SKArenaMetin.f("arena.minutes", sureS / 60))
+                .rdlYazi(.dugme).monospacedDigit()
+                .foregroundStyle(secili ? Color.rdlVurguUstu : Color.rdlVurgu)
+                .frame(maxWidth: .infinity)
+                .rdlTusIcBoslugu(.dugme, 6)
+                .background(secili ? Color.rdlVurgu : Color.clear,
+                            in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
+                .overlay(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+                    .stroke(secili ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - KUYRUK (bot yok: gerçek sayı, gerçek bekleme)
+
+private struct SKArenaKuyrukKarti: View {
+    let vm: SKArenaViewModel
+
+    var body: some View {
+        SKYuzeyKarti(baslik: SKArenaMetin.t("arena.queue.title"), bilgi: "arena.duel",
+                     rozet: SKRozet(metin: SKArenaMetin.t("arena.queue.badge"), renk: .rdlVurgu, nokta: true)) {
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                let q = vm.kuyruk
+                let bekledi = vm.beklenen(ctx.date)
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    Text(verbatim: SKArenaMetin.f("arena.queue.line", q?.market ?? vm.piyasa, (q?.durationS ?? vm.sureS) / 60))
+                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+                    HStack(alignment: .top, spacing: normalizeWidth(8)) {
+                        sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(bekledi)))
+                        sutun(SKArenaMetin.t("arena.queue.window"),
+                              q?.windowElo.map { "±" + SKArenaBicim.tam($0) } ?? "—")
+                        sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0) } ?? "—")
+                    }
+                    if let son = SKM3Istemci.an(q?.expiresAt) {
+                        Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.sure(son.timeIntervalSince(ctx.date))))
+                            .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    }
+                    Text(SKArenaMetin.t("arena.queue.honest"))
+                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    SKAksiyonTusu(etiket: SKArenaMetin.t("arena.queue.leave"), renk: .rdlSoluk,
+                                  boy: .esnek(asgariYukseklik: 44), acik: !vm.mesgul) { vm.kuyruktanCik() }
+                    if let u = vm.uyari {
+                        SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                    }
+                }
+            }
+        }
+    }
+
+    private func sutun(_ etiket: String, _ deger: String) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+            Text(verbatim: etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+            Text(verbatim: deger).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - DÜELLO
+
+private struct SKArenaDuelloKarti: View {
+    let vm: SKArenaViewModel
+
+    var body: some View {
+        if let d = vm.duello {
+            SKTerminalBeslemeOkuyucu(sembol: d.market) { durum, tik, _ in
+                let simdi = Date()
+                let fiyat = durum == .canli ? tik?.price : nil
+                let kalan = max(0, (vm.bitis ?? simdi).timeIntervalSince(simdi))
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    ust(d, durum: durum, fiyat: fiyat, kalan: kalan, simdi: simdi)
+                    cubuklar(d)
+                    SKFiyatGrafigi(sembol: d.market, cizgiler: cizgiler(d))
+                        .overlay(alignment: .top) { afis }
+                        .animation(RDLMotion.honest(RDLMotion.state), value: vm.afis)
+                    SKArenaTuslari(taraf: d.you.position?.side,
+                                   acik: durum == .canli && !vm.mesgul && !vm.girisSuruyor && kalan > 0) { vm.eylem($0) }
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { vm.eylemAlani = $0 }
+                    Text(verbatim: SKArenaPozisyonMetni.metin(d.you.position, nakit: d.you.cashUsd))
+                        .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    durumSatiri(d)
+                }
+                .overlay { if vm.girisSuruyor { SKArenaVsPerdesi(d: d) } }
+            }
+            .padding(RDLOlcu.kartIcBosluk)
+            .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+            .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlVurgu.opacity(0.5), lineWidth: 1))
+        }
+    }
+
+    private func ust(_ d: SKArenaDuelloDTO, durum: SKBeslemeDurumu, fiyat: Double?, kalan: TimeInterval, simdi: Date) -> some View {
+        HStack(spacing: normalizeWidth(12)) {
+            SKArenaHalka(kalan: kalan, toplam: Double(d.durationS))
+                .onChange(of: Int(kalan.rounded(.up))) { _, sn in vm.saniye(sn) }
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                HStack(spacing: normalizeWidth(6)) {
+                    Text(SKArenaMetin.f("arena.duel.live", d.durationS / 60, d.market))
+                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    SKCanliRozeti(durum: durum)
+                }
+                Text(verbatim: fiyat.map(SKSanalDolar.fiyat) ?? "…")
+                    .rdlYazi(.ekranDegeri).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: normalizeHeight(2)) {
+                Button { vm.pesEt() } label: {
+                    Text(verbatim: pesMetni(simdi))
+                        .rdlYazi(.satirMetni)
+                        .underline()
+                        .foregroundStyle(vm.pesKurulu(simdi) || vm.pesHatasi != nil ? Color.rdlZarar : Color.rdlSoluk)
+                        .skTekSatir()
+                }
+                .buttonStyle(.plain)
+                .disabled(vm.mesgul)
+                SKBilgiDugmesi(kimlik: "arena.duel")
+            }
+        }
+    }
+
+    private func pesMetni(_ simdi: Date) -> String {
+        if vm.pesHatasi != nil { return SKArenaMetin.t("arena.forfeit.retry") }
+        return vm.pesKurulu(simdi) ? SKArenaMetin.t("arena.forfeit.armed") : SKArenaMetin.t("arena.forfeit")
+    }
+
+    private func cubuklar(_ d: SKArenaDuelloDTO) -> some View {
+        let sen = d.you.pnlPct
+        let o = d.them.pnlPct
+        let olcek = max(0.5, abs(sen ?? 0), abs(o ?? 0))
+        let bant = SKArenaSabitleri.beraberlikBandiYuzde
+        return VStack(spacing: normalizeHeight(8)) {
+            SKArenaPnlCubugu(etiket: SKArenaMetin.f("arena.you", d.you.handle, SKArenaBicim.tam(d.you.elo)),
+                             yuzde: sen, olcek: olcek, sen: true,
+                             onde: (sen ?? 0) > (o ?? 0) + bant)
+            SKArenaPnlCubugu(etiket: SKArenaMetin.f("arena.them", d.them.handle, SKArenaBicim.tam(d.them.elo))
+                             + (d.them.hasPosition ? " · " + SKArenaMetin.t("arena.them.inPosition") : ""),
+                             yuzde: o, olcek: olcek, sen: false,
+                             onde: (o ?? 0) > (sen ?? 0) + bant)
+        }
+    }
+
+    private func cizgiler(_ d: SKArenaDuelloDTO) -> [SKFiyatCizgisi] {
+        guard let p = d.you.position else { return [] }
+        return [
+            SKFiyatCizgisi(id: "arena.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: "ENTRY"),
+            SKFiyatCizgisi(id: "arena.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: "LIQ"),
+        ]
+    }
+
+    @ViewBuilder
+    private var afis: some View {
+        if let a = vm.afis {
+            Text(verbatim: a.metin)
+                .rdlYazi(.tus)
+                .foregroundStyle(a.renk)
+                .skTekSatir()
+                .padding(.top, normalizeHeight(8))
+                .id(a.id)
+                .transition(.scale(scale: 1.25).combined(with: .opacity))
+                .allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder
+    private func durumSatiri(_ d: SKArenaDuelloDTO) -> some View {
+        if vm.kapaniyor {
+            SKYuzeyDurumu(metin: SKArenaMetin.t("arena.duel.settling"), renk: .rdlAmber)
+        } else if let h = vm.pesHatasi {
+            SKYuzeyDurumu(metin: SKArenaMetin.t(h.metinAnahtari), renk: .rdlAmber)
+        } else if !d.live {
+            SKYuzeyDurumu(metin: SKArenaMetin.f("arena.duel.offline", d.market), renk: .rdlAmber)
+        } else if let u = vm.uyari {
+            SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+        }
+    }
+}
+
+/// VS perdesi (prototip `intro`, 2,4 s): iki gerçek oyuncu, ELO'larıyla.
+private struct SKArenaVsPerdesi: View {
+    let d: SKArenaDuelloDTO
+
+    var body: some View {
+        HStack(spacing: normalizeWidth(16)) {
+            taraf(d.you.handle, elo: d.you.elo)
+            Text(verbatim: "VS").rdlYazi(.ekranDegeri).foregroundStyle(Color.rdlZarar)
+            taraf(d.them.handle, elo: d.them.elo)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.rdlKart.opacity(0.95), in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .transition(.opacity)
+    }
+
+    private func taraf(_ ad: String, elo: Int) -> some View {
+        VStack(spacing: normalizeHeight(4)) {
+            Text(verbatim: ad).rdlYazi(.kartBasligi).foregroundStyle(Color.rdlVurgu).skTekSatir()
+            Text(verbatim: SKArenaBicim.tam(elo)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - SONUÇ (sunucunun `result`ı; VOID = iade satırı)
+
+private struct SKArenaDuelloSonucKarti: View {
+    let vm: SKArenaViewModel
+    let d: SKArenaDuelloDTO
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(6)) {
+            if d.status == "VOID" {
+                Text(SKArenaMetin.t("arena.result.void.title"))
+                    .rdlYazi(.ekranDegeri).foregroundStyle(Color.rdlAmber)
+                SKYuzeyDurumu(metin: SKArenaMetin.t("arena.result.void"), renk: .rdlAmber)
+            } else if let r = d.result {
+                Text(verbatim: baslik(r))
+                    .rdlYazi(.ekranDegeri)
+                    .foregroundStyle(renk(r))
+                Text(verbatim: SKArenaMetin.f("arena.result.pct", SKArenaBicim.yuzde(d.you.pnlPct),
+                                              d.them.handle, SKArenaBicim.yuzde(d.them.pnlPct)))
+                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
+                HStack(spacing: normalizeWidth(4)) {
+                    Text(verbatim: SKArenaMetin.f("arena.result.elo", SKArenaBicim.tam(d.you.elo - r.eloDelta),
+                                                  SKArenaBicim.tam(d.you.elo), SKArenaBicim.fark(r.eloDelta)))
+                        .rdlYazi(.satirMetni).monospacedDigit()
+                        .foregroundStyle(r.eloDelta >= 0 ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
+                    SKBilgiDugmesi(kimlik: "arena.elo")
+                }
+                HStack(spacing: normalizeWidth(4)) {
+                    Text(verbatim: SKArenaMetin.f("arena.result.rewards", SKArenaBicim.gold(r.gold), SKArenaBicim.tam(r.points)))
+                        .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
+                    SKBilgiDugmesi(kimlik: "arena.rewards")
+                }
+            }
+            SKAksiyonTusu(etiket: SKArenaMetin.f("arena.rematch", vm.piyasa, vm.sureS / 60),
+                          renk: .rdlVurgu, boy: .esnek(asgariYukseklik: 44), acik: !vm.mesgul) {
+                vm.sonucuKapat()
+                vm.rakipBul()
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(RDLOlcu.kartIcBosluk)
+        .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+        .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlVurgu.opacity(0.5), lineWidth: 1))
+    }
+
+    private func baslik(_ r: SKArenaSonucDTO) -> String {
+        if r.forfeit { return SKArenaMetin.t(r.forfeitedByYou ? "arena.result.forfeit" : "arena.result.win") }
+        switch r.outcome {
+        case "win": return SKArenaMetin.t("arena.result.win")
+        case "draw": return SKArenaMetin.t("arena.result.draw")
+        default: return SKArenaMetin.t("arena.result.loss")
+        }
+    }
+
+    private func renk(_ r: SKArenaSonucDTO) -> Color {
+        switch r.outcome {
+        case "win": return .rdlVeri
+        case "draw": return .rdlAmber
+        default: return .rdlZarar
+        }
+    }
+}
+
+// MARK: - KURALLAR + GEÇMİŞ
+
+private struct SKArenaKurallarKarti: View {
+    var body: some View {
+        SKYuzeyKarti(baslik: SKArenaMetin.t("arena.rules.title"), bilgi: "arena.duel") {
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                ForEach(["arena.rules.1", "arena.rules.2", "arena.rules.3", "arena.rules.4"], id: \.self) { k in
+                    Text(verbatim: "· " + SKArenaMetin.t(k))
+                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                }
+            }
+        }
+    }
+}
+
+private struct SKArenaDuelloGecmisi: View {
+    let gecmis: [SKArenaDuelloGecmisiDTO]
+
+    var body: some View {
+        SKYuzeyKarti(baslik: SKArenaMetin.t("arena.history.duels"), bilgi: "arena.elo") {
+            if gecmis.isEmpty {
+                SKYuzeyDurumu(metin: SKArenaMetin.t("arena.history.duels.empty"))
+            } else {
+                VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                    ForEach(gecmis.prefix(6)) { g in
+                        HStack(spacing: normalizeWidth(8)) {
+                            Text(verbatim: etiket(g))
+                                .rdlYazi(.satirMetni).bold()
+                                .foregroundStyle(renk(g)).skTekSatir()
+                                .frame(width: normalizeWidth(44), alignment: .leading)
+                            Text(verbatim: "\(g.market) · \(SKArenaBicim.yuzde(g.youPct))")
+                                .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            Spacer(minLength: 0)
+                            if let r = g.result {
+                                Text(verbatim: SKArenaBicim.fark(r.eloDelta))
+                                    .rdlYazi(.satirMetni).monospacedDigit()
+                                    .foregroundStyle(r.eloDelta >= 0 ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func etiket(_ g: SKArenaDuelloGecmisiDTO) -> String {
+        guard let r = g.result else { return SKArenaMetin.t("arena.history.void") }
+        switch r.outcome {
+        case "win": return SKArenaMetin.t("arena.history.win")
+        case "draw": return SKArenaMetin.t("arena.history.draw")
+        default: return SKArenaMetin.t("arena.history.loss")
+        }
+    }
+
+    private func renk(_ g: SKArenaDuelloGecmisiDTO) -> Color {
+        switch g.result?.outcome {
+        case "win": return .rdlVeri
+        case "draw": return .rdlAmber
+        case "loss": return .rdlZarar
+        default: return .rdlSoluk
+        }
+    }
+}
