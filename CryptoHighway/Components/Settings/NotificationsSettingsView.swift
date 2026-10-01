@@ -433,11 +433,11 @@ extension NotificationsSettingsView {
     private var topicsScrollView: some View {
         ScrollView {
             VStack(spacing: 0) {
-                topicRow(title: "System", icon: "gearshape.fill", isOn: $topicSystem)
+                topicRow(title: AppLocale.t("settings.notif.topic.system"), icon: "gearshape.fill", isOn: $topicSystem)
                 divider
-                topicRow(title: "MarketPlace", icon: "bag.fill", isOn: $topicMarket)
+                topicRow(title: AppLocale.t("settings.notif.topic.marketplace"), icon: "bag.fill", isOn: $topicMarket)
                 divider
-                topicRow(title: "Trade", icon: "arrow.left.arrow.right", isOn: $topicTrade)
+                topicRow(title: AppLocale.t("settings.notif.topic.trade"), icon: "arrow.left.arrow.right", isOn: $topicTrade)
                 divider
                 // 🔴 RIZA KAPISI (§10 C·SOR). Bu satır bir TERCİH toggle'ıydı ve
                 // SESSİZCE YALAN SÖYLÜYORDU: oyuncu açıyordu, `allowedTopics`e
@@ -448,7 +448,7 @@ extension NotificationsSettingsView {
                 // oyuncu onaylarsa rıza KAYDI yazılır ve toggle ancak ondan
                 // SONRA açılır. Kapatmak reddi ANINDA işler.
                 topicRow(
-                    title: "Marketing",
+                    title: AppLocale.t("settings.notif.topic.marketing"),
                     icon: "megaphone.fill",
                     isOn: Binding(
                         get: { topicMarketing && consentVM.granted },
@@ -463,7 +463,7 @@ extension NotificationsSettingsView {
                     )
                 )
                 divider
-                topicRow(title: "Social", icon: "person.2.fill", isOn: $topicSocial)
+                topicRow(title: AppLocale.t("settings.notif.topic.social"), icon: "person.2.fill", isOn: $topicSocial)
             }
             .disabled(!isBackendPushEnabled)
             .opacity(isBackendPushEnabled ? 1.0 : 0.5)

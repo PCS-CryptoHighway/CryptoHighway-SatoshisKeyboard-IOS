@@ -122,7 +122,7 @@ struct SignIn: View {
                 router.swapToCreateAccount()
             }
             }
-            Button("OK", role: .cancel) {
+            Button(AppLocale.t("common.ok"), role: .cancel) {
                 vm.errorMessage = nil
                 signInVM.showAlert = false
             }

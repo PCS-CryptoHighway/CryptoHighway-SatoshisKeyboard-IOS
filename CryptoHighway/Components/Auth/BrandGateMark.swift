@@ -84,7 +84,7 @@ struct BrandGateMark: View {
             .frame(width: size, height: size)
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("CryptoHighway")
+        .accessibilityLabel(AppLocale.t("a11y.brand.mark"))
     }
 
     /// Merkeze göre simetrik iki yay — logonun karşılıklı yörünge dilimleri.

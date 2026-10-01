@@ -533,7 +533,7 @@ struct HeaderGoldCoin: View {
 
     var body: some View {
         HeaderCoin(
-            label: "GOLD",
+            label: AppLocale.t("currency.gold.name"),
             value: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
             valueColor: .colorPrimary2
         )
@@ -720,7 +720,7 @@ struct HeaderUPNL: View {
 
     var body: some View {
         HeaderCoin(
-            label: "uPNL",
+            label: AppLocale.t("header.coin.upnl"),
             value: realTimeVM.projectedUsd == "0"
                 ? "-" : formatToShortNumber(realTimeVM.projectedUsd),
             valueColor: pnlColor

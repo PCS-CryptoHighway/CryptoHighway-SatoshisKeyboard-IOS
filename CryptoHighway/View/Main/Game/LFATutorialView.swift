@@ -26,21 +26,21 @@ struct LFATutorialView: View {
             // lfa.tut.* lokalizasyonu (2026-08-16, derin-okuma OPEN kalemi):
             // başlıklar KANONİK AD [K] — EN literal kalır; alt yazılar [Ç].
             LFAPageEntry(
-                title: "LFA Hub",
+                title: AppLocale.t("lfa.hub.name"),
                 subtitle: AppLocale.t("lfa.tut.nav.hub.sub"),
                 icon: "flame.fill",
                 accentHex: Color.brandAmberHex,
                 push: { $0.pushStreakHub() }
             ),
             LFAPageEntry(
-                title: "LFA Equipment",
+                title: AppLocale.t("lfa.equipment.name"),
                 subtitle: AppLocale.t("lfa.tut.nav.equip.sub"),
                 icon: "scope",
                 accentHex: Color.brandCyanHex,
                 push: { $0.pushLFACoreSettings() }
             ),
             LFAPageEntry(
-                title: "LFA Laser",
+                title: AppLocale.t("lfa.laser.name"),
                 subtitle: AppLocale.t("lfa.tut.nav.laser.sub"),
                 icon: "bolt.fill",
                 accentHex: Color.brandBlueHex,
@@ -79,8 +79,8 @@ struct LFATutorialView: View {
             subtitle: AppLocale.t("lfa.tut.chain.sub"),
             items: [
                 // Ultimate/Omegatsu başlıkları [K] — kazanılmış hamle adları.
-                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: Color.brandAmberHex, title: "Ultimate", description: AppLocale.t("lfa.tut.chain.ulti.d")),
-                TutorialItem(icon: "scope", color: Color.brandPurpleHex, title: "Omegatsu", description: AppLocale.t("lfa.tut.chain.omeg.d")),
+                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: Color.brandAmberHex, title: AppLocale.t("lfa.tut.chain.ulti.t"), description: AppLocale.t("lfa.tut.chain.ulti.d")),
+                TutorialItem(icon: "scope", color: Color.brandPurpleHex, title: AppLocale.t("lfa.tut.chain.omeg.t"), description: AppLocale.t("lfa.tut.chain.omeg.d")),
                 TutorialItem(icon: "timer", color: Color.brandRedHex, title: AppLocale.t("lfa.tut.chain.timing.t"), description: AppLocale.t("lfa.tut.chain.timing.d"))
             ]
         ),
@@ -88,7 +88,7 @@ struct LFATutorialView: View {
             title: AppLocale.t("lfa.tut.moves.title"),
             subtitle: AppLocale.t("lfa.tut.moves.sub"),
             items: [
-                TutorialItem(icon: "bolt.circle.fill", color: Color.brandPurpleHex, title: "Onegetsu", description: AppLocale.t("lfa.tutorial.onegetsu.desc")),
+                TutorialItem(icon: "bolt.circle.fill", color: Color.brandPurpleHex, title: AppLocale.t("lfa.tutorial.onegetsu.title"), description: AppLocale.t("lfa.tutorial.onegetsu.desc")),
                 TutorialItem(icon: "star.fill", color: Color.brandGoldHex, title: AppLocale.t("lfa.tut.moves.drops.t"), description: AppLocale.t("lfa.tut.moves.drops.d")),
                 TutorialItem(icon: "chart.line.uptrend.xyaxis", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.moves.score.t"), description: AppLocale.t("lfa.tut.moves.score.d")),
                 // K2 L3 — ekranın en dikkat çekici sayacının el kitabındaki adı.
@@ -126,7 +126,7 @@ struct LFATutorialView: View {
             items: [
                 TutorialItem(icon: "waveform.path.ecg", color: Color.brandRedHex, title: AppLocale.t("lfa.tutorial.hurts.i1.t"), description: AppLocale.t("lfa.tutorial.hurts.i1.d")),
                 TutorialItem(icon: "eye.fill", color: Color.brandCyanHex, title: AppLocale.t("lfa.tutorial.hurts.i2.t"), description: AppLocale.t("lfa.tutorial.hurts.i2.d")),
-                TutorialItem(icon: "seal.fill", color: Color.brandAmberHex, title: AppLocale.t("lfa.tutorial.hurts.i3.t"), description: "It is going to hurt more. That is the point.")
+                TutorialItem(icon: "seal.fill", color: Color.brandAmberHex, title: AppLocale.t("lfa.tutorial.hurts.i3.t"), description: AppLocale.t("lfa.tutorial.hurts.i3.d"))
             ]
         ),
         TutorialSection(
@@ -188,7 +188,7 @@ struct LFATutorialView: View {
             VStack(spacing: 0) {
                 // Header
                 HStack {
-                    Text(AppLocale.t("How to Play"))
+                    Text(AppLocale.t("tutorials.hub.title"))
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                     Spacer()

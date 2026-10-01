@@ -78,7 +78,7 @@ struct TerminalMerchantsCard: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 0) {
-                        Text(displayAsset ?? "Select Pair")
+                        Text(displayAsset ?? AppLocale.t("terminal.selectPair"))
                             .font(.inter(normalize(13), weight: .semibold))
                             .foregroundStyle(Color.rdlMetin)
 

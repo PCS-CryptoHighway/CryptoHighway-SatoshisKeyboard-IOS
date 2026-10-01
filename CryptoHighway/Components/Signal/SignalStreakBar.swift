@@ -91,7 +91,7 @@ struct SignalStreakBar: View {
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
-            Text(s > 0 ? "day" : "ONE")
+            Text(s > 0 ? AppLocale.t("signal.streak.day") : "ONE")
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSoluk)
         }

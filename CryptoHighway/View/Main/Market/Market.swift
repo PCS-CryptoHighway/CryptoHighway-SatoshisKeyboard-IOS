@@ -596,7 +596,7 @@ extension Market {
 
         default:
             return (
-                title: "Error",
+                title: AppLocale.t("common.error"),
                 description: error.localizedMessage,
                 buttonTitle: "OK",
                 action: {

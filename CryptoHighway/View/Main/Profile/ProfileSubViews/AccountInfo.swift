@@ -478,7 +478,7 @@ struct AccountInfo: View {
                         aktifSheet = .deleteAccount
                     }
                 }
-                Button("OK", role: .cancel) {}
+                Button(AppLocale.t("common.ok"), role: .cancel) {}
             }
         } message: {
             Text(userVM.deleteAuthUserError ?? "")
@@ -580,7 +580,7 @@ struct AccountInfo: View {
                 .environmentObject(router)
         case .deleteAccount:
             DeleteItemSheet(
-                title: "Delete Account",
+                title: AppLocale.t("account.delete.title"),
                 // 5.1.1(v) — aktif abonelikler silmeyle İPTAL OLMAZ; onay
                 // metni bunu açıkça söylemek zorunda. Anahtarlar
                 // Localizable.strings'e ayrıca eklenir.

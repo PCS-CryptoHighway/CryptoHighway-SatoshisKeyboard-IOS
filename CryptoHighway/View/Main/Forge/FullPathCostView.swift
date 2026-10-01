@@ -76,7 +76,7 @@ struct FullPathCostView: View {
         ),
         PathSegment(
             id: "primal",
-            title: "PRIMAL ANCIENT",
+            title: AppLocale.t("forge.primalAncient"),
             span: "The summit",
             firstTarget: TierConstants.ancientMax,
             lastTarget: TierConstants.ancientMax,
@@ -157,7 +157,7 @@ struct FullPathCostView: View {
             }
 
             HStack(spacing: 0) {
-                costColumn(label: "GOLD", value: exactNumber(segment.goldTotal))
+                costColumn(label: AppLocale.t("currency.gold.name"), value: exactNumber(segment.goldTotal))
                 costDivider
                 costColumn(label: "P1X", value: compactNumber(segment.p1xTotal))
             }
@@ -200,7 +200,7 @@ struct FullPathCostView: View {
                 .rdlYazi(.bolum)
 
             HStack(spacing: 0) {
-                costColumn(label: "GOLD", value: exactNumber(totalGold), emphasized: true)
+                costColumn(label: AppLocale.t("currency.gold.name"), value: exactNumber(totalGold), emphasized: true)
                 costDivider
                 costColumn(label: "P1X", value: compactNumber(totalP1x), emphasized: true)
             }

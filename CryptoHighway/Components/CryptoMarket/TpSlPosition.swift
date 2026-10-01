@@ -194,7 +194,7 @@ struct TpSlPosition: View {
 
                         CustomRoundedTextField(
                             value: $takeProfit,
-                            placeholder: "Price",
+                            placeholder: AppLocale.t("tpsl.price.placeholder"),
                             isFocused: $takeProfitFocused,
                             alignment: .leading,
                             textAlignment: .leading,
@@ -219,7 +219,7 @@ struct TpSlPosition: View {
 
                         CustomRoundedTextField(
                             value: $stopLoss,
-                            placeholder: "Price",
+                            placeholder: AppLocale.t("tpsl.price.placeholder"),
                             isFocused: $stopLossFocused,
                             alignment: .leading,
                             textAlignment: .leading,

@@ -84,7 +84,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(24))
                         CustomPasswordInput(
                             password: $currentPassword,
-                            placeholder: "Current Password",
+                            placeholder: AppLocale.t("settings.password.current"),
                             leftIconName: "password"
                         )
                         .padding(.top, normalizeHeight(12))
@@ -98,7 +98,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(16))
                         CustomPasswordInput(
                             password: $newPassword,
-                            placeholder: "New Password",
+                            placeholder: AppLocale.t("settings.password.new"),
                             leftIconName: "password",
                             error: passwordMismatchError
                         )
@@ -113,7 +113,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(16))
                         CustomPasswordInput(
                             password: $confirmPassword,
-                            placeholder: "Confirm New Password",
+                            placeholder: AppLocale.t("settings.password.confirm"),
                             leftIconName: "password",
                             error: passwordMismatchError
                         )
@@ -192,7 +192,7 @@ struct UpdatePasswordView: View {
                         .padding(.vertical, normalizeHeight(16))
                 } else {
                     CustomButton(
-                        title: "Change Your Password",
+                        title: AppLocale.t("settings.password.title"),
                         bgColor: isButtonDisabled
                         ? .brand.opacity(0.1)
                         : .brandTunes500,
@@ -207,7 +207,7 @@ struct UpdatePasswordView: View {
                 }
             })
             .alert(LocalizedStringKey("settings.password.success.title"), isPresented: $showSuccessAlert) {
-                Button("OK") {
+                Button(AppLocale.t("common.ok")) {
                     router.pop()
                 }
             } message: {
@@ -227,7 +227,7 @@ struct UpdatePasswordView: View {
                     showErrorAlert = false
                     sendResetMail()
                 }
-                Button("OK", role: .cancel) {
+                Button(AppLocale.t("common.ok"), role: .cancel) {
                     currentPassword = ""
                     validate()
                 }
