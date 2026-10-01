@@ -4014,6 +4014,7 @@
 "sk.rozet.sanal" = "SANAL $";
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 DK";
 "sk.terminal.sonGorulen" = "son görülen %@ · %d sn";
+"sk.terminal.grafik.canliYok" = "ÇEVRİMDIŞI · canlı veri yok";
 "sk.terminal.sonGorulenKisa" = "son görülen · %d sn";
 "sk.terminal.baglaniyor" = "Canlı fiyata bağlanıyor · en çok 8 sn";
 "sk.terminal.kapali" = "Terminal bu sunucuda henüz açık değil.";

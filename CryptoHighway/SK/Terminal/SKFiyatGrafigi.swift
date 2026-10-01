@@ -14,12 +14,25 @@
 //  I-c: açık pozisyonun ENTRY/LIQ/TRAIL'i.
 //
 //  ═══ UYKU (not §6) ═══════════════════════════════════════════════════════
-//  Sekme dışında (`onDisappear`) tik beslemesi kesilir; geri gelince
-//  (`onAppear`) geçmiş yeniden çekilir — WKWebView boşa çizmez.
+//  Sekme dışında (`onDisappear`) ya da uygulama arkadayken tik beslemesi ve
+//  istek kesilir; geri gelince geçmiş yeniden çekilir — WKWebView boşa çizmez.
+//
+//  ═══ İSTEK SELİ (2026-10-02, IOS-STATS-SEKIL yan bulgusu) ═══════════════════
+//  Binance kapalıyken bu grafik `GET /market/chart`ı saniyede ~60 kez çağırdı
+//  (ağ kalkanı 20 sn'de doldu, her uç 429). Kök: gövdede kurulan
+//  `.onReceive(statePublisher…)` her çizimde yeniden abone olur; `CurrentValueSubject`
+//  `.connected`ı her abonelikte TEKRAR verir; işleyici görev kimliğini artırırdı →
+//  istek + yeniden çizim + yeniden abonelik … boş yanıt sürdükçe. Şimdi: yalnız
+//  GERÇEK geçiş (önceki hâl ≠ `.connected`) uyandırır; yükleme tek döngüden geçer
+//  (`IstekGeriCekilme.kos` — WS sayıları: 1 s ×2, tavan 30 s, eşit sarsıntı; 429 →
+//  tavan); görünmez / arkada → istek 0.
 //
 //  ═══ DÜRÜSTLÜK ════════════════════════════════════════════════════════════
 //  Geçmiş yoksa (sunucu/oturum yok) grafik boş kalır ve tek satır söyler;
-//  canlı tik gelmiyorsa son mum durur — uydurma nokta yok (FK6JTC1W).
+//  canlı tik gelmiyorsa son mum durur — uydurma nokta yok (FK6JTC1W). Besleme
+//  OFFLINE iken son görülen mumlar SOLUK kalır, üstünde tek satır
+//  "OFFLINE · no live data" (KARAR 24 (c): eksik olan kendi öğesine yazılır).
+//  Düşen yeniden yükleme aynı piyasanın son görülen mumlarını silmez.
 //
 
 import Combine
@@ -32,73 +45,94 @@ struct SKFiyatGrafigi: View {
 
     @State private var mumlar: [Candle] = []
     @State private var gorunur = false
+    /// Uygulama önde mi. ⚠ `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
+    /// `.background` döner (ölçüldü 2026-10-01, `SKBtcFallEkrani`) — bildirim okunur.
+    @State private var onde = UIApplication.shared.applicationState == .active
     @State private var yuklemeNotu: SKTerminalHatasi?
     @State private var yukluSembol = ""
     /// E2E 09-28 C5: ilk `GET /market/chart` düşünce (açılış yarışı: oturum/HTTP
-    /// henüz hazır değil) grafik boş kalıyor, yalnız kaydırıp geri gelince
-    /// (`onAppear`) doluyordu. Düşen yükleme görünürken geri çekilmeyle yeniden
-    /// denenir; soket bağlanınca boş grafik yeniden ister.
-    @State private var denemeSayaci = 0
-    static let yenidenDenemeSn: [Double] = [2, 4, 8, 15, 30]
+    /// henüz hazır değil) grafik boş kalıyordu. Düşen yükleme görünürken
+    /// `IstekGeriCekilme` ile yeniden denenir; soket GERÇEKTEN bağlanınca (geçiş)
+    /// boş grafik beklemeden yeniden ister.
+    @State private var uyandirma = 0
+    /// Son görülen soket hâli. `statePublisher` bir `CurrentValueSubject`tir ve gövde
+    /// her çizimde yeniden abone olur: aynı `.connected` her seferinde TEKRAR gelir.
+    /// Geçiş yalnız bu değerle ayırt edilir (tekrar → yazım yok → çizim yok).
+    @State private var sonSoket: RealTimeService.State = RealTimeCenter.shared.service.statePublisher.value
 
     /// Canlı tikin grafiğe iniş kadansı (not §6: ≤ 4 Hz).
     static let tikAraligi: TimeInterval = 0.25
 
+    /// İstek atılabilir mi: ekranda + uygulama önde.
+    private var etkin: Bool { gorunur && onde }
+
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            TradingChart(candles: mumlar, symbol: sembol, interval: "1m",
-                         tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)
-                .frame(height: normalize(240))
-            if mumlar.isEmpty, let n = yuklemeNotu {
-                SKYuzeyDurumu(metin: AppLocale.t(n.metinAnahtari))
-                    .padding(normalize(8))
+        TradingChart(candles: mumlar, symbol: sembol, interval: "1m",
+                     tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)
+            .frame(height: normalize(240))
+            .overlay(alignment: .bottomLeading) {
+                SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu)
             }
-        }
-        .onAppear { gorunur = true }
-        .onDisappear { gorunur = false }
-        .task(id: "\(sembol)|\(gorunur)|\(denemeSayaci)") {
-            guard gorunur else { return }
-            await yukle()
-            // C5: düştüyse bekleyip yeniden dene (görünürken; task id değişince eskisi düşer).
-            guard mumlar.isEmpty, yuklemeNotu != nil, yuklemeNotu != .hesapGerekli else { return }
-            let bekle = Self.yenidenDenemeSn[min(denemeSayaci, Self.yenidenDenemeSn.count - 1)]
-            try? await Task.sleep(for: .seconds(bekle))
-            guard !Task.isCancelled, gorunur else { return }
-            denemeSayaci += 1
-        }
-        .onReceive(RealTimeCenter.shared.service.statePublisher
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)) { s in
-            // C5: sunucu döndü — boş grafik hemen yeniden ister (geri çekilmeyi beklemez).
-            if s == .connected, gorunur, mumlar.isEmpty { denemeSayaci += 1 }
-        }
-        .onReceive(RealTimeCenter.shared.service.marketPriceUpdates
-            .throttle(for: .seconds(Self.tikAraligi), scheduler: DispatchQueue.main, latest: true)) { fiyatlar in
-            guard gorunur, yukluSembol == sembol else { return }
-            guard let f = fiyatlar.first(where: { SKTerminalBeslemeSaati.temizle($0.key) == sembol })?.value, f > 0 else { return }
-            sonMumuGuncelle(f)
-        }
+            .onAppear { gorunur = true }
+            .onDisappear { gorunur = false }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                onde = false
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                onde = true
+            }
+            .task(id: "\(sembol)|\(etkin)|\(uyandirma)") {
+                guard etkin else { return }
+                await IstekGeriCekilme.kos(
+                    etkin: { etkin },
+                    getir: { await yukle() },
+                    uyu: { try await Task.sleep(for: .seconds($0)) })
+            }
+            .onReceive(RealTimeCenter.shared.service.statePublisher
+                .removeDuplicates()
+                .receive(on: DispatchQueue.main)) { s in
+                // Yeniden abonelikteki tekrar (s == sonSoket) hiçbir şey yazmaz.
+                guard s != sonSoket else { return }
+                let baglandi = s == .connected
+                sonSoket = s
+                // C5: sunucu döndü — boş grafik hemen yeniden ister (geri çekilmeyi beklemez).
+                if baglandi, etkin, mumlar.isEmpty, yuklemeNotu != .hesapGerekli { uyandirma += 1 }
+            }
+            .onReceive(RealTimeCenter.shared.service.marketPriceUpdates
+                .throttle(for: .seconds(Self.tikAraligi), scheduler: DispatchQueue.main, latest: true)) { fiyatlar in
+                guard gorunur, yukluSembol == sembol else { return }
+                guard let f = fiyatlar.first(where: { SKTerminalBeslemeSaati.temizle($0.key) == sembol })?.value, f > 0 else { return }
+                sonMumuGuncelle(f)
+            }
     }
 
-    private func yukle() async {
+    /// Tek istek; sonucu döngünün diliyle döner (`IstekGeriCekilme.Sonuc`).
+    private func yukle() async -> IstekGeriCekilme.Sonuc {
         guard Auth.auth().currentUser != nil, APIConfig.adres != nil else {
             yuklemeNotu = .hesapGerekli
-            return
+            return .kalici
         }
         do {
             let token = try await ilkDeger(FirebaseAuthService.shared.getTokenAsync())
             let yanit = try await ilkDeger(MarketService.shared.getChart(symbol: sembol, interval: "1m", bearerToken: token))
-            mumlar = yanit.data.compactMap { nokta in
+            let yeni: [Candle] = yanit.data.compactMap { nokta in
                 guard nokta.count >= 2 else { return nil }
                 let ts = nokta[0] / 1000.0, fiyat = nokta[1]
                 return Candle(openTime: ts, open: fiyat, high: fiyat, low: fiyat, close: fiyat,
                               volume: 0, quoteVolume: 0, closeTime: ts, takerBuyQuoteVolume: 0)
             }
+            // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
+            if !yeni.isEmpty || yukluSembol != sembol { mumlar = yeni }
             yukluSembol = sembol
-            yuklemeNotu = mumlar.isEmpty ? .kaynakYok : nil
+            yuklemeNotu = yeni.isEmpty ? .kaynakYok : nil
+            return yeni.isEmpty ? .bos : .dolu
         } catch {
-            mumlar = []
-            yuklemeNotu = SKTerminalHatasi.sinifla(error)
+            // Başka piyasanın mumu bu başlığın altında kalmaz.
+            if yukluSembol != sembol { mumlar = [] }
+            let not = SKTerminalHatasi.sinifla(error)
+            yuklemeNotu = not
+            if let api = error as? APIError, case .server(let status, _) = api, status == 429 { return .sinirli }
+            return not == .hesapGerekli ? .kalici : .hata
         }
     }
 
@@ -120,5 +154,43 @@ struct SKFiyatGrafigi: View {
     private func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
         throw URLError(.cannotParseResponse)
+    }
+}
+
+// MARK: - Canlılık katmanı (yaprak)
+
+/// Grafiğin dürüstlük katmanı. Saniyelik besleme okuması yalnız bu yaprakta
+/// (kök yaprak kuralı: `TradingChart` 1 s'lik `TimelineView`e girmez).
+/// · OFFLINE + son görülen mum var → mumlar SOLUK (zemin örtüsü) + tek satır
+/// · OFFLINE + mum yok → tek satır
+/// · hesap yok → hesap satırı · bağlıyken boş → yükleme notu (ör. "No live source yet.")
+private struct SKGrafikCanlilikKatmani: View {
+    let sembol: String
+    let mumVar: Bool
+    let not: SKTerminalHatasi?
+
+    /// Son görülen veri bu kadar görünür kalır (OFFLINE emsali `SKUyanisRoot` 0.6).
+    static let solukGorunurluk = 0.6
+
+    var body: some View {
+        SKTerminalBeslemeOkuyucu(sembol: sembol) { durum, _, _ in
+            ZStack(alignment: .bottomLeading) {
+                if durum == .cevrimdisi, mumVar, not != .hesapGerekli {
+                    Color.rdlZemin.opacity(1 - Self.solukGorunurluk)
+                }
+                if let satir = satir(durum) {
+                    SKYuzeyDurumu(metin: satir)
+                        .padding(normalize(8))
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func satir(_ durum: SKBeslemeDurumu) -> String? {
+        if not == .hesapGerekli { return AppLocale.t(SKTerminalHatasi.hesapGerekli.metinAnahtari) }
+        if durum == .cevrimdisi { return AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data") }
+        if !mumVar, let not { return AppLocale.t(not.metinAnahtari) }
+        return nil
     }
 }
