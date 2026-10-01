@@ -1,9 +1,10 @@
 //
 //  SKArenaDuelKoku.swift
-//  CryptoHighway · Satoshi's Keyboard · M4 · PVP kökü (I5-0)
+//  CryptoHighway · Satoshi's Keyboard · M4 · PVP kökü (I5-0 iskelet → I5-d ekran)
 //
-//  Bugün boş kök (Terminal › Ranked rayı; Arena düellosu): başlık + ⓘ + dürüst OFFLINE
-//  (`SKM3KokIskeleti` — M3'ün boş kök iskeleti, ikinci iskelet doğmadı).
+//  Terminal › Ranked rayının PVP çipi DÜNYA İÇİNDE açılır (`SKRayKoku`). Kök
+//  yalnız ekranı koyar: düello `SKArenaDuelEkrani` (hazırlık · kuyruk · düello ·
+//  sonuç); servis yoksa ekran dürüst OFFLINE satırını yazar.
 //
 
 import SwiftUI
@@ -11,8 +12,7 @@ import SwiftUI
 struct SKArenaDuelKoku: View {
     var body: some View {
         ScrollView {
-            SKM3KokIskeleti(dilAnahtari: "sk.cip.pvp", baslik: "PVP",
-                            bilgi: "arena.duel")
+            SKArenaDuelEkrani()
         }
         .skM3KokZemini()
     }

@@ -1,9 +1,10 @@
 //
 //  SKArenaRoyaleKoku.swift
-//  CryptoHighway · Satoshi's Keyboard · M4 · PVP ROYALE kökü (I5-0)
+//  CryptoHighway · Satoshi's Keyboard · M4 · PVP ROYALE kökü (I5-0 iskelet → I5-d ekran)
 //
-//  Bugün boş kök (çekmece satırı; Arena royale): başlık + ⓘ + dürüst OFFLINE
-//  (`SKM3KokIskeleti` — M3'ün boş kök iskeleti, ikinci iskelet doğmadı).
+//  Çekmecenin PVP ROYALE satırı. Kök yalnız ekranı koyar: royale
+//  `SKArenaRoyaleEkrani` (lobi · canlı · sonuç · iptal); servis yoksa ekran
+//  dürüst OFFLINE satırını yazar.
 //
 
 import SwiftUI
@@ -11,8 +12,7 @@ import SwiftUI
 struct SKArenaRoyaleKoku: View {
     var body: some View {
         ScrollView {
-            SKM3KokIskeleti(dilAnahtari: "sk.cekmece.pvp.royale", baslik: "PVP ROYALE",
-                            bilgi: "arena.royale")
+            SKArenaRoyaleEkrani()
         }
         .skM3KokZemini()
     }
