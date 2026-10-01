@@ -533,7 +533,9 @@ struct HeaderGoldCoin: View {
 
     var body: some View {
         HeaderCoin(
-            label: AppLocale.t("currency.gold.name"),
+            // i18n:[K] — GOLD kanonik para adıdır (TR'de de GOLD). Literal KALIR:
+            // `para_ayrimi_guard` etiket↔kaynak bağını derleme anında literalden okur.
+            label: "GOLD",
             value: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
             valueColor: .colorPrimary2
         )
