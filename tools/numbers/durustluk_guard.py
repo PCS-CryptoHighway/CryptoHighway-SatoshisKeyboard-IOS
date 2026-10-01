@@ -91,14 +91,14 @@ SUNUCU_DOSYALARI = {
 }
 
 
-# `SK_SUNUCU_WORKTREE` KARDEŞ KLASÖR ADIDIR (`tools/ortak/sunucu_koprusu.sh --yol`).
+# Sunucu kökü tek kapıdan (`tools/ortak/sunucu_kok.py`, iOS-KOPRU-18): SK_SUNUCU_WORKTREE
+# ya da CHW_SERVER verilmişse o kök (ikisi çelişirse çıkış 2), yoksa ev varsayılanı.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+
 def _sunucu() -> Path:
-    kopru = Path(__file__).resolve().parents[1] / "ortak" / "sunucu_koprusu.sh"
-    if kopru.is_file():
-        r = subprocess.run(["bash", str(kopru), "--yol"], capture_output=True, text=True)
-        if r.returncode == 0 and r.stdout.strip():
-            return Path(r.stdout.strip())
-    return Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
+    return ortak_kok("ev")
 
 
 def yorumsuz(t: str) -> str:
