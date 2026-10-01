@@ -4185,7 +4185,7 @@
 "sk.ajan.yardim.5paragon" = "Koşullar · Paragon'da açılır";
 "sk.ajan.yardim.6" = "Gerçek para · bu uygulamada yok (App Store kuralı); oyun sanal $ ile döner";
 "sk.ajan.tetigiBenCekmem" = "Tetiği hiç çekmem. Emri doldururum, tuş senindir: liderlik tabloları böyle insan yarışı kalır.";
-"sk.ajan.gercekTakasSoyle" = "Miktarı ve token'ları söyle, \"buy 10 H2O on Jupiter\" gibi.";
+"sk.ajan.gercekTakasSoyle" = "Miktarı ve token'ları söyle, \"buy 10 H2O on-chain\" gibi.";
 "sk.ajan.oyunMuGercekMi" = "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek takas bu uygulamanın parçası değil.";
 "sk.ajan.rehber" = "İlk adımların açılış sayfasındaki First Strike ile başlar; görevlerin oradan devam eder.";
 "sk.ajan.kapatKuruldu" = "Pozisyonundaki CLOSE tuşu kuruldu. Sonucu almak için bas. Tetiği ben çekmem.";

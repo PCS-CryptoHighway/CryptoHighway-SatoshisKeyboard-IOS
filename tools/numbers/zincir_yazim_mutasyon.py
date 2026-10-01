@@ -6,7 +6,10 @@ CHAIN ÇİFT-YAZIM — mutasyon koşusu (İÇ-B6 · indeks:2.6, 2026-09-10) · t
   MZ2 · TR `lfa.tut.mech.attempt.t` satırı silinir                        → Y2
   MZ3 · EN `streak.how.title` değerine "tap-chain" sızar                   → Y3
   MZ4 · EN `lfa.tut.mech.attempt.t` "Each chain = Attempt" (küçük c)        → Y2
+  MZ5 · TR `sk.ajan.gercekTakasSoyle` tırnak DIŞINA "on-chain" (ajan istisnası delinmez) → Y1
+  MZ6 · TR `streak.stat.longest` tırnaklı "chain" (istisna yalnız sk.ajan.*)  → Y1
   KONTROL · EN'de ilgisiz bir değer değişir                                 → YEŞİL
+  (M0 temiz ağaçta tırnaklı ajan komutu "buy 10 H2O on-chain" → YEŞİL, muaf ≥ 1)
 Yedek DİSKTE (`.orijinal`); SHA karşılaştırması. Kaynağı DEĞİŞTİRİR — nobetler.sh ile eşzamanlı koşulmaz.
 """
 import hashlib
@@ -52,6 +55,8 @@ def main():
     print("M0 (temiz)                                     exit=%d  %s" % (kod, cikti.splitlines()[0][:100]))
     if kod != 0:
         print("🔴 M0 yeşil değil"); print(cikti); return 1
+    if "muaf 0" in cikti:
+        print("🔴 M0 ajan komut alıntısını görmüyor (muaf 0) — MZ5/MZ6 vakumda"); return 1
     sonuc = []
 
     def adim(ad, imza, uygula):
@@ -73,6 +78,11 @@ def main():
         EN, '"streak.how.title" = "HOW STREAKS WORK";', '"streak.how.title" = "HOW TAP-CHAIN STREAKS WORK";'))
     adim("MZ4 · EN tanım küçük c", "Y2", lambda: degis(
         EN, '"lfa.tut.mech.attempt.t" = "Each Chain = Attempt";', '"lfa.tut.mech.attempt.t" = "Each chain = Attempt";'))
+    adim("MZ5 · TR ajan tırnak dışı 'on-chain'", "Y1", lambda: degis(
+        TR, '"sk.ajan.gercekTakasSoyle" = "Miktarı ve token\'ları söyle,',
+        '"sk.ajan.gercekTakasSoyle" = "On-chain miktarı ve token\'ları söyle,'))
+    adim("MZ6 · TR ajan dışı anahtarda tırnaklı 'chain'", "Y1", lambda: degis(
+        TR, '"streak.stat.longest" = "EN UZUN";', '"streak.stat.longest" = "EN UZUN \\"chain\\"";'))
     adim("KONTROL · ilgisiz EN değer değişir", None, lambda: degis(
         EN, '"streak.stat.longest" = "LONGEST";', '"streak.stat.longest" = "LONGEST RUN";'))
 
