@@ -934,6 +934,7 @@
 "signal.execute.failTitle" = "Signal didn't execute";
 "notif.prefs.saveFailTitle" = "Setting didn't save";
 "notif.prefs.loadFailTitle" = "Couldn't load your notification settings";
+"notif.topic.signal" = "Signal";
 "signal.history.empty" = "No signal history yet";
 "signal.history.empty.body" = "A signal you apply lands here after it closes, with the official result beside yours.";
 "signal.history.empty.cta" = "REVIEW CURRENT SIGNAL";

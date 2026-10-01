@@ -946,6 +946,7 @@
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
 "notif.prefs.loadFailTitle" = "Bildirim ayarların yüklenemedi";
+"notif.topic.signal" = "Sinyal";
 "signal.history.empty" = "Henüz sinyal geçmişin yok";
 "signal.history.empty.body" = "Uyguladığın bir sinyal, kapandıktan sonra burada görünür; resmî sonuç seninkinin yanında olur.";
 "signal.history.empty.cta" = "GÜNCEL SİNYALİ İNCELE";

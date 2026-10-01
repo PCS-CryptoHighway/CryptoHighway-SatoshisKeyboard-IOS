@@ -14,6 +14,11 @@ enum NotificationType: String, CaseIterable, Identifiable {
     case social = "SOCIAL"
     case system = "SYSTEM"
     case marketing = "MARKETING"
+    // IOS-SIGNAL (2026-10-02) — sunucunun altıncı konusu (`NotificationTopic.SIGNAL`,
+    // görev/sinyal bildirimleri). Eksikken SIGNAL satırları `?? .system`e düşüp
+    // SİSTEM ikonuyla çiziliyor, sekmesi de yoktu (KARAR-NOTU 2026-10-02 §2(b)).
+    // Başlık bir nokta-anahtardır: cümle-anahtar tabanı (C4) büyümez.
+    case signal = "SIGNAL"
     
     var id: String {
         self.rawValue
@@ -27,6 +32,7 @@ enum NotificationType: String, CaseIterable, Identifiable {
         case .social: return "Social"
         case .system: return "System"
         case .marketing: return "Marketing"
+        case .signal: return "notif.topic.signal"
         }
     }
     
@@ -38,6 +44,7 @@ enum NotificationType: String, CaseIterable, Identifiable {
             case .marketPlace: return "market-notification"
             case .system: return "system-notification"
             case .marketing: return "marketing"
+            case .signal: return "signals"
             }
         }
 }
