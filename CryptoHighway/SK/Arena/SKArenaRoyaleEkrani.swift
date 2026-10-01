@@ -95,6 +95,8 @@ private struct SKArenaLobiKarti: View {
                     }
                     Text(verbatim: SKArenaMetin.f("arena.royale.rules", SKSanalDolar.metin(vm.durum?.bankrollUsd ?? SKArenaSabitleri.bakiye)))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    Text(SKArenaMetin.t("arena.royale.rules.cancel"))
+                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -108,7 +110,7 @@ private struct SKArenaKoltukIzgarasi: View {
     let sayi: Int
     let azami: Int
 
-    private let sutunlar = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
+    private let sutunlar = Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(6)), count: 4)
 
     var body: some View {
         LazyVGrid(columns: sutunlar, spacing: normalizeHeight(6)) {
@@ -159,8 +161,7 @@ private struct SKArenaRoyaleCanliKarti: View {
                         .onChange(of: Int(kalan.rounded(.up))) { _, sn in if tehlike { vm.saniye(sn) } }
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         HStack(spacing: normalizeWidth(6)) {
-                            Text(verbatim: bitti ? SKArenaMetin.t("arena.royale.over")
-                                 : SKArenaMetin.f("arena.royale.nextOut", ayakta.count))
+                            Text(verbatim: SKArenaMetin.t(bitti ? "arena.royale.over" : "arena.royale.nextOut"))
                                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             SKBilgiDugmesi(kimlik: "arena.elimination")
                         }
@@ -176,6 +177,7 @@ private struct SKArenaRoyaleCanliKarti: View {
                     }
                 }
                 seritSatiri(enDusuk: enDusuk)
+                if let ben, let yer = ben.place { sonuc(ben: ben, yer: yer, bitti: bitti) }
                 SKFiyatGrafigi(sembol: r.market, cizgiler: cizgiler(ben?.position))
                 SKArenaTuslari(taraf: ben?.position?.side,
                                acik: durum == .canli && !vm.mesgul && !bitti && ben?.out == false) { vm.eylem($0) }
@@ -188,7 +190,6 @@ private struct SKArenaRoyaleCanliKarti: View {
                 } else if let u = vm.uyari {
                     SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
                 }
-                if let ben, let yer = ben.place { sonuc(ben: ben, yer: yer, bitti: bitti) }
                 SKArenaSiralama(r: r, enDusuk: enDusuk?.userId, parlayan: vm.parlayan)
             }
             .padding(RDLOlcu.kartIcBosluk)

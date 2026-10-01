@@ -265,6 +265,7 @@ enum SKArenaHatasi: Error, Equatable {
     case macMesgul         // 409 MATCH_BUSY — bitiş yarışı; "yeniden dene"
     case yanlisPiyasa      // 409 MATCH_MARKET
     case pozisyonAcik      // 409 POSITION_OPEN
+    case rankedKapali      // 409 RANKED_NOT_OPEN (terminal: Ranked henüz açık değil)
     case durumDegisti      // 409 POSITION_STATE_CHANGED (gözcü önce kapattı)
     case hesapGerekli      // 409 ACCOUNT_REQUIRED · 401
     case bulunamadi        // 404 DUEL_NOT_FOUND · ROYALE_NOT_FOUND · MATCH_NOT_FOUND
@@ -285,6 +286,7 @@ enum SKArenaHatasi: Error, Equatable {
         case .macMesgul: return "arena.error.matchBusy"
         case .yanlisPiyasa: return "arena.error.market"
         case .pozisyonAcik: return "arena.error.open"
+        case .rankedKapali: return "arena.error.ranked"
         case .durumDegisti: return "arena.error.changed"
         case .hesapGerekli: return "arena.error.account"
         case .bulunamadi: return "arena.error.notFound"
@@ -314,6 +316,7 @@ enum SKArenaHatasi: Error, Equatable {
         case (409, "MATCH_BUSY"): return .macMesgul
         case (409, "MATCH_MARKET"): return .yanlisPiyasa
         case (409, "POSITION_OPEN"): return .pozisyonAcik
+        case (409, "RANKED_NOT_OPEN"): return .rankedKapali
         case (409, "POSITION_STATE_CHANGED"): return .durumDegisti
         case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
         case (404, "DUEL_NOT_FOUND"), (404, "ROYALE_NOT_FOUND"), (404, "MATCH_NOT_FOUND"): return .bulunamadi

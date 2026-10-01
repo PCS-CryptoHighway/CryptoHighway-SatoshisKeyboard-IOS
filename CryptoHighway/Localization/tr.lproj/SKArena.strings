@@ -28,7 +28,7 @@
 "arena.length" = "SÜRE";
 "arena.minutes" = "%d dk";
 "arena.stake" = "Bakiyenden ayrılan";
-"arena.stake.value" = "%@, sonuçla birlikte geri döner";
+"arena.stake.value" = "%@ · sonuçla geri döner";
 "arena.battery" = "Batarya";
 "arena.battery.value" = "1 gold · H2O yok";
 "arena.find" = "RAKİP BUL · %@ · %d DK";
@@ -62,10 +62,10 @@
 "arena.result.void" = "60 s canlı fiyat yok · bankrol ve batarya iki tarafa iade edildi";
 "arena.rematch" = "RÖVANŞ · %@ · %d DK";
 "arena.rules.title" = "KURALLAR";
-"arena.rules.1" = "İki tarafa aynı piyasa ve aynı 1.000 $ bakiye.";
-"arena.rules.2" = "Her taraf kendi klavyesinin kaldıracıyla işlem yapar.";
-"arena.rules.3" = "Sürenin sonunda yüzde PnL'i yüksek olan kazanır; 0,01 puan içi berabere.";
-"arena.rules.4" = "Galibiyet 10 gold, beraberlik 5, mağlubiyet 0 · ELO beklenen sonuca göre değişir.";
+"arena.rules.1" = "İki tarafa aynı piyasa, aynı 1.000 $ bakiye.";
+"arena.rules.2" = "Her taraf kendi klavyesinin kaldıracıyla.";
+"arena.rules.3" = "Bitişte yüksek % PnL kazanır; 0,01 içi berabere.";
+"arena.rules.4" = "Kazanç 10 gold, beraberlik 5, kayıp 0 · ELO da.";
 "arena.history.duels" = "DÜELLOLARIN";
 "arena.history.duels.empty" = "Henüz düello yok.";
 "arena.history.win" = "G";
@@ -90,8 +90,9 @@
 "arena.royale.seated" = "KOLTUĞUN HAZIR";
 "arena.royale.leave" = "KALK · BATARYA İADE";
 "arena.royale.join" = "KATIL · 1 GOLD BATARYA";
-"arena.royale.rules" = "Herkese %@ ve kendi klavyesinin kaldıracı. Başlangıçta 2'den az gerçek koltuk: iptal, herkese iade.";
-"arena.royale.nextOut" = "SONRAKİ ELENME · %d AYAKTA";
+"arena.royale.rules" = "Herkese %@ ve kendi klavyesinin kaldıracı.";
+"arena.royale.rules.cancel" = "Başlangıçta 2'den az gerçek koltuk: iptal, herkese iade.";
+"arena.royale.nextOut" = "SONRAKİ ELENME";
 "arena.royale.over" = "ROYALE BİTTİ";
 "arena.royale.yourPlace" = "SIRAN";
 "arena.royale.rankOf" = "#%d / %d";
@@ -141,6 +142,7 @@
 "arena.error.over" = "Maç bitti";
 "arena.error.matchBusy" = "Sunucu maçı kapatıyor · yeniden dene";
 "arena.error.market" = "Bu maç başka bir piyasada";
+"arena.error.ranked" = "Ranked henüz açık değil";
 "arena.error.open" = "Bu maçta zaten açık pozisyon var";
 "arena.error.changed" = "Gözcü bu pozisyonu önce kapattı";
 "arena.error.account" = "Oynamadan önce hesabı oluştur";
