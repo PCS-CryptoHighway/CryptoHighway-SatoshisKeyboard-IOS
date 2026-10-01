@@ -18,6 +18,10 @@
 //
 //  ⚠ METİN EN (KARAR 24 presenter istisnası) ve `Text(verbatim:)`: dizeler
 //    `SKSunumMetni` / `SKSunumBicim` [K-BLOK]larında; `Localizable`a girmez.
+//  ⚠ KASA: `rdlYazi` büyük harfi UYGULAMA diliyle yapar; TR'de EN metin
+//    "FİRST MİNUTE" olurdu (ACTİVİTY sınıfı, `tr_buyuk_ad_guard`; kare
+//    2026-10-01'de gördü). Kasalı rollerde metin önceden yerelsiz büyütülür
+//    (`buyukHarf(.kod)`: i → I); büyük I, TR kasasında I kalır.
 //  ⚠ Bu görünüm KÖK AĞAÇTA DEĞİL, kendi penceresinde (`SKSunumPenceresi`).
 //    Sayılar 0,5 sn'de bir okunur (web `setInterval(500)`), dokunuş başına değil.
 //
@@ -61,7 +65,7 @@ struct SKSunumPaneli: View {
 
     private var baslik: some View {
         HStack {
-            Text(verbatim: SKSunumMetni.baslik)
+            Text(verbatim: SKSunumMetni.baslik.buyukHarf(.kod))
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
@@ -142,6 +146,9 @@ struct SKSunumPaneli: View {
                     SKSunumDugmesi(metin: SKSunumMetni.bilgiModu, aktif: durum.bilgiModu)
                 }
                 .buttonStyle(.plain)
+                // Kare/ölçüm sondası (`-probeAction sunum.bilgi`, yalnız DEBUG): SwiftUI'da
+                // `-probeTap` tutmuyor (`ProbeActions` başlığı); düğmenin eylemini çağırır.
+                .probeEylem("sunum.bilgi") { durum.bilgiModunuDegistir() }
             }
             if durum.cizilir(.sessiz) {
                 Button {
@@ -229,7 +236,7 @@ struct SKSunumPaneli: View {
     // MARK: Parçalar
 
     private func bolumBasligi(_ metin: String) -> some View {
-        Text(verbatim: metin)
+        Text(verbatim: metin.buyukHarf(.kod))
             .rdlYazi(.etiket)
             .foregroundStyle(Color.rdlSoluk)
             .skTekSatir()
@@ -250,7 +257,7 @@ struct SKSunumDugmesi: View {
     let aktif: Bool
 
     var body: some View {
-        Text(verbatim: metin)
+        Text(verbatim: metin.buyukHarf(.kod))
             .rdlYazi(.dugme)
             .skTekSatir()
             .foregroundStyle(aktif ? Color.rdlVurguUstu : Color.rdlVurgu)
@@ -284,6 +291,10 @@ struct SKSunumBilgiNabzi: ViewModifier {
 /// için hepsi AYNI nefesi alır. Periyot M0 `animate-pulse` (2 sn).
 private struct SKSunumBilgiNabziAcik: ViewModifier {
     @State private var anahtar = "sk.sunum.bilgi." + UUID().uuidString
+    #if DEBUG
+    @Environment(\.accessibilityReduceMotion) private var hareketAzalt
+    @Environment(\.scenePhase) private var sahne
+    #endif
 
     func body(content: Content) -> some View {
         AmbientBreath(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu) { faz in
@@ -293,5 +304,13 @@ private struct SKSunumBilgiNabziAcik: ViewModifier {
                     .scaleEffect(1 + 0.35 * faz)
                     .opacity(1 - faz))
         }
+        #if DEBUG
+        .onAppear {
+            // Kare koşusu: nabız kapısının dört şartı (AmbientBreath `gatesOpen`).
+            NSLog("[skSunum] ⓘ nabız kapısı: ambient %d · hareketAzalt %d · düşükGüç %d · sahne %@",
+                  EffectsSettings.ambientOn ? 1 : 0, hareketAzalt ? 1 : 0,
+                  ProcessInfo.processInfo.isLowPowerModeEnabled ? 1 : 0, String(describing: sahne))
+        }
+        #endif
     }
 }

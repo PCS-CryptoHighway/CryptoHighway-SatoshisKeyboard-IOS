@@ -16,6 +16,7 @@ nöbet `SK_SUNUM_KOK` ile kopyaya bakar.
   M10 S4 · oyuncu yüzeyine sunum kancası sızar (SKKokKabuk)
   M11 S5 · panel metni dil kataloğuna gider (`Text(` verbatim değil)
   M12 S6 · `SKOyunSaati` `/sk/time` yerine cihaz saatine döner
+  M13 S5b · bölüm başlığı TR kasasına düşer ("FİRST MİNUTE")
 
 Elle koşum:  python3 tools/numbers/sk_sunum_mutasyon.py
 """
@@ -40,8 +41,8 @@ MUTASYONLAR = [
      "        guard jest == nil, let w = anaPencere else { return }"),
     ("M2 panel kapısız", "SK/Sunum/SKSunumPenceresi.swift",
      "        guard SKSunumKurali.panelAcilir(SKSunumDurumu.ortak.hal, probe: SKSunumProbu.acik),\n"
-     "              panelPenceresi == nil, let ana = anaPencere",
-     "        guard panelPenceresi == nil, let ana = anaPencere"),
+     "              panelPenceresi == nil, let ana = anaPencere, let sahne = ana.windowScene else {",
+     "        guard panelPenceresi == nil, let ana = anaPencere, let sahne = ana.windowScene else {"),
     ("M3 acik:false yetki", "SK/Sunum/SKSunumKurali.swift",
      "case .cevap(let d): return d.acik ? .acik(yetki(d)) : .kapali",
      "case .cevap(let d): return .acik(yetki(d))"),
@@ -66,9 +67,12 @@ MUTASYONLAR = [
     ("M10 kanca sızdı", "SK/Kabuk/SKKokKabuk.swift",
      "import SwiftUI\n", "import SwiftUI\nprivate let skSunumSizinti = SKSunumKapisi.ortak\n"),
     ("M11 katalog metni", "SK/Sunum/SKSunumPaneli.swift",
-     "Text(verbatim: SKSunumMetni.baslik)", "Text(SKSunumMetni.baslik)"),
+     "Text(verbatim: SKSunumMetni.baslik.buyukHarf(.kod))", "Text(SKSunumMetni.baslik.buyukHarf(.kod))"),
     ("M12 saat kopuk", "SK/Sunum/SKOyunSaati.swift",
      'Endpoint(path: "/sk/time", method: .GET)', 'Endpoint(path: "/sk/bootstrap", method: .GET)'),
+    ("M13 kasa yerelli", "SK/Sunum/SKSunumPaneli.swift",
+     "        Text(verbatim: metin.buyukHarf(.kod))\n            .rdlYazi(.etiket)",
+     "        Text(verbatim: metin)\n            .rdlYazi(.etiket)"),
 ]
 
 

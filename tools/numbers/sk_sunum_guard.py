@@ -31,6 +31,10 @@ ve build yine geçer.
   S5 METİN EN, SIZMAZ — SK/Sunum'da `AppLocale.t(` yok, her `Text(`
      `verbatim:`; `SKSunumMetni` / `SKSunumBicim` SK/Sunum dışında okunmaz;
      iki metin bloğu `i18n:[K-BLOK]` mühürlü (KARAR 24 presenter istisnası).
+  S5b KASA YERELSİZ — büyük harf rolü (`.etiket` · `.dugme` · …) giyen her
+     `Text(verbatim:` metni `.buyukHarf(.kod)` ile önceden büyütülür:
+     `rdlYazi` kasayı uygulama diliyle yapar, TR'de EN "FIRST" → "FİRST"
+     (ACTİVİTY sınıfı; kare 2026-10-01'de gördü).
   S6 SAAT BAĞLI — `SKOyunSaati.swift` `"/sk/time"` ister, `SKSistemZamani()`
      kaynağını tutar ve `saat.hizala(` çağırır.
   S7 FİKSTÜR — `SKSunumKurali` + `SKGirdiGecikmesi` + `SKUyanisVuruslari` +
@@ -71,6 +75,7 @@ DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Content
 
 KANCA_TAVANI = 15
 KANCA_DOSYALARI = {"Coordinators/AppCoordinator.swift", "SK/Bilgi/SKBilgiDugmesi.swift"}
+KASALI_ROL = re.compile(r"\.rdlYazi\(\.(etiket|dugme|bolum|satir|eylem|rozet|tus|istem)\)")
 KANCA_KIMLIK = re.compile(r"\bSKSunum\w*|\bsunumVurusu\b")
 IDDIA_TABANI = 90  # ölçüldü 2026-10-01: 95 iddia; taban altına düşerse fikstür daralmıştır
 
@@ -238,6 +243,18 @@ def main() -> int:
             if not t.startswith("verbatim:", m.end()):
                 satir = t[:m.start()].count("\n") + 1
                 kirmizi.append(f"S5 ÇEVRİLEBİLİR METİN: {p.name}:{satir} `Text(` `verbatim:` değil")
+    kasali = 0
+    for p, t in sunum.items():
+        for m in re.finditer(r"\bText\(verbatim:([^\n]*)", t):
+            sonra = "\n".join(t[m.end():].split("\n")[1:4])
+            if KASALI_ROL.search(sonra):
+                kasali += 1
+                if ".buyukHarf(.kod)" not in m.group(1):
+                    satir = t[:m.start()].count("\n") + 1
+                    kirmizi.append(f"S5b KASA YERELLİ: {p.name}:{satir} kasalı rolde EN metin `.buyukHarf(.kod)` değil "
+                                   "(TR'de i → İ)")
+    if kasali < 3:
+        kirmizi.append(f"S5b VAKUM: kasalı rolde yalnız {kasali} metin — başlık/bölüm/düğme bulunamadı")
     if metin_sayisi < 5:
         kirmizi.append(f"S5 VAKUM: SK/Sunum'da yalnız {metin_sayisi} `Text(` — panel bulunamadı")
     sizan = sorted(str(p.relative_to(KAYNAK)) for p, t in tum.items()
@@ -272,7 +289,7 @@ def main() -> int:
         return 1
     print(f"✅ SK SUNUM: jest {toplam_jest} bağlama tek kapıda · kanca {kanca_toplam} satır / "
           f"{len(kanca)} dosya (tavan {KANCA_TAVANI}) · prob {prob_sayisi}× DEBUG · "
-          f"{metin_sayisi} verbatim metin · fikstür {olcum}")
+          f"{metin_sayisi} verbatim metin ({kasali} kasalı, yerelsiz) · fikstür {olcum}")
     return 0
 
 

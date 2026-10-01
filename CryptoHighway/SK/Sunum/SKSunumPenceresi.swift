@@ -62,6 +62,13 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
 
     private override init() {}
 
+    /// Kapı günlüğü (yalnız DEBUG) — kare koşusunda panelin ömrü konsoldan okunur.
+    private func gunluk(_ m: @autoclosure () -> String) {
+        #if DEBUG
+        NSLog("[skSunum] %@", m())
+        #endif
+    }
+
     /// `AppCoordinator.start()`. Ağ yok; prob (DEBUG) varsa paneli açar.
     func bagla(pencere: UIWindow?, vurusaAtla: @escaping (SKVurus) -> Void) {
         anaPencere = pencere
@@ -69,6 +76,7 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
         guard SKSunumProbu.acik else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1))
+            self.gunluk("prob: jest + panel")
             self.jestiBagla()
             self.panelAc()
         }
@@ -91,6 +99,7 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
 
     private func uygula() {
         let hal = SKSunumDurumu.ortak.hal
+        gunluk("yoklama → \(hal) · prob \(SKSunumProbu.acik)")
         if SKSunumKurali.panelAcilir(hal, probe: SKSunumProbu.acik) {
             jestiBagla()
         } else {
@@ -164,7 +173,10 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
     /// S1: panel görünümü YALNIZ burada kurulur, yalnız yetkiyle.
     func panelAc() {
         guard SKSunumKurali.panelAcilir(SKSunumDurumu.ortak.hal, probe: SKSunumProbu.acik),
-              panelPenceresi == nil, let ana = anaPencere, let sahne = ana.windowScene else { return }
+              panelPenceresi == nil, let ana = anaPencere, let sahne = ana.windowScene else {
+            gunluk("panel açılmadı: pencere \(anaPencere != nil) sahne \(anaPencere?.windowScene != nil) açık \(panelPenceresi != nil)")
+            return
+        }
         let w = UIWindow(windowScene: sahne)
         w.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.normal.rawValue + 1)
         w.frame = Self.cerceve(ekran: sahne.screen.bounds, ust: ana.safeAreaInsets.top)
@@ -176,6 +188,7 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
         w.rootViewController = host
         w.isHidden = false
         panelPenceresi = w
+        gunluk("panel açıldı \(w.frame) · sahne \(sahne.activationState.rawValue)")
         Task { @MainActor in
             await SKSunumDurumu.ortak.yenile()
             await SKOyunSaati.ortak.hizala()
@@ -183,6 +196,7 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
     }
 
     func panelKapat() {
+        if panelPenceresi != nil { gunluk("panel kapandı") }
         panelPenceresi?.isHidden = true
         panelPenceresi = nil
     }
