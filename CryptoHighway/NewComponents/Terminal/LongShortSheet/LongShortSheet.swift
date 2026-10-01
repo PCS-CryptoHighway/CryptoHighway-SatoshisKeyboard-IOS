@@ -126,8 +126,8 @@ struct LongShortSheet: View {
             HStack(spacing: normalizeWidth(6)) {
                 ForEach(
                     [
-                        (label: "Long",  sideIsShort: false),
-                        (label: "Short", sideIsShort: true)
+                        (label: AppLocale.t("market.side.long"),  sideIsShort: false),
+                        (label: AppLocale.t("market.side.short"), sideIsShort: true)
                     ],
                     id: \.label
                 ) { entry in

@@ -157,7 +157,7 @@ extension Settings {
                     SKGorunumSecici(sayfa: $gorunumSayfasi, bicim: .ayarlar)
                 }
 
-                SettingsSectionTitle(title: "General", accent: worn != nil ? Color.brandCyan : nil)
+                SettingsSectionTitle(title: AppLocale.t("settings.section.general"), accent: worn != nil ? Color.brandCyan : nil)
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
@@ -166,7 +166,7 @@ extension Settings {
                     }
                     SettingsDivider()
                     SettingsSectionRow(
-                        title: "Language",
+                        title: AppLocale.t("page.language"),
                         subtitle: currentLanguage == "tr" ? "Türkçe" : "English"
                     ) {
                         router.pushChooseLanguage()
@@ -175,7 +175,7 @@ extension Settings {
 
                 // Audio + Haptic — billionaire-app courtesy.
                 // Bound to SFXManager preferences via @AppStorage.
-                SettingsSectionTitle(title: "Feedback")
+                SettingsSectionTitle(title: AppLocale.t("settings.section.feedback"))
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
@@ -232,12 +232,12 @@ extension Settings {
 
                 // Görsel efektler + performans — profesyonel panele push (FPS limiti,
                 // render scale, FPS sayacı, preset spec dökümleri, bireysel kanallar).
-                SettingsSectionTitle(title: "Visuals")
+                SettingsSectionTitle(title: AppLocale.t("settings.section.visuals"))
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
                     SettingsSectionRow(
-                        title: "Graphics & Performance",
+                        title: AppLocale.t("settings.row.graphics"),
                         subtitle: EffectQuality(rawValue: fxQuality)?.title
                             ?? (fxQuality == EffectQuality.customRaw ? "Custom" : EffectQuality.max.title)
                     ) {
@@ -245,7 +245,7 @@ extension Settings {
                     }
                 }
 
-                SettingsSectionTitle(title: "Account & Security")
+                SettingsSectionTitle(title: AppLocale.t("settings.section.account"))
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
@@ -257,7 +257,7 @@ extension Settings {
                     // çoğunlukla Sign in with Apple ile girer.
                     if FirebaseAuthService.shared.currentUserProviderIDs
                         .contains("password") {
-                        SettingsSectionRow(title: "Change Password") {
+                        SettingsSectionRow(title: AppLocale.t("settings.row.changePassword")) {
                             router.pushUpdatePassword()
                         }
                         SettingsDivider()
@@ -268,12 +268,12 @@ extension Settings {
                     // `.onTapGesture`ıydı (`ProfileHeader.swift:23-32`); bir
                     // incelemecinin bunu bulması beklenemez. Yeni ekran/rota
                     // yok — mevcut `pushAccountInfo` kullanılıyor.
-                    SettingsSectionRow(title: "Delete Account") {
+                    SettingsSectionRow(title: AppLocale.t("account.delete.title")) {
                         router.pushAccountInfo()
                     }
                 }
 
-                SettingsSectionTitle(title: "Legal & Policies")
+                SettingsSectionTitle(title: AppLocale.t("settings.section.legal"))
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
@@ -281,20 +281,20 @@ extension Settings {
                     // also be reachable from Settings (Apple Guideline 3.2.2
                     // transparency). Re-presents the modal regardless of
                     // hasSeen flag.
-                    SettingsSectionRow(title: "Disclaimer") {
+                    SettingsSectionRow(title: AppLocale.t("settings.row.disclaimer")) {
                         disclaimerVM.presentDisclaimerAgain()
                     }
                     SettingsDivider()
-                    SettingsSectionRow(title: "Privacy Policy") {
+                    SettingsSectionRow(title: AppLocale.t("purchase.legal.privacy")) {
                         router.pushPrivacyPolicy()
                     }
                     SettingsDivider()
-                    SettingsSectionRow(title: "Terms of Use") {
+                    SettingsSectionRow(title: AppLocale.t("purchase.legal.terms")) {
                         router.pushTermsOfUse()
                     }
                 }
 
-                SettingsSectionTitle(title: "About")
+                SettingsSectionTitle(title: AppLocale.t("settings.section.about"))
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
@@ -331,7 +331,7 @@ extension Settings {
                     .buttonStyle(LFAPressStyle())
 
                     SettingsDivider()
-                    SettingsSectionRow(title: "Check for Updates") {
+                    SettingsSectionRow(title: AppLocale.t("settings.row.checkUpdates")) {
                         // 🔴 2026-09-17 — BAĞLANTI PAKET ADIYLA KURULUYORDU VE AÇMIYORDU.
                         // Eski hâl `…/app/\(bundleId)` idi ve yorumu "post-launch it
                         // deep-links into the live listing automatically" diyordu. Bu bir

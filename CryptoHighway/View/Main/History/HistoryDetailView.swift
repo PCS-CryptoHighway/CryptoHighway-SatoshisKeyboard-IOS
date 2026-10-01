@@ -124,7 +124,7 @@ struct HistoryDetailView: View {
                         valueColor: .colorPrimary1
                     )
                     DetailRow(
-                        title: "Rate",
+                        title: AppLocale.t("history.detail.rate"),
                         value:
                             "1 \(params.quoteName) = \(formattedPrice(params.price)) \(params.baseName)",
                         valueColor: Color.rdlMetin

@@ -220,9 +220,9 @@ struct Onboarding: View {
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                onboardingPoint(icon: "hand.tap.fill", color: Color.brandCyanHex, text: "Tap & swipe to build your combo")
-                onboardingPoint(icon: "bolt.trianglebadge.exclamationmark.fill", color: Color.brandAmberHex, text: "Chain into Ultimate, then Omegatsu")
-                onboardingPoint(icon: "star.fill", color: Color.brandGoldHex, text: "Complete an Omegatsu — earn rewards")
+                onboardingPoint(icon: "hand.tap.fill", color: Color.brandCyanHex, text: AppLocale.t("onboarding.point.combo.tapSwipe"))
+                onboardingPoint(icon: "bolt.trianglebadge.exclamationmark.fill", color: Color.brandAmberHex, text: AppLocale.t("onboarding.point.combo.chain"))
+                onboardingPoint(icon: "star.fill", color: Color.brandGoldHex, text: AppLocale.t("onboarding.point.combo.complete"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, normalizeWidth(24))
@@ -263,9 +263,9 @@ struct Onboarding: View {
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                onboardingPoint(icon: "calendar", color: Color.tierAncientHex, text: "Show up every day to keep the flame")
-                onboardingPoint(icon: "chart.line.uptrend.xyaxis", color: Color.brandCyanHex, text: "Streak multiplies your combo — bigger combos, richer Omegatsu drops")
-                onboardingPoint(icon: "exclamationmark.triangle.fill", color: Color.brandRedHex, text: "Miss a day — back to day one. Discipline matters.")
+                onboardingPoint(icon: "calendar", color: Color.tierAncientHex, text: AppLocale.t("onboarding.point.streak.showUp"))
+                onboardingPoint(icon: "chart.line.uptrend.xyaxis", color: Color.brandCyanHex, text: AppLocale.t("onboarding.point.streak.multiplies"))
+                onboardingPoint(icon: "exclamationmark.triangle.fill", color: Color.brandRedHex, text: AppLocale.t("onboarding.point.streak.miss"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, normalizeWidth(24))
@@ -310,8 +310,8 @@ struct Onboarding: View {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 // i18n:[K] — TIER MERDİVENİ: dördü de F3.1 [K] listesinde.
                 onboardingPoint(icon: "arrow.up.circle.fill", color: Color.tierAncientHex, text: "Standard → Paragon → Ancient → Primal Ancient")
-                onboardingPoint(icon: "checkmark.seal.fill", color: Color.brandCyanHex, text: "Always a 100% guaranteed path with max resources")
-                onboardingPoint(icon: "percent", color: Color.brandBlueHex, text: "Probability shown before you commit — no surprises")
+                onboardingPoint(icon: "checkmark.seal.fill", color: Color.brandCyanHex, text: AppLocale.t("onboarding.point.forge.guaranteed"))
+                onboardingPoint(icon: "percent", color: Color.brandBlueHex, text: AppLocale.t("onboarding.point.forge.probability"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, normalizeWidth(24))

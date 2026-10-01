@@ -243,7 +243,7 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(12))
 
                     // Equipment slotları (LFA/Terminal/Pro navigasyonu).
-                    ActivitySectionLabel(title: "EQUIPMENT")
+                    ActivitySectionLabel(title: AppLocale.t("activity.section.equipment"))
                         .padding(.top, normalizeHeight(24))
 
                     LFAEquipmentSection()
@@ -264,7 +264,7 @@ struct ActivityView: View {
                     }
 
                     // LFA KALBİNE varış çerçevesi — climax hissi (doktrin renginde).
-                    ActivitySectionLabel(title: "LASER FOCUS AGAIN")
+                    ActivitySectionLabel(title: AppLocale.t("activity.section.lfa"))
                         .padding(.top, normalizeHeight(24))
 
                     InstantComboView()

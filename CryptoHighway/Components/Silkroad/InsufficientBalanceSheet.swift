@@ -109,7 +109,7 @@ struct InsufficientBalanceSheet: View {
                             .frame(width: normalizeWidth(148), height: normalizeHeight(42))
                             .foregroundStyle(Color.rdlGirdi)
 
-                        Text(isAddFunds ? ctaTitle : "BID/ASK")
+                        Text(isAddFunds ? ctaTitle : AppLocale.t("silkroad.insufficient.bidAsk"))
                             .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
                     }

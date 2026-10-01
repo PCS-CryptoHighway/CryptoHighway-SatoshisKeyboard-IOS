@@ -180,7 +180,7 @@ struct Trade: View {
             },
             content: { item in
                 DeleteItemSheet(
-                    title: "Delete Listing?",
+                    title: AppLocale.t("market.delete.title"),
                     description:
                         "This will remove your listing from the market.\n You can’t undo this action.",
                     action: {

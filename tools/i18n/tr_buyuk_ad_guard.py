@@ -28,11 +28,27 @@ yerelde `I` kalır.
      · parametreyle taşınan etiket (`func f(label:)` içinde `Text(label)` +
      büyük harf rolü → çağrı yerindeki `label: "…"`).
   V  VAKUM — büyük harf bağlamı ≥ 500 · çözülen anahtar ≥ 400 · sayfa
-     başlığı kaynağı ≥ 40 · parametre yolu ≥ 1 (dedektör körleşirse düşer).
+     başlığı kaynağı ≥ 40 · parametre yolu ≥ 80 · kapsayıcı ≥ 4 · bileşen
+     biçimi ≥ 12 (dedektör körleşirse düşer).
+
+  K3 KAPSAYICI (sk-dil-3) — rol bir `{…}` bloğuna bağlıysa
+     (`HStack { … }.rdlYazi(.satir)`, `.overlay {…}` atlanarak) `.textCase`
+     ORTAMDIR: bloğun içindeki her literal/anahtar yargılanır.
+  K4 ORTAK BİLEŞEN (sk-dil-3) — parametre yolu bileşenin parametreyi çizdiği
+     her biçimi tanır: `Text(p)` · `Text(verbatim: p)` ·
+     `Text(LocalizedStringKey(p))` · `Text(AppLocale.t(p))`; rol bir ifadeyle
+     gelebilir (`.rdlYazi(buyuk ? .kartBasligi : .rozet)`,
+     `.appBuyukHarf(.uppercase)`). Çağrı yerinde YALNIZ o parametrenin değeri
+     okunur (satırın kalanı başka parametredir).
+     Ölçüm (taban `4e6228de` üstünde): eski nöbet 0, genişletilmiş nöbet 3 —
+     `SettingsSectionTitle(title: "Visuals" | "Account & Security" |
+     "Legal & Policies")`; üçü de nokta-anahtara bağlandı.
 
 ═══ KÖR NOKTA — YAZILI ═══════════════════════════════════════════════════
-  · Büyük harf rolünü bir KAPSAYICIYA (`HStack{…}.rdlYazi(.satir)`) koyan
-    yer: geriye tarama en yakın `Text(`te durur, kardeşleri görmez.
+  · Kapsayıcı tespiti satır tabanlıdır: alıcı `}` ile bitmeli; tek satırda
+    `VStack { Text(a) }.rdlYazi(.satir)` biçimi de tutulur, ama rolü bir
+    değişkende saklayıp (`let stil = …; x.rdlYazi(stil)`) uygulayan yer
+    görülmez (ölçüldü 10-01: 0 yer).
   · Dinamik anahtar (`kok + ".title"`) çözülmez (ölçüldü 09-30: KeyNetwork ·
     RecordHall `.title` değerlerinin hepsi Türkçe büyük harf).
   · Sunucudan gelen metin (model üyesi) — `strings_doctor` C14'ün alanı.
@@ -49,11 +65,26 @@ KAYNAK = KOK / "CryptoHighway"
 
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 BUYUK = re.compile(r"\.rdlYazi\(\.(?:bolum|satir|eylem|etiket|rozet|dugme|tus|istem)\)"
-                   r"|\.appBuyukHarf\(\s*\)|buyukHarf\(\.dil\)")
+                   r"|\.appBuyukHarf\(\s*\)|buyukHarf\(\.dil\)"
+                   # sk-dil-3 — ROL BİR İFADEYLE GELİR: `.rdlYazi(buyuk ? .kartBasligi : .rozet)`
+                   # dallardan biri kasalıysa bağlamdır; `.appBuyukHarf(.uppercase)` açık argümanla.
+                   r"|\.rdlYazi\([^)\n]*\?[^)\n]*\.(?:bolum|satir|eylem|etiket|rozet|dugme|tus|istem)\b"
+                   r"|\.appBuyukHarf\([^)\n]*\.uppercase")
+# Parametre yolu: büyük harf rolü altındaki `Text(p)` · `Text(verbatim: p)` ·
+# `Text(LocalizedStringKey(p))` · `Text(AppLocale.t(p))` — ortak bileşenin
+# kendi parametresini çizdiği her biçim (sk-dil-3: `SettingsSectionTitle`
+# `Text(LocalizedStringKey(title)).appBuyukHarf()` ilk biçimle görünmüyordu).
+TEXT_PARAM = re.compile(r"\bText\(\s*(?:verbatim:\s*)?(?:LocalizedStringKey\(\s*|AppLocale\.t\(\s*)?"
+                        r"([a-z][A-Za-z0-9_]*)\s*\)")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 NOKTA = re.compile(r"[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+")
 KELIME = re.compile(r"[A-Za-z]+")
 GERI = 16   # büyük harf modifier'ından geriye bakılan satır
+# sk-dil-3 ölçümü (2026-10-01): 7 kapsayıcı bağlam (bağımsız sayımla aynı) ·
+# 160 parametre yolu · 27 bileşen biçimi (LSK/AppLocale/verbatim). Eşik ≈ yarısı.
+KAPSAYICI_ESIK = 4
+PARAMETRE_ESIK = 80
+BILESEN_BICIMI_ESIK = 12
 
 # TR'de de sözcük olan ASCII kelimeler: TR yereliyle büyütülmesi DOĞRUDUR.
 ISTISNA_KELIME = {
@@ -103,11 +134,88 @@ def literaller(kod: str):
         yield m.group(1)
 
 
+def arguman_degeri(kalan: str) -> str:
+    """`par: <değer>, öteki: …)` → `<değer>` (dize ve iç parantez dengeli)."""
+    derin, tirnak, j = 0, False, 0
+    while j < len(kalan):
+        ch = kalan[j]
+        if tirnak:
+            if ch == "\\":
+                j += 2
+                continue
+            if ch == '"':
+                tirnak = False
+        elif ch == '"':
+            tirnak = True
+        elif ch in "([{":
+            derin += 1
+        elif ch in ")]}":
+            if derin == 0:
+                return kalan[:j]
+            derin -= 1
+        elif ch == "," and derin == 0:
+            return kalan[:j]
+        j += 1
+    return kalan
+
+
+def kapsayici_blok(satirlar, i, sutun):
+    """Büyük harf niteleyicisi bir `{…}` bloğuna mı bağlı? → (ilk, son) | None.
+
+    Niteleyici zincirini geriye yürür (`.` ile başlayan satırlar; içinde
+    blok açan niteleyici — `.overlay { … }` — bütünüyle atlanır), alıcının
+    son satırına varır. Alıcı `}` ile bitiyorsa parantez dengesiyle bloğun
+    açılışı bulunur. Dize içi parantez sayılmaz.
+    """
+    def kod(j):
+        return re.sub(r'"(?:[^"\\]|\\.)*"', '""', satirlar[j].split("//")[0])
+
+    def acilis(son):
+        derin = 0
+        for j in range(son, max(-1, son - 400), -1):
+            t = kod(j) if j != son else kod(j)
+            for ch in reversed(t):
+                if ch == "}":
+                    derin += 1
+                elif ch == "{":
+                    derin -= 1
+                    if derin == 0:
+                        return j
+        return None
+
+    on = kod(i)[:sutun].rstrip()
+    if on.lstrip() and not on.lstrip().startswith("."):
+        alici, j = on, i
+    else:
+        j = i - 1
+        while j >= 0:
+            t = kod(j).strip()
+            if not t:
+                j -= 1
+                continue
+            if t.startswith("."):
+                j -= 1
+                continue
+            if t.startswith("}"):
+                a = acilis(j)
+                if a is not None and kod(a).strip().startswith("."):
+                    j = a - 1          # niteleyici bloğu (`.overlay {`) — alıcı yukarıda
+                    continue
+            break
+        if j < 0:
+            return None
+        alici = kod(j).rstrip()
+    if not alici.endswith("}"):
+        return None
+    a = acilis(j)
+    return (a, j) if a is not None and a < j else None
+
+
 def main() -> int:
     en, tr = tablolar()
     dosyalar = sorted(KAYNAK.rglob("*.swift"))
     kirmizi: dict = {}
-    baglam = cozulen = sayfa = 0
+    baglam = cozulen = sayfa = kapsayici = 0
     parametreler = []   # (fonksiyon/yapı adı, parametre)
 
     def yargila(lit, yer, yol):
@@ -125,6 +233,18 @@ def main() -> int:
         if w:
             kirmizi[(yer, lit)] = f"K2 · {yer} [{yol}] \"{lit[:60]}\"  ← {' '.join(w)}"
 
+    bilesen_bicimi = set()   # Text(LSK(p)) · Text(AppLocale.t(p)) · Text(verbatim: p)
+
+    def parametre_kaydet(satirlar, j, kod):
+        for m in TEXT_PARAM.finditer(kod):
+            for k in range(j, -1, -1):
+                fm = re.search(r"\bfunc\s+([A-Za-z0-9_]+)\s*\(|\bstruct\s+([A-Za-z0-9_]+)", satirlar[k])
+                if fm:
+                    parametreler.append((fm.group(1) or fm.group(2), m.group(1)))
+                    if re.search(r"LocalizedStringKey\(|AppLocale\.t\(|verbatim:", m.group(0)):
+                        bilesen_bicimi.add((fm.group(1) or fm.group(2), m.group(1)))
+                    break
+
     for p in dosyalar:
         rel = p.relative_to(KOK)
         satirlar = p.read_text(encoding="utf-8").split("\n")
@@ -132,17 +252,24 @@ def main() -> int:
             if s.lstrip().startswith("//") or not BUYUK.search(s):
                 continue
             baglam += 1
+            # ── KAPSAYICI (sk-dil-3) — kural bir `{…}` bloğuna bağlıysa
+            #    (`HStack { Text(a); Text(b) }.rdlYazi(.satir)`) `.textCase`
+            #    ORTAMDIR: bloğun İÇİNDEKİ her Text büyür. Eski tarama en yakın
+            #    `Text(`te duruyor, kardeşleri görmüyordu.
+            blok = kapsayici_blok(satirlar, i, BUYUK.search(s).start())
+            if blok:
+                kapsayici += 1
+                for j in range(blok[0], blok[1] + 1):
+                    kod = satirlar[j].split("//")[0]
+                    for lit in literaller(kod):
+                        yargila(lit, f"{rel}:{j + 1}", "kapsayıcı")
+                    parametre_kaydet(satirlar, j, kod)
+                continue
             for j in range(i, max(-1, i - GERI), -1):
                 kod = satirlar[j].split("//")[0]
                 for lit in literaller(kod):
                     yargila(lit, f"{rel}:{j + 1}", "rol")
-                m = re.search(r"\bText\(\s*([a-z][A-Za-z0-9_]*)\s*\)", kod)
-                if m:
-                    for k in range(j, -1, -1):
-                        fm = re.search(r"\bfunc\s+([A-Za-z0-9_]+)\s*\(|\bstruct\s+([A-Za-z0-9_]+)", satirlar[k])
-                        if fm:
-                            parametreler.append((fm.group(1) or fm.group(2), m.group(1)))
-                            break
+                parametre_kaydet(satirlar, j, kod)
                 if re.search(r"\bText\(|Label\(|Button\(", kod):
                     break
 
@@ -164,7 +291,10 @@ def main() -> int:
                     pm = re.search(r"\b" + par + r":\s*(.*)", kod)
                     if pm:
                         parametre_yolu += 1
-                        for lit in literaller(pm.group(1)):
+                        # Yalnız O parametrenin değeri (ilk üst-düzey `,`/`)`a kadar):
+                        # satırın kalanı (`a11y: "…"`) başka parametredir — ölçüldü
+                        # sk-dil-3, `zoneButton(sub:)` satırındaki a11y anahtarı sızıyordu.
+                        for lit in literaller(arguman_degeri(pm.group(1))):
                             yargila(lit, f"{rel}:{i + 1}", f"{ad}({par}:)")
 
     vakum = []
@@ -174,8 +304,13 @@ def main() -> int:
         vakum.append(f"çözülen anahtar {cozulen} (≥ 400)")
     if sayfa < 40:
         vakum.append(f"sayfa başlığı kaynağı {sayfa} (≥ 40)")
-    if parametre_yolu < 1:
-        vakum.append(f"parametre yolu {parametre_yolu} (≥ 1)")
+    if parametre_yolu < PARAMETRE_ESIK:
+        vakum.append(f"parametre yolu {parametre_yolu} (≥ {PARAMETRE_ESIK})")
+    if len(bilesen_bicimi) < BILESEN_BICIMI_ESIK:
+        vakum.append(f"bileşen biçimi {len(bilesen_bicimi)} (≥ {BILESEN_BICIMI_ESIK}) — "
+                     "`Text(LocalizedStringKey(p))` yolu körleşti")
+    if kapsayici < KAPSAYICI_ESIK:
+        vakum.append(f"kapsayıcı bağlam {kapsayici} (≥ {KAPSAYICI_ESIK})")
     if vakum:
         print("🔴 VAKUM: " + " · ".join(vakum) + " — dedektör kör")
         return 1
@@ -187,7 +322,8 @@ def main() -> int:
               f"büyütülüyor (i → İ). TR karşılığını yaz ya da adı BÜYÜK harfle sakla.")
         return 1
     print(f"✅ TR BÜYÜK AD TEMİZ — {baglam} büyük harf bağlamı · {cozulen} çözülen anahtar · "
-          f"{sayfa} sayfa başlığı · {parametre_yolu} parametre yolu · "
+          f"{sayfa} sayfa başlığı · {parametre_yolu} parametre yolu · {kapsayici} kapsayıcı · "
+          f"{len(bilesen_bicimi)} bileşen biçimi · "
           f"{len(ISTISNA_KELIME)} gerekçeli istisna kelime")
     return 0
 

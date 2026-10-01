@@ -54,13 +54,13 @@ struct PnlAnalysisView: View {
                         // Bakiye de para değeridir; aynı formatter'a çekildi.
                         // `signal:` renk sözleşmesini besler (nötr = bakiye).
                         PnlInfoCard(
-                            title: "Balance",
+                            title: AppLocale.t("pnl.analysis.balance"),
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(Double(analysis.data.balance.value))),
                             description:
                                 "\(TrueScale.exactAmount(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
-                            title: "Total PnL",
+                            title: AppLocale.t("pnl.analysis.total"),
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.totalPnl.value)),
                             description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))",
                             signal: analysis.data.totalPnl.value

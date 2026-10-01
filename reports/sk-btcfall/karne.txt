@@ -1,0 +1,10 @@
+M0 (dokunulmamış ağaç)                     çıkış 0   ✓ YESIL
+M1 · B1 — 120 Hz isteği 60'a iner              [B1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · B2a — SKView'a duraklatma yazılmaz        [B2a] beklenen KIRMIZI gerçek KIRMIZI ✓
+M3 · B2b — çizim görünürlüğü sormaz            [B2b] beklenen KIRMIZI gerçek KIRMIZI ✓
+M4 · B2c — çizim scenePhase'e bağlanır         [B2c] beklenen KIRMIZI gerçek KIRMIZI ✓
+M5 · B3 — ses SKAudioNode'a geçer              [B3] beklenen KIRMIZI gerçek KIRMIZI ✓
+M6 · B4 — sahnenin üstüne cam konur            [B4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M7 · B6 — sonsuz SKAction döngüsü döner        [B6] beklenen KIRMIZI gerçek KIRMIZI ✓
+M8 · B5 — kutu dokusu 4096² olur               [B5] beklenen KIRMIZI gerçek KIRMIZI ✓
+GERİ ALINDI                                çıkış 0   ✓ YESIL

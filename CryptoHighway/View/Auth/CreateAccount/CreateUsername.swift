@@ -25,7 +25,7 @@ struct CreateUsername: View {
 
             VStack(spacing: 0) {
 
-                Arrow_Header(title: "Choose your username") {
+                Arrow_Header(title: AppLocale.t("auth.username.title")) {
                     router.pop()
                 }
 

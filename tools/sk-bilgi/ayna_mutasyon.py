@@ -29,8 +29,8 @@ BİREBİR kopyasını geçici bir klasörde kurar:
     <tmp>/IOS/tools/sk-bilgi/ayna.py                    (bayt bayt aynı)
     <tmp>/IOS/tools/ortak/kaynak.py
     <tmp>/IOS/CryptoHighway/SK/**
-    <tmp>/Server/src/content/sk/info/*.icerik.json
-Kaynak katalog gerçek Server'dan alınır (üst klasörlerde aranır); bulunamazsa
+    <tmp>/Server/src/content/sk/info/{*.icerik.json,index.json} + info-tr/
+Kaynak katalog gerçek Server'dan alınır (köprü `--yol`, yoksa üst klasörler); bulunamazsa
 manifestteki özetleri TUTAN aynalı kopyalardan kurulur ve karne bunu söyler.
 Kopyaların asıllarla bayt bayt aynı olduğu, gerçek ağacın dokunulmadığı
 (`git status --porcelain` önce = sonra) ölçülür.
@@ -68,6 +68,14 @@ def git_durumu() -> str:
 
 
 def server_bul() -> Path | None:
+    """Önce köprünün `--yol` kipi (paralel dalda `SK_SUNUCU_WORKTREE`): ayna
+    hangi Server'dan yazıldıysa sınav onu kopyalar. Köprü yoksa üst klasörler."""
+    kopru = KOK / "tools" / "ortak" / "sunucu_koprusu.sh"
+    if kopru.is_file():
+        r = subprocess.run(["bash", str(kopru), "--yol"], capture_output=True, text=True)
+        aday = Path(r.stdout.strip()) / "src" / "content" / "sk" / "info"
+        if r.returncode == 0 and r.stdout.strip() and aday.is_dir():
+            return aday
     for ata in KOK.parents:
         aday = ata / REL_SERVER_INFO
         if aday.is_dir():
@@ -83,15 +91,29 @@ def havuz_kur(td: Path) -> tuple[Path, str]:
     shutil.copytree(KOK / REL_SK, ios / REL_SK)
     hedef = td / REL_SERVER_INFO
     hedef.mkdir(parents=True)
+    # TR aynası (2026-09-28) `info/index.json › tr.onayli` ve `info-tr/` ister;
+    # ilk sürüm yalnız `*.icerik.json` kopyalıyordu ve ön koşul o günden beri
+    # "TR anahtarı okunamadı" ile düşüyordu (I-A1'de ölçüldü, onarıldı).
+    hedef_tr = hedef.parent / "info-tr"
     kaynak = server_bul()
     if kaynak is not None:
         for p in kaynak.glob("*.icerik.json"):
             shutil.copy2(p, hedef / p.name)
+        if (kaynak / "index.json").is_file():
+            shutil.copy2(kaynak / "index.json", hedef / "index.json")
+        if (kaynak.parent / "info-tr").is_dir():
+            shutil.copytree(kaynak.parent / "info-tr", hedef_tr)
         nereden = f"gerçek Server: {os.path.relpath(kaynak, KOK)}"
     else:
         man = json.loads((KOK / REL_ICERIK / "AYNA.json").read_text(encoding="utf-8"))
         for ad in man.get("aynali", {}):
             shutil.copy2(KOK / REL_ICERIK / ad, hedef / ad)
+        hedef_tr.mkdir()
+        onayli = []
+        for ad in man.get("aynaliTr", {}):
+            shutil.copy2(KOK / REL_SK / "Bilgi" / "icerik-tr" / ad, hedef_tr / ad)
+            onayli.append(ad.removesuffix(".icerik.tr.json"))
+        (hedef / "index.json").write_text(json.dumps({"tr": {"onayli": onayli}}), encoding="utf-8")
         nereden = "Server bulunamadı → manifestin aynalı kopyalarından kuruldu"
     return ios, nereden
 

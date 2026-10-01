@@ -509,7 +509,7 @@ private struct AchievementCelebrationOverlay: View {
                         NotificationCenter.default.post(name: .achievementCTA, object: route)
                     }
                 }) {
-                    Text(payload.ctaRoute != nil ? (payload.ctaLabel ?? "CONTINUE") : "CONTINUE")
+                    Text(payload.ctaRoute != nil ? (payload.ctaLabel ?? AppLocale.t("ach.celebration.continue")) : AppLocale.t("ach.celebration.continue"))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color(hex: payload.categoryColor))

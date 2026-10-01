@@ -368,8 +368,10 @@ fi
 # 2026-09-30 · birikim: 370 + sk_strike_yoklama_guard (sk-strike) = 371.
 # 2026-09-30 · birikim + dil taraması (sk 7bab2b4e, 369 + 2 nöbet = 371): 371 + 2 = 373.
 # 2026-09-30 · sk-dil-2 birleşimi: sk 373 + tr_buyuk_ad_guard (TR'de İngilizce ad TR yereliyle büyütülüyordu: ACTİVİTY) = 374.
-# 2026-10-01 · sk-durustluk: sk 374 + durustluk_guard (Android dilimlerinin iOS'ta bulduğu 11 kusur, D1–D11) = 375.
-NOBET_TABANI=375
+# 2026-10-01 · sk-i18n-ayna (I-A1): sk 374 + sk_i18n_ayna_guard (sk.* Server → iOS aynası; elle değişen satır kırmızı) = 375.
+# 2026-10-01 · iOS dalga-4 (sk-dalga4): 375 + sk_laser_esligi_guard + sk_rota_guard (sk-laser) + sk_arena_guard + sk_cuzdan_durtusu_guard (sk-arena) + sk_btcfall_guard (sk-btc-fall) = 380 — diskte bağımsız sayımla ölçüldü (dallar ayrı ayrı 374'ten 376 · 376 · 375 yazmıştı).
+# 2026-10-01 · sk-durustluk birleşimi: sk 380 + durustluk_guard (Android dilimlerinin iOS'ta bulduğu 11 kusur, D1–D11) = 381.
+NOBET_TABANI=381
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
