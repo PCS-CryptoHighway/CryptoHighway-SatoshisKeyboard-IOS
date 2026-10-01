@@ -69,7 +69,7 @@ def _sunucu() -> Path:
     if kopru.is_file():
         r = subprocess.run(["bash", str(kopru), "--yol"], capture_output=True, text=True)
         if r.returncode == 0 and r.stdout.strip():
-            print(f"ⓘ kök {Path(os.path.realpath(r.stdout.strip())).name} · köprü --yol (varsayılan)", flush=True)
+            print(f"ⓘ kök {Path(os.path.realpath(r.stdout.strip())).name} · köprü --yol (varsayılan)", file=sys.stderr, flush=True)
             return Path(r.stdout.strip())
     return ortak_kok("ev")
 

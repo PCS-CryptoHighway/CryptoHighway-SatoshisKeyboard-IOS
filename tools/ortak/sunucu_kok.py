@@ -23,7 +23,9 @@ nöbet sabit yolu kendisi yazmaz (`sunucu_koku_guard.py` grep'le bekler).
         "ev"     → ~/Documents/CryptoH1/CryptoHighwayServer
         "kardes" → <iOS kökü>/../CryptoH1/CryptoHighwayServer
         "kok"    → <iOS kökü>/../CryptoHighwayServer
-  · Süreç başına BİR kez tek satır basılır:  `ⓘ kök <klasör> · <kaynak>`.
+  · Süreç başına BİR kez tek satır basılır:  `ⓘ kök <klasör> · <kaynak>` — STDERR'e:
+    nöbetin stdout'u (ilk satırı mutasyon sınavlarında ve vakum sınavında
+    hüküm olarak okunur) değişmez; süit `2>&1` ile ikisini de görür.
 
 Kullanım (nöbetin başında):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
@@ -96,7 +98,7 @@ def _bas(kok: Path, kaynak: str) -> None:
     _basildi = True
     gercek = Path(os.path.realpath(kok))
     durum = "" if gercek.is_dir() else " (YOK)"
-    print(f"ⓘ kök {gercek.name}{durum} · {kaynak}", flush=True)
+    print(f"ⓘ kök {gercek.name}{durum} · {kaynak}", file=sys.stderr, flush=True)
 
 
 def ortak_kok(bicim: str = "ev") -> Path:
