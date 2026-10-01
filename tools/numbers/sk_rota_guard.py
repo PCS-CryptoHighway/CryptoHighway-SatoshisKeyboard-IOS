@@ -58,12 +58,9 @@ YOLLAR = {
     "btcFall": "BtcFall",
 }
 
-# R4 — gerçek ekranı henüz gelmemiş yollar (sahipleri: sk-arena · sk-btc-fall).
+# R4 — gerçek ekranı henüz gelmemiş yollar (2026-10-01 dalga-4: arenaDuel · arenaRoyale · btcFall ekrana kavuştu, satırları silindi; tablo boş).
 # Ekran gelince satır SİLİNİR (silinmezse nöbet bayat der).
 ISKELET_KALAN = {
-    "arenaDuel": "I5 Arena düello ekranı (sk-arena)",
-    "arenaRoyale": "I5 Arena royale ekranı (sk-arena)",
-    "btcFall": "I5 BTC Fall SpriteKit ekranı (sk-btc-fall)",
 }
 
 # R3 — itilince başlık yazmayan kökler (gerekçeli; kapanınca satır silinir).
