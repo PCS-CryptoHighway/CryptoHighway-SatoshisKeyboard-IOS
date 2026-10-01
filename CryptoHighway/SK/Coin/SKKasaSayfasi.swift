@@ -71,8 +71,10 @@ struct SKKasaSayfasi: View {
             }
             .background(Color.rdlZemin)
             .scrollDismissesKeyboard(.interactively)
-            // ONAY — Kasa takasının TEK çağrı yeri bu gövdedir.
-            .confirmationDialog(onayBasligi(denetim), isPresented: $onayAcik, titleVisibility: .visible) {
+            // ONAY — Kasa takasının TEK çağrı yeri bu gövdedir. Ortadaki modal
+            // `.alert` (karede ölçüldü: `.confirmationDialog` iPhone'da REVIEW'a
+            // bağlı baloncuk oldu, klavyeyle örtüştü ve "Vazgeç" görünmedi).
+            .alert(onayBasligi(denetim), isPresented: $onayAcik) {
                 Button(SKCoinMetin.t(yon == .alis ? "coin.kasa.onay.al" : "coin.kasa.onay.sat")) {
                     takasEt()
                 }
@@ -137,16 +139,18 @@ struct SKKasaSayfasi: View {
                     hapticFeedback(style: .light)
                     yon = y
                 } label: {
+                    // Rol kuralı: Item Terminal pilinin (`SKTerminalPili`) birebir
+                    // görünümü — aynı rol, aynı malzeme; yön rengi tuşlarda.
                     Text(SKCoinMetin.t(y == .alis ? "coin.kasa.al" : "coin.kasa.sat"))
                         .rdlYazi(.rozet)
                         .skTekSatir()
                         .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
-                        .padding(.horizontal, normalizeWidth(12))
+                        .rdlTusIcBoslugu(.rozet, 8)
                         .padding(.vertical, normalize(2))
                         .background {
                             if secili {
                                 RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
-                                    .fill(y == .alis ? Color.rdlKazanc : Color.rdlZarar)
+                                    .fill(Color.brandCyan)
                             }
                         }
                         .frame(minHeight: 44)
@@ -187,6 +191,7 @@ struct SKKasaSayfasi: View {
                         .multilineTextAlignment(.trailing)
                         .rdlYazi(.buyukDeger)
                         .monospacedDigit()
+                        .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)
                         .frame(minHeight: 44)
                         .accessibilityLabel(Text(SKCoinMetin.t("coin.kasa.adet")))

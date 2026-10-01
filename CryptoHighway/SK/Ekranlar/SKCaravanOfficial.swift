@@ -210,8 +210,7 @@ struct SKCaravanOfficialListesi: View {
         .refreshable { await servis.yukle() }
         // ONAY — CARAVAN · OFFICIAL harcamasının TEK çağrı yeri bu gövdedir
         // (`gold_harcama_onayi_guard` Y1'in resmi raf ikizi; `sk_coins_guard` K1).
-        .confirmationDialog(onayBasligi, isPresented: $onayAcik, titleVisibility: .visible,
-                            presenting: niyet) { n in
+        .alert(onayBasligi, isPresented: $onayAcik, presenting: niyet) { n in
             Button(SKCoinMetin.t("caravan.resmi.onay.al")) { onayliAlim(n) }
             Button(SKCoinMetin.t("caravan.resmi.onay.vazgec"), role: .cancel) {}
         } message: { n in
@@ -303,6 +302,9 @@ struct SKCaravanOfficialListesi: View {
                     SKYuzeyEtiketi(metin: SKCoinMetin.t("caravan.resmi.toplam"))
                     SKParaCipi(deger: TrueScale.exact(satir.priceGold * adet), birim: .gold, renk: .rdlMetin)
                 }
+                if adet >= azami {
+                    SKYuzeyDurumu(metin: SKCoinMetin.t("caravan.resmi.azami", azami))
+                }
                 SKAksiyonTusu(
                     etiket: AppLocale.t("sk.caravan.official.al", value: "BUY"),
                     bicim: .birincil,
@@ -327,31 +329,34 @@ struct SKCaravanOfficialListesi: View {
     }
 
     private func adetSecici(_ itemCode: String, adet: Int, azami: Int) -> some View {
+        // Kapılar konuşur (`olu_tap_guard`): alt sınır ekrandaki "×\(adet)" ile,
+        // üst sınır satırın altındaki `caravan.resmi.azami` cümlesiyle söylenir.
         HStack(spacing: 0) {
-            adetTusu("minus", acik: adet > 1) { adetler[itemCode] = adet - 1 }
+            adetTusu("minus", sinirda: adet <= 1) { adetler[itemCode] = adet - 1 }
+                .disabled(adet <= 1)
             Text(verbatim: "×\(adet)")
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
                 .frame(minWidth: normalize(32))
-            adetTusu("plus", acik: adet < azami) { adetler[itemCode] = adet + 1 }
+            adetTusu("plus", sinirda: adet >= azami) { adetler[itemCode] = adet + 1 }
+                .disabled(adet >= azami)
         }
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
     }
 
-    private func adetTusu(_ ikon: String, acik: Bool, _ eylem: @escaping () -> Void) -> some View {
+    private func adetTusu(_ ikon: String, sinirda: Bool, _ eylem: @escaping () -> Void) -> some View {
         Button {
             hapticFeedback(style: .light)
             eylem()
         } label: {
             Image(systemName: ikon)
-                .font(.system(size: normalize(12), weight: .bold))
-                .foregroundStyle(acik ? Color.rdlMetin : Color.rdlSolukIkincil)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(sinirda ? Color.rdlSolukIkincil : Color.rdlMetin)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!acik)
     }
 
     /// Onaydan sonra tek alım; makbuz sunucunun `spentGold`u ile RealizePop
@@ -371,7 +376,7 @@ struct SKCaravanOfficialListesi: View {
                 name: .realizePop,
                 object: RealizePayload(
                     heroText: n.satir.name.buyukHarf(.kod) + " ×\(n.adet)",
-                    subtitle: SKCoinMetin.t("caravan.resmi.makbuz", TrueScale.exact(harcanan)),
+                    subtitle: SKCoinMetin.t("caravan.resmi.makbuz", TrueScale.exact(harcanan), Self.rozet),
                     magnitude: .medium,
                     tone: .gain,
                     sound: .reward

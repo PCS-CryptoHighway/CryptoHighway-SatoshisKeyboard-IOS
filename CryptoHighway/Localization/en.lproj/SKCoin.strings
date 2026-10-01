@@ -57,11 +57,12 @@
 /* CARAVAN · OFFICIAL alımı — onay · adet · makbuz (h.50). */
 "caravan.resmi.adet" = "QUANTITY";
 "caravan.resmi.toplam" = "TOTAL";
+"caravan.resmi.azami" = "Up to ×%d per purchase.";
 "caravan.resmi.onay.baslik" = "Buy %1$@ ×%2$d?";
 "caravan.resmi.onay.mesaj" = "%1$@ gold from your %2$@ gold.";
 "caravan.resmi.onay.al" = "Buy";
 "caravan.resmi.onay.vazgec" = "Cancel";
-"caravan.resmi.makbuz" = "−%@ GOLD · CARAVAN · OFFICIAL";
+"caravan.resmi.makbuz" = "−%1$@ GOLD · %2$@";
 "caravan.resmi.hata.gold" = "Not enough gold.";
 "caravan.resmi.hata.adet" = "That quantity is not allowed.";
 "caravan.resmi.hata.yok" = "The official shelf no longer sells this item.";

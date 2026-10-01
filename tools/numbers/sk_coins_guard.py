@@ -311,8 +311,8 @@ def main():
         for i in ihlal:
             print("   · " + i)
         return 1
-    print("✅ COINS PARA YOLU TEMİZ — %d harcayan uç (%s) · %d çağrı onayda · %d metin anahtarı EN=TR"
-          % (len(harcayan), ", ".join(sorted(harcayan)), toplam, len(yedek)))
+    print(f"✅ COINS PARA YOLU TEMİZ — {len(harcayan)} harcayan uç ({', '.join(sorted(harcayan))}) · "
+          f"{toplam} çağrı onayda · {len(yedek)} metin anahtarı EN=TR")
     return 0
 
 

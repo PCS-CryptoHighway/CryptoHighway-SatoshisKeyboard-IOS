@@ -57,11 +57,12 @@
 /* CARAVAN · OFFICIAL alımı — onay · adet · makbuz (h.50). */
 "caravan.resmi.adet" = "ADET";
 "caravan.resmi.toplam" = "TOPLAM";
+"caravan.resmi.azami" = "Bir alımda en çok ×%d.";
 "caravan.resmi.onay.baslik" = "%1$@ ×%2$d alınsın mı?";
 "caravan.resmi.onay.mesaj" = "%2$@ gold'undan %1$@ gold.";
 "caravan.resmi.onay.al" = "Al";
 "caravan.resmi.onay.vazgec" = "Vazgeç";
-"caravan.resmi.makbuz" = "−%@ GOLD · CARAVAN · OFFICIAL";
+"caravan.resmi.makbuz" = "−%1$@ GOLD · %2$@";
 "caravan.resmi.hata.gold" = "Yeterli gold yok.";
 "caravan.resmi.hata.adet" = "Bu adet kabul edilmiyor.";
 "caravan.resmi.hata.yok" = "Resmi raf bu eşyayı artık satmıyor.";
