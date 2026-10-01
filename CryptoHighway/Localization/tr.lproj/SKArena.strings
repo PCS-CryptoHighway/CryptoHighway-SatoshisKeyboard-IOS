@@ -11,8 +11,9 @@
 "arena.league.genesis" = "Genesis";
 
 /* I5-d · düello + royale ekranları */
+"arena.title" = "PvP Arena";
 "arena.tab.duel" = "DÜELLO";
-"arena.tab.royale" = "BATTLE ROYALE";
+"arena.tab.royale" = "ROYALE";
 "arena.elo.title" = "ELO LİGİ";
 "arena.record" = "%d G · %d B · %d M";
 "arena.board.title" = "BUGÜNÜN ARENA TABLOSU";
@@ -56,7 +57,7 @@
 "arena.result.loss" = "YENİLGİ";
 "arena.result.forfeit" = "PES";
 "arena.result.pct" = "Sen %@ · %@ %@";
-"arena.result.elo" = "ELO %@ → %@ (%@)";
+"arena.result.elo" = "ELO puanı %@ → %@ (%@)";
 "arena.result.rewards" = "+%@ gold · +%@ arena puanı";
 "arena.result.void.title" = "GEÇERSİZ";
 "arena.result.void" = "60 s canlı fiyat yok · bankrol ve batarya iki tarafa iade edildi";
@@ -127,11 +128,11 @@
 "arena.prizes.4.reward" = "5 gold · 120 puan";
 "arena.prizes.5.place" = "11.–20.";
 "arena.prizes.5.reward" = "1 gold · 30 puan";
-"arena.rarity.common" = "Common";
-"arena.rarity.rare" = "Rare";
-"arena.rarity.epic" = "Epic";
-"arena.rarity.legendary" = "Legendary";
-"arena.rarity.relic" = "Relic";
+"arena.rarity.common" = "Yaygın";
+"arena.rarity.rare" = "Nadir";
+"arena.rarity.epic" = "Epik";
+"arena.rarity.legendary" = "Efsanevi";
+"arena.rarity.relic" = "Kalıntı";
 "arena.error.offline" = "Canlı fiyat yok · hiçbir şey başlamadı";
 "arena.error.busy" = "Süren bir maçın var";
 "arena.error.battery" = "Batarya için yeterli gold yok";

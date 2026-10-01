@@ -11,6 +11,7 @@
 "arena.league.genesis" = "Genesis";
 
 /* I5-d · düello + royale ekranları */
+"arena.title" = "PvP Arena";
 "arena.tab.duel" = "DUEL";
 "arena.tab.royale" = "BATTLE ROYALE";
 "arena.elo.title" = "ELO LEAGUE";

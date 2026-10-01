@@ -190,6 +190,7 @@ enum SKArenaMetin {
         "arena.league.titanium": "Titanium",
         "arena.league.obsidian": "Obsidian",
         "arena.league.genesis": "Genesis",
+        "arena.title": "PvP Arena",
         "arena.tab.duel": "DUEL",
         "arena.tab.royale": "BATTLE ROYALE",
         "arena.elo.title": "ELO LEAGUE",

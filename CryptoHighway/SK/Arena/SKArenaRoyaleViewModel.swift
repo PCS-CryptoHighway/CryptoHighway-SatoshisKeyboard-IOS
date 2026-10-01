@@ -345,6 +345,9 @@ final class SKArenaRoyaleViewModel {
         return max(0, d.next.startsInMs / 1_000 - simdi.timeIntervalSince(okundu))
     }
 
+    /// Geri sayımın bittiği an (kadans takvimi için; bilinmiyorsa nil → saniyelik).
+    var baslangicAni: Date? { baslangicaKalan(Date()).map { Date().addingTimeInterval($0) } }
+
     /// Son 10 saniyenin kalp atışı: başlangıçtan önce (oturduysan) ve tehlikedeyken elenmeden önce.
     func saniye(_ kalan: Int) {
         guard royale != nil, kalan <= 10, kalan > 0, kalan != kalpAtisi else { return }

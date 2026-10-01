@@ -179,7 +179,7 @@ def main() -> int:
         for k in kirmizi:
             print("🔴 " + k)
         return 1
-    print("✅ ARENA: oda çifti · yeniden bağlanma · bot yok · iade satırı · 409 sözleşmesi · tik birleşir — " + " · ".join(olcum))
+    print(f"✅ ARENA: oda çifti · yeniden bağlanma · bot yok · iade satırı · 409 sözleşmesi · tik birleşir — {cift} VM oda çifti · {len(kodlar)} sunucu kodu ({srv.name}) · {len(dosyalar)} dosya")
     return 0
 
 

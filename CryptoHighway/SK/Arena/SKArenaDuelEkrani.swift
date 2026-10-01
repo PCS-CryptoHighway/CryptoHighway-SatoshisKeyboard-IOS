@@ -115,10 +115,14 @@ struct SKArenaSureTusu: View {
     let sec: () -> Void
 
     var body: some View {
-        Button(action: sec) {
+        Button {
+            hapticFeedback(style: .light)
+            sec()
+        } label: {
             Text(verbatim: SKArenaMetin.f("arena.minutes", sureS / 60))
                 .rdlYazi(.dugme).monospacedDigit()
                 .foregroundStyle(secili ? Color.rdlVurguUstu : Color.rdlVurgu)
+                .skTekSatir()
                 .frame(maxWidth: .infinity)
                 .rdlTusIcBoslugu(.dugme, 6)
                 .background(secili ? Color.rdlVurgu : Color.clear,
@@ -138,7 +142,7 @@ private struct SKArenaKuyrukKarti: View {
     var body: some View {
         SKYuzeyKarti(baslik: SKArenaMetin.t("arena.queue.title"), bilgi: "arena.duel",
                      rozet: SKRozet(metin: SKArenaMetin.t("arena.queue.badge"), renk: .rdlVurgu, nokta: true)) {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { ctx in
                 let q = vm.kuyruk
                 let bekledi = vm.beklenen(ctx.date)
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -222,7 +226,10 @@ private struct SKArenaDuelloKarti: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: normalizeHeight(2)) {
-                Button { vm.pesEt() } label: {
+                Button {
+                    hapticFeedback(style: .rigid)
+                    vm.pesEt()
+                } label: {
                     Text(verbatim: pesMetni(simdi))
                         .rdlYazi(.satirMetni)
                         .underline()
@@ -230,7 +237,6 @@ private struct SKArenaDuelloKarti: View {
                         .skTekSatir()
                 }
                 .buttonStyle(.plain)
-                .disabled(vm.mesgul)
                 SKBilgiDugmesi(kimlik: "arena.duel")
             }
         }
@@ -300,7 +306,7 @@ private struct SKArenaVsPerdesi: View {
     var body: some View {
         HStack(spacing: normalizeWidth(16)) {
             taraf(d.you.handle, elo: d.you.elo)
-            Text(verbatim: "VS").rdlYazi(.ekranDegeri).foregroundStyle(Color.rdlZarar)
+            Text(verbatim: "VS").rdlYazi(.ekranDegeri).foregroundStyle(Color.rdlZarar).skTekSatir()
             taraf(d.them.handle, elo: d.them.elo)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -327,12 +333,13 @@ private struct SKArenaDuelloSonucKarti: View {
         VStack(spacing: normalizeHeight(6)) {
             if d.status == "VOID" {
                 Text(SKArenaMetin.t("arena.result.void.title"))
-                    .rdlYazi(.ekranDegeri).foregroundStyle(Color.rdlAmber)
+                    .rdlYazi(.ekranDegeri).foregroundStyle(Color.rdlAmber).skTekSatir()
                 SKYuzeyDurumu(metin: SKArenaMetin.t("arena.result.void"), renk: .rdlAmber)
             } else if let r = d.result {
                 Text(verbatim: baslik(r))
                     .rdlYazi(.ekranDegeri)
                     .foregroundStyle(renk(r))
+                    .skTekSatir()
                 Text(verbatim: SKArenaMetin.f("arena.result.pct", SKArenaBicim.yuzde(d.you.pnlPct),
                                               d.them.handle, SKArenaBicim.yuzde(d.them.pnlPct)))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
@@ -382,13 +389,18 @@ private struct SKArenaDuelloSonucKarti: View {
 // MARK: - KURALLAR + GEÇMİŞ
 
 private struct SKArenaKurallarKarti: View {
+    private func kural(_ anahtar: String) -> some View {
+        Text(verbatim: "· " + SKArenaMetin.t(anahtar))
+            .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+    }
+
     var body: some View {
         SKYuzeyKarti(baslik: SKArenaMetin.t("arena.rules.title"), bilgi: "arena.duel") {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                ForEach(["arena.rules.1", "arena.rules.2", "arena.rules.3", "arena.rules.4"], id: \.self) { k in
-                    Text(verbatim: "· " + SKArenaMetin.t(k))
-                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                }
+                kural("arena.rules.1")
+                kural("arena.rules.2")
+                kural("arena.rules.3")
+                kural("arena.rules.4")
             }
         }
     }

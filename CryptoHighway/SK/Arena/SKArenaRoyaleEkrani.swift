@@ -68,13 +68,13 @@ private struct SKArenaLobiKarti: View {
         let azami = vm.durum?.next.seatsMax ?? SKArenaSabitleri.royaleOyuncu
         let koltuklar = seated ? (vm.royale?.seats ?? []) : []
         SKYuzeyKarti(baslik: SKArenaMetin.f("arena.royale.title", piyasa, azami), bilgi: "arena.royale") {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            TimelineView(.countdown(deadline: vm.baslangicAni)) { ctx in
                 let kalan = vm.baslangicaKalan(ctx.date)
                 VStack(spacing: normalizeHeight(8)) {
                     Text(SKArenaMetin.t(seated ? "arena.royale.yoursStarts" : "arena.royale.nextStarts"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                     Text(verbatim: kalan.map { SKM3Bicim.sure($0) } ?? "—")
-                        .rdlYazi(.ekranDegeri).monospacedDigit()
+                        .rdlYazi(.ekranDegeri).monospacedDigit().skTekSatir()
                         .foregroundStyle(seated && (kalan ?? 99) <= 10 ? Color.rdlZarar : Color.rdlVurgu)
                         .onChange(of: Int((kalan ?? 0).rounded(.up))) { _, sn in if seated { vm.saniye(sn) } }
                     Text(verbatim: SKArenaMetin.f("arena.royale.seats", koltuk, azami))
@@ -119,7 +119,7 @@ private struct SKArenaKoltukIzgarasi: View {
                     let k = i < koltuklar.count ? koltuklar[i] : nil
                     Text(verbatim: k?.handle ?? SKArenaMetin.t("arena.royale.taken"))
                         .rdlYazi(.etiket)
-                        .foregroundStyle(k?.you == true ? Color.rdlVurgu : Color.rdlMetin)
+                        .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
                         .frame(maxWidth: .infinity, minHeight: normalizeHeight(32))
                         .background(k?.you == true ? Color.rdlVurgu.opacity(0.10) : Color.clear,
@@ -128,7 +128,7 @@ private struct SKArenaKoltukIzgarasi: View {
                             .stroke(k?.you == true ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: 1))
                 } else {
                     Text(SKArenaMetin.t("arena.royale.open"))
-                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk.opacity(0.6)).skTekSatir()
+                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                         .frame(maxWidth: .infinity, minHeight: normalizeHeight(32))
                         .overlay(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
                             .stroke(Color.rdlCizgi, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
@@ -234,7 +234,7 @@ private struct SKArenaRoyaleCanliKarti: View {
         return VStack(spacing: normalizeHeight(6)) {
             Text(verbatim: SKArenaMetin.t(yer == 1 ? "arena.royale.verdict.win"
                                           : yer <= 3 ? "arena.royale.verdict.podium" : "arena.royale.verdict.out"))
-                .rdlYazi(.ekranDegeri)
+                .rdlYazi(.ekranDegeri).skTekSatir()
                 .foregroundStyle(yer == 1 ? Color.rdlVeri : yer <= 3 ? Color.rdlVurgu : Color.rdlZarar)
             Text(verbatim: bitti
                  ? (yer == 1 ? SKArenaMetin.f("arena.royale.outlasted", max(0, r.seatCount - 1))
@@ -284,7 +284,6 @@ private struct SKArenaSiralama: View {
                         .frame(width: normalizeWidth(40), alignment: .leading)
                     Text(verbatim: k.handle)
                         .rdlYazi(.satirMetni)
-                        .strikethrough(k.out && k.place != 1)
                         .foregroundStyle(k.you ? Color.rdlVurgu : Color.rdlMetin).skTekSatir()
                     if tehlike { SKRozet(metin: SKArenaMetin.t("arena.royale.danger"), renk: .rdlZarar, bicim: .dolgu) }
                     if k.place == 1 { SKRozet(metin: SKArenaMetin.t("arena.royale.winnerBadge"), renk: .rdlVurgu, bicim: .dolgu) }
@@ -328,18 +327,25 @@ private struct SKArenaRoyaleIptalKarti: View {
 // MARK: - ÖDÜLLER + GEÇMİŞ
 
 private struct SKArenaOdullerKarti: View {
+    /// Prototip `PRIZES` satırı (sunucu `royaleGold/royalePoints/royaleCosmetic`).
+    private func odul(_ kok: String, podyum: Bool) -> some View {
+        HStack {
+            Text(SKArenaMetin.t(kok + ".place"))
+                .rdlYazi(.satirMetni).foregroundStyle(podyum ? Color.rdlVurgu : Color.rdlSoluk).skTekSatir()
+            Spacer(minLength: 0)
+            Text(SKArenaMetin.t(kok + ".reward"))
+                .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+        }
+    }
+
     var body: some View {
         SKYuzeyKarti(baslik: SKArenaMetin.t("arena.prizes.title"), bilgi: "arena.rewards") {
-            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
-                ForEach(["1", "2", "3", "4", "5"], id: \.self) { k in
-                    HStack {
-                        Text(SKArenaMetin.t("arena.prizes.\(k).place"))
-                            .rdlYazi(.satirMetni).foregroundStyle(Int(k)! <= 3 ? Color.rdlVurgu : Color.rdlSoluk).skTekSatir()
-                        Spacer(minLength: 0)
-                        Text(SKArenaMetin.t("arena.prizes.\(k).reward"))
-                            .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    }
-                }
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                odul("arena.prizes.1", podyum: true)
+                odul("arena.prizes.2", podyum: true)
+                odul("arena.prizes.3", podyum: true)
+                odul("arena.prizes.4", podyum: false)
+                odul("arena.prizes.5", podyum: false)
             }
         }
     }

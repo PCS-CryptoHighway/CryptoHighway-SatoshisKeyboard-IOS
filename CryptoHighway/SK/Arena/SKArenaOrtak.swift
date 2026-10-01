@@ -24,7 +24,7 @@ struct SKArenaBaslik: View {
     @EnvironmentObject private var router: MainFlowRouter
 
     var body: some View {
-        SKYuzeyKarti(baslik: "PvP Arena", dilAnahtari: "sk.cip.pvp", bilgi: "arena.page") {
+        SKYuzeyKarti(baslik: SKArenaMetin.t("arena.title"), bilgi: "arena.page") {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(alignment: .top, spacing: normalizeWidth(8)) {
                     ligKutusu
@@ -93,6 +93,7 @@ struct SKArenaBaslik: View {
         let secili = sekme == s
         return Button {
             guard !secili else { return }
+            hapticFeedback(style: .light)
             (s == .duello ? SKYol.arenaDuel : SKYol.arenaRoyale).yurut(router)
         } label: {
             HStack(spacing: normalizeWidth(6)) {
@@ -151,7 +152,7 @@ struct SKArenaPnlCubugu: View {
                         .fill(p >= 0 ? Color.rdlVeri : Color.rdlZarar)
                         .frame(width: w * oran)
                         .offset(x: p >= 0 ? w / 2 : w / 2 - w * oran)
-                        .animation(.linear(duration: 1), value: oran)
+                        .animation(RDLMotion.honest(RDLMotion.settle), value: oran)
                 }
                 .clipShape(Capsule())
             }
@@ -208,7 +209,7 @@ enum SKArenaPozisyonMetni {
     /// "LONG $1,000.00 at $81,100.00 · liq $79,000.00" ya da "Flat · nakit $1,000.00".
     static func metin(_ p: SKPozisyonDTO?, nakit: Double) -> String {
         guard let p else { return SKArenaMetin.f("arena.flat", SKSanalDolar.metin(nakit)) }
-        return SKArenaMetin.f("arena.position", p.side.uppercased(), SKSanalDolar.metin(p.sizeUsd),
+        return SKArenaMetin.f("arena.position", p.side.buyukHarf(.kod), SKSanalDolar.metin(p.sizeUsd),
                               SKSanalDolar.fiyat(p.entryPrice), SKSanalDolar.fiyat(p.liqPrice))
     }
 }
