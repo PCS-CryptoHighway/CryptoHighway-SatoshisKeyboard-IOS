@@ -56,7 +56,7 @@ struct SKManipPiyasaKarti: View {
                     }
                 }
                 HStack(spacing: normalizeWidth(6)) {
-                    SKTokenDurumRozeti(durum: enstruman.status)
+                    SKTokenDurumRozeti(durum: enstruman.durum)
                     SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.mcap", "MCAP") + " " + SKStrikeBicim.dolar(enstruman.marketCapUsd), renk: .rdlSoluk, bicim: .ciplak)
                     SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.hacim", "VOL") + " " + SKStrikeBicim.dolar(enstruman.volumeUsd), renk: .rdlSoluk, bicim: .ciplak)
                 }

@@ -43,21 +43,25 @@ struct RewardsView: View {
                             .font(.inter(normalize(20), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
 
-                    if rewardVM.isLoading {
+                    switch RewardsHali.sec(yukleniyor: rewardVM.isLoading,
+                                           hata: rewardVM.errorMessage,
+                                           kampanyaSayisi: rewardVM.campaigns.count) {
+                    case .yukleniyor:
                         ProgressView()
                             .tint(.brand)
                             .padding(.top, normalizeHeight(40))
-                    } else if rewardVM.campaigns.isEmpty {
+                    case .hata(let error):
+                        okunamadi(error)
+                    case .bos:
                         emptyState
-                    } else {
+                    case .liste:
                         campaignsList
-                    }
-
-                    if let error = rewardVM.errorMessage {
-                        Text(error)
-                            .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(.colorError)
-                            .padding(.horizontal, normalizeWidth(16))
+                        if let error = rewardVM.errorMessage {
+                            Text(error)
+                                .font(.inter(normalize(13), weight: .medium))
+                                .foregroundStyle(.colorError)
+                                .padding(.horizontal, normalizeWidth(16))
+                        }
                     }
 
                         Spacer()
@@ -75,6 +79,25 @@ struct RewardsView: View {
             passVM.fetchIfStale()
         }
         .pageTitle(AppLocale.t("page.rewards"))
+    }
+
+    // MARK: - Okunamadı
+
+    /// Okuma düştü, liste yok: sebep + yeniden dene (`MyOrdersView` kalıbı).
+    /// Boş durumun "kampanya yok" iddiası burada ÇİZİLMEZ — bilmiyoruz.
+    private func okunamadi(_ error: String) -> some View {
+        VStack(spacing: normalizeHeight(12)) {
+            Text(error)
+                .font(.interOlcekli(normalize(14), relativeTo: .body, weight: .regular))
+                .foregroundStyle(.colorError)
+                .multilineTextAlignment(.center)
+            Button(AppLocale.t("common.retry")) { rewardVM.fetchCampaigns() }
+                .buttonStyle(ScaleButtonStyle())
+                .font(.interOlcekli(normalize(14), relativeTo: .body, weight: .medium))
+                .foregroundStyle(.colorPrimary1)
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(40))
     }
 
     // MARK: - Empty State

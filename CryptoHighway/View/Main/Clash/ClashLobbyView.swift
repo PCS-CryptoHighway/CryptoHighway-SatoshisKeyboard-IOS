@@ -145,8 +145,9 @@ struct ClashLobbyView: View {
                             .foregroundStyle(Color.rdlMetin)
                         Spacer()
                         // 🔴 "SIRA SENDE" — sunucunun `youSubmitted`ı; istemci
-                        // bunu HESAPLAMAZ, okur.
-                        if !m.youSubmitted {
+                        // bunu HESAPLAMAZ, okur. Liste satırı bu alanı TAŞIMAZ
+                        // (Server `listClashes`); maçın görünümünden gelir.
+                        if ClashSiraSende.goster(vm.macGorunumleri[m.id]) {
                             Text(AppLocale.t("clash.active.yourTurn"))
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.colorPrimary2)

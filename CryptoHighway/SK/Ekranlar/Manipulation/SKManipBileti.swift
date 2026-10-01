@@ -21,7 +21,7 @@ struct SKManipBileti: View {
     /// Kapı konuşur: pozisyon zaten açık ya da token süresi dolmuş.
     private var kapaliSebebi: String? {
         if model.benim?.position != nil { return SKPiyasaHatasi.pozisyonAcik.metin }
-        if enstruman.status == "expired" { return SKPiyasaHatasi.lansmanBitti.metin }
+        if enstruman.durum == "expired" { return SKPiyasaHatasi.lansmanBitti.metin }
         return nil
     }
 

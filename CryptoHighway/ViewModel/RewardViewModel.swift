@@ -6,6 +6,24 @@
 import Combine
 import Foundation
 
+/// REWARDS ekranının dört hâli — "boş" ile "okuyamadım" aynı şekle sahip olamaz
+/// (A-18 ölçümü, 2026-10-01). Okuma düşünce `campaigns` boş kalıyor ve ekran
+/// "No Active Rewards" boş durumunu hata satırıyla BİRLİKTE çiziyordu: sunucuyu
+/// duymadan "kampanya yok" iddiası. Liste varken düşen yenileme listeyi silmez.
+enum RewardsHali: Equatable {
+    case yukleniyor
+    case hata(String)
+    case bos
+    case liste
+
+    static func sec(yukleniyor: Bool, hata: String?, kampanyaSayisi: Int) -> RewardsHali {
+        if yukleniyor { return .yukleniyor }
+        if kampanyaSayisi > 0 { return .liste }
+        if let hata { return .hata(hata) }
+        return .bos
+    }
+}
+
 final class RewardViewModel: ObservableObject {
     @Published var campaigns: [RewardCampaign] = []
     @Published var isLoading: Bool = false

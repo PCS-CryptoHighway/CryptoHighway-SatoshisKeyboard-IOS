@@ -327,7 +327,9 @@ struct ClashMatchView: View {
         let hucreler: [String] =
             bos
             ? [AppLocale.t("clash.match.emptyField")]
-            : oyunlar.map { "\(vm.kart($0.cardKey)?.power ?? 0)" }
+            // Katalog ıskalarsa güç BİLİNMİYOR — "0" değil (kart rozetinin
+            // aynı yasası, A-20 ölçümü 2026-10-01).
+            : oyunlar.map { ZeroLaw.reported(vm.kart($0.cardKey)?.power) }
         return HStack(spacing: normalizeWidth(6)) {
             Text(etiket)
                 .font(.inter(normalize(9), weight: .semibold))

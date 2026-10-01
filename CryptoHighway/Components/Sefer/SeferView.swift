@@ -206,17 +206,34 @@ struct SeferView: View {
     }
 
     /// KIRILIM — toplam değil, toplamın NEREDEN geldiği.
-    private func kirilimBlogu(_ k: SeferKirilimi) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            satir("sefer.breakdown.base", TrueScale.exact(k.temelSaatlikP1x) + " P1X/h")
-            satir("sefer.breakdown.tier", k.kademe)
-            satir("sefer.breakdown.streak", "%\(k.seriYuz / 10_000)")
-            satir("sefer.breakdown.rank", "%\(k.siralamaYuz / 10_000)")
-            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-                Spacer(minLength: 0)
-                // Para çipinin tek biçimi (M1-E D7: 8 biçim → 1).
-                SKParaCipi(deger: TrueScale.exact(k.toplamP1x), birim: .p1x, renk: .rdlVurgu)
+    ///
+    /// 🔴 SERİ/SIRALAMA HER ZAMAN "%0" BASIYORDU (A-22 ölçümü, 2026-10-01):
+    /// çarpanlar YÜZ TABANLI (Server `seriYuzu` 100…300, `siralamaYuzu`
+    /// 100…300) ve `/ 10_000` ikisini de sıfıra indiriyordu. Metin artık
+    /// çekirdeğin `SeferCarpanMetni`nden (`170` → "×1.70"). Kırılım yalnız
+    /// toplamı yeniden ürettiğinde basılır (`SeferKirilimDogrulama.sunum`);
+    /// tutarsızsa yalnız toplam — yanlış bir açıklama basılmaz.
+    @ViewBuilder
+    private func kirilimBlogu(_ ham: SeferKirilimi) -> some View {
+        switch SeferKirilimDogrulama.sunum(ham) {
+        case .kirilimla(let k):
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                satir("sefer.breakdown.base", TrueScale.exact(k.temelSaatlikP1x) + " P1X/h")
+                satir("sefer.breakdown.tier", k.kademe)
+                satir("sefer.breakdown.streak", SeferCarpanMetni.carpan(k.seriYuz))
+                satir("sefer.breakdown.rank", SeferCarpanMetni.carpan(k.siralamaYuz))
+                toplamSatiri(k.toplamP1x)
             }
+        case .yalnizToplam(let toplam):
+            toplamSatiri(toplam)
+        }
+    }
+
+    private func toplamSatiri(_ toplamP1x: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+            Spacer(minLength: 0)
+            // Para çipinin tek biçimi (M1-E D7: 8 biçim → 1).
+            SKParaCipi(deger: TrueScale.exact(toplamP1x), birim: .p1x, renk: .rdlVurgu)
         }
     }
 

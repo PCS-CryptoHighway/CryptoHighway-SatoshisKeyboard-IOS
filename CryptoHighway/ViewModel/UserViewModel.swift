@@ -61,6 +61,11 @@ final class UserViewModel: ObservableObject {
             IdentitySet.refreshSetCompleteBridge(items: userItems)
         }
     }
+    /// Envanter bütün sayfalarıyla en az bir kez OKUNDU mu (A-18 ölçümü,
+    /// 2026-10-01). `userItems.isEmpty` bunu söyleyemez: boş envanter de
+    /// gerçek bir cevaptır, okunmamış envanter de boştur. Başarım tabanı
+    /// (`AchievementVeriKapisi`) bu bayrağı okur.
+    @Published private(set) var envanterTam = false
     /// 🔴 İ3 (2026-08-24) — oyunun TAM katalog aynası. `userItems`ten AYRI:
     /// biri "neye sahibim", diğeri "oyunda ne var". Fark = kilitli vitrin.
     @Published private(set) var itemCatalog: [Item] = []
@@ -230,6 +235,7 @@ final class UserViewModel: ObservableObject {
             }
         } receiveValue: { [weak self] items in
             self?.userItems = items
+            if itemId == nil { self?.envanterTam = true }
             if let gold = items.first(where: { $0.itemCode == "GOLD" }) {
                 self?.goldItem = gold
             }
