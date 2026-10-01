@@ -13,7 +13,7 @@
 "kunye.effect.OMEGATSU_MASTER" = "Omegatsu fazında her vuruşa ×%@.";
 "kunye.effect.FIRE_MASTER" = "Alev yükü tavanı %@. On APS bir yük yakar; Ultimate hepsini harcar.";
 "kunye.effect.PRISM_REFRACTOR" = "Omegatsu faz çarpanı 10 + %@ = ×%@.";
-"kunye.effect.ULTIMATE_MASTER" = "Her Ultimate ödemesinde P1X +%%%@.";
+"kunye.effect.ULTIMATE_MASTER" = "Her Ultimate ödemesinde Sanal $ +%%%@.";
 "kunye.effect.KEYBOARD" = "Terminal'de açılan her pozisyona ×%@ kaldıraç. Bunu yalnız bu seviye belirler.";
 "kunye.effect.REFINE_MASTER" = "%@ ve altındaki her eşyaya Reforge'u açar. Kendi kapısından muaf.";
 "kunye.effect.zero" = "BU SEVİYEDE HENÜZ HİÇBİR ŞEY. YUKARI TEK YOL REFORGE.";
@@ -35,7 +35,7 @@
 "kunye.ladder.copy.tier" = "Bir %@ kopya yakar; ya da %@ seviyesinde bir kopya, zara +%@.";
 "kunye.ladder.hundred" = "Aynı seviye +%@, beş Boost Scroll +%@: yüz her zaman ulaşılabilir.";
 "kunye.ladder.gate" = "RefineMaster'ın %@ ya da üstünde olmalı.";
-"kunye.ladder.max" = "MAX. Merdiven burada biter; Reforge tek P1X almadan reddeder.";
+"kunye.ladder.max" = "MAX. Merdiven burada biter; Reforge tek kuruş almadan reddeder.";
 "kunye.ladder.noPath" = "Reforge bu adı almaz. Basamağı, kazanıldığı yerdir.";
 "kunye.ladder.reading" = "REFORGE OKUNUYOR";
 "kunye.ladder.silent" = "REFORGE CEVAP VERMEDİ. BURADA HİÇBİR ŞEY TAHMİN EDİLMEZ.";

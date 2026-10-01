@@ -783,7 +783,7 @@ struct QuantumForgeView: View {
                 // maddesidir — ve burası aynı zamanda simulated-gambling
                 // ifşasının taşındığı yüzey.
                 if vm.effectiveChance < 100 {
-                    Text(String(format: AppLocale.t("forge.chance.miss.cost", value: "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level."), vm.effectiveChance))
+                    Text(String(format: AppLocale.t("forge.chance.miss.cost", value: "Fire at %.0f%% and it can miss. The Virtual $ and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level."), vm.effectiveChance))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(Color.brandAmber.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)

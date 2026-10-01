@@ -1,0 +1,30 @@
+# p1x_ad_guard R4 istisnaları — KOD BİRİMİ (2026-10-02, dal sk-p1x-ad).
+# Sayı KODDAN P1X biriminde gelir; etiketi $ yapmak sayıyı 100 kat yanlış
+# okuturdu (h.34: 100 P1X = 1 $). Dizeye dokunulmadı. Kapanış: kod bu sayıyı
+# sanal $'a çevirince (÷100, SKSanalDolar biçimi) dize $ diline geçer ve satır
+# buradan SİLİNİR. Liste YALNIZ DARALIR; yeni satır gerekçesiz giremez.
+# Biçim: <anahtar>|<sayının kaynağı>
+#
+# TEK ÖLÜ KALINTI (R4 değil): "P1X / USDT = 1 USDT" CryptoHighwayHome'un 09-15'te
+# sökülen sahte listesinden kalan yetim cümle-anahtar. Değeri anahtarına eşit
+# kalmak zorunda (doktrin_sesi D7) ve anahtarı yeniden adlandırmak C20'yi
+# 333 → 334 kırıyor (strings_doctor onu Swift YORUMUNDAKİ alıntı yüzünden
+# "kullanılıyor" sayıyor). Ekrana gitmez. Kapanış: satırın silinmesi
+# (silme kararı orkestra/Reader'da) — o gün bu satır da buradan silinir.
+P1X / USDT = 1 USDT|ÖLÜ — sökülen sahte liste kalıntısı (CryptoHighwayHome, i18n:[ÖLÜ]); ekrana gitmez
+orders.mine.locks.p1x|MyOrdersView.kilitCumlesi: %@ = order.price (P1X)
+lfa.action.one.sub|LFAPlayView.actionSubLabel: %@ = LFACost.onegetsuP1XShort (P1X)
+lfa.onegetsu.insufficient|LFAStore: %@ = LFACost.onegetsuP1XExact (P1X)
+lfa.laser.rate|LFALaserView.oranSatiri: %@ = harvestResult.formattedRate (P1X/saat)
+daily.ch.claimCta|DailyChallengeView: %d = rewardP1x
+daily.ch.claimed|DailyChallengeView: %d = rewardP1x
+daily.claim.body.first|DailyChallengeViewModel: %@ = günlük ödül (P1X)
+daily.claim.body|DailyChallengeViewModel: %@ = günlük ödül (P1X)
+market.harvest.confirm|Market: ikinci %@ = harvestPreviewData.totalProfitUsd (P1X)
+harvest.passive.p1xEarned|PassiveHarvestSheet: etiketin yanındaki işaretsiz sayı result.formattedAmount (P1X)
+lfa.laser.p1xEarned|LFALaserView: etiketin altındaki işaretsiz sayı result.formattedAmount (P1X)
+hunt.distance.p1x|Hunt.strings · HuntMetin: %@ = av mesafesi (P1X)
+kunye.ladder.cost|Kunye.strings · KunyeMetin: ilk %@ = Reforge basamak bedeli (P1X)
+sefer.calibration.invest|Sefer.strings · SeferMetin: %@ = yatırılan tutar (P1X)
+sefer.calibration.rungUp|Sefer.strings · SeferMetin: %@ = saatlik oran (P1X)
+sefer.a11y.returned|Sefer.strings · SeferMetin: %@ = seferden dönen tutar (P1X)

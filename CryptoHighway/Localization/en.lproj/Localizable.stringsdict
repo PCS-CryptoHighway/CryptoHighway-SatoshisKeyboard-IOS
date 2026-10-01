@@ -57,7 +57,7 @@
 	<key>wallet.realizeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>Closes all %#@positions@ at current prices. P1X balance updates. In-game — virtual currency, no real money.</string>
+		<string>Closes all %#@positions@ at current prices. Virtual $ balance updates. In-game — virtual currency, no real money.</string>
 		<key>positions</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>

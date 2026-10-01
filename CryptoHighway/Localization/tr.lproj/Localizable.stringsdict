@@ -44,7 +44,7 @@
 	<key>wallet.realizeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@positions@ tamamını güncel fiyatlardan kapatır. P1X bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
+		<string>%#@positions@ tamamını güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
 		<key>positions</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>

@@ -37,7 +37,7 @@
 "hunt.distance.p1x" = "%@ P1X";
 "hunt.distance.places" = "%d places to the item ranks";
 "hunt.distance.inRange" = "IN RANGE";
-"hunt.distance.inRange.caravan" = "Your P1X covers the cheapest listing.";
+"hunt.distance.inRange.caravan" = "Your Virtual $ covers the cheapest listing.";
 "hunt.distance.inRange.board" = "You are inside the item ranks. The daily board closes at 00:00 UTC.";
 
 /* ── ③ COMPASS — elde edilemeyen şey yön olur ────────────────────────── */
@@ -83,5 +83,5 @@
 
 /* ── ⑨ BİLDİRİM — hunt_in_range (satış cümlesi YASAK, geri sayım YASAK) ── */
 "hunt.notify.inRange.title" = "IN RANGE";
-"hunt.notify.inRange.caravan" = "%@ is within reach — your P1X covers the cheapest listing.";
+"hunt.notify.inRange.caravan" = "%@ is within reach — your Virtual $ covers the cheapest listing.";
 "hunt.notify.inRange.board" = "%@ is within reach — you are inside the item ranks of the daily board.";
