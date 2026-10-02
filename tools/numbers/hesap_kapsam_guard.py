@@ -33,8 +33,12 @@ APP = KOK / "CryptoHighway"
 KAPSAM = APP / "Service/HesapKapsami.swift"
 OTURUM = APP / "Service/SessionManager.swift"
 
-# UserDefaults'a AİT OLMAYAN `forKey:` çağrıları (KVC · Dictionary)
-YABANCI = re.compile(r"\.value\(forKey:|removeValue\(forKey:|setValue\([^)]*forKey:")
+# UserDefaults'a AİT OLMAYAN `forKey:` çağrıları (KVC · Dictionary · Core Animation:
+# `layer.add(anim, forKey:)` / `removeAnimation(forKey:)` / `animation(forKey:)` —
+# 2026-10-02 Item Terminal perf onarımı, CA animasyon anahtarları "spin"/"depth"/
+# "geriSayim" hesap anahtarı değildir)
+YABANCI = re.compile(r"\.value\(forKey:|removeValue\(forKey:|setValue\([^)]*forKey:"
+                     r"|\.add\([^)]*forKey:|removeAnimation\(forKey:|\banimation\(forKey:")
 UD = re.compile(r"UserDefaults|\bdefaults\s*\.|\bd\s*\.(set|string|bool|integer|double|data|object|removeObject)")
 
 

@@ -791,13 +791,21 @@ private struct CHLogoOuter: Shape {
 
 // MARK: - Warp amblemi — zıt-dönen halkalar + tap-hızıyla İÇİNE GİRİŞ (video)
 
-/// CryptoHighway logosu, TimelineView ile GERÇEK per-frame animasyon:
-///  • Ring 2 (orta) & Ring 3 (dış) ZIT yönde sürekli döner.
-///  • Her tap (tapPulse) yönü çevirir — ikisi yine zıt kalır (açı sürekli, jump yok).
-///  • driveEnabled iken tap-HIZI derinlik besler: hızlı tap → logo büyür (İÇİNE
-///    girersin), yavaşlayınca exp-decay ile geri gelir. İçinde kalmak = hızlı tap.
-/// Leaf-izole; per-frame yalnız bu amblem yeniden çizilir (dünya değil). Canvas YOK
-/// (yalnız shape + GPU transform). driveEnabled=false → yalnız zıt-dönüş (derinlik yok).
+/// CryptoHighway logosu — GERÇEK per-frame animasyon, ama artık CORE
+/// ANIMATION'da (iOS Item Terminal perf onarımı, 2026-10-02):
+///  • Ring 2 (orta) & Ring 3 (dış) ZIT yönde sürekli döner (82°/s, aynen).
+///  • Her tap (tapPulse) yönü çevirir — ikisi yine zıt kalır; açı sürekli,
+///    jump yok (presentation layer'ın açısından devam eder).
+///  • driveEnabled iken tap-HIZI derinlik besler: hızlı tap → opaklık
+///    yükselir (İÇİNE girersin), yavaşlayınca exp-decay (τ 0,22 s) ile
+///    geri gelir. Formül aynen: `op = 0.14 + 0.24·energy + 0.34·depth`.
+///
+/// ÖLÇÜM (Time Profiler + `sample`, Item Terminal OFFERS, sim): eski
+/// `TimelineView(.animation)` her ekran karesinde SwiftUI görünüm grafiğini
+/// uyandırıyor, kök yerleşimi + display list yeniden kuruluyordu — ana
+/// thread'in ~%53'ü. Halka dönüşü bir CA animasyonudur: render server
+/// koşar, ana thread 0. Frame Rate Limit bağı korunur (`preferredFrameRateRange`).
+/// Canvas YOK; yalnız shape layer + GPU transform. Görsel eksiltme YOK.
 private struct ChwWarpEmblem: View {
     let accent: Color
     let energy: CGFloat
@@ -805,70 +813,216 @@ private struct ChwWarpEmblem: View {
     let lineWidth: CGFloat
     let driveEnabled: Bool
 
-    @State private var spinDir: Double = 1
-    @State private var rotBase: Double = 0
-    @State private var lastFlip: Date = Date()
-    @State private var lastFlipStamp: Date = .distantPast   // çift-sinyal dedup
-    @State private var momentum: CGFloat = 0
-    @State private var lastTap: Date = Date()
-
-    /// RING 2&3 YÖN DEĞİŞTİR — mevcut açıyı sabitle (jump yok), sonra spinDir ters.
-    /// 50ms dedup: global tap + warp pulse aynı tap için çift ateşlerse tek flip olur.
-    private func flip(_ now: Date) {
-        guard now.timeIntervalSince(lastFlipStamp) > 0.05 else { return }
-        lastFlipStamp = now
-        rotBase += spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
-        lastFlip = now
-        spinDir = -spinDir
-    }
-
-    private let spinSpeed: Double = 82      // °/s (halka dönüş hızı)
-    private let decayTau: Double = 0.22     // s (içine-giriş hızlı sönüm)
-
     // Graphics ayarı — ambient FPS tavanı (0 = native). Sürekli dönen amblem
     // Frame Rate Limit'in birincil dojo hedefi; reaktif bağ (ayar değişince
-    // schedule yeniden kurulur).
+    // animasyonun kare aralığı yeniden kurulur).
     @AppStorage(EffectsSettings.kMaxFPS) private var fxMaxFPS: Int = 0
 
     var body: some View {
-        // TimelineView — sürekli dönüş + her tap YÖN DEĞİŞTİRME (flip) + içine-giriş
-        // parlaklık. Bu özellik geri getirildi (kullanıcı: "eksiltme değil"). Leaf-izole.
-        TimelineView(.animation(minimumInterval: EffectsSettings.ambientMinInterval(maxFPS: fxMaxFPS))) { ctx in
-            let now = ctx.date
-            let angle = rotBase + spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
-            let depth: CGFloat = driveEnabled
-                ? momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
-                : 0
-            let op = 0.14 + 0.24 * Double(energy) + 0.34 * Double(depth)
-            ZStack {
-                CHLogoInner()
-                    .stroke(accent.opacity(0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .frame(width: base, height: base)
-                CHLogoMid()
-                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                    .frame(width: base, height: base)
-                    .rotationEffect(.degrees(angle))          // Ring 2 (+)
-                CHLogoOuter()
-                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                    .frame(width: base, height: base)
-                    .rotationEffect(.degrees(-angle))         // Ring 3 (ZIT)
-            }
-            .opacity(op)
-        }
+        ChwWarpEmblemKoprusu(
+            accent: accent, energy: energy, lineWidth: lineWidth,
+            driveEnabled: driveEnabled, maxFPS: fxMaxFPS
+        )
         .frame(width: base, height: base)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
         .onAppear { GlobalTapMonitor.shared.install() }
+    }
+}
+
+/// SwiftUI → `ChwWarpEmblemView` köprüsü. Parametreler COARSE (faz/ayar
+/// frekansı); tap sinyalleri görünümün kendi gözlemcisine gider, SwiftUI
+/// gövdesi tap başına yeniden değerlendirilmez.
+private struct ChwWarpEmblemKoprusu: UIViewRepresentable {
+    let accent: Color
+    let energy: CGFloat
+    let lineWidth: CGFloat
+    let driveEnabled: Bool
+    let maxFPS: Int
+
+    func makeUIView(context: Context) -> ChwWarpEmblemView {
+        let v = ChwWarpEmblemView(frame: .zero)
+        v.uygula(accent: UIColor(accent), energy: energy, lineWidth: lineWidth,
+                 driveEnabled: driveEnabled, maxFPS: maxFPS)
+        return v
+    }
+
+    func updateUIView(_ v: ChwWarpEmblemView, context: Context) {
+        v.uygula(accent: UIColor(accent), energy: energy, lineWidth: lineWidth,
+                 driveEnabled: driveEnabled, maxFPS: maxFPS)
+    }
+}
+
+/// Üç halka = üç `CAShapeLayer`; yollar `CHLogoInner/Mid/Outer` ile AYNI
+/// (`Shape.path(in:)` → `cgPath`), çizgi ucu/birleşimi aynen.
+private final class ChwWarpEmblemView: UIView {
+    private let inner = CAShapeLayer()
+    private let mid = CAShapeLayer()
+    private let outer = CAShapeLayer()
+
+    private var accent: UIColor = .cyan
+    private var energy: CGFloat = 0
+    private var lineWidth: CGFloat = 1
+    private var driveEnabled = false
+    private var maxFPS = 0
+
+    /// Dönüş durumu — eski `@State`lerin karşılığı.
+    private var spinDir: Double = 1
+    private var rotBase: Double = 0          // radyan; son flip anındaki açı
+    private var lastFlip: CFTimeInterval = CACurrentMediaTime()
+    private var lastFlipStamp: CFTimeInterval = -1   // çift-sinyal dedup (50 ms)
+    private var momentum: CGFloat = 0
+    private var lastTap: CFTimeInterval = CACurrentMediaTime()
+
+    private let spinSpeed: Double = 82      // °/s (halka dönüş hızı) — aynen
+    private let decayTau: Double = 0.22     // s (içine-giriş hızlı sönüm) — aynen
+    private var spinSpeedRad: Double { spinSpeed * .pi / 180 }
+
+    private var observers: [NSObjectProtocol] = []
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        isOpaque = false
+        backgroundColor = .clear
+        for l in [inner, mid, outer] {
+            l.fillColor = nil
+            l.lineCap = .round
+            l.contentsScale = UIScreen.main.scale
+            layer.addSublayer(l)
+        }
+        // SwiftUI: inner `StrokeStyle(lineWidth:lineCap:)` (lineJoin varsayılan
+        // miter), mid/outer `lineJoin: .round` — birebir.
+        inner.lineJoin = .miter
+        mid.lineJoin = .round
+        outer.lineJoin = .round
+
+        let nc = NotificationCenter.default
         // HERHANGİ bir yere tıklama → ring 2&3 yön değiştirir (global gözlemci).
-        .onReceive(NotificationCenter.default.publisher(for: .chwRingFlip)) { _ in
-            flip(Date())
-        }
+        observers.append(nc.addObserver(forName: .chwRingFlip, object: nil, queue: .main) { [weak self] _ in
+            self?.flip(CACurrentMediaTime())
+        })
         // LFA/Activity attack/skill → yön değiştir (dedup) + içine-giriş kick.
-        .onReceive(NotificationCenter.default.publisher(for: .chwWarpPulse)) { _ in
-            let now = Date()
-            flip(now)
-            guard driveEnabled else { return }
-            let cur = momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
-            momentum = min(1.0, cur + 0.42)
-            lastTap = now
+        observers.append(nc.addObserver(forName: .chwWarpPulse, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            let now = CACurrentMediaTime()
+            self.flip(now)
+            guard self.driveEnabled else { return }
+            let cur = self.momentum * CGFloat(exp(-(now - self.lastTap) / self.decayTau))
+            self.momentum = min(1.0, cur + 0.42)
+            self.lastTap = now
+            self.derinlikAnimasyonu(now)
+        })
+        // Arka plana inince CA animasyonları düşer; öne gelince açı korunarak
+        // yeniden kurulur (jump yok).
+        observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.donusuKur(from: self?.anlikAci() ?? 0)
+        })
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
+
+    func uygula(accent: UIColor, energy: CGFloat, lineWidth: CGFloat, driveEnabled: Bool, maxFPS: Int) {
+        let fpsChanged = maxFPS != self.maxFPS
+        self.accent = accent; self.energy = energy; self.lineWidth = lineWidth
+        self.driveEnabled = driveEnabled; self.maxFPS = maxFPS
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        inner.strokeColor = accent.withAlphaComponent(0.9 * accent.cgColor.alpha).cgColor
+        mid.strokeColor = accent.cgColor
+        outer.strokeColor = accent.cgColor
+        for l in [inner, mid, outer] { l.lineWidth = lineWidth }
+        layer.opacity = Float(tabanOpaklik)
+        CATransaction.commit()
+        if fpsChanged { donusuKur(from: anlikAci()) }
+    }
+
+    /// `op = 0.14 + 0.24·energy` (+ 0.34·depth tap anında, animasyonla söner).
+    private var tabanOpaklik: CGFloat { 0.14 + 0.24 * energy }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let r = bounds
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        for l in [inner, mid, outer] { l.frame = r }
+        inner.path = CHLogoInner().path(in: r).cgPath
+        mid.path = CHLogoMid().path(in: r).cgPath
+        outer.path = CHLogoOuter().path(in: r).cgPath
+        CATransaction.commit()
+        if mid.animation(forKey: "spin") == nil { donusuKur(from: anlikAci()) }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil { donusuKur(from: anlikAci()) }
+    }
+
+    // MARK: Dönüş (render server'da; ana thread 0)
+
+    /// Ring 2'nin ŞU ANKİ açısı (radyan): presentation layer'dan, yoksa modelden.
+    private func anlikAci() -> Double {
+        let now = CACurrentMediaTime()
+        if mid.animation(forKey: "spin") != nil {
+            return rotBase + spinDir * spinSpeedRad * (now - lastFlip)
         }
+        return rotBase
+    }
+
+    /// Sonsuz doğrusal dönüş: mid +dir, outer −dir; `from` açısından başlar.
+    private func donusuKur(from aci: Double) {
+        let now = CACurrentMediaTime()
+        rotBase = aci; lastFlip = now
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        mid.removeAnimation(forKey: "spin"); outer.removeAnimation(forKey: "spin")
+        mid.transform = CATransform3DMakeRotation(CGFloat(aci), 0, 0, 1)
+        outer.transform = CATransform3DMakeRotation(CGFloat(-aci), 0, 0, 1)
+        CATransaction.commit()
+        guard window != nil, bounds.width > 0 else { return }
+        let tur = 2 * Double.pi / spinSpeedRad   // bir tam tur süresi (4,39 s)
+        for (l, yon) in [(mid, spinDir), (outer, -spinDir)] {
+            let a = CABasicAnimation(keyPath: "transform.rotation.z")
+            a.byValue = yon * 2 * Double.pi
+            a.duration = tur
+            a.repeatCount = .infinity
+            a.timingFunction = CAMediaTimingFunction(name: .linear)
+            a.isRemovedOnCompletion = false
+            a.beginTime = l.convertTime(now, from: nil)
+            if maxFPS > 0 {
+                a.preferredFrameRateRange = CAFrameRateRange(
+                    minimum: Float(maxFPS), maximum: Float(maxFPS), preferred: Float(maxFPS))
+            }
+            l.add(a, forKey: "spin")
+        }
+    }
+
+    /// RING 2&3 YÖN DEĞİŞTİR — mevcut açıyı sabitle (jump yok), sonra spinDir ters.
+    /// 50ms dedup: global tap + warp pulse aynı tap için çift ateşlerse tek flip olur.
+    private func flip(_ now: CFTimeInterval) {
+        guard now - lastFlipStamp > 0.05 else { return }
+        lastFlipStamp = now
+        let aci = anlikAci()
+        spinDir = -spinDir
+        donusuKur(from: aci)
+    }
+
+    // MARK: İçine giriş (tek atış opaklık sönümü)
+
+    /// `0.34·momentum·exp(−t/τ)` eğrisi — 1,2 s'de %0,5'e iner; keyframe'lerle
+    /// aynı eğri (TimelineView'ın per-frame hesabının CA karşılığı).
+    private func derinlikAnimasyonu(_ now: CFTimeInterval) {
+        let taban = tabanOpaklik
+        let n = 24
+        let sure = 1.2
+        let degerler: [Float] = (0...n).map { k in
+            let t = Double(k) / Double(n) * sure
+            return Float(taban + 0.34 * momentum * CGFloat(exp(-t / decayTau)))
+        }
+        let a = CAKeyframeAnimation(keyPath: "opacity")
+        a.values = degerler
+        a.duration = sure
+        a.calculationMode = .linear
+        layer.removeAnimation(forKey: "depth")
+        layer.add(a, forKey: "depth")
     }
 }
