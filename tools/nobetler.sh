@@ -379,7 +379,9 @@ fi
 # 2026-10-02 · iOS dalga-5 + sk-coins (E-3): 383 + sk_coins_guard = 384.
 # 2026-10-02 · sk-bildirim-signal (IOS-SIGNAL): sk 380 + bildirim_konu_koruma_guard (ekrana girmek SIGNAL'i siliyordu; konu koruması + hidrasyon kilidi, swiftc birim testi) = 381.
 # 2026-10-02 · iOS dalga-6 (sk-dalga6 ← sk-bildirim-signal): 384 + bildirim_konu_koruma_guard = 385.
-NOBET_TABANI=385
+# 2026-10-02 · sk-grafik-seli: sk 380 + istek_seli_guard (boş akışta /market/chart istek seli; geri çekilme + uyku iptali) = 381.
+# 2026-10-02 · iOS dalga-6 + sk-kabuk2 (yeni nöbet yok) + sk-grafik-seli: 385 + istek_seli_guard = 386 — diskte bağımsız sayımla ölçülecek.
+NOBET_TABANI=386
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
