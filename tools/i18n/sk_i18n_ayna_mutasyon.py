@@ -248,13 +248,21 @@ def mutasyonlar(a: dict):
 
 # ── kontroller ────────────────────────────────────────────────────────────
 def k1(h: Havuz, a: dict) -> tuple[bool, str]:
+    # Taban ağaçta da FAZLA olabilir (paralel dalın henüz Server'a taşınmamış
+    # anahtarı, ör. `sk.terminal.grafik.canliYok`): beklenen sayı TABAN + 1,
+    # elle yazılmaz (2026-10-02 dalga-7: sabit "FAZLA 1" tabanda 1 fazla varken
+    # kontrolü kırmızı yakıyordu).
+    _, taban_cikti = h.nobet()
+    tm = re.search(r"en: FAZLA (\d+)", taban_cikti)
+    beklenen = (int(tm.group(1)) if tm else 0) + 1
     once = {d: ozet(h.strings(d)) for d in ("en", "tr")}
     for d in ("en", "tr"):
         h.sonuna_ekle(d, ['"sk.laser.mutasyonFazla" = "paralel dal";'])
     kod, cikti = h.nobet()
     korundu = all('"sk.laser.mutasyonFazla" = "paralel dal";' in h.satirlar(d) for d in ("en", "tr"))
-    ok = kod == 0 and "FAZLA 1" in cikti and korundu and once != {d: ozet(h.strings(d)) for d in ("en", "tr")}
-    return ok, f"çıkış {kod} · 'FAZLA 1' {'var' if 'FAZLA 1' in cikti else 'YOK'} · satır korundu {korundu}"
+    var = f"en: FAZLA {beklenen} " in cikti and f"tr: FAZLA {beklenen} " in cikti
+    ok = kod == 0 and var and korundu and once != {d: ozet(h.strings(d)) for d in ("en", "tr")}
+    return ok, f"çıkış {kod} · 'FAZLA {beklenen}' (taban + 1) {'var' if var else 'YOK'} · satır korundu {korundu}"
 
 
 def k2(h: Havuz, a: dict) -> tuple[bool, str]:

@@ -147,6 +147,11 @@
 "arena.error.open" = "Bu maçta zaten açık pozisyon var";
 "arena.error.changed" = "Gözcü bu pozisyonu önce kapattı";
 "arena.error.account" = "Oynamadan önce hesabı oluştur";
+"arena.error.duelLive" = "Bu düello hâlâ sürüyor · rövanş bitince açılır";
+"arena.error.trial" = "Deneme klavyeleri Fun'da kalır · Ranked'e giremez";
+"arena.error.keyboard" = "Kuşandığın klavye değişti · hiçbir şey açılmadı, yeniden dene";
+"arena.error.copyBlocked" = "Bu oyuncu kopyalamaya izin vermiyor";
+"arena.error.nothingToCopy" = "Bu oyuncunun kopyalanacak açık pozisyonu yok";
 "arena.error.notFound" = "Bu maç senin değil ya da artık yok";
 "arena.error.closed" = "BU SUNUCUDA AÇIK DEĞİL";
 "arena.error.network" = "Sunucu cevap vermedi · hiçbir şey değişmedi";

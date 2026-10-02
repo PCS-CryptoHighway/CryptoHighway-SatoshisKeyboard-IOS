@@ -3551,6 +3551,8 @@
 "errors.social.giftNoItem" = "Hediye edecek bir eşya seçmedin.";
 "errors.social.giftNoTarget" = "Hediyenin alıcısı seçilmedi.";
 "errors.social.giftSelf" = "Kendine hediye gönderemezsin.";
+"errors.pack.giftPackUsed" = "Hediye paketini zaten açtın.";
+"errors.pack.giftPackCosmeticOnly" = "Hediye paketi yalnız Cosmetic Pack olabilir.";
 "errors.social.giftClaimed" = "Bu hediye zaten alındı.";
 "errors.social.giftCodeInvalid" = "Hediye kodu 16 karakter olmalı.";
 "errors.social.giftNotFound" = "Hediye bulunamadı.";
@@ -4026,6 +4028,7 @@
 "sk.terminal.hata.tetik" = "Bu tetik fiyatın yanlış tarafında.";
 "sk.terminal.hata.deneme" = "Ranked deneme bitince açılır.";
 "sk.terminal.hata.degisti" = "Pozisyon az önce kapandı · işlem kaydına bak.";
+"sk.terminal.hata.klavye" = "Kuşandığın klavye değişti · hiçbir şey açılmadı. Emri kontrol edip yeniden dene.";
 "sk.terminal.hata.hesap" = "İşlem için giriş yap.";
 "sk.terminal.hata.kaynak" = "Henüz canlı kaynak yok.";
 "sk.terminal.hata.yok" = "O pozisyon artık yok.";

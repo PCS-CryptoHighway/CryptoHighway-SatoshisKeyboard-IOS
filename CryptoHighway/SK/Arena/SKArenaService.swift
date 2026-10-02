@@ -268,6 +268,11 @@ enum SKArenaHatasi: Error, Equatable {
     case rankedKapali      // 409 RANKED_NOT_OPEN (terminal: Ranked henüz açık değil)
     case durumDegisti      // 409 POSITION_STATE_CHANGED (gözcü önce kapattı)
     case hesapGerekli      // 409 ACCOUNT_REQUIRED · 401
+    case duelloSuruyor     // 409 DUEL_LIVE (rövanş: düello hâlâ sürüyor)
+    case denemeRanked      // 409 TRIAL_IN_RANKED (deneme klavyesi Fun'da kalır, Ranked'e giremez)
+    case klavyeDegisti     // 409 KEYBOARD_CHANGED (kuşanılmış klavye arada değişti; hiçbir şey açılmadı)
+    case kopyaKapali       // 409 COPY_BLOCKED (oyuncu gizli ya da kopyayı kapattı)
+    case kopyaYok          // 409 NOTHING_TO_COPY (oyuncunun açık pozisyonu yok)
     case bulunamadi        // 404 DUEL_NOT_FOUND · ROYALE_NOT_FOUND · MATCH_NOT_FOUND
     case modulKapali       // 404 (bayrak kapalı)
     case ulasilamadi       // ağ · bilinmeyen
@@ -289,6 +294,11 @@ enum SKArenaHatasi: Error, Equatable {
         case .rankedKapali: return "arena.error.ranked"
         case .durumDegisti: return "arena.error.changed"
         case .hesapGerekli: return "arena.error.account"
+        case .duelloSuruyor: return "arena.error.duelLive"
+        case .denemeRanked: return "arena.error.trial"
+        case .klavyeDegisti: return "arena.error.keyboard"
+        case .kopyaKapali: return "arena.error.copyBlocked"
+        case .kopyaYok: return "arena.error.nothingToCopy"
         case .bulunamadi: return "arena.error.notFound"
         case .modulKapali: return "arena.error.closed"
         case .ulasilamadi: return "arena.error.network"
@@ -319,6 +329,11 @@ enum SKArenaHatasi: Error, Equatable {
         case (409, "RANKED_NOT_OPEN"): return .rankedKapali
         case (409, "POSITION_STATE_CHANGED"): return .durumDegisti
         case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
+        case (409, "DUEL_LIVE"): return .duelloSuruyor
+        case (409, "TRIAL_IN_RANKED"): return .denemeRanked
+        case (409, "KEYBOARD_CHANGED"): return .klavyeDegisti
+        case (409, "COPY_BLOCKED"): return .kopyaKapali
+        case (409, "NOTHING_TO_COPY"): return .kopyaYok
         case (404, "DUEL_NOT_FOUND"), (404, "ROYALE_NOT_FOUND"), (404, "MATCH_NOT_FOUND"): return .bulunamadi
         case (404, _): return .modulKapali
         default: return .ulasilamadi

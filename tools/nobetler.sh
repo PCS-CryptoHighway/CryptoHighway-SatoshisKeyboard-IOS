@@ -383,7 +383,8 @@ fi
 # 2026-10-02 · iOS dalga-6 + sk-kabuk2 (yeni nöbet yok) + sk-grafik-seli: 385 + istek_seli_guard = 386 — diskte bağımsız sayımla ölçülecek.
 # 2026-10-02 · elle5 düzeltme (sk-elle5-duzelt): 384 + gold_bakiye_bicimi + odul_sefer_dil + hata_yerinde = 387.
 # 2026-10-02 · sk-dalga6b (orkestra): dalga-6 386 + elle5 düzeltme 3 nöbet (gold_bakiye_bicimi, odul_sefer_dil, hata_yerinde) = 389; mutasyon süpürmesi nöbet eklemez.
-NOBET_TABANI=389
+# 2026-10-02 · sk-dalga7 (ayna + sözleşme): 389 + history_para_guard (takas geçmişi "P1X" adı + ÷100) = 390.
+NOBET_TABANI=390
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

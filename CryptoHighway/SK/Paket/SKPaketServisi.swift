@@ -215,7 +215,7 @@ enum SKPaketHatasi: Error, Equatable {
         case .yetersiz(.gold): return AppLocale.t("sk.paket.hata.gold", value: "Not enough gold for this pack.")
         case .yetersiz(.h2o): return AppLocale.t("sk.paket.hata.h2o", value: "Not enough H2O for this pack.")
         case .geriAlimKapali: return AppLocale.t("sk.paket.hata.geriAlim", value: "This item can no longer be sold back.")
-        case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Link your account to open packs.")
+        case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .modulKapali: return AppLocale.t("sk.paket.hata.kapali", value: "Packs are not open on this server yet.")
         case .ulasilamadi: return AppLocale.t("sk.paket.hata.ag", value: "Server unreachable. Nothing was charged.")
         }
