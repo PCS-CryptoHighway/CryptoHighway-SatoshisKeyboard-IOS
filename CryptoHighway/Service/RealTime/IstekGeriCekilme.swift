@@ -75,11 +75,10 @@ enum IstekGeriCekilme {
                 return istek
             case .bos, .hata, .sinirli:
                 deneme += 1
-                do {
-                    try await uyu(gecikme(deneme: deneme, sinirli: s == .sinirli, rastgele: rastgele()))
-                } catch {
-                    return istek
-                }
+                // Uyku yalnız İPTALDE fırlatır (ekran kapandı / anahtar değişti) — düşüş
+                // değil; oyuncuya söylenecek hâli `getir` zaten yazdı (OFFLINE satırı).
+                let uyandi: Void? = try? await uyu(gecikme(deneme: deneme, sinirli: s == .sinirli, rastgele: rastgele()))
+                if uyandi == nil { return istek }
             }
         }
         return istek
