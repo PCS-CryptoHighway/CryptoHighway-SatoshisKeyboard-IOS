@@ -55,11 +55,6 @@ struct SKEmirPaneli: View {
             marjin
             tetikler
             SKKotasyonListesi(mod: mod)
-            if let h = durum.durumSatiri {
-                SKYuzeyDurumu(metin: AppLocale.t(h.metinAnahtari), renk: .rdlAmber)
-            } else if servis.acik == false, let n = servis.neden {
-                SKYuzeyDurumu(metin: AppLocale.t(n.metinAnahtari))
-            }
         }
         .padding(RDLOlcu.yogunKartIcBosluk)
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
@@ -89,6 +84,7 @@ struct SKEmirPaneli: View {
     private var taraf: some View {
         VStack(alignment: .leading, spacing: normalize(6)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.taraf", value: "SIDE"), bilgi: "terminal.side")
+            durumBandi
             SKTerminalBeslemeOkuyucu(sembol: durum.sembol) { d, _, _ in
                 let acik = d == .canli && servis.acik == true && !durum.mesgul
                 HStack(spacing: normalize(8)) {
@@ -106,6 +102,17 @@ struct SKEmirPaneli: View {
                     }
                 }
             }
+        }
+    }
+
+    /// HATA YERİNDE (Kasa `durumSatiri` emsali): açılışın reddi basılan
+    /// LONG/SHORT'un hemen üstünde söylenir, kartın dibinde değil.
+    @ViewBuilder
+    private var durumBandi: some View {
+        if let h = durum.durumSatiri {
+            SKYuzeyDurumu(metin: AppLocale.t(h.metinAnahtari), renk: .rdlAmber)
+        } else if servis.acik == false, let n = servis.neden {
+            SKYuzeyDurumu(metin: AppLocale.t(n.metinAnahtari))
         }
     }
 

@@ -316,6 +316,11 @@ struct SKKasaSayfasi: View {
                 hata = h
                 SFXManager.shared.playEnhanced(ActionSound.error)
                 HapticManager.fire(.error)
+                // BAKİYE ESKİ KALMAZ (elle doğrulama 2026-10-02): ağ hatasında
+                // takas sunucuda dolmuş olabilir; ret de eski bakiyeyle
+                // verilmiş olabilir. Cüzdan + defter sunucudan yeniden okunur.
+                userVM.getUserWallet(forceRefresh: true)
+                Task { await servis.defterleriTazele() }
             }
         }
     }

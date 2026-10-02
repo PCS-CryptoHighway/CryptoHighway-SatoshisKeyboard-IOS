@@ -51,7 +51,7 @@ struct SKLaunchFormu: View {
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     SKBilgiDugmesi(kimlik: "launch.curve").frame(height: RDLOlcu.bilgiCapi)
                 }
-                SKPiyasaHataSatiri(metin: model.hata)
+                SKPiyasaHataSatiri(metin: model.hataMetni(.lansman))
                 SKPiyasaBirincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.form.baslat", "LAUNCH") + (model.ticker.isEmpty ? "" : " " + SKPiyasaBicim.ticker(model.ticker)),
                                     acik: model.formGecerli,
                                     sebep: SKPiyasaMetin.t("sk.m3.piyasa.form.eksik", "NAME 2–24 · TICKER 2–8 FIRST"),

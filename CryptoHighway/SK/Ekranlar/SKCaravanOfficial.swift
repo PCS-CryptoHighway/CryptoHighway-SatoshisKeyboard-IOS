@@ -106,6 +106,24 @@ struct SKResmiAlimNiyeti: Equatable {
     let anahtar: String
 }
 
+/// `unavailable` kodlarını oyuncu adına çevirir (K2). Katalog aynası
+/// (`GET /items`, durum süzmez — `item.service.ts` `listItem`) kodu tanıyorsa
+/// ADI; tanımıyorsa sayılır. Ham kod hiçbir dalda dönmez.
+enum SKResmiEksikler {
+    static func ayir(_ kodlar: [String], katalog: [Item]) -> (adlar: [String], adsiz: Int) {
+        var adlar: [String] = []
+        var adsiz = 0
+        for kod in kodlar {
+            if let ad = katalog.first(where: { $0.itemCode == kod })?.name, !ad.isEmpty {
+                adlar.append(ad)
+            } else {
+                adsiz += 1
+            }
+        }
+        return (adlar, adsiz)
+    }
+}
+
 // MARK: - Servis
 
 @MainActor
@@ -117,6 +135,10 @@ final class SKCaravanOfficialServisi: ObservableObject {
     @Published private(set) var durum: Durum = .bekliyor
     @Published private(set) var vitrin: SKResmiVitrin?
     @Published private(set) var alimHatasi: SKResmiAlimHatasi?
+    /// Hatanın AİT OLDUĞU satır (`itemCode`). Hata yalnız o satırın BUY
+    /// tuşunun yanında çizilir — rafın dibinde değil (elle doğrulama K1,
+    /// 2026-10-02: dipteki satır sekme çubuğunun arkasında kalıyordu).
+    @Published private(set) var alimHatasiSatiri: String?
     @Published private(set) var alimSuruyor: String?
 
     private let client = APIClient()
@@ -143,6 +165,7 @@ final class SKCaravanOfficialServisi: ObservableObject {
         guard alimSuruyor == nil else { return nil }
         alimSuruyor = niyet.satir.itemCode
         alimHatasi = nil
+        alimHatasiSatiri = nil
         defer { alimSuruyor = nil }
         let istekGovdesi = SKResmiAlimIstegi(itemCode: niyet.satir.itemCode, quantity: niyet.adet,
                                              clientKey: niyet.anahtar)
@@ -152,6 +175,7 @@ final class SKCaravanOfficialServisi: ObservableObject {
             return z.data?.spentGold ?? niyet.satir.priceGold * niyet.adet
         } catch {
             alimHatasi = SKResmiAlimHatasi.sinifla(error)
+            alimHatasiSatiri = niyet.satir.itemCode
             return nil
         }
     }
@@ -193,9 +217,6 @@ struct SKCaravanOfficialListesi: View {
                 CaravanSection(skVitrin: true)
                 VStack(spacing: normalize(12)) {
                     raf
-                    if let hata = servis.alimHatasi {
-                        SKYuzeyDurumu(metin: SKCoinMetin.t(hata.metinAnahtari), renk: .rdlZarar)
-                    }
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
@@ -204,6 +225,7 @@ struct SKCaravanOfficialListesi: View {
         .background(Color.rdlZemin)
         .task {
             await servis.yukle()
+            userVM.getItemCatalogIfStale()
             userVM.fetchGoldItem(forceRefresh: true)
             userVM.getUserItems(forceRefresh: true)
         }
@@ -216,7 +238,7 @@ struct SKCaravanOfficialListesi: View {
         } message: { n in
             Text(SKCoinMetin.t("caravan.resmi.onay.mesaj",
                                TrueScale.exact(n.satir.priceGold * n.adet),
-                               goldBakiyesi.map { TrueScale.exact($0) } ?? "—"))
+                               goldMetni))
         }
     }
 
@@ -236,10 +258,24 @@ struct SKCaravanOfficialListesi: View {
             if let v = servis.vitrin {
                 ForEach(v.items) { satir in satirKarti(satir, azami: max(1, v.maxQuantity ?? 1)) }
                 if let eksik = v.unavailable, !eksik.isEmpty {
+                    let ad = SKResmiEksikler.ayir(eksik, katalog: userVM.itemCatalog)
                     SKYuzeyKarti(baslik: "NOT AVAILABLE", dilAnahtari: "sk.caravan.official.eksik") {
-                        Text(verbatim: eksik.joined(separator: " · "))
-                            .rdlYazi(.satirMetni)
-                            .foregroundStyle(Color.rdlSoluk)
+                        VStack(alignment: .leading, spacing: normalize(4)) {
+                            // K2 (elle doğrulama 2026-10-02): ham eşya KODU
+                            // basılmaz; oyuncu ADI katalog aynasından.
+                            if !ad.adlar.isEmpty {
+                                Text(verbatim: ad.adlar.joined(separator: " · "))
+                                    .rdlYazi(.satirMetni)
+                                    .foregroundStyle(Color.rdlSoluk)
+                            }
+                            // Kataloğun hiç tanımadığı kod: adı yok — gizlenmez,
+                            // SAYISIYLA söylenir.
+                            if ad.adsiz > 0 {
+                                Text(verbatim: SKCoinMetin.t("caravan.resmi.eksik.adsiz", ad.adsiz))
+                                    .rdlYazi(.satirMetni)
+                                    .foregroundStyle(Color.rdlSoluk)
+                            }
+                        }
                     }
                 }
                 if v.items.isEmpty {
@@ -264,8 +300,9 @@ struct SKCaravanOfficialListesi: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Oyuncunun Gold'u (tek satırlık uçtan) — onay mesajı bakiyeyi söyler.
-    private var goldBakiyesi: Int? { userVM.goldItem?.quantity }
+    /// Oyuncunun Gold'u — onay mesajı bakiyeyi TEK BİÇİMLE söyler (K3:
+    /// `UserViewModel.goldMetni`; Gold 0 "0", bilinmiyor "—").
+    private var goldMetni: String { userVM.goldMetni }
 
     /// Elde tutulan adet — envanterden; yüklü sayfada yoksa söylenmez
     /// ("yok" uydurulmaz: envanter sayfalıdır).
@@ -304,6 +341,11 @@ struct SKCaravanOfficialListesi: View {
                 }
                 if adet >= azami {
                     SKYuzeyDurumu(metin: SKCoinMetin.t("caravan.resmi.azami", azami))
+                }
+                // HATA YERİNDE (Kasa `durumSatiri` emsali): ret, basılan BUY'ın
+                // hemen üstünde söylenir; başka satırın tuşu onu taşımaz.
+                if servis.alimHatasiSatiri == satir.itemCode, let hata = servis.alimHatasi {
+                    SKYuzeyDurumu(metin: SKCoinMetin.t(hata.metinAnahtari), renk: .rdlZarar)
                 }
                 SKAksiyonTusu(
                     etiket: AppLocale.t("sk.caravan.official.al", value: "BUY"),

@@ -18,6 +18,9 @@ struct DeleteItemSheet: View {
     // Uzun açıklamalar (ör. hesap silme + abonelik uyarısı) 212'ye sığmaz;
     // çağıran yer ihtiyacına göre yükseltir, varsayılan davranış değişmez.
     var sheetHeight: CGFloat = 212
+    /// Eylemin RET sebebi — tuşların hemen altında (hata yerinde). `nil`
+    /// iken hiçbir şey çizilmez; varsayılan davranış değişmez.
+    var hata: String? = nil
     var action: () -> Void = {}
     var body: some View {
         ZStack {
@@ -91,9 +94,18 @@ struct DeleteItemSheet: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(24))
 
+                if let hata {
+                    Text(hata)
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorError)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(8))
+                }
             }
         }
-        .presentationDetents([.height(normalizeHeight(sheetHeight))])
+        .presentationDetents([.height(normalizeHeight(sheetHeight + (hata == nil ? 0 : 44)))])
         .presentationDragIndicator(.visible)
     }
 }

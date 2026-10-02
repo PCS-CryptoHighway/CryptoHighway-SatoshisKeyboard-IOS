@@ -183,6 +183,9 @@ struct Trade: View {
                     title: AppLocale.t("market.delete.title"),
                     description:
                         "This will remove your listing from the market.\n You can’t undo this action.",
+                    // Ret eskiden SESSİZDİ (`deleteStoreItemError` burada
+                    // okunmuyordu); artık Delete tuşunun altında.
+                    hata: storeItemsVM.deleteStoreItemError,
                     action: {
                         storeItemsVM.deleteStoreItem(id: item.id) {
                             selectedTrade = nil

@@ -68,3 +68,4 @@
 "caravan.resmi.hata.yok" = "Resmi raf bu eşyayı artık satmıyor.";
 "caravan.resmi.hata.anahtar" = "Bu alım başka bir seçimle gönderilmişti; yeniden dene.";
 "caravan.resmi.hata.ag" = "Sunucuya ulaşılamadı; yeniden dene, iki kez ödemezsin.";
+"caravan.resmi.eksik.adsiz" = "Katalogdaki %d eşya daha henüz oyunda yok.";

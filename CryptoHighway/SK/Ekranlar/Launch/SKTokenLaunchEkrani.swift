@@ -23,6 +23,15 @@ import SwiftUI
 
 // MARK: - Model
 
+/// Reddin sahibi tuş: LAUNCH · BUY · SELL %'leri · CLAIM · SELL THE LAUNCH BAG.
+enum SKLaunchHataKaynagi: Equatable {
+    case lansman
+    case al
+    case sat
+    case talep
+    case lansmanCantasi
+}
+
 @MainActor
 @Observable
 final class SKLaunchModeli {
@@ -32,7 +41,12 @@ final class SKLaunchModeli {
     private(set) var seciliId: String?
     private(set) var detay: SKLansmanDetayiDTO?
     private(set) var hata: String?
+    /// HATA YERİNDE: `hata`yı hangi tuş doğurdu — yalnız o tuşun üstünde çizilir.
+    private(set) var hataKaynagi: SKLaunchHataKaynagi?
     private(set) var yukleniyor = false
+
+    /// Kaynağın hatası (bir ret iki kartta birden görünmez).
+    func hataMetni(_ k: SKLaunchHataKaynagi) -> String? { hataKaynagi == k ? hata : nil }
 
     // Alım
     var alimTutari = 250
@@ -113,7 +127,7 @@ final class SKLaunchModeli {
         do {
             let d = try await SKPiyasaServisi.ortak.lansmanAc(ad: ad.trimmingCharacters(in: .whitespaces), ticker: ticker,
                                                             devBuy: devBuy, antiSniper: antiSniper, vestPct: vestPct)
-            hata = nil
+            hata = nil; hataKaynagi = nil
             ad = ""; ticker = ""
             seciliId = d.id
             detay = d
@@ -121,7 +135,7 @@ final class SKLaunchModeli {
             durum = .hazir
             return true
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = .lansman
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
             return false
         }
@@ -132,11 +146,11 @@ final class SKLaunchModeli {
         yukleniyor = true; defer { yukleniyor = false }
         do {
             _ = try await SKPiyasaServisi.ortak.islem(id, al: true, miktar: Double(alimTutari))
-            hata = nil
+            hata = nil; hataKaynagi = nil
             await yenileHemen()
             return true
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = .al
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
             return false
         }
@@ -150,12 +164,12 @@ final class SKLaunchModeli {
         yukleniyor = true; defer { yukleniyor = false }
         do {
             let s = try await SKPiyasaServisi.ortak.islem(id, al: false, miktar: adet, dev: dev)
-            hata = nil
+            hata = nil; hataKaynagi = nil
             rugOnayi = false
             await yenileHemen()
             return s.quoteUsd
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = dev ? SKLaunchHataKaynagi.lansmanCantasi : .sat
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
             return nil
         }
@@ -166,11 +180,11 @@ final class SKLaunchModeli {
         yukleniyor = true; defer { yukleniyor = false }
         do {
             let t = try await SKPiyasaServisi.ortak.ucretTalepEt(id)
-            hata = nil
+            hata = nil; hataKaynagi = nil
             await yenileHemen()
             return t.amountUsd
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = .talep
             return nil
         }
     }
