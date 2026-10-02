@@ -200,10 +200,10 @@ struct LongShortSheet: View {
             if let red = onKontrolReddi {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(red.baslik)
-                        .font(.inter(normalize(12), weight: .bold))
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                     Text(red.govde)
-                        .font(.inter(normalize(12), weight: .medium))
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -44,7 +44,9 @@ struct HuntLedgerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 ekranBasligi
-                if let hata = vm.hataMesaji { hataBlogu(hata) }
+                // UNMARK hatası kendi slotunda çizilir; burada yalnız okuma ·
+                // bildirim hatası (ya da slotu artık dolu çizilmeyen ret) kalır.
+                if let hata = vm.hataMesaji, !hataSlottaCizili { hataBlogu(hata) }
                 if let d = durum {
                     hakBlogu(d)
                     ForEach(Array(slotlar(d).enumerated()), id: \.element.sira) { indeks, s in
@@ -91,6 +93,13 @@ struct HuntLedgerView: View {
                 .padding(.top, normalizeHeight(4))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// HATA YERİNDE (Kasa `durumSatiri` emsali): UNMARK reddi, o slot dolu
+    /// çiziliyorsa basılan tuşun hemen üstünde söylenir.
+    private var hataSlottaCizili: Bool {
+        guard let n = vm.hataSlotu, let d = durum else { return false }
+        return slotlar(d).contains { $0.sira == n && $0.acik && $0.satir != nil }
     }
 
     /// Ret sebebi OLDUĞU GİBİ söylenir — sessizce yutulmaz.
@@ -234,6 +243,8 @@ struct HuntLedgerView: View {
             if let m = hedef.ilkMesafe, let sayi = Int64(m) {
                 satir("hunt.distance.header", TrueScale.exact(Int(clamping: sayi)) + " P1X")
             }
+
+            if vm.hataSlotu == hedef.slot, let hata = vm.hataMesaji { hataBlogu(hata) }
 
             Button {
                 SFXManager.shared.playEnhanced(.select, haptic: .light)

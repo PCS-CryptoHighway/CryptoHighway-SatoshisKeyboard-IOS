@@ -22,6 +22,9 @@ SEFER = UYG / "Components/Sefer/SeferView.swift"
 VITRIN = UYG / "View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift"
 TEZGAH = UYG / "View/Main/Terminal/TerminalCaravanView.swift"
 LS = UYG / "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
+MAGAZA = UYG / "View/Main/Purchase/PurchaseScreen.swift"
+RIFT = UYG / "View/Main/Rift/RiftView.swift"
+HUNT = UYG / "Components/Hunt/HuntLedgerView.swift"
 NOBET = Path(__file__).with_name("hata_yerinde_guard.py")
 
 MUTASYONLAR = [
@@ -45,6 +48,13 @@ MUTASYONLAR = [
     ("M9 LongShort ön kontrol toast'a döner", "H3", LS,
      "                    onKontrolReddi = (AppLocale.t(\"trade.amount.zeroTitle\"),",
      "                    NotificationCenter.default.post(name: .showInAppToast, object: nil)\n                    onKontrolReddi = (AppLocale.t(\"trade.amount.zeroTitle\"),"),
+    ("M10 Store Gold reddi satırdan silinir", "H1", MAGAZA,
+     "if caravanTopupsVM.errorItemID == pack.id, let goldErr",
+     "if false, let goldErr"),
+    ("M11 Rift ENTER reddi silinir", "H1", RIFT,
+     "            if vm.hataKaynagi == .giris, let h = vm.hata { hataMetni(h) }\n", ""),
+    ("M12 Hunt reddi slottan silinir", "H1", HUNT,
+     "            if vm.hataSlotu == hedef.slot, let hata = vm.hataMesaji { hataBlogu(hata) }\n", ""),
 ]
 
 

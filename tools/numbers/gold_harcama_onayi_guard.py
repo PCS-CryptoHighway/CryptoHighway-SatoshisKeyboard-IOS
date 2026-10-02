@@ -79,7 +79,10 @@ TABLOLAR = {
 }
 
 # Oyuncunun Gold bakiyesinin TEK kaynağı (UserViewModel'in yayımladığı alan).
-BAKIYE_ALANI = "goldItem"
+# K3 (2026-10-02): tek kaynak `UserViewModel.goldBakiyesi` (Gold 0 = 0,
+# bilinmiyor = nil; `goldItem` yalnız UserViewModel içinde okunur —
+# `gold_bakiye_bicimi_guard` G1).
+BAKIYE_ALANI = "goldBakiyesi"
 BAKIYE_ANAHTARI = "cosmetic.balance"
 MAKBUZ_ALANI = "lastPurchase"
 MAKBUZ_SAYISI = "spentGold"

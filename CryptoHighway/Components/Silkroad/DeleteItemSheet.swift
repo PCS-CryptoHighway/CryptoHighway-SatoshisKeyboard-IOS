@@ -96,7 +96,7 @@ struct DeleteItemSheet: View {
 
                 if let hata {
                     Text(hata)
-                        .font(.inter(normalize(12), weight: .medium))
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                         .foregroundStyle(.colorError)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)

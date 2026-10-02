@@ -84,8 +84,8 @@ def main():
         for i in ihlal:
             print("   · " + i)
         return 1
-    print("✅ REWARDS/SEFER DİL TEMİZ — %d anahtar EN≠TR · ödül $ · Sefer P1X literal 0 · SeferDolar %d"
-          % (len(ANAHTARLAR), sf.count("SeferDolar.")))
+    print(f"✅ REWARDS/SEFER DİL TEMİZ — {len(ANAHTARLAR)} anahtar EN≠TR · ödül $ · Sefer P1X literal 0 · "
+          f"SeferDolar {sf.count('SeferDolar.')}")
     return 0
 
 

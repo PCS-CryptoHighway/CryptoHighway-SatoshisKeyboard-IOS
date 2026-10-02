@@ -18,7 +18,7 @@ taraması 22 yüzey buldu: listenin başında/sonunda pankart, iki kartta birden
      ortak `model.hata`sını basmaz; her tuş `model.hataMetni(<kaynak>)` okur.
   H3 SHEET ARKASI YOK: Merchant Zone açık sheet'teyken reddi toast'a değil
      `tezgahHatasi`ne yazar; LongShortSheet ön kontrolleri toast atmaz.
-  VAKUM: tablo < 20 satır ya da dosya yoksa çıkış 2.
+  VAKUM: tablo < 24 satır ya da dosya yoksa çıkış 2.
 
 Kullanım:  python3 tools/numbers/hata_yerinde_guard.py   · Çıkış 0/1/2
 """
@@ -71,8 +71,20 @@ TABLO = [
      r"hata: tezgahHatasi", r"deleteStoreItem\(id:", 6, "once"),
     ("LongShort ön kontrol", "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
      r"if let red = onKontrolReddi", r"CustomButton\(", 18, "once"),
+    ("Store Gold paketi", "View/Main/Purchase/PurchaseScreen.swift",
+     r"caravanTopupsVM\.errorItemID == pack\.id", r"caravanTopupsVM\.buyItem\(pack\)", 30, "sonra"),
+    ("Clash JOIN/LEAVE", "View/Main/Clash/ClashLobbyView.swift",
+     r"vm\.hataKaynagi == \.kuyruk", r"vm\.kuyrugaGir\(\)", 6, "sonra"),
+    ("Rift ENTER", "View/Main/Rift/RiftView.swift",
+     r"vm\.hataKaynagi == \.giris", r"vm\.odaKur\(", 4, "sonra"),
+    ("Rift MINE/START", "View/Main/Rift/RiftView.swift",
+     r"vm\.hataKaynagi == \.kaz \|\| vm\.hataKaynagi == \.basla", r"vm\.basla\(\)", 5, "sonra"),
+    ("Daily Return CLAIM", "Components/DailyReturn/DailyReturnSceneHost.swift",
+     r"if let error = vm\.errorMessage", r"vm\.claim\(\)", 8, "once"),
+    ("Hunt UNMARK", "Components/Hunt/HuntLedgerView.swift",
+     r"vm\.hataSlotu == hedef\.slot", r"vm\.birak\(slot: hedef\.slot\)", 4, "once"),
 ]
-ASGARI_TABLO = 18
+ASGARI_TABLO = 24
 PAYLASILAN = ["SK/Ekranlar/Manipulation/SKManipBileti.swift",
               "SK/Ekranlar/Manipulation/SKManipDefterKarti.swift",
               "SK/Ekranlar/Launch/SKLaunchDetayi.swift",
@@ -129,7 +141,7 @@ def main():
         for i in ihlal:
             print("   · " + i)
         return 1
-    print("✅ HATA YERİNDE — %d yüzeyde ret tuşun yanında · ortak hata 0 · sheet arkası toast 0" % len(TABLO))
+    print(f"✅ HATA YERİNDE — {len(TABLO)} yüzeyde ret tuşun yanında · ortak hata 0 · sheet arkası toast 0")
     return 0
 
 

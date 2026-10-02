@@ -163,7 +163,7 @@ struct ShowcaseManagement: View {
 
                     if let error = showcaseVM.errorMessage {
                         Text(error)
-                            .font(.inter(normalize(12), weight: .medium))
+                            .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                             .foregroundStyle(.colorError)
                             .padding(.horizontal, normalizeWidth(16))
                     }

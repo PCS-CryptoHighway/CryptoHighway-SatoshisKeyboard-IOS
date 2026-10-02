@@ -236,7 +236,7 @@ struct TerminalCaravanView: View {
                         // tuşlarının altında `hata:` ile taşır.
                         if let h = tezgahHatasi, !sheetType.silmeMi {
                             Text(h)
-                                .font(.inter(normalize(12), weight: .medium))
+                                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                                 .foregroundStyle(.colorError)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)

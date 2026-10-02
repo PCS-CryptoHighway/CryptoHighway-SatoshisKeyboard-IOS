@@ -74,7 +74,9 @@ CIPLER = (
 GOLD_ETIKET = {"GOLD", "Gold"}
 P1X_ETIKET = {"P1X", "$", "USD", "Balance"}
 
-GOLD_KAYNAK = ("goldItem",)
+# K3 (2026-10-02): Gold TEK kaynaktan okunur — `goldBakiyesi`/`goldMetni`
+# (`UserViewModel`, nöbet `gold_bakiye_bicimi_guard`); `goldItem` eski ad.
+GOLD_KAYNAK = ("goldItem", "goldBakiyesi", "goldMetni")
 P1X_KAYNAK = ("p1xBalance", "usdBalance")
 
 
@@ -393,7 +395,7 @@ def main() -> int:
     # para okuması (`goldItem`) tap'ten SONRA, `onAppear` içinde geçiyor. Geriye
     # bakan bir pencere onu göremez. Kapsam yapısal olmalı — bir yüzeyin "para
     # çipi olması" o yüzeyin GÖVDESİNDEN okunur, tap'in komşuluğundan değil.
-    PARA_CIP_ISARETI = ("goldItem", "p1xBalance", "usdBalance")
+    PARA_CIP_ISARETI = ("goldItem", "goldBakiyesi", "goldMetni", "p1xBalance", "usdBalance")
     for yol in dosyalar:
         kod = kodu_ayikla(yol.read_text(encoding="utf-8"))
         rel = str(yol.relative_to(IOS_KOK))

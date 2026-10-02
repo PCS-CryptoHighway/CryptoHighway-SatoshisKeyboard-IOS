@@ -176,9 +176,9 @@ struct DailyReturnSceneView: View {
 
                         todayFocusCard
 
-                        if let error = vm.errorMessage {
-                            errorCard(error)
-                        }
+                        // HATA YERİNDE: claim hatası artık sabit CTA'nın hemen
+                        // üstünde (`ctaSection`) — 28 günlük ızgaranın altında,
+                        // kaydırma içinde ekran dışında kalıyordu.
 
                         footer
                     }
@@ -438,6 +438,11 @@ struct DailyReturnSceneView: View {
     @ViewBuilder
     private var ctaSection: some View {
         VStack(spacing: normalizeHeight(8)) {
+            // HATA YERİNDE (Kasa `durumSatiri` emsali): `errorMessage` yalnız
+            // `claim()`ten gelir; ret, basılan CLAIM'in hemen üstünde söylenir.
+            if let error = vm.errorMessage {
+                errorCard(error)
+            }
             if let today = vm.home?.today {
                 if today.claimable {
                     Button {

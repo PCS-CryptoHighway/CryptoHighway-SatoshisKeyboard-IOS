@@ -113,7 +113,7 @@ def main():
         for i in ihlal:
             print("   · " + i)
         return 1
-    print("✅ GOLD BAKİYESİ TEK KAYNAK, TEK BİÇİM — %d tüketici dosya · 0 = \"0\" · bilinmiyor = \"—\"" % len(tuketici))
+    print(f"✅ GOLD BAKİYESİ TEK KAYNAK, TEK BİÇİM — {len(tuketici)} tüketici dosya · 0 = \"0\" · bilinmiyor = \"—\"")
     return 0
 
 

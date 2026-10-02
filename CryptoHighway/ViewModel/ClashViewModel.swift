@@ -84,6 +84,11 @@ final class ClashViewModel: ObservableObject {
     private var hataDefteri = ClashHataDefteri() {
         didSet { hata = hataDefteri.metin }
     }
+    /// Hatanın kaynağı — `.kuyruk` hatası JOIN/LEAVE tuşunun yanında çizilir
+    /// (HATA YERİNDE, Kasa `durumSatiri` emsali); ötekiler lobinin dibinde.
+    /// Defterin her yazımı `hata`yı yayınlar (@Published her atamada yayar),
+    /// dolayısıyla bu okuma görünümle aynı anda tazelenir.
+    var hataKaynagi: ClashHataDefteri.Kaynak? { hataDefteri.kaynak }
     /// Yeni bir eşleşme bulundu — lobi ekranı bunu görüp maça geçer.
     @Published private(set) var eslesenMacId: String?
 
