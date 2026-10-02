@@ -70,7 +70,7 @@ struct SKFiyatGrafigi: View {
         TradingChart(candles: mumlar, symbol: sembol, interval: "1m",
                      tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)
             .frame(height: normalize(240))
-            .overlay(alignment: .bottomLeading) {
+            .overlay(alignment: .topLeading) {
                 SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu)
             }
             .onAppear { gorunur = true }
@@ -174,12 +174,19 @@ private struct SKGrafikCanlilikKatmani: View {
 
     var body: some View {
         SKTerminalBeslemeOkuyucu(sembol: sembol) { durum, _, _ in
-            ZStack(alignment: .bottomLeading) {
+            ZStack(alignment: .topLeading) {
                 if durum == .cevrimdisi, mumVar, not != .hesapGerekli {
                     Color.rdlZemin.opacity(1 - Self.solukGorunurluk)
                 }
                 if let satir = satir(durum) {
+                    // Sol üst: mum varken alt köşedeki satır zaman ekseni etiketinin
+                    // üstüne biniyordu (ölçüldü 10-02 kare); fiyat ölçeği sağda, sol
+                    // üst boş. Zemin kapsülü çizginin üstünde okunur kalsın diye
+                    // (emsal `SKBtcFallKatmanlari` 0.92).
                     SKYuzeyDurumu(metin: satir)
+                        .rdlTusIcBoslugu(.satirMetni, 8)
+                        .padding(.vertical, normalizeHeight(4))
+                        .background(Color.rdlZemin.opacity(0.92), in: Capsule())
                         .padding(normalize(8))
                 }
             }
