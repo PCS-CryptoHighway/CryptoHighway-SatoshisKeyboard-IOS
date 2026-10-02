@@ -63,8 +63,9 @@ MUTASYONLAR = [
     ),
     (
         "MB6", "YASA-3 (satın alan aşağılanmaz)", MUHUR,
-        ".foregroundStyle(Color.brandGold)",
-        ".foregroundStyle(Color.brandGold).strikethrough()",
+        # çapa 2026-10-02: mühür metni `Color.brandGold` → `Color.rdlAltinMetin` (okunur altın)
+        ".foregroundStyle(Color.rdlAltinMetin)",
+        ".foregroundStyle(Color.rdlAltinMetin).strikethrough()",
     ),
 ]
 
