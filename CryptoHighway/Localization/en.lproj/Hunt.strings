@@ -34,7 +34,7 @@
 
 /* ── ② TO THE MARK — mesafe hedefin dilinde ──────────────────────────── */
 "hunt.distance.header" = "TO THE MARK";
-"hunt.distance.p1x" = "%@ P1X";
+"hunt.distance.p1x" = "%@";
 "hunt.distance.places" = "%d places to the item ranks";
 "hunt.distance.inRange" = "IN RANGE";
 "hunt.distance.inRange.caravan" = "Your Virtual $ covers the cheapest listing.";

@@ -15,6 +15,8 @@ struct TerminalValueCard: View {
     var baseItemCode: String? = nil
     var estimatedText: String?
     var quoteUnit: String
+    /// dalga-8 (h.34): kota yumuşak para → tahmini toplam sanal $ (÷100).
+    var kotaDolar: Bool = false
     var isLoading: Bool = false
 
     // KADEME 1 — SAYININ CANLANMASI (Taze Plan v2, K26 sonrası kürasyon):
@@ -96,7 +98,9 @@ struct TerminalValueCard: View {
                 if isLoading || awaitingQuote || hasEstimate {
                     // Boşluk eksikti — "12,340.00P1X" birimi rakama yapıştırıyordu
                     // (placeholder dalı zaten boşlukluydu).
-                    let text = hasEstimate ? "\(formattedPrice(estimatedText)) \(quoteUnit)" : "0000.00 \(quoteUnit)"
+                    let text = kotaDolar
+                        ? P1XSymbol.dolar(hasEstimate ? estimatedText : "000000", dil: AppLocale.paraDili)
+                        : (hasEstimate ? "\(formattedPrice(estimatedText)) \(quoteUnit)" : "0000.00 \(quoteUnit)")
                     let showSkeleton = isLoading || awaitingQuote
 
                     Text(text)
@@ -202,6 +206,7 @@ struct TerminalValueCard: View {
         valueText: "123",
         baseImageUrl: "",
         estimatedText: "123",
-        quoteUnit: "P1X"
+        quoteUnit: P1XSymbol.isaret,
+        kotaDolar: true
     )
 }

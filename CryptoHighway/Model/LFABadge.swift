@@ -49,7 +49,7 @@ struct BadgeStatus: Decodable {
 
         var displayLabel: String {
             switch key {
-            case "usdMultiplier": return "P1X Multiplier"
+            case "usdMultiplier": return "Virtual $ Multiplier"
             case "apsBonus": return "APS Bonus"
             case "omegatsuMultiplier": return "Omegatsu Multiplier"
             case "fireStackLimit": return "Fire Stack Limit"

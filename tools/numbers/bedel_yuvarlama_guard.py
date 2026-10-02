@@ -45,6 +45,9 @@ KOK = Path(__file__).resolve().parents[2]
 FMT = KOK / "CryptoHighway/Extensions&Enums/SymbolFormatting.swift"
 BEDEL_YUZEYLERI = [
     KOK / "CryptoHighway/NewComponents/Terminal/MarketProvenanceLine.swift",
+    # dalga-8 (2026-10-03): Forge tam yol bedel kartı — P1X toplamı sanal $
+    # kısa BEDEL (`P1XSymbol.kisaBedel`); eski yerel `compactNumber` yarım-yukarıydı.
+    KOK / "CryptoHighway/View/Main/Forge/FullPathCostView.swift",
 ]
 
 
@@ -171,6 +174,11 @@ def main() -> int:
             ihlal.append(
                 "`%s` içinde ÇIPLAK `formatToShortNumber(` var — bu yüzeydeki "
                 "kısaltma bir BEDELDİR ve aşağı yuvarlanamaz." % p.name)
+        # dalga-8: sanal $ kısaltmasının aşağı yönlü girişleri de bedelde yasak.
+        for _ in re.finditer(r"P1XSymbol\.kisaDolar\s*\(|SKSanalDolar\.kisa\s*\(", govde):
+            ihlal.append(
+                "`%s` içinde aşağı yönlü sanal $ kısası (`kisaDolar`/`SKSanalDolar.kisa`) "
+                "var — bedel `P1XSymbol.kisaBedel` ile YUKARI yazılır." % p.name)
 
     if ihlal:
         print("🔴 BEDEL YUVARLAMASI YANLIŞ YÖNDE — %d kusur" % len(ihlal))

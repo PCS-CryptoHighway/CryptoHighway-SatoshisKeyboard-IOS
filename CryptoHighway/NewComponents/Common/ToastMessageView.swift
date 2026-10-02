@@ -98,13 +98,13 @@ struct ToastMessageView: View {
             )
             ToastMessageView(
                 title: "Daily Streak Bonus",
-                message: "+1K P1X claimed",
+                message: "+$10 claimed",
                 icon: "sparkle",
                 accentColor: Color.brandCyan
             )
             ToastMessageView(
                 title: "Action Rejected",
-                message: "Insufficient P1X for Onegetsu",
+                message: "Not enough Virtual $ for Onegetsu",
                 icon: "exclamationmark.triangle",
                 accentColor: .colorError
             )

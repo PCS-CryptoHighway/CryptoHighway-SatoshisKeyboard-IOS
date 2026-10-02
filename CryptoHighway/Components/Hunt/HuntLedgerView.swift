@@ -241,7 +241,8 @@ struct HuntLedgerView: View {
             // MESAFE: bildirim ANINDAKİ değer. Menzil bunun %10'u ve sunucu
             // ölçer; istemci yeniden hesaplamaz.
             if let m = hedef.ilkMesafe, let sayi = Int64(m) {
-                satir("hunt.distance.header", TrueScale.exact(Int(clamping: sayi)) + " P1X")
+                // dalga-8 (h.34): mesafe P1X defterde kalır, oyuncuya sanal $ (÷100).
+                satir("hunt.distance.header", P1XSymbol.dolar(Double(sayi), dil: AppLocale.paraDili))
             }
 
             if vm.hataSlotu == hedef.slot, let hata = vm.hataMesaji { hataBlogu(hata) }

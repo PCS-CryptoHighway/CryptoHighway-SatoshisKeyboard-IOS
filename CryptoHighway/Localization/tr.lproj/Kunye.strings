@@ -29,7 +29,7 @@
 "kunye.ladder.state.rank.band" = "%@–%@. SIRA BİR PARÇA İNDİRİR";
 "kunye.ladder.consumable" = "MERDİVEN YOK. REFORGE'DA HARCANIR, TIRMANILMAZ.";
 "kunye.ladder.next" = "SIRADAKİ · %@";
-"kunye.ladder.cost" = "%@ P1X · %@ GOLD · TABAN %%%@";
+"kunye.ladder.cost" = "%@ · %@ GOLD · TABAN %%%@";
 "kunye.ladder.copy.scroll" = "Bir %@ kopya yakar. Yerine Copy Scroll geçebilir.";
 "kunye.ladder.copy.crossing" = "Bir %@ kopya yakar. Bu geçişi hiçbir scroll karşılamaz.";
 "kunye.ladder.copy.tier" = "Bir %@ kopya yakar; ya da %@ seviyesinde bir kopya, zara +%@.";

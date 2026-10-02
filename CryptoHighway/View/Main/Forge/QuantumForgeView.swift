@@ -662,14 +662,11 @@ struct QuantumForgeView: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
 
-                // 2026-07-19 görsel denetim — "$" simgesi P1X için yanlış dil:
-                // görsel tutarsızlık + gerçek-para çağrışımı (compliance-hassas
-                // yüzey). App genelindeki mono "P1X" etiket diline çekildi.
+                // 2026-07-19'da "$" yerine mono "P1X" etiketi gelmişti; dalga-8
+                // (h.34 + C8): P1X adı oyuncuya görünmez — maliyet sanal $
+                // (÷100) olarak, "$" önekiyle tek metinde.
                 HStack(spacing: 6) {
-                    Text("P1X")
-                        .foregroundStyle(Color.brandCyan)
-                        .rdlYazi(.bolum)
-                    Text(preview.formattedP1xCost.replacingOccurrences(of: P1XSymbol.symbol, with: ""))
+                    Text(preview.formattedP1xCost)
                         .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlMetin)
                 }

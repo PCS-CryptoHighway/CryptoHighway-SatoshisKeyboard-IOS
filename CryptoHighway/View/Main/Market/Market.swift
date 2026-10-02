@@ -401,7 +401,8 @@ struct Market: View {
                     String(
                         format: AppLocale.t("market.harvest.confirm"),
                         "\(positionsVM.harvestPreviewData?.harvested ?? 0)",
-                        TrueScale.exactAmount(positionsVM.harvestPreviewData?.totalProfitUsd ?? "0"),
+                        // dalga-8 (h.34): `totalProfitUsd` = totalCraftedP1x → sanal $ (÷100).
+                        P1XSymbol.dolar(positionsVM.harvestPreviewData?.totalProfitUsd ?? "0", dil: AppLocale.paraDili),
                         "\(positionsVM.harvestPreviewData?.fee.GOLD ?? 0)"),
                 actionButtonName: AppLocale.t(positionsVM.isPostHarvestProfit
                     ? "market.harvest.cta.busy" : "market.harvest.cta")
@@ -564,9 +565,8 @@ extension Market {
             return (
                 title: AppLocale.t("market.err.insufficientFunds"),
                 description:
-                    // PARA İŞARETİ (P1XSymbol.swift) — cüzdan bakiyesi P1X.
-                    // Uyarı gövdesi düz metindir (alert) → sade birim adı.
-                    String(format: AppLocale.t("market.err.insufficientP1x"), P1XSymbol.plain(currentUSD)),
+                    // Cüzdan bakiyesi P1X → sanal $ (÷100, h.34).
+                    String(format: AppLocale.t("market.err.insufficientP1x"), P1XSymbol.dolar(currentUSD, dil: AppLocale.paraDili)),
                 buttonTitle: AppLocale.t("market.cta.earnP1x"),
                 action: {
                     onOpenTerminal()

@@ -548,7 +548,6 @@
 "Open plans" = "Planları aç";
 "Order Summary" = "Emir Özeti";
 "Outcome is deterministic when the 100% conditions are met." = "%100 şartları sağlandığında sonuç deterministiktir.";
-"P1X / USDT = 1 USDT" = "P1X / USDT = 1 USDT";
 "VIRTUAL $ WALLET" = "SANAL $ CÜZDAN";
 "Virtual $ never sold" = "Sanal $ asla satılmaz";
 "Virtual $ never sold — only Gold, scrolls, and items." = "Sanal $ asla satılmaz — yalnız Gold, scroll, eşyalar.";
@@ -861,6 +860,7 @@
 "sales.empty.reason" = "LFA'da kazandığın item'ler pazara konabilir — satışların burada görünür.";
 "sales.empty.cta" = "Pazarı aç";
 "currency.rule.title" = "İki para. Tek kural.";
+"currency.p1x.name" = "SANAL $";
 "currency.p1x.value" = "ASLA SATILMAZ";
 "currency.p1x.desc" = "Asla satılmaz. İstisnasız. Odaklanarak, gelerek — oyunda kazanılır.";
 "currency.gold.value" = "ALINIR YA DA KAZANILIR";
@@ -937,7 +937,7 @@
 "orders.mine.empty.title" = "Kilitli bir şeyin yok";
 "orders.mine.empty.body" = "Açık teklif Sanal $ bakiyeni, açık ilan item'ını tutar — dolana ya da sen geri çekene kadar. Şu an hiçbiri yok.";
 "orders.mine.empty.cta" = "Pazara git";
-"orders.mine.locks.p1x" = "%@ P1X TUTULUYOR · süresi dolmaz";
+"orders.mine.locks.p1x" = "%@ TUTULUYOR · süresi dolmaz";
 "orders.mine.locks.item" = "%d ITEM TUTULUYOR · süresi dolmaz";
 "orders.mine.confirm.buy" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
 "orders.mine.confirm.sell" = "İlanı geri çekmek istiyor musun? Tuttuğu item'lar sana geri döner.";
@@ -1412,9 +1412,9 @@
 /* LFA aksiyon butonları — kısaltma değil kalıcı ad (İ-01) */
 "lfa.action.tap.sub" = "SALDIR";
 "lfa.action.ulti.sub" = "COMBO'YU YAK";
-"lfa.action.one.sub" = "%@ P1X";
+"lfa.action.one.sub" = "%@";
 "lfa.action.omeg.sub" = "BOSS · %@ sn";
-"lfa.onegetsu.insufficient" = "Onegetsu için P1X yetmiyor — %@ gerekiyor.";
+"lfa.onegetsu.insufficient" = "Onegetsu için yeterli Sanal $ yok — %@ gerekiyor.";
 "purchase.guide.a11y" = "Mağaza nasıl çalışır";
 "auth.signup.fault.title" = "Kayıt başarısız";
 
@@ -1438,7 +1438,7 @@
 
 // E-16 (2026-08-12) — lock-step karşılığı.
 "lfa.laser.blurb" = "Lazer, senin kurduğun şeyle çalışır. En fazla 12 saat tutar — dön ve al.";
-"lfa.laser.rate" = "SAATTE %@ P1X";
+"lfa.laser.rate" = "SAATTE %@";
 "lfa.laser.status.none" = "Bekleyen bir şey yok. Lazer sen yokken dolar.";
 "lfa.laser.status.ready" = "Sen yokken lazerin biriktirdiğini toplamak için dokun.";
 
@@ -2862,8 +2862,8 @@
 "daily.ch.loadError" = "Bugünün görevi yüklenemedi";
 "daily.ch.retry" = "Tekrar Dene";
 "daily.ch.reachTarget" = "Bugün %d zincire ulaş — kese Sanal $ öder.";
-"daily.ch.claimCta" = "%d P1X TOPLA";
-"daily.ch.claimed" = "Ödül alındı — +%d P1X eklendi";
+"daily.ch.claimCta" = "%@ TOPLA";
+"daily.ch.claimed" = "Ödül alındı — +%@ eklendi";
 "daily.ch.protocol" = "PROTOKOL";
 "daily.ch.rules" = "KURALLAR";
 "daily.ch.rule1" = "Her UTC gününde dünya genelinde aynı değiştirici.";
@@ -3090,8 +3090,8 @@
 /* bkz. en.lproj ayni blok — C13 erimesi. */
 "daily.claim.title.first" = "Günlük Şampiyon";
 "daily.claim.title" = "Günlük Görev Tamam";
-"daily.claim.body.first" = "İlk günlük meydan alındı — +%@ P1X. Streak senin.";
-"daily.claim.body" = "Cüzdanına +%@ P1X eklendi";
+"daily.claim.body.first" = "İlk günlük meydan alındı — +%@. Streak senin.";
+"daily.claim.body" = "Cüzdanına +%@ eklendi";
 "orders.closingSoon.body" = "%@ haftası neredeyse kapanıyor — her zincir hâlâ sayılıyor.";
 "tpsl.hint.noRoom" = "Bu kaldıraçta stop için yer yok: likidasyon girişinden %@ uzakta. Likidasyon ZATEN senin stop'un — marjının %%100'ünde kapatır.";
 "tpsl.hint.narrow" = "%@ ile %@ arasında · ⚠︎ fiyatın %@ kadarı. Tek bir tick onu atlayıp doğrudan likidasyona girebilir.";
@@ -3101,7 +3101,7 @@
 "games.bouts.used" = "BUGÜN %@/%@ TAM-ÖDÜLLÜ MÜSABAKA";
 "games.bouts.allOpen" = "BUGÜN %@ TAM-ÖDÜLLÜ MÜSABAKANIN HEPSİ AÇIK";
 /* bkz. en.lproj — market hasat onayi. */
-"market.harvest.confirm" = "%@ pozisyon hasat edilecek, kazanç %@ P1X. Ücret: %@ GOLD. Devam edilsin mi?";
+"market.harvest.confirm" = "%@ pozisyon hasat edilecek, kazanç %@. Ücret: %@ GOLD. Devam edilsin mi?";
 "market.harvest.cta" = "Onayla";
 "market.harvest.cta.busy" = "Realize ediliyor...";
 
@@ -4717,9 +4717,9 @@
 "terminal.openPositions" = "Açık Pozisyonlar";
 "lfa.badgePassive" = "ROZET PASİF";
 "harvest.passive.offlineHours" = "Çevrimdışı Saatler";
-"harvest.passive.p1xEarned" = "P1X Kazanıldı";
+"harvest.passive.p1xEarned" = "$ Kazanıldı";
 "lfa.laser.offlineHours" = "ÇEVRİMDIŞI SAATLER";
-"lfa.laser.p1xEarned" = "P1X KAZANILDI";
+"lfa.laser.p1xEarned" = "$ KAZANILDI";
 "lfa.laser.manageEquipment" = "EKİPMAN YÖNET";
 "lfa.mode.core" = "LASER FOCUS AGAIN CORE";
 "lfa.mode.coreSub" = "Dokun, combo yığ, Omegatsu salıver";

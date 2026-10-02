@@ -266,7 +266,9 @@ struct LongShortSheet: View {
                     side: TradeDirection.from(isShort: isShort).wireValue,
                     type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
                     mode: "MARKET",
-                    marginUsd: usdAmountInput,
+                    // dalga-8 (h.34): oyuncu sanal $ yazar; sunucu `baseEnergy`
+                    // P1X bekler (deployment.service: P1X havuzundan ayırır) → ×100.
+                    marginUsd: String(Int64(P1XSymbol.p1x(dolarGirdisi: Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0))),
                     price: price
                 ) {
                     SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .successPop)
@@ -317,7 +319,8 @@ struct LongShortSheet: View {
                 input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,
                 maxValue: isLimitPriceActive
                     ? Int(marketVM.lastPrice)
-                    : Int(userVM.wallet?.marketAvailableBalance ?? 0)
+                    // Girdi sanal $ → MAX da $: P1X bakiye ÷100, tam dolara AŞAĞI.
+                    : Int(((userVM.wallet?.marketAvailableBalance ?? 0) / P1XSymbol.p1xDolar).rounded(.down))
             )
             .padding(.top, normalizeHeight(16))
 
@@ -639,19 +642,16 @@ struct LongShortSheet: View {
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSolukIkincil)
 
-            // PARA İŞARETİ (P1XSymbol.swift) — ödenen tutar P1X'tir (hemen
-            // altındaki bakiye `marketAvailableBalance` = P1X). Hero punto
-            // olduğu için ÇİZİLMİŞ glif: çizgi kalınlığı bold gövdeye uyar.
+            // dalga-8 (h.34 + KARAR 52): ödenen tutarı oyuncu SANAL $ olarak
+            // yazar (gönderimde ×100 P1X); altındaki bakiye de $ (÷100).
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                P1XGlyph(size: normalize(30), font: .inter(normalize(32), weight: .bold))
-                Text(formattedPrice(Double(usdAmountInput) ?? 0))
+                Text(SKSanalDolar.metin(Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0, dil: AppLocale.paraDili))
                     .font(.inter(normalize(32), weight: .bold))
             }
             .foregroundStyle(isLimitPriceActive ? Color.rdlSolukIkincil : Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .padding(.top, normalizeHeight(8))
-            .p1xVoiceGroup(formattedPrice(Double(usdAmountInput) ?? 0))
 
             Spacer()
 
@@ -660,13 +660,12 @@ struct LongShortSheet: View {
                     .resizable()
                     .frame(width: normalizeWidth(12), height: normalizeWidth(12))
 
-                // PARA İŞARETİ (P1XSymbol.swift) — kullanılabilir bakiye P1X.
-                Text(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
+                // Kullanılabilir bakiye P1X → sanal $ (÷100, h.34).
+                Text(P1XSymbol.dolar(userVM.wallet?.marketAvailableBalance ?? 0, dil: AppLocale.paraDili))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .p1xVoice(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
             }
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))

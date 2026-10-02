@@ -90,10 +90,11 @@ struct ScoreHeading: View, Equatable {
                 Rectangle()
                     .frame(width: normalizeWidth(1), height: normalizeHeight(30))
 
+                // dalga-8 (h.34 + KARAR 52): kısa etiket "$", bakiye ÷100 sanal $.
                 WalletCoin(
-                    coinName: "P1X",
+                    coinName: P1XSymbol.isaret,
                     coinValue: userVM.wallet.map {
-                        TrueScale.exactAmount($0.p1xBalance)
+                        P1XSymbol.dolar($0.p1xBalance, dil: AppLocale.paraDili)
                     } ?? "…",
                     color: Color.rdlMetin
                 )

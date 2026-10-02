@@ -607,7 +607,6 @@
 "Open plans" = "Open plans";
 "Order Summary" = "Order Summary";
 "Outcome is deterministic when the 100% conditions are met." = "Outcome is deterministic when the 100% conditions are met.";
-"P1X / USDT = 1 USDT" = "P1X / USDT = 1 USDT";
 "VIRTUAL $ WALLET" = "VIRTUAL $ WALLET";
 "Virtual $ never sold" = "Virtual $ never sold";
 "Virtual $ never sold — only Gold, scrolls, and items." = "Virtual $ never sold — only Gold, scrolls, and items.";
@@ -846,6 +845,7 @@
 "sales.empty.reason" = "Items you earn in LFA can be listed on the market — your sales will appear here.";
 "sales.empty.cta" = "Open the market";
 "currency.rule.title" = "Two currencies. One rule.";
+"currency.p1x.name" = "VIRTUAL $";
 "currency.p1x.value" = "NEVER SOLD";
 "currency.p1x.desc" = "Never sold. No exceptions. By focusing, by showing up — earned in play.";
 "currency.gold.value" = "BOUGHT OR WON";
@@ -925,7 +925,7 @@
 "orders.mine.empty.title" = "Nothing is locked";
 "orders.mine.empty.body" = "Open bids hold your Virtual $ and open listings hold your items — until they fill or you withdraw them. You have none.";
 "orders.mine.empty.cta" = "Go to the market";
-"orders.mine.locks.p1x" = "HOLDING %@ P1X · does not expire";
+"orders.mine.locks.p1x" = "HOLDING %@ · does not expire";
 "orders.mine.locks.item" = "HOLDING %d ITEM · does not expire";
 "orders.mine.confirm.buy" = "Withdraw this bid? The Virtual $ it holds returns to you.";
 "orders.mine.confirm.sell" = "Withdraw this listing? The items it holds return to you.";
@@ -1419,9 +1419,9 @@
 /* LFA action buttons — permanent names, not abbreviations (İ-01) */
 "lfa.action.tap.sub" = "ATTACK";
 "lfa.action.ulti.sub" = "BURN COMBO";
-"lfa.action.one.sub" = "%@ P1X";
+"lfa.action.one.sub" = "%@";
 "lfa.action.omeg.sub" = "BOSS · %@s";
-"lfa.onegetsu.insufficient" = "Not enough P1X for Onegetsu — %@ required.";
+"lfa.onegetsu.insufficient" = "Not enough Virtual $ for Onegetsu — %@ required.";
 "purchase.guide.a11y" = "How the store works";
 "auth.signup.fault.title" = "Sign-Up Failed";
 
@@ -1467,7 +1467,7 @@
 // Yield yalnız GEÇEN SÜREden hesaplanıyor (tycoon.service.ts:26); item/master
 // girdisi YOK. 12 saat tavanı doğru (MAX_OFFLINE_HOURS = 12) ve korundu.
 "lfa.laser.blurb" = "The laser runs on what you built. It holds up to 12 hours — come back and take it.";
-"lfa.laser.rate" = "%@ P1X / HOUR";
+"lfa.laser.rate" = "%@ / HOUR";
 "lfa.laser.status.none" = "Nothing waiting. The laser fills while you are gone.";
 "lfa.laser.status.ready" = "Tap to harvest what the laser built while you were away.";
 
@@ -2924,8 +2924,8 @@
 "daily.ch.loadError" = "Couldn't load today's challenge";
 "daily.ch.retry" = "Try Again";
 "daily.ch.reachTarget" = "Reach %d chains today — the purse pays in Virtual $.";
-"daily.ch.claimCta" = "CLAIM %d P1X";
-"daily.ch.claimed" = "Reward claimed — +%d P1X added";
+"daily.ch.claimCta" = "CLAIM %@";
+"daily.ch.claimed" = "Reward claimed — +%@ added";
 "daily.ch.protocol" = "PROTOCOL";
 "daily.ch.rules" = "RULES";
 "daily.ch.rule1" = "Same modifier worldwide each UTC day.";
@@ -3169,8 +3169,8 @@
    yuzdelerde. */
 "daily.claim.title.first" = "Daily Champion";
 "daily.claim.title" = "Daily Operation Complete";
-"daily.claim.body.first" = "First daily challenge claimed — +%@ P1X. The streak is yours.";
-"daily.claim.body" = "+%@ P1X added to your wallet";
+"daily.claim.body.first" = "First daily challenge claimed — +%@. The streak is yours.";
+"daily.claim.body" = "+%@ added to your wallet";
 "orders.closingSoon.body" = "%@'s week is nearly settled — every chain still counts.";
 "tpsl.hint.noRoom" = "At this leverage there is no room for a stop: liquidation sits %@ from your entry. Liquidation IS your stop — it closes at 100%% of your margin.";
 "tpsl.hint.narrow" = "Between %@ and %@ · ⚠︎ that's %@ of price. One tick can jump straight past it into liquidation.";
@@ -3181,7 +3181,7 @@
 "games.bouts.allOpen" = "TODAY ALL %@ FULL-REWARD BOUTS OPEN";
 /* Market hasat ONAY diyalogu — sayi politikasi §7b.2 FACT-5/6 korunur:
    miktarlar TAM, ucret BIRIMLI. */
-"market.harvest.confirm" = "Harvest %@ positions for %@ P1X earned. Fee: %@ GOLD. Proceed?";
+"market.harvest.confirm" = "Harvest %@ positions for %@ earned. Fee: %@ GOLD. Proceed?";
 "market.harvest.cta" = "Confirm";
 "market.harvest.cta.busy" = "Realizing...";
 
@@ -4893,9 +4893,9 @@
 "terminal.openPositions" = "Open Positions";
 "lfa.badgePassive" = "BADGE PASSIVE";
 "harvest.passive.offlineHours" = "Offline Hours";
-"harvest.passive.p1xEarned" = "P1X Earned";
+"harvest.passive.p1xEarned" = "$ Earned";
 "lfa.laser.offlineHours" = "OFFLINE HOURS";
-"lfa.laser.p1xEarned" = "P1X EARNED";
+"lfa.laser.p1xEarned" = "$ EARNED";
 "lfa.laser.manageEquipment" = "MANAGE EQUIPMENT";
 "lfa.mode.core" = "LASER FOCUS AGAIN CORE";
 "lfa.mode.coreSub" = "Tap, combo, unleash Omegatsu";

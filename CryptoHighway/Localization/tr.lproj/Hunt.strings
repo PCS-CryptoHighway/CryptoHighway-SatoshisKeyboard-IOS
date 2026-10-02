@@ -34,7 +34,7 @@
 
 /* ── ② HEDEFE KALAN — mesafe hedefin dilinde ─────────────────────────── */
 "hunt.distance.header" = "HEDEFE KALAN";
-"hunt.distance.p1x" = "%@ P1X";
+"hunt.distance.p1x" = "%@";
 "hunt.distance.places" = "eşya sıralarına %d basamak";
 "hunt.distance.inRange" = "MENZİLDE";
 "hunt.distance.inRange.caravan" = "Sanal $ bakiyen en ucuz ilanı karşılıyor.";

@@ -30,6 +30,7 @@ struct ItemSectionContent: View {
                 baseItemCode: vm.selectedPair?.baseItemCode,
                 estimatedText: estimatedTotalText,
                 quoteUnit: getQuoteUnit(),
+                kotaDolar: vm.selectedPair.map { P1XSymbol.isSoftCurrency($0.quoteAsset) } ?? true,
                 isLoading: marketplaceVM.isGetMarketQuoteLoading
             )
             .padding(.top, normalizeHeight(4))
@@ -84,12 +85,12 @@ struct ItemSectionContent: View {
     }
 
     private func getQuoteUnit() -> String {
-        // PARA İŞARETİ (P1XSymbol.swift) — yumuşak para kodu (`"P1X"`, göç
-        // öncesi `"USD"`) ekranda her hâlde P1X. NewTerminalView'daki
-        // `getQuoteUnit()` ile İKİZDİR; ikisi de aynı geçitten geçer.
-        guard let pair = vm.selectedPair else { return P1XSymbol.code }
+        // Yumuşak para kodu (`"P1X"`, göç öncesi `"USD"`) kısa etiketi "$"
+        // (h.34; P1X adı görünmez). NewTerminalView'daki `getQuoteUnit()` ile
+        // İKİZDİR; ikisi de aynı geçitten geçer. Sayının kendisi ayrıca ÷100.
+        guard let pair = vm.selectedPair else { return P1XSymbol.isaret }
         return P1XSymbol.isSoftCurrency(pair.quoteAsset)
-            ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
+            ? P1XSymbol.isaret : (pair.quoteItemName ?? pair.quoteAsset)
     }
 
     private var estimatedTotalText: String? {

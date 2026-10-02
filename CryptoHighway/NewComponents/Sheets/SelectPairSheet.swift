@@ -22,7 +22,8 @@ struct SelectPairSheet: View {
     // `quoteAsset.contains("USD")` ile çalışıyordu; sunucu 2026-04-11'den
     // beri `"P1X"` gönderiyor ⇒ sekme HER ZAMAN BOŞTU. Kardeşi `case 3:`
     // ("ITEM") çalışıyordu — asimetrik ikiz, kusurun en sinsi hâli.
-    private let tabs = ["Owned", "All", P1XSymbol.code, "ITEM"]
+    // dalga-8 (h.34): yumuşak para sekmesinin kısa etiketi "$" (P1X adı görünmez).
+    private let tabs = ["Owned", "All", P1XSymbol.isaret, "ITEM"]
     
     init(isBuyMode: Bool = true, onSelect: @escaping (PairData) -> Void) {
         self.isBuyMode = isBuyMode

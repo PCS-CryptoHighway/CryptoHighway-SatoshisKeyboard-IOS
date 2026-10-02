@@ -11,17 +11,8 @@
 # 333 → 334 kırıyor (strings_doctor onu Swift YORUMUNDAKİ alıntı yüzünden
 # "kullanılıyor" sayıyor). Ekrana gitmez. Kapanış: satırın silinmesi
 # (silme kararı orkestra/Reader'da) — o gün bu satır da buradan silinir.
-P1X / USDT = 1 USDT|ÖLÜ — sökülen sahte liste kalıntısı (CryptoHighwayHome, i18n:[ÖLÜ]); ekrana gitmez
-orders.mine.locks.p1x|MyOrdersView.kilitCumlesi: %@ = order.price (P1X)
-lfa.action.one.sub|LFAPlayView.actionSubLabel: %@ = LFACost.onegetsuP1XShort (P1X)
-lfa.onegetsu.insufficient|LFAStore: %@ = LFACost.onegetsuP1XExact (P1X)
-lfa.laser.rate|LFALaserView.oranSatiri: %@ = harvestResult.formattedRate (P1X/saat)
-daily.ch.claimCta|DailyChallengeView: %d = rewardP1x
-daily.ch.claimed|DailyChallengeView: %d = rewardP1x
-daily.claim.body.first|DailyChallengeViewModel: %@ = günlük ödül (P1X)
-daily.claim.body|DailyChallengeViewModel: %@ = günlük ödül (P1X)
-market.harvest.confirm|Market: ikinci %@ = harvestPreviewData.totalProfitUsd (P1X)
-harvest.passive.p1xEarned|PassiveHarvestSheet: etiketin yanındaki işaretsiz sayı result.formattedAmount (P1X)
-lfa.laser.p1xEarned|LFALaserView: etiketin altındaki işaretsiz sayı result.formattedAmount (P1X)
-hunt.distance.p1x|Hunt.strings · HuntMetin: %@ = av mesafesi (P1X)
-kunye.ladder.cost|Kunye.strings · KunyeMetin: ilk %@ = Reforge basamak bedeli (P1X)
+#
+# 2026-10-03 · dal sk-dalga8 (iOS-8): LİSTE BOŞALDI. 13 R4 satırının sayısı
+# kodda ÷100 sanal $'a çevrildi (`P1XSymbol.dolar` → `SKSanalDolar`, dil
+# zorunlu) ve dizeleri $ diline geçti; ölü kalıntı iki tablodan silindi
+# (Swift yorumundaki alıntı da kalktı). Yeni satır gerekçesiz giremez.

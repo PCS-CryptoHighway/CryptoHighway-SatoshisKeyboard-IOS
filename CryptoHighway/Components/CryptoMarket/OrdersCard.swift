@@ -64,7 +64,7 @@ struct OrdersCard: View {
                         // PARA İŞARETİ (P1XSymbol.swift) — LIMIT bir kripto
                         // KOTASYONU (dolar), SIZE ise P1X. Panoya giden metin
                         // birleştirici karakter taşımaz: birimin adı yazılır.
-                        "\(prettySymbol(coinName)) · \(leverage)x \(side.buyukHarf(.kod)) · LIMIT $\(formattedPrice(limitPrice)) · SIZE \(P1XSymbol.plain(formattedPrice(sizeUsd))) · RESTING · IN-GAME — CryptoHighway"
+                        "\(prettySymbol(coinName)) · \(leverage)x \(side.buyukHarf(.kod)) · LIMIT $\(formattedPrice(limitPrice)) · SIZE \(P1XSymbol.dolar(sizeUsd, dil: AppLocale.paraDili)) · RESTING · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -99,14 +99,13 @@ struct OrdersCard: View {
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(Color.rdlSolukIkincil)
 
-                    // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
-                    Text(P1XSymbol.mark(formattedPrice(marginUsd)))
+                    // teminat P1X → sanal $ (÷100, h.34; P1XSymbol.dolar).
+                    Text(P1XSymbol.dolar(marginUsd, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(P1XSymbol.mark(formattedPrice(marginUsd)))
 
                     Text(AppLocale.t("terminal.limitPrice"))
                         .font(.inter(normalize(10), weight: .regular))
@@ -123,14 +122,13 @@ struct OrdersCard: View {
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
-                    // PARA İŞARETİ (P1XSymbol.swift) — pozisyon büyüklüğü P1X'tir.
-                    Text(P1XSymbol.mark(formattedPrice(sizeUsd)))
+                    // pozisyon büyüklüğü P1X → sanal $ (÷100, h.34; P1XSymbol.dolar).
+                    Text(P1XSymbol.dolar(sizeUsd, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.rdlSoluk)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(P1XSymbol.mark(formattedPrice(sizeUsd)))
 
                 }
                 .padding(.top, normalizeHeight(16))

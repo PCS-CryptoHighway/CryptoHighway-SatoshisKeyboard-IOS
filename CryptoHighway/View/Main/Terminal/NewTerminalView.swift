@@ -719,18 +719,27 @@ struct NewTerminalView: View {
         let quoteImg =
             vm.quoteUserItem?.imageUrl ?? vm.selectedPair?.quoteItemImageUrl
 
+        // dalga-8 (h.34): yumuşak para kotasında fiyat P1X/birim gelir;
+        // oyuncu SANAL $ görür ve yazar (÷100), emir P1X gider (×100).
+        let kotaDolar = vm.selectedPair.map { P1XSymbol.isSoftCurrency($0.quoteAsset) } ?? false
+        let dolarMetni = { (p1x: String) -> String in
+            String(format: "%.2f", (Double(p1x.replacingOccurrences(of: ",", with: ".")) ?? 0) / P1XSymbol.p1xDolar)
+        }
         return PriceSheet(
             isBuyMode: vm.isBuyMode,
             triggerTitle: triggerTitle,
             quoteAssetName: getQuoteUnit(),
-            currentPrice: rawBase,
-            initialPrice: initial,
+            currentPrice: kotaDolar ? dolarMetni(rawBase) : rawBase,
+            initialPrice: kotaDolar ? dolarMetni(initial) : initial,
             baseImageUrl: baseImg,
             quoteImageUrl: quoteImg,
             baseItemCode: vm.baseUserItem?.itemCode ?? vm.selectedPair?.baseItemCode,
             quoteItemCode: vm.quoteUserItem?.itemCode ?? vm.selectedPair?.quoteItemCode,
+            kotaDolar: kotaDolar,
             onConfirm: { newPrice, expiresAt in
-                vm.limitPriceText = newPrice
+                vm.limitPriceText = kotaDolar
+                    ? String(Int64(P1XSymbol.p1x(dolarGirdisi: Double(newPrice.replacingOccurrences(of: ",", with: ".")) ?? 0)))
+                    : newPrice
                 vm.limitExpiresAt = expiresAt
             }
         )
@@ -741,9 +750,10 @@ struct NewTerminalView: View {
         // 2026-04-11'e kadar `"USD"`, o günden beri `"P1X"`; oyuncunun birimi
         // her hâlde P1X. Gösterim adı tek geçitten geçer; filtre/istek hâlâ
         // ham `quoteAsset` ile çalışır.
-        guard let pair = vm.selectedPair else { return P1XSymbol.code }
+        // dalga-8 (h.34): kısa etiket "$" — sayı ayrıca ÷100 (PriceSheet `kotaDolar`).
+        guard let pair = vm.selectedPair else { return P1XSymbol.isaret }
         return P1XSymbol.isSoftCurrency(pair.quoteAsset)
-            ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
+            ? P1XSymbol.isaret : (pair.quoteItemName ?? pair.quoteAsset)
     }
 
     private func statusSheet(image: String, text: String) -> some View {

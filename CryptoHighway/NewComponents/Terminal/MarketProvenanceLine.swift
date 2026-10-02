@@ -194,7 +194,8 @@ struct MarketProvenanceLine: View {
         // `floor` yuvarlar; bu KAYIP için doğru, BEDEL için tersidir. Ölçüm:
         // seviye 1011'de gerçek 1,011T ekranda "1T" görünüyordu — 11 milyar
         // P1X eksik. Oyuncu ödeyeceğinden AZINI okuyordu.
-        let p1x = formatCostToShortNumber(Double(next) * 1_000_000_000)
+        // dalga-8 (h.34): P1X bedeli sanal $ (÷100), kısa, yön YUKARI.
+        let p1x = P1XSymbol.kisaBedel(Double(next) * 1_000_000_000, dil: AppLocale.paraDili)
         // Fiil = rulonun dürüst adı. `calcBaseChance` level < 10'da %100
         // (bedel alınır, basamak kesin gelir) → TAKES. 10'dan itibaren şans
         // 99'dan başlayıp %25'e iner ve BAŞARISIZLIKTA da GOLD + P1X + kopya
@@ -205,7 +206,7 @@ struct MarketProvenanceLine: View {
         // Kısaltılmış ok lehçesi ReforgeTrialBridge'den ("REFINE MASTER →
         // KEYBOARD"): Ancient/Primal basamaklarında 6 haneli sayılar tek
         // satıra sığsın diye — kelime kesilirse dürüstlük de kesilir.
-        return "DŌJŌ → TERMINAL · +\(next) \(verb) \(next) GOLD · \(p1x) P1X · COPY · MASTER"
+        return "DŌJŌ → TERMINAL · +\(next) \(verb) \(next) GOLD · \(p1x) · COPY · MASTER"
     }
 
     // MARK: - Lehçe (ReforgeTrialBridgeLine ile birebir)

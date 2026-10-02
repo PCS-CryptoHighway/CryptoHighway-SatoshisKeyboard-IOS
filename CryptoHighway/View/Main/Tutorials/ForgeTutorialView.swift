@@ -29,11 +29,10 @@ struct ForgeTutorialView: View {
                             ("lock.fill", Color.brandMutedHex, "forge.tut.gate.row.title", "forge.tut.gate.desc"),
                         ])
                         sectionView(titleKey: "forge.tut.cost.title", subtitleKey: "forge.tut.cost.subtitle", items: [
-                            // PARA İŞARETİ (P1XSymbol.swift) — "P1X cost"
-                            // satırının ikonu dollarsign.circle.fill idi:
-                            // gerçek para YOK, dolar glifi de olmamalı.
-                            // x.circle.fill = P1X'in kendi harfi.
-                            ("x.circle.fill", Color.brandCyanHex, "forge.tut.cost.p1x.title", "forge.tut.cost.p1x.desc"),
+                            // Bedel satırının ikonu: 2026-07'de X⃒ ("P1X'in kendi
+                            // harfi") için x.circle.fill olmuştu; dalga-8 (h.34 +
+                            // C8): P1X görünmez, oyunun parası sanal $ → dolar glifi.
+                            ("dollarsign.circle.fill", Color.brandCyanHex, "forge.tut.cost.p1x.title", "forge.tut.cost.p1x.desc"),
                             ("circle.grid.cross.fill", Color.brandGoldHex, "forge.tut.cost.gold.title", "forge.tut.cost.gold.desc"),
                         ])
                         sectionView(titleKey: "forge.tut.rate.title", subtitleKey: "forge.tut.rate.subtitle", items: [

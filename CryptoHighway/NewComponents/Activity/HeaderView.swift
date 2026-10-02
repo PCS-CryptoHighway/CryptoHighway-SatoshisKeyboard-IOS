@@ -636,9 +636,11 @@ struct HeaderP1XCoin: View {
     @EnvironmentObject var router: MainFlowRouter
 
     var body: some View {
+        // dalga-8 (h.34 + KARAR 52): P1X adı görünmez; kısa etiket "$" (R2),
+        // bakiye ÷100 sanal $ (`$12,345.00` / `$12.345,00`).
         HeaderCoin(
-            label: "P1X",
-            value: userVM.wallet.map { TrueScale.exactAmount($0.p1xBalance) } ?? "-",
+            label: P1XSymbol.isaret,
+            value: userVM.wallet.map { P1XSymbol.dolar($0.p1xBalance, dil: AppLocale.paraDili) } ?? "-",
             valueColor: Color.rdlMetin
         )
         // Hücre 24×40pt'lik dar bir VStack; şeffaf boşluk da tıklanabilir

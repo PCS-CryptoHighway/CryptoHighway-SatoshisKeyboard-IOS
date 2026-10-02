@@ -52,8 +52,9 @@ struct TycoonHarvestResult: Codable {
     /// SAYI POLİTİKASI §7b.2 FACT-6 — hasat edilip BAKİYEYE yazılan P1X.
     /// Eski `%.1fK` half-up yuvarlıyordu (1.250 → "1.3K"); oyuncu cüzdanına
     /// düşenden farklı bir sayı görüyordu. Artık tam, gruplu.
+    /// dalga-8 (h.34 + KARAR 52): P1X → sanal $ (÷100, tam) — "$12.50".
     var formattedAmount: String {
-        TrueScale.exactAmount(amountDouble)
+        P1XSymbol.dolar(amountDouble, dil: AppLocale.paraDili)
     }
 
     /// Saat başına oran — aynı kanonik biçimlendiriciden geçer ki hasat
@@ -61,7 +62,7 @@ struct TycoonHarvestResult: Codable {
     /// izlenimi).
     var formattedRate: String? {
         guard let ratePerHour, let d = Double(ratePerHour), d > 0 else { return nil }
-        return TrueScale.exactAmount(d)
+        return P1XSymbol.dolar(d, dil: AppLocale.paraDili)
     }
 
     var formattedHours: String {

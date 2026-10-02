@@ -217,12 +217,14 @@ def main():
     # "fiyat deterministik ve önden görünür": satın alma onay yüzeyinde
     # ödenecek rakam TAM basılır ve gövdede yaşar — hata dalında değil.
     buy = kodlar["BuyItemModal"]
-    if "TrueScale.exactAmount(itemPrice)" not in buy.replace(" ", "").replace(
-            "TrueScale.exactAmount(itemPrice)", "TrueScale.exactAmount(itemPrice)"):
-        if "exactAmount(itemPrice)" not in buy.replace(" ", ""):
-            ihlal.append(
-                "`BuyItemModal` fiyatı TAM basmıyor — `exactAmount(itemPrice)` yok. "
-                "Ödenecek rakam bu yüzeyde kısaltılamaz.")
+    # dalga-8 (2026-10-03, h.34): tam fiyat `P1XSymbol.tutar(itemPrice, …)` —
+    # yumuşak parada tam sanal $ (`SKSanalDolar.metin`), GOLD/ITEM'de
+    # `TrueScale.exactAmount`. İkisi de kısaltmasız.
+    sikisik = buy.replace(" ", "")
+    if "exactAmount(itemPrice)" not in sikisik and "P1XSymbol.tutar(itemPrice," not in sikisik:
+        ihlal.append(
+            "`BuyItemModal` fiyatı TAM basmıyor — `P1XSymbol.tutar(itemPrice, …)` "
+            "(ya da `exactAmount(itemPrice)`) yok. Ödenecek rakam bu yüzeyde kısaltılamaz.")
     for k in KISALTANLAR:
         if k in buy:
             ihlal.append(
@@ -248,7 +250,8 @@ def main():
             "DÜŞTÜKTEN sonra görünür (reaktif bakiye = sessiz kayıp).")
     if "purseAmount" not in buy:
         ihlal.append("`BuyItemModal` `purseAmount` hesabını kaybetmiş — kese satırı boş konuşur.")
-    if "exactAmount(userVM.wallet?.usdBalance" not in buy.replace(" ", ""):
+    if ("exactAmount(userVM.wallet?.usdBalance" not in buy.replace(" ", "")
+            and "P1XSymbol.dolar(userVM.wallet?.usdBalance," not in buy.replace(" ", "")):
         ihlal.append(
             "Kese satırı bakiyeyi TAM basmıyor — kısaltılmış bakiye üstteki tam "
             "fiyatla karşılaştırılamaz (SAYI POLİTİKASI §7b.2).")

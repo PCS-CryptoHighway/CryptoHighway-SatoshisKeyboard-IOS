@@ -92,10 +92,15 @@ MUTASYONLAR = [
                               "Right tap outside boss phase — +10 combo, costs 1M P1X.")),
     ("M6 yeni CH anahtarı P1X yazıyor", 1,
      lambda h: satir_ekle(h, "en", '"yeni.cta" = "Earn P1X";')),
+    # dalga-8 (2026-10-03): liste BOŞ — bayat-istisna yasası sentetik satırla
+    # kurulur: listede P1X taşımayan (çevrilmiş) bir anahtar → "bayat".
     ("M7 istisna bayat: R4 dizesi çevrildi, liste daralmadı", 1,
-     lambda h: deger_degistir(h, "en", "daily.ch.claimCta", "CLAIM %d")),
+     lambda h: (h / ISTISNA).write_text((h / ISTISNA).read_text(encoding="utf-8")
+                                        + "daily.ch.claimCta|DailyChallengeView (çevrildi)\n", encoding="utf-8")),
     ("M8 istisna anahtarı tablodan silindi", 1,
-     lambda h: satir_sil(h, "tr", "lfa.laser.rate")),
+     lambda h: ((h / ISTISNA).write_text((h / ISTISNA).read_text(encoding="utf-8")
+                                         + "lfa.laser.rate|LFALaserView\n", encoding="utf-8"),
+                satir_sil(h, "tr", "lfa.laser.rate"))),
     ("M9 listeye tabloda olmayan anahtar eklendi", 1,
      lambda h: (h / ISTISNA).write_text((h / ISTISNA).read_text(encoding="utf-8")
                                         + "uydurma.anahtar|gerekçesiz\n", encoding="utf-8")),

@@ -422,7 +422,9 @@ struct LFAButton: View {
                 // (feedback_lfa_tapzone_gesture) — salt gösterim.
                 .overlay(alignment: .bottom) {
                     if !lfaStore.canOmegatsu {
-                        Text(verbatim: "ONE · \(AppLocale.t("lfa.action.one.sub"))")
+                        // dalga-8: dize "%@ P1X" BİÇİMLENMEDEN basılıyordu ("ONE · %@ P1X");
+                        // artık bedel sanal $ ile doldurulur (h.34).
+                        Text(verbatim: "ONE · " + String(format: AppLocale.t("lfa.action.one.sub"), LFACost.onegetsuP1XShort))
                             .font(.system(size: normalize(6), weight: .black, design: .monospaced))
                             .tracking(1)
                             .foregroundStyle(Color.rdlSolukIkincil)

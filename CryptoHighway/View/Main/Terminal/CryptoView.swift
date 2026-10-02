@@ -770,12 +770,10 @@ struct CryptoView: View {
         // Kuşansız (worn=nil) → .colorPrimary1 ile birebir eski nötr hal (sıfır regresyon).
         let wornAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
         let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? (wornAccent ?? .colorPrimary1) : .colorError)
-        let pnlSign = isPositive && pnl != 0 ? "+" : ""
-        // PARA İŞARETİ (P1XSymbol.swift) — uPNL P1X cinsindendir.
-        let pnlString = P1XSymbol.mark(
-            sign: pnlSign,
-            String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
-        )
+        // dalga-8 (h.34 + KARAR 52): uPNL P1X'tir → sanal $ (÷100).
+        // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
+        let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                                : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
 
         return HStack(spacing: normalizeWidth(8)) {
             Text(AppLocale.t("pro.hud.upnlSim"))
@@ -789,7 +787,6 @@ struct CryptoView: View {
                 .animation(.easeInOut(duration: 0.3), value: pnl)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .p1xVoice(pnlString)
 
             Spacer()
 
@@ -826,12 +823,10 @@ struct CryptoView: View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
         let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? .colorPrimary1 : .colorError)
-        let pnlSign = isPositive && pnl != 0 ? "+" : ""
-        // PARA İŞARETİ (P1XSymbol.swift) — realize edilecek PnL P1X cinsindendir.
-        let pnlString = P1XSymbol.mark(
-            sign: pnlSign,
-            String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
-        )
+        // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
+        // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
+        let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                                : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
         let count = positionsVM.openPositions.count
 
         return VStack(spacing: normalizeHeight(20)) {
@@ -867,7 +862,6 @@ struct CryptoView: View {
                         .foregroundStyle(pnlColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(pnlString)
                 }
             }
             // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)

@@ -162,7 +162,12 @@ struct MyOrdersView: View {
     /// BUY P1X kilitler, SELL item kilitler. Ayrım oyuncuya SÖYLENİR —
     /// "emir" soyut bir kelimedir, "10 P1X tutuluyor" değildir.
     private func kilitCumlesi(_ order: MarketOrder) -> String {
-        let miktar = order.price ?? "0"
+        // dalga-8 (h.34): fiyat P1X/birim → sanal $ (÷100).
+        // ⚠ AÇIK (ölçüldü 2026-10-03): sunucu BUY'da `reservedAmount =
+        // fiyat × adet` tutar (matching.engine.ts:191) ama uç onu göndermez;
+        // bu satır BİRİM fiyatı "tutuluyor" diye basar. İstemci çarpımı
+        // uydurmaz (taker dolumu daha ucuza düşebilir) → Server dilimi.
+        let miktar = P1XSymbol.dolar(order.price ?? "0", dil: AppLocale.paraDili)
         return order.isBuy
             ? String(format: AppLocale.t("orders.mine.locks.p1x"), miktar)
             : String(format: AppLocale.t("orders.mine.locks.item"), order.remainingQty)

@@ -153,7 +153,8 @@ struct ProfileItem: View {
                     .font(.inter(normalize(16), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
-                Text("\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X")
+                // dalga-8 (h.34): P1X bakiye → sanal $ (÷100), ad görünmez.
+                Text(P1XSymbol.dolar(userVM.wallet?.p1xBalance ?? "0", dil: AppLocale.paraDili))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())

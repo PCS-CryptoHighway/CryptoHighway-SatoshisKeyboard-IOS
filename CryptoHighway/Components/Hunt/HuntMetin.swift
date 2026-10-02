@@ -40,7 +40,7 @@ enum HuntMetin {
         "hunt.distance.inRange": "IN RANGE",
         "hunt.distance.inRange.board": "You are inside the item ranks. The daily board closes at 00:00 UTC.",
         "hunt.distance.inRange.caravan": "Your Virtual $ covers the cheapest listing.",
-        "hunt.distance.p1x": "%@ P1X",
+        "hunt.distance.p1x": "%@",
         "hunt.distance.places": "%d places to the item ranks",
         "hunt.drill.empty": "The board of quests has not arrived.",
         "hunt.drill.go": "Go",

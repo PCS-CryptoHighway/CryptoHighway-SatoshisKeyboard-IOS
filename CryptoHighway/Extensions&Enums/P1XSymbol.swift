@@ -4,6 +4,22 @@
 //
 //  PARA İŞARETİ POLİTİKASI — tek geçit.
 //
+//  🔴 YASA DEĞİŞTİ (2026-10-03, dal sk-dalga8 · plan §0.4 h.34 + Reader C8 +
+//  KARAR 52): oyuncunun gördüğü tek sanal para **sanal $**'dır; P1X sunucuda
+//  DEFTER BİRİMİ olarak yaşar, adı ve X⃒ işareti oyuncuya GÖRÜNMEZ.
+//  100 P1X = 1 $. Bu dosya artık işaret basmaz: P1X tutarını ÷100 ile sanal
+//  $'a çevirip TEK biçimleyiciye (`SKSanalDolar`, dil zorunlu) verir.
+//    · `dolar(p1x, dil:)` · `isaretliDolar` · `kisaDolar` — girdi P1X'tir.
+//    · Kripto PİYASA FİYATI (BTC/ETH kotasyonu, emrin limit fiyatı, giriş/
+//      likidasyon fiyatı) hâlâ kapsam DIŞIDIR: zaten $'dır, bölünmez.
+//    · Oyuncunun YAZDIĞI tutar (numpad, limit fiyatı) $'dır; sunucuya P1X
+//      giderken ×100 (`p1x(dolarGirdisi:)`).
+//  Aşağıdaki "DOLAR İŞARETİ = GERÇEK PARA" yasası ve X⃒ glifi bu tarihe kadar
+//  geçerliydi; tarihçe olarak duruyor (sanal $ VIRTUAL $ rozetiyle yaşar,
+//  plan §0.3; gerçek para yüzeyleri StoreKit `displayPrice` taşır).
+//
+//  ─── TARİHÇE (2026-10-03 öncesi yasa) ───────────────────────────────────
+//
 //  YASA:
 //    DOLAR İŞARETİ GÖRDÜĞÜN YERDE GERÇEK PARA VARDIR, BAŞKA HİÇBİR YERDE
 //    YOKTUR.
@@ -67,50 +83,98 @@
 //  yasası bozulmadan geçerlidir.
 //
 
-import SwiftUI
+import Foundation
 
 enum P1XSymbol {
 
-    // MARK: - İşaret
-
-    /// P1X'in para işareti: ortasından dikey çizgi geçen X.
-    /// `X` (U+0058) + `COMBINING LONG VERTICAL LINE OVERLAY` (U+20D2).
-    static let symbol = "X\u{20D2}"
-
-    /// Birimin sade adı. Dışa aktarılan metin, VoiceOver ve font garantisi
-    /// olmayan her yüzey bunu kullanır.
+    /// Birimin İÇ adı (sunucu kodu). Oyuncuya GÖRÜNMEZ (h.34).
     static let code = "P1X"
 
-    // MARK: - İşaretleme (SAYIYA DOKUNMAZ)
+    /// Sanal $'ın kısa etiketi (p1x_ad R2) — sekme, başlık, alan öneki.
+    /// Tek yerde durur ki "$" literali yalnız bu geçitte yaşasın
+    /// (`dolar_isareti_guard` Y2). Sayının kendisi `dolar(…)` ile biçimlenir.
+    static let isaret = "$"
 
-    /// Hazır formatlanmış bir tutarın önüne işareti koyar.
-    /// Çağıran taraf sayıyı nasıl ürettiyse öyle kalır (TrueScale /
-    /// formattedPrice sözleşmeleri korunur).
-    static func mark(_ formatted: String) -> String {
-        "\(symbol)\(formatted)"
+    /// 100 P1X = 1 $ (h.34).
+    static let p1xDolar: Double = 100
+
+    // MARK: - P1X → sanal $ (h.34 · KARAR 52)
+
+    /// P1X defter tutarı → sanal $ metni: `$12,345.67` / `$12.345,67`.
+    static func dolar(_ p1x: Double, dil: SKParaDili) -> String {
+        SKSanalDolar.metin(p1x / p1xDolar, dil: dil)
     }
 
-    /// İşaretli tutar: `+`/`-` öneki işaretin ÖNÜNDE durur ("-X⃒1,234.50"),
-    /// tıpkı "-$1,234.50" gibi.
-    static func mark(sign: String, _ formatted: String) -> String {
-        "\(sign)\(symbol)\(formatted)"
+    static func dolar(_ p1x: Decimal, dil: SKParaDili) -> String {
+        dolar(NSDecimalNumber(decimal: p1x).doubleValue, dil: dil)
     }
 
-    /// Dışa aktarılan metin için sade biçim: "1,234.50 P1X".
-    /// Birleştirici karakter TAŞIMAZ (pano/paylaşım font garantisi yok).
-    static func plain(_ formatted: String) -> String {
-        "\(formatted) \(code)"
+    /// Sunucu metni (`"123456"`) → sanal $. Biçimsizse `—` (uydurma yok).
+    static func dolar(_ p1x: String?, dil: SKParaDili) -> String {
+        guard let v = sayi(p1x) else { return "—" }
+        return dolar(v, dil: dil)
     }
 
-    /// Önekli (± işaretli) hazır metni DOĞRU SIRAYLA işaretler.
-    /// `mark()` körce başa yapıştırdığı için "-1.3K" → "X⃒-1.3K" gibi bozuk
-    /// dizilim üretiyordu; burada işaret önde kalır: "-X⃒1.3K".
-    /// Sayıya dokunmaz (TrueScale sözleşmesi korunur).
-    static func markSigned(_ formatted: String) -> String {
-        guard let first = formatted.first,
-              first == "-" || first == "\u{2212}" || first == "+"
-        else { return mark(formatted) }
-        return mark(sign: String(first), String(formatted.dropFirst()))
+    /// İşaretli: `+$0.75` · `-$0,75` · sıfırda `+`.
+    static func isaretliDolar(_ p1x: Double, dil: SKParaDili) -> String {
+        SKSanalDolar.isaretli(p1x / p1xDolar, dil: dil)
+    }
+
+    static func isaretliDolar(_ p1x: String?, dil: SKParaDili) -> String {
+        guard let v = sayi(p1x) else { return "—" }
+        return isaretliDolar(v, dil: dil)
+    }
+
+    /// Kısa: `$1.2M` / `$1,2 Mn` (yön −∞, KARAR 52).
+    static func kisaDolar(_ p1x: Double, dil: SKParaDili) -> String {
+        SKSanalDolar.kisa(p1x / p1xDolar, dil: dil)
+    }
+
+    /// BEDEL kısası: yön YUKARI (`formatCostToShortNumber` yasası — bedel
+    /// küçük görünmez). Tek biçimleyicinin −∞ yolunun aynası: ceil(x) =
+    /// −floor(−x); kademe atlaması da oradan gelir ($999.95K → `$1M`).
+    static func kisaBedel(_ p1x: Double, dil: SKParaDili) -> String {
+        guard p1x > 0 else { return kisaDolar(p1x, dil: dil) }
+        let s = SKSanalDolar.kisa(-p1x / p1xDolar, dil: dil)
+        return s.hasPrefix("-") ? String(s.dropFirst()) : s
+    }
+
+    /// Oyuncunun $ olarak yazdığı tutar → sunucuya gidecek P1X (×100, cent'e
+    /// yuvarlanır; P1X tam sayıdır — `Decimal(36,0)`).
+    static func p1x(dolarGirdisi usd: Double) -> Double {
+        // En yakın cent, yön AÇIK: girdi ondalık yazılmış bir tutardır;
+        // `.down` 0,29 × 100 = 28,999… ikili kaymasını 28'e indirirdi.
+        (usd * p1xDolar).rounded(.toNearestOrAwayFromZero)
+    }
+
+    /// Kısa etiket (p1x_ad R2): yumuşak para kodu → "$", ITEM adı aynen.
+    /// YALNIZ ad/başlık/sekme içindir; bir SAYININ yanına konmaz — P1X sayısı
+    /// "$" etiketiyle 100 kat yanlış okunur. Sayı `dolar(…)` ile biçimlenir.
+    /// (Eski `displayCode` "P1X" basıyordu; 2026-10-03'te kalktı.)
+    static func kisaAd(_ backendCode: String) -> String {
+        isSoftCurrency(backendCode) ? isaret : backendCode
+    }
+
+    /// İlan/teklif tutarı kendi para birimiyle (SAYI POLİTİKASI §7b.2 FACT-4,
+    /// tam): yumuşak parada sanal $ (`$1,240.00`, ÷100); ITEM/GOLD parada
+    /// tam adet + kod ("12 GOLD"). Silkroad vitrini, satın alma onayı, kese
+    /// künyesi ve teklif satırları aynı kuraldan okur.
+    static func tutar(_ ham: String?, birim: String, dil: SKParaDili) -> String {
+        isSoftCurrency(birim) ? dolar(ham, dil: dil) : "\(TrueScale.exactAmount(ham)) \(birim)"
+    }
+
+    /// Teklif/fiyat girdisi sunucuya: yumuşak para ilanında oyuncu $ yazar →
+    /// P1X tam sayı metni (×100); GOLD/ITEM ilanında girdi aynen gider.
+    static func gonderim(_ girdi: String, birim: String) -> String {
+        guard isSoftCurrency(birim), let v = sayi(girdi.replacingOccurrences(of: ",", with: ".")) else { return girdi }
+        return String(Int64(p1x(dolarGirdisi: v)))
+    }
+
+    /// `"1234.5"` · `"1,234.5"` → Double; boş/biçimsiz → nil.
+    static func sayi(_ metin: String?) -> Double? {
+        guard let t = metin?.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespaces),
+              !t.isEmpty, let v = Double(t), v.isFinite else { return nil }
+        return v
     }
 
     // MARK: - YUMUŞAK PARA KODU geçidi (tek doğruluk kaynağı)
@@ -152,104 +216,4 @@ enum P1XSymbol {
         return softCurrencyCodes.contains(backendCode.buyukHarf(.kod))
     }
 
-    // MARK: - Birim ADI geçidi (backend kodu → oyuncunun gördüğü ad)
-
-    /// Backend'in yumuşak para KODU ekranda AYNEN basıldığında oyuncuya
-    /// yanlış BİRİM söylenir: item fiyatı, pair kotasyonu, cüzdan künyesi ve
-    /// satın alma onayları "1,240 USD" diyordu. Sayı doğruydu, birim yanlıştı.
-    /// (`UserWallet.usdBalance` zaten yalnızca `p1xBalance`'ın takma adıdır.)
-    ///
-    /// Bu geçit YALNIZ GÖSTERİM adını çevirir; filtreleme/eşleştirme/istek
-    /// gövdesi hâlâ ham kodu kullanır (davranış değişmez).
-    /// ITEM tarafındaki birimler (GOLD, KEYBOARD…) kendi adlarıyla geçer.
-    static func displayCode(_ backendCode: String) -> String {
-        isSoftCurrency(backendCode) ? code : backendCode
-    }
-
-    // MARK: - TrueScale köprüsü (yeni çağrı yerleri için)
-
-    /// Tam para (2 hane, gruplu, floor) + işaret. FACT-1/2/3.
-    static func money(_ value: Double) -> String {
-        mark(TrueScale.exactMoney(value))
-    }
-
-    /// Backend Decimal string'i → tam para + işaret.
-    static func money(_ value: String?) -> String {
-        mark(TrueScale.exactMoney(value))
-    }
-
-    /// Tam miktar (ödül / maliyet) + işaret. FACT-4 / FACT-6.
-    static func amount(_ value: Double) -> String {
-        mark(TrueScale.exactAmount(value))
-    }
-
-    /// Backend Decimal string'i → tam miktar + işaret.
-    static func amount(_ value: String?) -> String {
-        mark(TrueScale.exactAmount(value))
-    }
-
-    // MARK: - Erişilebilirlik
-
-    /// Gösterilen metnin VoiceOver karşılığı. İşaret "X" diye OKUNMAZ;
-    /// birimin adı sonda söylenir: "X⃒1,234.50" → "1,234.50 P1X".
-    static func spoken(_ displayed: String) -> String {
-        let bare = displayed
-            .replacingOccurrences(of: symbol, with: "")
-            .trimmingCharacters(in: .whitespaces)
-        return bare.isEmpty ? code : "\(bare) \(code)"
-    }
-}
-
-// MARK: - Çizilmiş glif
-
-/// P1X işaretinin çizilmiş hâli — hero/büyük gösterimler için.
-///
-/// Birleştirici karakterin çizgisi fallback fonttan gelir ve kalınlığı ana
-/// fontun ağırlığına uymaz; 30pt üstü başlıklarda bu fark görünür olur.
-/// Burada çizgi doğrudan çizilir ve punto ile ORANTILANIR.
-///
-/// Metrik notu: hem Inter'de hem SF Mono'da metin kutusunun dikey merkezi
-/// ile X'in optik merkezi ~0.36em'de çakışır (ascent/descent ve cap-height
-/// oranlarından); bu yüzden `.center` hizalaması doğrudur ve simülatörde
-/// gözle doğrulanmıştır.
-struct P1XGlyph: View {
-    /// Yanındaki rakamla aynı punto.
-    let size: CGFloat
-    /// Rakamlarla aynı font ailesi kullanılmalı.
-    var font: Font
-    /// Çizgi kalınlığı / punto oranı. Bold gövdede 0.085 doğrulandı.
-    var strokeRatio: CGFloat = 0.085
-    /// Çizgi yüksekliği / punto oranı. 1.0 = dolar işaretindeki gibi X'in
-    /// üstünden ve altından taşar.
-    var lengthRatio: CGFloat = 1.0
-
-    var body: some View {
-        Text("X")
-            .font(font)
-            .overlay(alignment: .center) {
-                Rectangle()
-                    .frame(
-                        width: max(1, (size * strokeRatio).rounded()),
-                        height: size * lengthRatio
-                    )
-            }
-            .accessibilityHidden(true)
-    }
-}
-
-// MARK: - VoiceOver geçidi
-
-extension View {
-    /// Tek `Text` için: ekranda işaret, kulakta "P1X".
-    /// Kullanım: `Text(P1XSymbol.mark(x)).p1xVoice(P1XSymbol.mark(x))`
-    func p1xVoice(_ displayed: String) -> some View {
-        accessibilityLabel(Text(P1XSymbol.spoken(displayed)))
-    }
-
-    /// `P1XGlyph` + rakam gibi ÇOK PARÇALI gösterimler için: parçalar tek
-    /// erişilebilirlik öğesine toplanır ve "1,234.50 P1X" okunur.
-    func p1xVoiceGroup(_ formatted: String) -> some View {
-        accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(P1XSymbol.plain(formatted)))
-    }
 }

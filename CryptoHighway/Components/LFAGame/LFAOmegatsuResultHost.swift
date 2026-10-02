@@ -969,7 +969,7 @@ struct LFAOmegatsuResultHost: View {
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(Color.rdlSoluk)
                             .tracking(0.5)
-                        Text("+\(formatP1xReward(rewardNum)) P1X")
+                        Text(verbatim: "+" + formatP1xReward(rewardNum))
                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.brandCyan)
                     }
@@ -1220,8 +1220,9 @@ struct LFAOmegatsuResultHost: View {
     /// Kısaltma kaldırıldı: eski `%.0fK` half-up ile 1.500 P1X'i "2K", 12.499'u
     /// "12K" gösteriyordu (oyuncu ne aldığını YANLIŞ biliyordu). Burası ayrıca
     /// performans SONRASI yüzeydir (§7b.3 R2) — tam sayı zorunlu.
+    /// dalga-8 (h.34): P1X ödülü sanal $ (÷100, tam); ad görünmez.
     private func formatP1xReward(_ value: Double) -> String {
-        TrueScale.exactAmount(value)
+        P1XSymbol.dolar(value, dil: AppLocale.paraDili)
     }
 
     /// 🔴 KANONİK KAYNAĞA BAĞLANDI (2026-08-24) — bu fonksiyon kendi renk

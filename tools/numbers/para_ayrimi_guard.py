@@ -194,7 +194,11 @@ def etiketli(args: list[str], ad: str) -> str | None:
 
 
 def dize_literali(ifade: str) -> str | None:
-    """`"GOLD"` → GOLD. İnterpolasyon/dinamik ifade → None."""
+    """`"GOLD"` → GOLD. İnterpolasyon/dinamik ifade → None.
+    dalga-8 (2026-10-03, h.34): `P1XSymbol.isaret` sabiti `"$"`tır (tek
+    yerde tanımlı, `P1XSymbol.swift`); etiket olarak `"$"` okunur."""
+    if ifade.strip() == "P1XSymbol.isaret":
+        return "$"
     m = re.fullmatch(r'"([^"\\]*)"', ifade.strip())
     return m.group(1) if m else None
 

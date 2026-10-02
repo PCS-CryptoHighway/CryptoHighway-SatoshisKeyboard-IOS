@@ -70,9 +70,9 @@ struct LeverageLimitMarket: View {
                         value: $marginUsdInput,
                         placeholder: "\(Int(coinValue))",
                         isFocused: $isCoinFocused,
-                        // PARA İŞARETİ (P1XSymbol.swift) — girilen teminat
-                        // P1X'tir (slider max = wallet.usdBalance = P1X).
-                        suffix: P1XSymbol.symbol
+                        // dalga-8 (h.34): girilen teminat SANAL $'dır
+                        // (gönderimde ×100 P1X; slider max = P1X bakiye ÷100).
+                        prefix: P1XSymbol.isaret
                     )
                     .onChange(of: marginUsdInput) {
                         _,
@@ -88,8 +88,8 @@ struct LeverageLimitMarket: View {
                         value: $coinValue,
                         mode: .coin(
                             min: 1,
-                            max: Double(userVM.wallet?
-                                .usdBalance ?? "0") ?? 0
+                            max: ((Double(userVM.wallet?
+                                .usdBalance ?? "0") ?? 0) / P1XSymbol.p1xDolar).rounded(.down)
                         ),
                         tickCount: 5,
                         trackHeight: 1,

@@ -394,12 +394,17 @@ class NewTerminalViewModel: ObservableObject {
         // Karşılaştırma ham `== "USD"` idi: bugün KAZA ESERİ doğru sonuç
         // veriyordu (false → `quoteItemName` zaten 'P1X' geliyor). Ölü ama
         // yanlış bir mandal, ilk şema değişiminde sessizce yanlışa döner.
-        let quoteName = P1XSymbol.isSoftCurrency(pair.quoteAsset)
-            ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
-        
+        // dalga-8 (h.34): yumuşak para kotası sanal $ (÷100, "$12.34"); ITEM
+        // kotası adet + adı. Sayı ve birim tek yerden (`kotaTutari`).
+        let kotaDolar = P1XSymbol.isSoftCurrency(pair.quoteAsset)
+        let quoteName = pair.quoteItemName ?? pair.quoteAsset
+        let kotaTutari = { (ham: String) -> String in
+            kotaDolar ? P1XSymbol.dolar(ham, dil: AppLocale.paraDili) : "\(formattedPrice(ham)) \(quoteName)"
+        }
+
         let priceString = pairSnapShot?.lastPrice ?? pair.lastPrice ?? "0"
-        
-        let rateText = "1 \(baseName) = \(formattedPrice(priceString)) \(quoteName)"
+
+        let rateText = "1 \(baseName) = \(kotaTutari(priceString))"
         
         var impactText = "0.00%"
         
@@ -419,7 +424,7 @@ class NewTerminalViewModel: ObservableObject {
         }
         
         let totalVal = marketQuote?.estimatedTotal ?? "0"
-        let minReceivedText = "\(formattedPrice(totalVal)) \(quoteName)"
+        let minReceivedText = kotaTutari(totalVal)
         
         return PriceInfoDisplayData(rate: rateText, impact: impactText, minReceived: minReceivedText)
     }

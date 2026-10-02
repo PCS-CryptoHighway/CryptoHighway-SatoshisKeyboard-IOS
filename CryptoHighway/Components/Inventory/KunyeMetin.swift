@@ -52,7 +52,7 @@ enum KunyeMetin {
         "kunye.ladder.state.rank.band": "RANK %@–%@ LANDS A PIECE",
         "kunye.ladder.consumable": "NO LADDER. SPENT IN THE REFORGE, NOT CLIMBED.",
         "kunye.ladder.next": "NEXT · %@",
-        "kunye.ladder.cost": "%@ P1X · %@ GOLD · BASE %@%%",
+        "kunye.ladder.cost": "%@ · %@ GOLD · BASE %@%%",
         "kunye.ladder.copy.scroll": "Burns a %@ copy. A Copy Scroll can stand in for it.",
         "kunye.ladder.copy.crossing": "Burns a %@ copy. No scroll covers this crossing.",
         "kunye.ladder.copy.tier": "Burns a %@ copy, or one at %@ for +%@ on the roll.",

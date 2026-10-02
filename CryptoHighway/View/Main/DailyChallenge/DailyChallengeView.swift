@@ -376,7 +376,8 @@ struct DailyChallengeView: View {
                     ProgressView().tint(.colorBackgroundDark)
                 } else {
                     Image(systemName: "gift.fill")
-                    Text(String(format: AppLocale.t("daily.ch.claimCta"), rewardP1x))
+                    // dalga-8 (h.34): ödül P1X → sanal $ (÷100); dize %d → %@.
+                    Text(String(format: AppLocale.t("daily.ch.claimCta"), P1XSymbol.dolar(Double(rewardP1x), dil: AppLocale.paraDili)))
                         .tracking(1.5)
                 }
             }
@@ -419,7 +420,7 @@ struct DailyChallengeView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: normalize(13), weight: .bold))
                 .foregroundStyle(Color.brandCyan)
-            Text(String(format: AppLocale.t("daily.ch.claimed"), rewardP1x))
+            Text(String(format: AppLocale.t("daily.ch.claimed"), P1XSymbol.dolar(Double(rewardP1x), dil: AppLocale.paraDili)))
                 .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(Color.brandCyan)
             Spacer()
