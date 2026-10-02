@@ -359,10 +359,12 @@ def main() -> int:
         # (a) Kart: işaret fiyatın KENDİ metninde olmalı. "dosyada bir yerde
         #     SIMULATED geçiyor" yeterli sayılsaydı, ibareyi kartın görünmeyen
         #     bir köşesine taşıyan mutasyon YEŞİL kalırdı.
-        oran_satiri = re.search(r'Text\(\s*\n?\s*"[^"]*formattedPrice\(price\)[^"]*"', kart)
+        # Çapa (dalga-7, 2026-10-02): fiyat `HistoryPara.fiyat(price, …)` ile
+        # basılır (dolarlı ağda ÷100); iddia aynı — ibare o Text'in içinde.
+        oran_satiri = re.search(r'Text\(\s*\n?\s*"[^"]*HistoryPara\.fiyat\(price[^"]*"', kart)
         if not oran_satiri:
             ihlaller.append(
-                "HistoryCard: `formattedPrice(price)` tek bir Text dizesinde "
+                "HistoryCard: `HistoryPara.fiyat(price, …)` tek bir Text dizesinde "
                 "bulunamadı — oran satırı değişmiş, iddia yeniden çapalanmalı."
             )
         elif "· virtual $" not in oran_satiri.group(0):
@@ -385,9 +387,9 @@ def main() -> int:
             )
 
         # (c) Detay ekranı: fiyatı KENDİ basıyor → işareti KENDİ taşımalı.
-        if "formattedPrice(params.price)" not in detay:
+        if not re.search(r"HistoryPara\.oranSatiri\([^)]*price:\s*params\.price", detay):
             ihlaller.append(
-                "HistoryDetailView `formattedPrice(params.price)` basmıyor — "
+                "HistoryDetailView `HistoryPara.oranSatiri(…, price: params.price)` basmıyor — "
                 "iddia bayat, sembol yeniden çapalanmalı."
             )
         if not ISARET.search(detay):

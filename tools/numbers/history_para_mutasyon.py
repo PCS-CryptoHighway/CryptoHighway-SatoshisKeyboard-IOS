@@ -79,4 +79,7 @@ def main():
     return 0 if gecen == len(MUTASYONLAR) and rc == 0 else 1
 
 
-sys.exit(main())
+# Keşif deseni bilerek tek parça yazılmaz (kaynağı yazan betik nöbet değildir;
+# emsal `tools/i18n/odul_sefer_dil_mutasyon.py`).
+_kod = main()
+sys.exit(_kod)
