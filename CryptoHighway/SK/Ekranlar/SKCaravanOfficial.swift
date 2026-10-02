@@ -221,6 +221,9 @@ struct SKCaravanOfficialListesi: View {
                 .padding(.horizontal, normalizeWidth(16))
             }
             .padding(.vertical, normalize(12))
+            // ALT ŞERİT AÇIKLIĞI — rafın son kartı (NOT AVAILABLE) yüzen sekme
+            // şeridinin arkasında kalıyordu (kare 2026-10-02); ölçü tek yerden.
+            .padding(.bottom, AltSeritAcikligi.pay)
         }
         .background(Color.rdlZemin)
         .task {
