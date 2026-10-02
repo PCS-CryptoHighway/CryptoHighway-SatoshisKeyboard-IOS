@@ -460,7 +460,7 @@
     "kaybolan": "HXP",
     "etkilenmeyenler": [
       "score",
-      "P1X",
+      "$",
       "drop"
     ]
   },
@@ -633,8 +633,8 @@
     },
     {
       "kimlik": "kota-doldu-hxp",
-      "enMetin": "Your runs still count: score, P1X and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.",
-      "trMetin": "Koşuların sayılmaya devam ediyor: score, P1X ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.",
+      "enMetin": "Your runs still count: score, Virtual $ and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.",
+      "trMetin": "Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.",
       "kanal": "HIGHWAY_PASS",
       "gorselDil": "KAZANIM",
       "token": "brandGold",
