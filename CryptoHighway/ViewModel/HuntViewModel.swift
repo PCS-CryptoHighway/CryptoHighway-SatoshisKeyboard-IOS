@@ -32,6 +32,10 @@ final class HuntViewModel: ObservableObject {
     /// Şu an yazılmakta olan slot — çift dokunuşu kapatır.
     @Published private(set) var yazilan: Int?
     @Published var hataMesaji: String?
+    /// Hata bir BIRAKMA'dan geldiyse o slotun sırası — hata o slotun UNMARK
+    /// tuşunun yanında çizilir, defterin başında değil (hata yerinde, K1 rolü;
+    /// `SeferViewModel.hataSeferi` emsali).
+    @Published private(set) var hataSlotu: Int?
 
     private var cancellables = Set<AnyCancellable>()
     private var sonOkuma: Date?
@@ -57,10 +61,12 @@ final class HuntViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     // SESSİZ DÜŞÜŞ YOK: okuma düşerse "hiç hedef yok" DENMEZ.
                     self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataSlotu = nil
                 }
             } receiveValue: { [weak self] d in
                 self?.durum = d
                 self?.hataMesaji = nil
+                self?.hataSlotu = nil
             }
             .store(in: &cancellables)
     }
@@ -84,6 +90,7 @@ final class HuntViewModel: ObservableObject {
                 self.yazilan = nil
                 if case .failure(let error) = completion {
                     self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataSlotu = nil
                 }
             } receiveValue: { [weak self] _ in
                 // Durumu SUNUCUDAN tazele — yerel iyimser yazım yok.
@@ -109,6 +116,7 @@ final class HuntViewModel: ObservableObject {
                 self.yazilan = nil
                 if case .failure(let error) = completion {
                     self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataSlotu = slot
                 }
             } receiveValue: { [weak self] _ in
                 self?.sonOkuma = nil

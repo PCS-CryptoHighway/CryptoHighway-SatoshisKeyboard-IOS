@@ -27,9 +27,14 @@ struct RewardCampaign: Codable, Identifiable {
     /// SAYI POLİTİKASI §7b.2 FACT-6 — ilan edilen ödül miktarı. Asla kısaltılmaz.
     /// Eski `%.0fK P1X` half-up idi: 1.500 P1X'lik kampanya "2K P1X" ilan
     /// ediyordu (oyuncunun lehine ŞİŞİRİLMİŞ vaat).
+    ///
+    /// Birim (ölçüldü, Server `reward.service.ts` → `depositFunds` → `p1xBalance`):
+    /// alanın adı `…Usd` ama değeri P1X'tir (70 = 70 P1X). P1X adı oyuncuya
+    /// görünmez (KARAR: sanal $, 100 P1X = $1) → kesin ÷100, `$0.70`.
     var formattedReward: String {
-        guard let totalPotentialRewardUsd else { return "-" }
-        return "\(TrueScale.exactAmount(totalPotentialRewardUsd)) P1X"
+        guard let totalPotentialRewardUsd,
+              let dolar = SKCoinPara.dolarMetni(p1xMetni: totalPotentialRewardUsd) else { return "-" }
+        return dolar
     }
 
     /// ZERO LAW (Doktrin 2. Kural) — katılımcı sayacı bir efor/kalabalık

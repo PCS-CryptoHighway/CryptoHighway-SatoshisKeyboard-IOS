@@ -77,7 +77,8 @@ struct SKLaunchDetayi: View {
                         SKSecimCipi(metin: SKStrikeBicim.dolar(Double(t)), secili: model.alimTutari == t) { model.alimTutari = t }
                     }
                 }
-                SKPiyasaHataSatiri(metin: model.hata)
+                // HATA YERİNDE: yalnız BUY'ın reddi; öteki tuşlarınki kendi üstünde.
+                SKPiyasaHataSatiri(metin: model.hataMetni(.al))
                 SKPiyasaBirincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.al.tus", "BUY") + " " + SKPiyasaBicim.ticker(kart.ticker) + " · " + SKStrikeBicim.dolar(Double(model.alimTutari)),
                                     acik: kart.status != "expired",
                                     sebep: SKPiyasaHatasi.lansmanBitti.metin,
@@ -106,6 +107,7 @@ struct SKLaunchDetayi: View {
                     SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.simdiSatilsa", "IF SOLD NOW"),
                                    deger: SKStrikeBicim.dolar(c.valueIfSoldNowUsd) + " (" + SKStrikeBicim.isaretliDolar(c.pnlUsd) + ")",
                                    renk: skPiyasaRengi(c.pnlUsd))
+                    SKPiyasaHataSatiri(metin: model.hataMetni(.sat))
                     HStack(spacing: normalizeWidth(6)) {
                         ForEach([0.25, 0.5, 1.0], id: \.self) { o in
                             SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.canta.sat", "SELL") + " \(Int(o * 100))%", renk: .rdlZarar, yukleniyor: model.yukleniyor) {
@@ -129,6 +131,7 @@ struct SKLaunchDetayi: View {
                     Divider().overlay(Color.rdlCizgi)
                     SKYuzeyEtiketi(metin: "YOUR LAUNCH", dilAnahtari: "sk.m3.piyasa.lansman", bilgi: "launch.fees")
                     if let u = d.creatorFees {
+                        SKPiyasaHataSatiri(metin: model.hataMetni(.talep))
                         HStack(spacing: normalizeWidth(6)) {
                             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.lansman.ucret", "CREATOR FEES"), deger: SKStrikeBicim.dolar(u.unpaidUsd), renk: .rdlVurgu)
                             SKPiyasaIkincilTus(metin: u.claimedToday ? SKPiyasaMetin.t("sk.m3.piyasa.lansman.talepEdildi", "CLAIMED TODAY") : SKPiyasaMetin.t("sk.m3.piyasa.lansman.talep", "CLAIM"),
@@ -147,6 +150,7 @@ struct SKLaunchDetayi: View {
                     }
                     if let c = d.bag, c.devAmount > 0 {
                         SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.lansman.canta", "LAUNCH BAG"), deger: SKPiyasaBicim.adet(c.devAmount))
+                        SKPiyasaHataSatiri(metin: model.hataMetni(.lansmanCantasi))
                         SKPiyasaIkincilTus(metin: model.rugOnayi
                                            ? SKPiyasaMetin.t("sk.m3.piyasa.lansman.rugOnay", "CONFIRM · SELL THE WHOLE LAUNCH BAG")
                                            : SKPiyasaMetin.t("sk.m3.piyasa.lansman.rug", "SELL THE LAUNCH BAG"),

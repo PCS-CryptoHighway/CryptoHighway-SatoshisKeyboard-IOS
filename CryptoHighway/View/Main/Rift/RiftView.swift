@@ -36,12 +36,9 @@ struct RiftView: View {
                     girisKarti
                 }
                 anahtarBlogu
-                if let h = vm.hata {
-                    Text(h)
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorError)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                // Tuşa ait hata tuşun yanında çizildiyse burada TEKRARLANMAZ;
+                // dipte yalnız tuşsuz okumaların (durum · ayrılma) hatası kalır.
+                if let h = vm.hata, !hataTusunYaninda { hataMetni(h) }
             }
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
@@ -62,6 +59,24 @@ struct RiftView: View {
             }
             #endif
         }
+    }
+
+    /// HATA YERİNDE (Kasa `durumSatiri` emsali): ENTER hatası giriş kartında,
+    /// START/MINE hatası kaz kartında — hangisi ÇİZİLİYSE. Anahtar listesi
+    /// sınırsız; dipteki satır ekran dışında kalıyordu.
+    private var hataTusunYaninda: Bool {
+        switch vm.hataKaynagi {
+        case .giris: return vm.state == nil
+        case .basla, .kaz: return vm.state != nil
+        case .diger, .none: return false
+        }
+    }
+
+    private func hataMetni(_ h: String) -> some View {
+        Text(h)
+            .font(.inter(normalize(11), weight: .medium))
+            .foregroundStyle(.colorError)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var baslik: some View {
@@ -92,6 +107,7 @@ struct RiftView: View {
                 action: { hapticFeedback(); vm.odaKur(tier: nil) }
             )
             .disabled(vm.yukleniyor)
+            if vm.hataKaynagi == .giris, let h = vm.hata { hataMetni(h) }
         }
         .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -168,6 +184,8 @@ struct RiftView: View {
                     action: { hapticFeedback(); vm.basla() }
                 )
             }
+            // Basılan tuşun (MINE · START) hemen altında — ikisi aynı anda çizilmez.
+            if vm.hataKaynagi == .kaz || vm.hataKaynagi == .basla, let h = vm.hata { hataMetni(h) }
             // ⚠ GRIND GERÇEK KALIR: hızlandırıcı YOK ve bu yazılı.
             Text(AppLocale.t("rift.grind.honest"))
                 .font(.inter(normalize(10), weight: .regular))

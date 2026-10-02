@@ -33,7 +33,7 @@ MUTASYONLAR = [
      "                        hatalar[paket.id] = nil\n"
      "                        Task { _ = await SKPaketServisi.ortak.paketAc(paket, para: secilenPara(paket)) }\n"),
     ("M2 ekran bakiyeyi okumuyor", "Y6", KOKU,
-     "            if let g = userVM.goldItem { return p.metin(g.availableQuantity) }\n", ""),
+     "            if let g = userVM.goldBakiyesi { return p.metin(g) }\n", ""),
     ("M3 onay dizesine baskı dili", "Y6", EN,
      '"sk.paket.onay.baslik" = "Open this pack?";',
      '"sk.paket.onay.baslik" = "Open this pack? Last chance!";'),

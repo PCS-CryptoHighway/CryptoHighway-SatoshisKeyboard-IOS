@@ -39,7 +39,8 @@ struct SKManipBileti: View {
                         SKSecimCipi(metin: SKStrikeBicim.dolar(Double(t)), secili: model.teminat == t) { model.teminat = t }
                     }
                 }
-                SKPiyasaHataSatiri(metin: model.hata)
+                // HATA YERİNDE: yalnız bu tuşun reddi (CLOSE / limit / ✕ kendi tuşunda).
+                SKPiyasaHataSatiri(metin: model.hataMetni(.piyasa))
                 SKPiyasaBirincilTus(metin: (model.long ? SKPiyasaMetin.t("sk.m3.piyasa.bilet.longAc", "OPEN LONG")
                                                        : SKPiyasaMetin.t("sk.m3.piyasa.bilet.shortAc", "OPEN SHORT"))
                                     + " · " + SKStrikeBicim.dolar(Double(model.teminat)),
@@ -100,7 +101,9 @@ struct SKManipPozisyonlarKarti: View {
                 }
                 ForEach(acikOlanlar) { p in
                     SKManipPozisyonSatiri(p: p, ticker: model.enstrumanlar.first { $0.id == p.instrument }?.ticker ?? "",
-                                          yukleniyor: model.yukleniyor) { Task { await model.pozisyonKapat(p.id) } }
+                                          yukleniyor: model.yukleniyor, hata: model.hataMetni(.kapat(p.id))) {
+                        Task { await model.pozisyonKapat(p.id) }
+                    }
                 }
                 if !kapananlar.isEmpty {
                     Divider().overlay(Color.rdlCizgi)
@@ -126,6 +129,8 @@ private struct SKManipPozisyonSatiri: View {
     let p: SKManipPozisyonDTO
     let ticker: String
     let yukleniyor: Bool
+    /// Bu satırın CLOSE reddi (başka satırınki burada görünmez).
+    let hata: String?
     let kapat: () -> Void
 
     var body: some View {
@@ -145,6 +150,7 @@ private struct SKManipPozisyonSatiri: View {
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.liq", "LIQUIDATION"), deger: SKPiyasaBicim.dolarFiyat(p.liq), renk: .rdlZarar)
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.bedel", "COST"),
                            deger: SKPiyasaBicim.adet(p.gold) + " " + AppLocale.t("sk.birim.gold", value: "gold"))
+            SKPiyasaHataSatiri(metin: hata)
             SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapat", "CLOSE"), yukleniyor: yukleniyor, bas: kapat)
         }
         .padding(normalize(8))

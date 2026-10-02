@@ -65,7 +65,8 @@ struct SeferView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 ekranBasligi
                 baslikBlogu
-                if let hata = vm.hataMesaji { hataBlogu(hata) }
+                // Okuma/yollama hatası başta; TOPLAMA hatası kendi kartında.
+                if let hata = vm.hataMesaji, vm.hataSeferi == nil { hataBlogu(hata) }
                 if let d = durum {
                     if d.acik.isEmpty {
                         bosDurum
@@ -129,7 +130,7 @@ struct SeferView: View {
             // Taban oran SUNUCUDAN — istemci tablosunda kopyası yok. Mekanik
             // sayı mekanik aksanı taşır; oran bir KAZANIM bildirimi değildir.
             if let d = durum {
-                Text(SeferMetin.t("sefer.breakdown.base") + "  " + TrueScale.exact(d.temelSaatlikP1x) + " P1X/h")
+                Text(SeferMetin.t("sefer.breakdown.base") + "  " + SeferDolar.saatlik(d.temelSaatlikP1x))
                     .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
                     .foregroundStyle(Color.brandCyan)
             }
@@ -182,6 +183,7 @@ struct SeferView: View {
             kirilimBlogu(s.kirilim)
 
             if s.dondu {
+                if vm.hataSeferi == s.id, let hata = vm.hataMesaji { hataBlogu(hata) }
                 Button {
                     hapticFeedback()
                     vm.topla(s.id)
@@ -196,7 +198,7 @@ struct SeferView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(SeferMetin.tf("sefer.a11y.returned", TrueScale.exact(s.kirilim.toplamP1x)))
+                .accessibilityLabel(SeferMetin.tf("sefer.a11y.returned", SeferDolar.metin(s.kirilim.toplamP1x)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -218,7 +220,7 @@ struct SeferView: View {
         switch SeferKirilimDogrulama.sunum(ham) {
         case .kirilimla(let k):
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                satir("sefer.breakdown.base", TrueScale.exact(k.temelSaatlikP1x) + " P1X/h")
+                satir("sefer.breakdown.base", SeferDolar.saatlik(k.temelSaatlikP1x))
                 satir("sefer.breakdown.tier", k.kademe)
                 satir("sefer.breakdown.streak", SeferCarpanMetni.carpan(k.seriYuz))
                 satir("sefer.breakdown.rank", SeferCarpanMetni.carpan(k.siralamaYuz))
@@ -233,7 +235,7 @@ struct SeferView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Spacer(minLength: 0)
             // Para çipinin tek biçimi (M1-E D7: 8 biçim → 1).
-            SKParaCipi(deger: TrueScale.exact(toplamP1x), birim: .p1x, renk: .rdlVurgu)
+            SKParaCipi(deger: SeferDolar.metin(toplamP1x), birim: .yok, renk: .rdlVurgu)
         }
     }
 
@@ -367,7 +369,7 @@ struct SeferView: View {
                             .rdlYazi(.bolum)
                             .foregroundStyle(ulasildi ? Color.rdlMetin : Color.brandMuted)
                         Spacer(minLength: normalizeWidth(6))
-                        Text(verbatim: TrueScale.exact(b.saatlikP1x) + " P1X/h")
+                        Text(verbatim: SeferDolar.saatlik(b.saatlikP1x))
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
                             .foregroundStyle(Color.rdlSoluk)
                     }
@@ -378,7 +380,7 @@ struct SeferView: View {
                     // Bedel ve şart — ikisi de KAZANIMLA ödenir.
                     if b.zincirHedefi > 0 {
                         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-                            Text(SeferMetin.tf("sefer.calibration.invest", TrueScale.exact(b.bedelP1x)))
+                            Text(SeferMetin.tf("sefer.calibration.invest", SeferDolar.metin(b.bedelP1x)))
                                 .rdlYazi(.satir)
                                 .foregroundStyle(Color.brandMuted)
                             Spacer(minLength: normalizeWidth(6))
@@ -440,6 +442,15 @@ struct SeferView: View {
 
 /// Tek atış varış — `RDLMotion` token'ı ve kademe tavanı dışına çıkmaz.
 /// Reduce Motion'da kayma SIFIR; görünürlük yine de gelir.
+/// Sefer'in para sayıları sunucudan P1X biriminde gelir (`…P1x` alanları);
+/// P1X adı oyuncuya görünmez (KARAR: sanal $, 100 P1X = $1) → kesin ÷100,
+/// `SKCoinPara.dolarMetni` (yuvarlama yok: P1X kuruştur).
+enum SeferDolar {
+    static func metin(_ p1x: Int) -> String { SKCoinPara.dolarMetni(p1x: Decimal(p1x)) }
+    /// Saatlik oran: EN `$0.05/h` · TR `$0.05/sa` (`sefer.rate.perHour`).
+    static func saatlik(_ p1x: Int) -> String { SeferMetin.tf("sefer.rate.perHour", metin(p1x)) }
+}
+
 private struct Varis: ViewModifier {
     let varildi: Bool
     let azHareket: Bool

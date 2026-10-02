@@ -22,6 +22,9 @@ final class CosmeticViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var isPurchasing = false
     @Published var errorMessage: String? = nil
+    /// Slot ALIMININ hatası — ayrı yayın: Showcase ekranı `errorMessage`i hiç
+    /// basmıyordu (ret SESSİZDİ); bu satır slot tuşunun hemen altında çizilir.
+    @Published var slotHatasi: String? = nil
     /// Son satın alma MAKBUZU — sunucunun "senden şu kadar aldım" cevabı.
     ///
     /// 🔴 BU ALAN 2026-09-09'A KADAR YAZILIYOR AMA HİÇ OKUNMUYORDU.
@@ -94,6 +97,7 @@ final class CosmeticViewModel: ObservableObject {
         guard !isPurchasing else { return }
         isPurchasing = true
         errorMessage = nil
+        slotHatasi = nil
         // Eski makbuz ÖNCE silinir: çağrı düşerse ekranda bir ÖNCEKİ
         // harcamanın makbuzu kalır ve bu harcamanınmış gibi okunurdu.
         lastPurchase = nil
@@ -108,6 +112,7 @@ final class CosmeticViewModel: ObservableObject {
                 self.isPurchasing = false
                 if case .failure(let error) = completion {
                     self.errorMessage = ErrorMapper.toAppError(error).localizedDescription
+                    self.slotHatasi = self.errorMessage
                     onDone(false)
                 }
             } receiveValue: { [weak self] response in

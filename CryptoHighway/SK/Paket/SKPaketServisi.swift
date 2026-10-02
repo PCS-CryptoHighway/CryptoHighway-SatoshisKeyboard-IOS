@@ -52,7 +52,7 @@ enum SKPaketParasi: String, CaseIterable, Hashable {
     func metin(_ miktar: Int) -> String {
         switch self {
         case .gold:
-            return "\(miktar.formatted(.number.grouping(.automatic))) gold"
+            return TrueScale.exact(miktar) + " gold"   // Gold sayı biçimi tek: K3
         case .h2o:
             let tam = Double(miktar) / 100
             let bicim = miktar % 100 == 0 ? tam.formatted(.number.precision(.fractionLength(0)))

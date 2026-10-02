@@ -165,9 +165,7 @@ struct ProfileItem: View {
                     .font(.inter(normalize(16), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
-                Text(
-                    "\(TrueScale.exact(userVM.goldItem?.availableQuantity ?? 0))"
-                )
+                Text(verbatim: userVM.goldMetni)
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())

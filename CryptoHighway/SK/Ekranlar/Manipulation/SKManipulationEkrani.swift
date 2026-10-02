@@ -29,6 +29,14 @@ import SwiftUI
 
 // MARK: - Model
 
+/// Reddin sahibi tuş: MARKET ORDER · satırın CLOSE'u · PLACE LIMIT ORDER · emrin ✕'i.
+enum SKManipHataKaynagi: Equatable {
+    case piyasa
+    case kapat(String)
+    case limit
+    case iptal(String)
+}
+
 @MainActor
 @Observable
 final class SKManipModeli {
@@ -48,7 +56,12 @@ final class SKManipModeli {
     private(set) var benim: SKBenimDurumumDTO?
     private(set) var pozisyonlar: [SKManipPozisyonDTO] = []
     private(set) var hata: String?
+    /// HATA YERİNDE: `hata`yı hangi tuş doğurdu — yalnız o tuşun üstünde çizilir.
+    private(set) var hataKaynagi: SKManipHataKaynagi?
     private(set) var yukleniyor = false
+
+    /// Kaynağın hatası (başka tuşun reddi bu tuşun üstünde görünmez).
+    func hataMetni(_ k: SKManipHataKaynagi) -> String? { hataKaynagi == k ? hata : nil }
 
     // Bilet
     var long = true
@@ -140,11 +153,11 @@ final class SKManipModeli {
         yukleniyor = true; defer { yukleniyor = false }
         do {
             _ = try await SKPiyasaServisi.ortak.pozisyonAc(id, long: long, teminat: teminat)
-            hata = nil
+            hata = nil; hataKaynagi = nil
             SKSesCalar.ortak.cal(.thock, kazanc: 0.8)
             await yukleSonrasi()
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = .piyasa
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
         }
     }
@@ -154,11 +167,11 @@ final class SKManipModeli {
         yukleniyor = true; defer { yukleniyor = false }
         do {
             let p = try await SKPiyasaServisi.ortak.pozisyonKapat(pid)
-            hata = nil
+            hata = nil; hataKaynagi = nil
             SKSesCalar.ortak.cal((p.pnlUsd ?? 0) >= 0 ? .chime : .hiss, kazanc: 0.45)
             await yukleSonrasi()
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = .kapat(pid)
         }
     }
 
@@ -168,12 +181,12 @@ final class SKManipModeli {
         yukleniyor = true; defer { yukleniyor = false }
         do {
             _ = try await SKPiyasaServisi.ortak.emirVer(id, alis: emirAlis, fiyat: fiyat, adet: adet)
-            hata = nil
+            hata = nil; hataKaynagi = nil
             emirFiyat = ""; emirAdet = ""
             SKSesCalar.ortak.cal(.click)
             await yukleSonrasi()
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = .limit
         }
     }
 
@@ -182,10 +195,10 @@ final class SKManipModeli {
         yukleniyor = true; defer { yukleniyor = false }
         do {
             _ = try await SKPiyasaServisi.ortak.emirIptal(eid)
-            hata = nil
+            hata = nil; hataKaynagi = nil
             await yukleSonrasi()
         } catch {
-            hata = SKPiyasaHatasi.sinifla(error).metin
+            hata = SKPiyasaHatasi.sinifla(error).metin; hataKaynagi = .iptal(eid)
         }
     }
 

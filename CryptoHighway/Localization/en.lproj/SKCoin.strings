@@ -68,3 +68,4 @@
 "caravan.resmi.hata.yok" = "The official shelf no longer sells this item.";
 "caravan.resmi.hata.anahtar" = "This purchase was sent with another choice; try again.";
 "caravan.resmi.hata.ag" = "Could not reach the server; try again, you won't pay twice.";
+"caravan.resmi.eksik.adsiz" = "%d more catalog items are not in the game yet.";

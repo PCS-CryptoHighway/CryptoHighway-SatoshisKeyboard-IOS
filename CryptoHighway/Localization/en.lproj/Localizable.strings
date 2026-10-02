@@ -4930,6 +4930,11 @@
 "lfa.passive.locked" = "Equip 3 items to unlock";
 "rewards.campaign.active" = "ACTIVE";
 "rewards.campaign.ended" = "ENDED";
+"rewards.title" = "REWARDS";
+"rewards.info.duration" = "DURATION";
+"rewards.info.days" = "%dd";
+"rewards.info.reward" = "REWARD";
+"rewards.info.players" = "PLAYERS";
 "fight.cta.attackAgain" = "ATTACK AGAIN";
 "fight.cta.oneMore" = "ONE MORE BOUT";
 "settings.notif.streakReminderHint" = "22 h after each Omegatsu — \"your streak is at risk\"";

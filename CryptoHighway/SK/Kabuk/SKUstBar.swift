@@ -112,7 +112,7 @@ struct SKUstBarKoprusu: ViewModifier {
         let ozet = SKUstBarOzeti(
             avatarUrl: authVM.user?.avatarUrl ?? "",
             para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100) } ?? "-",
-            gold: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
+            gold: userVM.goldMetni,
             h2o: nil,
             seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,
                                           sonAktifISO: p?.lastActiveDate),

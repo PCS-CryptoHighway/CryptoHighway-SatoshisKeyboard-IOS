@@ -33,7 +33,7 @@ struct RewardsView: View {
                             Image(systemName: "gift.fill")
                                 .font(.system(size: normalize(13), weight: .bold))
                                 .foregroundStyle(Color.brandPurple)
-                            Text("REWARDS")
+                            Text(AppLocale.t("rewards.title"))
                                 .foregroundStyle(Color.brandPurple)
                                 .rdlYazi(.bolum)
                         }
@@ -239,16 +239,16 @@ struct RewardsView: View {
             HStack {
                 // ZERO LAW (Doktrin 2. Kural) — "0d" süre çipi basılmaz.
                 if let duration = campaign.durationDays, duration > 0 {
-                    infoChip(label: "DURATION", value: "\(duration)d")
+                    infoChip(label: AppLocale.t("rewards.info.duration"), value: AppLocale.t("rewards.info.days", duration))
                 }
 
                 Spacer()
 
-                infoChip(label: "REWARD", value: campaign.formattedReward)
+                infoChip(label: AppLocale.t("rewards.info.reward"), value: campaign.formattedReward)
 
                 if !campaign.participantProgress.isEmpty {
                     Spacer()
-                    infoChip(label: "PLAYERS", value: campaign.participantProgress)
+                    infoChip(label: AppLocale.t("rewards.info.players"), value: campaign.participantProgress)
                 }
             }
             .padding(.top, normalizeHeight(2))

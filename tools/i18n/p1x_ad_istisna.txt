@@ -25,6 +25,3 @@ harvest.passive.p1xEarned|PassiveHarvestSheet: etiketin yanındaki işaretsiz sa
 lfa.laser.p1xEarned|LFALaserView: etiketin altındaki işaretsiz sayı result.formattedAmount (P1X)
 hunt.distance.p1x|Hunt.strings · HuntMetin: %@ = av mesafesi (P1X)
 kunye.ladder.cost|Kunye.strings · KunyeMetin: ilk %@ = Reforge basamak bedeli (P1X)
-sefer.calibration.invest|Sefer.strings · SeferMetin: %@ = yatırılan tutar (P1X)
-sefer.calibration.rungUp|Sefer.strings · SeferMetin: %@ = saatlik oran (P1X)
-sefer.a11y.returned|Sefer.strings · SeferMetin: %@ = seferden dönen tutar (P1X)

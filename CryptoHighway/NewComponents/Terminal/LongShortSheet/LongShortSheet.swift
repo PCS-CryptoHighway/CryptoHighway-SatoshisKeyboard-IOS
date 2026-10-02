@@ -33,6 +33,10 @@ struct LongShortSheet: View {
         self._isShort = State(initialValue: isShort)
     }
     @State private var usdAmountInput: String = "0"
+    /// HATA YERİNDE — ön kontrol reddi (klavye yok · miktar 0) tuşun hemen
+    /// üstünde. Eskiden toast'tı; bu yüzey `.large` sheet olduğundan toast
+    /// kaplaması sheet'in ALTINDA kalıyordu (yalnız haptik duyuluyordu).
+    @State private var onKontrolReddi: (baslik: String, govde: String)?
     @State private var limitPriceInput: String = "0"
     @State private var isLimitPriceActive: Bool = false
     /// 2026-05-04 — Pro pozisyon açarken oyuncu Market/Limit serbest seçer
@@ -193,6 +197,20 @@ struct LongShortSheet: View {
             orderInfoPanel
                 .padding(.top, normalizeHeight(20))
 
+            if let red = onKontrolReddi {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                    Text(verbatim: red.baslik)
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
+                        .foregroundStyle(Color.rdlMetin)
+                    Text(verbatim: red.govde)
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
+                        .foregroundStyle(Color.rdlSoluk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, normalizeHeight(12))
+            }
+
             // MARK: Action Button
             // YÖN SÖZLÜĞÜ — buton kelimesi pozisyon kartındaki kelimeyle
             // AYNI. Trading-standard renk korunur: LONG (green) / SHORT (red).
@@ -204,28 +222,21 @@ struct LongShortSheet: View {
             ) {
                 // T16 — SESSİZ ÖLÜ TAP YOK. Buton hâlâ soluk görünür ama artık
                 // konuşur: gate MANTIĞI temassız (goToEquipScreen / 403 alert /
-                // tier renkleri aynen), yalnız reddin sesi var. Bu yüzey
-                // post-auth olduğu için toast host'u (MainTabView) ÇALIŞIR.
+                // tier renkleri aynen), reddin metni tuşun üstünde (toast
+                // kaplaması bu sheet'in altında kalıyordu — 2026-10-02).
+                onKontrolReddi = nil
                 guard !keyboardMissing else {
                     HapticManager.fire(.warning)
-                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
-                        "title": AppLocale.t("trade.leverage.roadStarts"),
-                        "message": AppLocale.t("trade.leverage.equipToOpen"),
-                        "icon": "keyboard",
-                        "color": Color.statusRehberHex,
-                    ])
+                    onKontrolReddi = (AppLocale.t("trade.leverage.roadStarts"),
+                                      AppLocale.t("trade.leverage.equipToOpen"))
                     return
                 }
                 // ADIM-6 [7] (teslimat ÖNCELİK #1) — miktar-0 sessiz ölü tap
                 // değil: buton konuşur. Görünüm aynen soluk; mantık temassız.
                 guard usdAmountInput != "0" else {
                     HapticManager.fire(.warning)
-                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
-                        "title": AppLocale.t("trade.amount.zeroTitle"),
-                        "message": AppLocale.t("trade.amount.zeroBody"),
-                        "icon": "number",
-                        "color": "8AA0AA",
-                    ])
+                    onKontrolReddi = (AppLocale.t("trade.amount.zeroTitle"),
+                                      AppLocale.t("trade.amount.zeroBody"))
                     return
                 }
                 guard !orderVM.isLoadingCreate else {

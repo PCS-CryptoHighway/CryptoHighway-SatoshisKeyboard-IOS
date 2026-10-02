@@ -28,6 +28,10 @@ struct TerminalCaravanView: View {
     @State private var showSearch: Bool = false
     @State private var sort: String = ""
     @State private var activeSheet: ActiveSheet? = nil
+    /// HATA YERİNDE — açık sheet'teki eylemin (al · teklif · ilan · ilanı kaldır)
+    /// reddi. Toast sheet açıkken GÖRÜNMEZ (kaplama sheet'in altında kalır);
+    /// ret bu yüzden sheet'in içinde, eylem tuşlarının dibinde söylenir.
+    @State private var tezgahHatasi: String? = nil
     @State private var selectedItem: StoreItem? = nil
 
     // Tikin ÖNDE olup olmadığını ölçen tek kaynak (emsal: AmbientBreath.gatesOpen,
@@ -216,6 +220,7 @@ struct TerminalCaravanView: View {
             .onChange(of: selectedItem, handleItemSelection)
             .scrollDismissesKeyboard(.immediately)
             .sheet(item: $activeSheet, onDismiss: {
+                tezgahHatasi = nil
                 // İŞLEV #4 — temiz tezgah: bayat bid/fiyat state'i bir sonraki
                 // sheet'e sızmaz (A'ya bid yaz→vazgeç→B'ye tek tap senaryosu ölür).
                 selectedItem = nil
@@ -226,6 +231,21 @@ struct TerminalCaravanView: View {
                 total = ""
             }) { sheetType in
                 sheetContent(for: sheetType)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        // DeleteItemSheet sabit yükseklikli: hatayı kendi
+                        // tuşlarının altında `hata:` ile taşır.
+                        if let h = tezgahHatasi, !sheetType.silmeMi {
+                            Text(h)
+                                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
+                                .foregroundStyle(.colorError)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity)
+                                .padding(.horizontal, normalizeWidth(16))
+                                .padding(.vertical, normalizeHeight(8))
+                                .background(Color.rdlGirdi)
+                        }
+                    }
             }
 
             // VITRIN-1 — "+" onarımı: eski `onItemTap == nil` guard'ı canlı
@@ -321,6 +341,10 @@ struct TerminalCaravanView: View {
         guard let error else { return }
         SFXManager.shared.playEnhanced(ActionSound.error)
         HapticManager.fire(.error)
+        if activeSheet != nil {
+            tezgahHatasi = title + " — " + error
+            return
+        }
         NotificationCenter.default.post(
             name: .showInAppToast,
             object: nil,
@@ -385,6 +409,7 @@ struct TerminalCaravanView: View {
                 note: $note,
                 cancelAction: { activeSheet = nil },
                 listForSaleAction: {
+                    tezgahHatasi = nil
                     storeItemsVM.createStoreItem(
                         userItemId: item.id,
                         price: price,
@@ -410,8 +435,10 @@ struct TerminalCaravanView: View {
                     title: AppLocale.t("market.delete.title"),
                     description:
                         AppLocale.t("market.delete.body"),
+                    hata: tezgahHatasi,
                     action: {
                         HapticManager.fire(.heavy)
+                        tezgahHatasi = nil
                         storeItemsVM.deleteStoreItem(id: item.id) {
                             activeSheet = nil
                             storeItemsVM.loadFirstPage(forceRefresh: true)
@@ -434,6 +461,7 @@ struct TerminalCaravanView: View {
                         description: item.description,
                         note: $note
                     ) {
+                        tezgahHatasi = nil
                         if !bidAskText.isEmpty {
                             storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
                                 activeSheet = nil
@@ -701,4 +729,15 @@ private struct CaravanLedgerLine: View {
         .environmentObject(UserViewModel())
         .environmentObject(GamesViewModel())
         .environmentObject(UserViewModel())
+}
+
+private extension ActiveSheet {
+    /// Kendi ilanının detayı = ilanı kaldırma sheet'i (`DeleteItemSheet`);
+    /// hatayı kendi `hata:` satırıyla taşır, alt kaplama ona eklenmez.
+    var silmeMi: Bool {
+        if case .itemDetail(let item) = self {
+            return FirebaseAuthService.shared.currentUser?.uid == item.sellerId
+        }
+        return false
+    }
 }

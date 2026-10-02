@@ -36,8 +36,15 @@ geçen `func`), çağrı yerleri tüm uygulamada aranır. Liste elle yazılmaz.
       sunucunun `"Vault"` dizesi SK/Coin'de basılmaz; ders atfı tam yolla.
   K9  MAKBUZ: Kasa makbuzu sunucunun `netP1x`/`feeP1x`ini, Caravan makbuzu
       `spentGold`u okur ve `.realizePop` ile yüzeye çıkar.
-  K10 BAKİYE: Kasa sayfası `p1xBalance`, Caravan onayı `goldItem` okur.
+  K10 BAKİYE: Kasa sayfası `p1xBalance`, Caravan onayı `userVM.goldMetni`
+      okur (Gold'un TEK biçimi — elle doğrulama K3, 2026-10-02).
   K11 BASKI DİLİ YOK: onay/makbuz dizelerinde kıtlık-aciliyet sözcüğü yok.
+  K12 HATA YERİNDE (elle doğrulama K1, 2026-10-02): Caravan alım reddi
+      `satirKarti` İÇİNDE, `alimHatasiSatiri == satir.itemCode` kapısıyla ve
+      BUY tuşundan (`SKAksiyonTusu`) ÖNCE çizilir; `body`de (rafın dibinde)
+      çizilmez. Kasa'da `durumSatiri` REVIEW tuşundan önce.
+  K13 HAM KOD YOK (K2): `unavailable` kodları ekrana `joined` ile basılmaz;
+      ad `SKResmiEksikler.ayir` (katalog aynası) üzerinden gelir.
   VAKUM: türetme boşsa ya da dosya yoksa çıkış 2 (yeşil değil).
 
 Kullanım:  python3 tools/numbers/sk_coins_guard.py
@@ -294,8 +301,33 @@ def main():
     # ═══ K10 · BAKİYE ═════════════════════════════════════════════════════
     if "p1xBalance" not in kodlar[KASA]:
         ihlal.append("K10 Kasa sayfası oyuncunun $ bakiyesini (`p1xBalance`) okumuyor.")
-    if "goldItem" not in kodlar[CARAVAN]:
-        ihlal.append("K10 Caravan onayı oyuncunun Gold'unu (`goldItem`) okumuyor.")
+    if "userVM.goldMetni" not in kodlar[CARAVAN]:
+        ihlal.append("K10 Caravan onayı oyuncunun Gold'unu tek kaynaktan (`userVM.goldMetni`) okumuyor.")
+
+    # ═══ K12 · HATA YERİNDE ═══════════════════════════════════════════════
+    hata_cizimi = "SKCoinMetin.t(hata.metinAnahtari)"
+    fns = {ad: kodlar[CARAVAN][ga:gs] for ad, ga, gs, _ in fonksiyonlar(kodlar[CARAVAN])}
+    sk = fns.get("satirKarti")
+    if sk is None:
+        ihlal.append("K12 `satirKarti` bulunamadı (ölçülemedi = kırmızı).")
+    else:
+        hi, ti = sk.find(hata_cizimi), sk.find("SKAksiyonTusu(")
+        if hi < 0 or "alimHatasiSatiri == satir.itemCode" not in sk:
+            ihlal.append("K12 Caravan alım reddi satırın içinde, kendi satırına kapılı çizilmiyor.")
+        elif ti < 0 or hi > ti:
+            ihlal.append("K12 Caravan alım reddi BUY tuşundan SONRA/tuşsuz — tuşun hemen üstünde olmalı.")
+    gv = re.search(r"var body: some View \{(.*?)\n    \}", kodlar[CARAVAN], re.S)
+    if gv and "alimHatasi" in gv.group(1):
+        ihlal.append("K12 Caravan alım reddi `body`de (rafın dibinde) çiziliyor — sekme çubuğunun arkasında kalır.")
+    kb = re.search(r"var body: some View \{(.*?)\n    \}", kodlar[KASA], re.S)
+    if not kb or kb.group(1).find("durumSatiri(") < 0 or \
+            kb.group(1).find("durumSatiri(") > kb.group(1).find("SKAksiyonTusu("):
+        ihlal.append("K12 Kasa `durumSatiri` REVIEW tuşundan önce değil.")
+
+    # ═══ K13 · HAM KOD YOK ════════════════════════════════════════════════
+    if re.search(r"(eksik|unavailable)[^\n]*\.joined\(", kodlar[CARAVAN]) or \
+            "SKResmiEksikler.ayir(" not in kodlar[CARAVAN]:
+        ihlal.append("K13 Caravan NOT AVAILABLE kartı ham eşya kodu basıyor (ad `SKResmiEksikler.ayir`dan gelmeli).")
 
     # ═══ K11 · BASKI DİLİ ═════════════════════════════════════════════════
     for d, t in tablolar.items():

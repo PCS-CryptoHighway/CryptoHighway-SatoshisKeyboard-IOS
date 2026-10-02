@@ -41,6 +41,10 @@ final class CaravanTopupsViewModel: ObservableObject {
 
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
+    /// HATA YERİNDE (Kasa `durumSatiri` emsali): `errorMessage` bir ALIMDAN
+    /// geldiyse basılan paketin `id`'si — hata yalnız o satırın altında
+    /// çizilir. `nil` = hata yüklemeden (liste üstü şerit).
+    @Published var errorItemID: String? = nil
 
     @Published var isPurchasing: Bool = false
 
@@ -51,6 +55,7 @@ final class CaravanTopupsViewModel: ObservableObject {
     func load(forceRefresh: Bool = false) {
         guard !isLoading else { return }
         errorMessage = nil
+        errorItemID = nil
         isLoading = true
 
         CaravanTopupsRepository.shared.fetchAll(
@@ -139,6 +144,7 @@ final class CaravanTopupsViewModel: ObservableObject {
         // AKIŞ AVI: bayat 'paidQueued' banner'ı başarılı retry sonrası bile
         // kalıyordu — her deneme temiz sayfayla başlar.
         errorMessage = nil
+        errorItemID = item.id
         guard
             let product = iapManager.products.first(where: {
                 $0.id == item.appleProductId
@@ -246,6 +252,7 @@ final class CaravanTopupsViewModel: ObservableObject {
     func loadCurrencyServerSide(_ currency: String) {
         guard !isLoading else { return }
         errorMessage = nil
+        errorItemID = nil
         isLoading = true
 
         CaravanTopupsRepository.shared.fetchByCurrency(

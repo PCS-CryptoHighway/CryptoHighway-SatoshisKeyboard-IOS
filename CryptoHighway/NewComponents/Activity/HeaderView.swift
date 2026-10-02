@@ -525,10 +525,10 @@ struct HeaderGoldCoin: View {
     private static let goldFetchCooldown: TimeInterval = 30
 
     /// MONEY IN — düşük-Gold çapası: forge maliyet formülü goldCost=targetLevel
-    /// (ilk yükseltmeler ~10) → eşik <10. goldItem nil iken ("-") chip YOK.
+    /// (ilk yükseltmeler ~10) → eşik <10. Gold bilinmiyorken ("—") chip YOK; Gold 0 BİLİNİYORSA chip var.
     private var isLowGold: Bool {
-        guard let gold = userVM.goldItem else { return false }
-        return gold.availableQuantity < 10
+        guard let gold = userVM.goldBakiyesi else { return false }
+        return gold < 10
     }
 
     var body: some View {
@@ -536,7 +536,7 @@ struct HeaderGoldCoin: View {
             // i18n:[K] — GOLD kanonik para adıdır (TR'de de GOLD). Literal KALIR:
             // `para_ayrimi_guard` etiket↔kaynak bağını derleme anında literalden okur.
             label: "GOLD",
-            value: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
+            value: userVM.goldMetni,
             valueColor: .colorPrimary2
         )
         // Statik mikro-kapsül — animasyonsuz (120Hz), layout kaydırmaz (overlay).
@@ -613,7 +613,7 @@ struct HeaderGoldCoin: View {
             CurrencyPrimerSheet()
         }
         .onAppear {
-            guard userVM.goldItem == nil else { return }
+            guard userVM.goldBakiyesi == nil else { return }
             let simdi = Date()
             if let son = Self.lastGoldFetchAt,
                simdi.timeIntervalSince(son) < Self.goldFetchCooldown {
