@@ -153,8 +153,8 @@ kanıtı birden taşıyana. Sunucu S9: *"en yüksek getiri bile 12 saatlik pasif
 `sefer.empty` *Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.* ·
 `sefer.returned.body` *%d hours without it. This is what the absence paid.* ·
 `sefer.calibration.goldReject` *Gold does not move this counter. Chains do.* ·
-`sefer.calibration.rungUp` *The rate stands at %@ P1X per hour now.* ·
-VoiceOver: `sefer.a11y.send` *Send it out. It leaves your loadout until it returns.* · `sefer.a11y.slot.away` *On the road. Back at %@.* · `sefer.a11y.returned` *Returned. %@ P1X from tier, streak and rank.*
+`sefer.calibration.rungUp` *The rate stands at %@ per hour now.* ·
+VoiceOver: `sefer.a11y.send` *Send it out. It leaves your loadout until it returns.* · `sefer.a11y.slot.away` *On the road. Back at %@.* · `sefer.a11y.returned` *Returned. %@ from tier, streak and rank.*
 
 Toplam **48 anahtar × 2 dil = 96 dize**; üç [K] damgası TR'de de EN kalır (nöbet Y9).
 

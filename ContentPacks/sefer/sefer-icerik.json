@@ -273,15 +273,15 @@
     },
     {
       "id": "sefer.calibration.invest",
-      "EN": "PUT IN %@ P1X",
-      "TR": "%@ P1X YATIR",
+      "EN": "PUT IN %@",
+      "TR": "%@ YATIR",
       "rol": "kalibrasyon başlatma düğmesi — bedel P1X'tir (emek parası), GOLD değil",
       "kanal": "ZINCIR"
     },
     {
       "id": "sefer.calibration.rungUp",
-      "EN": "The rate stands at %@ P1X per hour now.",
-      "TR": "Oran artık saatte %@ P1X.",
+      "EN": "The rate stands at %@ per hour now.",
+      "TR": "Oran artık saatte %@.",
       "rol": "basamak atlama kartının gövdesi (achievement host) — sayı sunucudan",
       "kanal": "ZINCIR"
     },
@@ -301,10 +301,17 @@
     },
     {
       "id": "sefer.a11y.returned",
-      "EN": "Returned. %@ P1X from tier, streak and rank.",
-      "TR": "Seferden döndü. Kademe, seri ve sıralamadan %@ P1X.",
+      "EN": "Returned. %@ from tier, streak and rank.",
+      "TR": "Seferden döndü. Kademe, seri ve sıralamadan %@.",
       "rol": "dönüş kartının VoiceOver özeti — üç girdi sesle de sayılır",
       "kanal": "LFA_DROP"
+    },
+    {
+      "id": "sefer.rate.perHour",
+      "EN": "%@/h",
+      "TR": "%@/sa",
+      "rol": "saatlik oranın birimi — sayı sanal $ (P1X ÷100), P1X adı görünmez",
+      "kanal": "STREAK"
     }
   ],
   "lfa_etkisi": {

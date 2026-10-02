@@ -68,8 +68,9 @@
 "sefer.slot.away" = "SEFERDE";
 "sefer.empty.cta" = "LFA'YA GİR";
 "sefer.claim" = "ÖDEDİĞİNİ AL";
-"sefer.calibration.invest" = "%@ P1X YATIR";
-"sefer.calibration.rungUp" = "Oran artık saatte %@ P1X.";
+"sefer.calibration.invest" = "%@ YATIR";
+"sefer.calibration.rungUp" = "Oran artık saatte %@.";
 "sefer.a11y.send" = "Sefere yolla. Dönene kadar kurulumundan çıkar.";
 "sefer.a11y.slot.away" = "Seferde. Dönüş %@.";
-"sefer.a11y.returned" = "Seferden döndü. Kademe, seri ve sıralamadan %@ P1X.";
+"sefer.a11y.returned" = "Seferden döndü. Kademe, seri ve sıralamadan %@.";
+"sefer.rate.perHour" = "%@/sa";

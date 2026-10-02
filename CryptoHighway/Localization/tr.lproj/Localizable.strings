@@ -4752,6 +4752,11 @@
 "lfa.passive.locked" = "Açmak için 3 eşya kuşan";
 "rewards.campaign.active" = "AKTİF";
 "rewards.campaign.ended" = "BİTTİ";
+"rewards.title" = "ÖDÜLLER";
+"rewards.info.duration" = "SÜRE";
+"rewards.info.days" = "%d gün";
+"rewards.info.reward" = "ÖDÜL";
+"rewards.info.players" = "OYUNCU";
 "fight.cta.attackAgain" = "YENİDEN SALDIR";
 "fight.cta.oneMore" = "BİR MAÇ DAHA";
 "settings.notif.streakReminderHint" = "Her Omegatsu'dan 22 sa sonra — \"streak'in risk altında\"";

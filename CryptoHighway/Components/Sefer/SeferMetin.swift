@@ -16,7 +16,7 @@ enum SeferMetin {
 
     /// EN KANONİK GÖVDE — `en.lproj/Sefer.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
-        "sefer.a11y.returned": "Returned. %@ P1X from tier, streak and rank.",
+        "sefer.a11y.returned": "Returned. %@ from tier, streak and rank.",
         "sefer.a11y.send": "Send it out. It leaves your loadout until it returns.",
         "sefer.a11y.slot.away": "On the road. Back at %@.",
         "sefer.backAt": "BACK AT",
@@ -34,8 +34,8 @@ enum SeferMetin {
         "sefer.calibration.KALIBRASYON_3.name": "THE LONG PATIENCE",
         "sefer.calibration.counter": "%d / %d chains",
         "sefer.calibration.goldReject": "Gold does not move this counter. Chains do.",
-        "sefer.calibration.invest": "PUT IN %@ P1X",
-        "sefer.calibration.rungUp": "The rate stands at %@ P1X per hour now.",
+        "sefer.calibration.invest": "PUT IN %@",
+        "sefer.calibration.rungUp": "The rate stands at %@ per hour now.",
         "sefer.calibration.title": "CALIBRATION",
         "sefer.claim": "TAKE WHAT IT PAID",
         "sefer.cost.header": "WHAT YOU GIVE UP",
@@ -44,6 +44,7 @@ enum SeferMetin {
         "sefer.mantra": "It only pays while it is gone.",
         "sefer.mantra.calibration": "The counter does not answer to gold. It answers to chains.",
         "sefer.mantra.cost": "A thing you can spare was never a cost.",
+        "sefer.rate.perHour": "%@/h",
         "sefer.reject.bought": "Bought gear does not go out. Only what you won.",
         "sefer.reject.unknown": "Its origin is not on record. The road takes only what you won.",
         "sefer.returned.body": "%d hours without it. This is what the absence paid.",
