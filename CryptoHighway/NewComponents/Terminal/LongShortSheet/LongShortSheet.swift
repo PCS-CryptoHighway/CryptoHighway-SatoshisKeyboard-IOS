@@ -199,10 +199,10 @@ struct LongShortSheet: View {
 
             if let red = onKontrolReddi {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                    Text(red.baslik)
+                    Text(verbatim: red.baslik)
                         .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
-                    Text(red.govde)
+                    Text(verbatim: red.govde)
                         .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
