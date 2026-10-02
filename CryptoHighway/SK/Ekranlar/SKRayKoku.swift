@@ -92,9 +92,14 @@ enum SKRayKoku {
     /// üç M4 satırı (LFK · PVP ROYALE · MERGE FALL) itilir, burada yok.
     private static let m4Kokleri: Set<SKYol> = [.arenaDuel, .lsa, .laser, .btcFall]
 
-    /// Dünya İÇİNDE açılan ray çipleri (M3 + M4 kökleri ∪ CH ekranları). Saf
-    /// küme — görünüm kurmadan sorulur (nöbet ve kare kapısı).
-    static let icerideAcilanlar: Set<SKYol> = m3Kokleri.union(m4Kokleri).union(ekranlar.keys)
+    /// Dünya İÇİNDE açılan dört kabuk 2 sayfası (I4-K2): Signal › SIGNAL
+    /// BOARD · ALERTS, SK·AI › LIVE FLOW · TOKEN REPORT. Çekmeceden itilirse
+    /// aynı görünüm kendi sayfa başlığıyla gelir.
+    private static let kabuk2Sayfalari: Set<SKYol> = [.skSinyalTahtasi, .skUyarilar, .skAkis, .skJeton]
+
+    /// Dünya İÇİNDE açılan ray çipleri (M3 + M4 kökleri ∪ kabuk 2 ∪ CH
+    /// ekranları). Saf küme — görünüm kurmadan sorulur (nöbet ve kare kapısı).
+    static let icerideAcilanlar: Set<SKYol> = m3Kokleri.union(m4Kokleri).union(kabuk2Sayfalari).union(ekranlar.keys)
 
     /// Bu yol bir ray çipi olarak DÜNYA İÇİNDE açılır mı.
     static func icindeAcilir(_ yol: SKYol) -> Bool {
@@ -145,6 +150,7 @@ enum SKRayKoku {
     static func gorunum(_ yol: SKYol) -> AnyView? {
         assert(m3Kokleri.isDisjoint(with: ekranlar.keys))
         assert(m4Kokleri.isDisjoint(with: ekranlar.keys) && m4Kokleri.isDisjoint(with: m3Kokleri))
+        assert(kabuk2Sayfalari.isDisjoint(with: ekranlar.keys) && kabuk2Sayfalari.isDisjoint(with: m3Kokleri.union(m4Kokleri)))
         switch yol {
         case .arcade:          return AnyView(SKArcadeKoku())
         case .manipulation:    return AnyView(SKManipulationKoku())
@@ -156,6 +162,10 @@ enum SKRayKoku {
         case .lsa:             return AnyView(SKLsaKoku())
         case .laser:           return AnyView(SKLaserKoku())
         case .btcFall:         return AnyView(SKBtcFallKoku())
+        case .skSinyalTahtasi: return AnyView(SKSinyalTahtasiSayfasi())
+        case .skUyarilar:      return AnyView(SKUyarilarKoku())
+        case .skAkis:          return AnyView(SKAkisSayfasi())
+        case .skJeton:         return AnyView(SKJetonSayfasi())
         default:               break
         }
         guard let ekran = ekranlar[yol] else { return nil }

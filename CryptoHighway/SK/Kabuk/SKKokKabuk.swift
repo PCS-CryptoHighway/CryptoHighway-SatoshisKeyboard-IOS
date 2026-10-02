@@ -414,7 +414,8 @@ struct SKKokKabuk: View {
     ///   açılır (`skCekmeceAc` → `SKUstBar`). Bu fonksiyonda `cekmeceAcik`
     ///   geçerse `sk_kabuk_sozlesme_guard` Y4 kırmızı yanar.
     ///
-    /// BİRİNCİ KADEME — itilmiş ekran varsa köke dönülür (h.50, değişmedi).
+    /// BİRİNCİ KADEME — itilmiş ekran varsa köke dönülür (h.50, değişmedi);
+    /// dünya İÇİNDE açık ray çipi varsa o da köke döner (I4-K2, M0 `tabPress`).
     ///
     /// İKİNCİ KADEME — kökteyken:
     ///   · HER dünya İKİ AŞAMALI (A7 · orkestra 2026-09-26): tepede değilse
@@ -435,6 +436,12 @@ struct SKKokKabuk: View {
     private func kendiTusu(_ d: SKDunya) {
         if !router.activePathFor(d.yigin).isEmpty {
             router.popToRoot()
+            return
+        }
+        // Dünya İÇİNDE açık çip de birinci kademedir (I4-K2 · M0 `tabPress`:
+        // kök dışındaki ekrandan köke). Pro'da coin döngüsü kökteyken.
+        if durum.acikCipiKapat(d) {
+            NavigatorKuculmesi.skKabuk.sifirla()
             return
         }
         // Her dalda: alt kapsül tam boya (A6 — chrome geri gelir). Üst çubuk

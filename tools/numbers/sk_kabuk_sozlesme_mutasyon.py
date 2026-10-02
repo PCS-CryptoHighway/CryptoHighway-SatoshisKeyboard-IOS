@@ -81,8 +81,10 @@ MUTASYONLAR += [
     ("B2 setter kendiTusu ile BİRLİKTE çekmece açar", "Y4a",
      SETTER, "guard yeni != dunya else { cekmeceAcik = true; kendiTusu(yeni); return }", "kok"),
     ("B3 üst çubuk sayaç değişiminde çekmece açar", "Y5b",
-     [("    @Environment(\\.skTekrarBasis) private var tekrarBasis\n",
-       "    @Environment(\\.skTekrarBasis) private var tekrarBasis\n"
+     # Çapa I4-K2'de tazelendi: köprü E-2'den beri kökte, sayacı `let` alır
+     # (DENETIM-M1B #47); eski çapa `@Environment(\.skTekrarBasis)` yoktu.
+     [("    let tekrarBasis: Int\n",
+       "    let tekrarBasis: Int\n"
        "    @Environment(\\.skCekmeceAc) private var cekmeceAcici\n"),
       ("                userVM.getUnreadNotificationCount()\n",
        "                userVM.getUnreadNotificationCount()\n                cekmeceAcici()\n")], "bar"),
@@ -144,8 +146,9 @@ MUTASYONLAR += [
     ("E6 Signal sayacı okumaz", "Y6",
      "    @Environment(\\.skTekrarBasis) private var tekrarBasis\n",
      "    private var tekrarBasis = 0\n", "sig"),
-    ("E7 üst çubuk köprüsü çubuktan söküldü", "Y6",
-     "        .modifier(SKUstBarKoprusu())\n", "", "bar"),
+    # Çapa I4-K2'de tazelendi: köprü çubukta değil KÖKTE tek yerde (#47).
+    ("E7 üst çubuk köprüsü kökten söküldü", "Y6",
+     "            .modifier(SKUstBarKoprusu(tekrarBasis: tekrarBasis.values.reduce(0, +)))\n", "", "kok"),
     ("E8 tekrar basış dünyanın değil hep Signal'in sayacını artırır", "Y4b",
      "            tekrarBasis[d, default: 0] += 1\n        }\n",
      "            tekrarBasis[.signal, default: 0] += 1\n        }\n", "kok"),
@@ -262,14 +265,51 @@ MUTASYONLAR += [
     ("G23 çekmece satırı turu başlatmıyor", "N4",
      "                coachmark.start(ekran)\n", "", "cek"),
     ("G24 tur ⓘ üst çubuğa geri döndü (GUIDE çipi silinir)", "N4",
-     "                    zilDugmesi\n",
-     "                    zilDugmesi\n                    CoachmarkReplayButton(screen: .pro)\n", "bar"),
+     # Çapa I4-K2'de tazelendi (girinti 12; I4-K "İDDİA TUTMADI" kaydı).
+     "            zilDugmesi\n",
+     "            zilDugmesi\n            CoachmarkReplayButton(screen: .pro)\n", "bar"),
+    # ── I4-K2 (denetim EKSİLTME 2026-10-01) ──────────────────────────────
+    ("K1 SIGNAL BOARD henuzYok'a geri düştü", "Y9",
+     '        .init(ad: "SIGNAL BOARD", hedef: .yol(.skSinyalTahtasi)),\n',
+     '        .init(ad: "SIGNAL BOARD", hedef: .henuzYok("M3")),\n'),
+    ("K2 LIVE FLOW köke geri döndü (görünmez çip)", "Y9",
+     '        .init(ad: "LIVE FLOW",    hedef: .yol(.skAkis)),\n',
+     '        .init(ad: "LIVE FLOW",    hedef: .kok),\n'),
+    ("K3 MINERIFT kapısı ölçülmüyor", "Y10",
+     "        if !FeatureGate.riftSurfaceEnabled { k.insert(.rift) }\n", "", "kapi"),
+    ("K4 CLASH kapısı yanlış yola bağlı", "Y10",
+     "        case .clash:       return .clash\n", "        case .games:       return .clash\n"),
+    ("K5 ray kapalı çipte ekranı açıyor (404 menüsü)", "Y10",
+     "            if kapali {\n                kapaliSoyle(cip)\n            } else {\n",
+     "            if false {\n                kapaliSoyle(cip)\n            } else {\n", "ray"),
+    ("K5b kapalı çip sessiz (neden söylenmiyor)", "Y10",
+     '                "message": SKKabukMetin.t("kabuk.kapi.ipucu"),\n', "", "ray"),
+    ("K6 kök belirişi kapıları tazelemiyor", "Y10",
+     "        SKKapiDurumu.ortak.tazele()\n", "", "katman"),
+    ("K7 Train varsayılanı LESSONS'a döndü", "Y11",
+     '                         bilgiKimligi: "pill.mid",\n                         acikVarsayilan: "dojo")',
+     '                         bilgiKimligi: "pill.mid")'),
+    ("K8 rozet claim'i Train'e gösteriyor (yanlış kapı)", "Y12",
+     "        if toplanacak > 0 { return d == .pro ? (toplanacak, .claim) : nil }\n",
+     "        if toplanacak > 0 { return d == .train ? (toplanacak, .claim) : nil }\n", "nav"),
+    ("K9 rozet iki dünyada birden (tek rozet kuralı)", "Y12",
+     "        if seriRiskte { return d == .train ? (1, .notice) : nil }\n",
+     "        if seriRiskte && d == .train { return (1, .notice) }\n", "nav"),
+    ("K10 Signal pozisyonu yine Signal'i istiyor (ölü dokunuş)", "Y13",
+     "                SKKabukDurumu.ortak.dunyaKokuneGit(.terminal, pil: nil, router: router)\n",
+     "                router.navigateToTerminal(.signal)\n", "koku"),
+    ("K11 açık çipte dünya tuşu köke dönmüyor", "Y4b",
+     "        if durum.acikCipiKapat(d) {\n            NavigatorKuculmesi.skKabuk.sifirla()\n            return\n        }\n",
+     "", "kok"),
 ]
 HEDEF = {"dunya": KAYNAK, "kok": KOK_KABUK, "bar": UST_BAR, "cry": CRYPTO, "sig": SIGNAL,
          "koku": DUNYA_KOKU, "lfa": LFA, "kabuk": SK_KABUK_SW,
          "mtv": KOK / "CryptoHighway" / "View" / "MainTabView.swift",
-         "cek": KABUK / "SKCekmece.swift"}
-DOSYALAR = DOSYALAR + (DUNYA_KOKU, LFA, SK_KABUK_SW, HEDEF["mtv"], HEDEF["cek"])
+         "cek": KABUK / "SKCekmece.swift",
+         "kapi": KABUK / "SKKapiDurumu.swift", "ray": KABUK / "SKRaySatiri.swift",
+         "katman": KABUK / "SKKokKatmani.swift", "nav": KABUK / "SKAltNavigator.swift"}
+DOSYALAR = DOSYALAR + (DUNYA_KOKU, LFA, SK_KABUK_SW, HEDEF["mtv"], HEDEF["cek"],
+                       HEDEF["kapi"], HEDEF["ray"], HEDEF["katman"], HEDEF["nav"])
 
 
 def koş():

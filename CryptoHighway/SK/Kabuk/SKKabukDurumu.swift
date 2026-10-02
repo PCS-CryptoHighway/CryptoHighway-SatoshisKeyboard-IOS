@@ -216,6 +216,30 @@ final class SKKabukDurumu: ObservableObject {
         if rayCipi[dunya] != ad { rayCipi[dunya] = ad }
     }
 
+    /// Dünyanın kendi tuşu, dünya İÇİNDE açık bir çipteyken KÖKE döner
+    /// (I4-K2 · M0 `chrome.js` `tabPress`: *kök dışındaki ekrandan köke*).
+    /// Çip açıksa kapatır ve `true` döner — itilmiş ekranın `popToRoot`u ile
+    /// aynı kademe (birinci kademe: önce köke, sonra tepeye/yenile/coin).
+    func acikCipiKapat(_ dunya: SKDunya) -> Bool {
+        guard rayCipi[dunya] != nil else { return false }
+        rayCipi[dunya] = nil
+        return true
+    }
+
+    /// Bir dünyanın KÖKÜNE git (I4-K2): çekmecenin dünya-kökü satırları
+    /// (TERMINAL · TRAIN · LFA · KEYBOARD · LEGEND · SIGNAL · SK·AI · PRO) ve
+    /// Signal kökünde pozisyon dokunuşu. `pil` verilirse o taraf seçilir (Pro'da
+    /// piyasa dokunulmaz — tek kaynak coin döngüsü), açık çip düşer, dünyanın
+    /// yığını boşalır; dünya başkaysa kabuğa İSTEK gider (`SKKokKabuk` okur).
+    /// Zaten o dünyadaysak istek GİTMEZ: istenen kökün kendisiydi, dünyanın
+    /// tuşuna basış (tepeye/yenile) değil.
+    func dunyaKokuneGit(_ dunya: SKDunya, pil: String?, router: MainFlowRouter) {
+        if let pil, dunya != .pro { sec(dunya, pil) }
+        cipSec(dunya, nil)
+        router.skYiginiBosalt(dunya.yigin)
+        if router.activeTab != dunya.yigin { dunyaIste(dunya) }
+    }
+
     /// 🔴 ANAHTARLAR İNŞA EDİLMEZ, YAZILIR.
     ///
     /// İlk yazımda bu satır `"sk_pil_\(dunya.rawValue)"` idi ve derleme
@@ -235,5 +259,21 @@ final class SKKabukDurumu: ObservableObject {
 
     private func yaz(_ dunya: SKDunya, _ deger: String) {
         UserDefaults.standard.set(deger, forKey: Self.anahtar(dunya))
+    }
+}
+
+// MARK: - Yığın köke (I4-K2)
+
+extension MainFlowRouter {
+    /// Verilen yığını KÖKE indir — görünen yığından bağımsız (`popToRoot`
+    /// yalnız etkin yığını boşaltır; dünya-kökü kapısı başka dünyayı ister).
+    func skYiginiBosalt(_ tab: BottomTab) {
+        switch tab {
+        case .main:     if !mainPath.isEmpty { mainPath.removeAll() }
+        case .streak:   if !streakPath.isEmpty { streakPath.removeAll() }
+        case .lfa:      if !lfaPath.isEmpty { lfaPath.removeAll() }
+        case .activity: if !activityPath.isEmpty { activityPath.removeAll() }
+        case .pro:      if !proPath.isEmpty { proPath.removeAll() }
+        }
     }
 }
