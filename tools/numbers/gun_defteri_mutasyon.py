@@ -35,6 +35,15 @@ KALICI_KARNE = KOK / "ContentPacks/gun-defteri/MUTASYON-KARNESI.txt"
 TASINANLAR = [
     "tools/numbers/gun_defteri_icerik_guard.py",
     "tools/numbers/gun_defteri_ayna_okur.py",
+    # iOS-KOPRU-18 (2026-10-01): ayna okuyucu sunucu kökünü `tools/ortak`tan
+    # bulur; sahnede yoksa M00 `ModuleNotFoundError` ile KIRMIZI düşüyordu.
+    "tools/ortak/sunucu_kok.py",
+    "tools/ortak/sunucu_koprusu.sh",
+    # M1-B1 (2026-09-21): Y3 token çözümü `tools/ortak/rdl_tokenlari`dan;
+    # o modül tema dosyalarını da okur.
+    "tools/ortak/rdl_tokenlari.py",
+    "CryptoHighway/Extensions&Enums/SKTema.swift",
+    "CryptoHighway/Extensions&Enums/TemaYonetici.swift",
     "tools/numbers/gun_defteri_probe.swift",
     "ContentPacks/gun-defteri/gun-defteri-icerik.json",
     "ContentPacks/gun-defteri/DayLedger.en.strings.pending",
