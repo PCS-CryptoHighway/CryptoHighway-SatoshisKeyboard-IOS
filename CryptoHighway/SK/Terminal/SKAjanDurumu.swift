@@ -128,9 +128,9 @@ final class SKAjanDurumu {
         if let pct = saat.hareketPct(sembol) {
             let egilim = abs(pct) < 0.25 ? AppLocale.t("sk.ajan.egilim.yatay")
                 : pct > 0 ? AppLocale.t("sk.ajan.egilim.yukari") : AppLocale.t("sk.ajan.egilim.asagi")
-            satirlar.append(AppLocale.t("sk.ajan.okuma", sembol, SKSanalDolar.metin(fiyat), SKSanalDolar.yuzde(pct), egilim))
+            satirlar.append(AppLocale.t("sk.ajan.okuma", sembol, SKSanalDolar.piyasa(fiyat), SKSanalDolar.yuzde(pct), egilim))
         } else {
-            satirlar.append(AppLocale.t("sk.ajan.okumaKisa", sembol, SKSanalDolar.metin(fiyat)))
+            satirlar.append(AppLocale.t("sk.ajan.okumaKisa", sembol, SKSanalDolar.piyasa(fiyat)))
         }
         if SKAjan.kapsam(kademe).derin {
             satirlar.append(AppLocale.t("sk.ajan.derinHenuz"))
@@ -246,7 +246,7 @@ enum SKAjanSozMetni {
         case .izlemeyeAlindi: return t("sk.ajan.henuz")
         case .okuyor(let s): return t("sk.ajan.okuyor", s)
         case .emirHazir(let yon, let sembol, let marj, let notu):
-            let ozet = [yon.map(yonAdi), sembol, marj.map(SKSanalDolar.metin)].compactMap { $0 }.joined(separator: " ")
+            let ozet = [yon.map(yonAdi), sembol, marj.map { SKSanalDolar.metin($0, dil: AppLocale.paraDili) }].compactMap { $0 }.joined(separator: " ")
             var m = t("sk.ajan.emirHazir", ozet)
             if let notu {
                 m += " " + t("sk.ajan.kaldiracNotu", notu.klavyeAdi ?? t("sk.ajan.klavyeniz"),
@@ -258,7 +258,7 @@ enum SKAjanSozMetni {
         case .pozisyonlar(let l):
             return l.map { p in
                 var s = t("sk.ajan.pozisyonSatiri", yonAdi(p.yon), p.sembol, SKKlavyeMerdiveni.kaldiracYazisi(p.kaldirac),
-                          SKSanalDolar.metin(p.likFiyati), String(format: "%.2f", p.likUzakligiPct))
+                          SKSanalDolar.piyasa(p.likFiyati), String(format: "%.2f", p.likUzakligiPct))
                 if p.dar { s += " " + t("sk.ajan.pozisyonDar") }
                 return s
             }.joined(separator: "\n")
@@ -266,7 +266,7 @@ enum SKAjanSozMetni {
         case .deneme: return t("sk.ajan.deneme")
         case .bakiyeYok: return t("sk.ajan.bakiyeYok")
         case .bakiye(let usd, let gold, let h2o, let batarya, let k):
-            var m = t("sk.ajan.bakiye", SKSanalDolar.metin(usd), gold.map(SKAjanDurumu.sayiMetni) ?? "—",
+            var m = t("sk.ajan.bakiye", SKSanalDolar.metin(usd, dil: AppLocale.paraDili), gold.map(SKAjanDurumu.sayiMetni) ?? "—",
                       h2o.map(SKAjanDurumu.sayiMetni) ?? "—")
             if let batarya {
                 m += "\n" + t(batarya == 1 ? "sk.ajan.bataryaTek" : "sk.ajan.bataryaCok", batarya, SKKlavyeMerdiveni.kaldiracYazisi(k))

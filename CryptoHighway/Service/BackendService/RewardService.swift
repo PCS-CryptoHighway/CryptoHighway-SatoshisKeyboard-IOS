@@ -33,7 +33,7 @@ struct RewardCampaign: Codable, Identifiable {
     /// görünmez (KARAR: sanal $, 100 P1X = $1) → kesin ÷100, `$0.70`.
     var formattedReward: String {
         guard let totalPotentialRewardUsd,
-              let dolar = SKCoinPara.dolarMetni(p1xMetni: totalPotentialRewardUsd) else { return "-" }
+              let dolar = SKCoinPara.dolarMetni(p1xMetni: totalPotentialRewardUsd, dil: AppLocale.paraDili) else { return "-" }
         return dolar
     }
 

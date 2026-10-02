@@ -34,7 +34,7 @@ MUTASYONLAR = [
      'HistoryPara.oranSatiri(quoteName: params.quoteName, baseName: params.baseName, price: params.price),',
      '"1 \\(params.quoteName) = \\(formattedPrice(params.price)) \\(params.baseName)",'),
     ("M7 tutar ÷100 yapmaz", "P4", MODEL,
-     'guard dolarli, let d = SKCoinPara.dolarMetni(p1xMetni: totalAmount) else { return totalAmount }',
+     'guard dolarli, let d = SKCoinPara.dolarMetni(p1xMetni: totalAmount, dil: AppLocale.paraDili) else { return totalAmount }',
      'guard dolarli, let d = Optional(totalAmount) else { return totalAmount }'),
 ]
 

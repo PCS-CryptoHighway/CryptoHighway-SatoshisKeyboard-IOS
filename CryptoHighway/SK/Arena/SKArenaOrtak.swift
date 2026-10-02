@@ -208,8 +208,8 @@ struct SKArenaHalka: View {
 enum SKArenaPozisyonMetni {
     /// "LONG $1,000.00 at $81,100.00 · liq $79,000.00" ya da "Flat · nakit $1,000.00".
     static func metin(_ p: SKPozisyonDTO?, nakit: Double) -> String {
-        guard let p else { return SKArenaMetin.f("arena.flat", SKSanalDolar.metin(nakit)) }
-        return SKArenaMetin.f("arena.position", p.side.buyukHarf(.kod), SKSanalDolar.metin(p.sizeUsd),
+        guard let p else { return SKArenaMetin.f("arena.flat", SKSanalDolar.metin(nakit, dil: AppLocale.paraDili)) }
+        return SKArenaMetin.f("arena.position", p.side.buyukHarf(.kod), SKSanalDolar.metin(p.sizeUsd, dil: AppLocale.paraDili),
                               SKSanalDolar.fiyat(p.entryPrice), SKSanalDolar.fiyat(p.liqPrice))
     }
 }

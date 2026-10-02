@@ -81,14 +81,14 @@ struct SKEventKarti: View {
 
                 SKHavuzCubugu(up: piyasa.pools.yes, down: piyasa.pools.no)
                 HStack(spacing: normalizeWidth(4)) {
-                    Text(verbatim: AppLocale.t("sk.events.evet", value: "YES") + " " + SKStrikeBicim.dolar(piyasa.pools.yes))
+                    Text(verbatim: AppLocale.t("sk.events.evet", value: "YES") + " " + SKStrikeBicim.dolar(piyasa.pools.yes, dil: AppLocale.paraDili))
                         .foregroundStyle(Color.rdlVeri)
                     Spacer(minLength: 0)
                     Text(verbatim: String(format: AppLocale.t("sk.arcade.havuz", value: "pool %@"),
-                                          SKStrikeBicim.dolar(piyasa.pools.toplam)))
+                                          SKStrikeBicim.dolar(piyasa.pools.toplam, dil: AppLocale.paraDili)))
                         .foregroundStyle(Color.rdlSoluk)
                     Spacer(minLength: 0)
-                    Text(verbatim: AppLocale.t("sk.events.hayir", value: "NO") + " " + SKStrikeBicim.dolar(piyasa.pools.no))
+                    Text(verbatim: AppLocale.t("sk.events.hayir", value: "NO") + " " + SKStrikeBicim.dolar(piyasa.pools.no, dil: AppLocale.paraDili))
                         .foregroundStyle(Color.rdlZarar)
                 }
                 .rdlYazi(.satirMetni)
@@ -101,7 +101,7 @@ struct SKEventKarti: View {
                         SKMiktarCipleri(miktarlar: servis.stakes, secili: servis.miktar, acik: true) { servis.miktarSec($0) }
                         Spacer(minLength: 0)
                         Text(verbatim: String(format: AppLocale.t("sk.events.odeme", value: "pays %@ if %@"),
-                                              SKStrikeBicim.dolar(servis.miktar * servis.kat(piyasa, taraf: taraf, miktar: servis.miktar)),
+                                              SKStrikeBicim.dolar(servis.miktar * servis.kat(piyasa, taraf: taraf, miktar: servis.miktar), dil: AppLocale.paraDili),
                                               taraf == .yes ? AppLocale.t("sk.events.evet", value: "YES") : AppLocale.t("sk.events.hayir", value: "NO")))
                             .rdlYazi(.etiket)
                             .monospacedDigit()
@@ -110,7 +110,7 @@ struct SKEventKarti: View {
                     }
                     SKAksiyonTusu(etiket: String(format: AppLocale.t("sk.events.al", value: "BUY %@ · %@"),
                                                  taraf == .yes ? AppLocale.t("sk.events.evet", value: "YES") : AppLocale.t("sk.events.hayir", value: "NO"),
-                                                 SKStrikeBicim.dolar(servis.miktar)),
+                                                 SKStrikeBicim.dolar(servis.miktar, dil: AppLocale.paraDili)),
                                   bicim: .birincil, boy: .esnek(asgariYukseklik: 44), acik: piyasa.live) { servis.al() }
                         .frame(maxWidth: .infinity)
                 }
@@ -149,14 +149,14 @@ struct SKEventPozisyonlari: View {
                                 Text(verbatim: (p.side == "yes"
                                                 ? AppLocale.t("sk.events.evet", value: "YES")
                                                 : AppLocale.t("sk.events.hayir", value: "NO"))
-                                     + " · " + SKStrikeBicim.dolar(p.stake)
+                                     + " · " + SKStrikeBicim.dolar(p.stake, dil: AppLocale.paraDili)
                                      + (p.multiple.map { " " + SKM3Bicim.kat($0) } ?? ""))
                                     .foregroundStyle(p.side == "yes" ? Color.rdlVeri : Color.rdlZarar)
                                 Spacer(minLength: 0)
                                 if let kar = p.profit, p.outcome != nil {
                                     Text(verbatim: p.outcome == "refund"
                                          ? AppLocale.t("sk.arcade.iade", value: "refund")
-                                         : SKStrikeBicim.isaretliDolar(kar))
+                                         : SKStrikeBicim.isaretliDolar(kar, dil: AppLocale.paraDili))
                                         .foregroundStyle(p.outcome == "win" ? Color.rdlVeri : (p.outcome == "loss" ? Color.rdlZarar : Color.rdlSoluk))
                                 } else {
                                     Text(AppLocale.t("sk.events.acik", value: "open"))

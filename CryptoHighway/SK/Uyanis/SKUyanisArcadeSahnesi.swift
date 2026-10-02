@@ -126,7 +126,7 @@ private struct SKArcadeTurKarti: View {
                     SFXManager.shared.haptic(.light)
                     akis.arcadeMiktarSec(m)
                 } label: {
-                    Text(verbatim: SKStrikeBicim.dolar(m))
+                    Text(verbatim: SKStrikeBicim.dolar(m, dil: AppLocale.paraDili))
                         .rdlYazi(.rozet)
                         .skTekSatir()
                         .monospacedDigit()
@@ -165,16 +165,16 @@ private struct SKArcadeTurKarti: View {
             // Havuz çubuğu — yalnız GERÇEK girişler; kimse yoksa yarı yarıya ve $0.
             VStack(spacing: normalize(4)) {
                 HStack {
-                    Text(verbatim: SKUyanisMetin.t("uyanis.arcade.up") + " " + SKStrikeBicim.dolar(tur.pools.up))
+                    Text(verbatim: SKUyanisMetin.t("uyanis.arcade.up") + " " + SKStrikeBicim.dolar(tur.pools.up, dil: AppLocale.paraDili))
                         .foregroundStyle(Color.rdlVeri)
                     Spacer(minLength: 0)
                     HStack(spacing: normalize(4)) {
-                        Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.havuz"), SKStrikeBicim.dolar(toplam)))
+                        Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.havuz"), SKStrikeBicim.dolar(toplam, dil: AppLocale.paraDili)))
                             .foregroundStyle(Color.rdlSoluk)
                         SKBilgiDugmesi(kimlik: "arcade.pool").frame(height: RDLOlcu.bilgiCapi)
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: SKUyanisMetin.t("uyanis.arcade.down") + " " + SKStrikeBicim.dolar(tur.pools.down))
+                    Text(verbatim: SKUyanisMetin.t("uyanis.arcade.down") + " " + SKStrikeBicim.dolar(tur.pools.down, dil: AppLocale.paraDili))
                         .foregroundStyle(Color.rdlZarar)
                 }
                 .rdlYazi(.satirMetni)
@@ -234,7 +234,7 @@ private struct SKArcadeTurKarti: View {
         if let not = akis.arcadeNotu { return SKUyanisMetin.t(not.metinAnahtari) }
         if let bilgi = akis.arcadeBilgi { return bilgi }
         if girdi, let g = akis.arcadeGiris {
-            return String(format: SKUyanisMetin.t("uyanis.arcade.icindesin"), skTarafMetni(g.side), SKStrikeBicim.dolar(g.stake))
+            return String(format: SKUyanisMetin.t("uyanis.arcade.icindesin"), skTarafMetni(g.side), SKStrikeBicim.dolar(g.stake, dil: AppLocale.paraDili))
         }
         if !tur.live { return SKUyanisMetin.t("uyanis.strike.bekler") }
         return SKUyanisMetin.t("uyanis.arcade.sec")
@@ -304,7 +304,7 @@ struct SKUyanisArcadeKilitli: View {
                 HStack(alignment: .top) {
                     sutun("uyanis.arcade.kilit", kilit.map { SKUyanisFiyat.metin($0) } ?? SKUyanisMetin.t("uyanis.arcade.kilitleniyor"), .rdlMetin, .leading)
                     sutun("uyanis.arcade.simdi", simdi.map { SKUyanisFiyat.metin($0) } ?? SKUyanisMetin.t("uyanis.rozet.cevrimdisi"), skTarafRengi(kazanan), .center)
-                    sutun("uyanis.arcade.sen", skTarafMetni(g.side) + " " + SKStrikeBicim.dolar(g.stake)
+                    sutun("uyanis.arcade.sen", skTarafMetni(g.side) + " " + SKStrikeBicim.dolar(g.stake, dil: AppLocale.paraDili)
                           + (g.multiple.map { " ×" + SKArcadeBicim.kat($0) } ?? ""), .rdlMetin, .trailing)
                 }
                 SKKivilcimCizgisi(noktalar: akis.arcadeFiyatIzi, taban: kilit)
@@ -386,7 +386,7 @@ struct SKUyanisArcadeSonucu: View {
                         .rdlYazi(.tus).skTekSatir().foregroundStyle(Color.rdlVurgu)
                 }
                 if let kar = g.profit {
-                    Text(verbatim: SKStrikeBicim.isaretliDolar(kar))
+                    Text(verbatim: SKStrikeBicim.isaretliDolar(kar, dil: AppLocale.paraDili))
                         .rdlYazi(.sonucDegeri).monospacedDigit().skTekSatir()
                         .foregroundStyle(kazandi ? Color.rdlVeri : (kaybetti ? Color.rdlZarar : Color.rdlVurgu))
                         .contentTransition(.numericText())

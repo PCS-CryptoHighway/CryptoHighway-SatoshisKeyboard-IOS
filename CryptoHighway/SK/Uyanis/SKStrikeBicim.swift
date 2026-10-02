@@ -5,8 +5,8 @@
 //  STRIKE SAYI BİÇİMİ — prototip `core/format.ts`, bütün sayılar en-US
 //  ===================================================================
 //
-//  `fmtUsd` · `fmtSignedUsd` · `fmtPct` · `fmtLeverage` + taban puan. Mutlak
-//  dolar metni `SKUyanisFiyat.metin` (tek yer; `dolar_isareti_guard`).
+//  `fmtUsd` · `fmtSignedUsd` · `fmtPct` · `fmtLeverage` + taban puan. Sanal $
+//  metni KARAR 52'den beri `SKSanalDolar` (dil zorunlu; tek biçimleyici).
 //
 //  ═══ YUVARLAMA KURALI (orkestra denetimi 7, 2026-09-26) ═══════════════════
 //  Değer önce BASAMAĞA yuvarlanır, işaret ve renk YUVARLANMIŞ değerden okunur:
@@ -22,10 +22,6 @@ import Foundation
 enum SKStrikeBicim {
     private static let eksi = "\u{2212}"
 
-    /// Mutlak değer, `$` + binlik + iki ondalık — fiyat satırının biçimi
-    /// (`SKUyanisFiyat`, tek yer; `dolar_isareti_guard`).
-    static func usdMetin(_ n: Double) -> String { SKUyanisFiyat.metin(abs(n)) }
-
     /// Basamağa yuvarlanmış değer: "−$0.00" (negatif sıfır) doğmaz. Renk de
     /// bunu okur: metinde sıfır görünen değer kayıp kırmızısı giymez.
     static func yuvarla(_ n: Double, basamak: Int) -> Double {
@@ -34,16 +30,19 @@ enum SKStrikeBicim {
         return y == 0 ? 0 : y
     }
 
-    /// `fmtUsd`: eksi işaretli, artı işaretsiz.
-    static func dolar(_ n: Double) -> String {
-        let y = yuvarla(n, basamak: 2)
-        return y < 0 ? eksi + usdMetin(y) : usdMetin(y)
+    /// Sanal $ (KARAR 52 · I1, 2026-10-03): tek biçimleyici `SKSanalDolar`a
+    /// DEVREDER — dil zorunlu, ASCII eksi, TR `$10.000,00`. Prototip `fmtUsd`
+    /// (U+2212 eksi, en-US sabit) KARAR 52 ile değişti. Yuvarlama kuralı aynı:
+    /// cent'e yarım sıfırdan uzağa; "-$0.00" doğmaz (−0,004 → "$0.00").
+    static func dolar(_ n: Double, dil: SKParaDili) -> String {
+        SKSanalDolar.metin(n, dil: dil)
     }
 
-    /// `fmtSignedUsd`.
-    static func isaretliDolar(_ n: Double) -> String {
-        let y = yuvarla(n, basamak: 2)
-        return y > 0 ? "+" + usdMetin(y) : (y < 0 ? eksi + usdMetin(y) : usdMetin(y))
+    /// İşaretli sanal $ (KARAR 52): `+$0.75` · `-$0,75` · sıfırda `+$0.00`
+    /// (kural dosyası "sıfırda +"; prototip `fmtSignedUsd` işaretsizdi).
+    /// RENK yine `yuvarla(n, basamak: 2)` ile sıfırda nötr kalır.
+    static func isaretliDolar(_ n: Double, dil: SKParaDili) -> String {
+        SKSanalDolar.isaretli(n, dil: dil)
     }
 
     /// `fmtPct(n, 2)`.

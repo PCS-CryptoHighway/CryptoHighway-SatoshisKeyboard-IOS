@@ -386,7 +386,8 @@ fi
 # 2026-10-02 · sk-dalga7 (ayna + sözleşme): 389 + history_para_guard (takas geçmişi "P1X" adı + ÷100) = 390.
 # 2026-10-02 · sk-itemterm-perf: sk 384 + itemterm_perf_guard (Item Terminal amblem/cam/sayaç Core Animation'da) = 385.
 # 2026-10-02 · sk-dalga7 + sk-itemterm-perf: 390 + itemterm_perf_guard = 391 — diskte bağımsız sayımla ölçülecek.
-NOBET_TABANI=391
+# 2026-10-03 · sk-dalga8 (KARAR 52 I1): 391 + sanal_dolar_vektor_guard (ortak sanal $ vektörleri EN+TR birebir) = 392.
+NOBET_TABANI=392
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

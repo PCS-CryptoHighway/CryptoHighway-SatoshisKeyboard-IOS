@@ -227,23 +227,15 @@ enum SKCoinPara {
     }
 
     /// Tamsayı P1X → "$1,234.56" (kesin; P1X kuruştur, yuvarlama yok).
-    static func dolarMetni(p1x: Decimal) -> String {
-        let f = NumberFormatter()
-        f.locale = posix
-        f.numberStyle = .decimal
-        f.usesGroupingSeparator = true
-        f.groupingSeparator = ","
-        f.decimalSeparator = "."
-        f.minimumFractionDigits = 2
-        f.maximumFractionDigits = 2
-        let usd = p1x / p1xDolar
-        let govde = f.string(from: (usd < 0 ? -usd : usd) as NSDecimalNumber) ?? "—"
-        return (usd < 0 ? "-" : "") + "$" + govde
+    static func dolarMetni(p1x: Decimal, dil: SKParaDili) -> String {
+        // KARAR 52 · I1: tek biçimleyici `SKSanalDolar` (dil zorunlu, TR
+        // `$10.000,00`). Kesin ÷100 `Decimal`de; cent'e yuvarlama orada.
+        SKSanalDolar.metin(NSDecimalNumber(decimal: p1x / p1xDolar).doubleValue, dil: dil)
     }
 
     /// Sunucu P1X metni → "$…"; biçimsizse `nil` (uydurma yok).
-    static func dolarMetni(p1xMetni: String) -> String? {
-        ondalik(p1xMetni).map { dolarMetni(p1x: $0) }
+    static func dolarMetni(p1xMetni: String, dil: SKParaDili) -> String? {
+        ondalik(p1xMetni).map { dolarMetni(p1x: $0, dil: dil) }
     }
 
     /// P1X/coin fiyatı → "$119.63" · JUP "$0.32830" (SKSanalDolar.fiyat basamağı).

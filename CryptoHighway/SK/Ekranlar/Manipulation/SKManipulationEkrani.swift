@@ -419,7 +419,7 @@ struct SKManipBoardKarti: View {
                 if let b = board {
                     if let ben = b.me {
                         SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.board.sen", "YOU"),
-                                       deger: "#\(ben.rank) · " + SKStrikeBicim.isaretliDolar(ben.pnlUsd),
+                                       deger: "#\(ben.rank) · " + SKStrikeBicim.isaretliDolar(ben.pnlUsd, dil: AppLocale.paraDili),
                                        renk: skPiyasaRengi(ben.pnlUsd))
                     } else {
                         SKYuzeyDurumu(metin: SKPiyasaMetin.t("sk.m3.piyasa.board.siralanmadi", "NOT RANKED YET · CLOSE A POSITION TO ENTER"))
@@ -433,7 +433,7 @@ struct SKManipBoardKarti: View {
                                 Text(verbatim: r.username).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                                 Spacer(minLength: normalizeWidth(6))
                                 Text(verbatim: "\(r.trades)×").rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                                Text(verbatim: SKStrikeBicim.isaretliDolar(r.pnlUsd)).rdlYazi(.satirMetni).monospacedDigit()
+                                Text(verbatim: SKStrikeBicim.isaretliDolar(r.pnlUsd, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit()
                                     .foregroundStyle(skPiyasaRengi(r.pnlUsd)).skTekSatir()
                             }
                         }

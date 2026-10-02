@@ -80,19 +80,19 @@ struct SKTurMasasi: View {
                     // Havuz
                     VStack(spacing: normalize(4)) {
                         HStack(spacing: normalizeWidth(4)) {
-                            Text(verbatim: SKArcadeYon.ad("up") + " " + SKStrikeBicim.dolar(h.up))
+                            Text(verbatim: SKArcadeYon.ad("up") + " " + SKStrikeBicim.dolar(h.up, dil: AppLocale.paraDili))
                                 .foregroundStyle(Color.rdlVeri)
                             Spacer(minLength: 0)
                             HStack(spacing: normalizeWidth(4)) {
                                 Text(verbatim: String(format: AppLocale.t("sk.arcade.havuz", value: "pool %@"),
-                                                      SKStrikeBicim.dolar(h.up + h.down)))
+                                                      SKStrikeBicim.dolar(h.up + h.down, dil: AppLocale.paraDili)))
                                     .foregroundStyle(Color.rdlSoluk)
                                 SKBilgiDugmesi(kimlik: "arcade.pool")
                                 // Kaynak izi: parimutuel bölüşüm kuralı (Jupiter Predict) — `baglar.tsv`.
                                 SKIzKodu("EK4RZ0KA")
                             }
                             Spacer(minLength: 0)
-                            Text(verbatim: SKArcadeYon.ad("down") + " " + SKStrikeBicim.dolar(h.down))
+                            Text(verbatim: SKArcadeYon.ad("down") + " " + SKStrikeBicim.dolar(h.down, dil: AppLocale.paraDili))
                                 .foregroundStyle(Color.rdlZarar)
                         }
                         .rdlYazi(.satirMetni)
@@ -171,7 +171,7 @@ struct SKTurMasasi: View {
             HStack(alignment: .top) {
                 sutun("sk.arcade.kilitFiyati", "LOCK", g.lockPrice.map { SKUyanisFiyat.metin($0) } ?? "—", .rdlMetin, .leading)
                 sutun("sk.arcade.simdi", "NOW", SKUyanisFiyat.metin(simdiFiyat), SKArcadeYon.renk(kazanan), .center)
-                sutun("sk.arcade.sen", "YOU", SKArcadeYon.ad(g.side) + " " + SKStrikeBicim.dolar(g.stake)
+                sutun("sk.arcade.sen", "YOU", SKArcadeYon.ad(g.side) + " " + SKStrikeBicim.dolar(g.stake, dil: AppLocale.paraDili)
                       + (g.multiple.map { " " + SKM3Bicim.kat($0) } ?? ""), .rdlMetin, .trailing)
             }
             HStack(spacing: normalizeWidth(6)) {
@@ -208,7 +208,7 @@ struct SKTurMasasi: View {
         if let uyari = servis.uyari { return SKUyanisMetin.t(uyari.metinAnahtari) }
         if let acik, !acik.kilitli {
             return String(format: AppLocale.t("sk.arcade.icindesin", value: "You're in the next round: %@ %@."),
-                          SKArcadeYon.ad(acik.side), SKStrikeBicim.dolar(acik.stake))
+                          SKArcadeYon.ad(acik.side), SKStrikeBicim.dolar(acik.stake, dil: AppLocale.paraDili))
         }
         if acik != nil { return "" }
         if !havuz.live {
@@ -249,7 +249,7 @@ struct SKArcadeSonucKarti: View {
                 if kazandi, sonuc.jackpot == true, let kar = sonuc.profit {
                     SKJackpotPatlamasi(kar: kar)
                 } else if let kar = sonuc.profit {
-                    Text(verbatim: SKStrikeBicim.isaretliDolar(kar))
+                    Text(verbatim: SKStrikeBicim.isaretliDolar(kar, dil: AppLocale.paraDili))
                         .rdlYazi(.sonucDegeri)
                         .monospacedDigit()
                         .skTekSatir()

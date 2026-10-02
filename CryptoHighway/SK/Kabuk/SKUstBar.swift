@@ -111,7 +111,7 @@ struct SKUstBarKoprusu: ViewModifier {
         let p = signalVM.signalProgress
         let ozet = SKUstBarOzeti(
             avatarUrl: authVM.user?.avatarUrl ?? "",
-            para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100) } ?? "-",
+            para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100, dil: AppLocale.paraDili) } ?? "-",
             gold: userVM.goldMetni,
             h2o: nil,
             seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,

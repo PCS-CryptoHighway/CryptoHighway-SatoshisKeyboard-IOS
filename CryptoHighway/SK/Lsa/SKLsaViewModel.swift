@@ -271,10 +271,10 @@ final class SKLsaViewModel {
         } else if c.kirildi {
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.45)
             SKParcacikHavuzu.ortak.yay(.steam, nokta: nokta, sayi: 16, guc: 1)
-            soyle(SKLsaMetin.f("lsa.banner.broken", SKSanalDolar.isaretli(k.pnlNetUsd)), renk: .rdlZarar)
+            soyle(SKLsaMetin.f("lsa.banner.broken", SKSanalDolar.isaretli(k.pnlNetUsd, dil: AppLocale.paraDili)), renk: .rdlZarar)
         } else {
             SKSesCalar.ortak.cal(.stamp, kazanc: 0.5)
-            soyle(SKLsaMetin.f("lsa.banner.kept", SKSanalDolar.isaretli(k.pnlNetUsd)), renk: .rdlVeri)
+            soyle(SKLsaMetin.f("lsa.banner.kept", SKSanalDolar.isaretli(k.pnlNetUsd, dil: AppLocale.paraDili)), renk: .rdlVeri)
         }
     }
 

@@ -446,7 +446,7 @@ struct SeferView: View {
 /// P1X adı oyuncuya görünmez (KARAR: sanal $, 100 P1X = $1) → kesin ÷100,
 /// `SKCoinPara.dolarMetni` (yuvarlama yok: P1X kuruştur).
 enum SeferDolar {
-    static func metin(_ p1x: Int) -> String { SKCoinPara.dolarMetni(p1x: Decimal(p1x)) }
+    static func metin(_ p1x: Int) -> String { SKCoinPara.dolarMetni(p1x: Decimal(p1x), dil: AppLocale.paraDili) }
     /// Saatlik oran: EN `$0.05/h` · TR `$0.05/sa` (`sefer.rate.perHour`).
     static func saatlik(_ p1x: Int) -> String { SeferMetin.tf("sefer.rate.perHour", metin(p1x)) }
 }

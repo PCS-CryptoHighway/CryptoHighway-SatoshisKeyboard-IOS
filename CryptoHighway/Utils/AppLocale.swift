@@ -129,6 +129,10 @@ enum AppLocale {
         return resolved.isEmpty ? value : resolved
     }
 
+    /// Sanal $ metninin dili (KARAR 52 b) — `SKSanalDolar.metin/isaretli/kisa`
+    /// her çağrıda bunu açıkça alır; cihaz bölgesi değil, seçili dil.
+    static var paraDili: SKParaDili { SKParaDili(kod: code) }
+
     /// Uygulama dilinin yereli — tek kaynak `UygulamaDili` (Utils/BuyukHarf.swift).
     static var locale: Locale { UygulamaDili.yerel }
 }

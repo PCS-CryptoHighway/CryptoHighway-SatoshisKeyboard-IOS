@@ -173,7 +173,7 @@ struct SKManipSeritKarti: View {
                         Text(verbatim: SKPiyasaBicim.fiyat(r.price))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(r.side == "buy" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
                         Spacer(minLength: 0)
-                        Text(verbatim: SKStrikeBicim.dolar(r.quoteUsd))
+                        Text(verbatim: SKStrikeBicim.dolar(r.quoteUsd, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                         Text(r.venue == "book" ? SKPiyasaMetin.t("sk.m3.piyasa.serit.defter", "BOOK") : SKPiyasaMetin.t("sk.m3.piyasa.defter.egri", "CURVE"))
                             .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(44), alignment: .trailing)

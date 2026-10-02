@@ -317,7 +317,7 @@ struct SKKasaSatiri: View {
                     .skTekSatir()
             }
             Spacer(minLength: 0)
-            if let net = SKCoinPara.dolarMetni(p1xMetni: islem.netP1x) {
+            if let net = SKCoinPara.dolarMetni(p1xMetni: islem.netP1x, dil: AppLocale.paraDili) {
                 Text(verbatim: (islem.alis ? "−" : "+") + net)
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()

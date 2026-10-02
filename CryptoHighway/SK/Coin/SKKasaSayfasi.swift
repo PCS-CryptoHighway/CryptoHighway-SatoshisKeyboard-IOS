@@ -200,7 +200,7 @@ struct SKKasaSayfasi: View {
                         .foregroundStyle(Color.rdlSoluk)
                 }
                 if let adim {
-                    Text(SKCoinMetin.t("coin.kasa.ipucu", adim, SKCoinPara.dolarMetni(p1x: SKCoinPara.asgariP1x)))
+                    Text(SKCoinMetin.t("coin.kasa.ipucu", adim, SKCoinPara.dolarMetni(p1x: SKCoinPara.asgariP1x, dil: AppLocale.paraDili)))
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
                         .monospacedDigit()
@@ -215,15 +215,15 @@ struct SKKasaSayfasi: View {
         SKYuzeyKarti(yogun: true) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 if case .hazir(let t) = d {
-                    satir(SKCoinMetin.t("coin.kasa.deger"), SKCoinPara.dolarMetni(p1x: t.brutP1x))
+                    satir(SKCoinMetin.t("coin.kasa.deger"), SKCoinPara.dolarMetni(p1x: t.brutP1x, dil: AppLocale.paraDili))
                     HStack(spacing: normalizeWidth(6)) {
                         SKYuzeyEtiketi(metin: SKCoinMetin.bicimli("coin.kasa.ucret"))
                         SKIzKodu("UCT88WB1")
                         Spacer(minLength: 0)
-                        deger(SKCoinPara.dolarMetni(p1x: t.ucretP1x), renk: .rdlSoluk)
+                        deger(SKCoinPara.dolarMetni(p1x: t.ucretP1x, dil: AppLocale.paraDili), renk: .rdlSoluk)
                     }
                     satir(SKCoinMetin.t(yon == .alis ? "coin.kasa.odersin" : "coin.kasa.alirsin"),
-                          SKCoinPara.dolarMetni(p1x: t.netP1x), vurgu: true)
+                          SKCoinPara.dolarMetni(p1x: t.netP1x, dil: AppLocale.paraDili), vurgu: true)
                 } else {
                     satir(SKCoinMetin.t("coin.kasa.deger"), "—")
                     HStack(spacing: normalizeWidth(6)) {
@@ -235,7 +235,7 @@ struct SKKasaSayfasi: View {
                     satir(SKCoinMetin.t(yon == .alis ? "coin.kasa.odersin" : "coin.kasa.alirsin"), "—", vurgu: true)
                 }
                 if yon == .alis, let bakiye = userVM.wallet.flatMap({ SKCoinPara.ondalik($0.p1xBalance) }) {
-                    satir(SKCoinMetin.t("coin.kasa.bakiye"), SKCoinPara.dolarMetni(p1x: bakiye))
+                    satir(SKCoinMetin.t("coin.kasa.bakiye"), SKCoinPara.dolarMetni(p1x: bakiye, dil: AppLocale.paraDili))
                 }
             }
         }
@@ -291,7 +291,7 @@ struct SKKasaSayfasi: View {
     private func onayMesaji(_ d: SKKasaGirdiDurumu) -> String {
         guard case .hazir(let t) = d else { return SKCoinMetin.t("coin.kasa.hata.fiyat") }
         return SKCoinMetin.t(yon == .alis ? "coin.kasa.onay.mesaj.al" : "coin.kasa.onay.mesaj.sat",
-                             SKCoinPara.dolarMetni(p1x: t.netP1x), SKCoinPara.dolarMetni(p1x: t.ucretP1x))
+                             SKCoinPara.dolarMetni(p1x: t.netP1x, dil: AppLocale.paraDili), SKCoinPara.dolarMetni(p1x: t.ucretP1x, dil: AppLocale.paraDili))
     }
 
     private func yeniAnahtar() {
@@ -331,8 +331,8 @@ struct SKKasaSayfasi: View {
         HapticManager.fire(.success)
         userVM.getUserWallet(forceRefresh: true)
         Task { await servis.defterleriTazele() }
-        let net = SKCoinPara.dolarMetni(p1xMetni: islem.netP1x) ?? "—"
-        let ucret = SKCoinPara.dolarMetni(p1xMetni: islem.feeP1x) ?? "—"
+        let net = SKCoinPara.dolarMetni(p1xMetni: islem.netP1x, dil: AppLocale.paraDili) ?? "—"
+        let ucret = SKCoinPara.dolarMetni(p1xMetni: islem.feeP1x, dil: AppLocale.paraDili) ?? "—"
         let payload = RealizePayload(
             heroText: (islem.alis ? "+" : "−") + islem.quantity + " " + islem.coinSymbol,
             subtitle: SKCoinMetin.t(islem.alis ? "coin.kasa.makbuz.alis" : "coin.kasa.makbuz.satis", net, ucret),

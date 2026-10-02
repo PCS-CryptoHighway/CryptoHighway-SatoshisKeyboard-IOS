@@ -205,7 +205,7 @@ struct SKPozisyonKarti: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: normalize(4)) {
-                SKYuzeyDegeri(metin: m.map { SKSanalDolar.isaretli($0.pnlNet) } ?? "—",
+                SKYuzeyDegeri(metin: m.map { SKSanalDolar.isaretli($0.pnlNet, dil: AppLocale.paraDili) } ?? "—",
                               renk: (m?.pnlNet ?? 0) < 0 ? .rdlZarar : .rdlVeri)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -228,16 +228,16 @@ struct SKPozisyonKarti: View {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.mark", value: "mark"), deger: p(m?.fiyat))
             }
             HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"),
                                  deger: p(m?.likidasyonFiyati ?? pozisyon.liqPrice),
                                  bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
             }
             HStack(spacing: normalize(16)) {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odenen", value: "costs paid"),
-                                 deger: SKSanalDolar.metin(odenen), bilgi: "terminal.costs")
+                                 deger: SKSanalDolar.metin(odenen, dil: AppLocale.paraDili), bilgi: "terminal.costs")
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odunc", value: "borrow so far"),
-                                 deger: m.map { SKSanalDolar.metin($0.odunc) } ?? "—", bilgi: "terminal.costs")
+                                 deger: m.map { SKSanalDolar.metin($0.odunc, dil: AppLocale.paraDili) } ?? "—", bilgi: "terminal.costs")
             }
             if pozisyon.trailPct != nil {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.trail", value: "trailing stop at"),
@@ -425,7 +425,7 @@ struct SKKapanisKarnesi: View {
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: normalize(4)) {
-                    SKYuzeyDegeri(metin: SKSanalDolar.isaretli(kayit.pnlNetUsd),
+                    SKYuzeyDegeri(metin: SKSanalDolar.isaretli(kayit.pnlNetUsd, dil: AppLocale.paraDili),
                                   renk: kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri)
                         .monospacedDigit()
                     Text(verbatim: SKSanalDolar.yuzde(kayit.pnlPct))
@@ -436,20 +436,20 @@ struct SKKapanisKarnesi: View {
                 }
             }
             VStack(spacing: normalize(4)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.brut", value: "Gross"), deger: SKSanalDolar.isaretli(kayit.gross))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.brut", value: "Gross"), deger: SKSanalDolar.isaretli(kayit.gross, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.ucret", value: "Costs"),
-                                 deger: "-" + SKSanalDolar.metin(kayit.costs.total), bilgi: "terminal.costs")
+                                 deger: "-" + SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili), bilgi: "terminal.costs")
                 if likidasyon {
                     // KARAR 3 dipnotu: çıkış ücreti kaybedilen teminattan, görünür.
                     SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.kapanisUcreti", value: "Close fee · from lost collateral"),
-                                     deger: SKSanalDolar.metin(kayit.costs.close))
+                                     deger: SKSanalDolar.metin(kayit.costs.close, dil: AppLocale.paraDili))
                 }
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.net", value: "Net"), deger: SKSanalDolar.isaretli(kayit.pnlNetUsd),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.net", value: "Net"), deger: SKSanalDolar.isaretli(kayit.pnlNetUsd, dil: AppLocale.paraDili),
                                  degerRengi: kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move"),
                                  deger: SKSanalDolar.yuzde(kayit.breakEvenMovePct))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.hareket", value: "Price move"), deger: SKSanalDolar.yuzde(kayit.movePct))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.odeme", value: "Paid out"), deger: SKSanalDolar.metin(kayit.payoutUsd))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.odeme", value: "Paid out"), deger: SKSanalDolar.metin(kayit.payoutUsd, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.referans", value: "Reference"),
                                  deger: SKIslemDogrulama.kisaKod(kayit) ?? AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"),
                                  bilgi: "terminal.history")

@@ -225,19 +225,21 @@ struct SKKotasyonListesi: View {
 
     var body: some View {
         let k = durum.sonKotasyon
-        let d = { (v: Double?) -> String in v.map(SKSanalDolar.metin) ?? "—" }
+        let d = { (v: Double?) -> String in v.map { SKSanalDolar.metin($0, dil: AppLocale.paraDili) } ?? "—" }
+        // Giriş ve likidasyon PİYASA FİYATIDIR (KARAR 52 (i) ikinci dilim): dilsiz.
+        let f = { (v: Double?) -> String in v.map(SKSanalDolar.piyasa) ?? "—" }
         // Taslak `space-y-1` = 3; ritim alfabesinde 3 yok (kap_dili K4), en yakın harf 4.
         VStack(spacing: normalize(4)) {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"), deger: d(k?.size), bilgi: "terminal.margin")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.entry", value: "Entry (est.)"), deger: d(k?.entryPrice))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.entry", value: "Entry (est.)"), deger: f(k?.entryPrice))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.openFee", value: "Open fee"), deger: d(k?.openFee),
                              bilgi: "terminal.costs") { SKIzKodu("UCGHJ635") }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.impact", value: "Price impact"), deger: d(k?.impactFee))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.slippage", value: "Slippage (est.)"), deger: d(k?.slippageUsd))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.closeFee", value: "Close fee (est.)"), deger: d(k?.closeFee))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.borrow", value: "Borrow"),
-                             deger: k.map { SKSanalDolar.metin($0.borrowPerHour) + " / h" } ?? "—", bilgi: "terminal.costs")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.liq", value: "Liquidation"), deger: d(k?.liqPrice),
+                             deger: k.map { SKSanalDolar.metin($0.borrowPerHour, dil: AppLocale.paraDili) + " / h" } ?? "—", bilgi: "terminal.costs")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.liq", value: "Liquidation"), deger: f(k?.liqPrice),
                              bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
             if mod == .ranked {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.networkFee", value: "Network fee"),

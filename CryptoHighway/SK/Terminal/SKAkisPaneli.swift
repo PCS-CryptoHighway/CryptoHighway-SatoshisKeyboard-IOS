@@ -32,7 +32,7 @@ struct SKAkisPaneli: View {
             }
             if let a = servis.akis {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.akis.likidasyon",
-                                                 SKSanalDolar.kisa(a.liq10m.longs), SKSanalDolar.kisa(a.liq10m.shorts)))
+                                                 SKSanalDolar.kisa(a.liq10m.longs, dil: AppLocale.paraDili), SKSanalDolar.kisa(a.liq10m.shorts, dil: AppLocale.paraDili)))
                     .monospacedDigit()
                 if a.items.isEmpty {
                     SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.akis.bos", value: "Waiting for the first big position…"))
@@ -81,7 +81,7 @@ private struct SKAkisSatirKarti: View {
                 .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
                 .skTekSatir()
             Spacer(minLength: normalize(4))
-            Text(verbatim: SKSanalDolar.kisa(satir.sizeUsd))
+            Text(verbatim: SKSanalDolar.kisa(satir.sizeUsd, dil: AppLocale.paraDili))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)

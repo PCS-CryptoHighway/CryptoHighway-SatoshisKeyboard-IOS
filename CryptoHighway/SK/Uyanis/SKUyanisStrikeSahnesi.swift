@@ -36,11 +36,11 @@ import SwiftUI
 enum SKStrikeMaliyetBilgisi {
     static func canli(acilis a: SKStrikeAcilisiDTO) -> [SKCanliDeger] {
         [SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.oran"), deger: SKStrikeBicim.bps(a.feeBps)),
-         SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.acilis"), deger: SKStrikeBicim.dolar(a.openFee))]
+         SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.acilis"), deger: SKStrikeBicim.dolar(a.openFee, dil: AppLocale.paraDili))]
     }
 
     static func canli(maliyet c: SKStrikeMaliyetDTO) -> [SKCanliDeger] {
-        [SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.sonuc.maliyet"), deger: SKStrikeBicim.dolar(c.total))]
+        [SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.sonuc.maliyet"), deger: SKStrikeBicim.dolar(c.total, dil: AppLocale.paraDili))]
     }
 }
 
@@ -86,7 +86,7 @@ struct SKUyanisStrikeCanli: View {
                 // M0: "Costs are on us … ⓘ strike.costs" satırı; bizde gerçek ücret + aynı ⓘ.
                 HStack(spacing: normalize(6)) {
                     Text(verbatim: String(format: SKUyanisMetin.t("uyanis.strike.ucret"),
-                                          SKStrikeBicim.bps(a.feeBps), SKStrikeBicim.dolar(a.openFee)))
+                                          SKStrikeBicim.bps(a.feeBps), SKStrikeBicim.dolar(a.openFee, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)
@@ -139,7 +139,7 @@ private struct SKStrikeCanliKart: View {
                 Text(verbatim: SKUyanisMetin.t("uyanis.strike.giris") + " " + SKUyanisFiyat.metin(acilis.entryPrice))
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSoluk)
-                Text(verbatim: SKUyanisMetin.t("uyanis.strike.boyut") + " " + SKStrikeBicim.dolar(acilis.size))
+                Text(verbatim: SKUyanisMetin.t("uyanis.strike.boyut") + " " + SKStrikeBicim.dolar(acilis.size, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSoluk)
             }
@@ -147,7 +147,7 @@ private struct SKStrikeCanliKart: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: normalize(2)) {
-                Text(verbatim: canli ? SKStrikeBicim.isaretliDolar(c?.pnlNet ?? 0) : "—")
+                Text(verbatim: canli ? SKStrikeBicim.isaretliDolar(c?.pnlNet ?? 0, dil: AppLocale.paraDili) : "—")
                     .rdlYazi(.sonucDegeri)
                     .monospacedDigit()
                     .skTekSatir()
@@ -272,7 +272,7 @@ struct SKUyanisStrikeSonucKarti: View {
                 .foregroundStyle(Color.rdlSoluk)
 
             if sonuc.sonuclandi, let net = sonuc.pnlNet, let pct = sonuc.pnlPct {
-                Text(verbatim: SKStrikeBicim.isaretliDolar(net) + " (" + SKStrikeBicim.yuzde(pct) + ")")
+                Text(verbatim: SKStrikeBicim.isaretliDolar(net, dil: AppLocale.paraDili) + " (" + SKStrikeBicim.yuzde(pct) + ")")
                     .rdlYazi(.sonucDegeri)
                     .monospacedDigit()
                     .skTekSatir()
@@ -357,12 +357,12 @@ private struct SKStrikeDokumu: View {
 
     var body: some View {
         VStack(spacing: normalize(4)) {
-            if let g = sonuc.gross { satir("uyanis.sonuc.brut", SKStrikeBicim.isaretliDolar(g), skPnlRengi(g)) }
+            if let g = sonuc.gross { satir("uyanis.sonuc.brut", SKStrikeBicim.isaretliDolar(g, dil: AppLocale.paraDili), skPnlRengi(g)) }
             if let c = sonuc.costs {
-                satir("uyanis.sonuc.maliyet", SKStrikeBicim.isaretliDolar(-c.total), .rdlZarar,
+                satir("uyanis.sonuc.maliyet", SKStrikeBicim.isaretliDolar(-c.total, dil: AppLocale.paraDili), .rdlZarar,
                       bilgi: "strike.costs", canli: SKStrikeMaliyetBilgisi.canli(maliyet: c))
             }
-            if let n = sonuc.pnlNet { satir("uyanis.sonuc.net", SKStrikeBicim.isaretliDolar(n), skPnlRengi(n)) }
+            if let n = sonuc.pnlNet { satir("uyanis.sonuc.net", SKStrikeBicim.isaretliDolar(n, dil: AppLocale.paraDili), skPnlRengi(n)) }
             if let m = sonuc.movePct { satir("uyanis.sonuc.hareket", SKStrikeBicim.yuzde(m, basamak: 3), .rdlMetin) }
             if let b = sonuc.breakEvenMovePct { satir("uyanis.sonuc.basabas", SKStrikeBicim.yuzde(b, basamak: 3).replacingOccurrences(of: "+", with: ""), .rdlMetin) }
         }

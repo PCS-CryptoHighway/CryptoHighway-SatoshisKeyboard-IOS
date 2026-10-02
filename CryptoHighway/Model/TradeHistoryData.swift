@@ -63,7 +63,7 @@ enum HistoryPara {
 
     /// Toplam tutar: dolarlı ağda "$1,196.30", değilse sunucu metni.
     static func tutar(_ totalAmount: String, dolarli: Bool) -> String {
-        guard dolarli, let d = SKCoinPara.dolarMetni(p1xMetni: totalAmount) else { return totalAmount }
+        guard dolarli, let d = SKCoinPara.dolarMetni(p1xMetni: totalAmount, dil: AppLocale.paraDili) else { return totalAmount }
         return d
     }
 

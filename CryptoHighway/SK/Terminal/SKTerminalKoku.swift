@@ -156,7 +156,7 @@ struct SKGrafikBasligi: View {
                         .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
                 }
                 HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
-                    SKYuzeyDegeri(metin: durum == .canli ? SKSanalDolar.metin(tik?.price ?? .nan) : "—",
+                    SKYuzeyDegeri(metin: durum == .canli ? SKSanalDolar.piyasa(tik?.price ?? .nan) : "—",
                                   renk: .rdlVeri)
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -164,7 +164,7 @@ struct SKGrafikBasligi: View {
                     case .cevrimdisi:
                         if let tik, let yasMs {
                             SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulen",
-                                                             SKSanalDolar.metin(tik.price), yasMs / 1000))
+                                                             SKSanalDolar.piyasa(tik.price), yasMs / 1000))
                         }
                         SKIzKodu("FK6JTC1W")
                     case .baglaniyor:

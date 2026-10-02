@@ -294,7 +294,7 @@ private struct SKLaunchAkisSatiri: View {
                     SKTokenDurumRozeti(durum: k.status)
                 }
                 HStack(spacing: normalizeWidth(8)) {
-                    Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.mcap", "MCAP") + " " + SKStrikeBicim.dolar(k.marketCapUsd))
+                    Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.mcap", "MCAP") + " " + SKStrikeBicim.dolar(k.marketCapUsd, dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                     Text(verbatim: "\(k.holders) " + SKPiyasaMetin.t("sk.m3.piyasa.holders", "HOLDERS"))
                         .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -361,7 +361,7 @@ struct SKLaunchBenimkilerKarti: View {
                             Text(verbatim: SKPiyasaBicim.ticker(k.ticker)).rdlYazi(.satirMetni).fontWeight(.bold).foregroundStyle(Color.rdlMetin).skTekSatir()
                             SKTokenDurumRozeti(durum: k.status)
                             Spacer(minLength: 0)
-                            Text(verbatim: SKStrikeBicim.dolar(k.marketCapUsd)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            Text(verbatim: SKStrikeBicim.dolar(k.marketCapUsd, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())

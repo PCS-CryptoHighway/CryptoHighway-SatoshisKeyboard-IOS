@@ -34,7 +34,7 @@ struct SKLaunchDetayi: View {
                 }
                 HStack(alignment: .top, spacing: normalizeWidth(8)) {
                     sutun("sk.m3.piyasa.detay.fiyat", "PRICE", SKPiyasaBicim.dolarFiyat(d?.curve.priceUsd ?? kart.priceUsd), bilgi: "launch.curve")
-                    sutun("sk.m3.piyasa.mcap", "MCAP", SKStrikeBicim.dolar(kart.marketCapUsd))
+                    sutun("sk.m3.piyasa.mcap", "MCAP", SKStrikeBicim.dolar(kart.marketCapUsd, dil: AppLocale.paraDili))
                     sutun("sk.m3.piyasa.holders", "HOLDERS", "\(kart.holders)")
                 }
 
@@ -43,7 +43,7 @@ struct SKLaunchDetayi: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Text(verbatim: e.graduated
                              ? SKPiyasaMetin.t("sk.m3.piyasa.mezun.oldu", "GRADUATED · TRADING ON THE POOL")
-                             : SKStrikeBicim.dolar(e.raisedUsd) + " " + SKPiyasaMetin.t("sk.m3.piyasa.mezun.toplandi", "RAISED OF") + " " + SKStrikeBicim.dolar(e.graduationUsd))
+                             : SKStrikeBicim.dolar(e.raisedUsd, dil: AppLocale.paraDili) + " " + SKPiyasaMetin.t("sk.m3.piyasa.mezun.toplandi", "RAISED OF") + " " + SKStrikeBicim.dolar(e.graduationUsd, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                         SKBilgiDugmesi(kimlik: "launch.graduation").frame(height: RDLOlcu.bilgiCapi)
                         Spacer(minLength: 0)
@@ -74,12 +74,12 @@ struct SKLaunchDetayi: View {
                 SKYuzeyEtiketi(metin: "BUY", dilAnahtari: "sk.m3.piyasa.al", bilgi: "launch.curve")
                 HStack(spacing: normalizeWidth(6)) {
                     ForEach(SKLaunchModeli.alimTutarlari, id: \.self) { t in
-                        SKSecimCipi(metin: SKStrikeBicim.dolar(Double(t)), secili: model.alimTutari == t) { model.alimTutari = t }
+                        SKSecimCipi(metin: SKStrikeBicim.dolar(Double(t), dil: AppLocale.paraDili), secili: model.alimTutari == t) { model.alimTutari = t }
                     }
                 }
                 // HATA YERİNDE: yalnız BUY'ın reddi; öteki tuşlarınki kendi üstünde.
                 SKPiyasaHataSatiri(metin: model.hataMetni(.al))
-                SKPiyasaBirincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.al.tus", "BUY") + " " + SKPiyasaBicim.ticker(kart.ticker) + " · " + SKStrikeBicim.dolar(Double(model.alimTutari)),
+                SKPiyasaBirincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.al.tus", "BUY") + " " + SKPiyasaBicim.ticker(kart.ticker) + " · " + SKStrikeBicim.dolar(Double(model.alimTutari), dil: AppLocale.paraDili),
                                     acik: kart.status != "expired",
                                     sebep: SKPiyasaHatasi.lansmanBitti.metin,
                                     yukleniyor: model.yukleniyor) {
@@ -103,9 +103,9 @@ struct SKLaunchDetayi: View {
                     Divider().overlay(Color.rdlCizgi)
                     SKYuzeyEtiketi(metin: "YOUR BAG", dilAnahtari: "sk.m3.piyasa.canta", bilgi: "launch.bags")
                     SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.adet", "TOKENS"), deger: SKPiyasaBicim.adet(c.amount - c.devAmount))
-                    SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.maliyet", "COST"), deger: SKStrikeBicim.dolar(c.costUsd))
+                    SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.maliyet", "COST"), deger: SKStrikeBicim.dolar(c.costUsd, dil: AppLocale.paraDili))
                     SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.simdiSatilsa", "IF SOLD NOW"),
-                                   deger: SKStrikeBicim.dolar(c.valueIfSoldNowUsd) + " (" + SKStrikeBicim.isaretliDolar(c.pnlUsd) + ")",
+                                   deger: SKStrikeBicim.dolar(c.valueIfSoldNowUsd, dil: AppLocale.paraDili) + " (" + SKStrikeBicim.isaretliDolar(c.pnlUsd, dil: AppLocale.paraDili) + ")",
                                    renk: skPiyasaRengi(c.pnlUsd))
                     SKPiyasaHataSatiri(metin: model.hataMetni(.sat))
                     HStack(spacing: normalizeWidth(6)) {
@@ -133,7 +133,7 @@ struct SKLaunchDetayi: View {
                     if let u = d.creatorFees {
                         SKPiyasaHataSatiri(metin: model.hataMetni(.talep))
                         HStack(spacing: normalizeWidth(6)) {
-                            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.lansman.ucret", "CREATOR FEES"), deger: SKStrikeBicim.dolar(u.unpaidUsd), renk: .rdlVurgu)
+                            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.lansman.ucret", "CREATOR FEES"), deger: SKStrikeBicim.dolar(u.unpaidUsd, dil: AppLocale.paraDili), renk: .rdlVurgu)
                             SKPiyasaIkincilTus(metin: u.claimedToday ? SKPiyasaMetin.t("sk.m3.piyasa.lansman.talepEdildi", "CLAIMED TODAY") : SKPiyasaMetin.t("sk.m3.piyasa.lansman.talep", "CLAIM"),
                                                acik: !u.claimedToday && u.unpaidUsd >= 0.01,
                                                sebep: u.claimedToday ? SKPiyasaHatasi.bugunTalepEdildi.metin : SKPiyasaHatasi.talepYok.metin,
@@ -200,7 +200,7 @@ struct SKLaunchDetayi: View {
                                 .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(40), alignment: .leading)
                             SKIslemTuruRozeti(kind: t.kind, mine: t.mine)
                             Spacer(minLength: 0)
-                            Text(verbatim: (t.side == "buy" ? SKPiyasaMetin.t("sk.m3.piyasa.emir.al", "BUY") : SKPiyasaMetin.t("sk.m3.piyasa.emir.sat", "SELL")) + " " + SKStrikeBicim.dolar(t.quoteUsd))
+                            Text(verbatim: (t.side == "buy" ? SKPiyasaMetin.t("sk.m3.piyasa.emir.al", "BUY") : SKPiyasaMetin.t("sk.m3.piyasa.emir.sat", "SELL")) + " " + SKStrikeBicim.dolar(t.quoteUsd, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.side == "buy" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
                         }
                     }
