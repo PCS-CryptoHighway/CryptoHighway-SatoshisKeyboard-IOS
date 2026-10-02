@@ -53,14 +53,25 @@ struct SKCoinsGovdesi: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(12))
         // Defter tazelemesi yalnız ekran öndeyken (pazar tazeleme kuralı,
-        // `TerminalCaravanView.tazelemeIzni` emsali); 10 sn.
+        // `TerminalCaravanView.tazelemeIzni` emsali); 10 sn. Hiçbir defter
+        // gelmezse ya da 429'da aralık `IstekGeriCekilme` ile seyrelir (en az
+        // 10 sn, tavan 30 sn); bir defter gelince 10 sn'ye döner.
         .task(id: sahne) {
             if servis.hal != .hazir { await servis.yukle() }
             kareArgumaniyla()
+            var deneme = 0
+            var sinirli = false
             while !Task.isCancelled, sahne == .active {
-                try? await Task.sleep(for: .seconds(10))
+                let bekle = deneme == 0 ? 10 : max(10, IstekGeriCekilme.gecikme(
+                    deneme: deneme, sinirli: sinirli, rastgele: Double.random(in: 0...1)))
+                try? await Task.sleep(for: .seconds(bekle))
                 guard !Task.isCancelled, sahne == .active else { break }
-                await servis.defterleriTazele()
+                switch await servis.defterleriTazele() {
+                case .dolu: deneme = 0; sinirli = false
+                case .kalici: return
+                case .sinirli: deneme += 1; sinirli = true
+                case .bos, .hata: deneme += 1; sinirli = false
+                }
             }
         }
         .sheet(item: $kasaHedefi) { hedef in

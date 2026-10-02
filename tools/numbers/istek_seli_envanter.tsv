@@ -11,6 +11,7 @@
 # Açık istisna kapanışı: sabit-kadans satırı geri-cekilmeli ya da hata-durur olunca taban bir düşer.
 # MANDAL sabit-kadans = 15
 Service/RealTime/PriceTickService.swift	1	geri-cekilmeli	/market/tickers 5 s; boş/hata → IstekGeriCekilme (→ 30 s), 429 → tavan (2026-10-02)
+SK/Coin/SKCoinsGovdesi.swift	1	geri-cekilmeli	/marketplace/snapshot/:id çift başına 10 s (sk-coins); hiç defter yok/429 → IstekGeriCekilme (≥ 10 s, tavan 30 s), kapalı → biter (dalga-6 birleşimi, 2026-10-02)
 SK/Terminal/SKEmirPaneli.swift	1	hata-durur	POST /sk/terminal/quote 5 s; her hata döngüyü durdurur (:178)
 Service/RealTime/RealTimeService.swift	1	ws-nabiz	WS ping 30 s; yeniden bağlanma WSGeriCekilme (1→30 s)
 SK/Uyanis/SKUyanisAkisi.swift	3	sabit-kadans	onboarding arcade round/entry 500 ms, strike ≤ 1 s; hata try? ile yutulur, aynı kadans

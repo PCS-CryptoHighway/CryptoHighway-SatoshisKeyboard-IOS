@@ -136,8 +136,14 @@ final class SKCoinServisi {
         await tarihceyiTazele()
     }
 
-    func defterleriTazele() async {
-        guard SKM3Istemci.istenebilir else { return }
+    /// Dönen sonuç `SKCoinsGovdesi`nin yoklama döngüsünü seyreltir (dalga-6,
+    /// `istek_seli_guard` S5): en az bir defter geldiyse `.dolu`, hiçbiri gelmediyse
+    /// `.hata` (429 dahil — eski `try?` yolu korundu; hata ardışıklığı tavana
+    /// ~5 adımda varır). Defter yazımı eskisi gibi.
+    @discardableResult
+    func defterleriTazele() async -> IstekGeriCekilme.Sonuc {
+        // Adres/oturum yoksa istek yok; döngü seyrelerek bekler (oturum sonra gelebilir).
+        guard SKM3Istemci.istenebilir else { return .hata }
         var yeni: [String: SKCoinDefteri] = [:]
         for c in ciftler {
             guard let sembol = c.coinSymbol else { continue }
@@ -146,6 +152,7 @@ final class SKCoinServisi {
             }
         }
         defterler = yeni
+        return yeni.isEmpty ? .hata : .dolu
     }
 
     func tarihceyiTazele() async {
