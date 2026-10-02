@@ -4460,7 +4460,7 @@
 "sk.ors.defter.master" = "Master";
 "sk.ors.defter.oldu" = "reforge oldu";
 "sk.ors.defter.saglam" = "eşya sağlam";
-"sk.ors.durum.hesap" = "Keyboard reforge'u için hesabını bağla.";
+"sk.ors.durum.hesap" = "Önce hesabını Apple ya da Google ile bağla.";
 "sk.ors.durum.kapali" = "Keyboard reforge'u bu hesapta açık değil.";
 "sk.ors.durum.offline" = "ÇEVRİMDIŞI — sunucu bağlantısı yok.";
 "sk.ors.durum.oturum" = "Keyboard'larını görmek için giriş yap.";
@@ -4563,7 +4563,7 @@
 "sk.paket.hata.gold" = "Bu paket için gold yetmiyor.";
 "sk.paket.hata.h2o" = "Bu paket için H2O yetmiyor.";
 "sk.paket.hata.geriAlim" = "Bu eşya artık geri satılamaz.";
-"sk.paket.hata.hesap" = "Paket açmak için hesabını bağla.";
+"sk.paket.hata.hesap" = "Önce hesabını Apple ya da Google ile bağla.";
 "sk.paket.hata.kapali" = "Paketler bu sunucuda henüz açık değil.";
 "sk.paket.hata.ag" = "Sunucuya ulaşılamadı. Hiçbir şey düşülmedi.";
 "sk.paket.defterBosBaslik" = "Henüz açılış yok";
