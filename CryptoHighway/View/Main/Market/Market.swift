@@ -547,7 +547,7 @@ extension Market {
         case .insufficientGold:
             let currentLeverage = Int(vm.value)
             let requiredGold = currentLeverage / 100
-            let currentGold = userVM.goldItem?.availableQuantity ?? 0
+            let currentGold = userVM.goldBakiyesi ?? 0
 
             return (
                 title: AppLocale.t("market.err.insufficientFunds"),

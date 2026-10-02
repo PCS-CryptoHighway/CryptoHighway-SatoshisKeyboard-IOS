@@ -66,9 +66,7 @@ struct ScoreHeading: View, Equatable {
 
                 WalletCoin(
                     coinName: "GOLD",
-                    coinValue: userVM.goldItem.map {
-                        TrueScale.exact($0.availableQuantity)
-                    } ?? "…",
+                    coinValue: userVM.goldMetni,
                     color: .colorPrimary2
                 )
                 .overlay { GoldChipIdentityHairline() }

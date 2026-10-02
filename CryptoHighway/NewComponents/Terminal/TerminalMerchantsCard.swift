@@ -138,7 +138,10 @@ struct TerminalMerchantsCard: View {
                                 // Item ise UserItem'dan gelen adedi göster —
                                 // tek sayı lehçesi (en_US grouping; `\(Int)`
                                 // interpolasyonu cihaz locale'inde gruplardı).
-                                Text(formattedQuantity(userItem?.availableQuantity ?? 0))
+                                // Gold bakiyesi TEK kaynaktan (K3).
+                                let goldMu = (isBuyMode ? pair.quoteItemCode : pair.baseItemCode) == "GOLD"
+                                Text(goldMu ? userVM.goldMetni
+                                            : formattedQuantity(userItem?.availableQuantity ?? 0))
                                     .font(
                                         .inter(11, weight: .regular)
                                     )

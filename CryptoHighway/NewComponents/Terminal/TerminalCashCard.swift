@@ -99,7 +99,11 @@ struct TerminalCashCard: View {
                             // Tek sayı lehçesi — `Text("\(Int)")` cihaz
                             // locale'inde gruplar (tr_TR "1.575.962"), kur
                             // satırı en_US konuşur; formattedQuantity hizalar.
-                            Text(formattedQuantity(userItem?.availableQuantity ?? 0))
+                            // Gold bakiyesi TEK kaynaktan (K3): `userItems`
+                            // ilk sayfası GOLD'u taşımayabilir — "0" uydurulmaz.
+                            let goldMu = (isBuyMode ? pair.baseItemCode : pair.quoteItemCode) == "GOLD"
+                            Text(goldMu ? userVM.goldMetni
+                                        : formattedQuantity(userItem?.availableQuantity ?? 0))
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)
                         }

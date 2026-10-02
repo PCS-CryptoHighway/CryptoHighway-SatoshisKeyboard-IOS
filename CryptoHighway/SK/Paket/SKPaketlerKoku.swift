@@ -303,7 +303,7 @@ struct SKPaketlerKoku: View {
     private func bakiye(_ p: SKPaketParasi) -> String {
         switch p {
         case .gold:
-            if let g = userVM.goldItem { return p.metin(g.availableQuantity) }
+            if let g = userVM.goldBakiyesi { return p.metin(g) }
             return servis.bakiye?.deger(.gold).map { p.metin($0) } ?? "—"
         case .h2o:
             return servis.bakiye?.deger(.h2o).map { p.metin($0) } ?? "—"

@@ -88,7 +88,7 @@ struct SKKlavyeYuvasi: View {
                 }
                 HStack(spacing: normalize(4)) {
                     Text(verbatim: AppLocale.t("sk.terminal.klavye.batarya",
-                                               userVM.goldItem.map { String($0.quantity) } ?? "—"))
+                                               userVM.goldMetni))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlSoluk)
