@@ -176,9 +176,17 @@ def m15_K_cevrilir():
 
 
 def m16_hareket_sevk():
-    """Y13 — ölçülmemiş hareket sevk edilir."""
-    v = json_oku(); v["hareket"]["durum"] = "CANLI"
+    """Y13 — ölçülmemiş hareket sevk edilir.
+
+    🔴 (2026-10-02 · mutasyon süpürmesi) Hareket 2026-09-11'de MEŞRU olarak
+    CANLI'ya indi (`sevk_emsali` ile); eski mutasyon zaten CANLI olan şeyi
+    "CANLI" yapıyordu ve nöbet haklı olarak yeşil kalıyordu. Kırmızı tabanın
+    üstünde ÖLÇÜLMEMİŞ sevkin bugünkü biçimi: emsalsiz sevk.
+    """
+    v = json_oku()
+    v["hareket"]["durum"] = "CANLI"
     v["hareket"]["sevk_edilen_hareket"] = "yuva-varisi + kuruldu-hali"
+    v["hareket"]["sevk_emsali"] = []
     json_yaz(v)
 
 
@@ -211,8 +219,9 @@ def m20_ucuncu_vaat():
 
 def m21_cekirdek_kirilir():
     """Y17 — çekirdeğin hükmü bozulur (probe düşer)."""
-    metin_degistir(CORE, "public var remaining: Int { max(0, threshold - progress) }",
-                         "public var remaining: Int { threshold - progress }")
+    # çapa 2026-10-02: `remaining` artık Int? (ilerleme bilinmiyorsa nil)
+    metin_degistir(CORE, "public var remaining: Int? { progress.map { max(0, threshold - $0) } }",
+                         "public var remaining: Int? { progress.map { threshold - $0 } }")
 
 
 def m22_magaza_case():

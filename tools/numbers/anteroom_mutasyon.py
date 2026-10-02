@@ -11,6 +11,7 @@ Her mutasyon KENDİ yasasını kırar; iki KONTROL örneği yeşil KALMAK zorund
   (Alet kendi kanıtını kirletmişti — 2026-09-09 dersi.)
 """
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -102,11 +103,18 @@ def ma7():
 
 
 def ma8():
-    """VAKUM SINAVI — dedektörü körleştir. Yeşil DÖNMEMELİ."""
-    m = NOBET.read_text(encoding="utf-8").replace(
-        'KALEM_BOLUMLERI = ["mantralar", "okumalar", "gunun_operasyonu", "kesikler", "durus_slotlari"]',
-        'KALEM_BOLUMLERI = []',
-    )
+    """VAKUM SINAVI — dedektörü körleştir. Yeşil DÖNMEMELİ.
+
+    🔴 (2026-10-02 · mutasyon süpürmesi) Çapa listenin İÇERİĞİNİ birebir
+    arıyordu; nöbete `kisa_liste_suzgeci` bölümü eklenince `replace` sessizce
+    hiçbir şey yapmadı ve sınav "vakum yeşil" diye ❌ verdi — mutasyon
+    kurulmadan. Çapa artık satırın kendisidir (içerik değil) ve kurulamazsa
+    sınav DURUR: kurulmamış mutasyon yeşil/kırmızı hükmü veremez.
+    """
+    t = NOBET.read_text(encoding="utf-8")
+    m, n = re.subn(r"^KALEM_BOLUMLERI = \[[^\]]*\]$", "KALEM_BOLUMLERI = []", t, flags=re.M)
+    if n != 1:
+        raise RuntimeError(f"MA8 KURULAMADI — `KALEM_BOLUMLERI = [...]` satırı {n} kez geçiyor (1 gerekir)")
     NOBET.write_text(m, encoding="utf-8")
 
 

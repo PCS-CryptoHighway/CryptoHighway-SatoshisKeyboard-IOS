@@ -5,7 +5,11 @@ Plan dosyalarına DOKUNMAZ: planların kopyası scratch'e (geçici dizin) yazıl
 nöbet `PARA_YOLU_PLANLARI` ile o kopyalara bakar. Sunucu gerçek olanıdır.
 
   K  kontrol: üç planın değişmemiş kopyası → yeşil
-  M1 `sk-onboarding` bütün plan kopyalarından silinir → kırmızı (TÜRETİLEN adsız)
+  M1 bir SK para dizini (`sk-paket`) bütün plan kopyalarından silinir → kırmızı (TÜRETİLEN adsız)
+     🔴 (2026-10-02) Eskiden `sk-onboarding` idi; sunucuda o dizin artık para
+     sembollerine dokunmuyor (para yolu `sk-paket`e taşındı) → TÜRETİLEN
+     listede değil, silinmesi haklı olarak yeşil. Kurban artık kontrol
+     koşusunun TÜRETİLEN satırında DOĞRULANIR; yoksa M1 KURULAMADI der.
   M2 yalnız 1.3 planı okunur (ilk-bulunan tek dosya davranışına dönüş) → kırmızı
   M3 hiçbir plan adayı yok → kırmızı (ÖLÇÜLEMEDİ)
   M4 `v3-apple` bütün plan kopyalarından silinir → kırmızı (ADLI adsız + F1)
@@ -27,11 +31,21 @@ ESKI = PLANLAR / "continue-nifty-pnueli.md"
 SK = [PLANLAR / "humming-yawning-moon.md", PLANLAR / "humming-yawning-moon-arsiv.md"]
 
 
-def kos(yollar: list[Path]) -> tuple[int, str]:
+M1_KURBAN = "sk-paket"
+
+
+def kos(yollar: list[Path], tam: bool = False):
     env = dict(os.environ, PARA_YOLU_PLANLARI=os.pathsep.join(str(y) for y in yollar))
     r = subprocess.run([sys.executable, str(NOBET)], env=env, capture_output=True, text=True)
     ilk = next((s for s in r.stdout.splitlines() if s.strip()), "")
-    return r.returncode, ilk
+    return (r.returncode, ilk, r.stdout) if tam else (r.returncode, ilk)
+
+
+def turetilen(cikti: str) -> set[str]:
+    for s in cikti.splitlines():
+        if "TÜRETİLEN para dizini" in s and ":" in s:
+            return {a.strip() for a in s.split(":", 1)[1].split("·")}
+    return set()
 
 
 def kopyala(d: Path, kaynaklar: list[Path], sil: str | None = None) -> list[Path]:
@@ -59,16 +73,19 @@ def main() -> int:
         for d in (dk, dm1, dm4):
             d.mkdir()
 
-        kontrol, ilk = kos(kopyala(dk, tum))
+        kontrol, ilk, kontrol_cikti = kos(kopyala(dk, tum), tam=True)
         print(f"K  kontrol (değişmemiş kopyalar): çıkış {kontrol} {'✅' if kontrol == 0 else '🔴'} · {ilk}")
 
-        m1 = kopyala(dm1, tum, sil="sk-onboarding")
-        if any("sk-onboarding" in y.read_text(encoding="utf-8") for y in m1):
+        m1 = kopyala(dm1, tum, sil=M1_KURBAN)
+        if M1_KURBAN not in turetilen(kontrol_cikti):
+            print(f"M1: KURULAMADI — {M1_KURBAN} kontrol koşusunun TÜRETİLEN listesinde yok 🔴")
+            sonuc.append(False)
+        elif any(M1_KURBAN in y.read_text(encoding="utf-8") for y in m1):
             print("M1: silme uygulanamadı 🔴")
             sonuc.append(False)
         else:
             k, ilk = kos(m1)
-            print(f"M1 sk-onboarding planlardan silindi: çıkış {k} {'✅ kırmızı' if k == 1 else '🔴 yakalanmadı'} · {ilk}")
+            print(f"M1 {M1_KURBAN} planlardan silindi: çıkış {k} {'✅ kırmızı' if k == 1 else '🔴 yakalanmadı'} · {ilk}")
             sonuc.append(k == 1)
 
         k, ilk = kos([dk / ESKI.name])

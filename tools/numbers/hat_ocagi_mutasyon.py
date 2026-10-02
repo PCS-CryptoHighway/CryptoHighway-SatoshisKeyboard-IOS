@@ -110,10 +110,10 @@ def m2():
     """Y2 — şerit: satın alınan cümlesi altın giyer (ikinci brandGold)."""
     p = sahne_kopyasi("m2", SERIT, degis(
         """                Text(AppLocale.t("identity.depth.bought"))
-                    .font(.inter(normalize(10), weight: .medium))
+                    .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.brandMuted)""",
         """                Text(AppLocale.t("identity.depth.bought"))
-                    .font(.inter(normalize(10), weight: .medium))
+                    .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.brandGold)"""))
     return {"HAT_OCAGI_SERIT": str(p)}, [p]
 
@@ -176,8 +176,8 @@ def m10():
     """Y1 — şerit: YAKIT kanal cümlesi görünür bloktan silinir (VoiceOver'da kalır)."""
     p = sahne_kopyasi("m10", SERIT, degis(
         """            Text(AppLocale.t("identity.depth.fuel"))
-                .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(Color.textBright.opacity(0.6))
+                .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
+                .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
             Text(AppLocale.t("identity.depth.ceiling"))""",
         """            Text(AppLocale.t("identity.depth.ceiling"))"""))

@@ -2,6 +2,31 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-02 · MUTASYON SÜPÜRMESİ — iOS-KOPRU-18'in bayat 15 sınavı (dal `sk-mutasyon-supurme`, worktree `../IOS-mutasyon-supurme`, taban `origin/sk` @ `8b18c89e`; Opus 5.5 · Medium)
+- **Ne:** iOS-KOPRU-18'in "değişiklik öncesi de kırmızı" dediği 15 mutasyon sınavı bugünkü koda göre onarıldı. Yalnız `tools/numbers/*_mutasyon.py` (13 dosya); **nöbet dosyası 0, Swift 0, içerik 0** — hiçbir nöbet gevşetilmedi. Kaçan mutant (nöbet açığı): **0**.
+- **Önce/sonra** (önce = değişmemiş `origin/sk` ayrı worktree `../IOS-mutasyon-once`; sonra = bu dal, sırayla):
+
+| sınav | önce | sonra | neden kırmızıydı → onarım |
+|---|---|---|---|
+| anteroom | 9/10 | 10/10 | MA8 vakum çapası liste içeriğini birebir arıyordu (`kisa_liste_suzgeci` eklendi) → satır regex'i + kurulamazsa DUR |
+| av_defteri | 14/21 | 21/21 | şema kaydı: `paket`→`nakit-paket`, `oran_degisir`→`dususOraniDegistirir`, `mesafe_dili`→`hedef_turleri[].dil`, `bildirim`→`menzil`, `acilis` kalktı; temel slot `acik`+brandGold artık MEŞRU (A2) → MA2 satın alınan altın giyer |
+| durus_hafizasi | 20/22 | 22/22 | MU16: hareket 09-11'de emsalle CANLI indi → emsalsiz sevk · MU21: `remaining` artık `Int?` |
+| hat_ocagi | 13/15 | 15/15 | M2/M10 çapası: `.inter(…)`→`.interOlcekli(…)`, `textBright`→`rdlMetinYumusak` |
+| ios_sozlesme | 3/4 | 4/4 | M1 beklenen "4 > taban 3" elle yazılmıştı (taban 7) → tabandan okunur |
+| kavsak_haritasi | 15/17 | 17/17 | MA12: mühür 09-11'de daraldı, tek çağıran `HighwayPassView` → çağıran literaline döner · MA13: sunucu artık `EARNED_SEASON` → park cümlesi bayat UNKNOWN |
+| kazanim_dolabi | 16+3 ✅ | 16+3 ✅ | bugün zaten yeşil (`92cf0053` Crest çapası); değişiklik yok |
+| kazanim_sicili | 10/11 | 11/11 | M1 Y7 "yazar ayrıştı"yı da yakıyordu → raf+sahne birlikte değişir (tek yasa Y1) |
+| koken_muhru | 5/6 | 6/6 (+1 kontrol) | MB6 çapası `brandGold`→`rdlAltinMetin` |
+| para_yolu_plan | 3/4 | 4/4 | `sk-onboarding` artık para sembolüne dokunmuyor → kurban `sk-paket`, TÜRETİLEN listede doğrulanır |
+| sefer | 19/22 | 22/22 | sefer 09-12'de CANLI: MA5 yüzey dururken PARK'a dön · MA5b canlı çekirdeği kimse çağırmaz · MK2 sonda kapıyı çağırır |
+| set_merdiveni | 14/15 | 15/15 (+4 kontrol) | M9 çapası `.colorTextMutedDark2`→`Color.rdlSolukIkincil` |
+| sifirlanmayan_defter | 15/25 | 25/25 | JSON yeniden girintilendi (10 çapa); basamak satırı `.strings`'ten JSON `satirEn`e (sunucu aynası) taşındı → M07 JSON'a, K4 aynalanmayan dizeye |
+| tally | M0 KIRMIZI | 30/30 | gölgeye `AchievementsView` (CANLI dış çağıran) + `BuyukHarf.swift` (sınav derlemesi) eklendi; M08/M09 CANLI yüzüne çevrildi; M05/M13 çapası |
+| vitrin_seyirci | 14/15 | 15/15 | MV12 çapası 15→14 punto |
+
+- **Kural:** kurulamayan mutasyon artık sessiz no-op değil — anteroom/av_defteri/kavsak/sefer/tally/ios_sozlesme/para_yolu_plan'da çapa yoksa adım "KURULAMADI" der (❌).
+- **Kanıt:** 15/15 sınav yeşil (yukarıdaki "sonra") · tam nöbet `bash tools/nobetler.sh < /dev/null` → **✅ 384 NÖBET, KIRMIZI YOK** (keşif 384 = bağımsız sayım 384 = koşan 384) · ana `Server/` yazılmadı (bu 15'in hiçbiri sunucuya yazmıyor; ölçüldü). Sınav koşularının ürettiği `reports/` + `ContentPacks/*/mutasyon-karnesi-*` dosyaları commit'e alınmadı.
+
 ## 2026-10-01 · DÜRÜSTLÜK — Android dilimlerinin iOS'ta bulduğu 11 kusur (dal `sk-durustluk`, worktree `../IOS-durustluk`, taban `origin/sk` @ `4e6228de`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ** (orkestra)
 Kaynak: RN `DURUM.md` › A-17 (`sk-defterler`) · A-18 (`sk-ilerleme`) · A-20 (`sk-lonca`) · A-22 (`sk-sefer`) · A-25 (`sk-piyasa`). Her bulgu önce ölçüldü: çalışan Server 3000 = `origin/sk` @ `07838f36` kaynağı + dev DB salt-okur SELECT (`default_transaction_read_only`) + eski iOS DTO'larının Server şeklindeki fikstürle **koşturulması** (`origin/sk` blokları söküldü, scratchpad). Yetkili GET koşulamadı: test hesabı misafir, `-fbCustomToken` kancası e-postalı hesap ister (09-28 kaydı), token basmak bu oturumun işi değil → "gerçek cevap" = Server kaynağı + dev DB.
 

@@ -37,7 +37,12 @@ ACH_VM = "CryptoHighway/ViewModel/AchievementsViewModel.swift"
 COLOR = "CryptoHighway/Extensions&Enums/Color.swift"
 YUZEYLER = Path.home() / ".claude/plans/piksel/yuzeyler.json"
 
-KOPYALANAN = [ICERIK, EN, TR, METIN, CEKIRDEK, SERIT, SINAV, ACH_VM, COLOR]
+# 🔴 (2026-10-02 · mutasyon süpürmesi) Gölge iki dosya eksik kuruluyordu ve M0
+#   kırmızıydı: Tally CANLI olunca nöbet şeridin DIŞ ÇAĞIRANINI arar
+#   (AchievementsView) ve çalışan sınav çekirdeği `BuyukHarf.swift` ile derler.
+ACH_VIEW = "CryptoHighway/View/Main/Achievements/AchievementsView.swift"
+BUYUK_HARF = "CryptoHighway/Utils/BuyukHarf.swift"
+KOPYALANAN = [ICERIK, EN, TR, METIN, CEKIRDEK, SERIT, SINAV, ACH_VM, COLOR, ACH_VIEW, BUYUK_HARF]
 
 KARNE = KOK / "karne/toplama-hatti"
 YEDEK = KARNE / "yedek"
@@ -103,7 +108,8 @@ def m04(g):  # Y2 · nişan token brandCyan
     v = json_oku(g); v["sigiller"][0]["token"] = "brandCyan"; json_yaz(g, v)
 
 def m05(g):  # Y2 · kilitli düğüme altın
-    degistir(g, SERIT, ".stroke(Color.colorTextMutedDark2.opacity(0.35), lineWidth: 1)", ".stroke(Color.brandGold, lineWidth: 1)")
+    # çapa 2026-10-02: nötr token `colorTextMutedDark2` → `rdlSolukIkincil`
+    degistir(g, SERIT, ".stroke(Color.rdlSolukIkincil.opacity(0.35), lineWidth: 1)", ".stroke(Color.brandGold, lineWidth: 1)")
 
 def m06(g):  # Y3 · 1. düğüm 50 (JSON + Swift birlikte — ayna korunur, ulaşılabilirlik kırılır)
     v = json_oku(g); v["dugumler"][0]["esik"] = 50; json_yaz(g, v)
@@ -113,13 +119,17 @@ def m07(g):  # Y3 · zincir eşiği başarım kataloğundan ayrışır (JSON + S
     v = json_oku(g); v["aileler"][0]["basamaklar"][1]["esik"] = 15; json_yaz(g, v)
     degistir(g, CEKIRDEK, "(1, 10), (10, 20), (100, 40), (500, 60), (1000, 80),", "(1, 10), (15, 20), (100, 40), (500, 60), (1000, 80),")
 
-def m08(g):  # Y4 · kasa yokken CANLI + yüzey dolu
-    v = json_oku(g); v["durum"] = "CANLI"; v["yuzey"] = "AchievementsView.swift"; json_yaz(g, v)
+def m08(g):  # Y4 · yüzey dururken durum PARK'a döner (ölü varış)
+    # (2026-10-02) Tally CANLI indi; eski "PARK → CANLI + yüzey" yönü bugün meşru hâl.
+    v = json_oku(g)
+    if v.get("durum") != "CANLI" or not v.get("yuzey"):
+        raise RuntimeError("m08 KURULAMADI — CANLI + dolu yüzey bekleniyordu")
+    v["durum"] = "PARK-SUNUCU"; json_yaz(g, v)
 
-def m09(g):  # Y4 · mühür dururken dış çağıran eklenir
-    yol = g / "CryptoHighway/View/Main/Achievements/AchievementsView.swift"
-    yol.parent.mkdir(parents=True, exist_ok=True)
-    yol.write_text("import SwiftUI\nstruct AchievementsView: View { var body: some View { TallySeridi(defter: nil, okunuyor: false) { _ in } } }\n", encoding="utf-8")
+def m09(g):  # Y4 · dış çağıran dururken şeride MÜHÜR geri konur
+    # (2026-10-02) Eski yön "mühür dururken dış çağıran eklenir"di; mühür kalktı,
+    # çağıran meşru. Aynı çift yönlü yasanın bugünkü yüzü: CANLI ama MÜHÜRLÜ.
+    degistir(g, SERIT, "import SwiftUI\n", "import SwiftUI\n// MÜHÜRLÜ — ULAŞILAMAZ (mutasyon)\n")
 
 def m10(g):  # Y5 · geri sayım dili
     degistir(g, EN, '"tally.next" = "NEXT KNOT AT %1$d";', '"tally.next" = "LAST CHANCE — ENDS IN %1$d";')
@@ -131,7 +141,8 @@ def m12(g):  # Y7 · ham withAnimation
     degistir(g, SERIT, "    var body: some View {\n", "    var body: some View {\n        let _ = withAnimation(.easeInOut(duration: 0.3)) { }\n")
 
 def m13(g):  # Y8 · jest
-    degistir(g, SERIT, "        .padding(normalize(14))\n        .cardStyle()\n", "        .padding(normalize(14))\n        .cardStyle()\n        .onTapGesture { }\n")
+    # çapa 2026-10-02: kart dolgusu 14 → 12
+    degistir(g, SERIT, "        .padding(normalize(12))\n        .cardStyle()\n", "        .padding(normalize(12))\n        .cardStyle()\n        .onTapGesture { }\n")
 
 def m14(g):  # Y9 · TR anahtar silinir
     yol = g / TR
@@ -208,8 +219,8 @@ ADIMLAR = [
     ("M05", "kilitli düğüme brandGold", "Y2", m05, "KIRMIZI"),
     ("M06", "1. düğüm 50 (ilk gün ulaşılamaz)", "Y3", m06, "KIRMIZI"),
     ("M07", "zincir eşiği 10→15 (katalogdan ayrışır)", "Y3", m07, "KIRMIZI"),
-    ("M08", "kasa yokken CANLI + yüzey dolu", "Y4", m08, "KIRMIZI"),
-    ("M09", "mühür dururken dış çağıran", "Y4", m09, "KIRMIZI"),
+    ("M08", "yüzey dururken durum PARK'a döner", "Y4", m08, "KIRMIZI"),
+    ("M09", "çağıran dururken şeride mühür", "Y4", m09, "KIRMIZI"),
     ("M10", "EN 'LAST CHANCE — ENDS IN'", "Y5", m10, "KIRMIZI"),
     ("M11", "TR 'Acelesi yok.'", "Y6", m11, "KIRMIZI"),
     ("M12", "ham withAnimation(.easeInOut", "Y7", m12, "KIRMIZI"),

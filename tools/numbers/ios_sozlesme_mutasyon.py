@@ -77,8 +77,22 @@ def mut_m4():
                        encoding="utf-8")
 
 
+def taban_sayisi():
+    """Tabanın bugünkü sayısı — nöbetin okuduğu satırın aynısı.
+
+    🔴 (2026-10-02 · mutasyon süpürmesi) Beklenen sebep "4 > taban 3" diye
+    ELLE yazılmıştı; taban gerekçesiyle 7'ye çıkınca sınav nöbeti "kör"
+    sandı. Sayı artık tabandan okunur; mutasyon tabanı TAM BİR aşar.
+    """
+    for l in TABAN.read_text(encoding="utf-8").splitlines():
+        l = l.strip()
+        if l and not l.startswith("#"):
+            return int(l.split()[0])
+    raise ValueError(f"{TABAN.name}: sayı okunamadı")
+
+
 MUTASYONLAR = [
-    ("M1 dördüncü mühür", mut_m1, "PAKET-İÇİ MÜHRÜ ARTTI: 4 > taban 3"),
+    ("M1 tabanı aşan mühür", mut_m1, None),
     ("M2 taban silindi", mut_m2, "VAKUM: taban yok"),
     ("M3 SKBilgiSayfa mührü söküldü", mut_m3, "`SKBilgiSayfa."),
     ("M4 mühür serpiştirildi", mut_m4, "`SKBilgiSayfa."),
@@ -101,7 +115,12 @@ def main():
         return 2
 
     kor = 0
+    n = taban_sayisi()
     for ad, uygula, beklenen in MUTASYONLAR:
+        if beklenen is None:
+            # kurban katalog taban sayısında mühür taşır (nöbet M0'da yeşil ve
+            # "taban sıkılabilir" demiyorsa); bir sahte tip tabanı tam bir aşar.
+            beklenen = f"PAKET-İÇİ MÜHRÜ ARTTI: {n + 1} > taban {n}"
         try:
             uygula()
             kod, cikti = kos()
