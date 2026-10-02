@@ -83,8 +83,11 @@ def sunucu_kopyasi() -> tuple[bytes | None, str]:
     if disk.is_file():
         return disk.read_bytes(), f"{kok.name}/{SUNUCU_YOL} (disk)"
     for ref in ("origin/sk", "origin/sk-sanal-dolar"):
+        # Kanca içinde GIT_DIR/GIT_INDEX_FILE iOS deposunu gösterir; `-C` onu
+        # ezmez → Server okunamaz. Git ortamı temizlenir (yalnız bu çağrıda).
+        temiz = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         g = subprocess.run(["git", "-C", str(kok), "show", f"{ref}:{SUNUCU_YOL}"],
-                           capture_output=True, stdin=subprocess.DEVNULL)
+                           capture_output=True, stdin=subprocess.DEVNULL, env=temiz)
         if g.returncode == 0:
             return g.stdout, f"{ref}:{SUNUCU_YOL}"
     return None, f"{SUNUCU_YOL} ne diskte ne origin/sk ne origin/sk-sanal-dolar'da"
