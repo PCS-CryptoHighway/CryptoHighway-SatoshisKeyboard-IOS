@@ -197,6 +197,11 @@ final class SKLsaViewModel {
             onizlemeBakiye = SKLsaSabitleri.stake
             kalpAtisi = -1
         }
+        // Açık odak pozisyonu sunucudan (Server `OdakSeansi.position`): uygulama
+        // yeniden açılınca pozisyon kaybolmaz, kapanış aynı `id` ile terminal
+        // yolundan gider. Alan yoksa (eski sunucu) ya da null ise eldeki kalır —
+        // seans içi kapanışı gözcü/WS (`wsKapanis`) ve `kapandi` işler.
+        if let p = s.position, p.status == "OPEN" { pozisyon = p }
         // Yeniden açılışta: Lucky Strike ateşlendiyse ve defter boşsa kurulu sayılır.
         if yeni || defter.isEmpty {
             sansli = s.powers.contains { g in s.loadout.contains { $0.id == g.itemId && $0.active.id == "lucky-strike" } }

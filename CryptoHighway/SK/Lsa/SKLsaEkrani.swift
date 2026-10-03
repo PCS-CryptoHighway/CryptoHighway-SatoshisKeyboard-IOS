@@ -463,7 +463,8 @@ private struct SKLsaSeansKarti: View {
                                 m.map { SKSanalDolar.isaretli($0.pnlNet, dil: AppLocale.paraDili) } ?? "—",
                                 SKSanalDolar.fiyat(m?.likidasyonFiyati ?? p.liqPrice))
         }
-        return SKLsaMetin.f("lsa.flat", SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(.standard, 0)),
+        // Seansa donmuş kaldıraç sunucudan (`OdakSeansi.leverage`); eski sunucu → Fun (Standard +0).
+        return SKLsaMetin.f("lsa.flat", SKKlavyeMerdiveni.kaldiracYazisi(s.leverage ?? SKKlavyeMerdiveni.kaldirac(.standard, 0)),
                             SKSanalDolar.metin(s.bankrollP1x / 100, dil: AppLocale.paraDili))
     }
 }

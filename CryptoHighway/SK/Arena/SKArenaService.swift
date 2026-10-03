@@ -112,6 +112,15 @@ struct SKArenaBenDTO: Decodable, Equatable {
     let serverTime: String
 }
 
+/// Maça götürülen klavyenin anlık görüntüsü (Server `sk-arena/mac.klavye.ts`
+/// `MacKlavyesi`). `tier`/`plus` nil = klavyesiz (Fun varsayılanı, 1,0×).
+struct SKArenaMacKlavyesiDTO: Decodable, Equatable {
+    let tier: String?
+    let plus: Int?
+    let leverage: Double
+    let batteryGold: Double
+}
+
 struct SKArenaDuelloDTO: Decodable, Equatable {
     struct Sen: Decodable, Equatable {
         let userId: String
@@ -121,6 +130,8 @@ struct SKArenaDuelloDTO: Decodable, Equatable {
         let pnlPct: Double?
         let cashUsd: Double
         let position: SKPozisyonDTO?
+        /// Maça götürülen klavye (Server `MacKlavyesi`); eski sunucu → nil.
+        let keyboard: SKArenaMacKlavyesiDTO?
     }
     struct Rakip: Decodable, Equatable {
         let userId: String
@@ -129,6 +140,8 @@ struct SKArenaDuelloDTO: Decodable, Equatable {
         let equityUsd: Double?
         let pnlPct: Double?
         let hasPosition: Bool
+        /// Rakibin maça götürdüğü klavye (Server `MacKlavyesi`); eski sunucu → nil.
+        let keyboard: SKArenaMacKlavyesiDTO?
     }
     let id: String
     /// `LIVE` · `DONE` · `VOID`
@@ -185,6 +198,8 @@ struct SKArenaKoltukDTO: Decodable, Equatable, Identifiable {
     let points: Int?
     let cosmeticRarity: String?
     let hasPosition: Bool
+    /// Koltuğun donmuş klavyesi (Server `SkRoyaleSeat` anlık görüntüsü); eski sunucu → nil.
+    let keyboard: SKArenaMacKlavyesiDTO?
 }
 
 struct SKArenaRoyaleDTO: Decodable, Equatable {
@@ -197,6 +212,8 @@ struct SKArenaRoyaleDTO: Decodable, Equatable {
         let cosmeticRarity: String?
         let cashUsd: Double
         let position: SKPozisyonDTO?
+        /// Koltuğun donmuş klavyesi (Server `MacKlavyesi`); eski sunucu → nil.
+        let keyboard: SKArenaMacKlavyesiDTO?
     }
     let id: String
     /// `LOBBY` · `LIVE` · `DONE` · `CANCELLED`

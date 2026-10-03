@@ -137,6 +137,26 @@ struct SKPozisyonDTO: Decodable, Equatable, Identifiable {
     let liqPrice: Double
     /// `OPEN`
     let status: String
+    /// Pozisyonun klavyesi (Server `PositionDTO.keyboard`; maç pozisyonunda
+    /// maça götürülen klavye). Eski sunucu yollamaz → nil. `var` + varsayılan:
+    /// üye-üye kurucu (kare probu) alanı vermeden kurar, çözücü yine okur.
+    var keyboard: SKKlavyeOzetiDTO? = nil
+}
+
+/// Kotasyonun / pozisyonun klavye özeti (Server `terminal.rules.ts` `KlavyeOzeti`).
+/// `id: nil` = varsayılan yuva (bir `SkKeyboard` değil).
+struct SKKlavyeOzetiDTO: Decodable, Equatable {
+    let id: String?
+    let name: String
+    /// `standard` · `paragon` · `ancient` · `legendary` · `ancient-legendary` · `primal` · `pal`
+    let tier: String
+    let plus: Int
+    let leverage: Double
+    let serial: Int?
+    let legend: Bool
+    let trialEndsAt: String?
+
+    var kademe: SKKademe? { SKKademe(rawValue: tier) }
 }
 
 /// Maliyet dökümü (`perps.rules.ts` `CostBreakdown`).

@@ -94,6 +94,15 @@ struct SKLfkOdakSeansiDTO: Decodable, Equatable {
     let loadout: [SKLfkEsyaDTO]
     let powers: [SKLfkGucDTO]
     let result: SKLfkOdakSonucuDTO?
+    /// Seansa donmuş kaldıraç (Server S5-a′ `OdakSeansi.leverage`; kuşanılmış
+    /// klavye, yoksa Standard +0 = 1,0). Eski sunucu yollamaz → nil.
+    let leverage: Double?
+    /// Kaldıracın geldiği `SkKeyboard.id` (nil = varsayılan yuva ya da eski sunucu).
+    let keyboardId: String?
+    /// Seansın AÇIK pozisyonu (Server M4 LFK uçları, `odakPozisyonu`): terminalin
+    /// `PositionDTO`su, `keyboard` = seansın klavyesi. Pozisyon yok / seans
+    /// DONE·VOID → null; eski sunucu alanı yollamaz → yine nil.
+    let position: SKPozisyonDTO?
 
     var acik: Bool { status == "OPEN" }
 }
