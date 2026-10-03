@@ -4193,7 +4193,7 @@
 "sk.rozet.sanal" = "VIRTUAL $";
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 MIN";
 "sk.terminal.sonGorulen" = "last seen %@ · %d s";
-"sk.terminal.grafik.canliYok" = "OFFLINE · no live data";
+"sk.terminal.grafik.canliYok" = "OFFLINE · no live price";
 "sk.terminal.sonGorulenKisa" = "last seen · %d s";
 "sk.terminal.baglaniyor" = "Connecting to live prices · up to 8 s";
 "sk.terminal.kapali" = "The terminal is not open on this server yet.";
@@ -4202,9 +4202,9 @@
 "sk.terminal.hata.bakiye" = "Not enough virtual dollars.";
 "sk.terminal.hata.batarya" = "No battery left for this mode.";
 "sk.terminal.hata.tetik" = "That trigger is on the wrong side of the price.";
-"sk.terminal.hata.deneme" = "Ranked opens after the trial.";
+"sk.terminal.hata.deneme" = "Trial keyboards stay in Fun · nothing opened. Equip your own keyboard for Ranked.";
 "sk.terminal.hata.degisti" = "The position closed a moment ago · see the trade record.";
-"sk.terminal.hata.klavye" = "Your equipped keyboard changed · nothing opened. Check the order and try again.";
+"sk.terminal.hata.klavye" = "Your equipped keyboard changed · nothing opened. Check the new costs and open again.";
 "sk.terminal.hata.hesap" = "Sign in to trade.";
 "sk.terminal.hata.kaynak" = "No live source yet.";
 "sk.terminal.hata.yok" = "That position is gone.";
@@ -4398,7 +4398,7 @@
 "sk.ajan.satoshi" = "Satoshi typed the first block on these keys. I remember the rhythm, not the face.";
 "sk.ajan.tesekkur" = "Anytime. Keys click.";
 "sk.ajan.varsayilan" = "I turn commands into orders, read markets and run the game. Try \"brief sol\", \"long sol 250\", \"quests\" or \"help\".";
-"sk.terminal.hata.rankedKapali" = "Ranked is closed on this server · nothing opened";
+"sk.terminal.hata.rankedKapali" = "Ranked isn't open yet · KEYS lanes pay once it opens";
 
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */
 "sk.terminal.poz.baslik" = "OPEN POSITIONS";
@@ -4603,6 +4603,9 @@
 "sk.terminal.official.link" = "Official store";
 "sk.terminal.official.link.a11y" = "Open the official store";
 "sk.terminal.coins.bos" = "No coin markets yet.";
+"sk.terminal.hata.kendiKlavye" = "Ranked needs your own keyboard equipped";
+"sk.terminal.hata.hesapBagla" = "You can keep playing. Connect your account with Apple or Google to collect.";
+"sk.terminal.hata.macModu" = "Match positions run on the match's own rules · they don't open in Ranked";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Reading the official catalog…";
 "sk.caravan.official.cevrimdisi" = "The official store needs the game server.";
@@ -4946,3 +4949,46 @@
 "activity.market.desc" = "Live-data leverage. Virtual coins.\nNo real money, no real exchanges.";
 "nav.metric.online" = "online";
 "page.dailyChallenge" = "Daily Challenge";
+
+/* ── sk.train · ayna: Server src/content/sk/i18n (en) — elle düzenlenmez ── */
+"sk.train.bolum.bugun" = "TODAY'S LESSON";
+"sk.train.bolum.dersler" = "LESSONS";
+"sk.train.bolum.yollar" = "PATHS";
+"sk.train.bolum.ustalik" = "MASTERCLASS";
+"sk.train.bolum.ilerleme" = "PROGRESS";
+"sk.train.bolum.pratik" = "PRACTICE";
+"sk.train.kok.kapali" = "No lesson is open to play.";
+"sk.train.kok.apple" = "Education · VIRTUAL $ · not investment advice";
+"sk.train.kart.oynandigiYer" = "PLAYED IN";
+"sk.train.kart.sure" = "%1$@ CANDLES · %2$@ ROUNDS";
+"sk.train.kart.tur.KARAR" = "DECISION";
+"sk.train.kart.tur.ALGI" = "PERCEPTION";
+"sk.train.kart.tur.BILGI" = "KNOWLEDGE";
+"sk.train.durum.acik" = "OPEN";
+"sk.train.durum.bekliyor" = "WAITING";
+"sk.train.durum.bitti" = "DONE";
+"sk.train.durum.iflas" = "BUST";
+"sk.train.durum.void" = "VOID · NO DATA";
+"sk.train.durum.kacirildiGecerli" = "MISSED · AWAY";
+"sk.train.durum.kacirildiHata" = "MISSED · ONLINE";
+"sk.train.durum.kilitliYol" = "Opens when the %@ closing campaign ends.";
+"sk.train.durum.kilitliUstalik" = "Opens after the %@ closing campaign.";
+"sk.train.durum.karSartiYok" = "No profit needed: finish by the rules.";
+"sk.train.durum.turSayaci" = "ROUND %1$@ / %2$@";
+"sk.train.etiket.tur" = "ROUND";
+"sk.train.etiket.sefer" = "CAMPAIGN";
+"sk.train.etiket.defter" = "LEDGER";
+"sk.train.etiket.karne" = "SCORECARD";
+"sk.train.etiket.karneOrtalama" = "SCORECARD AVG";
+"sk.train.etiket.ucret" = "FEE · %@";
+"sk.train.etiket.brut" = "GROSS RESULT";
+"sk.train.etiket.net" = "NET RESULT";
+"sk.train.etiket.seri" = "Daily Streak";
+"sk.train.eylem.basla" = "START";
+"sk.train.eylem.yeniSefer" = "START A NEW CAMPAIGN";
+"sk.train.hata.MARKET_OFFLINE" = "OFFLINE · no live price, no round opens.";
+"sk.train.hata.LESSON_LOCKED" = "Locked: the condition is written above.";
+"sk.train.hata.WINDOW_CLOSED" = "The decision window has closed.";
+"sk.train.hata.ROUND_CLOSED" = "This round is already closed.";
+"sk.train.hata.CAMPAIGN_CLOSED" = "This campaign has already ended.";
+"sk.train.hata.INVALID_DECISION" = "That choice is not valid for this round.";

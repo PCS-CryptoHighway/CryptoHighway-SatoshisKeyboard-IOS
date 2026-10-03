@@ -4017,7 +4017,7 @@
 "sk.rozet.sanal" = "SANAL $";
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 DK";
 "sk.terminal.sonGorulen" = "son görülen %@ · %d sn";
-"sk.terminal.grafik.canliYok" = "ÇEVRİMDIŞI · canlı veri yok";
+"sk.terminal.grafik.canliYok" = "ÇEVRİMDIŞI · canlı fiyat yok";
 "sk.terminal.sonGorulenKisa" = "son görülen · %d sn";
 "sk.terminal.baglaniyor" = "Canlı fiyata bağlanıyor · en çok 8 sn";
 "sk.terminal.kapali" = "Terminal bu sunucuda henüz açık değil.";
@@ -4026,9 +4026,9 @@
 "sk.terminal.hata.bakiye" = "Yeterli sanal dolar yok.";
 "sk.terminal.hata.batarya" = "Bu mod için batarya kalmadı.";
 "sk.terminal.hata.tetik" = "Bu tetik fiyatın yanlış tarafında.";
-"sk.terminal.hata.deneme" = "Ranked deneme bitince açılır.";
+"sk.terminal.hata.deneme" = "Deneme klavyeleri Fun'da kalır · hiçbir şey açılmadı. Ranked için kendi klavyeni kuşan.";
 "sk.terminal.hata.degisti" = "Pozisyon az önce kapandı · işlem kaydına bak.";
-"sk.terminal.hata.klavye" = "Kuşandığın klavye değişti · hiçbir şey açılmadı. Emri kontrol edip yeniden dene.";
+"sk.terminal.hata.klavye" = "Kuşandığın klavye değişti · hiçbir şey açılmadı. Yeni maliyetlere bakıp yeniden aç.";
 "sk.terminal.hata.hesap" = "İşlem için giriş yap.";
 "sk.terminal.hata.kaynak" = "Henüz canlı kaynak yok.";
 "sk.terminal.hata.yok" = "O pozisyon artık yok.";
@@ -4222,7 +4222,7 @@
 "sk.ajan.satoshi" = "Satoshi ilk bloğu bu tuşlarda yazdı. Ritmi hatırlıyorum, yüzü değil.";
 "sk.ajan.tesekkur" = "Ne zaman istersen. Tuşlar tıklar.";
 "sk.ajan.varsayilan" = "Komutları emre çeviririm, piyasa okurum, oyunu yürütürüm. \"brief sol\", \"long sol 250\", \"quests\" ya da \"help\" dene.";
-"sk.terminal.hata.rankedKapali" = "Ranked bu sunucuda kapalı · bir şey açılmadı";
+"sk.terminal.hata.rankedKapali" = "Ranked henüz açık değil · KEYS kulvarları açılınca öder";
 
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */
 "sk.terminal.poz.baslik" = "AÇIK POZİSYONLAR";
@@ -4427,6 +4427,9 @@
 "sk.terminal.official.link" = "Resmi mağaza";
 "sk.terminal.official.link.a11y" = "Resmi mağazayı aç";
 "sk.terminal.coins.bos" = "Henüz coin piyasası yok.";
+"sk.terminal.hata.kendiKlavye" = "Ranked için kendi klavyeni kuşanman gerekir";
+"sk.terminal.hata.hesapBagla" = "Oynamaya devam edebilirsin. Toplamak için hesabını Apple ya da Google ile bağla.";
+"sk.terminal.hata.macModu" = "Maç pozisyonları maçın kendi kurallarıyla koşar · Ranked'de açılmaz";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Resmi katalog okunuyor…";
 "sk.caravan.official.cevrimdisi" = "Resmi mağaza oyun sunucusunu ister.";
@@ -4533,7 +4536,7 @@
 "sk.paket.zincirUcreti" = "+ zincir ücreti";
 "sk.paket.geriAlimSatiri" = "açılışta %85 geri satış";
 "sk.paket.yukleniyor" = "Paketler yükleniyor…";
-"sk.paket.offline" = "OFFLINE — sunucuya ulaşılınca paketler açılır.";
+"sk.paket.offline" = "ÇEVRİMDIŞI — sunucuya ulaşılınca paketler açılır.";
 "sk.paket.oturum" = "Paket açmak için giriş yap.";
 "sk.paket.bos" = "Bu sunucuda paket yok.";
 "sk.paket.defter" = "SON AÇILIŞLAR";
@@ -4770,3 +4773,46 @@
 "activity.market.desc" = "Canlı veriyle kaldıraç. Sanal coin'ler.\nGerçek para yok, gerçek borsa yok.";
 "nav.metric.online" = "çevrimiçi";
 "page.dailyChallenge" = "Günlük Görev";
+
+/* ── sk.train · ayna: Server src/content/sk/i18n (tr) — elle düzenlenmez ── */
+"sk.train.bolum.bugun" = "BUGÜNÜN DERSİ";
+"sk.train.bolum.dersler" = "LESSONS";
+"sk.train.bolum.yollar" = "YOLLAR";
+"sk.train.bolum.ustalik" = "USTALIK DERSİ";
+"sk.train.bolum.ilerleme" = "İLERLEME";
+"sk.train.bolum.pratik" = "PRATİK";
+"sk.train.kok.kapali" = "Oynanabilir ders yok.";
+"sk.train.kok.apple" = "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil";
+"sk.train.kart.oynandigiYer" = "OYNANDIĞI YER";
+"sk.train.kart.sure" = "%1$@ MUM · %2$@ TUR";
+"sk.train.kart.tur.KARAR" = "KARAR";
+"sk.train.kart.tur.ALGI" = "ALGI";
+"sk.train.kart.tur.BILGI" = "BİLGİ";
+"sk.train.durum.acik" = "AÇIK";
+"sk.train.durum.bekliyor" = "BEKLİYOR";
+"sk.train.durum.bitti" = "BİTTİ";
+"sk.train.durum.iflas" = "İFLAS";
+"sk.train.durum.void" = "VOID · VERİ YOK";
+"sk.train.durum.kacirildiGecerli" = "KAÇIRILDI · YOKTUN";
+"sk.train.durum.kacirildiHata" = "KAÇIRILDI · ÇEVRİMİÇİ";
+"sk.train.durum.kilitliYol" = "%@ kapanış seferi bitince açılır.";
+"sk.train.durum.kilitliUstalik" = "%@ kapanış seferinden sonra açılır.";
+"sk.train.durum.karSartiYok" = "Kâr şartı yok: kurala uyarak bitir.";
+"sk.train.durum.turSayaci" = "TUR %1$@ / %2$@";
+"sk.train.etiket.tur" = "TUR";
+"sk.train.etiket.sefer" = "SEFER";
+"sk.train.etiket.defter" = "DEFTER";
+"sk.train.etiket.karne" = "KARNE";
+"sk.train.etiket.karneOrtalama" = "KARNE ORT.";
+"sk.train.etiket.ucret" = "ÜCRET · %@";
+"sk.train.etiket.brut" = "BRÜT SONUÇ";
+"sk.train.etiket.net" = "NET SONUÇ";
+"sk.train.etiket.seri" = "Günlük Seri";
+"sk.train.eylem.basla" = "BAŞLAT";
+"sk.train.eylem.yeniSefer" = "YENİ SEFER BAŞLAT";
+"sk.train.hata.MARKET_OFFLINE" = "OFFLINE · canlı fiyat yok, tur açılmaz.";
+"sk.train.hata.LESSON_LOCKED" = "Kilitli: koşul yukarıda yazılı.";
+"sk.train.hata.WINDOW_CLOSED" = "Karar penceresi kapandı.";
+"sk.train.hata.ROUND_CLOSED" = "Bu tur zaten kapandı.";
+"sk.train.hata.CAMPAIGN_CLOSED" = "Bu sefer zaten bitti.";
+"sk.train.hata.INVALID_DECISION" = "Bu seçim bu tur için geçerli değil.";
