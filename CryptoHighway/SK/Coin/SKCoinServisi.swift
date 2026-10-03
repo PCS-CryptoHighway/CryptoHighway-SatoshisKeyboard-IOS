@@ -16,14 +16,16 @@
 //  şekle girmez). Defter boşsa boş yazılır; Kasa deftere emir koymaz ve
 //  derinlik göstermez (KARAR 27 (a)(4)).
 //
-//  ═══ ELDE TUTMA OKUNAMIYOR (ölçüldü 2026-10-01) ═══════════════════════════
-//  Coin `UserItem.quantityE8`te durur, int4 `quantity` 0'dır; `GET /user/items`
-//  ve `GET /user/items/:itemId` `quantity > 0` süzer ve E8 alanını taşımaz ⇒
-//  sunucuda oyuncunun coin adedini okuyan uç YOK. İstemci adedi tarihçeden
-//  TÜRETMEZ (defter dolumları da adet değiştirir; türetme uydurma olurdu) —
-//  adet satırı uç gelene dek çizilmez. Rapor: E-3/COINS DURUM.
+//  ═══ ELDE TUTMA (Server sk-coin, 2026-10-02; dalga-9) ════════════════════
+//  · `GET /users/:id/items?query=item.itemCode==COIN_<SEMBOL>` → coin satırı:
+//    `coinSymbol` · `quantityE8` · `availableQuantityE8` (E8 METNİ). `quantity`
+//    coin satırında DAİMA 0'dır ve adet oradan OKUNMAZ.
+//  Önceki hâl (2026-10-01): uç `quantity > 0` süzüyor ve E8 taşımıyordu ⇒ adet
+//  satırı çizilmiyordu. İstemci adedi tarihçeden yine TÜRETMEZ (defter dolumları
+//  da adet değiştirir); okunamayan coin `eldeler`de yoktur ("—"), uydurulmaz.
 //
 
+import FirebaseAuth
 import Foundation
 import Observation
 
@@ -104,6 +106,8 @@ final class SKCoinServisi {
     private(set) var tarihce: [SKKasaIslemi] = []
     private(set) var tarihceSonraki: String?
     private(set) var yukleniyor = false
+    /// Sembol → oyuncunun elde tuttuğu (E8). Okunamayan sembol anahtarda yoktur.
+    private(set) var eldeler: [String: SKCoinEldeki] = [:]
 
     private let client = APIClient()
     private init() {}
@@ -134,6 +138,26 @@ final class SKCoinServisi {
         }
         await defterleriTazele()
         await tarihceyiTazele()
+        await eldeleriTazele()
+    }
+
+    /// Coin başına tek satırlık uç (GOLD çipinin `itemCode==` emsali). Satır
+    /// yoksa oyuncu o coini hiç tutmamıştır ⇒ sunucunun cevabı 0. İstek düşerse
+    /// eski değer silinir: bilinmeyen adet "—" yazılır, bayat sayı kalmaz.
+    /// Yoklama döngüsüne girmez (açılışta + Kasa takasından sonra).
+    func eldeleriTazele() async {
+        guard SKM3Istemci.istenebilir, let uid = Auth.auth().currentUser?.uid else { eldeler = [:]; return }
+        var yeni: [String: SKCoinEldeki] = [:]
+        for c in ciftler {
+            guard let sembol = c.coinSymbol else { continue }
+            guard let z: GetUserItemResponse = try? await SKM3Istemci.al(
+                "/users/\(uid)/items",
+                sorgu: [URLQueryItem(name: "query", value: "item.itemCode==COIN_\(sembol)"),
+                        URLQueryItem(name: "limit", value: "1")],
+                client: client) else { continue }
+            yeni[sembol] = z.data.lazy.compactMap(SKCoinEldeki.init).first ?? .sifir
+        }
+        eldeler = yeni
     }
 
     /// Dönen sonuç `SKCoinsGovdesi`nin yoklama döngüsünü seyreltir (dalga-6,
@@ -193,6 +217,7 @@ final class SKCoinServisi {
                 tarihce.insert(z.data, at: 0)
             }
             kasa = .acik
+            await eldeleriTazele()
             return .success(z.data)
         } catch {
             let h = SKKasaHatasi.sinifla(error)

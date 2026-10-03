@@ -9,8 +9,9 @@
 //  tuşları (BUY / SELL, canlı fiyattan). Altta oyuncunun Kasa defteri.
 //
 //  ═══ ÇİZİLMEYENLER — VE NEDEN (ölçüldü 2026-10-01) ═══════════════════════
-//  · ADET: sunucuda oyuncunun coin adedini okuyan uç yok (`SKCoinServisi`
-//    başlığı). Adet türetilmez; uç gelince satıra girer.
+//  · ADET (dalga-9'da ÇİZİLDİ): elde satırı sunucunun E8 coin satırından
+//    (`SKCoinServisi` başlığı); açık SELL emri rezervi varsa kullanılabilir
+//    adet yanında. Okunamazsa "—"; tarihçeden türetilmez.
 //  · BANT (h.31, kaynak izi BA57ZPK3): Server coin emrinde bant UYGULAMIYOR
 //    (`coin-emri.ts`te yok, kaydın `kullanim` listesi boş). Uygulanmayan bir
 //    kuralı ekrana yazmak gerçek olmayan bir söz olurdu; bant Server'da
@@ -113,6 +114,7 @@ struct SKCoinsGovdesi: View {
                     if let sembol = cift.coinSymbol {
                         SKCoinSatiri(cift: cift, sembol: sembol,
                                      defter: servis.defterler[sembol],
+                                     elde: servis.eldeler[sembol],
                                      kasa: servis.kasa) { yon in
                             kasaHedefi = SKKasaHedefi(sembol: sembol, yon: yon)
                         }
@@ -129,6 +131,7 @@ struct SKCoinSatiri: View {
     let cift: SKCoinCifti
     let sembol: String
     let defter: SKCoinDefteri?
+    let elde: SKCoinEldeki?
     let kasa: SKKasaErisimi
     let kasaAc: (SKKasaYonu) -> Void
 
@@ -138,6 +141,7 @@ struct SKCoinSatiri: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     baslik(durum: durum)
                     fiyatSatiri(durum: durum, fiyat: tik?.price, yasMs: yasMs)
+                    eldeSatiri
                     defterSatiri
                     kasaSatiri(canli: durum == .canli)
                 }
@@ -179,6 +183,33 @@ struct SKCoinSatiri: View {
             }
             Spacer(minLength: 0)
             SKSanalDolarRozeti()
+        }
+    }
+
+    /// Elde — sunucunun E8 coin satırı (KARAR 52 (i) dize sayı: yalnız ayraç
+    /// dile göre). Açık SELL emri rezervi varsa kullanılabilir adet yanında.
+    private var eldeSatiri: some View {
+        let dil = AppLocale.paraDili
+        let adet = elde.flatMap { SKCoinPara.e8Adedi($0.adetE8) }
+        let serbest = elde.flatMap { SKCoinPara.e8Adedi($0.kullanilabilirE8) }
+        return HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
+            Text(SKCoinMetin.t("coin.elde"))
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            Spacer(minLength: 0)
+            Text(verbatim: adet.map { SKCoinPara.adetMetni($0, dil: dil) + " " + sembol } ?? "—")
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(adet == nil ? Color.rdlSoluk : Color.rdlMetin)
+                .skTekSatir()
+            if let adet, let serbest, serbest < adet {
+                Text(SKCoinMetin.t("coin.elde.kullanilabilir", SKCoinPara.adetMetni(serbest, dil: dil)))
+                    .rdlYazi(.etiket)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+            }
         }
     }
 

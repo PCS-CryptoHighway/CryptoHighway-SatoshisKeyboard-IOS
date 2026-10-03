@@ -93,6 +93,27 @@ struct SKCoinDefteri: Decodable, Equatable {
 
 struct SKCoinDefteriZarfi: Decodable { let data: SKCoinDefteri }
 
+/// Oyuncunun bir coindeki elde tutması (`GET /users/:id/items` coin satırı;
+/// Server sk-coin sözleşmesi). İkisi de E8 METNİ; `quantity` okunmaz.
+struct SKCoinEldeki: Equatable {
+    let adetE8: String
+    let kullanilabilirE8: String
+
+    /// Satır yoksa (oyuncu bu coini hiç tutmadı) sunucunun söylediği 0.
+    static let sifir = SKCoinEldeki(adetE8: "0", kullanilabilirE8: "0")
+
+    /// Coin satırı → elde; coin satırı değilse (E8 yok) `nil`.
+    init?(_ satir: UserItem) {
+        guard satir.coinSymbol != nil, let e8 = satir.quantityE8 else { return nil }
+        self.init(adetE8: e8, kullanilabilirE8: satir.availableQuantityE8 ?? e8)
+    }
+
+    init(adetE8: String, kullanilabilirE8: String) {
+        self.adetE8 = adetE8
+        self.kullanilabilirE8 = kullanilabilirE8
+    }
+}
+
 /// `POST /marketplace/coins/vault/trade` gövdesi.
 struct SKKasaIstegi: Encodable, Equatable {
     let coinSymbol: String
@@ -236,6 +257,32 @@ enum SKCoinPara {
     /// Sunucu P1X metni → "$…"; biçimsizse `nil` (uydurma yok).
     static func dolarMetni(p1xMetni: String, dil: SKParaDili) -> String? {
         ondalik(p1xMetni).map { dolarMetni(p1x: $0, dil: dil) }
+    }
+
+    /// 1 coin = 100000000 E8 (Server `UserItem.quantityE8`).
+    static let e8Bolen = Decimal(100_000_000)
+
+    /// E8 tamsayı METNİ ("50000000") → coin `Decimal` (0.5). Biçimsiz ya da
+    /// negatifse `nil` (uydurma yok). Float'a hiç uğramaz.
+    static func e8Adedi(_ e8: String) -> Decimal? {
+        let t = e8.trimmingCharacters(in: .whitespaces)
+        guard t.range(of: "^\\d+$", options: .regularExpression) != nil,
+              let d = Decimal(string: t, locale: posix) else { return nil }
+        return d / e8Bolen
+    }
+
+    /// Elde tutulan adet — KARAR 52 (i) dize sayı kuralı: değer kesin (≤ 8
+    /// ondalık, kuyruk sıfırsız), yalnız ayraçlar dile göre: EN `1,234.56789012`
+    /// · TR `1.234,56789012`.
+    static func adetMetni(_ adet: Decimal, dil: SKParaDili) -> String {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: dil == .tr ? "tr_TR" : "en_US")
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = true
+        f.minimumFractionDigits = 0
+        f.maximumFractionDigits = azamiOndalik
+        f.roundingMode = .down
+        return f.string(from: adet as NSDecimalNumber) ?? "—"
     }
 
     /// P1X/coin fiyatı → "$119.63" · JUP "$0.32830" (SKSanalDolar.fiyat basamağı).

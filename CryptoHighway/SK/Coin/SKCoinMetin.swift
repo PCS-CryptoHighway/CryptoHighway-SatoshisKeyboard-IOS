@@ -18,6 +18,8 @@ enum SKCoinMetin {
     static let enYedek: [String: String] = [
         "coin.yukleniyor": "Reading coin markets…",
         "coin.cevrimdisi": "Coin markets need the game server.",
+        "coin.elde": "HOLDING",
+        "coin.elde.kullanilabilir": "%@ free",
         "coin.defter": "BOOK",
         "coin.defter.bos": "No offers yet.",
         "coin.defter.alis": "bid %@",

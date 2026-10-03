@@ -6,6 +6,8 @@
 
 "coin.yukleniyor" = "Coin piyasaları okunuyor…";
 "coin.cevrimdisi" = "Coin piyasaları oyun sunucusuna bağlı.";
+"coin.elde" = "ELİNDE";
+"coin.elde.kullanilabilir" = "%@ serbest";
 "coin.defter" = "DEFTER";
 "coin.defter.bos" = "Henüz teklif yok.";
 "coin.defter.alis" = "alış %@";

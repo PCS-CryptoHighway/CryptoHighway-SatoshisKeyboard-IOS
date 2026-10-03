@@ -388,7 +388,8 @@ fi
 # 2026-10-02 · sk-dalga7 + sk-itemterm-perf: 390 + itemterm_perf_guard = 391 — diskte bağımsız sayımla ölçülecek.
 # 2026-10-03 · sk-dalga8 (KARAR 52 I1): 391 + sanal_dolar_vektor_guard (ortak sanal $ vektörleri EN+TR birebir) = 392.
 # 2026-10-03 · sk-dalga9 (KARAR 52 I2): 392 + tr_para_bicimi_guard (elle yazılmış TR/EN dizede yanlış dil ayracı) = 393.
-NOBET_TABANI=393
+# 2026-10-03 · sk-dalga9 (Server-4 aynası): 393 + sk_sunucu4_sozlesme_guard (ranked ret · kapanış sebebi · defter aynası · coin E8 · aktarım kilidi) = 394.
+NOBET_TABANI=394
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
