@@ -26,6 +26,8 @@ USER_ITEM = UYG / "Model/UserItem.swift"
 SAHNE = UYG / "View/Main/Profile/ProfileSubViews/ItemStageView.swift"
 MAGAZA = UYG / "Components/Silkroad/CreateStoreItem.swift"
 MAPPER = UYG / "Utils/ErrorMapper.swift"
+PAKET = UYG / "SK/Paket/SKPaketServisi.swift"
+CUZDAN = UYG / "SK/Uyanis/SKUyanisCuzdanServisi.swift"
 NOBET = Path(__file__).with_name("sk_sunucu4_sozlesme_guard.py")
 
 MUTASYONLAR = [
@@ -63,6 +65,12 @@ MUTASYONLAR = [
      '"SK_ITEM_NOT_TRANSFERABLE": (code: .conflict', '"SK_ITEM_NOT_TRANSFERABLE_X": (code: .conflict'),
     ("M16 TR kilit metni uydurulur", "S5", TR,
      "hediye edilemez, takas edilemez, satılamaz.", "aktarılamaz."),
+    ("M17 KEYS sütunu sökülür", "S6", PAKET, "    case h2o\n    case keys\n", "    case h2o\n"),
+    ("M18 PACK_CURRENCY_CLOSED yalana düşer", "S6", PAKET,
+     'case (409, "PACK_CURRENCY_CLOSED"):', 'case (409, "PACK_CURRENCY_CLOSED_X"):'),
+    ("M19 INSUFFICIENT_KEYS eşlenmez", "S6", PAKET,
+     'case (409, "INSUFFICIENT_KEYS"): return .yetersiz(.keys)', 'case (409, "INSUFFICIENT_KEYS"): return .ulasilamadi'),
+    ("M20 keysEarnable çözülmez", "S6", CUZDAN, "    let keysEarnable: Bool?\n", "\n"),
 ]
 
 

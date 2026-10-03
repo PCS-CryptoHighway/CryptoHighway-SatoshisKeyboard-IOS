@@ -1,0 +1,22 @@
+/* SKPaket.strings (TR) — PACKS · KEYS sütunu (DERSLER KARAR 55) + hediye Cosmetic Pack (S2-k).
+   Kaynak satırları EN tablosunda. Server TR'si olanlar birebir kopyadır (Server'da da KARAR 23
+   onayı bekliyor); `YENİ TR` işaretliler istemcide yazıldı — KARAR 23 onayı bekliyor. */
+
+/* YENİ TR — `sk.paket.hata.gold` TR kalıbıyla ("Bu paket için gold yetmiyor."). */
+"paket.hata.keys" = "Bu paket için KEYS yetmiyor.";
+/* Server sk-paket/paket.service.ts:249 TR öneki. */
+"paket.hata.keysKapali" = "KEYS ile henüz paket açılamaz.";
+/* Server sk-forge/engel.rules.ts:129. */
+"paket.keys.kaynak.kazanilir" = "KEYS yalnız Craft sıralamasından, günlük kesimde kazanılır; satın alınamaz.";
+/* Server sk-forge/engel.rules.ts:133. */
+"paket.keys.kaynak.kazanilmaz" = "Craft sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz.";
+/* YENİ TR. */
+"paket.hata.hediyeKullanildi" = "Hediye paketi zaten açıldı.";
+/* YENİ TR — ⓘ TR `packs.gift.nedir` terimiyle ("kozmetik paketi"). */
+"paket.hata.hediyeKozmetik" = "Hediye paketi bir kozmetik paketidir.";
+/* YENİ TR. */
+"paket.hediye.ac" = "HEDİYE PAKETİNİ AÇ";
+/* YENİ TR. */
+"paket.hediye.etiket" = "HEDİYE";
+/* Server content/sk/info-tr/packs.icerik.tr.json:45 `packs.gift.nedir`. */
+"paket.hediye.onay" = "Bir kozmetik paketi ücretsizdir, hesap başına bir kez.";

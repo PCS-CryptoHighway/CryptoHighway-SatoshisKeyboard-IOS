@@ -26,6 +26,11 @@ sunulan kozmetik). Bu nöbet bağları sunucu kaynağına karşı tutar.
        okur; `giftable`, `ItemStageView.isSellable` ve `CreateStoreItem` iki
        süzgeci onu ister; `SK_ITEM_NOT_TRANSFERABLE` eşlenir ve EN/TR metni
        Server `SK_AKTARIM_METNI(_TR)` ile bayt bayt aynı.
+  S6 · KEYS PAKET (KARAR 55) — `SKPaketParasi.keys` var, fiyat `keys` İSTEĞE BAĞLI
+       (katalog vermezse sütun yok); `SKPaketHatasi.sinifla` 409
+       PACK_CURRENCY_CLOSED · INSUFFICIENT_KEYS · GIFT_PACK_USED ve 400
+       GIFT_PACK_COSMETIC_ONLY'yi kendi vakasına çevirir ("Sunucuya ulaşılamadı"
+       yalanına düşmez); `/sk/wallet` `keysEarnable` + `keyUnits` çözülür.
 Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
 VAKUM: kaynak dosyalardan biri yoksa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/numbers/sk_sunucu4_sozlesme_mutasyon.py`.
@@ -54,6 +59,10 @@ USER_ITEM = UYG / "Model/UserItem.swift"
 SAHNE = UYG / "View/Main/Profile/ProfileSubViews/ItemStageView.swift"
 MAGAZA = UYG / "Components/Silkroad/CreateStoreItem.swift"
 MAPPER = UYG / "Utils/ErrorMapper.swift"
+PAKET = UYG / "SK/Paket/SKPaketServisi.swift"
+CUZDAN = UYG / "SK/Uyanis/SKUyanisCuzdanServisi.swift"
+PAKET_KODLARI = [(409, "PACK_CURRENCY_CLOSED", ".paraKapali"), (409, "INSUFFICIENT_KEYS", ".yetersiz(.keys)"),
+                 (409, "GIFT_PACK_USED", ".hediyeKullanildi"), (400, "GIFT_PACK_COSMETIC_ONLY", ".hediyeYalnizKozmetik")]
 
 RANKED = [  # (durum, kod, vaka, anahtar)
     (409, "RANKED_NOT_OPEN", "rankedKapali", "sk.terminal.hata.rankedKapali"),
@@ -88,7 +97,7 @@ def tablo(p: Path) -> dict[str, str]:
 
 
 def main() -> int:
-    for p in (TERMINAL, PANEL, EN, TR, DEFTER, COIN_MODEL, COIN_SERVIS, COIN_GOVDE, USER_ITEM, SAHNE, MAGAZA, MAPPER):
+    for p in (TERMINAL, PANEL, EN, TR, DEFTER, COIN_MODEL, COIN_SERVIS, COIN_GOVDE, USER_ITEM, SAHNE, MAGAZA, MAPPER, PAKET, CUZDAN):
         if not p.is_file():
             print(f"🔴 VAKUM: {p.relative_to(KOK)} yok")
             return 2
@@ -153,8 +162,10 @@ def main() -> int:
     if "item.itemCode==COIN_" not in govde(servis, "func eldeleriTazele("):
         k.append("S4 COİN ADEDİ: `eldeleriTazele` coin satırını `itemCode==COIN_<SEMBOL>` ile sormuyor")
     gov = yorumsuz(COIN_GOVDE.read_text(encoding="utf-8"))
-    if "SKCoinPara.e8Adedi(" not in govde(gov, "private var eldeSatiri"):
-        k.append("S4 COİN ADEDİ: COINS elde satırı `SKCoinPara.e8Adedi` ile basmıyor")
+    es = govde(gov, "private var eldeSatiri")
+    for alan in ("adetE8", "kullanilabilirE8"):
+        if f"SKCoinPara.e8Adedi($0.{alan})" not in es:
+            k.append(f"S4 COİN ADEDİ: COINS elde satırı `{alan}`i `SKCoinPara.e8Adedi` ile çözmüyor")
     for p in (COIN_MODEL, COIN_SERVIS, COIN_GOVDE):
         # UserItem okuması (`satir.`/`item.`/`$0.`); Kasa işleminin METİN `quantity`si ayrı tiptir.
         if re.search(r"\b(satir|item|userItem|\$0)\.(quantity|availableQuantity)\b", yorumsuz(p.read_text(encoding="utf-8"))):
@@ -181,12 +192,27 @@ def main() -> int:
         if tb.get("errors.sk.notTransferable") != m.group(2):
             k.append(f"S5 AKTARIM KİLİDİ: {dil} metni Server `{ad}` ile aynı değil")
 
+    # S6
+    paket = yorumsuz(PAKET.read_text(encoding="utf-8"))
+    if not re.search(r"enum SKPaketParasi[^{]*\{[^}]*\bcase keys\b", paket):
+        k.append("S6 KEYS PAKET: `SKPaketParasi.keys` yok")
+    if not re.search(r"\blet keys: Int\?", paket):
+        k.append("S6 KEYS PAKET: fiyat `keys` isteğe bağlı (`Int?`) çözülmüyor")
+    ps = govde(paket, "static func sinifla(")
+    for durum, kod, vaka in PAKET_KODLARI:
+        m = re.search(r'case \(' + str(durum) + r', "' + kod + r'"\):\s*(?:return )?([^\n]*)', ps)
+        if not m or (vaka not in m.group(1) and vaka not in ps[m.end():m.end() + 400].split("case (")[0]):
+            k.append(f"S6 KEYS PAKET: `({durum}, \"{kod}\")` → `{vaka}` eşlemesi yok")
+    cz = yorumsuz(CUZDAN.read_text(encoding="utf-8"))
+    if "let keysEarnable: Bool?" not in cz or "let keyUnits: Int?" not in cz:
+        k.append("S6 KEYS PAKET: `/sk/wallet` `keysEarnable`/`keyUnits` çözülmüyor")
+
     if k:
         for x in k:
             print(f"🔴 {x}")
         return 1
     print(f"✅ SERVER-4 SÖZLEŞMESİ: ranked ret {len(RANKED)} · kapanış sebebi {len(ham)} = Server · "
-          f"defter aynası {len(ios_defter)} · coin adedi E8 · aktarım kilidi 4 yol + metin Server'la aynı")
+          f"defter aynası {len(ios_defter)} · coin adedi E8 · aktarım kilidi 4 yol + metin Server'la aynı · KEYS paket {len(PAKET_KODLARI)} kod")
     return 0
 
 
