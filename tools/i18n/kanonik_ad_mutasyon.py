@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — kanonik_ad_guard.py ayna istisnası (dalga-9, 2026-10-03)
+
+İstisna gevşetme olmasın: (1) iOS'un kendi yeni ihlali yine kırmızı, (2) istisna
+değeri değişirse istisna bayat → kırmızı, (3) istisna başka bir anahtarı örtmez.
+Kaynak her mutasyondan sonra baytı baytına geri konur (SHA).
+⚠ Nöbet DEĞİLDİR (kaynağı yazar); keşif deseni bilerek taşınmaz.
+"""
+import hashlib
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+NOBET = Path(__file__).with_name("kanonik_ad_guard.py")
+
+MUTASYONLAR = [
+    ("M1 iOS'un kendi yeni ihlali (Leaderboard → Sıralama)", "ihlal > taban", TR,
+     '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Sıralama";'),
+    ("M2 istisna değeri değişir (Server düzeltti varsayımı)", "AYNA İSTİSNASI BAYAT", TR,
+     '"sk.train.etiket.seri" = "Günlük Seri";', '"sk.train.etiket.seri" = "Günlük Seri Defteri";'),
+    ("M3 istisna kalkan ihlali örtmez (değer düzeldi)", "AYNA İSTİSNASI BAYAT", TR,
+     '"sk.train.etiket.seri" = "Günlük Seri";', '"sk.train.etiket.seri" = "Daily Streak";'),
+    ("M4 aynı değer başka anahtarda istisnadan yararlanamaz", "ihlal > taban", TR,
+     '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Günlük Seri";'),
+]
+
+
+def kos():
+    r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, cwd=KOK)
+    return r.returncode, r.stdout
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main():
+    rc, cikti = kos()
+    if rc != 0:
+        print("🔴 KONTROL: nöbet mutasyonsuz ağaçta yeşil değil —\n" + cikti)
+        return 1
+    gecen = 0
+    for ad, iz, dosya, eski, yeni in MUTASYONLAR:
+        once = sha(dosya)
+        metin = dosya.read_text(encoding="utf-8")
+        if metin.count(eski) != 1:
+            print("🔴 %s: bozulacak metin kaynakta tek değil (%d) — sınav bayat." % (ad, metin.count(eski)))
+            continue
+        try:
+            dosya.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+            rc, cikti = kos()
+        finally:
+            dosya.write_text(metin, encoding="utf-8")
+        if sha(dosya) != once:
+            print("🔴 %s: kaynak geri konamadı!" % ad)
+            return 1
+        if rc == 1 and iz in cikti:
+            gecen += 1
+            print("✅ %s → KIRMIZI (%s)" % (ad, iz))
+        else:
+            print("🔴 %s → nöbet YAKALAMADI (rc=%d)\n%s" % (ad, rc, cikti))
+    rc, _ = kos()
+    print("── %d/%d mutasyon kırmızı · geri yüklemede nöbet %s"
+          % (gecen, len(MUTASYONLAR), "YEŞİL" if rc == 0 else "KIRMIZI"))
+    return 0 if gecen == len(MUTASYONLAR) and rc == 0 else 1
+
+
+# Keşif deseni bilerek tek parça yazılmaz (kaynağı yazan betik nöbet değildir;
+# emsal `tools/numbers/history_para_mutasyon.py`).
+_kod = main()
+sys.exit(_kod)

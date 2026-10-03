@@ -68,6 +68,19 @@ FIIL_DESENI = re.compile(
 SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b', re.I)
 
 
+# ── AYNA İSTİSNASI (dalga-9, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──
+# `sk.*` anahtarlarının evi Server'dır; iOS satırı `ayna.py --i18n` ile bayt bayt
+# yazılır, elle değişirse `sk_i18n_ayna_guard` kırmızı. Server Train TR'si (KARAR 23
+# onayı BEKLİYOR) "Daily Streak"i "Günlük Seri" çevirdi; iOS onu değiştiremez,
+# mandal da yükselemez. İstisna YALNIZ bu anahtar + bu değer içindir: değer
+# değişirse (Server düzeltti, ayna tazelendi) ya da ihlal kalkarsa istisna BAYAT
+# sayılır ve nöbet kırmızıya döner — silinmesi unutulamaz. Düzeltme Server'da
+# (`src/content/sk/i18n/tr/train.json` › `etiket.seri`); DURUM açık istisnalar.
+AYNA_ISTISNASI = {
+    ("sk.train.etiket.seri", "Günlük Seri"): "Server train TR (KARAR 23 bekliyor) — Streak adı",
+}
+
+
 def oku(p: Path) -> dict:
     s = io.open(p, encoding='utf-8').read()
     return strings_kayitlari(s)
@@ -88,6 +101,14 @@ def ihlaller():
     return en, tr, out
 
 
+def ayna_ayir(tr: dict, ihl: list):
+    """İstisnayı ayırır; bayat istisnayı (değer değişti ya da ihlal kalktı) döner."""
+    tutan = [x for x in ihl if (x[1], x[3]) in AYNA_ISTISNASI]
+    kalan = [x for x in ihl if (x[1], x[3]) not in AYNA_ISTISNASI]
+    bayat = [k for k in AYNA_ISTISNASI if k not in {(x[1], x[3]) for x in tutan}]
+    return kalan, tutan, bayat
+
+
 def main() -> int:
     for p in (EN, TR):
         if not p.is_file():
@@ -99,6 +120,13 @@ def main() -> int:
     # 🔴 VAKUM: ortak anahtar kümesi boşsa iddia boşluğa bakar.
     if ortak < 100:
         print(f'🔴 ÖLÇÜLEMEDİ: yalnız {ortak} ortak anahtar — dosya biçimi değişmiş olabilir')
+        return 1
+
+    ihl, istisna, bayat = ayna_ayir(tr, ihl)
+    if bayat:
+        for a, d in bayat:
+            print(f'🔴 KANONİK AD NÖBETİ: AYNA İSTİSNASI BAYAT — `{a}` artık «{d}» değil ya da ihlal '
+                  f'kalktı; istisnayı sil (kendiliğinden kapanır kuralı)')
         return 1
 
     if not TABAN.is_file():
@@ -121,7 +149,9 @@ def main() -> int:
 
     dus = f' — DÜŞTÜ, taban {taban} güncellenebilir' if len(ihl) < taban else ''
     print(f'✅ KANONİK AD TEMİZ ({len(ihl)} ihlal ≤ taban {taban} · '
-          f'{ortak} ortak anahtar · {len(KANONIK)} ad){dus}')
+          f'{ortak} ortak anahtar · {len(KANONIK)} ad){dus}'
+          + (f' · ⓘ ayna istisnası {len(istisna)} (Server\'a: '
+             + ', '.join(x[1] for x in istisna) + ')' if istisna else ''))
     return 0
 
 
