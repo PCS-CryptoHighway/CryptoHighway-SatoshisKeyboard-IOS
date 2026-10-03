@@ -4255,6 +4255,8 @@
 "sk.terminal.sebep.sl" = "stop-loss";
 "sk.terminal.sebep.tp" = "take-profit";
 "sk.terminal.sebep.trail" = "trailing stop";
+"sk.terminal.sebep.trialEnded" = "deneme bitti";
+"sk.terminal.sebep.legendLost" = "klavye kaybedildi";
 "sk.terminal.kayit.baslik" = "İMZALI İŞLEM KAYDI";
 "sk.terminal.kayit.ayMaliyeti" = "Bu ay %@ ücret ödedin.";
 "sk.terminal.kayit.bos" = "Kapanan işlemler burada görünür; her biri fiyatı ve zamanıyla imzalı.";

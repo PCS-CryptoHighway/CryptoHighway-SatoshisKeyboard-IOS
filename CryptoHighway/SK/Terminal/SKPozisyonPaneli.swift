@@ -479,17 +479,39 @@ struct SKKapanisKarnesi: View {
     }
 }
 
+/// `ClosedTradeDTO.reason` çözücüsü — Server `TerminalKapanisSebebi`
+/// (`terminal.adapter.ts`) ile birebir. Ham dize imzanın parçasıdır
+/// (`SKIslemKaydi.kanonik`), o yüzden kayıtta dize kalır; ekrana yalnız bu
+/// çözücüden geçen etiket çıkar.
+enum SKKapanisSebebi: String, CaseIterable {
+    case manual
+    case takeProfit = "take-profit"
+    case stopLoss = "stop-loss"
+    case trailingStop = "trailing-stop"
+    case liquidation
+    case trialEnded = "trial-ended"   // S2-b' — deneme klavyesi süresi doldu
+    case legendLost = "legend-lost"   // efsane #8 — Satoshi's Keyboard tahtı kaybedildi
+
+    /// Localizable anahtarı (EN+TR).
+    var metinAnahtari: String {
+        switch self {
+        case .manual: return "sk.terminal.sebep.manual"
+        case .takeProfit: return "sk.terminal.sebep.tp"
+        case .stopLoss: return "sk.terminal.sebep.sl"
+        case .trailingStop: return "sk.terminal.sebep.trail"
+        case .liquidation: return "sk.terminal.sebep.liquidation"
+        case .trialEnded: return "sk.terminal.sebep.trialEnded"
+        case .legendLost: return "sk.terminal.sebep.legendLost"
+        }
+    }
+}
+
 /// Kapanış sebebi → oyuncu dili (prototip `TradeHistory.tsx` `REASON`).
 enum SKIslemSebebi {
     static func metin(_ sebep: String) -> String {
-        switch sebep {
-        case "manual": return AppLocale.t("sk.terminal.sebep.manual", value: "closed")
-        case "liquidation": return AppLocale.t("sk.terminal.sebep.liquidation", value: "liquidated")
-        case "stop-loss": return AppLocale.t("sk.terminal.sebep.sl", value: "stop-loss")
-        case "take-profit": return AppLocale.t("sk.terminal.sebep.tp", value: "take-profit")
-        case "trailing-stop": return AppLocale.t("sk.terminal.sebep.trail", value: "trailing stop")
-        default: return sebep
-        }
+        // Bilinmeyen sebep (yeni sunucu değeri) ham kalır: uydurma etiket yazılmaz.
+        guard let s = SKKapanisSebebi(rawValue: sebep) else { return sebep }
+        return AppLocale.t(s.metinAnahtari)
     }
 }
 

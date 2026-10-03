@@ -4431,6 +4431,8 @@
 "sk.terminal.sebep.sl" = "stop-loss";
 "sk.terminal.sebep.tp" = "take-profit";
 "sk.terminal.sebep.trail" = "trailing stop";
+"sk.terminal.sebep.trialEnded" = "trial ended";
+"sk.terminal.sebep.legendLost" = "keyboard lost";
 "sk.terminal.kayit.baslik" = "SIGNED TRADE RECORD";
 "sk.terminal.kayit.ayMaliyeti" = "This month you paid %@ in costs.";
 "sk.terminal.kayit.bos" = "Closed trades appear here, each signed with its price and timestamp.";
