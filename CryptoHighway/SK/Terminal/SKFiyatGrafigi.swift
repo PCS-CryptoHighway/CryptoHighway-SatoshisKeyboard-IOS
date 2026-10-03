@@ -65,15 +65,29 @@ struct SKFiyatGrafigi: View {
 
     /// İstek atılabilir mi: ekranda + uygulama önde.
     private var etkin: Bool { gorunur && onde }
+    /// ═══ AÇILIŞ TAKILMASI · Ö1 (sk-acilis-perf, 2026-10-03) ═══════════════
+    /// `TradingChart.makeUIView` → `LightweightCharts.init` → `WKWebView.init`
+    /// SENKRON 22–31 ms (Release 2009 trace, ölçüldü) ve splash biter bitmez
+    /// ilk ağacın kurulduğu TEK runloop turuna biniyordu (o tur 405–550 ms,
+    /// Hang eşiği 500). Grafik bu turda kurulmaz: ilk kare 240 pt boş zemin
+    /// (WKWebView zaten saydam doğar, HTML yüklenene dek hiçbir şey çizmez →
+    /// piksel farkı yok), görünür olduğu turdan SONRAKİ turda takılır.
+    /// `onAppear` içinde `DispatchQueue.main.async`: aynı CA commit'inin
+    /// içinde değil, bir sonraki runloop turunda — takılma turu dışında.
+    /// Yükleme döngüsü (`.task`), tik beslemesi, çizgiler DEĞİŞMEDİ: grafik
+    /// gelince `updateUIView` bekleyen mumları ve çizgileri aynen basar.
+    @State private var grafikHazir = false
 
     var body: some View {
-        TradingChart(candles: mumlar, symbol: sembol, interval: "1m",
-                     tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)
+        grafik
             .frame(height: normalize(240))
             .overlay(alignment: .topLeading) {
                 SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu)
             }
-            .onAppear { gorunur = true }
+            .onAppear {
+                gorunur = true
+                if !grafikHazir { DispatchQueue.main.async { grafikHazir = true } }
+            }
             .onDisappear { gorunur = false }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
                 onde = false
@@ -104,6 +118,16 @@ struct SKFiyatGrafigi: View {
                 guard let f = fiyatlar.first(where: { SKTerminalBeslemeSaati.temizle($0.key) == sembol })?.value, f > 0 else { return }
                 sonMumuGuncelle(f)
             }
+    }
+
+    /// Ö1: ilk turda 240 pt boş zemin, sonraki turda grafik (yukarıdaki not).
+    @ViewBuilder private var grafik: some View {
+        if grafikHazir {
+            TradingChart(candles: mumlar, symbol: sembol, interval: "1m",
+                         tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)
+        } else {
+            Color.clear
+        }
     }
 
     /// Tek istek; sonucu döngünün diliyle döner (`IstekGeriCekilme.Sonuc`).
