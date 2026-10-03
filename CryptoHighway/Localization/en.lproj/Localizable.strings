@@ -4451,6 +4451,8 @@
 
 /* M3 · I4-B — Manipulation + Token Launch (SKPiyasaServisi · SK/Ekranlar/{Manipulation,Launch}) */
 "sk.m3.durum.kapali" = "NOT OPEN ON THIS SERVER";
+"sk.m3.durum.soruluyor" = "CONNECTING…";
+"sk.m3.durum.acik" = "CONNECTED · OPEN ON THIS SERVER";
 "sk.m3.piyasa.acik" = "ON";
 "sk.m3.piyasa.akis" = "LIVE LAUNCHES";
 "sk.m3.piyasa.akis.bos" = "EMPTY · NO LAUNCH IN THE LAST 90 MIN · BE THE FIRST";

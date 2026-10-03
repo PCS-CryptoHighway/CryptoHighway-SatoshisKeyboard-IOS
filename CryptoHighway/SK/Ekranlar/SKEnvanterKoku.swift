@@ -11,11 +11,14 @@
 import SwiftUI
 
 struct SKEnvanterKoku: View {
+    @State private var yoklama = SKM3KokYoklamasi(.envanter)
+
     var body: some View {
         ScrollView {
             SKM3KokIskeleti(dilAnahtari: "sk.cekmece.sk.inventory", baslik: "SK INVENTORY",
-                            bilgi: "inventory.nft")
+                            bilgi: "inventory.nft", durum: yoklama.durum)
         }
         .skM3KokZemini()
+        .task { await yoklama.yokla() }
     }
 }

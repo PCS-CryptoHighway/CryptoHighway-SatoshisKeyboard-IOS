@@ -4275,6 +4275,8 @@
 
 /* M3 · I4-B — Manipulation + Token Launch (SKPiyasaServisi · SK/Ekranlar/{Manipulation,Launch}) */
 "sk.m3.durum.kapali" = "BU SUNUCUDA AÇIK DEĞİL";
+"sk.m3.durum.soruluyor" = "BAĞLANIYOR…";
+"sk.m3.durum.acik" = "BAĞLI · BU SUNUCUDA AÇIK";
 "sk.m3.piyasa.acik" = "AÇIK";
 "sk.m3.piyasa.akis" = "CANLI LANSMANLAR";
 "sk.m3.piyasa.akis.bos" = "BOŞ · SON 90 DK'DA LANSMAN YOK · İLK SEN OL";

@@ -10,11 +10,14 @@
 import SwiftUI
 
 struct SKUyarilarKoku: View {
+    @State private var yoklama = SKM3KokYoklamasi(.uyarilar)
+
     var body: some View {
         ScrollView {
             SKM3KokIskeleti(dilAnahtari: "sk.cip.alerts", baslik: "ALERTS",
-                            bilgi: "notify.page")
+                            bilgi: "notify.page", durum: yoklama.durum)
         }
         .skM3KokZemini()
+        .task { await yoklama.yokla() }
     }
 }
