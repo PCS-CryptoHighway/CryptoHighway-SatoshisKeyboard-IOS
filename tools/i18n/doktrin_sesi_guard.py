@@ -242,10 +242,9 @@ def muaf_mi(anahtar, sozluk):
 # {en,tr}/train.json` › `hata.LESSON_LOCKED` (sözlük OPEN/READY/NOT YET). İstisna
 # YALNIZ bu (dil, anahtar, değer) üçlüsü içindir; değer değişirse (Server düzeltti,
 # ayna tazelendi) istisna BAYAT sayılır ve nöbet kırmızıya döner.
-D5_AYNA_ISTISNASI = {
-    ("en", "sk.train.hata.LESSON_LOCKED"): "Locked: the condition is written above.",
-    ("tr", "sk.train.hata.LESSON_LOCKED"): "Kilitli: koşul yukarıda yazılı.",
-}
+# KAPANDI (dalga-10a, 2026-10-03): Server 935f55a2 "Not yet:/Henüz değil:" yazdı,
+# ayna tazelendi, iki istisna bayatladı ve silindi. Mekanizma kalır.
+D5_AYNA_ISTISNASI = {}
 
 
 def d5(dil, ciftler):

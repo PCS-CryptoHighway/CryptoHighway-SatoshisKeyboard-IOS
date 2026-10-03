@@ -34,7 +34,7 @@
   "strike.icerik.json": "a81750b43a89a19dc48e984363feb037637696ff213f687d05a803df59cdead9",
   "terminal.icerik.json": "90a8956dba43c6f745559fe0c770b7826a20c2641bf7d8f1192c2269631fc675",
   "token.icerik.json": "9aca8d57979e00c9fe5ac4655ea8bb805804107e2997475cb17484f23afd29a3",
-  "train.icerik.json": "f9b98124d85cf895fa25b08d61692e9ced6d4f14c314afbdfa4c78db20da0ea8",
+  "train.icerik.json": "57d6013ab4b52b6296a7ebcd9659a57e140f2a21d1e08aa558f03106f46a98d2",
   "transparency.icerik.json": "dcb33ca8b1cc1fa198c8d0c65dbb137203fae247b67d798155f7500d19565968",
   "trial.icerik.json": "ab00ac7bf95a8e5c1000c82dcb8de73e80e3b7249d7ccabb9f730aa979fd9ad4",
   "vote.icerik.json": "8d3382655ccba555c250dc8c391af26b8824dd15d79bf9e86630831276c33ab0",
@@ -55,7 +55,7 @@
   "btcfall.icerik.tr.json": "d0507736b2e245f9c0bdf2ceb067d0acd272398134fb3d790a3966f77c8a51a8",
   "ch.icerik.tr.json": "e6ec8ede08fbb90b927bd2f9cc84a472d0e8d501ad9df33619f70dcb6b65b62c",
   "council.icerik.tr.json": "48e86d217b179b95b030f50135517239a6ff81aa54f34446b42aee039d4f1ce4",
-  "craft.icerik.tr.json": "28947b907d9690b86531936af6a861dd45ab65b80e5edc4352baf6421a7e9f50",
+  "craft.icerik.tr.json": "ca95a91be44b96ec21a65c2c5611efe4adbc0e97f0fdfcbebd69425f527b6734",
   "events.icerik.tr.json": "7fa941f5f62df318144dc41fe4fda228cac2123835c3f4bc79b30654bc1220ef",
   "forge.icerik.tr.json": "95432da6d1dc4d5131428978f044727fdd8d55d20ba2cd0e9f1690de4b4a9057",
   "gift.icerik.tr.json": "ecdecbfb0c886e76d5a09abb3de1e1fdd9631c44d2a365808d44ba8ca2496c7b",
@@ -70,6 +70,7 @@
   "mf.icerik.tr.json": "21630ab0aeae3acf6f1936cb702be01647485ec2cdf555dd41e2dc2068fcf3ab",
   "notify.icerik.tr.json": "17558d5c3ffae0722db6417fc49cffbfa23e610821854971b88d47cad3f8f5ba",
   "overlay.icerik.tr.json": "e580bab497633c55d410a28e1e23c621ddf81354c48398b7d977ebc2c4fd4173",
+  "packs.icerik.tr.json": "ebe5bdff7cd94a8058e9568d8bd44d1d2152f588e15395c30af56b2d3b5e52fb",
   "perps.icerik.tr.json": "e783361dde62dd736d557e978ab93a1ccf2233bd4108d8082000b2ac0b0b2529",
   "profile.icerik.tr.json": "73d698fea9fb1b62aeeed581f98cfece1ff7c16672862504e67e5608127d406d",
   "quests.icerik.tr.json": "582d9b0258aadd3fc7f571d6ab29002b515f4ea6877ebe0d31be75fb0c801cf1",
@@ -78,9 +79,11 @@
   "strike.icerik.tr.json": "cd3ff273966aa6e71b4efbd8078d51cd91c152fb30edae4c74c48a4c80f1f3a9",
   "terminal.icerik.tr.json": "8f032eab72bfecaac66c6d78c181fe6248b189ced0c68e9735c94cf83469630a",
   "token.icerik.tr.json": "27e2c9d9bde4d8e9b2f818e87fbe9f0d8582601c8257df23efbd849af294642e",
+  "train.icerik.tr.json": "2d1b6c737738311622b3c800393651e00415975c6c8115fb9c15444c97b0143c",
   "transparency.icerik.tr.json": "d8b9f595b8aa95d08b5c85e2c9b2c4c6a00770b0b4194dadb7d2a0f7ba55f17e",
   "trial.icerik.tr.json": "c09882f5791b5903bacd5cc5e5c8ced4a944dd3b8b8face382e69e127c3cb7a2",
   "vote.icerik.tr.json": "0d860d1d28f1c4ffe7db3e84db3638c8fa09b3642ce5b47a7ed4bb5ca5434bc2",
+  "wallet.icerik.tr.json": "7c8b3c5ca5a34c170d031168b3d98f0dc17373f969e8d6a24ef90dcec1d966a7",
   "week.icerik.tr.json": "faa36be3fbe06cb6d9f9de39e94bab23d17c3e57352cba9c856b93efd4bf979c"
  },
  "trKaynak": "Server/src/content/sk/info-tr (index.json › tr.onayli)",
@@ -124,7 +127,7 @@
    "en/caravan.json": "aa5ab3b27ece3f9d604719d960a2eee528f10bdd55c692339f5557569468d4d6",
    "en/ors.json": "4b41f559cae4d9fe7a1212f682613d4ef4c10856c421b36a3b8cfe33705bd879",
    "en/paket.json": "198c5db9da6a7bc91e9304eb9d0e9304edfa867457e445dc25f70d6ecb9be77a",
-   "en/train.json": "c06efbfb8444510eb89ebc4fed1f9d0c1d2a08672a41d60821d877cff08bf083",
+   "en/train.json": "021b28ad71a3ea763f7ae055b89fd8564a90e062bacec226172b9a728644e0c3",
    "tr/bar.json": "80b9a7bad057140e22c9f036b2b5f25436b9e387d6540960241e0a0da335cbd3",
    "tr/birim.json": "7e0799ee34d1386d81ea992ffa367f4e9832a109aedd03c2bc6bf0d2ed032df2",
    "tr/cekmece.json": "dd572de790af06f0cfd665878e0bbe400c369f5e6f6015cbcbc5b4fbec280a75",
@@ -149,7 +152,7 @@
    "tr/caravan.json": "ba3933a4da144feac095445ec22bf6623c51f0f54089d04644e258ed5a38c612",
    "tr/ors.json": "28dcd32565964eb4dfd74ab9ebe3a6e76777661a4e5334d7f87c1885046568be",
    "tr/paket.json": "3e7d2e707f41ad4ac5a210f26773ffc567be8400be89f4f61d7668b18d48fbae",
-   "tr/train.json": "162db4b9ca130e52062a79a6fe0767c379d72f917bbe5fcd4949a69411bede56",
+   "tr/train.json": "f1099733737e662beae3a057e5086fd36ac9f5ab1c94b0947d434ffd6dd3a8c8",
    "index.json#i18n": "32c1f33861d346788c57489e4fc1fa51ca3de639a83ea699007a4e0779fc2f3d"
   },
   "hedefOzet": {
@@ -177,7 +180,7 @@
    "en/caravan": "8d0acaa4d4dd1263507c2c572057ccb1c6f24a62d0b73d9333619e5c02f9c4ed",
    "en/ors": "4b6d02250dffd1b5fa691cd39a0594b03544047e30b8ad80d08835e9d791ea3b",
    "en/paket": "297f0174b34101fd651d25f3fcc20a3d9d53c72d137e7e546781885e454fde57",
-   "en/train": "b5cd92f568542f38179b0a533ad9d86db3b67a2c5bf933a41be421b8a9f899c5",
+   "en/train": "44af68a52a8bbb4898a1b62b5bf67ec6f12214677d21e6ee848c6f4e41a5122f",
    "tr/bar": "8fab005b9b996897144e352396168db12ac4b19217562673d8013e0ccf271c9e",
    "tr/birim": "a3bfc686c18ef50a84b943960fcc77db68bad95f49bcf405349b35082e747073",
    "tr/cekmece": "8035736103cf980df9c00ab3af38d87baade173f3537f7aef3f9ebebaf8ca8eb",
@@ -202,7 +205,7 @@
    "tr/caravan": "e8a30c73e7e98593e64f34084f3d4b9ed0359429e1b986801d458eeb95f37b91",
    "tr/ors": "1dc76214a2f31520e0d349bcb7204f416e847fe44cce8a1929a9799e03e26ef9",
    "tr/paket": "70d4367590ad20fb888b7c4be2f1c9828df6af8f6beb6fca1292b2f3f812d8eb",
-   "tr/train": "58be19dfb48219c20ff1901bc8525e2a5e59758470539de104661c175d94f6c1"
+   "tr/train": "99099f6384fdb41b7548141b85603bbfc55c2f3ae8ebf67b38fcac4ea05a5f64"
   }
  }
 }

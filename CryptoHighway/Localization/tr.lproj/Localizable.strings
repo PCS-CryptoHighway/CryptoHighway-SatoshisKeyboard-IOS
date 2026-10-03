@@ -4781,8 +4781,8 @@
 
 /* ── sk.train · ayna: Server src/content/sk/i18n (tr) — elle düzenlenmez ── */
 "sk.train.bolum.bugun" = "BUGÜNÜN DERSİ";
-"sk.train.bolum.dersler" = "LESSONS";
-"sk.train.bolum.yollar" = "YOLLAR";
+"sk.train.bolum.dersler" = "DERSLER";
+"sk.train.bolum.yollar" = "PATİKALAR";
 "sk.train.bolum.ustalik" = "USTALIK DERSİ";
 "sk.train.bolum.ilerleme" = "İLERLEME";
 "sk.train.bolum.pratik" = "PRATİK";
@@ -4812,11 +4812,11 @@
 "sk.train.etiket.ucret" = "ÜCRET · %@";
 "sk.train.etiket.brut" = "BRÜT SONUÇ";
 "sk.train.etiket.net" = "NET SONUÇ";
-"sk.train.etiket.seri" = "Günlük Seri";
+"sk.train.etiket.seri" = "Daily Streak";
 "sk.train.eylem.basla" = "BAŞLAT";
 "sk.train.eylem.yeniSefer" = "YENİ SEFER BAŞLAT";
-"sk.train.hata.MARKET_OFFLINE" = "OFFLINE · canlı fiyat yok, tur açılmaz.";
-"sk.train.hata.LESSON_LOCKED" = "Kilitli: koşul yukarıda yazılı.";
+"sk.train.hata.MARKET_OFFLINE" = "ÇEVRİMDIŞI · canlı fiyat yok, tur açılmaz.";
+"sk.train.hata.LESSON_LOCKED" = "Henüz değil: koşul yukarıda yazılı.";
 "sk.train.hata.WINDOW_CLOSED" = "Karar penceresi kapandı.";
 "sk.train.hata.ROUND_CLOSED" = "Bu tur zaten kapandı.";
 "sk.train.hata.CAMPAIGN_CLOSED" = "Bu sefer zaten bitti.";

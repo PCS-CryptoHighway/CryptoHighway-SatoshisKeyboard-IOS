@@ -4992,7 +4992,7 @@
 "sk.train.eylem.basla" = "START";
 "sk.train.eylem.yeniSefer" = "START A NEW CAMPAIGN";
 "sk.train.hata.MARKET_OFFLINE" = "OFFLINE · no live price, no round opens.";
-"sk.train.hata.LESSON_LOCKED" = "Locked: the condition is written above.";
+"sk.train.hata.LESSON_LOCKED" = "Not yet: the condition is written above.";
 "sk.train.hata.WINDOW_CLOSED" = "The decision window has closed.";
 "sk.train.hata.ROUND_CLOSED" = "This round is already closed.";
 "sk.train.hata.CAMPAIGN_CLOSED" = "This campaign has already ended.";

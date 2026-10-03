@@ -116,6 +116,19 @@ ISTISNA = {
     "Laser Focus! &": "LFA marka yazısı (1.3 cümle-anahtarı) — iki satıra bölünmüş ad",
 }
 
+# ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──
+# MUAF DEĞİLDİR: satır GERÇEK ihlaldir (TR oyuncu İngilizce "Daily" görür) ama evi
+# Server'dır (`sk.*` aynası `ayna.py --i18n` bayt bayt yazar; elle değişen satırı
+# `sk_i18n_ayna_guard` kırmızı yakar). Server 935f55a2 dalga-9'un kanonik ad
+# çakışmasını kapatırken "Günlük Seri"yi "Daily Streak" yaptı; "Streak" kanonik
+# kalmalı, "Daily" çevrilmeli (iOS emsali: "günlük streak"). Düzeltme Server'da:
+# `src/content/sk/i18n/tr/train.json` › `etiket.seri` (öneri "Günlük Streak").
+# İstisna YALNIZ (tablo, anahtar, değer) üçlüsü içindir; değer değişirse ya da
+# ihlal kalkarsa istisna BAYAT sayılır ve nöbet kırmızıya döner.
+AYNA_ISTISNASI = {
+    ("Localizable", "sk.train.etiket.seri", "Daily Streak"): "Server train TR — Daily çevrilmedi (Streak kanonik)",
+}
+
 ISLEV = {
     "the", "a", "an", "to", "of", "in", "on", "at", "for", "with", "from",
     "your", "you", "we", "is", "are", "was", "will", "can", "and", "or",
@@ -207,6 +220,7 @@ def main() -> int:
     # ── E3 ────────────────────────────────────────────────────────────────
     butun_swift = "\n".join(swift_metni)
     aday = 0
+    ayna_tutan = set()
     for tablo, (E, T) in tablolar.items():
         for k, e in E.items():
             t = T.get(k)
@@ -220,8 +234,17 @@ def main() -> int:
             if "." not in k and f'"{k}"' not in butun_swift:
                 continue      # ekrana çıkmayan yetim cümle-anahtar (C20)
             kalan = [w for w in kelimeler(e) if w not in muaf and len(w) > 1]
+            if kalan and (tablo, k, e) in AYNA_ISTISNASI:
+                ayna_tutan.add((tablo, k, e))
+                continue
             if kalan:
                 kirmizi.append(f"E3 · {tablo}: {k} = \"{e}\"  ← TR'de İngilizce: {' '.join(kalan)}")
+    for (tablo, k, e), gerekce in sorted(AYNA_ISTISNASI.items()):
+        if (tablo, k, e) in ayna_tutan:
+            print(f"  ⚪ E3 AYNA İSTİSNASI · {tablo}: {k} = \"{e}\" — {gerekce} (düzeltme Server'a)")
+        else:
+            kirmizi.append(f"E3 AYNA İSTİSNASI BAYAT · {tablo}: {k} artık «{e}» değil ya da ihlal "
+                           "kalktı — istisnayı sil (kendiliğinden kapanır kuralı)")
     if aday < 100:
         print(f"🔴 VAKUM: E3 yalnız {aday} TR=EN kısa etiket gördü (≥ 100) — dedektör kör")
         return 1

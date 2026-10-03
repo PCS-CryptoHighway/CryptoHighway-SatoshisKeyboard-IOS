@@ -76,9 +76,9 @@ SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b', re.
 # değişirse (Server düzeltti, ayna tazelendi) ya da ihlal kalkarsa istisna BAYAT
 # sayılır ve nöbet kırmızıya döner — silinmesi unutulamaz. Düzeltme Server'da
 # (`src/content/sk/i18n/tr/train.json` › `etiket.seri`); DURUM açık istisnalar.
-AYNA_ISTISNASI = {
-    ("sk.train.etiket.seri", "Günlük Seri"): "Server train TR (KARAR 23 bekliyor) — Streak adı",
-}
+# KAPANDI (dalga-10a, 2026-10-03): Server 935f55a2 "Daily Streak" yazdı, ayna
+# tazelendi, istisna bayatladı ve silindi. Mekanizma bir sonraki çakışma için kalır.
+AYNA_ISTISNASI = {}
 
 
 def oku(p: Path) -> dict:

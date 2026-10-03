@@ -12,6 +12,8 @@ TR ETİKET KOPYASI — mutasyon sınavı (sk-dil-tarama, 2026-09-30)
   M7 · stringsdict TR'den bir anahtar düşer                     → E1 kırmızı
   M8 · kanonik ad listesi budanır                               → VAKUM
   M9 · E3 karar satırı susturulur                               → VAKUM
+  M10 · ayna istisnasının değeri değişir (Server düzeltti)       → BAYAT kırmızı
+  M11 · aynı değer başka anahtarda istisnadan yararlanamaz       → E3 kırmızı
   KONTROL · TR'ye kanonik ad kopyası ("Keyboard") eklenir       → yeşil
 
 Yedek DİSKTE (`tools/i18n/.mutasyon-tr-etiket/`) + SHA karşılaştırması.
@@ -69,6 +71,8 @@ MUTASYONLAR = [
     ("M8 kanonik liste budandı", KANON, "KANONIK = [\n    'Streak', 'Leaderboard', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',\n",
      "KANONIK = [\n"),
     ("M9 karar satırı susturuldu", NOBET, "            if t is None or t != e:\n", "            if t is None:\n"),
+    ("M10 ayna istisnası bayat", TR, '"sk.train.etiket.seri" = "Daily Streak";',
+     '"sk.train.etiket.seri" = "Günlük Streak";'),
 ]
 
 
@@ -113,6 +117,11 @@ def main():
         degis(TR, '"chat.block.done" = "Engellendi. Onu bir daha görmeyeceksin.";\n', "")
         degis(EN, '"chat.block.done" = "Blocked. You will not see them again.";\n', "")
         olc("M6 chat.block.done iki tabloda yok")
+        geri()
+        # E3 yalnız TR=EN çiftine bakar: istisnanın değeri iki dilde başka anahtara konur
+        degis(TR, '"sk.ors.rozet.trial" = "DENEME";', '"sk.ors.rozet.trial" = "Daily Streak";')
+        degis(EN, '"sk.ors.rozet.trial" = "TRIAL";', '"sk.ors.rozet.trial" = "Daily Streak";')
+        olc("M11 istisna başka anahtarı örtmez")
         geri()
         k = ilk_dict_anahtari()
         degis(TR_DICT, f"\t<key>{k}</key>", "\t<key>mutasyon.yok</key>")

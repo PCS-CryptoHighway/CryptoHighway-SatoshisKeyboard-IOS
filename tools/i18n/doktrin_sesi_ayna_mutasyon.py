@@ -19,14 +19,18 @@ NOBET = Path(__file__).with_name("doktrin_sesi_guard.py")
 
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 MUTASYONLAR = [
-    ("M1 TR değeri değişir (Server düzeltti varsayımı)", "AYNA İSTİSNASI BAYAT", TR,
-     '"sk.train.hata.LESSON_LOCKED" = "Kilitli: koşul yukarıda yazılı.";',
-     '"sk.train.hata.LESSON_LOCKED" = "Henüz değil: koşul yukarıda yazılı.";'),
-    ("M2 EN değeri değişir", "AYNA İSTİSNASI BAYAT", EN,
-     '"sk.train.hata.LESSON_LOCKED" = "Locked: the condition is written above.";',
-     '"sk.train.hata.LESSON_LOCKED" = "Not yet: the condition is written above.";'),
+    # dalga-10a: Server düzeltti, istisna silindi → eski kilit dili geri gelirse artık örtülmez
+    ("M1 TR eski değer geri gelir (Kilitli:)", "KİLİT DİLİ", TR,
+     '"sk.train.hata.LESSON_LOCKED" = "Henüz değil: koşul yukarıda yazılı.";',
+     '"sk.train.hata.LESSON_LOCKED" = "Kilitli: koşul yukarıda yazılı.";'),
+    ("M2 EN eski değer geri gelir (Locked:)", "KİLİT DİLİ", EN,
+     '"sk.train.hata.LESSON_LOCKED" = "Not yet: the condition is written above.";',
+     '"sk.train.hata.LESSON_LOCKED" = "Locked: the condition is written above.";'),
     ("M3 aynı cümle başka anahtarda istisnadan yararlanamaz", "KİLİT DİLİ", EN,
      '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Locked: the condition is written above.";'),
+    ("M4 tutmayan istisna eklenir → bayat", "AYNA İSTİSNASI BAYAT", NOBET,
+     "D5_AYNA_ISTISNASI = {}\n",
+     "D5_AYNA_ISTISNASI = {(\"en\", \"sk.train.hata.LESSON_LOCKED\"): \"Locked: the condition is written above.\"}\n"),
 ]
 
 

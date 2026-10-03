@@ -20,10 +20,12 @@ NOBET = Path(__file__).with_name("kanonik_ad_guard.py")
 MUTASYONLAR = [
     ("M1 iOS'un kendi yeni ihlali (Leaderboard → Sıralama)", "ihlal > taban", TR,
      '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Sıralama";'),
-    ("M2 istisna değeri değişir (Server düzeltti varsayımı)", "AYNA İSTİSNASI BAYAT", TR,
-     '"sk.train.etiket.seri" = "Günlük Seri";', '"sk.train.etiket.seri" = "Günlük Seri Defteri";'),
-    ("M3 istisna kalkan ihlali örtmez (değer düzeldi)", "AYNA İSTİSNASI BAYAT", TR,
-     '"sk.train.etiket.seri" = "Günlük Seri";', '"sk.train.etiket.seri" = "Daily Streak";'),
+    # dalga-10a: Server düzeltti, istisna silindi → eski çeviri geri gelirse artık örtülmez
+    ("M2 kapanan istisnanın değeri geri gelir (Günlük Seri)", "ihlal > taban", TR,
+     '"sk.train.etiket.seri" = "Daily Streak";', '"sk.train.etiket.seri" = "Günlük Seri";'),
+    ("M3 tutmayan istisna eklenir → bayat", "AYNA İSTİSNASI BAYAT", NOBET,
+     "AYNA_ISTISNASI = {}\n",
+     "AYNA_ISTISNASI = {(\"sk.train.etiket.seri\", \"Günlük Seri\"): \"mutasyon\"}\n"),
     ("M4 aynı değer başka anahtarda istisnadan yararlanamaz", "ihlal > taban", TR,
      '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Günlük Seri";'),
 ]
