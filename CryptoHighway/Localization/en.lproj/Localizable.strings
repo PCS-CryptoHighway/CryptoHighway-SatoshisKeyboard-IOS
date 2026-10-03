@@ -3714,6 +3714,7 @@
 "errors.social.giftSelf" = "Cannot gift to yourself";
 "errors.pack.giftPackUsed" = "You have already opened your gift pack";
 "errors.pack.giftPackCosmeticOnly" = "The gift pack can only be a Cosmetic Pack";
+"errors.sk.notTransferable" = "Keyboards, Quantum Reforge Masters and cosmetics stay in your inventory: they can't be gifted, traded or sold.";
 "errors.social.giftClaimed" = "Gift already claimed";
 "errors.social.giftCodeInvalid" = "Gift code must be 16 characters";
 "errors.social.giftNotFound" = "Gift not found";

@@ -489,7 +489,7 @@ struct ItemStageView: View {
     }
     /// CreateStoreItem envanter filtresiyle birebir aynı satılabilirlik kuralı.
     private var isSellable: Bool {
-        item.availableQuantity > 0 && item.itemCode != "GOLD"
+        item.availableQuantity > 0 && item.itemCode != "GOLD" && item.aktarilabilir
     }
 
     private var actionBand: some View {
