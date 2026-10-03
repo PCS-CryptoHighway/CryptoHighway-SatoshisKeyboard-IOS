@@ -83,10 +83,36 @@ public enum SKSanalDolar {
         return g.hasPrefix("-") ? "-$" + g.dropFirst() : "$" + g
     }
 
-    /// Yüzde: `+0.30%` · `-1.20%` (prototip `pnlPct.toFixed(2)`).
+    /// Yüzde: `+0.30%` · `-1.20%` · sıfıra yuvarlanan `0.00%` İŞARETSİZ
+    /// (Server `sayi.rules.ts › yuzdeMetni`, KARAR 52 (i); TF 2009 K3: eskiden
+    /// -0,001 → `-0.00%`, 0 → `+0.00%`). TR `%` önde yazımı KARAR 52 I2 kalanı.
     public static func yuzde(_ pct: Double) -> String {
         guard pct.isFinite else { return "—" }
-        return (pct >= 0 ? "+" : "-") + String(format: "%.2f", abs(pct)) + "%"
+        let govde = String(format: "%.2f", abs(pct))
+        let isaret = yuzdeYonu(pct) == 0 ? "" : (pct < 0 ? "-" : "+")
+        return isaret + govde + "%"
+    }
+
+    // ═══ İŞARET YÖNÜ (TF 2009 K3) ════════════════════════════════════════════
+    // Renk HAM değerden okununca -0,004 $ kırmızı boyanıp "+$0.00" yazıyordu.
+    // Renk, metnin bastığı YUVARLANMIŞ değerin yönünden okunur: `isaretli`
+    // cent'e iner (sıfırda `+`), `yuzde` iki haneye (sıfırda işaretsiz).
+    // Renk geçidi `skParaYonRengi` / `skYuzdeYonRengi` (SKPiyasaParcalari).
+    // Nöbet: `sk_pnl_renk_guard`.
+
+    /// `isaretli`/`metin`in bastığı değerin yönü: cent'e yuvarlanmış tutarın
+    /// işareti (-1 · 0 · +1). Sonlu değilse 0.
+    public static func yon(_ usd: Double) -> Int {
+        guard let sent = mutlakSent(usd), sent != 0 else { return 0 }
+        return usd < 0 ? -1 : 1
+    }
+
+    /// `yuzde`nin bastığı değerin yönü: iki haneye yuvarlanmış yüzdenin işareti.
+    public static func yuzdeYonu(_ pct: Double) -> Int {
+        guard pct.isFinite else { return 0 }
+        let govde = String(format: "%.2f", abs(pct))
+        guard govde.contains(where: { "123456789".contains($0) }) else { return 0 }
+        return pct < 0 ? -1 : 1
     }
 
     /// |usd| → cent (yarım sıfırdan uzağa; Server `Math.round(Math.abs(p1x))`).
@@ -105,24 +131,10 @@ public enum SKSanalDolar {
 }
 
 extension SKSanalDolar {
-    /// PİYASA FİYATI, iki hane: `$81,100.00` (`en_US_POSIX`, `halfUp`). Para
-    /// DEĞİL, kotasyon — KARAR 52 (i) ikinci dilime kadar dilsiz (kural dosyası
-    /// "Bu dilimde DEĞİL: piyasa fiyatı"). Eski `metin(_:)`in fiyat basan
-    /// çağrıları buraya taşındı; biçimleri değişmedi.
-    public static func piyasa(_ fiyat: Double) -> String {
-        guard fiyat.isFinite else { return "—" }
-        let f = NumberFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.numberStyle = .decimal
-        f.usesGroupingSeparator = true
-        f.groupingSeparator = ","
-        f.decimalSeparator = "."
-        f.minimumFractionDigits = 2
-        f.maximumFractionDigits = 2
-        f.roundingMode = .halfUp
-        guard let s = f.string(from: NSNumber(value: abs(fiyat))) else { return "—" }
-        return (fiyat < 0 && s != "0.00" ? "-" : "") + "$" + s
-    }
+    // `piyasa(_:)` (sabit iki hane) SÖKÜLDÜ (TF 2009 K2): aynı pozisyonun
+    // likidasyonu formda `$254.26`, kartta `$169.512` yazıyordu. Piyasa
+    // fiyatının TEK biçimleyicisi `fiyat(_:)` — hane `fiyatBasamagi`
+    // (KARAR 52 (i)). Nöbet: `sk_likidasyon_kaynak_guard`.
 
     /// Prototip `priceDigits`: ≥ 1000 → 2 · ≥ 1 → 3 · ≥ 0,01 → 5 · altı 8.
     public static func fiyatBasamagi(_ fiyat: Double) -> Int {

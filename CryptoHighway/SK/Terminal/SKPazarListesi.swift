@@ -86,7 +86,7 @@ struct SKPazarKarti: View {
                             .skTekSatir()
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: d == .canli || sonGorulen ? SKSanalDolar.piyasa(tik?.price ?? .nan) : "—")
+                    Text(verbatim: d == .canli || sonGorulen ? SKSanalDolar.fiyat(tik?.price ?? .nan) : "—")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(d == .canli ? Color.rdlVeri : Color.rdlSoluk)

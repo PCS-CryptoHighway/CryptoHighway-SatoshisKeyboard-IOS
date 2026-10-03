@@ -371,7 +371,7 @@ final class SKArenaViewModel {
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.45)
             SKParcacikHavuzu.ortak.yay(.steam, nokta: nokta, sayi: 14, guc: 0.8)
         }
-        soyle(SKSanalDolar.isaretli(k.pnlNetUsd, dil: AppLocale.paraDili), renk: k.pnlNetUsd >= 0 ? .rdlVeri : .rdlZarar)
+        soyle(SKSanalDolar.isaretli(k.pnlNetUsd, dil: AppLocale.paraDili), renk: skParaYonRengi(k.pnlNetUsd))
     }
 
     /// İlk basış kurar, 2,5 s içinde ikincisi pes eder (prototip `forfeit`).

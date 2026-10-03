@@ -226,8 +226,10 @@ struct SKKotasyonListesi: View {
     var body: some View {
         let k = durum.sonKotasyon
         let d = { (v: Double?) -> String in v.map { SKSanalDolar.metin($0, dil: AppLocale.paraDili) } ?? "—" }
-        // Giriş ve likidasyon PİYASA FİYATIDIR (KARAR 52 (i) ikinci dilim): dilsiz.
-        let f = { (v: Double?) -> String in v.map(SKSanalDolar.piyasa) ?? "—" }
+        // Giriş ve likidasyon PİYASA FİYATIDIR: hane `fiyatBasamagi` (KARAR 52 (i));
+        // açık pozisyon kartıyla aynı biçimleyici (TF 2009 K2). Ayraçlar dile
+        // bağlanmadı — KARAR 52 I2 kalanı (bütün fiyatlar birlikte).
+        let f = { (v: Double?) -> String in v.map(SKSanalDolar.fiyat) ?? "—" }
         // Taslak `space-y-1` = 3; ritim alfabesinde 3 yok (kap_dili K4), en yakın harf 4.
         VStack(spacing: normalize(4)) {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"), deger: d(k?.size), bilgi: "terminal.margin")

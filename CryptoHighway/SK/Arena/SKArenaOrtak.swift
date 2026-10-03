@@ -140,7 +140,7 @@ struct SKArenaPnlCubugu: View {
                 Spacer(minLength: 0)
                 Text(verbatim: SKArenaBicim.yuzde(yuzde))
                     .rdlYazi(.buyukDeger).monospacedDigit()
-                    .foregroundStyle(p >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                    .foregroundStyle(skYuzdeYonRengi(p))
                     .skTekSatir()
             }
             GeometryReader { g in
@@ -149,7 +149,7 @@ struct SKArenaPnlCubugu: View {
                     Capsule().fill(Color.rdlCizgi.opacity(0.35))
                     Rectangle().fill(Color.rdlSoluk).frame(width: 1).offset(x: w / 2)
                     Rectangle()
-                        .fill(p >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                        .fill(skYuzdeYonRengi(p))
                         .frame(width: w * oran)
                         .offset(x: p >= 0 ? w / 2 : w / 2 - w * oran)
                         .animation(RDLMotion.honest(RDLMotion.settle), value: oran)

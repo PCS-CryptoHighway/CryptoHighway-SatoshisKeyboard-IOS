@@ -261,6 +261,25 @@ func skPiyasaRengi(_ n: Double) -> Color {
     return y > 0 ? .rdlVeri : (y < 0 ? .rdlZarar : .rdlSoluk)
 }
 
+/// İşaretli $ PnL rengi — metnin yuvarlanmış yönünden (`SKSanalDolar.yon`,
+/// TF 2009 K3): kâr yeşil, zarar kırmızı, cent'e yuvarlanınca sıfır nötr.
+func skParaYonRengi(_ usd: Double) -> Color {
+    switch SKSanalDolar.yon(usd) {
+    case 1: return .rdlVeri
+    case -1: return .rdlZarar
+    default: return .rdlSoluk
+    }
+}
+
+/// Yüzde PnL rengi — `SKSanalDolar.yuzde`nin bastığı iki haneli değerin yönünden.
+func skYuzdeYonRengi(_ pct: Double) -> Color {
+    switch SKSanalDolar.yuzdeYonu(pct) {
+    case 1: return .rdlVeri
+    case -1: return .rdlZarar
+    default: return .rdlSoluk
+    }
+}
+
 func skPiyasaOranRengi(_ oran: Double) -> Color {
     let y = SKStrikeBicim.yuvarla(oran * 100, basamak: 1)
     return y > 0 ? .rdlVeri : (y < 0 ? .rdlZarar : .rdlSoluk)

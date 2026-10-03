@@ -73,7 +73,6 @@ struct SKIslemSatirKarti: View {
     var servis = SKTerminalServisi.ortak
 
     private var long: Bool { kayit.side == "long" }
-    private var zarar: Bool { kayit.pnlNetUsd < 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
@@ -99,7 +98,7 @@ struct SKIslemSatirKarti: View {
                 Text(verbatim: SKSanalDolar.isaretli(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(kayit.pnlPct))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
-                    .foregroundStyle(zarar ? Color.rdlZarar : Color.rdlVeri)
+                    .foregroundStyle(skParaYonRengi(kayit.pnlNetUsd))
                     .skTekSatir()
             }
             // (2) entry → exit · costs · neden

@@ -112,7 +112,7 @@ struct SKArcadeTahtasi: View {
                 .foregroundStyle(r.you ? Color.rdlVurgu : Color.rdlMetin)
             Spacer(minLength: 0)
             Text(verbatim: SKStrikeBicim.isaretliDolar(r.profit, dil: AppLocale.paraDili))
-                .foregroundStyle(r.profit >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                .foregroundStyle(skParaYonRengi(r.profit))
             Text(verbatim: String(format: AppLocale.t("sk.arcade.tahta.tur", value: "%@ rounds"), "\(r.rounds)"))
                 .foregroundStyle(Color.rdlSoluk)
                 .frame(width: normalizeWidth(72), alignment: .trailing)

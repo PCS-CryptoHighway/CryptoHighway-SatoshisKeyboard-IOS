@@ -290,7 +290,7 @@ private struct SKArenaSiralama: View {
                     Spacer(minLength: 0)
                     Text(verbatim: SKArenaBicim.yuzde(k.pnlPct))
                         .rdlYazi(.satirMetni).monospacedDigit()
-                        .foregroundStyle((k.pnlPct ?? 0) >= 0 ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
+                        .foregroundStyle(k.pnlPct.map(skYuzdeYonRengi) ?? Color.rdlSoluk).skTekSatir()
                 }
                 .padding(.horizontal, normalizeWidth(4))
                 .background(parlayan.contains(k.userId) ? Color.rdlZarar.opacity(0.25)

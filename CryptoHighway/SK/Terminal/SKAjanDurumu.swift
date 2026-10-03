@@ -128,9 +128,9 @@ final class SKAjanDurumu {
         if let pct = saat.hareketPct(sembol) {
             let egilim = abs(pct) < 0.25 ? AppLocale.t("sk.ajan.egilim.yatay")
                 : pct > 0 ? AppLocale.t("sk.ajan.egilim.yukari") : AppLocale.t("sk.ajan.egilim.asagi")
-            satirlar.append(AppLocale.t("sk.ajan.okuma", sembol, SKSanalDolar.piyasa(fiyat), SKSanalDolar.yuzde(pct), egilim))
+            satirlar.append(AppLocale.t("sk.ajan.okuma", sembol, SKSanalDolar.fiyat(fiyat), SKSanalDolar.yuzde(pct), egilim))
         } else {
-            satirlar.append(AppLocale.t("sk.ajan.okumaKisa", sembol, SKSanalDolar.piyasa(fiyat)))
+            satirlar.append(AppLocale.t("sk.ajan.okumaKisa", sembol, SKSanalDolar.fiyat(fiyat)))
         }
         if SKAjan.kapsam(kademe).derin {
             satirlar.append(AppLocale.t("sk.ajan.derinHenuz"))
@@ -258,7 +258,7 @@ enum SKAjanSozMetni {
         case .pozisyonlar(let l):
             return l.map { p in
                 var s = t("sk.ajan.pozisyonSatiri", yonAdi(p.yon), p.sembol, SKKlavyeMerdiveni.kaldiracYazisi(p.kaldirac),
-                          SKSanalDolar.piyasa(p.likFiyati), String(format: "%.2f", p.likUzakligiPct))
+                          SKSanalDolar.fiyat(p.likFiyati), String(format: "%.2f", p.likUzakligiPct))
                 if p.dar { s += " " + t("sk.ajan.pozisyonDar") }
                 return s
             }.joined(separator: "\n")
