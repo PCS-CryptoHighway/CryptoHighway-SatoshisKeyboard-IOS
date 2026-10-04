@@ -336,6 +336,10 @@ struct DailyChallengeView: View {
                 // State-specific footer
                 if s.claimed {
                     claimedFooter(rewardP1x: s.rewardP1x)
+                } else if s.baglamaGerekli {
+                    // KARAR 53 (d/e): sunucu bu hesabın toplamasını reddeder →
+                    // CLAIM çizilmez; ödül duvarının tek metni + bağlama yolu.
+                    SKOdulDuvari(kaynak: "daily_challenge")
                 } else if s.hasMet {
                     claimButton(rewardP1x: s.rewardP1x)
                     // AKIŞ TUZAĞI FIX (2026-08-09) — claim hatası yalnız
@@ -350,6 +354,10 @@ struct DailyChallengeView: View {
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
+                    // KARAR 53 (d): şart emekten ÖNCE görünür.
+                    if s.rewardEligible == false {
+                        SKOdulDuvari(kaynak: "daily_challenge")
+                    }
                 }
             } else {
                 Text(AppLocale.t("daily.ch.loadingProgress"))

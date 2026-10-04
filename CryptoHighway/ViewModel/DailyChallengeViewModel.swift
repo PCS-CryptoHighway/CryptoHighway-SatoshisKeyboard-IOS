@@ -29,7 +29,8 @@ final class DailyChallengeViewModel: ObservableObject {
 
     /// PULSE kaynağı — sunucu alanlarından saf türetme: hedef karşılandı ve
     /// henüz claim edilmedi. Kural uydurma yok; iki alan da backend'in.
-    var pulseClaimable: Bool { status?.hasMet == true && status?.claimed == false }
+    // KARAR 53 (d): reddedilecek toplama nabız çağırmaz (sunucu yüklemi).
+    var pulseClaimable: Bool { status?.toplanabilir == true }
 
     /// Defter tazelemesi için tek kapı — 60 sn pencere; PulseLedger.refresh()
     /// foreground/claim/gün-dönümünde çağırır, fırtına üretmez.

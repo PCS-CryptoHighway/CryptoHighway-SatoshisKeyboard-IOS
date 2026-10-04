@@ -383,22 +383,23 @@ final class PulseLedger: ObservableObject {
         // `expiresAt` YOK, yani kendiliğinden sönmez; görünmezse kayıptır.
         if openOrdersBridge > 0 { next[.openOrders] = openOrdersBridge }
 
-        // Daily Return — bugun claim-hazir (server `claimable`).
+        // Daily Return — bugun claim-hazir VE sunucu kabul edecek (KARAR 53 d:
+        // reddedilecek toplama nabız da çağırmaz).
         if let home = DailyReturnViewModel.shared.home, home.available,
-           home.today?.claimable == true {
+           home.today?.toplanabilir == true {
             next[.dailyReturn] = 1
         }
 
         // Quest board — completed && !claimed (QuestStripView glow kosulunun
         // birebir aynisi; DTO'da ayri claimable alani yok).
-        if let quests = QuestHomeViewModel.shared.home, quests.available {
+        if let quests = QuestHomeViewModel.shared.home, quests.available, !quests.baglamaGerekli {
             let ready = (quests.quests ?? []).filter { $0.completed && !$0.claimed }.count
             if ready > 0 { next[.questBoard] = ready }
         }
 
         // Highway Pass — server `claimable` tier sayisi.
         if let season = HighwayPassViewModel.shared.home, season.available {
-            let ready = (season.tiers ?? []).filter(\.claimable).count
+            let ready = (season.tiers ?? []).filter(\.toplanabilir).count
             if ready > 0 { next[.seasonTiers] = ready }
         }
 
