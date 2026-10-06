@@ -118,7 +118,14 @@ struct TerminalValueCard: View {
                 // dövülmüş künye mührüne çekildi (hairline kapsül + tracking).
                 // dil-rol K9: kota Gold/ITEM iken tutar SANAL $ değildir —
                 // künye ödeme biriminin adını taşır (Gold ödemeli teklif "GOLD").
-                Text(kotaDolar ? AppLocale.t("sim.badge") : quoteUnit.buyukHarf(.kod))
+                // Yumuşak parada Apple 3.1.5(a) ibaresi aynen (`simulated_kapsam`).
+                Group {
+                    if kotaDolar {
+                        Text(AppLocale.t("sim.badge"))
+                    } else {
+                        Text(quoteUnit.buyukHarf(.kod))
+                    }
+                }
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(2)
                     .foregroundStyle(Color.rdlSolukIkincil)

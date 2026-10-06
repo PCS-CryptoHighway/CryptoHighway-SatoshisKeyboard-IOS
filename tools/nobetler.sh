@@ -392,7 +392,8 @@ fi
 # 2026-10-03 · sk-tf2009-k1 (TF 2009 K1–K3): 394 + sk_kok_durum_guard (boş kök gerçek uca sorar) + sk_likidasyon_kaynak_guard (likidasyon tek kaynak/biçim) + sk_pnl_renk_guard (renk = yuvarlanmış işaret) = 397.
 # 2026-10-03 · sk-acilis-perf (açılış takılması Ö1): 394 + acilis_perf_guard (grafik WKWebView'i takılma turunda değil) = 395.
 # 2026-10-03 · sk-tf2009-birlesim (K1–K3 + açılış Ö1): 397 + acilis_perf_guard = 398.
-NOBET_TABANI=398
+# 2026-10-06 · sk-dil-rol (TF 2009 K5…K12): 398 + dil_rol_guard (eski EN literal yok · girdi ayracı tek kapı · seri tek biçim · görünen ad · oran dürüst) = 399.
+NOBET_TABANI=399
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

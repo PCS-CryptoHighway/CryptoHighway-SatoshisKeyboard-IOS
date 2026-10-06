@@ -40,8 +40,8 @@ struct StrikeBicimProbe {
         esit(SKStrikeBicim.dolar(5000, dil: .tr), "$5.000,00", "dolar TR 5000 → $5.000,00")
         esit(SKStrikeBicim.dolar(-0.005, dil: .tr), "-$0,01", "dolar TR −0,005 → -$0,01")
         // ── işaretli dolar (KARAR 52: sıfırda +) ─────────────────────────
-        esit(SKStrikeBicim.isaretliDolar(-0.004, dil: .en), "+$0.00", "işaretli −0,004 → +$0.00 (eksi doğmaz)")
-        esit(SKStrikeBicim.isaretliDolar(0.004, dil: .en), "+$0.00", "işaretli +0,004 → +$0.00 (sıfırda +)")
+        esit(SKStrikeBicim.isaretliDolar(-0.004, dil: .en), "$0.00", "işaretli −0,004 → $0.00 (eksi doğmaz; dil-rol K3: sıfır işaretsiz)")
+        esit(SKStrikeBicim.isaretliDolar(0.004, dil: .en), "$0.00", "işaretli +0,004 → $0.00 (dil-rol K3: sıfırda işaret yok)")
         esit(SKStrikeBicim.isaretliDolar(0.005, dil: .en), "+$0.01", "işaretli 0,005 → +$0.01")
         esit(SKStrikeBicim.isaretliDolar(-0.005, dil: .en), "-$0.01", "işaretli −0,005 → -$0.01")
         esit(SKStrikeBicim.isaretliDolar(0.03, dil: .en), "+$0.03", "işaretli 0,03 → +$0.03")
