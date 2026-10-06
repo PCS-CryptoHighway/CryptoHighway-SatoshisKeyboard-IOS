@@ -154,7 +154,9 @@ private struct SKStrikeCanliKart: View {
                     .foregroundStyle(canli ? skPnlRengi(c?.pnlNet) : Color.rdlSoluk)
                     .contentTransition(.numericText())
                 HStack(spacing: normalize(6)) {
-                    if canli, let p = c?.pnlPct {
+                    if canli, let ham = c?.pnlPct {
+                        // Tutarın yuvarlanmış değerine bağlı (dil-rol K3): "$0.00" altında "-0.12%" basılmaz.
+                        let p = SKSanalDolar.pnlYuzdesi(ham, tutar: c?.pnlNet ?? 0)
                         Text(verbatim: SKStrikeBicim.yuzde(p)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPnlRengi(p))
                     } else {
                         Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi")).rdlYazi(.rozet).skTekSatir().foregroundStyle(Color.rdlSoluk)
@@ -272,7 +274,7 @@ struct SKUyanisStrikeSonucKarti: View {
                 .foregroundStyle(Color.rdlSoluk)
 
             if sonuc.sonuclandi, let net = sonuc.pnlNet, let pct = sonuc.pnlPct {
-                Text(verbatim: SKStrikeBicim.isaretliDolar(net, dil: AppLocale.paraDili) + " (" + SKStrikeBicim.yuzde(pct) + ")")
+                Text(verbatim: SKStrikeBicim.isaretliDolar(net, dil: AppLocale.paraDili) + " (" + SKStrikeBicim.yuzde(SKSanalDolar.pnlYuzdesi(pct, tutar: net)) + ")")
                     .rdlYazi(.sonucDegeri)
                     .monospacedDigit()
                     .skTekSatir()

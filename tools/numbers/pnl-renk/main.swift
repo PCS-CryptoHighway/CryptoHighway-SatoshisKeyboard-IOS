@@ -20,11 +20,18 @@ cikti["sabit"] = [
     "yuzde(0.12)": SKSanalDolar.yuzde(0.12),
     "yuzdeYonu(-0.004)": SKSanalDolar.yuzdeYonu(-0.004),
     "yuzdeYonu(-0.006)": SKSanalDolar.yuzdeYonu(-0.006),
+    // R4 · PnL çifti (dil-rol, TF 2009 K3 kalıntısı)
+    "pnl(-0.004,tr)": SKSanalDolar.pnl(-0.004, dil: .tr),
+    "pnl(0.004,en)": SKSanalDolar.pnl(0.004, dil: .en),
+    "pnl(0.75,en)": SKSanalDolar.pnl(0.75, dil: .en),
+    "pnl(-0.75,tr)": SKSanalDolar.pnl(-0.75, dil: .tr),
+    "yuzde(pnlYuzdesi(-0.12,-0.004))": SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(-0.12, tutar: -0.004)),
+    "yuzde(pnlYuzdesi(-0.12,-0.01))": SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(-0.12, tutar: -0.01)),
 ] as [String: Any]
 
 // Tarama: metnin işareti ile yönün aynı şeyi söylediği her değerde ölçülür.
 var g = SystemRandomNumberGenerator()
-var paraUyusmaz = 0, yuzdeUyusmaz = 0, sayi = 0
+var paraUyusmaz = 0, yuzdeUyusmaz = 0, ciftUyusmaz = 0, sayi = 0
 var ornek: [String] = []
 for i in 0..<40_000 {
     let olcek = [0.01, 0.1, 1, 100, 10_000][i % 5]
@@ -35,6 +42,13 @@ for i in 0..<40_000 {
     let sifirMetin = !m.contains(where: { "123456789".contains($0) })
     let paraBeklenen = sifirMetin ? 0 : (m.hasPrefix("-") ? -1 : 1)
     if paraBeklenen != y { paraUyusmaz += 1; if ornek.count < 5 { ornek.append("para \(v) → \(m) yon \(y)") } }
+    // R4: PnL tutarı sıfırda işaretsiz, işaret = yon; yanındaki yüzde tutar sıfırsa sıfır.
+    let pm = SKSanalDolar.pnl(v, dil: .tr)
+    let pmBeklenen = pm.hasPrefix("-") ? -1 : (pm.hasPrefix("+") ? 1 : 0)
+    let cy = SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(v * 37, tutar: v))
+    if pmBeklenen != y || (y == 0 && cy != "0.00%") {
+        ciftUyusmaz += 1; if ornek.count < 5 { ornek.append("cift \(v) → \(pm) \(cy) yon \(y)") }
+    }
     let p = SKSanalDolar.yuzde(v)
     let py = SKSanalDolar.yuzdeYonu(v)
     let yuzdeBeklenen = p.hasPrefix("-") ? -1 : (p.hasPrefix("+") ? 1 : 0)
@@ -43,6 +57,6 @@ for i in 0..<40_000 {
         yuzdeUyusmaz += 1; if ornek.count < 5 { ornek.append("yuzde \(v) → \(p) yon \(py)") }
     }
 }
-cikti["tarama"] = ["sayi": sayi, "paraUyusmaz": paraUyusmaz, "yuzdeUyusmaz": yuzdeUyusmaz, "ornek": ornek] as [String: Any]
+cikti["tarama"] = ["sayi": sayi, "paraUyusmaz": paraUyusmaz, "yuzdeUyusmaz": yuzdeUyusmaz, "ciftUyusmaz": ciftUyusmaz, "ornek": ornek] as [String: Any]
 let d = try! JSONSerialization.data(withJSONObject: cikti, options: [.sortedKeys])
 print(String(data: d, encoding: .utf8)!)

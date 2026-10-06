@@ -115,6 +115,25 @@ public enum SKSanalDolar {
         return pct < 0 ? -1 : 1
     }
 
+    // ═══ PnL ÇİFTİ (TF 2009 K3 kalıntısı, dil-rol dilimi) ════════════════════
+    // Kart -0,004 $'ı gri "+$0,00" yazıp altına kırmızı "-0.12%" basıyordu:
+    // tutar, işaret ve yüzde üç ayrı değerden okunuyordu. PnL rolünde üçü de
+    // TUTARIN cent'e yuvarlanmış değerinden: sıfırın işareti yok (yüzde
+    // kuralı gibi), tutar $0.00 ise yanındaki yüzde de 0. `isaretli` kural
+    // dosyasının vektörü olarak kalır (sıfırda `+`); PnL yüzeyleri `pnl` okur.
+    // Nöbet: `sk_pnl_renk_guard` R4.
+
+    /// PnL tutarı: `+$0.75` · `-$0,75` · cent'e sıfır yuvarlanan `$0.00` İŞARETSİZ.
+    public static func pnl(_ usd: Double, dil: SKParaDili) -> String {
+        yon(usd) == 0 ? metin(usd, dil: dil) : isaretli(usd, dil: dil)
+    }
+
+    /// PnL tutarının yanındaki yüzde: tutar cent'e sıfır yuvarlanıyorsa 0
+    /// (aynı kartta "$0.00" ile "-0.12%" birlikte basılmaz).
+    public static func pnlYuzdesi(_ pct: Double, tutar usd: Double) -> Double {
+        yon(usd) == 0 ? 0 : pct
+    }
+
     /// |usd| → cent (yarım sıfırdan uzağa; Server `Math.round(Math.abs(p1x))`).
     private static func mutlakSent(_ usd: Double) -> Int64? {
         guard usd.isFinite else { return nil }

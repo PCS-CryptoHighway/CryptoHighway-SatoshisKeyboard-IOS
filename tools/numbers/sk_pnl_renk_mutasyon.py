@@ -18,6 +18,8 @@ KART = SK / "Terminal/SKPozisyonPaneli.swift"
 DOLAR = SK / "Cekirdek/SKSanalDolar.swift"
 PARCALAR = SK / "Bilesen/SKPiyasaParcalari.swift"
 TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
+GECMIS = SK / "Terminal/SKIslemGecmisi.swift"
+STRIKE = SK / "Uyanis/SKUyanisStrikeSahnesi.swift"
 NOBET = Path(__file__).with_name("sk_pnl_renk_guard.py")
 
 MUTASYONLAR = [
@@ -35,6 +37,22 @@ MUTASYONLAR = [
      "    switch SKSanalDolar.yon(usd) {", "    switch usd < 0 ? -1 : 1 {"),
     ("M7 yüzde renk geçidi ham", "R3", PARCALAR,
      "    switch SKSanalDolar.yuzdeYonu(pct) {", "    switch pct < 0 ? -1 : (pct > 0 ? 1 : 0) {"),
+    # R4 · PnL çifti (dil-rol, TF 2009 K3 kalıntısı)
+    ("M8 kart tutarı sıfırda + basan isaretli'ye döner", "R4a", KART,
+     "m.map { SKSanalDolar.pnl($0.pnlNet, dil: AppLocale.paraDili) }",
+     "m.map { SKSanalDolar.isaretli($0.pnlNet, dil: AppLocale.paraDili) }"),
+    ("M9 kart yüzdesi tutardan kopar", "R4b", KART,
+     'Text(verbatim: m.map { SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi($0.pnlPct, tutar: $0.pnlNet)) } ?? "")',
+     'Text(verbatim: m.map { SKSanalDolar.yuzde($0.pnlPct) } ?? "")'),
+    ("M10 geçmiş satırı aynı satırda ham yüzde", "R4b", GECMIS,
+     "SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd))",
+     "SKSanalDolar.yuzde(kayit.pnlPct)"),
+    ("M11 Strike sonucu ham yüzde", "R4b", STRIKE,
+     "SKStrikeBicim.yuzde(SKSanalDolar.pnlYuzdesi(pct, tutar: net))", "SKStrikeBicim.yuzde(pct)"),
+    ("M12 pnl sıfırda + basar", "R4c", DOLAR,
+     "yon(usd) == 0 ? metin(usd, dil: dil) : isaretli(usd, dil: dil)", "isaretli(usd, dil: dil)"),
+    ("M13 pnlYuzdesi tutarı okumaz", "R4a", DOLAR,
+     "yon(usd) == 0 ? 0 : pct", "pct"),
 ]
 
 

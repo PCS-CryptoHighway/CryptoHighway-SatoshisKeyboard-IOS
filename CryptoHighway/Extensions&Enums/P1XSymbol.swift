@@ -115,9 +115,9 @@ enum P1XSymbol {
         return dolar(v, dil: dil)
     }
 
-    /// İşaretli: `+$0.75` · `-$0,75` · sıfırda `+`.
+    /// İşaretli: `+$0.75` · `-$0,75` · sıfırda işaretsiz (`SKSanalDolar.pnl`).
     static func isaretliDolar(_ p1x: Double, dil: SKParaDili) -> String {
-        SKSanalDolar.isaretli(p1x / p1xDolar, dil: dil)
+        SKSanalDolar.pnl(p1x / p1xDolar, dil: dil)
     }
 
     static func isaretliDolar(_ p1x: String?, dil: SKParaDili) -> String {

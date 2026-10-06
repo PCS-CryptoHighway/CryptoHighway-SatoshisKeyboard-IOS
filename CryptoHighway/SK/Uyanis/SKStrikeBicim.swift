@@ -38,11 +38,12 @@ enum SKStrikeBicim {
         SKSanalDolar.metin(n, dil: dil)
     }
 
-    /// İşaretli sanal $ (KARAR 52): `+$0.75` · `-$0,75` · sıfırda `+$0.00`
-    /// (kural dosyası "sıfırda +"; prototip `fmtSignedUsd` işaretsizdi).
-    /// RENK yine `yuvarla(n, basamak: 2)` ile sıfırda nötr kalır.
+    /// İşaretli sanal $ (KARAR 52): `+$0.75` · `-$0,75` · cent'e sıfır
+    /// yuvarlanan `$0.00` İŞARETSİZ — PnL rolü `SKSanalDolar.pnl` (dil-rol
+    /// dilimi, TF 2009 K3 kalıntısı; önce sıfırda `+` basıyordu). RENK yine
+    /// `yuvarla(n, basamak: 2)` ile sıfırda nötr kalır.
     static func isaretliDolar(_ n: Double, dil: SKParaDili) -> String {
-        SKSanalDolar.isaretli(n, dil: dil)
+        SKSanalDolar.pnl(n, dil: dil)
     }
 
     /// `fmtPct(n, 2)`.

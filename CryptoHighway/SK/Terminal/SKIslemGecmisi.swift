@@ -95,7 +95,7 @@ struct SKIslemSatirKarti: View {
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
                     .skTekSatir()
                 Spacer(minLength: normalize(8))
-                Text(verbatim: SKSanalDolar.isaretli(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(kayit.pnlPct))
+                Text(verbatim: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(skParaYonRengi(kayit.pnlNetUsd))

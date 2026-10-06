@@ -236,7 +236,7 @@ private struct SKLsaSonucKarti: View {
                             SKBilgiDugmesi(kimlik: "lfa.grade")
                         }
                         let pnl = r.equityEndP1x / 100 - seans.stakeP1x / 100
-                        Text(verbatim: SKSanalDolar.isaretli(pnl, dil: AppLocale.paraDili) + " (" + SKSanalDolar.yuzde(r.pnlPct) + ")")
+                        Text(verbatim: SKSanalDolar.pnl(pnl, dil: AppLocale.paraDili) + " (" + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(r.pnlPct, tutar: pnl)) + ")")
                             .rdlYazi(.buyukDeger).monospacedDigit()
                             .foregroundStyle(skParaYonRengi(pnl))
                             .skTekSatir()
@@ -347,7 +347,7 @@ private struct SKLsaSeansKarti: View {
             }
             HStack(alignment: .top, spacing: normalizeWidth(8)) {
                 sutun(SKLsaMetin.t("lsa.session"), bilgi: nil,
-                      deger: seansPnl.map { SKSanalDolar.isaretli($0, dil: AppLocale.paraDili) } ?? "—",
+                      deger: seansPnl.map { SKSanalDolar.pnl($0, dil: AppLocale.paraDili) } ?? "—",
                       renk: seansPnl.map(skParaYonRengi) ?? .rdlSoluk,
                       alt: ozSermaye.map { SKSanalDolar.metin($0, dil: AppLocale.paraDili) } ?? "—")
                 sutun(SKLsaMetin.t("lsa.combo"), bilgi: "lfa.focus",
@@ -460,7 +460,7 @@ private struct SKLsaSeansKarti: View {
         if let p = vm.pozisyon {
             let taraf = AppLocale.t(p.side == "long" ? "sk.terminal.long" : "sk.terminal.short")
             return SKLsaMetin.f("lsa.position", taraf, SKSanalDolar.metin(p.sizeUsd, dil: AppLocale.paraDili), SKSanalDolar.fiyat(p.entryPrice),
-                                m.map { SKSanalDolar.isaretli($0.pnlNet, dil: AppLocale.paraDili) } ?? "—",
+                                m.map { SKSanalDolar.pnl($0.pnlNet, dil: AppLocale.paraDili) } ?? "—",
                                 SKSanalDolar.fiyat(p.liqPrice))
         }
         // Seansa donmuş kaldıraç sunucudan (`OdakSeansi.leverage`); eski sunucu → Fun (Standard +0).
@@ -564,7 +564,7 @@ private struct SKLsaDefter: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(verbatim: sol(l)).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     Spacer(minLength: 0)
-                    Text(verbatim: SKSanalDolar.isaretli(l.pnlNet, dil: AppLocale.paraDili) + (l.puan > 0 ? " · +" + SKLsaMetin.tam(l.puan) : ""))
+                    Text(verbatim: SKSanalDolar.pnl(l.pnlNet, dil: AppLocale.paraDili) + (l.puan > 0 ? " · +" + SKLsaMetin.tam(l.puan) : ""))
                         .rdlYazi(.satirMetni).monospacedDigit()
                         .foregroundStyle(skParaYonRengi(l.pnlNet))
                         .skTekSatir()
