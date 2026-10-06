@@ -16,9 +16,10 @@ ailesi). Bu nöbet MUTLAKTIR: hukuki metin dışında SIFIR.
        tanımlayıcı sayılmaz); tek başına "SIM" rozeti de yok.
   M2 · KATALOG — `.strings` / `.stringsdict` DEĞER tarafında aile yok
        (en + tr, bütün tablolar).
-  M3 · İSTİSNA YALNIZ HUKUKİ METİN — `HUKUKI` dosyaları (Terms · Privacy ·
-       ilk açılış disclaimer'ı, Server `disclaimer.config.ts` aynası). Yeni
-       cümle Reader onayıyla; o dosyalar da yoksa VAKUM.
+  M3 · İSTİSNA YALNIZ HUKUKİ METİN — `HUKUKI` dosyaları (Terms · Privacy).
+       Yeni cümle Reader onayıyla; o dosyalar yoksa VAKUM. İlk açılış
+       disclaimer'ı istisna DEĞİL: Server `sk-canli-dil` metnine eşitlendi
+       (`disclaimer_ayna_guard` bayt aynası).
 VAKUM: Swift < 500 ya da katalog yoksa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/i18n/canli_dil_mutlak_mutasyon.py`.
 """
@@ -34,7 +35,6 @@ LOC = UYG / "Localization"
 HUKUKI = {
     "NewComponents/Sheets/TermsOfUseSheet.swift": "kullanım şartları (hukuki, Reader)",
     "NewComponents/Sheets/PrivacyPolicySheet.swift": "gizlilik politikası (hukuki, Reader)",
-    "ViewModel/DisclaimerViewModel.swift": "ilk açılış uyarısı — hukuki + Server aynası (`disclaimer_ayna_guard`)",
 }
 # "replay" tek başına başka anlam taşır (rehberi yeniden oynat · sunucu koşuyu
 # doğrulamak için yeniden oynatır); yasak olan "replayed" veri/fiyat sözüdür.
