@@ -67,7 +67,7 @@ struct ShowcaseManagement: View {
                         Image(systemName: "star.fill")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlAltinMetin)
-                        Text("SHOWCASE")
+                        Text(AppLocale.t("profile.header.showcase"))
                             .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.bolum)
                     }
@@ -128,7 +128,7 @@ struct ShowcaseManagement: View {
                             NotificationCenter.default.post(
                                 name: .realizePop,
                                 object: RealizePayload(
-                                    heroText: "SHOWCASE SET",
+                                    heroText: AppLocale.t("showcase.set.hero"),
                                     subtitle: AppLocale.t("showcase.theFaceYouShow"),
                                     magnitude: .subtle,
                                     tone: .gain,

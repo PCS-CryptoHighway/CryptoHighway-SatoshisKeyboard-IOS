@@ -133,9 +133,8 @@ final class DailyChallengeViewModel: ObservableObject {
                             P1XSymbol.dolar(Double(result.rewardP1x), dil: AppLocale.paraDili)),
                         categoryColor: isFirstEverClaim ? Color.brandPurpleHex : Color.brandGoldHex,
                         icon: isFirstEverClaim ? "flame.fill" : "calendar.badge.clock",
-                        headerLabel: isFirstEverClaim
-                            ? "◇  FIRST DAILY CLAIM  ◇"
-                            : "◇  DAILY OPERATION COMPLETE  ◇",
+                        headerLabel: AppLocale.t(isFirstEverClaim
+                            ? "daily.cer.header.first" : "daily.cer.header"),
                     )
                     NotificationCenter.default.post(
                         name: .achievementUnlocked,

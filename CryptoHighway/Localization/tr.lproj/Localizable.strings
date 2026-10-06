@@ -153,7 +153,7 @@
 
 //Notifications View
 "All" = "Tümü";
-"MarketPlace" = "MarketPlace";
+"MarketPlace" = "Pazar";
 "Trade" = "Trade";
 "Social" = "Sosyal";
 "System" = "Sistem";
@@ -1649,7 +1649,7 @@
 "settings.notif.dailyReturn" = "Günlük Dönüş";
 /* W8 — alıntı, gönderilen GERÇEK push başlığıdır (scheduler bugün EN gönderiyor;
    dürüstlük: ayar ekranı gerçeği söyler, süslemez) + kayıt teyidi */
-"settings.notif.dailyReturn.sub" = "Sıfırlamada — \"Your Daily Return is ready\"";
+"settings.notif.dailyReturn.sub" = "Sıfırlamada — \"Günlük Dönüşün hazır\"";
 "settings.notif.saved" = "KAYDEDİLDİ";
 /* .denied köprüsü — hatırlatma kurulamayınca ömürde-bir dürüst yol tarifi */
 "notif.denied.title" = "Hatırlatmalar sana ulaşamıyor";
@@ -4636,7 +4636,7 @@
 "pnl.analysis.total" = "Toplam PnL";
 "pro.zone.action" = "Aksiyon";
 "settings.notif.topic.marketing" = "Pazarlama";
-"settings.notif.topic.marketplace" = "MarketPlace";
+"settings.notif.topic.marketplace" = "Pazar";
 "settings.notif.topic.social" = "Sosyal";
 "settings.notif.topic.system" = "Sistem";
 "settings.notif.topic.trade" = "Trade";
@@ -4821,3 +4821,32 @@
 "sk.train.hata.ROUND_CLOSED" = "Bu tur zaten kapandı.";
 "sk.train.hata.CAMPAIGN_CLOSED" = "Bu sefer zaten bitti.";
 "sk.train.hata.INVALID_DECISION" = "Bu seçim bu tur için geçerli değil.";
+
+/* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
+   havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
+   STORMBORN · UNBROKEN) ve Laser Focus Again özel addır, iki dilde aynı.
+   "board" burada görev panosu (KARAR 59 n: canlı panel = pano). */
+"ach.cer.header" = "◇  BAŞARIM AÇILDI  ◇";
+"ach.tagline.chain" = "Zincir sürüyor.";
+"ach.tagline.attempt" = "Bir deneme daha. Her zaman.";
+"ach.tagline.tryAgain" = "Yeniden dene — şimdi bile.";
+"ach.tagline.milestone" = "Her kilometre taşı zincirin bir sonraki halkası.";
+"ach.tagline.accumulate" = "Biriktir. Devam et.";
+"ach.tagline.lfa" = "Laser Focus Again.";
+"daily.cer.header.first" = "◇  İLK GÜNLÜK ÖDÜL ALINDI  ◇";
+"daily.cer.header" = "◇  GÜNLÜK OPERASYON TAMAM  ◇";
+"quest.cer.header.worn" = "◇  %@ — GÜNLÜK OPERASYON  ◇";
+"quest.cer.header" = "◇  GÜNLÜK OPERASYON TAMAM  ◇";
+"quest.cer.voice.bushido" = "Her operasyon sakin ve eksiksiz. Sükûnet hızdır.";
+"quest.cer.voice.tempest" = "Panoyu fırtına gibi temizledin. Fırtına ol.";
+"quest.cer.voice.tetsu" = "Her görevde kırılmadın. Yalnız güçleniyor.";
+"quest.cer.voice.none" = "Bütün günlük operasyonlar tamam. Zincir tutuyor.";
+"orders.win.header" = "◇  %@ YÜKSELİYOR  ◇";
+
+/* dil-rol (2026-10-06, TF 2009 K5) — Keyboard profili satırları ve başlıkları
+   (TR'de anahtar yoktu, İngilizce düşüyordu). Çekmece adı `sk.cekmece.showcase` VİTRİN ile aynı söz. */
+"profile.item.showcase" = "Vitrin";
+"profile.item.statistics" = "İstatistikler";
+"profile.header.showcase" = "VİTRİN";
+"profile.header.statistics" = "İSTATİSTİKLER";
+"showcase.set.hero" = "VİTRİN KURULDU";

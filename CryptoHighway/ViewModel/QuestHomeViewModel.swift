@@ -150,13 +150,13 @@ final class QuestHomeViewModel: ObservableObject {
                 // yoktu: kopya tespiti kanona bağlı ve kanon eksikti. Üçü `Color.swift`e
                 // alınınca nöbet AYNI GÜN 15 kopya saydı.
                 // Renkler DEĞİŞMEDİ; yalnız kaynak tekilleşti.
-                return (KimlikRenkleri.bushido, "Every operation still and complete. Stillness is speed.", "◇  STILL HAND — DAILY OPS  ◇")
+                return (KimlikRenkleri.bushido, AppLocale.t("quest.cer.voice.bushido"), String(format: AppLocale.t("quest.cer.header.worn"), "STILL HAND"))
             case .tempest:
-                return (KimlikRenkleri.tempest, "You cleared the board like a storm. Be the storm.", "◇  STORMBORN — DAILY OPS  ◇")
+                return (KimlikRenkleri.tempest, AppLocale.t("quest.cer.voice.tempest"), String(format: AppLocale.t("quest.cer.header.worn"), "STORMBORN"))
             case .tetsu:
-                return (KimlikRenkleri.tetsu, "Unbroken through every task. It only gets stronger.", "◇  UNBROKEN — DAILY OPS  ◇")
+                return (KimlikRenkleri.tetsu, AppLocale.t("quest.cer.voice.tetsu"), String(format: AppLocale.t("quest.cer.header.worn"), "UNBROKEN"))
             case .none:
-                return (KimlikRenkleri.tempest, "Every daily operation complete. The chain holds.", "◇  DAILY OPS CLEARED  ◇")
+                return (KimlikRenkleri.tempest, AppLocale.t("quest.cer.voice.none"), AppLocale.t("quest.cer.header"))
             }
         }()
 

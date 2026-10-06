@@ -4997,3 +4997,31 @@
 "sk.train.hata.ROUND_CLOSED" = "This round is already closed.";
 "sk.train.hata.CAMPAIGN_CLOSED" = "This campaign has already ended.";
 "sk.train.hata.INVALID_DECISION" = "That choice is not valid for this round.";
+
+/* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
+   havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
+   STORMBORN · UNBROKEN) ve Laser Focus Again özel addır, iki dilde aynı. */
+"ach.cer.header" = "◇  ACHIEVEMENT UNLOCKED  ◇";
+"ach.tagline.chain" = "The chain continues.";
+"ach.tagline.attempt" = "One more attempt. Always.";
+"ach.tagline.tryAgain" = "Try again — even now.";
+"ach.tagline.milestone" = "Every milestone is the next chain link.";
+"ach.tagline.accumulate" = "Accumulate. Continue.";
+"ach.tagline.lfa" = "Laser Focus Again.";
+"daily.cer.header.first" = "◇  FIRST DAILY CLAIM  ◇";
+"daily.cer.header" = "◇  DAILY OPERATION COMPLETE  ◇";
+"quest.cer.header.worn" = "◇  %@ — DAILY OPS  ◇";
+"quest.cer.header" = "◇  DAILY OPS CLEARED  ◇";
+"quest.cer.voice.bushido" = "Every operation still and complete. Stillness is speed.";
+"quest.cer.voice.tempest" = "You cleared the board like a storm. Be the storm.";
+"quest.cer.voice.tetsu" = "Unbroken through every task. It only gets stronger.";
+"quest.cer.voice.none" = "Every daily operation complete. The chain holds.";
+"orders.win.header" = "◇  THE %@ RISE  ◇";
+
+/* dil-rol (2026-10-06, TF 2009 K5) — Keyboard profili satırları ve başlıkları
+   (TR'de anahtar yoktu, İngilizce düşüyordu). Çekmece adı `sk.cekmece.showcase` ile aynı söz. */
+"profile.item.showcase" = "Showcase";
+"profile.item.statistics" = "Statistics";
+"profile.header.showcase" = "SHOWCASE";
+"profile.header.statistics" = "STATISTICS";
+"showcase.set.hero" = "SHOWCASE SET";

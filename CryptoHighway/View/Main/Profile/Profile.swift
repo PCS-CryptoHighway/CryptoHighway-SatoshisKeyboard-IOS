@@ -259,7 +259,7 @@ extension Profile {
             //MARK: Showcase
             ProfileItem(
                 itemImageName: "star",
-                itemTitle: "Showcase",
+                itemTitle: AppLocale.t("profile.item.showcase"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.showcaseExpanded,
@@ -273,7 +273,7 @@ extension Profile {
             //MARK: Statistics
             ProfileItem(
                 itemImageName: "ChartBar",
-                itemTitle: "Statistics",
+                itemTitle: AppLocale.t("profile.item.statistics"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.statisticsExpanded,
