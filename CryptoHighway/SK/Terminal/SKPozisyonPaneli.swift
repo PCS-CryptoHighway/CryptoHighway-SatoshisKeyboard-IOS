@@ -411,6 +411,28 @@ struct SKKapanisKarnesi: View {
     private var likidasyon: Bool { kayit.reason == "liquidation" }
     private var long: Bool { kayit.side == "long" }
 
+    // ── Kapanış karnesinin son satırı (K11) ───────────────────────────────
+
+    private var siradaSatiri: some View {
+        SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.karne.sirada",
+                                         value: "Next: the record below keeps this trade, signed."))
+    }
+
+    private var karneDugmesi: some View {
+        Button {
+            hapticFeedback(style: .light)
+            servis.karneDus()
+        } label: {
+            Text(AppLocale.t("sk.terminal.karne.indir", value: "Down to the record ›"))
+                .rdlYazi(.dugme)
+                .foregroundStyle(Color.rdlVurgu)
+                .skTekSatir()
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
             HStack(alignment: .top, spacing: normalize(8)) {
@@ -457,22 +479,18 @@ struct SKKapanisKarnesi: View {
                                  deger: SKIslemDogrulama.kisaKod(kayit) ?? AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"),
                                  bilgi: "terminal.history")
             }
-            HStack(spacing: normalize(6)) {
-                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.karne.sirada",
-                                                 value: "Next: the record below keeps this trade, signed."))
-                Spacer(minLength: 0)
-                Button {
-                    hapticFeedback(style: .light)
-                    servis.karneDus()
-                } label: {
-                    Text(AppLocale.t("sk.terminal.karne.indir", value: "Down to the record ›"))
-                        .rdlYazi(.dugme)
-                        .foregroundStyle(Color.rdlVurgu)
-                        .skTekSatir()
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+            // dil-rol K11: EN cümle düğmenin yanına sığmıyor, "…" ile kesiliyordu.
+            // Sığarsa tek satır (TR); sığmazsa cümle tam genişlikte, düğme altında.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: normalize(6)) {
+                    siradaSatiri.fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                    karneDugmesi
                 }
-                .buttonStyle(.plain)
+                VStack(alignment: .trailing, spacing: normalize(2)) {
+                    siradaSatiri.frame(maxWidth: .infinity, alignment: .leading)
+                    karneDugmesi
+                }
             }
         }
         .padding(RDLOlcu.yogunKartIcBosluk)
