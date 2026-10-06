@@ -120,7 +120,7 @@
 "uyanis.arcade.kazaniyor" = "Şu an kazanıyorsun";
 "uyanis.arcade.kaybediyor" = "Şu an kaybediyorsun";
 "uyanis.arcade.duz" = "Kilitle aynı seviyede";
-"uyanis.arcade.seri" = "Gün %@ · Günlük Seri başladı";
+"uyanis.arcade.seri" = "Gün %@ · Daily Streak başladı";
 "uyanis.arcade.gun" = "Gün %@";
 "uyanis.arcade.ikramiye" = "JACKPOT";
 "uyanis.arcade.iade" = "Kilitle aynı seviye: miktar geri döndü.";

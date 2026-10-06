@@ -15,6 +15,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+TR_UY = KOK / "CryptoHighway/Localization/tr.lproj/SKUyanis.strings"
 NOBET = Path(__file__).with_name("kanonik_ad_guard.py")
 
 MUTASYONLAR = [
@@ -28,6 +29,9 @@ MUTASYONLAR = [
      "AYNA_ISTISNASI = {(\"sk.train.etiket.seri\", \"Günlük Seri\"): \"mutasyon\"}\n"),
     ("M4 aynı değer başka anahtarda istisnadan yararlanamaz", "ihlal > taban", TR,
      '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Günlük Seri";'),
+    # KARAR 60 (d) · dil-rol: kapsam SKUyanis.strings'e genişledi
+    ("M5 uyanış Daily Streak yine Günlük Seri", "ihlal > taban", TR_UY,
+     '"uyanis.arcade.seri" = "Gün %@ · Daily Streak başladı";', '"uyanis.arcade.seri" = "Gün %@ · Günlük Seri başladı";'),
 ]
 
 

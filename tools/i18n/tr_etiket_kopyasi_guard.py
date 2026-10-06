@@ -125,9 +125,18 @@ ISTISNA = {
 # `src/content/sk/i18n/tr/train.json` › `etiket.seri` (öneri "Günlük Streak").
 # İstisna YALNIZ (tablo, anahtar, değer) üçlüsü içindir; değer değişirse ya da
 # ihlal kalkarsa istisna BAYAT sayılır ve nöbet kırmızıya döner.
-AYNA_ISTISNASI = {
-    ("Localizable", "sk.train.etiket.seri", "Daily Streak"): "Server train TR — Daily çevrilmedi (Streak kanonik)",
-}
+#
+# KAPANDI (dil-rol, 2026-10-06): KARAR 60 (`DERSLER.md`) Daily Streak'i iki
+# dilde İngilizce KANONİK AD yaptı (kısa STREAK; EN = TR, K4) — satır ihlal
+# değil, kural. Muafiyet artık değere bağlı ifade: `KANONIK_IFADE`. Mekanizma
+# (boş sözlük) bir sonraki gerçek ayna çakışması için kalır.
+AYNA_ISTISNASI: dict = {}
+
+# E3 — KANONİK İFADELER: iki sözcüklü kanonik ad, sözcükleri ayrı ayrı muaf
+# DEĞİL ("Daily Bonus" yine kırmızı); yalnız ifadenin tamamı düşer.
+KANONIK_IFADE = (
+    "daily streak",   # KARAR 60 — Daily Streak rolünün kanonik adı, EN = TR
+)
 
 ISLEV = {
     "the", "a", "an", "to", "of", "in", "on", "at", "for", "with", "from",
@@ -154,6 +163,8 @@ def nesir_mi(v: str) -> bool:
 
 def kelimeler(v: str) -> list:
     v = re.sub(r"%(?:\d+\$)?(?:ld|lu|[@dfsiu%])", " ", v)   # biçim belirteci kelime değil
+    for ifade in KANONIK_IFADE:
+        v = re.sub(re.escape(ifade), " ", v, flags=re.I)
     v = v.replace("&", " and ")
     return [w.lower() for w in re.findall(r"[A-Za-zÀ-ž'’·]+", v)]
 

@@ -598,7 +598,7 @@
 "Show up tomorrow to keep it alive" = "Yarın da gel, canlı tut";
 "Size" = "Boyut";
 "Solo" = "Solo";
-"Start your daily streak to unlock rewards." = "Ödüllerin kilidini açmak için günlük streak'ini başlat.";
+"Start your daily streak to unlock rewards." = "Ödüllerin kilidini açmak için Daily Streak'ini başlat.";
 "Stop Loss" = "Stop Loss";
 "Subscription" = "Abonelik";
 "Subscription activated successfully!" = "Abonelik başarıyla aktif edildi!";
@@ -2034,7 +2034,7 @@
 "lfa.tut.mech.odds.t" = "Drop Şansını Besler";
 "lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük combo, iyi drop şansı — 60. günde her vuruş ×60.";
 "lfa.tut.mech.multi.t" = "Combo'yu Çarpar";
-"lfa.tut.mech.multi.d" = "Omegatsu vuruş kazancı × streak gün sayısı. 60 günlük streak'te ×60.";
+"lfa.tut.mech.multi.d" = "Omegatsu vuruş kazancı × Streak gün sayısı. 60 günlük Streak'te ×60.";
 "lfa.tut.mech.rank.t" = "Leaderboard'da Tırmandırır";
 "lfa.tut.mech.rank.d" = "Biyolojik skor sıralanır. 35 APS üstünü anti-cheat işaretler — o zincirler sıralanmaz.";
 "lfa.tut.rates.title" = "Drop Oranları";
@@ -4695,7 +4695,7 @@
 "lfa.equipment.cryptoTitle" = "KRİPTO EKİPMAN";
 "lfa.equipment.empty" = "Eşya mevcut değil";
 "omegatsu.result.chainComplete" = "ZİNCİR TAMAMLANDI";
-"omegatsu.result.dailyStreakBonus" = "günlük streak bonusu";
+"omegatsu.result.dailyStreakBonus" = "Daily Streak bonusu";
 "omegatsu.result.lfaAgain" = "LASER FOCUS AGAIN";
 "omegatsu.result.tryAgain" = "TEKRAR DENE";
 "harvest.title" = "Karları Topla";
@@ -4757,7 +4757,7 @@
 "orderHub.week.vanguard" = "VANGUARD · BU HAFTA";
 "coin.desc.less" = "Daha Az Göster";
 "coin.desc.more" = "Devamını Oku";
-"streak.hero.sub.days" = "günlük streak";
+"streak.hero.sub.days" = "günlük Streak";
 "streak.hero.sub.start" = "zincir burada başlıyor";
 "streak.cta.continue" = "STREAK'İ DEVAM ETTİR — OYNA";
 "streak.cta.begin" = "ZİNCİRİ BAŞLAT — OYNA";

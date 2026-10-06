@@ -48,6 +48,12 @@ KOK = Path(__file__).resolve().parents[2]
 EN = KOK / 'CryptoHighway/Localization/en.lproj/Localizable.strings'
 TR = KOK / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
 TABAN = Path(__file__).resolve().parent / 'kanonik_ad_taban.txt'
+# KARAR 60 (d) — kapsam `SKUyanis.strings`e genişler (uyanış "Günlük Seri" nöbetin
+# bakmadığı tablodaydı). Anahtarlar `uyanis.*` önekli; Localizable ile çakışmaz.
+EK_TABLOLAR = [
+    (KOK / 'CryptoHighway/Localization/en.lproj/SKUyanis.strings',
+     KOK / 'CryptoHighway/Localization/tr.lproj/SKUyanis.strings'),
+]
 
 # F3.1'in [K] listesi — ÇEVRİLMEZ kanonik adlar.
 # ⚠ Buraya ad eklemek bir SÖZLÜK kararıdır (`glossary_naming`), kod kararı değil.
@@ -88,6 +94,9 @@ def oku(p: Path) -> dict:
 
 def ihlaller():
     en, tr = oku(EN), oku(TR)
+    for e_yol, t_yol in EK_TABLOLAR:
+        en.update(oku(e_yol))
+        tr.update(oku(t_yol))
     out = []
     for anahtar, e in en.items():
         t = tr.get(anahtar)
@@ -110,7 +119,7 @@ def ayna_ayir(tr: dict, ihl: list):
 
 
 def main() -> int:
-    for p in (EN, TR):
+    for p in (EN, TR, *[y for ikili in EK_TABLOLAR for y in ikili]):
         if not p.is_file():
             print(f'🔴 ÖLÇÜLEMEDİ: {p.name} YOK')
             return 1
