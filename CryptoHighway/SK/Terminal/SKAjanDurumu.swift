@@ -85,12 +85,12 @@ final class SKAjanDurumu {
         switch c.eylem {
         case .onDoldur(let sembol, let yon, let marj):
             if let sembol { d.sembol = sembol }
-            if let marj, marj > 0 { d.marjMetni = Self.sayiMetni(marj) }
+            if let marj, marj > 0 { d.marjMetni = SKTerminalDurumu.girdiMetni(marj, dil: AppLocale.paraDili) }
             d.onerilenYon = yon
         case .tetikler(let tp, let sl, let trail):
-            if let tp { d.tpMetni = Self.sayiMetni(tp) }
-            if let sl { d.slMetni = Self.sayiMetni(sl) }
-            if let trail { d.trailMetni = Self.sayiMetni(trail) }
+            if let tp { d.tpMetni = SKTerminalDurumu.girdiMetni(tp, dil: AppLocale.paraDili) }
+            if let sl { d.slMetni = SKTerminalDurumu.girdiMetni(sl, dil: AppLocale.paraDili) }
+            if let trail { d.trailMetni = SKTerminalDurumu.girdiMetni(trail, dil: AppLocale.paraDili) }
         case .kapat:
             d.kapatKur()
         case .mod(let hedef):

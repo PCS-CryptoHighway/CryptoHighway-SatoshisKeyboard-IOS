@@ -134,7 +134,7 @@ struct SKEmirPaneli: View {
                     SKYuzdeCipi(etiket: oran == 1 ? AppLocale.t("sk.terminal.max", value: "MAX")
                                                  : "\(Int(oran * 100))%") {
                         guard let b = bakiyeUsd else { return }
-                        durum.marjMetni = String(format: "%.2f", (b * oran * 100).rounded(.down) / 100)
+                        durum.marjMetni = SKTerminalDurumu.girdiMetni((b * oran * 100).rounded(.down) / 100, hane: 2, dil: AppLocale.paraDili)
                     }
                 }
             }

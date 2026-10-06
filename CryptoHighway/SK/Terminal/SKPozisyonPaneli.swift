@@ -155,7 +155,7 @@ struct SKPozisyonKarti: View {
     }
 
     private static func sayiMetni(_ d: Double) -> String {
-        d == d.rounded() ? String(Int(d)) : String(d)
+        SKTerminalDurumu.girdiMetni(d, dil: AppLocale.paraDili)
     }
 
     @ViewBuilder
