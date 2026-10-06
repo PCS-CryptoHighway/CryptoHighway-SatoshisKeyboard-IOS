@@ -5025,3 +5025,6 @@
 "profile.header.showcase" = "SHOWCASE";
 "profile.header.statistics" = "STATISTICS";
 "showcase.set.hero" = "SHOWCASE SET";
+
+/* dil-rol (2026-10-06, TF 2009 K9) — Item Terminal oran satırı: son fiyat yoksa 0 uydurulmaz. */
+"terminal.price.none" = "No price yet";

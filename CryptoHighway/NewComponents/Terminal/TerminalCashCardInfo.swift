@@ -46,7 +46,7 @@ struct TerminalCashCardInfo: View {
         pair?.baseItemName ?? "-"
     }
 
-    /// "1 X = Y · sim" satırının kota tarafı (dalga-8, h.34): yumuşak para
+    /// "1 X = Y" satırının kota tarafı (dalga-8, h.34): yumuşak para
     /// SANAL $ (÷100, "$12.34"); ITEM kotası adet + adı. Eski hâl P1X sayısını
     /// "P1X" etiketiyle basıyordu (ondan önce "USD").
     private func kotaTutari(_ ham: String) -> String {
@@ -55,6 +55,17 @@ struct TerminalCashCardInfo: View {
             return P1XSymbol.dolar(ham, dil: AppLocale.paraDili)
         }
         return "\(formattedPrice(ham)) \(pair.quoteItemName ?? pair.quoteAsset)"
+    }
+
+    /// Oran satırı (dil-rol K9): sunucunun son fiyatı > 0 ise "1 X = Y";
+    /// fiyat yoksa ya da 0 ise UYDURULMAZ — "henüz fiyat yok" (eski hâl
+    /// "= 0 Gold" basıyordu). Sondaki "· sim" eki KARAR 24 gereği kalktı
+    /// (prototip sözcüğü üründe kalmaz; sanallık `sim.badge` künyesinde).
+    private var oranMetni: String {
+        guard let v = Double(lastPriceText), v.isFinite, v > 0 else {
+            return AppLocale.t("terminal.price.none")
+        }
+        return "1 \(baseName) = \(kotaTutari(lastPriceText))"
     }
 
     // MARK: - View Pieces
@@ -160,9 +171,7 @@ struct TerminalCashCardInfo: View {
                             .font(.inter(12, weight: .regular))
                             .foregroundStyle(.white.opacity(0.3))
                     } else {
-                        Text(
-                            "1 \(baseName) = \(kotaTutari(lastPriceText)) · sim"
-                        )
+                        Text(oranMetni)
                         .font(.inter(12, weight: .regular))
                         .foregroundStyle(
                             Color.rdlSoluk

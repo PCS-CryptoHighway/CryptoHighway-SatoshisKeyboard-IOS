@@ -116,7 +116,9 @@ struct TerminalValueCard: View {
                 // Apple 3.1.5(a) — simüle değer işareti.
                 // Apple 3.1.5(a) etiketi — metin BİREBİR korunur; duruşu
                 // dövülmüş künye mührüne çekildi (hairline kapsül + tracking).
-                Text(AppLocale.t("sim.badge"))
+                // dil-rol K9: kota Gold/ITEM iken tutar SANAL $ değildir —
+                // künye ödeme biriminin adını taşır (Gold ödemeli teklif "GOLD").
+                Text(kotaDolar ? AppLocale.t("sim.badge") : quoteUnit.buyukHarf(.kod))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(2)
                     .foregroundStyle(Color.rdlSolukIkincil)
