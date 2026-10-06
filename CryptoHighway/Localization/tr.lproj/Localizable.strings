@@ -3756,7 +3756,7 @@
 "sk.pil.eth" = "ETH";
 "sk.pil.fun" = "FUN";
 "sk.pil.legend" = "LEGEND";
-"sk.pil.lessons" = "LESSONS";
+"sk.pil.lessons" = "DERSLER";
 "sk.pil.ranked" = "RANKED";
 "sk.pil.signals" = "SIGNALS";
 "sk.pil.sol" = "SOL";
@@ -3783,7 +3783,7 @@
 "sk.cip.laser" = "LASER";
 "sk.cip.leaderboards" = "LEADERBOARDS";
 "sk.cip.legend" = "LEGEND";
-"sk.cip.lessons" = "LESSONS";
+"sk.cip.lessons" = "DERSLER";
 "sk.cip.lfa" = "LFA";
 "sk.cip.lfa.equipment" = "LFA TEÇHİZATI";
 "sk.cip.lfa.laser" = "LFA LASER";
@@ -3797,7 +3797,7 @@
 "sk.cip.notifications" = "BİLDİRİMLER";
 "sk.cip.orders" = "ORDERS";
 "sk.cip.packs" = "PAKETLER";
-"sk.cip.paths" = "YOLLAR";
+"sk.cip.paths" = "PATİKALAR";
 "sk.cip.practice" = "PRATİK";
 "sk.cip.pro" = "PRO";
 "sk.cip.progress" = "İLERLEME";
@@ -3849,7 +3849,7 @@
 "sk.cekmece.laser" = "LASER";
 "sk.cekmece.leaderboards" = "LEADERBOARDS";
 "sk.cekmece.legend" = "LEGEND";
-"sk.cekmece.lessons" = "LESSONS";
+"sk.cekmece.lessons" = "DERSLER";
 "sk.cekmece.lfa" = "LFA";
 "sk.cekmece.lfa.equipment" = "LFA TEÇHİZATI";
 "sk.cekmece.lfa.laser" = "LFA LASER";
@@ -3872,7 +3872,7 @@
 "sk.cekmece.orders" = "ORDERS";
 "sk.cekmece.packs" = "PAKETLER";
 "sk.cekmece.password" = "ŞİFRE";
-"sk.cekmece.paths" = "YOLLAR";
+"sk.cekmece.paths" = "PATİKALAR";
 "sk.cekmece.pnl" = "PNL";
 "sk.cekmece.practice" = "PRATİK";
 "sk.cekmece.privacy" = "GİZLİLİK";
@@ -3931,7 +3931,7 @@
 "sk.bolum.terminal.fun" = "FUN · FUN";
 "sk.bolum.terminal.ranked" = "FUN · RANKED";
 "sk.bolum.train.dojo" = "TRAIN · DŌJŌ";
-"sk.bolum.train.lessons" = "TRAIN · LESSONS";
+"sk.bolum.train.lessons" = "TRAIN · DERSLER";
 
 /* M3 · I4-K — boş kökün tek satır durumu (SKM3KokIskeleti) */
 "sk.m3.durum.offline" = "ÇEVRİMDIŞI · BAĞLI DEĞİL";
@@ -4167,7 +4167,7 @@
 "sk.ajan.pozisyonYok" = "Açık pozisyon yok. Serinim, bekliyorum.";
 "sk.ajan.pozisyonSatiri" = "%@ %@ %@ · likidasyon %@, %%%@ uzakta";
 "sk.ajan.pozisyonDar" = "Dar: \"close\" de, tuşu kurayım.";
-"sk.ajan.gorevler" = "Görevlerin ve Günlük Operasyonlar seri merkezinde.";
+"sk.ajan.gorevler" = "Görevlerin ve Günlük Operasyonlar Streak merkezinde.";
 "sk.ajan.deneme" = "Deneme bir süreliğine üst bir klavye ödünç verir; saati cüzdan sayfasında.";
 "sk.ajan.bakiyeYok" = "Giriş yap, senin için sayayım.";
 "sk.ajan.bakiye" = "%@ sanal · %@ gold · %@ H2O.";
@@ -4191,7 +4191,7 @@
 "sk.ajan.rota.council" = "Konsey";
 "sk.ajan.rota.vote" = "Oylama";
 "sk.ajan.rota.hall" = "Şampiyonlar Salonu";
-"sk.ajan.rota.streak" = "Seri ve görevler";
+"sk.ajan.rota.streak" = "Streak ve görevler";
 "sk.ajan.rota.invite" = "Davetler ve hediyeler";
 "sk.ajan.rota.wallet" = "Cüzdanın";
 "sk.ajan.rota.profile" = "Profilin";
