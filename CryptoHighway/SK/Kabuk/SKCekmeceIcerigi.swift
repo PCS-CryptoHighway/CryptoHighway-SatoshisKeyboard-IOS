@@ -61,6 +61,21 @@ enum SKCekmeceIcerigi {
         .init(ad: "SK INVENTORY",    hedef: .yol(.inventory)),
     ]
 
+    /// MORE · SK satırlarının sahip dünyası: M0 taslağı `MORE_SK`yi sol
+    /// (Terminal) bölümün altında, FUN · RANKED raylarıyla birlikte çizer
+    /// (`ch-sk-m0.html` › `rows('left',MORE_SK)`).
+    static let skFazlasiDunyasi: SKDunya = .terminal
+
+    /// Çekmece satırının SAHİBİ dünya — TEK EŞLEME (dil-rol K8): dünya
+    /// bölümünün satırı kendi dünyası + pil tarafı; MORE · SK satırı
+    /// `skFazlasiDunyasi`. CH bölümleri (`bolumler`) sahipsizdir: itilen ekran
+    /// bulunduğun yığında kalır (orkestra KARARI 09-28). Nöbet: `dil_rol_guard` G2.
+    static func sahip(_ satir: SKCekmeceSatiri) -> (dunya: SKDunya, pil: String?)? {
+        if let d = satir.dunya { return (d, satir.pil) }
+        if skFazlasi.contains(where: { $0.ad == satir.ad }) { return (skFazlasiDunyasi, nil) }
+        return nil
+    }
+
     /// Bugün var olan ve HİÇBİR RAYDA olmayan CH yüzeyleri. Sıra bir
     /// hiyerarşidir: önce oyuncunun kendisi, sonra sosyal, sonra defterler,
     /// sonra para, en sonda sistem.

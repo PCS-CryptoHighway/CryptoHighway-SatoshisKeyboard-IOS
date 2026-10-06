@@ -154,6 +154,8 @@ struct SKKokKabuk: View {
             guard let d else { return }
             secim.wrappedValue = d
             durum.dunyaIstegiAlindi()
+            // dil-rol K8: çekmece satırı kendi dünyasında açılır — sekme şimdi değişti.
+            durum.bekleyenAcilisiKos()
         }
         // #45 · #46 — fiyat sürücüsü ve ambiyans görünen dünyayı izler.
         .onChange(of: dunya) { _, _ in dunyaYanEtkileri() }

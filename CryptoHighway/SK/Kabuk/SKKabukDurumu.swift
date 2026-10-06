@@ -234,11 +234,53 @@ final class SKKabukDurumu: ObservableObject {
     /// Zaten o dünyadaysak istek GİTMEZ: istenen kökün kendisiydi, dünyanın
     /// tuşuna basış (tepeye/yenile) değil.
     func dunyaKokuneGit(_ dunya: SKDunya, pil: String?, router: MainFlowRouter) {
+        bekleyenAcilis = nil
         if let pil, dunya != .pro { sec(dunya, pil) }
         cipSec(dunya, nil)
         router.skYiginiBosalt(dunya.yigin)
         if router.activeTab != dunya.yigin { dunyaIste(dunya) }
     }
+
+    /// Çekmece satırı KENDİ dünyasının rayında açılır (dil-rol K8 · TF 2009:
+    /// Keyboard·Workshop › PACKS, Signal › ALERTS, MORE · SK › BOARDS · INVITE
+    /// & GIFT · TRANSPARENCY o anki dünyanın yığınına itiliyordu). Sahip dünya
+    /// `SKCekmeceIcerigi.sahip`ten (tek eşleme). Önce o dünyanın köküne (pil
+    /// seçilir, açık çip düşer, yığın boşalır); sonra çip o rayda içeride
+    /// açılıyorsa DÜNYA İÇİNDE seçilir (`SKRaySatiri.cipGit` ile aynı yol),
+    /// değilse ekran O DÜNYANIN yığınına itilir. Dünya başkaysa açılış, kabuk
+    /// isteği aldıktan sonra (`SKKokKabuk` → `bekleyenAcilisiKos`) koşar:
+    /// itme ancak sekme değiştikten sonra doğru yığına düşer.
+    func raydaAc(_ yol: SKYol, dunya: SKDunya, pil: String?, router: MainFlowRouter) {
+        if let pil, dunya != .pro { sec(dunya, pil) }
+        let cip = SKRayKoku.cip(yol, dunya: dunya, pilDegeri: pilDegeri(dunya, proCoin: router.proSelectedCoin))
+        let ac: () -> Void = { [weak self] in
+            if let cip {
+                self?.cipSec(dunya, cip.ad)
+                SKRayKoku.secildi(yol, router: router)
+            } else {
+                yol.yurut(router)
+            }
+        }
+        cipSec(dunya, nil)
+        router.skYiginiBosalt(dunya.yigin)
+        if router.activeTab != dunya.yigin {
+            bekleyenAcilis = ac
+            dunyaIste(dunya)
+        } else {
+            bekleyenAcilis = nil
+            ac()
+        }
+    }
+
+    /// Dünya isteği alındı — bekleyen çekmece açılışı (varsa) şimdi koşar.
+    func bekleyenAcilisiKos() {
+        let ac = bekleyenAcilis
+        bekleyenAcilis = nil
+        ac?()
+    }
+
+    /// Yayınlanmaz: görünümü değil, bir sonraki dünya değişimini bekler.
+    private var bekleyenAcilis: (() -> Void)?
 
     /// 🔴 ANAHTARLAR İNŞA EDİLMEZ, YAZILIR.
     ///

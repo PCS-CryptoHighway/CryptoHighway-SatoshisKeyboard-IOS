@@ -409,7 +409,11 @@ private struct SKCekmeceGovdesi: View, Equatable {
             let pil = satir.pil
             kapat({ durum.dunyaKokuneGit(dunya, pil: pil, router: router) })
         case .yol(let yol):
-            kapat({ yol.yurut(router) })
+            if let sahip = SKCekmeceIcerigi.sahip(satir) {
+                kapat({ durum.raydaAc(yol, dunya: sahip.dunya, pil: sahip.pil, router: router) })
+            } else {
+                kapat({ yol.yurut(router) })
+            }
         case .henuzYok:
             break
         }
