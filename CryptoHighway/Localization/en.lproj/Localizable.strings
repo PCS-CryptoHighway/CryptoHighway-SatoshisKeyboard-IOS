@@ -1576,7 +1576,7 @@
 "purchase.founder.genesisOnly" = "GENESIS ONLY";
 "pro.sim.fromLiveData" = "LIVE MARKET DATA";
 "sim.badge" = "VIRTUAL $";
-"pro.hud.upnlSim" = "uPNL · sim";
+"pro.hud.upnlSim" = "uPNL · virtual $";
 "pro.closeAll.heldTitle" = "THE LEDGER HELD";
 "pro.closeAll.heldBody" = "Nothing was closed. Your positions stand — try again.";
 "pro.coinSelect.title" = "Select Coin";
@@ -1685,7 +1685,7 @@
 "activity.header.getGold" = "GET GOLD";
 "activity.hero.loadout" = "YOUR LOADOUT";
 "activity.hero.chronicle" = "THE CHRONICLE";
-"terminal.price.lastKnown" = "LAST KNOWN";
+"terminal.price.lastKnown" = "LAST TRADE";
 "identity.rail.title" = "THE DŌJŌ — IDENTITY LINES";
 "identity.rail.explore" = "EXPLORE →";
 "nav.offline.reconnecting" = "OFFLINE • RECONNECTING — PLAY HOLDS";
@@ -3208,7 +3208,7 @@
 "account.email.verification.resend" = "SEND IT AGAIN";
 "account.email.verification.sent" = "Link sent. Open it from your inbox, then come back here — this screen checks again.";
 "onboarding.s4.locked.a11y" = "Not yet — earn this path";
-"market.price.stale.a11y" = "Old price — no trades in the last 24 hours";
+"market.price.stale.a11y" = "Last trade over 24 hours ago";
 
 /* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
 "guest.link.tryAnother" = "USE ANOTHER E-MAIL";

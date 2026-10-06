@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""CANLI DİL — MUTLAK (dil-rol dilimi, 2026-10-06).
+
+═══ NEDEN DOĞDU ══════════════════════════════════════════════════════════════
+Reader 2026-10-06: *"Live Data - Virtual $ yazacaktı, bayat fiyat ne dostum
+simülasyondan daha iğrenç bir kelime · canlı ve gerçek dünyada olduklarını
+hissetmeleri gerekiyor."* Plan §0.3 "Canlı dil" + KARAR 52: oyuncuya görünen
+metinde simulated / simülasyon / simüle / demo / stale / bayat / replayed
+kalmaz; ne olduğu söylenir (Live Data · Virtual $ · IN-GAME · OFFLINE).
+`tools/numbers/canli_dil_guard.py` bir MANDALDI (taban 10, yalnız simulated
+ailesi). Bu nöbet MUTLAKTIR: hukuki metin dışında SIFIR.
+
+═══ YASALAR ══════════════════════════════════════════════════════════════════
+  M1 · SWIFT — yorum dışı "…" literalinde aile yok (katalog anahtarı ve
+       tanımlayıcı sayılmaz); tek başına "SIM" rozeti de yok.
+  M2 · KATALOG — `.strings` / `.stringsdict` DEĞER tarafında aile yok
+       (en + tr, bütün tablolar).
+  M3 · İSTİSNA YALNIZ HUKUKİ METİN — `HUKUKI` dosyaları (Terms · Privacy ·
+       ilk açılış disclaimer'ı, Server `disclaimer.config.ts` aynası). Yeni
+       cümle Reader onayıyla; o dosyalar da yoksa VAKUM.
+VAKUM: Swift < 500 ya da katalog yoksa YEŞİL DEMEZ (2).
+Mutasyon: `python3 tools/i18n/canli_dil_mutlak_mutasyon.py`.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+UYG = KOK / "CryptoHighway"
+LOC = UYG / "Localization"
+HUKUKI = {
+    "NewComponents/Sheets/TermsOfUseSheet.swift": "kullanım şartları (hukuki, Reader)",
+    "NewComponents/Sheets/PrivacyPolicySheet.swift": "gizlilik politikası (hukuki, Reader)",
+    "ViewModel/DisclaimerViewModel.swift": "ilk açılış uyarısı — hukuki + Server aynası (`disclaimer_ayna_guard`)",
+}
+# "replay" tek başına başka anlam taşır (rehberi yeniden oynat · sunucu koşuyu
+# doğrulamak için yeniden oynatır); yasak olan "replayed" veri/fiyat sözüdür.
+AILE = re.compile(r"simulat|simülas|simüle|\bstale\b|bayat|\breplayed\b|tekrar oynatılmış|\bdemo\b", re.I)
+TEK_SIM = re.compile(r"^\s*SIM\s*$")
+ANAHTAR = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
+LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
+STRINGS_DEGER = re.compile(r'^\s*"(?:[^"\\]|\\.)*"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
+DICT_DEGER = re.compile(r"<string>([^<]*)</string>")
+
+
+def yorumsuz(t: str) -> str:
+    t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), t, flags=re.S)
+    out = []
+    for s in t.splitlines():
+        son = s.rfind('"')
+        y = s.find("//", son + 1 if son >= 0 else 0)
+        if s.lstrip().startswith("//"):
+            y = s.find("//")
+        out.append(s[:y] if y >= 0 else s)
+    return "\n".join(out)
+
+
+def main() -> int:
+    swiftler = sorted(UYG.rglob("*.swift"))
+    kataloglar = sorted(LOC.glob("*.lproj/*.strings")) + sorted(LOC.glob("*.lproj/*.stringsdict"))
+    if len(swiftler) < 500 or len(kataloglar) < 10:
+        print(f"🔴 VAKUM: Swift {len(swiftler)} · katalog {len(kataloglar)}")
+        return 2
+    for h in HUKUKI:
+        if not (UYG / h).is_file():
+            print(f"🔴 VAKUM: hukuki istisna dosyası {h} yok — istisna listesi bayat")
+            return 2
+    kirmizi: list[str] = []
+    istisna = 0
+    for p in swiftler:
+        goreli = str(p.relative_to(UYG))
+        for no, s in enumerate(yorumsuz(p.read_text(encoding="utf-8", errors="replace")).splitlines(), 1):
+            for m in LITERAL.finditer(s):
+                v = m.group(1)
+                if ANAHTAR.match(v):
+                    continue
+                if AILE.search(v) or TEK_SIM.match(v):
+                    if goreli in HUKUKI:
+                        istisna += 1
+                        continue
+                    kirmizi.append(f"M1 SWIFT: {goreli}:{no} «{v[:70]}»")
+    for p in kataloglar:
+        s = p.read_text(encoding="utf-8")
+        rx = DICT_DEGER if p.suffix == ".stringsdict" else STRINGS_DEGER
+        for m in rx.finditer(s):
+            if AILE.search(m.group(1)) or TEK_SIM.match(m.group(1)):
+                kirmizi.append(f"M2 KATALOG: {p.relative_to(UYG)}:{s[:m.start()].count(chr(10)) + 1} "
+                               f"«{m.group(1)[:70]}»")
+    if kirmizi:
+        for k in kirmizi:
+            print(f"🔴 {k}")
+        print("   Plan §0.3: Live Data · Virtual $ / Canlı veri · Sanal $ · IN-GAME · OFFLINE — ne olduğunu söyle.")
+        return 1
+    print(f"✅ CANLI DİL MUTLAK: {len(swiftler)} Swift + {len(kataloglar)} katalogda simulated/simüle/stale/"
+          f"bayat/replay/demo/SIM 0 · hukuki istisna {istisna} satır ({len(HUKUKI)} dosya, Reader)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

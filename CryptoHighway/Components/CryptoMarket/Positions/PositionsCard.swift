@@ -122,7 +122,7 @@ struct PositionsCard: View {
                     )
 
                 // Apple 3.1.5(a) — simüle pozisyon işareti.
-                Text("SIM")
+                Text(AppLocale.t("sk.rozet.oyunIci"))  // canlı dil: veri kaynağı rozeti IN-GAME (plan §0.3)
                     .font(.inter(normalize(9), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(2))

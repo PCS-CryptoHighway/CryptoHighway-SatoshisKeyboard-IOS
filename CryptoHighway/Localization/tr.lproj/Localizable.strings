@@ -1525,7 +1525,7 @@
 "purchase.founder.genesisOnly" = "YALNIZ GENESIS";
 "pro.sim.fromLiveData" = "CANLI PİYASA VERİSİ";
 "sim.badge" = "SANAL $";
-"pro.hud.upnlSim" = "uPNL · sim";
+"pro.hud.upnlSim" = "uPNL · sanal $";
 "pro.closeAll.heldTitle" = "DEFTER SARSILMADI";
 "pro.closeAll.heldBody" = "Hiçbir şey kapanmadı. Pozisyonların duruyor — tekrar dene.";
 "pro.coinSelect.title" = "Coin Seç";
@@ -1640,7 +1640,7 @@
 "activity.header.getGold" = "GOLD AL";
 "activity.hero.loadout" = "TEÇHİZATIN";
 "activity.hero.chronicle" = "THE CHRONICLE";
-"terminal.price.lastKnown" = "SON BİLİNEN";
+"terminal.price.lastKnown" = "SON İŞLEM";
 "identity.rail.title" = "DŌJŌ — KİMLİK HATLARI";
 "identity.rail.explore" = "KEŞFET →";
 "nav.offline.reconnecting" = "ÇEVRİMDIŞI • BAĞLANIYOR — OYUN SÜRÜYOR";
@@ -3125,7 +3125,7 @@
 "account.email.verification.resend" = "TEKRAR GÖNDER";
 "account.email.verification.sent" = "Bağlantı gönderildi. Gelen kutundan aç, sonra buraya dön — bu ekran yeniden bakar.";
 "onboarding.s4.locked.a11y" = "Henüz değil — bu yolu kazan";
-"market.price.stale.a11y" = "Eski fiyat — son 24 saatte işlem yok";
+"market.price.stale.a11y" = "Son işlem 24 saatten eski";
 
 /* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
 "guest.link.tryAnother" = "BAŞKA E-POSTA KULLAN";
