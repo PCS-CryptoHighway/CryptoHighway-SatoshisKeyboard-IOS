@@ -114,7 +114,7 @@ extension Settings {
                     .padding(.top, normalizeHeight(20))
                 }
             
-                UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.name ?? "—", username: authVM.user?.username ?? "—")
+                UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.gorunenAd ?? "—", username: authVM.user?.username ?? "—")
                 .padding(.top, normalizeHeight(16))
 
                 // ═══ MODE — Classic ↔ Satoshi's Keyboard (M1-B4) ═════════
