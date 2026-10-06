@@ -46,6 +46,14 @@ kapı kuruldu.
        var; satır `PulseMark` çizer, çekmece açılınca defteri tazeler.
   C9 · KAPI SATIRI (I4-K2) — bayrağı kapalı satır basılmaz ve "CLOSED" der;
        çekmece açılınca kapı kaynakları tazelenir.
+  C10 · KENDİ RAYI (dil-rol K8, 2026-10-06 · TF 2009: Workshop › PACKS, Signal
+       › ALERTS, MORE · SK › BOARDS/INVITE & GIFT/TRANSPARENCY o anki dünyanın
+       yığınına itiliyordu) — `.yol` satırı sahibi varsa `raydaAc` ile açılır,
+       sahipsizse (CH bölümleri) itilir; TEK EŞLEME `SKCekmeceIcerigi.sahip`
+       (dünya satırı → kendi dünyası + pil · MORE · SK → `.terminal`, M0
+       `rows('left',MORE_SK)`); TEK KURAL `raydaAc`: rayda içeride açılan çip
+       dünya içinde seçilir, değilse O dünyanın yığınına itilir; dünya
+       değişirken açılış bekler ve kabuk isteği aldıktan sonra koşar.
 
 ═══ VAKUM ════════════════════════════════════════════════════════════════════
 Yorumlar sökülür (`sk_kabuk_sozlesme_guard.kodu_ayikla`, kendi sınavıyla).
@@ -151,8 +159,9 @@ def kabuk2_yasalari(ayikla, dunya: str, cekmece: str, hata: list[str]) -> int:
     kok_dali = git.split("case.kok:", 1)[1].split("case.", 1)[0] if "case.kok:" in git else ""
     if "kapat({durum.dunyaKokuneGit(dunya,pil:pil,router:router)})" not in kok_dali:
         hata.append("C7 · `.kok` satırı dünyasının köküne GİTMİYOR ya da çekmeceyi kapatmıyor (ölü satır)")
-    if "case.yol(letyol):kapat({yol.yurut(router)})" not in git:
-        hata.append("C7 · `.yol` satırı ekranı itmiyor")
+    if ("case.yol(letyol):ifletsahip=SKCekmeceIcerigi.sahip(satir){kapat({durum.raydaAc(yol,"
+            "dunya:sahip.dunya,pil:sahip.pil,router:router)})}else{kapat({yol.yurut(router)})}") not in git:
+        hata.append("C7 · `.yol` satırı ekranı itmiyor (C10: sahibi varsa `raydaAc`, yoksa `yurut`)")
     if "hapticFeedback(style:.light)git(satir)" not in cw:
         hata.append("C7 · satır düğmesi `git(satir)` çağırmıyor")
     dk = _bl(kd, "funcdunyaKokuneGit(_dunya:SKDunya,pil:String?,router:MainFlowRouter){") or ""
@@ -186,6 +195,31 @@ def kabuk2_yasalari(ayikla, dunya: str, cekmece: str, hata: list[str]) -> int:
                       ("kapilar.tazele()", "açılışta kapı kaynaklarını tazelemiyor")):
         if parca not in cw:
             hata.append(f"C9 · çekmece {ne} (`{parca}` yok)")
+
+    # ── C10 · kendi rayı (dil-rol K8) ───────────────────────────────────
+    cb = bos(cekmece)
+    sahip = _bl(cb, "staticfuncsahip(_satir:SKCekmeceSatiri)->(dunya:SKDunya,pil:String?)?{") or ""
+    for parca, ne in (("ifletd=satir.dunya{return(d,satir.pil)}", "dünya satırını kendi dünyasına bağlamıyor"),
+                      ("ifskFazlasi.contains(where:{$0.ad==satir.ad}){return(skFazlasiDunyasi,nil)}",
+                       "MORE · SK satırını sahip dünyaya bağlamıyor"),
+                      ("returnnil", "sahipsiz (CH) satırı ayırmıyor")):
+        if parca not in sahip:
+            hata.append(f"C10 · `sahip` {ne}")
+    if "staticletskFazlasiDunyasi:SKDunya=.terminal" not in cb:
+        hata.append("C10 · MORE · SK sahibi Terminal değil (M0 `rows('left',MORE_SK)`)")
+    ra = _bl(kd, "funcraydaAc(_yol:SKYol,dunya:SKDunya,pil:String?,router:MainFlowRouter){") or ""
+    for parca, ne in (("letcip=SKRayKoku.cip(yol,dunya:dunya,pilDegeri:pilDegeri(dunya,", "rayın çipini sormuyor"),
+                      ("self?.cipSec(dunya,cip.ad)", "rayda içeride açılan çipi dünya içinde seçmiyor"),
+                      ("yol.yurut(router)", "raysız ekranı itmiyor"),
+                      ("router.skYiginiBosalt(dunya.yigin)", "sahip dünyanın yığınını boşaltmıyor"),
+                      ("bekleyenAcilis=acdunyaIste(dunya)", "dünya değişirken açılışı bekletmiyor"),
+                      ("ifletpil,dunya!=.pro{sec(dunya,pil)}", "pil tarafını seçmiyor")):
+        if parca not in ra:
+            hata.append(f"C10 · `raydaAc` {ne}")
+    kk = KABUK / "SKKokKabuk.swift"
+    kkm = bos(ayikla(kk.read_text(encoding="utf-8"))) if kk.exists() else ""
+    if "durum.dunyaIstegiAlindi()durum.bekleyenAcilisiKos()" not in kkm:
+        hata.append("C10 · `SKKokKabuk` dünya isteğinden sonra bekleyen açılışı koşmuyor")
     return kok_satiri
 
 
@@ -264,7 +298,7 @@ def main() -> int:
     print(f"✅ SK ÇEKMECE KAPSAMI: {len(vakalar)} `SKYol` vakasının hepsi rayda ya da çekmecede "
           f"(C1; {len(KOK_OLARAK)}'si dünya kökü C1b) · hayalet yol 0 (C2) · skFazlasi {len(SK_FAZLASI)} satır sırasıyla (C3) · "
           f"M3 çekmece varışı {len(M3_CEKMECE)} (C4) · M2 çekmece varışı {len(M2_CEKMECE)} (C4b) · M4 çekmece varışı {len(M4_CEKMECE)} (C5) · "
-          f"kabuk 2 varışı {len(KABUK2_CEKMECE)} (C6) · {kok_satiri} kök satırı köke gider (C7) · PULSE {len(NABIZ)} satır (C8) · kapı satırı (C9)")
+          f"kabuk 2 varışı {len(KABUK2_CEKMECE)} (C6) · {kok_satiri} kök satırı köke gider (C7) · PULSE {len(NABIZ)} satır (C8) · kapı satırı (C9) · kendi rayı (C10)")
     return 0
 
 

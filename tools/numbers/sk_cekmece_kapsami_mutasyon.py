@@ -52,7 +52,9 @@ MUTASYONLAR = [
      "                                          dunya: dunya, pil: secenek.anahtar)\n",
      "                          SKCekmeceSatiri(ad: $0.ad, hedef: $0.hedef)\n"),
     ("K11 kök kapısı yığını boşaltmıyor", "C7", "kd",
-     "        router.skYiginiBosalt(dunya.yigin)\n", ""),
+     # dil-rol: aynı satır `raydaAc`ta da var — çapa `dunyaKokuneGit`in kendi komşusuyla tekil
+     "        router.skYiginiBosalt(dunya.yigin)\n        if router.activeTab != dunya.yigin { dunyaIste(dunya) }\n",
+     "        if router.activeTab != dunya.yigin { dunyaIste(dunya) }\n"),
     ("K12 BOARDS eski CH tablosuna döndü", "C6", "cek",
      '        .init(ad: "BOARDS",          hedef: .yol(.skBoards)),\n',
      '        .init(ad: "BOARDS",          hedef: .yol(.leaderboards)),\n'),
@@ -66,6 +68,16 @@ MUTASYONLAR = [
      "        .disabled(!acik)\n", "        .disabled(!satir.hedef.hazirMi)\n"),
     ("K17 kapı ölçümü satırdan düştü", "C9", "cw",
      "        let acik = satir.hedef.hazirMi && !kapali\n", "        let acik = satir.hedef.hazirMi\n"),
+    # ── dil-rol K8 · C10 ────────────────────────────────────────────────
+    ("K18 çekmece satırı yine o anki dünyaya itilir", "C7", "cw",
+     "            if let sahip = SKCekmeceIcerigi.sahip(satir) {\n",
+     "            if false, let sahip = SKCekmeceIcerigi.sahip(satir) {\n"),
+    ("K19 MORE · SK sahipsiz kalır", "C10", "cek",
+     "        if skFazlasi.contains(where: { $0.ad == satir.ad }) { return (skFazlasiDunyasi, nil) }\n", ""),
+    ("K20 raydaAc dünya değişimini beklemez", "C10", "kd",
+     "            bekleyenAcilis = ac\n", ""),
+    ("K21 rayda içeride açılan çip dünya içinde seçilmez", "C10", "kd",
+     "                self?.cipSec(dunya, cip.ad)\n", ""),
 ]
 
 
