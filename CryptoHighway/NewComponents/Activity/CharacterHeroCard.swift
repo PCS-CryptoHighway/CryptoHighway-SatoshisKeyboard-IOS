@@ -83,7 +83,7 @@ struct CharacterHeroCard: View {
     private var loadoutFooter: (text: String, isBridge: Bool) {
         if let worn, ownedCount >= 3, ownedCount < 5 {
             let remain = 5 - ownedCount
-            return ("◇  \(remain) RELIC\(remain == 1 ? "" : "S") FROM \(worn.title)  ◇", true)
+            return (AppLocale.plural("relic.bridge", remain, worn.title), true)
         }
         // B0 ÖLÜ KOMUT FIX (2026-08-16): kuşanmamış oyuncuya — yani ölçüme göre
         // hesapların %92'sine — "EQUIP TO CHANGE YOUR PATH" yazıyordu. Kuşanacak

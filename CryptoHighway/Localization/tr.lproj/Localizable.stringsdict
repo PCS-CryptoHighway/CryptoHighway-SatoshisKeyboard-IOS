@@ -97,5 +97,21 @@
 			<string>%d DÜĞÜM TAVANDA TUTULUYOR</string>
 		</dict>
 	</dict>
+	<key>relic.bridge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>◇  %2$@ İÇİN %1$#@relics@  ◇</string>
+		<key>relics</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d RELIC KALDI</string>
+			<key>other</key>
+			<string>%d RELIC KALDI</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

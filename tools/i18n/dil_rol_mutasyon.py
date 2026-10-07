@@ -68,6 +68,9 @@ MUTASYONLAR = [
      '"page.dailyChallenge" = "Günlük Operasyon";', '"page.dailyChallenge" = "Günlük Görev";'),
     ("D23 EN şerit yine DAILY OPS", "K65", UYG / "Localization/en.lproj/Localizable.strings",
      '"activity.quest.dailyOps" = "DAILY QUESTS";', '"activity.quest.dailyOps" = "DAILY OPS";'),
+    ("D24 set köprüsü yine sabit EN", "L1", UYG / "View/Main/Profile/ProfileSubViews/Inventory.swift",
+     '? AppLocale.plural("relic.bridge", remaining, set.title)',
+     '? "◇  \\(remaining) RELIC\\(remaining == 1 ? \"\" : \"S\") FROM \\(set.title)  ◇"'),
 ]
 
 

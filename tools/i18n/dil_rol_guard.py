@@ -65,6 +65,7 @@ ESKI_LITERAL = {
     'Text("STATISTICS")': "İstatistik başlığı (K5)",
     'heroText: "SHOWCASE SET"': "vitrin kutlaması (K5)",
     ' · sim"': "oran satırı prototip eki (K9, KARAR 24)",
+    ' RELIC\\(': "set köprüsü tören satırı sabit EN (KARAR 65 eki)",
 }
 
 # (anahtar, TR=EN serbest mi) — serbest: özel ad (Laser Focus Again).

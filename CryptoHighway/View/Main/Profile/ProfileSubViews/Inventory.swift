@@ -604,7 +604,7 @@ struct Inventory: View {
                 } label: {
                     HStack(spacing: normalizeWidth(4)) {
                         Text(nearing
-                             ? "◇  \(remaining) RELIC\(remaining == 1 ? "" : "S") FROM \(set.title)  ◇"
+                             ? AppLocale.plural("relic.bridge", remaining, set.title)
                              : AppLocale.t("inventory.origin.line"))
                             .foregroundStyle(set.accent.opacity(nearing ? 0.9 : 0.55))
                             .rdlYazi(.satir)

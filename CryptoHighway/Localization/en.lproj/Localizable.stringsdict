@@ -118,5 +118,21 @@
 			<string>%d NODES HELD BY THE CEILING</string>
 		</dict>
 	</dict>
+	<key>relic.bridge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>◇  %1$#@relics@ FROM %2$@  ◇</string>
+		<key>relics</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d RELIC</string>
+			<key>other</key>
+			<string>%d RELICS</string>
+		</dict>
+	</dict>
 </dict>
 </plist>
