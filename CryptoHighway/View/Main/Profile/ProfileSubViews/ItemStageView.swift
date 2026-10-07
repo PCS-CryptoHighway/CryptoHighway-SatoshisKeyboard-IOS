@@ -360,7 +360,7 @@ struct ItemStageView: View {
                     statCell("GILDED ★", RelicTime.stampLabel(item.gildedAt) ?? "EARNED", accent: .brandGold)
                 } else {
                     // Dürüst eksiklik — kazanılmamış yaldız brandGold DEĞİL.
-                    statCell("GILDED", "NOT YET — EARNED IN USE", accent: Color.white.opacity(0.35))
+                    statCell("GILDED", ZeroLaw.notYet + " — " + AppLocale.t("item.gilded.inUse"), accent: Color.white.opacity(0.35))
                 }
             }
 

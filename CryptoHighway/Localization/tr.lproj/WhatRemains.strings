@@ -29,7 +29,7 @@
 /* [K] */ "whatRemains.lore.6" = "That is not a rule against you. That is the only reason it is worth anything.";
 
 /* ── Boş durum — ZeroLaw kelimesi ("NOT YET") çevrilmez, cümle çevrilir ─ */
-"whatRemains.empty" = "NOT YET — üçüncü saatte henüz bir şey yok. Bir zincir onu başlatır ve kimse geri alamaz.";
+"whatRemains.empty" = "HENÜZ DEĞİL — üçüncü saatte henüz bir şey yok. Bir zincir onu başlatır ve kimse geri alamaz.";
 
 /* ── Bölüm başlıkları ─────────────────────────────────────────────────── */
 "whatRemains.section.counters" = "NELERİ TUTUYOR";

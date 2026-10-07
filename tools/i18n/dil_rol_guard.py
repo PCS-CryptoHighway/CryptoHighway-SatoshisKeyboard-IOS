@@ -23,6 +23,12 @@ atlanırsa kırmızı.
   P1 · GÖRÜNEN AD (K12) — Ayarlar profil başlığı `gorunenAd`dan.
   O1 · ORAN (K9) — oran satırı `oranMetni`nden: son fiyat > 0 değilse
        `terminal.price.none`; künye yumuşak para değilse kota birimi.
+  Z1 · GEÇEN SÜRE (düzeltme turu 2) — "ne kadar önce" tek kapıdan
+       (`SKGecenSure.kisa`, TR sn · dk · sa · gün — KARAR 58 d); dört eski
+       biçimleyici ona devreder; Swift'te "just now" / "Nm ago" literali yok.
+  Z2 · ZEROLAW DİLİ — durum sözü (DAY ONE · NOT YET · UNSEALED · UNMARKED ·
+       UNMEASURED · UNKNOWN · TO N) seçili dilde (KARAR 58 b, 61 a); başka
+       dosyada sabit "DAY ONE"/"NOT YET" literali yok.
 VAKUM: dosya yoksa ya da tablo boşsa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/i18n/dil_rol_mutasyon.py`.
 """
@@ -168,13 +174,48 @@ def main() -> int:
                      oku("NewComponents/Terminal/TerminalValueCard.swift")):
         kirmizi.append("O1 ORAN: tutar künyesi Gold ödemesinde de SANAL $ diyor")
 
+    # Z1
+    gs = oku("SK/Cekirdek/SKGecenSure.swift")
+    if not all(b in gs for b in (' sn"', ' dk"', ' sa ', ' gün"')):
+        kirmizi.append("Z1 SÜRE: `SKGecenSure` TR birimlerini (sn · dk · sa · gün) taşımıyor")
+    for goreli, imza in (("SK/Bilesen/SKPiyasaBicim.swift", "static func once(_ sn: TimeInterval)"),
+                         ("SK/Terminal/SKAkisPaneli.swift", "static func once(_ s: String"),
+                         ("SK/MergeFall/SKMergeFallOyunu.swift", "static func once(_ an: Date?"),
+                         ("NewComponents/Common/TopNavigatorBar.swift", "private func syncedAgo()")):
+        if "SKGecenSure.kisa(" not in govde(oku(goreli), imza):
+            kirmizi.append(f"Z1 SÜRE: {goreli} `{imza}` tek kapıya devretmiyor")
+    for p in dosyalar:
+        kod = yorumsuz(p.read_text(encoding="utf-8"))
+        for no, s in enumerate(kod.splitlines(), 1):
+            for lit in re.findall(r'"((?:[^"\\]|\\.)*)"', s):
+                if re.search(r"\bjust now\b|\)[mhds] ago\b", lit):
+                    kirmizi.append(f"Z1 SÜRE: {p.relative_to(UYG)}:{no} sabit EN göreli zaman «{lit}»")
+
+    # Z2
+    zl = oku("Extensions&Enums/ZeroLaw.swift")
+    for ad, tr_ in (("dayOne", "İLK GÜN"), ("notYet", "HENÜZ DEĞİL"), ("unsealed", "MÜHÜRSÜZ"),
+                    ("unmarked", "İŞARETSİZ"), ("unmeasured", "ÖLÇÜLMEDİ"), ("unknown", "BİLİNMİYOR")):
+        if not re.search(rf'static var {ad}: String \{{ dil\("[^"]+", "{tr_}"\) \}}', zl):
+            kirmizi.append(f"Z2 ZEROLAW: `{ad}` seçili dilde değil (TR «{tr_}»)")
+    if "AppLocale.paraDili == .tr" not in govde(zl, "private static func dil("):
+        kirmizi.append("Z2 ZEROLAW: `dil` yardımcısı seçili dili okumuyor")
+    for p in dosyalar:
+        # `*Metin.swift` = EN yedek tablosu (anahtar → EN değer; TR değeri .strings'te).
+        if p.name == "ZeroLaw.swift" or p.name.endswith("Metin.swift"):
+            continue
+        kod = yorumsuz(p.read_text(encoding="utf-8"))
+        for no, s in enumerate(kod.splitlines(), 1):
+            for lit in re.findall(r'"((?:[^"\\]|\\.)*)"', s):
+                if re.match(r"^(DAY ONE|NOT YET)\b", lit):
+                    kirmizi.append(f"Z2 ZEROLAW: {p.relative_to(UYG)}:{no} sabit «{lit[:40]}» — `ZeroLaw` okunmalı")
+
     if kirmizi:
         for k in kirmizi:
             print(f"🔴 {k}")
         return 1
     print(f"✅ DİL-ROL: {len(dosyalar)} Swift'te eski literal 0 ({len(ESKI_LITERAL)} desen) · "
           f"{len(ANAHTARLAR)} anahtar iki dilde · girdi ayracı tek kapı · seri tek biçim · "
-          f"görünen ad · oran dürüst")
+          f"görünen ad · oran dürüst · geçen süre tek kapı · ZeroLaw seçili dilde")
     return 0
 
 

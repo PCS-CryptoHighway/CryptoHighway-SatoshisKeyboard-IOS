@@ -193,8 +193,9 @@ def main() -> int:
     sonuclar.append(adim(
         "K2", "YESIL", "KONTROL: boşluk yasayı kırmaz",
         ZEROLAW,
-        '    static let unknown = "UNKNOWN"',
-        '    static let unknown  = "UNKNOWN"',
+        # dil-rol 10-07: ZeroLaw sözcüğü seçili dilde (`static var … { dil(…) }`).
+        '    static var unknown: String { dil("UNKNOWN", "BİLİNMİYOR") }',
+        '    static var unknown: String  { dil("UNKNOWN", "BİLİNMİYOR") }',
     ))
 
     # ── K3 · kusur metni YORUMUN İÇİNDE — nöbet YEŞİL kalmalı ───────────

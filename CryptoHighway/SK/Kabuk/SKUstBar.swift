@@ -330,12 +330,12 @@ struct SKUstBar: View {
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlMetin)
                 } else if depo.ozet.seri == 0 {
-                    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ (2026-09-21):
+                    // DİL — ZeroLaw durum sözü, seçili dilde (dil-rol 10-07, KARAR 58 b; 09-21 "[K]" notunun yerine):
                     //   `ZeroLaw` sözlüğü oyunun KENDİ mührüdür ve iki dilde
                     //   de aynı basılır (emsal: `HeaderView:138`,
                     //   `TopNavigatorBar:233`). Sayı yerine bir SÖZ koymak
                     //   Zero Law'ın kendisidir: "başlamamış bir seri 0 yazmaz".
-                    Text(ZeroLaw.dayOne).foregroundStyle(Color.rdlMetin)
+                    Text(verbatim: ZeroLaw.dayOne).foregroundStyle(Color.rdlMetin)
                 }
             }
             .rdlYazi(.satirMetni)

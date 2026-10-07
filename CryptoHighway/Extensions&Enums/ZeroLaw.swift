@@ -62,12 +62,27 @@ import CoreGraphics
 
 enum ZeroLaw {
 
+    // MARK: - Dil (dil-rol düzeltme turu 2, 2026-10-07)
+    //
+    // Sözlük bir DURUM SÖZÜDÜR, kazanılmış ad değil: TR ekranda "DAY ONE ·
+    // NOT YET" İngilizce kalıyordu (orkestra SK-m1c karesi). KARAR 58 (b) —
+    // durum sözü o dilde ekranda göründüğü sözle; KARAR 61 (a) — NOT_YET'in
+    // TR'si "Henüz değil". 2026-09-21'in "[K] bilerek çevrilmez" notu bu iki
+    // KARAR'dan önceydi. Kelimeler katalogda DEĞİL burada durur:
+    // `kilit_anahtar_agi` YASA-12 ZeroLaw kelimesinin dizeye kopyalanmasını
+    // yasaklar. Rütbe/kimlik adları (UNSWORN · STILL HAND …) F3.1 unvanıdır,
+    // bu sözlükte değildir ve tek dilde kalır. `dayOneTight` "D1" kalır
+    // (≤20pt rozet; TR "g" kısaltması KARAR 58 d ile yasak).
+    private static func dil(_ en: String, _ tr: String) -> String {
+        AppLocale.paraDili == .tr ? tr : en
+    }
+
     // MARK: - Sözlük
 
     /// Gün sayacı henüz başlamadı.
-    static let dayOne = "DAY ONE"
+    static var dayOne: String { dil("DAY ONE", "İLK GÜN") }
     /// İlerleme sayacı henüz kımıldamadı.
-    static let notYet = "NOT YET"
+    static var notYet: String { dil("NOT YET", "HENÜZ DEĞİL") }
     /// Henüz bir sıralama mühürlenmedi.
     ///
     /// ═══ MÜHÜR SÖZLÜĞÜ — ÜÇ KOVA, YAZIYA GEÇTİ (2026-08-21, envanter [107])
@@ -103,11 +118,11 @@ enum ZeroLaw {
     /// *"'Sealed' çift anlamı kayıt altında, KOD DEĞİŞMEZ."* Bu blok o
     /// kararı SİLMİYOR, EKSİĞİNİ kapatıyor: karar A ve B'yi kabul etmişti,
     /// C ile A'nın çakışması hiç ele alınmamıştı.
-    static let unsealed = "UNSEALED"
+    static var unsealed: String { dil("UNSEALED", "MÜHÜRSÜZ") }
     /// Henüz bir all-time rekor işaretlenmedi.
-    static let unmarked = "UNMARKED"
+    static var unmarked: String { dil("UNMARKED", "İŞARETSİZ") }
     /// Henüz bir ölçüm alınmadı.
-    static let unmeasured = "UNMEASURED"
+    static var unmeasured: String { dil("UNMEASURED", "ÖLÇÜLMEDİ") }
 
     /// Dar rozetler için DAY ONE'ın sıkı biçimi (≤20pt yuvarlak/kapsül).
     /// Uydurma sayı DEĞİL — "day one" mührünün kısaltması.
@@ -130,7 +145,7 @@ enum ZeroLaw {
 
     /// Sunucu bu değeri SÖYLEMEDİ. `unmeasured`ın tersi: orada ölçüm alınıp
     /// sıfır çıkmış değildir — ölçüm HİÇ YOKTUR.
-    static let unknown = "UNKNOWN"
+    static var unknown: String { dil("UNKNOWN", "BİLİNMİYOR") }
 
     /// Dar rozetler için `unknown`ın sıkı biçimi (≤20pt kapsül/çip).
     /// Uydurma sayı DEĞİL — yokluğun işareti.
@@ -147,7 +162,7 @@ enum ZeroLaw {
     /// Kesir (X/N) yüzeylerinde pay sıfırken kullanılan İLERİ BAKAN biçim:
     /// "TO 42" = hedefe doğru. Yokluk işareti DEĞİL; hedefi korur, sıfır
     /// glifini basmaz. Halka/çip/grid gibi dar yerlerde NOT YET'in yerine.
-    static func toTarget(_ target: Int) -> String { "TO \(target)" }
+    static func toTarget(_ target: Int) -> String { dil("TO \(target)", "HEDEF \(target)") }
 
     // MARK: - Sayaç → metin
 

@@ -104,7 +104,10 @@ GEREKLI_SOZCUKLER = ("unknown", "unknownTight", "reported")
 
 def y3_sozluk_tam() -> list[str]:
     govde = yorumsuz(ZEROLAW.read_text(encoding="utf-8"))
-    eksik = [s for s in GEREKLI_SOZCUKLER if f"{s} " not in govde and f"{s}(" not in govde]
+    # dil-rol 10-07: ZeroLaw sözcükleri seçili dilde → `static var unknown: String { … }`
+    # biçimi de bildirimdir (`unknown:`), sözcüğün varlığı aynen aranır.
+    eksik = [s for s in GEREKLI_SOZCUKLER
+             if f"{s} " not in govde and f"{s}(" not in govde and f"static var {s}:" not in govde]
     return [f"ZeroLaw.swift içinde yok: {s}" for s in eksik]
 
 

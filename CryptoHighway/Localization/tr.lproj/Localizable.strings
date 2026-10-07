@@ -3636,7 +3636,7 @@
    `bosDurumTR` alanlarıyla BİREBİR aynıdır (nöbet Y4 karşılaştırır).
    Yer tutucular EN ile aynı dizilimde (%1$d %2$d %1$@) — ayrışma bu depoda canlı
    cihazda SIGSEGV üretmiş bir sınıftır (build 285, `forge.need.twoOptions`).
-   "DAY ONE" bir ZeroLaw HUD sözcüğüdür, çevrilmez (Extensions&Enums/ZeroLaw.swift).
+   "DAY ONE" bir ZeroLaw durum sözüdür; TR karşılığı ZeroLaw.swift içinde (dil-rol 10-07, KARAR 58 b).
 
    Uygulayıcı: python3 tools/i18n/hat_ocagi_dizeleri.py  (idempotent) */
 "identity.depth.title" = "HAT DERİNLİĞİ";
@@ -4856,3 +4856,8 @@
 
 /* dil-rol düzeltme turu 2 — Activity Market kartı açık pozisyon sayacının etiketi (sabit EN "OPEN" idi). */
 "activity.market.openCount" = "AÇIK";
+
+/* dil-rol düzeltme turu 2 — üst şerit eşitleme zamanı (sabit EN "just now / 5m ago" idi). */
+"nav.sync.now" = "az önce";
+"nav.sync.ago" = "%@ önce";
+"item.gilded.inUse" = "KULLANIMLA KAZANILIR";

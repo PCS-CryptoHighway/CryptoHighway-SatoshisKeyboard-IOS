@@ -46,6 +46,17 @@ MUTASYONLAR = [
      "guard let v = Double(lastPriceText), v.isFinite else {"),
     ("D13 Gold ödemesinde künye SANAL $", "O1", UYG / "NewComponents/Terminal/TerminalValueCard.swift",
      "                        Text(quoteUnit.buyukHarf(.kod))", '                        Text(AppLocale.t("sim.badge"))'),
+    ("D14 şerit yine just now", "Z1", UYG / "NewComponents/Common/TopNavigatorBar.swift",
+     'if secs < 60 { return AppLocale.t("nav.sync.now") }', 'if secs < 60 { return "just now" }'),
+    ("D15 Merge Fall süresi kapıyı atlar", "Z1", UYG / "SK/MergeFall/SKMergeFallOyunu.swift",
+     "return SKGecenSure.kisa(simdi.timeIntervalSince(an), dil: AppLocale.paraDili)",
+     'return "\\(Int(simdi.timeIntervalSince(an)) / 60)m"'),
+    ("D16 TR birim yine tek harf", "Z1", UYG / "SK/Cekirdek/SKGecenSure.swift",
+     'if s < 60 { return tr ? "\\(s) sn" : "\\(s)s" }', 'if s < 60 { return "\\(s)s" }'),
+    ("D17 DAY ONE yine sabit", "Z2", UYG / "Extensions&Enums/ZeroLaw.swift",
+     'static var dayOne: String { dil("DAY ONE", "İLK GÜN") }', 'static var dayOne: String { "DAY ONE" }'),
+    ("D18 Omegatsu kartı DAY ONE literali", "Z2", UYG / "Components/LFAGame/LFAOmegatsuResultHost.swift",
+     "Text(verbatim: ZeroLaw.dayOne)", 'Text(verbatim: "DAY ONE")'),
 ]
 
 

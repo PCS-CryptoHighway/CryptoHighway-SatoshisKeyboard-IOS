@@ -5031,3 +5031,8 @@
 
 /* dil-rol düzeltme turu 2 — Activity Market kartı açık pozisyon sayacının etiketi (sabit EN "OPEN" idi). */
 "activity.market.openCount" = "OPEN";
+
+/* dil-rol düzeltme turu 2 — üst şerit eşitleme zamanı (sabit EN "just now / 5m ago" idi). */
+"nav.sync.now" = "just now";
+"nav.sync.ago" = "%@ ago";
+"item.gilded.inUse" = "EARNED IN USE";

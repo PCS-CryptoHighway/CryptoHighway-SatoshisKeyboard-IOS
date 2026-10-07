@@ -760,10 +760,9 @@ struct LFAOmegatsuResultHost: View {
                         // yanlış olarak okur. `DAY ONE` ise HER KOŞULDA doğrudur —
                         // streak fiilen 1'dir. Deponun kendi kanonik dili
                         // (`streak.phase.dayOne` · StreakHubView "BEGIN THE CHAIN").
-                        // ZeroLaw glifi olduğu için [K] — iki dilde de EN kalır;
-                        // altındaki betimleyici satır [Ç] ve artık çevrili.
+                        // ZeroLaw durum sözü — seçili dilde (dil-rol 10-07, KARAR 58 b).
                         // ⚠ Tören zamanlaması/spring/ölçek/ses AYNEN — yalnız metin.
-                        Text(verbatim: "DAY ONE")
+                        Text(verbatim: ZeroLaw.dayOne)
                             .font(.inter(normalize(11), weight: .black))
                             .foregroundStyle(Color.rdlMetin)
                             .tracking(2)
