@@ -32,17 +32,18 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
 LOC = UYG / "Localization"
-HUKUKI = {
-    "NewComponents/Sheets/TermsOfUseSheet.swift": "kullanım şartları (hukuki, Reader)",
-    "NewComponents/Sheets/PrivacyPolicySheet.swift": "gizlilik politikası (hukuki, Reader)",
-}
+# İstisna KALKTI (orkestra 10-07): Server `sk-canli-dil` c0b28586 Gizlilik +
+# Şartlar'ı canlı dile aldı (policy v6); iOS sayfaları aynı sözlere geçti.
+# Mekanizma boş sözlük olarak kalır — yeni istisna = yeni karar.
+HUKUKI: dict[str, str] = {}
 # "replay" tek başına başka anlam taşır (rehberi yeniden oynat · sunucu koşuyu
 # doğrulamak için yeniden oynatır); yasak olan "replayed" veri/fiyat sözüdür.
 # Düzeltme turu 2 (orkestra 10-07): "GAMEPLAY ONLY / YALNIZCA OYUN" rozeti de aile —
 # "sadece oyun" oyuncuya canlı olmadığını söyler. Amaç cümlesi "for gameplay only"
 # (Server feragat aynası, `disclaimer_ayna`) bu kalıba girmez.
 AILE = re.compile(r"simulat|simülas|simüle|\bstale\b|bayat|\breplayed\b|tekrar oynatılmış|\bdemo\b"
-                  r"|(?<!for )gameplay only|yalnızca oyun\b|sadece oyun\b|only a game|just a game", re.I)
+                  r"|(?<!for )gameplay only|yalnızca oyun\b(?!\s+i[çc]i)|sadece oyun\b(?!\s+i[çc]i)|only a game|just a game", re.I)
+# "yalnızca oyun İÇİNDE kazanılır" yer söyler (EN "only in play"), rozet değil.
 TEK_SIM = re.compile(r"^\s*SIM\s*$")
 ANAHTAR = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
@@ -71,6 +72,10 @@ def main() -> int:
     for h in HUKUKI:
         if not (UYG / h).is_file():
             print(f"🔴 VAKUM: hukuki istisna dosyası {h} yok — istisna listesi bayat")
+            return 2
+    for h in ("NewComponents/Sheets/TermsOfUseSheet.swift", "NewComponents/Sheets/PrivacyPolicySheet.swift"):
+        if not (UYG / h).is_file():
+            print(f"🔴 VAKUM: hukuki sayfa {h} yok — tarama kör")
             return 2
     kirmizi: list[str] = []
     istisna = 0

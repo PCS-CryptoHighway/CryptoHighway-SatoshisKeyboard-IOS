@@ -120,7 +120,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "3.",
                 title: "PURPOSE OF DATA USE",
-                content: "Collected data is processed for these primary purposes:\n• App Functionality: providing core features, saving your progress, running the simulation.\n• Account Management: verifying your identity, creating your account, managing preferences.\n• Security: preventing fraud and cheating."
+                content: "Collected data is processed for these primary purposes:\n• App Functionality: providing core features, saving your progress, running the game.\n• Account Management: verifying your identity, creating your account, managing preferences.\n• Security: preventing fraud and cheating."
             ),
             PolicySection(
                 number: "4.",
@@ -168,7 +168,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "3.",
                 title: "VERİLERİN KULLANIM AMACI",
-                content: "Toplanan veriler şu temel amaçlarla işlenmektedir:\n• Uygulama İşlevselliği: Oyunun temel özelliklerini sunmak, ilerlemenizi kaydetmek ve simülasyonu çalıştırmak.\n• Hesap Yönetimi: Kimliğinizi doğrulamak, hesabınızı oluşturmak ve tercihlerinizi yönetmek.\n• Güvenlik: Hile ve dolandırıcılığı önlemek."
+                content: "Toplanan veriler şu temel amaçlarla işlenmektedir:\n• Uygulama İşlevselliği: Oyunun temel özelliklerini sunmak, ilerlemenizi kaydetmek ve oyunu çalıştırmak.\n• Hesap Yönetimi: Kimliğinizi doğrulamak, hesabınızı oluşturmak ve tercihlerinizi yönetmek.\n• Güvenlik: Hile ve dolandırıcılığı önlemek."
             ),
             PolicySection(
                 number: "4.",

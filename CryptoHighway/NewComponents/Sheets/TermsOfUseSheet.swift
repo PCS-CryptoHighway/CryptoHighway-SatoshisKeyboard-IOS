@@ -170,7 +170,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "2.",
                 title: "ELIGIBILITY (17+)",
-                content: "The App is rated 17+ because of its simulated trading and gambling-themed content. You must be at least 17 years old to use the App. By using the App you represent that you are 17 or older and legally permitted to enter into these Terms. If you use the App in a jurisdiction where such use is restricted, you are responsible for compliance with applicable local laws."
+                content: "The App is rated 17+ because of its virtual-money trading and gambling-themed content. You must be at least 17 years old to use the App. By using the App you represent that you are 17 or older and legally permitted to enter into these Terms. If you use the App in a jurisdiction where such use is restricted, you are responsible for compliance with applicable local laws."
             ),
             TermSection(
                 number: "3.",
@@ -197,7 +197,7 @@ struct TermsOfUseSheet: View {
                 All "P1X", "Gold" and wallet balances inside the app are entirely fictional, in-game virtual values. These units have NO monetary equivalent or validity in the real world.
 
                 B. Crypto Market Data Display
-                Some sections of the app may display market data for Bitcoin (BTC) or other cryptocurrencies fetched from public APIs (e.g. Binance). This data is for simulation and visual purposes only. The user acknowledges that this display does not give them ownership of any real Bitcoin or cryptocurrency, that the Company holds no real cryptocurrency on the user's behalf, and that no real trading occurs inside the app.
+                Some sections of the app may display market data for Bitcoin (BTC) or other cryptocurrencies fetched from public APIs (e.g. Binance). This data is live context for in-game play with virtual money. The user acknowledges that this display does not give them ownership of any real Bitcoin or cryptocurrency, that the Company holds no real cryptocurrency on the user's behalf, and that no real trading occurs inside the app.
 
                 C. No Cash-Out
                 None of the Virtual Currency or Virtual Items earned or purchased inside the app can be converted into real money, real cryptocurrency, or any security. They cannot be transferred outside the app, refunded, or sold.
@@ -222,7 +222,7 @@ struct TermsOfUseSheet: View {
                 Detection of the following actions may result in permanent account closure:
                 • Using app exploits, cheats, bots, or automation to gain unfair advantages.
                 • Attempting to sell in-app virtual units (Gold/P1X) to third parties for real money (Real World Trading).
-                • Manipulating the system to alter simulation data.
+                • Manipulating the system to alter game data.
                 """
             ),
             TermSection(
@@ -282,7 +282,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "2.",
                 title: "UYGUNLUK (17+)",
-                content: "Uygulama, simüle ticaret ve kumar temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmanız gerekir. Uygulamayı kullanarak 17 yaşından büyük olduğunuzu ve bu Şartları kabul etmeye hukuken ehil olduğunuzu beyan edersiniz. Uygulamayı, bu tür kullanımın kısıtlandığı bir ülkede kullanıyorsanız yerel mevzuata uyum sizin sorumluluğunuzdadır."
+                content: "Uygulama, sanal parayla ticaret ve kumar temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmanız gerekir. Uygulamayı kullanarak 17 yaşından büyük olduğunuzu ve bu Şartları kabul etmeye hukuken ehil olduğunuzu beyan edersiniz. Uygulamayı, bu tür kullanımın kısıtlandığı bir ülkede kullanıyorsanız yerel mevzuata uyum sizin sorumluluğunuzdadır."
             ),
             TermSection(
                 number: "3.",
@@ -302,7 +302,7 @@ struct TermsOfUseSheet: View {
                 Uygulama içindeki "P1X", "Gold" ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR.
 
                 B. Kripto Piyasa Verisi Gösterimi
-                Uygulamanın bazı bölümlerinde Bitcoin (BTC) veya diğer kripto para birimlerine ait kamuya açık API'lerden alınan piyasa verileri (Binance gibi) gösterilebilir. Bu veriler yalnızca simülasyon ve görsel amaçlıdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını ve Uygulama içinde gerçek bir trade işlemi yapılmadığını kabul eder.
+                Uygulamanın bazı bölümlerinde Bitcoin (BTC) veya diğer kripto para birimlerine ait kamuya açık API'lerden alınan piyasa verileri (Binance gibi) gösterilebilir. Bu veriler yalnızca sanal parayla oynanan oyun için canlı bağlamdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını ve Uygulama içinde gerçek bir trade işlemi yapılmadığını kabul eder.
 
                 C. Nakde Çevrilemez (No Cash-Out)
                 Uygulama içerisinde kazanılan veya satın alınan hiçbir Sanal Para veya Sanal Eşya; gerçek paraya, gerçek kripto paraya veya herhangi bir menkul kıymete dönüştürülemez. Uygulama dışına transfer edilemez, iade edilemez ve satılamaz.
@@ -327,7 +327,7 @@ struct TermsOfUseSheet: View {
                 Aşağıdaki eylemlerin tespiti halinde hesap kalıcı olarak kapatılabilir:
                 • Uygulama açıkları, hile (cheat), bot veya otomasyon yazılımları kullanarak haksız kazanç sağlamak.
                 • Uygulama içi sanal birimleri (Gold/P1X) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (Real World Trading).
-                • Sistemi manipüle ederek simülasyon verilerini değiştirmeye çalışmak.
+                • Sistemi manipüle ederek oyun verilerini değiştirmeye çalışmak.
                 """
             ),
             TermSection(
