@@ -1499,8 +1499,8 @@
 "activity.lfa.enter" = "LFA'YA GİR";
 "activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
 "activity.market.subtitle" = "Pro Trading · Blockchain";
-"activity.market.simNote" = "Canlı veri · sanal $ — yalnızca oyun.";
-"activity.market.gameplayOnly" = "YALNIZCA OYUN";
+"activity.market.simNote" = "Gerçek fiyatlar. Sanal para. Kararlar senin.";
+"activity.market.gameplayOnly" = "● CANLI VERİ · SANAL $";
 "activity.market.open" = "PİYASAYI AÇ";
 "activity.gameModules" = "OYUN MODÜLLERİ";
 "activity.quest.dailyOps" = "GÜNLÜK GÖREVLER";
@@ -4775,7 +4775,7 @@
 "settings.notif.streakReminderHint" = "Her Omegatsu'dan 22 sa sonra — \"streak'in risk altında\"";
 "signal.trendProbability" = "Trend Olasılık\nGöstergesi";
 "activity.lfa.desc" = "Zincirleme odak hâli.\nDikkatini kesintisiz çalıştır. Gold düşüşleri kazan.";
-"activity.market.desc" = "Canlı veriyle kaldıraç. Sanal coin'ler.\nGerçek para yok, gerçek borsa yok.";
+"activity.market.desc" = "Canlı veride kaldıraç · sanal coin.";
 "nav.metric.online" = "çevrimiçi";
 "page.dailyChallenge" = "Günlük Görev";
 
@@ -4853,3 +4853,6 @@
 
 /* dil-rol (2026-10-06, TF 2009 K9) — Item Terminal oran satırı: son fiyat yoksa 0 uydurulmaz. */
 "terminal.price.none" = "Henüz fiyat yok";
+
+/* dil-rol düzeltme turu 2 — Activity Market kartı açık pozisyon sayacının etiketi (sabit EN "OPEN" idi). */
+"activity.market.openCount" = "AÇIK";

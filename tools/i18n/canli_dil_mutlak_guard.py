@@ -38,7 +38,11 @@ HUKUKI = {
 }
 # "replay" tek başına başka anlam taşır (rehberi yeniden oynat · sunucu koşuyu
 # doğrulamak için yeniden oynatır); yasak olan "replayed" veri/fiyat sözüdür.
-AILE = re.compile(r"simulat|simülas|simüle|\bstale\b|bayat|\breplayed\b|tekrar oynatılmış|\bdemo\b", re.I)
+# Düzeltme turu 2 (orkestra 10-07): "GAMEPLAY ONLY / YALNIZCA OYUN" rozeti de aile —
+# "sadece oyun" oyuncuya canlı olmadığını söyler. Amaç cümlesi "for gameplay only"
+# (Server feragat aynası, `disclaimer_ayna`) bu kalıba girmez.
+AILE = re.compile(r"simulat|simülas|simüle|\bstale\b|bayat|\breplayed\b|tekrar oynatılmış|\bdemo\b"
+                  r"|(?<!for )gameplay only|yalnızca oyun\b|sadece oyun\b|only a game|just a game", re.I)
 TEK_SIM = re.compile(r"^\s*SIM\s*$")
 ANAHTAR = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')

@@ -140,24 +140,26 @@ struct CryptoMarketActivityCard: View {
         .frame(width: normalize(58), height: normalize(58))
     }
 
-    // MARK: - GAMEPLAY ONLY chip (Apple compliance)
+    // MARK: - Canlı dil çipi (Apple 3.1.5(a) sanallık işareti)
+    //
+    // dil-rol düzeltme turu 2 (Reader 10-06 · plan §0.3 canlı dil): çip
+    // "⚠ GAMEPLAY ONLY / YALNIZCA OYUN" diyordu — uyarı ikonu + "sadece oyun".
+    // Ne olduğunu söyler: ● LIVE DATA · VIRTUAL $ (sanallık VIRTUAL $'da).
+    // Karar: Strategic Marketing · MORNING POWER UP #1209 [1020–1050 sn]
+    // ("none of this works if you don't have clarity") — `DERSLER.md` değil,
+    // DURUM satırında tam yol.
 
     private var gameplayOnlyChip: some View {
-        HStack(spacing: normalizeWidth(4)) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: normalize(8), weight: .black))
-                .foregroundStyle(amber)
-            Text(AppLocale.t("activity.market.gameplayOnly"))
-                .foregroundStyle(amber)
-                .rdlYazi(.satir)
-        }
-        .padding(.horizontal, normalizeWidth(6))
-        .padding(.vertical, normalizeHeight(4))
-        .background(
-            Capsule()
-                .stroke(amber.opacity(0.55), lineWidth: 1)
-                .background(Capsule().fill(amber.opacity(0.1)))
-        )
+        Text(AppLocale.t("activity.market.gameplayOnly"))
+            .foregroundStyle(cyan)
+            .rdlYazi(.satir)
+            .padding(.horizontal, normalizeWidth(6))
+            .padding(.vertical, normalizeHeight(4))
+            .background(
+                Capsule()
+                    .stroke(cyan.opacity(0.45), lineWidth: 1)
+                    .background(Capsule().fill(cyan.opacity(0.08)))
+            )
     }
 
     // MARK: - Open positions pill
@@ -179,7 +181,7 @@ struct CryptoMarketActivityCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
-            Text("OPEN")
+            Text(AppLocale.t("activity.market.openCount"))
                 .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .rdlYazi(.satir)
         }

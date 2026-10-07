@@ -31,6 +31,11 @@ MUTASYONLAR = [
     ("C6 replayed fiyat sözü", "M2", EN,
      '"sim.notice.trade" = "In-game trade — virtual currency, no real money or exchange.";',
      '"sim.notice.trade" = "In-game trade — replayed prices.";'),
+    ("C7 Market rozeti yine YALNIZCA OYUN", "M2", TR,
+     '"activity.market.gameplayOnly" = "● CANLI VERİ · SANAL $";', '"activity.market.gameplayOnly" = "YALNIZCA OYUN";'),
+    ("C8 EN gameplay only notu", "M2", EN,
+     '"activity.market.simNote" = "Real prices. Virtual money. The decisions are yours.";',
+     '"activity.market.simNote" = "Live data · virtual $ — gameplay only.";'),
 ]
 
 
