@@ -4864,3 +4864,6 @@
 
 /* dil-rol 10-07 — Activity kahraman kartı: sınav sayacı (sabit EN idi). */
 "hero.trials.passed" = "%1$d / %2$d SINAV GEÇİLDİ";
+
+/* dil-rol 10-07 (h.34) — Mine Rift günlük oran; "24 USD / 24 h." sabit EN idi. */
+"rift.rate.daily" = "24 sanal $ / 24 sa";

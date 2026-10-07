@@ -127,7 +127,7 @@ struct SKEmirPaneli: View {
         VStack(alignment: .leading, spacing: normalize(6)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.marjin", value: "MARGIN"), bilgi: "terminal.margin")
             SKGirdiAlani(metin: Binding(get: { durum.marjMetni }, set: { durum.marjMetni = $0 }),
-                         yerTutucu: "0", ek: "USD")
+                         yerTutucu: "0", ek: AppLocale.t("sim.badge"))   // marj oyun parası: VIRTUAL $ / SANAL $ (h.34)
                 .focused($odak, equals: .marj)
             HStack(spacing: normalize(6)) {
                 ForEach([0.10, 0.25, 0.50, 1.0], id: \.self) { oran in

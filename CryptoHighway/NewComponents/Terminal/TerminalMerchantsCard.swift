@@ -105,7 +105,7 @@ struct TerminalMerchantsCard: View {
                         if let pair = pair {
                             let assetToShow =
                                 isBuyMode
-                                ? (pair.quoteItemName ?? pair.quoteAsset)
+                                ? P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili)
                                 : pair.baseItemName
 
                             // 🔴 İKİZ (2026-09-09) — ham `== "USD"` mandalı

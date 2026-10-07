@@ -236,6 +236,8 @@ struct ProfileItem: View {
                             tradeText:
                                 "\(item.name)",
                             quantity: item.quantity,
+                            // dil-rol 10-07: fiyat sabit "5000 USD" idi (uydurma sayı + ham kod).
+                            price: P1XSymbol.tutar(item.price, birim: item.currency, dil: AppLocale.paraDili),
                             closeTrade: {
                                 router.pushTrade()
                             }

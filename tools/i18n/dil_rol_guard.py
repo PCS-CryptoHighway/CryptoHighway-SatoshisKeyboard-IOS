@@ -36,6 +36,11 @@ atlanırsa kırmızı.
   K65 · DAILY OPERATION (KARAR 65) — sk.* aynası dışında EN "Daily Challenge" /
        "Daily Ops" / "DAILY OPS" yok; TR "Günlük Görev" (tekil), "günlük meydan",
        "Günlük Operasyon Tamamlandı" yok; görev şeridi EN DAILY QUESTS.
+  U1 · OYUN PARASININ ADI (h.34, orkestra 10-07) — görünen Swift literalinde
+       "<sayı> USD", "USD /", "/ USD" ve `ek: "USD"` yok; eşya pazarı başlığı ve
+       Kervan/kur hücresi birimi `P1XSymbol.birimAdi` (virtual $ / sanal $).
+       Gerçek kripto sembolü işlemleri (`replacingOccurrences`, `hasSuffix`,
+       "BTCUSD") bu yasanın dışında.
 VAKUM: dosya yoksa ya da tablo boşsa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/i18n/dil_rol_mutasyon.py`.
 """
@@ -250,6 +255,20 @@ def main() -> int:
             kirmizi.append(f"K65 DAILY OP: TR {k} «{v[:50]}» — Günlük Operasyon / Günlük Görevler (KARAR 65)")
     if en.get("activity.quest.dailyOps") != "DAILY QUESTS":
         kirmizi.append("K65 DAILY OP: görev şeridi EN başlığı DAILY QUESTS değil")
+
+    # U1
+    for p in dosyalar:
+        kod = yorumsuz(p.read_text(encoding="utf-8"))
+        for no, s in enumerate(kod.splitlines(), 1):
+            if 'ek: "USD"' in s:
+                kirmizi.append(f"U1 USD: {p.relative_to(UYG)}:{no} girdi eki ham «USD» (oyun parası)")
+            for lit in re.findall(r'"((?:[^"\\]|\\.)*)"', s):
+                if re.search(r"\d\s*USD\b|\bUSD\s*/|/\s*USD\b", lit):
+                    kirmizi.append(f"U1 USD: {p.relative_to(UYG)}:{no} «{lit[:40]}» — oyun parası virtual $ / sanal $")
+    for goreli in ("NewComponents/Sheets/SelectPairSheet.swift", "NewComponents/Terminal/TerminalMerchantsCard.swift",
+                   "NewComponents/Terminal/TerminalCashCard.swift"):
+        if "P1XSymbol.birimAdi(" not in oku(goreli):
+            kirmizi.append(f"U1 USD: {goreli} kota birimini `P1XSymbol.birimAdi`dan okumuyor (ham «USD»)")
 
     if kirmizi:
         for k in kirmizi:

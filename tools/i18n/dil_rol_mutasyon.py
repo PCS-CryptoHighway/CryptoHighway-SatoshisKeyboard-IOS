@@ -73,6 +73,13 @@ MUTASYONLAR = [
      '? "◇  \\(remaining) RELIC\\(remaining == 1 ? \"\" : \"S\") FROM \\(set.title)  ◇"'),
     ("D25 Signal seri kapsülü yine DAY", "L1", UYG / "Components/Signal/SignalStreakBar.swift",
      'Text(s > 0 ? "\\(s)" : ZeroLaw.dayOneParcalari.ust)', 'Text(s > 0 ? "\\(s)" : "DAY")'),
+    ("D26 marj eki yine USD", "U1", UYG / "SK/Terminal/SKEmirPaneli.swift",
+     'yerTutucu: "0", ek: AppLocale.t("sim.badge"))', 'yerTutucu: "0", ek: "USD")'),
+    ("D27 profil ilanı yine 5000 USD", "U1", UYG / "Components/Trade/TradeItem.swift",
+     'var requestPrice: String = "—"', 'var requestPrice: String = "5200 USD"'),
+    ("D28 eşya pazarı başlığı ham kod", "U1", UYG / "NewComponents/Sheets/SelectPairSheet.swift",
+     'Text("\\(pair.baseItemName)/\\(P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili))")',
+     'Text("\\(pair.baseItemName)/\\(pair.quoteItemName ?? pair.quoteAsset)")'),
 ]
 
 

@@ -80,7 +80,7 @@ struct TerminalCashCard: View {
                         let assetToShow =
                             isBuyMode
                             ? pair.baseItemName
-                            : (pair.quoteItemName ?? pair.quoteAsset)
+                            : P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili)
 
                         // 🔴 İKİZ (2026-09-09) — TerminalMerchantsCard'daki
                         // aynı cüzdan satırının SATIŞ modundaki hâli. Ham

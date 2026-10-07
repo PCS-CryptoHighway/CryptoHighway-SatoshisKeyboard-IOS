@@ -155,6 +155,14 @@ enum P1XSymbol {
         isSoftCurrency(backendCode) ? isaret : backendCode
     }
 
+    /// Ad/başlık yerinde birimin oyuncuya görünen adı (h.34 · dil-rol 10-07):
+    /// yumuşak para → "virtual $" / "sanal $" (eşya pazarı "BTC/USD", kur
+    /// hücresi "1234 USD" ham kodu basıyordu); ITEM kotası kendi adıyla.
+    /// Gerçek kripto kotasyonunun "USD"si bu kapıdan GEÇMEZ (rol ayrı).
+    static func birimAdi(_ backendCode: String, itemAdi: String?, dil: SKParaDili) -> String {
+        isSoftCurrency(backendCode) ? (dil == .tr ? "sanal $" : "virtual $") : (itemAdi ?? backendCode)
+    }
+
     /// İlan/teklif tutarı kendi para birimiyle (SAYI POLİTİKASI §7b.2 FACT-4,
     /// tam): yumuşak parada sanal $ (`$1,240.00`, ÷100); ITEM/GOLD parada
     /// tam adet + kod ("12 GOLD"). Silkroad vitrini, satın alma onayı, kese
