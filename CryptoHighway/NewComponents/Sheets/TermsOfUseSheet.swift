@@ -187,14 +187,14 @@ struct TermsOfUseSheet: View {
                 // `tier-grant.config.ts` her tier'da `p1x: '0'`,
                 // `topup.seed.json` yalnız GOLD. Yani yanlış olan Terms'ti —
                 // aynı akışta iki karşıt gerçek (Apple 2.3.1).
-                content: "CryptoHighway is a mobile strategy game with various mini-games and activities. Players progress by making strategic decisions in a virtual environment.\n\nThe app uses two virtual units: \"Gold\" and \"P1X\". Gold can be earned in play or acquired through in-app purchases. P1X is earned in play only and is never sold for real money. These units are used for in-game mechanics and to spend on in-game items."
+                content: "CryptoHighway is a mobile strategy game with various mini-games and activities. Players progress by making strategic decisions in a virtual environment.\n\nThe app uses two virtual units: Gold and virtual dollars (virtual $). Gold can be earned in play or acquired through in-app purchases. Virtual $ is never sold and is received only free of charge: a one-time starter amount when you connect your account with Apple or Google, rewards for playing, and rewarded ads where offered. These units are used for in-game mechanics and to spend on in-game items."
             ),
             TermSection(
                 number: "5.",
                 title: "VIRTUAL ASSETS, VIRTUAL CURRENCY AND OWNERSHIP",
                 content: """
                 A. No Real-World Monetary Value
-                All "P1X", "Gold" and wallet balances inside the app are entirely fictional, in-game virtual values. These units have NO monetary equivalent or validity in the real world.
+                All virtual dollars (virtual $), Gold and wallet balances inside the app are entirely fictional, in-game virtual values. These units have NO monetary equivalent or validity in the real world. Virtual $ is never sold and is not included in any purchase or subscription; you receive it only free of charge: a one-time starter amount when you connect your account with Apple or Google, rewards for playing, and rewarded ads where offered.
 
                 B. Crypto Market Data Display
                 Some sections of the app may display market data for Bitcoin (BTC) or other cryptocurrencies fetched from public APIs (e.g. Binance). This data is live context for in-game play with virtual money. The user acknowledges that this display does not give them ownership of any real Bitcoin or cryptocurrency, that the Company holds no real cryptocurrency on the user's behalf, and that no real trading occurs inside the app.
@@ -209,7 +209,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "6.",
                 title: "GAME MECHANICS AND VIRTUAL ECONOMY",
-                content: "This app is a fully virtual gameplay experience. In-game currencies (P1X, Gold) and items hold no real-world value. In-game buy-and-sell mechanics are entirely part of the gameplay experience and are unrelated to real financial transactions."
+                content: "This app is a fully virtual gameplay experience. In-game currencies (virtual $, Gold) and items hold no real-world value. In-game buy-and-sell mechanics are entirely part of the gameplay experience and are unrelated to real financial transactions."
             ),
             TermSection(
                 number: "7.",
@@ -221,7 +221,7 @@ struct TermsOfUseSheet: View {
                 B. Prohibited Actions
                 Detection of the following actions may result in permanent account closure:
                 • Using app exploits, cheats, bots, or automation to gain unfair advantages.
-                • Attempting to sell in-app virtual units (Gold/P1X) to third parties for real money (Real World Trading).
+                • Attempting to sell in-app virtual units (Gold/virtual $) to third parties for real money (Real World Trading).
                 • Manipulating the system to alter game data.
                 """
             ),
@@ -292,14 +292,14 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "4.",
                 title: "HİZMETİN TANIMI VE OYUN YAPISI",
-                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"P1X\". Gold, oyun içi aktivitelerle kazanılabilir ya da uygulama içi satın alma yoluyla edinilebilir. P1X yalnızca oyun içinde kazanılır ve gerçek parayla asla satılmaz. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
+                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: Gold ve sanal dolar (sanal $). Gold, oyun içi aktivitelerle kazanılabilir ya da uygulama içi satın alma yoluyla edinilebilir. Sanal $ asla satılmaz ve yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
             ),
             TermSection(
                 number: "5.",
                 title: "SANAL VARLIKLAR, SANAL PARA VE MÜLKİYET",
                 content: """
                 A. Gerçek Parasal Değeri Yoktur
-                Uygulama içindeki "P1X", "Gold" ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR.
+                Uygulama içindeki sanal dolar (sanal $), Gold ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR. Sanal $ asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar.
 
                 B. Kripto Piyasa Verisi Gösterimi
                 Uygulamanın bazı bölümlerinde Bitcoin (BTC) veya diğer kripto para birimlerine ait kamuya açık API'lerden alınan piyasa verileri (Binance gibi) gösterilebilir. Bu veriler yalnızca sanal parayla oynanan oyun için canlı bağlamdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını ve Uygulama içinde gerçek bir trade işlemi yapılmadığını kabul eder.
@@ -314,7 +314,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "6.",
                 title: "OYUN MEKANİKLERİ VE SANAL EKONOMİ",
-                content: "Bu uygulama tamamen sanal bir oyun deneyimidir. Oyun içi para birimleri (P1X, Gold) ve item'lar gerçek dünyada herhangi bir değer taşımaz. Oyun içi alım-satım mekanikleri tamamen oyun deneyiminin bir parçasıdır ve gerçek finansal işlemlerle ilişkisi yoktur."
+                content: "Bu uygulama tamamen sanal bir oyun deneyimidir. Oyun içi para birimleri (sanal $, Gold) ve item'lar gerçek dünyada herhangi bir değer taşımaz. Oyun içi alım-satım mekanikleri tamamen oyun deneyiminin bir parçasıdır ve gerçek finansal işlemlerle ilişkisi yoktur."
             ),
             TermSection(
                 number: "7.",
@@ -326,7 +326,7 @@ struct TermsOfUseSheet: View {
                 B. Yasaklı Eylemler
                 Aşağıdaki eylemlerin tespiti halinde hesap kalıcı olarak kapatılabilir:
                 • Uygulama açıkları, hile (cheat), bot veya otomasyon yazılımları kullanarak haksız kazanç sağlamak.
-                • Uygulama içi sanal birimleri (Gold/P1X) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (Real World Trading).
+                • Uygulama içi sanal birimleri (Gold/sanal $) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (Real World Trading).
                 • Sistemi manipüle ederek oyun verilerini değiştirmeye çalışmak.
                 """
             ),

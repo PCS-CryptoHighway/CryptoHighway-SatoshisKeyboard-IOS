@@ -38,7 +38,7 @@
   "transparency.icerik.json": "dcb33ca8b1cc1fa198c8d0c65dbb137203fae247b67d798155f7500d19565968",
   "trial.icerik.json": "ab00ac7bf95a8e5c1000c82dcb8de73e80e3b7249d7ccabb9f730aa979fd9ad4",
   "vote.icerik.json": "8d3382655ccba555c250dc8c391af26b8824dd15d79bf9e86630831276c33ab0",
-  "wallet.icerik.json": "1f8cdba65031163b77cc1a053b2461ab509d23f016ceb80184e7f12b44d93d0a",
+  "wallet.icerik.json": "7f04971bed8a14ef05bc41938f89563bb7e564dfdc27a4f002bde8e5f9e9443a",
   "week.icerik.json": "be06215084189c6d570c757095e37c3f371dcc5459bd7390fcfae93bed231921"
  },
  "yerli": {
@@ -83,7 +83,7 @@
   "transparency.icerik.tr.json": "d8b9f595b8aa95d08b5c85e2c9b2c4c6a00770b0b4194dadb7d2a0f7ba55f17e",
   "trial.icerik.tr.json": "c09882f5791b5903bacd5cc5e5c8ced4a944dd3b8b8face382e69e127c3cb7a2",
   "vote.icerik.tr.json": "0d860d1d28f1c4ffe7db3e84db3638c8fa09b3642ce5b47a7ed4bb5ca5434bc2",
-  "wallet.icerik.tr.json": "3646c49f872fdf3583da2d4b9a0f7d5a079ba22f2e28a3f087fdfa77e1d0ad47",
+  "wallet.icerik.tr.json": "ac96c6cc3af7eb7d7e7b20f509851a10b7939fff1acea8eb03571bad243a26bf",
   "week.icerik.tr.json": "faa36be3fbe06cb6d9f9de39e94bab23d17c3e57352cba9c856b93efd4bf979c"
  },
  "trKaynak": "Server/src/content/sk/info-tr (index.json › tr.onayli)",
