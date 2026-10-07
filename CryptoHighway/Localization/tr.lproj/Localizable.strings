@@ -756,7 +756,7 @@
 "pulse.strip.a11y" = "%d ödül hazır, toplamak için dokun";
 "pulse.source.dailyReturn" = "GÜNLÜK DÖNÜŞ";
 "pulse.source.questBoard" = "GÜNLÜK GÖREVLER";
-"pulse.source.dailyChallenge" = "GÜNLÜK MEYDAN";
+"pulse.source.dailyChallenge" = "GÜNLÜK OPERASYON";
 "pulse.source.seasonTiers" = "HIGHWAY PASS";
 "pulse.source.liveEventJoin" = "CANLI ETKİNLİK";
 "pulse.source.reforgeTrial" = "REFORGE DENEMESİ";
@@ -925,7 +925,7 @@
 "chrome.tutorials" = "Rehberler";
 "chrome.notifications" = "Bildirimler";
 "chrome.inventory" = "Envanter";
-"chrome.dailyChallenge" = "Günlük Meydan Okuma";
+"chrome.dailyChallenge" = "Günlük Operasyon";
 "item.swap" = "Eşyayı değiştir";
 "item.unequip" = "Çıkar";
 "item.unequip.upper" = "ÇIKAR";
@@ -1572,7 +1572,7 @@
 "daily.op.progress" = "İLERLEMEN";
 "daily.op.nextRotation" = "SONRAKİ ROTASYON";
 "daily.op.takePosition" = "Bugünün Pozisyonunu Al";
-"daily.op.playLfa" = "Ya da bugünün LFA meydan okumasını oyna";
+"daily.op.playLfa" = "Ya da bugünün Günlük Operasyonunu LFA'da oyna";
 
 // ── C9 erimesi D3 (2026-08-14): törenler · onboarding · pozisyon · forge yolu ──
 // [K]: DŌJŌ · Primal · TP/SL — kanonik ad tek dilde. Wallet'ın LEDGER çifti
@@ -1599,7 +1599,7 @@
 "onboarding.s1.promise.lfa" = "Dokun, odağını çalıştır.";
 "onboarding.s1.promise.discipline" = "Bir gün kaçır — sıfıra dön.";
 "onboarding.s1.promise.identity" = "Üç yol. Birini kazan.";
-"onboarding.s1.position" = "Gerçek fiyatlar. Sanal para. Gerçek disiplin.";
+"onboarding.s1.position" = "Canlı Veri · Sanal Para · Gerçek Disiplin";
 "onboarding.s1.tagline" = "Odağını çalıştır. Streak'ini büyüt.";
 "onboarding.s2.eyebrow" = "OYUNUN KALBİ";
 "onboarding.s3.eyebrow" = "DİSİPLİN PROTOKOLÜ";
@@ -1743,7 +1743,7 @@
 "wallet.barbell.benefits.body" = "• Sanal $ bakiyeni büyük kayıplardan korur\n• Kaynak yönetimini öğretir\n• Hangi hamlenin değdiğini düşündürür\n• Güvenlik ile fırsatı dengeler";
 "wallet.barbell.why.title" = "Neden önemli";
 "wallet.barbell.why.body" = "Barbell Strategy her kararı anlamlı kılar. Akıllıca seç — Sanal $ bakiyen buna bağlı.";
-"wallet.barbell.positioning" = "Gerçek fiyatlar. Sanal para. Gerçek disiplin.";
+"wallet.barbell.positioning" = "Canlı Veri · Sanal Para · Gerçek Disiplin";
 "lfa.mode.group.play" = "OYNA";
 "lfa.mode.group.manage" = "YÖNET";
 "empty.market.title.filtered" = "Eşleşen Yok";
@@ -2140,7 +2140,7 @@
 "streak.tut.sec.frames" = "STREAK ÇERÇEVELERİ";
 "streak.tut.sec.anticheat" = "HİLE ÖNLEME";
 "streak.tut.sec.tips" = "İPUÇLARI";
-"streak.tut.streak.1" = "Bir zincir, bir kapanmış pozisyon ya da bir günlük görev → Streak +1";
+"streak.tut.streak.1" = "Bir zincir, bir kapanmış pozisyon ya da bir Günlük Operasyon → Streak +1";
 "streak.tut.streak.2" = "Bir gün kaçır → Streak 1'e döner";
 "streak.tut.streak.3" = "Gün sınırı: 00:00 UTC";
 "streak.tut.streak.4" = "En uzun Streak kalıcı olarak saklanır";
@@ -3008,7 +3008,7 @@
 "streak.sustainedFocus" = "Sürdürülen odak. Yol tutuyor.";
 "tutorials.streakSystem" = "Streak Sistemi";
 "tutorials.subscriptionTiers" = "Abonelik Kademeleri";
-"quest.dailyOpsCleared" = "Günlük Operasyon Tamamlandı";
+"quest.dailyOpsCleared" = "Günlük Görevler Tamamlandı";
 "equip.toSlot" = "Slot %d'e Kuşan";
 "lfa.chainNumber" = "zincir #%d";
 "identity.collected" = "%d/%d TOPLANDI";
@@ -3089,8 +3089,8 @@
 
 /* bkz. en.lproj ayni blok — C13 erimesi. */
 "daily.claim.title.first" = "Günlük Şampiyon";
-"daily.claim.title" = "Günlük Görev Tamam";
-"daily.claim.body.first" = "İlk günlük meydan alındı — +%@. Streak senin.";
+"daily.claim.title" = "Günlük Operasyon Tamam";
+"daily.claim.body.first" = "İlk Günlük Operasyon alındı — +%@. Streak senin.";
 "daily.claim.body" = "Cüzdanına +%@ eklendi";
 "orders.closingSoon.body" = "%@ haftası neredeyse kapanıyor — her zincir hâlâ sayılıyor.";
 "tpsl.hint.noRoom" = "Bu kaldıraçta stop için yer yok: likidasyon girişinden %@ uzakta. Likidasyon ZATEN senin stop'un — marjının %%100'ünde kapatır.";
@@ -3587,7 +3587,7 @@
 // THE ROAD (F04 §6.3 · §6.4, 2026-09-10) — seremoni + kırılma kartı. EN ile lock-step.
 "road.ceremony.header" = "◇  YOL  ◇";
 "road.ceremony.title" = "%@ · GÜN %d";
-"road.ceremony.sealed" = "Mühürlendi. Seri kırılsa bile senin kalır.";
+"road.ceremony.sealed" = "Mühürlendi. Streak kırılsa bile senin kalır.";
 "road.break.title" = "YÜRÜYÜŞ BİTTİ";
 "road.break.days" = "%d gün.";
 "road.break.ended" = "%@ tarihinde bitti.";
@@ -4167,7 +4167,7 @@
 "sk.ajan.pozisyonYok" = "Açık pozisyon yok. Serinim, bekliyorum.";
 "sk.ajan.pozisyonSatiri" = "%@ %@ %@ · likidasyon %@, %%%@ uzakta";
 "sk.ajan.pozisyonDar" = "Dar: \"close\" de, tuşu kurayım.";
-"sk.ajan.gorevler" = "Görevlerin ve Günlük Operasyonlar Streak merkezinde.";
+"sk.ajan.gorevler" = "Görevlerin Streak merkezinde.";
 "sk.ajan.deneme" = "Deneme bir süreliğine üst bir klavye ödünç verir; saati cüzdan sayfasında.";
 "sk.ajan.bakiyeYok" = "Giriş yap, senin için sayayım.";
 "sk.ajan.bakiye" = "%@ sanal · %@ gold · %@ H2O.";
@@ -4777,7 +4777,7 @@
 "activity.lfa.desc" = "Zincirleme odak hâli.\nDikkatini kesintisiz çalıştır. Gold düşüşleri kazan.";
 "activity.market.desc" = "Canlı veride kaldıraç · sanal coin.";
 "nav.metric.online" = "çevrimiçi";
-"page.dailyChallenge" = "Günlük Görev";
+"page.dailyChallenge" = "Günlük Operasyon";
 
 /* ── sk.train · ayna: Server src/content/sk/i18n (tr) — elle düzenlenmez ── */
 "sk.train.bolum.bugun" = "BUGÜNÜN DERSİ";
@@ -4835,12 +4835,12 @@
 "ach.tagline.lfa" = "Laser Focus Again.";
 "daily.cer.header.first" = "◇  İLK GÜNLÜK ÖDÜL ALINDI  ◇";
 "daily.cer.header" = "◇  GÜNLÜK OPERASYON TAMAM  ◇";
-"quest.cer.header.worn" = "◇  %@ — GÜNLÜK OPERASYON  ◇";
-"quest.cer.header" = "◇  GÜNLÜK OPERASYON TAMAM  ◇";
-"quest.cer.voice.bushido" = "Her operasyon sakin ve eksiksiz. Sükûnet hızdır.";
+"quest.cer.header.worn" = "◇  %@ — GÜNLÜK GÖREVLER  ◇";
+"quest.cer.header" = "◇  GÜNLÜK GÖREVLER TAMAM  ◇";
+"quest.cer.voice.bushido" = "Her görev sakin ve eksiksiz. Sükûnet hızdır.";
 "quest.cer.voice.tempest" = "Panoyu fırtına gibi temizledin. Fırtına ol.";
 "quest.cer.voice.tetsu" = "Her görevde kırılmadın. Yalnız güçleniyor.";
-"quest.cer.voice.none" = "Bütün günlük operasyonlar tamam. Zincir tutuyor.";
+"quest.cer.voice.none" = "Bütün günlük görevler tamam. Zincir tutuyor.";
 "orders.win.header" = "◇  %@ YÜKSELİYOR  ◇";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — Keyboard profili satırları ve başlıkları

@@ -50,9 +50,12 @@ TR = KOK / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
 TABAN = Path(__file__).resolve().parent / 'kanonik_ad_taban.txt'
 # KARAR 60 (d) — kapsam `SKUyanis.strings`e genişler (uyanış "Günlük Seri" nöbetin
 # bakmadığı tablodaydı). Anahtarlar `uyanis.*` önekli; Localizable ile çakışmaz.
+# KARAR 64 (D1) — CH 1.3 defter tabloları da (DayLedger · ParallelLanes ·
+# WhatRemains · Hunt): currentStreak/longestStreak "seri"si Daily Streak rolüdür.
 EK_TABLOLAR = [
-    (KOK / 'CryptoHighway/Localization/en.lproj/SKUyanis.strings',
-     KOK / 'CryptoHighway/Localization/tr.lproj/SKUyanis.strings'),
+    (KOK / f'CryptoHighway/Localization/en.lproj/{ad}.strings',
+     KOK / f'CryptoHighway/Localization/tr.lproj/{ad}.strings')
+    for ad in ('SKUyanis', 'DayLedger', 'ParallelLanes', 'WhatRemains', 'Hunt')
 ]
 
 # F3.1'in [K] listesi — ÇEVRİLMEZ kanonik adlar.

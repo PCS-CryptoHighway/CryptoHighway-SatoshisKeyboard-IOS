@@ -20,6 +20,10 @@ ailesi). Bu nöbet MUTLAKTIR: hukuki metin dışında SIFIR.
        Yeni cümle Reader onayıyla; o dosyalar yoksa VAKUM. İlk açılış
        disclaimer'ı istisna DEĞİL: Server `sk-canli-dil` metnine eşitlendi
        (`disclaimer_ayna_guard` bayt aynası).
+  M4 · SLOGAN BİREBİR (orkestra 10-07; Server + RN sk-canli-dil ile aynı) —
+       slogan rolündeki her anahtar EN "Live Data · Virtual Money · Real
+       Discipline" / TR "Canlı Veri · Sanal Para · Gerçek Disiplin"; eski
+       "Real prices. Virtual money. Real discipline." biçimi hiçbir yerde yok.
 VAKUM: Swift < 500 ya da katalog yoksa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/i18n/canli_dil_mutlak_mutasyon.py`.
 """
@@ -49,6 +53,7 @@ ANAHTAR = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 STRINGS_DEGER = re.compile(r'^\s*"(?:[^"\\]|\\.)*"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 DICT_DEGER = re.compile(r"<string>([^<]*)</string>")
+STRINGS_ANAHTARLI = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 
 
 def yorumsuz(t: str) -> str:
@@ -98,6 +103,21 @@ def main() -> int:
             if AILE.search(m.group(1)) or TEK_SIM.match(m.group(1)):
                 kirmizi.append(f"M2 KATALOG: {p.relative_to(UYG)}:{s[:m.start()].count(chr(10)) + 1} "
                                f"«{m.group(1)[:70]}»")
+    # M4 · slogan
+    SLOGAN = {"en": "Live Data · Virtual Money · Real Discipline", "tr": "Canlı Veri · Sanal Para · Gerçek Disiplin"}
+    SLOGAN_ANAHTARLARI = {"Localizable": ("onboarding.s1.position", "wallet.barbell.positioning"),
+                          "SKUyanis": ("esik.slogan",)}
+    for dil, beklenen in SLOGAN.items():
+        for tablo, anahtarlar in SLOGAN_ANAHTARLARI.items():
+            deger = dict(STRINGS_ANAHTARLI.findall((LOC / f"{dil}.lproj/{tablo}.strings").read_text(encoding="utf-8")))
+            for k in anahtarlar:
+                if deger.get(k) != beklenen:
+                    kirmizi.append(f"M4 SLOGAN: {dil}/{tablo}:{k} «{deger.get(k)}» ≠ «{beklenen}»")
+    for p in kataloglar:
+        if re.search(r"Real prices\. (?:Virtual|Fake) money\. Real discipline|Gerçek fiyatlar\. (?:Sanal|Sahte) para\. Gerçek disiplin",
+                     p.read_text(encoding="utf-8"), re.I):
+            kirmizi.append(f"M4 SLOGAN: {p.relative_to(UYG)} eski slogan biçimi")
+
     if kirmizi:
         for k in kirmizi:
             print(f"🔴 {k}")

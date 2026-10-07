@@ -57,6 +57,17 @@ MUTASYONLAR = [
      'static var dayOne: String { dil("DAY ONE", "İLK GÜN") }', 'static var dayOne: String { "DAY ONE" }'),
     ("D18 Omegatsu kartı DAY ONE literali", "Z2", UYG / "Components/LFAGame/LFAOmegatsuResultHost.swift",
      "Text(verbatim: ZeroLaw.dayOne)", 'Text(verbatim: "DAY ONE")'),
+    # KARAR 64 / 65
+    ("D19 gün defteri yine En uzun seri", "K64", UYG / "Localization/tr.lproj/DayLedger.strings",
+     '"dayLedger.row.kalici.enUzunSeri" = "En uzun Streak";', '"dayLedger.row.kalici.enUzunSeri" = "En uzun seri";'),
+    ("D20 tören yine Seri kırılsa", "K64", TR,
+     "Mühürlendi. Streak kırılsa bile senin kalır.", "Mühürlendi. Seri kırılsa bile senin kalır."),
+    ("D21 Sefer yine Serinin", "K64", UYG / "Localization/tr.lproj/Sefer.strings",
+     '"sefer.slot.1.opens" = "Streak\'in ilk gününde açılır.";', '"sefer.slot.1.opens" = "Serinin ilk gününde açılır.";'),
+    ("D22 sayfa yine Günlük Görev", "K65", TR,
+     '"page.dailyChallenge" = "Günlük Operasyon";', '"page.dailyChallenge" = "Günlük Görev";'),
+    ("D23 EN şerit yine DAILY OPS", "K65", UYG / "Localization/en.lproj/Localizable.strings",
+     '"activity.quest.dailyOps" = "DAILY QUESTS";', '"activity.quest.dailyOps" = "DAILY OPS";'),
 ]
 
 

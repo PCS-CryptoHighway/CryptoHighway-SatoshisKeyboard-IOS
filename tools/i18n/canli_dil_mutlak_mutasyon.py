@@ -36,6 +36,12 @@ MUTASYONLAR = [
     ("C8 EN gameplay only notu", "M2", EN,
      '"activity.market.simNote" = "Real prices. Virtual money. The decisions are yours.";',
      '"activity.market.simNote" = "Live data · virtual $ — gameplay only.";'),
+    ("C9 onboarding yine eski slogan", "M4", TR,
+     '"onboarding.s1.position" = "Canlı Veri · Sanal Para · Gerçek Disiplin";',
+     '"onboarding.s1.position" = "Gerçek fiyatlar. Sanal para. Gerçek disiplin.";'),
+    ("C10 EN cüzdan slogan sapar", "M4", EN,
+     '"wallet.barbell.positioning" = "Live Data · Virtual Money · Real Discipline";',
+     '"wallet.barbell.positioning" = "Live data · virtual money · real discipline";'),
 ]
 
 

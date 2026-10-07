@@ -114,7 +114,7 @@ enum CoachmarkText {
         "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Oyun içi, 2–50x kaldıraç."),
         "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
         // Streak
-        "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir günlük görev."),
+        "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir Günlük Operasyon."),
         "streak.drop": ("Drop Bonusu", "Streak, Omegatsu içinde combo'yu daha hızlı büyütür — drop oranlarını yükselten şey combo'dur."),
         "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
         // Forge
@@ -290,7 +290,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "streak.hero",
                     title: "Your Streak",
-                    body: "One activity a day keeps it: an LFA chain, a closed position, or a daily challenge."
+                    body: "One activity a day keeps it: an LFA chain, a closed position, or a Daily Operation."
                 ),
                 CoachmarkStep(
                     anchorID: "streak.drop",

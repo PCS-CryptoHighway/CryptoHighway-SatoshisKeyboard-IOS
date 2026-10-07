@@ -199,7 +199,7 @@
       "ad_EN": "FIRST SLOT",
       "ad_TR": "BİRİNCİ SLOT",
       "acilis_EN": "Open on your first day of the chain.",
-      "acilis_TR": "Serinin ilk gününde açılır.",
+      "acilis_TR": "Streak'in ilk gününde açılır.",
       "kanal": "STREAK",
       "edinim": "kazanilan-seri",
       "token": "brandCyan",
@@ -239,7 +239,7 @@
     {
       "id": "sefer.road.opens",
       "EN": "Opens on day %d of the chain.",
-      "TR": "Serinin %d. gününde açılır.",
+      "TR": "Streak'in %d. gününde açılır.",
       "rol": "kilitli yolun ŞARTI — 'LOCKED' yazılmaz, mesafe yazılır (esik D-5)",
       "kanal": "STREAK"
     },

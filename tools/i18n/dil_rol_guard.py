@@ -29,6 +29,13 @@ atlanırsa kırmızı.
   Z2 · ZEROLAW DİLİ — durum sözü (DAY ONE · NOT YET · UNSEALED · UNMARKED ·
        UNMEASURED · UNKNOWN · TO N) seçili dilde (KARAR 58 b, 61 a); başka
        dosyada sabit "DAY ONE"/"NOT YET" literali yok.
+  K64 · STREAK (KARAR 64) — EN değeri "streak" diyen her TR satırı (Localizable
+       + DayLedger · ParallelLanes · WhatRemains · Hunt) "Streak" taşır ve
+       "seri" kökünü taşımaz (CHAINS "series" ayrı rol, EN'i streak demez);
+       Sefer slot/yol şartı TR "Streak'in …" (sayaç currentStreak).
+  K65 · DAILY OPERATION (KARAR 65) — sk.* aynası dışında EN "Daily Challenge" /
+       "Daily Ops" / "DAILY OPS" yok; TR "Günlük Görev" (tekil), "günlük meydan",
+       "Günlük Operasyon Tamamlandı" yok; görev şeridi EN DAILY QUESTS.
 VAKUM: dosya yoksa ya da tablo boşsa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/i18n/dil_rol_mutasyon.py`.
 """
@@ -209,13 +216,46 @@ def main() -> int:
                 if re.match(r"^(DAY ONE|NOT YET)\b", lit):
                     kirmizi.append(f"Z2 ZEROLAW: {p.relative_to(UYG)}:{no} sabit «{lit[:40]}» — `ZeroLaw` okunmalı")
 
+    # K64
+    k64 = 0
+    for ad in ("Localizable", "DayLedger", "ParallelLanes", "WhatRemains", "Hunt"):
+        e_t = dict(SATIR.findall((LOC / f"en.lproj/{ad}.strings").read_text(encoding="utf-8")))
+        t_t = dict(SATIR.findall((LOC / f"tr.lproj/{ad}.strings").read_text(encoding="utf-8")))
+        for k, e in e_t.items():
+            if k.startswith("sk.") or not re.search(r"\bstreaks?\b", e, re.I) or k not in t_t:
+                continue
+            k64 += 1
+            t = t_t[k]
+            if re.search(r"(?<![a-zçğıöşü])[Ss]eri(?:n|nin|si|ye|de|den|yi|niz|nizi)?\b|(?<![a-zçğıöşü])[Ss]eri[a-zçğıöşü]*", t) \
+                    and not re.search(r"seri numara", t, re.I):
+                kirmizi.append(f"K64 STREAK: {ad}:{k} TR «{t[:60]}» Daily Streak rolünde «seri» (KARAR 64)")
+    if k64 < 50:
+        kirmizi.append(f"K64 VAKUM: EN'i streak diyen yalnız {k64} satır — tablo okunmuyor")
+    sef = dict(SATIR.findall((LOC / "tr.lproj/Sefer.strings").read_text(encoding="utf-8")))
+    for k in ("sefer.slot.1.opens", "sefer.road.opens"):
+        if not sef.get(k, "").startswith("Streak'in "):
+            kirmizi.append(f"K64 STREAK: Sefer:{k} TR «{sef.get(k, '')}» — sayaç currentStreak, TR «Streak'in …»")
+
+    # K65
+    for k, e in en.items():
+        if not k.startswith("sk.") and re.search(r"daily challenge|daily ops\b", e, re.I):
+            kirmizi.append(f"K65 DAILY OP: EN {k} «{e[:50]}» — Daily Operation / DAILY QUESTS (KARAR 65)")
+    for k, v in tr.items():
+        if k.startswith("sk."):
+            continue
+        if re.search(r"Günlük Görev(?!ler)\b|günlük meydan|Günlük Operasyon Tamamlandı", v, re.I):
+            kirmizi.append(f"K65 DAILY OP: TR {k} «{v[:50]}» — Günlük Operasyon / Günlük Görevler (KARAR 65)")
+    if en.get("activity.quest.dailyOps") != "DAILY QUESTS":
+        kirmizi.append("K65 DAILY OP: görev şeridi EN başlığı DAILY QUESTS değil")
+
     if kirmizi:
         for k in kirmizi:
             print(f"🔴 {k}")
         return 1
     print(f"✅ DİL-ROL: {len(dosyalar)} Swift'te eski literal 0 ({len(ESKI_LITERAL)} desen) · "
           f"{len(ANAHTARLAR)} anahtar iki dilde · girdi ayracı tek kapı · seri tek biçim · "
-          f"görünen ad · oran dürüst · geçen süre tek kapı · ZeroLaw seçili dilde")
+          f"görünen ad · oran dürüst · geçen süre tek kapı · ZeroLaw seçili dilde · "
+          f"Streak {k64} satır (K64) · Daily Operation (K65)")
     return 0
 
 
