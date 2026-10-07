@@ -22,7 +22,7 @@ struct PrivacyPolicySheet: View {
     }
 
     private var lastUpdatedLabel: String {
-        isTurkish ? "Son Güncelleme: 23.01.2026" : "Last Updated: 2026-01-23"
+        isTurkish ? "Son Güncelleme: 07.10.2026" : "Last Updated: 2026-10-07"   // dil-rol: canlı dil (Server legal LAST_UPDATED ile aynı)
     }
 
     private struct PolicySection {

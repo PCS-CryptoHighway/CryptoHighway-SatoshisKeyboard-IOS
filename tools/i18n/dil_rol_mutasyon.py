@@ -71,6 +71,8 @@ MUTASYONLAR = [
     ("D24 set köprüsü yine sabit EN", "L1", UYG / "View/Main/Profile/ProfileSubViews/Inventory.swift",
      '? AppLocale.plural("relic.bridge", remaining, set.title)',
      '? "◇  \\(remaining) RELIC\\(remaining == 1 ? \"\" : \"S\") FROM \\(set.title)  ◇"'),
+    ("D25 Signal seri kapsülü yine DAY", "L1", UYG / "Components/Signal/SignalStreakBar.swift",
+     'Text(s > 0 ? "\\(s)" : ZeroLaw.dayOneParcalari.ust)', 'Text(s > 0 ? "\\(s)" : "DAY")'),
 ]
 
 

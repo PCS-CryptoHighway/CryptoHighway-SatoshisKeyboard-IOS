@@ -146,7 +146,7 @@ struct CharacterHeroCard: View {
         guard achVM.totalUnlocked > 0 else { return nil }
         guard let dom = dominantStrand, dom.count >= 2,
               let epithet = strandEpithet[dom.cat] else {
-            return "\(achVM.totalUnlocked) OF \(achVM.totalCount) TRIALS PASSED"
+            return String(format: AppLocale.t("hero.trials.passed"), achVM.totalUnlocked, achVM.totalCount)
         }
         // Origin kayıtlı ve dominant KAYDIYSA → yolculuk (dünya nereden yükseldiğini
         // hatırlar); aksi halde saf ustalık unvanı.
@@ -260,9 +260,11 @@ struct CharacterHeroCard: View {
                     // sayı da yok (streak 1 gösterilmiyor).
                     // Görsel tur 2026-08 — tekil/çoğul: "1 DAYS" hero yüzeyinde
                     // dilbilgisi kusuruydu; 1 → "DAY", n>1 → "DAYS".
+                    // dil-rol 10-07: ZeroLaw sözü ve gün birimi seçili dilde
+                    // (TR "İLK GÜN" / "3 GÜN"); kelime ZeroLaw'dan bölünür.
                     statPill(icon: "flame.fill",
-                             value: streak > 0 ? "\(streak)" : "DAY",
-                             unit: streak > 0 ? (streak == 1 ? "DAY" : "DAYS") : "ONE")
+                             value: streak > 0 ? "\(streak)" : ZeroLaw.dayOneParcalari.ust,
+                             unit: streak > 0 ? AppLocale.plural("hero.streak.unit", streak) : ZeroLaw.dayOneParcalari.alt)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(ZeroLaw.daysVoice(streak))
                 }

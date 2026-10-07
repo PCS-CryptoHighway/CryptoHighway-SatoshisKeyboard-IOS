@@ -81,6 +81,11 @@ enum ZeroLaw {
 
     /// Gün sayacı henüz başlamadı.
     static var dayOne: String { dil("DAY ONE", "İLK GÜN") }
+    /// İki parçalı yerleşim (değer + birim) için aynı söz: "DAY"/"ONE" · "İLK"/"GÜN".
+    static var dayOneParcalari: (ust: String, alt: String) {
+        let p = dayOne.split(separator: " ", maxSplits: 1).map(String.init)
+        return (p.first ?? dayOne, p.count > 1 ? p[1] : "")
+    }
     /// İlerleme sayacı henüz kımıldamadı.
     static var notYet: String { dil("NOT YET", "HENÜZ DEĞİL") }
     /// Henüz bir sıralama mühürlenmedi.

@@ -42,7 +42,7 @@ struct TermsOfUseSheet: View {
     }
 
     private var lastUpdatedLabel: String {
-        isTurkish ? "Son Güncelleme: 19.08.2026" : "Last Updated: 2026-08-19"
+        isTurkish ? "Son Güncelleme: 07.10.2026" : "Last Updated: 2026-10-07"   // dil-rol: canlı dil + sanal $ maddesi (Server legal LAST_UPDATED ile aynı)
     }
 
     private struct TermSection {

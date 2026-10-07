@@ -5036,3 +5036,6 @@
 "nav.sync.now" = "just now";
 "nav.sync.ago" = "%@ ago";
 "item.gilded.inUse" = "EARNED IN USE";
+
+/* dil-rol 10-07 — Activity kahraman kartı: sınav sayacı (sabit EN idi). */
+"hero.trials.passed" = "%1$d OF %2$d TRIALS PASSED";
