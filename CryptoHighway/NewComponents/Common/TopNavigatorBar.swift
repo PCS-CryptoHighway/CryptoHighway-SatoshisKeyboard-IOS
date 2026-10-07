@@ -296,12 +296,12 @@ struct TopNavigatorBar: View {
         // Minimalizm + perf: saniye hassasiyeti bilgi değeri taşımıyordu ve
         // header'ı saniyede bir re-render ettiriyordu. Dakika hassasiyeti yeter
         // (refreshTimer 15s'te bir sync ettiği için label çoğunlukla "just now").
-        let secs = Int(nowTick.timeIntervalSince(lastSyncDate))
-        if secs < 60 { return "just now" }
-        let mins = secs / 60
-        if mins < 60 { return "\(mins)m ago" }
-        let hours = mins / 60
-        return "\(hours)h ago"
+        // dil-rol (orkestra 10-07): TR şeritte "EŞİTLENDİ JUST NOW" yazıyordu.
+        // Süre tek kapıdan (`SKGecenSure`), "az önce"/"önce" katalogdan.
+        let secs = nowTick.timeIntervalSince(lastSyncDate)
+        if secs < 60 { return AppLocale.t("nav.sync.now") }
+        let dakikaya = (secs / 60).rounded(.down) * 60   // dakika hassasiyeti (perf notu yukarıda)
+        return String(format: AppLocale.t("nav.sync.ago"), SKGecenSure.kisa(dakikaya, dil: AppLocale.paraDili))
     }
 }
 

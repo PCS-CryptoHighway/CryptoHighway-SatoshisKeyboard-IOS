@@ -127,10 +127,7 @@ enum SKZamanYazisi {
 
     static func once(_ s: String, simdi: Date = Date()) -> String {
         guard let d = tarih(s) else { return "—" }
-        let sn = max(0, Int(simdi.timeIntervalSince(d)))
-        if sn < 60 { return AppLocale.t("sk.zaman.simdi", value: "now") }
-        if sn < 3600 { return "\(sn / 60)m" }
-        if sn < 86_400 { return "\(sn / 3600)h" }
-        return "\(sn / 86_400)d"
+        // dil-rol: tek kapı `SKGecenSure` (TR sn · dk · sa · gün, KARAR 58 d).
+        return SKGecenSure.kisa(simdi.timeIntervalSince(d), dil: AppLocale.paraDili)
     }
 }
