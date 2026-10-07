@@ -33,6 +33,10 @@ import SwiftUI
 
 struct TermsOfUseSheet: View {
     @Environment(\.dismiss) var dismiss
+    /// SK'de itilen ekran (üst cam `safeAreaInset` + kaydırmada kayar). Sabit
+    /// başlık içeriği o payın altında tutuyordu; kayan cam gidince ~110 pt boş
+    /// koyu bant kalıyordu (dil-rol 10-07). SK'de başlık kaydırmanın içinde.
+    @Environment(\.skItilenEkran) private var skItilen
     @AppStorage("app_language") private var currentLanguage: String = "en"
 
     private var isTurkish: Bool { currentLanguage == "tr" }
@@ -60,11 +64,18 @@ struct TermsOfUseSheet: View {
             DoctrineAtmosphere()
 
             VStack(spacing: 0){
-                Arrow_Header(title: "") {
-                    dismiss()
+                if !skItilen {
+                    Arrow_Header(title: "") {
+                        dismiss()
+                    }
                 }
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: normalizeHeight(16)) {
+                        if skItilen {
+                            Arrow_Header(title: "") {
+                                dismiss()
+                            }
+                        }
 
                         // MARK: - Header Section
                         Group {
