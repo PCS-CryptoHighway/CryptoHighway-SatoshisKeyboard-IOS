@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS · Y7 borcu — dilsiz İngilizce başlıklar (dal `sk-k6-y7`, worktree `../IOS-k6-y7`, taban `origin/sk-k6-tr-2` @ `b5969692`; orkestra `local_b4153ff6`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **Adım 1 · nöbet önce:** `tools/i18n/tr_k6_y7_taban.txt` mandalından 15 BORÇ satırı çıkarıldı (kalan 10 gerekçeli muaf) → `tr_k6_etiket_guard` 🔴 **15** (12 dosya).
+
 ## 2026-10-08 · iOS · OrderHub TR yüzde + dilsiz İngilizce başlıklar (dal `sk-k6-tr-2`, worktree `../IOS-k6-tr-2`, taban `origin/sk-k6-tr` @ `9f6d289a`; orkestra `local_b4153ff6`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ** (Reader, `BIRLESIM-BETIGI-2.md` Blok 19)
 - **Sorun (orkestra ölçtü):** OrderHub Convergence aciliyet kartı yüzdeyi sabit TR önekle `"%\(gapPct)"` yazıyordu → EN'de de `%12` (KARAR 52 i). Başlık `NEAR THE CREST` / `HOLD THE CREST` anahtarsızdı. Aynı rol taraması OrderHub'da ~30 dilsiz İngilizce dize daha buldu (yükümlülük satırı, rakip satırları, dönüş anlatısı, selam rozeti, Crest salonu, `/ member`, `UNDER 1H`/`4H`, Order halkı adlarında İngilizce "the").
 - **Nöbet önce (`tr_k6_etiket_guard` genişledi, nöbet sayısı değişmedi):** Y6 önek yüzde `"%\(…)"` · Y7 dilsiz büyük harf İngilizce başlık (üçlü dal / enterpolasyon soneki), bütün iOS, mandal tabanı `tools/i18n/tr_k6_y7_taban.txt` (25 satır: 15 BORÇ + 10 gerekçeli muaf: tel `BUY/SELL/LIMIT/MARKET/ATTACK`, hata ayıklama, iç karar, LONG/SHORT iki dilde aynı; yalnız daralır, bayat satır da kırmızı) · Y8 tam yerel dosya (OrderHub'da hiçbir düz dize İngilizce sözcük taşımaz; istek yolu, başlık, sunucu kodu, karşılaştırma muaf). Düzeltmeden önce 🔴 **35** (Y6 2 · Y7 3 · Y8 30).
