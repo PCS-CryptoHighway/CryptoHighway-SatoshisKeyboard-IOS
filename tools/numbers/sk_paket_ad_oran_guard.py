@@ -168,7 +168,8 @@ def main() -> int:
     if not any(re.search(r"SKOranTablosu\(\s*paketId:\s*paket\.id\s*,", t) for t in swift.values()):
         k.append("O1 kart oran tablosuna `paketId: paket.id` vermiyor")
     et = govde(servis, "func etiket(paket: String) -> String")
-    if not re.search(r'AppLocale\.t\(\s*"sk\.paket\.oran\.\\\(paket\)\.\\\(id\)"\s*,\s*value:\s*label\s*\)', et):
+    if not (re.search(r'func etiketAnahtari\(paket: String\) -> String \{\s*"sk\.paket\.oran\.\\\(paket\)\.\\\(id\)"\s*\}', servis)
+            and re.search(r'AppLocale\.t\(\s*etiketAnahtari\(paket:\s*paket\)\s*,\s*value:\s*label\s*\)', et)):
         k.append("O2 `SKPaketOranDTO.etiket(paket:)` `sk.paket.oran.<paket>.<id>` (yedek `label`) okumuyor")
 
     # ── D1 dil ─────────────────────────────────────────────────────────────

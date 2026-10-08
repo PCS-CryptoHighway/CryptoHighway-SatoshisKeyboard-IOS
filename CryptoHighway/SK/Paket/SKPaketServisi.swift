@@ -156,9 +156,13 @@ struct SKPaketOranDTO: Decodable, Equatable, Hashable, Identifiable {
     /// Satır etiketi seçili dilde: Server i18n `paket.json`
     /// `oran.<paket>.<oran>` (Blok 113, DERSLER KARAR 82 b; EN = `PACKS`
     /// `label`ı bayt bayt). DTO'nun `label`ı yalnız EN'dir — katalogda
-    /// olmayan satırda yedek.
+    /// olmayan satırda yedek. Her `PACKS` oranının anahtarı EN+TR katalogda
+    /// (`sk_paket_ad_oran_guard` D1; anahtar türetildiği için literal tarayan
+    /// `sk_dil_kapsami` onu görmez — `etiketAnahtari` kalıbı).
+    func etiketAnahtari(paket: String) -> String { "sk.paket.oran.\(paket).\(id)" }
+
     func etiket(paket: String) -> String {
-        AppLocale.t("sk.paket.oran.\(paket).\(id)", value: label)
+        AppLocale.t(etiketAnahtari(paket: paket), value: label)
     }
 }
 
