@@ -48,7 +48,9 @@ MUTANTLAR = [
     ("R2-kapi", "CryptoHighway/SK/Kabuk/SKKapiDurumu.swift",
      "        if !FeatureGate.trainSurfaceEnabled { k.insert(.train) }\n", ""),
     ("R3-kok", "CryptoHighway/SK/Kabuk/SKDunyaKoku.swift", "            SKTrainKoku()\n", "            EmptyView()\n"),
-    ("R4-bayat", T + "SKTrainKoku.swift", "SKTrainKokIskeleti(", "SKTrainKokEkrani("),
+    # TI-1: kök doldu, tablo satırı silindi → iskelet GERİ konursa tabloda yok = KIRMIZI.
+    ("R4-geri-iskelet", T + "SKTrainKoku.swift", "        .skM3KokZemini()\n",
+     "        .skM3KokZemini()\n        .overlay { SKTrainKokIskeleti(dilAnahtari: \"sk.cip.train\", baslik: \"X\", bilgi: nil, durum: .bos) }\n"),
     ("R4-yeni-iskelet", T + "Kalip/SKKalipTasfiye.swift", "SKKalipIskeleti()", "SKKalipIskeleti()\n        let _ = SKTrainKokIskeleti(dilAnahtari: \"sk.cip.train\", baslik: \"X\", bilgi: nil, durum: .bos)"),
 ]
 
