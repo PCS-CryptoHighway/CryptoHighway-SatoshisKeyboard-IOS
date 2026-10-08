@@ -1,3 +1,3 @@
 # BİÇİM DİLİ MANDALI — altın dolu buton · kademe rengi yazı yüzeyi
-# MANDAL: 12/21 → 12/12
-12 12
+# MANDAL: 12/12 → 9/12
+9 12
