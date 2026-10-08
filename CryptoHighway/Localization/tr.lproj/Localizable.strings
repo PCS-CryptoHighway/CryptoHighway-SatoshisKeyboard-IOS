@@ -4308,6 +4308,41 @@
 "sk.m3.durum.kapali" = "BU SUNUCUDA AÇIK DEĞİL";
 "sk.m3.durum.soruluyor" = "BAĞLANIYOR…";
 "sk.m3.durum.acik" = "BAĞLI · BU SUNUCUDA AÇIK";
+/* ═══ SK › BOARDS · kulvar tablosu (tur 18, GET /sk/boards) ═══
+   iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
+   söz kaynağı web `src/i18n/tr/boards.json` (Blok 98) bayt bayt; web'de olmayan üç
+   durum satırı (kurulmamis · tahtaYok · okunamadi) iOS'un. TR: KARAR 23 onayı bekler · board = tablo (KARAR 59 n/o) · Server'a taşınacak. */
+"sk.boards.grup.ranked" = "RANKED · KEYS";
+"sk.boards.grup.fun" = "FUN";
+"sk.boards.grup.odulsuz" = "ÖDÜLSÜZ";
+"sk.boards.kulvar.tradeAvg" = "İşlem PnL ortalaması";
+"sk.boards.kulvar.account" = "Hesap %";
+"sk.boards.kulvar.team" = "Takım";
+"sk.boards.kulvar.play" = "CryptoMarket";
+"sk.boards.kulvar.arcade" = "Arcade";
+"sk.boards.kulvar.manip" = "Manipülasyon";
+"sk.boards.kulvar.lfa" = "LFK";
+"sk.boards.kulvar.mergeFall" = "Merge Fall";
+"sk.boards.kulvar.arena" = "PvP Arena";
+"sk.boards.kulvar.volume" = "Hacim";
+"sk.boards.kulvar.winRate" = "Kazanma oranı";
+"sk.boards.donem.gunluk" = "GÜNLÜK";
+"sk.boards.donem.haftalik" = "HAFTALIK";
+"sk.boards.donem.aylik" = "AYLIK";
+"sk.boards.donem.tumZamanlar" = "TÜM ZAMANLAR";
+"sk.boards.puan" = "%@ puan";
+"sk.boards.sirada" = "%@ SIRADA";
+"sk.boards.odul.h2oGold" = "%1$@ H2O · %2$@ gold";
+"sk.boards.katil.ranked" = "Burada görünmek için bir Ranked işlem kapat.";
+"sk.boards.katil.play" = "Burada görünmek için Fun'da işlem yap.";
+"sk.boards.katil.arcade" = "Burada görünmek için bir Arcade turu oyna.";
+"sk.boards.katil.manip" = "Burada görünmek için manipülasyon modunda bir pozisyon kapat ya da bir token sat.";
+"sk.boards.katil.lfa" = "Burada görünmek için bir LFK koşusu ya da odak seansı bitir.";
+"sk.boards.katil.mergeFall" = "Burada görünmek için bir Merge Fall oyunu bitir.";
+"sk.boards.katil.arena" = "Burada görünmek için bir düello ya da battle royale bitir.";
+"sk.boards.kurulmamis" = "BU KULVAR BU SUNUCUDA ÇALIŞMIYOR";
+"sk.boards.tahtaYok" = "SUNUCU BU KULVAR İÇİN TABLO TUTMUYOR";
+"sk.boards.okunamadi" = "SUNUCUNUN CEVABI OKUNAMADI";
 "sk.m3.piyasa.acik" = "AÇIK";
 "sk.m3.piyasa.akis" = "CANLI LANSMANLAR";
 "sk.m3.piyasa.akis.bos" = "BOŞ · SON 90 DK'DA LANSMAN YOK · İLK SEN OL";

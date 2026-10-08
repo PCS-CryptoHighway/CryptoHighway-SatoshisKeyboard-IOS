@@ -74,12 +74,16 @@ KANONIK = [
 ]
 
 # FİİL kullanımı: adın hemen ardından belirteç/iyelik gelirse eylemdir.
+# `in` (birlesim-6 tur 18): "Trade in Fun to appear here." fiildir (web `join.play`).
 FIIL_DESENI = re.compile(
-    r'\b(Master|Forge|Trade|Store|Core)\s+(the|a|an|your|this|at|it|item|items)\b',
+    r'\b(Master|Forge|Trade|Store|Core)\s+(the|a|an|your|this|at|it|item|items|in)\b',
     re.I,
 )
 # `Master multiplier` gibi SIFAT kullanımı da ad değildir.
-SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b', re.I)
+# `Trade PnL` (birlesim-6 tur 18): kulvar adı "Trade PnL average" — trade = işlem
+# (ad tamlaması, Trade özelliği değil); iOS Terminal `sk.terminal.kulvar.islemOrt`
+# ve web `lane.tradeAvg` TR'si "İşlem PnL ortalaması".
+SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b|\bTrade\s+PnL\b', re.I)
 
 
 # ── AYNA İSTİSNASI (dalga-9, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──

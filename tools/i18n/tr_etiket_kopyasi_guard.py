@@ -80,8 +80,10 @@ dojo dōjō terminal item gold auction leaderboards honest part true mind locker
 royale sk ai sk·ai signal signals train ranked fun legend lessons workshop activity
 arcade classic pro paragon ancient primal standard copy boost scroll aps fire
 attack ultimate h2o p1x caravan jackpot hub highwaystores cryptomarket marketplace
-refine refinemaster ulti
+refine refinemaster ulti keys
 """.split())
+# `keys` (birlesim-6 tur 18): KEYS varlık kodu — KARAR 23 (b) "varlık kodları
+# bilerek EN" (gold · h2o · p1x ile aynı aile); tablo grubu "RANKED · KEYS".
 # `ulti` (iOS 4. dalga, 2026-10-08): LFA oyun tuşundaki ULTIMATE'in kısa adı;
 # `ultimate` [K] özel ad, kısaltması da ad.
 

@@ -4483,6 +4483,41 @@
 "sk.m3.durum.kapali" = "NOT OPEN ON THIS SERVER";
 "sk.m3.durum.soruluyor" = "CONNECTING…";
 "sk.m3.durum.acik" = "CONNECTED · OPEN ON THIS SERVER";
+/* ═══ SK › BOARDS · kulvar tablosu (tur 18, GET /sk/boards) ═══
+   iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
+   söz kaynağı web `src/i18n/en/boards.json` (Blok 98) bayt bayt; web'de olmayan üç
+   durum satırı (kurulmamis · tahtaYok · okunamadi) iOS'un. TR kardeşi KARAR 23 kapısında. */
+"sk.boards.grup.ranked" = "RANKED · KEYS";
+"sk.boards.grup.fun" = "FUN";
+"sk.boards.grup.odulsuz" = "NO REWARD";
+"sk.boards.kulvar.tradeAvg" = "Trade PnL average";
+"sk.boards.kulvar.account" = "Account %";
+"sk.boards.kulvar.team" = "Team";
+"sk.boards.kulvar.play" = "Cryptomarket";
+"sk.boards.kulvar.arcade" = "Arcade";
+"sk.boards.kulvar.manip" = "Manipulation";
+"sk.boards.kulvar.lfa" = "LFK";
+"sk.boards.kulvar.mergeFall" = "Merge Fall";
+"sk.boards.kulvar.arena" = "PvP Arena";
+"sk.boards.kulvar.volume" = "Volume";
+"sk.boards.kulvar.winRate" = "Win rate";
+"sk.boards.donem.gunluk" = "DAILY";
+"sk.boards.donem.haftalik" = "WEEKLY";
+"sk.boards.donem.aylik" = "MONTHLY";
+"sk.boards.donem.tumZamanlar" = "ALL TIME";
+"sk.boards.puan" = "%@ pts";
+"sk.boards.sirada" = "%@ RANKED";
+"sk.boards.odul.h2oGold" = "%1$@ H2O · %2$@ gold";
+"sk.boards.katil.ranked" = "Close a Ranked trade to appear here.";
+"sk.boards.katil.play" = "Trade in Fun to appear here.";
+"sk.boards.katil.arcade" = "Play an Arcade round to appear here.";
+"sk.boards.katil.manip" = "Close a position or sell a token in manipulation mode to appear here.";
+"sk.boards.katil.lfa" = "Finish an LFK run or focus session to appear here.";
+"sk.boards.katil.mergeFall" = "Finish a Merge Fall game to appear here.";
+"sk.boards.katil.arena" = "Finish a duel or a battle royale to appear here.";
+"sk.boards.kurulmamis" = "THIS LANE ISN'T RUNNING ON THIS SERVER";
+"sk.boards.tahtaYok" = "THE SERVER KEEPS NO BOARD FOR THIS LANE";
+"sk.boards.okunamadi" = "THE SERVER'S ANSWER COULDN'T BE READ";
 "sk.m3.piyasa.acik" = "ON";
 "sk.m3.piyasa.akis" = "LIVE LAUNCHES";
 "sk.m3.piyasa.akis.bos" = "EMPTY · NO LAUNCH IN THE LAST 90 MIN · BE THE FIRST";

@@ -27,7 +27,7 @@ aynı kaynaktan). Bu nöbet o kapıyı kapalı tutar.
                   tahtaYok · okunamadi · tahta. Sınıflama: 404
                   `LANE_NOT_INSTALLED` → kurulmamis · 404 → kapali · decoding →
                   okunamadi · gerisi offline. Satır sabiti/örnek oyuncu 0
-                  (`SKKulvarSatiriDTO(` kurucusu · `@amber` · `rows: [`).
+                  (`SKKulvarSatiriDTO(` / `SKKulvarTahtasiDTO(` kurucusu · `"@ad` sabiti).
                   Boş liste `sk.m3.durum.bos`.
   T5 · DİL      — kodun andığı her `sk.boards.*` anahtarı EN + TR'de var ve
                   EN'deki her `sk.boards.*` kodda anılır; TR değerlerinde
@@ -162,13 +162,13 @@ def main() -> int:
     sinif = govde(servis, "static func sinifla")
     if not re.search(r'"LANE_NOT_INSTALLED"[^\n]*\.kurulmamis', sinif):
         k.append("T4 404 LANE_NOT_INSTALLED → `.kurulmamis` yok")
-    if not re.search(r"404[^\n]*\n?[^\n]*\.kapali", sinif):
+    if not re.search(r"404[^\n]*(?:\n[^\n]*){0,2}\breturn\s+\.kapali", sinif):
         k.append("T4 404 → `.kapali` yok")
     if not re.search(r"\.decoding[^\n]*\.okunamadi", sinif):
         k.append("T4 decoding → `.okunamadi` yok")
     if not re.search(r"return\s+\.offline\s*\}?\s*$", sinif.strip().rstrip("}").strip()):
         k.append("T4 sınıflamanın son dalı `.offline` değil")
-    if "SKKulvarSatiriDTO(" in tum or "@amber" in tum or re.search(r"\brows\s*:\s*\[", tum):
+    if "SKKulvarSatiriDTO(" in tum or "SKKulvarTahtasiDTO(" in tum or re.search(r'"@\w', tum):
         k.append("T4 tahta dosyalarında satır sabiti/örnek oyuncu var")
     if '"sk.m3.durum.bos"' not in gorunum:
         k.append("T4 boş liste `sk.m3.durum.bos` yazmıyor")
@@ -209,7 +209,7 @@ def main() -> int:
     # ── T7 kapı ────────────────────────────────────────────────────────────
     if "SKM3KokYoklamasi(.boards)" not in kok or "yokla()" not in kok:
         k.append("T7 BOARDS kökü `/sk/boards/me` yoklamasını tutmuyor")
-    if not re.search(r"case\s+\.acik\s*,\s*\.bos\s*:[^\n]*\n?\s*SKKulvarTahtasi\(", kok):
+    if not re.search(r"case\s+\.acik\s*,\s*\.bos\s*:[^\n]*(?:\n[^\n]*)?SKKulvarTahtasi\(", kok):
         k.append("T7 tahta yalnız `.acik, .bos`ta çizilmiyor")
     if "SKM3KokIskeleti(" not in kok:
         k.append("T7 öteki hâlde iskelet durum yazmıyor")
