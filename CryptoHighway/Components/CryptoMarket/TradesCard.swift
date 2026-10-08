@@ -308,7 +308,13 @@ struct TradesCard: View {
                     UIPasteboard.general.string =
                         // PARA İŞARETİ (P1XSymbol.swift) — ENTRY/CLOSE kripto
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
-                        "\(coinName) · \(leverage)x \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice, dil: AppLocale.paraDili))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice, dil: AppLocale.paraDili))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
+                        // Sözcükler uygulama dilinde (GİRİŞ · KAPANIŞ · OYUN İÇİ);
+                        // LONG/SHORT · PNL iki dilde aynı.
+                        AppLocale.t("trades.engrave.line",
+                                    coinName, "\(leverage)", side.buyukHarf(.kod),
+                                    formattedPrice(entryPrice, dil: AppLocale.paraDili),
+                                    closePrice.isEmpty ? "" : AppLocale.t("trades.engrave.close", formattedPrice(closePrice, dil: AppLocale.paraDili)),
+                                    pnlValuePlain, pnlPercentText)
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {

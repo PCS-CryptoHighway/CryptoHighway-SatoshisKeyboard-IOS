@@ -185,5 +185,21 @@
 			<string>%d Convergence kazanıldı — artık senin</string>
 		</dict>
 	</dict>
+	<key>trial.uses</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@trades@</string>
+		<key>trades</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d İŞLEM</string>
+			<key>other</key>
+			<string>%d İŞLEM</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

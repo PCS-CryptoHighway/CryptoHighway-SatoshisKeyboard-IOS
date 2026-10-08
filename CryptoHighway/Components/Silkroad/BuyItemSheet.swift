@@ -368,9 +368,10 @@ struct BuyItemModal: View {
                                     .trimmingCharacters(
                                         in: .whitespacesAndNewlines
                                     )
-                                    .isEmpty ? "BUY" : "BID/ASK"
+                                    .isEmpty ? AppLocale.t("BUY") : AppLocale.t("BID/ASK")
 
-                            Text(LocalizedStringKey(actionTitle))
+                            // Uygulama dili (LocalizedStringKey cihaz dilini okurdu).
+                            Text(verbatim: actionTitle)
                                 .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(Color.rdlMetin)
                         }

@@ -38,6 +38,10 @@ enum RecordsLedger {
     }
 
     // Sıra = pass başına tek-seçim önceliği (en visceral önce).
+    // `title` = EN KANON BİÇİMİ, sunucu sözleşmesi (Server
+    // `tests/icerik/paralel-kulvar-nobet.test.ts` bu literali okur). Ekrana
+    // BASILMAZ: kutlama High Water listesinin AYNI anahtarını uygulama dilinde
+    // okur (`ParallelLanesMetin`, EN+TR) — Y7, 2026-10-08.
     private static let metrics: [Metric] = [
         Metric(key: "combo", icon: "scope",
                rungs: [10, 25, 50, 100, 250, 500, 1000, 2500, 5000],
@@ -141,7 +145,7 @@ enum RecordsLedger {
 
         let payload = AchievementUnlockPayload(
             id: "record-\(metric.key)-\(rung)",
-            title: metric.title(rung),
+            title: ParallelLanesMetin.tf("highwater.measure.\(metric.key).title", rung),
             description: AppLocale.t("records.newPersonalRecord"),
             categoryColor: accentHex,
             icon: metric.icon,

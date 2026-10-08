@@ -372,11 +372,12 @@ struct RealizeSpec: Identifiable {
             && !UserDefaults.standard.bool(forKey: "hasSeenFirstTriumph")
         // Z-10 (2026-08-14) — YALNIZ STRING anahtarlandı; süre/sarsıntı/ses/
         // magnitude fabrikada bit-birebir (kutlama yasası). TAKE PROFIT /
-        // STOP LOSS = TP/SL kanonik açılımları [K], EN kalır.
+        // STOP LOSS açılımı TR'de KÂR AL · ZARAR DURDUR (KARAR 58 c; yalnız
+        // dar TP/SL iki dilde aynı kalır).
         let header: String? = isLiq
             ? (firstHurt ? AppLocale.t("pnl.first.fall") : AppLocale.t("pnl.liquidated"))
             : (firstTriumph ? AppLocale.t("pnl.first.edge")
-               : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil))
+               : (isTPSL ? AppLocale.t(isProfit ? "pnl.header.tp" : "pnl.header.sl") : nil))
         let duration: TimeInterval = (firstHurt || firstTriumph) ? 2.6 : (isLiq ? 1.8 : (isProfit ? 1.4 : 1.2))
         // MULTI-KILL TRANSFER — bandı MUTASYON-SUZ önizle (projectedBandLabel = level+1);
         // gerçek sayım render'da (registerHeat=isProfit → startAnimation'da registerWin).

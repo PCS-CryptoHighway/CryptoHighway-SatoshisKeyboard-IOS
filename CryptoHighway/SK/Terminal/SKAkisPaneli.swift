@@ -66,7 +66,7 @@ private struct SKAkisSatirKarti: View {
         let lik = satir.kind == "liquidation"
         let long = satir.side == "long"
         HStack(spacing: normalize(6)) {
-            Text(verbatim: lik ? "LIQ" : "OPEN")
+            Text(verbatim: AppLocale.t(lik ? "akis.kind.liq" : "akis.kind.open"))
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(lik ? Color.rdlZarar : Color.rdlSoluk)

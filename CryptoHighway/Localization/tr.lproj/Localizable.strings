@@ -4995,3 +4995,43 @@
 "orderhub.standThisWeek" = "BU HAFTA %@ KİŞİ AYAKTA";
 "orderhub.witness.earn" = "Tanıklık LFA'da kazanılır — halkını selamlamak için bir koşu yap.";
 "orderhub.witness.spent" = "Bugünkü tanıklık bitti. Bir LFA koşusu daha, bir selam daha.";
+
+/* ── Y7 borcu (2026-10-08, sk-k6-y7) — dilsiz İngilizce başlıklar anahtarlandı.
+   TP/SL açılımı KARAR 58 c; çarpan KARAR 62 b (sonda küçük x); oyun adları,
+   DŌJŌ · TERMINAL · PRIMAL · GOLD · P1X · MASTER · COMBO · APS · PNL kanonik;
+   klavye KARAR 57 d (İngilizce kelimeye TR ek takılmaz). */
+"pnl.header.tp" = "KÂR AL";
+"pnl.header.sl" = "ZARAR DURDUR";
+"trades.engrave.line" = "%1$@ · %2$@x %3$@ · GİRİŞ $%4$@%5$@ · PNL %6$@ (%7$@) · OYUN İÇİ — CryptoHighway";
+"trades.engrave.close" = " · KAPANIŞ $%@";
+"daily.returnStreak.best" = "EN İYİ %@";
+"hero.rank.unsworn" = "DOKTRİNSİZ";
+"hero.rank.aspirant" = "ADAY";
+"hero.rank.earned" = "◆ UNVAN ◆";
+"hero.epithet.combat" = "ZİNCİRİN USTASI";
+"hero.epithet.streak" = "KEEPER · ALEV";
+"hero.epithet.forge" = "QUANTUM REFORGE ELİ";
+"hero.epithet.wealth" = "KASANIN EFENDİSİ";
+"hero.epithet.collector" = "KEEPER · RELIC";
+"hero.strand.combat" = "ZİNCİR";
+"hero.strand.streak" = "ALEV";
+"hero.strand.forge" = "QUANTUM REFORGE";
+"hero.strand.wealth" = "KASA";
+"hero.strand.collector" = "RELIC";
+"lfa.equipment.complete" = "TAMAMLANDI";
+"trial.taste.cta" = "%@x TAT";
+"market.edge.trial" = "AVANTAJIN · %@x DENEMEDE";
+"market.edge.none" = "AVANTAJIN · %@";
+"market.edge.line" = "AVANTAJIN · %1$@ · %2$@x";
+"market.edge.keyboardWord" = "KLAVYE YÜKSELTME · %@";
+"market.edge.keyboardPlus" = "KLAVYE +%@";
+"market.prov.noKeyboard" = "DERİNLER KLAVYE İSTER · DŌJŌ DÜŞÜRÜR";
+"market.prov.max" = "DŌJŌ → TERMINAL · PRIMAL · ÜSTTE BASAMAK YOK";
+"market.prov.takes" = "DŌJŌ → TERMINAL · +%1$@ BEDELİ %1$@ GOLD · %2$@ · KOPYA · MASTER";
+"market.prov.risks" = "DŌJŌ → TERMINAL · +%1$@ RİSKİ %1$@ GOLD · %2$@ · KOPYA · MASTER";
+"akis.kind.liq" = "LİK";
+"akis.kind.open" = "AÇIK";
+"item.stage.standard" = "◆ STANDART ◆";
+"item.stage.list" = "LİSTELE · TERMINAL";
+"item.stage.listed" = "LİSTELENDİ · TERMINAL";
+"item.level.base" = "TABAN";
