@@ -5149,3 +5149,47 @@
 "orderhub.standThisWeek" = "%@ STAND THIS WEEK";
 "orderhub.witness.earn" = "Witness is earned in LFA — run a session to salute your people.";
 "orderhub.witness.spent" = "Today's witness is spent. Another LFA run, another salute.";
+
+/* ── Y7 borcu (2026-10-08, sk-k6-y7) — dilsiz İngilizce başlıklar anahtarlandı.
+   TP/SL açılımı KARAR 58 c; çarpan KARAR 62 b (sonda küçük x); oyun adları,
+   DŌJŌ · TERMINAL · PRIMAL · GOLD · P1X · MASTER · COMBO · APS · PNL kanonik. */
+"pnl.header.tp" = "TAKE PROFIT";
+"pnl.header.sl" = "STOP LOSS";
+"trades.engrave.line" = "%1$@ · %2$@x %3$@ · ENTRY $%4$@%5$@ · PNL %6$@ (%7$@) · IN-GAME — CryptoHighway";
+"trades.engrave.close" = " · CLOSE $%@";
+"daily.returnStreak.best" = "BEST %@";
+"records.title.combo" = "%d COMBO";
+"records.title.chains" = "%d CHAINS";
+"records.title.aps" = "%d APS PEAK";
+"records.title.plays" = "%d PLAYS";
+"records.title.watch" = "%d-DAY WATCH";
+"hero.rank.unsworn" = "UNSWORN";
+"hero.rank.aspirant" = "ASPIRANT";
+"hero.rank.earned" = "◆ THE ◆";
+"hero.epithet.combat" = "MASTER OF THE CHAIN";
+"hero.epithet.streak" = "KEEPER OF THE FLAME";
+"hero.epithet.forge" = "HAND OF THE FORGE";
+"hero.epithet.wealth" = "LORD OF THE VAULT";
+"hero.epithet.collector" = "KEEPER OF RELICS";
+"hero.strand.combat" = "THE CHAIN";
+"hero.strand.streak" = "THE FLAME";
+"hero.strand.forge" = "THE FORGE";
+"hero.strand.wealth" = "THE VAULT";
+"hero.strand.collector" = "RELICS";
+"lfa.equipment.complete" = "COMPLETE";
+"trial.taste.cta" = "TASTE %@x";
+"market.edge.trial" = "YOUR EDGE · %@x ON TRIAL";
+"market.edge.none" = "YOUR EDGE · %@";
+"market.edge.line" = "YOUR EDGE · %1$@ · %2$@x";
+"market.edge.keyboardWord" = "KEYBOARD %@ RAISED";
+"market.edge.keyboardPlus" = "KEYBOARD +%@";
+"market.prov.noKeyboard" = "THE DEEP ASKS FOR A KEYBOARD · THE DŌJŌ DROPS THEM";
+"market.prov.max" = "DŌJŌ → TERMINAL · PRIMAL · NO RUNG ABOVE";
+"market.prov.takes" = "DŌJŌ → TERMINAL · +%1$@ TAKES %1$@ GOLD · %2$@ · COPY · MASTER";
+"market.prov.risks" = "DŌJŌ → TERMINAL · +%1$@ RISKS %1$@ GOLD · %2$@ · COPY · MASTER";
+"akis.kind.liq" = "LIQ";
+"akis.kind.open" = "OPEN";
+"item.stage.standard" = "◆ STANDARD ◆";
+"item.stage.list" = "LIST ON TERMINAL";
+"item.stage.listed" = "LISTED ON TERMINAL";
+"item.level.base" = "BASE";

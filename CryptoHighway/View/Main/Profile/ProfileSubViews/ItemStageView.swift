@@ -207,7 +207,7 @@ struct ItemStageView: View {
 
     private var tierBanner: String {
         let tag = item.tierInfo.stageTag
-        return tag.isEmpty ? "◆ STANDARD ◆" : "◆ \(tag) ◆"
+        return tag.isEmpty ? AppLocale.t("item.stage.standard") : "◆ \(tag) ◆"
     }
 
     private var stageBlock: some View {
@@ -532,7 +532,7 @@ struct ItemStageView: View {
             // bant yalnız kanıtlanmış aksiyonu gösterir.
 
             if isSellable {
-                bandButton(listed ? "LISTED ON TERMINAL" : "LIST ON TERMINAL", prominent: false) {
+                bandButton(AppLocale.t(listed ? "item.stage.listed" : "item.stage.list"), prominent: false) {
                     listError = nil  // önceki oturumun hatası yeni sheet'e sızmaz
                     showListSheet = true
                 }
@@ -622,7 +622,7 @@ struct ItemStageView: View {
         // ZERO LAW (Doktrin 2. Kural) — dövülmemiş relic "+0" basmaz; taban
         // seviyesi kendi adıyla söylenir (uydurma seviye YOK).
         let lvl = info.displayLevel ?? 0
-        return lvl > 0 ? "+\(lvl)" : "BASE"
+        return lvl > 0 ? "+\(lvl)" : AppLocale.t("item.level.base")
     }
 
     // MARK: - Entrance (tek atış)

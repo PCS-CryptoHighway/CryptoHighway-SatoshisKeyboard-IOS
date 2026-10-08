@@ -498,7 +498,7 @@ struct LongShortSheet: View {
                             .tracking(1.5)
                             .foregroundStyle(Color.rdlMetin)
                         Spacer()
-                        Text("\(uses) TRADES")
+                        Text(AppLocale.plural("trial.uses", uses))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlSoluk)
                     }
@@ -510,7 +510,7 @@ struct LongShortSheet: View {
                         hapticFeedback()
                         trialVM.start()
                     } label: {
-                        Text(trialVM.isStarting ? "..." : "TASTE \(lev)x")
+                        Text(trialVM.isStarting ? "..." : AppLocale.t("trial.taste.cta", "\(lev)"))
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .tracking(1)
                             .foregroundStyle(.colorTabBar)

@@ -1,4 +1,4 @@
-5
+0
 # ulasilabilir: 0
 # hedef: 0 · tarih: 2026-10-31
 # strings_doctor C12 tabanı — döndürülen ham cümle (≥4 kelime).
@@ -37,3 +37,4 @@
 # kanıtlar): kırık değil, KIRILGAN — cümle değişirse çeviri sessizce düşer.
 # O borç F3.2'nin işidir (nokta-anahtara geçiş), bu sayaçların değil.
 # 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 0
+# 2026-10-08 · MANDAL: taban 5 → 0 — strings_doctor otomatik kilitledi [agac: kirli].

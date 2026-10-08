@@ -3,6 +3,8 @@
 # tabandan düşer → nöbet kırmızı: dokunan satırı ya düzeltir ya da gerekçeyle
 # yeniden yazar. Bulunmayan satır → "taban bayat" kırmızısı (mandal yalnız daralır).
 # "BORÇ" sınıfı düzeltilecek işin listesidir; ötekiler gerekçeli muafiyettir.
+# 2026-10-08 sk-k6-y7: BORÇ 15 → 0 — 14 satır AppLocale anahtarına geçti, LFAPlay
+# OMEG/ONE "kanonik" muafa döndü (oyun tuşu kısaltması, ULTI emsali). Yeni BORÇ satırı eklenmez.
 Components/Common/SideFormatter.swift	tel: sunucuya giden değer, ekranda görünmez	var wireValue: String { self == .short ? "ATTACK" : "REINFORCE" }
 Components/LFAGame/BareChain/BareChainCekirdegi.swift	iç karar: hareket kipi adı, ekranda görünmez	kareButcesiOlculdu ? "CROSSFADE" : "SNAP"
 NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	tel: sunucuya giden değer, ekranda görünmez	type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
@@ -13,3 +15,4 @@ SK/Terminal/SKAjanDurumu.swift	iki dilde aynı: LONG/SHORT (sk-k6-tr DURUM, KARA
 View/Main/Market/MarketScreenViewModel.swift	tel: sunucuya giden değer, ekranda görünmez	let type = isLimitOrder ? "LIMIT" : "MARKET"
 View/Main/Terminal/NewTerminalView.swift	tel: sunucuya giden değer, ekranda görünmez	side: vm.isBuyMode ? "BUY" : "SELL",
 View/Main/Terminal/NewTerminalViewModel.swift	tel: sunucuya giden değer, ekranda görünmez	let side = isBuyMode ? "BUY" : "SELL"
+View/Main/Game/LFAPlayView.swift	kanonik: Omegatsu/Onegetsu tuş kısaltması, iki dilde aynı (ULTI emsali, tr_etiket_kopyasi OZEL_AD ulti; TR OMEGATSU kalır)	Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
