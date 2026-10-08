@@ -4197,7 +4197,7 @@
 "sk.ajan.rota.events" = "Olay piyasaları";
 "sk.ajan.rota.manipulation" = "Manipülasyon modu";
 "sk.ajan.rota.launch" = "Token lansman rampası";
-"sk.ajan.rota.lfa" = "Laser Focus Again";
+"sk.ajan.rota.lfa" = "LFK";
 "sk.ajan.rota.mergefall" = "Merge Fall";
 "sk.ajan.rota.arena.duel" = "PvP Arena";
 "sk.ajan.rota.arena.royale" = "Battle royale lobisi";
@@ -4229,7 +4229,7 @@
 "sk.ajan.sozluk.royale" = "Yirmi oyuncu, tek piyasa. Her dakika en düşük PnL elenir; ayakta kalan son kişi kazanır.";
 "sk.ajan.sozluk.duel" = "Düello aynı piyasa ve bakiyede 1, 3 ya da 5 dakikadır; her taraf kendi klavyesinin kaldıracıyla. ELO 1.200'den başlar.";
 "sk.ajan.sozluk.arcade" = "Sonraki tur için yukarı ya da aşağı, giriş 1 gold. Kazananlar havuzu bölüşür; küçük taraf kazanırsa jackpot.";
-"sk.ajan.sozluk.lfa" = "Laser Focus Again: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
+"sk.ajan.sozluk.lfa" = "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
 "sk.ajan.sozluk.mergeFall" = "Düşen tuşlar bir üst kademeye birleşir. Düşme hızı BTC'nin canlı bir dakikalık oynaklığını izler.";
 "sk.ajan.sozluk.manipulation" = "Manipülasyon modu emirlerinin fiyatı gerçekten oynattığı oyun içi bir piyasadır; sanal token lansmanları, pump'lar ve rug'lar.";
 "sk.ajan.sozluk.keeper" = "Tek bir Satoshi’s Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, sahibinin kalkanının indiği bir gün el değiştirir.";

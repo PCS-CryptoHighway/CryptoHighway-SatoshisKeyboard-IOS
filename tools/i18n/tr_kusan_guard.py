@@ -51,13 +51,11 @@ DIZE = re.compile(r'"(?:[^"\\]|\\.)*"')
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 
 # İstisna tablosu: (dosya [KOK'a göre], değer — dosyada birebir, gerekçe).
-ISTISNA = [
-    ("CryptoHighway/SK/Bilgi/icerik-tr/terminal.icerik.tr.json",
-     "pil takılı değilse",
-     "EN 'battery loaded' — yükleme rolü, equip değil (Server ⓘ aynası; pil→batarya ayrı bulgu, KARAR 59)"),
-    ("CryptoHighway/SK/Bilgi/icerik-tr/terminal.icerik.tr.json",
-     "takılı pilleri korur",
-     "EN 'keeps loaded batteries' — yükleme rolü, equip değil (Server ⓘ aynası)"),
+ISTISNA: list[tuple[str, str, str]] = [
+    # 10-08 (birlesim-6 ← Server birlesim-5 ⓘ aynası, KARAR 59 a/h): iki yükleme
+    # istisnası ("pil takılı değilse" · "takılı pilleri korur") Server'ın
+    # tr-batarya diliminde "batarya yüklü değilse" / "… bataryaları" oldu →
+    # dosyada yoklar, T5 çürümüş dedi; tablodan çıktılar. Geri gelirlerse T3 yakar.
 ]
 
 

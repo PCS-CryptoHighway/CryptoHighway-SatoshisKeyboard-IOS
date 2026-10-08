@@ -33,8 +33,8 @@ MUTASYONLAR = [
      '"lfa.combo": {', None),
     ("M5 Swift TR koç dizesi geri", "T4", KOC,
      "bir Klavye kuşanılı olmalı.", "bir Klavye takılı olmalı."),
-    ("M6 yükleme istisnası değişti", "T5", TERM,
-     "pil takılı değilse", "pil yoksa"),
+    ("M6 eski yükleme cümlesi geri (istisna yok)", "T3", TERM,
+     "batarya yüklü değilse", "pil takılı değilse"),
 ]
 
 
