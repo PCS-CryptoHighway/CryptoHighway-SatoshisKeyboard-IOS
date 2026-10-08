@@ -176,6 +176,7 @@ struct ActivityView: View {
                         }
                         DailyReturnActivityCard()                              // Daily Streak
                         QuestStripView()                                       // Daily Ops
+                            .id(SKRayKoku.dailyQuestsCipasi)                   // SK ajan/çekmece DAILY QUESTS çıpası
                             .padding(.top, normalizeHeight(12))
                         Button {                                               // Market Ops
                             hapticFeedback()
@@ -564,6 +565,7 @@ private struct ActivityExtrasNavSection: View {
             // Dalga 12 (FAZ-2 quest) — günlük görev şeridi (self-gating,
             // QUESTS_ENABLED kapalıyken sıfır iz).
             QuestStripView()
+                .id(SKRayKoku.dailyQuestsCipasi)   // SK ajan/çekmece DAILY QUESTS çıpası (D-a)
                 .padding(.top, normalizeHeight(12))
 
             // Community — Order presence (self-gating: Order yoksa/kapalıysa

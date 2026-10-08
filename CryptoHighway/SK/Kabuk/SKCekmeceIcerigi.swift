@@ -54,7 +54,10 @@ enum SKCekmeceIcerigi {
         .init(ad: "PVP ROYALE",      hedef: .yol(.arenaRoyale)),
         .init(ad: "MERGE FALL",      hedef: .yol(.mergeFall)),
         .init(ad: "BOARDS",          hedef: .yol(.skBoards)),
-        .init(ad: "STREAK & QUESTS", hedef: .yol(.streakHub)),
+        // D-a (2026-10-08): "STREAK & QUESTS" tek satırı StreakHub'a gidiyordu, görevler
+        // orada değil. Satır ikiye: STREAK → StreakHub · DAILY QUESTS → Activity çıpası.
+        .init(ad: "STREAK",          hedef: .yol(.streakHub)),
+        .init(ad: "DAILY QUESTS",    hedef: .yol(.dailyQuests)),
         .init(ad: "INVITE & GIFT",   hedef: .yol(.inviteGift)),
         .init(ad: "TRANSPARENCY",    hedef: .yol(.transparency)),
         .init(ad: "SK WALLET",       hedef: .yol(.wallet)),

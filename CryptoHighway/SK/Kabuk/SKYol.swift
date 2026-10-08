@@ -47,6 +47,10 @@ enum SKYol: String, CaseIterable, Hashable {
     /// TRUE MIND — ayrı ekran DEĞİL: Activity'nin `TrueMindCard` çıpası
     /// (M1-E · E-2, mimari notu §9 D8: "bir ad = bir anlam"; TME de bu ad).
     case trueMind
+    /// DAILY QUESTS — ayrı ekran DEĞİL: Activity'nin `QuestStripView` çıpası
+    /// (D-a 2026-10-08; M0 "DAILY OPS = CH quests + SK görevleri tek liste").
+    /// Şerit sunucu kapalıyken kendini gizler; çıpa yoksa kaydırma yapılmaz.
+    case dailyQuests
     case signal
     case lfa
     case lfaPlay
@@ -187,6 +191,9 @@ enum SKYol: String, CaseIterable, Hashable {
         case .notifications:  router.pushNotificationsScreen()
         case .trueMind:
             SKKabukDurumu.ortak.activityCipasi = SKRayKoku.trueMindCipasi
+            router.skPushActivity()
+        case .dailyQuests:
+            SKKabukDurumu.ortak.activityCipasi = SKRayKoku.dailyQuestsCipasi
             router.skPushActivity()
         case .signal:         router.pushSignal()
         case .lfa:            router.pushLFA()
