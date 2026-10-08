@@ -127,7 +127,7 @@ def main() -> int:
         print("\n  Emsal: `ThresholdGate.anahtar` (literal) + `metin` · `ThresholdEyebrow` `Text(gate.metin)` ·"
               " EN = rawValue · TR = KARAR 71 tablosu (marka adı EN + kesme işareti).")
         return 1
-    print("✅ RİTÜEL DİLİ: 13 kapı adı anahtarlı · eyebrow `metin` çiziyor · EN = rawValue · TR KARAR 71 tablosuyla birebir ·"
+    print(f"✅ RİTÜEL DİLİ: {len(TABLO)}/{len(vakalar)} kapı adı anahtarlı · eyebrow `metin` çiziyor · EN = rawValue · TR KARAR 71 tablosuyla birebir ·"
           " marka adı EN + kesme · \"[K] EN kalır\" notu yok")
     return 0
 
