@@ -82,12 +82,15 @@ struct SKFiyatGrafigi: View {
     /// Yükleme döngüsü (`.task`), tik beslemesi, çizgiler DEĞİŞMEDİ: grafik
     /// gelince `updateUIView` bekleyen mumları ve çizgileri aynen basar.
     @State private var grafikHazir = false
+    /// Grafik motoru kurulamadı (`TradingChart.cizimHatasi`): alan boş kalmaz,
+    /// katman satırını basar (`grafik_yukleme_guard` G3/G4).
+    @State private var cizimYok = false
 
     var body: some View {
         grafik
             .frame(height: normalize(240))
             .overlay(alignment: .topLeading) {
-                SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu)
+                SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok)
             }
             .onAppear {
                 gorunur = true
@@ -129,7 +132,8 @@ struct SKFiyatGrafigi: View {
     @ViewBuilder private var grafik: some View {
         if grafikHazir {
             TradingChart(candles: mumlar, symbol: sembol, interval: "1m", dil: AppLocale.paraDili,
-                         tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)
+                         tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler,
+                         cizimHatasi: { cizimYok = true })
         } else {
             Color.clear
         }
@@ -193,10 +197,12 @@ struct SKFiyatGrafigi: View {
 /// · OFFLINE + son görülen mum var → mumlar SOLUK (zemin örtüsü) + tek satır
 /// · OFFLINE + mum yok → tek satır
 /// · hesap yok → hesap satırı · bağlıyken boş → yükleme notu (ör. "No live source yet.")
+/// · ilk yanıt gelmeden → "Loading the chart…" · grafik motoru kurulamadı → "CHART OFFLINE · live price above"
 private struct SKGrafikCanlilikKatmani: View {
     let sembol: String
     let mumVar: Bool
     let not: SKTerminalHatasi?
+    let cizimYok: Bool
 
     /// Son görülen veri bu kadar görünür kalır (OFFLINE emsali `SKUyanisRoot` 0.6).
     static let solukGorunurluk = 0.6
@@ -226,7 +232,12 @@ private struct SKGrafikCanlilikKatmani: View {
     private func satir(_ durum: SKBeslemeDurumu) -> String? {
         if not == .hesapGerekli { return AppLocale.t(SKTerminalHatasi.hesapGerekli.metinAnahtari) }
         if durum == .cevrimdisi { return AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data") }
-        if !mumVar, let not { return AppLocale.t(not.metinAnahtari) }
+        if cizimYok { return AppLocale.t("sk.terminal.grafik.cizimYok", value: "CHART OFFLINE · live price above") }
+        if !mumVar {
+            if let not { return AppLocale.t(not.metinAnahtari) }
+            // İlk yanıt gelene dek alan boş kalmaz (rol: `sk.terminal.*.bekliyor`).
+            return AppLocale.t("sk.terminal.grafik.bekliyor", value: "Loading the chart…")
+        }
         return nil
     }
 }
