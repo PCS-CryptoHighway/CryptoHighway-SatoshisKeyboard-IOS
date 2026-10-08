@@ -1,0 +1,4 @@
+# ONAYSIZ TR — iOS-yerli a11y anahtarları (KARAR 81'in iOS aynası; nöbet a11y_sabit_dize A3)
+# Server i18n evi yalnız `sk.*` taşır; `a11y.*` iOS'un evidir. TR satırı tabloya yazılır ve
+# oyuncu TR'yi duyar; onay durumu burada durur. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c):
+# onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla.
