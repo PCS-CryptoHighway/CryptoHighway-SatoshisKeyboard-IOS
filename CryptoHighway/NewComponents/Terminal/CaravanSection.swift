@@ -991,7 +991,7 @@ private struct DoctrineOffersEyebrow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            Text("OFFERS")
+            Text(AppLocale.t("etiket.offers"))
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
 

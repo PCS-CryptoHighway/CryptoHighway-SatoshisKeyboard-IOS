@@ -92,7 +92,7 @@ struct LFAActivityCard: View {
             Spacer(minLength: 0)
 
             HStack(spacing: normalizeWidth(4)) {
-                Text("ENTER")
+                Text(AppLocale.t("etiket.enter"))
                     .foregroundStyle(purple)
                     .rdlYazi(.bolum)
                 Image(systemName: "arrow.right")
@@ -201,7 +201,7 @@ struct LFAActivityCard: View {
                 .fill(Color.brandCyan)
                 .frame(width: normalize(6), height: normalize(6))
                 .shadow(color: Color.brandCyan.opacity(0.6), radius: 3)
-            Text("READY")
+            Text(AppLocale.t("etiket.ready"))
                 .foregroundStyle(Color.brandCyan)
                 .rdlYazi(.satir)
         }

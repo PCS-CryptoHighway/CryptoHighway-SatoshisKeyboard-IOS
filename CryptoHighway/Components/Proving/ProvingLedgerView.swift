@@ -230,7 +230,7 @@ struct ProvingLedgerView: View {
     private func mesafeYazisi(_ satir: ReckoningRow) -> String {
         guard let mesafe = satir.distanceFromDeclared else { return "—" }
         let yuzde = NSDecimalNumber(decimal: mesafe).doubleValue * 100
-        return ProvingMetin.tf("proving.file.drift", String(format: "%.2f%%", yuzde))
+        return ProvingMetin.tf("proving.file.drift", SKSayi.bps(yuzde * 100, dil: AppLocale.paraDili, hane: 2...2))   // EN 0.12% · TR %0,12
     }
 
     /// Oranı OLDUĞU GİBİ basar; yalnız kuyruk sıfırları kırpılır (98,9252 → 98,9252
@@ -241,7 +241,9 @@ struct ProvingLedgerView: View {
             while s.hasSuffix("0") { s.removeLast() }
             if s.hasSuffix(".") { s.removeLast() }
         }
-        return "%" + s
+        // Yuvarlama yok, yalnız ayraç ve `%`ın yeri dile göre (KARAR 52 i):
+        // EN `98.9252%` · TR `%98,9252`. Eski hâl EN'de de `%98.9252` basıyordu.
+        return AppLocale.paraDili == .tr ? "%" + s.replacingOccurrences(of: ".", with: ",") : s + "%"
     }
 
     // MARK: - Kapsam — iki ölçek tek ortalamaya girmez

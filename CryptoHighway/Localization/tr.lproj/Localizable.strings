@@ -4917,3 +4917,62 @@
 "lfa.passive.picker.empty" = "Seçilecek başka bir LFA eşyan yok.";
 "lfa.passive.badgeRule" = "Rozeti açmak için herhangi 3 LFA eşyasını kuşan. Pasif olarak sahip olduğun bir eşyayı seç; o eşyanın kendi seviyesinde çalışır.";
 "subs.ultimate.scope" = "Sanal $ satılmaz ve hızlandırılmaz. Eşyalar LFA'nın oynanışını değiştirir; $'ın yalnız kendi koşularından gelir.";
+
+/* ── iOS 4. dalga · TR K6 etiket nöbeti Y1 (2026-10-08): bu etiketler
+   `Text("…")` / düğme `title:` düz dizesiyle tabloda aranıyordu ama anahtar
+   yoktu → TR ekranda İngilizce kalıyordu. Anlamlı anahtar + `AppLocale.t`
+   (cümle-anahtar mandalı C4 artmaz). İki dilde aynı kalanlar: TP/SL (KARAR
+   58 c), LONG/SHORT, STREAK, oyun ve sekme adları, kanonik ad LEADERBOARD ·
+   CODEX. TR kelimeler üründe zaten kullanılanlardan. */
+"etiket.status" = "Durum";
+"etiket.resting" = "BEKLEYEN";
+"etiket.tpsl" = "TP/SL";
+"etiket.combo" = "kombo";
+"etiket.update" = "Güncelle";
+"etiket.fps" = "FPS";
+"etiket.new" = "▲ YENİ";
+"etiket.enter" = "GİR";
+"etiket.ready" = "HAZIR";
+"etiket.tomorrow" = "YARIN";
+"etiket.done" = "BİTTİ";
+"etiket.streak" = "STREAK";
+"etiket.offers" = "TEKLİFLER";
+"etiket.short" = "SHORT";
+"etiket.long" = "LONG";
+"etiket.loadout" = "Teçhizat";
+"etiket.mr" = "MR";
+"etiket.aps" = "APS";
+"etiket.tap" = "DOKUN";
+"etiket.ulti" = "ULTI";
+"etiket.perfect" = "KUSURSUZ";
+"etiket.hit" = "İSABET";
+"etiket.whiff" = "ISKA";
+"etiket.minerift" = "MINERIFT";
+"etiket.clash" = "CLASH";
+"etiket.claiming" = "Alınıyor…";
+"etiket.claimAll" = "Tümünü Al";
+"etiket.entering" = "Giriliyor…";
+"etiket.rewards" = "ÖDÜLLER";
+"etiket.leaderboard" = "LEADERBOARD";
+"etiket.you" = "SEN";
+"etiket.codex" = "CODEX";
+"etiket.catalog" = "KATALOG";
+"etiket.worn" = "KUŞANILI";
+"etiket.inscription" = "YAZIT";
+"etiket.notifications" = "BİLDİRİMLER";
+"etiket.patron" = "HAMİ";
+"etiket.trade" = "TAKAS";
+"etiket.allTime" = "TÜM ZAMANLAR";
+"etiket.realizing" = "Kapatılıyor...";
+"etiket.realizeAllConfirm" = "Evet, Tümünü Kapat";
+"etiket.premium" = "PREMIUM";
+"etiket.activity" = "Activity";
+"etiket.next" = "İleri";
+"forge.chip.equal" = "%@ Eş Seviye";
+"forge.chip.boost" = "%@ Boost";
+"stats.chip.day" = "GÜN";
+"stats.chip.period" = "DÖNEM";
+"stats.chip.career" = "KARİYER";
+"dailyReturn.chip.day" = "GÜN %d";
+"signal.apply.confirm" = "Onayla ve Uygula";
+"signal.apply.mustTotal" = "Toplam %@ olmalı";

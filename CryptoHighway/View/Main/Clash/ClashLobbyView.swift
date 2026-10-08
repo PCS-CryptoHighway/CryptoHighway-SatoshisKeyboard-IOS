@@ -85,7 +85,7 @@ struct ClashLobbyView: View {
                 //   yoksa satır hiç çizilmez — durumu üstteki "aranıyor"
                 //   cümlesi zaten taşıyor. Sessizlik, uydurma sayıdan iyidir.
                 let olculenler: [String] = [
-                    vm.queue?.waitedSeconds.map { "\($0)s" },
+                    vm.queue?.waitedSeconds.map { SureBirimi.saniye($0) },
                     vm.queue?.windowPoints.map { "±\($0)" },
                 ].compactMap { $0 }
                 if !olculenler.isEmpty {

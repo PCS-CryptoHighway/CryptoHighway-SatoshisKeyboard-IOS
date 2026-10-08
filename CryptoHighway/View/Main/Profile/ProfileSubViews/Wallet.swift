@@ -161,7 +161,7 @@ struct Wallet: View {
         nf.numberStyle = .percent
         nf.maximumFractionDigits = 0
         nf.locale = LanguageManager.shared.locale
-        return nf.string(from: NSNumber(value: Double(value) / 100.0)) ?? "\(value)%"
+        return nf.string(from: NSNumber(value: Double(value) / 100.0)) ?? SKSayi.bps(Double(value) * 100, dil: AppLocale.paraDili, hane: 0...0)
     }
 
     // Görsel tur 2026-08 — item sayısı ekrandaki diğer bakiyelerle AYNI
@@ -992,7 +992,7 @@ struct Wallet: View {
             }
 
             CustomButton(
-                title: positionsVM.isClosingAllPositions ? "Realizing..." : AppLocale.t("wallet.realizeAll.confirm"),
+                title: positionsVM.isClosingAllPositions ? AppLocale.t("etiket.realizing") : AppLocale.t("wallet.realizeAll.confirm"),
                 bgColor: pnlColor,
                 textColor: Color.rdlMetin,
                 cornerRadius: 12

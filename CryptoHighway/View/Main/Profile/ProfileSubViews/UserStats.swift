@@ -111,13 +111,13 @@ struct UserStats: View {
             }
 
             // Period cards
-            periodCard(title: AppLocale.t("stats.dailyBest"), period: stats.daily)
+            periodCard(title: AppLocale.t("stats.dailyBest"), donem: .gunluk, period: stats.daily)
                 .padding(.horizontal, normalizeWidth(16))
 
-            periodCard(title: AppLocale.t("stats.weeklyBest"), period: stats.weekly)
+            periodCard(title: AppLocale.t("stats.weeklyBest"), donem: .haftalik, period: stats.weekly)
                 .padding(.horizontal, normalizeWidth(16))
 
-            periodCard(title: AppLocale.t("stats.monthlyBest"), period: stats.monthly)
+            periodCard(title: AppLocale.t("stats.monthlyBest"), donem: .aylik, period: stats.monthly)
                 .padding(.horizontal, normalizeWidth(16))
         }
     }
@@ -138,7 +138,7 @@ struct UserStats: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("ALL-TIME")
+                    Text(AppLocale.t("etiket.allTime"))
                         .foregroundStyle(Color.rdlAltinMetin)
                         .rdlYazi(.satir)
                     Text(AppLocale.t("stats.careerBest"))
@@ -191,7 +191,7 @@ struct UserStats: View {
             }
         }
         .padding(normalizeWidth(16))
-        .holoFrame(accent: .orange, label: "CAREER")
+        .holoFrame(accent: .orange, label: AppLocale.t("stats.chip.career"))   // EN CAREER · TR KARİYER
     }
 
     // MARK: - 🆕 F25.9 · Mühür kartı
@@ -241,10 +241,15 @@ struct UserStats: View {
 
     // MARK: - Period Card (HoloFrame wrapped)
 
-    private func periodCard(title: String, period: PeriodBestRanks) -> some View {
+    /// Kartın dönemi — çip ve ikon BUNDAN türer, yerelleşmiş başlığın
+    /// İngilizce sözcüğünden değil (TR'de "Günlük Rekor" "DAILY " ile
+    /// başlamadığı için çip hep PERIOD'a, ikon hep saate düşüyordu).
+    private enum Donem { case gunluk, haftalik, aylik }
+
+    private func periodCard(title: String, donem: Donem, period: PeriodBestRanks) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: 6) {
-                Image(systemName: periodIcon(title))
+                Image(systemName: periodIcon(donem))
                     .font(.system(size: normalize(13), weight: .bold))
                     .foregroundStyle(Color.brandBlue)
                 Text(title)
@@ -294,14 +299,15 @@ struct UserStats: View {
             }
         }
         .padding(normalizeWidth(12))
-        .holoFrame(accent: .cyan, label: title.buyukHarf(.kod).prefix(6) == "DAILY " ? "DAY" : "PERIOD")
+        .holoFrame(accent: .cyan, label: AppLocale.t(donem == .gunluk ? "stats.chip.day" : "stats.chip.period"))   // EN DAY/PERIOD · TR GÜN/DÖNEM
     }
 
-    private func periodIcon(_ title: String) -> String {
-        if title.contains("Daily") { return "sun.max.fill" }
-        if title.contains("Weekly") { return "calendar" }
-        if title.contains("Monthly") { return "calendar.badge.clock" }
-        return "clock.fill"
+    private func periodIcon(_ donem: Donem) -> String {
+        switch donem {
+        case .gunluk:   return "sun.max.fill"
+        case .haftalik: return "calendar"
+        case .aylik:    return "calendar.badge.clock"
+        }
     }
 
     private func rankColor(_ rank: Int) -> Color {

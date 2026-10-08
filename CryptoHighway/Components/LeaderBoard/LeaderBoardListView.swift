@@ -307,14 +307,8 @@ struct LeaderBoardListView: View {
             return scoreText
         }
 
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
-
-        let text = formatter.string(from: NSNumber(value: value)) ?? normalized
-        return text + "%"
+        // EN 12.34% · TR %12,34 (KARAR 52 i) — eski POSIX biçimleyici TR'de de `12.34%` basıyordu.
+        return SKSayi.bps(value * 100, dil: AppLocale.paraDili, hane: 2...2)
     }
 }
 

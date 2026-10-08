@@ -431,7 +431,7 @@ struct DailyReturnSceneView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(12))
-            .holoFrame(accent: .orange, label: "DAY \(today.cycleDay)")
+            .holoFrame(accent: .orange, label: AppLocale.t("dailyReturn.chip.day", today.cycleDay))   // EN DAY 3 · TR GÜN 3
             .padding(.horizontal, normalizeWidth(20))
         }
     }

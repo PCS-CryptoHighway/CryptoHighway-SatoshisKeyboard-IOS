@@ -60,7 +60,7 @@ struct Notifications: View {
                     Image(systemName: "bell.fill")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(headerAccent)
-                    Text("NOTIFICATIONS")
+                    Text(AppLocale.t("etiket.notifications"))
                         .foregroundStyle(headerAccent)
                         .rdlYazi(.bolum)
                     Spacer()

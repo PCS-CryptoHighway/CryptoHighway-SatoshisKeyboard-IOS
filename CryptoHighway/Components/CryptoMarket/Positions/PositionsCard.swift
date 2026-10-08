@@ -277,7 +277,7 @@ struct PositionsCard: View {
                         }
                         .padding(.top, normalizeHeight(12))
 
-                        Text("\(marginBurn)%")
+                        Text(verbatim: SKSayi.bps(Double(marginBurn) * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 60% · TR %60
                             .font(.inter(normalize(11), weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(marginBurn >= 60 ? Color.colorError : Color.likidasyonTuruncu)

@@ -493,7 +493,7 @@ struct MainTabView: View {
                 .toolbar(.visible, for: .tabBar)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("bolt.fill"))
-                    Text("Activity")
+                    Text(AppLocale.t("etiket.activity"))
                 }
                 .tag(BottomTab.main)
 

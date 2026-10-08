@@ -247,7 +247,7 @@ private struct SignalHistoryCard: View {
             Text(title)
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
-            Text(String(format: "%+.2f%%", value))
+            Text(verbatim: SKSayi.yuzde(value, dil: AppLocale.paraDili, hane: 2))   // EN +1.25% · TR +%1,25
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(value >= 0 ? .colorPrimary1 : .colorError)
                 .contentTransition(.numericText())

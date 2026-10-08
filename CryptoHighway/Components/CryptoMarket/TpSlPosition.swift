@@ -180,7 +180,7 @@ struct TpSlPosition: View {
 
             ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
-                Text("TP/SL")
+                Text(AppLocale.t("etiket.tpsl"))
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity, alignment: .leading)

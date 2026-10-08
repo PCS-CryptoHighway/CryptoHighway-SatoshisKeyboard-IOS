@@ -150,7 +150,7 @@ struct LFALaserView: View {
                 Text(String(format: AppLocale.t("lfa.laser.rate"), oran))
                     .monospacedDigit()
                 if let tavan = r.maxHours {
-                    Text("· \(Int(tavan))h")
+                    Text(verbatim: "· " + SureBirimi.saat(Int(tavan)))
                         .monospacedDigit()
                         .opacity(0.6)
                 }
@@ -220,7 +220,7 @@ struct LFALaserView: View {
                 Text(AppLocale.t("lfa.laser.offlineHours"))
                     .foregroundStyle(Self.textMuted)
                     .rdlYazi(.satir)
-                Text("\(result.formattedHours)h")
+                Text(verbatim: SureBirimi.saat(result.formattedHours))
                     .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
             }

@@ -454,7 +454,7 @@ struct Inventory: View {
 
     private var codexSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            Text("CODEX")
+            Text(AppLocale.t("etiket.codex"))
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.bolum)
                 .padding(.top, normalizeHeight(20))
@@ -677,7 +677,7 @@ struct Inventory: View {
         if !locked.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
-                    Text("CATALOG")
+                    Text(AppLocale.t("etiket.catalog"))
                         .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.bolum)
                     Spacer()

@@ -831,7 +831,7 @@ struct StreakHubView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(formatTierRate(effective))
+            Text(KanonikYuzde.yerel(formatTierRate(effective)))   // kaynak EN kanonik (drop_merdiveni nöbeti), gösterim dile göre: TR %0,0999
                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.textBright)
                 .frame(width: normalizeWidth(58), alignment: .trailing)

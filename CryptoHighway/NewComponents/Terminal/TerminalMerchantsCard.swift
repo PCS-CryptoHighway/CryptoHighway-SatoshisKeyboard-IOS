@@ -258,7 +258,7 @@ struct TerminalMerchantsCard: View {
                     .shadow(color: tickColor.opacity(0.5 * tickFlash), radius: normalize(5))
             }
 
-            Text("\(pair.priceChange24h)%")
+            Text(verbatim: SKSayi.yuzde(Double(pair.priceChange24h) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; çözülemeyen değer — (KARAR 52 i)
                 .font(.inter(normalize(10), weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(

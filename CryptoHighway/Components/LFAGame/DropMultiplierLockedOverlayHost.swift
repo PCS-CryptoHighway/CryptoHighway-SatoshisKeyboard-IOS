@@ -195,7 +195,7 @@ struct DropMultiplierLockedOverlayHost: View {
                     color: Color.rdlMetin
                 )
 
-                Text("combo")
+                Text(AppLocale.t("etiket.combo"))
                     .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                     .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)

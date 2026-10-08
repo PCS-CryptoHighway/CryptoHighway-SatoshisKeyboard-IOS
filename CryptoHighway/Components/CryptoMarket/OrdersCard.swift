@@ -139,11 +139,11 @@ struct OrdersCard: View {
                 // kolon bekleme karakteri kazanır. Amber = geçici pencere anayasası
                 // (pending order tam olarak budur). Statik.
                 VStack(alignment: .trailing) {
-                    Text("Status")
+                    Text(AppLocale.t("etiket.status"))
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(Color.rdlSolukIkincil)
 
-                    Text("RESTING")
+                    Text(AppLocale.t("etiket.resting"))
                         .rdlYazi(.bolum)
                         .foregroundStyle(Color.brandAmber)
 

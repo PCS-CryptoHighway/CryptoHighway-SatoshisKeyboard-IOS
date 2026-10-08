@@ -101,7 +101,7 @@ struct DailyReturnActivityCard: View {
                             .font(.body.weight(.bold))
                             .foregroundStyle(Color.brandAmber)
                     } else if today.toplanabilir {
-                        Text("READY")
+                        Text(AppLocale.t("etiket.ready"))
                             .rdlYazi(.bolum)
                             .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(8))
@@ -117,7 +117,7 @@ struct DailyReturnActivityCard: View {
 
                             if let next = tomorrowEntry {
                                 HStack(spacing: normalizeWidth(2)) {
-                                    Text("TOMORROW")
+                                    Text(AppLocale.t("etiket.tomorrow"))
                                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                                         .tracking(1)
                                         .foregroundStyle(Color.rdlSolukIkincil)

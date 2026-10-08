@@ -244,7 +244,7 @@ struct SubscriptionStatus: View {
                     Text("[\(order.title)]")
                         .foregroundStyle(order.accent)
                         .rdlYazi(.bolum)
-                    Text("PATRON")
+                    Text(AppLocale.t("etiket.patron"))
                         .foregroundStyle(Color.rdlMetin)
                         .rdlYazi(.bolum)
                 }

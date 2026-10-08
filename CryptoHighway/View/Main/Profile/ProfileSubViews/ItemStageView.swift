@@ -265,7 +265,7 @@ struct ItemStageView: View {
                     VStack(spacing: normalizeHeight(4)) {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: normalize(24), weight: .bold))
-                        Text("WORN")
+                        Text(AppLocale.t("etiket.worn"))
                             .rdlYazi(.satir)
                     }
                     .foregroundStyle(accent)
@@ -416,7 +416,7 @@ struct ItemStageView: View {
 
             if !item.description.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                    Text("INSCRIPTION")
+                    Text(AppLocale.t("etiket.inscription"))
                         .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                     Text(item.description)

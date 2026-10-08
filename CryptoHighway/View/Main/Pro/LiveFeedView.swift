@@ -73,9 +73,10 @@ struct LiveFeedView: View {
 
     private func elapsedString(since time: TimeInterval) -> String {
         let diff = Int(Date().timeIntervalSince1970 - time)
-        if diff < 60  { return "\(diff)s" }
-        if diff < 3600 { return "\(diff / 60)m" }
-        return "\(diff / 3600)h"
+        // KARAR 58 (d): EN 12s · 5m · 4h · TR 12 sn · 5 dk · 4 sa
+        if diff < 60  { return SureBirimi.saniye(diff) }
+        if diff < 3600 { return SureBirimi.dakika(diff / 60) }
+        return SureBirimi.saat(diff / 3600)
     }
 
     private func formatPrice(_ value: Double) -> String {

@@ -1066,7 +1066,7 @@ struct LFAPlayView: View {
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(apsAccent)
                 .contentTransition(.numericText())
-            Text("APS")
+            Text(AppLocale.t("etiket.aps"))
                 .foregroundStyle(Color.brandMuted)
                 .rdlYazi(.satir)
         }
@@ -1425,7 +1425,7 @@ struct LFAPlayView: View {
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(26), height: normalizeWidth(26))
                     .foregroundStyle(isActive ? Color.rdlMetin : Color.rdlMetin.opacity(0.55))
-                Text("TAP")
+                Text(AppLocale.t("etiket.tap"))
                     .foregroundStyle(isActive ? Color.rdlMetin.opacity(0.95) : Color.rdlMetin.opacity(0.45))
                     .rdlYazi(.satir)
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
@@ -1470,7 +1470,7 @@ struct LFAPlayView: View {
                         lfaStore.canUltimate ? Color.rdlMetin : Color.brandAmber.opacity(0.4)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canUltimate)
-                Text("ULTI")
+                Text(AppLocale.t("etiket.ulti"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(
                         lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : Color.brandAmber.opacity(0.4)

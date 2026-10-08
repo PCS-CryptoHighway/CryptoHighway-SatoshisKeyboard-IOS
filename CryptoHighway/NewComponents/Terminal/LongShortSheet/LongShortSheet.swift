@@ -215,7 +215,7 @@ struct LongShortSheet: View {
             // YÖN SÖZLÜĞÜ — buton kelimesi pozisyon kartındaki kelimeyle
             // AYNI. Trading-standard renk korunur: LONG (green) / SHORT (red).
             CustomButton(
-                title: orderVM.isLoadingCreate ? "..." : (isShort ? "SHORT" : "LONG"),
+                title: orderVM.isLoadingCreate ? "..." : (isShort ? AppLocale.t("etiket.short") : AppLocale.t("etiket.long")),
                 bgColor: isShort ? Color.brandRed : Color.brandGreen,
                 textColor: .rdlMetin,
                 cornerRadius: 12

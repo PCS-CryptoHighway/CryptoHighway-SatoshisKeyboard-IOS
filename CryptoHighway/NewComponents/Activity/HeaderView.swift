@@ -143,7 +143,7 @@ struct HeaderView: View {
         // satır yeni oyuncuya "STREAK 0d" diyordu; vazgeçmenin glifi chrome'a
         // kazınmıştı. Sayaç henüz başlamadıysa rakam değil KELİME basılır.
         // Sahte sayı YOK: streak 1 gösterilmez, "DAY ONE" denir.
-        let streakSegment = streak > 0 ? "STREAK \(streak)d" : ZeroLaw.dayOne
+        let streakSegment = streak > 0 ? "STREAK " + SureBirimi.gun(streak) : ZeroLaw.dayOne
         // DALGA 3 (DÜRÜST) — kompakt bar ~29 ekranda koşulsuz "N ONLINE"
         // basıyordu: socket kopukken sayı bayat/0'dır; kopukken sayı
         // UYDURULMAZ, çıkarılır (tam barın degraded sözleşmesiyle aynı).

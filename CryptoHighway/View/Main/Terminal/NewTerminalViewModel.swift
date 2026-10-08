@@ -406,7 +406,7 @@ class NewTerminalViewModel: ObservableObject {
 
         let rateText = "1 \(baseName) = \(kotaTutari(priceString))"
         
-        var impactText = "0.00%"
+        var impactText = SKSayi.yuzde(0, dil: AppLocale.paraDili, hane: 2)   // EN 0.00% · TR %0,00
         
         if let lastPriceStr = pairSnapShot?.lastPrice ?? pair.lastPrice,
            let lastPrice = Double(lastPriceStr),
@@ -419,7 +419,7 @@ class NewTerminalViewModel: ObservableObject {
             let diffPercent = ((effectivePrice - lastPrice) / lastPrice) * 100
             
             if abs(diffPercent) > 0.001 {
-                impactText = String(format: "%+.2f%%", diffPercent)
+                impactText = SKSayi.yuzde(diffPercent, dil: AppLocale.paraDili, hane: 2)   // EN +0.12% · TR +%0,12
             }
         }
         

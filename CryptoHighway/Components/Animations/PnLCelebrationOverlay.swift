@@ -354,7 +354,7 @@ struct RealizeSpec: Identifiable {
         // da böylece düzeldi: "-$12.34".
         let hero = isProfit ? P1XSymbol.isaretliDolar(p.pnlUsd, dil: AppLocale.paraDili)
                             : P1XSymbol.dolar(p.pnlUsd, dil: AppLocale.paraDili)
-        let sub = "\(sign)\(String(format: "%.1f", p.pnlPercent))%"
+        let sub = SKSayi.yuzde(p.pnlPercent, dil: AppLocale.paraDili, hane: 1)   // EN +4.2% · TR +%4,2 (KARAR 52 i)
         // İLK LİKİDASYON — vizyonun ÖĞRETME ANI ("bir şeyi fark etmelerini istiyorum:
         // it is going to hurt more"). Oyuncu LFA'da disiplin eğitip gerçek kaybı İLK KEZ
         // hissettiği pivotal an; tek-sefer persisted → daha uzun + daha açık ders beat'i.

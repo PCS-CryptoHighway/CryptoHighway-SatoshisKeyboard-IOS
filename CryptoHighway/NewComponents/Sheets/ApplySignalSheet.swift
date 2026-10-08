@@ -138,7 +138,7 @@ struct ApplySignalSheet: View {
                 } else {
                     // Confirm & Execute
                     CustomButton(
-                        title: isValid ? "Confirm & Execute" : "Total must be 100%",
+                        title: isValid ? AppLocale.t("signal.apply.confirm") : AppLocale.t("signal.apply.mustTotal", SKSayi.bps(10_000, dil: AppLocale.paraDili)),   // TR "Toplam %100 olmalı"
                         bgColor: .brand,
                         textColor: .rdlVurguUstu,   // M1-E K7: vurgu dolgusunun mürekkebi
                         cornerRadius: 12
