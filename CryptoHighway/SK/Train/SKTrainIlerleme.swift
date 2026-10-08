@@ -17,9 +17,9 @@
 //  · ⓘ: ekranın Server'da `train.progress` sayfası YOK (ölçüldü,
 //    `train.icerik.json` 15 sayfa) → başlık ⓘ'sizdir; ders satırı kendi
 //    `train.ders.<id>` sayfasını taşır (katalogda yoksa çizilmez).
-//  · P02 kişisel süre (`kisiselSure`, ≥ 5 ölçüm) BU EKRANDA ÇİZİLMİYOR:
-//    etiketinin dil anahtarı Server i18n'de yok (elle yazılmaz). Anahtar
-//    aynaya gelince bu dosyaya tek satır eklenir.
+//  · P02 kişisel süre (`kisiselSure`): oyuncu P02 oynadıysa PROGRESS
+//    kartının sonunda tek satır (`SKKisiselSureSatiri`, P02 kartıyla aynı);
+//    5 ölçümden önce sunucu `null` verir → değer "—" (sayı uydurulmaz).
 //  · Öne gelişte yeniden sorulur (WS olayı yok, plan §0).
 //
 
@@ -79,6 +79,11 @@ struct SKTrainIlerleme: View {
                             puan: d.enIyiKarne?["puan"]?.sayi,
                             an: d.sonOynama
                         )
+                    }
+                    if v.ilerleme.kisiselSure != nil || v.ilerleme.dersler.contains(where: { $0.dersId == "P02" }) {
+                        Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                        SKKisiselSureSatiri(sure: v.ilerleme.kisiselSure)
+                            .padding(.vertical, normalizeHeight(8))
                     }
                 }
             }
@@ -198,5 +203,40 @@ private struct SKIlerlemeSatiri: View {
         }
         .padding(.vertical, normalizeHeight(8))
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Kişisel süre (P02)
+
+/// P02 kişisel süre (tetikten girişe, KARAR 14) — `GET /ilerleme` ve
+/// `GET /sinyaller` aynı ölçümü taşır, iki ekran aynı satırı çizer. Sayılar
+/// sunucudan; 5 ölçümden önce `nil` → değer "—" (sayı uydurulmaz).
+struct SKKisiselSureSatiri: View {
+    let sure: SKTrainKisiselSureDTO?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                SKYuzeyEtiketi(metin: "SIGNAL-TO-ENTRY", dilAnahtari: "sk.train.etiket.kisiselSure", bilgi: "train.ders.p02")
+                if let s = sure {
+                    SKYuzeyDurumu(metin: AppLocale.t("sk.train.etiket.olcum", TrueScale.exact(s.olcum, dil: AppLocale.paraDili)))
+                }
+            }
+            Spacer(minLength: 0)
+            Text(verbatim: degerMetni)
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(sure == nil ? Color.rdlSoluk : .rdlMetin)
+                .skTekSatir()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "AVG 41s · MEDIAN 38s" / "ORT. 41 sn · MEDYAN 38 sn"; ölçüm yoksa "—".
+    private var degerMetni: String {
+        guard let s = sure else { return "—" }
+        let dil = AppLocale.paraDili
+        return AppLocale.t("sk.train.etiket.ortalama", value: "AVG") + " " + SKGecenSure.kisa(s.ortalamaMs / 1000, dil: dil)
+            + " · " + AppLocale.t("sk.train.etiket.medyan", value: "MEDIAN") + " " + SKGecenSure.kisa(s.medyanMs / 1000, dil: dil)
     }
 }

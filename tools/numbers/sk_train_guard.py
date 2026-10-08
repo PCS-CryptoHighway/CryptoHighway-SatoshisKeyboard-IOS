@@ -31,6 +31,13 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       `train.route.ts` + `sinyal.service` (10 uç).
   T9  DTO — tablodaki her Server Zod nesnesinin üst düzey alanları Swift
       karşılığının `let` alanlarıyla BİREBİR (fazla da eksik de KIRMIZI).
+  T10 ÇÖZÜM (TI-Y) — `SKTrainModelleri.swift` + kaynaktan KESİLEN `SKHamJSON`
+      + `sk_train_cozum_probe.swift` swiftc ile derlenir ve KOŞAR (≥ 12
+      iddia, 0 düşen): `GET /sinyaller` null'lu cevabı (`risk` · `olcum.gereken`
+      · `kisiselSure` null — Server e77dfac5) çözülür ve alan `nil` kalır
+      (uydurma 0 yok); dolu cevap birebir; `/ilerleme` `kisiselSure` aynı tip.
+      T9 alan ADINI sayar, T10 null'u gerçekten çözer. Derleyici yoksa
+      ÖLÇÜLEMEDİ (2) — kırmızı kalır.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -56,7 +63,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # `SK_TRAIN_KOK`: mutasyon sınavının geçici kopyası (yalnız `sk_train_mutasyon.py`).
@@ -76,6 +85,9 @@ KAPI_DURUMU = UYG / "SK/Kabuk/SKKapiDurumu.swift"
 RAY_KOKU = UYG / "SK/Ekranlar/SKRayKoku.swift"
 ROUTER = UYG / "Routing/MainFlowRouter.swift"
 FEATURE_GATE = UYG / "Utils/FeatureGate.swift"
+HAM_JSON = UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift"
+COZUM_PROBE = Path(__file__).resolve().parent / "sk_train_cozum_probe.swift"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
 BILGI = UYG / "SK/Bilgi/icerik"
@@ -134,6 +146,7 @@ DTO_ESLEMESI = {
     (S_SEMA, "YollarDtoSemasi"): "SKTrainYollarDTO",
     (S_SEMA, "IlerlemeDersDtoSemasi"): "SKTrainIlerlemeDTO.Ders",
     (S_SEMA, "IlerlemeDtoSemasi"): "SKTrainIlerlemeDTO",
+    (S_SEMA, "KisiselSureDtoSemasi"): "SKTrainKisiselSureDTO",
     (S_SINYAL, "P02OnizlemeDtoSemasi"): "SKTrainP02OnizlemeDTO",
     (S_SINYAL, "AcikSinyalDtoSemasi"): "SKTrainAcikSinyalDTO",
 }
@@ -284,6 +297,34 @@ def ray_hedefleri(dunya: str) -> dict[str, str] | None:
     govde = dengeli(dunya, m.end() - 1, "[", "]")
     return {a: bosluksuz(h) for a, h in
             re.findall(r'\.init\(ad:\s*"([^"]+)",\s*hedef:\s*(\.[^\n]*?)\),?\s*$', govde, re.M)}
+
+
+def cozum_sinavi() -> tuple[bool | None, str]:
+    """T10 — modeller + kesilen `SKHamJSON` + probe GERÇEKTEN derlenir ve koşar.
+    Döner (geçti mi, not); `None` = ÖLÇÜLEMEDİ (kaynak ya da derleyici yok)."""
+    ham = oku(HAM_JSON)
+    m = re.search(r"\nenum SKHamJSON: Decodable \{.*?\n\}\n", ham or "", flags=re.S)
+    if not m or not MODELLER.is_file() or not COZUM_PROBE.is_file():
+        return None, "`enum SKHamJSON` / modeller / probe bulunamadı"
+    env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+    with tempfile.TemporaryDirectory(prefix="sk-train-cozum-") as d:
+        kesit = Path(d) / "SKHamJSONKesit.swift"
+        kesit.write_text("import Foundation\n" + m.group(0), encoding="utf-8")
+        cikti = Path(d) / "probe"
+        try:
+            derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(COZUM_PROBE),
+                                    "-o", str(cikti)], capture_output=True, text=True, env=env, timeout=240)
+        except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+            return None, f"derleyici çalışmadı: {e}"
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
+    mm = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
+    if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 12:
+        dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:3]) or kos.stdout[-200:])
+    return True, f"{mm.group(1)} iddia"
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
@@ -494,6 +535,14 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     say["dto"] = t9
     if t9 < 10:
         h.append(f"T9 VAKUM: yalnız {t9} DTO ölçüldü")
+
+    # T10 · çözüm (null'lu cevap gerçekten çözülür)
+    gecti, notu = cozum_sinavi()
+    if gecti is None:
+        h.append(f"T10 ÖLÇÜLEMEDİ: {notu}")
+    elif not gecti:
+        h.append(f"T10 ÇÖZÜM: {notu}")
+    say["cozum"] = notu
     say["t1"] = t1
     return h, say
 
@@ -519,7 +568,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 
