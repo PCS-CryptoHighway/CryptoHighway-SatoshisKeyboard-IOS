@@ -454,7 +454,8 @@ fi
 # 2026-10-08 · sk-ios-ayna-101 (Blok 102, orkestra 78b23f53): 437 + sk_paket_blurb_guard (Packs açıklaması sk.paket.blurb.<id>den, EN = Server PACKS) = 438.
 # 2026-10-08 · iOS Blok 106 (orkestra 1593f526): 438 + tr_sayi_eki_guard (TR sayı eki okunuşa uyar; tek yardımcı TurkceSayiEki, biçim kapıları ondan geçer) = 439.
 # 2026-10-09 · iOS Blok 117 (orkestra 8d536373, KARAR 82 + 83): 439 + sk_paket_ad_oran_guard (paket adı sk.paket.ad.<id> · oran etiketi sk.paket.oran.<paket>.<oran> · TR'de EN paket adı 0 · forge ret = engelMetni) = 440.
-NOBET_TABANI=440
+# 2026-10-09 · iOS Blok 117: 440 + tr_yer_tutucu_sirasi_guard (TR kesir "M X'in N'i" ↔ EN "N of M" · aynı çapa sözcüğün yanında aynı argüman · Server şablonu yazılı istisna) = 441.
+NOBET_TABANI=441
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
