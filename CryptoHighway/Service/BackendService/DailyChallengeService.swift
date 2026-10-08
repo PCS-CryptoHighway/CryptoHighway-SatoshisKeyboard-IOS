@@ -15,6 +15,25 @@ struct DailyChallengeModifier: Decodable, Equatable {
     let description: String
     let bonusMultiplier: Double
     let targetScore: Int
+    /// Server 2026-10-08 (`sk-tr-info-rol` 54f07c00): her değiştirici `tr`
+    /// taşır — ad kanonik oyun adı (iki dilde aynı), gövde Türkçe. Eski
+    /// sunucu göndermez → `nil`.
+    let tr: Ceviri?
+
+    struct Ceviri: Decodable, Equatable {
+        let title: String
+        let description: String
+    }
+
+    /// Ekrana basılan ad — tek kapı (`sunucu_tr_alani_guard` D2/D3).
+    var gosterilenAd: String {
+        AppLocale.code == "tr" ? (tr?.title ?? title) : title
+    }
+
+    /// Ekrana basılan gövde. TR'de `tr` yoksa İngilizce gövdeye DÜŞMEZ: "—".
+    var gosterilenAciklama: String {
+        AppLocale.code == "tr" ? (tr?.description ?? "—") : description
+    }
 }
 
 /// İÇ-A6 (2026-09-04) — haftalık rayın bir hücresi. Sunucu `getTodayChallenge`

@@ -4972,6 +4972,13 @@
 "signal.trendProbability" = "Trend Probability\nIndicator";
 "signal.horizon.long" = "Long";
 "signal.currentMarket" = "Current Market";
+"signal.egilim.UPTREND" = "UPTREND";
+"signal.egilim.DOWNTREND" = "DOWNTREND";
+"signal.egilim.SIDEWAYS" = "SIDEWAYS";
+"signal.egilim.BULLISH" = "BULLISH";
+"signal.egilim.BEARISH" = "BEARISH";
+"signal.egilim.NEUTRAL" = "NEUTRAL";
+"signal.egilim.yok" = "N/A";
 "activity.lfa.desc" = "Chain-link focus state.\nTrain sustained attention. Earn Gold drops.";
 "activity.market.desc" = "Leverage on live data · virtual coins.";
 "nav.metric.online" = "online";

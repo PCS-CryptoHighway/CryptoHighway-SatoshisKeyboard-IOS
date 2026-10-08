@@ -34,3 +34,20 @@ struct SignalData: Decodable, Identifiable {
         let missionId: String
     }
 }
+
+/// Signal eğilim sözü — `currentMarket` / `marketTrend` kayıtlı enum değeridir
+/// (BULLISH · UPTREND …); ekranda oyuncunun diliyle etiketlenir.
+/// Server haritasının ikizi (`src/features/mission/egilim-etiketi.ts`, bildirim
+/// gövdesi aynı sözü kullanır); sözler `signal.egilim.*`, eşitliği
+/// `tools/i18n/sunucu_tr_alani_guard.py` S2 ölçer.
+/// Boş değer → YOK / N/A · tanınmayan değer her dilde ham yazılır (veri değişmez).
+enum SignalEgilim {
+    static let bilinen: Set<String> = ["UPTREND", "DOWNTREND", "SIDEWAYS", "BULLISH", "BEARISH", "NEUTRAL"]
+
+    static func etiket(_ deger: String) -> String {
+        let d = deger.trimmingCharacters(in: .whitespacesAndNewlines)
+        if d.isEmpty { return AppLocale.t("signal.egilim.yok") }
+        let k = d.uppercased(with: UygulamaDili.kodYereli)
+        return bilinen.contains(k) ? AppLocale.t("signal.egilim." + k) : d
+    }
+}

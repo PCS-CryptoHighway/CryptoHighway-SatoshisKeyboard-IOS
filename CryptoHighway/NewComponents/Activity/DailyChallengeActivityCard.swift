@@ -10,8 +10,8 @@
 //  Önceki versiyon generic ActivityCard idi (cyan teal flat). Bu versiyon:
 //   • Hero glyph: calendar.badge.clock + amber radial glow + 1px ring
 //   • Wordmark: "DAILY OPERATION" (10pt, mono, black — ◇ seremoni katına rezerve)
-//   • Title: vm.challenge.modifier.title (varsa) / fallback `daily.card.title`
-//   • Description: modifier.description (2 line max) / fallback `daily.card.body`
+//   • Title: vm.challenge.modifier.gosterilenAd (dile göre `tr`) / fallback `daily.card.title`
+//   • Description: modifier.gosterilenAciklama (2 line max; TR'de `tr` yoksa "—") / fallback `daily.card.body`
 //   • Ödül çipi: "×N REWARD" (yalnız çarpan ≠ 1; altın yalnız >1)
 //   • Countdown pill: live UTC reset timer (kadans kalan süreye göre —
 //     CountdownCadence; uzakken dakikalık, son 5 dakikada saniyelik)
@@ -78,13 +78,13 @@ struct DailyChallengeActivityCard: View {
                 // ("unlock the bonus drop"): kese P1X öder, drop yok
                 // (sunucu daily-challenge.config.ts ölçümü). Nöbet:
                 // tools/numbers/daily_metin_durustlugu_guard.py
-                Text(vm.challenge?.modifier.title ?? AppLocale.t("daily.card.title"))
+                Text(verbatim: vm.challenge?.modifier.gosterilenAd ?? AppLocale.t("daily.card.title"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
-                Text(vm.challenge?.modifier.description
+                Text(verbatim: vm.challenge?.modifier.gosterilenAciklama
                      ?? AppLocale.t("daily.card.body"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.65))

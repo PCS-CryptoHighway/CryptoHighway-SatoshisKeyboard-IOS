@@ -189,7 +189,7 @@ struct DailyChallengeView: View {
                     Text("MODIFIER")
                         .foregroundStyle(Color.brandAmber.opacity(0.7))
                         .rdlYazi(.satir)
-                    Text(modifier.title)
+                    Text(verbatim: modifier.gosterilenAd)
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                 }
@@ -235,7 +235,7 @@ struct DailyChallengeView: View {
                 }
             }
 
-            Text(modifier.description)
+            Text(verbatim: modifier.gosterilenAciklama)
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(Color.rdlMetin.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
@@ -522,7 +522,7 @@ struct DailyChallengeView: View {
                     .font(.system(size: normalize(14), weight: .bold))
                     .foregroundStyle(isToday ? accent : Color.rdlMetin.opacity(0.7))
             }
-            Text(modifier.title)
+            Text(verbatim: modifier.gosterilenAd)
                 .font(.inter(normalize(9), weight: isToday ? .bold : .medium))
                 .foregroundStyle(Color.rdlMetin.opacity(isToday ? 0.95 : 0.6))
                 .multilineTextAlignment(.center)

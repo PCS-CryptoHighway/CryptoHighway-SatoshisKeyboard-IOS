@@ -428,7 +428,9 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-ajan-gorev 58be9bb5 (Blok 30): 416 + sk_ajan_gorev_guard = 417.
 # 2026-10-08 · sk-ritual-dil (KARAR 71: giriş zinciri kapı adları TR'de Türkçe): 413 + ritual_dili_guard (R1–R5) = 414.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-ritual-dil 68f1ab37 (Blok 37): 417 + ritual_dili_guard = 418.
-NOBET_TABANI=418
+# 2026-10-08 · sk-tr-istemci (orkestra 595b1194): 412 + sunucu_tr_alani_guard (Günlük Operasyon değiştiricisi `tr` tek kapı · TR'de `tr` yoksa "—" · Signal eğilim etiketi = Server egilim-etiketi.ts) = 413.
+# 2026-10-08 · sk-k6-birlesim-6 ← sk-tr-istemci be34389d (yerel dal, push edilmedi; orkestra adımı 4): 418 + sunucu_tr_alani_guard = 419.
+NOBET_TABANI=419
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
