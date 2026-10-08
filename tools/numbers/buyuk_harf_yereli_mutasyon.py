@@ -9,6 +9,7 @@ BÜYÜK HARF YERELİ — mutasyon sınavı (sk-dil-tarama, 2026-09-30)
   M4 · `rdlYazi` kasası uygulama yerelini ortama koymaz          → B3 kırmızı (EN'de TRİAL)
   M5 · `.dil` kipi cihaz yereline bağlanır                       → B3 kırmızı
   M6 · `UygulamaDili.yerel` sabit "tr"                             → B3 kırmızı
+  M8 · İngilizce ham literal `.buyukHarf(.dil)` (TR'de PRİMAL)  → B4 kırmızı (sk-tr-terim-buyuk)
   M7 · süpürge geri alınır (yardımcı çağrıları sökülür)          → VAKUM
   KONTROL · `.uppercased()` yalnız YORUMDA anılır                → yeşil
 
@@ -57,6 +58,8 @@ MUTASYONLAR = [
     ("M5 .dil cihaz yereli", YARDIMCI, "kip == .dil ? UygulamaDili.yerel : UygulamaDili.kodYereli",
      "kip == .dil ? Locale.current : UygulamaDili.kodYereli"),
     ("M6 locale sabit tr", YARDIMCI, "let y = Locale(identifier: c)", 'let y = Locale(identifier: "tr")'),
+    ("M8 EN literal .dil", VURUS, "SKOrsMetin.kademeAdi(nesne.tier).buyukHarf(.kod)",
+     '"Primal Ancient".buyukHarf(.dil)'),
 ]
 
 

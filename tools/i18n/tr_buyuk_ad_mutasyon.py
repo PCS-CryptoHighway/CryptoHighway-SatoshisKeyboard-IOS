@@ -37,11 +37,15 @@ FORGE = CH / "View/Main/Forge/QuantumForgeView.swift"
 LFA_KART = CH / "NewComponents/Activity/LFAActivityCard.swift"
 COIN = CH / "View/Main/Pro/CoinDetailView.swift"
 BOUT = CH / "View/Main/Games/FightArena/FightBoutView.swift"
+AJAN = CH / "SK/Terminal/SKAjanPaneli.swift"
+ENVANTER = CH / "View/Main/Profile/ProfileSubViews/Inventory.swift"
+STREAK = CH / "View/Main/Streak/StreakHubView.swift"
+PAZAR = CH / "SK/Terminal/SKPazarListesi.swift"
 PARA = BURASI / "para_yuzeyi_dili_guard.py"
 DOJO = KOK / "tools/numbers/dojo_merdiven_kapisi_guard.py"
 TABANLAR = sorted(BURASI.glob("c*_baseline.txt"))
 
-KORUNAN = [NOBET, DOKTOR, BOUT, PARA, TR_TABLO, TR_UYANIS, AKTIVITE, UST_BAR, FORGE, LFA_KART, COIN, *TABANLAR]
+KORUNAN = [NOBET, DOKTOR, BOUT, AJAN, ENVANTER, STREAK, PAZAR, PARA, TR_TABLO, TR_UYANIS, AKTIVITE, UST_BAR, FORGE, LFA_KART, COIN, *TABANLAR]
 
 
 def kos(hedef: Path) -> tuple[int, str]:
@@ -78,6 +82,24 @@ MUTASYONLAR = [
      lambda: degistir(FORGE, 'Text(AppLocale.t("forge.refineFire"))',
                       'Text(verbatim: "REFINE FIRE (RefineMaster)")'),
      NOBET, "K2 — büyük harf rolü altında ham literal", "RefineMaster"),
+    # K5 (sk-tr-terim-buyuk) — ifade yolu: kaynak aynı dosyanın tablosu / enum ham değeri.
+    ("k5-tablo-brief", AJAN,
+     lambda: degistir(AJAN, '("BRIEF", { "brief', '("Brief", { "brief'),
+     NOBET, "K5 — sabit tablodan çipe giden İngilizce komut adı → BRİEF (orkestra karesi)",
+     "cipler.etiket \"Brief\""),
+    ("k5-enum-bushido", ENVANTER,
+     lambda: degistir(ENVANTER, "Text(set.rawValue.buyukHarf(.kod))", "Text(set.rawValue)"),
+     NOBET, "K5 — enum ham değeri (`case bushido`) büyük harf rolünde → BUSHİDO",
+     "IdentitySet.rawValue \"bushido\""),
+    ("k5-yapi-tablosu-primal", STREAK,
+     lambda: degistir(STREAK, 'DropTierInfo(name: "PRIMAL",', 'DropTierInfo(name: "Primal",'),
+     NOBET, "K5 — yapı kurucusu tablosu (`[Tip(name: …)]`) → PRİMAL", "dropTiers.name \"Primal\""),
+    ("k5-sozluk-bitcoin", PAZAR,
+     lambda: degistir(PAZAR, '"BTC": "BITCOIN"', '"BTC": "Bitcoin"'),
+     NOBET, "K5 — sözlük alt simgesi + üçlünün else dalı → BİTCOİN", "adlar[] \"Bitcoin\""),
+    ("vakum-ifade-kor", NOBET,
+     lambda: degistir(NOBET, "ifade_cozulen += 1", "ifade_cozulen += 0"),
+     NOBET, "V — K5 kaynağa çözemezse 0 iyi haber DEĞİL", "K5 kör"),
     ("vakum-baglam-kor", NOBET,
      lambda: degistir(NOBET, r'BUYUK = re.compile(r"\.rdlYazi\(', r'BUYUK = re.compile(r"\.rdlYazi_ASLA\('),
      NOBET, "V — büyük harf bağlamı görülmezse 0 iyi haber DEĞİL", "VAKUM"),

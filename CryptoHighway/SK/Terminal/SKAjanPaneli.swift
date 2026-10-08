@@ -40,13 +40,16 @@ struct SKAjanPaneli: View {
     /// Son mesaj 4 satıra sığmıyor (h.45 "devamı ›" kapısı).
     @State private var tasiyor = false
 
+    /// Komut adları iki dilde İngilizcedir (KARAR 57 K4) ve BÜYÜK harfle
+    /// saklanır: `.rozet` kasası uygulama yereliyle büyütür, TR'de "Brief" →
+    /// "BRİEF" olurdu (sk-tr-terim-buyuk; `tr_buyuk_ad_guard` K5).
     private static let cipler: [(etiket: String, komut: (String) -> String)] = [
-        ("Brief", { "brief \($0)" }),
-        ("My position", { _ in "my position" }),
-        ("Gold", { _ in "gold" }),
-        ("Quests", { _ in "quests" }),
-        ("Watch", { "watch \($0)" }),
-        ("Help", { _ in "help" }),
+        ("BRIEF", { "brief \($0)" }),
+        ("MY POSITION", { _ in "my position" }),
+        ("GOLD", { _ in "gold" }),
+        ("QUESTS", { _ in "quests" }),
+        ("WATCH", { "watch \($0)" }),
+        ("HELP", { _ in "help" }),
     ]
 
     private var kademe: SKKademe? { SKAjan.kademe(kaldirac: durum.kaldirac) }

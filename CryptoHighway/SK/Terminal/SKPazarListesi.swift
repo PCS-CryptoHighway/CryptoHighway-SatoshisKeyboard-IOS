@@ -22,7 +22,9 @@ import SwiftUI
 struct SKPazarListesi: View {
     /// Sunucu yoksa da çizilen dört piyasa (sözleşme §3.7 tablosu).
     static let semboller = ["BTC", "ETH", "SOL", "JUP"]
-    static let adlar = ["BTC": "Bitcoin", "ETH": "Ethereum", "SOL": "Solana", "JUP": "Jupiter"]
+    /// Ad `.etiket` kasasıyla çizilir: BÜYÜK saklanır (TR yereli "Bitcoin" →
+    /// "BİTCOİN" yapardı; `SKCoinKumesi.adlar` ile aynı biçim).
+    static let adlar = ["BTC": "BITCOIN", "ETH": "ETHEREUM", "SOL": "SOLANA", "JUP": "JUPITER"]
 
     var durum = SKTerminalDurumu.ortak
 

@@ -764,12 +764,14 @@ struct StreakHubView: View {
         let order: Int
     }
 
+    /// Kademe adları [K] (F3.1) ve `.bolum` kasasıyla çizilir: BÜYÜK saklanır
+    /// (TR yereli "Primal" → "PRİMAL" yapardı; sk-tr-terim-buyuk).
     private static let dropTiers: [DropTierInfo] = [
-        DropTierInfo(name: "Primal",  baseRate: 0.00009, color: Color.tierPrimal, order: 0),
-        DropTierInfo(name: "Ancient", baseRate: 0.0009,  color: Color.dropAncientKor, order: 1),
-        DropTierInfo(name: "Paragon", baseRate: 0.0099,  color: Color.brandGold, order: 2),
-        DropTierInfo(name: "Normal",  baseRate: 0.0999,  color: Color.dropNormal, order: 3),
-        DropTierInfo(name: "Basic",   baseRate: 1.00,    color: Color.dropBasicGri, order: 4),
+        DropTierInfo(name: "PRIMAL",  baseRate: 0.00009, color: Color.tierPrimal, order: 0),
+        DropTierInfo(name: "ANCIENT", baseRate: 0.0009,  color: Color.dropAncientKor, order: 1),
+        DropTierInfo(name: "PARAGON", baseRate: 0.0099,  color: Color.brandGold, order: 2),
+        DropTierInfo(name: "NORMAL",  baseRate: 0.0999,  color: Color.dropNormal, order: 3),
+        DropTierInfo(name: "BASIC",   baseRate: 1.00,    color: Color.dropBasicGri, order: 4),
     ]
 
     private var dropAnalysisCard: some View {

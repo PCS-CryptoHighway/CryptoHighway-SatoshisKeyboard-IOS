@@ -286,7 +286,7 @@ struct ItemStageView: View {
                     .padding(.horizontal, normalizeWidth(24))
 
                 if let line {
-                    Text(line.rawValue)
+                    Text(line.rawValue.buyukHarf(.kod))   // set adı (bushido) Latin harfli özel ad: TR yereli BUSHİDO yapardı
                         .foregroundStyle(line.accent)
                         .rdlYazi(.satir)
                 }

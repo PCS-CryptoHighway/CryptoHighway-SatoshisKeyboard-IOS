@@ -478,7 +478,7 @@ struct Inventory: View {
 
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(6)) {
-                Text(set.rawValue)
+                Text(set.rawValue.buyukHarf(.kod))   // set adı (bushido) Latin harfli özel ad: TR yereli BUSHİDO yapardı
                     .foregroundStyle(set.accent)
                     .rdlYazi(.satir)
                 if complete {

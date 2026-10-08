@@ -44,6 +44,19 @@ yerelde `I` kalır.
      `SettingsSectionTitle(title: "Visuals" | "Account & Security" |
      "Legal & Policies")`; üçü de nokta-anahtara bağlandı.
 
+  K5 İFADE KAYNAĞI (sk-tr-terim-buyuk, 2026-10-08; kare
+     `IOS-k6-birlesim-6/karne/cekmece-gorev/`: ajan çipleri TR'de "BRİEF" ·
+     "MY POSİTİON") — değer literal değil ifadedir; kaynağı AYNI DOSYADA
+     çözülür: `ForEach(Self.T) { x in … x.alan }` + `[(alan: String, …)]` ya da
+     `[Tip(alan: "…")]` tablosu · `x.rawValue` + `enum E: String` (ham değeri
+     yazılmayan durumun ham değeri ADIDIR: `case bushido` → BUSHİDO) ·
+     `Self.D[k] ?? …` + `["K": "…"]` sözlüğü · `Self.alan` statik literal.
+     Parametre kaydı üçlünün else dalını da tanır (`Text(c ? t(…)\n : ad)`).
+     Ölçüm (taban 136c2ff5): 9 bulgu — ajan çipi 2 · IdentitySet 2 ·
+     StreakHub kademe 3 · Terminal pazar adı 2; hepsi BÜYÜK saklandı ya da
+     `.buyukHarf(.kod)`. Elle bulunan, nöbetin görmediği 2: `SKOrs*`
+     `kademeAdi(…)` dönüşü (başka dosyanın tablosu) → `.kod`.
+
 ═══ KÖR NOKTA — YAZILI ═══════════════════════════════════════════════════
   · Kapsayıcı tespiti satır tabanlıdır: alıcı `}` ile bitmeli; tek satırda
     `VStack { Text(a) }.rdlYazi(.satir)` biçimi de tutulur, ama rolü bir
@@ -52,6 +65,10 @@ yerelde `I` kalır.
   · Dinamik anahtar (`kok + ".title"`) çözülmez (ölçüldü 09-30: KeyNetwork ·
     RecordHall `.title` değerlerinin hepsi Türkçe büyük harf).
   · Sunucudan gelen metin (model üyesi) — `strings_doctor` C14'ün alanı.
+  · K5 yalnız aynı dosyada çözer: başka dosyadaki tablodan dönen fonksiyon
+    (`SKKlavyeMerdiveni.kademeAdi`), birden çok atlamalı ifade ve
+    interpolasyon içindeki çağrı görülmez (10-08 Explore süpürmesi 25 ifade
+    yüzeyini elle izledi: 2 bulgu, ikisi düzeltildi).
 
 MUTASYON: `tr_buyuk_ad_mutasyon.py`.
 """
@@ -78,6 +95,7 @@ BUYUK = re.compile(r"\.rdlYazi\(\.(?:bolum|satir|eylem|etiket|rozet|dugme|tus|is
 # (`buyukHarf(.dil)`): aynı TR i → İ sorusu, aynı yol.
 TEXT_PARAM = re.compile(r"\b(?:Text|RDLCarpanliMetin)\(\s*(?:verbatim:\s*)?(?:LocalizedStringKey\(\s*|AppLocale\.t\(\s*)?"
                         r"([a-z][A-Za-z0-9_]*)\s*\)")
+TERNER_DAL = re.compile(r"^\s*:\s*([a-z][A-Za-z0-9_]*)\s*\)\s*$")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 NOKTA = re.compile(r"[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+")
 KELIME = re.compile(r"[A-Za-z]+")
@@ -87,11 +105,161 @@ GERI = 16   # büyük harf modifier'ından geriye bakılan satır
 KAPSAYICI_ESIK = 4
 PARAMETRE_ESIK = 80
 BILESEN_BICIMI_ESIK = 12
+# K5 ölçümü (sk-tr-terim-buyuk, 2026-10-08, taban 136c2ff5): ifade yolu 60 ·
+# kaynağa çözülen 5 · `enum …: String` 135. Eşik ≈ yarısı.
+IFADE_ESIK = 30
+IFADE_COZULEN_ESIK = 3
+ENUM_ESIK = 70
 
 # TR'de de sözcük olan ASCII kelimeler: TR yereliyle büyütülmesi DOĞRUDUR.
 ISTISNA_KELIME = {
     "Terminal": "TR sözcüğü (terminal) — `page.terminal` TR'de TERMİNAL doğru Türkçe",
 }
+
+
+# ── K5 · İFADE KAYNAĞI ─────────────────────────────────────────────────────
+IFADE = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")
+# `Self.adlar[s] ?? s` — sözlük alt simgesi (yedeği ne olursa olsun) → "adlar[]".
+SOZLUK_DEGER = re.compile(r"((?:Self\.)?\w+\[)[^\]]*\](?:\s*\?\?.*)?")
+IFADE_TEXT = re.compile(r"\b(?:Text|RDLCarpanliMetin)\(\s*(?:verbatim:\s*)?(" + IFADE.pattern + r")\s*\)")
+
+
+def dengeli_govde(t: str, a: int, ac: str, kap: str) -> str:
+    """`t[a]` açılış parantezi → dengeli gövde (dize içi sayılmaz)."""
+    derin, tirnak, j = 0, False, a
+    while j < len(t):
+        ch = t[j]
+        if tirnak:
+            if ch == "\\":
+                j += 2
+                continue
+            if ch == '"':
+                tirnak = False
+        elif ch == '"':
+            tirnak = True
+        elif ch == ac:
+            derin += 1
+        elif ch == kap:
+            derin -= 1
+            if derin == 0:
+                return t[a + 1:j]
+        j += 1
+    return t[a + 1:]
+
+
+def ust_duzey_bol(s: str) -> list:
+    """Virgülle böl — parantez/dize içindeki virgül sayılmaz."""
+    parca, derin, tirnak, bas, j = [], 0, False, 0, 0
+    while j < len(s):
+        ch = s[j]
+        if tirnak:
+            if ch == "\\":
+                j += 2
+                continue
+            if ch == '"':
+                tirnak = False
+        elif ch == '"':
+            tirnak = True
+        elif ch in "([{":
+            derin += 1
+        elif ch in ")]}":
+            derin -= 1
+        elif ch == "," and derin == 0:
+            parca.append(s[bas:j])
+            bas = j + 1
+        j += 1
+    parca.append(s[bas:])
+    return [x.strip() for x in parca if x.strip()]
+
+
+def enum_ham_degerleri(dosyalar) -> dict:
+    """`enum E: String { case a, b = "x" }` → {E: ["a", "x"]} (ham değer
+    yazılmayan durumun ham değeri durumun ADIDIR — `case bushido` → "bushido")."""
+    out = {}
+    for p in dosyalar:
+        t = re.sub(r"//.*$", "", p.read_text(encoding="utf-8"), flags=re.M)
+        for m in re.finditer(r"\benum\s+(\w+)\s*:\s*String\b[^{]*\{", t):
+            govde = dengeli_govde(t, m.end() - 1, "{", "}")
+            derin, degerler = 0, []
+            for s in govde.split("\n"):
+                if derin == 0 and re.match(r"\s*case\s", s):
+                    for oge in ust_duzey_bol(re.sub(r"^\s*case\s+", "", s)):
+                        lm = re.fullmatch(r'(\w+)\s*=\s*"((?:[^"\\]|\\.)*)"', oge)
+                        if lm:
+                            degerler.append(lm.group(2))
+                        elif re.fullmatch(r"`?\w+`?", oge):
+                            degerler.append(oge.strip("`"))
+                derin += s.count("{") - s.count("}")
+            out.setdefault(m.group(1), degerler)
+    return out
+
+
+def ifade_kaynagi(t: str, ifade: str, enumlar: dict) -> list:
+    """İfadenin aynı dosyadaki kaynağı → [(kaynak adı, literal)].
+
+    · `x.rawValue` — `x`in türü dosyada yazılı (`x: E` · `x: E?` ·
+      `ForEach(E.allCases…) { x in`) ve `E` bir `enum …: String` → ham değerler.
+    · `x.alan` — `ForEach(Self.T…) { x in` / `ForEach(T…) { x in` ve `T` dosyada
+      `[(alan: String, …)] = [ … ]` tablosu → tablodaki o sütunun literalleri.
+    · `x.alan` — `T: [Tip] = [Tip(alan: "…"), …]` yapı tablosu → o argüman.
+    · `D[k]` (`Self.adlar[s] ?? s`) — `let D = ["K": "…"]` sözlüğünün değerleri.
+    · `Self.alan` — `static let alan = "…"`.
+    """
+    t = re.sub(r"//.*$", "", t, flags=re.M)
+    if ifade.endswith("["):
+        # `D[k]` — `let D = ["K": "değer", …]` sözlüğünün DEĞERLERİ.
+        ad = ifade[:-1].split(".")[-1]
+        dm = re.search(r"(?:let|var)\s+" + ad + r"(?:\s*:\s*\[[^\]=]*\])?\s*=\s*\[", t)
+        if not dm:
+            return []
+        out = []
+        for oge in ust_duzey_bol(dengeli_govde(t, dm.end() - 1, "[", "]")):
+            vm = re.fullmatch(r'"(?:[^"\\]|\\.)*"\s*:\s*"((?:[^"\\]|\\.)*)"', oge)
+            if vm:
+                out.append((f"{ad}[]", vm.group(1)))
+        return out
+    parca = ifade.split(".")
+    taban, alan = parca[-2], parca[-1]
+    if alan == "rawValue":
+        tm = (re.search(r"\b" + taban + r"\s*:\s*\[?([A-Z]\w*)\??", t)
+              or re.search(r"ForEach\(\s*([A-Z]\w*)\.allCases[^{\n]*\{\s*" + taban + r"\s+in", t))
+        if tm and tm.group(1) in enumlar:
+            return [(f"{tm.group(1)}.rawValue", v) for v in enumlar[tm.group(1)]]
+        return []
+    if taban == "Self":
+        sm = re.search(r"static\s+(?:let|var)\s+" + alan + r'(?:\s*:\s*String)?\s*=\s*"((?:[^"\\]|\\.)*)"', t)
+        return [(f"Self.{alan}", sm.group(1))] if sm else []
+    fm = re.search(r"ForEach\(\s*(?:Self\.)?(\w+)[^{\n]*\{\s*" + taban + r"\s+in", t)
+    if not fm:
+        return []
+    tablo = fm.group(1)
+    dm = re.search(r"(?:let|var)\s+" + tablo + r"\s*:\s*\[\(([^\]]*?)\)\]\s*=\s*\[", t)
+    if not dm:
+        # `T: [Tip] = [ Tip(alan: "…", …), … ]` — yapı kurucusu tablosu.
+        sm = re.search(r"(?:let|var)\s+" + tablo + r"\s*:\s*\[(\w+)\]\s*=\s*\[", t)
+        if not sm:
+            return []
+        out = []
+        for oge in ust_duzey_bol(dengeli_govde(t, sm.end() - 1, "[", "]")):
+            if oge.startswith(sm.group(1) + "("):
+                for arg in ust_duzey_bol(oge[len(sm.group(1)) + 1:oge.rfind(")")]):
+                    am = re.fullmatch(alan + r'\s*:\s*"((?:[^"\\]|\\.)*)"', arg)
+                    if am:
+                        out.append((f"{tablo}.{alan}", am.group(1)))
+        return out
+    etiketler = [x.split(":")[0].strip() for x in ust_duzey_bol(dm.group(1))]
+    if alan not in etiketler:
+        return []
+    k = etiketler.index(alan)
+    out = []
+    for satir in ust_duzey_bol(dengeli_govde(t, dm.end() - 1, "[", "]")):
+        if satir.startswith("("):
+            ogeler = ust_duzey_bol(satir[1:satir.rfind(")")])
+            if k < len(ogeler):
+                lm = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', re.sub(r"^\w+:\s*", "", ogeler[k]))
+                if lm:
+                    out.append((f"{tablo}.{alan}", lm.group(1)))
+    return out
 
 
 def tablolar():
@@ -219,6 +387,8 @@ def main() -> int:
     kirmizi: dict = {}
     baglam = cozulen = sayfa = kapsayici = 0
     parametreler = []   # (fonksiyon/yapı adı, parametre)
+    ifadeler = []       # K5 — (dosya, yer, ifade, yol)
+    ifade_cozulen = 0
 
     def yargila(lit, yer, yol):
         nonlocal cozulen
@@ -238,6 +408,15 @@ def main() -> int:
     bilesen_bicimi = set()   # Text(LSK(p)) · Text(AppLocale.t(p)) · Text(verbatim: p)
 
     def parametre_kaydet(satirlar, j, kod):
+        # K5 — üçlünün else dalı `Text(kosul ? AppLocale.t(…)\n : ad)`: parametre
+        # kendi satırında Text'i kapatır (SKPazarKarti `ad`, sk-tr-terim-buyuk).
+        tm = TERNER_DAL.match(kod)
+        if tm and j > 0 and re.search(r"\bText\([^\n]*\?", satirlar[j - 1]):
+            for k in range(j, -1, -1):
+                fm = re.search(r"\bfunc\s+([A-Za-z0-9_]+)\s*\(|\bstruct\s+([A-Za-z0-9_]+)", satirlar[k])
+                if fm:
+                    parametreler.append((fm.group(1) or fm.group(2), tm.group(1)))
+                    break
         for m in TEXT_PARAM.finditer(kod):
             for k in range(j, -1, -1):
                 fm = re.search(r"\bfunc\s+([A-Za-z0-9_]+)\s*\(|\bstruct\s+([A-Za-z0-9_]+)", satirlar[k])
@@ -272,6 +451,8 @@ def main() -> int:
                 for lit in literaller(kod):
                     yargila(lit, f"{rel}:{j + 1}", "rol")
                 parametre_kaydet(satirlar, j, kod)
+                for m in IFADE_TEXT.finditer(kod):
+                    ifadeler.append((p, f"{rel}:{j + 1}", m.group(1), "rol"))
                 if re.search(r"\bText\(|\bRDLCarpanliMetin\(|Label\(|Button\(", kod):
                     break
 
@@ -296,8 +477,27 @@ def main() -> int:
                         # Yalnız O parametrenin değeri (ilk üst-düzey `,`/`)`a kadar):
                         # satırın kalanı (`a11y: "…"`) başka parametredir — ölçüldü
                         # sk-dil-3, `zoneButton(sub:)` satırındaki a11y anahtarı sızıyordu.
-                        for lit in literaller(arguman_degeri(pm.group(1))):
+                        deger = arguman_degeri(pm.group(1))
+                        for lit in literaller(deger):
                             yargila(lit, f"{rel}:{i + 1}", f"{ad}({par}:)")
+                        im = IFADE.fullmatch(deger.strip()) or SOZLUK_DEGER.fullmatch(deger.strip())
+                        if im:
+                            ifadeler.append((p, f"{rel}:{i + 1}", im.group(1) if im.re is SOZLUK_DEGER
+                                             else im.group(0), f"{ad}({par}:)"))
+
+    # ── K5 İFADE KAYNAĞI (sk-tr-terim-buyuk) — değer bir literal değil bir
+    #    ifadedir (`cip.etiket`, `set.rawValue`); kaynağı aynı dosyadaki
+    #    sabit tablo ya da `enum …: String`in ham değeridir.
+    enumlar = enum_ham_degerleri(dosyalar)
+    for p, yer, ifade, yol in ifadeler:
+        kaynaklar = ifade_kaynagi(p.read_text(encoding="utf-8"), ifade, enumlar)
+        if kaynaklar:
+            ifade_cozulen += 1
+        for kaynak, lit in kaynaklar:
+            w = i_kelimeleri(lit)
+            if w:
+                kirmizi[(yer, lit)] = (f"K5 · {yer} [{yol}] {ifade} ← {kaynak} \"{lit[:50]}\"  "
+                                       f"← {' '.join(w)}")
 
     vakum = []
     if baglam < 500:
@@ -313,6 +513,9 @@ def main() -> int:
                      "`Text(LocalizedStringKey(p))` yolu körleşti")
     if kapsayici < KAPSAYICI_ESIK:
         vakum.append(f"kapsayıcı bağlam {kapsayici} (≥ {KAPSAYICI_ESIK})")
+    if len(ifadeler) < IFADE_ESIK or ifade_cozulen < IFADE_COZULEN_ESIK or len(enumlar) < ENUM_ESIK:
+        vakum.append(f"ifade yolu {len(ifadeler)} (≥ {IFADE_ESIK}) · çözülen {ifade_cozulen} "
+                     f"(≥ {IFADE_COZULEN_ESIK}) · String enum {len(enumlar)} (≥ {ENUM_ESIK}) — K5 kör")
     if vakum:
         print("🔴 VAKUM: " + " · ".join(vakum) + " — dedektör kör")
         return 1
@@ -326,6 +529,7 @@ def main() -> int:
     print(f"✅ TR BÜYÜK AD TEMİZ — {baglam} büyük harf bağlamı · {cozulen} çözülen anahtar · "
           f"{sayfa} sayfa başlığı · {parametre_yolu} parametre yolu · {kapsayici} kapsayıcı · "
           f"{len(bilesen_bicimi)} bileşen biçimi · "
+          f"{len(ifadeler)} ifade yolu ({ifade_cozulen} kaynağa çözüldü) · "
           f"{len(ISTISNA_KELIME)} gerekçeli istisna kelime")
     return 0
 

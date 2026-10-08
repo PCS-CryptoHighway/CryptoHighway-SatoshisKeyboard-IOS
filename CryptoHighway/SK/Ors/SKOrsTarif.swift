@@ -190,6 +190,7 @@ struct SKOrsTarif: View {
     private var masterSatiri: String? {
         guard !nesne.master, let m = servis.esyalar?.masters.first, let mn = m.nesne else { return nil }
         return String(format: AppLocale.t("sk.ors.tarif.mastersinir", value: "Master %@ +%d caps items at level %d"),
-                      SKKlavyeMerdiveni.kademeAdi(mn.kademe), mn.arti, SKForge.genelSeviye(mn))
+                      SKKlavyeMerdiveni.kademeAdi(mn.kademe).buyukHarf(.kod),   // [K] ad, `.etiket` kasası: TR'de PRİMAL değil
+                      mn.arti, SKForge.genelSeviye(mn))
     }
 }

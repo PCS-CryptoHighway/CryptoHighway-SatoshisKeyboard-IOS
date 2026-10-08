@@ -27,6 +27,13 @@ Büyük harf TEK yardımcıdan geçer (`CryptoHighway/Utils/BuyukHarf.swift`):
      kodundan kurulur ve `AppLocale.locale`/`code` ona bakar; `.dil` kipi
      ona, `.kod` kipi `en_US_POSIX`e bağlı; `appBuyukHarf` ve `rdlYazi`
      ortama uygulama yerelini koyar.
+  B4 İNGİLİZCE TERİM TR YERELİYLE BÜYÜTÜLMEZ (sk-tr-terim-buyuk, 2026-10-08;
+     kare `IOS-k6-birlesim-6/karne/cekmece-gorev/`: ajan çipleri TR'de
+     "BRİEF" · "MY POSİTİON"). Koddaki ham literal (`"Brief"`) çevrilmemiş
+     İngilizce terimdir (KARAR 57 K4: ürün/komut adı); `.buyukHarf(.dil)` onu
+     TR'de İ'li yapar → literal `.kod` ile büyür ya da BÜYÜK harfle saklanır.
+     Rol/parametre/tablo/enum yolundan gelen aynı sınıfı
+     `tools/i18n/tr_buyuk_ad_guard.py` K1–K5 ölçer.
   V  VAKUM — ≥ 60 `buyukHarf(` çağrısı (süpürge 103 saydı) ve ≥ 5
      `.appBuyukHarf(` (8); dedektör bir çıpa fikstüründe B1'i görmeli.
 
@@ -45,6 +52,19 @@ RDL = KAYNAK / "Extensions&Enums/RDLYazi.swift"
 CIPLAK = re.compile(r"\.uppercased\(\s*\)")
 YERELLI = re.compile(r"uppercased\(\s*with:|localizedUppercase|\.textCase\(")
 CIPA = 'let x = "trial".uppercased()\nText(y).textCase(.uppercase)\n'
+# B4 — ham literal + `.buyukHarf(.dil)`; literalde küçük `i` taşıyan ASCII kelime.
+LITERAL_DIL = re.compile(r'"((?:[^"\\]|\\.)*)"\s*\.buyukHarf\(\s*\.dil\s*\)')
+CIPA_B4 = 'let c = "Brief".buyukHarf(.dil)\nlet d = "BRIEF".buyukHarf(.dil)\nlet e = "Brief".buyukHarf(.kod)\n'
+
+
+def b4_tara(ad: str, t: str):
+    out = []
+    for i, s in enumerate(yorumsuz(t).splitlines(), 1):
+        for m in LITERAL_DIL.finditer(s):
+            w = [k for k in re.findall(r"[A-Za-z]+", re.sub(r"\\\(.*?\)", " ", m.group(1))) if "i" in k]
+            if w:
+                out.append(f"{ad}:{i}  \"{m.group(1)[:50]}\" ← {' '.join(w)}")
+    return out
 
 
 def yorumsuz(t: str) -> str:
@@ -71,6 +91,9 @@ def main() -> int:
     if len(c1) != 1 or len(c2) != 1:
         print(f"🔴 VAKUM: çıpa fikstüründe B1={len(c1)} B2={len(c2)} (1/1 beklenir) — dedektör kör")
         return 1
+    if len(b4_tara("çıpa", CIPA_B4)) != 1:
+        print("🔴 VAKUM: B4 çıpası 1 bulgu vermedi (\"Brief\".buyukHarf(.dil)) — dedektör kör")
+        return 1
 
     kirmizi = []
     buyuk = app = 0
@@ -81,6 +104,8 @@ def main() -> int:
         buyuk += len(re.findall(r"\.buyukHarf\(\s*\.(?:dil|kod)\s*\)", kod))
         app += kod.count(".appBuyukHarf(")
         b1, b2 = tara(rel, t)
+        kirmizi += [f"B4 · İngilizce literal TR yereliyle büyütülüyor (.kod ya da BÜYÜK sakla) → {s}"
+                    for s in b4_tara(rel, t)]
         kirmizi += [f"B1 · çıplak büyütme (yerelsiz) → {s}" for s in b1]
         for yer, satir in b2:
             if p == YARDIMCI:
@@ -115,7 +140,7 @@ def main() -> int:
         print(f"🔴 BÜYÜK HARF YERELİ — {len(kirmizi)} ihlal: büyük harf yerelini yazmıyor (TR'de I/İ, EN'de İ).")
         return 1
     print(f"✅ BÜYÜK HARF YERELİ TEK YARDIMCIDA — {buyuk} `buyukHarf(.dil|.kod)` · {app} `appBuyukHarf` · "
-          "çıplak `.uppercased()` 0 · rdlYazi uygulama yerelinde")
+          "çıplak `.uppercased()` 0 · İngilizce literal `.dil` 0 · rdlYazi uygulama yerelinde")
     return 0
 
 

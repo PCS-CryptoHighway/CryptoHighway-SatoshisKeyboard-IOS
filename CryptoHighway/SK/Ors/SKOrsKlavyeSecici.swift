@@ -168,7 +168,8 @@ enum SKOrsMetin {
         if n.trial { return AppLocale.t("sk.ors.secici.trial", value: "Trial · can't be reforged") }
         let seviye = n.nesne.map { SKForge.genelSeviye($0) } ?? n.plus
         let seviyeMetni = String(format: AppLocale.t("sk.ors.seviye", value: "level %d"), seviye)
-        if n.master { return "\(kademeAdi(n.tier)) +\(n.plus) · \(seviyeMetni)" }
+        // Kademe adı [K] İngilizce; satır `.etiket` kasasıyla büyür → `.kod` (TR'de PRİMAL değil).
+        if n.master { return "\(kademeAdi(n.tier).buyukHarf(.kod)) +\(n.plus) · \(seviyeMetni)" }
         let x = n.kademe.map { SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac($0, n.plus), dil: AppLocale.paraDili) } ?? ""
         return "\(x) · \(seviyeMetni) · #\(String(format: "%04d", n.serial))"
     }
