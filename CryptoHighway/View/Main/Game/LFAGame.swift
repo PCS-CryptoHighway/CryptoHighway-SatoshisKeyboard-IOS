@@ -251,13 +251,16 @@ struct LFAGame: View {
                 .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .confirmationDialog(
-            "Select Badge Passive",
+            AppLocale.t("lfa.passive.picker.title"),
             isPresented: $showPassiveSheet,
             titleVisibility: .visible
         ) {
+            // KARAR 67 — aday listesi SUNUCUNUN sahiplik süzgecinden gelir
+            // (`availablePassives` = envanterde quantity > 0 ∩ havuz ∖ kuşanılı).
+            // Düğme ham kodu değil eşyanın adını okur.
             if let badgeSlot = lfaVM.badgeSlot(forSlot: 1) {
                 ForEach(badgeSlot.availablePassives, id: \.self) { passive in
-                    Button(passive) {
+                    Button(lfaVM.pasifEsyaAdi(passive)) {
                         lfaVM.selectPassive(slot: 1, itemCode: passive) {
                             lfaVM.fetchAllBadgeSlots()
                         }
@@ -265,6 +268,15 @@ struct LFAGame: View {
                 }
             }
             Button(AppLocale.t("common.cancel"), role: .cancel) {}
+        } message: {
+            // Kapsam yazılır (KARAR 67 d): canlı kural seçicinin üstünde.
+            // Aday yoksa (kuşanılı üçün dışında sahip olunan LFA eşyası yok)
+            // boş liste sessiz kalmaz, nedenini söyler.
+            if lfaVM.badgeSlot(forSlot: 1)?.availablePassives.isEmpty ?? true {
+                Text(AppLocale.t("lfa.passive.picker.empty"))
+            } else {
+                Text(AppLocale.t("lfa.passive.picker.rule"))
+            }
         }
     }
 
@@ -351,6 +363,15 @@ struct LFAGame: View {
         return cozulen == "stat.\(buyuk)" ? kod : cozulen
     }
 
+    /// Pasif durum satırı (D6): "Lv 10 · ACTIVE" ya da "ASLEEP" (eşya adı
+    /// bir üst satırda). Eski sunucu `passiveLevel` göndermezse yalnız durum.
+    static func pasifDurumSatiri(_ slot: BadgeSlot) -> String {
+        if slot.pasifUyuyor { return AppLocale.t("lfa.passive.state.asleep") }
+        let durum = AppLocale.t("lfa.passive.state.active")
+        guard let lvl = slot.passiveLevel else { return durum }
+        return AppLocale.t("lfa.passive.level", TrueScale.exact(lvl)) + " · " + durum
+    }
+
     private func badgePassiveSection(_ slot: BadgeSlot) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
@@ -406,9 +427,21 @@ struct LFAGame: View {
                         //   gösterilir — yanlış bir ad icat etmektense
                         //   ham kodu göstermek dürüsttür ve nöbet onu sayar.
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(Self.pasifAdi(passive))
+                            Text(lfaVM.pasifEsyaAdi(passive))
                                 .font(.inter(normalize(13), weight: .bold))
                                 .foregroundStyle(Color.rdlMetin)
+                            // KARAR 67 (D6) — pasif kendi (sahip olunan en
+                            // yüksek kopyanın) seviyesinde çalışır; paragon
+                            // rütbe ve çerçeve olarak yukarıda kalır. Uyuyan
+                            // pasif silinmez, durumunu söyler.
+                            Text(Self.pasifDurumSatiri(slot))
+                                .rdlYazi(.rozet)
+                                .foregroundStyle(slot.pasifUyuyor ? Color.rdlSoluk : Color.brandCyan)
+                            if slot.pasifUyuyor {
+                                Text(AppLocale.t("lfa.passive.asleep.line"))
+                                    .rdlYazi(.bilgi)
+                                    .foregroundStyle(Color.rdlSoluk)
+                            }
                             if let passives = slot.passives {
                                 // ⚠ ADLANDIRAMADIĞIMI GÖSTERMİYORUM (ölçüldü):
                                 //   sunucuda `passives` bir `Record<string, number>`
@@ -422,6 +455,11 @@ struct LFAGame: View {
                                 //     okutmaktansa sessiz kalmak dürüsttür.
                                 let display = passives
                                     .map { çift -> String in
+                                        // KARAR 66 — Ultimate statı Gold bonusudur ve
+                                        // tavanıyla birlikte tek satırda okunur.
+                                        if çift.key == LFAGoldBonusu.statAnahtari {
+                                            return LFAGoldBonusu.satir(yuzde: çift.value)
+                                        }
                                         let ad = Self.pasifAdi(çift.key)
                                         let deger = TrueScale.exactAmount(çift.value, dil: AppLocale.paraDili)
                                         return ad == çift.key ? deger : "\(ad) \(deger)"

@@ -112,7 +112,10 @@ DAL_ROLU = {
     "OMEGATSU_MASTER": (LFA_SERVICE, "itemCode === 'OMEGATSU_MASTER'", "effects.mugetsuMultiplier = Math.max(effects.mugetsuMultiplier, level)"),
     "FIRE_MASTER":     (LFA_SERVICE, "itemCode === 'FIRE_MASTER'", "effects.fireStackLimit = Math.max"),
     "PRISM_REFRACTOR": (LFA_SERVICE, "itemCode === 'PRISM_REFRACTOR'", "effects.phaseMultiplierBonus += level"),
-    "ULTIMATE_MASTER": (LFA_SERVICE, "itemCode === 'ULTIMATE_MASTER'", "effects.p1xBonusPercent += stats.usdMultiplier"),
+    # KARAR 66 (2026-10-07, Server `sk-u1u5-ekonomi`): Ultimate bonusu sanal $
+    # yerine GOLD öder → dalın rolü `goldBonusPercent`. Eski satır geri gelirse
+    # (sanal $'ı çarpan dal) künye yine yalan söyler: rol yeni satırdır.
+    "ULTIMATE_MASTER": (LFA_SERVICE, "itemCode === 'ULTIMATE_MASTER'", "effects.goldBonusPercent += stats.usdMultiplier"),
     "KEYBOARD":        (DEPLOY, "resolveKeyboardMultiplier", "KEYBOARD_REQUIRED"),
     "REFINE_MASTER":   (REFINE, "REFINE_FIRE_ITEM_CODE = 'REFINE_MASTER'", "REFINE_MASTER_INSUFFICIENT"),
 }

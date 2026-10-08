@@ -136,7 +136,7 @@ enum ItemBlueprint: String, CaseIterable {
 
     var statName: String {
         switch self {
-        case .ultimateMaster: return "Virtual $ Multiplier"
+        case .ultimateMaster: return "Gold Bonus"   // KARAR 66 — kod adı usdMultiplier, ödeme Gold
         case .apsMaster: return "APS Bonus Limit"
         case .omegatsuMaster: return "Omegatsu Multiplier"
         case .fireMaster: return "Fire Stack Limit"

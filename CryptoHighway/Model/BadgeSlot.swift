@@ -28,6 +28,20 @@ struct BadgeSlot: Decodable, Identifiable {
     let availablePassives: [String]
     let selectedPassive: String?
     let passives: [String: Double]?
+    /// KARAR 67 (Server `sk-u1u5-ekonomi`): pasifin ÇALIŞTIĞI seviye — sahip
+    /// olunan en yüksek kopyanın seviyesi (paragon DEĞİL). Kopya yoksa `nil`.
+    /// Eski sunucu alanı göndermez → `nil` (çözüm düşmez).
+    let passiveLevel: Int?
+    /// `ACTIVE` | `DORMANT`. Pasif seçili değilse `nil`.
+    let passiveState: String?
+}
+
+extension BadgeSlot {
+    /// Seçili pasif uyuyor mu (KARAR 67 c): eşya envanterde yok → etki 0,
+    /// seçim silinmez, eşya edinilince kendiliğinden uyanır.
+    var pasifUyuyor: Bool {
+        selectedPassive != nil && passiveState == LFAPasifDurumu.uyuyor
+    }
 }
 
 struct BadgeEquippedItem: Decodable, Identifiable {

@@ -36,6 +36,8 @@ enum AppErrorCode: String {
     case insufficientUSD = "INSUFFICIENT_USD"
     case insufficientFunds = "INSUFFICIENT_FUNDS"
     case keyboardRequired = "KEYBOARD_REQUIRED"
+    /// KARAR 67 — rozet pasifi sahip olunmayan eşyadan seçilemez.
+    case passiveNotOwned = "PASSIVE_NOT_OWNED"
     // Misafir kapısı (account-link.guard.ts): claim/emir yolları adlı hesap
     // ister; istemci bu kodu "önce hesabını bağla" köprüsüne çevirir.
     case accountLinkRequired = "ACCOUNT_LINK_REQUIRED"
