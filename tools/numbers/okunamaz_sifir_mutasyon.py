@@ -45,8 +45,12 @@ TEASER = U / "Components/Profile/AchievementsTeaserCard.swift"
 PL = U / "Components/ParallelLanes/ParallelLanesReading.swift"
 HK = U / "Components/ParallelLanes/HighWaterKaynak.swift"
 WATCH = U / "Components/Animations/AchievementWatcher.swift"
+TVM = U / "View/Main/Terminal/NewTerminalViewModel.swift"
+TVIEW = U / "View/Main/Terminal/NewTerminalView.swift"
+CASH = U / "NewComponents/Terminal/TerminalCashCard.swift"
+MERCH = U / "NewComponents/Terminal/TerminalMerchantsCard.swift"
 HEDEFLER = [HUB, HERO, LFA, FOOT, PROF, PITEM, MARKET, LSS, PRO, CARAVAN, BUY, UVM,
-            ACH, AVM, AVIEW, TEASER, PL, HK, WATCH]
+            ACH, AVM, AVIEW, TEASER, PL, HK, WATCH, TVM, TVIEW, CASH, MERCH]
 
 ESKI_SERI = ("DurustSeri.gosterilecek(\n            sayac: signalVM.signalProgress?.currentStreak ?? 0,\n"
              "            sonAktifISO: signalVM.signalProgress?.lastActiveDate)")
@@ -166,6 +170,25 @@ MUTASYONLAR = [
     ("M36", "KIRMIZI", "Başarım özet kartı bilinmeyende `—` basmıyor", TEASER,
      "        guard let p = a.progress else { return ZeroLaw.unknownTight }",
      "        guard let p = a.progress else { return ZeroLaw.notYet }"),
+    # ── Terminal eşya adedi (O8, borç 2 → 0, 2026-10-08) ─────────────────
+    ("M37", "KIRMIZI", "Terminal kasa kartı okunmayanı yine 0 basıyor", CASH,
+     "(adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight))",
+     "formattedQuantity(userItem?.availableQuantity ?? 0, dil: AppLocale.paraDili))"),
+    ("M38", "KIRMIZI", "Terminal tüccar kartı okunmayanı yine 0 basıyor", MERCH,
+     "(adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight))",
+     "(adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? \"0\"))"),
+    ("M39", "KIRMIZI", "tek eşya ucu hatayı yine `okundu: true` sayıyor", UVM,
+     "promise(.success((esya: nil, okundu: false)))",
+     "promise(.success((esya: nil, okundu: true)))"),
+    ("M40", "KIRMIZI", "adet okunmadan 0 dönüyor", TVM,
+     "        guard okundu else { return nil }\n",
+     ""),
+    ("M41", "KIRMIZI", "çift değişince okundu bayrakları sıfırlanmıyor", TVM,
+     "        baseOkundu = false\n        quoteOkundu = false\n",
+     ""),
+    ("M42", "KIRMIZI", "ikiz yükleme yolunun biri bayrağı yazmıyor", TVIEW,
+     "            .sink { vm.baseUserItem = $0.esya; vm.baseOkundu = $0.okundu }\n            .store",
+     "            .sink { vm.baseUserItem = $0.esya }\n            .store"),
     # ── Kontroller ──────────────────────────────────────────────────────
     ("K1", "YESIL", "KONTROL: yorum değişikliği yasayı kırmaz", HUB,
      "    /// Okunmayan sayacın VoiceOver metni",

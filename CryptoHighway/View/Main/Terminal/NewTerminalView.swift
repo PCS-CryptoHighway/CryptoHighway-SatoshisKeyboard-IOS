@@ -150,6 +150,7 @@ struct NewTerminalView: View {
                 TerminalMerchantsCard(
                     pair: vm.selectedPair,
                     userItem: vm.isBuyMode ? vm.quoteUserItem : vm.baseUserItem,
+                    adet: vm.isBuyMode ? vm.quoteAdedi : vm.baseAdedi,
                     isBuyMode: vm.isBuyMode,
                     action: {
                         showSelectPairState = true
@@ -559,9 +560,9 @@ struct NewTerminalView: View {
         }
 
         if let pair = vm.selectedPair {
-            userVM.fetchSingleItem(itemId: pair.baseItemId)
+            userVM.fetchSingleItemOkuma(itemId: pair.baseItemId)
                 .receive(on: DispatchQueue.main)
-                .sink { vm.baseUserItem = $0 }
+                .sink { vm.baseUserItem = $0.esya; vm.baseOkundu = $0.okundu }
                 .store(in: &vm.cancellables)
 
             // İKİZ NÖBET (2026-09-09) — bu koşul iki yerde yaşar (onAppear
@@ -571,9 +572,9 @@ struct NewTerminalView: View {
             if !P1XSymbol.isSoftCurrency(pair.quoteAsset),
                 let quoteId = pair.quoteItemId
             {
-                userVM.fetchSingleItem(itemId: quoteId)
+                userVM.fetchSingleItemOkuma(itemId: quoteId)
                     .receive(on: DispatchQueue.main)
-                    .sink { vm.quoteUserItem = $0 }
+                    .sink { vm.quoteUserItem = $0.esya; vm.quoteOkundu = $0.okundu }
                     .store(in: &vm.cancellables)
             }
         }
@@ -659,9 +660,9 @@ struct NewTerminalView: View {
 
         marketplaceVM.getPairSnapshot(pairId: pair.id)
 
-        userVM.fetchSingleItem(itemId: pair.baseItemId)
+        userVM.fetchSingleItemOkuma(itemId: pair.baseItemId)
             .receive(on: DispatchQueue.main)
-            .sink { vm.baseUserItem = $0 }
+            .sink { vm.baseUserItem = $0.esya; vm.baseOkundu = $0.okundu }
             .store(in: &vm.cancellables)
 
         // İKİZİN İKİNCİSİ (2026-09-09) — yukarıdaki `handleOnAppear` yolunun
@@ -670,9 +671,9 @@ struct NewTerminalView: View {
         if !P1XSymbol.isSoftCurrency(pair.quoteAsset),
             let quoteId = pair.quoteItemId
         {
-            userVM.fetchSingleItem(itemId: quoteId)
+            userVM.fetchSingleItemOkuma(itemId: quoteId)
                 .receive(on: DispatchQueue.main)
-                .sink { vm.quoteUserItem = $0 }
+                .sink { vm.quoteUserItem = $0.esya; vm.quoteOkundu = $0.okundu }
                 .store(in: &vm.cancellables)
         }
     }

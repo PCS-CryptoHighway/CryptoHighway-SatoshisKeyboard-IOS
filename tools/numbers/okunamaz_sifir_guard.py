@@ -36,6 +36,11 @@ KURAL (iOS `gold_bakiye_bicimi_guard` · ZeroLaw para yüzeyi sınırı):
      bilinmeyende "—" + ses `sk.m3.durum.soruluyor`.
   O6 HIGH WATER: okunmayan ölçü `bilinen: false` → okuma `.bilinmiyor`.
   O7 YARDIMCI: `esyaAdedi` envanter okunmadan nil döner.
+  O8 TERMİNAL ADEDİ (2026-10-08, borç 2 → 0): tek eşya ucu "okunamadı" ile
+     "satır yok" ayrımını taşır (`fetchSingleItemOkuma` · hata → `okundu:
+     false`); `NewTerminalViewModel` çift başına `baseOkundu/quoteOkundu`
+     tutar, çift değişince sıfırlar, `adet(_:okundu:)` okunmayanda nil döner;
+     iki Terminal kartı `adet` okur ve nil'de `ZeroLaw.unknownTight` basar.
   VAKUM: ağaç/dosya yoksa çıkış 2; desenler bilinen örnekle sınanır.
 
 Kullanım:  python3 tools/numbers/okunamaz_sifir_guard.py
@@ -89,13 +94,9 @@ IZIN_O3 = {
     "View/Main/Terminal/NewTerminalViewModel.swift": 2,  # alınabilir MAX
     "Service/Ads/RewardedAdsRail.swift": 1,              # tören kapısı (Gold ARTARSA)
 }
-# BORÇ — gösterim, ama doğru ayrım için çift başına "yanıtlandı" bayrağı gerek
-# (`NewTerminalViewModel.base/quoteUserItem` tek eşya ucu; nil = cevap mı,
-# okunmadı mı ayırt edilemiyor). Ayrı dilim; liste YALNIZ AZALIR.
-BORC_O3 = {
-    "NewComponents/Terminal/TerminalCashCard.swift": 1,
-    "NewComponents/Terminal/TerminalMerchantsCard.swift": 1,
-}
+# BORÇ — liste YALNIZ AZALIR. 2026-10-08: Terminal iki kartı ödendi (O8:
+# çift başına "yanıtlandı" bayrağı `baseOkundu/quoteOkundu`). Boş.
+BORC_O3 = {}
 
 O1_DESEN = re.compile(r"signalProgress\?\.(\w+)\s*\?\?\s*0(?:\.0+)?(?![\w.])")
 O2_DESEN = re.compile(
@@ -215,6 +216,31 @@ def main():
             ihlal.append("O7 esyaAdedi — GOLD tek kaynaktan (`goldBakiyesi`) okunmuyor")
         if "guard envanterTam else { return nil }" not in g:
             ihlal.append("O7 esyaAdedi — envanter okunmadan nil dönmüyor")
+    # O8
+    m = re.search(r"func fetchSingleItemOkuma\(itemId: String\)(.*?)\n    \}", uvm, re.S)
+    if not m:
+        ihlal.append("O8 UserViewModel — `fetchSingleItemOkuma` yok (okunamadı ile yok ayrılmıyor)")
+    else:
+        g = m.group(1)
+        if "promise(.success((esya: nil, okundu: false)))" not in g:
+            ihlal.append("O8 fetchSingleItemOkuma — hata `okundu: false` dönmüyor (okunamayan 0 sayılır)")
+        if "promise(.success((esya: items.first, okundu: true)))" not in g:
+            ihlal.append("O8 fetchSingleItemOkuma — cevap `okundu: true` dönmüyor")
+    tvm = oku("View/Main/Terminal/NewTerminalViewModel.swift")
+    for parca, ne in (("@Published var baseOkundu = false", "baseOkundu bayrağı yok"),
+                      ("@Published var quoteOkundu = false", "quoteOkundu bayrağı yok"),
+                      ("guard okundu else { return nil }", "adet okunmadan nil dönmüyor"),
+                      ("baseOkundu = false\n        quoteOkundu = false", "çift değişince bayraklar sıfırlanmıyor")):
+        if parca not in tvm:
+            ihlal.append("O8 NewTerminalViewModel — " + ne)
+    tv = oku("View/Main/Terminal/NewTerminalView.swift")
+    for yan in ("base", "quote"):
+        n = tv.count(".sink { vm.%sUserItem = $0.esya; vm.%sOkundu = $0.okundu }" % (yan, yan))
+        if n != 2:
+            ihlal.append("O8 NewTerminalView — `%sUserItem` iki yükleme yolunun %d/2'sinde okundu bayrağını yazıyor" % (yan, n))
+    for rel in ("NewComponents/Terminal/TerminalCashCard.swift", "NewComponents/Terminal/TerminalMerchantsCard.swift"):
+        if "adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight" not in oku(rel):
+            ihlal.append("O8 %s — okunmayan eşya adedi `—` basılmıyor" % rel)
     # O4
     model = oku("Model/Achievement.swift")
     if not re.search(r"let progress: Int\?", model):

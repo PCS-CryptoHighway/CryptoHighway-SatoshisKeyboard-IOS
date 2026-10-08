@@ -41,6 +41,22 @@ class NewTerminalViewModel: ObservableObject {
     @Published var selectedPair: PairData?
     @Published var quoteUserItem: UserItem?
     @Published var baseUserItem: UserItem?
+    /// Tek eşya ucu bu çift için YANITLADI mı (okunamaz rolü, 2026-10-08).
+    /// `nil` eşya iki ayrı şeydir: uç cevap verdi, satır yok (gerçek 0) ya da
+    /// uç okunamadı (bilinmiyor). Ayrım bu bayraklarda; kart okunamayana "—"
+    /// basar (StreakHub `okunanSeri` emsali). Nöbet: `okunamaz_sifir_guard` O8.
+    @Published var quoteOkundu = false
+    @Published var baseOkundu = false
+
+    /// Kartın gösterdiği eşya adedi — okunmadıysa `nil`.
+    var baseAdedi: Int? { Self.adet(baseUserItem, okundu: baseOkundu) }
+    var quoteAdedi: Int? { Self.adet(quoteUserItem, okundu: quoteOkundu) }
+
+    static func adet(_ esya: UserItem?, okundu: Bool) -> Int? {
+        guard okundu else { return nil }
+        guard let esya else { return 0 }  // uç YANITLADI, satır yok = gerçek 0
+        return esya.availableQuantity
+    }
     @Published var lastTimerTriggerDate: Date = Date()
 
     var cancellables = Set<AnyCancellable>()
@@ -156,6 +172,8 @@ class NewTerminalViewModel: ObservableObject {
         numpadValue = "0"
         baseUserItem = nil
         quoteUserItem = nil
+        baseOkundu = false
+        quoteOkundu = false
         limitPriceText = nil
         limitExpiresAt = nil
     }
