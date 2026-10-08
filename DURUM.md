@@ -52,6 +52,29 @@
   - `bff15d6d` mutasyon: `tr_tablo_adi_mutasyon` M11 artık "Panoyu → Tahtayı" (T4 görür), M13 yeni (`daily.ch.subtitle` tahtaya döner) → **14/14**. Tam nöbet `SK_SUNUCU_WORKTREE=Server-tr-pano` → **✅ 431, KIRMIZI YOK**; `tr_tablo_adi_guard` `Server-birlesim-6` kökünde de ✅ (değişiklik Server değerine bağlı değil) · Debug build **BUILD SUCCEEDED**.
   - **Kare** (`karne/birlesim6-tur13/`): `03` TR Daily Challenge "Her UTC günü tek hedef, tek kese belirler. / Pano herkes için aynı." · `04` EN "Same board for everyone." Taşma 0. TR modifier açıklaması "—": yerel 3000 = ana `Server/` `sk` 2676bc5e, `tr` alanı yok → istemci İngilizce'ye düşmez (tasarım, `gosterilenAciklama`); Blok 71'in "panodaki/Panodaki" TR açıklaması bu yüzden **ekranda ölçülemedi** (kod kanıtı Server config :148/:188). Anteroom satırları `.pending` (canlı yüzey yok) → kare **ölçülemedi**. **Dört başlık:** (1) animasyon/hitch **ölçülemedi** (yalnız metin) · (2) ses/haptik **ölçülemedi** · (3) anatomi: M0 Daily Challenge alt başlığı karşılaştırılmadı → **ölçülemedi**; iki satır, taşma 0 · (4) oynanış: dokunuş yok.
   - **Not (dokunulmadı, orkestra (c)):** `dayLedger.cap.counts` canlı "2x" doğru (KARAR 62); Server "×2" → Blok 75. Contentpacks aynasında yazılı istisna olarak duruyor; Server düzelince istisna kendiliğinden kapanır (nöbet "istisna KAPANDI — sil" der).
+- **Tur 14a · unvan altını kanıttan** (orkestra local_f482ec38 → local_0c43c830; Opus 5.5 · High; tek yazar, taban 674cdc36; sunucu `Server-birlesim-6` c87231b6): Server `leaderboard.service.ts › unvanHesapla` iki eksen — unvan sahiplikle görünür, `earned` (altın) yalnız beşi de kazanılmışsa. iOS'ta plaka köprüsü ve altı unvan kapısı altını SAHİPLİKTEN veriyordu (Gold'la alınan 5/5 → plaka altın, Dōjō şeridi aksan).
+  - `1bc14d26` kırmızı `tools/numbers/unvan_altini_kanit_guard.py` K1–K7 (köprü kanıt bayrağı · plaka okur · hesap kapsamı · 3 çağıran · 6 kapı içi altın + vakum · cila · `isProven` tek kaynak) → 🔴 18; taban 431 → **432**.
+  - `1e20fc93` düzeltme: `IdentitySet.isProven(in:)` = `IdentityLadder.kanitli` · köprü `identitySetProven`i de yazar (kuşanma yokken `false`), plaka onu okur (hat çivisi aynı) · `HesapKapsami` yeni anahtarı siler · `olu_bag_guard` (a) çapası `setProvenKey`e taşındı.
+
+  | yüzey | önce | sonra |
+  |---|---|---|
+  | üst bar plakası (`TopNavigatorBar`, köprü) | sahiplik bayrağı | kanıt bayrağı |
+  | LFA plakası `wornSetComplete` | `isComplete` | `isProven` |
+  | Kervan `CaravanThresholdHeader` | `isComplete` | `isProven` |
+  | Dōjō başlık plakası | `setTam` (sahiplik köprüsü) | `worn?.isProven` |
+  | kuşanma töreni kapsülü | altın dolgu | kanıtlı altın · değilse hat aksanı (%12 dolgu) |
+  | profil vitrini unvan kapsülü | altın dolgu | aynı |
+  | envanter CODEX kapsülü | altın dolgu | aynı |
+  | yan menü unvan çipi | `BrandChip` altın | kanıtlı altın · değilse menü aksanı |
+  | Dōjō kapısı + duruş odası usta çipi | `BrandChip` altın | kanıtlı altın · değilse hat aksanı |
+  | vitrin kahraman cilası `gilded:` | sahiplik | kanıt |
+  | **dokunulmadı** · tören tetiği (`SetCompletionHost`) | sahiplik | REJECTED-BY-DESIGN (muhur nöbeti), unvan görünürlüğü = Server |
+  | **dokunulmadı** · `DoctrineAtmosphere` ustalık 1.14 · Dōjō/Activity `ChamberPhase.ultimate` | sahiplik köprüsü | renk değil şiddet ekseni; ayrı karar |
+  | **dokunulmadı** · vitrin beyaz specular + devre çizgisi | sahiplik | beyaz/aksan, altın değil |
+  | **farklı rol** · `LFABadgeSection`/`LFAGame` `badge.setComplete` | sunucu bayrağı | LFA rozet seti, kimlik hattı değil |
+  - `7b6d7031` mutasyon **15/15** (14 mutant + devre çizgisi kontrolü) · `7378a4fb` `bicim_dili_taban` mandalı 12 → **9** altın dolgu (kendiliğinden sıkıştı) + set merdiveni sınavı **23/23 + 4**.
+  - **Kanıt:** tam nöbet `SK_SUNUCU_WORKTREE=Server-birlesim-6` → **✅ 432, KIRMIZI YOK** · Debug build (SK-b6-tur8 402 pt, dd scratchpad) **BUILD SUCCEEDED**.
+  - **Kare** (`karne/birlesim6-tur14/`, gitignore'lu; `-sk_yol dojoHome`): `01-dojo-tr/en` — misafir, kuşanma yok → plaka çizilmez, merdiven 0/5; taşma 0. **Dört başlık:** (1) animasyon/hitch **ölçülemedi** (Instruments koşulmadı; hareket eklenmedi) · (2) ses/haptik **ölçülemedi** (yalnız renk) · (3) anatomi: 5/5 kanıtlı/kanıtsız plaka + kapsül hâli **ölçülemedi** (misafirde parça yok; hesap açmak yasak) — kanıt kod + nöbet + mutasyon; M0'da plaka yok · (4) oynanış: okuma yüzeyi, dokunuş yok.
 - **Açık (bu dilimin değil):** leaderboard boş durumu "Henüz sıralama yok" (EN "No rankings yet" — rank anlamı, 59 n'e uygun, dokunulmadı).
 
 ## 2026-10-08 · iOS TR dil dilimi — Türkçe büyük İ · tablo adı · Founder · launch ölçümü (dal `sk-tr-terim-buyuk` ← `origin/sk-k6-birlesim-6` 136c2ff5, worktree `../IOS-tr-terim-buyuk`; Opus 5.5 · High; orkestra local_9c7e1221) · **`sk`ye BİRLEŞMEDİ** (birlesim-6'ya `--no-ff` katlanır)
