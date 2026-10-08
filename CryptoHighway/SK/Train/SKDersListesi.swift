@@ -53,10 +53,8 @@ struct SKDersListesi: View {
                         SKDersKarti(kart: kart) { router.pushSkTrainDers(id: kart.id) }
                     }
                 }
-                Text(AppLocale.t("sk.train.kok.apple", value: "Education · VIRTUAL $ · not investment advice"))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                // Tek satır durum rolü — kökle (`SKTrainKoku`) aynı rol, aynı görünüm (TI-K rol süpürmesi).
+                SKYuzeyDurumu(metin: "Education · VIRTUAL $ · not investment advice", dilAnahtari: "sk.train.kok.apple")
             }
             .padding(normalize(12))
             .padding(.bottom, AltSeritAcikligi.pay)
