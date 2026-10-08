@@ -32,7 +32,9 @@ MUTASYONLAR = [
     ("M4 yakınlık uyarısı yerel likidasyon", "L2", KART,
      "likidasyon: pozisyon.liqPrice),", "likidasyon: m.likidasyonFiyati),"),
     ("M5 LSA yerel likidasyon", "L2", LSA,
-     "SKSanalDolar.fiyat(p.liqPrice))", "SKSanalDolar.fiyat(m?.likidasyonFiyati ?? p.liqPrice))"),
+     # K6 · I-K6-4: LSA kapanışı dilli.
+     "SKSanalDolar.fiyat(p.liqPrice, dil: AppLocale.paraDili))",
+     "SKSanalDolar.fiyat(m?.likidasyonFiyati ?? p.liqPrice, dil: AppLocale.paraDili))"),
     ("M6 form likidasyonu para biçimiyle", "L3", FORM,
      "deger: f(k?.liqPrice),", "deger: d(k?.liqPrice),"),
     ("M7 kart kapanışı başka biçimleyici", "L3", KART,

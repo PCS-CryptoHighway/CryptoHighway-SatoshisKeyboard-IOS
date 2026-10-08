@@ -96,7 +96,7 @@ struct SKOrsVurusu: View {
     private var kademeSatiri: String {
         let ad = SKOrsMetin.kademeAdi(nesne.tier).buyukHarf(.kod)
         guard !nesne.master, let k = nesne.kademe else { return ad }
-        let x = SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(k, nesne.plus))
+        let x = SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(k, nesne.plus), dil: AppLocale.paraDili)
         return nesne.efsane ? x : "\(ad) · \(x)"
     }
 
@@ -108,7 +108,7 @@ struct SKOrsVurusu: View {
             return String(format: AppLocale.t("sk.ors.orsu.donusum", value: "next: transform into %@"),
                           SKKlavyeMerdiveni.kademeAdi(hedef.kademe))
         }
-        let x = nesne.master ? "" : " · " + SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(hedef.kademe, hedef.arti))
+        let x = nesne.master ? "" : " · " + SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(hedef.kademe, hedef.arti), dil: AppLocale.paraDili)
         return String(format: AppLocale.t("sk.ors.orsu.sonraki", value: "next: +%d"), hedef.arti) + x
     }
 
@@ -143,7 +143,7 @@ struct SKOrsVurusu: View {
         if let h = hata { return AppLocale.t(h.metinAnahtari) }
         if let d = servis.durum.metinAnahtari { return AppLocale.t(d) }
         guard let o = onizleme else { return " " }
-        let sans = SKOrsOnizlemeHesabi.yuzde(o.sansBps)
+        let sans = SKOrsOnizlemeHesabi.yuzde(o.sansBps, dil: AppLocale.paraDili)
         return boost && o.sansBps >= 10_000
             ? String(format: AppLocale.t("sk.ors.orsu.sansboost", value: "%@ chance · Boost Scroll makes it certain"), sans)
             : String(format: AppLocale.t("sk.ors.orsu.sans", value: "%@ chance · no Boost Scroll"), sans)

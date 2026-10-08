@@ -169,7 +169,7 @@ struct SKCoinSatiri: View {
     private func fiyatSatiri(durum: SKBeslemeDurumu, fiyat: Double?, yasMs: Int?) -> some View {
         let sonGorulen = durum == .cevrimdisi && fiyat != nil && yasMs != nil
         return HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-            Text(verbatim: (durum == .canli || sonGorulen) ? SKSanalDolar.fiyat(fiyat ?? .nan) : "—")
+            Text(verbatim: (durum == .canli || sonGorulen) ? SKSanalDolar.fiyat(fiyat ?? .nan, dil: AppLocale.paraDili) : "—")
                 .rdlYazi(.buyukDeger)
                 .monospacedDigit()
                 .foregroundStyle(durum == .canli ? Color.rdlVeri : Color.rdlSoluk)
@@ -241,14 +241,14 @@ struct SKCoinSatiri: View {
 
     private func defterOzeti(_ d: SKCoinDefteri) -> some View {
         HStack(spacing: normalizeWidth(8)) {
-            if let bid = d.bestBid.flatMap({ SKCoinPara.fiyatMetni(p1xMetni: $0) }) {
+            if let bid = d.bestBid.flatMap({ SKCoinPara.fiyatMetni(p1xMetni: $0, dil: AppLocale.paraDili) }) {
                 Text(SKCoinMetin.t("coin.defter.alis", bid))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlKazanc)
                     .skTekSatir()
             }
-            if let ask = d.bestAsk.flatMap({ SKCoinPara.fiyatMetni(p1xMetni: $0) }) {
+            if let ask = d.bestAsk.flatMap({ SKCoinPara.fiyatMetni(p1xMetni: $0, dil: AppLocale.paraDili) }) {
                 Text(SKCoinMetin.t("coin.defter.satis", ask))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
@@ -340,7 +340,7 @@ struct SKKasaSatiri: View {
                 .monospacedDigit()
                 .foregroundStyle(islem.alis ? Color.rdlKazanc : Color.rdlZarar)
                 .skTekSatir()
-            if let fiyat = SKCoinPara.fiyatMetni(p1xMetni: islem.priceP1x) {
+            if let fiyat = SKCoinPara.fiyatMetni(p1xMetni: islem.priceP1x, dil: AppLocale.paraDili) {
                 Text(SKCoinMetin.t("coin.kasa.satir.fiyat", fiyat))
                     .rdlYazi(.etiket)
                     .monospacedDigit()
@@ -349,7 +349,7 @@ struct SKKasaSatiri: View {
             }
             Spacer(minLength: 0)
             if let net = SKCoinPara.dolarMetni(p1xMetni: islem.netP1x, dil: AppLocale.paraDili) {
-                Text(verbatim: (islem.alis ? "−" : "+") + net)
+                Text(verbatim: (islem.alis ? "-" : "+") + net)
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)

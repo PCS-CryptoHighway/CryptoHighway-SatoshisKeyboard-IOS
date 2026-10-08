@@ -57,7 +57,7 @@ enum HistoryPara {
 
     /// Birim fiyat: dolarlı ağda "$119.63", değilse eski biçim.
     static func fiyat(_ price: String, dolarli: Bool) -> String {
-        guard dolarli, let d = SKCoinPara.fiyatMetni(p1xMetni: price) else { return formattedPrice(price) }
+        guard dolarli, let d = SKCoinPara.fiyatMetni(p1xMetni: price, dil: AppLocale.paraDili) else { return formattedPrice(price) }
         return d
     }
 

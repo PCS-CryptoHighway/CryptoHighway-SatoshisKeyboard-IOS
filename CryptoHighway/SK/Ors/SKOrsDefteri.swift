@@ -69,7 +69,7 @@ struct SKOrsDefteri: View {
                 Text(verbatim: adim(s))
                     .rdlYazi(.satirMetni).skTekSatir().monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)
-                Text(verbatim: "\(SKOrsOnizlemeHesabi.yuzde(s.chanceBps)) · #\(s.roll.nonce) · \(s.roll.bps) · \(s.cost.gold) \(AppLocale.t("sk.ors.tarif.gold"))")
+                Text(verbatim: "\(SKOrsOnizlemeHesabi.yuzde(s.chanceBps, dil: AppLocale.paraDili)) · #\(s.roll.nonce) · \(s.roll.bps) · \(SKSayi.sayi(Double(s.cost.gold), hane: 0...2, dil: AppLocale.paraDili)) \(AppLocale.t("sk.ors.tarif.gold"))")
                     .rdlYazi(.etiket).skTekSatir().monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
             }

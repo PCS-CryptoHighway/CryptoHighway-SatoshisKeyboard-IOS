@@ -79,22 +79,22 @@ private struct SKLaserHudSeridi: View {
         VStack(spacing: normalizeHeight(8)) {
             HStack(alignment: .top, spacing: normalizeWidth(8)) {
                 hucre(SKLfkMetin.t("laser.hud.time"), bilgi: nil) {
-                    Text(verbatim: String(format: "%.1f", max(0, h.kalanMs) / 1_000))
+                    Text(verbatim: SKSayi.sayi(max(0, h.kalanMs) / 1_000, hane: 1, dil: AppLocale.paraDili))
                         .rdlYazi(.buyukDeger).monospacedDigit()
                         .foregroundStyle(vm.canli && h.kalanMs < 5_000 ? Color.rdlZarar : Color.rdlVurgu)
                         .skTekSatir()
                 }
                 hucre(SKLfkMetin.t("laser.hud.score"), bilgi: "lfa.reflex") {
-                    Text(verbatim: SKLfkBicim.tam(h.puan))
+                    Text(verbatim: SKLfkBicim.tam(h.puan, dil: AppLocale.paraDili))
                         .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
                 }
             }
             HStack(alignment: .top, spacing: normalizeWidth(8)) {
                 hucre(SKLfkMetin.t("laser.hud.combo"), bilgi: "lfa.combo") {
                     HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(4)) {
-                        Text(verbatim: "×\(h.kombo)")
+                        Text(verbatim: SKSayi.carpan(Double(h.kombo), dil: AppLocale.paraDili))
                             .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
-                        Text(verbatim: String(format: "%.1fx", SKLfk.komboCarpani(Double(h.kombo))))
+                        Text(verbatim: SKSayi.carpan(SKLfk.komboCarpani(Double(h.kombo)), dil: AppLocale.paraDili, hane: 1...1))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     }
                 }
@@ -330,7 +330,7 @@ private struct SKLaserKaplama: View {
                 .foregroundStyle(r.grade == "C" ? Color.rdlSoluk : Color.rdlVurgu)
                 .skTekSatir()
             HStack(spacing: normalizeWidth(4)) {
-                Text(verbatim: SKLfkBicim.f("laser.result.line", SKLfkBicim.tam(r.points), r.maxCombo, r.hits, r.misses + r.wrong))
+                Text(verbatim: SKLfkBicim.f("laser.result.line", SKLfkBicim.tam(r.points, dil: AppLocale.paraDili), r.maxCombo, r.hits, r.misses + r.wrong))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -355,7 +355,7 @@ private struct SKLaserKaplama: View {
 
     private func altinSatiri(_ r: SKLaserSonucuDTO) -> String {
         let n = r.drops.filter { $0.kind != "none" }.count
-        let g = SKLfkBicim.f("laser.result.gold", SKLfkBicim.gold(r.gold))
+        let g = SKLfkBicim.f("laser.result.gold", SKLfkBicim.gold(r.gold, dil: AppLocale.paraDili))
         guard n > 0 else { return g }
         return g + " · " + (n == 1 ? SKLfkMetin.t("laser.result.drop") : SKLfkBicim.f("laser.result.drops", n))
     }

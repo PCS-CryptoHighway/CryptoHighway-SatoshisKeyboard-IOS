@@ -285,11 +285,12 @@ enum SKCoinPara {
         return f.string(from: adet as NSDecimalNumber) ?? "—"
     }
 
-    /// P1X/coin fiyatı → "$119.63" · JUP "$0.32830" (SKSanalDolar.fiyat basamağı).
-    static func fiyatMetni(p1xMetni: String) -> String? {
+    /// P1X/coin fiyatı → EN "$119.63" · JUP "$0.32830" · TR "$119,63"
+    /// (`fiyatBasamagi`; tek biçimleyici `SKSayi`, KARAR 52 i).
+    static func fiyatMetni(p1xMetni: String, dil: SKParaDili) -> String? {
         guard let p = ondalik(p1xMetni) else { return nil }
         let usd = p / p1xDolar
-        return SKSanalDolar.fiyat(NSDecimalNumber(decimal: usd).doubleValue)
+        return SKSanalDolar.fiyat(NSDecimalNumber(decimal: usd).doubleValue, dil: dil)
     }
 }
 

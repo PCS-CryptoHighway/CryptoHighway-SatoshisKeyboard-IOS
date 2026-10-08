@@ -70,7 +70,7 @@ private struct SKArenaHazirlikKarti: View {
                             Text(SKArenaMetin.t("arena.market")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             HStack(spacing: normalizeWidth(6)) {
                                 Text(verbatim: vm.piyasa).rdlYazi(.dugme).foregroundStyle(Color.rdlVurgu).skTekSatir()
-                                Text(verbatim: d == .canli ? (tik.map { SKSanalDolar.fiyat($0.price) } ?? "…") : "…")
+                                Text(verbatim: d == .canli ? (tik.map { SKSanalDolar.fiyat($0.price, dil: AppLocale.paraDili) } ?? "…") : "…")
                                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                                 SKCanliRozeti(durum: d)
                             }
@@ -151,8 +151,8 @@ private struct SKArenaKuyrukKarti: View {
                     HStack(alignment: .top, spacing: normalizeWidth(8)) {
                         sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(bekledi)))
                         sutun(SKArenaMetin.t("arena.queue.window"),
-                              q?.windowElo.map { "±" + SKArenaBicim.tam($0) } ?? "—")
-                        sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0) } ?? "—")
+                              q?.windowElo.map { "±" + SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
+                        sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
                     }
                     if let son = SKM3Istemci.an(q?.expiresAt) {
                         Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.sure(son.timeIntervalSince(ctx.date))))
@@ -221,7 +221,7 @@ private struct SKArenaDuelloKarti: View {
                         .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     SKCanliRozeti(durum: durum)
                 }
-                Text(verbatim: fiyat.map(SKSanalDolar.fiyat) ?? "…")
+                Text(verbatim: fiyat.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "…")
                     .rdlYazi(.ekranDegeri).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
             }
             Spacer(minLength: 0)
@@ -253,10 +253,10 @@ private struct SKArenaDuelloKarti: View {
         let olcek = max(0.5, abs(sen ?? 0), abs(o ?? 0))
         let bant = SKArenaSabitleri.beraberlikBandiYuzde
         return VStack(spacing: normalizeHeight(8)) {
-            SKArenaPnlCubugu(etiket: SKArenaMetin.f("arena.you", d.you.handle, SKArenaBicim.tam(d.you.elo)),
+            SKArenaPnlCubugu(etiket: SKArenaMetin.f("arena.you", d.you.handle, SKArenaBicim.tam(d.you.elo, dil: AppLocale.paraDili)),
                              yuzde: sen, olcek: olcek, sen: true,
                              onde: (sen ?? 0) > (o ?? 0) + bant)
-            SKArenaPnlCubugu(etiket: SKArenaMetin.f("arena.them", d.them.handle, SKArenaBicim.tam(d.them.elo))
+            SKArenaPnlCubugu(etiket: SKArenaMetin.f("arena.them", d.them.handle, SKArenaBicim.tam(d.them.elo, dil: AppLocale.paraDili))
                              + (d.them.hasPosition ? " · " + SKArenaMetin.t("arena.them.inPosition") : ""),
                              yuzde: o, olcek: olcek, sen: false,
                              onde: (o ?? 0) > (sen ?? 0) + bant)
@@ -317,7 +317,7 @@ private struct SKArenaVsPerdesi: View {
     private func taraf(_ ad: String, elo: Int) -> some View {
         VStack(spacing: normalizeHeight(4)) {
             Text(verbatim: ad).rdlYazi(.kartBasligi).foregroundStyle(Color.rdlVurgu).skTekSatir()
-            Text(verbatim: SKArenaBicim.tam(elo)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk)
+            Text(verbatim: SKArenaBicim.tam(elo, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk)
         }
         .frame(maxWidth: .infinity)
     }
@@ -340,18 +340,18 @@ private struct SKArenaDuelloSonucKarti: View {
                     .rdlYazi(.ekranDegeri)
                     .foregroundStyle(renk(r))
                     .skTekSatir()
-                Text(verbatim: SKArenaMetin.f("arena.result.pct", SKArenaBicim.yuzde(d.you.pnlPct),
-                                              d.them.handle, SKArenaBicim.yuzde(d.them.pnlPct)))
+                Text(verbatim: SKArenaMetin.f("arena.result.pct", SKArenaBicim.yuzde(d.you.pnlPct, dil: AppLocale.paraDili),
+                                              d.them.handle, SKArenaBicim.yuzde(d.them.pnlPct, dil: AppLocale.paraDili)))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                 HStack(spacing: normalizeWidth(4)) {
-                    Text(verbatim: SKArenaMetin.f("arena.result.elo", SKArenaBicim.tam(d.you.elo - r.eloDelta),
-                                                  SKArenaBicim.tam(d.you.elo), SKArenaBicim.fark(r.eloDelta)))
+                    Text(verbatim: SKArenaMetin.f("arena.result.elo", SKArenaBicim.tam(d.you.elo - r.eloDelta, dil: AppLocale.paraDili),
+                                                  SKArenaBicim.tam(d.you.elo, dil: AppLocale.paraDili), SKArenaBicim.fark(r.eloDelta)))
                         .rdlYazi(.satirMetni).monospacedDigit()
                         .foregroundStyle(r.eloDelta >= 0 ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
                     SKBilgiDugmesi(kimlik: "arena.elo")
                 }
                 HStack(spacing: normalizeWidth(4)) {
-                    Text(verbatim: SKArenaMetin.f("arena.result.rewards", SKArenaBicim.gold(r.gold), SKArenaBicim.tam(r.points)))
+                    Text(verbatim: SKArenaMetin.f("arena.result.rewards", SKArenaBicim.gold(r.gold, dil: AppLocale.paraDili), SKArenaBicim.tam(r.points, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
                     SKBilgiDugmesi(kimlik: "arena.rewards")
                 }
@@ -421,7 +421,7 @@ private struct SKArenaDuelloGecmisi: View {
                                 .rdlYazi(.satirMetni).bold()
                                 .foregroundStyle(renk(g)).skTekSatir()
                                 .frame(width: normalizeWidth(44), alignment: .leading)
-                            Text(verbatim: "\(g.market) · \(SKArenaBicim.yuzde(g.youPct))")
+                            Text(verbatim: "\(g.market) · \(SKArenaBicim.yuzde(g.youPct, dil: AppLocale.paraDili))")
                                 .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                             Spacer(minLength: 0)
                             if let r = g.result {

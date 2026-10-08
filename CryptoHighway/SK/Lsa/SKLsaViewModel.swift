@@ -271,7 +271,7 @@ final class SKLsaViewModel {
         if c.kazanc {
             SKSesCalar.ortak.cal(.zap, kazanc: 0.5, perde: 1 + Double(min(c.komboSonra, 10)) / 20)
             SKParcacikHavuzu.ortak.yay(.spark, nokta: nokta, sayi: 16 + c.komboSonra * 4, guc: 1)
-            soyle(SKLsaMetin.f("lsa.banner.win", SKLsaMetin.tam(c.puan), c.komboSonra), renk: .rdlVurgu)
+            soyle(SKLsaMetin.f("lsa.banner.win", SKLsaMetin.tam(c.puan, dil: AppLocale.paraDili), c.komboSonra), renk: .rdlVurgu)
             if c.komboSonra >= 2 { sansli = false }
         } else if c.kirildi {
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.45)
