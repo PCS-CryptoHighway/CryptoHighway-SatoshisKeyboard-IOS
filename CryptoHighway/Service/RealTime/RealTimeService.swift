@@ -369,6 +369,11 @@ public struct LFAStateUpdate: Equatable {
     public let isOmegatsuActive: Bool
     public let isOmegatsuTriggered: Bool
     public let p1xEarned: String
+    /// KARAR 66 — Ultimate bonusu GOLD (tamsayı dize; yoksa "0"). Sanal $
+    /// (`p1xEarned`) artık HAM.
+    public let goldEarned: String
+    /// KARAR 68 — günlük 1.000 Gold tavanı bu ödemede kesti mi.
+    public let goldBonusTavan: Bool
     public let fireStacks: Int
 }
 
@@ -385,6 +390,8 @@ private struct LFAStateUpdatePayload: Decodable {
     let isOmegatsuActive: Bool
     let isOmegatsuTriggered: Bool
     let p1xEarned: String?
+    let goldEarned: String?
+    let goldBonusTavan: Bool?
     let fireStacks: Int?
 }
 
@@ -1442,6 +1449,8 @@ public final class RealTimeService: NSObject {
                         isOmegatsuActive: p.isOmegatsuActive,
                         isOmegatsuTriggered: p.isOmegatsuTriggered,
                         p1xEarned: p.p1xEarned ?? "0",
+                        goldEarned: p.goldEarned ?? "0",
+                        goldBonusTavan: p.goldBonusTavan ?? false,
                         fireStacks: p.fireStacks ?? 0
                     ))
                 } catch {

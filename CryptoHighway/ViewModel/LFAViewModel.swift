@@ -322,6 +322,9 @@ final class LFAViewModel: ObservableObject {
                 if case .failure = completion { /* silent */ }
             } receiveValue: { [weak self] response in
                 self?.badgeStatus = response.data
+                if let aktif = response.data.activeBadge, let kod = aktif.itemCode {
+                    self?.pasifUykusunuBildir(slot: 1, kod: kod, uyuyor: aktif.uyuyor)
+                }
             }
             .store(in: &cancellables)
     }
@@ -346,6 +349,11 @@ final class LFAViewModel: ObservableObject {
                 if case .failure = completion { /* silent */ }
             } receiveValue: { [weak self] response in
                 self?.badgeSlots = response.data
+                for slot in response.data {
+                    if let kod = slot.selectedPassive {
+                        self?.pasifUykusunuBildir(slot: slot.slot, kod: kod, uyuyor: slot.pasifUyuyor)
+                    }
+                }
                 // Badge slotları taze — kimlik item'ı burada olabilir, doktrini uzlaştır.
                 self?.syncWornDoctrine()
             }
@@ -366,7 +374,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Passive Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
+                        userInfo: ["title": AppLocale.t("lfa.passive.failed"), "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
                     )
                 }
             } receiveValue: { [weak self] response in
@@ -382,6 +390,44 @@ final class LFAViewModel: ObservableObject {
 
     func badgeSlot(forSlot slot: Int) -> BadgeSlot? {
         badgeSlots.first { $0.slot == slot }
+    }
+
+    /// Pasif eşyanın OYUNCUNUN gördüğü adı — sunucunun eşya adı
+    /// (envanter ya da kuşanılı listesinden; KARAR 67 sonrası aday zaten
+    /// sahip olunan eşyadır). Bulunamazsa stat sözlüğü (`LFAGame.pasifAdi`):
+    /// ham kod uydurma adla örtülmez.
+    func pasifEsyaAdi(_ kod: String) -> String {
+        if let ad = availableItems.first(where: { $0.itemCode == kod })?.name { return ad }
+        if let ad = equippedItems.first(where: { $0.itemCode == kod })?.name { return ad }
+        if let ad = badgeSlots.lazy.flatMap(\.equippedItems).first(where: { $0.itemCode == kod })?.name { return ad }
+        return LFAGame.pasifAdi(kod)
+    }
+
+    /// KARAR 67 (c) + Server D7 — uyuyan pasif oyuncuya İSTEMCİDE de bir kez
+    /// söylenir (zil kaydını sunucu yazar). Aynı (slot, eşya) uykusu için
+    /// tek toast; pasif uyanınca işaret silinir, yeniden uyursa yeniden bir kez.
+    static func pasifUykuIsareti(slot: Int) -> String { "lfaPasifUykuGoruldu.\(slot)" }
+
+    func pasifUykusunuBildir(slot: Int, kod: String, uyuyor: Bool) {
+        let anahtar = Self.pasifUykuIsareti(slot: slot)
+        let defaults = UserDefaults.standard
+        guard uyuyor else {
+            if defaults.string(forKey: anahtar) == kod { defaults.removeObject(forKey: anahtar) }
+            return
+        }
+        guard defaults.string(forKey: anahtar) != kod else { return }
+        defaults.set(kod, forKey: anahtar)
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": AppLocale.t("lfa.passive.asleep.toastTitle"),
+                "message": AppLocale.t("lfa.passive.asleep.toastBody", pasifEsyaAdi(kod)),
+                "icon": "moon.zzz.fill",
+                // Uyku bir HATA değil, bir durumdur → rehber amberi (kırmızı değil).
+                "color": RenkHex.statusRehber
+            ]
+        )
     }
 
     // MARK: - CryptoMarket Equipment
