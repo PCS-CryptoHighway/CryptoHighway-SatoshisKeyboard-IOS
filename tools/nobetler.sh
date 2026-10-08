@@ -438,7 +438,9 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-grafik-eksen 839a5a8f (Blok 48): 421 + rozet_eksen_guard = 422.
 # 2026-10-08 · sk-grafik-sembol ← sk-k6-birlesim-6 732f945d (orkestra 9c7e1221): 422 + grafik_yukleme_guard (kurulumda JS işlevi yok · biçimleyici yüklemede · düşüş görünür · boş zemin yok) = 423.
 # 2026-10-08 · sk-tr-terim-buyuk (KARAR 59 n, orkestra 0c1ead9f): 420 + tr_tablo_adi_guard (leaderboard TR'de tablo / liderlik tablosu; LFK KURULU) = 421; birlesim-6 c521a8a6 hizalaması: 423 + tr_tablo_adi_guard = 424.
-NOBET_TABANI=424
+# 2026-10-08 · sk-streak-anatomi (SK Streak sayfası, M0 `streak`): 423 (birlesim-6 c521a8a6) + sk_streak_kapisi_guard (K1–K5) + sk_seri_cumlesi_guard (C1–C4) + sk_streak_anatomi_guard (A1–A7) = 426.
+# 2026-10-08 · sk-k6-birlesim-6 ← sk-tr-terim-buyuk 44f81dba (ff, 424) + sk-streak-anatomi 9a1a34fe (Blok 52): 424 + sk_streak_kapisi_guard + sk_seri_cumlesi_guard + sk_streak_anatomi_guard = 427.
+NOBET_TABANI=427
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

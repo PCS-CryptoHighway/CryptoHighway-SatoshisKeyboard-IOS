@@ -86,7 +86,9 @@ M4_CEKMECE = {"LFK": ".yol(.lfk)",
               "PVP ROYALE": ".yol(.arenaRoyale)",
               "MERGE FALL": ".yol(.mergeFall)"}
 # M2-MIMARI-NOTU §8.2 I3-k · §9 D2
-M2_CEKMECE = {"STREAK": ".yol(.streakHub)",
+# sk-streak-anatomi (2026-10-08): STREAK → SK'nin kendi sayfası (M0 `streak`);
+# CH StreakHub Pro rayı STREAK çipinde kalır (`sk_streak_kapisi_guard` K4).
+M2_CEKMECE = {"STREAK": ".yol(.skStreak)",
               "DAILY QUESTS": ".yol(.dailyQuests)",
               "SK WALLET": ".yol(.wallet)",
               "SK INVENTORY": ".yol(.inventory)"}
@@ -94,8 +96,8 @@ M2_CEKMECE = {"STREAK": ".yol(.streakHub)",
 KABUK2_CEKMECE = {"BOARDS": ".yol(.skBoards)"}
 # TI-0 (2026-10-08): 84 → 88 vaka (dört Train yolu); taban sayıya çekildi — yol
 # silmek eksiltmedir, vakum onu da yakalar.
-# D-a (2026-10-08): + dailyQuests = 89.
-ASGARI_YOL = 89
+# D-a (2026-10-08): + dailyQuests = 89. sk-streak-anatomi: + skStreak = 90.
+ASGARI_YOL = 90
 DUNYA_KOKU = KABUK / "SKDunyaKoku.swift"
 # yol → SKDunyaKoku'daki çizim ifadesi (kodda, yorumda değil)
 KOK_OLARAK = {"signal": "Signal(onOpenMarket:", "lfa": "LFAPlayView()",

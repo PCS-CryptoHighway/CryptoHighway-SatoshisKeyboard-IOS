@@ -356,7 +356,9 @@ struct SKUstBar: View {
     private var seriDugmesi: some View {
         Button {
             hapticFeedback()
-            router.pushStreakHub()
+            // SK dünyasının 🔥'i SK Streak sayfasına gider (M0 `topbar`: SK'de
+            // `streak`, Classic'te `ch-streak`); CH StreakHub Pro rayında kalır.
+            SKYol.skStreak.yurut(router)
         } label: {
             HStack(spacing: normalizeWidth(4)) {
                 // Alev bir HEDEF değil, satırın süsü: metnin içinde yaşar,

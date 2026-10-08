@@ -151,6 +151,11 @@ enum SKYol: String, CaseIterable, Hashable {
     case skAkis
     case skJeton
     case skSinyalTahtasi
+    /// SK › STREAK (M0 `streak` rotası; sk-streak-anatomi 2026-10-08): SK
+    /// dünyasında üst çubuk 🔥 ve çekmece STREAK buraya gelir. CH'nin
+    /// `StreakHubView`u (M0 `ch-streak`) Pro rayı STREAK çipinde AYNEN kalır —
+    /// iki ekran, iki kapı. Nöbet: `sk_streak_kapisi_guard`.
+    case skStreak
 
     // ── TRAIN YÜZEYLERİ (IOS-TRAIN-ISTEMCI-PLAN §1 · TI-0) ────────────────
     //
@@ -258,6 +263,7 @@ enum SKYol: String, CaseIterable, Hashable {
         case .skUyarilar:           router.pushSkUyarilar()
         case .skAkis:               router.pushSkAkis()
         case .skJeton:              router.pushSkJeton()
+        case .skStreak:             router.pushSkStreak()
         case .skSinyalTahtasi:      router.pushSkSinyalTahtasi()
 
         case .trainDersler:         router.pushSkTrainDersler()

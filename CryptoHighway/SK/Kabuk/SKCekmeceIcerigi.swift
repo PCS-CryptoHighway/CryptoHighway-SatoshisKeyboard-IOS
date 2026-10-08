@@ -55,8 +55,10 @@ enum SKCekmeceIcerigi {
         .init(ad: "MERGE FALL",      hedef: .yol(.mergeFall)),
         .init(ad: "BOARDS",          hedef: .yol(.skBoards)),
         // D-a (2026-10-08): "STREAK & QUESTS" tek satırı StreakHub'a gidiyordu, görevler
-        // orada değil. Satır ikiye: STREAK → StreakHub · DAILY QUESTS → Activity çıpası.
-        .init(ad: "STREAK",          hedef: .yol(.streakHub)),
+        // orada değil. Satır ikiye: STREAK · DAILY QUESTS → Activity çıpası.
+        // sk-streak-anatomi (2026-10-08): STREAK artık SK'nin kendi sayfası
+        // (`SKStreakKoku`, M0 `streak`); CH StreakHub Pro rayı STREAK çipinde kalır.
+        .init(ad: "STREAK",          hedef: .yol(.skStreak)),
         .init(ad: "DAILY QUESTS",    hedef: .yol(.dailyQuests)),
         .init(ad: "INVITE & GIFT",   hedef: .yol(.inviteGift)),
         .init(ad: "TRANSPARENCY",    hedef: .yol(.transparency)),

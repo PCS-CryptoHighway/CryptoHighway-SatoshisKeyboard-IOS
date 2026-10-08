@@ -131,8 +131,8 @@ def main() -> int:
     # O4
     if re.search(r'ad:\s*"STREAK & QUESTS"', cek):
         hata.append("O4 çekmecede \"STREAK & QUESTS\" satırı duruyor (görev olmayan ekrana gider)")
-    if not re.search(r'ad:\s*"STREAK",\s*hedef:\s*\.yol\(\.streakHub\)', cek):
-        hata.append("O4 çekmecede STREAK → `.streakHub` satırı yok")
+    if not re.search(r'ad:\s*"STREAK",\s*hedef:\s*\.yol\(\.skStreak\)', cek):
+        hata.append("O4 çekmecede STREAK → `.skStreak` satırı yok")
     if not re.search(r'ad:\s*"DAILY QUESTS",\s*hedef:\s*\.yol\(\.dailyQuests\)', cek):
         hata.append("O4 çekmecede DAILY QUESTS → `.dailyQuests` satırı yok")
 

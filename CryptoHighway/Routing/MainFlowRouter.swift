@@ -201,6 +201,8 @@ final class MainFlowRouter: ObservableObject {
         case skHallOfChampionsKoku
         case skTransparencyKoku
         case skInviteGiftKoku
+        /// SK › STREAK (sk-streak-anatomi): M0 `streak` sayfası; `streakHub` CH'nin, Pro rayında kalır.
+        case skStreakKoku
         // ── M4 · SK yüzeyleri (I5-0) — bugün boş kök, `SK/Ekranlar/*Koku` ──
         case skLfkKoku
         case skLaserKoku
@@ -687,6 +689,12 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.skInviteGiftKoku)
     }
 
+    /// SK › STREAK — SK üst çubuğu 🔥 ve çekmece STREAK (`SKYol.skStreak`).
+    func pushSkStreak() {
+        triggerNavLoading()
+        activePath.append(.skStreakKoku)
+    }
+
     // ── M4 · SK yüzeyleri (I5-0). Çağıran tek yer `SKYol.yurut`. ──
     func pushSkLfk() {
         triggerNavLoading()
@@ -1144,6 +1152,7 @@ final class MainFlowRouter: ObservableObject {
             case .skHallOfChampionsKoku: SKHallOfChampionsKoku()
             case .skTransparencyKoku: SKTransparencyKoku()
             case .skInviteGiftKoku: SKInviteGiftKoku()
+            case .skStreakKoku: SKStreakKoku()
             case .skLfkKoku: SKLfkKoku()
             case .skLaserKoku: SKLaserKoku()
             case .skLsaKoku: SKLsaKoku()
