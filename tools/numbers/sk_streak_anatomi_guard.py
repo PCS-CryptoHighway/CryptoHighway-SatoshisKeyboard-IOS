@@ -153,7 +153,7 @@ def main() -> int:
         for s in ihlal:
             print("   ✗ " + s)
         return 1
-    print("✅ SK STREAK ANATOMİSİ — M0 sırası 9 blok · 28 gün/ilk hafta yok · QuestStrip · ⓘ 4 · tek saat · tablo %d anahtar (A1–A7)" % len(en))
+    print(f"✅ SK STREAK ANATOMİSİ — M0 sırası {len(SIRA)} blok · 28 gün/ilk hafta yok · QuestStrip · ⓘ {len(BILGI)} · tek saat · tablo {len(en)} anahtar (A1–A7)")
     return 0
 
 

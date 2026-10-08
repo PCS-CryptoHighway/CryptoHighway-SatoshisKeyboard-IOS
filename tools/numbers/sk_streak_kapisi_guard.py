@@ -119,7 +119,7 @@ def main() -> int:
         for s in ihlal:
             print("   ✗ " + s)
         return 1
-    print("✅ SK STREAK KAPISI — iki ekran, iki kapı: 🔥 + çekmece → SKStreakKoku · Pro STREAK → StreakHub (K1–K5)")
+    print(f"✅ SK STREAK KAPISI — iki ekran, iki kapı: 🔥 + çekmece → SKStreakKoku · Pro STREAK → StreakHub · {len(pro.split(chr(10)))} Pro çipi sayıldı (K1–K5)")
     return 0
 
 

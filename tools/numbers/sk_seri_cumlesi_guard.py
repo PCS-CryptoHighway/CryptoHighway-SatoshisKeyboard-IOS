@@ -134,7 +134,7 @@ def main() -> int:
         for s in ihlal:
             print("   ✗ " + s)
         return 1
-    print("✅ SK SERİ CÜMLESİ — saf çekirdek, 7 vektör aynı, görünümde `?? 0` yok (C1–C4)")
+    print(f"✅ SK SERİ CÜMLESİ — saf çekirdek, {len(BEKLENEN.split(chr(124)))} vektör aynı, görünümde `?? 0` yok (C1–C4)")
     return 0
 
 

@@ -56,7 +56,7 @@ struct SKStreakKoku: View {
             .padding(.bottom, AltSeritAcikligi.pay)
         }
         .skM3KokZemini()
-        .pageTitle(AppLocale.t("sk.cekmece.streak", value: "STREAK"))
+        .pageTitle(AppLocale.t("sk.cekmece.streak"))
         .refreshable { await servis.yenile() }
         .task {
             bildirimIzni = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
@@ -100,11 +100,11 @@ struct SKStreakKoku: View {
         return HStack {
             Spacer(minLength: 0)
             Image(systemName: "flame.fill")
-                .font(.system(size: normalize(40), weight: .bold))
+                .font(.largeTitle.weight(.bold))
                 .foregroundStyle(canli ? Color.brandRed : Color.rdlSoluk)
                 .scaleEffect(canli ? olcek : 1)
                 .shadow(color: Color.brandAmber.opacity(canli ? 0.35 : 0), radius: normalize(18))
-                .animation(RDLMotion.panel, value: gun)
+                .animation(RDLMotion.honest(RDLMotion.panel), value: gun)
                 .frame(height: normalize(120))
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
@@ -117,6 +117,7 @@ struct SKStreakKoku: View {
         HStack(spacing: normalizeWidth(4)) {
             Text(verbatim: SKIlerlemeMetin.t("ilerleme.streak.etiket"))
                 .rdlYazi(.etiket)
+                .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)
             SKBilgiDugmesi(kimlik: "streak.page")
         }
@@ -180,7 +181,7 @@ struct SKStreakKoku: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: normalize(9), weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .foregroundStyle(Color.rdlSoluk)
             }
             .contentShape(Rectangle())
@@ -201,9 +202,7 @@ struct SKStreakKoku: View {
                 SKYuzeyDurumu(metin: d.metin)
             } else if let y {
                 if y.steps.isEmpty {
-                    Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti"))
-                        .rdlYazi(.satirMetni)
-                        .foregroundStyle(Color.rdlSoluk)
+                    adimlarEmptyState
                 } else {
                     VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                         ForEach(y.steps) { adim in
@@ -218,18 +217,27 @@ struct SKStreakKoku: View {
         }
     }
 
+    /// Rehber bitti — tek boş-durum reçetesi (B: sembole devir).
+    private var adimlarEmptyState: some View {
+        Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti"))
+            .rdlYazi(.satirMetni)
+            .foregroundStyle(Color.rdlSoluk)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func adimSatiri(_ adim: SKYolAdimiDTO) -> some View {
         let hedef = Self.yol(adim.route)
         return HStack(alignment: .top, spacing: normalizeWidth(8)) {
             Image(systemName: adim.current ? "arrow.right" : "circle")
-                .font(.system(size: normalize(9), weight: .bold))
+                .font(.caption2.weight(.bold))
                 .foregroundStyle(adim.current ? Color.rdlVurgu : Color.rdlSolukIkincil)
                 .frame(width: normalize(12))
-                .padding(.top, normalize(3))
+                .padding(.top, normalize(4))
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 // Başlık ve gövde SUNUCUNUN (Accept-Language) — veri, çevrilecek nesir değil.
                 Text(verbatim: adim.title)
                     .rdlYazi(.dugme)
+                    .skTekSatir()
                     .foregroundStyle(adim.current ? Color.rdlMetin : Color.rdlSoluk)
                 Text(verbatim: adim.body)
                     .rdlYazi(.satirMetni)
@@ -251,16 +259,15 @@ struct SKStreakKoku: View {
                         .overlay(RoundedRectangle(cornerRadius: normalize(6)).strokeBorder(Color.rdlVurgu.opacity(0.6), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .disabled(servis.tekrarSuruyor)
             } else if let hedef {
                 Button {
                     hapticFeedback(style: .light)
                     hedef.yurut(router)
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: normalize(10), weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(Color.rdlSoluk)
-                        .frame(width: normalize(24), height: normalize(24))
+                        .frame(width: normalize(44), height: normalize(44))
                 }
                 .buttonStyle(.plain)
             }
@@ -312,11 +319,11 @@ struct SKStreakKoku: View {
                 VStack(spacing: normalizeHeight(2)) {
                     Text(verbatim: SKIlerlemeMetin.t("ilerleme.gold.gun", gun))
                         .rdlYazi(.satir)
+                        .skTekSatir()
                         .foregroundStyle(Color.rdlSoluk)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                     Text(verbatim: TrueScale.exact(SKSeriGold.gold(gun: gun), dil: AppLocale.paraDili))
                         .rdlYazi(.buyukDeger)
+                        .skTekSatir()
                         .foregroundStyle(Color.brandAmber)
                         .monospacedDigit()
                 }
@@ -324,7 +331,7 @@ struct SKStreakKoku: View {
                 .padding(.vertical, normalizeHeight(6))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(6))
-                        .fill(dolu ? Color.brandAmber.opacity(0.12) : Color.clear)
+                        .fill(dolu ? Color.rdlGirdi : Color.clear)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(6))
@@ -406,6 +413,7 @@ struct SKStreakKoku: View {
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Text(verbatim: SKIlerlemeMetin.t("ilerleme.taslar.gun", tas.day))
                     .rdlYazi(.buyukDeger)
+                    .skTekSatir()
                     .foregroundStyle(alindi ? Color.brandAmber : Color.rdlMetin)
                 Text(verbatim: SKIlerlemeMetin.t("ilerleme.taslar.odul"))
                     .rdlYazi(.satir)
@@ -443,7 +451,7 @@ struct SKStreakKoku: View {
                         .foregroundStyle(Color.rdlMetin)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: normalize(10), weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(Color.rdlSoluk)
                 }
                 .contentShape(Rectangle())
