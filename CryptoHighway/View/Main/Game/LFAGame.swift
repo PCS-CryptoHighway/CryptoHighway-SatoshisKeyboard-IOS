@@ -270,7 +270,13 @@ struct LFAGame: View {
             Button(AppLocale.t("common.cancel"), role: .cancel) {}
         } message: {
             // Kapsam yazılır (KARAR 67 d): canlı kural seçicinin üstünde.
-            Text(AppLocale.t("lfa.passive.picker.rule"))
+            // Aday yoksa (kuşanılı üçün dışında sahip olunan LFA eşyası yok)
+            // boş liste sessiz kalmaz, nedenini söyler.
+            if lfaVM.badgeSlot(forSlot: 1)?.availablePassives.isEmpty ?? true {
+                Text(AppLocale.t("lfa.passive.picker.empty"))
+            } else {
+                Text(AppLocale.t("lfa.passive.picker.rule"))
+            }
         }
     }
 

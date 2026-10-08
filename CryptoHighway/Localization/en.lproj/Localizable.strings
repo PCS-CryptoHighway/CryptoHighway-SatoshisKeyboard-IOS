@@ -5062,4 +5062,6 @@
 "lfa.passive.picker.title" = "Select Badge Passive";
 "lfa.passive.picker.rule" = "Choose an item you own; it works at that item's own level.";
 "lfa.passive.failed" = "Passive Failed";
+"lfa.passive.picker.empty" = "You own no other LFA item to choose.";
+"lfa.passive.badgeRule" = "Equip any 3 LFA items to unlock this badge. Choose one item you own as a passive; it works at that item's own level.";
 "subs.ultimate.scope" = "Virtual $ is never sold or boosted. Items change how LFA plays; your $ comes only from your own runs.";

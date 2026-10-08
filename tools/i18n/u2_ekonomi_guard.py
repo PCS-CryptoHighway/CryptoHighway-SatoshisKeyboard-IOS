@@ -25,7 +25,9 @@ oyuncuya söylediği her şey bu nöbetle Server'a bağlanır.
        aynı kodu atar.
   U1 · UYKU TOSTU BİR KEZ — aynı (slot, eşya) uykusu için işaret okunmadan
        tost atılmaz.
-  K1 · KAPSAM — abonelik ekranı `subs.ultimate.scope` cümlesini basar.
+  K1 · KAPSAM — abonelik ekranı `subs.ultimate.scope` cümlesini basar;
+       Activity kilitli rozet canlı kuralı (`lfa.passive.badgeRule`) söyler,
+       eski "UNLOCKS: ULTIMATE MASTER BADGE" sözünü değil.
 VAKUM / ÖLÇÜLEMEDİ: dosya, sabit ya da şablon bulunamazsa YEŞİL DEMEZ (2).
 Sunucu kökü tek kapıdan (`tools/ortak/sunucu_kok.py`; paralel dalda
 `SK_SUNUCU_WORKTREE=Server-u1u5`).
@@ -53,6 +55,7 @@ ANAHTARLAR = {  # anahtar → TR=EN serbest mi
     "lfa.passive.asleep.toastTitle": False, "lfa.passive.asleep.toastBody": False,
     "errors.backend.passiveNotOwned": False, "lfa.passive.picker.title": False,
     "lfa.passive.picker.rule": False, "lfa.passive.failed": False, "subs.ultimate.scope": False,
+    "lfa.passive.badgeRule": False, "lfa.passive.picker.empty": False,
 }
 TAVAN_CUMLESI = {"en": "Today's Gold bonus is full.", "tr": "Bugünün Gold bonusu doldu."}
 
@@ -181,6 +184,9 @@ def main() -> int:
     # K1
     if 'AppLocale.t("subs.ultimate.scope")' not in oku("View/Main/Purchase/PurchaseScreen.swift"):
         hatalar.append("K1 abonelik ekranı kapsam cümlesini basmıyor")
+    rozet_ekrani = oku("NewComponents/Activity/LFABadgeSection.swift")
+    if 'AppLocale.t("activity.badge.unlocks")' in rozet_ekrani or 'AppLocale.t("lfa.passive.badgeRule")' not in rozet_ekrani:
+        hatalar.append("K1 Activity kilitli rozet eski Ultimate sözünü basıyor")
 
     if hatalar:
         print("🔴 U2 EKONOMİ — %d ihlal:" % len(hatalar))

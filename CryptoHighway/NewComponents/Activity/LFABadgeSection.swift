@@ -279,9 +279,14 @@ struct LFABadgeSection: View {
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
                     .foregroundStyle(Color.rdlMetin.opacity(0.4))
-                Text(AppLocale.t("activity.badge.unlocks"))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
-                    .rdlYazi(.satir)
+                // KARAR 67 (D9): "UNLOCKS: ULTIMATE MASTER BADGE" eski
+                // blueprint sözüydü — canlı kural herhangi 3 LFA eşyası +
+                // sahip olunan bir eşyanın kendi seviyesinde pasifi. Kapsam
+                // yazılır (`activity.badge.unlocks` satırı tabloda KALDI).
+                Text(AppLocale.t("lfa.passive.badgeRule"))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
+                    .rdlYazi(.bilgi)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.top, normalizeHeight(4))

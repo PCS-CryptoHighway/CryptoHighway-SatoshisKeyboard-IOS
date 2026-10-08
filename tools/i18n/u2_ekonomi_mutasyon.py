@@ -46,6 +46,8 @@ MUTASYONLAR = [
      'code: .passiveNotOwned, key: "errors.backend.unknown"'),
     ("U11 uyku tostu her okumada", "U1", UYG / "ViewModel/LFAViewModel.swift",
      "        guard defaults.string(forKey: anahtar) != kod else { return }\n", ""),
+    ("U13 kilitli rozet yine Ultimate sözü", "K1", UYG / "NewComponents/Activity/LFABadgeSection.swift",
+     'Text(AppLocale.t("lfa.passive.badgeRule"))', 'Text(AppLocale.t("activity.badge.unlocks"))'),
     ("U12 kapsam cümlesi basılmaz", "K1", UYG / "View/Main/Purchase/PurchaseScreen.swift",
      'Text(AppLocale.t("subs.ultimate.scope"))', 'Text(AppLocale.t("subs.activated.sub"))'),
 ]

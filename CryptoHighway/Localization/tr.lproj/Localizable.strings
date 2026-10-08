@@ -4887,4 +4887,6 @@
 "lfa.passive.picker.title" = "Rozet pasifini seç";
 "lfa.passive.picker.rule" = "Sahip olduğun bir eşyayı seç; o eşyanın kendi seviyesinde çalışır.";
 "lfa.passive.failed" = "Pasif seçilemedi";
+"lfa.passive.picker.empty" = "Seçilecek başka bir LFA eşyan yok.";
+"lfa.passive.badgeRule" = "Rozeti açmak için herhangi 3 LFA eşyasını kuşan. Pasif olarak sahip olduğun bir eşyayı seç; o eşyanın kendi seviyesinde çalışır.";
 "subs.ultimate.scope" = "Sanal $ satılmaz ve hızlandırılmaz. Eşyalar LFA'nın oynanışını değiştirir; $'ın yalnız kendi koşularından gelir.";
