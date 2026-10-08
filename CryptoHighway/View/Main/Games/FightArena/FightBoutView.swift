@@ -426,6 +426,7 @@ struct FightBoutView: View {
                             .padding(.horizontal, normalizeWidth(20))
                             .padding(.vertical, normalizeHeight(8))
                             .background(Capsule().fill(Color.brandCyan))
+                            .skTekSatir()
                     }
                     .buttonStyle(PrimaryCTAStyle())
                 } else {
@@ -567,6 +568,7 @@ struct FightBoutView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(Color.brandGold))
+                        .skTekSatir()
                 }
                 .buttonStyle(PrimaryCTAStyle())
 
@@ -588,6 +590,7 @@ struct FightBoutView: View {
                         .background(
                             Capsule().strokeBorder(stance.accent.opacity(0.45), lineWidth: 1)
                         )
+                        .skTekSatir()
                 }
                 .buttonStyle(PrimaryCTAStyle())
 
@@ -607,6 +610,7 @@ struct FightBoutView: View {
                         .background(
                             Capsule().fill(cta == .attackAgain ? IdentitySet.tetsu.accent : stance.accent)
                         )
+                        .skTekSatir()
                 }
                 .buttonStyle(PrimaryCTAStyle())
             }

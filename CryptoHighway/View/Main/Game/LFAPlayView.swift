@@ -1636,6 +1636,7 @@ struct LFAPlayView: View {
                 .offset(y: -normalizeHeight(28))
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
                 .allowsHitTesting(false)
+                .skTekSatir()
         }
     }
 
@@ -1655,6 +1656,7 @@ struct LFAPlayView: View {
                     .overlay(Capsule().strokeBorder(wornAccent.opacity(0.35), lineWidth: 0.5))
             )
             .allowsHitTesting(false)
+            .skTekSatir()
     }
 
     // MARK: - Pump Animation

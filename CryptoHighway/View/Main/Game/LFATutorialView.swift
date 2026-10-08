@@ -392,6 +392,7 @@ struct LFATutorialView: View {
                                 .padding(.horizontal, normalizeWidth(6))
                                 .padding(.vertical, normalizeHeight(2))
                                 .background(Capsule().fill(tier.glow))
+                                .skTekSatir()
                         }
                         Spacer()
                         Text(tier.range)

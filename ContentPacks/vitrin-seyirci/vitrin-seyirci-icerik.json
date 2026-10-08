@@ -53,7 +53,7 @@
       "dosya": "src/features/user/item/identity-mastery.service.ts",
       "rol": "export const GILD_THRESHOLD = 25 · masteryCount: { gte: GILD_THRESHOLD } → gildedAt yazılır (idempotent); tetik lfa.socket.ts registerIdentityMasteryTick — LFA mekaniğine sıfır temas",
       "cumle_EN": "Twenty-five chains finished while you wore it.",
-      "cumle_TR": "Sen takarken bitmiş yirmi beş zincir."
+      "cumle_TR": "Sen kuşanırken bitmiş yirmi beş zincir."
     }
   },
   "mantralar": [

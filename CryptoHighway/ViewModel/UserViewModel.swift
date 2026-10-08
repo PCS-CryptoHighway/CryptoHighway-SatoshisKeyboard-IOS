@@ -339,7 +339,15 @@ final class UserViewModel: ObservableObject {
     }
 
     func fetchSingleItem(itemId: String) -> AnyPublisher<UserItem?, Never> {
-        return Future<UserItem?, Never> { promise in
+        fetchSingleItemOkuma(itemId: itemId).map { $0.esya }.eraseToAnyPublisher()
+    }
+
+    /// Tek eşya OKUMASI (okunamaz rolü, 2026-10-08): `okundu: false` = uç
+    /// cevap vermedi (hata) · `okundu: true` + `esya: nil` = eşya yok (gerçek 0).
+    /// `fetchSingleItem` ikisini `nil`de birleştiriyordu; Terminal kartı bu
+    /// yüzden okunamayanı 0 basıyordu.
+    func fetchSingleItemOkuma(itemId: String) -> AnyPublisher<(esya: UserItem?, okundu: Bool), Never> {
+        return Future<(esya: UserItem?, okundu: Bool), Never> { promise in
             // Repository'deki fonksiyonu kullanıyoruz
             UserRepository.shared.fetchUserItemsFirstPage(
                 userId: FirebaseAuthService.shared.currentUser?.uid ?? "",
@@ -349,11 +357,11 @@ final class UserViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { completion in
                 if case .failure = completion {
-                    promise(.success(nil))  // Hata varsa nil dön
+                    promise(.success((esya: nil, okundu: false)))  // okunamadı ≠ yok
                 }
             } receiveValue: { items in
                 // Dizi tek elemanlı döneceği için ilkini alıyoruz
-                promise(.success(items.first))
+                promise(.success((esya: items.first, okundu: true)))
             }
             .store(in: &self.cancellables)
         }

@@ -418,6 +418,7 @@ struct PackRevealHost: View {
                                             .overlay(Capsule().strokeBorder(accent.opacity(0.4), lineWidth: 0.5))
                                     )
                                     .offset(x: normalize(6), y: -normalize(4))
+                                    .skTekSatir()
                             }
                         }
                         .opacity(shown ? 1 : 0)

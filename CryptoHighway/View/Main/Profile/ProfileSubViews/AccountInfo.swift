@@ -696,6 +696,7 @@ struct AccountInfo: View {
                                      : "account.email.verification.send"))
                         .font(.inter(normalize(12), weight: .black))
                         .foregroundStyle(Color.rdlVurguUstu)
+                        .skTekSatir()
                 }
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))

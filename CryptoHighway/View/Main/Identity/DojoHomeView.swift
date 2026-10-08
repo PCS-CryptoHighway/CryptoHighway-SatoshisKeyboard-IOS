@@ -271,6 +271,7 @@ struct DojoHomeView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(Color.brandCyan))
+                    .skTekSatir()
                     // 44pt — HIG asgari hedef alanı; kapsül görseli AYNEN kalır
                     // (29pt), yalnız dokunma çerçevesi büyür. B0'ın (%92) tek tuşu.
                     .frame(minHeight: 44)

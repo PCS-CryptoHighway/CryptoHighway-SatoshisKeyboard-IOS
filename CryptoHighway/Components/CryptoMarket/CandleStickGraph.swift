@@ -177,6 +177,7 @@ struct PriceLineChart: View {
                                 .font(.caption).bold()
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(.ultraThinMaterial, in: Capsule())
+                                .skTekSatir()
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                         .padding(8)

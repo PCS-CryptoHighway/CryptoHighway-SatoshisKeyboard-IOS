@@ -128,9 +128,9 @@
 "laser.sending" = "Koşu gönderiliyor · sunucu yeniden oynuyor";
 "laser.start" = "BAŞLA · 45 SANİYE";
 "laser.toFocus" = "ODAK SEANSI →";
-"lfk.equip" = "TAK";
+"lfk.equip" = "KUŞAN";
 "lfk.unequip" = "ÇIKAR";
-"lfk.equipped" = "TAKILI";
+"lfk.equipped" = "KUŞANILI";
 "lfk.items" = "LFK EŞYALARIN · %d";
 "lfk.items.empty" = "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk refleks zarın kesin eşyadır.";
 "lfk.items.empty.title" = "Henüz eşya yok";

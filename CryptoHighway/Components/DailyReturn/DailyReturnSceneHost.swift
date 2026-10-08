@@ -517,6 +517,7 @@ struct DailyReturnSceneView: View {
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))
                     .background(Capsule().fill(Color.white.opacity(0.06)))
+                    .skTekSatir()
             }
 
             // MONEY IN — günlük habit → GÖRÜNÜR pass momentum köprüsü. Leaf: Highway

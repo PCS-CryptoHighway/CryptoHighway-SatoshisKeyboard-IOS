@@ -13,6 +13,9 @@ struct TerminalCashCard: View {
     @Binding var isBuyMode: Bool
     var pair: PairData?
     var userItem: UserItem?
+    /// Gösterilen eşya adedi — okunmadıysa `nil` → "—" (okunamaz rolü; 0
+    /// uydurulmaz). Kaynak `NewTerminalViewModel.baseAdedi/quoteAdedi`.
+    var adet: Int?
     var valueText: String
     var estimatedText: String?
 
@@ -102,7 +105,7 @@ struct TerminalCashCard: View {
                             // ilk sayfası GOLD'u taşımayabilir — "0" uydurulmaz.
                             let goldMu = (isBuyMode ? pair.baseItemCode : pair.quoteItemCode) == "GOLD"
                             Text(goldMu ? userVM.goldMetni
-                                        : formattedQuantity(userItem?.availableQuantity ?? 0, dil: AppLocale.paraDili))
+                                        : (adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight))
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)
                         }

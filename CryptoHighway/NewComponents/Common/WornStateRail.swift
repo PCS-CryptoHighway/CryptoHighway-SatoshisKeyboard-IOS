@@ -316,6 +316,7 @@ struct WornStateRail: View {
                                        ? Color.brandGold.opacity(d.rutbe == .usta ? 1.0 : 0.55)
                                        : Color.colorTextMutedDark2.opacity(0.14))
                     )
+                    .skTekSatir()
 
                 if kusanili {
                     Text(AppLocale.t("dojo.worn.chip.worn"))

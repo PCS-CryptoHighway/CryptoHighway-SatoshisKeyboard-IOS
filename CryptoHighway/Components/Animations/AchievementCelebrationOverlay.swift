@@ -527,6 +527,7 @@ private struct AchievementCelebrationOverlay: View {
                                         .stroke(Color(hex: payload.categoryColor).opacity(0.6), lineWidth: 1)
                                 )
                         )
+                        .skTekSatir()
                 }
                 .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — kutlamanın TEK eylemi (CONTINUE), dolu kapsül zemin
                 .opacity(showText ? 1 : 0)

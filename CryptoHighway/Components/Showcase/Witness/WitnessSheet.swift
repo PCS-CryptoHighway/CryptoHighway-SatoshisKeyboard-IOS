@@ -293,6 +293,7 @@ struct WitnessSheet: View {
                 Text(baslik)
                     .font(WitnessTip.inter(11, weight: .black))
                     .tracking(1)
+                    .skTekSatir()
             }
             .foregroundStyle(Color.rdlVurguUstu)
             .padding(.horizontal, normalizeWidth(12))
@@ -399,6 +400,7 @@ struct WitnessRelicTile: View {
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
                     .background(Capsule().fill(ton))
+                    .skTekSatir()
             }
 
             if let gild = relic.gild {

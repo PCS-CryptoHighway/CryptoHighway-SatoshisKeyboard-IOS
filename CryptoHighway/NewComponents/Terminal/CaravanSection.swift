@@ -199,6 +199,7 @@ struct CaravanSection: View {
                                         Text(founderPriceReady ? founderVM.displayPrice : "GET")
                                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                                             .tracking(0.5)
+                                            .skTekSatir()
                                     }
                                 }
                                 .foregroundStyle(Color.inkOnAccent)

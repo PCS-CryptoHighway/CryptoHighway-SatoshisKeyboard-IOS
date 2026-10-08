@@ -566,6 +566,7 @@ struct Wallet: View {
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(.colorTextDark.opacity(0.10)))
                     .padding(.top, normalizeHeight(6))
+                    .skTekSatir()
 
                 // Compliance footnote — gameplay-only currency.
                 // K4 tekrar kapısı: cüzdan hero'su paranın EN BÜYÜK göründüğü
@@ -728,6 +729,7 @@ struct Wallet: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "scope")
                                     Text(AppLocale.t("empty.cta.openLFA"))
+                                        .skTekSatir()
                                 }
                                 .font(.inter(normalize(11), weight: .black))
                                 .foregroundStyle(Color.rdlVurguUstu)

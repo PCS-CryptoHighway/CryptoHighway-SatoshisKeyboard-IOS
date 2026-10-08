@@ -11,6 +11,8 @@
 //    · FIGHT ARENA · ORDERS · HIGHWAY PASS · LIVE EVENTS · VIP → sunucunun
 //      `available` alanı (`available:false` → kapalı; veri gelmemişse de
 //      kapalı: karanlık tarafta güvenli yön, `PulseLedger` ilkesi)
+//    · DAILY QUESTS (KARAR 61) → `QuestHomeViewModel.home.available` — ajan
+//      panelinin `gorevlerAcik` kapısıyla aynı kaynak
 //
 //  ═══ NEDEN YAPRAK NESNE ═══════════════════════════════════════════════════
 //  Ray satırı ve çekmece bunu gözler; kök gözlemez (build 214 kuralı). Kaynak
@@ -40,6 +42,7 @@ final class SKKapiDurumu: ObservableObject {
             HighwayPassViewModel.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
             LiveEventsViewModel.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
             VIPViewModel.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            QuestHomeViewModel.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
         ]
         Publishers.MergeMany(yayinlar)
             .receive(on: DispatchQueue.main)
@@ -61,6 +64,7 @@ final class SKKapiDurumu: ObservableObject {
         HighwayPassViewModel.shared.fetchIfStale()
         LiveEventsViewModel.shared.fetchIfStale()
         VIPViewModel.shared.fetchIfStale()
+        QuestHomeViewModel.shared.fetchIfStale()
     }
 
     private func yenile() {
@@ -79,6 +83,9 @@ final class SKKapiDurumu: ObservableObject {
         if !LiveEventsViewModel.shared.available { k.insert(.liveEvents) }
         if !VIPViewModel.shared.available { k.insert(.vip) }
         if !FeatureGate.trainSurfaceEnabled { k.insert(.train) }
+        // KARAR 61: ajan panelinin kapısıyla aynı kaynak; okunmamış (`nil`) da
+        // kapalı sayılır — karanlık tarafta güvenli yön (yukarıdaki beşiyle aynı).
+        if QuestHomeViewModel.shared.home?.available != true { k.insert(.gunlukGorevler) }
         return k
     }
 }

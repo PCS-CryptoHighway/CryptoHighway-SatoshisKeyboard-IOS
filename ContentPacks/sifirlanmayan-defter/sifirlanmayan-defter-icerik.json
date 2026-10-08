@@ -77,7 +77,7 @@
     {
       "kod": "PEAK_COMBO",
       "adEn": "PEAK COMBO",
-      "adTr": "ZİRVE COMBO",
+      "adTr": "ZİRVE KOMBO",
       "tur": "ZIRVE",
       "kanal": "LFA combo — zincirin derinliği",
       "kaynakAlani": "UserRecord['lfa.peakCombo']",

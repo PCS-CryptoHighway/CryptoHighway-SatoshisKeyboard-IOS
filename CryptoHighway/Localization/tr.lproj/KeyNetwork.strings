@@ -29,12 +29,12 @@
 "wayin.lore" = "Okuyamadığın kapı zorluk değildir, gürültüdür. Zorluk, anahtarı üstünde açık harflerle yazılı olan ve yine de günlerini alan kapıdır. Anahtarı oku. Adımları say. Sonra arkasındakini isteyip istemediğine karar ver — antrenman o karardır.";
 
 "wayin.gate.slot.title" = "ÜÇÜNCÜ YUVA";
-"wayin.gate.slot.key" = "%d LFA eşyası tak. Her LFA eşyası sayılır.";
+"wayin.gate.slot.key" = "%d LFA eşyası kuşan. Her LFA eşyası sayılır.";
 "wayin.gate.slot.opens" = "Set rozeti ve pasifi.";
 "wayin.gate.slot.how" = "Eşyalar LFA'da düşer. Kervan onları Gold karşılığı listeler.";
 
 "wayin.gate.terminal.title" = "TERMİNAL KAPISI";
-"wayin.gate.terminal.key" = "Crypto yuvasına takılı bir Keyboard.";
+"wayin.gate.terminal.key" = "Crypto yuvasına kuşanılı bir Keyboard.";
 "wayin.gate.terminal.opens" = "Terminal'de pozisyon açmak.";
 "wayin.gate.terminal.how" = "Kervan bir tanesini %d Gold'a listeler. Günde bir zincir onu öder.";
 

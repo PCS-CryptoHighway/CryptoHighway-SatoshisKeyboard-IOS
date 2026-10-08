@@ -495,6 +495,7 @@ struct GraphicsSettingsView: View {
                                     )
                                 )
                         )
+                        .skTekSatir()
                 }
                 .buttonStyle(LFAPressStyle())
             }
@@ -561,6 +562,7 @@ private struct FlowChips: View {
                     .background(
                         Capsule().fill(chip.on ? Color.statusOk.opacity(0.1) : Color.white.opacity(0.04))
                     )
+                    .skTekSatir()
             }
         }
     }
