@@ -433,6 +433,11 @@ enum SKCipKapisi: String, CaseIterable {
     case vip
     /// TRAIN (TI-0) — `SK_TRAIN_ENABLED`; Lessons rayının dört çipi (plan §4 K-1).
     case train
+    /// DAILY QUESTS (KARAR 61, 2026-10-08) — sunucunun `GET /quests/home`
+    /// `available` alanı; ajan panelinin `SKAjanBaglam.gorevlerAcik` kapısıyla
+    /// AYNI kaynak (`QuestHomeViewModel.home`). Kapalıyken çekmece satırı boş
+    /// Activity'ye inmez, dürüst KAPALI çizilir.
+    case gunlukGorevler
 
     /// Yolun kapısı; kapısız yol `nil`.
     static func kapi(_ yol: SKYol) -> SKCipKapisi? {
@@ -445,6 +450,7 @@ enum SKCipKapisi: String, CaseIterable {
         case .liveEvents:  return .liveEvents
         case .vip:         return .vip
         case .trainDersler, .trainYollar, .trainUstalik, .trainIlerleme: return .train
+        case .dailyQuests: return .gunlukGorevler
         default:           return nil
         }
     }

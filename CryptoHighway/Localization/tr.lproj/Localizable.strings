@@ -508,7 +508,7 @@
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'u kovala.";
 "Each scroll = +5% chance" = "Her scroll = +%5 şans";
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
-"Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Takılı Master'lar siz yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
+"Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Kuşanılı Master'lar siz yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
 "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
 "Four tiers. One progression." = "Dört tier. Tek ilerleme.";
@@ -532,7 +532,7 @@
 "Moderately Positive" = "Orta Pozitif";
 "No Active Rewards" = "Aktif Ödül Yok";
 "No Items Found" = "Eşya Bulunamadı";
-"No Keyboard Equipped" = "Klavye Takılı Değil";
+"No Keyboard Equipped" = "Klavye Kuşanılı Değil";
 "No active streak" = "Aktif streak yok";
 "No items in your\n inventory!" = "Envanterinde\n eşya yok!";
 "No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, alım-satıma başla.";
@@ -865,9 +865,9 @@
 "pro.zone.long.a11y" = "Reinforce — long pozisyon aç";
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   $ · OYUNDA KAZANILIR";
 "currency.rule.wallet" = "Asla satılmaz — oyunda kazanılır.";
-"equip.empty.title" = "Takılacak item yok";
+"equip.empty.title" = "Kuşanılacak item yok";
 "equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe şans artar.";
-"equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada takıp trade et.";
+"equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada kuşanıp trade et.";
 "equip.empty.cta" = "Laser Focus Again'i Aç";
 "sales.empty.title" = "Henüz satış yok";
 "sales.empty.reason" = "LFA'da kazandığın item'ler pazara konabilir — satışların burada görünür.";
@@ -3500,7 +3500,7 @@
 "dojo.worn.a11y.hint" = "Bu hâli kuşanır";
 "dojo.worn.a11y.hint.locked" = "Üç relic ister";
 /* Usta kanalı — bkz. EN bloğu. Eşik %2$d ile koddan gelir. */
-"dojo.worn.master.progress" = "USTA HÂLİ · RELIC TAKILIYKEN %1$d/%2$d ZİNCİR";
+"dojo.worn.master.progress" = "USTA HÂLİ · RELIC KUŞANILIYKEN %1$d/%2$d ZİNCİR";
 
 // KÖKEN KAPISI — VoiceOver yön ipuçları (2026-09-10).
 // İşlevsel metin, doktrin değil: ekranı göremeyen oyuncu bu üç cümleyle
@@ -4035,6 +4035,8 @@
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 DK";
 "sk.terminal.sonGorulen" = "son görülen %@ · %d sn";
 "sk.terminal.grafik.canliYok" = "ÇEVRİMDIŞI · canlı fiyat yok";
+"sk.terminal.grafik.bekliyor" = "Grafik yükleniyor…";
+"sk.terminal.grafik.cizimYok" = "GRAFİK ÇEVRİMDIŞI · canlı fiyat üstte";
 "sk.terminal.sonGorulenKisa" = "son görülen · %d sn";
 "sk.terminal.baglaniyor" = "Canlı fiyata bağlanıyor · en çok 8 sn";
 "sk.terminal.kapali" = "Terminal bu sunucuda henüz açık değil.";

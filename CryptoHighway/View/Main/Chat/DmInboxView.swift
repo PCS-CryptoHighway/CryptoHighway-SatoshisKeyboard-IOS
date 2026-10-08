@@ -95,6 +95,7 @@ struct DmInboxView: View {
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
                         .background(Capsule().fill(Color.colorPrimary2))
+                        .skTekSatir()
                 }
             }
             .padding(.horizontal, normalizeWidth(12))

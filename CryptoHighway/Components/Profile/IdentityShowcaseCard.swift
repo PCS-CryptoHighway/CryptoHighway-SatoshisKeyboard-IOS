@@ -149,6 +149,7 @@ struct IdentityShowcaseCard: View {
                                         .padding(.horizontal, normalizeWidth(4))
                                         .padding(.vertical, 2)
                                         .background(Capsule().fill(Color.brandGold))
+                                        .skTekSatir()
                                 }
                             }
                         }

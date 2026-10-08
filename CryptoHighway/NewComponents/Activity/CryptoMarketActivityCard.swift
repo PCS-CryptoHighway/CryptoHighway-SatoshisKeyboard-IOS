@@ -52,7 +52,31 @@ struct CryptoMarketActivityCard: View {
 
     // MARK: - Top: hero + content + GAMEPLAY ONLY chip
 
+    // sk-grafik-eksen (kabul 59799879, 10-08): çip üst satırda glif + başlık
+    // sütunu + ⓘ ile yarışıyordu ve 402 pt'de EN de TR de İKİ SATIRA kırılıp
+    // kartı uzatıyordu (kare `tr/30-classic-acilis`). Rozet kırılmaz (§0.3 tek
+    // satır sözleşmesi) → çip `skTekSatir()` taşır; sığıp sığmadığını SAYI
+    // değil `ViewThatFits` ÖLÇER: tam boyuyla sığıyorsa sağ üstte, sığmıyorsa
+    // başlık sütununun altında kendi satırında. Dil ya da cihaz değişince
+    // karar yeniden ölçülür.
     private var topRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: normalizeWidth(12)) {
+                topContent
+                Spacer(minLength: 0)
+                gameplayOnlyChip
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                HStack(alignment: .top, spacing: normalizeWidth(12)) {
+                    topContent
+                    Spacer(minLength: 0)
+                }
+                gameplayOnlyChip
+            }
+        }
+    }
+
+    private var topContent: some View {
         HStack(alignment: .top, spacing: normalizeWidth(12)) {
             heroGlyph
 
@@ -75,10 +99,6 @@ struct CryptoMarketActivityCard: View {
             }
             // Market Ops anlatısı ⓘ'de (Server `ch.activity.market`, iki katman §4).
             SKBilgiDugmesi(kimlik: "ch.activity.market")
-
-            Spacer(minLength: 0)
-
-            gameplayOnlyChip
         }
     }
 
@@ -153,6 +173,7 @@ struct CryptoMarketActivityCard: View {
         Text(AppLocale.t("activity.market.gameplayOnly"))
             .foregroundStyle(cyan)
             .rdlYazi(.satir)
+            .skTekSatir()
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(4))
             .background(
@@ -184,6 +205,7 @@ struct CryptoMarketActivityCard: View {
             Text(AppLocale.t("activity.market.openCount"))
                 .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .rdlYazi(.satir)
+                .skTekSatir()
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))

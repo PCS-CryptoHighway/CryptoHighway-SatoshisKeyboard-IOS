@@ -124,6 +124,7 @@ struct TerminalValueCard: View {
                         Text(AppLocale.t("sim.badge"))
                     } else {
                         Text(quoteUnit.buyukHarf(.kod))
+                            .skTekSatir()
                     }
                 }
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))

@@ -1315,6 +1315,7 @@ struct QuantumForgeView: View {
                                     .padding(.horizontal, normalizeWidth(12))
                                     .padding(.vertical, normalizeHeight(6))
                                     .overlay(Capsule().strokeBorder(Color.brandCyan.opacity(0.4), lineWidth: 1))
+                                    .skTekSatir()
                             }
                             .buttonStyle(LFAPressStyle())
                         }

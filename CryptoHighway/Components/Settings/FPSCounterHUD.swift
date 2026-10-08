@@ -540,6 +540,7 @@ private struct FPSCounterBody: View {
                 .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                 .foregroundStyle(color(fpsSeverity(displayMinFps)))
                 .contentTransition(.numericText())
+                .skTekSatir()
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(4))

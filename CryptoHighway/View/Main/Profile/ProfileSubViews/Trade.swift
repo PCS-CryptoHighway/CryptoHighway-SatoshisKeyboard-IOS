@@ -506,6 +506,7 @@ struct Trade: View {
                     Text(cta)
                         .font(.inter(normalize(11), weight: .black))
                         .tracking(1)
+                        .skTekSatir()
                 }
                 .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(12))

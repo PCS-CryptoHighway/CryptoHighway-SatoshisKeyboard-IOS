@@ -155,6 +155,7 @@ struct SelectPairSheet: View {
                                                 .padding(.horizontal, normalizeWidth(20))
                                                 .padding(.vertical, normalizeHeight(8))
                                                 .background(Capsule().fill(Color.brandCyan))
+                                                .skTekSatir()
                                         }
                                         .buttonStyle(LFAPressStyle())
                                     } else {
@@ -186,6 +187,7 @@ struct SelectPairSheet: View {
                                                 .background(
                                                     Capsule().fill(Color.brandCyan)
                                                 )
+                                                .skTekSatir()
                                         }
                                     }
                                     }

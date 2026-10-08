@@ -208,6 +208,7 @@ struct DoctrineInvestitureHost: View {
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(Color.brandGold))
+                    .skTekSatir()
             }
         }
         .padding(.vertical, normalizeHeight(24))

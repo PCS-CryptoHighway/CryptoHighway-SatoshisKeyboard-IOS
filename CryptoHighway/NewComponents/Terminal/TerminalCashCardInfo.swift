@@ -190,6 +190,7 @@ struct TerminalCashCardInfo: View {
                                         .strokeBorder(Color.brandAmber.opacity(0.35), lineWidth: 0.5)
                                 )
                                 .padding(.leading, normalizeWidth(4))
+                                .skTekSatir()
                         }
                     }
                 }

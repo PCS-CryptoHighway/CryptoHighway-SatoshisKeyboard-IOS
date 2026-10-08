@@ -19,7 +19,7 @@
 "sicil.gate.board" = "TABLOYA BAK";
 "sicil.gild.title" = "YALDIZLI";
 "sicil.gild.count" = "%d zincir";
-"sicil.gild.rule" = "Yirmi beş zincir, takılıyken. Sayaç yalnız üzerindeyken ilerler.";
+"sicil.gild.rule" = "Yirmi beş zincir, kuşanılıyken. Sayaç yalnız üzerindeyken ilerler.";
 "sicil.count.format" = "%d kazanım";
 "sicil.neutral.count" = "%d elinde";
 "sicil.neutral.rule" = "Elinde var; kazanılmadı.";

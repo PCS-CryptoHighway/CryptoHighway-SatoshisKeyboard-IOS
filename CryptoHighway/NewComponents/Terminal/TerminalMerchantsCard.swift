@@ -12,6 +12,9 @@ struct TerminalMerchantsCard: View {
     @EnvironmentObject var userVM: UserViewModel
     var pair: PairData?
     var userItem: UserItem?
+    /// Gösterilen eşya adedi — okunmadıysa `nil` → "—" (okunamaz rolü; 0
+    /// uydurulmaz). Kaynak `NewTerminalViewModel.baseAdedi/quoteAdedi`.
+    var adet: Int?
     var isBuyMode: Bool = true
     var action: () -> Void = {}
     /// Yüzey-14 (2026-08-15) — ÖLÜ ROTA CANLANDI: pushCoinDetail tanımlıydı,
@@ -137,7 +140,7 @@ struct TerminalMerchantsCard: View {
                                 // Gold bakiyesi TEK kaynaktan (K3).
                                 let goldMu = (isBuyMode ? pair.quoteItemCode : pair.baseItemCode) == "GOLD"
                                 Text(goldMu ? userVM.goldMetni
-                                            : formattedQuantity(userItem?.availableQuantity ?? 0, dil: AppLocale.paraDili))
+                                            : (adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight))
                                     .font(
                                         .inter(11, weight: .regular)
                                     )
@@ -146,7 +149,7 @@ struct TerminalMerchantsCard: View {
                                     .contentTransition(.numericText())
                                     .animation(
                                         RDLMotion.settle,
-                                        value: userItem?.availableQuantity
+                                        value: adet
                                     )
                             }
                         } else {
@@ -274,6 +277,7 @@ struct TerminalMerchantsCard: View {
                             .opacity(0.12)
                     )
                 )
+                .skTekSatir()
         }
     }
 }

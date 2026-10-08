@@ -143,7 +143,7 @@ EDİLMEDİ — `SetCompletionHost` "ikinci bir liste yazılmadı, bilerek" mühr
 |---|---|---|
 | `identity.depth.title` | LINE DEPTH | HAT DERİNLİĞİ |
 | `identity.depth.subtitle` | Depth belongs to the line, not to one piece. | Derinlik hattın, tek parçanın değil. |
-| `identity.depth.fuel` ⟵ KANAL | Every chain you close while wearing this line adds one. Twenty-five make a node. | Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder. |
+| `identity.depth.fuel` ⟵ KANAL | Every chain you close while wearing this line adds one. Twenty-five make a node. | Bu hattı kuşanırken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder. |
 | `identity.depth.ceiling` ⟵ KANAL | Your ceiling is the number of days you came back. Miss a day and it returns to one. | Tavanın geri döndüğün gün sayısıdır. Bir gün kaçırırsan bire döner. |
 | `identity.depth.ceiling.wall` | The chains are there. The days are not — yet. The ceiling is not a paywall; it is the count of days you actually returned. | Zincirler var. Günler henüz yok. Tavan bir ödeme duvarı değil; gerçekten geri döndüğün günlerin sayısı. |
 | `identity.depth.reset` ⟵ GERİ ALMA | Nothing is spent here, so nothing can be misspent. Swap your pieces whenever you want — the count follows the line. | Burada hiçbir şey harcanmaz, bu yüzden yanlış harcanamaz. Parçalarını istediğin zaman değiştir — sayı hattı izler. |

@@ -52,6 +52,22 @@ struct ActivityView: View {
     /// gerekçesiyle reddetmiş (WS güncellemesi → AttributeGraph cycle).
     /// `userVM` ve `lfaVM` ZATEN buradalar — yeni kaynak doğmuyor.
 
+    static let marketKartiCipasi = "activity.marketKarti"
+
+    /// 🔴 KARE ARGÜMANI — `-ch_activity_market`, DEBUG-ONLY (emsal
+    /// `-sk_terminal_kaydir`, `-sk_cekmece`: `xcrun simctl` kaydıramaz).
+    /// sk-grafik-eksen (10-08): market rozetinin 402 pt karesi kart sayfanın
+    /// dibinde, alt çubuğun altında kalıyordu; kapı GERÇEK `scrollTo` yolunu
+    /// kullanır (TRUE MIND çıpasıyla aynı). Gecikme: ilk kurulum + kart verisi.
+    private func marketKareProbu(_ proxy: ScrollViewProxy) {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-ch_activity_market") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            proxy.scrollTo(Self.marketKartiCipasi, anchor: .center)
+        }
+        #endif
+    }
+
     /// SK ray çipi TRUE MIND'ın varışı: kabuk durumundaki çıpa varsa oraya kay.
     private func trueMindCipasinaKay(_ proxy: ScrollViewProxy) {
         let durum = SKKabukDurumu.ortak
@@ -187,6 +203,7 @@ struct ActivityView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .id(Self.marketKartiCipasi)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
                         Button {
@@ -306,7 +323,10 @@ struct ActivityView: View {
                 // kayar — ayrı ekran yok (notu §9 D8). Belirişte bir kez okur
                 // ve siler; kart karanlıksa (`available` kapısı) çıpa yine
                 // yerinde durur, sayfa oraya kayar.
-                .onAppear { trueMindCipasinaKay(proxy) }
+                .onAppear {
+                    trueMindCipasinaKay(proxy)
+                    marketKareProbu(proxy)
+                }
                 }
 
             }

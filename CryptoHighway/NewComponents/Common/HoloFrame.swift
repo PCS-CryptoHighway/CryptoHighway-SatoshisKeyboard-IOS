@@ -84,6 +84,7 @@ struct HoloFrame<Content: View>: View {
                         Capsule().stroke(accent.color.opacity(0.5), lineWidth: 0.5)
                     )
                     .offset(x: 12, y: -6)
+                    .skTekSatir()
             }
         }
     }

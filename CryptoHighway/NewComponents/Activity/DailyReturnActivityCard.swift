@@ -107,6 +107,7 @@ struct DailyReturnActivityCard: View {
                             .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(4))
                             .background(Capsule().fill(Color.brandGold))
+                            .skTekSatir()
                     } else {
                         // Dalga 6 — claim edilince kart ölmez: yarının ödülü
                         // soluk önizleme (CR sandık şeffaflığı; timer/baskı yok).

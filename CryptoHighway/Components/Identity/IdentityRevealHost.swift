@@ -246,6 +246,7 @@ struct IdentityRevealHost: View {
                         .padding(.horizontal, normalizeWidth(24))
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(line.accent))
+                        .skTekSatir()
                 }
                 .buttonStyle(ScaleButtonStyle())
 

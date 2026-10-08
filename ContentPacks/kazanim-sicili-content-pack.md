@@ -139,7 +139,7 @@ okumaz — ölü dize değil, **bekleyen dize; sahibi belli.**
 | `sicil.gate.board` | SEE THE BOARD | TABLOYA BAK |
 | `sicil.gild.title` | GILDED | YALDIZLI |
 | `sicil.gild.count` | %d chains | %d zincir |
-| `sicil.gild.rule` | Twenty-five chains, worn. The count moves only while it is on you. | Yirmi beş zincir, takılıyken. Sayaç yalnız üzerindeyken ilerler. |
+| `sicil.gild.rule` | Twenty-five chains, worn. The count moves only while it is on you. | Yirmi beş zincir, kuşanılıyken. Sayaç yalnız üzerindeyken ilerler. |
 | `sicil.count.format` | %d earned | %d kazanım |
 | `sicil.neutral.count` | %d held | %d elinde |
 | `sicil.neutral.rule` | Held, not earned. | Elinde var; kazanılmadı. |

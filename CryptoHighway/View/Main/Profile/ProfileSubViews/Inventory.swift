@@ -322,6 +322,7 @@ struct Inventory: View {
                                 Capsule()
                                     .fill(isSelected ? filter.color : filter.color.opacity(0.12))
                             )
+                            .skTekSatir()
                     }
                     .buttonStyle(LFAPressStyle())
                 }
@@ -365,6 +366,7 @@ struct Inventory: View {
                                 .padding(.horizontal, normalizeWidth(16))
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(Capsule().fill(Color.brandCyan))
+                                .skTekSatir()
                         }
                         .buttonStyle(LFAPressStyle())
                         .padding(.top, normalizeHeight(6))
@@ -489,6 +491,7 @@ struct Inventory: View {
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color.brandGold))
+                        .skTekSatir()
                 }
                 Spacer()
                 // ZERO LAW — CODEX satırı hiç toplanmamışta "0/5" yerine hedef.
@@ -783,6 +786,7 @@ struct Inventory: View {
                 HStack(spacing: 6) {
                     Image(systemName: "scope")
                     Text(AppLocale.t("empty.cta.openLFA"))
+                        .skTekSatir()
                 }
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(Color.rdlVurguUstu)

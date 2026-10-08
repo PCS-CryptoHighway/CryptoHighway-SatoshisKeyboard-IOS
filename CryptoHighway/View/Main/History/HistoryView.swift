@@ -120,6 +120,7 @@ struct HistoryView: View {
                             Capsule()
                                 .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
                         )
+                        .skTekSatir()
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
@@ -270,6 +271,7 @@ struct HistoryView: View {
                     Text(AppLocale.t("history.market.open"))
                         .font(.inter(normalize(13), weight: .black))
                         .tracking(1)
+                        .skTekSatir()
                 }
                 .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))

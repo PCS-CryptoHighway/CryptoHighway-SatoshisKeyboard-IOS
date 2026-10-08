@@ -269,6 +269,7 @@ struct FootingSerit: View {
                     .padding(.horizontal, normalizeWidth(12))
                     .frame(minHeight: 44)
                     .background(Capsule().fill(Color.brandGold))
+                    .skTekSatir()
             }
             .buttonStyle(LFAPressStyle())
 

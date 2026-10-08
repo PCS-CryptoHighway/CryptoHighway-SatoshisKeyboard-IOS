@@ -80,6 +80,7 @@ struct CoinValue: View {
                             .background(
                                 Capsule().fill(Color.rdlGirdi)
                             )
+                            .skTekSatir()
                     }
 
                     // KAYNAK İZİ — fiyatın kaynağı (Binance kamu verisi). Aynı

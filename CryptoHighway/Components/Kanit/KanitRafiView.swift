@@ -318,6 +318,7 @@ struct KanitRafiView: View {
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(2))
             .background(Capsule().stroke(Color.brandGold.opacity(0.7), lineWidth: 1))
+            .skTekSatir()
     }
 
     /// KAZANILMIŞ KARONUN ZEMİNİ — statik, tek katman; kare başına sıfır iş.

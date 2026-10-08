@@ -19,7 +19,9 @@ priceFormatter = <metin>;` ifadesine gömülerek koşulur.
                   birebir; SÜPÜRME ≥ 3000 değer: Python kesin değer kuralı VE
                   Swift `SKSayi.eksen` ile birebir; NaN → `—`; `$` yok.
   N6 · BAĞ      — TradingChart: `dil` varsayılansız; kurulurken
-                  `localization = SKEksenJS.yerellestirme`; `eksenUygula`
+                  yerel (`LocalizationOptions(locale:)`), biçimleyici
+                  YÜKLEMEDE `eksenUygula` (kurulumda JS işlevi → WKError 5,
+                  `grafik_yukleme_guard`); `eksenUygula`
                   hem `priceFormat` (precision = hane, minMove = 10^-hane) hem
                   `localization` yazar, `setData` son kapanışla, `updateUIView` dil farkında çağırır; dosyada
                   `.closure` yok. Her `TradingChart(` çağrısı `dil:
@@ -213,8 +215,13 @@ def bag_denetimi() -> tuple[list[str], int]:
         sapma.append("N6 BAĞ TradingChart: `let dil: SKParaDili` (varsayılansız) yok")
     if ".closure" in t or "formatter: {" in t:
         sapma.append("N6 BAĞ TradingChart: `.closure` biçimleyici (etiket başına köprü, K6-c)")
-    if not re.search(r"options\.localization = SKEksenJS\.yerellestirme\(hane: hane, dil: dil\)", t):
-        sapma.append("N6 BAĞ TradingChart: kurulurken `localization = SKEksenJS.yerellestirme` yok")
+    # 10-08 (sk-grafik-sembol): biçimleyici kurulumda DEĞİL, yüklemede — kurulum
+    # seçeneklerindeki JS işlevi createChart betiğini function yapıyor, WKWebView
+    # taşıyamıyor (WKErrorDomain 5) → grafik hiç çizilmiyordu. Kural
+    # `grafik_yukleme_guard` G1/G2'de; burada BAĞ'ın yerini sınar.
+    if not re.search(r"options\.localization = LocalizationOptions\(locale: SKEksenJS\.yerel\(dil\)\)", t) or \
+            not re.search(r"func lightweightChartsDidLoad\(.*?eksenUygula\(hane: bekleyenHane, dil: dil\)", t, re.S):
+        sapma.append("N6 BAĞ TradingChart: kurulumda yerel + yüklemede `eksenUygula` yok")
     m = re.search(r"func eksenUygula\(hane: Int, dil: SKParaDili\) \{(.*?)\n        \}", t, re.S)
     if not m or "SKEksenJS.fiyatBicimi(hane: hane)" not in m.group(1) \
             or "SKEksenJS.yerellestirme(hane: hane, dil: dil)" not in m.group(1):

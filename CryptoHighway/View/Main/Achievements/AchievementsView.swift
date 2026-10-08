@@ -230,6 +230,7 @@ struct AchievementsView: View {
                     Capsule()
                         .fill(isActive ? Color.brandPurple : Color.brandPurple.opacity(0.12))
                 )
+                .skTekSatir()
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -248,6 +249,7 @@ struct AchievementsView: View {
                 let catTotal = vm.totalCount(for: cat)
                 Text("\(cat.displayName)  ·  \(catUnlocked > 0 ? "\(catUnlocked)/\(catTotal)" : ZeroLaw.toTarget(catTotal))")
                     .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
+                    .skTekSatir()
             }
             .foregroundStyle(isActive ? .colorBackgroundDark : Color(hex: cat.color))
             .padding(.horizontal, normalizeWidth(12))

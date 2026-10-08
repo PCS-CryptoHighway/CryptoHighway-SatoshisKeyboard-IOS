@@ -8,7 +8,7 @@
 "kunye.block.play" = "OYUNDA";
 "kunye.block.ladder" = "MERDİVEN";
 "kunye.block.hand" = "ELDE";
-"kunye.effect.ATACK_MASTER" = "Takılıyken her vuruşa +%@ kombo.";
+"kunye.effect.ATACK_MASTER" = "Kuşanılıyken her vuruşa +%@ kombo.";
 "kunye.effect.APS_MASTER" = "Saniyede %@ APS'ye kadar sayılır; her biri tam bir ek vuruş öder.";
 "kunye.effect.OMEGATSU_MASTER" = "Omegatsu fazında her vuruşa %@.";
 "kunye.effect.FIRE_MASTER" = "Alev yükü tavanı %@. On APS bir yük yakar; Ultimate hepsini harcar.";
@@ -17,8 +17,8 @@
 "kunye.effect.KEYBOARD" = "Terminal'de açılan her pozisyona %@ kaldıraç. Bunu yalnız bu seviye belirler.";
 "kunye.effect.REFINE_MASTER" = "%@ ve altındaki her eşyaya Reforge'u açar. Kendi kapısından muaf.";
 "kunye.effect.zero" = "BU SEVİYEDE HENÜZ HİÇBİR ŞEY. YUKARI TEK YOL REFORGE.";
-"kunye.effect.none" = "STAT TAŞIMAZ — TAKILIR, VURMAZ.";
-"kunye.effect.consumable" = "STAT YOK — TAKILMAZ, REFORGE'DA HARCANIR.";
+"kunye.effect.none" = "STAT TAŞIMAZ — KUŞANILIR, VURMAZ.";
+"kunye.effect.consumable" = "STAT YOK — KUŞANILMAZ, REFORGE'DA HARCANIR.";
 "kunye.ladder.range" = "+0 → +%@";
 /* [K] — tier damgası, çevrilmez. */
 "kunye.ladder.range.max" = "MAX";
