@@ -28,7 +28,8 @@ istemci gün türetimi yasak). Üç hâl ve alan-yoksa-blok-yok `sk_streak_gunle
   A3 · GÖREVLER — `QuestStripView()` kullanılır; dosyada ikinci görev listesi
                   (`ForEach(` + `quest`) yok.
   A4 · ⓘ        — `streak.page` · `streak.gold` · `streak.milestones` ·
-                  `trial.path` · `week.page` bilgi kimlikleri bağlı (içerik iOS'ta zaten var).
+                  `trial.path` · `week.page` bilgi kimlikleri BEKLENEN SAYIDA bağlı
+                  (`streak.page` 2: etiket + LAST 28 DAYS; içerik iOS'ta zaten var).
   A5 · SAYI     — gold kutuları `SKSeriGold.gold(gun:` okur; claim tutarı
                   sunucunun `goldToday`sudur; dosyada `10`/`2`/`60` formülü yok.
   A6 · TEK SAAT — `TimelineView(` tam bir kez ve `.countdown(` ile
@@ -57,7 +58,8 @@ TR = UYG / "Localization/tr.lproj/SKIlerleme.strings"
 SIRA = ["alevKarti", "etiketSatiri", "gunBasligi", "tutmaCumlesi", "ilkAdimlar",
         "gunlukGold", "sonYirmiSekizGun", "kilometreTaslari", "QuestStripView(",
         "ilkHafta", "bildirimSatiri"]
-BILGI = ["streak.page", "streak.gold", "streak.milestones", "trial.path", "week.page"]
+# ⓘ kimliği → görünümde kaç kez bağlı (streak.page: etiket satırı + LAST 28 DAYS, M0 ile aynı).
+BILGI = {"streak.page": 2, "streak.gold": 1, "streak.milestones": 1, "trial.path": 1, "week.page": 1}
 
 
 def yorumsuz(t: str) -> str:
@@ -131,9 +133,10 @@ def main() -> int:
         ihlal.append("A3 dosyada ikinci bir görev listesi var")
 
     # A4
-    for k in BILGI:
-        if f'"{k}"' not in gor:
-            ihlal.append(f"A4 ⓘ `{k}` bağlı değil")
+    for k, n in BILGI.items():
+        bulunan = len(re.findall(r'(?:bilgi|kimlik):\s*"%s"' % re.escape(k), gor))
+        if bulunan != n:
+            ihlal.append(f"A4 ⓘ `{k}` {bulunan} yerde bağlı (beklenen {n})")
 
     # A5
     if "SKSeriGold.gold(gun:" not in gor:

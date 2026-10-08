@@ -447,33 +447,39 @@ struct SKStreakKoku: View {
     /// Kutu sunucunun `kept`i: true yanık · false sönük · nil "—" (ölçülemedi).
     @ViewBuilder
     private var sonYirmiSekizGun: some View {
-        if let d = durumSatiri(servis.seri) {
+        let durum = durumSatiri(servis.seri)
+        let gunler = seri?.days.flatMap { $0.count == SKGunKaydiDTO.sayi ? $0 : nil }
+        if durum != nil || gunler != nil {
             SKYuzeyKarti(baslik: SKIlerlemeMetin.t("ilerleme.takvim.baslik"), bilgi: "streak.page") {
-                SKYuzeyDurumu(metin: d.metin)
+                if let d = durum {
+                    SKYuzeyDurumu(metin: d.metin)
+                } else if let gunler {
+                    takvim(gunler)
+                }
             }
-        } else if let gunler = seri?.days, gunler.count == SKGunKaydiDTO.sayi {
-            let sayim = Self.sayim(gunler)
-            SKYuzeyKarti(baslik: SKIlerlemeMetin.t("ilerleme.takvim.baslik"), bilgi: "streak.page") {
-                VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                    VStack(spacing: normalizeHeight(4)) {
-                        ForEach(Array(stride(from: 0, to: gunler.count, by: 7)), id: \.self) { bas in
-                            HStack(spacing: normalizeWidth(4)) {
-                                ForEach(gunler[bas..<min(bas + 7, gunler.count)]) { gun in
-                                    gunKutusu(gun, bugun: gun.id == gunler.last?.id)
-                                }
-                            }
+        }
+    }
+
+    private func takvim(_ gunler: [SKGunKaydiDTO]) -> some View {
+        let sayim = Self.sayim(gunler)
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            VStack(spacing: normalizeHeight(4)) {
+                ForEach(Array(stride(from: 0, to: gunler.count, by: 7)), id: \.self) { bas in
+                    HStack(spacing: normalizeWidth(4)) {
+                        ForEach(gunler[bas..<min(bas + 7, gunler.count)]) { gun in
+                            gunKutusu(gun, bugun: gun.id == gunler.last?.id)
                         }
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(SKIlerlemeMetin.t("ilerleme.takvim.baslik"))
-                    .accessibilityValue(SKIlerlemeMetin.t("ilerleme.takvim.ozet", sayim.tutuldu, sayim.tutulmadi, sayim.olculmedi))
-                    if sayim.olculmedi > 0, let bas = seri?.daysSince {
-                        Text(verbatim: SKIlerlemeMetin.t("ilerleme.takvim.kapsam", bas))
-                            .rdlYazi(.satirMetni)
-                            .foregroundStyle(Color.rdlSolukIkincil)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(SKIlerlemeMetin.t("ilerleme.takvim.baslik"))
+            .accessibilityValue(SKIlerlemeMetin.t("ilerleme.takvim.ozet", sayim.tutuldu, sayim.tutulmadi, sayim.olculmedi))
+            if sayim.olculmedi > 0, let bas = seri?.daysSince {
+                Text(verbatim: SKIlerlemeMetin.t("ilerleme.takvim.kapsam", bas))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSolukIkincil)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -567,15 +573,17 @@ struct SKStreakKoku: View {
     /// sayacı yok (Ranked) → başlık soluk + "not counted" satırı; ✓ uydurulmaz.
     @ViewBuilder
     private var ilkHafta: some View {
-        if let d = durumSatiri(servis.yol) {
+        let durum = durumSatiri(servis.yol)
+        let hafta = servis.yol.veri?.week.flatMap { $0.isEmpty ? nil : $0 }
+        if durum != nil || hafta != nil {
             SKYuzeyKarti(baslik: SKIlerlemeMetin.t("ilerleme.hafta.baslik"), bilgi: "week.page") {
-                SKYuzeyDurumu(metin: d.metin)
-            }
-        } else if let hafta = servis.yol.veri?.week, !hafta.isEmpty {
-            SKYuzeyKarti(baslik: SKIlerlemeMetin.t("ilerleme.hafta.baslik"), bilgi: "week.page") {
-                VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                    ForEach(hafta) { satir in
-                        haftaSatiri(satir)
+                if let d = durum {
+                    SKYuzeyDurumu(metin: d.metin)
+                } else if let hafta {
+                    VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                        ForEach(hafta) { satir in
+                            haftaSatiri(satir)
+                        }
                     }
                 }
             }
