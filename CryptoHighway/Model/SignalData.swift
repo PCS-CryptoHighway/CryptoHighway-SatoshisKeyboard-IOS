@@ -47,7 +47,7 @@ enum SignalEgilim {
     static func etiket(_ deger: String) -> String {
         let d = deger.trimmingCharacters(in: .whitespacesAndNewlines)
         if d.isEmpty { return AppLocale.t("signal.egilim.yok") }
-        let k = d.uppercased(with: UygulamaDili.kodYereli)
+        let k = d.buyukHarf(.kod)
         return bilinen.contains(k) ? AppLocale.t("signal.egilim." + k) : d
     }
 }
