@@ -97,9 +97,13 @@ enum SKRayKoku {
     /// aynı görünüm kendi sayfa başlığıyla gelir.
     private static let kabuk2Sayfalari: Set<SKYol> = [.skSinyalTahtasi, .skUyarilar, .skAkis, .skJeton]
 
+    /// Dünya İÇİNDE açılan dört Train çipi (TI-0): Train › Lessons rayının
+    /// LESSONS · PATHS · MASTERCLASS · PROGRESS. Kökler `SK/Train/*`.
+    private static let trainKokleri: Set<SKYol> = [.trainDersler, .trainYollar, .trainUstalik, .trainIlerleme]
+
     /// Dünya İÇİNDE açılan ray çipleri (M3 + M4 kökleri ∪ kabuk 2 ∪ CH
     /// ekranları). Saf küme — görünüm kurmadan sorulur (nöbet ve kare kapısı).
-    static let icerideAcilanlar: Set<SKYol> = m3Kokleri.union(m4Kokleri).union(kabuk2Sayfalari).union(ekranlar.keys)
+    static let icerideAcilanlar: Set<SKYol> = m3Kokleri.union(m4Kokleri).union(kabuk2Sayfalari).union(trainKokleri).union(ekranlar.keys)
 
     /// Bu yol bir ray çipi olarak DÜNYA İÇİNDE açılır mı.
     static func icindeAcilir(_ yol: SKYol) -> Bool {
@@ -151,6 +155,7 @@ enum SKRayKoku {
         assert(m3Kokleri.isDisjoint(with: ekranlar.keys))
         assert(m4Kokleri.isDisjoint(with: ekranlar.keys) && m4Kokleri.isDisjoint(with: m3Kokleri))
         assert(kabuk2Sayfalari.isDisjoint(with: ekranlar.keys) && kabuk2Sayfalari.isDisjoint(with: m3Kokleri.union(m4Kokleri)))
+        assert(trainKokleri.isDisjoint(with: ekranlar.keys) && trainKokleri.isDisjoint(with: m3Kokleri.union(m4Kokleri).union(kabuk2Sayfalari)))
         switch yol {
         case .arcade:          return AnyView(SKArcadeKoku())
         case .manipulation:    return AnyView(SKManipulationKoku())
@@ -166,6 +171,10 @@ enum SKRayKoku {
         case .skUyarilar:      return AnyView(SKUyarilarKoku())
         case .skAkis:          return AnyView(SKAkisSayfasi())
         case .skJeton:         return AnyView(SKJetonSayfasi())
+        case .trainDersler:    return AnyView(SKDersListesi())
+        case .trainYollar:     return AnyView(SKYollar())
+        case .trainUstalik:    return AnyView(SKYollar(cipa: SKYollar.ustalikCipasi))
+        case .trainIlerleme:   return AnyView(SKTrainIlerleme())
         default:               break
         }
         guard let ekran = ekranlar[yol] else { return nil }

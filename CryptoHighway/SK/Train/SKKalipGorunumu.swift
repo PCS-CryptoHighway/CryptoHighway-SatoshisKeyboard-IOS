@@ -1,0 +1,69 @@
+//
+//  SKKalipGorunumu.swift
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp görünümü sözleşmesi (TI-0)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Oynatıcının (`SKDersOynatici`, TI-2) karar yuvası: dersin kalıbına göre
+//  hangi görünüm çizilir. Yedi kalıp = Server `TRAIN_KALIPLARI`
+//  (`kalip.arayuz.ts`; `sk_train_guard` T7 iki listeyi birebir sayar).
+//
+//  ═══ NEDEN KAYIT SABİT, DOSYALAR AYRI (plan §4 K-7) ═══════════════════════
+//  Yedi kalıp TI-3a…g'de PARALEL yazılır ve TI-2'yi beklemez. Kayıt bugün
+//  yedi tipin hepsini adıyla çağırır; her tip kendi dosyasında
+//  (`Kalip/SKKalip<Ad>.swift`) iskelet olarak doğar. Dilim YALNIZ kendi
+//  dosyasının gövdesini doldurur — kayda ve birbirine dokunmaz, birleşimde
+//  çakışma doğmaz.
+//
+//  ═══ KURAL ═══════════════════════════════════════════════════════════════
+//  Kalıp görünümü HESAP YAPMAZ (§3.11, KARAR 61): ücret, net, ATR, kilit,
+//  karne sunucudan (`SKTrainTurDTO.sonuc` · `gorunurDurum`). Kalıp yalnız
+//  oyuncunun kararını gövdeye koyar ve oynatıcının verdiği eylemi çağırır.
+//
+
+import SwiftUI
+
+/// Oynatıcının kalıba verdiği her şey. Tur açma ve karar verme oynatıcıdadır
+/// (Idempotency-Key, hata satırı, tazeleme); kalıp yalnız gövdeyi kurar.
+struct SKKalipBaglami {
+    let ders: SKTrainDersDetayDTO
+    let sefer: SKTrainSeferDTO
+    /// Açık ya da son tur; sefer başında `nil`.
+    let tur: SKTrainTurDTO?
+    /// `POST /sefer/:id/tur` — `nil` = açıldı; hata tek satırdır.
+    let turAc: @MainActor (_ karar: [String: SKHamJSON]) async -> SKTrainHatasi?
+    /// `POST /tur/:id/karar`.
+    let kararVer: @MainActor (_ turId: String, _ karar: [String: SKHamJSON]) async -> SKTrainHatasi?
+}
+
+/// Bir kalıbın karar yuvası görünümü.
+protocol SKKalipGorunumu: View {
+    static var kalip: SKTrainKalip { get }
+    init(baglam: SKKalipBaglami)
+}
+
+/// Kalıp adı → görünüm. Yeni kalıp = Server listesine satır + burada vaka +
+/// kendi dosyası (switch kapsamlıdır; eksik vaka derlenmez).
+enum SKKalipKaydi {
+    @MainActor
+    @ViewBuilder
+    static func gorunum(_ baglam: SKKalipBaglami) -> some View {
+        switch baglam.ders.kart.kalip {
+        case .tpSlTur:      SKKalipTpSlTur(baglam: baglam)
+        case .sinyalSeferi: SKKalipSinyal(baglam: baglam)
+        case .cagri:        SKKalipCagri(baglam: baglam)
+        case .bolge:        SKKalipBolge(baglam: baglam)
+        case .zamanaYayma:  SKKalipZamanaYayma(baglam: baglam)
+        case .likidite:     SKKalipLikidite(baglam: baglam)
+        case .tasfiye:      SKKalipTasfiye(baglam: baglam)
+        }
+    }
+}
+
+/// Henüz yazılmamış kalıbın yuvası — tek dürüst satır, örnek kart yok.
+/// TI-3x kendi dosyasında bunu gerçek görünümle değiştirir; TI-K'de bu
+/// görünümü çağıran kalıp kalmaz (`sk_train_guard` sayar).
+struct SKKalipIskeleti: View {
+    var body: some View {
+        SKYuzeyDurumu(metin: "No lesson is open to play.", dilAnahtari: "sk.train.kok.kapali")
+    }
+}

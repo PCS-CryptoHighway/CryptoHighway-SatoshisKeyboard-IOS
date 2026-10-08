@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — `sk_train_guard` gerçekten görüyor mu (TI-0, 2026-10-08)
+
+Kaynak ağacın GEÇİCİ kopyası (`CryptoHighway/SK` + router + FeatureGate +
+iki `Localizable.strings`) tek tek bozulur, nöbet `SK_TRAIN_KOK=<kopya>` ile
+koşar: her mutant KIRMIZI (çıkış 1) olmalı, bozulmamış kopya YEŞİL. Depoya
+YAZILMAZ. (Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/sk_train_guard.py"
+T = "CryptoHighway/SK/Train/"
+
+# (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
+MUTANTLAR = [
+    ("T1-hesap", T + "SKTrainModelleri.swift",
+     "    let siradakiTur: String?\n",
+     "    let siradakiTur: String?\n    var fark: Int { bakiyeP1x - baslangicP1x }\n"),
+    ("T2-odeme", T + "SKTrainKoku.swift", "import SwiftUI\n", "import SwiftUI\nimport StoreKit\n"),
+    ("T3-ray", "CryptoHighway/SK/Kabuk/SKDunya.swift",
+     '.init(ad: "PROGRESS",    hedef: .yol(.trainIlerleme)),',
+     '.init(ad: "PROGRESS",    hedef: .henuzYok("content line")),'),
+    ("T4-bilgi", T + "SKTrainKoku.swift", 'bilgi: "train.page"', 'bilgi: "train.yok"'),
+    ("T4-anahtar", T + "SKDersListesi.swift", '"sk.cip.lessons"', '"sk.train.elle"'),
+    ("T5-doktrin", T + "SKDersListesi.swift", 'baslik: "LESSONS"', 'baslik: "LESSONS · LOCKED"'),
+    ("T6-tek-ev", T + "SKTrainKoku.swift", "import SwiftUI\n", 'import SwiftUI\nprivate let ham = "/sk/train/home"\n'),
+    ("T7-kalip", T + "SKTrainModelleri.swift", 'case zamanaYayma = "zamana-yayma"', 'case zamanaYayma = "zamana"'),
+    ("T7-tip", T + "Kalip/SKKalipCagri.swift", "static let kalip: SKTrainKalip = .cagri", "static let kalip: SKTrainKalip = .bolge"),
+    ("T8-uc", T + "SKTrainServisi.swift", 'try await al("/ilerleme")', 'try await al("/ilerlemeler")'),
+    ("T8-idem", T + "SKTrainServisi.swift", 'basliklar: ["Idempotency-Key": anahtar]', "basliklar: [:]"),
+    ("T9-dto", T + "SKTrainModelleri.swift", "    let kaynakIzleri: [String]\n", "    let kaynakIzi: [String]\n"),
+    ("T9-eksik", T + "SKTrainModelleri.swift", "    let kapatan: SKTrainKapatan?\n", ""),
+    ("R1-router", "CryptoHighway/Routing/MainFlowRouter.swift",
+     "case .skTrainIlerleme: SKTrainIlerleme()", "case .skTrainIlerleme: EmptyView()"),
+    ("R1-ray-koku", "CryptoHighway/SK/Ekranlar/SKRayKoku.swift",
+     "case .trainUstalik:    return AnyView(SKYollar(cipa: SKYollar.ustalikCipasi))",
+     "case .trainUstalik:    return AnyView(SKYollar())"),
+    ("R2-kapi", "CryptoHighway/SK/Kabuk/SKKapiDurumu.swift",
+     "        if !FeatureGate.trainSurfaceEnabled { k.insert(.train) }\n", ""),
+    ("R3-kok", "CryptoHighway/SK/Kabuk/SKDunyaKoku.swift", "            SKTrainKoku()\n", "            EmptyView()\n"),
+    ("R4-bayat", T + "SKTrainKoku.swift", "SKTrainKokIskeleti(", "SKTrainKokEkrani("),
+    ("R4-yeni-iskelet", T + "Kalip/SKKalipTasfiye.swift", "SKKalipIskeleti()", "SKKalipIskeleti()\n        let _ = SKTrainKokIskeleti(dilAnahtari: \"sk.cip.train\", baslik: \"X\", bilgi: nil, durum: .bos)"),
+]
+
+
+def kopya(td: Path) -> None:
+    shutil.copytree(KOK / "CryptoHighway/SK", td / "CryptoHighway/SK")
+    for rel in ("Routing/MainFlowRouter.swift", "Utils/FeatureGate.swift",
+                "Localization/en.lproj/Localizable.strings", "Localization/tr.lproj/Localizable.strings"):
+        (td / "CryptoHighway" / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KOK / "CryptoHighway" / rel, td / "CryptoHighway" / rel)
+
+
+def kos(td: Path) -> int:
+    return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True,
+                          env={**os.environ, "SK_TRAIN_KOK": str(td)}).returncode
+
+
+def main() -> int:
+    kotu = 0
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        kopya(td)
+        r = kos(td)
+        print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış kopya) → çıkış {r}")
+        kotu += r != 0
+        for ad, dosya, eski, yeni in MUTANTLAR:
+            p = td / dosya
+            asil = p.read_text(encoding="utf-8")
+            if eski not in asil:
+                print(f"🔴 {ad}: ÇAPA YOK")
+                kotu += 1
+                continue
+            p.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+            r = kos(td)
+            p.write_text(asil, encoding="utf-8")
+            print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
+            kotu += r != 1
+    print(f"{'✅' if kotu == 0 else '🔴'} MUTASYON {len(MUTANTLAR) + 1 - kotu}/{len(MUTANTLAR) + 1}")
+    return 1 if kotu else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

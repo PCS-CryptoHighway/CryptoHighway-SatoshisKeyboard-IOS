@@ -57,7 +57,7 @@ kapı kuruldu.
 
 ═══ VAKUM ════════════════════════════════════════════════════════════════════
 Yorumlar sökülür (`sk_kabuk_sozlesme_guard.kodu_ayikla`, kendi sınavıyla).
-`SKYol` < 60 vaka ya da `.yol(` isabeti < 60 ise tarama boşa koşmuştur.
+`SKYol` < ASGARI_YOL vaka ya da `.yol(` isabeti < ASGARI_YOL ise tarama boşa koşmuştur.
 """
 from __future__ import annotations
 
@@ -90,7 +90,9 @@ M2_CEKMECE = {"STREAK & QUESTS": ".yol(.streakHub)",
               "SK INVENTORY": ".yol(.inventory)"}
 # I4-K2 · denetim EKSİLTME 2026-10-01
 KABUK2_CEKMECE = {"BOARDS": ".yol(.skBoards)"}
-ASGARI_YOL = 60
+# TI-0 (2026-10-08): 84 → 88 vaka (dört Train yolu); taban sayıya çekildi — yol
+# silmek eksiltmedir, vakum onu da yakalar.
+ASGARI_YOL = 88
 DUNYA_KOKU = KABUK / "SKDunyaKoku.swift"
 # yol → SKDunyaKoku'daki çizim ifadesi (kodda, yorumda değil)
 KOK_OLARAK = {"signal": "Signal(onOpenMarket:", "lfa": "LFAPlayView()",

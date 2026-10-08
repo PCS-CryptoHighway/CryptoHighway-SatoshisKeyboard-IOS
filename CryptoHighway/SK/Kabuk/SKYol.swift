@@ -148,6 +148,17 @@ enum SKYol: String, CaseIterable, Hashable {
     case skJeton
     case skSinyalTahtasi
 
+    // ── TRAIN YÜZEYLERİ (IOS-TRAIN-ISTEMCI-PLAN §1 · TI-0) ────────────────
+    //
+    // Train › Lessons rayının dört çipi DÜNYA İÇİNDE açılır (`SKRayKoku`):
+    // LESSONS · PATHS · MASTERCLASS (PATHS ekranının `ustalik` çıpası, K-6) ·
+    // PROGRESS. Kapı `SK_TRAIN_ENABLED` (`SKCipKapisi.train`). Ders oynatıcısı
+    // argüman taşır (`skTrainDers(id:)`) — çip değil kart kapısıdır, burada yok.
+    case trainDersler
+    case trainYollar
+    case trainUstalik
+    case trainIlerleme
+
     @MainActor
     func yurut(_ router: MainFlowRouter) {
         switch self {
@@ -241,6 +252,11 @@ enum SKYol: String, CaseIterable, Hashable {
         case .skAkis:               router.pushSkAkis()
         case .skJeton:              router.pushSkJeton()
         case .skSinyalTahtasi:      router.pushSkSinyalTahtasi()
+
+        case .trainDersler:         router.pushSkTrainDersler()
+        case .trainYollar:          router.pushSkTrainYollar()
+        case .trainUstalik:         router.pushSkTrainYollar(cipa: SKYollar.ustalikCipasi)
+        case .trainIlerleme:        router.pushSkTrainIlerleme()
         }
     }
 }

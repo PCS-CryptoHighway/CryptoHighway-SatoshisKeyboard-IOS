@@ -188,10 +188,11 @@ extension SKDunya {
                          bilgiKimligi: "craft.mode")
         case .train:
             // 🔴 VARSAYILAN DŌJŌ (KARAR 16, I4-K2 2026-10-02 — ders atfı
-            //   `IOS/DURUM.md` › I4-K2): LESSONS kökü bugün dürüst "NOT OPEN
-            //   YET"; Train'e ilk basan oyuncu boş sayfaya değil oynanan
-            //   pratiğe iner. LESSONS çipi ve pili yerinde, bir basış uzakta.
-            //   Ders hattı açılınca (`DERSLER.md` adım 3) bu satır `nil`e döner.
+            //   `IOS/DURUM.md` › I4-K2): LESSONS kökü (`SKTrainKoku`, TI-0)
+            //   `SK_TRAIN_ENABLED` kapalıyken dürüst "kapalı" yazar; Train'e
+            //   ilk basan oyuncu boş sayfaya değil oynanan pratiğe iner.
+            //   LESSONS çipi ve pili yerinde, bir basış uzakta. Bayrak açılınca
+            //   varsayılan LESSONS kuralını TI-K ölçer (plan §4 K-1; Y11 satırı).
             return SKPil(secenekler: [.init(anahtar: "lessons", etiket: "LESSONS"),
                                       .init(anahtar: "dojo", etiket: "DŌJŌ")],
                          bilgiKimligi: "pill.mid",
@@ -324,12 +325,13 @@ extension SKDunya {
     // ── Train ─────────────────────────────────────────────────────────────
     static let rayLessons: [SKCip] = [
         .init(ad: "TRAIN",       hedef: .kok),
-        .init(ad: "LESSONS",     hedef: .henuzYok("content line")),
-        .init(ad: "PATHS",       hedef: .henuzYok("content line")),
-        .init(ad: "MASTERCLASS", hedef: .henuzYok("content line")),
+        // TI-0: dört Train yüzeyi `SK/Train/*` köküne; kapı `SKCipKapisi.train`.
+        .init(ad: "LESSONS",     hedef: .yol(.trainDersler)),
+        .init(ad: "PATHS",       hedef: .yol(.trainYollar)),
+        .init(ad: "MASTERCLASS", hedef: .yol(.trainUstalik)),
         .init(ad: "TRUE MIND",   hedef: .yol(.trueMind)),
         .init(ad: "TUTORIALS",   hedef: .yol(.tutorials)),
-        .init(ad: "PROGRESS",    hedef: .henuzYok("content line")),
+        .init(ad: "PROGRESS",    hedef: .yol(.trainIlerleme)),
     ]
     static let rayDojo: [SKCip] = [
         .init(ad: "LFA",           hedef: .kok),
@@ -429,6 +431,8 @@ enum SKCipKapisi: String, CaseIterable {
     case highwayPass
     case liveEvents
     case vip
+    /// TRAIN (TI-0) — `SK_TRAIN_ENABLED`; Lessons rayının dört çipi (plan §4 K-1).
+    case train
 
     /// Yolun kapısı; kapısız yol `nil`.
     static func kapi(_ yol: SKYol) -> SKCipKapisi? {
@@ -440,6 +444,7 @@ enum SKCipKapisi: String, CaseIterable {
         case .highwayPass: return .highwayPass
         case .liveEvents:  return .liveEvents
         case .vip:         return .vip
+        case .trainDersler, .trainYollar, .trainUstalik, .trainIlerleme: return .train
         default:           return nil
         }
     }

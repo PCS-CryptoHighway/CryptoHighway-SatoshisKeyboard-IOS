@@ -216,6 +216,11 @@ final class MainFlowRouter: ObservableObject {
         case skAkisSayfasi
         case skJetonSayfasi
         case skSinyalTahtasiSayfasi
+        // ── TRAIN (TI-0) — `SK/Train/*`; çip yolları `SKYol.yurut`, oynatıcı ders kartından ──
+        case skDersListesi
+        case skTrainDers(id: String)
+        case skTrainYollar(cipa: String?)
+        case skTrainIlerleme
     }
 
     // MARK: - Navigation Loading Overlay
@@ -749,6 +754,11 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.skSinyalTahtasiSayfasi)
     }
 
+    // ── TRAIN (TI-0). MASTERCLASS = PATHS ekranının `ustalik` çıpası (plan §4 K-6); oynatıcı itmesi TI-2'de kartla doğar. ──
+    func pushSkTrainDersler() { triggerNavLoading(); activePath.append(.skDersListesi) }
+    func pushSkTrainYollar(cipa: String? = nil) { triggerNavLoading(); activePath.append(.skTrainYollar(cipa: cipa)) }
+    func pushSkTrainIlerleme() { triggerNavLoading(); activePath.append(.skTrainIlerleme) }
+
     /// M2 PACKS — Keyboard › Workshop › PACKS (I3-b).
     func pushSKPaketler() {
         triggerNavLoading()
@@ -1145,6 +1155,10 @@ final class MainFlowRouter: ObservableObject {
             case .skAkisSayfasi: SKAkisSayfasi()
             case .skJetonSayfasi: SKJetonSayfasi()
             case .skSinyalTahtasiSayfasi: SKSinyalTahtasiSayfasi()
+            case .skDersListesi: SKDersListesi()
+            case .skTrainDers(let id): SKDersOynatici(dersId: id)
+            case .skTrainYollar(let cipa): SKYollar(cipa: cipa)
+            case .skTrainIlerleme: SKTrainIlerleme()
             }
         }
         .navigationBarBackButtonHidden()

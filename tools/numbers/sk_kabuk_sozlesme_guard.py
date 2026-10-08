@@ -88,6 +88,11 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
   Y13 · SIGNAL POZİSYONU → TERMINAL (I4-K2) — Signal kökünde pozisyon
        dokunuşu Terminal dünyasının köküne gider (`dunyaKokuneGit(.terminal`);
        Signal'i yeniden isteyen `navigateToTerminal(.signal)` dönerse KIRMIZI.
+  Y14 · TRAIN VARIŞI (TI-0 2026-10-08, IOS-TRAIN-ISTEMCI-PLAN §1) —
+       `TRAIN_VARISLARI`: Lessons › LESSONS `.yol(.trainDersler)` · PATHS
+       `.yol(.trainYollar)` · MASTERCLASS `.yol(.trainUstalik)` · PROGRESS
+       `.yol(.trainIlerleme)`. `henuzYok`a geri düşerse KIRMIZI. Kapı, kök,
+       uçlar ve DTO'lar `sk_train_guard`ta.
   Y6 · SAYAÇTAN DİNLEYİCİYE AKIŞ — `SKUstBarKoprusu` sayacı okur ve değişimde
        cüzdan · zil · seri tazeler, köprü çubuğa takılı; `Signal` sayacı okur,
        değişimde tepe çapasına kayar + `refreshView(ustBarTazeler: true)`,
@@ -166,6 +171,12 @@ KABUK2_VARISLARI = {
     "rayWorkshop": {"KEYBOARD": ".kok"},
     "raySignals":  {"SIGNAL BOARD": ".yol(.skSinyalTahtasi)", "ALERTS": ".yol(.skUyarilar)"},
     "raySkAi":     {"LIVE FLOW": ".yol(.skAkis)", "TOKEN REPORT": ".yol(.skJeton)"},
+}
+
+# ── TRAIN VARIŞ TABLOSU — IOS-TRAIN-ISTEMCI-PLAN §1 · TI-0 (2026-10-08) ──
+TRAIN_VARISLARI = {
+    "rayLessons": {"LESSONS": ".yol(.trainDersler)", "PATHS": ".yol(.trainYollar)",
+                   "MASTERCLASS": ".yol(.trainUstalik)", "PROGRESS": ".yol(.trainIlerleme)"},
 }
 
 # ── KAPI TABLOSU — I4-K2 · 1.3 `FeatureGate` / `SideMenuView` / `GamesHubView` ──
@@ -786,6 +797,18 @@ def main() -> int:
     if m4_sayisi != 4:
         hata.append(f"Y8 · VAKUM — M4 varış tablosu {m4_sayisi} çip (4 beklenir)")
 
+    # ── Y14 · TRAIN VARIŞI ───────────────────────────────────────────────
+    train_sayisi = 0
+    for ray, tablo in TRAIN_VARISLARI.items():
+        hedefler = hedef_oku(kod, ray) or {}
+        for cip, beklenen in tablo.items():
+            train_sayisi += 1
+            bulunan = hedefler.get(cip)
+            if bulunan != beklenen:
+                hata.append(f"Y14 · `{ray}` › {cip} varışı `{bulunan}` — Train sözleşmesi `{beklenen}`")
+    if train_sayisi != 4:
+        hata.append(f"Y14 · VAKUM — Train varış tablosu {train_sayisi} çip (4 beklenir)")
+
     hata.extend(davranis_yasalari())
     k2_sayisi, kapi_sayisi = kabuk2_yasalari(kod, hata)
 
@@ -797,7 +820,7 @@ def main() -> int:
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
           f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · her dünya iki aşama, Pro BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
-          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · M2 varışı Y7b ({m2_sayisi} çip) · M4 varışı Y8 ({m4_sayisi} çip) · kabuk 2 varışı Y9 ({k2_sayisi} çip) · sunucu kapısı Y10 ({kapi_sayisi}) · Train DŌJŌ Y11 · dünya rozeti Y12 · Signal pozisyonu Y13 · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
+          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · M2 varışı Y7b ({m2_sayisi} çip) · M4 varışı Y8 ({m4_sayisi} çip) · Train varışı Y14 ({train_sayisi} çip) · kabuk 2 varışı Y9 ({k2_sayisi} çip) · sunucu kapısı Y10 ({kapi_sayisi}) · Train DŌJŌ Y11 · dünya rozeti Y12 · Signal pozisyonu Y13 · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
           f"hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")

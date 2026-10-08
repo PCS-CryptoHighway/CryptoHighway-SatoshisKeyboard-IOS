@@ -1,0 +1,533 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — TRAIN İSTEMCİSİ SÖZLEŞMESİ (TI-0, 2026-10-08)
+
+═══ NEDEN VAR ══════════════════════════════════════════════════════════════
+iOS Train istemcisi on dilime bölündü (TI-0 … TI-5, TI-K; plan
+`IOS-TRAIN-ISTEMCI-PLAN-2026-10-07.md` §3). Sözleşmenin parçaları yedi
+dosyaya dağılıyor (SKDunya · SKYol · MainFlowRouter · SKRayKoku ·
+SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
+(uçlar · kalıp adları · DTO alanları). Biri kopunca ekran sessizce açılmaz,
+çip ölü kalır ya da cevap çözülemez. Bu nöbet hepsini birlikte sayar.
+
+═══ YASALAR ════════════════════════════════════════════════════════════════
+  T1  HESAP YOK (§3.11 · KARAR 61) — `SK/Train/**` içinde P1X · ücret · ATR
+      adlı bir değere aritmetik işleç değmez (karşılaştırma serbest: ses
+      işareti `netP1x >= 0`). Ücret, net, kilit, karne yalnız DTO'dan.
+  T2  ÖDEME YOK — `SK/Train/**` StoreKit / satın alma / claim çağırmaz.
+  T3  RAY — Train › Lessons rayında `henuzYok` 0; beş çip tablodaki hedefe
+      bağlı (TRAIN `.kok` · LESSONS · PATHS · MASTERCLASS · PROGRESS).
+  T4  İKİ EV — `SK/Train/**`teki her `sk.*` anahtarı EN ve TR
+      `Localizable.strings`te, her ⓘ kimliği (`bilgi:` · `kimlik:`)
+      `SK/Bilgi/icerik/*.icerik.json` sayfalarında VAR (elle yazılmaz, ayna).
+  T5  DOKTRİN — Train dizelerinde "LOCKED"/"Locked" (KARAR 61 "Not yet:"),
+      "Günlük", "TRAIN STREAK", "QUIZ", "coming soon" YOK.
+  T6  TEK EV — `/sk/train` dizesi yalnız `SKTrainServisi.swift`te.
+  T7  KALIP — `SKTrainKalip` ham değerleri = Server `TRAIN_KALIPLARI`
+      (sıra dahil); `SKKalipKaydi` her vakayı kendi tipine bağlar; her tip
+      kendi dosyasında `static let kalip` ile aynı vakayı söyler.
+  T8  UÇLAR — `SKTrainServisi`nin (yöntem, yol) kümesi = Server
+      `train.route.ts` + `sinyal.service` (10 uç).
+  T9  DTO — tablodaki her Server Zod nesnesinin üst düzey alanları Swift
+      karşılığının `let` alanlarıyla BİREBİR (fazla da eksik de KIRMIZI).
+  R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
+      hedef; `SKRayKoku` dünya içinde açar.
+  R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
+      `FeatureGate.trainSurfaceEnabled`i okur; bayrak anahtarı
+      `SK_TRAIN_ENABLED` Server bayrak defterinde VAR.
+  R3  KÖK — `SKDunyaKoku` `(.train, "lessons")` → `SKTrainKoku()`.
+  R4  İSKELET MANDALI — `SKTrainKokIskeleti(` çağıran kökler ve
+      `SKKalipIskeleti()` çizen kalıplar tabloyla birebir. Dilim kökü
+      doldurunca satır SİLİNİR (silinmezse BAYAT, KIRMIZI); tablo yalnız
+      küçülür, TI-K'de ikisi de BOŞ.
+
+═══ VAKUM ══════════════════════════════════════════════════════════════════
+  V1  Sökücü kendi sınavını geçer (yorumdaki `/sk/train` sayılmaz, dizedeki
+      `//` yorum sanılmaz).
+  V2  `SK/Train` ≥ 8 Swift dosyası, T8 ≥ 10 uç, T9 ≥ 10 nesne ölçülmeli;
+      Server kökü okunamazsa ÖLÇÜLEMEDİ (2).
+
+Mutasyon: `python3 tools/numbers/sk_train_mutasyon.py` (nöbet değildir).
+Koşum: python3 tools/numbers/sk_train_guard.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+# `SK_TRAIN_KOK`: mutasyon sınavının geçici kopyası (yalnız `sk_train_mutasyon.py`).
+KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2])
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+UYG = KOK / "CryptoHighway"
+TRAIN = UYG / "SK/Train"
+SERVIS = TRAIN / "SKTrainServisi.swift"
+MODELLER = TRAIN / "SKTrainModelleri.swift"
+KALIP_SW = TRAIN / "SKKalipGorunumu.swift"
+DUNYA = UYG / "SK/Kabuk/SKDunya.swift"
+YOL = UYG / "SK/Kabuk/SKYol.swift"
+DUNYA_KOKU = UYG / "SK/Kabuk/SKDunyaKoku.swift"
+KAPI_DURUMU = UYG / "SK/Kabuk/SKKapiDurumu.swift"
+RAY_KOKU = UYG / "SK/Ekranlar/SKRayKoku.swift"
+ROUTER = UYG / "Routing/MainFlowRouter.swift"
+FEATURE_GATE = UYG / "Utils/FeatureGate.swift"
+EN = UYG / "Localization/en.lproj/Localizable.strings"
+TR = UYG / "Localization/tr.lproj/Localizable.strings"
+BILGI = UYG / "SK/Bilgi/icerik"
+
+S_ROUTE = "src/features/sk-train/train.route.ts"
+S_SINYAL = "src/features/sk-train/sinyal.service.ts"
+S_SEMA = "src/features/sk-train/train.schema.ts"
+S_KALIP = "src/features/sk-train/kalip.arayuz.ts"
+S_BAYRAK = "src/features/configuration/feature-flag.service.ts"
+
+# T3 — Train › Lessons rayı (plan §1 · §4 K-1/K-6).
+TRAIN_VARISLARI = {
+    "TRAIN": ".kok",
+    "LESSONS": ".yol(.trainDersler)",
+    "PATHS": ".yol(.trainYollar)",
+    "MASTERCLASS": ".yol(.trainUstalik)",
+    "PROGRESS": ".yol(.trainIlerleme)",
+}
+# R1 — SKYol vakası → (yurut çağrısı, SKRayKoku görünümü)
+TRAIN_YOLLARI = {
+    "trainDersler": ("router.pushSkTrainDersler()", "AnyView(SKDersListesi())"),
+    "trainYollar": ("router.pushSkTrainYollar()", "AnyView(SKYollar())"),
+    "trainUstalik": ("router.pushSkTrainYollar(cipa:SKYollar.ustalikCipasi)", "AnyView(SKYollar(cipa:SKYollar.ustalikCipasi))"),
+    "trainIlerleme": ("router.pushSkTrainIlerleme()", "AnyView(SKTrainIlerleme())"),
+}
+# R1 — router (boşluksuz): ekran vakası · itme · hedef
+ROUTER_PARCALARI = [
+    "caseskDersListesi", "caseskTrainDers(id:String)", "caseskTrainYollar(cipa:String?)", "caseskTrainIlerleme",
+    "activePath.append(.skDersListesi)",
+    "activePath.append(.skTrainYollar(cipa:cipa))", "activePath.append(.skTrainIlerleme)",
+    "case.skDersListesi:SKDersListesi()", "case.skTrainDers(letid):SKDersOynatici(dersId:id)",
+    "case.skTrainYollar(letcipa):SKYollar(cipa:cipa)", "case.skTrainIlerleme:SKTrainIlerleme()",
+]
+# R4 — iskelet mandalı. Kök dolunca satır SİLİNİR.
+ISKELET_KOKLER = {
+    "SKTrainKoku.swift": "TI-1",
+    "SKDersListesi.swift": "TI-2",
+    "SKDersOynatici.swift": "TI-2",
+    "SKYollar.swift": "TI-4",
+    "SKTrainIlerleme.swift": "TI-4",
+}
+ISKELET_KALIPLAR = {
+    "SKKalipTpSlTur.swift": "TI-3a",
+    "SKKalipSinyal.swift": "TI-3b",
+    "SKKalipCagri.swift": "TI-3c",
+    "SKKalipBolge.swift": "TI-3d",
+    "SKKalipZamanaYayma.swift": "TI-3e",
+    "SKKalipLikidite.swift": "TI-3f",
+    "SKKalipTasfiye.swift": "TI-3g",
+}
+# T9 — Server Zod nesnesi (dosya, ad) → Swift struct (yol: "Dış.İç")
+DTO_ESLEMESI = {
+    (S_SEMA, "OdulDtoSemasi"): "SKTrainOdulDTO",
+    (S_SEMA, "DersKartiDtoSemasi"): "SKTrainDersKartiDTO",
+    (S_SEMA, "DolumDtoSemasi"): "SKTrainDolumDTO",
+    (S_SEMA, "TurDtoSemasi"): "SKTrainTurDTO",
+    (S_SEMA, "SeferDtoSemasi"): "SKTrainSeferDTO",
+    (S_SEMA, "SinyalDtoSemasi"): "SKTrainSinyalDTO",
+    (S_SEMA, "YolDtoSemasi"): "SKTrainYolDTO",
+    (S_SEMA, "UstalikDtoSemasi"): "SKTrainUstalikDTO",
+    (S_SEMA, "HomeDtoSemasi"): "SKTrainHomeDTO",
+    (S_SEMA, "YollarDtoSemasi"): "SKTrainYollarDTO",
+    (S_SEMA, "IlerlemeDersDtoSemasi"): "SKTrainIlerlemeDTO.Ders",
+    (S_SEMA, "IlerlemeDtoSemasi"): "SKTrainIlerlemeDTO",
+    (S_SINYAL, "P02OnizlemeDtoSemasi"): "SKTrainP02OnizlemeDTO",
+    (S_SINYAL, "AcikSinyalDtoSemasi"): "SKTrainAcikSinyalDTO",
+}
+# Swift'te hesaplanan (DTO alanı olmayan) özellikler — `var … {` biçimi sayılmaz.
+
+DOKTRIN = [r"(?<![_.A-Z])LOCKED\b", r"\bLocked\b", r"Günlük", r"TRAIN STREAK", r"\bQUIZ\b", r"(?i)coming soon"]
+ODEME = [r"\bStoreKit\b", r"\bSKPayment", r"\bPurchaseManager\b", r"\bpushPurchase\(", r"\.purchase\(", r"/claim\b"]
+HESAP_AD = r"[A-Za-z_]\w*(?:P1x|Ucret|ucret|Atr|ATR)\w*|\b(?:ucret|atr)\w*"
+
+
+# ── Sökücü ───────────────────────────────────────────────────────────────
+
+def yorumsuz(t: str) -> str:
+    """Yorumları atar; dize içindeki `//` korunur. Satır yapısı korunur."""
+    out, i, n, q = [], 0, len(t), None
+    while i < n:
+        c = t[i]
+        if q:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(t[i + 1]); i += 2; continue
+            if c == '"' or c == "\n":
+                q = None
+            i += 1; continue
+        if c == '"':
+            q = '"'; out.append(c); i += 1; continue
+        if t.startswith("//", i):
+            j = t.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if t.startswith("/*", i):
+            j = t.find("*/", i + 2)
+            blok = t[i:(n if j < 0 else j + 2)]
+            out.append("\n" * blok.count("\n"))
+            i = n if j < 0 else j + 2
+            continue
+        out.append(c); i += 1
+    return "".join(out)
+
+
+def dizesiz(t: str) -> str:
+    return re.sub(r'"(?:\\.|[^"\\\n])*"', '""', t)
+
+
+def dizeler(t: str) -> list[str]:
+    return re.findall(r'"((?:\\.|[^"\\\n])*)"', t)
+
+
+def bosluksuz(s: str) -> str:
+    return re.sub(r"\s+", "", s)
+
+
+def ts_yorumsuz(t: str) -> str:
+    t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), t, flags=re.S)
+    return re.sub(r"(?m)(^|[^:'\"])//[^\n]*", r"\1", t)
+
+
+def dengeli(t: str, i: int, ac: str = "{", kapa: str = "}") -> str:
+    """`t[i]` açılış parantezi; eşinin dahil gövdesi."""
+    d = 0
+    for j in range(i, len(t)):
+        if t[j] == ac:
+            d += 1
+        elif t[j] == kapa:
+            d -= 1
+            if d == 0:
+                return t[i:j + 1]
+    return t[i:]
+
+
+def sokucu_sinavi() -> str | None:
+    ornek = 'let a = "/sk/x // y"\n// "/sk/train"\n/* /sk/train */ let b = 1\n'
+    s = yorumsuz(ornek)
+    if "/sk/train" in s:
+        return "yorumdaki `/sk/train` sayıldı"
+    if '"/sk/x // y"' not in s or "let b = 1" not in s:
+        return "dizedeki `//` yorum sanıldı ya da kod yutuldu"
+    return None
+
+
+# ── Server okuyucuları ───────────────────────────────────────────────────
+
+def zod_alanlari(ts: str, ad: str) -> list[str] | None:
+    m = re.search(r"export const " + ad + r"\s*=\s*([\w.]+?)\s*\.(?:object|extend)\(\s*\{", ts)
+    if not m:
+        m = re.search(r"export const " + ad + r"\s*=\s*z\s*\.object\(\s*\{", ts)
+        if not m:
+            return None
+    i = ts.index("{", m.end() - 1)
+    govde = dengeli(ts, i)[1:-1]
+    alanlar, d, k, deger = [], 0, 0, False
+    while k < len(govde):
+        c = govde[k]
+        if c in "({[":
+            d += 1
+        elif c in ")}]":
+            d -= 1
+        elif d == 0 and c == ",":
+            deger = False
+        elif d == 0 and not deger and (k == 0 or govde[k - 1] in " \n\t,{"):
+            # `ad: …` ya da kısaltma `ad,` (ör. DolumDto `zaman,`)
+            mm = re.match(r"(\w+)\s*(:|,|$)", govde[k:])
+            if mm:
+                alanlar.append(mm.group(1))
+                deger = mm.group(2) == ":"
+                k += mm.end()
+                continue
+            if govde.startswith("...", k):
+                alanlar.append("..." + re.match(r"\.\.\.(\w+)", govde[k:]).group(1))
+                deger = True
+        k += 1
+    # `extend` tabanı: DersDetay = DersKarti.extend({...})
+    if m.group(0).find(".extend(") >= 0:
+        alanlar.insert(0, "@" + m.group(1))
+    return alanlar
+
+
+def swift_alanlari(sw: str, yol: str) -> list[str] | None:
+    govde = sw
+    for ad in yol.split("."):
+        m = re.search(r"\bstruct\s+" + re.escape(ad) + r"\b[^{]*\{", govde)
+        if not m:
+            return None
+        govde = dengeli(govde, m.end() - 1)[1:-1]
+    # İç struct gövdelerini at; yalnız bu düzeyin `let`leri.
+    duz, k = [], 0
+    ic = re.compile(r"\b(?:struct|enum)\s+\w+[^{]*\{")
+    while k < len(govde):
+        m = ic.search(govde, k)
+        if not m:
+            duz.append(govde[k:])
+            break
+        duz.append(govde[k:m.start()])
+        k = m.end() - 1 + len(dengeli(govde, m.end() - 1))
+    return re.findall(r"^\s*let\s+(\w+)\s*:", "".join(duz), re.M)
+
+
+# ── Denetim ──────────────────────────────────────────────────────────────
+
+def oku(p: Path) -> str | None:
+    return p.read_text(encoding="utf-8") if p.is_file() else None
+
+
+def ray_hedefleri(dunya: str) -> dict[str, str] | None:
+    m = re.search(r"static let rayLessons\s*:\s*\[SKCip\]\s*=\s*\[", dunya)
+    if not m:
+        return None
+    govde = dengeli(dunya, m.end() - 1, "[", "]")
+    return {a: bosluksuz(h) for a, h in
+            re.findall(r'\.init\(ad:\s*"([^"]+)",\s*hedef:\s*(\.[^\n]*?)\),?\s*$', govde, re.M)}
+
+
+def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
+    h: list[str] = []
+    say: dict[str, int] = {}
+
+    swiftler = sorted(TRAIN.rglob("*.swift"))
+    kodlar = {p: yorumsuz(p.read_text(encoding="utf-8")) for p in swiftler}
+    say["dosya"] = len(swiftler)
+
+    # T1 · hesap yok
+    t1 = 0
+    for p, k in kodlar.items():
+        d = dizesiz(k)
+        for m in re.finditer(r"(?:" + HESAP_AD + r")\s*[-+*/%]=?(?!>)\s*[\w(.]|[\w)\].]\s*[-+*/%]=?(?!>)\s*(?:[\w.]*\.)?(?:" + HESAP_AD + r")", d):
+            satir = d[:m.start()].count("\n") + 1
+            h.append(f"T1 HESAP: {p.relative_to(KOK)}:{satir} `{m.group(0).strip()}` — istemci para/ücret/ATR hesaplamaz")
+            t1 += 1
+    # T2 · ödeme yok
+    for p, k in kodlar.items():
+        for desen in ODEME:
+            if re.search(desen, dizesiz(k)):
+                h.append(f"T2 ÖDEME: {p.relative_to(KOK)} `{desen}` — Train'de satın alma/claim yok")
+    # T5 · doktrin
+    for p, k in kodlar.items():
+        for s in dizeler(k):
+            for desen in DOKTRIN:
+                if re.search(desen, s):
+                    h.append(f"T5 DOKTRİN: {p.relative_to(KOK)} dize `{s}` (`{desen}`)")
+
+    # T4 · iki ev
+    en, tr = oku(EN) or "", oku(TR) or ""
+    en_k = set(re.findall(r'^"([^"]+)"\s*=', en, re.M))
+    tr_k = set(re.findall(r'^"([^"]+)"\s*=', tr, re.M))
+    sayfalar: set[str] = set()
+    for j in BILGI.glob("*.icerik.json"):
+        try:
+            sayfalar |= set((json.loads(j.read_text(encoding="utf-8")).get("sayfalar") or {}).keys())
+        except (OSError, ValueError):
+            h.append(f"T4 İKİ EV: {j.name} okunamadı")
+    if len(en_k) < 1000 or len(tr_k) < 1000 or len(sayfalar) < 50:
+        h.append(f"T4 VAKUM: katalog EN {len(en_k)} · TR {len(tr_k)} · ⓘ {len(sayfalar)} — okuma daraldı")
+    anahtar, bilgi = set(), set()
+    for p, k in kodlar.items():
+        for s in dizeler(k):
+            if re.fullmatch(r"sk\.[A-Za-z0-9_.]+", s):
+                anahtar.add(s)
+        for m in re.finditer(r'\b(?:bilgi|kimlik)\s*:\s*"([^"]+)"', k):
+            bilgi.add(m.group(1))
+    for a in sorted(anahtar):
+        if a not in en_k or a not in tr_k:
+            h.append(f"T4 İKİ EV: `{a}` {'EN' if a not in en_k else ''}{' TR' if a not in tr_k else ''} katalogda yok (ayna Server'dan; elle yazılmaz)")
+    for b in sorted(bilgi):
+        if b not in sayfalar:
+            h.append(f"T4 İKİ EV: ⓘ `{b}` `SK/Bilgi/icerik` aynasında yok")
+    say["anahtar"], say["bilgi"] = len(anahtar), len(bilgi)
+
+    # T6 · tek ev
+    t6 = 0
+    for p in sorted(UYG.rglob("*.swift")):
+        k = yorumsuz(p.read_text(encoding="utf-8"))
+        if "/sk/train" in k:
+            t6 += 1
+            if p != SERVIS:
+                h.append(f"T6 TEK EV: `/sk/train` {p.relative_to(KOK)} içinde — yalnız SKTrainServisi")
+    if t6 == 0:
+        h.append("T6 VAKUM: `/sk/train` hiçbir yerde yok (servis söküldü mü?)")
+
+    # T3 · ray
+    dunya = yorumsuz(oku(DUNYA) or "")
+    hedef = ray_hedefleri(dunya)
+    if hedef is None:
+        h.append("T3 RAY: `rayLessons` bulunamadı")
+    else:
+        for cip, beklenen in TRAIN_VARISLARI.items():
+            if hedef.get(cip) != beklenen:
+                h.append(f"T3 RAY: Lessons › {cip} varışı `{hedef.get(cip)}` — sözleşme `{beklenen}`")
+        if any("henuzYok" in v for v in hedef.values()):
+            h.append("T3 RAY: Lessons rayında `henuzYok` var — Train çipi ölü")
+
+    # R1 · yol
+    yol = bosluksuz(yorumsuz(oku(YOL) or ""))
+    ray_koku = bosluksuz(yorumsuz(oku(RAY_KOKU) or ""))
+    router = bosluksuz(yorumsuz(oku(ROUTER) or ""))
+    for v, (yurut, gorunum) in TRAIN_YOLLARI.items():
+        if f"case{v}" not in yol:
+            h.append(f"R1 YOL: `SKYol.{v}` yok")
+        if f"case.{v}:{yurut}" not in yol:
+            h.append(f"R1 YOL: `yurut` `.{v}` → `{yurut}` bağı yok")
+        if f"case.{v}:return{gorunum}" not in ray_koku:
+            h.append(f"R1 YOL: `SKRayKoku.gorunum` `.{v}` → `{gorunum}` yok")
+    if "privatestaticlettrainKokleri:Set<SKYol>=[.trainDersler,.trainYollar,.trainUstalik,.trainIlerleme]" not in ray_koku \
+            or ".union(trainKokleri)" not in ray_koku:
+        h.append("R1 YOL: `SKRayKoku.trainKokleri` dört yolu dünya içinde açmıyor")
+    for parca in ROUTER_PARCALARI:
+        if parca not in router:
+            h.append(f"R1 YOL: MainFlowRouter `{parca}` yok")
+
+    # R2 · kapı
+    eslem = re.search(r"staticfunckapi\(_yol:SKYol\)->SKCipKapisi\?\{(.*?)default:", bosluksuz(dunya))
+    if not eslem or "case.trainDersler,.trainYollar,.trainUstalik,.trainIlerleme:return.train" not in eslem.group(1):
+        h.append("R2 KAPI: `SKCipKapisi.kapi` dört Train yolunu `.train` kapısına bağlamıyor")
+    if "if!FeatureGate.trainSurfaceEnabled{k.insert(.train)}" not in bosluksuz(yorumsuz(oku(KAPI_DURUMU) or "")):
+        h.append("R2 KAPI: `SKKapiDurumu.olc` Train kapısını `FeatureGate.trainSurfaceEnabled`ten ölçmüyor")
+    fg = bosluksuz(yorumsuz(oku(FEATURE_GATE) or ""))
+    if 'staticlettrainRemoteFlag="SK_TRAIN_ENABLED"' not in fg \
+            or "staticvartrainSurfaceEnabled:Bool{RemoteConfigManager.shared.isEnabled(trainRemoteFlag)}" not in fg:
+        h.append("R2 KAPI: FeatureGate `SK_TRAIN_ENABLED` uzak bayrağını okumuyor")
+    bayrak = oku(sunucu / S_BAYRAK) or ""
+    if "key: 'SK_TRAIN_ENABLED'" not in bayrak:
+        h.append("R2 KAPI: Server bayrak defterinde `SK_TRAIN_ENABLED` yok")
+
+    # R3 · kök
+    if 'case(.train,"lessons"):SKTrainKoku()' not in bosluksuz(yorumsuz(oku(DUNYA_KOKU) or "")):
+        h.append("R3 KÖK: `SKDunyaKoku` `(.train, \"lessons\")` → `SKTrainKoku()` değil")
+
+    # R4 · iskelet mandalı
+    kok_iskelet = {p.name for p, k in kodlar.items() if "SKTrainKokIskeleti(" in k and p.name != "SKTrainIskelet.swift"}
+    kalip_iskelet = {p.name for p, k in kodlar.items() if p.parent.name == "Kalip" and "SKKalipIskeleti()" in k}
+    for ad in sorted(kok_iskelet - ISKELET_KOKLER.keys()):
+        h.append(f"R4 İSKELET: {ad} iskelet çiziyor ama mandalda yok (yeni iskelet kök doğmaz)")
+    for ad in sorted(ISKELET_KOKLER.keys() - kok_iskelet):
+        h.append(f"R4 İSKELET: {ad} satırı BAYAT — kök doldu ({ISKELET_KOKLER[ad]}), satırı sil")
+    for ad in sorted(kalip_iskelet - ISKELET_KALIPLAR.keys()):
+        h.append(f"R4 İSKELET: {ad} iskelet kalıp ama mandalda yok")
+    for ad in sorted(ISKELET_KALIPLAR.keys() - kalip_iskelet):
+        h.append(f"R4 İSKELET: {ad} satırı BAYAT — kalıp doldu ({ISKELET_KALIPLAR[ad]}), satırı sil")
+    say["iskelet"] = len(kok_iskelet) + len(kalip_iskelet)
+
+    # T7 · kalıp
+    kalip_ts = ts_yorumsuz(oku(sunucu / S_KALIP) or "")
+    km = re.search(r"export const TRAIN_KALIPLARI\s*=\s*\[(.*?)\]", kalip_ts, re.S)
+    sunucu_kalip = re.findall(r"'([^']+)'", km.group(1)) if km else []
+    modeller = yorumsuz(oku(MODELLER) or "")
+    em = re.search(r"enum SKTrainKalip\b[^{]*\{(.*?)\n\}", modeller, re.S)
+    ios_kalip: list[tuple[str, str]] = []
+    if em:
+        for v, ham in re.findall(r"case\s+(\w+)(?:\s*=\s*\"([^\"]+)\")?", em.group(1)):
+            ios_kalip.append((v, ham or v))
+    if len(sunucu_kalip) < 7:
+        h.append(f"T7 VAKUM: Server `TRAIN_KALIPLARI` {len(sunucu_kalip)} ad okundu")
+    elif [r for _, r in ios_kalip] != sunucu_kalip:
+        h.append(f"T7 KALIP: iOS {[r for _, r in ios_kalip]} ≠ Server {sunucu_kalip}")
+    kayit = bosluksuz(yorumsuz(oku(KALIP_SW) or ""))
+    for v, _ in ios_kalip:
+        mm = re.search(r"case\." + v + r":(SKKalip\w+)\(baglam:baglam\)", kayit)
+        if not mm:
+            h.append(f"T7 KALIP: `SKKalipKaydi` `.{v}` vakasını bir tipe bağlamıyor")
+            continue
+        tip = mm.group(1)
+        dosya = TRAIN / "Kalip" / f"{tip}.swift"
+        k = bosluksuz(yorumsuz(oku(dosya) or ""))
+        if f"struct{tip}:SKKalipGorunumu" not in k or f"staticletkalip:SKTrainKalip=.{v}" not in k:
+            h.append(f"T7 KALIP: {dosya.relative_to(KOK)} `{tip}` `.{v}` kalıbını kendi dosyasında söylemiyor")
+    say["kalip"] = len(ios_kalip)
+
+    # T8 · uçlar
+    rt = ts_yorumsuz(oku(sunucu / S_ROUTE) or "")
+    s_uclar = {(y.upper(), p) for y, p in re.findall(r"router\.(get|post)\(\s*'([^']+)'", rt)}
+    servis = yorumsuz(oku(SERVIS) or "")
+    i_uclar = set()
+    for f, p in re.findall(r'\b(al|gonder)\(\s*"(/[^"]*)"', servis):
+        i_uclar.add(("GET" if f == "al" else "POST", re.sub(r"\\\([^)]*\)", ":id", p)))
+    if len(s_uclar) < 10:
+        h.append(f"T8 VAKUM: Server `train.route.ts` {len(s_uclar)} uç okundu (10 beklenir)")
+    else:
+        for u in sorted(s_uclar - i_uclar):
+            h.append(f"T8 UÇ: Server `{u[0]} {u[1]}` istemcide yok")
+        for u in sorted(i_uclar - s_uclar):
+            h.append(f"T8 UÇ: istemci `{u[0]} {u[1]}` Server'da yok")
+    if 'privatestaticletkok="/sk/train"' not in bosluksuz(servis):
+        h.append("T8 UÇ: servis kökü `/sk/train` değil")
+    if '"Idempotency-Key":anahtar' not in bosluksuz(servis):
+        h.append("T8 UÇ: tur açılışı `Idempotency-Key` taşımıyor")
+    say["uc"] = len(i_uclar & s_uclar)
+
+    # T9 · DTO
+    ts_cache: dict[str, str] = {}
+    t9 = 0
+    for (dosya, zod), swift in DTO_ESLEMESI.items():
+        ts = ts_cache.setdefault(dosya, ts_yorumsuz(oku(sunucu / dosya) or ""))
+        s_alan = zod_alanlari(ts, zod)
+        i_alan = swift_alanlari(modeller, swift)
+        if s_alan is None:
+            h.append(f"T9 VAKUM: Server `{zod}` okunamadı")
+            continue
+        if i_alan is None:
+            h.append(f"T9 DTO: Swift `{swift}` yok")
+            continue
+        taban = [a for a in s_alan if a.startswith("@")]
+        s_alan = [a for a in s_alan if not a.startswith("@")]
+        if taban:
+            # `extend` — taban nesnenin alanları Swift'te `kart` içinde.
+            if "kart" not in i_alan:
+                h.append(f"T9 DTO: `{swift}` `{taban[0][1:]}` tabanını `kart` olarak taşımıyor")
+            i_alan = [a for a in i_alan if a != "kart"]
+        t9 += 1
+        if sorted(s_alan) != sorted(i_alan):
+            h.append(f"T9 DTO: `{swift}` ↔ `{zod}` alanları farklı · eksik {sorted(set(s_alan) - set(i_alan))} · fazla {sorted(set(i_alan) - set(s_alan))}")
+    # DersDetay (extend) — ayrıca sınanır
+    dd = zod_alanlari(ts_cache.get(S_SEMA, ""), "DersDetayDtoSemasi")
+    if not dd or "@DersKartiDtoSemasi" not in dd or sorted(a for a in dd if not a.startswith("@")) != ["nasilCalisir", "sabitler"]:
+        h.append(f"T9 DTO: `DersDetayDtoSemasi` beklenen biçimde değil (DersKarti.extend + nasilCalisir + sabitler): {dd}")
+    elif sorted(swift_alanlari(modeller, "SKTrainDersDetayDTO") or []) != ["kart", "nasilCalisir", "sabitler"]:
+        h.append("T9 DTO: `SKTrainDersDetayDTO` = kart + nasilCalisir + sabitler değil")
+    else:
+        t9 += 1
+    say["dto"] = t9
+    if t9 < 10:
+        h.append(f"T9 VAKUM: yalnız {t9} DTO ölçüldü")
+    say["t1"] = t1
+    return h, say
+
+
+def main() -> int:
+    sinav = sokucu_sinavi()
+    if sinav:
+        print(f"🔴 VAKUM — sökücü kendi sınavını geçemedi: {sinav}")
+        return 1
+    if not TRAIN.is_dir() or len(list(TRAIN.rglob("*.swift"))) < 8:
+        print(f"🔴 VAKUM — {TRAIN.relative_to(KOK) if TRAIN.is_relative_to(KOK) else TRAIN} yok ya da < 8 Swift dosyası")
+        return 2
+    sunucu = ortak_kok("ev")
+    for s in (S_ROUTE, S_SEMA, S_KALIP, S_SINYAL):
+        if not (sunucu / s).is_file():
+            print(f"🔴 ÖLÇÜLEMEDİ — Server {s} yok ({sunucu})")
+            return 2
+    hata, say = denetle(sunucu)
+    if hata:
+        print("🔴 TRAIN SÖZLEŞMESİ:")
+        for x in hata:
+            print(f"   ✕ {x}")
+        return 1
+    print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
+          f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · "
+          f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
+    return 0
+
+
+sys.exit(main())

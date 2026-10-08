@@ -78,6 +78,7 @@ final class SKKapiDurumu: ObservableObject {
         if !HighwayPassViewModel.shared.available { k.insert(.highwayPass) }
         if !LiveEventsViewModel.shared.available { k.insert(.liveEvents) }
         if !VIPViewModel.shared.available { k.insert(.vip) }
+        if !FeatureGate.trainSurfaceEnabled { k.insert(.train) }
         return k
     }
 }

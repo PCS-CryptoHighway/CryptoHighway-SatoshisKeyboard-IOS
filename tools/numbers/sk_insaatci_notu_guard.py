@@ -104,8 +104,16 @@ def main() -> int:
         for no, satir in enumerate(kod.splitlines(), 1):
             if YUK_OKUMA.search(satir):
                 ihlal.append(f"Y2 {f.relative_to(KOK)}:{no} → henuzYok'un yükü okunuyor")
-    if yuk_sayisi == 0:
-        print("🔴 VAKUM — hiç `henuzYok(\"…\")` yükü bulunamadı; desen ya da kaynak kaydı.")
+    # 🔁 VAKUM ÇAPASI (TI-0 2026-10-08): son taş notları — Train › Lessons
+    #   rayının dört `henuzYok("content line")`ı — gerçek köke bağlandı; diskte
+    #   yük 0 artık HEDEFİN kendisidir, körlük değil. Körlüğü dedektörün kendi
+    #   sınavı ölçer: bilinen yük sayılmalı, bilinen ihlal yakalanmalı.
+    yuk_ornek = '.init(ad: "X", hedef: .henuzYok("content line")),'
+    ihlal_ornek = 'Text("NOT BUILT · M1-D")'
+    yuk_gorur = any(YUK_IZNI.search(yuk_ornek[:m.start()]) for m in NOT_DESENI.finditer(yuk_ornek))
+    ihlal_gorur = any(not YUK_IZNI.search(ihlal_ornek[:m.start()]) for m in NOT_DESENI.finditer(ihlal_ornek))
+    if not (yuk_gorur and ihlal_gorur):
+        print("🔴 VAKUM — dedektör kendi sınavını geçemedi (bilinen yük ya da ihlal görülmedi).")
         return 1
     if ihlal:
         print("🔴 SK İNŞAATÇI NOTU — oyuncu metnine kilometre taşı/iç not ulaşabiliyor:")
@@ -113,7 +121,7 @@ def main() -> int:
             print(f"   ✕ {h}")
         return 1
     print(f"✅ SK İNŞAATÇI NOTU: {len(dosyalar)} SK dosyası · {yuk_sayisi} taş notu "
-          f"yalnız `henuzYok` yükünde · yük hiçbir yerde okunmuyor")
+          f"yalnız `henuzYok` yükünde · yük hiçbir yerde okunmuyor · dedektör sınavı geçti")
     return 0
 
 
