@@ -102,23 +102,24 @@ struct CharacterHeroCard: View {
     /// Rank standing: kuşanmamış → UNSWORN; kuşanmış ama eksik → ASPIRANT
     /// (mantoyu henüz kazanmadın); 5/5 → ◆ THE ◆ (dünya adını bilir).
     private var rankEyebrow: String {
-        guard worn != nil else { return "UNSWORN" }
-        return isEarned ? "◆ THE ◆" : "ASPIRANT"
+        guard worn != nil else { return AppLocale.t("hero.rank.unsworn") }
+        return AppLocale.t(isEarned ? "hero.rank.earned" : "hero.rank.aspirant")
     }
 
     // Strand kimlik epithet'leri — her strand'ın achievement DNA'sından türer
     // (chain/flame/forge/vault/relic). Jenerik sayaç değil, davranışın ADI.
     private var strandEpithet: [AchievementCategory: String] {
-        [.combat: "MASTER OF THE CHAIN",
-         .streak: "KEEPER OF THE FLAME",
-         .forge:  "HAND OF THE FORGE",
-         .wealth: "LORD OF THE VAULT",
-         .collector: "KEEPER OF RELICS"]
+        [.combat: AppLocale.t("hero.epithet.combat"),
+         .streak: AppLocale.t("hero.epithet.streak"),
+         .forge:  AppLocale.t("hero.epithet.forge"),
+         .wealth: AppLocale.t("hero.epithet.wealth"),
+         .collector: AppLocale.t("hero.epithet.collector")]
     }
     // Yolculuk anlatısı için kısa strand adı (origin → now).
     private var strandShort: [AchievementCategory: String] {
-        [.combat: "THE CHAIN", .streak: "THE FLAME", .forge: "THE FORGE",
-         .wealth: "THE VAULT", .collector: "RELICS"]
+        [.combat: AppLocale.t("hero.strand.combat"), .streak: AppLocale.t("hero.strand.streak"),
+         .forge: AppLocale.t("hero.strand.forge"), .wealth: AppLocale.t("hero.strand.wealth"),
+         .collector: AppLocale.t("hero.strand.collector")]
     }
 
     /// Dominant strand — oyuncunun EN ÇOK sınav geçtiği kategori (çok-sinyal:

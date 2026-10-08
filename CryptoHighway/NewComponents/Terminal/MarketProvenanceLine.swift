@@ -146,11 +146,10 @@ struct MarketProvenanceLine: View {
 
     // MARK: - Satır 1 — bu ekranın kendi sayısı (MARKET imzası)
 
-    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ: kanonik damga şeridi (YOUR EDGE · THE DEEP ·
-    // DŌJŌ → TERMINAL · PRIMAL). Bileşenlerin tamamı zaten [K] (DŌJŌ · PRIMAL ·
-    // GOLD · P1X · TERMINAL · MASTER); yarısını çevirmek şeridi ortadan böler.
-    // AYRICA :177 "THE DEEP" satırı planın READER karar kuyruğundadır — o satırın
-    // kaderi benim kalemim değil, kararı gelene dek olduğu gibi durur.
+    // DİL (Y7, 2026-10-08) — şerit uygulama dilinde: özel adlar iki dilde aynı
+    // (DŌJŌ · TERMINAL · PRIMAL · GOLD · P1X · MASTER), eşya TR'de klavye
+    // (KARAR 57 d), fiil ve bağlaç anahtarda. Şerit bütün cümle anahtarıdır;
+    // yarım çeviri yok.
     private var edgeLine: String {
         // REFORGE TRIAL — server `max(gerçek klavye, trial)` çözüyor
         // (deployment.service.ts:115-119). Trial yükseltmişken klavye sayısını
@@ -161,13 +160,13 @@ struct MarketProvenanceLine: View {
         // yani klavyesiz oyuncunun trial'ı olsa da edge'i yoktur — o dalda
         // satır aşağıdaki dürüst hâle düşer.
         if let own = keyboardLeverage, let trial = trialVM.activeLeverage, trial > own {
-            return "YOUR EDGE · \(trial)x ON TRIAL"   // KARAR 62 b: sonda küçük x
+            return AppLocale.t("market.edge.trial", "\(trial)")   // KARAR 62 b: sonda küçük x
         }
         guard let level = keyboardLevel else {
             // ZERO LAW (N-4) — sayaç kımıldamadıysa rakam değil KELİME.
             // "1×" basmak ayrıca yalan olurdu: klavye yokken sunucu
             // 403 KEYBOARD_REQUIRED döner, yani ortada bir edge yoktur.
-            return "YOUR EDGE · \(ZeroLaw.notYet)"
+            return AppLocale.t("market.edge.none", ZeroLaw.notYet)
         }
         // ZERO LAW (2. kural) — TEK GEÇİT. Taban klavye (level 0) ekrana
         // "KEYBOARD +0" basıyordu: erken-kullanıcı ödülüyle klavye alan HER
@@ -176,18 +175,18 @@ struct MarketProvenanceLine: View {
         // uydurulmaz. Kaldıraç (level + 1) GÜÇ değeridir, kelimeye düşmez:
         // taban klavye sunucuda gerçekten 1× ve o klavyeyle ticaret açılır.
         let rung = ZeroLaw.count(level, empty: ZeroLaw.notYet)
-        let stamp = ZeroLaw.isWord(rung) ? "KEYBOARD \(rung) RAISED" : "KEYBOARD +\(rung)"
-        return "YOUR EDGE · \(stamp) · \(level + 1)x"
+        let stamp = AppLocale.t(ZeroLaw.isWord(rung) ? "market.edge.keyboardWord" : "market.edge.keyboardPlus", rung)
+        return AppLocale.t("market.edge.line", stamp, "\(level + 1)")
     }
 
     // MARK: - Satır 2 — üç imza (DŌJŌ · TERMINAL · merdivenin bedeli)
 
     private var provenanceLine: String {
         guard let level = keyboardLevel else {
-            return "THE DEEP ASKS FOR A KEYBOARD · THE DŌJŌ DROPS THEM"
+            return AppLocale.t("market.prov.noKeyboard")
         }
         guard level < maxLevel else {
-            return "DŌJŌ → TERMINAL · PRIMAL · NO RUNG ABOVE"
+            return AppLocale.t("market.prov.max")
         }
         let next = level + 1
         // 🔴 BEDEL AŞAĞI YUVARLANIYORDU (indeks:8.6). `formatToShortNumber`
@@ -201,12 +200,12 @@ struct MarketProvenanceLine: View {
         // 99'dan başlayıp %25'e iner ve BAŞARISIZLIKTA da GOLD + P1X + kopya
         // yanar → RISKS. İki dal da aynı DÖRT kalemi sayar; hiçbir dal eksik
         // fiyatı tam fiyat diye basmaz.
-        let verb = level < guaranteedBelow ? "TAKES" : "RISKS"
+        let fiil = level < guaranteedBelow ? "market.prov.takes" : "market.prov.risks"
         // İmza sırası korunur: DŌJŌ (düşüren) → TERMINAL (yükselten) → bedel.
         // Kısaltılmış ok lehçesi ReforgeTrialBridge'den ("REFINE MASTER →
         // KEYBOARD"): Ancient/Primal basamaklarında 6 haneli sayılar tek
         // satıra sığsın diye — kelime kesilirse dürüstlük de kesilir.
-        return "DŌJŌ → TERMINAL · +\(next) \(verb) \(next) GOLD · \(p1x) · COPY · MASTER"
+        return AppLocale.t(fiil, "\(next)", p1x)
     }
 
     // MARK: - Lehçe (ReforgeTrialBridgeLine ile birebir)

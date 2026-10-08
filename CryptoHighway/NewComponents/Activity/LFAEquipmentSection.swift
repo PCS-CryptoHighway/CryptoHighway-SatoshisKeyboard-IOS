@@ -153,7 +153,7 @@ struct LFAEquipmentSection: View {
                 // kartı da "0/3" basıyordu; paragon'suz tam sette "P.0".
                 // Sıfır glifi yerine ileri bakan hedef / durum kelimesi.
                 if isComplete {
-                    Text(paragon > 0 ? "P.\(paragon)" : "COMPLETE")
+                    Text(paragon > 0 ? "P.\(paragon)" : AppLocale.t("lfa.equipment.complete"))
                         .font(.inter(normalize(paragon > 0 ? 9 : 8), weight: .bold))
                         .foregroundStyle(Color(hex: frameColor))
                         .lineLimit(1)

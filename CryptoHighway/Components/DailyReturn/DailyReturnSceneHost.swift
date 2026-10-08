@@ -377,7 +377,7 @@ struct DailyReturnSceneView: View {
                     .contentTransition(.numericText())
                     .accessibilityLabel(ZeroLaw.daysVoice(cur, noun: AppLocale.t("a11y.noun.dayReturnStreak")))
 
-                Text(best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.unmarked)")
+                Text(AppLocale.t("daily.returnStreak.best", best > 0 ? "\(best)" : ZeroLaw.unmarked))
                     .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
                     .rdlYazi(.bolum)
                     .lineLimit(1)
