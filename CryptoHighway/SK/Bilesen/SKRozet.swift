@@ -45,7 +45,9 @@ struct SKRozet: View {
             if nokta {
                 Circle().fill(renk).frame(width: normalize(6), height: normalize(6))
             }
-            Text(metin)
+            // Rozet çarpan taşıyabilir ("RARE 3x"): kasa x'i büyütmesin —
+            // tek yol `RDLCarpanliMetin` (KARAR 62 b; çarpansız metinde aynı çıktı).
+            RDLCarpanliMetin(metin)
                 .rdlYazi(.rozet)
                 .skTekSatir()
         }

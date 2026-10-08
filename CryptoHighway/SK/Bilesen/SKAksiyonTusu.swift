@@ -119,7 +119,9 @@ struct SKAksiyonTusu: View {
                 yazi
             }
             if let altYazi {
-                Text(verbatim: altYazi)
+                // Alt yazı çarpan taşır ("1,47x if it wins"): `.etiket` kasası
+                // x'i büyütmesin — tek yol `RDLCarpanliMetin` (KARAR 62 b).
+                RDLCarpanliMetin(altYazi)
                     .rdlYazi(.etiket)
                     .skTekSatir()
                     .monospacedDigit()

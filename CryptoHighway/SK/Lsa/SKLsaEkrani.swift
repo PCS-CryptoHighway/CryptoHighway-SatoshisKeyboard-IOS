@@ -385,7 +385,7 @@ private struct SKLsaSeansKarti: View {
         return SKFiyatGrafigi(sembol: s.market, cizgiler: cizgiler)
             .overlay(alignment: .top) {
                 if let a = vm.afis {
-                    Text(verbatim: a.metin)
+                    RDLCarpanliMetin(a.metin)   // "ODAK KOMBOSU 3x": kasa x'i büyütmez
                         .rdlYazi(.tus)
                         .foregroundStyle(a.renk)
                         .skTekSatir()

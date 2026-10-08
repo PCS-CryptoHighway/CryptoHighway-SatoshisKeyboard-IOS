@@ -207,7 +207,7 @@ struct FightBoutView: View {
 
             // Kombo eskalasyonu — MLBB kill-banner damarı (görsel, sessiz).
             if combo >= 5 {
-                Text(comboBanner)
+                RDLCarpanliMetin(comboBanner)   // "ZANSHIN 5x": kasa x'i büyütmez
                     .foregroundStyle(stance.accent)
                     .rdlYazi(.bolum)
                     .offset(y: normalizeHeight(70))
@@ -217,9 +217,11 @@ struct FightBoutView: View {
     }
 
     private var comboBanner: String {
-        if combo >= 20 { return "ŌMEGATSU ×\(combo)" }
-        if combo >= 12 { return "STORMBREAK ×\(combo)" }
-        return "ZANSHIN ×\(combo)"
+        // KARAR 62 c: kombo sonda küçük x (`5x`), tek biçimleyici `SKSayi.carpan`.
+        let kat = SKSayi.carpan(Double(combo), dil: AppLocale.paraDili)
+        if combo >= 20 { return "ŌMEGATSU " + kat }
+        if combo >= 12 { return "STORMBREAK " + kat }
+        return "ZANSHIN " + kat
     }
 
     private func judgmentLabel(_ judgment: FightJudgment) -> some View {
@@ -528,7 +530,7 @@ struct FightBoutView: View {
                 .multilineTextAlignment(.center)
 
             if bestCombo >= 5 {
-                Text(String(format: AppLocale.t("fight.bout.bestChain"), bestCombo))
+                RDLCarpanliMetin(String(format: AppLocale.t("fight.bout.bestChain"), bestCombo))   // "— 7x"
                     .foregroundStyle(stance.accent.opacity(0.8))
                     .rdlYazi(.satir)
             }

@@ -73,7 +73,7 @@ struct MarketAttackOverlay: View {
                 // C. Text
                 VStack(spacing: 0) {
                     Spacer().frame(height: 40)
-                    Text("\(leverage)X")
+                    Text(verbatim: SKSayi.carpan(Double(leverage), dil: AppLocale.paraDili, hane: 0...0))   // KARAR 62 b: `250x`, sonda küçük x
                         .font(.inter(normalize(40), weight: .bold))
                         .foregroundColor(Color.rdlMetin)
                         .shadow(color: themeColor.opacity(0.75), radius: 16)

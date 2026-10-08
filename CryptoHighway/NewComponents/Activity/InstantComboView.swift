@@ -420,7 +420,7 @@ struct InstantComboView: View {
         let (counterColor, glowColor, glowRadius) = comboTierStyle(comboValue)
 
         return HStack(alignment: .bottom, spacing: normalize(2)) {
-            Text("\(lfaStore.displayCombo)X")
+            Text(verbatim: "\(lfaStore.displayCombo)x")   // KARAR 62 c: kombo sonda küçük x
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(counterColor)
                 .shadow(color: glowColor, radius: glowRadius)

@@ -220,7 +220,7 @@ struct SKMergeFallKuyusu: View {
     @ViewBuilder
     private var bildiriKatmani: some View {
         if let b = oyun.bildiri {
-            Text(verbatim: b.metin)
+            RDLCarpanliMetin(b.metin)   // "ZİNCİR 3x": kasa x'i büyütmez
                 .rdlYazi(.dugme)
                 .foregroundStyle(Color.rdlVurgu)
                 .skTekSatir()

@@ -158,9 +158,12 @@ struct DailyChallengeActivityCard: View {
     /// Ödül çarpanı çipi. Altın YALNIZ gerçek bonusa (>1) — tabanın
     /// altındaki bir çarpan ödül vaadi değildir, o rengi hak etmez.
     private func odulCarpaniCipi(_ carpan: Double) -> some View {
-        let metin = carpan == carpan.rounded() ? String(Int(carpan)) : String(format: "%g", carpan)
+        // KARAR 62 c: çarpan sonda küçük x, dilin ayracıyla (`1,5x`) — tek
+        // biçimleyici `SKSayi.carpan`; `.bolum` kasası x'i büyütmesin diye
+        // metin `RDLCarpanliMetin` (K6 · I-K6-7).
+        let metin = SKSayi.carpan(carpan, dil: AppLocale.paraDili)
         let bonusMu = carpan > 1.0
-        return Text(String(format: AppLocale.t("daily.ch.rewardScale"), metin))
+        return RDLCarpanliMetin(String(format: AppLocale.t("daily.ch.rewardScale"), metin))
             .foregroundStyle(bonusMu ? gold : Color.rdlMetin.opacity(0.65))
             .rdlYazi(.bolum)
             .padding(.horizontal, normalizeWidth(8))

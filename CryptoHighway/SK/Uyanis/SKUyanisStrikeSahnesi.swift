@@ -67,9 +67,9 @@ struct SKUyanisStrikeCanli: View {
             HStack(spacing: normalize(8)) {
                 Group {
                     if let a = akis.strikeAcilisi {
-                        Text(verbatim: SKUyanisMetin.t("uyanis.strike.deneme") + " " + SKStrikeBicim.kaldirac(a.leverage))
+                        RDLCarpanliMetin(SKUyanisMetin.t("uyanis.strike.deneme") + " " + SKStrikeBicim.kaldirac(a.leverage, dil: AppLocale.paraDili))
                     } else {
-                        Text(SKUyanisMetin.t("uyanis.strike.deneme"))
+                        RDLCarpanliMetin(SKUyanisMetin.t("uyanis.strike.deneme"))
                     }
                 }
                 .rdlYazi(.rozet)
@@ -165,7 +165,7 @@ private struct SKStrikeCanliKart: View {
                 }
                 .skTekSatir()
                 // Kombo satırı yer tutar (prototip `h-5`): kart zıplamaz.
-                Text(verbatim: akis.kombo >= 3 ? SKUyanisMetin.t("uyanis.strike.kombo") + " ×\(akis.kombo)" : " ")
+                RDLCarpanliMetin(akis.kombo >= 3 ? SKUyanisMetin.t("uyanis.strike.kombo") + " " + SKSayi.carpan(Double(akis.kombo), dil: AppLocale.paraDili) : " ")
                     .rdlYazi(.rozet)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlVurgu)
@@ -266,9 +266,9 @@ struct SKUyanisStrikeSonucKarti: View {
         let cerceve: Color = !sonuc.sonuclandi ? .rdlCizgi : (won ? .rdlVeri : (duz ? .rdlVurgu : .rdlZarar))
         let long = sonuc.side == SKStrikeTarafi.long.rawValue
         VStack(spacing: normalize(8)) {
-            Text(verbatim: String(format: SKUyanisMetin.t("uyanis.sonuc.baslik"),
+            RDLCarpanliMetin(String(format: SKUyanisMetin.t("uyanis.sonuc.baslik"),
                                   SKUyanisMetin.t(long ? "uyanis.strike.long" : "uyanis.strike.short"),
-                                  SKStrikeBicim.kaldirac(akis.strikeAcilisi?.leverage ?? 0)))
+                                  SKStrikeBicim.kaldirac(akis.strikeAcilisi?.leverage ?? 0, dil: AppLocale.paraDili)))
                 .rdlYazi(.etiket)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)

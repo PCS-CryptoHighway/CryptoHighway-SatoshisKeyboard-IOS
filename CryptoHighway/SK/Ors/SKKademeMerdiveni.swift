@@ -40,7 +40,7 @@ struct SKKademeMerdiveni: View {
                 Text(verbatim: b.ad)
                     .rdlYazi(.satirMetni).skTekSatir()
                     .foregroundStyle(benim ? Color.rdlVurgu : Color.rdlMetin)
-                Text(verbatim: araligi(b))
+                RDLCarpanliMetin(araligi(b))   // `1,0x–2,0x`: kasa x'i büyütmez
                     .rdlYazi(.etiket).skTekSatir().monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
             }

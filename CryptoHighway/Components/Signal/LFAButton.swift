@@ -329,7 +329,7 @@ struct LFAButton: View {
                         // gizleme hiçbir şeyi kaydırmaz. Yeni animasyon/gesture YOK
                         // ([[feedback-lfa-tapzone-gesture]]).
                         if (Int(lfaStore.rawCombo) ?? 0) > 0 {
-                            Text("\(lfaStore.displayCombo)X")
+                            Text(verbatim: "\(lfaStore.displayCombo)x")   // KARAR 62 c: kombo sonda küçük x
                                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                                 // Endgame merdiveni tuşta da yaşar (1K+ renklenir).
                                 .foregroundStyle(comboAccent(Int(lfaStore.rawCombo) ?? 0))

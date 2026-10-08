@@ -217,7 +217,7 @@ struct LFAItemEquipSection: View {
                         //   iki ekranda AYNI şeyi söylüyor.
                         if let dal = KunyeEtkiDali.coz(item.itemCode),
                            let guc = dal.kisaIsaret(level: item.level ?? 0) {
-                            Text(guc)
+                            RDLCarpanliMetin(guc)   // Künye kısa işareti `25x`: kasa x'i büyütmez
                                 .rdlYazi(.satir)
                                 .foregroundStyle(Color.brandCyan)
                         } else if let dl = item.tierInfo.displayLevel {
