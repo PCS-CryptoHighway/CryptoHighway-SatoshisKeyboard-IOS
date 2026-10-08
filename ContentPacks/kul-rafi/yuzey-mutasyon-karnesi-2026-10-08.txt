@@ -1,17 +1,18 @@
 KÜL RAFI iOS YÜZEY nöbeti — mutasyon sınavı · 2026-10-08
 yedek: karne/kul-rafi/yuzey-yedek
-kaynak (okunur, YAZILMAZ): CryptoHighwayServer/src/content/kul-rafi/kul-rafi.icerik.ts
+kaynak (okunur, YAZILMAZ): Server-birlesim-4/src/content/kul-rafi/kul-rafi.icerik.ts
 ==========================================================================
 M0   taban                                        → exit 0  🟢
       | ══════════════════════════════════════════════════════════════════════════
       | KÜL RAFI — THE ASH SHELF · iOS yüzey sözleşmesi nöbeti
       |   hedef: 7 · an: 8 · çözülen token: 2 · ayna anahtarı: 18 · kanal: 10
-      |   kaynak: CryptoHighwayServer/src/content/kul-rafi/kul-rafi.icerik.ts
+      |   kaynak: Server-birlesim-4/src/content/kul-rafi/kul-rafi.icerik.ts
       | ══════════════════════════════════════════════════════════════════════════
       | ⚠ BULGU Z2 · paylaşılan SATIN_ALIM kümesinde iOS'ta çözülmeyen ad: `brandMuted` (kul-rafi kullanmıyor; kardeş bildirimler taşıyor)
       | ⚠ BULGU Z2 · paylaşılan SATIN_ALIM kümesinde iOS'ta çözülmeyen ad: `brandMuted` (kul-rafi kullanmıyor; kardeş bildirimler taşıyor)
       | ⚠ BULGU Z2 · paylaşılan SATIN_ALIM kümesinde iOS'ta çözülmeyen ad: `surfaceNeutral` (kul-rafi kullanmıyor; kardeş bildirimler taşıyor)
       | ✅ TEMİZ — dokuz yasa tutuyor · 7 hedef · 8 an · 2 token iOS'ta çözüldü
+      | ⓘ kök Server-birlesim-4 · SK_SUNUCU_WORKTREE
 MZ1  hedef kanalsız                                 bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z0 · TEK YASA
       | 🔴 Z0 · hedef `ASH SHELF çipi` kanalsız ya da kanal kümede yok: None
 MZ2  ayna kül tablosu Primal 4→5                    bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z1 · TEK YASA

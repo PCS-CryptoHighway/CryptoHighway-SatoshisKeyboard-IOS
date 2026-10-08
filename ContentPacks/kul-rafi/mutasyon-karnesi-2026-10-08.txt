@@ -1,15 +1,16 @@
 KÜL RAFI iOS nöbeti — mutasyon sınavı · 2026-10-08
 yedek: karne/kul-rafi/yedek
-kaynak (okunur, YAZILMAZ): CryptoHighwayServer/src/content/kul-rafi/kul-rafi.icerik.ts
+kaynak (okunur, YAZILMAZ): Server-birlesim-4/src/content/kul-rafi/kul-rafi.icerik.ts
 ==========================================================================
 M0   taban                                        → exit 0  🟢
       | ══════════════════════════════════════════════════════════════════════════
       | KÜL RAFI — THE ASH SHELF · iOS içerik nöbeti
       |   kaynak kalem: 14 · ayna anahtar: 36 · yasak kelime: 47 · swift: 0 · kasa mantra: 5
-      |   kaynak: CryptoHighwayServer/src/content/kul-rafi/kul-rafi.icerik.ts
-      |   kanal kanıtı kökü: CryptoHighwayServer
+      |   kaynak: Server-birlesim-4/src/content/kul-rafi/kul-rafi.icerik.ts
+      |   kanal kanıtı kökü: Server-birlesim-4
       | ══════════════════════════════════════════════════════════════════════════
       | ✅ TEMİZ — sekiz yasa tutuyor · 36 anahtar · ayna ≡ kaynak
+      | ⓘ kök Server-birlesim-4 · SK_SUNUCU_WORKTREE
 MA1  kaynak kopyası: `tanim` kanalsız             bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y0 · TEK YASA
       | 🔴 Y0 · kaynak/kanal kapısı: KANALSIZ KALEM: `tanim` — kanal=None; kanalı olmayan içerik ÜRETİLMEZ
 MA2  yalnız ayna: EN alt başlık yeniden yazılır   bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
@@ -31,7 +32,7 @@ MA9  dize deseni körleştirilir (VAKUM)            bekle=KIRMIZI  gerçek=KIRMI
 MA10  kasaya kül mantrası girer, kilit yolu YOK    bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y8 · TEK YASA
       | 🔴 Y8 · `ash` mantrası kasada ama kilidi açan `unlock("ash")` yolu YOK — profil kartının MANTRAS EARNED paydası kazanılamayan bir mantrayla b
 MA11  kasa dosyası yok (vakum)                     bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y8 · TEK YASA
-      | 🔴 Y8 · MantraVault.swift YOK: IOS-k6-birlesim-4/karne/kul-rafi/yedek/mut-ma11/yok-MantraVault.swift — kasa okunamadı, bakılmayan yer yeşil s
+      | 🔴 Y8 · MantraVault.swift YOK: IOS-kulrafi-kok/karne/kul-rafi/yedek/mut-ma11/yok-MantraVault.swift — kasa okunamadı, bakılmayan yer yeşil say
 MK1  EN aynasına yorum + sıra değişimi            bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
 MK2  Swift YORUMUNDA withAnimation(               bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
 MK3  kül mantrası + unlock("ash") yolu birlikte   bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
