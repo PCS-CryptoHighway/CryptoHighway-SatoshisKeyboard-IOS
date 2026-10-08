@@ -169,7 +169,7 @@ enum SKOrsMetin {
         let seviye = n.nesne.map { SKForge.genelSeviye($0) } ?? n.plus
         let seviyeMetni = String(format: AppLocale.t("sk.ors.seviye", value: "level %d"), seviye)
         if n.master { return "\(kademeAdi(n.tier)) +\(n.plus) · \(seviyeMetni)" }
-        let x = n.kademe.map { SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac($0, n.plus)) } ?? ""
+        let x = n.kademe.map { SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac($0, n.plus), dil: AppLocale.paraDili) } ?? ""
         return "\(x) · \(seviyeMetni) · #\(String(format: "%04d", n.serial))"
     }
 }

@@ -45,7 +45,7 @@ struct SKArenaBaslik: View {
                 SKBilgiDugmesi(kimlik: "arena.elo")
             }
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
-                Text(verbatim: derece.map { SKArenaBicim.tam($0.elo) } ?? "—")
+                Text(verbatim: derece.map { SKArenaBicim.tam($0.elo, dil: AppLocale.paraDili) } ?? "—")
                     .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
                 Text(verbatim: derece.map { SKArenaMetin.lig($0.league.id) } ?? "")
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -64,12 +64,12 @@ struct SKArenaBaslik: View {
             }
             if let k = kurul {
                 if let sen = k.you {
-                    Text(verbatim: SKArenaMetin.f("arena.board.rank", SKArenaBicim.tam(sen.rank), SKArenaBicim.tam(k.total)))
+                    Text(verbatim: SKArenaMetin.f("arena.board.rank", SKArenaBicim.tam(sen.rank, dil: AppLocale.paraDili), SKArenaBicim.tam(k.total, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
-                    Text(verbatim: SKArenaMetin.f("arena.board.points", SKArenaBicim.tam(sen.points)))
+                    Text(verbatim: SKArenaMetin.f("arena.board.points", SKArenaBicim.tam(sen.points, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 } else {
-                    Text(verbatim: SKArenaMetin.f("arena.board.unranked", SKArenaBicim.tam(k.total)))
+                    Text(verbatim: SKArenaMetin.f("arena.board.unranked", SKArenaBicim.tam(k.total, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
                 Text(verbatim: SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.sure(Self.kesimeKalan(Date()))))
@@ -138,7 +138,7 @@ struct SKArenaPnlCubugu: View {
                     SKRozet(metin: SKArenaMetin.t("arena.leading"), renk: .rdlVurgu, bicim: .dolgu)
                 }
                 Spacer(minLength: 0)
-                Text(verbatim: SKArenaBicim.yuzde(yuzde))
+                Text(verbatim: SKArenaBicim.yuzde(yuzde, dil: AppLocale.paraDili))
                     .rdlYazi(.buyukDeger).monospacedDigit()
                     .foregroundStyle(skYuzdeYonRengi(p))
                     .skTekSatir()
@@ -210,6 +210,6 @@ enum SKArenaPozisyonMetni {
     static func metin(_ p: SKPozisyonDTO?, nakit: Double) -> String {
         guard let p else { return SKArenaMetin.f("arena.flat", SKSanalDolar.metin(nakit, dil: AppLocale.paraDili)) }
         return SKArenaMetin.f("arena.position", p.side.buyukHarf(.kod), SKSanalDolar.metin(p.sizeUsd, dil: AppLocale.paraDili),
-                              SKSanalDolar.fiyat(p.entryPrice), SKSanalDolar.fiyat(p.liqPrice))
+                              SKSanalDolar.fiyat(p.entryPrice, dil: AppLocale.paraDili), SKSanalDolar.fiyat(p.liqPrice, dil: AppLocale.paraDili))
     }
 }

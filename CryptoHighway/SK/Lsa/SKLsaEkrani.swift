@@ -68,10 +68,10 @@ private struct SKLsaKurulKarti: View {
 
     var body: some View {
         SKYuzeyKarti(baslik: SKLsaMetin.t("lsa.board.title"), bilgi: "lfa.board") {
-            let enIyi = SKLsaMetin.tam(kurul.you?.score ?? 0)
-            let toplam = SKLsaMetin.tam(kurul.total)
+            let enIyi = SKLsaMetin.tam(kurul.you?.score ?? 0, dil: AppLocale.paraDili)
+            let toplam = SKLsaMetin.tam(kurul.total, dil: AppLocale.paraDili)
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                Text(kurul.you.map { SKLsaMetin.f("lsa.board.rank", SKLsaMetin.tam($0.rank), toplam, enIyi) }
+                Text(kurul.you.map { SKLsaMetin.f("lsa.board.rank", SKLsaMetin.tam($0.rank, dil: AppLocale.paraDili), toplam, enIyi) }
                      ?? SKLsaMetin.f("lsa.board.unranked", toplam, enIyi))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                 let kesim = SKM3Istemci.an(kurul.windowStart).map {
@@ -80,7 +80,7 @@ private struct SKLsaKurulKarti: View {
                 }
                 // Kadans kalan süreden (`CountdownCadence`): uzakken dakikalık, sonda saniyelik.
                 TimelineView(.countdown(deadline: kesim)) { b in
-                    Text(SKLsaMetin.f("lsa.board.leader", kurul.rows.first.map { SKLsaMetin.tam($0.score) } ?? "—",
+                    Text(SKLsaMetin.f("lsa.board.leader", kurul.rows.first.map { SKLsaMetin.tam($0.score, dil: AppLocale.paraDili) } ?? "—",
                                       SKM3Bicim.kalan(kesim, simdi: b.date)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
@@ -129,9 +129,9 @@ private struct SKLsaHazirlikKarti: View {
                                      deger: SKLsaMetin.f("lsa.stake.value", SKSanalDolar.metin(SKLsaSabitleri.stake, dil: AppLocale.paraDili)))
                     SKKotasyonSatiri(etiket: SKLsaMetin.t("lsa.keyboard"),
                                      deger: SKKlavyeMerdiveni.gorunenAd(kademe: .standard, arti: 0) + " · "
-                                        + SKKlavyeMerdiveni.kaldiracYazisi(kaldirac))
+                                        + SKKlavyeMerdiveni.kaldiracYazisi(kaldirac, dil: AppLocale.paraDili))
                     SKKotasyonSatiri(etiket: SKLsaMetin.t("lsa.battery"),
-                                     deger: SKLsaMetin.f("lsa.battery.value", SKLsaMetin.gold(bataryaGold)),
+                                     deger: SKLsaMetin.f("lsa.battery.value", SKLsaMetin.gold(bataryaGold, dil: AppLocale.paraDili)),
                                      bilgi: "terminal.battery")
                 }
 
@@ -166,7 +166,7 @@ private struct SKLsaCoinTusu: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(verbatim: coin).rdlYazi(.dugme).foregroundStyle(Color.rdlVurgu).skTekSatir()
                 SKTerminalBeslemeOkuyucu(sembol: coin) { d, tik, _ in
-                    Text(verbatim: d == .canli ? (tik.map { SKSanalDolar.fiyat($0.price) } ?? "…") : "…")
+                    Text(verbatim: d == .canli ? (tik.map { SKSanalDolar.fiyat($0.price, dil: AppLocale.paraDili) } ?? "…") : "…")
                         .rdlYazi(.satirMetni).monospacedDigit()
                         .foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
@@ -236,11 +236,11 @@ private struct SKLsaSonucKarti: View {
                             SKBilgiDugmesi(kimlik: "lfa.grade")
                         }
                         let pnl = r.equityEndP1x / 100 - seans.stakeP1x / 100
-                        Text(verbatim: SKSanalDolar.pnl(pnl, dil: AppLocale.paraDili) + " (" + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(r.pnlPct, tutar: pnl)) + ")")
+                        Text(verbatim: SKSanalDolar.pnl(pnl, dil: AppLocale.paraDili) + " (" + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(r.pnlPct, tutar: pnl), dil: AppLocale.paraDili) + ")")
                             .rdlYazi(.buyukDeger).monospacedDigit()
                             .foregroundStyle(skParaYonRengi(pnl))
                             .skTekSatir()
-                        Text(SKLsaMetin.f("lsa.result.line", SKLsaMetin.tam(r.points), r.trades, r.wins, r.maxCombo))
+                        Text(SKLsaMetin.f("lsa.result.line", SKLsaMetin.tam(r.points, dil: AppLocale.paraDili), r.trades, r.wins, r.maxCombo))
                             .rdlYazi(.satirMetni).monospacedDigit()
                             .foregroundStyle(Color.rdlMetin)
                             .lineLimit(nil)
@@ -259,7 +259,7 @@ private struct SKLsaSonucKarti: View {
 
     private func altinSatiri(_ r: SKLsaSonucDTO) -> String {
         let dusus = r.drops.filter { $0.kind != "none" }.count
-        let g = SKLsaMetin.f("lsa.result.gold", SKLsaMetin.gold(r.gold))
+        let g = SKLsaMetin.f("lsa.result.gold", SKLsaMetin.gold(r.gold, dil: AppLocale.paraDili))
         guard dusus > 0 else { return g }
         return g + " · " + (dusus == 1 ? SKLsaMetin.t("lsa.result.drop") : SKLsaMetin.f("lsa.result.drops", dusus))
     }
@@ -338,7 +338,7 @@ private struct SKLsaSeansKarti: View {
                             .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                         SKCanliRozeti(durum: d)
                     }
-                    Text(verbatim: fiyat.map(SKSanalDolar.fiyat) ?? "…")
+                    Text(verbatim: fiyat.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "…")
                         .rdlYazi(.ekranDegeri).monospacedDigit()
                         .foregroundStyle(Color.rdlVurgu)
                         .skTekSatir()
@@ -351,10 +351,10 @@ private struct SKLsaSeansKarti: View {
                       renk: seansPnl.map(skParaYonRengi) ?? .rdlSoluk,
                       alt: ozSermaye.map { SKSanalDolar.metin($0, dil: AppLocale.paraDili) } ?? "—")
                 sutun(SKLsaMetin.t("lsa.combo"), bilgi: "lfa.focus",
-                      deger: "×\(vm.kombo)", renk: .rdlVurgu,
-                      alt: SKLsaMetin.f("lsa.combo.next", String(format: "%.1f", SKLfk.komboCarpani(Double(vm.kombo + 1)))))
+                      deger: SKSayi.carpan(Double(vm.kombo), dil: AppLocale.paraDili), renk: .rdlVurgu,
+                      alt: SKLsaMetin.f("lsa.combo.next", SKSayi.sayi(SKLfk.komboCarpani(Double(vm.kombo + 1)), hane: 1, dil: AppLocale.paraDili)))
                 sutun(SKLsaMetin.t("lsa.points"), bilgi: "lfa.drops",
-                      deger: SKLsaMetin.tam(vm.puan), renk: .rdlVurgu,
+                      deger: SKLsaMetin.tam(vm.puan, dil: AppLocale.paraDili), renk: .rdlVurgu,
                       alt: SKLsaMetin.f("lsa.drop.next", Int((vm.siradakiDususSansi * 100).rounded())))
             }
         }
@@ -459,12 +459,12 @@ private struct SKLsaSeansKarti: View {
         guard let s = vm.seans else { return "" }
         if let p = vm.pozisyon {
             let taraf = AppLocale.t(p.side == "long" ? "sk.terminal.long" : "sk.terminal.short")
-            return SKLsaMetin.f("lsa.position", taraf, SKSanalDolar.metin(p.sizeUsd, dil: AppLocale.paraDili), SKSanalDolar.fiyat(p.entryPrice),
+            return SKLsaMetin.f("lsa.position", taraf, SKSanalDolar.metin(p.sizeUsd, dil: AppLocale.paraDili), SKSanalDolar.fiyat(p.entryPrice, dil: AppLocale.paraDili),
                                 m.map { SKSanalDolar.pnl($0.pnlNet, dil: AppLocale.paraDili) } ?? "—",
-                                SKSanalDolar.fiyat(p.liqPrice))
+                                SKSanalDolar.fiyat(p.liqPrice, dil: AppLocale.paraDili))
         }
         // Seansa donmuş kaldıraç sunucudan (`OdakSeansi.leverage`); eski sunucu → Fun (Standard +0).
-        return SKLsaMetin.f("lsa.flat", SKKlavyeMerdiveni.kaldiracYazisi(s.leverage ?? SKKlavyeMerdiveni.kaldirac(.standard, 0)),
+        return SKLsaMetin.f("lsa.flat", SKKlavyeMerdiveni.kaldiracYazisi(s.leverage ?? SKKlavyeMerdiveni.kaldirac(.standard, 0), dil: AppLocale.paraDili),
                             SKSanalDolar.metin(s.bankrollP1x / 100, dil: AppLocale.paraDili))
     }
 }
@@ -564,7 +564,7 @@ private struct SKLsaDefter: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(verbatim: sol(l)).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     Spacer(minLength: 0)
-                    Text(verbatim: SKSanalDolar.pnl(l.pnlNet, dil: AppLocale.paraDili) + (l.puan > 0 ? " · +" + SKLsaMetin.tam(l.puan) : ""))
+                    Text(verbatim: SKSanalDolar.pnl(l.pnlNet, dil: AppLocale.paraDili) + (l.puan > 0 ? " · +" + SKLsaMetin.tam(l.puan, dil: AppLocale.paraDili) : ""))
                         .rdlYazi(.satirMetni).monospacedDigit()
                         .foregroundStyle(skParaYonRengi(l.pnlNet))
                         .skTekSatir()

@@ -170,7 +170,7 @@ struct SKKasaSayfasi: View {
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 SKYuzeyEtiketi(metin: SKCoinMetin.t("coin.kasa.canliFiyat"))
                 Spacer(minLength: 0)
-                Text(verbatim: durum == .canli ? SKSanalDolar.fiyat(fiyat ?? .nan) : "—")
+                Text(verbatim: durum == .canli ? SKSanalDolar.fiyat(fiyat ?? .nan, dil: AppLocale.paraDili) : "—")
                     .rdlYazi(.buyukDeger)
                     .monospacedDigit()
                     .foregroundStyle(durum == .canli ? Color.rdlVeri : Color.rdlSoluk)
@@ -334,7 +334,7 @@ struct SKKasaSayfasi: View {
         let net = SKCoinPara.dolarMetni(p1xMetni: islem.netP1x, dil: AppLocale.paraDili) ?? "—"
         let ucret = SKCoinPara.dolarMetni(p1xMetni: islem.feeP1x, dil: AppLocale.paraDili) ?? "—"
         let payload = RealizePayload(
-            heroText: (islem.alis ? "+" : "−") + islem.quantity + " " + islem.coinSymbol,
+            heroText: (islem.alis ? "+" : "-") + SKSayi.dize(islem.quantity, dil: AppLocale.paraDili) + " " + islem.coinSymbol,
             subtitle: SKCoinMetin.t(islem.alis ? "coin.kasa.makbuz.alis" : "coin.kasa.makbuz.satis", net, ucret),
             header: SKCoinMetin.t("coin.kasa.ad"),
             magnitude: .medium,

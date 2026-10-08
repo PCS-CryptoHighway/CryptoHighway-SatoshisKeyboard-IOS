@@ -79,9 +79,10 @@ enum SKOrsOnizlemeHesabi {
                              engel: yerelEngel, engelMetni: nil, sunucudan: false)
     }
 
-    /// `90%` · `12.5%` — prototipin `toFixed(chance % 100 ? 1 : 0)`i.
-    static func yuzde(_ bps: Int) -> String {
-        bps % 100 == 0 ? "\(bps / 100)%" : String(format: "%.1f%%", Double(bps) / 100)
+    /// EN `90%` · `12.5%` · TR `%90` · `%12,5` — prototipin `toFixed(chance % 100 ? 1 : 0)`i;
+    /// tek biçimleyici `SKSayi.bps` (0–1 hane, sondaki sıfır düşer; K6 · I-K6-4).
+    static func yuzde(_ bps: Int, dil: SKParaDili) -> String {
+        SKSayi.bps(Double(bps), dil: dil, hane: 0...1)
     }
 }
 
@@ -101,7 +102,7 @@ struct SKOrsTarif: View {
                         .rdlYazi(.satirMetni).skTekSatir().monospacedDigit()
                         .foregroundStyle(Color.rdlMetin)
                     if o.engel != "KEYS_REQUIRED" && o.tur != .max {
-                        bedelSatiri(AppLocale.t("sk.ors.tarif.gold", value: "gold"), "\(o.gold)")
+                        bedelSatiri(AppLocale.t("sk.ors.tarif.gold", value: "gold"), SKSayi.sayi(Double(o.gold), hane: 0...2, dil: AppLocale.paraDili))
                         bedelSatiri(AppLocale.t("sk.ors.tarif.dolar", value: "Virtual $"),
                                     SKStrikeBicim.dolar(Double(o.usdSent) / 100, dil: AppLocale.paraDili))
                         malzemeSatiri
@@ -127,8 +128,8 @@ struct SKOrsTarif: View {
             return String(format: AppLocale.t("sk.ors.tarif.donusum", value: "Transform: %@ → %@ · leverage unchanged"),
                           SKKlavyeMerdiveni.kademeAdi(simdi.kademe), SKKlavyeMerdiveni.kademeAdi(hedef.kademe))
         }
-        let x = nesne.master ? "" : " · " + SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(simdi.kademe, simdi.arti))
-            + " → " + SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(hedef.kademe, hedef.arti))
+        let x = nesne.master ? "" : " · " + SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(simdi.kademe, simdi.arti), dil: AppLocale.paraDili)
+            + " → " + SKKlavyeMerdiveni.kaldiracYazisi(SKKlavyeMerdiveni.kaldirac(hedef.kademe, hedef.arti), dil: AppLocale.paraDili)
         return String(format: AppLocale.t("sk.ors.tarif.seviye", value: "Level: +%d → +%d"), simdi.arti, hedef.arti) + x
     }
 
@@ -179,7 +180,7 @@ struct SKOrsTarif: View {
                 .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
             SKBilgiDugmesi(kimlik: "forge.chance").frame(height: RDLOlcu.bilgiCapi)
             Spacer(minLength: normalize(8))
-            Text(verbatim: SKOrsOnizlemeHesabi.yuzde(o.sansBps))
+            Text(verbatim: SKOrsOnizlemeHesabi.yuzde(o.sansBps, dil: AppLocale.paraDili))
                 .rdlYazi(.ekranDegeri).skTekSatir().monospacedDigit()
                 .foregroundStyle(o.sansBps >= 10_000 ? Color.rdlVeri : Color.rdlVurgu)
         }

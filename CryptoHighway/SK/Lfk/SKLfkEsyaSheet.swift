@@ -42,10 +42,10 @@ struct SKLfkEsyaSheet: View {
                     }
 
                     VStack(spacing: normalizeHeight(6)) {
-                        satir(SKLfkMetin.t("lfk.sheet.passive"), bilgi: "lfa.items", SKLfkBicim.pasif(e))
+                        satir(SKLfkMetin.t("lfk.sheet.passive"), bilgi: "lfa.items", SKLfkBicim.pasif(e, dil: AppLocale.paraDili))
                         satir(SKLfkMetin.t("lfk.sheet.active"), bilgi: "lfa.powers",
                               SKLfkBicim.gucAdi(e) + ": " + SKLfkBicim.gucAciklamasi(e))
-                        satir(SKLfkMetin.t("lfk.sheet.secondary"), bilgi: "lfa.reforge", SKLfkBicim.ikincil(e))
+                        satir(SKLfkMetin.t("lfk.sheet.secondary"), bilgi: "lfa.reforge", SKLfkBicim.ikincil(e, dil: AppLocale.paraDili))
                         satir(SKLfkMetin.t("lfk.sheet.form"), bilgi: nil,
                               SKLfkMetin.t(e.nftItemId == nil ? "lfk.sheet.form.item" : "lfk.sheet.form.nft"))
                         satir(SKLfkMetin.t("lfk.sheet.mode"), bilgi: nil, SKLfkMetin.t("lfk.sheet.mode.\(modAnahtari(e))"))
@@ -69,7 +69,7 @@ struct SKLfkEsyaSheet: View {
                         SKKotasyonSatiri(etiket: SKLfkMetin.t("lfk.sheet.plus"), deger: artiSatiri(e))
                         if let n = SKLfkNadirlik(rawValue: e.rarity) {
                             SKKotasyonSatiri(etiket: SKLfkMetin.t("lfk.sheet.reforge"),
-                                             deger: SKLfkBicim.f("lfk.sheet.gold", SKLfkBicim.tam(SKLfk.yenidenDovmeBedeliGold(n))))
+                                             deger: SKLfkBicim.f("lfk.sheet.gold", SKLfkBicim.tam(SKLfk.yenidenDovmeBedeliGold(n), dil: AppLocale.paraDili)))
                         }
                         if !vm.forgeAcik {
                             SKYuzeyDurumu(metin: SKLfkMetin.t("lfk.forge.closed"))
@@ -110,7 +110,7 @@ struct SKLfkEsyaSheet: View {
 
     private func artiSatiri(_ e: SKLfkEsyaDTO) -> String {
         guard e.plus < SKLfk.artiTavani else { return SKLfkMetin.t("lfk.sheet.plus.max") }
-        return SKLfkBicim.f("lfk.sheet.plus.value", e.plus + 1, SKLfkBicim.tam(SKLfk.artiBedeliGold(e.plus)),
+        return SKLfkBicim.f("lfk.sheet.plus.value", e.plus + 1, SKLfkBicim.tam(SKLfk.artiBedeliGold(e.plus), dil: AppLocale.paraDili),
                             SKLfk.artiSansiBps(e.plus) / 100)
     }
 

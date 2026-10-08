@@ -59,10 +59,10 @@ struct SKKademeMerdiveni: View {
 
     private func araligi(_ b: SKKademeBandi) -> String {
         if b.seviye == 0 {
-            return SKKlavyeMerdiveni.kaldiracYazisi(b.baslangic) + " · "
+            return SKKlavyeMerdiveni.kaldiracYazisi(b.baslangic, dil: AppLocale.paraDili) + " · "
                 + AppLocale.t("sk.ors.merdiven.artiyok", value: "no + levels")
         }
-        return SKKlavyeMerdiveni.kaldiracYazisi(b.baslangic) + "–" + SKKlavyeMerdiveni.kaldiracYazisi(b.bitis)
+        return SKKlavyeMerdiveni.kaldiracYazisi(b.baslangic, dil: AppLocale.paraDili) + "–" + SKKlavyeMerdiveni.kaldiracYazisi(b.bitis, dil: AppLocale.paraDili)
             + " · " + String(format: AppLocale.t("sk.ors.merdiven.seviye", value: "%d levels"), b.seviye)
     }
 }

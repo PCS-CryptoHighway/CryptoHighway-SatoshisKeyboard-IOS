@@ -165,7 +165,7 @@ private struct SKArenaRoyaleCanliKarti: View {
                                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             SKBilgiDugmesi(kimlik: "arena.elimination")
                         }
-                        Text(verbatim: "\(r.market) " + (fiyat.map(SKSanalDolar.fiyat) ?? "…"))
+                        Text(verbatim: "\(r.market) " + (fiyat.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "…"))
                             .rdlYazi(.ekranDegeri).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
                     }
                     Spacer(minLength: 0)
@@ -213,8 +213,8 @@ private struct SKArenaRoyaleCanliKarti: View {
                 .id(a.id)
                 .transition(.scale(scale: 1.25).combined(with: .opacity))
         } else if let e = enDusuk {
-            Text(verbatim: e.you ? SKArenaMetin.f("arena.royale.youLowest", SKArenaBicim.yuzde(e.pnlPct))
-                 : SKArenaMetin.f("arena.royale.lowest", e.handle, SKArenaBicim.yuzde(e.pnlPct)))
+            Text(verbatim: e.you ? SKArenaMetin.f("arena.royale.youLowest", SKArenaBicim.yuzde(e.pnlPct, dil: AppLocale.paraDili))
+                 : SKArenaMetin.f("arena.royale.lowest", e.handle, SKArenaBicim.yuzde(e.pnlPct, dil: AppLocale.paraDili)))
                 .rdlYazi(.satirMetni).monospacedDigit()
                 .foregroundStyle(e.you ? Color.rdlZarar : Color.rdlSoluk).skTekSatir()
                 .frame(maxWidth: .infinity)
@@ -257,7 +257,7 @@ private struct SKArenaRoyaleCanliKarti: View {
     }
 
     private func odulMetni(_ ben: SKArenaRoyaleDTO.Sen) -> String {
-        var s = SKArenaMetin.f("arena.result.rewards", SKArenaBicim.gold(ben.gold ?? 0), SKArenaBicim.tam(ben.points ?? 0))
+        var s = SKArenaMetin.f("arena.result.rewards", SKArenaBicim.gold(ben.gold ?? 0, dil: AppLocale.paraDili), SKArenaBicim.tam(ben.points ?? 0, dil: AppLocale.paraDili))
         if let n = ben.cosmeticRarity { s += " · " + SKArenaMetin.f("arena.royale.cosmetic", SKArenaMetin.t("arena.rarity.\(n.lowercased())")) }
         return s
     }
@@ -288,7 +288,7 @@ private struct SKArenaSiralama: View {
                     if tehlike { SKRozet(metin: SKArenaMetin.t("arena.royale.danger"), renk: .rdlZarar, bicim: .dolgu) }
                     if k.place == 1 { SKRozet(metin: SKArenaMetin.t("arena.royale.winnerBadge"), renk: .rdlVurgu, bicim: .dolgu) }
                     Spacer(minLength: 0)
-                    Text(verbatim: SKArenaBicim.yuzde(k.pnlPct))
+                    Text(verbatim: SKArenaBicim.yuzde(k.pnlPct, dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni).monospacedDigit()
                         .foregroundStyle(k.pnlPct.map(skYuzdeYonRengi) ?? Color.rdlSoluk).skTekSatir()
                 }
@@ -367,11 +367,11 @@ private struct SKArenaRoyaleGecmisi: View {
                                 .rdlYazi(.satirMetni).bold()
                                 .foregroundStyle((g.place ?? 99) <= 3 ? Color.rdlVurgu : Color.rdlSoluk).skTekSatir()
                                 .frame(width: normalizeWidth(64), alignment: .leading)
-                            Text(verbatim: "\(g.market) · \(SKArenaBicim.yuzde(g.pnlPct))")
+                            Text(verbatim: "\(g.market) · \(SKArenaBicim.yuzde(g.pnlPct, dil: AppLocale.paraDili))")
                                 .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                             Spacer(minLength: 0)
                             Text(verbatim: g.status == "CANCELLED" ? SKArenaMetin.t("arena.history.refunded")
-                                 : "+" + SKArenaBicim.gold(g.gold ?? 0) + "g")
+                                 : "+" + SKArenaBicim.gold(g.gold ?? 0, dil: AppLocale.paraDili) + "g")
                                 .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
                         }
                     }

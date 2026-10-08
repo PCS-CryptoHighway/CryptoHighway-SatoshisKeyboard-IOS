@@ -308,7 +308,7 @@ final class SKLfkViewModel {
                 if let p = merkez(h.kod) {
                     SKParcacikHavuzu.ortak.yay(.spark, nokta: p, sayi: 8 + min(30, kombo), guc: 0.7 + Double(min(kombo, 40)) / 60)
                 }
-                pop(h.kod, "+" + SKLfkBicim.tam(puan), .vurus, an)
+                pop(h.kod, "+" + SKLfkBicim.tam(puan, dil: AppLocale.paraDili), .vurus, an)
             case .yanlis(let kod):
                 pop(kod, SKLfkMetin.t("laser.pop.wrong"), .kotu, an)
                 SKSesCalar.ortak.cal(.clang, kazanc: 0.2, perde: 1.9)

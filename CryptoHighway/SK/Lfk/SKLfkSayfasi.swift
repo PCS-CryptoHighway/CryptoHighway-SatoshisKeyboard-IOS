@@ -110,10 +110,10 @@ struct SKLfkKurulKarti: View {
 
     var body: some View {
         SKYuzeyKarti(baslik: SKLfkMetin.t("lsa.board.title"), bilgi: "lfa.board") {
-            let enIyi = SKLfkBicim.tam(kurul.you?.score ?? 0)
-            let toplam = SKLfkBicim.tam(kurul.total)
+            let enIyi = SKLfkBicim.tam(kurul.you?.score ?? 0, dil: AppLocale.paraDili)
+            let toplam = SKLfkBicim.tam(kurul.total, dil: AppLocale.paraDili)
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                Text(kurul.you.map { SKLfkBicim.f("lsa.board.rank", SKLfkBicim.tam($0.rank), toplam, enIyi) }
+                Text(kurul.you.map { SKLfkBicim.f("lsa.board.rank", SKLfkBicim.tam($0.rank, dil: AppLocale.paraDili), toplam, enIyi) }
                      ?? SKLfkBicim.f("lsa.board.unranked", toplam, enIyi))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                 let kesim = SKM3Istemci.an(kurul.windowStart).map {
@@ -121,7 +121,7 @@ struct SKLfkKurulKarti: View {
                         pencereBasi: Int($0.timeIntervalSince1970 * 1000))) / 1000)
                 }
                 TimelineView(.countdown(deadline: kesim)) { b in
-                    Text(SKLfkBicim.f("lsa.board.leader", kurul.rows.first.map { SKLfkBicim.tam($0.score) } ?? "—",
+                    Text(SKLfkBicim.f("lsa.board.leader", kurul.rows.first.map { SKLfkBicim.tam($0.score, dil: AppLocale.paraDili) } ?? "—",
                                       SKM3Bicim.kalan(kesim, simdi: b.date)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
@@ -203,7 +203,7 @@ struct SKLfkEsyaKartlari: View {
                 SKLfkGlyph(baseId: e.baseId, rarity: e.rarity, boy: normalize(28))
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(verbatim: SKLfkBicim.esyaAdi(e)).rdlYazi(.satirMetni).bold().foregroundStyle(Color.rdlVurgu).skTekSatir()
-                    Text(verbatim: SKLfkBicim.gucAdi(e) + " · " + SKLfkBicim.pasif(e))
+                    Text(verbatim: SKLfkBicim.gucAdi(e) + " · " + SKLfkBicim.pasif(e, dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
                 Spacer(minLength: 0)
@@ -282,9 +282,9 @@ struct SKLfkKosularKarti: View {
                 .rdlYazi(.satirMetni).foregroundStyle(k.sayildi ? Color.rdlSoluk : Color.rdlAmber).skTekSatir()
             Spacer(minLength: 0)
             if k.sayildi {
-                Text(verbatim: SKLfkBicim.tam(k.points ?? 0))
+                Text(verbatim: SKLfkBicim.tam(k.points ?? 0, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
-                Text(verbatim: "+" + SKLfkBicim.gold(k.gold ?? 0) + "g" + ((k.drops ?? 0) > 0 ? " · \(k.drops!)" : ""))
+                Text(verbatim: "+" + SKLfkBicim.gold(k.gold ?? 0, dil: AppLocale.paraDili) + "g" + ((k.drops ?? 0) > 0 ? " · \(k.drops!)" : ""))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
             }
             Text(verbatim: SKZamanYazisi.once(k.at))
@@ -295,7 +295,7 @@ struct SKLfkKosularKarti: View {
     private func aciklama(_ k: SKLfkKosuOzetiDTO) -> String {
         guard k.sayildi else { return SKLfkMetin.t("lfk.run.void") }
         if k.kind == "laser" { return SKLfkBicim.f("lfk.run.laser", k.maxCombo ?? 0) }
-        let pnl = k.pnlPct.map { SKSanalDolar.yuzde($0) } ?? "—"
+        let pnl = k.pnlPct.map { SKSanalDolar.yuzde($0, dil: AppLocale.paraDili) } ?? "—"
         return SKLfkBicim.f("lfk.run.focus", k.market ?? "—", pnl)
     }
 }
