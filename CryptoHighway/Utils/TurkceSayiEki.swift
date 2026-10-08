@@ -19,8 +19,15 @@
 //
 //  ═══ METİN ARGÜMANI ══════════════════════════════════════════════════════
 //  Saat "21:00" → saat okunur (yirmi bir → 'de), "22:30" → dakika (otuz →
-//  'da); "Mayıs 2026" → yıl (altı → 'dan); "2,5" / "1.000" → ayırıcısız
-//  basamak (beş, bin); harfle biten metin kendi son ünlüsüne uyar.
+//  'da); "Mayıs 2026" → yıl (altı → 'dan); "1.000" → nokta binlik ayırıcı
+//  (bin); ondalıkta virgülden sonrası KENDİ sayısı olarak okunur: "1,00" bir
+//  virgül sıfır sıfır (sıfır → 'dan), "2,50" elli, "1,05" beş (Blok 117;
+//  eskiden virgül atılıp "1,00" yüz okunuyordu). Harfle biten metin kendi son
+//  ünlüsüne uyar.
+//
+//  ═══ -ki ═════════════════════════════════════════════════════════════════
+//  -ki ünlü uyumuna girmez: "6'daki", "3'ünki", "2'ninki" (Blok 117; eskiden
+//  "6'dakı"). Arkasındaki ek ki'nin i'sine uyar ("6'dakiler").
 //
 //  Yalnız Foundation: nöbet tablosu (swiftc) bu dosyayı tek başına derler.
 //
@@ -183,9 +190,15 @@ enum TurkceSayiEki {
                 basamak = h[..<(bas - 1)].reversed().prefix(while: { $0.isASCII && $0.isNumber }).reversed().map { $0 }
             }
         } else {
-            // Ayırıcılı / ondalık: "1.000" → 1000 (bin) · "2,5" → 25 (beş).
-            basamak = h.reversed().prefix(while: { ($0.isASCII && $0.isNumber) || $0 == "." || $0 == "," })
-                .reversed().filter { $0 != "." && $0 != "," }
+            // Ayırıcılı / ondalık: nokta binlik ("1.000" → bin); virgülden sonrası
+            // kendi sayısı ("1,00" → sıfır · "2,50" → elli · "1.000,40" → kırk).
+            let govde = Array(h.reversed().prefix(while: { ($0.isASCII && $0.isNumber) || $0 == "." || $0 == "," })
+                .reversed())
+            if let v = govde.lastIndex(of: ","), v + 1 < govde.count {
+                basamak = Array(govde[(v + 1)...]).filter { $0 != "." }
+            } else {
+                basamak = govde.filter { $0 != "." && $0 != "," }
+            }
         }
         guard !basamak.isEmpty else { return nil }
         let n = UInt64(String(basamak.suffix(18))) ?? 0
@@ -217,7 +230,7 @@ enum TurkceSayiEki {
         case _ where dusuk.contains(ilk): return (.yonelme, e.dropFirst(1))
         case _ where yuksek.contains(ilk):
             let kalan = e.dropFirst(1)
-            if Array(kalan) == ["n"] { return (.ilgi, kalan) }
+            if Array(kalan) == ["n"] || Array(kalan.prefix(2)) == ["n", "k"] { return (.ilgi, kalan) }
             if kalan.first == "n" { return (.iyelik, kalan) }
             return (kesir ? .iyelik : .belirtme, kalan)
         default: return nil
@@ -251,8 +264,12 @@ enum TurkceSayiEki {
         case .bulunma: cikti = [d, genis(v)]
         case .ayrilma: cikti = [d, genis(v), "n"]
         }
+        var kiYeri = false
         for c in kalan {
             let onceki = cikti.last(where: { unluler.contains($0) }) ?? v
+            // -ki uyuma girmez: "k"dan sonraki dar ünlü hep "i".
+            if kiYeri, c == "i" || c == "ı" { cikti.append("i"); kiYeri = false; continue }
+            kiYeri = c == "k"
             if yuksek.contains(c) { cikti.append(dar(onceki)) }
             else if dusuk.contains(c) { cikti.append(genis(onceki)) }
             else if c == "d" || c == "t" { cikti.append(sertler.contains(cikti.last ?? o.sonHarf) ? "t" : "d") }

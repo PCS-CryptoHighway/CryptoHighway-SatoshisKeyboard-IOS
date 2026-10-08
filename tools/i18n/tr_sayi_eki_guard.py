@@ -16,16 +16,18 @@ argümana göre yeniden kurulur.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   S1 TABLO — `TurkceSayiEki.swift` + `tr_sayi_eki_probe.swift` swiftc ile
-     derlenir ve KOŞAR (≥ 50 iddia, 0 düşen): belirtme · yönelme · bulunma ·
+     derlenir ve KOŞAR (≥ 80 iddia, 0 düşen; Blok 117 64 → 86): belirtme · yönelme · bulunma ·
      ayrılma · bulunma+sIn · iyelik (kesir yapısı) · iyelik+yönelme · saat ·
-     ay+yıl · yüzde · işaret · EN dokunulmaz · çoğul (stringsdict) yolu.
+     ay+yıl · yüzde · ondalık (virgülden sonrası kendi sayısı) · -ki (uyumsuz) ·
+     işaret · EN dokunulmaz · çoğul (stringsdict) yolu.
   S2 ÇAĞRI YOLU — TR değerinde sayı+ek taşıyan her anahtarın Swift çağrısı
      yardımcıdan geçer: `String(format: X.t("anahtar"…` ile atlayan 🔴.
      Biçimleyen her kapı (`AppLocale.t(_:_:)` · `AppLocale.plural` · her
      `*Metin.tf` · argümanlı `*Metin.t(_:_:)`) gövdesinde `TurkceSayiEki.`
      taşır; taşımayan 🔴.
   S3 TANINAN EK — TR şablonlarındaki her sayı+ek yardımcının ayrıştırdığı
-     ailelerden: (y)I · (s)I · (s)InA · (y)A · DA · DAn · DAsIn · (n)In.
+     ailelerden: (y)I · (s)I · (s)InA · (y)A · DA · DAn · DAsIn · (n)In; DA ve (n)In
+     arkasında -ki (+ lAr).
      Tanınmayan ek yardımcıda dokunulmadan kalır → burada 🔴 (sessiz yanlış yok).
   S4 ARAYÜZSÜZ — `TurkceSayiEki.swift` SwiftUI/UIKit import etmez.
   S5 VAKUM — TR'de ≥ 15 sayı+ekli şablon, ≥ 3 tablo; biçimleyen kapı ≥ 20.
@@ -54,7 +56,7 @@ HARF = "A-Za-zÇĞİÖŞÜçğıöşü"
 SPEC = re.compile(r"%%|%(?:\d+\$)?[-+ 0#']*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfFeEgGcCsSpaA]")
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 DICT_BICIM = re.compile(r"<key>([^<]+)</key>\s*<dict>\s*<key>NSStringLocalizedFormatKey</key>\s*<string>([^<]*)</string>")
-EK_AILESI = re.compile(r"^(?:y?[ıiuü]|s[ıiuü]|s?[ıiuü]n[ae]|y?[ae]|[dt][ae]|[dt][ae]n|[dt][ae]s[ıiuü]n|n?[ıiuü]n)$")
+EK_AILESI = re.compile(r"^(?:y?[ıiuü]|s[ıiuü]|s?[ıiuü]n[ae]|y?[ae]|[dt][ae]|[dt][ae]n|[dt][ae]s[ıiuü]n|n?[ıiuü]n)(?:k[iı](?:l[ae]r)?)?$")
 
 
 def tr_kucuk(s: str) -> str:
@@ -106,7 +108,7 @@ def tablo_kos() -> tuple[bool, str]:
             return False, "derlenmedi: " + ((derle.stderr.strip().splitlines() or ["?"])[0])
         kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
     m = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
-    if kos.returncode != 0 or not m or m.group(2) != "0" or int(m.group(1)) < 50:
+    if kos.returncode != 0 or not m or m.group(2) != "0" or int(m.group(1)) < 80:
         dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"tablo düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:4]) or kos.stdout[-200:])
     return True, f"{m.group(1)} iddia"
