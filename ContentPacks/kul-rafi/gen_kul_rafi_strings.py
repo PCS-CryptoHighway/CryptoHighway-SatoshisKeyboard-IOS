@@ -42,13 +42,15 @@ KOK = Path(__file__).resolve().parents[2]
 PAKET = KOK / "ContentPacks/kul-rafi"
 TARIH = "2026-09-10"
 
-# Sunucu deposu — iki aday. Ölçüldü (2026-09-10): bildirim yalnız `kusak-0`
-# worktree'sinde VAR (commit 48b44e5); ana kopyada `src/content/` yok. Sıra
-# bu yüzden worktree önce. Hiçbirinde yoksa üreteç DURUR, uydurmaz.
-KAYNAK_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+# Sunucu deposu TEK kapıdan (`tools/ortak/sunucu_kok.py`, 2026-10-08): bu
+# üreteç kendi sabit yolunu taşıyordu, nöbetler `SK_SUNUCU_WORKTREE` ile
+# worktree'ye bakarken bildirim ANA sunucudan okunuyordu. Değişken varsa
+# YALNIZ o kök (geri düşüş yok), yoksa "ev" varsayılanı. Hiçbirinde bildirim
+# yoksa üreteç DURUR, uydurmaz.
+sys.path.insert(0, str(KOK / "tools/ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402
+
+KAYNAK_ADAYLARI = ortak_adaylar("ev")
 GORELI = "src/content/kul-rafi/kul-rafi.icerik.ts"
 
 EN_AD = "AshShelf.en.strings.pending"
