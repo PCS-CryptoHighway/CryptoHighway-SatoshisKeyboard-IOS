@@ -4574,9 +4574,9 @@
 "sk.ors.durum.offline" = "ÇEVRİMDIŞI — sunucu bağlantısı yok.";
 "sk.ors.durum.oturum" = "Keyboard'larını görmek için giriş yap.";
 "sk.ors.durum.yukleniyor" = "Eşyaların okunuyor…";
-"sk.ors.engel.copyyok" = "Copy Scroll kalmadı.";
+"sk.ors.engel.copyyok" = "Copy Scroll kalmadı. Bir Scroll paketi aç.";
 "sk.ors.engel.malzeme" = "Malzeme olarak bir Copy Scroll gerekir.";
-"sk.ors.engel.boostyok" = "Boost Scroll kalmadı — Boost'u kapat.";
+"sk.ors.engel.boostyok" = "Boost Scroll kalmadı. Onsuz vur ya da bir Scroll paketi aç.";
 "sk.ors.engel.goldyok" = "Bu adım için gold yetmiyor.";
 "sk.ors.engel.esyayok" = "Bu eşya artık senin değil — yeniden seç.";
 "sk.ors.engel.genel" = "Bu adım şu an atılamaz.";
@@ -4680,7 +4680,18 @@
 "sk.paket.bakiye" = "Bakiye";
 "sk.paket.geriAlimTutari" = "açılışta geri satış";
 "sk.paket.blurb.scroll" = "Quantum Reforge malzemeleri: Copy Scroll ve Boost Scroll.";
-"sk.paket.blurb.cosmetic" = "Klavye görünümleri, animasyonlar, rozetler, çerçeveler ve profil resimleri.";
+"sk.paket.blurb.cosmetic" = "Tuş kapakları, animasyonlar, rozetler, çerçeveler ve profil resimleri.";
+"sk.paket.ad.scroll" = "Scroll Paketi";
+"sk.paket.ad.cosmetic" = "Kozmetik Paketi";
+"sk.paket.oran.scroll.copy-1" = "1 Copy Scroll";
+"sk.paket.oran.scroll.copy-3" = "3 Copy Scroll";
+"sk.paket.oran.scroll.boost-1" = "1 Boost Scroll";
+"sk.paket.oran.scroll.boost-2" = "2 Boost Scroll";
+"sk.paket.oran.scroll.boost-5" = "5 Boost Scroll";
+"sk.paket.oran.cosmetic.common" = "Sıradan kozmetik";
+"sk.paket.oran.cosmetic.rare" = "Nadir kozmetik";
+"sk.paket.oran.cosmetic.epic" = "Destansı kozmetik";
+"sk.paket.oran.cosmetic.relic" = "Kalıntı kozmetik";
 
 /* ── C4 cümle-anahtar → nokta-anahtar (sk-dil-3, 2026-10-01) ────────────
    `Button("…")` / `title:` / `.alert("…")` / `TextField("…")` gibi

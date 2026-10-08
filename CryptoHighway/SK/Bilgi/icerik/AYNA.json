@@ -98,8 +98,8 @@
    "kacis": "ters bölü, çift tırnak, satır sonu, sekme"
   },
   "anahtar": {
-   "en": 998,
-   "tr": 998
+   "en": 1009,
+   "tr": 1009
   },
   "grup": 27,
   "kaynakOzet": {
@@ -127,8 +127,8 @@
    "en/kesimKayit.json": "e2adc7ddb169a14b13e0ae76e5fb3901adf0df1dc0642207ee8a76600f46e80a",
    "en/pro.json": "20b7479109fd1310aeab58ba338c77142f27bd1ffef4c7734dfa7d859a1389c2",
    "en/caravan.json": "aa5ab3b27ece3f9d604719d960a2eee528f10bdd55c692339f5557569468d4d6",
-   "en/ors.json": "e2256c15dfc93adf8b51095f66d24c85925caa478791753a734b940c6ba8d568",
-   "en/paket.json": "0759c2bc340bdd120f560ae38c19ad1382fa68d24bf7b32d16146e1a0c8e6be2",
+   "en/ors.json": "447c3f01f4aef9f5ad92c14b6697b1a2d14d01f67b4bd770759512125dbccffb",
+   "en/paket.json": "e5455b83d51a6ae2080ecf2e822459a2af52e157a008fd16f6cf91798d3dd36b",
    "en/train.json": "48d83819442db100d21244241f58127a007028475466ed4a9f93e22227828d9c",
    "tr/bar.json": "80b9a7bad057140e22c9f036b2b5f25436b9e387d6540960241e0a0da335cbd3",
    "tr/birim.json": "7e0799ee34d1386d81ea992ffa367f4e9832a109aedd03c2bc6bf0d2ed032df2",
@@ -154,10 +154,10 @@
    "tr/kesimKayit.json": "bf6ec5f5ad5ed103df29ee2e718dc9623db785a422ab762a9a150b1a75ef448c",
    "tr/pro.json": "27d8509ad33b161b34ed05d375df9a9038dfda60036cc835aa12ea89c41eefe6",
    "tr/caravan.json": "ba3933a4da144feac095445ec22bf6623c51f0f54089d04644e258ed5a38c612",
-   "tr/ors.json": "afd16730a0fb89a0b7fbc1bc5437c490f87976c305c06b6956464262b79ad112",
-   "tr/paket.json": "374e9f28d94d8e1d2a17b92a9329597f2ca76c1d5d3b8d31b95e769475b6bbc3",
+   "tr/ors.json": "eb7b7e807f196b7ebc0fb35a227375efa31d59ed1e97a348106304e6f899f879",
+   "tr/paket.json": "0096b3059657645d7a66e1c6fbb662d7019881cabdfff439e0a98f1dc501f636",
    "tr/train.json": "6523a4afddb8c4d6aee5a260c437a1ffa48cd65325bcffef242911e545bc35ea",
-   "index.json#i18n": "711e8781bac2c68b78d1be293c1e4e84f25e541317db0edafc8d47e6c74b2e21"
+   "index.json#i18n": "65e6d7b1047709e60d14b84e41c879ee745f9b6fc2949c9f1edd688c0d130d20"
   },
   "hedefOzet": {
    "en/bar": "76e6a728b3592da72c5104e2724489ddf11e7106354850c1840d1b23ad5748ce",
@@ -184,8 +184,8 @@
    "en/kesimKayit": "09b7fc28546e9d186a91d4449f1014d0def247c0c7ca904f3d1be6d6a406ebb9",
    "en/pro": "d02830bcc8830e9a9ad10cd1b9689f42941954202724e1fdc46c1a46f372b56b",
    "en/caravan": "8d0acaa4d4dd1263507c2c572057ccb1c6f24a62d0b73d9333619e5c02f9c4ed",
-   "en/ors": "6298b1a20622eb080dec3915b0da7f5dd6cc20ecbe8ffed66f6b7106dcfe0801",
-   "en/paket": "91b2258a638d71da51754d47a11751a0ff948e14fde7a335476af160f9412f7b",
+   "en/ors": "e8db6e682d152ff5240c083f1a9d5e13cf3d115c5625b74ce0ff91e5b93e911f",
+   "en/paket": "c30764b6474b537aec93a96fc74b44bf51edcd2e65114b4d7af6b0b9d387939e",
    "en/train": "257a684a6c50fd7838ad439f7a92f8009a07c8f6a737164b5719711a38bdb53b",
    "tr/bar": "8fab005b9b996897144e352396168db12ac4b19217562673d8013e0ccf271c9e",
    "tr/birim": "a3bfc686c18ef50a84b943960fcc77db68bad95f49bcf405349b35082e747073",
@@ -211,8 +211,8 @@
    "tr/kesimKayit": "33c55a846aa87d1873b943393b8b044746591f7aedb355ec61d8102756723904",
    "tr/pro": "c5c2a60aadfc2fae6de08e82a016a6249d47b77fd32e1111b78dbfc6251a8596",
    "tr/caravan": "e8a30c73e7e98593e64f34084f3d4b9ed0359429e1b986801d458eeb95f37b91",
-   "tr/ors": "c06aa3cb930ece24b21a1db22a86cb3deb6f10518f975421512b54f459d9fce3",
-   "tr/paket": "40fd9d3ed70c2d4a6b3fb3bb32ddf919c510e12b20a46ef6e98ccd38adbc3dd7",
+   "tr/ors": "38e207c49344f9dd2fd24adf07e6324fa6d1eb899294a3b65c2bd5354283036e",
+   "tr/paket": "6ae3f2d3f96cdef97d4ef9322222827ad35d52271e4bd314e5fff11d658b5d7b",
    "tr/train": "c190ef6d63e734fe282d39d6375faedcbde7fd535db489c9125267b090c5cf7c"
   }
  }

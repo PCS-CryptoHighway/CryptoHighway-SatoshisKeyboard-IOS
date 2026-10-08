@@ -4749,9 +4749,9 @@
 "sk.ors.durum.offline" = "OFFLINE — no server connection.";
 "sk.ors.durum.oturum" = "Sign in to see your keyboards.";
 "sk.ors.durum.yukleniyor" = "Reading your items…";
-"sk.ors.engel.copyyok" = "No Copy Scroll left.";
+"sk.ors.engel.copyyok" = "No Copy Scroll left. Open a Scroll Pack.";
 "sk.ors.engel.malzeme" = "A Copy Scroll is required as material.";
-"sk.ors.engel.boostyok" = "No Boost Scroll left — switch Boost off.";
+"sk.ors.engel.boostyok" = "No Boost Scroll left. Strike without one or open a Scroll Pack.";
 "sk.ors.engel.goldyok" = "Not enough gold for this step.";
 "sk.ors.engel.esyayok" = "That item isn't yours anymore — pick again.";
 "sk.ors.engel.genel" = "This step can't be struck right now.";
@@ -4856,6 +4856,17 @@
 "sk.paket.geriAlimTutari" = "sell-back at opening";
 "sk.paket.blurb.scroll" = "Quantum Reforge materials: Copy Scrolls and Boost Scrolls.";
 "sk.paket.blurb.cosmetic" = "Keycaps, animations, badges, frames and profile pictures.";
+"sk.paket.ad.scroll" = "Scroll Pack";
+"sk.paket.ad.cosmetic" = "Cosmetic Pack";
+"sk.paket.oran.scroll.copy-1" = "1 Copy Scroll";
+"sk.paket.oran.scroll.copy-3" = "3 Copy Scrolls";
+"sk.paket.oran.scroll.boost-1" = "1 Boost Scroll";
+"sk.paket.oran.scroll.boost-2" = "2 Boost Scrolls";
+"sk.paket.oran.scroll.boost-5" = "5 Boost Scrolls";
+"sk.paket.oran.cosmetic.common" = "Common cosmetic";
+"sk.paket.oran.cosmetic.rare" = "Rare cosmetic";
+"sk.paket.oran.cosmetic.epic" = "Epic cosmetic";
+"sk.paket.oran.cosmetic.relic" = "Relic cosmetic";
 
 /* ── C4 cümle-anahtar → nokta-anahtar (sk-dil-3, 2026-10-01) ────────────
    `Button("…")` / `title:` / `.alert("…")` / `TextField("…")` gibi

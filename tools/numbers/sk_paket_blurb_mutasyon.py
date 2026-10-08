@@ -32,7 +32,7 @@ MUTASYONLAR = [
     ("M4 bilinmeyen kimlik boş döner", "B2", SERVIS,
      "        default: return blurb\n", '        default: return ""\n'),
     ("M5 TR anahtar eksik", "B3", TR_LOC,
-     '"sk.paket.blurb.cosmetic" = "Klavye görünümleri, animasyonlar, rozetler, çerçeveler ve profil resimleri.";\n', ""),
+     '"sk.paket.blurb.cosmetic" = "Tuş kapakları, animasyonlar, rozetler, çerçeveler ve profil resimleri.";\n', ""),
     ("M6 EN Server PACKS'ten sapar", "B3", EN_LOC,
      '"sk.paket.blurb.scroll" = "Quantum Reforge materials: Copy Scrolls and Boost Scrolls.";',
      '"sk.paket.blurb.scroll" = "Quantum Reforge materials: Copy and Boost Scrolls.";'),
