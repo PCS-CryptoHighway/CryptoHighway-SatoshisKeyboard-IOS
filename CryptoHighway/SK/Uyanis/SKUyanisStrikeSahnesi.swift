@@ -79,7 +79,6 @@ struct SKUyanisStrikeCanli: View {
                 .frame(height: RDLOlcu.rozetYuksekligi)
                 .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVurgu, lineWidth: 1))
                 SKBilgiDugmesi(kimlik: "strike.trial")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             if let a = akis.strikeAcilisi {
                 SKStrikeCanliKart(akis: akis, acilis: a)
@@ -91,7 +90,6 @@ struct SKUyanisStrikeCanli: View {
                         .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)
                     SKBilgiDugmesi(kimlik: "strike.costs", canli: SKStrikeMaliyetBilgisi.canli(acilis: a))
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
             } else {
                 SKDonusumYazisi()
@@ -161,7 +159,7 @@ private struct SKStrikeCanliKart: View {
                     } else {
                         Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi")).rdlYazi(.rozet).skTekSatir().foregroundStyle(Color.rdlSoluk)
                     }
-                    SKBilgiDugmesi(kimlik: "strike.pnl").frame(height: RDLOlcu.bilgiCapi)
+                    SKBilgiDugmesi(kimlik: "strike.pnl")
                 }
                 .skTekSatir()
                 // Kombo satırı yer tutar (prototip `h-5`): kart zıplamaz.
@@ -284,7 +282,7 @@ struct SKUyanisStrikeSonucKarti: View {
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(won ? Color.rdlMetin : Color.rdlVurgu)
                         .multilineTextAlignment(.center)
-                    SKBilgiDugmesi(kimlik: "strike.result").frame(height: RDLOlcu.bilgiCapi)
+                    SKBilgiDugmesi(kimlik: "strike.result")
                 }
                 SKStrikeDokumu(sonuc: sonuc)
             } else {
@@ -379,7 +377,7 @@ private struct SKStrikeDokumu: View {
         HStack {
             Text(SKUyanisMetin.t(anahtar)).rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
             if let bilgi {
-                SKBilgiDugmesi(kimlik: bilgi, canli: canli).frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: bilgi, canli: canli)
             }
             Spacer(minLength: normalize(8))
             Text(verbatim: deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(renk)
@@ -411,7 +409,7 @@ struct SKUyanisSiralama: View {
                     .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
                 Spacer(minLength: 0)
-                SKBilgiDugmesi(kimlik: "strike.leaderboard").frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: "strike.leaderboard")
             }
             // Ölçülemeyen sayı çizilmez (sunucu `null`).
             if let n = alan.playersLive {

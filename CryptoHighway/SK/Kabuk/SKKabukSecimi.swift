@@ -45,7 +45,14 @@ final class SKKabukSecimi: ObservableObject {
     /// sınıfıdır.
     @Published private(set) var mod: KabukModu
 
-    private init() { mod = KabukModu.baslangic }
+    private init() {
+        mod = KabukModu.baslangic
+        // ⓘ kataloğu kabuğun SK olduğu öğrenilir öğrenilmez çözülmeye başlar
+        // (2026-10-08): kök kurulana dek geçen süre kataloğun payına yazılır,
+        // ilk kare ⓘ'leriyle gelir. Classic'te başlamaz; SK'ye dönüşte
+        // `SKKokKabuk.onAppear` başlatır (aynı çağrı, süreç başına bir kez).
+        if mod == .sk { SKBilgiKatalog.onyukle() }
+    }
 
     /// İki kabuğun paylaştığı router (denetim #43). `AppCoordinator` her ana
     /// akış kurulumunda bağlar; zayıf, çünkü router'ın sahibi o.

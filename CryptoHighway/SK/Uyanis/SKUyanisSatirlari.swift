@@ -163,7 +163,6 @@ struct SKUyanisAISatiri: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     SKBilgiDugmesi(kimlik: "landing.ai")
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(metin)

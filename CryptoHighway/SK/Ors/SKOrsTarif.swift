@@ -150,7 +150,7 @@ struct SKOrsTarif: View {
         return HStack {
             Text(verbatim: AppLocale.t("sk.ors.tarif.malzeme", value: "Material"))
                 .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
-            SKBilgiDugmesi(kimlik: "forge.copy").frame(height: RDLOlcu.bilgiCapi)
+            SKBilgiDugmesi(kimlik: "forge.copy")
             Spacer(minLength: normalize(8))
             Text(verbatim: String(format: AppLocale.t("sk.ors.tarif.copy", value: "Copy Scroll ×%d"), n))
                 .rdlYazi(.satirMetni).skTekSatir().monospacedDigit()
@@ -164,7 +164,7 @@ struct SKOrsTarif: View {
         return HStack {
             Text(verbatim: String(format: AppLocale.t("sk.ors.tarif.boost", value: "Boost Scroll ×%d"), n))
                 .rdlYazi(.satirMetni).skTekSatir().monospacedDigit().foregroundStyle(Color.rdlMetin)
-            SKBilgiDugmesi(kimlik: "forge.boost").frame(height: RDLOlcu.bilgiCapi)
+            SKBilgiDugmesi(kimlik: "forge.boost")
             Spacer(minLength: normalize(8))
             Toggle("", isOn: $boost)
                 .labelsHidden()
@@ -178,7 +178,7 @@ struct SKOrsTarif: View {
         HStack(alignment: .lastTextBaseline) {
             Text(verbatim: AppLocale.t("sk.ors.tarif.sans", value: "Chance of success"))
                 .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
-            SKBilgiDugmesi(kimlik: "forge.chance").frame(height: RDLOlcu.bilgiCapi)
+            SKBilgiDugmesi(kimlik: "forge.chance")
             Spacer(minLength: normalize(8))
             Text(verbatim: SKOrsOnizlemeHesabi.yuzde(o.sansBps, dil: AppLocale.paraDili))
                 .rdlYazi(.ekranDegeri).skTekSatir().monospacedDigit()

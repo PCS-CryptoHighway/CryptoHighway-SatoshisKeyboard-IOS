@@ -61,7 +61,6 @@ struct SKPaketKarti: View {
                 }
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "packs.currency")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
 
             paraSecici
@@ -74,7 +73,6 @@ struct SKPaketKarti: View {
                         .skTekSatir()
                         .foregroundStyle(Color.rdlSoluk)
                     SKBilgiDugmesi(kimlik: "packs.buyback")
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
             }
 
@@ -185,7 +183,6 @@ struct SKPaketKarti: View {
             }
             .buttonStyle(.plain)
             SKBilgiDugmesi(kimlik: "packs.gift")
-                .frame(height: RDLOlcu.bilgiCapi)
         }
     }
 

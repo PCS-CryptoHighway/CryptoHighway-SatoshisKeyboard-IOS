@@ -148,7 +148,6 @@ struct SKPaketlerKoku: View {
                     .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
                 SKBilgiDugmesi(kimlik: "packs.odds")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             Text(bakiyeMetni)
                 .rdlYazi(.satirMetni)
@@ -196,7 +195,6 @@ struct SKPaketlerKoku: View {
                     .foregroundStyle(Color.rdlSoluk)
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "packs.odds")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             if servis.acilislar.isEmpty {
                 emptyState

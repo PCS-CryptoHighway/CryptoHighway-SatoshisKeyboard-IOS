@@ -36,7 +36,6 @@ struct SKKotasyonSatiri<Ek: View>: View {
                 .skTekSatir()
             if let bilgi {
                 SKBilgiDugmesi(kimlik: bilgi)
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             Spacer(minLength: normalize(8))
             ek()

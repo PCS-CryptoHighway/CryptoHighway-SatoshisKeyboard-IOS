@@ -226,7 +226,7 @@ struct SKPiyasaSatiri: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
             if let bilgi {
-                SKBilgiDugmesi(kimlik: bilgi).frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: bilgi)
             }
             Spacer(minLength: normalizeWidth(8))
             Text(verbatim: deger)

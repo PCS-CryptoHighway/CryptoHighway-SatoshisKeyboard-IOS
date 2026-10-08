@@ -58,7 +58,6 @@ struct SKPaketSonucu: View {
                         .skTekSatir()
                         .foregroundStyle(Color.rdlSoluk)
                     SKBilgiDugmesi(kimlik: "inventory.serial")
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
             }
 
@@ -95,7 +94,6 @@ struct SKPaketSonucu: View {
                             Task { await geriSat(para) }
                         }
                         SKBilgiDugmesi(kimlik: "packs.buyback")
-                            .frame(height: RDLOlcu.bilgiCapi)
                     }
                 }
             }

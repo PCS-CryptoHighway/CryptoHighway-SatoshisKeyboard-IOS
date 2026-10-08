@@ -49,7 +49,6 @@ struct SKKlavyeYuvasi: View {
                 SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.klavye.baslik", value: "EQUIPPED KEYBOARD"))
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "terminal.heat")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             if let p = pozisyon {
                 SKTerminalBeslemeOkuyucu(sembol: p.marketId) { d, tik, _ in
@@ -84,7 +83,6 @@ struct SKKlavyeYuvasi: View {
                         .foregroundStyle(Color.rdlVurgu)
                         .skTekSatir()
                     SKBilgiDugmesi(kimlik: "terminal.leverage")
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
                 HStack(spacing: normalize(4)) {
                     Text(verbatim: AppLocale.t("sk.terminal.klavye.batarya",
@@ -94,7 +92,6 @@ struct SKKlavyeYuvasi: View {
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
                     SKBilgiDugmesi(kimlik: "terminal.battery")
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
                 Spacer(minLength: 0)
             }

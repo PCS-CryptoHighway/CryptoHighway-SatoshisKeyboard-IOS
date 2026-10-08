@@ -341,7 +341,7 @@ struct SKManipAlarmSeridi: View {
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
             }
             Spacer(minLength: 0)
-            SKBilgiDugmesi(kimlik: "manip.whale").frame(height: RDLOlcu.bilgiCapi)
+            SKBilgiDugmesi(kimlik: "manip.whale")
         }
     }
 }

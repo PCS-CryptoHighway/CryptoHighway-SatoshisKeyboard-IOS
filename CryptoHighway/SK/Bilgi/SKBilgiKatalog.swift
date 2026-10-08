@@ -34,6 +34,7 @@
 //
 
 import Foundation
+import OSLog
 
 // MARK: - Sayfa
 
@@ -106,17 +107,45 @@ enum SKBilgiKatalog {
 
     private static var onyuklemeBasladi = false
 
+    /// Yükleme SÜRESİ günlüğe yazılır (2026-10-08: TR karesinde ⓘ 10–25 sn
+    /// geç geldi; ölçülmeden onarılamazdı). Dört sayı: görevin başlamayı
+    /// BEKLEDİĞİ süre (zamanlayıcı açlığı), EN, TR ayna, TR kabuk çözümü.
+    /// Okuma: `log stream --predicate 'subsystem == "sk.bilgi"'`.
+    private static let gunluk = Logger(subsystem: "sk.bilgi", category: "katalog")
+
+    private static func ms(_ d: Duration) -> Int {
+        Int(d.components.seconds) * 1000 + Int(d.components.attoseconds / 1_000_000_000_000_000)
+    }
+
     /// Kataloğu ARKA PLANDA çöz; bitince `Durum.ortak.hazir` yayınlanır.
     /// Süreç başına bir kez; ikinci çağrı boş döner.
+    ///
+    /// ⚠ ÖNCELİK `.userInitiated`, `.utility` DEĞİL (2026-10-08). Katalog
+    ///   ilk SK karesinin ⓘ'lerini besler: oyuncunun baktığı şeydir, bir
+    ///   temizlik işi değil. `.utility` yüklü makinede (sim turu, yük ~90)
+    ///   saniyelerce sıra beklemişti; 271 sayfanın çözümü ölçüldü 0,18–1,0 sn.
+    ///   Çağıran iki yer: `SKKabukSecimi.init` (kabuk SK ise, kök kurulmadan
+    ///   önce) ve `SKKokKabuk.onAppear` (kabuk Classic'ten SK'ye dönünce).
+    ///   Ana iş parçacığı yine bloklanmaz (DENETIM-M1B #49 korunur).
     @MainActor
     static func onyukle() {
         guard !onyuklemeBasladi else { return }
         onyuklemeBasladi = true
-        Task.detached(priority: .utility) {
-            _ = tani
-            _ = trAyna
-            _ = trKabuk
-            await MainActor.run { Durum.ortak.hazir = true }
+        let istek = ContinuousClock.now
+        gunluk.notice("önyükleme istendi · dil \(AppLocale.code, privacy: .public)")
+        Task.detached(priority: .userInitiated) {
+            let basla = ContinuousClock.now
+            let t = tani
+            let enBitti = ContinuousClock.now
+            let ayna = trAyna
+            let aynaBitti = ContinuousClock.now
+            let kabuk = trKabuk
+            let kabukBitti = ContinuousClock.now
+            gunluk.notice("katalog çözüldü · bekleme \(ms(basla - istek)) ms · EN \(t.sayfa.count) sayfa \(ms(enBitti - basla)) ms · TR ayna \(ayna.count) \(ms(aynaBitti - enBitti)) ms · TR kabuk \(kabuk.count) \(ms(kabukBitti - aynaBitti)) ms · toplam \(ms(kabukBitti - istek)) ms")
+            await MainActor.run {
+                Durum.ortak.hazir = true
+                gunluk.notice("hazır yayınlandı · istekten \(ms(ContinuousClock.now - istek)) ms")
+            }
         }
     }
 

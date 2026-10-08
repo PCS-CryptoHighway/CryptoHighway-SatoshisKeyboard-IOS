@@ -82,7 +82,6 @@ struct SKUyanisStrikeTeklifi: View {
                         .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)
                     SKBilgiDugmesi(kimlik: "strike.offer")
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
             }
         }
