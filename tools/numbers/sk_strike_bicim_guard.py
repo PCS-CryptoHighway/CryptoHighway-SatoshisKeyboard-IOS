@@ -43,8 +43,9 @@ SAHNE = KAYNAK / "SK/Uyanis/SKUyanisStrikeSahnesi.swift"
 PROBE = Path(__file__).resolve().parent / "sk_strike_bicim_probe.swift"
 # KARAR 52 · I1 (2026-10-03): `dolar`/`isaretliDolar` tek biçimleyiciye devreder;
 # tablo onu da derler (SymbolFormatting `buyukHarf(.kod)` için BuyukHarf).
-SANAL_DOLAR = [KAYNAK / "SK/Cekirdek/SKSanalDolar.swift", KAYNAK / "Extensions&Enums/SymbolFormatting.swift",
-               KAYNAK / "Utils/BuyukHarf.swift"]
+# K6 · I-K6-1: dilli yüzde/kaldıraç/bps ve `SKUyanisFiyat.metin(_:dil:)` `SKSayi`ye devreder.
+SANAL_DOLAR = [KAYNAK / "SK/Cekirdek/SKSanalDolar.swift", KAYNAK / "SK/Cekirdek/SKSayi.swift",
+               KAYNAK / "Extensions&Enums/SymbolFormatting.swift", KAYNAK / "Utils/BuyukHarf.swift"]
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 

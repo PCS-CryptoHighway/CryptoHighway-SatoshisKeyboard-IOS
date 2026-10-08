@@ -17,8 +17,10 @@
 //  `binlikGrupla` (`Extensions&Enums/SymbolFormatting.swift`, yalnız
 //  Foundation) dışında bağımlılık yok; `tools/sk-cekirdek` harness'ı ve
 //  `sanal_dolar_vektor_guard` ikisini birlikte derler. `metin/isaretli/kisa`
-//  tam sayı (cent) ile çalışır. `fiyat` ve `piyasa` PİYASA FİYATIDIR
-//  (`en_US_POSIX`, `halfUp`) — KARAR 52 (i) ikinci dilime kadar dilsiz kalır.
+//  tam sayı (cent) ile çalışır. `fiyat(_:dil:)` ve `yuzde(_:dil:)` PİYASA
+//  FİYATI ve YÜZDEDİR: tek biçimleyici `SKSayi`ye devreder (K6 · I-K6-1,
+//  KARAR 52 i). Dilsiz `fiyat(_:)`/`yuzde(_:)` geçişte deprecated, eski
+//  çıktıyla kalır; çağrı yerleri I-K6-2…9'da dilliye geçer, I-K6-son siler.
 //
 
 import Foundation
@@ -83,9 +85,17 @@ public enum SKSanalDolar {
         return g.hasPrefix("-") ? "-$" + g.dropFirst() : "$" + g
     }
 
-    /// Yüzde: `+0.30%` · `-1.20%` · sıfıra yuvarlanan `0.00%` İŞARETSİZ
-    /// (Server `sayi.rules.ts › yuzdeMetni`, KARAR 52 (i); TF 2009 K3: eskiden
-    /// -0,001 → `-0.00%`, 0 → `+0.00%`). TR `%` önde yazımı KARAR 52 I2 kalanı.
+    /// Yüzde: EN `+0.30%` · `-1.20%` · `0.00%` · TR `+%0,30` · `-%1,20` ·
+    /// `%0,00` — sıfıra yuvarlanan İŞARETSİZ (Server `sayi.rules.ts ›
+    /// yuzdeMetni`, KARAR 52 i). Tek biçimleyici `SKSayi.yuzde` (K6 · I-K6-1).
+    public static func yuzde(_ pct: Double, dil: SKParaDili) -> String {
+        SKSayi.yuzde(pct, dil: dil)
+    }
+
+    /// Dilsiz eski yüzde (en-US, `%` sonda) — geçiş sarmalayıcısı, çıktısı
+    /// değişmedi. TF 2009 K3: -0,001 → `0.00%` (işaretsiz).
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     public static func yuzde(_ pct: Double) -> String {
         guard pct.isFinite else { return "—" }
         let govde = String(format: "%.2f", abs(pct))
@@ -107,12 +117,10 @@ public enum SKSanalDolar {
         return usd < 0 ? -1 : 1
     }
 
-    /// `yuzde`nin bastığı değerin yönü: iki haneye yuvarlanmış yüzdenin işareti.
+    /// `yuzde`nin bastığı değerin yönü: iki haneye yuvarlanmış yüzdenin işareti
+    /// (yuvarlama `SKSayi` kesin değer kuralı; renk metinle aynı değerden).
     public static func yuzdeYonu(_ pct: Double) -> Int {
-        guard pct.isFinite else { return 0 }
-        let govde = String(format: "%.2f", abs(pct))
-        guard govde.contains(where: { "123456789".contains($0) }) else { return 0 }
-        return pct < 0 ? -1 : 1
+        SKSayi.yuzdeYonu(pct)
     }
 
     // ═══ PnL ÇİFTİ (TF 2009 K3 kalıntısı, dil-rol dilimi) ════════════════════
@@ -164,8 +172,16 @@ extension SKSanalDolar {
         return 8
     }
 
-    /// Fiyat: `$81,108.11` · `$101.190` · `$0.23257` (prototip `fmtPrice`; JUP gibi
-    /// ucuz piyasada iki ondalık sıfır gösterirdi). Sonlu değilse `—`.
+    /// Fiyat: EN `$81,108.11` · `$101.190` · `$0.23257` · TR `$81.108,11` ·
+    /// `$101,190` (prototip `fmtPrice`; hane `fiyatBasamagi`). Eksi `$`dan önce,
+    /// ASCII. Tek biçimleyici `SKSayi.fiyat` (K6 · I-K6-1). Sonlu değilse `—`.
+    public static func fiyat(_ fiyat: Double, dil: SKParaDili) -> String {
+        SKSayi.fiyat(fiyat, dil: dil)
+    }
+
+    /// Dilsiz eski fiyat (en-US) — geçiş sarmalayıcısı, çıktısı değişmedi.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     public static func fiyat(_ fiyat: Double) -> String {
         guard fiyat.isFinite else { return "—" }
         let f = NumberFormatter()

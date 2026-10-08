@@ -63,6 +63,21 @@ struct StrikeBicimProbe {
         esit(SKStrikeBicim.kaldirac(5), "5.0x", "kaldıraç 5 → 5.0x")
         esit(SKStrikeBicim.bps(10), "0.1%", "10 bps → 0.1%")
         esit(SKStrikeBicim.bps(100), "1%", "100 bps → 1%")
+        // ── K6 · I-K6-1: dilli imzalar `SKSayi` (ASCII eksi, TR `%` önde, KARAR 62) ──
+        esit(SKStrikeBicim.yuzde(-0.004, dil: .en), "0.00%", "dilli yüzde −0,004 → 0.00% (işaretsiz)")
+        esit(SKStrikeBicim.yuzde(-0.005, dil: .en), "-0.01%", "dilli yüzde −0,005 → -0.01% (ASCII eksi)")
+        esit(SKStrikeBicim.yuzde(-1.1, dil: .tr), "-%1,10", "dilli yüzde TR −1,1 → -%1,10")
+        esit(SKStrikeBicim.yuzde(1.1, dil: .tr), "+%1,10", "dilli yüzde TR 1,1 → +%1,10")
+        esit(SKStrikeBicim.yuzde(0.0004, dil: .tr, basamak: 3), "%0,000", "dilli yüzde TR 3 basamak 0,0004 → %0,000")
+        esit(SKStrikeBicim.kaldirac(5, dil: .tr), "5,0x", "dilli kaldıraç TR 5 → 5,0x")
+        esit(SKStrikeBicim.kaldirac(5, dil: .en), "5.0x", "dilli kaldıraç EN 5 → 5.0x")
+        esit(SKStrikeBicim.bps(10, dil: .tr), "%0,1", "dilli bps TR 10 → %0,1")
+        esit(SKStrikeBicim.bps(100, dil: .en), "1%", "dilli bps EN 100 → 1%")
+        esit(SKUyanisFiyat.metin(84409.83, dil: .tr), "$84.409,83", "uyanış fiyatı TR → $84.409,83")
+        esit(SKUyanisFiyat.metin(-5, dil: .en), "-$5.000", "uyanış fiyatı −5 → -$5.000 (eksi $'dan önce, fiyatBasamagi)")
+        esit(SKUyanisFiyat.metin(nil, dil: .tr), "—", "uyanış fiyatı yok → —")
+        iddia(!(SKStrikeBicim.yuzde(-1.1, dil: .en) + SKStrikeBicim.yuzde(-1.1, dil: .tr)).contains(eksi),
+              "dilli yüzde U+2212 taşımaz")
 
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         // `exit(1)`: tamponlanan ✕ satırları koşucuya ulaşsın (fatalError tamponu düşürüyordu).

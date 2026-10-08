@@ -394,7 +394,8 @@ fi
 # 2026-10-03 · sk-tf2009-birlesim (K1–K3 + açılış Ö1): 397 + acilis_perf_guard = 398.
 # 2026-10-06 · sk-dil-rol (TF 2009 K5…K12): 398 + dil_rol_guard (eski EN literal yok · girdi ayracı tek kapı · seri tek biçim · görünen ad · oran dürüst) = 399.
 # 2026-10-06 · sk-dil-rol (canlı dil, Reader 10-06): 399 + canli_dil_mutlak_guard (simulated/simüle/stale/bayat/replayed/demo/SIM oyuncu metninde 0; istisna yalnız hukuki metin) = 400.
-NOBET_TABANI=400
+# 2026-10-08 · sk-k6-cekirdek (K6 · I-K6-1): 400 + sk_sayi_vektor_guard (N1 sayı/fiyat/yüzde/dize/eksen + N2 kaldıraç/çarpan: Server sayi-vektorleri v3 ayna + kesin değer süpürmesi) + sk_sayi_bicim_guard (N3 en_US_POSIX/%f · N4 U+2212 · N5 TR dize %f/N.Nx mandalı, yalnız azalır) = 402.
+NOBET_TABANI=402
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

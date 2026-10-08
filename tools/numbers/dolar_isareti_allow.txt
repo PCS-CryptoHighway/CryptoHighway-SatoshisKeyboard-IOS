@@ -22,3 +22,4 @@ SK/Cekirdek/SKAjan.swift|SK·AI ayrıştırıcısı (I-d): oyuncunun YAZDIĞI "$
 SK/Bilesen/SKPiyasaBicim.swift#static func dolarFiyat(_ p: Double) -> String { "$" + fiyat(p) }|M3 token fiyatı (sanal $, plan §0.3 VIRTUAL $ dili): basamak fiyata göre 3–8; `SKUyanisFiyat` iki basamakta kalır, 0.00003 sığmaz. P1X değil.
 SK/Bilesen/SKPiyasaBicim.swift#static func ticker(_ t: String) -> String { "$" + t }|prototipin `$AMOWL` ticker öneki — para değil, AD; tek yer, ekranlar buradan okur
 Model/TradeHistoryData.swift#P1XSymbol.isSoftCurrency(ham) ? "$" : ham|takas geçmişinde kotanın ADI (`HistoryPara.ad`): Server yumuşak para kodunu "P1X" gönderir, oyuncu sanal $ adını görür (C8 · h.34); sayıyı `SKCoinPara` ÷100 basar, P1X ile aynı dizede yazılmaz. dalga-7
+SK/Cekirdek/SKSayi.swift|oyuncu sayısının TEK biçimleyicisi (K6 · I-K6-1, KARAR 52 i): piyasa fiyatı `$` önde, eksi `$`dan önce (`-$5,000`) — `SKSanalDolar.fiyat`in gövdesi buraya taşındı; P1X adı asla, `$` sanal $ önekidir

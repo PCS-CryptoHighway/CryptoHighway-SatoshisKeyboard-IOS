@@ -44,18 +44,36 @@ enum SKArenaBicim {
         return f
     }()
 
-    /// `1,234` (prototip `fmtInt`).
+    /// Puan / tam sayı: EN `12,345` · TR `12.345` (KARAR 52 i). Tek biçimleyici `SKSayi`.
+    static func tam(_ n: Int, dil: SKParaDili) -> String { SKSayi.sayi(Double(n), hane: 0, dil: dil) }
+
+    /// Gold (KARAR 52 i: 0–2 hane, gruplu): EN `12,500` · `12.5` · TR `12.500` · `12,5`.
+    static func gold(_ g: Double, dil: SKParaDili) -> String { SKSayi.sayi(g, hane: 0...2, dil: dil) }
+
+    /// Yüzde PnL: EN `+1.23%` · TR `-%0,40`; bilinmiyorsa "—" (uydurulmaz).
+    static func yuzde(_ p: Double?, dil: SKParaDili) -> String {
+        guard let p else { return "—" }
+        return SKSayi.yuzde(p, dil: dil)
+    }
+
+    /// Dilsiz eski `1,234` (prototip `fmtInt`) — geçiş sarmalayıcısı.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     static func tam(_ n: Int) -> String { tamBicim.string(from: NSNumber(value: n)) ?? "\(n)" }
 
     /// ELO farkı: `+16` · `-16` · `0` (işaret `SKSanalDolar` gibi).
     static func fark(_ n: Int) -> String { n > 0 ? "+\(n)" : (n < 0 ? "-\(-n)" : "0") }
 
-    /// Gold: tamsa `10`, değilse `2.50`.
+    /// Dilsiz eski gold: tamsa `10`, değilse `2.50` — geçiş sarmalayıcısı.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     static func gold(_ g: Double) -> String {
         g == g.rounded() ? String(Int(g)) : String(format: "%.2f", g)
     }
 
-    /// Yüzde PnL: `+1.23%` · `−0.40%`; bilinmiyorsa "—" (uydurulmaz).
+    /// Dilsiz eski yüzde PnL (`+1.23%`) — geçiş sarmalayıcısı.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     static func yuzde(_ p: Double?) -> String {
         guard let p else { return "—" }
         return SKSanalDolar.yuzde(p)
