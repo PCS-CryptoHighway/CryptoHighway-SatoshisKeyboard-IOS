@@ -37,6 +37,17 @@ sıralama · "Leaderboard" TR'de 0. Kod adı ve anahtar değişmez.
   T5 İSTİSNA CANLI (T4) — her `ISTISNA_TAHTA` kimliği hâlâ var ve hâlâ
      "tahta" diyor; Server dilimi aynası gelince istisna kendiliğinden
      kırmızı verir ve silinir.
+  T6 PANO YALNIZ CANLI PANEL (birlesim-6 tur 15, KARAR 59 n) — EN'i
+     "board" diyen satırın TR'si "pano" diyorsa anahtar `ISTISNA_PANO`da
+     yazılıdır (sinyal panosu · görev panosu · Daily Challenge hedef panosu).
+     Leaderboard anlamındaki "board" pano DEĞİL, tablodur: çekmece BOARDS
+     TR "PANOLAR" iken T1 göremiyordu ("pano" T1'in yasağında değil, canlı
+     panel adı). T6 `sk.*` satırlarını DA sayar — rol ihlali Server'da da
+     düzelir (birlesim-7 `cekmece.json` TABLOLAR) ve ayna onu getirir;
+     `sk_i18n_ayna_guard` metnin Server'la eşini, T6 rolünü tutar. Kaynak:
+     canlı `en/tr.lproj` + `ContentPacks/*.{en,tr}.strings[.pending]` çifti.
+  T7 İSTİSNA CANLI (T6) — her `ISTISNA_PANO` kimliği hâlâ EN "board" +
+     TR "pano" diyor; ölü satır kırmızı.
   V  VAKUM — EN "board/leaderboard" satırı ≥ 40 · tablo ≥ 20 · T4 kaynak
      başına taban (ölçüm 2026-10-08: canlı 4591 · paket dize 637 · paket
      JSON 268 · Swift Tr 6): canlı ≥ 4000 · paket dize ≥ 500 · JSON ≥ 200 ·
@@ -46,7 +57,9 @@ sıralama · "Leaderboard" TR'de 0. Kod adı ve anahtar değişmez.
   · `sk.*` anahtarları Server'ın aynasıdır (`sk_i18n_ayna_guard`); evleri
     `Server/src/content/sk/i18n/tr/*.json` — orada düzelir (ör.
     `arcade.tahta` "ARCADE TAHTASI", `cip/cekmece.leaderboards`). Bu nöbet
-    onları SAYMAZ, ihlal listesine yazmaz; Server dilimine raporlanır.
+    onları T1–T5'te SAYMAZ, ihlal listesine yazmaz; Server dilimine
+    raporlanır. İstisna: T6 (rol) `sk.*`yi de sayar (ölçüm tur 15: 118 EN
+    board çifti, sk.* dahil) — düzeltme yine Server'da, ayna getirir.
   · ⓘ sayfaları (sk-bilgi aynası) da Server'ındır.
 
 MUTASYON: `tr_tablo_adi_mutasyon.py`.
@@ -79,6 +92,40 @@ ISTISNA_TAHTA: dict[str, str] = {
     # `daily.ch.subtitle` ve Anteroom ops ×6 istisnası kapandı; aynı rol pano.
 }
 TR_TAHTA = re.compile(r"[Tt]ahta|TAHTA")
+
+# T6 · kimlik → gerekçe. Kimlik: "<tablo>#<anahtar>" (canlı) · "ContentPacks/<tr dosyası>#<anahtar>".
+# Eklemek karardır: yalnız KARAR 59 n'in "canlı panel = pano" rolü.
+ISTISNA_PANO: dict[str, str] = {
+    "Localizable#sk.cip.signal.board": "59 n — SİNYAL PANOSU, canlı panel",
+    "Localizable#sk.cekmece.signal.board": "59 n — SİNYAL PANOSU, canlı panel",
+    "Localizable#daily.ch.subtitle": "59 n + tur 13b — Daily Challenge günün hedef + kese listesi = görev panosu",
+    "Localizable#quest.strip.empty.body": "59 n — günlük görev panosu",
+    "Localizable#quest.cer.voice.tempest": "59 n — görev panosu (tablo üstü yorum: dil-rol 2026-10-06)",
+    "Hunt#hunt.drill.empty": "59 n — görev panosu (The board of quests)",
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.empty.reason": "59 n + tur 13b — Anteroom ops panosu",
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.empty.cta": "59 n + tur 13b — Anteroom ops panosu",
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.line.FIRE_ONLY": "59 n + tur 13b — Anteroom ops panosu",
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.line.PRECISION": "59 n + tur 13b — Anteroom ops panosu",
+    "ContentPacks/av-defteri/TheHunt.tr.strings.pending#hunt.drill.empty": "59 n — görev panosu (The board of quests)",
+}
+TR_PANO = re.compile(r"[Pp]ano|PANO")
+
+
+def pano_ciftleri(t):
+    """T6 · (kimlik, EN, TR) — EN/TR çifti olan her satır, sk.* DAHİL."""
+    for tablo, d in sorted(t.items()):
+        en, tr = d.get("en", {}), d.get("tr", {})
+        for k in sorted(set(en) & set(tr)):
+            yield f"{tablo}#{k}", en[k], tr[k]
+    for p in sorted((KOK / "ContentPacks").rglob("*.tr.strings*")):
+        e = p.with_name(p.name.replace(".tr.strings", ".en.strings"))
+        if not e.exists():
+            continue
+        en = {m.group(1): m.group(2) for m in SATIR_T4.finditer(e.read_text(encoding="utf-8"))}
+        rel = p.relative_to(KOK).as_posix()
+        for m in SATIR_T4.finditer(p.read_text(encoding="utf-8")):
+            if m.group(1) in en:
+                yield f"{rel}#{m.group(1)}", en[m.group(1)], m.group(2)
 # Paket dosyalarında satır başı `/* kanal: X */ "k" = "v";` olabilir (ProofShelf).
 SATIR_T4 = re.compile(r'^\s*(?:/\*[^\n]*?\*/\s*)?"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 SWIFT_TR = re.compile(r'\b\w+Tr:\s*"((?:[^"\\]|\\.)*)"')
@@ -169,10 +216,24 @@ def main() -> int:
     for kimlik, neden in ISTISNA_TAHTA.items():
         if kimlik not in gorulen:
             kirmizi.append(f"T5 · istisna kapandı ya da kimlik yok: {kimlik} ({neden}) — ISTISNA_TAHTA'dan sil")
+    pano_aday, pano_gorulen = 0, set()
+    for kimlik, v, w in pano_ciftleri(t):
+        if not EN_BOARD.search(v):
+            continue
+        pano_aday += 1
+        if not TR_PANO.search(w):
+            continue
+        if kimlik in ISTISNA_PANO:
+            pano_gorulen.add(kimlik)
+            continue
+        kirmizi.append(f"T6 · {kimlik} = \"{w[:70]}\"  ← pano (EN \"{v[:40]}\"; leaderboard → tablo, pano yalnız canlı panel)")
+    for kimlik, neden in ISTISNA_PANO.items():
+        if kimlik not in pano_gorulen:
+            kirmizi.append(f"T7 · ölü pano istisnası {kimlik} ({neden}) — ISTISNA_PANO'dan sil")
     taban = {"canlı": 4000, "paket dize": 500, "paket JSON": 200, "Swift": 3}
     kor = [f"{k} {kaynak[k]} (≥ {v})" for k, v in taban.items() if kaynak[k] < v]
-    if aday < 40 or len(t) < 20 or kor:
-        print(f"🔴 VAKUM: EN board satırı {aday} (≥ 40) · tablo {len(t)} (≥ 20) · "
+    if aday < 40 or len(t) < 20 or kor or pano_aday < 100:
+        print(f"🔴 VAKUM: EN board satırı {aday} (≥ 40) · T6 {pano_aday} (≥ 100) · tablo {len(t)} (≥ 20) · "
               f"T4 {' · '.join(kor) or 'tam'} — dedektör kör")
         return 1
     if kirmizi:
@@ -182,7 +243,8 @@ def main() -> int:
         return 1
     print(f"✅ TR TABLO ADI TEK SÖZ — {aday} EN board satırı · tahta/kurul/Leaderboard 0 · "
           f"{len(ISTISNA)} KARAR'lı istisna (oyun alanı) · T4 {taranan} TR metni, tahta yalnız "
-          f"{len(ISTISNA_TAHTA)} yazılı istisnada")
+          f"{len(ISTISNA_TAHTA)} yazılı istisnada · T6 {pano_aday} EN board satırı (sk.* dahil), pano yalnız "
+          f"{len(ISTISNA_PANO)} canlı panel istisnasında")
     return 0
 
 
