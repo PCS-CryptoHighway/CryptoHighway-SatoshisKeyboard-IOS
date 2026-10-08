@@ -174,6 +174,16 @@ struct SKUstBar: View {
     }
 
     var body: some View {
+        // ═══ ANATOMİ = M0 `chrome.js` topbar (sk-ustbar-sigma, 2026-10-08) ═══
+        // M0: `px-2.5` (10) · `gap-2` (8) · ≡ · avatar 24 · şerit `gap-1` (4) ·
+        // ikon tuşları `h-4 w-4 px-1` (16 + 4 + 4 = 24). Eski hâl dört ikon
+        // tuşunu 44 pt'lik HEDEF kutusuyla SATIRA koyuyordu: 4 × 44 = 176 pt
+        // yer, M0'da aynı dört tuş 13 + 24 + 24 + 24 = 85 pt. Şerit 402 pt'te
+        // 213 pt'e düşüyor, H2O gelince seri çipinin sayısı sağ solmanın
+        // altında kalıyordu (kare `karne/ustbar-h2o-entegre/01-…-tr.png`).
+        // Şimdi hedef 44 kalır (HIG, `hedef_alani_guard`), AYAK İZİ M0'ınki
+        // (`skAyakIzi`): dokunma alanı komşu boşluğa taşar, çizim taşmaz.
+        // Şerit 393 tabanında 248 pt; ölçüm `ustbar_sigma_guard` (S3 bütçe).
         HStack(spacing: 0) {
             Button {
                 hapticFeedback()
@@ -190,8 +200,11 @@ struct SKUstBar: View {
                     //   hiçbir pikseli oynatmaz ama ıskalanan dokunuşu bitirir.
                     .frame(width: normalize(44), height: normalize(44))
                     .contentShape(Rectangle())
+                    .skAyakIzi(20)   // M0 ≡: glif + px-0.5
             }
             .accessibilityLabel(AppLocale.t("sk.bar.menu", value: "Menu"))
+
+            Spacer().frame(width: normalizeWidth(8))
 
             Button {
                 hapticFeedback()
@@ -200,66 +213,94 @@ struct SKUstBar: View {
                 Avatar(imageName: depo.ozet.avatarUrl, frame: normalize(24))
                     .frame(width: normalize(44), height: normalize(44))
                     .contentShape(Rectangle())
+                    .skAyakIzi(24)   // M0 avatar h-6 w-6
             }
             .buttonStyle(.plain)
             .accessibilityLabel(AppLocale.t("sk.bar.me", value: "Me"))
 
+            // Canlılık noktası M0'da YOK (A8'de `HeaderView`den taşındı, eksiltme
+            // yok); M0'ın avatar→şerit 8'lik boşluğunun İÇİNDE durur: 4 · nokta · 4.
+            Spacer().frame(width: normalizeWidth(4))
+
             canlilikNoktasi
 
-            Spacer(minLength: normalizeWidth(8))
+            Spacer(minLength: normalizeWidth(4))
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: normalizeWidth(4)) {
-                    rehberCipi
-                    // Para çipleri TEK bileşenden (`SKParaCipi`, G8 "8 biçim → 1").
-                    // `para` zaten "$…" biçiminde gelir (`SKSanalDolar.metin`).
-                    cuzdanCipi(SKParaCipi(deger: depo.ozet.para, birim: .yok, renk: .rdlVurgu))
-                    cuzdanCipi(SKParaCipi(deger: depo.ozet.gold, birim: .gold, renk: .rdlMetin))
-                    cuzdanCipi(SKParaCipi(deger: depo.ozet.h2o, birim: .h2o, renk: .rdlVeri))
-                    seriDugmesi
-                    // Sohbet ve zil ŞERİTTE DEĞİL: eylem tuşları sağda sabit durur
-                    // (aşağıda); şeritte yalnız veri çipleri kayar (orkestra 12:
-                    // baştan çapalı şeritte zil sağ solmanın altında kalıyordu).
-                    // Tur tekrar düğmesi BURADA DEĞİL: `HeaderView`den önce
-                    // buraya taşınmıştı, 30 pt'lik ⓘ 402 pt'te GUIDE çipini
-                    // silinmenin altına itti (tek satır sözleşmesi). Orkestra
-                    // 2026-09-26: çekmeceye (`SKCekmece` "REPLAY TOUR" satırı) —
-                    // plan §0.3 "rayda olmayan her şey çekmecede". Eksiltme yok.
+            // ŞERİT ÖNCE SIĞMAYI DENER, SONRA KAYAR (`SKSigmaMerdiveni`):
+            // tek satır sözleşmesi (0,76'ya kadar TEK oranla ölçek) bir
+            // `ScrollView`in içinde hiç çalışmıyordu — kayan kabın öneri
+            // genişliği sonsuzdur. Merdiven önce 1,0 · 0,92 · 0,84 · 0,76'da
+            // ölçer; taban da sığmazsa M0'ın kendi davranışı: kayan şerit.
+            // `.layoutPriority(1)`: `Spacer` kardeşiyle kalan genişlik
+            // BÖLÜNMESİN, merdiven tam genişliğe göre ölçsün.
+            SKSigmaMerdiveni {
+                veriSeridi
+            } tasarsa: {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    veriSeridi
                 }
-                .padding(.vertical, normalize(4))
-            }
-            // ŞERİT TAŞAR VE KAYAR — taslak da öyle (`overflow-x-auto`), ve
-            // taslağın kaydırma kabı BAŞTAN başlar (scrollLeft 0): REHBER hep
-            // görünür, taşan uç sağda. Eski çapa `.trailing`di ve bakiye gelince
-            // REHBER soldan kırpılıyordu (orkestra denetimi 12, ölçüldü:
-            // "EHBER"); şimdi çapa baştan, silinme SAĞDA "devamı var" der.
-            // Ölçüldü: 402pt genişlikte şerit dolu bakiyelerle ~80pt taşıyor —
-            // tuş kutuları 44pt (hedef alanı) olduğu için sıkıştırılamaz.
-            .defaultScrollAnchor(.leading)
-            .mask(
-                LinearGradient(
-                    stops: [.init(color: .black, location: 0),
-                            .init(color: .black, location: 0.92),
-                            .init(color: .clear, location: 1)],
-                    startPoint: .leading, endPoint: .trailing
+                // ŞERİT TAŞAR VE KAYAR — taslak da öyle (`overflow-x-auto`), ve
+                // taslağın kaydırma kabı BAŞTAN başlar (scrollLeft 0): REHBER hep
+                // görünür, taşan uç sağda. Eski çapa `.trailing`di ve bakiye gelince
+                // REHBER soldan kırpılıyordu (orkestra denetimi 12, ölçüldü:
+                // "EHBER"); şimdi çapa baştan, silinme SAĞDA "devamı var" der.
+                // Bu dal yalnız sözleşme tabanında da sığmayan şerit için (ör. 7
+                // haneli $ + 3 haneli seri, `ustbar_sigma_guard` S3 ölçer).
+                .defaultScrollAnchor(.leading)
+                .mask(
+                    LinearGradient(
+                        stops: [.init(color: .black, location: 0),
+                                .init(color: .black, location: 0.92),
+                                .init(color: .clear, location: 1)],
+                        startPoint: .leading, endPoint: .trailing
+                    )
                 )
-            )
+            }
+            .layoutPriority(1)
 
             // Eylem tuşları sabit: sohbet (Ranked terminalinde susar) + zil.
-            if sohbetVarMi { simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
-                                          eylem: { router.pushWorldChat() }) }
+            // M0'da ikisi de şeridin içinde (`gap-1`); burada şeritin DIŞINDA
+            // sabit (orkestra 12: baştan çapalı şeritte zil sağ solmanın
+            // altında kalıyordu). Aralık M0'ınki: 4.
+            if sohbetVarMi {
+                Spacer().frame(width: normalizeWidth(4))
+                simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
+                             eylem: { router.pushWorldChat() })
+            }
+            Spacer().frame(width: normalizeWidth(4))
             zilDugmesi
         }
+        // Dış pay = RAY SATIRININ 12'si (M0 `px-2.5` = 10 ritim alfabesinde
+        // yok, `kap_dili_guard` K4; 12 T5 ızgarasında ve ray ile hizalı — eski
+        // not "iki satır 2pt farkla hizalı" diyordu, şimdi 0). Eski hâlde pay
+        // YOKTU çünkü 44'lük kutular glifi zaten 14 pt içeride tutuyordu.
+        .padding(.leading, normalizeWidth(12))
+        .padding(.trailing, normalizeWidth(12))
         .frame(height: normalize(48))
-        // 🔴 KENAR PAYI YOK, VE SEBEBİ ÖLÇÜLDÜ. Her uç düğme 44pt'lik bir
-        //   hedef taşıyor; 16pt'lik glif o çerçevenin ortasında, yani zaten
-        //   14pt içeride duruyor. Üstüne bir de 12pt kenar payı koymak payı
-        //   İKİ KEZ ödemek olurdu — ilk karede şeridi taşırdı ve GUIDE çipi
-        //   kırpıldı. Ray satırının 12pt'si duruyor; iki satır 2pt farkla
-        //   hizalı (ölçüldü, 402pt karede).
         // Köprü BURADA DEĞİL (#47): `SKKokKabuk.body` tek yerde takar.
     }
 
+    /// Veri şeridi — merdivenin her basamağında ve kayan dalda AYNI içerik.
+    private var veriSeridi: some View {
+        HStack(spacing: normalizeWidth(4)) {
+            rehberCipi
+            // Para çipleri TEK bileşenden (`SKParaCipi`, G8 "8 biçim → 1").
+            // `para` zaten "$…" biçiminde gelir (`SKSanalDolar.metin`).
+            cuzdanCipi(SKParaCipi(deger: depo.ozet.para, birim: .yok, renk: .rdlVurgu))
+            cuzdanCipi(SKParaCipi(deger: depo.ozet.gold, birim: .gold, renk: .rdlMetin))
+            cuzdanCipi(SKParaCipi(deger: depo.ozet.h2o, birim: .h2o, renk: .rdlVeri))
+            seriDugmesi
+            // Sohbet ve zil ŞERİTTE DEĞİL: eylem tuşları sağda sabit durur
+            // (yukarıda); şeritte yalnız veri çipleri kayar (orkestra 12:
+            // baştan çapalı şeritte zil sağ solmanın altında kalıyordu).
+            // Tur tekrar düğmesi BURADA DEĞİL: `HeaderView`den önce
+            // buraya taşınmıştı, 30 pt'lik ⓘ 402 pt'te GUIDE çipini
+            // silinmenin altına itti (tek satır sözleşmesi). Orkestra
+            // 2026-09-26: çekmeceye (`SKCekmece` "REPLAY TOUR" satırı) —
+            // plan §0.3 "rayda olmayan her şey çekmecede". Eksiltme yok.
+        }
+        .padding(.vertical, normalize(4))
+    }
     // ── Parçalar ─────────────────────────────────────────────────────────
 
     /// Canlılık noktası — `HeaderView.zincirSatiri(nokta: true)` dalının
@@ -361,6 +402,7 @@ struct SKUstBar: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .frame(width: normalize(44), height: normalize(44))
                 .contentShape(Rectangle())
+                .skAyakIzi(24)   // M0 zil: h-4 w-4 px-1
                 .overlay(alignment: .topTrailing) {
                     if depo.ozet.okunmamis > 0 {
                         Text("\(min(depo.ozet.okunmamis, 99))")
@@ -392,6 +434,7 @@ struct SKUstBar: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .frame(width: normalize(44), height: normalize(44))
                 .contentShape(Rectangle())
+                .skAyakIzi(24)   // M0 sohbet: h-4 w-4 px-1
         }
         .buttonStyle(.plain)
         .fixedSize()
@@ -405,7 +448,15 @@ struct SKUstBar: View {
 struct SKBakiyeSeridi: View {
     let ozet: SKUstBarOzeti
 
+    /// Aynı rol, aynı merdiven (sk-ustbar-sigma): çekmece 300 pt, şerit
+    /// avatar + paydan sonra ~228 pt — `$10.038,00 · 40.000 gold · 385,56 H2O`
+    /// 12 pt'te sığmaz ve `skTekSatir` her `Text`i AYRI oranda küçültürdü.
+    /// Tabanda da sığmazsa aynı satır sözleşmenin kendi davranışıyla kalır.
     var body: some View {
+        SKSigmaMerdiveni { satir } tasarsa: { satir }
+    }
+
+    private var satir: some View {
         HStack(spacing: normalizeWidth(4)) {
             SKParaCipi(deger: ozet.para, birim: .yok)
             Text(verbatim: "·")
@@ -417,5 +468,19 @@ struct SKBakiyeSeridi: View {
             }
         }
         .rdlYazi(.satirMetni)
+    }
+}
+
+// MARK: - Ayak izi (44 pt hedef, M0 kutusu)
+
+extension View {
+    /// 44 pt'lik dokunma hedefini KORUR, satırda M0'ın ikon kutusu kadar yer
+    /// tutar (sk-ustbar-sigma, 2026-10-08). Negatif yatay pay: yerleşim
+    /// `genislik` pt önerir, görünüm ve `contentShape` 44'te kalır — dokunma
+    /// alanı komşu BOŞLUĞA taşar (çizim taşmaz; komşu tuşla örtüşen dilimde
+    /// `HStack`in sonraki çocuğu üsttedir). `hedef_alani_guard` için zincirde
+    /// `.frame(44, 44)` durur; `ustbar_sigma_guard` S1 dört tuşta bunu arar.
+    func skAyakIzi(_ genislik: CGFloat) -> some View {
+        padding(.horizontal, -normalize((44 - genislik) / 2))
     }
 }
