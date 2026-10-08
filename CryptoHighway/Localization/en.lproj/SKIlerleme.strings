@@ -17,6 +17,8 @@
 "ilerleme.adimlar.ilerleme" = "%d OF %d DONE";
 "ilerleme.adimlar.dene" = "TRY 5 MIN";
 "ilerleme.adimlar.bitti" = "All done. Your quests keep going from here.";
+"ilerleme.adimlar.bitti.sebep" = "Every step on the path is done; the daily quests and the streak carry on.";
+"ilerleme.adimlar.bitti.kapi" = "DAILY QUESTS";
 
 /* Günlük gold (Server GET /sk/streak · POST /sk/streak/claim) */
 "ilerleme.gold.baslik" = "DAILY GOLD";

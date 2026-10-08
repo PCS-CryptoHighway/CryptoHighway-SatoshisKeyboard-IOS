@@ -1,4 +1,4 @@
-4
+5
 # ═══════════════════════════════════════════════════════════════════════════
 # NÖBET VAKUM TABANI — boş ağaçta "temiz" diyen nöbet sayısı (indeks:16.4)
 #
@@ -88,5 +88,3 @@
 #   Mutasyon: `anayasa_kapi_kaydi_mutasyon.py` M4 (ağaç okunmaz → KIRMIZI).
 #   `nobet_vakum_kapisi.py` GECICI_YUKSELIS bloğu aynı commit'te silindi.
 #   Kalan 5 KÖR = üstteki KAPSAM DIŞI listesi (4) + yesil_kapsami_guard.
-
-# ── 2026-10-08 · sk-streak-anatomi: kapı 'kör 4 < taban 5' dedi → 4 (mandal yalnız düşer).

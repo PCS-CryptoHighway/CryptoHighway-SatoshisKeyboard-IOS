@@ -217,12 +217,39 @@ struct SKStreakKoku: View {
         }
     }
 
-    /// Rehber bitti — tek boş-durum reçetesi (B: sembole devir).
+    /// Rehber bitti — tek boş-durum reçetesi (B: sembole devir) ve altın
+    /// standart: glif · başlık + sebep · kapı (DAILY QUESTS çıpası).
     private var adimlarEmptyState: some View {
-        Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti"))
-            .rdlYazi(.satirMetni)
-            .foregroundStyle(Color.rdlSoluk)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                Image(systemName: "checkmark.circle")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(Color.rdlVeri)
+                Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti"))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlMetin)
+            }
+            Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti.sebep"))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                hapticFeedback()
+                SKYol.dailyQuests.yurut(router)
+            } label: {
+                HStack(spacing: normalizeWidth(4)) {
+                    Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti.kapi"))
+                        .rdlYazi(.rozet)
+                        .skTekSatir()
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(Color.rdlVurgu)
+                .frame(minHeight: normalize(44))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private func adimSatiri(_ adim: SKYolAdimiDTO) -> some View {
@@ -331,7 +358,8 @@ struct SKStreakKoku: View {
                 .padding(.vertical, normalizeHeight(6))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(6))
-                        .fill(dolu ? Color.rdlGirdi : Color.clear)
+                        .fill(Color.rdlGirdi)
+                        .opacity(dolu ? 1 : 0)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(6))

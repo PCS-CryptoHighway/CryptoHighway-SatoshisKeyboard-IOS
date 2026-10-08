@@ -17,6 +17,8 @@
 "ilerleme.adimlar.ilerleme" = "%d / %d BİTTİ";
 "ilerleme.adimlar.dene" = "5 DK DENE";
 "ilerleme.adimlar.bitti" = "Hepsi bitti. Görevlerin buradan sürer.";
+"ilerleme.adimlar.bitti.sebep" = "Yoldaki her adım bitti; günlük görevler ve Streak sürer.";
+"ilerleme.adimlar.bitti.kapi" = "GÜNLÜK GÖREVLER";
 
 /* Günlük gold */
 "ilerleme.gold.baslik" = "GÜNLÜK GOLD";

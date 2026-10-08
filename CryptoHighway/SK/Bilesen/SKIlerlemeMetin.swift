@@ -30,6 +30,8 @@ enum SKIlerlemeMetin {
         "ilerleme.adimlar.ilerleme": "%d OF %d DONE",
         "ilerleme.adimlar.dene": "TRY 5 MIN",
         "ilerleme.adimlar.bitti": "All done. Your quests keep going from here.",
+        "ilerleme.adimlar.bitti.sebep": "Every step on the path is done; the daily quests and the streak carry on.",
+        "ilerleme.adimlar.bitti.kapi": "DAILY QUESTS",
         "ilerleme.gold.baslik": "DAILY GOLD",
         "ilerleme.gold.gun": "DAY %d",
         "ilerleme.gold.al": "CLAIM %d GOLD",
