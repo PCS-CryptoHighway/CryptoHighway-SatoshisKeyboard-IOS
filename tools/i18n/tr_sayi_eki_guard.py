@@ -31,6 +31,18 @@ argümana göre yeniden kurulur.
      Tanınmayan ek yardımcıda dokunulmadan kalır → burada 🔴 (sessiz yanlış yok).
   S4 ARAYÜZSÜZ — `TurkceSayiEki.swift` SwiftUI/UIKit import etmez.
   S5 VAKUM — TR'de ≥ 15 sayı+ekli şablon, ≥ 3 tablo; biçimleyen kapı ≥ 20.
+  S6 CANLI ŞABLON (Blok 122) — TR'deki sayı+ekli HER şablon probe'da BİREBİR
+     (`bak("<canlı TR değeri>", …)` ya da çoğul yolu `sablon: "<…>"`) ≥ 3
+     iddiayla ve ≥ 2 farklı ek biçimiyle sınanır. Yapı benzeri yetmez: canlı
+     dize değişirse (yeni sözcük, konum, ek) probe onu artık tanımaz → 🔴.
+     `daily.claimDay` Daily Return döngüsünün 28 gününün hepsiyle sınanır.
+  S7 ÇAĞRI KAPIDA (Blok 122) — sayı+ekli anahtarın her Swift geçişi bir
+     biçim kapısının İLK argümanıdır ve arkasından argüman gelir:
+     `AppLocale.t("k", …)` · `AppLocale.plural("k", …)` · `<Ad>Metin.tf("k", …)`.
+     Kara liste (S2) yalnız `String(format:` biçimini görür; S7 beyaz listedir
+     (`Text("k")`, `NSLocalizedString`, argümansız `t("k")` → ek sabit kalır → 🔴).
+     Kapısız geçiş yalnız `KAPI_ISTISNA`da ADIYLA ve gerekçesiyle; istisnanın
+     kapısız geçişi kalmazsa istisna bayat → 🔴.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: swiftc yoksa ya da dosya bulunamazsa 2 döner.
 """
@@ -56,6 +68,16 @@ HARF = "A-Za-zÇĞİÖŞÜçğıöşü"
 SPEC = re.compile(r"%%|%(?:\d+\$)?[-+ 0#']*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfFeEgGcCsSpaA]")
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 DICT_BICIM = re.compile(r"<key>([^<]+)</key>\s*<dict>\s*<key>NSStringLocalizedFormatKey</key>\s*<string>([^<]*)</string>")
+# S7 — kapısız geçişi bilerek taşıyan anahtarlar (gerekçe zorunlu; bayatı 🔴).
+KAPI_ISTISNA = {
+    "hunt.compass.board": "AvDefteriCekirdegi `PusulaAnahtari.satirlar` yalnız anahtar listesi "
+                          "döndürür; listeyi çizen tüketici bugün 0 — doğduğunda `HuntMetin.tf`ten geçer",
+}
+KAPI = re.compile(r"(?:AppLocale\.(?:t|plural)|[A-Z]\w*Metin\.tf)\($")  # boşluk silinmiş metin: `return` bitişik, \b yok
+PROBE_BAK = re.compile(r'(?:\bbak\(|sablon:\s*)"((?:[^"\\]|\\.)*)"')
+PROBE_IDDIA = re.compile(r'\bbak\("((?:[^"\\]|\\.)*)",\s*\[[^\]]*\],\s*"((?:[^"\\]|\\.)*)"'
+                         r'|\bbakCogul\("(?:[^"\\]|\\.)*",\s*sablon:\s*"((?:[^"\\]|\\.)*)",\s*\[[^\]]*\],\s*"((?:[^"\\]|\\.)*)"')
+EK_ISARETI = re.compile(rf"['’]([{HARF}]+)")
 EK_AILESI = re.compile(r"^(?:y?[ıiuü]|s[ıiuü]|s?[ıiuü]n[ae]|y?[ae]|[dt][ae]|[dt][ae]n|[dt][ae]s[ıiuü]n|n?[ıiuü]n)(?:k[iı](?:l[ae]r)?)?$")
 
 
@@ -92,6 +114,31 @@ def tr_sablonlari() -> dict[tuple[str, str], list[str]]:
             e = ekler(v)
             if e:
                 sonuc[(p.stem, k)] = e
+    return sonuc
+
+
+def swift_dizesi(s: str) -> str:
+    """Swift/`.strings` kaçışı: \\" ve \\\\ (ikisinde aynı)."""
+    return re.sub(r"\\(.)", r"\1", s)
+
+
+def tr_degerleri() -> dict[tuple[str, str], str]:
+    d: dict[tuple[str, str], str] = {}
+    for p in sorted(TR_LPROJ.glob("*.strings")):
+        for k, v in STRINGS_SATIR.findall(p.read_text(encoding="utf-8")):
+            d[(p.stem, k)] = v
+    for p in sorted(TR_LPROJ.glob("*.stringsdict")):
+        for k, v in DICT_BICIM.findall(p.read_text(encoding="utf-8")):
+            d[(p.stem, k)] = v
+    return d
+
+
+def probe_iddialari() -> dict[str, list[str]]:
+    """Probe'daki canlı şablon → beklenen çıktılar (bak + bakCogul)."""
+    sonuc: dict[str, list[str]] = {}
+    for m in PROBE_IDDIA.finditer(yorumsuz(PROBE.read_text(encoding="utf-8"))):
+        sablon, beklenen = (m.group(1), m.group(2)) if m.group(1) is not None else (m.group(3), m.group(4))
+        sonuc.setdefault(swift_dizesi(sablon), []).append(swift_dizesi(beklenen))
     return sonuc
 
 
@@ -177,6 +224,47 @@ def main() -> int:
                     no = t.count("\n", 0, m.start()) + 1
                     bulgu.append(f"S2 yardımcıyı atlıyor (`String(format: ….t(\"{k}\")`): {p.relative_to(KOK)}:{no}")
 
+    # S6 — canlı şablon probe'da birebir
+    degerler = tr_degerleri()
+    iddialar = probe_iddialari()
+    canli_kapsanan = 0
+    for anahtar in sorted(sablonlar):
+        canli = swift_dizesi(degerler[anahtar])
+        beklenen = iddialar.get(canli, [])
+        biçimler = {tuple(EK_ISARETI.findall(b)) for b in beklenen}
+        en_az = 28 if anahtar[1] == "daily.claimDay" else 3
+        if len(beklenen) < en_az or len(biçimler) < 2:
+            bulgu.append(f"S6 canlı şablon probe'da birebir sınanmıyor ({len(beklenen)} iddia < {en_az} "
+                         f"ya da {len(biçimler)} ek biçimi < 2): {anahtar[0]} · {anahtar[1]} = \"{canli}\"")
+        else:
+            canli_kapsanan += 1
+    if anahtar_gun := degerler.get(("Localizable", "daily.claimDay")):
+        gunler = {b for b in iddialar.get(swift_dizesi(anahtar_gun), [])}
+        eksik = [g for g in range(1, 29) if not any(re.search(rf"\b{g}['’]", b) for b in gunler)]
+        if eksik:
+            bulgu.append(f"S6 daily.claimDay döngü günü probe'da yok: {eksik[:8]}")
+
+    # S7 — çağrı kapıda (beyaz liste)
+    kapisiz: dict[str, list[str]] = {}
+    for p, t in sorted(swift.items()):
+        for k in anahtarlar:
+            for m in re.finditer(re.escape(f'"{k}"'), t):
+                if re.match(r"\s*:", t[m.end():]):
+                    continue  # EN yedek sözlüğü satırı
+                geri = re.sub(r"\s+", "", t[max(0, m.start() - 160):m.start()])
+                ileri = t[m.end():m.end() + 40].lstrip()
+                if KAPI.search(geri) and ileri.startswith(","):
+                    continue
+                no = t.count("\n", 0, m.start()) + 1
+                kapisiz.setdefault(k, []).append(f"{p.relative_to(KOK)}:{no}")
+    for k, yerler in sorted(kapisiz.items()):
+        if k not in KAPI_ISTISNA:
+            for y in yerler:
+                bulgu.append(f"S7 kapısız geçiş (`AppLocale.t/plural` ya da `*Metin.tf` + argüman değil): {k} · {y}")
+    for k in sorted(KAPI_ISTISNA):
+        if k not in kapisiz:
+            bulgu.append(f"S7 bayat istisna: {k} artık kapısız geçmiyor (ya da yok) — KAPI_ISTISNA'dan sil")
+
     ok, tablo = tablo_kos() if yardimci_var else (False, "")
     if yardimci_var and not ok:
         bulgu.append(f"S1 TABLO: {tablo}")
@@ -187,7 +275,9 @@ def main() -> int:
             print(f"   ✕ {b}")
         return 1
     print(f"✅ TR SAYI EKİ: tablo {tablo} · {len(sablonlar)} TR şablonu ({len(tablolar)} tablo), ek ailesi tanınır · "
-          f"{cagri} çağrı yardımcıdan · {len(kapilar)} biçim kapısı `TurkceSayiEki`den geçer")
+          f"{cagri} çağrı yardımcıdan · {len(kapilar)} biçim kapısı `TurkceSayiEki`den geçer · "
+          f"canlı şablon {canli_kapsanan}/{len(sablonlar)} probe'da birebir · kapısız 0 "
+          f"(istisna {len(KAPI_ISTISNA)}: {', '.join(sorted(KAPI_ISTISNA))})")
     return 0
 
 
