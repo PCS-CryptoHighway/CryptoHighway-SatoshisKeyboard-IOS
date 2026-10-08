@@ -432,7 +432,7 @@ struct SKManipBoardKarti: View {
                                 Text(verbatim: "#\(r.rank)").rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                                 Text(verbatim: r.username).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                                 Spacer(minLength: normalizeWidth(6))
-                                Text(verbatim: SKSayi.carpan(Double(r.trades), dil: AppLocale.paraDili, hane: 0...0)).rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                                RDLCarpanliMetin(SKSayi.carpan(Double(r.trades), dil: AppLocale.paraDili, hane: 0...0)).rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                                 Text(verbatim: SKStrikeBicim.isaretliDolar(r.pnlUsd, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit()
                                     .foregroundStyle(skPiyasaRengi(r.pnlUsd)).skTekSatir()
                             }

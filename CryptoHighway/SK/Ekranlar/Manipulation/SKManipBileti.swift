@@ -139,7 +139,7 @@ private struct SKManipPozisyonSatiri: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text(verbatim: (p.side == "long" ? SKPiyasaMetin.t("sk.m3.piyasa.bilet.long", "LONG") : SKPiyasaMetin.t("sk.m3.piyasa.bilet.short", "SHORT")) + " " + SKPiyasaBicim.ticker(ticker))
                     .rdlYazi(.kartBasligi).foregroundStyle(p.side == "long" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
-                Text(verbatim: SKSayi.kaldirac(p.leverage, dil: AppLocale.paraDili) + " · " + SKStrikeBicim.dolar(p.marginUsd, dil: AppLocale.paraDili))
+                RDLCarpanliMetin(SKSayi.kaldirac(p.leverage, dil: AppLocale.paraDili) + " · " + SKStrikeBicim.dolar(p.marginUsd, dil: AppLocale.paraDili))
                     .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
                 Text(verbatim: SKStrikeBicim.isaretliDolar(pnl, dil: AppLocale.paraDili))
