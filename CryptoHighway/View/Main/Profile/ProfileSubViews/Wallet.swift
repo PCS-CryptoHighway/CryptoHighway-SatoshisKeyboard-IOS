@@ -110,8 +110,11 @@ struct Wallet: View {
     // sandbox sim'e ayrılır (gameplay-tied risk hedge).
     private let showExtraModules = true
 
+    // Barbell durumunun tek türevi `UserWallet.isBarbellActive`
+    // (Server `MemoryCore.strategyMode`); ham dize karşılaştırması burada
+    // ikinci bir tanım olurdu (sk_barbell_kaynak_guard B2).
     private var isBarbellOn: Bool {
-        userVM.wallet?.strategyMode == "BARBELL"
+        userVM.wallet?.isBarbellActive == true
     }
 
     // MARK: - Computed Values

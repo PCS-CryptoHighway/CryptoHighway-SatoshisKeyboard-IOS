@@ -8,13 +8,29 @@ import SwiftUI
 struct BarbellToggleCard: View {
     @EnvironmentObject var userVM: UserViewModel
 
-    @State private var isBarbellOn: Bool = false
     @State private var showConfirm: Bool = false
     @State private var isUpdating: Bool = false
     @State private var feedbackText: String? = nil
     @State private var feedbackIcon: String = "checkmark.circle.fill"
     @State private var feedbackColor: Color = .brand
     @State private var showFeedback: Bool = false
+
+    // 🔴 ÇİFT KAYNAK (2026-10-08, kabul turu iOS sk 59799879): aynı hesapta
+    // Signal ekranı "Piyasa riski kapalı", Activity "%10 piyasa riski aktif"
+    // yazdı — iki dilde. Kart Barbell durumunu yerel bir `@State`e
+    // kopyalıyor ve yalnız `.onAppear`da okuyordu; cüzdan o anda henüz
+    // inmemişse (`wallet == nil`) kopya "kapalı" doğuyor ve cüzdan gelince
+    // GÜNCELLENMİYORDU. Oysa durumun tek sahibi Server `MemoryCore.strategyMode`
+    // (GET /memory-cores → `UserWallet.strategyMode`); istemcide onun tek
+    // türevi `UserWallet.isBarbellActive`.
+    //
+    // Artık kart cüzdanı DOĞRUDAN okur; kopya yok. `nil` cüzdan "bilinmiyor"
+    // demektir, "kapalı" değil — o hâlde ne "kapalı" yazılır ne de anahtar
+    // çizilir (ölçülemeyen "ölçülemedi" yazılır).
+    // Nöbet: `tools/numbers/sk_barbell_kaynak_guard.py` (B1–B5).
+    private var barbellDurumu: Bool? {
+        userVM.wallet.map(\.isBarbellActive)
+    }
 
     var body: some View {
         VStack(spacing: normalizeHeight(8)) {
@@ -24,19 +40,20 @@ struct BarbellToggleCard: View {
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
 
-                    Text(AppLocale.t(isBarbellOn ? "signal.barbell.riskOn" : "signal.barbell.riskOff"))
+                    // Cüzdan henüz yoksa "—": bilinmiyor, kapalı DEĞİL.
+                    Text(barbellDurumu.map { AppLocale.t($0 ? "signal.barbell.riskOn" : "signal.barbell.riskOff") } ?? "—")
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(barbellDurumu == nil ? Color.rdlSoluk : Color.brandCyan)
                 }
 
                 Spacer()
 
-                if isUpdating {
+                if isUpdating || barbellDurumu == nil {
                     ProgressView()
                         .tint(Color.brandCyan)
                 } else {
                     Toggle("", isOn: Binding(
-                        get: { isBarbellOn },
+                        get: { barbellDurumu == true },
                         set: { newValue in
                             if newValue {
                                 turnOn()
@@ -81,9 +98,6 @@ struct BarbellToggleCard: View {
                 .transition(.scale.combined(with: .opacity))
             }
         }
-        .onAppear {
-            isBarbellOn = userVM.wallet?.strategyMode == "BARBELL"
-        }
         .alert(AppLocale.t("wallet.barbellStrategy"), isPresented: $showConfirm) {
             Button(AppLocale.t("common.cancel"), role: .cancel) {}
             Button(AppLocale.t("common.continue"), role: .destructive) {
@@ -94,16 +108,18 @@ struct BarbellToggleCard: View {
         }
     }
 
+    // Başarıda cüzdanı `updateStrategyMode` yazar (`receiveValue` +
+    // `getUserWallet(forceRefresh:)`); kart ayrıca bir şey tutmaz.
+    // Başarısızlıkta cüzdan değişmediği için anahtar kendiliğinden eski
+    // hâline döner.
     private func turnOn() {
         isUpdating = true
         userVM.updateStrategyMode("BARBELL") {
-            isBarbellOn = true
             isUpdating = false
             // Strateji devreye girdi — mekanik switch onayı (feeling).
             SFXManager.shared.playEnhanced(.action, haptic: .medium)
             // Refresh + notification + feedback all handled centrally in updateStrategyMode
         } onFailure: {
-            isBarbellOn = false
             isUpdating = false
         }
     }
@@ -111,12 +127,10 @@ struct BarbellToggleCard: View {
     private func turnOff() {
         isUpdating = true
         userVM.updateStrategyMode("MISSION_FOLLOW") {
-            isBarbellOn = false
             isUpdating = false
             SFXManager.shared.playEnhanced(.action, haptic: .medium)
             // Refresh + notification + feedback all handled centrally in updateStrategyMode
         } onFailure: {
-            isBarbellOn = true
             isUpdating = false
         }
     }
