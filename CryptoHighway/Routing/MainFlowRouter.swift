@@ -758,6 +758,8 @@ final class MainFlowRouter: ObservableObject {
     func pushSkTrainDersler() { triggerNavLoading(); activePath.append(.skDersListesi) }
     func pushSkTrainYollar(cipa: String? = nil) { triggerNavLoading(); activePath.append(.skTrainYollar(cipa: cipa)) }
     func pushSkTrainIlerleme() { triggerNavLoading(); activePath.append(.skTrainIlerleme) }
+    /// TI-2: oynatıcı ders kartından itilir (`SKDersKarti`; TI-0 sapma (a)).
+    func pushSkTrainDers(id: String) { triggerNavLoading(); activePath.append(.skTrainDers(id: id)) }
 
     /// M2 PACKS — Keyboard › Workshop › PACKS (I3-b).
     func pushSKPaketler() {

@@ -1,34 +1,382 @@
 //
 //  SKDersOynatici.swift
-//  CryptoHighway · Satoshi's Keyboard · TRAIN · ders oynatıcısı (TI-0 iskelet → TI-2 kabuk)
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · ders oynatıcısı kabuğu (TI-2)
 //
-//  Ders kartından itilir (`MainFlowRouter.Screen.skTrainDers(id:)`). TI-2
-//  kabuğu çizer: durum şeridi · karar yuvası (`SKKalipKaydi.gorunum`) ·
-//  defter · karne; sefer açılışı (`POST /dersler/:id/sefer`) oyuncunun
-//  dokunuşuyla olur — iskelet YAZMAZ. Bugün: `GET /dersler/:id` sorulur, tek
-//  satır gerçek durum (`LESSON_NOT_FOUND`/`LESSON_NOT_READY` → boş).
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Ders kartının START'ından itilir (`Screen.skTrainDers(id:)`). Kabuk dört
+//  parça çizer, kalıbı bilmez:
+//   1. Ders kartı — başlık · ⓘ `train.ders.<id>` · tür · vaat · süre ·
+//      "nasıl çalışır" satırları (DTO `nasilCalisir`; tek satır sözleşmesi).
+//   2. Durum şeridi `SKTurDurumu` — tur sayacı · durum · geri sayım · tek satır.
+//   3. Karar yuvası `SKKalipKaydi.gorunum(baglam)` — kalıp görünümü (TI-3x).
+//   4. Karne `SKKarne` (brüt → ücret → net) + defter `SKDefter`.
+//
+//  ═══ AKIŞ (sunucu kararlıdır; istemci hesap yapmaz) ══════════════════════
+//  · Sefer açılışı oyuncunun dokunuşudur (START → `POST /dersler/:id/sefer`).
+//    Kartta süren sefer varsa (`oyuncuDurumu == .devam`) aynı POST açık
+//    seferi YAZMADAN döner (200, idempotent) → oynatıcı kaldığı yerden açılır.
+//  · Tur açılışı `Idempotency-Key` taşır: aynı deneme ağda düşüp yeniden
+//    gönderilirse AYNI anahtar gider (sunucu aynı turu 200 döner); sunucu
+//    cevap verdiyse (başarı ya da 409/400) anahtar düşer.
+//  · WS yok (plan §0): tazeleme = öne geliş + sıradaki tur anı + açık turda
+//    15 sn. Uygulama kapalıyken tur sunucuda kapanır; açılışta karne gelir.
+//  · OFFLINE (409 `MARKET_OFFLINE`): yeni tur açılmaz, açık tur sunucuda
+//    sürer — şerit tek satır söyler, defter durur.
+//
+//  ═══ SES (plan §3.3 — yeni ses dosyası YOK, terminal kataloğu) ═══════════
+//  karar tuşu `action` · tur açıldı `tradeOpen` · tur KAPANDI net ≥ 0 `win`
+//  / < 0 `loss` (işaret sunucunun `netP1x`i) · VOID / kaçırma `dismiss`
+//  (oyuncu hatası değil, KARAR 9b) · 400 `INVALID_DECISION` `error` (yalnız
+//  o). Her ses haptik eşiyle (`three_senses`): action · dismiss `.light` ·
+//  tradeOpen `.medium` · win `.successPop` · loss · error `.warning`.
+//  Ambiyans TI-1'in (`SKKokKabuk` tek satır).
+//
+//  ═══ ANİMASYON ════════════════════════════════════════════════════════════
+//  Yalnız `RDLMotion`: tur kapanışı → karnenin gelişi TEK geçiş
+//  (`RDLMotion.reveal`); geri sayım yalnız görünen şerit satırında.
 //
 
 import SwiftUI
 
+// MARK: - Durum
+
+@MainActor
+@Observable
+final class SKDersOynaticiDurumu {
+    let dersId: String
+    private(set) var yukleme: SKM3KokDurumu = .soruluyor
+    private(set) var ders: SKTrainDersDetayDTO?
+    private(set) var sefer: SKTrainSeferDTO?
+    /// Son eylemin tek satırı (şeritte); yeni eylemde düşer.
+    private(set) var hata: SKTrainHatasi?
+    private(set) var calisiyor = false
+    /// Sunucuya ulaşmamış tur açılışının anahtarı (yeniden denemede aynı).
+    @ObservationIgnored private var bekleyenAnahtar: String?
+
+    init(dersId: String) { self.dersId = dersId }
+
+    // ── Okuma ─────────────────────────────────────────────────────────────
+
+    func yukle() async {
+        guard SKTrainServisi.istenebilir else { yukleme = .offline; return }
+        do {
+            let d = try await SKTrainServisi.ortak.ders(dersId)
+            ders = d
+            yukleme = .acik
+            if d.kart.oyuncuDurumu == .devam, sefer == nil {
+                await seferiGetir()
+            } else if let s = sefer {
+                await tazele(s.id)
+            }
+        } catch {
+            yukleme = .init(trainHatasi: error)
+        }
+    }
+
+    /// `GET /sefer/:id` — geçişleri sesle söyler (öncekiyle kıyas).
+    /// `false` = sunucu okunamadı (şerit tek satır söyler; ritim durur).
+    @discardableResult
+    func tazele() async -> Bool {
+        guard let s = sefer else { return false }
+        return await tazele(s.id)
+    }
+
+    @discardableResult
+    private func tazele(_ id: String) async -> Bool {
+        do {
+            let yeni = try await SKTrainServisi.ortak.sefer(id)
+            gecisiSoyle(eski: sefer, yeni: yeni)
+            RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }
+            return true
+        } catch {
+            hata = SKTrainHatasi.sinifla(error)
+            return false
+        }
+    }
+
+    // ── Yazma ─────────────────────────────────────────────────────────────
+
+    /// START / YENİ SEFER — idempotent: açık sefer varsa o döner.
+    func seferAc() async {
+        await seferiGetir()
+    }
+
+    private func seferiGetir() async {
+        guard !calisiyor else { return }
+        calisiyor = true
+        defer { calisiyor = false }
+        hata = nil
+        do {
+            let s = try await SKTrainServisi.ortak.seferAc(dersId: dersId)
+            RDLMotion.akici(RDLMotion.reveal) { sefer = s }
+        } catch {
+            let h = SKTrainHatasi.sinifla(error)
+            hata = h
+            hataSesi(h)
+        }
+    }
+
+    /// Kalıbın `turAc`ı — `nil` = açıldı.
+    func turAc(_ karar: [String: SKHamJSON]) async -> SKTrainHatasi? {
+        guard let ders, let s = sefer else { return .bulunamadi }
+        calisiyor = true
+        defer { calisiyor = false }
+        hata = nil
+        SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
+        let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()
+        bekleyenAnahtar = anahtar
+        do {
+            _ = try await SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)
+            bekleyenAnahtar = nil
+            SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .medium)
+            await tazele(s.id)
+            return nil
+        } catch {
+            let h = SKTrainHatasi.sinifla(error)
+            // Sunucu cevap verdiyse deneme bitti; ağda düştüyse anahtar kalır.
+            if h != .ulasilamadi { bekleyenAnahtar = nil }
+            hata = h
+            hataSesi(h)
+            return h
+        }
+    }
+
+    /// Kalıbın `kararVer`i — `nil` = kabul edildi.
+    func kararVer(_ turId: String, _ karar: [String: SKHamJSON]) async -> SKTrainHatasi? {
+        guard let s = sefer else { return .bulunamadi }
+        calisiyor = true
+        defer { calisiyor = false }
+        hata = nil
+        SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
+        do {
+            _ = try await SKTrainServisi.ortak.karar(turId: turId, karar: karar)
+            await tazele(s.id)
+            return nil
+        } catch {
+            let h = SKTrainHatasi.sinifla(error)
+            hata = h
+            hataSesi(h)
+            await tazele(s.id)
+            return h
+        }
+    }
+
+    // ── Görünür türevler (sayım; para hesabı yok) ────────────────────────
+
+    /// Açık ya da en son tur (sıraya göre).
+    var guncelTur: SKTrainTurDTO? {
+        sefer?.turlar.max { $0.sira < $1.sira }
+    }
+
+    /// Net'i olan en son kapanmış tur (karnenin tur bölümü).
+    var sonKapananTur: SKTrainTurDTO? {
+        sefer?.turlar.filter { $0.durum == .kapandi && $0.netP1x != nil }.max { $0.sira < $1.sira }
+    }
+
+    /// Sunucuda süren tur var mı (tazeleme ritmi).
+    var turSuruyor: Bool {
+        sefer?.turlar.contains { !$0.durum.bittiMi } ?? false
+    }
+
+    // ── Ses ───────────────────────────────────────────────────────────────
+
+    /// Hata sesi yalnız oyuncu hatasında (400); 409 ailesi sessiz, satır söyler.
+    private func hataSesi(_ h: SKTrainHatasi) {
+        if h == .gecersizKarar { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
+    }
+
+    /// Yeni biten turları söyler: KAPANDI → net işaretiyle win/loss · VOID ve
+    /// kaçırma → dismiss. Tek ses: birden çok tur aynı tazelemede bittiyse en sonuncusu.
+    private func gecisiSoyle(eski: SKTrainSeferDTO?, yeni: SKTrainSeferDTO) {
+        guard let eski else { return }
+        let onceki = Dictionary(uniqueKeysWithValues: eski.turlar.map { ($0.id, $0.durum) })
+        let biten = yeni.turlar
+            .filter { $0.durum.bittiMi && onceki[$0.id].map { !$0.bittiMi } ?? true }
+            .max { $0.sira < $1.sira }
+        guard let biten else { return }
+        switch biten.durum {
+        case .kapandi:
+            if let net = biten.netP1x {
+                SFXManager.shared.playEnhanced(net >= 0 ? ActionSound.win : ActionSound.loss,
+                                               haptic: net >= 0 ? .successPop : .warning)
+            }
+        case .void, .kacirildiGecerli, .kacirildiHata:
+            SFXManager.shared.play(.dismiss, haptic: .light)
+        case .acik, .bekliyor:
+            break
+        }
+    }
+}
+
+// MARK: - Ekran
+
 struct SKDersOynatici: View {
     static let dilAnahtari = "sk.cip.lessons"
+    /// Başlığın EN varsayılanı — metin anahtardan (`sk.cip.lessons`, iki dilde).
+    static let baslik = "LESSONS"
     let dersId: String
-    @State private var yoklama: SKTrainYoklamasi
+
+    @Environment(\.skKabukIcinde) private var kabukIcinde
+    @Environment(\.scenePhase) private var sahne
+    @State private var durum: SKDersOynaticiDurumu
+    /// Öne gelişte artar → tazeleme görevi baştan kurulur.
+    @State private var ritim = 0
 
     init(dersId: String) {
         self.dersId = dersId
-        _yoklama = State(initialValue: SKTrainYoklamasi {
-            _ = try await SKTrainServisi.ortak.ders(dersId)
-            return true
-        })
+        _durum = State(initialValue: SKDersOynaticiDurumu(dersId: dersId))
     }
 
     var body: some View {
+        if kabukIcinde {
+            kaydirma
+        } else {
+            kaydirma.pageTitle(AppLocale.t(Self.dilAnahtari, value: Self.baslik))
+        }
+    }
+
+    private var kaydirma: some View {
         ScrollView {
-            SKTrainKokIskeleti(dilAnahtari: Self.dilAnahtari, baslik: "LESSONS", bilgi: "train.lesson", durum: yoklama.durum)
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                if let ders = durum.ders {
+                    dersKarti(ders)
+                    if let sefer = durum.sefer {
+                        seferBolumu(ders, sefer)
+                    } else {
+                        baslat(ders)
+                    }
+                } else {
+                    SKYuzeyKarti(baslik: "LESSONS", dilAnahtari: Self.dilAnahtari, bilgi: "train.lesson") {
+                        SKYuzeyDurumu(metin: durum.yukleme == .bos
+                                      ? AppLocale.t("sk.train.kok.kapali", value: "No lesson is open to play.")
+                                      : durum.yukleme.metin)
+                    }
+                }
+                Text(AppLocale.t("sk.train.kok.apple", value: "Education · VIRTUAL $ · not investment advice"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+            }
+            .padding(normalize(12))
+            .padding(.bottom, AltSeritAcikligi.pay)
         }
         .skM3KokZemini()
-        .task { await yoklama.yokla() }
+        .task { await durum.yukle() }
+        .task(id: RitimAnahtari(sefer: durum.sefer?.id, sayac: ritim)) {
+            if ritim > 0 { await durum.tazele() }
+            await tazelemeRitmi()
+        }
+        .onChange(of: sahne) { _, yeni in
+            // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).
+            if yeni == .active { ritim += 1 }
+        }
     }
+
+    // ── 1. Ders kartı ────────────────────────────────────────────────────
+
+    private func dersKarti(_ ders: SKTrainDersDetayDTO) -> some View {
+        SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id),
+                     rozet: SKRozet(metin: ders.kart.tur.metin, renk: .rdlAmber, bicim: .cerceve)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                Text(verbatim: ders.kart.vaat)
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                if let sure = SKDersKarti.sureMetni(ders.kart.sure) {
+                    Text(verbatim: sure)
+                        .rdlYazi(.etiket)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+                ForEach(Array(ders.nasilCalisir.enumerated()), id: \.offset) { _, satir in
+                    Text(verbatim: "› " + satir)
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+            }
+        }
+    }
+
+    /// ⓘ kimliği Server sayfasıyla (`train.ders.p01`); katalogda yoksa ⓘ çizilmez.
+    static func bilgiKimligi(_ id: String) -> String { "train.ders." + id.lowercased() }
+
+    // ── Sefer yok: START ─────────────────────────────────────────────────
+
+    private func baslat(_ ders: SKTrainDersDetayDTO) -> some View {
+        let kilitli = ders.kart.oyuncuDurumu == .kilitli
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.basla", value: "START"),
+                                acik: !kilitli,
+                                sebep: ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin,
+                                yukleniyor: durum.calisiyor) {
+                Task { await durum.seferAc() }
+            }
+            if let hata = durum.hata {
+                SKYuzeyDurumu(metin: hata.metin, renk: hata == .gecersizKarar ? .rdlZarar : .rdlSoluk)
+            }
+        }
+    }
+
+    // ── Sefer: şerit · yuva · karne · defter ─────────────────────────────
+
+    @ViewBuilder
+    private func seferBolumu(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> some View {
+        SKYuzeyKarti(yogun: true) {
+            SKTurDurumu(sefer: sefer, tur: durum.guncelTur, hata: durum.hata) {
+                Task { await durum.tazele() }
+            }
+        }
+        if sefer.durum == .acik {
+            SKKalipKaydi.gorunum(baglam(ders, sefer))
+        }
+        if sefer.durum != .acik || durum.sonKapananTur != nil {
+            SKKarne(sefer: sefer, tur: durum.sonKapananTur)
+                .transition(.opacity)
+        }
+        if sefer.durum != .acik {
+            SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
+                                yukleniyor: durum.calisiyor) {
+                Task { await durum.seferAc() }
+            }
+        }
+        SKDefter(turlar: sefer.turlar)
+    }
+
+    private func baglam(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> SKKalipBaglami {
+        let d = durum
+        return SKKalipBaglami(ders: ders, sefer: sefer, tur: d.guncelTur,
+                              turAc: { karar in await d.turAc(karar) },
+                              kararVer: { turId, karar in await d.kararVer(turId, karar) })
+    }
+
+    // ── Tazeleme ritmi (WS yok) ──────────────────────────────────────────
+
+    /// Sıradaki tur anına kadar bekler (en az 1, en çok 30 sn); bilinmiyorsa
+    /// ve sunucuda süren tur varsa 15 sn. Süren bir şey yoksa ya da sunucu
+    /// okunamazsa döngü biter (`istek_seli_envanter` sınıfı `hata-durur`).
+    private func tazelemeRitmi() async {
+        while !Task.isCancelled {
+            guard let s = durum.sefer, s.durum == .acik else { return }
+            let bekle: TimeInterval
+            if let an = SKM3Istemci.an(s.siradakiTur) {
+                bekle = min(30, max(1, an.timeIntervalSince(SKTrainZaman.simdi(Date()))))
+            } else if durum.turSuruyor {
+                bekle = 15
+            } else {
+                return
+            }
+            try? await Task.sleep(for: .seconds(bekle))
+            if Task.isCancelled { return }
+            // Hata DURDURUR (sel yok): öne geliş ya da yeni sefer yeniden başlatır.
+            guard await durum.tazele() else { return }
+        }
+    }
+}
+
+/// Tazeleme görevinin kimliği: sefer değişince ya da öne gelişte yeniden kurulur.
+private struct RitimAnahtari: Equatable {
+    let sefer: String?
+    let sayac: Int
 }

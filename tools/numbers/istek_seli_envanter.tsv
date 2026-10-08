@@ -36,3 +36,4 @@ View/Auth/AuthOptions.swift	1	agsiz	görsel döndürme
 View/Auth/VerifyEmail.swift	1	agsiz	yeniden gönder geri sayımı 1 s
 View/Auth/ForgotPassword/ForgotPasswordVerify.swift	1	agsiz	yeniden gönder geri sayımı 1 s
 View/Main/Game/LFAPlayView.swift	2	agsiz	koç + APS sayaçları (yerel)
+SK/Train/SKDersOynatici.swift	1	hata-durur	GET /sk/train/sefer/:id sıradaki tur anına dek (1–30 s) ya da süren turda 15 s; sunucu okunamazsa döngü DURUR, öne geliş/yeni sefer yeniden kurar (TI-2, 2026-10-08)
