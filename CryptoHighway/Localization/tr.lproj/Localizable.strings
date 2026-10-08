@@ -2626,7 +2626,8 @@
 "a11y.measure.zero" = "%@ henüz ölçülmedi";
 "a11y.rank.has" = "Sıra %d";
 "a11y.rank.zero" = "Henüz sıra yok, mühürsüz";
-"a11y.noun.dayStreak" = "günlük Streak";
+"a11y.noun.dayStreak" = "Daily Streak";
+"a11y.noun.dayStreak.count" = "günlük Streak";
 "a11y.noun.dayReturnStreak" = "günlük dönüş Streak'i";
 "a11y.noun.bestReturnStreak" = "en iyi dönüş Streak'i";
 "a11y.noun.contributionPoints" = "katkı puanı";

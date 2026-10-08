@@ -2689,6 +2689,7 @@
 "a11y.rank.has" = "Rank %d";
 "a11y.rank.zero" = "No rank yet, unsealed";
 "a11y.noun.dayStreak" = "day streak";
+"a11y.noun.dayStreak.count" = "day streak";
 "a11y.noun.dayReturnStreak" = "day return streak";
 "a11y.noun.bestReturnStreak" = "best return streak";
 "a11y.noun.contributionPoints" = "contribution points";

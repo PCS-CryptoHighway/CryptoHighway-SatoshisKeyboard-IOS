@@ -9,6 +9,9 @@ MUTASYON SINAVI — `tr_gorulen_uc_guard.py` (sk-k6-birlesim-6, 2026-10-08)
   M5 · SKAkisSatiri yine yatay kaydırma                            → A1
   M6 · `a11y.days.has` sayısız kalıba döner (istisna ölü)           → S3
   M7 · sayılı ölçü deseni körleşir                                 → VAKUM
+  M8 · TR `a11y.noun.dayStreak` yine "günlük Streak" (sıfır cümlesi) → S4
+  M9 · daysVoice sayılı dal adı okur (ölçü yerine)                  → S4
+  M10 · Swift literaline "Günlük Streak" girer                      → S5
   KONTROL · TR `ach.streak_3.desc` "3 günlük Streak sürdür." (sayılı) dokunulmaz → yeşil
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
@@ -22,7 +25,8 @@ NOBET = KOK / "tools/i18n/tr_gorulen_uc_guard.py"
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 LB = KOK / "CryptoHighway/Components/LeaderBoard/LeaderBoardListView.swift"
 AJAN = KOK / "CryptoHighway/SK/Terminal/SKAjanPaneli.swift"
-KORUNAN = [NOBET, TR, LB, AJAN]
+ZL = KOK / "CryptoHighway/Extensions&Enums/ZeroLaw.swift"
+KORUNAN = [NOBET, TR, LB, AJAN, ZL]
 
 
 def kos():
@@ -46,6 +50,11 @@ MUT = [
     ("M5 yatay kaydırma", AJAN, "SKAkisDuzeni(aralik: bosluk, satirAraligi: bosluk) { icerik() }",
      "ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: bosluk) { icerik() } }", "A1"),
     ("M6 ölü istisna", TR, '"a11y.days.has" = "%1$d %2$@"', '"a11y.days.has" = "%2$@: %1$d"', "S3"),
+    ("M8 a11y sıfır adı", TR, '"a11y.noun.dayStreak" = "Daily Streak"', '"a11y.noun.dayStreak" = "günlük Streak"', "S4"),
+    ("M9 sayılı dal adı okur", ZL, 'AppLocale.t("a11y.days.has"), value, olcu)', 'AppLocale.t("a11y.days.has"), value, ad)',
+     "S4"),
+    ("M10 Swift literal", AJAN, "    private var kademe: SKKademe?",
+     '    private let x = "Günlük Streak"\n    private var kademe: SKKademe?', "S5"),
     ("M7 vakum", NOBET, 'SAYILI = re.compile(r"(', 'SAYILI = re.compile(r"ASLA(', "VAKUM"),
 ]
 

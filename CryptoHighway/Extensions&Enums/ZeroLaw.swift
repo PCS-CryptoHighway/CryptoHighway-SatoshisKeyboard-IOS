@@ -216,13 +216,17 @@ enum ZeroLaw {
 
     /// Streak gün sayacının VoiceOver metni.
     static func daysVoice(_ value: Int, noun: String? = nil) -> String {
-        let n = noun ?? AppLocale.t("a11y.noun.dayStreak")
         // ⚠ SIFIR DALI DA İSMİ KULLANIR (2026-08-16): eski hâlde `noun`
         // yalnız değer VARKEN okunuyordu; sıfırda herkes "No streak yet"
         // duyuyordu — DailyReturn'ün DÖNÜŞ serisi bile. Yani VoiceOver
         // kullanıcısı YANLIŞ sayacın adını işitiyordu.
-        return value > 0 ? String(format: AppLocale.t("a11y.days.has"), value, n)
-                         : AppLocale.t("a11y.days.zero", n)
+        // AD ≠ ÖLÇÜ (2026-10-08, KARAR 60 + 64 a): TR'de sayıyla "5 günlük
+        // Streak" ölçüdür, sayısız cümlede ise adın kendisi söylenir —
+        // "Henüz Daily Streak yok". Çağıran kendi adını verirse ikisi aynı.
+        let ad = noun ?? AppLocale.t("a11y.noun.dayStreak")
+        let olcu = noun ?? AppLocale.t("a11y.noun.dayStreak.count")
+        return value > 0 ? String(format: AppLocale.t("a11y.days.has"), value, olcu)
+                         : AppLocale.t("a11y.days.zero", ad)
     }
 
     /// Genel sayaç VoiceOver metni. `label` sayacın adı ("chains", "plays").
