@@ -19,6 +19,10 @@
 //
 //  ⚠ Kökü dolduran dilim (TI-1 · TI-2 · TI-4) `SKTrainKokIskeleti(` çağrısını
 //    kendi ekranıyla değiştirir; `sk_train_guard` R4 tablosu yalnız küçülür.
+//  MÜHÜR 2026-10-08 — `SKTrainKokIskeleti`nin bugün çağıranı yok: beş kök
+//    TI-K'de doldu (R4 kök tablosu boş). Silinmez: yeni bir Train kökü doğunca
+//    (ör. P02 sinyal kutusu) ilk hâli yine bu iskelettir; `SKTrainYoklamasi`
+//    ve `SKM3KokDurumu(trainHatasi:)` köklerin ortak sınıflamasıdır, canlı.
 //  ⚠ KİLOMETRE TAŞI OYUNCUYA ÇİZİLMEZ (`sk_insaatci_notu_guard`).
 //
 

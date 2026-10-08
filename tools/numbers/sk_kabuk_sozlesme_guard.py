@@ -83,7 +83,8 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
   Y11 · TRAIN VARSAYILANI (KARAR 16, I4-K2) — Train pili `acikVarsayilan:
        "dojo"`; `SKPil.varsayilan` açık varsayılanı okur, açılış onu kullanır.
   Y12 · DÜNYA ROZETİ (I4-K2 · 1.3 `MainTabView` `.badge`) — `SKAltNavigator.
-       rozet` saf kararı kilitli (her an TEK rozet: claim → Pro, seri riski →
+       rozet` saf kararı kilitli (her an TEK rozet: claim → Pro, Train nabzı
+       (TI-K 2026-10-08, `PulseLedger.trainNabiz`) → Train, seri riski →
        Train) ve kapsül ikonunda `PulseMark` çizilir.
   Y13 · SIGNAL POZİSYONU → TERMINAL (I4-K2) — Signal kökünde pozisyon
        dokunuşu Terminal dünyasının köküne gider (`dunyaKokuneGit(.terminal`);
@@ -198,6 +199,7 @@ KABUK_DURUMU = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKabukDurumu.swift"
 DUNYA_KOKU_SW = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKDunyaKoku.swift"
 # Y12 — dünya rozeti saf kararı (boşluksuz).
 ROZET_GOVDESI = ("iftoplanacak>0{returnd==.pro?(toplanacak,.claim):nil}"
+                 "iftrainNabiz>0{returnd==.train?(trainNabiz,.notice):nil}"
                  "ifseriRiskte{returnd==.train?(1,.notice):nil}returnnil")
 
 # ── PİL TABLOSU — §0.3 (Fun/Ranked KARAR) + §0.4 h.43 (KARAR 2026-09-21, taslaktaki gibi) ──
@@ -683,9 +685,9 @@ def kabuk2_yasalari(kod: str, hata: list[str]) -> tuple[int, int]:
         hata.append("Y11 · açılış pil değeri `dunya.pil.varsayilan`dan doğmuyor")
 
     # ── Y12 · dünya rozeti ──────────────────────────────────────────────
-    rg = blok(an, "staticfuncrozet(_d:SKDunya,toplanacak:Int,seriRiskte:Bool)->(sayi:Int,tur:PulseMark.Kind)?{")
+    rg = blok(an, "staticfuncrozet(_d:SKDunya,toplanacak:Int,seriRiskte:Bool,trainNabiz:Int=0)->(sayi:Int,tur:PulseMark.Kind)?{")
     if rg != ROZET_GOVDESI:
-        hata.append(f"Y12 · dünya rozeti kararı kilitten farklı (tek rozet · claim → Pro · seri → Train):\n"
+        hata.append(f"Y12 · dünya rozeti kararı kilitten farklı (tek rozet · claim → Pro · Train nabzı → Train · seri → Train):\n"
                     f"        kilit: {ROZET_GOVDESI}\n        kod  : {rg}")
     if "PulseMark(count:r.sayi,kind:r.tur)" not in an:
         hata.append("Y12 · kapsül ikonunda rozet çizilmiyor (`PulseMark` yok)")
