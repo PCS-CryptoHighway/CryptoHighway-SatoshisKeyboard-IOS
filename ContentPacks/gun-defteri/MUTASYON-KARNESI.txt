@@ -1,5 +1,5 @@
 ══ GÜN DEFTERİ — MUTASYON KARNESİ ══
-tarih     : 2026-09-11T11:29:22
+tarih     : 2026-10-08T16:19:14
 nöbet     : tools/numbers/gun_defteri_icerik_guard.py (20 yasa)
 yöntem    : her mutasyon TEMİZ sahne kopyasında koşar — canlı depo hiç değişmez
 
@@ -97,4 +97,4 @@ K02 · ✅ YEŞİL KALDI   — dize dosyasına yasak sözcük içeren YORUM sat�
 K03 · ✅ YEŞİL KALDI   — JSON yeniden biçimlendirilir (girinti 4)
 
 ✅ HÜKÜM: 21 mutasyonun hepsi KENDİ yasasını kırdı · 3 kontrol yeşil kaldı · taban yeşil
-karne: reports/gun-defteri-mutasyon-2026-09-11.txt
+karne: reports/gun-defteri-mutasyon-2026-10-08.txt
