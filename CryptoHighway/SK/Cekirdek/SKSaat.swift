@@ -24,8 +24,14 @@
 //  ═══ SAF ═════════════════════════════════════════════════════════════════
 //  Bu dosya `Date()` ya da `CACurrentMediaTime()` ÇAĞIRMAZ; ikisini de
 //  dışarıdan alır. Sebep ölçülebilirlik: bir saat, kendi kaynağını kendi
-//  okuyorsa sınanamaz. Üretimde `SKSistemZamani` bağlanır (M1-C), ölçümde
-//  sabit sayılar verilir.
+//  okuyorsa sınanamaz. Üretimde `SKSistemZamani` bağlanır, ölçümde sabit
+//  sayılar verilir.
+//
+//  ═══ BAĞLANDI (M5 · I6-b, 2026-10-01) ═══════════════════════════════════
+//  Kaynak `SKSistemZamani.swift` (bu klasör); `GET /sk/time` istemcisi ve
+//  uygulamanın tek örneği `SK/Sunum/SKOyunSaati.swift`. İlk okuyucu sunum
+//  panelinin oyun saati; geri sayım yazan ekranlar (M3/M4) `Date()`dan buna
+//  sonra geçer — bu taşta değil.
 //
 
 import Foundation
@@ -66,6 +72,11 @@ public struct SKSaat {
     /// ve `hizalandiMi` bunun bir TAHMİN olduğunu söyler.
     public func simdiEpochMs(cihazEpochMs: Int64) -> Int64 {
         cihazEpochMs + (sunucuFarkiMs ?? 0)
+    }
+
+    /// Aynı soru, kaynağın kendisiyle (üretimde `SKSistemZamani`).
+    public func simdiEpochMs(_ kaynak: SKZamanKaynagi) -> Int64 {
+        simdiEpochMs(cihazEpochMs: kaynak.cihazEpochMs)
     }
 
     /// Bir başlangıçtan bu yana geçen süre (monoton kaynaktan).

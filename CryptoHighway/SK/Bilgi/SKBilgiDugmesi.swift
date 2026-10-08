@@ -100,6 +100,7 @@ struct SKBilgiDugmesi: View {
                     .foregroundStyle(Color.rdlBilgi)
                     .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
                     .overlay(Circle().stroke(Color.rdlBilgiCerceve, lineWidth: 1))
+                    .modifier(SKSunumBilgiNabzi())   // M5 · I6-b: presenter ⓘ modu (kapalıyken aynen)
                     // ⚠ HEDEF ALANI GLİFTEN BÜYÜKTÜR. Glif 16, dokunulabilir
                     //   alan 44 (`hedef_alani_guard`ın kendi eşiği). Daire
                     //   büyümez; çevresindeki boşluk dokunulur olur.

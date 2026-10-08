@@ -401,7 +401,10 @@ fi
 # 2026-10-08 · sk-k6-grafik ← sk-k6-cekirdek 1cca21b0 (u2 dahil): 403 (çekirdek + u2) + eksen_js_guard = 404.
 # 2026-10-08 · sk-k6-eskich (K6 · I-K6-9): 403 + eski_ch_sayi_guard (E1 eski CH biçimleyicisi dilsiz çağrı · E2 SKSayi devri · E3 eski CH String(format:) yüzdesi · E4 önde × çarpan · E5 APIError hata dili) = 404.
 # 2026-10-08 · sk-k6-birlesim-2 (K6 2. dalga birleşimi): grafik zinciri 404 + eski_ch_sayi_guard = 405 (koşan sayı nöbetle ölçülür).
-NOBET_TABANI=405
+# 2026-10-01 · sk-m5-sunum (M5 · I6-b presenter iOS): 374 + sk_sunum_guard = 375.
+# 2026-10-08 · sk-m5-sunum ← origin/sk 59799879 birleşimi: 400 + sk_sunum_guard = 401.
+# 2026-10-08 · sk-k6-birlesim-2 ← sk-m5-sunum 04600f1c: 405 + sk_sunum_guard = 406 (koşan sayı nöbetle ölçülür).
+NOBET_TABANI=406
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
