@@ -3493,7 +3493,7 @@
    Kurtarma kaynağı: tools/i18n/gorunum_slotu_metinleri.txt */
 "dojo.worn.eyebrow" = "HÂLİNİ KUŞAN";
 "dojo.worn.law" = "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır.";
-"dojo.worn.channel" = "LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK";
+"dojo.worn.channel" = "LFA TABLOSUNUN EŞYA VEREN SIRALARINDAN · YA DA GOLD İLE CARAVAN · OFFICIAL'DAN";
 "dojo.worn.empty" = "Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.";
 "dojo.worn.locked" = "%1$d/%2$d RELIC · %3$d'TE AÇILIR";
 "dojo.worn.chip.open" = "AÇIK";

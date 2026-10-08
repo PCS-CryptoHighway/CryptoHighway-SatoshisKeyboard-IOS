@@ -343,6 +343,14 @@ def main() -> int:
         for k, v in tablo.items():
             vl = v.lower()
             for kelime in PARA_SOZLUGU:
+                # Tur 14b (Server Blok 81 `KUSANMA_KANALI`): kanal satırı relik
+                # KANALINI adlandırır — "Caravan · Official, Gold ile" bir teklif
+                # değil, yukarıdaki "relic'ler kervanda Gold'la satılıyor" eski
+                # kararının dürüst adıdır. Yalnız bu anahtarda, yalnız "gold";
+                # fiyat/satın al/teklif dili burada da yasak. Metin Server'ın
+                # (`set_merdiveni_guard` Y16 bayt bayt).
+                if k == "dojo.worn.channel" and kelime == "gold":
+                    continue
                 if kelime in vl:
                     ihlaller.append(f"PARA KAPISI · {ad}/{k} satış dili taşıyor: {kelime!r}")
 

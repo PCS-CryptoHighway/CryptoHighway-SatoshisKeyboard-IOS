@@ -148,8 +148,8 @@
       "TR": "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır."
     },
     "dojo.worn.channel": {
-      "EN": "EARNED IN LFA · OR BY STANDING IN THE TOP 25",
-      "TR": "LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK"
+      "EN": "FROM THE LFA BOARD'S ITEM RANKS · OR CARAVAN · OFFICIAL FOR GOLD",
+      "TR": "LFA TABLOSUNUN EŞYA VEREN SIRALARINDAN · YA DA GOLD İLE CARAVAN · OFFICIAL'DAN"
     },
     "dojo.worn.empty": {
       "EN": "No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip.",

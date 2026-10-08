@@ -182,8 +182,9 @@ struct WornStateRail: View {
     }
 
     /// 🔴 KANAL SATIRI — "kanalsız içerik yok" yasasının GÖRÜNEN hâli.
-    /// Bu hâl nereden gelir sorusunun cevabı ekranda durur: LFA düşüşü ve
-    /// sıralama dilimi. Geri sayım YOK, "son şans" YOK — kural, aciliyet değil.
+    /// Bu hâl nereden gelir sorusunun cevabı ekranda durur: LFA tablosunun
+    /// eşya veren sıraları ya da Gold ile Caravan · Official (Server
+    /// `KUSANMA_KANALI`, tur 14b). Geri sayım YOK, "son şans" YOK — kural, aciliyet değil.
     private var kanalSatiri: some View {
         Text(AppLocale.t("dojo.worn.channel"))
             .rdlYazi(.satir)
