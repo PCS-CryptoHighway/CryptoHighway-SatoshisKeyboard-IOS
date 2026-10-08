@@ -17,15 +17,15 @@
 "anteroom.op.purse" = "KESE · %@";
 "anteroom.op.everyone" = "Bu herkese aynı düşer. 00:00 UTC'de değişir.";
 "anteroom.op.empty.title" = "Günün operasyonu gelmedi";
-"anteroom.op.empty.reason" = "Tahta bu odayı açtığında çekilir. Bağlantı cevap vermedi.";
-"anteroom.op.empty.cta" = "Tahtayı yeniden oku";
+"anteroom.op.empty.reason" = "Pano bu odayı açtığında çekilir. Bağlantı cevap vermedi.";
+"anteroom.op.empty.cta" = "Panoyu yeniden oku";
 
-"anteroom.op.line.FIRE_ONLY" = "Elli zincir, tahtadaki en hafif kese. Teçhizatın seni kurtaramayacağı kadar kısa — bunu ellerin karara bağlar.";
+"anteroom.op.line.FIRE_ONLY" = "Elli zincir, panodaki en hafif kese. Teçhizatın seni kurtaramayacağı kadar kısa — bunu ellerin karara bağlar.";
 "anteroom.op.line.NO_DASH" = "Altmış zincir, ölçülü bir kese. Denemediğin bir kurulumu açığa çıkaracak kadar uzun.";
 "anteroom.op.line.BOSS_RUSH" = "Seksen zincir, düz ödeme. İki yana da avantaj yok. Ne taşıyorsan onu alırsın.";
 "anteroom.op.line.DOUBLE_SPEED" = "Yetmiş zincir ve üstünde ödüyor. Daha iyi keseli orta hedef — gerçekten sahip olduğunu getir.";
 "anteroom.op.line.TIMED_FRENZY" = "Doksan zincir, en zengin kese. Burada yarım bıraktığın bir slot affedilmez.";
-"anteroom.op.line.PRECISION" = "Yüz zincir, düz ödeme. Tahtadaki en uzun hedef ve fazlası ödenmiyor. Dayanıklılık, teçhizat değil.";
+"anteroom.op.line.PRECISION" = "Yüz zincir, düz ödeme. Panodaki en uzun hedef ve fazlası ödenmiyor. Dayanıklılık, teçhizat değil.";
 "anteroom.op.line.STREAK_DAY" = "Elli zincir. Mesele kese değil, gün. Neyin tutuyorsa onunla gir.";
 
 /* ── ② KISA LİSTE ────────────────────────────────────────────────────── */

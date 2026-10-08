@@ -2888,7 +2888,7 @@
 "daily.ch.rule2" = "LFA oyna — normal seansın sayılır.";
 "daily.ch.rule3" = "Hedef zinciri tuttur — kese Sanal $ öder.";
 "daily.ch.rule4" = "UTC gece yarısı sıfırlanır. Hafta sabit bir rotasyonla döner.";
-"daily.ch.subtitle" = "Her UTC günü tek hedef, tek kese belirler.\nTahta herkes için aynı.";
+"daily.ch.subtitle" = "Her UTC günü tek hedef, tek kese belirler.\nPano herkes için aynı.";
 /* 🔒 `daily.ch.bonusChip` KALDIRILDI (2026-08-22) — dönüştü, silinmedi.
    "+%d%% BONUS" diyordu ama beslendiği `bonusMultiplier` EK-YÜZDE
    değil ÇARPAN: 0.5 bonus değil, taban ödülün YARISI. Yerine

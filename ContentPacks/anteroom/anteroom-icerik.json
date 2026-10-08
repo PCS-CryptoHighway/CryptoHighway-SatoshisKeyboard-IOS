@@ -80,7 +80,7 @@
       "hedef_zincir": 50,
       "kese_carpani": 0.5,
       "oda_satiri_EN": "Fifty chains, the lightest purse on the board. Short enough that gear will not save you — this one is decided by your hands.",
-      "oda_satiri_TR": "Elli zincir, tahtadaki en hafif kese. Teçhizatın seni kurtaramayacağı kadar kısa — bunu ellerin karara bağlar.",
+      "oda_satiri_TR": "Elli zincir, panodaki en hafif kese. Teçhizatın seni kurtaramayacağı kadar kısa — bunu ellerin karara bağlar.",
       "kanal": "gunluk-gorev"
     },
     {
@@ -125,7 +125,7 @@
       "hedef_zincir": 100,
       "kese_carpani": 1.0,
       "oda_satiri_EN": "One hundred chains, plain pay. The longest target on the board and it pays no more for it. Endurance, not gear.",
-      "oda_satiri_TR": "Yüz zincir, düz ödeme. Tahtadaki en uzun hedef ve fazlası ödenmiyor. Dayanıklılık, teçhizat değil.",
+      "oda_satiri_TR": "Yüz zincir, düz ödeme. Panodaki en uzun hedef ve fazlası ödenmiyor. Dayanıklılık, teçhizat değil.",
       "kanal": "gunluk-gorev"
     },
     {
