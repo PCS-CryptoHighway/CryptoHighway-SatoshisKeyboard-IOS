@@ -16,9 +16,10 @@
 "ilerleme.adimlar.baslik" = "YOUR FIRST STEPS";
 "ilerleme.adimlar.ilerleme" = "%d OF %d DONE";
 "ilerleme.adimlar.dene" = "TRY 5 MIN";
-"ilerleme.adimlar.bitti" = "All done. Your quests keep going from here.";
+"ilerleme.adimlar.bitti" = "All done. Your quests and your first week keep going from here.";
 "ilerleme.adimlar.bitti.sebep" = "Every step on the path is done; the daily quests and the streak carry on.";
 "ilerleme.adimlar.bitti.kapi" = "DAILY QUESTS";
+"ilerleme.adimlar.yok" = "No step of the path is open on this server yet.";
 
 /* Günlük gold (Server GET /sk/streak · POST /sk/streak/claim) */
 "ilerleme.gold.baslik" = "DAILY GOLD";
@@ -28,12 +29,22 @@
 "ilerleme.gold.oyna" = "Play once today, then claim.";
 "ilerleme.gold.dipnot" = "gold is off-chain: the streak never touches KEYS emission or the H2O treasury.";
 
+/* Son 28 gün (Server GET /sk/streak `days`, sk-streak-2) */
+"ilerleme.takvim.baslik" = "LAST 28 DAYS";
+"ilerleme.takvim.ozet" = "%d kept, %d not kept, %d not measured";
+"ilerleme.takvim.kapsam" = "The game server counts days from %@; earlier ones show —.";
+
 /* Kilometre taşları */
 "ilerleme.taslar.baslik" = "MILESTONES";
 "ilerleme.taslar.gun" = "Day %d";
 "ilerleme.taslar.odul" = "Streak cosmetic · badge";
 "ilerleme.taslar.kaldi" = "%d days to go";
 "ilerleme.taslar.envanterde" = "In your inventory";
+
+/* İlk hafta (Server GET /sk/path `week`, sk-streak-2) */
+"ilerleme.hafta.baslik" = "THE FIRST WEEK";
+"ilerleme.hafta.gun" = "DAY %d";
+"ilerleme.hafta.sayilmiyor" = "not counted on the game server yet";
 
 /* Bildirim satırı (sistem izni) */
 "ilerleme.bildirim.baslik" = "NOTIFICATIONS";

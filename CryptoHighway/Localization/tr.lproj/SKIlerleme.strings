@@ -16,9 +16,10 @@
 "ilerleme.adimlar.baslik" = "İLK ADIMLARIN";
 "ilerleme.adimlar.ilerleme" = "%d / %d BİTTİ";
 "ilerleme.adimlar.dene" = "5 DK DENE";
-"ilerleme.adimlar.bitti" = "Hepsi bitti. Görevlerin buradan sürer.";
+"ilerleme.adimlar.bitti" = "Hepsi bitti. Görevlerin ve ilk haftan buradan sürer.";
 "ilerleme.adimlar.bitti.sebep" = "Yoldaki her adım bitti; günlük görevler ve Streak sürer.";
 "ilerleme.adimlar.bitti.kapi" = "GÜNLÜK GÖREVLER";
+"ilerleme.adimlar.yok" = "Bu sunucuda yolun henüz açık adımı yok.";
 
 /* Günlük gold */
 "ilerleme.gold.baslik" = "GÜNLÜK GOLD";
@@ -28,12 +29,22 @@
 "ilerleme.gold.oyna" = "Önce bugün bir kez oyna, sonra al.";
 "ilerleme.gold.dipnot" = "gold zincir dışıdır: Streak ne KEYS basımına ne H2O hazinesine dokunur.";
 
+/* Son 28 gün (Server GET /sk/streak `days`, sk-streak-2) */
+"ilerleme.takvim.baslik" = "SON 28 GÜN";
+"ilerleme.takvim.ozet" = "%d tutuldu, %d tutulmadı, %d ölçülmedi";
+"ilerleme.takvim.kapsam" = "Oyun sunucusu günleri %@ tarihinden beri sayıyor; öncekiler — gösterir.";
+
 /* Kilometre taşları */
 "ilerleme.taslar.baslik" = "KİLOMETRE TAŞLARI";
 "ilerleme.taslar.gun" = "Gün %d";
 "ilerleme.taslar.odul" = "Streak kozmetiği · rozet";
 "ilerleme.taslar.kaldi" = "%d gün kaldı";
 "ilerleme.taslar.envanterde" = "Envanterinde";
+
+/* İlk hafta (Server GET /sk/path `week`, sk-streak-2) */
+"ilerleme.hafta.baslik" = "İLK HAFTA";
+"ilerleme.hafta.gun" = "GÜN %d";
+"ilerleme.hafta.sayilmiyor" = "oyun sunucusunda henüz sayılmıyor";
 
 /* Bildirim satırı */
 "ilerleme.bildirim.baslik" = "BİLDİRİMLER";

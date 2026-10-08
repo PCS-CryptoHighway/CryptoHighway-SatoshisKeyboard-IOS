@@ -8,6 +8,11 @@
 //    · POST /sk/streak/claim  → günün gold'u (409: ACCOUNT_REQUIRED · CLAIM_DAY_CLOSED ·
 //                               NOT_PLAYED_TODAY · ALREADY_CLAIMED)
 //    · GET  /sk/path          → rehber penceresi (en çok 3 görünür adım + ilerleme)
+//  2. dilim (sk-streak-2; Server `sk-streak-gunler`, birlesim-6 791c3827), add-only:
+//    · /sk/streak `days[28] {day, kept: true|false|null}` + `daysSince` → LAST 28 DAYS
+//    · /sk/path   `all[]` (tam adım listesi) + `week[4] {done: true|false|null}` → THE FIRST WEEK
+//  Alanlar OPSİYONEL: eski sunucu göndermez → decode kırılmaz, blok çizilmez.
+//  `null` = ölçülemedi (gün defteri o gün yoktu / sayacı bu sunucuda yok).
 //    · POST /sk/trial/replay  → rehberden deneme klavyesi (günde bir, 5 dk)
 //  Web ikizi aynı uçları okur (`CryptoHighwayApp/src/api/ilerleme.ts`).
 //
@@ -47,7 +52,29 @@ struct SKSeriDurumuDTO: Decodable, Equatable {
     let claimDay: String
     let milestones: [SKSeriTasiDTO]
     let next: SKSeriSonrakiDTO?
+    /// LAST 28 DAYS — eskiden yeniye, sonuncusu `claimDay`. Eski sunucuda yok.
+    let days: [SKGunKaydiDTO]?
+    /// Gün defterinin kapsamaya başladığı UTC gün (`YYYY-MM-DD`); ölçülemediyse yok.
+    let daysSince: String?
     let serverNow: String
+}
+
+/// Server `gunler.rules.ts` `GunKaydi`. `kept`: true = o UTC günü sayıldı ·
+/// false = defter kapsıyordu, kayıt yok · nil = ölçülemedi (defter öncesi).
+struct SKGunKaydiDTO: Decodable, Equatable, Identifiable {
+    /// Server `SON_GUN_SAYISI` — ızgara yalnız tam bu sayıda gün gelirse çizilir.
+    static let sayi = 28
+    let day: String
+    let kept: Bool?
+    var id: String { day }
+}
+
+/// Server `gunler.rules.ts` `HaftaSatiri`. `done` nil = bu sunucuda sayacı yok (Ranked).
+struct SKHaftaSatiriDTO: Decodable, Equatable, Identifiable {
+    let day: Int
+    let id: String
+    let title: String
+    let done: Bool?
 }
 
 struct SKSeriTalebiDTO: Decodable, Equatable {
@@ -73,8 +100,13 @@ struct SKYolIlerlemesiDTO: Decodable, Equatable {
 }
 
 struct SKYolDurumuDTO: Decodable, Equatable {
+    /// Pencere (D7): bitmemişlerden en çok üçü — üst çubuk çipi bunu okur.
     let steps: [SKYolAdimiDTO]
+    /// Tam liste (`all.count == progress.total`), `TRIAL_PATH` sırası. Eski sunucuda yok.
+    let all: [SKYolAdimiDTO]?
     let progress: SKYolIlerlemesiDTO
+    /// THE FIRST WEEK — dört satır. Eski sunucuda yok.
+    let week: [SKHaftaSatiriDTO]?
     let serverNow: String
 }
 
