@@ -12,7 +12,8 @@ MUTASYON SINAVI — `tr_tablo_adi_guard.py` (sk-tr-terim-buyuk, 2026-10-08)
   M8 · ProofShelf pending `sicil.lore.rank` yine "Tahta…" (`/* */` önekli) → T4
   M9 · av-defteri JSON `ad_TR` yine "TAHTA EĞİMİ"              → T4
   M10 · HaritaKarti Swift `satirTr` yine "Tahta kapanırken…"   → T4
-  M11 · Anteroom istisnası kapanır (Server aynası geldi)        → T5
+  M11 · Anteroom pending yine "Tahtayı yeniden oku" (istisna kapandı) → T4 (tur 13b)
+  M13 · TR `daily.ch.subtitle` yine "Tahta herkes için aynı" → T1/T4 (tur 13b)
   M12 · T4 dize deseni körleşir                                 → VAKUM
   KONTROL · Clash oyun alanı "Tahta okunuyor…" (istisna) dokunulmaz → yeşil
 
@@ -62,7 +63,9 @@ MUT = [
     ("M8 ProofShelf önekli", PROOF, '"Tablo ne yapmak', '"Tahta ne yapmak', "ProofShelf.tr.strings.pending#sicil.lore.rank"),
     ("M9 JSON ad_TR", AVJ, '"ad_TR": "TABLO EĞİMİ"', '"ad_TR": "TAHTA EĞİMİ"', "av-defteri-icerik.json#?:ad_TR"),
     ("M10 Swift satirTr", HARITA, 'satirTr: "Tablo kapanırken', 'satirTr: "Tahta kapanırken', "HaritaKarti.swift"),
-    ("M11 istisna kapandı", ANTE, '"Tahtayı yeniden oku"', '"Tabloyu yeniden oku"', "T5"),
+    # Tur 13b: Anteroom istisnası kapandı (Server Blok 71, pano) — artık geri dönen "tahta" T4'tür.
+    ("M11 Anteroom tahtaya döner", ANTE, '"Panoyu yeniden oku"', '"Tahtayı yeniden oku"', "anteroom.op.empty.cta"),
+    ("M13 daily.ch tahtaya döner", LOC, '\\nPano herkes için aynı."', '\\nTahta herkes için aynı."', "daily.ch.subtitle"),
     ("M12 T4 vakum", NOBET, "SATIR_T4 = re.compile(r'^", "SATIR_T4 = re.compile(r'^ASLA", "VAKUM"),
 ]
 
