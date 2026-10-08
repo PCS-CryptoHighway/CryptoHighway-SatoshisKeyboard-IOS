@@ -440,7 +440,8 @@ fi
 # 2026-10-08 · sk-tr-terim-buyuk (KARAR 59 n, orkestra 0c1ead9f): 420 + tr_tablo_adi_guard (leaderboard TR'de tablo / liderlik tablosu; LFK KURULU) = 421; birlesim-6 c521a8a6 hizalaması: 423 + tr_tablo_adi_guard = 424.
 # 2026-10-08 · sk-streak-anatomi (SK Streak sayfası, M0 `streak`): 423 (birlesim-6 c521a8a6) + sk_streak_kapisi_guard (K1–K5) + sk_seri_cumlesi_guard (C1–C4) + sk_streak_anatomi_guard (A1–A7) = 426.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-tr-terim-buyuk 44f81dba (ff, 424) + sk-streak-anatomi 9a1a34fe (Blok 52): 424 + sk_streak_kapisi_guard + sk_seri_cumlesi_guard + sk_streak_anatomi_guard = 427.
-NOBET_TABANI=427
+# 2026-10-08 · sk-k6-birlesim-6 TR görülenler (orkestra 65c93b6f): 427 + tr_gorulen_uc_guard (Daily Streak adı · leaderboard sütunları TR · ajan çipleri alt satıra iner) = 428.
+NOBET_TABANI=428
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
