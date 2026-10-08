@@ -98,6 +98,14 @@ struct PushDeepLinkHost: View {
             // M3 (I4-K): davet linkinin evi INVITE & GIFT. Kodu kabul etmek
             // (`POST /sk/invite/accept`) ekranın işi (I4-D); yol burada biter.
             router.pushSkInviteGift()
+        case "/train":
+            // TI-5: Train'in evi SK'de LESSONS kökü (`SKTrainKoku`) — çekmecenin
+            // TRAIN kök satırıyla aynı yol: pil LESSONS, açık çip düşer, yığın
+            // boşalır. Bayrak kapalıysa kök "kapalı"yı dürüstçe yazar. Classic
+            // kabukta Train yüzeyi YOK: uydurma varış yerine no-op (DURUM bulgusu).
+            if SKKabukSecimi.ortak.mod == .sk {
+                SKKabukDurumu.ortak.dunyaKokuneGit(.train, pil: "lessons", router: router)
+            }
         default:
             // Bilinmeyen yol: no-op — eski build yeni şablon linkinde kırılmaz.
             break
