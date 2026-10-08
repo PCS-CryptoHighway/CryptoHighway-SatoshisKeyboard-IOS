@@ -206,9 +206,23 @@ struct LFABadgeSection: View {
                     .foregroundStyle(Color.brandGold)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(active.displayName)
+                    // Sunucunun `displayName`i "<KOD> Badge" (ham kayıt);
+                    // eşya kodu geldiyse oyuncunun gördüğü eşya adı okunur.
+                    Text(active.itemCode.map { lfaVM.pasifEsyaAdi($0) } ?? active.displayName)
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(Color.brandGold)
+
+                    // KARAR 67 (D6) — pasifin kendi seviyesi + durumu.
+                    if active.passiveState != nil {
+                        Text(Self.durumSatiri(active))
+                            .rdlYazi(.rozet)
+                            .foregroundStyle(active.uyuyor ? Color.rdlSoluk : Color.brandCyan)
+                    }
+                    if active.uyuyor {
+                        Text(AppLocale.t("lfa.passive.asleep.line"))
+                            .rdlYazi(.bilgi)
+                            .foregroundStyle(Color.rdlSoluk)
+                    }
 
                     if let desc = active.description {
                         Text(desc)
@@ -233,9 +247,13 @@ struct LFABadgeSection: View {
 
                             Spacer()
 
-                            Text(formatPassiveValue(passive.value))
-                                .font(.inter(normalize(12), weight: .bold))
-                                .foregroundStyle(Color.brandGold)
+                            // KARAR 66 — Gold bonusu yüzdesini ve tavanını
+                            // satırın kendisinde söyler; "70x" çarpan değildi.
+                            if !passive.goldBonusu {
+                                Text(formatPassiveValue(passive.value))
+                                    .font(.inter(normalize(12), weight: .bold))
+                                    .foregroundStyle(Color.brandGold)
+                            }
                         }
                     }
                 }
@@ -270,6 +288,13 @@ struct LFABadgeSection: View {
     }
 
     // MARK: - Helpers
+    static func durumSatiri(_ active: BadgeStatus.ActiveBadge) -> String {
+        if active.uyuyor { return AppLocale.t("lfa.passive.state.asleep") }
+        let durum = AppLocale.t("lfa.passive.state.active")
+        guard let lvl = active.passiveLevel else { return durum }
+        return AppLocale.t("lfa.passive.level", TrueScale.exact(lvl)) + " · " + durum
+    }
+
     private func formatPassiveValue(_ value: Double) -> String {
         if value == value.rounded() {
             return String(format: "%.0fx", value)

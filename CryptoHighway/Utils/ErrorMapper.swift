@@ -252,6 +252,11 @@ struct ErrorMapper {
             "KEYBOARD_REQUIRED": (
                 code: .keyboardRequired, key: "errors.backend.keyboardRequired"
             ),
+            // KARAR 67 (Server `v3-badge/badge.service.ts` 400
+            // `passive_not_owned`, kod `PASSIVE_NOT_OWNED`) — seçici hatası.
+            "PASSIVE_NOT_OWNED": (
+                code: .passiveNotOwned, key: "errors.backend.passiveNotOwned"
+            ),
             // Misafir kapısı (S1-S10'un son iOS halkası, 2026-08-15):
             // sunucu claim/emir yollarında 403 + bu kodu atar
             // (account-link.guard.ts). Karşılığı yokken misafir ham EN

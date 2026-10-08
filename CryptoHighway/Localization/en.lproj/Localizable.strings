@@ -5042,3 +5042,24 @@
 
 /* dil-rol 10-07 (h.34) — Mine Rift günlük oran; "24 USD / 24 h." sabit EN idi. */
 "rift.rate.daily" = "24 virtual $ / 24 h";
+
+/* U2 ekonomi 10-08 — KARAR 66/67/68 (Server sk-u1u5-ekonomi). Ultimate bonusu
+   Gold öder (günde en çok 1.000; sayı Server ULTIMATE_GOLD_GUNLUK_TAVAN ile
+   nöbette karşılaştırılır); rozet pasifi yalnız sahip olunan eşyadan, kendi
+   seviyesinde; sahipsiz pasif uyur. RN U3 aynı anahtarları kullanır. */
+"lfa.gold.earned" = "+%@ Gold · Ultimate bonus";
+"lfa.gold.capFull" = "Today's Gold bonus is full.";
+"lfa.gold.bonusLine" = "Gold bonus +%@%% · up to 1,000 Gold a day";
+"stat.ULTIMATE_MASTER" = "Gold Bonus";
+"stat.ATACK_MASTER" = "Combo Damage Bonus";
+"lfa.passive.state.active" = "ACTIVE";
+"lfa.passive.state.asleep" = "ASLEEP";
+"lfa.passive.level" = "Lv %@";
+"lfa.passive.asleep.line" = "You don't own this item. It wakes when you do.";
+"lfa.passive.asleep.toastTitle" = "Your badge passive is asleep";
+"lfa.passive.asleep.toastBody" = "Your badge passive %@ is asleep: you don't own it. It wakes when you do.";
+"errors.backend.passiveNotOwned" = "You don't own this item.";
+"lfa.passive.picker.title" = "Select Badge Passive";
+"lfa.passive.picker.rule" = "Choose an item you own; it works at that item's own level.";
+"lfa.passive.failed" = "Passive Failed";
+"subs.ultimate.scope" = "Virtual $ is never sold or boosted. Items change how LFA plays; your $ comes only from your own runs.";
