@@ -57,7 +57,7 @@ enum HistoryPara {
 
     /// Birim fiyat: dolarlı ağda "$119.63", değilse eski biçim.
     static func fiyat(_ price: String, dolarli: Bool) -> String {
-        guard dolarli, let d = SKCoinPara.fiyatMetni(p1xMetni: price, dil: AppLocale.paraDili) else { return formattedPrice(price) }
+        guard dolarli, let d = SKCoinPara.fiyatMetni(p1xMetni: price, dil: AppLocale.paraDili) else { return formattedPrice(price, dil: AppLocale.paraDili) }
         return d
     }
 
@@ -71,7 +71,7 @@ enum HistoryPara {
     /// birim fiyatı); değilse eski satır.
     static func oranSatiri(quoteName: String, baseName: String, price: String) -> String {
         guard dolarli(quoteName, baseName) else {
-            return "1 \(quoteName) = \(formattedPrice(price)) \(baseName)"
+            return "1 \(quoteName) = \(formattedPrice(price, dil: AppLocale.paraDili)) \(baseName)"
         }
         let esya = P1XSymbol.isSoftCurrency(quoteName) ? baseName : quoteName
         return "1 \(esya) = \(fiyat(price, dolarli: true))"
