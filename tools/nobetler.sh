@@ -394,7 +394,8 @@ fi
 # 2026-10-03 · sk-tf2009-birlesim (K1–K3 + açılış Ö1): 397 + acilis_perf_guard = 398.
 # 2026-10-06 · sk-dil-rol (TF 2009 K5…K12): 398 + dil_rol_guard (eski EN literal yok · girdi ayracı tek kapı · seri tek biçim · görünen ad · oran dürüst) = 399.
 # 2026-10-06 · sk-dil-rol (canlı dil, Reader 10-06): 399 + canli_dil_mutlak_guard (simulated/simüle/stale/bayat/replayed/demo/SIM oyuncu metninde 0; istisna yalnız hukuki metin) = 400.
-NOBET_TABANI=400
+# 2026-10-08 · sk-yol-supurme: 400 + ad_yol_sizinti_guard (izlenen dosyaya ev dizini yolu / kişisel ad girmez; 172 dosyalık taban cırcır, yalnız aşağı) = 401.
+NOBET_TABANI=401
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

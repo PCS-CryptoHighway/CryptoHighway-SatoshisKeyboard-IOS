@@ -717,7 +717,7 @@ final class AuthViewModel: ObservableObject {
                     // ÖNEMLİ: error → CreateAccount yönlendirmesi YALNIZ 404
                     // (notFound) için. Timeout/5xx/401 durumunda mevcut user
                     // hesabı kaybolmuş gibi davranmıyoruz; retry alert.
-                    // Bug raporu: "uzayzihin@gmail.com hesabıma giriş yapılmıyor"
+                    // Bug report: a user could not sign in
                     // — backend yavaşlığında /users/me timeout veriyordu, kod
                     // 404 sanıp signup ekranına itmişti.
                     self.getAuthUser(forceRefresh: true, onSuccess: {
