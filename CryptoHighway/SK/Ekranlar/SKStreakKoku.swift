@@ -59,8 +59,8 @@ struct SKStreakKoku: View {
         .pageTitle(AppLocale.t("sk.cekmece.streak", value: "STREAK"))
         .refreshable { await servis.yenile() }
         .task {
-            await servis.yenile()
             bildirimIzni = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            await servis.yenile()
         }
         .onChange(of: scenePhase) { _, yeni in
             if yeni == .active { Task { await servis.yenile() } }
@@ -175,7 +175,7 @@ struct SKStreakKoku: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(4)) {
                 Text(verbatim: SKIlerlemeMetin.t("ilerleme.cumle.council"))
-                    .rdlYazi(.satir)
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -202,7 +202,7 @@ struct SKStreakKoku: View {
             } else if let y {
                 if y.steps.isEmpty {
                     Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti"))
-                        .rdlYazi(.satir)
+                        .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                 } else {
                     VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -232,7 +232,7 @@ struct SKStreakKoku: View {
                     .rdlYazi(.dugme)
                     .foregroundStyle(adim.current ? Color.rdlMetin : Color.rdlSoluk)
                 Text(verbatim: adim.body)
-                    .rdlYazi(.satir)
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -294,7 +294,7 @@ struct SKStreakKoku: View {
                     goldKutulari(s)
                     claimSatiri(s)
                     Text(verbatim: SKIlerlemeMetin.t("ilerleme.gold.dipnot"))
-                        .rdlYazi(.satir)
+                        .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -340,7 +340,7 @@ struct SKStreakKoku: View {
             SKRozet(metin: SKIlerlemeMetin.t("ilerleme.gold.alindi"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
         } else if !s.todayCounted {
             Text(verbatim: SKIlerlemeMetin.t("ilerleme.gold.oyna"))
-                .rdlYazi(.satir)
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSoluk)
         } else {
             SKAksiyonTusu(etiket: SKIlerlemeMetin.t("ilerleme.gold.al", s.goldToday),
