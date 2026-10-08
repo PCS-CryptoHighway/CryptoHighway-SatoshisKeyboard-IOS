@@ -297,7 +297,7 @@ struct LFABadgeSection: View {
         if active.uyuyor { return AppLocale.t("lfa.passive.state.asleep") }
         let durum = AppLocale.t("lfa.passive.state.active")
         guard let lvl = active.passiveLevel else { return durum }
-        return AppLocale.t("lfa.passive.level", TrueScale.exact(lvl)) + " · " + durum
+        return AppLocale.t("lfa.passive.level", TrueScale.exact(lvl, dil: AppLocale.paraDili)) + " · " + durum
     }
 
     private func formatPassiveValue(_ value: Double) -> String {

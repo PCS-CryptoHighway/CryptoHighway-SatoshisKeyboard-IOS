@@ -284,7 +284,7 @@ extension ItemBlueprint {
     private static func bicim(_ v: Double, birim: ItemStatBirimi) -> String {
         let govde: String
         if v == v.rounded() {
-            govde = TrueScale.exact(Int(v))
+            govde = TrueScale.exact(Int(v), dil: AppLocale.paraDili)
         } else {
             govde = String(format: "%.1f", v)
         }

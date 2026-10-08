@@ -277,7 +277,7 @@ struct LiveEventDetailView: View {
             .gold ?? 0
         let text = gold > 0
             // GEREK-0084 · para yüzeyi DAİMA tam: bakiyeye yazılan ödül kısaltılmaz.
-            ? String(format: AppLocale.t("event.final.settled"), rank, TrueScale.exact(gold))
+            ? String(format: AppLocale.t("event.final.settled"), rank, TrueScale.exact(gold, dil: AppLocale.paraDili))
             : AppLocale.t("event.final", rank)
         return Text(text)
             .foregroundStyle(accent)
@@ -314,7 +314,7 @@ struct LiveEventDetailView: View {
                         Spacer()
                         if let gold = tier.gold, gold > 0 {
                             // GEREK-0084 · ödül miktarı tam (FACT-4).
-                            Text("+\(TrueScale.exact(gold)) Gold")
+                            Text("+\(TrueScale.exact(gold, dil: AppLocale.paraDili)) Gold")
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.rdlAltinMetin)
                         }

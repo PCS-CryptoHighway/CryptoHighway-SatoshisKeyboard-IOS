@@ -240,7 +240,7 @@ struct SKCaravanOfficialListesi: View {
             Button(SKCoinMetin.t("caravan.resmi.onay.vazgec"), role: .cancel) {}
         } message: { n in
             Text(SKCoinMetin.t("caravan.resmi.onay.mesaj",
-                               TrueScale.exact(n.satir.priceGold * n.adet),
+                               TrueScale.exact(n.satir.priceGold * n.adet, dil: AppLocale.paraDili),
                                goldMetni))
         }
     }
@@ -323,7 +323,7 @@ struct SKCaravanOfficialListesi: View {
         return SKYuzeyKarti(baslik: satir.name, rozet: SKRozet(metin: satir.line, renk: .rdlSoluk), yogun: true) {
             VStack(alignment: .leading, spacing: normalize(8)) {
                 HStack(spacing: normalize(8)) {
-                    SKParaCipi(deger: TrueScale.exact(satir.priceGold), birim: .gold, renk: .rdlMetin)
+                    SKParaCipi(deger: TrueScale.exact(satir.priceGold, dil: AppLocale.paraDili), birim: .gold, renk: .rdlMetin)
                     SKRozet(metin: Self.rozet, renk: .rdlVurgu)
                     Spacer(minLength: 0)
                     if let n = eldeki(satir.itemCode) {
@@ -340,7 +340,7 @@ struct SKCaravanOfficialListesi: View {
                     adetSecici(satir.itemCode, adet: adet, azami: azami)
                     Spacer(minLength: 0)
                     SKYuzeyEtiketi(metin: SKCoinMetin.t("caravan.resmi.toplam"))
-                    SKParaCipi(deger: TrueScale.exact(satir.priceGold * adet), birim: .gold, renk: .rdlMetin)
+                    SKParaCipi(deger: TrueScale.exact(satir.priceGold * adet, dil: AppLocale.paraDili), birim: .gold, renk: .rdlMetin)
                 }
                 if adet >= azami {
                     SKYuzeyDurumu(metin: SKCoinMetin.t("caravan.resmi.azami", azami))
@@ -421,7 +421,7 @@ struct SKCaravanOfficialListesi: View {
                 name: .realizePop,
                 object: RealizePayload(
                     heroText: n.satir.name.buyukHarf(.kod) + " ×\(n.adet)",
-                    subtitle: SKCoinMetin.t("caravan.resmi.makbuz", TrueScale.exact(harcanan), Self.rozet),
+                    subtitle: SKCoinMetin.t("caravan.resmi.makbuz", TrueScale.exact(harcanan, dil: AppLocale.paraDili), Self.rozet),
                     magnitude: .medium,
                     tone: .gain,
                     sound: .reward

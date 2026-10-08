@@ -82,7 +82,7 @@ def main() -> int:
             "Hero combo R1'de DEĞİL: `numeralText` `formatToShortNumber(comboValue)` "
             "kullanmalı (§7b.3 R1). Ham `rawCombo` dört haneyi geçince 72pt hero taşar."
         )
-    if "accessibilityValue" not in lfa or "TrueScale.exact(comboValue)" not in lfa:
+    if "accessibilityValue" not in lfa or "TrueScale.exact(comboValue, dil: AppLocale.paraDili)" not in lfa:
         ihlaller.append(
             "R1'in ŞARTI eksik: kısaltılan hero `.accessibilityValue(TrueScale.exact(...))` "
             "ile TAM değeri taşımalı — 'hiçbir şey gizlenmiyor, rakam basılmıyor'."

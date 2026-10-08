@@ -65,17 +65,17 @@ enum SKPaketParasi: String, CaseIterable, Hashable {
     case keys
 
     /// Sunucu birimi → oyuncu metni. Gold tam sayı, H2O centi (§4.1), KEYS keyUnits.
-    func metin(_ miktar: Int) -> String {
+    /// Dil uygulamanın SEÇİLİ dili (KARAR 52 b · K6 I-K6-8); H2O eskiden cihaz
+    /// bölgesini okuyordu. EN `12,500 gold` · `1,200.50 H2O` · TR `12.500 gold` ·
+    /// `1.200,50 H2O` (centi tam 100 katıysa kesir yok).
+    func metin(_ miktar: Int, dil: SKParaDili) -> String {
         switch self {
         case .gold:
-            return TrueScale.exact(miktar) + " gold"   // Gold sayı biçimi tek: K3
+            return TrueScale.exact(miktar, dil: dil) + " gold"   // Gold sayı biçimi tek: K3
         case .h2o:
-            let tam = Double(miktar) / 100
-            let bicim = miktar % 100 == 0 ? tam.formatted(.number.precision(.fractionLength(0)))
-                                          : tam.formatted(.number.precision(.fractionLength(2)))
-            return "\(bicim) H2O"
+            return SKSayi.sayi(Double(miktar) / 100, hane: miktar % 100 == 0 ? 0 : 2, dil: dil) + " H2O"
         case .keys:
-            return SKKeysBicim.metin(miktar, dil: AppLocale.paraDili)
+            return SKKeysBicim.metin(miktar, dil: dil)
         }
     }
 }

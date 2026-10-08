@@ -20,6 +20,13 @@
 //  `formatToShortNumber` (SymbolFormatting.swift) zaten aynı davranışta;
 //  yerel `String(format: "%.1fK")` kopyaları HALF-UP oldukları için yasaktır.
 //
+//  DİL (K6 · I-K6-8, KARAR 52 b/i): her formatter `dil: SKParaDili` alır —
+//  uygulamanın SEÇİLİ dili (`AppLocale.paraDili`), cihaz bölgesi değil.
+//  EN `12,340.50` · TR `12.340,50`. Rakamlar ve `.floor` yuvarlama İKİ DİLDE
+//  AYNIDIR: tek `en_US_POSIX` formatter rakamı kurar, `yerel` yalnız ayracı
+//  dile çevirir (EN çıktısı bayt bayt eskisi). Dilsiz imzalar geçişte
+//  deprecated, eski çıktıyla kalır (çağrı yeri I-K6-5/7/9); I-K6-son siler.
+//
 //  NOT: burada yalnız BUGÜN ÇAĞRILAN fonksiyonlar vardır. FACT-BALANCE
 //  `balance()` formu (`1.9M+`) bilinçli olarak YAZILMADI — v1 varsayılanı
 //  "daima tam" (denetim kararı R5 / BLOKE-7).
@@ -71,17 +78,25 @@ enum TrueScale {
     // MARK: - R2 LEDGER — tam sayı
 
     /// Gruplu tam sayı. Bakiyeye yazılan Gold, üye sayısı, anchor değeri…
-    static func exact(_ v: Int) -> String {
-        ledgerFormatter.string(from: NSNumber(value: v)) ?? "\(v)"
+    /// EN `1,234` · TR `1.234`.
+    static func exact(_ v: Int, dil: SKParaDili) -> String {
+        yerel(ledgerFormatter.string(from: NSNumber(value: v)) ?? "\(v)", dil)
     }
+
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-5/7/9)")
+    static func exact(_ v: Int) -> String { exact(v, dil: .en) }
 
     // MARK: - FACT — PARA (PnL / bakiye / değer)
 
     /// Para değeri, daima 2 hane, kısaltmasız. FACT-1/2/3.
-    static func exactMoney(_ v: Double) -> String {
-        guard v.isFinite else { return "0.00" }
-        return moneyFormatter.string(from: NSNumber(value: v)) ?? String(format: "%.2f", v)
+    /// EN `12,340.50` · TR `12.340,50`.
+    static func exactMoney(_ v: Double, dil: SKParaDili) -> String {
+        guard v.isFinite else { return yerel("0.00", dil) }
+        return yerel(moneyFormatter.string(from: NSNumber(value: v)) ?? String(format: "%.2f", v), dil)
     }
+
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-5/7/9)")
+    static func exactMoney(_ v: Double) -> String { exactMoney(v, dil: .en) }
 
     /// `Decimal` değer → "12.34". **DOUBLE'A UĞRAMAZ.**
     ///
@@ -91,40 +106,62 @@ enum TrueScale {
     ///    %90'ı gerçekte ...245,70 iken ekranda ...246,00 çıkıyordu. Parçalar
     ///    bütünü 0,30 AŞIYORDU ve hata OYUNCUNUN LEHİNEYDİ — yasa bunu ayrıca
     ///    yasaklar ("hiçbir yuvarlama oyuncunun lehine olamaz").
-    static func exactMoney(_ d: Decimal) -> String {
-        moneyFormatter.string(from: NSDecimalNumber(decimal: d))
-            ?? NSDecimalNumber(decimal: d).stringValue
+    static func exactMoney(_ d: Decimal, dil: SKParaDili) -> String {
+        yerel(moneyFormatter.string(from: NSDecimalNumber(decimal: d))
+                  ?? NSDecimalNumber(decimal: d).stringValue, dil)
     }
+
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-5/7/9)")
+    static func exactMoney(_ d: Decimal) -> String { exactMoney(d, dil: .en) }
 
     /// Backend Decimal string'i (örn. "12.340000000000002") → "12.34".
     /// Ham `String(num)` sızıntısına karşı tek savunma hattı.
-    static func exactMoney(_ s: String?) -> String {
+    static func exactMoney(_ s: String?, dil: SKParaDili) -> String {
         guard
             let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines),
             !raw.isEmpty,
             let dec = Decimal(string: raw, locale: Locale(identifier: "en_US_POSIX"))
-        else { return "0.00" }
-        return moneyFormatter.string(from: NSDecimalNumber(decimal: dec))
-            ?? String(format: "%.2f", (dec as NSDecimalNumber).doubleValue)
+        else { return yerel("0.00", dil) }
+        return yerel(moneyFormatter.string(from: NSDecimalNumber(decimal: dec))
+                         ?? String(format: "%.2f", (dec as NSDecimalNumber).doubleValue), dil)
     }
+
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-5/7/9)")
+    static func exactMoney(_ s: String?) -> String { exactMoney(s, dil: .en) }
 
     // MARK: - FACT — MİKTAR (ödül / maliyet / item fiyatı)
 
     /// Bakiyeye yazılacak ödül veya ödenecek maliyet. FACT-4 / FACT-6.
-    static func exactAmount(_ v: Double) -> String {
+    /// EN `1,240.5` · TR `1.240,5`.
+    static func exactAmount(_ v: Double, dil: SKParaDili) -> String {
         guard v.isFinite else { return "0" }
-        return amountFormatter.string(from: NSNumber(value: v)) ?? "\(Int(v))"
+        return yerel(amountFormatter.string(from: NSNumber(value: v)) ?? "\(Int(v))", dil)
     }
+
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-5/7/9)")
+    static func exactAmount(_ v: Double) -> String { exactAmount(v, dil: .en) }
 
     /// Backend Decimal string'i → gruplu tam miktar. Parse edilemezse ham
     /// string aynen döner (uydurma sayı basmaktan iyidir).
-    static func exactAmount(_ s: String?) -> String {
+    static func exactAmount(_ s: String?, dil: SKParaDili) -> String {
         guard
             let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines),
             !raw.isEmpty
         else { return "0" }
         guard let dec = Decimal(string: raw, locale: Locale(identifier: "en_US_POSIX"))
         else { return raw }
-        return amountFormatter.string(from: NSDecimalNumber(decimal: dec)) ?? raw
+        return amountFormatter.string(from: NSDecimalNumber(decimal: dec)).map { yerel($0, dil) } ?? raw
+    }
+
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-5/7/9)")
+    static func exactAmount(_ s: String?) -> String { exactAmount(s, dil: .en) }
+
+    // MARK: - DİL
+
+    /// `en_US_POSIX` çıktısının (`12,340.50`: rakam · `,` · `.` · `-`) ayracını
+    /// dile çevirir: EN aynen · TR `12.340,50`. Rakam ve yuvarlama dokunulmaz.
+    static func yerel(_ posix: String, _ dil: SKParaDili) -> String {
+        guard dil == .tr else { return posix }
+        return String(posix.map { $0 == "," ? "." : ($0 == "." ? "," : $0) })
     }
 }

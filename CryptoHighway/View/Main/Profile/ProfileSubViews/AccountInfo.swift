@@ -68,7 +68,7 @@ struct AccountInfo: View {
         if userVM.userItems.isEmpty { return "" }
         var parcalar: [String] = []
         if let g = gold, g > 0 {
-            parcalar.append(AppLocale.t("account.delete.loss.gold") + " " + TrueScale.exact(g))
+            parcalar.append(AppLocale.t("account.delete.loss.gold") + " " + TrueScale.exact(g, dil: AppLocale.paraDili))
         }
         if !esyalar.isEmpty {
             parcalar.append(AppLocale.t("account.delete.loss.items") + " \(esyalar.count)")

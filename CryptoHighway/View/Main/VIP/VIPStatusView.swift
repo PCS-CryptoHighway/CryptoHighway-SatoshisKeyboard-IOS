@@ -369,7 +369,7 @@ struct VIPStatusView: View {
                 //      yeni sabit-punto sitesini reddetti; `.caption2`
                 //      Dynamic Type ile büyür.
                 if let odenek = t.monthlyStipendGold, odenek > 0 {
-                    Text(AppLocale.t("vip.perk.stipend", TrueScale.exact(odenek)))
+                    Text(AppLocale.t("vip.perk.stipend", TrueScale.exact(odenek, dil: AppLocale.paraDili)))
                         .font(.system(.caption2, design: .monospaced))
                         .foregroundStyle(lit ? rungColor.opacity(0.85)
                                              : Color.rdlSolukIkincil.opacity(0.8))
@@ -461,7 +461,7 @@ struct VIPStatusView: View {
 
             if let stipend = s.monthlyStipendGold, stipend > 0 {
                 // GEREK-0084 · aylık Gold maaşı para yüzeyidir — tam yazılır.
-                perkRow(icon: "gift.fill", text: AppLocale.t("vip.perk.stipend", TrueScale.exact(stipend)), accent: accent, on: active)
+                perkRow(icon: "gift.fill", text: AppLocale.t("vip.perk.stipend", TrueScale.exact(stipend, dil: AppLocale.paraDili)), accent: accent, on: active)
             }
             perkRow(icon: "seal.fill", text: AppLocale.t("vip.perk.frame"), accent: accent, on: active)
 

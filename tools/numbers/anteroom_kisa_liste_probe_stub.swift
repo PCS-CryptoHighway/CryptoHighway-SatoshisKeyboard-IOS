@@ -31,10 +31,16 @@ struct TierDisplayInfo {
 enum AppLocale {
     /// Gerçek imza: anahtar yoksa `value` yedeğe düşer — stub tam olarak onu yapar.
     static func t(_ key: String, value: String) -> String { value }
+    /// Gerçek uç `SKParaDili(kod: code)` (K6 · I-K6-8); fikstürde dil EN.
+    static var paraDili: SKParaDili { .en }
 }
 
+/// `SK/Cekirdek/SKSanalDolar.swift` aynası — yalnız durumlar.
+enum SKParaDili { case en, tr }
+
 enum TrueScale {
-    static func exact(_ v: Int) -> String { String(v) }
+    /// Gerçek imza `exact(_:dil:)` (K6 · I-K6-8); fikstürün kapsamı kural mantığı.
+    static func exact(_ v: Int, dil: SKParaDili) -> String { String(v) }
 }
 
 // MARK: - AnteroomShortlist.swift'in dış uçları

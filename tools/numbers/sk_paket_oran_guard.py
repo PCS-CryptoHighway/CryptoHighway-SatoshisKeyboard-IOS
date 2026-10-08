@@ -128,8 +128,8 @@ def main():
 
     # O3 — tablo yüzdeyi DTO'dan türetir
     tablo = yorumsuz(TABLO.read_text(encoding="utf-8"))
-    if not re.search(r"SKOranBicimi\.yuzde\(\s*\w+\.weightBps\s*\)", tablo):
-        ihlal.append("O3 `SKOranTablosu` yüzdeyi `SKOranBicimi.yuzde(<satır>.weightBps)` ile üretmiyor.")
+    if not re.search(r"SKOranBicimi\.yuzde\(\s*\w+\.weightBps\s*,\s*dil:\s*AppLocale\.paraDili\s*\)", tablo):
+        ihlal.append("O3 `SKOranTablosu` yüzdeyi `SKOranBicimi.yuzde(<satır>.weightBps, dil: AppLocale.paraDili)` ile üretmiyor.")
     if not re.search(r"ForEach\(\s*oranlar\s*\)", tablo):
         ihlal.append("O3 `SKOranTablosu` satırları DTO dizisinden (`ForEach(oranlar)`) gelmiyor.")
 

@@ -1253,7 +1253,7 @@ struct LFAPlayView: View {
                     .contentTransition(.numericText())
                     // R1'in şartı: kısaltılan her yüzey TAM değeri taşır.
                     // Sıfırda etiket de susar — boş dize okunmaz.
-                    .accessibilityValue(comboValue == 0 ? "" : TrueScale.exact(comboValue))
+                    .accessibilityValue(comboValue == 0 ? "" : TrueScale.exact(comboValue, dil: AppLocale.paraDili))
                     // GODLIKE+ tier-geçiş metalik foil sheen — sayı şeklinde mask'lı,
                     // bir kez süpürür (tek atış, plusLighter, repeatForever YOK).
                     .overlay {

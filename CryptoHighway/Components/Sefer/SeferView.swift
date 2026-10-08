@@ -384,7 +384,7 @@ struct SeferView: View {
                                 .rdlYazi(.satir)
                                 .foregroundStyle(Color.brandMuted)
                             Spacer(minLength: normalizeWidth(6))
-                            Text(verbatim: TrueScale.exact(b.zincirHedefi))
+                            Text(verbatim: TrueScale.exact(b.zincirHedefi, dil: AppLocale.paraDili))
                                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
                                 .foregroundStyle(Color.brandMuted)
                         }

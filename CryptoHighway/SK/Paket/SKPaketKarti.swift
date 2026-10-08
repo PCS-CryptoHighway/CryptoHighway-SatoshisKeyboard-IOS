@@ -111,7 +111,7 @@ struct SKPaketKarti: View {
                     hapticFeedback(style: .light)
                     para = p
                 } label: {
-                    Text(verbatim: paket.price.deger(p).map { p.metin($0) } ?? "")
+                    Text(verbatim: paket.price.deger(p).map { p.metin($0, dil: AppLocale.paraDili) } ?? "")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .skTekSatir()
@@ -193,14 +193,14 @@ struct SKPaketKarti: View {
     private var yetmiyorSatiri: String {
         var parca: [String] = []
         if let f = paket.price.deger(para) {
-            var fiyat = AppLocale.t("sk.paket.onay.fiyat", value: "Price") + ": " + para.metin(f)
+            var fiyat = AppLocale.t("sk.paket.onay.fiyat", value: "Price") + ": " + para.metin(f, dil: AppLocale.paraDili)
             if let u = paket.chainFee?.deger(para), u > 0 {
-                fiyat += " + " + para.metin(u) + " " + AppLocale.t("sk.paket.onay.ucret", value: "chain fee")
+                fiyat += " + " + para.metin(u, dil: AppLocale.paraDili) + " " + AppLocale.t("sk.paket.onay.ucret", value: "chain fee")
             }
             parca.append(fiyat)
         }
         if let b = bakiye {
-            parca.append(AppLocale.t("sk.paket.bakiye", value: "Balance") + ": " + para.metin(b))
+            parca.append(AppLocale.t("sk.paket.bakiye", value: "Balance") + ": " + para.metin(b, dil: AppLocale.paraDili))
         }
         if para == .keys { parca.append(SKPaketMetin.keysKaynak(kazanilir: keysKazanilir)) }
         return parca.joined(separator: " · ")
@@ -209,7 +209,7 @@ struct SKPaketKarti: View {
     private var acMetni: String {
         let ac = AppLocale.t("sk.paket.ac", value: "OPEN")
         guard let fiyat = paket.price.deger(para) else { return ac }
-        return "\(ac) · \(para.metin(fiyat))"
+        return "\(ac) · \(para.metin(fiyat, dil: AppLocale.paraDili))"
     }
 
     /// Prototip satırı: "+ chain fee 1 gold · sell-back at opening 102 gold".
@@ -217,9 +217,9 @@ struct SKPaketKarti: View {
     private func ucretSatiri(_: Int) -> String {
         var geri = AppLocale.t("sk.paket.geriAlimSatiri", value: "sell-back 85% at opening")
         if let tutar = paket.buyback?.deger(para) {
-            geri = AppLocale.t("sk.paket.geriAlimTutari", value: "sell-back at opening") + " " + para.metin(tutar)
+            geri = AppLocale.t("sk.paket.geriAlimTutari", value: "sell-back at opening") + " " + para.metin(tutar, dil: AppLocale.paraDili)
         }
         guard let ucret = paket.chainFee?.deger(para) else { return geri }
-        return AppLocale.t("sk.paket.zincirUcreti", value: "+ chain fee") + " \(para.metin(ucret)) · " + geri
+        return AppLocale.t("sk.paket.zincirUcreti", value: "+ chain fee") + " \(para.metin(ucret, dil: AppLocale.paraDili)) · " + geri
     }
 }

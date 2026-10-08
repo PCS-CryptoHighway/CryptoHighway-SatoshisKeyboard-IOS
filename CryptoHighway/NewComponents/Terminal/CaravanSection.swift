@@ -392,7 +392,7 @@ struct CaravanSection: View {
             // SAYI POLİTİKASI §7b.2 FACT-4 — anchor DEĞER satırı bir IAP
             // teklifinin yanında duruyor; satın alma kararını besleyen her
             // rakam tam olmak zorundadır ("1.2K Gold" → "1,240 Gold").
-            return AppLocale.t("caravan.anchor.line", label, TrueScale.exact(g))
+            return AppLocale.t("caravan.anchor.line", label, TrueScale.exact(g, dil: AppLocale.paraDili))
         }()
 
         offerCard(
