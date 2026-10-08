@@ -28,7 +28,7 @@
 "arena.market" = "PİYASA";
 "arena.length" = "SÜRE";
 "arena.minutes" = "%d dk";
-"arena.stake" = "Bakiyenden ayrılan";
+"arena.stake" = "Bakiyenden yatırılan";
 "arena.stake.value" = "%@ · sonuçla geri döner";
 "arena.battery" = "Batarya";
 "arena.battery.value" = "1 gold · H2O yok";
@@ -136,7 +136,7 @@
 "arena.error.offline" = "Canlı fiyat yok · hiçbir şey başlamadı";
 "arena.error.busy" = "Süren bir maçın var";
 "arena.error.battery" = "Batarya için yeterli gold yok";
-"arena.error.funds" = "Maç için $1.000 bakiye gerekir";
+"arena.error.funds" = "Maç için $1.000 yatırmak gerekir";
 "arena.error.full" = "Bütün koltuklar dolu";
 "arena.error.started" = "Royale başladı";
 "arena.error.seated" = "Zaten koltuğun var";

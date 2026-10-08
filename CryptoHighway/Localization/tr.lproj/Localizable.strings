@@ -359,7 +359,7 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
-"Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "İkincil para birimi. Reforge maliyeti + marketplace için. Sanal $ asla satılmaz — oyunda kazanılır.";
+"Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "İkincil para birimi. Reforge maliyeti + pazar için. Sanal $ asla satılmaz — oyunda kazanılır.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
 "Each 3.7s Omegatsu can drop:" = "Her 3,7 sn'lik Omegatsu düşürebilir:";
 
@@ -522,7 +522,7 @@
 "Loading progress…" = "İlerleme yükleniyor…";
 "MTPI" = "MTPI";
 "Macro\nEnvironment" = "Makro\nOrtam";
-"Marketplace History" = "Marketplace Geçmişi";
+"Marketplace History" = "Pazar Geçmişi";
 "Materials consumed - Item preserved" = "Materyaller tüketildi - Eşya korundu";
 "Max" = "Maks";
 "Medium" = "Orta";
@@ -925,10 +925,10 @@
 "common.skip" = "Atla";
 "common.settings" = "Ayarlar";
 /* PK-surec-12 — izin PRIMER'i (EN ile lock-step). Konu adlari ekranda
-   gorulen etiketlerin AYNISI: Sistem / MarketPlace / Trade / Pazarlama /
+   gorulen etiketlerin AYNISI: Sistem / Pazar / Trade / Pazarlama /
    Sosyal. Streak kanonik ad — cevrilmez. Ikinci kapi `common.notNow`. */
 "notifications.primer.title" = "Ne göndereceğiz";
-"notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, MarketPlace, Trade, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
+"notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, Trade, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
 "notifications.primer.cta" = "iOS'a şimdi sor";
 "notifications.disabled.title" = "Bildirimler kapalı";
 "notifications.disabled.body" = "Bunu kullanmak için iOS Ayarlar'dan bildirimleri aç.";
@@ -2903,8 +2903,9 @@
    durumları · UserStats. Market kalemleri PARA yüzeyidir: "Insufficient
    Funds" bakiyenin yetmediği an — güvenin en kırılgan olduğu ekran; oradaki
    İngilizce, satın alma kapısının önünde duruyordu.
-   [K]: GOLD · P1X · Keyboard · Crypto · Activity · Inventory · Marketplace
-   · Operator · COMBO · APS · MASTER. */
+   [K]: GOLD · P1X · Keyboard · Crypto · Activity · Inventory
+   · Operator · COMBO · APS · MASTER. Marketplace TR'de Pazar'dır (tur 17:
+   Server/web/RN TR "pazar"; tr_pazar_yatirilan_guard P2). */
 "market.err.nothingClosed" = "Hiçbir şey kapanmadı. Pozisyonların duruyor — tekrar dene.";
 "market.harvest.title" = "Kazançları Topla";
 "market.err.insufficientFunds" = "Yetersiz Bakiye";
@@ -2924,12 +2925,12 @@
 "chronicle.rose" = "%@ OLARAK YÜKSELDİ · ŞİMDİ %@";
 "trade.loadingMore" = "Daha fazla yükleniyor…";
 "trade.empty.listings.title" = "Aktif ilan yok";
-"trade.empty.listings.body" = "Satışa başlamak için Inventory'deki item'ları Marketplace'te listele.";
+"trade.empty.listings.body" = "Satışa başlamak için Inventory'deki item'ları pazarda listele.";
 "trade.empty.bids.title" = "Alıcı talebi yok";
 "trade.empty.bids.body" = "Diğer Operator'lar ilanlarına teklif verdiğinde talepler burada görünür.";
 "trade.empty.outgoing.title" = "Giden teklif yok";
-"trade.empty.outgoing.body" = "Satıcılarla fiyat pazarlığı için Marketplace'te teklif ver.";
-"trade.cta.openMarketplace" = "Marketplace'i Aç";
+"trade.empty.outgoing.body" = "Satıcılarla fiyat pazarlığı için pazarda teklif ver.";
+"trade.cta.openMarketplace" = "Pazarı Aç";
 "stats.careerPerformance" = "Kariyer Performansı";
 "stats.careerBest" = "Kariyer Rekoru";
 "stats.dailyBest" = "Günlük Rekor";
@@ -3252,7 +3253,7 @@
 "clash.ladder.reason" = "Sıralama satılmaz — iki desteyi de aynı havuz kurar. Sıralamayı biten maçlar doldurur.";
 "clash.match.loading" = "Tahta okunuyor…";
 "clash.match.turn" = "TUR";
-"clash.match.stake" = "BAHİS";
+"clash.match.stake" = "YATIRILAN";
 "clash.match.you" = "SEN";
 "clash.match.rival" = "RAKİP";
 "clash.match.emptyField" = "—";
@@ -3553,7 +3554,7 @@
 "errors.social.clashRace" = "Maç durumu az önce değişti; yenileyip tekrar dene.";
 "errors.social.clashRaiseRace" = "Bahis az önce değişti; tekrar dene.";
 "errors.social.clashSelf" = "Kendinle maç yapamazsın.";
-"errors.social.clashStakeMax" = "Bahis üst sınırın üstünde.";
+"errors.social.clashStakeMax" = "Yatırılan üst sınırın üstünde.";
 "errors.social.clashTurnRace" = "Sıra az önce değişti; tekrar dene.";
 "errors.social.friendAccepterNotFound" = "İsteği kabul edecek oyuncu bulunamadı.";
 "errors.social.friendAlready" = "Zaten arkadaşsınız.";
@@ -4771,9 +4772,9 @@
 "forge.copyScroll" = "Copy Scroll";
 "forge.refineFire" = "REFINE FIRE (REFINEMASTER)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
-"history.market.empty" = "Henüz marketplace aktivitesi yok";
-"history.market.emptyBody" = "Terminal marketplace'te tamamladığın trade'ler burada görünür.";
-"history.market.open" = "Marketplace'i aç";
+"history.market.empty" = "Henüz pazar aktivitesi yok";
+"history.market.emptyBody" = "Terminal pazarında tamamladığın trade'ler burada görünür.";
+"history.market.open" = "Pazarı aç";
 "tutorials.hub.title" = "Nasıl Oynanır";
 "tutorials.hub.subtitle" = "Her oynanış sistemi için hızlı rehberler.";
 "onboarding.quantumReforge" = "Quantum Reforge";

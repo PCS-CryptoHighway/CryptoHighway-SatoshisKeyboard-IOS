@@ -109,7 +109,7 @@
 "uyanis.arcade.up" = "Yukarı";
 "uyanis.arcade.down" = "Aşağı";
 "uyanis.arcade.kat" = "kazanırsa %@";
-"uyanis.arcade.giris" = "giriş %@ gold · miktar sanal $";
+"uyanis.arcade.giris" = "giriş %@ gold · yatırılan sanal $";
 "uyanis.arcade.icindesin" = "İçindesin: %@ %@. Girişten sonra iptal yok.";
 "uyanis.arcade.sec" = "Kilitten önce bir taraf seç.";
 "uyanis.arcade.sensiz" = "Tur sensiz kilitlendi. Sonraki tur %@ içinde.";
@@ -123,7 +123,7 @@
 "uyanis.arcade.seri" = "Gün %@ · Daily Streak başladı";
 "uyanis.arcade.gun" = "Gün %@";
 "uyanis.arcade.ikramiye" = "JACKPOT";
-"uyanis.arcade.iade" = "Kilitle aynı seviye: miktar geri döndü.";
+"uyanis.arcade.iade" = "Kilitle aynı seviye: yatırılan tutar geri döndü.";
 "uyanis.arcade.gitti" = "Bitcoin %@ gitti.";
 "uyanis.arcade.gitti.kucuk" = "Bitcoin %@ gitti ve küçük taraf kazandı.";
 "uyanis.arcade.kilitten" = "kilit %@ → kapanış %@";
@@ -133,7 +133,7 @@
 "uyanis.arcade.kapali.alt" = "İlk strike'ın ve gold'un hesabında.";
 "uyanis.arcade.kapali.alt.goldsuz" = "İlk strike'ın hesabında.";
 "uyanis.arcade.bekliyor" = "Sunucunun turu bekleniyor…";
-"uyanis.arcade.void" = "Kapanışta fiyat yoktu — tur geçersiz, miktar geri döndü.";
+"uyanis.arcade.void" = "Kapanışta fiyat yoktu — tur geçersiz, yatırılan tutar geri döndü.";
 "uyanis.arcade.hata.kilit" = "Tur çoktan kilitlendi.";
 "uyanis.arcade.hata.icinde" = "Bu turda zaten varsın.";
 "uyanis.arcade.hata.gold" = "Giriş için yeterli gold yok.";
