@@ -55,6 +55,8 @@ Denetlediği yüzey:
  Z7  PARK ≡ UX — kaynakta PARK olan kapının hedefi devre dışı + sebep anahtarı
      `ash.gate.<id>.parked`; CANLI kapının hedefi devre dışı DEĞİL — tek istisna
      KAPSAMLI AÇIK kapı: `devre_disi: "kapsam"` + `ash.gate.<id>.scope`.
+     Z7b: sunucu `kul-kaynagi.ts`te `<kapı>Kapisi` kararı olan kapı "kapsam" olmak
+     ZORUNDA (karar dosyası okunamazsa kırmızı).
  Z8  ÖLÇÜM DÜRÜSTLÜĞÜ — herhangi bir an PARK-OLCUM ya da kapı PARK ise üst
      `durum` PARK-OLCUM; `hareket.taban_dosyasi` diskte VAR ve dayanak onu
      anar; kazanım eğrisi GÜN DEĞİL zincirle ölçülür (telemetri sıfır).
@@ -83,7 +85,7 @@ Her örtü çıktıda `⚠ ÖRTÜ` satırıyla BASILIR; örtülü koşum kanonik
   MZ8  KEEP 40pt                                         → 🔴 Z5
   MZ9  SACRIFICE etiketi aynada olmayan anahtar          → 🔴 Z5
   MZ10 yüzey kökü LFA'ya taşınır                         → 🔴 Z6
-  MZ11 SPLIT hedefi devre dışı DEĞİL (kapı PARK)         → 🔴 Z7
+  MZ11 SPLIT hedefi kapsamını kaybeder (sunucu KAPSAMLI) → 🔴 Z7 (Z7b)
   MZ12 üst durum URETILDI (an PARK-OLCUM iken)            → 🔴 Z8
   MZ13 taban dosyası olmayan yola çevrilir                → 🔴 Z8
   MZ14 hedef okuyucu körleştirilir (VAKUM)                → 🔴 (yeşil DÖNMEMELİ)
@@ -99,6 +101,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
+KAPSAM_KARARI = "src/features/user/item/kul-kaynagi.ts"   # SPLIT kapsamının TEK karar yeri (sunucu)
 PAKET = KOK / "ContentPacks/kul-rafi"
 URETEC_YOLU = PAKET / "gen_kul_rafi_strings.py"
 
@@ -440,6 +443,33 @@ def kosu():
                 ihlaller.append(f"Z7 · kapı {ad} KAPSAMLI açık ama sebep anahtarı `ash.gate.{ad.lower()}.scope` değil")
         elif h.get("devre_disi"):
             ihlaller.append(f"Z7 · kapı {ad} kaynakta CANLI ama hedef devre dışı — bayat park")
+
+    # Z7b · KAPSAM KARARI SUNUCUDA (2026-10-08, MZ11 kaçağı). Bildirim SPLIT'i
+    # CANLI der; hangi parçada açık olduğu ise TEK karar yerinde yazılı:
+    # `kul-kaynagi.ts#<kapı>Kapisi` (fails-closed). Böyle bir karar fonksiyonu
+    # olan kapının hedefi "kapsam" OLMAK ZORUNDA — yoksa düğme her parçada açık
+    # görünür, sunucu ödeme rayı olan parçada reddeder: ekran yalan söyler.
+    # Karar dosyası okunamazsa bakılmayan yer yeşil sayılmaz.
+    if bildirim is not None:
+        # Karar dosyası GERÇEK sunucudan okunur (örtü yalnız bildirimi değiştirir:
+        # MK3 kaynağı geçici kopyaya çevirir, kopyanın yanında karar dosyası yoktur).
+        karar_ortu = os.environ.get("KUL_RAFI_KAPSAM_KARARI")
+        try:
+            gercek = uretec.kaynak_bul(None)
+            karar_yolu = Path(karar_ortu) if karar_ortu else Path(str(gercek)[: -len(uretec.GORELI)]) / KAPSAM_KARARI
+        except uretec.Hata:
+            karar_yolu = Path(karar_ortu) if karar_ortu else None
+        if karar_yolu is None or not karar_yolu.exists():
+            ihlaller.append(f"Z7 · kapsam kararı ({KAPSAM_KARARI}) OKUNAMADI — kapsamlı kapı denetlenemedi")
+        else:
+            kapsamli = {a.upper() for a in re.findall(r"export function (\w+)Kapisi\(", karar_yolu.read_text(encoding="utf-8"))}
+            sayac["kapsamli_kapi"] = len(kapsamli)
+            if not kapsamli:
+                ihlaller.append(f"Z7 · kapsam kararı ({KAPSAM_KARARI}) okundu ama `export function <kapı>Kapisi(` YOK — desen çürümüş olabilir")
+            for ad in sorted(kapsamli & set(kapilar)):
+                h = hedef_kapi.get(ad)
+                if h is not None and h.get("devre_disi") != "kapsam":
+                    ihlaller.append(f"Z7 · kapı {ad} sunucuda KAPSAMLI (`{ad.lower()}Kapisi`) ama hedef `devre_disi: \"kapsam\"` değil ({h.get('devre_disi')!r}) — düğme kapsam dışı parçada da açık görünür")
 
     # ── Z8 · ÖLÇÜM DÜRÜSTLÜĞÜ ─────────────────────────────────────────────
     park_var = any(a.get("durum") == "PARK-OLCUM" for a in anlar) or any(k.get("durum") == "PARK" for k in kapilar.values())

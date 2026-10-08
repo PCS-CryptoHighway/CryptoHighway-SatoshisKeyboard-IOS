@@ -199,7 +199,11 @@ def mz10():
 
 
 def mz11():
-    """Z7 — SPLIT kaynakta PARK ama hedef devre dışı DEĞİL."""
+    """Z7b — SPLIT sunucuda KAPSAMLI (`kul-kaynagi.ts#splitKapisi`) ama hedef kapsamını kaybeder.
+
+    (2026-10-08) 986f3d08 SPLIT'i PARK'tan KAPSAMLI AÇIK'a taşıdı; eski beklenti
+    ("kapı PARK") eskidi ve mutasyon YEŞİL kaçıyordu (16/17). Bugünkü yalan:
+    düğme her parçada açık görünür, sunucu ödeme rayı olan parçada reddeder."""
     def d(s):
         hedef(s, "SPLIT")["devre_disi"] = False
     return {"KUL_RAFI_YUZEY_JSON": str(sozlesme_kopyasi("mz11", d))}
@@ -261,7 +265,7 @@ ADIMLAR = [
     ("MZ8", "KEEP 40pt", "Z5", mz8, "KIRMIZI"),
     ("MZ9", "SACRIFICE etiketi aynada olmayan anahtar", "Z5", mz9, "KIRMIZI"),
     ("MZ10", "yüzey kökü LFA'ya taşınır", "Z6", mz10, "KIRMIZI"),
-    ("MZ11", "SPLIT hedefi devre dışı DEĞİL (kapı PARK)", "Z7", mz11, "KIRMIZI"),
+    ("MZ11", "SPLIT hedefi kapsamını kaybeder (sunucu KAPSAMLI)", "Z7", mz11, "KIRMIZI"),
     ("MZ12", "üst durum URETILDI (an PARK-OLCUM iken)", "Z8", mz12, "KIRMIZI"),
     ("MZ13", "taban dosyası olmayan yola çevrilir", "Z8", mz13, "KIRMIZI"),
     ("MZ14", "hedef okuyucu körleştirilir (VAKUM)", "vakum", mz14, "KIRMIZI"),

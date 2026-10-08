@@ -32,7 +32,8 @@ MZ9  SACRIFICE etiketi aynada olmayan anahtar       bekle=KIRMIZI  gerçek=KIRMI
       | 🔴 Z5 · hedef `SACRIFICE` anahtarı EN aynasında YOK: ash.gate.sacrifice.missing
 MZ10 yüzey kökü LFA'ya taşınır                      bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z6 · TEK YASA
       | 🔴 Z6 · yüzey kökü boş ya da LFA'ya dokunuyor: 'LFA › Tap Zone › Ash Shelf'
-MZ11 SPLIT hedefi devre dışı DEĞİL (kapı PARK)      bekle=KIRMIZI  gerçek=YESIL    ❌  kırılan=—
+MZ11 SPLIT hedefi kapsamını kaybeder (sunucu KAPSAMLI) bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z7 · TEK YASA
+      | 🔴 Z7 · kapı SPLIT sunucuda KAPSAMLI (`splitKapisi`) ama hedef `devre_disi: "kapsam"` değil (False) — düğme kapsam dışı parçada da açık görünür
 MZ12 üst durum URETILDI (an PARK-OLCUM iken)        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z8 · TEK YASA
       | 🔴 Z8 · park edilmiş an/kapı var ama üst durum 'URETILDI' — PARK-OLCUM olmalı
 MZ13 taban dosyası olmayan yola çevrilir            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z8 · TEK YASA
@@ -45,4 +46,4 @@ MK3  kaynakta TR eşik adı değişir                   bekle=YESIL    gerçek=Y
 ==========================================================================
 GERİ YÜKLEME sonrası taban → exit 0  🟢
 ağaç: TEMİZ (yedekle birebir)
-SONUÇ: 16/17 adım beklendiği gibi.
+SONUÇ: 17/17 adım beklendiği gibi.
