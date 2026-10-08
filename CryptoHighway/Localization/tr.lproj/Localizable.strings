@@ -3969,7 +3969,7 @@
 "sk.arcade.kat" = "kazanırsa %@";
 "sk.arcade.havuz" = "havuz %@";
 "sk.arcade.giris" = "giriş %@ gold · iptal yok";
-"sk.arcade.miktar.sabit" = "Miktar bu tur için sabit";
+"sk.arcade.miktar.sabit" = "Yatırılan bu tur için sabit";
 "sk.arcade.sec" = "Kilitten önce bir taraf seç.";
 "sk.arcade.icindesin" = "Sonraki turdasın: %@ %@.";
 "sk.arcade.icinde" = "İÇİNDE";
@@ -3994,9 +3994,9 @@
 "sk.arcade.sonuc.kapat" = "TAMAM";
 "sk.arcade.gitti" = "Fiyat %@ gitti.";
 "sk.arcade.gitti.kucuk" = "Fiyat %@ gitti · küçük taraf kazandı.";
-"sk.arcade.iade.duz" = "Kilitle aynı: bahis iade edildi.";
-"sk.arcade.iade.tekTaraf" = "Karşı tarafta kimse yoktu: bahis iade, giriş gold'u kaldı.";
-"sk.arcade.void.metin" = "Fiyat ölçülemedi: bahis ve gold iade edildi.";
+"sk.arcade.iade.duz" = "Kilitle aynı: yatırdığın tutar iade edildi.";
+"sk.arcade.iade.tekTaraf" = "Karşı tarafta kimse yoktu: yatırılan iade, giriş gold'u kaldı.";
+"sk.arcade.void.metin" = "Fiyat ölçülemedi: yatırılan ve gold iade edildi.";
 "sk.arcade.kilitten" = "kilit %@ → kapanış %@";
 "sk.arcade.tahta" = "ARCADE TAHTASI · BUGÜN";
 "sk.arcade.tahta.bos" = "BOŞ · BUGÜN OYUNCU YOK";
@@ -4157,7 +4157,7 @@
 "sk.ajan.kapatKuruldu" = "Pozisyonundaki CLOSE tuşu kuruldu. Sonucu almak için bas. Tetiği ben çekmem.";
 "sk.ajan.tetikSayiIste" = "Bir sayı ver, \"%@ %@\" gibi.";
 "sk.ajan.tetikFormda" = "%@ emir formunda.";
-"sk.ajan.trailingEtiketi" = "Trailing stop %%%@";
+"sk.ajan.trailingEtiketi" = "İzleyen stop %%%@";
 "sk.ajan.modZaten" = "Zaten %@ modundayız.";
 "sk.ajan.modGecis" = "%@ moduna geçiliyor.";
 "sk.ajan.modNot.deneme" = "Deneme klavyeleri Fun'da kalır: KEYS için kendi klavyeni kuşan.";
@@ -4251,7 +4251,7 @@
 "sk.terminal.poz.liq" = "lik";
 "sk.terminal.poz.odenen" = "ödenen ücret";
 "sk.terminal.poz.odunc" = "ödünç";
-"sk.terminal.poz.trail" = "trailing stop";
+"sk.terminal.poz.trail" = "izleyen stop";
 "sk.terminal.poz.trailPct" = "TRAIL %";
 /* K6 · I-K6-7: saat başı birimi (KARAR 58 d: TR sa). */
 "terminal.perHour" = "%@ / sa";
@@ -4273,9 +4273,9 @@
 "sk.terminal.karne.indir" = "Kayda in ›";
 "sk.terminal.sebep.manual" = "kapatıldı";
 "sk.terminal.sebep.liquidation" = "likide edildi";
-"sk.terminal.sebep.sl" = "stop-loss";
-"sk.terminal.sebep.tp" = "take-profit";
-"sk.terminal.sebep.trail" = "trailing stop";
+"sk.terminal.sebep.sl" = "zarar durdur";
+"sk.terminal.sebep.tp" = "kâr al";
+"sk.terminal.sebep.trail" = "izleyen stop";
 "sk.terminal.sebep.trialEnded" = "deneme bitti";
 "sk.terminal.sebep.legendLost" = "klavye kaybedildi";
 "sk.terminal.kayit.baslik" = "İMZALI İŞLEM KAYDI";
@@ -4376,7 +4376,7 @@
 "sk.m3.piyasa.hata.bulunamadi" = "BULUNAMADI · AKIŞTAN DÜŞTÜ";
 "sk.m3.piyasa.hata.emirKapali" = "EMİR ZATEN DOLDU YA DA İPTAL EDİLDİ";
 "sk.m3.piyasa.hata.gold" = "YETERLİ GOLD YOK";
-"sk.m3.piyasa.hata.kurucu" = "ÜCRETİ YALNIZ KURUCU ALIR";
+"sk.m3.piyasa.hata.kurucu" = "ÜCRETİ YALNIZ YARATICI ALIR";
 "sk.m3.piyasa.hata.pozisyonAcik" = "TOKEN BAŞINA TEK AÇIK POZİSYON";
 "sk.m3.piyasa.hata.pozisyonKapali" = "POZİSYON ZATEN KAPANDI";
 "sk.m3.piyasa.hata.short" = "SHORT YOK · BU TOKENİ ÖDÜNÇ VEREN YOK";
@@ -4397,12 +4397,12 @@
 "sk.m3.piyasa.lansman.cantaYok" = "LANSMAN ÇANTASI SATILDI YA DA DEV ALIMI YOK";
 "sk.m3.piyasa.lansman.kilitli" = "ARZIN BU KADARI SANA VESTING’DE · HENÜZ SATILAMAZ";
 "sk.m3.piyasa.lansman.rug" = "LANSMAN ÇANTASINI SAT";
-"sk.m3.piyasa.lansman.rugKural" = "SATIŞ ŞERİTTE KURUCUNUN OLARAK GÖRÜNÜR";
+"sk.m3.piyasa.lansman.rugKural" = "SATIŞ ŞERİTTE YARATICININ OLARAK GÖRÜNÜR";
 "sk.m3.piyasa.lansman.rugOnay" = "ONAYLA · BÜTÜN LANSMAN ÇANTASINI SAT";
 "sk.m3.piyasa.lansman.rugUyari" = "BEŞTE BİR YA DA DAHA BÜYÜK DÜŞÜŞ RUG OLARAK KAYDA GEÇER";
 "sk.m3.piyasa.lansman.talep" = "AL";
 "sk.m3.piyasa.lansman.talepEdildi" = "BUGÜN ALINDI";
-"sk.m3.piyasa.lansman.ucret" = "KURUCU ÜCRETİ";
+"sk.m3.piyasa.lansman.ucret" = "YARATICI ÜCRETİ";
 "sk.m3.piyasa.manip.bos" = "BOŞ · PİYASADA HENÜZ TOKEN YOK";
 "sk.m3.piyasa.manip.lansmanaGit" = "BİR TOKEN ÇIKAR";
 "sk.m3.piyasa.mcap" = "PİYASA DEĞERİ";
@@ -4427,8 +4427,8 @@
 "sk.m3.piyasa.serit.bos" = "BOŞ · HENÜZ İŞLEM YOK";
 "sk.m3.piyasa.teminat" = "TEMİNAT";
 "sk.m3.piyasa.ucret.simdi" = "ŞİMDİKİ ÜCRET";
-"sk.m3.piyasa.ucret.yarisi" = "YARISI KURUCUYA";
-"sk.m3.piyasa.vested" = "VESTING";
+"sk.m3.piyasa.ucret.yarisi" = "YARISI YARATICIYA";
+"sk.m3.piyasa.vested" = "VESTED";
 "sk.m3.piyasa.emir.eksik" = "ÖNCE FİYAT VE ADET GİR";
 "sk.m3.piyasa.form.eksik" = "ÖNCE AD 2–24 · TICKER 2–8";
 "sk.m3.piyasa.serit.defter" = "DEFTER";
@@ -4816,7 +4816,7 @@
 "sk.train.bolum.ilerleme" = "İLERLEME";
 "sk.train.bolum.pratik" = "PRATİK";
 "sk.train.kok.kapali" = "Oynanabilir ders yok.";
-"sk.train.kok.apple" = "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil";
+"sk.train.kok.apple" = "Eğitim · SANAL $ · yatırım tavsiyesi değil";
 "sk.train.kart.oynandigiYer" = "OYNANDIĞI YER";
 "sk.train.kart.sure" = "%1$@ MUM · %2$@ TUR";
 "sk.train.kart.tur.KARAR" = "KARAR";
