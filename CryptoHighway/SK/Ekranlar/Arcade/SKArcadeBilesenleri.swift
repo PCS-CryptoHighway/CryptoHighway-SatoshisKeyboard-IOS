@@ -85,8 +85,11 @@ struct SKSonucSeridi: View {
                 }
             }
             if let seri, seri.count >= 2 {
-                Text(verbatim: String(format: AppLocale.t("sk.arcade.serix", value: "%@ x%@"),
-                                      SKArcadeYon.ad(seri.side), "\(seri.count)"))
+                // KARAR 62 c: seri "UP 3x" — sayı + sonda `x`. Dizenin eski
+                // `x%@`'si süzülür (I-K6-7 dizeyi `%@ %@` yapınca süzgeç boşa düşer).
+                Text(verbatim: String(format: AppLocale.t("sk.arcade.serix", value: "%@ %@")
+                                        .replacingOccurrences(of: "x%@", with: "%@"),
+                                      SKArcadeYon.ad(seri.side), SKSayi.carpan(Double(seri.count), dil: AppLocale.paraDili)))
                     .rdlYazi(.rozet)
                     .skTekSatir()
                     .foregroundStyle(SKArcadeYon.renk(seri.side))
@@ -115,7 +118,7 @@ struct SKYanTus: View {
     var body: some View {
         SKAksiyonTusu(etiket: etiket,
                       ikon: .yanda(sembol),
-                      altYazi: String(format: AppLocale.t("sk.arcade.kat", value: "%@ if it wins"), SKM3Bicim.kat(kat)),
+                      altYazi: String(format: AppLocale.t("sk.arcade.kat", value: "%@ if it wins"), SKM3Bicim.kat(kat, dil: AppLocale.paraDili)),
                       renk: renk,
                       bicim: .tus(golge: 6),
                       boy: .esnek(asgariYukseklik: 64),
@@ -195,7 +198,7 @@ struct SKHavuzKarti: View {
                         SKCanliRozeti(durum: havuz.live ? .canli : .cevrimdisi)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
-                        Text(verbatim: SKUyanisFiyat.metin(fiyat))
+                        Text(verbatim: SKUyanisFiyat.metin(fiyat, dil: AppLocale.paraDili))
                             .rdlYazi(.kartBasligi)
                             .monospacedDigit()
                             .skTekSatir()
@@ -210,13 +213,13 @@ struct SKHavuzKarti: View {
                     }
                     SKHavuzCubugu(up: havuz.pools.up, down: havuz.pools.down)
                     HStack(spacing: normalizeWidth(4)) {
-                        Text(verbatim: "▲ " + SKM3Bicim.kat(SKArcade.odemeKati(h, taraf: .up)))
+                        Text(verbatim: "▲ " + SKM3Bicim.kat(SKArcade.odemeKati(h, taraf: .up), dil: AppLocale.paraDili))
                             .foregroundStyle(Color.rdlVeri)
                         Spacer(minLength: 0)
                         Text(verbatim: SKStrikeBicim.dolar(toplam, dil: AppLocale.paraDili))
                             .foregroundStyle(Color.rdlSoluk)
                         Spacer(minLength: 0)
-                        Text(verbatim: "▼ " + SKM3Bicim.kat(SKArcade.odemeKati(h, taraf: .down)))
+                        Text(verbatim: "▼ " + SKM3Bicim.kat(SKArcade.odemeKati(h, taraf: .down), dil: AppLocale.paraDili))
                             .foregroundStyle(Color.rdlZarar)
                     }
                     .rdlYazi(.satirMetni)

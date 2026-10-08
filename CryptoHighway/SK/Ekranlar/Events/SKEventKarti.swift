@@ -47,7 +47,7 @@ struct SKEventKarti: View {
                 }
 
                 Text(verbatim: String(format: AppLocale.t("sk.events.soru", value: "%@ above %@ at %@ UTC?"),
-                                      piyasa.symbol, SKUyanisFiyat.metin(piyasa.line),
+                                      piyasa.symbol, SKUyanisFiyat.metin(piyasa.line, dil: AppLocale.paraDili),
                                       cozum.map { SKM3Istemci.utc($0) } ?? "—"))
                     .rdlYazi(.kartBasligi)
                     .monospacedDigit()
@@ -56,7 +56,7 @@ struct SKEventKarti: View {
 
                 HStack(spacing: normalizeWidth(6)) {
                     Text(verbatim: String(format: AppLocale.t("sk.events.simdi", value: "now %@"),
-                                          SKUyanisFiyat.metin(servis.fiyat(piyasa))))
+                                          SKUyanisFiyat.metin(servis.fiyat(piyasa), dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .skTekSatir()
@@ -150,7 +150,7 @@ struct SKEventPozisyonlari: View {
                                                 ? AppLocale.t("sk.events.evet", value: "YES")
                                                 : AppLocale.t("sk.events.hayir", value: "NO"))
                                      + " · " + SKStrikeBicim.dolar(p.stake, dil: AppLocale.paraDili)
-                                     + (p.multiple.map { " " + SKM3Bicim.kat($0) } ?? ""))
+                                     + (p.multiple.map { " " + SKM3Bicim.kat($0, dil: AppLocale.paraDili) } ?? ""))
                                     .foregroundStyle(p.side == "yes" ? Color.rdlVeri : Color.rdlZarar)
                                 Spacer(minLength: 0)
                                 if let kar = p.profit, p.outcome != nil {
@@ -175,7 +175,7 @@ struct SKEventPozisyonlari: View {
 
     private func baslik(_ sembol: String, _ cizgi: Double, _ cozum: String) -> String {
         String(format: AppLocale.t("sk.events.soru", value: "%@ above %@ at %@ UTC?"),
-               sembol, SKUyanisFiyat.metin(cizgi), SKM3Istemci.an(cozum).map { SKM3Istemci.utc($0) } ?? "—")
+               sembol, SKUyanisFiyat.metin(cizgi, dil: AppLocale.paraDili), SKM3Istemci.an(cozum).map { SKM3Istemci.utc($0) } ?? "—")
     }
 }
 
@@ -191,11 +191,11 @@ struct SKEventCozulenler: View {
                     ForEach(sonuclar) { s in
                         HStack(spacing: normalizeWidth(6)) {
                             Text(verbatim: String(format: AppLocale.t("sk.events.soru", value: "%@ above %@ at %@ UTC?"),
-                                                  s.symbol, SKUyanisFiyat.metin(s.line),
+                                                  s.symbol, SKUyanisFiyat.metin(s.line, dil: AppLocale.paraDili),
                                                   SKM3Istemci.an(s.resolvesAt).map { SKM3Istemci.utc($0) } ?? "—"))
                                 .foregroundStyle(Color.rdlSoluk)
                             Spacer(minLength: 0)
-                            Text(verbatim: sonucMetni(s) + (s.resolvePrice.map { " · " + SKUyanisFiyat.metin($0) } ?? ""))
+                            Text(verbatim: sonucMetni(s) + (s.resolvePrice.map { " · " + SKUyanisFiyat.metin($0, dil: AppLocale.paraDili) } ?? ""))
                                 .fontWeight(.bold)
                                 .foregroundStyle(s.outcome == "yes" ? Color.rdlVeri : (s.outcome == "no" ? Color.rdlZarar : Color.rdlSoluk))
                         }

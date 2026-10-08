@@ -4,6 +4,7 @@
 //  Nöbet (`tools/numbers/sefer_icerik_guard.py` Y4/Y8) bu dosyayı çekirdekle
 //  birlikte DERLER ve ÇALIŞTIRIR:
 //      xcrun swiftc -O -o <tmp> CryptoHighway/Components/LFAGame/Sefer/SeferCekirdegi.swift \
+//                             <SKSayi + bağımlıları (K6 · I-K6-5)> \
 //                             tools/sefer/sefer_cekirdek_sinav.swift && <tmp>
 //  Çıkış 0 = bütün iddialar tuttu; 1 = bir iddia düştü (düşenler basılır).
 //
@@ -60,20 +61,29 @@ enum SeferCekirdekSinavi {
 
         // Dönüş kartı: tutarsız kırılım KUTLANMAZ.
         let etiketler = SeferDonusKarti.Etiketler(tier: "TIER", streak: "STREAK", rank: "RANK")
-        let kart = SeferDonusKarti.metin(seferId: "abc", kirilim: ornek3, etiketler: etiketler)
+        let kart = SeferDonusKarti.metin(seferId: "abc", kirilim: ornek3, etiketler: etiketler, dil: .en)
         iddia(kart != nil, "tutarlı kırılım kart üretir")
-        iddia(kart?.description == "TIER ×3.00 · STREAK ×3.00 · RANK ×2.00", "kırılım satırı üç girdiyi RAKAMLA yazar")
+        iddia(kart?.description == "TIER 3.00x · STREAK 3.00x · RANK 2.00x", "kırılım satırı üç girdiyi RAKAMLA yazar")
+        let kartTR = SeferDonusKarti.metin(seferId: "abc", kirilim: ornek3,
+                                           etiketler: .init(tier: "KADEME", streak: "SERİ", rank: "SIRALAMA"), dil: .tr)
+        iddia(kartTR?.description == "KADEME 3,00x · SERİ 3,00x · SIRALAMA 2,00x", "TR kırılım satırı virgül + sonda x (KARAR 62)")
         iddia(kart?.id == "sefer-abc", "kart kimliği sefer id'sinden")
         iddia(kart?.isMilestone == false, "sefer kilometre taşı değildir")
         iddia(kart?.categoryColorToken == "brandCyan", "kart aksanı mekanik TOKEN (brandCyan) — altın değil, hex değil")
         iddia(kart?.headerKey == "sefer.title" && kart?.titleKey == "sefer.returned.title", "kart anahtarları sözlükten")
-        iddia(SeferDonusKarti.metin(seferId: "x", kirilim: sisik, etiketler: etiketler) == nil, "tutarsız kırılım KUTLANMAZ")
+        iddia(SeferDonusKarti.metin(seferId: "x", kirilim: sisik, etiketler: etiketler, dil: .en) == nil, "tutarsız kırılım KUTLANMAZ")
 
-        // Çarpan metni: kayan nokta yok.
-        iddia(SeferCarpanMetni.carpan(200) == "×2.00", "200 → ×2.00")
-        iddia(SeferCarpanMetni.carpan(110) == "×1.10", "110 → ×1.10")
-        iddia(SeferCarpanMetni.carpan(105) == "×1.05", "105 → ×1.05")
-        iddia(SeferCarpanMetni.carpan(5) == "×0.05", "5 → ×0.05")
+        // Çarpan metni (KARAR 62 c): sonda x, iki hane, dilin ayracı.
+        iddia(SeferCarpanMetni.carpan(200, dil: .en) == "2.00x", "200 → 2.00x")
+        iddia(SeferCarpanMetni.carpan(110, dil: .en) == "1.10x", "110 → 1.10x")
+        iddia(SeferCarpanMetni.carpan(105, dil: .en) == "1.05x", "105 → 1.05x")
+        iddia(SeferCarpanMetni.carpan(5, dil: .en) == "0.05x", "5 → 0.05x")
+        iddia(SeferCarpanMetni.carpan(110, dil: .tr) == "1,10x", "110 → TR 1,10x")
+        iddia(SeferCarpanMetni.carpan(5, dil: .tr) == "0,05x", "5 → TR 0,05x")
+        iddia(SeferCarpanMetni.carpan(123_456, dil: .tr) == "1.234,56x", "123456 → TR 1.234,56x (binlik)")
+        iddia((0...100_000).allSatisfy { y in
+            SeferCarpanMetni.carpan(y, dil: .en) == "\(y / 100).\(y % 100 < 10 ? "0" : "")\(y % 100)x".replacingOccurrences(of: "^(\\d+)(\\d{3})\\.", with: "$1,$2.", options: .regularExpression)
+        }, "0…100000: yüz tabanlı çarpan tam sayı bölmesiyle aynı rakamı basar (yuvarlama sapmaz)")
 
         // ── Y8 · dönüş MUTLAK saattir; geri sayım yok ───────────────────────
         var takvim = Calendar(identifier: .gregorian)

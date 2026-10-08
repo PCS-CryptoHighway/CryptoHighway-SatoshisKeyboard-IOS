@@ -9,14 +9,15 @@
 import Foundation
 
 // Sökülen bloklar `AppLocale` ve `formatToShortNumber`a dokunur; ikisi de
-// bu iddiaların konusu değil.
+// bu iddiaların konusu değil. `formatToShortNumber` K6 · I-K6-5'ten beri
+// taslak değil: nöbet `SKSayi`yi bağımlılıklarıyla (SymbolFormatting dahil)
+// derler, gerçeği oradan gelir.
 enum AppLocale {
     static func t(_ k: String) -> String { k }
     /// Gerçek uç `SKParaDili(kod: code)` (K6 · I-K6-9); fikstürde dil EN.
+    /// `SKParaDili` ve `formatToShortNumber` gerçek ağaçtan derlenir (I-K6-5).
     static var paraDili: SKParaDili { .en }
 }
-enum SKParaDili { case en, tr }
-func formatToShortNumber(_ num: Double, dil: SKParaDili, yukari: Bool = false) -> String { "\(num)" }
 
 private struct ClashListeZarfi: Decodable { let data: [ClashOzet] }
 
@@ -117,18 +118,20 @@ enum DurustlukProbe {
         } } }
     }
 
-    // D6 · Sefer çarpanı Server aralığının her değerinde "×n.nn"; kırılım yalnız tutarlıysa.
+    // D6 · Sefer çarpanı Server aralığının her değerinde "n.nnx" (TR "n,nnx", KARAR 62 c);
+    //      kırılım yalnız tutarlıysa.
     static func d6(_ f: [String: Any]) {
         let seriTavan = f["seriTavan"] as? Int ?? 0
         let siralama = f["siralamaDegerleri"] as? [Int] ?? []
         bak("D6 Server aralığı okundu (seri tavan \(seriTavan), sıralama \(siralama.count))", seriTavan >= 100 && siralama.count >= 3)
         let degerler = Array(stride(from: 100, through: max(100, seriTavan), by: 10)) + siralama
         let bozuk = degerler.filter { v in
-            let m = SeferCarpanMetni.carpan(v)
-            return m.range(of: #"^×[1-9]\.\d\d$"#, options: .regularExpression) == nil
+            SeferCarpanMetni.carpan(v, dil: .en).range(of: #"^[1-9]\.\d\dx$"#, options: .regularExpression) == nil
+                || SeferCarpanMetni.carpan(v, dil: .tr).range(of: #"^[1-9],\d\dx$"#, options: .regularExpression) == nil
         }
-        bak("D6 \(degerler.count) çarpan \"×n.nn\" (sıfır yok)", bozuk.isEmpty, "\(bozuk)")
-        bak("D6 170 → ×1.70", SeferCarpanMetni.carpan(170) == "×1.70")
+        bak("D6 \(degerler.count) çarpan \"n.nnx\" · TR \"n,nnx\" (sıfır yok)", bozuk.isEmpty, "\(bozuk)")
+        bak("D6 170 → 1.70x · 1,70x", SeferCarpanMetni.carpan(170, dil: .en) == "1.70x"
+            && SeferCarpanMetni.carpan(170, dil: .tr) == "1,70x")
         let bolen = f["yuzBolen"] as? Int ?? 0
         bak("D6 bölücü Server ile aynı (\(bolen))", SeferKirilimDogrulama.yuzBolen == bolen)
         let toplam = (12 * 8 * 150 * 170 * 200) / max(1, bolen)

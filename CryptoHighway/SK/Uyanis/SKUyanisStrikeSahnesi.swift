@@ -35,7 +35,7 @@ import SwiftUI
 /// ⓘ `strike.costs` sayfasının LIVE VALUES satırları — sayı yalnız sunucudan.
 enum SKStrikeMaliyetBilgisi {
     static func canli(acilis a: SKStrikeAcilisiDTO) -> [SKCanliDeger] {
-        [SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.oran"), deger: SKStrikeBicim.bps(a.feeBps)),
+        [SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.oran"), deger: SKStrikeBicim.bps(a.feeBps, dil: AppLocale.paraDili)),
          SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.acilis"), deger: SKStrikeBicim.dolar(a.openFee, dil: AppLocale.paraDili))]
     }
 
@@ -67,7 +67,7 @@ struct SKUyanisStrikeCanli: View {
             HStack(spacing: normalize(8)) {
                 Group {
                     if let a = akis.strikeAcilisi {
-                        Text(verbatim: SKUyanisMetin.t("uyanis.strike.deneme") + " " + SKStrikeBicim.kaldirac(a.leverage))
+                        Text(verbatim: SKUyanisMetin.t("uyanis.strike.deneme") + " " + SKStrikeBicim.kaldirac(a.leverage, dil: AppLocale.paraDili))
                     } else {
                         Text(SKUyanisMetin.t("uyanis.strike.deneme"))
                     }
@@ -86,7 +86,7 @@ struct SKUyanisStrikeCanli: View {
                 // M0: "Costs are on us … ⓘ strike.costs" satırı; bizde gerçek ücret + aynı ⓘ.
                 HStack(spacing: normalize(6)) {
                     Text(verbatim: String(format: SKUyanisMetin.t("uyanis.strike.ucret"),
-                                          SKStrikeBicim.bps(a.feeBps), SKStrikeBicim.dolar(a.openFee, dil: AppLocale.paraDili)))
+                                          SKStrikeBicim.bps(a.feeBps, dil: AppLocale.paraDili), SKStrikeBicim.dolar(a.openFee, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)
@@ -136,7 +136,7 @@ private struct SKStrikeCanliKart: View {
                     .rdlYazi(.rozet)
                     .skTekSatir()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
-                Text(verbatim: SKUyanisMetin.t("uyanis.strike.giris") + " " + SKUyanisFiyat.metin(acilis.entryPrice))
+                Text(verbatim: SKUyanisMetin.t("uyanis.strike.giris") + " " + SKUyanisFiyat.metin(acilis.entryPrice, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSoluk)
                 Text(verbatim: SKUyanisMetin.t("uyanis.strike.boyut") + " " + SKStrikeBicim.dolar(acilis.size, dil: AppLocale.paraDili))
@@ -157,7 +157,7 @@ private struct SKStrikeCanliKart: View {
                     if canli, let ham = c?.pnlPct {
                         // Tutarın yuvarlanmış değerine bağlı (dil-rol K3): "$0.00" altında "-0.12%" basılmaz.
                         let p = SKSanalDolar.pnlYuzdesi(ham, tutar: c?.pnlNet ?? 0)
-                        Text(verbatim: SKStrikeBicim.yuzde(p)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPnlRengi(p))
+                        Text(verbatim: SKStrikeBicim.yuzde(p, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPnlRengi(p))
                     } else {
                         Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi")).rdlYazi(.rozet).skTekSatir().foregroundStyle(Color.rdlSoluk)
                     }
@@ -165,7 +165,7 @@ private struct SKStrikeCanliKart: View {
                 }
                 .skTekSatir()
                 // Kombo satırı yer tutar (prototip `h-5`): kart zıplamaz.
-                Text(verbatim: akis.kombo >= 3 ? SKUyanisMetin.t("uyanis.strike.kombo") + " ×\(akis.kombo)" : " ")
+                Text(verbatim: akis.kombo >= 3 ? SKUyanisMetin.t("uyanis.strike.kombo") + " " + SKSayi.carpan(Double(akis.kombo), dil: AppLocale.paraDili) : " ")
                     .rdlYazi(.rozet)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlVurgu)
@@ -268,13 +268,13 @@ struct SKUyanisStrikeSonucKarti: View {
         VStack(spacing: normalize(8)) {
             Text(verbatim: String(format: SKUyanisMetin.t("uyanis.sonuc.baslik"),
                                   SKUyanisMetin.t(long ? "uyanis.strike.long" : "uyanis.strike.short"),
-                                  SKStrikeBicim.kaldirac(akis.strikeAcilisi?.leverage ?? 0)))
+                                  SKStrikeBicim.kaldirac(akis.strikeAcilisi?.leverage ?? 0, dil: AppLocale.paraDili)))
                 .rdlYazi(.etiket)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)
 
             if sonuc.sonuclandi, let net = sonuc.pnlNet, let pct = sonuc.pnlPct {
-                Text(verbatim: SKStrikeBicim.isaretliDolar(net, dil: AppLocale.paraDili) + " (" + SKStrikeBicim.yuzde(SKSanalDolar.pnlYuzdesi(pct, tutar: net)) + ")")
+                Text(verbatim: SKStrikeBicim.isaretliDolar(net, dil: AppLocale.paraDili) + " (" + SKStrikeBicim.yuzde(SKSanalDolar.pnlYuzdesi(pct, tutar: net), dil: AppLocale.paraDili) + ")")
                     .rdlYazi(.sonucDegeri)
                     .monospacedDigit()
                     .skTekSatir()
@@ -339,17 +339,20 @@ struct SKUyanisStrikeSonucKarti: View {
         if won {
             guard let f = sonuc.field else { return SKUyanisMetin.t("uyanis.sonuc.sanal") }
             if let p = f.percentile {
-                return String(format: SKUyanisMetin.t("uyanis.sonuc.yuzdelik"), "\(p)%", SKStrikeSaatBicimi.metin(f.windowHours))
+                return String(format: SKUyanisMetin.t("uyanis.sonuc.yuzdelik"), SKSayi.yuzde(Double(p), dil: AppLocale.paraDili, hane: 0...0).replacingOccurrences(of: "+", with: ""),
+                              SKStrikeSaatBicimi.metin(f.windowHours, dil: AppLocale.paraDili))
             }
-            return String(format: SKUyanisMetin.t("uyanis.sonuc.alan.bos"), SKStrikeSaatBicimi.metin(f.windowHours))
+            return String(format: SKUyanisMetin.t("uyanis.sonuc.alan.bos"), SKStrikeSaatBicimi.metin(f.windowHours, dil: AppLocale.paraDili))
         }
         return SKUyanisMetin.t(duz ? "uyanis.sonuc.duz" : "uyanis.sonuc.sanal")
     }
 }
 
 enum SKStrikeSaatBicimi {
-    static func metin(_ saat: Double) -> String {
-        saat.rounded() == saat ? "\(Int(saat))" : String(format: "%.1f", saat)
+    /// Pencere saati: tam saatte ondalık yok, değilse bir hane — EN `24` ·
+    /// `1.5` · TR `1,5` (K6 · I-K6-5, `SKSayi`).
+    static func metin(_ saat: Double, dil: SKParaDili) -> String {
+        SKSayi.sayi(saat, hane: 0...1, dil: dil)
     }
 }
 
@@ -365,8 +368,8 @@ private struct SKStrikeDokumu: View {
                       bilgi: "strike.costs", canli: SKStrikeMaliyetBilgisi.canli(maliyet: c))
             }
             if let n = sonuc.pnlNet { satir("uyanis.sonuc.net", SKStrikeBicim.isaretliDolar(n, dil: AppLocale.paraDili), skPnlRengi(n)) }
-            if let m = sonuc.movePct { satir("uyanis.sonuc.hareket", SKStrikeBicim.yuzde(m, basamak: 3), .rdlMetin) }
-            if let b = sonuc.breakEvenMovePct { satir("uyanis.sonuc.basabas", SKStrikeBicim.yuzde(b, basamak: 3).replacingOccurrences(of: "+", with: ""), .rdlMetin) }
+            if let m = sonuc.movePct { satir("uyanis.sonuc.hareket", SKStrikeBicim.yuzde(m, dil: AppLocale.paraDili, basamak: 3), .rdlMetin) }
+            if let b = sonuc.breakEvenMovePct { satir("uyanis.sonuc.basabas", SKStrikeBicim.yuzde(b, dil: AppLocale.paraDili, basamak: 3).replacingOccurrences(of: "+", with: ""), .rdlMetin) }
         }
         .padding(.top, normalize(4))
     }
@@ -403,7 +406,7 @@ struct SKUyanisSiralama: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(6)) {
             HStack {
-                Text(verbatim: String(format: SKUyanisMetin.t("uyanis.tablo.baslik"), SKStrikeSaatBicimi.metin(alan.windowHours)))
+                Text(verbatim: String(format: SKUyanisMetin.t("uyanis.tablo.baslik"), SKStrikeSaatBicimi.metin(alan.windowHours, dil: AppLocale.paraDili)))
                     .rdlYazi(.etiket)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
@@ -427,7 +430,7 @@ struct SKUyanisSiralama: View {
                     HStack(spacing: normalize(8)) {
                         Text(verbatim: "#\(i + 1)").foregroundStyle(Color.rdlSoluk).frame(width: normalize(32), alignment: .leading)
                         Text(verbatim: r.handle).foregroundStyle(Color.rdlMetin).lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
-                        Text(verbatim: SKStrikeBicim.yuzde(r.pnlPct)).foregroundStyle(skPnlRengi(r.pnlPct))
+                        Text(verbatim: SKStrikeBicim.yuzde(r.pnlPct, dil: AppLocale.paraDili)).foregroundStyle(skPnlRengi(r.pnlPct))
                     }
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
@@ -446,7 +449,7 @@ struct SKUyanisSiralama: View {
                 .foregroundStyle(Color.rdlVurgu)
                 Text(SKUyanisMetin.t("uyanis.tablo.sen")).fontWeight(.bold).foregroundStyle(Color.rdlMetin).frame(maxWidth: .infinity, alignment: .leading)
                 if let p = sonuc.pnlPct {
-                    Text(verbatim: SKStrikeBicim.yuzde(p)).foregroundStyle(skPnlRengi(p))
+                    Text(verbatim: SKStrikeBicim.yuzde(p, dil: AppLocale.paraDili)).foregroundStyle(skPnlRengi(p))
                 }
             }
             .rdlYazi(.satirMetni)
@@ -489,7 +492,7 @@ struct SKUyanisSiralama: View {
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin)
             }
-            Text(verbatim: String(format: SKUyanisMetin.t("uyanis.tablo.bos.sebep"), SKStrikeSaatBicimi.metin(alan.windowHours)))
+            Text(verbatim: String(format: SKUyanisMetin.t("uyanis.tablo.bos.sebep"), SKStrikeSaatBicimi.metin(alan.windowHours, dil: AppLocale.paraDili)))
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSoluk)
             Button {

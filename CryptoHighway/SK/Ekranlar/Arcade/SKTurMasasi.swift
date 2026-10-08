@@ -50,7 +50,7 @@ struct SKTurMasasi: View {
 
                     // Fiyat + sonraki kilit
                     HStack(alignment: .lastTextBaseline, spacing: normalizeWidth(8)) {
-                        Text(verbatim: SKUyanisFiyat.metin(servis.seciliFiyat))
+                        Text(verbatim: SKUyanisFiyat.metin(servis.seciliFiyat, dil: AppLocale.paraDili))
                             .rdlYazi(.ekranDegeri)
                             .monospacedDigit()
                             .skTekSatir()
@@ -153,7 +153,7 @@ struct SKTurMasasi: View {
 
     private var girisBedeli: some View {
         Text(verbatim: String(format: AppLocale.t("sk.arcade.giris", value: "entry %@ gold · no cancel"),
-                              "\(servis.entryGold)"))
+                              SKSayi.sayi(Double(servis.entryGold), hane: 0, dil: AppLocale.paraDili)))
             .rdlYazi(.etiket)
             .skTekSatir()
             .foregroundStyle(Color.rdlSoluk)
@@ -169,10 +169,10 @@ struct SKTurMasasi: View {
         }()
         VStack(spacing: normalize(6)) {
             HStack(alignment: .top) {
-                sutun("sk.arcade.kilitFiyati", "LOCK", g.lockPrice.map { SKUyanisFiyat.metin($0) } ?? "—", .rdlMetin, .leading)
-                sutun("sk.arcade.simdi", "NOW", SKUyanisFiyat.metin(simdiFiyat), SKArcadeYon.renk(kazanan), .center)
+                sutun("sk.arcade.kilitFiyati", "LOCK", g.lockPrice.map { SKUyanisFiyat.metin($0, dil: AppLocale.paraDili) } ?? "—", .rdlMetin, .leading)
+                sutun("sk.arcade.simdi", "NOW", SKUyanisFiyat.metin(simdiFiyat, dil: AppLocale.paraDili), SKArcadeYon.renk(kazanan), .center)
                 sutun("sk.arcade.sen", "YOU", SKArcadeYon.ad(g.side) + " " + SKStrikeBicim.dolar(g.stake, dil: AppLocale.paraDili)
-                      + (g.multiple.map { " " + SKM3Bicim.kat($0) } ?? ""), .rdlMetin, .trailing)
+                      + (g.multiple.map { " " + SKM3Bicim.kat($0, dil: AppLocale.paraDili) } ?? ""), .rdlMetin, .trailing)
             }
             HStack(spacing: normalizeWidth(6)) {
                 Text(verbatim: String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"),
@@ -260,7 +260,7 @@ struct SKArcadeSonucKarti: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                 if let k = sonuc.lockPrice, let c = sonuc.closePrice {
                     Text(verbatim: String(format: AppLocale.t("sk.arcade.kilitten", value: "lock %@ → close %@"),
-                                          SKUyanisFiyat.metin(k), SKUyanisFiyat.metin(c)))
+                                          SKUyanisFiyat.metin(k, dil: AppLocale.paraDili), SKUyanisFiyat.metin(c, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .skTekSatir()

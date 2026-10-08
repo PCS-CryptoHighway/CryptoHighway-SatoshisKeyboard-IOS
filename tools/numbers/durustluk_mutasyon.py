@@ -43,7 +43,9 @@ MUTASYONLAR = [
      'satir("sefer.breakdown.streak", "%\\(k.seriYuz / 10_000)")'),
     ("D6b sunum atlanır", "seferEkran", "switch SeferKirilimDogrulama.sunum(ham) {",
      "switch SeferKirilimDogrulama.Sunum.kirilimla(ham) {"),
-    ("D6c çarpan metni bölünür", "seferCekirdek", 'return "×\\(tam).\\(kesir)"', 'return "%\\(yuz / 10_000)"'),
+    # K6 · I-K6-5: probe dilli çarpanı sınar; çapa dilli gövde (dilsiz eski deprecated).
+    ("D6c çarpan metni bölünür", "seferCekirdek", "SKSayi.carpan(Double(yuz) / 100, dil: dil, hane: 2...2)",
+     '"%\\(yuz / 10_000)"'),
     ("D7a liste ClashView", "clashServis", "private struct ClashListResponse: Decodable { let data: [ClashOzet] }",
      "private struct ClashListResponse: Decodable { let data: [ClashView] }"),
     ("D7b özet fazla alan", "clashServis", "    let playerBId: String\n}", "    let playerBId: String\n    let stake: Int\n}"),

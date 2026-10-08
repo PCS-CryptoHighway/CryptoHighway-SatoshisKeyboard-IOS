@@ -49,6 +49,10 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = Path(os.environ.get("SK_DURUSTLUK_KOK", KOK / "CryptoHighway"))
 PROBE = Path(__file__).resolve().parent / "durustluk_probe.swift"
+# K6 · I-K6-5: `SeferCarpanMetni` tek biçimleyiciye (`SKSayi`) devreder; o ve
+# bağımlıları kurum dosyasıdır, DAİMA gerçek ağaçtan okunur (mutasyon kopyası değil).
+SAYI = [KOK / "CryptoHighway" / y for y in ("SK/Cekirdek/SKSayi.swift", "SK/Cekirdek/SKSanalDolar.swift",
+                                            "Extensions&Enums/SymbolFormatting.swift", "Utils/BuyukHarf.swift")]
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 DOSYALAR = {
@@ -321,7 +325,8 @@ def probe_kos(k: dict[str, str], f: dict) -> tuple[bool, str]:
         fj = Path(d) / "fikstur.json"
         fj.write_text(json.dumps(f), encoding="utf-8")
         cikti = Path(d) / "probe"
-        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(kaynak), str(PROBE), "-o", str(cikti)],
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(kaynak), *map(str, SAYI), str(PROBE),
+                                "-o", str(cikti)],
                                capture_output=True, text=True, env=env, timeout=300)
         if derle.returncode != 0:
             hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]

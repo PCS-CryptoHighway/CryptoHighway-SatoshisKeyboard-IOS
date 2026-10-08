@@ -128,7 +128,7 @@ struct SKMergeFallEkrani: View {
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetinYumusak)
                 .skTekSatir()
-            Text(verbatim: oyun.besleme == .canli ? String(format: "%.3f%%", oyun.volYuzde) : "—")
+            Text(verbatim: oyun.besleme == .canli ? SKSayi.yuzde(oyun.volYuzde, dil: AppLocale.paraDili, hane: 3).replacingOccurrences(of: "+", with: "") : "—")
                 .rdlYazi(.satirMetni)
                 .fontWeight(.bold)
                 .foregroundStyle(Color.rdlVeri)
@@ -138,7 +138,7 @@ struct SKMergeFallEkrani: View {
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetinYumusak)
                 .skTekSatir()
-            Text(verbatim: oyun.besleme == .canli ? String(format: "%.2f s", Double(oyun.dususMs) / 1000) : "—")
+            Text(verbatim: oyun.besleme == .canli ? SKSayi.sayi(Double(oyun.dususMs) / 1000, hane: 2, dil: AppLocale.paraDili) + " s" : "—")
                 .rdlYazi(.satirMetni)
                 .fontWeight(.bold)
                 .foregroundStyle(Color.rdlVeri)
@@ -164,7 +164,7 @@ struct SKMergeFallKurulKarti: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     HStack(spacing: normalizeWidth(6)) {
                         if let sen = k.you {
-                            Text(verbatim: "#\(SKMergeFallBicim.sayi(sen.rank))")
+                            Text(verbatim: "#\(sen.rank)")   // etiket sayı gruplanmaz (KARAR 52 i)
                                 .rdlYazi(.satirMetni).fontWeight(.bold)
                                 .foregroundStyle(Color.rdlVurgu)
                         } else {

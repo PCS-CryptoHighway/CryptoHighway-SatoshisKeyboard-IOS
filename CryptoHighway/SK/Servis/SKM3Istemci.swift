@@ -115,10 +115,11 @@ enum SKM3Bicim {
         return sure(bitis.timeIntervalSince(simdi))
     }
 
-    /// "×1.47".
-    static func kat(_ x: Double?) -> String {
+    /// Ödeme katı (KARAR 62 c): sonda ASCII `x`, iki hane — EN `1.47x` · TR
+    /// `1,47x`. Tek biçimleyici `SKSayi.carpan` (K6 · I-K6-5). Kat yoksa "—".
+    static func kat(_ x: Double?, dil: SKParaDili) -> String {
         guard let x, x > 0 else { return "—" }
-        return "×" + String(format: "%.2f", x)
+        return SKSayi.carpan(x, dil: dil, hane: 2...2)
     }
 
     /// Tur süresi etiketi: 60 000 → "1", 300 000 → "5", 900 000 → "15".
