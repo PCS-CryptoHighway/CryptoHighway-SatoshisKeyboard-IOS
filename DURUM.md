@@ -2,6 +2,12 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · sk-stats-sekil ← origin/sk 59799879 birleşimi + ilk push (worktree `../IOS-stats-sekil`; Server ana `2676bc5e`; Opus 5.5 · High; orkestra dilimi) · **`sk`ye BİRLEŞMEDİ**
+- **Ölçüm önce:** çalışma ağacı temiz; dal yalnız 2 DURUM commit'i (`fc1706f5`, `f1920809`), 123 geride; uzakta dal yoktu. Rebase değil `git merge origin/sk`; tek çakışma `DURUM.md` (iki taraf korundu). Ürün kodu farkı **0** (dal = sk + DURUM).
+- **Kanıt:** `bash tools/nobetler.sh < /dev/null` env'siz → **✅ 400 NÖBET, KIRMIZI YOK** · Debug **BUILD SUCCEEDED** (sim `SK-stats-sekil`, dd scratchpad, silindi).
+- **Kare (gitignore'lu `karne/stats-sekil/stats-{en,tr}-1008.png`, çekmece › ME · ACCOUNT › STATS, sim dokunuşuyla):** ekran çiziyor, çözme hatası YOK (D2 düzeltmesi sk'de yaşıyor): CAREER · ALL-TIME RANK UNSEALED/MÜHÜRSÜZ · SCORE UNMARKED/İŞARETSİZ · üç dönem "No records yet / Henüz rekor yok".
+- **Karede bulgu (bu dalın kodu değil, ayrı dilim):** TR'de "Laser Focus Again", "CAREER", "ALL-TIME", "PERIOD" İngilizce kalıyor; günlük kartın çipi EN'de "DAY" + güneş ikonu, TR'de "PERIOD" + saat ikonu — iki dil aynı kartı farklı çiziyor (rol kuralı). **Ölçülemedi:** dolu satır (rekoru olan hesap) → ortak kare turu.
+
 ## 2026-10-06 · iOS DİL-ROL DİLİMİ — TF 2009 kalanları K3 kalıntısı + K5…K12 + Train çipi (dal `sk-dil-rol`, worktree `../IOS-dil-rol`, taban `origin/sk` @ `3acfa635`; Server ana `Server/` salt okundu; Opus 5.5 · High; orkestra dilimi, kaynak `IOS-tf2009/karne/tf2009/RAPOR.md`) · **`sk`ye BİRLEŞMEDİ** (Reader)
 - **Taban:** `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → ✅ 398, kırmızı 0.
 - **K3 kalıntısı** `96f11770`: kart gri "+$0,00" altına kırmızı "-0.12%" basıyordu. Yeni `SKSanalDolar.pnl` (cent'e sıfır yuvarlanan tutar İŞARETSİZ `$0,00`) + `pnlYuzdesi` (tutar sıfırsa yanındaki yüzde 0). Rol süpürmesi: açık kart başlığı, kapanış karnesi (Brüt + Net + yüzde), işlem geçmişi, LSA (sonuç, seans, pozisyon, defter, afiş), arena/royale sonuç, Strike canlı + sonuç, `SKStrikeBicim.isaretliDolar` üzerinden arcade/manip/events/launch, eski `P1XSymbol.isaretliDolar`. `isaretli` ortak vektör biçimleyicisi olarak KALDI (kural dosyası satır 9 "sıfırda +" — orkestraya not). `sk_pnl_renk_guard` R4a (uygulamada `isaretli(` yalnız SKSanalDolar'da) · R4b (çift yüzeylerde yüzde `pnlYuzdesi`nden) · R4c (probe: 40.000 değerde tutar işareti = yön, sıfır tutarın yüzdesi `0.00%`) · mutasyon **13/13**.
