@@ -80,6 +80,7 @@ struct CurrencyPrimerSheet: View {
                             .background(
                                 Capsule().stroke(Color.colorTextDark.opacity(0.25), lineWidth: 1)
                             )
+                            .skTekSatir()
                     }
                     .buttonStyle(LFAPressStyle())
 
@@ -94,6 +95,7 @@ struct CurrencyPrimerSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(Capsule().fill(Color.brandCyan))
+                            .skTekSatir()
                     }
                     .buttonStyle(LFAPressStyle())
                 }

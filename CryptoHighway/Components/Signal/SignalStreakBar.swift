@@ -94,6 +94,7 @@ struct SignalStreakBar: View {
             Text(s > 0 ? AppLocale.t("signal.streak.day") : ZeroLaw.dayOneParcalari.alt)
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ZeroLaw.daysVoice(s))

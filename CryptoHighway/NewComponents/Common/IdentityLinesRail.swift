@@ -130,6 +130,7 @@ struct IdentityLinesRail: View {
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.brandGold))
+                            .skTekSatir()
                     } else if owned > 0 {
                         HStack(spacing: normalizeWidth(4)) {
                             Text(String(format: AppLocale.t("identity.collected"), owned, set.codes.count))

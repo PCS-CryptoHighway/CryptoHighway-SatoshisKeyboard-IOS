@@ -228,6 +228,7 @@ struct SicilKaidesi: View {
                     .background(
                         Capsule().stroke(Color.brandGold.opacity(0.7), lineWidth: 1)
                     )
+                    .skTekSatir()
             }
         }
         .padding(.horizontal, normalizeWidth(8))

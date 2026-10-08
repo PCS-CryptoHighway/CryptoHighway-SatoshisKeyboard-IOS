@@ -1314,6 +1314,7 @@ private struct SubscriptionTierCard: View {
                     .background(
                         Capsule().fill(tierColor.opacity(0.3))
                     )
+                    .skTekSatir()
             }
 
             // MONEY IN — kullanıcının bir sonraki basamağı: somut "sıradaki tacın"
@@ -1440,6 +1441,7 @@ private struct SubscriptionTierCard: View {
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(tierColor))
                     .offset(y: -normalizeHeight(9))
+                    .skTekSatir()
             }
         }
         // DI-tarzı reveal: kart sahneye tek-atış fade+scale ile GİRER ("bu
@@ -2340,6 +2342,7 @@ private struct PacksContent: View {
                         .background(
                             Capsule().fill(.brand.opacity(0.3))
                         )
+                        .skTekSatir()
                 }
 
                 Text(AppLocale.t("purchase.starter.blurb"))
@@ -2621,6 +2624,7 @@ private struct PacksContent: View {
                                 .background(
                                     Capsule().fill(Color.brandAmber.opacity(0.35))
                                 )
+                                .skTekSatir()
                         }
 
                         Text(pack.description ?? AppLocale.t("purchase.founder.blurb"))
@@ -2755,6 +2759,7 @@ private struct PacksContent: View {
                     .background(
                         Capsule().fill(.brand.opacity(0.3))
                     )
+                    .skTekSatir()
             }
 
             if let description = pack.description, !description.isEmpty {

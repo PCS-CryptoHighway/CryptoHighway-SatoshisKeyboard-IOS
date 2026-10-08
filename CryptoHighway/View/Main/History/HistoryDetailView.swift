@@ -73,6 +73,7 @@ struct HistoryDetailView: View {
                             Capsule()
                                 .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
                         )
+                        .skTekSatir()
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))

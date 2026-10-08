@@ -39,6 +39,7 @@ struct PulseMark: View {
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(accent))
+                    .skTekSatir()
             } else {
                 Circle()
                     .fill(accent)

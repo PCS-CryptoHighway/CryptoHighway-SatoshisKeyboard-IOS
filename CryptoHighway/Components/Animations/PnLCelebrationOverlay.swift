@@ -739,6 +739,7 @@ struct RealizePopView: View {
                     .shadow(color: heatBandColor.opacity(0.55), radius: heatGlowRadius)
                     .scaleEffect(bandPulse)
                     .padding(.top, normalizeHeight(4))
+                    .skTekSatir()
             }
 
             // .massive worn unvan damgası (STORMBORN vb.) — zafer kimliğinle mühürlenir.

@@ -88,6 +88,7 @@ struct SignalLeaderboardSheet: View {
                                 ? Capsule().fill(.colorTextDark.opacity(0.1))
                                 : Capsule().fill(.clear)
                         )
+                        .skTekSatir()
                 }
                 .buttonStyle(LFAPressStyle())   // 12.1 · merdiven
             }

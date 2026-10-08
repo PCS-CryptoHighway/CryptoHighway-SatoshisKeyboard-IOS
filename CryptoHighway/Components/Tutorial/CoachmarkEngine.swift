@@ -783,6 +783,7 @@ struct CoachmarkOverlayGovde: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.vertical, normalizeHeight(8))
                         .background(Capsule().fill(coachAccent))
+                        .skTekSatir()
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
