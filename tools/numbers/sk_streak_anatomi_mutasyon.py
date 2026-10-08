@@ -19,9 +19,9 @@ EN = UYG / "Localization/en.lproj/SKIlerleme.strings"
 NOBET = Path(__file__).with_name("sk_streak_anatomi_guard.py")
 
 MUTASYONLAR = [
-    ("M1 gold ile taşlar yer değiştirir", "A1", GORUNUM,
-     "                gunlukGold\n                kilometreTaslari\n",
-     "                kilometreTaslari\n                gunlukGold\n"),
+    ("M1 gold ile 28 gün yer değiştirir", "A1", GORUNUM,
+     "                gunlukGold\n                sonYirmiSekizGun\n",
+     "                sonYirmiSekizGun\n                gunlukGold\n"),
     ("M2 28 günlük ızgara doğar", "A2", GORUNUM,
      "ForEach(0..<7, id: \\.self)", "ForEach(0..<28, id: \\.self)"),
     ("M3 görev şeridi düşer", "A3", GORUNUM,
@@ -33,6 +33,16 @@ MUTASYONLAR = [
      "TrueScale.exact(min(60, 10 + 2 * (gun - 1)), dil: AppLocale.paraDili)"),
     ("M6 saat kare kadansına döner", "A6", GORUNUM,
      "TimelineView(.countdown(deadline: DayClock.nextResetUTC()))", "TimelineView(.animation)"),
+    ("M8 ilk hafta görevlerin önüne kayar", "A1", GORUNUM,
+     "                QuestStripView()\n                ilkHafta\n",
+     "                ilkHafta\n                QuestStripView()\n"),
+    ("M9 ilk hafta sunucu alanını bırakır", "A2", GORUNUM,
+     "servis.yol.veri?.week.flatMap", "Optional([SKHaftaSatiriDTO]()).flatMap"),
+    ("M10 ⓘ week.page kopar", "A4", GORUNUM,
+     'bilgi: "week.page"', 'bilgi: "week.pages"'),
+    ("M11 LAST 28 DAYS ⓘ kopar", "A4", GORUNUM,
+     'baslik: SKIlerlemeMetin.t("ilerleme.takvim.baslik"), bilgi: "streak.page"',
+     'baslik: SKIlerlemeMetin.t("ilerleme.takvim.baslik"), bilgi: "streak.pages"'),
     ("M7 EN tablo yedekten ayrışır", "A7", EN,
      '"ilerleme.gold.baslik" = "DAILY GOLD";', '"ilerleme.gold.baslik" = "DAILY GOLDS";'),
 ]

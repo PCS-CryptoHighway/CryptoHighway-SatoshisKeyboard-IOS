@@ -10,10 +10,12 @@
 //
 //  ═══ SIRA (M0, telefona dizilmiş; `sk_streak_anatomi_guard` A1) ═══════════
 //  alev → DAILY STREAK ⓘ → Day N → tutma cümlesi → council satırı →
-//  YOUR FIRST STEPS (GET /sk/path) → DAILY GOLD (GET /sk/streak + claim) →
-//  MILESTONES → QUESTS (`QuestStripView`, Activity ile aynı bileşen) → NOTIFICATIONS.
-//  LAST 28 DAYS ve THE FIRST WEEK ÇİZİLMEZ: sunucu gün gün kayıt vermiyor,
-//  türetilmiş kutu "her şey gerçek"i bozar (plan K5; Server dilimi gerek).
+//  YOUR FIRST STEPS (GET /sk/path `all`) → DAILY GOLD (GET /sk/streak + claim) →
+//  LAST 28 DAYS (GET /sk/streak `days`) → MILESTONES → QUESTS (`QuestStripView`,
+//  Activity ile aynı bileşen) → THE FIRST WEEK (GET /sk/path `week`) → NOTIFICATIONS.
+//  2. dilim (sk-streak-2): 28 gün ve ilk hafta YALNIZ sunucu alanından; istemci
+//  gün türetmez (`sk_streak_gunler_guard`). `kept`/`done` nil = ölçülemedi → "—" /
+//  "not counted"; "kaçırıldı" diye çizilmez. Alan gelmezse (eski sunucu) blok yok.
 //
 //  ═══ SAYI ═════════════════════════════════════════════════════════════════
 //  Her sayı sunucunun: `currentStreak` · `todayCounted` · `goldToday` ·
@@ -48,8 +50,10 @@ struct SKStreakKoku: View {
                 }
                 ilkAdimlar
                 gunlukGold
+                sonYirmiSekizGun
                 kilometreTaslari
                 QuestStripView()
+                ilkHafta
                 bildirimSatiri
             }
             .padding(normalize(12))
@@ -191,6 +195,8 @@ struct SKStreakKoku: View {
 
     // MARK: - İlk adımlar (GET /sk/path)
 
+    /// M0 YOUR FIRST STEPS: tam liste (`all`, numaralı, biten ✓). Eski sunucu
+    /// `all` göndermez → pencere (`steps`, en çok 3). Sayı hep `progress`.
     private var ilkAdimlar: some View {
         let y = servis.yol.veri
         let rozet: SKRozet? = y.map {
@@ -201,12 +207,20 @@ struct SKStreakKoku: View {
             if let d = durumSatiri(servis.yol) {
                 SKYuzeyDurumu(metin: d.metin)
             } else if let y {
-                if y.steps.isEmpty {
-                    adimlarEmptyState
+                let liste = y.all ?? y.steps
+                if liste.isEmpty {
+                    if y.progress.total > 0 {
+                        adimlarEmptyState
+                    } else {
+                        SKYuzeyDurumu(metin: SKIlerlemeMetin.t("ilerleme.adimlar.yok"))
+                    }
                 } else {
                     VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                        ForEach(y.steps) { adim in
-                            adimSatiri(adim)
+                        ForEach(Array(liste.enumerated()), id: \.element.id) { sira, adim in
+                            adimSatiri(adim, sira: sira + 1)
+                        }
+                        if y.progress.total > 0, y.progress.done >= y.progress.total {
+                            adimlarEmptyState
                         }
                         if let h = servis.tekrarHatasi {
                             SKYuzeyDurumu(metin: hataMetni(h), renk: .brandAmber)
@@ -252,20 +266,29 @@ struct SKStreakKoku: View {
         }
     }
 
-    private func adimSatiri(_ adim: SKYolAdimiDTO) -> some View {
+    /// M0 satırı: "N." · (✓) başlık · gövde · TRY 5 MIN / rota. Biten satır %70 (M0 `opacity-70`).
+    private func adimSatiri(_ adim: SKYolAdimiDTO, sira: Int) -> some View {
         let hedef = Self.yol(adim.route)
         return HStack(alignment: .top, spacing: normalizeWidth(8)) {
-            Image(systemName: adim.current ? "arrow.right" : "circle")
-                .font(.caption2.weight(.bold))
+            Text(verbatim: "\(sira).")
+                .rdlYazi(.satir)
+                .monospacedDigit()
+                .skTekSatir()
                 .foregroundStyle(adim.current ? Color.rdlVurgu : Color.rdlSolukIkincil)
-                .frame(width: normalize(12))
-                .padding(.top, normalize(4))
+                .frame(minWidth: normalize(22), alignment: .leading)
+                .padding(.top, normalize(2))
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 // Başlık ve gövde SUNUCUNUN (Accept-Language) — veri, çevrilecek nesir değil.
-                Text(verbatim: adim.title)
-                    .rdlYazi(.dugme)
-                    .skTekSatir()
-                    .foregroundStyle(adim.current ? Color.rdlMetin : Color.rdlSoluk)
+                HStack(spacing: normalizeWidth(4)) {
+                    if adim.done {
+                        Image(systemName: "checkmark")
+                            .font(.caption2.weight(.bold))
+                    }
+                    Text(verbatim: adim.title)
+                        .rdlYazi(.dugme)
+                        .skTekSatir()
+                }
+                .foregroundStyle(adim.done ? Color.rdlVeri : adim.current ? Color.rdlMetin : Color.rdlSoluk)
                 Text(verbatim: adim.body)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSolukIkincil)
@@ -299,6 +322,7 @@ struct SKStreakKoku: View {
                 .buttonStyle(.plain)
             }
         }
+        .opacity(adim.done ? 0.7 : 1)
     }
 
     /// Sunucunun web rotası → bugün var olan SK yolu. Eşleşmeyen rota (terminal
@@ -417,6 +441,85 @@ struct SKStreakKoku: View {
         }
     }
 
+    // MARK: - Son 28 gün (GET /sk/streak `days`)
+
+    /// M0 LAST 28 DAYS: 7 sütun × 4 satır, eskiden yeniye, son kutu bugün.
+    /// Kutu sunucunun `kept`i: true yanık · false sönük · nil "—" (ölçülemedi).
+    @ViewBuilder
+    private var sonYirmiSekizGun: some View {
+        let durum = durumSatiri(servis.seri)
+        let gunler = seri?.days.flatMap { $0.count == SKGunKaydiDTO.sayi ? $0 : nil }
+        if durum != nil || gunler != nil {
+            SKYuzeyKarti(baslik: SKIlerlemeMetin.t("ilerleme.takvim.baslik"), bilgi: "streak.page") {
+                if let d = durum {
+                    SKYuzeyDurumu(metin: d.metin)
+                } else if let gunler {
+                    takvim(gunler)
+                }
+            }
+        }
+    }
+
+    private func takvim(_ gunler: [SKGunKaydiDTO]) -> some View {
+        let sayim = Self.sayim(gunler)
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            VStack(spacing: normalizeHeight(4)) {
+                ForEach(Array(stride(from: 0, to: gunler.count, by: 7)), id: \.self) { bas in
+                    HStack(spacing: normalizeWidth(4)) {
+                        ForEach(gunler[bas..<min(bas + 7, gunler.count)]) { gun in
+                            gunKutusu(gun, bugun: gun.id == gunler.last?.id)
+                        }
+                    }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(SKIlerlemeMetin.t("ilerleme.takvim.baslik"))
+            .accessibilityValue(SKIlerlemeMetin.t("ilerleme.takvim.ozet", sayim.tutuldu, sayim.tutulmadi, sayim.olculmedi))
+            if sayim.olculmedi > 0, let bas = seri?.daysSince {
+                Text(verbatim: SKIlerlemeMetin.t("ilerleme.takvim.kapsam", bas))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSolukIkincil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func gunKutusu(_ gun: SKGunKaydiDTO, bugun: Bool) -> some View {
+        let sekil = RoundedRectangle(cornerRadius: normalize(2))
+        let cerceve = bugun ? Color.brandAmber.opacity(0.5) : Color.rdlCizgi
+        return ZStack {
+            switch gun.kept {
+            case true?:
+                // M0 `bg-amber/60`: kanondaki amber malzeme, %60 (yeni malzeme açılmaz).
+                sekil.fill(Color.brandAmber).opacity(0.6)
+                sekil.strokeBorder(Color.brandAmber, lineWidth: 1)
+            case false?:
+                sekil.strokeBorder(cerceve, lineWidth: 1)
+            case nil:
+                sekil.strokeBorder(cerceve, lineWidth: 1)
+                Text(verbatim: ZeroLaw.unknownTight)
+                    .rdlYazi(.satir)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSolukIkincil)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: normalize(24))
+    }
+
+    /// Erişilebilirlik özeti — üç hâl ayrı sayılır (nil "tutulmadı"ya katılmaz).
+    private static func sayim(_ gunler: [SKGunKaydiDTO]) -> (tutuldu: Int, tutulmadi: Int, olculmedi: Int) {
+        var s = (tutuldu: 0, tutulmadi: 0, olculmedi: 0)
+        for gun in gunler {
+            switch gun.kept {
+            case true?: s.tutuldu += 1
+            case false?: s.tutulmadi += 1
+            case nil: s.olculmedi += 1
+            }
+        }
+        return s
+    }
+
     // MARK: - Kilometre taşları (sunucunun `milestones`)
 
     private var kilometreTaslari: some View {
@@ -461,6 +564,78 @@ struct SKStreakKoku: View {
                 }
             }
             .frame(height: normalize(4))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - İlk hafta (GET /sk/path `week`)
+
+    /// M0 THE FIRST WEEK: "DAY N" rozeti + başlık. `done` nil = bu sunucuda
+    /// sayacı yok (Ranked) → başlık soluk + "not counted" satırı; ✓ uydurulmaz.
+    @ViewBuilder
+    private var ilkHafta: some View {
+        let durum = durumSatiri(servis.yol)
+        let hafta = servis.yol.veri?.week.flatMap { $0.isEmpty ? nil : $0 }
+        if durum != nil || hafta != nil {
+            SKYuzeyKarti(baslik: SKIlerlemeMetin.t("ilerleme.hafta.baslik"), bilgi: "week.page") {
+                if let d = durum {
+                    SKYuzeyDurumu(metin: d.metin)
+                } else if let hafta {
+                    VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                        ForEach(hafta) { satir in
+                            haftaSatiri(satir)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func haftaSatiri(_ satir: SKHaftaSatiriDTO) -> some View {
+        let bitti: Bool
+        let olculmedi: Bool
+        switch satir.done {
+        case true?:
+            bitti = true
+            olculmedi = false
+        case false?:
+            bitti = false
+            olculmedi = false
+        case nil:
+            bitti = false
+            olculmedi = true
+        }
+        return HStack(alignment: .center, spacing: normalizeWidth(8)) {
+            Text(verbatim: SKIlerlemeMetin.t("ilerleme.hafta.gun", satir.day))
+                .rdlYazi(.rozet)
+                .skTekSatir()
+                .foregroundStyle(bitti ? Color.rdlVeri : Color.rdlSoluk)
+                .rdlTusIcBoslugu(.rozet, 8)
+                .frame(minWidth: normalize(52), minHeight: normalize(24))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(2))
+                        .strokeBorder(bitti ? Color.rdlVeri : Color.rdlCizgi, lineWidth: 1)
+                )
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                HStack(spacing: normalizeWidth(4)) {
+                    if bitti {
+                        Image(systemName: "checkmark")
+                            .font(.caption2.weight(.bold))
+                    }
+                    // Başlık SUNUCUNUN (Accept-Language, TR `HAFTA_TR`).
+                    Text(verbatim: satir.title)
+                        .rdlYazi(.satirMetni)
+                        .skTekSatir()
+                }
+                .foregroundStyle(bitti ? Color.rdlVeri : olculmedi ? Color.rdlSoluk : Color.brandAmber)
+                if olculmedi {
+                    Text(verbatim: SKIlerlemeMetin.t("ilerleme.hafta.sayilmiyor"))
+                        .rdlYazi(.satir)
+                        .foregroundStyle(Color.rdlSolukIkincil)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
     }
