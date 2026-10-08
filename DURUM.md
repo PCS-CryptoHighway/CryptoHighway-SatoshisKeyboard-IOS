@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS okunamazsa 0 → `—` (dal `sk-streak-okunamaz` ← `origin/sk-ustbar-h2o-entegre` 69f3f338, worktree `../IOS-streak-okunamaz`; sunucu `Server-birlesim-3`; Opus 5.5 · High; orkestra `local_595b1194`) · **`sk`ye BİRLEŞMEDİ** (Reader betiği Blok 33)
+- **Kural (RN `sk-rn-okunamaz` emsali):** "sunucu cevap verdi, satır yok" = gerçek 0 · "cevap gelmedi" = `ZeroLaw.unknownTight` "—"; Streak Hub kahramanı seri okunmadan "DAY ONE" basmaz (`—` + ses `sk.m3.durum.soruluyor`). `signalVM.signalProgress` yalnız başarılı cevapta yazılır → `nil` = okunmadı.
+- **Adım 1 ✓ kırmızı:** emsal `yokluk_sifir_degil_guard` Streak Hub'ı **kapsamıyor** (yalnız `Text("…\(x ?? 0)…")` tek satırı; tabanda 🟢). Yeni nöbet `tools/numbers/okunamaz_sifir_guard.py` (O1 ilerleme · O2 cüzdan · O3 envanter · O4 başarım · O5 Streak Hub · O6 High Water · O7 `esyaAdedi`; kapı/hesap izinleri dosya+alan+adet, gerekçeli; borç 2 yalnız azalır) → tabanda **🔴 54 ihlal**. `nobetler.sh` tabanı 413.
+
 ## 2026-10-08 · iOS üst çubuk H2O ENTEGRE (dal `sk-ustbar-h2o-entegre` ← `origin/sk-k6-birlesim-5` ade08f55 + `sk-ustbar-h2o` cf1db183, worktree `../IOS-ustbar-h2o-entegre`; sunucu `Server-birlesim-3`; Opus 5.5 · High; orkestra `local_595b1194`) · **`sk`ye BİRLEŞMEDİ** (Reader betiği Blok 20)
 - **Merge** `cbd35003` (`--no-ff`): `merge-tree` ölçümü önce — çakışma yalnız `DURUM.md` (iki bölüm de kaldı) + `tools/nobetler.sh` (iki taban yorumu kaldı; 410 + tr_k6_etiket_guard + ustbar_h2o_guard = **412**). Kod dosyasında çakışma 0.
 - **Kabul:** `SK_SUNUCU_WORKTREE=Server-birlesim-3 bash tools/nobetler.sh` → **✅ 412 NÖBET, KIRMIZI YOK** (keşif 412 = bağımsız 412 = koşan 412; filo 114 sn) · `ustbar_h2o_mutasyon` **10/10** · elle mutasyon `SKUstBar.swift:119` `h2o: nil` → `ustbar_h2o_guard` 🔴 exit 1 (H1 ×2 + H2), geri alınca 🟢 · Debug `xcodebuild` generic sim **BUILD SUCCEEDED**, K6 uyarısı 0 (dd scratchpad, silindi).
