@@ -36,8 +36,9 @@ MUTASYONLAR = [
     ("M9 TR kombo önde ×", "B4", TR_LFK, '"%@ · kombo %dx"', '"%@ · kombo ×%d"'),
     ("M10 EN tavan önde x", "B4", EN, '"highway.earn.cap" = "%dx/day";', '"highway.earn.cap" = "x%d/day";'),
     ("M11 EN kaldıraç virgül", "B4", EN_UYANIS, '"1.0x · 10 levels', '"1,0x · 10 levels'),
-    ("M12 ayna borcuna bayat girdi", "B4", NOBET, '    ("sk.arcade.serix", "carpanOnde"),',
-     '    ("sk.arcade.serix", "carpanOnde"),\n    ("sk.yok.boyle", "carpanOnde"),'),
+    # Borç listesi aae55fdf'ten beri boş: bayat girdi boş kümeye eklenir.
+    ("M12 ayna borcuna bayat girdi", "B4", NOBET, 'KARAR62_AYNA_BORCU: set[tuple[str, str]] = set()',
+     'KARAR62_AYNA_BORCU: set[tuple[str, str]] = {("sk.yok.boyle", "carpanOnde")}'),
     ("M13 K62 carpanCarpi deseni körleşir", "B3", NOBET, '"carpanCarpi": r"(?:\\d|" + PLC + r")×|×(?:\\d|" + PLC + r")",',
      '"carpanCarpi": r"(?:\\d|" + PLC + r")÷|÷(?:\\d|" + PLC + r")",'),
 ]

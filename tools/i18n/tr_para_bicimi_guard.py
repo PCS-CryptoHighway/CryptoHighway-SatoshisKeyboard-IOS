@@ -76,11 +76,9 @@ K62_IYI = [("1,0x · 10 seviye", K62_TR), ("kombo %dx", K62_TR), ("Streak günü
            ("Target level × $10,000,000", K62_EN), ("250x", K62_EN), ("@3x", K62_EN)]
 # Server aynası (`sk.*`) — iOS'ta yazılmaz; Server `src/content/sk/i18n/*` düzeltip
 # `ayna.py --i18n` koşunca kalkar. Yalnız daralır.
-KARAR62_AYNA_BORCU = {
-    ("sk.arcade.serix", "carpanOnde"),       # arcade.json "{{p1}} x{{p2}}" → "{{p1}} {{p2}}"
-    ("sk.ors.tarif.boost", "carpanCarpi"),   # ors.json "Boost Scroll ×{{p1}}" → "{{p1}}x"
-    ("sk.ors.tarif.copy", "carpanCarpi"),    # ors.json "Copy Scroll ×{{p1}}" → "{{p1}}x"
-}
+# Üç borç Server `sk-k6-ek` (aae55fdf, S-info-x) ile kapandı → ayna temiz,
+# liste boş (yalnız daralır; yeni borç yazılmaz, Server dilimi düzeltir).
+KARAR62_AYNA_BORCU: set[tuple[str, str]] = set()
 
 # Server `tr-para-bicimi.test.ts` T5 örnekleri (birebir).
 TR_KOTU = [("yalnız $10,000 ve üstü", "enGrup"), ("her gün $0.70", "enOndalik"),
