@@ -20,6 +20,8 @@
 import SwiftUI
 
 struct SKKulvarTahtasi: View {
+    /// Kökün `GET /sk/cutoff/history` cevabında en az bir kayıt var mı (tur 19).
+    var sonKayitVar = false
     @State private var servis = SKKulvarTahtasiServisi()
     /// Oyuncunun çip seçimi; `nil` = sunucunun seçtiği ilk kulvar.
     @State private var secim: (kulvar: SKTahtaKulvari, donem: SKTahtaDonemi)?
@@ -121,16 +123,39 @@ struct SKKulvarTahtasi: View {
 
     // MARK: - Gövde
 
+    /// "N SIRADA" + (web `recordsOpen`) "· WINNER RECORDS OPEN AFTER EACH
+    /// CUTOFF" ⓘ boards.records — yalnız son kesim kaydı varken ve iki Craft
+    /// kulvarında. İki parça akış düzeninde: 402 pt'de ikinci parça alt
+    /// satıra iner, kesilmez.
+    @ViewBuilder
+    private func siradaSatiri(_ oyuncu: Int, kayitlar: Bool) -> some View {
+        if oyuncu > 0 || kayitlar {
+            SKAkisDuzeni(aralik: normalize(6), satirAraligi: normalize(4)) {
+                if oyuncu > 0 {
+                    Text(verbatim: AppLocale.t("sk.boards.sirada", SKSayi.sayi(Double(oyuncu), hane: 0, dil: AppLocale.paraDili)))
+                        .rdlYazi(.etiket)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+                if kayitlar {
+                    HStack(spacing: normalize(6)) {
+                        Text(AppLocale.t("sk.kesimKayit.kayitlarAcik", value: "· WINNER RECORDS OPEN AFTER EACH CUTOFF"))
+                            .rdlYazi(.etiket)
+                            .foregroundStyle(Color.rdlSoluk)
+                            .skTekSatir()
+                        SKBilgiDugmesi(kimlik: "boards.records")
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private var govde: some View {
         if case .tahta(let d) = servis.hal {
             let kulvar = gorunen?.kulvar
-            if d.players > 0 {
-                Text(verbatim: AppLocale.t("sk.boards.sirada", SKSayi.sayi(Double(d.players), hane: 0, dil: AppLocale.paraDili)))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
-            }
+            siradaSatiri(d.players, kayitlar: sonKayitVar && kulvar?.donemli == true)
             if d.rows.isEmpty {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET"))
             } else {

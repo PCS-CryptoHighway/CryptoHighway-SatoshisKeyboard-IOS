@@ -4343,6 +4343,36 @@
 "sk.boards.kurulmamis" = "BU KULVAR BU SUNUCUDA ÇALIŞMIYOR";
 "sk.boards.tahtaYok" = "SUNUCU BU KULVAR İÇİN TABLO TUTMUYOR";
 "sk.boards.okunamadi" = "SUNUCUNUN CEVABI OKUNAMADI";
+/* ═══ SK › BOARDS · kesim kayıtları (tur 19, GET /sk/cutoff/history) ═══
+   iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
+   söz kaynağı web `src/i18n/tr/` boards.json recordsOpen · account.json cutoffs.* ·
+   fx.json cutoff.lane.* · growth.json notify.reward.noneBody (Blok 98) bayt bayt;
+   h2oArti · goldArti iOS'un. TR: KARAR 23 onayı bekler · board = tablo (KARAR 59 n/o) · Server'a taşınacak. */
+"sk.kesimKayit.kayitlarAcik" = "· KAZANAN KAYITLARI HER KESİMDEN SONRA AÇILIR";
+"sk.kesimKayit.baslik" = "KESİM ÖDÜLLERİ";
+"sk.kesimKayit.keys" = "KAZANILAN KEYS";
+"sk.kesimKayit.h2o" = "KAZANILAN H2O";
+"sk.kesimKayit.gold" = "KAZANILAN GOLD";
+"sk.kesimKayit.h2oDeger" = "%@ H2O";
+"sk.kesimKayit.goldDeger" = "%@ gold";
+"sk.kesimKayit.enIyi" = "EN İYİ SIRA";
+"sk.kesimKayit.yok" = "henüz kesim yok";
+"sk.kesimKayit.odulYok" = "Bu kez ödüllü bir ilk 100'de sıran yok.";
+"sk.kesimKayit.h2oArti" = "+%@ H2O";
+"sk.kesimKayit.goldArti" = "+%@ gold";
+"sk.kesimKayit.kulvar.tradeAvg" = "Ranked · işlem PnL ortalaması";
+"sk.kesimKayit.kulvar.account" = "Ranked · hesap %";
+"sk.kesimKayit.kulvar.team" = "Ranked · takım";
+"sk.kesimKayit.kulvar.play" = "Fun · kripto piyasası";
+"sk.kesimKayit.kulvar.arcade" = "Fun · Arcade";
+"sk.kesimKayit.kulvar.manip" = "Fun · manipülasyon modu";
+"sk.kesimKayit.kulvar.lfa" = "Fun · LFK";
+"sk.kesimKayit.kulvar.mergeFall" = "Fun · Merge Fall";
+"sk.kesimKayit.kulvar.arena" = "Fun · PvP Arena";
+"sk.kesimKayit.kulvar.weeklyTradeAvg" = "Haftalık · işlem PnL ortalaması";
+"sk.kesimKayit.kulvar.weeklyAccount" = "Haftalık · hesap %";
+"sk.kesimKayit.kulvar.monthlyTradeAvg" = "Aylık · işlem PnL ortalaması";
+"sk.kesimKayit.kulvar.monthlyAccount" = "Aylık · hesap %";
 "sk.m3.piyasa.acik" = "AÇIK";
 "sk.m3.piyasa.akis" = "CANLI LANSMANLAR";
 "sk.m3.piyasa.akis.bos" = "BOŞ · SON 90 DK'DA LANSMAN YOK · İLK SEN OL";

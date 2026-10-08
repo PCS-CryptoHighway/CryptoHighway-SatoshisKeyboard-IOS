@@ -80,10 +80,12 @@ dojo dōjō terminal item gold auction leaderboards honest part true mind locker
 royale sk ai sk·ai signal signals train ranked fun legend lessons workshop activity
 arcade classic pro paragon ancient primal standard copy boost scroll aps fire
 attack ultimate h2o p1x caravan jackpot hub highwaystores cryptomarket marketplace
-refine refinemaster ulti keys
+refine refinemaster ulti keys lfk
 """.split())
 # `keys` (birlesim-6 tur 18): KEYS varlık kodu — KARAR 23 (b) "varlık kodları
 # bilerek EN" (gold · h2o · p1x ile aynı aile); tablo grubu "RANKED · KEYS".
+# `lfk` (birlesim-6 tur 19): LFA oyununun iki dilde aynı yazılan ekran adı (çekmece
+# `sk.cekmece.lfk` · web `fx.json` "Fun · LFK" EN = TR); `lfa` ile aynı özel ad ailesi.
 # `ulti` (iOS 4. dalga, 2026-10-08): LFA oyun tuşundaki ULTIMATE'in kısa adı;
 # `ultimate` [K] özel ad, kısaltması da ad.
 

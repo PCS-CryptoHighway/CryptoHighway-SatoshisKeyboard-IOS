@@ -4518,6 +4518,36 @@
 "sk.boards.kurulmamis" = "THIS LANE ISN'T RUNNING ON THIS SERVER";
 "sk.boards.tahtaYok" = "THE SERVER KEEPS NO BOARD FOR THIS LANE";
 "sk.boards.okunamadi" = "THE SERVER'S ANSWER COULDN'T BE READ";
+/* ═══ SK › BOARDS · kesim kayıtları (tur 19, GET /sk/cutoff/history) ═══
+   iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
+   söz kaynağı web `boards.json` recordsOpen · `account.json` cutoffs.* · `fx.json`
+   cutoff.lane.* · `growth.json` notify.reward.noneBody (Blok 98) bayt bayt; h2oArti ·
+   goldArti Server `kesim.rules.ts` summary parçaları. TR kardeşi KARAR 23 kapısında. */
+"sk.kesimKayit.kayitlarAcik" = "· WINNER RECORDS OPEN AFTER EACH CUTOFF";
+"sk.kesimKayit.baslik" = "CUTOFF REWARDS";
+"sk.kesimKayit.keys" = "KEYS EARNED";
+"sk.kesimKayit.h2o" = "H2O EARNED";
+"sk.kesimKayit.gold" = "GOLD EARNED";
+"sk.kesimKayit.h2oDeger" = "%@ H2O";
+"sk.kesimKayit.goldDeger" = "%@ gold";
+"sk.kesimKayit.enIyi" = "BEST FINISH";
+"sk.kesimKayit.yok" = "no cutoff yet";
+"sk.kesimKayit.odulYok" = "No rank in a paid top 100 this time.";
+"sk.kesimKayit.h2oArti" = "+%@ H2O";
+"sk.kesimKayit.goldArti" = "+%@ gold";
+"sk.kesimKayit.kulvar.tradeAvg" = "Ranked · trade PnL average";
+"sk.kesimKayit.kulvar.account" = "Ranked · account %";
+"sk.kesimKayit.kulvar.team" = "Ranked · team";
+"sk.kesimKayit.kulvar.play" = "Fun · cryptomarket";
+"sk.kesimKayit.kulvar.arcade" = "Fun · Arcade";
+"sk.kesimKayit.kulvar.manip" = "Fun · manipulation mode";
+"sk.kesimKayit.kulvar.lfa" = "Fun · LFK";
+"sk.kesimKayit.kulvar.mergeFall" = "Fun · Merge Fall";
+"sk.kesimKayit.kulvar.arena" = "Fun · PvP Arena";
+"sk.kesimKayit.kulvar.weeklyTradeAvg" = "Weekly · trade PnL average";
+"sk.kesimKayit.kulvar.weeklyAccount" = "Weekly · account %";
+"sk.kesimKayit.kulvar.monthlyTradeAvg" = "Monthly · trade PnL average";
+"sk.kesimKayit.kulvar.monthlyAccount" = "Monthly · account %";
 "sk.m3.piyasa.acik" = "ON";
 "sk.m3.piyasa.akis" = "LIVE LAUNCHES";
 "sk.m3.piyasa.akis.bos" = "EMPTY · NO LAUNCH IN THE LAST 90 MIN · BE THE FIRST";
