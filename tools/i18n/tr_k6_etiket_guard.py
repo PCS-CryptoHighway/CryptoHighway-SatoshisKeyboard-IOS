@@ -35,6 +35,23 @@ aynı · KARAR 62 (biçimleyici dil alır).
   Y5 İNGİLİZCE BAŞLIĞA DALLANMA — yerelleşmiş metnin İngilizce sözcüğüne
      bakan dal (`title.contains("Daily")`, `prefix(6) == "DAILY "`) → 🔴:
      TR'de dal hep yanlış kola düşer.
+  Y6 ÖNEK YÜZDE (2026-10-08, `sk-k6-tr-2`) — dil almayan SABİT TR önek:
+     `"%\\(x)"`, `"+%\\(x)"` → 🔴. EN ekranda da `%12` basar (KARAR 52 i:
+     yüzde dili oyuncunun dili; EN `12%`). Doğrusu `SKSayi.yuzde/bps(…, dil:)`.
+     İzinliler Y3 ile aynı (çekirdek biçimleyici, `*Metin.swift`, dil dalı).
+  Y7 DİLSİZ İNGİLİZCE BAŞLIK (mandal) — görünür metni seçen üçlü dal
+     `? "HOLD THE CREST" : "…"` ya da enterpolasyona yapışık büyük harf
+     İngilizce sözcükler `"\\(x) NEAR THE CREST"` → TR ekranda İngilizce.
+     Bütün iOS taranır; bugünkü borç `tr_k6_y7_taban.txt`te dosya + satır
+     metniyle durur (telden giden `BUY/SELL`, hata ayıklama dizesi gibi
+     görünmeyenler gerekçesiyle). Tabanda olmayan yeni isabet → 🔴; tabanda
+     olup artık bulunmayan satır → 🔴 "taban bayat" (mandal yalnız daralır).
+  Y8 TAM YEREL DOSYA — `TAM_YEREL` listesindeki ekranlarda (OrderHub) koddaki
+     HER düz dize İngilizce sözcük taşıyorsa 🔴: başlık, cümle, birim
+     (`/ member`), süre (`UNDER 1H`), çoğul eki (`Crest\\(n == 1 ? "" : "s")`).
+     Muaf: `AppLocale.t("anahtar")` anahtarı, SF Symbol adı, UserDefaults /
+     AppStorage anahtarı, saat dilimi kimliği, ISO biçimi, karşılaştırma
+     (`kind == "JOIN"`), istek yolu ve başlığı, sunucu kodu (`SALUTE_NO_QUOTA`).
 
 ═══ VAKUM ═════════════════════════════════════════════════════════════════
 Swift dosyası < 800, Y1 adayı < 300 ya da TR tablosu < 3000 anahtar ise
@@ -89,6 +106,42 @@ Y4_IZINLI_DOSYA = {
     "Extensions&Enums/SureBirimi.swift",   # dil dalı
     "SK/Sunum/SKSunumDurumu.swift",        # sunum paneli bilerek EN (KARAR 24 presenter istisnası)
 }
+# Y6 — önek yüzde (sabit TR `%` + enterpolasyon)
+Y6 = re.compile(r'"[+-]?%' + INTERP)
+# Y7 — dilsiz büyük harf İngilizce başlık (üçlü dal / enterpolasyon soneki)
+Y7_TABAN = os.environ.get("TR_K6_Y7_TABAN") or os.path.join(KOK, "tools", "i18n", "tr_k6_y7_taban.txt")
+Y7_UCLU = re.compile(r'\?\s*' + DIZE + r'\s*:\s*' + DIZE)
+Y7_SONEK = re.compile(r'"[^"]*' + INTERP + r'\s+[A-Z]{2,}(?:\s+[A-Z]{2,})+[^"]*"')
+Y7_HARIC = re.compile(r'AppLocale\.t|print\(|Logger|os_log|NSLog|systemName|Image\(|rawValue|'
+                      r'accessibilityIdentifier|UserDefaults|forKey|fatalError|assert|URL\(|"/')
+# Y8 — tam yerel ekranlar: hiçbir düz dize İngilizce sözcük taşımaz
+TAM_YEREL = {"View/Main/OrderHubView.swift"}
+Y8_DIZE = re.compile(DIZE)
+Y8_MUAF_ONCE = re.compile(r'(?:AppLocale\.t\(|systemName:\s*|icon:\s*|forKey:\s*|identifier:\s*|'
+                          r'AppStorage\(|let\s+k\w*\s*=\s*|dateFormat\s*=\s*|path:\s*|[=!]=\s*|'
+                          r'additionalHeaders:\s*\[\s*|"Authorization":\s*)$')
+# telden giden / telden gelen kimlikler: URL yolu, sunucu kodu (`SALUTE_NO_QUOTA`)
+Y8_TEL = re.compile(r'/.*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+')
+Y8_SOZCUK = re.compile(r'[A-Za-z]{2,}')
+
+
+def y7_ingilizce(s):
+    s = re.sub(INTERP, "", s)
+    return re.search(r'\b[A-Z]{3,}\b', s) is not None and not re.fullmatch(r'[a-z0-9_.\-]+', s)
+
+
+def y7_taban():
+    if not os.path.exists(Y7_TABAN):
+        return None
+    out = set()
+    with open(Y7_TABAN, encoding="utf-8") as f:
+        for ham in f:
+            if ham.strip() and not ham.startswith("#"):
+                dosya, _, satir = ham.rstrip("\n").split("\t")[:3]
+                out.add((dosya, satir))
+    return out
+
+
 # Y5 — İngilizce başlığa dallanma
 Y5 = re.compile(r'\.contains\("(?:Daily|Weekly|Monthly)"\)|prefix\(\d+\)\s*==\s*"DAILY ')
 
@@ -139,6 +192,8 @@ def etiket_mi(s):
 
 def main():
     anahtarlar = tr_anahtarlari()
+    y7_borc = y7_taban()
+    y7_gorulen = set()
     ihlal = []
     dosya_say = 0
     aday = 0
@@ -194,7 +249,33 @@ def main():
             # Y5
             if Y5.search(kod):
                 ihlal.append(("Y5", yer, kod.strip()[:80]))
+            # Y6
+            if goreli not in Y3_IZINLI_DOSYA and not goreli.endswith("Metin.swift") \
+                    and not Y3_IZINLI_SATIR.search(kod) and Y6.search(kod):
+                ihlal.append(("Y6", yer, kod.strip()[:80]))
+            # Y7
+            if not goreli.endswith("Metin.swift") and not Y7_HARIC.search(kod):
+                m = Y7_UCLU.search(kod)
+                if (m and (y7_ingilizce(m.group(1)) or y7_ingilizce(m.group(2)))) or Y7_SONEK.search(kod):
+                    anahtar = (goreli, kod.strip())
+                    y7_gorulen.add(anahtar)
+                    if y7_borc is not None and anahtar not in y7_borc:
+                        ihlal.append(("Y7", yer, kod.strip()[:80]))
+            # Y8
+            if goreli in TAM_YEREL:
+                for d in Y8_DIZE.finditer(kod):
+                    s = re.sub(INTERP, "", d.group(1))
+                    if not Y8_SOZCUK.search(s) or Y8_MUAF_ONCE.search(kod[:d.start()]):
+                        continue
+                    if re.fullmatch(r'[a-z][A-Za-z0-9_.]*', s) or Y8_TEL.fullmatch(s):   # anahtar / kimlik / tel
+                        continue
+                    ihlal.append(("Y8", yer, s[:80]))
 
+    if y7_borc is None:
+        print(f"⚪ ÖLÇÜLEMEDİ: Y7 tabanı yok ({Y7_TABAN})")
+        return 2
+    for dosya, satir in sorted(y7_borc - y7_gorulen):
+        ihlal.append(("Y7", f"{dosya} (taban bayat)", satir[:80]))
     if dosya_say < 800 or aday < 300 or len(anahtarlar) < 3000:
         print(f"⚪ ÖLÇÜLEMEDİ (vakum): swift={dosya_say} y1_aday={aday} tr_anahtar={len(anahtarlar)}")
         return 2

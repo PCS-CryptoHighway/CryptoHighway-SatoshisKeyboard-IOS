@@ -1,0 +1,30 @@
+# TR K6 etiket nöbeti · Y7 DİLSİZ İNGİLİZCE BAŞLIK — mandal tabanı (2026-10-08, sk-k6-tr-2)
+# Biçim: dosya <TAB> sınıf <TAB> satırın kendisi (strip). Satır değişirse isabet
+# tabandan düşer → nöbet kırmızı: dokunan satırı ya düzeltir ya da gerekçeyle
+# yeniden yazar. Bulunmayan satır → "taban bayat" kırmızısı (mandal yalnız daralır).
+# "BORÇ" sınıfı düzeltilecek işin listesidir; ötekiler gerekçeli muafiyettir.
+Components/Animations/PnLCelebrationOverlay.swift	BORÇ: görünür metin, dil anahtarı yok	: (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil))
+Components/CryptoMarket/TradesCard.swift	BORÇ: panoya kopyalanan metin (ENTRY/CLOSE)	"\(coinName) · \(leverage)x \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice, dil: AppLocale.paraDili))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice, dil: AppLocale.paraDili))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
+Components/DailyReturn/DailyReturnSceneHost.swift	BORÇ: görünür metin, dil anahtarı yok	Text(best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.unmarked)")
+Components/Silkroad/BuyItemSheet.swift	BORÇ: görünür metin, dil anahtarı yok	.isEmpty ? "BUY" : "BID/ASK"
+Model/RecordsLedger.swift	BORÇ: görünür metin, dil anahtarı yok	title: { "\($0) APS PEAK" }),
+NewComponents/Activity/CharacterHeroCard.swift	BORÇ: görünür metin, dil anahtarı yok	return isEarned ? "◆ THE ◆" : "ASPIRANT"
+NewComponents/Activity/LFAEquipmentSection.swift	BORÇ: görünür metin, dil anahtarı yok	Text(paragon > 0 ? "P.\(paragon)" : "COMPLETE")
+NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	BORÇ: görünür metin, dil anahtarı yok	Text(trialVM.isStarting ? "..." : "TASTE \(lev)x")
+NewComponents/Terminal/MarketProvenanceLine.swift	BORÇ: görünür metin, dil anahtarı yok	let stamp = ZeroLaw.isWord(rung) ? "KEYBOARD \(rung) RAISED" : "KEYBOARD +\(rung)"
+NewComponents/Terminal/MarketProvenanceLine.swift	BORÇ: görünür metin, dil anahtarı yok	let verb = level < guaranteedBelow ? "TAKES" : "RISKS"
+SK/Terminal/SKAkisPaneli.swift	BORÇ: görünür metin, dil anahtarı yok	Text(verbatim: lik ? "LIQ" : "OPEN")
+View/Main/Game/LFAPlayView.swift	BORÇ: görünür metin, dil anahtarı yok	Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
+View/Main/Profile/ProfileSubViews/ItemStageView.swift	BORÇ: görünür metin, dil anahtarı yok	bandButton(listed ? "LISTED ON TERMINAL" : "LIST ON TERMINAL", prominent: false) {
+View/Main/Profile/ProfileSubViews/ItemStageView.swift	BORÇ: görünür metin, dil anahtarı yok	return lvl > 0 ? "+\(lvl)" : "BASE"
+View/Main/Profile/ProfileSubViews/ItemStageView.swift	BORÇ: görünür metin, dil anahtarı yok	return tag.isEmpty ? "◆ STANDARD ◆" : "◆ \(tag) ◆"
+Components/Common/SideFormatter.swift	tel: sunucuya giden değer, ekranda görünmez	var wireValue: String { self == .short ? "ATTACK" : "REINFORCE" }
+Components/LFAGame/BareChain/BareChainCekirdegi.swift	iç karar: hareket kipi adı, ekranda görünmez	kareButcesiOlculdu ? "CROSSFADE" : "SNAP"
+NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	tel: sunucuya giden değer, ekranda görünmez	type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
+SK/MergeFall/SKMergeFallOyunu.swift	hata ayıklama: print satırının parçası	+ "esles=\(onizlemeEslesti.map { $0 ? "EVET" : "HAYIR" } ?? "-")")
+SK/Servis/SKPiyasaServisi.swift	tel: sunucuya giden değer, ekranda görünmez	govde: SKEmirGovdesi(side: alis ? "BUY" : "SELL", price: fiyat, size: adet))
+SK/Terminal/SKAjanDurumu.swift	iki dilde aynı: LONG/SHORT (sk-k6-tr DURUM, KARAR 57)	m += " " + t("sk.ajan.tusuBas", yon == .short ? "↓ SHORT" : "↑ LONG")
+SK/Terminal/SKAjanDurumu.swift	iki dilde aynı: LONG/SHORT (sk-k6-tr DURUM, KARAR 57)	private static func yonAdi(_ y: SKYon) -> String { y == .long ? "LONG" : "SHORT" }
+View/Main/Market/MarketScreenViewModel.swift	tel: sunucuya giden değer, ekranda görünmez	let type = isLimitOrder ? "LIMIT" : "MARKET"
+View/Main/Terminal/NewTerminalView.swift	tel: sunucuya giden değer, ekranda görünmez	side: vm.isBuyMode ? "BUY" : "SELL",
+View/Main/Terminal/NewTerminalViewModel.swift	tel: sunucuya giden değer, ekranda görünmez	let side = isBuyMode ? "BUY" : "SELL"
