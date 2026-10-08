@@ -108,6 +108,13 @@ GECERLI_DURUM = {"URETILDI", "PARK-OLCUM"}
 BOS_REDUCE = {"", "yok", "boş", "bos", "none", "hidden", "gizli", "-", "—"}
 
 
+def _gorunen_yol(p):
+    """Depo kökünün adı + göreli yol: karne ve çıktı kişisel yol (ev dizini) taşımaz."""
+    p = Path(p)
+    kok = next((k for k in p.parents if (k / ".git").exists()), None)
+    return f"{kok.name}/{p.relative_to(kok)}" if kok else p.name
+
+
 def ortu(ad, varsayilan):
     v = os.environ.get(ad)
     if v:
@@ -197,7 +204,7 @@ def kosu():
 
     # ── sözleşme ──────────────────────────────────────────────────────────
     if not yuzey_yolu.exists():
-        return [f"Z1 · yüzey sözleşmesi YOK: {yuzey_yolu}"], sayac, bulgular
+        return [f"Z1 · yüzey sözleşmesi YOK: {_gorunen_yol(yuzey_yolu)}"], sayac, bulgular
     try:
         soz = json.loads(yuzey_yolu.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
@@ -212,7 +219,7 @@ def kosu():
         kaynak = uretec.kaynak_bul(kaynak_ortu)
         bildirim = uretec.bildirim_oku(kaynak)
         ek = kaynak_ek_oku(uretec, kaynak)
-        sayac["kaynak"] = str(kaynak)
+        sayac["kaynak"] = _gorunen_yol(kaynak)   # depo adı + göreli yol: çıktı (ve karne) kişisel yol taşımaz
     except uretec.Hata as e:
         ihlaller.append(f"Z1 · kaynak OKUNAMADI: {e}")
     kanallar = set(bildirim["kanallar"]) if bildirim else set()

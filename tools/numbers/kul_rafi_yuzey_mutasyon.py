@@ -37,6 +37,13 @@ RAPOR = KARNE / f"yuzey-mutasyon-{date.today().isoformat()}.txt"
 KALICI_KARNE = PAKET / f"yuzey-mutasyon-karnesi-{date.today().isoformat()}.txt"
 
 
+def _gorunen_yol(p):
+    """Depo kökünün adı + göreli yol: karne ve çıktı kişisel yol (ev dizini) taşımaz."""
+    p = Path(p)
+    kok = next((k for k in p.parents if (k / ".git").exists()), None)
+    return f"{kok.name}/{p.relative_to(kok)}" if kok else p.name
+
+
 def uretec_yukle():
     spec = importlib.util.spec_from_file_location("gen_kul_rafi_strings", URETEC_YOLU)
     mod = importlib.util.module_from_spec(spec)
@@ -274,8 +281,8 @@ def main():
         RAPOR.unlink()
     yedekle()
     yaz(f"KÜL RAFI iOS YÜZEY nöbeti — mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"yedek: {YEDEK}")
-    yaz(f"kaynak (okunur, YAZILMAZ): {KAYNAK}")
+    yaz(f"yedek: {YEDEK.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
+    yaz(f"kaynak (okunur, YAZILMAZ): {_gorunen_yol(KAYNAK)}")   # depo adı + göreli yol: çıktı (ve karne) kişisel yol taşımaz
     yaz("=" * 74)
 
     kod, cikti = nobet_kos()

@@ -116,7 +116,7 @@ def main() -> int:
     if RAPOR.exists():
         RAPOR.unlink()
     yaz(f"THE ANTEROOM ② — kısa liste fikstür mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"kaynak (SALT-OKUR): {SHORTLIST}")
+    yaz(f"kaynak (SALT-OKUR): {SHORTLIST.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
     yaz("her adım GEÇİCİ gölge kopyada; canlı ağaca yazılmaz")
     yaz("=" * 74)
 

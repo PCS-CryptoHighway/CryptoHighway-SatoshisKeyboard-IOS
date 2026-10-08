@@ -327,7 +327,7 @@ def kosu(kok: Path, yuzeyler_yolu: Path) -> tuple[list[str], dict]:
     kanitlar = veri.get("kanal_kanitlari", [])
     gereken = sorted({k.get("dosya", "") for k in kanitlar})
     sunucu = sunucu_kokunu_bul(gereken)
-    sayac["sunucu"] = str(sunucu) if sunucu else "—"
+    sayac["sunucu"] = sunucu.name if sunucu else "—"   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
     if sunucu is None:
         ihlaller.append("Y0 · VAKUM — SUNUCU DEPOSU BULUNAMADI (kanal kanıtlarının hepsini taşıyan kök yok; CHW_SERVER=<kök> ile koş). Ölçemediğini 'temiz' saymak vakum başarısıdır.")
     if ihlaller:

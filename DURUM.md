@@ -131,6 +131,26 @@
 - **Kanıt:** `SK_SUNUCU_WORKTREE=Server-streak-chain bash tools/nobetler.sh` → **✅ 400 NÖBET, KIRMIZI YOK** · `sefer_icerik_guard` ayna ≡ sunucu; mutasyon (json'a "chain" geri) 🔴 · `av_defteri_icerik_guard` ✅ · Debug build (generic sim, scratchpad dd) **BUILD SUCCEEDED** · kare: sim klonu `SK-streak-chain` (SK-m1c-misafir'den), `-kabukProbe -sk_yol sefer` (oturumsuz, ağa yazmaz; feragat kapısı kabul edilmedi) EN + TR → proje kökü `kareler/streak-chain-2026-10-08/` (+ M0 aynı ekran: M0'da "TIER · STREAK" + "chains" = kalibrasyon, düzeltmeyle uyumlu). `git merge-tree` ↔ `sk-k6-uyanis` · `sk-k6-eskich` · `sk-k6-dizeler` · `sk-k6-birlesim` · `sk-dil-rol`: **çakışmasız** (yalnız commit'ler; eskich/dizeler çalışma ağaçları kirli, ölçülemedi).
 - **Ölçülemedi:** kırılım etiketi STREAK karesi (dönüş kartı yalnız gerçek seferden sonra; misafirde sefer 0).
 - **Kapsam dışı bulgu (orkestraya):** TR Sefer'de yol süresi "4h/8h/12h" (KARAR 58: TR süre birimi "sa"); başlık hâlâ SEFER (KARAR 44, AD DİLİMİ).
+## 2026-10-08 · iOS YOL SÜPÜRME — karneye ev dizini / kişisel ad sızmaz (dal `sk-yol-supurme`, worktree `../IOS-yol-supurme`, taban `origin/sk` @ `59799879`; Opus 5.5 · High; orkestra dilimi, kaynak I-K6-5 ölçümü) · **`sk`ye BİRLEŞMEDİ**
+- **Taban:** `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → ✅ 400, kırmızı 0.
+- **(1) Araçlar** `838dbc6a`: 9 mutasyon aracında `yaz(f"yedek: {YEDEK}")` → `YEDEK.relative_to(KOK)` (anteroom · av_defteri · kavsak_haritasi · kayit_salonu · kilit_anahtar_agi · kul_rafi · kul_rafi_yuzey · tally · vitrin_seyirci). Aynı rol süpürüldü: nöbet özetlerinde sunucu kökü → klasör adı (anteroom · av_defteri · vitrin_seyirci · hat_ocagi · kavsak_haritasi · tally · paralel_kulvar · kayit_salonu · kul_rafi · kanit_kozmetikleri `sunucu_notu` = yoldu, ad yapıldı); sunucu içi dosya → `<depo adı>/<göreli>` (hat_ocagi · kayit_salonu kanon · kul_rafi(_yuzey) kaynak + mutasyonları); kavsak `kalıcı kopya`, anteroom_kisa_liste `kaynak`, kunye_uc_blok / set_merdiveni `YEDEK · SAHNE` → göreli / `$TMPDIR/<ad>`. `sefer_mutasyon` + `sefer_icerik_guard` DOKUNULMADI (`sk-k6-uyanis`in).
+- **(2) Yeni nöbet** `6278a6e7` `ad_yol_sizinti_guard`: izlenen her metin dosyasında ev dizini yolu (harf duyarlı; `Shared/` ders yolu ve `<yer tutucu>` hariç) ya da kişisel ad sözcüğü (duyarsız) taşıyan satır sayılır. Taban `ad_yol_sizinti_taban.json` cırcır: S1 yeni dosya · S2 artış · S3 taban bayat (`--sikistir` yalnız aşağı) · S4 dosya adında ad · VAKUM (taban yok · <1000 dosya · kalıp çapası). Kalıplar kaynakta base64: nöbet kendi taramasını kırmızıya düşürmez; çıktı maskeli. Mutasyon `ad_yol_sizinti_mutasyon.py` **6/6** (MA1 S2 · MA2 S1 büyük harf · MA3 S1 karışık harf · MA4 S3 · MK1 `Shared/` yeşil · MK2 küçük harfli API ucu yeşil; her geri alım yeşil). `NOBET_TABANI` 400 → 401. AuthViewModel yorumundaki e-posta → "Bug report: a user could not sign in" (davranış aynı).
+- **(3) Sınıflama + yeniden üretim** `af831715`: `origin/sk`'de ev dizini kökü (`git grep -l` ile) taşıyan 97 dosya → 5'i sızıntı değil (`Shared/` ders yolu ya da `<ad>` yer tutucu: DURUM · SKCoinsGovdesi · SKIzKodu · testflight.sh · sunucu_koprusu.sh). Kalan 92:
+
+  | Sınıf | Dosya | Ne yapıldı |
+  |---|---|---|
+  | `Yedek/` (plans + hafıza aynası) | 37 | DOKUNULMADI (devralınmış defter, bayt bayt) · tabanda |
+  | `Arsiv/` | 14 | DOKUNULMADI · tabanda |
+  | ContentPacks eski karne (kavsak · kayit · kilit · kul-rafi ×3 · vitrin · sefer ×2) | 9 | aracı olanlar düzeltilmiş araçla **yeniden üretildi** → yeni `…-2026-10-08.txt` karneleri temiz; eski tarihli karneler tarihçe olarak kaldı (silme Reader'ın) · sefer aracı `sk-k6-uyanis`te |
+  | kul-rafi `.pending` ×3 | 3 | üreteç `gen_kul_rafi_strings.py` düzeltildi (`<sunucu>/…`) + yeniden üretildi → **temiz** |
+  | `reports/` kunye · set-merdiveni karne.txt | 2 | araçla yeniden üretildi → **temiz** |
+  | `reports/` koken ×2 · set-merdiveni 3tur · jest-html ×2 | 5 | aracı yok / üçüncü taraf çıktısı → tabanda |
+  | ContentPacks elle belge/veri (bushido · kul-rafi pack · kul-rafi json · kazanim json) | 4 | elle yazılmış → tabanda |
+  | Doctrine/ · STRATEGIC_BRIEF · ENVANTER · CEVAPLAR | 18 | elle yazılmış devralınmış belge → tabanda |
+
+  Nöbet ilk koşusunda bir sızıntı daha yakaladı: kul_rafi nöbetlerinin "dosya YOK" mesajları mutlak yol basıyordu ve yeni karneye girdi → düzeltildi. Taban 172 dosya / 2546 satır → **167 / 2541**.
+- **Bilinen, önceden var:** `kul_rafi_yuzey_mutasyon` MZ11 kaçıyor (16/17) — temiz `origin/sk` kopyasında aynı ölçüldü; SPLIT kapısı `986f3d08`te açılınca beklenti eskimiş. Bu dilimin konusu değil.
+- **Kanıt:** `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → ✅ 401, kırmızı 0 · `git diff origin/sk...HEAD | grep '^+' | grep -ciE '<ad>|<soyad>|<ev kökü>'` = 0 · Debug build (generic iOS Simulator, scratchpad derivedData) → `** BUILD SUCCEEDED **`.
 
 ## 2026-10-06 · iOS DİL-ROL DİLİMİ — TF 2009 kalanları K3 kalıntısı + K5…K12 + Train çipi (dal `sk-dil-rol`, worktree `../IOS-dil-rol`, taban `origin/sk` @ `3acfa635`; Server ana `Server/` salt okundu; Opus 5.5 · High; orkestra dilimi, kaynak `IOS-tf2009/karne/tf2009/RAPOR.md`) · **`sk`ye BİRLEŞMEDİ** (Reader)
 - **Taban:** `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → ✅ 398, kırmızı 0.

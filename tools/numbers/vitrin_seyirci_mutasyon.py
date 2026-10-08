@@ -213,7 +213,7 @@ def main():
     yedekle()
     once = {h.name: sha(h) for h in HEDEFLER}
     yaz(f"THE WITNESS (vitrine seyirci) — iOS nöbeti mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"yedek: {YEDEK}")
+    yaz(f"yedek: {YEDEK.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
     yaz("kaynak sha256 (ÖNCE): " + " · ".join(f"{k}={v}" for k, v in once.items()))
     yaz("=" * 74)
 

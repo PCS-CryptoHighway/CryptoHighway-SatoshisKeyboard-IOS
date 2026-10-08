@@ -220,7 +220,7 @@ def kosu():
         karne = [(len(aday_ihlalleri(k)), k) for k in adaylar]
         karne.sort(key=lambda t: t[0])
         _, secilen = karne[0]
-        sayac["sunucu"] = str(secilen)
+        sayac["sunucu"] = secilen.name   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
         ihlaller.extend(aday_ihlalleri(secilen))
 
     # ── Y3 · KAZANILAN ≠ SATIN ALINAN ───────────────────────────────────

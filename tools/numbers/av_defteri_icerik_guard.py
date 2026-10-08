@@ -291,7 +291,7 @@ def kosu():
             return bulunan
         sonuclar = [(kok, aday_ihlalleri(kok)) for kok in adaylar]
         secilen, en_az = min(sonuclar, key=lambda t: len(t[1]))
-        sayac["sunucu"] = str(secilen)
+        sayac["sunucu"] = secilen.name   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
         ihlaller.extend(en_az)
 
     # ── Y3 · KAZANILAN ≠ SATIN ALINAN ───────────────────────────────────

@@ -255,7 +255,7 @@ def main() -> int:
 
     canli = {rel: sha(KOK / rel) for rel in (ICERIK, EN, TR, METIN, CEKIRDEK, SERIT)}
     yaz(f"THE TALLY — mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"yedek: {YEDEK}")
+    yaz(f"yedek: {YEDEK.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
     yaz("canlı SHA-256 (önce): " + " · ".join(f"{Path(k).parent.name}/{Path(k).name}={v}" for k, v in canli.items()))
     yaz("=" * 74)
 

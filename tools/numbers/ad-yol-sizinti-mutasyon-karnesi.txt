@@ -1,0 +1,27 @@
+AD / YOL SIZINTISI — mutasyon sınavı · 2026-10-08
+yedek: bellekte, bayt bayt (her mutasyondan sonra geri konur)
+==========================================================================
+M0   taban → exit 0  🟢
+      | ✅ AD/YOL SIZINTISI: 3436 izlenen dosya · taban 172 dosya / 2546 satır · yeni 0
+MA1  tabanlı karneye `yedek: <ev dizini>/…` satırı (eski araç kalıbı)
+      mutasyon → exit 1 (beklenen 1 · S2) · geri al → exit 0  ✅
+      | 🔴 S2 · ARTTI ContentPacks/kul-rafi/mutasyon-karnesi-2026-09-10.txt: 4 → 5 satır (yeni satır ev dizini/ad taşıyor; depo-göreli yol ya da klasör adı yaz
+      | 🔴 AD/YOL SIZINTISI: 1 ihlal
+MA2  tabansız Swift dosyasına BÜYÜK harfli ad (yorum)
+      mutasyon → exit 1 (beklenen 1 · S1) · geri al → exit 0  ✅
+      | 🔴 S1 · YENİ SIZINTI CryptoHighway/ViewModel/AuthViewModel.swift (1 satır):
+      | 🔴 AD/YOL SIZINTISI: 1 ihlal
+MA3  tabansız karneye ilk ad sözcüğü karışık harfle
+      mutasyon → exit 1 (beklenen 1 · S1) · geri al → exit 0  ✅
+      | 🔴 S1 · YENİ SIZINTI tools/numbers/build-borcu-mutasyon-karnesi.txt (1 satır):
+      | 🔴 AD/YOL SIZINTISI: 1 ihlal
+MA4  tabanlı defterden bir ev dizini satırı silinir (taban bayat)
+      mutasyon → exit 1 (beklenen 1 · S3) · geri al → exit 0  ✅
+      | 🔴 S3 · TABAN BAYAT STRATEGIC_BRIEF.md: 18 → 17 — `python3 tools/numbers/ad_yol_sizinti_guard.py --sikistir`
+      | 🔴 AD/YOL SIZINTISI: 1 ihlal
+MK1  KONTROL: `<ev>/Shared/Masters/…` ders yolu (KARAR 16) — sızıntı değil
+      mutasyon → exit 0 (beklenen 0) · geri al → exit 0  ✅
+MK2  KONTROL: ev dizini kökünün KÜÇÜK harflisi + `me` (API ucu) — sızıntı değil
+      mutasyon → exit 0 (beklenen 0) · geri al → exit 0  ✅
+==========================================================================
+✅ 6/6 mutasyon beklendiği gibi; her geri alımda yeşil

@@ -408,7 +408,9 @@ fi
 # 2026-10-08 · sk-k6-birlesim-3 ← sk-k6-dizeler ee9770b3: 406 + carpan_kasa_guard = 407 (koşan sayı nöbetle ölçülür).
 # 2026-10-08 · sk-barbell (Barbell çift kaynak, kabul turu 59799879): 400 + sk_barbell_kaynak_guard (durum yalnız cüzdandan türetilir · yerel kopya yok · bilinmeyen≠kapalı · tek kart) = 401.
 # 2026-10-08 · sk-k6-birlesim-3 ← sk-barbell 6aceeb33: 407 + sk_barbell_kaynak_guard = 408 (koşan sayı nöbetle ölçülür).
-NOBET_TABANI=408
+# 2026-10-08 · sk-yol-supurme: 400 + ad_yol_sizinti_guard (izlenen dosyaya ev dizini yolu / kişisel ad girmez; 172 dosyalık taban cırcır, yalnız aşağı) = 401.
+# 2026-10-08 · sk-k6-birlesim-4 ← sk-yol-supurme 22b7c2fc: 408 + ad_yol_sizinti_guard = 409 (koşan sayı nöbetle ölçülür).
+NOBET_TABANI=409
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

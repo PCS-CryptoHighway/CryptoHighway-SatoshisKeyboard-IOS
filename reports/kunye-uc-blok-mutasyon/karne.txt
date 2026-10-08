@@ -1,6 +1,6 @@
 KÜNYE — ÜÇ BLOK · mutasyon sınavı · 2026-09-10
-YEDEK: /Users/ustareader/Documents/CryptoHighwayIOS/reports/kunye-uc-blok-mutasyon   SAHNE: /var/folders/kw/q8x2zq9x54j2sk4lkjtdwy_w0000gn/T/kunye-sahne-ptzso01p
-CANLI SHA-256 (önce): kunye=2470302f84a2ce06 metin=83f236155be75cc3 sahne=5aaa01018605893f koken=7e30ef0bcf2ddc45 en=5bb2f2ffac784b9c tr=5695af7305a6b640 sicil_tr=dd52f64c4d73f4e6 icerik=cea920474adca199
+YEDEK: reports/kunye-uc-blok-mutasyon   SAHNE: $TMPDIR/kunye-sahne-_b0v80bn
+CANLI SHA-256 (önce): kunye=0c8f922a775ead36 metin=e8648fde319ac63f sahne=03c672a668a4d666 koken=10c5e5de3b652855 en=f495741bb028a00f tr=a958918e2e383f74 sicil_tr=dd52f64c4d73f4e6 icerik=cea920474adca199
 M0  (temiz, CANLI ağaç)   → çıkış 0  [✅ yeşil]
 M0  (temiz, SAHNE kopyası) → çıkış 0  [✅ yeşil]
 M1   Y1 · dal kümesi sunucuyla ayrışamaz (ULTIMATE düşer): çıkış 1 (beklenen 1) · swiftc -parse OK · kırılan=Y1  ✅
@@ -28,7 +28,7 @@ K1   KONTROL · aralık değişikliği nöbeti tetiklemez: çıkış 0 (beklenen
 K2   KONTROL · yorumdaki yasak semboller kod sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK · kırılan=—  ✅
 K3   KONTROL · TR çevirisi serbesttir (yalnız anahtar/[K]/yer tutucu aynalanır): çıkış 0 (beklenen 0) · swiftc -parse OK · kırılan=—  ✅
 K4   KONTROL · sahnede alakasız aralık değişikliği: çıkış 0 (beklenen 0) · swiftc -parse OK · kırılan=—  ✅
-CANLI SHA-256 (sonra): kunye=2470302f84a2ce06 metin=83f236155be75cc3 sahne=5aaa01018605893f koken=7e30ef0bcf2ddc45 en=5bb2f2ffac784b9c tr=5695af7305a6b640 sicil_tr=dd52f64c4d73f4e6 icerik=cea920474adca199
+CANLI SHA-256 (sonra): kunye=0c8f922a775ead36 metin=e8648fde319ac63f sahne=03c672a668a4d666 koken=10c5e5de3b652855 en=f495741bb028a00f tr=a958918e2e383f74 sicil_tr=dd52f64c4d73f4e6 icerik=cea920474adca199
 SON (canlı ağaç)          → çıkış 0  [✅ yeşil]
 
 ✅ MUTASYON SINAVI TAM: 21 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.

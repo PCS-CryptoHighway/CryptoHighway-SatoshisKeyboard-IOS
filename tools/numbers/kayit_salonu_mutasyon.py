@@ -45,6 +45,13 @@ KALICI_KARNE = PAKET / f"mutasyon-karnesi-{date.today().isoformat()}.txt"
 HEDEFLER = [NOBET, JSON_YOLU, EN, TR]
 
 
+def _gorunen_yol(p):
+    """Depo kökünün adı + göreli yol: karne ve çıktı kişisel yol (ev dizini) taşımaz."""
+    p = Path(p)
+    kok = next((k for k in p.parents if (k / ".git").exists()), None)
+    return f"{kok.name}/{p.relative_to(kok)}" if kok else p.name
+
+
 def kanon_bul():
     for k in SUNUCU_ADAYLARI:
         if (k / KANON_GORELI).exists():
@@ -351,8 +358,8 @@ def main():
         RAPOR.unlink()
     yedekle()
     yaz(f"KAYIT SALONU iOS nöbeti — mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"yedek: {YEDEK}")
-    yaz(f"kanon (okunur, YAZILMAZ): {KANON}")
+    yaz(f"yedek: {YEDEK.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
+    yaz(f"kanon (okunur, YAZILMAZ): {_gorunen_yol(KANON)}")   # depo adı + göreli yol: çıktı (ve karne) kişisel yol taşımaz
     yaz("=" * 74)
 
     kod, cikti = nobet_kos()

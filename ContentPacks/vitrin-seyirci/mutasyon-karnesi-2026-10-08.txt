@@ -1,0 +1,49 @@
+THE WITNESS (vitrine seyirci) — iOS nöbeti mutasyon sınavı · 2026-10-08
+yedek: karne/vitrin-seyirci/yedek
+kaynak sha256 (ÖNCE): vitrin_seyirci_guard.py=028325faec75d4b0 · vitrin-seyirci-icerik.json=b71da028586386be · WitnessSheet.swift=92d8d9240f9d1db6 · WitnessShowcase.swift=69eec2b8e59374e7
+==========================================================================
+M0   taban                                        → exit 0  🟢
+      | ══════════════════════════════════════════════════════════════════════════
+      | THE WITNESS — vitrine seyirci · iOS içerik nöbeti
+      |   kalem: 26 · witness dizesi: 20 · swift: 2
+      |   kanal kanıtı / ayna kaynağı kökü: Server
+      |   hareket tabanı: build 360 · ölçülen 6 · kırmızı 6 · eksik 3
+      | ══════════════════════════════════════════════════════════════════════════
+      | 🟢 TEMİZ — on üç yasa da tutuyor · ayna ≡ kaynak · görünürlük satılmıyor
+      | ⓘ kök Server · SK_SUNUCU_WORKTREE
+MV1  yüzey metninden `kanal` silinir              bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y1', 'Y3']
+      | 🔴 Y1 · yuzey_metinleri/witness.title: `kanal` YOK — kanalsız içerik üretilmez
+MV2  JSON EN metni sunucudan sapar                bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y3']
+      | 🔴 Y3 · metin/witness.subtitle: EN kaynaktan SAPMIŞ
+MV3  modele `email` alanı eklenir                 bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y4']
+      | 🔴 Y4 · WitnessPlayer: beyaz liste DIŞI alan ['email'] — izleyicinin sayabileceği şey modele giremez
+      | 🔴 Y4 · WitnessPlayer.email: YASAK alan (userId · itemId · quantity · email · bakiye …)
+MV4  nötr ton da altın olur                       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y5']
+      | 🔴 Y5 · tek altın bağlaması sunucunun `tone` kapısıyla (== "brandGold" ? … : brandMuted) kurulmamış
+MV5  oyuncu metnine 'Last chance — hurry'         bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y6']
+      | 🔴 Y6 · json.ux.bos_durumlar[0].not_EN: sahte aciliyet — 'last chance'
+      | 🔴 Y6 · json.ux.bos_durumlar[0].not_EN: sahte aciliyet — 'hurry'
+MV6  JSON istemci dizesi canlı tablodan sapar     bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y7']
+      | 🔴 Y7 · witness.cta.stand: JSON TR ≠ Localizable TR
+MV7  yaprağa doğrudan withAnimation(              bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y8']
+      | 🔴 Y8 · Witness klasöründe doğrudan `withAnimation(` — Reduce Motion kapısını atlar (RDLMotion.akici/honest zorunlu)
+MV8  WitnessTarget `userId` taşır                 bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y4', 'Y9']
+      | 🔴 Y9 · WitnessTarget `userId` TAŞIYOR — ham iç anahtar yaprağa girmez
+MV9  kapat düğmesi 30×30                          bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y10']
+      | 🔴 Y10 · WitnessSheet: kapat düğmesi 44×44 MUTLAK değil
+MV10 yaprağa .onTapGesture eklenir                bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y11']
+      | 🔴 Y11 · Witness klasöründe jest `onTapGesture` — tek yol Button (VoiceOver düğme der; tap zone'a jest yok)
+      | 🔴 Y11 · Witness klasöründe jest `TapGesture` — tek yol Button (VoiceOver düğme der; tap zone'a jest yok)
+MV11 yaprağa PnLCelebrationOverlay girer          bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y12']
+      | 🔴 Y12 · Witness klasöründe `PnLCelebrationOverlay` — açılmak bir DURUM'dur, kazanım anı değil; izole ses gürültüdür
+MV12 bir metne sabit punto döner                  bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y13']
+      | 🔴 Y13 · Witness klasöründe 1 sabit punto sitesi — punto yalnız WitnessTip'ten gelir (dinamik_tip_guard mandalı)
+MV13 dedektör körleştirilir (VAKUM)               bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=['Y0']
+      | 🔴 Y0 · dedektör KÖR: 11 kalem tarandı, dosyada 26 var
+MK1  JSON'a meşru `not` alanı                     bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK2  Swift YORUMUNA yasak jetonlar                bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+==========================================================================
+GERİ YÜKLEME sonrası taban → exit 0  🟢
+kaynak sha256 (SONRA): vitrin_seyirci_guard.py=028325faec75d4b0 · vitrin-seyirci-icerik.json=b71da028586386be · WitnessSheet.swift=92d8d9240f9d1db6 · WitnessShowcase.swift=69eec2b8e59374e7
+ağaç: TEMİZ (yedekle birebir)
+SONUÇ: 15/15 adım beklendiği gibi.
