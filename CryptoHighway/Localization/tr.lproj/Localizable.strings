@@ -4779,6 +4779,7 @@
 "settings.notif.streakReminderHint" = "Her Omegatsu'dan 22 sa sonra — \"streak'in risk altında\"";
 "signal.trendProbability" = "Trend Olasılık\nGöstergesi";
 "signal.horizon.long" = "Uzun";
+"signal.currentMarket" = "Güncel Piyasa";
 "activity.lfa.desc" = "Zincirleme odak hâli.\nDikkatini kesintisiz çalıştır. Gold düşüşleri kazan.";
 "activity.market.desc" = "Canlı veride kaldıraç · sanal coin.";
 "nav.metric.online" = "çevrimiçi";

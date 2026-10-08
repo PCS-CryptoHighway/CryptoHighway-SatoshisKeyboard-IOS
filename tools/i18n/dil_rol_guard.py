@@ -91,6 +91,8 @@ ESKI_LITERAL = {
     '(75, "75%")': "grafik ayarı ölçek çipi % sonda (TR %75)",
     'Text("+50%")': "Reforge eşit seviye çipi iki dilde +50% (TR +%50)",
     'format: "Base %.0f%%"': "Reforge taban şansı sabit EN + % sonda (TR Taban %50)",
+    '?? "Current Market")': "Signal piyasa başlığı yedeği sabit EN",
+    '?? "No Trend")': "Signal trend yedeği veri yokken uydurulmuş durum",
 }
 
 # (anahtar, TR=EN serbest mi) — serbest: özel ad (Laser Focus Again).
@@ -104,7 +106,7 @@ ANAHTARLAR = {
     "profile.header.showcase": False, "profile.header.statistics": False, "showcase.set.hero": False,
     "terminal.price.none": False,
     "daily.ch.frame.progress": False, "daily.ch.frame.timer": False, "signal.horizon.long": False,
-    "terminal.perHour": False,
+    "terminal.perHour": False, "signal.currentMarket": False,
 }
 
 
