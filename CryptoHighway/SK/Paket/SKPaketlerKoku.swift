@@ -295,7 +295,7 @@ struct SKPaketlerKoku: View {
     }
 
     private func onayMesaji(_ i: SKPaketIstegi) -> String {
-        var satirlar: [String] = [i.paket.name]
+        var satirlar: [String] = [i.paket.ad]
         if i.hediye {
             // Ücretsiz: fiyat ve bakiye satırı yok; ⓘ `packs.gift` cümlesi.
             satirlar.append(SKPaketMetin.t("paket.hediye.onay"))
@@ -365,7 +365,7 @@ struct SKPaketlerKoku: View {
     /// Prototip `Crate` başlığı: `COSMETIC PACK · GIFT` (`Packs.tsx:154`).
     private func sandikAdi(_ s: SKAcikSandik) -> String {
         let hediye = s.acilis?.hediye ?? s.istek.hediye
-        return hediye ? s.istek.paket.name + " · " + SKPaketMetin.t("paket.hediye.etiket") : s.istek.paket.name
+        return hediye ? s.istek.paket.ad + " · " + SKPaketMetin.t("paket.hediye.etiket") : s.istek.paket.ad
     }
 
     /// Hediyede ödenen yok (fiyat 0) — makbuz satırı çizilmez.

@@ -3576,7 +3576,7 @@
 "errors.social.giftNoTarget" = "Hediyenin alıcısı seçilmedi.";
 "errors.social.giftSelf" = "Kendine hediye gönderemezsin.";
 "errors.pack.giftPackUsed" = "Hediye paketini zaten açtın.";
-"errors.pack.giftPackCosmeticOnly" = "Hediye paketi yalnız Cosmetic Pack olabilir.";
+"errors.pack.giftPackCosmeticOnly" = "Hediye paketi yalnız kozmetik paketi olabilir.";
 "errors.sk.notTransferable" = "Klavyeler, Quantum Reforge Master ve kozmetikler envanterinde kalır: hediye edilemez, takas edilemez, satılamaz.";
 "errors.social.giftClaimed" = "Bu hediye zaten alındı.";
 "errors.social.giftCodeInvalid" = "Hediye kodu 16 karakter olmalı.";

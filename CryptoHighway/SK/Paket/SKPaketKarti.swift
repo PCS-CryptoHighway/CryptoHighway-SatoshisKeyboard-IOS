@@ -50,7 +50,7 @@ struct SKPaketKarti: View {
         VStack(alignment: .leading, spacing: normalize(12)) {
             HStack(alignment: .top, spacing: normalize(12)) {
                 VStack(alignment: .leading, spacing: normalize(2)) {
-                    Text(verbatim: paket.name)
+                    Text(verbatim: paket.ad)
                         .rdlYazi(.kartBasligi)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)
@@ -76,7 +76,7 @@ struct SKPaketKarti: View {
                 }
             }
 
-            SKOranTablosu(oranlar: paket.odds)
+            SKOranTablosu(paketId: paket.id, oranlar: paket.odds)
 
             acDugmesi
 

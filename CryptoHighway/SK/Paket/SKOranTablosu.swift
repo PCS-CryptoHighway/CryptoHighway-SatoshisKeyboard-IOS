@@ -42,6 +42,8 @@ enum SKOranBicimi {
 }
 
 struct SKOranTablosu: View {
+    /// Satır etiketinin anahtarı `sk.paket.oran.<paketId>.<oran>`.
+    let paketId: String
     let oranlar: [SKPaketOranDTO]
     /// Tam tablo = 10 000 bps. Sayı sunucudan gelen oranların kendi ölçeği;
     /// bir oran değeri değil, baz puanın tanımıdır.
@@ -62,7 +64,7 @@ struct SKOranTablosu: View {
                     Circle()
                         .fill(satir.nadirlik?.renk ?? Color.rdlSoluk)
                         .frame(width: normalize(8), height: normalize(8))
-                    Text(verbatim: satir.label)
+                    Text(verbatim: satir.etiket(paket: paketId))
                         .rdlYazi(.satirMetni)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)

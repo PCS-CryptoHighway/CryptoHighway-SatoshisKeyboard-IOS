@@ -152,6 +152,14 @@ struct SKPaketOranDTO: Decodable, Equatable, Hashable, Identifiable {
     let rarity: String
 
     var nadirlik: SKPaketNadirligi? { SKPaketNadirligi(sunucu: rarity) }
+
+    /// Satır etiketi seçili dilde: Server i18n `paket.json`
+    /// `oran.<paket>.<oran>` (Blok 113, DERSLER KARAR 82 b; EN = `PACKS`
+    /// `label`ı bayt bayt). DTO'nun `label`ı yalnız EN'dir — katalogda
+    /// olmayan satırda yedek.
+    func etiket(paket: String) -> String {
+        AppLocale.t("sk.paket.oran.\(paket).\(id)", value: label)
+    }
 }
 
 struct SKPaketDTO: Decodable, Equatable, Hashable, Identifiable {
@@ -165,6 +173,18 @@ struct SKPaketDTO: Decodable, Equatable, Hashable, Identifiable {
     let odds: [SKPaketOranDTO]
     /// Hediye paketi — yalnız Cosmetic Pack'te; alan gelmezse düğme çizilmez.
     let gift: SKPaketHediyeDTO?
+
+    /// Paketin adı seçili dilde: Server i18n `paket.json` `ad.<id>` (Blok 113,
+    /// DERSLER KARAR 82 a — ad bir tanımdır, TR'de çevrilir; EN = `PACKS`
+    /// `name`i bayt bayt). DTO'nun `name`i EN kod adıdır — yalnız kataloğun
+    /// tanımadığı kimlikte yedek.
+    var ad: String {
+        switch id {
+        case "scroll": return AppLocale.t("sk.paket.ad.scroll", value: name)
+        case "cosmetic": return AppLocale.t("sk.paket.ad.cosmetic", value: name)
+        default: return name
+        }
+    }
 
     /// Kartın açıklaması seçili dilde: Server i18n `paket.json` `blurb.<id>`
     /// (Blok 101; EN = `PACKS` blurb'ı bayt bayt). DTO'nun `blurb`ı yalnız
