@@ -57,7 +57,7 @@
 
 /* ── ⑦ SLOTLAR — tek hedef; ikinci seriyle, üçüncü tahtayla ─────────── */
 "hunt.slot.base" = "HEDEF";
-"hunt.slot.streak" = "SERİ HEDEFİ";
+"hunt.slot.streak" = "STREAK HEDEFİ";
 "hunt.slot.streak.opens" = "%d günlük seride açılır.";
 "hunt.slot.board" = "TAHTA HEDEFİ";
 "hunt.slot.board.opens" = "Aylık tahtayı ilk %d içinde bitirince açılır.";

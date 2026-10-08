@@ -26,7 +26,7 @@
 "sefer.returned.title" = "SEFERDEN DÖNDÜ";
 "sefer.returned.body" = "%d saat onsuz. Yokluğun ödediği bu.";
 "sefer.breakdown.tier" = "KADEME";
-"sefer.breakdown.streak" = "SERİ";
+"sefer.breakdown.streak" = "STREAK";
 "sefer.breakdown.rank" = "SIRALAMA";
 "sefer.breakdown.base" = "TEMEL ORAN";
 "sefer.backAt" = "DÖNÜŞ";
@@ -72,5 +72,5 @@
 "sefer.calibration.rungUp" = "Oran artık saatte %@.";
 "sefer.a11y.send" = "Sefere yolla. Dönene kadar kurulumundan çıkar.";
 "sefer.a11y.slot.away" = "Seferde. Dönüş %@.";
-"sefer.a11y.returned" = "Seferden döndü. Kademe, seri ve sıralamadan %@.";
+"sefer.a11y.returned" = "Seferden döndü. Kademe, Streak ve sıralamadan %@.";
 "sefer.rate.perHour" = "%@/sa";
