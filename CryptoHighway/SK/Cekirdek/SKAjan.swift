@@ -58,6 +58,11 @@ public enum SKAjanRota: String, CaseIterable, Sendable {
     case vote = "/vote"
     case hall = "/hall"
     case streak = "/streak"
+    /// Görev önerisinin hedefi (D-a, 2026-10-08): prototipte görevler `/streak`
+    /// sayfasındaydı; CH'de görevler Activity › DAILY QUESTS şeridinde (M0:
+    /// "DAILY OPS = CH quests + SK görevleri tek liste"). Rota prototipte yok;
+    /// iOS'ta Activity'nin görev çıpasına gider (`SKYol.dailyQuests`).
+    case quests = "/activity#quests"
     case invite = "/invite"
     case wallet = "/wallet"
     case profile = "/profile"
@@ -128,6 +133,8 @@ public enum SKAjanSoz: Equatable, Sendable {
     case pozisyonYok
     case pozisyonlar([SKAjanPozisyon])
     case gorevler
+    /// Görevler sunucuda kapalı (`QUESTS_ENABLED`): düğme yok, dürüst cümle (KARAR 61).
+    case gorevlerKapali
     case deneme
     case bakiyeYok
     case bakiye(usd: Double, gold: Double?, h2o: Double?, bataryaSayisi: Int?, kaldirac: Double)
@@ -180,16 +187,19 @@ public struct SKAjanBaglam: Sendable {
     public var izlenen: [String] = []
     public var kosulSayisi = 0
     public var denemeKlavyesi = false
+    /// Günlük Görevler açık mı (`QuestHomeViewModel.home?.available`); bilinmiyorsa `nil`
+    /// → yer cümlesi var, düğme yok (KARAR 61: cümle yalnız doğruyken).
+    public var gorevlerAcik: Bool? = nil
 
     public init(kaldirac: Double? = nil, klavyeAdi: String? = nil, kademe: SKKademe? = nil, mod: SKMod? = nil,
                 sembol: String? = nil, fiyatlar: [String: Double] = [:],
                 bakiye: (usd: Double, gold: Double?, h2o: Double?)? = nil,
                 pozisyonlar: [SKAjanPozisyon] = [], izlenen: [String] = [], kosulSayisi: Int = 0,
-                denemeKlavyesi: Bool = false) {
+                denemeKlavyesi: Bool = false, gorevlerAcik: Bool? = nil) {
         self.kaldirac = kaldirac; self.klavyeAdi = klavyeAdi; self.kademe = kademe; self.mod = mod
         self.sembol = sembol; self.fiyatlar = fiyatlar; self.bakiye = bakiye
         self.pozisyonlar = pozisyonlar; self.izlenen = izlenen; self.kosulSayisi = kosulSayisi
-        self.denemeKlavyesi = denemeKlavyesi
+        self.denemeKlavyesi = denemeKlavyesi; self.gorevlerAcik = gorevlerAcik
     }
 }
 
@@ -363,8 +373,9 @@ public enum SKAjan {
         }
 
         if eslesir(#"\bguide\b|\bwhat next\b|\bwhat should i do\b|\bfirst steps?\b|\bnext step\b"#, text) {
-            // Rehber (ilk adımlar) M3'te; bugün dürüst tek cümle + görevler önerisi.
-            return SKAjanCevap(.rehber, oneri: .streak)
+            // Rehber (ilk adımlar) M3'te; bugün dürüst tek cümle + Günlük Görevler önerisi
+            // (D-a: hedef Activity'nin görev çıpası; görevler açıkken düğme).
+            return SKAjanCevap(.rehber, oneri: b.gorevlerAcik == true ? .quests : nil)
         }
 
         if words[0] == "close" {
@@ -444,7 +455,12 @@ public enum SKAjan {
         if eslesir(#"\b(my )?positions?\b|\bpnl\b|\bhow am i doing\b"#, text) {
             return b.pozisyonlar.isEmpty ? SKAjanCevap(.pozisyonYok) : SKAjanCevap(.pozisyonlar(b.pozisyonlar))
         }
-        if eslesir(#"\bquests?\b|\btasks?\b|\bmissions?\b"#, text) { return SKAjanCevap(.gorevler, oneri: .streak) }
+        if eslesir(#"\bquests?\b|\btasks?\b|\bmissions?\b"#, text) {
+            // D-a (2026-10-08): görevlerin evi Activity › DAILY QUESTS, StreakHub değil
+            // (orada görev şeridi yok). Kapalıysa dürüst cümle, düğme yok; bilinmiyorsa düğme yok.
+            if b.gorevlerAcik == false { return SKAjanCevap(.gorevlerKapali) }
+            return SKAjanCevap(.gorevler, oneri: b.gorevlerAcik == true ? .quests : nil)
+        }
         if !soru && eslesir(#"\btrial\b"#, text) { return SKAjanCevap(.deneme) }
         if !soru && (eslesir(#"\bbalances?\b|\bhow much\b|\bmy (gold|h2o|keys|money)\b"#, text)
                      || eslesir(#"^(gold|h2o|keys|usd|money)$"#, text)) {

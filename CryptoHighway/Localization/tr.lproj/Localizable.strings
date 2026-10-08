@@ -3917,6 +3917,7 @@
 "sk.cekmece.vote" = "OYLAMA";
 "sk.cekmece.wallet" = "CÜZDAN";
 "sk.cekmece.world.chat" = "DÜNYA SOHBETİ";
+"sk.cekmece.daily.quests" = "GÜNLÜK GÖREVLER";
 /* bölüm */
 "sk.bolum.keyboard.legend" = "KEYBOARD · LEGEND";
 "sk.bolum.keyboard.workshop" = "KEYBOARD · WORKSHOP";
@@ -4123,7 +4124,7 @@
 "sk.ajan.likMesafesi" = "%@ kaldıraçla likidasyon girişten yaklaşık %%%@ uzakta; %%1'lik hareket marjın %%%@'si.";
 "sk.ajan.derinAncient" = "Derin okuma (momentum, oynaklık, seviyeler) Ancient'ta açılır.";
 "sk.ajan.okumaKapanis" = "Bir okuma, söz değil. Tuş senin.";
-"sk.ajan.oneri.quests" = "Görevleri aç";
+"sk.ajan.oneri.quests" = "Günlük Görevleri aç";
 "sk.ajan.oneri.wallet" = "Cüzdanı aç";
 "sk.ajan.oneri.open" = "Aç";
 "sk.ajan.kopyaYok" = "%@ şu an pozisyon tutmuyor.";
@@ -4139,7 +4140,7 @@
 "sk.ajan.tetigiBenCekmem" = "Tetiği hiç çekmem. Emri doldururum, tuş senindir: liderlik tabloları böyle insan yarışı kalır.";
 "sk.ajan.gercekTakasSoyle" = "Miktarı ve token'ları söyle, \"buy 10 H2O on-chain\" gibi.";
 "sk.ajan.oyunMuGercekMi" = "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek takas bu uygulamanın parçası değil.";
-"sk.ajan.rehber" = "İlk adımların açılış sayfasındaki First Strike ile başlar; görevlerin oradan devam eder.";
+"sk.ajan.rehber" = "İlk adımların açılış sayfasındaki First Strike ile başlar; Günlük Görevlerin oradan devam eder.";
 "sk.ajan.kapatKuruldu" = "Pozisyonundaki CLOSE tuşu kuruldu. Sonucu almak için bas. Tetiği ben çekmem.";
 "sk.ajan.tetikSayiIste" = "Bir sayı ver, \"%@ %@\" gibi.";
 "sk.ajan.tetikFormda" = "%@ emir formunda.";
@@ -4169,7 +4170,7 @@
 "sk.ajan.pozisyonYok" = "Açık pozisyon yok. Serinim, bekliyorum.";
 "sk.ajan.pozisyonSatiri" = "%@ %@ %@ · likidasyon %@, %%%@ uzakta";
 "sk.ajan.pozisyonDar" = "Dar: \"close\" de, tuşu kurayım.";
-"sk.ajan.gorevler" = "Görevlerin Streak merkezinde.";
+"sk.ajan.gorevler" = "Günlük Görevlerin Activity'de.";
 "sk.ajan.deneme" = "Deneme bir süreliğine üst bir klavye ödünç verir; saati cüzdan sayfasında.";
 "sk.ajan.bakiyeYok" = "Giriş yap, senin için sayayım.";
 "sk.ajan.bakiye" = "%@ sanal · %@ gold · %@ H2O.";
@@ -4225,6 +4226,8 @@
 "sk.ajan.satoshi" = "Satoshi ilk bloğu bu tuşlarda yazdı. Ritmi hatırlıyorum, yüzü değil.";
 "sk.ajan.tesekkur" = "Ne zaman istersen. Tuşlar tıklar.";
 "sk.ajan.varsayilan" = "Komutları emre çeviririm, piyasa okurum, oyunu yürütürüm. \"brief sol\", \"long sol 250\", \"quests\" ya da \"help\" dene.";
+"sk.ajan.oneri.streak" = "Daily Streak'i aç";
+"sk.ajan.gorevlerKapali" = "Günlük Görevler şu an açık değil.";
 "sk.terminal.hata.rankedKapali" = "Ranked henüz açık değil · KEYS kulvarları açılınca öder";
 
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */

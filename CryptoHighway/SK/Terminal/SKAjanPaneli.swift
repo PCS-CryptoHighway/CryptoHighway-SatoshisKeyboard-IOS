@@ -378,10 +378,12 @@ private struct SKAjanDevamiSayfasi: View {
 }
 
 extension SKYol {
-    /// Öneri düğmesi metni anahtarı ("Open quests", "Open wallet").
+    /// Öneri düğmesi metni anahtarı ("Open Daily Quests", "Open Daily Streak", "Open wallet").
+    /// K2: düğme hedef ekranın kendi adını taşır (DAILY QUESTS · Daily Streak).
     var oneriAnahtari: String {
         switch self {
-        case .streakHub: return "quests"
+        case .streakHub: return "streak"
+        case .dailyQuests: return "quests"
         case .wallet: return "wallet"
         default: return "open"
         }

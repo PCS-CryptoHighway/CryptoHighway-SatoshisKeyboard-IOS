@@ -45,6 +45,8 @@ import SwiftUI
 enum SKRayKoku {
     /// Activity'de TRUE MIND kartının kaydırma çıpası (`ActivityView` `.id`).
     static let trueMindCipasi = "truemind"
+    /// Activity'de DAILY QUESTS şeridinin kaydırma çıpası (`QuestStripView` `.id`).
+    static let dailyQuestsCipasi = "quests"
 
     /// Ray çipi → Router ekranı. Dünya İÇİNDE açılan CH çipleri; sıra
     /// `SKYol`ün sırası. Çekmece-yalnız yollar (profile, market, history…)
@@ -74,6 +76,7 @@ enum SKRayKoku {
         .settings:       .settings,
         .notifications:  .notifications,
         .trueMind:       .activity,
+        .dailyQuests:    .activity,
         .lfaPlay:        .lfaPlay,
         .lfaEquipment:   .lfaCoreSettings,
         .lfaLaser:       .lfaLaser,
@@ -127,6 +130,7 @@ enum SKRayKoku {
         switch yol {
         case .itemTerminal: router.terminalDeeplink = .item
         case .trueMind:     SKKabukDurumu.ortak.activityCipasi = trueMindCipasi
+        case .dailyQuests:  SKKabukDurumu.ortak.activityCipasi = dailyQuestsCipasi
         default:            break
         }
     }

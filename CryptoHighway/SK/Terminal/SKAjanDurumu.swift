@@ -72,10 +72,15 @@ final class SKAjanDurumu {
         guard !temiz.isEmpty else { return nil }
         mesajlar.append(SKAjanMesaj(kimden: .sen, tur: .normal, metin: temiz))
         let d = SKTerminalDurumu.ortak
+        // Görev durumu ajan bağlamına girer (D-a, KARAR 61): sunucudan okunmuş hâl;
+        // okunmamışsa `nil` kalır ve düğme çıkmaz. Sonraki soru için tazelenir (60 sn).
+        let gorevler = QuestHomeViewModel.shared
+        let gorevlerAcik = gorevler.home?.available
+        gorevler.fetchIfStale()
         let b = SKAjanBaglam(kaldirac: d.kaldirac, klavyeAdi: nil, kademe: SKAjan.kademe(kaldirac: d.kaldirac),
                              mod: mod, sembol: d.sembol, fiyatlar: Self.fiyatlar(),
                              bakiye: bakiye, pozisyonlar: Self.pozisyonlar(), izlenen: izlenen,
-                             kosulSayisi: kosulSayisi, denemeKlavyesi: false)
+                             kosulSayisi: kosulSayisi, denemeKlavyesi: false, gorevlerAcik: gorevlerAcik)
         let c = SKAjan.komut(temiz, b)
         return uygula(c, mod: mod)
     }
@@ -174,6 +179,7 @@ final class SKAjanDurumu {
         case .inventory: return .inventory
         case .leaderboards: return .leaderboards
         case .streak: return .streakHub
+        case .quests: return .dailyQuests
         case .wallet: return .wallet
         case .profile: return .profile
         case .lfa: return .lfa
@@ -272,6 +278,7 @@ enum SKAjanSozMetni {
                 return s
             }.joined(separator: "\n")
         case .gorevler: return t("sk.ajan.gorevler")
+        case .gorevlerKapali: return t("sk.ajan.gorevlerKapali")
         case .deneme: return t("sk.ajan.deneme")
         case .bakiyeYok: return t("sk.ajan.bakiyeYok")
         case .bakiye(let usd, let gold, let h2o, let batarya, let k):

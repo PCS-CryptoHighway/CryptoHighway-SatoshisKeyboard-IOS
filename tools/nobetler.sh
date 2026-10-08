@@ -424,7 +424,9 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-ustbar-sigma 0edaa816 (Blok 27): 414 + ustbar_sigma_guard = 415.
 # 2026-10-08 · sk-streak-okunamaz ← sk-ustbar-h2o-entegre 69f3f338: 412 + okunamaz_sifir_guard (okunamayan ilerleme/cüzdan/envanter sayısı `—`, gerçek 0 ayrı · Streak Hub kahraman · başarım · High Water) = 413.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-streak-okunamaz aef9df66 (Blok 33): 415 + okunamaz_sifir_guard = 416.
-NOBET_TABANI=416
+# 2026-10-08 · sk-ajan-gorev (D-a: ajan görev önerisi → Activity › DAILY QUESTS çıpası; çekmece STREAK + DAILY QUESTS): 412 + sk_ajan_gorev_guard (O1–O6) = 413.
+# 2026-10-08 · sk-k6-birlesim-6 ← sk-ajan-gorev 58be9bb5 (Blok 30): 416 + sk_ajan_gorev_guard = 417.
+NOBET_TABANI=417
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

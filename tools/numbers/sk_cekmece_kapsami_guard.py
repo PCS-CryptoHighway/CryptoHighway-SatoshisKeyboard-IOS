@@ -73,8 +73,9 @@ DUNYA = KABUK / "SKDunya.swift"
 CEKMECE = KABUK / "SKCekmeceIcerigi.swift"
 
 # plan §0.3 "Raydan çıkanlar çekmecede" + M0 `chrome.js` MORE_SK — sıra karardır.
+# D-a (2026-10-08): "STREAK & QUESTS" → STREAK + DAILY QUESTS (görevlerin evi Activity).
 SK_FAZLASI = ["LFK", "TOKEN LAUNCH", "PVP ROYALE", "MERGE FALL", "BOARDS",
-              "STREAK & QUESTS", "INVITE & GIFT", "TRANSPARENCY", "SK WALLET",
+              "STREAK", "DAILY QUESTS", "INVITE & GIFT", "TRANSPARENCY", "SK WALLET",
               "SK INVENTORY"]
 # M3-MIMARI-NOTU §2 · §8 I4-K
 M3_CEKMECE = {"TOKEN LAUNCH": ".yol(.tokenLaunch)",
@@ -85,14 +86,16 @@ M4_CEKMECE = {"LFK": ".yol(.lfk)",
               "PVP ROYALE": ".yol(.arenaRoyale)",
               "MERGE FALL": ".yol(.mergeFall)"}
 # M2-MIMARI-NOTU §8.2 I3-k · §9 D2
-M2_CEKMECE = {"STREAK & QUESTS": ".yol(.streakHub)",
+M2_CEKMECE = {"STREAK": ".yol(.streakHub)",
+              "DAILY QUESTS": ".yol(.dailyQuests)",
               "SK WALLET": ".yol(.wallet)",
               "SK INVENTORY": ".yol(.inventory)"}
 # I4-K2 · denetim EKSİLTME 2026-10-01
 KABUK2_CEKMECE = {"BOARDS": ".yol(.skBoards)"}
 # TI-0 (2026-10-08): 84 → 88 vaka (dört Train yolu); taban sayıya çekildi — yol
 # silmek eksiltmedir, vakum onu da yakalar.
-ASGARI_YOL = 88
+# D-a (2026-10-08): + dailyQuests = 89.
+ASGARI_YOL = 89
 DUNYA_KOKU = KABUK / "SKDunyaKoku.swift"
 # yol → SKDunyaKoku'daki çizim ifadesi (kodda, yorumda değil)
 KOK_OLARAK = {"signal": "Signal(onOpenMarket:", "lfa": "LFAPlayView()",
