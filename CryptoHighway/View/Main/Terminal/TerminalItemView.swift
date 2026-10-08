@@ -45,6 +45,7 @@ struct ItemSectionContent: View {
                 isBuyMode: $vm.isBuyMode,
                 pair: vm.selectedPair,
                 userItem: vm.isBuyMode ? vm.baseUserItem : vm.quoteUserItem,
+                adet: vm.isBuyMode ? vm.baseAdedi : vm.quoteAdedi,
                 valueText: vm.numpadValue,
                 estimatedText: estimatedTotalText,
                 isLoading: marketplaceVM.isGetMarketQuoteLoading,

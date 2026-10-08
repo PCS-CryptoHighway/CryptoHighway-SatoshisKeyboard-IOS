@@ -8,6 +8,11 @@ M5 · çekmece DAILY QUESTS satırı StreakHub'a döner → kırmızı (O4)
 M6 · kapalıyken dürüst cümle kalkar (`== false` dalı silinir) → kırmızı (O5)
 M7 · TR düğme eski "Görevleri aç" olur → kırmızı (O6)
 M8 · VAKUM: `func sor(` adı değişir → kırmızı (yeşil kalamaz)
+M9 · `.dailyQuests` kapı eşlemesi düşer → kırmızı (O7)
+M10 · kapı okunmamışı açık sayar (`== false`) → kırmızı (O7)
+M11 · kapı görev yayınını dinlemez → kırmızı (O7)
+M12 · `tazele` görevleri tazelemez → kırmızı (O7)
+M13 · çekmece satırı kapalıyken basılabilir → kırmızı (O7)
 Sonda dosyalar birebir geri yüklenir ve nöbet yeşil olmalı.
 Bu dosya nöbet DEĞİLDİR: kaynak YAZAR (koşucunun keşif kuyruğu bilerek yok).
 """
@@ -24,6 +29,9 @@ YOL = UYG / "SK/Kabuk/SKYol.swift"
 AKT = UYG / "View/Main/Activity/ActivityView.swift"
 CEK = UYG / "SK/Kabuk/SKCekmeceIcerigi.swift"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
+DUNYA = UYG / "SK/Kabuk/SKDunya.swift"
+KAPI = UYG / "SK/Kabuk/SKKapiDurumu.swift"
+CEKV = UYG / "SK/Kabuk/SKCekmece.swift"
 
 CAPALAR = {
     AJAN: ["return SKAjanCevap(.gorevler, oneri: b.gorevlerAcik == true ? .quests : nil)",
@@ -33,6 +41,11 @@ CAPALAR = {
     AKT: ["                            .id(SKRayKoku.dailyQuestsCipasi)"],
     CEK: ['.init(ad: "DAILY QUESTS",    hedef: .yol(.dailyQuests)),'],
     TR: ['"sk.ajan.oneri.quests" = "Günlük Görevleri aç";'],
+    DUNYA: ["        case .dailyQuests: return .gunlukGorevler\n"],
+    KAPI: ["if QuestHomeViewModel.shared.home?.available != true {",
+           "            QuestHomeViewModel.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),\n",
+           "        QuestHomeViewModel.shared.fetchIfStale()\n"],
+    CEKV: [".disabled(!acik)"],
 }
 
 
@@ -66,6 +79,13 @@ def main() -> int:
         dene("M6 kapalıyken dürüst cümle kalktı", AJAN, "if b.gorevlerAcik == false { return SKAjanCevap(.gorevlerKapali) }\n", "")
         dene("M7 TR düğme eski ad", TR, '"sk.ajan.oneri.quests" = "Günlük Görevleri aç";', '"sk.ajan.oneri.quests" = "Görevleri aç";')
         dene("M8 VAKUM sor() adı değişti", DURUM, "func sor(", "func sorgu(")
+        dene("M9 dailyQuests kapısız", DUNYA, "        case .dailyQuests: return .gunlukGorevler\n", "")
+        dene("M10 okunmamış görev açık sayıldı", KAPI, "if QuestHomeViewModel.shared.home?.available != true {",
+             "if QuestHomeViewModel.shared.home?.available == false {")
+        dene("M11 görev yayını dinlenmiyor", KAPI,
+             "            QuestHomeViewModel.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),\n", "")
+        dene("M12 tazele görevsiz", KAPI, "        QuestHomeViewModel.shared.fetchIfStale()\n", "")
+        dene("M13 kapalı satır basılabilir", CEKV, ".disabled(!acik)", "")
     finally:
         for p, metin in asil.items():
             p.write_text(metin, encoding="utf-8")
