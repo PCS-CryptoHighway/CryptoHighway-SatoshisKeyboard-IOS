@@ -332,7 +332,7 @@ struct SKManipAlarmSeridi: View {
                 let yukari = a.movePct >= 0
                 SKRozet(metin: (yukari ? SKPiyasaMetin.t("sk.m3.piyasa.alarm.alim", "WHALE BUY")
                                        : SKPiyasaMetin.t("sk.m3.piyasa.alarm.satim", "WHALE SELL"))
-                        + " " + ticker + " " + SKPiyasaBicim.oranYuzde(a.movePct),
+                        + " " + ticker + " " + SKPiyasaBicim.oranYuzde(a.movePct, dil: AppLocale.paraDili),
                         renk: yukari ? .rdlAmber : .rdlZarar, bicim: .cerceve, nokta: true)
                 Text(verbatim: SKPiyasaBicim.once(Date().timeIntervalSince(SKPiyasaBicim.tarih(a.at) ?? Date())))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -389,9 +389,9 @@ private struct SKManipEnstrumanCipi: View {
                     }
                 }
                 HStack(spacing: normalizeWidth(6)) {
-                    Text(verbatim: SKPiyasaBicim.dolarFiyat(e.priceUsd))
+                    Text(verbatim: SKPiyasaBicim.dolarFiyat(e.priceUsd, dil: AppLocale.paraDili))
                         .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    Text(verbatim: SKPiyasaBicim.oranYuzde(e.change1h))
+                    Text(verbatim: SKPiyasaBicim.oranYuzde(e.change1h, dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPiyasaOranRengi(e.change1h)).skTekSatir()
                 }
             }
@@ -432,7 +432,7 @@ struct SKManipBoardKarti: View {
                                 Text(verbatim: "#\(r.rank)").rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                                 Text(verbatim: r.username).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                                 Spacer(minLength: normalizeWidth(6))
-                                Text(verbatim: "\(r.trades)×").rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                                Text(verbatim: SKSayi.carpan(Double(r.trades), dil: AppLocale.paraDili, hane: 0...0)).rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                                 Text(verbatim: SKStrikeBicim.isaretliDolar(r.pnlUsd, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit()
                                     .foregroundStyle(skPiyasaRengi(r.pnlUsd)).skTekSatir()
                             }

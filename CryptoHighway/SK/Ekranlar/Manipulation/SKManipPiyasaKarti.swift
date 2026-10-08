@@ -38,18 +38,18 @@ struct SKManipPiyasaKarti: View {
                     } else if dumping {
                         Image(systemName: "bolt.slash.fill").font(.system(.body)).foregroundStyle(Color.rdlZarar).accessibilityHidden(true)
                     }
-                    SKYuzeyDegeri(metin: SKPiyasaBicim.dolarFiyat(detay?.curve.priceUsd ?? enstruman.priceUsd))
+                    SKYuzeyDegeri(metin: SKPiyasaBicim.dolarFiyat(detay?.curve.priceUsd ?? enstruman.priceUsd, dil: AppLocale.paraDili))
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: normalize(2)) {
                         HStack(spacing: normalizeWidth(4)) {
                             Text(SKPiyasaMetin.t("sk.m3.piyasa.grafik.1sa", "1H")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            Text(verbatim: SKPiyasaBicim.oranYuzde(enstruman.change1h)).rdlYazi(.satirMetni).monospacedDigit()
+                            Text(verbatim: SKPiyasaBicim.oranYuzde(enstruman.change1h, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit()
                                 .foregroundStyle(skPiyasaOranRengi(enstruman.change1h))
                         }
                         .skTekSatir()
                         HStack(spacing: normalizeWidth(4)) {
                             Text(SKPiyasaMetin.t("sk.m3.piyasa.grafik.5dk", "5M")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            Text(verbatim: SKPiyasaBicim.oranYuzde(detay?.change5m ?? 0)).rdlYazi(.satirMetni).monospacedDigit()
+                            Text(verbatim: SKPiyasaBicim.oranYuzde(detay?.change5m ?? 0, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit()
                                 .foregroundStyle(skPiyasaOranRengi(detay?.change5m ?? 0))
                         }
                         .skTekSatir()
@@ -125,7 +125,7 @@ struct SKBalinaBandi: View {
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
             }
             Spacer(minLength: 0)
-            Text(verbatim: SKPiyasaBicim.oranYuzde(alarm.movePct))
+            Text(verbatim: SKPiyasaBicim.oranYuzde(alarm.movePct, dil: AppLocale.paraDili))
                 .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(renk).skTekSatir()
         }
         .padding(normalize(8))

@@ -33,9 +33,9 @@ struct SKLaunchDetayi: View {
                     }
                 }
                 HStack(alignment: .top, spacing: normalizeWidth(8)) {
-                    sutun("sk.m3.piyasa.detay.fiyat", "PRICE", SKPiyasaBicim.dolarFiyat(d?.curve.priceUsd ?? kart.priceUsd), bilgi: "launch.curve")
+                    sutun("sk.m3.piyasa.detay.fiyat", "PRICE", SKPiyasaBicim.dolarFiyat(d?.curve.priceUsd ?? kart.priceUsd, dil: AppLocale.paraDili), bilgi: "launch.curve")
                     sutun("sk.m3.piyasa.mcap", "MCAP", SKStrikeBicim.dolar(kart.marketCapUsd, dil: AppLocale.paraDili))
-                    sutun("sk.m3.piyasa.holders", "HOLDERS", "\(kart.holders)")
+                    sutun("sk.m3.piyasa.holders", "HOLDERS", SKSayi.sayi(Double(kart.holders), hane: 0, dil: AppLocale.paraDili))
                 }
 
                 // Mezuniyet
@@ -60,7 +60,7 @@ struct SKLaunchDetayi: View {
                     SKYuzeyEtiketi(metin: "BONDING CURVE", dilAnahtari: "sk.m3.piyasa.egri", bilgi: "launch.curve")
                     SKBaglanmaEgrisi(egri: d.curve, serit: d.tape, durum: kart.status).frame(height: normalizeHeight(72))
                     HStack(spacing: normalizeWidth(6)) {
-                        Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.ucret.simdi", "FEE NOW") + " " + SKPiyasaBicim.bps(d.curve.feeBpsNow))
+                        Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.ucret.simdi", "FEE NOW") + " " + SKPiyasaBicim.bps(d.curve.feeBpsNow, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(d.curve.feeBpsNow > 100 ? Color.rdlKor : Color.rdlMetin).skTekSatir()
                         SKBilgiDugmesi(kimlik: "launch.sniper").frame(height: RDLOlcu.bilgiCapi)
                         Text(SKPiyasaMetin.t("sk.m3.piyasa.ucret.yarisi", "HALF TO THE CREATOR"))
@@ -102,7 +102,7 @@ struct SKLaunchDetayi: View {
                 if let d, let c = d.bag, c.amount - c.devAmount > 0 {
                     Divider().overlay(Color.rdlCizgi)
                     SKYuzeyEtiketi(metin: "YOUR BAG", dilAnahtari: "sk.m3.piyasa.canta", bilgi: "launch.bags")
-                    SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.adet", "TOKENS"), deger: SKPiyasaBicim.adet(c.amount - c.devAmount))
+                    SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.adet", "TOKENS"), deger: SKPiyasaBicim.adet(c.amount - c.devAmount, dil: AppLocale.paraDili))
                     SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.maliyet", "COST"), deger: SKStrikeBicim.dolar(c.costUsd, dil: AppLocale.paraDili))
                     SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.canta.simdiSatilsa", "IF SOLD NOW"),
                                    deger: SKStrikeBicim.dolar(c.valueIfSoldNowUsd, dil: AppLocale.paraDili) + " (" + SKStrikeBicim.isaretliDolar(c.pnlUsd, dil: AppLocale.paraDili) + ")",
@@ -110,7 +110,7 @@ struct SKLaunchDetayi: View {
                     SKPiyasaHataSatiri(metin: model.hataMetni(.sat))
                     HStack(spacing: normalizeWidth(6)) {
                         ForEach([0.25, 0.5, 1.0], id: \.self) { o in
-                            SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.canta.sat", "SELL") + " \(Int(o * 100))%", renk: .rdlZarar, yukleniyor: model.yukleniyor) {
+                            SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.canta.sat", "SELL") + " " + SKSayi.bps(o * 10_000, dil: AppLocale.paraDili, hane: 0...0), renk: .rdlZarar, yukleniyor: model.yukleniyor) {
                                 Task {
                                     if let geri = await model.sat(oran: o) {
                                         let kazandi = (model.detay?.bag?.pnlUsd ?? 0) >= 0
@@ -149,7 +149,7 @@ struct SKLaunchDetayi: View {
                         }
                     }
                     if let c = d.bag, c.devAmount > 0 {
-                        SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.lansman.canta", "LAUNCH BAG"), deger: SKPiyasaBicim.adet(c.devAmount))
+                        SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.lansman.canta", "LAUNCH BAG"), deger: SKPiyasaBicim.adet(c.devAmount, dil: AppLocale.paraDili))
                         SKPiyasaHataSatiri(metin: model.hataMetni(.lansmanCantasi))
                         SKPiyasaIkincilTus(metin: model.rugOnayi
                                            ? SKPiyasaMetin.t("sk.m3.piyasa.lansman.rugOnay", "CONFIRM · SELL THE WHOLE LAUNCH BAG")
@@ -180,7 +180,7 @@ struct SKLaunchDetayi: View {
                     }
                     if d.vestPct > 0 {
                         HStack(spacing: normalizeWidth(6)) {
-                            Text(verbatim: "\(d.vestPct)% " + SKPiyasaMetin.t("sk.m3.piyasa.lansman.kilitli", "OF THE SUPPLY VESTS FOR YOU · NOT SELLABLE YET"))
+                            Text(verbatim: SKSayi.bps(Double(d.vestPct) * 100, dil: AppLocale.paraDili, hane: 0...0) + " " + SKPiyasaMetin.t("sk.m3.piyasa.lansman.kilitli", "OF THE SUPPLY VESTS FOR YOU · NOT SELLABLE YET"))
                                 .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                             SKBilgiDugmesi(kimlik: "launch.vesting").frame(height: RDLOlcu.bilgiCapi)
                         }

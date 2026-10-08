@@ -32,12 +32,12 @@ struct SKManipDefterKarti: View {
                         }
                     }
                     HStack(spacing: normalizeWidth(6)) {
-                        Text(verbatim: SKPiyasaBicim.dolarFiyat(d.curvePriceUsd))
+                        Text(verbatim: SKPiyasaBicim.dolarFiyat(d.curvePriceUsd, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().fontWeight(.bold).foregroundStyle(Color.rdlVurgu).skTekSatir()
                         Text(SKPiyasaMetin.t("sk.m3.piyasa.defter.egri", "CURVE")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                         Spacer(minLength: 0)
                         if let s = d.spread {
-                            Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.defter.makas", "SPREAD") + " " + SKPiyasaBicim.oranYuzde(s, basamak: 2))
+                            Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.defter.makas", "SPREAD") + " " + SKPiyasaBicim.oranYuzde(s, dil: AppLocale.paraDili, basamak: 2))
                                 .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                         }
                     }
@@ -80,7 +80,7 @@ struct SKManipDefterKarti: View {
                         HStack(spacing: normalizeWidth(6)) {
                             SKRozet(metin: e.side == "BUY" ? SKPiyasaMetin.t("sk.m3.piyasa.emir.al", "BUY") : SKPiyasaMetin.t("sk.m3.piyasa.emir.sat", "SELL"),
                                     renk: e.side == "BUY" ? .rdlVeri : .rdlZarar, bicim: .ciplak)
-                            Text(verbatim: SKPiyasaBicim.adet(e.remaining) + " @ " + SKPiyasaBicim.dolarFiyat(e.price))
+                            Text(verbatim: SKPiyasaBicim.adet(e.remaining, dil: AppLocale.paraDili) + " @ " + SKPiyasaBicim.dolarFiyat(e.price, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                             Spacer(minLength: 0)
                             Button {
@@ -109,9 +109,9 @@ private struct SKDefterKademesi: View {
     var body: some View {
         let renk: Color = alis ? .rdlVeri : .rdlZarar
         HStack(spacing: normalizeWidth(6)) {
-            Text(verbatim: SKPiyasaBicim.fiyat(k.price)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(renk).skTekSatir()
+            Text(verbatim: SKPiyasaBicim.fiyat(k.price, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(renk).skTekSatir()
             Spacer(minLength: 0)
-            Text(verbatim: SKPiyasaBicim.adet(k.size)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+            Text(verbatim: SKPiyasaBicim.adet(k.size, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
         }
         .padding(.horizontal, normalizeWidth(4))
         .background(alignment: .trailing) {
@@ -170,7 +170,7 @@ struct SKManipSeritKarti: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Text(verbatim: SKPiyasaBicim.tarih(r.at).map { SKPiyasaBicim.saat($0) } ?? "—")
                             .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                        Text(verbatim: SKPiyasaBicim.fiyat(r.price))
+                        Text(verbatim: SKPiyasaBicim.fiyat(r.price, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(r.side == "buy" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
                         Spacer(minLength: 0)
                         Text(verbatim: SKStrikeBicim.dolar(r.quoteUsd, dil: AppLocale.paraDili))

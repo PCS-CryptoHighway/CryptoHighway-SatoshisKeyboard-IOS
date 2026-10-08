@@ -296,20 +296,20 @@ private struct SKLaunchAkisSatiri: View {
                 HStack(spacing: normalizeWidth(8)) {
                     Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.mcap", "MCAP") + " " + SKStrikeBicim.dolar(k.marketCapUsd, dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
-                    Text(verbatim: "\(k.holders) " + SKPiyasaMetin.t("sk.m3.piyasa.holders", "HOLDERS"))
+                    Text(verbatim: SKSayi.sayi(Double(k.holders), hane: 0, dil: AppLocale.paraDili) + " " + SKPiyasaMetin.t("sk.m3.piyasa.holders", "HOLDERS"))
                         .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     Spacer(minLength: 0)
-                    Text(verbatim: SKPiyasaBicim.oranYuzde(k.change5m) + " " + SKPiyasaMetin.t("sk.m3.piyasa.grafik.5dk", "5M"))
+                    Text(verbatim: SKPiyasaBicim.oranYuzde(k.change5m, dil: AppLocale.paraDili) + " " + SKPiyasaMetin.t("sk.m3.piyasa.grafik.5dk", "5M"))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPiyasaOranRengi(k.change5m)).skTekSatir()
                 }
                 SKMezuniyetCubugu(oran: k.graduation, durum: k.status)
                 HStack(spacing: normalizeWidth(6)) {
                     Text(verbatim: k.status == "graduated"
                          ? SKPiyasaMetin.t("sk.m3.piyasa.mezun.havuz", "ON THE POOL")
-                         : String(format: "%.0f%% ", (k.graduation * 100).rounded()) + SKPiyasaMetin.t("sk.m3.piyasa.mezun.egri", "OF THE CURVE"))
+                         : SKSayi.bps(k.graduation * 10_000, dil: AppLocale.paraDili, hane: 0...0) + " " + SKPiyasaMetin.t("sk.m3.piyasa.mezun.egri", "OF THE CURVE"))
                         .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     if k.antiSniper { SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.antiSniper", "ANTI-SNIPER"), renk: .rdlSoluk, bicim: .ciplak) }
-                    if k.vestPct > 0 { SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.vested", "VESTED") + " \(k.vestPct)%", renk: .rdlSoluk, bicim: .ciplak) }
+                    if k.vestPct > 0 { SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.vested", "VESTED") + " " + SKSayi.bps(Double(k.vestPct) * 100, dil: AppLocale.paraDili, hane: 0...0), renk: .rdlSoluk, bicim: .ciplak) }
                 }
             }
             .padding(normalize(8))
