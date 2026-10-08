@@ -2,6 +2,13 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS K6 BİRLEŞİM-5 — 5. dalga (dal `sk-k6-birlesim-5`, worktree `../IOS-k6-birlesim-5`, taban `origin/sk-k6-birlesim-4` @ `6a71b4e4`; sunucu `Server-birlesim-3` @ `aae55fdf`; Opus 5.5 · High; orkestra local_b4153ff6) · **`sk`ye BİRLEŞMEDİ** (Reader, `BIRLESIM-BETIGI-2.md` Blok 19)
+- **Merge** `1abe1dd7` ← `sk-k6-tr` 9f6d289a (`--no-ff`): çakışma yalnız `DURUM.md` (iki bölüm de kaldı) + `tools/nobetler.sh` (iki taban yorumu da kaldı; 410 + tr_k6_etiket_guard = **411**). Localizable.strings kendiliğinden birleşti, yinelenen anahtar 0.
+- **Anlam çakışması** `afde70e1`: birleşik build'de 4 `K6: dil al` uyarısı (`TradeHistoryData` iki `formattedPrice(price)` dilsiz) → `dil: AppLocale.paraDili`; uyarı **0**.
+- **Kabul:** `SK_SUNUCU_WORKTREE=Server-birlesim-3 bash tools/nobetler.sh` → **✅ 411 NÖBET, KIRMIZI YOK** (keşif 411 = bağımsız 411 = koşan 411) · mutasyon tr_k6_etiket **8/8** · tr_para_bicimi **13/13** · dil_rol **33/33** · Debug sim SK-m1c `SK_API_BASE=http://127.0.0.1:3000` **BUILD SUCCEEDED**, K6 uyarısı 0 (derivedData scratchpad).
+- **`sk-k6-tr-2`:** `git ls-remote origin sk-k6-tr-2` boş → **tr-2 bekliyor** (local_bc0dcdb6), bu dala girmedi.
+- **Not → TI-3g dilimi:** `etiket.teminattan` anahtarı (Server `sk.train.etiket.teminattan` ayna) iOS'ta çizilmiyor; TI-3g'de kodlanacak, bu dalda kodlanmadı.
+
 ## 2026-10-08 · iOS K6 BİRLEŞİM-4 — 4. dalga hazırlığı (dal `sk-k6-birlesim-4`, worktree `../IOS-k6-birlesim-4`, taban `origin/sk-k6-birlesim-3` @ `fa0365f9`; sunucu `Server-birlesim-3`; Opus 5.5 · High; orkestra local_518f9c8c) · **`sk`ye BİRLEŞMEDİ** (Reader)
 - **Merge 1** `215badfc` ← `sk-yol-supurme` 22b7c2fc: DURUM + nobetler.sh çakışması, iki taraf korundu; taban 408 + ad_yol_sizinti_guard = 409.
 - **Merge 2** `dcbdeb13` ← `sk-train-k` 16bf4390: DURUM + nobetler.sh + kap_zemini_taban çakışması, iki taraf korundu; taban 409 + sk_train_guard = 410; kap zemini birleşik ağaçta ölçüldü 131/167 (= 142 + 1 + 24).
