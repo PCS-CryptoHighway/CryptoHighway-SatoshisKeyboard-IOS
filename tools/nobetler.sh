@@ -452,7 +452,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 tur 18 (orkestra 78b23f53, şerit tahtası): 435 + sk_serit_tahtasi_guard (GET /sk/boards satırları + reward yalnız sunucudan) = 436.
 # 2026-10-08 · sk-k6-birlesim-6 tur 19 (orkestra 78b23f53, kesim kayıtları): 436 + sk_kesim_kayitlari_guard (GET /sk/cutoff/history · WINNER RECORDS satırı · sayı yalnız sunucudan) = 437.
 # 2026-10-08 · sk-ios-ayna-101 (Blok 102, orkestra 78b23f53): 437 + sk_paket_blurb_guard (Packs açıklaması sk.paket.blurb.<id>den, EN = Server PACKS) = 438.
-NOBET_TABANI=438
+# 2026-10-08 · iOS Blok 106 (orkestra 1593f526): 438 + tr_sayi_eki_guard (TR sayı eki okunuşa uyar; tek yardımcı TurkceSayiEki, biçim kapıları ondan geçer) = 439.
+NOBET_TABANI=439
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
