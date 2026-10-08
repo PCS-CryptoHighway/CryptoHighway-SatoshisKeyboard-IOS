@@ -2,6 +2,11 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS K6 BİRLEŞİM-6 — 6. dalga (dal `sk-k6-birlesim-6`, worktree `../IOS-k6-birlesim-6`, taban `origin/sk-ustbar-h2o-entegre` @ `69f3f338`; sunucu `Server-birlesim-3` @ `c06b6bc2`; Opus 5.5 · High; orkestra `local_595b1194`) · **`sk`ye BİRLEŞMEDİ** (Reader, `BIRLESIM-BETIGI-2.md` Blok 29)
+- **Merge** `8e1e01d7` ← `sk-k6-y7` 7b9e00f8 (`--no-ff`): çakışma yalnız `DURUM.md` (iki bölüm de kaldı). `en/tr Localizable.strings` kendiliğinden birleşti → EN **4204** · TR **4204** anahtar, yinelenen **0**, iki dilin anahtar kümesi **eşit**, `plutil -lint` (strings + stringsdict) OK. y7 nöbet eklemiyor → `NOBET_TABANI` **412** kaldı.
+- **Kabul:** `SK_SUNUCU_WORKTREE=Server-birlesim-3 bash tools/nobetler.sh` → **✅ 412 NÖBET, KIRMIZI YOK** (keşif 412 = bağımsız 412 = koşan 412; filo 171 sn). y7'nin bilinen 2 ayna kırmızısı (`sk_i18n_ayna` + `sk_bilgi_kapsami`, Server-birlesim-3 kökünde) **kapanmış** — birleşik ağaçta ikisi de yeşil. Y7 mandalı (`tr_k6_etiket_guard`) **0 ihlal** (swift 992 · TR anahtar 4204). Debug build `generic/platform=iOS Simulator` (scratchpad dd) → **BUILD SUCCEEDED**, K6 uyarısı **0**.
+- **Sıradaki (bu dal):** gelen dallar (`sk-info-yukleme` 7e4bca3d origin'de · `sk-train-p07-glif` · `sk-ustbar-sigma` henüz yok) → merge + nöbet + build + push; `sk-tr-istemci` (Günlük Operasyon `tr` + Signal eğilim etiketi + Server 4. dalga ayna) bitince bu dala merge.
+
 ## 2026-10-08 · iOS üst çubuk H2O ENTEGRE (dal `sk-ustbar-h2o-entegre` ← `origin/sk-k6-birlesim-5` ade08f55 + `sk-ustbar-h2o` cf1db183, worktree `../IOS-ustbar-h2o-entegre`; sunucu `Server-birlesim-3`; Opus 5.5 · High; orkestra `local_595b1194`) · **`sk`ye BİRLEŞMEDİ** (Reader betiği Blok 20)
 - **Merge** `cbd35003` (`--no-ff`): `merge-tree` ölçümü önce — çakışma yalnız `DURUM.md` (iki bölüm de kaldı) + `tools/nobetler.sh` (iki taban yorumu kaldı; 410 + tr_k6_etiket_guard + ustbar_h2o_guard = **412**). Kod dosyasında çakışma 0.
 - **Kabul:** `SK_SUNUCU_WORKTREE=Server-birlesim-3 bash tools/nobetler.sh` → **✅ 412 NÖBET, KIRMIZI YOK** (keşif 412 = bağımsız 412 = koşan 412; filo 114 sn) · `ustbar_h2o_mutasyon` **10/10** · elle mutasyon `SKUstBar.swift:119` `h2o: nil` → `ustbar_h2o_guard` 🔴 exit 1 (H1 ×2 + H2), geri alınca 🟢 · Debug `xcodebuild` generic sim **BUILD SUCCEEDED**, K6 uyarısı 0 (dd scratchpad, silindi).
