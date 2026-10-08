@@ -56,6 +56,13 @@ R6 SÖZLEŞME VARIŞI (M3 I4-K, 2026-09-28) — mimari notun sözleşmeye
    var"ı ölçer; "nereye gidiyor"u ölçmez — `/invite` Terminal'e bağlansa R2
    yeşil kalırdı.
 
+R7 TRAIN ÜRETİCİSİ (TI-5, 2026-10-08) — Train bildirimleri seed şablonundan
+   DEĞİL, `src/features/sk-train/*.ts` içindeki `bildir({...})` çağrılarından
+   doğar; R5 onları görmez. Oradaki her `deepLink: '…'` literali kabul
+   kümesindedir (değilse KIRMIZI). Üretici SIFIRSA bu kırmızı değil ÖLÇÜLMÜŞ
+   BULGUdur ve öyle yazılır: push `deepLink` taşımaz, dokunuş köke düşer —
+   `/train` bugün yalnız URL ile iner. Train klasörü okunamazsa NOT (atlandı).
+
 ═══ KENDİ KURULUMUNU ÖLÇMEZ ════════════════════════════════════════════════
 Hiçbir iddia, iddianın yazıldığı dosyadan doğrulanmaz:
   · Info.plist            → hangi şemalar KAYITLI (gerçek)
@@ -196,7 +203,12 @@ def kume_literalleri(kaynak: str, sembol: str) -> set[str] | None:
 # yol → PushDeepLinkHost gövdesinde bulunması ZORUNLU çağrı (kaynak: M3-MIMARI-NOTU §1.2 · §8 I4-K)
 SOZLESME_VARISLARI = {
     "/invite": "router.pushSkInviteGift()",
+    # TI-5 (plan IOS-TRAIN-ISTEMCI E7): Train LESSONS kökü, çekmecenin TRAIN satırıyla aynı yol.
+    "/train": 'SKKabukDurumu.ortak.dunyaKokuneGit(.train, pil: "lessons", router: router)',
 }
+
+# R7 · Train bildirim üreticisi (sunucu kökü altında)
+TRAIN_URETICI_DIZINI = Path("src") / "features" / "sk-train"
 
 
 def case_govdesi(ham: str, yol: str) -> str | None:
@@ -366,6 +378,30 @@ def main() -> int:
                 )
             else:
                 notlar.append(f"R5: sunucunun ürettiği {len(seed_yollari)} yolun hepsi tanınıyor.")
+
+    # ══ R7 · TRAIN ÜRETİCİSİ ═══════════════════════════════════════════════
+    if sunucu_kok is not None and kabul is not None:
+        tdir = sunucu_kok / TRAIN_URETICI_DIZINI
+        if not tdir.is_dir():
+            notlar.append(f"R7 ATLANDI: {tdir} yok (Train sunucu kodu bu kökte değil) — SESSİZ değil.")
+        else:
+            train_yollari: set[str] = set()
+            for ts in sorted(tdir.rglob("*.ts")):
+                train_yollari |= set(re.findall(r"deepLink:\s*['\"`]([^'\"`]+)['\"`]", ts.read_text(encoding="utf-8")))
+            if not train_yollari:
+                notlar.append(
+                    "R7 BULGU (ölçüldü): Train `bildir()` çağrıları `deepLink` YAZMIYOR — "
+                    "P02 sinyal push'una dokunuş köke düşer; `/train` yalnız URL ile iner (Server dilimi bekler)."
+                )
+            else:
+                tanimsiz = sorted(train_yollari - kabul)
+                if tanimsiz:
+                    ihlaller.append(
+                        f"R7 TRAIN TANIMSIZ YOL ÜRETİYOR: {tanimsiz} — Train bildirimi bu hedefi "
+                        "gönderiyor ama istemci sözlüğünde yok; dokunuş hiçbir yere gitmez."
+                    )
+                else:
+                    notlar.append(f"R7: Train üreticisinin {len(train_yollari)} yolu tanınıyor: {sorted(train_yollari)}")
 
     # ══ HÜKÜM ══════════════════════════════════════════════════════════════
     if ihlaller:
