@@ -23,6 +23,7 @@ RIFT = UYG / "View" / "Main" / "Rift" / "RiftView.swift"
 TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
 NOBET = Path(__file__).with_name("tr_sayi_eki_guard.py")
 PROBE = Path(__file__).with_name("tr_sayi_eki_probe.swift")
+AV = UYG / "Components" / "LFAGame" / "AvDefteri" / "AvDefteriCekirdegi.swift"
 
 MUTASYONLAR = [
     ("M1 sertleşme: ç sert sayılmaz (3'DE)", "S1", EK,
@@ -62,6 +63,17 @@ MUTASYONLAR = [
      'if Array(kalan) == ["n"] || Array(kalan.prefix(2)) == ["n", "k"] { return (.ilgi, kalan) }',
      'if Array(kalan) == ["n"] { return (.ilgi, kalan) }'),
     ("M18 Blok 117 iddiaları sessizce silinir (166 → 144 < 160)", "S1", PROBE, "BLOK117", ""),
+    # Blok 122 — canlı şablon birebir (S6) + çağrı kapıda (S7)
+    ("M19 canlı TR şablonu değişir, probe eskisini sınar", "S6", TR,
+     '"equip.toSlot" = "Slot %d\'e Kuşan";', '"equip.toSlot" = "Slot %d\'e kuşan";'),
+    ("M20 claimDay döngüsünün 28. günü probe'dan düşer", "S6", PROBE,
+     '        bak("GÜN %d\'İ AL", [28], "GÜN 28\'İ AL")\n', ""),
+    ("M21 çağrı argümansız (ek sabit kalır)", "S7", RIFT,
+     'Text(AppLocale.t("rift.nextKey", k))', 'Text(AppLocale.t("rift.nextKey"))'),
+    ("M22 istisnanın kapısız geçişi kalkar (bayat istisna)", "S7", AV,
+     '"hunt.compass.unranked" : "hunt.compass.board")', '"hunt.compass.unranked" : "hunt.compass.drop")'),
+    ("M23 istisna listesi boşaltılır", "S7", NOBET,
+     '    "hunt.compass.board": "AvDefteriCekirdegi', '    "hunt.compass.boardX": "AvDefteriCekirdegi'),
     ("M13 yorumdaki atlama sayılmaz (yeşil kalmalı)", None, RIFT,
      'Text(AppLocale.t("rift.nextKey", k))',
      'Text(AppLocale.t("rift.nextKey", k)) // eski: String(format: AppLocale.t("rift.nextKey"), k)'),
