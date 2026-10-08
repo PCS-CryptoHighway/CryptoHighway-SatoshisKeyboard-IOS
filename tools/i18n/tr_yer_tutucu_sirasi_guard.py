@@ -20,7 +20,10 @@ olan yalnız bu ikisi. Kuralı iki yasa genel olarak taşır.
                 sonraki argümanı, PARÇA yeri "of"tan önceki argümanı olmalı.
   Y2 · ÇAPA   — EN ve TR değerinde aynı yazılan Latin sözcük (UTC, GOLD, x,
                 Tier…) bir yer tutucuya bitişikse (aynı yanda, en çok bir boşluk)
-                iki dilde AYNI argüman olmalı.
+                iki dilde AYNI argüman olmalı. "→" de çapadır (ELO a → b).
+                ⚠ Kör nokta (mutasyonla ölçüldü): aynı çapa bir dilde iki
+                argümana bitişikse ("%d GOLD gerekiyor, sende %d GOLD var")
+                yasa karar vermez — TR'de yan cümle sırası meşru değişebilir.
   Y3 · İSTİSNA — Server'ın sahibi olduğu `sk.*` şablonu iOS'ta düzeltilemez
                 (ayna Server → iOS bayt bayt; `sk_i18n_ayna`). Yazılı istisna
                 yalnız ihlal SÜRDÜKÇE geçerlidir; ihlal kalkınca istisna bayat
@@ -84,8 +87,8 @@ def arguman(v: str, konum: int) -> int | None:
 def komsular(v: str) -> dict[tuple[str, str], set[int]]:
     out: dict[tuple[str, str], set[int]] = {}
     for s, e, a in belirtecler(v):
-        sonra = re.match(r" ?([A-Za-z0-9]+)", v[e:])
-        once = re.search(r"([A-Za-z0-9]+) ?$", v[:s])
+        sonra = re.match(r" ?([A-Za-z0-9]+|→)", v[e:])
+        once = re.search(r"([A-Za-z0-9]+|→) ?$", v[:s])
         if sonra:
             out.setdefault(("sonra", sonra.group(1)), set()).add(a)
         if once:
