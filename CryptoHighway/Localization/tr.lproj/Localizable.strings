@@ -4867,3 +4867,26 @@
 
 /* dil-rol 10-07 (h.34) — Mine Rift günlük oran; "24 USD / 24 h." sabit EN idi. */
 "rift.rate.daily" = "24 sanal $ / 24 sa";
+
+/* U2 ekonomi 10-08 — KARAR 66/67/68 (Server sk-u1u5-ekonomi). Ultimate bonusu
+   Gold öder (günde en çok 1.000; sayı Server ULTIMATE_GOLD_GUNLUK_TAVAN ile
+   nöbette karşılaştırılır); rozet pasifi yalnız sahip olunan eşyadan, kendi
+   seviyesinde; sahipsiz pasif uyur. RN U3 aynı anahtarları kullanır. */
+"lfa.gold.earned" = "+%@ Gold · Ultimate bonusu";
+"lfa.gold.capFull" = "Bugünün Gold bonusu doldu.";
+"lfa.gold.bonusLine" = "Gold bonusu +%%%@ · günde en çok 1.000 Gold";
+"stat.ULTIMATE_MASTER" = "Gold Bonusu";
+"stat.ATACK_MASTER" = "Combo Hasar Bonusu";
+"lfa.passive.state.active" = "AKTİF";
+"lfa.passive.state.asleep" = "UYUYOR";
+"lfa.passive.level" = "Seviye %@";
+"lfa.passive.asleep.line" = "Bu eşya sende yok. Edindiğinde uyanır.";
+"lfa.passive.asleep.toastTitle" = "Rozet pasifin uyuyor";
+"lfa.passive.asleep.toastBody" = "Rozet pasifin %@ uyuyor: bu eşya sende yok. Edindiğinde uyanır.";
+"errors.backend.passiveNotOwned" = "Bu eşya sende yok.";
+"lfa.passive.picker.title" = "Rozet pasifini seç";
+"lfa.passive.picker.rule" = "Sahip olduğun bir eşyayı seç; o eşyanın kendi seviyesinde çalışır.";
+"lfa.passive.failed" = "Pasif seçilemedi";
+"lfa.passive.picker.empty" = "Seçilecek başka bir LFA eşyan yok.";
+"lfa.passive.badgeRule" = "Rozeti açmak için herhangi 3 LFA eşyasını kuşan. Pasif olarak sahip olduğun bir eşyayı seç; o eşyanın kendi seviyesinde çalışır.";
+"subs.ultimate.scope" = "Sanal $ satılmaz ve hızlandırılmaz. Eşyalar LFA'nın oynanışını değiştirir; $'ın yalnız kendi koşularından gelir.";

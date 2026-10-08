@@ -41,6 +41,11 @@ class LFAStore: ObservableObject {
 
     // --- P1X EARNED (from Ultimate reward) ---
     @Published var lastP1xEarned: String = "0"
+    /// KARAR 66/68 — aynı Ultimate ödemesinin Gold bonusu + tavan bayrağı.
+    /// `lastP1xEarned`ten ÖNCE yazılır: sonuç bandı onu tetikleyici olarak
+    /// dinler ve bu ikisini aynı anda okur.
+    @Published var lastGoldEarned: String = "0"
+    @Published var lastGoldBonusTavan: Bool = false
 
     // --- FIRE STACKS (görsel bilgi — otokombo backend'de hesaplanıyor) ---
     @Published var fireStacks: Int = 0
@@ -130,6 +135,8 @@ class LFAStore: ObservableObject {
                 if state.isOmegatsuTriggered != self.isOmegatsuTriggered { self.isOmegatsuTriggered = state.isOmegatsuTriggered }
 
                 if state.p1xEarned != "0" {
+                    self.lastGoldEarned = state.goldEarned
+                    self.lastGoldBonusTavan = state.goldBonusTavan
                     self.lastP1xEarned = state.p1xEarned
                 }
                 self.updateFireStacks(state.fireStacks)
