@@ -49,7 +49,7 @@ struct SKLaunchFormu: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(SKPiyasaMetin.t("sk.m3.piyasa.form.bedel", "COSTS GOLD + THE DEV BUY"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    SKBilgiDugmesi(kimlik: "launch.curve").frame(height: RDLOlcu.bilgiCapi)
+                    SKBilgiDugmesi(kimlik: "launch.curve")
                 }
                 SKPiyasaHataSatiri(metin: model.hataMetni(.lansman))
                 SKPiyasaBirincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.form.baslat", "LAUNCH") + (model.ticker.isEmpty ? "" : " " + SKPiyasaBicim.ticker(model.ticker)),

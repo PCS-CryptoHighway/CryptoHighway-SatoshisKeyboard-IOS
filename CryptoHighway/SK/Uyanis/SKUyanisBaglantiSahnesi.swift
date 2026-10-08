@@ -84,7 +84,7 @@ struct SKUyanisBaglantiKarti: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(akis.kimlikBekleniyor)
-                SKBilgiDugmesi(kimlik: "wallet.connect").frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: "wallet.connect")
             }
             // Kapalı tuş NEDENİNİ söyler (`olu_tap_guard`).
             if !acik {
@@ -142,7 +142,7 @@ private struct SKUyanisCuzdanSheet: View {
                     .skTekSatir()
                     .foregroundStyle(Color.rdlMetin)
                 Spacer(minLength: 0)
-                SKBilgiDugmesi(kimlik: "wallet.connect").frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: "wallet.connect")
             }
             Text(SKUyanisMetin.t("uyanis.cuzdan.alt"))
                 .rdlYazi(.satirMetni)
@@ -234,14 +234,14 @@ struct SKUyanisKimlikSahnesi: View {
                 .foregroundStyle(Color.rdlSoluk)
             HStack(spacing: normalize(8)) {
                 SKGlitchYazi(metin: authVM.user?.username ?? SKUyanisMetin.t("uyanis.kimlik.adsiz"), bas: bas)
-                SKBilgiDugmesi(kimlik: "wallet.handle").frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: "wallet.handle")
             }
             if let g = SKUyanisGoldDeposu.ortak.gold {
                 HStack(spacing: normalize(6)) {
                     Text(verbatim: String(format: SKUyanisMetin.t("uyanis.kimlik.gold"), TrueScale.exact(g, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
-                    SKBilgiDugmesi(kimlik: "bar.gold").frame(height: RDLOlcu.bilgiCapi)
+                    SKBilgiDugmesi(kimlik: "bar.gold")
                 }
                 .skTekSatir()
             }
@@ -256,7 +256,7 @@ struct SKUyanisKimlikSahnesi: View {
                         .foregroundStyle(Color.rdlSoluk)
                 }
                 Spacer(minLength: 0)
-                SKBilgiDugmesi(kimlik: "bar.standard").frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: "bar.standard")
             }
             .padding(.horizontal, normalize(12))
             .padding(.vertical, normalize(8))

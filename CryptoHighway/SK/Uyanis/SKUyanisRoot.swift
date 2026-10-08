@@ -103,7 +103,6 @@ private struct SKUyanisSahnesi: View {
                             // Kasanın İÇİNDE: daire alt çerçeve çizgisini kesmesin
                             // (orkestra denetimi 11; ölçüldü `c5g-awake`: daire çizginin üstündeydi).
                             SKBilgiDugmesi(kimlik: "landing.keyboard")
-                                .frame(height: RDLOlcu.bilgiCapi)
                                 .padding(normalize(6))
                         }
                         .opacity(akis.klavyeGorunur ? 1 : 0)
@@ -295,8 +294,7 @@ private struct SKUyanisSeridi: View {
                 }
                 Text(verbatim: "·")
                 Text(SKUyanisMetin.t("uyanis.serit.sanal"))
-                SKBilgiDugmesi(kimlik: "landing.prototype")
-                    .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
+                SKBilgiDugmesi(kimlik: "landing.prototype")   // 44'lük dokunma alanı taşar, satır ince kalır
             }
             .rdlYazi(.etiket)
             .skTekSatir()
@@ -353,8 +351,7 @@ private struct SKUyanisFiyatSatiri: View {
                 Spacer(minLength: 0)
                 HStack(spacing: normalize(8)) {
                     SKUyanisRozeti(durum: durum)
-                    SKBilgiDugmesi(kimlik: "landing.price")
-                        .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
+                    SKBilgiDugmesi(kimlik: "landing.price")   // 44'lük dokunma alanı taşar, satır ince kalır
                 }
             }
             .skTekSatir()

@@ -35,7 +35,7 @@ struct SKOrsKart<Govde: View>: View {
                 Text(verbatim: baslik)
                     .rdlYazi(.kartBasligi).skTekSatir()
                     .foregroundStyle(Color.rdlMetin)
-                if let bilgi { SKBilgiDugmesi(kimlik: bilgi).frame(height: RDLOlcu.bilgiCapi) }
+                if let bilgi { SKBilgiDugmesi(kimlik: bilgi) }
                 Spacer(minLength: 0)
                 if let rozet { SKOrsRozet(metin: rozet, renk: Color.rdlSoluk) }
             }

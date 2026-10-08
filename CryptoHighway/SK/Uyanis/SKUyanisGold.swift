@@ -99,7 +99,6 @@ struct SKUyanisGoldSayaci: View {
                 // (orkestra denetimi 9). Glif yerinde; alan çipin üstüne taşar
                 // (şeridin ⓘ'si ortada, çakışmaz).
                 SKBilgiDugmesi(kimlik: "bar.gold", dokunmaKaymasi: -Self.bilgiDokunmaKaymasi)
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             .padding(.horizontal, normalize(8))
             .padding(.vertical, normalize(4))

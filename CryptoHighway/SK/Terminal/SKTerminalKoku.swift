@@ -152,8 +152,7 @@ struct SKGrafikBasligi: View {
                     Spacer(minLength: 0)
                     SKCanliRozeti(durum: durum, nabiz: true)
                     SKSanalDolarRozeti()
-                    SKBilgiDugmesi(kimlik: "terminal.chart")
-                        .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
+                    SKBilgiDugmesi(kimlik: "terminal.chart")   // 44'lük dokunma alanı taşar, satır ince kalır
                 }
                 HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
                     SKYuzeyDegeri(metin: durum == .canli ? SKSanalDolar.fiyat(tik?.price ?? .nan, dil: AppLocale.paraDili) : "—",

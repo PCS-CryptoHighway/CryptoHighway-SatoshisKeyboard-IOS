@@ -35,7 +35,6 @@ struct SKPazarListesi: View {
                     SKCanliRozeti(durum: d)
                 }
                 SKBilgiDugmesi(kimlik: "terminal.feed")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: normalize(6)) {

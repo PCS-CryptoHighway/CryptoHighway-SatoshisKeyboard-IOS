@@ -75,7 +75,6 @@ struct SKEmirPaneli: View {
                 .foregroundStyle(Color.rdlMetin)
                 .skTekSatir()
             SKBilgiDugmesi(kimlik: "terminal.leverage")
-                .frame(height: RDLOlcu.bilgiCapi)
         }
     }
 

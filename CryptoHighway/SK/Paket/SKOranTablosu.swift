@@ -56,7 +56,6 @@ struct SKOranTablosu: View {
                     .foregroundStyle(Color.rdlSoluk)
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "packs.odds")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             ForEach(oranlar) { satir in
                 HStack(spacing: normalize(8)) {

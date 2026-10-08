@@ -85,31 +85,50 @@ struct SKBilgiDugmesi: View {
     /// ilk kare ana iş parçacığında 36 JSON beklemez.
     @ObservedObject private var katalog = SKBilgiKatalog.Durum.ortak
 
+    /// Dokunulabilir alanın (44) glif çapından (16) HER KENARDA taşması.
+    /// Hedef bir yerleşim çerçevesi DEĞİL, bir dokunma şeklidir (aşağıda).
+    private var hedefTasmasi: CGFloat { (normalize(44) - RDLOlcu.bilgiCapi) / 2 }
+
     var body: some View {
-        if katalog.hazir, SKBilgiGorunurlugu.cizilir(kimlik) {
-            Button {
-                hapticFeedback(style: .light)
-                ac(SKBilgiIstegi(kimlik: kimlik, canli: canli))
-            } label: {
-                // Rol tablosu §0.3 birebir (denetim #8): glif `.bilgi` rolü
-                // (gövde ailesi, 400, 10, aralık 0, kasasız) + vurgu %40;
-                // çerçeve SOLUK %40.
-                Text(verbatim: "i")
-                    .rdlYazi(.bilgi)
-                    .skTekSatir()
-                    .foregroundStyle(Color.rdlBilgi)
-                    .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
-                    .overlay(Circle().stroke(Color.rdlBilgiCerceve, lineWidth: 1))
-                    .modifier(SKSunumBilgiNabzi())   // M5 · I6-b: presenter ⓘ modu (kapalıyken aynen)
-                    // ⚠ HEDEF ALANI GLİFTEN BÜYÜKTÜR. Glif 16, dokunulabilir
-                    //   alan 44 (`hedef_alani_guard`ın kendi eşiği). Daire
-                    //   büyümez; çevresindeki boşluk dokunulur olur.
-                    .frame(width: normalize(44), height: normalize(44))
-                    .contentShape(Rectangle().offset(y: dokunmaKaymasi))
+        // ⚠ YERLEŞİM AYAĞI KATALOĞA BAĞLI DEĞİLDİR (2026-10-08, ölçüldü).
+        //   Düğme katalog çözülene dek HİÇ çizilmiyor, çizilince 44'lük hedef
+        //   çerçevesi satırı büyütüyordu: ray satırı ~22 pt zıplıyor, altındaki
+        //   içerik kayıyordu (TR karesinde 10–25 sn sonra; hareket kanonu
+        //   ihlali). Beş ekran bunu kendi başına `.frame(height: bilgiCapi)`
+        //   kelepçesiyle örtmüştü — rol tek yerde yaşar, kelepçe burada.
+        //   Ayak HER ZAMAN glif çapıdır: katalog gelmeden de, sayfa yokken de
+        //   (kapsam nöbeti her ekrandaki kimliğin sayfası olduğunu ölçer; boş
+        //   ayak yalnız o nöbetin kırmızısında görünür). Glif katalog hazır
+        //   olunca İÇİNE doğar; 44'lük hedef yerleşime girmeden şekil olarak
+        //   taşar (`hedefTasmasi`). Kayma: 0.
+        ZStack {
+            if katalog.hazir, SKBilgiGorunurlugu.cizilir(kimlik) {
+                Button {
+                    hapticFeedback(style: .light)
+                    ac(SKBilgiIstegi(kimlik: kimlik, canli: canli))
+                } label: {
+                    // Rol tablosu §0.3 birebir (denetim #8): glif `.bilgi` rolü
+                    // (gövde ailesi, 400, 10, aralık 0, kasasız) + vurgu %40;
+                    // çerçeve SOLUK %40.
+                    Text(verbatim: "i")
+                        .rdlYazi(.bilgi)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlBilgi)
+                        .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
+                        .overlay(Circle().stroke(Color.rdlBilgiCerceve, lineWidth: 1))
+                        .modifier(SKSunumBilgiNabzi())   // M5 · I6-b: presenter ⓘ modu (kapalıyken aynen)
+                        // ⚠ HEDEF ALANI GLİFTEN BÜYÜKTÜR AMA YERLEŞİME GİRMEZ.
+                        //   Glif 16, dokunulabilir şekil 44: daire büyümez,
+                        //   satır büyümez; çevresindeki boşluk dokunulur olur.
+                        //   Dar bir kapta (ray ScrollView'ı) taşan kısım kabın
+                        //   sınırında kırpılır — ölçüldü, raporda.
+                        .contentShape(Rectangle().inset(by: -hedefTasmasi).offset(y: dokunmaKaymasi))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(AppLocale.t("sk.bilgi.ac", value: "What is this?"))
+                .accessibilityHint(SKBilgiKatalog.sayfa(kimlik)?.baslik ?? "")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(AppLocale.t("sk.bilgi.ac", value: "What is this?"))
-            .accessibilityHint(SKBilgiKatalog.sayfa(kimlik)?.baslik ?? "")
         }
+        .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
     }
 }

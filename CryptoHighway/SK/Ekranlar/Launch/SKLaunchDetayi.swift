@@ -45,7 +45,7 @@ struct SKLaunchDetayi: View {
                              ? SKPiyasaMetin.t("sk.m3.piyasa.mezun.oldu", "GRADUATED · TRADING ON THE POOL")
                              : SKStrikeBicim.dolar(e.raisedUsd, dil: AppLocale.paraDili) + " " + SKPiyasaMetin.t("sk.m3.piyasa.mezun.toplandi", "RAISED OF") + " " + SKStrikeBicim.dolar(e.graduationUsd, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                        SKBilgiDugmesi(kimlik: "launch.graduation").frame(height: RDLOlcu.bilgiCapi)
+                        SKBilgiDugmesi(kimlik: "launch.graduation")
                         Spacer(minLength: 0)
                     }
                     SKMezuniyetCubugu(oran: e.graduation, durum: kart.status)
@@ -62,10 +62,10 @@ struct SKLaunchDetayi: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.ucret.simdi", "FEE NOW") + " " + SKPiyasaBicim.bps(d.curve.feeBpsNow, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(d.curve.feeBpsNow > 100 ? Color.rdlKor : Color.rdlMetin).skTekSatir()
-                        SKBilgiDugmesi(kimlik: "launch.sniper").frame(height: RDLOlcu.bilgiCapi)
+                        SKBilgiDugmesi(kimlik: "launch.sniper")
                         Text(SKPiyasaMetin.t("sk.m3.piyasa.ucret.yarisi", "HALF TO THE CREATOR"))
                             .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                        SKBilgiDugmesi(kimlik: "launch.fees").frame(height: RDLOlcu.bilgiCapi)
+                        SKBilgiDugmesi(kimlik: "launch.fees")
                         Spacer(minLength: 0)
                     }
                 }
@@ -173,7 +173,7 @@ struct SKLaunchDetayi: View {
                                  ? SKPiyasaMetin.t("sk.m3.piyasa.lansman.rugUyari", "A DROP OF A FIFTH OR MORE IS LOGGED AS RUG")
                                  : SKPiyasaMetin.t("sk.m3.piyasa.lansman.rugKural", "THE SALE SHOWS ON THE TAPE AS THE CREATOR’S"))
                                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            SKBilgiDugmesi(kimlik: "launch.rug").frame(height: RDLOlcu.bilgiCapi)
+                            SKBilgiDugmesi(kimlik: "launch.rug")
                         }
                     } else {
                         SKYuzeyDurumu(metin: SKPiyasaMetin.t("sk.m3.piyasa.lansman.cantaYok", "LAUNCH BAG SOLD OR NO DEV BUY"))
@@ -182,7 +182,7 @@ struct SKLaunchDetayi: View {
                         HStack(spacing: normalizeWidth(6)) {
                             Text(verbatim: SKSayi.bps(Double(d.vestPct) * 100, dil: AppLocale.paraDili, hane: 0...0) + " " + SKPiyasaMetin.t("sk.m3.piyasa.lansman.kilitli", "OF THE SUPPLY VESTS FOR YOU · NOT SELLABLE YET"))
                                 .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            SKBilgiDugmesi(kimlik: "launch.vesting").frame(height: RDLOlcu.bilgiCapi)
+                            SKBilgiDugmesi(kimlik: "launch.vesting")
                         }
                     }
                 }

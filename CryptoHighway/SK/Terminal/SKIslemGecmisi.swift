@@ -30,14 +30,12 @@ struct SKIslemGecmisi: View {
                 SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.kayit.baslik", value: "SIGNED TRADE RECORD"))
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "terminal.history")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             if let ay = servis.ayMaliyetiUsd {
                 HStack(spacing: normalize(6)) {
                     SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kayit.ayMaliyeti", SKSanalDolar.metin(ay, dil: AppLocale.paraDili)), renk: .rdlMetin)
                         .monospacedDigit()
                     SKBilgiDugmesi(kimlik: "terminal.costs")
-                        .frame(height: RDLOlcu.bilgiCapi)
                 }
             }
             if servis.acik == true {

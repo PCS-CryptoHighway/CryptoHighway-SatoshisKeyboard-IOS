@@ -119,13 +119,21 @@ enum SKBilgiKatalog {
 
     /// Kataloğu ARKA PLANDA çöz; bitince `Durum.ortak.hazir` yayınlanır.
     /// Süreç başına bir kez; ikinci çağrı boş döner.
+    ///
+    /// ⚠ ÖNCELİK `.userInitiated`, `.utility` DEĞİL (2026-10-08). Katalog
+    ///   ilk SK karesinin ⓘ'lerini besler: oyuncunun baktığı şeydir, bir
+    ///   temizlik işi değil. `.utility` yüklü makinede (sim turu, yük ~90)
+    ///   saniyelerce sıra beklemişti; 271 sayfanın çözümü ölçüldü 0,18–1,0 sn.
+    ///   Çağıran iki yer: `SKKabukSecimi.init` (kabuk SK ise, kök kurulmadan
+    ///   önce) ve `SKKokKabuk.onAppear` (kabuk Classic'ten SK'ye dönünce).
+    ///   Ana iş parçacığı yine bloklanmaz (DENETIM-M1B #49 korunur).
     @MainActor
     static func onyukle() {
         guard !onyuklemeBasladi else { return }
         onyuklemeBasladi = true
         let istek = ContinuousClock.now
         gunluk.notice("önyükleme istendi · dil \(AppLocale.code, privacy: .public)")
-        Task.detached(priority: .utility) {
+        Task.detached(priority: .userInitiated) {
             let basla = ContinuousClock.now
             let t = tani
             let enBitti = ContinuousClock.now

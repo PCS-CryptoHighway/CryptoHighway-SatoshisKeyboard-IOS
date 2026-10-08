@@ -171,7 +171,9 @@ struct SKKokKabuk: View {
         }
         .onAppear {
             // ⓘ kataloğu ARKA PLANDA (DENETIM-M1B #49): ilk SK karesi 36 JSON'u
-            // ana iş parçacığında çözmesin; ⓘ düğmeleri katalog hazır olunca belirir.
+            // ana iş parçacığında çözmesin. Açılışta SK ise `SKKabukSecimi.init`
+            // zaten başlattı (boş döner); bu çağrı Classic'ten SK'ye dönüş için.
+            // ⓘ ayağı katalogdan bağımsız sabittir, glif hazır olunca içine doğar.
             SKBilgiKatalog.onyukle()
             router.activeTab = dunya.yigin
             router.selectedBottomTab = dunya.yigin

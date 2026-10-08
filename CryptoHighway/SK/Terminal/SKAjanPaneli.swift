@@ -153,7 +153,6 @@ struct SKAjanPaneli: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
             SKBilgiDugmesi(kimlik: "agent.scope")
-                .frame(height: RDLOlcu.bilgiCapi)
             Spacer(minLength: 0)
         }
     }
@@ -166,7 +165,6 @@ struct SKAjanPaneli: View {
                 }
             }
             SKBilgiDugmesi(kimlik: "agent.reading")
-                .frame(height: RDLOlcu.bilgiCapi)
         }
     }
 

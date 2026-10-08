@@ -128,7 +128,7 @@ private struct SKLaserHudSeridi: View {
             // Etiket satırı ⓘ'li ya da ⓘ'siz AYNI yükseklikte (dört hücre hizalı).
             HStack(spacing: normalizeWidth(4)) {
                 Text(verbatim: etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                if let bilgi { SKBilgiDugmesi(kimlik: bilgi).frame(height: RDLOlcu.bilgiCapi) }
+                if let bilgi { SKBilgiDugmesi(kimlik: bilgi) }
             }
             .frame(height: RDLOlcu.bilgiCapi)
             deger()

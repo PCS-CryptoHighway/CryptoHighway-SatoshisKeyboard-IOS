@@ -28,7 +28,6 @@ struct SKAkisPaneli: View {
                 Spacer(minLength: 0)
                 SKOyunIciRozeti()
                 SKBilgiDugmesi(kimlik: "perps.flow")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             if let a = servis.akis {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.akis.likidasyon",

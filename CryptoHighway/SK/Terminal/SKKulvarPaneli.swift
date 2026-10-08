@@ -41,7 +41,6 @@ struct SKKulvarPaneli: View {
                     .skTekSatir()
                 }
                 SKBilgiDugmesi(kimlik: "craft.cutoff")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             if let k = servis.kulvar {
                 kulvar(AppLocale.t("sk.terminal.kulvar.islemOrt", value: "TRADE PNL AVERAGE"), k.tradePnlAvg)
@@ -142,7 +141,6 @@ struct SKKulvarPaneli: View {
                     gizlilikHenuz = true
                 }
                 SKBilgiDugmesi(kimlik: "craft.privacy")
-                    .frame(height: RDLOlcu.bilgiCapi)
                 Spacer(minLength: 0)
             }
             if gizlilikHenuz {

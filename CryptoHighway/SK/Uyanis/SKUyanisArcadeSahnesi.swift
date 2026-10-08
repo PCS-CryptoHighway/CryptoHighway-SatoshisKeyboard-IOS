@@ -160,7 +160,7 @@ private struct SKArcadeTurKarti: View {
             HStack(spacing: normalize(6)) {
                 Text(SKUyanisMetin.t("uyanis.arcade.baslik"))
                     .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
-                SKBilgiDugmesi(kimlik: "arcade.round").frame(height: RDLOlcu.bilgiCapi)
+                SKBilgiDugmesi(kimlik: "arcade.round")
                 Spacer(minLength: 0)
                 SKArcadeGeriSayim(bitis: akis.arcadeKilitAni, anahtar: "uyanis.arcade.baslar")
             }
@@ -173,7 +173,7 @@ private struct SKArcadeTurKarti: View {
                     HStack(spacing: normalize(4)) {
                         Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.havuz"), SKStrikeBicim.dolar(toplam, dil: AppLocale.paraDili)))
                             .foregroundStyle(Color.rdlSoluk)
-                        SKBilgiDugmesi(kimlik: "arcade.pool").frame(height: RDLOlcu.bilgiCapi)
+                        SKBilgiDugmesi(kimlik: "arcade.pool")
                     }
                     Spacer(minLength: 0)
                     Text(verbatim: SKUyanisMetin.t("uyanis.arcade.down") + " " + SKStrikeBicim.dolar(tur.pools.down, dil: AppLocale.paraDili))
@@ -302,7 +302,7 @@ struct SKUyanisArcadeKilitli: View {
                 HStack(spacing: normalize(6)) {
                     Text(SKUyanisMetin.t("uyanis.arcade.kilitli"))
                         .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
-                    SKBilgiDugmesi(kimlik: "arcade.round").frame(height: RDLOlcu.bilgiCapi)
+                    SKBilgiDugmesi(kimlik: "arcade.round")
                     Spacer(minLength: 0)
                     SKArcadeGeriSayim(bitis: akis.arcadeKapanisAni, anahtar: "uyanis.arcade.kapanir")
                 }
@@ -322,7 +322,7 @@ struct SKUyanisArcadeKilitli: View {
                         Image(systemName: "flame.fill").font(.caption).foregroundStyle(Color.rdlVurgu).accessibilityHidden(true)
                         Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.seri"), "\(gun)"))
                             .rdlYazi(.satirMetni).foregroundStyle(Color.rdlVurgu)
-                        SKBilgiDugmesi(kimlik: "bar.streak").frame(height: RDLOlcu.bilgiCapi)
+                        SKBilgiDugmesi(kimlik: "bar.streak")
                     }
                     .skTekSatir()
                 }

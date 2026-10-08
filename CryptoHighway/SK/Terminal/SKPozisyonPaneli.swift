@@ -50,7 +50,6 @@ struct SKPozisyonPaneli: View {
                 SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.poz.baslik", value: "OPEN POSITIONS"))
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "terminal.position")
-                    .frame(height: RDLOlcu.bilgiCapi)
             }
             if let k = servis.sonKarne {
                 SKKapanisKarnesi(kayit: k)
@@ -293,7 +292,6 @@ struct SKPozisyonKarti: View {
             }
             .fixedSize(horizontal: true, vertical: false)
             SKBilgiDugmesi(kimlik: "terminal.orders")
-                .frame(height: RDLOlcu.bilgiCapi)
         }
     }
 
@@ -308,7 +306,6 @@ struct SKPozisyonKarti: View {
             .onGeometryChange(for: CGPoint.self) { CGPoint(x: $0.frame(in: .global).midX, y: $0.frame(in: .global).midY) }
                 action: { tusMerkezi = $0 }
             SKBilgiDugmesi(kimlik: "terminal.close")
-                .frame(height: RDLOlcu.bilgiCapi)
         }
     }
 
