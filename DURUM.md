@@ -2,6 +2,12 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS K6 BİRLEŞİM 1. TUR (dal `sk-k6-birlesim`, worktree `../IOS-k6-birlesim`, taban `origin/sk` @ `59799879`; orkestra `local_539d1a6b`, S1 entegrasyon; yeni ürün kodu yok · Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — Reader (ff)**
+- **Merge sırası (hepsi `--no-ff`):** `fe27905f` ← sk-k6-cekirdek 1cca21b0 · `fa917d06` ← sk-k6-terminal 02166cb9 · `ac74675e` ← sk-k6-arena 736cc80a · `5039f923` ← sk-k6-gold 07defbf4 · `fec87923` ← sk-k6-grafik cd77dab4. Tek çakışma grafik adımında DURUM.md: iki bölüm de korundu (eksiltme yok). AYNA.json çakışmadı (sk ile çekirdek aynı blob). NOBET_TABANI **404**.
+- **Ayna kaynağı:** Server-birlesim-2 d3bcbcaa — iOS bu dal yalnız Server birleşim-2 ile aynı dalgada sk'ye girer. `SK_SUNUCU_WORKTREE=Server-birlesim-2 ayna.py --i18n --dogrula` → EN 912 · TR 912 · fark 0 · öz-sınav 6/6.
+- **Kanıt:** `SK_SUNUCU_WORKTREE=Server-birlesim-2 bash tools/nobetler.sh < /dev/null` → **404 NÖBET, KIRMIZI YOK** (diskte 404 · bağımsız sayım 404 · koşan 404; filo 476 sn, load ~400) · stderr boş (ⓘ kök satırı basılmadı → kök satırı ölçülemedi; köprü SK_SUNUCU_WORKTREE ile çözdü) · Debug sim build (`generic/platform=iOS Simulator`, dd scratchpad, silindi) **BUILD SUCCEEDED** · sim açılmadı (K6 ortak kare turu ayrı).
+- **2. tur (bitince bu dala merge):** sk-k6-uyanis (DURUM.md çakışır) · sk-k6-piyasa · sk-k6-dizeler · sk-k6-eskich.
+
 ## 2026-10-08 · iOS K6 · I-K6-4 ARENA · LSA · LFK · ÖRS · KADEME · COIN · KASA SAYILARI (dal `sk-k6-arena`, worktree `../IOS-k6-arena`, taban `origin/sk-k6-terminal` @ `02166cb9`; orkestra `local_77ae6c7e`; Opus 5.5 · High)
 - **`7b7d06f7`:** 18 dosya, 66 dilsiz çağrı → `dil: AppLocale.paraDili` (Arena duel/royale/tahta/pozisyon, LSA, LFK/Laser, Örs/kademe, Coins/Kasa, `TradeHistoryData`). `SKCoinPara.fiyatMetni` ve `SKOrsOnizlemeHesabi.yuzde` dil alır (şans `SKSayi.bps` 0–1 hane, TR `%12,5`); Örs gold bedeli gruplu. Nokta-serbest `map(SKSanalDolar.fiyat)` (deprecated aşırı yüklemeye çözülüyordu) 3 yerde kapanışa çevrildi. KARAR 62 c: LSA/Laser kombo `×N` → `Nx`, çarpan/süre gövdesi `SKSayi`. KARAR 52 d: Coins/Kasa eksi ASCII, kasa makbuz adedi `SKSayi.dize`.
 - **Mutasyon çapası:** `sk_likidasyon_kaynak_mutasyon` **M5** (LSA kapanışı) bayattı — orkestranın andığı M4/M7 Terminal dosyasında, sağlam. Tazelendi → 7/7.
