@@ -25,7 +25,9 @@ enum SKArcadeBicim {
         return "\(s / 60):" + String(format: "%02d", s % 60)
     }
 
-    static func kat(_ x: Double) -> String { String(format: "%.2f", x) }
+    /// Ödeme katı (KARAR 62 c): EN `1.47x` · TR `1,47x` — sonda ASCII `x`,
+    /// iki hane. Tek biçimleyici `SKSayi.carpan` (K6 · I-K6-5).
+    static func kat(_ x: Double, dil: SKParaDili) -> String { SKSayi.carpan(x, dil: dil, hane: 2...2) }
 }
 
 private func skTarafRengi(_ taraf: String?) -> Color {
@@ -146,7 +148,7 @@ private struct SKArcadeTurKarti: View {
     }
 
     private var girisYazisi: some View {
-        Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.giris"), "\(tur.entryGold)"))
+        Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.giris"), SKSayi.sayi(Double(tur.entryGold), hane: 0, dil: AppLocale.paraDili)))
             .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
     }
 
@@ -270,7 +272,10 @@ private struct SKArcadeTarafTusu: View {
         SKAksiyonTusu(
             etiket: skTarafMetni(taraf.rawValue),
             ikon: .yanda(taraf == .up ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill"),
-            altYazi: String(format: SKUyanisMetin.t("uyanis.arcade.kat"), SKArcadeBicim.kat(kat)),
+            // KARAR 62 c: katın `x`i sayıyla gelir; dizenin eski önde `×`i süzülür
+            // (I-K6-7 dizeyi `%@` yapınca süzgeç boşa düşer).
+            altYazi: String(format: SKUyanisMetin.t("uyanis.arcade.kat").replacingOccurrences(of: "×", with: ""),
+                            SKArcadeBicim.kat(kat, dil: AppLocale.paraDili)),
             renk: skTarafRengi(taraf.rawValue),
             bicim: .tus(golge: 6),
             boy: .esnek(asgariYukseklik: 72),
@@ -302,10 +307,10 @@ struct SKUyanisArcadeKilitli: View {
                     SKArcadeGeriSayim(bitis: akis.arcadeKapanisAni, anahtar: "uyanis.arcade.kapanir")
                 }
                 HStack(alignment: .top) {
-                    sutun("uyanis.arcade.kilit", kilit.map { SKUyanisFiyat.metin($0) } ?? SKUyanisMetin.t("uyanis.arcade.kilitleniyor"), .rdlMetin, .leading)
-                    sutun("uyanis.arcade.simdi", simdi.map { SKUyanisFiyat.metin($0) } ?? SKUyanisMetin.t("uyanis.rozet.cevrimdisi"), skTarafRengi(kazanan), .center)
+                    sutun("uyanis.arcade.kilit", kilit.map { SKUyanisFiyat.metin($0, dil: AppLocale.paraDili) } ?? SKUyanisMetin.t("uyanis.arcade.kilitleniyor"), .rdlMetin, .leading)
+                    sutun("uyanis.arcade.simdi", simdi.map { SKUyanisFiyat.metin($0, dil: AppLocale.paraDili) } ?? SKUyanisMetin.t("uyanis.rozet.cevrimdisi"), skTarafRengi(kazanan), .center)
                     sutun("uyanis.arcade.sen", skTarafMetni(g.side) + " " + SKStrikeBicim.dolar(g.stake, dil: AppLocale.paraDili)
-                          + (g.multiple.map { " ×" + SKArcadeBicim.kat($0) } ?? ""), .rdlMetin, .trailing)
+                          + (g.multiple.map { " " + SKArcadeBicim.kat($0, dil: AppLocale.paraDili) } ?? ""), .rdlMetin, .trailing)
                 }
                 SKKivilcimCizgisi(noktalar: akis.arcadeFiyatIzi, taban: kilit)
                     .frame(height: normalize(72))
@@ -394,7 +399,7 @@ struct SKUyanisArcadeSonucu: View {
                 Text(verbatim: aciklama(g))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).multilineTextAlignment(.center)
                 if let k = g.lockPrice, let c = g.closePrice {
-                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.kilitten"), SKUyanisFiyat.metin(k), SKUyanisFiyat.metin(c)))
+                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.kilitten"), SKUyanisFiyat.metin(k, dil: AppLocale.paraDili), SKUyanisFiyat.metin(c, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().skTekSatir().foregroundStyle(Color.rdlSoluk)
                 }
                 HStack(spacing: normalize(12)) {
