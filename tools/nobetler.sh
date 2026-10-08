@@ -422,7 +422,9 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-train-p07-glif 67a92db5: 413 + carpan_glif_guard = 414.
 # 2026-10-08 · sk-ustbar-sigma ← sk-train-p07-glif 0aa40797 (Blok 27): 413 + ustbar_sigma_guard (üst çubuk: 4 ikon tuşu 44 hedef/M0 ayak izi · şerit SKSigmaMerdiveni 1→0,76 tek oran → kayar · çekmece şeridi aynı merdiven · bütçe 393 tabanı) = 414.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-ustbar-sigma 0edaa816 (Blok 27): 414 + ustbar_sigma_guard = 415.
-NOBET_TABANI=415
+# 2026-10-08 · sk-streak-okunamaz ← sk-ustbar-h2o-entegre 69f3f338: 412 + okunamaz_sifir_guard (okunamayan ilerleme/cüzdan/envanter sayısı `—`, gerçek 0 ayrı · Streak Hub kahraman · başarım · High Water) = 413.
+# 2026-10-08 · sk-k6-birlesim-6 ← sk-streak-okunamaz aef9df66 (Blok 33): 415 + okunamaz_sifir_guard = 416.
+NOBET_TABANI=416
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

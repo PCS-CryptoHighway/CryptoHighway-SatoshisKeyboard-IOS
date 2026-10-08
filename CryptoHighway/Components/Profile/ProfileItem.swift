@@ -154,7 +154,8 @@ struct ProfileItem: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
                 // dalga-8 (h.34): P1X bakiye → sanal $ (÷100), ad görünmez.
-                Text(P1XSymbol.dolar(userVM.wallet?.p1xBalance ?? "0", dil: AppLocale.paraDili))
+                // Cüzdan okunmadıysa "—" (`dolar(String?)`), "$0.00" uydurulmaz.
+                Text(P1XSymbol.dolar(userVM.wallet?.p1xBalance, dil: AppLocale.paraDili))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())

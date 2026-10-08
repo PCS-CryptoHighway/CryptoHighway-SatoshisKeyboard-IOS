@@ -61,11 +61,16 @@ struct Achievement: Identifiable, Equatable {
     let category: AchievementCategory
     let icon: String
     let threshold: Int
-    let progress: Int
+    /// `nil` = kaynağı (ilerleme · envanter · cüzdan) henüz OKUNMADI — 0 DEĞİL.
+    /// Gösterim "—" basar (okunamaz rolü, `okunamaz_sifir_guard` O4).
+    let progress: Int?
     let unlocked: Bool
 
+    /// Sıralama/yakınlık hesabı içindir (gösterim değil): okunmamış ilerleme
+    /// hiçbir eşiğe "yakın" sayılmaz.
     var progressPercentage: Double {
         guard threshold > 0 else { return unlocked ? 1.0 : 0.0 }
+        guard let progress else { return 0 }
         return min(Double(progress) / Double(threshold), 1.0)
     }
 }

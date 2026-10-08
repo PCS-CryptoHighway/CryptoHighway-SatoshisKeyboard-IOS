@@ -508,7 +508,8 @@ struct TerminalCaravanView: View {
             // kodu "USD" ama oyuncunun cüzdanı P1X.
             let purseText: String = P1XSymbol.isSoftCurrency(item.currency)
                 ? P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili)
-                : "\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \(item.currency)"
+                // Envanter okunmadıysa "—" (okunamaz rolü); GOLD tek kaynaktan.
+                : "\(userVM.esyaAdedi(item.currency).map { "\($0)" } ?? ZeroLaw.unknownTight) \(item.currency)"
             // SAYI POLİTİKASI §7b.2 FACT-4 (maliyet) + FACT-8 (yetersiz bakiye
             // uyarısı) — ikisi de daima TAM. Kısaltılmış fiyat ("12.3K"),
             // yanındaki tam bakiye ile karşılaştırılamıyordu.

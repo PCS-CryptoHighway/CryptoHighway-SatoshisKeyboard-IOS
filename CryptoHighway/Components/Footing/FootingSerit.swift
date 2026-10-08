@@ -65,7 +65,9 @@ struct FootingSerit: View {
     private var kapiI: FootingGate? {
         FootingGate(channel: FootingChannels.chainChannel,
                     threshold: FootingChannels.chainThreshold,
-                    progress: signalVM.signalProgress?.longestChainCount ?? 0)
+                    // Okunmadıysa nil — `FootingGate.progress` nil'i "ölçülemiyor"
+                    // diye çizer (FOOTING II emsali); "0 / N" uydurulmaz.
+                    progress: signalVM.signalProgress?.longestChainCount)
     }
 
     /// FOOTING II — haftalık sıralama dilimi.

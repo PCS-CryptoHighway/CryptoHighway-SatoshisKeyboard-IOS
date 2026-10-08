@@ -111,6 +111,14 @@ final class AchievementsViewModel: ObservableObject {
         // yalnız o geçidin DIŞINDA çiğneniyordu.
         let bestPeakAps = Int((signalVM.signalProgress?.bestPeakAps ?? 0).rounded(.down))
 
+        // 🔴 OKUNAMAYAN İLERLEME 0 SAYILMAZ (2026-10-08, okunamaz rolü):
+        //   kaynak okunmadıysa `progress` nil → ızgara "—" basar, "TO 10 /
+        //   Not started" (sıfır sözü) değil. `unlocked` hesabı bilinmeyende
+        //   false kalır (kilit güvenli taraf; kutlama zaten hasData kapısında).
+        let ilerlemeOkundu = signalVM.signalProgress != nil
+        let envanterOkundu = userVM.envanterTam
+        let cuzdanOkundu = userVM.wallet != nil
+
         achievements = [
             // Combat — chain count milestones
             Achievement(
@@ -120,7 +128,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .combat,
                 icon: "scope",
                 threshold: 1,
-                progress: chains > 0 ? 1 : 0,
+                progress: okunduysa(ilerlemeOkundu, chains > 0 ? 1 : 0),
                 unlocked: chains > 0
             ),
             Achievement(
@@ -130,7 +138,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .combat,
                 icon: "scope",
                 threshold: 10,
-                progress: chains,
+                progress: okunduysa(ilerlemeOkundu, chains),
                 unlocked: chains >= 10
             ),
             Achievement(
@@ -140,7 +148,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .combat,
                 icon: "bolt.shield.fill",
                 threshold: 100,
-                progress: chains,
+                progress: okunduysa(ilerlemeOkundu, chains),
                 unlocked: chains >= 100
             ),
             // Plan §42.9 — lifetime master milestones. User felsefesi:
@@ -154,7 +162,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .combat,
                 icon: "infinity",
                 threshold: 500,
-                progress: chains,
+                progress: okunduysa(ilerlemeOkundu, chains),
                 unlocked: chains >= 500
             ),
             Achievement(
@@ -164,7 +172,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .combat,
                 icon: "crown.fill",
                 threshold: 1000,
-                progress: chains,
+                progress: okunduysa(ilerlemeOkundu, chains),
                 unlocked: chains >= 1000
             ),
             Achievement(
@@ -174,7 +182,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .combat,
                 icon: "bolt.fill",
                 threshold: 30,
-                progress: bestPeakAps,
+                progress: okunduysa(ilerlemeOkundu, bestPeakAps),
                 unlocked: bestPeakAps >= 30
             ),
             Achievement(
@@ -184,7 +192,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .combat,
                 icon: "bolt.heart.fill",
                 threshold: 50,
-                progress: bestPeakAps,
+                progress: okunduysa(ilerlemeOkundu, bestPeakAps),
                 unlocked: bestPeakAps >= 50
             ),
 
@@ -196,7 +204,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "flame.fill",
                 threshold: 3,
-                progress: streakPeak,
+                progress: okunduysa(ilerlemeOkundu, streakPeak),
                 unlocked: streakPeak >= 3
             ),
             Achievement(
@@ -206,7 +214,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "flame.fill",
                 threshold: 7,
-                progress: streakPeak,
+                progress: okunduysa(ilerlemeOkundu, streakPeak),
                 unlocked: streakPeak >= 7
             ),
             Achievement(
@@ -216,7 +224,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "flame.circle.fill",
                 threshold: 30,
-                progress: streakPeak,
+                progress: okunduysa(ilerlemeOkundu, streakPeak),
                 unlocked: streakPeak >= 30
             ),
             Achievement(
@@ -226,7 +234,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "crown.fill",
                 threshold: 100,
-                progress: streakPeak,
+                progress: okunduysa(ilerlemeOkundu, streakPeak),
                 unlocked: streakPeak >= 100
             ),
             // Plan §42.9 — 365-day milestone. "617 gün her gün denerse
@@ -239,7 +247,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "infinity",
                 threshold: 365,
-                progress: streakPeak,
+                progress: okunduysa(ilerlemeOkundu, streakPeak),
                 unlocked: streakPeak >= 365
             ),
 
@@ -251,7 +259,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .forge,
                 icon: "sparkles",
                 threshold: 1,
-                progress: highestLevel > 0 ? 1 : 0,
+                progress: okunduysa(envanterOkundu, highestLevel > 0 ? 1 : 0),
                 unlocked: highestLevel > 0
             ),
             Achievement(
@@ -261,7 +269,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .forge,
                 icon: "shield.lefthalf.filled",
                 threshold: 1,
-                progress: hasAncient || hasPrimal || highestLevel >= TierConstants.standardMax ? 1 : 0,
+                progress: okunduysa(envanterOkundu, hasAncient || hasPrimal || highestLevel >= TierConstants.standardMax ? 1 : 0),
                 unlocked: highestLevel >= TierConstants.standardMax
             ),
             Achievement(
@@ -271,7 +279,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .forge,
                 icon: "shield.fill",
                 threshold: 1,
-                progress: hasAncient || hasPrimal ? 1 : 0,
+                progress: okunduysa(envanterOkundu, hasAncient || hasPrimal ? 1 : 0),
                 unlocked: hasAncient || hasPrimal
             ),
             Achievement(
@@ -281,7 +289,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .forge,
                 icon: "crown.fill",
                 threshold: 1,
-                progress: hasPrimal ? 1 : 0,
+                progress: okunduysa(envanterOkundu, hasPrimal ? 1 : 0),
                 unlocked: hasPrimal
             ),
 
@@ -293,7 +301,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .wealth,
                 icon: "diamond.fill",
                 threshold: 1_000_000,
-                progress: Int(min(p1xBalance, Double(Int.max))),
+                progress: okunduysa(cuzdanOkundu, Int(min(p1xBalance, Double(Int.max)))),
                 unlocked: p1xBalance >= 1_000_000
             ),
             Achievement(
@@ -303,7 +311,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .wealth,
                 icon: "diamond.fill",
                 threshold: 1_000_000_000,
-                progress: Int(min(p1xBalance, Double(Int.max))),
+                progress: okunduysa(cuzdanOkundu, Int(min(p1xBalance, Double(Int.max)))),
                 unlocked: p1xBalance >= 1_000_000_000
             ),
             Achievement(
@@ -313,7 +321,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .wealth,
                 icon: "circle.grid.cross.fill",
                 threshold: 1_000,
-                progress: goldQty,
+                progress: okunduysa(envanterOkundu, goldQty),
                 unlocked: goldQty >= 1_000
             ),
 
@@ -325,7 +333,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .collector,
                 icon: "star.fill",
                 threshold: 1,
-                progress: masterCount,
+                progress: okunduysa(envanterOkundu, masterCount),
                 unlocked: masterCount >= 1
             ),
             Achievement(
@@ -335,7 +343,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .collector,
                 icon: "star.circle.fill",
                 threshold: 3,
-                progress: masterCount,
+                progress: okunduysa(envanterOkundu, masterCount),
                 unlocked: masterCount >= 3
             ),
             Achievement(
@@ -345,7 +353,7 @@ final class AchievementsViewModel: ObservableObject {
                 category: .collector,
                 icon: "shippingbox.fill",
                 threshold: 100,
-                progress: totalUserItems,
+                progress: okunduysa(envanterOkundu, totalUserItems),
                 unlocked: totalUserItems >= 100
             ),
         ]
@@ -374,6 +382,11 @@ final class AchievementsViewModel: ObservableObject {
             hasData: hasData,
             achievementJustFired: achievementFired
         )
+    }
+
+    /// Kaynağı okunduysa ilerleme, okunmadıysa nil (okunamaz rolü).
+    private func okunduysa(_ okundu: Bool, _ deger: Int) -> Int? {
+        okundu ? deger : nil
     }
 
     /// Detects achievements unlocked AT FIRST CROSSING and fires

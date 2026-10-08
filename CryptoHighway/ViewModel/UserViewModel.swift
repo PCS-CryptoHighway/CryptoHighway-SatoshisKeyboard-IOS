@@ -90,6 +90,17 @@ final class UserViewModel: ObservableObject {
     /// `gold_bakiye_bicimi_guard`): bilinen → `TrueScale.exact` ("0" dahil),
     /// bilinmeyen → `ZeroLaw.unknownTight` ("—").
     var goldMetni: String { goldBakiyesi.map { TrueScale.exact($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight }
+
+    /// Envanterdeki bir eşyanın KULLANILABİLİR adedi — okunmadıysa `nil`
+    /// (okunamaz rolü, 2026-10-08): "envanter okundu, satır yok" = 0 (Server
+    /// liste ucu `quantity > 0` süzer) · "envanter okunmadı" = bilinmiyor.
+    /// GOLD tek kaynaktan (`goldBakiyesi`, K3 — ilk sayfa GOLD'u taşımayabilir).
+    /// Nöbet: `okunamaz_sifir_guard` O3/O7.
+    func esyaAdedi(_ kod: String) -> Int? {
+        if kod == "GOLD" { return goldBakiyesi }
+        guard envanterTam else { return nil }
+        return userItems.first(where: { $0.itemCode == kod })?.availableQuantity ?? 0
+    }
     @Published var notificationsItems: [NotificationsData] = []
     @Published var unreadNotificationCount: Int = 0
     @Published var showReauthAlert: Bool = false

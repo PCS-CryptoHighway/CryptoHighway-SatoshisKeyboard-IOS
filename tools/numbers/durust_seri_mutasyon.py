@@ -97,10 +97,11 @@ def main() -> int:
 
     # ── M2 · YASA-1 · kahraman kartı ham okumaya döndü ───────────────────
     k = sahnele("m2")
+    # sk-streak-okunamaz (2026-10-08): kart artık `Int?` döner (okunmadıysa nil →
+    # "—"); geçit `p` takma adıyla tek satırda — mutasyon onu ham okumaya çevirir.
     yaz(k, "CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift",
-        "        DurustSeri.gosterilecek(sayac: signalVM.signalProgress?.currentStreak ?? 0,\n"
-        "                                sonAktifISO: signalVM.signalProgress?.lastActiveDate)",
-        "        signalVM.signalProgress?.currentStreak ?? 0")
+        "        return DurustSeri.gosterilecek(sayac: p.currentStreak, sonAktifISO: p.lastActiveDate)",
+        "        return p.currentStreak")
     kod, cikti = kos(k)
     kaydet("M2 kahraman kartı ham okuma", "Y1", kod, cikti, True)
 

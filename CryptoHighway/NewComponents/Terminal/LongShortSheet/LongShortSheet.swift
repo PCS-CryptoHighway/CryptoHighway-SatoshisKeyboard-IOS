@@ -661,7 +661,9 @@ struct LongShortSheet: View {
                     .frame(width: normalizeWidth(12), height: normalizeWidth(12))
 
                 // Kullanılabilir bakiye P1X → sanal $ (÷100, h.34).
-                Text(P1XSymbol.dolar(userVM.wallet?.marketAvailableBalance ?? 0, dil: AppLocale.paraDili))
+                // Cüzdan okunmadıysa "—" (okunamaz rolü; MAX kapısı ayrı, yukarıda).
+                Text(userVM.wallet.map { P1XSymbol.dolar($0.marketAvailableBalance, dil: AppLocale.paraDili) }
+                     ?? ZeroLaw.unknownTight)
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
