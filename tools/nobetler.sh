@@ -414,7 +414,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-4 ← sk-train-k 16bf4390: 409 + sk_train_guard = 410 (koşan sayı nöbetle ölçülür).
 # 2026-10-08 · sk-k6-tr (TR K6 düzeltmeleri, 9f6d289a): 408 + tr_k6_etiket_guard (tablosuz etiket · holo çip · sondaki yüzde · tek harf saat) = 409.
 # 2026-10-08 · sk-k6-birlesim-5 ← sk-k6-tr 9f6d289a: 410 + tr_k6_etiket_guard = 411 (koşan sayı nöbetle ölçülür).
-NOBET_TABANI=411
+# 2026-10-08 · sk-info-yukleme (ⓘ ayağı sabit, katalog erken): 411 + sk_bilgi_ayak_guard (ayak kabın üstünde · hedef şekil · .userInitiated + SKKabukSecimi.init · çağıranda kelepçe 0) = 412.
+NOBET_TABANI=412
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
