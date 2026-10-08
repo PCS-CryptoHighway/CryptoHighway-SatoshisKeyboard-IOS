@@ -485,12 +485,13 @@ struct SKStreakKoku: View {
     }
 
     private func gunKutusu(_ gun: SKGunKaydiDTO, bugun: Bool) -> some View {
-        let sekil = RoundedRectangle(cornerRadius: normalize(3))
+        let sekil = RoundedRectangle(cornerRadius: normalize(2))
         let cerceve = bugun ? Color.brandAmber.opacity(0.5) : Color.rdlCizgi
         return ZStack {
             switch gun.kept {
             case true?:
-                sekil.fill(Color.brandAmber.opacity(0.6))
+                // M0 `bg-amber/60`: kanondaki amber malzeme, %60 (yeni malzeme açılmaz).
+                sekil.fill(Color.brandAmber).opacity(0.6)
                 sekil.strokeBorder(Color.brandAmber, lineWidth: 1)
             case false?:
                 sekil.strokeBorder(cerceve, lineWidth: 1)
@@ -609,10 +610,10 @@ struct SKStreakKoku: View {
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(bitti ? Color.rdlVeri : Color.rdlSoluk)
-                .padding(.horizontal, normalizeWidth(6))
+                .rdlTusIcBoslugu(.rozet, 8)
                 .frame(minWidth: normalize(52), minHeight: normalize(24))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(3))
+                    RoundedRectangle(cornerRadius: normalize(2))
                         .strokeBorder(bitti ? Color.rdlVeri : Color.rdlCizgi, lineWidth: 1)
                 )
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {

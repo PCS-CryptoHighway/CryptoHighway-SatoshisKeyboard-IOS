@@ -142,7 +142,7 @@ def main() -> int:
         for s in ihlal:
             print("   ✗ " + s)
         return 1
-    print("✅ SK STREAK GÜNLERİ — DTO üç hâl · nil dalı · tek '—' · all ?? steps · 28 kapısı · metin %d (G1–G6)" % len(ANAHTARLAR))
+    print(f"✅ SK STREAK GÜNLERİ — DTO {len(beklenen)} alan üç hâl · nil dalı · tek '—' · all ?? steps · 28 kapısı · metin {len(ANAHTARLAR)} (G1–G6)")
     return 0
 
 
