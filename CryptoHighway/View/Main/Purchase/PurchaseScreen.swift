@@ -1068,6 +1068,15 @@ private struct SubscriptionsContent: View {
                 lines: [AppLocale.t("subs.ultimate.ok1"), AppLocale.t("subs.activated.inv")]
             )
 
+            // KARAR 66 (b) kapsam cümlesi — abonelik sanal $'ı satmaz ve
+            // çarpmaz; eşyalar oyunu değiştirir. Teklifin dışı açıkça yazılır.
+            Text(AppLocale.t("subs.ultimate.scope"))
+                .rdlYazi(.bilgi)
+                .foregroundStyle(Color.rdlSoluk)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
             // MONEY IN — paywall içi karşılaştırma (önceden Tutorial'da gizliydi).
             SubscriptionCompareStrip()
 

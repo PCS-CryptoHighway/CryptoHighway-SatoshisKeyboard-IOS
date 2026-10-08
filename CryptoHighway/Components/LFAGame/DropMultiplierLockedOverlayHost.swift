@@ -62,11 +62,17 @@ struct DropMultiplierLockedOverlayHost: View {
             // Şimdi banner gerçeği gösterir: sadece comboMul.
             let stacked = comboMul
 
+            // KARAR 66/68 — aynı ödemenin Gold bonusu ve tavan bayrağı
+            // (`LFAStore` bunları `lastP1xEarned`ten önce yazar).
             let snap = LockedSnapshot(
                 comboMul: comboMul,
                 streakMul: 1,
-                stacked: stacked
+                stacked: stacked,
+                goldSatiri: LFAGoldBonusu.kazanc(lfaStore.lastGoldEarned),
+                goldTavanDoldu: lfaStore.lastGoldBonusTavan
             )
+            lfaStore.lastGoldEarned = "0"
+            lfaStore.lastGoldBonusTavan = false
 
             SFXManager.shared.play(.combo, haptic: .selectionChange)
 
@@ -195,6 +201,20 @@ struct DropMultiplierLockedOverlayHost: View {
                     .tracking(1)
             }
 
+            // KARAR 66 + 68 (U2 10-08) — Ultimate artık sanal $'ı ÇARPMAZ;
+            // bonusu GOLD olarak öder. Bonus varsa tek satır; günlük tavan
+            // kestiyse kesinti sessiz değil, altında söylenir (D1 · D11).
+            if let gold = snap.goldSatiri {
+                Text(gold)
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.brandGold)
+            }
+            if snap.goldTavanDoldu {
+                Text(AppLocale.t("lfa.gold.capFull"))
+                    .rdlYazi(.bilgi)
+                    .foregroundStyle(Color.rdlSoluk)
+            }
+
             // K4 (2026-08-05, The Reader kararı) — PRIMAL/ANCIENT/PARAGON drop
             // oranları zincir sırasında ARTIK HİÇ GÖSTERİLMEZ (erteleme değil,
             // kaldırma). Neden: zincirin ortasında yüzde okutmak oyuncuyu hesap
@@ -284,6 +304,10 @@ struct DropMultiplierLockedOverlayHost: View {
         let comboMul: Double
         let streakMul: Double
         let stacked: Double
+        /// "+700 Gold · Ultimate bonus" — bonus yoksa `nil`.
+        let goldSatiri: String?
+        /// KARAR 68 — "Today's Gold bonus is full."
+        let goldTavanDoldu: Bool
         // K4 — tier oran alanları (primal/ancient/paragon/normal/basic)
         // kaldırıldı: yalnız zincir-içi yüzde kolonlarını besliyorlardı.
         // Hesapları da tetik bloğundan çıktı; backend formülü (computeComboMul)
