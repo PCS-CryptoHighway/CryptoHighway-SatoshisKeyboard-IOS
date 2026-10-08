@@ -68,13 +68,8 @@ DILSIZ_IZIN = {
     "Components/Inventory/KunyeUcBlok.swift": 28,      # I-K6-7 dizeler · künye
     "SK/Uyanis/SKUyanisBaglantiSahnesi.swift": 2,      # I-K6-5 uyanış
     "SK/Uyanis/SKUyanisGold.swift": 1,                 # I-K6-5 uyanış
-    # LFA dosyaları U2 (sk-u2-ekonomi) ile paralel yazılıyor → I-K6-8'in SON commit'i
-    "Components/LFAGame/Loadout/TasinanYuk.swift": 3,
-    "Model/LFAEquipment.swift": 1,
-    "View/Main/Game/LFAGame.swift": 1,
-    "View/Main/Game/LFAPlayView.swift": 1,
 }
-DILSIZ_BASLANGIC = 37
+DILSIZ_BASLANGIC = 31
 TRUESCALE_CAGRI = re.compile(r"TrueScale\.(exact|exactAmount|exactMoney)\(")
 # G7 — derleme kaynakları (SKSayi çekirdeği + TrueScale) ve beklenen satırlar.
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"

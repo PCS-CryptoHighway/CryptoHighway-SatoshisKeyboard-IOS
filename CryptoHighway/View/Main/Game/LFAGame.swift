@@ -423,7 +423,7 @@ struct LFAGame: View {
                                 let display = passives
                                     .map { çift -> String in
                                         let ad = Self.pasifAdi(çift.key)
-                                        let deger = TrueScale.exactAmount(çift.value)
+                                        let deger = TrueScale.exactAmount(çift.value, dil: AppLocale.paraDili)
                                         return ad == çift.key ? deger : "\(ad) \(deger)"
                                     }
                                     .joined(separator: " · ")

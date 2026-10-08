@@ -36,9 +36,9 @@ MUTASYONLAR = [
      "            TasinanYuk(", "            EmptyView(); _ = TasinanYukSOKULDU("),
 
     ("M4 çıplaklık sayıya döndü (ZERO LAW)", "L4", SERIT,
-     "             (atesYigini ?? 0) > 0 ? TrueScale.exactAmount(atesYigini ?? 0) : nil,\n"
+     "             (atesYigini ?? 0) > 0 ? TrueScale.exactAmount(atesYigini ?? 0, dil: AppLocale.paraDili) : nil,\n"
      "             (atesYigini ?? 0) <= 0),",
-     "             atesYigini.map { TrueScale.exactAmount($0) },\n"
+     "             atesYigini.map { TrueScale.exactAmount($0, dil: AppLocale.paraDili) },\n"
      "             atesYigini == nil),"),
 
     ("M5 tavan çıplaklığı tabandan koptu", "L4", SERIT,

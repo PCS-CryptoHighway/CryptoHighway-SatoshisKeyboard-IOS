@@ -68,10 +68,10 @@ struct TasinanYuk: View {
     private var kadranlar: [(ad: String, deger: String?, ciplak: Bool)] {
         [
             (YukMetin.t("loadout.dial.tap"),
-             tapTavani > Self.tapCiplak ? TrueScale.exactAmount(tapTavani) : nil,
+             tapTavani > Self.tapCiplak ? TrueScale.exactAmount(tapTavani, dil: AppLocale.paraDili) : nil,
              tapTavani <= Self.tapCiplak),
             (YukMetin.t("loadout.dial.omegatsu"),
-             "×" + TrueScale.exactAmount(omegatsuCarpani),
+             "×" + TrueScale.exactAmount(omegatsuCarpani, dil: AppLocale.paraDili),
              omegatsuCarpani <= Self.omegatsuCiplak),
             // 🔴 KENDİ ZERO LAW'IMI İLK KAREDE ÇİĞNEDİM (2026-09-15).
             //    `atesYigini == nil` yeterli sanmıştım; motor bu kadranı
@@ -81,7 +81,7 @@ struct TasinanYuk: View {
             //    artık "yok VEYA sıfır"; öteki iki kadranın tabanıyla aynı
             //    mantık ([[feedback_yokluk_sifir_degil]]).
             (YukMetin.t("loadout.dial.fire"),
-             (atesYigini ?? 0) > 0 ? TrueScale.exactAmount(atesYigini ?? 0) : nil,
+             (atesYigini ?? 0) > 0 ? TrueScale.exactAmount(atesYigini ?? 0, dil: AppLocale.paraDili) : nil,
              (atesYigini ?? 0) <= 0),
         ]
     }
