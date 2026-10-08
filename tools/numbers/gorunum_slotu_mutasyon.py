@@ -80,7 +80,7 @@ MUTASYONLAR: list[tuple[str, list[Duzenleme], str, str]] = [
     (
         "MG1",
         uc_yerde("dojo.worn.channel", "EN",
-                 "EARNED IN LFA · OR BY STANDING IN THE TOP 25", "A NEW LOOK FOR YOUR ROOM"),
+                 "FROM THE LFA BOARD'S ITEM RANKS · OR CARAVAN · OFFICIAL FOR GOLD", "A NEW LOOK FOR YOUR ROOM"),  # tur 14b: Server KUSANMA_KANALI
         "KANAL",
         "kanal satırından kazanım kanalının ADI silinir (üç yerde) — içerik kanalsız kalır",
     ),
@@ -95,7 +95,7 @@ MUTASYONLAR: list[tuple[str, list[Duzenleme], str, str]] = [
     (
         "MG3",
         [(SERIT,
-          '                .foregroundStyle(.colorTextMutedDark2)\n\n            // SLOTUN YASASI',
+          '                .foregroundStyle(Color.rdlSolukIkincil)\n\n            // SLOTUN YASASI',  # tur 14b: çapa RDL jetonuna göçmüştü
           '                .foregroundStyle(Color.brandGold)\n\n            // SLOTUN YASASI')],
         "KANIT DİLİ",
         "brandGold kanıt DIŞI bir bildirime taşınır — kazanılan ile satın alınan aynı dili konuşur",

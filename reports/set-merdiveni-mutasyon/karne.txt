@@ -1,5 +1,5 @@
-YEDEK: reports/set-merdiveni-mutasyon   SAHNE: $TMPDIR/set-merdiveni-sahne-8851stck
-CANLI SHA-256 (önce): serit=474b1f15a177f94f oda=51582216a22baa96 muhur=62b5bb5a60b20375 slot=d77268fcde11f28d en=6950c9168b6ae0a5 tr=b067abd1cce0c064 paket_en=f547827583cc98d2 paket_tr=eda4f60d337f1132
+YEDEK: reports/set-merdiveni-mutasyon   SAHNE: $TMPDIR/set-merdiveni-sahne-wk52oqi8
+CANLI SHA-256 (önce): serit=474b1f15a177f94f oda=51582216a22baa96 muhur=62b5bb5a60b20375 slot=d77268fcde11f28d en=12acb7d25197e9a4 tr=5f736f270032ef61 paket_en=f547827583cc98d2 paket_tr=eda4f60d337f1132 slot_en=07d2ae3734d01e1a slot_tr=9db3476018cb2be4
 M0 (temiz, CANLI ağaç)  → çıkış 0  [✅ yeşil]
 M0 (temiz, SAHNE kopyası) → çıkış 0  [✅ yeşil]
 M1 Y2 · brandGold YALNIZ 5/5: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
@@ -29,7 +29,7 @@ K1 KONTROL · boşluk değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0
 K2 KONTROL · yorumdaki yasak sözcük kod sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
 K3 KONTROL · `state` alt-dizesi `stat` sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
 K4 KONTROL · oda aralık değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
-CANLI SHA-256 (sonra): serit=474b1f15a177f94f oda=51582216a22baa96 muhur=62b5bb5a60b20375 slot=d77268fcde11f28d en=6950c9168b6ae0a5 tr=b067abd1cce0c064 paket_en=f547827583cc98d2 paket_tr=eda4f60d337f1132
+CANLI SHA-256 (sonra): serit=474b1f15a177f94f oda=51582216a22baa96 muhur=62b5bb5a60b20375 slot=d77268fcde11f28d en=12acb7d25197e9a4 tr=5f736f270032ef61 paket_en=f547827583cc98d2 paket_tr=eda4f60d337f1132 slot_en=07d2ae3734d01e1a slot_tr=9db3476018cb2be4
 SON (canlı ağaç)        → çıkış 0  [✅ yeşil]
 
 ✅ MUTASYON SINAVI TAM: 23 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.

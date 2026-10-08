@@ -46,6 +46,9 @@ GORELI = {
     "tr": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
     "paket_en": "ContentPacks/set-merdiveni-strings.en.strings",
     "paket_tr": "ContentPacks/set-merdiveni-strings.tr.strings",
+    # tur 14b · Y16 kuşanma kanalının görünüm slotu paketi
+    "slot_en": "ContentPacks/gorunum-slotu/GorunumSlotu.en.strings",
+    "slot_tr": "ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings",
 }
 SWIFT_PARSE = ("serit", "oda")
 

@@ -1,0 +1,48 @@
+GÖRÜNÜM SLOTU — MUTASYON KARNESİ · 2026-10-08 (ikinci tur)
+nöbet: tools/numbers/gorunum_slotu_guard.py
+==============================================================================
+M0   gölge ağaç · rc=0 · YEŞİL
+     ✅ GÖRÜNÜM SLOTU — 8 yasa yeşil · anahtar EN 17/TR 17 · `identityAmbienceLine` okuyan 127 dosya · slot dışı yazma 0 · brandGold 2 isabet, hepsi kanıt bildiriminde · ayna 34 eşleşme
+MG1  🔴 KIRMIZI (beklenen) · yasa=KANAL · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: kanal satırından kazanım kanalının ADI silinir (üç yerde) — içerik kanalsız kalır
+     🔴 KANAL · `dojo.worn.channel` bir kazanım kanalı ADI taşımıyor: 'A NEW LOOK FOR YOUR ROOM' (beklenen sözlük: LFA, TOP 25, RANK, STANDING, CHAIN)
+MG2  🔴 KIRMIZI (beklenen) · yasa=AYRI SLOT · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: ekipman yolu yürürlüğü YİNE doğrudan yazar — görünüm gücün yan ürünü olur
+     🔴 AYRI SLOT · yürürlükteki hattı slot DIŞINDA yazan dosya(lar): CryptoHighway/ViewModel/LFAViewModel.swift ×1
+MG3  🔴 KIRMIZI (beklenen) · yasa=KANIT DİLİ · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: brandGold kanıt DIŞI bir bildirime taşınır — kazanılan ile satın alınan aynı dili konuşur
+     🔴 KANIT DİLİ · `brandGold` kanıt DIŞI bir bildirimde: `baslik` (satır 174). İzinli: halkaRengi, rutbeAltini, rutbeCipi
+MG4  🔴 KIRMIZI (beklenen) · yasa=ACELE · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: metne sahte aciliyet dili girer (üç yerde)
+     🔴 ACELE · EN/dojo.worn.law sahte aciliyet dili: 'last chance'
+MG5  🔴 KIRMIZI (beklenen) · yasa=HAREKET · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: hareket RDL kapısını atlar — Reduce Motion sözü tutulmaz
+     🔴 HAREKET · şeritte çıplak `withAnimation(` ×1 — Reduce Motion kapısı atlanıyor (`RDLMotion.akici` / `RDLMotion.honest` şart)
+MG6  🔴 KIRMIZI (beklenen) · yasa=EŞİK · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: eşik metne gömülür (üç yerde) — kod ile metin bir gün ayrışır
+     🔴 EŞİK · EN/dojo.worn.locked içinde %3$d YOK — eşik metne gömülmüş: '%1$d/%2$d RELICS · OPENS AT 3'
+MG7  🔴 KIRMIZI (beklenen) · yasa=AÇILIŞ KÖKEN SORMAZ · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: köken kıyası açılış guard'ının ÖNÜNE geçer — Gold'la parça almış oyuncu hâlsiz kalır
+     🔴 AÇILIŞ KÖKEN SORMAZ · `durum(...)` içinde köken kıyası açılış guard'ından ÖNCE — parçasını Gold'la almış oyuncu bir gecede hâlsiz kalır (sessiz kayıp)
+MG8  🔴 KIRMIZI (beklenen) · yasa=PARA KAPISI · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: slotun diline satış girer (üç yerde) — kazanılan şey fiyatlanır
+     🔴 PARA KAPISI · TR/dojo.worn.release satış dili taşıyor: 'gold'
+MG9  🔴 KIRMIZI (beklenen) · yasa=AYNA · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: tablo kanonikten ayrışır (yalnız Localizable) — kopya kodu taklit eder, ayna yakalar
+     🔴 AYNA · EN/dojo.worn.chip.proof DEĞERİ kanonikten ayrıştı: tablo 'EARNED!' ≠ kanonik 'EARNED'
+MG10 🔴 KIRMIZI (beklenen) · yasa=AYNA · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: belgedeki [K] dünya adı ekrandakinden ayrışır — belge yalan söyler
+     🔴 AYNA · json haller[].dunya_EN ['THE FORGE', 'THE STILL DŌJŌ', 'THE TEMPEST'] ≠ şerit dunyaAdi ['THE FORGE', 'THE STILL DŌJŌ', 'THE STORM'] — [K] dünya adı belge ile ekran arasında ayrıştı
+MG11 🔴 KIRMIZI (beklenen) · yasa=AYNA · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: belgedeki açılış eşiği koddan ayrışır — eşik belgeye gömüldü
+     🔴 AYNA · json esikler.acik=4 ≠ kod `acikEsik = 3` — eşik belgeye gömülmüş, koddan ayrıştı
+MG12 🔴 KIRMIZI (beklenen) · yasa=KANAL · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: belgede usta rütbesi kanalsız kalır — kanalsız içerik ölü içeriktir (paket yarısı)
+     🔴 KANAL · json kalem `usta` kanalsız ya da küme dışı: '' (izinli: lfa-dusus, siralama-dilimi, yaldiz) — kanalsız içerik ölü içeriktir
+MG13 🔴 KIRMIZI (beklenen) · yasa=KANIT DİLİ · rc=1 · hedef 1 · yabancı gürültü 0
+     kırdığı kural: belgede .acik rütbesi brandGold alır — kazanılan ile satın alınan aynı dili konuşur (paket yarısı)
+     🔴 KANIT DİLİ · json rütbe `acik` token='brandGold': brandGold YALNIZ kanitli/usta (kazanılan ≠ satın alınan — belge yarısı)
+K1   🟢 YEŞİL (beklenen) · yerleşim sayısı değişimi (kart genişliği) — hiçbir yasanın konusu değil, YEŞİL kalmalı
+K2   🟢 YEŞİL (beklenen) · üç yerde TUTARLI metin değişimi — AYNA bir kıyastır, dondurma değil; YEŞİL kalmalı
+==============================================================================
+SONUÇ · mutasyon 13 · kontrol 2 · başarısız 0
