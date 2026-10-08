@@ -71,7 +71,8 @@ struct CoinDetailView: View {
                                 TradingChart(
                                     candles: marketVM.candles,
                                     symbol: wsSymbol,
-                                    interval: selectedInterval
+                                    interval: selectedInterval,
+                                    dil: AppLocale.paraDili
                                 )
                                 .frame(height: normalizeHeight(260))
                                 // Apple 3.1.5(a) — bu yüzey Yüzey-14 ile

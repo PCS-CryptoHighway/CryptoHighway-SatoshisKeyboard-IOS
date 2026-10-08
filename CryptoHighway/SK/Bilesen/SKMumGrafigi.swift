@@ -14,6 +14,12 @@
 //  prototipin `ChartLine`ı. Eksen yazısı yok; son fiyat sağda tek etiket.
 //  Boş veri → hiçbir şey çizilmez (dürüst boşluk, sahte mum yok).
 //
+//  ═══ SON FİYAT ETİKETİ (K6 · I-K6-3) ════════════════════════════════════════
+//  Eksenle aynı rol (K6-a): `$` yok, ayraç UYGULAMANIN dilinden (`SKSayi.
+//  fiyatSayisi`, hane `fiyatBasamagi`): EN `83,600.00` · TR `83.600,00`.
+//  Sağ pay sabit 54 pt değil, etiketin ÖLÇÜLEN genişliği + 8 pt: 9 karakterlik
+//  `83.600,00` (≈ 57 pt) ya da `0,00001234` 54 pt'ye sığmıyordu → kırpılırdı.
+//
 
 import SwiftUI
 
@@ -32,17 +38,21 @@ struct SKMumGrafigi: View {
     var enFazla: Int = 120
 
     var body: some View {
-        Canvas(rendersAsynchronously: false) { ctx, boyut in
+        let dil = AppLocale.paraDili
+        return Canvas(rendersAsynchronously: false) { ctx, boyut in
             let m = Array(mumlar.suffix(enFazla))
-            guard !m.isEmpty, boyut.width > 8, boyut.height > 8 else { return }
+            guard let son = m.last, boyut.width > 8, boyut.height > 8 else { return }
             var en = m.map(\.low).min() ?? 0
             var ust = m.map(\.high).max() ?? 1
             for c in cizgiler { en = min(en, c.fiyat); ust = max(ust, c.fiyat) }
             let aralik = max(ust - en, max(abs(ust), 1e-9) * 1e-6)
             let ustPay: CGFloat = 6, altPay: CGFloat = 6
             let h = boyut.height - ustPay - altPay
-            // Sağda son fiyat etiketi için yer.
-            let sagPay: CGFloat = 54
+            // Sağda son fiyat etiketi için yer: etiketin kendi genişliği + 8 pt.
+            let sonRenk: Color = son.close >= son.open ? .rdlVeri : .rdlZarar
+            let sonEtiket = ctx.resolve(Text(verbatim: SKSayi.fiyatSayisi(son.close, dil: dil))
+                .font(.caption2.monospacedDigit().weight(.bold)).foregroundColor(sonRenk))
+            let sagPay = ceil(sonEtiket.measure(in: boyut).width) + 8
             let w = boyut.width - sagPay
             func y(_ v: Double) -> CGFloat { ustPay + h - CGFloat((v - en) / aralik) * h }
             let adim = w / CGFloat(max(m.count, 1))
@@ -72,12 +82,7 @@ struct SKMumGrafigi: View {
                 ctx.draw(etiket, at: CGPoint(x: 4, y: y(c.fiyat) - 7), anchor: .leading)
             }
 
-            if let son = m.last {
-                let renk: Color = son.close >= son.open ? .rdlVeri : .rdlZarar
-                let etiket = Text(verbatim: SKPiyasaBicim.fiyat(son.close))
-                    .font(.caption2.monospacedDigit().weight(.bold)).foregroundColor(renk)
-                ctx.draw(etiket, at: CGPoint(x: w + 4, y: y(son.close)), anchor: .leading)
-            }
+            ctx.draw(sonEtiket, at: CGPoint(x: w + 4, y: y(son.close)), anchor: .leading)
         }
         .accessibilityHidden(true)
     }
