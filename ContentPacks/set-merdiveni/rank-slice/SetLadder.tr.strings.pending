@@ -9,10 +9,10 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* DEĞİŞTİ */
-"identity.ladder.channel" = "Parçalar tahtadan gelir. Günü LFA tahtasının eşya veren sıralarında kapat; havuzdan bir parça sana verilir. Haftalık ve aylık kapanışlar da verir.";
+"identity.ladder.channel" = "Parçalar tablodan gelir. Günü LFA tablosunun eşya veren sıralarında kapat; havuzdan bir parça sana verilir. Haftalık ve aylık kapanışlar da verir.";
 
 /* DEĞİŞTİ */
-"identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir basamak satılmaz — parçalar tahtadan gelir.";
+"identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir basamak satılmaz — parçalar tablodan gelir.";
 
 /* DEĞİŞTİ */
 "identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz — beşi de kazanıldı, hiçbiri ödenmedi.";
@@ -24,4 +24,4 @@
 "identity.ladder.channel.pace" = "Tuttuğun her kapanış tüm havuzdan bir parçadır; bu hat onun beşi. Tutmadığın gün sana hiçbir şey vermez.";
 
 /* YENİ */
-"identity.ladder.lore" = "Tahta kimin gürültülü olduğunu hatırlamaz. Kapanırken kimin orada olduğunu hatırlar. Parça iyi bir koşunun ödülü değildir; bir yer tuttuğun günün makbuzudur. Beş makbuz — ve hat bir koleksiyon olmaktan çıkıp bir ad olmaya başlar.";
+"identity.ladder.lore" = "Tablo kimin gürültülü olduğunu hatırlamaz. Kapanırken kimin orada olduğunu hatırlar. Parça iyi bir koşunun ödülü değildir; bir yer tuttuğun günün makbuzudur. Beş makbuz — ve hat bir koleksiyon olmaktan çıkıp bir ad olmaya başlar.";

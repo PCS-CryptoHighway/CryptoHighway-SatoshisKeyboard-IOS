@@ -300,7 +300,7 @@
         "TAHTA"
       ],
       "kilit_EN": "A second target opens two ways: come back {seriGun} days in a row, or close one monthly board with your name on it. Either one is enough.",
-      "kilit_TR": "İkinci hedef iki yoldan açılır: {seriGun} gün üst üste dön, ya da bir aylık tahtayı adınla kapat. Biri yeter.",
+      "kilit_TR": "İkinci hedef iki yoldan açılır: {seriGun} gün üst üste dön, ya da bir aylık tabloyu adınla kapat. Biri yeter.",
       "kanal": "gunun-ilk-zinciri",
       "edinim": "kazanilan",
       "token": "brandGold",
@@ -317,7 +317,7 @@
         "TAHTA"
       ],
       "kilit_EN": "A third target opens when you hold both: {seriGun} days in a row AND a monthly board closed with your name on it.",
-      "kilit_TR": "Üçüncü hedef ikisini birden tuttuğunda açılır: {seriGun} gün üst üste VE adınla kapanmış bir aylık tahta.",
+      "kilit_TR": "Üçüncü hedef ikisini birden tuttuğunda açılır: {seriGun} gün üst üste VE adınla kapanmış bir aylık tablo.",
       "kanal": "tahta-muhru",
       "edinim": "kazanilan",
       "token": "brandGold",
@@ -704,7 +704,7 @@
       "id": "bos-durum",
       "anahtar": "hunt.empty.body",
       "EN": "NOTHING DECLARED. Anything you cannot reach yet can go here: a locked relic, a listing you cannot afford, a keyboard you cannot equip. Put one in and the distance starts showing above the board.",
-      "TR": "HENÜZ HEDEF YOK. Şu an ulaşamadığın her şey buraya girebilir: kilitli bir relic, gücünün yetmediği bir ilan, kuşanamadığın bir klavye. Birini koy, mesafe tahtanın üstünde görünmeye başlasın.",
+      "TR": "HENÜZ HEDEF YOK. Şu an ulaşamadığın her şey buraya girebilir: kilitli bir relic, gücünün yetmediği bir ilan, kuşanamadığın bir klavye. Birini koy, mesafe panonun üstünde görünmeye başlasın.",
       "kanal": "omegatsu-zinciri",
       "edinim": "kazanilan",
       "token": "brandGold",

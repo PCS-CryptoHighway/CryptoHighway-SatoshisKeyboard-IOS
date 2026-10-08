@@ -366,7 +366,7 @@
       "kimlik": "kulvar-tanimi",
       "anahtar": "boards.info",
       "EN": "Being last on one board is not a verdict. It is one measurement. Change the measure and the same session tells a different truth — both are true.",
-      "TR": "Bir tahtada sonuncu olmak bir hüküm değildir. Bir ölçümdür. Ölçüyü değiştir, aynı seans başka bir doğruyu söyler — ikisi de doğrudur.",
+      "TR": "Bir tabloda sonuncu olmak bir hüküm değildir. Bir ölçümdür. Ölçüyü değiştir, aynı seans başka bir doğruyu söyler — ikisi de doğrudur.",
       "kanal": "SIRALAMA",
       "token": "brandCyan",
       "yuzey": "Leaderboard › info"
@@ -375,7 +375,7 @@
       "kimlik": "bos-tahta",
       "anahtar": "boards.empty",
       "EN": "THIS BOARD IS NOT FULL YET. Your rank is never padded, no one fake can stand above you, and nothing that is not a player can take a reward. An empty row is a shelf waiting, not an error.",
-      "TR": "BU TAHTA HENÜZ DOLU DEĞİL. Sıran şişirilmez, üstünde sahte biri duramaz, oyuncu olmayan hiçbir şey ödül alamaz. Boş bir satır bir hata değil, bekleyen bir raftır.",
+      "TR": "BU TABLO HENÜZ DOLU DEĞİL. Sıran şişirilmez, üstünde sahte biri duramaz, oyuncu olmayan hiçbir şey ödül alamaz. Boş bir satır bir hata değil, bekleyen bir raftır.",
       "kanal": "SIRALAMA",
       "token": "brandCyan",
       "yuzey": "Leaderboard › (empty)"
@@ -384,7 +384,7 @@
       "kimlik": "karanlik-kulvar-cumlesi",
       "anahtar": "boards.dark",
       "EN": "One board is still dark. We are not counting it, we are not selling early access to it, and we are not pretending it is full.",
-      "TR": "Bir tahta hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ne de doluymuş gibi gösteriyoruz.",
+      "TR": "Bir tablo hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ne de doluymuş gibi gösteriyoruz.",
       "kanal": "SIRALAMA",
       "token": "brandCyan",
       "yuzey": "Leaderboard › (module picker) › info"
@@ -393,7 +393,7 @@
       "kimlik": "odulsuz-tahta-cumlesi",
       "anahtar": "boards.noreward.info",
       "EN": "Some boards pay nothing. That is not an oversight: the streak board measures whether you came back, and paying you for that would change why you came back.",
-      "TR": "Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: Streak tablosu geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.",
+      "TR": "Bazı tablolar hiçbir şey ödemez. Bu bir eksiklik değil: Streak tablosu geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.",
       "kanal": "STREAK",
       "token": "brandCyan",
       "yuzey": "Leaderboard › streak › info"
@@ -405,7 +405,7 @@
       "anahtar": "boards.me.notyet",
       "gerektirir": null,
       "EN": "You are not on this board yet. %@",
-      "TR": "Bu tahtada henüz yoksun. %@",
+      "TR": "Bu tabloda henüz yoksun. %@",
       "token": "brandCyan",
       "devralinan": false
     },
@@ -477,7 +477,7 @@
       "anahtar": "boards.reward.none",
       "gerektirir": null,
       "EN": "No reward on this board. The rank here is a mirror, not a prize.",
-      "TR": "Bu tahtada ödül yok. Buradaki sıra bir ödül değil, bir ayna.",
+      "TR": "Bu tabloda ödül yok. Buradaki sıra bir ödül değil, bir ayna.",
       "token": "brandCyan",
       "devralinan": false
     },
@@ -486,7 +486,7 @@
       "anahtar": "boards.dark.line",
       "gerektirir": null,
       "EN": "This board is not open yet. It is not counted, and it is not sold.",
-      "TR": "Bu tahta henüz açık değil. Ne sayılıyor, ne satılıyor.",
+      "TR": "Bu tablo henüz açık değil. Ne sayılıyor, ne satılıyor.",
       "token": "brandCyan",
       "devralinan": false
     }
