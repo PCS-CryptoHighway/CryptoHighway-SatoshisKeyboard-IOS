@@ -17,6 +17,16 @@ struct TrSayiEkiProbe {
         }
     }
 
+    /// Çoğul (stringsdict) yolu: biçimlenmiş metin + canlı şablon → düzeltilmiş metin.
+    static func bakCogul(_ metin: String, sablon: String, _ args: [CVarArg], _ beklenen: String) {
+        iddia += 1
+        let olan = TurkceSayiEki.ciktiyiDuzelt(metin, sablon: sablon, args, dil: "tr")
+        if olan != beklenen {
+            dusen += 1
+            print("✕ çoğul \(sablon) \(args) → \(olan) (beklenen \(beklenen))")
+        }
+    }
+
     static func main() {
         // Belirtme (-(y)I) — daily.claimDay "GÜN %d'İ AL" (büyük harf korunur)
         bak("GÜN %d'İ AL", [1], "GÜN 1'İ AL")
@@ -111,6 +121,105 @@ struct TrSayiEkiProbe {
         bak("%d'inki", [2], "2'ninki")
         bak("%d'inki", [6], "6'nınki")
         bak("%d'inki", [3], "3'ünki")
+        // Canlı şablonlar (Blok 122): tr.lproj'daki sayı+ekli HER şablon BİREBİR
+        // (nöbet S6). daily.claimDay Daily Return döngüsünün 28 gününün hepsi.
+        // daily.claimDay
+        bak("GÜN %d'İ AL", [11], "GÜN 11'İ AL")
+        bak("GÜN %d'İ AL", [12], "GÜN 12'Yİ AL")
+        bak("GÜN %d'İ AL", [13], "GÜN 13'Ü AL")
+        bak("GÜN %d'İ AL", [14], "GÜN 14'Ü AL")
+        bak("GÜN %d'İ AL", [15], "GÜN 15'İ AL")
+        bak("GÜN %d'İ AL", [16], "GÜN 16'YI AL")
+        bak("GÜN %d'İ AL", [17], "GÜN 17'Yİ AL")
+        bak("GÜN %d'İ AL", [18], "GÜN 18'İ AL")
+        bak("GÜN %d'İ AL", [19], "GÜN 19'U AL")
+        bak("GÜN %d'İ AL", [21], "GÜN 21'İ AL")
+        bak("GÜN %d'İ AL", [22], "GÜN 22'Yİ AL")
+        bak("GÜN %d'İ AL", [23], "GÜN 23'Ü AL")
+        bak("GÜN %d'İ AL", [24], "GÜN 24'Ü AL")
+        bak("GÜN %d'İ AL", [25], "GÜN 25'İ AL")
+        bak("GÜN %d'İ AL", [26], "GÜN 26'YI AL")
+        bak("GÜN %d'İ AL", [27], "GÜN 27'Yİ AL")
+        bak("GÜN %d'İ AL", [28], "GÜN 28'İ AL")
+        // footing.a11y.locked
+        bak("Kilitli. %1$@. %3$d parçanın %2$d'i.", ["Kale", 2, 9], "Kilitli. Kale. 9 parçanın 2'si.")
+        bak("Kilitli. %1$@. %3$d parçanın %2$d'i.", ["Kale", 3, 9], "Kilitli. Kale. 9 parçanın 3'ü.")
+        bak("Kilitli. %1$@. %3$d parçanın %2$d'i.", ["Kale", 6, 9], "Kilitli. Kale. 9 parçanın 6'sı.")
+        // footing.locked.II
+        bak("II. dizilim haftalık tabloda ilk %d'e girince açılır.", [2], "II. dizilim haftalık tabloda ilk 2'ye girince açılır.")
+        bak("II. dizilim haftalık tabloda ilk %d'e girince açılır.", [3], "II. dizilim haftalık tabloda ilk 3'e girince açılır.")
+        bak("II. dizilim haftalık tabloda ilk %d'e girince açılır.", [6], "II. dizilim haftalık tabloda ilk 6'ya girince açılır.")
+        bak("II. dizilim haftalık tabloda ilk %d'e girince açılır.", [10], "II. dizilim haftalık tabloda ilk 10'a girince açılır.")
+        // footing.result.partial
+        bak("%2$d parçanın %1$d'i kuruldu. %3$d yuva boş kaldı.", [2, 9, 1], "9 parçanın 2'si kuruldu. 1 yuva boş kaldı.")
+        bak("%2$d parçanın %1$d'i kuruldu. %3$d yuva boş kaldı.", [3, 9, 1], "9 parçanın 3'ü kuruldu. 1 yuva boş kaldı.")
+        bak("%2$d parçanın %1$d'i kuruldu. %3$d yuva boş kaldı.", [6, 9, 1], "9 parçanın 6'sı kuruldu. 1 yuva boş kaldı.")
+        bak("%2$d parçanın %1$d'i kuruldu. %3$d yuva boş kaldı.", [0, 9, 1], "9 parçanın 0'ı kuruldu. 1 yuva boş kaldı.")
+        // hunt.compass.board
+        bak("Günlük tablo ilk %d'ye eşya öder. Sıran: %d.", [3, 4], "Günlük tablo ilk 3'e eşya öder. Sıran: 4.")
+        bak("Günlük tablo ilk %d'ye eşya öder. Sıran: %d.", [6, 4], "Günlük tablo ilk 6'ya eşya öder. Sıran: 4.")
+        bak("Günlük tablo ilk %d'ye eşya öder. Sıran: %d.", [10, 4], "Günlük tablo ilk 10'a eşya öder. Sıran: 4.")
+        // daily.nudge.momentum
+        bak("Highway Pass'te Tier %1$d'desin · Tier %3$d'ye %2$d HXP.", [1, 50, 2], "Highway Pass'te Tier 1'desin · Tier 2'ye 50 HXP.")
+        bak("Highway Pass'te Tier %1$d'desin · Tier %3$d'ye %2$d HXP.", [3, 50, 4], "Highway Pass'te Tier 3'tesin · Tier 4'e 50 HXP.")
+        bak("Highway Pass'te Tier %1$d'desin · Tier %3$d'ye %2$d HXP.", [6, 50, 7], "Highway Pass'te Tier 6'dasın · Tier 7'ye 50 HXP.")
+        bak("Highway Pass'te Tier %1$d'desin · Tier %3$d'ye %2$d HXP.", [5, 50, 6], "Highway Pass'te Tier 5'tesin · Tier 6'ya 50 HXP.")
+        // daily.nudge.top
+        bak("Tier %d'desin — Highway Pass'in zirvesi.", [1], "Tier 1'desin — Highway Pass'in zirvesi.")
+        bak("Tier %d'desin — Highway Pass'in zirvesi.", [3], "Tier 3'tesin — Highway Pass'in zirvesi.")
+        bak("Tier %d'desin — Highway Pass'in zirvesi.", [6], "Tier 6'dasın — Highway Pass'in zirvesi.")
+        bak("Tier %d'desin — Highway Pass'in zirvesi.", [40], "Tier 40'tasın — Highway Pass'in zirvesi.")
+        // daily.return.trackKept
+        bak("Streak sıfırlandı. Parkur sıfırlanmadı — Gün %d/%d'den devam ediyorsun.", [5, 7], "Streak sıfırlandı. Parkur sıfırlanmadı — Gün 5/7'den devam ediyorsun.")
+        bak("Streak sıfırlandı. Parkur sıfırlanmadı — Gün %d/%d'den devam ediyorsun.", [5, 4], "Streak sıfırlandı. Parkur sıfırlanmadı — Gün 5/4'ten devam ediyorsun.")
+        bak("Streak sıfırlandı. Parkur sıfırlanmadı — Gün %d/%d'den devam ediyorsun.", [5, 6], "Streak sıfırlandı. Parkur sıfırlanmadı — Gün 5/6'dan devam ediyorsun.")
+        bak("Streak sıfırlandı. Parkur sıfırlanmadı — Gün %d/%d'den devam ediyorsun.", [5, 30], "Streak sıfırlandı. Parkur sıfırlanmadı — Gün 5/30'dan devam ediyorsun.")
+        // dojo.worn.locked
+        bak("%1$d/%2$d RELIC · %3$d'TE AÇILIR", [1, 5, 6], "1/5 RELIC · 6'DA AÇILIR")
+        bak("%1$d/%2$d RELIC · %3$d'TE AÇILIR", [1, 5, 10], "1/5 RELIC · 10'DA AÇILIR")
+        // equip.toSlot
+        bak("Slot %d'e Kuşan", [3], "Slot 3'e Kuşan")
+        bak("Slot %d'e Kuşan", [6], "Slot 6'ya Kuşan")
+        // fight.bout.answered
+        bak("%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.", [2, 9], "9 vuruşun 2'sine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.")
+        bak("%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.", [3, 9], "9 vuruşun 3'üne karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.")
+        bak("%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.", [6, 9], "9 vuruşun 6'sına karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.")
+        bak("%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.", [9, 9], "9 vuruşun 9'una karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.")
+        bak("%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.", [0, 9], "9 vuruşun 0'ına karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.")
+        // highway.earn.usedA11y
+        bak("%1$@: bugün %3$d hakkın %2$d'i", ["Quest", 3, 9], "Quest: bugün 9 hakkın 3'ü")
+        bak("%1$@: bugün %3$d hakkın %2$d'i", ["Quest", 6, 9], "Quest: bugün 9 hakkın 6'sı")
+        // rift.nextKey
+        bak("SONRAKİ ANAHTAR %d'DE", [1], "SONRAKİ ANAHTAR 1'DE")
+        bak("SONRAKİ ANAHTAR %d'DE", [3], "SONRAKİ ANAHTAR 3'TE")
+        bak("SONRAKİ ANAHTAR %d'DE", [6], "SONRAKİ ANAHTAR 6'DA")
+        bak("SONRAKİ ANAHTAR %d'DE", [40], "SONRAKİ ANAHTAR 40'TA")
+        // sk.ajan.likMesafesi
+        bak("%@ kaldıraçla likidasyon girişten yaklaşık %%%@ uzakta; %%1'lik hareket marjın %%%@'si.", ["10x", "9,5", "10"], "10x kaldıraçla likidasyon girişten yaklaşık %9,5 uzakta; %1'lik hareket marjın %10'u.")
+        bak("%@ kaldıraçla likidasyon girişten yaklaşık %%%@ uzakta; %%1'lik hareket marjın %%%@'si.", ["10x", "9,5", "20"], "10x kaldıraçla likidasyon girişten yaklaşık %9,5 uzakta; %1'lik hareket marjın %20'si.")
+        bak("%@ kaldıraçla likidasyon girişten yaklaşık %%%@ uzakta; %%1'lik hareket marjın %%%@'si.", ["10x", "9,5", "2,50"], "10x kaldıraçla likidasyon girişten yaklaşık %9,5 uzakta; %1'lik hareket marjın %2,50'si.")
+        bak("%@ kaldıraçla likidasyon girişten yaklaşık %%%@ uzakta; %%1'lik hareket marjın %%%@'si.", ["10x", "9,5", "6"], "10x kaldıraçla likidasyon girişten yaklaşık %9,5 uzakta; %1'lik hareket marjın %6'sı.")
+        // streak.dayBoundary.voice
+        bak("Streak günü senin saatinle %@'te kapanır", ["03:00"], "Streak günü senin saatinle 03:00'te kapanır")
+        bak("Streak günü senin saatinle %@'te kapanır", ["06:00"], "Streak günü senin saatinle 06:00'da kapanır")
+        bak("Streak günü senin saatinle %@'te kapanır", ["21:00"], "Streak günü senin saatinle 21:00'de kapanır")
+        // subs.tenure.dayOne
+        bak("%@ yerini %@'den beri tutuyor — ilk gün.", ["Pro", "Ocak 2025"], "Pro yerini Ocak 2025'ten beri tutuyor — ilk gün.")
+        bak("%@ yerini %@'den beri tutuyor — ilk gün.", ["Pro", "Mayıs 2026"], "Pro yerini Mayıs 2026'dan beri tutuyor — ilk gün.")
+        bak("%@ yerini %@'den beri tutuyor — ilk gün.", ["Pro", "Ekim"], "Pro yerini Ekim'den beri tutuyor — ilk gün.")
+        bak("%@ yerini %@'den beri tutuyor — ilk gün.", ["Pro", "Mart"], "Pro yerini Mart'tan beri tutuyor — ilk gün.")
+        // tally.a11y.ceiling
+        bak("hat %1$d'de biter, sayım bitmez", [1], "hat 1'de biter, sayım bitmez")
+        bak("hat %1$d'de biter, sayım bitmez", [3], "hat 3'te biter, sayım bitmez")
+        bak("hat %1$d'de biter, sayım bitmez", [6], "hat 6'da biter, sayım bitmez")
+        // tally.a11y.knot.locked
+        bak("%1$@, kilitli, %2$d'de", ["Düğüm", 1], "Düğüm, kilitli, 1'de")
+        bak("%1$@, kilitli, %2$d'de", ["Düğüm", 3], "Düğüm, kilitli, 3'te")
+        bak("%1$@, kilitli, %2$d'de", ["Düğüm", 6], "Düğüm, kilitli, 6'da")
+        // tally.ceiling
+        bak("HAT %1$d'DE BİTER. SAYIM BİTMEZ.", [1], "HAT 1'DE BİTER. SAYIM BİTMEZ.")
+        bak("HAT %1$d'DE BİTER. SAYIM BİTMEZ.", [3], "HAT 3'TE BİTER. SAYIM BİTMEZ.")
+        bak("HAT %1$d'DE BİTER. SAYIM BİTMEZ.", [6], "HAT 6'DA BİTER. SAYIM BİTMEZ.")
         // İşaret ve sözcük
         bak("GÜN %d'İ AL", [-3], "GÜN -3'Ü AL")
         bak("%@'den beri", ["Ekim"], "Ekim'den beri")
@@ -119,15 +228,13 @@ struct TrSayiEkiProbe {
         bak("CLAIM DAY %d", [3], "CLAIM DAY 3", dil: "en")
         bak("%@'s day %d'e", ["Bob", 2], "Bob's day 2'e", dil: "en")
         bak("%d'xyz", [3], "3'xyz")
-        // Çoğul yolu: stringsdict biçimi bozulmasın diye ek, biçimlenmiş metinde düzeltilir
-        iddia += 1
-        let cikti = TurkceSayiEki.ciktiyiDuzelt("Pro yerini 12 gün tutuyor — Mayıs 2026'den beri.",
-                                                sablon: "%1$@ yerini %2$#@days@ tutuyor — %3$@'den beri.",
-                                                ["Pro", 12, "Mayıs 2026"], dil: "tr")
-        if cikti != "Pro yerini 12 gün tutuyor — Mayıs 2026'dan beri." {
-            dusen += 1
-            print("✕ çoğul yolu → \(cikti)")
-        }
+        // Çoğul yolu (subs.tenure): stringsdict biçimi bozulmasın diye ek, biçimlenmiş metinde düzeltilir
+        bakCogul("Pro yerini 12 gün tutuyor — Mayıs 2026'den beri.", sablon: "%1$@ yerini %2$#@days@ tutuyor — %3$@'den beri.",
+                 ["Pro", 12, "Mayıs 2026"], "Pro yerini 12 gün tutuyor — Mayıs 2026'dan beri.")
+        bakCogul("Pro yerini 1 gün tutuyor — Ocak 2025'den beri.", sablon: "%1$@ yerini %2$#@days@ tutuyor — %3$@'den beri.",
+                 ["Pro", 1, "Ocak 2025"], "Pro yerini 1 gün tutuyor — Ocak 2025'ten beri.")
+        bakCogul("Pro yerini 40 gün tutuyor — Ekim'den beri.", sablon: "%1$@ yerini %2$#@days@ tutuyor — %3$@'den beri.",
+                 ["Pro", 40, "Ekim"], "Pro yerini 40 gün tutuyor — Ekim'den beri.")
         print("IDDIA \(iddia) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }

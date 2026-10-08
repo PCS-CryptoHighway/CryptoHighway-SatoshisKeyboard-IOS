@@ -16,7 +16,7 @@ argümana göre yeniden kurulur.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   S1 TABLO — `TurkceSayiEki.swift` + `tr_sayi_eki_probe.swift` swiftc ile
-     derlenir ve KOŞAR (≥ 80 iddia, 0 düşen; Blok 117 64 → 86): belirtme · yönelme · bulunma ·
+     derlenir ve KOŞAR (≥ 160 iddia, 0 düşen; Blok 117 64 → 86 · Blok 122 → 166): belirtme · yönelme · bulunma ·
      ayrılma · bulunma+sIn · iyelik (kesir yapısı) · iyelik+yönelme · saat ·
      ay+yıl · yüzde · ondalık (virgülden sonrası kendi sayısı) · -ki (uyumsuz) ·
      işaret · EN dokunulmaz · çoğul (stringsdict) yolu.
@@ -155,7 +155,7 @@ def tablo_kos() -> tuple[bool, str]:
             return False, "derlenmedi: " + ((derle.stderr.strip().splitlines() or ["?"])[0])
         kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
     m = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
-    if kos.returncode != 0 or not m or m.group(2) != "0" or int(m.group(1)) < 80:
+    if kos.returncode != 0 or not m or m.group(2) != "0" or int(m.group(1)) < 160:
         dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"tablo düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:4]) or kos.stdout[-200:])
     return True, f"{m.group(1)} iddia"

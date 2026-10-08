@@ -61,7 +61,7 @@ MUTASYONLAR = [
     ("M17 ilgi + ki iyelik sanılır (2'sinki)", "S1", EK,
      'if Array(kalan) == ["n"] || Array(kalan.prefix(2)) == ["n", "k"] { return (.ilgi, kalan) }',
      'if Array(kalan) == ["n"] { return (.ilgi, kalan) }'),
-    ("M18 Blok 117 iddiaları sessizce silinir (86 → 64 < 80)", "S1", PROBE, "BLOK117", ""),
+    ("M18 Blok 117 iddiaları sessizce silinir (166 → 144 < 160)", "S1", PROBE, "BLOK117", ""),
     ("M13 yorumdaki atlama sayılmaz (yeşil kalmalı)", None, RIFT,
      'Text(AppLocale.t("rift.nextKey", k))',
      'Text(AppLocale.t("rift.nextKey", k)) // eski: String(format: AppLocale.t("rift.nextKey"), k)'),
