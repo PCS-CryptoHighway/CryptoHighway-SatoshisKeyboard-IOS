@@ -100,6 +100,10 @@ D4_MUAF = {
     # iddia DEĞİL. Beşli set — chain/flame/forge/vault/relic — ve dördü de
     # olmayan yerleri anıyor; birini ayıklamak seti bozardı.
     # (Swift literali olduğu için bu sözlük katalogda karşılık aramaz.)
+    # 2026-10-08 (sk-k6-y7, Y7): set kataloğa taşındı → aynı TİP muafiyeti
+    # anahtarla; anahtar ya da tip değişirse muaf düşer, nöbet yeniden ölçer.
+    "hero.epithet.wealth": "kimlik epithet'i (CharacterHeroCard beşli seti)",
+    "hero.strand.wealth": "kimlik epithet'inin kısa adı (CharacterHeroCard beşli seti)",
 }
 
 # ── D5 · KİLİT (PK-dil-16 · GEREK-2144/2480/2482) ─────────────────────────

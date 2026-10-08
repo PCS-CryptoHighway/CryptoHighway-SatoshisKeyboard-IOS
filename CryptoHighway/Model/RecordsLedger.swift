@@ -38,22 +38,24 @@ enum RecordsLedger {
     }
 
     // Sıra = pass başına tek-seçim önceliği (en visceral önce).
+    // Başlık High Water listesinin AYNI anahtarı (ParallelLanes tablosu, EN+TR):
+    // kutlama ile liste aynı sözü uygulama dilinde basar (Y7, 2026-10-08).
     private static let metrics: [Metric] = [
         Metric(key: "combo", icon: "scope",
                rungs: [10, 25, 50, 100, 250, 500, 1000, 2500, 5000],
-               title: { AppLocale.t("records.title.combo", $0) }),
+               title: { ParallelLanesMetin.tf("highwater.measure.combo.title", $0) }),
         Metric(key: "chains", icon: "link",
                rungs: [3, 5, 25, 50, 250],
-               title: { AppLocale.t("records.title.chains", $0) }),
+               title: { ParallelLanesMetin.tf("highwater.measure.chains.title", $0) }),
         Metric(key: "aps", icon: "bolt.fill",
                rungs: [5, 10, 15, 20, 25],
-               title: { AppLocale.t("records.title.aps", $0) }),
+               title: { ParallelLanesMetin.tf("highwater.measure.aps.title", $0) }),
         Metric(key: "plays", icon: "circle.hexagongrid.fill",
                rungs: [10, 50, 100, 500, 1000, 5000],
-               title: { AppLocale.t("records.title.plays", $0) }),
+               title: { ParallelLanesMetin.tf("highwater.measure.plays.title", $0) }),
         Metric(key: "watch", icon: "flame.fill",
                rungs: [2, 5, 14, 50],
-               title: { AppLocale.t("records.title.watch", $0) }),
+               title: { ParallelLanesMetin.tf("highwater.measure.watch.title", $0) }),
     ]
 
     private static let hwPrefix    = "records.hw."     // all-time yüksek-su

@@ -532,7 +532,7 @@ struct ItemStageView: View {
             // bant yalnız kanıtlanmış aksiyonu gösterir.
 
             if isSellable {
-                bandButton(AppLocale.t(listed ? "item.stage.listed" : "item.stage.list"), prominent: false) {
+                bandButton(listed ? AppLocale.t("item.stage.listed") : AppLocale.t("item.stage.list"), prominent: false) {
                     listError = nil  // önceki oturumun hatası yeni sheet'e sızmaz
                     showListSheet = true
                 }
