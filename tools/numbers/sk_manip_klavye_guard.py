@@ -24,7 +24,14 @@ Prototip `PositionPanel.tsx`: `keyboard ? displayName(keyboard) : …`.
        ad türetmek yasak (uydurma ad).
   M4 · manip kapanan satırı `trial-ended`i terminalin sebep çözücüsüyle adlandırır.
   M5 · Server sözleşmesi: `PozisyonDto.keyboard: KlavyeOzeti | null`,
-       `closeReason`, `MANIP_KAPANIS_SEBEPLERI` ∋ 'trial-ended' (kök yoksa ÖLÇÜLEMEDİ).
+       `closeReason`, `MANIP_KAPANIS_SEBEPLERI` ∋ 'trial-ended' + 'legend-lost'
+       (Blok 83 `sk-birlesim-7`; kök yoksa ÖLÇÜLEMEDİ).
+  M6 · (tur 15, Server Blok 83 KARAR 75 b) taht kaybında sunucu manip
+       pozisyonunu `legend-lost` ile kapatır; iOS düz "CLOSED" yazıyordu.
+       Sunucunun koyduğu HER sebep (`MANIP_KAPANIS_SEBEPLERI` − manual −
+       liquidation) iOS `SKKapanisSebebi`de var ve DTO'nun
+       `sunucuSebebi` kümesinde → etiket terminalin çözücüsünden
+       (KEYBOARD LOST / KLAVYE KAYBEDİLDİ, terminal geçmişiyle aynı rol).
 """
 import re
 import sys
@@ -110,13 +117,33 @@ def main():
         if not re.search(r"MANIP_KAPANIS_SEBEPLERI\s*=\s*\[[^\]]*'trial-ended'", kural):
             ihlal.append(f"M5 · Server `MANIP_KAPANIS_SEBEPLERI` 'trial-ended' taşımıyor ({sunucu.name}).")
 
+        if not re.search(r"MANIP_KAPANIS_SEBEPLERI\s*=\s*\[[^\]]*'legend-lost'", kural):
+            ihlal.append(f"M5 · Server `MANIP_KAPANIS_SEBEPLERI` 'legend-lost' taşımıyor ({sunucu.name}) — Blok 83 inmemiş kök.")
+        m = re.search(r"MANIP_KAPANIS_SEBEPLERI\s*=\s*\[([^\]]*)\]", kural)
+        sebepler = re.findall(r"'([^']+)'", m.group(1)) if m else []
+        enum = blok(oku(TERMINAL) or "", "enum SKKapanisSebebi") or ""
+        vakalar = dict((v, k) for k, v in re.findall(r"case (\w+) = \"([^\"]+)\"", enum))
+        kume = blok(dto, "var sunucuSebebi") or ""
+        if not sebepler:
+            ihlal.append(f"M6 · VAKUM: Server `MANIP_KAPANIS_SEBEPLERI` okunamadı ({sunucu.name}).")
+        for r in sebepler:
+            if r in ("manual", "liquidation"):
+                continue
+            if r not in vakalar:
+                ihlal.append(f"M6 · iOS `SKKapanisSebebi` '{r}' sebebini tanımıyor — manip satırı ham kod basar.")
+            elif not re.search(rf"\.{vakalar[r]}\b", kume):
+                ihlal.append(f"M6 · manip `sunucuSebebi` '{r}' sebebini adlandırmıyor — kapanan satır düz CLOSED okunur (Server sebebi kaybolur).")
+        etiket = kodsuz(blok(bilet, "private func kapanisEtiketi") or "")
+        if "sunucuSebebi" not in etiket or "SKIslemSebebi.metin" not in etiket:
+            ihlal.append("M6 · `kapanisEtiketi` sunucu sebebini (`sunucuSebebi`) terminal çözücüsünden geçirmiyor.")
+
     if ihlal:
         print("🔴 SK MANİP KLAVYE NÖBETİ:")
         for x in ihlal:
             print("  " + x)
         print(f"  ({len(ihlal)} ihlal)")
         return 1
-    print(f"✅ SK MANİP KLAVYE — DTO keyboard+closeReason · manip satırı + terminal kartı klavye adı sunucudan · trial-ended adlı · Server sözleşmesi ({sunucu.name}).")
+    print(f"✅ SK MANİP KLAVYE — DTO keyboard+closeReason · manip satırı + terminal kartı klavye adı sunucudan · trial-ended + legend-lost adlı · Server sözleşmesi ({sunucu.name}).")
     return 0
 
 
