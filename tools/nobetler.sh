@@ -412,7 +412,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-4 ← sk-yol-supurme 22b7c2fc: 408 + ad_yol_sizinti_guard = 409 (koşan sayı nöbetle ölçülür).
 # 2026-10-08 · sk-train (TI-0, iOS Train sözleşmesi + iskelet): 400 + sk_train_guard (hesap/ödeme yok · ray · iki ev · /sk/train tek ev · 7 kalıp · 10 uç · DTO alan alan · yol/kapı/kök · iskelet mandalı) = 401.
 # 2026-10-08 · sk-k6-birlesim-4 ← sk-train-k 16bf4390: 409 + sk_train_guard = 410 (koşan sayı nöbetle ölçülür).
-NOBET_TABANI=410
+# 2026-10-08 · sk-ustbar-h2o (orkestra b4153ff6): 410 + ustbar_h2o_guard (üst çubuk H2O ← /sk/wallet h2oCenti · tek biçim h2oSayi · açılış+tekrar basış tazeler · okunamayan gizli · yeni /sk/wallet istemcisi yok) = 411.
+NOBET_TABANI=411
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -73,10 +73,16 @@ enum SKPaketParasi: String, CaseIterable, Hashable {
         case .gold:
             return TrueScale.exact(miktar, dil: dil) + " gold"   // Gold sayı biçimi tek: K3
         case .h2o:
-            return SKSayi.sayi(Double(miktar) / 100, hane: miktar % 100 == 0 ? 0 : 2, dil: dil) + " H2O"
+            return SKPaketParasi.h2oSayi(miktar, dil: dil) + " H2O"
         case .keys:
             return SKKeysBicim.metin(miktar, dil: dil)
         }
+    }
+
+    /// H2O centi → yalnız sayı (birimsiz): üst çubuk çipi birimi ayrı `Text`le
+    /// basar (`SKParaCipi`). Paket metniyle TEK formül (`ustbar_h2o_guard` H2).
+    static func h2oSayi(_ miktar: Int, dil: SKParaDili) -> String {
+        SKSayi.sayi(Double(miktar) / 100, hane: miktar % 100 == 0 ? 0 : 2, dil: dil)
     }
 }
 

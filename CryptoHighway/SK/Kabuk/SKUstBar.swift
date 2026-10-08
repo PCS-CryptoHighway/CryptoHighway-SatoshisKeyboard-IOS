@@ -43,10 +43,10 @@ struct SKUstBarOzeti: Equatable {
     /// Okunamıyorsa `-`.
     var para: String = "-"
     var gold: String = "-"
-    /// H2O — kaynağı M2'de doğar (plan §0.3 "H2O IAP"). Kaynak gelene dek
-    /// `nil` ve çip HİÇ ÇİZİLMEZ (M1-E · E-2, notu §9 D7: yapılmamış şey
-    /// gösterilmez; "—" basmak "ölçtüm, boştu" demekti). Eksiltme değil:
-    /// M2 kaynağı bağlayınca çip aynı yuvada belirir.
+    /// H2O — kaynak Server `GET /sk/wallet` `balances.h2oCenti` (M2 §4.5;
+    /// `SKPaketServisi.ortak.bakiye`, yeni istek yok). Okunamadıysa `nil` ve
+    /// çip HİÇ ÇİZİLMEZ (M1-E · E-2, notu §9 D7: "—" basmak "ölçtüm, boştu"
+    /// demekti); sunucu 0 dediyse "0" basılır (`ustbar_h2o_guard`).
     var h2o: String? = nil
     /// Gösterilecek seri; 0 ise `DAY ONE` basılır (kırık seri sayı göstermez).
     /// `nil` = sunucudan henüz OKUNMADI (dil-rol K10: ilerleme yalnız Signal
@@ -116,7 +116,7 @@ struct SKUstBarKoprusu: ViewModifier {
             avatarUrl: authVM.user?.avatarUrl ?? "",
             para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100, dil: AppLocale.paraDili) } ?? "-",
             gold: userVM.goldMetni,
-            h2o: nil,
+            h2o: SKPaketServisi.ortak.bakiye?.h2oCenti.map { SKPaketParasi.h2oSayi($0, dil: AppLocale.paraDili) },
             seri: p.map { DurustSeri.gosterilecek(sayac: $0.currentStreak, sonAktifISO: $0.lastActiveDate) },
             okunmamis: userVM.unreadNotificationCount,
             bagli: realTimeVM.isSocketConnected,
@@ -133,6 +133,8 @@ struct SKUstBarKoprusu: ViewModifier {
                     userVM.fetchGoldItem(forceRefresh: true)
                     // dil-rol K10: seri de açılışta okunur — tek biçim baştan.
                     signalVM.fetchSignalProgress()
+                    // H2O: paket ekranının `/sk/wallet` okuması (tek istemci).
+                    Task { await SKPaketServisi.ortak.cuzdaniYukle() }
                 }
             }
             .onChange(of: ozet) { _, yeni in SKUstBarDeposu.ortak.yaz(yeni) }
@@ -145,8 +147,9 @@ struct SKUstBarKoprusu: ViewModifier {
                 userVM.getUserWallet(forceRefresh: true)
                 userVM.getUnreadNotificationCount()
                 signalVM.fetchSignalProgress()
+                Task { await SKPaketServisi.ortak.cuzdaniYukle() }
                 #if DEBUG
-                print("[skTekrarBasis] ustBar: cüzdan+zil+seri tazelendi sayac=\(tekrarBasis)")
+                print("[skTekrarBasis] ustBar: cüzdan+zil+seri+H2O tazelendi sayac=\(tekrarBasis)")
                 #endif
             }
     }
@@ -407,7 +410,7 @@ struct SKBakiyeSeridi: View {
             SKParaCipi(deger: ozet.para, birim: .yok)
             Text(verbatim: "·")
             SKParaCipi(deger: ozet.gold, birim: .gold)
-            // H2O kaynağı gelene dek yok (D7) — ayraç da onunla gelir.
+            // Okunamayan H2O yok (D7) — ayraç da onunla gelir.
             if ozet.h2o != nil {
                 Text(verbatim: "·")
                 SKParaCipi(deger: ozet.h2o, birim: .h2o)
