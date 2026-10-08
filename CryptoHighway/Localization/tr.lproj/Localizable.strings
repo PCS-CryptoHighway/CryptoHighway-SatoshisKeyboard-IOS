@@ -4236,7 +4236,7 @@
 "sk.ajan.sozluk.ranked" = "Ranked sessiz ve özeldir. KEYS yalnız onun kripto piyasası tablolarından gelir. Deneme klavyeleri orada sayılmaz: reforge bedeli savunmadır.";
 "sk.ajan.sozluk.fun" = "Fun açık ve gürültülüdür. Modülleri H2O, gold ve kozmetik öder, asla KEYS ödemez.";
 "sk.ajan.sozluk.royale" = "Yirmi oyuncu, tek piyasa. Her dakika en düşük PnL elenir; ayakta kalan son kişi kazanır.";
-"sk.ajan.sozluk.duel" = "Düello aynı piyasa ve bakiyede 1, 3 ya da 5 dakikadır; her taraf kendi klavyesinin kaldıracıyla. ELO 1.200'den başlar.";
+"sk.ajan.sozluk.duel" = "Düello aynı piyasada ve aynı yatırılanla 1, 3 ya da 5 dakikadır; her taraf kendi klavyesinin kaldıracıyla. ELO 1.200'den başlar.";
 "sk.ajan.sozluk.arcade" = "Sonraki tur için yukarı ya da aşağı, giriş 1 gold. Kazananlar havuzu bölüşür; küçük taraf kazanırsa jackpot.";
 "sk.ajan.sozluk.lfa" = "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
 "sk.ajan.sozluk.mergeFall" = "Düşen tuşlar bir üst kademeye birleşir. Düşme hızı BTC'nin canlı bir dakikalık oynaklığını izler.";
@@ -4679,6 +4679,8 @@
 "sk.paket.defterBosKapi" = "Zar nasıl doğrulanır ›";
 "sk.paket.bakiye" = "Bakiye";
 "sk.paket.geriAlimTutari" = "açılışta geri satış";
+"sk.paket.blurb.scroll" = "Quantum Reforge malzemeleri: Copy Scroll ve Boost Scroll.";
+"sk.paket.blurb.cosmetic" = "Klavye görünümleri, animasyonlar, rozetler, çerçeveler ve profil resimleri.";
 
 /* ── C4 cümle-anahtar → nokta-anahtar (sk-dil-3, 2026-10-01) ────────────
    `Button("…")` / `title:` / `.alert("…")` / `TextField("…")` gibi

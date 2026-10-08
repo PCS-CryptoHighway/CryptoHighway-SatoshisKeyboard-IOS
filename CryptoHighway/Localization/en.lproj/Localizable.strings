@@ -4854,6 +4854,8 @@
 "sk.paket.defterBosKapi" = "How rolls are checked ›";
 "sk.paket.bakiye" = "Balance";
 "sk.paket.geriAlimTutari" = "sell-back at opening";
+"sk.paket.blurb.scroll" = "Quantum Reforge materials: Copy Scrolls and Boost Scrolls.";
+"sk.paket.blurb.cosmetic" = "Keycaps, animations, badges, frames and profile pictures.";
 
 /* ── C4 cümle-anahtar → nokta-anahtar (sk-dil-3, 2026-10-01) ────────────
    `Button("…")` / `title:` / `.alert("…")` / `TextField("…")` gibi
