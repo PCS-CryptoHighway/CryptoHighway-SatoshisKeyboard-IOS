@@ -114,8 +114,6 @@ ISKELET_KOKLER = {
     "SKTrainKoku.swift": "TI-1",
     "SKDersListesi.swift": "TI-2",
     "SKDersOynatici.swift": "TI-2",
-    "SKYollar.swift": "TI-4",
-    "SKTrainIlerleme.swift": "TI-4",
 }
 ISKELET_KALIPLAR = {
     "SKKalipTpSlTur.swift": "TI-3a",

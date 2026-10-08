@@ -1,39 +1,246 @@
 //
 //  SKYollar.swift
-//  CryptoHighway · Satoshi's Keyboard · TRAIN · PATHS + MASTERCLASS (TI-0 iskelet → TI-4 ekran)
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · PATHS + MASTERCLASS (TI-4)
 //
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  İki çip, tek ekran (plan §4 K-6, notu D10): PATHS (`.yol(.trainYollar)`)
-//  merdiveni, MASTERCLASS (`.yol(.trainUstalik)`) aynı ekranın `ustalik`
-//  çıpası. TI-4 merdiveni ve ustalık bölümünü çizer (`yayindakiDers == 0` →
-//  bölüm çizilmez). Bugün: `GET /yollar` sorulur, tek satır gerçek durum.
+//  merdiveni ve MASTERCLASS (`.yol(.trainUstalik)`) aynı ekranın `ustalik`
+//  çıpası. Kaynak tek uç: `GET /sk/train/yollar` → `SKTrainYollarDTO`.
+//  M0 `train-paths` sırası: merdiven (sıra · ad · tek satır durum · çubuk ·
+//  `biten/yayindaki`), altında ustalık bölümü.
+//
+//  ═══ KURALLAR ═════════════════════════════════════════════════════════════
+//  · İstemci HESAP YAPMAZ (§3.11): kilit, koşul, `biten`, `yayindaki` ve
+//    ustalığın açıklığı sunucudan; çubuk yalnız iki sunucu sayısının oranını
+//    çizer. Koşul cümlesi sunucunun (dil `Accept-Language`, KARAR 61) — burada
+//    yeniden yazılmaz, "LOCKED" yazılmaz.
+//  · D10: `ustalik.yayindakiDers == 0` → ustalık bölümü ÇİZİLMEZ. Yalnız
+//    MASTERCLASS çipiyle gelinmişse bölüm dürüst boş satırla çizilir (çipe
+//    basan oyuncu boş ekrana düşmesin; söz yok, tarih yok, "coming soon" yok).
+//  · Yayında dersi olmayan yol sunucudan gelmez (D10) → payda uydurulmaz.
+//  · Rozet satırı yalnız `rozet` alanı gelirse (KARAR 35; ödül tablosu bugün
+//    boş → alan `nil`, rozet çizilmez).
+//  · Öne gelişte yeniden sorulur (WS olayı yok, plan §0).
 //
 
 import SwiftUI
 
 struct SKYollar: View {
-    /// MASTERCLASS çıpası — ustalık bölümü (TI-4 kaydırır).
+    /// MASTERCLASS çıpası — ustalık bölümü.
     static let ustalikCipasi = "ustalik"
     let cipa: String?
-    @State private var yoklama: SKTrainYoklamasi
+    @State private var veri = SKTrainVeri(getir: { try await SKTrainServisi.ortak.yollar() },
+                                          kayitVar: { !$0.yollar.isEmpty || $0.ustalik.yayindakiDers > 0 })
+    @Environment(\.skKabukIcinde) private var kabukIcinde
+    @Environment(\.scenePhase) private var scenePhase
 
     init(cipa: String? = nil) {
         self.cipa = cipa
-        let ustalik = cipa == Self.ustalikCipasi
-        _yoklama = State(initialValue: SKTrainYoklamasi {
-            let y = try await SKTrainServisi.ortak.yollar()
-            return ustalik ? y.ustalik.yayindakiDers > 0 : !y.yollar.isEmpty
-        })
     }
 
+    private var ustalikla: Bool { cipa == Self.ustalikCipasi }
+
     var body: some View {
-        ScrollView {
-            if cipa == Self.ustalikCipasi {
-                SKTrainKokIskeleti(dilAnahtari: "sk.cip.masterclass", baslik: "MASTERCLASS", bilgi: "train.masterclass", durum: yoklama.durum)
-            } else {
-                SKTrainKokIskeleti(dilAnahtari: "sk.cip.paths", baslik: "PATHS", bilgi: "train.paths", durum: yoklama.durum)
+        let ekran = ScrollViewReader { kaydirici in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                    if let y = veri.deger, veri.durum == .acik || veri.durum == .bos {
+                        merdiven(y.yollar)
+                        if y.ustalik.yayindakiDers > 0 || ustalikla {
+                            ustalik(y.ustalik).id(Self.ustalikCipasi)
+                        }
+                    } else {
+                        durumKarti
+                    }
+                }
+                .padding(normalize(12))
+                .padding(.bottom, AltSeritAcikligi.pay)
+            }
+            .onChange(of: veri.deger?.ustalik) { _, u in
+                guard ustalikla, u != nil else { return }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { kaydirici.scrollTo(Self.ustalikCipasi, anchor: .top) }
             }
         }
         .skM3KokZemini()
-        .task { await yoklama.yokla() }
+        .task { await veri.yukle() }
+        .refreshable { await veri.yukle() }
+        .onChange(of: scenePhase) { _, yeni in
+            if yeni == .active { Task { await veri.yukle() } }
+        }
+
+        if kabukIcinde {
+            ekran
+        } else {
+            ekran.pageTitle(ustalikla ? AppLocale.t("sk.cip.masterclass") : AppLocale.t("sk.cip.paths"))
+        }
+    }
+
+    // ── Veri yokken: tek kart, tek satır gerçek durum ──────────────────────
+
+    private var durumKarti: some View {
+        Group {
+            if ustalikla {
+                SKYuzeyKarti(baslik: "MASTERCLASS", dilAnahtari: "sk.cip.masterclass", bilgi: "train.masterclass") {
+                    SKYuzeyDurumu(metin: veri.durum.metin)
+                }
+            } else {
+                SKYuzeyKarti(baslik: "PATHS", dilAnahtari: "sk.cip.paths", bilgi: "train.paths") {
+                    SKYuzeyDurumu(metin: veri.durum.metin)
+                }
+            }
+        }
+    }
+
+    // ── Merdiven ───────────────────────────────────────────────────────────
+
+    private func merdiven(_ yollar: [SKTrainYolDTO]) -> some View {
+        SKYuzeyKarti(baslik: "PATHS", dilAnahtari: "sk.train.bolum.yollar", bilgi: "train.paths") {
+            if yollar.isEmpty {
+                SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(yollar.enumerated()), id: \.element.id) { i, yol in
+                        if i > 0 { Rectangle().fill(Color.rdlCizgi).frame(height: 1) }
+                        SKYolSatiri(yol: yol)
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Ustalık (MASTERCLASS) ──────────────────────────────────────────────
+
+    private func ustalik(_ u: SKTrainUstalikDTO) -> some View {
+        SKYuzeyKarti(baslik: "MASTERCLASS", dilAnahtari: "sk.train.bolum.ustalik", bilgi: "train.masterclass",
+                     rozet: u.yayindakiDers > 0 ? SKRozet(metin: "\(u.yayindakiDers)", renk: .rdlAmber) : nil) {
+            if u.yayindakiDers == 0 {
+                SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
+            } else if u.acik {
+                SKYuzeyDurumu(metin: "OPEN", dilAnahtari: "sk.train.durum.acik", renk: .rdlAmber)
+            } else if let kosul = u.kosul {
+                SKYuzeyDurumu(metin: kosul)
+            }
+        }
+    }
+}
+
+// MARK: - Merdiven satırı
+
+/// M0 `train-paths` satırı: sıra · ad · tek satır durum · çubuk · `biten/yayindaki`.
+private struct SKYolSatiri: View {
+    let yol: SKTrainYolDTO
+
+    var body: some View {
+        HStack(alignment: .center, spacing: normalizeWidth(8)) {
+            Text("\(yol.sira)")
+                .rdlYazi(.kartBasligi)
+                .monospacedDigit()
+                .skTekSatir()
+                .foregroundStyle(yol.kilitli ? Color.rdlSoluk : .rdlAmber)
+                .frame(width: normalizeWidth(18), alignment: .leading)
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                Text(verbatim: yol.ad)  // sunucunun adı (dil `Accept-Language`) — veri, çevrilecek nesir değil
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(yol.kilitli ? Color.rdlSoluk : .rdlMetin)
+                    .skTekSatir()
+                SKYuzeyDurumu(metin: durumMetni, renk: yol.kilitli ? .rdlSoluk : .rdlAmber)
+                SKYolCubugu(biten: yol.biten, yayindaki: yol.yayindaki)
+            }
+            Spacer(minLength: 0)
+            if let rozet = yol.rozet {
+                // Rozet yalnız ödül tablosu verirse gelir (KARAR 35); kazanılınca yanar.
+                Image(systemName: rozet.kazanildi ? "rosette" : "seal")
+                    .imageScale(.small)
+                    .foregroundStyle(rozet.kazanildi ? Color.rdlAmber : .rdlSoluk)
+                    .accessibilityHidden(true)
+            }
+            Text("\(yol.biten)/\(yol.yayindaki)")
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+        }
+        .padding(.vertical, normalizeHeight(8))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Kilitliyse sunucunun koşul cümlesi; açıksa bitti/açık (sunucu sayılarından).
+    private var durumMetni: String {
+        if yol.kilitli { return yol.kosul ?? SKM3KokDurumu.bos.metin }
+        if yol.yayindaki > 0, yol.biten >= yol.yayindaki {
+            return AppLocale.t("sk.train.durum.bitti", value: "DONE")
+        }
+        return AppLocale.t("sk.train.durum.acik", value: "OPEN")
+    }
+}
+
+/// İnce ilerleme çubuğu — iki sunucu sayısının oranı (M0 `bar`). Geometri
+/// okunmaz: dolgu `scaleEffect` ile ölçeklenir (liste içinde ucuz).
+private struct SKYolCubugu: View {
+    let biten: Int
+    let yayindaki: Int
+
+    var body: some View {
+        let oran = yayindaki > 0 ? min(1, Double(biten) / Double(yayindaki)) : 0
+        Capsule()
+            .fill(Color.rdlCizgi)
+            .overlay {
+                Capsule()
+                    .fill(Color.rdlAmber)
+                    .scaleEffect(x: oran, y: 1, anchor: .leading)
+            }
+            .frame(height: normalize(3))
+            .clipShape(Capsule())
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Veri
+
+/// Bir Train ucunun verisi + gerçek durumu (`SKTrainYoklamasi`nın veri tutan
+/// ikizi: aynı sınıflama — istek atılamazsa `.offline`, kodsuz 404 `.kapali`,
+/// kayıt yok `.bos`, kayıt var `.acik`). Açılışta ve öne gelişte sorulur;
+/// döngü yok. Hata yutulmaz: her düşüş tipli bir hâle iner.
+@MainActor
+@Observable
+final class SKTrainVeri<Deger> {
+    private(set) var deger: Deger?
+    private(set) var durum: SKM3KokDurumu = .soruluyor
+    @ObservationIgnored private let getir: @MainActor () async throws -> Deger
+    @ObservationIgnored private let kayitVar: (Deger) -> Bool
+
+    init(getir: @escaping @MainActor () async throws -> Deger, kayitVar: @escaping (Deger) -> Bool) {
+        self.getir = getir
+        self.kayitVar = kayitVar
+    }
+
+    func yukle() async {
+        guard SKTrainServisi.istenebilir else {
+            deger = nil
+            durum = .offline
+            return
+        }
+        switch await sonuc() {
+        case .geldi(let d, let h):
+            deger = d
+            durum = h
+        case .dustu(let h):
+            deger = nil
+            durum = h
+        }
+    }
+
+    private enum Sonuc {
+        case geldi(Deger, SKM3KokDurumu)
+        case dustu(SKM3KokDurumu)
+    }
+
+    private func sonuc() async -> Sonuc {
+        do {
+            let d = try await getir()
+            return .geldi(d, kayitVar(d) ? .acik : .bos)
+        } catch {
+            return .dustu(.init(trainHatasi: error))
+        }
     }
 }
