@@ -205,7 +205,7 @@
     },
     "dojo.worn.master.progress": {
       "EN": "MASTER FORM · %1$d/%2$d CHAINS WITH A RELIC EQUIPPED",
-      "TR": "USTA HÂLİ · RELIC TAKILIYKEN %1$d/%2$d ZİNCİR"
+      "TR": "USTA HÂLİ · RELIC KUŞANILIYKEN %1$d/%2$d ZİNCİR"
     }
   },
   "hareket": {
