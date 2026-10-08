@@ -63,8 +63,12 @@ struct SKStreakKoku: View {
         .pageTitle(AppLocale.t("sk.cekmece.streak"))
         .refreshable { await servis.yenile() }
         .task {
-            bildirimIzni = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            // Kartlar izni BEKLEMEZ (2026-10-08, `sistem_izni_sirasi_guard`):
+            // soğuk açılışta bildirim servisi 11–30 sn uyanmıyordu ve kartlar
+            // o süre "BAĞLANIYOR" kalıyordu; istek + jeton ~20 ms.
+            async let izin = UNUserNotificationCenter.current().notificationSettings()
             await servis.yenile()
+            bildirimIzni = await izin.authorizationStatus
         }
         .onChange(of: scenePhase) { _, yeni in
             if yeni == .active { Task { await servis.yenile() } }
