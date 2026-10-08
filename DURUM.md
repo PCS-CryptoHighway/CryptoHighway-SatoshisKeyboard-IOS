@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS RC2 — TR mekanik söz "kombo" (KARAR 59 d + 59 d′/69) · dal `sk-ios-kombo`, worktree `../IOS-kombo`, taban `origin/sk-k6-birlesim-6` @ `25a2f99c` · Opus 5.5 · High · orkestra local_d5fcccbd · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` Blok 41, birlesim-6'ya katlanır)
+- **Adım 1 · kırmızı nöbet:** `tools/i18n/tr_kombo_guard.py` (K1 tr.lproj değeri · K2 ContentPacks TR · K3 TR ⓘ aynası · K4 Swift TR dizesi · K5 istisna tablosu canlı · K6 vakum). İstisna adıyla 4: `◇  COMBO  ◇` · `◇  HIGH COMBO  ◇` (59 d′) · ⓘ `overlay.tier` basamak adları (59 d′ + 58 b, Server aynası) · `PrivacyPolicySheet` TR "en yüksek combo" (hukuki metin → Reader). Taban: 🔴 **62** (K1 55 · K2 5 · K4 2). `NOBET_TABANI` 414 → 415.
+
 ## 2026-10-08 · iOS K6 BİRLEŞİM-6 — 6. dalga (dal `sk-k6-birlesim-6`, worktree `../IOS-k6-birlesim-6`, taban `origin/sk-ustbar-h2o-entegre` @ `69f3f338`; sunucu `Server-birlesim-3` @ `c06b6bc2`; Opus 5.5 · High; orkestra `local_595b1194`) · **`sk`ye BİRLEŞMEDİ** (Reader, `BIRLESIM-BETIGI-2.md` Blok 29)
 - **Merge** `8e1e01d7` ← `sk-k6-y7` 7b9e00f8 (`--no-ff`): çakışma yalnız `DURUM.md` (iki bölüm de kaldı). `en/tr Localizable.strings` kendiliğinden birleşti → EN **4204** · TR **4204** anahtar, yinelenen **0**, iki dilin anahtar kümesi **eşit**, `plutil -lint` (strings + stringsdict) OK. y7 nöbet eklemiyor → `NOBET_TABANI` **412** kaldı.
 - **Kabul:** `SK_SUNUCU_WORKTREE=Server-birlesim-3 bash tools/nobetler.sh` → **✅ 412 NÖBET, KIRMIZI YOK** (keşif 412 = bağımsız 412 = koşan 412; filo 171 sn). y7'nin bilinen 2 ayna kırmızısı (`sk_i18n_ayna` + `sk_bilgi_kapsami`, Server-birlesim-3 kökünde) **kapanmış** — birleşik ağaçta ikisi de yeşil. Y7 mandalı (`tr_k6_etiket_guard`) **0 ihlal** (swift 992 · TR anahtar 4204). Debug build `generic/platform=iOS Simulator` (scratchpad dd) → **BUILD SUCCEEDED**, K6 uyarısı **0**.
