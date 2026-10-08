@@ -356,6 +356,8 @@ struct SKKokKabuk: View {
         switch d {
         case .pro:                              return .pro
         case .train where trainPili == "dojo":  return .lfa
+        // Train·Lessons kökü (`SKTrainKoku`, TI-1): `amb_menu` — K-5, yeni yatak icat edilmez.
+        case .train:                            return .menu
         default:                                return .menu
         }
     }
