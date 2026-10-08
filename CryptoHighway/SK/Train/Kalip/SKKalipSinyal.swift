@@ -6,11 +6,16 @@
 //  P02 "Riskini seç, 30 işleme dayan": kural sabit ve yazılı (20 mum kırılımı,
 //  15m), yönü ve zamanı SUNUCU seçer; oyuncunun tek kararı stop olursa
 //  bakiyesinden ne kadar gideceği (% risk). Bu dosya dört parçayı çizer:
-//   · SİNYAL ŞERİDİ — açık teklif (yön · sembol · canlı fiyat) ya da açık
-//     işlem ya da "bekliyor"; KİŞİSEL BİTİŞ geri sayımı (`kisiselBitis`).
+//   · SİNYAL ŞERİDİ — açık teklif (yön · sembol · canlı fiyat · kuralın
+//     girdileri `sinyal.kural`dan, KARAR 5) ya da açık işlem ya da
+//     "bekliyor"; GİRİŞ SINIRI geri sayımı (`kisiselBitis`).
 //   · KARAR KARTI — risk çipleri ve her çipin sayıları SUNUCUDAN
-//     (`GET /sinyaller` › `onizleme[]` · `risk`); kişisel kesme seçenekleri
-//     (≥ 5 ölçümden sonra) ya da ölçüm sayacı; giriş tuşu.
+//     (`GET /sinyaller` › `onizleme[]` · `risk`); kişisel giriş sınırı
+//     seçenekleri (≥ 5 ölçümden sonra) ya da ölçüm cümlesi; kişisel süre
+//     (`kisiselSure`, `SKKisiselSureSatiri`); giriş tuşu.
+//   · NULL (Server e77dfac5): ders sabitleri okunamazsa `risk` ve
+//     `olcum.gereken` `nil` → çip yok, ölçüm cümlesi yok; `kisiselSure`
+//     5 ölçümden önce `nil` → satır yok. Uydurma 0 yok (`sk_train_guard` T10).
 //   · KAÇIRMA DEFTERİ — seferin `KACIRILDI_GECERLI` / `KACIRILDI_HATA`
 //     turları (KARAR 14 a: uzaktayken kaçan hataya sayılmaz).
 //  Tur açılmaz: P02'de teklifi sunucu kurar (`istemciTurAcamaz`); giriş
@@ -31,8 +36,6 @@
 //
 //  ═══ BİLEREK ÇİZİLMEYEN ══════════════════════════════════════════════════
 //  · "Sinyal başına push" anahtarı (plan §4 K-2: Server'da ayar deposu yok).
-//  · Kuralın girdileri (kanal tepe/dip, seviye, ATR) — açıklaması ⓘ
-//    `train.ders.p02`de; yüzey etiketleri Server i18n'de henüz yok.
 //  · Kapanan turun karnesi/defteri — TI-2 (`SKDefter` · `SKKarne`); KAPANDI
 //    sesi (`win`/`loss`) orada çalar, burada çift çalmasın.
 //
@@ -97,7 +100,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
     /// Çizilecek çip = önizlemesi gelen risk; seçilmediyse oyuncunun son riski.
     private func seciliOnizleme(_ t: SKTrainAcikSinyalDTO) -> SKTrainP02OnizlemeDTO? {
         guard let l = t.onizleme else { return nil }
-        let hedef = secilenRisk ?? t.risk.son
+        guard let hedef = secilenRisk ?? t.risk?.son else { return l.first }
         return l.first { $0.riskYuzde == hedef } ?? l.first
     }
 
@@ -153,7 +156,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: normalizeWidth(8))
-                Text(AppLocale.t("sk.terminal.kulvar.kesim", value: "cutoff in"))
+                Text(AppLocale.t("sk.train.p02.kesme", value: "ENTRY LIMIT"))
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
@@ -170,8 +173,35 @@ struct SKKalipSinyal: SKKalipGorunumu {
             } else {
                 SKYuzeyDurumu(metin: SKTrainHatasi.fiyatYok.metin, renk: .rdlZarar)
             }
+            kuralSatirlari(t.sinyal.kural)
         }
     }
+
+    /// Kural açık (KARAR 5): sinyali doğuran girdiler sunucunun `kural`ından.
+    /// Gelmeyen girdi çizilmez; kuralın mum sayısı yoksa blok yok.
+    @ViewBuilder
+    private func kuralSatirlari(_ k: [String: SKHamJSON]) -> some View {
+        if let n = k["n"]?.sayi {
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                SKYuzeyEtiketi(metin: AppLocale.t("sk.train.p02.kural", Self.tam(n)), bilgi: "train.ders.p02")
+                ForEach(Self.kuralGirdileri, id: \.alan) { g in
+                    if let v = k[g.alan]?.sayi {
+                        SKKotasyonSatiri(etiket: AppLocale.t(g.anahtar), deger: SKSanalDolar.fiyat(v))
+                    }
+                }
+                if let atrDegeri = k["atr"]?.sayi, let atrN = k["atrN"]?.sayi {
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", Self.tam(atrN)), deger: SKSanalDolar.fiyat(atrDegeri))
+                }
+            }
+        }
+    }
+
+    private static let kuralGirdileri: [(alan: String, anahtar: String)] = [
+        ("kanalTepe", "sk.train.p02.kural.kanalTepe"),
+        ("kanalDip", "sk.train.p02.kural.kanalDip"),
+        ("seviye", "sk.train.p02.kural.seviye"),
+        ("kapanis", "sk.train.p02.kural.kapanis"),
+    ]
 
     /// Açık işlem: giriş dolumu (fiyat · adet · ücret) sunucunun defterinden.
     private func acikIslemSeridi(_ tur: SKTrainTurDTO) -> some View {
@@ -247,7 +277,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
         return SKYuzeyKarti {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 HStack(spacing: normalizeWidth(6)) {
-                    SKYuzeyEtiketi(metin: "ACCOUNT %", dilAnahtari: "sk.terminal.kulvar.hesap", bilgi: "train.ders.p02")
+                    SKYuzeyEtiketi(metin: "RISK", dilAnahtari: "sk.train.p02.risk", bilgi: "train.ders.p02")
                     Spacer(minLength: 0)
                     if let s = secili {
                         Text(verbatim: Self.dolar(s.riskP1x))
@@ -264,6 +294,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     SKYuzeyDurumu(metin: SKTrainHatasi.fiyatYok.metin, renk: .rdlZarar)
                 }
                 kesmeSatiri(t)
+                if let sure = t.kisiselSure {
+                    SKKisiselSureSatiri(sure: sure)
+                }
                 girisTusu(t, secili: secili)
                 if let h = kararHatasi {
                     SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
@@ -274,7 +307,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
 
     /// Çipler = sunucunun önizlediği riskler (canlı fiyat yoksa önizleme yok → kapalı çipler).
     private func riskCipleri(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) -> some View {
-        let riskler = t.onizleme?.map(\.riskYuzde) ?? t.risk.cipler
+        let riskler = t.onizleme?.map(\.riskYuzde) ?? t.risk?.cipler ?? []
         return HStack(spacing: normalizeWidth(6)) {
             ForEach(riskler, id: \.self) { r in
                 SKAksiyonTusu(etiket: Self.yuzde(r), bicim: .tus(golge: 3), boy: .esnek(asgariYukseklik: 36),
@@ -303,23 +336,30 @@ struct SKKalipSinyal: SKKalipGorunumu {
     }
 
     /// Kişisel kesme: ≥ MIN_N ölçümden sonra seçenekler (bir SONRAKİ sinyalden
-    /// geçerli); öncesi yalnız ölçüm sayacı. Açıklama ⓘ'de.
+    /// geçerli); öncesi bugünkü sınır + ölçüm cümlesi. Ders sabiti (`gereken`)
+    /// okunamazsa cümle çizilmez (uydurma 0 yok). Açıklama ⓘ'de.
     private func kesmeSatiri(_ t: SKTrainAcikSinyalDTO) -> some View {
         let dil = AppLocale.paraDili
         let secili = secilenKesme ?? t.kesme
-        return HStack(spacing: normalizeWidth(6)) {
-            SKYuzeyEtiketi(metin: "cutoff in", dilAnahtari: "sk.terminal.kulvar.kesim", bilgi: "train.ders.p02")
-            Spacer(minLength: 0)
-            if t.kesmeSecenekleri.isEmpty {
-                SKRozet(metin: "\(t.olcum.n) / \(t.olcum.gereken)")
-            } else {
-                ForEach(t.kesmeSecenekleri, id: \.kesme) { k in
-                    kesmeCipi(k.kesme, metin: "×" + Self.ondalik(k.carpan, dil) + " · " + SKGecenSure.kisa(TimeInterval(k.dakika * 60), dil: dil),
-                              secili: secili == k.kesme)
+        let kapanis = AppLocale.t("sk.train.p02.kesme.kapanis", value: "CANDLE CLOSE")
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                SKYuzeyEtiketi(metin: "ENTRY LIMIT", dilAnahtari: "sk.train.p02.kesme", bilgi: "train.ders.p02")
+                Spacer(minLength: 0)
+                if t.kesmeSecenekleri.isEmpty {
+                    if t.kesme == "close" {
+                        SKRozet(metin: kapanis)
+                    }
+                } else {
+                    ForEach(t.kesmeSecenekleri, id: \.kesme) { k in
+                        kesmeCipi(k.kesme, metin: "×" + Self.ondalik(k.carpan, dil) + " · " + SKGecenSure.kisa(TimeInterval(k.dakika * 60), dil: dil),
+                                  secili: secili == k.kesme)
+                    }
+                    kesmeCipi("close", metin: kapanis, secili: secili == "close")
                 }
-                if let sn = Self.aralikSaniye(t.sinyal.aralik) {
-                    kesmeCipi("close", metin: SKGecenSure.kisa(sn, dil: dil), secili: secili == "close")
-                }
+            }
+            if t.kesmeSecenekleri.isEmpty, let gereken = t.olcum.gereken {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.train.p02.olcum", "\(gereken)", "\(t.olcum.n)", "\(gereken)"))
             }
         }
     }
@@ -470,13 +510,6 @@ struct SKKalipSinyal: SKKalipGorunumu {
         return (dil == .tr ? s.replacingOccurrences(of: ".", with: ",") : s) + "x"
     }
 
-    /// "15m" → 900 sn · "1h" → 3600 sn (kesme 'close' = sinyal mumunun aralığı).
-    private static func aralikSaniye(_ a: String) -> TimeInterval? {
-        guard let birim = a.last, let n = Double(a.dropLast()) else { return nil }
-        switch birim {
-        case "m": return n * 60
-        case "h": return n * 3600
-        default: return nil
-        }
-    }
+    /// Sunucunun tamsayı sabiti (mum sayısı) — 20 → "20".
+    private static func tam(_ n: Double) -> String { String(format: "%.0f", n) }
 }

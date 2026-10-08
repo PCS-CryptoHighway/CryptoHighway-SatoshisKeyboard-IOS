@@ -12,11 +12,9 @@
 //  Funding bir DOLUM DEĞİLDİR ve ücret DEĞİLDİR: ayrı satır türü, kendi
 //  sözüyle. Kaynak `sonuc.funding.satirlar[{anMs, oran, tutarP1x, …}]`;
 //  tutar ve işaret sunucudan (istemci oran × nominal HESAPLAMAZ).
-//  ⚠ Sözü: katalogda `sk.train.*` funding anahtarı YOK (Server i18n'de yok;
-//    ayna elle yazılmaz). "FUNDING" iki dilde aynı kalan borsa terimidir
-//    (KARAR 57: İngilizce kalan terim EN ile birebir) → TEK yerde
-//    (`SKFundingSatiri.etiket`) sabit; Server anahtarı doğunca TI-K bu tek
-//    satırı `AppLocale.t`ye bağlar.
+//  Sözü: `sk.train.etiket.funding` (Server `train` grubu, ayna) — EN
+//    FUNDING · TR FONLAMA (KARAR 49); TEK yer `SKFundingSatiri.etiket`
+//    (defter satırı ve karne aynı sözü okur).
 //
 //  ═══ PERF ═════════════════════════════════════════════════════════════════
 //  Satırlar `LazyVStack`; gölge yok; saat yok (geri sayım `SKTurDurumu`nda).
@@ -131,14 +129,14 @@ private struct SKDolumSatiri: View {
 
 /// P08 funding satırı — ücret değil, dolum değil (KARAR 41).
 struct SKFundingSatiri: View {
-    /// Borsa terimi, iki dilde aynı (dosya başı ⚠).
-    static let etiket = "FUNDING"
+    /// KARAR 49: EN FUNDING · TR FONLAMA (Server `train.etiket.funding`).
+    static var etiket: String { AppLocale.t("sk.train.etiket.funding", value: "FUNDING") }
 
     let satir: [String: SKHamJSON]
 
     var body: some View {
         HStack(spacing: normalizeWidth(6)) {
-            Text(verbatim: Self.etiket)
+            Text(Self.etiket)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()

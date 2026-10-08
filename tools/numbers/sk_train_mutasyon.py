@@ -40,6 +40,12 @@ MUTANTLAR = [
     ("T8-idem", T + "SKTrainServisi.swift", 'basliklar: ["Idempotency-Key": anahtar]', "basliklar: [:]"),
     ("T9-dto", T + "SKTrainModelleri.swift", "    let kaynakIzleri: [String]\n", "    let kaynakIzi: [String]\n"),
     ("T9-eksik", T + "SKTrainModelleri.swift", "    let kapatan: SKTrainKapatan?\n", ""),
+    # TI-Y: null'lu `/sinyaller` gerçekten çözülür (T10 swiftc fikstürü).
+    ("T10-risk-zorunlu", T + "SKTrainModelleri.swift", "    let risk: Risk?\n", "    let risk: Risk\n"),
+    ("T10-gereken-zorunlu", T + "SKTrainModelleri.swift", "        let gereken: Int?\n", "        let gereken: Int\n"),
+    ("T10-sure-zorunlu", T + "SKTrainModelleri.swift",
+     "    /// Bu dersteki kişisel süre (`n ≥ gereken` olunca); öncesi `nil`.\n    let kisiselSure: SKTrainKisiselSureDTO?\n",
+     "    /// Bu dersteki kişisel süre (`n ≥ gereken` olunca); öncesi `nil`.\n    let kisiselSure: SKTrainKisiselSureDTO\n"),
     ("R1-router", "CryptoHighway/Routing/MainFlowRouter.swift",
      "case .skTrainIlerleme: SKTrainIlerleme()", "case .skTrainIlerleme: EmptyView()"),
     ("R1-ray-koku", "CryptoHighway/SK/Ekranlar/SKRayKoku.swift",

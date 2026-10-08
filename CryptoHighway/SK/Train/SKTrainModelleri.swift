@@ -231,6 +231,15 @@ struct SKTrainP02OnizlemeDTO: Decodable, Equatable {
     let kaldiracKati: Double
 }
 
+/// `KisiselSureDtoSemasi` — P02 kişisel süre (tetikten girişe, KARAR 14).
+/// `GET /sinyaller` ve `GET /ilerleme` AYNI şekli ve AYNI ölçümü taşır; 5
+/// ölçümden önce alan `nil` (ekranda "—" ya da satır yok, sayı uydurulmaz).
+struct SKTrainKisiselSureDTO: Decodable, Equatable {
+    let olcum: Int
+    let ortalamaMs: Double
+    let medyanMs: Double
+}
+
 /// `AcikSinyalDtoSemasi` (`GET /sinyaller`).
 struct SKTrainAcikSinyalDTO: Decodable, Equatable, Identifiable {
     struct Canli: Decodable, Equatable {
@@ -250,8 +259,10 @@ struct SKTrainAcikSinyalDTO: Decodable, Equatable, Identifiable {
         let dakika: Int
     }
     struct Olcum: Decodable, Equatable {
+        /// Gerçek giriş sayısı.
         let n: Int
-        let gereken: Int
+        /// Ders sabiti MIN_N; sabitler okunamazsa `nil` (sayaç çizilmez).
+        let gereken: Int?
     }
 
     let tur: SKTrainTurDTO
@@ -265,10 +276,13 @@ struct SKTrainAcikSinyalDTO: Decodable, Equatable, Identifiable {
     let canli: Canli?
     /// Canlı fiyat yoksa `nil`.
     let onizleme: [SKTrainP02OnizlemeDTO]?
-    let risk: Risk
+    /// Ders sabitleri okunamazsa `nil` (uydurma 0 yok) → çip yok, son risk yok.
+    let risk: Risk?
     /// KARAR 14 b: ≥ MIN_N ölçümden sonra; öncesi boş + `olcum` sayacı.
     let kesmeSecenekleri: [KesmeSecenegi]
     let olcum: Olcum
+    /// Bu dersteki kişisel süre (`n ≥ gereken` olunca); öncesi `nil`.
+    let kisiselSure: SKTrainKisiselSureDTO?
 
     var id: String { tur.id }
 }
@@ -347,16 +361,10 @@ struct SKTrainIlerlemeDTO: Decodable, Equatable {
         let sonOynama: String?
         var id: String { dersId }
     }
-    /// P02 kişisel süre — ≥ 5 ölçümden sonra; öncesi `nil` (KARAR 14).
-    struct KisiselSure: Decodable, Equatable {
-        let olcum: Int
-        let ortalamaMs: Double
-        let medyanMs: Double
-    }
-
     let seferler: [Sefer]
     let dersler: [Ders]
-    let kisiselSure: KisiselSure?
+    /// P02 kişisel süre — ≥ 5 ölçümden sonra; öncesi `nil` (KARAR 14).
+    let kisiselSure: SKTrainKisiselSureDTO?
 }
 
 // MARK: - Gövdeler

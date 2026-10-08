@@ -19,7 +19,8 @@
 //    basan oyuncu boş ekrana düşmesin; söz yok, tarih yok, "coming soon" yok).
 //  · Yayında dersi olmayan yol sunucudan gelmez (D10) → payda uydurulmaz.
 //  · Rozet satırı yalnız `rozet` alanı gelirse (KARAR 35; ödül tablosu bugün
-//    boş → alan `nil`, rozet çizilmez).
+//    boş → alan `nil`, rozet çizilmez). Rozeti olan bir yol varsa kartın
+//    sonunda PATH BADGE dipnotu (`sk.train.yol.rozet.dipnot`); yoksa dipnot yok.
 //  · Öne gelişte yeniden sorulur (WS olayı yok, plan §0).
 //
 
@@ -103,9 +104,26 @@ struct SKYollar: View {
                         if i > 0 { Rectangle().fill(Color.rdlCizgi).frame(height: 1) }
                         SKYolSatiri(yol: yol)
                     }
+                    if yollar.contains(where: { $0.rozet != nil }) {
+                        Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                        rozetDipnotu
+                    }
                 }
             }
         }
+    }
+
+    /// Rozet nasıl kazanılır — yalnız bir yol `rozet` taşıyorsa çizilir.
+    private var rozetDipnotu: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKYuzeyEtiketi(metin: "PATH BADGE", dilAnahtari: "sk.train.yol.rozet")
+            Text(AppLocale.t("sk.train.yol.rozet.dipnot"))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, normalizeHeight(8))
+        .accessibilityElement(children: .combine)
     }
 
     // ── Ustalık (MASTERCLASS) ──────────────────────────────────────────────
@@ -152,7 +170,8 @@ private struct SKYolSatiri: View {
                 Image(systemName: rozet.kazanildi ? "rosette" : "seal")
                     .imageScale(.small)
                     .foregroundStyle(rozet.kazanildi ? Color.rdlAmber : .rdlSoluk)
-                    .accessibilityHidden(true)
+                    .accessibilityLabel(AppLocale.t("sk.train.yol.rozet.a11y", rozet.kazanildi
+                        ? AppLocale.t("sk.train.yol.rozet.kazanildi") : AppLocale.t("sk.train.yol.rozet.bekliyor")))
             }
             Text("\(yol.biten)/\(yol.yayindaki)")
                 .rdlYazi(.satirMetni)
