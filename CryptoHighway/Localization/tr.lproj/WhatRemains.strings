@@ -39,7 +39,7 @@
 "whatRemains.counter.CHAINS" = "ZİNCİR";
 "whatRemains.counter.DEEPEST_CHAIN" = "EN DERİN ZİNCİR";
 "whatRemains.counter.LONGEST_WATCH" = "EN UZUN NÖBET";
-"whatRemains.counter.PEAK_COMBO" = "ZİRVE COMBO";
+"whatRemains.counter.PEAK_COMBO" = "ZİRVE KOMBO";
 
 /* ── Basamaklar — ad [K] (EN kalır), satır çevrilir ───────────────────── */
 /* [K] */ "whatRemains.rung.CHAINS_50.title" = "THE HAND LEARNS";
@@ -68,4 +68,4 @@
 "whatRemains.a11y.counter.CHAINS" = "Zincir, ömür boyu toplam: %@. Bu sayı hiç sıfırlanmaz.";
 "whatRemains.a11y.counter.DEEPEST_CHAIN" = "En derin zincir: %@. Bir zirve — yalnız yükselir.";
 "whatRemains.a11y.counter.LONGEST_WATCH" = "En uzun nöbet: %@ gün. Bir zirve — Streak kırılsa da durur.";
-"whatRemains.a11y.counter.PEAK_COMBO" = "Zirve combo: %@. Bir zirve — yalnız yükselir.";
+"whatRemains.a11y.counter.PEAK_COMBO" = "Zirve kombo: %@. Bir zirve — yalnız yükselir.";

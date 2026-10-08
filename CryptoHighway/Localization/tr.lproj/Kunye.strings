@@ -8,7 +8,7 @@
 "kunye.block.play" = "OYUNDA";
 "kunye.block.ladder" = "MERDİVEN";
 "kunye.block.hand" = "ELDE";
-"kunye.effect.ATACK_MASTER" = "Takılıyken her vuruşa +%@ combo.";
+"kunye.effect.ATACK_MASTER" = "Takılıyken her vuruşa +%@ kombo.";
 "kunye.effect.APS_MASTER" = "Saniyede %@ APS'ye kadar sayılır; her biri tam bir ek vuruş öder.";
 "kunye.effect.OMEGATSU_MASTER" = "Omegatsu fazında her vuruşa %@.";
 "kunye.effect.FIRE_MASTER" = "Alev yükü tavanı %@. On APS bir yük yakar; Ultimate hepsini harcar.";

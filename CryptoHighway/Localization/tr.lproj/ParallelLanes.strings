@@ -19,7 +19,7 @@
 "highwater.rung.notmeasured" = "HENÜZ ÖLÇÜLMEDİ";
 "highwater.rung.next" = "ŞİMDİ %@ · SONRAKİ %@ · %@ KALDI";
 "highwater.rung.top" = "Son basamak. Bu ölçüde bir sonraki sayı yok.";
-"highwater.measure.combo.title" = "%d COMBO";
+"highwater.measure.combo.title" = "%d KOMBO";
 "highwater.measure.combo.desc" = "Tek bir koşuda, pencere kapanmadan önce tuttuğun en uzun zincir.";
 "highwater.measure.chains.title" = "%d ZİNCİR";
 "highwater.measure.chains.desc" = "Seriyi kırmadan arka arkaya bitirdiğin en fazla koşu.";

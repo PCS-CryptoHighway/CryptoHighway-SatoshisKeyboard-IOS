@@ -13,5 +13,5 @@
 "identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz.";
 "identity.ladder.remain.one" = "%1$d/%2$d · BİR PARÇA KALDI";
 "identity.ladder.remain.many" = "%1$d/%2$d · %3$d PARÇA KALDI";
-"identity.ladder.channel" = "Parçalar LFA'da düşer. Combo ne kadar derinse düşüş o kadar sık.";
+"identity.ladder.channel" = "Parçalar LFA'da düşer. Kombo ne kadar derinse düşüş o kadar sık.";
 "identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir şey satılmaz ve hiçbir şey tükenmez.";
