@@ -31,7 +31,7 @@ MA9  dize deseni körleştirilir (VAKUM)            bekle=KIRMIZI  gerçek=KIRMI
 MA10  kasaya kül mantrası girer, kilit yolu YOK    bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y8 · TEK YASA
       | 🔴 Y8 · `ash` mantrası kasada ama kilidi açan `unlock("ash")` yolu YOK — profil kartının MANTRAS EARNED paydası kazanılamayan bir mantrayla b
 MA11  kasa dosyası yok (vakum)                     bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y8 · TEK YASA
-      | 🔴 Y8 · MantraVault.swift YOK: IOS-yol-supurme/karne/kul-rafi/yedek/mut-ma11/yok-MantraVault.swift — kasa okunamadı, bakılmayan yer yeşil say
+      | 🔴 Y8 · MantraVault.swift YOK: IOS-k6-birlesim-4/karne/kul-rafi/yedek/mut-ma11/yok-MantraVault.swift — kasa okunamadı, bakılmayan yer yeşil s
 MK1  EN aynasına yorum + sıra değişimi            bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
 MK2  Swift YORUMUNDA withAnimation(               bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
 MK3  kül mantrası + unlock("ash") yolu birlikte   bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
