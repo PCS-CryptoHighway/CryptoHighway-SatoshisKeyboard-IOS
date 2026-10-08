@@ -4618,6 +4618,8 @@
 "sk.m3.piyasa.emir.eksik" = "ENTER A PRICE AND A SIZE FIRST";
 "sk.m3.piyasa.form.eksik" = "NAME 2–24 · TICKER 2–8 FIRST";
 "sk.m3.piyasa.serit.defter" = "BOOK";
+"sk.m3.piyasa.pozisyon.denemeBitti" = "TRIAL ENDED";
+"sk.m3.piyasa.pozisyon.klavyeKaybedildi" = "KEYBOARD LOST";
 
 /* M1-E · E-2 — Pro (plan §0.3 KARAR: MARKET OPS · BLOCKCHAIN · piyasa pili · tuş adları) */
 "sk.pro.baslik" = "MARKET OPS · BLOCKCHAIN";

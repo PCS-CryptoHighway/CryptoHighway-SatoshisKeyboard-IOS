@@ -98,8 +98,8 @@
    "kacis": "ters bölü, çift tırnak, satır sonu, sekme"
   },
   "anahtar": {
-   "en": 938,
-   "tr": 938
+   "en": 940,
+   "tr": 940
   },
   "grup": 25,
   "kaynakOzet": {
@@ -115,7 +115,7 @@
    "en/pil.json": "dabac812f369d0e8bcb10421b54f223a4ef95cdcb533b81c3ca5dbd10d200c78",
    "en/cip.json": "38fe581e4f38bcd0a00b409e2662dd3a128770c05d46fc157a8eb4f2e2f52cc0",
    "en/bolum.json": "b9bca6fd4f2c5b6fa95fff4c4d781956875248bf72e05934866ace2e6d3fe3ab",
-   "en/m3.json": "502d96e06c791c64f0d12906622eb4976ab10897c4d01dd9e10655089bd6cf50",
+   "en/m3.json": "fe596229069966d3a886e4a9cc767113e5c1253c95cf31f6939fd7ea5235d43b",
    "en/arcade.json": "70c600d3d8f9b5f0de502431c348251a052109dc38dd6002bd00007b39620623",
    "en/events.json": "bd5fc4da379f129b1cd28ddb27ebff80840c3a975de90025612d98ac0c1d1c65",
    "en/rozet.json": "a47dfab7a69d4647a199e3a76ebbfbf1de008e3abb0aea8c4fcb644ea47c894f",
@@ -140,7 +140,7 @@
    "tr/pil.json": "4a165d10f649f1f3ca51df48f4e9fb50069442dc75e90fa71a68283eb78326da",
    "tr/cip.json": "e8159dbc974754e611f2a757c757da5c8da8be55451099019b9c589ee819b5e9",
    "tr/bolum.json": "09b8179d3c78b81da8d31a8166592eefefeafabc530c3e08dd030fc3f46421d7",
-   "tr/m3.json": "c4ca34ec5a7e7f92b0e00ed73fe16b617ef22b6431a9d5797d19bd9a16267d5f",
+   "tr/m3.json": "da7ada84f005b3cd5f894095aeb2802811f6720ec016cbb15dd0d9fbb3a49ebc",
    "tr/arcade.json": "b9b125b0aa96277d30c3dc8422625a7b2cfa32f53a018088ac9da8596fc40b86",
    "tr/events.json": "c87081c0db3a4b47b0e99f3f3a54a3bdd7b54fa892c6c6cdcb8e3104faa1c88d",
    "tr/rozet.json": "603daddf0e134e84736b3c5eb7d765be9baa3d2e2e64c9af481535e4ee26b7fd",
@@ -153,7 +153,7 @@
    "tr/ors.json": "afd16730a0fb89a0b7fbc1bc5437c490f87976c305c06b6956464262b79ad112",
    "tr/paket.json": "3e7d2e707f41ad4ac5a210f26773ffc567be8400be89f4f61d7668b18d48fbae",
    "tr/train.json": "6523a4afddb8c4d6aee5a260c437a1ffa48cd65325bcffef242911e545bc35ea",
-   "index.json#i18n": "e6439aa7a5ad7ce3da77eaa0a364f3bb586ecd6ce27dbd28d9425804e7df5548"
+   "index.json#i18n": "cb8cf055069f18e89d33e80e79938bc435e20e04e94f1448d0333fa0588a9094"
   },
   "hedefOzet": {
    "en/bar": "76e6a728b3592da72c5104e2724489ddf11e7106354850c1840d1b23ad5748ce",
@@ -168,7 +168,7 @@
    "en/pil": "9c7a27c93bc08c4dbd6a5d52a0e11d47cbdab0751fe2552a487a4c8222b12837",
    "en/cip": "3535012cb346decf3f30540b95a24c48b6b9d09bbaadbbd6d4b002c9583a8171",
    "en/bolum": "1e55d7999acb388cb316431b5df4dba57e50d76d7e289af82bed4995b9aec7b5",
-   "en/m3": "6a79a70e9b7276552e9230eb4f7f6c59a908c2717598be088fd8952317a6fa31",
+   "en/m3": "39fbee2d9f09028235998d966f91a217214f519b5ca8f97b1f10ef529a260966",
    "en/arcade": "2adb69145be9706d27db201336beaab84bfd00457d9d0c1f333cec0ad0f2a70f",
    "en/events": "10c3a99e74cc3326f0b9d65a1087d9fd061a193e73ee77a3fc67be70844586ea",
    "en/rozet": "255114ed3df5ca814ade650f5b0672b2e4cac58586366402d24ad0b62efd425c",
@@ -193,7 +193,7 @@
    "tr/pil": "6d7d03563bb30ec26cabf7dde1c18873b7ca0230c139bc9ccea8ee0f36933377",
    "tr/cip": "baf3bff69b7d3c77ca0e241550caf2ce148d2ffb5c77d30f0d40e5e74bfbb801",
    "tr/bolum": "e93679e796118ec2ad836c3c760b6a3cfdd3f76a96bb3a5f4c74fdb0dcf70a2f",
-   "tr/m3": "4621e3a70846ecbf0a81ca3bbef161663f09c97d3a0e52286621689149d6728b",
+   "tr/m3": "895ab3b356819bcbd8309dbcbf407d2657acb39cbee2b1e99b4057f26ef25158",
    "tr/arcade": "0a5794cec56803ed4f1e3f878e4efe81a72baef459ceb486b9a9868dba380080",
    "tr/events": "e6278c54e117f5323886739e231400a566e5014ff173a43bcc402ab1557e3dd6",
    "tr/rozet": "c58716f065c6dd1292863bfc822402fd208e4e9dba3bc44a14bc1b98b94ab46e",

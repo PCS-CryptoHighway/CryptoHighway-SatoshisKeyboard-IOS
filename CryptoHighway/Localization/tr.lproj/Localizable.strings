@@ -4443,6 +4443,8 @@
 "sk.m3.piyasa.emir.eksik" = "ÖNCE FİYAT VE ADET GİR";
 "sk.m3.piyasa.form.eksik" = "ÖNCE AD 2–24 · TICKER 2–8";
 "sk.m3.piyasa.serit.defter" = "DEFTER";
+"sk.m3.piyasa.pozisyon.denemeBitti" = "DENEME BİTTİ";
+"sk.m3.piyasa.pozisyon.klavyeKaybedildi" = "KLAVYE KAYBEDİLDİ";
 
 /* M1-E · E-2 — Pro (plan §0.3 KARAR: MARKET OPS · BLOCKCHAIN · piyasa pili · tuş adları) */
 "sk.pro.baslik" = "MARKET OPS · BLOCKCHAIN";
