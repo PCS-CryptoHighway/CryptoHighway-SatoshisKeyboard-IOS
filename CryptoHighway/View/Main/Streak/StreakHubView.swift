@@ -302,18 +302,15 @@ struct StreakHubView: View {
                     Text("\(streak)")
                         .font(.system(size: normalize(80), weight: .black, design: .monospaced))
                         .contentTransition(.numericText())
-                } else if okunan != nil {
-                    Text(ZeroLaw.dayOne)
+                } else {
+                    // OKUNMADI (`okunan == nil`) — "DAY ONE" bir sıfır sözüdür,
+                    // okunmamış seriye basılmaz: "—". Aynı kap (96pt) korunur,
+                    // okununca sıçrama yok.
+                    Text(okunan != nil ? ZeroLaw.dayOne : ZeroLaw.unknownTight)
                         .font(.system(size: normalize(32), weight: .black, design: .monospaced))
-                        .tracking(normalize(7))
+                        .tracking(okunan != nil ? normalize(7) : 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                } else {
-                    // OKUNMADI — "DAY ONE" bir sıfır sözüdür, okunmamış seriye
-                    // basılmaz. Aynı kap (96pt) korunur: okununca sıçrama yok.
-                    Text(ZeroLaw.unknownTight)
-                        .font(.system(size: normalize(32), weight: .black, design: .monospaced))
-                        .lineLimit(1)
                 }
             }
             .frame(height: normalize(96))

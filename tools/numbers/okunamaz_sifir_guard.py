@@ -236,7 +236,7 @@ def main():
                      % hub.count("DurustSeri.gosterilecek("))
     if 'AppLocale.t("sk.m3.durum.soruluyor")' not in hub:
         ihlal.append("O5 StreakHubView — kahraman bilinmeyende `sk.m3.durum.soruluyor` sesi yok")
-    if "Text(ZeroLaw.unknownTight)" not in hub:
+    if "Text(okunan != nil ? ZeroLaw.dayOne : ZeroLaw.unknownTight)" not in hub:
         ihlal.append("O5 StreakHubView — kahraman bilinmeyende `—` basmıyor")
     # O6
     pl = oku("Components/ParallelLanes/ParallelLanesReading.swift")
@@ -254,9 +254,8 @@ def main():
             print("❌ " + i)
         print("🔴 OKUNAMAYAN SAYI 0 BASILIYOR — %d ihlal" % len(ihlal))
         return 1
-    print("✅ okunamayan sayı `—`, gerçek 0 ayrı (%d dosya · kapı izni %d · borç %d)"
-          % (len(dosyalar), sum(sum(a.values()) for a in IZIN_O1.values()) + sum(IZIN_O2.values()) + sum(IZIN_O3.values()),
-             sum(BORC_O3.values())))
+    izin_n = sum(sum(a.values()) for a in IZIN_O1.values()) + sum(IZIN_O2.values()) + sum(IZIN_O3.values())
+    print(f"✅ okunamayan sayı `—`, gerçek 0 ayrı ({len(dosyalar)} dosya · kapı izni {izin_n} · borç {sum(BORC_O3.values())})")
     return 0
 
 
