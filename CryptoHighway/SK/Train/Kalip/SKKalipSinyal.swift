@@ -298,7 +298,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                              degerRengi: Self.pnlRengi(s.hedefNetP1x))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(s.stopUcretP1x)), deger: "")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"),
-                             deger: String(format: "%.5f", s.adet) + " · " + Self.kat(s.kaldiracKati, dil))
+                             deger: SKSayi.sayi(s.adet, hane: 5, dil: dil) + " · " + Self.kat(s.kaldiracKati, dil))
         }
     }
 
@@ -454,8 +454,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
 
     /// 2 → "2" · 0,5 → "0.5" / TR "0,5".
     private static func ondalik(_ n: Double, _ dil: SKParaDili) -> String {
-        let s = n == n.rounded() ? String(format: "%.0f", n) : String(format: "%.1f", n)
-        return dil == .tr ? s.replacingOccurrences(of: ".", with: ",") : s
+        SKSayi.sayi(n, hane: 0...1, dil: dil)   // K6 N3: tek biçim kapısı (sondaki sıfır düşer)
     }
 
     /// Risk yüzdesi — EN "2%" · TR "%2" (KARAR 52: TR'de işaret önde).
@@ -466,8 +465,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
 
     /// Kaldıraç katı — EN "1.2x" · TR "1,2x" (KARAR 62).
     private static func kat(_ k: Double, _ dil: SKParaDili) -> String {
-        let s = String(format: "%.1f", k)
-        return (dil == .tr ? s.replacingOccurrences(of: ".", with: ",") : s) + "x"
+        SKSayi.kaldirac(k, dil: dil)   // K6 N3 + KARAR 62: tek biçim kapısı
     }
 
     /// "15m" → 900 sn · "1h" → 3600 sn (kesme 'close' = sinyal mumunun aralığı).

@@ -148,7 +148,7 @@ struct SKTrainKoku: View {
             HStack(spacing: normalizeWidth(8)) {
                 SKRozet(metin: Self.turAdi(d.tur), renk: .rdlAmber)
                 if let s = d.sure {
-                    Text(AppLocale.t("sk.train.kart.sure", s.aralik, TrueScale.exact(s.tur)))
+                    Text(AppLocale.t("sk.train.kart.sure", s.aralik, TrueScale.exact(s.tur, dil: AppLocale.paraDili)))
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
@@ -224,7 +224,7 @@ struct SKTrainKoku: View {
                     .foregroundStyle(y.kilitli ? Color.rdlSoluk : Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: 0)
-                Text(verbatim: "\(TrueScale.exact(y.biten))/\(TrueScale.exact(y.yayindaki))")
+                Text(verbatim: "\(TrueScale.exact(y.biten, dil: AppLocale.paraDili))/\(TrueScale.exact(y.yayindaki, dil: AppLocale.paraDili))")
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
@@ -250,10 +250,10 @@ struct SKTrainKoku: View {
 
     private func sayaclar(_ s: SKTrainHomeDTO.Sayaclar) -> some View {
         HStack(spacing: normalizeWidth(8)) {
-            sayac("LESSONS", "sk.train.bolum.dersler", TrueScale.exact(s.bitenDers))
+            sayac("LESSONS", "sk.train.bolum.dersler", TrueScale.exact(s.bitenDers, dil: AppLocale.paraDili))
             sayac("SCORECARD AVG", "sk.train.etiket.karneOrtalama", Self.karnePuani(s.karneOrtalamasi))
             // 0'da sayı değil ZeroLaw sözü — üst çubuğun seri çipiyle aynı rol (K10).
-            sayac("Daily Streak", "sk.train.etiket.seri", s.dailyStreak > 0 ? TrueScale.exact(s.dailyStreak) : ZeroLaw.dayOne)
+            sayac("Daily Streak", "sk.train.etiket.seri", s.dailyStreak > 0 ? TrueScale.exact(s.dailyStreak, dil: AppLocale.paraDili) : ZeroLaw.dayOne)
         }
         .id(Self.ilerlemeCipasi)
     }
@@ -271,7 +271,7 @@ struct SKTrainKoku: View {
     /// Karne puanı 0–100 (Server `tur.service`); hiç puan yoksa `nil` → "—".
     private static func karnePuani(_ p: Double?) -> String {
         guard let p else { return "—" }
-        return TrueScale.exact(Int(p.rounded()))
+        return TrueScale.exact(Int(p.rounded()), dil: AppLocale.paraDili)
     }
 
     // MARK: TRUE MIND — mevcut VM; karanlık sistemin yüzeyi olmaz (`TrueMindCard` kuralı)
@@ -303,7 +303,7 @@ struct SKTrainKoku: View {
     /// Günün işi KALAN olarak — `TrueMindCard.kalanSatiri` ile aynı iki söz.
     private func kalanMetni(_ h: TmeHome) -> Text {
         TrueMind.showsCount(h.today.remaining)
-            ? Text(verbatim: "\(TrueScale.exact(h.today.remaining)) ") + Text("tme.day.toGo")
+            ? Text(verbatim: "\(TrueScale.exact(h.today.remaining, dil: AppLocale.paraDili)) ") + Text("tme.day.toGo")
             : Text("tme.day.open")
     }
 
@@ -360,7 +360,7 @@ struct SKTrainKoku: View {
                 Button { cipeGit(.trainUstalik) } label: {
                     VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                         HStack(spacing: normalizeWidth(8)) {
-                            SKYuzeyDegeri(metin: TrueScale.exact(u.yayindakiDers), renk: .rdlAmber)
+                            SKYuzeyDegeri(metin: TrueScale.exact(u.yayindakiDers, dil: AppLocale.paraDili), renk: .rdlAmber)
                             Spacer(minLength: 0)
                             Text(verbatim: "›").rdlYazi(.eylem).foregroundStyle(Color.rdlSoluk)
                         }

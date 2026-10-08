@@ -103,7 +103,7 @@ struct SKKarne: View {
         SKKarneSatiri(etiket: seferEtiketi, deger: seferDegeri.0, renk: seferDegeri.1, buyuk: true)
         if let puan = sefer.karne?["puan"]?.sayi, puan.isFinite {
             SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.karne", value: "SCORECARD"),
-                          deger: String(format: "%.0f", puan), renk: .rdlMetin)
+                          deger: SKSayi.sayi(puan, hane: 0, dil: AppLocale.paraDili), renk: .rdlMetin)
         }
         if let gold = sefer.odul?.gold {
             HStack {

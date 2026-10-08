@@ -2,6 +2,12 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS K6 BİRLEŞİM-4 — 4. dalga hazırlığı (dal `sk-k6-birlesim-4`, worktree `../IOS-k6-birlesim-4`, taban `origin/sk-k6-birlesim-3` @ `fa0365f9`; sunucu `Server-birlesim-3`; Opus 5.5 · High; orkestra local_518f9c8c) · **`sk`ye BİRLEŞMEDİ** (Reader)
+- **Merge 1** `215badfc` ← `sk-yol-supurme` 22b7c2fc: DURUM + nobetler.sh çakışması, iki taraf korundu; taban 408 + ad_yol_sizinti_guard = 409.
+- **Merge 2** `dcbdeb13` ← `sk-train-k` 16bf4390: DURUM + nobetler.sh + kap_zemini_taban çakışması, iki taraf korundu; taban 409 + sk_train_guard = 410; kap zemini birleşik ağaçta ölçüldü 131/167 (= 142 + 1 + 24).
+- **MZ11** `4be54472`: kırmızı önce gösterildi (16/17, MZ11 YEŞİL kaçıyor). Kök sebep: SPLIT 986f3d08'den beri KAPSAMLI açık, nöbette kapsam kaybını yakalayan kural YOKTU. Yeni Z7b: sunucu `kul-kaynagi.ts`te `<kapı>Kapisi` kararı olan kapının iOS hedefi `devre_disi: "kapsam"` olmak zorunda; karar dosyası gerçek sunucudan okunur, okunamazsa kırmızı (ölçüldü). Mutasyon **17/17**.
+- **Anlam çakışması** (iki dal ayrı ayrı yeşil, birleşimde 2 kırmızı: `gold_bakiye_bicimi` 9 · `sk_sayi_bicim` 3): Train kodu K6 kurallarından önce yazılmıştı. `SKTrainKoku` (8) + `SKAltNavigator` (1) dilsiz `TrueScale.exact(` → `dil: AppLocale.paraDili` (KARAR 52 b); `SKKalipSinyal` adet/ondalık/kat + `SKKarne` + `SKTrainIlerleme` puan `String(format: "%…f")` → `SKSayi.sayi/kaldirac` (N3). EN çıktısı aynı; TR ondalık virgülü artık doğru. → ✅ 410 nöbet, kırmızı 0.
+
 ## 2026-10-08 · iOS K6 BİRLEŞİM 3. DALGA (dal `sk-k6-birlesim-3`, worktree `../IOS-k6-birlesim-3`, taban `origin/sk-k6-birlesim-2` @ `b39e0bfe`; orkestra `local_640730ca`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ** (Reader, `BIRLESIM-BETIGI-2.md` Blok 12)
 - **Merge sırası (`--no-ff`):** `9e426920` ← sk-k6-dizeler ee9770b3 · `bcfa4c7e` Manip düzeltmesi · `df9f2d7c` ← sk-barbell 6aceeb33 · `39172390` ← sk-streak-chain a4efc69e.
 - **Çakışmalar hunk hunk:** `SKArcadeBilesenleri` · `SKEmirPaneli` · `SKUyanisStrikeSahnesi` ×2 · `FightBoutView` → I-K6-7 satırı (öteki tarafın `dil:`/SKSayi çağrıları aynen + `RDLCarpanliMetin`/`SKSayi.carpan`); dosya bütünüyle seçilmedi (ilk deneme `--theirs` kardeş değişikliklerini geri alıyordu, ölçülüp geri çevrildi). DURUM iki tarih de korundu. `NOBET_TABANI` 406 + carpan_kasa 407 + sk_barbell_kaynak 408 = koşan 408.

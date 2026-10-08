@@ -217,7 +217,7 @@ struct SKAltNavigator: View {
         else { return "" }
         if r.tur == .claim { return SKKabukMetin.t("kabuk.rozet.toplanacak", r.sayi) }
         // Train nabzı: "N WAITING" (Train kataloğunun kendi sözü); seri uyarısı aynen.
-        if nabiz.trainNabiz > 0 { return "\(TrueScale.exact(r.sayi)) " + AppLocale.t("sk.train.durum.bekliyor", value: "WAITING") }
+        if nabiz.trainNabiz > 0 { return "\(TrueScale.exact(r.sayi, dil: AppLocale.paraDili)) " + AppLocale.t("sk.train.durum.bekliyor", value: "WAITING") }
         return SKKabukMetin.t("kabuk.rozet.seri")
     }
 

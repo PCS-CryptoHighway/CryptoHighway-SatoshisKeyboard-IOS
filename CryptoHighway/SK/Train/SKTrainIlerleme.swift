@@ -180,7 +180,7 @@ private struct SKIlerlemeSatiri: View {
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
                 if let puan {
-                    Text("\(AppLocale.t("sk.train.etiket.karne", value: "SCORECARD")) · \(String(format: "%.0f", puan))")
+                    Text("\(AppLocale.t("sk.train.etiket.karne", value: "SCORECARD")) · \(SKSayi.sayi(puan, hane: 0, dil: AppLocale.paraDili))")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlAmber)
