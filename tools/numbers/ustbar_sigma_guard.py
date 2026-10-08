@@ -39,7 +39,9 @@ tabanda da sığmazsa M0'ın kendi davranışı: kayan şerit.
        · m0      : REHBER · $10,038 · 40.000 gold · 40 H2O · 🔥 1
        · gercek  : REHBER · $10.038,00 · 40.000 gold · 385,56 H2O · 🔥 1
      `buyuk` ($ 7 hane · gold 6 · H2O 385,56 · 🔥 365) yasa DEĞİL, ölçüm:
-     oranı yazılır (M0 da bu değerlerle taşar; karar notu DURUM'da).
+     oranı yazılır. KARAR 72 (`KARAR-NOTU-USTBAR-ROL-2026-10-08.md`): 12 pt
+     rol ve 2 haneli `$` kalır, tabanda sığmayan şerit M0 gibi KAYAR (kayma
+     kabulü); yeniden açılma koşulu gerçek oyuncu karesinde kayma.
 
 ═══ ÖLÇÜM TABLOSU — NEREDEN GELDİ ═════════════════════════════════════════
 Genişlikler pt, `CTLineGetTypographicBounds` (macOS, 2026-10-08): SF Mono =
@@ -233,7 +235,7 @@ def main() -> int:
             if oran < ASGARI_OLCEK:
                 ihlal.append("S3 %s/%s şeridi %.1f pt, şerit %.0f pt → oran %.3f < %.2f (seri çipi solmanın altına düşer)."
                              % (ad, aile_ad, w, serit_pt, oran, ASGARI_OLCEK))
-    buyuk = ["   · buyuk   %-8s %6.1f pt → oran %.3f (ölçüm; yasa değil)" %
+    buyuk = ["   · buyuk   %-8s %6.1f pt → oran %.3f (KARAR 72 · kayma kabulü; yasa değil)" %
              (aile_ad, serit_genisligi(BUYUK, aile), min(1.0, serit_pt / serit_genisligi(BUYUK, aile)))
              for aile, aile_ad in ((0, "SF Mono"), (1, "Inter"))]
 
