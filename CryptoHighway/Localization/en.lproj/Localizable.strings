@@ -4141,7 +4141,7 @@
 "sk.arcade.kazaniyor" = "Winning right now";
 "sk.arcade.kaybediyor" = "Losing right now";
 "sk.arcade.sonTurlar" = "LAST ROUNDS";
-"sk.arcade.serix" = "%@ x%@";
+"sk.arcade.serix" = "%@ %@x";
 "sk.arcade.turlar" = "YOUR ROUNDS";
 "sk.arcade.turlar.bos" = "EMPTY · NO ROUNDS YET";
 "sk.arcade.seri" = "%@ WINS IN A ROW";
@@ -4699,9 +4699,9 @@
 "sk.ors.secici.trial" = "Trial · can't be reforged";
 "sk.ors.seviye" = "level %d";
 "sk.ors.tarif.baslik" = "RECIPE";
-"sk.ors.tarif.boost" = "Boost Scroll ×%d";
+"sk.ors.tarif.boost" = "Boost Scroll %dx";
 "sk.ors.tarif.boostac" = "Use a Boost Scroll";
-"sk.ors.tarif.copy" = "Copy Scroll ×%d";
+"sk.ors.tarif.copy" = "Copy Scroll %dx";
 "sk.ors.tarif.dolar" = "Virtual $";
 "sk.ors.tarif.donusum" = "Transform: %@ → %@ · leverage unchanged";
 "sk.ors.tarif.gold" = "gold";

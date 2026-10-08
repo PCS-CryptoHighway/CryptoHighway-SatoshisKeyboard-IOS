@@ -3965,7 +3965,7 @@
 "sk.arcade.kazaniyor" = "Şu an kazanıyorsun";
 "sk.arcade.kaybediyor" = "Şu an kaybediyorsun";
 "sk.arcade.sonTurlar" = "SON TURLAR";
-"sk.arcade.serix" = "%@ x%@";
+"sk.arcade.serix" = "%@ %@x";
 "sk.arcade.turlar" = "TURLARIN";
 "sk.arcade.turlar.bos" = "BOŞ · HENÜZ TUR YOK";
 "sk.arcade.seri" = "%@ ÜST ÜSTE KAZANÇ";
@@ -4523,9 +4523,9 @@
 "sk.ors.secici.trial" = "Deneme · reforge edilmez";
 "sk.ors.seviye" = "seviye %d";
 "sk.ors.tarif.baslik" = "TARİF";
-"sk.ors.tarif.boost" = "Boost Scroll ×%d";
+"sk.ors.tarif.boost" = "Boost Scroll %dx";
 "sk.ors.tarif.boostac" = "Boost Scroll kullan";
-"sk.ors.tarif.copy" = "Copy Scroll ×%d";
+"sk.ors.tarif.copy" = "Copy Scroll %dx";
 "sk.ors.tarif.dolar" = "Sanal $";
 "sk.ors.tarif.donusum" = "Dönüşüm: %@ → %@ · kaldıraç aynı";
 "sk.ors.tarif.gold" = "gold";
