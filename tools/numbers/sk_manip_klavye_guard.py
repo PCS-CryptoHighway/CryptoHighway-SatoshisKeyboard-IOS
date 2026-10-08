@@ -28,6 +28,10 @@ Prototip `PositionPanel.tsx`: `keyboard ? displayName(keyboard) : …`.
        (Blok 83 `sk-birlesim-7`; kök yoksa ÖLÇÜLEMEDİ).
   M6 · (tur 15, Server Blok 83 KARAR 75 b) taht kaybında sunucu manip
        pozisyonunu `legend-lost` ile kapatır; iOS düz "CLOSED" yazıyordu.
+  M8 · (tur 17, Server Blok 87/95) kapanan satırın adı Server m3 anahtarından
+       (`sk.m3.piyasa.pozisyon.denemeBitti` · `.klavyeKaybedildi`); terminal
+       sebep çözücüsünden türetme (yerel kopya) 🔴; Server'da anahtar yoksa
+       ÖLÇÜLEMEDİ (Blok 87 inmemiş kök).
        Sunucunun koyduğu HER sebep (`MANIP_KAPANIS_SEBEPLERI` − manual −
        liquidation) iOS `SKKapanisSebebi`de var ve DTO'nun
        `sunucuSebebi` kümesinde → etiket terminalin çözücüsünden
@@ -85,6 +89,10 @@ def kodsuz(metin):
     return "\n".join(s for s in metin.splitlines() if not s.lstrip().startswith("//"))
 
 
+# Server manip kapanış sebebi → m3 anahtarı (Server `manip-kapanis-anahtari.test.ts`).
+M3_KAPANIS_ANAHTARI = {"trial-ended": "denemeBitti", "legend-lost": "klavyeKaybedildi"}
+
+
 def main():
     ihlal = []
 
@@ -111,7 +119,7 @@ def main():
             ihlal.append("M3 · terminal kartı klavye adını KALDIRAÇTAN türetiyor (`gorunenAd(kademe: SKAjan.kademe(kaldirac:…), arti: 0)`) — Paragon +30 '+0' okunur.")
 
     kartlar = kodsuz(blok(bilet, "struct SKManipPozisyonlarKarti") or "")
-    if not re.search(r"closeReason|sunucuSebebi", kartlar) or not re.search(r"SKKapanisSebebi\.trialEnded|SKIslemSebebi\.metin", kartlar):
+    if not re.search(r"closeReason|sunucuSebebi", kartlar) or not re.search(r"SKKapanisSebebi\.trialEnded|SKIslemSebebi\.metin|sk\.m3\.piyasa\.pozisyon\.denemeBitti", kartlar):
         ihlal.append("M4 · manip kapanan satırı `closeReason` `trial-ended`i terminalin sebep çözücüsüyle adlandırmıyor.")
 
     kot = blok(oku(SERVIS) or "", "struct SKKotasyonDTO") or ""
@@ -161,9 +169,32 @@ def main():
                 ihlal.append(f"M6 · iOS `SKKapanisSebebi` '{r}' sebebini tanımıyor — manip satırı ham kod basar.")
             elif not re.search(rf"\.{vakalar[r]}\b", kume):
                 ihlal.append(f"M6 · manip `sunucuSebebi` '{r}' sebebini adlandırmıyor — kapanan satır düz CLOSED okunur (Server sebebi kaybolur).")
-        etiket = kodsuz(blok(bilet, "private func kapanisEtiketi") or "")
-        if "sunucuSebebi" not in etiket or "SKIslemSebebi.metin" not in etiket:
-            ihlal.append("M6 · `kapanisEtiketi` sunucu sebebini (`sunucuSebebi`) terminal çözücüsünden geçirmiyor.")
+        etiket = blok(bilet, "private func kapanisEtiketi") or ""
+        etiket_kodu = kodsuz(etiket)
+        if "sunucuSebebi" not in etiket_kodu:
+            ihlal.append("M6 · `kapanisEtiketi` sunucu sebebini (`sunucuSebebi`) okumuyor.")
+        # M8 (tur 17, Server Blok 87/95): kapanan manip satırının adı Server m3
+        # anahtarındadır (`piyasa.pozisyon.denemeBitti` · `.klavyeKaybedildi`;
+        # Server `tests/sk/manip-kapanis-anahtari.test.ts` eşlemi). iOS adı
+        # terminal sebep çözücüsünden türetip büyütüyordu (yerel kopya).
+        m3_en = oku(sunucu / "src/content/sk/i18n/en/m3.json")
+        m3_tr = oku(sunucu / "src/content/sk/i18n/tr/m3.json")
+        if m3_en is None or m3_tr is None:
+            ihlal.append(f"M8 · ÖLÇÜLEMEDİ: Server m3.json yok ({sunucu.name}).")
+        else:
+            for r in sebepler:
+                if r in ("manual", "liquidation"):
+                    continue
+                ad = M3_KAPANIS_ANAHTARI.get(r)
+                if ad is None:
+                    ihlal.append(f"M8 · Server sebebi '{r}' için m3 anahtar eşlemi yok — yeni sebep, eşlemi yaz.")
+                    continue
+                if f'"piyasa.pozisyon.{ad}"' not in m3_en or f'"piyasa.pozisyon.{ad}"' not in m3_tr:
+                    ihlal.append(f"M8 · Server m3 `piyasa.pozisyon.{ad}` taşımıyor ({sunucu.name}) — Blok 87 inmemiş kök.")
+                elif f'"sk.m3.piyasa.pozisyon.{ad}"' not in etiket_kodu:
+                    ihlal.append(f"M8 · `kapanisEtiketi` '{r}' adını Server anahtarından (`sk.m3.piyasa.pozisyon.{ad}`) okumuyor.")
+            if "SKIslemSebebi.metin" in etiket_kodu:
+                ihlal.append("M8 · `kapanisEtiketi` adı terminal sebep çözücüsünden türetiyor (yerel kopya) — Server m3 anahtarı tek kaynak.")
 
     if ihlal:
         print("🔴 SK MANİP KLAVYE NÖBETİ:")
