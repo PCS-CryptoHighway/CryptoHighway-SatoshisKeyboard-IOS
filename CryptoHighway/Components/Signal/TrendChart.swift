@@ -19,11 +19,14 @@ struct TrendChart: View {
                 direction: trendValue >= 0 ? .right : .left
             )
             HStack(spacing: normalizeWidth(64)){
-                Text("-1,0")
-                Text("-0,5")
-                Text("0    ")
-                Text("0,5")
-                Text("1,0")
+                // Eksen sayıları oyuncunun diliyle (EN `0.5` · TR `0,5`); sabit
+                // TR literali EN'de de virgül basıyordu. Probabilities ile tek biçim.
+                // Nöbet: `sunucu_tr_alani_guard` S3.
+                Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))
+                Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
+                Text(verbatim: "0    ")
+                Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
+                Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
                    
             }
             .font(.inter(normalize(9), weight: .bold))

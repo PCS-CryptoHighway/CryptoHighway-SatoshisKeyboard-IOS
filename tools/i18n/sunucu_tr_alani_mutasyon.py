@@ -21,6 +21,7 @@ KART = UYG / "NewComponents" / "Activity" / "DailyChallengeActivityCard.swift"
 SIGNAL = UYG / "View" / "Main" / "Signal" / "Signal.swift"
 TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
 EN = UYG / "Localization" / "en.lproj" / "Localizable.strings"
+TREND = UYG / "Components" / "Signal" / "TrendChart.swift"
 NOBET = Path(__file__).with_name("sunucu_tr_alani_guard.py")
 
 MUTASYONLAR = [
@@ -45,6 +46,8 @@ MUTASYONLAR = [
      '"signal.egilim.yok" = "N/A";', '"signal.egilim.yok" = "NONE";'),
     ("M11 iOS Server'da olmayan söz uydurur", "S2", TR,
      '"signal.egilim.yok" = "YOK";', '"signal.egilim.yok" = "YOK";\n"signal.egilim.FLAT" = "DÜZ";'),
+    ("M12 Signal ekseni sabit TR ondalığa döner", "S3", TREND,
+     "Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))", 'Text("0,5")'),
 ]
 
 

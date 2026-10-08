@@ -23,6 +23,9 @@ okumuyordu:
      içinden geçer (model dosyası hariç).
   S2 iOS sözleri (`signal.egilim.*`, EN+TR) Server haritasıyla birebir aynı.
      Server dosyası yoksa ÖLÇÜLEMEDİ = kırmızı (sessizce yeşil olmaz).
+  S3 (aynı ekran, kare turunda bulundu) Uygulamada `Text("…1,0…")` gibi sabit
+     ondalık literal yok: Signal trend ekseni EN'de de `0,5` basıyordu. Sayı
+     `SKSayi.sayi(…, dil:)` ile dile göre yazılır.
 """
 import pathlib
 import re
@@ -86,6 +89,8 @@ def main():
         kod = yorumsuz(p.read_text(encoding="utf-8"))
         r = p.relative_to(UYG)
         for i, satir in enumerate(kod.splitlines(), 1):
+            if re.search(r'Text\("[-+−]?[0-9]+[,.][0-9]+[^"]*"\)', satir):
+                ihlal.append("S3 %s:%d sabit ondalık literal (dile göre değil): %s" % (r, i, satir.strip()))
             if re.search(r"\bmodifier\??\.(title|description)\b", satir):
                 ihlal.append("D3 %s:%d değiştirici metnini ham basıyor: %s" % (r, i, satir.strip()))
             if re.search(r"\bmodifier\??\.gosterilen(Ad|Aciklama)\b", satir):
