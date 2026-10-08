@@ -102,17 +102,39 @@ SLOT = IOS_KOK / "CryptoHighway/Components/Identity/IdentityAppearanceSlot.swift
 EN = IOS_KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 TR = IOS_KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 DUSUS = SRV_KOK / "src/features/lfa/lfa.drop.ts"
+ISCI = SRV_KOK / "src/workers/lfa-leaderboard-reward.worker.ts"
+CALISTIRICI = SRV_KOK / "src/workers/run-worker.ts"
+ICERIK = SRV_KOK / "src/content/set-merdiveni/set-merdiveni.icerik.ts"
+PAKET_EN = IOS_KOK / "ContentPacks/set-merdiveni-strings.en.strings"
+PAKET_TR = IOS_KOK / "ContentPacks/set-merdiveni-strings.tr.strings"
 
 ONEK = "identity.ladder."
 KANAL_ANAHTARI = "identity.ladder.channel"
+KANITSIZ_ANAHTARI = "identity.ladder.effect.named.unproven"
 
 # ── Y1 · kanalın CANLI olduğunu söyleyen sunucu çapaları ─────────────────────
-# "Kanal var" iddiası bir dosya adıyla kapanmaz: havuzun kimlik parçalarını
-# İÇERDİĞİNİ ve düşen satırın KAZANIM izini taşıdığını da ölçeriz.
+# Birlesim-6 tur 13 (2026-10-08): kanal LFA düşüşü DEĞİL, tablo kapanışıdır
+# (RANK_SLICE). LFA düşüş havuzu kimlik reliklerini `NOT: RELIK_DISLAMA` ile
+# DIŞLAR; eski çapalar (resolveTieredDrop · consumable:false · EARNED_DROP)
+# dosyada durduğu için nöbet ölü kanala yeşil yakıyordu (Server
+# `set-merdiveni/rank-slice/SEVK-NOTU.md` §Niye). Çapalar artık ödül işçisinde:
+# işçi koşulsuz başlar, rank 11–25 eşya verir, verilen satır EARNED_RANK doğar.
 KANAL_CAPALARI = (
-    ("resolveTieredDrop", "tiered düşüş çözücüsü"),
-    ("consumable: false", "havuz süzgeci — kimlik parçaları bu süzgeçten geçer"),
-    ("EARNED_DROP", "kazanım izi — rozet hakkını SAHİCİ yapan damga"),
+    ("ISCI", re.compile(r"async function grantRewardItem\("), "ödül işçisi eşyayı yazar"),
+    ("ISCI", re.compile(r"acquisition:\s*'EARNED_RANK'"), "kazanım izi — rozet hakkını SAHİCİ yapan damga"),
+    ("ISCI", re.compile(r'rankEnd:\s*25,\s*tierName:\s*"Normal"'), "eşya veren son sıra dilimi"),
+    ("CALISTIRICI", re.compile(r"^\s*startLFALeaderboardRewardWorker\(\);", re.M), "işçi koşulsuz başlar"),
+)
+# Olumsuz çapa: düşüş havuzu relikleri dışlamaya DEVAM etmeli. Dışlama kalkarsa
+# LFA düşüşü kimlik parçası verir ⇒ kanal cümlesi yeniden ölçülür.
+OLU_KANAL_CAPASI = "NOT: RELIK_DISLAMA"
+
+# ── Y14 · ölü kanalın sözlüğü (oyuncu dizesinde YASAK) ───────────────────────
+OLU_SOZLUK = (
+    re.compile(r"\b(?:fall|falls|drop|drops|dropped)\b", re.I),
+    re.compile(r"düşer|düşüş|düşen", re.I),
+    re.compile(r"\b(?:combo|kombo)\b", re.I),
+    re.compile(r"omegatsu", re.I),
 )
 
 # ── Y5 · sahte aciliyet sözlüğü (EN + TR) ────────────────────────────────────
@@ -209,6 +231,49 @@ def _govde(kod: str, desen: re.Pattern) -> str | None:
     return None
 
 
+_LITERAL = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"")
+
+
+def _zincir(kod: str, alan: str) -> str | None:
+    """`alan: 'a' +\\n 'b'` zincirini tek dizeye birleştirir (TS literal)."""
+    m = re.search(rf"\b{alan}:\s*", kod)
+    if not m:
+        return None
+    i, parcalar = m.end(), []
+    while True:
+        t = _LITERAL.match(kod, i)
+        if not t:
+            break
+        parcalar.append(t.group(0)[1:-1].replace("\\'", "'").replace('\\"', '"'))
+        i = t.end()
+        arti = re.match(r"\s*\+\s*", kod[i:])
+        if not arti:
+            break
+        i += arti.end()
+    return "".join(parcalar) if parcalar else None
+
+
+def sunucu_metinleri(ts: str) -> dict[str, tuple[str, str]]:
+    """Server `METINLER` → anahtar → (EN, TR). Blok bulunamazsa boş."""
+    m = re.search(r"export const METINLER\b[^=]*=\s*\[", ts)
+    if not m:
+        return {}
+    son = ts.find("] as const;", m.end())
+    blok = ts[m.end():son if son != -1 else len(ts)]
+    out: dict[str, tuple[str, str]] = {}
+    for parca in re.split(r"\n  \{", blok):
+        a = re.search(r"\banahtar:\s*'([^']+)'", parca)
+        en, tr = _zincir(parca, "enMetin"), _zincir(parca, "trMetin")
+        if a and en is not None and tr is not None:
+            out[a.group(1)] = (en, tr)
+    return out
+
+
+def _coz(deger: str) -> str:
+    """`.strings` kaçışlarını çözer (karşılaştırma için)."""
+    return deger.replace('\\"', '"').replace("\\n", "\n").replace("%%", "%")
+
+
 def _yer_tutucular(kalip: str) -> set:
     """`%1$d` gibi konumlu yer tutucuların (konum, tür) kümesi."""
     return {(int(k), t) for k, t in re.findall(r"%(\d+)\$([@dDiuUfF])", kalip)}
@@ -219,7 +284,10 @@ def main() -> int:
     for ad, p in (("merdiven şeridi", SERIT), ("Dōjō odası", ODA),
                   ("5/5 mührü", MUHUR), ("görünüm slotu", SLOT),
                   ("EN tablosu", EN), ("TR tablosu", TR),
-                  ("sunucu düşüş yolu", DUSUS)):
+                  ("sunucu düşüş yolu", DUSUS), ("sunucu ödül işçisi", ISCI),
+                  ("sunucu işçi başlatıcısı", CALISTIRICI),
+                  ("sunucu merdiven içeriği", ICERIK),
+                  ("paket EN dizeleri", PAKET_EN), ("paket TR dizeleri", PAKET_TR)):
         if not p.exists():
             print(f"🔴 VAKUM: {ad} yok — {p}")
             print("   'Kural ihlali yok' ile 'dosyayı bulamadım' AYRI şeylerdir.")
@@ -233,6 +301,21 @@ def main() -> int:
     en = strings_kayitlari(EN.read_text(encoding="utf-8"))
     tr = strings_kayitlari(TR.read_text(encoding="utf-8"))
     dusus = DUSUS.read_text(encoding="utf-8")
+    sunucu_kaynak = {"ISCI": ISCI.read_text(encoding="utf-8"),
+                     "CALISTIRICI": CALISTIRICI.read_text(encoding="utf-8")}
+    icerik_ts = ICERIK.read_text(encoding="utf-8")
+    sunucu = sunucu_metinleri(icerik_ts)
+    if len(sunucu) < 14:  # 2026-10-08 ölçümü: 14 anahtar
+        print(f"🔴 VAKUM: Server `METINLER`den yalnız {len(sunucu)} metin ayrıştırıldı (<14) — "
+              "canlı = sunucu yasası (Y15) kör.")
+        return 2
+    olu = {d: re.search(rf"oluCumle{d}:\s*(['\"])(.+?)\1", icerik_ts) for d in ("EN", "TR")}
+    if not all(olu.values()):
+        print("🔴 VAKUM: Server `SEVK_BORCU.oluCumleEN/TR` ayrıştırılamadı — ölü cümle yasası (Y14) kör.")
+        return 2
+    olu_cumle = {d: m.group(2) for d, m in olu.items()}
+    paket = {"paket EN": strings_kayitlari(PAKET_EN.read_text(encoding="utf-8")),
+             "paket TR": strings_kayitlari(PAKET_TR.read_text(encoding="utf-8"))}
 
     en_merdiven = {k: v for k, v in en.items() if k.startswith(ONEK)}
     tr_merdiven = {k: v for k, v in tr.items() if k.startswith(ONEK)}
@@ -293,11 +376,16 @@ def main() -> int:
             ihlal.append(
                 f"Y1 · `{KANAL_ANAHTARI}` {tablo_adi} tablosunda GEÇERLİ bir "
                 "kayıt olarak yok (anahtar bozuk bir satırın içinde olabilir).")
-    for sembol, ne in KANAL_CAPALARI:
-        if sembol not in dusus:
+    for dosya, desen, ne in KANAL_CAPALARI:
+        if not desen.search(sunucu_kaynak[dosya]):
             ihlal.append(
-                f"Y1 · sunucu düşüş yolunda `{sembol}` YOK ({ne}). Kanal ölmüşse "
+                f"Y1 · sunucu {dosya} çapası `{desen.pattern}` YOK ({ne}). Kanal ölmüşse "
                 "merdiven kazanılamaz bir içeriktir — ve kanalsız içerik ÜRETİLMEZ.")
+    havuz = _govde(dusus, re.compile(r"function\s+kademeliDropHavuzu\s*\("))
+    if havuz is None or OLU_KANAL_CAPASI not in havuz:
+        ihlal.append(
+            f"Y1 · `kademeliDropHavuzu` `{OLU_KANAL_CAPASI}` taşımıyor — LFA düşüşü "
+            "kimlik reliklerini artık dışlamıyor olabilir; kanal cümlesi yeniden ölçülmeli.")
 
     # ═══ Y2 · KAZANILAN ≠ SATIN ALINAN ═══════════════════════════════════════
     altin_sayisi = serit.count("brandGold")
@@ -315,14 +403,17 @@ def main() -> int:
             "Y2 · tek `brandGold` kullanımı `rozetRengi` gövdesinin DIŞINDA — "
             "renk kararı kapıdan kaçmış.")
     else:
-        ad_dali = re.search(r"case\s+\.ad\s*:\s*return\s+Color\.brandGold", renk_govdesi)
+        ad_dali = re.search(
+            r"case\s+\.ad\s*:\s*return\s+kanitli\s*\?\s*Color\.brandGold\s*:\s*hat\.accent",
+            renk_govdesi)
         alt_dal = re.search(r"case\s+\.cevap,\s*\.durus\s*:\s*return\s+hat\.accent",
                             renk_govdesi)
         if not ad_dali:
             ihlal.append(
-                "Y2 · `brandGold` 5/5 (`\\.ad`) dalında DEĞİL. brandGold bu oyunda "
-                "'kazanıldı' demektir; alt basamağa verilmesi kanıt rozetinin "
-                "dilini sulandırır.")
+                "Y2 · `brandGold` 5/5 (`\\.ad`) dalında YALNIZ kanıtla "
+                "(`kanitli ? Color.brandGold : hat.accent`) değil. brandGold bu oyunda "
+                "'kazanıldı' demektir; Gold'la alınan 5/5'e altın vermek ödülün kendi "
+                "satırını ('beşi de kazanıldı') yalancı yapar.")
         if not alt_dal:
             ihlal.append(
                 "Y2 · alt basamaklar (`\\.cevap, \\.durus`) hat accent'ini "
@@ -467,6 +558,76 @@ def main() -> int:
     # ═══ Y10 · VAAT = MEKANİZMA (2/5 — hat cevap verir) ══════════════════════
     # Şerit "rengi bu odada senin" diyor. Bu cümle, odada hattın ADININ `cevap`
     # açıkken accent'e dönmesiyle DOĞRU olur — başka hiçbir şeyle değil.
+    # Y2 (tur 13) · KANIT KAPISI — altın SAHİPLİKTEN değil KANITTAN. Kanıt =
+    # hattın her kodu `KazanimIzi.rozetBasar` taşıyan sahip olunan bir satırla
+    # (sunucu `unvanHesapla` `every` kuralının aynası; yeni eşik YOK).
+    kanit_govdesi = _govde(serit, re.compile(r"static\s+func\s+kanitli\s*\("))
+    if kanit_govdesi is None:
+        ihlal.append("Y2 · `IdentityLadder.kanitli(` yok — altının kanıt kaynağı tanımsız.")
+    else:
+        for capa in ("allSatisfy", "rozetBasar", "quantity > 0", "hat.codes"):
+            if capa not in kanit_govdesi:
+                ihlal.append(
+                    f"Y2 · `kanitli` gövdesinde `{capa}` yok — kanıt hattın BEŞ kodunun "
+                    "da kazanılmış olmasıdır (sunucu `unvanHesapla` aynası).")
+    if KANITSIZ_ANAHTARI not in body_govdesi + serit:
+        ihlal.append(
+            f"Y2 · `{KANITSIZ_ANAHTARI}` şeritte yok — kanıtsız 5/5 'beşi de kazanıldı' "
+            "cümlesini okur.")
+    if "UnvanMuhruDili.kazanilmisGlif" not in serit:
+        ihlal.append(
+            "Y2 · kanıtlı 5/5 glifi (`UnvanMuhruDili.kazanilmisGlif`) şeritte yok — "
+            "renkten bağımsız ikinci kanal eksik.")
+    if "UnvanMuhruDili.damga" not in (sesli_govdesi or ""):
+        ihlal.append(
+            "Y2 · VoiceOver kanıtlı 5/5'te `UnvanMuhruDili.damga` okumuyor — gören "
+            "oyuncu mührü görür, görmeyen duymaz.")
+    oda_altin = hatlar_govdesi.count("Color.brandGold")
+    oda_kanitli_altin = len(re.findall(r"kanitli\w*\s*\?\s*Color\.brandGold", hatlar_govdesi))
+    if oda_altin != oda_kanitli_altin:
+        ihlal.append(
+            f"Y2 · odada {oda_altin - oda_kanitli_altin} `Color.brandGold` kanıt "
+            "koşulu DIŞINDA (ör. `n == set.codes.count ? Color.brandGold`) — "
+            "aynı ekranda şerit accent derken sayaç altın olur.")
+    if "IdentityLadder.kanitli(" not in hatlar_govdesi or not re.search(
+            r"IdentityLadderRail\(\s*hat:\s*set,\s*sahiplenilen:\s*n,\s*kanitli:", hatlar_govdesi):
+        ihlal.append(
+            "Y2 · oda kanıtı `IdentityLadder.kanitli(` ile hesaplayıp şeride "
+            "(`kanitli:`) geçirmiyor.")
+
+    # ═══ Y14 · ÖLÜ KANAL CÜMLESİ YOK (tur 13) ════════════════════════════════
+    # Server `SEVK_BORCU.oluCumleEN/TR` canlı tablolarda ve paket kopyasında
+    # GEÇMEZ; merdiven dizeleri ölü kanalın sözlüğünü taşımaz.
+    for ad, tablo in (("canlı EN", en), ("canlı TR", tr), *paket.items()):
+        for d in ("EN", "TR"):
+            for k, v in tablo.items():
+                if olu_cumle[d] in _coz(v):
+                    ihlal.append(f"Y14 · {ad} `{k}` Server'ın ÖLÜ cümlesini taşıyor "
+                                 f"({olu_cumle[d]!r}) — LFA düşüşü kimlik parçası vermez.")
+    for ad, tablo in (("canlı EN", en_merdiven), ("canlı TR", tr_merdiven)):
+        for k, v in sorted(tablo.items()):
+            for desen in OLU_SOZLUK:
+                m = desen.search(_coz(v))
+                if m:
+                    ihlal.append(f"Y14 · {ad} `{k}` ölü kanalın sözlüğünü taşıyor (`{m.group(0)}`).")
+
+    # ═══ Y15 · CANLI = SUNUCU (tur 13) ═══════════════════════════════════════
+    # Oyuncunun gördüğü kopya (canlı Localizable + paket kopyası) Server
+    # `METINLER`le BAYT BAYT aynı; Server'daki her merdiven anahtarı canlıdır
+    # ve şerit onu okur.
+    for k, (s_en, s_tr) in sorted(sunucu.items()):
+        for ad, tablo, beklenen in (("canlı EN", en, s_en), ("canlı TR", tr, s_tr),
+                                    ("paket EN", paket["paket EN"], s_en),
+                                    ("paket TR", paket["paket TR"], s_tr)):
+            if k not in tablo:
+                if ad.startswith("canlı"):
+                    ihlal.append(f"Y15 · {ad} `{k}` yok — Server metni oyuncuya inmemiş.")
+                continue
+            if _coz(tablo[k]) != beklenen:
+                ihlal.append(f"Y15 · {ad} `{k}` Server'dan ayrışmış · iOS {_coz(tablo[k])[:60]!r}")
+        if f'"{k}"' not in serit:
+            ihlal.append(f"Y15 · şerit Server anahtarı `{k}`i okumuyor.")
+
     if "IdentityLadder.acik(.cevap" not in hatlar_govdesi:
         ihlal.append(
             "Y10 · oda 2/5 basamağını (`IdentityLadder.acik(.cevap`) HESAPLAMIYOR — "

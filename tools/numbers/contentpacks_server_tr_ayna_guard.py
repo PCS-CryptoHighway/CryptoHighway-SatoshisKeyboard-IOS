@@ -23,10 +23,14 @@ nöbetin konusu değildir (sayılır, "karşılığı yok" diye basılır).
     sürümse, (ii) Server'ın ayrı bir TR'si varsa (paket TR ≠ EN), canlı TR
     de Server'da BİREBİR geçer (`%%` → `%` biçim kaçışı katlanır) — oyuncunun
     gördüğü kopya paket kopyasından ayrı kalamaz (barechain.note.lore /
-    highwater.lore bu yüzden sessizdi). Ölçüm 2026-10-08: (i)/(ii) dışı kalan
-    canlı farklar ayrı dilimdir — `identity.ladder.*` canlı EN eski LFA
-    sürümü (Server rank-slice, `oluCumleTR`) · `dayLedger.cap.counts` canlı
-    EN+TR "2x" ↔ paket "×2" · `highwater.measure.*.title` Server TR yok.
+    highwater.lore bu yüzden sessizdi).
+  · CANLI SÜRÜM (tur 13): EN'i Server'da eşleşen paket dizesinin canlı EN'i
+    paket EN'inden FARKLIYSA, canlı EN de Server'da BİREBİR geçer — yoksa
+    oyuncu Server'ın eski (ölü) sürümünü görüyordur. Tur 12'nin (i) şartı bu
+    yüzden kördü: `identity.ladder.*` canlı EN eski "Pieces fall in LFA"
+    sürümüydü (Server rank-slice `oluCumleEN`), paket EN yeni sürümdü, kural
+    satırı atlıyordu. Paket kökündeki `<paket>-strings.{en,tr}.strings`
+    kopyaları da artık o paketin parçası sayılır.
 
 İSTİSNA — canlı Localizable da aynı ayrık metni taşıyan satırlar ayrı bir
 ayna dilimi ister (canlı yüzey + kare); burada YAZILI durur ve ayrışma
@@ -57,7 +61,11 @@ CANLI_TABAN = 30  # tur 12 ölçümü aşağıda; taban altı = canlı eşleme k
 # Tur 12 (2026-10-08): dört canlı ayna istisnası (barechain.note.lore "içindir",
 # highwater.lore tek tırnak) kapandı — iOS canlı + paket Server c87231b6'ya
 # bayt bayt çekildi. Yeni istisna eklemek karardır.
-ISTISNALAR: dict[str, str] = {}
+ISTISNALAR: dict[str, str] = {
+    # KARAR 62: sayı + küçük ASCII x, sonda — canlı "2x" DOĞRU, Server/paket
+    # "×2" yanlış; Server dilimi Blok 75 düzeltir. Düzelince istisna kapanır.
+    "en.lproj/DayLedger#dayLedger.cap.counts": "KARAR 62 · Server ×2 → 2x (Blok 75)",
+}
 
 _LITERAL = re.compile(r"'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|\"(?:[^\"\\\n]|\\.)*\"")
 _DIZE = re.compile(r'^\s*"([^"]+)"\s*=\s*"(.*)";\s*$')
@@ -109,7 +117,9 @@ def ciftler(paket: Path):
                     en = o.get(k[:-2] + "EN")
                     if isinstance(en, str):
                         yield f"{rel}#{ad}:{k}", en, v
-    for tf in sorted(list(paket.rglob("*.tr.strings.pending")) + list(paket.rglob("*.tr.strings"))):
+    kok_tr = PAKETLER / f"{paket.name}-strings.tr.strings"
+    for tf in sorted(list(paket.rglob("*.tr.strings.pending")) + list(paket.rglob("*.tr.strings"))
+                     + ([kok_tr] if kok_tr.exists() else [])):
         ef = tf.with_name(tf.name.replace(".tr.", ".en."))
         if not ef.exists():
             continue
@@ -156,6 +166,17 @@ def main() -> int:
             eslesen += 1
             if "#" in kimlik and ":" not in kimlik.split("#", 1)[1]:
                 anahtar = kimlik.split("#", 1)[1]
+                if anahtar in canli_en:
+                    tablo_en, cev = canli_en[anahtar]
+                    cev = cev.replace("%%", "%")
+                    sk = f"en.lproj/{tablo_en}#{anahtar}"
+                    if cev != en.replace("%%", "%") and cev not in L:
+                        if sk in ISTISNALAR:
+                            istisna_gorulen.add(sk)
+                        elif not any(a.startswith(sk + ":") for a in ayrisik):
+                            ayrisik.append(f"{sk}: CANLI EN Server'ın eski sürümü · iOS {cev[:70]!r}")
+                    elif sk in ISTISNALAR and cev in L:
+                        ayrisik.append(f"{sk}: istisna KAPANDI (canlı EN Server'la aynı) — ISTISNALAR'dan sil")
                 if (anahtar in canli_tr and tr != en
                         and canli_en.get(anahtar, ("", ""))[1].replace("%%", "%") == en):
                     canli_eslesen += 1
