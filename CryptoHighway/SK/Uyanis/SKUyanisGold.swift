@@ -85,7 +85,7 @@ struct SKUyanisGoldSayaci: View {
         if let g = depo.gold, g > 0 {
             HStack(spacing: normalize(6)) {
                 HStack(spacing: normalize(2)) {
-                    Text(verbatim: TrueScale.exact(g))
+                    Text(verbatim: TrueScale.exact(g, dil: AppLocale.paraDili))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(g)))
                         .animation(RDLMotion.honest(RDLMotion.ceremony, travel: false), value: g)

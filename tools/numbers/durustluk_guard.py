@@ -248,7 +248,8 @@ def statik(k: dict[str, str], ham: dict[str, str], f: dict, kirmizi: list[str]) 
     if "SeferKirilimDogrulama.sunum(" not in kb:
         kirmizi.append("D6 TUTARLILIK: kırılım `SeferKirilimDogrulama.sunum` ile seçilmiyor")
     for alan in ("seriYuz", "siralamaYuz"):
-        if f"SeferCarpanMetni.carpan(k.{alan})" not in kb:
+        # K6 · KARAR 52 b: çarpan dili taşır (dilsiz `carpan(_:)` deprecated).
+        if f"SeferCarpanMetni.carpan(k.{alan}, dil: AppLocale.paraDili)" not in kb:
             kirmizi.append(f"D6 ÇARPAN: `{alan}` `SeferCarpanMetni.carpan` ile yazılmıyor")
     if re.search(r"/\s*10_?000\b", k["seferEkran"]):
         kirmizi.append("D6 %0: SeferView'da `/ 10_000` bölmesi var (yüz tabanlı çarpanı sıfırlar)")

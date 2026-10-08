@@ -344,7 +344,7 @@ private struct SKUyanisFiyatSatiri: View {
                     .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
                 Spacer(minLength: 0)
-                Text(verbatim: durum == .canli ? SKUyanisFiyat.metin(btc?.price) : "—")
+                Text(verbatim: durum == .canli ? SKUyanisFiyat.metin(btc?.price, dil: AppLocale.paraDili) : "—")
                     .rdlYazi(.buyukDeger)
                     .skTekSatir()
                     .monospacedDigit()

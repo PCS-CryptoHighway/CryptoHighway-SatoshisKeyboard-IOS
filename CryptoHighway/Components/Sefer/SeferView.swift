@@ -222,8 +222,8 @@ struct SeferView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 satir("sefer.breakdown.base", SeferDolar.saatlik(k.temelSaatlikP1x))
                 satir("sefer.breakdown.tier", k.kademe)
-                satir("sefer.breakdown.streak", SeferCarpanMetni.carpan(k.seriYuz))
-                satir("sefer.breakdown.rank", SeferCarpanMetni.carpan(k.siralamaYuz))
+                satir("sefer.breakdown.streak", SeferCarpanMetni.carpan(k.seriYuz, dil: AppLocale.paraDili))
+                satir("sefer.breakdown.rank", SeferCarpanMetni.carpan(k.siralamaYuz, dil: AppLocale.paraDili))
                 toplamSatiri(k.toplamP1x)
             }
         case .yalnizToplam(let toplam):

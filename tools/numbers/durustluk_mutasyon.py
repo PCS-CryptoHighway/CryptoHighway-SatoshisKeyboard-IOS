@@ -39,7 +39,7 @@ MUTASYONLAR = [
     ("D5b cüzdan sayılmaz", "basarimVM", "cuzdan: userVM.wallet != nil", "cuzdan: true"),
     ("D5c envanter bayrağı yok", "kullaniciVM", "            if itemId == nil { self?.envanterTam = true }\n", ""),
     ("D5d kenar yok", "izleyici", ".onChange(of: veriHazir)", ".onChange(of: userVM.isLoading)"),
-    ("D6a %0 geri", "seferEkran", 'satir("sefer.breakdown.streak", SeferCarpanMetni.carpan(k.seriYuz))',
+    ("D6a %0 geri", "seferEkran", 'satir("sefer.breakdown.streak", SeferCarpanMetni.carpan(k.seriYuz, dil: AppLocale.paraDili))',
      'satir("sefer.breakdown.streak", "%\\(k.seriYuz / 10_000)")'),
     ("D6b sunum atlanır", "seferEkran", "switch SeferKirilimDogrulama.sunum(ham) {",
      "switch SeferKirilimDogrulama.Sunum.kirilimla(ham) {"),

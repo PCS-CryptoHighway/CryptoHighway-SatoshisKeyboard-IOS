@@ -117,7 +117,7 @@ private struct SKDolumSatiri: View {
     /// Dec(36,6) dize → piyasa fiyatı biçimi (`fiyatBasamagi`); biçimsizse ham dize.
     private var fiyat: String {
         guard let p = Double(dolum.fiyat), p.isFinite else { return dolum.fiyat }
-        return SKSanalDolar.fiyat(p)
+        return SKSanalDolar.fiyat(p, dil: AppLocale.paraDili)
     }
 
     /// Adet dizesi float'a uğramaz; yalnız ayraç dile göre (KARAR 52 i).
@@ -148,7 +148,7 @@ struct SKFundingSatiri: View {
                     .skTekSatir()
             }
             if let oran = satir["oran"]?.sayi {
-                Text(verbatim: SKSanalDolar.yuzde(oran * 100))
+                Text(verbatim: SKSanalDolar.yuzde(oran * 100, dil: AppLocale.paraDili))
                     .rdlYazi(.etiket)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)

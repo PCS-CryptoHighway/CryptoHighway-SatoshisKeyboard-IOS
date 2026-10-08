@@ -169,7 +169,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                 }
             }
             if let c = t.canli {
-                SKKotasyonSatiri(etiket: t.sinyal.sembol, deger: SKSanalDolar.fiyat(c.fiyat))
+                SKKotasyonSatiri(etiket: t.sinyal.sembol, deger: SKSanalDolar.fiyat(c.fiyat, dil: AppLocale.paraDili))
             } else {
                 SKYuzeyDurumu(metin: SKTrainHatasi.fiyatYok.metin, renk: .rdlZarar)
             }
@@ -186,11 +186,11 @@ struct SKKalipSinyal: SKKalipGorunumu {
                 SKYuzeyEtiketi(metin: AppLocale.t("sk.train.p02.kural", Self.tam(n)), bilgi: "train.ders.p02")
                 ForEach(Self.kuralGirdileri, id: \.alan) { g in
                     if let v = k[g.alan]?.sayi {
-                        SKKotasyonSatiri(etiket: AppLocale.t(g.anahtar), deger: SKSanalDolar.fiyat(v))
+                        SKKotasyonSatiri(etiket: AppLocale.t(g.anahtar), deger: SKSanalDolar.fiyat(v, dil: AppLocale.paraDili))
                     }
                 }
                 if let atrDegeri = k["atr"]?.sayi, let atrN = k["atrN"]?.sayi {
-                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", Self.tam(atrN)), deger: SKSanalDolar.fiyat(atrDegeri))
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", Self.tam(atrN)), deger: SKSanalDolar.fiyat(atrDegeri, dil: AppLocale.paraDili))
                 }
             }
         }
@@ -216,7 +216,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
             }
             if let giris = tur.dolumlar.first {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
-                                 deger: Double(giris.fiyat).map(SKSanalDolar.fiyat) ?? giris.fiyat)
+                                 deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? giris.fiyat)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"), deger: giris.adet)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
             }
@@ -324,10 +324,10 @@ struct SKKalipSinyal: SKKalipGorunumu {
         let dil = AppLocale.paraDili
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
-                             deger: SKSanalDolar.fiyat(s.sl) + " · " + Self.pnl(s.stopNetP1x, dil),
+                             deger: SKSanalDolar.fiyat(s.sl, dil: AppLocale.paraDili) + " · " + Self.pnl(s.stopNetP1x, dil),
                              degerRengi: Self.pnlRengi(s.stopNetP1x))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
-                             deger: SKSanalDolar.fiyat(s.tp) + " · " + Self.pnl(s.hedefNetP1x, dil),
+                             deger: SKSanalDolar.fiyat(s.tp, dil: AppLocale.paraDili) + " · " + Self.pnl(s.hedefNetP1x, dil),
                              degerRengi: Self.pnlRengi(s.hedefNetP1x))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(s.stopUcretP1x)), deger: "")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"),

@@ -110,7 +110,7 @@ struct SKUyanisBaglantiKarti: View {
     private func altSatir() -> String {
         let bas = SKUyanisMetin.t("uyanis.baglanti.alt")
         guard let g = SKUyanisGoldDeposu.ortak.gold else { return bas }
-        return bas + " · " + String(format: SKUyanisMetin.t("uyanis.baglanti.gold"), TrueScale.exact(g))
+        return bas + " · " + String(format: SKUyanisMetin.t("uyanis.baglanti.gold"), TrueScale.exact(g, dil: AppLocale.paraDili))
     }
 }
 
@@ -238,7 +238,7 @@ struct SKUyanisKimlikSahnesi: View {
             }
             if let g = SKUyanisGoldDeposu.ortak.gold {
                 HStack(spacing: normalize(6)) {
-                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.kimlik.gold"), TrueScale.exact(g)))
+                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.kimlik.gold"), TrueScale.exact(g, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                     SKBilgiDugmesi(kimlik: "bar.gold").frame(height: RDLOlcu.bilgiCapi)
