@@ -392,9 +392,9 @@
 "Each Chain = Attempt" = "Each Chain = Attempt";
 "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates." = "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates.";
 "Boosts Drop Rates" = "Boosts Drop Rates";
-"Streak days × base rate = drop chance. 60 days = 60× rare drops." = "Streak days × base rate = drop chance. 60 days = 60x rare drops.";
+"Streak days × base rate = drop chance. 60 days = 60× rare drops." = "Streak days × base rate = drop chance. 60 days = 60× rare drops.";
 "Multiplies Combos" = "Multiplies Combos";
-"Omegatsu tap gain × streak day count. ×60 at 60-day streak." = "Omegatsu tap gain × streak day count. 60x at 60-day streak.";
+"Omegatsu tap gain × streak day count. ×60 at 60-day streak." = "Omegatsu tap gain × streak day count. ×60 at 60-day streak.";
 "Climbs Leaderboard" = "Climbs Leaderboard";
 "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank.";
 "Omegatsu reward odds" = "Omegatsu reward odds";

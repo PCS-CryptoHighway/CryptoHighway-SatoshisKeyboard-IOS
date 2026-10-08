@@ -88,6 +88,9 @@ ESKI_LITERAL = {
     'ntensity * 100).rounded()))%"': "grafik ayarı yüzde çipi % sonda (TR %80)",
     'renderScale * 100).rounded()))%"': "grafik ayarı yüzde çipi % sonda (TR %80)",
     'effectiveChance.rounded()))%"': "Reforge şans satırı % sonda (TR %75)",
+    '(75, "75%")': "grafik ayarı ölçek çipi % sonda (TR %75)",
+    'Text("+50%")': "Reforge eşit seviye çipi iki dilde +50% (TR +%50)",
+    'format: "Base %.0f%%"': "Reforge taban şansı sabit EN + % sonda (TR Taban %50)",
 }
 
 # (anahtar, TR=EN serbest mi) — serbest: özel ad (Laser Focus Again).

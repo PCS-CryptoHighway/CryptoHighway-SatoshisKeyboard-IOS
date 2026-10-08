@@ -36,15 +36,18 @@ enum RDLKasa {
     /// sayı (ayraçlı) + `X`, ardından harf ya da rakam YOK (`0X1F` değil,
     /// `MAX` değil). Yakalanan `X` küçültülür.
     static let carpanParcasi = try! NSRegularExpression(
-        pattern: #"(?<![\p{L}\p{N}])(\d(?:[\d.,]*\d)?)X(?![\p{L}\p{N}])"#)
+        pattern: #"(?<![\p{L}\p{N}])\d(?:[\d.,]*\d)?X(?![\p{L}\p{N}])"#)
 
     /// Uygulama diliyle büyütür (`.textCase(.uppercase)` + uygulama yereli
     /// ile aynı) ve çarpan parçalarının x'ini küçük bırakır:
     /// EN `combo 12.5x` → `COMBO 12.5x` · TR `kombo 1,0x` → `KOMBO 1,0x`.
     static func buyut(_ s: String) -> String {
-        let b = s.buyukHarf(.dil)
-        let r = NSRange(b.startIndex..., in: b)
-        return carpanParcasi.stringByReplacingMatches(in: b, range: r, withTemplate: "$1x")
+        let b = NSMutableString(string: s.buyukHarf(.dil))
+        // Parçanın SON karakteri X'tir; yalnız o küçülür (sondan başa, aralık kaymaz).
+        for e in carpanParcasi.matches(in: b as String, range: NSRange(location: 0, length: b.length)).reversed() {
+            b.replaceCharacters(in: NSRange(location: NSMaxRange(e.range) - 1, length: 1), with: "x")
+        }
+        return b as String
     }
 }
 

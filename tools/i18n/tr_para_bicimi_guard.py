@@ -126,6 +126,8 @@ def tara_k62(dil: str, desen: dict) -> tuple[list[str], set]:
             m = SATIR.match(s)
             if not m:
                 continue
+            if m.group(1) == m.group(2):
+                continue    # cümle-anahtar: değer = anahtar (doktrin_sesi D7); anahtar kod adıdır, KALIR (KARAR 62 f)
             for ad in yakalar(desen, m.group(2)):
                 if (m.group(1), ad) in KARAR62_AYNA_BORCU:
                     borc.add((m.group(1), ad))

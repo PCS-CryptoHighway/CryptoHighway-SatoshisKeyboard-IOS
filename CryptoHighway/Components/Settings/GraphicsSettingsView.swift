@@ -153,7 +153,7 @@ struct GraphicsSettingsView: View {
                 // RENDER SCALE — ambient canvas iç çözünürlüğü.
                 optionHeader(icon: "rectangle.compress.vertical", title: AppLocale.t("settings.graphics.renderScale"))
                 segmented(
-                    options: [(100, "100%"), (75, "75%"), (50, "50%")],
+                    options: [100, 75, 50].map { ($0, SKSayi.bps(Double($0) * 100, dil: AppLocale.paraDili, hane: 0...0)) },   // EN 75% · TR %75 (KARAR 52 i)
                     selection: Int((fxRenderScale * 100).rounded())
                 ) { picked in
                     fxRenderScale = Double(picked) / 100.0

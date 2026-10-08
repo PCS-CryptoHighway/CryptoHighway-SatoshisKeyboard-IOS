@@ -190,7 +190,7 @@ MUTASYONLAR = [
     # M20 — dalsız eşyanın kilitli basamağı şartsız kalır (dilim satırı `nil` olur).
     ("M20", "Y4 · dalsız eşyanın kilitli basamağı şartsız kalamaz",
      lambda: degistir("kunye",
-                      '        return KunyeMetin.tf("kunye.ladder.state.rank.band", TrueScale.exact(dilim.0), TrueScale.exact(dilim.1))',
+                      '        return KunyeMetin.tf("kunye.ladder.state.rank.band", KunyeSayi.tam(dilim.0), KunyeSayi.tam(dilim.1))',
                       '        return nil'), 1),
     # M21 — nötr seviye yeniden sayı basar ("Flame stacks cap at 0"): 0. gün kartının ilk cümlesi.
     ("M21", "Y5 · nötr seviye sayı basamaz (ZeroLaw)",

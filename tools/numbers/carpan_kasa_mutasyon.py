@@ -18,7 +18,7 @@ NOBET = Path(__file__).with_name("carpan_kasa_guard.py")
 KASA = U / "Extensions&Enums/RDLKasa.swift"
 
 MUTASYONLAR = [
-    ("M1 yardımcı x'i büyük bırakır", "K1", KASA, 'withTemplate: "$1x")', 'withTemplate: "$1X")'),
+    ("M1 yardımcı x'i büyük bırakır", "K1", KASA, 'length: 1), with: "x")', 'length: 1), with: "X")'),
     ("M2 yardımcı rol kasasını kapatmaz", "K2", KASA, "RDLKasa.buyut(metin)).appBuyukHarf(nil)", "RDLKasa.buyut(metin)).appBuyukHarf(.uppercase)"),
     ("M3 emir paneli rozeti Text'e döner", "K3", U / "SK/Terminal/SKEmirPaneli.swift",
      "            RDLCarpanliMetin(durum.kaldirac.map", "            Text(verbatim: durum.kaldirac.map"),
