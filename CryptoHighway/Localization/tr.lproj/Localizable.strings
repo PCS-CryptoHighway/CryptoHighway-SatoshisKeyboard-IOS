@@ -375,7 +375,7 @@
 
 //Profile polish
 "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + ekipman verir. Her upgrade sadece oynayarak ulaşılabilir — abonelikler sadece tırmanışı hızlandırır.";
-"Complete an Omegatsu in LFA for your first drop. Higher combo = better odds." = "İlk drop için LFA'da bir Omegatsu tamamla. Yüksek combo = daha iyi şans.";
+"Complete an Omegatsu in LFA for your first drop. Higher combo = better odds." = "İlk drop için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi şans.";
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
 //Quantum Forge
@@ -613,7 +613,7 @@
 "TIER UPGRADE!" = "TIER YÜKSELDİ!";
 "TRY AGAIN" = "TEKRAR DENE";
 "Take Profit" = "Take Profit";
-"Tap to start your first combo" = "İlk combo'na başlamak için dokun";
+"Tap to start your first combo" = "İlk kombona başlamak için dokun";
 "Your Items" = "Eşyalarınız";
 "Terminal" = "Terminal";
 "The Reader on The Keyboard" = "The Reader on The Keyboard";
@@ -768,37 +768,37 @@
 // TAMAMEN İngilizceydi). Anahtar = İngilizce kaynak metin (repo deseni).
 "lfa.manual.a11y" = "LFA el kitabı — oranlar, pencereler, droplar";
 "lfa.name.aps" = "SANİYEDEKİ VURUŞ";
-"lfa.name.tier" = "COMBO KADEMESİ · 10 BASAMAK";
-"Combo Ladder" = "Combo Merdiveni";
+"lfa.name.tier" = "KOMBO KADEMESİ · 10 BASAMAK";
+"Combo Ladder" = "Kombo Merdiveni";
 "Ten rungs. The chip in the chamber shows yours." = "On basamak. Odadaki çip seninkini gösterir.";
 "Basics" = "Temeller";
 "The fundamentals" = "İşin özü";
 "Tap" = "Dokun";
-"Tap to attack. +1 combo." = "Saldırmak için dokun. +1 combo.";
+"Tap to attack. +1 combo." = "Saldırmak için dokun. +1 kombo.";
 "Swipe" = "Kaydır";
-"Swipe to dash. +3 combo." = "Atılmak için kaydır. +3 combo.";
-"Build Combo" = "Combo Biriktir";
-"Stack combo as high as you can." = "Combo'yu yığabildiğin kadar yığ.";
+"Swipe to dash. +3 combo." = "Atılmak için kaydır. +3 kombo.";
+"Build Combo" = "Kombo Biriktir";
+"Stack combo as high as you can." = "Komboyu yığabildiğin kadar yığ.";
 "Chain Attacks" = "Zincir Saldırılar";
 "Master the chain" = "Zincirde ustalaş";
 "Ultimate" = "Ultimate";
-"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Sol tuş 1,9 sn parlar. Ultimate için dokun — combo'yu harcar.";
+"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Sol tuş 1,9 sn parlar. Ultimate için dokun — komboyu harcar.";
 "Omegatsu" = "Omegatsu";
 "Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Ultimate'ten sonra sağ tuş parlar. 3,7 sn'lik boss fazına girmek için dokun.";
 "Timing" = "Zamanlama";
 "Windows last 1.9 s. Miss it, restart the chain." = "Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.";
 "Special Moves" = "Özel Hamleler";
 "Onegetsu" = "Onegetsu";
-"Right tap outside boss phase — instant +10 combo, costs $10,000." = "Boss fazı dışında sağ tuş — anında +10 combo, bedeli $10.000.";
+"Right tap outside boss phase — instant +10 combo, costs $10,000." = "Boss fazı dışında sağ tuş — anında +10 kombo, bedeli $10.000.";
 "Drops" = "Droplar";
-"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu nadir item düşürebilir. Yüksek combo = daha iyi şans.";
+"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu nadir item düşürebilir. Yüksek kombo = daha iyi şans.";
 "Score" = "Skor";
-"Combo + actions + timing." = "Combo + hamleler + zamanlama.";
+"Combo + actions + timing." = "Kombo + hamleler + zamanlama.";
 "APS — Attacks Per Second" = "APS — Saniyedeki Vuruş";
 "The live counter top-right of the chamber. Human hands only — chains above 35 APS don't rank." = "Odanın sağ üstündeki canlı sayaç. Yalnız insan eli — 35 APS üstü zincirler sıralamaya girmez.";
 "The Flow" = "Akış";
 "Put it together" = "Hepsini birleştir";
-"Step 1 — Combo" = "Adım 1 — Combo";
+"Step 1 — Combo" = "Adım 1 — Kombo";
 "Tap and swipe to stack." = "Dokun ve kaydır, biriktir.";
 "Step 2 — Ultimate" = "Adım 2 — Ultimate";
 "Hit the glowing left button." = "Parlayan sol tuşa bas.";
@@ -812,7 +812,7 @@
 "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates." = "Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.";
 "Boosts Drop Rates" = "Drop Şansını Büyütür";
 "Streak days × base rate = drop chance. 60 days = 60x rare drops." = "Streak günü × taban oran = drop şansı. 60 gün = 60x nadir drop.";
-"Multiplies Combos" = "Combo'yu Çarpar";
+"Multiplies Combos" = "Komboyu Çarpar";
 "Omegatsu tap gain × streak day count. 60x at 60-day streak." = "Omegatsu vuruş kazancı × streak günü. 60 günde 60x.";
 "Climbs Leaderboard" = "Sıralamada Tırmandırır";
 "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biyolojik skor sıralanır. Anti-cheat 35 APS üstünü işaretler — o zincirler sıralamaya girmez.";
@@ -853,7 +853,7 @@
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   $ · OYUNDA KAZANILIR";
 "currency.rule.wallet" = "Asla satılmaz — oyunda kazanılır.";
 "equip.empty.title" = "Takılacak item yok";
-"equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Combo yükseldikçe şans artar.";
+"equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe şans artar.";
 "equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada takıp trade et.";
 "equip.empty.cta" = "Laser Focus Again'i Aç";
 "sales.empty.title" = "Henüz satış yok";
@@ -1293,9 +1293,9 @@
 "streak.drop.title" = "DROP ORANI — TABAN";
 "streak.drop.badge.perTap" = "OMEGATSU BAŞINA";
 "streak.drop.none" = "Omegatsu'ların %98,9'unda hiçbir şey düşmez. O taban oyunun kendisi — satılık değil.";
-"streak.drop.chain" = "Bunlar taban oranlar. Oynarken combo onları yükseltir; Streak'in de Omegatsu sırasında combo'nun daha hızlı büyümesini sağlar. Üst sınırlı.";
+"streak.drop.chain" = "Bunlar taban oranlar. Oynarken kombo onları yükseltir; Streak'in de Omegatsu sırasında kombonun daha hızlı büyümesini sağlar. Üst sınırlı.";
 "streak.how.title" = "STREAK NASIL ÇALIŞIR";
-"streak.how.body" = "Günde bir zincir Streak'i yaşatır. Yüksek Streak, büyük combo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";
+"streak.how.body" = "Günde bir zincir Streak'i yaşatır. Yüksek Streak, büyük kombo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";
 
 /* LFA Rank — bir şeyin satın alınamadığını kanıtlayan tek yüzey (ADIM 6) */
 "lfa.rank.passed.line" = "GEÇİLDİN · %1$@ · #%2$d → #%3$d";
@@ -1411,7 +1411,7 @@
 
 /* LFA aksiyon butonları — kısaltma değil kalıcı ad (İ-01) */
 "lfa.action.tap.sub" = "SALDIR";
-"lfa.action.ulti.sub" = "COMBO'YU YAK";
+"lfa.action.ulti.sub" = "KOMBOYU YAK";
 "lfa.action.one.sub" = "%@";
 "lfa.action.omeg.sub" = "BOSS · %@ sn";
 "lfa.onegetsu.insufficient" = "Onegetsu için yeterli Sanal $ yok — %@ gerekiyor.";
@@ -1453,7 +1453,7 @@
    listesi: oyuncunun kazandığı ad tek dildedir). Çevrilen tek şey oyuncuya
    bir şey ANLATAN kısımdır. */
 "empty.inventory.title" = "Envanter Boş";
-"empty.inventory.body" = "İlk drop'un için LFA'da bir Omegatsu tamamla. Yüksek combo = daha iyi olasılık.";
+"empty.inventory.body" = "İlk drop'un için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi olasılık.";
 
 /* E-02 lock-step. "Caravan" karavan değil KERVAN'dır (dünya sözlüğü);
    "floor" pazar tezgâhı anlamında "meydan" olarak karşılanır — birebir
@@ -1468,7 +1468,7 @@
 
 /* E-03 lock-step. "LFA", "combo", "drop" ÇEVRİLMEZ (F3.1 [K]). */
 "empty.wallet.items.title" = "Henüz item yok";
-"empty.wallet.items.body" = "Drop kazanmak için LFA oyna — nadir combo, nadir item.";
+"empty.wallet.items.body" = "Drop kazanmak için LFA oyna — nadir kombo, nadir item.";
 
 /* E-05 lock-step. "Gold" ve "P1X" ÇEVRİLMEZ (F3.1 [K]). */
 "insufficient.cta.getGold" = "Gold Al";
@@ -1774,7 +1774,7 @@
 
 // ── SKILL ADIM-6 Parti 1A (2026-08-14) ──
 "trade.limit.standing" = "AÇIK EMİRLERDE BEKLİYOR";
-"lfa.card.firstCombo" = "İlk combo. Sayılır.";
+"lfa.card.firstCombo" = "İlk kombo. Sayılır.";
 "lfa.hint.ultiNow" = "ULTIMATE. ŞİMDİ.";
 "lfa.hint.omegNow" = "OMEGATSU. ŞİMDİ.";
 "lfa.mode.sub.core" = "İlk disiplin. Yine sor.";
@@ -1865,7 +1865,7 @@
 "menu.sealed.title" = "Mühürlü.";
 "menu.sealed.body" = "Kazanılan dünyalar sonra açılır.";
 "market.cta.earnP1x" = "LFA'da $ Kazan";
-"tutorialhub.sub.lfa" = "Tap, swipe, Combo Merdiveni — ve tam el kitabı";
+"tutorialhub.sub.lfa" = "Tap, swipe, Kombo Merdiveni — ve tam el kitabı";
 "tutorialhub.sub.streak" = "Günlük alışkanlık — alevi canlı tut";
 "tutorialhub.sub.forge" = "Olasılık baştan açık, %100 yol her zaman var";
 "tutorialhub.sub.tier" = "Standard → Paragon → Ancient → Primal";
@@ -1873,7 +1873,7 @@
 "guide.title" = "Abonelik Rehberi";
 "purchase.economy.contract" = "Sanal $ oyunla kazanılır, satın alınamaz. Her yükseltme oynayarak ulaşılabilir kalır.";
 "guide.p1x.title" = "SANAL $ (ANA PARA)";
-"guide.p1x.i1" = "Sanal $ oyunda kazanılır (Laser Focus Again comboları, görevler)";
+"guide.p1x.i1" = "Sanal $ oyunda kazanılır (Laser Focus Again komboları, görevler)";
 "guide.p1x.i2" = "Sanal $ gerçek parayla SATIN ALINAMAZ";
 "guide.p1x.i3" = "Reforge geliştirme maliyeti ve pazar konuşlandırmalarında kullanılır";
 "guide.gold.title" = "GOLD (İKİNCİL PARA)";
@@ -1889,7 +1889,7 @@
 "guide.drop.i1" = "Her 3,7 sn'lik Omegatsu seansından sonra item düşebilir";
 "guide.drop.i2" = "%98,9: hiçbir şey düşmez · %1,0: Gold veya Scroll (Basic)";
 "guide.drop.i3" = "%0,0999: herhangi bir item, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal";
-"guide.drop.i4" = "Combo oranı yükseltir — taban oran tavan değil tabandır";
+"guide.drop.i4" = "Kombo oranı yükseltir — taban oran tavan değil tabandır";
 "guide.drop.i5" = "Abonelik teçhizatı ilk gün teslim eder — disiplin yine senin kazanacağın şey.";
 "guide.forge.title" = "QUANTUM REFORGE";
 "guide.forge.i1" = "Itemları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
@@ -1989,7 +1989,7 @@
 "orderhub.away.many" = "%d gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "reader.loading.title" = "The Reader on The Keyboard";
 /* W7 Y-05k */
-"lfa.tutorial.onegetsu.desc" = "Boss fazı dışında sağ tap — +10 combo, bedeli $10.000.";
+"lfa.tutorial.onegetsu.desc" = "Boss fazı dışında sağ tap — +10 kombo, bedeli $10.000.";
 /* lfa.tut.* — el kitabı tam lokalizasyonu (kanonik adlar [K] EN kalır) */
 "lfa.tut.nav.hub.sub" = "Streak Protokolü & drop analizi";
 "lfa.tut.nav.equip.sub" = "Rozet slotları & kuşam";
@@ -1998,28 +1998,28 @@
 "lfa.tut.basics.title" = "Temeller";
 "lfa.tut.basics.sub" = "İşin esasları";
 "lfa.tut.basics.tap.t" = "Dokun";
-"lfa.tut.basics.tap.d" = "Saldırmak için dokun. +1 combo.";
+"lfa.tut.basics.tap.d" = "Saldırmak için dokun. +1 kombo.";
 "lfa.tut.basics.swipe.t" = "Kaydır";
-"lfa.tut.basics.swipe.d" = "Dash için kaydır. +3 combo.";
-"lfa.tut.basics.combo.t" = "Combo Biriktir";
-"lfa.tut.basics.combo.d" = "Combo'yu olabildiğince yükselt.";
+"lfa.tut.basics.swipe.d" = "Dash için kaydır. +3 kombo.";
+"lfa.tut.basics.combo.t" = "Kombo Biriktir";
+"lfa.tut.basics.combo.d" = "Komboyu olabildiğince yükselt.";
 "lfa.tut.chain.title" = "Zincir Saldırıları";
 "lfa.tut.chain.sub" = "Zincire hükmet";
-"lfa.tut.chain.ulti.d" = "Sol tuş 1,9 sn parlar. Ultimate için dokun — combo'yu tüketir.";
+"lfa.tut.chain.ulti.d" = "Sol tuş 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.";
 "lfa.tut.chain.omeg.d" = "Ultimate'tan sonra sağ tuş parlar. 3,7 sn'lik boss fazına girmek için dokun.";
 "lfa.tut.chain.timing.t" = "Zamanlama";
 "lfa.tut.chain.timing.d" = "Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.";
 "lfa.tut.moves.title" = "Özel Hamleler";
 "lfa.tut.moves.sub" = "Skorunu yükselt";
 "lfa.tut.moves.drops.t" = "Drop'lar";
-"lfa.tut.moves.drops.d" = "Omegatsu nadir item düşürebilir. Yüksek combo = daha iyi şans.";
+"lfa.tut.moves.drops.d" = "Omegatsu nadir item düşürebilir. Yüksek kombo = daha iyi şans.";
 "lfa.tut.moves.score.t" = "Skor";
-"lfa.tut.moves.score.d" = "Combo + aksiyonlar + zamanlama.";
+"lfa.tut.moves.score.d" = "Kombo + aksiyonlar + zamanlama.";
 "lfa.tut.moves.aps.t" = "APS — Saniyedeki Vuruş";
 "lfa.tut.moves.aps.d" = "Odanın sağ üstündeki canlı sayaç. Yalnız insan eli — 35 APS üstü zincirler sıralamaya girmez.";
 "lfa.tut.flow.title" = "Akış";
 "lfa.tut.flow.sub" = "Hepsini birleştir";
-"lfa.tut.flow.s1.t" = "Adım 1 — Combo";
+"lfa.tut.flow.s1.t" = "Adım 1 — Kombo";
 "lfa.tut.flow.s1.d" = "Biriktirmek için dokun ve kaydır.";
 "lfa.tut.flow.s2.t" = "Adım 2 — Ultimate";
 "lfa.tut.flow.s2.d" = "Parlayan sol tuşa bas.";
@@ -2032,8 +2032,8 @@
 "lfa.tut.mech.attempt.t" = "Her Zincir = Deneme";
 "lfa.tut.mech.attempt.d" = "Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.";
 "lfa.tut.mech.odds.t" = "Drop Şansını Besler";
-"lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük combo, iyi drop şansı — 60. günde her vuruş 60x.";
-"lfa.tut.mech.multi.t" = "Combo'yu Çarpar";
+"lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük kombo, iyi drop şansı — 60. günde her vuruş 60x.";
+"lfa.tut.mech.multi.t" = "Komboyu Çarpar";
 "lfa.tut.mech.multi.d" = "Omegatsu vuruş kazancı × Streak gün sayısı. 60 günlük Streak'te 60x.";
 "lfa.tut.mech.rank.t" = "Leaderboard'da Tırmandırır";
 "lfa.tut.mech.rank.d" = "Biyolojik skor sıralanır. 35 APS üstünü anti-cheat işaretler — o zincirler sıralanmaz.";
@@ -2148,11 +2148,11 @@
 "streak.tut.chains.2" = "Streak yaşadıkça zincirler birikir";
 "streak.tut.chains.3" = "Streak kırılır → zincir sayacı 1'e döner";
 "streak.tut.chains.4" = "En yüksek zincir sayısı kalıcı olarak saklanır";
-"streak.tut.drop.1" = "Streak, Omegatsu fazı SIRASINDA combo kazancını büyütür";
-"streak.tut.drop.2" = "vuruş başına combo: taban × 10 × streakGünü";
-"streak.tut.drop.3" = "yüksek Streak → 3,7 sn içinde daha hızlı combo birikimi";
-"streak.tut.drop.4" = "daha çok kilitlenen combo → daha iyi tier zarı";
-"streak.tut.drop.5" = "Streak combo birikimini hızlandırır → drop kilidi combo'dan okunur";
+"streak.tut.drop.1" = "Streak, Omegatsu fazı SIRASINDA kombo kazancını büyütür";
+"streak.tut.drop.2" = "vuruş başına kombo: taban × 10 × streakGünü";
+"streak.tut.drop.3" = "yüksek Streak → 3,7 sn içinde daha hızlı kombo birikimi";
+"streak.tut.drop.4" = "daha çok kilitlenen kombo → daha iyi tier zarı";
+"streak.tut.drop.5" = "Streak kombo birikimini hızlandırır → drop kilidi kombodan okunur";
 "streak.tut.daily.1" = "Günün ilk zinciri Sanal $ bonusu verir";
 "streak.tut.daily.2" = "ödül = streakGünü × $10";
 "streak.tut.daily.3" = "Streak 10 → günde +$100";
@@ -2165,7 +2165,7 @@
 "streak.tut.anticheat.2" = "Sürekli düz-çizgi deseni hesabı işaretler";
 "streak.tut.anticheat.3" = "Drop yine ödül verir; yalnız sıralama durur";
 "streak.tut.tips.1" = "Streak'i yaşatmak için günde 1 zincir yeter";
-"streak.tut.tips.2" = "Yüksek Streak → Omegatsu içindeki her dokunuş daha çok combo yığar → daha zengin drop";
+"streak.tut.tips.2" = "Yüksek Streak → Omegatsu içindeki her dokunuş daha çok kombo yığar → daha zengin drop";
 "streak.tut.tips.3" = "Günlük Sanal $ birikir — erken başlamak kazandırır";
 "streak.frame.dayPlus" = "Gün %d+";
 
@@ -2332,7 +2332,7 @@
 "purchase.path.walked" = "Bu bir satın alma değil — %@ bu yolu zaten yürüdü. Dünya bunu hatırlıyor.";
 "purchase.path.dayStreak" = "GÜNLÜK STREAK";
 "purchase.path.dayStreakGain" = "GÜNLÜK STREAK · +%@";
-"purchase.path.peakCombo" = "ZİRVE COMBO";
+"purchase.path.peakCombo" = "ZİRVE KOMBO";
 "purchase.path.rank" = "%@ SIRASI";
 "purchase.action.active" = "AKTİF";
 "purchase.action.activeEarly" = "AKTİF — Erken Destekçi";
@@ -2732,7 +2732,7 @@
 "settings.graphics.fx.shake" = "Ekran Sarsıntısı";
 "settings.graphics.fx.shake.detail" = "Büyük kazançlarda ve likidasyonlarda dünya sarsılır";
 "settings.graphics.fx.glow" = "Parıltı";
-"settings.graphics.fx.glow.detail" = "Combo kademeleri ve kartların çevresinde aksan parıltısı";
+"settings.graphics.fx.glow.detail" = "Kombo kademeleri ve kartların çevresinde aksan parıltısı";
 "settings.graphics.fx.slash" = "Darbe Efekti";
 "settings.graphics.fx.slash.detail" = "LFA vuruşlarında darbe izleri";
 "settings.graphics.fx.ambient" = "Ortam Dünyası";
@@ -2900,7 +2900,7 @@
 "founder.hero.header" = "◇  İLK ON BİN  ◇";
 "chronicle.dayWatch" = "GÜN NÖBETİ";
 "chronicle.chains" = "ZİNCİR";
-"chronicle.peakCombo" = "ZİRVE COMBO";
+"chronicle.peakCombo" = "ZİRVE KOMBO";
 "chronicle.peakAps" = "ZİRVE APS";
 "chronicle.plays" = "OYUN";
 "chronicle.rose" = "%@ OLARAK YÜKSELDİ · ŞİMDİ %@";
@@ -3274,7 +3274,7 @@
 "clash.card.focus" = "FOCUS";
 "clash.card.parry" = "PARRY";
 "clash.card.strike" = "STRIKE";
-"clash.card.combo" = "COMBO";
+"clash.card.combo" = "KOMBO";
 "clash.card.streak" = "STREAK";
 "clash.card.forge" = "REFORGE";
 "clash.card.temper" = "TEMPER";
@@ -3463,7 +3463,7 @@
 "identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz.";
 "identity.ladder.remain.one" = "%1$d/%2$d · BİR PARÇA KALDI";
 "identity.ladder.remain.many" = "%1$d/%2$d · %3$d PARÇA KALDI";
-"identity.ladder.channel" = "Parçalar LFA'da düşer. Combo ne kadar derinse düşüş o kadar sık.";
+"identity.ladder.channel" = "Parçalar LFA'da düşer. Kombo ne kadar derinse düşüş o kadar sık.";
 "identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir şey satılmaz ve hiçbir şey tükenmez.";
 
 /* ═══ GÖRÜNÜM SLOTU — "HÂLİNİ KUŞAN" (indeks:21.6, 2026-09-10) ══════════
@@ -4630,11 +4630,11 @@
 "menu.row.vip" = "VIP/Üyelik";
 "onboarding.point.combo.chain" = "Ultimate'e, oradan Omegatsu'ya zincirle";
 "onboarding.point.combo.complete" = "Bir Omegatsu tamamla — ödülünü kazan";
-"onboarding.point.combo.tapSwipe" = "Dokun ve kaydır — combonu inşa et";
+"onboarding.point.combo.tapSwipe" = "Dokun ve kaydır — kombonu inşa et";
 "onboarding.point.forge.guaranteed" = "Maksimum kaynakla her zaman %100 garantili yol";
 "onboarding.point.forge.probability" = "Olasılık taahhütten önce gösterilir — sürpriz yok";
 "onboarding.point.streak.miss" = "Bir gün kaçır — ilk güne dön. Disiplin her şeydir.";
-"onboarding.point.streak.multiplies" = "Streak combonu çarpar — büyük combo, zengin Omegatsu drop'u";
+"onboarding.point.streak.multiplies" = "Streak kombonu çarpar — büyük kombo, zengin Omegatsu drop'u";
 "onboarding.point.streak.showUp" = "Alevi korumak için her gün gel";
 "pnl.analysis.balance" = "Bakiye";
 "pnl.analysis.total" = "Toplam PnL";
@@ -4734,7 +4734,7 @@
 "lfa.laser.p1xEarned" = "$ KAZANILDI";
 "lfa.laser.manageEquipment" = "EKİPMAN YÖNET";
 "lfa.mode.core" = "LASER FOCUS AGAIN CORE";
-"lfa.mode.coreSub" = "Dokun, combo yığ, Omegatsu salıver";
+"lfa.mode.coreSub" = "Dokun, kombo yığ, Omegatsu salıver";
 "notifications.readAll" = "Tümünü Oku";
 "notifications.preferences" = "Bildirim tercihleri";
 "wallet.barbellStrategy" = "Barbell Stratejisi";
@@ -4903,7 +4903,7 @@
 "lfa.gold.capFull" = "Bugünün Gold bonusu doldu.";
 "lfa.gold.bonusLine" = "Gold bonusu +%%%@ · günde en çok 1.000 Gold";
 "stat.ULTIMATE_MASTER" = "Gold Bonusu";
-"stat.ATACK_MASTER" = "Combo Hasar Bonusu";
+"stat.ATACK_MASTER" = "Kombo Hasar Bonusu";
 "lfa.passive.state.active" = "AKTİF";
 "lfa.passive.state.asleep" = "UYUYOR";
 "lfa.passive.level" = "Seviye %@";

@@ -115,14 +115,14 @@ enum CoachmarkText {
         "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
         // Streak
         "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir Günlük Operasyon."),
-        "streak.drop": ("Drop Bonusu", "Streak, Omegatsu içinde combo'yu daha hızlı büyütür — drop oranlarını yükselten şey combo'dur."),
+        "streak.drop": ("Drop Bonusu", "Streak, Omegatsu içinde komboyu daha hızlı büyütür — drop oranlarını yükselten şey kombodur."),
         "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
         // Forge
         "forge.hero": (AppLocale.t("page.quantumForge"), "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
         "forge.guide": ("Oranları Bil", "“How it works”e dokun — her deneme kesin başarı oranını gösterir ve her zaman %100 garantili bir yol vardır."),
         // Activity
         "activity.hero": ("Merkezin", "Profilin, sanal $ bakiyen ve güncel streak'in — hepsi tek bakışta."),
-        "activity.core": ("LFACore", "Combo'nu buradan hızlıca oyna — bu ekrandan çıkmadan tap, Ultimate ve Omegatsu."),
+        "activity.core": ("LFACore", "Kombonu buradan hızlıca oyna — bu ekrandan çıkmadan tap, Ultimate ve Omegatsu."),
         "activity.nav": ("Hızlı Geçiş", "LFA, Pazar ve günün Görevi için kısayollar."),
         // Profile
         "profile.wallet": ("Cüzdanın", "Sanal $ bakiyen. Cüzdanı açıp geçmişini görmek için dokun."),
