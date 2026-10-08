@@ -73,6 +73,21 @@ ESKI_LITERAL = {
     ' RELIC\\(': "set köprüsü tören satırı sabit EN (KARAR 65 eki)",
     ' TRIALS PASSED"': "Activity kahraman kartı sınav sayacı sabit EN",
     ' : "DAY"': "iki parçalı DAY ONE sabit EN (ZeroLaw.dayOneParcalari okunmalı)",
+    # SK-m1c kabul turu 59799879 (K6 · I-K6-7): TR ekranda EN etiket + yüzde biçimi.
+    'baslik: "ENTRY")': "grafik giriş çizgisi sabit EN (TR GİRİŞ; TP/SL/TRAIL KARAR 58 c ile iki dilde aynı)",
+    'baslik: "LIQ")': "grafik likidasyon çizgisi sabit EN (TR LİK)",
+    '+ " / h"': "saat başı birimi sabit EN (KARAR 58 d: TR sa)",
+    'label: "PROGRESS")': "Günlük Operasyon çerçevesi sabit EN",
+    'label: "TIMER")': "Günlük Operasyon çerçevesi sabit EN",
+    '"%\\(asset.percentage)"': "Signal dağılımı iki dilde %55.0 (KARAR 52 i: EN 55% · TR %55)",
+    '"\\(Int(oran * 100))%"': "terminal yüzde çipi % sonda (TR %10)",
+    'title: "+%': "fiyat çipi iki dilde +%5 (EN +5%)",
+    '?? "75%"': "numpad yüzde çipi % sonda (TR %75)",
+    '?? "50%"': "numpad yüzde çipi % sonda (TR %50)",
+    'llocation))%"': "Signal dağılım sayfası % sonda (TR %55)",
+    'ntensity * 100).rounded()))%"': "grafik ayarı yüzde çipi % sonda (TR %80)",
+    'renderScale * 100).rounded()))%"': "grafik ayarı yüzde çipi % sonda (TR %80)",
+    'effectiveChance.rounded()))%"': "Reforge şans satırı % sonda (TR %75)",
 }
 
 # (anahtar, TR=EN serbest mi) — serbest: özel ad (Laser Focus Again).
@@ -85,6 +100,8 @@ ANAHTARLAR = {
     "orders.win.header": False, "profile.item.showcase": False, "profile.item.statistics": False,
     "profile.header.showcase": False, "profile.header.statistics": False, "showcase.set.hero": False,
     "terminal.price.none": False,
+    "daily.ch.frame.progress": False, "daily.ch.frame.timer": False, "signal.horizon.long": False,
+    "terminal.perHour": False,
 }
 
 

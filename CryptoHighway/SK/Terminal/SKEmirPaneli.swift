@@ -132,7 +132,7 @@ struct SKEmirPaneli: View {
             HStack(spacing: normalize(6)) {
                 ForEach([0.10, 0.25, 0.50, 1.0], id: \.self) { oran in
                     SKYuzdeCipi(etiket: oran == 1 ? AppLocale.t("sk.terminal.max", value: "MAX")
-                                                 : "\(Int(oran * 100))%") {
+                                                 : SKSayi.bps(oran * 10_000, dil: AppLocale.paraDili, hane: 0...0)) {   // EN 10% · TR %10 (KARAR 52 i)
                         guard let b = bakiyeUsd else { return }
                         durum.marjMetni = SKTerminalDurumu.girdiMetni((b * oran * 100).rounded(.down) / 100, hane: 2, dil: AppLocale.paraDili)
                     }
@@ -240,7 +240,7 @@ struct SKKotasyonListesi: View {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.slippage", value: "Slippage (est.)"), deger: d(k?.slippageUsd))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.closeFee", value: "Close fee (est.)"), deger: d(k?.closeFee))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.borrow", value: "Borrow"),
-                             deger: k.map { SKSanalDolar.metin($0.borrowPerHour, dil: AppLocale.paraDili) + " / h" } ?? "—", bilgi: "terminal.costs")
+                             deger: k.map { AppLocale.t("terminal.perHour", SKSanalDolar.metin($0.borrowPerHour, dil: AppLocale.paraDili)) } ?? "—", bilgi: "terminal.costs")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.liq", value: "Liquidation"), deger: f(k?.liqPrice),
                              bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
             if mod == .ranked {

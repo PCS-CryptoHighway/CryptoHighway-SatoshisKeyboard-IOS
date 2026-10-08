@@ -379,8 +379,8 @@ private struct SKLsaSeansKarti: View {
     private func grafik(_ s: SKLsaSeansDTO) -> some View {
         var cizgiler: [SKFiyatCizgisi] = []
         if let p = vm.pozisyon {
-            cizgiler.append(SKFiyatCizgisi(id: "lsa.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: "ENTRY"))
-            cizgiler.append(SKFiyatCizgisi(id: "lsa.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: "LIQ"))
+            cizgiler.append(SKFiyatCizgisi(id: "lsa.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")))
+            cizgiler.append(SKFiyatCizgisi(id: "lsa.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: AppLocale.t("sk.m3.piyasa.grafik.liq", value: "LIQ")))
         }
         return SKFiyatGrafigi(sembol: s.market, cizgiler: cizgiler)
             .overlay(alignment: .top) {

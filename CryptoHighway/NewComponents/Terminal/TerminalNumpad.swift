@@ -56,8 +56,8 @@ struct TerminalNumpad: View {
 
     private var keypadData: [[KeypadItem]] {
         let maxTitle = maxButton?.title ?? "MAX"
-        let p75Title = percent75Button?.title ?? "75%"
-        let p50Title = percent50Button?.title ?? "50%"
+        let p75Title = percent75Button?.title ?? SKSayi.bps(7_500, dil: AppLocale.paraDili, hane: 0...0)   // EN 75% · TR %75 (KARAR 52 i)
+        let p50Title = percent50Button?.title ?? SKSayi.bps(5_000, dil: AppLocale.paraDili, hane: 0...0)
 
         return [
             [.text(maxTitle), .text("1"), .text("2"), .text("3")],
@@ -144,8 +144,8 @@ struct TerminalNumpad: View {
 
     private func isActionBtn(_ str: String) -> Bool {
         let maxTitle = maxButton?.title ?? "MAX"
-        let p75Title = percent75Button?.title ?? "75%"
-        let p50Title = percent50Button?.title ?? "50%"
+        let p75Title = percent75Button?.title ?? SKSayi.bps(7_500, dil: AppLocale.paraDili, hane: 0...0)   // EN 75% · TR %75 (KARAR 52 i)
+        let p50Title = percent50Button?.title ?? SKSayi.bps(5_000, dil: AppLocale.paraDili, hane: 0...0)
         return [maxTitle, p75Title, p50Title, "CLEAR"].contains(str)
     }
 
@@ -205,8 +205,8 @@ struct TerminalNumpad: View {
 
     private func handleTextTap(_ str: String) {
         let maxTitle = maxButton?.title ?? "MAX"
-        let p75Title = percent75Button?.title ?? "75%"
-        let p50Title = percent50Button?.title ?? "50%"
+        let p75Title = percent75Button?.title ?? SKSayi.bps(7_500, dil: AppLocale.paraDili, hane: 0...0)   // EN 75% · TR %75 (KARAR 52 i)
+        let p50Title = percent50Button?.title ?? SKSayi.bps(5_000, dil: AppLocale.paraDili, hane: 0...0)
         
         if str == maxTitle {
             if let action = maxButton?.action {

@@ -80,6 +80,18 @@ MUTASYONLAR = [
     ("D28 eşya pazarı başlığı ham kod", "U1", UYG / "NewComponents/Sheets/SelectPairSheet.swift",
      'Text("\\(pair.baseItemName)/\\(P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili))")',
      'Text("\\(pair.baseItemName)/\\(pair.quoteItemName ?? pair.quoteAsset)")'),
+    # SK-m1c kabul turu 59799879 (K6 · I-K6-7)
+    ("D29 grafik giriş çizgisi yine ENTRY", "L1", UYG / "SK/Terminal/SKTerminalKoku.swift",
+     'baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"))', 'baslik: "ENTRY")'),
+    ("D30 terminal yüzde çipi yine % sonda", "L1", UYG / "SK/Terminal/SKEmirPaneli.swift",
+     ': SKSayi.bps(oran * 10_000, dil: AppLocale.paraDili, hane: 0...0)) {', ': "\\(Int(oran * 100))%") {'),
+    ("D31 Signal dağılımı yine %55.0", "L1", UYG / "View/Main/Signal/Signal.swift",
+     'let percentageText = SKSayi.bps(asset.percentage * 100, dil: AppLocale.paraDili, hane: 0...1)',
+     'let percentageText = "%\\(asset.percentage)"'),
+    ("D32 ödünç yine / h", "L1", UYG / "SK/Terminal/SKEmirPaneli.swift",
+     'AppLocale.t("terminal.perHour", SKSanalDolar.metin($0.borrowPerHour, dil: AppLocale.paraDili)) }',
+     'SKSanalDolar.metin($0.borrowPerHour, dil: AppLocale.paraDili) + " / h" }'),
+    ("D33 TR saat birimi EN kopyası", "L2", TR, '"terminal.perHour" = "%@ / sa";', '"terminal.perHour" = "%@ / h";'),
 ]
 
 

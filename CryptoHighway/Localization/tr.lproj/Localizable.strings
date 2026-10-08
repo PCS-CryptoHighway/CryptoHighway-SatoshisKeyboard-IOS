@@ -2877,6 +2877,8 @@
    `daily.ch.rewardScale` ("×N") geçti — aynı işlev, doğru birim.
    Anahtar geri gelirse aynı yalan geri gelir. */
 "daily.ch.rewardScale" = "%@ ÖDÜL";
+"daily.ch.frame.progress" = "İLERLEME";
+"daily.ch.frame.timer" = "SAYAÇ";
 "daily.op.short" = "GÜNLÜK OP";
 
 /* ── Market uyarıları · FOUNDER töreni · CHRONICLE rozetleri · Trade boş
@@ -4235,6 +4237,8 @@
 "sk.terminal.poz.odunc" = "ödünç";
 "sk.terminal.poz.trail" = "trailing stop";
 "sk.terminal.poz.trailPct" = "TRAIL %";
+/* K6 · I-K6-7: saat başı birimi (KARAR 58 d: TR sa). */
+"terminal.perHour" = "%@ / sa";
 "sk.terminal.poz.size" = "büyüklük";
 "sk.terminal.poz.guncelle" = "EMİRLERİ GÜNCELLE";
 "sk.terminal.poz.kapat" = "KAPAT";
@@ -4774,6 +4778,7 @@
 "fight.cta.oneMore" = "BİR MAÇ DAHA";
 "settings.notif.streakReminderHint" = "Her Omegatsu'dan 22 sa sonra — \"streak'in risk altında\"";
 "signal.trendProbability" = "Trend Olasılık\nGöstergesi";
+"signal.horizon.long" = "Uzun";
 "activity.lfa.desc" = "Zincirleme odak hâli.\nDikkatini kesintisiz çalıştır. Gold düşüşleri kazan.";
 "activity.market.desc" = "Canlı veride kaldıraç · sanal coin.";
 "nav.metric.online" = "çevrimiçi";

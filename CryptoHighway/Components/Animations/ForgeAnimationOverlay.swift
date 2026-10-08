@@ -281,7 +281,7 @@ struct ForgeAnimationOverlay: View {
             // grameri iki dilde de doğru okunur ve kelime sırasına bağlı değil.
             (
                 Text(LocalizedStringKey("forge.fail.chance.label"))
-                    + Text(verbatim: " · \(Int(result.effectiveChance.rounded()))%")
+                    + Text(verbatim: " · " + SKSayi.bps(result.effectiveChance.rounded() * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 75% · TR %75
             )
             .foregroundStyle(Color.rdlSolukIkincil)
             .rdlYazi(.satir)

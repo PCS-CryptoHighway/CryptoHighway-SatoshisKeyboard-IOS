@@ -180,7 +180,8 @@ extension Signal {
             if let signal = signalVM.signalData {
                 let rows: [TruePositionRow] = signal.assets.map {
                     asset in
-                    let percentageText = "%\(asset.percentage)"
+                    // KARAR 52 i: EN 55% · TR %55 (eskiden iki dilde "%55.0"); tek biçimleyici SKSayi.
+                    let percentageText = SKSayi.bps(asset.percentage * 100, dil: AppLocale.paraDili, hane: 0...1)
                     let label: String
                     if asset.symbol.buyukHarf(.kod) == "USDT" {
                         // PARA İŞARETİ (P1XSymbol.swift) — burada gerçek para

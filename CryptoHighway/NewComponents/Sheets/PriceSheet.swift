@@ -341,19 +341,19 @@ struct PriceSheet: View {
                     input: $priceText,
                     maxValue: Int.max,
                     maxButton: TerminalNumpadAction(
-                        title: "+%5",
+                        title: SKSayi.yuzde(5, dil: AppLocale.paraDili, hane: 0),   // EN +5% · TR +%5 (KARAR 52 i)
                         action: {
                             applyPercent(5)
                         }
                     ),
                     percent75Button: TerminalNumpadAction(
-                        title: "+%2",
+                        title: SKSayi.yuzde(2, dil: AppLocale.paraDili, hane: 0),   // EN +2% · TR +%2 (KARAR 52 i)
                         action: {
                             applyPercent(2)
                         }
                     ),
                     percent50Button: TerminalNumpadAction(
-                        title: "+%1",
+                        title: SKSayi.yuzde(1, dil: AppLocale.paraDili, hane: 0),   // EN +1% · TR +%1 (KARAR 52 i)
                         action: {
                             applyPercent(1)
                         }

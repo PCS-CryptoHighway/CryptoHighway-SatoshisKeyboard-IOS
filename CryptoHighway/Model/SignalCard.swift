@@ -49,7 +49,7 @@ struct SignalCard: Decodable, Identifiable {
     }
 
     var assetsSummary: String {
-        assets.map { "\($0.symbol) \(Int($0.percentage))%" }.joined(separator: " · ")
+        assets.map { "\($0.symbol) " + SKSayi.bps(Double(Int($0.percentage)) * 100, dil: AppLocale.paraDili, hane: 0...0) }.joined(separator: " · ")
     }
 
     var officialPnlDouble: Double? {
