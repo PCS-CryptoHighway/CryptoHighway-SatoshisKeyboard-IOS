@@ -124,7 +124,7 @@ enum SKUyanisMetin {
         "uyanis.arcade.havuz": "pool %@",
         "uyanis.arcade.up": "Up",
         "uyanis.arcade.down": "Down",
-        "uyanis.arcade.kat": "×%@ if it wins",
+        "uyanis.arcade.kat": "%@ if it wins",
         "uyanis.arcade.giris": "entry %@ gold · stake in virtual $",
         "uyanis.arcade.icindesin": "You're in: %@ %@. No cancel after entry.",
         "uyanis.arcade.sec": "Pick a side before the lock.",

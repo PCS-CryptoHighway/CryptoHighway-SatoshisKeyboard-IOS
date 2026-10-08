@@ -31,13 +31,9 @@
  },
  "N4": {
   "SK/Bilesen/SKPiyasaBicim.swift": 1,
-  "SK/Coin/SKCoinMetin.swift": 1,
   "SK/Coin/SKCoinsGovdesi.swift": 1,
   "SK/Coin/SKKasaSayfasi.swift": 1,
   "SK/Uyanis/SKStrikeBicim.swift": 1
  },
- "N5": {
-  "Localization/tr.lproj/Localizable.strings": 1,
-  "Localization/tr.lproj/SKUyanis.strings": 1
- }
+ "N5": {}
 }

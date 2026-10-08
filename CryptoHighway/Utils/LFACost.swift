@@ -59,13 +59,11 @@ enum LFACost {
     /// dalga-8: tam sanal $ — "$10,000.00" / "$10.000,00".
     static var onegetsuP1XExact: String { P1XSymbol.dolar(Double(onegetsuP1X), dil: AppLocale.paraDili) }
 
-    /// "3.7" / "3,7" — ondalık ayırıcı oyuncunun diline uyar (TR virgül).
-    /// Sayının KENDİSİ tek kaynaktan gelir, yalnız sunumu yerelleşir.
+    /// "3.7" / "3,7" — ondalık ayırıcı UYGULAMANIN diline uyar (TR virgül;
+    /// KARAR 52 b: cihaz bölgesi değil — eskiden `Locale.current` okuyordu,
+    /// TR bölgeli cihazda EN metne "3,7" basıyordu). Tek biçimleyici `SKSayi`
+    /// (K6 · I-K6-7). Sayının KENDİSİ tek kaynaktan gelir, yalnız sunumu yerelleşir.
     static var omegatsuPhaseSecondsText: String {
-        let f = NumberFormatter()
-        f.locale = .current
-        f.minimumFractionDigits = 1
-        f.maximumFractionDigits = 1
-        return f.string(from: NSNumber(value: Double(omegatsuPhaseMs) / 1000)) ?? "3.7"
+        SKSayi.sayi(Double(omegatsuPhaseMs) / 1000, hane: 1, dil: AppLocale.paraDili)
     }
 }

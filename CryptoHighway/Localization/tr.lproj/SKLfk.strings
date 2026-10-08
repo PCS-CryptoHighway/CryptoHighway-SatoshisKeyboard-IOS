@@ -44,7 +44,7 @@
 "lsa.combo" = "ODAK KOMBOSU";
 "lsa.combo.next" = "sıradaki %@x";
 "lsa.points" = "PUAN";
-"lsa.drop.next" = "×2'den düşüş %%%d";
+"lsa.drop.next" = "2x'ten düşüş %%%d";
 "lsa.flat" = "Pozisyon yok · %@, %@ bakiyenin tamamıyla";
 "lsa.position" = "%@ %@ · giriş %@ · %@ · lik %@";
 "lsa.lockOn" = "LOCK-ON";
@@ -59,12 +59,12 @@
 "lsa.power.empty" = "Boş";
 "lsa.power.reflexOnly" = "yalnız refleks";
 "lsa.log.empty" = "Kârlı kapanış odak kombosunu büyütür; kayıp onu kırar.";
-"lsa.log.win" = "%@ · kombo ×%d";
+"lsa.log.win" = "%@ · kombo %dx";
 "lsa.log.kept" = "%@ · kombo korundu";
 "lsa.log.broken" = "%@ · kombo kırıldı";
 "lsa.banner.locked" = "%@ ÜZERİNE KİLİTLENDİ";
 "lsa.banner.timeUp" = "SÜRE DOLDU";
-"lsa.banner.win" = "+%@ · ODAK KOMBOSU ×%d";
+"lsa.banner.win" = "+%@ · ODAK KOMBOSU %dx";
 "lsa.banner.broken" = "%@ · KOMBO KIRILDI";
 "lsa.banner.kept" = "%@ · STEADY SCOPE KOMBOYU KORUDU";
 "lsa.banner.reflexOnly" = "%@ REFLEKS KOŞUSUNDA ÇALIŞIR";

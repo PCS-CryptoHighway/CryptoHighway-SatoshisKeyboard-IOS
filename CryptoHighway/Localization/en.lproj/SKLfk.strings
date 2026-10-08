@@ -44,7 +44,7 @@
 "lsa.combo" = "FOCUS COMBO";
 "lsa.combo.next" = "%@x next";
 "lsa.points" = "POINTS";
-"lsa.drop.next" = "drop %d%% from ×2";
+"lsa.drop.next" = "drop %d%% from 2x";
 "lsa.flat" = "Flat · %@ on the whole %@ balance";
 "lsa.position" = "%@ %@ at %@ · %@ · liq %@";
 "lsa.lockOn" = "LOCK-ON";
@@ -59,12 +59,12 @@
 "lsa.power.empty" = "Empty";
 "lsa.power.reflexOnly" = "reflex only";
 "lsa.log.empty" = "Profitable closes build the focus combo; a loss breaks it.";
-"lsa.log.win" = "%@ · combo ×%d";
+"lsa.log.win" = "%@ · combo %dx";
 "lsa.log.kept" = "%@ · combo kept";
 "lsa.log.broken" = "%@ · combo broken";
 "lsa.banner.locked" = "LOCKED ON %@";
 "lsa.banner.timeUp" = "TIME IS UP";
-"lsa.banner.win" = "+%@ · FOCUS COMBO ×%d";
+"lsa.banner.win" = "+%@ · FOCUS COMBO %dx";
 "lsa.banner.broken" = "%@ · COMBO BROKEN";
 "lsa.banner.kept" = "%@ · STEADY SCOPE KEPT THE COMBO";
 "lsa.banner.reflexOnly" = "%@ WORKS IN REFLEX RUNS";

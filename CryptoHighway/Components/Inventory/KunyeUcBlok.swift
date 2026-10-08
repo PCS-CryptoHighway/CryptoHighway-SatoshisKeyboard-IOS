@@ -190,19 +190,19 @@ enum KunyeEtkiDali: String, CaseIterable {
         guard let n = sayi(level: level), !notr(level: level) else { return nil }
         switch self {
         case .atackMaster:
-            return "+" + TrueScale.exact(n)                       // +N combo
+            return "+" + KunyeSayi.tam(n)                       // +N combo
         case .apsMaster:
-            return TrueScale.exact(n) + " APS"                    // N APS a second
+            return KunyeSayi.tam(n) + " APS"                    // N APS a second
         case .omegatsuMaster:
-            return "×" + TrueScale.exact(n)                       // ×N
+            return KunyeSayi.kat(n)                               // Nx (KARAR 62 c)
         case .fireMaster:
-            return TrueScale.exact(n)                             // cap at N
+            return KunyeSayi.tam(n)                             // cap at N
         case .prismRefractor:
-            return "×" + TrueScale.exact(KunyeSunucuCapasi.fazTabani + n)
+            return KunyeSayi.kat(KunyeSunucuCapasi.fazTabani + n)
         case .ultimateMaster:
-            return "+" + TrueScale.exact(n) + "%"                 // +N% P1X
+            return KunyeSayi.yuzde(n)                             // EN +N% · TR +%N
         case .keyboard:
-            return "×" + TrueScale.exact(n)                       // ×N leverage
+            return KunyeSayi.kat(n)                               // Nx kaldıraç (KARAR 62 b)
         case .refineMaster:
             return KunyeMerdiven.etiket(level)                    // basamak adı
         }
@@ -216,13 +216,27 @@ enum KunyeEtkiDali: String, CaseIterable {
         let anahtar = "kunye.effect." + rawValue
         switch self {
         case .prismRefractor:
-            return KunyeMetin.tf(anahtar, TrueScale.exact(n), TrueScale.exact(KunyeSunucuCapasi.fazTabani + n))
+            return KunyeMetin.tf(anahtar, KunyeSayi.tam(n), KunyeSayi.kat(KunyeSunucuCapasi.fazTabani + n))
         case .refineMaster:
             return KunyeMetin.tf(anahtar, KunyeMerdiven.etiket(level))
+        case .omegatsuMaster, .keyboard:
+            return KunyeMetin.tf(anahtar, KunyeSayi.kat(n))       // `Nx` (KARAR 62 b, c)
         default:
-            return KunyeMetin.tf(anahtar, TrueScale.exact(n))
+            return KunyeMetin.tf(anahtar, KunyeSayi.tam(n))
         }
     }
+}
+
+// MARK: - Künye sayısı — dilli, tek biçimleyici
+
+/// Künyenin bastığı her sayı uygulamanın SEÇİLİ diliyle (KARAR 52 b/i) ve
+/// tek biçimleyiciden (`SKSayi`) — K6 · I-K6-7. Çarpan ve adet sonda küçük
+/// ASCII `x` alır, `×` ve önde x yok (KARAR 62 b, c): EN `25x` · `1,250x`
+/// · TR `25x` · `1.250x`. Yüzde CLDR: EN `+20%` · TR `+%20`.
+enum KunyeSayi {
+    static func tam(_ n: Int) -> String { SKSayi.sayi(Double(n), hane: 0, dil: AppLocale.paraDili) }
+    static func kat(_ n: Int) -> String { SKSayi.carpan(Double(n), dil: AppLocale.paraDili, hane: 0...0) }
+    static func yuzde(_ n: Int) -> String { SKSayi.yuzde(Double(n), dil: AppLocale.paraDili, hane: 0) }
 }
 
 // MARK: - Blok ② · MERDİVEN — basamaklar tek kaynaktan
@@ -254,11 +268,11 @@ enum KunyeMerdiven {
     static func aralik(_ tier: ItemTier) -> String {
         switch tier {
         case .standard:
-            return KunyeMetin.tf("kunye.ladder.range", TrueScale.exact(TierConstants.standardMax - 1))
+            return KunyeMetin.tf("kunye.ladder.range", KunyeSayi.tam(TierConstants.standardMax - 1))
         case .paragon:
-            return KunyeMetin.tf("kunye.ladder.range", TrueScale.exact(TierConstants.paragonMax - TierConstants.standardMax - 1))
+            return KunyeMetin.tf("kunye.ladder.range", KunyeSayi.tam(TierConstants.paragonMax - TierConstants.standardMax - 1))
         case .ancient:
-            return KunyeMetin.tf("kunye.ladder.range", TrueScale.exact(TierConstants.ancientMax - TierConstants.paragonMax - 1))
+            return KunyeMetin.tf("kunye.ladder.range", KunyeSayi.tam(TierConstants.ancientMax - TierConstants.paragonMax - 1))
         case .primalAncient:
             return KunyeMetin.t("kunye.ladder.range.max")
         }
@@ -294,9 +308,9 @@ enum KunyeMerdiven {
         case .standard:      return nil
         }
         if dilim.0 == dilim.1 {
-            return KunyeMetin.tf("kunye.ladder.state.rank.one", TrueScale.exact(dilim.0))
+            return KunyeMetin.tf("kunye.ladder.state.rank.one", KunyeSayi.tam(dilim.0))
         }
-        return KunyeMetin.tf("kunye.ladder.state.rank.band", TrueScale.exact(dilim.0), TrueScale.exact(dilim.1))
+        return KunyeMetin.tf("kunye.ladder.state.rank.band", KunyeSayi.tam(dilim.0), KunyeSayi.tam(dilim.1))
     }
 }
 
@@ -492,7 +506,7 @@ struct KunyeUcBlok: View {
         satirlar.append(KunyeSatir(
             KunyeMetin.tf("kunye.ladder.cost",
                           P1XSymbol.dolar(p.p1xCost, dil: AppLocale.paraDili),  // dalga-8: P1X → sanal $
-                          TrueScale.exact(p.goldCost),
+                          KunyeSayi.tam(p.goldCost),
                           yuzde(p.baseChance)),
             ton: .deger
         ))
@@ -505,13 +519,13 @@ struct KunyeUcBlok: View {
                 KunyeMetin.tf("kunye.ladder.copy.tier",
                               KunyeMerdiven.etiket(p.minSacrificeLevel),
                               mevcutEtiket,
-                              TrueScale.exact(KunyeSunucuCapasi.esitSeviyeBonusu)),
+                              KunyeSayi.tam(KunyeSunucuCapasi.esitSeviyeBonusu)),
                 ton: .deger
             ))
             satirlar.append(KunyeSatir(
                 KunyeMetin.tf("kunye.ladder.hundred",
-                              TrueScale.exact(KunyeSunucuCapasi.esitSeviyeBonusu),
-                              TrueScale.exact(KunyeSunucuCapasi.scrollBasinaSans * KunyeSunucuCapasi.azamiScroll)),
+                              KunyeSayi.tam(KunyeSunucuCapasi.esitSeviyeBonusu),
+                              KunyeSayi.tam(KunyeSunucuCapasi.scrollBasinaSans * KunyeSunucuCapasi.azamiScroll)),
                 ton: .deger
             ))
         }
@@ -528,7 +542,7 @@ struct KunyeUcBlok: View {
     /// Taban şansı: tam sayıysa tam, değilse tek hane — 98,9 yuvarlanıp 99
     /// olmaz (aşağı yuvarlama dili; sayı okunduğu gibi basılır).
     private func yuzde(_ v: Double) -> String {
-        v == v.rounded() ? TrueScale.exact(Int(v)) : String(format: "%.1f", v)
+        SKSayi.sayi(v, hane: v == v.rounded() ? 0 : 1, dil: AppLocale.paraDili)
     }
 
     // MARK: ③ IN HAND
@@ -542,14 +556,14 @@ struct KunyeUcBlok: View {
             if rezerve > 0 {
                 satirlar.append(KunyeSatir(
                     KunyeMetin.tf("kunye.hand.free.some",
-                                  TrueScale.exact(item.availableQuantity),
-                                  TrueScale.exact(item.quantity),
-                                  TrueScale.exact(rezerve)),
+                                  KunyeSayi.kat(item.availableQuantity),
+                                  KunyeSayi.kat(item.quantity),
+                                  KunyeSayi.tam(rezerve)),
                     ton: .deger
                 ))
             } else {
                 satirlar.append(KunyeSatir(
-                    KunyeMetin.tf("kunye.hand.free.all", TrueScale.exact(item.quantity)),
+                    KunyeMetin.tf("kunye.hand.free.all", KunyeSayi.kat(item.quantity)),
                     ton: .deger
                 ))
             }
@@ -564,7 +578,7 @@ struct KunyeUcBlok: View {
             satirlar.append(KunyeSatir(KunyeMetin.t("kunye.hand.burn.spent"), ton: .sessiz))
         } else if KunyeEtkiDali.coz(item.itemCode) != nil {
             satirlar.append(KunyeSatir(
-                KunyeMetin.tf("kunye.hand.burn.material", TrueScale.exact(KunyeSunucuCapasi.esitSeviyeBonusu)),
+                KunyeMetin.tf("kunye.hand.burn.material", KunyeSayi.tam(KunyeSunucuCapasi.esitSeviyeBonusu)),
                 ton: .deger
             ))
         } else {
@@ -578,8 +592,8 @@ struct KunyeUcBlok: View {
             satirlar.append(KunyeSatir(
                 KunyeMetin.tf("kunye.hand.set",
                               hat.rawValue.buyukHarf(.kod),
-                              TrueScale.exact(sahip),
-                              TrueScale.exact(hat.codes.count)),
+                              KunyeSayi.tam(sahip),
+                              KunyeSayi.tam(hat.codes.count)),
                 ton: .deger
             ))
         } else {

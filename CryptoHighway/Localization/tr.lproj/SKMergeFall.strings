@@ -34,7 +34,7 @@
 "mf.start.market" = "Canlı BTC fiyatı yok. Oyun onu bekler.";
 "mf.start.ready" = "BTC ne kadar sakinse tuşlar o kadar yavaş düşer.";
 "mf.over.title" = "KUTU TAŞTI";
-"mf.over.stats" = "%d birleşme · en uzun zincir ×%d · +%d gold";
+"mf.over.stats" = "%d birleşme · en uzun zincir %dx · +%d gold";
 "mf.again" = "YENİDEN OYNA";
 "mf.verify.wait" = "Sunucuda sayılıyor…";
 "mf.verify.ok" = "DOĞRULANDI";
@@ -49,7 +49,7 @@
 "mf.drop.pending" = "Düşüş kaydedildi · envanterine sonra gelir";
 "mf.pal.born" = "Bir tuş doğdu. +%@ ve zincir için daha fazlası.";
 "mf.paused.offline" = "Durdu · canlı BTC bekleniyor";
-"mf.banner.chain" = "ZİNCİR ×%d · +%@";
+"mf.banner.chain" = "ZİNCİR %dx · +%@";
 "mf.ladder.title" = "MERDİVEN";
 "mf.ladder.foot" = "kademeyi yapmanın puanı · kozmetik düşüş şansı";
 "mf.well.a11y" = "Merge Fall kutusu";
