@@ -12,6 +12,8 @@ MUTASYON SINAVI — `sk_manip_klavye_guard.py` (sk-k6-birlesim-6 tur 14c, 2026-1
   M8 · (tur 15) `sunucuSebebi` legend-lost'u düşürür         → M6
   M9 · (tur 15) Server kökü Blok 83'süz (legend-lost yok)   → M5
        (`Server-tur14-kok`; kök yoksa ölçülemedi = kırmızı)
+  M10 · (tur 15) EQUIPPED KEYBOARD adı yine kaldıraç bandından → M7
+  M11 · (tur 15) kart kotasyon özetini okumaz (yalnız pozisyon) → M7
   KONTROL · terminal kartı yorum satırında `gorunenAd(kademe: SKAjan.kademe(kaldirac:` geçer → yeşil
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
@@ -28,7 +30,8 @@ NOBET = KOK / "tools/numbers/sk_manip_klavye_guard.py"
 DTO = APP / "SK/Servis/SKPiyasaServisi.swift"
 BILET = APP / "SK/Ekranlar/Manipulation/SKManipBileti.swift"
 TERMINAL = APP / "SK/Terminal/SKPozisyonPaneli.swift"
-KORUNAN = [NOBET, DTO, BILET, TERMINAL]
+YUVA = APP / "SK/Terminal/SKKlavyeYuvasi.swift"
+KORUNAN = [NOBET, DTO, BILET, TERMINAL, YUVA]
 
 
 def kos(ortam=None):
@@ -56,6 +59,9 @@ MUT = [
      "                if let kb = Optional(SKKlavyeMerdiveni.gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage) ?? .standard, arti: 0)) {\n                    Text(verbatim: kb)", "M3"),
     ("M6 sunucu sebebi adsız", BILET, "        if let s = p.sunucuSebebi { return SKIslemSebebi.metin(s.rawValue).buyukHarf(.dil) }\n", "", "M4"),
     ("M8 legend-lost CLOSED", DTO, "        case .legendLost?: return .legendLost\n", "", "M6"),
+    ("M10 dock kaldıraçtan ad", YUVA, "            Text(verbatim: ad)\n",
+     "            Text(verbatim: SKKlavyeMerdiveni.gorunenAd(kademe: kademe, arti: 0))\n", "M7"),
+    ("M11 dock kotasyonsuz", YUVA, "{ durum.klavye ?? pozisyon?.keyboard }", "{ pozisyon?.keyboard }", "M7"),
 ]
 
 

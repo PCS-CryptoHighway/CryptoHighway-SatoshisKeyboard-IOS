@@ -36,6 +36,8 @@ final class SKTerminalDurumu {
     private(set) var sonKotasyonAnahtari = ""
     /// Sunucunun bu klavye için verdiği kaldıraç (kotasyondan; `nil` = henüz bilinmiyor).
     private(set) var kaldirac: Double?
+    /// Sunucunun kotasyonla verdiği kuşanılmış klavye özeti (`nil` = henüz yok).
+    private(set) var klavye: SKKlavyeOzetiDTO?
     /// Açılış isteği yolda (ikinci basış yutulur, §2.6).
     private(set) var mesgul = false
     /// Tek satır dürüst durum (409 vb.); `nil` = satır yok.
@@ -61,6 +63,7 @@ final class SKTerminalDurumu {
         sonKotasyon = k
         sonKotasyonAnahtari = anahtar
         if let l = k.leverage { kaldirac = l } else if let m = marj, m > 0 { kaldirac = k.size / m }
+        if let kb = k.keyboard { klavye = kb }
     }
 
     func kotasyonDustu() { sonKotasyon = nil }

@@ -8,8 +8,9 @@
 //  ⓘ terminal.leverage · "batteries N gold" ⓘ terminal.battery.
 //
 //  ═══ KLAVYEYİ SUNUCU BİLİR (K3 · h.29) ════════════════════════════════════
-//  Kademe sunucunun kaldıracından bantla okunur (`SKAjan.kademe`); kuşanılan
-//  klavye kaydı M2'de doğar. Fun bugün Standard 1,0× (K3) — kart bunu olduğu
+//  Ad ve kademe sunucunun klavye özetinden (`quote.keyboard` → açık
+//  pozisyonun `keyboard`; birlesim-6 tur 15, nöbet `sk_manip_klavye_guard`
+//  M7); özet yoksa kademe kaldıraçtan bantla okunur (`SKAjan.kademe`). Fun bugün Standard 1,0× (K3) — kart bunu olduğu
 //  gibi basar. Batarya = gold (K1: pozisyon başına max(1, ⌊kaldıraç⌋));
 //  sayı `UserViewModel.goldItem`den, yoksa "—" (uydurma yok). Ranked K2 ile
 //  kapalı: H2O satırı yazılmaz.
@@ -36,9 +37,16 @@ struct SKKlavyeYuvasi: View {
     static let buharEsigiPct = -1.0
     static let buharAraligiSn = 5.0
 
+    /// Kuşanılmış klavyenin SUNUCU özeti: önce kotasyonun (`quote.keyboard`),
+    /// sonra açık SK_1 pozisyonun (`PositionDTO.keyboard`). Prototip
+    /// `KeyboardDock.tsx` `displayName(equipped)`; RN `SkKlavyeYuvasi` aynı sıra.
+    private var ozet: SKKlavyeOzetiDTO? { durum.klavye ?? pozisyon?.keyboard }
     private var kademe: SKKademe {
-        SKAjan.kademe(kaldirac: durum.kaldirac ?? servis.acikPozisyonlar.first?.leverage) ?? .standard
+        ozet?.kademe ?? SKAjan.kademe(kaldirac: durum.kaldirac ?? servis.acikPozisyonlar.first?.leverage) ?? .standard
     }
+    /// Ad özetten (Paragon +30 "+30" okunur). Özet yoksa (eski sunucu, kotasyon
+    /// gelmeden) yedek: kaldıraç bandının artısız adı.
+    private var ad: String { ozet?.name ?? SKKlavyeMerdiveni.gorunenAd(kademe: kademe, arti: 0) }
     private var sanatKademesi: SKKlavyeKademesi { SKKlavyeKademesi(rawValue: kademe.rawValue) ?? .standard }
     private var pozisyon: SKPozisyonDTO? { servis.acikPozisyonlar.first { $0.rulesVersion == "SK_1" } }
     private var kaldirac: Double? { durum.kaldirac ?? pozisyon?.leverage }
@@ -71,7 +79,7 @@ struct SKKlavyeYuvasi: View {
             } else {
                 sanat(uyanik: kademe != .standard, isi: 0)
             }
-            Text(verbatim: SKKlavyeMerdiveni.gorunenAd(kademe: kademe, arti: 0))
+            Text(verbatim: ad)
                 .rdlYazi(.satirMetni).bold()
                 .foregroundStyle(Color.rdlMetin)
                 .skTekSatir()

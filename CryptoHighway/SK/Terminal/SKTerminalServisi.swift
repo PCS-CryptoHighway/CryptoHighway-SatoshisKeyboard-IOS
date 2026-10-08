@@ -95,6 +95,11 @@ struct SKKotasyonDTO: Decodable, Equatable {
     /// Bu klavyenin kaldıracı (sunucu bilir); yoksa istemci `size / margin` okur.
     let leverage: Double?
     let battery: SKBataryaDTO?
+    /// Kuşanılmış klavyenin özeti (Server `quote.keyboard`, `KlavyeOzeti`):
+    /// EQUIPPED KEYBOARD kartının adı buradan (kaldıraçtan türetilmez).
+    /// Eski sunucu yollamaz → nil. `var` + varsayılan: üye-üye kurucu alanı
+    /// vermeden kurar, çözücü yine okur.
+    var keyboard: SKKlavyeOzetiDTO? = nil
 }
 
 struct SKUcretAnlikDTO: Decodable, Equatable {
