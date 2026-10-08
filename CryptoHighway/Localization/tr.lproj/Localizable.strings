@@ -811,9 +811,9 @@
 "Each Chain = Attempt" = "Her Zincir = Deneme";
 "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates." = "Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.";
 "Boosts Drop Rates" = "Drop Şansını Büyütür";
-"Streak days × base rate = drop chance. 60 days = 60× rare drops." = "Streak günü × taban oran = drop şansı. 60 gün = 60x nadir drop.";
+"Streak days × base rate = drop chance. 60 days = 60x rare drops." = "Streak günü × taban oran = drop şansı. 60 gün = 60x nadir drop.";
 "Multiplies Combos" = "Combo'yu Çarpar";
-"Omegatsu tap gain × streak day count. ×60 at 60-day streak." = "Omegatsu vuruş kazancı × streak günü. 60 günde 60x.";
+"Omegatsu tap gain × streak day count. 60x at 60-day streak." = "Omegatsu vuruş kazancı × streak günü. 60 günde 60x.";
 "Climbs Leaderboard" = "Sıralamada Tırmandırır";
 "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biyolojik skor sıralanır. Anti-cheat 35 APS üstünü işaretler — o zincirler sıralamaya girmez.";
 "Drop Rates" = "Drop Oranları";

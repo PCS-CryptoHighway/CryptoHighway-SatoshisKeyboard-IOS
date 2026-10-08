@@ -149,8 +149,9 @@ enum SeferCarpanMetni {
         SKSayi.carpan(Double(yuz) / 100, dil: dil, hane: 2...2)
     }
 
-    /// Dilsiz eski çarpan (`×1.10`, önde ×) — geçiş sarmalayıcısı, çıktısı
-    /// değişmedi: tam sayı iki basamağa BÖLÜNÜR, yuvarlanmaz. Çağıran
+    /// Dilsiz eski çarpan (`1.10x`; KARAR 62 c — önde `×` 10-08
+    /// `carpan_glif_guard` ile sonda x'e döndü) — geçiş sarmalayıcısı: tam
+    /// sayı iki basamağa BÖLÜNÜR, yuvarlanmaz. Çağıran
     /// `Components/Sefer/SeferView.swift` (I-K6-5 dışı) dilliye geçince
     /// I-K6-son siler.
     @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
@@ -158,7 +159,7 @@ enum SeferCarpanMetni {
         let tam = yuz / 100
         let kalan = yuz % 100
         let kesir = kalan < 10 ? "0\(kalan)" : "\(kalan)"
-        return "×\(tam).\(kesir)"
+        return "\(tam).\(kesir)x"
     }
 }
 

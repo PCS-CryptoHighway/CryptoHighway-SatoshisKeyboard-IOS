@@ -375,12 +375,12 @@ struct SKCaravanOfficialListesi: View {
     }
 
     private func adetSecici(_ itemCode: String, adet: Int, azami: Int) -> some View {
-        // Kapılar konuşur (`olu_tap_guard`): alt sınır ekrandaki "×\(adet)" ile,
+        // Kapılar konuşur (`olu_tap_guard`): alt sınır ekrandaki "\(adet)x" ile,
         // üst sınır satırın altındaki `caravan.resmi.azami` cümlesiyle söylenir.
         HStack(spacing: 0) {
             adetTusu("minus", sinirda: adet <= 1) { adetler[itemCode] = adet - 1 }
                 .disabled(adet <= 1)
-            Text(verbatim: "×\(adet)")
+            Text(verbatim: "\(adet)x")
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
@@ -421,7 +421,7 @@ struct SKCaravanOfficialListesi: View {
             NotificationCenter.default.post(
                 name: .realizePop,
                 object: RealizePayload(
-                    heroText: n.satir.name.buyukHarf(.kod) + " ×\(n.adet)",
+                    heroText: n.satir.name.buyukHarf(.kod) + " \(n.adet)x",
                     subtitle: SKCoinMetin.t("caravan.resmi.makbuz", TrueScale.exact(harcanan, dil: AppLocale.paraDili), Self.rozet),
                     magnitude: .medium,
                     tone: .gain,

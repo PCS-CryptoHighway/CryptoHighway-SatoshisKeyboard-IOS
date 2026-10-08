@@ -788,7 +788,7 @@ struct HighwayPassView: View {
                     // 2× ROZETİ — sunucu bayrağı. `xp` değerleri zaten 2×
                     // İÇERİYOR; rozet onları AÇIKLAR, çarpmaz.
                     if vm.home?.doubleYield == true {
-                        Text(AppLocale.t("highway.earn.double", value: "2× ACTIVE"))
+                        Text(AppLocale.t("highway.earn.double", value: "2x ACTIVE"))
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.inkOnGold)
                             .padding(.horizontal, normalizeWidth(6))

@@ -134,7 +134,7 @@ final class FounderOfferViewModel: ObservableObject {
                 .split(separator: "_")
                 .map { $0.capitalized }
                 .joined(separator: " ")
-            parts.append(item.quantity > 1 ? "\(item.quantity)× \(pretty)" : pretty)
+            parts.append(item.quantity > 1 ? "\(item.quantity)x \(pretty)" : pretty)
         }
         return parts.joined(separator: " + ")
     }
