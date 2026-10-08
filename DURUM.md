@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS 4. DALGA · K6 sonrası TR düzeltme dilimi (dal `sk-k6-tr`, worktree `../IOS-k6-tr`, taban `origin/sk-k6-birlesim-3` @ `fa0365f9`; orkestra `local_c0a2c8fd`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **Adım 1 · nöbet önce:** `tools/i18n/tr_k6_etiket_guard.py` (Y1 düz etiketin TR anahtarı · Y2 holoFrame düz çip · Y3 sonek yüzde · Y4 tek harf saat · Y5 İngilizce başlığa dallanma) + `tr_k6_etiket_mutasyon.py`. Tabanda 🔴 **96 ihlal**; mutasyon M1–M7 her biri +1 ihlal, M8 boş TR tablosu ⚪ vakum. "Önce" kareleri (sim `SK-tr` = `SK-m1c-misafir` klonu): STATS CAREER/ALL-TIME/PERIOD, Sefer `4h/8h/12h`, onboarding `Next`.
+
 ## 2026-10-08 · iOS K6 BİRLEŞİM 3. DALGA (dal `sk-k6-birlesim-3`, worktree `../IOS-k6-birlesim-3`, taban `origin/sk-k6-birlesim-2` @ `b39e0bfe`; orkestra `local_640730ca`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ** (Reader, `BIRLESIM-BETIGI-2.md` Blok 12)
 - **Merge sırası (`--no-ff`):** `9e426920` ← sk-k6-dizeler ee9770b3 · `bcfa4c7e` Manip düzeltmesi · `df9f2d7c` ← sk-barbell 6aceeb33 · `39172390` ← sk-streak-chain a4efc69e.
 - **Çakışmalar hunk hunk:** `SKArcadeBilesenleri` · `SKEmirPaneli` · `SKUyanisStrikeSahnesi` ×2 · `FightBoutView` → I-K6-7 satırı (öteki tarafın `dil:`/SKSayi çağrıları aynen + `RDLCarpanliMetin`/`SKSayi.carpan`); dosya bütünüyle seçilmedi (ilk deneme `--theirs` kardeş değişikliklerini geri alıyordu, ölçülüp geri çevrildi). DURUM iki tarih de korundu. `NOBET_TABANI` 406 + carpan_kasa 407 + sk_barbell_kaynak 408 = koşan 408.
