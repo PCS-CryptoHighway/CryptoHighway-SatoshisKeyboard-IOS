@@ -107,7 +107,7 @@ struct SKKulvarPaneli: View {
         VStack(alignment: .leading, spacing: normalize(4)) {
             SKYuzeyEtiketi(metin: etiket, bilgi: "craft.lanes")
             if let deger {
-                SKYuzeyDegeri(metin: SKSanalDolar.yuzde(deger), renk: skYuzdeYonRengi(deger))
+                SKYuzeyDegeri(metin: SKSanalDolar.yuzde(deger, dil: AppLocale.paraDili), renk: skYuzdeYonRengi(deger))
                     .monospacedDigit()
             } else {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kulvar.islemYok", value: "no Ranked trade yet"))

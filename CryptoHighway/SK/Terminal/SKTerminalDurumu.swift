@@ -77,8 +77,11 @@ final class SKTerminalDurumu {
     /// seçili dilden (TR `2,99` · EN `2.99`), binlik yok — klavye TR'de virgül
     /// verir; `sayi` iki ayracı da okur. Tek kapı: %10 çipi, TP/SL/TRAIL ön
     /// dolumu, ajan ön dolumu (nöbet `dil_rol_guard` G1).
+    /// K6 · I-K6-2: gövde `SKSayi` (gruplamasız, kesin yuvarlama). `hane` yoksa
+    /// 0–8 hane, sondaki sıfır düşer — `String(v)` kayan nokta kuyruğu
+    /// (`0,30000000000000004`) ya da üs (`1e-05`) basamaz.
     nonisolated static func girdiMetni(_ v: Double, hane: Int? = nil, dil: SKParaDili) -> String {
-        let ham = hane.map { String(format: "%.\($0)f", v) } ?? (v == v.rounded() ? String(Int(v)) : String(v))
+        let ham = SKSayi.sayi(v, hane: hane.map { $0...$0 } ?? 0...8, dil: .en, gruplama: false)
         return ham.replacingOccurrences(of: ".", with: dil.ondalik)
     }
 
@@ -88,11 +91,13 @@ final class SKTerminalDurumu {
         guard !t.isEmpty else { return nil }
         // Hem "1,250.50" hem "1250,50": son ayraç ondalıktır.
         let sonVirgul = t.lastIndex(of: ","), sonNokta = t.lastIndex(of: ".")
+        // K6 · I-K6-2: TR `1.250,50` → 125050 (100 kat) basıyordu — virgülün
+        // indeksi `t`ninken noktası silinmiş dizede aranıyordu. RN `girdiSayisi`
+        // gibi: sol yandaki iki ayraç da binliktir, sağ yan ondalıktır.
         var temiz = t
         if let v = sonVirgul, sonNokta == nil || v > sonNokta! {
-            temiz = t.replacingOccurrences(of: ".", with: "")
-            temiz = temiz.replacingOccurrences(of: ",", with: ".", options: [], range: v..<t.index(after: v))
-            temiz = temiz.replacingOccurrences(of: ",", with: "")
+            let ayrac: (Character) -> Bool = { $0 == "." || $0 == "," }
+            temiz = String(t[..<v].filter { !ayrac($0) }) + "." + String(t[t.index(after: v)...].filter { !ayrac($0) })
         } else {
             temiz = t.replacingOccurrences(of: ",", with: "")
         }

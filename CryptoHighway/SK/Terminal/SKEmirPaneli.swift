@@ -69,7 +69,7 @@ struct SKEmirPaneli: View {
         HStack(spacing: normalize(6)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.yeniPozisyon", mod.tusAdi.buyukHarf(.kod), durum.sembol))
             Spacer(minLength: 0)
-            Text(verbatim: durum.kaldirac.map(SKKlavyeMerdiveni.kaldiracYazisi) ?? "—")
+            Text(verbatim: durum.kaldirac.map { SKKlavyeMerdiveni.kaldiracYazisi($0, dil: AppLocale.paraDili) } ?? "—")
                 .rdlYazi(.rozet)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
@@ -229,7 +229,7 @@ struct SKKotasyonListesi: View {
         // Giriş ve likidasyon PİYASA FİYATIDIR: hane `fiyatBasamagi` (KARAR 52 (i));
         // açık pozisyon kartıyla aynı biçimleyici (TF 2009 K2). Ayraçlar dile
         // bağlanmadı — KARAR 52 I2 kalanı (bütün fiyatlar birlikte).
-        let f = { (v: Double?) -> String in v.map(SKSanalDolar.fiyat) ?? "—" }
+        let f = { (v: Double?) -> String in v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—" }
         // Taslak `space-y-1` = 3; ritim alfabesinde 3 yok (kap_dili K4), en yakın harf 4.
         VStack(spacing: normalize(4)) {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"), deger: d(k?.size), bilgi: "terminal.margin")

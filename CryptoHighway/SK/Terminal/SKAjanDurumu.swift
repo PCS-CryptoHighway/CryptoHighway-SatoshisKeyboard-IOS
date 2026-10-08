@@ -128,15 +128,16 @@ final class SKAjanDurumu {
         if let pct = saat.hareketPct(sembol) {
             let egilim = abs(pct) < 0.25 ? AppLocale.t("sk.ajan.egilim.yatay")
                 : pct > 0 ? AppLocale.t("sk.ajan.egilim.yukari") : AppLocale.t("sk.ajan.egilim.asagi")
-            satirlar.append(AppLocale.t("sk.ajan.okuma", sembol, SKSanalDolar.fiyat(fiyat), SKSanalDolar.yuzde(pct), egilim))
+            satirlar.append(AppLocale.t("sk.ajan.okuma", sembol, SKSanalDolar.fiyat(fiyat, dil: AppLocale.paraDili), SKSanalDolar.yuzde(pct, dil: AppLocale.paraDili), egilim))
         } else {
-            satirlar.append(AppLocale.t("sk.ajan.okumaKisa", sembol, SKSanalDolar.fiyat(fiyat)))
+            satirlar.append(AppLocale.t("sk.ajan.okumaKisa", sembol, SKSanalDolar.fiyat(fiyat, dil: AppLocale.paraDili)))
         }
         if SKAjan.kapsam(kademe).derin {
             satirlar.append(AppLocale.t("sk.ajan.derinHenuz"))
             if let k = kaldirac, k > 0 {
-                satirlar.append(AppLocale.t("sk.ajan.likMesafesi", SKKlavyeMerdiveni.kaldiracYazisi(k),
-                                            String(format: "%.1f", max(0, 100 / k - 0.2)), String(format: "%.1f", k)))
+                satirlar.append(AppLocale.t("sk.ajan.likMesafesi", SKKlavyeMerdiveni.kaldiracYazisi(k, dil: AppLocale.paraDili),
+                                            SKSayi.yuzdeGovde(max(0, 100 / k - 0.2), dil: AppLocale.paraDili, hane: 1),
+                                            SKSayi.yuzdeGovde(k, dil: AppLocale.paraDili, hane: 1)))
             }
         } else {
             satirlar.append(AppLocale.t("sk.ajan.derinAncient"))
@@ -182,8 +183,16 @@ final class SKAjanDurumu {
         }
     }
 
-    nonisolated static func sayiMetni(_ v: Double) -> String {
-        v == v.rounded() ? String(Int(v)) : String(v)
+    /// Ajan sohbetindeki sayı (tetik değeri, trailing yüzdesi): dilli, gruplu,
+    /// 0–8 hane, sondaki sıfır düşer (K6 · I-K6-2; `String(v)` kayan nokta
+    /// kuyruğu basıyordu). Gold/H2O `adetMetni` (KARAR 52 i: 0–2 hane).
+    nonisolated static func sayiMetni(_ v: Double, dil: SKParaDili) -> String {
+        SKSayi.sayi(v, hane: 0...8, dil: dil)
+    }
+
+    /// Gold / H2O adedi: 0–2 hane, gruplu (KARAR 52 i · TR `12.500`).
+    nonisolated static func adetMetni(_ v: Double, dil: SKParaDili) -> String {
+        SKSayi.sayi(v, hane: 0...2, dil: dil)
     }
 
     nonisolated static func izlemeKapasitesiMetni(_ n: Int) -> String {
@@ -222,8 +231,8 @@ enum SKAjanSozMetni {
         case .kapatKuruldu: return t("sk.ajan.kapatKuruldu")
         case .tetikSayiIste(let alan): return t("sk.ajan.tetikSayiIste", alan, alan == "trail" ? "1%" : "210")
         case .tetikFormda(let alan, let deger):
-            let etiket = alan == "trail" ? t("sk.ajan.trailingEtiketi", SKAjanDurumu.sayiMetni(deger))
-                : "\(alan.buyukHarf(.kod)) \(SKAjanDurumu.sayiMetni(deger))"
+            let etiket = alan == "trail" ? t("sk.ajan.trailingEtiketi", SKAjanDurumu.sayiMetni(deger, dil: AppLocale.paraDili))
+                : "\(alan.buyukHarf(.kod)) \(SKAjanDurumu.sayiMetni(deger, dil: AppLocale.paraDili))"
             return t("sk.ajan.tetikFormda", etiket)
         case .modZaten(let m): return t("sk.ajan.modZaten", modAdi(m))
         case .modGecis(let m, let deneme):
@@ -250,15 +259,15 @@ enum SKAjanSozMetni {
             var m = t("sk.ajan.emirHazir", ozet)
             if let notu {
                 m += " " + t("sk.ajan.kaldiracNotu", notu.klavyeAdi ?? t("sk.ajan.klavyeniz"),
-                             SKKlavyeMerdiveni.kaldiracYazisi(notu.kaldirac), SKKlavyeMerdiveni.kaldiracYazisi(notu.istenen))
+                             SKKlavyeMerdiveni.kaldiracYazisi(notu.kaldirac, dil: AppLocale.paraDili), SKKlavyeMerdiveni.kaldiracYazisi(notu.istenen, dil: AppLocale.paraDili))
             }
             m += " " + t("sk.ajan.tusuBas", yon == .short ? "↓ SHORT" : "↑ LONG")
             return m
         case .pozisyonYok: return t("sk.ajan.pozisyonYok")
         case .pozisyonlar(let l):
             return l.map { p in
-                var s = t("sk.ajan.pozisyonSatiri", yonAdi(p.yon), p.sembol, SKKlavyeMerdiveni.kaldiracYazisi(p.kaldirac),
-                          SKSanalDolar.fiyat(p.likFiyati), String(format: "%.2f", p.likUzakligiPct))
+                var s = t("sk.ajan.pozisyonSatiri", yonAdi(p.yon), p.sembol, SKKlavyeMerdiveni.kaldiracYazisi(p.kaldirac, dil: AppLocale.paraDili),
+                          SKSanalDolar.fiyat(p.likFiyati, dil: AppLocale.paraDili), SKSayi.yuzdeGovde(p.likUzakligiPct, dil: AppLocale.paraDili))
                 if p.dar { s += " " + t("sk.ajan.pozisyonDar") }
                 return s
             }.joined(separator: "\n")
@@ -266,16 +275,16 @@ enum SKAjanSozMetni {
         case .deneme: return t("sk.ajan.deneme")
         case .bakiyeYok: return t("sk.ajan.bakiyeYok")
         case .bakiye(let usd, let gold, let h2o, let batarya, let k):
-            var m = t("sk.ajan.bakiye", SKSanalDolar.metin(usd, dil: AppLocale.paraDili), gold.map(SKAjanDurumu.sayiMetni) ?? "—",
-                      h2o.map(SKAjanDurumu.sayiMetni) ?? "—")
+            var m = t("sk.ajan.bakiye", SKSanalDolar.metin(usd, dil: AppLocale.paraDili), gold.map { SKAjanDurumu.adetMetni($0, dil: AppLocale.paraDili) } ?? "—",
+                      h2o.map { SKAjanDurumu.adetMetni($0, dil: AppLocale.paraDili) } ?? "—")
             if let batarya {
-                m += "\n" + t(batarya == 1 ? "sk.ajan.bataryaTek" : "sk.ajan.bataryaCok", batarya, SKKlavyeMerdiveni.kaldiracYazisi(k))
+                m += "\n" + t(batarya == 1 ? "sk.ajan.bataryaTek" : "sk.ajan.bataryaCok", batarya, SKKlavyeMerdiveni.kaldiracYazisi(k, dil: AppLocale.paraDili))
             }
             return m
         case .aciliyor(let r): return t("sk.ajan.aciliyor", t("sk.ajan.rota." + r.anahtar))
         case .sozluk(let konu, let kaldirac):
             var m = t("sk.ajan.sozluk." + konu.rawValue)
-            if konu == .leverage, let k = kaldirac { m += " " + t("sk.ajan.sozluk.leverage.simdi", SKKlavyeMerdiveni.kaldiracYazisi(k)) }
+            if konu == .leverage, let k = kaldirac { m += " " + t("sk.ajan.sozluk.leverage.simdi", SKKlavyeMerdiveni.kaldiracYazisi(k, dil: AppLocale.paraDili)) }
             return m
         case .selam: return t("sk.ajan.selam")
         case .kimsin: return t("sk.ajan.kimsin")
