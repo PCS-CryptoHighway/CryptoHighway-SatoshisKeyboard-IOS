@@ -202,7 +202,8 @@ struct SKMergeFallKatmanlari: View {
     private func rozetler(_ sayim: [(String, Int)]) -> some View {
         HStack(spacing: normalizeWidth(6)) {
             ForEach(sayim, id: \.0) { n, k in
-                SKRozet(metin: "\(SKMergeFallRenk.nadirlikAdi(n)) ×\(k)", renk: SKMergeFallRenk.nadirlik(n))
+                SKRozet(metin: "\(SKMergeFallRenk.nadirlikAdi(n)) " + SKSayi.carpan(Double(k), dil: AppLocale.paraDili),   // KARAR 62 c: "3x"
+                        renk: SKMergeFallRenk.nadirlik(n))
             }
         }
     }

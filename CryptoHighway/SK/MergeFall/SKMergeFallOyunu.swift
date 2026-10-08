@@ -377,16 +377,9 @@ final class SKMergeFallOyunu {
 // MARK: - Biçim
 
 enum SKMergeFallBicim {
-    private static let tamsayi: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.locale = Locale(identifier: "en_US")
-        f.maximumFractionDigits = 0
-        return f
-    }()
-
-    /// Prototip `fmtInt`: "4,860".
-    static func sayi(_ n: Int) -> String { tamsayi.string(from: NSNumber(value: n)) ?? "\(n)" }
+    /// Prototip `fmtInt`: EN "4,860" · TR "4.860" — uygulamanın dili (KARAR
+    /// 52 b). Tek biçimleyici `SKSayi` (K6 · I-K6-5).
+    static func sayi(_ n: Int) -> String { SKSayi.sayi(Double(n), hane: 0, dil: AppLocale.paraDili) }
 
     /// Prototip `fmtAgo`: "12s" · "5m" · "2h 10m" · "3d". Bilinmeyen an "—".
     static func once(_ an: Date?, simdi: Date = Date()) -> String {

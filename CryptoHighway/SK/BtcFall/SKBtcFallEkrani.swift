@@ -163,14 +163,9 @@ struct SKBtcFallLogo: View {
 }
 
 enum SKBtcFallBicim {
-    private static let bicim: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.maximumFractionDigits = 0
-        return f
-    }()
-
-    static func sayi(_ n: Int) -> String { bicim.string(from: NSNumber(value: n)) ?? "\(n)" }
+    /// Puan: EN "4,860" · TR "4.860" — cihaz bölgesi değil uygulamanın dili
+    /// (KARAR 52 b). Tek biçimleyici `SKSayi` (K6 · I-K6-5).
+    static func sayi(_ n: Int) -> String { SKSayi.sayi(Double(n), hane: 0, dil: AppLocale.paraDili) }
 
     /// P1X → sanal dolar (h.34: 100 P1X = 1 $, P1X adı görünmez).
     static func dolar(_ p1x: Int) -> String { SKSanalDolar.metin(Double(p1x) / 100, dil: AppLocale.paraDili) }
