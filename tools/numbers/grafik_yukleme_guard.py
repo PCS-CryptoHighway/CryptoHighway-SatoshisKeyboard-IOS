@@ -128,7 +128,7 @@ def main() -> int:
             print(f"🔴 {x}")
         print(f"🔴 grafik_yukleme: {len(s)} SAPMA")
         return 1
-    print("✅ grafik_yukleme: kurulumda JS yok · biçimleyici yüklemede · düşüş görünür · boş zemin yok (EN+TR)")
+    print(f"✅ grafik_yukleme: 4 yasa tutuyor — kurulumda JS işlevi 0 · biçimleyici yüklemede · düşüş görünür · boş zemin yok · {len(ANAHTARLAR)} anahtar × {len(LOC)} dil")
     return 0
 
 

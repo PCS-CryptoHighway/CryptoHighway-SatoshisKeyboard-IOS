@@ -4211,6 +4211,8 @@
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 MIN";
 "sk.terminal.sonGorulen" = "last seen %@ · %d s";
 "sk.terminal.grafik.canliYok" = "OFFLINE · no live price";
+"sk.terminal.grafik.bekliyor" = "Loading the chart…";
+"sk.terminal.grafik.cizimYok" = "CHART OFFLINE · live price above";
 "sk.terminal.sonGorulenKisa" = "last seen · %d s";
 "sk.terminal.baglaniyor" = "Connecting to live prices · up to 8 s";
 "sk.terminal.kapali" = "The terminal is not open on this server yet.";

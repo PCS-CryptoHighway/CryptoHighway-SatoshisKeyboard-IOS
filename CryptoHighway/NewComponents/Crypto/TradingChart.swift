@@ -35,6 +35,9 @@ struct TradingChart: UIViewRepresentable {
     /// değişmez. Coordinator kimliğe göre ekler/siler/günceller
     /// (`createPriceLine` / `removePriceLine` / `applyOptions`).
     var fiyatCizgileri: [SKFiyatCizgisi] = []
+    /// Grafik motoru (WKWebView içindeki LWC) kurulamadıysa bir kez çağrılır —
+    /// çağıran alanı boş bırakmaz, kendi satırını basar (`grafik_yukleme_guard` G3).
+    var cizimHatasi: (() -> Void)? = nil
 
     /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
     // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dizeler WKWebView'e
@@ -80,9 +83,14 @@ struct TradingChart: UIViewRepresentable {
         // zaten tüm veriyi gösterir). `rozet_eksen_guard` R3 bu iki bayrağı ölçer.
         options.timeScale = LCTimeScaleOpts(fixLeftEdge: true, fixRightEdge: true,
                                             borderVisible: false, timeVisible: true)
-        // K6: ilk çizim zaten doğru dilde — eksen grafik kurulurken biçimlenir.
+        // K6: zaman ekseninin yereli kurulumda; fiyat biçimleyicisi (JS işlevi)
+        // YÜKLEMEDEN SONRA `eksenUygula` ile (`lightweightChartsDidLoad`).
+        // ⚠ Biçimleyici kurulum seçeneklerine girerse paketin `createChart`
+        // betiğinin değeri o JS function olur; WKWebView onu Swift'e taşıyamaz
+        // (WKErrorDomain 5) → paket `didFail` der, `isLoaded` hiç `true` olmaz,
+        // gelen mumlar hiç çizilmez (ölçüldü 2026-10-08, `grafik_yukleme_guard`).
         let hane = SKEksenJS.hane(sonKapanis: candles.last?.close)
-        options.localization = SKEksenJS.yerellestirme(hane: hane, dil: dil)
+        options.localization = LocalizationOptions(locale: SKEksenJS.yerel(dil))
 
         let chart = LightweightCharts(options: options)
         chart.backgroundColor = .clear
@@ -92,7 +100,8 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.currentInterval = interval
         context.coordinator.pendingTint = tintHex
         context.coordinator.dil = dil
-        context.coordinator.eksen = (hane, dil)
+        context.coordinator.bekleyenHane = hane
+        context.coordinator.cizimHatasi = cizimHatasi
 
         return chart
     }
@@ -101,6 +110,7 @@ struct TradingChart: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.currentInterval = interval
         coordinator.dil = dil
+        coordinator.cizimHatasi = cizimHatasi
 
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
@@ -166,6 +176,9 @@ struct TradingChart: UIViewRepresentable {
         /// Çizilenle aynıysa JS köprüsüne yazılmaz.
         var dil: SKParaDili = .en
         var eksen: (hane: Int, dil: SKParaDili)?
+        /// Kurulumda ölçülen hane; yüklemede eksen bununla kurulur.
+        var bekleyenHane: Int = 2
+        var cizimHatasi: (() -> Void)?
         weak var chartRef: LightweightCharts?
         var currentInterval: String = ""
         /// Kimlik → çizilen çizgi + son seçenekleri (fark yoksa JS köprüsüne yazılmaz).
@@ -177,13 +190,15 @@ struct TradingChart: UIViewRepresentable {
             chartRef = lightweightCharts
 
             series = lightweightCharts.addAreaSeries(options: AreaSeriesOptions(
-                priceFormat: SKEksenJS.fiyatBicimi(hane: eksen?.hane ?? SKEksenJS.hane(sonKapanis: nil)),
+                priceFormat: SKEksenJS.fiyatBicimi(hane: bekleyenHane),
                 topColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.3)),
                 bottomColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.0)),
                 lineColor: ChartColor(rawValue: pendingTint),
                 lineWidth: .two
             ))
             lastTint = pendingTint
+            // K6: fiyat biçimleyicisi burada (kurulumda değil — yukarıdaki ⚠).
+            eksenUygula(hane: bekleyenHane, dil: dil)
 
             setData(candles: pendingCandles)
             lastCount = pendingCandles.count
@@ -257,7 +272,8 @@ struct TradingChart: UIViewRepresentable {
         }
 
         func lightweightCharts(_ lightweightCharts: LightweightCharts, didFailLoadWithError error: Error) {
-            // TradingChart load error
+            // Sessiz kalmaz: çağıran alanına satır basar (G3).
+            DispatchQueue.main.async { [cizimHatasi] in cizimHatasi?() }
         }
     }
 }
