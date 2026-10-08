@@ -2335,6 +2335,10 @@
 "page.lfaEquipment" = "LFA Equipment";
 "page.stanceChamber" = "Stance Chamber";
 "page.leaderboard" = "Leaderboard";
+/* Leaderboard sütun başlıkları — KARAR 59 m n (rank = sıralama, skor; puan yalnız points) */
+"leaderboard.col.rank" = "RANK";
+"leaderboard.col.username" = "USERNAME";
+"leaderboard.col.score" = "SCORE";
 "page.orders" = "Orders";
 "page.highwayPass" = "Highway Pass";
 "page.vip" = "VIP";

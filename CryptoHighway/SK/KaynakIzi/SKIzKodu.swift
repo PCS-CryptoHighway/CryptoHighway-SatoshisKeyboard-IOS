@@ -464,7 +464,7 @@ private struct SKIzBalonKarti: View {
                             .rdlYazi(.etiket)
                             .foregroundStyle(Color.rdlSoluk)
                             .skTekSatir()
-                        SKIzAkisDuzeni(aralik: normalizeWidth(16), satirAraligi: 0) {
+                        SKAkisDuzeni(aralik: normalizeWidth(16), satirAraligi: 0) {
                             ForEach(sayfalar, id: \.self) { bilgiDugmesi($0) }
                         }
                     }
@@ -674,7 +674,7 @@ struct SKIzAkisi: View {
     let kodlar: [String]
 
     var body: some View {
-        SKIzAkisDuzeni(aralik: normalizeWidth(12), satirAraligi: normalize(4)) {
+        SKAkisDuzeni(aralik: normalizeWidth(12), satirAraligi: normalize(4)) {
             ForEach(kodlar, id: \.self) { SKIzKodu($0) }
         }
     }
@@ -682,8 +682,9 @@ struct SKIzAkisi: View {
 
 /// Akış düzeni: öğe sığmıyorsa alt satıra iner. Öğeye satır genişliği
 /// ÖNERİLİR — kod (`fixedSize`) kendi boyunu korur, uzun bir sayfa başlığı
-/// taşmak yerine sarılır.
-private struct SKIzAkisDuzeni: Layout {
+/// taşmak yerine sarılır. Paylaşılır: SK ajan çip satırı (`SKAkisSatiri`)
+/// da bunu kullanır (M0 `flex-wrap`; 2026-10-08 HELP kesiği).
+struct SKAkisDuzeni: Layout {
     let aralik: CGFloat
     let satirAraligi: CGFloat
 

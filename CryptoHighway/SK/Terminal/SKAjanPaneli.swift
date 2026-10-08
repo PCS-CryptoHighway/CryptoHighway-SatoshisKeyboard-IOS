@@ -396,14 +396,14 @@ extension SKYol {
 // MARK: - Yatay akan satır (çipler)
 
 /// Çiplerin sığdığı kadar yan yana, sonra alt satır (taslak `flex-wrap`).
+/// 2026-10-08: önceki hâl sığmayınca yatay kaydırmaya düşüyordu; 393 pt'de
+/// HELP kenarda kesik duruyordu ve kaydırılabildiğini söyleyen bir şey yoktu.
+/// Artık M0 gibi alt satıra iner, hiçbir çip kesilmez (`tr_gorulen_uc_guard` A1).
 struct SKAkisSatiri<Icerik: View>: View {
     let bosluk: CGFloat
     @ViewBuilder let icerik: () -> Icerik
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: bosluk) { icerik() }
-            ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: bosluk) { icerik() } }
-        }
+        SKAkisDuzeni(aralik: bosluk, satirAraligi: bosluk) { icerik() }
     }
 }

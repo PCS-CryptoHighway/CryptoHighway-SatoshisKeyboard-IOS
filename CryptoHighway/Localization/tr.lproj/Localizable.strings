@@ -2272,6 +2272,10 @@
 "page.lfaEquipment" = "LFA Teçhizat";
 "page.stanceChamber" = "Duruş Odası";
 "page.leaderboard" = "Liderlik Tablosu";
+/* Leaderboard sütun başlıkları — KARAR 59 m n (rank = sıralama, skor; puan yalnız points) */
+"leaderboard.col.rank" = "SIRALAMA";
+"leaderboard.col.username" = "KULLANICI ADI";
+"leaderboard.col.score" = "SKOR";
 "page.orders" = "Orders";
 "page.highwayPass" = "HIGHWAY PASS";
 "page.vip" = "VIP";
@@ -2343,8 +2347,8 @@
 "purchase.path.title" = "%@ YOLU";
 "purchase.path.doctrineFallback" = "Bir doktrin kuşan, bütün dünya cevap versin. Üstündeki yaldız asla satın alınmaz — oyunda kazanılır.";
 "purchase.path.walked" = "Bu bir satın alma değil — %@ bu yolu zaten yürüdü. Dünya bunu hatırlıyor.";
-"purchase.path.dayStreak" = "GÜNLÜK STREAK";
-"purchase.path.dayStreakGain" = "GÜNLÜK STREAK · +%@";
+"purchase.path.dayStreak" = "DAILY STREAK";
+"purchase.path.dayStreakGain" = "DAILY STREAK · +%@";
 "purchase.path.peakCombo" = "ZİRVE KOMBO";
 "purchase.path.rank" = "%@ SIRASI";
 "purchase.action.active" = "AKTİF";
@@ -4779,7 +4783,7 @@
 "orderHub.week.vanguard" = "VANGUARD · BU HAFTA";
 "coin.desc.less" = "Daha Az Göster";
 "coin.desc.more" = "Devamını Oku";
-"streak.hero.sub.days" = "günlük Streak";
+"streak.hero.sub.days" = "Daily Streak";
 "streak.hero.sub.start" = "zincir burada başlıyor";
 "streak.cta.continue" = "STREAK'İ DEVAM ETTİR — OYNA";
 "streak.cta.begin" = "ZİNCİRİ BAŞLAT — OYNA";

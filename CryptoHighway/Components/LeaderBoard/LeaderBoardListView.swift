@@ -132,19 +132,22 @@ struct LeaderBoardListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                // Görsel tur 2026-08 — mono eyebrow konvansiyonu EN-kanonik;
-                // Text("RANK")/("SCORE") LocalizedStringKey'e düşüp TR cihazda
-                // "SIRA · USERNAME · PUAN" karışımı basıyordu → verbatim EN.
-                Text(verbatim: "RANK")
+                // Görsel tur 2026-08: Text("RANK")/("SCORE") LocalizedStringKey'e
+                // düşüp TR cihazda "SIRA · USERNAME · PUAN" karışımı basıyordu →
+                // verbatim EN'e kilitlenmişti; TR'de üçü de İngilizce kaldı.
+                // 2026-10-08 (birlesim-6 görüleni): üçü tek anahtar ailesinden,
+                // TR KARAR 59 m n — SIRALAMA · KULLANICI ADI · SKOR
+                // (`tr_gorulen_uc_guard` L1/L2).
+                Text(AppLocale.t("leaderboard.col.rank"))
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlSolukIkincil)
 
-                Text(verbatim: "USERNAME")
+                Text(AppLocale.t("leaderboard.col.username"))
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.leading, normalizeWidth(40))
                 Spacer()
-                Text(verbatim: "SCORE")
+                Text(AppLocale.t("leaderboard.col.score"))
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
