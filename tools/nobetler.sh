@@ -446,7 +446,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 tur 10 (orkestra 5ba8bb68): 429 + sistem_izni_sirasi_guard (veri isteği bildirim izni servisini sıralı beklemez; soğuk açılışta Streak 11–30 sn BAĞLANIYOR) = 430.
 # 2026-10-08 · sk-k6-birlesim-6 tur 11 (orkestra e98061bc): 430 + contentpacks_server_tr_ayna_guard (ContentPacks TR kopyası Server src/content TR'sini bayt bayt izler; tahta → tablo/pano) = 431.
 # 2026-10-08 · sk-k6-birlesim-6 tur 14 (orkestra f482ec38): 431 + unvan_altini_kanit_guard (unvan altını sahiplikten değil kanıttan: plaka köprüsü + 3 çağıran + 6 unvan kapısı + cila) = 432.
-NOBET_TABANI=432
+# 2026-10-08 · sk-k6-birlesim-6 tur 14c (Server Blok 73): 432 + sk_manip_klavye_guard (manip satırı + terminal kartı klavye adı sunucu özetinden · trial-ended adlı) = 433.
+NOBET_TABANI=433
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
