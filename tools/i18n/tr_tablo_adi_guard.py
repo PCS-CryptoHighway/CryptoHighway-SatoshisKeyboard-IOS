@@ -69,27 +69,14 @@ TR_SIRALAMA = re.compile(r"[Ss]ıralama|SIRALAMA")
 ISTISNA = {
     ("Localizable", "clash.match.loading"): "59 n — oyun alanı (Clash tahtası) tahta kalır",
     ("Localizable", "clash.result.decided"): "59 n — oyun alanı (Clash tahtası) tahta kalır",
-    ("Localizable", "daily.ch.subtitle"):
-        "59 n kapsamı dışı — günün hedef+kese düzeni (sıralama değil); 'Tahta herkes için aynı'",
 }
 
 # T4 · kimlik → gerekçe. Kimlik: "tr.lproj/<tablo>#<anahtar>" ·
 # "ContentPacks/<dosya>#<anahtar>" · "ContentPacks/<json>#<id>:<alan>".
-ISTISNA_TAHTA = {
-    # Server dilimi sk-tr-pano (Blok 71) — Daily Challenge / Anteroom ops tahtası;
-    # iOS aynası Server bitince ayrı tur (orkestra tur 12: DOKUNMA).
-    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.empty.reason":
-        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
-    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.empty.cta":
-        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
-    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.line.FIRE_ONLY":
-        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
-    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.line.PRECISION":
-        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
-    "ContentPacks/anteroom/anteroom-icerik.json#FIRE_ONLY:oda_satiri_TR":
-        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
-    "ContentPacks/anteroom/anteroom-icerik.json#PRECISION:oda_satiri_TR":
-        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
+ISTISNA_TAHTA: dict[str, str] = {
+    # Tur 13b (2026-10-08): Server Blok 71 (sk-tr-pano) Daily Challenge "board"
+    # rolünü ölçtü — günün hedef + kese listesi = görev PANOSU (KARAR 59 n + o).
+    # `daily.ch.subtitle` ve Anteroom ops ×6 istisnası kapandı; aynı rol pano.
 }
 TR_TAHTA = re.compile(r"[Tt]ahta|TAHTA")
 # Paket dosyalarında satır başı `/* kanal: X */ "k" = "v";` olabilir (ProofShelf).
