@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""
+MUTASYON SINAVI — `sk_manip_klavye_guard.py` (sk-k6-birlesim-6 tur 14c, 2026-10-08)
+
+  M1 · DTO `keyboard` alanı düşer                          → M1
+  M2 · DTO `closeReason` alanı düşer                        → M1
+  M3 · manip satırı klavye adını basmaz                     → M2
+  M4 · manip satırı adı kaldıraçtan türetir                 → M2
+  M5 · terminal kartı yine kaldıraçtan `arti: 0`            → M3
+  M6 · kapanan satır trial-ended'i adlandırmaz              → M4
+  M7 · Server kökü Blok 73'süz (sözleşme yok)               → M5
+  KONTROL · terminal kartı yorum satırında `gorunenAd(kademe: SKAjan.kademe(kaldirac:` geçer → yeşil
+
+Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
+M7 dosya değiştirmez, kökü değiştirir (`SK_SUNUCU_WORKTREE=Server-birlesim-6`).
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+APP = KOK / "CryptoHighway"
+NOBET = KOK / "tools/numbers/sk_manip_klavye_guard.py"
+DTO = APP / "SK/Servis/SKPiyasaServisi.swift"
+BILET = APP / "SK/Ekranlar/Manipulation/SKManipBileti.swift"
+TERMINAL = APP / "SK/Terminal/SKPozisyonPaneli.swift"
+KORUNAN = [NOBET, DTO, BILET, TERMINAL]
+
+
+def kos(ortam=None):
+    env = dict(os.environ)
+    if ortam:
+        env.update(ortam)
+    r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, cwd=str(KOK), env=env)
+    return r.returncode, (r.stdout + r.stderr)
+
+
+def degis(p, eski, yeni):
+    t = p.read_text(encoding="utf-8")
+    assert eski in t, f"çıpa yok ({p.name}): {eski[:60]}"
+    p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+
+
+MUT = [
+    ("M1 keyboard düşer", DTO, "    var keyboard: SKKlavyeOzetiDTO? = nil\n    /// `manual", "    /// `manual", "M1"),
+    ("M2 closeReason düşer", DTO, "    var closeReason: String? = nil\n", "    var kapanisSebebi: String? = nil\n", "M1"),
+    ("M3 ad basılmaz", BILET, "            if let kb = p.keyboard {\n                Text(verbatim: kb.name)",
+     "            if let kb = Optional(p.id) {\n                Text(verbatim: kb)", "M2"),
+    ("M4 kaldıraçtan ad", BILET, "                Text(verbatim: kb.name)\n                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)",
+     "                Text(verbatim: kb.name + SKKlavyeMerdiveni.gorunenAd(kademe: .standard, arti: 0))\n                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)", "M2"),
+    ("M5 terminal +0", TERMINAL, "                if let kb = pozisyon.keyboard {\n                    Text(verbatim: kb.name)",
+     "                if let kb = Optional(SKKlavyeMerdiveni.gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage) ?? .standard, arti: 0)) {\n                    Text(verbatim: kb)", "M3"),
+    ("M6 trial-ended adsız", BILET, "        if p.denemeBitti, let s = p.closeReason { return SKIslemSebebi.metin(s).buyukHarf(.dil) }\n", "", "M4"),
+]
+
+
+def main():
+    yedek = {p: p.read_bytes() for p in KORUNAN}
+
+    def geri():
+        for p, b in yedek.items():
+            p.write_bytes(b)
+
+    sonuc = []
+    try:
+        rc, cikti = kos()
+        print(f"TABAN rc={rc} {'🟢' if rc == 0 else '🔴 taban kırmızı — mutasyon anlamsız'}")
+        if rc != 0:
+            print(cikti)
+            return 1
+        for ad, p, eski, yeni, iz in MUT:
+            once = p.read_bytes()
+            degis(p, eski, yeni)
+            if p.read_bytes() == once:
+                print(f"✕ {ad}: KOŞUCU HATASI — dosya değişmedi")
+                sonuc.append(False)
+                continue
+            rc, cikti = kos()
+            geri()
+            yakaladi = rc != 0 and iz in cikti
+            print(f"{'✓' if yakaladi else '✕'} {ad}: rc={rc} iz={iz} {'yakalandı' if yakaladi else 'KAÇTI'}")
+            sonuc.append(yakaladi)
+        rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-birlesim-6"})
+        yakaladi = rc != 0 and "M5" in cikti
+        print(f"{'✓' if yakaladi else '✕'} M7 Blok 73'süz kök: rc={rc} iz=M5 {'yakalandı' if yakaladi else 'KAÇTI'}")
+        sonuc.append(yakaladi)
+        degis(TERMINAL, "                // Klavye adı SUNUCUNUN özetinden",
+              "                // eski: gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage)\n                // Klavye adı SUNUCUNUN özetinden")
+        rc, _ = kos()
+        geri()
+        print(f"{'✓' if rc == 0 else '✕'} KONTROL yorum satırı: rc={rc} {'yeşil kaldı' if rc == 0 else 'YANLIŞ ALARM'}")
+        sonuc.append(rc == 0)
+    finally:
+        geri()
+    n = sum(sonuc)
+    print(f"{'✅' if all(sonuc) else '🔴'} SK MANİP KLAVYE MUTASYON {n}/{len(sonuc)}")
+    return 0 if all(sonuc) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
