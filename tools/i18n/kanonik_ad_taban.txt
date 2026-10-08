@@ -1,4 +1,4 @@
-11
+10
 # F3.1 [K] YASASI — kanonik ad ihlali TABANI (cırcır, tek yönlü).
 #
 # 16 = 2026-08-23'te ölçülen mevcut ihlal sayısı. Yasa yazılıydı ama
@@ -18,3 +18,7 @@
 #   kanonik listeden çıktı (TR'de liderlik tablosu; `tr_tablo_adi_guard`). Sayılan
 #   Leaderboard→Sıralama/Liderlik satırları artık ihlal değil, kural; kalan 11 =
 #   Orders · Keyboard · Store. Kazanç aynı commit'te kilitlendi.
+# 2026-10-08 · MANDAL: 11 → 10 (birlesim-6 tur 13). `identity.ladder.effect.named`
+#   ("Gold here" = kanıt rozetinin RENGİ, para birimi değil) yazılı ayna istisnasına
+#   geçti (Server set-merdiveni METINLER); kalan 10 = Orders · Keyboard · Store · sk.ajan.
+#   Kazanç aynı commit'te kilitlendi.

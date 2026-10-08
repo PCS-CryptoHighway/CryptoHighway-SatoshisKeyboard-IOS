@@ -92,7 +92,16 @@ SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b', re.
 # (`src/content/sk/i18n/tr/train.json` › `etiket.seri`); DURUM açık istisnalar.
 # KAPANDI (dalga-10a, 2026-10-03): Server 935f55a2 "Daily Streak" yazdı, ayna
 # tazelendi, istisna bayatladı ve silindi. Mekanizma bir sonraki çakışma için kalır.
-AYNA_ISTISNASI = {}
+# AÇILDI (birlesim-6 tur 13, 2026-10-08): merdivenin 5/5 satırlarında "gold" PARA
+# BİRİMİ DEĞİL, kanıt rozetinin RENGİdir (brandGold; Server `set-merdiveni.icerik.ts`
+# METINLER `gorselDil: KAZANIM`). TR "altın" Server'ın metnidir ve iOS bayt bayt
+# izler (`set_merdiveni_guard` Y15). Server metni değişirse istisna bayatlar.
+AYNA_ISTISNASI = {
+    ("identity.ladder.effect.named",
+     "Unvan senin, altın renginde. Buradaki altın satın alınmaz — beşi de kazanıldı, hiçbiri ödenmedi."),
+    ("identity.ladder.effect.named.unproven",
+     "Hat adını aldı. Unvan profilinde hattın kendi renginde durur. Altın, kazanılmış beş parçaya saklıdır."),
+}
 
 
 def oku(p: Path) -> dict:

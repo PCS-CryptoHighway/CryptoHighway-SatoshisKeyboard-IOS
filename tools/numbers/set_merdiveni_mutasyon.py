@@ -115,8 +115,8 @@ MUTASYONLAR = [
      lambda: degistir("serit", "case .cevap, .durus: return hat.accent",
                       "case .cevap, .durus: return Color.brandGold"), 1),
     ("M2", "Y1 · kanalsız içerik yok",
-     lambda: degistir("serit", 'AppLocale.t("identity.ladder.channel"))\n',
-                      'AppLocale.t("identity.ladder.header"))\n'), 1),
+     lambda: degistir("serit", 'merdivenNotu(AppLocale.t("identity.ladder.channel"),',
+                      'merdivenNotu(AppLocale.t("identity.ladder.header"),'), 1),
     # M2b — kanal cümlesi GÖREN oyuncuda durur ama VoiceOver'dan düşerse:
     # aynı yasanın ikinci yüzü. M2 ilk turda YEŞİL kaldığı için yasa
     # güçlendirildi; ikizi de sınanmadan kapatılmaz ([[feedback_ikiz_ekran]]).
@@ -189,8 +189,8 @@ MUTASYONLAR = [
      lambda: degistir("paket_en", "all five were earned, none paid for.",
                       "all five were earned."), 1),
     ("M20", "Y15 · lore şeritten düşer",
-     lambda: degistir("serit", 'Text(AppLocale.t("identity.ladder.lore"))',
-                      'Text(AppLocale.t("identity.ladder.empty"))'), 1),
+     lambda: degistir("serit", 'merdivenNotu(AppLocale.t("identity.ladder.lore"),',
+                      'merdivenNotu(AppLocale.t("identity.ladder.empty"),'), 1),
     ("M21", "Y15 · canlı EN tempo satırı silinir",
      lambda: degistir("en", '"identity.ladder.channel.pace" = ', '"identity.ladder.channel.pace.x" = '), 1),
     # ── KONTROLLER ─────────────────────────────────────────────────────────

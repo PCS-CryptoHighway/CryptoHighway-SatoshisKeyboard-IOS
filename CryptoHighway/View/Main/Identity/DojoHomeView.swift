@@ -224,7 +224,8 @@ struct DojoHomeView: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: normalize(8), weight: .black))
             }
-            .foregroundStyle(tam ? Color.brandGold : set.accent)
+            // Altın KANITTAN (tur 13): Gold'la alınan 5/5 hat aksanında kalır.
+            .foregroundStyle(IdentityLadder.kanitli(set, items: userVM.userItems) ? Color.brandGold : set.accent)
             // 44pt — HIG asgari hedef alanı (2026-09-10, 2. tur). Bu köprü
             // Dōjō'nun tek envanter yoluydu ve 9pt metin + chevron'dan ibaretti
             // (~12pt yüksek). Görsel DEĞİŞMEDİ; yalnız dokunma çerçevesi büyüdü.
@@ -243,7 +244,7 @@ struct DojoHomeView: View {
             Text("\(n) / \(set.codes.count)")
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                 .monospacedDigit()
-                .foregroundStyle(n == set.codes.count ? Color.brandGold : set.accent)
+                .foregroundStyle(IdentityLadder.kanitli(set, items: userVM.userItems) ? Color.brandGold : set.accent)
             // Unvan da [K]: STILL HAND / STORMBORN / UNBROKEN çevrilmez.
             Text(verbatim: set.title)
                 .rdlYazi(.bolum)

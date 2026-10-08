@@ -233,28 +233,16 @@ struct IdentityLadderRail: View {
             }
 
             // KANAL — merdiveni gösterip yolunu söylememek bir tuzaktır.
-            Text(AppLocale.t("identity.ladder.channel"))
-                .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(Color.rdlSolukIkincil)
-                .fixedSize(horizontal: false, vertical: true)
+            merdivenNotu(AppLocale.t("identity.ladder.channel"), renk: Color.rdlSolukIkincil)
             // TEMPO — eğri gün cinsinden; tutmadığın gün hiçbir şey vermez.
-            Text(AppLocale.t("identity.ladder.channel.pace"))
-                .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(Color.rdlSolukIkincil)
-                .fixedSize(horizontal: false, vertical: true)
+            merdivenNotu(AppLocale.t("identity.ladder.channel.pace"), renk: Color.rdlSolukIkincil)
 
             // BOŞ DURUM — hiç parça yokken oda FAKİRLEŞMEZ: şartı ve
             // satılmadığını aynı cümlede söyler.
             if sahiplenilen == 0 {
-                Text(AppLocale.t("identity.ladder.empty"))
-                    .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(Color.rdlSoluk)
-                    .fixedSize(horizontal: false, vertical: true)
+                merdivenNotu(AppLocale.t("identity.ladder.empty"), renk: Color.rdlSoluk)
                 // LORE — yalnız 0 parçada, boş durumun ikinci satırı.
-                Text(AppLocale.t("identity.ladder.lore"))
-                    .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(Color.rdlSoluk)
-                    .fixedSize(horizontal: false, vertical: true)
+                merdivenNotu(AppLocale.t("identity.ladder.lore"), renk: Color.rdlSoluk)
             }
 
             // Merdivenin kendi mantrası — [K], çevrilmez.
@@ -266,6 +254,15 @@ struct IdentityLadderRail: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(sesliCumle)
+    }
+
+    /// Merdivenin düz not satırı (kanal · tempo · boş durum · lore · basamak
+    /// etkisi) — TEK punto sitesi: beş satır aynı rolü taşır, aynı yazıyı alır.
+    private func merdivenNotu(_ metin: String, renk: Color) -> some View {
+        Text(metin)
+            .font(.inter(normalize(10), weight: .medium))
+            .foregroundStyle(renk)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// TEK basamak satırı — açık da olsa KİLİTLİ de olsa ÇİZİLİR.
@@ -293,16 +290,14 @@ struct IdentityLadderRail: View {
                     // Kanıtlı 5/5 — renkten bağımsız ikinci kanal (mühür şekli).
                     if muhur {
                         Image(systemName: UnvanMuhruDili.kazanilmisGlif)
-                            .font(.system(size: normalize(9), weight: .bold))
+                            .font(.caption2.weight(.bold))
                             .foregroundStyle(renk)
                     }
                 }
 
                 if acik {
-                    Text(AppLocale.t(basamak.etkisiAnahtari(kanitli: kanitli)))
-                        .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
-                        .fixedSize(horizontal: false, vertical: true)
+                    merdivenNotu(AppLocale.t(basamak.etkisiAnahtari(kanitli: kanitli)),
+                                 renk: Color.rdlMetin.opacity(0.7))
                 } else {
                     Text(IdentityLadder.sartCumlesi(basamak,
                                                     sahiplenilen: sahiplenilen,

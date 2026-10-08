@@ -1,5 +1,5 @@
-YEDEK: reports/set-merdiveni-mutasyon   SAHNE: $TMPDIR/set-merdiveni-sahne-9by9ktpe
-CANLI SHA-256 (önce): serit=7c58c837c1137d2a oda=7be02a2b8a170bc7 muhur=b57ca903e934a0fe slot=d77268fcde11f28d en=20c50fc263a3ba1c tr=f296d765b8ca4a98
+YEDEK: reports/set-merdiveni-mutasyon   SAHNE: $TMPDIR/set-merdiveni-sahne-3pgcy888
+CANLI SHA-256 (önce): serit=474b1f15a177f94f oda=ee847f431c97e84c muhur=b57ca903e934a0fe slot=d77268fcde11f28d en=6950c9168b6ae0a5 tr=3a5c3a83964512ea paket_en=f547827583cc98d2 paket_tr=eda4f60d337f1132
 M0 (temiz, CANLI ağaç)  → çıkış 0  [✅ yeşil]
 M0 (temiz, SAHNE kopyası) → çıkış 0  [✅ yeşil]
 M1 Y2 · brandGold YALNIZ 5/5: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
@@ -17,11 +17,19 @@ M11 Y12 · 3/5 eşiği tek kaynaktan: çıkış 1 (beklenen 1) · swiftc -parse 
 M11b Y8 · slottan yalnız eşik okunur: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
 M12 Y13 · 44pt hedef alanı: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
 M13 Y6 · güç vaadi (tam sözcük `stats`): çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M14 Y2 · 5/5 altını KANITSIZ verilir: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M15 Y2 · odadaki sayaç altını sahiplikten: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M16 Y2 · kanıt kazanım izini okumaz: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M17 Y2 · VoiceOver mühür damgasını okumaz: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M18 Y14 · canlı TR ölü kanal cümlesine döner: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M19 Y15 · paket EN Server'dan ayrışır: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M20 Y15 · lore şeritten düşer: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M21 Y15 · canlı EN tempo satırı silinir: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
 K1 KONTROL · boşluk değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
 K2 KONTROL · yorumdaki yasak sözcük kod sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
 K3 KONTROL · `state` alt-dizesi `stat` sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
 K4 KONTROL · oda aralık değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
-CANLI SHA-256 (sonra): serit=7c58c837c1137d2a oda=7be02a2b8a170bc7 muhur=b57ca903e934a0fe slot=d77268fcde11f28d en=20c50fc263a3ba1c tr=f296d765b8ca4a98
+CANLI SHA-256 (sonra): serit=474b1f15a177f94f oda=ee847f431c97e84c muhur=b57ca903e934a0fe slot=d77268fcde11f28d en=6950c9168b6ae0a5 tr=3a5c3a83964512ea paket_en=f547827583cc98d2 paket_tr=eda4f60d337f1132
 SON (canlı ağaç)        → çıkış 0  [✅ yeşil]
 
-✅ MUTASYON SINAVI TAM: 15 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.
+✅ MUTASYON SINAVI TAM: 23 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.
