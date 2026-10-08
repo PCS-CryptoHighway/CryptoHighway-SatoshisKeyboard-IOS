@@ -1173,7 +1173,10 @@ def main():
     C10_PARAM = re.compile(rf'\b{DISPLAY_ARG}\s*:\s*"([^"\\]{{6,}})"')
     C10_TUPLE = re.compile(r'\(\s*"[^"\\]{1,3}"\s*,\s*"([^"\\]{6,})"\s*\)')
     C10_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
-                          r'|verbatim:|logger\.|print\(|Analytics|track\(')
+                          r'|verbatim:|logger\.|print\(|Analytics|track\('
+                          # `@available(…, message: "…")` derleyici uyarısıdır,
+                          # oyuncu okumaz (K6 · I-K6-9 deprecated imzaları).
+                          r'|@available\(')
     TR_CHARS = re.compile(r'[çğıöşüÇĞİÖŞÜ]')
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)

@@ -10,8 +10,13 @@ import Foundation
 
 // Sökülen bloklar `AppLocale` ve `formatToShortNumber`a dokunur; ikisi de
 // bu iddiaların konusu değil.
-enum AppLocale { static func t(_ k: String) -> String { k } }
-func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String { "\(num)" }
+enum AppLocale {
+    static func t(_ k: String) -> String { k }
+    /// Gerçek uç `SKParaDili(kod: code)` (K6 · I-K6-9); fikstürde dil EN.
+    static var paraDili: SKParaDili { .en }
+}
+enum SKParaDili { case en, tr }
+func formatToShortNumber(_ num: Double, dil: SKParaDili, yukari: Bool = false) -> String { "\(num)" }
 
 private struct ClashListeZarfi: Decodable { let data: [ClashOzet] }
 
