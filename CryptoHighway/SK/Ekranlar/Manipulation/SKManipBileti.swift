@@ -139,17 +139,17 @@ private struct SKManipPozisyonSatiri: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text(verbatim: (p.side == "long" ? SKPiyasaMetin.t("sk.m3.piyasa.bilet.long", "LONG") : SKPiyasaMetin.t("sk.m3.piyasa.bilet.short", "SHORT")) + " " + SKPiyasaBicim.ticker(ticker))
                     .rdlYazi(.kartBasligi).foregroundStyle(p.side == "long" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
-                Text(verbatim: String(format: "%.1f×", p.leverage) + " · " + SKStrikeBicim.dolar(p.marginUsd, dil: AppLocale.paraDili))
+                Text(verbatim: SKSayi.kaldirac(p.leverage, dil: AppLocale.paraDili) + " · " + SKStrikeBicim.dolar(p.marginUsd, dil: AppLocale.paraDili))
                     .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
                 Text(verbatim: SKStrikeBicim.isaretliDolar(pnl, dil: AppLocale.paraDili))
                     .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(skPiyasaRengi(pnl)).skTekSatir()
             }
-            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.giris", "ENTRY"), deger: SKPiyasaBicim.dolarFiyat(p.entry))
-            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.mark", "MARK"), deger: p.markPrice.map { SKPiyasaBicim.dolarFiyat($0) } ?? "—")
-            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.liq", "LIQUIDATION"), deger: SKPiyasaBicim.dolarFiyat(p.liq), renk: .rdlZarar)
+            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.giris", "ENTRY"), deger: SKPiyasaBicim.dolarFiyat(p.entry, dil: AppLocale.paraDili))
+            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.mark", "MARK"), deger: p.markPrice.map { SKPiyasaBicim.dolarFiyat($0, dil: AppLocale.paraDili) } ?? "—")
+            SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.liq", "LIQUIDATION"), deger: SKPiyasaBicim.dolarFiyat(p.liq, dil: AppLocale.paraDili), renk: .rdlZarar)
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.bedel", "COST"),
-                           deger: SKPiyasaBicim.adet(p.gold) + " " + AppLocale.t("sk.birim.gold", value: "gold"))
+                           deger: SKSayi.sayi(p.gold, hane: 0...2, dil: AppLocale.paraDili) + " " + AppLocale.t("sk.birim.gold", value: "gold"))
             SKPiyasaHataSatiri(metin: hata)
             SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapat", "CLOSE"), yukleniyor: yukleniyor, bas: kapat)
         }

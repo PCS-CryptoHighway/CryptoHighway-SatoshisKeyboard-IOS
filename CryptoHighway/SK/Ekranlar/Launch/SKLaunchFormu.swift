@@ -43,7 +43,7 @@ struct SKLaunchFormu: View {
                 SKYuzeyEtiketi(metin: "VESTING FOR YOU", dilAnahtari: "sk.m3.piyasa.form.vesting", bilgi: "launch.vesting")
                 HStack(spacing: normalizeWidth(6)) {
                     ForEach(SKLaunchModeli.vestPctler, id: \.self) { v in
-                        SKSecimCipi(metin: "\(v)%", secili: model.vestPct == v) { model.vestPct = v }
+                        SKSecimCipi(metin: SKSayi.bps(Double(v) * 100, dil: AppLocale.paraDili, hane: 0...0), secili: model.vestPct == v) { model.vestPct = v }
                     }
                 }
                 HStack(spacing: normalizeWidth(6)) {
