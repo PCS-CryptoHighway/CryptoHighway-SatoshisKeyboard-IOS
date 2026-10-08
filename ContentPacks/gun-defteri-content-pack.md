@@ -53,7 +53,7 @@ Defter dördüncü bir sayaç **doğurmaz**; var olan sayacı görünür kılar.
 | kaçırılan gün | MISSED — you did not play on this day… Your streak restarted at one. The permanent layer below did not move. | KAÇIRILDI — … Aşağıdaki kalıcı katman yerinden oynamadı. | STREAK |
 | gün kapanışı | DAY CLOSED. Today's work was offered to four permanent counters… | GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu… | ZINCIR |
 | boş durum | NOTHING WRITTEN YET TODAY… It has nothing to sell you and nothing to press you with. | BUGÜN HENÜZ HİÇBİR ŞEY YAZILMADI… | QUEST |
-| lore | *A ledger is not a scoreboard…* (tam metin JSON'da) | *Defter bir skor tahtası değildir…* | STREAK |
+| lore | *A ledger is not a scoreboard…* (tam metin JSON'da) | *Defter bir skor tablosu değildir…* | STREAK |
 
 **Dört ritim (saat cümlesi MUTLAK, geri sayım DEĞİL):**
 

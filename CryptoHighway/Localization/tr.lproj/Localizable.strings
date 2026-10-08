@@ -3801,7 +3801,7 @@
 "sk.cip.item.terminal" = "ITEM TERMINAL";
 "sk.cip.keyboard" = "KEYBOARD";
 "sk.cip.laser" = "LASER";
-"sk.cip.leaderboards" = "LEADERBOARDS";
+"sk.cip.leaderboards" = "LİDERLİK TABLOLARI";
 "sk.cip.legend" = "LEGEND";
 "sk.cip.lessons" = "DERSLER";
 "sk.cip.lfa" = "LFA";
@@ -3867,7 +3867,7 @@
 "sk.cekmece.keyboard" = "KEYBOARD";
 "sk.cekmece.language" = "DİL";
 "sk.cekmece.laser" = "LASER";
-"sk.cekmece.leaderboards" = "LEADERBOARDS";
+"sk.cekmece.leaderboards" = "LİDERLİK TABLOLARI";
 "sk.cekmece.legend" = "LEGEND";
 "sk.cekmece.lessons" = "DERSLER";
 "sk.cekmece.lfa" = "LFA";
@@ -4003,7 +4003,7 @@
 "sk.arcade.iade.tekTaraf" = "Karşı tarafta kimse yoktu: yatırılan iade, giriş gold'u kaldı.";
 "sk.arcade.void.metin" = "Fiyat ölçülemedi: yatırılan ve gold iade edildi.";
 "sk.arcade.kilitten" = "kilit %@ → kapanış %@";
-"sk.arcade.tahta" = "ARCADE TAHTASI · BUGÜN";
+"sk.arcade.tahta" = "ARCADE TABLOSU · BUGÜN";
 "sk.arcade.tahta.bos" = "BOŞ · BUGÜN OYUNCU YOK";
 "sk.arcade.tahta.oyuncu" = "bugün %@ oyuncu";
 "sk.arcade.tahta.tur" = "%@ tur";
@@ -4095,8 +4095,8 @@
 "sk.terminal.tahta.oyuncuCok" = "%d oyuncu";
 "sk.terminal.tahta.ipucu" = "satıra dokun: takip et, kopyala";
 "sk.terminal.tahta.bos" = "Bugün henüz kapanan Fun işlemi yok.";
-"sk.terminal.tahta.sen" = "Tahtada görünmek için bugün bir Fun işlemi kapat.";
-"sk.terminal.tahta.bekliyor" = "Tahta yükleniyor…";
+"sk.terminal.tahta.sen" = "Tabloda görünmek için bugün bir Fun işlemi kapat.";
+"sk.terminal.tahta.bekliyor" = "Tablo yükleniyor…";
 "sk.terminal.tahta.tutuyor" = "Şu an %@ tutuyor.";
 "sk.terminal.tahta.pozisyonYok" = "Şu an açık pozisyonu yok.";
 "sk.terminal.tahta.takip" = "TAKİP ET";
@@ -4411,7 +4411,7 @@
 "sk.m3.piyasa.lansman.talepEdildi" = "BUGÜN ALINDI";
 "sk.m3.piyasa.lansman.ucret" = "YARATICI ÜCRETİ";
 "sk.m3.piyasa.manip.bos" = "BOŞ · PİYASADA HENÜZ TOKEN YOK";
-"sk.m3.piyasa.manip.lansmanaGit" = "BİR TOKEN ÇIKAR";
+"sk.m3.piyasa.manip.lansmanaGit" = "BİR TOKEN PİYASAYA SÜR";
 "sk.m3.piyasa.mcap" = "PİYASA DEĞERİ";
 "sk.m3.piyasa.mezun.egri" = "EĞRİ DOLDU";
 "sk.m3.piyasa.mezun.havuz" = "HAVUZDA";

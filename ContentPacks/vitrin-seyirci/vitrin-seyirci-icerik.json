@@ -32,7 +32,7 @@
       "dilim_dosyasi": "src/workers/lfa-leaderboard-reward.worker.ts",
       "dilim_rolu": "REWARD_TABLE son kademe rankEnd: 100 · dağıtım döngüsü Math.min(rankedUserIds.length, 100) — 100 sayısı İCAT EDİLMEDİ, var olan dilim",
       "cumle_EN": "Stand inside the ranked hundred on a period board.",
-      "cumle_TR": "Dönem tahtasında sıralı yüzün içinde dur."
+      "cumle_TR": "Dönem tablosunda sıralı yüzün içinde dur."
     },
     "LFA_DROP": {
       "ne": "Omegatsu zinciri kapanınca düşen relic — vitrine konan parçanın kökeni (EARNED_DROP).",
@@ -105,7 +105,7 @@
     {
       "id": "witness.subtitle",
       "EN": "Witnessed — this showcase stands on a period board.",
-      "TR": "Görüldü — bu vitrin bir dönem tahtasında duruyor.",
+      "TR": "Görüldü — bu vitrin bir dönem tablosunda duruyor.",
       "kanal": "LFA_PERIOD_BOARD",
       "edinim": "acik",
       "token": "colorTextDark",
@@ -123,7 +123,7 @@
     {
       "id": "unwitnessed.body",
       "EN": "A showcase opens to watchers by standing, not by paying. Stand inside the ranked hundred on the daily, weekly or monthly board and this face becomes visible.",
-      "TR": "Vitrin izleyiciye ödeyerek değil DURARAK açılır. Günlük, haftalık ya da aylık tahtada sıralı yüzün içinde dur — bu yüz o zaman görünür olur.",
+      "TR": "Vitrin izleyiciye ödeyerek değil DURARAK açılır. Günlük, haftalık ya da aylık tabloda sıralı yüzün içinde dur — bu yüz o zaman görünür olur.",
       "kanal": "LFA_PERIOD_BOARD",
       "edinim": "acik",
       "token": "colorTextDark",

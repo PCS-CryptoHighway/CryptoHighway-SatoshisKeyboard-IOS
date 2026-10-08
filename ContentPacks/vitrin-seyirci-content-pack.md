@@ -109,9 +109,9 @@ sözcükleri bu sistemde geçmez.
 | kod | EN | TR | kanal |
 |---|---|---|---|
 | `witness.title` | THE FACE YOU SHOW | GÖSTERDİĞİN YÜZ | LFA_PERIOD_BOARD |
-| `witness.subtitle` | Witnessed — this showcase stands on a period board. | Görüldü — bu vitrin bir dönem tahtasında duruyor. | LFA_PERIOD_BOARD |
+| `witness.subtitle` | Witnessed — this showcase stands on a period board. | Görüldü — bu vitrin bir dönem tablosunda duruyor. | LFA_PERIOD_BOARD |
 | `unwitnessed.title` | NO WITNESS YET | HENÜZ SEYİRCİ YOK | LFA_PERIOD_BOARD |
-| `unwitnessed.body` | A showcase opens to watchers by standing, not by paying. Stand inside the ranked hundred on the daily, weekly or monthly board and this face becomes visible. | Vitrin izleyiciye ödeyerek değil DURARAK açılır. Günlük, haftalık ya da aylık tahtada sıralı yüzün içinde dur — bu yüz o zaman görünür olur. | LFA_PERIOD_BOARD |
+| `unwitnessed.body` | A showcase opens to watchers by standing, not by paying. Stand inside the ranked hundred on the daily, weekly or monthly board and this face becomes visible. | Vitrin izleyiciye ödeyerek değil DURARAK açılır. Günlük, haftalık ya da aylık tabloda sıralı yüzün içinde dur — bu yüz o zaman görünür olur. | LFA_PERIOD_BOARD |
 | `owner.mirror` | Your showcase is a mirror today. One standing turns it into a window. | Vitrinin bugün bir ayna. Bir kez sırada durmak onu pencereye çevirir. | LFA_PERIOD_BOARD |
 | `relics.empty` | Nothing carried yet. What you carry is what they read. | Henüz taşınan bir şey yok. Ne taşıyorsan onu okurlar. | LFA_DROP |
 | `seals.legend` | Gold marks proof. Everything bought stays quiet. | Altın kanıtı işaretler. Satın alınan sessiz kalır. | LFA_PERIOD_BOARD |
@@ -147,7 +147,7 @@ yaldızlanabilir: çerçeve/ad **nötr** kalır (parça satın alınmış), yald
 
 | kanal | oyuncu cümlesi (EN / TR) | canlı kanıt (dosya :: ROL) |
 |---|---|---|
-| **LFA_PERIOD_BOARD** | Stand inside the ranked hundred on a period board. / Dönem tahtasında sıralı yüzün içinde dur. | `leaderboard.service.ts :: export async function lfaSira(` · `lfa-leaderboard-reward.worker.ts :: rankEnd: 100` + `Math.min(rankedUserIds.length, 100)` · `seyirci.service.ts :: lfaSira(hedef.id` |
+| **LFA_PERIOD_BOARD** | Stand inside the ranked hundred on a period board. / Dönem tablosunda sıralı yüzün içinde dur. | `leaderboard.service.ts :: export async function lfaSira(` · `lfa-leaderboard-reward.worker.ts :: rankEnd: 100` + `Math.min(rankedUserIds.length, 100)` · `seyirci.service.ts :: lfaSira(hedef.id` |
 | **LFA_DROP** | Taken from the chain, in the middle of the loop. / Zincirden alındı — döngünün ortasında. | `lfa.drop.ts :: acquisition: 'EARNED_DROP'` |
 | **EARLY_USER_EVENT** | Given for being early, once, and never again. / Erken geldiğin için verildi — bir kez, bir daha değil. | `early-user-reward.service.ts :: 'EARNED_EVENT'` |
 | **IDENTITY_MASTERY** | Twenty-five chains finished while you wore it. / Sen kuşanırken bitmiş yirmi beş zincir. | `identity-mastery.service.ts :: export const GILD_THRESHOLD = 25` + `masteryCount: { gte: GILD_THRESHOLD }` |
