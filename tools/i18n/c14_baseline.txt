@@ -1,4 +1,4 @@
-169
+168
 # ulasilabilir: 66
 # strings_doctor C14 tabanı — Text(<MODEL ÜYE ERİŞİMİ>) sayısı.
 # KAPSAM: argümanı literal OLMAYAN Text( çağrıları arasında,
@@ -19,3 +19,4 @@
 # 2026-09-13 · SAHTE KİLİT GERİ ALINDI: 168 → 169. Düşüş kirli ağaçta ölçülmüştü (mutasyon/yarım iş) ve sayı tam kilitten önceki değerine döndü — regresyon DEĞİL.
 # 2026-09-13 · MANDAL: taban 169 → 168 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-15 · SAHTE KİLİT GERİ ALINDI: 168 → 169. Düşüş kirli ağaçta ölçülmüştü (mutasyon/yarım iş) ve sayı tam kilitten önceki değerine döndü — regresyon DEĞİL.
+# 2026-10-08 · MANDAL: taban 169 → 168 — strings_doctor otomatik kilitledi [agac: kirli].
