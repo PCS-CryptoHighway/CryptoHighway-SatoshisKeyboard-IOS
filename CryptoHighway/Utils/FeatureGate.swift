@@ -102,6 +102,11 @@ enum FeatureGate {
     static let riftRemoteFlag = "PHOTON_ENABLED"
     @MainActor static var riftSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(riftRemoteFlag) }
 
+    /// TRAIN (TI-0) — Lessons rayının LESSONS · PATHS · MASTERCLASS · PROGRESS kapısı.
+    /// Server `SK_TRAIN_ENABLED` kapalı doğar (uçlar 404); kapalıyken çip soluk + neden (plan §4 K-1).
+    static let trainRemoteFlag = "SK_TRAIN_ENABLED"
+    @MainActor static var trainSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(trainRemoteFlag) }
+
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///
     /// KAPALI ÇÜNKÜ: ekran HER OYUNCU İÇİN 403 alıyor — yarım değil, ölü.

@@ -410,7 +410,9 @@ fi
 # 2026-10-08 · sk-k6-birlesim-3 ← sk-barbell 6aceeb33: 407 + sk_barbell_kaynak_guard = 408 (koşan sayı nöbetle ölçülür).
 # 2026-10-08 · sk-yol-supurme: 400 + ad_yol_sizinti_guard (izlenen dosyaya ev dizini yolu / kişisel ad girmez; 172 dosyalık taban cırcır, yalnız aşağı) = 401.
 # 2026-10-08 · sk-k6-birlesim-4 ← sk-yol-supurme 22b7c2fc: 408 + ad_yol_sizinti_guard = 409 (koşan sayı nöbetle ölçülür).
-NOBET_TABANI=409
+# 2026-10-08 · sk-train (TI-0, iOS Train sözleşmesi + iskelet): 400 + sk_train_guard (hesap/ödeme yok · ray · iki ev · /sk/train tek ev · 7 kalıp · 10 uç · DTO alan alan · yol/kapı/kök · iskelet mandalı) = 401.
+# 2026-10-08 · sk-k6-birlesim-4 ← sk-train-k 16bf4390: 409 + sk_train_guard = 410 (koşan sayı nöbetle ölçülür).
+NOBET_TABANI=410
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

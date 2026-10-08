@@ -91,6 +91,8 @@ struct SKAltNavigator: View {
     @AppStorage(PulseLedger.activityBadgeKey) private var toplanacak: Int = 0
     @AppStorage("lfaLastChainTs") private var sonZincirTs: Double = 0
     @AppStorage("lfaLastChainStreak") private var sonZincirSeri: Int = 0
+    // TI-K: Train nabzı (bekleyen karne + açık sinyal) — `PulseLedger.trainNabiz` (TI-4 kancası).
+    @ObservedObject private var nabiz = PulseLedger.shared
 
     /// Seçili tuşun rengi — Classic `MainTabView.currentTabTint`in üç dalı,
     /// SK rolleriyle (`SKKokKabuk.tabRengi` ile AYNI fonksiyon).
@@ -151,7 +153,8 @@ struct SKAltNavigator: View {
                     .frame(height: normalize(22))
                     .overlay(alignment: .topTrailing) {
                         if let r = Self.rozet(d, toplanacak: toplanacak,
-                                              seriRiskte: Self.seriRiskte(ts: sonZincirTs, seri: sonZincirSeri)) {
+                                              seriRiskte: Self.seriRiskte(ts: sonZincirTs, seri: sonZincirSeri),
+                                              trainNabiz: nabiz.trainNabiz) {
                             PulseMark(count: r.sayi, kind: r.tur)
                                 .offset(x: normalizeWidth(6), y: -normalize(2))
                         }
@@ -190,9 +193,12 @@ struct SKAltNavigator: View {
     //   · seri riskte  → Train (LFA zinciri Train › Dōjō'da)
     // Tek rozet kuralı korunur: claim varken "!" çizilmez.
 
-    /// Saf karar — rozet hangi dünyada, hangi türde.
-    static func rozet(_ d: SKDunya, toplanacak: Int, seriRiskte: Bool) -> (sayi: Int, tur: PulseMark.Kind)? {
+    /// Saf karar — rozet hangi dünyada, hangi türde. TI-K (2026-10-08): Train
+    /// nabzı (bekleyen karne · açık sinyal penceresi) seri uyarısından önce —
+    /// sayı var; tek rozet kuralı aynen (claim varken Train'de hiçbir şey).
+    static func rozet(_ d: SKDunya, toplanacak: Int, seriRiskte: Bool, trainNabiz: Int = 0) -> (sayi: Int, tur: PulseMark.Kind)? {
         if toplanacak > 0 { return d == .pro ? (toplanacak, .claim) : nil }
+        if trainNabiz > 0 { return d == .train ? (trainNabiz, .notice) : nil }
         if seriRiskte { return d == .train ? (1, .notice) : nil }
         return nil
     }
@@ -206,10 +212,13 @@ struct SKAltNavigator: View {
 
     private func rozetSesi(_ d: SKDunya) -> String {
         guard let r = Self.rozet(d, toplanacak: toplanacak,
-                                 seriRiskte: Self.seriRiskte(ts: sonZincirTs, seri: sonZincirSeri))
+                                 seriRiskte: Self.seriRiskte(ts: sonZincirTs, seri: sonZincirSeri),
+                                 trainNabiz: nabiz.trainNabiz)
         else { return "" }
-        return r.tur == .claim ? SKKabukMetin.t("kabuk.rozet.toplanacak", r.sayi)
-                               : SKKabukMetin.t("kabuk.rozet.seri")
+        if r.tur == .claim { return SKKabukMetin.t("kabuk.rozet.toplanacak", r.sayi) }
+        // Train nabzı: "N WAITING" (Train kataloğunun kendi sözü); seri uyarısı aynen.
+        if nabiz.trainNabiz > 0 { return "\(TrueScale.exact(r.sayi)) " + AppLocale.t("sk.train.durum.bekliyor", value: "WAITING") }
+        return SKKabukMetin.t("kabuk.rozet.seri")
     }
 
     @ViewBuilder

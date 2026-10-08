@@ -1,0 +1,198 @@
+//
+//  SKTrainServisi.swift
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · `/sk/train/*` köprüsü (TI-0)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Server `train.route.ts`in ON ucu — `/sk/train` dizesinin istemcideki TEK
+//  evi (`sk_train_guard` T6: bu dosyanın dışında geçerse KIRMIZI). Kalıp
+//  `SKM3Istemci` (Firebase bearer + `APIClient` + `Accept-Language`); fark:
+//  cevaplar `{ data }` zarfında gelir ve tur açılışı `Idempotency-Key` taşır.
+//
+//  ═══ HATA (tek satır; hata ekranı yok — Server `TRAIN_HATA_HTTP`) ═════════
+//  Bayrak kapalı → kodsuz 404 = `.modulKapali` (istemci "kapalı" okur).
+//  Kodlu 404 (`LESSON_NOT_FOUND` · `CAMPAIGN_NOT_FOUND` · `ROUND_NOT_FOUND`)
+//  modül kapısı DEĞİLDİR: kayıt yok demektir (`.bulunamadi`). Sunucunun
+//  İngilizce `message`ı ekrana GİRMEZ (K-3): metin yalnız katalogdan.
+//
+//  ═══ OLMAYAN (bilerek) ════════════════════════════════════════════════════
+//  Satın alma · kilit açtırma · ödül talep ucu yok (Server'da da yok); WS
+//  olayı yok — istemci öne gelişte GET ile tazeler (plan §0).
+//
+
+import Combine
+import FirebaseAuth
+import Foundation
+
+// MARK: - Hata
+
+enum SKTrainHatasi: Error, Equatable {
+    /// 409 `MARKET_OFFLINE` — canlı fiyat bayat; yeni tur açılmaz.
+    case fiyatYok
+    /// 409 `LESSON_LOCKED` — `details.kosul` tek satır (KARAR 61 "Not yet:").
+    case kilitli(kosul: String?)
+    /// 409 `WINDOW_CLOSED`.
+    case pencereKapali
+    /// 409 `ROUND_CLOSED`.
+    case turKapali
+    /// 409 `CAMPAIGN_CLOSED`.
+    case seferKapali
+    /// 400 `INVALID_DECISION` — ayrıntı (`details`) gösterilmez (K-3).
+    case gecersizKarar
+    /// 409 `LESSON_NOT_READY` — ders yayında ama oynanamaz.
+    case hazirDegil
+    /// Kodlu 404 — ders · sefer · tur yok (başkasının seferi de).
+    case bulunamadi
+    /// Kodsuz 404 — `SK_TRAIN_ENABLED` kapalı.
+    case modulKapali
+    /// 401 · 409 `ACCOUNT_REQUIRED`.
+    case hesapGerekli
+    /// Ağ · adres yok · 5xx · çözülemeyen cevap.
+    case ulasilamadi
+
+    static func sinifla(_ e: Error) -> SKTrainHatasi {
+        if let h = e as? SKTrainHatasi { return h }
+        guard let api = e as? APIError, case .server(let status, let mesaj) = api else { return .ulasilamadi }
+        switch (status, api.backendCode) {
+        case (409, "MARKET_OFFLINE"): return .fiyatYok
+        case (409, "LESSON_LOCKED"): return .kilitli(kosul: ayrinti(mesaj, "kosul"))
+        case (409, "WINDOW_CLOSED"): return .pencereKapali
+        case (409, "ROUND_CLOSED"): return .turKapali
+        case (409, "CAMPAIGN_CLOSED"): return .seferKapali
+        case (400, "INVALID_DECISION"): return .gecersizKarar
+        case (409, "LESSON_NOT_READY"): return .hazirDegil
+        case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"): return .bulunamadi
+        case (404, nil): return .modulKapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"): return .hesapGerekli
+        default: return .ulasilamadi
+        }
+    }
+
+    /// Tek satır — (anahtar, EN varsayılanı). `sk.train.hata.*` Server i18n aynası.
+    var metinAnahtari: (String, String) {
+        switch self {
+        case .fiyatYok:      return ("sk.train.hata.MARKET_OFFLINE", "OFFLINE · no live price, no round opens.")
+        case .kilitli:       return ("sk.train.hata.LESSON_LOCKED", "Not yet: the condition is written above.")
+        case .pencereKapali: return ("sk.train.hata.WINDOW_CLOSED", "The decision window has closed.")
+        case .turKapali:     return ("sk.train.hata.ROUND_CLOSED", "This round is already closed.")
+        case .seferKapali:   return ("sk.train.hata.CAMPAIGN_CLOSED", "This campaign has already ended.")
+        case .gecersizKarar: return ("sk.train.hata.INVALID_DECISION", "That choice is not valid for this round.")
+        case .hazirDegil, .bulunamadi: return ("sk.train.kok.kapali", "No lesson is open to play.")
+        case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
+        case .hesapGerekli, .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
+        }
+    }
+
+    var metin: String {
+        let (anahtar, varsayilan) = metinAnahtari
+        return AppLocale.t(anahtar, value: varsayilan)
+    }
+
+    /// Hata gövdesinin `details.<alan>` dizesi (yoksa `nil`).
+    private static func ayrinti(_ govde: String?, _ alan: String) -> String? {
+        guard let govde, let data = govde.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let details = json["details"] as? [String: Any]
+        else { return nil }
+        return details[alan] as? String
+    }
+}
+
+// MARK: - Servis
+
+final class SKTrainServisi {
+    static let ortak = SKTrainServisi()
+
+    private static let kok = "/sk/train"
+    private let client = APIClient()
+
+    private init() {}
+
+    /// İstek atılabilir mi (adres + oturum) — değilse ekran OFFLINE yazar, istek atılmaz.
+    static var istenebilir: Bool { SKM3Istemci.istenebilir }
+
+    /// Tur açılışının tekrar anahtarı (`^[A-Za-z0-9_-]{8,64}$`). Aynı deneme
+    /// yeniden gönderilirse AYNI anahtar kullanılır — sunucu aynı turu 200 döner.
+    static func yeniAnahtar() -> String { UUID().uuidString }
+
+    // ── Okuma ─────────────────────────────────────────────────────────────
+
+    /// `GET /home` — bugünün dersi · yollar · sayaçlar · ustalık · nabız.
+    func home() async throws -> SKTrainHomeDTO {
+        try await al("/home")
+    }
+
+    /// `GET /dersler?yol=` — yalnız yayındaki ve oynanabilir dersler.
+    func dersler(yol: String? = nil) async throws -> [SKTrainDersKartiDTO] {
+        try await al("/dersler", sorgu: yol.map { [URLQueryItem(name: "yol", value: $0)] } ?? [])
+    }
+
+    /// `GET /dersler/:id` — kart + nasıl çalışır + kaynak izli sabitler.
+    func ders(_ id: String) async throws -> SKTrainDersDetayDTO {
+        try await al("/dersler/\(id)")
+    }
+
+    /// `GET /sefer/:id` — defter · bakiye · karne · sıradaki tur.
+    func sefer(_ id: String) async throws -> SKTrainSeferDTO {
+        try await al("/sefer/\(id)")
+    }
+
+    /// `GET /sinyaller` — oyuncunun açık P02 pencereleri.
+    func sinyaller() async throws -> [SKTrainAcikSinyalDTO] {
+        try await al("/sinyaller")
+    }
+
+    /// `GET /yollar` — yollar + ustalık.
+    func yollar() async throws -> SKTrainYollarDTO {
+        try await al("/yollar")
+    }
+
+    /// `GET /ilerleme` — sefer geçmişi · ders başına en iyi karne · kişisel süre.
+    func ilerleme() async throws -> SKTrainIlerlemeDTO {
+        try await al("/ilerleme")
+    }
+
+    // ── Yazma ─────────────────────────────────────────────────────────────
+
+    /// `POST /dersler/:id/sefer` — idempotent: açık sefer varsa o döner (200), yoksa yeni (201).
+    func seferAc(dersId: String) async throws -> SKTrainSeferDTO {
+        try await gonder("/dersler/\(dersId)/sefer", govde: EmptyRequestBody())
+    }
+
+    /// `POST /sefer/:id/tur` — gövde `{ kalip, karar }`; `anahtar` = `Idempotency-Key`.
+    func turAc(seferId: String, kalip: SKTrainKalip, karar: [String: SKHamJSON], anahtar: String) async throws -> SKTrainTurDTO {
+        try await gonder("/sefer/\(seferId)/tur", govde: SKTrainTurAcGovdesi(kalip: kalip, karar: karar),
+                         basliklar: ["Idempotency-Key": anahtar])
+    }
+
+    /// `POST /tur/:id/karar` — açık tur içindeki karar (P02 giriş · P03 çağrı · P06 durdurma …).
+    func karar(turId: String, karar: [String: SKHamJSON]) async throws -> SKTrainTurDTO {
+        try await gonder("/tur/\(turId)/karar", govde: SKTrainKararGovdesi(karar: karar))
+    }
+
+    // ── Köprü ─────────────────────────────────────────────────────────────
+
+    private func al<C: Decodable>(_ yol: String, sorgu: [URLQueryItem] = []) async throws -> C {
+        var e = Endpoint(path: Self.kok + yol, method: .GET)
+        e.queryItems = sorgu
+        let z: SKTrainZarf<C> = try await istek(e, govde: Optional<EmptyRequestBody>.none)
+        return z.data
+    }
+
+    private func gonder<B: Encodable, C: Decodable>(_ yol: String, govde: B, basliklar: [String: String] = [:]) async throws -> C {
+        let z: SKTrainZarf<C> = try await istek(Endpoint(path: Self.kok + yol, method: .POST), govde: govde, basliklar: basliklar)
+        return z.data
+    }
+
+    /// `SKM3Istemci.istek` birebir + ek başlık (Idempotency-Key).
+    private func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?, basliklar: [String: String] = [:]) async throws -> C {
+        let token = try await Self.ilkDeger(FirebaseAuthService.shared.getTokenAsync())
+        var tum = basliklar
+        tum["Authorization"] = "Bearer \(token)"
+        return try await Self.ilkDeger(client.send(e, body: govde, additionalHeaders: tum))
+    }
+
+    private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
+        for try await v in p.values { return v }
+        throw URLError(.cannotParseResponse)
+    }
+}

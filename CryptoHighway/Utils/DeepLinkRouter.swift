@@ -82,6 +82,11 @@ enum DeepLinkRouter {
         // yer birlikte: bu küme · `PushDeepLinkHost` · Server seed (S4-E);
         // `deeplink_sahipligi_guard` R6 varışı da kilitler.
         "/invite",
+        // TI-5 (2026-10-08): Train LESSONS köküne iner (`cryptohighway://train`).
+        // Sunucu Train bildirimi bugün `deepLink` YAZMIYOR (`bildir()` çağrıları
+        // alanı boş bırakır; ölçüm `IOS/DURUM.md` › TI-5) — yol URL'le ve
+        // üretici doğunca push'la aynı yere gider; nöbet R7 üreticiyi sayar.
+        "/train",
     ]
 
     /// Bir URL'in başına gelebilecek HER SONUÇ — `Void` dönen bir işleyici

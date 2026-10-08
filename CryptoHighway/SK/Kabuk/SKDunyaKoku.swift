@@ -12,7 +12,7 @@
 //    · Signal · Signals  → `Signal`       (resmi CH Signal)   ✅ var
 //    · Pro               → `CryptoView`   (resmi CH Pro)      ✅ var
 //    · Fun / Ranked      → SK CryptoTerminal (`SKTerminalKoku`) ✅ var (M1-D I-a)
-//    · Train · Lessons   → Train (içerik hattı)                ✕ yok
+//    · Train · Lessons   → `SKTrainKoku` (TI-0 iskelet, TI-1)  ✅ kök var
 //    · Keyboard · Legend → `SKLegendKoku` (M3 boş kök)        ✅ var
 //    · Signal · SK·AI    → `SKAjanDunyasi` (M1-D I-d)         ✅ var
 //
@@ -51,6 +51,8 @@ struct SKDunyaKoku: View {
         switch (dunya, pilDegeri) {
         case (.train, "dojo"):
             LFAPlayView()
+        case (.train, "lessons"):
+            SKTrainKoku()
         case (.signal, "signals"):
             // 🔴 ÖLÜ KONTROL YOK (2026-09-22, denetim #24): `{}` idi — CH'nin
             //   2026-08-11'de kapattığı kusurun ta kendisi (router
