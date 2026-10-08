@@ -40,6 +40,48 @@ extension View {
 enum SKMetinSozlesmesi {
     /// Tek yer. Değişecekse burada değişir ve `metin_sigma_guard` bunu ölçer.
     static let asgariOlcek: CGFloat = 0.76
+    /// Şerit merdiveninin basamakları: tam → taban. Dört basamak; arası
+    /// göze görünmeyecek kadar sık, sayısı ölçüm maliyetini küçük tutacak
+    /// kadar az (`ViewThatFits` sığanı bulana dek her basamağı ÖLÇER).
+    static let seritBasamaklari: [CGFloat] = [1, 0.92, 0.84, asgariOlcek]
+}
+
+// MARK: - Şerit sığma merdiveni
+
+/// Tek satır sözleşmesinin ÇOK ÇİPLİ hâli (sk-ustbar-sigma, 2026-10-08).
+///
+/// Bulgu (kare `karne/ustbar-h2o-entegre/01-ustbar-terminal-tr.png`, 402 pt):
+/// üst çubuk şeridi `$ · gold · H2O · 🔥N` bir `ScrollView`de kayıyordu ve
+/// kayan bir kapta öneri genişliği SONSUZDUR — çiplerin taşıdığı `skTekSatir`
+/// hiç devreye girmez, son çip (seri) sağ solmanın altında kalır. Sözleşme
+/// (lineLimit 1 + 0,76'ya kadar ölçek) satır için vardı ama satıra ulaşmıyordu.
+///
+/// Merdiven: `icerik` önce 1,0'da ölçülür; sığmazsa aynı içerik TEK ORANLA
+/// küçültülür (`skYaziOlcegi` ortamı → `rdlYazi` puntoyu ve aralığı çarpar;
+/// beş çip beş ayrı puntoda değil, hep aynı puntoda) — basamaklar
+/// `SKMetinSozlesmesi.seritBasamaklari`, taban sözleşmenin tabanı. Tabanda da
+/// sığmazsa `tasarsa` çizilir: M0'ın kendi davranışı (`chrome.js` topbar
+/// `overflow-x-auto`), yani kayan şerit. Eksiltme yok: hiçbir çip gizlenmez,
+/// sıralama ve anatomi aynen.
+///
+/// ⚠ Yan yana esnek kardeşi olan bir satırda (`Spacer`) `.layoutPriority(1)`
+///   ile kullanılır; yoksa `HStack` kalan genişliği esnek çocuklar arasında
+///   BÖLER ve merdiven yarım genişliğe göre "sığmadı" der (HeaderView'in
+///   `ViewThatFits` + `layoutPriority` emsali, 21.144).
+struct SKSigmaMerdiveni<Icerik: View, Tasma: View>: View {
+    @ViewBuilder let icerik: () -> Icerik
+    @ViewBuilder let tasarsa: () -> Tasma
+
+    var body: some View {
+        let b = SKMetinSozlesmesi.seritBasamaklari
+        ViewThatFits(in: .horizontal) {
+            icerik().environment(\.skYaziOlcegi, b[0])
+            icerik().environment(\.skYaziOlcegi, b[1])
+            icerik().environment(\.skYaziOlcegi, b[2])
+            icerik().environment(\.skYaziOlcegi, b[3])
+            tasarsa()
+        }
+    }
 }
 
 // MARK: - Yüzey öğeleri

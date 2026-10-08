@@ -234,21 +234,47 @@ enum RDLYaziRolu {
     }
 }
 
+/// ŞERİT ÖLÇEĞİ — tek satır sözleşmesinin ÇOK ÇİPLİ hâli (sk-ustbar-sigma,
+/// 2026-10-08). `skTekSatir` her `Text`i KENDİ oranıyla küçültür; yan yana
+/// beş çipin her biri ayrı oranda küçülürse aynı roldeki beş yazı beş ayrı
+/// puntoda çizilir (rol kuralı ihlali, Reader: "bu yazı öbüründen farklı").
+/// `SKSigmaMerdiveni` bu değeri satırın bütününe verir: her rolün puntosu ve
+/// harf aralığı AYNI oranla iner, taban `SKMetinSozlesmesi.asgariOlcek`.
+/// Varsayılan 1 = rol tablosunun kendisi; ölçek yalnız merdivenden gelir.
+private struct SKYaziOlcegiKey: EnvironmentKey { static let defaultValue: CGFloat = 1 }
+extension EnvironmentValues {
+    var skYaziOlcegi: CGFloat {
+        get { self[SKYaziOlcegiKey.self] }
+        set { self[SKYaziOlcegiKey.self] = newValue }
+    }
+}
+
+/// `rdlYazi`nin gövdesi — ortamdaki şerit ölçeğini okuyabilmek için
+/// modifier (bir `View` uzantısı ortam okuyamaz). Zincir aynen.
+private struct RDLYaziUygulayici: ViewModifier {
+    let rol: RDLYaziRolu
+    @Environment(\.skYaziOlcegi) private var olcek
+
+    func body(content: Content) -> some View {
+        content
+            .font(.rdlAile(rol.aile,
+                           normalize(rol.punto) * olcek,
+                           relativeTo: rol.stil,
+                           weight: rol.agirlik))
+            .tracking(rol.araliki * olcek)
+            .textCase(rol.kasa)
+            // Kasanın yereli UYGULAMA dilidir, cihazınki değil (sk-dil-tarama:
+            // ortamı kurulmamış kökte EN "TRIAL" → "TRİAL"). `AppLocale.appBuyukHarf` ile aynı.
+            .environment(\.locale, AppLocale.locale)
+    }
+}
+
 extension View {
     /// RDL yazı rolü uygular — punto + ağırlık + harf aralığı + KASA.
     ///
     /// Renk KOYMAZ (bkz. dosya başlığı: aksan bilerek çağıranda bırakıldı).
     func rdlYazi(_ rol: RDLYaziRolu) -> some View {
-        self
-            .font(.rdlAile(rol.aile,
-                           normalize(rol.punto),
-                           relativeTo: rol.stil,
-                           weight: rol.agirlik))
-            .tracking(rol.araliki)
-            .textCase(rol.kasa)
-            // Kasanın yereli UYGULAMA dilidir, cihazınki değil (sk-dil-tarama:
-            // ortamı kurulmamış kökte EN "TRIAL" → "TRİAL"). `AppLocale.appBuyukHarf` ile aynı.
-            .environment(\.locale, AppLocale.locale)
+        modifier(RDLYaziUygulayici(rol: rol))
     }
 
     /// ÇERÇEVELİ/DOLU TUŞ ETİKETİNİN İÇ BOŞLUĞU — tek yer (sk-tus-etiket, 09-29).
