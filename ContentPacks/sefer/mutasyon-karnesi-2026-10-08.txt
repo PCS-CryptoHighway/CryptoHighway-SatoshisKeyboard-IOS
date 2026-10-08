@@ -1,15 +1,15 @@
 THE OUTBOUND (SEFER) iOS nöbeti — mutasyon sınavı · 2026-10-08
-yedek: /Users/uzayzihin/Desktop/CryptoHighway-SatoshisKeyboard/IOS-k6-uyanis/karne/sefer/yedek
+yedek: karne/sefer/yedek
 sunucu deposu: OKUNUR, YAZILMAZ (ma2 yalnız kökü yok sayar)
 ==========================================================================
 M0   taban                                          → exit 0  🟢
       | ══════════════════════════════════════════════════════════════════════════
       | THE OUTBOUND (SEFER) — iOS içerik nöbeti
       |   kalem: 24 · dize: 98 · hareket anı: 8 · görünen metin: 163 · sefer swift: 1 · dış çağrı: 2 · swiftc: 2.6 sn
-      |   sunucu kökü: /Users/uzayzihin/Desktop/CryptoHighway-SatoshisKeyboard/Server
+      |   sunucu kökü: Server-birlesim-2
       | ══════════════════════════════════════════════════════════════════════════
       | ✅ TEMİZ — on üç yasa tutuyor · 98 dize · ayna ≡ sunucu · çekirdek koştu
-      | ⓘ kök Server · SK_SUNUCU_WORKTREE
+      | ⓘ kök Server-birlesim-2 · SK_SUNUCU_WORKTREE
 MA1   yollar[0] kanalsız kalır                       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
       | 🔴 Y1 · yollar/sefer.road.YAKIN_YOL: `kanal` YOK — kanalsız içerik üretilmez
 MA1b  yollar[0] karanlık kanala (SEASON) yaslanır    bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA

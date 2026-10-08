@@ -420,7 +420,7 @@ def kosu():
     if kok is None:
         ihlaller.append("Y2 · sunucu deposu (sefer.icerik.ts taşıyan) BULUNAMADI — kanal kanıtı ve ayna OKUNAMADI; bakılmayan yer yeşil sayılmaz")
     else:
-        sayac["sunucu"] = str(kok)
+        sayac["sunucu"] = kok.name   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
         for kanal in sorted(kanal_kumesi):
             if kanal not in KANAL_KANITI:
                 ihlaller.append(f"Y2 · '{kanal}' kanalının kanıt reçetesi YOK")
