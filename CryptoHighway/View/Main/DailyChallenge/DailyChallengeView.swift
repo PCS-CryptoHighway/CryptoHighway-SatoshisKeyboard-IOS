@@ -336,6 +336,10 @@ struct DailyChallengeView: View {
                 // State-specific footer
                 if s.claimed {
                     claimedFooter(rewardP1x: s.rewardP1x)
+                } else if s.baglamaGerekli {
+                    // KARAR 53 (d/e): sunucu bu hesabın toplamasını reddeder →
+                    // CLAIM çizilmez; ödül duvarının tek metni + bağlama yolu.
+                    SKOdulDuvari(kaynak: "daily_challenge")
                 } else if s.hasMet {
                     claimButton(rewardP1x: s.rewardP1x)
                     // AKIŞ TUZAĞI FIX (2026-08-09) — claim hatası yalnız
@@ -350,6 +354,10 @@ struct DailyChallengeView: View {
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
+                    // KARAR 53 (d): şart emekten ÖNCE görünür.
+                    if s.rewardEligible == false {
+                        SKOdulDuvari(kaynak: "daily_challenge")
+                    }
                 }
             } else {
                 Text(AppLocale.t("daily.ch.loadingProgress"))
@@ -376,7 +384,8 @@ struct DailyChallengeView: View {
                     ProgressView().tint(.colorBackgroundDark)
                 } else {
                     Image(systemName: "gift.fill")
-                    Text(String(format: AppLocale.t("daily.ch.claimCta"), rewardP1x))
+                    // dalga-8 (h.34): ödül P1X → sanal $ (÷100); dize %d → %@.
+                    Text(String(format: AppLocale.t("daily.ch.claimCta"), P1XSymbol.dolar(Double(rewardP1x), dil: AppLocale.paraDili)))
                         .tracking(1.5)
                 }
             }
@@ -419,7 +428,7 @@ struct DailyChallengeView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: normalize(13), weight: .bold))
                 .foregroundStyle(Color.brandCyan)
-            Text(String(format: AppLocale.t("daily.ch.claimed"), rewardP1x))
+            Text(String(format: AppLocale.t("daily.ch.claimed"), P1XSymbol.dolar(Double(rewardP1x), dil: AppLocale.paraDili)))
                 .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(Color.brandCyan)
             Spacer()

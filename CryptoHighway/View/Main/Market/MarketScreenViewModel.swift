@@ -22,7 +22,7 @@ class MarketScreenViewModel: ObservableObject {
 
     // MARK: - Input State (Leverage, Margin, Price)
     @Published var value: Double = 1  // Leverage
-    @Published var coinValue: Double = 1  // Margin USD
+    @Published var coinValue: Double = 1  // Teminat, sanal $ (gönderimde ×100 P1X)
     @Published var limitInput: String = ""
     @Published var marginUsdInput: String = ""
     @Published var selection: Int = 1  // 0: Limit, 1: Market
@@ -142,7 +142,9 @@ class MarketScreenViewModel: ObservableObject {
         // Parametre Hazırlığı
         let symbol = backendSymbol
         let type = isLimitOrder ? "LIMIT" : "MARKET"
-        let margin = "\(Int(coinValue))"
+        // dalga-8 (h.34): `coinValue` sanal $ (oyuncunun gördüğü); sunucu
+        // `baseEnergy` P1X bekler → ×100.
+        let margin = String(Int64(P1XSymbol.p1x(dolarGirdisi: coinValue.rounded(.down))))
         let price = isLimitOrder ? payloadString(from: limitInput) : nil
 
         // Emir İsteği

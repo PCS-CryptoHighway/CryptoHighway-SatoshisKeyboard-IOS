@@ -33,6 +33,15 @@ struct DailyReturnToday: Decodable, Equatable {
     let claimable: Bool
     let claimed: Bool
     let nextClaimAt: String?
+    /// KARAR 53 (d) — bugünün ödülü bu hesapta TOPLANABİLİR mi (sunucu:
+    /// `claimDaily` kapısıyla aynı Classic ödül yüklemi). `claimable` takvim
+    /// gerçeği, bu kapı gerçeği. `nil` (eski sunucu) → kapı açık sayılır.
+    let rewardEligible: Bool?
+
+    /// Sunucunun KABUL EDECEĞİ toplama — reddedilecek "Topla" çizilmez.
+    var toplanabilir: Bool { claimable && rewardEligible != false }
+    /// Bugün alınmadı ama bu hesap toplayamaz → bağlama yolu çizilir.
+    var baglamaGerekli: Bool { claimable && rewardEligible == false }
 }
 
 struct DailyReturnStreak: Decodable, Equatable {

@@ -173,7 +173,7 @@ enum SKBtcFallBicim {
     static func sayi(_ n: Int) -> String { bicim.string(from: NSNumber(value: n)) ?? "\(n)" }
 
     /// P1X → sanal dolar (h.34: 100 P1X = 1 $, P1X adı görünmez).
-    static func dolar(_ p1x: Int) -> String { SKSanalDolar.metin(Double(p1x) / 100) }
+    static func dolar(_ p1x: Int) -> String { SKSanalDolar.metin(Double(p1x) / 100, dil: AppLocale.paraDili) }
 }
 
 // MARK: - Güçler (Unity `PowerUpUI` · `PowerUpButton`)

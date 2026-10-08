@@ -81,6 +81,32 @@ struct ClashView: Decodable, Equatable {
     let stakeAwarded: Int?
 }
 
+/// `GET /clashes` satırı — Server `listClashes` `select`inin birebir aynası
+/// (`id · status · turn · raises · playerAId · playerBId`).
+///
+/// 🔴 "YOUR MATCHES" HİÇ GÖRÜNMÜYORDU (A-20 ölçümü, 2026-10-01): liste
+/// `[ClashView]` diye çözülüyordu ve o tip `stake · youAre · yourHand …`
+/// ister; sunucu bunları listede YOLLAMAZ. Açık maçı olan her oyuncuda çözme
+/// düşüyor, `sessizHata` yutuyor, blok hiç çizilmiyordu. "Sıra sende" listede
+/// yok — maçın kendi görünümünden okunur (`ClashSiraSende`).
+struct ClashOzet: Decodable, Identifiable, Equatable {
+    let id: String
+    let status: String
+    let turn: Int
+    let raises: Int
+    let playerAId: String
+    let playerBId: String
+}
+
+/// "SIRA SENDE" — yalnız o maçın görünümü OKUNDUYSA ve sunucu
+/// `youSubmitted == false` diyorsa. Görünüm yoksa iddia da yok.
+enum ClashSiraSende {
+    static func goster(_ gorunum: ClashView?) -> Bool {
+        guard let gorunum else { return false }
+        return !gorunum.youSubmitted
+    }
+}
+
 struct ClashQueueState: Decodable, Equatable {
     let inQueue: Bool
     let waitedSeconds: Int?
@@ -102,7 +128,7 @@ private struct ClashCardsResponse: Decodable { let data: [ClashCard] }
 private struct ClashViewResponse: Decodable { let data: ClashView }
 private struct ClashQueueResponse: Decodable { let data: ClashQueueState }
 private struct ClashLadderResponse: Decodable { let data: [ClashLadderRow] }
-private struct ClashListResponse: Decodable { let data: [ClashView] }
+private struct ClashListResponse: Decodable { let data: [ClashOzet] }
 private struct ClashTurnBody: Encodable { let moves: [ClashMove] }
 /// ⚠ `private` DEĞİL: `submitTurn` bu tipin içindeki `Sonuc`u DÖNDÜRÜYOR ve
 /// Swift, dönüş tipi gizli olan bir metoda `internal` demiyor. İlk yazımım
@@ -135,7 +161,7 @@ final class ClashService {
             .eraseToAnyPublisher()
     }
 
-    func list(bearerToken: String) -> AnyPublisher<[ClashView], APIError> {
+    func list(bearerToken: String) -> AnyPublisher<[ClashOzet], APIError> {
         client
             .send(
                 Endpoint(path: "/clashes", method: .GET),

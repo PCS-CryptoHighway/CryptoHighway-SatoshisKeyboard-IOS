@@ -19,6 +19,15 @@
 //  oyuncunun BAKİYESİNİ gösterir; harcama çağrısı (`paketAc`) yalnız diyaloğun
 //  gövdesindedir. Diyalog bir frendir, satış yüzeyi değil — baskı dili yok.
 //
+//  ═══ BAKİYE ÖNCEDEN (KARAR 55 e) ════════════════════════════════════════
+//  Bakiye `/sk/wallet`tan (gold · H2O · KEYS) OPEN'dan önce okunur; kart
+//  yetmeyen bakiyede düğmeyi basılmadan kapatır. KEYS sütunu ve bakiyesi
+//  yalnız katalog `keys` verdiğinde görünür (sunucu yüklemi).
+//
+//  ═══ HEDİYE PAKETİ (S2-k) ═════════════════════════════════════════════════
+//  Cosmetic Pack'te `gift.available` doğruysa "OPEN GIFT PACK"; aynı onay
+//  alert'inden geçer (fiyat satırı yok — ücretsiz; ⓘ `packs.gift` cümlesi).
+//
 //  ═══ DÜRÜST BOŞ HÂL ═══════════════════════════════════════════════════════
 //  OFFLINE (adres yok) · oturum yok · modül kapalı (404) · hesap bağlanmalı
 //  (409) · ulaşılamadı: her biri tek satırla söylenir; uydurma paket, örnek
@@ -31,7 +40,9 @@ import SwiftUI
 private struct SKPaketIstegi: Identifiable, Equatable {
     let paket: SKPaketDTO
     let para: SKPaketParasi
-    var id: String { "\(paket.id)|\(para.rawValue)" }
+    /// S2-k hediye paketi — ücretsiz, cüzdan başına bir kez.
+    var hediye = false
+    var id: String { hediye ? "\(paket.id)|gift" : "\(paket.id)|\(para.rawValue)" }
 }
 
 /// Ekranda açık duran sandık.
@@ -59,9 +70,14 @@ struct SKPaketlerKoku: View {
                 ForEach(servis.paketler) { paket in
                     SKPaketKarti(paket: paket,
                                  para: paraBaglami(paket),
+                                 bakiye: bakiyeSayisi(secilenPara(paket)),
+                                 keysKazanilir: keysKazanilir(paket),
                                  hata: hatalar[paket.id]) {
                         hatalar[paket.id] = nil
                         onayBekleyen = SKPaketIstegi(paket: paket, para: secilenPara(paket))
+                    } hediyeAc: {
+                        hatalar[paket.id] = nil
+                        onayBekleyen = SKPaketIstegi(paket: paket, para: .gold, hediye: true)
                     }
                 }
                 if servis.durum == .hazir { defter }
@@ -77,7 +93,7 @@ struct SKPaketlerKoku: View {
             Button(onayDugmesi(istek)) {
                 sandik = SKAcikSandik(istek: istek, acilis: nil)
                 Task {
-                    let sonuc = await SKPaketServisi.ortak.paketAc(istek.paket, para: istek.para)
+                    let sonuc = await SKPaketServisi.ortak.paketAc(istek.paket, para: istek.para, hediye: istek.hediye)
                     switch sonuc {
                     case .success(let a):
                         RDLMotion.akici(RDLMotion.reveal) { sandik?.acilis = a }
@@ -93,7 +109,7 @@ struct SKPaketlerKoku: View {
         }
         .overlay {
             if let s = sandik {
-                SKSandik(paketAdi: s.istek.paket.name,
+                SKSandik(paketAdi: sandikAdi(s),
                          acilis: s.acilis,
                          odenen: odenenMetni(s)) {
                     RDLMotion.akici(RDLMotion.state) { sandik = nil }
@@ -276,12 +292,19 @@ struct SKPaketlerKoku: View {
 
     private func onayDugmesi(_ i: SKPaketIstegi) -> String {
         let ac = AppLocale.t("sk.paket.onay.ac", value: "Open")
-        guard let f = i.paket.price.deger(i.para) else { return ac }
+        guard !i.hediye, let f = i.paket.price.deger(i.para) else { return ac }
         return "\(ac) · \(i.para.metin(f))"
     }
 
     private func onayMesaji(_ i: SKPaketIstegi) -> String {
         var satirlar: [String] = [i.paket.name]
+        if i.hediye {
+            // Ücretsiz: fiyat ve bakiye satırı yok; ⓘ `packs.gift` cümlesi.
+            satirlar.append(SKPaketMetin.t("paket.hediye.onay"))
+            satirlar.append(AppLocale.t("sk.paket.onay.geriAlim",
+                                        value: "You can sell the item back for 85% right after opening."))
+            return satirlar.joined(separator: "\n")
+        }
         if let f = i.paket.price.deger(i.para) {
             var fiyat = AppLocale.t("sk.paket.onay.fiyat", value: "Price") + ": " + i.para.metin(f)
             if let u = i.paket.chainFee?.deger(i.para) {
@@ -298,34 +321,58 @@ struct SKPaketlerKoku: View {
     // MARK: - Bakiye
 
     /// Gold: oyuncunun envanterindeki yığın (`goldItem`, üst çubukla aynı
-    /// kaynak) ya da son sunucu cevabı. H2O: yalnız sunucunun söylediği;
-    /// bilinmiyorsa "—" (uydurma sayı yok).
-    private func bakiye(_ p: SKPaketParasi) -> String {
+    /// kaynak) ya da son sunucu cevabı. H2O ve KEYS: yalnız sunucunun
+    /// söylediği (`/sk/wallet` ya da açılış cevabı); bilinmiyorsa `nil`
+    /// (uydurma sayı yok).
+    private func bakiyeSayisi(_ p: SKPaketParasi) -> Int? {
         switch p {
-        case .gold:
-            if let g = userVM.goldItem { return p.metin(g.availableQuantity) }
-            return servis.bakiye?.deger(.gold).map { p.metin($0) } ?? "—"
-        case .h2o:
-            return servis.bakiye?.deger(.h2o).map { p.metin($0) } ?? "—"
+        case .gold: return userVM.goldBakiyesi ?? servis.bakiye?.deger(.gold)
+        case .h2o, .keys: return servis.bakiye?.deger(p)
         }
     }
 
+    private func bakiye(_ p: SKPaketParasi) -> String {
+        bakiyeSayisi(p).map { p.metin($0) } ?? "—"
+    }
+
+    /// KEYS bakiyesi yalnız katalog KEYS sütununu verdiğinde başlıkta (KARAR 55 e).
     private var bakiyeMetni: String {
-        AppLocale.t("sk.paket.bakiye", value: "Balance") + ": " + bakiye(.gold)
-            + (servis.bakiye?.deger(.h2o) != nil ? " · " + bakiye(.h2o) : "")
+        var s = AppLocale.t("sk.paket.bakiye", value: "Balance") + ": " + bakiye(.gold)
+        if servis.bakiye?.deger(.h2o) != nil { s += " · " + bakiye(.h2o) }
+        if servis.paketler.contains(where: { $0.paralar.contains(.keys) }), servis.bakiye?.deger(.keys) != nil {
+            s += " · " + bakiye(.keys)
+        }
+        return s
+    }
+
+    /// KEYS kaynak satırının hâli: `/sk/wallet keysEarnable`; cüzdan okunamadıysa
+    /// kataloğun kendisi (sunucu `keys` fiyatını yalnız AYNI yüklem doğruyken verir).
+    private func keysKazanilir(_ p: SKPaketDTO) -> Bool {
+        servis.keysEarnable ?? p.paralar.contains(.keys)
     }
 
     // MARK: - Yardımcılar
 
+    /// Seçilen para katalogda artık yoksa (ör. KEYS sütunu 409 PACK_CURRENCY_CLOSED
+    /// sonrası kalktı) ilk sunulan paraya düşer.
     private func secilenPara(_ p: SKPaketDTO) -> SKPaketParasi {
-        paralar[p.id] ?? p.paralar.first ?? .gold
+        if let s = paralar[p.id], p.paralar.contains(s) { return s }
+        return p.paralar.first ?? .gold
     }
 
     private func paraBaglami(_ p: SKPaketDTO) -> Binding<SKPaketParasi> {
         Binding(get: { secilenPara(p) }, set: { paralar[p.id] = $0; hatalar[p.id] = nil })
     }
 
+    /// Prototip `Crate` başlığı: `COSMETIC PACK · GIFT` (`Packs.tsx:154`).
+    private func sandikAdi(_ s: SKAcikSandik) -> String {
+        let hediye = s.acilis?.hediye ?? s.istek.hediye
+        return hediye ? s.istek.paket.name + " · " + SKPaketMetin.t("paket.hediye.etiket") : s.istek.paket.name
+    }
+
+    /// Hediyede ödenen yok (fiyat 0) — makbuz satırı çizilmez.
     private func odenenMetni(_ s: SKAcikSandik) -> String? {
+        if s.acilis?.hediye ?? s.istek.hediye { return nil }
         let para = s.acilis?.para ?? s.istek.para
         guard let f = s.acilis?.price ?? s.istek.paket.price.deger(para) else { return nil }
         return para.metin(f)

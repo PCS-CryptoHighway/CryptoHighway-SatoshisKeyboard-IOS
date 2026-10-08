@@ -73,6 +73,14 @@ struct SKKokKatmani: ViewModifier {
             // Classic'in `.traumaShake()` + en sondaki Omegatsu sonucu:
             // dünya sarsılırken tören SABİT kalır (MainTabView sonu, aynı sıra).
             .traumaShake()
+            // SK'ye ÖZGÜ üç tören YUVASI (I4-K2) — bugün BOŞ (`EmptyView`).
+            // Sarsıntının dışında (tören sabit), Omegatsu sonucunun altında.
+            // Dolduran dilim: kesim → M3-Boards · trial → I3-d · piyasa şovu
+            // → Manip/Launch. Classic'te karşılıkları yok (`sk_kok_katmani_guard`
+            // Classic → SK yönünü ölçer; SK'nin fazlası serbest).
+            .overlay(alignment: .center) { SKKesimToreni() }
+            .overlay(alignment: .center) { SKDenemeToreni() }
+            .overlay(alignment: .center) { SKPiyasaShowYuvasi() }
             .overlay(alignment: .center) { LFAOmegatsuResultHost() }
     }
 }
@@ -433,6 +441,10 @@ enum SKKokYanEtkileri {
             AnalyticsManager.shared.track("app_open")
         }
         PulseLedger.shared.activate()
+        // Ray ve çekmecedeki sunucu kapıları (I4-K2): 1.3 bu kaynakları
+        // çekmece açılışında tazeliyordu; SK'de ray kökte görünür, kök
+        // belirişinde bir kez (her biri kendi frenini taşır).
+        SKKapiDurumu.ortak.tazele()
     }
 
     static func pushIzniniBaglamlaIste() {

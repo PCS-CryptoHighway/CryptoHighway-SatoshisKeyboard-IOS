@@ -7,6 +7,9 @@
 //  Sözleşme: Server `sk-cuzdan/cuzdan.service.ts` (`sk` @ 2eb6c354).
 //
 //    GET  /sk/wallet          → durum (bağlı mı · sağlayıcı · erteleme · hesap)
+//                               + `balances` (`keyUnits` dahil) + `keysEarnable`
+//                               (KARAR 55; yalnız decode — bu sheet bakiye çizmez,
+//                               KEYS bakiyesini PACKS ekranı okur)
 //    POST /sk/wallet/link     → {provider: APPLE|GOOGLE} — Firebase
 //                               `link(with:)` SONRASI; token yeni kimliği taşımalı
 //    POST /sk/wallet/defer    → "Not now" sayısı (kararı istemci verir, §0.3)
@@ -63,6 +66,21 @@ struct SKCuzdanDurumuDTO: Decodable, Equatable {
     let account: SKCuzdanHesapDTO
     /// Yalnız `POST /sk/wallet/link` cevabında (201 = ilk yazım).
     let created: Bool?
+    /// §4.5 bakiyeleri (Server `cuzdan.service.ts:172`, üç uçta da). Opsiyonel:
+    /// gelmezse durum yine okunur, bakiye uydurulmaz.
+    let balances: SKCuzdanBakiyeleriDTO?
+    /// DERSLER KARAR 55 (c, f) — KEYS bugün kazanılabilir mi (`cuzdan.service.ts:179`,
+    /// paket kataloğunun `keys` sütunuyla AYNI yüklem). Add-only → opsiyonel.
+    let keysEarnable: Bool?
+}
+
+/// `{usdCents, gold, h2oCenti, keyUnits}` — 100 P1X = 1 $ ⇒ `usdCents`;
+/// H2O centi; KEYS keyUnits (1 KEYS = 1e8). Her alan opsiyonel (tolerans).
+struct SKCuzdanBakiyeleriDTO: Decodable, Equatable {
+    let usdCents: Int?
+    let gold: Int?
+    let h2oCenti: Int?
+    let keyUnits: Int?
 }
 
 private struct SKCuzdanBaglaGovdesi: Encodable {

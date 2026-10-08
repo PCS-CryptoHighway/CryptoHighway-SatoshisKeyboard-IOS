@@ -63,6 +63,8 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 KAYNAK = IOS_KOK / "CryptoHighway"
@@ -77,7 +79,7 @@ STRINGS = {
 }
 
 # Sunucu grant tablosu — ÜÇÜNCÜ kaynak (çapraz depo, opsiyonel).
-SUNUCU_GRANT = IOS_KOK.parent / "CryptoH1/CryptoHighwayServer/src/features/subscription/grant/tier-grant.config.ts"
+SUNUCU_GRANT = ortak_kok("kardes") / "src/features/subscription/grant/tier-grant.config.ts"
 
 TOREN_DOSYALARI = [PACK_REVEAL, ASCENSION, SUCCESS_BADGE]
 

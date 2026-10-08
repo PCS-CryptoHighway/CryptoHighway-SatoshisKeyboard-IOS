@@ -34,10 +34,10 @@
 
 /* ── ② HEDEFE KALAN — mesafe hedefin dilinde ─────────────────────────── */
 "hunt.distance.header" = "HEDEFE KALAN";
-"hunt.distance.p1x" = "%@ P1X";
+"hunt.distance.p1x" = "%@";
 "hunt.distance.places" = "eşya sıralarına %d basamak";
 "hunt.distance.inRange" = "MENZİLDE";
-"hunt.distance.inRange.caravan" = "P1X'in en ucuz ilanı karşılıyor.";
+"hunt.distance.inRange.caravan" = "Sanal $ bakiyen en ucuz ilanı karşılıyor.";
 "hunt.distance.inRange.board" = "Eşya sıralarının içindesin. Günlük tahta 00:00 UTC'de kapanır.";
 
 /* ── ③ PUSULA — elde edilemeyen şey yön olur ─────────────────────────── */
@@ -69,7 +69,7 @@
 /* ── ⑦ SLOTLAR — tek hedef; ikinci seriyle, üçüncü tahtayla ─────────── */
 "hunt.slot.base" = "HEDEF";
 "hunt.slot.streak" = "SERİ HEDEFİ";
-"hunt.slot.streak.opens" = "%d günlük seride açılır.";
+"hunt.slot.streak.opens" = "%d günlük Streak'te açılır.";
 "hunt.slot.board" = "TAHTA HEDEFİ";
 "hunt.slot.board.opens" = "Aylık tahtayı ilk %d içinde bitirince açılır.";
 "hunt.slot.open" = "AÇIK";
@@ -83,5 +83,5 @@
 
 /* ── ⑨ BİLDİRİM — hunt_in_range (satış cümlesi YASAK, geri sayım YASAK) ── */
 "hunt.notify.inRange.title" = "MENZİLDE";
-"hunt.notify.inRange.caravan" = "%@ menzile girdi — P1X'in en ucuz ilanı karşılıyor.";
+"hunt.notify.inRange.caravan" = "%@ menzile girdi — Sanal $ bakiyen en ucuz ilanı karşılıyor.";
 "hunt.notify.inRange.board" = "%@ menzile girdi — günlük tahtanın eşya sıralarındasın.";

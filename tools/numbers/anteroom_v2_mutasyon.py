@@ -54,7 +54,11 @@ DELTA = KOK / "ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json"
 KARNE = KOK / "karne/anteroom"
 RAPOR = KARNE / f"mutasyon-v2-{date.today().isoformat()}.txt"
 
-HEDEFLER = [NOBET, ICERIK, EN, TR, GATE]
+# 2026-10-01 · iOS-KOPRU-18: nöbet sunucu kökünü `tools/ortak/sunucu_kok.py`den
+# alır (köprü `--yol` kipiyle); havuzda yoksa nöbet ImportError'la düşer, taban
+# "kırmızı" görünür — kopyalanır, mutasyona girmez.
+SUNUCU_KAPISI = [Path("tools/ortak/sunucu_kok.py"), Path("tools/ortak/sunucu_koprusu.sh")]
+HEDEFLER = [NOBET, ICERIK, EN, TR, GATE, *SUNUCU_KAPISI]
 
 V1_BOLUM_SATIRI = 'KALEM_BOLUMLERI = ["mantralar", "okumalar", "gunun_operasyonu", "kesikler", "durus_slotlari"]'
 V2_BOLUM_SATIRI = 'KALEM_BOLUMLERI = ["mantralar", "okumalar", "gunun_operasyonu", "kesikler", "durus_slotlari", "kisa_liste_suzgeci"]'

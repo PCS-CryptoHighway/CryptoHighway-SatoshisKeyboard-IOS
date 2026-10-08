@@ -662,14 +662,11 @@ struct QuantumForgeView: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
 
-                // 2026-07-19 görsel denetim — "$" simgesi P1X için yanlış dil:
-                // görsel tutarsızlık + gerçek-para çağrışımı (compliance-hassas
-                // yüzey). App genelindeki mono "P1X" etiket diline çekildi.
+                // 2026-07-19'da "$" yerine mono "P1X" etiketi gelmişti; dalga-8
+                // (h.34 + C8): P1X adı oyuncuya görünmez — maliyet sanal $
+                // (÷100) olarak, "$" önekiyle tek metinde.
                 HStack(spacing: 6) {
-                    Text("P1X")
-                        .foregroundStyle(Color.brandCyan)
-                        .rdlYazi(.bolum)
-                    Text(preview.formattedP1xCost.replacingOccurrences(of: P1XSymbol.symbol, with: ""))
+                    Text(preview.formattedP1xCost)
                         .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlMetin)
                 }
@@ -783,7 +780,7 @@ struct QuantumForgeView: View {
                 // maddesidir — ve burası aynı zamanda simulated-gambling
                 // ifşasının taşındığı yüzey.
                 if vm.effectiveChance < 100 {
-                    Text(String(format: AppLocale.t("forge.chance.miss.cost", value: "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level."), vm.effectiveChance))
+                    Text(String(format: AppLocale.t("forge.chance.miss.cost", value: "Fire at %.0f%% and it can miss. The Virtual $ and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level."), vm.effectiveChance))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(Color.brandAmber.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)

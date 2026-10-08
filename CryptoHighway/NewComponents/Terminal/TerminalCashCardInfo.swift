@@ -46,15 +46,26 @@ struct TerminalCashCardInfo: View {
         pair?.baseItemName ?? "-"
     }
 
-    private var quoteAsset: String {
-        // PARA İŞARETİ (P1XSymbol.swift) — "1 X = Y USD · sim" satırı yanlış
-        // BİRİM söylüyordu; kotasyon P1X cinsindendir. Mandal ham `== "USD"`
-        // idi ve bugün kaza eseri doğru sonuç veriyordu; geçide bağlandı.
-        guard let pair else { return P1XSymbol.code }
+    /// "1 X = Y" satırının kota tarafı (dalga-8, h.34): yumuşak para
+    /// SANAL $ (÷100, "$12.34"); ITEM kotası adet + adı. Eski hâl P1X sayısını
+    /// "P1X" etiketiyle basıyordu (ondan önce "USD").
+    private func kotaTutari(_ ham: String) -> String {
+        guard let pair else { return P1XSymbol.dolar(ham, dil: AppLocale.paraDili) }
         if P1XSymbol.isSoftCurrency(pair.quoteAsset) {
-            return P1XSymbol.code
+            return P1XSymbol.dolar(ham, dil: AppLocale.paraDili)
         }
-        return pair.quoteItemName ?? pair.quoteAsset
+        return "\(formattedPrice(ham)) \(pair.quoteItemName ?? pair.quoteAsset)"
+    }
+
+    /// Oran satırı (dil-rol K9): sunucunun son fiyatı > 0 ise "1 X = Y";
+    /// fiyat yoksa ya da 0 ise UYDURULMAZ — "henüz fiyat yok" (eski hâl
+    /// "= 0 Gold" basıyordu). Sondaki "· sim" eki KARAR 24 gereği kalktı
+    /// (prototip sözcüğü üründe kalmaz; sanallık `sim.badge` künyesinde).
+    private var oranMetni: String {
+        guard let v = Double(lastPriceText), v.isFinite, v > 0 else {
+            return AppLocale.t("terminal.price.none")
+        }
+        return "1 \(baseName) = \(kotaTutari(lastPriceText))"
     }
 
     // MARK: - View Pieces
@@ -160,9 +171,7 @@ struct TerminalCashCardInfo: View {
                             .font(.inter(12, weight: .regular))
                             .foregroundStyle(.white.opacity(0.3))
                     } else {
-                        Text(
-                            "1 \(baseName) = \(formattedPrice(lastPriceText)) \(quoteAsset) · sim"
-                        )
+                        Text(oranMetni)
                         .font(.inter(12, weight: .regular))
                         .foregroundStyle(
                             Color.rdlSoluk
@@ -262,7 +271,7 @@ struct TerminalCashCardInfo: View {
         baseItemName: "BTC",
         baseItemImageUrl: "",
         baseItemCode: nil,
-        quoteAsset: "P1X",
+        quoteAsset: "P1X",  // sunucu kodu (önizleme verisi)
         quoteItemId: nil,
         quoteItemName: nil,
         quoteItemImageUrl: nil,

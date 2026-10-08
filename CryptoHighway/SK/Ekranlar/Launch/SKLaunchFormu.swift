@@ -29,7 +29,7 @@ struct SKLaunchFormu: View {
                 SKYuzeyEtiketi(metin: "DEV BUY", dilAnahtari: "sk.m3.piyasa.form.devBuy", bilgi: "launch.rug")
                 HStack(spacing: normalizeWidth(6)) {
                     ForEach(SKLaunchModeli.devBuylar, id: \.self) { d in
-                        SKSecimCipi(metin: d == 0 ? SKPiyasaMetin.t("sk.m3.piyasa.form.yok", "NONE") : SKStrikeBicim.dolar(Double(d)),
+                        SKSecimCipi(metin: d == 0 ? SKPiyasaMetin.t("sk.m3.piyasa.form.yok", "NONE") : SKStrikeBicim.dolar(Double(d), dil: AppLocale.paraDili),
                                     secili: model.devBuy == d) { model.devBuy = d }
                     }
                 }
@@ -51,7 +51,7 @@ struct SKLaunchFormu: View {
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     SKBilgiDugmesi(kimlik: "launch.curve").frame(height: RDLOlcu.bilgiCapi)
                 }
-                SKPiyasaHataSatiri(metin: model.hata)
+                SKPiyasaHataSatiri(metin: model.hataMetni(.lansman))
                 SKPiyasaBirincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.form.baslat", "LAUNCH") + (model.ticker.isEmpty ? "" : " " + SKPiyasaBicim.ticker(model.ticker)),
                                     acik: model.formGecerli,
                                     sebep: SKPiyasaMetin.t("sk.m3.piyasa.form.eksik", "NAME 2–24 · TICKER 2–8 FIRST"),

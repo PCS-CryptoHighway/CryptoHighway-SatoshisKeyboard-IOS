@@ -12,7 +12,7 @@ struct TradeItem: View {
     var itemCode: String? = nil
     var tradeText: String
     var quantity: Int
-    var price: String = "5000 USD"
+    var price: String = "—"
     var closeTrade: () -> Void = {}
     var body: some View {
         HStack(alignment: .center) {
@@ -82,8 +82,8 @@ struct InteractiveTradeItem: View {
     var imageName: String = "bodies_circle"
     var itemCode: String? = nil
     var tradeText: String
-    var price: String = "5000 USD"
-    var requestPrice: String = "5200 USD"
+    var price: String = "—"
+    var requestPrice: String = "—"
     var acceptAction: () -> Void = {}
     var rejectAction: () -> Void = {}
     /// GİDEN teklif satırı için tek eylem: teklifi geri çek.

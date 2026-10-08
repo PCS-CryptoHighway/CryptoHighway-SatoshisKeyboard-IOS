@@ -256,7 +256,8 @@ struct ForgeAnimationOverlay: View {
             // Eskiden `formatCompact` hem kısaltıyor hem HALF-UP yuvarlıyordu
             // (45_600 GOLD → "46K"). Oyuncunun ıska attığı anda ne ödediğini
             // TAM görmesi bu ekranın tek işi.
-            if cost.p1xAmount > 0 { p.append("\(TrueScale.exactAmount(cost.p1xAmount)) P1X") }
+            // dalga-8 (h.34): P1X bedeli sanal $ (÷100, tam).
+            if cost.p1xAmount > 0 { p.append(P1XSymbol.dolar(cost.p1xAmount, dil: AppLocale.paraDili)) }
             if cost.goldAmount > 0 { p.append("\(TrueScale.exact(cost.goldAmount)) GOLD") }
             if result.boostItemsUsed > 0 { p.append("\(result.boostItemsUsed)× BOOST SCROLL") }
             return p

@@ -21,6 +21,11 @@ import Foundation
 struct SKCekmeceSatiri: Identifiable, Hashable {
     let ad: String
     let hedef: SKCipHedefi
+    /// Dünya bölümünün satırıysa hangi dünyanın hangi pil tarafı (I4-K2):
+    /// `.kok` satırı o dünyanın KÖKÜNE gider ve bu ikisi onu söyler. Rayda
+    /// olmayan satırlarda (`skFazlasi` · `bolumler`) `nil`.
+    var dunya: SKDunya? = nil
+    var pil: String? = nil
     var id: String { ad }
     var dilAnahtari: String { "sk.cekmece." + SKDilAnahtari.slug(ad) }
 }
@@ -38,21 +43,38 @@ enum SKCekmeceIcerigi {
     /// `MORE_SK` + §0.3'ün *"Raydan çıkanlar çekmecede: LFK (bütün sayfa),
     /// TOKEN LAUNCH, PVP ROYALE, …"* cümlesi). M3'ün üçü (TOKEN LAUNCH ·
     /// INVITE & GIFT · TRANSPARENCY) boş köke bağlı (I4-K); M4'ün üçü (LFK ·
-    /// PVP ROYALE · MERGE FALL) boş köke bağlı (I5-0); M2'nin dördü (BOARDS ·
-    /// STREAK & QUESTS · SK WALLET · SK INVENTORY) mevcut ekranın ikinci kapısı (M2 D2,
-    /// I3-k) — ikinci ekran doğmaz. Ötekiler henüz yok.
+    /// PVP ROYALE · MERGE FALL) boş köke bağlı (I5-0); M2'nin üçü (STREAK &
+    /// QUESTS · SK WALLET · SK INVENTORY) mevcut ekranın ikinci kapısı (M2 D2,
+    /// I3-k) — ikinci ekran doğmaz. BOARDS (I4-K2, M0 `CHIP2 'BOARDS':'boards'`)
+    /// SK'nin kesim board'ları: dürüst iskelet `SKBoardsKoku`, içi M3-Boards;
+    /// CH liderlik tablosu Pro › LEADERBOARDS çipinde aynen.
     static let skFazlasi: [SKCekmeceSatiri] = [
         .init(ad: "LFK",             hedef: .yol(.lfk)),
         .init(ad: "TOKEN LAUNCH",    hedef: .yol(.tokenLaunch)),
         .init(ad: "PVP ROYALE",      hedef: .yol(.arenaRoyale)),
         .init(ad: "MERGE FALL",      hedef: .yol(.mergeFall)),
-        .init(ad: "BOARDS",          hedef: .yol(.leaderboards)),
+        .init(ad: "BOARDS",          hedef: .yol(.skBoards)),
         .init(ad: "STREAK & QUESTS", hedef: .yol(.streakHub)),
         .init(ad: "INVITE & GIFT",   hedef: .yol(.inviteGift)),
         .init(ad: "TRANSPARENCY",    hedef: .yol(.transparency)),
         .init(ad: "SK WALLET",       hedef: .yol(.wallet)),
         .init(ad: "SK INVENTORY",    hedef: .yol(.inventory)),
     ]
+
+    /// MORE · SK satırlarının sahip dünyası: M0 taslağı `MORE_SK`yi sol
+    /// (Terminal) bölümün altında, FUN · RANKED raylarıyla birlikte çizer
+    /// (`ch-sk-m0.html` › `rows('left',MORE_SK)`).
+    static let skFazlasiDunyasi: SKDunya = .terminal
+
+    /// Çekmece satırının SAHİBİ dünya — TEK EŞLEME (dil-rol K8): dünya
+    /// bölümünün satırı kendi dünyası + pil tarafı; MORE · SK satırı
+    /// `skFazlasiDunyasi`. CH bölümleri (`bolumler`) sahipsizdir: itilen ekran
+    /// bulunduğun yığında kalır (orkestra KARARI 09-28). Nöbet: `dil_rol_guard` G2.
+    static func sahip(_ satir: SKCekmeceSatiri) -> (dunya: SKDunya, pil: String?)? {
+        if let d = satir.dunya { return (d, satir.pil) }
+        if skFazlasi.contains(where: { $0.ad == satir.ad }) { return (skFazlasiDunyasi, nil) }
+        return nil
+    }
 
     /// Bugün var olan ve HİÇBİR RAYDA olmayan CH yüzeyleri. Sıra bir
     /// hiyerarşidir: önce oyuncunun kendisi, sonra sosyal, sonra defterler,
@@ -105,6 +127,34 @@ enum SKCekmeceIcerigi {
             .init(ad: "ONBOARDING",    hedef: .yol(.onboarding)),
         ]),
     ]
+
+    // ── PULSE (I4-K2 · 1.3 `SideMenuView:156…349` karşılığı) ─────────────
+    //
+    // 1.3 çekmecesinin "toplanacak şey" rozetleri SK satırlarına. Kural
+    // `PulseLedger`in kendisi: nokta, basınca aradığını BULACAĞIN satırda
+    // yanar (yanlış kapıyı gösteren nokta kusurdur — `reforgeTrial` dersi).
+    // Kategori rozeti yalnız Activity'de (1.3: tek satır, `.activityHub`).
+    // Sayılar `PulseLedger`den / DM kutusundan GELİR; burada sayı yok.
+    enum Nabiz: Hashable {
+        case anahtar(PulseKey)
+        case kategori(PulseCategory)
+        case dmOkunmamis
+    }
+
+    static func nabiz(_ satir: SKCekmeceSatiri) -> Nabiz? {
+        switch satir.hedef {
+        case .yol(.activity):       return .kategori(.activityHub)
+        case .yol(.dailyChallenge): return .anahtar(.dailyChallenge)
+        case .yol(.highwayPass):    return .anahtar(.seasonTiers)
+        case .yol(.liveEvents):     return .anahtar(.liveEventJoin)
+        case .yol(.notifications):  return .anahtar(.unreadNotices)
+        case .yol(.myOrders):       return .anahtar(.openOrders)
+        case .yol(.dmInbox):        return .dmOkunmamis
+        // 1.3 "Pro" satırı: deneme hakkı (tadım kartı Pro kökünde).
+        case .kok where satir.dunya == .pro: return .anahtar(.reforgeTrial)
+        default:                    return nil
+        }
+    }
 
     /// Çekmecede ADI GEÇEN her hedef — nöbetin saydığı küme.
     static var kapsananYollar: Set<SKYol> {

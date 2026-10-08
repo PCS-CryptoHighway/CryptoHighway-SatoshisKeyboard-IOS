@@ -74,7 +74,7 @@ struct MineRiftFirstPage: View {
             })
             .padding(.top, normalizeHeight(48))
             
-            StrokeText(text: "24 USD / 24 h.")
+            StrokeText(text: AppLocale.t("rift.rate.daily"))
                 .padding(.top, normalizeHeight(48))
             
             Spacer()

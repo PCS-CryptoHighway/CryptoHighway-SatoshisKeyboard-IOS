@@ -74,6 +74,8 @@ import plistlib
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 PLIST = IOS_KOK / "CryptoHighway" / "Info.plist"
@@ -94,8 +96,8 @@ GIRIS_NOKTALARI = (
 # gitmiyordu. Artık iki dosya da okunur, worktree ÖNCE, ve sunucu VARKEN
 # sıfır deepLink bir NOT değil VAKUM KIRMIZISIdır.
 _SUNUCU_KOKLER = (
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer" / ".claude" / "worktrees" / "kusak-0",
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
+    ortak_kok("kardes") / ".claude" / "worktrees" / "kusak-0",
+    ortak_kok("kardes"),
 )
 SUNUCU_SEED_DOSYALARI = ("notification-template.seed.ts", "notification-templates.data.ts")
 

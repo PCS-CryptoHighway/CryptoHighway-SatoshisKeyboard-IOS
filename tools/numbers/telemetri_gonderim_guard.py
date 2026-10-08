@@ -42,6 +42,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 SERVIS = KOK / "CryptoHighway/Service"
@@ -54,14 +56,22 @@ PROBE = Path(__file__).resolve().parent / "telemetri_gonderim_probe.swift"
 # `--yol` kuralı), yol değil: `Server-trbilgi` gibi göreli ad koşucunun çalışma
 # dizinine göre açılıyor ve nöbet "okunamadı" diyordu (2026-09-28, E-0 ölçtü).
 # Kök köprüden okunur; köprü düşerse eski sabit.
+# 🔴 (2026-10-01 · iOS-KOPRU-18) Değişken VERİLMİŞKEN köprü düşerse de eski
+#   sabite (ana Server) dönüyordu: yanlış yazılmış bir ad sessizce "ana sunucu
+#   yeter"e dönüşüyordu. Değişken varsa kök artık tek kapıdan gelir
+#   (`tools/ortak/sunucu_kok.py`: `CHW_SERVER` de dinlenir, çözülmezse 2).
+#   Değişkensiz yol AYNEN kaldı (köprünün `--yol`u → <kök>/Server).
 def _sunucu() -> Path:
+    if os.environ.get("SK_SUNUCU_WORKTREE") or os.environ.get("CHW_SERVER"):
+        return ortak_kok("ev")
     import subprocess
     kopru = Path(__file__).resolve().parents[1] / "ortak" / "sunucu_koprusu.sh"
     if kopru.is_file():
         r = subprocess.run(["bash", str(kopru), "--yol"], capture_output=True, text=True)
         if r.returncode == 0 and r.stdout.strip():
+            print(f"ⓘ kök {Path(os.path.realpath(r.stdout.strip())).name} · köprü --yol (varsayılan)", file=sys.stderr, flush=True)
             return Path(r.stdout.strip())
-    return Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
+    return ortak_kok("ev")
 
 
 SUNUCU = _sunucu()

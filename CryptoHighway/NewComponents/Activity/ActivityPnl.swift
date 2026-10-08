@@ -124,17 +124,17 @@ struct ActivityPnl: View, Equatable {
             // var" der → tam değer + `minimumScaleFactor`. Aynı desen bu
             // oturumda `HeaderCoin`/`WalletCoin`e uygulandı.
             //
-            // İşaret ± önekinin ARDINA girer ("-X⃒1,250.50"), tıpkı "-$" gibi.
-            Text(P1XSymbol.markSigned(TrueScale.exactMoney(value)))
+            // dalga-8 (h.34 + KARAR 52): değer P1X'tir → sanal $ (÷100, dil
+            // zorunlu): "-$12.50" / "-$12,50". X⃒ işareti oyuncuya görünmez.
+            Text(P1XSymbol.dolar(value, dil: AppLocale.paraDili))
                 .foregroundStyle(color)
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                // VoiceOver ile EKRAN artık aynı sayıyı söylüyor; bu satır
-                // birimi ("P1X") taşıdığı için korunur, farkı kapatmak için
-                // değil. Birim: değer P1X'tir, USD DEĞİL.
-                .accessibilityValue(P1XSymbol.plain(TrueScale.exactMoney(value)))
+                // VoiceOver ile EKRAN aynı sayıyı söyler (sanal $; P1X adı
+                // görünmez/duyulmaz, h.34).
+                .accessibilityValue(P1XSymbol.dolar(value, dil: AppLocale.paraDili))
                 .contentTransition(
                     .numericText(countsDown: value < 0)
                 )

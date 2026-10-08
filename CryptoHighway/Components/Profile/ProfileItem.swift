@@ -153,7 +153,8 @@ struct ProfileItem: View {
                     .font(.inter(normalize(16), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
-                Text("\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X")
+                // dalga-8 (h.34): P1X bakiye → sanal $ (÷100), ad görünmez.
+                Text(P1XSymbol.dolar(userVM.wallet?.p1xBalance ?? "0", dil: AppLocale.paraDili))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
@@ -165,9 +166,7 @@ struct ProfileItem: View {
                     .font(.inter(normalize(16), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
-                Text(
-                    "\(TrueScale.exact(userVM.goldItem?.availableQuantity ?? 0))"
-                )
+                Text(verbatim: userVM.goldMetni)
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
@@ -237,6 +236,8 @@ struct ProfileItem: View {
                             tradeText:
                                 "\(item.name)",
                             quantity: item.quantity,
+                            // dil-rol 10-07: fiyat sabit "5000 USD" idi (uydurma sayı + ham kod).
+                            price: P1XSymbol.tutar(item.price, birim: item.currency, dil: AppLocale.paraDili),
                             closeTrade: {
                                 router.pushTrade()
                             }

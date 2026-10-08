@@ -24,16 +24,18 @@ struct TerminalCashCard: View {
     /// ayrı Button olduğundan önceliğini korur.
     var onSelectPair: (() -> Void)? = nil
 
-    private var quoteUnit: String {
-        // PARA İŞARETİ (P1XSymbol.swift) — yumuşak para kodu ekranda P1X.
-        // Ham `== "USD"` mandalı buradaydı; bugün kaza eseri doğru sonuç
-        // veriyordu (else dalı zaten 'P1X' basıyor), ama mandal ölüydü.
-        guard let pair = pair else { return P1XSymbol.code }
-        if P1XSymbol.isSoftCurrency(pair.quoteAsset) {
-            return P1XSymbol.code
-        } else {
-            return pair.quoteItemName ?? pair.quoteAsset
-        }
+    /// Kotanın yumuşak para olup olmadığı (P1X → sanal $, h.34). Ham
+    /// `== "USD"` mandalı buradaydı; tek geçit `P1XSymbol.isSoftCurrency`.
+    private var kotaDolar: Bool {
+        guard let pair = pair else { return true }
+        return P1XSymbol.isSoftCurrency(pair.quoteAsset)
+    }
+
+    /// Kota tarafındaki tutar: yumuşak parada sanal $ (÷100, `$1,234.56`),
+    /// ITEM kotasında adet + adı. Sayı ile birim tek yerden yazılır.
+    private func kotaTutari(_ ham: String?) -> String {
+        if kotaDolar { return P1XSymbol.dolar(ham, dil: AppLocale.paraDili) }
+        return "\(formattedPrice(ham)) \(pair?.quoteItemName ?? pair?.quoteAsset ?? "")"
     }
 
     var body: some View {
@@ -57,8 +59,8 @@ struct TerminalCashCard: View {
                     Text(
                         isBuyMode
                             ? (pair?.baseItemName ?? AppLocale.t("terminal.selectPair"))
-                            // PARA İŞARETİ — ham "USD" kodu başlığa sızıyordu.
-                            : P1XSymbol.displayCode(
+                            // Kısa etiket (R2): yumuşak para "$", ITEM adı aynen.
+                            : P1XSymbol.kisaAd(
                                 pair?.quoteItemName ?? pair?.quoteAsset
                                     ?? AppLocale.t("terminal.selectPair"))
                     )
@@ -78,7 +80,7 @@ struct TerminalCashCard: View {
                         let assetToShow =
                             isBuyMode
                             ? pair.baseItemName
-                            : (pair.quoteItemName ?? pair.quoteAsset)
+                            : P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili)
 
                         // 🔴 İKİZ (2026-09-09) — TerminalMerchantsCard'daki
                         // aynı cüzdan satırının SATIŞ modundaki hâli. Ham
@@ -87,19 +89,20 @@ struct TerminalCashCard: View {
                         // ikisi de aynı geçitten geçer.
                         if P1XSymbol.isSoftCurrency(assetToShow) {
                             // Cüzdan satırı birimsizdi — yanındaki dal ITEM
-                            // ADEDİ basıyor; hangi kap olduğu ancak işaretle
-                            // ayrılır (P1XSymbol.swift).
-                            let bal = formattedPrice(
-                                userVM.wallet?.usdBalance ?? "-")
-                            Text(P1XSymbol.mark(bal))
+                            // ADEDİ basıyor; kap sanal $ ile ayrılır (P1X
+                            // bakiyesi ÷100, h.34).
+                            Text(P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili))
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)
-                                .p1xVoice(P1XSymbol.mark(bal))
                         } else {
                             // Tek sayı lehçesi — `Text("\(Int)")` cihaz
                             // locale'inde gruplar (tr_TR "1.575.962"), kur
                             // satırı en_US konuşur; formattedQuantity hizalar.
-                            Text(formattedQuantity(userItem?.availableQuantity ?? 0))
+                            // Gold bakiyesi TEK kaynaktan (K3): `userItems`
+                            // ilk sayfası GOLD'u taşımayabilir — "0" uydurulmaz.
+                            let goldMu = (isBuyMode ? pair.baseItemCode : pair.quoteItemCode) == "GOLD"
+                            Text(goldMu ? userVM.goldMetni
+                                        : formattedQuantity(userItem?.availableQuantity ?? 0))
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)
                         }
@@ -129,8 +132,8 @@ struct TerminalCashCard: View {
                     let text = hasEstimate
                         // Boşluk eksikti — "12,340.00P1X" birimi rakama
                         // yapıştırıyordu; placeholder dalı zaten boşlukluydu.
-                        ? "\(formattedPrice(estimatedText)) \(quoteUnit)"
-                        : "0000.00 \(quoteUnit)"
+                        ? kotaTutari(estimatedText)
+                        : kotaTutari("000000")
                     let showSkeleton = isLoading || awaitingQuote
 
                     Text(text)

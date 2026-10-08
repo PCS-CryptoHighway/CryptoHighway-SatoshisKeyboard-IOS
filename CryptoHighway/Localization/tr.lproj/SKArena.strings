@@ -63,7 +63,7 @@
 "arena.result.void" = "60 s canlı fiyat yok · bankrol ve batarya iki tarafa iade edildi";
 "arena.rematch" = "RÖVANŞ · %@ · %d DK";
 "arena.rules.title" = "KURALLAR";
-"arena.rules.1" = "İki tarafa aynı piyasa, aynı 1.000 $ bakiye.";
+"arena.rules.1" = "İki tarafa aynı piyasa, aynı $1.000 bakiye.";
 "arena.rules.2" = "Her taraf kendi klavyesinin kaldıracıyla.";
 "arena.rules.3" = "Bitişte yüksek % PnL kazanır; 0,01 içi berabere.";
 "arena.rules.4" = "Kazanç 10 gold, beraberlik 5, kayıp 0 · ELO da.";
@@ -136,7 +136,7 @@
 "arena.error.offline" = "Canlı fiyat yok · hiçbir şey başlamadı";
 "arena.error.busy" = "Süren bir maçın var";
 "arena.error.battery" = "Batarya için yeterli gold yok";
-"arena.error.funds" = "Maç için 1.000 $ bakiye gerekir";
+"arena.error.funds" = "Maç için $1.000 bakiye gerekir";
 "arena.error.full" = "Bütün koltuklar dolu";
 "arena.error.started" = "Royale başladı";
 "arena.error.seated" = "Zaten koltuğun var";
@@ -147,6 +147,11 @@
 "arena.error.open" = "Bu maçta zaten açık pozisyon var";
 "arena.error.changed" = "Gözcü bu pozisyonu önce kapattı";
 "arena.error.account" = "Oynamadan önce hesabı oluştur";
+"arena.error.duelLive" = "Bu düello hâlâ sürüyor · rövanş bitince açılır";
+"arena.error.trial" = "Deneme klavyeleri Fun'da kalır · Ranked'e giremez";
+"arena.error.keyboard" = "Kuşandığın klavye değişti · hiçbir şey açılmadı, yeniden dene";
+"arena.error.copyBlocked" = "Bu oyuncu kopyalamaya izin vermiyor";
+"arena.error.nothingToCopy" = "Bu oyuncunun kopyalanacak açık pozisyonu yok";
 "arena.error.notFound" = "Bu maç senin değil ya da artık yok";
 "arena.error.closed" = "BU SUNUCUDA AÇIK DEĞİL";
 "arena.error.network" = "Sunucu cevap vermedi · hiçbir şey değişmedi";

@@ -33,8 +33,15 @@ Bir kapsam nöbetinin en sessiz ölüm biçimi HİÇBİR KİMLİK BULAMAMAKTIR:
 tarama boşa koşar, "sarkan yok" der, yeşil yanar. Bu yüzden:
   · sökücü main()'den önce iki yönden sınanır (yorumu kod sayarsa / gerçek
     kodu yutarsa nöbet kendini düşürür),
-  · en az `ASGARI_KIMLIK` kimlik bulunmalı,
+  · HER DESEN kendi tabanı kadar kimlik bulmalı (`KIMLIK_DESENLERI`), toplam
+    en az `ASGARI_KIMLIK` — tek toplam taban yetmez: bir desen körleşince
+    öbürleri toplamı tabanın üstünde tutar ve o desenin kimlikleri Y1'den
+    sessizce düşer (2026-10-01 ölçümü: taban 5 iken `bilgiKimligi:` kör →
+    toplam 102 ≥ 5, YEŞİL; mutasyon K5),
   · katalog en az `ASGARI_SAYFA` sayfa taşımalı.
+Tabanlar bugünkü sayının ~%90'ıdır (aşağı yuvarlanır): ⓘ eksilmez (eksiltme
+yasak), desenler arası taşınma ya da ⓘ kaldırma tabanı düşürecekse taban aynı
+commit'te gerekçesiyle indirilir — tabanı aşan kayıp kör desen demektir.
 """
 from __future__ import annotations
 
@@ -50,16 +57,19 @@ KATALOG = SK / "Bilgi" / "icerik"
 MODEL = SK / "Bilgi" / "SKBilgiKatalog.swift"
 AYNA = KOK / "tools" / "sk-bilgi" / "ayna.py"
 
-ASGARI_KIMLIK = 5          # bugün beş pil ⓘ'si; azalırsa tarama kör demektir
+# 2026-10-02 ölçümü (origin/sk @ 92cf0053): 5 · 63 · 71 desen, 119 ayrı kimlik.
+ASGARI_KIMLIK = 107        # toplam ayrı kimlik; bugün 119
 ASGARI_SAYFA = 150
 YASAK_ALAN = ("urun", "urunKarari", "kararRef")
 
-# Kimliğin koda giriş biçimleri. Yeni bir biçim doğarsa BURAYA yazılır —
-# yazılmazsa nöbet onu görmez ve bu dosya o gün yalan söyler.
+# Kimliğin koda giriş biçimleri. Yeni bir biçim doğarsa BURAYA, kendi
+# tabanıyla (≥ 1) yazılır — yazılmazsa nöbet onu görmez ve bu dosya o gün
+# yalan söyler. (desen, taban) — taban o desenin bulduğu AYRI kimlik sayısı.
 KIMLIK_DESENLERI = (
-    re.compile(r'bilgiKimligi:\s*"([^"]+)"'),
-    re.compile(r'SKBilgiDugmesi\(\s*kimlik:\s*"([^"]+)"'),
-    re.compile(r'\bbilgi:\s*"([^"]+)"'),
+    # SKDunya pil satırı: tasarımca beş pil, taban tam
+    (re.compile(r'bilgiKimligi:\s*"([^"]+)"'), 5),            # bugün 5
+    (re.compile(r'SKBilgiDugmesi\(\s*kimlik:\s*"([^"]+)"'), 56),  # bugün 63
+    (re.compile(r'\bbilgi:\s*"([^"]+)"'), 63),                # bugün 71
 )
 
 sys.path.insert(0, str(KOK / "tools" / "ortak"))
@@ -120,15 +130,17 @@ def katalog_oku() -> tuple[dict[str, dict], list[str]]:
     return sayfalar, hata
 
 
-def kimlikleri_topla() -> dict[str, list[str]]:
-    """kimlik → onu yazan dosyalar."""
+def kimlikleri_topla() -> tuple[dict[str, list[str]], dict[str, set[str]]]:
+    """(kimlik → onu yazan dosyalar, desen → bulduğu ayrı kimlikler)."""
     bulunan: dict[str, list[str]] = {}
+    desen_basina: dict[str, set[str]] = {d.pattern: set() for d, _ in KIMLIK_DESENLERI}
     for p in sorted(SK.rglob("*.swift")):
         kod = yorumsuz(p.read_text(encoding="utf-8"))
-        for desen in KIMLIK_DESENLERI:
+        for desen, _ in KIMLIK_DESENLERI:
             for k in desen.findall(kod):
                 bulunan.setdefault(k, []).append(str(p.relative_to(KOK)))
-    return bulunan
+                desen_basina[desen.pattern].add(k)
+    return bulunan, desen_basina
 
 
 def main() -> int:
@@ -150,10 +162,18 @@ def main() -> int:
         return 1
 
     # ── Y1 · SARKAN ⓘ YOK ────────────────────────────────────────────────
-    kimlikler = kimlikleri_topla()
+    kimlikler, desen_basina = kimlikleri_topla()
+    kor: list[str] = []
+    for desen, taban in KIMLIK_DESENLERI:
+        n = len(desen_basina[desen.pattern])
+        if taban < 1 or n < taban:
+            kor.append(f"🔴 VAKUM — kodda `{desen.pattern}` deseni {n} ⓘ kimliği "
+                       f"buldu (< taban {taban}); desen kör")
     if len(kimlikler) < ASGARI_KIMLIK:
-        print(f"🔴 VAKUM — kodda {len(kimlikler)} ⓘ kimliği bulundu "
-              f"(< {ASGARI_KIMLIK}); tarama kör")
+        kor.append(f"🔴 VAKUM — kodda {len(kimlikler)} ⓘ kimliği bulundu "
+                   f"(< {ASGARI_KIMLIK}); tarama kör")
+    if kor:
+        print("\n".join(kor))
         return 1
     for k, yerler in sorted(kimlikler.items()):
         if k not in sayfalar:
@@ -214,8 +234,9 @@ def main() -> int:
             print(f"   · {h}")
         return 1
 
-    print(f"✅ sk_bilgi_kapsami: {len(kimlikler)} ⓘ kimliği · "
-          f"{len(sayfalar)} sayfa · sarkan yok · ayna taze")
+    desenler = " · ".join(f"{len(desen_basina[d.pattern])}≥{t}" for d, t in KIMLIK_DESENLERI)
+    print(f"✅ sk_bilgi_kapsami: {len(kimlikler)} ⓘ kimliği (≥{ASGARI_KIMLIK}; "
+          f"desen {desenler}) · {len(sayfalar)} sayfa · sarkan yok · ayna taze")
     return 0
 
 

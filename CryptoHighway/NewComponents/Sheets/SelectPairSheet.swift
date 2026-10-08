@@ -22,7 +22,8 @@ struct SelectPairSheet: View {
     // `quoteAsset.contains("USD")` ile çalışıyordu; sunucu 2026-04-11'den
     // beri `"P1X"` gönderiyor ⇒ sekme HER ZAMAN BOŞTU. Kardeşi `case 3:`
     // ("ITEM") çalışıyordu — asimetrik ikiz, kusurun en sinsi hâli.
-    private let tabs = ["Owned", "All", P1XSymbol.code, "ITEM"]
+    // dalga-8 (h.34): yumuşak para sekmesinin kısa etiketi "$" (P1X adı görünmez).
+    private let tabs = ["Owned", "All", P1XSymbol.isaret, "ITEM"]
     
     init(isBuyMode: Bool = true, onSelect: @escaping (PairData) -> Void) {
         self.isBuyMode = isBuyMode
@@ -272,7 +273,7 @@ struct ShowcaseHeroCard: View {
             HStack {
                 Spacer()
                 if let price = pair.lastPrice {
-                    Text("\(price) \(pair.quoteItemName ?? pair.quoteAsset)")
+                    Text(P1XSymbol.isSoftCurrency(pair.quoteAsset) ? P1XSymbol.dolar(price, dil: AppLocale.paraDili) : "\(price) \(pair.quoteItemName ?? pair.quoteAsset)")
                         .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark)
                 }
@@ -310,7 +311,7 @@ struct PairRowItem: View {
             .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(pair.baseItemName)/\(pair.quoteItemName ?? pair.quoteAsset)")
+                Text("\(pair.baseItemName)/\(P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili))")
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
                 Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(pair.volume24h)))

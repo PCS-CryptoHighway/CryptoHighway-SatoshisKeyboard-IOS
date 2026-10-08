@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct InsufficientBalanceSheet: View {
-    var itemPrice: String = "5200 P1X"
-    var yourBalance: String = "3800 P1X"
+    var itemPrice: String = P1XSymbol.dolar(5_200.0, dil: .en)
+    var yourBalance: String = P1XSymbol.dolar(3_800.0, dil: .en)
     @Binding var bidAskText: String
     var action: () -> Void = {}
     var addFunds: () -> Void = {}

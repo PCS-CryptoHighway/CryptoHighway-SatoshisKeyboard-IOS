@@ -348,7 +348,12 @@ struct RealizeSpec: Identifiable {
         // başka hiçbir yerde yoktur. Kutlamanın DNA'sı (merkezi konum,
         // şiddet ölçeği, süre, renk, ses) DEĞİŞMEDİ — yalnız birim doğru
         // söyleniyor. Kısaltma da kalktı: para ölçeklenmez (TrueScale yasası).
-        let hero = "\(sign)\(P1XSymbol.symbol)\(TrueScale.exactMoney(p.pnlUsd))"
+        // dalga-8 (h.34 + KARAR 52): yukarıdaki "dolar = gerçek para" yasası
+        // değişti — PnL P1X'tir ve oyuncuya SANAL $ olarak görünür (÷100,
+        // tam, kısaltmasız). Eski dizilim "X⃒-1,234" (eksi işaretin ardında)
+        // da böylece düzeldi: "-$12.34".
+        let hero = isProfit ? P1XSymbol.isaretliDolar(p.pnlUsd, dil: AppLocale.paraDili)
+                            : P1XSymbol.dolar(p.pnlUsd, dil: AppLocale.paraDili)
         let sub = "\(sign)\(String(format: "%.1f", p.pnlPercent))%"
         // İLK LİKİDASYON — vizyonun ÖĞRETME ANI ("bir şeyi fark etmelerini istiyorum:
         // it is going to hurt more"). Oyuncu LFA'da disiplin eğitip gerçek kaybı İLK KEZ

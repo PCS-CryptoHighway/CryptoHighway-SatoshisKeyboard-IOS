@@ -21,3 +21,4 @@ SK/Cekirdek/SKSanalDolar.swift|terminalin TEK sanal dolar biçimleyicisi (M1-D n
 SK/Cekirdek/SKAjan.swift|SK·AI ayrıştırıcısı (I-d): oyuncunun YAZDIĞI "$250" / "82k" biçimini OKUR (`sayi`, `fiyatOku`, marj/fiyat düzenli ifadeleri), ekrana hiçbir şey yazmaz — para iddiası değil (emsal SKAjanKomut)
 SK/Bilesen/SKPiyasaBicim.swift#static func dolarFiyat(_ p: Double) -> String { "$" + fiyat(p) }|M3 token fiyatı (sanal $, plan §0.3 VIRTUAL $ dili): basamak fiyata göre 3–8; `SKUyanisFiyat` iki basamakta kalır, 0.00003 sığmaz. P1X değil.
 SK/Bilesen/SKPiyasaBicim.swift#static func ticker(_ t: String) -> String { "$" + t }|prototipin `$AMOWL` ticker öneki — para değil, AD; tek yer, ekranlar buradan okur
+Model/TradeHistoryData.swift#P1XSymbol.isSoftCurrency(ham) ? "$" : ham|takas geçmişinde kotanın ADI (`HistoryPara.ad`): Server yumuşak para kodunu "P1X" gönderir, oyuncu sanal $ adını görür (C8 · h.34); sayıyı `SKCoinPara` ÷100 basar, P1X ile aynı dizede yazılmaz. dalga-7

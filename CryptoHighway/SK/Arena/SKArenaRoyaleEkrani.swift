@@ -93,7 +93,7 @@ private struct SKArenaLobiKarti: View {
                     if let u = vm.uyari {
                         SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
                     }
-                    Text(verbatim: SKArenaMetin.f("arena.royale.rules", SKSanalDolar.metin(vm.durum?.bankrollUsd ?? SKArenaSabitleri.bakiye)))
+                    Text(verbatim: SKArenaMetin.f("arena.royale.rules", SKSanalDolar.metin(vm.durum?.bankrollUsd ?? SKArenaSabitleri.bakiye, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     Text(SKArenaMetin.t("arena.royale.rules.cancel"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -290,7 +290,7 @@ private struct SKArenaSiralama: View {
                     Spacer(minLength: 0)
                     Text(verbatim: SKArenaBicim.yuzde(k.pnlPct))
                         .rdlYazi(.satirMetni).monospacedDigit()
-                        .foregroundStyle((k.pnlPct ?? 0) >= 0 ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
+                        .foregroundStyle(k.pnlPct.map(skYuzdeYonRengi) ?? Color.rdlSoluk).skTekSatir()
                 }
                 .padding(.horizontal, normalizeWidth(4))
                 .background(parlayan.contains(k.userId) ? Color.rdlZarar.opacity(0.25)
@@ -316,7 +316,7 @@ private struct SKArenaRoyaleIptalKarti: View {
                                               SKM3Istemci.an(r.slotAt).map(SKM3Istemci.utc) ?? "—"))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                 SKYuzeyDurumu(metin: SKArenaMetin.f("arena.royale.refund",
-                                                    SKSanalDolar.metin(r.bankrollUsd)), renk: .rdlVeri)
+                                                    SKSanalDolar.metin(r.bankrollUsd, dil: AppLocale.paraDili)), renk: .rdlVeri)
                 SKAksiyonTusu(etiket: SKArenaMetin.t("arena.royale.back"), renk: .rdlVurgu,
                               boy: .esnek(asgariYukseklik: 44)) { vm.lobiyeDon() }
             }

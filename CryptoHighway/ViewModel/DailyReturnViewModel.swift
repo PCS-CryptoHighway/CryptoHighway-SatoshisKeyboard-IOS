@@ -227,7 +227,8 @@ final class DailyReturnViewModel: ObservableObject {
     // MARK: - Claim
 
     func claim() {
-        guard !isClaiming, home?.today?.claimable == true else { return }
+        // KARAR 53 (d): sunucunun reddedeceği toplama gönderilmez.
+        guard !isClaiming, home?.today?.toplanabilir == true else { return }
         isClaiming = true
         errorMessage = nil
 
@@ -349,7 +350,8 @@ final class DailyReturnViewModel: ObservableObject {
                 cycleDay: r.day,
                 claimable: false,
                 claimed: true,
-                nextClaimAt: r.nextClaimAt
+                nextClaimAt: r.nextClaimAt,
+                rewardEligible: current.today?.rewardEligible
             ),
             streak: r.streak,
             track: newTrack

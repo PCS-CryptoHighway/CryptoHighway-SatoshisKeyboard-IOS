@@ -23,6 +23,7 @@ struct HistoryCard: View {
     var totalAmount: String
     
     private var cardBackgroundColor: Color { .rdlGirdi }
+    private var dolarli: Bool { HistoryPara.dolarli(baseItemName, quoteItemName) }
     private var imageBackgroundColor: Color { .rdlGirdi }
     
     var body: some View {
@@ -77,7 +78,7 @@ struct HistoryCard: View {
                 }
 
                 VStack(alignment: .leading) {
-                    Text("\(quoteItemName) → \(baseItemName)")
+                    Text("\(HistoryPara.ad(quoteItemName)) → \(HistoryPara.ad(baseItemName))")
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(Color.rdlMetin)
 
@@ -103,7 +104,7 @@ struct HistoryCard: View {
                     // "SIMULATED" kanonik EN ([K] yasası, emsal
                     // SimulatedChartWatermark) → yeni i18n anahtarı YOK.
                     Text(
-                        "\(baseItemName) / \(quoteItemName) · \(formattedPrice(price)) · virtual $"
+                        "\(HistoryPara.ad(baseItemName)) / \(HistoryPara.ad(quoteItemName)) · \(HistoryPara.fiyat(price, dolarli: dolarli)) · virtual $"
                     )
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(Color.rdlSolukIkincil)
@@ -117,7 +118,7 @@ struct HistoryCard: View {
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorPrimary1)
 
-                    Text("-\(totalAmount)")
+                    Text("-\(HistoryPara.tutar(totalAmount, dolarli: dolarli))")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(Color.rdlSolukIkincil)
                 }

@@ -38,7 +38,9 @@ struct HighwayPassView: View {
     // topup setlerini klobber etmez. `fetchIfStale` 60 sn'de bir sorar.
     @StateObject private var packCatalogVM = PackCatalogViewModel()
 
-    private enum NodeState { case claimable, claimed, premiumLocked, locked }
+    /// `.linkRequired` (KARAR 53 d): kazanıldı, sunucu bu hesaptan toplamayı
+    /// REDDEDECEK → "Topla" çizilmez; düğüm bağlama yolunu açar.
+    private enum NodeState { case claimable, claimed, premiumLocked, locked, linkRequired }
 
     var body: some View {
         ZStack {
@@ -67,7 +69,9 @@ struct HighwayPassView: View {
 
     @ViewBuilder
     private func content(season: SeasonInfoDTO, progress: SeasonProgressDTO, tiers: [SeasonTierDTO]) -> some View {
-        let hasClaimable = tiers.contains { $0.claimable }
+        // KARAR 53 (d): "Claim All" yalnız sunucunun KABUL EDECEĞİ bir düğüm
+        // varken çizilir; kapısı kapalı (`linkRequired`) düğüm sayılmaz.
+        let hasClaimable = tiers.contains { $0.toplanabilir }
         // Sezon GERÇEKTEN kapanıyor mu (server endsAt ≤48h & >0)? Kapanış anı =
         // dürüst aciliyet: claim edilmemiş tier'lar reset'te kilitlenir, premium
         // lane kapanır. Aksan kuşanılan doktrin; yoksa amber (brandGold DEĞİL).
@@ -318,7 +322,9 @@ struct HighwayPassView: View {
                         Text(LocalizedStringKey("season.guest.notice.title"))
                             .foregroundStyle(Color.brandAmber.opacity(0.9))
                             .rdlYazi(.bolum)
-                        Text(LocalizedStringKey("season.guest.notice.body"))
+                        // KARAR 53 (e): ödül duvarının TEK metni (misafir + e-posta;
+                        // Server i18n aynası `sk.terminal.hata.hesapBagla`).
+                        Text(LocalizedStringKey("sk.terminal.hata.hesapBagla"))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlMetin.opacity(0.85))
                             .fixedSize(horizontal: false, vertical: true)
@@ -587,6 +593,11 @@ struct HighwayPassView: View {
                             "color": "8AA0AA",
                         ])
                     }
+                case .linkRequired:
+                    // Reddedilecek toplama basılmaz: bağlama sayfası açılır
+                    // (huni sayımı tek noktada, `.presentAccountLink` alıcısı).
+                    hapticFeedback()
+                    NotificationCenter.default.post(name: .presentAccountLink, object: "season")
                 case .claimed, .locked:
                     break
                 }
@@ -602,6 +613,7 @@ struct HighwayPassView: View {
 
     private func nodeState(_ tier: SeasonTierDTO, premiumOwned: Bool) -> NodeState {
         if tier.claimed { return .claimed }
+        if tier.baglamaGerekli { return .linkRequired }
         if tier.claimable { return .claimable }
         if tier.track == "PREMIUM" && !premiumOwned { return .premiumLocked }
         return .locked
@@ -611,6 +623,7 @@ struct HighwayPassView: View {
         let dim: Double = {
             switch state {
             case .claimable: return 1.0
+            case .linkRequired: return 0.8
             case .claimed: return 0.55
             case .premiumLocked: return 0.5
             case .locked: return 0.35
@@ -677,6 +690,12 @@ struct HighwayPassView: View {
             Image(systemName: "lock.fill")
                 .font(.system(size: normalize(10), weight: .bold))
                 .foregroundStyle(accent.opacity(0.8))
+                .padding(normalize(4))
+        case .linkRequired:
+            // Ödül duvarının işareti (`guestRewardNotice` ile aynı simge).
+            Image(systemName: "person.crop.circle.badge.exclamationmark")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Color.brandAmber)
                 .padding(normalize(4))
         case .claimable, .locked:
             EmptyView()
@@ -821,7 +840,7 @@ struct HighwayPassView: View {
                 if kotasiDolanVar {
                     Text(AppLocale.t("highway.earn.capReached",
                                      value: "Today's HXP quota is full for the dimmed rows. "
-                                          + "Your runs still count — score, P1X and drops are "
+                                          + "Your runs still count — score, Virtual $ and drops are "
                                           + "unaffected. HXP renews tomorrow."))
                         .font(.inter(normalize(9), weight: .medium))
                         .foregroundStyle(Color.rdlSolukIkincil)
@@ -883,7 +902,15 @@ struct HighwayPassView: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
 
-                if next.claimable {
+                if next.baglamaGerekli {
+                    // KARAR 53 (d/e): kazanıldı ama bu hesap toplayamaz —
+                    // "READY TO CLAIM" vaat edilmez; ödül duvarının tek metni.
+                    Text(AppLocale.t("sk.terminal.hata.hesapBagla"))
+                        .foregroundStyle(Color.brandAmber)
+                        .rdlYazi(.satir)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if next.claimable {
                     Text(AppLocale.t("highway.milestone.ready", value: "READY TO CLAIM"))
                         .foregroundStyle(accent)
                         .rdlYazi(.satir)

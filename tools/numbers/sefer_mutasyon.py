@@ -178,20 +178,27 @@ def ma4b():
 
 
 def ma5():
-    """Y5 — PARK'ken `yuzey` atanır: ölü varış."""
+    """Y5 — PARK'ken `yuzey` atanır: ölü varış.
+
+    🔴 (2026-10-02 · mutasyon süpürmesi) Sefer 2026-09-12'de CANLI'ya indi;
+    yüzey artık MEŞRU dolu. Eski mutasyon yalnız `yuzey` atıyordu → canlı
+    sistemde ihlal yok. Aynı yasa bugün: yüzey dururken durum PARK'a döner.
+    """
     def d(v):
-        v["yuzey"] = "LFALaserView"
+        if not v.get("yuzey"):
+            raise RuntimeError("ma5 KURULAMADI — `yuzey` boş (canlı sistem bekleniyordu)")
+        v["durum"] = "PARK-OLCUM"
     return {"SEFER_ICERIK": str(json_kopyasi("ma5", d))}
 
 
 def ma5b():
-    """Y5 — klasör DIŞINDAN çekirdeği çağıran sonda: mühür duruyor, çağrı kaçak."""
-    return {"SEFER_SWIFT_KOK": str(swift_koku("ma5b", sonda=(
-        "import Foundation\n"
-        "enum SeferProbe {\n"
-        "    static func dene() -> Bool { SeferGonderimKapisi.uygunMu(acquisition: \"EARNED_DROP\") }\n"
-        "}\n"
-    )))}
+    """Y5 — CANLI ama çekirdeği klasör dışından kimse çağırmıyor: ölü kapı mühürsüz.
+
+    🔴 (2026-10-02) PARK'ken "dışarıdan çağrı kaçak" yüzüydü; sistem CANLI
+    olunca dış çağrı MEŞRU. Yasanın canlı yüzü: Swift kökünde yalnız çekirdek
+    var, hiçbir dış çağıran yok.
+    """
+    return {"SEFER_SWIFT_KOK": str(swift_koku("ma5b"))}
 
 
 def ma6():
@@ -290,15 +297,20 @@ def mk1():
 
 
 def mk2():
-    """KONTROL — klasör dışı sondada withAnimation( YORUMDA geçer, çekirdek çağrılmaz. Yeşil KALMALI."""
+    """KONTROL — klasör dışı sondada withAnimation( YORUMDA geçer. Yeşil KALMALI.
+
+    (2026-10-02) Sefer CANLI: kopya kökte çekirdeğin bir dış çağıranı OLMAK
+    zorunda (yoksa Y5 "ölü kapı" der — MA5b). Sonda kapıyı bir kez çağırır;
+    sınanan şey yine yorumdaki withAnimation('ın kod sayılmamasıdır.
+    """
     return {"SEFER_SWIFT_KOK": str(swift_koku("mk2", sonda=(
         "import SwiftUI\n"
         "// ⚠ Bu dosyada doğrudan withAnimation( KULLANILMAZ — RDLMotion.akici kapısı zorunlu.\n"
-        "// Çekirdek tipleri burada anılmaz; sefer PARK-UC.\n"
         "struct SeferProbeView: View {\n"
         "    @State private var shown = false\n"
         "    var body: some View {\n"
-        "        Text(\"probe\").onAppear { RDLMotion.akici(RDLMotion.reveal) { shown = true } }\n"
+        "        Text(SeferGonderimKapisi.uygunMu(acquisition: \"EARNED_DROP\") ? \"probe\" : \"-\")\n"
+        "            .onAppear { RDLMotion.akici(RDLMotion.reveal) { shown = true } }\n"
         "    }\n"
         "}\n"
     )))}
@@ -322,8 +334,8 @@ ADIMLAR = [
     ("MA3b", "JSON iddiası '39 test' → '41 test'", "Y3", ma3b, "KIRMIZI"),
     ("MA4", "KALIBRASYON_3 (kazanılan) brandCyan olur", "Y4", ma4, "KIRMIZI"),
     ("MA4b", "gorsel_dil.mekanik_hex altına (FFD700) kayar", "Y4", ma4b, "KIRMIZI"),
-    ("MA5", "PARK'ken `yuzey` atanır", "Y5", ma5, "KIRMIZI"),
-    ("MA5b", "klasör dışından çekirdeği çağıran sonda", "Y5", ma5b, "KIRMIZI"),
+    ("MA5", "yüzey dururken durum PARK'a döner", "Y5", ma5, "KIRMIZI"),
+    ("MA5b", "CANLI çekirdeği dışarıdan kimse çağırmaz", "Y5", ma5b, "KIRMIZI"),
     ("MA6", "lfa_etkisi.combo = '+%5'", "Y6", ma6, "KIRMIZI"),
     ("MA7", "JSON+ayna: boş durum CTA'ya 'HURRY'", "Y7", ma7, "KIRMIZI"),
     ("MA8", "çekirdek kopyası: kapı her izi geçirir", "Y8", ma8, "KIRMIZI"),

@@ -140,7 +140,7 @@ struct SKArenaPnlCubugu: View {
                 Spacer(minLength: 0)
                 Text(verbatim: SKArenaBicim.yuzde(yuzde))
                     .rdlYazi(.buyukDeger).monospacedDigit()
-                    .foregroundStyle(p >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                    .foregroundStyle(skYuzdeYonRengi(p))
                     .skTekSatir()
             }
             GeometryReader { g in
@@ -149,7 +149,7 @@ struct SKArenaPnlCubugu: View {
                     Capsule().fill(Color.rdlCizgi.opacity(0.35))
                     Rectangle().fill(Color.rdlSoluk).frame(width: 1).offset(x: w / 2)
                     Rectangle()
-                        .fill(p >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                        .fill(skYuzdeYonRengi(p))
                         .frame(width: w * oran)
                         .offset(x: p >= 0 ? w / 2 : w / 2 - w * oran)
                         .animation(RDLMotion.honest(RDLMotion.settle), value: oran)
@@ -208,8 +208,8 @@ struct SKArenaHalka: View {
 enum SKArenaPozisyonMetni {
     /// "LONG $1,000.00 at $81,100.00 · liq $79,000.00" ya da "Flat · nakit $1,000.00".
     static func metin(_ p: SKPozisyonDTO?, nakit: Double) -> String {
-        guard let p else { return SKArenaMetin.f("arena.flat", SKSanalDolar.metin(nakit)) }
-        return SKArenaMetin.f("arena.position", p.side.buyukHarf(.kod), SKSanalDolar.metin(p.sizeUsd),
+        guard let p else { return SKArenaMetin.f("arena.flat", SKSanalDolar.metin(nakit, dil: AppLocale.paraDili)) }
+        return SKArenaMetin.f("arena.position", p.side.buyukHarf(.kod), SKSanalDolar.metin(p.sizeUsd, dil: AppLocale.paraDili),
                               SKSanalDolar.fiyat(p.entryPrice), SKSanalDolar.fiyat(p.liqPrice))
     }
 }

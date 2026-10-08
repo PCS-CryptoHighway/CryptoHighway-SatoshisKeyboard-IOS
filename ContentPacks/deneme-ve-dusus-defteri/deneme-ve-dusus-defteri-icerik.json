@@ -57,7 +57,8 @@
       "boostItemsUsed",
       "equalLevelBonus"
     ],
-    "sebep": "Seviyeden calcBaseChance ile geri hesaplanan oran, scroll ya da esit-seviye kurban kullanilmis her denemede gercekten gosterilenden DUSUK cikar. Geriye donuk satir \"o an sana su oran gosterildi\" cumlesini yalan yapardi.",
+    "tekYazici": "userReforgeAttempt",
+    "sebep": "Seviyeden calcBaseChance ile geri hesaplanan oran, scroll ya da esit-seviye kurban kullanilmis her denemede gercekten gosterilenden DUSUK cikar. Geriye donuk satir \"o an sana su oran gosterildi\" cumlesini yalan yapardi. Defter 2026-09-12de acildi; o tarihten ONCEKI denemeler icin bu iki alan hicbir yerde YOK ve asla olmayacak.",
     "acilisTarihiniSoyler": true
   },
   "token_aynasi": {
@@ -108,7 +109,10 @@
     "STOP_LOSS",
     "LIQUIDATION",
     "MANUAL",
-    "SIGNAL_CLOSE"
+    "SIGNAL_CLOSE",
+    "TRAILING_STOP",
+    "TRIAL_ENDED",
+    "LEGEND_LOST"
   ],
   "oran_merdiveni": {
     "ilkSatirIcSeviyesi": 10,

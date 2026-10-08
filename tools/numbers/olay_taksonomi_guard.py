@@ -63,11 +63,13 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 KAYNAK = IOS_KOK / "CryptoHighway"
 # Sunucu deposu kardeş konumda; yoksa R5 ATLANDI olarak RAPORLANIR (susmaz).
-SUNUCU_DEPO = IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer"
+SUNUCU_DEPO = ortak_kok("kardes")
 
 
 def _sunucu_analytics() -> tuple[Path, str]:

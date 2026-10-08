@@ -76,12 +76,17 @@ def ma1():
 
 
 def ma2():
-    v = json_oku(); v["slotlar"][0]["token"] = "brandGold"; json_yaz(v)          # temel slot: edinim=acik
+    # 🔴 (2026-10-02) Sunucu A2: `acik` kazanım sınıfıdır ve brandGold GİYER — temel slot
+    # artık meşru altın. Yasanın karşı yüzü: SATIN ALINAN altın giyer.
+    v = json_oku(); s = v["slotlar"][0]
+    if s.get("token") != "brandGold":
+        raise RuntimeError(f"MA2 KURULAMADI — temel slot token '{s.get('token')}' (brandGold bekleniyordu)")
+    s["edinim"] = "satin-alinan"; json_yaz(v)
 
 
 def ma3():
     v = json_oku()
-    paket = next(t for t in v["hedef_turleri"] if t["id"] == "paket")
+    paket = next(t for t in v["hedef_turleri"] if t.get("kanal") == "gercek-para")  # id 'paket' → 'nakit-paket' (2026-10-02)
     paket["ilerleme_cubugu"] = True                                             # gercek-para kanalına çubuk
     json_yaz(v)
 
@@ -91,7 +96,10 @@ def ma4():
 
 
 def ma5():
-    v = json_oku(); v["daraltma"]["oran_degisir"] = True; json_yaz(v)
+    v = json_oku()
+    if "dususOraniDegistirir" not in v["daraltma"]:        # alan adı SUNUCUDAN (eski: oran_degisir)
+        raise RuntimeError("MA5 KURULAMADI — daraltma.dususOraniDegistirir yok")
+    v["daraltma"]["dususOraniDegistirir"] = True; json_yaz(v)
 
 
 def ma6():
@@ -113,15 +121,19 @@ def ma8():
 
 def ma9():
     v = json_oku()
-    an = next(a for a in v["hareket"]["anlar"] if a["an"] == "hedef-koyma")
-    an["durum"] = "URETILDI"                                                    # ≤140 ms ölçülmeden gönderilir
+    # 'hedef-koyma' anı kalktı (2026-10-02): ölçülmemiş (PARK-OLCUM, bütçesi '0 sürekli'
+    # demeyen) ilk an üretime alınır.
+    an = next(a for a in v["hareket"]["anlar"]
+              if a.get("durum") == "PARK-OLCUM" and "0 sürekli" not in str(a.get("kare_butcesi", "")))
+    an["durum"] = "URETILDI"                                                    # ölçülmeden gönderilir
     json_yaz(v)
 
 
 def ma10():
     v = json_oku()
-    m = next(x for x in v["mesafe_dili"] if x["kanal"] == "omegatsu-zinciri")
-    m["birim"] = "sessions"                                                     # rastgele düşüşe kalan-vaadi
+    # `mesafe_dili` bölümü kalktı (2026-10-02): birim artık hedef türünün `dil` alanı.
+    m = next(x for x in v["hedef_turleri"] if x["kanal"] == "omegatsu-zinciri")
+    m["dil"] = "sessions"                                                       # kapalı küme dışı birim
     json_yaz(v)
 
 
@@ -130,7 +142,8 @@ def ma11():
 
 
 def ma12():
-    v = json_oku(); v["slotlar"][1]["acilis"] = "gold-500"; json_yaz(v)
+    # `acilis` alanı kalktı (2026-10-02): açılış slotun kilit cümlesinde yazar.
+    v = json_oku(); v["slotlar"][1]["kilit_EN"] += " Or purchase it now for 500 Gold."; json_yaz(v)
 
 
 def ma13():
@@ -142,7 +155,11 @@ def ma14():
 
 
 def ma15():
-    v = json_oku(); v["bildirim"]["yuzey"] = "LFAGame.swift"; json_yaz(v)       # durum PARK-PROD iken yüzey
+    # `bildirim` bölümü `menzil` oldu (2026-10-02).
+    v = json_oku()
+    if not str(v["menzil"].get("durum", "")).startswith("PARK-PROD"):
+        raise RuntimeError("MA15 KURULAMADI — menzil PARK-PROD değil")
+    v["menzil"]["yuzey"] = "LFAGame.swift"; json_yaz(v)                         # durum PARK-PROD iken yüzey
 
 
 def ma16():
@@ -182,17 +199,17 @@ def mk3():
 
 ADIMLAR = [
     ("MA1", "hedef türünden `kanal` silinir", "Y1", ma1, "KIRMIZI"),
-    ("MA2", "temel (açık) slota brandGold", "Y3", ma2, "KIRMIZI"),
+    ("MA2", "satın alınan slot brandGold giyer", "Y3", ma2, "KIRMIZI"),
     ("MA3", "pakete ilerleme çubuğu (gercek-para)", "Y3", ma3, "KIRMIZI"),
     ("MA4", "slota fiyat_gold=500 anahtarı", "Y4", ma4, "KIRMIZI"),
-    ("MA5", "daraltma.oran_degisir=true", "Y5", ma5, "KIRMIZI"),
+    ("MA5", "daraltma.dususOraniDegistirir=true", "Y5", ma5, "KIRMIZI"),
     ("MA6", "EN dizesine 'Last chance … Hurry'", "Y6", ma6, "KIRMIZI"),
     ("MA7", "bildirime 'buy Gold now'", "Y7", ma7, "KIRMIZI"),
     ("MA8", "TR'den bir anahtar silinir", "Y9", ma8, "KIRMIZI"),
     ("MA9", "ölçülmemiş .state anı URETILDI yapılır", "Y10", ma9, "KIRMIZI"),
-    ("MA10", "zincir birimi 'sessions' olur", "Y11", ma10, "KIRMIZI"),
+    ("MA10", "zincir dili 'sessions' olur", "Y11", ma10, "KIRMIZI"),
     ("MA11", "çekirdek seriSeviye2Gun 316→300", "Y12", ma11, "KIRMIZI"),
-    ("MA12", "slot açılışı 'gold-500'", "Y13", ma12, "KIRMIZI"),
+    ("MA12", "slot açılışı satın almaya bağlanır", "Y13", ma12, "KIRMIZI"),
     ("MA13", "çekirdeğe import SwiftUI", "Y14", ma13, "KIRMIZI"),
     ("MA14", "EN başlığı 'PITY COUNTER'", "Y15", ma14, "KIRMIZI"),
     ("MA15", "PARK-PROD bildirime yüzey", "Y16", ma15, "KIRMIZI"),

@@ -106,6 +106,8 @@ struct SKRaySatiri: View {
 
     @EnvironmentObject private var router: MainFlowRouter
     @ObservedObject private var durum = SKKabukDurumu.ortak
+    /// Sunucu kapıları (I4-K2) — yayın yalnız kapalı küme değişince.
+    @ObservedObject private var kapilar = SKKapiDurumu.ortak
 
     private var pilDegeri: String {
         durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)
@@ -230,13 +232,22 @@ struct SKRaySatiri: View {
     private func cipDugmesi(_ cip: SKCip) -> some View {
         let etkin = cip.ad == etkinCip
         let hazir = cip.hedef.hazirMi
+        // Sunucu kapısı kapalı çip yerinde durur ve sönük çizilir (I4-K2 ·
+        // 1.3 `FeatureGate`: 404 alan bir ekran açılmaz). SESSİZ DEĞİL:
+        // dokununca NEDENİNİ söyler — Classic kilitli satırının emsali
+        // (`MenuRowButton` `isLocked` → tost; `olu_tap_guard` R1).
+        let kapali = kapilar.kapali(cip.hedef)
         Button {
-            hapticFeedback(style: .light)
-            cipGit(cip)
+            if kapali {
+                kapaliSoyle(cip)
+            } else {
+                hapticFeedback(style: .light)
+                cipGit(cip)
+            }
         } label: {
             Text(AppLocale.t(cip.dilAnahtari, value: cip.ad))
                 .rdlYazi(.satirMetni)
-                .foregroundStyle(etkin ? Color.rdlVurgu : Color.rdlSoluk)
+                .foregroundStyle(etkin ? Color.rdlVurgu : (kapali ? Color.rdlSolukIkincil : Color.rdlSoluk))
                 .padding(.horizontal, normalizeWidth(8))
                 .padding(.vertical, normalize(4))
                 .background {
@@ -250,6 +261,22 @@ struct SKRaySatiri: View {
         .disabled(!hazir)
         .fixedSize()
         .accessibilityHint(hazir ? "" : cip.hedef.beklemeNotu)
+        .accessibilityValue(kapali ? SKKabukMetin.t("kabuk.kapi.ipucu") : "")
+    }
+
+    /// Kapısı kapalı çipin cevabı — çipin adı + "şu an sunucuda kapalı".
+    /// Kanal SK kökünün tost host'u (`SKBildirimTostuHost`, `.showInAppToast`).
+    private func kapaliSoyle(_ cip: SKCip) {
+        HapticManager.fire(.warning)
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": AppLocale.t(cip.dilAnahtari, value: cip.ad),
+                "message": SKKabukMetin.t("kabuk.kapi.ipucu"),
+                "icon": "lock.fill",
+            ]
+        )
     }
 
     /// Çipin dokunuşu. ÜÇ varış (M3 · I4-A, orkestra KARARI 2026-09-28):

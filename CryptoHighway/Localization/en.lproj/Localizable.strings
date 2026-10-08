@@ -73,7 +73,7 @@
 //Start View
 "accept_terms_and_privacy" = "By pressing Start, you are deemed to have accepted CryptoHighway's **Terms of Use** and **Privacy Agreement**.";
 "welcome_user" = "**Welcome to CryptoHighway**\n%@";
-"start_description" = "Nothing here is real money.\nP1X is never sold — earned in play.";
+"start_description" = "Nothing here is real money.\nVirtual $ is never sold — earned in play.";
 "Start" = "Start";
 
 //Forgot Password View
@@ -280,7 +280,7 @@
 "errors.backend.internal" = "An internal server error occurred";
 "errors.backend.expiredToken" = "Your session has expired. Please login again";
 "errors.backend.limitReached" = "You have reached the limit for this operation";
-"errors.backend.insufficientUSD" = "Not enough P1X for this operation";
+"errors.backend.insufficientUSD" = "Not enough Virtual $ for this operation";
 "errors.backend.insufficientGold" = "Not enough Gold for this operation";
 "errors.backend.keyboardRequired" = "Equip a Keyboard to use this feature";
 /* Misafir kapısı — claim/emir adlı hesap ister (account-link.guard) */
@@ -351,7 +351,7 @@
 //Plan §60 PASS 10 (2026-04-27) — Text polish (PASS 7+8+9) yeni metinlerin EN/TR sync.
 
 //ActivityView (PASS 7 lorem ipsum cleanup)
-"Today's mental focus mission.\nEarn extra P1X." = "Today's mental focus mission.\nEarn extra P1X.";
+"Today's mental focus mission.\nEarn extra Virtual $." = "Today's mental focus mission.\nEarn extra Virtual $.";
 "Crypto Market" = "Crypto Market";
 "Live-data leverage market.\nVirtual positions only." = "Live-data leverage market.\nVirtual positions only.";
 "Open" = "Open";
@@ -409,7 +409,7 @@
 "Grinding Works" = "Grinding Works";
 "Every upgrade reachable through gameplay. No purchase required." = "Every upgrade reachable through gameplay. No purchase required.";
 "Nothing converts to real money" = "Nothing converts to real money";
-"P1X is Gameplay-Only" = "P1X is Gameplay-Only";
+"Virtual $ is Gameplay-Only" = "Virtual $ is Gameplay-Only";
 "Gold is Virtual" = "Gold is Virtual";
 "Earnable or purchasable. Used for Reforge and marketplace." = "Earnable or purchasable. Used for Reforge and marketplace.";
 "No Real-World Value" = "No Real-World Value";
@@ -417,17 +417,17 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
-"Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play." = "Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play.";
+"Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
 "Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
 
 //CaravanSection
 "Virtual content only — no real-world value." = "Virtual content only — no real-world value.";
-"P1X is earned by playing — never sold. Play daily to grow." = "P1X is earned by playing — never sold. Play daily to grow.";
+"Virtual $ is earned by playing — never sold. Play daily to grow." = "Virtual $ is earned by playing — never sold. Play daily to grow.";
 "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
 
 //Sheet polish
-"Earn P1X offline. Up to 12 hours accumulate." = "Earn P1X offline. Up to 12 hours accumulate.";
+"Earn Virtual $ offline. Up to 12 hours accumulate." = "Earn Virtual $ offline. Up to 12 hours accumulate.";
 "One chain a day. Each day stacks your drop pool." = "One chain a day. Each day stacks your drop pool.";
 "Activate Barbell in Wallet to start trading." = "Activate Barbell in Wallet to start trading.";
 
@@ -550,11 +550,11 @@
 "Attach" = "Attach";
 "BUY FROM MARKET" = "BUY FROM MARKET";
 "Barbell Strategy" = "Barbell Strategy";
-"CLAIM PASSIVE P1X" = "CLAIM PASSIVE P1X";
+"CLAIM PASSIVE $" = "CLAIM PASSIVE $";
 "Career Best" = "Career Best";
 "Career Performance" = "Career Performance";
 "Choose your tempo" = "Choose your tempo";
-"Claim Passive P1X" = "Claim Passive P1X";
+"Claim Passive $" = "Claim Passive $";
 "Compare tiers in Tutorials" = "Compare tiers in Tutorials";
 "Compare tiers in detail" = "Compare tiers in detail";
 "Complete set to unlock: Ultimate Master Badge" = "Complete set to unlock: Ultimate Master Badge";
@@ -567,7 +567,7 @@
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
 "Each scroll = +5% chance" = "Each scroll = +5% chance";
 "Enhance your items to unlock higher tiers" = "Enhance your items to unlock higher tiers";
-"Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate.";
+"Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate.";
 "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time.";
 "First-grant + monthly renewal breakdown · compliance notes" = "First-grant + monthly renewal breakdown · compliance notes";
 "Four tiers. One progression." = "Four tiers. One progression.";
@@ -607,11 +607,10 @@
 "Open plans" = "Open plans";
 "Order Summary" = "Order Summary";
 "Outcome is deterministic when the 100% conditions are met." = "Outcome is deterministic when the 100% conditions are met.";
-"P1X / USDT = 1 USDT" = "P1X / USDT = 1 USDT";
-"P1X WALLET" = "P1X WALLET";
-"P1X never sold" = "P1X never sold";
-"P1X never sold — only Gold, scrolls, and items." = "P1X never sold — only Gold, scrolls, and items.";
-"P1XUSDT" = "P1XUSDT";
+"VIRTUAL $ WALLET" = "VIRTUAL $ WALLET";
+"Virtual $ never sold" = "Virtual $ never sold";
+"Virtual $ never sold — only Gold, scrolls, and items." = "Virtual $ never sold — only Gold, scrolls, and items.";
+"$/USDT" = "$/USDT";
 "PLAY" = "PLAY";
 "PNL" = "PNL";
 "PRICE" = "PRICE";
@@ -664,9 +663,9 @@
 "Subscription activated successfully!" = "Subscription activated successfully!";
 "Subscriptions" = "Subscriptions";
 "Subscriptions Guide" = "Subscriptions Guide";
-"Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only." = "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.";
+"Subscriptions grant Gold, scrolls, and items — never Virtual $. Virtual $ is gameplay-only." = "Subscriptions grant Gold, scrolls, and items — never Virtual $. Virtual $ is gameplay-only.";
 "Switch filter or earn items via Omegatsu drops + Reforge." = "Switch filter or earn items via Omegatsu drops + Reforge.";
-"System P1X:" = "System P1X:";
+"System Virtual $:" = "System Virtual $:";
 "TARGET CHAIN" = "TARGET CHAIN";
 "onboarding.forge.eyebrow" = "THE LADDER";
 "THIS ORDER" = "THIS ORDER";
@@ -812,8 +811,8 @@
 "pulse.strip.ready" = "%d READY";
 "pulse.strip.a11y" = "%d rewards ready, tap to collect";
 "pulse.source.dailyReturn" = "DAILY RETURN";
-"pulse.source.questBoard" = "DAILY OPS";
-"pulse.source.dailyChallenge" = "DAILY CHALLENGE";
+"pulse.source.questBoard" = "DAILY QUESTS";
+"pulse.source.dailyChallenge" = "DAILY OPERATION";
 "pulse.source.seasonTiers" = "HIGHWAY PASS";
 "pulse.source.liveEventJoin" = "LIVE EVENT";
 "pulse.source.reforgeTrial" = "REFORGE TRIAL";
@@ -836,7 +835,7 @@
 "pro.zone.short.a11y" = "Attack — open a short position";
 "pro.zone.realize.a11y" = "Action — close all open positions";
 "pro.zone.long.a11y" = "Reinforce — open a long position";
-"currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED IN PLAY";
+"currency.rule.strip" = "GOLD · BOUGHT   ·   $ · EARNED IN PLAY";
 "currency.rule.wallet" = "Never sold — earned in play.";
 "equip.empty.title" = "No items available";
 "equip.empty.reason" = "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.";
@@ -846,6 +845,7 @@
 "sales.empty.reason" = "Items you earn in LFA can be listed on the market — your sales will appear here.";
 "sales.empty.cta" = "Open the market";
 "currency.rule.title" = "Two currencies. One rule.";
+"currency.p1x.name" = "VIRTUAL $";
 "currency.p1x.value" = "NEVER SOLD";
 "currency.p1x.desc" = "Never sold. No exceptions. By focusing, by showing up — earned in play.";
 "currency.gold.value" = "BOUGHT OR WON";
@@ -867,8 +867,8 @@
 // As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
 "coachmark.replay.a11y" = "Replay tutorial";
 "empty.orders.body" = "Orders you place wait here. Open one with A (short) or R (long).";
-"carousel.trust.title" = "P1X is never sold.";
-"carousel.trust.body" = "Gold can be bought. P1X is never sold. No exceptions, ever — by focusing, by showing up, earned in play.";
+"carousel.trust.title" = "Virtual $ is never sold.";
+"carousel.trust.body" = "Gold can be bought. Virtual $ is never sold. No exceptions, ever — by focusing, by showing up, earned in play.";
 "carousel.heart.title" = "Focus is the skill.";
 "carousel.heart.body" = "This is training, not luck. It won't get easier — you'll get sharper. Stay in the cycle. Attack.";
 "carousel.tempo.title" = "Set your tempo.";
@@ -914,7 +914,7 @@
 "chrome.tutorials" = "Tutorials";
 "chrome.notifications" = "Notifications";
 "chrome.inventory" = "Inventory";
-"chrome.dailyChallenge" = "Daily Challenge";
+"chrome.dailyChallenge" = "Daily Operation";
 "item.swap" = "Swap Item";
 "item.unequip" = "Unequip";
 "item.unequip.upper" = "UNEQUIP";
@@ -923,17 +923,18 @@
 "account.signOut" = "Sign Out";
 "account.confirmDelete" = "Confirm and Delete";
 "orders.mine.empty.title" = "Nothing is locked";
-"orders.mine.empty.body" = "Open bids hold your P1X and open listings hold your items — until they fill or you withdraw them. You have none.";
+"orders.mine.empty.body" = "Open bids hold your Virtual $ and open listings hold your items — until they fill or you withdraw them. You have none.";
 "orders.mine.empty.cta" = "Go to the market";
-"orders.mine.locks.p1x" = "HOLDING %@ P1X · does not expire";
+"orders.mine.locks.p1x" = "HOLDING %@ · does not expire";
 "orders.mine.locks.item" = "HOLDING %d ITEM · does not expire";
-"orders.mine.confirm.buy" = "Withdraw this bid? The P1X it holds returns to you.";
+"orders.mine.confirm.buy" = "Withdraw this bid? The Virtual $ it holds returns to you.";
 "orders.mine.confirm.sell" = "Withdraw this listing? The items it holds return to you.";
 "orders.mine.cancel.a11y" = "Withdraw this order";
 "orders.mine.fault.cancel" = "Withdrawal didn't settle";
 "signal.execute.failTitle" = "Signal didn't execute";
 "notif.prefs.saveFailTitle" = "Setting didn't save";
 "notif.prefs.loadFailTitle" = "Couldn't load your notification settings";
+"notif.topic.signal" = "Signal";
 "signal.history.empty" = "No signal history yet";
 "signal.history.empty.body" = "A signal you apply lands here after it closes, with the official result beside yours.";
 "signal.history.empty.cta" = "REVIEW CURRENT SIGNAL";
@@ -946,9 +947,9 @@
 "notif.list.empty.title" = "No notifications yet";
 "notif.list.empty.body" = "Streak reminders, leaderboard wins, and system updates will appear here.";
 "pulse.source.openOrders" = "HOLDING";
-"trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
-"trade.bid.reject.confirm" = "Reject this bid? The P1X it holds returns to the bidder.";
-"trade.bid.accept.confirm" = "Accept this bid? The item goes to the bidder and its P1X comes to you.";
+"trade.bid.cancel.confirm" = "Withdraw this bid? The Virtual $ it holds returns to you.";
+"trade.bid.reject.confirm" = "Reject this bid? The Virtual $ it holds returns to the bidder.";
+"trade.bid.accept.confirm" = "Accept this bid? The item goes to the bidder and its Virtual $ comes to you.";
 "trade.fault.cancelBid" = "Withdrawal didn't settle";
 "trade.fault.acceptBid" = "Sale didn't settle";
 "account.delete.confirm.body" = "Are you sure you want to delete your account? This action cannot be undone.";
@@ -965,7 +966,7 @@
 // ile üç yer tutucu geçiriyor: kaynak adı, bugün kullanılan, günlük tavan.
 "highway.earn.usedA11y" = "%1$@: %2$d of %3$d today";
 "highway.earn.double" = "2× ACTIVE";
-"highway.earn.capReached" = "Today's HXP quota is full for the dimmed rows. Your runs still count — score, P1X and drops are unaffected. HXP renews tomorrow.";
+"highway.earn.capReached" = "Today's HXP quota is full for the dimmed rows. Your runs still count — score, Virtual $ and drops are unaffected. HXP renews tomorrow.";
 "highway.earn.omegatsu" = "Omegatsu complete";
 "highway.earn.drop" = "LFA drop";
 "highway.earn.trade" = "Market trade";
@@ -1074,7 +1075,7 @@
 "Monthly plans. What they deliver is listed before you pay." = "Monthly plans. What they deliver is listed before you pay.";
 "Season 1 closes soon. What you have already earned does not burn when it ends." = "Season 1 closes soon. What you have already earned does not burn when it ends.";
 "Season 1 closes soon. Buy the lane now and what you have already earned on it stays yours." = "Season 1 closes soon. Buy the lane now and what you have already earned on it stays yours.";
-"The top lane is bought once and never closes. Gold and items only — never P1X." = "The top lane is bought once and never closes. Gold and items only — never P1X.";
+"The top lane is bought once and never closes. Gold and items only — never Virtual $." = "The top lane is bought once and never closes. Gold and items only — never Virtual $.";
 "Your VIP rank is permanent — perks activate while your membership is active." = "Your VIP rank is permanent — perks activate while your membership is active.";
 "Activate with Membership" = "Activate with Membership";
 "purchase.fault.titlePaid" = "Payment received";
@@ -1119,7 +1120,7 @@
 /* 2026-08-12 — Forge: ateşten ÖNCE bedeli söyleyen üçlü.
    Sunucu doğrulaması (refinement.service.ts): P1X adım 6'da çekilir,
    Gold adım 7'de yakılır, ZAR adım 9'da atılır, fail dalında iade YOK. */
-"forge.chance.miss.cost" = "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level.";
+"forge.chance.miss.cost" = "Fire at %.0f%% and it can miss. The Virtual $ and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level.";
 "forge.chance.path.hundred" = "Equal-level sacrifice + 5 Boost Scrolls takes it to 100%.";
 "forge.chance.deterministic" = "The 100% conditions are met. This attempt is deterministic — not a roll.";
 
@@ -1130,7 +1131,7 @@
    İKİZİ DEĞİL, onun kalıcı yüzeydeki karşılığıdır: `forge.tut.*` önekine
    dokunulmadı (tutorial kendi işini görmeye devam eder), çünkü bir tutorial
    anahtarı zorunlu beyanın yerine geçemez. */
-"forge.compliance.currency" = "P1X and Gold are in-game currencies, not real money. Nothing here pays out real-world value.";
+"forge.compliance.currency" = "Virtual $ and Gold are in-game currencies, not real money. Nothing here pays out real-world value.";
 
 /* Pack purchase coronation — the first payment's ceremony (ADIM 1, 2026-08-12) */
 "purchase.crown.pack.title" = "PACK SECURED";
@@ -1190,8 +1191,8 @@
 "forge.tut.gate.desc" = "Your RefineMaster must be at or above the item's current level, from +0 upward. Below it, the Reforge button is dead and tells you the level it wants. RefineMaster drops from Omegatsu.";
 "forge.tut.cost.title" = "What it costs";
 "forge.tut.cost.subtitle" = "Known before you commit";
-"forge.tut.cost.p1x.title" = "P1X";
-"forge.tut.cost.p1x.desc" = "Target level × 1,000,000,000 P1X. Reaching Ancient +0 costs 1,010,000,000,000. Earned in play.";
+"forge.tut.cost.p1x.title" = "$";
+"forge.tut.cost.p1x.desc" = "Target level × $10,000,000. Reaching Ancient +0 costs $10,100,000,000. Earned in play.";
 "forge.tut.cost.gold.title" = "Gold";
 "forge.tut.cost.gold.desc" = "Target level in Gold — 1,010 Gold for that same rung. Gold drops from Omegatsu, and Gold packs are also sold in the store.";
 "forge.tut.rate.title" = "How the number is built";
@@ -1210,7 +1211,7 @@
 "forge.tut.path.transition.desc" = "Standard +9 → Paragon +0 will not take a Copy Scroll. Bring a real +9.";
 "forge.tut.fail.title" = "If it misses";
 "forge.tut.fail.subtitle" = "Everything you lose, in one list";
-"forge.tut.fail.spent.title" = "P1X and Gold are already spent";
+"forge.tut.fail.spent.title" = "Virtual $ and Gold are already spent";
 "forge.tut.fail.spent.desc" = "Both are taken before the roll, and neither comes back on a miss.";
 "forge.tut.fail.burned.title" = "Sacrifice and scrolls burn";
 "forge.tut.fail.burned.desc" = "The sacrificed item and every Boost Scroll you loaded are consumed.";
@@ -1223,7 +1224,7 @@
 "forge.tut.transparency.determinism.title" = "A settled outcome exists";
 "forge.tut.transparency.determinism.desc" = "At 100 the result is fixed, not drawn.";
 "forge.tut.transparency.currency.title" = "Nothing here is real money";
-"forge.tut.transparency.currency.desc" = "P1X and Gold are in-game currencies. P1X is earned in play.";
+"forge.tut.transparency.currency.desc" = "Virtual $ and Gold are in-game currencies. Virtual $ is earned in play.";
 "forge.tut.footer.line.forge" = "The Reforge is still open behind this sheet.";
 // "forge.tut.footer.line.hub" = "This only becomes real at the Forge.";
 "forge.tut.footer.cta.back" = "Back to the Reforge";
@@ -1244,7 +1245,7 @@
 "tier.tut.ancient.desc" = "Flat 25% from here on — the floor does not move again. Equal-level sacrifice adds +50, five Boost Scrolls add +25. 25 + 50 + 25 = 100.";
 "tier.tut.ancient.example" = "Ancient +0 → Ancient +1";
 "tier.tut.primal.range" = "MAX";
-"tier.tut.primal.desc" = "The end of the ladder. The Reforge refuses the attempt before it takes a single P1X.";
+"tier.tut.primal.desc" = "The end of the ladder. The Reforge refuses the attempt before it takes a single cent.";
 "tier.tut.primal.example" = "Primal Ancient Keyboard";
 "tier.tut.rules.header" = "PROMOTION RULES";
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
@@ -1289,7 +1290,7 @@
 /* StreakHub — the promise that was never paid + the sourceless multiplier (ADIM 5) */
 "streak.reward.tomorrow" = "Tomorrow's chain: ";
 "streak.reward.restart" = "Restart chain: ";
-"streak.reward.pending" = "The chain counts. P1X waits for a verified account.";
+"streak.reward.pending" = "The chain counts. Virtual $ waits for a verified account.";
 "streak.drop.title" = "DROP RATE — BASE";
 "streak.drop.badge.perTap" = "PER OMEGATSU";
 "streak.drop.none" = "Nothing drops from 98.9% of Omegatsu sessions. That floor is the game — it is not for sale.";
@@ -1418,9 +1419,9 @@
 /* LFA action buttons — permanent names, not abbreviations (İ-01) */
 "lfa.action.tap.sub" = "ATTACK";
 "lfa.action.ulti.sub" = "BURN COMBO";
-"lfa.action.one.sub" = "%@ P1X";
+"lfa.action.one.sub" = "%@";
 "lfa.action.omeg.sub" = "BOSS · %@s";
-"lfa.onegetsu.insufficient" = "Not enough P1X for Onegetsu — %@ required.";
+"lfa.onegetsu.insufficient" = "Not enough Virtual $ for Onegetsu — %@ required.";
 "purchase.guide.a11y" = "How the store works";
 "auth.signup.fault.title" = "Sign-Up Failed";
 
@@ -1449,7 +1450,7 @@
 "Drop Rates" = "Drop Rates";
 "Item upgrade & reforge" = "Item upgrade & reforge";
 "Passive earning hub" = "Passive earning hub";
-"Right tap outside boss phase — instant +10 combo, costs 1M P1X." = "Right tap outside boss phase — instant +10 combo, costs 1M P1X.";
+"Right tap outside boss phase — instant +10 combo, costs $10,000." = "Right tap outside boss phase — instant +10 combo, costs $10,000.";
 "Special Moves" = "Special Moves";
 "Streak Protocol & drop analysis" = "Streak Protocol & drop analysis";
 "The Flow" = "The Flow";
@@ -1466,7 +1467,7 @@
 // Yield yalnız GEÇEN SÜREden hesaplanıyor (tycoon.service.ts:26); item/master
 // girdisi YOK. 12 saat tavanı doğru (MAX_OFFLINE_HOURS = 12) ve korundu.
 "lfa.laser.blurb" = "The laser runs on what you built. It holds up to 12 hours — come back and take it.";
-"lfa.laser.rate" = "%@ P1X / HOUR";
+"lfa.laser.rate" = "%@ / HOUR";
 "lfa.laser.status.none" = "Nothing waiting. The laser fills while you are gone.";
 "lfa.laser.status.ready" = "Tap to harvest what the laser built while you were away.";
 
@@ -1513,7 +1514,7 @@
    bu oyunun kanonik sözünü ("P1X is earned exclusively through gameplay")
    çürütürdü. P1X kazanılır: çıkış LFA'dır. */
 "insufficient.cta.getGold" = "Get Gold";
-"insufficient.cta.earnP1X" = "Earn P1X";
+"insufficient.cta.earnP1X" = "Earn $";
 
 /* E-03/E-04 (2026-08-13) — PARA PRIMER'İNİN BİRİNCİL ÇIKIŞI.
    Sheet'in tek çıkışı `xmark`ti: oyuncu iki paranın kuralını okuyup
@@ -1521,7 +1522,7 @@
    bir İLERLETEN aksiyon taşır). İki kapı da dürüst: Gold satın alınabilir,
    P1X yalnız kazanılır. */
 "currency.primer.cta.gold" = "Get Gold";
-"currency.primer.cta.p1x" = "Earn P1X in LFA";
+"currency.primer.cta.p1x" = "Earn $ in LFA";
 
 /* Y-01 / C9 (2026-08-13) — ORDER HUB anahtarlandı.
    Bu dosya C9 sınıfının EN YOĞUN yeriydi: 13 nesir literali TR tablosunda
@@ -1551,11 +1552,11 @@
 "activity.lfa.enter" = "ENTER LFA";
 "activity.market.eyebrow" = "◇  MARKET OPERATIONS  ◇";
 "activity.market.subtitle" = "Pro Trading · Blockchain";
-"activity.market.simNote" = "Live data · virtual $ — gameplay only.";
-"activity.market.gameplayOnly" = "GAMEPLAY ONLY";
+"activity.market.simNote" = "Real prices. Virtual money. The decisions are yours.";
+"activity.market.gameplayOnly" = "● LIVE DATA · VIRTUAL $";
 "activity.market.open" = "OPEN MARKET";
 "activity.gameModules" = "GAME MODULES";
-"activity.quest.dailyOps" = "DAILY OPS";
+"activity.quest.dailyOps" = "DAILY QUESTS";
 "activity.quest.cleared" = "✓ CLEARED";
 "activity.badge.setBonus" = "SET BONUS";
 "activity.badge.equip3" = "Equip 3 to awaken your mastery";
@@ -1575,7 +1576,7 @@
 "purchase.founder.genesisOnly" = "GENESIS ONLY";
 "pro.sim.fromLiveData" = "LIVE MARKET DATA";
 "sim.badge" = "VIRTUAL $";
-"pro.hud.upnlSim" = "uPNL · sim";
+"pro.hud.upnlSim" = "uPNL · virtual $";
 "pro.closeAll.heldTitle" = "THE LEDGER HELD";
 "pro.closeAll.heldBody" = "Nothing was closed. Your positions stand — try again.";
 "pro.coinSelect.title" = "Select Coin";
@@ -1597,7 +1598,7 @@
 
 // ── C9 erimesi D2 (2026-08-14): Caravan · LongShort · VIP · MerchantZone · Daily ──
 "caravan.p1x.earnedTitle" = "Earned in Play";
-"caravan.p1x.earnedBody" = "P1X is never sold — earned in play. Play daily to grow.";
+"caravan.p1x.earnedBody" = "Virtual $ is never sold — earned in play. Play daily to grow.";
 "caravan.premium.active" = "PREMIUM ACTIVE";
 "caravan.premium.manage" = "MANAGE SUBSCRIPTION";
 "trade.leverage.roadStarts" = "The road starts at 1x";
@@ -1623,7 +1624,7 @@
 "daily.op.progress" = "YOUR PROGRESS";
 "daily.op.nextRotation" = "NEXT ROTATION";
 "daily.op.takePosition" = "Take Today's Position";
-"daily.op.playLfa" = "Or play today's LFA challenge";
+"daily.op.playLfa" = "Or play today's Daily Operation in LFA";
 
 // ── C9 erimesi D3 (2026-08-14): törenler · onboarding · pozisyon · forge yolu ──
 "dojo.return.waits" = "THE DŌJŌ WAITS";
@@ -1648,7 +1649,7 @@
 "onboarding.s1.promise.lfa" = "Tap to train your focus.";
 "onboarding.s1.promise.discipline" = "Miss a day — back to zero.";
 "onboarding.s1.promise.identity" = "Three paths. Earn one.";
-"onboarding.s1.position" = "Real prices. Virtual money. Real discipline.";
+"onboarding.s1.position" = "Live Data · Virtual Money · Real Discipline";
 "onboarding.s1.tagline" = "Train your focus. Build your streak.";
 "onboarding.s2.eyebrow" = "THE HEART OF THE GAME";
 "onboarding.s3.eyebrow" = "DISCIPLINE PROTOCOL";
@@ -1684,7 +1685,7 @@
 "activity.header.getGold" = "GET GOLD";
 "activity.hero.loadout" = "YOUR LOADOUT";
 "activity.hero.chronicle" = "THE CHRONICLE";
-"terminal.price.lastKnown" = "LAST KNOWN";
+"terminal.price.lastKnown" = "LAST TRADE";
 "identity.rail.title" = "THE DŌJŌ — IDENTITY LINES";
 "identity.rail.explore" = "EXPLORE →";
 "nav.offline.reconnecting" = "OFFLINE • RECONNECTING — PLAY HOLDS";
@@ -1778,14 +1779,14 @@
 "lfa.laser.harvestBody" = "What the laser built while you were gone. It stops filling at 12 hours.";
 "lfa.laser.harvestEmpty" = "Nothing built yet — the laser needs about a minute since your last claim.";
 "wallet.barbell.what.title" = "What is Barbell Strategy?";
-"wallet.barbell.what.body" = "The Barbell Strategy splits your resources into two pools: a safe pool (90%) and an action pool (10%). This prevents you from risking all your P1X on a single move.";
+"wallet.barbell.what.body" = "The Barbell Strategy splits your resources into two pools: a safe pool (90%) and an action pool (10%). This prevents you from risking all your Virtual $ on a single move.";
 "wallet.barbell.how.title" = "How Does It Work?";
-"wallet.barbell.how.body" = "When Barbell Strategy is ON, you can open positions in the Crypto Market using up to 10% of your total P1X. The remaining 90% stays protected. When it's OFF, the Crypto Market is disabled and your P1X follows Streak signals only.";
+"wallet.barbell.how.body" = "When Barbell Strategy is ON, you can open positions in the Crypto Market using up to 10% of your total Virtual $. The remaining 90% stays protected. When it's OFF, the Crypto Market is disabled and your Virtual $ follows Streak signals only.";
 "wallet.barbell.benefits.title" = "Benefits";
-"wallet.barbell.benefits.body" = "• Protects your P1X balance from big losses\n• Teaches resource management\n• Forces strategic thinking about which moves to make\n• Balances safety with opportunity";
+"wallet.barbell.benefits.body" = "• Protects your Virtual $ balance from big losses\n• Teaches resource management\n• Forces strategic thinking about which moves to make\n• Balances safety with opportunity";
 "wallet.barbell.why.title" = "Why It Matters";
-"wallet.barbell.why.body" = "The Barbell Strategy adds depth to gameplay by making every decision meaningful. Choose wisely — your P1X depends on it!";
-"wallet.barbell.positioning" = "Real prices. Virtual money. Real discipline.";
+"wallet.barbell.why.body" = "The Barbell Strategy adds depth to gameplay by making every decision meaningful. Choose wisely — your Virtual $ depends on it!";
+"wallet.barbell.positioning" = "Live Data · Virtual Money · Real Discipline";
 "lfa.mode.group.play" = "PLAY";
 "lfa.mode.group.manage" = "MANAGE";
 "empty.market.title.filtered" = "Nothing Matches";
@@ -1834,8 +1835,8 @@
 "lfa.equipment.hero" = "Earned gear. Sharper chains.";
 "lfa.mr.peakAps" = "PEAK ATTACKS/SEC";
 "caravan.gold.blurb" = "Reforge fuel. Market coin.";
-"subs.p1xRule" = "P1X is never sold — earned in play. Only Gold, scrolls, and items trade.";
-"subs.p1xRuleShort" = "P1X is never sold.";
+"subs.p1xRule" = "Virtual $ is never sold — earned in play. Only Gold, scrolls, and items trade.";
+"subs.p1xRuleShort" = "Virtual $ is never sold.";
 "SEALED" = "SEALED";
 "trade.locked.title" = "Set by mode";
 "trade.locked.limitOnBuy" = "Buys fill at market price. Limit stands on the sell side.";
@@ -1908,17 +1909,17 @@
 "Mine-Rift" = "Mine-Rift";
 "menu.sealed.title" = "Sealed.";
 "menu.sealed.body" = "Earned worlds open later.";
-"market.cta.earnP1x" = "Earn P1X in LFA";
+"market.cta.earnP1x" = "Earn $ in LFA";
 "tutorialhub.sub.lfa" = "Tap, swipe, the Combo Ladder — and the full handbook";
 "tutorialhub.sub.streak" = "Daily habit — keep the flame alive";
 "tutorialhub.sub.forge" = "Probability shown first, 100% path always";
 "tutorialhub.sub.tier" = "Standard → Paragon → Ancient → Primal";
 "tutorialhub.sub.subscription" = "What Premium / Pro / Ultimate unlock";
 "guide.title" = "Subscriptions Guide";
-"purchase.economy.contract" = "P1X is earned in play and cannot be bought. Every upgrade stays reachable through gameplay.";
-"guide.p1x.title" = "P1X (PRIMARY CURRENCY)";
-"guide.p1x.i1" = "P1X is earned in play (Laser Focus Again combos, missions)";
-"guide.p1x.i2" = "P1X CANNOT be purchased with real money";
+"purchase.economy.contract" = "Virtual $ is earned in play and cannot be bought. Every upgrade stays reachable through gameplay.";
+"guide.p1x.title" = "VIRTUAL $ (PRIMARY CURRENCY)";
+"guide.p1x.i1" = "Virtual $ is earned in play (Laser Focus Again combos, missions)";
+"guide.p1x.i2" = "Virtual $ CANNOT be purchased with real money";
 "guide.p1x.i3" = "Used for Reforge enhancement costs, market deployments";
 "guide.gold.title" = "GOLD (SECONDARY CURRENCY)";
 "guide.gold.i1" = "Gold can be purchased via Gold Packages";
@@ -1937,7 +1938,7 @@
 "guide.drop.i5" = "A subscription delivers the gear on day one — the discipline is still yours to earn.";
 "guide.forge.title" = "QUANTUM REFORGE";
 "guide.forge.i1" = "Upgrade items through 4 tiers: Standard > Paragon > Ancient > Primal Ancient";
-"guide.forge.i2" = "Requires Gold + P1X + sacrifice item + Laser Focus Again Villain equipped";
+"guide.forge.i2" = "Requires Gold + Virtual $ + sacrifice item + Laser Focus Again Villain equipped";
 "guide.forge.i3" = "Boost Scrolls add +5% success chance (x +25%)";
 "guide.forge.i4" = "Copy Scrolls replace sacrifice items (sacrifice replacement)";
 
@@ -2033,7 +2034,7 @@
 "orderhub.away.many" = "Away %d days · your Order stood without you";
 "reader.loading.title" = "The Reader on The Keyboard";
 /* W7 Y-05k — Onegetsu satırı K-LFA-1 sonrası hâliyle anahtarlandı */
-"lfa.tutorial.onegetsu.desc" = "Right tap outside boss phase — +10 combo, costs 1M P1X.";
+"lfa.tutorial.onegetsu.desc" = "Right tap outside boss phase — +10 combo, costs $10,000.";
 /* lfa.tut.* — el kitabı tam lokalizasyonu (kanonik adlar [K] EN literal kalır) */
 "lfa.tut.nav.hub.sub" = "Streak Protocol & drop analysis";
 "lfa.tut.nav.equip.sub" = "Badge slots & loadout";
@@ -2109,7 +2110,7 @@
 "lfa.tut.forge.grind.d" = "Every upgrade reachable through gameplay. No purchase required.";
 "lfa.tut.virtual.title" = "Virtual Only";
 "lfa.tut.virtual.sub" = "Nothing converts to real money";
-"lfa.tut.virtual.p1x.t" = "P1X is Gameplay-Only";
+"lfa.tut.virtual.p1x.t" = "Virtual $ is Gameplay-Only";
 "lfa.tut.virtual.p1x.d" = "Earned in play. Cannot be purchased, traded, or exchanged.";
 "lfa.tut.virtual.gold.t" = "Gold is Virtual";
 "lfa.tut.virtual.gold.d" = "Earnable or purchasable. Used for Reforge and marketplace.";
@@ -2202,7 +2203,7 @@
 "streak.tut.sec.frames" = "STREAK FRAMES";
 "streak.tut.sec.anticheat" = "ANTI-CHEAT";
 "streak.tut.sec.tips" = "TIPS";
-"streak.tut.streak.1" = "One chain, one closed position, or one daily challenge → streak +1";
+"streak.tut.streak.1" = "One chain, one closed position, or one Daily Operation → streak +1";
 "streak.tut.streak.2" = "Miss a day → streak resets to 1";
 "streak.tut.streak.3" = "Day boundary: 00:00 UTC";
 "streak.tut.streak.4" = "Longest streak ever is preserved";
@@ -2215,10 +2216,10 @@
 "streak.tut.drop.3" = "higher streak → faster combo accumulation in 3.7s";
 "streak.tut.drop.4" = "more combo locked → better tier roll chance";
 "streak.tut.drop.5" = "streak speeds combo accumulation → drop lock is read from combo";
-"streak.tut.daily.1" = "First chain of the day grants P1X bonus";
-"streak.tut.daily.2" = "reward = streakDays × 1,000 P1X";
-"streak.tut.daily.3" = "streak 10 → +10K P1X / day";
-"streak.tut.daily.4" = "streak 100 → +100K P1X / day";
+"streak.tut.daily.1" = "First chain of the day grants a Virtual $ bonus";
+"streak.tut.daily.2" = "reward = streakDays × $10";
+"streak.tut.daily.3" = "streak 10 → +$100 / day";
+"streak.tut.daily.4" = "streak 100 → +$1,000 / day";
 "streak.tut.daily.5" = "Same-day repeat chains do NOT re-grant";
 "streak.tut.effort.1" = "Tracks your all-time peak APS";
 "streak.tut.effort.2" = "Updated each Omegatsu completion";
@@ -2228,7 +2229,7 @@
 "streak.tut.anticheat.3" = "Drop still rewards; only ranking is paused";
 "streak.tut.tips.1" = "1 chain/day is enough to keep streak alive";
 "streak.tut.tips.2" = "Higher streak → every tap inside Omegatsu builds more combo → richer drops";
-"streak.tut.tips.3" = "Daily P1X compounds — early start pays off";
+"streak.tut.tips.3" = "Daily Virtual $ compounds — early start pays off";
 "streak.frame.dayPlus" = "Day %d+";
 
 /* ── Başarımlar. AD kazanılan unvandır ([K], iki dilde de EN — F3.1
@@ -2268,9 +2269,9 @@
 "ach.forge_primal.title" = "Primal Crown";
 "ach.forge_primal.desc" = "Reforge an item to Primal Ancient (MAX).";
 "ach.wealth_p1x_1m.title" = "Millionaire";
-"ach.wealth_p1x_1m.desc" = "Accumulate 1,000,000 P1X.";
+"ach.wealth_p1x_1m.desc" = "Accumulate $10,000.";
 "ach.wealth_p1x_1b.title" = "Billionaire";
-"ach.wealth_p1x_1b.desc" = "Accumulate 1,000,000,000 P1X.";
+"ach.wealth_p1x_1b.desc" = "Accumulate $10,000,000.";
 "ach.wealth_gold_1k.title" = "Caravan Master";
 "ach.wealth_gold_1k.desc" = "Hold 1,000 Gold.";
 "ach.collector_master_1.title" = "Apprentice";
@@ -2356,7 +2357,7 @@
 "purchase.compare.sub" = "First-grant + monthly renewal breakdown · compliance notes";
 "purchase.pathVow.neutral" = "Not a purchase — your commitment to the path. Ascend, and the world learns your name.";
 "purchase.gold.what" = "WHAT IS GOLD?";
-"purchase.gold.body" = "Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play.";
+"purchase.gold.body" = "Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play.";
 "purchase.drop.title" = "LASER FOCUS AGAIN DROP RATES";
 "purchase.drop.sub" = "Each 3.7s Omegatsu can drop:";
 "purchase.drop.none.tier" = "Nothing";
@@ -2440,7 +2441,7 @@
 "pass.lane.free" = "FREE";
 "pass.lane.premium" = "PREMIUM";
 "pass.buy.closing" = "The season closes soon. Buy the lane now and what you have already earned on it stays yours.";
-"pass.buy.neutral" = "The top lane is bought once and never closes. Gold and items only — never P1X.";
+"pass.buy.neutral" = "The top lane is bought once and never closes. Gold and items only — never Virtual $.";
 "pass.earnHxp" = "EARN HXP";
 "pass.nextMilestone" = "NEXT MILESTONE";
 "pass.seasonEndsIn" = "SEASON ENDS IN %@";
@@ -2485,7 +2486,7 @@
    korur. [K]: Gold · P1X · Laser Focus Again · PRIMAL ANCIENT ·
    RefineMaster · Copy Scroll · Boost Scroll · Standard · tier. */
 "forge.err.gold" = "Not enough Gold — buy a Gold pack or earn more from drops.";
-"forge.err.p1x" = "Not enough P1X — earn more by playing Laser Focus Again.";
+"forge.err.p1x" = "Not enough Virtual $ — earn more by playing Laser Focus Again.";
 "forge.err.maxLevel" = "This item is already at PRIMAL ANCIENT (maximum level).";
 "forge.err.masterLow" = "RefineMaster +%d required (yours +%d).";
 "forge.err.masterNone" = "RefineMaster +%d required — earn one from drops.";
@@ -2636,7 +2637,7 @@
    gösterir, ödül VAAT ETMEZ ("kazan/topla" demez) — kampanyayı sunucu
    doğurur, bu ekran onu ısmarlayamaz. "Highway Pass" kanonik ad, ÇEVRİLMEZ. */
 "rewards.empty.cta" = "Open Highway Pass";
-"wallet.p1x" = "P1X WALLET";
+"wallet.p1x" = "VIRTUAL $ WALLET";
 "wallet.yourItems" = "Your Items";
 "wallet.realizeAll" = "Realize All Positions";
 "wallet.openPositions" = "Open Positions";
@@ -2858,7 +2859,7 @@
 "subsTut.title" = "Subscriptions";
 "subsTut.hero.title" = "Choose your tempo";
 "subsTut.hero.body" = "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone.";
-"subsTut.compliance.body" = "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.";
+"subsTut.compliance.body" = "Subscriptions grant Gold, scrolls, and items — never Virtual $. Virtual $ is gameplay-only.";
 "subsTut.block.first" = "FIRST PURCHASE / GIFT";
 "subsTut.block.monthly" = "MONTHLY RENEWAL";
 "subsTut.billing.title" = "HOW BILLING WORKS";
@@ -2922,14 +2923,14 @@
 "daily.ch.playCta" = "Play Today's Challenge";
 "daily.ch.loadError" = "Couldn't load today's challenge";
 "daily.ch.retry" = "Try Again";
-"daily.ch.reachTarget" = "Reach %d chains today — the purse pays in P1X.";
-"daily.ch.claimCta" = "CLAIM %d P1X";
-"daily.ch.claimed" = "Reward claimed — +%d P1X added";
+"daily.ch.reachTarget" = "Reach %d chains today — the purse pays in Virtual $.";
+"daily.ch.claimCta" = "CLAIM %@";
+"daily.ch.claimed" = "Reward claimed — +%@ added";
 "daily.ch.protocol" = "PROTOCOL";
 "daily.ch.rules" = "RULES";
 "daily.ch.rule1" = "Same modifier worldwide each UTC day.";
 "daily.ch.rule2" = "Play LFA — your normal session counts.";
-"daily.ch.rule3" = "Hit the target chain — the purse pays in P1X.";
+"daily.ch.rule3" = "Hit the target chain — the purse pays in Virtual $.";
 "daily.ch.rule4" = "Resets at UTC midnight. The week runs a fixed rotation.";
 "daily.ch.subtitle" = "Each UTC day sets one target and one purse.\nSame board for everyone.";
 /* 🔒 `daily.ch.bonusChip` KALDIRILDI (2026-08-22) — dönüştü, silinmedi.
@@ -3075,7 +3076,7 @@
 "streak.sustainedFocus" = "Sustained focus. The path holds.";
 "tutorials.streakSystem" = "Streak System";
 "tutorials.subscriptionTiers" = "Subscription Tiers";
-"quest.dailyOpsCleared" = "Daily Ops Cleared";
+"quest.dailyOpsCleared" = "Daily Quests Cleared";
 "equip.toSlot" = "Equip to Slot %d";
 "lfa.chainNumber" = "chain #%d";
 "identity.collected" = "%d/%d COLLECTED";
@@ -3149,7 +3150,7 @@
    ve bir COMPLIANCE cumlesi tasiyordu. */
 "trial.feel.body" = "Trade at %@x — the %@ Keyboard feel, %@ uses. In-game — virtual currency only.";
 "trial.feel.topTier" = "top-tier";
-"positions.closeAll.body" = "Closes all %@ positions at current prices. P1X balance updates.";
+"positions.closeAll.body" = "Closes all %@ positions at current prices. Virtual $ balance updates.";
 
 /* YEREL BILDIRIMLER TR'ye CEVRILDI (2026-08-17). C13 yalniz enterpolasyonlu
    olani yakalamisti; dosyanin TAMAMI olculunce 6 ham dize cikti. Emsal:
@@ -3168,8 +3169,8 @@
    yuzdelerde. */
 "daily.claim.title.first" = "Daily Champion";
 "daily.claim.title" = "Daily Operation Complete";
-"daily.claim.body.first" = "First daily challenge claimed — +%@ P1X. The streak is yours.";
-"daily.claim.body" = "+%@ P1X added to your wallet";
+"daily.claim.body.first" = "First Daily Operation claimed — +%@. The streak is yours.";
+"daily.claim.body" = "+%@ added to your wallet";
 "orders.closingSoon.body" = "%@'s week is nearly settled — every chain still counts.";
 "tpsl.hint.noRoom" = "At this leverage there is no room for a stop: liquidation sits %@ from your entry. Liquidation IS your stop — it closes at 100%% of your margin.";
 "tpsl.hint.narrow" = "Between %@ and %@ · ⚠︎ that's %@ of price. One tick can jump straight past it into liquidation.";
@@ -3180,7 +3181,7 @@
 "games.bouts.allOpen" = "TODAY ALL %@ FULL-REWARD BOUTS OPEN";
 /* Market hasat ONAY diyalogu — sayi politikasi §7b.2 FACT-5/6 korunur:
    miktarlar TAM, ucret BIRIMLI. */
-"market.harvest.confirm" = "Harvest %@ positions for %@ P1X earned. Fee: %@ GOLD. Proceed?";
+"market.harvest.confirm" = "Harvest %@ positions for %@ earned. Fee: %@ GOLD. Proceed?";
 "market.harvest.cta" = "Confirm";
 "market.harvest.cta.busy" = "Realizing...";
 
@@ -3207,7 +3208,7 @@
 "account.email.verification.resend" = "SEND IT AGAIN";
 "account.email.verification.sent" = "Link sent. Open it from your inbox, then come back here — this screen checks again.";
 "onboarding.s4.locked.a11y" = "Not yet — earn this path";
-"market.price.stale.a11y" = "Old price — no trades in the last 24 hours";
+"market.price.stale.a11y" = "Last trade over 24 hours ago";
 
 /* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
 "guest.link.tryAnother" = "USE ANOTHER E-MAIL";
@@ -3413,7 +3414,7 @@
 "vip.ladder.here" = "YOU ARE HERE";
 "leaderboard.self.row" = "YOU · #%1$d · %2$@";
 "daily.card.title" = "Today's Mission";
-"daily.card.body" = "Hit today's chain target. The purse pays in P1X.";
+"daily.card.body" = "Hit today's chain target. The purse pays in Virtual $.";
 "daily.ch.weekRail" = "THIS WEEK";
 "events.cal.now.empty" = "Nothing is live right now.";
 "events.cal.soon.empty" = "Nothing scheduled yet.";
@@ -3711,6 +3712,9 @@
 "errors.social.giftNoItem" = "userItemId is required";
 "errors.social.giftNoTarget" = "toUserId is required";
 "errors.social.giftSelf" = "Cannot gift to yourself";
+"errors.pack.giftPackUsed" = "You have already opened your gift pack";
+"errors.pack.giftPackCosmeticOnly" = "The gift pack can only be a Cosmetic Pack";
+"errors.sk.notTransferable" = "Keyboards, Quantum Reforge Masters and cosmetics stay in your inventory: they can't be gifted, traded or sold.";
 "errors.social.giftClaimed" = "Gift already claimed";
 "errors.social.giftCodeInvalid" = "Gift code must be 16 characters";
 "errors.social.giftNotFound" = "Gift not found";
@@ -3941,7 +3945,7 @@
 "sk.cip.btc.fall" = "BTC FALL";
 "sk.cip.clash" = "CLASH";
 "sk.cip.council" = "COUNCIL";
-"sk.cip.daily.challenge" = "DAILY CHALLENGE";
+"sk.cip.daily.challenge" = "DAILY OP";
 "sk.cip.events" = "EVENTS";
 "sk.cip.fight.arena" = "FIGHT ARENA";
 "sk.cip.games" = "GAMES";
@@ -4001,7 +4005,7 @@
 "sk.cekmece.caravan" = "CARAVAN";
 "sk.cekmece.clash" = "CLASH";
 "sk.cekmece.council" = "COUNCIL";
-"sk.cekmece.daily.challenge" = "DAILY CHALLENGE";
+"sk.cekmece.daily.challenge" = "DAILY OPERATION";
 "sk.cekmece.day.ledger" = "DAY LEDGER";
 "sk.cekmece.events" = "EVENTS";
 "sk.cekmece.fight.arena" = "FIGHT ARENA";
@@ -4190,6 +4194,7 @@
 "sk.rozet.sanal" = "VIRTUAL $";
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 MIN";
 "sk.terminal.sonGorulen" = "last seen %@ · %d s";
+"sk.terminal.grafik.canliYok" = "OFFLINE · no live price";
 "sk.terminal.sonGorulenKisa" = "last seen · %d s";
 "sk.terminal.baglaniyor" = "Connecting to live prices · up to 8 s";
 "sk.terminal.kapali" = "The terminal is not open on this server yet.";
@@ -4198,8 +4203,9 @@
 "sk.terminal.hata.bakiye" = "Not enough virtual dollars.";
 "sk.terminal.hata.batarya" = "No battery left for this mode.";
 "sk.terminal.hata.tetik" = "That trigger is on the wrong side of the price.";
-"sk.terminal.hata.deneme" = "Ranked opens after the trial.";
+"sk.terminal.hata.deneme" = "Trial keyboards stay in Fun · nothing opened. Equip your own keyboard for Ranked.";
 "sk.terminal.hata.degisti" = "The position closed a moment ago · see the trade record.";
+"sk.terminal.hata.klavye" = "Your equipped keyboard changed · nothing opened. Check the new costs and open again.";
 "sk.terminal.hata.hesap" = "Sign in to trade.";
 "sk.terminal.hata.kaynak" = "No live source yet.";
 "sk.terminal.hata.yok" = "That position is gone.";
@@ -4337,7 +4343,7 @@
 "sk.ajan.pozisyonYok" = "No open position. I’m cool and waiting.";
 "sk.ajan.pozisyonSatiri" = "%@ %@ %@ · liquidation %@, %@%% away";
 "sk.ajan.pozisyonDar" = "Tight: say \"close\" and I arm the key.";
-"sk.ajan.gorevler" = "Your quests and Daily Ops live in the streak hub.";
+"sk.ajan.gorevler" = "Your quests live in the streak hub.";
 "sk.ajan.deneme" = "The trial lends a higher keyboard for a while; its clock lives in the wallet sheet.";
 "sk.ajan.bakiyeYok" = "Sign in and I’ll count for you.";
 "sk.ajan.bakiye" = "%@ virtual · %@ gold · %@ H2O.";
@@ -4393,7 +4399,7 @@
 "sk.ajan.satoshi" = "Satoshi typed the first block on these keys. I remember the rhythm, not the face.";
 "sk.ajan.tesekkur" = "Anytime. Keys click.";
 "sk.ajan.varsayilan" = "I turn commands into orders, read markets and run the game. Try \"brief sol\", \"long sol 250\", \"quests\" or \"help\".";
-"sk.terminal.hata.rankedKapali" = "Ranked is closed on this server · nothing opened";
+"sk.terminal.hata.rankedKapali" = "Ranked isn't open yet · KEYS lanes pay once it opens";
 
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */
 "sk.terminal.poz.baslik" = "OPEN POSITIONS";
@@ -4426,6 +4432,8 @@
 "sk.terminal.sebep.sl" = "stop-loss";
 "sk.terminal.sebep.tp" = "take-profit";
 "sk.terminal.sebep.trail" = "trailing stop";
+"sk.terminal.sebep.trialEnded" = "trial ended";
+"sk.terminal.sebep.legendLost" = "keyboard lost";
 "sk.terminal.kayit.baslik" = "SIGNED TRADE RECORD";
 "sk.terminal.kayit.ayMaliyeti" = "This month you paid %@ in costs.";
 "sk.terminal.kayit.bos" = "Closed trades appear here, each signed with its price and timestamp.";
@@ -4443,6 +4451,8 @@
 
 /* M3 · I4-B — Manipulation + Token Launch (SKPiyasaServisi · SK/Ekranlar/{Manipulation,Launch}) */
 "sk.m3.durum.kapali" = "NOT OPEN ON THIS SERVER";
+"sk.m3.durum.soruluyor" = "CONNECTING…";
+"sk.m3.durum.acik" = "CONNECTED · OPEN ON THIS SERVER";
 "sk.m3.piyasa.acik" = "ON";
 "sk.m3.piyasa.akis" = "LIVE LAUNCHES";
 "sk.m3.piyasa.akis.bos" = "EMPTY · NO LAUNCH IN THE LAST 90 MIN · BE THE FIRST";
@@ -4598,6 +4608,9 @@
 "sk.terminal.official.link" = "Official store";
 "sk.terminal.official.link.a11y" = "Open the official store";
 "sk.terminal.coins.bos" = "No coin markets yet.";
+"sk.terminal.hata.kendiKlavye" = "Ranked needs your own keyboard equipped";
+"sk.terminal.hata.hesapBagla" = "You can keep playing. Connect your account with Apple or Google to collect.";
+"sk.terminal.hata.macModu" = "Match positions run on the match's own rules · they don't open in Ranked";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Reading the official catalog…";
 "sk.caravan.official.cevrimdisi" = "The official store needs the game server.";
@@ -4634,7 +4647,7 @@
 "sk.ors.defter.master" = "Master";
 "sk.ors.defter.oldu" = "reforged";
 "sk.ors.defter.saglam" = "item intact";
-"sk.ors.durum.hesap" = "Link your account to reforge keyboards.";
+"sk.ors.durum.hesap" = "Connect your account with Apple or Google first.";
 "sk.ors.durum.kapali" = "Keyboard reforging isn't open on this account.";
 "sk.ors.durum.offline" = "OFFLINE — no server connection.";
 "sk.ors.durum.oturum" = "Sign in to see your keyboards.";
@@ -4737,7 +4750,7 @@
 "sk.paket.hata.gold" = "Not enough gold for this pack.";
 "sk.paket.hata.h2o" = "Not enough H2O for this pack.";
 "sk.paket.hata.geriAlim" = "This item can no longer be sold back.";
-"sk.paket.hata.hesap" = "Link your account to open packs.";
+"sk.paket.hata.hesap" = "Connect your account with Apple or Google first.";
 "sk.paket.hata.kapali" = "Packs are not open on this server yet.";
 "sk.paket.hata.ag" = "Server unreachable. Nothing was charged.";
 "sk.paket.defterBosBaslik" = "No openings yet";
@@ -4835,7 +4848,7 @@
 "terminal.marketPrice" = "Market Price";
 "terminal.priceLoading" = "Loading price information...";
 "terminal.limitPrice" = "Limit Price";
-"terminal.payInP1x" = "Pay in P1X";
+"terminal.payInP1x" = "Pay in $";
 "settings.appVersion.title" = "App Version";
 "settings.appVersion.info" = "App Information";
 "settings.appVersion.build" = "Build Number";
@@ -4888,9 +4901,9 @@
 "terminal.openPositions" = "Open Positions";
 "lfa.badgePassive" = "BADGE PASSIVE";
 "harvest.passive.offlineHours" = "Offline Hours";
-"harvest.passive.p1xEarned" = "P1X Earned";
+"harvest.passive.p1xEarned" = "$ Earned";
 "lfa.laser.offlineHours" = "OFFLINE HOURS";
-"lfa.laser.p1xEarned" = "P1X EARNED";
+"lfa.laser.p1xEarned" = "$ EARNED";
 "lfa.laser.manageEquipment" = "MANAGE EQUIPMENT";
 "lfa.mode.core" = "LASER FOCUS AGAIN CORE";
 "lfa.mode.coreSub" = "Tap, combo, unleash Omegatsu";
@@ -4928,11 +4941,104 @@
 "lfa.passive.locked" = "Equip 3 items to unlock";
 "rewards.campaign.active" = "ACTIVE";
 "rewards.campaign.ended" = "ENDED";
+"rewards.title" = "REWARDS";
+"rewards.info.duration" = "DURATION";
+"rewards.info.days" = "%dd";
+"rewards.info.reward" = "REWARD";
+"rewards.info.players" = "PLAYERS";
 "fight.cta.attackAgain" = "ATTACK AGAIN";
 "fight.cta.oneMore" = "ONE MORE BOUT";
 "settings.notif.streakReminderHint" = "22 h after each Omegatsu — \"your streak is at risk\"";
 "signal.trendProbability" = "Trend Probability\nIndicator";
 "activity.lfa.desc" = "Chain-link focus state.\nTrain sustained attention. Earn Gold drops.";
-"activity.market.desc" = "Live-data leverage. Virtual coins.\nNo real money, no real exchanges.";
+"activity.market.desc" = "Leverage on live data · virtual coins.";
 "nav.metric.online" = "online";
-"page.dailyChallenge" = "Daily Challenge";
+"page.dailyChallenge" = "Daily Operation";
+
+/* ── sk.train · ayna: Server src/content/sk/i18n (en) — elle düzenlenmez ── */
+"sk.train.bolum.bugun" = "TODAY'S LESSON";
+"sk.train.bolum.dersler" = "LESSONS";
+"sk.train.bolum.yollar" = "PATHS";
+"sk.train.bolum.ustalik" = "MASTERCLASS";
+"sk.train.bolum.ilerleme" = "PROGRESS";
+"sk.train.bolum.pratik" = "PRACTICE";
+"sk.train.kok.kapali" = "No lesson is open to play.";
+"sk.train.kok.apple" = "Education · VIRTUAL $ · not investment advice";
+"sk.train.kart.oynandigiYer" = "PLAYED IN";
+"sk.train.kart.sure" = "%1$@ CANDLES · %2$@ ROUNDS";
+"sk.train.kart.tur.KARAR" = "DECISION";
+"sk.train.kart.tur.ALGI" = "PERCEPTION";
+"sk.train.kart.tur.BILGI" = "KNOWLEDGE";
+"sk.train.durum.acik" = "OPEN";
+"sk.train.durum.bekliyor" = "WAITING";
+"sk.train.durum.bitti" = "DONE";
+"sk.train.durum.iflas" = "BUST";
+"sk.train.durum.void" = "VOID · NO DATA";
+"sk.train.durum.kacirildiGecerli" = "MISSED · AWAY";
+"sk.train.durum.kacirildiHata" = "MISSED · ONLINE";
+"sk.train.durum.kilitliYol" = "Opens when the %@ closing campaign ends.";
+"sk.train.durum.kilitliUstalik" = "Opens after the %@ closing campaign.";
+"sk.train.durum.karSartiYok" = "No profit needed: finish by the rules.";
+"sk.train.durum.turSayaci" = "ROUND %1$@ / %2$@";
+"sk.train.etiket.tur" = "ROUND";
+"sk.train.etiket.sefer" = "CAMPAIGN";
+"sk.train.etiket.defter" = "LEDGER";
+"sk.train.etiket.karne" = "SCORECARD";
+"sk.train.etiket.karneOrtalama" = "SCORECARD AVG";
+"sk.train.etiket.ucret" = "FEE · %@";
+"sk.train.etiket.brut" = "GROSS RESULT";
+"sk.train.etiket.net" = "NET RESULT";
+"sk.train.etiket.seri" = "Daily Streak";
+"sk.train.eylem.basla" = "START";
+"sk.train.eylem.yeniSefer" = "START A NEW CAMPAIGN";
+"sk.train.hata.MARKET_OFFLINE" = "OFFLINE · no live price, no round opens.";
+"sk.train.hata.LESSON_LOCKED" = "Not yet: the condition is written above.";
+"sk.train.hata.WINDOW_CLOSED" = "The decision window has closed.";
+"sk.train.hata.ROUND_CLOSED" = "This round is already closed.";
+"sk.train.hata.CAMPAIGN_CLOSED" = "This campaign has already ended.";
+"sk.train.hata.INVALID_DECISION" = "That choice is not valid for this round.";
+
+/* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
+   havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
+   STORMBORN · UNBROKEN) ve Laser Focus Again özel addır, iki dilde aynı. */
+"ach.cer.header" = "◇  ACHIEVEMENT UNLOCKED  ◇";
+"ach.tagline.chain" = "The chain continues.";
+"ach.tagline.attempt" = "One more attempt. Always.";
+"ach.tagline.tryAgain" = "Try again — even now.";
+"ach.tagline.milestone" = "Every milestone is the next chain link.";
+"ach.tagline.accumulate" = "Accumulate. Continue.";
+"ach.tagline.lfa" = "Laser Focus Again.";
+"daily.cer.header.first" = "◇  FIRST DAILY CLAIM  ◇";
+"daily.cer.header" = "◇  DAILY OPERATION COMPLETE  ◇";
+"quest.cer.header.worn" = "◇  %@ — DAILY QUESTS  ◇";
+"quest.cer.header" = "◇  DAILY QUESTS CLEARED  ◇";
+"quest.cer.voice.bushido" = "Every quest still and complete. Stillness is speed.";
+"quest.cer.voice.tempest" = "You cleared the board like a storm. Be the storm.";
+"quest.cer.voice.tetsu" = "Unbroken through every task. It only gets stronger.";
+"quest.cer.voice.none" = "Every daily quest complete. The chain holds.";
+"orders.win.header" = "◇  THE %@ RISE  ◇";
+
+/* dil-rol (2026-10-06, TF 2009 K5) — Keyboard profili satırları ve başlıkları
+   (TR'de anahtar yoktu, İngilizce düşüyordu). Çekmece adı `sk.cekmece.showcase` ile aynı söz. */
+"profile.item.showcase" = "Showcase";
+"profile.item.statistics" = "Statistics";
+"profile.header.showcase" = "SHOWCASE";
+"profile.header.statistics" = "STATISTICS";
+"showcase.set.hero" = "SHOWCASE SET";
+
+/* dil-rol (2026-10-06, TF 2009 K9) — Item Terminal oran satırı: son fiyat yoksa 0 uydurulmaz. */
+"terminal.price.none" = "No price yet";
+
+/* dil-rol düzeltme turu 2 — Activity Market kartı açık pozisyon sayacının etiketi (sabit EN "OPEN" idi). */
+"activity.market.openCount" = "OPEN";
+
+/* dil-rol düzeltme turu 2 — üst şerit eşitleme zamanı (sabit EN "just now / 5m ago" idi). */
+"nav.sync.now" = "just now";
+"nav.sync.ago" = "%@ ago";
+"item.gilded.inUse" = "EARNED IN USE";
+
+/* dil-rol 10-07 — Activity kahraman kartı: sınav sayacı (sabit EN idi). */
+"hero.trials.passed" = "%1$d OF %2$d TRIALS PASSED";
+
+/* dil-rol 10-07 (h.34) — Mine Rift günlük oran; "24 USD / 24 h." sabit EN idi. */
+"rift.rate.daily" = "24 virtual $ / 24 h";

@@ -145,7 +145,8 @@ struct CaravanTabs: View {
                     selectedTab = .gold
                 }
             },
-            TabItem(tab: .usd, title: "P1X") {
+            // dalga-8 (h.34): sekme etiketi "$" (P1X adı oyuncuya görünmez).
+            TabItem(tab: .usd, title: P1XSymbol.isaret) {
                 withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .usd
                 }

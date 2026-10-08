@@ -38,6 +38,13 @@ struct QuestHomeData: Decodable, Equatable {
     let serverNow: String
     let dayKey: String?
     let quests: [QuestEntryDTO]?
+    /// KARAR 53 (d) — günün görevleri bu hesapta TOPLANABİLİR mi (sunucu:
+    /// `claimQuest` kapısıyla aynı Classic ödül yüklemi). `false` → "Topla"
+    /// yerine bağlama yolu; ilerleme yine akar. `nil` (eski sunucu) → açık.
+    let rewardEligible: Bool?
+
+    /// Bu hesap kapıdan geçemiyor (yalnız açık `false`).
+    var baglamaGerekli: Bool { rewardEligible == false }
 }
 
 struct QuestHomeResponse: Decodable {

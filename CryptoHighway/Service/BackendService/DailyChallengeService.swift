@@ -100,6 +100,14 @@ struct DailyChallengeStatus: Decodable, Equatable {
     let hasMet: Bool
     let claimed: Bool
     let rewardP1x: Int
+    /// KARAR 53 (d) — claim kapısıyla aynı Classic ödül yüklemi (sunucu).
+    /// `false` → "Topla" yerine bağlama yolu. `nil` (eski sunucu) → açık.
+    let rewardEligible: Bool?
+
+    /// Hedef tuttu, alınmadı ve sunucu KABUL EDECEK.
+    var toplanabilir: Bool { hasMet && !claimed && rewardEligible != false }
+    /// Hedef tuttu, alınmadı ama bu hesap toplayamaz → bağlama yolu.
+    var baglamaGerekli: Bool { hasMet && !claimed && rewardEligible == false }
 }
 
 struct DailyChallengeClaimResult: Decodable, Equatable {

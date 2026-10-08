@@ -235,11 +235,23 @@ def muaf_mi(anahtar, sozluk):
     return any(m.endswith("*") and anahtar.startswith(m[:-1]) for m in sozluk)
 
 
+# ── AYNA İSTİSNASI (dalga-9, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──
+# MUAF (anlamca doğru kullanım) DEĞİLDİR: bu satırlar GERÇEK ihlaldir ama evi
+# Server'dır (`sk.*` aynası `ayna.py --i18n` bayt bayt yazar; elle değişen satırı
+# `sk_i18n_ayna_guard` kırmızı yakar). Düzeltme Server'da: `src/content/sk/i18n/
+# {en,tr}/train.json` › `hata.LESSON_LOCKED` (sözlük OPEN/READY/NOT YET). İstisna
+# YALNIZ bu (dil, anahtar, değer) üçlüsü içindir; değer değişirse (Server düzeltti,
+# ayna tazelendi) istisna BAYAT sayılır ve nöbet kırmızıya döner.
+# KAPANDI (dalga-10a, 2026-10-03): Server 935f55a2 "Not yet:/Henüz değil:" yazdı,
+# ayna tazelendi, iki istisna bayatladı ve silindi. Mekanizma kalır.
+D5_AYNA_ISTISNASI = {}
+
+
 def d5(dil, ciftler):
     """KAPI anlamındaki kilit dili (A kovası = kazanım, muaf)."""
     out = []
     for no, k, v in ciftler:
-        if muaf_mi(k, D5_MUAF):
+        if muaf_mi(k, D5_MUAF) or D5_AYNA_ISTISNASI.get((dil, k)) == v:
             continue
         # KAZANIM dili (`unlock` · TR "kilidini … aç") ve KİLİT YOKSAMASI
         # ("içeriği asla kilitlemez") sınıflandırmanın DIŞINDADIR; onları
@@ -303,6 +315,14 @@ def main() -> int:
                 kirmizi = 1
                 print(f"🔴 {etiket} ÖLÜ MUAFİYET · {anahtar} katalogda YOK — "
                       "muafiyet kaldırılmalı (kimsenin vermediği af)")
+
+    for (dil, anahtar), deger in sorted(D5_AYNA_ISTISNASI.items()):
+        if any(k == anahtar and v == deger for _, k, v in tablolar.get(dil, [])):
+            print(f"⚪ D5 AYNA İSTİSNASI · {dil} {anahtar} — gerçek ihlal, evi Server (düzeltme Server'a)")
+        else:
+            kirmizi = 1
+            print(f"🔴 D5 AYNA İSTİSNASI BAYAT · {dil} {anahtar} artık «{deger}» değil — "
+                  "istisnayı sil (kendiliğinden kapanır kuralı)")
 
     for kod, ad, fn in SINIFLAR:
         bulgular = [b for dil, c in tablolar.items() for b in fn(dil, c)]

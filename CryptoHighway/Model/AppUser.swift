@@ -26,3 +26,12 @@ struct AppUser: Decodable, Identifiable {
 }
 
 
+
+extension AppUser {
+    /// Oyuncunun GÖRÜNEN adı (dil-rol K12): `name` boş/yoksa kullanıcı adı.
+    /// Ayarlar profil başlığı "—" basıyordu (ad hesapta yok, kullanıcı adı var).
+    var gorunenAd: String {
+        let ad = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return ad.isEmpty ? username : ad
+    }
+}

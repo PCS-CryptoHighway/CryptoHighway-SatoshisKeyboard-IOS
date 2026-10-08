@@ -76,6 +76,8 @@ class MarketPlaceViewModel: ObservableObject {
             } receiveValue: { [weak self] resp in
                 guard let self else { return }
                 self.pairs = resp.data
+                // E-3/COINS — coin ağları (METİN adet) OFFERS'ın tamsayı akışına girmez.
+                self.pairs.removeAll { $0.coinSymbol != nil }
             }
             .store(in: &cancellables)
     }

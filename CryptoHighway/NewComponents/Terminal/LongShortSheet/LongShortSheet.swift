@@ -33,6 +33,10 @@ struct LongShortSheet: View {
         self._isShort = State(initialValue: isShort)
     }
     @State private var usdAmountInput: String = "0"
+    /// HATA YERİNDE — ön kontrol reddi (klavye yok · miktar 0) tuşun hemen
+    /// üstünde. Eskiden toast'tı; bu yüzey `.large` sheet olduğundan toast
+    /// kaplaması sheet'in ALTINDA kalıyordu (yalnız haptik duyuluyordu).
+    @State private var onKontrolReddi: (baslik: String, govde: String)?
     @State private var limitPriceInput: String = "0"
     @State private var isLimitPriceActive: Bool = false
     /// 2026-05-04 — Pro pozisyon açarken oyuncu Market/Limit serbest seçer
@@ -193,6 +197,20 @@ struct LongShortSheet: View {
             orderInfoPanel
                 .padding(.top, normalizeHeight(20))
 
+            if let red = onKontrolReddi {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                    Text(verbatim: red.baslik)
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
+                        .foregroundStyle(Color.rdlMetin)
+                    Text(verbatim: red.govde)
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
+                        .foregroundStyle(Color.rdlSoluk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, normalizeHeight(12))
+            }
+
             // MARK: Action Button
             // YÖN SÖZLÜĞÜ — buton kelimesi pozisyon kartındaki kelimeyle
             // AYNI. Trading-standard renk korunur: LONG (green) / SHORT (red).
@@ -204,28 +222,21 @@ struct LongShortSheet: View {
             ) {
                 // T16 — SESSİZ ÖLÜ TAP YOK. Buton hâlâ soluk görünür ama artık
                 // konuşur: gate MANTIĞI temassız (goToEquipScreen / 403 alert /
-                // tier renkleri aynen), yalnız reddin sesi var. Bu yüzey
-                // post-auth olduğu için toast host'u (MainTabView) ÇALIŞIR.
+                // tier renkleri aynen), reddin metni tuşun üstünde (toast
+                // kaplaması bu sheet'in altında kalıyordu — 2026-10-02).
+                onKontrolReddi = nil
                 guard !keyboardMissing else {
                     HapticManager.fire(.warning)
-                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
-                        "title": AppLocale.t("trade.leverage.roadStarts"),
-                        "message": AppLocale.t("trade.leverage.equipToOpen"),
-                        "icon": "keyboard",
-                        "color": Color.statusRehberHex,
-                    ])
+                    onKontrolReddi = (AppLocale.t("trade.leverage.roadStarts"),
+                                      AppLocale.t("trade.leverage.equipToOpen"))
                     return
                 }
                 // ADIM-6 [7] (teslimat ÖNCELİK #1) — miktar-0 sessiz ölü tap
                 // değil: buton konuşur. Görünüm aynen soluk; mantık temassız.
                 guard usdAmountInput != "0" else {
                     HapticManager.fire(.warning)
-                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
-                        "title": AppLocale.t("trade.amount.zeroTitle"),
-                        "message": AppLocale.t("trade.amount.zeroBody"),
-                        "icon": "number",
-                        "color": "8AA0AA",
-                    ])
+                    onKontrolReddi = (AppLocale.t("trade.amount.zeroTitle"),
+                                      AppLocale.t("trade.amount.zeroBody"))
                     return
                 }
                 guard !orderVM.isLoadingCreate else {
@@ -255,7 +266,9 @@ struct LongShortSheet: View {
                     side: TradeDirection.from(isShort: isShort).wireValue,
                     type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
                     mode: "MARKET",
-                    marginUsd: usdAmountInput,
+                    // dalga-8 (h.34): oyuncu sanal $ yazar; sunucu `baseEnergy`
+                    // P1X bekler (deployment.service: P1X havuzundan ayırır) → ×100.
+                    marginUsd: String(Int64(P1XSymbol.p1x(dolarGirdisi: Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0))),
                     price: price
                 ) {
                     SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .successPop)
@@ -306,7 +319,8 @@ struct LongShortSheet: View {
                 input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,
                 maxValue: isLimitPriceActive
                     ? Int(marketVM.lastPrice)
-                    : Int(userVM.wallet?.marketAvailableBalance ?? 0)
+                    // Girdi sanal $ → MAX da $: P1X bakiye ÷100, tam dolara AŞAĞI.
+                    : Int(((userVM.wallet?.marketAvailableBalance ?? 0) / P1XSymbol.p1xDolar).rounded(.down))
             )
             .padding(.top, normalizeHeight(16))
 
@@ -628,19 +642,16 @@ struct LongShortSheet: View {
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSolukIkincil)
 
-            // PARA İŞARETİ (P1XSymbol.swift) — ödenen tutar P1X'tir (hemen
-            // altındaki bakiye `marketAvailableBalance` = P1X). Hero punto
-            // olduğu için ÇİZİLMİŞ glif: çizgi kalınlığı bold gövdeye uyar.
+            // dalga-8 (h.34 + KARAR 52): ödenen tutarı oyuncu SANAL $ olarak
+            // yazar (gönderimde ×100 P1X); altındaki bakiye de $ (÷100).
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                P1XGlyph(size: normalize(30), font: .inter(normalize(32), weight: .bold))
-                Text(formattedPrice(Double(usdAmountInput) ?? 0))
+                Text(SKSanalDolar.metin(Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0, dil: AppLocale.paraDili))
                     .font(.inter(normalize(32), weight: .bold))
             }
             .foregroundStyle(isLimitPriceActive ? Color.rdlSolukIkincil : Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .padding(.top, normalizeHeight(8))
-            .p1xVoiceGroup(formattedPrice(Double(usdAmountInput) ?? 0))
 
             Spacer()
 
@@ -649,13 +660,12 @@ struct LongShortSheet: View {
                     .resizable()
                     .frame(width: normalizeWidth(12), height: normalizeWidth(12))
 
-                // PARA İŞARETİ (P1XSymbol.swift) — kullanılabilir bakiye P1X.
-                Text(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
+                // Kullanılabilir bakiye P1X → sanal $ (÷100, h.34).
+                Text(P1XSymbol.dolar(userVM.wallet?.marketAvailableBalance ?? 0, dil: AppLocale.paraDili))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .p1xVoice(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
             }
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))

@@ -53,16 +53,10 @@ struct CharacterHeroCard: View {
     }
     private var username: String { authVM.user?.username ?? "" }
     private var p1x: String {
-        let raw = userVM.wallet?.p1xBalance ?? "0"
-        let n = Double(raw.filter { $0.isNumber || $0 == "." }) ?? 0
-        // 🔴 AŞAĞI YUVARLA — GEREK-0864 (2026-08-23). Bu bir BAKİYE
-        // (`p1xBalance`) ve `.rounded()` varsayılanı yarımı YUKARI atar:
-        // oyuncu sahip OLMADIĞI parayı görürdü. Para yönü tek taraflıdır —
-        // gösterim asla gerçeğin üstüne çıkamaz ([[feedback-olcek-sessiz-yuvarlar]]).
-        // GEREK-0084 (2026-09-10) — BAKİYE bir FACT'tir, kahraman kartında da
-        // kısaltılmaz ("4.3q" değil "4,397,828,063,012"). Uzun sayı pill'de
-        // küçülerek sığar (`minimumScaleFactor`), asla yuvarlanarak değil.
-        return TrueScale.exact(Int(n.rounded(.down)))
+        // GEREK-0864 + GEREK-0084: bakiye bir FACT'tir, kısaltılmaz, oyuncunun
+        // lehine yuvarlanmaz. dalga-8 (h.34 + KARAR 52): P1X → sanal $ (÷100;
+        // P1X tam sayı cent'tir, yuvarlama yok) — "$43,978,280,630.12".
+        P1XSymbol.dolar(userVM.wallet?.p1xBalance ?? "0", dil: AppLocale.paraDili)
     }
 
     /// Kuşanılan hattın 5 item'ı — sahip olma durumuyla (Ryu-skin loadout).
@@ -89,7 +83,7 @@ struct CharacterHeroCard: View {
     private var loadoutFooter: (text: String, isBridge: Bool) {
         if let worn, ownedCount >= 3, ownedCount < 5 {
             let remain = 5 - ownedCount
-            return ("◇  \(remain) RELIC\(remain == 1 ? "" : "S") FROM \(worn.title)  ◇", true)
+            return (AppLocale.plural("relic.bridge", remain, worn.title), true)
         }
         // B0 ÖLÜ KOMUT FIX (2026-08-16): kuşanmamış oyuncuya — yani ölçüme göre
         // hesapların %92'sine — "EQUIP TO CHANGE YOUR PATH" yazıyordu. Kuşanacak
@@ -152,7 +146,7 @@ struct CharacterHeroCard: View {
         guard achVM.totalUnlocked > 0 else { return nil }
         guard let dom = dominantStrand, dom.count >= 2,
               let epithet = strandEpithet[dom.cat] else {
-            return "\(achVM.totalUnlocked) OF \(achVM.totalCount) TRIALS PASSED"
+            return String(format: AppLocale.t("hero.trials.passed"), achVM.totalUnlocked, achVM.totalCount)
         }
         // Origin kayıtlı ve dominant KAYDIYSA → yolculuk (dünya nereden yükseldiğini
         // hatırlar); aksi halde saf ustalık unvanı.
@@ -266,9 +260,11 @@ struct CharacterHeroCard: View {
                     // sayı da yok (streak 1 gösterilmiyor).
                     // Görsel tur 2026-08 — tekil/çoğul: "1 DAYS" hero yüzeyinde
                     // dilbilgisi kusuruydu; 1 → "DAY", n>1 → "DAYS".
+                    // dil-rol 10-07: ZeroLaw sözü ve gün birimi seçili dilde
+                    // (TR "İLK GÜN" / "3 GÜN"); kelime ZeroLaw'dan bölünür.
                     statPill(icon: "flame.fill",
-                             value: streak > 0 ? "\(streak)" : "DAY",
-                             unit: streak > 0 ? (streak == 1 ? "DAY" : "DAYS") : "ONE")
+                             value: streak > 0 ? "\(streak)" : ZeroLaw.dayOneParcalari.ust,
+                             unit: streak > 0 ? AppLocale.plural("hero.streak.unit", streak) : ZeroLaw.dayOneParcalari.alt)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(ZeroLaw.daysVoice(streak))
                 }
@@ -279,7 +275,7 @@ struct CharacterHeroCard: View {
                     SFXManager.shared.playEnhanced(.tab, haptic: .light)
                     router.pushWallet()
                 } label: {
-                    statPill(icon: "seal.fill", value: p1x, unit: "P1X")
+                    statPill(icon: "seal.fill", value: p1x, unit: "")
                 }
                 .buttonStyle(ScaleButtonStyle())
             }
@@ -514,9 +510,12 @@ struct CharacterHeroCard: View {
                 // GEREK-0084 — tam bakiye sığmazsa küçülür, kısalmaz.
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
-            Text(unit)
-                .foregroundStyle(Color.rdlSolukIkincil)
-                .rdlYazi(.satir)
+            // Birimi değerin kendisinde taşıyan pill (sanal $) birim yazmaz.
+            if !unit.isEmpty {
+                Text(unit)
+                    .foregroundStyle(Color.rdlSolukIkincil)
+                    .rdlYazi(.satir)
+            }
         }
     }
 

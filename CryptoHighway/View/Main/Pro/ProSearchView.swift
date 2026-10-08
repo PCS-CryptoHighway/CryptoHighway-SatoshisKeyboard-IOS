@@ -155,7 +155,7 @@ struct ProSearchView: View {
                         note: $note
                     ) {
                         if !bidAskText.isEmpty {
-                            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                            storeItemsVM.bidStoreItem(id: item.id, bid: P1XSymbol.gonderim(bidAskText, birim: item.currency)) {
                                 activeSheet = nil
                                 selectedItem = nil
                             }
@@ -175,31 +175,31 @@ struct ProSearchView: View {
             // item-currency (GOLD vb.) ilanında o item'ın gerçek adedi.
             // PARA İŞARETİ (P1XSymbol.swift) — künyedeki BİRİM adı; backend
             // kodu "USD" ama oyuncunun cüzdanı P1X.
-            let purseText: String = item.currency == "USD"
-                ? "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) \(P1XSymbol.code)"
+            let purseText: String = P1XSymbol.isSoftCurrency(item.currency)
+                ? P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili)
                 : "\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \(item.currency)"
             // SAYI POLİTİKASI §7b.2 FACT-4 (maliyet) + FACT-8 (yetersiz bakiye
             // uyarısı) — TerminalCaravanView ile aynı kural, aynı fix.
             InsufficientBalanceSheet(
-                itemPrice: "\(TrueScale.exactAmount(item.price)) \(P1XSymbol.displayCode(item.currency))",
+                itemPrice: P1XSymbol.tutar(item.price, birim: item.currency, dil: AppLocale.paraDili),
                 yourBalance: purseText,
                 bidAskText: $bidAskText,
                 action: {
                     if !bidAskText.isEmpty {
-                        storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                        storeItemsVM.bidStoreItem(id: item.id, bid: P1XSymbol.gonderim(bidAskText, birim: item.currency)) {
                             activeSheet = nil
                         }
                     }
                 },
                 addFunds: {
                     activeSheet = nil
-                    if item.currency == "USD" {
+                    if P1XSymbol.isSoftCurrency(item.currency) {
                         router.pushLFA()
                     } else {
                         router.pushPurchase(tab: .gold)
                     }
                 },
-                ctaTitle: item.currency == "USD"
+                ctaTitle: P1XSymbol.isSoftCurrency(item.currency)
                     ? AppLocale.t("insufficient.cta.earnP1X")
                     : AppLocale.t("insufficient.cta.getGold")
             )

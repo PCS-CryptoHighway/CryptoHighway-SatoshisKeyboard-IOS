@@ -64,6 +64,8 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 STOREKIT = [
@@ -73,8 +75,7 @@ STOREKIT = [
 
 # Sunucu deposunun bilinen konumları (geliştirme makinesi düzeni).
 SUNUCU_ADAYLARI = [
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-    IOS_KOK.parent / "CryptoHighwayServer",
+    *ortak_adaylar("kardes", "kok"),
 ]
 KATALOG_REL = Path("src/features/store-product/catalog-prices.config.ts")
 

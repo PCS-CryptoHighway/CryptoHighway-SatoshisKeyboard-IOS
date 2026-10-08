@@ -1,9 +1,9 @@
 # CryptoHighway — App Store Listing Metadata
 
-App: **CryptoHighway** — a crypto-trading-THEMED iOS **game** (simulated, virtual currency only).
+App: **CryptoHighway** — a crypto-trading-THEMED iOS **game** (Live Data · Virtual $ — live market data, virtual currency only).
 Bundle id: `com.pcs.cryptohighway`
 Developer: **PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ** — Istanbul, Turkiye
-Age rating: **17+** (simulated trading / gambling-like theme)
+Age rating: **17+** (virtual-money trading / gambling-like theme)
 Version: **1.0**
 
 > **MAKİNE SÖZLEŞMESİ (2026-08-22) — bu dosyanın başlıkları artık ÇAPADIR.**
@@ -18,7 +18,7 @@ Version: **1.0**
 > adlandıran, ayrıştırıcıyı da güncellemelidir.** Çitin altındaki gerekçe satırları
 > değere DAHİL DEĞİLDİR.
 >
-> Compliance note: every field below frames the app as a **game / simulator** played with **virtual in-game currency**. Nothing implies real money, real crypto, real-stakes gambling, deposits/withdrawals, cash-out, or financial returns. Live BTC/ETH/SOL ticker prices (via public market data) appear only as aesthetic context for simulated gameplay. A mandatory first-launch disclaimer (EN + TR) must be accepted before playing — copy is grounded in `DisclaimerViewModel.swift`.
+> Compliance note: every field below frames the app as a **game** played on **live market data** with **virtual in-game currency** (Live Data · Virtual $). Nothing implies real money, real crypto, real-stakes gambling, deposits/withdrawals, cash-out, or financial returns. Live BTC/ETH/SOL ticker prices (via public market data) appear only as live context for in-game play with virtual money. A mandatory first-launch disclaimer (EN + TR) must be accepted before playing — copy is grounded in `DisclaimerViewModel.swift`.
 
 ---
 
@@ -33,7 +33,7 @@ Version: **1.0**
 | **Primary Category** | **Games → Simulation** |
 | **Secondary Category** | **Games → Casual** |
 
-**Category rationale:** The product is a *simulated* trading world built on the tap/combo LFA loop — **Simulation** is the most accurate primary genre and reinforces the "this is a sim, not a real exchange" framing that keeps the listing review-safe; **Casual** is the right secondary for the short-session, combo-tapping, leaderboard-chasing core loop. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
+**Category rationale:** The product is a trading game on live market data with virtual money, built on the tap/combo LFA loop — **Simulation** is Apple's genre name for this kind of game and the most accurate primary genre (the listing's own words say Live Data · Virtual $, not "sim"); **Casual** is the right secondary for the short-session, combo-tapping, leaderboard-chasing core loop. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
 
 ---
 
@@ -43,7 +43,7 @@ Version: **1.0**
 ```
 CryptoHighway: Trade Sim Game
 ```
-**29 / 30** — includes "CryptoHighway"; "Sim Game" signals simulated + game (compliance-safe).
+**29 / 30** — includes "CryptoHighway". ⚠ dil-rol 10-07: "Sim Game" canlı dile aykırı; uygulama ADI App Store kimliğidir → değişikliği Reader verir (ASC gönderimi Reader), bu dosyada dokunulmadı.
 
 ### Subtitle (limit 30)
 ```
@@ -55,23 +55,23 @@ korunur, fark alt başlıkta yaşar. Eski: "Virtual trades, real focus" (savunma
 
 ### Promotional Text (limit 170)
 ```
-Live BTC/ETH/SOL prices, 100% simulated trades. Master the LFA focus game, build combos, climb the leaderboard. Virtual currency only - never real money.
+Live BTC/ETH/SOL prices, trades with virtual money. Master the LFA focus game, build combos, climb the leaderboard. Live Data · Virtual Money · Real Discipline.
 ```
-**153 / 170**
+**160 / 170**
 
 ### Description (limit 4000)
 ```
-Real prices. Fake money. Real discipline.
-Live BTC/ETH/SOL charts, 100% simulated trades - virtual currency only, never real money.
+Live Data · Virtual Money · Real Discipline.
+Live BTC/ETH/SOL charts, every trade with virtual money.
 The heart is LFA, a focus-and-patience skill game. P1X is never sold — earned in play. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
 
-CryptoHighway is a crypto-trading-THEMED arcade GAME - not a real exchange, and not real money. Every chart, every trade and every coin you "own" is 100% simulated and played with in-game virtual currency. Live BTC, ETH and SOL prices (via public market data) flow through the app for an authentic feel - but nothing here is real: no real trades, no deposits, no withdrawals, no cash-out.
+CryptoHighway is a crypto-trading-THEMED arcade GAME - not a real exchange, and not real money. Every trade and every coin you "own" is played with in-game virtual currency on live market data. Live BTC, ETH and SOL prices (via public market data) flow through the app in real time; the money is virtual: no real trades, no deposits, no withdrawals, no cash-out.
 
 THE HEART: LASER FOCUS AGAIN (LFA)
 At its core, CryptoHighway is a focus-and-patience skill game. Drop into the LFA loop, build precise combos, chase the Omegatsu reward windows, and earn P1X - the in-game reward currency that is never sold — earned in play. It is a game about attention, timing and discipline, wrapped in a neon crypto-trading world.
 
-A SIMULATED TRADING WORLD
-Open the Terminal and trade simulated long/short positions on real ticker symbols with live, real-time prices. The mechanics mirror a real exchange, so the decision-making and skills you practice are genuine - but the money is always virtual.
+LIVE DATA · VIRTUAL $
+Open the Terminal and open long/short positions with virtual money on real ticker symbols with live, real-time prices. The mechanics mirror a real exchange, so the decision-making and skills you practice are genuine - but the money is always virtual.
 
 QUANTUM FORGE
 Upgrade and fuse your gear in the Quantum Forge. Every attempt shows its exact success probability up front, and a full-resource commit gives a guaranteed 100% upgrade - there is always a fair, non-random path forward.
@@ -79,7 +79,7 @@ Upgrade and fuse your gear in the Quantum Forge. Every attempt shows its exact s
 PROGRESS & COMPETE
 - Daily streaks: keep your focus chain alive
 - Daily challenges and achievements to unlock
-- Global leaderboards for LFA, streaks and simulated market performance
+- Global leaderboards for LFA, streaks and in-game market performance
 - Collect and equip virtual items with passive effects
 
 VIRTUAL CURRENCY & PURCHASES
@@ -93,13 +93,13 @@ Subscriptions auto-renew at the price and period shown in the App Store unless c
 IMPORTANT
 This app is for entertainment and focus-training only. It is NOT a real exchange and offers NO financial advice, investment recommendations, or guarantees of real-world performance. All currencies and items are virtual, have no real-world value, and cannot be transferred out of the app. You will review and accept a clear disclaimer before you play.
 
-Price data via public market data feeds (e.g. Binance). Crypto names and prices are shown only as aesthetic context for simulated gameplay.
+Price data via public market data feeds (e.g. Binance). Crypto names and prices are shown only as live context for in-game play with virtual money.
 
 Privacy Policy: https://api.cryptohighway.app/privacy
 Terms of Use: https://api.cryptohighway.app/terms
 Age rating: 17+
 ```
-**2765 / 4000**
+**3052 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
@@ -156,23 +156,23 @@ Gerçek fiyat, gerçek disiplin
 
 ### Promotional Text (limit 170)
 ```
-Canlı BTC/ETH/SOL fiyatları, %100 simülasyon işlemler. LFA odak oyununu keşfet, combo yap, lider tablosuna tırman. Yalnızca sanal para - asla gerçek para.
+Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet, combo yap, lider tablosuna tırman. Canlı Veri · Sanal Para · Gerçek Disiplin.
 ```
-**154 / 170**
+**155 / 170**
 
 ### Description (limit 4000)
 ```
-Gerçek fiyatlar. Sahte para. Gerçek disiplin.
-Canlı BTC/ETH/SOL grafikleri, %100 simülasyon işlemler - yalnızca sanal para, asla gerçek para.
+Canlı Veri · Sanal Para · Gerçek Disiplin.
+Canlı BTC/ETH/SOL grafikleri, her işlem sanal parayla.
 Kalbi LFA: odak-ve-sabır beceri oyunu. P1X asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. It is going to hurt more.
 
-CryptoHighway, kripto-ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her grafik, her işlem ve "sahip olduğun" her coin %100 simülasyondur ve oyun-içi sanal para ile oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) otantik bir his için uygulamada akar - ama buradaki hiçbir şey gerçek değildir: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
+CryptoHighway, kripto-ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her işlem ve "sahip olduğun" her coin, canlı piyasa verisi üzerinde oyun-içi sanal parayla oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) uygulamada gerçek zamanlı akar; para sanaldır: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
 
 KALBİ: LASER FOCUS AGAIN (LFA)
 Özünde CryptoHighway bir odak-ve-sabır beceri oyunudur. LFA döngüsüne dal, hassas combolar kur, Omegatsu ödül pencerelerini kovala ve P1X kazan - yalnızca oynayarak kazanabileceğin oyun-içi ödül para birimi (asla satın alınmaz, asla satılmaz). Bu; dikkat, zamanlama ve disiplin üzerine kurulu, neon bir kripto-ticaret dünyasına sarılmış bir oyundur.
 
-SİMÜLE BİR TİCARET DÜNYASI
-Terminal'i aç ve gerçek sembol fiyatlarıyla, canlı ve gerçek zamanlı olarak simüle long/short pozisyonlar aç. Mekanikler gerçek bir borsanınkilerle aynı çalışır; yani geliştirdiğin karar verme ve beceriler otantiktir - ama para her zaman sanaldır.
+CANLI VERİ · SANAL $
+Terminal'i aç ve gerçek sembol fiyatlarıyla, canlı ve gerçek zamanlı olarak sanal parayla long/short pozisyonlar aç. Mekanikler gerçek bir borsanınkilerle aynı çalışır; yani geliştirdiğin karar verme ve beceriler otantiktir - ama para her zaman sanaldır.
 
 QUANTUM FORGE
 Eşyalarını Quantum Forge'da yükselt ve birleştir. Her deneme, kesin başarı olasılığını önceden gösterir; tam kaynak yatırımı ise garantili %100 yükseltme verir - her zaman adil, rastlantısal olmayan bir yol vardır.
@@ -180,7 +180,7 @@ Eşyalarını Quantum Forge'da yükselt ve birleştir. Her deneme, kesin başar�
 İLERLE & YARIŞ
 - Günlük seriler: odak zincirini canlı tut
 - Açılacak günlük görevler ve başarımlar
-- LFA, seri ve simüle piyasa performansı için küresel lider tabloları
+- LFA, seri ve oyun içi piyasa performansı için küresel lider tabloları
 - Pasif etkili sanal eşyalar topla ve kuşan
 
 SANAL PARA & SATIN ALMALAR
@@ -194,13 +194,13 @@ Abonelikler, mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Stor
 ÖNEMLİ
 Bu uygulama yalnızca eğlence ve odak-antrenman amaçlıdır. Gerçek bir borsa DEĞİLDİR; hiçbir finansal tavsiye, yatırım önerisi veya gerçek dünya performans garantisi sunmaz. Tüm para birimleri ve eşyalar sanaldır, gerçek dünya değeri yoktur ve uygulama dışına aktarılamaz. Oynamadan önce net bir bildirimi inceleyip kabul edeceksin.
 
-Fiyat verisi kamuya açık piyasa veri akışlarıyla sağlanır (ör. Binance). Kripto isimleri ve fiyatları yalnızca simüle oynanış için estetik bağlam olarak gösterilir.
+Fiyat verisi kamuya açık piyasa veri akışlarıyla sağlanır (ör. Binance). Kripto isimleri ve fiyatları yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir.
 
 Gizlilik Politikası: https://api.cryptohighway.app/privacy
 Kullanım Koşulları: https://api.cryptohighway.app/terms
 Yaş sınırı: 17+
 ```
-**2834 / 4000**
+**3126 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```

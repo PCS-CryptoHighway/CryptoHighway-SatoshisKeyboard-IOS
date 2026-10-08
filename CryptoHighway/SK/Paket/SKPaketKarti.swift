@@ -4,14 +4,26 @@
 //
 //  Tek paketin kartı — prototip `screens/Packs.tsx` `PackCard` ölçüleriyle:
 //  kart p-4 · ad `font-forge text-xl` → `.kartBasligi` · blurb 12 px soluk ·
-//  para seçici 3 sütun → **2 sütun** (KEYS yok, §9 D8) · ücret satırı 10 px ·
-//  ODDS kutusu · OPEN düğmesi (tam genişlik, 2 px vurgu çerçeve).
+//  para seçici: sunucu kataloğunun verdiği kadar sütun · ücret satırı 10 px ·
+//  ODDS kutusu · OPEN düğmesi (tam genişlik, 2 px vurgu çerçeve) · hediye
+//  paketi düğmesi (`border-data`, ⓘ `packs.gift`).
+//
+//  ═══ KEYS SÜTUNU (DERSLER KARAR 55) ═══════════════════════════════════════
+//  Prototipin 3 sütunu; üçüncüsü (KEYS) yalnız katalog `keys` fiyatı verdiğinde
+//  çizilir (sunucu yüklemi `keysKazanilir()`; bugün yanlış → 2 sütun). §9 D8'in
+//  "M2'de çizilmez" hükmü bu yükleme bağlandı.
+//
+//  ═══ BASILMADAN KAPALI (KARAR 55 e · KARAR 53 d) ═════════════════════════
+//  Bakiye BİLİNİYOR ve bedele (fiyat + zincir ücreti) yetmiyorsa OPEN
+//  basılmadan kapalıdır; altında tek satır: bedel · bakiye · (KEYS'te) kaynak
+//  satırı (`keysEarnable`'a göre iki hâl, KEYS harcayan her yüzeyde aynı).
+//  Bakiye bilinmiyorsa düğme açık kalır — sunucu son sözü söyler (409).
 //
 //  ═══ DOPAMİN SINIRI (§9 D4) ═══════════════════════════════════════════════
-//  Tek eylem OPEN'dır ve onay ister (kök ekranın `confirmationDialog`u).
-//  "Bir daha aç", art arda açma, indirimli ikinci paket YOK; prototipin
-//  "OPEN GIFT PACK" düğmesi sunucuda karşılığı olmadığı için çizilmez
-//  (S2-c hediye paketi yazmıyor — yapılmamış şey görünmez).
+//  Tek eylem OPEN'dır ve onay ister (kök ekranın onay alert'i). "Bir daha
+//  aç", art arda açma, indirimli ikinci paket YOK. Hediye paketi (S2-k,
+//  cüzdan başına bir kez, ücretsiz) yalnız sunucu `gift.available` dediğinde
+//  çizilir ve aynı onaydan geçer; açıldıktan sonra düğme kalkar.
 //
 
 import SwiftUI
@@ -19,9 +31,20 @@ import SwiftUI
 struct SKPaketKarti: View {
     let paket: SKPaketDTO
     @Binding var para: SKPaketParasi
+    /// Seçili paradaki bilinen bakiye (sunucu birimi); `nil` = bilinmiyor.
+    let bakiye: Int?
+    /// KEYS kaynak satırının hâli (`/sk/wallet keysEarnable`).
+    let keysKazanilir: Bool
     /// Bu paketin son hatası (409 bakiye) — kartın altında tek satır.
     let hata: SKPaketHatasi?
     let ac: () -> Void
+    let hediyeAc: () -> Void
+
+    /// Bakiye biliniyor ve bedele yetmiyor mu — OPEN basılmadan kapalı.
+    private var yetmiyor: Bool {
+        guard let b = bakiye, let gereken = paket.bedel(para) else { return false }
+        return b < gereken
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(12)) {
@@ -58,6 +81,16 @@ struct SKPaketKarti: View {
             SKOranTablosu(oranlar: paket.odds)
 
             acDugmesi
+
+            if yetmiyor {
+                Text(yetmiyorSatiri)
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Color.rdlSoluk)
+            }
+
+            if paket.hediyeAcilabilir { hediyeDugmesi }
 
             if let hata {
                 Text(verbatim: hata.metin)
@@ -126,6 +159,51 @@ struct SKPaketKarti: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(yetmiyor)
+        .opacity(yetmiyor ? 0.4 : 1)
+    }
+
+    /// Prototip `OPEN GIFT PACK` (`Packs.tsx:86-97`): `border-data` · ⓘ `packs.gift`.
+    private var hediyeDugmesi: some View {
+        HStack(spacing: normalize(6)) {
+            Button {
+                hapticFeedback(style: .medium)
+                hediyeAc()
+            } label: {
+                Text(SKPaketMetin.t("paket.hediye.ac"))
+                    .rdlYazi(.dugme)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlVeri)
+                    .rdlTusIcBoslugu(.dugme)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: normalize(44))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
+                            .stroke(Color.rdlVeri, lineWidth: 2)
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            SKBilgiDugmesi(kimlik: "packs.gift")
+                .frame(height: RDLOlcu.bilgiCapi)
+        }
+    }
+
+    /// Tek satır: bedel · bakiye · (KEYS'te) kaynak — KARAR 55 (e).
+    private var yetmiyorSatiri: String {
+        var parca: [String] = []
+        if let f = paket.price.deger(para) {
+            var fiyat = AppLocale.t("sk.paket.onay.fiyat", value: "Price") + ": " + para.metin(f)
+            if let u = paket.chainFee?.deger(para), u > 0 {
+                fiyat += " + " + para.metin(u) + " " + AppLocale.t("sk.paket.onay.ucret", value: "chain fee")
+            }
+            parca.append(fiyat)
+        }
+        if let b = bakiye {
+            parca.append(AppLocale.t("sk.paket.bakiye", value: "Balance") + ": " + para.metin(b))
+        }
+        if para == .keys { parca.append(SKPaketMetin.keysKaynak(kazanilir: keysKazanilir)) }
+        return parca.joined(separator: " · ")
     }
 
     private var acMetni: String {

@@ -41,6 +41,10 @@ final class CaravanTopupsViewModel: ObservableObject {
 
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
+    /// HATA YERİNDE (Kasa `durumSatiri` emsali): `errorMessage` bir ALIMDAN
+    /// geldiyse basılan paketin `id`'si — hata yalnız o satırın altında
+    /// çizilir. `nil` = hata yüklemeden (liste üstü şerit).
+    @Published var errorItemID: String? = nil
 
     @Published var isPurchasing: Bool = false
 
@@ -51,6 +55,7 @@ final class CaravanTopupsViewModel: ObservableObject {
     func load(forceRefresh: Bool = false) {
         guard !isLoading else { return }
         errorMessage = nil
+        errorItemID = nil
         isLoading = true
 
         CaravanTopupsRepository.shared.fetchAll(
@@ -139,6 +144,7 @@ final class CaravanTopupsViewModel: ObservableObject {
         // AKIŞ AVI: bayat 'paidQueued' banner'ı başarılı retry sonrası bile
         // kalıyordu — her deneme temiz sayfayla başlar.
         errorMessage = nil
+        errorItemID = item.id
         guard
             let product = iapManager.products.first(where: {
                 $0.id == item.appleProductId
@@ -201,12 +207,13 @@ final class CaravanTopupsViewModel: ObservableObject {
                             NotificationCenter.default.post(
                                 name: .purchaseAscension,
                                 object: PurchaseAscensionPayload(
-                                    // PARA İŞARETİ (P1XSymbol.swift) — taç metni
-                                    // ham backend kodunu basıyordu ("USD
-                                    // SECURED" / "+1000 USD"); verilen birim P1X.
+                                    // Taç metni ham backend kodunu basıyordu ("USD
+                                    // SECURED" / "+1000 USD"). Yumuşak para sanal $
+                                    // (÷100, h.34; P1X adı görünmez), Gold adıyla.
                                     title: crown?.title ?? (isGold ? AppLocale.t("topup.secured.gold")
-                                                                   : AppLocale.t("topup.secured.other", P1XSymbol.displayCode(item.currency).buyukHarf(.kod))),
-                                    subtitle: crown?.subtitle ?? "+\(item.amount) \(isGold ? "Gold" : P1XSymbol.displayCode(item.currency))",
+                                                                   : AppLocale.t("topup.secured.other", P1XSymbol.kisaAd(item.currency).buyukHarf(.kod))),
+                                    subtitle: crown?.subtitle ?? (isGold ? "+\(item.amount) Gold"
+                                                                         : "+" + P1XSymbol.tutar(item.amount, birim: item.currency, dil: AppLocale.paraDili)),
                                     accentHex: isGold ? Color.brandAmberBrightHex : Color.tierProHex,
                                     rank: rank,
                                     isSpend: true  // gerçek harcama — Order-witness
@@ -246,6 +253,7 @@ final class CaravanTopupsViewModel: ObservableObject {
     func loadCurrencyServerSide(_ currency: String) {
         guard !isLoading else { return }
         errorMessage = nil
+        errorItemID = nil
         isLoading = true
 
         CaravanTopupsRepository.shared.fetchByCurrency(

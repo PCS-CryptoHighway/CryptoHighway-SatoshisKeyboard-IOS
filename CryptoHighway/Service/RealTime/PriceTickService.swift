@@ -51,6 +51,13 @@ final class PriceTickService {
 
     private var fetchCancellable: AnyCancellable?
 
+    /// İstek seli onarımı (2026-10-02): üst üste boş / hatalı / 429 yanıtta kadans
+    /// `IstekGeriCekilme` ile seyrelir (5 s ızgarada → tavan 30 s; 429 → tavan);
+    /// dolu yanıt sıfırlar. Kapatıp açmak (sekme gidip gelmek) beklemeyi aşamaz:
+    /// `startPolling`in anlık tik'i de bu kapıdan geçer.
+    private var ardisikBasarisiz = 0
+    private var sonrakiIzin: Date = .distantPast
+
     private init() {}
 
     // MARK: - Public state setters (PositionsViewModel + MainFlowRouter çağırır)
@@ -114,6 +121,7 @@ final class PriceTickService {
 
     private func tick() {
         guard !inFlight else { return }  // önceki istek bitmediyse atla
+        guard Date() >= sonrakiIzin else { return }  // geri çekilme sürüyor
         inFlight = true
 
         fetchCancellable = FirebaseAuthService.shared.getTokenAsync()
@@ -125,11 +133,20 @@ final class PriceTickService {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.inFlight = false
-                // Sessiz fallback — bir sonraki tick yine dener.
-                if case .failure = completion { return }
-            } receiveValue: { response in
+                // Sessiz fallback — bir sonraki izinli tick yine dener.
+                if case .failure(let hata) = completion {
+                    var sinirli = false
+                    if let api = hata as? APIError, case .server(let status, _) = api { sinirli = status == 429 }
+                    self?.basarisiz(sinirli: sinirli)
+                }
+            } receiveValue: { [weak self] response in
                 let store = PriceStore.shared
-                guard !response.data.isEmpty else { return }
+                guard !response.data.isEmpty else {
+                    self?.basarisiz(sinirli: false)
+                    return
+                }
+                self?.ardisikBasarisiz = 0
+                self?.sonrakiIzin = .distantPast
                 // Tek yayınla uygulanacak yığın — döngü boyunca birikir.
                 var yigin: [(symbol: String, price: Double, pct: Double)] = []
                 yigin.reserveCapacity(response.data.count * 2)
@@ -161,5 +178,12 @@ final class PriceTickService {
                 }
                 store.applyBatch(yigin)
             }
+    }
+
+    private func basarisiz(sinirli: Bool) {
+        ardisikBasarisiz += 1
+        let bekle = IstekGeriCekilme.gecikme(deneme: ardisikBasarisiz, sinirli: sinirli,
+                                             rastgele: Double.random(in: 0...1))
+        sonrakiIzin = Date().addingTimeInterval(bekle)
     }
 }

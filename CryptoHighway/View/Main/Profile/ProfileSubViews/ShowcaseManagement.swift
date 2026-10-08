@@ -46,7 +46,7 @@ struct ShowcaseManagement: View {
     /// askıya alınmış Gold harcanamaz, onu bakiye diye göstermek yalan olur.
     /// `nil` = "henüz bilmiyorum" ("sıfır" değil) — bilinmeyen bakiye satın
     /// almayı ENGELLEMEZ, yalnız yazılmaz.
-    private var altin: Int? { userVM.goldItem?.availableQuantity }
+    private var altin: Int? { userVM.goldBakiyesi }
 
     var body: some View {
         ZStack {
@@ -67,7 +67,7 @@ struct ShowcaseManagement: View {
                         Image(systemName: "star.fill")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlAltinMetin)
-                        Text("SHOWCASE")
+                        Text(AppLocale.t("profile.header.showcase"))
                             .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.bolum)
                     }
@@ -128,7 +128,7 @@ struct ShowcaseManagement: View {
                             NotificationCenter.default.post(
                                 name: .realizePop,
                                 object: RealizePayload(
-                                    heroText: "SHOWCASE SET",
+                                    heroText: AppLocale.t("showcase.set.hero"),
                                     subtitle: AppLocale.t("showcase.theFaceYouShow"),
                                     magnitude: .subtle,
                                     tone: .gain,
@@ -163,7 +163,7 @@ struct ShowcaseManagement: View {
 
                     if let error = showcaseVM.errorMessage {
                         Text(error)
-                            .font(.inter(normalize(12), weight: .medium))
+                            .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                             .foregroundStyle(.colorError)
                             .padding(.horizontal, normalizeWidth(16))
                     }
@@ -246,7 +246,7 @@ struct ShowcaseManagement: View {
                         ProgressView().tint(Color.brandAmber)
                     } else {
                         // Fiyat GERÇEK: sunucunun verdiği sayı basılır.
-                        Text(verbatim: "\(fiyat)")
+                        Text(verbatim: TrueScale.exact(fiyat))
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandAmber)
                             .monospacedDigit()
@@ -286,6 +286,14 @@ struct ShowcaseManagement: View {
                 Button(AppLocale.t("common.cancel"), role: .cancel) {}
             } message: {
                 Text(onayMetni(fiyat: fiyat))
+            }
+            // HATA YERİNDE — ret slot tuşunun hemen altında (eskiden hiç
+            // basılmıyordu: yalnız `cosmeticVM.errorMessage`e yazılıyordu).
+            if let hata = cosmeticVM.slotHatasi {
+                Text(hata)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorError)
+                    .padding(.horizontal, normalizeWidth(16))
             }
         }
     }

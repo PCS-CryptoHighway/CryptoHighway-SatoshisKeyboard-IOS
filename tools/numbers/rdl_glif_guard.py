@@ -83,6 +83,8 @@ import os
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar, ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 TARAMA_KOKU = "CryptoHighway"
@@ -327,9 +329,8 @@ def _sunucu_koku():
     if env:
         adaylar.append(Path(env))
     adaylar += [
-        KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-        KOK.parent / "CryptoHighwayServer",
-        Path.home() / "Documents" / "CryptoH1" / "CryptoHighwayServer",
+        *ortak_adaylar("kardes", "kok"),
+        ortak_kok("ev"),
     ]
     for a in adaylar:
         if (a / SUNUCU_TEL_DOSYA).is_file():
@@ -510,7 +511,7 @@ def main():
             print("   kırık olmasıyla aynı şekle sahiptir. Denenen yollar:")
             for a in adaylar:
                 print(f"     - {a / SUNUCU_TEL_DOSYA}")
-            print("   Farklı düzende: CHW_SERVER_ROOT=/yol/CryptoHighwayServer")
+            print("   Farklı düzende: CHW_SERVER_ROOT=/yol/Server")
             return 2
 
         sunucu_tel = _sunucu_tel_kumesi(sunucu_kok)

@@ -76,6 +76,8 @@ import os
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 SRC = KOK / "CryptoHighway"
@@ -104,9 +106,9 @@ YUZEY = [
 ]
 
 SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    ortak_kok("ev"),
 ]
-SUNUCU_WT = Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees"
+SUNUCU_WT = ortak_kok("ev") / ".claude/worktrees"
 
 BAYRAK = re.compile(r"process\.env\.|FeatureFlag|isFeatureEnabled|featureFlag")
 ALTIN_AILESI = ("brandGold", "brandAmber", "brandAmberBright", "FFD700", "FBBF24")

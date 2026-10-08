@@ -29,6 +29,9 @@ final class WhatRemainsViewModel: ObservableObject {
     /// Az önce ALINAN basamak; tören tetiği bunu okur, sonra temizler.
     @Published var sonAlinan: LedgerKatalogBasamak?
     @Published var hataMesaji: String?
+    /// TOPLAMA hatasının basamağı — ret o basamağın tuşunun altında çizilir.
+    /// (Eskiden şerit `hataMesaji`i yalnız durum yokken basıyordu: ret SESSİZDİ.)
+    @Published private(set) var hataBasamagi: String?
 
     private var cancellables = Set<AnyCancellable>()
     private var sonOkuma: Date?
@@ -55,6 +58,7 @@ final class WhatRemainsViewModel: ObservableObject {
                     // 🔴 SESSİZ DÜŞÜŞ YOK: okuma düşerse bölüm "hiç basamak
                     // yok" demez, hatayı söyler. İkisi aynı şekle sahip olamaz.
                     self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataBasamagi = nil
                 }
             } receiveValue: { [weak self] d in
                 self?.durum = d
@@ -68,6 +72,7 @@ final class WhatRemainsViewModel: ObservableObject {
         guard toplanan == nil else { return }
         toplanan = kod
         hataMesaji = nil
+        hataBasamagi = nil
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -79,6 +84,7 @@ final class WhatRemainsViewModel: ObservableObject {
                 self.toplanan = nil
                 if case .failure(let error) = completion {
                     self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataBasamagi = kod
                 }
             } receiveValue: { [weak self] sonuc in
                 guard let self else { return }

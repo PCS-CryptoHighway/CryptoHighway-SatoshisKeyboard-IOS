@@ -25,13 +25,14 @@ ICERIK = PAKET / "kavsak-haritasi-icerik.json"
 EN = PAKET / "Interchange.en.strings.pending"
 TR = PAKET / "Interchange.tr.strings.pending"
 CORE = KOK / "CryptoHighway/Components/HighwayPass/Interchange/InterchangeCore.swift"
+GISE = KOK / "CryptoHighway/View/Main/HighwayPassView.swift"   # tek dış çağıran (MA12)
 
 KARNE = KOK / "karne/kavsak-haritasi"
 YEDEK = KARNE / "yedek"
 RAPOR = KARNE / f"mutasyon-{date.today().isoformat()}.txt"
 KALICI = PAKET / f"mutasyon-karnesi-{date.today().isoformat()}.txt"
 
-HEDEFLER = [NOBET, ICERIK, EN, TR, CORE]
+HEDEFLER = [NOBET, ICERIK, EN, TR, CORE, GISE]
 
 
 def yedek_adi(h: Path) -> Path:
@@ -138,15 +139,38 @@ def ma11():
     CORE.write_text(m, encoding="utf-8")
 
 
+def degistir(yol_: Path, eski: str, yeni: str):
+    m = yol_.read_text(encoding="utf-8")
+    if m.count(eski) != 1:
+        raise RuntimeError(f"KURULAMADI — çapa {m.count(eski)} kez geçiyor ({yol_.name}): {eski[:60]}")
+    yol_.write_text(m.replace(eski, yeni), encoding="utf-8")
+
+
 def ma12():
-    """Mühür silinir, çağıran bağlanmaz → Y15."""
-    m = CORE.read_text(encoding="utf-8").replace("MÜHÜRLÜ — ULAŞILAMAZ", "AÇIK")
-    CORE.write_text(m, encoding="utf-8")
+    """Mühür kalkmış, çağıran bağlanmaz → Y15.
+
+    🔴 (2026-10-02 · mutasyon süpürmesi) 2026-09-11'de mühür DARALDI: çekirdek
+    artık "MÜHÜRLÜ — KARAR ULAŞILAMAZ" yazar (nöbetin işareti değil) ve tek
+    canlı üye `isInterchange(tier:)` `HighwayPassView`dan çağrılır. Eski
+    mutasyon olmayan işareti siliyordu (no-op). Bugünkü "mühürsüz ama
+    çağrılmıyor" hâli: tek çağıran kendi literaline döner.
+    """
+    if "MÜHÜRLÜ — ULAŞILAMAZ" in CORE.read_text(encoding="utf-8"):
+        degistir(CORE, "MÜHÜRLÜ — ULAŞILAMAZ", "AÇIK")
+    degistir(GISE, "let isInterchange = InterchangeCore.isInterchange(tier: tier)",
+             "let isInterchange = tier % 5 == 0")
 
 
 def ma13():
-    """RELIC ROAD sunucu UNKNOWN iz yazarken CANLI ilan edilir → Y16."""
-    v = json_oku(); yol(v, "RELIC")["durum"] = "CANLI"; json_yaz(v)
+    """RELIC ROAD'un sezon iz cümlesi sunucuyla çelişir → Y16.
+
+    🔴 (2026-10-02) Sunucu 2026-09-12'den beri `SEASON_TIER.izYazar` için
+    `EARNED_SEASON` yazıyor; UNKNOWN dalı bu ağaçta artık kurulamaz. Y16'nın
+    bugünkü yüzü: park cümlesi hâlâ UNKNOWN der → bayat.
+    """
+    v = json_oku()
+    yol(v, "RELIC")["onkosul"] = "Sezon teslimatı izYazar UNKNOWN yazıyor — parça rozetsiz gelir."
+    json_yaz(v)
 
 
 def ma14():
@@ -199,8 +223,8 @@ ADIMLAR = [
     ("MA9",  "EN atlas 'kata ladder … arena'",               "Y14",   ma9,  "KIRMIZI"),
     ("MA10", "çekirdeğe withAnimation(.easeInOut) girer",    "Y11",   ma10, "KIRMIZI"),
     ("MA11", "çekirdek SwiftUI + LFAViewModel'e uzanır",     "Y5",    ma11, "KIRMIZI"),
-    ("MA12", "mühür silinir, çağıran bağlanmaz",             "Y15",   ma12, "KIRMIZI"),
-    ("MA13", "RELIC ROAD UNKNOWN izle CANLI ilan edilir",    "Y16",   ma13, "KIRMIZI"),
+    ("MA12", "mühür kalkmış, çağıran bağlanmaz",            "Y15",   ma12, "KIRMIZI"),
+    ("MA13", "RELIC iz cümlesi sunucudan bayat (UNKNOWN)", "Y16",   ma13, "KIRMIZI"),
     ("MA14", "çekirdek step 5→4",                            "Y13",   ma14, "KIRMIZI"),
     ("MA15", "dedektör körleştirilir (VAKUM)",               "vakum", ma15, "KIRMIZI"),
     ("MK1",  "meşru metin düzeltmesi",                       "—",     mk1,  "YESIL"),

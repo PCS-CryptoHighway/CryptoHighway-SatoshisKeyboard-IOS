@@ -55,11 +55,6 @@ struct SKEmirPaneli: View {
             marjin
             tetikler
             SKKotasyonListesi(mod: mod)
-            if let h = durum.durumSatiri {
-                SKYuzeyDurumu(metin: AppLocale.t(h.metinAnahtari), renk: .rdlAmber)
-            } else if servis.acik == false, let n = servis.neden {
-                SKYuzeyDurumu(metin: AppLocale.t(n.metinAnahtari))
-            }
         }
         .padding(RDLOlcu.yogunKartIcBosluk)
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
@@ -89,6 +84,7 @@ struct SKEmirPaneli: View {
     private var taraf: some View {
         VStack(alignment: .leading, spacing: normalize(6)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.taraf", value: "SIDE"), bilgi: "terminal.side")
+            durumBandi
             SKTerminalBeslemeOkuyucu(sembol: durum.sembol) { d, _, _ in
                 let acik = d == .canli && servis.acik == true && !durum.mesgul
                 HStack(spacing: normalize(8)) {
@@ -109,6 +105,17 @@ struct SKEmirPaneli: View {
         }
     }
 
+    /// HATA YERİNDE (Kasa `durumSatiri` emsali): açılışın reddi basılan
+    /// LONG/SHORT'un hemen üstünde söylenir, kartın dibinde değil.
+    @ViewBuilder
+    private var durumBandi: some View {
+        if let h = durum.durumSatiri {
+            SKYuzeyDurumu(metin: AppLocale.t(h.metinAnahtari), renk: .rdlAmber)
+        } else if servis.acik == false, let n = servis.neden {
+            SKYuzeyDurumu(metin: AppLocale.t(n.metinAnahtari))
+        }
+    }
+
     // ── MARGIN ───────────────────────────────────────────────────────────
 
     /// Sanal $ bakiyesi (h.34: 100 P1X = 1 $; ad görünmez).
@@ -120,14 +127,14 @@ struct SKEmirPaneli: View {
         VStack(alignment: .leading, spacing: normalize(6)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.marjin", value: "MARGIN"), bilgi: "terminal.margin")
             SKGirdiAlani(metin: Binding(get: { durum.marjMetni }, set: { durum.marjMetni = $0 }),
-                         yerTutucu: "0", ek: "USD")
+                         yerTutucu: "0", ek: AppLocale.t("sim.badge"))   // marj oyun parası: VIRTUAL $ / SANAL $ (h.34)
                 .focused($odak, equals: .marj)
             HStack(spacing: normalize(6)) {
                 ForEach([0.10, 0.25, 0.50, 1.0], id: \.self) { oran in
                     SKYuzdeCipi(etiket: oran == 1 ? AppLocale.t("sk.terminal.max", value: "MAX")
                                                  : "\(Int(oran * 100))%") {
                         guard let b = bakiyeUsd else { return }
-                        durum.marjMetni = String(format: "%.2f", (b * oran * 100).rounded(.down) / 100)
+                        durum.marjMetni = SKTerminalDurumu.girdiMetni((b * oran * 100).rounded(.down) / 100, hane: 2, dil: AppLocale.paraDili)
                     }
                 }
             }
@@ -218,19 +225,23 @@ struct SKKotasyonListesi: View {
 
     var body: some View {
         let k = durum.sonKotasyon
-        let d = { (v: Double?) -> String in v.map(SKSanalDolar.metin) ?? "—" }
+        let d = { (v: Double?) -> String in v.map { SKSanalDolar.metin($0, dil: AppLocale.paraDili) } ?? "—" }
+        // Giriş ve likidasyon PİYASA FİYATIDIR: hane `fiyatBasamagi` (KARAR 52 (i));
+        // açık pozisyon kartıyla aynı biçimleyici (TF 2009 K2). Ayraçlar dile
+        // bağlanmadı — KARAR 52 I2 kalanı (bütün fiyatlar birlikte).
+        let f = { (v: Double?) -> String in v.map(SKSanalDolar.fiyat) ?? "—" }
         // Taslak `space-y-1` = 3; ritim alfabesinde 3 yok (kap_dili K4), en yakın harf 4.
         VStack(spacing: normalize(4)) {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"), deger: d(k?.size), bilgi: "terminal.margin")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.entry", value: "Entry (est.)"), deger: d(k?.entryPrice))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.entry", value: "Entry (est.)"), deger: f(k?.entryPrice))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.openFee", value: "Open fee"), deger: d(k?.openFee),
                              bilgi: "terminal.costs") { SKIzKodu("UCGHJ635") }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.impact", value: "Price impact"), deger: d(k?.impactFee))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.slippage", value: "Slippage (est.)"), deger: d(k?.slippageUsd))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.closeFee", value: "Close fee (est.)"), deger: d(k?.closeFee))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.borrow", value: "Borrow"),
-                             deger: k.map { SKSanalDolar.metin($0.borrowPerHour) + " / h" } ?? "—", bilgi: "terminal.costs")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.liq", value: "Liquidation"), deger: d(k?.liqPrice),
+                             deger: k.map { SKSanalDolar.metin($0.borrowPerHour, dil: AppLocale.paraDili) + " / h" } ?? "—", bilgi: "terminal.costs")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.liq", value: "Liquidation"), deger: f(k?.liqPrice),
                              bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
             if mod == .ranked {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.networkFee", value: "Network fee"),

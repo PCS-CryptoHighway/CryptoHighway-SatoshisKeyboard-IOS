@@ -13,6 +13,10 @@ import SwiftUI
 
 struct PrivacyPolicySheet: View {
     @Environment(\.dismiss) var dismiss
+    /// SK'de itilen ekran (üst cam `safeAreaInset` + kaydırmada kayar). Sabit
+    /// başlık içeriği o payın altında tutuyordu; kayan cam gidince ~110 pt boş
+    /// koyu bant kalıyordu (dil-rol 10-07). SK'de başlık kaydırmanın içinde.
+    @Environment(\.skItilenEkran) private var skItilen
     @AppStorage("app_language") private var currentLanguage: String = "en"
 
     private var isTurkish: Bool { currentLanguage == "tr" }
@@ -22,7 +26,7 @@ struct PrivacyPolicySheet: View {
     }
 
     private var lastUpdatedLabel: String {
-        isTurkish ? "Son Güncelleme: 23.01.2026" : "Last Updated: 2026-01-23"
+        isTurkish ? "Son Güncelleme: 07.10.2026" : "Last Updated: 2026-10-07"   // dil-rol: canlı dil (Server legal LAST_UPDATED ile aynı)
     }
 
     private struct PolicySection {
@@ -40,11 +44,18 @@ struct PrivacyPolicySheet: View {
             DoctrineAtmosphere()
 
             VStack(spacing: 0){
-                Arrow_Header(title: "") {
-                    dismiss()
+                if !skItilen {
+                    Arrow_Header(title: "") {
+                        dismiss()
+                    }
                 }
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: normalizeHeight(16)) {
+                        if skItilen {
+                            Arrow_Header(title: "") {
+                                dismiss()
+                            }
+                        }
 
                         // MARK: - Header Section
                         Group {
@@ -120,7 +131,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "3.",
                 title: "PURPOSE OF DATA USE",
-                content: "Collected data is processed for these primary purposes:\n• App Functionality: providing core features, saving your progress, running the simulation.\n• Account Management: verifying your identity, creating your account, managing preferences.\n• Security: preventing fraud and cheating."
+                content: "Collected data is processed for these primary purposes:\n• App Functionality: providing core features, saving your progress, running the game.\n• Account Management: verifying your identity, creating your account, managing preferences.\n• Security: preventing fraud and cheating."
             ),
             PolicySection(
                 number: "4.",
@@ -168,7 +179,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "3.",
                 title: "VERİLERİN KULLANIM AMACI",
-                content: "Toplanan veriler şu temel amaçlarla işlenmektedir:\n• Uygulama İşlevselliği: Oyunun temel özelliklerini sunmak, ilerlemenizi kaydetmek ve simülasyonu çalıştırmak.\n• Hesap Yönetimi: Kimliğinizi doğrulamak, hesabınızı oluşturmak ve tercihlerinizi yönetmek.\n• Güvenlik: Hile ve dolandırıcılığı önlemek."
+                content: "Toplanan veriler şu temel amaçlarla işlenmektedir:\n• Uygulama İşlevselliği: Oyunun temel özelliklerini sunmak, ilerlemenizi kaydetmek ve oyunu çalıştırmak.\n• Hesap Yönetimi: Kimliğinizi doğrulamak, hesabınızı oluşturmak ve tercihlerinizi yönetmek.\n• Güvenlik: Hile ve dolandırıcılığı önlemek."
             ),
             PolicySection(
                 number: "4.",

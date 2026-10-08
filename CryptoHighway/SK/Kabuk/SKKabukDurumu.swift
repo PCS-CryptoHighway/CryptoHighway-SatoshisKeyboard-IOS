@@ -216,6 +216,72 @@ final class SKKabukDurumu: ObservableObject {
         if rayCipi[dunya] != ad { rayCipi[dunya] = ad }
     }
 
+    /// Dünyanın kendi tuşu, dünya İÇİNDE açık bir çipteyken KÖKE döner
+    /// (I4-K2 · M0 `chrome.js` `tabPress`: *kök dışındaki ekrandan köke*).
+    /// Çip açıksa kapatır ve `true` döner — itilmiş ekranın `popToRoot`u ile
+    /// aynı kademe (birinci kademe: önce köke, sonra tepeye/yenile/coin).
+    func acikCipiKapat(_ dunya: SKDunya) -> Bool {
+        guard rayCipi[dunya] != nil else { return false }
+        rayCipi[dunya] = nil
+        return true
+    }
+
+    /// Bir dünyanın KÖKÜNE git (I4-K2): çekmecenin dünya-kökü satırları
+    /// (TERMINAL · TRAIN · LFA · KEYBOARD · LEGEND · SIGNAL · SK·AI · PRO) ve
+    /// Signal kökünde pozisyon dokunuşu. `pil` verilirse o taraf seçilir (Pro'da
+    /// piyasa dokunulmaz — tek kaynak coin döngüsü), açık çip düşer, dünyanın
+    /// yığını boşalır; dünya başkaysa kabuğa İSTEK gider (`SKKokKabuk` okur).
+    /// Zaten o dünyadaysak istek GİTMEZ: istenen kökün kendisiydi, dünyanın
+    /// tuşuna basış (tepeye/yenile) değil.
+    func dunyaKokuneGit(_ dunya: SKDunya, pil: String?, router: MainFlowRouter) {
+        bekleyenAcilis = nil
+        if let pil, dunya != .pro { sec(dunya, pil) }
+        cipSec(dunya, nil)
+        router.skYiginiBosalt(dunya.yigin)
+        if router.activeTab != dunya.yigin { dunyaIste(dunya) }
+    }
+
+    /// Çekmece satırı KENDİ dünyasının rayında açılır (dil-rol K8 · TF 2009:
+    /// Keyboard·Workshop › PACKS, Signal › ALERTS, MORE · SK › BOARDS · INVITE
+    /// & GIFT · TRANSPARENCY o anki dünyanın yığınına itiliyordu). Sahip dünya
+    /// `SKCekmeceIcerigi.sahip`ten (tek eşleme). Önce o dünyanın köküne (pil
+    /// seçilir, açık çip düşer, yığın boşalır); sonra çip o rayda içeride
+    /// açılıyorsa DÜNYA İÇİNDE seçilir (`SKRaySatiri.cipGit` ile aynı yol),
+    /// değilse ekran O DÜNYANIN yığınına itilir. Dünya başkaysa açılış, kabuk
+    /// isteği aldıktan sonra (`SKKokKabuk` → `bekleyenAcilisiKos`) koşar:
+    /// itme ancak sekme değiştikten sonra doğru yığına düşer.
+    func raydaAc(_ yol: SKYol, dunya: SKDunya, pil: String?, router: MainFlowRouter) {
+        if let pil, dunya != .pro { sec(dunya, pil) }
+        let cip = SKRayKoku.cip(yol, dunya: dunya, pilDegeri: pilDegeri(dunya, proCoin: router.proSelectedCoin))
+        let ac: () -> Void = { [weak self] in
+            if let cip {
+                self?.cipSec(dunya, cip.ad)
+                SKRayKoku.secildi(yol, router: router)
+            } else {
+                yol.yurut(router)
+            }
+        }
+        cipSec(dunya, nil)
+        router.skYiginiBosalt(dunya.yigin)
+        if router.activeTab != dunya.yigin {
+            bekleyenAcilis = ac
+            dunyaIste(dunya)
+        } else {
+            bekleyenAcilis = nil
+            ac()
+        }
+    }
+
+    /// Dünya isteği alındı — bekleyen çekmece açılışı (varsa) şimdi koşar.
+    func bekleyenAcilisiKos() {
+        let ac = bekleyenAcilis
+        bekleyenAcilis = nil
+        ac?()
+    }
+
+    /// Yayınlanmaz: görünümü değil, bir sonraki dünya değişimini bekler.
+    private var bekleyenAcilis: (() -> Void)?
+
     /// 🔴 ANAHTARLAR İNŞA EDİLMEZ, YAZILIR.
     ///
     /// İlk yazımda bu satır `"sk_pil_\(dunya.rawValue)"` idi ve derleme
@@ -235,5 +301,21 @@ final class SKKabukDurumu: ObservableObject {
 
     private func yaz(_ dunya: SKDunya, _ deger: String) {
         UserDefaults.standard.set(deger, forKey: Self.anahtar(dunya))
+    }
+}
+
+// MARK: - Yığın köke (I4-K2)
+
+extension MainFlowRouter {
+    /// Verilen yığını KÖKE indir — görünen yığından bağımsız (`popToRoot`
+    /// yalnız etkin yığını boşaltır; dünya-kökü kapısı başka dünyayı ister).
+    func skYiginiBosalt(_ tab: BottomTab) {
+        switch tab {
+        case .main:     if !mainPath.isEmpty { mainPath.removeAll() }
+        case .streak:   if !streakPath.isEmpty { streakPath.removeAll() }
+        case .lfa:      if !lfaPath.isEmpty { lfaPath.removeAll() }
+        case .activity: if !activityPath.isEmpty { activityPath.removeAll() }
+        case .pro:      if !proPath.isEmpty { proPath.removeAll() }
+        }
     }
 }

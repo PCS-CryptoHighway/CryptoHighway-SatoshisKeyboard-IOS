@@ -19,6 +19,17 @@
 import Foundation
 import Combine
 
+/// Taban + tören kapısı (A-18 ölçümü, 2026-10-01). Eski kapı `ilerleme VEYA
+/// envanter` idi ve cüzdanı hiç saymıyordu: ilerleme gelip envanter/cüzdan
+/// gelmeden ilk hesap koşarsa taban YARIM veriyle mühürleniyor, sonra gelen
+/// envanter/cüzdan oyuncunun aylardır taşıdığı rozetleri "yeni" diye
+/// kutluyordu. Taban ancak üç kaynak birden okunmuşken kurulur.
+enum AchievementVeriKapisi {
+    static func hazir(ilerleme: Bool, envanter: Bool, cuzdan: Bool) -> Bool {
+        ilerleme && envanter && cuzdan
+    }
+}
+
 @MainActor
 final class AchievementsViewModel: ObservableObject {
     @Published private(set) var achievements: [Achievement] = []
@@ -343,7 +354,11 @@ final class AchievementsViewModel: ObservableObject {
         // açılış) baseline BOŞ veriyle mühürlenirse, veri gelince tüm eski
         // achievement'lar "yeni unlock" gibi patlar (10+ overlay yığını —
         // baseline'ın önlemek istediği şeyin ta kendisi). Veri yokken mühürleme.
-        let hasData = signalVM.signalProgress != nil || !userVM.userItems.isEmpty
+        let hasData = AchievementVeriKapisi.hazir(
+            ilerleme: signalVM.signalProgress != nil,
+            envanter: userVM.envanterTam,
+            cuzdan: userVM.wallet != nil
+        )
         let achievementFired = detectAndFireUnlocks(achievements, hasData: hasData) > 0
 
         // FIRST MARKS — Brawl Stars Masteries→Records erken-rekor katmanı.

@@ -206,6 +206,27 @@ struct SKEnstrumanDTO: Decodable, Identifiable, Equatable {
     let emptyBook: Bool
     let myOpenOrders: Int
     let myPosition: Bool
+
+    /// Rozet ve bilet kapısının okuduğu durum — lansman kartının KÜÇÜK sözlüğü.
+    var durum: String { SKEnstrumanDurumu.kucuk(status) }
+}
+
+/// 🔴 İKİ UÇ, İKİ HARF (A-25 ölçümü, 2026-10-01). `/sk/manip/instruments`
+/// `status`u Prisma enum'unun kendisidir (`manip.service.ts` `status: r.status`
+/// → `ACTIVE · GRADUATED · RUGGED · EXPIRED`); lansman kartı ise küçük
+/// `TokenStatus` yollar. Bilet `== "expired"` diye bakıyordu → süresi dolan
+/// enstrümanda kapı AÇIK kalıyor, rozet her enstrümanda "ON THE CURVE" diyordu.
+/// Eşleme tek yerde; `ACTIVE` eğri üstündedir (`bonding`).
+enum SKEnstrumanDurumu {
+    static func kucuk(_ s: String) -> String {
+        switch s {
+        case "ACTIVE": return "bonding"
+        case "GRADUATED": return "graduated"
+        case "RUGGED": return "rugged"
+        case "EXPIRED": return "expired"
+        default: return s.lowercased()
+        }
+    }
 }
 
 struct SKDefterKademesiDTO: Decodable, Equatable {

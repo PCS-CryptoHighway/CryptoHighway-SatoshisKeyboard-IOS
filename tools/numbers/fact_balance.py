@@ -136,9 +136,11 @@ def pnl_kod_denetle(kod: str, yol: str) -> list[tuple[str, int, str]]:
     if len(kod) < 500 or "PnlValueView" not in kod:
         return [(yol, 0, "🔴 VAKUM: ActivityPnl okunamadı ya da ayrıştırılamadı")]
 
-    if "TrueScale.exactMoney(value)" not in kod:
+    # dalga-8 (2026-10-03, h.34 + KARAR 52): tam para biçimi artık sanal $ —
+    # `P1XSymbol.dolar(value, dil:)` (÷100, `SKSanalDolar.metin`, 2 hane, kısaltmasız).
+    if "P1XSymbol.dolar(value," not in kod:
         bulgular.append(
-            (yol, 0, "PnL çipi `TrueScale.exactMoney(value)` basmıyor — §7b.5 FACT listesi PnL'i ADIYLA sayar")
+            (yol, 0, "PnL çipi `P1XSymbol.dolar(value, dil:)` (tam sanal $) basmıyor — §7b.5 FACT listesi PnL'i ADIYLA sayar")
         )
     if "formatToShortNumber" in kod or "formatPnlShort" in kod:
         bulgular.append(
@@ -195,9 +197,9 @@ def main() -> int:
     # verdi; yani "kötü örnek yakalandı" iddiası da YANLIŞ SEBEPLE geçiyordu.
     dolgu = "        let dolguDegeri = 0\n" * 30
     govde = "struct X { @ViewBuilder func PnlValueView(value: Double) -> some View {\n" + dolgu
-    TAM = "        Text(P1XSymbol.markSigned(TrueScale.exactMoney(value)))\n"
+    TAM = "        Text(P1XSymbol.dolar(value, dil: AppLocale.paraDili))\n"
     OLCEK = "            .minimumScaleFactor(0.5)\n"
-    KISA = "        Text(P1XSymbol.markSigned(formatToShortNumber(value)))\n"
+    KISA = "        Text(formatToShortNumber(value))\n"
 
     # ⚠ HER VAKA TEK BİR KURALI İHLAL EDER. İlk yazımda tek bir "kötü örnek"
     # üç kuralı birden ihlal ediyordu; o yüzden herhangi bir kuralı sökmek
@@ -206,7 +208,7 @@ def main() -> int:
     # aynı şey çıktı). Vakalar ayrıldı ki her kuralın sökülmesi görünsün.
     vakalar = [
         ("kısaltma serbest kaldı", govde + KISA + TAM + OLCEK + "    } }"),
-        ("exactMoney yok", govde + "        Text(P1XSymbol.markSigned(v))\n" + OLCEK + "    } }"),
+        ("tam sanal $ yok", govde + "        Text(String(v))\n" + OLCEK + "    } }"),
         ("minimumScaleFactor yok", govde + TAM + "    } }"),
     ]
     for ad, ornek in vakalar:

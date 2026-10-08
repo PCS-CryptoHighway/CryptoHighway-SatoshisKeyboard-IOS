@@ -117,6 +117,10 @@ struct ErrorMapper {
             "GIFT_NO_TARGET": (code: .validationError, key: "errors.social.giftNoTarget"),
             "GIFT_RETURNED": (code: .conflict, key: "errors.social.giftReturned"),
             "GIFT_SELF": (code: .validationError, key: "errors.social.giftSelf"),
+            "GIFT_PACK_USED": (code: .conflict, key: "errors.pack.giftPackUsed"),
+            "GIFT_PACK_COSMETIC_ONLY": (code: .validationError, key: "errors.pack.giftPackCosmeticOnly"),
+            // KARAR 46 — Server `aktarim.rules.ts` SK_AKTARIM_METNI(_TR) birebir.
+            "SK_ITEM_NOT_TRANSFERABLE": (code: .conflict, key: "errors.sk.notTransferable"),
             "BARTER_BAD_QUANTITY": (code: .validationError, key: "errors.social.barterBadQuantity"),
             "CLASH_BAD_SLOT": (code: .validationError, key: "errors.social.clashBadSlot"),
             "CLASH_BAD_TURN": (code: .validationError, key: "errors.social.clashBadTurn"),

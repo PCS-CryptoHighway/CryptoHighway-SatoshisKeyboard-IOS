@@ -69,6 +69,25 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
        REFORGE `.yol(.quantumForge)` · PACKS `.yol(.skPacks)` (SK açık oranlı
        paketler; mağaza `.packs` çekmecede kalır). FORGE çipi M2 D1 ile birleşti
        (tek ad, tek giriş) — Y1 tablosunda yok, geri dönerse Y1 KIRMIZI.
+  Y9 · KABUK 2 VARIŞI (I4-K2 2026-10-02, denetim EKSİLTME 2026-10-01) —
+       `KABUK2_VARISLARI`: Signal › SIGNAL BOARD `.yol(.skSinyalTahtasi)` ·
+       ALERTS `.yol(.skUyarilar)` · SK·AI › LIVE FLOW `.yol(.skAkis)` · TOKEN
+       REPORT `.yol(.skJeton)` · Workshop › KEYBOARD `.kok` (kökü
+       `SKEnvanterKoku`, `sk_cekmece_kapsami_guard` C1b). `henuzYok`a ya da
+       `.kok`a geri düşerse KIRMIZI.
+  Y10 · SUNUCU KAPISI (I4-K2 · 1.3 `FeatureGate`) — `KAPILAR` tablosu: yedi
+       Pro çipinin yolu `SKCipKapisi.kapi`da kendi kapısına bağlı, kapı
+       `SKKapiDurumu.olc`ta 1.3'ün okuduğu kaynaktan ölçülür, ray satırı
+       kapalı çipte ekranı AÇMAZ ve nedenini söyler (tost), kök belirişi
+       kaynakları tazeler.
+  Y11 · TRAIN VARSAYILANI (KARAR 16, I4-K2) — Train pili `acikVarsayilan:
+       "dojo"`; `SKPil.varsayilan` açık varsayılanı okur, açılış onu kullanır.
+  Y12 · DÜNYA ROZETİ (I4-K2 · 1.3 `MainTabView` `.badge`) — `SKAltNavigator.
+       rozet` saf kararı kilitli (her an TEK rozet: claim → Pro, seri riski →
+       Train) ve kapsül ikonunda `PulseMark` çizilir.
+  Y13 · SIGNAL POZİSYONU → TERMINAL (I4-K2) — Signal kökünde pozisyon
+       dokunuşu Terminal dünyasının köküne gider (`dunyaKokuneGit(.terminal`);
+       Signal'i yeniden isteyen `navigateToTerminal(.signal)` dönerse KIRMIZI.
   Y6 · SAYAÇTAN DİNLEYİCİYE AKIŞ — `SKUstBarKoprusu` sayacı okur ve değişimde
        cüzdan · zil · seri tazeler, köprü çubuğa takılı; `Signal` sayacı okur,
        değişimde tepe çapasına kayar + `refreshView(ustBarTazeler: true)`,
@@ -141,6 +160,34 @@ M4_VARISLARI = {
 M2_VARISLARI = {
     "rayWorkshop": {"QUANTUM REFORGE": ".yol(.quantumForge)", "PACKS": ".yol(.skPacks)"},
 }
+
+# ── KABUK 2 VARIŞ TABLOSU — denetim EKSİLTME 2026-10-01 · I4-K2 ──────────
+KABUK2_VARISLARI = {
+    "rayWorkshop": {"KEYBOARD": ".kok"},
+    "raySignals":  {"SIGNAL BOARD": ".yol(.skSinyalTahtasi)", "ALERTS": ".yol(.skUyarilar)"},
+    "raySkAi":     {"LIVE FLOW": ".yol(.skAkis)", "TOKEN REPORT": ".yol(.skJeton)"},
+}
+
+# ── KAPI TABLOSU — I4-K2 · 1.3 `FeatureGate` / `SideMenuView` / `GamesHubView` ──
+# kapı → (SKYol vakası, 1.3'ün okuduğu kaynak ifadesi — boşluksuz)
+KAPILAR = {
+    "clash":       ("clash",       "FeatureGate.clashSurfaceEnabled"),
+    "rift":        ("rift",        "FeatureGate.riftSurfaceEnabled"),
+    "fightArena":  ("fightArena",  "FightArenaViewModel.shared.isAvailable"),
+    "orders":      ("orders",      "OrdersViewModel.shared.available"),
+    "highwayPass": ("highwayPass", "HighwayPassViewModel.shared.available"),
+    "liveEvents":  ("liveEvents",  "LiveEventsViewModel.shared.available"),
+    "vip":         ("vip",         "VIPViewModel.shared.available"),
+}
+KAPI_DURUMU = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKapiDurumu.swift"
+RAY_SATIRI = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKRaySatiri.swift"
+KOK_KATMANI = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKokKatmani.swift"
+ALT_NAV = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKAltNavigator.swift"
+KABUK_DURUMU = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKabukDurumu.swift"
+DUNYA_KOKU_SW = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKDunyaKoku.swift"
+# Y12 — dünya rozeti saf kararı (boşluksuz).
+ROZET_GOVDESI = ("iftoplanacak>0{returnd==.pro?(toplanacak,.claim):nil}"
+                 "ifseriRiskte{returnd==.train?(1,.notice):nil}returnnil")
 
 # ── PİL TABLOSU — §0.3 (Fun/Ranked KARAR) + §0.4 h.43 (KARAR 2026-09-21, taslaktaki gibi) ──
 PILLER = {
@@ -282,6 +329,8 @@ SWIFT_KOK = KOK / "CryptoHighway"
 # `kodu_ayikla` ile düşer, gövdede görünmez.
 KENDI_TUSU_GOVDESI = (
     "if!router.activePathFor(d.yigin).isEmpty{router.popToRoot()return}"
+    # I4-K2: dünya İÇİNDE açık çip de birinci kademe (M0 `tabPress`).
+    "ifdurum.acikCipiKapat(d){NavigatorKuculmesi.skKabuk.sifirla()return}"
     "NavigatorKuculmesi.skKabuk.sifirla()"
     "letsimdi=Date()"
     "Self.ciftProbu(d,simdi:simdi,degisim:sonDunyaDegisimi)"
@@ -566,6 +615,80 @@ def davranis_yasalari() -> list[str]:
     return h
 
 
+def kabuk2_yasalari(kod: str, hata: list[str]) -> tuple[int, int]:
+    """Y9–Y13 (I4-K2). `kod` = yorumu sökülmüş `SKDunya.swift`."""
+    # ── Y9 · kabuk 2 varışı ─────────────────────────────────────────────
+    k2 = 0
+    for ray, tablo in KABUK2_VARISLARI.items():
+        hedefler = hedef_oku(kod, ray) or {}
+        for cip, beklenen in tablo.items():
+            k2 += 1
+            bulunan = hedefler.get(cip)
+            if bulunan != beklenen:
+                hata.append(f"Y9 · `{ray}` › {cip} varışı `{bulunan}` — kabuk 2 sözleşmesi `{beklenen}`")
+    if k2 != 5:
+        hata.append(f"Y9 · VAKUM — kabuk 2 varış tablosu {k2} çip (5 beklenir)")
+
+    dn = bosluksuz(kod)
+    kd, rs, kt, an, kb, dk = (oku(KAPI_DURUMU), oku(RAY_SATIRI), oku(KOK_KATMANI),
+                              oku(ALT_NAV), oku(KABUK_DURUMU), oku(DUNYA_KOKU_SW))
+    for ad, m in (("SKKapiDurumu", kd), ("SKRaySatiri", rs), ("SKKokKatmani", kt),
+                  ("SKAltNavigator", an), ("SKKabukDurumu", kb), ("SKDunyaKoku", dk)):
+        if m is None:
+            hata.append(f"Y10-Y13 · `{ad}.swift` YOK (vakum)")
+    if None in (kd, rs, kt, an, kb, dk):
+        return k2, 0
+
+    # ── Y10 · sunucu kapısı ─────────────────────────────────────────────
+    eslem = blok(dn, "staticfunckapi(_yol:SKYol)->SKCipKapisi?{") or ""
+    olc = blok(kd, "staticfuncolc()->Set<SKCipKapisi>{") or ""
+    pro = hedef_oku(kod, "rayPro") or {}
+    kapi = 0
+    for k, (yol, kaynak) in KAPILAR.items():
+        kapi += 1
+        if f"case.{yol}:return.{k}" not in eslem:
+            hata.append(f"Y10 · `SKCipKapisi.kapi` `.{yol}` yolunu `.{k}` kapısına bağlamıyor")
+        if f"if!{kaynak}{{k.insert(.{k})}}" not in olc:
+            hata.append(f"Y10 · `SKKapiDurumu.olc` `.{k}` kapısını 1.3 kaynağından (`{kaynak}`) ölçmüyor")
+        if f".yol(.{yol})" not in pro.values():
+            hata.append(f"Y10 · Pro rayında `.yol(.{yol})` yok — kapı boşa bağlı")
+    if not eslem or not olc:
+        hata.append("Y10 · VAKUM — kapı eşlemesi ya da ölçümü kaynakta yok")
+    for parca, ne in (("letkapali=kapilar.kapali(cip.hedef)", "kapalı çipi ölçmüyor"),
+                      ("ifkapali{kapaliSoyle(cip)}else{hapticFeedback(style:.light)cipGit(cip)}",
+                       "kapalı çipte ekranı açıyor ya da nedenini söylemiyor"),
+                      ('"message":SKKabukMetin.t("kabuk.kapi.ipucu")', "kapalı çipin nedeni tosta yazılmıyor")):
+        if parca not in rs:
+            hata.append(f"Y10 · ray satırı {ne} (`{parca}` yok)")
+    if "SKKapiDurumu.ortak.tazele()" not in kt:
+        hata.append("Y10 · kök belirişi kapı kaynaklarını tazelemiyor (kapılar hep kapalı kalır)")
+
+    # ── Y11 · Train varsayılanı ─────────────────────────────────────────
+    if 'bilgiKimligi:"pill.mid",acikVarsayilan:"dojo")' not in dn:
+        hata.append("Y11 · Train pilinin varsayılanı DŌJŌ değil (KARAR 16, I4-K2)")
+    if "varvarsayilan:String{acikVarsayilan??secenekler[0].anahtar}" not in dn:
+        hata.append("Y11 · `SKPil.varsayilan` açık varsayılanı okumuyor")
+    if "returndunya.pil.varsayilan" not in kb:
+        hata.append("Y11 · açılış pil değeri `dunya.pil.varsayilan`dan doğmuyor")
+
+    # ── Y12 · dünya rozeti ──────────────────────────────────────────────
+    rg = blok(an, "staticfuncrozet(_d:SKDunya,toplanacak:Int,seriRiskte:Bool)->(sayi:Int,tur:PulseMark.Kind)?{")
+    if rg != ROZET_GOVDESI:
+        hata.append(f"Y12 · dünya rozeti kararı kilitten farklı (tek rozet · claim → Pro · seri → Train):\n"
+                    f"        kilit: {ROZET_GOVDESI}\n        kod  : {rg}")
+    if "PulseMark(count:r.sayi,kind:r.tur)" not in an:
+        hata.append("Y12 · kapsül ikonunda rozet çizilmiyor (`PulseMark` yok)")
+    if "DayClock.utcDayDifference(" not in (blok(an, "staticfuncseriRiskte(ts:Double,seri:Int)->Bool{") or ""):
+        hata.append("Y12 · seri riski sunucu gününden (DayClock) okunmuyor")
+
+    # ── Y13 · Signal pozisyonu → Terminal ───────────────────────────────
+    if "Signal(onOpenMarket:{SKKabukDurumu.ortak.dunyaKokuneGit(.terminal,pil:nil,router:router)})" not in dk:
+        hata.append("Y13 · Signal kökünde pozisyon dokunuşu Terminal dünyasına gitmiyor")
+    if "navigateToTerminal(.signal)" in dk:
+        hata.append("Y13 · Signal kökü yine `navigateToTerminal(.signal)` çağırıyor (ölü dokunuş)")
+    return k2, kapi
+
+
 def main() -> int:
     sinav = sokucu_sinavi()
     if sinav:
@@ -664,6 +787,7 @@ def main() -> int:
         hata.append(f"Y8 · VAKUM — M4 varış tablosu {m4_sayisi} çip (4 beklenir)")
 
     hata.extend(davranis_yasalari())
+    k2_sayisi, kapi_sayisi = kabuk2_yasalari(kod, hata)
 
     if hata:
         print("🔴 SK KABUK SÖZLEŞMESİ — kod plan §0.3 ile aynı şeyi söylemiyor:")
@@ -673,7 +797,7 @@ def main() -> int:
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
           f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · her dünya iki aşama, Pro BTC→ETH→SOL · çift dokunuş 0,4 sn Y4g) · "
-          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · M2 varışı Y7b ({m2_sayisi} çip) · M4 varışı Y8 ({m4_sayisi} çip) · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
+          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 · M3 varışı Y7 ({m3_sayisi} çip) · M2 varışı Y7b ({m2_sayisi} çip) · M4 varışı Y8 ({m4_sayisi} çip) · kabuk 2 varışı Y9 ({k2_sayisi} çip) · sunucu kapısı Y10 ({kapi_sayisi}) · Train DŌJŌ Y11 · dünya rozeti Y12 · Signal pozisyonu Y13 · gerçek tepe N2 · tepeye kanalı N3 · kök bayrağı N4 — "
           f"hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")

@@ -85,7 +85,7 @@ private struct SKArenaHazirlikKarti: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                    satir(SKArenaMetin.t("arena.stake"), SKArenaMetin.f("arena.stake.value", SKSanalDolar.metin(SKArenaSabitleri.bakiye)))
+                    satir(SKArenaMetin.t("arena.stake"), SKArenaMetin.f("arena.stake.value", SKSanalDolar.metin(SKArenaSabitleri.bakiye, dil: AppLocale.paraDili)))
                     satir(SKArenaMetin.t("arena.battery"), SKArenaMetin.t("arena.battery.value"))
                 }
                 SKAksiyonTusu(etiket: SKArenaMetin.f("arena.find", vm.piyasa, vm.sureS / 60),

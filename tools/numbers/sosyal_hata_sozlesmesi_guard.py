@@ -25,14 +25,15 @@ Yorumlar sökülerek ölçülür.
 import os
 import re
 import sys
+sys.path.insert(0, str(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ortak")))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KAYNAK = os.path.join(IOS, "CryptoHighway")
 MAPPER = os.path.join(KAYNAK, "Utils", "ErrorMapper.swift")
 EN = os.path.join(KAYNAK, "Localization", "en.lproj", "Localizable.strings")
 TR = os.path.join(KAYNAK, "Localization", "tr.lproj", "Localizable.strings")
-SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
-          os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer")]
+SUNUCU = [str(p) for p in ortak_adaylar("ev")]
 # (önek, sunucu dizini) — invite ailesi photon/room içinde yaşar (oda daveti).
 AILELER = [("friend", "friend"), ("gift", "gift"), ("barter", "barter"), ("clash", "clash"), ("invite", "photon/room")]
 

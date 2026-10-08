@@ -82,6 +82,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 PAKET = KOK / "ContentPacks/durus-hafizasi"
@@ -97,10 +99,7 @@ KAYNAK_DIZIN = KOK / "CryptoHighway"
 TABAN = KOK / "karne/perf-taban-2026-08-22/OLCUM.md"
 CANLI_EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 MUHUR_ISARETI = "MÜHÜRLÜ — ULAŞILAMAZ"
 

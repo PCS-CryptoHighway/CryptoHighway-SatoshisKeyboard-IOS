@@ -196,6 +196,13 @@ struct WhatRemainsSerit: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(WhatRemainsMetin.tf("whatRemains.a11y.claim", "\(k.odulGold)"))
+                // HATA YERİNDE — ret bu basamağın tuşunun hemen altında.
+                if vm.hataBasamagi == k.kod, let hata = vm.hataMesaji {
+                    Text(hata)
+                        .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
+                        .foregroundStyle(Color.colorError)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .accessibilityElement(children: .contain)

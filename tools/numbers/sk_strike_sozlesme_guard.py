@@ -28,10 +28,12 @@ import os
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 SWIFT = Path(os.environ.get("SK_STRIKE_SWIFT", KOK / "CryptoHighway/SK/Uyanis/SKUyanisStrikeServisi.swift"))
-SRV = KOK.parent / "CryptoHighwayServer" / "src/features"
+SRV = ortak_kok("kok") / "src/features"
 TS = {
     "servis": SRV / "sk-onboarding/strike.service.ts",
     "kural": SRV / "sk-onboarding/strike.rules.ts",

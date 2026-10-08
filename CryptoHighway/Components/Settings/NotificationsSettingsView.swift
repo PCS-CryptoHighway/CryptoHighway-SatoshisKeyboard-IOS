@@ -58,10 +58,18 @@ struct NotificationsSettingsView: View {
     @AppStorage("dailyReturnRemindersEnabled") private var dailyReturnRemindersEnabled: Bool = true
 
     @State private var showSettingsAlert = false
-    // W8 — kayıt teyidi ("Saved") + debounce + programatik-doldurma kilidi.
+    // W8 — kayıt teyidi ("Saved") + debounce.
     @State private var saveConfirmVisible = false
     @State private var saveDebounce: DispatchWorkItem?
-    @State private var togglesHydrated = false
+    // IOS-SIGNAL (2026-10-02) — programatik-doldurma kilidi + konu koruması.
+    // Eski `togglesHydrated` bayrağı toggle'larla AYNI `main.async` bloğunda
+    // açılıyordu; `.onChange` ondan SONRA koştuğu için ekrana dokunmadan
+    // girmek bile POST atıyor ve SIGNAL'i siliyordu (ölçüldü, 1,24 sn).
+    // Kilit artık verinin kendisi: taze sunucu okuması yoksa ya da ekran
+    // sunucudan farklı değilse hiçbir yol yazamaz (`BildirimKonuKaydi`).
+    @State private var kayit = BildirimKonuKaydi()
+    // Tercih okuması düştüyse sunucunun mesajı — ekranda dürüst hata satırı.
+    @State private var yuklemeHatasi: String?
 
     var action: () -> Void = {}
 
@@ -127,16 +135,26 @@ struct NotificationsSettingsView: View {
             scheduleAutosave()
         }
         .onDisappear {
+            // Bekleyen debounce ÇIKIŞTA yazılır (tek sefer) — ama yalnız
+            // kilit açıksa ve oyuncu bir şey DEĞİŞTİRDİYSE (`kayitGovdesi`).
+            // Okuma düştüyse ekrandan çıkmak hiçbir şey yazmaz.
+            saveDebounce?.cancel()
+            saveDebounce = nil
             saveSettingsToBackend()
         }
         .onAppear {
             // §10 — rıza DURUMU sunucudan; toggle onsuz doğru çizilemez.
             consentVM.fetch()
-            // Cache kontrolü
-            if let existingData = notificationsPreferencesVM
-                .notificationsPreferences
+            // Önbellek YALNIZ ÇİZİLİR, kilidi AÇMAZ: kilit taze okumayla
+            // açılır. Kilit zaten açıksa (ekran yığında yaşadı) önbelleğe
+            // dönülmez — önbellek bu ekranın kendi yazdıklarını bilmez.
+            if !kayit.hidrasyonTamam,
+               let existingData = notificationsPreferencesVM.notificationsPreferences
             {
-                updateUIToggles(with: existingData)
+                ekranaCiz(BildirimKonuKaydi.ekranHali(
+                    push: existingData.pushEnabled,
+                    konular: existingData.allowedTopics
+                ))
             }
 
             // Gecikmeli yükleme ve izin durumu OKUMASI.
@@ -164,13 +182,10 @@ struct NotificationsSettingsView: View {
                 }
             }
         }
-        .onChange(of: notificationsPreferencesVM.notificationsPreferences) {
-            _,
-            newData in
-            if let data = newData {
-                updateUIToggles(with: data)
-            }
-        }
+        // IOS-SIGNAL — `.onChange(of: notificationsPreferences)` doldurma yolu
+        // KALDIRILDI: değer aynı dönünce hiç tetiklenmiyordu (düşmüş okumadan
+        // sonra yeniden deneme kilidi açamazdı). Ekran artık kendi okumasının
+        // `onSuccess`inde doldurulur — tek yol `refreshBackendData()`.
         .alert(AppLocale.t("notifications.disabled.title"), isPresented: $showSettingsAlert) {
             Button(AppLocale.t("common.cancel"), role: .cancel) {}
             Button(AppLocale.t("common.settings")) {
@@ -191,6 +206,7 @@ extension NotificationsSettingsView {
     private var mainContent: some View {
         VStack(spacing: 0) {
             headerView
+            loadFailRow
             masterToggleSection
             gameRemindersSection
             topicsHeaderView
@@ -218,6 +234,9 @@ extension NotificationsSettingsView {
                     Text(AppLocale.t("settings.notif.streakReminderHint"))
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
+                        // IOS-SIGNAL — hata satırı ekranı uzatınca alt yazı tek satıra
+                        // kırpılıyordu (ölçüldü, sim); kısalan konu listesi kayar, metin değil.
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Toggle(
@@ -273,6 +292,9 @@ extension NotificationsSettingsView {
                     Text(AppLocale.t("settings.notif.dailyReturn.sub"))
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
+                        // IOS-SIGNAL — hata satırı ekranı uzatınca alt yazı tek satıra
+                        // kırpılıyordu (ölçüldü, sim); kısalan konu listesi kayar, metin değil.
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Toggle(
@@ -307,6 +329,48 @@ extension NotificationsSettingsView {
 
     private var headerView: some View {
         HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+    }
+
+    /// IOS-SIGNAL — DÜRÜST HATA SATIRI. Tercihler okunamadıysa anahtarlar
+    /// kilitlidir (yazma yok) ve sebep burada, anahtarların hemen üstünde
+    /// yazar; toast geçip gider, satır kalır. Görsel dil emsali
+    /// `Notifications` liste hata dalı (üçgen + metin + `.ikincil` kurtarma).
+    @ViewBuilder
+    private var loadFailRow: some View {
+        if !kayit.hidrasyonTamam, let yuklemeHatasi {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                HStack(alignment: .top, spacing: normalizeWidth(8)) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.colorError)
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                        Text(AppLocale.t("notif.prefs.loadFailTitle"))
+                            .rdlYazi(.kartBasligi)
+                            .foregroundStyle(Color.rdlMetin)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: yuklemeHatasi)
+                            .rdlYazi(.satirMetni)
+                            .foregroundStyle(.colorTextMutedDark)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Button(AppLocale.t("common.retry")) {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                    refreshBackendData()
+                }
+                .rdlTus(.ikincil)
+                .buttonStyle(LFAPressStyle())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, normalizeHeight(16))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(24))
+                    .foregroundStyle(Color.rdlKart)
+            )
+            .padding(.top, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(16))
+        }
     }
 
     /// PK-surec-12 — İZİN PRIMER'I. Sistem diyaloğundan ÖNCE ne
@@ -394,6 +458,9 @@ extension NotificationsSettingsView {
                     Text(AppLocale.t("settings.notif.pushHint"))
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
+                        // IOS-SIGNAL — hata satırı ekranı uzatınca alt yazı tek satıra
+                        // kırpılıyordu (ölçüldü, sim); kısalan konu listesi kayar, metin değil.
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 // Toggle artık Backend State'ine bağlı
@@ -407,6 +474,10 @@ extension NotificationsSettingsView {
                     )
                 )
                 .tint(.brand)
+                // IOS-SIGNAL — taze okuma yokken anahtar yazamaz; basılabilir
+                // bırakmak kaydedilmeyecek bir hâli iddia etmek olurdu. Sebep:
+                // yüklenirken gösterge, okuma düştüyse `loadFailRow`.
+                .disabled(!kayit.hidrasyonTamam)
             }
             .padding(.vertical, normalizeHeight(20))
             .padding(.horizontal, normalizeWidth(16))
@@ -414,6 +485,7 @@ extension NotificationsSettingsView {
                 RoundedRectangle(cornerRadius: normalize(24))
                     .foregroundStyle(Color.rdlKart)
             )
+            .opacity(kayit.hidrasyonTamam ? 1.0 : 0.5)
         }
         .padding(.top, normalizeHeight(20))
         .padding(.horizontal, normalizeWidth(16))
@@ -466,7 +538,8 @@ extension NotificationsSettingsView {
                 topicRow(title: AppLocale.t("settings.notif.topic.social"), icon: "person.2.fill", isOn: $topicSocial)
             }
             .disabled(!isBackendPushEnabled)
-            .opacity(isBackendPushEnabled ? 1.0 : 0.5)
+            .disabled(!kayit.hidrasyonTamam)
+            .opacity(isBackendPushEnabled && kayit.hidrasyonTamam ? 1.0 : 0.5)
             .padding(.horizontal, normalizeWidth(16))
         }
     }
@@ -575,7 +648,21 @@ extension NotificationsSettingsView {
         //    yüklenemezse anahtarlar VARSAYILAN konumda kalır ve ekran
         //    oyuncunun ayarı değil bir TAHMİN gösterir. Yazma yolunun
         //    2026-08-17'de aldığı üç-duyu grameri BİREBİR buraya da geldi.
-        notificationsPreferencesVM.getUserNotificationsPreferences(onFailure: { message in
+        notificationsPreferencesVM.getUserNotificationsPreferences(onSuccess: {
+            // IOS-SIGNAL — kilidin TEK açılış yolu: bu ekranın taze okuması.
+            guard let veri = notificationsPreferencesVM.notificationsPreferences else {
+                kayit.kilitle()
+                return
+            }
+            yuklemeHatasi = nil
+            ekranaCiz(kayit.sunucuOkundu(push: veri.pushEnabled, konular: veri.allowedTopics))
+        }, onFailure: { message in
+            // Okuma düştü → kilit kapanır, bekleyen kayıt iptal: ekran
+            // sunucunun ne dediğini bilmiyor, hiçbir şey yazmaz.
+            kayit.kilitle()
+            saveDebounce?.cancel()
+            saveDebounce = nil
+            yuklemeHatasi = message
             SFXManager.shared.playEnhanced(ActionSound.error)
             HapticManager.fire(.error)
             NotificationCenter.default.post(
@@ -591,43 +678,40 @@ extension NotificationsSettingsView {
         })
     }
 
-    // 2. Backend'den gelen veriyi UI'a işle
-    private func updateUIToggles(with data: NotificationsPreferencesData) {
-        //        print("📥 Backend Data: Enabled: \(data.pushEnabled), Topics: \(data.allowedTopics)")
-
-        let activeTopics = Set(data.allowedTopics.map { $0.buyukHarf(.kod) })
-
-        DispatchQueue.main.async {
-            withAnimation {
-                // Backend'deki ana switch durumu
-                self.isBackendPushEnabled = data.pushEnabled
-
-                // Konular
-                self.topicSystem = activeTopics.contains("SYSTEM")
-                self.topicMarket = activeTopics.contains("MARKETPLACE")
-                self.topicTrade = activeTopics.contains("TRADE")
-                self.topicMarketing = activeTopics.contains("MARKETING")
-                self.topicSocial = activeTopics.contains("SOCIAL")
-            }
-            // W8 — programatik doldurma autosave tetiklemesin; kullanıcı
-            // dokunuşları bundan SONRA teyitli kaydedilir.
-            self.togglesHydrated = true
+    // 2. Sunucu hâlini UI'a işle — YALNIZ çizer; kilidi açan/kapatan
+    // `kayit`tir. Bu doldurmanın tetiklediği `.onChange` bir şey yazamaz:
+    // ekran sunucuyla aynıdır, `kayitGovdesi` nil döner.
+    private func ekranaCiz(_ hal: BildirimEkranHali) {
+        withAnimation {
+            isBackendPushEnabled = hal.push
+            topicSystem = hal.konular["SYSTEM"] ?? false
+            topicMarket = hal.konular["MARKETPLACE"] ?? false
+            topicTrade = hal.konular["TRADE"] ?? false
+            topicMarketing = hal.konular["MARKETING"] ?? false
+            topicSocial = hal.konular["SOCIAL"] ?? false
         }
     }
 
+    /// Ekranın şu anki hâli — `kayit`a sorulan tek girdi.
+    private var ekranHali: BildirimEkranHali {
+        BildirimEkranHali(push: isBackendPushEnabled, konular: [
+            "SYSTEM": topicSystem,
+            "MARKETPLACE": topicMarket,
+            "TRADE": topicTrade,
+            "MARKETING": topicMarketing,
+            "SOCIAL": topicSocial,
+        ])
+    }
+
     // W8 — SESSİZ KAYIT SİNYALLENİR: değişiklik 1.2s debounce ile backend'e
-    // yazılır ve "Saved" satırı görünür (onDisappear kaydı yedek olarak kalır;
-    // createOrUpdate idempotent). Programatik doldurma togglesHydrated ile ayrık.
+    // yazılır ve "Saved" satırı görünür (onDisappear bekleyeni yazar).
+    // IOS-SIGNAL — kapı `kayit.kayitGovdesi`: kilit kapalıysa ya da ekran
+    // sunucuyla aynıysa (açılış doldurması, aç-kapa) zamanlayıcı kurulmaz.
     private func scheduleAutosave() {
-        guard togglesHydrated else { return }
         saveDebounce?.cancel()
-        let work = DispatchWorkItem {
-            saveSettingsToBackend()
-            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { saveConfirmVisible = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                withAnimation(RDLMotion.honest(.easeIn(duration: 0.3))) { saveConfirmVisible = false }
-            }
-        }
+        saveDebounce = nil
+        guard kayit.kayitGovdesi(ekran: ekranHali) != nil else { return }
+        let work = DispatchWorkItem { saveSettingsToBackend() }
         saveDebounce = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: work)
     }
@@ -679,13 +763,14 @@ extension NotificationsSettingsView {
     }
 
     // 4. Kaydetme İşlemi
+    //
+    // IOS-SIGNAL — gönderilen liste ekrandaki beş anahtardan KURULMAZ:
+    // sunucunun listesi AYNEN ± yalnız oyuncunun değiştirdiği konular
+    // (`kayitGovdesi`). Ekranda olmayan konu (SIGNAL, rızasız MARKETING,
+    // bilinmeyen) sunucudaki değeriyle geri yazılır. nil = yazma YOK.
     private func saveSettingsToBackend() {
-        var selectedTopics: [String] = []
-        if topicSystem { selectedTopics.append("SYSTEM") }
-        if topicMarket { selectedTopics.append("MARKETPLACE") }
-        if topicTrade { selectedTopics.append("TRADE") }
-        if topicMarketing { selectedTopics.append("MARKETING") }
-        if topicSocial { selectedTopics.append("SOCIAL") }
+        guard let govde = kayit.kayitGovdesi(ekran: ekranHali) else { return }
+        kayit.gonderildi(govde)
 
         // Y-08 — cihaz kimliği DEĞİL uygulama dili: region=TR + dil=EN
         // telefonda push yanlış dilde gidiyordu (DevicesViewModel ile aynı
@@ -696,17 +781,25 @@ extension NotificationsSettingsView {
         // ÖNEMLİ: pushEnabled parametresine artık UI'daki toggle değerini (backend tercihi) gönderiyoruz.
         // isSystemPermissionGranted göndermiyoruz.
         notificationsPreferencesVM.createOrUpdateNotificationsPreferences(
-            pushEnabled: isBackendPushEnabled,
+            pushEnabled: govde.pushEnabled,
             locale: locale,
             timezone: timezone,
-            allowedTopics: selectedTopics
+            allowedTopics: govde.allowedTopics
         ) {
+            // "Saved" yalnız sunucu KABUL EDİNCE görünür (eskiden istek
+            // yola çıkarken yanıyordu — düşen kayıtta da "Saved" diyordu).
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { saveConfirmVisible = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                withAnimation(RDLMotion.honest(.easeIn(duration: 0.3))) { saveConfirmVisible = false }
+            }
             action()
         } onFailure: { message in
             // ARAYÜZ YALAN SÖYLEMEZ: kayıt düşünce toggle'ı olduğu yerde
-            // BIRAKMAK, sunucuda olmayan bir durumu iddia etmektir. Sunucu
-            // gerçeği yeniden yüklenir → ekran neyse onu gösterir.
-            notificationsPreferencesVM.getUserNotificationsPreferences()
+            // BIRAKMAK, sunucuda olmayan bir durumu iddia etmektir. Kilit
+            // kapanır, sunucu gerçeği yeniden yüklenir → ekran neyse onu
+            // gösterir (okuma da düşerse `loadFailRow`).
+            kayit.kilitle()
+            refreshBackendData()
             SFXManager.shared.playEnhanced(ActionSound.error)
             HapticManager.fire(.error)
             NotificationCenter.default.post(

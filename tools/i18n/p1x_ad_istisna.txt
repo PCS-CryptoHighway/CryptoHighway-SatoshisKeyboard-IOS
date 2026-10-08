@@ -1,0 +1,18 @@
+# p1x_ad_guard R4 istisnaları — KOD BİRİMİ (2026-10-02, dal sk-p1x-ad).
+# Sayı KODDAN P1X biriminde gelir; etiketi $ yapmak sayıyı 100 kat yanlış
+# okuturdu (h.34: 100 P1X = 1 $). Dizeye dokunulmadı. Kapanış: kod bu sayıyı
+# sanal $'a çevirince (÷100, SKSanalDolar biçimi) dize $ diline geçer ve satır
+# buradan SİLİNİR. Liste YALNIZ DARALIR; yeni satır gerekçesiz giremez.
+# Biçim: <anahtar>|<sayının kaynağı>
+#
+# TEK ÖLÜ KALINTI (R4 değil): "P1X / USDT = 1 USDT" CryptoHighwayHome'un 09-15'te
+# sökülen sahte listesinden kalan yetim cümle-anahtar. Değeri anahtarına eşit
+# kalmak zorunda (doktrin_sesi D7) ve anahtarı yeniden adlandırmak C20'yi
+# 333 → 334 kırıyor (strings_doctor onu Swift YORUMUNDAKİ alıntı yüzünden
+# "kullanılıyor" sayıyor). Ekrana gitmez. Kapanış: satırın silinmesi
+# (silme kararı orkestra/Reader'da) — o gün bu satır da buradan silinir.
+#
+# 2026-10-03 · dal sk-dalga8 (iOS-8): LİSTE BOŞALDI. 13 R4 satırının sayısı
+# kodda ÷100 sanal $'a çevrildi (`P1XSymbol.dolar` → `SKSanalDolar`, dil
+# zorunlu) ve dizeleri $ diline geçti; ölü kalıntı iki tablodan silindi
+# (Swift yorumundaki alıntı da kalktı). Yeni satır gerekçesiz giremez.

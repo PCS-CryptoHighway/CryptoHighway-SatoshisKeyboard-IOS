@@ -44,7 +44,7 @@
 	<key>wallet.realizeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@positions@ tamamını güncel fiyatlardan kapatır. P1X bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
+		<string>%#@positions@ tamamını güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
 		<key>positions</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>
@@ -95,6 +95,38 @@
 			<string>d</string>
 			<key>other</key>
 			<string>%d DÜĞÜM TAVANDA TUTULUYOR</string>
+		</dict>
+	</dict>
+	<key>relic.bridge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>◇  %2$@ İÇİN %1$#@relics@  ◇</string>
+		<key>relics</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d RELIC KALDI</string>
+			<key>other</key>
+			<string>%d RELIC KALDI</string>
+		</dict>
+	</dict>
+	<key>hero.streak.unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>GÜN</string>
+			<key>other</key>
+			<string>GÜN</string>
 		</dict>
 	</dict>
 </dict>

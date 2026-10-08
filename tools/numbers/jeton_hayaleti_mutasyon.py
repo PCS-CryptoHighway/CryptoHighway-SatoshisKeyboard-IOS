@@ -24,6 +24,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS = Path(__file__).resolve().parents[2]
 NOBET = IOS / "tools/numbers/jeton_hayaleti_guard.py"
@@ -31,7 +33,7 @@ YEDEK = IOS / "tools/numbers/.mutasyon-jeton-hayaleti"
 
 
 def sunucu_koku():
-    tabani = IOS.parent / "CryptoH1" / "CryptoHighwayServer"
+    tabani = ortak_kok("kardes")
     wt = tabani / ".claude" / "worktrees"
     if wt.is_dir():
         for p in sorted(wt.iterdir()):

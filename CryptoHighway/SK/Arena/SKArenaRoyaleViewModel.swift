@@ -327,7 +327,7 @@ final class SKArenaRoyaleViewModel {
 
     private func kapandi(_ k: SKKapaliIslemDTO) {
         if k.pnlNetUsd >= 0 { SKSesCalar.ortak.cal(.zap, kazanc: 0.45) } else { SKSesCalar.ortak.cal(.hiss, kazanc: 0.45) }
-        soyle(SKSanalDolar.isaretli(k.pnlNetUsd), renk: k.pnlNetUsd >= 0 ? .rdlVeri : .rdlZarar)
+        soyle(SKSanalDolar.pnl(k.pnlNetUsd, dil: AppLocale.paraDili), renk: skParaYonRengi(k.pnlNetUsd))
     }
 
     /// Sıradaki elenmenin yerel anı (sunucu `nextOutInMs` + okunduğu an).

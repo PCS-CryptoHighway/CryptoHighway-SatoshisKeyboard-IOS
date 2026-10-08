@@ -8,12 +8,14 @@
 //  bir ÇİPTEN ulaşılan gerçek bir köke sahip. Kökün içi bu iskelettir:
 //  ekranın adı, ⓘ sayfası (`<grup>.page`, ev Server) ve TEK SATIR durum.
 //
-//  ═══ NEDEN OFFLINE ════════════════════════════════════════════════════════
-//  Plan §0.3: *"her şey gerçek … bağlantı yoksa OFFLINE"*. Bu kökün bugün
-//  bir servisi YOK; yani veri gelmiyor ve bunun dürüst adı OFFLINE'dır.
-//  Örnek kart, sahte havuz, "yakında" nesri YOK. Servis gelince (I4-A/B/C/D)
-//  kök `durum`u servisin gerçek hâlinden alır: veri yoksa `.bos`, sunucu
-//  cevap vermezse `.offline`, veri varsa iskelet yerine ekranın kendisi.
+//  ═══ DURUM ZORUNLU (TF 2009 K1) ═══════════════════════════════════════════
+//  Plan §0.3: *"her şey gerçek … bağlantı yoksa OFFLINE"*. Eskiden `durum`
+//  varsayılanı `.offline`tı ve dokuz kök hiç sormadan "ÇEVRİMDIŞI" yazıyordu
+//  (sunucu açıkken). Artık VARSAYILAN YOK: çağıran durumu kendi modülünün
+//  ucuna sorar (`SKM3KokYoklamasi`) — 404 `.kapali`, boş cevap `.bos`, kayıt
+//  `.acik`, bağlantı yoksa `.offline`, cevap yoldayken `.soruluyor`.
+//  Örnek kart, sahte havuz, "yakında" nesri YOK. Nöbet:
+//  `tools/numbers/sk_kok_durum_guard.py`.
 //
 //  ⚠ KİLOMETRE TAŞI OYUNCUYA ÇİZİLMEZ (`sk_insaatci_notu_guard`): hangi
 //    dilimin dolduracağı yalnız bu yorumda yaşar.
@@ -23,19 +25,25 @@ import SwiftUI
 
 /// Kökün veri hâli. Üçüncü hâl (veri var) iskelet değil, ekranın kendisidir.
 enum SKM3KokDurumu {
-    /// Servis yok ya da sunucu cevap vermiyor.
+    /// İstek yolda; cevap henüz gelmedi.
+    case soruluyor
+    /// İstek atılamadı ya da sunucuya ulaşılamadı (adres · oturum · ağ · 401 · 5xx).
     case offline
     /// Sunucu cevap verdi, gösterilecek kayıt yok (0 oyuncu).
     case bos
     /// Sunucu cevap verdi ama modül bu sunucuda açık değil (404: bayrak kapalı).
     case kapali
+    /// Sunucu cevap verdi, kayıt var (ekranı bu kökte henüz çizilmiyor).
+    case acik
 
     /// Tek satır durum — katalogdan (`sk.m3.durum.*`, EN + TR).
     var metin: String {
         switch self {
+        case .soruluyor: return AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .bos:     return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
         case .kapali:  return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .acik:    return AppLocale.t("sk.m3.durum.acik", value: "CONNECTED · OPEN ON THIS SERVER")
         }
     }
 }
@@ -48,7 +56,8 @@ struct SKM3KokIskeleti: View {
     /// ⓘ sayfası (`arcade.page` gibi). Katalogda yoksa ⓘ çizilmez; `nil` =
     /// sayfası henüz sunucuda doğmamış yüzey (M4 BTC FALL: `btcfall.*` S5-d'nin).
     let bilgi: String?
-    var durum: SKM3KokDurumu = .offline
+    /// Varsayılan YOK (TF 2009 K1): sormayan kök "çevrimdışı" diyemez.
+    let durum: SKM3KokDurumu
     /// İtilen ekran kendi başlığını yazar; dünya kökü (Legend) yazmaz —
     /// başlığı SK üst çubuğu taşır.
     var itilen: Bool = true

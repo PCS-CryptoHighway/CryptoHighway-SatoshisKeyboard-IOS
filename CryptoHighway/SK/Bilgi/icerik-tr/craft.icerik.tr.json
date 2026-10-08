@@ -11,35 +11,35 @@
     "Tasarım, henüz oyunda değil: Ranked 1x başına 1 gold + 1 H2O ister; ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
     "Tasarım, henüz oyunda değil: Ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
    ],
-   "prototip": "Bugün FUN | RANKED pili rayı değiştirir; piller, ödüller ve Ranked’in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
+   "prototip": "Bugün FUN | RANKED düğmesi rayı değiştirir; piller, ödüller ve Ranked'in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
   },
   "craft.battery": {
    "baslik": "Ranked pili",
    "nedir": "Bir Ranked pili bir Ranked pozisyonu açar.",
    "nasil": [
-    "Maliyet: kaldıraç × 1 gold + kaldıraç × 1 H2O.",
-    "Her Ranked pili ayrıca ağ ücretini H2O ile, kendi satırında öder; o H2O şirkete gider.",
-    "H2O tek bir zincir işlemiyle hazineye döner; sonrasında pozisyon açmak anlıktır.",
-    "Fun pilleri ile Ranked pilleri ayrı tutulur."
+    "Tasarım, henüz oyunda değil: maliyet kaldıraç × 1 gold + kaldıraç × 1 H2O.",
+    "Tasarım, henüz oyunda değil: her Ranked pili ayrıca ağ ücretini H2O ile, kendi satırında öder; o H2O şirkete gider.",
+    "Tasarım, henüz oyunda değil: H2O tek bir zincir işlemiyle hazineye döner; sonrasında pozisyon açmak anlıktır.",
+    "Tasarım, henüz oyunda değil: Fun pilleri ile Ranked pilleri ayrı tutulur."
    ],
-   "prototip": "Oyun içi bakiyeler."
+   "prototip": "Ranked henüz açık değil, bu yüzden bugün hiçbir Ranked pili ödenmez. Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz."
   },
   "craft.fee": {
    "baslik": "H2O ile ağ ücreti",
-   "nedir": "SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini ağ ücreti ödeyicisi üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
+   "nedir": "Tasarım, henüz oyunda değil: SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini ağ ücreti ödeyicisi üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
    "nasil": [
-    "Ranked pili ve hediye H2O: ücret H2O ile çıkar.",
-    "Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan pil: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
-    "Tutar canlı fiyat artı küçük bir paydır. Her onay ekranı onu kendi satırında gösterir."
+    "Tasarım, henüz oyunda değil: Ranked pili ve hediye H2O için ücret H2O ile çıkar.",
+    "Tasarım, henüz oyunda değil: Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan pil: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
+    "Tasarım, henüz oyunda değil: tutar canlı fiyat artı küçük bir paydır ve her onay ekranı onu kendi satırında gösterir."
    ],
-   "prototip": "Canlı SOL fiyatından 0,000015 SOL (yoksa $150), oyun içi $0,10 artı %5 ile H2O olarak alınır, 0,01 H2O'ya yukarı yuvarlanır.",
+   "prototip": "Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz. Oyun sunucusu ücreti 0 H2O olarak yollar.",
    "dengeler": [
-    "Ücret olarak alınan H2O hazineye değil şirkete gider; SOL'e satılması satış baskısı ekler."
+    "Tasarım, henüz oyunda değil: ücret olarak alınan H2O hazineye değil şirkete gider; SOL'e satılması satış baskısı ekler."
    ]
   },
   "craft.trial": {
    "baslik": "Deneme klavyeleri Fun'da kalır",
-   "nedir": "Deneme klavyeleri Ranked pozisyonu açamaz ve KEYS şeritlerine sayılmaz.",
+   "nedir": "Deneme klavyeleri Ranked pozisyonu açamaz ve KEYS kulvarlarına sayılmaz.",
    "nasil": [
     "Sybil savunması reforge maliyetidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
     "Binlerce sahte hesap binlerce reforge demek olurdu."
@@ -47,8 +47,8 @@
    "prototip": "Emir panelinde engellidir."
   },
   "craft.lanes": {
-   "baslik": "Ranked KEYS şeritleri",
-   "nedir": "Her biri 625 KEYS olan üç günlük KEYS şeridi: iki bireysel şerit ilk 100 oyuncuya, takım şeridi ilk 100 takıma öder.",
+   "baslik": "Ranked KEYS kulvarları",
+   "nedir": "Her biri 625 KEYS olan üç günlük KEYS kulvarı: iki bireysel kulvar ilk 100 oyuncuya, takım kulvarı ilk 100 takıma öder.",
    "nasil": [
     "İşlem PnL ortalaması: Ranked işlemlerinin yüzde ortalaması.",
     "Hesap %: günün kapanmış Ranked işlemlerinin net PnL'i ÷ son kesimdeki sanal bakiyen.",
@@ -56,13 +56,13 @@
     "Ödül = 625 ÷ (5,187 × sıra); 5,187 = 1 + 1/2 + … + 1/100: 1. ~120,5, 10. ~12,05, 100. ~1,2 KEYS.",
     "En az işlem sayısı yok. Yalnız Ranked kripto piyasası işlemleri sayılır; Arcade, manipülasyon modu ve etkinlikler sayılmaz."
    ],
-   "prototip": "Bugün oyun sunucusu iki bireysel şerit için 00:00 UTC'den beri kapanan kendi Ranked işlemlerini okur: işlem başına ortalama PnL yüzdesi ve kullandığın teminata göre net PnL yüzdesi. Sıralama, takım şeridi ve KEYS ödemeleri henüz oyunda değil.",
+   "prototip": "Bugün oyun sunucusu iki bireysel kulvar için 00:00 UTC'den beri kapanan kendi Ranked işlemlerini okur: işlem başına ortalama PnL yüzdesi ve kullandığın teminata göre net PnL yüzdesi. Sıralama, takım kulvarı ve KEYS ödemeleri henüz oyunda değil.",
    "dengeler": [
     "Şanslı tek bir yüksek kaldıraçlı pozisyon günü ve KEYS'ini alabilir."
    ]
   },
   "craft.team": {
-   "baslik": "Takım şeridi",
+   "baslik": "Takım kulvarı",
    "nedir": "Takımın puanı, gün sonunda seçilen en iyi beş üyesinin ortalamasıdır.",
    "nasil": [
     "Takımın KEYS'i o beş kişiye katkıya göre bölünür.",
@@ -94,13 +94,13 @@
   },
   "craft.cutoff": {
    "baslik": "Kesim",
-   "nedir": "Her 24 saatte, 00:00 UTC'de, tablolar yeniden başlar. Tasarım, henüz oyunda değil: her kesimde ödüllerin çıkması.",
+   "nedir": "Her 24 saatte bir, 00:00 UTC'de, tablolar yeniden başlar; Fun ve Arcade tabloları ödenir.",
    "nasil": [
-    "Ödüller kesimdeki sıralamayı izler. KEYS ve H2O saniyeler içinde kazananın cüzdanına düşer (Solana 400 ms ile birkaç saniyede onaylar); gold oyunun içinde işlenir.",
-    "Haftalık ve aylık ödüller kendi kesimlerinde ödenir; sezon KEYS'i itirazlar için 7 gün bekler.",
-    "İlk KEYS ödülü bir token hesabı açar; ~0,002 SOL kirası o ödülden çıkar."
+    "Ödüller kesimdeki sıralamayı izler; H2O ve gold oyunun içinde işlenir. Tasarım, henüz oyunda değil: KEYS ve H2O'nun saniyeler içinde kazananın zincirdeki cüzdanına düşmesi (Solana 400 ms ile birkaç saniyede onaylar).",
+    "Tasarım, henüz oyunda değil: haftalık ve aylık ödüllerin kendi kesimlerinde ödenmesi; sezon KEYS'inin itirazlar için 7 gün beklemesi.",
+    "Tasarım, henüz oyunda değil: ilk KEYS ödülünün bir token hesabı açması; ~0,002 SOL kirasının o ödülden çıkması."
    ],
-   "prototip": "Bugün Fun tablosu ve Ranked şeritleri 00:00 UTC'den beri kapanan işlemleri sayar ve sonraki 00:00 UTC'de yeniden başlar; ödül ödenmez. Tasarım, henüz oyunda değil: haftalık tablolar Pazartesi 00:00 UTC'de, aylık tablolar ayın 1'inde öder; kira asla ödülden fazlasını almaz.",
+   "prototip": "Oyun sunucusunda: kesim 00:00 UTC'den sonra her dakika koşar ve biten her günü sırayla bir kez öder. Bugün Fun tablosuna ve Arcade tablosuna H2O ve gold öder; Ranked kulvarları işlemlerini sayar ama henüz KEYS ödemez. Tasarım, henüz oyunda değil: haftalık tablolar Pazartesi 00:00 UTC'de, aylık tablolar ayın 1'inde öder; kira asla ödülden fazlasını almaz.",
    "dengeler": [
     "Günde yüzlerce aktarım. Alt sıralarda kira, simgesel bir ödülün çoğunu yiyebilir."
    ]

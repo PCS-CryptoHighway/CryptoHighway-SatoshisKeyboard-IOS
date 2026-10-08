@@ -25,6 +25,8 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/kayit_salonu_icerik_guard.py"
@@ -33,10 +35,7 @@ JSON_YOLU = PAKET / "kayit-salonu-icerik.json"
 EN = PAKET / "RecordHall.en.strings.pending"
 TR = PAKET / "RecordHall.tr.strings.pending"
 KANON_GORELI = "src/content/kayit-salonu/kayit-salonu.icerik.ts"
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 KARNE = KOK / "karne/kayit-salonu"
 YEDEK = KARNE / "yedek"

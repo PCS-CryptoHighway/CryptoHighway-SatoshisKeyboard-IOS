@@ -209,6 +209,13 @@ final class MainFlowRouter: ObservableObject {
         case skArenaDuelKoku
         case skArenaRoyaleKoku
         case skBtcFallKoku
+        // ── Kabuk 2 · SK sayfaları (I4-K2) — `SK/Ekranlar/*`; çağıran tek yer `SKYol.yurut` ──
+        case skEnvanterKoku
+        case skBoardsKoku
+        case skUyarilarKoku
+        case skAkisSayfasi
+        case skJetonSayfasi
+        case skSinyalTahtasiSayfasi
     }
 
     // MARK: - Navigation Loading Overlay
@@ -711,6 +718,37 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.skBtcFallKoku)
     }
 
+    // ── Kabuk 2 · SK sayfaları (I4-K2). Çağıran tek yer `SKYol.yurut`. ──
+    func pushSkEnvanter() {
+        triggerNavLoading()
+        activePath.append(.skEnvanterKoku)
+    }
+
+    func pushSkBoards() {
+        triggerNavLoading()
+        activePath.append(.skBoardsKoku)
+    }
+
+    func pushSkUyarilar() {
+        triggerNavLoading()
+        activePath.append(.skUyarilarKoku)
+    }
+
+    func pushSkAkis() {
+        triggerNavLoading()
+        activePath.append(.skAkisSayfasi)
+    }
+
+    func pushSkJeton() {
+        triggerNavLoading()
+        activePath.append(.skJetonSayfasi)
+    }
+
+    func pushSkSinyalTahtasi() {
+        triggerNavLoading()
+        activePath.append(.skSinyalTahtasiSayfasi)
+    }
+
     /// M2 PACKS — Keyboard › Workshop › PACKS (I3-b).
     func pushSKPaketler() {
         triggerNavLoading()
@@ -1101,6 +1139,12 @@ final class MainFlowRouter: ObservableObject {
             case .skArenaDuelKoku: SKArenaDuelKoku()
             case .skArenaRoyaleKoku: SKArenaRoyaleKoku()
             case .skBtcFallKoku: SKBtcFallKoku()
+            case .skEnvanterKoku: SKEnvanterKoku()
+            case .skBoardsKoku: SKBoardsKoku()
+            case .skUyarilarKoku: SKUyarilarKoku()
+            case .skAkisSayfasi: SKAkisSayfasi()
+            case .skJetonSayfasi: SKJetonSayfasi()
+            case .skSinyalTahtasiSayfasi: SKSinyalTahtasiSayfasi()
             }
         }
         .navigationBarBackButtonHidden()

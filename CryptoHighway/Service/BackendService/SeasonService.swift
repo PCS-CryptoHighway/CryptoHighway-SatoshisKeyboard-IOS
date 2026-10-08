@@ -79,7 +79,19 @@ struct SeasonTierDTO: Decodable, Identifiable {
     let label: String?
     let claimed: Bool
     let claimable: Bool
+    /// KARAR 53 (d) — kazanılmış, alınmamış AMA bu hesapta kapısı kapalı
+    /// (FREE: Apple/Google bağlaması yok · PREMIUM: kalıcı hesap yok).
+    /// Sunucu bunu `rewardEligible`/`premiumRewardEligible` ile AYNI yüklemden
+    /// türetir (`season.service.ts` › `getSeasonHome`); istemci türetmez.
+    /// Opsiyonel: eski sunucuda alan yok → `nil` = kapı açık (regresyon yok).
+    let linkRequired: Bool?
     var id: String { "\(tier):\(track)" }
+
+    /// Sunucunun KABUL EDECEĞİ toplama: reddedilecek "Topla" çizilmez
+    /// (KARAR 53 d). `claimable` ilerlemeyi söyler, bu ise kapıyı da.
+    var toplanabilir: Bool { claimable && linkRequired != true }
+    /// Kazanıldı, kapı kapalı → düğüm "Topla" değil bağlama yolu çizer.
+    var baglamaGerekli: Bool { claimable && linkRequired == true }
 }
 
 /// 🔴 GÜNLÜK HXP KOTASI — SUNUCUNUN CANLI SAYACI (2026-09-10).
@@ -141,6 +153,11 @@ struct SeasonHomeData: Decodable {
     /// → **uygun varsayılır** (regresyon yok); uyarı yalnız açık `false`ta
     /// çizilir. *Bilinmeyeni kısıt saymak, bilmeyen oyuncuyu cezalandırırdı.*
     let rewardEligible: Bool?
+
+    /// PREMIUM şerit toplanabilir mi (KARAR 53 c — ödenmiş değer, kalıcı
+    /// hesap yeter). FREE'nin kapısı `rewardEligible`; düğüm başına cevap
+    /// `SeasonTierDTO.linkRequired`. Yalnız okunur, istemci türetmez.
+    let premiumRewardEligible: Bool?
 
     /// Bugünün HXP kota tablosu — sunucunun `XP_CONFIG`inden TÜRETİLİR.
     ///

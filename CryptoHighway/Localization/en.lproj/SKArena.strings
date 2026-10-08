@@ -147,6 +147,11 @@
 "arena.error.open" = "A position is already open in this match";
 "arena.error.changed" = "The watcher closed this position first";
 "arena.error.account" = "Create the account before playing";
+"arena.error.duelLive" = "This duel is still running · rematch opens when it ends";
+"arena.error.trial" = "Trial keyboards stay in Fun · they cannot enter Ranked";
+"arena.error.keyboard" = "Your equipped keyboard changed · nothing opened, try again";
+"arena.error.copyBlocked" = "This player does not allow copying";
+"arena.error.nothingToCopy" = "This player has no open position to copy";
 "arena.error.notFound" = "This match is not yours or no longer exists";
 "arena.error.closed" = "NOT OPEN ON THIS SERVER";
 "arena.error.network" = "The server did not answer · nothing changed";

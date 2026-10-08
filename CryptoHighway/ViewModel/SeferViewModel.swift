@@ -31,6 +31,9 @@ final class SeferViewModel: ObservableObject {
     /// Az önce DÖNEN sefer; tören tetiği bunu okur, sonra temizler.
     @Published var sonDonen: SeferToplamaSonucu?
     @Published var hataMesaji: String?
+    /// Hata bir TOPLAMA'dan geldiyse o seferin kimliği — hata o kartın
+    /// tuşunun yanında çizilir, listenin başında değil (hata yerinde, K1 rolü).
+    @Published private(set) var hataSeferi: String?
 
     private var cancellables = Set<AnyCancellable>()
     private var sonOkuma: Date?
@@ -56,6 +59,7 @@ final class SeferViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     // SESSİZ DÜŞÜŞ YOK: okuma düşerse "hiç sefer yok" DENMEZ.
                     self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataSeferi = nil
                 }
             } receiveValue: { [weak self] d in
                 self?.durum = d
@@ -69,6 +73,7 @@ final class SeferViewModel: ObservableObject {
         guard yollanan == nil else { return }
         yollanan = userItemId
         hataMesaji = nil
+        hataSeferi = nil
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -94,6 +99,7 @@ final class SeferViewModel: ObservableObject {
         guard toplanan == nil else { return }
         toplanan = seferId
         hataMesaji = nil
+        hataSeferi = nil
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -106,6 +112,7 @@ final class SeferViewModel: ObservableObject {
                 self.toplanan = nil
                 if case .failure(let error) = completion {
                     self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataSeferi = seferId
                 }
             } receiveValue: { [weak self] sonuc in
                 guard let self else { return }

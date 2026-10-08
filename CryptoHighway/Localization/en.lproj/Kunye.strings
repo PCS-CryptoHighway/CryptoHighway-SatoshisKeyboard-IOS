@@ -20,7 +20,7 @@
 "kunye.effect.OMEGATSU_MASTER" = "×%@ on every strike inside the Omegatsu phase.";
 "kunye.effect.FIRE_MASTER" = "Flame stacks cap at %@. Ten APS lights one; Ultimate spends them all.";
 "kunye.effect.PRISM_REFRACTOR" = "Omegatsu phase multiplier 10 + %@ = ×%@.";
-"kunye.effect.ULTIMATE_MASTER" = "+%@%% P1X on every Ultimate payout.";
+"kunye.effect.ULTIMATE_MASTER" = "+%@%% Virtual $ on every Ultimate payout.";
 "kunye.effect.KEYBOARD" = "×%@ leverage on every Terminal position. This level sets it; nothing else does.";
 "kunye.effect.REFINE_MASTER" = "Opens the Reforge for every item at %@ or below. Exempt from its own gate.";
 /* Nötr seviye (toplamsal 0 / çarpımsal 1): sıfır bir stat gibi basılmaz — ZeroLaw, dürüst eksiklik. */
@@ -38,13 +38,13 @@
 "kunye.ladder.state.rank.band" = "RANK %@–%@ LANDS A PIECE";
 "kunye.ladder.consumable" = "NO LADDER. SPENT IN THE REFORGE, NOT CLIMBED.";
 "kunye.ladder.next" = "NEXT · %@";
-"kunye.ladder.cost" = "%@ P1X · %@ GOLD · BASE %@%%";
+"kunye.ladder.cost" = "%@ · %@ GOLD · BASE %@%%";
 "kunye.ladder.copy.scroll" = "Burns a %@ copy. A Copy Scroll can stand in for it.";
 "kunye.ladder.copy.crossing" = "Burns a %@ copy. No scroll covers this crossing.";
 "kunye.ladder.copy.tier" = "Burns a %@ copy, or one at %@ for +%@ on the roll.";
 "kunye.ladder.hundred" = "Same level +%@, five Boost Scrolls +%@: the hundred is always within reach.";
 "kunye.ladder.gate" = "Needs your RefineMaster at %@ or above.";
-"kunye.ladder.max" = "MAX. The ladder ends here; the Reforge refuses before it takes a P1X.";
+"kunye.ladder.max" = "MAX. The ladder ends here; the Reforge refuses before it takes a single cent.";
 "kunye.ladder.noPath" = "The Reforge does not take this name. Its rung is where it was earned.";
 "kunye.ladder.reading" = "READING THE REFORGE";
 "kunye.ladder.silent" = "THE REFORGE DID NOT ANSWER. NOTHING IS GUESSED HERE.";

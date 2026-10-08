@@ -56,9 +56,9 @@ struct SKManipPiyasaKarti: View {
                     }
                 }
                 HStack(spacing: normalizeWidth(6)) {
-                    SKTokenDurumRozeti(durum: enstruman.status)
-                    SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.mcap", "MCAP") + " " + SKStrikeBicim.dolar(enstruman.marketCapUsd), renk: .rdlSoluk, bicim: .ciplak)
-                    SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.hacim", "VOL") + " " + SKStrikeBicim.dolar(enstruman.volumeUsd), renk: .rdlSoluk, bicim: .ciplak)
+                    SKTokenDurumRozeti(durum: enstruman.durum)
+                    SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.mcap", "MCAP") + " " + SKStrikeBicim.dolar(enstruman.marketCapUsd, dil: AppLocale.paraDili), renk: .rdlSoluk, bicim: .ciplak)
+                    SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.hacim", "VOL") + " " + SKStrikeBicim.dolar(enstruman.volumeUsd, dil: AppLocale.paraDili), renk: .rdlSoluk, bicim: .ciplak)
                 }
                 ZStack(alignment: .top) {
                     if let d = detay, !d.candles.isEmpty {
@@ -121,7 +121,7 @@ struct SKBalinaBandi: View {
                 Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.alarm.baslik", "WHALE ALARM") + " · " + ticker)
                     .rdlYazi(.rozet).foregroundStyle(renk).skTekSatir()
                 Text(verbatim: (yukari ? SKPiyasaMetin.t("sk.m3.piyasa.alarm.aldi", "BOUGHT") : SKPiyasaMetin.t("sk.m3.piyasa.alarm.satti", "SOLD"))
-                     + " " + SKStrikeBicim.dolar(alarm.sizeUsd) + " " + SKPiyasaMetin.t("sk.m3.piyasa.alarm.tekSeferde", "AT ONCE"))
+                     + " " + SKStrikeBicim.dolar(alarm.sizeUsd, dil: AppLocale.paraDili) + " " + SKPiyasaMetin.t("sk.m3.piyasa.alarm.tekSeferde", "AT ONCE"))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
             }
             Spacer(minLength: 0)

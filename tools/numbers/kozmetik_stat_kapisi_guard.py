@@ -52,10 +52,11 @@ Kullanım:  python3 tools/numbers/kozmetik_stat_kapisi_guard.py
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
-SRV_KOK = (Path.home()
-           / "Documents/CryptoH1/CryptoHighwayServer")
+SRV_KOK = ortak_kok("ev")
 
 KIMLIK = "CryptoHighway/Components/Identity/SetCompletionHost.swift"
 SOZLESME = "CryptoHighway/Service/BackendService/CosmeticService.swift"

@@ -1925,26 +1925,10 @@ private struct GoldContent: View {
             // bulunamadı / backend verify düştü → kullanıcı sessizlikte kalıyordu
             // (Apple ücreti çekilmişken bile). VM errorMessage'ı zaten üretiyor;
             // burada gösterilir. Integrity: net, suçlamasız, yeniden-dene dili.
-            if let goldErr = caravanTopupsVM.errorMessage {
-                HStack(spacing: normalizeWidth(8)) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: normalize(12), weight: .bold))
-                        .foregroundStyle(Color.statusAlarm)
-                    Text(goldErr)
-                        .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(Color.rdlMetin.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                .padding(normalize(8))
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(Color.statusAlarm.opacity(0.08))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: normalize(12))
-                                .stroke(Color.statusAlarm.opacity(0.3), lineWidth: 1)
-                        )
-                )
+            // HATA YERİNDE: liste üstünde yalnız YÜKLEME hatası kalır; alım
+            // hatası basılan satırın hemen altında (aşağıda, `errorItemID`).
+            if let goldErr = caravanTopupsVM.errorMessage, caravanTopupsVM.errorItemID == nil {
+                goldHataSeridi(goldErr)
             }
 
             ForEach(Array(goldPacks.enumerated()), id: \.element.id) { index, pack in
@@ -2003,6 +1987,12 @@ private struct GoldContent: View {
                         }
                     }
                 }
+                // HATA YERİNDE (Kasa `durumSatiri` emsali): alım reddi basılan
+                // BUY'ın hemen altında söylenir; listenin tepesindeki şerit
+                // uzun listede ekran dışında kalıyordu.
+                if caravanTopupsVM.errorItemID == pack.id, let goldErr = caravanTopupsVM.errorMessage {
+                    goldHataSeridi(goldErr)
+                }
             }
 
             // Katalog henüz yüklenmediyse — hardcoded fiyat ASLA basılmaz.
@@ -2052,6 +2042,30 @@ private struct GoldContent: View {
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
+    }
+
+    /// Gold hata şeridi — tek biçim, iki yer: yükleme hatası liste üstünde,
+    /// alım hatası basılan satırın altında.
+    private func goldHataSeridi(_ goldErr: String) -> some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: normalize(12), weight: .bold))
+                .foregroundStyle(Color.statusAlarm)
+            Text(goldErr)
+                .font(.inter(normalize(11), weight: .semibold))
+                .foregroundStyle(Color.rdlMetin.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(normalize(8))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color.statusAlarm.opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .stroke(Color.statusAlarm.opacity(0.3), lineWidth: 1)
+                )
+        )
     }
 
 }

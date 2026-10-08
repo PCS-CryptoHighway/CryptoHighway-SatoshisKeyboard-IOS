@@ -29,7 +29,7 @@ struct UserStats: View {
                         Image(systemName: "chart.bar.xaxis")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlAltinMetin)
-                        Text("STATISTICS")
+                        Text(AppLocale.t("profile.header.statistics"))
                             .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.bolum)
                     }

@@ -1,0 +1,23 @@
+/* SKPaket.strings (EN) — PACKS · KEYS sütunu (DERSLER KARAR 55) + hediye Cosmetic Pack (S2-k).
+   Sunucuda i18n karşılığı olmayan PACKS dizeleri; aynalı `sk.paket.*` Localizable'dadır.
+   EN kanonik gövde `SKPaketMetin.swift` yedeğiyle BİREBİR. Cümle uydurulmaz: her dize
+   aşağıdaki kaynağın birebir kopyasıdır (Server = `src/features/…`, prototip = sk-prototype). */
+
+/* Server sk-paket/paket.service.ts:396 (409 INSUFFICIENT_KEYS); nokta `sk.paket.hata.gold` rolüyle. */
+"paket.hata.keys" = "Not enough KEYS for this pack.";
+/* Server sk-paket/paket.service.ts:249 `keysKapali()` öneki (409 PACK_CURRENCY_CLOSED). */
+"paket.hata.keysKapali" = "KEYS can’t open packs yet.";
+/* Server sk-forge/engel.rules.ts:128 `keysKaynakSatiri(true)`. */
+"paket.keys.kaynak.kazanilir" = "KEYS are earned only from Craft ranking at the daily cutoff; they can’t be bought.";
+/* Server sk-forge/engel.rules.ts:132 `keysKaynakSatiri(false)`. */
+"paket.keys.kaynak.kazanilmaz" = "Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.";
+/* Server sk-paket/paket.service.ts:254 (409 GIFT_PACK_USED). */
+"paket.hata.hediyeKullanildi" = "The gift pack is already open.";
+/* Server sk-paket/paket.service.ts:291 (400 GIFT_PACK_COSMETIC_ONLY). */
+"paket.hata.hediyeKozmetik" = "The gift pack is a Cosmetic Pack.";
+/* Prototip src/screens/Packs.tsx:94. */
+"paket.hediye.ac" = "OPEN GIFT PACK";
+/* Prototip src/screens/Packs.tsx:154 (` · GIFT`). */
+"paket.hediye.etiket" = "GIFT";
+/* Server content/sk/info/packs.icerik.json:57 `packs.gift.nedir`. */
+"paket.hediye.onay" = "One Cosmetic Pack is free, once per account.";

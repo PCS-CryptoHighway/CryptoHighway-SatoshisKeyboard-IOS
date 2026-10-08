@@ -32,7 +32,7 @@ struct SKAkisPaneli: View {
             }
             if let a = servis.akis {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.akis.likidasyon",
-                                                 SKSanalDolar.kisa(a.liq10m.longs), SKSanalDolar.kisa(a.liq10m.shorts)))
+                                                 SKSanalDolar.kisa(a.liq10m.longs, dil: AppLocale.paraDili), SKSanalDolar.kisa(a.liq10m.shorts, dil: AppLocale.paraDili)))
                     .monospacedDigit()
                 if a.items.isEmpty {
                     SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.akis.bos", value: "Waiting for the first big position…"))
@@ -81,7 +81,7 @@ private struct SKAkisSatirKarti: View {
                 .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
                 .skTekSatir()
             Spacer(minLength: normalize(4))
-            Text(verbatim: SKSanalDolar.kisa(satir.sizeUsd))
+            Text(verbatim: SKSanalDolar.kisa(satir.sizeUsd, dil: AppLocale.paraDili))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
@@ -127,10 +127,7 @@ enum SKZamanYazisi {
 
     static func once(_ s: String, simdi: Date = Date()) -> String {
         guard let d = tarih(s) else { return "—" }
-        let sn = max(0, Int(simdi.timeIntervalSince(d)))
-        if sn < 60 { return AppLocale.t("sk.zaman.simdi", value: "now") }
-        if sn < 3600 { return "\(sn / 60)m" }
-        if sn < 86_400 { return "\(sn / 3600)h" }
-        return "\(sn / 86_400)d"
+        // dil-rol: tek kapı `SKGecenSure` (TR sn · dk · sa · gün, KARAR 58 d).
+        return SKGecenSure.kisa(simdi.timeIntervalSince(d), dil: AppLocale.paraDili)
     }
 }
