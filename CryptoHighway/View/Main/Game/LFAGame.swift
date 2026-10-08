@@ -369,7 +369,7 @@ struct LFAGame: View {
         if slot.pasifUyuyor { return AppLocale.t("lfa.passive.state.asleep") }
         let durum = AppLocale.t("lfa.passive.state.active")
         guard let lvl = slot.passiveLevel else { return durum }
-        return AppLocale.t("lfa.passive.level", TrueScale.exact(lvl)) + " · " + durum
+        return AppLocale.t("lfa.passive.level", TrueScale.exact(lvl, dil: AppLocale.paraDili)) + " · " + durum
     }
 
     private func badgePassiveSection(_ slot: BadgeSlot) -> some View {

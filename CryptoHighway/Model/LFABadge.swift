@@ -116,7 +116,7 @@ enum LFAGoldBonusu {
     /// "Gold bonus +70% · up to 1,000 Gold a day" / "Gold bonusu +%70 · günde en çok 1.000 Gold".
     static func satir(yuzde: Double) -> String {
         let govde = yuzde == yuzde.rounded()
-            ? TrueScale.exact(Int(yuzde))
+            ? TrueScale.exact(Int(yuzde), dil: AppLocale.paraDili)
             : String(format: "%.1f", yuzde)
         return AppLocale.t("lfa.gold.bonusLine", govde)
     }
@@ -124,6 +124,6 @@ enum LFAGoldBonusu {
     /// Ultimate sonucu: "+700 Gold · Ultimate bonus". Sunucu tamsayı dize yollar.
     static func kazanc(_ gold: String) -> String? {
         guard let n = Int(gold), n > 0 else { return nil }
-        return AppLocale.t("lfa.gold.earned", TrueScale.exact(n))
+        return AppLocale.t("lfa.gold.earned", TrueScale.exact(n, dil: AppLocale.paraDili))
     }
 }
