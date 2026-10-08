@@ -3656,15 +3656,15 @@
    Uygulayıcı: python3 tools/i18n/hat_ocagi_dizeleri.py  (idempotent) */
 "identity.depth.title" = "HAT DERİNLİĞİ";
 "identity.depth.subtitle" = "Derinlik hattın, tek parçanın değil.";
-"identity.depth.fuel" = "Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.";
+"identity.depth.fuel" = "Bu hattı kuşanırken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.";
 "identity.depth.ceiling" = "Tavanın geri döndüğün gün sayısıdır. Bir gün kaçırırsan bire döner.";
 "identity.depth.ceiling.wall" = "Zincirler var. Günler henüz yok. Tavan bir ödeme duvarı değil; gerçekten geri döndüğün günlerin sayısı.";
 "identity.depth.reset" = "Burada hiçbir şey harcanmaz, bu yüzden yanlış harcanamaz. Parçalarını istediğin zaman değiştir — sayı hattı izler.";
 "identity.depth.bought" = "Satın alınan parçalar da sayılır. Yalnız altını giymezler.";
 "identity.depth.carried" = "BU HATTI KİM TAŞIDI";
 "identity.depth.empty.first" = "İLK DÜĞÜM %1$d ZİNCİRDE";
-"identity.depth.empty.noChains" = "BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA TAK VE BİR KOŞU KAPAT.";
-"identity.depth.empty.nothingWorn" = "BU HATTA TAKILI PARÇA YOK";
+"identity.depth.empty.noChains" = "BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA KUŞAN VE BİR KOŞU KAPAT.";
+"identity.depth.empty.nothingWorn" = "BU HATTA KUŞANILI PARÇA YOK";
 "identity.depth.empty.why" = "Derinlik kuşandığından gelir. Bu hattın kuşanılan her parçası ustalığını raya ekler.";
 "identity.depth.empty.cta" = "BİR PARÇA KUŞAN";
 "identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
@@ -4195,7 +4195,7 @@
 "sk.ajan.rota.events" = "Olay piyasaları";
 "sk.ajan.rota.manipulation" = "Manipülasyon modu";
 "sk.ajan.rota.launch" = "Token lansman rampası";
-"sk.ajan.rota.lfa" = "Laser Focus Again";
+"sk.ajan.rota.lfa" = "LFK";
 "sk.ajan.rota.mergefall" = "Merge Fall";
 "sk.ajan.rota.arena.duel" = "PvP Arena";
 "sk.ajan.rota.arena.royale" = "Battle royale lobisi";
@@ -4227,7 +4227,7 @@
 "sk.ajan.sozluk.royale" = "Yirmi oyuncu, tek piyasa. Her dakika en düşük PnL elenir; ayakta kalan son kişi kazanır.";
 "sk.ajan.sozluk.duel" = "Düello aynı piyasa ve bakiyede 1, 3 ya da 5 dakikadır; her taraf kendi klavyesinin kaldıracıyla. ELO 1.200'den başlar.";
 "sk.ajan.sozluk.arcade" = "Sonraki tur için yukarı ya da aşağı, giriş 1 gold. Kazananlar havuzu bölüşür; küçük taraf kazanırsa jackpot.";
-"sk.ajan.sozluk.lfa" = "Laser Focus Again: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
+"sk.ajan.sozluk.lfa" = "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
 "sk.ajan.sozluk.mergeFall" = "Düşen tuşlar bir üst kademeye birleşir. Düşme hızı BTC'nin canlı bir dakikalık oynaklığını izler.";
 "sk.ajan.sozluk.manipulation" = "Manipülasyon modu emirlerinin fiyatı gerçekten oynattığı oyun içi bir piyasadır; sanal token lansmanları, pump'lar ve rug'lar.";
 "sk.ajan.sozluk.keeper" = "Tek bir Satoshi’s Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, sahibinin kalkanının indiği bir gün el değiştirir.";

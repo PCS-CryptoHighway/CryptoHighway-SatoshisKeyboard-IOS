@@ -150,7 +150,7 @@ yaldızlanabilir: çerçeve/ad **nötr** kalır (parça satın alınmış), yald
 | **LFA_PERIOD_BOARD** | Stand inside the ranked hundred on a period board. / Dönem tahtasında sıralı yüzün içinde dur. | `leaderboard.service.ts :: export async function lfaSira(` · `lfa-leaderboard-reward.worker.ts :: rankEnd: 100` + `Math.min(rankedUserIds.length, 100)` · `seyirci.service.ts :: lfaSira(hedef.id` |
 | **LFA_DROP** | Taken from the chain, in the middle of the loop. / Zincirden alındı — döngünün ortasında. | `lfa.drop.ts :: acquisition: 'EARNED_DROP'` |
 | **EARLY_USER_EVENT** | Given for being early, once, and never again. / Erken geldiğin için verildi — bir kez, bir daha değil. | `early-user-reward.service.ts :: 'EARNED_EVENT'` |
-| **IDENTITY_MASTERY** | Twenty-five chains finished while you wore it. / Sen takarken bitmiş yirmi beş zincir. | `identity-mastery.service.ts :: export const GILD_THRESHOLD = 25` + `masteryCount: { gte: GILD_THRESHOLD }` |
+| **IDENTITY_MASTERY** | Twenty-five chains finished while you wore it. / Sen kuşanırken bitmiş yirmi beş zincir. | `identity-mastery.service.ts :: export const GILD_THRESHOLD = 25` + `masteryCount: { gte: GILD_THRESHOLD }` |
 | **UÇ** (kanal değil, kapı) | — | `app.ts :: app.use('/showcases', showcaseWitnessRouter)` · `seyirci.route.ts :: router.use(authenticator)` ÖNCE, `router.get('/:username')` SONRA |
 
 Y2 iki sunucu kökünü dener (ana kopya `main` dalında modülü taşımayabilir),

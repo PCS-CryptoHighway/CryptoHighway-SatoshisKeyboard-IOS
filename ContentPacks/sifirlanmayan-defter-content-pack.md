@@ -52,7 +52,7 @@ ilk oturuşta açılan bir basamağı duvar gibi göstermek yalan olurdu):
 | `CHAINS` | CHAINS | ZİNCİR | **TOPLAM** | `UserMissionProgress.totalExecutions` | ✅ |
 | `DEEPEST_CHAIN` | DEEPEST CHAIN | EN DERİN ZİNCİR | ZIRVE | `longestChainCount` | — |
 | `LONGEST_WATCH` | LONGEST WATCH | EN UZUN NÖBET | ZIRVE | `longestStreak` | — |
-| `PEAK_COMBO` | PEAK COMBO | ZİRVE COMBO | ZIRVE | `UserRecord['lfa.peakCombo']` | — |
+| `PEAK_COMBO` | PEAK COMBO | ZİRVE KOMBO | ZIRVE | `UserRecord['lfa.peakCombo']` | — |
 
 > **TOPLAM ≠ ZİRVE ve merdiven yalnız TOPLAM üstüne kurulur.** Bir zirveyi
 > ödüllendirmek rekoru fiyatlandırmak olurdu. Komşu gün defteri zaten üç

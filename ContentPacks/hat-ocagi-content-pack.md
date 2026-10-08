@@ -150,8 +150,8 @@ EDİLMEDİ — `SetCompletionHost` "ikinci bir liste yazılmadı, bilerek" mühr
 | `identity.depth.bought` (SATIN_ALIM dili, nötr) | Bought pieces still count. They just do not wear the gold. | Satın alınan parçalar da sayılır. Yalnız altını giymezler. |
 | `identity.depth.carried` | WHO CARRIED THIS LINE | BU HATTI KİM TAŞIDI |
 | `identity.depth.empty.first` | FIRST NODE AT %1$d CHAINS | İLK DÜĞÜM %1$d ZİNCİRDE |
-| `identity.depth.empty.noChains` | NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE. | BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA TAK VE BİR KOŞU KAPAT. |
-| `identity.depth.empty.nothingWorn` | NOTHING WORN ON THIS LINE | BU HATTA TAKILI PARÇA YOK |
+| `identity.depth.empty.noChains` | NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE. | BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA KUŞAN VE BİR KOŞU KAPAT. |
+| `identity.depth.empty.nothingWorn` | NOTHING WORN ON THIS LINE | BU HATTA KUŞANILI PARÇA YOK |
 | `identity.depth.chains` | %1$d CHAINS · NEXT NODE AT %2$d | %1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d |
 | `identity.depth.next` | NEXT · %1$@ AT NODE %2$d | SONRAKİ · %1$@ · %2$d. DÜĞÜM |
 | `identity.depth.ceiling.readout` | CEILING · %1$@ | TAVAN · %1$@ |
