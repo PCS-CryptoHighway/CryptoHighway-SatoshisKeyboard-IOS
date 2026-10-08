@@ -270,8 +270,19 @@ enum TurkceSayiEki {
         s.replacingOccurrences(of: "I", with: "ı").replacingOccurrences(of: "İ", with: "i").lowercased()
     }
 
+    /// TR büyütme harf tablosuyla (ek yalnız TR'de yazılır; yerelsiz
+    /// `.uppercased()` yasak — `buyuk_harf_yereli_guard` B1).
+    private static let buyukHarf: [Character: Character] = [
+        "a": "A", "e": "E", "ı": "I", "i": "İ", "o": "O", "ö": "Ö", "u": "U", "ü": "Ü",
+        "ç": "Ç", "ğ": "Ğ", "ş": "Ş",
+    ]
+
     private static func buyuk(_ s: String) -> String {
-        s.replacingOccurrences(of: "i", with: "İ").replacingOccurrences(of: "ı", with: "I").uppercased()
+        String(s.map { c -> Character in
+            if let b = buyukHarf[c] { return b }
+            guard let a = c.asciiValue, a >= 97, a <= 122 else { return c }
+            return Character(Unicode.Scalar(a - 32))
+        })
     }
 
     private static func buyukHarfli(_ s: String) -> Bool {
