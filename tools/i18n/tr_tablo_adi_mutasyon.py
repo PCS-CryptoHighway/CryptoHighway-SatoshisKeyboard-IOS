@@ -14,6 +14,10 @@ MUTASYON SINAVI — `tr_tablo_adi_guard.py` (sk-tr-terim-buyuk, 2026-10-08)
   M10 · HaritaKarti Swift `satirTr` yine "Tahta kapanırken…"   → T4
   M11 · Anteroom pending yine "Tahtayı yeniden oku" (istisna kapandı) → T4 (tur 13b)
   M13 · TR `daily.ch.subtitle` yine "Tahta herkes için aynı" → T1/T4 (tur 13b)
+  M14 · TR `sk.cekmece.boards` yine "PANOLAR" (tur 15, KARAR 59 n) → T6
+  M15 · TR `sk.cekmece.leaderboards` "LİDERLİK PANOLARI"          → T6
+  M16 · pano istisnasının EN'i "board" demez (ölü istisna)        → T7
+  M17 · T6 pano deseni körleşir                                   → T7 (istisnalar görülmez)
   M12 · T4 dize deseni körleşir                                 → VAKUM
   KONTROL · Clash oyun alanı "Tahta okunuyor…" (istisna) dokunulmaz → yeşil
 
@@ -66,6 +70,12 @@ MUT = [
     # Tur 13b: Anteroom istisnası kapandı (Server Blok 71, pano) — artık geri dönen "tahta" T4'tür.
     ("M11 Anteroom tahtaya döner", ANTE, '"Panoyu yeniden oku"', '"Tahtayı yeniden oku"', "anteroom.op.empty.cta"),
     ("M13 daily.ch tahtaya döner", LOC, '\\nPano herkes için aynı."', '\\nTahta herkes için aynı."', "daily.ch.subtitle"),
+    ("M14 çekmece PANOLAR", LOC, '"sk.cekmece.boards" = "TABLOLAR"', '"sk.cekmece.boards" = "PANOLAR"', "T6 · Localizable#sk.cekmece.boards"),
+    ("M15 LİDERLİK PANOLARI", LOC, '"sk.cekmece.leaderboards" = "LİDERLİK TABLOLARI"', '"sk.cekmece.leaderboards" = "LİDERLİK PANOLARI"',
+     "T6 · Localizable#sk.cekmece.leaderboards"),
+    ("M16 ölü pano istisnası", EN_LOC, '"sk.cip.signal.board" = "SIGNAL BOARD"', '"sk.cip.signal.board" = "SIGNAL FEED"',
+     "T7 · ölü pano istisnası Localizable#sk.cip.signal.board"),
+    ("M17 T6 pano körleşir", NOBET, 'TR_PANO = re.compile(r"[Pp]ano|PANO")', 'TR_PANO = re.compile(r"ASLA")', "T7"),
     ("M12 T4 vakum", NOBET, "SATIR_T4 = re.compile(r'^", "SATIR_T4 = re.compile(r'^ASLA", "VAKUM"),
 ]
 
