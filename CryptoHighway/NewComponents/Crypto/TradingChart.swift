@@ -21,6 +21,11 @@ struct TradingChart: UIViewRepresentable {
     let candles: [Candle]
     let symbol: String
     let interval: String
+    /// K6 · I-K6-3: eksenin dili — uygulamanın seçili dili (`AppLocale.paraDili`),
+    /// cihazınki değil (KARAR 52 b). Varsayılan YOK: çağıran açıkça verir.
+    /// Fiyat ekseni, son değer, artı imleci ve fiyat çizgisi etiketleri
+    /// `SKEksenJS` biçimleyicisinden geçer (aşağıda, K6 notu §3.2).
+    let dil: SKParaDili
     /// 2026-05-03 — Coin-specific tint. Pro tab tint'iyle uyumlu:
     /// BTC #F7931A (orange), ETH #627EEA (blue), SOL #9945FF (purple).
     /// Default brand teal — coin atanmamışsa eski renk korunur.
@@ -66,6 +71,9 @@ struct TradingChart: UIViewRepresentable {
             borderVisible: false
         )
         options.timeScale = LCTimeScaleOpts(borderVisible: false, timeVisible: true)
+        // K6: ilk çizim zaten doğru dilde — eksen grafik kurulurken biçimlenir.
+        let hane = SKEksenJS.hane(sonKapanis: candles.last?.close)
+        options.localization = SKEksenJS.yerellestirme(hane: hane, dil: dil)
 
         let chart = LightweightCharts(options: options)
         chart.backgroundColor = .clear
@@ -74,6 +82,8 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.pendingCandles = candles
         context.coordinator.currentInterval = interval
         context.coordinator.pendingTint = tintHex
+        context.coordinator.dil = dil
+        context.coordinator.eksen = (hane, dil)
 
         return chart
     }
@@ -81,11 +91,18 @@ struct TradingChart: UIViewRepresentable {
     func updateUIView(_ uiView: LightweightCharts, context: Context) {
         let coordinator = context.coordinator
         coordinator.currentInterval = interval
+        coordinator.dil = dil
 
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
             coordinator.pendingTint = tintHex
             return
+        }
+
+        // K6: dil değişti → eksen YENİDEN KURULMADAN biçimlenir (`applyOptions`,
+        // renk farkı deseni). Hane aynı kalır: grafik başına sabit (K6-b).
+        if let e = coordinator.eksen, e.dil != dil {
+            coordinator.eksenUygula(hane: e.hane, dil: dil)
         }
 
         // 2026-05-03 — Tint diff: coin değişince series rengi de değişsin
@@ -136,6 +153,10 @@ struct TradingChart: UIViewRepresentable {
         var lastSymbol: String = ""
         var lastInterval: String = ""
         var lastTint: String = ""
+        /// K6: eksenin dili (her `updateUIView`de) ve ÇİZİLEN biçim (hane, dil).
+        /// Çizilenle aynıysa JS köprüsüne yazılmaz.
+        var dil: SKParaDili = .en
+        var eksen: (hane: Int, dil: SKParaDili)?
         weak var chartRef: LightweightCharts?
         var currentInterval: String = ""
         /// Kimlik → çizilen çizgi + son seçenekleri (fark yoksa JS köprüsüne yazılmaz).
@@ -147,6 +168,7 @@ struct TradingChart: UIViewRepresentable {
             chartRef = lightweightCharts
 
             series = lightweightCharts.addAreaSeries(options: AreaSeriesOptions(
+                priceFormat: SKEksenJS.fiyatBicimi(hane: eksen?.hane ?? SKEksenJS.hane(sonKapanis: nil)),
                 topColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.3)),
                 bottomColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.0)),
                 lineColor: ChartColor(rawValue: pendingTint),
@@ -187,7 +209,27 @@ struct TradingChart: UIViewRepresentable {
             series?.applyOptions(options: opts)
         }
 
+        /// K6 (§3.2): hane `fiyatBasamagi(son kapanış)` — grafik başına sabit,
+        /// etiket başına değil (999,5 ↔ 1.000 sınırında 3 ve 2 haneli etiket
+        /// karışmaz). Ölçek adımı `minMove = 10^-hane` haneyle aynı; biçimleyici
+        /// sağ ekseni, son değer etiketini, artı imlecini ve fiyat çizgilerinin
+        /// eksen etiketlerini BİRLİKTE biçimler. Değişmeyen biçim yazılmaz.
+        func eksenUygula(hane: Int, dil: SKParaDili) {
+            guard let chartRef, let series else { return }
+            if let e = eksen, e.hane == hane, e.dil == dil { return }
+            if eksen?.hane != hane {
+                var opts = AreaSeriesOptions()
+                opts.priceFormat = SKEksenJS.fiyatBicimi(hane: hane)
+                series.applyOptions(options: opts)
+            }
+            chartRef.applyOptions(options: LCChartOptions(localization: SKEksenJS.yerellestirme(hane: hane, dil: dil)))
+            eksen = (hane, dil)
+        }
+
         func setData(candles: [Candle]) {
+            if let son = candles.last {
+                eksenUygula(hane: SKEksenJS.hane(sonKapanis: son.close), dil: dil)
+            }
             series?.setData(data: candles.map {
                 AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
             })
@@ -208,6 +250,54 @@ struct TradingChart: UIViewRepresentable {
         func lightweightCharts(_ lightweightCharts: LightweightCharts, didFailLoadWithError error: Error) {
             // TradingChart load error
         }
+    }
+}
+
+// MARK: - Eksen biçimleyicisi (K6 · I-K6-3)
+
+// EKSEN-JS-SAF:BAS
+// ⚠ Bu blok (BAS…SON) YALNIZ Foundation + `SKParaDili` / `SKSanalDolar`
+// kullanır: N6 (`tools/numbers/eksen_js_guard.py`) onu kesip `swiftc` ile
+// derler ve ürettiği JS'i `jsc`de (WKWebView'in motoru) Server vektörlerine
+// karşı koşar. LightweightCharts türü bu bloğa girmez.
+/// Grafik ekseninin TEK biçimleyicisi (K6 notu §3.2 · K6-a/b/c): JS metni,
+/// WKWebView içinde KÖPRÜSÜZ koşar (`.closure` her etikette `prompt` köprüsü
+/// kurar → perf, K6-c). `$` yok (eksen ölçektir, K6-a); ayraç uygulamanın
+/// dilinden; hane grafik başına sabit (K6-b). Kural `SKSayi.eksen` ile aynı:
+/// `toFixed` = KESİN değer, tam yarım yukarı; eksi ASCII; sıfıra yuvarlanan
+/// negatif işaretsiz.
+enum SKEksenJS {
+    /// RN `src/sk/sayi/sayi.ts › EKSEN_JS` ile BAYT AYNI (üç istemci tek metin).
+    /// `(n, hane, binlik, ondalık) → metin`.
+    static let govde = #"function(n,h,b,o){if(!isFinite(n))return '—';var s=Math.abs(n).toFixed(h).split('.');var k=s[1]||'';var z=/^0*$/.test(s[0]+k);return (n<0&&!z?'-':'')+s[0].replace(/\B(?=(\d{3})+(?!\d))/g,b)+(k?o+k:'');}"#
+
+    /// Grafiğin hanesi: son kapanışın `fiyatBasamagi`si (KARAR 52 i, tek hane
+    /// tablosu). Veri yokken 2.
+    static func hane(sonKapanis: Double?) -> Int {
+        guard let f = sonKapanis, f.isFinite else { return 2 }
+        return SKSanalDolar.fiyatBasamagi(f)
+    }
+
+    /// `localization.priceFormatter`a gömülen işlev ifadesi: `p → metin`.
+    static func bicimleyici(hane: Int, dil: SKParaDili) -> String {
+        "(function(E,h,b,o){return function(p){return E(p,h,b,o);};})(\(govde),\(hane),'\(dil.binlik)','\(dil.ondalik)')"
+    }
+
+    /// Zaman ekseni ve tarih etiketi yereli — uygulama dilinden, cihazdan değil.
+    static func yerel(_ dil: SKParaDili) -> String { dil == .tr ? "tr-TR" : "en-US" }
+
+    /// Ölçeğin en küçük adımı: `10^-hane`.
+    static func enKucukAdim(hane: Int) -> Double { pow(10, -Double(hane)) }
+}
+// EKSEN-JS-SAF:SON
+
+extension SKEksenJS {
+    static func yerellestirme(hane: Int, dil: SKParaDili) -> LocalizationOptions {
+        LocalizationOptions(locale: yerel(dil), priceFormatter: .javaScript(bicimleyici(hane: hane, dil: dil)))
+    }
+
+    static func fiyatBicimi(hane: Int) -> PriceFormat {
+        .builtIn(BuiltInPriceFormat(type: .price, precision: Double(hane), minMove: enKucukAdim(hane: hane)))
     }
 }
 

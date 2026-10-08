@@ -397,7 +397,9 @@ fi
 # 2026-10-08 · sk-k6-cekirdek (K6 · I-K6-1): 400 + sk_sayi_vektor_guard (N1 sayı/fiyat/yüzde/dize/eksen + N2 kaldıraç/çarpan: Server sayi-vektorleri v3 ayna + kesin değer süpürmesi) + sk_sayi_bicim_guard (N3 en_US_POSIX/%f · N4 U+2212 · N5 TR dize %f/N.Nx mandalı, yalnız azalır) = 402.
 # 2026-10-08 · sk-u2-ekonomi (KARAR 66/67/68): 400 + u2_ekonomi_guard (Gold bonusu + tavan Server sabitine bağlı · rozet pasifi sahiplik/seviye/uyku · PASSIVE_NOT_OWNED · kapsam cümlesi) = 401.
 # 2026-10-08 · sk-k6-cekirdek ← sk-u2-ekonomi ef96bfc9 (orkestra local_77ae6c7e): 402 (K6) + u2_ekonomi_guard = 403.
-NOBET_TABANI=403
+# 2026-10-08 · sk-k6-grafik (K6 · I-K6-3): 402 + eksen_js_guard (N6: Swift'in ürettiği eksen JS'i jsc'de Server eksen/fiyat vektörleri + kesin değer süpürmesi = SKSayi.eksen; TradingChart/çağrı/SKMumGrafigi dil bağı) = 403.
+# 2026-10-08 · sk-k6-grafik ← sk-k6-cekirdek 1cca21b0 (u2 dahil): 403 (çekirdek + u2) + eksen_js_guard = 404.
+NOBET_TABANI=404
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

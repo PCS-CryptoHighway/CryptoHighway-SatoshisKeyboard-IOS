@@ -13,6 +13,11 @@
 //  aynı). I-b: emir formundaki TP/SL/TRAIL önizlemesi (girildiği an çizilir);
 //  I-c: açık pozisyonun ENTRY/LIQ/TRAIL'i.
 //
+//  ═══ EKSEN (K6 · I-K6-3) ════════════════════════════════════════════════════
+//  `TradingChart(dil: AppLocale.paraDili)`: fiyat ekseni, son değer, artı
+//  imleci ve ENTRY/LIQ/TP/SL/TRAIL eksen etiketleri uygulamanın dilinde, `$`sız,
+//  hane grafik başına sabit (`SKEksenJS`, TradingChart.swift). TR `83.600,00`.
+//
 //  ═══ UYKU (not §6) ═══════════════════════════════════════════════════════
 //  Sekme dışında (`onDisappear`) ya da uygulama arkadayken tik beslemesi ve
 //  istek kesilir; geri gelince geçmiş yeniden çekilir — WKWebView boşa çizmez.
@@ -123,7 +128,7 @@ struct SKFiyatGrafigi: View {
     /// Ö1: ilk turda 240 pt boş zemin, sonraki turda grafik (yukarıdaki not).
     @ViewBuilder private var grafik: some View {
         if grafikHazir {
-            TradingChart(candles: mumlar, symbol: sembol, interval: "1m",
+            TradingChart(candles: mumlar, symbol: sembol, interval: "1m", dil: AppLocale.paraDili,
                          tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)
         } else {
             Color.clear

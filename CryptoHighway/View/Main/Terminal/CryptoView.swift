@@ -307,6 +307,7 @@ struct CryptoView: View {
                                 candles: marketVM.candles,
                                 symbol: symbol,
                                 interval: selectedInterval,
+                                dil: AppLocale.paraDili,
                                 tintHex: chartTintHex
                             )
                             .frame(height: normalizeHeight(260))
