@@ -245,6 +245,26 @@ struct StreakHubView: View {
         signalVM.fetchSignalProgress()
     }
 
+    // MARK: - Okunan seri (tek okuma noktası)
+
+    /// Oyuncuya gösterilecek seri — `nil` = ilerleme henüz OKUNMADI.
+    ///
+    /// 🔴 OKUNAMAYAN SAYI 0 BASILMAZ (2026-10-08, RN `sk-rn-okunamaz` emsali).
+    ///   `signalProgress` yalnız başarılı cevapta yazılır; eskiden dört yer
+    ///   `currentStreak ?? 0` okuyordu ve ilerleme gelmeden kahraman "DAY ONE",
+    ///   karolar "NOT YET / UNMARKED" basıyordu — okununca "12"ye sıçrıyordu.
+    ///   "Sunucu 0 dedi" ile "cevap gelmedi" AYRI şeylerdir: ilki sıfır sözü,
+    ///   ikincisi `ZeroLaw.unknownTight`. Nöbet: `okunamaz_sifir_guard` (O1·O5).
+    private var okunanSeri: Int? {
+        guard let p = signalVM.signalProgress else { return nil }
+        return DurustSeri.gosterilecek(sayac: p.currentStreak, sonAktifISO: p.lastActiveDate)
+    }
+
+    /// Okunmayan sayacın VoiceOver metni — "0" ya da sıfır sözü söylenmez.
+    private func bilinmeyenSes(_ label: String) -> String {
+        "\(label) \(ZeroLaw.unknown)"
+    }
+
     // MARK: - Hero: Current Streak
 
     private var streakHero: some View {
@@ -261,12 +281,12 @@ struct StreakHubView: View {
         //     ("DAY ONE"). Kırık bir seriyi sayıyla göstermek, oyuncuya
         //     sahip olmadığı bir şeyi göstermektir.
         //   ⇒ Karar TEK YERDE: `DurustSeri` (üst şerit de aynı kuralı okur).
-        let streak = DurustSeri.gosterilecek(
-            sayac: signalVM.signalProgress?.currentStreak ?? 0,
-            sonAktifISO: signalVM.signalProgress?.lastActiveDate)
+        //   ⇒ Okunmadıysa (`nil`) sayı da sıfır sözü de yok: "—" (okunanSeri).
+        let okunan = okunanSeri
+        let canli = okunan.map { $0 > 0 } ?? false
         // Ryu Etkisi — streak halosu kuşanılan doktrinin renginde yanar
         // (disiplinin en görünür artefaktı senin doktrinin); yoksa amber.
-        let color: Color = streak > 0 ? (worn?.accent ?? StreakPalette.focusHeat) : StreakPalette.textMuted
+        let color: Color = canli ? (worn?.accent ?? StreakPalette.focusHeat) : StreakPalette.textMuted
 
         return VStack(spacing: normalizeHeight(8)) {
             // ZERO LAW (Doktrin 2. Kural) — oyundaki EN BÜYÜK sıfır buradaydı:
@@ -278,23 +298,29 @@ struct StreakHubView: View {
             // Tipografi: kelime 34pt + tracking ile rakam kadar ağır durur;
             // sabit yükseklikli kap (96pt) 0→1 geçişinde layout sıçratmaz.
             Group {
-                if streak > 0 {
+                if let streak = okunan, streak > 0 {
                     Text("\(streak)")
                         .font(.system(size: normalize(80), weight: .black, design: .monospaced))
                         .contentTransition(.numericText())
-                } else {
+                } else if okunan != nil {
                     Text(ZeroLaw.dayOne)
                         .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                         .tracking(normalize(7))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                } else {
+                    // OKUNMADI — "DAY ONE" bir sıfır sözüdür, okunmamış seriye
+                    // basılmaz. Aynı kap (96pt) korunur: okununca sıçrama yok.
+                    Text(ZeroLaw.unknownTight)
+                        .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                        .lineLimit(1)
                 }
             }
             .frame(height: normalize(96))
             .foregroundStyle(StreakPalette.textBright)
-            .shadow(color: color.opacity(streak > 0 ? 0.35 : 0.0), radius: streakPulse ? 28 : 14)
+            .shadow(color: color.opacity(canli ? 0.35 : 0.0), radius: streakPulse ? 28 : 14)
             .scaleEffect(streakPulse ? 1.08 : 1.0)
-            .accessibilityLabel(ZeroLaw.daysVoice(streak))
+            .accessibilityLabel(okunan.map { ZeroLaw.daysVoice($0) } ?? AppLocale.t("sk.m3.durum.soruluyor"))
 
             // 2026-05-05 — Streak tier badge: 1d→T7 entry, 76d+→T1 legendary.
             // Hero page'de büyük (48pt) + halo, achievement signature.
@@ -323,7 +349,7 @@ struct StreakHubView: View {
             // "vazgeçmenin glifi" (80pt 0) söküldü; burada "kazanılmamışın
             // glifi" sökülüyor. Aynı doktrin, aynı ekran.
             Group {
-                if streak > 0 {
+                if let streak = okunan, streak > 0 {
                     StreakBadgeView(streak: streak, size: normalize(48), showHalo: true)
                 } else {
                     // Yer korunur (layout sıçramaz), işaret yok.
@@ -334,20 +360,24 @@ struct StreakHubView: View {
 
             // ZERO LAW — hero kelimeye düştüğünde alt başlık "DAY ONE / DAY
             // STREAK" tekrarına düşmesin; eşik dili konuşur.
-            Text(AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start"))
-                .font(.inter(normalize(13), weight: .semibold))
-                .foregroundStyle(StreakPalette.textMuted)
-                .tracking(2)
-                .appBuyukHarf()
+            // OKUNMADIYSA alt başlık, faz ve yarın satırı ÇİZİLMEZ: üçü de
+            // seriden türer ("never active" / "start" birer sıfır iddiasıdır).
+            if let streak = okunan {
+                Text(AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start"))
+                    .font(.inter(normalize(13), weight: .semibold))
+                    .foregroundStyle(StreakPalette.textMuted)
+                    .tracking(2)
+                    .appBuyukHarf()
 
-            activityStateLabel
-                .padding(.top, normalizeHeight(8))
+                activityStateLabel
+                    .padding(.top, normalizeHeight(8))
 
-            // Tomorrow's reward preview — motivasyon. Backend formula:
-            //   firstChainOfDay → P1X grant = streak × 1000
-            // Yarın streak +1 olacağı için (streak + 1) × 1000.
-            tomorrowRewardPreview(currentStreak: streak)
-                .padding(.top, normalizeHeight(6))
+                // Tomorrow's reward preview — motivasyon. Backend formula:
+                //   firstChainOfDay → P1X grant = streak × 1000
+                // Yarın streak +1 olacağı için (streak + 1) × 1000.
+                tomorrowRewardPreview(currentStreak: streak)
+                    .padding(.top, normalizeHeight(6))
+            }
 
             // Ryu Etkisi — kuşanılan doktrinin felsefesi ritüelin kalbinde
             // (Ryu'nun monk felsefesi); kuşanma yoksa satır render olmaz.
@@ -543,9 +573,12 @@ struct StreakHubView: View {
     // MARK: - Chains + Bonus Drop Rate row (aktif streak boyunca)
 
     private var chainsAndBonusRow: some View {
-        let chains = signalVM.signalProgress?.currentChainCount ?? 0
-        let longestChains = signalVM.signalProgress?.longestChainCount ?? 0
-        let bestPeakAps = signalVM.signalProgress?.bestPeakAps ?? 0
+        // OKUNMADIYSA (ilerleme yok ya da sunucu alanı göndermedi) "—":
+        // NOT YET / UNMARKED / UNMEASURED birer SIFIR sözüdür, yokluğun değil.
+        let ilerleme = signalVM.signalProgress
+        let chains = ilerleme?.currentChainCount
+        let longestChains = ilerleme?.longestChainCount
+        let bestPeakAps = ilerleme?.bestPeakAps
 
         // ZERO LAW (Doktrin 2. Kural) — chains 0 → "NOT YET", ölçüm alınmadıysa
         // "UNMEASURED", rekor işaretlenmediyse "UNMARKED". Eski "—" de bir
@@ -553,15 +586,18 @@ struct StreakHubView: View {
         return HStack(spacing: normalizeWidth(8)) {
             metricTile(
                 label: AppLocale.t("streak.metric.chains"),
-                value: ZeroLaw.count(chains),
-                hint: longestChains > 0 ? String(format: AppLocale.t("streak.metric.best"), longestChains) : ZeroLaw.unmarked,
-                voice: ZeroLaw.countVoice(chains, label: AppLocale.t("a11y.noun.chains"))
+                value: chains.map { ZeroLaw.count($0) } ?? ZeroLaw.unknownTight,
+                hint: longestChains.map { $0 > 0 ? String(format: AppLocale.t("streak.metric.best"), $0) : ZeroLaw.unmarked }
+                    ?? ZeroLaw.unknownTight,
+                voice: chains.map { ZeroLaw.countVoice($0, label: AppLocale.t("a11y.noun.chains")) }
+                    ?? bilinmeyenSes(AppLocale.t("a11y.noun.chains"))
             )
             metricTile(
                 label: AppLocale.t("streak.metric.effort"),
-                value: formatPeakAps(bestPeakAps),
-                hint: bestPeakAps > 0 ? "APS MR" : ZeroLaw.unmarked,
-                voice: ZeroLaw.measureVoice(bestPeakAps, label: AppLocale.t("a11y.noun.peakEffort"))
+                value: bestPeakAps.map { formatPeakAps($0) } ?? ZeroLaw.unknownTight,
+                hint: bestPeakAps.map { $0 > 0 ? "APS MR" : ZeroLaw.unmarked } ?? ZeroLaw.unknownTight,
+                voice: bestPeakAps.map { ZeroLaw.measureVoice($0, label: AppLocale.t("a11y.noun.peakEffort")) }
+                    ?? bilinmeyenSes(AppLocale.t("a11y.noun.peakEffort"))
             )
         }
     }
@@ -668,26 +704,30 @@ struct StreakHubView: View {
         //
         // Yerine gelen sayı da kazanılmıştır ve bu sayfanın işini yapar:
         // kendi rekorunu kırmana kaç gün kaldı.
-        let longest = signalVM.signalProgress?.longestStreak ?? 0
-        let plays = signalVM.signalProgress?.totalExecutions ?? 0
+        // OKUNMADIYSA üç karo da "—" (UNMARKED / NOT YET sıfır sözüdür).
+        let longest = signalVM.signalProgress?.longestStreak
+        let plays = signalVM.signalProgress?.totalExecutions
         // 🔴 KIRIK SERİDE "REKORDASIN" DEMEK (2026-09-13). Ham sayaç
         //    bayattır; `current >= longest` kırık seride de DOĞRU çıkıyor ve
         //    karo "RECORD" yazıyordu — aynı ekranın "Streak broken" cümlesinin
         //    yanında. Kırıkta doğru cevap `longest + 1`: rekoru kırmak için
         //    baştan o kadar gün gerekir.
-        let current = DurustSeri.gosterilecek(
-            sayac: signalVM.signalProgress?.currentStreak ?? 0,
-            sonAktifISO: signalVM.signalProgress?.lastActiveDate)
+        let current = okunanSeri
         let toRecord: String = {
+            guard let longest, let current else { return ZeroLaw.unknownTight }  // okunmadı
             if longest <= 0 { return ZeroLaw.notYet }        // henüz rekor yok
             if current >= longest { return ZeroLaw.record(current) } // rekordasın
             return "\(longest - current + 1)"
         }()
         return HStack(spacing: normalizeWidth(8)) {
-            compactStatTile(label: AppLocale.t("streak.stat.longest"), value: ZeroLaw.record(longest),
-                            voice: ZeroLaw.recordVoice(longest, label: AppLocale.t("a11y.noun.longestStreak")))
-            compactStatTile(label: AppLocale.t("streak.stat.totalPlays"), value: ZeroLaw.count(plays),
-                            voice: ZeroLaw.countVoice(plays, label: AppLocale.t("a11y.noun.plays")))
+            compactStatTile(label: AppLocale.t("streak.stat.longest"),
+                            value: longest.map { ZeroLaw.record($0) } ?? ZeroLaw.unknownTight,
+                            voice: longest.map { ZeroLaw.recordVoice($0, label: AppLocale.t("a11y.noun.longestStreak")) }
+                                ?? bilinmeyenSes(AppLocale.t("a11y.noun.longestStreak")))
+            compactStatTile(label: AppLocale.t("streak.stat.totalPlays"),
+                            value: plays.map { ZeroLaw.count($0) } ?? ZeroLaw.unknownTight,
+                            voice: plays.map { ZeroLaw.countVoice($0, label: AppLocale.t("a11y.noun.plays")) }
+                                ?? bilinmeyenSes(AppLocale.t("a11y.noun.plays")))
             compactStatTile(label: AppLocale.t("streak.stat.toRecord"), value: toRecord)
         }
     }
@@ -921,9 +961,11 @@ struct StreakHubView: View {
         //    vurgulu, hepsi soluk". Ham sayaç bayat olduğu için kural kırık
         //    seride UYGULANMIYORDU — oyuncu artık taşımadığı kademeyi halolu
         //    görüyordu.
-        let streak = DurustSeri.gosterilecek(
-            sayac: signalVM.signalProgress?.currentStreak ?? 0,
-            sonAktifISO: signalVM.signalProgress?.lastActiveDate)
+        // ⚖ GEREKÇELİ İSTİSNA (okunamaz rolü): seri OKUNMADIYSA merdiven
+        //   KİLİTLİ çizilir — kazanılmış görünüm yalnız kanıtla açılır ve
+        //   karolar sayı/sıfır sözü basmaz (eşik etiketi "DAY 7+" oyuncunun
+        //   sayısı değil, merdivenin). RN merdiven emsaliyle aynı hüküm.
+        let streak = okunanSeri ?? 0
         let current = StreakTier.forStreak(streak)
 
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -1033,9 +1075,10 @@ struct StreakHubView: View {
         //    kapatıyor — ama ham sayaç üzerinden. Hero artık `DurustSeri`den
         //    geçtiği için kırık seride hero "DAY ONE", buton yine
         //    "CONTINUE STREAK" diyordu: aynı kusur, başka kapıdan.
-        let hasChain = DurustSeri.gosterilecek(
-            sayac: signalVM.signalProgress?.currentStreak ?? 0,
-            sonAktifISO: signalVM.signalProgress?.lastActiveDate) > 0
+        // ⚖ GEREKÇELİ İSTİSNA (okunamaz rolü): bu bir EYLEM etiketidir, sayı
+        //   değil — seri okunmadıysa "zinciri başlat" der (LFA'ya aynı kapı);
+        //   olmayan bir zincirin "devamı" vaat edilmez.
+        let hasChain = (okunanSeri ?? 0) > 0
         return Button {
             hapticFeedback()
             router.pushLFA()

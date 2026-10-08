@@ -560,7 +560,9 @@ extension Market {
             )
 
         case .insufficientUSD:
-            let currentUSD = userVM.wallet?.usdBalance ?? "0"
+            // Cüzdan okunmadıysa `dolar(String?)` "—" basar — "you have $0.00"
+            // okunmamış bakiyeye söylenmez (okunamaz rolü).
+            let currentUSD = userVM.wallet?.usdBalance
 
             return (
                 title: AppLocale.t("market.err.insufficientFunds"),

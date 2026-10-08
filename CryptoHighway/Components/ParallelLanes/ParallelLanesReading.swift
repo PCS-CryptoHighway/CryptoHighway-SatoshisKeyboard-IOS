@@ -130,6 +130,9 @@ public struct LaneFacts: Equatable, Sendable {
 public enum RungReading: Equatable, Sendable {
     /// Değer 0 — ölçü henüz hiç ölçülmedi. "0" bir başarı değil, bir boşluktur.
     case notMeasured
+    /// Değer OKUNMADI (sunucu cevabı yok). `notMeasured` ile AYNI ŞEY DEĞİL:
+    /// orada sunucu "0" dedi; burada hiçbir şey demedi — "—" (okunamaz rolü).
+    case bilinmiyor
     /// Şimdiki değer · sonraki basamak · kalan mesafe.
     case next(now: Int, next: Int, toGo: Int)
     /// Tepe basamak geçildi — bu ölçüde bir sonraki sayı YOK.
@@ -141,11 +144,15 @@ public struct HighWaterMeasure: Equatable, Sendable {
     public let key: String
     public let rungs: [Int]
     public let value: Int
+    /// Değer sunucudan OKUNDU mu. `false` ise `value` anlamsızdır ve okuma
+    /// `.bilinmiyor` döner — okunmamış ölçü 0 sayılmaz (okunamaz rolü).
+    public let bilinen: Bool
 
-    public init(key: String, rungs: [Int], value: Int) {
+    public init(key: String, rungs: [Int], value: Int, bilinen: Bool = true) {
         self.key = key
         self.rungs = rungs
         self.value = value
+        self.bilinen = bilinen
     }
 }
 
@@ -223,6 +230,7 @@ public enum ParallelLanesReading {
     ///   sessizce yanlış bir "sonraki" üretmesin. Ve `toGo` asla negatif
     ///   olamaz — geçilmiş bir basamak "kalan" göstermez.
     public static func rung(for m: HighWaterMeasure) -> RungReading {
+        guard m.bilinen else { return .bilinmiyor }
         guard m.value > 0 else { return .notMeasured }
         let sirali = m.rungs.sorted()
         guard let sonraki = sirali.first(where: { $0 > m.value }) else {
@@ -236,14 +244,15 @@ public enum ParallelLanesReading {
     public static func mantraEarned(_ olculer: [HighWaterMeasure]) -> Bool {
         guard !olculer.isEmpty else { return false }
         return olculer.allSatisfy { m in
-            guard let ilk = m.rungs.min() else { return false }
+            guard m.bilinen, let ilk = m.rungs.min() else { return false }
             return m.value >= ilk
         }
     }
 
-    /// Salon boş mu — hiçbir ölçü ölçülmemiş.
+    /// Salon boş mu — hiçbir ölçü ölçülmemiş. Okunmamış ölçü "boş" SAYILMAZ:
+    /// boş durum "henüz ölçülmedi" der, okunmayan oyuncuya bu söylenemez.
     public static func hallIsEmpty(_ olculer: [HighWaterMeasure]) -> Bool {
-        olculer.allSatisfy { $0.value <= 0 }
+        olculer.allSatisfy { $0.bilinen && $0.value <= 0 }
     }
 
     /// `"1234"` → 1234; ondalıklı/boş/metinsel skor `nil`. TIK mesafesi

@@ -65,6 +65,9 @@ struct BuyItemModal: View {
     ///   dili değildir ve gerçek para hiçbir hedefin ölçüsü olamaz.
     private var isaretMesafesi: Int64? {
         guard P1XSymbol.isSoftCurrency(itemCurrency) else { return nil }
+        // Cüzdan okunmadıysa mesafe YOK — tam fiyatı mesafe diye basmak
+        // okunmamış bakiyeyi 0 saymaktır (okunamaz rolü).
+        guard userVM.wallet != nil else { return nil }
         guard let fiyat = Double(itemPrice), fiyat > 0 else { return nil }
         let fark = fiyat - purseAmount
         return fark > 0 ? Int64(fark.rounded(.down)) : 0
@@ -76,8 +79,8 @@ struct BuyItemModal: View {
         if P1XSymbol.isSoftCurrency(itemCurrency) {
             return P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili)
         }
-        let qty = userVM.userItems.first(where: { $0.itemCode == itemCurrency })?
-            .availableQuantity ?? 0
+        // Envanter okunmadıysa "—" (okunamaz rolü); GOLD tek kaynaktan.
+        let qty = userVM.esyaAdedi(itemCurrency).map { "\($0)" } ?? ZeroLaw.unknownTight
         return "\(qty) \(itemCurrency)"
     }
 

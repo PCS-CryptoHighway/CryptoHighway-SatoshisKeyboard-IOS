@@ -114,7 +114,7 @@ extension Profile {
             ProfileItem(
                 itemImageName: "Wallet",
                 // dalga-8 (h.34): P1X bakiye → sanal $ (÷100), ad görünmez.
-                itemTitle: P1XSymbol.dolar(userVM.wallet?.p1xBalance ?? "0", dil: AppLocale.paraDili),
+                itemTitle: P1XSymbol.dolar(userVM.wallet?.p1xBalance, dil: AppLocale.paraDili),  // okunmadıysa "—"
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.walletExpanded,
@@ -330,10 +330,11 @@ extension Profile {
             // burada satın alınabilecek hiçbir şey yoktur.
             HighWaterHall(olculer: HighWaterKaynak.olculer(
                 comboTepe: UserDefaults.standard.integer(forKey: "lfaPeakCombo"),
-                zincir: signalVM.signalProgress?.longestChainCount ?? 0,
-                apsTepe: Int((signalVM.signalProgress?.bestPeakAps ?? 0).rounded(.down)),
-                oynama: signalVM.signalProgress?.totalExecutions ?? 0,
-                nobet: signalVM.signalProgress?.longestStreak ?? 0
+                // Okunmadıysa nil → ölçü `.bilinmiyor` ("—"), "ölçülmedi" değil.
+                zincir: signalVM.signalProgress?.longestChainCount,
+                apsTepe: (signalVM.signalProgress?.bestPeakAps).map { Int($0.rounded(.down)) },
+                oynama: signalVM.signalProgress?.totalExecutions,
+                nobet: signalVM.signalProgress?.longestStreak
             ))
             .padding(.top, normalizeHeight(12))
 

@@ -282,7 +282,8 @@ struct AchievementsView: View {
         // %0 kilitliyle aynı görünmez: kategori accent'i geri gelir +
         // statik trim halkası ilerlemeyi gösterir. Baskı yok, yalnız
         // "eşiğe yaklaştın" sinyali (tamamen statik).
-        let ratio = ach.threshold > 0 ? Double(ach.progress) / Double(ach.threshold) : 0
+        // Okunmamış ilerleme (nil) hiçbir eşiğe "yakın" değildir (okunamaz rolü).
+        let ratio = ach.threshold > 0 ? Double(ach.progress ?? 0) / Double(ach.threshold) : 0
         let nearThreshold = !ach.unlocked && ratio >= 0.75
         let color = ach.unlocked
             ? Color(hex: ach.category.color)
@@ -346,16 +347,19 @@ struct AchievementsView: View {
             } else {
                 // ZERO LAW — kilitli rozet ızgarası bir "0/N" duvarıydı.
                 // Dokunulmamış rozet hedefini gösterir: "TO 10".
-                Text(ach.progress > 0 ? "\(ach.progress)/\(ach.threshold)" : ZeroLaw.toTarget(ach.threshold))
+                // OKUNAMAZ (2026-10-08) — kaynak okunmadıysa (nil) "—": "TO 10 /
+                // Not started" okunmamış oyuncuya söylenmez.
+                Text(ach.progress.map { $0 > 0 ? "\($0)/\(ach.threshold)" : ZeroLaw.toTarget(ach.threshold) }
+                     ?? ZeroLaw.unknownTight)
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(
                         nearThreshold ? color.opacity(0.85) : Color.rdlMetin.opacity(0.45)
                     )
-                    .accessibilityLabel(ach.progress > 0
-                        ? "\(ach.progress) of \(ach.threshold)"
-                        : "Not started, target \(ach.threshold)")
+                    .accessibilityLabel(ach.progress.map { $0 > 0
+                        ? "\($0) of \(ach.threshold)"
+                        : "Not started, target \(ach.threshold)" } ?? AppLocale.t("sk.m3.durum.soruluyor"))
             }
         }
         .frame(maxWidth: .infinity)

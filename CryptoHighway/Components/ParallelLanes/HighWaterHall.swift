@@ -146,8 +146,10 @@ struct HighWaterHall: View {
     /// Ölçülmemiş ölçü NÖTR kalır: altın yalnız gerçekten ulaşılmış bir
     /// basamağın dilidir, bir vaadin değil.
     private func renk(_ okuma: RungReading) -> Color {
-        if case .notMeasured = okuma { return Color.brandMuted }
-        return Color.brandGold
+        switch okuma {
+        case .notMeasured, .bilinmiyor: return Color.brandMuted
+        case .next, .top: return Color.brandGold
+        }
     }
 
     /// Başlık — ölçülmemişse SAYI BASILMAZ. "0 COMBO" bir kazanım gibi
@@ -156,6 +158,8 @@ struct HighWaterHall: View {
         if case .notMeasured = okuma {
             return ParallelLanesMetin.t("highwater.rung.notmeasured")
         }
+        // Okunmadı — sayı da "ölçülmedi" sözü de yok (okunamaz rolü).
+        if case .bilinmiyor = okuma { return ZeroLaw.unknownTight }
         return ParallelLanesMetin.tf("highwater.measure.\(olcu.key).title", olcu.value)
     }
 
@@ -163,6 +167,8 @@ struct HighWaterHall: View {
         switch okuma {
         case .notMeasured:
             return ParallelLanesMetin.t("highwater.rung.notmeasured")
+        case .bilinmiyor:
+            return ZeroLaw.unknown
         case let .next(now, next, toGo):
             return ParallelLanesMetin.tf("highwater.rung.next", "\(now)", "\(next)", "\(toGo)")
         case .top:
@@ -173,6 +179,10 @@ struct HighWaterHall: View {
     private func sesliCumle(_ olcu: HighWaterMeasure, _ okuma: RungReading) -> String {
         if case let .next(now, next, toGo) = okuma {
             return ParallelLanesMetin.tf("highwater.a11y.rung", "\(now)", "\(next)", "\(toGo)")
+        }
+        // "—" sesli okunmaz; ölçünün açıklaması + yokluğun sözü.
+        if case .bilinmiyor = okuma {
+            return ParallelLanesMetin.t("highwater.measure.\(olcu.key).desc") + ". " + ZeroLaw.unknown
         }
         return basligi(olcu, okuma) + ". " + okumaCumlesi(okuma)
     }

@@ -102,7 +102,7 @@ struct AchievementsTeaserCard: View {
                                 .font(.system(size: normalize(9)))
                                 .foregroundStyle(Color.rdlSoluk)
                             // ZERO LAW — "· 0/10" yerine hedefe bakan biçim.
-                            Text("Next: \(nextUp.title) · \(nextUp.progress > 0 ? "\(nextUp.progress)/\(nextUp.threshold)" : ZeroLaw.toTarget(nextUp.threshold))")
+                            Text("Next: \(nextUp.title) · \(Self.ilerlemeMetni(nextUp))")
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(Color.rdlSoluk)
                                 .lineLimit(1)
@@ -146,6 +146,13 @@ struct AchievementsTeaserCard: View {
     /// Most recently unlocked achievement (last one in computed list).
     private var latestUnlock: Achievement? {
         vm.achievements.last { $0.unlocked }
+    }
+
+    /// İlerleme metni — okunmadıysa "—" (okunamaz rolü), 0'da hedefe bakan
+    /// biçim (ZERO LAW "TO 10"), değilse "n/N".
+    private static func ilerlemeMetni(_ a: Achievement) -> String {
+        guard let p = a.progress else { return ZeroLaw.unknownTight }
+        return p > 0 ? "\(p)/\(a.threshold)" : ZeroLaw.toTarget(a.threshold)
     }
 
     /// Closest-to-unlock locked achievement — drives "Next" hint.

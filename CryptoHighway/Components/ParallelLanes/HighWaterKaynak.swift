@@ -27,6 +27,11 @@
 //  ⚠ VERİ YOKSA SIFIR BASILMAZ: `signalProgress == nil` iken ölçüler 0 ile
 //    doldurulur ve çekirdek onları `notMeasured` sayar — "0" bir başarı gibi
 //    değil bir BOŞLUK gibi görünür. Bu, salonun boş durumunu da tetikler.
+//  🔴 DEVRİLDİ (2026-10-08, okunamaz rolü · RN `sk-rn-okunamaz` emsali):
+//    "ölçülmedi" de bir SIFIR sözüdür (sunucu 0 dedi). Okunmamış oyuncuya
+//    "henüz ölçülmedi + LFA'ya git" demek, rekorları olan oyuncuya yokluk
+//    iddia etmekti. Okunmayan ölçü artık `bilinen: false` doğar → `.bilinmiyor`
+//    ("—"); salon boş durumuna DÜŞMEZ. Nöbet: `okunamaz_sifir_guard` O6.
 //
 import Foundation
 
@@ -46,16 +51,19 @@ enum HighWaterKaynak {
     /// Beş ölçüyü kur. `ilerleme` sunucudan gelen kayıt; `nil` ise hepsi 0
     /// doğar ve salon boş durumunu basar.
     static func olculer(comboTepe: Int,
-                        zincir: Int,
-                        apsTepe: Int,
-                        oynama: Int,
-                        nobet: Int) -> [HighWaterMeasure] {
-        let deger = ["combo": comboTepe, "chains": zincir, "aps": apsTepe,
-                     "plays": oynama, "watch": nobet]
+                        zincir: Int?,
+                        apsTepe: Int?,
+                        oynama: Int?,
+                        nobet: Int?) -> [HighWaterMeasure] {
+        // `nil` = sunucudan OKUNMADI (combo cihazın kendi hafızası, daima bilinir).
+        let deger: [String: Int?] = ["combo": comboTepe, "chains": zincir, "aps": apsTepe,
+                                     "plays": oynama, "watch": nobet]
         return sira.map { anahtar in
-            HighWaterMeasure(key: anahtar,
-                             rungs: basamaklar[anahtar] ?? [],
-                             value: max(0, deger[anahtar] ?? 0))
+            let okunan = deger[anahtar] ?? nil
+            return HighWaterMeasure(key: anahtar,
+                                    rungs: basamaklar[anahtar] ?? [],
+                                    value: max(0, okunan ?? 0),
+                                    bilinen: okunan != nil)
         }
     }
 }

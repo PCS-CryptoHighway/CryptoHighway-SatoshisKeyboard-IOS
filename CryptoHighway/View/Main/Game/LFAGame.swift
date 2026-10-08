@@ -548,8 +548,10 @@ struct LFAGame: View {
     /// signalVM.signalProgress.bestPeakAps WS sync ile güncel kalır.
     /// ZERO LAW (Doktrin 2. Kural) — ölçüm hiç alınmadıysa "—" yokluk işareti
     /// değil UNMEASURED. Yalnız GÖSTERİM; LFA mekaniğine/sayısına temas YOK.
+    /// Okunmadıysa (ilerleme yok / alan gelmedi) "—": UNMEASURED bir SIFIR
+    /// sözüdür ("ölçüldü, boş"), yokluğun değil (okunamaz_sifir_guard O1).
     private var mrValue: String {
-        ZeroLaw.measure(signalVM.signalProgress?.bestPeakAps ?? 0)
+        (signalVM.signalProgress?.bestPeakAps).map { ZeroLaw.measure($0) } ?? ZeroLaw.unknownTight
     }
 
     private var mrBox: some View {
@@ -576,7 +578,8 @@ struct LFAGame: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(height: normalize(22))
-                .accessibilityLabel(ZeroLaw.measureVoice(signalVM.signalProgress?.bestPeakAps ?? 0, label: AppLocale.t("a11y.noun.matchRating")))
+                .accessibilityLabel((signalVM.signalProgress?.bestPeakAps).map { ZeroLaw.measureVoice($0, label: AppLocale.t("a11y.noun.matchRating")) }
+                    ?? "\(AppLocale.t("a11y.noun.matchRating")) \(ZeroLaw.unknown)")
                 // MR, SCORE ve COMBO ile AYNI ailedendir — üçü de bir
                 // koşunun ölçüsüdür. Elle kurulmuş üç duraklı turuncu
                 // gradyan yerine kardeşlerinin dili.

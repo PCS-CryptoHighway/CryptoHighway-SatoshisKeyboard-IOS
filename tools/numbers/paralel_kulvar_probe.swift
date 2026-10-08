@@ -126,6 +126,17 @@ sina("boş salon ⇒ hepsi 0",
      }))
 sina("tek ölçü ölçülmüşse salon BOŞ DEĞİL", !ParallelLanesReading.hallIsEmpty(hepsi))
 
+// ── ⑦ OKUNAMAZ — okunmayan ölçü "ölçülmedi" (sıfır sözü) DEĞİL (2026-10-08) ─
+sina("okunmayan ölçü ⇒ BİLİNMİYOR (ölçülmedi değil)",
+     ParallelLanesReading.rung(for: .init(key: "chains", rungs: [3, 5], value: 0, bilinen: false)) == .bilinmiyor)
+sina("okunmayan ölçülerle salon BOŞ sayılmaz",
+     !ParallelLanesReading.hallIsEmpty(hepsi.map {
+         HighWaterMeasure(key: $0.key, rungs: $0.rungs, value: 0, bilinen: $0.key == "combo")
+     }))
+var okunmayan = hepsi
+okunmayan[4] = HighWaterMeasure(key: "watch", rungs: [2, 5, 14, 50], value: 2, bilinen: false)
+sina("okunmayan ölçü mantrayı KAZANDIRMAZ", !ParallelLanesReading.mantraEarned(okunmayan))
+
 print(hata == 0 ? "✅ SAF ÇEKİRDEK TEMİZ" : "🔴 \(hata) KIRMIZI")
 exit(hata == 0 ? 0 : 1)
 }

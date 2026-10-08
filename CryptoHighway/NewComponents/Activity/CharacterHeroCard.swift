@@ -47,16 +47,19 @@ struct CharacterHeroCard: View {
     //    geçiyordu, bu kart `currentStreak`i HAM okuyordu ve sunucu seriyi
     //    bir sonraki oyuna kadar sıfırlamadığı için sayaç BAYATTI.
     //    ⇒ Kural altıncı kez elle yazılmadı; tek yerden okunuyor.
-    private var streak: Int {
-        DurustSeri.gosterilecek(sayac: signalVM.signalProgress?.currentStreak ?? 0,
-                                sonAktifISO: signalVM.signalProgress?.lastActiveDate)
+    // 🔴 OKUNAMAYAN SAYI 0 BASILMAZ (2026-10-08): `nil` = ilerleme henüz
+    //    okunmadı → pil "—" der, "DAY ONE" (sıfır sözü) değil.
+    private var streak: Int? {
+        guard let p = signalVM.signalProgress else { return nil }
+        return DurustSeri.gosterilecek(sayac: p.currentStreak, sonAktifISO: p.lastActiveDate)
     }
     private var username: String { authVM.user?.username ?? "" }
     private var p1x: String {
         // GEREK-0864 + GEREK-0084: bakiye bir FACT'tir, kısaltılmaz, oyuncunun
         // lehine yuvarlanmaz. dalga-8 (h.34 + KARAR 52): P1X → sanal $ (÷100;
         // P1X tam sayı cent'tir, yuvarlama yok) — "$43,978,280,630.12".
-        P1XSymbol.dolar(userVM.wallet?.p1xBalance ?? "0", dil: AppLocale.paraDili)
+        // Cüzdan okunmadıysa `dolar(String?)` "—" basar ("$0.00" uydurulmaz).
+        P1XSymbol.dolar(userVM.wallet?.p1xBalance, dil: AppLocale.paraDili)
     }
 
     /// Kuşanılan hattın 5 item'ı — sahip olma durumuyla (Ryu-skin loadout).
@@ -262,11 +265,12 @@ struct CharacterHeroCard: View {
                     // dilbilgisi kusuruydu; 1 → "DAY", n>1 → "DAYS".
                     // dil-rol 10-07: ZeroLaw sözü ve gün birimi seçili dilde
                     // (TR "İLK GÜN" / "3 GÜN"); kelime ZeroLaw'dan bölünür.
+                    // Okunmadıysa (`streak == nil`) "—", birim yok, ses "soruluyor".
                     statPill(icon: "flame.fill",
-                             value: streak > 0 ? "\(streak)" : ZeroLaw.dayOneParcalari.ust,
-                             unit: streak > 0 ? AppLocale.plural("hero.streak.unit", streak) : ZeroLaw.dayOneParcalari.alt)
+                             value: streak.map { $0 > 0 ? "\($0)" : ZeroLaw.dayOneParcalari.ust } ?? ZeroLaw.unknownTight,
+                             unit: streak.map { $0 > 0 ? AppLocale.plural("hero.streak.unit", $0) : ZeroLaw.dayOneParcalari.alt } ?? "")
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(ZeroLaw.daysVoice(streak))
+                        .accessibilityLabel(streak.map { ZeroLaw.daysVoice($0) } ?? AppLocale.t("sk.m3.durum.soruluyor"))
                 }
                 .buttonStyle(ScaleButtonStyle())
 
