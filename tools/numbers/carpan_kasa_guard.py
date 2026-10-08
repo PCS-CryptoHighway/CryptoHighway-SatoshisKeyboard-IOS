@@ -92,6 +92,9 @@ VEKTOR = [
     ("tr", "kombo 1,0x", "KOMBO 1,0x"), ("tr", "seviye 1.250x", "SEVİYE 1.250x"), ("tr", "deneme 1,0x", "DENEME 1,0x"),
     ("en", "max 0x1f", "MAX 0X1F"), ("en", "1x2 grid", "1X2 GRID"), ("en", "up 3x", "UP 3x"), ("en", "trial", "TRIAL"),
     ("tr", "2X aktif", "2x AKTİF"), ("en", "box", "BOX"), ("en", "v10x", "V10X"), ("tr", "zanshin 5x", "ZANSHİN 5x"), ("en", "zanshin 5x", "ZANSHIN 5x"),
+    # birlesim-6 tur 15 · RN Blok 82 (sk-rn-carpan-x) aynası: manip etiketi + sayı/harf komşulu x.
+    ("en", "50.0x · $500.00", "50.0x · $500.00"), ("tr", "50,0x · 500,00 $", "50,0x · 500,00 $"),
+    ("en", "4x4 b2x x2", "4X4 B2X X2"),
 ]
 
 K4_CIPA = 'Text(verbatim: SKKlavyeMerdiveni.kaldiracYazisi(k, dil: d))\n    .rdlYazi(.etiket)\n'
