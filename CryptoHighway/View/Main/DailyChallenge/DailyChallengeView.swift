@@ -219,7 +219,7 @@ struct DailyChallengeView: View {
                 // ZERO LAW (Doktrin 2. Kural) — nötr çarpan (×1) bir rozet
                 // değildir; ödülü değiştirmeyen modifier çip basmaz.
                 if modifier.bonusMultiplier != 1.0 && modifier.bonusMultiplier > 0 {
-                    Text("×\(carpanMetni(modifier.bonusMultiplier))")
+                    Text(verbatim: carpanMetni(modifier.bonusMultiplier))
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         // Altın YALNIZ gerçek bonusa: tabanın altındaki bir
                         // çarpan ödül vaadi değildir, o rengi hak etmez.
@@ -635,10 +635,12 @@ struct DailyChallengeView: View {
 
     // MARK: - Modifier Icon Map
 
-    /// Çarpanı okunur biçimde yazar: 1.5 → "1.5", 2.0 → "2", 0.75 → "0.75".
-    /// Gereksiz ".0" kuyruğu basılmaz — sayı kendi ölçeğini söylesin.
+    /// Çarpanı okunur biçimde yazar (KARAR 62 c, sonda ASCII `x`): 1.5 → EN
+    /// "1.5x" · TR "1,5x", 2.0 → "2x", 0.75 → "0.75x" · "0,75x". Gereksiz
+    /// ".0" kuyruğu basılmaz — sayı kendi ölçeğini söylesin. Tek biçimleyici
+    /// `SKSayi.carpan` (K6 · I-K6-5).
     private func carpanMetni(_ v: Double) -> String {
-        v == v.rounded() ? String(Int(v)) : String(format: "%g", v)
+        SKSayi.carpan(v, dil: AppLocale.paraDili, hane: 0...2)
     }
 
     private func iconForModifier(_ id: String) -> String {

@@ -5,7 +5,9 @@
 //  THE OUTBOUND (SEFER) — iOS tarafının SAF çekirdeği (2026-09-10 · 21.6).
 //
 //  Sefer LFA'nın ETRAFINA kurulur, İÇİNE değil. Bu dosya bilerek
-//  BAĞIMLILIKSIZ: yalnız Foundation. Ne SwiftUI, ne ViewModel, ne ağ.
+//  BAĞIMLILIKSIZ: yalnız Foundation + oyuncu sayısının tek biçimleyicisi
+//  `SKSayi` (K6 · I-K6-5; o da yalnız Foundation). Ne SwiftUI, ne ViewModel,
+//  ne ağ.
 //  Sunucudan gelen SAYIYI ve İZİ alır, ekranın vereceği HÜKMÜ döndürür.
 //
 //  ═══ ÜÇ KURAL — üçü de anayasadan ═══════════════════════════════════════════
@@ -135,11 +137,23 @@ enum SeferKirilimDogrulama {
     }
 }
 
-// MARK: - Çarpan metni (tam sayıdan, ondalık aritmetiği YOK)
+// MARK: - Çarpan metni (yüz tabanlı tam sayıdan)
 
 enum SeferCarpanMetni {
-    /// `200` → "×2.00" · `110` → "×1.10" · `5` → "×0.05". Kayan nokta YOK:
-    /// yüz tabanlı sayı iki basamağa BÖLÜNÜR, yuvarlanmaz.
+    /// Çarpan (KARAR 62 c): sayı + sonda ASCII `x`, iki hane — `200` → EN
+    /// "2.00x" · TR "2,00x" · `110` → "1.10x" · "1,10x" · `5` → "0.05x" ·
+    /// "0,05x". Tek biçimleyici `SKSayi.carpan` (K6 · I-K6-5). `yuz / 100`
+    /// iki haneye yuvarlanınca sapmaz: tam sayının yüzde biri bir çiftin en
+    /// yakın değeridir, hiçbir zaman `…5` yarımına düşmez.
+    static func carpan(_ yuz: Int, dil: SKParaDili) -> String {
+        SKSayi.carpan(Double(yuz) / 100, dil: dil, hane: 2...2)
+    }
+
+    /// Dilsiz eski çarpan (`×1.10`, önde ×) — geçiş sarmalayıcısı, çıktısı
+    /// değişmedi: tam sayı iki basamağa BÖLÜNÜR, yuvarlanmaz. Çağıran
+    /// `Components/Sefer/SeferView.swift` (I-K6-5 dışı) dilliye geçince
+    /// I-K6-son siler.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
     static func carpan(_ yuz: Int) -> String {
         let tam = yuz / 100
         let kalan = yuz % 100
@@ -158,8 +172,8 @@ struct SeferDonusKartiMetni: Equatable {
     let headerKey: String
     /// Localizable anahtarı — başlık (`sefer.returned.title`).
     let titleKey: String
-    /// Kırılım satırı: "TIER ×2.00 · STREAK ×1.70 · RANK ×1.50". Etiketler
-    /// çağıranın dilinden gelir; sayılar sunucudan.
+    /// Kırılım satırı: "TIER 2.00x · STREAK 1.70x · RANK 1.50x" (TR "KADEME
+    /// 2,00x · …"). Etiketler ve ayraç çağıranın dilinden gelir; sayılar sunucudan.
     let description: String
     /// RDL TOKEN ADI — `brandCyan`, mekanik aksan (kazanılmış-rozeti DEĞİL; altın
     /// burada yok). Çekirdek HEX TAŞIMAZ (kanon_hex_guard: palet hex'i Color.swift
@@ -182,21 +196,22 @@ enum SeferDonusKarti {
         let rank: String
     }
 
-    static func kirilimSatiri(_ k: SeferKirilimi, etiketler e: Etiketler) -> String {
-        "\(e.tier) \(SeferCarpanMetni.carpan(k.kademeYuz)) · "
-            + "\(e.streak) \(SeferCarpanMetni.carpan(k.seriYuz)) · "
-            + "\(e.rank) \(SeferCarpanMetni.carpan(k.siralamaYuz))"
+    static func kirilimSatiri(_ k: SeferKirilimi, etiketler e: Etiketler, dil: SKParaDili) -> String {
+        "\(e.tier) \(SeferCarpanMetni.carpan(k.kademeYuz, dil: dil)) · "
+            + "\(e.streak) \(SeferCarpanMetni.carpan(k.seriYuz, dil: dil)) · "
+            + "\(e.rank) \(SeferCarpanMetni.carpan(k.siralamaYuz, dil: dil))"
     }
 
     /// Kart METNİ — kırılım tutarsızsa `nil`: tutarsız bir kırılım kutlanmaz,
     /// yalnız toplam (sonuç bloğu) basılır. Kart bir OLAYDIR, uydurma sayı taşımaz.
-    static func metin(seferId: String, kirilim k: SeferKirilimi, etiketler e: Etiketler) -> SeferDonusKartiMetni? {
+    static func metin(seferId: String, kirilim k: SeferKirilimi, etiketler e: Etiketler,
+                      dil: SKParaDili) -> SeferDonusKartiMetni? {
         guard SeferKirilimDogrulama.tutarliMi(k) else { return nil }
         return SeferDonusKartiMetni(
             id: "sefer-\(seferId)",
             headerKey: "sefer.title",
             titleKey: "sefer.returned.title",
-            description: kirilimSatiri(k, etiketler: e),
+            description: kirilimSatiri(k, etiketler: e, dil: dil),
             categoryColorToken: mekanikAksanToken,
             icon: ikon,
             isMilestone: false

@@ -792,7 +792,12 @@ def kosu():
             gecici = Path(tempfile.mkdtemp(prefix="sefer-sinav-"))
             try:
                 t0 = time.time()
-                d = subprocess.run(["xcrun", "swiftc", "-O", "-o", str(gecici / "sinav"), str(cekirdek), str(SINAV)],
+                # K6 · I-K6-5: çarpan metni tek biçimleyiciye (`SKSayi`) devreder; o
+                # ve bağımlıları kurum dosyasıdır, DAİMA gerçek ağaçtan okunur.
+                sayi = [gercek_agac / y for y in ("SK/Cekirdek/SKSayi.swift", "SK/Cekirdek/SKSanalDolar.swift",
+                                                  "Extensions&Enums/SymbolFormatting.swift", "Utils/BuyukHarf.swift")]
+                d = subprocess.run(["xcrun", "swiftc", "-O", "-o", str(gecici / "sinav"), str(cekirdek),
+                                    *map(str, sayi), str(SINAV)],
                                    capture_output=True, text=True, timeout=240)
                 sayac["swiftc_sn"] = round(time.time() - t0, 1)
                 if d.returncode != 0:
