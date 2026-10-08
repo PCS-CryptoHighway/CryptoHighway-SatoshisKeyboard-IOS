@@ -109,8 +109,7 @@ struct SKManipPozisyonlarKarti: View {
                     Divider().overlay(Color.rdlCizgi)
                     ForEach(kapananlar) { p in
                         HStack(spacing: normalizeWidth(6)) {
-                            Text(verbatim: (p.status == "LIQUIDATED" ? SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED")
-                                                                       : SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapandi", "CLOSED"))
+                            Text(verbatim: kapanisEtiketi(p)
                                  + " · " + (p.side == "long" ? SKPiyasaMetin.t("sk.m3.piyasa.bilet.long", "LONG") : SKPiyasaMetin.t("sk.m3.piyasa.bilet.short", "SHORT"))
                                  + " " + SKPiyasaBicim.ticker(model.enstrumanlar.first { $0.id == p.instrument }?.ticker ?? ""))
                                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -122,6 +121,15 @@ struct SKManipPozisyonlarKarti: View {
                 }
             }
         }
+    }
+
+    /// Kapanış etiketi. `trial-ended` terminalin sebep çözücüsünden
+    /// (`SKIslemSebebi`, "trial ended" / "deneme bitti") gelir, yerel büyütmeyle
+    /// komşu CLOSED / LIQUIDATED ile aynı biçimde (prototip "TRIAL ENDED").
+    private func kapanisEtiketi(_ p: SKManipPozisyonDTO) -> String {
+        if p.status == "LIQUIDATED" { return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED") }
+        if p.denemeBitti, let s = p.closeReason { return SKIslemSebebi.metin(s).buyukHarf(.dil) }
+        return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapandi", "CLOSED")
     }
 }
 
@@ -144,6 +152,12 @@ private struct SKManipPozisyonSatiri: View {
                 Spacer(minLength: 0)
                 Text(verbatim: SKStrikeBicim.isaretliDolar(pnl, dil: AppLocale.paraDili))
                     .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(skPiyasaRengi(pnl)).skTekSatir()
+            }
+            // Kaldıracın geldiği klavye — terminal pozisyon kartıyla aynı rol
+            // (Server Blok 73 `keyboard`; yoksa ad yok, uydurulmaz).
+            if let kb = p.keyboard {
+                Text(verbatim: kb.name)
+                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
             }
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.giris", "ENTRY"), deger: SKPiyasaBicim.dolarFiyat(p.entry, dil: AppLocale.paraDili))
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.mark", "MARK"), deger: p.markPrice.map { SKPiyasaBicim.dolarFiyat($0, dil: AppLocale.paraDili) } ?? "—")

@@ -198,10 +198,15 @@ struct SKPozisyonKarti: View {
                     .monospacedDigit()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
                     .skTekSatir()
-                Text(verbatim: SKKlavyeMerdiveni.gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage) ?? .standard, arti: 0))
-                    .rdlYazi(.satirMetni)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                // Klavye adı SUNUCUNUN özetinden (`PositionDTO.keyboard`, prototip
+                // `PositionPanel` `displayName(keyboard)`). Tur 14: önce kaldıraçtan
+                // `arti: 0` ile türetiliyordu → Paragon +30 "+0" okunurdu. Yoksa ad yok.
+                if let kb = pozisyon.keyboard {
+                    Text(verbatim: kb.name)
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: normalize(4)) {

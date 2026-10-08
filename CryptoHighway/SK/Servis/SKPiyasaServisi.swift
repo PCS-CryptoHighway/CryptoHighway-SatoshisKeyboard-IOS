@@ -292,8 +292,15 @@ struct SKManipPozisyonDTO: Decodable, Identifiable, Equatable {
     let pnlUsd: Double?
     let markPrice: Double?
     let unrealizedUsd: Double?
+    /// Pozisyonun klavyesi (Server Blok 73 `PozisyonDto.keyboard`, terminalin
+    /// `KlavyeOzeti`). Eski satır / eski sunucu → nil: ad YAZILMAZ, uydurulmaz.
+    var keyboard: SKKlavyeOzetiDTO? = nil
+    /// `manual · liquidation · trial-ended` (Server `MANIP_KAPANIS_SEBEPLERI`); açıkta nil.
+    var closeReason: String? = nil
 
     var acik: Bool { status == "OPEN" }
+    /// Deneme klavyesinin süresi dolunca sunucunun kapattığı pozisyon.
+    var denemeBitti: Bool { closeReason == SKKapanisSebebi.trialEnded.rawValue }
 }
 
 struct SKSeritSatiriDTO: Decodable, Equatable {
