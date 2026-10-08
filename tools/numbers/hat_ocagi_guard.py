@@ -126,6 +126,13 @@ SLOT_YAZAR = re.compile(r"IdentityAppearanceSlot\.(?!ustaEsik\b)\w+")
 TS_STR = r"'((?:[^'\\]|\\.)*)'"
 
 
+def _gorunen_yol(p):
+    """Depo kökünün adı + göreli yol: karne ve çıktı kişisel yol (ev dizini) taşımaz."""
+    p = Path(p)
+    kok = next((k for k in p.parents if (k / ".git").exists()), None)
+    return f"{kok.name}/{p.relative_to(kok)}" if kok else p.name
+
+
 def ortu(ad: str, varsayilan: Path) -> Path:
     v = os.environ.get(ad)
     if v:
@@ -357,7 +364,7 @@ def kosu() -> tuple[list[str], dict]:
     if kaynak_p is None or not kaynak_p.exists():
         ihlal.append("Y4 · sunucu bildirimi BULUNAMADI — ayna karşılaştırılamadı; bakılmayan yer yeşil sayılmaz")
     else:
-        sayac["kaynak"] = str(kaynak_p)
+        sayac["kaynak"] = _gorunen_yol(kaynak_p)   # depo adı + göreli yol: çıktı (ve karne) kişisel yol taşımaz
         bildirim = bildirim_oku(kaynak_p)
         sayac["kademe"] = len(bildirim["kademeler"])
         sayac["yasak"] = sum(len(v) for v in bildirim["yasak"].values())
@@ -496,7 +503,7 @@ def kosu() -> tuple[list[str], dict]:
     if sunucu_kok is None or not (sunucu_kok / ESIK_GORELI).exists():
         ihlal.append("Y5 · sunucu `identity-mastery.service.ts` BULUNAMADI — `GILD_THRESHOLD` doğrulanamadı")
     else:
-        sayac["sunucu"] = str(sunucu_kok)
+        sayac["sunucu"] = sunucu_kok.name   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
         srv = ts_yorumsuz((sunucu_kok / ESIK_GORELI).read_text(encoding="utf-8", errors="replace"))
         g = re.search(r"GILD_THRESHOLD\s*=\s*(\d+)", srv)
         gild = int(g.group(1)) if g else None

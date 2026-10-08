@@ -237,8 +237,8 @@ def main() -> int:
         RAPOR.unlink()
     yedekle()
     yaz(f"THE WAY IN — mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"yedek: {YEDEK}")
-    yaz(f"sunucu: {SUNUCU}")
+    yaz(f"yedek: {YEDEK.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
+    yaz(f"sunucu: {SUNUCU.name if SUNUCU else '—'}")   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
     yaz("")
 
     kod, cikti = nobet_kos()

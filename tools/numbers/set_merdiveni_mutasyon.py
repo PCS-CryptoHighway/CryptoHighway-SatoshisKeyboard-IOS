@@ -195,7 +195,7 @@ def main() -> int:
     GUNLUK.write_text("", encoding="utf-8")
     yedekle()
     once = {ad: sha(KOK / rel) for ad, rel in GORELI.items()}
-    yaz(f"YEDEK: {YEDEK}   SAHNE: {SAHNE}")
+    yaz(f"YEDEK: {YEDEK.relative_to(KOK)}   SAHNE: $TMPDIR/{SAHNE.name}")   # karne kişisel yol taşımaz
     yaz("CANLI SHA-256 (önce): " + " ".join(f"{a}={h}" for a, h in once.items()))
 
     m0 = nobet(sahnede=False)

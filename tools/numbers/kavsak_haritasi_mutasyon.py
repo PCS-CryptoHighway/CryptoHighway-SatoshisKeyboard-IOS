@@ -238,7 +238,7 @@ def main():
         RAPOR.unlink()
     yedekle()
     yaz(f"THE INTERCHANGE — mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"yedek: {YEDEK}")
+    yaz(f"yedek: {YEDEK.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
     yaz("=" * 74)
 
     kod, cikti = nobet_kos()
@@ -282,7 +282,7 @@ def main():
     yaz(f"GERİ YÜKLEME sonrası taban → exit {kod}  {'🟢' if kod == 0 else '🔴'}")
     yaz(f"SONUÇ: {len(ADIMLAR) - basarisiz}/{len(ADIMLAR)} adım beklendiği gibi.")
     shutil.copy2(RAPOR, KALICI)
-    yaz(f"kalıcı kopya: {KALICI}")
+    yaz(f"kalıcı kopya: {KALICI.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
     return 0 if (basarisiz == 0 and kod == 0) else 1
 
 

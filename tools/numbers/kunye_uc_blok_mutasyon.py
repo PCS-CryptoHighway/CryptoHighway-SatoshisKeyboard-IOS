@@ -221,7 +221,7 @@ def main() -> int:
     yedekle()
     once = {ad: sha(KOK / rel) for ad, rel in GORELI.items()}
     yaz("KÜNYE — ÜÇ BLOK · mutasyon sınavı · 2026-09-10")
-    yaz(f"YEDEK: {YEDEK}   SAHNE: {SAHNE}")
+    yaz(f"YEDEK: {YEDEK.relative_to(KOK)}   SAHNE: $TMPDIR/{SAHNE.name}")   # karne kişisel yol taşımaz
     yaz("CANLI SHA-256 (önce): " + " ".join(f"{a}={h}" for a, h in once.items()))
 
     m0, _ = nobet(sahnede=False)

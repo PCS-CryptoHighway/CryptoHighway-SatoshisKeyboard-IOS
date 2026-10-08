@@ -102,6 +102,13 @@ DIZE_DESENI = re.compile(
 CANLI_DIZE = re.compile(r'^\s*"(?P<anahtar>[^"]+)"\s*=\s*"(?P<deger>(?:[^"\\]|\\.)*)"\s*;')
 
 
+def _gorunen_yol(p):
+    """Depo kökünün adı + göreli yol: karne ve çıktı kişisel yol (ev dizini) taşımaz."""
+    p = Path(p)
+    kok = next((k for k in p.parents if (k / ".git").exists()), None)
+    return f"{kok.name}/{p.relative_to(kok)}" if kok else p.name
+
+
 def ortu(ad, varsayilan):
     v = os.environ.get(ad)
     if v:
@@ -168,7 +175,7 @@ def kosu():
         kaynak = uretec.kaynak_bul(kaynak_ortu)
         bildirim = uretec.bildirim_oku(kaynak)
         sayac["kalem"] = len(bildirim["metinler"]) + len(bildirim["esikler"]) + len(bildirim["kapilar"])
-        sayac["kaynak"] = str(kaynak)
+        sayac["kaynak"] = _gorunen_yol(kaynak)   # depo adı + göreli yol: çıktı (ve karne) kişisel yol taşımaz
         turetilen = uretec.turet(bildirim)
     except uretec.Hata as e:
         ihlaller.append(f"Y0 · kaynak/kanal kapısı: {e}")
@@ -209,7 +216,7 @@ def kosu():
     if kok is None:
         ihlaller.append("Y2 · sunucu deposu BULUNAMADI — kanal kanıtı OKUNAMADI; bakılmayan yer yeşil sayılmaz")
     else:
-        sayac["sunucu"] = str(kok)
+        sayac["sunucu"] = kok.name   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
         drop = uretec.yorumsuz((kok / "src/features/lfa/lfa.drop.ts").read_text(encoding="utf-8", errors="replace"))
         if not re.search(r"(?:async\s+)?function\s+resolveTieredDrop\s*\(", drop):
             ihlaller.append("Y2 · lfa.drop.ts: `resolveTieredDrop` TANIMI yok")

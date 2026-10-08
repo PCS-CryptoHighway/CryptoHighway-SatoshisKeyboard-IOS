@@ -228,7 +228,7 @@ def main():
         RAPOR.unlink()
     yedekle()
     yaz(f"THE HUNT (AV DEFTERİ) — mutasyon sınavı · {date.today().isoformat()}")
-    yaz(f"yedek: {YEDEK}")
+    yaz(f"yedek: {YEDEK.relative_to(KOK)}")   # depo-göreli: karne kişisel yol taşımaz
     yaz("=" * 74)
 
     kod, cikti = nobet_kos()

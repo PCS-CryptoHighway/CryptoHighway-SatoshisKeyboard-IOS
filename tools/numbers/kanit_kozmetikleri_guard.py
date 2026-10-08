@@ -273,7 +273,7 @@ def sunucu_kokunu_bul(kanallar: dict[str, tuple[str, str]]) -> tuple[Path | None
     if not adaylar:
         return None, "aday yok"
     en_iyi = max(adaylar, key=lambda a: kanal_puani(a, kanallar))
-    return en_iyi, f"{en_iyi} · {kanal_puani(en_iyi, kanallar)}/{len(kanallar)} kanal çözüldü · {len(adaylar)} aday"
+    return en_iyi, f"{en_iyi.name} · {kanal_puani(en_iyi, kanallar)}/{len(kanallar)} kanal çözüldü · {len(adaylar)} aday"
 
 
 def main() -> int:

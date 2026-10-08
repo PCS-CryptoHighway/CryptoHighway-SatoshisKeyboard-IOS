@@ -200,7 +200,7 @@ def kosu(strict: bool) -> tuple[list[str], dict]:
         + len(veri.get("basamak_grameri", [])) + len(veri.get("olculer", []))
 
     sunucu_kok = sunucu_bul()
-    sayac["sunucu"] = str(sunucu_kok) if sunucu_kok else "BULUNAMADI"
+    sayac["sunucu"] = sunucu_kok.name if sunucu_kok else "BULUNAMADI"   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
 
     # ── Y1 · KANALSIZ İÇERİK YOK ───────────────────────────────────────────
     for m in veri.get("metinler", []):

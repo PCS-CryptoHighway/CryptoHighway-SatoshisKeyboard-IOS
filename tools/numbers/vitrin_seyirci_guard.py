@@ -370,7 +370,7 @@ def kosu():
 
         karne = sorted(((len(aday_ihlalleri(k)), i, k) for i, k in enumerate(adaylar)), key=lambda t: (t[0], t[1]))
         secilen = karne[0][2]
-        sayac["sunucu"] = str(secilen)
+        sayac["sunucu"] = secilen.name   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
         ihlaller.extend(aday_ihlalleri(secilen))
 
     # ── Y3 · AYNA ≡ KAYNAK ──────────────────────────────────────────────

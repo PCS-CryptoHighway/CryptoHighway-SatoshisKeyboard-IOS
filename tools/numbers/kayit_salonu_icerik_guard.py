@@ -237,6 +237,13 @@ class Hata(Exception):
     pass
 
 
+def _gorunen_yol(p):
+    """Depo kökünün adı + göreli yol: karne ve çıktı kişisel yol (ev dizini) taşımaz."""
+    p = Path(p)
+    kok = next((k for k in p.parents if (k / ".git").exists()), None)
+    return f"{kok.name}/{p.relative_to(kok)}" if kok else p.name
+
+
 def ortu(ad, varsayilan):
     v = os.environ.get(ad)
     if v:
@@ -452,7 +459,7 @@ def kosu(strict=False):
     if sunucu is None:
         ihlaller.append("Y1 · sunucu deposu BULUNAMADI — kanal kanıtı OKUNAMADI; bakılmayan yer yeşil sayılmaz")
     else:
-        sayac["sunucu"] = str(sunucu)
+        sayac["sunucu"] = sunucu.name   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
         for kanal in sorted(kanal_kumesi):
             if kanal not in KANAL_KANITI:
                 ihlaller.append(f"Y1 · '{kanal}' kanalının kanıt reçetesi YOK")
@@ -478,7 +485,7 @@ def kosu(strict=False):
     kanon_yolu = Path(kanon_ortu) if kanon_ortu else (sunucu_bul(None) or SUNUCU_ADAYLARI[0]) / KANON_GORELI
     try:
         kanon = kanon_oku(kanon_yolu)
-        sayac["kanon"] = str(kanon_yolu)
+        sayac["kanon"] = _gorunen_yol(kanon_yolu)   # depo adı + göreli yol: çıktı (ve karne) kişisel yol taşımaz
         sayac["kanon_kalem"] = sum(len(kanon.get(k, [])) for k in ("KATMANLAR", "SATIR_ALANLARI", "DOSYA_ALANLARI", "DESENLER", "METINLER", "ESIKLER"))
     except Hata as e:
         ihlaller.append(f"Y2 · KANON OKUNAMADI — {e}")

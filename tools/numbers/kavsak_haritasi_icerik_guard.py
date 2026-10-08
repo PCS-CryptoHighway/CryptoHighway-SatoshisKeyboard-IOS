@@ -254,7 +254,7 @@ def kosu():
 
     # ── Y2 · KANAL KANITI CANLI ─────────────────────────────────────────
     sunucu = sunucu_koku_sec()
-    sayac["sunucu"] = str(sunucu) if sunucu else "—"
+    sayac["sunucu"] = sunucu.name if sunucu else "—"   # klasör adı: çıktı (ve karne) kişisel yol taşımaz
     if sunucu is None:
         ihlaller.append("Y2 · sunucu deposu BULUNAMADI — kanal kanıtı OKUNAMADI (bakılmayan yer yeşil sayılmaz)")
     for kanal in sorted(kanal_kumesi):
