@@ -22,6 +22,7 @@ FOOTING = UYG / "Components" / "Footing" / "FootingMetin.swift"
 RIFT = UYG / "View" / "Main" / "Rift" / "RiftView.swift"
 TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
 NOBET = Path(__file__).with_name("tr_sayi_eki_guard.py")
+PROBE = Path(__file__).with_name("tr_sayi_eki_probe.swift")
 
 MUTASYONLAR = [
     ("M1 sertleşme: ç sert sayılmaz (3'DE)", "S1", EK,
@@ -50,10 +51,31 @@ MUTASYONLAR = [
     ("M11 TR'de tanınmayan ek", "S3", TR,
      '"rift.nextKey" = "SONRAKİ ANAHTAR %d\'DE";', '"rift.nextKey" = "SONRAKİ ANAHTAR %d\'NCİ";'),
     ("M12 yardımcı arayüz içe aktarır", "S4", EK, "import Foundation\n", "import Foundation\nimport SwiftUI\n"),
+    # Blok 117 — ondalık ve -ki
+    ("M14 ondalık virgülü yine atılır (1,00 → yüz)", "S1", EK,
+     'if let v = govde.lastIndex(of: ","), v + 1 < govde.count {', "if false, let v = govde.lastIndex(of: \",\") {"),
+    ("M15 virgül binlik sayılır (1.000,40 → kırk değil)", "S1", EK,
+     'basamak = Array(govde[(v + 1)...]).filter { $0 != "." }', 'basamak = govde.filter { $0 != "." && $0 != "," }'),
+    ("M16 -ki uyuma girer (6'dakı)", "S1", EK,
+     'if kiYeri, c == "i" || c == "ı" { cikti.append("i"); kiYeri = false; continue }', ""),
+    ("M17 ilgi + ki iyelik sanılır (2'sinki)", "S1", EK,
+     'if Array(kalan) == ["n"] || Array(kalan.prefix(2)) == ["n", "k"] { return (.ilgi, kalan) }',
+     'if Array(kalan) == ["n"] { return (.ilgi, kalan) }'),
+    ("M18 Blok 117 iddiaları sessizce silinir (86 → 64 < 80)", "S1", PROBE, "BLOK117", ""),
     ("M13 yorumdaki atlama sayılmaz (yeşil kalmalı)", None, RIFT,
      'Text(AppLocale.t("rift.nextKey", k))',
      'Text(AppLocale.t("rift.nextKey", k)) // eski: String(format: AppLocale.t("rift.nextKey"), k)'),
 ]
+
+
+def _blok117() -> str:
+    t = PROBE.read_text(encoding="utf-8")
+    i = t.index("        // Ondalık (Blok 117")
+    return t[i:t.index("        // İşaret ve sözcük", i)]
+
+
+MUTASYONLAR = [(ad, y, yol, _blok117() if eski == "BLOK117" else eski, yeni)
+               for ad, y, yol, eski, yeni in MUTASYONLAR]
 
 
 def sha(p: Path) -> str:
