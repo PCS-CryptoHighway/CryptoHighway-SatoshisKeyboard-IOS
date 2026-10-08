@@ -119,7 +119,6 @@ ISKELET_KOKLER = {
 }
 ISKELET_KALIPLAR = {
     "SKKalipTpSlTur.swift": "TI-3a",
-    "SKKalipSinyal.swift": "TI-3b",
     "SKKalipCagri.swift": "TI-3c",
     "SKKalipBolge.swift": "TI-3d",
     "SKKalipZamanaYayma.swift": "TI-3e",

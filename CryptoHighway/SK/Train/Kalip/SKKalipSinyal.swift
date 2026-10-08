@@ -1,9 +1,44 @@
 //
 //  SKKalipSinyal.swift
-//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `sinyal-seferi` (P02)
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `sinyal-seferi` (P02) — TI-3b
 //
-//  TI-0 iskeleti; dosyanın sahibi TI-3b dilimi. Dilim yalnız bu gövdeyi doldurur;
-//  kayıt (`SKKalipKaydi`) bu tipi adıyla zaten çağırıyor.
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  P02 "Riskini seç, 30 işleme dayan": kural sabit ve yazılı (20 mum kırılımı,
+//  15m), yönü ve zamanı SUNUCU seçer; oyuncunun tek kararı stop olursa
+//  bakiyesinden ne kadar gideceği (% risk). Bu dosya dört parçayı çizer:
+//   · SİNYAL ŞERİDİ — açık teklif (yön · sembol · canlı fiyat) ya da açık
+//     işlem ya da "bekliyor"; KİŞİSEL BİTİŞ geri sayımı (`kisiselBitis`).
+//   · KARAR KARTI — risk çipleri ve her çipin sayıları SUNUCUDAN
+//     (`GET /sinyaller` › `onizleme[]` · `risk`); kişisel kesme seçenekleri
+//     (≥ 5 ölçümden sonra) ya da ölçüm sayacı; giriş tuşu.
+//   · KAÇIRMA DEFTERİ — seferin `KACIRILDI_GECERLI` / `KACIRILDI_HATA`
+//     turları (KARAR 14 a: uzaktayken kaçan hataya sayılmaz).
+//  Tur açılmaz: P02'de teklifi sunucu kurar (`istemciTurAcamaz`); giriş
+//  `POST /tur/:id/karar {riskYuzde, kesme?}` = `baglam.kararVer`.
+//
+//  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1) ═══════════════════
+//  Stop/hedef fiyatı, boyut, stop'ta ve hedefte net, ücret, kaldıraç katı —
+//  hepsi `SKTrainP02OnizlemeDTO`dan. İstemci çip uydurmaz: çizilen çip
+//  yalnız önizlemesi gelen çiptir (serbest kaydırıcı YOK — sunucu yalnız
+//  çiplerin sayısını verir). Tek dönüşüm BİRİM çevirisidir: defter sayısı
+//  cent (P1X) → `SKSanalDolar` $ alır (`dolar(_:)`, o dosyanın kuralı).
+//
+//  ═══ "GÖRÜLDÜ" SÖZLEŞMESİ (sinyal.service.ts (2)) ═════════════════════════
+//  `GET /sinyaller` pencere içindeki teklifi "görüldü" damgalar; pencere
+//  dolarsa tur KACIRILDI_HATA olur. Bu yüzden uç YALNIZ uygulama öndeyken
+//  ve bu görünüm ekrandayken sorulur (`.task(id: sahne == .active)` —
+//  görünüm kalkınca ya da uygulama arkaya gidince döngü iptal olur).
+//
+//  ═══ BİLEREK ÇİZİLMEYEN ══════════════════════════════════════════════════
+//  · "Sinyal başına push" anahtarı (plan §4 K-2: Server'da ayar deposu yok).
+//  · Kuralın girdileri (kanal tepe/dip, seviye, ATR) — açıklaması ⓘ
+//    `train.ders.p02`de; yüzey etiketleri Server i18n'de henüz yok.
+//  · Kapanan turun karnesi/defteri — TI-2 (`SKDefter` · `SKKarne`); KAPANDI
+//    sesi (`win`/`loss`) orada çalar, burada çift çalmasın.
+//
+//  ═══ SES (plan §3.3) ══════════════════════════════════════════════════════
+//  giriş tuşu `action` · giriş kabul `tradeOpen` · 400 INVALID_DECISION
+//  `error` · ekrandayken yeni kaçırma `dismiss` (oyuncu hatası değil).
 //
 
 import SwiftUI
@@ -12,7 +47,436 @@ struct SKKalipSinyal: SKKalipGorunumu {
     static let kalip: SKTrainKalip = .sinyalSeferi
     let baglam: SKKalipBaglami
 
+    @Environment(\.scenePhase) private var sahne
+    /// `nil` = henüz sorulmadı (soruluyor).
+    @State private var sinyaller: [SKTrainAcikSinyalDTO]?
+    @State private var okumaHatasi: SKTrainHatasi?
+    /// Son okumanın anı — geri sayım `kalanMs`ten (sunucu saati), cihaz saatine bağlanmaz.
+    @State private var okunduAn = Date()
+    @State private var secilenRisk: Double?
+    @State private var secilenKesme: String?
+    @State private var mesgul = false
+    @State private var kararHatasi: SKTrainHatasi?
+
+    init(baglam: SKKalipBaglami) {
+        self.baglam = baglam
+    }
+
     var body: some View {
-        SKKalipIskeleti()
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            serit
+            if let teklif {
+                kararKarti(teklif)
+            }
+        }
+        .task(id: sahne == .active) { await dongu() }
+        .onChange(of: kacanlar.map(\.id)) { eski, yeni in
+            if yeni.count > eski.count { SFXManager.shared.playEnhanced(SFX.dismiss, haptic: .light) }
+        }
+    }
+
+    // MARK: - Durum
+
+    /// Bu dersin açık teklifi (tek işlem/teklif kuralı → en çok bir).
+    private var teklif: SKTrainAcikSinyalDTO? {
+        sinyaller?.first { $0.sinyal.dersId == baglam.ders.id }
+    }
+
+    /// Sunucunun yönettiği açık işlem (oyuncu girdi; çıkışı sunucu yapar).
+    private var acikIslem: SKTrainTurDTO? {
+        baglam.sefer.turlar.last { $0.kalip == .sinyalSeferi && $0.durum == .acik }
+    }
+
+    /// Kaçırma defteri — en yeni üstte.
+    private var kacanlar: [SKTrainTurDTO] {
+        baglam.sefer.turlar
+            .filter { $0.kalip == .sinyalSeferi && ($0.durum == .kacirildiGecerli || $0.durum == .kacirildiHata) }
+            .reversed()
+    }
+
+    /// Çizilecek çip = önizlemesi gelen risk; seçilmediyse oyuncunun son riski.
+    private func seciliOnizleme(_ t: SKTrainAcikSinyalDTO) -> SKTrainP02OnizlemeDTO? {
+        guard let l = t.onizleme else { return nil }
+        let hedef = secilenRisk ?? t.risk.son
+        return l.first { $0.riskYuzde == hedef } ?? l.first
+    }
+
+    // MARK: - Sinyal şeridi
+
+    private var serit: some View {
+        SKYuzeyKarti(baslik: "SIGNAL", dilAnahtari: "sk.cip.signal", bilgi: "train.ders.p02", rozet: seritRozeti) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                seritGovdesi
+                if !kacanlar.isEmpty {
+                    Divider().overlay(Color.rdlCizgi)
+                    kacirmaDefteri
+                }
+            }
+        }
+    }
+
+    private var seritRozeti: SKRozet? {
+        switch baglam.sefer.durum {
+        case .bitti: return SKRozet(metin: AppLocale.t("sk.train.durum.bitti", value: "DONE"))
+        case .iflas: return SKRozet(metin: AppLocale.t("sk.train.durum.iflas", value: "BUST"), renk: .rdlZarar)
+        case .void:  return SKRozet(metin: AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA"))
+        case .acik:
+            if acikIslem != nil { return SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true) }
+            if teklif != nil { return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), renk: .rdlAmber, nokta: true) }
+            return nil
+        }
+    }
+
+    @ViewBuilder
+    private var seritGovdesi: some View {
+        if let t = teklif {
+            teklifSeridi(t)
+        } else if let tur = acikIslem {
+            acikIslemSeridi(tur)
+        } else if let h = okumaHatasi {
+            SKYuzeyDurumu(metin: h.metin)
+        } else if sinyaller == nil {
+            SKYuzeyDurumu(metin: SKM3KokDurumu.soruluyor.metin)
+        } else if baglam.sefer.durum == .acik {
+            bekliyorSeridi
+        }
+    }
+
+    /// Açık teklif: yön · sembol · kişisel bitişe kalan · canlı fiyat.
+    private func teklifSeridi(_ t: SKTrainAcikSinyalDTO) -> some View {
+        let bitis = okunduAn.addingTimeInterval(TimeInterval(t.kalanMs) / 1000)
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(8)) {
+                yonRozeti(t.sinyal.yon)
+                Text(verbatim: t.sinyal.sembol)
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Spacer(minLength: normalizeWidth(8))
+                Text(AppLocale.t("sk.terminal.kulvar.kesim", value: "cutoff in"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+                TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
+                        .rdlYazi(.buyukDeger)
+                        .monospacedDigit()
+                        .foregroundStyle(bitis.timeIntervalSince(an.date) > 60 ? Color.rdlMetin : Color.rdlAmber)
+                        .skTekSatir()
+                }
+            }
+            if let c = t.canli {
+                SKKotasyonSatiri(etiket: t.sinyal.sembol, deger: SKSanalDolar.fiyat(c.fiyat))
+            } else {
+                SKYuzeyDurumu(metin: SKTrainHatasi.fiyatYok.metin, renk: .rdlZarar)
+            }
+        }
+    }
+
+    /// Açık işlem: giriş dolumu (fiyat · adet · ücret) sunucunun defterinden.
+    private func acikIslemSeridi(_ tur: SKTrainTurDTO) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(8)) {
+                if let y = yon(tur) { yonRozeti(y) }
+                Text(verbatim: tur.sembol)
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Spacer(minLength: 0)
+            }
+            if let giris = tur.dolumlar.first {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
+                                 deger: Double(giris.fiyat).map(SKSanalDolar.fiyat) ?? giris.fiyat)
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"), deger: giris.adet)
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
+            }
+        }
+    }
+
+    /// Teklif yok, işlem yok: sıradaki kapanışa kalan (sunucunun mum takvimi).
+    private var bekliyorSeridi: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"))
+            Spacer(minLength: 0)
+            if let siradaki = SKM3Istemci.an(baglam.sefer.siradakiTur) {
+                TimelineView(CountdownSchedule(deadline: siradaki)) { an in
+                    Text(verbatim: SKM3Bicim.kalan(siradaki, simdi: an.date))
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+            }
+        }
+    }
+
+    // MARK: - Kaçırma defteri
+
+    private var kacirmaDefteri: some View {
+        LazyVStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            ForEach(kacanlar) { tur in
+                HStack(spacing: normalizeWidth(8)) {
+                    if tur.durum == .kacirildiHata {
+                        SKRozet(metin: AppLocale.t("sk.train.durum.kacirildiHata", value: "MISSED · ONLINE"), renk: .rdlZarar)
+                    } else {
+                        SKRozet(metin: AppLocale.t("sk.train.durum.kacirildiGecerli", value: "MISSED · AWAY"))
+                    }
+                    if let y = yon(tur) {
+                        Text(yonMetni(y))
+                            .rdlYazi(.satirMetni)
+                            .foregroundStyle(Color.rdlSoluk)
+                            .skTekSatir()
+                    }
+                    Spacer(minLength: 0)
+                    if let an = SKM3Istemci.an(tur.kapandi ?? tur.olusturuldu) {
+                        Text(verbatim: SKPiyasaBicim.once(Date().timeIntervalSince(an)))
+                            .rdlYazi(.satirMetni)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.rdlSoluk)
+                            .skTekSatir()
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Karar kartı
+
+    private func kararKarti(_ t: SKTrainAcikSinyalDTO) -> some View {
+        let secili = seciliOnizleme(t)
+        return SKYuzeyKarti {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                HStack(spacing: normalizeWidth(6)) {
+                    SKYuzeyEtiketi(metin: "ACCOUNT %", dilAnahtari: "sk.terminal.kulvar.hesap", bilgi: "train.ders.p02")
+                    Spacer(minLength: 0)
+                    if let s = secili {
+                        Text(verbatim: Self.dolar(s.riskP1x))
+                            .rdlYazi(.satir)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.rdlMetin)
+                            .skTekSatir()
+                    }
+                }
+                riskCipleri(t, secili: secili)
+                if let s = secili {
+                    onizlemeSatirlari(s)
+                } else {
+                    SKYuzeyDurumu(metin: SKTrainHatasi.fiyatYok.metin, renk: .rdlZarar)
+                }
+                kesmeSatiri(t)
+                girisTusu(t, secili: secili)
+                if let h = kararHatasi {
+                    SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
+                }
+            }
+        }
+    }
+
+    /// Çipler = sunucunun önizlediği riskler (canlı fiyat yoksa önizleme yok → kapalı çipler).
+    private func riskCipleri(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) -> some View {
+        let riskler = t.onizleme?.map(\.riskYuzde) ?? t.risk.cipler
+        return HStack(spacing: normalizeWidth(6)) {
+            ForEach(riskler, id: \.self) { r in
+                SKAksiyonTusu(etiket: Self.yuzde(r), bicim: .tus(golge: 3), boy: .esnek(asgariYukseklik: 36),
+                              acik: t.onizleme != nil && !mesgul, secili: secili?.riskYuzde == r) {
+                    secilenRisk = r
+                    kararHatasi = nil
+                }
+            }
+        }
+    }
+
+    /// Seçili çipin sunucu sayıları: stop · hedef (fiyat + net) · stop ücreti · boyut.
+    private func onizlemeSatirlari(_ s: SKTrainP02OnizlemeDTO) -> some View {
+        let dil = AppLocale.paraDili
+        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
+                             deger: SKSanalDolar.fiyat(s.sl) + " · " + Self.pnl(s.stopNetP1x, dil),
+                             degerRengi: Self.pnlRengi(s.stopNetP1x))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
+                             deger: SKSanalDolar.fiyat(s.tp) + " · " + Self.pnl(s.hedefNetP1x, dil),
+                             degerRengi: Self.pnlRengi(s.hedefNetP1x))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(s.stopUcretP1x)), deger: "")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size"),
+                             deger: String(format: "%.5f", s.adet) + " · " + Self.kat(s.kaldiracKati, dil))
+        }
+    }
+
+    /// Kişisel kesme: ≥ MIN_N ölçümden sonra seçenekler (bir SONRAKİ sinyalden
+    /// geçerli); öncesi yalnız ölçüm sayacı. Açıklama ⓘ'de.
+    private func kesmeSatiri(_ t: SKTrainAcikSinyalDTO) -> some View {
+        let dil = AppLocale.paraDili
+        let secili = secilenKesme ?? t.kesme
+        return HStack(spacing: normalizeWidth(6)) {
+            SKYuzeyEtiketi(metin: "cutoff in", dilAnahtari: "sk.terminal.kulvar.kesim", bilgi: "train.ders.p02")
+            Spacer(minLength: 0)
+            if t.kesmeSecenekleri.isEmpty {
+                SKRozet(metin: "\(t.olcum.n) / \(t.olcum.gereken)")
+            } else {
+                ForEach(t.kesmeSecenekleri, id: \.kesme) { k in
+                    kesmeCipi(k.kesme, metin: "×" + Self.ondalik(k.carpan, dil) + " · " + SKGecenSure.kisa(TimeInterval(k.dakika * 60), dil: dil),
+                              secili: secili == k.kesme)
+                }
+                if let sn = Self.aralikSaniye(t.sinyal.aralik) {
+                    kesmeCipi("close", metin: SKGecenSure.kisa(sn, dil: dil), secili: secili == "close")
+                }
+            }
+        }
+    }
+
+    private func kesmeCipi(_ kesme: String, metin: String, secili: Bool) -> some View {
+        Button {
+            guard !mesgul else { return }
+            SFXManager.shared.haptic(.selectionChange)
+            secilenKesme = kesme
+            kararHatasi = nil
+        } label: {
+            SKRozet(metin: metin, renk: secili ? .rdlVurgu : .rdlSoluk, bicim: secili ? .dolgu : .cerceve)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func girisTusu(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) -> some View {
+        let long = t.sinyal.yon == .long
+        return SKAksiyonTusu(etiket: long ? AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG")
+                                          : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
+                             ikon: .yanda(long ? "arrow.up" : "arrow.down"), renk: long ? .rdlVeri : .rdlZarar,
+                             bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
+                             acik: secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik) {
+            Task { await gir(t, secili: secili) }
+        }
+    }
+
+    // MARK: - Eylem
+
+    private func gir(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) async {
+        guard let secili, !mesgul else { return }
+        SFXManager.shared.playEnhanced(ActionSound.action, haptic: .medium)
+        mesgul = true
+        var karar: [String: SKHamJSON] = ["riskYuzde": .sayi(secili.riskYuzde)]
+        if let k = secilenKesme, k != t.kesme { karar["kesme"] = .metin(k) }
+        let hata = await baglam.kararVer(t.tur.id, karar)
+        mesgul = false
+        kararHatasi = hata
+        switch hata {
+        case nil:
+            SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .successPop)
+            secilenKesme = nil
+        case .gecersizKarar?:
+            SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+        default:
+            break
+        }
+        await yukle()
+    }
+
+    /// Ekrandayken ve uygulama öndeyken: teklif varsa önizleme taze kalsın diye
+    /// 15 sn'de (ya da pencere dolunca) bir; yoksa sıradaki kapanışta yeniden sorar.
+    /// Hata sürdükçe aralık `IstekGeriCekilme` ile seyrelir (tavan 30 sn; ağ
+    /// kalkanı); hesap yok / modül kapalı → döngü biter (beklemek düzeltmez).
+    private func dongu() async {
+        var deneme = 0
+        while !Task.isCancelled, sahne == .active {
+            switch await yukle() {
+            case .dolu: deneme = 0
+            case .kalici: return
+            case .bos, .hata, .sinirli: deneme += 1
+            }
+            let bekle = deneme == 0 ? bekleme() : max(bekleme(), IstekGeriCekilme.gecikme(
+                deneme: deneme, sinirli: false, rastgele: Double.random(in: 0...1)))
+            try? await Task.sleep(for: .seconds(bekle))
+        }
+    }
+
+    private func bekleme() -> TimeInterval {
+        if let t = teklif {
+            return min(15, max(1, TimeInterval(t.kalanMs) / 1000 + 1))
+        }
+        if let siradaki = SKM3Istemci.an(baglam.sefer.siradakiTur) {
+            return min(60, max(5, siradaki.timeIntervalSinceNow + 5))
+        }
+        return 60
+    }
+
+    /// Boş liste de cevaptır (`.dolu`: teklif yok = gerçek hâl, hata değil).
+    @discardableResult
+    private func yukle() async -> IstekGeriCekilme.Sonuc {
+        guard SKTrainServisi.istenebilir else {
+            okumaHatasi = .ulasilamadi
+            return .kalici
+        }
+        do {
+            let l = try await SKTrainServisi.ortak.sinyaller()
+            sinyaller = l
+            okunduAn = Date()
+            okumaHatasi = nil
+            return .dolu
+        } catch {
+            let h = SKTrainHatasi.sinifla(error)
+            okumaHatasi = h
+            switch h {
+            case .modulKapali, .hesapGerekli: return .kalici
+            default: return .hata
+            }
+        }
+    }
+
+    // MARK: - Parçalar
+
+    private func yonRozeti(_ y: SKTrainSinyalYonu) -> some View {
+        SKRozet(metin: yonMetni(y), renk: y == .long ? .rdlVeri : .rdlZarar, bicim: .dolgu)
+    }
+
+    private func yonMetni(_ y: SKTrainSinyalYonu) -> String {
+        y == .long ? AppLocale.t("sk.terminal.long", value: "LONG") : AppLocale.t("sk.terminal.short", value: "SHORT")
+    }
+
+    /// Turun yönü — teklif (`karar`, sunucunun kurduğu) `yon` alanından.
+    private func yon(_ tur: SKTrainTurDTO) -> SKTrainSinyalYonu? {
+        if case .metin(let s) = tur.karar["yon"] ?? .yok { return SKTrainSinyalYonu(rawValue: s) }
+        return nil
+    }
+
+    // MARK: - Biçim (birim çevirisi; hesap yok)
+
+    /// Defter sayısı cent'tir; `SKSanalDolar` $ alır (o dosyanın kuralı: "÷100 çağıranda").
+    private static func dolar(_ sent: Int) -> String {
+        SKSanalDolar.metin(Double(sent) / 100, dil: AppLocale.paraDili)
+    }
+
+    private static func pnl(_ sent: Int, _ dil: SKParaDili) -> String {
+        SKSanalDolar.pnl(Double(sent) / 100, dil: dil)
+    }
+
+    private static func pnlRengi(_ sent: Int) -> Color {
+        skParaYonRengi(Double(sent) / 100)
+    }
+
+    /// 2 → "2" · 0,5 → "0.5" / TR "0,5".
+    private static func ondalik(_ n: Double, _ dil: SKParaDili) -> String {
+        let s = n == n.rounded() ? String(format: "%.0f", n) : String(format: "%.1f", n)
+        return dil == .tr ? s.replacingOccurrences(of: ".", with: ",") : s
+    }
+
+    /// Risk yüzdesi — EN "2%" · TR "%2" (KARAR 52: TR'de işaret önde).
+    private static func yuzde(_ r: Double) -> String {
+        let dil = AppLocale.paraDili
+        return dil == .tr ? "%" + ondalik(r, dil) : ondalik(r, dil) + "%"
+    }
+
+    /// Kaldıraç katı — EN "1.2x" · TR "1,2x" (KARAR 62).
+    private static func kat(_ k: Double, _ dil: SKParaDili) -> String {
+        let s = String(format: "%.1f", k)
+        return (dil == .tr ? s.replacingOccurrences(of: ".", with: ",") : s) + "x"
+    }
+
+    /// "15m" → 900 sn · "1h" → 3600 sn (kesme 'close' = sinyal mumunun aralığı).
+    private static func aralikSaniye(_ a: String) -> TimeInterval? {
+        guard let birim = a.last, let n = Double(a.dropLast()) else { return nil }
+        switch birim {
+        case "m": return n * 60
+        case "h": return n * 3600
+        default: return nil
+        }
     }
 }
