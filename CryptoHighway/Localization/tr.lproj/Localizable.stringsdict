@@ -129,5 +129,61 @@
 			<string>GÜN</string>
 		</dict>
 	</dict>
+	<key>orderhub.witnessed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@people@</string>
+		<key>people</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Halkından %d kişi işaretini gördü</string>
+		</dict>
+	</dict>
+	<key>orderhub.salutes.left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@salutes@</string>
+		<key>salutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d SELAM KALDI</string>
+		</dict>
+	</dict>
+	<key>orderhub.home.crests</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@crests@</string>
+		<key>crests</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Sen yokken Order'ın %d Crest kazandı.</string>
+		</dict>
+	</dict>
+	<key>orderhub.crestHall.won</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@wins@</string>
+		<key>wins</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d Convergence kazanıldı — artık senin</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

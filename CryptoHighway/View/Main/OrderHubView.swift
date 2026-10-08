@@ -43,10 +43,12 @@ struct OrderHubView: View {
     /// "the Stormborn" gibi halk adı (title'dan).
     private func people(_ order: String) -> String {
         switch set(order) {
-        case .bushido: return "the Still Hand"
-        case .tempest: return "the Stormborn"
-        case .tetsu: return "the Unbroken"
-        case .none: return "the Nameless"
+        // Ad kanonik (Still Hand · Stormborn · Unbroken iki dilde aynı); EN
+        // cümle içi "the" TR'ye taşınmaz → tablodan gelir.
+        case .bushido: return AppLocale.t("purchase.orders.people.bushido")
+        case .tempest: return AppLocale.t("purchase.orders.people.tempest")
+        case .tetsu: return AppLocale.t("purchase.orders.people.tetsu")
+        case .none: return AppLocale.t("orderhub.people.none")
         }
     }
 
@@ -210,7 +212,7 @@ struct OrderHubView: View {
                 Spacer()
                 // ZERO LAW (Doktrin 2. Kural) — henüz puan üretmemiş Order
                 // "0 / member" basmaz; disiplin sayacı kelimeyle konuşur.
-                Text("\(o.perCapita > 0 ? formatToShortNumber(o.perCapita, dil: AppLocale.paraDili) : ZeroLaw.notYet) / member")
+                Text(AppLocale.t("orderhub.perMember", o.perCapita > 0 ? formatToShortNumber(o.perCapita, dil: AppLocale.paraDili) : ZeroLaw.notYet))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
@@ -254,12 +256,13 @@ struct OrderHubView: View {
             guard orders.count > 1 else { return nil }
             let margin = mine.perCapita - orders[1].perCapita
             guard margin > 0 else { return nil }
-            return ("Leading by \(formatToShortNumber(margin, dil: AppLocale.paraDili)) / member. Hold the line.", true)
+            return (AppLocale.t("orderhub.obligation.leading", formatToShortNumber(margin, dil: AppLocale.paraDili)), true)
         } else {
             let ahead = orders[idx - 1]
             let margin = ahead.perCapita - mine.perCapita
             guard margin > 0 else { return nil }
-            return ("\(peopleTitle(myOrder)) sit #\(idx + 1) \u{00B7} \(formatToShortNumber(margin, dil: AppLocale.paraDili)) / member behind \(people(ahead.order)). Close it.", false)
+            return (AppLocale.t("orderhub.obligation.behind", peopleTitle(myOrder), idx + 1,
+                                formatToShortNumber(margin, dil: AppLocale.paraDili), people(ahead.order)), false)
         }
     }
 
@@ -310,7 +313,7 @@ struct OrderHubView: View {
         guard let weekKey, let close = convergenceCloseDate(weekKey: weekKey) else { return nil }
         let secs = Int(close.timeIntervalSinceNow)
         guard secs > 0 else { return nil }
-        return "CLOSES IN \(TimeWindow.ledger(secs))"
+        return AppLocale.t("orders.hub.closesIn", TimeWindow.ledger(secs))
     }
 
     /// "YYYY-MM-DD" (Pazartesi-UTC) → bir sonraki Pazartesi 00:00 UTC (kapanış anı).
@@ -337,7 +340,9 @@ struct OrderHubView: View {
         guard let secs = TimeWindow.secondsRemaining(iso: settlementAt),
               secs > 0, secs <= TimeWindow.liveThreshold else { return nil }
         let hours = Double(secs) / 3600
-        return hours < 1 ? "UNDER 1H" : "\(Int(hours.rounded()))H"
+        // KARAR 58 (d): EN `4H` · TR `4 SA`
+        return hours < 1 ? AppLocale.t("orderhub.window.underHour")
+                         : SureBirimi.saat(Int(hours.rounded())).buyukHarf(.dil)
     }
 
     /// Real per-capita race summary for the forward-urgency card. Returns a
@@ -521,14 +526,14 @@ struct OrderHubView: View {
                             icon: "arrow.up.forward",
                             // Denetim fix — "one more chain takes their seat" koşulsuz
                             // VAADDİ (gap>chain-değeriyse yanlış); server-truth-only copy.
-                            text: "\(above.name) is \(formatToShortNumber(aheadGap, dil: AppLocale.paraDili)) ahead \u{2014} close the gap.",
+                            text: AppLocale.t("orderhub.rival.ahead", above.name, formatToShortNumber(aheadGap, dil: AppLocale.paraDili)),
                             accent: accent
                         )
                     }
                     if let below, behindGap > 0 {
                         vanguardRivalRow(
                             icon: "shield.fill",
-                            text: "\(below.name) is \(formatToShortNumber(behindGap, dil: AppLocale.paraDili)) behind you \u{2014} hold your rank.",
+                            text: AppLocale.t("orderhub.rival.behind", below.name, formatToShortNumber(behindGap, dil: AppLocale.paraDili)),
                             accent: accent
                         )
                     }
@@ -585,9 +590,7 @@ struct OrderHubView: View {
                     Image(systemName: "eye.fill")
                         .font(.system(size: normalize(9), weight: .bold))
                         .foregroundStyle(accent.opacity(0.9))
-                    Text(salutes.witnessed == 1
-                         ? "1 of your people saw your mark"
-                         : "\(salutes.witnessed) of your people saw your marks")
+                    Text(AppLocale.plural("orderhub.witnessed", salutes.witnessed))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
@@ -647,8 +650,8 @@ struct OrderHubView: View {
                 Image(systemName: "hand.raised.fill")
                     .font(.system(size: normalize(8), weight: .bold))
                 Text(salutes.remaining > 0
-                     ? "\(salutes.remaining) SALUTE\(salutes.remaining == 1 ? "" : "S") LEFT"
-                     : "EARNED IN LFA")
+                     ? AppLocale.plural("orderhub.salutes.left", salutes.remaining)
+                     : AppLocale.t("orderhub.salutes.earn"))
                     .rdlYazi(.satir)
             }
             .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.rdlSolukIkincil)
@@ -941,11 +944,11 @@ private struct OrderHomecomingBanner: View {
         // Denetim fix — weekKey "" sentineli (server nil) yanlış "new Convergence"
         // tetiklemesin: iki taraf da DOLU ve farklıysa gerçek hafta değişimi.
         if let prevWeek, !prevWeek.isEmpty, !weekKey.isEmpty, prevWeek != weekKey {
-            out.append("A new Convergence began while you were away.")
+            out.append(AppLocale.t("orderhub.home.newWeek"))
         }
         let dp = collectivePoints - d.integer(forKey: kPoints)
         if dp > 0 {
-            out.append("The collective pressed on \u{2014} +\(formatToShortNumber(dp, dil: AppLocale.paraDili)) discipline earned without you.")
+            out.append(AppLocale.t("orderhub.home.points", formatToShortNumber(dp, dil: AppLocale.paraDili)))
         }
         let dm = members - d.integer(forKey: kMembers)
         if dm > 0 {
@@ -953,10 +956,10 @@ private struct OrderHomecomingBanner: View {
         }
         let dc = crests - d.integer(forKey: kCrests)
         if dc > 0 {
-            out.append("Your Order won \(dc) Crest\(dc == 1 ? "" : "s") in your absence.")
+            out.append(AppLocale.plural("orderhub.home.crests", dc))
         }
         if let myRank, let prevRank = d.object(forKey: kRank) as? Int, myRank > prevRank {
-            out.append("Others pressed on \u{2014} you slipped to #\(myRank). Reclaim your standing.")
+            out.append(AppLocale.t("orderhub.home.slipped", myRank))
         }
 
         guard !out.isEmpty else { return ([], 0) } // gerçek değişim yoksa uydurma yok → gizli
@@ -1041,8 +1044,8 @@ private struct CrestHall: View {
                     .foregroundStyle(accent.opacity(0.9))
                     .rdlYazi(.bolum)
                 Text(crests > 0
-                     ? "\(crests) Convergence\(crests == 1 ? "" : "s") won \u{2014} yours to keep"
-                     : "The permanent record of your Order's victories")
+                     ? AppLocale.plural("orderhub.crestHall.won", crests)
+                     : AppLocale.t("orderhub.crestHall.record"))
                     .font(.inter(normalize(9), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(1)
@@ -1157,12 +1160,15 @@ private struct OrderConvergenceUrgencyCard: View {
     @State private var reveal = false
 
     private var headline: String {
-        behind ? "\(myPeople.buyukHarf(.kod)) NEAR THE CREST" : "HOLD THE CREST"
+        behind ? AppLocale.t("orderhub.urgency.behind", myPeople.buyukHarf(.kod))
+               : AppLocale.t("orderhub.urgency.ahead")
     }
+    /// KARAR 52 (i): yüzde oyuncunun dilinde — EN `12%` · TR `%12`.
+    private var gap: String { SKSayi.bps(Double(gapPct * 100), dil: AppLocale.paraDili, hane: 0...0) }
     private var detail: String {
         behind
-            ? String(format: AppLocale.t("orderhub.gap.behind"), "%\(gapPct)")
-            : String(format: AppLocale.t("orderhub.gap.ahead"), rivalPeople, "%\(gapPct)")
+            ? String(format: AppLocale.t("orderhub.gap.behind"), gap)
+            : String(format: AppLocale.t("orderhub.gap.ahead"), rivalPeople, gap)
     }
 
     var body: some View {
@@ -1273,7 +1279,7 @@ private struct OrderHeroBanner: View {
                     // WEEK' tek-kullanıcılı dünyayı ifşa ediyordu. members<3 iken
                     // sayaç yerine onurlu tekil copy; sayı asla uydurulmaz.
                     if let members, members >= 3 {
-                        Text("\(formatToShortNumber(members, dil: AppLocale.paraDili)) STAND THIS WEEK")
+                        Text(AppLocale.t("orderhub.standThisWeek", formatToShortNumber(members, dil: AppLocale.paraDili)))
                             .foregroundStyle(accent.opacity(0.9))
                             .rdlYazi(.satir)
                             .padding(.top, normalizeHeight(0))
@@ -1585,8 +1591,8 @@ final class SaluteStore: ObservableObject {
     /// çıkar: tanıklık LFA'da kazanılır, satın alınmaz.
     private func quotaLine(lfaRunsToday: Int) -> String {
         lfaRunsToday == 0
-            ? "Witness is earned in LFA — run a session to salute your people."
-            : "Today's witness is spent. Another LFA run, another salute."
+            ? AppLocale.t("orderhub.witness.earn")
+            : AppLocale.t("orderhub.witness.spent")
     }
 
     func salute(_ id: String) {

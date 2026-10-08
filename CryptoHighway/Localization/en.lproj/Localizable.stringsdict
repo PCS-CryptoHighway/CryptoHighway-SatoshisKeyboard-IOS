@@ -150,5 +150,69 @@
 			<string>DAYS</string>
 		</dict>
 	</dict>
+	<key>orderhub.witnessed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@people@</string>
+		<key>people</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d of your people saw your mark</string>
+			<key>other</key>
+			<string>%d of your people saw your marks</string>
+		</dict>
+	</dict>
+	<key>orderhub.salutes.left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@salutes@</string>
+		<key>salutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d SALUTE LEFT</string>
+			<key>other</key>
+			<string>%d SALUTES LEFT</string>
+		</dict>
+	</dict>
+	<key>orderhub.home.crests</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@crests@</string>
+		<key>crests</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Your Order won %d Crest in your absence.</string>
+			<key>other</key>
+			<string>Your Order won %d Crests in your absence.</string>
+		</dict>
+	</dict>
+	<key>orderhub.crestHall.won</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@wins@</string>
+		<key>wins</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Convergence won — yours to keep</string>
+			<key>other</key>
+			<string>%d Convergences won — yours to keep</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

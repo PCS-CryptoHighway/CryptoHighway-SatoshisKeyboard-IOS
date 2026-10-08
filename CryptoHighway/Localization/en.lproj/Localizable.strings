@@ -5151,3 +5151,22 @@
 "dailyReturn.chip.day" = "DAY %d";
 "signal.apply.confirm" = "Confirm & Execute";
 "signal.apply.mustTotal" = "Total must be %@";
+
+/* OrderHub — dilsiz İngilizce metinler tabloya (iOS sk-k6-tr-2, KARAR 52 i · 58 d) */
+"orderhub.people.none" = "the Nameless";
+"orderhub.perMember" = "%@ / member";
+"orderhub.obligation.leading" = "Leading by %@ / member. Hold the line.";
+"orderhub.obligation.behind" = "%1$@ sit #%2$d · %3$@ / member behind %4$@. Close it.";
+"orderhub.window.underHour" = "UNDER 1H";
+"orderhub.rival.ahead" = "%1$@ is %2$@ ahead — close the gap.";
+"orderhub.rival.behind" = "%1$@ is %2$@ behind you — hold your rank.";
+"orderhub.salutes.earn" = "EARNED IN LFA";
+"orderhub.home.newWeek" = "A new Convergence began while you were away.";
+"orderhub.home.points" = "The collective pressed on — +%@ discipline earned without you.";
+"orderhub.home.slipped" = "Others pressed on — you slipped to #%d. Reclaim your standing.";
+"orderhub.crestHall.record" = "The permanent record of your Order's victories";
+"orderhub.urgency.behind" = "%@ NEAR THE CREST";
+"orderhub.urgency.ahead" = "HOLD THE CREST";
+"orderhub.standThisWeek" = "%@ STAND THIS WEEK";
+"orderhub.witness.earn" = "Witness is earned in LFA — run a session to salute your people.";
+"orderhub.witness.spent" = "Today's witness is spent. Another LFA run, another salute.";

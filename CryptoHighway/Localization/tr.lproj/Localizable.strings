@@ -4976,3 +4976,22 @@
 "dailyReturn.chip.day" = "GÜN %d";
 "signal.apply.confirm" = "Onayla ve Uygula";
 "signal.apply.mustTotal" = "Toplam %@ olmalı";
+
+/* OrderHub — dilsiz İngilizce metinler tabloya (iOS sk-k6-tr-2, KARAR 52 i · 58 d) */
+"orderhub.people.none" = "Adsızlar";
+"orderhub.perMember" = "%@ / üye";
+"orderhub.obligation.leading" = "Üye başı %@ öndesin. Hattı tut.";
+"orderhub.obligation.behind" = "%1$@ #%2$d sırada · %4$@ ile arası üye başı %3$@. Kapat.";
+"orderhub.window.underHour" = "1 SA'TEN AZ";
+"orderhub.rival.ahead" = "%1$@ %2$@ önde — farkı kapat.";
+"orderhub.rival.behind" = "%1$@ senden %2$@ geride — sıranı koru.";
+"orderhub.salutes.earn" = "LFA'DA KAZANILIR";
+"orderhub.home.newWeek" = "Sen yokken yeni bir Convergence başladı.";
+"orderhub.home.points" = "Topluluk durmadı — sensiz +%@ disiplin kazanıldı.";
+"orderhub.home.slipped" = "Ötekiler durmadı — #%d sıraya düştün. Yerini geri al.";
+"orderhub.crestHall.record" = "Order'ının zaferlerinin kalıcı kaydı";
+"orderhub.urgency.behind" = "%@ CREST'E YAKIN";
+"orderhub.urgency.ahead" = "CREST'İ TUT";
+"orderhub.standThisWeek" = "BU HAFTA %@ KİŞİ AYAKTA";
+"orderhub.witness.earn" = "Tanıklık LFA'da kazanılır — halkını selamlamak için bir koşu yap.";
+"orderhub.witness.spent" = "Bugünkü tanıklık bitti. Bir LFA koşusu daha, bir selam daha.";

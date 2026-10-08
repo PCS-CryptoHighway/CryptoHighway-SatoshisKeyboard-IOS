@@ -1,4 +1,4 @@
-5
+3
 # ulasilabilir: 0
 # hedef: 5 · tarih: 2026-10-31
 # strings_doctor C11 tabanı — enterpolasyonlu ham nesir.
@@ -49,3 +49,4 @@
 # 2026-08-22 · MANDAL: taban 7 → 6 — strings_doctor otomatik kilitledi (kazanç geri alınamaz).
 # 2026-09-09 · MANDAL: taban 6 → 5 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-09 · MANDAL: ulasilabilir 1 → 0 kilitlendi [agac: kirli].
+# 2026-10-08 · MANDAL: taban 5 → 3 — strings_doctor otomatik kilitledi [agac: temiz].
