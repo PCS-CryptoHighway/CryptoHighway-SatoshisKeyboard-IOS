@@ -18,7 +18,9 @@ aynı pozisyon için iki likidasyon fiyatı gördü (rol kuralı).
                     `liqPrice`ını okur.
   L3 · FORM=KART  — form likidasyonu `f(k?.liqPrice)` ve kart likidasyonu
                     `p(pozisyon.liqPrice)`; ikisinin kapanışı da
-                    `v.map(SKSanalDolar.fiyat)`.
+                    `v.map(SKSanalDolar.fiyat)` ya da dilli
+                    `v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) }`
+                    (K6 · I-K6-1; çağrı yeri I-K6-2'de dile geçer).
 VAKUM: dosyalar yoksa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/numbers/sk_likidasyon_kaynak_mutasyon.py`.
 """
@@ -33,7 +35,11 @@ UYG = KOK / "CryptoHighway"
 CEKIRDEK = UYG / "SK/Cekirdek"
 FORM = UYG / "SK/Terminal/SKEmirPaneli.swift"
 KART = UYG / "SK/Terminal/SKPozisyonPaneli.swift"
-KAPANIS = re.compile(r"let\s+(\w)\s*=\s*\{\s*\(v:\s*Double\?\)\s*->\s*String\s+in\s+v\.map\(SKSanalDolar\.fiyat\)\s*\?\?\s*\"—\"\s*\}")
+# K6 · I-K6-1: kapanış dilsiz `v.map(SKSanalDolar.fiyat)` ya da dilli
+# `v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) }` (çağrı yeri I-K6-2).
+KAPANIS = re.compile(r"let\s+(\w)\s*=\s*\{\s*\(v:\s*Double\?\)\s*->\s*String\s+in\s+v\.map"
+                     r"(?:\(SKSanalDolar\.fiyat\)|\s*\{\s*SKSanalDolar\.fiyat\(\$0,\s*dil:\s*AppLocale\.paraDili\)\s*\})"
+                     r"\s*\?\?\s*\"—\"\s*\}")
 
 
 def yorumsuz(t: str) -> str:
@@ -63,9 +69,9 @@ def main() -> int:
     fm = re.search(r'"sk\.terminal\.k\.liq"[^\n]*deger:\s*(\w)\(k\?\.liqPrice\)', form)
     km = re.search(r'"sk\.terminal\.poz\.liq"[^)]*\)\s*,\s*(?:\n\s*)*deger:\s*(\w)\(pozisyon\.liqPrice\)', kart)
     if not fm or fm.group(1) not in fk:
-        kirmizi.append("L3 FORM=KART: form likidasyonu `f(k?.liqPrice)` + `v.map(SKSanalDolar.fiyat)` kapanışıyla basılmıyor")
+        kirmizi.append("L3 FORM=KART: form likidasyonu `f(k?.liqPrice)` + `SKSanalDolar.fiyat` kapanışıyla (dilsiz ya da dilli) basılmıyor")
     if not km or km.group(1) not in kk:
-        kirmizi.append("L3 FORM=KART: kart likidasyonu `p(pozisyon.liqPrice)` + `v.map(SKSanalDolar.fiyat)` kapanışıyla basılmıyor")
+        kirmizi.append("L3 FORM=KART: kart likidasyonu `p(pozisyon.liqPrice)` + `SKSanalDolar.fiyat` kapanışıyla (dilsiz ya da dilli) basılmıyor")
 
     if taranan < 100:
         print(f"🔴 VAKUM: {taranan} Swift dosyası — ağaç okunamadı")

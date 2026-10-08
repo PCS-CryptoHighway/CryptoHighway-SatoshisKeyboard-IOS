@@ -31,10 +31,20 @@ enum SKLsaMetin {
         return f
     }()
 
-    /// Puan: `12,345` (prototip `fmtInt`).
+    /// Puan / tam sayı: EN `12,345` · TR `12.345` (KARAR 52 i). Tek biçimleyici `SKSayi`.
+    static func tam(_ n: Int, dil: SKParaDili) -> String { SKSayi.sayi(Double(n), hane: 0, dil: dil) }
+
+    /// Gold (KARAR 52 i: 0–2 hane, gruplu): EN `12,500` · `12.5` · TR `12.500` · `12,5`.
+    static func gold(_ g: Double, dil: SKParaDili) -> String { SKSayi.sayi(g, hane: 0...2, dil: dil) }
+
+    /// Dilsiz eski puan `12,345` (prototip `fmtInt`) — geçiş sarmalayıcısı.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     static func tam(_ n: Int) -> String { tamBicim.string(from: NSNumber(value: n)) ?? "\(n)" }
 
-    /// Gold: tamsa `12`, değilse `12.5` (sunucu gold'u kuruşlu olabilir).
+    /// Dilsiz eski gold: tamsa `12`, değilse `12.50` — geçiş sarmalayıcısı.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     static func gold(_ g: Double) -> String {
         g == g.rounded() ? String(Int(g)) : String(format: "%.2f", g)
     }

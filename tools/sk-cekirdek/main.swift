@@ -173,7 +173,7 @@ cikti["kurallar"] = [
             let lev = SKKlavyeMerdiveni.kaldirac(k, p)
             return ["tier": k.rawValue, "plus": p, "leverage": lev,
                     "name": SKKlavyeMerdiveni.klavyeAdi(k, p),
-                    "fmt": SKKlavyeMerdiveni.kaldiracYazisi(lev)] as [String: Any]
+                    "fmt": SKKlavyeMerdiveni.kaldiracYazisi(lev, dil: .en)] as [String: Any]
         },
         "bataryalar": bataryaVektorleri.map { (m, l) in
             let b = SKKlavyeMerdiveni.bataryaBedeli(m, kaldirac: l)

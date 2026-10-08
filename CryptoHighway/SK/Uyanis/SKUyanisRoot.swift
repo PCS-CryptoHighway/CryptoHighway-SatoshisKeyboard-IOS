@@ -411,6 +411,17 @@ enum SKUyanisFiyat {
         return f
     }()
 
+    /// Uyanış fiyatı: EN `$84,409.83` · TR `$84.409,83` · `-$5.000` — hane
+    /// `fiyatBasamagi` (sabit 2 kalktı, KARAR 52 i), eksi `$`dan önce. Tek
+    /// biçimleyici `SKSayi.fiyat` (K6 · I-K6-1). Değer yoksa `—`.
+    static func metin(_ fiyat: Double?, dil: SKParaDili) -> String {
+        guard let fiyat else { return "—" }
+        return SKSayi.fiyat(fiyat, dil: dil)
+    }
+
+    /// Dilsiz eski uyanış fiyatı (sabit 2 hane, `$-5.00`) — geçiş sarmalayıcısı.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     static func metin(_ fiyat: Double?) -> String {
         guard let fiyat, let s = bicim.string(from: NSNumber(value: fiyat)) else { return "—" }
         return "$" + s

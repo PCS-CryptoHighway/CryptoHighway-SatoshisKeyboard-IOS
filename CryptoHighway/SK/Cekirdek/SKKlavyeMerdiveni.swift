@@ -124,7 +124,15 @@ public enum SKKlavyeMerdiveni {
         SKBataryaBedeli(gold: kaldirac, h2o: mod == .ranked ? kaldirac : 0)
     }
 
-    /// `12.5x` — tek ondalık, prototiple aynı.
+    /// Kaldıraç (KARAR 62): EN `12.5x` · `1.0x` · TR `12,5x` · `1,0x` — tek
+    /// ondalık, sonda ASCII `x`. Tek biçimleyici `SKSayi.kaldirac` (K6 · I-K6-1).
+    public static func kaldiracYazisi(_ x: Double, dil: SKParaDili) -> String {
+        SKSayi.kaldirac(x, dil: dil)
+    }
+
+    /// Dilsiz eski kaldıraç (`12.5x`, en-US) — geçiş sarmalayıcısı.
+    @available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (çağrı yeri I-K6-2…9)")
+
     public static func kaldiracYazisi(_ x: Double) -> String {
         String(format: "%.1fx", x)
     }

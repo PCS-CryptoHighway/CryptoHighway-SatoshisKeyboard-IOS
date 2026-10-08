@@ -1,0 +1,43 @@
+{
+ "_not": "K6 · I-K6-1 (2026-10-08): bugünkü sayı; YALNIZ AZALIR. Çağrı yeri dilimi I-K6-2…9 sayıyı düşürür, mandalı I-K6-son indirir. Yeni satır eklenmez.",
+ "N3": {
+  "SK/Arena/SKArenaBicim.swift": 2,
+  "SK/Bilesen/SKPiyasaBicim.swift": 3,
+  "SK/BtcFall/SKBtcFallProbu.swift": 1,
+  "SK/BtcFall/SKBtcFallSahnesi.swift": 7,
+  "SK/Cekirdek/SKIslemKaydi.swift": 1,
+  "SK/Cekirdek/SKKlavyeMerdiveni.swift": 1,
+  "SK/Cekirdek/SKSanalDolar.swift": 2,
+  "SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift": 1,
+  "SK/Ekranlar/Manipulation/SKManipBileti.swift": 1,
+  "SK/Kabuk/SKKokKabuk.swift": 1,
+  "SK/KaynakIzi/SKIzKodu.swift": 1,
+  "SK/Klavye/SKSesCalar.swift": 1,
+  "SK/Lfk/SKLaserEkrani.swift": 2,
+  "SK/Lfk/SKLfkBicim.swift": 3,
+  "SK/Lsa/SKLsaEkrani.swift": 1,
+  "SK/Lsa/SKLsaMetin.swift": 2,
+  "SK/MergeFall/SKMergeFallEkrani.swift": 2,
+  "SK/MergeFall/SKMergeFallOyunu.swift": 1,
+  "SK/Ors/SKOrsTarif.swift": 1,
+  "SK/Servis/SKM3Istemci.swift": 1,
+  "SK/Terminal/SKAjanDurumu.swift": 3,
+  "SK/Terminal/SKTerminalBesleme.swift": 1,
+  "SK/Terminal/SKTerminalDurumu.swift": 1,
+  "SK/Uyanis/SKStrikeBicim.swift": 3,
+  "SK/Uyanis/SKUyanisArcadeSahnesi.swift": 1,
+  "SK/Uyanis/SKUyanisRoot.swift": 1,
+  "SK/Uyanis/SKUyanisStrikeSahnesi.swift": 1
+ },
+ "N4": {
+  "SK/Bilesen/SKPiyasaBicim.swift": 1,
+  "SK/Coin/SKCoinMetin.swift": 1,
+  "SK/Coin/SKCoinsGovdesi.swift": 1,
+  "SK/Coin/SKKasaSayfasi.swift": 1,
+  "SK/Uyanis/SKStrikeBicim.swift": 1
+ },
+ "N5": {
+  "Localization/tr.lproj/Localizable.strings": 1,
+  "Localization/tr.lproj/SKUyanis.strings": 1
+ }
+}

@@ -44,6 +44,8 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 KAYNAKLAR = [KOK / "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
+             # K6 · I-K6-1: `fiyat/yuzde(…, dil:)` tek biçimleyici `SKSayi`ye devreder.
+             KOK / "CryptoHighway/SK/Cekirdek/SKSayi.swift",
              KOK / "CryptoHighway/Extensions&Enums/SymbolFormatting.swift",
              # SymbolFormatting `buyukHarf(.kod)` çağırır (sk_cekirdek_guard ile aynı yan dosya).
              KOK / "CryptoHighway/Utils/BuyukHarf.swift"]

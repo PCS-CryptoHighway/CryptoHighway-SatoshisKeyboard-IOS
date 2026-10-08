@@ -29,8 +29,9 @@ MUTASYONLAR = [
      ".foregroundStyle(skYuzdeYonRengi(ben.pnlPct))", ".foregroundStyle(ben.pnlPct >= 0 ? Color.rdlVeri : Color.rdlZarar)"),
     ("M3 yön ham değerden", "R2", DOLAR,
      "guard let sent = mutlakSent(usd), sent != 0 else { return 0 }", "guard usd.isFinite, usd != 0 else { return 0 }"),
-    ("M4 yüzde sıfırda işaretli", "R2", DOLAR,
-     'let isaret = yuzdeYonu(pct) == 0 ? "" : (pct < 0 ? "-" : "+")', 'let isaret = pct == 0 ? "" : (pct < 0 ? "-" : "+")'),
+    # K6 · I-K6-1: yüzde işareti `SKSayi.yuzde`de (dilli imza; harness onu okur).
+    ("M4 yüzde sıfırda işaretli", "R2", SK / "Cekirdek/SKSayi.swift",
+     'let isaret = govdeSifir(govde) ? "" : (p < 0 ? "-" : "+")', 'let isaret = p == 0 ? "" : (p < 0 ? "-" : "+")'),
     ("M5 isaretli cent sıfırında eksi basar", "R2", DOLAR,
      'return (usd < 0 && sent != 0 ? "-" : "+") + "$" + govde(sent, dil)', 'return (usd < 0 ? "-" : "+") + "$" + govde(sent, dil)'),
     ("M6 para renk geçidi ham", "R3", PARCALAR,

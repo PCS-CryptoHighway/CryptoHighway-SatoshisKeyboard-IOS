@@ -54,7 +54,9 @@ UYG = KOK / "CryptoHighway"
 SK = UYG / "SK"
 DOLAR = SK / "Cekirdek/SKSanalDolar.swift"
 PARCALAR = SK / "Bilesen/SKPiyasaParcalari.swift"
-KAYNAKLAR = [DOLAR, UYG / "Extensions&Enums/SymbolFormatting.swift", UYG / "Utils/BuyukHarf.swift"]
+SAYI = SK / "Cekirdek/SKSayi.swift"
+# K6 · I-K6-1: `yuzde(…, dil:)` ve `yuzdeYonu` tek biçimleyici `SKSayi`ye devreder.
+KAYNAKLAR = [DOLAR, SAYI, UYG / "Extensions&Enums/SymbolFormatting.swift", UYG / "Utils/BuyukHarf.swift"]
 HARNESS = KOK / "tools/numbers/pnl-renk/main.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 HAM = re.compile(r"(<=|>=|<|>)\s*0(\.0)?\s*\)?\s*\?\s*(Color)?\.rdl(Zarar|Veri)\b")
@@ -71,6 +73,8 @@ BEKLENEN = {
     "yon(-0.004)": 0, "yon(-0.005)": -1, "yon(0.004)": 0, "yon(0.006)": 1, "yon(-0.0)": 0,
     "isaretli(-0.004,tr)": "+$0,00",
     "yuzde(-0.001)": "0.00%", "yuzde(0)": "0.00%", "yuzde(-0.12)": "-0.12%", "yuzde(0.12)": "+0.12%",
+    "yuzde(-0.001,tr)": "%0,00", "yuzde(-0.12,tr)": "-%0,12", "yuzde(0.12,tr)": "+%0,12",
+    "yuzde(pnlYuzdesi(-0.12,-0.004),tr)": "%0,00",
     "yuzdeYonu(-0.004)": 0, "yuzdeYonu(-0.006)": -1,
     "pnl(-0.004,tr)": "$0,00", "pnl(0.004,en)": "$0.00", "pnl(0.75,en)": "+$0.75", "pnl(-0.75,tr)": "-$0,75",
     "yuzde(pnlYuzdesi(-0.12,-0.004))": "0.00%", "yuzde(pnlYuzdesi(-0.12,-0.01))": "-0.12%",
@@ -183,8 +187,19 @@ def main() -> int:
         kirmizi.append("R3 GEÇİT: `skParaYonRengi` `SKSanalDolar.yon` okumuyor")
     if "SKSanalDolar.yuzdeYonu(" not in govde(parca, "func skYuzdeYonRengi("):
         kirmizi.append("R3 GEÇİT: `skYuzdeYonRengi` `SKSanalDolar.yuzdeYonu` okumuyor")
-    if "yuzdeYonu(" not in govde(dolar, "public static func yuzde("):
-        kirmizi.append("R3 GEÇİT: `SKSanalDolar.yuzde` işaretini `yuzdeYonu`ndan almıyor")
+    # K6 · I-K6-1: dilli `yuzde` `SKSayi.yuzde`ye, `yuzdeYonu` `SKSayi.yuzdeYonu`na devreder
+    # (ikisi aynı kesin yuvarlamadan); dilsiz eski `yuzde` (geçişte) `yuzdeYonu`nu okur.
+    sayi = yorumsuz(SAYI.read_text(encoding="utf-8"))
+    if "SKSayi.yuzde(" not in govde(dolar, "public static func yuzde(_ pct: Double, dil:"):
+        kirmizi.append("R3 GEÇİT: `SKSanalDolar.yuzde(_:dil:)` `SKSayi.yuzde`ye devretmiyor")
+    if "SKSayi.yuzdeYonu(" not in govde(dolar, "public static func yuzdeYonu("):
+        kirmizi.append("R3 GEÇİT: `SKSanalDolar.yuzdeYonu` `SKSayi.yuzdeYonu`na devretmiyor")
+    if "public static func yuzde(_ pct: Double) " in dolar and \
+            "yuzdeYonu(" not in govde(dolar, "public static func yuzde(_ pct: Double) "):
+        kirmizi.append("R3 GEÇİT: dilsiz `SKSanalDolar.yuzde` işaretini `yuzdeYonu`ndan almıyor")
+    if "govdeSifir(" not in govde(sayi, "public static func yuzdeYonu(") or \
+            "govdeSifir(" not in govde(sayi, "public static func yuzde(_ p: Double, dil: SKParaDili, hane: ClosedRange<Int>)"):
+        kirmizi.append("R3 GEÇİT: `SKSayi.yuzde` ile `SKSayi.yuzdeYonu` sıfırı aynı gövde ölçüsüyle (`govdeSifir`) okumuyor")
 
     olcum, neden = olc()
     if olcum is None:
