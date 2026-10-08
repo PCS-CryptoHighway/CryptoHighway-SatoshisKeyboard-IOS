@@ -2,6 +2,14 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-08 · iOS üst çubuk H2O ENTEGRE (dal `sk-ustbar-h2o-entegre` ← `origin/sk-k6-birlesim-5` ade08f55 + `sk-ustbar-h2o` cf1db183, worktree `../IOS-ustbar-h2o-entegre`; sunucu `Server-birlesim-3`; Opus 5.5 · High; orkestra `local_595b1194`) · **`sk`ye BİRLEŞMEDİ** (Reader betiği Blok 20)
+- **Merge** `cbd35003` (`--no-ff`): `merge-tree` ölçümü önce — çakışma yalnız `DURUM.md` (iki bölüm de kaldı) + `tools/nobetler.sh` (iki taban yorumu kaldı; 410 + tr_k6_etiket_guard + ustbar_h2o_guard = **412**). Kod dosyasında çakışma 0.
+- **Kabul:** `SK_SUNUCU_WORKTREE=Server-birlesim-3 bash tools/nobetler.sh` → **✅ 412 NÖBET, KIRMIZI YOK** (keşif 412 = bağımsız 412 = koşan 412; filo 114 sn) · `ustbar_h2o_mutasyon` **10/10** · elle mutasyon `SKUstBar.swift:119` `h2o: nil` → `ustbar_h2o_guard` 🔴 exit 1 (H1 ×2 + H2), geri alınca 🟢 · Debug `xcodebuild` generic sim **BUILD SUCCEEDED**, K6 uyarısı 0 (dd scratchpad, silindi).
+- **Deneyim kabulü (SK-m1c `BCC782B3…` oturumlu, API 3000 dokunulmadı; `-sk_kabuk sk`, `-app_language tr|en`):** kareler `karne/ustbar-h2o-entegre/` (gitignore'lu) `01-ustbar-terminal-{tr,en}.png` + M0 aynı ekran `m0/01-ustbar-terminal-m0.png` (birlesim-5 turunun 08-terminal M0 karesi).
+  - **Sayı ↔ kayıt:** TR şerit **"385,56 H2O"**, EN **"385.56 H2O"**; yerel DB (salt okunur oturum) kullanıcının `UserItem` H2O miktarı **38556 centi** = 385,56 → `/sk/wallet` `h2oCenti` kaynağıyla (`skBakiyeleri` → `esyaMiktari(uid,'H2O')`) aynı.
+  - **(1) animasyon/efekt:** yeni hareket yok; hitch **ölçülemedi** (simülatörde Animation Hitches yok). **(2) ses/haptik:** **ölçülemedi** (simülatör). **(3) anatomi:** M0 şeridi `$ · gold · H2O · 🔥 Day 1` tek satırda sığıyor; iOS 402 pt'de H2O gelince **seri çipinin sayısı sağ solmanın altında kesiliyor** (şerit yatay kayar; 🔥 görünür, "1" görünmez) — bulgu, bu dalda düzeltilmedi (orkestraya). H2O rengi `.rdlVeri` M0'daki veri rengiyle aynı rol. **(4) oynanış/akış:** tekrar basış tazelemesi elle **ölçülemedi** (dokunuş izni yok); açılış okuması karede kanıtlı.
+- **Not:** SK-m1c'de kayıtlı `sk_kabuk = sk` olmasına rağmen ilk iki açılış Classic'te geldi; `-sk_kabuk sk` argümanıyla SK kabuğu açıldı (sebep ölçülmedi).
+
 ## 2026-10-08 · iOS K6 BİRLEŞİM-5 — 5. dalga (dal `sk-k6-birlesim-5`, worktree `../IOS-k6-birlesim-5`, taban `origin/sk-k6-birlesim-4` @ `6a71b4e4`; sunucu `Server-birlesim-3` @ `aae55fdf`; Opus 5.5 · High; orkestra local_b4153ff6) · **`sk`ye BİRLEŞMEDİ** (Reader, `BIRLESIM-BETIGI-2.md` Blok 19)
 - **Merge** `1abe1dd7` ← `sk-k6-tr` 9f6d289a (`--no-ff`): çakışma yalnız `DURUM.md` (iki bölüm de kaldı) + `tools/nobetler.sh` (iki taban yorumu da kaldı; 410 + tr_k6_etiket_guard = **411**). Localizable.strings kendiliğinden birleşti, yinelenen anahtar 0.
 - **Anlam çakışması** `afde70e1`: birleşik build'de 4 `K6: dil al` uyarısı (`TradeHistoryData` iki `formattedPrice(price)` dilsiz) → `dil: AppLocale.paraDili`; uyarı **0**.
