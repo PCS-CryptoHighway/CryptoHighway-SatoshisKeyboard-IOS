@@ -32,6 +32,12 @@ Prototip `PositionPanel.tsx`: `keyboard ? displayName(keyboard) : …`.
        liquidation) iOS `SKKapanisSebebi`de var ve DTO'nun
        `sunucuSebebi` kümesinde → etiket terminalin çözücüsünden
        (KEYBOARD LOST / KLAVYE KAYBEDİLDİ, terminal geçmişiyle aynı rol).
+  M7 · (tur 15, aynı rol: klavye adı) EQUIPPED KEYBOARD kartı
+       (`SKKlavyeYuvasi`) adı da kaldıraçtan türetiyordu
+       (`gorunenAd(kademe: kademe, arti: 0)` → Paragon +30 "+0"; RN 82'de
+       düzeldi). Kotasyon DTO'su Server `quote.keyboard` (`KlavyeOzeti`) taşır;
+       kart adı önce kotasyonun, sonra açık pozisyonun özetinden basar,
+       kademe de özetten; türetme yalnız özet yokken yedek.
 """
 import re
 import sys
@@ -45,6 +51,9 @@ APP = KOK / "CryptoHighway"
 DTO = APP / "SK/Servis/SKPiyasaServisi.swift"
 BILET = APP / "SK/Ekranlar/Manipulation/SKManipBileti.swift"
 TERMINAL = APP / "SK/Terminal/SKPozisyonPaneli.swift"
+SERVIS = APP / "SK/Terminal/SKTerminalServisi.swift"
+DURUM = APP / "SK/Terminal/SKTerminalDurumu.swift"
+YUVA = APP / "SK/Terminal/SKKlavyeYuvasi.swift"
 
 
 def oku(p):
@@ -103,6 +112,20 @@ def main():
     if not re.search(r"closeReason|sunucuSebebi", kartlar) or not re.search(r"SKKapanisSebebi\.trialEnded|SKIslemSebebi\.metin", kartlar):
         ihlal.append("M4 · manip kapanan satırı `closeReason` `trial-ended`i terminalin sebep çözücüsüyle adlandırmıyor.")
 
+    kot = blok(oku(SERVIS) or "", "struct SKKotasyonDTO") or ""
+    if not re.search(r"\bkeyboard: SKKlavyeOzetiDTO\?", kot):
+        ihlal.append("M7 · `SKKotasyonDTO` `keyboard: SKKlavyeOzetiDTO?` taşımıyor — Server `quote.keyboard` düşer.")
+    if not re.search(r"\bklavye: SKKlavyeOzetiDTO\?", oku(DURUM) or ""):
+        ihlal.append("M7 · `SKTerminalDurumu` kotasyonun klavye özetini (`klavye`) tutmuyor.")
+    yuva = kodsuz(oku(YUVA) or "")
+    if not yuva:
+        ihlal.append("M7 · `SKKlavyeYuvasi.swift` yok (VAKUM).")
+    else:
+        if not re.search(r"durum\.klavye\b", yuva) or not re.search(r"pozisyon\?\.keyboard\b", yuva):
+            ihlal.append("M7 · EQUIPPED KEYBOARD kartı adı kotasyonun (`durum.klavye`) ve pozisyonun (`pozisyon?.keyboard`) özetinden okumuyor.")
+        if re.search(r"Text\(verbatim:\s*SKKlavyeMerdiveni\.gorunenAd\(", yuva):
+            ihlal.append("M7 · EQUIPPED KEYBOARD kartı adı doğrudan kaldıraç bandından basıyor (`gorunenAd(kademe:…, arti: 0)`) — Paragon +30 '+0' okunur.")
+
     sunucu = ortak_kok()
     servis = oku(sunucu / "src/features/sk-piyasa/manip.service.ts")
     kural = oku(sunucu / "src/features/sk-piyasa/manip-market.rules.ts")
@@ -117,6 +140,8 @@ def main():
         if not re.search(r"MANIP_KAPANIS_SEBEPLERI\s*=\s*\[[^\]]*'trial-ended'", kural):
             ihlal.append(f"M5 · Server `MANIP_KAPANIS_SEBEPLERI` 'trial-ended' taşımıyor ({sunucu.name}).")
 
+        if not re.search(r"keyboard: klavyeOzeti\(kb\)", oku(sunucu / "src/features/sk-terminal/terminal.service.ts") or ""):
+            ihlal.append(f"M7 · Server kotasyonu `keyboard: klavyeOzeti(kb)` dönmüyor ({sunucu.name}).")
         if not re.search(r"MANIP_KAPANIS_SEBEPLERI\s*=\s*\[[^\]]*'legend-lost'", kural):
             ihlal.append(f"M5 · Server `MANIP_KAPANIS_SEBEPLERI` 'legend-lost' taşımıyor ({sunucu.name}) — Blok 83 inmemiş kök.")
         m = re.search(r"MANIP_KAPANIS_SEBEPLERI\s*=\s*\[([^\]]*)\]", kural)
@@ -143,7 +168,7 @@ def main():
             print("  " + x)
         print(f"  ({len(ihlal)} ihlal)")
         return 1
-    print(f"✅ SK MANİP KLAVYE — DTO keyboard+closeReason · manip satırı + terminal kartı klavye adı sunucudan · trial-ended + legend-lost adlı · Server sözleşmesi ({sunucu.name}).")
+    print(f"✅ SK MANİP KLAVYE — DTO keyboard+closeReason · manip satırı + terminal kartı + EQUIPPED KEYBOARD klavye adı sunucudan · trial-ended + legend-lost adlı · Server sözleşmesi ({sunucu.name}).")
     return 0
 
 
