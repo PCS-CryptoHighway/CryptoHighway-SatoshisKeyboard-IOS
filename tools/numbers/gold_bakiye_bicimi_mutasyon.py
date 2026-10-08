@@ -19,6 +19,9 @@ USTBAR = UYG / "SK" / "Kabuk" / "SKUstBar.swift"
 HEADER = UYG / "NewComponents" / "Activity" / "HeaderView.swift"
 CASH = UYG / "NewComponents" / "Terminal" / "TerminalCashCard.swift"
 CARAVAN = UYG / "SK" / "Ekranlar" / "SKCaravanOfficial.swift"
+SHOWCASE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ShowcaseManagement.swift"
+PAKET = UYG / "SK" / "Paket" / "SKPaketServisi.swift"
+TRUESCALE = UYG / "Extensions&Enums" / "TrueScale.swift"
 NOBET = Path(__file__).with_name("gold_bakiye_bicimi_guard.py")
 
 MUTASYONLAR = [
@@ -29,8 +32,11 @@ MUTASYONLAR = [
      "private var goldMetni: String { userVM.goldMetni }",
      "private var goldMetni: String { userVM.goldItem.map { String($0.quantity) } ?? \"—\" }"),
     ("M3 goldMetni yokluğu '-' basar", "G2", VM,
-     "goldBakiyesi.map { TrueScale.exact($0) } ?? ZeroLaw.unknownTight",
-     "goldBakiyesi.map { TrueScale.exact($0) } ?? \"-\""),
+     "goldBakiyesi.map { TrueScale.exact($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight",
+     "goldBakiyesi.map { TrueScale.exact($0, dil: AppLocale.paraDili) } ?? \"-\""),
+    ("M3b goldMetni dilini bırakır (TR'de en-US grubu)", "G2", VM,
+     "goldBakiyesi.map { TrueScale.exact($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight",
+     "goldBakiyesi.map { TrueScale.exact($0, dil: .en) } ?? ZeroLaw.unknownTight"),
     ("M4 satır yok = bilinmiyor (Gold 0 kaybolur)", "G2", VM,
      "return goldYanitlandi ? 0 : nil",
      "return nil"),
@@ -45,6 +51,22 @@ MUTASYONLAR = [
     ("M8 başlıkta yokluk '?? 0' ile uydurulur", "G5", HEADER,
      "guard let gold = userVM.goldBakiyesi else { return false }",
      "let gold = userVM.goldBakiyesi ?? 0"),
+    # K6 · I-K6-8 — dil
+    ("M9 kozmetik fiyatı dilsiz çağrıya döner", "G6", SHOWCASE,
+     "Text(verbatim: TrueScale.exact(fiyat, dil: AppLocale.paraDili))",
+     "Text(verbatim: TrueScale.exact(fiyat))"),
+    ("M10 paket Gold metni dilsiz çağrıya döner", "G6", PAKET,
+     "TrueScale.exact(miktar, dil: dil)", "TrueScale.exact(miktar)"),
+    ("M10b H2O cihaz bölgesine döner", "G8", PAKET,
+     "SKSayi.sayi(Double(miktar) / 100, hane: miktar % 100 == 0 ? 0 : 2, dil: dil)",
+     "(Double(miktar) / 100).formatted(.number.precision(.fractionLength(2)))"),
+    ("M11 TR ayracı çevrilmez (TR'de en-US grubu)", "G7", TRUESCALE,
+     "guard dil == .tr else { return posix }", "return posix"),
+    ("M12 dilli EN çıktısı eskisinden ayrılır", "G7", TRUESCALE,
+     "guard dil == .tr else { return posix }", "guard dil == .tr else { return posix.replacingOccurrences(of: \",\", with: \" \") }"),
+    ("M13 Para yuvarlaması yukarı döner (zarar küçük görünür)", "G7", TRUESCALE,
+     "        nf.minimumFractionDigits = 2\n        nf.maximumFractionDigits = 2\n        nf.roundingMode = .floor",
+     "        nf.minimumFractionDigits = 2\n        nf.maximumFractionDigits = 2\n        nf.roundingMode = .halfUp"),
 ]
 
 

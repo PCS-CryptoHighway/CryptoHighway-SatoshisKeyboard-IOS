@@ -30,11 +30,12 @@ extension SKPaketNadirligi {
 }
 
 enum SKOranBicimi {
-    /// 5 500 → "55%" · 450 → "4.5%" · 50 → "0.5%" (prototip `toFixed` kuralı).
-    static func yuzde(_ bps: Int) -> String {
-        let tam = bps % 100 == 0
-        let deger = Double(bps) / 100
-        return deger.formatted(.number.precision(.fractionLength(tam ? 0 : 1))) + "%"
+    /// 5 500 → EN "55%" · "4.5%" · "0.5%" · TR "%55" · "%4,5" · "%0,5"
+    /// (prototip `toFixed` kuralı; tam yüzde kesirsiz, değilse 1 hane). Dil
+    /// uygulamanın SEÇİLİ dili — eskiden cihaz bölgesini okuyordu (KARAR 52 b).
+    static func yuzde(_ bps: Int, dil: SKParaDili) -> String {
+        let h = bps % 100 == 0 ? 0 : 1
+        return SKSayi.bps(Double(bps), dil: dil, hane: h...h)
     }
 
     static func toplam(_ oranlar: [SKPaketOranDTO]) -> Int { oranlar.reduce(0) { $0 + $1.weightBps } }
@@ -67,7 +68,7 @@ struct SKOranTablosu: View {
                         .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)
                     Spacer(minLength: normalize(8))
-                    Text(SKOranBicimi.yuzde(satir.weightBps))
+                    Text(SKOranBicimi.yuzde(satir.weightBps, dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .skTekSatir()

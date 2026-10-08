@@ -47,10 +47,10 @@ IZINLI_PARA = {
 KISALTICI = re.compile(r"(1_000_000_000|1_000_000|1_000|1e9|1e6|1e3)[^\n]{0,90}\"[KMBTQ]\"")
 KISALTICI_BEYAZ = {"LFAStore.swift", "HeaderView.swift", "FullPathCostView.swift", "SymbolFormatting.swift"}
 PINLER = [
-    ("View/Main/LiveEventDetailView.swift", "TrueScale.exact(gold)", 2),
-    ("View/Main/HighwayPassView.swift", "TrueScale.exact(tier.deltaGold)", 1),
-    ("View/Main/HighwayPassView.swift", "TrueScale.exact(next.deltaGold)", 1),
-    ("View/Main/VIP/VIPStatusView.swift", "TrueScale.exact(stipend)", 1),
+    ("View/Main/LiveEventDetailView.swift", "TrueScale.exact(gold, dil: AppLocale.paraDili)", 2),
+    ("View/Main/HighwayPassView.swift", "TrueScale.exact(tier.deltaGold, dil: AppLocale.paraDili)", 1),
+    ("View/Main/HighwayPassView.swift", "TrueScale.exact(next.deltaGold, dil: AppLocale.paraDili)", 1),
+    ("View/Main/VIP/VIPStatusView.swift", "TrueScale.exact(stipend, dil: AppLocale.paraDili)", 1),
     # dalga-8 (2026-10-03, h.34 + KARAR 52): P1X yüzeyleri tam SANAL $'a geçti —
     # `P1XSymbol.dolar` (÷100, `SKSanalDolar.metin`, iki hane, kısaltmasız).
     ("View/Main/Profile/ProfileSubViews/Wallet.swift", "P1XSymbol.dolar(Double(v), dil: AppLocale.paraDili)", 1),

@@ -219,7 +219,7 @@ struct ProvingLedgerView: View {
 
     /// Fiyat — `TrueScale` ile, KISALTMASIZ (FACT sayılar kısaltılmaz).
     private func fiyat(_ d: Decimal) -> String {
-        TrueScale.exactMoney(NSDecimalNumber(decimal: d).doubleValue)
+        TrueScale.exactMoney(NSDecimalNumber(decimal: d).doubleValue, dil: AppLocale.paraDili)
     }
 
     /// İLAN EDİLEN ile GERÇEKLEŞEN arasındaki mesafe.

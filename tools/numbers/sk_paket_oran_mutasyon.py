@@ -25,9 +25,9 @@ NOBET = Path(__file__).with_name("sk_paket_oran_guard.py")
 
 MUTASYONLAR = [
     ("M1 yüzde sabit metne döndü", "O2", TABLO,
-     "Text(SKOranBicimi.yuzde(satir.weightBps))", 'Text(satir.id == "copy-1" ? "55%" : "")'),
+     "Text(SKOranBicimi.yuzde(satir.weightBps, dil: AppLocale.paraDili))", 'Text(satir.id == "copy-1" ? "55%" : "")'),
     ("M2 yüzde DTO'dan değil", "O3", TABLO,
-     "Text(SKOranBicimi.yuzde(satir.weightBps))", "Text(SKOranBicimi.yuzde(0))"),
+     "Text(SKOranBicimi.yuzde(satir.weightBps, dil: AppLocale.paraDili))", "Text(SKOranBicimi.yuzde(0, dil: AppLocale.paraDili))"),
     ("M3 elle kurulmuş oran satırı", "O1", KARTI,
      "    let ac: () -> Void\n",
      "    let ac: () -> Void\n    let ornek = SKPaketOranDTO(id: \"x\", label: \"x\", weightBps: 5500, rarity: \"common\")\n"),

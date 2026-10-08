@@ -168,7 +168,7 @@ enum P1XSymbol {
     /// tam adet + kod ("12 GOLD"). Silkroad vitrini, satın alma onayı, kese
     /// künyesi ve teklif satırları aynı kuraldan okur.
     static func tutar(_ ham: String?, birim: String, dil: SKParaDili) -> String {
-        isSoftCurrency(birim) ? dolar(ham, dil: dil) : "\(TrueScale.exactAmount(ham)) \(birim)"
+        isSoftCurrency(birim) ? dolar(ham, dil: dil) : "\(TrueScale.exactAmount(ham, dil: dil)) \(birim)"
     }
 
     /// Teklif/fiyat girdisi sunucuya: yumuşak para ilanında oyuncu $ yazar →

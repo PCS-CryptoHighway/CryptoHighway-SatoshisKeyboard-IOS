@@ -90,7 +90,7 @@ struct SKPaketSonucu: View {
                 if iade == nil, hata != .geriAlimKapali, acilis.geriAlimAcik(Date()), let para = acilis.para,
                    let tutar = acilis.buybackAmount {
                     HStack(spacing: normalize(6)) {
-                        dugme(AppLocale.t("sk.paket.geriSat", value: "SELL BACK 85%") + " · " + para.metin(tutar),
+                        dugme(AppLocale.t("sk.paket.geriSat", value: "SELL BACK 85%") + " · " + para.metin(tutar, dil: AppLocale.paraDili),
                               birincil: false) {
                             Task { await geriSat(para) }
                         }
@@ -121,7 +121,7 @@ struct SKPaketSonucu: View {
         case .success(let c):
             hapticFeedback(style: .light)
             SKSesCalar.ortak.cal(.tick, kazanc: 0.6, perde: 1.3)
-            iade = (SKPaketParasi(rawValue: c.currency.lowercased()) ?? para).metin(c.refund)
+            iade = (SKPaketParasi(rawValue: c.currency.lowercased()) ?? para).metin(c.refund, dil: AppLocale.paraDili)
         case .failure(let h):
             hata = h
         }
@@ -156,7 +156,9 @@ struct SKPaketSonucu: View {
     }
 
     private func seriMetni(_ seri: Int) -> String {
-        let no = "No. \(seri.formatted(.number.grouping(.automatic)))"
+        // Seri numarası ETİKET sayıdır: gruplanmaz, dilden bağımsız (KARAR 52 i
+        // "#sıra" kuralı · K6 I-K6-8). Eskiden cihaz bölgesiyle gruplanıyordu.
+        let no = "No. \(seri)"
         guard let sezon = acilis.reward.season else { return no }
         return AppLocale.t("sk.paket.sezon", value: "Season") + " \(sezon) · " + no
     }

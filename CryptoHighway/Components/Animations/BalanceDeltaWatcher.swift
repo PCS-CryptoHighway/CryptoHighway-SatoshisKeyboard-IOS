@@ -135,7 +135,7 @@ struct BalanceDeltaWatcher: View {
         lastGoldFire = Date()
         guard total >= goldMinDelta else { return }
         // SAYI POLİTİKASI §7b.2 FACT-6 — bakiyeye yazılan Gold kredisi, tam.
-        let pretty = TrueScale.exact(total)
+        let pretty = TrueScale.exact(total, dil: AppLocale.paraDili)
         DispatchQueue.main.async {
             NotificationCenter.default.post(
                 name: .realizePop,

@@ -226,7 +226,7 @@ struct ShowcaseManagement: View {
                         // Gold'u YAZMIYORDU. Fiyatı görüp bakiyeyi görmemek,
                         // kararın yarısını gizlemektir.
                         if let sahip = altin {
-                            Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip)))
+                            Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip, dil: AppLocale.paraDili)))
                                 .foregroundStyle(Color.rdlSoluk)
                                 .rdlYazi(.satir)
                                 .monospacedDigit()
@@ -234,7 +234,7 @@ struct ShowcaseManagement: View {
                         if yetersiz, let sahip = altin {
                             // Dürüst eksiklik — baskı DEĞİL: geri sayım yok,
                             // "son şans" yok, yalnız eksik tutar.
-                            Text(AppLocale.t("cosmetic.short", TrueScale.exact(fiyat - sahip)))
+                            Text(AppLocale.t("cosmetic.short", TrueScale.exact(fiyat - sahip, dil: AppLocale.paraDili)))
                                 .foregroundStyle(Color.rdlSolukIkincil)
                                 .rdlYazi(.satir)
                         }
@@ -246,7 +246,7 @@ struct ShowcaseManagement: View {
                         ProgressView().tint(Color.brandAmber)
                     } else {
                         // Fiyat GERÇEK: sunucunun verdiği sayı basılır.
-                        Text(verbatim: TrueScale.exact(fiyat))
+                        Text(verbatim: TrueScale.exact(fiyat, dil: AppLocale.paraDili))
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandAmber)
                             .monospacedDigit()
@@ -271,7 +271,7 @@ struct ShowcaseManagement: View {
             .disabled(cosmeticVM.isPurchasing || yetersiz)
             .opacity(yetersiz ? 0.55 : 1)
             .accessibilityHint(yetersiz && altin != nil
-                               ? AppLocale.t("cosmetic.short", TrueScale.exact(fiyat - (altin ?? 0)))
+                               ? AppLocale.t("cosmetic.short", TrueScale.exact(fiyat - (altin ?? 0), dil: AppLocale.paraDili))
                                : "")
             // ONAY ADIMI — FREN. Ne alındığı, ne ödendiği ve ödemeden
             // SONRAKİ bakiye burada yazılıdır; iptal eşit ağırlıkta durur.
@@ -280,7 +280,7 @@ struct ShowcaseManagement: View {
                 isPresented: $slotOnayiAcik,
                 titleVisibility: .visible
             ) {
-                Button(AppLocale.t("cosmetic.confirm.pay", TrueScale.exact(fiyat))) {
+                Button(AppLocale.t("cosmetic.confirm.pay", TrueScale.exact(fiyat, dil: AppLocale.paraDili))) {
                     cosmeticVM.buySlot()
                 }
                 Button(AppLocale.t("common.cancel"), role: .cancel) {}
@@ -304,12 +304,12 @@ struct ShowcaseManagement: View {
     private func onayMetni(fiyat: Int) -> String {
         var satirlar = [
             AppLocale.t("cosmetic.confirm.slot.effect", tavan, tavan + 1),
-            AppLocale.t("cosmetic.confirm.cost", TrueScale.exact(fiyat)),
+            AppLocale.t("cosmetic.confirm.cost", TrueScale.exact(fiyat, dil: AppLocale.paraDili)),
         ]
         if let sahip = altin {
             satirlar.append(AppLocale.t("cosmetic.confirm.after",
-                                        TrueScale.exact(sahip),
-                                        TrueScale.exact(max(0, sahip - fiyat))))
+                                        TrueScale.exact(sahip, dil: AppLocale.paraDili),
+                                        TrueScale.exact(max(0, sahip - fiyat), dil: AppLocale.paraDili)))
         }
         return satirlar.joined(separator: "\n")
     }
@@ -331,7 +331,7 @@ struct ShowcaseManagement: View {
                     Text(AppLocale.t("cosmetic.receipt.title"))
                         .foregroundStyle(Color.rdlAltinMetin.opacity(0.9))
                         .rdlYazi(.bolum)
-                    Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan)))
+                    Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan, dil: AppLocale.paraDili)))
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color.rdlMetin.opacity(0.75))
                     // Sunucunun bildirdiği YENİ tavan — istemci saymaz.

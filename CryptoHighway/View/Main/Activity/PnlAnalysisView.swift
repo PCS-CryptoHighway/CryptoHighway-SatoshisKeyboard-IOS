@@ -57,7 +57,7 @@ struct PnlAnalysisView: View {
                             title: AppLocale.t("pnl.analysis.balance"),
                             value: P1XSymbol.dolar(Double(analysis.data.balance.value), dil: AppLocale.paraDili),
                             description:
-                                "\(TrueScale.exactAmount(analysis.data.balance.goldValue)) GOLD"
+                                "\(TrueScale.exactAmount(analysis.data.balance.goldValue, dil: AppLocale.paraDili)) GOLD"
                         )
                         PnlInfoCard(
                             title: AppLocale.t("pnl.analysis.total"),

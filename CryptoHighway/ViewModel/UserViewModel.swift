@@ -89,7 +89,7 @@ final class UserViewModel: ObservableObject {
     /// Oyuncunun Gold'unu basan HER yüzey bu metni basar (rol kuralı; nöbet
     /// `gold_bakiye_bicimi_guard`): bilinen → `TrueScale.exact` ("0" dahil),
     /// bilinmeyen → `ZeroLaw.unknownTight` ("—").
-    var goldMetni: String { goldBakiyesi.map { TrueScale.exact($0) } ?? ZeroLaw.unknownTight }
+    var goldMetni: String { goldBakiyesi.map { TrueScale.exact($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight }
     @Published var notificationsItems: [NotificationsData] = []
     @Published var unreadNotificationCount: Int = 0
     @Published var showReauthAlert: Bool = false

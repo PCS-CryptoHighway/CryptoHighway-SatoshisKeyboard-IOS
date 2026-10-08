@@ -326,7 +326,7 @@ struct SKUstBar: View {
                 // alev + sayı yeter (🔥 12), şerit 402 pt'te taşıyordu;
                 // sesli okuma `daysVoice` sözcüğü söyler (aşağıda).
                 if let seri = depo.ozet.seri, seri > 0 {
-                    Text(verbatim: TrueScale.exact(seri))
+                    Text(verbatim: TrueScale.exact(seri, dil: AppLocale.paraDili))
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlMetin)
                 } else if depo.ozet.seri == 0 {

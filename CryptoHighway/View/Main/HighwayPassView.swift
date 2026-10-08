@@ -650,7 +650,7 @@ struct HighwayPassView: View {
                 // kardeş düğüm ITEM ikonu; kompakt "g" soneki (DailyReturn
                 // grid'inin kanonik dili) hangi kabı verdiğini söyler.
                 // GEREK-0084 · Gold ödülü tam yazılır ("+1,500g"); "g" soneki kalır.
-                Text("+\(TrueScale.exact(tier.deltaGold))g")
+                Text("+\(TrueScale.exact(tier.deltaGold, dil: AppLocale.paraDili))g")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
             } else if let label = tier.label {
@@ -885,7 +885,7 @@ struct HighwayPassView: View {
                                     .font(.system(size: normalize(24), weight: .bold))
                                     .foregroundStyle(accent)
                             }
-                            Text(verbatim: "+\(TrueScale.exact(next.deltaGold))g")   // GEREK-0084 · tam
+                            Text(verbatim: "+\(TrueScale.exact(next.deltaGold, dil: AppLocale.paraDili))g")   // GEREK-0084 · tam
                                 .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                                 .foregroundStyle(accent)
                         }

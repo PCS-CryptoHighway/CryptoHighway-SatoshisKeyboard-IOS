@@ -451,12 +451,10 @@ struct PackRevealHost: View {
         .allowsHitTesting(false)
     }
 
-    /// Binlik ayraçlı Gold (locale-sabit; kart copy'si İngilizce).
+    /// Binlik ayraçlı Gold, uygulamanın SEÇİLİ dilinde (K6 I-K6-8, KARAR 52 b/i):
+    /// EN `+1,250 GOLD` · TR `+1.250 GOLD`. Tek Gold biçimi `TrueScale.exact`;
+    /// eski hâli her karede yeni bir `en_US_POSIX` NumberFormatter kuruyordu.
     private func formatGold(_ v: Double) -> String {
-        let nf = NumberFormatter()
-        nf.numberStyle = .decimal
-        nf.locale = Locale(identifier: "en_US_POSIX")
-        nf.maximumFractionDigits = 0
-        return nf.string(from: NSNumber(value: Int(v.rounded()))) ?? "\(Int(v.rounded()))"
+        TrueScale.exact(Int(v.rounded()), dil: AppLocale.paraDili)
     }
 }

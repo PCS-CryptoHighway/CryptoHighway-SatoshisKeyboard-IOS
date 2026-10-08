@@ -73,11 +73,11 @@ def main():
         sonuc.append(ok)
 
     adim("MP1 · etkinlik ödülü kısaltmaya döner", "Y1", lambda: degis(
-        LE, 'Text("+\\(TrueScale.exact(gold)) Gold")', 'Text("+\\(formatToShortNumber("\\(gold)")) Gold")'))
+        LE, 'Text("+\\(TrueScale.exact(gold, dil: AppLocale.paraDili)) Gold")', 'Text("+\\(formatToShortNumber("\\(gold)")) Gold")'))
     adim("MP2 · VIP'e yerel K kısaltıcı girer", "Y2", lambda: ekle(
         VIP, 'private func mutasyonKisa(_ v: Int) -> String { v >= 1_000 ? "\\(v / 1_000)" + "K" : "\\(v)" }'))
     adim("MP3 · pass basamağı kısaltmaya döner", "Y1", lambda: degis(
-        HP, 'Text("+\\(TrueScale.exact(tier.deltaGold))g")', 'Text("+\\(formatToShortNumber(String(tier.deltaGold)))g")'))
+        HP, 'Text("+\\(TrueScale.exact(tier.deltaGold, dil: AppLocale.paraDili))g")', 'Text("+\\(formatToShortNumber(String(tier.deltaGold)))g")'))
     adim("MP4 · uyarı Short'a döner", "Y3", lambda: degis(LS, "LFACost.onegetsuP1XExact", "LFACost.onegetsuP1XShort"))
     adim("KONTROL · yorum değişir", None, lambda: ekle(LE, "// mutasyon kontrol: yorum kapı değildir"))
 

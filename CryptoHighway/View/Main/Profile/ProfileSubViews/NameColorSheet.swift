@@ -150,14 +150,14 @@ struct NameColorSheet: View {
                     // BAKİYE — fiyatı gösterip bakiyeyi göstermemek, kararın
                     // yarısını gizlemektir. Bilinmiyorsa hiç yazılmaz.
                     if let sahip = altin {
-                        Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip)))
+                        Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip, dil: AppLocale.paraDili)))
                             .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.satir)
                             .monospacedDigit()
                         if sahip < katalog.nameColor.priceGold {
                             // Dürüst eksiklik — baskı DEĞİL.
                             Text(AppLocale.t("cosmetic.short",
-                                             TrueScale.exact(katalog.nameColor.priceGold - sahip)))
+                                             TrueScale.exact(katalog.nameColor.priceGold - sahip, dil: AppLocale.paraDili)))
                                 .foregroundStyle(Color.rdlSolukIkincil)
                                 .rdlYazi(.satir)
                         }
@@ -171,7 +171,7 @@ struct NameColorSheet: View {
                                 Image(systemName: "checkmark.seal.fill")
                                     .font(.system(size: normalize(12), weight: .semibold))
                                     .foregroundStyle(Color.rdlAltinMetin)
-                                Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan)))
+                                Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan, dil: AppLocale.paraDili)))
                                     .font(.inter(normalize(11), weight: .medium))
                                     .foregroundStyle(Color.rdlMetin.opacity(0.75))
                             }
@@ -216,7 +216,7 @@ struct NameColorSheet: View {
             titleVisibility: .visible
         ) {
             if let anahtar = onaylanacak, let fiyat = vm.catalog?.nameColor.priceGold {
-                Button(AppLocale.t("cosmetic.confirm.pay", TrueScale.exact(fiyat))) {
+                Button(AppLocale.t("cosmetic.confirm.pay", TrueScale.exact(fiyat, dil: AppLocale.paraDili))) {
                     onaylanacak = nil
                     // Sheet KAPANMIYOR artık: makbuz görülmeden kapanan
                     // ekran, harcamanın kapanışını yine sessiz bırakırdı.
@@ -245,12 +245,12 @@ struct NameColorSheet: View {
         var satirlar = [
             AppLocale.t("cosmetic.confirm.color.effect",
                         (onaylanacak ?? "").buyukHarf(.kod)),
-            AppLocale.t("cosmetic.confirm.cost", TrueScale.exact(fiyat)),
+            AppLocale.t("cosmetic.confirm.cost", TrueScale.exact(fiyat, dil: AppLocale.paraDili)),
         ]
         if let sahip = altin {
             satirlar.append(AppLocale.t("cosmetic.confirm.after",
-                                        TrueScale.exact(sahip),
-                                        TrueScale.exact(max(0, sahip - fiyat))))
+                                        TrueScale.exact(sahip, dil: AppLocale.paraDili),
+                                        TrueScale.exact(max(0, sahip - fiyat), dil: AppLocale.paraDili)))
         }
         return satirlar.joined(separator: "\n")
     }

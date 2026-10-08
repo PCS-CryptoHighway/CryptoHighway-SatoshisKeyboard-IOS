@@ -293,7 +293,7 @@ struct SKPaketlerKoku: View {
     private func onayDugmesi(_ i: SKPaketIstegi) -> String {
         let ac = AppLocale.t("sk.paket.onay.ac", value: "Open")
         guard !i.hediye, let f = i.paket.price.deger(i.para) else { return ac }
-        return "\(ac) · \(i.para.metin(f))"
+        return "\(ac) · \(i.para.metin(f, dil: AppLocale.paraDili))"
     }
 
     private func onayMesaji(_ i: SKPaketIstegi) -> String {
@@ -306,9 +306,9 @@ struct SKPaketlerKoku: View {
             return satirlar.joined(separator: "\n")
         }
         if let f = i.paket.price.deger(i.para) {
-            var fiyat = AppLocale.t("sk.paket.onay.fiyat", value: "Price") + ": " + i.para.metin(f)
+            var fiyat = AppLocale.t("sk.paket.onay.fiyat", value: "Price") + ": " + i.para.metin(f, dil: AppLocale.paraDili)
             if let u = i.paket.chainFee?.deger(i.para) {
-                fiyat += " + " + i.para.metin(u) + " " + AppLocale.t("sk.paket.onay.ucret", value: "chain fee")
+                fiyat += " + " + i.para.metin(u, dil: AppLocale.paraDili) + " " + AppLocale.t("sk.paket.onay.ucret", value: "chain fee")
             }
             satirlar.append(fiyat)
         }
@@ -332,7 +332,7 @@ struct SKPaketlerKoku: View {
     }
 
     private func bakiye(_ p: SKPaketParasi) -> String {
-        bakiyeSayisi(p).map { p.metin($0) } ?? "—"
+        bakiyeSayisi(p).map { p.metin($0, dil: AppLocale.paraDili) } ?? "—"
     }
 
     /// KEYS bakiyesi yalnız katalog KEYS sütununu verdiğinde başlıkta (KARAR 55 e).
@@ -375,7 +375,7 @@ struct SKPaketlerKoku: View {
         if s.acilis?.hediye ?? s.istek.hediye { return nil }
         let para = s.acilis?.para ?? s.istek.para
         guard let f = s.acilis?.price ?? s.istek.paket.price.deger(para) else { return nil }
-        return para.metin(f)
+        return para.metin(f, dil: AppLocale.paraDili)
     }
 
     private func defterAdi(_ a: SKPaketAcilisiDTO) -> String {
