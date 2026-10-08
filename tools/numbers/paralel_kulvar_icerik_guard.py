@@ -310,20 +310,10 @@ def kosu(strict: bool) -> tuple[list[str], dict]:
     ledger = yorumsuz(LEDGER.read_text(encoding="utf-8", errors="replace"))
     canli_basamak: dict[str, list[int]] = {}
     canli_baslik: dict[str, str] = {}
-    # Y7 (2026-10-08, sk-k6-y7): kutlama başlığı artık High Water listesinin
-    # AYNI anahtarını uygulama dilinde okur — `ParallelLanesMetin.tf(
-    # "highwater.measure.<key>.title", $0)`. Canlı biçim = o anahtarın canlı EN
-    # tablosundaki değeri; anahtar ölçüyle eşleşmezse biçim boş kalır → 🔴.
-    # Eski düz literal (`"\($0) COMBO"`) da hâlâ okunur.
-    canli_pl_en = strings_oku(IOS_KOK / "CryptoHighway/Localization/en.lproj/ParallelLanes.strings")
-    for m in re.finditer(r'Metric\(key:\s*"(\w+)"[\s\S]*?rungs:\s*\[([^\]]+)\][\s\S]*?title:\s*\{\s*'
-                         r'(?:"([^"]*)"|ParallelLanesMetin\.tf\(\s*"highwater\.measure\.(\w+)\.title"\s*,\s*\$0\s*\))',
+    for m in re.finditer(r'Metric\(key:\s*"(\w+)"[\s\S]*?rungs:\s*\[([^\]]+)\][\s\S]*?title:\s*\{\s*"([^"]*)"',
                          ledger):
         canli_basamak[m.group(1)] = [int(x.strip()) for x in m.group(2).split(",")]
-        if m.group(3) is not None:
-            canli_baslik[m.group(1)] = m.group(3)
-        elif m.group(4) == m.group(1):
-            canli_baslik[m.group(1)] = canli_pl_en.get(f"highwater.measure.{m.group(4)}.title", "")
+        canli_baslik[m.group(1)] = m.group(3)
     if len(canli_basamak) == 0:
         ihlal.append("Y4 · RecordsLedger.metrics AYRIŞTIRILAMADI — vakum (kıyas anlamsız olurdu)")
     if len(canli_basamak) != len(veri.get("olculer", [])):

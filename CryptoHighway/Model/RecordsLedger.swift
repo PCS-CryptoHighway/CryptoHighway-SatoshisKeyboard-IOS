@@ -38,24 +38,26 @@ enum RecordsLedger {
     }
 
     // Sıra = pass başına tek-seçim önceliği (en visceral önce).
-    // Başlık High Water listesinin AYNI anahtarı (ParallelLanes tablosu, EN+TR):
-    // kutlama ile liste aynı sözü uygulama dilinde basar (Y7, 2026-10-08).
+    // `title` = EN KANON BİÇİMİ, sunucu sözleşmesi (Server
+    // `tests/icerik/paralel-kulvar-nobet.test.ts` bu literali okur). Ekrana
+    // BASILMAZ: kutlama High Water listesinin AYNI anahtarını uygulama dilinde
+    // okur (`ParallelLanesMetin`, EN+TR) — Y7, 2026-10-08.
     private static let metrics: [Metric] = [
         Metric(key: "combo", icon: "scope",
                rungs: [10, 25, 50, 100, 250, 500, 1000, 2500, 5000],
-               title: { ParallelLanesMetin.tf("highwater.measure.combo.title", $0) }),
+               title: { "\($0) COMBO" }),
         Metric(key: "chains", icon: "link",
                rungs: [3, 5, 25, 50, 250],
-               title: { ParallelLanesMetin.tf("highwater.measure.chains.title", $0) }),
+               title: { "\($0) CHAINS" }),
         Metric(key: "aps", icon: "bolt.fill",
                rungs: [5, 10, 15, 20, 25],
-               title: { ParallelLanesMetin.tf("highwater.measure.aps.title", $0) }),
+               title: { "\($0) APS PEAK" }),
         Metric(key: "plays", icon: "circle.hexagongrid.fill",
                rungs: [10, 50, 100, 500, 1000, 5000],
-               title: { ParallelLanesMetin.tf("highwater.measure.plays.title", $0) }),
+               title: { "\($0) PLAYS" }),
         Metric(key: "watch", icon: "flame.fill",
                rungs: [2, 5, 14, 50],
-               title: { ParallelLanesMetin.tf("highwater.measure.watch.title", $0) }),
+               title: { "\($0)-DAY WATCH" }),
     ]
 
     private static let hwPrefix    = "records.hw."     // all-time yüksek-su
@@ -143,7 +145,7 @@ enum RecordsLedger {
 
         let payload = AchievementUnlockPayload(
             id: "record-\(metric.key)-\(rung)",
-            title: metric.title(rung),
+            title: ParallelLanesMetin.tf("highwater.measure.\(metric.key).title", rung),
             description: AppLocale.t("records.newPersonalRecord"),
             categoryColor: accentHex,
             icon: metric.icon,

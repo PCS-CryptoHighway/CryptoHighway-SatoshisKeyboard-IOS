@@ -16,3 +16,4 @@ View/Main/Market/MarketScreenViewModel.swift	tel: sunucuya giden değer, ekranda
 View/Main/Terminal/NewTerminalView.swift	tel: sunucuya giden değer, ekranda görünmez	side: vm.isBuyMode ? "BUY" : "SELL",
 View/Main/Terminal/NewTerminalViewModel.swift	tel: sunucuya giden değer, ekranda görünmez	let side = isBuyMode ? "BUY" : "SELL"
 View/Main/Game/LFAPlayView.swift	kanonik: Omegatsu/Onegetsu tuş kısaltması, iki dilde aynı (ULTI emsali, tr_etiket_kopyasi OZEL_AD ulti; TR OMEGATSU kalır)	Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
+Model/RecordsLedger.swift	sözleşme: EN kanon biçimi, Server paralel-kulvar-nobet okur; ekrana basılmaz (kutlama highwater.measure.*.title anahtarından)	title: { "\($0) APS PEAK" }),
