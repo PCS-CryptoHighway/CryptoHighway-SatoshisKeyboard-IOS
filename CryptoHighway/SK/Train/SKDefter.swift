@@ -136,7 +136,7 @@ struct SKFundingSatiri: View {
 
     var body: some View {
         HStack(spacing: normalizeWidth(6)) {
-            Text(Self.etiket)
+            Text(verbatim: Self.etiket)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
