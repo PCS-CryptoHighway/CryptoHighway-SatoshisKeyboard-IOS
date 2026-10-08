@@ -98,10 +98,14 @@ struct ThresholdBackdrop: View {
 /// Zincirin kapı adları — tek kaynak. Sırayla okunduğunda tören metni çıkar.
 /// `join` ve `welcome` MEVCUT ÇAPALAR: metinleri aynen korunur.
 ///
-/// Dil notu: mono eyebrow'lar zincirde zaten EN-only marka ritüel dilidir
-/// (`JOIN THE HIGHWAY` — CreateAccount:58, `WELCOME TO CRYPTOHIGHWAY` —
-/// StartView:54). Bu enum o iki çapayı büyütür; TR/EN lock-step yükümlülüğü
-/// düzyazı cümlelerde (Localizable.strings) karşılanır.
+/// Dil notu (KARAR 71, 2026-10-08): bu 13 eyebrow unvan seti DEĞİL, oyuncuya
+/// hitap eden cümlelerdir → TR'de Türkçe; içindeki marka adı (HIGHWAY ·
+/// CRYPTOHIGHWAY) EN kalır ve TR eki kesme işaretiyle alır (KARAR 60 b).
+/// `rawValue` EN'dir ve `.strings`teki EN değerle birebirdir; ekrana
+/// `metin` çıkar (`AppLocale.t(anahtar, value: rawValue)`). İki eski çapa
+/// (`auth.create.join` · `auth.start.welcome`) zaten TR'ydi; öteki 11 anahtar
+/// `auth.gate.<vaka>`. Önceki "EN-only ritüel dili" notu bir mühür değildi
+/// (`strings_doctor` muafiyeti yalnız `i18n:[K]` yorumudur, unvan setleri için).
 enum ThresholdGate: String {
     case arrive  = "THE THRESHOLD"              // AuthOptions
     case ret     = "THE HIGHWAY REMEMBERS YOU"  // SignIn
@@ -115,7 +119,7 @@ enum ThresholdGate: String {
 
     // ── KURTARMA ZİNCİRİ (2026-08-17, vitrin-6) — dört ekran zincirin tek
     // gökyüzüne bağlanır. Adlandırma mevcut kümenin grameriyle aynı: ANI
-    // isimlendirir, mekanizmayı değil. [K] EN kalır (K3: kanonik doktrin dili).
+    // isimlendirir, mekanizmayı değil. Dil: KARAR 71 (yukarıdaki not).
     //
     // Neden bir eşik daha: kilitlenmiş oyuncu zincirin EN KAYGILI anındadır.
     // Orada zincirin gökyüzünü kaybetmek — ve "kayıt olurken görülen dünya"
@@ -124,6 +128,28 @@ enum ThresholdGate: String {
     case again   = "PROVE IT AGAIN"              // ForgotPasswordVerify
     case newKey  = "A NEW KEY"                   // ResetPassword
     case open    = "THE ROAD IS OPEN"            // ResetPasswordSuccess
+
+    /// `.strings` anahtarı — LİTERAL yazılır ki `strings_doctor` C3/C20 çağrıyı görsün.
+    var anahtar: String {
+        switch self {
+        case .arrive:  return "auth.gate.arrive"
+        case .ret:     return "auth.gate.ret"
+        case .join:    return "auth.create.join"      // mevcut çapa (CreateAccount)
+        case .proof:   return "auth.gate.proof"
+        case .name:    return "auth.gate.name"
+        case .handle:  return "auth.gate.handle"
+        case .key:     return "auth.gate.key"
+        case .face:    return "auth.gate.face"
+        case .welcome: return "auth.start.welcome"    // mevcut çapa (StartView)
+        case .back:    return "auth.gate.back"
+        case .again:   return "auth.gate.again"
+        case .newKey:  return "auth.gate.newKey"
+        case .open:    return "auth.gate.open"
+        }
+    }
+
+    /// Ekrandaki söz: uygulama dilinde; tablo yoksa EN `rawValue`.
+    var metin: String { AppLocale.t(anahtar, value: rawValue) }
 }
 
 /// Kanonik RDL mono eyebrow — StartView/CreateAccount/Onboarding ile birebir
@@ -133,7 +159,7 @@ struct ThresholdEyebrow: View {
     init(_ gate: ThresholdGate) { self.gate = gate }
 
     var body: some View {
-        Text(gate.rawValue)
+        Text(gate.metin)
             .foregroundStyle(Color.brandCyan.opacity(0.85))
             .rdlYazi(.bolum)
     }

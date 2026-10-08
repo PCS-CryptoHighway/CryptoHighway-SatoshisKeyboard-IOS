@@ -426,7 +426,9 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-streak-okunamaz aef9df66 (Blok 33): 415 + okunamaz_sifir_guard = 416.
 # 2026-10-08 · sk-ajan-gorev (D-a: ajan görev önerisi → Activity › DAILY QUESTS çıpası; çekmece STREAK + DAILY QUESTS): 412 + sk_ajan_gorev_guard (O1–O6) = 413.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-ajan-gorev 58be9bb5 (Blok 30): 416 + sk_ajan_gorev_guard = 417.
-NOBET_TABANI=417
+# 2026-10-08 · sk-ritual-dil (KARAR 71: giriş zinciri kapı adları TR'de Türkçe): 413 + ritual_dili_guard (R1–R5) = 414.
+# 2026-10-08 · sk-k6-birlesim-6 ← sk-ritual-dil 68f1ab37 (Blok 37): 417 + ritual_dili_guard = 418.
+NOBET_TABANI=418
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

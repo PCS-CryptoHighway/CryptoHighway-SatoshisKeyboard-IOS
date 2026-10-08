@@ -675,6 +675,19 @@
 "errors.trade.priceFeedUnavailable" = "Fiyat akışı şu an yok — pozisyonun olduğu gibi duruyor. Birazdan tekrar dene.";
 
 //MARK: - THE THRESHOLD (giriş zinciri — VITRIN_GIRIS_ZINCIRI FAZ 1/1B)
+/* Kapı adları (eyebrow) — KARAR 71: cümle, unvan değil; TR'de Türkçe, marka adı EN.
+   `ThresholdGate.anahtar`; join/welcome mevcut `auth.create.join` / `auth.start.welcome`. */
+"auth.gate.arrive" = "EŞİK";
+"auth.gate.ret" = "HIGHWAY SENİ HATIRLIYOR";
+"auth.gate.proof" = "İLK KANIT";
+"auth.gate.name" = "TAŞIDIĞIN AD";
+"auth.gate.handle" = "SÖYLEYECEKLERİ AD";
+"auth.gate.key" = "ŞİFRE YALNIZ SENİN";
+"auth.gate.face" = "TAKINDIĞIN YÜZ";
+"auth.gate.back" = "DÖNÜŞ YOLU";
+"auth.gate.again" = "BİR DAHA KANITLA";
+"auth.gate.newKey" = "YENİ BİR ŞİFRE";
+"auth.gate.open" = "YOL AÇIK";
 "Focus is the only currency here." = "Buradaki tek para birimi odaktır.";
 "It is going to hurt more. That is the point." = "Daha çok acıyacak. Zaten mesele bu.";
 "Don't try to feel good. Earn the right to feel proud." = "İyi hissetmeye çalışma. Gurur duymayı hak et.";
