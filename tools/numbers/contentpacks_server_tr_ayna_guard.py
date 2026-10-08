@@ -62,9 +62,8 @@ CANLI_TABAN = 30  # tur 12 ölçümü aşağıda; taban altı = canlı eşleme k
 # highwater.lore tek tırnak) kapandı — iOS canlı + paket Server c87231b6'ya
 # bayt bayt çekildi. Yeni istisna eklemek karardır.
 ISTISNALAR: dict[str, str] = {
-    # KARAR 62: sayı + küçük ASCII x, sonda — canlı "2x" DOĞRU, Server/paket
-    # "×2" yanlış; Server dilimi Blok 75 düzeltir. Düzelince istisna kapanır.
-    "en.lproj/DayLedger#dayLedger.cap.counts": "KARAR 62 · Server ×2 → 2x (Blok 75)",
+    # (tur 14) `dayLedger.cap.counts` istisnası KAPANDI — Server Blok 75
+    # `sk-carpan-x` 5ae5b2b9 "2x" yazar (KARAR 62); paket aynası yeniden üretildi.
 }
 
 _LITERAL = re.compile(r"'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|\"(?:[^\"\\\n]|\\.)*\"")
