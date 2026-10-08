@@ -64,7 +64,7 @@ struct OrdersCard: View {
                         // PARA İŞARETİ (P1XSymbol.swift) — LIMIT bir kripto
                         // KOTASYONU (dolar), SIZE ise P1X. Panoya giden metin
                         // birleştirici karakter taşımaz: birimin adı yazılır.
-                        "\(prettySymbol(coinName)) · \(leverage)x \(side.buyukHarf(.kod)) · LIMIT $\(formattedPrice(limitPrice)) · SIZE \(P1XSymbol.dolar(sizeUsd, dil: AppLocale.paraDili)) · RESTING · IN-GAME — CryptoHighway"
+                        "\(prettySymbol(coinName)) · \(leverage)x \(side.buyukHarf(.kod)) · LIMIT $\(formattedPrice(limitPrice, dil: AppLocale.paraDili)) · SIZE \(P1XSymbol.dolar(sizeUsd, dil: AppLocale.paraDili)) · RESTING · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -112,7 +112,7 @@ struct OrdersCard: View {
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
-                    Text("$\(formattedPrice(limitPrice))")
+                    Text("$\(formattedPrice(limitPrice, dil: AppLocale.paraDili))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())

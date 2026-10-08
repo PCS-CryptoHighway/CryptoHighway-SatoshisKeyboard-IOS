@@ -98,7 +98,7 @@ struct LFAScoreView: View {
                     // layout zıplaması üretirdi (RDL okunabilirlik sözleşmesi).
                     let hasScore = score != "0" && !score.isEmpty
                     if hasScore {
-                        Text("\(formatToShortNumber(score))")
+                        Text("\(formatToShortNumber(score, dil: AppLocale.paraDili))")
                             .font(.inter(normalize(hasRank ? 12 : 15), weight: .black))
                             .foregroundStyle(vurgu)
                             .contentTransition(.numericText())

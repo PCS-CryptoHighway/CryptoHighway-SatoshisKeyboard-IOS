@@ -163,7 +163,7 @@ struct FavoritesRowContainer: View {
     
     var body: some View {
         let data = store.tickers[backendSymbol]
-        let pnlString = data != nil ? formattedPnl(data!.changePercent) : nil
+        let pnlString = data != nil ? formattedPnl(data!.changePercent, dil: AppLocale.paraDili) : nil
         
         FavoritesRow(
             isFavorite: isFavorite,

@@ -72,7 +72,7 @@ struct UserPastRankEntry: Codable, Identifiable {
         // bestScore 1_999_999 iken ekran "2.0M" yazıyordu: oyuncuya YAPMADIĞI
         // işin kredisi. Kanonik geçit floor'lar → "1.9M". EFFORT sınıfı sayı
         // asla yukarı yuvarlanmaz.
-        formatToShortNumber(Double(score) ?? 0)
+        formatToShortNumber(Double(score) ?? 0, dil: AppLocale.paraDili)
     }
 
     var formattedPeriod: String {
@@ -97,7 +97,7 @@ struct AllTimeRankInfo: Codable {
         // bestScore 1_999_999 iken ekran "2.0M" yazıyordu: oyuncuya YAPMADIĞI
         // işin kredisi. Kanonik geçit floor'lar → "1.9M". EFFORT sınıfı sayı
         // asla yukarı yuvarlanmaz.
-        return formatToShortNumber(Double(score) ?? 0)
+        return formatToShortNumber(Double(score) ?? 0, dil: AppLocale.paraDili)
     }
 }
 

@@ -125,7 +125,7 @@ struct LeaderBoardListView: View {
             // doktrinle çelişir hâle getirirdi.
             return TrueMind.floor1(Int(scoreText.filter(\.isNumber)) ?? 1)
         case .lfa, .streak:
-            return ZeroLaw.count(formatted: formatToShortNumber(scoreText))
+            return ZeroLaw.count(formatted: formatToShortNumber(scoreText, dil: AppLocale.paraDili))
         }
     }
 

@@ -108,13 +108,13 @@ struct CoinValue: View {
                 HStack {
                     // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
                     // işareti basan '$-' bitti).
-                    Text(change == 0 ? "—" : "\(isPositive ? "+" : "")\(formatPrice(change))")
+                    Text(change == 0 ? "—" : (change > 0 ? "+" : "") + SKSayi.fiyat(change, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(changeColor)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
 
-                    Text(changePct == 0 ? "—%" : String(format: "%@%.2f%%", isPositive ? "+" : "", changePct))
+                    Text(changePct == 0 ? "—%" : SKSayi.yuzde(changePct, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(changeColor)
                         .padding(.vertical, normalizeHeight(2))
@@ -174,7 +174,7 @@ struct CoinValue: View {
     // ortak formattedPrice (SymbolFormatting) helper'ına bağlandı. Sıfır hali '—'.
     private func formatPrice(_ value: Double) -> String {
         guard value != 0 else { return "—" }
-        return "$\(formattedPrice(value))"
+        return "$\(formattedPrice(value, dil: AppLocale.paraDili))"
     }
 
     /// SAYI POLİTİKASI §7b.5 + §7b.6 — HALF-UP İHLALİ FIX.
@@ -184,7 +184,7 @@ struct CoinValue: View {
     /// `formatToShortNumber` floor uygular ve tek geçittir.
     private func formatVol(_ value: Double) -> String {
         guard value != 0 else { return "—" }
-        return "$\(formatToShortNumber(value))"
+        return "$\(formatToShortNumber(value, dil: AppLocale.paraDili))"
     }
 }
 

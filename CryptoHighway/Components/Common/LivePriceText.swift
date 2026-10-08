@@ -48,7 +48,7 @@ struct LivePriceText: View {
         let price = data?.price ?? 0
         let direction = data?.direction ?? .neutral
 
-        Text("$\(formattedPrice(price))")
+        Text("$\(formattedPrice(price, dil: AppLocale.paraDili))")
             .font(font)
             .foregroundStyle(forcedColor ?? color(for: direction))
             //            .id(price)

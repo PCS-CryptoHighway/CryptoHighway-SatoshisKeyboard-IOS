@@ -314,7 +314,7 @@ struct PairRowItem: View {
                 Text("\(pair.baseItemName)/\(P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili))")
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
-                Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(pair.volume24h)))
+                Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(pair.volume24h, dil: AppLocale.paraDili)))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark)
             }

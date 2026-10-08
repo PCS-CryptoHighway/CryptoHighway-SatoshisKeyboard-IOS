@@ -74,8 +74,8 @@ struct Market: View {
 
                     MarketBottomControls(
                         selectedSymbol: vm.selectedSymbol,
-                        pnl: formattedPnl(marketVM.dayChangePct),
-                        currentPrice: formattedPrice(marketVM.lastPrice),
+                        pnl: formattedPnl(marketVM.dayChangePct, dil: AppLocale.paraDili),
+                        currentPrice: formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili),
                         value: $vm.value,
                         limitInput: $vm.limitInput,
                         selection: $vm.selection,

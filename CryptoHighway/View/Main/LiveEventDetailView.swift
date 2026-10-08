@@ -225,7 +225,7 @@ struct LiveEventDetailView: View {
                 Text(AppLocale.t("event.detail.yourScore"))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
-                Text(detail.score > 0 ? formatToShortNumber("\(detail.score)") : ZeroLaw.notYet)
+                Text(detail.score > 0 ? formatToShortNumber(detail.score, dil: AppLocale.paraDili) : ZeroLaw.notYet)
                     .font(.system(size: normalize(detail.score > 0 ? 20 : 13), weight: .black, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -620,7 +620,7 @@ struct LiveEventDetailView: View {
             Spacer()
 
             // ZERO LAW — sıfır skorlu katılımcı satırı "0" basmaz.
-            Text(entry.score > 0 ? formatToShortNumber("\(entry.score)") : ZeroLaw.notYet)
+            Text(entry.score > 0 ? formatToShortNumber(entry.score, dil: AppLocale.paraDili) : ZeroLaw.notYet)
                 .font(.system(size: normalize(entry.score > 0 ? 12 : 9), weight: .black, design: .monospaced))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

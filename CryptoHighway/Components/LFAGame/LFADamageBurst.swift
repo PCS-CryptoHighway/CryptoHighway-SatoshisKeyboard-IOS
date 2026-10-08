@@ -85,6 +85,6 @@ enum DamageBurstEmitter {
         // "hiçbir yuvarlama oyuncunun LEHİNE olamaz" (TrueScale.swift başlığı) →
         // kanonik geçit floor'lar ve kademe atlamasını da klipler (999_999 → "999.9K",
         // yereldeki hâli "1000.0K" idi).
-        formatToShortNumber(value)
+        formatToShortNumber(value, dil: AppLocale.paraDili)
     }
 }

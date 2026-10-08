@@ -614,7 +614,7 @@ struct LongShortSheet: View {
 
                 // 2026-05-04 — Coin info row her zaman market price gösterir
                 // (referans). Limit fiyat girişi ayrı bir card'da (limitPriceCard).
-                Text("$\(formattedPrice(marketVM.lastPrice))")
+                Text("$\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))")
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
@@ -699,7 +699,7 @@ struct LongShortSheet: View {
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSolukIkincil)
 
-            Text("$\(formattedPrice(Double(limitPriceInput) ?? 0))")
+            Text("$\(formattedPrice(Double(limitPriceInput) ?? 0, dil: AppLocale.paraDili))")
                 .font(.inter(normalize(32), weight: .bold))
                 .foregroundStyle(isLimitPriceActive ? Color.rdlMetin : Color.rdlSolukIkincil)
                 .padding(.top, normalizeHeight(8))
@@ -753,7 +753,7 @@ struct LongShortSheet: View {
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
-                Text("$\(formattedPrice(marketVM.lastPrice))")
+                Text("$\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
             }

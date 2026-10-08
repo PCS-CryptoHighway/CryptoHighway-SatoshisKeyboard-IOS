@@ -502,7 +502,7 @@ struct ShowcaseManagement: View {
                                 .foregroundStyle(Color.rdlMetin)
                             // ZERO LAW — bu seçici userItems'ı filtrelemiyor;
                             // tükenmiş relic "x0" basardı.
-                            Text(item.quantity > 0 ? "x\(item.quantity)" : ZeroLaw.notYet)
+                            Text(item.quantity > 0 ? "\(item.quantity)x" : ZeroLaw.notYet)
                                 .font(.inter(normalize(11), weight: .medium))
                                 .foregroundStyle(Color.rdlSoluk)
                         }

@@ -69,10 +69,10 @@ struct OrderPresenceCard: View {
                     // "your 0" basıyordu. Katkı sayacı kımıldamadıysa rakam
                     // değil ileri bakan eşik cümlesi; sahte puan uydurulmaz.
                     let mine = me.points > 0
-                        ? "your \(formatToShortNumber("\(me.points)"))"
+                        ? "your \(formatToShortNumber(me.points, dil: AppLocale.paraDili))"
                         : "your first mark awaits"
                     Text(members > 0
-                         ? "\(formatToShortNumber("\(members)")) strong · your order #\(rank) · \(mine)"
+                         ? "\(formatToShortNumber(members, dil: AppLocale.paraDili)) strong · your order #\(rank) · \(mine)"
                          : "your order #\(rank) · The Convergence · \(mine)")
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlSolukIkincil)

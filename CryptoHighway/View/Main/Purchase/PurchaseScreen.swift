@@ -475,14 +475,14 @@ struct PurchaseScreen: View {
                         // pts" basılmaz; VIP puanı efor sayacıdır, para değil.
                         Text(next.pointsNeeded > 0
                              ? String(format: AppLocale.t("purchase.vip.ptsTo"),
-                                      formatToShortNumber("\(next.pointsNeeded)"), next.name)
+                                      formatToShortNumber(next.pointsNeeded, dil: AppLocale.paraDili), next.name)
                              : String(format: AppLocale.t("purchase.vip.ready"), next.name.buyukHarf(.kod)))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlSolukIkincil)
                     } else {
                         let lifetime = s.lifetimePoints ?? 0
                         Text(lifetime > 0
-                             ? String(format: AppLocale.t("purchase.vip.lifetimeMax"), formatToShortNumber("\(lifetime)"))
+                             ? String(format: AppLocale.t("purchase.vip.lifetimeMax"), formatToShortNumber(lifetime, dil: AppLocale.paraDili))
                              : String(format: AppLocale.t("purchase.vip.lifetimeNone"), ZeroLaw.notYet))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlSolukIkincil)
@@ -1586,7 +1586,7 @@ private struct PathLedger: View {
                     HStack(spacing: normalizeWidth(16)) {
                         if streak > 0 {
                             ledgerStat(
-                                formatToShortNumber(streak),
+                                formatToShortNumber(streak, dil: AppLocale.paraDili),
                                 gained > 0 ? String(format: AppLocale.t("purchase.path.dayStreakGain"), "\(gained)") : AppLocale.t("purchase.path.dayStreak")
                             )
                         }
@@ -1597,7 +1597,7 @@ private struct PathLedger: View {
                             // kimlik kartında (CharacterHeroCard:164) "747.3B"
                             // görünüyor. Oyunun en büyük rakamı, para yüzeyinde
                             // okunamaz hâlde ve satırı kırarak duruyordu.
-                            ledgerStat(formatToShortNumber(peakCombo), AppLocale.t("purchase.path.peakCombo"))
+                            ledgerStat(formatToShortNumber(peakCombo, dil: AppLocale.paraDili), AppLocale.t("purchase.path.peakCombo"))
                         }
                         if ordersVM.available, let me = ordersVM.standings?.me, let rank = me.rank {
                             ledgerStat("#\(rank)", String(format: AppLocale.t("purchase.path.rank"), me.order))
@@ -1690,7 +1690,7 @@ private struct OrderStandingStrand: View {
                         .rdlYazi(.satir)
 
                     if let members, members > 0 {
-                        Text(String(format: AppLocale.t("purchase.orders.stand"), formatToShortNumber(members), peopleUpper(me.order)))
+                        Text(String(format: AppLocale.t("purchase.orders.stand"), formatToShortNumber(members, dil: AppLocale.paraDili), peopleUpper(me.order)))
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(Color.rdlMetin.opacity(0.82))
                             .fixedSize(horizontal: false, vertical: true)

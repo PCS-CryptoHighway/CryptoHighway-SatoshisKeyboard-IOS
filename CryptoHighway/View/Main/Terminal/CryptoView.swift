@@ -247,6 +247,7 @@ struct CryptoView: View {
                         symbol: selectedCoin,
                         price: marketVM.lastPrice,
                         dayChangePct: marketVM.dayChangePct,
+                        degisimBilinen: marketVM.dayChangeBilinen,
                         action: {
                             hapticFeedback()
                             showCoinSelectSheet = true

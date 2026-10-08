@@ -252,7 +252,7 @@ struct VIPStatusView: View {
                 // kımıldamadıysa kelime kazınır; sahte puan uydurulmaz.
                 // (VIP puanı bir efor/birikim sayacıdır, para bakiyesi DEĞİL.)
                 let lifetime = s.lifetimePoints ?? 0
-                Text(lifetime > 0 ? formatToShortNumber("\(lifetime)") : ZeroLaw.notYet)
+                Text(lifetime > 0 ? formatToShortNumber(lifetime, dil: AppLocale.paraDili) : ZeroLaw.notYet)
                     .font(.system(size: normalize(lifetime > 0 ? 22 : 14), weight: .black, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -349,7 +349,7 @@ struct VIPStatusView: View {
                     .foregroundStyle(here ? accent : (lit ? Color.rdlMetin : Color.rdlSolukIkincil))
                 // ZERO LAW — giriş kademesinin eşiği 0'dır; "0 puan" basılmaz.
                 Text(t.minPoints > 0
-                     ? AppLocale.t("vip.ladder.threshold", formatToShortNumber(t.minPoints))
+                     ? AppLocale.t("vip.ladder.threshold", formatToShortNumber(t.minPoints, dil: AppLocale.paraDili))
                      : AppLocale.t("vip.ladder.entry"))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                     .foregroundStyle(Color.rdlSolukIkincil)
@@ -417,7 +417,7 @@ struct VIPStatusView: View {
                 Spacer()
                 // ZERO LAW — eşikteyken "0 pts to go" değil, varış bildirimi.
                 Text(next.pointsNeeded > 0
-                     ? AppLocale.t("vip.ptsToGo", formatToShortNumber("\(next.pointsNeeded)"))
+                     ? AppLocale.t("vip.ptsToGo", formatToShortNumber(next.pointsNeeded, dil: AppLocale.paraDili))
                      : AppLocale.t("vip.tierReady"))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.rdlSolukIkincil)
@@ -600,7 +600,7 @@ private struct ThroneReignLedger: View {
         guard delta > 0 else { return }                  // büyüme yoksa uydurma yok → doktrin satırı
 
         let throne = (tierName?.isEmpty == false) ? AppLocale.t("vip.reign.throneNamed", tierName!) : AppLocale.t("vip.reign.throne")
-        reignLine = AppLocale.t("vip.reign.line", throne, formatToShortNumber("\(delta)"))
+        reignLine = AppLocale.t("vip.reign.line", throne, formatToShortNumber(delta, dil: AppLocale.paraDili))
         withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.1)) { reveal = true }
     }
 }
@@ -623,7 +623,7 @@ private struct ThroneCourtStanding: View {
     var body: some View {
         VStack(spacing: normalizeHeight(2)) {
             // Kolektif içindeki yerin — GERÇEK server rank'ı (me.rank / members).
-            Text(String(format: AppLocale.t("vip.court.rank"), rank, formatToShortNumber("\(members)"), peopleTitle))
+            Text(String(format: AppLocale.t("vip.court.rank"), rank, formatToShortNumber(members, dil: AppLocale.paraDili), peopleTitle))
                 .foregroundStyle(accent.opacity(0.85))
                 .rdlYazi(.satir)
             if inVanguard {

@@ -399,7 +399,7 @@ class NewTerminalViewModel: ObservableObject {
         let kotaDolar = P1XSymbol.isSoftCurrency(pair.quoteAsset)
         let quoteName = pair.quoteItemName ?? pair.quoteAsset
         let kotaTutari = { (ham: String) -> String in
-            kotaDolar ? P1XSymbol.dolar(ham, dil: AppLocale.paraDili) : "\(formattedPrice(ham)) \(quoteName)"
+            kotaDolar ? P1XSymbol.dolar(ham, dil: AppLocale.paraDili) : "\(formattedPrice(ham, dil: AppLocale.paraDili)) \(quoteName)"
         }
 
         let priceString = pairSnapShot?.lastPrice ?? pair.lastPrice ?? "0"

@@ -847,7 +847,7 @@ struct StreakHubView: View {
         // SAYI POLİTİKASI §7b.5 (2026-08-20): mühür KORUNDU (silinmez), ama
         // gövde kanonik floor geçidine devredildi — diriltildiği gün HALF-UP
         // ile dirilmesin. Kusurlu biçimi mühürlemek, kusuru mühürlemektir.
-        formatToShortNumber(value)
+        formatToShortNumber(value, dil: AppLocale.paraDili)
     }
 
     /// Tier rate formatı: 0.00009% → 1.5K% → 1M%
@@ -879,7 +879,7 @@ struct StreakHubView: View {
     private func formatTierRate(_ value: Double) -> String {
         if value >= 1_000_000 { return "1M%" }
         // §7b.5: floor geçidi + "%" — yerel "%.1fK%%" HALF-UP idi (2_950 → "3.0K%").
-        if value >= 1_000 { return formatToShortNumber(value) + "%" }
+        if value >= 1_000 { return formatToShortNumber(value, dil: AppLocale.paraDili) + "%" }
         if value >= 100 { return String(format: "%.0f%%", value) }
         if value >= 1 { return String(format: "%.1f%%", value) }
         if value >= 0.00001 { return Self.tamOran(value) }

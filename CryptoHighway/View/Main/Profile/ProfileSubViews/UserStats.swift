@@ -229,7 +229,7 @@ struct UserStats: View {
                     }
                     Spacer()
                     // ZERO LAW — geçmiş dönem satırı "0" basmaz.
-                    Text(ZeroLaw.count(formatted: formatToShortNumber(Double(m.score) ?? 0), empty: ZeroLaw.unmarked))
+                    Text(ZeroLaw.count(formatted: formatToShortNumber(Double(m.score) ?? 0, dil: AppLocale.paraDili), empty: ZeroLaw.unmarked))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.rdlMetin)
                 }

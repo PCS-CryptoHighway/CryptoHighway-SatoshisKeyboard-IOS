@@ -390,6 +390,12 @@ struct ErrorMapper {
             return fromAPIError(apiError)
         }
 
+        // Ham URLError (APIError'a sarılmamış): `localizedDescription` CİHAZ
+        // dilinde konuşur — EN ekranda TR satır basardı (K6 · I-K6-9 dil rolü).
+        if let urlError = error as? URLError {
+            return AppError(code: .network, key: "errors.auth.network", original: urlError)
+        }
+
         // Try Backend Error Code (from server response)
         if let errorCode = nsError.userInfo["errorCode"] as? String,
             let mapped = backendErrorMap[errorCode]

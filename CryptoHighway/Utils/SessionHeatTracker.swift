@@ -49,9 +49,9 @@ final class SessionHeatTracker {
     /// Heat bandı etiketi ("×3  ASCENDING") — 3'ün altında nil (band görünmez).
     var bandLabel: String? {
         let n = level
-        if n >= 8 { return "×\(n)  UNSTOPPABLE" }
-        if n >= 5 { return "×\(n)  UNCHAINED" }
-        if n >= 3 { return "×\(n)  ASCENDING" }
+        if n >= 8 { return "\(n)x  UNSTOPPABLE" }
+        if n >= 5 { return "\(n)x  UNCHAINED" }
+        if n >= 3 { return "\(n)x  ASCENDING" }
         return nil
     }
 
@@ -61,9 +61,9 @@ final class SessionHeatTracker {
     /// (gerçek sayım render'da registerWin ile bir kez). Denetim: heat over-count fix.
     var projectedBandLabel: String? {
         let n = level + 1
-        if n >= 8 { return "×\(n)  UNSTOPPABLE" }
-        if n >= 5 { return "×\(n)  UNCHAINED" }
-        if n >= 3 { return "×\(n)  ASCENDING" }
+        if n >= 8 { return "\(n)x  UNSTOPPABLE" }
+        if n >= 5 { return "\(n)x  UNCHAINED" }
+        if n >= 3 { return "\(n)x  ASCENDING" }
         return nil
     }
 

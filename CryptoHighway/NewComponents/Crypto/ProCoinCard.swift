@@ -13,6 +13,8 @@ struct ProCoinCard: View {
     let symbol: String
     let price: Double
     let dayChangePct: Double
+    /// Yüzde sunucudan geldi mi; gelmediyse `—` (uydurma `0.00%` yok).
+    var degisimBilinen: Bool = true
     var action: () -> Void = {}
 
     private var changeColor: Color {
@@ -22,8 +24,11 @@ struct ProCoinCard: View {
     }
 
     private var changeText: String {
-        let sign = dayChangePct >= 0 ? "+" : ""
-        return "\(sign)\(String(format: "%.2f", dayChangePct))%"
+        // K6 (I-K6-9): EN `+1.20%` · TR `+%1,20`; sıfır işaretsiz (`0.00%`).
+        // Değer bilinmiyorsa (ticker gelmedi / fiyat yok) `—`: eski `+0.00%`
+        // gelmemiş veriyi "değişmedi" diye okutuyordu.
+        guard degisimBilinen, price > 0 else { return "—" }
+        return SKSayi.yuzde(dayChangePct, dil: AppLocale.paraDili)
     }
 
     private var priceText: String {
@@ -31,7 +36,7 @@ struct ProCoinCard: View {
         // Görsel tur 2 — "$65145" ham format, aynı ekrandaki büyük fiyatın
         // "65,145.00" biçimiyle çelişiyordu; tek kaynak: CoinValue ile aynı
         // formattedPrice (SymbolFormatting) helper'ı.
-        return "$\(formattedPrice(price))"
+        return "$\(formattedPrice(price, dil: AppLocale.paraDili))"
     }
 
     // Canlı nabız — CoinValue "Live Pulse" grameriyle aynı (kanıtlı desen):

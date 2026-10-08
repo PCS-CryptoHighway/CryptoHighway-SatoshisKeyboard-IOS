@@ -171,7 +171,7 @@ struct RecordHallView: View {
                         .tracking(1)
                         .foregroundStyle(Color.rdlMetin)
 
-                    Text(RecordHallMetin.tf("recordhall.file.power") + " ×\(dosya.power)")
+                    Text(RecordHallMetin.tf("recordhall.file.power") + " \(dosya.power)x")
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
                         .foregroundStyle(Color.rdlSoluk)
 

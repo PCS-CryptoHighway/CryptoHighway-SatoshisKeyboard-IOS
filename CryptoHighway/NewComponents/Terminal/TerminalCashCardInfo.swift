@@ -54,7 +54,7 @@ struct TerminalCashCardInfo: View {
         if P1XSymbol.isSoftCurrency(pair.quoteAsset) {
             return P1XSymbol.dolar(ham, dil: AppLocale.paraDili)
         }
-        return "\(formattedPrice(ham)) \(pair.quoteItemName ?? pair.quoteAsset)"
+        return "\(formattedPrice(ham, dil: AppLocale.paraDili)) \(pair.quoteItemName ?? pair.quoteAsset)"
     }
 
     /// Oran satırı (dil-rol K9): sunucunun son fiyatı > 0 ise "1 X = Y";

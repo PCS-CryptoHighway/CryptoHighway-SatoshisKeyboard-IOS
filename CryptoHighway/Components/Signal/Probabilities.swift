@@ -146,7 +146,7 @@ struct Probabilities: View {
                         Text("MTPI")
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
-                        Text("\(formattedPrice(mtpi))")
+                        Text("\(formattedPrice(mtpi, dil: AppLocale.paraDili))")
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
                                 mtpi > 0
@@ -198,7 +198,7 @@ struct Probabilities: View {
                         Text("LTPI")
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
-                        Text("\(formattedPrice(ltpi))")
+                        Text("\(formattedPrice(ltpi, dil: AppLocale.paraDili))")
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
                                 ltpi > 0

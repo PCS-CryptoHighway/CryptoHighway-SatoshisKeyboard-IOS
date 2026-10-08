@@ -719,7 +719,7 @@ struct AccountInfo: View {
             DispatchQueue.main.async {
                 dogrulamaGonderiliyor = false
                 if let hata {
-                    dogrulamaHatasi = hata.localizedDescription
+                    dogrulamaHatasi = ErrorMapper.toAppError(hata).localizedDescription   // uygulama dili (K6)
                 } else {
                     dogrulamaGonderildi = true
                 }

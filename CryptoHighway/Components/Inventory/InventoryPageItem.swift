@@ -83,7 +83,7 @@ struct InventoryPageItem: View {
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
-                    Text("×\(quantity)")
+                    Text("\(quantity)x")
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlSoluk)
                     if isNew {

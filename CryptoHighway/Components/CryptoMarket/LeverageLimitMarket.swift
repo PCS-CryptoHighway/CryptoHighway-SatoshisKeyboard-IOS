@@ -41,7 +41,7 @@ struct LeverageLimitMarket: View {
                     CustomRoundedTextField(
                         value: $limitInput,
                         placeholder:
-                            "\(formattedPrice(marketVM.lastPrice))",
+                            "\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))",
                         isFocused: $isLimitFocused
                     )
                     .disabled(selection == 0 ? false : true)

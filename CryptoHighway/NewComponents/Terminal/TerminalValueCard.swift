@@ -62,7 +62,7 @@ struct TerminalValueCard: View {
             VStack {
                 // Canlı binlik ayraç — bakiye/kur satırıyla AYNI en_US lehçesi
                 // (formattedQuantity); vm'deki ham değer değişmez, yalnız gösterim.
-                Text(formattedQuantity(valueText))
+                Text(formattedQuantity(valueText, dil: AppLocale.paraDili))
                     .font(.inter(24, weight: .bold))
                     .monospacedDigit()
                     // KADEME 1 — vuruş anında ısı/buz, sonra öz renge döner
@@ -100,7 +100,7 @@ struct TerminalValueCard: View {
                     // (placeholder dalı zaten boşlukluydu).
                     let text = kotaDolar
                         ? P1XSymbol.dolar(hasEstimate ? estimatedText : "000000", dil: AppLocale.paraDili)
-                        : (hasEstimate ? "\(formattedPrice(estimatedText)) \(quoteUnit)" : "0000.00 \(quoteUnit)")
+                        : (hasEstimate ? "\(formattedPrice(estimatedText, dil: AppLocale.paraDili)) \(quoteUnit)" : "0000.00 \(quoteUnit)")
                     let showSkeleton = isLoading || awaitingQuote
 
                     Text(text)
@@ -193,7 +193,7 @@ struct TerminalValueCard: View {
         let charW = normalize(28) * 0.60
         let olculenW: CGFloat = valueTextWidth > 0
             ? valueTextWidth + (hit.tone == .heat ? charW : 0)
-            : CGFloat(max(formattedQuantity(new).count, 1)) * charW
+            : CGFloat(max(formattedQuantity(new, dil: AppLocale.paraDili).count, 1)) * charW
         let unitX: CGFloat = cardWidth > 0
             ? min(0.94, 0.5 + (olculenW / 2 - charW * 0.5) / cardWidth)
             : 0.62

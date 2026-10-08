@@ -18,8 +18,13 @@ enum APIError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL: return "Invalid URL."
-        case .network(let e): return "Network Error: \(e.localizedDescription)"
+        // K6 (I-K6-9) DİL ROLÜ: oyuncuya giden hata satırı UYGULAMA dilinde.
+        // `URLError.localizedDescription` CİHAZ dilinde gelir — EN ekranda
+        // "Network Error: Sunucuya bağlanılamadı." basıyordu (Pro grafiği,
+        // `ChartErrorView`). Sabit EN önekler de TR ekranda EN kalıyordu.
+        // Anahtarlar `ErrorMapper.fromAPIError` ile aynı (tek dil kaynağı).
+        case .invalidURL: return AppLocale.t("errors.api.invalidURL")
+        case .network: return AppLocale.t("errors.auth.network")
         case .server(let status, let message):
             if let message,
                 let data = message.data(using: .utf8),
@@ -43,10 +48,12 @@ enum APIError: Error, LocalizedError {
 
             // fallback
             return String(format: AppLocale.t("errors.serverStatus"), status, message ?? AppLocale.t("errors.noMessage"))
-        case .decoding(let e):
-            return "Decoding Error: \(e.localizedDescription)"
-        case .unknown(let e): return e.localizedDescription
-        case .emptyResponse: return "Empty Response."
+        case .decoding:
+            return AppLocale.t("errors.api.decoding")
+        case .unknown(let e):
+            // URLError'ı sarmalayan yol da cihaz dilinde konuşur → ağ satırı.
+            return e is URLError ? AppLocale.t("errors.auth.network") : e.localizedDescription
+        case .emptyResponse: return AppLocale.t("errors.api.emptyResponse")
         }
     }
 

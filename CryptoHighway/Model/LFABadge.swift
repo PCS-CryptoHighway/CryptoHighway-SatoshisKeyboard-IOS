@@ -117,7 +117,7 @@ enum LFAGoldBonusu {
     static func satir(yuzde: Double) -> String {
         let govde = yuzde == yuzde.rounded()
             ? TrueScale.exact(Int(yuzde), dil: AppLocale.paraDili)
-            : String(format: "%.1f", yuzde)
+            : SKSayi.sayi(yuzde, hane: 1, dil: AppLocale.paraDili)   // K6: TR `70,5`
         return AppLocale.t("lfa.gold.bonusLine", govde)
     }
 

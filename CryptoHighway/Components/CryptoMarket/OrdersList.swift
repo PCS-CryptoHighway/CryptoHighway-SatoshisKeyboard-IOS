@@ -30,9 +30,13 @@ struct OrdersList: View {
                         direction: order.direction,
                         side: order.side
                     ).isShort ? Color.brandRed : Color.brandGreen,
-                    sizeUsd: formattedPrice(order.sizeUsd),
-                        marginUsd: formattedPrice(order.marginUsd),
-                    limitPrice: formattedPrice(order.price),
+                    // HAM sunucu metni: kart kendisi biçimler. Önceden burada
+                    // biçimlenip kartta YENİDEN ayrıştırılıyordu; `Decimal(string:)`
+                    // binlik virgülde durur → limit $84,409.80 kartta `$84` okunurdu
+                    // (ölçüldü 2026-10-08, K6 I-K6-9; TR'de nokta binlik daha da bozar).
+                    sizeUsd: order.sizeUsd,
+                    marginUsd: order.marginUsd,
+                    limitPrice: order.price ?? "",
                     tpSl: {
                         //MARK: tpSl Action
                         selectedOrder = order

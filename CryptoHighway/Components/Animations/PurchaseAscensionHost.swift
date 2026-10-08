@@ -147,7 +147,7 @@ private struct PurchaseAscensionOverlay: View {
         }
         guard let members = s.orders?.first(where: { $0.order == me.order })?.members,
               members > 0 else { return nil }
-        return (String(format: AppLocale.t("asc.markedAmong"), formatToShortNumber(members), worn.title), worn.accent)
+        return (String(format: AppLocale.t("asc.markedAmong"), formatToShortNumber(members, dil: AppLocale.paraDili), worn.title), worn.accent)
     }
     private var rays: Int { payload.rank >= 2 ? 24 : 16 }
     private var isSupernova: Bool { payload.rank >= 2 }

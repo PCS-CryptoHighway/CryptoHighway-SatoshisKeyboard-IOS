@@ -301,10 +301,8 @@ struct LFABadgeSection: View {
     }
 
     private func formatPassiveValue(_ value: Double) -> String {
-        if value == value.rounded() {
-            return String(format: "%.0fx", value)
-        }
-        return String(format: "%.1fx", value)
+        // KARAR 62 (I-K6-9): EN `1.5x` · TR `1,5x`; tam sayıda ondalık yok.
+        SKSayi.sayi(value, hane: value == value.rounded() ? 0 : 1, dil: AppLocale.paraDili) + "x"
     }
 }
 
