@@ -33,6 +33,10 @@ tabloda öyle bir anahtar yoksa dize OLDUĞU GİBİ okunur — sessiz İngilizce
   A4 İSTİSNA BAYAT — `ISTISNA` girdisinin dizesi dosyasında a11y
      modifier'ında artık yoksa 🔴.
   A5 VAKUM — ≥ 190 a11y modifier'ı, ≥ 60 literal, ≥ 45 anahtar ayrıştırıldı.
+  A6 ARGÜMAN SAYISI — argümanlı biçim kapısı (`AppLocale.t/plural("k", …)` ·
+     `<Ad>Metin.tf("k", …)`) şablonun istediğinden AZ argüman veremez: eksik
+     `%n$@` `String(format:)`ta tanımsız bellek okur (çöküş ya da çöp ses).
+     Bulgu: `HighWaterHall` `highwater.a11y.rung` 4 yer tutucu, 3 argüman.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: kök ya da tablo okunamazsa 2 döner.
 """
@@ -63,6 +67,8 @@ PARCA = re.compile(r"^[A-Za-z0-9_\.\-]*\.[A-Za-z0-9_\.\-]*$")
 # İki konumsal argümanlı kapı: ikincisi EN yedeğidir (`SKPiyasaMetin.t(_ anahtar, _ varsayilan)`).
 YEDEKLI_IMZA = re.compile(r"static func t\(_ \w+: String, _ \w+: String\) -> String")
 HARF = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşü]{2}")
+BICIM = re.compile(r"%%|%(?:(\d+)\$)?[-+ 0#']*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfFeEgGcCsSp]")
+CAGRI = re.compile(r"(?:AppLocale\.(?:t|plural)|\b[A-Z]\w*Metin\.tf)\(\s*\"([A-Za-z0-9_.\-]+)\"")
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 
 
@@ -217,6 +223,39 @@ def degerlendir(dosya: str, metin: str, onceki: str, sonra: str, ara: bool, en: 
     return "ihlal", f"dil kapısı dışında ({ad or '?'}{':' + etiket if etiket else ''})"
 
 
+def gereken_arguman(v: str) -> int:
+    mx = sira = 0
+    for m in BICIM.finditer(v):
+        if m.group(0) == "%%":
+            continue
+        if m.group(1):
+            mx = max(mx, int(m.group(1)))
+        else:
+            sira += 1
+            mx = max(mx, sira)
+    return mx
+
+
+def arguman_sayisi(a: str) -> int:
+    """Çağrı argümanlarının üst düzey sayısı (anahtar dahil), `value:` yedeği hariç."""
+    d, n, j = 0, 1, 0
+    while j < len(a):
+        c = a[j]
+        if c == '"':
+            j = dize_sonu(a, j)[0]
+            continue
+        if c in "([{":
+            d += 1
+        elif c in ")]}":
+            d -= 1
+        elif c == "," and d == 0:
+            n += 1
+        j += 1
+    if re.search(r",\s*value\s*:", a):
+        n -= 1
+    return n
+
+
 def main() -> int:
     if not UYG.is_dir() or not (LOC / "en.lproj").is_dir():
         print("⚠ ÖLÇÜLEMEDİ: uygulama kökü ya da Localization yok")
@@ -259,6 +298,30 @@ def main() -> int:
                     ihlal.append(f"A1 {dosya}:{satir} sabit dize \"{metin}\" — {neden}")
                 elif tur == "eksik":
                     ihlal.append(f"A2 {dosya}:{satir} {neden}")
+
+    # A6 — argümanlı kapı eksik argüman veremez (argümansız `t("k")` + dış
+    # `String(format:)` deseni burada sayılmaz; S2/S7 onun yasasıdır).
+    n_cagri = 0
+    for p in sorted(UYG.rglob("*.swift")):
+        s = p.read_text(encoding="utf-8")
+        for m in CAGRI.finditer(s):
+            k = m.group(1)
+            if k not in en:
+                continue
+            bas = s.index("(", m.start()) + 1
+            try:
+                a = s[bas:arguman_sonu(s, bas)]
+            except ValueError:
+                continue
+            verilen = arguman_sayisi(a) - 1
+            if verilen == 0:
+                continue
+            n_cagri += 1
+            if verilen < gereken_arguman(en[k]):
+                ihlal.append(f"A6 {p.relative_to(UYG)}:{s.count(chr(10), 0, m.start()) + 1} `{k}` "
+                             f"{gereken_arguman(en[k])} yer tutucu, {verilen} argüman")
+    if n_cagri < 250:
+        ihlal.append(f"A5 VAKUM: argümanlı kapı çağrısı {n_cagri} (≥250)")
 
     # A3 — onaysız TR defteri
     if not ONAYSIZ.is_file():

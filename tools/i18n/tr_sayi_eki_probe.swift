@@ -121,6 +121,15 @@ struct TrSayiEkiProbe {
         bak("%d'inki", [2], "2'ninki")
         bak("%d'inki", [6], "6'nınki")
         bak("%d'inki", [3], "3'ünki")
+        // a11y ilerleme sayaçları (Blok 132) — VoiceOver "N of M" → TR "M X'in N'i"
+        bak("%2$d zincirin %1$d'i", [1, 12], "12 zincirin 1'i")
+        bak("%2$d zincirin %1$d'i", [2, 12], "12 zincirin 2'si")
+        bak("%2$d zincirin %1$d'i", [3, 12], "12 zincirin 3'ü")
+        bak("%2$d zincirin %1$d'i", [6, 12], "12 zincirin 6'sı")
+        bak("%2$d zincirin %1$d'i", [10, 12], "12 zincirin 10'u")
+        bak("%2$d görevin %1$d'i toplandı", [1, 3], "3 görevin 1'i toplandı")
+        bak("%2$d görevin %1$d'i toplandı", [2, 3], "3 görevin 2'si toplandı")
+        bak("%2$d görevin %1$d'i toplandı", [3, 3], "3 görevin 3'ü toplandı")
         // Canlı şablonlar (Blok 122): tr.lproj'daki sayı+ekli HER şablon BİREBİR
         // (nöbet S6). daily.claimDay Daily Return döngüsünün 28 gününün hepsi.
         // daily.claimDay

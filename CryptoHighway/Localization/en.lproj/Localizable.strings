@@ -2682,6 +2682,15 @@
 "a11y.days.zero" = "No %@ yet, day one";
 "a11y.count.has" = "%1$d %2$@";
 "a11y.count.zero" = "No %@ yet, not started";
+// Ilerleme sayaclari — "N of M" (iOS Blok 132; TR kesir "M X'in N'i", sayi eki TurkceSayiEki)
+"a11y.chains.of" = "%1$d of %2$d chains";
+"a11y.chains.zero" = "No chains yet, target %d";
+"a11y.quests.claimed" = "%1$d of %2$d quests claimed";
+"a11y.quests.zero" = "No quests claimed yet, not started";
+"a11y.relics.owned" = "%1$d of %2$d relics owned";
+"a11y.relics.zero" = "No relics yet, not started";
+"a11y.target.of" = "%1$d of %2$d";
+"a11y.target.zero" = "Not started, target %d";
 "a11y.record.has" = "%1$@ record %2$d";
 "a11y.record.zero" = "%@ record not marked yet";
 "a11y.measure.has" = "%1$@ %2$d";

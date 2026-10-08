@@ -153,7 +153,7 @@ struct SideMenuView: View {
                                 // kendisiydi). PulseCategory.activityHub LEDGER'da yaşamaya
                                 // devam eder (tab rozeti katlaması ondan türetiliyor).
                                 MenuRowButton(
-                                    icon: "bolt.horizontal.circle", title: "Activity",
+                                    icon: "bolt.horizontal.circle", title: AppLocale.t("etiket.activity"),
                                     pulseCount: pulse.count(PulseCategory.activityHub), pulseKind: .claim
                                 ) {
                                     handleAction { router.pushActivity() }
@@ -323,7 +323,7 @@ struct SideMenuView: View {
                                     // PULSE — sinyal aginin buldugu "gercek 8. kaynak":
                                     // hedef karsilandi && !claimed (server alanlari).
                                     MenuRowButton(
-                                        icon: "target", title: "Daily-Challenge",
+                                        icon: "target", title: AppLocale.t("page.dailyChallenge"),
                                         pulseCount: pulse.count(.dailyChallenge), pulseKind: .claim
                                     ) {
                                         handleAction { router.pushDailyChallenge() }
@@ -336,7 +336,7 @@ struct SideMenuView: View {
                                     if seasonVM.available {
                                         // PULSE — claim-hazir tier sayisi (server `claimable`).
                                         MenuRowButton(
-                                            icon: "flag.checkered", title: "Highway-Pass",
+                                            icon: "flag.checkered", title: AppLocale.t("page.highwayPass"),
                                             pulseCount: pulse.count(.seasonTiers), pulseKind: .claim
                                         ) {
                                             handleAction { router.pushHighwayPass() }
@@ -346,7 +346,7 @@ struct SideMenuView: View {
                                     if eventsVM.available {
                                         // PULSE — katilabilir etkinlik (kazanilmamis → notice).
                                         MenuRowButton(
-                                            icon: "calendar.badge.clock", title: "Live-Events",
+                                            icon: "calendar.badge.clock", title: AppLocale.t("page.liveEvents"),
                                             pulseCount: pulse.count(.liveEventJoin), pulseKind: .notice
                                         ) {
                                             handleAction { router.pushLiveEvents() }
@@ -795,6 +795,10 @@ struct MenuSectionHeader: View {
 /// Default: collapsed. Minimalist = nefesli ve okunaklı, küçük değil.
 struct CollapsibleMenuSection<Content: View>: View {
     let title: String
+    /// Başlığın görünen hâliyle aynı sözlük anahtarı (W8/K3) — VoiceOver için.
+    private var sesliBaslik: String {
+        AppLocale.t(title.replacingOccurrences(of: "-", with: " ").buyukHarf(.kod))
+    }
     /// Kuşanılan doktrin aksanı — açık kategori bu renkte yanar (Ryu etkisi).
     var accent: Color = .brandCyan
     /// SİNYAL AĞI adım 4 — rollup rozeti: kapalı akordiyonun İÇİNDEKİ yaprak
@@ -897,11 +901,12 @@ struct CollapsibleMenuSection<Content: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(LFAPressStyle())
+            // Blok 132 — VoiceOver gördüğünü duyar: ham `title` ("Account-Management")
+            // değil, başlığın sözlükten geçmiş hâli (yukarıdaki `Text` ile aynı anahtar).
             .accessibilityLabel(
                 pulseCount > 0
-                    ? String(format: AppLocale.t("menu.section.a11y.ready"),
-                             title, pulseCount)
-                    : title
+                    ? AppLocale.t("menu.section.a11y.ready", sesliBaslik, pulseCount)
+                    : sesliBaslik
             )
 
             if isExpanded {

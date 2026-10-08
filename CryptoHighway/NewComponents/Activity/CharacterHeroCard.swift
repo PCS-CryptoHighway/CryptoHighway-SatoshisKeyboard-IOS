@@ -452,8 +452,8 @@ struct CharacterHeroCard: View {
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(ownedCount == 5 ? Color.brandGold : Color.rdlSolukIkincil)
                         .accessibilityLabel(ownedCount > 0
-                            ? "\(ownedCount) of 5 relics owned"
-                            : "No relics yet, not started")
+                            ? AppLocale.t("a11y.relics.owned", ownedCount, 5)
+                            : AppLocale.t("a11y.relics.zero"))
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(8), weight: .bold))
                         .foregroundStyle(accent.opacity(0.6))

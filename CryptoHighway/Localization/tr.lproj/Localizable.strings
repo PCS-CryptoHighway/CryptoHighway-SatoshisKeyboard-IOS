@@ -2620,6 +2620,15 @@
 "a11y.days.zero" = "Henüz %@ yok, ilk gün";
 "a11y.count.has" = "%1$d %2$@";
 "a11y.count.zero" = "Henüz %@ yok, başlamadı";
+// Ilerleme sayaclari — "N of M" (iOS Blok 132; TR kesir "M X'in N'i", sayi eki TurkceSayiEki)
+"a11y.chains.of" = "%2$d zincirin %1$d'i";
+"a11y.chains.zero" = "Henüz zincir yok, hedef %d";
+"a11y.quests.claimed" = "%2$d görevin %1$d'i toplandı";
+"a11y.quests.zero" = "Henüz görev toplanmadı, başlamadı";
+"a11y.relics.owned" = "%1$d relic elde, hedef %2$d";
+"a11y.relics.zero" = "Henüz relic yok, başlamadı";
+"a11y.target.of" = "%1$d, hedef %2$d";
+"a11y.target.zero" = "Başlamadı, hedef %d";
 "a11y.record.has" = "%1$@ rekoru %2$d";
 "a11y.record.zero" = "%@ rekoru henüz işaretlenmedi";
 "a11y.measure.has" = "%1$@ %2$d";

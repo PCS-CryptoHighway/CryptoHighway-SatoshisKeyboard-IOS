@@ -360,8 +360,8 @@ struct AchievementsView: View {
                         nearThreshold ? color.opacity(0.85) : Color.rdlMetin.opacity(0.45)
                     )
                     .accessibilityLabel(ach.progress.map { $0 > 0
-                        ? "\($0) of \(ach.threshold)"
-                        : "Not started, target \(ach.threshold)" } ?? AppLocale.t("sk.m3.durum.soruluyor"))
+                        ? AppLocale.t("a11y.target.of", $0, ach.threshold)
+                        : AppLocale.t("a11y.target.zero", ach.threshold) } ?? AppLocale.t("sk.m3.durum.soruluyor"))
             }
         }
         .frame(maxWidth: .infinity)

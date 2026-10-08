@@ -178,7 +178,11 @@ struct HighWaterHall: View {
 
     private func sesliCumle(_ olcu: HighWaterMeasure, _ okuma: RungReading) -> String {
         if case let .next(now, next, toGo) = okuma {
-            return ParallelLanesMetin.tf("highwater.a11y.rung", "\(now)", "\(next)", "\(toGo)")
+            // Blok 132 (A6) — şablon 4 yer tutucu ister; `%1$@` ölçünün başlığıdır
+            // (öteki dallardaki `basligi + ". " + …` ile aynı söz). Eksik argüman
+            // `String(format:)`ta tanımsız bellek okuyordu.
+            return ParallelLanesMetin.tf("highwater.a11y.rung", basligi(olcu, okuma),
+                                         "\(now)", "\(next)", "\(toGo)")
         }
         // "—" sesli okunmaz; ölçünün açıklaması + yokluğun sözü.
         if case .bilinmiyor = okuma {

@@ -2,3 +2,11 @@
 # Server i18n evi yalnız `sk.*` taşır; `a11y.*` iOS'un evidir. TR satırı tabloya yazılır ve
 # oyuncu TR'yi duyar; onay durumu burada durur. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c):
 # onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla.
+a11y.chains.of        # Blok 132 · Daily Challenge zincir sayacı
+a11y.chains.zero
+a11y.quests.claimed   # Blok 132 · görev şeridi
+a11y.quests.zero
+a11y.relics.owned     # Blok 132 · teçhizat relic sayacı
+a11y.relics.zero
+a11y.target.of        # Blok 132 · görev halkası + başarım rozeti
+a11y.target.zero

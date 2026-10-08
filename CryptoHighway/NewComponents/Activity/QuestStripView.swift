@@ -84,8 +84,8 @@ struct QuestStripView: View {
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlMetin.opacity(0.4))
                             .accessibilityLabel(claimedCount > 0
-                                ? "\(claimedCount) of \(quests.count) quests claimed"
-                                : "No quests claimed yet, not started")
+                                ? AppLocale.t("a11y.quests.claimed", claimedCount, quests.count)
+                                : AppLocale.t("a11y.quests.zero"))
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -298,8 +298,8 @@ struct QuestStripView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .accessibilityLabel(quest.progress > 0
-                            ? "\(quest.progress) of \(quest.target)"
-                            : "Not started, target \(quest.target)")
+                            ? AppLocale.t("a11y.target.of", quest.progress, quest.target)
+                            : AppLocale.t("a11y.target.zero", quest.target))
                 }
             }
             .frame(width: normalize(28), height: normalize(28))

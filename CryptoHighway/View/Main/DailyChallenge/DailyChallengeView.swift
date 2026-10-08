@@ -302,8 +302,8 @@ struct DailyChallengeView: View {
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .accessibilityLabel(s.currentChain > 0
-                            ? "\(s.currentChain) of \(s.targetChain) chains"
-                            : "No chains yet, target \(s.targetChain)")
+                            ? AppLocale.t("a11y.chains.of", s.currentChain, s.targetChain)
+                            : AppLocale.t("a11y.chains.zero", s.targetChain))
                 }
             }
 
