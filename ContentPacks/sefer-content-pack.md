@@ -94,7 +94,7 @@ adı (kaldıraçlı emir · sinyal · tarikat) — tek mekaniğe iki ad, iki mek
 | `UZAK_YOL` | FAR ROAD | UZAK YOL | 12 | 7 | *Twelve hours — the whole ceiling. Nothing you own covers the gap.* |
 
 12 saat = `MAX_OFFLINE_HOURS` (bilerek eşit; hat tavanı BÜYÜTMEZ). Kilitli yol "LOCKED"
-demez, mesafesini söyler: `sefer.road.opens` *"Opens on day %d of the chain."*
+demez, mesafesini söyler: `sefer.road.opens` *"Opens on day %d of your streak."*
 Üç lore da kaybın gerçek olduğunu söyler — sakinleştirme dili yok (nöbet Y7).
 
 ### 2.3 Kalibrasyon — bir SAYAÇ, bir zamanlayıcı DEĞİL (kanal: ZINCIR)
@@ -119,7 +119,7 @@ pasifin YERİNE geçmez, ÜSTÜNE gelir.
 
 | kod | EN | TR | açılış | kanal |
 |---|---|---|---|---|
-| `SLOT_1` | FIRST SLOT | BİRİNCİ SLOT | *Open on your first day of the chain.* | STREAK |
+| `SLOT_1` | FIRST SLOT | BİRİNCİ SLOT | *Open on the first day of your streak.* | STREAK |
 | `SLOT_2` | SECOND SLOT | İKİNCİ SLOT | *Open once the daily board has paid you — rank 25 or better.* | EARNED_RANK |
 | `SLOT_3` | THIRD SLOT | ÜÇÜNCÜ SLOT | *Open at the middle of the loop.* (KALIBRASYON_2) | ZINCIR |
 
