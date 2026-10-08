@@ -283,6 +283,7 @@ final class PulseLedger: ObservableObject {
         // pulse 0; istek 60s throttle'li hafif GET (firtina yok).
         ReforgeTrialViewModel.shared.fetchIfStale()
         Task { @MainActor in MyOrdersViewModel.shared.fetchIfStale() }
+        trainNabziniTazele()
     }
 
     // MARK: - Okuma (agac API'si — kategori sayilari HER ZAMAN turetilir)
@@ -304,6 +305,20 @@ final class PulseLedger: ObservableObject {
         guard unreadNoticesBridge != n else { return }
         unreadNoticesBridge = n
         recompute()
+    }
+
+    // TI-4 · Train nabzı: `GET /sk/train/home` › `nabiz` (bekleyen karne + açık sinyal).
+    // Okuyucusu I4-K2 rozeti (defteri gözler; yeni UserDefaults anahtarı yok); bayrak/oturum yoksa 0, 60 sn'de bir.
+    @Published private(set) var trainNabiz = 0
+    private var trainNabizAni = Date.distantPast
+    private func trainNabziniTazele() {
+        guard Date().timeIntervalSince(trainNabizAni) > 60 else { return }
+        trainNabizAni = Date()
+        Task { @MainActor in
+            let acik = FeatureGate.trainSurfaceEnabled && SKTrainServisi.istenebilir
+            let n = acik ? ((try? await SKTrainServisi.ortak.home()).map { $0.nabiz.bekleyenKarne + $0.nabiz.acikSinyal } ?? 0) : 0
+            if trainNabiz != n { trainNabiz = n }
+        }
     }
 
     func count(_ key: PulseKey) -> Int { signals[key] ?? 0 }

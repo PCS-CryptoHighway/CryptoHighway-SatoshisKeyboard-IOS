@@ -111,8 +111,6 @@ ROUTER_PARCALARI = [
 ]
 # R4 — iskelet mandalı. Kök dolunca satır SİLİNİR.
 ISKELET_KOKLER = {
-    "SKYollar.swift": "TI-4",
-    "SKTrainIlerleme.swift": "TI-4",
 }
 ISKELET_KALIPLAR = {
     "SKKalipTpSlTur.swift": "TI-3a",
