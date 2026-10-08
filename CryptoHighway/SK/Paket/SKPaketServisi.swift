@@ -166,6 +166,17 @@ struct SKPaketDTO: Decodable, Equatable, Hashable, Identifiable {
     /// Hediye paketi — yalnız Cosmetic Pack'te; alan gelmezse düğme çizilmez.
     let gift: SKPaketHediyeDTO?
 
+    /// Kartın açıklaması seçili dilde: Server i18n `paket.json` `blurb.<id>`
+    /// (Blok 101; EN = `PACKS` blurb'ı bayt bayt). DTO'nun `blurb`ı yalnız
+    /// EN'dir — yalnız kataloğun tanımadığı kimlikte yedek.
+    var aciklama: String {
+        switch id {
+        case "scroll": return AppLocale.t("sk.paket.blurb.scroll", value: blurb)
+        case "cosmetic": return AppLocale.t("sk.paket.blurb.cosmetic", value: blurb)
+        default: return blurb
+        }
+    }
+
     /// Sunucunun fiyat verdiği paralar — fiyatı olmayan para seçilmez. KEYS
     /// yalnız katalog `keys` verdiğinde listede (KARAR 55 c; süzgeç aynen).
     var paralar: [SKPaketParasi] { SKPaketParasi.allCases.filter { price.deger($0) != nil } }

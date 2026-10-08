@@ -54,7 +54,7 @@ struct SKPaketKarti: View {
                         .rdlYazi(.kartBasligi)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlMetin)
-                    Text(verbatim: paket.blurb)
+                    Text(verbatim: paket.aciklama)
                         .rdlYazi(.satirMetni)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlSoluk)
