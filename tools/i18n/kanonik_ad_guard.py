@@ -60,8 +60,13 @@ EK_TABLOLAR = [
 
 # F3.1'in [K] listesi — ÇEVRİLMEZ kanonik adlar.
 # ⚠ Buraya ad eklemek bir SÖZLÜK kararıdır (`glossary_naming`), kod kararı değil.
+# KARAR 59 (n) (DERSLER, 2026-10-03; uygulama sk-tr-terim-buyuk 2026-10-08):
+# leaderboard TR'de **liderlik tablosu**, kısa board **tablo**; "Leaderboard" TR'de 0.
+# 'Leaderboard' bu listeden çıktı — artık ihlal değil KURAL; tersini
+# `tr_tablo_adi_guard.py` denetler. 08-23'ün "Leaderboard→Sıralama ✗" hükmü
+# kısmen yaşar: leaderboard "sıralama" da DEĞİLDİR (59 n, T2).
 KANONIK = [
-    'Streak', 'Leaderboard', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',
+    'Streak', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',
     'Orders', 'Omegatsu', 'Onegetsu', 'MUGETSU', 'Master', 'P1X', 'Gold',
     'Keyboard', 'Forge', 'CODEX',
     # Doktrin karakterleri — karar [66], 2026-08-23

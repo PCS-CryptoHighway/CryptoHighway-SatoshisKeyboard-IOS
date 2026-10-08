@@ -121,7 +121,7 @@
 "Statistics are pulled from Binance API" = "İstatistikler Binance API'den çekilmektedir";
 
 //LeaderBoard view
-"Leaderboard" = "Leaderboard";
+"Leaderboard" = "Liderlik Tablosu";
 "Rank" = "Derece";
 "Daily" = "Günlük";
 "Weekly" = "Haftalık";
@@ -773,7 +773,7 @@
 "pulse.source.seasonTiers" = "HIGHWAY PASS";
 "pulse.source.liveEventJoin" = "CANLI ETKİNLİK";
 "pulse.source.reforgeTrial" = "REFORGE DENEMESİ";
-"quest.strip.empty.body" = "Bugün görev yok — tahta 00:00 UTC'de yeniden açılır.";
+"quest.strip.empty.body" = "Bugün görev yok — pano 00:00 UTC'de yeniden açılır.";
 "quest.strip.next.label" = "SONRAKİ";
 "menu.section.a11y.ready" = "%1$@, %2$d hazır";
 
@@ -827,7 +827,7 @@
 "Streak days × base rate = drop chance. 60 days = 60x rare drops." = "Streak günü × taban oran = drop şansı. 60 gün = 60x nadir drop.";
 "Multiplies Combos" = "Komboyu Çarpar";
 "Omegatsu tap gain × streak day count. 60x at 60-day streak." = "Omegatsu vuruş kazancı × streak günü. 60 günde 60x.";
-"Climbs Leaderboard" = "Sıralamada Tırmandırır";
+"Climbs Leaderboard" = "Liderlik Tablosunda Tırmandırır";
 "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biyolojik skor sıralanır. Anti-cheat 35 APS üstünü işaretler — o zincirler sıralamaya girmez.";
 "Drop Rates" = "Drop Oranları";
 "Omegatsu reward odds" = "Omegatsu ödül şansları";
@@ -970,7 +970,7 @@
 "signal.positions.loadFail" = "Pozisyonların yüklenemedi.";
 "notif.list.loadFail" = "Bildirimlerin yüklenemedi.";
 "notif.list.empty.title" = "Henüz bildirimin yok";
-"notif.list.empty.body" = "Streak hatırlatmaları, leaderboard kazançları ve sistem güncellemeleri burada görünür.";
+"notif.list.empty.body" = "Streak hatırlatmaları, liderlik tablosu kazançları ve sistem güncellemeleri burada görünür.";
 "pulse.source.openOrders" = "TUTULUYOR";
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
 "trade.bid.reject.confirm" = "Bu teklifi reddetmek istiyor musun? Tuttuğu Sanal $ teklif sahibine geri döner.";
@@ -1316,10 +1316,10 @@
 "lfa.rank.above.line" = "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE";
 "lfa.rank.above.top" = "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK";
 "lfa.rank.above.you" = "SEN · #%1$d · %2$d TIK";
-"lfa.rank.axis.headline" = "Bu tahta satın alınamaz.";
+"lfa.rank.axis.headline" = "Bu tablo satın alınamaz.";
 "lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Taç, arma, unvan ve renk kuşanılır — puanlanmaz; eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
 "lfa.rank.empty.title" = "Henüz sıralama yok";
-"lfa.rank.empty.reason.lfa" = "Tahta tamamlanan zincirlerle dolar. 3,7 sn'lik fazdaki her dokunuş bir puandır — başka hiçbir şey sayılmaz.";
+"lfa.rank.empty.reason.lfa" = "Tablo tamamlanan zincirlerle dolar. 3,7 sn'lik fazdaki her dokunuş bir puandır — başka hiçbir şey sayılmaz.";
 "rank.empty.reason.market" = "Ticaret sıralaması, oyuncular pozisyon kapattıkça güncellenir.";
 "rank.empty.reason.streak" = "Streak sıralaması, oyuncular günlük aktiviteyi sürdürdükçe açılır.";
 
@@ -1715,8 +1715,8 @@
 "streak.hub.protocol" = "STREAK PROTOKOLÜ";
 "pnl.window.allTime" = "TÜM ZAMANLAR";
 "leaderboard.hallOfFame" = "ŞÖHRET SALONU";
-"leaderboard.self.unlisted" = "SEN · HENÜZ TAHTADA DEĞİLSİN";
-"leaderboard.self.unlisted.body" = "Tahtaya girilmez, KAZANILIR. Bir zincir oyna, adın bir koltuk alsın.";
+"leaderboard.self.unlisted" = "SEN · HENÜZ TABLODA DEĞİLSİN";
+"leaderboard.self.unlisted.body" = "Tabloya girilmez, KAZANILIR. Bir zincir oyna, adın bir koltuk alsın.";
 "lfa.equipment.title" = "LFA TEÇHİZATI";
 "lfa.equipment.subtitle" = "Teçhizat ve İstatistikler";
 "lfa.laser.harvestTitle" = "Laser Hasadı";
@@ -1797,7 +1797,7 @@
 "lfa.mode.sub.hub" = "Kırılmamış günlerin.";
 "lfa.mode.sub.laser" = "Kazanılmış lazerler. Nöbette.";
 "lfa.mode.sub.equipment" = "Teçhizat ve istatistikler.";
-"lfa.mode.sub.rank" = "Sıralama durumu.";
+"lfa.mode.sub.rank" = "Liderlik tablosu durumu.";
 "lfa.mode.sub.information" = "Rehberler ve nasıl oynanır.";
 "lfa.equipment.hero" = "Kazanılmış teçhizat. Keskin zincir.";
 "lfa.mr.peakAps" = "ZİRVE VURUŞ/SN";
@@ -1872,7 +1872,7 @@
 "Fight-Arena" = "Fight-Arena";
 "LFA Hub" = "LFA Hub";
 "LFA Laser" = "LFA Laser";
-"Leaderboards" = "Leaderboards";
+"Leaderboards" = "Liderlik Tabloları";
 "Merge-Fall" = "Merge-Fall";
 "Mine-Rift" = "Mine-Rift";
 "menu.sealed.title" = "Mühürlü.";
@@ -2048,7 +2048,7 @@
 "lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük kombo, iyi drop şansı — 60. günde her vuruş 60x.";
 "lfa.tut.mech.multi.t" = "Komboyu Çarpar";
 "lfa.tut.mech.multi.d" = "Omegatsu vuruş kazancı × Streak gün sayısı. 60 günlük Streak'te 60x.";
-"lfa.tut.mech.rank.t" = "Leaderboard'da Tırmandırır";
+"lfa.tut.mech.rank.t" = "Liderlik Tablosunda Tırmandırır";
 "lfa.tut.mech.rank.d" = "Biyolojik skor sıralanır. 35 APS üstünü anti-cheat işaretler — o zincirler sıralanmaz.";
 "lfa.tut.rates.title" = "Drop Oranları";
 "lfa.tut.rates.sub" = "Omegatsu ödül şansları";
@@ -2271,7 +2271,7 @@
 "page.cryptoEquipment" = "Crypto Teçhizat";
 "page.lfaEquipment" = "LFA Teçhizat";
 "page.stanceChamber" = "Duruş Odası";
-"page.leaderboard" = "Leaderboard";
+"page.leaderboard" = "Liderlik Tablosu";
 "page.orders" = "Orders";
 "page.highwayPass" = "HIGHWAY PASS";
 "page.vip" = "VIP";
@@ -2516,10 +2516,10 @@
 "vip.perksActive" = "AYRICALIKLAR AKTİF";
 "vip.perksInactive" = "AYRICALIKLAR PASİF";
 "vip.perk.stipend" = "Aylık ödenek: +%@ Gold";
-"vip.perk.frame" = "Leaderboard çerçevesi ve rengi";
+"vip.perk.frame" = "Liderlik tablosu çerçevesi ve rengi";
 "vip.activateCta" = "Üyelikle Etkinleştir";
 "vip.permanentNote" = "VIP rütben kalıcıdır — ayrıcalıklar üyeliğin aktifken çalışır.";
-"vip.guardrail" = "VIP kozmetik ve konfordur — asla pay-to-win değil. Leaderboard skorları çiğ dokunuştur: oynayarak KAZANILIR, asla satın alınmaz.";
+"vip.guardrail" = "VIP kozmetik ve konfordur — asla pay-to-win değil. Liderlik tablosu skorları çiğ dokunuştur: oynayarak KAZANILIR, asla satın alınmaz.";
 "vip.sealed.body" = "VIP salonu açık değil. Açıldığında ömür boyu puanların çoktan sayılmış olacak.";
 "vip.reign.line" = "%@ sen yokken ayakta durdu — taşa +%@ kazındı.";
 "vip.reign.throneNamed" = "%@ tahtı";
@@ -2939,7 +2939,7 @@
 "stats.sealed.pending" = "MÜHÜR BEKLİYOR";
 "lfa.seal.header" = "◇  SIRA MÜHÜRLENDİ  ◇";
 "lfa.seal.title" = "%1$@ · #%2$d";
-"lfa.seal.desc" = "Tahta kapandı. Bu sıra mühürlendi ve tarihlendi — satın alınamaz.";
+"lfa.seal.desc" = "Tablo kapandı. Bu sıra mühürlendi ve tarihlendi — satın alınamaz.";
 
 /* ── Orders (aidiyet) · Forge · Live Events · Rewarded Ads · FightArena/Dōjō.
    [K]: The Convergence · Order · Crest · BUSHIDŌ/TEMPEST/TETSU · Forge · Gold
@@ -3178,7 +3178,7 @@
 "showcase.slot.buy.title" = "BİR SLOT EKLE";
 "showcase.slot.buy.body" = "Kazandıklarından bir tanesini daha sergile.";
 "namecolor.title" = "İSİM RENGİ";
-"namecolor.body" = "Adın, göründüğün her tahtada rengini taşır.";
+"namecolor.body" = "Adın, göründüğün her tabloda rengini taşır.";
 "namecolor.priceNote" = "değişim başına";
 "namecolor.row.title" = "İsim Rengi";
 "namecolor.row.body" = "Adının taşıyacağı rengi seç.";
@@ -3329,8 +3329,8 @@
 
 /* F11.7 (2026-09-04) — Profil: koltuk paylaşımı (ShareLink) */
 "account.seatShare.title" = "Arkadaşını çağır — koltuğunu saydır";
-"account.seatShare.body" = "İlk 10.000 hesap Kurucu hediyesini alır. Arkadaşın e-postasıyla koltuğunu ayırtır, sonra kurar.";
-"account.seatShare.message" = "İlk 10.000 hesaba Kurucu hediyesi — sayaç sunucuda. Canlı veri: gerçek fiyatlar, sanal para.";
+"account.seatShare.body" = "İlk 10.000 hesap Founder hediyesini alır. Arkadaşın e-postasıyla koltuğunu ayırtır, sonra kurar.";
+"account.seatShare.message" = "İlk 10.000 hesaba Founder hediyesi — sayaç sunucuda. Canlı veri: gerçek fiyatlar, sanal para.";
 
 /* F1 görünürlük (2026-09-04) — İÇ-A8/A10/A4/B4/A6/A7 */
 "lfa.ladder.yourPeak" = "ZİRVEN";
@@ -3506,7 +3506,7 @@
 // İşlevsel metin, doktrin değil: ekranı göremeyen oyuncu bu üç cümleyle
 // nereye gittiğini bilir. `SicilMetin.t` ile çözülür.
 "koken.gate.hint.drop" = "LFA'yı açar";
-"koken.gate.hint.rank" = "Sıralamayı açar";
+"koken.gate.hint.rank" = "Liderlik tablosunu açar";
 "koken.gate.hint.none" = "Gidilecek yer yok — bu kapı artık arkanda";
 
 // VİTRİN YÖNETİMİ — oyuncu metni (2026-09-10).
@@ -3638,13 +3638,13 @@
 "witness.a11y.hint" = "Vitrini açar";
 "witness.a11y.close" = "Vitrini kapat";
 "witness.standing.line" = "%2$@ · #%1$d";
-"witness.period.daily" = "GÜNLÜK TAHTA";
-"witness.period.weekly" = "HAFTALIK TAHTA";
-"witness.period.monthly" = "AYLIK TAHTA";
+"witness.period.daily" = "GÜNLÜK TABLO";
+"witness.period.weekly" = "HAFTALIK TABLO";
+"witness.period.monthly" = "AYLIK TABLO";
 "witness.cta.arrange" = "VİTRİNİNİ DİZ";
-"witness.cta.stand" = "TAHTADA DUR";
+"witness.cta.stand" = "TABLODA DUR";
 "witness.error.title" = "Bu vitrin okunamadı.";
-"witness.error.body" = "Tahta cevap vermedi. Yeniden oku.";
+"witness.error.body" = "Tablo cevap vermedi. Yeniden oku.";
 
 /* ═══ HAT DERİNLİĞİ — "LINE DEPTH" (2026-09-10 · indeks:21.6 · iç ad hat-ocagi) ═══
    EN tablosundaki gerekçe kanoniktir. Değerler sunucu bildiriminin `trMetin` /
@@ -4641,7 +4641,7 @@
 "market.side.short" = "Short";
 "menu.row.goldAuction" = "Gold-Auction";
 "menu.row.itemTerminal" = "Item-Terminal";
-"menu.row.leaderboards" = "Leaderboards";
+"menu.row.leaderboards" = "Liderlik Tabloları";
 "menu.row.quantumReforge" = "Quantum-Reforge";
 "menu.row.vip" = "VIP/Üyelik";
 "onboarding.point.combo.chain" = "Ultimate'e, oradan Omegatsu'ya zincirle";
@@ -4976,7 +4976,7 @@
 "etiket.claimAll" = "Tümünü Al";
 "etiket.entering" = "Giriliyor…";
 "etiket.rewards" = "ÖDÜLLER";
-"etiket.leaderboard" = "LEADERBOARD";
+"etiket.leaderboard" = "LİDERLİK TABLOSU";
 "etiket.you" = "SEN";
 "etiket.codex" = "CODEX";
 "etiket.catalog" = "KATALOG";

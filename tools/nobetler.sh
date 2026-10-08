@@ -432,7 +432,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-tr-istemci be34389d (yerel dal, push edilmedi; orkestra adımı 4): 418 + sunucu_tr_alani_guard = 419.
 # 2026-10-08 · sk-ios-kombo (KARAR 59 d + 59 d′ / 69, orkestra d5fcccbd): 414 + tr_kombo_guard (TR mekanik söz kombo · unvan seti adıyla istisna) = 415.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-ios-kombo b87ab133 (Blok 41): 419 + tr_kombo_guard = 420.
-NOBET_TABANI=420
+# 2026-10-08 · sk-tr-terim-buyuk (KARAR 59 n, orkestra 0c1ead9f): 420 + tr_tablo_adi_guard (leaderboard TR'de tablo / liderlik tablosu; LFK KURULU) = 421.
+NOBET_TABANI=421
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

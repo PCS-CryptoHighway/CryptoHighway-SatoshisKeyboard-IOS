@@ -19,8 +19,9 @@ TR_UY = KOK / "CryptoHighway/Localization/tr.lproj/SKUyanis.strings"
 NOBET = Path(__file__).with_name("kanonik_ad_guard.py")
 
 MUTASYONLAR = [
-    ("M1 iOS'un kendi yeni ihlali (Leaderboard → Sıralama)", "ihlal > taban", TR,
-     '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Sıralama";'),
+    # KARAR 59 (n): Leaderboard kanonik listeden çıktı → çıpa Trade (10-08).
+    ("M1 iOS'un kendi yeni ihlali (Trade → Takas)", "ihlal > taban", TR,
+     '"Trade" = "Trade";', '"Trade" = "Takas";'),
     # dalga-10a: Server düzeltti, istisna silindi → eski çeviri geri gelirse artık örtülmez
     ("M2 kapanan istisnanın değeri geri gelir (Günlük Seri)", "ihlal > taban", TR,
      '"sk.train.etiket.seri" = "Daily Streak";', '"sk.train.etiket.seri" = "Günlük Seri";'),
@@ -28,7 +29,7 @@ MUTASYONLAR = [
      "AYNA_ISTISNASI = {}\n",
      "AYNA_ISTISNASI = {(\"sk.train.etiket.seri\", \"Günlük Seri\"): \"mutasyon\"}\n"),
     ("M4 aynı değer başka anahtarda istisnadan yararlanamaz", "ihlal > taban", TR,
-     '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Günlük Seri";'),
+     '"Trade" = "Trade";', '"Trade" = "Günlük Seri";'),
     # KARAR 60 (d) · dil-rol: kapsam SKUyanis.strings'e genişledi
     ("M5 uyanış Daily Streak yine Günlük Seri", "ihlal > taban", TR_UY,
      '"uyanis.arcade.seri" = "Gün %@ · Daily Streak başladı";', '"uyanis.arcade.seri" = "Gün %@ · Günlük Seri başladı";'),

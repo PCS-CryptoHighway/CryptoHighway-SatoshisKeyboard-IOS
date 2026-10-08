@@ -764,14 +764,12 @@ struct StreakHubView: View {
         let order: Int
     }
 
-    /// Kademe adları [K] (F3.1) ve `.bolum` kasasıyla çizilir: BÜYÜK saklanır
-    /// (TR yereli "Primal" → "PRİMAL" yapardı; sk-tr-terim-buyuk).
     private static let dropTiers: [DropTierInfo] = [
-        DropTierInfo(name: "PRIMAL",  baseRate: 0.00009, color: Color.tierPrimal, order: 0),
-        DropTierInfo(name: "ANCIENT", baseRate: 0.0009,  color: Color.dropAncientKor, order: 1),
-        DropTierInfo(name: "PARAGON", baseRate: 0.0099,  color: Color.brandGold, order: 2),
-        DropTierInfo(name: "NORMAL",  baseRate: 0.0999,  color: Color.dropNormal, order: 3),
-        DropTierInfo(name: "BASIC",   baseRate: 1.00,    color: Color.dropBasicGri, order: 4),
+        DropTierInfo(name: "Primal",  baseRate: 0.00009, color: Color.tierPrimal, order: 0),
+        DropTierInfo(name: "Ancient", baseRate: 0.0009,  color: Color.dropAncientKor, order: 1),
+        DropTierInfo(name: "Paragon", baseRate: 0.0099,  color: Color.brandGold, order: 2),
+        DropTierInfo(name: "Normal",  baseRate: 0.0999,  color: Color.dropNormal, order: 3),
+        DropTierInfo(name: "Basic",   baseRate: 1.00,    color: Color.dropBasicGri, order: 4),
     ]
 
     private var dropAnalysisCard: some View {
@@ -848,7 +846,9 @@ struct StreakHubView: View {
                 .fill(tier.color.opacity(0.85))
                 .frame(width: normalize(6), height: normalize(6))
 
-            Text(tier.name)
+            // Kademe adı sunucu anahtarıdır (drop_merdiveni_aynasi Y4) ve [K]; `.bolum`
+            // kasası TR'de PRİMAL yapardı → `.kod` (sk-tr-terim-buyuk).
+            Text(tier.name.buyukHarf(.kod))
                 .foregroundStyle(tier.color.opacity(0.95))
                 .frame(width: normalizeWidth(60), alignment: .leading)
                 .rdlYazi(.bolum)

@@ -139,9 +139,9 @@ yaldızlanabilir: çerçeve/ad **nötr** kalır (parça satın alınmış), yald
 | `witness.standing.line` | `#%1$d · %2$@` | `%2$@ · #%1$d` | duruş satırı (KONUM, rozet değil) |
 | `witness.period.daily/weekly/monthly` | DAILY/WEEKLY/MONTHLY BOARD | GÜNLÜK/HAFTALIK/AYLIK TAHTA | duruş satırı |
 | `witness.cta.arrange` | ARRANGE YOUR SHOWCASE | VİTRİNİNİ DİZ | boş raf kapısı → `pushShowcaseManagement()` |
-| `witness.cta.stand` | STAND ON THE BOARD | TAHTADA DUR | kapalı vitrin / sahip-ayna kapısı → `pushLFA()` |
+| `witness.cta.stand` | STAND ON THE BOARD | TABLODA DUR | kapalı vitrin / sahip-ayna kapısı → `pushLFA()` |
 | `witness.error.title` | Could not read this showcase. | Bu vitrin okunamadı. | ağ hatası (boş-durum DEĞİL) |
-| `witness.error.body` | The board did not answer. Read again. | Tahta cevap vermedi. Yeniden oku. | RE-READ |
+| `witness.error.body` | The board did not answer. Read again. | Tablo cevap vermedi. Yeniden oku. | RE-READ |
 
 ### II.6 KANAL DEFTERİ — her cümle bir ÇAPA (nöbet Y2 ROL sorgusuyla ısırır)
 

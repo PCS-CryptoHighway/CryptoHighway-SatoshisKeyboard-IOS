@@ -156,8 +156,8 @@ Boost Scroll +25 — yüz her zaman ulaşılabilir (Apple kumar savunması,
 | `kunye.hand.burn.none` | Not burned. The Reforge does not take this name. | Yakılmaz. Reforge bu adı almaz. |
 | `kunye.hand.set` | %@ · %@/%@ HELD | %@ · %@/%@ ELDE |
 | `kunye.hand.set.none` | NO SET · STANDS ALONE | SET YOK · TEK BAŞINA DURUR |
-| `kunye.hand.more` | MORE OF THESE FALL IN LFA DROP AND GO TO THE LEADERBOARD'S TOP 25 EACH DAY. | YENİ KOPYALAR LFA DÜŞÜŞÜNDE DÜŞER VE HER GÜN SIRALAMANIN İLK 25'İNE GİDER. |
-| `kunye.hand.more.consumable` | MORE OF THESE FALL AT BASIC IN LFA DROP AND GO TO LEADERBOARD RANKS 26–100. | YENİ KOPYALAR LFA DÜŞÜŞÜNDE BASIC KADEMEDE DÜŞER VE SIRALAMADA 26–100. SIRAYA GİDER. |
+| `kunye.hand.more` | MORE OF THESE FALL IN LFA DROP AND GO TO THE LEADERBOARD'S TOP 25 EACH DAY. | YENİ KOPYALAR LFA DÜŞÜŞÜNDE DÜŞER VE HER GÜN LİDERLİK TABLOSUNUN İLK 25'İNE GİDER. |
+| `kunye.hand.more.consumable` | MORE OF THESE FALL AT BASIC IN LFA DROP AND GO TO LEADERBOARD RANKS 26–100. | YENİ KOPYALAR LFA DÜŞÜŞÜNDE BASIC KADEMEDE DÜŞER VE LİDERLİK TABLOSUNDA 26–100. SIRAYA GİDER. |
 
 **Kanal satırı (2. tur, Y2):** kanal adları `KokenKanali.ad` (LFA DROP ·
 LEADERBOARD) ve TR Sicil tablosu (LFA DÜŞÜŞÜ · SIRALAMA) ile AYNI — ikinci

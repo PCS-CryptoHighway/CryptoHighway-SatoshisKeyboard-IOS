@@ -19,7 +19,7 @@
 "harita.failed.title" = "HARİTA YÜKLENMEDİ · KATALOG GÖSTERİLİYOR";
 "harita.failed.cta" = "HARİTAYI YENİDEN OKU";
 "harita.a11y.opens.LFA" = "Laser Focus Again'i açar";
-"harita.a11y.opens.LEADERBOARD" = "Sıralama tahtasını açar";
+"harita.a11y.opens.LEADERBOARD" = "Liderlik tablosunu açar";
 "harita.a11y.opens.TERMINAL" = "Terminal kervanını açar";
 "harita.a11y.opens.SUBSCRIPTION" = "Abonelikleri açar";
 "harita.a11y.opens.STORE" = "Terminal kervanının nakit rafını açar";

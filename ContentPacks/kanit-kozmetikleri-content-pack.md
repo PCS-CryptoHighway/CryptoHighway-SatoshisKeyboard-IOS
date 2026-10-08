@@ -141,14 +141,14 @@ Sıra ANLAMLI ve ÖLÇÜLMÜŞ: en erken açılan raf en üstte (yaldız → mü
 | `kanit.shelf.gilt` / `.seal` / `.forge` | GILT GROUND / PERIOD SEAL / FORGE MARK | YALDIZ ZEMİNİ / DÖNEM MÜHRÜ / DÖVME İZİ |
 | `kanit.rule.gilt` / `.seal` / `.forge` | (§2.2) | (§2.2) |
 | `kanit.channel.gilt` | OMEGATSU CHAIN · LINE WORN | OMEGATSU ZİNCİRİ · HAT TAKILIYKEN |
-| `kanit.channel.seal` | LEADERBOARD · PERIOD CLOSE | SIRALAMA · DÖNEM KAPANIŞI |
-| `kanit.channel.forge` | QUANTUM REFORGE · TIERED DROP · BOARD REWARD | QUANTUM REFORGE · KADEMELİ DÜŞÜŞ · TAHTA ÖDÜLÜ |
+| `kanit.channel.seal` | LEADERBOARD · PERIOD CLOSE | LİDERLİK TABLOSU · DÖNEM KAPANIŞI |
+| `kanit.channel.forge` | QUANTUM REFORGE · TIERED DROP · BOARD REWARD | QUANTUM REFORGE · KADEMELİ DÜŞÜŞ · TABLO ÖDÜLÜ |
 | `kanit.count` | %1$d / %2$d EARNED | %1$d / %2$d KAZANILDI |
 | `kanit.state.earned` | EARNED | KAZANILDI |
 | `kanit.forge.rung` | RUNG %d | BASAMAK %d |
 | `kanit.cond.forge` | REACH RUNG %d | %d. BASAMAĞA ULAŞ |
 | `kanit.cond.forge.paragon` | Ten steps. Every one of them guaranteed. | On adım. Her biri garantili. |
-| `kanit.cond.seal` | On the board at close | Kapanışta tahtada ol |
+| `kanit.cond.seal` | On the board at close | Kapanışta tabloda ol |
 | `kanit.cond.gilt` | %1$d / %2$d CHAINS · WORN | %1$d / %2$d ZİNCİR · TAKILIYKEN |
 | `kanit.cond.gilt.noPiece` | No piece of this line yet | Bu hattan henüz parça yok |
 | `kanit.seal.best` | BEST #%d | EN İYİ #%d |

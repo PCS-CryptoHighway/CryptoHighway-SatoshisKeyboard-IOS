@@ -229,13 +229,13 @@
       { "anahtar": "witness.a11y.hint", "EN": "Opens the showcase", "TR": "Vitrini açar", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "LeaderBoardListView satır düğmesi + FriendsDetailItem kimlik düğmesi — VoiceOver ipucu" },
       { "anahtar": "witness.a11y.close", "EN": "Close the showcase", "TR": "Vitrini kapat", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.ustBar kapat düğmesi — VoiceOver etiketi" },
       { "anahtar": "witness.standing.line", "EN": "#%1$d · %2$@", "TR": "%2$@ · #%1$d", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.baslik duruş satırı — KONUM cümlesi, rozet değil (nötr mürekkep + cyan glif)" },
-      { "anahtar": "witness.period.daily", "EN": "DAILY BOARD", "TR": "GÜNLÜK TAHTA", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
-      { "anahtar": "witness.period.weekly", "EN": "WEEKLY BOARD", "TR": "HAFTALIK TAHTA", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
-      { "anahtar": "witness.period.monthly", "EN": "MONTHLY BOARD", "TR": "AYLIK TAHTA", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
+      { "anahtar": "witness.period.daily", "EN": "DAILY BOARD", "TR": "GÜNLÜK TABLO", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
+      { "anahtar": "witness.period.weekly", "EN": "WEEKLY BOARD", "TR": "HAFTALIK TABLO", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
+      { "anahtar": "witness.period.monthly", "EN": "MONTHLY BOARD", "TR": "AYLIK TABLO", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
       { "anahtar": "witness.cta.arrange", "EN": "ARRANGE YOUR SHOWCASE", "TR": "VİTRİNİNİ DİZ", "kanal": "LFA_DROP", "edinim": "acik", "token": "brandCyan", "yuzey": "WitnessSheet.relicsEmptyState kapısı → router.pushShowcaseManagement() (dizmek; slot SATIN ALMA akışı değil)" },
-      { "anahtar": "witness.cta.stand", "EN": "STAND ON THE BOARD", "TR": "TAHTADA DUR", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "brandCyan", "yuzey": "WitnessSheet.unwitnessedEmptyState + sahip-ayna kapısı → router.pushLFA() — kapı kanalın kendisidir" },
+      { "anahtar": "witness.cta.stand", "EN": "STAND ON THE BOARD", "TR": "TABLODA DUR", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "brandCyan", "yuzey": "WitnessSheet.unwitnessedEmptyState + sahip-ayna kapısı → router.pushLFA() — kapı kanalın kendisidir" },
       { "anahtar": "witness.error.title", "EN": "Could not read this showcase.", "TR": "Bu vitrin okunamadı.", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet → EmptyListView(isError: true) — ağ hatası boş-durum DEĞİL, dürüst hata + RE-READ" },
-      { "anahtar": "witness.error.body", "EN": "The board did not answer. Read again.", "TR": "Tahta cevap vermedi. Yeniden oku.", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet → EmptyListView(retry:)" }
+      { "anahtar": "witness.error.body", "EN": "The board did not answer. Read again.", "TR": "Tablo cevap vermedi. Yeniden oku.", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet → EmptyListView(retry:)" }
     ]
   },
   "kapi": {

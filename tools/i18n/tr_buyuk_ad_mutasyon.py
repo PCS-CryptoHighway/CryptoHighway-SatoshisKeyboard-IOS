@@ -92,7 +92,7 @@ MUTASYONLAR = [
      NOBET, "K5 — enum ham değeri (`case bushido`) büyük harf rolünde → BUSHİDO",
      "IdentitySet.rawValue \"bushido\""),
     ("k5-yapi-tablosu-primal", STREAK,
-     lambda: degistir(STREAK, 'DropTierInfo(name: "PRIMAL",', 'DropTierInfo(name: "Primal",'),
+     lambda: degistir(STREAK, "Text(tier.name.buyukHarf(.kod))", "Text(tier.name)"),
      NOBET, "K5 — yapı kurucusu tablosu (`[Tip(name: …)]`) → PRİMAL", "dropTiers.name \"Primal\""),
     ("k5-sozluk-bitcoin", PAZAR,
      lambda: degistir(PAZAR, '"BTC": "BITCOIN"', '"BTC": "Bitcoin"'),

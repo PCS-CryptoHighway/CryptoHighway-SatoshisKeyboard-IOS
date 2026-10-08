@@ -1,4 +1,4 @@
-14
+11
 # F3.1 [K] YASASI — kanonik ad ihlali TABANI (cırcır, tek yönlü).
 #
 # 16 = 2026-08-23'te ölçülen mevcut ihlal sayısı. Yasa yazılıydı ama
@@ -14,3 +14,7 @@
 #   yenilendi (anahtar = değer): SwiftUI arama ıskasında ARTIK
 #   'Quantum Reforge' basıyor, 'Quantum Forge' değil. Kazanç AYNI
 #   COMMIT'te kilitlendi — kilitlenmeyen kazanç geri alınabilir.
+# 2026-10-08 · MANDAL: 14 → 11 (sk-tr-terim-buyuk). KARAR 59 (n): 'Leaderboard'
+#   kanonik listeden çıktı (TR'de liderlik tablosu; `tr_tablo_adi_guard`). Sayılan
+#   Leaderboard→Sıralama/Liderlik satırları artık ihlal değil, kural; kalan 11 =
+#   Orders · Keyboard · Store. Kazanç aynı commit'te kilitlendi.

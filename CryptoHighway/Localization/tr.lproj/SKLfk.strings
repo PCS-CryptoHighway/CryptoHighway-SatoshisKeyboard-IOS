@@ -86,7 +86,7 @@
 "lsa.error.account" = "Oynamadan önce hesabı oluştur";
 "lsa.error.closed" = "BU SUNUCUDA AÇIK DEĞİL";
 "lsa.error.network" = "Sunucu cevap vermedi · hiçbir şey değişmedi";
-"lsa.board.title" = "BUGÜNÜN LFK KURULU";
+"lsa.board.title" = "BUGÜNÜN LFK TABLOSU";
 "lsa.board.rank" = "%2$@ oyuncu içinde #%1$@ · en iyi %3$@";
 "lsa.board.unranked" = "henüz sırada değil · %1$@ oyuncu · en iyi %2$@";
 "lsa.board.leader" = "lider %1$@ · kesime %2$@";

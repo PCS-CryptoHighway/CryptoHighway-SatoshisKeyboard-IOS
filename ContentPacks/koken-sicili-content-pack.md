@@ -92,7 +92,7 @@ Ton TME: zorluk bir bedel değil bir MÜLKİYET KANITI. "Sakinleştirme" dili yo
 | anahtar | EN | TR |
 |---|---|---|
 | `koken.gate.hint.drop` (VoiceOver ipucu) | Opens LFA | LFA'yı açar |
-| `koken.gate.hint.rank` | Opens the leaderboard | Sıralamayı açar |
+| `koken.gate.hint.rank` | Opens the leaderboard | Liderlik tablosunu açar |
 | `koken.gate.hint.none` | No destination — this gate is behind you | Gidilecek yer yok — bu kapı artık arkanda |
 
 ### 2.4 VERİ TABLOSU — üç kanal, üç canlı yazar, üç ön ek (sözleşme iki uçta nöbetli)

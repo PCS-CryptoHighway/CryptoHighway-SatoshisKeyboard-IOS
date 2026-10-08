@@ -27,26 +27,26 @@
 "hunt.distance.places" = "eşya sıralarına %d basamak";
 "hunt.distance.inRange" = "MENZİLDE";
 "hunt.distance.inRange.caravan" = "P1X'in en ucuz ilanı karşılıyor.";
-"hunt.distance.inRange.board" = "Eşya sıralarının içindesin. Günlük tahta 00:00 UTC'de kapanır.";
+"hunt.distance.inRange.board" = "Eşya sıralarının içindesin. Günlük tablo 00:00 UTC'de kapanır.";
 
 /* ── ③ PUSULA — elde edilemeyen şey yön olur ─────────────────────────── */
 "hunt.compass.header" = "PUSULA";
 "hunt.compass.drop" = "Omegatsu zincirinden düşer. Bugünkü zincir: %d.";
-"hunt.compass.board" = "Günlük tahta ilk %d'ye eşya öder. Sıran: %d.";
-"hunt.compass.unranked" = "Günlük tahtada değilsin. Tek temiz zincir seni tahtaya yazar.";
+"hunt.compass.board" = "Günlük tablo ilk %d'ye eşya öder. Sıran: %d.";
+"hunt.compass.unranked" = "Günlük tabloda değilsin. Tek temiz zincir seni tabloya yazar.";
 "hunt.compass.noListing" = "Kervanda bugün ilan yok. Hedef ailede kalır.";
 "hunt.compass.listingGone" = "O ilan kalktı. Hedef ailede kalır.";
 
 /* ── ④ TAHTA EĞİMİ — kazanılmış teslim noktasında daraltma ───────────── */
-"hunt.lean.header" = "TAHTA EĞİMİ";
-"hunt.lean.body" = "Tahta sana eşya ödediğinde seçim hedefinin ailesine yönelir: %@.";
+"hunt.lean.header" = "TABLO EĞİMİ";
+"hunt.lean.body" = "Tablo sana eşya ödediğinde seçim hedefinin ailesine yönelir: %@.";
 "hunt.lean.rule" = "Sıra, kademe ve oran kımıldamaz. Yalnız kademenin içindeki seçim.";
 
 /* ── ⑤ GÜNÜN ANTRENMANI — görev hedefe göre OKUNUR ──────────────────── */
 "hunt.drill.header" = "GÜNÜN ANTRENMANI";
 "hunt.drill.row" = "%@ · %d/%d";
 "hunt.drill.go" = "Git";
-"hunt.drill.empty" = "Görev tahtası gelmedi.";
+"hunt.drill.empty" = "Görev panosu gelmedi.";
 
 /* ── ⑥ HEDEF HAKKI — hak günün ilk zincirinden doğar ────────────────── */
 "hunt.right.header" = "HEDEF HAKKI";
@@ -59,8 +59,8 @@
 "hunt.slot.base" = "HEDEF";
 "hunt.slot.streak" = "STREAK HEDEFİ";
 "hunt.slot.streak.opens" = "%d günlük seride açılır.";
-"hunt.slot.board" = "TAHTA HEDEFİ";
-"hunt.slot.board.opens" = "Aylık tahtayı ilk %d içinde bitirince açılır.";
+"hunt.slot.board" = "TABLO HEDEFİ";
+"hunt.slot.board.opens" = "Aylık tabloyu ilk %d içinde bitirince açılır.";
 "hunt.slot.open" = "AÇIK";
 "hunt.slot.earned" = "KAZANILDI";
 
@@ -73,4 +73,4 @@
 /* ── ⑨ BİLDİRİM — hunt_in_range (satış cümlesi YASAK, geri sayım YASAK) ── */
 "hunt.notify.inRange.title" = "MENZİLDE";
 "hunt.notify.inRange.caravan" = "%@ menzile girdi — P1X'in en ucuz ilanı karşılıyor.";
-"hunt.notify.inRange.board" = "%@ menzile girdi — günlük tahtanın eşya sıralarındasın.";
+"hunt.notify.inRange.board" = "%@ menzile girdi — günlük tablonun eşya sıralarındasın.";

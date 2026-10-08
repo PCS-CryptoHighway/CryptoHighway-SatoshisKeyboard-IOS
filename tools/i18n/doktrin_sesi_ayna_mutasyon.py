@@ -27,7 +27,7 @@ MUTASYONLAR = [
      '"sk.train.hata.LESSON_LOCKED" = "Not yet: the condition is written above.";',
      '"sk.train.hata.LESSON_LOCKED" = "Locked: the condition is written above.";'),
     ("M3 aynı cümle başka anahtarda istisnadan yararlanamaz", "KİLİT DİLİ", EN,
-     '"Leaderboard" = "Leaderboard";', '"Leaderboard" = "Locked: the condition is written above.";'),
+     '"Trade" = "Trade";', '"Trade" = "Locked: the condition is written above.";'),
     ("M4 tutmayan istisna eklenir → bayat", "AYNA İSTİSNASI BAYAT", NOBET,
      "D5_AYNA_ISTISNASI = {}\n",
      "D5_AYNA_ISTISNASI = {(\"en\", \"sk.train.hata.LESSON_LOCKED\"): \"Locked: the condition is written above.\"}\n"),

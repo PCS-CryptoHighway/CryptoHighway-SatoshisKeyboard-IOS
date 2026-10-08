@@ -47,5 +47,5 @@
 "kunye.hand.set" = "%@ · %@/%@ ELDE";
 "kunye.hand.set.none" = "SET YOK · TEK BAŞINA DURUR";
 /* KANAL — adlar Sicil tablosunun kanal adlarıyla aynı (LFA DÜŞÜŞÜ · SIRALAMA); kademe söylenmez. */
-"kunye.hand.more" = "YENİ KOPYALAR LFA DÜŞÜŞÜNDE DÜŞER VE HER GÜN SIRALAMANIN İLK 25'İNE GİDER.";
-"kunye.hand.more.consumable" = "YENİ KOPYALAR LFA DÜŞÜŞÜNDE BASIC KADEMEDE DÜŞER VE SIRALAMADA 26–100. SIRAYA GİDER.";
+"kunye.hand.more" = "YENİ KOPYALAR LFA DÜŞÜŞÜNDE DÜŞER VE HER GÜN LİDERLİK TABLOSUNUN İLK 25'İNE GİDER.";
+"kunye.hand.more.consumable" = "YENİ KOPYALAR LFA DÜŞÜŞÜNDE BASIC KADEMEDE DÜŞER VE LİDERLİK TABLOSUNDA 26–100. SIRAYA GİDER.";

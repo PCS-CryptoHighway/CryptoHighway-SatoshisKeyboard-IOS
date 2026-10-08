@@ -113,12 +113,12 @@ unvanı okur). Nötr nüfus yalnız rafta TOPLU sayılır:
 | anahtar | EN | TR | dosya |
 |---|---|---|---|
 | `koken.gate.hint.drop` | Opens LFA | LFA'yı açar | `Localizable.strings` (VoiceOver ipucu) |
-| `koken.gate.hint.rank` | Opens the leaderboard | Sıralamayı açar | " |
+| `koken.gate.hint.rank` | Opens the leaderboard | Liderlik tablosunu açar | " |
 | `koken.gate.hint.none` | No destination — this gate is behind you | Gidilecek yer yok — bu kapı artık arkanda | " |
 | `sicil.title` | PROOF SHELF | KAZANIM SİCİLİ | `Sicil.strings` (29 anahtar, EN↔TR küme eşit; `kazanim_sicili_guard` Y6) |
 | `sicil.line.*` → hat adları | tablo bugün THE CHAIN / THE THRESHOLD / THE OPENING; model artık `sicil.line.drop/rank/event` istiyor = LFA DROP / LEADERBOARD / EVENT (`KokenKanali.ad` aynası) | ZİNCİR / EŞİK / AÇILIŞ → hedef: LFA DÜŞÜŞÜ / SIRALAMA / ETKİNLİK | `Sicil.strings` — **geçiş yarım** (eşzamanlı oturum, §8); "EŞİK" doktrin sözcüğü olduğu için düşürülüyor |
 | `sicil.rule.chain` → `sicil.rule.drop` | Completed chains drop it. The longer the chain, the sooner the fall. | Tamamlanan zincirler düşürür. Zincir uzadıkça düşüş erken gelir. | " (kural cümleleri değişmiyor, anahtar adı değişiyor) |
-| `sicil.rule.threshold` → `sicil.rule.rank` | Cross the board's slice; the next day writes the line. | Tahtanın dilimine gir; satırı ertesi gün yazar. | " |
+| `sicil.rule.threshold` → `sicil.rule.rank` | Cross the board's slice; the next day writes the line. | Tablonun dilimine gir; satırı ertesi gün yazar. | " |
 | `sicil.rule.opening` → `sicil.rule.event` | Ten thousand seats. Written at the door, once. | On bin koltuk. Kapıda, bir kez yazılır. | " |
 | `sicil.empty.title` · `sicil.empty.opening.title` | NOTHING EARNED YET · THE DOOR IS BEHIND YOU | HENÜZ HİÇ KAZANILMADI · KAPI ARKANDA KALDI | " |
 | `sicil.detail.noLabel` | This line predates the record. | Bu satır sicilden eskidir. | " |
