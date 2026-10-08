@@ -436,7 +436,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-kunye-kusan c7d51b33 (Blok 45): 420 + tr_kusan_guard = 421.
 # 2026-10-08 · sk-grafik-eksen (kabul 59799879, orkestra 848b77bc): 414 + rozet_eksen_guard (Capsule zeminli yazı tek satır · market rozeti ViewThatFits · TradingChart fixLeft/RightEdge) = 415.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-grafik-eksen 839a5a8f (Blok 48): 421 + rozet_eksen_guard = 422.
-NOBET_TABANI=422
+# 2026-10-08 · sk-grafik-sembol ← sk-k6-birlesim-6 732f945d (orkestra 9c7e1221): 422 + grafik_yukleme_guard (kurulumda JS işlevi yok · biçimleyici yüklemede · düşüş görünür · boş zemin yok) = 423.
+NOBET_TABANI=423
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
