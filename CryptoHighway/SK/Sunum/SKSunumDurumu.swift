@@ -172,7 +172,8 @@ enum SKSunumBicim {
     static func adim(_ ms: Int64) -> String { ms >= 3_600_000 ? "+\(ms / 3_600_000)h" : "+\(ms / 60_000)m" }
 
     static func gecikme(_ o: SKGirdiGecikmesi.Ozet) -> String {
-        String(format: "input → next frame p50 %.1f ms · p95 %.1f ms (%d)", o.p50, o.p95, o.sayi)
+        "input → next frame p50 " + SKSayi.sayi(o.p50, hane: 1, dil: .en) + " ms · p95 "
+            + SKSayi.sayi(o.p95, hane: 1, dil: .en) + " ms (\(o.sayi))"
     }
 
     static func oyunSaati(_ epochMs: Int64, rttMs: Int64?) -> String {
@@ -181,7 +182,7 @@ enum SKSunumBicim {
 
     static func ofset(_ ms: Int64) -> String {
         guard ms != 0 else { return "0" }
-        let isaret = ms > 0 ? "+" : "−"
+        let isaret = ms > 0 ? "+" : "-"
         let dk = abs(ms) / 60_000
         let sn = (abs(ms) % 60_000) / 1000
         return dk >= 60 ? "\(isaret)\(dk / 60)h \(dk % 60)m" : "\(isaret)\(dk)m \(sn)s"
