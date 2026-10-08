@@ -5,6 +5,14 @@
 > görünür** durur. Tek bir 5/5 ödülü, ilk dört parçayı anlamsız kılar.
 >
 > **Kazanım kanalı:** LFA düşüşü (tiered drop). Tek kanal, canlı, bayrak yok.
+>
+> ⚠ **2026-10-08 · birlesim-6 tur 13 — bu satır ve §0 eğrisi, §1.3 `channel` /
+> `empty` / `effect.named` satırları TARİHLİ KAYITTIR, geçerli değildir.** Kanal
+> LFA düşüşü DEĞİL, tablo kapanışıdır (RANK_SLICE; düşüş havuzu relikleri
+> `NOT: RELIK_DISLAMA` ile dışlar). Kanonik metin, kanal çapaları ve gün
+> cinsinden eğri tek kaynakta: Server `src/content/set-merdiveni/set-merdiveni.icerik.ts`
+> (`METINLER` · `SEVK_BORCU`); sevk reçetesi `ContentPacks/set-merdiveni/rank-slice/SEVK-NOTU.md`.
+> Tablo burada ikinci kez yazılmaz (çift kaynak); nöbet Y14/Y15 canlıyı Server'a çiviler.
 > **Satış:** yok. Hiçbir basamak bir SKU'ya, pakete, jetona ya da
 > hızlandırıcıya bağlı değildir ve nöbet (Y6) bunu kapıda tutar.
 >

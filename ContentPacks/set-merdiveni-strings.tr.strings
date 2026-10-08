@@ -10,8 +10,11 @@
 "identity.ladder.rung.named" = "HAT ADINI ALIR";
 "identity.ladder.effect.answers" = "Rengi bu odada senin — oyuna taşısan da taşımasan da.";
 "identity.ladder.effect.stands" = "Hâli artık kuşanılabilir — ve oda hattın kendi cümlesini sen yokken de tutar.";
-"identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz.";
+"identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz — beşi de kazanıldı, hiçbiri ödenmedi.";
+"identity.ladder.effect.named.unproven" = "Hat adını aldı. Unvan profilinde hattın kendi renginde durur. Altın, kazanılmış beş parçaya saklıdır.";
 "identity.ladder.remain.one" = "%1$d/%2$d · BİR PARÇA KALDI";
 "identity.ladder.remain.many" = "%1$d/%2$d · %3$d PARÇA KALDI";
-"identity.ladder.channel" = "Parçalar LFA'da düşer. Kombo ne kadar derinse düşüş o kadar sık.";
-"identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir şey satılmaz ve hiçbir şey tükenmez.";
+"identity.ladder.channel" = "Parçalar tablodan gelir. Günü LFA tablosunun eşya veren sıralarında kapat; havuzdan bir parça sana verilir. Haftalık ve aylık kapanışlar da verir.";
+"identity.ladder.channel.pace" = "Tuttuğun her kapanış tüm havuzdan bir parçadır; bu hat onun beşi. Tutmadığın gün sana hiçbir şey vermez.";
+"identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir basamak satılmaz — parçalar tablodan gelir.";
+"identity.ladder.lore" = "Tablo kimin gürültülü olduğunu hatırlamaz. Kapanırken kimin orada olduğunu hatırlar. Parça iyi bir koşunun ödülü değildir; bir yer tuttuğun günün makbuzudur. Beş makbuz — ve hat bir koleksiyon olmaktan çıkıp bir ad olmaya başlar.";

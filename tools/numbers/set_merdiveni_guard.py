@@ -10,7 +10,7 @@ bir satır renk değişir, bir `EmptyView()` eklenir, bir dize "SON ŞANS" der,
 bir `withAnimation` ölçülmemiş maliyeti içeri sokar. Hiçbiri derlemeyi
 bozmaz. Hepsi merdiveni geri anahtara çevirir.
 
-Bu nöbet ON ÜÇ yasayı çiviler:
+Bu nöbet ON BEŞ yasayı çiviler:
 
   Y1 · KANALSIZ İÇERİK YOK     — merdiven kazanım kanalının ADINI taşır ve
                                   o kanal sunucuda CANLIDIR.
@@ -39,6 +39,12 @@ Bu nöbet ON ÜÇ yasayı çiviler:
                                   yaşayamaz.
   Y13 · 44pt                    — odanın dokunma hedefleri (`envanterKoprusu`
                                   · nötr oda tuşu) HIG asgarisini taşır.
+  Y14 · ÖLÜ KANAL YOK (tur 13)  — Server `SEVK_BORCU.oluCumleEN/TR` canlı ve
+                                  paket kopyada geçmez; merdiven dizeleri
+                                  düşüş/combo/Omegatsu sözlüğünü taşımaz.
+  Y15 · CANLI = SUNUCU (tur 13) — canlı Localizable + paket kopyası Server
+                                  `METINLER`le bayt bayt; her anahtar canlı
+                                  ve şerit onu okur.
 
 ═══ NİYE BU NÖBET, "dikkat ederiz" DEĞİL ═════════════════════════════════════
 Çünkü bu depoda kayıtlı ders şu: [[feedback_hatirlamak_mekanizma_degil]] —
@@ -688,7 +694,7 @@ def main() -> int:
         for s in ihlal:
             print(f"   ✕ {s}")
         print("   Merdiven bir ANAHTAR'a geri çökerse ilk dört parça yeniden")
-        print("   anlamsızlaşır — ve o parçalar ~265 Omegatsu'luk emeğin karşılığı.")
+        print("   anlamsızlaşır — ve o parçalar ~25 günlük tablo kapanışının karşılığı.")
         return 1
 
     print(

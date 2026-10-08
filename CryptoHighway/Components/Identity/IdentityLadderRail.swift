@@ -7,14 +7,15 @@
 //
 //  ═══ NEDEN VAR ══════════════════════════════════════════════════════════
 //  Bugün bir kimlik hattının 5 parçası TEK bir kilidi açıyor: 5/5 töreni
-//  (`SetCompletionHost`). Yani ilk dört parça, beşincisi düşene kadar
-//  hiçbir şey AÇMIYOR — yalnız bir sayacı ilerletiyor. Ölçülen kazanım
-//  eğrisiyle bu bir tasarım kusuru değil bir DUVAR:
+//  (`SetCompletionHost`). Yani ilk dört parça, beşincisi gelene kadar
+//  hiçbir şey AÇMIYOR — yalnız bir sayacı ilerletiyor. Kazanım eğrisi
+//  (tur 13, 2026-10-08 — Server `set-merdiveni.icerik.ts` bildirimi; formül
+//  ve Monte Carlo sunucu nöbetinde yeniden hesaplanır):
 //
-//      1M harcanan combo'da  2/5 ≈ 152 Omegatsu · 3/5 ≈ 265 · 5/5 ≈ 772
-//      10k combo'da 2/5 bile ≈ 7.700 Omegatsu ister.
+//      belirli hat  2/5 ≈ 15. gün · 3/5 ≈ 25 · 5/5 ≈ 74 (her gün tabloda;
+//                   yalnız günlük tabloyla 17 / 30 / 87) · herhangi hat 7/14/45
 //
-//  Yani oyuncunun ilk 150 Omegatsu'su bugün GÖRÜNMEZ. Merdiven o görünmez
+//  Yani oyuncunun ilk iki haftası bugün GÖRÜNMEZ. Merdiven o görünmez
 //  emeği basamağa çevirir: her kademe kendi kilidini açar ve bir sonraki
 //  kilit ŞARTIYLA BİRLİKTE görünür durur.
 //
@@ -26,8 +27,11 @@
 //                             komşu hattın canlı slotu) VE oda hattın KENDİ
 //                             CÜMLESİNİ ([K] doktrin satırı) tutar — sen
 //                             yokken de. (mekanizma: `hatlarSeridi` → `durus`)
-//    5/5  HAT ADINI ALIR    → unvan + brandGold + kabul töreni (zaten canlı,
+//    5/5  HAT ADINI ALIR    → unvan + kabul töreni (zaten canlı,
 //                             `SetCompletionHost`; burada YALNIZ okunur).
+//                             brandGold + mühür glifi YALNIZ beşi de kazanılmışsa
+//                             (`IdentityLadder.kanitli`); Gold'la alınan 5/5 hat
+//                             aksanında kalır ve `effect.named.unproven` okur.
 //
 //  ═══ 🔴 3/5 YENİDEN ÖLÇÜLDÜ — İLK TURUN HÜKMÜ GERİ ÇEKİLDİ (2026-09-10, 2. tur) ═
 //  İlk tur 3/5'i "kuşanma değil DURUŞ hakkı" diye daraltmıştı; gerekçesi
@@ -54,11 +58,13 @@
 //    vetosu açık — hüküm gelirse `effect.stands` dizesi ve bu başlık döner.
 //
 //  ═══ KANAL — KANALSIZ İÇERİK ÜRETİLMEZ ══════════════════════════════════
-//  Bu merdivenin TEK kazanım kanalı LFA düşüşüdür ve kanal CANLI:
-//  `src/features/lfa/lfa.drop.ts:resolveTieredDrop` havuzu
-//  `status:'ACTIVE', consumable:false` üzerinde düzgün rastgele seçer;
-//  15 kimlik parçası tam bu filtreye giriyor ve düşen satır
-//  `origin:'EARNED', acquisition:'EARNED_DROP'` doğuyor. Bayrak YOK.
+//  Bu merdivenin kazanım kanalı TABLO KAPANIŞIDIR (RANK_SLICE) ve kanal
+//  CANLI: `run-worker.ts` `startLFALeaderboardRewardWorker();` koşulsuz;
+//  `lfa-leaderboard-reward.worker.ts` `REWARD_TABLE` 1–25. sıraya eşya verir,
+//  `grantRewardItem` relik DIŞLAMAZ, satır `acquisition:'EARNED_RANK'` doğar.
+//  LFA düşüşü kanal DEĞİL: `lfa.drop.ts:kademeliDropHavuzu` `NOT: RELIK_DISLAMA`
+//  ile kimlik reliklerini dışlar (tur 13'e kadar şerit "Pieces fall in LFA"
+//  diyordu — ölü kanal; Server `set-merdiveni/rank-slice/SEVK-NOTU.md`).
 //  Kanal cümlesi oyuncuya AÇIKÇA yazılır (`identity.ladder.channel`) —
 //  bir merdiveni gösterip nasıl tırmanılacağını söylememek bir tuzaktır.
 //
@@ -117,11 +123,12 @@ enum KimlikBasamagi: CaseIterable {
         }
     }
 
-    var etkisiAnahtari: String {
+    /// 5/5'in etki cümlesi KANITA bağlı: "beşi de kazanıldı" yalnız kanıtlıda.
+    func etkisiAnahtari(kanitli: Bool) -> String {
         switch self {
         case .cevap: return "identity.ladder.effect.answers"
         case .durus: return "identity.ladder.effect.stands"
-        case .ad: return "identity.ladder.effect.named"
+        case .ad: return kanitli ? "identity.ladder.effect.named" : "identity.ladder.effect.named.unproven"
         }
     }
 }
@@ -144,6 +151,18 @@ enum IdentityLadder {
         return hat.codes.filter { owned.contains($0) }.count
     }
 
+    /// Hattın beş parçası da KAZANILMIŞ mı — altının tek kanıtı.
+    ///
+    /// Sunucu `unvanHesapla` `every` kuralının aynası: her kod için sahip
+    /// olunan (`quantity > 0`) bir satır `KazanimIzi.rozetBasar` taşır. Yeni
+    /// eşik YOK; bilinmeyen iz kazanılmamış sayılır (fail-closed).
+    static func kanitli(_ hat: IdentitySet, items: [UserItem]) -> Bool {
+        let kazanilan = Set(items
+            .filter { $0.quantity > 0 && KazanimIzi.coz($0.acquisition).rozetBasar }
+            .map(\.itemCode))
+        return hat.codes.allSatisfy { kazanilan.contains($0) }
+    }
+
     /// Bu basamak AÇILDI mı.
     static func acik(_ basamak: KimlikBasamagi, sahiplenilen: Int, toplam: Int) -> Bool {
         sahiplenilen >= basamak.esik(toplam: toplam)
@@ -162,10 +181,11 @@ enum IdentityLadder {
     /// vermek, kanıt rozetinin dilini sulandırırdı — o zaman altın artık
     /// hiçbir şey söylemezdi. Kilitli basamak NÖTR gri: satın alınabilir
     /// olanla aynı sessiz dil.
-    static func rozetRengi(_ basamak: KimlikBasamagi, hat: IdentitySet, acik: Bool) -> Color {
+    static func rozetRengi(_ basamak: KimlikBasamagi, hat: IdentitySet, acik: Bool,
+                           kanitli: Bool) -> Color {
         guard acik else { return Color.colorTextMutedDark2.opacity(0.35) }
         switch basamak {
-        case .ad: return Color.brandGold
+        case .ad: return kanitli ? Color.brandGold : hat.accent
         case .cevap, .durus: return hat.accent
         }
     }
@@ -197,6 +217,8 @@ enum IdentityLadder {
 struct IdentityLadderRail: View {
     let hat: IdentitySet
     let sahiplenilen: Int
+    /// Beşi de kazanılmış mı (`IdentityLadder.kanitli`) — oda hesaplar.
+    let kanitli: Bool
 
     private var toplam: Int { hat.codes.count }
 
@@ -215,11 +237,21 @@ struct IdentityLadderRail: View {
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
+            // TEMPO — eğri gün cinsinden; tutmadığın gün hiçbir şey vermez.
+            Text(AppLocale.t("identity.ladder.channel.pace"))
+                .font(.inter(normalize(10), weight: .medium))
+                .foregroundStyle(Color.rdlSolukIkincil)
+                .fixedSize(horizontal: false, vertical: true)
 
             // BOŞ DURUM — hiç parça yokken oda FAKİRLEŞMEZ: şartı ve
             // satılmadığını aynı cümlede söyler.
             if sahiplenilen == 0 {
                 Text(AppLocale.t("identity.ladder.empty"))
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(Color.rdlSoluk)
+                    .fixedSize(horizontal: false, vertical: true)
+                // LORE — yalnız 0 parçada, boş durumun ikinci satırı.
+                Text(AppLocale.t("identity.ladder.lore"))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -242,7 +274,8 @@ struct IdentityLadderRail: View {
     /// bir sonraki kilit, şartıyla birlikte GÖRÜNÜR durur.
     private func basamakSatiri(_ basamak: KimlikBasamagi) -> some View {
         let acik = IdentityLadder.acik(basamak, sahiplenilen: sahiplenilen, toplam: toplam)
-        let renk = IdentityLadder.rozetRengi(basamak, hat: hat, acik: acik)
+        let renk = IdentityLadder.rozetRengi(basamak, hat: hat, acik: acik, kanitli: kanitli)
+        let muhur = acik && basamak == .ad && kanitli
         return HStack(alignment: .top, spacing: normalizeWidth(8)) {
             // Basamak işareti — dolu (açık) / boş (kilitli). Gölge/blur/
             // gradyan YOK: offscreen pass üretmez.
@@ -253,12 +286,20 @@ struct IdentityLadderRail: View {
                 .padding(.top, normalizeHeight(2))
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                Text(AppLocale.t(basamak.basligiAnahtari))
-                    .rdlYazi(.bolum)
-                    .foregroundStyle(renk)
+                HStack(spacing: normalizeWidth(4)) {
+                    Text(AppLocale.t(basamak.basligiAnahtari))
+                        .rdlYazi(.bolum)
+                        .foregroundStyle(renk)
+                    // Kanıtlı 5/5 — renkten bağımsız ikinci kanal (mühür şekli).
+                    if muhur {
+                        Image(systemName: UnvanMuhruDili.kazanilmisGlif)
+                            .font(.system(size: normalize(9), weight: .bold))
+                            .foregroundStyle(renk)
+                    }
+                }
 
                 if acik {
-                    Text(AppLocale.t(basamak.etkisiAnahtari))
+                    Text(AppLocale.t(basamak.etkisiAnahtari(kanitli: kanitli)))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
@@ -281,13 +322,15 @@ struct IdentityLadderRail: View {
         for basamak in KimlikBasamagi.allCases {
             let acik = IdentityLadder.acik(basamak, sahiplenilen: sahiplenilen, toplam: toplam)
             parcalar.append(AppLocale.t(basamak.basligiAnahtari))
+            if acik && basamak == .ad && kanitli { parcalar.append(UnvanMuhruDili.damga) }
             parcalar.append(acik
-                            ? AppLocale.t(basamak.etkisiAnahtari)
+                            ? AppLocale.t(basamak.etkisiAnahtari(kanitli: kanitli))
                             : IdentityLadder.sartCumlesi(basamak,
                                                          sahiplenilen: sahiplenilen,
                                                          toplam: toplam))
         }
         parcalar.append(AppLocale.t("identity.ladder.channel"))
+        parcalar.append(AppLocale.t("identity.ladder.channel.pace"))
         return parcalar.joined(separator: ". ")
     }
 }

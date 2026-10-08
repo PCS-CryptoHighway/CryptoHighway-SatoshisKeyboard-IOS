@@ -315,6 +315,9 @@ struct DojoHomeView: View {
                 // ikisi de kapalıdır ⇒ B0 yasası bozulmaz (üçü eşit sessizlikte).
                 let cevap = IdentityLadder.acik(.cevap, sahiplenilen: n, toplam: set.codes.count)
                 let durus = IdentityLadder.acik(.durus, sahiplenilen: n, toplam: set.codes.count)
+                // Altın SAHİPLİKTEN değil KANITTAN (tur 13): Gold'la alınan 5/5
+                // sayaçta da şeritte de hat aksanında kalır.
+                let kanitli = IdentityLadder.kanitli(set, items: userVM.userItems)
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(8)) {
                     Rectangle()
@@ -332,9 +335,7 @@ struct DojoHomeView: View {
                     Text("\(n)/\(set.codes.count)")
                         .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                         .monospacedDigit()
-                        .foregroundStyle(n == set.codes.count
-                                         ? Color.brandGold
-                                         : Color.rdlSolukIkincil)
+                        .foregroundStyle(kanitli ? Color.brandGold : Color.rdlSolukIkincil)
                 }
 
                     if durus {
@@ -352,7 +353,7 @@ struct DojoHomeView: View {
                     // sonraki kilidi ŞARTIYLA BİRLİKTE görünür tutar.
                     // Kuşanılsın kuşanılmasın ÜÇ hatta da çizilir — B0
                     // fakirleşmez (bkz. dosya başlığı).
-                    IdentityLadderRail(hat: set, sahiplenilen: n)
+                    IdentityLadderRail(hat: set, sahiplenilen: n, kanitli: kanitli)
                 }
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
