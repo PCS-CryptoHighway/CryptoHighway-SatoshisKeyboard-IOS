@@ -85,9 +85,10 @@ struct SKSonucSeridi: View {
                 }
             }
             if let seri, seri.count >= 2 {
-                // KARAR 62 c: seri "UP 3x" — sayı + sonda `x`. Dizenin eski
-                // `x%@`'si süzülür (I-K6-7 dizeyi `%@ %@` yapınca süzgeç boşa düşer).
-                Text(verbatim: String(format: AppLocale.t("sk.arcade.serix", value: "%@ %@")
+                // KARAR 62 c: seri "UP 3x" — sayı + sonda `x`. `sk.arcade.serix`
+                // Server aynası (`arcade.json` "{{p1}} x{{p2}}"); Server dizeyi
+                // "{{p1}} {{p2}}" yapana dek eski `x%@` süzülür. Kasa x'i büyütmez.
+                RDLCarpanliMetin(String(format: AppLocale.t("sk.arcade.serix", value: "%@ %@")
                                         .replacingOccurrences(of: "x%@", with: "%@"),
                                       SKArcadeYon.ad(seri.side), SKSayi.carpan(Double(seri.count), dil: AppLocale.paraDili)))
                     .rdlYazi(.rozet)

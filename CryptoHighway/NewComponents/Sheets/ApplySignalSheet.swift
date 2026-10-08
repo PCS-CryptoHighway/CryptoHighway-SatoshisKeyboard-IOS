@@ -63,7 +63,7 @@ struct ApplySignalSheet: View {
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 Spacer()
-                Text("\(Int(totalAllocation))%")
+                Text(verbatim: SKSayi.bps(Double(Int(totalAllocation)) * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 100% · TR %100
                     .font(.inter(normalize(16), weight: .black))
                     .foregroundStyle(isValid ? .brand : .colorError)
             }
@@ -216,7 +216,7 @@ private struct AssetAllocationRow: View {
                 Spacer()
 
                 // Percentage display
-                Text("\(Int(allocation))%")
+                Text(verbatim: SKSayi.bps(Double(Int(allocation)) * 100, dil: AppLocale.paraDili, hane: 0...0))
                     .font(.inter(normalize(16), weight: .black))
                     .foregroundStyle(.brand)
                     .frame(width: normalizeWidth(50), alignment: .trailing)

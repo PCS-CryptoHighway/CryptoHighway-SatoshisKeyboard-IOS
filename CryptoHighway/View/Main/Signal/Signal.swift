@@ -180,7 +180,8 @@ extension Signal {
             if let signal = signalVM.signalData {
                 let rows: [TruePositionRow] = signal.assets.map {
                     asset in
-                    let percentageText = "%\(asset.percentage)"
+                    // KARAR 52 i: EN 55% · TR %55 (eskiden iki dilde "%55.0"); tek biçimleyici SKSayi.
+                    let percentageText = SKSayi.bps(asset.percentage * 100, dil: AppLocale.paraDili, hane: 0...1)
                     let label: String
                     if asset.symbol.buyukHarf(.kod) == "USDT" {
                         // PARA İŞARETİ (P1XSymbol.swift) — burada gerçek para
@@ -329,12 +330,12 @@ extension Signal {
             //MARK: Current Market and Charts
 
             VStack(spacing: 0) {
-                Text(signalVM.signalData?.currentMarket ?? "Current Market")
+                Text(signalVM.signalData?.currentMarket ?? AppLocale.t("signal.currentMarket"))   // TR Güncel Piyasa
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(8))
 
-                Text(signalVM.signalData?.marketTrend ?? "No Trend")
+                Text(signalVM.signalData?.marketTrend ?? "—")   // veri yokken trend UYDURULMAZ ("No Trend" bir iddiaydı)
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(20))

@@ -149,9 +149,9 @@ struct InventoryPageItem: View {
                     // EN-kanonik (aynı karttaki "PRIMAL ANCIENT · MAX" gibi).
                     // TR çevirisi ("DÖVÜLMEMİŞ · TABAN") tek kart içinde dil
                     // kırıyordu; ZeroLaw glif sınıfı → verbatim EN.
-                    Text(
+                    RDLCarpanliMetin(
                         (info.displayLevel ?? 0) > 0
-                            ? String(format: "REFINED %d× IN THE FORGE", info.displayLevel ?? 0)
+                            ? String(format: "REFINED %dx IN THE FORGE", info.displayLevel ?? 0)   // KARAR 62 c
                             : "UNFORGED · BASE"
                     )
                     .rdlYazi(.satir)

@@ -161,7 +161,7 @@ struct MarketProvenanceLine: View {
         // yani klavyesiz oyuncunun trial'ı olsa da edge'i yoktur — o dalda
         // satır aşağıdaki dürüst hâle düşer.
         if let own = keyboardLeverage, let trial = trialVM.activeLeverage, trial > own {
-            return "YOUR EDGE · \(trial)× ON TRIAL"
+            return "YOUR EDGE · \(trial)x ON TRIAL"   // KARAR 62 b: sonda küçük x
         }
         guard let level = keyboardLevel else {
             // ZERO LAW (N-4) — sayaç kımıldamadıysa rakam değil KELİME.
@@ -177,7 +177,7 @@ struct MarketProvenanceLine: View {
         // taban klavye sunucuda gerçekten 1× ve o klavyeyle ticaret açılır.
         let rung = ZeroLaw.count(level, empty: ZeroLaw.notYet)
         let stamp = ZeroLaw.isWord(rung) ? "KEYBOARD \(rung) RAISED" : "KEYBOARD +\(rung)"
-        return "YOUR EDGE · \(stamp) · \(level + 1)×"
+        return "YOUR EDGE · \(stamp) · \(level + 1)x"
     }
 
     // MARK: - Satır 2 — üç imza (DŌJŌ · TERMINAL · merdivenin bedeli)
@@ -212,7 +212,7 @@ struct MarketProvenanceLine: View {
     // MARK: - Lehçe (ReforgeTrialBridgeLine ile birebir)
 
     private func whisper(_ text: String) -> some View {
-        Text(text)
+        RDLCarpanliMetin(text)   // kaldıraç `12x`: `.satir` kasası x'i büyütmez (KARAR 62 b)
             // 🔴 SESSİZ ≠ GÖRÜNMEZ (2026-09-15 · hüküm 21.235)
             //    Gerçek kareden ÖLÇÜLDÜ (`tools/numbers/kare_kontrasti.py`,
             //    `karne/probe/pro-alt.png`): bu şerit **2.58 : 1** kontrastla

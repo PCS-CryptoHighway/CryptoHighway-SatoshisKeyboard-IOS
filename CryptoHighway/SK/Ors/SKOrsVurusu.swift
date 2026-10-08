@@ -53,7 +53,7 @@ struct SKOrsVurusu: View {
                 Text(verbatim: "+\(nesne.plus)")
                     .rdlYazi(.sonucDegeri).skTekSatir().monospacedDigit()
                     .foregroundStyle(Color.rdlVurgu)
-                Text(verbatim: kademeSatiri)
+                RDLCarpanliMetin(kademeSatiri)   // `PARAGON · 3,5x`: kasa x'i büyütmez
                     .rdlYazi(.etiket).skTekSatir().monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
                 Text(verbatim: siradakiSatiri)

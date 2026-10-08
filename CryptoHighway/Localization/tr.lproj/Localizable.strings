@@ -361,7 +361,7 @@
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
 "Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "İkincil para birimi. Reforge maliyeti + marketplace için. Sanal $ asla satılmaz — oyunda kazanılır.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
-"Each 3.7s Omegatsu can drop:" = "Her 3.7sn Omegatsu düşürebilir:";
+"Each 3.7s Omegatsu can drop:" = "Her 3,7 sn'lik Omegatsu düşürebilir:";
 
 //CaravanSection
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
@@ -811,9 +811,9 @@
 "Each Chain = Attempt" = "Her Zincir = Deneme";
 "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates." = "Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.";
 "Boosts Drop Rates" = "Drop Şansını Büyütür";
-"Streak days × base rate = drop chance. 60 days = 60× rare drops." = "Streak günü × taban oran = drop şansı. 60 gün = 60× nadir drop.";
+"Streak days × base rate = drop chance. 60 days = 60× rare drops." = "Streak günü × taban oran = drop şansı. 60 gün = 60x nadir drop.";
 "Multiplies Combos" = "Combo'yu Çarpar";
-"Omegatsu tap gain × streak day count. ×60 at 60-day streak." = "Omegatsu vuruş kazancı × streak günü. 60 günde ×60.";
+"Omegatsu tap gain × streak day count. ×60 at 60-day streak." = "Omegatsu vuruş kazancı × streak günü. 60 günde 60x.";
 "Climbs Leaderboard" = "Sıralamada Tırmandırır";
 "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biyolojik skor sıralanır. Anti-cheat 35 APS üstünü işaretler — o zincirler sıralamaya girmez.";
 "Drop Rates" = "Drop Oranları";
@@ -977,13 +977,13 @@
 // VoiceOver — kota satırının sesli hâli. Yer tutucu SIRASI korunur
 // (%1$@ kaynak · %2$d kullanılan · %3$d tavan); sıra bozulursa nöbet kırar.
 "highway.earn.usedA11y" = "%1$@: bugün %3$d hakkın %2$d'i";
-"highway.earn.double" = "2× AKTİF";
+"highway.earn.double" = "2x AKTİF";
 "highway.earn.capReached" = "Sönük satırların bugünkü HXP kotası doldu. Turların sayılmaya devam ediyor — skor, Sanal $ ve drop etkilenmiyor. HXP yarın yenilenir.";
 "highway.earn.omegatsu" = "Omegatsu tamamlama";
 "highway.earn.drop" = "LFA drop";
 "highway.earn.trade" = "Market işlemi";
 "highway.earn.arena" = "Arena dövüşü";
-"highway.earn.cap" = "×%d/gün";
+"highway.earn.cap" = "%dx/gün";
 // "highway.milestone.title" = "SIRADAKİ KİLOMETRE TAŞI";
 "highway.milestone.tier" = "TIER %d";
 "highway.milestone.ready" = "ALMAYA HAZIR";
@@ -1123,7 +1123,7 @@
 /* 2026-08-12 — Forge ateş-öncesi bedel üçlüsü (bkz. en.lproj).
    "Boost Parşömeni" ve "Copy Scroll" oyun-içi eşya adları; [K] sınıfında
    değiller ama mevcut çevirilerle tutarlı tutuldu. */
-"forge.chance.miss.cost" = "%%%.0f ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve Boost Parşömenleri yanar — eşyan seviyesini korur.";
+"forge.chance.miss.cost" = "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve Boost Parşömenleri yanar — eşyan seviyesini korur.";
 "forge.chance.path.hundred" = "Eşit seviye feda + 5 Boost Parşömeni bunu %%100'e çıkarır.";
 "forge.chance.deterministic" = "%%100 koşulları sağlandı. Bu deneme deterministik — kura değil.";
 
@@ -2032,9 +2032,9 @@
 "lfa.tut.mech.attempt.t" = "Her Zincir = Deneme";
 "lfa.tut.mech.attempt.d" = "Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.";
 "lfa.tut.mech.odds.t" = "Drop Şansını Besler";
-"lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük combo, iyi drop şansı — 60. günde her vuruş ×60.";
+"lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük combo, iyi drop şansı — 60. günde her vuruş 60x.";
 "lfa.tut.mech.multi.t" = "Combo'yu Çarpar";
-"lfa.tut.mech.multi.d" = "Omegatsu vuruş kazancı × Streak gün sayısı. 60 günlük Streak'te ×60.";
+"lfa.tut.mech.multi.d" = "Omegatsu vuruş kazancı × Streak gün sayısı. 60 günlük Streak'te 60x.";
 "lfa.tut.mech.rank.t" = "Leaderboard'da Tırmandırır";
 "lfa.tut.mech.rank.d" = "Biyolojik skor sıralanır. 35 APS üstünü anti-cheat işaretler — o zincirler sıralanmaz.";
 "lfa.tut.rates.title" = "Drop Oranları";
@@ -2284,8 +2284,8 @@
 "purchase.sec.everyMonth" = "HER AY";
 "purchase.starter.oneTime" = "TEK SEFERLİK";
 "purchase.starter.item1" = "Chaos Blade, +0";
-"purchase.starter.item2" = "3× Boost Scroll (+%5 Reforge başarısı)";
-"purchase.starter.item3" = "3× Copy Scroll (feda yerine geçer)";
+"purchase.starter.item2" = "3x Boost Scroll (+%5 Reforge başarısı)";
+"purchase.starter.item3" = "3x Copy Scroll (feda yerine geçer)";
 "purchase.starter.item4" = "Quantum Reforge'a ilk günden avans";
 "purchase.starter.delivered.title" = "STARTER PACK TESLİM EDİLDİ";
 "purchase.starter.delivered.sub" = "Eşyalar envantere eklendi.";
@@ -2476,7 +2476,7 @@
 "caravan.anchor.fallbackLabel" = "İçerik değeri";
 "caravan.anchor.line" = "%@: %@ Gold";
 "caravan.claimedByName" = "Adına yazıldı.";
-"caravan.static.starter.line" = "Chaos Blade · 3× Boost · 3× Copy";
+"caravan.static.starter.line" = "Chaos Blade · 3x Boost · 3x Copy";
 "caravan.static.goldBest.title" = "GOLD · EN İYİ KUR";
 "caravan.static.goldBest.line" = "%@ GOLD — en yüksek değer";
 "caravan.openGold" = "Gold paketlerini aç";
@@ -2813,7 +2813,7 @@
 "subsTut.basic.f1" = "1.500 Gold";
 "subsTut.basic.f2" = "3 Boost Scroll";
 "subsTut.basic.f3" = "3 Copy Scroll";
-"subsTut.basic.f4" = "1× Chaos Blade (Standard)";
+"subsTut.basic.f4" = "1x Chaos Blade (Standard)";
 "subsTut.basic.m1" = "1.500 Gold";
 "subsTut.basic.m2" = "2 Boost Scroll";
 "subsTut.basic.m3" = "1 Copy Scroll";
@@ -2821,7 +2821,7 @@
 "subsTut.premium.f2" = "10 Boost Scroll";
 "subsTut.premium.f3" = "5 Copy Scroll";
 "subsTut.premium.f4" = "13 temel teçhizatın tamamı (Standard)";
-"subsTut.premium.f5" = "1× APS Master (Standard)";
+"subsTut.premium.f5" = "1x APS Master (Standard)";
 "subsTut.premium.m1" = "4.000 Gold";
 "subsTut.premium.m2" = "5 Boost Scroll";
 "subsTut.premium.m3" = "3 Copy Scroll";
@@ -2830,22 +2830,22 @@
 "subsTut.pro.f2" = "15 Boost Scroll";
 "subsTut.pro.f3" = "8 Copy Scroll";
 "subsTut.pro.f4" = "13 temel + 6 işlev teçhizatının tamamı (Paragon)";
-"subsTut.pro.f5" = "1× APS + Omegatsu Master (Paragon)";
+"subsTut.pro.f5" = "1x APS + Omegatsu Master (Paragon)";
 "subsTut.pro.m1" = "22.500 Gold";
 "subsTut.pro.m2" = "8 Boost Scroll";
 "subsTut.pro.m3" = "5 Copy Scroll";
 "subsTut.pro.m4" = "Tüm temel teçhizat (Standard)";
-"subsTut.pro.m5" = "1× APS Master";
+"subsTut.pro.m5" = "1x APS Master";
 "subsTut.ultimate.f1" = "225.000 Gold";
 "subsTut.ultimate.f2" = "20 Boost Scroll";
 "subsTut.ultimate.f3" = "10 Copy Scroll";
 "subsTut.ultimate.f4" = "13 temel + 6 işlevin tamamı (Paragon)";
-"subsTut.ultimate.f5" = "1× APS + Fire + Omegatsu + Ultimate Master (Paragon)";
+"subsTut.ultimate.f5" = "1x APS + Fire + Omegatsu + Ultimate Master (Paragon)";
 "subsTut.ultimate.m1" = "225.000 Gold";
 "subsTut.ultimate.m2" = "15 Boost Scroll";
 "subsTut.ultimate.m3" = "10 Copy Scroll";
 "subsTut.ultimate.m4" = "13 temel + 6 işlevin tamamı (Paragon)";
-"subsTut.ultimate.m5" = "1× APS + Fire Master";
+"subsTut.ultimate.m5" = "1x APS + Fire Master";
 
 /* ── DailyChallengeView + DailyChallengeActivityCard — TEKRAR hattı
    (gelir denkleminin son terimi). Ekranın başlığı ve alt yazısı anahtarlıydı
@@ -2876,7 +2876,9 @@
    değil ÇARPAN: 0.5 bonus değil, taban ödülün YARISI. Yerine
    `daily.ch.rewardScale` ("×N") geçti — aynı işlev, doğru birim.
    Anahtar geri gelirse aynı yalan geri gelir. */
-"daily.ch.rewardScale" = "×%@ ÖDÜL";
+"daily.ch.rewardScale" = "%@ ÖDÜL";
+"daily.ch.frame.progress" = "İLERLEME";
+"daily.ch.frame.timer" = "SAYAÇ";
 "daily.op.short" = "GÜNLÜK OP";
 
 /* ── Market uyarıları · FOUNDER töreni · CHRONICLE rozetleri · Trade boş
@@ -2976,7 +2978,7 @@
 "fight.dojo.slotRule" = "1-3. slotlar tam öder, 4-6 yarım, sonrası saf antrenman. Yenilgi asla slot yakmaz.";
 "fight.bout.slotYield" = "SLOT %d · %%%d VERİM";
 "fight.bout.answered" = "%d vuruşun %d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.";
-"fight.bout.bestChain" = "BU MAÇIN EN İYİ ZİNCİRİ — ×%d";
+"fight.bout.bestChain" = "BU MAÇIN EN İYİ ZİNCİRİ — %dx";
 
 /* ── Uzun kuyruk: piyasa uyarıları · favoriler · sinyal · item fallback
    açıklamaları · yükleme perdeleri · PnL · profil · tutorial hub · quest.
@@ -4235,6 +4237,8 @@
 "sk.terminal.poz.odunc" = "ödünç";
 "sk.terminal.poz.trail" = "trailing stop";
 "sk.terminal.poz.trailPct" = "TRAIL %";
+/* K6 · I-K6-7: saat başı birimi (KARAR 58 d: TR sa). */
+"terminal.perHour" = "%@ / sa";
 "sk.terminal.poz.size" = "büyüklük";
 "sk.terminal.poz.guncelle" = "EMİRLERİ GÜNCELLE";
 "sk.terminal.poz.kapat" = "KAPAT";
@@ -4774,6 +4778,8 @@
 "fight.cta.oneMore" = "BİR MAÇ DAHA";
 "settings.notif.streakReminderHint" = "Her Omegatsu'dan 22 sa sonra — \"streak'in risk altında\"";
 "signal.trendProbability" = "Trend Olasılık\nGöstergesi";
+"signal.horizon.long" = "Uzun";
+"signal.currentMarket" = "Güncel Piyasa";
 "activity.lfa.desc" = "Zincirleme odak hâli.\nDikkatini kesintisiz çalıştır. Gold düşüşleri kazan.";
 "activity.market.desc" = "Canlı veride kaldıraç · sanal coin.";
 "nav.metric.online" = "çevrimiçi";

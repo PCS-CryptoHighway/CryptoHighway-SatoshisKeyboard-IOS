@@ -16,6 +16,9 @@ KOK = Path(__file__).resolve().parents[2]
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 TR_ARENA = KOK / "CryptoHighway/Localization/tr.lproj/SKArena.strings"
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TR_UYANIS = KOK / "CryptoHighway/Localization/tr.lproj/SKUyanis.strings"
+EN_UYANIS = KOK / "CryptoHighway/Localization/en.lproj/SKUyanis.strings"
+TR_LFK = KOK / "CryptoHighway/Localization/tr.lproj/SKLfk.strings"
 NOBET = Path(__file__).with_name("tr_para_bicimi_guard.py")
 
 MUTASYONLAR = [
@@ -28,6 +31,15 @@ MUTASYONLAR = [
     ("M6 TR enGrup deseni körleşir", "B3", NOBET, '"enGrup": r"\\$\\d{1,3}(?:,\\d{3})+",', '"enGrup": r"\\$\\d{1,3}(?:;\\d{3})+",'),
     ("M7 EN sondaDolar deseni körleşir", "B3", NOBET, '    "sondaDolar": r"\\d \\$(?![\\w{])",\n    "trGrupBirim"',
      '    "sondaDolar": r"\\d \\#(?![\\w{])",\n    "trGrupBirim"'),
+    # KARAR 62 (B4, K6 · I-K6-7)
+    ("M8 TR kaldıraç noktaya döner", "B4", TR_UYANIS, '"1,0x · 10 seviye', '"1.0x · 10 seviye'),
+    ("M9 TR kombo önde ×", "B4", TR_LFK, '"%@ · kombo %dx"', '"%@ · kombo ×%d"'),
+    ("M10 EN tavan önde x", "B4", EN, '"highway.earn.cap" = "%dx/day";', '"highway.earn.cap" = "x%d/day";'),
+    ("M11 EN kaldıraç virgül", "B4", EN_UYANIS, '"1.0x · 10 levels', '"1,0x · 10 levels'),
+    ("M12 ayna borcuna bayat girdi", "B4", NOBET, '    ("sk.arcade.serix", "carpanOnde"),',
+     '    ("sk.arcade.serix", "carpanOnde"),\n    ("sk.yok.boyle", "carpanOnde"),'),
+    ("M13 K62 carpanCarpi deseni körleşir", "B3", NOBET, '"carpanCarpi": r"(?:\\d|" + PLC + r")×|×(?:\\d|" + PLC + r")",',
+     '"carpanCarpi": r"(?:\\d|" + PLC + r")÷|÷(?:\\d|" + PLC + r")",'),
 ]
 
 

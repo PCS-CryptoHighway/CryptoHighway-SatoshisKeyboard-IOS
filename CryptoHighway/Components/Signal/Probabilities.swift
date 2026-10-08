@@ -57,15 +57,15 @@ struct Probabilities: View {
                     let mtpi = signalVM.signalData?.mtpiValue ?? 0
                     HStack {
                         VStack(spacing: normalizeHeight(12)){
-                            Text("1.0")
+                            Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
                                 .font(.inter(normalize(9), weight: .bold))
-                            Text("0.5")
+                            Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
                                 .font(.inter(normalize(9), weight: .bold))
                             Text("0")
                                 .font(.inter(normalize(9), weight: .bold))
-                            Text("-0.5")
+                            Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
                                 .font(.inter(normalize(9), weight: .bold))
-                            Text("-1.0")
+                            Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))
                                 .font(.inter(normalize(9), weight: .bold))
                         }
                         
@@ -170,7 +170,7 @@ struct Probabilities: View {
             )
 
             VStack {
-                Text("Long")
+                Text(AppLocale.t("signal.horizon.long"))   // LTPI ufku; işlem yönü "Long" değil
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
 

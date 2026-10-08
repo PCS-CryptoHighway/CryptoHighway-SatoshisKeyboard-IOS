@@ -46,7 +46,7 @@ TR = UYG / "Localization/tr.lproj"
 IZIN = Path(__file__).with_name("sk_sayi_bicim_izin.json")
 TEK = SK / "Cekirdek/SKSayi.swift"
 # 2026-10-08 (a86abad7 + I-K6-1) ölçüldü: N3 46 · N4 5 · N5 2. Yalnız aşağı.
-BASLANGIC = {"N3": 46, "N4": 5, "N5": 2}
+BASLANGIC = {"N3": 46, "N4": 4, "N5": 0}   # I-K6-7: N4 SKCoinMetin ASCII eksi · N5 1,0x + forge %@ → düştü
 SWIFT_ALT, STRINGS_ALT = 150, 20
 
 FORMAT = re.compile(r'String\(\s*format:\s*"((?:[^"\\]|\\.)*)"')

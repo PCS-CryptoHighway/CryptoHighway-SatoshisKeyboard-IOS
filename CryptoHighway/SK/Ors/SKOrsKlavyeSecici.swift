@@ -113,7 +113,7 @@ struct SKOrsKlavyeSecici: View {
                     Text(verbatim: SKOrsMetin.ad(n))
                         .rdlYazi(.satirMetni).skTekSatir()
                         .foregroundStyle(Color.rdlMetin)
-                    Text(verbatim: SKOrsMetin.altSatir(n))
+                    RDLCarpanliMetin(SKOrsMetin.altSatir(n))   // kaldıraç `12,5x`: kasa x'i büyütmez
                         .rdlYazi(.etiket).skTekSatir().monospacedDigit()
                         .foregroundStyle(Color.rdlSoluk)
                 }

@@ -327,8 +327,9 @@ struct SKCaravanOfficialListesi: View {
                     SKRozet(metin: Self.rozet, renk: .rdlVurgu)
                     Spacer(minLength: 0)
                     if let n = eldeki(satir.itemCode) {
-                        // Sahiplik envanterden: "OWNED ×N" (`sk.caravan.official.alindi`).
-                        Text(verbatim: AppLocale.t("sk.caravan.official.alindi", value: "OWNED") + " ×\(n)")
+                        // Sahiplik envanterden: "OWNED Nx" (`sk.caravan.official.alindi`;
+                        // KARAR 62 c adet sonda küçük x, kasa x'i büyütmez).
+                        RDLCarpanliMetin(AppLocale.t("sk.caravan.official.alindi", value: "OWNED") + " " + SKSayi.carpan(Double(n), dil: AppLocale.paraDili, hane: 0...0))
                             .rdlYazi(.etiket)
                             .monospacedDigit()
                             .foregroundStyle(Color.rdlSoluk)

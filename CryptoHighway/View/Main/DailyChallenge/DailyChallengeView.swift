@@ -366,7 +366,7 @@ struct DailyChallengeView: View {
             }
         }
         .padding(normalize(12))
-        .holoFrame(accent: .cyan, label: "PROGRESS")
+        .holoFrame(accent: .cyan, label: AppLocale.t("daily.ch.frame.progress"))
     }
 
     private func progressFraction(_ s: DailyChallengeStatus) -> Double {
@@ -477,7 +477,7 @@ struct DailyChallengeView: View {
             }
         }
         .padding(normalize(12))
-        .holoFrame(accent: .cyan, label: "TIMER")
+        .holoFrame(accent: .cyan, label: AppLocale.t("daily.ch.frame.timer"))
     }
 
     // MARK: - Week Rail (İÇ-A6, 2026-09-04)

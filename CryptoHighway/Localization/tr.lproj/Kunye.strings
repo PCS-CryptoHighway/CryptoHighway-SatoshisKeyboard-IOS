@@ -10,11 +10,11 @@
 "kunye.block.hand" = "ELDE";
 "kunye.effect.ATACK_MASTER" = "Takılıyken her vuruşa +%@ combo.";
 "kunye.effect.APS_MASTER" = "Saniyede %@ APS'ye kadar sayılır; her biri tam bir ek vuruş öder.";
-"kunye.effect.OMEGATSU_MASTER" = "Omegatsu fazında her vuruşa ×%@.";
+"kunye.effect.OMEGATSU_MASTER" = "Omegatsu fazında her vuruşa %@.";
 "kunye.effect.FIRE_MASTER" = "Alev yükü tavanı %@. On APS bir yük yakar; Ultimate hepsini harcar.";
-"kunye.effect.PRISM_REFRACTOR" = "Omegatsu faz çarpanı 10 + %@ = ×%@.";
+"kunye.effect.PRISM_REFRACTOR" = "Omegatsu faz çarpanı 10 + %@ = %@.";
 "kunye.effect.ULTIMATE_MASTER" = "Her Ultimate ödemesinde Sanal $ +%%%@.";
-"kunye.effect.KEYBOARD" = "Terminal'de açılan her pozisyona ×%@ kaldıraç. Bunu yalnız bu seviye belirler.";
+"kunye.effect.KEYBOARD" = "Terminal'de açılan her pozisyona %@ kaldıraç. Bunu yalnız bu seviye belirler.";
 "kunye.effect.REFINE_MASTER" = "%@ ve altındaki her eşyaya Reforge'u açar. Kendi kapısından muaf.";
 "kunye.effect.zero" = "BU SEVİYEDE HENÜZ HİÇBİR ŞEY. YUKARI TEK YOL REFORGE.";
 "kunye.effect.none" = "STAT TAŞIMAZ — TAKILIR, VURMAZ.";
@@ -39,8 +39,8 @@
 "kunye.ladder.noPath" = "Reforge bu adı almaz. Basamağı, kazanıldığı yerdir.";
 "kunye.ladder.reading" = "REFORGE OKUNUYOR";
 "kunye.ladder.silent" = "REFORGE CEVAP VERMEDİ. BURADA HİÇBİR ŞEY TAHMİN EDİLMEZ.";
-"kunye.hand.free.all" = "×%@ · HEPSİ SERBEST";
-"kunye.hand.free.some" = "×%@ SERBEST / ×%@ · %@ TERMINAL'DE LİSTEDE";
+"kunye.hand.free.all" = "%@ · HEPSİ SERBEST";
+"kunye.hand.free.some" = "%@ SERBEST / %@ · %@ TERMINAL'DE LİSTEDE";
 "kunye.hand.burn.material" = "Yalnız kendi adına yakılır. Hedefin seviyesindeyse: zara +%@.";
 "kunye.hand.burn.spent" = "Reforge'da harcanır. Malzeme değil, bedel.";
 "kunye.hand.burn.none" = "Yakılmaz. Reforge bu adı almaz.";

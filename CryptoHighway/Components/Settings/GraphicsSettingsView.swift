@@ -153,7 +153,7 @@ struct GraphicsSettingsView: View {
                 // RENDER SCALE — ambient canvas iç çözünürlüğü.
                 optionHeader(icon: "rectangle.compress.vertical", title: AppLocale.t("settings.graphics.renderScale"))
                 segmented(
-                    options: [(100, "100%"), (75, "75%"), (50, "50%")],
+                    options: [100, 75, 50].map { ($0, SKSayi.bps(Double($0) * 100, dil: AppLocale.paraDili, hane: 0...0)) },   // EN 75% · TR %75 (KARAR 52 i)
                     selection: Int((fxRenderScale * 100).rounded())
                 ) { picked in
                     fxRenderScale = Double(picked) / 100.0
@@ -289,9 +289,9 @@ struct GraphicsSettingsView: View {
                 if showSpec {
                     // Spec çipleri — preset'in sayısal omurgası.
                     HStack(spacing: normalizeWidth(6)) {
-                        specChip(AppLocale.t("settings.graphics.chip.intensity"), "\(Int((q.intensity * 100).rounded()))%")
+                        specChip(AppLocale.t("settings.graphics.chip.intensity"), SKSayi.bps((q.intensity * 100).rounded() * 100, dil: AppLocale.paraDili, hane: 0...0))
                         specChip(AppLocale.t("settings.graphics.chip.ambient"), q.maxFPS == 0 ? AppLocale.t("settings.graphics.native") : "\(q.maxFPS) FPS")
-                        specChip(AppLocale.t("settings.graphics.chip.scale"), "\(Int((q.renderScale * 100).rounded()))%")
+                        specChip(AppLocale.t("settings.graphics.chip.scale"), SKSayi.bps((q.renderScale * 100).rounded() * 100, dil: AppLocale.paraDili, hane: 0...0))
                     }
 
                     // Efekt matrisi — hangi kanal açık/kapalı.
@@ -414,7 +414,7 @@ struct GraphicsSettingsView: View {
                         .onChange(of: fxIntensity) { _, _ in
                             markCustom()
                         }
-                    Text("\(Int((fxIntensity * 100).rounded()))%")
+                    Text(verbatim: SKSayi.bps((fxIntensity * 100).rounded() * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 80% · TR %80
                         .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
                         .foregroundStyle(.brand)
                         .frame(width: normalizeWidth(48), alignment: .trailing)

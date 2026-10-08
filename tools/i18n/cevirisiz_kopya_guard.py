@@ -97,6 +97,8 @@ ISLEV = {
 
 
 def nesir_mi(v: str) -> bool:
+    # Çarpan/adet `1x` · `2,5x` (KARAR 62 b) kelime değildir — `×`in yerini aldı.
+    v = re.sub(r"\d(?:[\d.,]*\d)?x\b", " ", v)
     kelimeler = [w.lower() for w in re.findall(r"[A-Za-z']+", v)]
     if not kelimeler:
         return False

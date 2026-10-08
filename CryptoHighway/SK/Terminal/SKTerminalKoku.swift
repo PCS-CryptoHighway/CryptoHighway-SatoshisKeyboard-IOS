@@ -192,8 +192,8 @@ enum SKTerminalCizgiler {
     @MainActor static func onizleme(_ d: SKTerminalDurumu, pozisyonlar: [SKPozisyonDTO] = []) -> [SKFiyatCizgisi] {
         var c: [SKFiyatCizgisi] = []
         for p in pozisyonlar where p.rulesVersion == "SK_1" && p.marketId == d.sembol {
-            c.append(SKFiyatCizgisi(id: "poz.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: "ENTRY"))
-            c.append(SKFiyatCizgisi(id: "poz.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: "LIQ"))
+            c.append(SKFiyatCizgisi(id: "poz.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")))
+            c.append(SKFiyatCizgisi(id: "poz.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: AppLocale.t("sk.m3.piyasa.grafik.liq", value: "LIQ")))
             if let tp = p.tp { c.append(SKFiyatCizgisi(id: "poz.tp", fiyat: tp, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP")) }
             if let sl = p.sl { c.append(SKFiyatCizgisi(id: "poz.sl", fiyat: sl, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL")) }
             let cekirdek = SKAcikPozisyon(

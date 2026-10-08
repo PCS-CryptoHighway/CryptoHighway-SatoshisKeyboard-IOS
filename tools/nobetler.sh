@@ -404,7 +404,9 @@ fi
 # 2026-10-01 · sk-m5-sunum (M5 · I6-b presenter iOS): 374 + sk_sunum_guard = 375.
 # 2026-10-08 · sk-m5-sunum ← origin/sk 59799879 birleşimi: 400 + sk_sunum_guard = 401.
 # 2026-10-08 · sk-k6-birlesim-2 ← sk-m5-sunum 04600f1c: 405 + sk_sunum_guard = 406 (koşan sayı nöbetle ölçülür).
-NOBET_TABANI=406
+# 2026-10-08 · sk-k6-dizeler (K6 · I-K6-7): 403 + carpan_kasa_guard (büyük harfli rolde kaldıraç/çarpan `1,0x` küçük x: tek yol RDLCarpanliMetin · kayıt · tarama · sabit X yok) = 404.
+# 2026-10-08 · sk-k6-birlesim-3 ← sk-k6-dizeler ee9770b3: 406 + carpan_kasa_guard = 407 (koşan sayı nöbetle ölçülür).
+NOBET_TABANI=407
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

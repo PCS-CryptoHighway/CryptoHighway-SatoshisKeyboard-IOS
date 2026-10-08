@@ -105,7 +105,7 @@ struct TasinanYuk: View {
                             .fill(Color.colorTextDark.opacity(0.12))
                             .frame(height: 1)
 
-                        Text(kadran.ciplak ? YukMetin.t("loadout.bare") : (kadran.deger ?? ""))
+                        RDLCarpanliMetin(kadran.ciplak ? YukMetin.t("loadout.bare") : (kadran.deger ?? ""))   // `3x`: kasa x'i büyütmez
                             .rdlYazi(.satir)
                             .foregroundStyle(kadran.ciplak
                                              ? Color.rdlSolukIkincil

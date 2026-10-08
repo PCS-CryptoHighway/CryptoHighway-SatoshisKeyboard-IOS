@@ -74,7 +74,9 @@ BUYUK = re.compile(r"\.rdlYazi\(\.(?:bolum|satir|eylem|etiket|rozet|dugme|tus|is
 # `Text(LocalizedStringKey(p))` · `Text(AppLocale.t(p))` — ortak bileşenin
 # kendi parametresini çizdiği her biçim (sk-dil-3: `SettingsSectionTitle`
 # `Text(LocalizedStringKey(title)).appBuyukHarf()` ilk biçimle görünmüyordu).
-TEXT_PARAM = re.compile(r"\bText\(\s*(?:verbatim:\s*)?(?:LocalizedStringKey\(\s*|AppLocale\.t\(\s*)?"
+# `RDLCarpanliMetin(p)` (K6 · I-K6-7) metni uygulama yereliyle KENDİSİ büyütür
+# (`buyukHarf(.dil)`): aynı TR i → İ sorusu, aynı yol.
+TEXT_PARAM = re.compile(r"\b(?:Text|RDLCarpanliMetin)\(\s*(?:verbatim:\s*)?(?:LocalizedStringKey\(\s*|AppLocale\.t\(\s*)?"
                         r"([a-z][A-Za-z0-9_]*)\s*\)")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 NOKTA = re.compile(r"[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+")
@@ -270,7 +272,7 @@ def main() -> int:
                 for lit in literaller(kod):
                     yargila(lit, f"{rel}:{j + 1}", "rol")
                 parametre_kaydet(satirlar, j, kod)
-                if re.search(r"\bText\(|Label\(|Button\(", kod):
+                if re.search(r"\bText\(|\bRDLCarpanliMetin\(|Label\(|Button\(", kod):
                     break
 
     # Parametre yolu yalnız çağrısı bir literal/anahtar TAŞIYANLAR için anlamlı.

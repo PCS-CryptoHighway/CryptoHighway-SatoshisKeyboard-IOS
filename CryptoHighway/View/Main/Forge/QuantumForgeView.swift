@@ -714,7 +714,7 @@ struct QuantumForgeView: View {
 
                 // Row 2 — big effective % + GUARANTEED inline (or "Base X%" hint)
                 HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-                    Text(String(format: "%.0f%%", vm.effectiveChance))
+                    Text(verbatim: SKSayi.bps(vm.effectiveChance * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 75% · TR %75
                         .font(.inter(normalize(24), weight: .black))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
@@ -733,7 +733,7 @@ struct QuantumForgeView: View {
                         .foregroundStyle(Color.brandCyan)
                         .transition(.scale(scale: 0.6).combined(with: .opacity))
                     } else {
-                        Text(String(format: "Base %.0f%%", preview.baseChance))
+                        Text(verbatim: AppLocale.t("forge.tut.rate.base.title") + " " + SKSayi.bps(preview.baseChance * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN Base 50% · TR Taban %50
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlSoluk)
                     }
@@ -780,7 +780,8 @@ struct QuantumForgeView: View {
                 // maddesidir — ve burası aynı zamanda simulated-gambling
                 // ifşasının taşındığı yüzey.
                 if vm.effectiveChance < 100 {
-                    Text(String(format: AppLocale.t("forge.chance.miss.cost", value: "Fire at %.0f%% and it can miss. The Virtual $ and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level."), vm.effectiveChance))
+                    Text(String(format: AppLocale.t("forge.chance.miss.cost", value: "Fire at %@%% and it can miss. The Virtual $ and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level."),
+                                     SKSayi.sayi(vm.effectiveChance, hane: 0, dil: AppLocale.paraDili)))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(Color.brandAmber.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)
@@ -1339,7 +1340,7 @@ struct QuantumForgeView: View {
                                     VStack(alignment: .trailing, spacing: 2) {
                                         if isEqualLevel {
                                             // Equal-level → +50% bonus chip
-                                            Text("+50%")
+                                            Text(verbatim: SKSayi.yuzde(50, dil: AppLocale.paraDili, hane: 0))   // EN +50% · TR +%50
                                                 .font(.inter(normalize(10), weight: .black))
                                                 .foregroundStyle(Color.rdlAltinMetin)
                                                 .padding(.horizontal, 6)
