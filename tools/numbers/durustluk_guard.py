@@ -52,7 +52,8 @@ PROBE = Path(__file__).resolve().parent / "durustluk_probe.swift"
 # K6 · I-K6-5: `SeferCarpanMetni` tek biçimleyiciye (`SKSayi`) devreder; o ve
 # bağımlıları kurum dosyasıdır, DAİMA gerçek ağaçtan okunur (mutasyon kopyası değil).
 SAYI = [KOK / "CryptoHighway" / y for y in ("SK/Cekirdek/SKSayi.swift", "SK/Cekirdek/SKSanalDolar.swift",
-                                            "Extensions&Enums/SymbolFormatting.swift", "Utils/BuyukHarf.swift")]
+                                            "Extensions&Enums/SymbolFormatting.swift", "Utils/BuyukHarf.swift",
+                                            "Extensions&Enums/SureBirimi.swift")]   # iOS 4. dalga: süre birimi (KARAR 58 d)
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 DOSYALAR = {
