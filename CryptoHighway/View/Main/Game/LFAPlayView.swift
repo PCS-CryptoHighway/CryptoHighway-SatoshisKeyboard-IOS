@@ -1186,9 +1186,12 @@ struct LFAPlayView: View {
     /// Kanonik helper yeniden kullanılıyor (yeni mantık YAZILMADI):
     /// `IdentitySet.isComplete(in:)` — `codes.allSatisfy { owned.contains($0) }`.
     /// `userVM` bu view'da ZATEN enjekte; yeni gözlemci doğmaz.
+    ///
+    /// Tur 14 (2026-10-08): altın SAHİPLİKTEN değil KANITTAN —
+    /// `isProven(in:)` (beşi de kazanılmış; Server `unvanHesapla.earned`).
     private var wornSetComplete: Bool {
         IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?
-            .isComplete(in: userVM.userItems) ?? false
+            .isProven(in: userVM.userItems) ?? false
     }
 
     private var comboDisplay: some View {

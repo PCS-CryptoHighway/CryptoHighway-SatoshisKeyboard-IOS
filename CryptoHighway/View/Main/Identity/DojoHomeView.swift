@@ -162,7 +162,11 @@ struct DojoHomeView: View {
 
             // Kazanılmış unvan — 5/5'te brandGold, değilse hat aksanı.
             // Kuşanmamışta bileşen kendi nötr hâlini çiziyor (RONIN dili).
-            IdentityTitleNameplate(earned: setTam, size: normalize(15))
+            // Tur 14 (2026-10-08): `setTam` SAHİPLİK köprüsüydü → Gold'la
+            // alınan 5/5'te plaka altın, aşağıdaki şerit aksan. Kanıt aynı
+            // kaynaktan: `isProven(in:)` = `IdentityLadder.kanitli`.
+            IdentityTitleNameplate(earned: worn?.isProven(in: userVM.userItems) ?? false,
+                                   size: normalize(15))
         }
         .padding(.top, normalizeHeight(16))
     }

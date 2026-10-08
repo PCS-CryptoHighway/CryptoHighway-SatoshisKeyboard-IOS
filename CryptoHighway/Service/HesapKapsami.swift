@@ -80,6 +80,7 @@ enum HesapKapsami {
         "achievement.baseline.v1", "records.baseline.v1",
         // Kimlik (kuşanılan doktrin = KAZANIM)
         "identityAmbienceLine", "identitySetComplete", "identitySetCompleteFor",
+        "identitySetProven",
         // Kademe / sezon
         "vip.lastKnownTier", "highwayPeakTierAllTime",
         // Rozet / nabız

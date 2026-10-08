@@ -122,7 +122,9 @@ struct IdentityShowcaseCard: View {
                                     // Ryu Etkisi — 5/5 tamamlama, server gild
                                     // flag'inden BAĞIMSIZ deterministik altın cila
                                     // (rail'le tutarlı: tamamlama = kalıcı altın).
-                                    gilded: hero.isGilded || (heroSet?.isComplete(in: userVM.userItems) ?? false)
+                                    // Tur 14: cila KANITTAN (`isProven`) — Gold'la
+                                    // alınan 5/5 cila almaz (Dōjō şeridiyle aynı).
+                                    gilded: hero.isGilded || (heroSet?.isProven(in: userVM.userItems) ?? false)
                                 )
                             }
                         }
@@ -140,15 +142,16 @@ struct IdentityShowcaseCard: View {
                                 .foregroundStyle(Color.rdlMetin.opacity(0.85))
                                 .rdlYazi(.bolum)
 
-                            // Kazanılmış unvanlar (set 5/5) — brandGold kanon.
+                            // Unvanlar (set 5/5) — altın yalnız kanıtla (`isProven`, tur 14).
                             ForEach(IdentitySet.allCases, id: \.rawValue) { set in
                                 if set.isComplete(in: userVM.userItems) {
+                                    let kanitli = set.isProven(in: userVM.userItems)
                                     Text(set.title)
                                         .rdlYazi(.satir)
-                                        .foregroundStyle(Color.inkOnGold)
+                                        .foregroundStyle(kanitli ? Color.inkOnGold : set.accent)
                                         .padding(.horizontal, normalizeWidth(4))
                                         .padding(.vertical, 2)
-                                        .background(Capsule().fill(Color.brandGold))
+                                        .background(Capsule().fill(kanitli ? Color.brandGold : set.accent.opacity(0.12)))
                                         .skTekSatir()
                                 }
                             }

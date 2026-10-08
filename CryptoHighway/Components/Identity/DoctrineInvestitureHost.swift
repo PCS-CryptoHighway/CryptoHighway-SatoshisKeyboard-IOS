@@ -200,14 +200,16 @@ struct DoctrineInvestitureHost: View {
                 .opacity(textIn ? 1 : 0)
             }
 
-            // 5/5 tamamlanmışsa kazanılmış unvan da görünür (brandGold kanon).
+            // 5/5 toplanmışsa unvan da görünür; ALTIN yalnız beşi de
+            // kazanılmışsa (`isProven`, tur 14) — Gold'la alınan 5/5 hat aksanında.
             if line.isComplete(in: userVM.userItems) {
+                let kanitli = line.isProven(in: userVM.userItems)
                 Text(line.title)
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.inkOnGold)
+                    .foregroundStyle(kanitli ? Color.inkOnGold : line.accent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
-                    .background(Capsule().fill(Color.brandGold))
+                    .background(Capsule().fill(kanitli ? Color.brandGold : line.accent.opacity(0.12)))
                     .skTekSatir()
             }
         }

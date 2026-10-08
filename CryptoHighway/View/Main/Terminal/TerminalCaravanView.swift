@@ -131,7 +131,7 @@ struct TerminalCaravanView: View {
                     CaravanThresholdHeader(
                         setComplete: IdentitySet(
                             rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
-                        )?.isComplete(in: userVM.userItems) ?? false
+                        )?.isProven(in: userVM.userItems) ?? false
                     )
                         .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
@@ -558,7 +558,7 @@ struct TerminalCaravanView: View {
 /// Kuşanılmamışsa nötr "MERCHANT ZONE" (mevcut görünüm birebir). Statik, leaf-
 /// izole, repeatForever YOK; brandGold yalnız IdentityTitleNameplate'in 5/5 yolu.
 private struct CaravanThresholdHeader: View {
-    /// 5/5 set tamam mı — `IdentityTitleNameplate.earned:` girdisi.
+    /// Beşi de kazanılmış mı (`isProven(in:)`, tur 14) — `IdentityTitleNameplate.earned:` girdisi.
     /// ⚠ DÜZ DEĞER olarak parent'tan gelir, `@EnvironmentObject` DEĞİL:
     /// bu private struct bir yaprak ve ona yeni bir gözlemci bağlamak
     /// gereksiz re-render kaynağı doğurur. `userVM` zaten ana struct'ta

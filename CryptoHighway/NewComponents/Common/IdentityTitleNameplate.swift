@@ -6,14 +6,15 @@
 //  gömülü 8pt chip'ten çıkıp adının YANINDA her ekranda taşınan bir NAMEPLATE
 //  olur. Herkesin gördüğü unvan = ustalığın en okunur maliyetli-sinyali ("yolu
 //  bitiren azınlıktanım"). Kuşanmamışsa hiç render edilmez. brandGold YALNIZ
-//  5/5 set-complete (kazanılmış statü rengi kanonu) — aksi halde doktrin accent.
+//  beşi de KAZANILMIŞ 5/5 (`IdentitySet.isProven`, Server `unvanHesapla.earned`)
+//  — Gold'la alınan 5/5 ve eksik set doktrin accent'inde kalır.
 //  Tamamen statik, leaf-izole, tap-zone'a temassız (RDL kimlik-noktası kuralı).
 //
 
 import SwiftUI
 
 struct IdentityTitleNameplate: View {
-    /// 5/5 set tamamlandı mı — true ise unvan brandGold (kazanılmış statü).
+    /// Beşi de kazanılmış mı (`isProven(in:)`) — true ise unvan brandGold.
     var earned: Bool = false
     /// Unvan punto'su (bağlama göre; idle plaka daha büyük, header daha küçük).
     var size: CGFloat = 11
@@ -28,7 +29,9 @@ struct IdentityTitleNameplate: View {
     // (ölçüldü: `HeaderView` kendi env'inde taşımıyor, `TopNavigatorBar` hiç).
     // Köprü olmadan oralara `earned: false` ile konurdu ⇒ aynı unvan bir
     // ekranda altın, diğerinde accent. Gerekçe: `refreshSetCompleteBridge`.
-    @AppStorage(IdentitySet.setCompleteKey) private var koprBayrak: Bool = false
+    // Tur 14 (2026-10-08): köprü SAHİPLİK bayrağını okuyordu → Gold'la alınan
+    // 5/5'te plaka altın, Dōjō şeridi aksan. Artık KANIT bayrağı.
+    @AppStorage(IdentitySet.setProvenKey) private var koprKanit: Bool = false
     @AppStorage(IdentitySet.setCompleteForKey) private var koprHat: String = ""
 
     /// Açıkça geçilen `earned` KAZANIR (VM'i olan çağrı yerleri onu geçer);
@@ -36,7 +39,7 @@ struct IdentityTitleNameplate: View {
     /// için hesaplanmışsa güvenilir — eşleşme yoksa accent'e düşer, yani
     /// bayat veri altın veremez.
     private var earnedResolved: Bool {
-        earned || (!wornRaw.isEmpty && koprHat == wornRaw && koprBayrak)
+        earned || (!wornRaw.isEmpty && koprHat == wornRaw && koprKanit)
     }
 
     var body: some View {

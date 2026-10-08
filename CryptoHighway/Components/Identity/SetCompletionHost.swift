@@ -177,6 +177,17 @@ enum IdentitySet: String, CaseIterable {
         let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
         return codes.allSatisfy { owned.contains($0) }
     }
+
+    /// Beşi de KAZANILMIŞ mı — unvan ALTININ tek kaynağı (tur 14, 2026-10-08).
+    ///
+    /// Server `leaderboard.service.ts › unvanHesapla` iki eksenlidir: unvan
+    /// sahiplikle görünür (`isComplete(in:)`, yukarıdaki mühür), `earned`
+    /// (altın) yalnız beşi de kazanılmışsa. Gold'la alınan 5/5 unvanı taşır
+    /// ama hat aksanında. Kural yeniden yazılmaz: `IdentityLadder.kanitli`.
+    /// Nöbet: `tools/numbers/unvan_altini_kanit_guard.py` K7.
+    func isProven(in items: [UserItem]) -> Bool {
+        IdentityLadder.kanitli(self, items: items)
+    }
 }
 
 // MARK: - 5/5 KÖPRÜSÜ — `earned` için VM'siz yol (2026-08-24)
@@ -187,6 +198,10 @@ extension IdentitySet {
     /// Bayrağın HANGİ doktrin için hesaplandığı — bu ikinci alan olmadan
     /// köprü hak edilmemiş altın verebilirdi (aşağıya bak).
     static let setCompleteForKey = "identitySetCompleteFor"
+    /// Kuşanılan setin beşi de KAZANILMIŞ mı (`isProven(in:)`) — plakanın
+    /// altını bunu okur; sahiplik bayrağı yalnız ustalık/oda şiddetini sürer.
+    /// Aynı `setCompleteForKey` çivisini paylaşır (aynı yazımda yazılır).
+    static let setProvenKey = "identitySetProven"
 
     /// ═══ NEDEN VAR ════════════════════════════════════════════════════════
     /// `IdentityTitleNameplate` "brandGold YALNIZ 5/5" diye vaat ediyor ama
@@ -215,10 +230,12 @@ extension IdentitySet {
         let wornRaw = UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
         guard let worn = IdentitySet(rawValue: wornRaw) else {
             UserDefaults.standard.set(false, forKey: setCompleteKey)
+            UserDefaults.standard.set(false, forKey: setProvenKey)
             UserDefaults.standard.set("", forKey: setCompleteForKey)
             return
         }
         UserDefaults.standard.set(worn.isComplete(in: items), forKey: setCompleteKey)
+        UserDefaults.standard.set(worn.isProven(in: items), forKey: setProvenKey)
         UserDefaults.standard.set(wornRaw, forKey: setCompleteForKey)
     }
 }

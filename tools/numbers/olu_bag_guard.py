@@ -129,10 +129,13 @@ def main() -> int:
     vm_kod = yorum_maskele(io.open(user_vm, encoding='utf-8').read())
 
     # (a) bileşen köprüyü OKUYOR mu
-    if not re.search(r'\bearnedResolved\b', np_kod) or 'setCompleteKey' not in np_kod:
+    # Tur 14 (2026-10-08): plaka altını KANIT bayrağını (`setProvenKey`) okur;
+    # sahiplik bayrağı (`setCompleteKey`) yalnız ustalık/oda şiddetini sürer.
+    # Kanıt ekseninin sözleşmesi: `unvan_altini_kanit_guard.py` K1/K2.
+    if not re.search(r'\bearnedResolved\b', np_kod) or 'setProvenKey' not in np_kod:
         ihlal.append(
             '`IdentityTitleNameplate` köprüyü OKUMUYOR (`earnedResolved` ya da\n'
-            '       `setCompleteKey` kayıp). Bu düşerse `earned` yalnız açıkça\n'
+            '       `setProvenKey` kayıp). Bu düşerse `earned` yalnız açıkça\n'
             '       geçilen çağrılarda çalışır — ve unvanın görünmesi gereken\n'
             '       üst-bar yüzeylerinde `userVM` YOK, yani altın yolu orada ölür.'
         )

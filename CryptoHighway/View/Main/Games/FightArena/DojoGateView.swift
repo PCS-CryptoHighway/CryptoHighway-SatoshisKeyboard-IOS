@@ -88,7 +88,8 @@ struct DojoGateView: View {
                             .foregroundStyle(stance.accent)
                             .tracking(2)
                         if stance.isMaster(items: userVM.userItems), let line = stance.identityLine {
-                            BrandChip(line.title, accent: Color.brandGold)
+                            // altın yalnız kanıtla (tur 14); Gold'la alınan 5/5 hat aksanında
+                            BrandChip(line.title, accent: line.isProven(in: userVM.userItems) ? Color.brandGold : line.accent)
                         }
                     }
                     Text(stance.styleSignature)

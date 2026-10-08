@@ -77,17 +77,18 @@ struct SideMenuView: View {
     private var accent: Color { activeLine?.accent ?? Color.brandCyan }
 
     /// Kimlik durum satırı: tamamlanmış unvan / ilerleme / henüz yok.
-    private var identityStatus: (text: String, isTitle: Bool) {
+    private var identityStatus: (text: String, isTitle: Bool, kanitli: Bool) {
         let items = userVM.userItems
         if let line = activeLine, line.isComplete(in: items) {
-            return (line.title, true) // kazanılmış unvan (STILL HAND ...)
+            // unvan (STILL HAND ...) — altın yalnız beşi de kazanılmışsa (tur 14)
+            return (line.title, true, line.isProven(in: items))
         }
         if let line = activeLine {
             let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
             let have = line.codes.filter { owned.contains($0) }.count
-            return ("\(line.rawValue.buyukHarf(.kod)) · \(have)/\(line.codes.count)", false)
+            return ("\(line.rawValue.buyukHarf(.kod)) · \(have)/\(line.codes.count)", false, false)
         }
-        return ("UNSWORN INITIATE", false)
+        return ("UNSWORN INITIATE", false, false)
     }
 
     // Plan §16 — "Dönüştür, silme" prensibi.
@@ -689,7 +690,7 @@ struct SideMenuView: View {
                 // Kimlik satırı: kazanılmış unvan brandGold kapsül;
                 // ilerleme/henüz-yok mono eyebrow (hat aksanında).
                 if status.isTitle {
-                    BrandChip(status.text, accent: Color.brandGold)
+                    BrandChip(status.text, accent: status.kanitli ? Color.brandGold : accent)
                 } else {
                     Text(status.text)
                         .foregroundStyle(accent.opacity(activeLine == nil ? 0.5 : 0.85))

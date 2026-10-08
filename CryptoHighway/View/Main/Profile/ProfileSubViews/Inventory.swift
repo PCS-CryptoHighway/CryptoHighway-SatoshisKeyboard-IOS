@@ -484,13 +484,14 @@ struct Inventory: View {
                     .foregroundStyle(set.accent)
                     .rdlYazi(.satir)
                 if complete {
-                    // Kazanılan unvan — brandGold kanon.
+                    // Unvan — altın yalnız beşi de kazanılmışsa (`isProven`, tur 14).
+                    let kanitli = set.isProven(in: userVM.userItems)
                     Text(set.title)
                         .rdlYazi(.satir)
-                        .foregroundStyle(Color.inkOnGold)
+                        .foregroundStyle(kanitli ? Color.inkOnGold : set.accent)
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(Color.brandGold))
+                        .background(Capsule().fill(kanitli ? Color.brandGold : set.accent.opacity(0.12)))
                         .skTekSatir()
                 }
                 Spacer()

@@ -50,7 +50,9 @@ struct StanceChamberView: View {
                                 .foregroundStyle(focused.accent)
                                 .tracking(3)
                             if focused.isMaster(items: userVM.userItems), let line = focused.identityLine {
-                                BrandChip(line.title, accent: Color.brandGold, size: .regular)
+                                // altın yalnız kanıtla (tur 14); Gold'la alınan 5/5 hat aksanında
+                                BrandChip(line.title, accent: line.isProven(in: userVM.userItems) ? Color.brandGold : line.accent,
+                                          size: .regular)
                             }
                         }
 
