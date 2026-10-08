@@ -49,6 +49,6 @@ enum KeyNetworkMetin {
     }
 
     static func tf(_ key: String, _ args: CVarArg...) -> String {
-        String(format: t(key), arguments: args)
+        TurkceSayiEki.bicimle(t(key), args, dil: AppLocale.code)
     }
 }

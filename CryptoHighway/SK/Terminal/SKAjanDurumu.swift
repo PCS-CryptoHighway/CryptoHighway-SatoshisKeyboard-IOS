@@ -215,7 +215,7 @@ final class SKAjanDurumu {
 
 enum SKAjanSozMetni {
     private static func t(_ k: String, _ args: CVarArg...) -> String {
-        args.isEmpty ? AppLocale.t(k) : String(format: AppLocale.t(k), arguments: args)
+        args.isEmpty ? AppLocale.t(k) : TurkceSayiEki.bicimle(AppLocale.t(k), args, dil: AppLocale.code)
     }
     private static func yonAdi(_ y: SKYon) -> String { y == .long ? "LONG" : "SHORT" }
     private static func modAdi(_ m: SKMod) -> String { m == .fun ? "Fun" : "Ranked" }

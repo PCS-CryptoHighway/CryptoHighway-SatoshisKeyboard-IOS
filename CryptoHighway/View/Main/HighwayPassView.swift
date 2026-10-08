@@ -823,9 +823,10 @@ struct HighwayPassView: View {
                                                  : Color.rdlMetin.opacity(0.7))
                                 .frame(width: normalizeWidth(48), alignment: .trailing)
                                 .accessibilityLabel(
-                                    String(format: AppLocale.t("highway.earn.usedA11y",
-                                                              value: "%1$@: %2$d of %3$d today"),
-                                           source.name, source.kota.used, source.kota.dailyCap))
+                                    TurkceSayiEki.bicimle(AppLocale.t("highway.earn.usedA11y",
+                                                                     value: "%1$@: %2$d of %3$d today"),
+                                                  [source.name, source.kota.used, source.kota.dailyCap],
+                                                  dil: AppLocale.code))
                         }
                     }
                 }

@@ -70,9 +70,10 @@ enum AppLocale {
     }
 
     /// Biçimli metin — `%@`, `%d` vb. Aynı dil çözümü, sonra `String(format:)`.
+    /// TR'de sayıdan sonraki ek okunuşa uyar (`TurkceSayiEki`: 3'ü · 2'yi · 6'da).
     static func t(_ key: String, _ args: CVarArg...) -> String {
-        String(format: bundle(for: code).localizedString(forKey: key, value: nil, table: nil),
-               arguments: args)
+        TurkceSayiEki.bicimle(bundle(for: code).localizedString(forKey: key, value: nil, table: nil),
+                              args, dil: code)
     }
 
     /// ÇOĞUL — CLDR kuralıyla çözer (`Localizable.stringsdict`).
@@ -98,10 +99,13 @@ enum AppLocale {
     /// her cümlenin ondalık ayıracını değiştirirdi ve o cümlelerin çoğu
     /// PARA gösteriyor. Ölçülmemiş, uygulama geneli bir para-görüntüsü
     /// değişikliği bu kalemin kapsamı değildir.
+    ///
+    /// TR sayı eki (`TurkceSayiEki`): stringsdict biçim nesnesi şablon
+    /// değişince düşeceği için ek BİÇİMLENMİŞ metinde düzeltilir.
     static func plural(_ key: String, _ args: CVarArg...) -> String {
-        String(format: bundle(for: code).localizedString(forKey: key, value: nil, table: nil),
-               locale: Locale(identifier: code),
-               arguments: args)
+        let sablon = bundle(for: code).localizedString(forKey: key, value: nil, table: nil)
+        let metin = String(format: sablon, locale: Locale(identifier: code), arguments: args)
+        return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: sablon, args, dil: code)
     }
 
     /// PUSH İÇİN dil kodu — sunucunun şablon varyantı kümesine normalize.

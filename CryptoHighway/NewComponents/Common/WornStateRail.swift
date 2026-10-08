@@ -294,8 +294,8 @@ struct WornStateRail: View {
         HStack(spacing: normalizeWidth(4)) {
             if !d.acikMi {
                 // DÜRÜST İLERLEME — kilit değil MESAFE; kural açıkça yazılı.
-                Text(String(format: AppLocale.t("dojo.worn.locked"),
-                            d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik))
+                Text(AppLocale.t("dojo.worn.locked",
+                                 d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik))
                     .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSolukIkincil)
@@ -369,8 +369,8 @@ struct WornStateRail: View {
 
     private func a11yDurum(_ d: IdentityAppearanceSlot.HatDurumu, kusanili: Bool) -> String {
         guard d.acikMi else {
-            return String(format: AppLocale.t("dojo.worn.locked"),
-                          d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik)
+            return AppLocale.t("dojo.worn.locked",
+                               d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik)
         }
         var parcalar = [AppLocale.t(rutbeAnahtari(d.rutbe))]
         if kusanili { parcalar.append(AppLocale.t("dojo.worn.chip.worn")) }

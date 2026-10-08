@@ -128,7 +128,7 @@ struct RiftView: View {
                 // 🔴 SONRAKİ ANAHTAR — yoksa satır HİÇ ÇİZİLMEZ. "—" ya da 0
                 // yazmak, olmayan bir hedefi varmış gibi gösterirdi.
                 if let k = s.nextKeyDepth {
-                    Text(String(format: AppLocale.t("rift.nextKey"), k))
+                    Text(AppLocale.t("rift.nextKey", k))
                         .font(.inter(normalize(10), weight: .semibold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                 }

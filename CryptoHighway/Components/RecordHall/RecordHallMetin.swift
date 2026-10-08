@@ -117,6 +117,6 @@ enum RecordHallMetin {
     /// Biçimli metin (`%d` / `%@`). Ayrı ad — `t` ile aynı adı taşısaydı iki
     /// argümanlı çağrı belirsiz olurdu.
     static func tf(_ key: String, _ args: CVarArg...) -> String {
-        String(format: t(key), arguments: args)
+        TurkceSayiEki.bicimle(t(key), args, dil: AppLocale.code)
     }
 }

@@ -110,7 +110,7 @@ final class HighwayPassViewModel: ObservableObject {
             name: .achievementUnlocked,
             object: AchievementUnlockPayload(
                 id: "season-tierup-\(season.code)-\(tier)",
-                title: String(format: AppLocale.t("pass.notif.tierUp"), tier),
+                title: AppLocale.t("pass.notif.tierUp", tier),
                 description: voice,
                 categoryColor: color,
                 icon: "chevron.up.circle.fill",

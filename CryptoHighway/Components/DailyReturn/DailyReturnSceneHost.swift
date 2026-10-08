@@ -750,7 +750,7 @@ private struct HighwayPassProximityNudge: View {
         let remaining = max(0, progress.xpForNextTier - progress.xpIntoTier)
         return Nudge(
             icon: "chevron.up.circle.fill",
-            line: String(format: AppLocale.t("daily.nudge.momentum"), progress.tier, remaining, progress.tier + 1),
+            line: AppLocale.t("daily.nudge.momentum", progress.tier, remaining, progress.tier + 1),
             // i18n:[K] — ÜRÜN ADI (sezon pass SKU'su). Çevrilmez.
             sub: "HIGHWAY PASS",
             accent: ac

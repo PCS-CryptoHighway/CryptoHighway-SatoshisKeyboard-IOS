@@ -288,7 +288,7 @@ struct CryptoEquipmentView: View {
         let pickerItems = lfaVM.cryptoAvailableItems.filter { $0.id != currentSlotItemId }
 
         return VStack(spacing: 0) {
-            Text(String(format: AppLocale.t("equip.toSlot"), selectedSlot ?? 1))
+            Text(AppLocale.t("equip.toSlot", selectedSlot ?? 1))
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))

@@ -659,10 +659,7 @@ struct StreakHubView: View {
                 Image(systemName: "clock")
                     .font(.system(size: normalize(9), weight: .bold))
                 Text(
-                    String(
-                        format: AppLocale.t("streak.dayBoundary"),
-                        DayClock.localResetClock(now: context.date)
-                    )
+                    AppLocale.t("streak.dayBoundary", DayClock.localResetClock(now: context.date))
                 )
                 .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                 Spacer(minLength: 0)
@@ -679,10 +676,7 @@ struct StreakHubView: View {
             )
             .accessibilityElement(children: .combine)
             .accessibilityLabel(
-                String(
-                    format: AppLocale.t("streak.dayBoundary.voice"),
-                    DayClock.localResetClock(now: context.date)
-                )
+                AppLocale.t("streak.dayBoundary.voice", DayClock.localResetClock(now: context.date))
             )
         }
     }
