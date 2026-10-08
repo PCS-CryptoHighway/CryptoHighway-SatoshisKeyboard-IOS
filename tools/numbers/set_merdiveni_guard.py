@@ -113,6 +113,11 @@ CALISTIRICI = SRV_KOK / "src/workers/run-worker.ts"
 ICERIK = SRV_KOK / "src/content/set-merdiveni/set-merdiveni.icerik.ts"
 PAKET_EN = IOS_KOK / "ContentPacks/set-merdiveni-strings.en.strings"
 PAKET_TR = IOS_KOK / "ContentPacks/set-merdiveni-strings.tr.strings"
+# Y16/Y17 (tur 14b, Server Blok 81): kuşanma kanalı satırı + emekli bekleyen blok.
+SLOT_PAKET = {"EN": IOS_KOK / "ContentPacks/gorunum-slotu/GorunumSlotu.en.strings",
+              "TR": IOS_KOK / "ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings"}
+BEKLEYEN_BLOK = [IOS_KOK / "ContentPacks/set-merdiveni/rank-slice/SetLadder.en.strings.pending",
+                 IOS_KOK / "ContentPacks/set-merdiveni/rank-slice/SetLadder.tr.strings.pending"]
 
 ONEK = "identity.ladder."
 KANAL_ANAHTARI = "identity.ladder.channel"
@@ -634,6 +639,39 @@ def main() -> int:
                 ihlal.append(f"Y15 · {ad} `{k}` Server'dan ayrışmış · iOS {_coz(tablo[k])[:60]!r}")
         if f'"{k}"' not in serit:
             ihlal.append(f"Y15 · şerit Server anahtarı `{k}`i okumuyor.")
+
+    # ═══ Y16 · KUŞANMA KANALI = SUNUCU (tur 14b, Server Blok 81) ═════════════
+    # Dōjō WEAR YOUR STATE kanal satırı (`dojo.worn.channel`) relik kanalını
+    # anlatır: tablo sıraları · Caravan Official. Server `KUSANMA_KANALI`
+    # varsa canlı + görünüm slotu paketi BAYT BAYT onu taşır.
+    if "export const KUSANMA_KANALI" in icerik_ts:
+        kb = icerik_ts[icerik_ts.find("export const KUSANMA_KANALI"):]
+        kb = kb[:kb.find("};") + 2]
+        k_en, k_tr = _zincir(kb, "enMetin"), _zincir(kb, "trMetin")
+        if k_en is None or k_tr is None:
+            ihlal.append("Y16 · VAKUM: Server `KUSANMA_KANALI` EN/TR ayrıştırılamadı.")
+        else:
+            slot_paket = {d: strings_kayitlari(SLOT_PAKET[d].read_text(encoding="utf-8"))
+                          if SLOT_PAKET[d].exists() else {} for d in SLOT_PAKET}
+            for ad, tablo, beklenen in (("canlı EN", en, k_en), ("canlı TR", tr, k_tr),
+                                        ("slot paketi EN", slot_paket["EN"], k_en),
+                                        ("slot paketi TR", slot_paket["TR"], k_tr)):
+                deger = tablo.get("dojo.worn.channel")
+                if deger is None:
+                    ihlal.append(f"Y16 · {ad} `dojo.worn.channel` yok.")
+                elif _coz(deger) != beklenen:
+                    ihlal.append(f"Y16 · {ad} `dojo.worn.channel` Server `KUSANMA_KANALI`ndan ayrışmış · "
+                                 f"iOS {_coz(deger)[:50]!r}")
+
+    # ═══ Y17 · EMEKLİ BEKLEYEN BLOK (tur 14b, Server Blok 81) ════════════════
+    # Sevk borcu kapandı (`bekleyenBlokDurum` SILINECEK/SILINDI) → rank-slice
+    # `SetLadder.*.pending` ikinci bir gerçek olarak durmaz.
+    bekleyen = re.search(r"bekleyenBlokDurum:\s*'(\w+)'", icerik_ts)
+    if bekleyen and bekleyen.group(1) in ("SILINECEK", "SILINDI"):
+        for p in BEKLEYEN_BLOK:
+            if p.exists():
+                ihlal.append(f"Y17 · emekli bekleyen blok hâlâ diskte: {p.name} "
+                             f"(Server `bekleyenBlokDurum` {bekleyen.group(1)}).")
 
     if "IdentityLadder.acik(.cevap" not in hatlar_govdesi:
         ihlal.append(
