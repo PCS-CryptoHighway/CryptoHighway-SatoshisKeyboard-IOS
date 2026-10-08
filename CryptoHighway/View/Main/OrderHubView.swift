@@ -210,7 +210,7 @@ struct OrderHubView: View {
                 Spacer()
                 // ZERO LAW (Doktrin 2. Kural) — henüz puan üretmemiş Order
                 // "0 / member" basmaz; disiplin sayacı kelimeyle konuşur.
-                Text("\(o.perCapita > 0 ? formatToShortNumber("\(o.perCapita)") : ZeroLaw.notYet) / member")
+                Text("\(o.perCapita > 0 ? formatToShortNumber(o.perCapita, dil: AppLocale.paraDili) : ZeroLaw.notYet) / member")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
@@ -254,12 +254,12 @@ struct OrderHubView: View {
             guard orders.count > 1 else { return nil }
             let margin = mine.perCapita - orders[1].perCapita
             guard margin > 0 else { return nil }
-            return ("Leading by \(formatToShortNumber("\(margin)")) / member. Hold the line.", true)
+            return ("Leading by \(formatToShortNumber(margin, dil: AppLocale.paraDili)) / member. Hold the line.", true)
         } else {
             let ahead = orders[idx - 1]
             let margin = ahead.perCapita - mine.perCapita
             guard margin > 0 else { return nil }
-            return ("\(peopleTitle(myOrder)) sit #\(idx + 1) \u{00B7} \(formatToShortNumber("\(margin)")) / member behind \(people(ahead.order)). Close it.", false)
+            return ("\(peopleTitle(myOrder)) sit #\(idx + 1) \u{00B7} \(formatToShortNumber(margin, dil: AppLocale.paraDili)) / member behind \(people(ahead.order)). Close it.", false)
         }
     }
 
@@ -380,7 +380,7 @@ struct OrderHubView: View {
                     .rdlYazi(.satir)
                 // ZERO LAW (Doktrin 2. Kural) — haftalık Convergence reset'inden
                 // sonra katkı "0" basıyordu; sıralanmamış üye "—" görüyordu.
-                Text(me.points > 0 ? formatToShortNumber("\(me.points)") : ZeroLaw.notYet)
+                Text(me.points > 0 ? formatToShortNumber(me.points, dil: AppLocale.paraDili) : ZeroLaw.notYet)
                     .font(.system(size: normalize(me.points > 0 ? 20 : 13), weight: .black, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -477,7 +477,7 @@ struct OrderHubView: View {
                             }
                             Spacer()
                             // ZERO LAW — Vanguard satırı "0" basmaz.
-                            Text(v.points > 0 ? formatToShortNumber("\(v.points)") : ZeroLaw.notYet)
+                            Text(v.points > 0 ? formatToShortNumber(v.points, dil: AppLocale.paraDili) : ZeroLaw.notYet)
                                 .font(.system(size: normalize(v.points > 0 ? 11 : 9), weight: .black, design: .monospaced))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
@@ -521,14 +521,14 @@ struct OrderHubView: View {
                             icon: "arrow.up.forward",
                             // Denetim fix — "one more chain takes their seat" koşulsuz
                             // VAADDİ (gap>chain-değeriyse yanlış); server-truth-only copy.
-                            text: "\(above.name) is \(formatToShortNumber("\(aheadGap)")) ahead \u{2014} close the gap.",
+                            text: "\(above.name) is \(formatToShortNumber(aheadGap, dil: AppLocale.paraDili)) ahead \u{2014} close the gap.",
                             accent: accent
                         )
                     }
                     if let below, behindGap > 0 {
                         vanguardRivalRow(
                             icon: "shield.fill",
-                            text: "\(below.name) is \(formatToShortNumber("\(behindGap)")) behind you \u{2014} hold your rank.",
+                            text: "\(below.name) is \(formatToShortNumber(behindGap, dil: AppLocale.paraDili)) behind you \u{2014} hold your rank.",
                             accent: accent
                         )
                     }
@@ -944,7 +944,7 @@ private struct OrderHomecomingBanner: View {
         }
         let dp = collectivePoints - d.integer(forKey: kPoints)
         if dp > 0 {
-            out.append("The collective pressed on \u{2014} +\(formatToShortNumber("\(dp)")) discipline earned without you.")
+            out.append("The collective pressed on \u{2014} +\(formatToShortNumber(dp, dil: AppLocale.paraDili)) discipline earned without you.")
         }
         let dm = members - d.integer(forKey: kMembers)
         if dm > 0 {
@@ -1272,7 +1272,7 @@ private struct OrderHeroBanner: View {
                     // WEEK' tek-kullanıcılı dünyayı ifşa ediyordu. members<3 iken
                     // sayaç yerine onurlu tekil copy; sayı asla uydurulmaz.
                     if let members, members >= 3 {
-                        Text("\(formatToShortNumber("\(members)")) STAND THIS WEEK")
+                        Text("\(formatToShortNumber(members, dil: AppLocale.paraDili)) STAND THIS WEEK")
                             .foregroundStyle(accent.opacity(0.9))
                             .rdlYazi(.satir)
                             .padding(.top, normalizeHeight(0))

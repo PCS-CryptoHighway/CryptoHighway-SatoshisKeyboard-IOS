@@ -104,7 +104,8 @@ struct OAuthReauthSheet: View {
             } catch {
                 await MainActor.run {
                     isLoading = false
-                    errorMessage = "Verification failed: \(error.localizedDescription)"
+                    // Sabit EN önek + cihaz dilli Firebase metni yerine uygulama dili (K6).
+                    errorMessage = ErrorMapper.toAppError(error).localizedDescription
                 }
             }
         }

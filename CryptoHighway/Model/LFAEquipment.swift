@@ -268,7 +268,7 @@ extension ItemBlueprint {
         computeStat(level: to) - computeStat(level: from)
     }
 
-    /// "×6 → ×7" — Reforge'un ÖNCE/SONRA bloğuna giren kazanç cümlesi.
+    /// "6x → 7x" — Reforge'un ÖNCE/SONRA bloğuna giren kazanç cümlesi.
     /// Fark sıfırsa `nil`: değişmeyen bir sayıyı ok ile göstermek, olmayan
     /// bir kazancı varmış gibi çizmektir.
     func statDeltaMetni(from: Int, to: Int) -> String? {
@@ -286,10 +286,11 @@ extension ItemBlueprint {
         if v == v.rounded() {
             govde = TrueScale.exact(Int(v), dil: AppLocale.paraDili)
         } else {
-            govde = String(format: "%.1f", v)
+            govde = SKSayi.sayi(v, hane: 1, dil: AppLocale.paraDili)   // K6: TR `1,5`
         }
         switch birim {
-        case .carpan: return "×" + govde
+        // KARAR 62 c (I-K6-9): çarpan sonda küçük `x` — `6x`, TR `1,5x`; `×` yok.
+        case .carpan: return govde + "x"
         case .adet: return govde
         }
     }

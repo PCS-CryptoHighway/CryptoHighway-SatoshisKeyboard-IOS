@@ -217,9 +217,9 @@ struct FightBoutView: View {
     }
 
     private var comboBanner: String {
-        if combo >= 20 { return "ŌMEGATSU ×\(combo)" }
-        if combo >= 12 { return "STORMBREAK ×\(combo)" }
-        return "ZANSHIN ×\(combo)"
+        if combo >= 20 { return "ŌMEGATSU \(combo)x" }
+        if combo >= 12 { return "STORMBREAK \(combo)x" }
+        return "ZANSHIN \(combo)x"
     }
 
     private func judgmentLabel(_ judgment: FightJudgment) -> some View {

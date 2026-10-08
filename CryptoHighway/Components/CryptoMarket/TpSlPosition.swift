@@ -146,9 +146,9 @@ struct TpSlPosition: View {
 
     private func roomText(_ band: TpSlBand) -> String {
         let pct = band.stopLossRoomPct ?? 0
-        return pct < 0.01
-            ? String(format: "%.4f%%", pct)
-            : String(format: "%.2f%%", pct)
+        // K6 (I-K6-9): işaretsiz oda yüzdesi, dilli — EN `0.25%` · TR `%0,25`.
+        let govde = SKSayi.sayi(pct, hane: pct < 0.01 ? 4 : 2, dil: AppLocale.paraDili)
+        return AppLocale.paraDili == .tr ? "%" + govde : govde + "%"
     }
 
     @ViewBuilder

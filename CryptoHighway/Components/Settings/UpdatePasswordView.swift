@@ -307,7 +307,7 @@ struct UpdatePasswordView: View {
                 SFXManager.shared.playEnhanced(.win, haptic: .successPop)
                 showSuccessAlert = true
             case .failure(let error):
-                apiErrorMessage = error.localizedDescription
+                apiErrorMessage = ErrorMapper.toAppError(error).localizedDescription   // uygulama dili (K6)
                 showErrorAlert = true
             }
         }

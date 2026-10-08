@@ -35,7 +35,7 @@ struct TerminalCashCard: View {
     /// ITEM kotasında adet + adı. Sayı ile birim tek yerden yazılır.
     private func kotaTutari(_ ham: String?) -> String {
         if kotaDolar { return P1XSymbol.dolar(ham, dil: AppLocale.paraDili) }
-        return "\(formattedPrice(ham)) \(pair?.quoteItemName ?? pair?.quoteAsset ?? "")"
+        return "\(formattedPrice(ham, dil: AppLocale.paraDili)) \(pair?.quoteItemName ?? pair?.quoteAsset ?? "")"
     }
 
     var body: some View {
@@ -102,7 +102,7 @@ struct TerminalCashCard: View {
                             // ilk sayfası GOLD'u taşımayabilir — "0" uydurulmaz.
                             let goldMu = (isBuyMode ? pair.baseItemCode : pair.quoteItemCode) == "GOLD"
                             Text(goldMu ? userVM.goldMetni
-                                        : formattedQuantity(userItem?.availableQuantity ?? 0))
+                                        : formattedQuantity(userItem?.availableQuantity ?? 0, dil: AppLocale.paraDili))
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)
                         }
@@ -118,7 +118,7 @@ struct TerminalCashCard: View {
 
             VStack {
                 // Canlı binlik ayraç — TerminalValueCard ile aynı gösterim.
-                Text(formattedQuantity(valueText))
+                Text(formattedQuantity(valueText, dil: AppLocale.paraDili))
                     .font(.inter(13, weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())

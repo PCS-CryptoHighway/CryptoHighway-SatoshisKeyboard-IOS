@@ -1230,7 +1230,7 @@ struct LFAPlayView: View {
         // ⚠ `liveAPS` BU DEĞİŞİKLİĞİN DIŞINDA: `apsReadout` kendi REJECTED
         // mührünü taşıyor ("canlı bir göstergedir; sayıyı silmek göstergeyi
         // bozuk gibi gösterirdi"). Mühür kazanır — [[feedback-protected-lfacard-pop]].
-        let numeralText = comboValue == 0 ? "" : formatToShortNumber(comboValue)
+        let numeralText = comboValue == 0 ? "" : formatToShortNumber(comboValue, dil: AppLocale.paraDili)
         let tier = ComboTier.forCombo(comboValue)
         // Living Numeral — hero sayısı + sheen mask'ı aynı fontu paylaşır (birebir
         // hizalı foil süpürme). Weight .black → $+5 realize pop hero'suyla birebir.

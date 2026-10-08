@@ -77,7 +77,7 @@ struct PulseCollectStrip: View {
         let parts = lit.map { key -> String in
             let name = AppLocale.t(sourceKey(for: key))
             let n = pulse.count(key)
-            return n > 1 ? "\(name) ×\(n)" : name
+            return n > 1 ? "\(name) \(n)x" : name
         }
         let ready = String(format: AppLocale.t("pulse.strip.ready"), pulse.total)
         return "\(ready) — \(parts.joined(separator: ", "))"

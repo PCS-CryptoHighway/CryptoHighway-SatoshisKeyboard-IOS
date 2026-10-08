@@ -94,12 +94,12 @@ struct CoinStatsCard: View {
     @ViewBuilder
     private func changeItem(label: String, value: Double) -> some View {
         let color: Color = value >= 0 ? .colorPrimary1 : .colorError
-        let sign = value >= 0 ? "+" : ""
         HStack(spacing: normalizeWidth(4)) {
             Text(label)
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(Color.rdlSolukIkincil)
-            Text("\(sign)\(String(format: "%.2f", value))%")
+            // K6 (I-K6-9): EN `+1.20%` · TR `+%1,20`; sıfır işaretsiz.
+            Text(SKSayi.yuzde(value, dil: AppLocale.paraDili))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(color)
         }
@@ -110,7 +110,7 @@ struct CoinStatsCard: View {
         let color: Color = isBuy ? .colorPrimary1 : .colorError
         let pct = ratio * 100
         let filled = normalizeWidth(50) * CGFloat(ratio)
-        let label = String(format: "%.1f%% %@", pct, isBuy ? "Buy" : "Sell")
+        let label = SKSayi.sayi(pct, hane: 1, dil: AppLocale.paraDili) + "% " + (isBuy ? "Buy" : "Sell")
 
         HStack(spacing: normalizeWidth(4)) {
             ZStack(alignment: .leading) {
@@ -145,7 +145,7 @@ struct CoinStatsCard: View {
     /// `formatToShortNumber` floor'u işaretli değer üzerinde uygular
     /// (−1.250 → "−1.3K"); "−" ile "$" sırası eskisiyle birebir korunur.
     private func formatShort(_ value: Double) -> String {
-        let s = formatToShortNumber(value)
+        let s = formatToShortNumber(value, dil: AppLocale.paraDili)
         return s.hasPrefix("-") ? "-$\(s.dropFirst())" : "$\(s)"
     }
 
@@ -157,7 +157,7 @@ struct CoinStatsCard: View {
         // yereldeki hâli "1000.0K" idi).
         // Kardeşi `formatShort` (para yolu) zaten bu geçitten geçiyordu;
         // 24s işlem ADEDİ olan bu yol geride kalmıştı.
-        formatToShortNumber(value)
+        formatToShortNumber(value, dil: AppLocale.paraDili)
     }
 }
 

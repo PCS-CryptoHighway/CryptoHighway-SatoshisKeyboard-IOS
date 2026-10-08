@@ -77,7 +77,7 @@ def main() -> int:
         return 1
 
     # ── 1. Hero combo R1'de ve tam değeri taşıyor
-    if not re.search(r"numeralText\s*=\s*comboValue == 0 \? \"\" : formatToShortNumber\(comboValue\)", lfa):
+    if not re.search(r"numeralText\s*=\s*comboValue == 0 \? \"\" : formatToShortNumber\(comboValue(?:, dil: AppLocale\.paraDili)?\)", lfa):
         ihlaller.append(
             "Hero combo R1'de DEĞİL: `numeralText` `formatToShortNumber(comboValue)` "
             "kullanmalı (§7b.3 R1). Ham `rawCombo` dört haneyi geçince 72pt hero taşar."

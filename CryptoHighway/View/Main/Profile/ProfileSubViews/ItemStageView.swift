@@ -329,7 +329,7 @@ struct ItemStageView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 // ZERO LAW (Doktrin 2. Kural) — tükenmiş relic "×0" basmaz.
-                statCell("OWNED", item.quantity > 0 ? "×\(item.quantity)" : ZeroLaw.notYet)
+                statCell("OWNED", item.quantity > 0 ? "\(item.quantity)x" : ZeroLaw.notYet)
                 statCell("LEVEL", levelLabel)
                 if let m = item.masteryCount, m > 0 {
                     // E-12 — merdiven GÖRÜNÜR: eşik sunucu gerçeği

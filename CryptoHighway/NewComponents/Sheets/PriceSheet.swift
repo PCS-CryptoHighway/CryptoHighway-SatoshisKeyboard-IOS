@@ -127,7 +127,7 @@ struct PriceSheet: View {
 
                 Spacer()
 
-                (Text(kotaDolar ? fiyatMetni : "\(formattedPrice(priceText)) ")
+                (Text(kotaDolar ? fiyatMetni : "\(formattedPrice(priceText, dil: AppLocale.paraDili)) ")
                     .font(.inter(normalize(14), weight: .semibold))
                     + Text(kotaDolar ? "" : "\(quoteAssetName)")
                     .font(.inter(normalize(11), weight: .regular)))
@@ -251,7 +251,7 @@ struct PriceSheet: View {
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(Color.rdlMetin)
                         + Text(
-                            kotaDolar ? fiyatMetni : "\(formattedPrice(priceText)) \(quoteAssetName)"
+                            kotaDolar ? fiyatMetni : "\(formattedPrice(priceText, dil: AppLocale.paraDili)) \(quoteAssetName)"
                         )
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.brandTunes500))

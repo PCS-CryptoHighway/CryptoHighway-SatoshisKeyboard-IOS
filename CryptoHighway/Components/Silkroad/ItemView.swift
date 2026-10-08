@@ -30,7 +30,7 @@ struct ItemView: View {
                 .clipShape(Circle())
                 
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                    Text("\(item.name) x\(item.quantity)")
+                    Text("\(item.name) \(item.quantity)x")
                         .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)

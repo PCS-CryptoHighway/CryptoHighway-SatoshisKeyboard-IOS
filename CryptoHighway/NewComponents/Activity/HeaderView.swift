@@ -726,7 +726,7 @@ struct HeaderUPNL: View {
         HeaderCoin(
             label: AppLocale.t("header.coin.upnl"),
             value: realTimeVM.projectedUsd == "0"
-                ? "-" : formatToShortNumber(realTimeVM.projectedUsd),
+                ? "-" : formatToShortNumber(realTimeVM.projectedUsd, dil: AppLocale.paraDili),
             valueColor: pnlColor
         )
         .monospacedDigit()

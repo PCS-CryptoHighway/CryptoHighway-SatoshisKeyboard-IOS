@@ -137,7 +137,7 @@ struct TerminalMerchantsCard: View {
                                 // Gold bakiyesi TEK kaynaktan (K3).
                                 let goldMu = (isBuyMode ? pair.quoteItemCode : pair.baseItemCode) == "GOLD"
                                 Text(goldMu ? userVM.goldMetni
-                                            : formattedQuantity(userItem?.availableQuantity ?? 0))
+                                            : formattedQuantity(userItem?.availableQuantity ?? 0, dil: AppLocale.paraDili))
                                     .font(
                                         .inter(11, weight: .regular)
                                     )
@@ -242,7 +242,7 @@ struct TerminalMerchantsCard: View {
                         .foregroundStyle(.colorTextMutedDark2)
                         .accessibilityLabel(AppLocale.t("market.price.stale.a11y"))
                 }
-                Text(formattedPrice(lastPrice))
+                Text(formattedPrice(lastPrice, dil: AppLocale.paraDili))
                     .font(.inter(normalize(13), weight: .bold))
                     // Bayat fiyat SÖNÜK basılır — silinmez (tarihsel bilgi
                     // değerlidir), ama bugünün fiyatı gibi de parlamaz.

@@ -79,23 +79,21 @@ struct LiveFeedView: View {
     }
 
     private func formatPrice(_ value: Double) -> String {
-        let decimals: Int
-        if value >= 1000 { decimals = 1 }
-        else if value >= 1 { decimals = 2 }
-        else if value >= 0.01 { decimals = 4 }
-        else { decimals = 6 }
-        return "$\(String(format: "%.\(decimals)f", value))"
+        // K6 (I-K6-9): tek hane tablosu `fiyatBasamagi` (KARAR 52 i; eski
+        // kendi 1/2/4/6 tablosu kalktı), ayraç dilden: EN `$84,409.80` · TR `$84.409,80`.
+        SKSayi.fiyat(value, dil: AppLocale.paraDili)
     }
 
     /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (piyasa verisi, R1).
     /// `$%.1fK` half-up yuvarlıyordu; kanonik `formatToShortNumber` floor uygular.
     private func formatShort(_ value: Double) -> String {
-        "$\(formatToShortNumber(value))"
+        "$\(formatToShortNumber(value, dil: AppLocale.paraDili))"
     }
 
     private func formatQty(_ value: Double) -> String {
-        if value >= 1_000 { return String(format: "%.0f", value) }
-        if value >= 1     { return String(format: "%.2f", value) }
-        return String(format: "%.4f", value)
+        // Coin ADEDİ (fiyat değil): hane büyüklükle 0/2/4 kalır; ayraç ve
+        // gruplama dilden (K6 · KARAR 52 i "adet").
+        let hane = value >= 1_000 ? 0 : (value >= 1 ? 2 : 4)
+        return SKSayi.sayi(value, hane: hane, dil: AppLocale.paraDili)
     }
 }

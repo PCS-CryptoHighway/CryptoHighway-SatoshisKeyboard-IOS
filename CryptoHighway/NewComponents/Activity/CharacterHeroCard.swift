@@ -183,7 +183,7 @@ struct CharacterHeroCard: View {
         let combo = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
         if combo > 0 {
             deeds.append(Deed(key: "combo", icon: "scope",
-                              value: formatToShortNumber(combo), label: AppLocale.t("chronicle.peakCombo"), raw: combo))
+                              value: formatToShortNumber(combo, dil: AppLocale.paraDili), label: AppLocale.t("chronicle.peakCombo"), raw: combo))
         }
         if let a = sp.bestPeakAps, a > 0 {
             let ap = Int(a.rounded(.down))   // GEREK-0864 — rozetle AYNI yön
@@ -192,7 +192,7 @@ struct CharacterHeroCard: View {
         }
         if sp.totalExecutions > 0 {
             deeds.append(Deed(key: "plays", icon: "circle.hexagongrid.fill",
-                              value: formatToShortNumber(sp.totalExecutions), label: AppLocale.t("chronicle.plays"), raw: sp.totalExecutions))
+                              value: formatToShortNumber(sp.totalExecutions, dil: AppLocale.paraDili), label: AppLocale.t("chronicle.plays"), raw: sp.totalExecutions))
         }
         return deeds
     }

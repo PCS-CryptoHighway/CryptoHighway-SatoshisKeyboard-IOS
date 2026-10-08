@@ -47,7 +47,7 @@ struct ScoreHeading: View, Equatable {
                     iconSize: 8,
                     // Kopukken sayı basılmaz — bayat/sıfır canlılık taklidi (hüküm 8).
                     number: realTimeVM.isSocketConnected
-                        ? "\(formatToShortNumber(realTimeVM.onlineCount))" : "—",
+                        ? "\(formatToShortNumber(realTimeVM.onlineCount, dil: AppLocale.paraDili))" : "—",
                     color: .colorPrimary1
                 )
                 .padding(.top, normalizeHeight(2))

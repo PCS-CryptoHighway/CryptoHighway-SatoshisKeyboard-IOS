@@ -25,16 +25,24 @@ func prettySymbol(_ raw: String) -> String {
     return s
 }
 
+// ═══ K6 · I-K6-9 (2026-10-08) — ESKİ CH SAYILARI DİL ALIR ══════════════════
+// Aşağıdaki eski CH biçimleyicileri (`formattedPnl`, `analysisFormatPnl`,
+// `formattedPrice`, `formattedQuantity`, `formatToShortNumber`) `dil:` alır ve
+// oyuncu sayısının TEK biçimleyicisine (`SKSayi`, KARAR 52 i · 62) devreder:
+// EN `84,409.80` · TR `84.409,80`; yüzde EN `+1.20%` · TR `+%1,20`; sıfır
+// işaretsiz. Fiyat hanesi artık eski kendi tablosu değil `fiyatBasamagi`dır
+// (tek hane tablosu). Dilsiz eski imzalar `deprecated` kalır (EN); I-K6-son
+// siler. Nöbet: `tools/numbers/eski_ch_sayi_guard.py`.
+
 //MARK: Formatted Pnl
-func formattedPnl(_ pct: Double) -> String {
-    let nf = NumberFormatter()
-    nf.locale = Locale(identifier: "en_US_POSIX")
-    nf.numberStyle = .decimal
-    nf.minimumFractionDigits = 2
-    nf.maximumFractionDigits = 2
-    let sign = pct >= 0 ? "+" : "-"
-    return "\(sign)\(nf.string(from: NSNumber(value: abs(pct))) ?? "0,00")%"
+/// Piyasa değişim yüzdesi: EN `+1.20%` · `-0.33%` · `0.00%` · TR `+%1,20`.
+/// Eski hâli sıfırda `+0.00%` basıyordu (kural: sıfır işaretsiz).
+func formattedPnl(_ pct: Double, dil: SKParaDili) -> String {
+    SKSayi.yuzde(pct, dil: dil)
 }
+
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formattedPnl(_ pct: Double) -> String { formattedPnl(pct, dil: .en) }
 
 /// PnL yüzdesi — İŞARETİYLE.
 ///
@@ -44,79 +52,46 @@ func formattedPnl(_ pct: Double) -> String {
 /// hemen altındaki yüzde taşımıyordu — tek kartta iki farklı gerçek.
 /// Kayıp bu oyunun tezidir; onu mutlak değere sarmak tezin inkârıdır.
 ///
-/// Ayrıca yedek dize `"0,00"` (virgül) iken formatter `en_US_POSIX` (nokta)
-/// üretiyordu — aynı fonksiyonda iki ondalık lehçesi. Yedek de hizalandı.
-func analysisFormatPnl(_ pct: Double) -> String {
-    let nf = NumberFormatter()
-    nf.locale = Locale(identifier: "en_US_POSIX")
-    nf.numberStyle = .decimal
-    nf.minimumFractionDigits = 2
-    nf.maximumFractionDigits = 2
-    nf.positivePrefix = "+"
-    return "\(nf.string(from: NSNumber(value: pct)) ?? "0.00")%"
+/// K6 (2026-10-08): `SKSayi.yuzde` — işaret korunur, ayraç dilden gelir.
+func analysisFormatPnl(_ pct: Double, dil: SKParaDili) -> String {
+    SKSayi.yuzde(pct, dil: dil)
 }
+
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func analysisFormatPnl(_ pct: Double) -> String { analysisFormatPnl(pct, dil: .en) }
 
 //MARK: Formatted Price
-func formattedPrice(_ p: Double) -> String {
-    // TS: if (isNaN(num)) return '0.00';
-    if p.isNaN { return "0.00" }
-    
-    // Logic için mutlak değeri alıyoruz (TS kodunda num < 1 kontrolü negatifleri de kapsar ama fiyat genelde pozitiftir)
-    let v = abs(p)
-    
-    let nf = NumberFormatter()
-    nf.locale = Locale(identifier: "en_US") // TS: 'en-US'
-    nf.roundingMode = .halfUp // toFixed ve genel yuvarlama mantığı
-    
-    if v < 1 {
-        // TS: return parseFloat(num.toFixed(8)).toString();
-        // Özellikleri:
-        // 1. Binlik ayırıcı (virgül) YOK (.toString() kullandığı için)
-        // 2. Maksimum 8 basamak.
-        // 3. Sondaki gereksiz sıfırlar silinir (parseFloat sayesinde).
-        
-        nf.usesGroupingSeparator = false
-        nf.minimumFractionDigits = 0 // Sıfırları silmek için
-        nf.maximumFractionDigits = 8
-        
-        // Çok küçük sayılarda bilimsel gösterimi (örn: 1e-7) engellemek için:
-        nf.numberStyle = .decimal
-        
-        return nf.string(from: NSNumber(value: p)) ?? String(format: "%.8f", p)
-    }
-    
-    // Buradan sonrası için binlik ayırıcı (virgül) aktif (toLocaleString varsayılanı)
-    nf.usesGroupingSeparator = true
-    nf.numberStyle = .decimal
-    
-    if v < 10 {
-        // TS: minimumFractionDigits: 2, maximumFractionDigits: 4
-        nf.minimumFractionDigits = 2
-        nf.maximumFractionDigits = 4
-    } else {
-        // TS: Else (>= 10) -> minimumFractionDigits: 2, maximumFractionDigits: 2
-        nf.minimumFractionDigits = 2
-        nf.maximumFractionDigits = 2
-    }
-    
-    return nf.string(from: NSNumber(value: p)) ?? "0.00"
+/// Piyasa fiyatının SAYISI (`$` yok; çağıran koyar): EN `84,409.80` ·
+/// `101.190` · TR `84.409,80` · `101,190`. Hane `fiyatBasamagi` (KARAR 52 i).
+/// Sonlu değilse `—` (eski hâli uydurma `0.00` basıyordu).
+func formattedPrice(_ p: Double, dil: SKParaDili) -> String {
+    SKSayi.fiyatSayisi(p, dil: dil)
 }
 
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formattedPrice(_ p: Double) -> String { formattedPrice(p, dil: .en) }
+
 // MARK: Safe String -> Double formatter
-func formattedPrice(_ s: String?) -> String {
+/// Sunucu metni (`"84409.8"`, en_US_POSIX) → fiyat sayısı. Biçimsizse `—`.
+/// ⚠ Girdi HAM sunucu metnidir: biçimlenmiş metin (`"84,409.80"`) verilirse
+/// `Decimal(string:)` virgülde durur ve `84` okur (ölçüldü 2026-10-08).
+func formattedPrice(_ s: String?, dil: SKParaDili) -> String {
     guard
         let s,
         let dec = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
-    else { return "0.00" }
-    return formattedPrice((dec as NSDecimalNumber).doubleValue)
+    else { return "—" }
+    return formattedPrice((dec as NSDecimalNumber).doubleValue, dil: dil)
 }
 
-func formattedPriceOrEmpty(_ s: String?) -> String {
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formattedPrice(_ s: String?) -> String { formattedPrice(s, dil: .en) }
+
+func formattedPriceOrEmpty(_ s: String?, dil: SKParaDili) -> String {
     guard
         let s,
         let dec = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
     else { return "" }
-    return formattedPrice((dec as NSDecimalNumber).doubleValue)
+    return formattedPrice((dec as NSDecimalNumber).doubleValue, dil: dil)
 }
 
 // MARK: - TP/SL tetik seviyeleri — KANONİK METİN
@@ -190,25 +165,24 @@ func payloadString(from userText: String, locale: Locale = .current) -> String?
 // ("60,000.00 Gold"). Adet/giriş gösterimi de aynı en_US lehçesine bağlanır;
 // giriş yazılırken canlı binlik ayraç da buradan geçer ("60000" → "60,000").
 
-private let quantityFormatter: NumberFormatter = {
-    let nf = NumberFormatter()
-    nf.locale = Locale(identifier: "en_US")
-    nf.numberStyle = .decimal
-    nf.usesGroupingSeparator = true
-    nf.maximumFractionDigits = 0
-    return nf
-}()
-
-func formattedQuantity(_ n: Int) -> String {
-    quantityFormatter.string(from: NSNumber(value: n)) ?? String(n)
+/// Gruplu tam adet: EN `60,000` · TR `60.000` (K6: dil alır; eski hâli
+/// yalnız en_US konuşuyordu).
+func formattedQuantity(_ n: Int, dil: SKParaDili) -> String {
+    binlikGrupla(Int64(n), dil.binlik)
 }
+
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formattedQuantity(_ n: Int) -> String { formattedQuantity(n, dil: .en) }
 
 /// Numpad girişi gibi ham rakam string'leri için — parse edilemezse (savunma)
 /// olduğu gibi döner, asla "0" basmaz.
-func formattedQuantity(_ s: String) -> String {
+func formattedQuantity(_ s: String, dil: SKParaDili) -> String {
     guard let n = Int(s) else { return s }
-    return formattedQuantity(n)
+    return formattedQuantity(n, dil: dil)
 }
+
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formattedQuantity(_ s: String) -> String { formattedQuantity(s, dil: .en) }
 
 // MARK: - PnL Yüzdesi Hesaplama
 func pnlPercent(pnlUsd: String?, marginUsd: String?) -> Double {
@@ -258,11 +232,14 @@ private let shortDecimalFormatter: NumberFormatter = {
     return nf
 }()
 
-func formatToShortNumber(_ num: Int) -> String {
-    formatToShortNumber(Double(num))
+func formatToShortNumber(_ num: Int, dil: SKParaDili) -> String {
+    formatToShortNumber(Double(num), dil: dil)
 }
 
-func formatToShortNumber(_ s: String?) -> String {
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formatToShortNumber(_ num: Int) -> String { formatToShortNumber(num, dil: .en) }
+
+func formatToShortNumber(_ s: String?, dil: SKParaDili) -> String {
     guard let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
         return "0"
     }
@@ -271,8 +248,11 @@ func formatToShortNumber(_ s: String?) -> String {
         return raw
     }
     
-    return formatToShortNumber(doubleValue)
+    return formatToShortNumber(doubleValue, dil: dil)
 }
+
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formatToShortNumber(_ s: String?) -> String { formatToShortNumber(s, dil: .en) }
 
 /// BEDEL/FİYAT kısaltması — yuvarlama YUKARI (`ceil`).
 ///
@@ -336,11 +316,24 @@ func formatToShortNumber(sent: Int64, binlik: String, ondalik: String, harfler: 
         + (kesir != 0 ? ondalik + String(kesir) : "") + harfler[kademe]
 }
 
-func formatCostToShortNumber(_ num: Double) -> String {
-    formatToShortNumber(num, yukari: true)
+func formatCostToShortNumber(_ num: Double, dil: SKParaDili) -> String {
+    formatToShortNumber(num, dil: dil, yukari: true)
 }
 
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
+func formatCostToShortNumber(_ num: Double) -> String { formatCostToShortNumber(num, dil: .en) }
+
+@available(*, deprecated, message: "K6: dil al — `dil: AppLocale.paraDili` (I-K6-9)")
 func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String {
+    formatToShortNumber(num, dil: .en, yukari: yukari)
+}
+
+/// Para OLMAYAN kısa sayı (puan, üye, hacim, kombo): EN `1.2K` · `12.5` ·
+/// TR `1,2\u{00A0}B` · `12,5` (K6 · KARAR 52 i: ayraç ve harf dilden; harf
+/// tablosu `SKParaDili.harfler` — sanal $ kısaltmasıyla aynı; T'nin üstündeki
+/// kademeler iki dilde aynı eski harfleri taşır). Yön kuralı değişmez:
+/// kayıpta −∞, bedelde (`yukari`) +∞.
+func formatToShortNumber(_ num: Double, dil: SKParaDili, yukari: Bool = false) -> String {
     // NaN kontrolü
     if num.isNaN { return "0" }
     
@@ -357,8 +350,10 @@ func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String {
         // canlıydı). Artık sınırlı hassasiyet + `.floor` (−∞) yuvarlama:
         // hiçbir yuvarlama oyuncunun lehine olamaz (§7b.5), yani zarar
         // asla olduğundan küçük görünmez.
-        return shortDecimalFormatter.string(from: NSNumber(value: num))
-            ?? String(format: "%.2f", num)
+        // Biçimleyici gruplamasız (`12.34`): yalnız ondalık ayracı dile döner.
+        // (SymbolFormatting tek başına derlenir — nöbet probe'ları; TrueScale'e bağlanmaz.)
+        return (shortDecimalFormatter.string(from: NSNumber(value: num))
+            ?? String(format: "%.2f", num)).replacingOccurrences(of: ".", with: dil.ondalik)
     }
     
     let suffixes = [
@@ -421,10 +416,11 @@ func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String {
             rounded = -999.9
         }
     }
-    let suffix = suffixes[tier]
+    let suffix = tier < dil.harfler.count ? dil.harfler[tier] : suffixes[tier]
     
     // 6) STRING FORMAT VE .0 TEMİZLİĞİ
-    // JS: toFixed(1) -> 1 ondalık basamak
+    // JS: toFixed(1) -> 1 ondalık basamak. `rounded` zaten tek haneye
+    // yuvarlandı (floor/ceil); `%.1f` yalnız yazar. Ayraç dilden (K6).
     let formatted = String(format: "%.1f", rounded)
     
     // ".0" ile bitiyorsa sil
@@ -432,5 +428,5 @@ func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String {
         return String(formatted.dropLast(2)) + suffix
     }
     
-    return formatted + suffix
+    return formatted.replacingOccurrences(of: ".", with: dil.ondalik) + suffix
 }

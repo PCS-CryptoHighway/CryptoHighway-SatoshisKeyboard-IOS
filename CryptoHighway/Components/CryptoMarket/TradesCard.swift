@@ -49,7 +49,8 @@ struct TradesCard: View {
 
     private var pnlPercentText: String {
         let percent = pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)
-        return String(format: "%.2f%%", percent)
+        // K6 (I-K6-9): işaretli, dilli — EN `+1.20%` · TR `+%1,20` (SKSayi).
+        return SKSayi.yuzde(percent, dil: AppLocale.paraDili)
     }
 
     private var pnlPercentColor: Color {
@@ -97,7 +98,7 @@ struct TradesCard: View {
         else { return nil }
         let deviation = abs(fillValue - levelValue) / abs(levelValue) * 100
         guard deviation >= 0.1 else { return nil }
-        return String(format: AppLocale.t("market.filledAt"), formattedPrice(closePrice), formattedPrice(level))
+        return String(format: AppLocale.t("market.filledAt"), formattedPrice(closePrice, dil: AppLocale.paraDili), formattedPrice(level, dil: AppLocale.paraDili))
     }
 
     // Living record — kapanan trade kimliğinin mührünü taşır. Kâr = kuşandığın
@@ -201,8 +202,8 @@ struct TradesCard: View {
 
                     Text(
                         closePrice.isEmpty
-                            ? "$\(formattedPrice(entryPrice))"
-                            : "$\(formattedPrice(entryPrice)) / $\(formattedPrice(closePrice))"
+                            ? "$\(formattedPrice(entryPrice, dil: AppLocale.paraDili))"
+                            : "$\(formattedPrice(entryPrice, dil: AppLocale.paraDili)) / $\(formattedPrice(closePrice, dil: AppLocale.paraDili))"
                     )
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
@@ -260,7 +261,7 @@ struct TradesCard: View {
                             .foregroundStyle(Color.rdlSolukIkincil)
                             .padding(.top, normalizeHeight(12))
 
-                        Text("$\(formattedPrice(liquidationPrice))")
+                        Text("$\(formattedPrice(liquidationPrice, dil: AppLocale.paraDili))")
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.likidasyonTuruncu)
                             .contentTransition(.numericText())
@@ -307,7 +308,7 @@ struct TradesCard: View {
                     UIPasteboard.general.string =
                         // PARA İŞARETİ (P1XSymbol.swift) — ENTRY/CLOSE kripto
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
-                        "\(coinName) · \(leverage)x \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
+                        "\(coinName) · \(leverage)x \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice, dil: AppLocale.paraDili))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice, dil: AppLocale.paraDili))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {

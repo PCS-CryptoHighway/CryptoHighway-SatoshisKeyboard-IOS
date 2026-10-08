@@ -360,7 +360,8 @@ struct LinkAccountSheet: View {
         if code == AuthErrorCode.weakPassword.rawValue {
             return AppLocale.t("guest.link.weakPassword")
         }
-        return error.localizedDescription
+        // Firebase'in kendi metni CİHAZ dilindedir; eşlem uygulama dilinde (K6).
+        return ErrorMapper.toAppError(error).localizedDescription
     }
 }
 

@@ -112,7 +112,7 @@ struct BarterSheet: View {
                                         .font(.inter(normalize(13), weight: .medium))
                                         .foregroundStyle(Color.rdlMetin)
                                     Spacer()
-                                    Text("×\(item.availableQuantity)")
+                                    Text("\(item.availableQuantity)x")
                                         .font(.inter(normalize(12), weight: .regular).monospacedDigit())
                                         .foregroundStyle(Color.rdlSolukIkincil)
                                 }

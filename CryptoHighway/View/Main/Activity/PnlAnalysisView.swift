@@ -62,21 +62,21 @@ struct PnlAnalysisView: View {
                         PnlInfoCard(
                             title: AppLocale.t("pnl.analysis.total"),
                             value: P1XSymbol.dolar(analysis.data.totalPnl.value, dil: AppLocale.paraDili),
-                            description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))",
+                            description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage, dil: AppLocale.paraDili))",
                             signal: analysis.data.totalPnl.value
                         )
                         PnlInfoCard(
                             title: AppLocale.t("pnl.unrealized"),
                             value: P1XSymbol.dolar(analysis.data.unrealizedPnl.value, dil: AppLocale.paraDili),
                             description:
-                                "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))",
+                                "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage, dil: AppLocale.paraDili))",
                             signal: analysis.data.unrealizedPnl.value
                         )
                         PnlInfoCard(
                             title: AppLocale.t("pnl.realized"),
                             value: P1XSymbol.dolar(analysis.data.realizedPnl.value, dil: AppLocale.paraDili),
                             description:
-                                "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))",
+                                "\(analysisFormatPnl(analysis.data.realizedPnl.percentage, dil: AppLocale.paraDili))",
                             signal: analysis.data.realizedPnl.value
                         )
                     }

@@ -98,6 +98,10 @@ DETAY = SWIFT_KOK / "View" / "Main" / "History" / "HistoryDetailView.swift"
 # Fiyat BASAN/TAŞIYAN desen. `formattedPrice(` biçimlendirici, `LivePriceText(`
 # canlı fiyat bileşeni — ikisi de ekranda bir SAYIYA dönüşür.
 FIYAT = re.compile(r"formattedPrice\(|LivePriceText\(")
+# K6 · I-K6-9 (2026-10-08): eski CH fiyatı artık `SKSayi.fiyat/eksen` de
+# basabiliyor (LiveFeedView, CandleStickGraph ekseni) — SK DIŞI dosyada o da
+# fiyat yüzeyidir. SK/** kendi kabuğunun işaret düzenindedir, burada sayılmaz.
+FIYAT_SKSAYI = re.compile(r"SKSayi\.(?:fiyat|eksen)\(")
 
 # Simüle işaretinin kanonik biçimleri — HEPSİ OYUNCUNUN GÖRDÜĞÜ bir şeydir.
 #
@@ -141,19 +145,20 @@ VIEW_TIPI = re.compile(r"struct\s+(\w+)\s*:\s*View\b")
 #   · SelectableTickerPicker  → şerit başına tek mühür (satır 8 punto, sığmaz)
 #   · SearchAndFavoritesSheet → liste başına tek mühür
 # Nöbetin kendi kuralı: *"cırcır ancak SIKILIRSA cırcırdır."*
-BORC_TABANI = 10
+# 🔴 MANDAL SIKILDI 10 → 6 (2026-10-08 · K6 I-K6-9). Geçiş kabı kapsaması
+#   (`kapsar`): fiyatı basmayan liste kabı (`TradesList`, `OrdersList` …)
+#   kendisini gösteren her ekran işaretliyse kapsanır — census'taki host
+#   kuralının aynısı, bir kat yukarı. Kapananlar: LivePriceText ·
+#   LeverageLimitMarket · TradesCard · ProSearchView (ölü) ·
+#   TerminalCaravanView.
+BORC_TABANI = 6
 BORC_ADLARI = {
-    "Components/Common/LivePriceText.swift",
-    "Components/CryptoMarket/LeverageLimitMarket.swift",
     "Components/CryptoMarket/Positions/PositionsCard.swift",
-    "Components/CryptoMarket/TradesCard.swift",
     "Components/Signal/Probabilities.swift",
     "NewComponents/Sheets/PriceSheet.swift",
     "NewComponents/Terminal/TerminalCashCard.swift",
     "NewComponents/Terminal/TerminalCashCardInfo.swift",
     "NewComponents/Terminal/TerminalMerchantsCard.swift",
-    "View/Main/Pro/ProSearchView.swift",
-    "View/Main/Terminal/TerminalCaravanView.swift",
 }
 
 
@@ -286,7 +291,8 @@ def main() -> int:
     muaf: dict[Path, str] = {}
     census: dict[Path, list[str]] = {}
     for p, t in kod.items():
-        if not FIYAT.search(t):
+        if not (FIYAT.search(t) or (FIYAT_SKSAYI.search(t)
+                                     and not str(p.relative_to(SWIFT_KOK)).startswith("SK/"))):
             continue
         tipler = VIEW_TIPI.findall(t)
         if tipler:
@@ -325,6 +331,35 @@ def main() -> int:
                     hs.add(q)
         hostlar[p] = hs
 
+    # GEÇİŞ KABI (K6 · I-K6-9): fiyatı BASMAYAN ama fiyat yüzeyini gövdesinde
+    # taşıyan liste (`OrdersList` → `OrdersCard`) census'ta değildir. Önceden
+    # kendisi `formattedPrice` çağırdığı için census'taydı ve kendi host'ları
+    # üzerinden kapsanırdı; biçimlemeyi karta bırakınca (çift ayrıştırma hatası,
+    # `$84`) zincir koptu. Kural aynı kalır: geçiş kabı, ONU gösteren her ekran
+    # kapsanmışsa kapsanmıştır (ya da kendisi işaret taşır).
+    def kap_hostlari(q: Path) -> set[Path]:
+        hs: set[Path] = set()
+        for tip in VIEW_TIPI.findall(kod[q]):
+            cagri = re.compile(rf"(?<![\w.]){tip}\s*\(")
+            hs |= {r for r, s in kod.items() if r is not q and cagri.search(s)}
+        return hs
+
+    gecis_hostlari: dict[Path, set[Path]] = {}
+    for hs in hostlar.values():
+        for h in hs:
+            if h not in census and h not in gecis_hostlari and VIEW_TIPI.search(kod[h]):
+                gecis_hostlari[h] = kap_hostlari(h)
+
+    def kapsar(h: Path, kapsanan: set[Path]) -> bool:
+        if h in kapsanan:
+            return True
+        if h in census:
+            return False
+        if ISARET.search(kod[h]):
+            return True
+        ust = gecis_hostlari.get(h, set())
+        return bool(ust) and all((u in kapsanan) or (u not in census and ISARET.search(kod[u])) for u in ust)
+
     kapsanan = set(isaretli)
     for _ in range(8):
         yeni = set()
@@ -334,10 +369,7 @@ def main() -> int:
             hs = hostlar[p]
             # `hs and` ŞART: host'u olmayan bir ekran kökü için `all([])` True
             # döner ve yüzey sessizce "kapsanmış" sayılırdı.
-            if hs and all(
-                (h in kapsanan) or (h not in census and ISARET.search(kod[h]))
-                for h in hs
-            ):
+            if hs and all(kapsar(h, kapsanan) for h in hs):
                 yeni.add(p)
         if not yeni:
             break

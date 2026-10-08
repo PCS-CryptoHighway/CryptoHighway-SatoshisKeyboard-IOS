@@ -21,6 +21,10 @@ final class MarketViewModel: ObservableObject {
     @Published var lastPrice: Double = 0
     @Published var dayChange: Double = 0
     @Published var dayChangePct: Double = 0
+    /// 24s değişim yüzdesi sunucudan GELDİ mi (K6 · I-K6-9). `dayChangePct`in
+    /// `0`ı hem "değişmedi" hem "bilinmiyor" demekti; Pro BTC satırı ticker
+    /// gelmeden `+0.00%` basıyordu (uydurma sıfır). Bilinmiyorsa `—`.
+    @Published var dayChangeBilinen = false
     @Published var day24High: Double = 0
     @Published var day24Low: Double = 0
     @Published var day24Vol: Double = 0
@@ -155,6 +159,7 @@ final class MarketViewModel: ObservableObject {
             .replacingOccurrences(of: "USD", with: "")
             .replacingOccurrences(of: "P1X", with: "")
 
+        if self.symbol != cleanSymbol { self.dayChangeBilinen = false }
         self.symbol = cleanSymbol
         self.interval = interval
         self.isStarted = true
@@ -266,6 +271,7 @@ final class MarketViewModel: ObservableObject {
                     self.lastPrice = ticker.currentPrice
                     self.dayChange = ticker.priceChange24h ?? 0
                     self.dayChangePct = ticker.priceChangePercentage24h ?? 0
+                    self.dayChangeBilinen = ticker.priceChangePercentage24h != nil
                     self.day24High = ticker.high24h ?? 0
                     self.day24Low = ticker.low24h ?? 0
                     self.day24Vol = ticker.totalVolume ?? 0

@@ -190,7 +190,7 @@ struct DropMultiplierLockedOverlayHost: View {
 
                 CountingText(
                     value: comboDisplay,
-                    formatter: { "×\(formatMul($0))" },
+                    formatter: { "\(formatMul($0))x" },   // KARAR 62 c: sonda `x`
                     font: .system(size: normalize(20), weight: .black, design: .monospaced),
                     color: Color.rdlMetin
                 )
@@ -295,7 +295,7 @@ struct DropMultiplierLockedOverlayHost: View {
         // "hiçbir yuvarlama oyuncunun LEHİNE olamaz" (TrueScale.swift başlığı) →
         // kanonik geçit floor'lar ve kademe atlamasını da klipler (999_999 → "999.9K",
         // yereldeki hâli "1000.0K" idi).
-        formatToShortNumber(value)
+        formatToShortNumber(value, dil: AppLocale.paraDili)
     }
 
     // MARK: - Snapshot

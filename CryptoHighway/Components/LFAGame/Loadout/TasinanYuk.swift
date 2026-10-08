@@ -71,7 +71,8 @@ struct TasinanYuk: View {
              tapTavani > Self.tapCiplak ? TrueScale.exactAmount(tapTavani, dil: AppLocale.paraDili) : nil,
              tapTavani <= Self.tapCiplak),
             (YukMetin.t("loadout.dial.omegatsu"),
-             "×" + TrueScale.exactAmount(omegatsuCarpani, dil: AppLocale.paraDili),
+             // KARAR 62 c (I-K6-9): çarpan sayı + küçük `x`, sonda; `×` yok.
+             TrueScale.exactAmount(omegatsuCarpani, dil: AppLocale.paraDili) + "x",
              omegatsuCarpani <= Self.omegatsuCiplak),
             // 🔴 KENDİ ZERO LAW'IMI İLK KAREDE ÇİĞNEDİM (2026-09-15).
             //    `atesYigini == nil` yeterli sanmıştım; motor bu kadranı

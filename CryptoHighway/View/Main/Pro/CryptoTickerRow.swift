@@ -22,7 +22,7 @@ struct CryptoTickerRow: View {
                 Text("\(baseSymbol)/USDT")
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
-                Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(ticker.quoteVolume)))
+                Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(ticker.quoteVolume, dil: AppLocale.paraDili)))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(Color.celikSoluk)
             }

@@ -61,7 +61,8 @@ struct PositionsCard: View {
 
     private var pnlPercentText: String {
         let percent = pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)
-        return String(format: "%.2f%%", percent)
+        // K6 (I-K6-9): işaretli, dilli — EN `+1.20%` · TR `+%1,20` (SKSayi).
+        return SKSayi.yuzde(percent, dil: AppLocale.paraDili)
     }
 
     private var pnlPercentColor: Color {
@@ -142,7 +143,7 @@ struct PositionsCard: View {
                     UIPasteboard.general.string =
                         // PARA İŞARETİ (P1XSymbol.swift) — ENTRY bir kripto
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
-                        "\(prettySymbol(coinName)) · \(derivedKeyboardLabel) · \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice)) · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
+                        "\(prettySymbol(coinName)) · \(derivedKeyboardLabel) · \(side.buyukHarf(.kod)) · ENTRY $\(formattedPrice(entryPrice, dil: AppLocale.paraDili)) · PNL \(pnlValuePlain) (\(pnlPercentText)) · IN-GAME — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -195,7 +196,7 @@ struct PositionsCard: View {
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
-                    Text("$\(formattedPrice(entryPrice))")
+                    Text("$\(formattedPrice(entryPrice, dil: AppLocale.paraDili))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
 
@@ -259,7 +260,7 @@ struct PositionsCard: View {
                     }
                     .padding(.top, normalizeHeight(12))
 
-                    Text("\(formattedPrice(liquidationPrice))")
+                    Text("\(formattedPrice(liquidationPrice, dil: AppLocale.paraDili))")
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color.likidasyonTuruncu)
                         .contentTransition(.numericText())

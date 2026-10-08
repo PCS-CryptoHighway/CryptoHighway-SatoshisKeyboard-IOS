@@ -43,6 +43,12 @@ enum TrueScale {
     static func exact(_ v: Int, dil: SKParaDili) -> String { String(v) }
 }
 
+enum SKSayi {
+    /// Gerçek imza `sayi(_:hane:dil:)` (K6 · I-K6-9, `LFAEquipment.bicim`);
+    /// fikstürün kapsamı kural mantığı, biçim değil.
+    static func sayi(_ n: Double, hane: Int, dil: SKParaDili) -> String { String(format: "%.\(hane)f", n) }
+}
+
 // MARK: - AnteroomShortlist.swift'in dış uçları
 
 /// `Service/SFXManager.swift` aynası — yalnız çipin çağırdığı üç uç.

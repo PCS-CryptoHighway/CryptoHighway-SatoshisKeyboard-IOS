@@ -30,6 +30,10 @@ struct PriceLineChart: View {
         let yMin: Double = (closes.min() ?? 0)
         let yMax: Double = (closes.max() ?? 1)
         let pad: Double = max((yMax - yMin) * 0.05, yMax * 0.0001)
+        // K6-b (I-K6-9): eksende hane GRAFİK BAŞINA sabit — son kapanışın
+        // `fiyatBasamagi`; etiket başına değişmez. Ayraç dilden, `$` yok (K6-a).
+        let eksenHane: Int = SKSanalDolar.fiyatBasamagi(items.last?.close ?? 0)
+        let dil: SKParaDili = AppLocale.paraDili
 
         // 🔴 YÖN RENGİ (2026-09-14, Reader talebi: "yükseliş/düşüş rengi ve dolgu").
         //
@@ -137,7 +141,7 @@ struct PriceLineChart: View {
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.rdlMetin)
                         if let val: Double = v.as(Double.self) {
-                            AxisValueLabel { Text(formattedPrice(val))
+                            AxisValueLabel { Text(SKSayi.eksen(val, dil: dil, hane: eksenHane))
                             }
                                 .foregroundStyle(Color.rdlSoluk)
                                 .font(.caption2)
@@ -313,10 +317,13 @@ private func inspectContent(
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.day, format: .dateTime.day().month(.twoDigits).year())  // 12-02-2025
                     .font(.caption).bold()
-                Text(formattedPrice(h.close))  // close
+                Text(formattedPrice(h.close, dil: AppLocale.paraDili))  // close
                     .font(.caption)
                 Text(
-                    "Volume: \(h.volume, format: .number.precision(.fractionLength(0...2)))"
+                    // K6 (I-K6-9): sayı cihaz bölgesinden değil uygulama dilinden;
+                    // "Volume:" sabit EN etiketi yerine mevcut dizgi anahtarı.
+                    String(format: AppLocale.t("market.vol"),
+                           SKSayi.sayi(h.volume, hane: 0...2, dil: AppLocale.paraDili))
                 )  // volume
                 .font(.caption2).opacity(0.85)
             }

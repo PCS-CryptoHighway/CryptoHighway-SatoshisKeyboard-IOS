@@ -840,7 +840,7 @@ private struct TradeSuccessSheetView: View {
             if quantity > 0 {
                 CountingText(
                     value: qtyDisplay,
-                    formatter: { "×\(Int($0.rounded()))" },
+                    formatter: { "\(Int($0.rounded()))x" },
                     font: .system(size: normalize(20), weight: .black, design: .monospaced),
                     color: wornAccent
                 )
