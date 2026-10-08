@@ -330,12 +330,12 @@ extension Signal {
             //MARK: Current Market and Charts
 
             VStack(spacing: 0) {
-                Text(signalVM.signalData?.currentMarket ?? AppLocale.t("signal.currentMarket"))   // TR Güncel Piyasa
+                Text(verbatim: signalVM.signalData.map { SignalEgilim.etiket($0.currentMarket) } ?? AppLocale.t("signal.currentMarket"))   // TR Güncel Piyasa · değer dile göre (BOĞA/AYI/NÖTR)
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(8))
 
-                Text(signalVM.signalData?.marketTrend ?? "—")   // veri yokken trend UYDURULMAZ ("No Trend" bir iddiaydı)
+                Text(verbatim: signalVM.signalData.map { SignalEgilim.etiket($0.marketTrend) } ?? "—")   // veri yokken trend UYDURULMAZ ("No Trend" bir iddiaydı) · değer dile göre (YÜKSELİŞ/DÜŞÜŞ/YATAY)
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(20))

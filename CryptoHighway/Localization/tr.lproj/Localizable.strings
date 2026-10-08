@@ -4780,6 +4780,13 @@
 "signal.trendProbability" = "Trend Olasılık\nGöstergesi";
 "signal.horizon.long" = "Uzun";
 "signal.currentMarket" = "Güncel Piyasa";
+"signal.egilim.UPTREND" = "YÜKSELİŞ";
+"signal.egilim.DOWNTREND" = "DÜŞÜŞ";
+"signal.egilim.SIDEWAYS" = "YATAY";
+"signal.egilim.BULLISH" = "BOĞA";
+"signal.egilim.BEARISH" = "AYI";
+"signal.egilim.NEUTRAL" = "NÖTR";
+"signal.egilim.yok" = "YOK";
 "activity.lfa.desc" = "Zincirleme odak hâli.\nDikkatini kesintisiz çalıştır. Gold düşüşleri kazan.";
 "activity.market.desc" = "Canlı veride kaldıraç · sanal coin.";
 "nav.metric.online" = "çevrimiçi";

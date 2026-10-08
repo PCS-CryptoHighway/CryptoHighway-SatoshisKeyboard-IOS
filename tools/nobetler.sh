@@ -416,7 +416,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-5 ← sk-k6-tr 9f6d289a: 410 + tr_k6_etiket_guard = 411 (koşan sayı nöbetle ölçülür).
 # 2026-10-08 · sk-ustbar-h2o (orkestra b4153ff6): 410 + ustbar_h2o_guard (üst çubuk H2O ← /sk/wallet h2oCenti · tek biçim h2oSayi · açılış+tekrar basış tazeler · okunamayan gizli · yeni /sk/wallet istemcisi yok) = 411.
 # 2026-10-08 · sk-ustbar-h2o-entegre ← birlesim-5 ade08f55 + sk-ustbar-h2o cf1db183: 410 + tr_k6_etiket_guard + ustbar_h2o_guard = 412.
-NOBET_TABANI=412
+# 2026-10-08 · sk-tr-istemci (orkestra 595b1194): 412 + sunucu_tr_alani_guard (Günlük Operasyon değiştiricisi `tr` tek kapı · TR'de `tr` yoksa "—" · Signal eğilim etiketi = Server egilim-etiketi.ts) = 413.
+NOBET_TABANI=413
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
