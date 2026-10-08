@@ -10,7 +10,8 @@ argümanları EN sırasıyla alır. İki canlı hata ölçüldü:
   · `fight.bout.answered` EN "You answered %d of %d strikes" (cevaplanan, toplam)
     ↔ TR "%d vuruşun %d'ine" → 2/5 için "2 vuruşun 5'ine" (ters).
   · `sk.events.soru` EN "%@ above %@ at %@ UTC?" (sembol, fiyat, saat) ↔ TR
-    "%@, %@ UTC'de %@ üstünde mi?" → "Bitcoin, $81.750 UTC'de 23:00 üstünde mi?".
+    "%@, %@ UTC'de %@ üstünde mi?" → "Bitcoin, $81.750 UTC'de 23:00 üstünde mi?"
+    (Server Blok 118 konumluya çevirdi; iOS Blok 122 aynası aldı).
 Tarama: TR'de iki ve daha çok sırasız yer tutuculu 125 satır okundu; ters
 olan yalnız bu ikisi. Kuralı iki yasa genel olarak taşır.
 
@@ -47,11 +48,11 @@ SAYI = r"%(?:\d+\$)?[-+ 0#']*\d*(?:hh|h|ll|l|q|z|t|j)?[@dDiuU]"
 EN_OF = re.compile(rf"({SAYI})(?: [A-Za-z]+)? of ({SAYI})")
 TR_KESIR = re.compile(rf"({SAYI}) [A-Za-zÇĞİÖŞÜçğıöşü]*[aeıioöuü]n ({SAYI})['’]")
 
-# Y3 — Server şablonu; düzeltmesi Server diliminde (TR `{{p1}}, {{p3}} UTC'de
-# {{p2}} üstünde mi?` + `index.json › i18n.yerTutucu["events:soru"].tr`
-# = ["%1$@", "%3$@", "%2$@"]), sonra iOS `ayna.py --i18n`.
-ISTISNA = {
-    "Localizable.strings:sk.events.soru": "Server i18n tr/events.json `soru` (Blok 117 raporu → sonraki Server dilimi)",
+# Y3 — Server şablonu istisnaları. Boş: `sk.events.soru` Server Blok 118'de
+# konumluya döndü (TR `{{p1}}, {{p3}} UTC'de {{p2}} üstünde mi?` +
+# `yerTutucu["events:soru"].tr` = %1$@ %3$@ %2$@), iOS Blok 122 `ayna.py --i18n`
+# ile aldı; bayatlayan istisna silindi.
+ISTISNA: dict[str, str] = {
 }
 
 

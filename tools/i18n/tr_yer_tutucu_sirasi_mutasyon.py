@@ -34,11 +34,13 @@ MUTASYONLAR = [
     ("M5 çapa: gold ile H2O tutarı yer değiştirir", "Y2", TR,
      '"sk.ajan.bakiye" = "%@ sanal · %@ gold · %@ H2O.";',
      '"sk.ajan.bakiye" = "%1$@ sanal · %3$@ gold · %2$@ H2O.";'),
-    ("M6 Server şablonu düzelir, istisna bayat kalır", "Y3", TR,
-     "\"sk.events.soru\" = \"%@, %@ UTC'de %@ üstünde mi?\";",
-     "\"sk.events.soru\" = \"%1$@, %3$@ UTC'de %2$@ üstünde mi?\";"),
-    ("M7 istisna listesi boşalır", "Y2", NOBET,
-     '    "Localizable.strings:sk.events.soru": ', '    "Localizable.strings:sk.events.yok": '),
+    # Blok 122: events.soru istisnası silindi (Server 118 konumlu) → M6/M7 yeni hâle
+    ("M6 events.soru eski sırasız aynaya döner (fiyat ↔ saat)", "Y2", TR,
+     "\"sk.events.soru\" = \"%1$@, %3$@ UTC'de %2$@ üstünde mi?\";",
+     "\"sk.events.soru\" = \"%@, %@ UTC'de %@ üstünde mi?\";"),
+    ("M7 ihlalsiz satıra istisna yazılır (bayat)", "Y3", NOBET,
+     "ISTISNA: dict[str, str] = {\n}",
+     "ISTISNA: dict[str, str] = {\n    \"Localizable.strings:sk.events.soru\": \"x\",\n}"),
 ]
 
 
