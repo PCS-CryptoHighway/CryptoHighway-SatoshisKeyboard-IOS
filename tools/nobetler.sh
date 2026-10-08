@@ -443,7 +443,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 TR görülenler (orkestra 65c93b6f): 427 + tr_gorulen_uc_guard (Daily Streak adı · leaderboard sütunları TR · ajan çipleri alt satıra iner) = 428.
 # 2026-10-08 · sk-streak-2 (2. dilim: LAST 28 DAYS · THE FIRST WEEK · tam adım listesi sunucudan): 426 + sk_streak_gunler_guard (G1–G6) = 427.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-streak-2 67889f23 (Blok 64): 428 + sk_streak_gunler_guard = 429.
-NOBET_TABANI=429
+# 2026-10-08 · sk-k6-birlesim-6 tur 10 (orkestra 5ba8bb68): 429 + sistem_izni_sirasi_guard (veri isteği bildirim izni servisini sıralı beklemez; soğuk açılışta Streak 11–30 sn BAĞLANIYOR) = 430.
+NOBET_TABANI=430
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
