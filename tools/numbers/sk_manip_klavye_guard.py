@@ -100,7 +100,7 @@ def main():
             ihlal.append("M3 · terminal kartı klavye adını KALDIRAÇTAN türetiyor (`gorunenAd(kademe: SKAjan.kademe(kaldirac:…), arti: 0)`) — Paragon +30 '+0' okunur.")
 
     kartlar = kodsuz(blok(bilet, "struct SKManipPozisyonlarKarti") or "")
-    if not re.search(r"closeReason", kartlar) or not re.search(r"SKKapanisSebebi\.trialEnded|SKIslemSebebi\.metin", kartlar):
+    if not re.search(r"closeReason|sunucuSebebi", kartlar) or not re.search(r"SKKapanisSebebi\.trialEnded|SKIslemSebebi\.metin", kartlar):
         ihlal.append("M4 · manip kapanan satırı `closeReason` `trial-ended`i terminalin sebep çözücüsüyle adlandırmıyor.")
 
     sunucu = ortak_kok()

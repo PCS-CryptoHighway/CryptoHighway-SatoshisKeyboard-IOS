@@ -9,6 +9,9 @@ MUTASYON SINAVI — `sk_manip_klavye_guard.py` (sk-k6-birlesim-6 tur 14c, 2026-1
   M5 · terminal kartı yine kaldıraçtan `arti: 0`            → M3
   M6 · kapanan satır trial-ended'i adlandırmaz              → M4
   M7 · Server kökü Blok 73'süz (sözleşme yok)               → M5
+  M8 · (tur 15) `sunucuSebebi` legend-lost'u düşürür         → M6
+  M9 · (tur 15) Server kökü Blok 83'süz (legend-lost yok)   → M5
+       (`Server-tur14-kok`; kök yoksa ölçülemedi = kırmızı)
   KONTROL · terminal kartı yorum satırında `gorunenAd(kademe: SKAjan.kademe(kaldirac:` geçer → yeşil
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
@@ -51,7 +54,8 @@ MUT = [
      "                Text(verbatim: kb.name + SKKlavyeMerdiveni.gorunenAd(kademe: .standard, arti: 0))\n                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)", "M2"),
     ("M5 terminal +0", TERMINAL, "                if let kb = pozisyon.keyboard {\n                    Text(verbatim: kb.name)",
      "                if let kb = Optional(SKKlavyeMerdiveni.gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage) ?? .standard, arti: 0)) {\n                    Text(verbatim: kb)", "M3"),
-    ("M6 trial-ended adsız", BILET, "        if p.denemeBitti, let s = p.closeReason { return SKIslemSebebi.metin(s).buyukHarf(.dil) }\n", "", "M4"),
+    ("M6 sunucu sebebi adsız", BILET, "        if let s = p.sunucuSebebi { return SKIslemSebebi.metin(s.rawValue).buyukHarf(.dil) }\n", "", "M4"),
+    ("M8 legend-lost CLOSED", DTO, "        case .legendLost?: return .legendLost\n", "", "M6"),
 ]
 
 
@@ -84,6 +88,10 @@ def main():
         rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-birlesim-6"})
         yakaladi = rc != 0 and "M5" in cikti
         print(f"{'✓' if yakaladi else '✕'} M7 Blok 73'süz kök: rc={rc} iz=M5 {'yakalandı' if yakaladi else 'KAÇTI'}")
+        sonuc.append(yakaladi)
+        rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-tur14-kok"})
+        yakaladi = rc != 0 and "legend-lost" in cikti and "M5" in cikti
+        print(f"{'✓' if yakaladi else '✕'} M9 Blok 83'süz kök: rc={rc} iz=M5 legend-lost {'yakalandı' if yakaladi else 'KAÇTI'}")
         sonuc.append(yakaladi)
         degis(TERMINAL, "                // Klavye adı SUNUCUNUN özetinden",
               "                // eski: gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage)\n                // Klavye adı SUNUCUNUN özetinden")

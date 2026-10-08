@@ -295,12 +295,22 @@ struct SKManipPozisyonDTO: Decodable, Identifiable, Equatable {
     /// Pozisyonun klavyesi (Server Blok 73 `PozisyonDto.keyboard`, terminalin
     /// `KlavyeOzeti`). Eski satır / eski sunucu → nil: ad YAZILMAZ, uydurulmaz.
     var keyboard: SKKlavyeOzetiDTO? = nil
-    /// `manual · liquidation · trial-ended` (Server `MANIP_KAPANIS_SEBEPLERI`); açıkta nil.
+    /// `manual · liquidation · trial-ended · legend-lost` (Server
+    /// `MANIP_KAPANIS_SEBEPLERI`, Blok 83); açıkta nil.
     var closeReason: String? = nil
 
     var acik: Bool { status == "OPEN" }
-    /// Deneme klavyesinin süresi dolunca sunucunun kapattığı pozisyon.
-    var denemeBitti: Bool { closeReason == SKKapanisSebebi.trialEnded.rawValue }
+    /// Pozisyonu oyuncu değil SUNUCU kapattıysa sebebi: deneme klavyesinin
+    /// süresi doldu (`trial-ended`) ya da Satoshi's Keyboard tahtı el
+    /// değiştirdi (`legend-lost`, KARAR 75 b — terminalle aynı klavye kuralı).
+    /// `manual` ve `liquidation` kendi etiketini taşır; bilinmeyen değer nil.
+    var sunucuSebebi: SKKapanisSebebi? {
+        switch closeReason.flatMap(SKKapanisSebebi.init(rawValue:)) {
+        case .trialEnded?: return .trialEnded
+        case .legendLost?: return .legendLost
+        default: return nil
+        }
+    }
 }
 
 struct SKSeritSatiriDTO: Decodable, Equatable {

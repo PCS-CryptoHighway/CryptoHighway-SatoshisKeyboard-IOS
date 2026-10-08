@@ -123,12 +123,14 @@ struct SKManipPozisyonlarKarti: View {
         }
     }
 
-    /// Kapanış etiketi. `trial-ended` terminalin sebep çözücüsünden
-    /// (`SKIslemSebebi`, "trial ended" / "deneme bitti") gelir, yerel büyütmeyle
-    /// komşu CLOSED / LIQUIDATED ile aynı biçimde (prototip "TRIAL ENDED").
+    /// Kapanış etiketi. Sunucunun kapattığı pozisyon (`trial-ended` ·
+    /// `legend-lost`) adını terminalin sebep çözücüsünden alır (`SKIslemSebebi`:
+    /// "trial ended" / "deneme bitti" · "keyboard lost" / "klavye kaybedildi"),
+    /// yerel büyütmeyle komşu CLOSED / LIQUIDATED ile aynı biçimde (prototip
+    /// "TRIAL ENDED"; taht kaybı Server Blok 83, KARAR 75 b).
     private func kapanisEtiketi(_ p: SKManipPozisyonDTO) -> String {
         if p.status == "LIQUIDATED" { return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED") }
-        if p.denemeBitti, let s = p.closeReason { return SKIslemSebebi.metin(s).buyukHarf(.dil) }
+        if let s = p.sunucuSebebi { return SKIslemSebebi.metin(s.rawValue).buyukHarf(.dil) }
         return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapandi", "CLOSED")
     }
 }
