@@ -2996,7 +2996,7 @@
 "fight.dojo.kataLine" = "%d VURUŞ · %ds";
 "fight.dojo.slotRule" = "1-3. slotlar tam öder, 4-6 yarım, sonrası saf antrenman. Yenilgi asla slot yakmaz.";
 "fight.bout.slotYield" = "SLOT %d · %%%d VERİM";
-"fight.bout.answered" = "%d vuruşun %d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.";
+"fight.bout.answered" = "%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.";
 "fight.bout.bestChain" = "BU MAÇIN EN İYİ ZİNCİRİ — %dx";
 
 /* ── Uzun kuyruk: piyasa uyarıları · favoriler · sinyal · item fallback

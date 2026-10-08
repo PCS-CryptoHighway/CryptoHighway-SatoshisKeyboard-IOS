@@ -79,7 +79,9 @@ EN_WORD = re.compile(r"\b[a-z]{2,}\b")
 # değil, bir CÜMLE-anahtardır (C4'ün işi). C3/C4 ayrımı bu kalıpla yapılır;
 # yoksa "ölü anahtar" sayısı yanlış çıkar — ve rapordaki yanlış sayı,
 # düzeltmeye çalıştığı hatanın aynı sınıfıdır.
-DOT_KEY = re.compile(r"^[a-z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+$")
+# Kesim içinde tire anahtar parçasıdır (Server i18n `paket:oran.scroll.copy-1`,
+# DERSLER KARAR 82; iOS Blok 117) — boşluk/büyük harf/noktalama hâlâ cümle.
+DOT_KEY = re.compile(r"^[a-z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+(?:-[a-zA-Z0-9_]+)*)+$")
 
 
 def parse(path):

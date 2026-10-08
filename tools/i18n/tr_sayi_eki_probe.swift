@@ -67,11 +67,12 @@ struct TrSayiEkiProbe {
         bak("%2$d parçanın %1$d'i kuruldu.", [3, 5], "5 parçanın 3'ü kuruldu.")
         bak("%2$d parçanın %1$d'i kuruldu.", [6, 9], "9 parçanın 6'sı kuruldu.")
         bak("%1$@: bugün %3$d hakkın %2$d'i", ["Arena", 2, 5], "Arena: bugün 5 hakkın 2'si")
-        // İyelik + yönelme (-(s)InA) — fight.bout.answered
-        bak("%d vuruşun %d'ine karşılık verdin.", [5, 2], "5 vuruşun 2'sine karşılık verdin.")
-        bak("%d vuruşun %d'ine karşılık verdin.", [5, 3], "5 vuruşun 3'üne karşılık verdin.")
-        bak("%d vuruşun %d'ine karşılık verdin.", [9, 6], "9 vuruşun 6'sına karşılık verdin.")
-        bak("%d vuruşun %d'ine karşılık verdin.", [9, 9], "9 vuruşun 9'una karşılık verdin.")
+        // İyelik + yönelme (-(s)InA) — fight.bout.answered; çağrı (cevaplanan, toplam),
+        // TR toplamı önce okur → konumlu (Blok 117; eski sırasız şablon "2 vuruşun 5'ine" basıyordu)
+        bak("%2$d vuruşun %1$d'ine karşılık verdin.", [2, 5], "5 vuruşun 2'sine karşılık verdin.")
+        bak("%2$d vuruşun %1$d'ine karşılık verdin.", [3, 5], "5 vuruşun 3'üne karşılık verdin.")
+        bak("%2$d vuruşun %1$d'ine karşılık verdin.", [6, 9], "9 vuruşun 6'sına karşılık verdin.")
+        bak("%2$d vuruşun %1$d'ine karşılık verdin.", [9, 9], "9 vuruşun 9'una karşılık verdin.")
         // Metin argümanı — saat (streak.dayBoundary), ay + yıl (subs.tenure.dayOne), yüzde (sk.ajan.likMesafesi)
         bak("Gün %@'te kapanır", ["03:00"], "Gün 03:00'te kapanır")
         bak("Gün %@'te kapanır", ["21:00"], "Gün 21:00'de kapanır")
