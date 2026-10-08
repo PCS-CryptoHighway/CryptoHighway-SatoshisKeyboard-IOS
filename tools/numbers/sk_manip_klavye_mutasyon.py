@@ -14,6 +14,7 @@ MUTASYON SINAVI — `sk_manip_klavye_guard.py` (sk-k6-birlesim-6 tur 14c, 2026-1
        (`Server-tur14-kok`; kök yoksa ölçülemedi = kırmızı)
   M10 · (tur 15) EQUIPPED KEYBOARD adı yine kaldıraç bandından → M7
   M11 · (tur 15) kart kotasyon özetini okumaz (yalnız pozisyon) → M7
+  M12 · (tur 15) özet yokken yedek yine bant adı + "+0"         → M7
   KONTROL · terminal kartı yorum satırında `gorunenAd(kademe: SKAjan.kademe(kaldirac:` geçer → yeşil
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
@@ -62,6 +63,7 @@ MUT = [
     ("M10 dock kaldıraçtan ad", YUVA, "            Text(verbatim: ad)\n",
      "            Text(verbatim: SKKlavyeMerdiveni.gorunenAd(kademe: kademe, arti: 0))\n", "M7"),
     ("M11 dock kotasyonsuz", YUVA, "{ durum.klavye ?? pozisyon?.keyboard }", "{ pozisyon?.keyboard }", "M7"),
+    ("M12 dock yedek +0", YUVA, '{ ozet?.name ?? "—" }', "{ ozet?.name ?? SKKlavyeMerdiveni.gorunenAd(kademe: kademe, arti: 0) }", "M7"),
 ]
 
 

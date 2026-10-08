@@ -10,7 +10,7 @@
 //  ═══ KLAVYEYİ SUNUCU BİLİR (K3 · h.29) ════════════════════════════════════
 //  Ad ve kademe sunucunun klavye özetinden (`quote.keyboard` → açık
 //  pozisyonun `keyboard`; birlesim-6 tur 15, nöbet `sk_manip_klavye_guard`
-//  M7); özet yoksa kademe kaldıraçtan bantla okunur (`SKAjan.kademe`). Fun bugün Standard 1,0× (K3) — kart bunu olduğu
+//  M7); özet yoksa ad "—", sanatın kademesi kaldıraçtan bantla (`SKAjan.kademe`). Fun bugün Standard 1,0× (K3) — kart bunu olduğu
 //  gibi basar. Batarya = gold (K1: pozisyon başına max(1, ⌊kaldıraç⌋));
 //  sayı `UserViewModel.goldItem`den, yoksa "—" (uydurma yok). Ranked K2 ile
 //  kapalı: H2O satırı yazılmaz.
@@ -44,9 +44,10 @@ struct SKKlavyeYuvasi: View {
     private var kademe: SKKademe {
         ozet?.kademe ?? SKAjan.kademe(kaldirac: durum.kaldirac ?? servis.acikPozisyonlar.first?.leverage) ?? .standard
     }
-    /// Ad özetten (Paragon +30 "+30" okunur). Özet yoksa (eski sunucu, kotasyon
-    /// gelmeden) yedek: kaldıraç bandının artısız adı.
-    private var ad: String { ozet?.name ?? SKKlavyeMerdiveni.gorunenAd(kademe: kademe, arti: 0) }
+    /// Ad YALNIZ özetten (Paragon +30 "+30" okunur). Özet yoksa — kotasyon
+    /// teminat yazılınca gelir, terminali kapalı sunucu hiç vermez — "—":
+    /// kaldıraç hücresiyle aynı dürüst boşluk; bant adı + "+0" uydurmadır.
+    private var ad: String { ozet?.name ?? "—" }
     private var sanatKademesi: SKKlavyeKademesi { SKKlavyeKademesi(rawValue: kademe.rawValue) ?? .standard }
     private var pozisyon: SKPozisyonDTO? { servis.acikPozisyonlar.first { $0.rulesVersion == "SK_1" } }
     private var kaldirac: Double? { durum.kaldirac ?? pozisyon?.leverage }
