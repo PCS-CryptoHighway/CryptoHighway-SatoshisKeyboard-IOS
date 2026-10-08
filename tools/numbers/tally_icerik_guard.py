@@ -62,8 +62,12 @@ Denetlediği yüzey:
                  `tally.sigil.*.name|lore`) iki dilde AYNI; `.desc` TR'de
                  ÇEVRİLMİŞ (EN kopyası değil); `TallyMetin.enYedek` ≡ EN.
  Y10 ERİŞİM      DRAW düğmesi native `Button` + `minHeight: 44` +
-                 `contentShape` + label + hint; hat tek erişilebilirlik öğesi
-                 (`sesliCumle`); `normalize(44)` YASAK.
+                 `contentShape` + label + hint; `normalize(44)` YASAK.
+                 HAT (KARAR 87, Blok 132 — önce özet, ayrıntı istenince):
+                 hat `children: .contain` kabıdır (`.ignore` değil); İLK öğesi
+                 özet cümlesidir (`sesliCumle`, düğümlerden ÖNCE); sekiz düğüm
+                 kendi etiketiyle (`dugumSesi`) ayrı odaktır; alttaki "düğüm
+                 N / 8" satırı özetin tekrarı olduğu için VoiceOver'dan gizli.
  Y11 KASA        çekirdek ve şerit ham alan (`longestChainCount` · `gildedAt`
                  · `acquisition` · `userItems`) ve cihaz deposu (`UserDefaults`
                  · `@AppStorage`) okumaz; `TallyDefteri` + `tutarliMi` var;
@@ -565,10 +569,21 @@ def kosu(kok: Path, yuzeyler_yolu: Path) -> tuple[list[str], dict]:
     if "normalize(44)" in serit:
         ihlaller.append("Y10 · `normalize(44)` — HIG eşiği mutlaktır, ölçeklenmez")
     hat = govde(serit, "hatBlogu") or ""
-    if ".accessibilityElement(children: .ignore)" not in hat or ".accessibilityLabel(sesliCumle)" not in hat:
-        ihlaller.append("Y10 · hat TEK erişilebilirlik öğesi değil (`sesliCumle` etiketi yok)")
-    if ".accessibilityLabel(" not in (govde(serit, "dugumIsareti") or ""):
-        ihlaller.append("Y10 · düğüm işaretinin VoiceOver etiketi yok")
+    # KARAR 87 — hat kap, özet önce, düğümler ayrı odak, tekrar satırı gizli.
+    kaplar = re.findall(r"\.accessibilityElement\(children: \.(\w+)\)", hat)
+    if not kaplar or kaplar[-1] != "contain":
+        ihlaller.append("Y10 · hat `children: .contain` kabı değil — düğüm etiketleri VoiceOver'a ulaşmaz (KARAR 87)")
+    ozet = hat.find(".accessibilityLabel(sesliCumle)")
+    dugum_yeri = hat.find("ForEach(TallyHatti.dugumler)")
+    if ozet < 0 or hat.count(".accessibilityLabel(sesliCumle)") != 1:
+        ihlaller.append("Y10 · hatta tek özet öğesi (`sesliCumle`) yok")
+    elif dugum_yeri < 0 or ozet > dugum_yeri:
+        ihlaller.append("Y10 · özet düğümlerden SONRA — önce özet, ayrıntı istenince (KARAR 87)")
+    if not re.search(r'TallyMetin\.tf\("tally\.knot"[^\n]*\)\s*(?:\.[^\n]*\n\s*)*?\.accessibilityHidden\(true\)', hat):
+        ihlaller.append("Y10 · \"düğüm N / 8\" satırı VoiceOver'a açık — özetin tekrarı (KARAR 87)")
+    dugum_govde = govde(serit, "dugumIsareti") or ""
+    if ".accessibilityElement(children: .ignore)" not in dugum_govde or ".accessibilityLabel(dugumSesi(" not in dugum_govde:
+        ihlaller.append("Y10 · düğüm işareti tek öğe + `dugumSesi` etiketi değil")
 
     # ── Y11 KASA SUNUCUDA ────────────────────────────────────────────────
     for sym in HAM_ALANLAR:
