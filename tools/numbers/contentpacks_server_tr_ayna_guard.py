@@ -18,6 +18,15 @@ nöbetin konusu değildir (sayılır, "karşılığı yok" diye basılır).
 
   · JSON: aynı nesnede `<önek>TR` ↔ `<önek>EN` (TR/EN · kilit_TR/kilit_EN …)
   · dize: `*.tr.strings[.pending]` ↔ `*.en.strings[.pending]`, aynı anahtar
+  · CANLI (tur 12): EN'i Server'da eşleşen paket dizesinin anahtarı canlı
+    `tr.lproj/*.strings`te de varsa ve (i) canlı EN paket EN'iyle aynı
+    sürümse, (ii) Server'ın ayrı bir TR'si varsa (paket TR ≠ EN), canlı TR
+    de Server'da BİREBİR geçer (`%%` → `%` biçim kaçışı katlanır) — oyuncunun
+    gördüğü kopya paket kopyasından ayrı kalamaz (barechain.note.lore /
+    highwater.lore bu yüzden sessizdi). Ölçüm 2026-10-08: (i)/(ii) dışı kalan
+    canlı farklar ayrı dilimdir — `identity.ladder.*` canlı EN eski LFA
+    sürümü (Server rank-slice, `oluCumleTR`) · `dayLedger.cap.counts` canlı
+    EN+TR "2x" ↔ paket "×2" · `highwater.measure.*.title` Server TR yok.
 
 İSTİSNA — canlı Localizable da aynı ayrık metni taşıyan satırlar ayrı bir
 ayna dilimi ister (canlı yüzey + kare); burada YAZILI durur ve ayrışma
@@ -38,21 +47,17 @@ from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan
 
 KOK = Path(__file__).resolve().parents[2]
 PAKETLER = KOK / "ContentPacks"
+CANLI_TR = KOK / "CryptoHighway/Localization/tr.lproj"
 
 # 2026-10-08 ölçümü: 9 ortak paket, 242 eşleşen satır. Taban altı = vakum.
 TABAN = 200
+CANLI_TABAN = 30  # tur 12 ölçümü aşağıda; taban altı = canlı eşleme kör
 
 # Kimlik: "<paket-göreli dosya>#<anahtar>:<alan>" (JSON) · "<dosya>#<anahtar>" (dize)
-ISTISNALAR: dict[str, str] = {
-    "ciplak-zincir/ciplak-zincir-icerik.json#lore:TR":
-        "Server 'Zaten bunun için var.' · iOS canlı BareChain.strings + pending 'içindir' — canlı ayna dilimi",
-    "ciplak-zincir/BareChain.tr.strings.pending#barechain.note.lore":
-        "Server 'Zaten bunun için var.' · iOS canlı BareChain.strings aynı — canlı ayna dilimi",
-    "paralel-kulvar/paralel-kulvar-icerik.json#highwater.lore:TR":
-        "Server çift tırnak \"ne kadar ilerledin\" · iOS canlı ParallelLanes.strings tek tırnak — canlı ayna dilimi",
-    "paralel-kulvar/ParallelLanes.tr.strings.pending#highwater.lore":
-        "Server çift tırnak · iOS canlı ParallelLanes.strings tek tırnak — canlı ayna dilimi",
-}
+# Tur 12 (2026-10-08): dört canlı ayna istisnası (barechain.note.lore "içindir",
+# highwater.lore tek tırnak) kapandı — iOS canlı + paket Server c87231b6'ya
+# bayt bayt çekildi. Yeni istisna eklemek karardır.
+ISTISNALAR: dict[str, str] = {}
 
 _LITERAL = re.compile(r"'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|\"(?:[^\"\\\n]|\\.)*\"")
 _DIZE = re.compile(r'^\s*"([^"]+)"\s*=\s*"(.*)";\s*$')
@@ -115,8 +120,19 @@ def ciftler(paket: Path):
                 yield f"{rel}#{k}", en[k], v
 
 
+def canli(dil: str) -> dict[str, tuple[str, str]]:
+    """Canlı dize: anahtar → (tablo, değer). Aynı anahtar iki tabloda olabilir; ilki."""
+    out: dict[str, tuple[str, str]] = {}
+    for p in sorted((CANLI_TR.parent / f"{dil}.lproj").glob("*.strings")):
+        for k, v in dizeler(p).items():
+            out.setdefault(k, (p.stem, v))
+    return out
+
+
 def main() -> int:
     kok = ortak_kok("ev")
+    canli_tr, canli_en = canli("tr"), canli("en")
+    canli_eslesen = 0
     icerik = kok / "src/content"
     if not icerik.is_dir():
         print(f"🔴 CONTENTPACKS TR AYNASI: Server içerik kökü OKUNAMADI ({kok.name}) — ölçülemedi")
@@ -138,6 +154,18 @@ def main() -> int:
                 karsiliksiz += 1
                 continue
             eslesen += 1
+            if "#" in kimlik and ":" not in kimlik.split("#", 1)[1]:
+                anahtar = kimlik.split("#", 1)[1]
+                if (anahtar in canli_tr and tr != en
+                        and canli_en.get(anahtar, ("", ""))[1].replace("%%", "%") == en):
+                    canli_eslesen += 1
+                    tablo, cv = canli_tr[anahtar]
+                    cv = cv.replace("%%", "%")
+                    ck = f"tr.lproj/{tablo}#{anahtar}"
+                    if cv not in L and ck not in ISTISNALAR:
+                        ayrisik.append(f"{ck}: CANLI TR Server'dan ayrışmış · iOS {cv[:70]!r}")
+                    elif cv not in L:
+                        istisna_gorulen.add(ck)
             if tr in L:
                 if kimlik in ISTISNALAR:
                     ayrisik.append(f"{kimlik}: istisna KAPANDI (TR artık Server'la aynı) — ISTISNALAR'dan sil")
@@ -151,7 +179,10 @@ def main() -> int:
             ayrisik.append(f"{k}: istisna kimliği artık bulunmuyor — ISTISNALAR'dan sil")
     if eslesen < TABAN:
         ayrisik.append(f"VAKUM: yalnız {eslesen} satır eşleşti (taban {TABAN}) — ayrıştırıcı kör olabilir")
-    print(f"   · {paket_sayisi} ortak paket · {eslesen} EN↔Server eşleşen satır · {karsiliksiz} Server karşılığı yok · kök {kok.name}")
+    if canli_eslesen < CANLI_TABAN:
+        ayrisik.append(f"VAKUM: canlı tr.lproj'da yalnız {canli_eslesen} eşleşen anahtar (taban {CANLI_TABAN})")
+    print(f"   · {paket_sayisi} ortak paket · {eslesen} EN↔Server eşleşen satır · {canli_eslesen} canlı tr.lproj kopyası · "
+          f"{karsiliksiz} Server karşılığı yok · kök {kok.name}")
     for k in sorted(istisna_gorulen):
         print(f"   ⏸ istisna {k} — {ISTISNALAR[k]}")
     if ayrisik:

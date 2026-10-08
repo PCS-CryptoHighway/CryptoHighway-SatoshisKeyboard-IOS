@@ -24,7 +24,21 @@ sıralama · "Leaderboard" TR'de 0. Kod adı ve anahtar değişmez.
      "sıralama" ile anmaz (sıralama yalnız rank/ladder).
   T3 İSTİSNA CANLI — her istisna anahtarı iki tabloda var ve EN'i hâlâ
      "board" diyor; ölü satır kırmızıdır (sessiz muafiyet yok).
-  V  VAKUM — EN "board/leaderboard" satırı ≥ 40 · tablo ≥ 20.
+  T4 TAHTA YALNIZ OYUN ALANI (birlesim-6 tur 12) — EN'i "board" demeyen
+     TR satırı da leaderboard'u "tahta" diye anabilir (`footing.locked.II`
+     EN "weekly top %d" ↔ TR "haftalık tahtada"); T1 bunu göremez. Oyuncu
+     metninin HER TR kopyasında "tahta" yalnız `ISTISNA` / `ISTISNA_TAHTA`da
+     yazılı olarak durur: canlı `tr.lproj` (sk.* hariç) · `ContentPacks/`
+     `*.tr.strings[.pending]` · paket JSON'unun `TR` / `*_TR` alanları ·
+     Swift `…Tr: "…"` literali. Rol EN kardeşinden + ekrandan kanıtlanır;
+     `.md` tarihli tasarım kaydı ve JSON not alanları (kanit, niye, ne…)
+     oyuncu metni değildir, sayılmaz. Anahtar/kanal adı (`tahta-teslimi`,
+     `TAHTA`) değer değil kimliktir, sayılmaz (59 o).
+  T5 İSTİSNA CANLI (T4) — her `ISTISNA_TAHTA` kimliği hâlâ var ve hâlâ
+     "tahta" diyor; Server dilimi aynası gelince istisna kendiliğinden
+     kırmızı verir ve silinir.
+  V  VAKUM — EN "board/leaderboard" satırı ≥ 40 · tablo ≥ 20 · T4 taranan
+     TR metni ≥ 1500.
 
 ═══ KAPSAM — YAZILI ══════════════════════════════════════════════════════
   · `sk.*` anahtarları Server'ın aynasıdır (`sk_i18n_ayna_guard`); evleri
@@ -35,6 +49,7 @@ sıralama · "Leaderboard" TR'de 0. Kod adı ve anahtar değişmez.
 
 MUTASYON: `tr_tablo_adi_mutasyon.py`.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -55,6 +70,67 @@ ISTISNA = {
     ("Localizable", "daily.ch.subtitle"):
         "59 n kapsamı dışı — günün hedef+kese düzeni (sıralama değil); 'Tahta herkes için aynı'",
 }
+
+# T4 · kimlik → gerekçe. Kimlik: "tr.lproj/<tablo>#<anahtar>" ·
+# "ContentPacks/<dosya>#<anahtar>" · "ContentPacks/<json>#<id>:<alan>".
+ISTISNA_TAHTA = {
+    # Server dilimi sk-tr-pano (Blok 71) — Daily Challenge / Anteroom ops tahtası;
+    # iOS aynası Server bitince ayrı tur (orkestra tur 12: DOKUNMA).
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.empty.reason":
+        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.empty.cta":
+        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.line.FIRE_ONLY":
+        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
+    "ContentPacks/anteroom/Anteroom.tr.strings.pending#anteroom.op.line.PRECISION":
+        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
+    "ContentPacks/anteroom/anteroom-icerik.json#FIRE_ONLY:oda_satiri_TR":
+        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
+    "ContentPacks/anteroom/anteroom-icerik.json#PRECISION:oda_satiri_TR":
+        "Server dilimi Blok 71 — Daily Challenge ops; ayna Server'dan gelir",
+}
+TR_TAHTA = re.compile(r"[Tt]ahta|TAHTA")
+# Paket dosyalarında satır başı `/* kanal: X */ "k" = "v";` olabilir (ProofShelf).
+SATIR_T4 = re.compile(r'^\s*(?:/\*[^\n]*?\*/\s*)?"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
+SWIFT_TR = re.compile(r'\b\w+Tr:\s*"((?:[^"\\]|\\.)*)"')
+JSON_ID = ("anahtar", "kimlik", "id", "hal", "modifierId")
+
+
+def _nesneler(o):
+    if isinstance(o, dict):
+        yield o
+        for v in o.values():
+            yield from _nesneler(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _nesneler(v)
+
+
+def tr_metinleri():
+    """T4 · (kimlik, TR metni) — oyuncu metninin canlı ve paket kopyaları."""
+    for p in sorted((LOC / "tr.lproj").glob("*.strings")):
+        for m in SATIR_T4.finditer(p.read_text(encoding="utf-8")):
+            if not m.group(1).startswith("sk."):
+                yield f"tr.lproj/{p.stem}#{m.group(1)}", m.group(2), (p.stem, m.group(1))
+    paket = KOK / "ContentPacks"
+    for p in sorted(list(paket.rglob("*.tr.strings.pending")) + list(paket.rglob("*.tr.strings"))):
+        rel = p.relative_to(KOK).as_posix()
+        for m in SATIR_T4.finditer(p.read_text(encoding="utf-8")):
+            yield f"{rel}#{m.group(1)}", m.group(2), None
+    for p in sorted(paket.rglob("*.json")):
+        rel = p.relative_to(KOK).as_posix()
+        for o in _nesneler(json.loads(p.read_text(encoding="utf-8"))):
+            ad = next((o[a] for a in JSON_ID if isinstance(o.get(a), str)), "?")
+            for k, v in o.items():
+                if isinstance(v, str) and (k == "TR" or k.endswith("_TR")):
+                    yield f"{rel}#{ad}:{k}", v, None
+    for p in sorted((KOK / "CryptoHighway").rglob("*.swift")):
+        rel = p.relative_to(KOK).as_posix()
+        for no, satir in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if satir.lstrip().startswith("//"):
+                continue
+            for m in SWIFT_TR.finditer(satir):
+                yield f"{rel}:{no}", m.group(1), None
 
 
 def tablolar():
@@ -87,8 +163,23 @@ def main() -> int:
         d = t.get(tablo, {})
         if k not in d.get("en", {}) or k not in d.get("tr", {}) or not EN_BOARD.search(d["en"][k]):
             kirmizi.append(f"T3 · ölü istisna {tablo}:{k} ({neden})")
-    if aday < 40 or len(t) < 20:
-        print(f"🔴 VAKUM: EN board satırı {aday} (≥ 40) · tablo {len(t)} (≥ 20) — dedektör kör")
+    taranan, gorulen = 0, set()
+    for kimlik, w, canli in tr_metinleri():
+        taranan += 1
+        if not TR_TAHTA.search(w):
+            continue
+        if kimlik in ISTISNA_TAHTA:
+            gorulen.add(kimlik)
+            continue
+        if canli in ISTISNA:
+            continue
+        kirmizi.append(f"T4 · {kimlik} = \"{w[:70]}\"  ← tahta (leaderboard → tablo · pano · oyun alanı istisna)")
+    for kimlik, neden in ISTISNA_TAHTA.items():
+        if kimlik not in gorulen:
+            kirmizi.append(f"T5 · istisna kapandı ya da kimlik yok: {kimlik} ({neden}) — ISTISNA_TAHTA'dan sil")
+    if aday < 40 or len(t) < 20 or taranan < 1500:
+        print(f"🔴 VAKUM: EN board satırı {aday} (≥ 40) · tablo {len(t)} (≥ 20) · "
+              f"T4 TR metni {taranan} (≥ 1500) — dedektör kör")
         return 1
     if kirmizi:
         for s in kirmizi:
@@ -96,7 +187,8 @@ def main() -> int:
         print(f"🔴 TR TABLO ADI — {len(kirmizi)} ihlal: leaderboard TR'de tablo / liderlik tablosu (KARAR 59 n).")
         return 1
     print(f"✅ TR TABLO ADI TEK SÖZ — {aday} EN board satırı · tahta/kurul/Leaderboard 0 · "
-          f"{len(ISTISNA)} KARAR'lı istisna (oyun alanı)")
+          f"{len(ISTISNA)} KARAR'lı istisna (oyun alanı) · T4 {taranan} TR metni, tahta yalnız "
+          f"{len(ISTISNA_TAHTA)} yazılı istisnada")
     return 0
 
 
