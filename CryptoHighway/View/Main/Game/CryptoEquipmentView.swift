@@ -147,7 +147,7 @@ struct CryptoEquipmentView: View {
                     .foregroundStyle(Self.accent)
                     .rdlYazi(.bolum)
 
-                Text("Loadout")
+                Text(AppLocale.t("etiket.loadout"))
                     .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)

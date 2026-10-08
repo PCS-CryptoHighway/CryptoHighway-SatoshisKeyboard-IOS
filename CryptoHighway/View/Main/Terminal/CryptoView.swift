@@ -908,7 +908,7 @@ struct CryptoView: View {
             }
 
             CustomButton(
-                title: positionsVM.isClosingAllPositions ? "Realizing..." : "Yes, Realize All",
+                title: positionsVM.isClosingAllPositions ? AppLocale.t("etiket.realizing") : AppLocale.t("etiket.realizeAllConfirm"),
                 bgColor: pnlColor,
                 textColor: .white,
                 cornerRadius: 12

@@ -328,7 +328,7 @@ struct PairRowItem: View {
                     .foregroundStyle(Color.rdlMetin)
 
                 // Fiyat değişimi
-                Text("\(pair.priceChange24h)%")
+                Text(verbatim: SKSayi.yuzde(Double(pair.priceChange24h) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; çözülemeyen değer — (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(
                         pair.priceChange24h.contains("-")

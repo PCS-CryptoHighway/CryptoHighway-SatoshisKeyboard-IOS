@@ -80,8 +80,10 @@ dojo dōjō terminal item gold auction leaderboards honest part true mind locker
 royale sk ai sk·ai signal signals train ranked fun legend lessons workshop activity
 arcade classic pro paragon ancient primal standard copy boost scroll aps fire
 attack ultimate h2o p1x caravan jackpot hub highwaystores cryptomarket marketplace
-refine refinemaster
+refine refinemaster ulti
 """.split())
+# `ulti` (iOS 4. dalga, 2026-10-08): LFA oyun tuşundaki ULTIMATE'in kısa adı;
+# `ultimate` [K] özel ad, kısaltması da ad.
 
 # E3 — TERİMLER: TR oyuncunun da İngilizce okuduğu kripto/trade terimleri
 # (proje dil kuralı: "teknik terimler İngilizce") ve TR'de aynı yazılan
@@ -90,7 +92,10 @@ TERIM = set("""
 long short pnl upnl sim usdt usd paxg coin crypto blockchain trading stop loss take
 profit mark trail trailing ticker bonding curve pumping dumping anti sniper
 unrealized drop tier slot set combo ltpi mtpi platform solo premium ultra market
+tp sl
 """.split())
+# `tp sl` (iOS 4. dalga, 2026-10-08): KARAR 58 (c) — dar etiket ve grafik çizgisi
+# TP · SL · TRAIL iki dilde aynı; uzun ad KÂR AL · ZARAR DURDUR ayrı anahtarda.
 
 # E3 — KAZANILAN/SATILAN AD AİLELERİ (F3.1: kazanılan ad tek dildedir).
 AD_AILESI = (

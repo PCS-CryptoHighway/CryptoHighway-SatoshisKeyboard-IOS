@@ -121,7 +121,7 @@ struct AvatarUpdateView: View {
                             .padding(.bottom, normalizeHeight(8))
                     }
                     CustomButton(
-                        title: "Update",
+                        title: AppLocale.t("etiket.update"),
                         bgColor: .colorPrimary1,
                         textColor: .colorBackgroundDark
                     ) {

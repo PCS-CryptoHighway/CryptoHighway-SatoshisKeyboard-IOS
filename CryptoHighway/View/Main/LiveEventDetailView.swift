@@ -190,7 +190,7 @@ struct LiveEventDetailView: View {
 
     private func enrollButton(_ detail: EventDetailData, accent: Color) -> some View {
         GradientButton(
-            title: vm.isEnrolling ? "Entering…" : AppLocale.t("event.enter"),
+            title: vm.isEnrolling ? AppLocale.t("etiket.entering") : AppLocale.t("event.enter"),
             gradientColors: [accent, accent.opacity(0.6)]
         ) {
             guard !vm.isEnrolling else { return }
@@ -298,7 +298,7 @@ struct LiveEventDetailView: View {
 
     private func rewardTable(_ detail: EventDetailData, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text("REWARDS")
+            Text(AppLocale.t("etiket.rewards"))
                 .foregroundStyle(accent.opacity(0.8))
                 .rdlYazi(.bolum)
                 .padding(.horizontal, normalizeWidth(16))
@@ -554,7 +554,7 @@ struct LiveEventDetailView: View {
     private func leaderboardSection(accent: Color) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack {
-                Text("LEADERBOARD")
+                Text(AppLocale.t("etiket.leaderboard"))
                     .foregroundStyle(accent.opacity(0.8))
                     .rdlYazi(.bolum)
                 Spacer()

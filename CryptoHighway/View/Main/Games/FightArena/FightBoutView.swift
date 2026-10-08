@@ -228,13 +228,13 @@ struct FightBoutView: View {
         Group {
             switch judgment {
             case .perfect:
-                Text("PERFECT")
+                Text(AppLocale.t("etiket.perfect"))
                     .foregroundStyle(Color.rdlAltinMetin)
             case .hit:
-                Text("HIT")
+                Text(AppLocale.t("etiket.hit"))
                     .foregroundStyle(Color.brandCyan)
             case .whiff:
-                Text("WHIFF")
+                Text(AppLocale.t("etiket.whiff"))
                     .foregroundStyle(IdentitySet.tetsu.accent.opacity(0.8))
             }
         }

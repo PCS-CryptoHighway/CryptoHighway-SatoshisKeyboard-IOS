@@ -65,14 +65,17 @@ enum TimeWindow {
         let s = max(0, secs)
         let days = s / 86400
         let hours = (s % 86400) / 3600
-        if days > 0 { return "\(days)d \(hours)h" }
+        // KARAR 58 (d): EN `2d 4h` · TR `2 gün 4 sa`
+        if days > 0 { return SureBirimi.gun(days) + " " + SureBirimi.saat(hours) }
         let mins = (s % 3600) / 60
-        return "\(hours)h \(mins)m"
+        return SureBirimi.saat(hours) + " " + SureBirimi.dakika(mins)
     }
 
     static func hms(_ secs: Int) -> String {
         let s = max(0, secs)
-        return String(format: "%dh %02dm %02ds", s / 3600, (s % 3600) / 60, s % 60)
+        // KARAR 58 (d): EN `1h 05m 09s` · TR `1 sa 05 dk 09 sn`
+        return SureBirimi.saat(s / 3600) + " " + SureBirimi.dakika(String(format: "%02d", (s % 3600) / 60))
+            + " " + SureBirimi.saniye(String(format: "%02d", s % 60))
     }
 
     static func clock(_ secs: Int) -> String {

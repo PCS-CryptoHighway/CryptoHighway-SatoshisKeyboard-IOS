@@ -833,7 +833,7 @@ struct LFAOmegatsuResultHost: View {
                                 .opacity(streakColOpacity)
                             statColumn(
                                 label: "STREAK",
-                                value: "\(streak)d",
+                                value: SureBirimi.gun(streak),   // EN 3d · TR 3 gün
                                 accent: Color.brandAmber
                             )
                             .opacity(streakColOpacity)

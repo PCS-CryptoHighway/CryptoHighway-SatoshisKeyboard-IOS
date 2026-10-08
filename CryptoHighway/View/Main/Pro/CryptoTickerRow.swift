@@ -33,7 +33,7 @@ struct CryptoTickerRow: View {
                 Text(ticker.lastPrice)
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
-                Text("\(ticker.priceChangePercent)%")
+                Text(verbatim: SKSayi.yuzde(Double(ticker.priceChangePercent) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23 (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(isPositive ? Color.green : Color.red)
             }

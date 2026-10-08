@@ -57,7 +57,7 @@ struct PassiveHarvestSheet: View {
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                             Spacer()
-                            Text("\(result.formattedHours)h")
+                            Text(verbatim: SureBirimi.saat(result.formattedHours))
                                 .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(Color.rdlMetin)
                         }

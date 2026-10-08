@@ -200,7 +200,7 @@ struct OrderHubView: View {
                     .foregroundStyle(isMine ? acc : Color.rdlMetin)
                     .rdlYazi(.bolum)
                 if isMine {
-                    Text("YOU")
+                    Text(AppLocale.t("etiket.you"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .foregroundStyle(acc)
                         .tracking(1)
@@ -471,7 +471,7 @@ struct OrderHubView: View {
                                 .foregroundStyle(v.isMe ? accent : Color.rdlMetin)
                                 .lineLimit(1)
                             if v.isMe {
-                                Text("YOU")
+                                Text(AppLocale.t("etiket.you"))
                                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                                     .foregroundStyle(accent).tracking(1)
                             }
@@ -739,10 +739,11 @@ struct OrderHubView: View {
         let plain = ISO8601DateFormatter()
         guard let date = f.date(from: iso) ?? plain.date(from: iso) else { return "" }
         let secs = Int(-date.timeIntervalSinceNow)
-        if secs < 60 { return "now" }
-        if secs < 3600 { return "\(secs / 60)m" }
-        if secs < 86400 { return "\(secs / 3600)h" }
-        return "\(secs / 86400)d"
+        // KARAR 58 (d): EN 5m · 4h · 3d · TR 5 dk · 4 sa · 3 gün
+        if secs < 60 { return AppLocale.t("sk.zaman.simdi") }
+        if secs < 3600 { return SureBirimi.dakika(secs / 60) }
+        if secs < 86400 { return SureBirimi.saat(secs / 3600) }
+        return SureBirimi.gun(secs / 86400)
     }
 
     private var joinState: some View {

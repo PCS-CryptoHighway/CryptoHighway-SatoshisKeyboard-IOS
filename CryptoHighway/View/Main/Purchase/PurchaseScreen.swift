@@ -172,7 +172,7 @@ struct PurchaseScreen: View {
                             color: Color.brandCyan.glowShadow(),
                             radius: normalize(2 + 6 * entryReveal)
                         )
-                    Text("PREMIUM")
+                    Text(AppLocale.t("etiket.premium"))
                         .foregroundStyle(Color.brandCyan)
                         .rdlYazi(.bolum)
                     Spacer()
@@ -3175,7 +3175,7 @@ private struct DropRateRow: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
             Spacer()
-            Text(chance)
+            Text(KanonikYuzde.yerel(chance))   // kaynak EN kanonik (drop_merdiveni nöbeti), TR %98,9
                 .font(.inter(normalize(11), weight: .bold))
                 .foregroundStyle(color)
         }

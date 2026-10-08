@@ -222,7 +222,7 @@ struct TopNavigatorBar: View {
 
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
-                Text("STREAK")
+                Text(AppLocale.t("etiket.streak"))
                     .foregroundStyle(Color.rdlSoluk)
                     .rdlYazi(.satir)
                 HStack(spacing: normalizeWidth(4)) {
@@ -230,7 +230,7 @@ struct TopNavigatorBar: View {
                         StreakBadgeView(streak: streak, size: normalize(16), showHalo: false)
                             .scaleEffect(pop)
                     }
-                    Text(streak > 0 ? "\(streak)d" : ZeroLaw.dayOne)
+                    Text(streak > 0 ? SureBirimi.gun(streak) : ZeroLaw.dayOne)   // EN 3d · TR 3 gün
                         .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())

@@ -705,10 +705,10 @@ struct QuantumForgeView: View {
                     Spacer()
 
                     if vm.hasEqualLevelBonus {
-                        bonusChip("+50% Equal", color: Color.brandGold)
+                        bonusChip(AppLocale.t("forge.chip.equal", SKSayi.yuzde(50, dil: AppLocale.paraDili, hane: 0)), color: Color.brandGold)   // EN +50% Equal · TR +%50 Eş Seviye
                     }
                     if vm.boostScrollsUsed > 0 {
-                        bonusChip("+\(vm.boostScrollsUsed * 5)% Boost", color: Color.brandBlue)
+                        bonusChip(AppLocale.t("forge.chip.boost", SKSayi.yuzde(Double(vm.boostScrollsUsed * 5), dil: AppLocale.paraDili, hane: 0)), color: Color.brandBlue)   // EN +10% Boost · TR +%10 Boost
                     }
                 }
 

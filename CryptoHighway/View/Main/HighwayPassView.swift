@@ -270,7 +270,7 @@ struct HighwayPassView: View {
 
     private var claimAllButton: some View {
         GradientButton(
-            title: vm.claimingKey == "ALL" ? "Claiming…" : "Claim All",
+            title: vm.claimingKey == "ALL" ? AppLocale.t("etiket.claiming") : AppLocale.t("etiket.claimAll"),
             gradientColors: [Color.brandGold, Color.brandAmber],
             murekkep: .inkOnGold
         ) {

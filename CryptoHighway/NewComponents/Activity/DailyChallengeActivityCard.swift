@@ -210,7 +210,7 @@ struct DailyChallengeActivityCard: View {
 
     private var enterCTA: some View {
         HStack(spacing: normalizeWidth(6)) {
-            Text("ENTER")
+            Text(AppLocale.t("etiket.enter"))
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                 .foregroundStyle(dark)
                 .tracking(1.5)

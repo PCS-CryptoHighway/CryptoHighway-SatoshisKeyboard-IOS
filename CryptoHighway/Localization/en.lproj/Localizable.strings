@@ -5071,3 +5071,62 @@
 "lfa.passive.picker.empty" = "You own no other LFA item to choose.";
 "lfa.passive.badgeRule" = "Equip any 3 LFA items to unlock this badge. Choose one item you own as a passive; it works at that item's own level.";
 "subs.ultimate.scope" = "Virtual $ is never sold or boosted. Items change how LFA plays; your $ comes only from your own runs.";
+
+/* ── iOS 4. dalga · TR K6 etiket nöbeti Y1 (2026-10-08): bu etiketler
+   `Text("…")` / düğme `title:` düz dizesiyle tabloda aranıyordu ama anahtar
+   yoktu → TR ekranda İngilizce kalıyordu. Anlamlı anahtar + `AppLocale.t`
+   (cümle-anahtar mandalı C4 artmaz). İki dilde aynı kalanlar: TP/SL (KARAR
+   58 c), LONG/SHORT, STREAK, oyun ve sekme adları, kanonik ad LEADERBOARD ·
+   CODEX. TR kelimeler üründe zaten kullanılanlardan. */
+"etiket.status" = "Status";
+"etiket.resting" = "RESTING";
+"etiket.tpsl" = "TP/SL";
+"etiket.combo" = "combo";
+"etiket.update" = "Update";
+"etiket.fps" = "FPS";
+"etiket.new" = "▲ NEW";
+"etiket.enter" = "ENTER";
+"etiket.ready" = "READY";
+"etiket.tomorrow" = "TOMORROW";
+"etiket.done" = "DONE";
+"etiket.streak" = "STREAK";
+"etiket.offers" = "OFFERS";
+"etiket.short" = "SHORT";
+"etiket.long" = "LONG";
+"etiket.loadout" = "Loadout";
+"etiket.mr" = "MR";
+"etiket.aps" = "APS";
+"etiket.tap" = "TAP";
+"etiket.ulti" = "ULTI";
+"etiket.perfect" = "PERFECT";
+"etiket.hit" = "HIT";
+"etiket.whiff" = "WHIFF";
+"etiket.minerift" = "MINERIFT";
+"etiket.clash" = "CLASH";
+"etiket.claiming" = "Claiming…";
+"etiket.claimAll" = "Claim All";
+"etiket.entering" = "Entering…";
+"etiket.rewards" = "REWARDS";
+"etiket.leaderboard" = "LEADERBOARD";
+"etiket.you" = "YOU";
+"etiket.codex" = "CODEX";
+"etiket.catalog" = "CATALOG";
+"etiket.worn" = "WORN";
+"etiket.inscription" = "INSCRIPTION";
+"etiket.notifications" = "NOTIFICATIONS";
+"etiket.patron" = "PATRON";
+"etiket.trade" = "TRADE";
+"etiket.allTime" = "ALL-TIME";
+"etiket.realizing" = "Realizing...";
+"etiket.realizeAllConfirm" = "Yes, Realize All";
+"etiket.premium" = "PREMIUM";
+"etiket.activity" = "Activity";
+"etiket.next" = "Next";
+"forge.chip.equal" = "%@ Equal";
+"forge.chip.boost" = "%@ Boost";
+"stats.chip.day" = "DAY";
+"stats.chip.period" = "PERIOD";
+"stats.chip.career" = "CAREER";
+"dailyReturn.chip.day" = "DAY %d";
+"signal.apply.confirm" = "Confirm & Execute";
+"signal.apply.mustTotal" = "Total must be %@";

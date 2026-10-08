@@ -72,7 +72,7 @@ struct Onboarding: View {
 
                 // CTA — Next / Get Started
                 GradientButton(
-                    title: currentPage == totalPages - 1 ? "Get Started" : "Next",
+                    title: currentPage == totalPages - 1 ? "Get Started" : AppLocale.t("etiket.next"),
                     gradientColors: [.brandCyan, .brandBlue]
                 ) {
                     if currentPage < totalPages - 1 {

@@ -29,8 +29,9 @@ aynı · KARAR 62 (biçimleyici dil alır).
      `+ "%"`, sabit `"98.9%"` → 🔴. Doğrusu `SKSayi.bps/yuzde(…, dil:)`.
      İzinli: çekirdek biçimleyiciler, EN yedek sözlükleri (`*Metin.swift`),
      aynı satırda dil dalı (`== .tr ?`).
-  Y4 TEK HARF SAAT — `"\\(n)h"` → 🔴. Doğrusu tablo anahtarı ya da
-     `SKGecenSure` (TR "sa").
+  Y4 TEK HARF SÜRE — `"\\(n)h"`, `"\\(d)d"`, `"\\(m)m"`, `"\\(s)s"`,
+     `"%dh %02dm"` → 🔴. Doğrusu `SureBirimi` ya da `SKGecenSure` (TR
+     sa · gün · dk · sn). Sunum paneli KARAR 24 gereği EN (izinli).
   Y5 İNGİLİZCE BAŞLIĞA DALLANMA — yerelleşmiş metnin İngilizce sözcüğüne
      bakan dal (`title.contains("Daily")`, `prefix(6) == "DAILY "`) → 🔴:
      TR'de dal hep yanlış kola düşer.
@@ -58,7 +59,7 @@ Y1_TEXT = re.compile(r'\bText\(\s*(?:LocalizedStringKey\(\s*)?' + DIZE + r'\s*\)
 Y1_DUGME = re.compile(r'\b(?:GradientButton|CustomButton)\(')
 Y1_TITLE = re.compile(r'\btitle:\s*(.*)$')
 # Y2 — holo çipi
-Y2 = re.compile(r'\.holoFrame\([^)]*\blabel:\s*(?:[^"),]*\?\s*)?"')
+Y2 = re.compile(r'\.holoFrame\(.*?\blabel:\s*(?:[^"(),]*\?\s*)?"')
 # Y3 — sonek yüzde
 INTERP = r'\\\((?:[^()]|\([^()]*\))*\)'
 Y3_KALIPLAR = [
@@ -71,10 +72,23 @@ Y3_KALIPLAR = [
 Y3_IZINLI_DOSYA = {
     "SK/Cekirdek/SKSayi.swift",          # tek yüzde biçimleyicisi (dil alır)
     "SK/Cekirdek/SKSanalDolar.swift",    # EN dalı (dil alan sarmalayıcı)
+    "Extensions&Enums/KanonikYuzde.swift",  # yalnız TR dalı (`%` önde)
 }
+# EN KANONİK kaynak dizeler: `drop_merdiveni_aynasi_guard` bunları sunucuyla
+# hane hane karşılaştırır; gösterim `KanonikYuzde.yerel` ile dile çevrilir.
+Y3_KANONIK_FONK = {
+    ("View/Main/Streak/StreakHubView.swift", "formatTierRate"),
+    ("View/Main/Streak/StreakHubView.swift", "tamOran"),
+}
+Y3_KANONIK_SATIR = re.compile(r'\bDropRateRow\(.*\bchance:\s*"')
 Y3_IZINLI_SATIR = re.compile(r'==\s*\.tr\s*\?|dil\s*==\s*\.tr|\.en\s*:|//\s*EN\b')
-# Y4 — tek harf saat
-Y4 = re.compile(INTERP + r'h"')
+# Y4 — tek harf süre birimi (h · d · m · s): `"\(n)h"`, `"\(d)d \(h)h"`, `"%dh %02dm"`
+Y4 = re.compile(INTERP + r'[hdms](?=[ "·/)])|%\d*d[hdms](?=[ "·/)])')
+Y4_IZINLI_DOSYA = {
+    "SK/Cekirdek/SKGecenSure.swift",       # dil dalı (`tr ? "4 sa" : "4h"`)
+    "Extensions&Enums/SureBirimi.swift",   # dil dalı
+    "SK/Sunum/SKSunumDurumu.swift",        # sunum paneli bilerek EN (KARAR 24 presenter istisnası)
+}
 # Y5 — İngilizce başlığa dallanma
 Y5 = re.compile(r'\.contains\("(?:Daily|Weekly|Monthly)"\)|prefix\(\d+\)\s*==\s*"DAILY ')
 
@@ -87,7 +101,13 @@ def swift_dosyalari():
 
 
 def satirlar(yol):
-    """#Preview'dan sonrası ve yorum satırları ölçülmez (oyuncuya gitmez)."""
+    """#Preview'dan sonrası, yorum satırları ve `@available(*, deprecated)`
+    gövdeleri ölçülmez: oyuncuya gitmezler (dilsiz geçiş sarmalayıcılarının
+    çağıranı yok; çağıran doğarsa derleyici uyarır, `sk_sayi_bicim_guard`
+    çağrı yerini yakalar)."""
+    eskimis = False   # deprecated işaretinden sonra, gövde kapanana dek
+    derinlik = 0
+    acildi = False
     with open(yol, encoding="utf-8") as f:
         for no, ham in enumerate(f, 1):
             if ham.lstrip().startswith("#Preview"):
@@ -96,6 +116,15 @@ def satirlar(yol):
             if s.startswith("//") or s.startswith("*") or s.startswith("///"):
                 continue
             kod = re.split(r'(?<!:)//(?![^"]*"[^"]*$)', ham, maxsplit=1)[0]
+            if "@available(*, deprecated" in kod:
+                eskimis, derinlik, acildi = True, 0, False
+                continue
+            if eskimis:
+                derinlik += kod.count("{") - kod.count("}")
+                acildi = acildi or "{" in kod
+                if acildi and derinlik <= 0:
+                    eskimis = False
+                continue
             yield no, kod
 
 
@@ -117,7 +146,11 @@ def main():
         dosya_say += 1
         goreli = os.path.relpath(yol, KAYNAK)
         dugme_kalan = 0
+        fonk = ""
         for no, kod in satirlar(yol):
+            fm = re.search(r'\bfunc\s+(\w+)', kod)
+            if fm:
+                fonk = fm.group(1)
             yer = f"{goreli}:{no}"
             # Y1
             for m in Y1_TEXT.finditer(kod):
@@ -131,7 +164,11 @@ def main():
             if dugme_kalan:
                 t = Y1_TITLE.search(kod)
                 if t:
-                    for s in re.findall(DIZE, t.group(1)):
+                    for d in re.finditer(DIZE, t.group(1)):
+                        s = d.group(1)
+                        # `x == "ALL" ? … : …` karşılaştırması etiket değildir
+                        if re.search(r'[=!]=\s*$', t.group(1)[:d.start()]):
+                            continue
                         if etiket_mi(s):
                             aday += 1
                             if s not in anahtarlar:
@@ -144,13 +181,15 @@ def main():
                 ihlal.append(("Y2", yer, kod.strip()[:80]))
             # Y3
             if goreli not in Y3_IZINLI_DOSYA and not goreli.endswith("Metin.swift") \
+                    and (goreli, fonk) not in Y3_KANONIK_FONK \
+                    and not Y3_KANONIK_SATIR.search(kod) \
                     and not Y3_IZINLI_SATIR.search(kod):
                 for ad, k in Y3_KALIPLAR:
                     if k.search(kod):
                         ihlal.append(("Y3", yer, f"{ad}: {kod.strip()[:80]}"))
                         break
             # Y4
-            if Y4.search(kod):
+            if goreli not in Y4_IZINLI_DOSYA and Y4.search(kod):
                 ihlal.append(("Y4", yer, kod.strip()[:80]))
             # Y5
             if Y5.search(kod):

@@ -180,7 +180,7 @@ struct QuestStripView: View {
             .foregroundStyle(Color.brandGold)
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         } else if quest.claimed {
-            Text("DONE")
+            Text(AppLocale.t("etiket.done"))
                 .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 .rdlYazi(.satir)
         } else if quest.completed && vm.home?.baglamaGerekli == true {

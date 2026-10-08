@@ -671,7 +671,7 @@ private struct DeedsMonument: View {
             // "▲ NEW" mühürü (statik, animasyonsuz; kırılma ANI zaten tek-atış
             // carve glow + achievement-host seremonisinde yaşandı).
             if RecordsLedger.isFresh(deed.key) {
-                Text("▲ NEW")
+                Text(AppLocale.t("etiket.new"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .foregroundStyle(monumentColor.opacity(0.9))
                     .tracking(1)

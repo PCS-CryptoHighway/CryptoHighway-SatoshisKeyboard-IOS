@@ -293,7 +293,7 @@ struct SeferView: View {
                             .rdlYazi(.bolum)
                             .foregroundStyle(acik ? Color.brandCyan : Color.brandMuted)
                         Spacer(minLength: normalizeWidth(6))
-                        Text(verbatim: "\(p.saatSayisi)h")
+                        Text(verbatim: SureBirimi.saat(p.saatSayisi))   // EN 4h · TR 4 sa (KARAR 58 d)
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
                             .foregroundStyle(Color.rdlSoluk)
                     }

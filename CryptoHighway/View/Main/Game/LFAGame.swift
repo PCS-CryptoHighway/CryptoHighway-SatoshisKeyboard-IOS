@@ -564,7 +564,7 @@ struct LFAGame: View {
                     .font(.system(size: normalize(7), weight: .medium))
                     .foregroundStyle(Color.brandCyan)
 
-                Text("MR")
+                Text(AppLocale.t("etiket.mr"))
                     .font(.inter(normalize(7), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.7))
                     .appBuyukHarf()

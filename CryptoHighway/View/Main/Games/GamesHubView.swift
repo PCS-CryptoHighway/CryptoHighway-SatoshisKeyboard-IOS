@@ -105,7 +105,7 @@ struct GamesHubView: View {
                     Spacer()
                     BrandChip("LIVE", accent: Color.brandCyan)
                 }
-                Text("MINERIFT")
+                Text(AppLocale.t("etiket.minerift"))
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
@@ -115,7 +115,7 @@ struct GamesHubView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 4) {
                     Spacer()
-                    Text("ENTER")
+                    Text(AppLocale.t("etiket.enter"))
                         .rdlYazi(.bolum)
                         .foregroundStyle(Color.brandCyan)
                     Image(systemName: "chevron.right")
@@ -150,7 +150,7 @@ struct GamesHubView: View {
                     Spacer()
                     BrandChip("LIVE", accent: Color.brandCyan)
                 }
-                Text("CLASH")
+                Text(AppLocale.t("etiket.clash"))
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
@@ -160,7 +160,7 @@ struct GamesHubView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 4) {
                     Spacer()
-                    Text("ENTER")
+                    Text(AppLocale.t("etiket.enter"))
                         .rdlYazi(.bolum)
                         .foregroundStyle(Color.brandCyan)
                     Image(systemName: "chevron.right")
@@ -222,7 +222,7 @@ struct GamesHubView: View {
                     }
                     Spacer()
                     HStack(spacing: 4) {
-                        Text("ENTER")
+                        Text(AppLocale.t("etiket.enter"))
                             .rdlYazi(.bolum)
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(9), weight: .black))
