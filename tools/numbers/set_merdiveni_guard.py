@@ -369,11 +369,12 @@ def main() -> int:
         print("🔴 VAKUM: şeridin `body` / `sesliCumle` gövdesi ayrıştırılamadı.")
         print("   Kanalın hangi yolda geçtiği ölçülemeden Y1 hüküm veremez.")
         return 2
-    if KANAL_ANAHTARI not in body_govdesi:
+    # Tırnaklı ara: `identity.ladder.channel.pace` alt dizesi kanalı TAKLİT eder (tur 13 M2).
+    if f'"{KANAL_ANAHTARI}"' not in body_govdesi:
         ihlal.append(
             f"Y1 · şerit `{KANAL_ANAHTARI}` cümlesini ÇİZMİYOR (gövdede yok) — "
             "merdiveni gösterip nasıl tırmanılacağını söylememek bir tuzaktır.")
-    if KANAL_ANAHTARI not in sesli_govdesi:
+    if f'"{KANAL_ANAHTARI}"' not in sesli_govdesi:
         ihlal.append(
             f"Y1 · `{KANAL_ANAHTARI}` VoiceOver cümlesinde YOK — gören oyuncu "
             "kanalı öğrenir, görmeyen öğrenmez.")

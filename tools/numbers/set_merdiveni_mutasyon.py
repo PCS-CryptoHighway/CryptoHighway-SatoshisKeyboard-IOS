@@ -44,6 +44,8 @@ GORELI = {
     "slot": "CryptoHighway/Components/Identity/IdentityAppearanceSlot.swift",
     "en": "CryptoHighway/Localization/en.lproj/Localizable.strings",
     "tr": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+    "paket_en": "ContentPacks/set-merdiveni-strings.en.strings",
+    "paket_tr": "ContentPacks/set-merdiveni-strings.tr.strings",
 }
 SWIFT_PARSE = ("serit", "oda")
 
@@ -131,8 +133,8 @@ MUTASYONLAR = [
     ("M5", "Y4 · son eşik codes.count'ten TÜRETİLİR",
      lambda: degistir("serit", "case .ad: return toplam", "case .ad: return 5"), 1),
     ("M6", "Y5 · sahte aciliyet yok",
-     lambda: degistir("en", '"identity.ladder.channel" = "Pieces fall in LFA.',
-                      '"identity.ladder.channel" = "LAST CHANCE. Pieces fall in LFA.'), 1),
+     lambda: degistir("en", '"identity.ladder.channel" = "Pieces come from the board.',
+                      '"identity.ladder.channel" = "LAST CHANCE. Pieces come from the board.'), 1),
     ("M7", "Y8 · 5/5 gerçeğinin ikinci kaynağı doğmaz",
      lambda: degistir("serit", "    /// Bu basamak AÇILDI mı.",
                       "    static func isComplete(_ n: Int, toplam: Int) -> Bool { n >= toplam }\n\n"
@@ -167,6 +169,30 @@ MUTASYONLAR = [
     ("M13", "Y6 · güç vaadi (tam sözcük `stats`)",
      lambda: degistir("en", '"identity.ladder.effect.answers" = "Its colour is yours in this room',
                       '"identity.ladder.effect.answers" = "+5 stats. Its colour is yours in this room'), 1),
+    # ── TUR 13 (2026-10-08) · kanıtlı altın + canlı = Server ───────────────
+    ("M14", "Y2 · 5/5 altını KANITSIZ verilir",
+     lambda: degistir("serit", "case .ad: return kanitli ? Color.brandGold : hat.accent",
+                      "case .ad: return Color.brandGold"), 1),
+    ("M15", "Y2 · odadaki sayaç altını sahiplikten",
+     lambda: degistir("oda", ".foregroundStyle(kanitli ? Color.brandGold : Color.rdlSolukIkincil)",
+                      ".foregroundStyle(n == set.codes.count ? Color.brandGold : Color.rdlSolukIkincil)"), 1),
+    ("M16", "Y2 · kanıt kazanım izini okumaz",
+     lambda: degistir("serit", "$0.quantity > 0 && KazanimIzi.coz($0.acquisition).rozetBasar",
+                      "$0.quantity > 0"), 1),
+    ("M17", "Y2 · VoiceOver mühür damgasını okumaz",
+     lambda: degistir("serit", "if acik && basamak == .ad && kanitli { parcalar.append(UnvanMuhruDili.damga) }",
+                      ""), 1),
+    ("M18", "Y14 · canlı TR ölü kanal cümlesine döner",
+     lambda: degistir("tr", '"identity.ladder.channel" = "Parçalar tablodan gelir.',
+                      '"identity.ladder.channel" = "Parçalar LFA\'da düşer. Parçalar tablodan gelir.'), 1),
+    ("M19", "Y15 · paket EN Server'dan ayrışır",
+     lambda: degistir("paket_en", "all five were earned, none paid for.",
+                      "all five were earned."), 1),
+    ("M20", "Y15 · lore şeritten düşer",
+     lambda: degistir("serit", 'Text(AppLocale.t("identity.ladder.lore"))',
+                      'Text(AppLocale.t("identity.ladder.empty"))'), 1),
+    ("M21", "Y15 · canlı EN tempo satırı silinir",
+     lambda: degistir("en", '"identity.ladder.channel.pace" = ', '"identity.ladder.channel.pace.x" = '), 1),
     # ── KONTROLLER ─────────────────────────────────────────────────────────
     # K1: alakasız ama GERÇEK bir düzenleme → nöbet yeşil kalmalı.
     ("K1", "KONTROL · boşluk değişikliği nöbeti tetiklemez",
@@ -181,8 +207,12 @@ MUTASYONLAR = [
                       "import SwiftUI"), 0),
     # K3: "state" GÜÇ sözcüğü DEĞİLDİR — nöbetin ikinci gürültüsü kapandı mı?
     ("K3", "KONTROL · `state` alt-dizesi `stat` sayılmaz",
-     lambda: degistir("en", '"identity.ladder.effect.answers" = "Its colour is yours in this room',
-                      '"identity.ladder.effect.answers" = "In this state, its colour is yours in this room'), 0),
+     # Tur 13: Y15 Server anahtarlarındaki her düzenlemeyi kırmızı yapar (doğru);
+     # kontrol bu yüzden Server'da olmayan, EN+TR pariteli bir anahtarla koşar.
+     lambda: all([degistir("en", '"identity.ladder.header" = ',
+                           '"identity.ladder.zz.kontrol" = "In this state, the room keeps it.";\n"identity.ladder.header" = '),
+                  degistir("tr", '"identity.ladder.header" = ',
+                           '"identity.ladder.zz.kontrol" = "Bu hâlde oda onu tutar.";\n"identity.ladder.header" = ')]), 0),
     # K4: odada alakasız düzenleme → yeşil.
     ("K4", "KONTROL · oda aralık değişikliği nöbeti tetiklemez",
      lambda: degistir("oda", "VStack(alignment: .leading, spacing: normalizeHeight(8)) {",
