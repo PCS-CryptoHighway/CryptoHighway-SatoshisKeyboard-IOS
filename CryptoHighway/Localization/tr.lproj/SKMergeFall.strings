@@ -3,9 +3,9 @@
    Kod yalnız kimlik taşır; metin bu tablodadır, EN kanonik gövde `SKM4Metin.swift`
    yedeğiyle BİREBİR. Ekran dilimleri (I5-a…e) kendi anahtarlarını buraya ekler. */
 
-"mf.rarity.common" = "Yaygın";
+"mf.rarity.common" = "Sıradan";
 "mf.rarity.rare" = "Nadir";
-"mf.rarity.epic" = "Epik";
+"mf.rarity.epic" = "Destansı";
 "mf.rarity.relic" = "Kalıntı";
 
 /* I5-c · ekran (SK/MergeFall). Sayılar sunucudan; bu satırlar yalnız etiket. */

@@ -33,7 +33,7 @@
 "lsa.coin" = "COIN";
 "lsa.length" = "SÜRE";
 "lsa.minutes" = "%d dk";
-"lsa.stake" = "Bakiyenden bankrol";
+"lsa.stake" = "Bakiyenden yatırılan";
 "lsa.stake.value" = "%@, sonunda sonuçla geri döner";
 "lsa.keyboard" = "Klavye";
 "lsa.battery" = "Batarya";
@@ -73,12 +73,12 @@
 "lsa.result.gold" = "+%@ gold";
 "lsa.result.drops" = "%d düşüş";
 "lsa.result.drop" = "1 düşüş";
-"lsa.result.void" = "Seans geçersiz · 60 sn canlı fiyat yok · bankrol ve batarya iade edildi";
+"lsa.result.void" = "Seans geçersiz · 60 sn canlı fiyat yok · yatırılan tutar ve batarya iade edildi";
 "lsa.result.again" = "YENİ SEANS";
 "lsa.error.offline" = "Canlı fiyat yok · hiçbir şey başlamadı";
 "lsa.error.busy" = "Zaten açık bir seans var";
 "lsa.error.battery" = "Batarya için yeterli gold yok";
-"lsa.error.funds" = "Seans için %@ bankrol gerekir";
+"lsa.error.funds" = "Seans için %@ yatırmak gerekir";
 "lsa.error.ended" = "Seans bitti";
 "lsa.error.power" = "Bu güç bu seansta kullanıldı";
 "lsa.error.open" = "Bu seansta zaten açık bir pozisyon var";
@@ -135,9 +135,9 @@
 "lfk.items.empty" = "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk refleks zarın kesin eşyadır.";
 "lfk.items.empty.title" = "Henüz eşya yok";
 "lfk.loadout" = "DONANIM · GÜÇLER YALNIZ LFK'DA ÇALIŞIR";
-"lfk.rarity.common" = "Yaygın";
+"lfk.rarity.common" = "Sıradan";
 "lfk.rarity.rare" = "Nadir";
-"lfk.rarity.epic" = "Epik";
+"lfk.rarity.epic" = "Destansı";
 "lfk.rarity.relic" = "Kalıntı";
 "lfk.run.focus" = "Odak %1$@ · %2$@";
 "lfk.run.laser" = "Refleks · kombo %d";

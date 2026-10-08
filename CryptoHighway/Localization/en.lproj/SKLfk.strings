@@ -73,7 +73,7 @@
 "lsa.result.gold" = "+%@ gold";
 "lsa.result.drops" = "%d drops";
 "lsa.result.drop" = "1 drop";
-"lsa.result.void" = "Session void · no live price for 60 s · bankroll and battery returned";
+"lsa.result.void" = "Session void · no live price for 60 s · stake and battery returned";
 "lsa.result.again" = "NEW SESSION";
 "lsa.error.offline" = "Live price is offline · nothing started";
 "lsa.error.busy" = "A session is already running";

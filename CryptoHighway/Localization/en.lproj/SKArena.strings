@@ -60,7 +60,7 @@
 "arena.result.elo" = "ELO %@ → %@ (%@)";
 "arena.result.rewards" = "+%@ gold · +%@ arena points";
 "arena.result.void.title" = "VOID";
-"arena.result.void" = "No live price for 60 s · bankroll and battery refunded to both";
+"arena.result.void" = "No live price for 60 s · stake and battery refunded to both";
 "arena.rematch" = "REMATCH · %@ · %d MIN";
 "arena.rules.title" = "THE RULES";
 "arena.rules.1" = "Same market, same $1,000 balance for both.";
@@ -116,7 +116,7 @@
 "arena.royale.banner.out" = "%@ is out · %@";
 "arena.royale.cancelled.title" = "ROYALE CANCELLED";
 "arena.royale.cancelled.line" = "Fewer than 2 real seats at the start · %@ royale, %@ UTC";
-"arena.royale.refund" = "Refunded: %@ bankroll and the battery gold";
+"arena.royale.refund" = "Refunded: %@ stake and the battery gold";
 "arena.prizes.title" = "PRIZES";
 "arena.prizes.1.place" = "1st";
 "arena.prizes.1.reward" = "50 gold · 600 pts · epic cosmetic";
