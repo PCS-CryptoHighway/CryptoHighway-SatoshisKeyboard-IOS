@@ -170,7 +170,7 @@ struct SKPozisyonKarti: View {
                 // §9 D5: amber, tek satır, akışı bölmez; likidasyonun kendisi kırmızı ve karnedir.
                 // Likidasyon fiyatı TEK KAYNAK sunucu (`PositionDTO.liqPrice`, TF 2009 K2).
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.likYakin",
-                                                 SKSanalDolar.fiyat(abs(m.fiyat - pozisyon.liqPrice))),
+                                                 SKSanalDolar.fiyat(abs(m.fiyat - pozisyon.liqPrice), dil: AppLocale.paraDili)),
                               renk: .rdlAmber)
                     .monospacedDigit()
                     .onAppear { uyarildi = true }
@@ -194,7 +194,7 @@ struct SKPozisyonKarti: View {
             VStack(alignment: .leading, spacing: normalize(4)) {
                 Text(verbatim: (long ? "↑ " : "↓ ")
                      + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
-                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage)) · " + modAdi)
+                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage, dil: AppLocale.paraDili)) · " + modAdi)
                     .rdlYazi(.satirMetni).bold()
                     .monospacedDigit()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
@@ -210,7 +210,7 @@ struct SKPozisyonKarti: View {
                               renk: m.map { skParaYonRengi($0.pnlNet) } ?? .rdlSoluk)
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                Text(verbatim: m.map { SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi($0.pnlPct, tutar: $0.pnlNet)) } ?? "")
+                Text(verbatim: m.map { SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi($0.pnlPct, tutar: $0.pnlNet), dil: AppLocale.paraDili) } ?? "")
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(m.map { skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi($0.pnlPct, tutar: $0.pnlNet)) } ?? Color.rdlSoluk)
@@ -222,7 +222,7 @@ struct SKPozisyonKarti: View {
     // ── dl: entry · mark · size · liq · costs paid · borrow · trailing ────
 
     private func satirlar(_ m: SKPozisyonIsareti?) -> some View {
-        let p = { (v: Double?) -> String in v.map(SKSanalDolar.fiyat) ?? "—" }
+        let p = { (v: Double?) -> String in v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—" }
         return VStack(spacing: normalize(4)) {
             HStack(spacing: normalize(16)) {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "entry"), deger: p(pozisyon.entryPrice))
@@ -372,7 +372,7 @@ private struct SKClassicPozisyonSatiri: View {
         VStack(alignment: .leading, spacing: normalize(4)) {
             HStack(spacing: normalize(6)) {
                 Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
-                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage))")
+                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage, dil: AppLocale.paraDili))")
                     .rdlYazi(.satirMetni).bold()
                     .monospacedDigit()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
@@ -387,8 +387,8 @@ private struct SKClassicPozisyonSatiri: View {
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
             }
             HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice, dil: AppLocale.paraDili))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice, dil: AppLocale.paraDili),
                                  degerRengi: .rdlZarar)
             }
             SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.classic", value: "Classic position · managed in the Classic view"))
@@ -438,7 +438,7 @@ struct SKKapanisKarnesi: View {
             HStack(alignment: .top, spacing: normalize(8)) {
                 VStack(alignment: .leading, spacing: normalize(4)) {
                     Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
-                         + " \(kayit.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage))")
+                         + " \(kayit.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage, dil: AppLocale.paraDili))")
                         .rdlYazi(.satirMetni).bold()
                         .monospacedDigit()
                         .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
@@ -453,7 +453,7 @@ struct SKKapanisKarnesi: View {
                     SKYuzeyDegeri(metin: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili),
                                   renk: skParaYonRengi(kayit.pnlNetUsd))
                         .monospacedDigit()
-                    Text(verbatim: SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
+                    Text(verbatim: SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd), dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
@@ -472,8 +472,8 @@ struct SKKapanisKarnesi: View {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.net", value: "Net"), deger: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili),
                                  degerRengi: skParaYonRengi(kayit.pnlNetUsd))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move"),
-                                 deger: SKSanalDolar.yuzde(kayit.breakEvenMovePct))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.hareket", value: "Price move"), deger: SKSanalDolar.yuzde(kayit.movePct))
+                                 deger: SKSanalDolar.yuzde(kayit.breakEvenMovePct, dil: AppLocale.paraDili))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.hareket", value: "Price move"), deger: SKSanalDolar.yuzde(kayit.movePct, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.odeme", value: "Paid out"), deger: SKSanalDolar.metin(kayit.payoutUsd, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.referans", value: "Reference"),
                                  deger: SKIslemDogrulama.kisaKod(kayit) ?? AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"),

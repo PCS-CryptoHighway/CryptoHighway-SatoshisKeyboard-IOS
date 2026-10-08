@@ -22,7 +22,8 @@ NOBET = Path(__file__).with_name("sk_likidasyon_kaynak_guard.py")
 
 MUTASYONLAR = [
     ("M1 form iki haneli piyasa biçimine döner", "L1", FORM,
-     "v.map(SKSanalDolar.fiyat)", "v.map(SKSanalDolar.piyasa)"),
+     # K6 · I-K6-2: form kapanışı dilli.
+     "v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) }", "v.map { SKSanalDolar.piyasa($0) }"),
     ("M2 piyasa biçimleyicisi geri doğar", "L1", DOLAR,
      "    public static func fiyatBasamagi(",
      "    public static func piyasa(_ fiyat: Double) -> String { fiyat(fiyat) }\n    public static func fiyatBasamagi("),
@@ -35,7 +36,7 @@ MUTASYONLAR = [
     ("M6 form likidasyonu para biçimiyle", "L3", FORM,
      "deger: f(k?.liqPrice),", "deger: d(k?.liqPrice),"),
     ("M7 kart kapanışı başka biçimleyici", "L3", KART,
-     'let p = { (v: Double?) -> String in v.map(SKSanalDolar.fiyat) ?? "—" }',
+     'let p = { (v: Double?) -> String in v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—" }',
      'let p = { (v: Double?) -> String in v.map { SKSanalDolar.metin($0, dil: AppLocale.paraDili) } ?? "—" }'),
 ]
 

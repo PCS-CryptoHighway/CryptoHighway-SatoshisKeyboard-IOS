@@ -68,7 +68,7 @@ struct SKTahtaPaneli: View {
                             .foregroundStyle(Color.rdlMetin)
                             .skTekSatir()
                         Spacer(minLength: 0)
-                        Text(verbatim: SKSanalDolar.yuzde(ben.pnlPct))
+                        Text(verbatim: SKSanalDolar.yuzde(ben.pnlPct, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit()
                             .foregroundStyle(skYuzdeYonRengi(ben.pnlPct))
                     }
@@ -153,7 +153,7 @@ private struct SKTahtaSatiri: View {
                     .rdlYazi(.rozet)
                     .foregroundStyle(satir.marketId == nil ? Color.rdlSoluk : Color.rdlVeri)
                     .skTekSatir()
-                Text(verbatim: SKSanalDolar.yuzde(satir.pnlPct))
+                Text(verbatim: SKSanalDolar.yuzde(satir.pnlPct, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni).monospacedDigit()
                     .foregroundStyle(skYuzdeYonRengi(satir.pnlPct))
                     .frame(width: normalize(64), alignment: .trailing)

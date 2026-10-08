@@ -82,7 +82,7 @@ struct SKIslemSatirKarti: View {
                     .rdlYazi(.satirMetni).bold()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
                     .skTekSatir()
-                Text(verbatim: "\(kayit.marketId) \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage))")
+                Text(verbatim: "\(kayit.marketId) \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage, dil: AppLocale.paraDili))")
                     .rdlYazi(.satirMetni).bold()
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)
@@ -95,14 +95,14 @@ struct SKIslemSatirKarti: View {
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
                     .skTekSatir()
                 Spacer(minLength: normalize(8))
-                Text(verbatim: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
+                Text(verbatim: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd), dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(skParaYonRengi(kayit.pnlNetUsd))
                     .skTekSatir()
             }
             // (2) entry → exit · costs · neden
-            Text(verbatim: "\(SKSanalDolar.fiyat(kayit.entryPrice)) → \(SKSanalDolar.fiyat(kayit.exitPrice)) · "
+            Text(verbatim: "\(SKSanalDolar.fiyat(kayit.entryPrice, dil: AppLocale.paraDili)) → \(SKSanalDolar.fiyat(kayit.exitPrice, dil: AppLocale.paraDili)) · "
                  + AppLocale.t("sk.terminal.kayit.maliyet", SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili))
                  + " · " + SKIslemSebebi.metin(kayit.reason))
                 .rdlYazi(.satirMetni)

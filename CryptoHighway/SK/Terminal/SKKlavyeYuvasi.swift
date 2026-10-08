@@ -78,7 +78,7 @@ struct SKKlavyeYuvasi: View {
                 .skTekSatir()
             HStack(spacing: normalize(12)) {
                 HStack(spacing: normalize(4)) {
-                    Text(verbatim: kaldirac.map(SKKlavyeMerdiveni.kaldiracYazisi) ?? "—")
+                    Text(verbatim: kaldirac.map { SKKlavyeMerdiveni.kaldiracYazisi($0, dil: AppLocale.paraDili) } ?? "—")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlVurgu)
