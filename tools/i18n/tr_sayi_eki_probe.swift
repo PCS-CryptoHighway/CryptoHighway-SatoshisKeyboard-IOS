@@ -84,6 +84,33 @@ struct TrSayiEkiProbe {
         bak("%%1'lik hareket marjın %%%@'si.", ["10"], "%1'lik hareket marjın %10'u.")
         bak("%%1'lik hareket marjın %%%@'si.", ["2,5"], "%1'lik hareket marjın %2,5'i.")
         bak("%%1'lik hareket marjın %%%@'si.", ["1.000"], "%1'lik hareket marjın %1.000'i.")
+        // Ondalık (Blok 117; web 112 + RN 109 buldu): virgülden sonrası KENDİ sayısı
+        // olarak okunur — "1,00" bir virgül sıfır sıfır (sıfır), "2,50" iki virgül elli;
+        // nokta TR'de binlik ayırıcıdır. Eskiden virgül atılıp "1,00" → 100 (yüz) okunuyordu.
+        bak("%@'den sonra", ["1,00"], "1,00'dan sonra")
+        bak("%@'den sonra", ["2,00"], "2,00'dan sonra")
+        bak("%@'den sonra", ["0,00"], "0,00'dan sonra")
+        bak("%@'den sonra", ["2,50"], "2,50'den sonra")
+        bak("%@'den sonra", ["1,05"], "1,05'ten sonra")
+        bak("%@'den sonra", ["3,10"], "3,10'dan sonra")
+        bak("%@'den sonra", ["12,5"], "12,5'ten sonra")
+        bak("%@'den sonra", ["1.000,00"], "1.000,00'dan sonra")
+        bak("%@'den sonra", ["1.000,40"], "1.000,40'tan sonra")
+        bak("%%%@'si", ["2,00"], "%2,00'ı")
+        bak("%%%@'si", ["0,25"], "%0,25'i")
+        // -ki ünlü uyumuna girmez (Blok 117; web 112 + RN 109 buldu): bulunma + ki,
+        // ilgi + ki; arkasındaki ek "ki"nin i'sine uyar ("6'dakiler")
+        bak("%d'deki", [0], "0'daki")
+        bak("%d'deki", [6], "6'daki")
+        bak("%d'deki", [10], "10'daki")
+        bak("%d'deki", [3], "3'teki")
+        bak("%d'deki", [1000], "1000'deki")
+        bak("%d'DEKİ", [6], "6'DAKİ")
+        bak("%d'dekiler", [6], "6'dakiler")
+        bak("%d'inki", [5], "5'inki")
+        bak("%d'inki", [2], "2'ninki")
+        bak("%d'inki", [6], "6'nınki")
+        bak("%d'inki", [3], "3'ünki")
         // İşaret ve sözcük
         bak("GÜN %d'İ AL", [-3], "GÜN -3'Ü AL")
         bak("%@'den beri", ["Ekim"], "Ekim'den beri")
