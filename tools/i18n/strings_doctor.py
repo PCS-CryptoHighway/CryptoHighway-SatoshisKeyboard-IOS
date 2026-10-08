@@ -1205,6 +1205,164 @@ def main():
                 if hit:
                     break
 
+    # ── C10 GENİŞLEMESİ — CÜMLE-ANAHTAR YOLU (sk-dil-3, 2026-10-01) ───────
+    #
+    # 🔴 KÖR NOKTA NEYDİ: yukarıdaki dışlama 1 ("`tr.lproj`de anahtar olarak
+    # duran literal → ÇEVRİLİ; C4'ün işi") C4'ün SAYISINI doğru bırakıyordu
+    # ama YOLUNU göstermiyordu. sk-dil-2 C8'i 90 → 0 indirdiğinde 23
+    # cümle-anahtar SİLİNEMEDİ: aynı literal `Button("OK")`, `title: "Delete
+    # Account"`, `.alert("Barbell Strategy")`, `Text(x ?? "Select Pair")`
+    # yollarıyla hâlâ ekrana gidiyordu ve hiçbir sınıf bunu SAYMIYORDU. Ölçüm
+    # (bu dal): aynı sınıf 23 değil **118 yer / 94 cümle-anahtar** — ve
+    # bunların bir kısmı çevrili bile değildi: `Text(String)` çizen bileşen
+    # (`ActivitySectionLabel` · `TabItem` · `HoloFrame` · `costColumn` …)
+    # cümle-anahtarı tabloya HİÇ sormaz, TR'de İngilizce basar.
+    #
+    # KURAL: görünür bir KONUMDA (görünür parametre · `Button/TextField/…`
+    # kurucusu · `.alert/.navigationTitle/.accessibilityLabel` niteleyicisi ·
+    # sayfa başlığı · `Text(… ? "a" : "b")` / `Text(x ?? "a")` dalı) duran
+    # literal bir CÜMLE-ANAHTARSA (TR tablosunda nokta-anahtar olmayan
+    # anahtar) bulgudur — kelime/uzunluk eşiği YOK: anahtarın tabloda durması
+    # literalin ekran metni olduğunun kanıtıdır. Çare `AppLocale.t("nokta.anahtar")`.
+    #
+    # GEREKÇELİ İKİ KİMLİK (ölçüldü; ekran metni DEĞİL, eşleşme anahtarı):
+    #   · `CollapsibleMenuSection(title:)` — başlık bölüm KİMLİĞİDİR
+    #     (`initialSection == "Daily"`), ekrana `buyukHarf(.kod)` ile türeyen
+    #     ayrı anahtar ("DAILY") gider.
+    #   · `pageTitle = "…"` değeri `ChainNesting.surface` tablosunda (büyük
+    #     harfle) duruyorsa zincir eşleşme anahtarıdır; ekrana ASCII zincir
+    #     notasyonu gider. Tablo HeaderView.swift'ten OKUNUR (elle yazılmaz):
+    #     okunamazsa VAKUM.
+    # Kendi TR sözlüğünü taşıyan dosya (CoachmarkEngine) C10 ile aynı ölçütle muaf.
+    c4_kumesi = {k for k in tr_keys if not DOT_KEY.match(k)}
+    C10K_LIT = r'"((?:[^"\\]|\\.)+)"'
+    # Her tür bir KONUM öneki + literal. Önek ayrı tutulur: vakum, argümanı
+    # literal OLMAYAN konumları da sayar (düzeltilen yer `AppLocale.t(…)`
+    # taşır; literal nüfusu düştükçe "tarayıcı kör" sanılmasın).
+    C10K_ONEKLER = (
+        ("parametre", rf'\b{DISPLAY_ARG}\s*:\s*'),
+        ("demet", r'\(\s*"[^"\\]{1,3}"\s*,\s*'),
+        ("kurucu", r'(?<![\w.])(?:Button|Label|Toggle|TextField|SecureField'
+                   r'|Link|Menu|Section|Picker|Stepper)\(\s*'),
+        ("niteleyici", r'\.(?:navigationTitle|alert|confirmationDialog|help'
+                       r'|accessibilityLabel|accessibilityHint|accessibilityValue)\(\s*'),
+        ("sayfa-basligi", r'(?:\bpageTitle\s*=\s*|\.pageTitle\(\s*)'),
+    )
+    C10K_KALIPLAR = tuple((t, re.compile(o), re.compile(o + C10K_LIT)) for t, o in C10K_ONEKLER)
+    C10K_SKIP = re.compile(r'logger\.|print\(|Analytics|track\(')
+    C10K_KIMLIK_CAGRI = "CollapsibleMenuSection("
+    # Bir SORGUNUN argümanı olan literal konum değildir: anahtar
+    # (`AppLocale.t("k")`) ya da yedek değer (`SKPiyasaMetin.t("k", "BUY")`,
+    # `value: "…"`). Ölçüldü: ilk yazımda yalnız hemen önceki öneke bakılıyordu
+    # ve `SKLaunchDetayi`deki yedek "BUY"/"SELL" yanlış alarm verdi — kapanmamış
+    # HER parantezin sahibine bakılır.
+    C10K_SORGU = re.compile(r'(?:AppLocale\.t|LocalizedStringKey|\w+Metin\.t|NSLocalizedString)\s*$')
+
+    def c10k_sorguda(onek):
+        acik, tirnak, j = [], False, 0
+        while j < len(onek):
+            ch = onek[j]
+            if tirnak:
+                if ch == "\\":
+                    j += 2
+                    continue
+                if ch == '"':
+                    tirnak = False
+            elif ch == '"':
+                tirnak = True
+            elif ch == "(":
+                acik.append(j)
+            elif ch == ")" and acik:
+                acik.pop()
+            j += 1
+        if re.search(r'value:\s*$', onek):
+            return True
+        return any(C10K_SORGU.search(onek[:k]) for k in acik)
+    zincir_anahtarlari = set()
+    _hv = os.path.join(SRC, "NewComponents", "Activity", "HeaderView.swift")
+    if os.path.exists(_hv):
+        _hsrc = open(_hv, encoding="utf-8").read()
+        _i = _hsrc.find("static func surface(for")
+        _g = _hsrc[_i:_hsrc.find("default:", _i)] if _i >= 0 else ""
+        for _c in re.finditer(r'\bcase\s+((?:"[^"]+"\s*,?\s*)+):', _g):
+            zincir_anahtarlari |= set(re.findall(r'"([^"]+)"', _c.group(1)))
+    c10k_nufus = defaultdict(int)
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            src = f.read()
+        if ("isTR" in src or "isTurkish" in src) and len(TR_CHARS.findall(src)) > 40:
+            continue
+        ham = src.split("\n")
+        maskeli = yorum_maskele(src)
+        satirlar = maskeli.split("\n")
+        gizli = gorunmez_satirlar(ham) | bloklu_K(ham)
+        adaylar = []   # (satır, tür, literal)
+        for i, line in enumerate(satirlar, 1):
+            if i in gizli or kasitli_K(ham, i - 1) or C10K_SKIP.search(line):
+                continue
+            for tur, onek, rx in C10K_KALIPLAR:
+                c10k_nufus[tur] += len(onek.findall(line))
+                for m in rx.finditer(line):
+                    if tur == "parametre" and any(
+                            C10K_KIMLIK_CAGRI in satirlar[j] for j in range(max(0, i - 3), i)):
+                        continue
+                    if tur == "sayfa-basligi" and m.group(1).upper() in zincir_anahtarlari:
+                        continue
+                    adaylar.append((i, tur, m.group(1)))
+        # `Text(` dalları dosya geneli + parantez dengeli (çok satırlı dal kaçmasın)
+        satir_basi = [0]
+        for line in satirlar:
+            satir_basi.append(satir_basi[-1] + len(line) + 1)
+        for m in TEXT_CAGRI.finditer(maskeli):
+            arg = dengeli_arg(maskeli, m.end())
+            if not arg or "?" not in arg:
+                continue
+            c10k_nufus["text-dal"] += 1
+            for lm in re.finditer(C10K_LIT, arg):
+                if c10k_sorguda(arg[:lm.start()]):
+                    continue
+                i = bisect.bisect_right(satir_basi, m.end() + lm.start())
+                if i in gizli or kasitli_K(ham, i - 1) or C10K_SKIP.search(satirlar[i - 1]):
+                    continue
+                adaylar.append((i, "text-dal", lm.group(1)))
+        gorulen_c10k = set()
+        for i, tur, lit in adaylar:
+            if lit in c4_kumesi and (i, lit) not in gorulen_c10k:
+                gorulen_c10k.add((i, lit))
+                findings["C10"].append(f'{rel}:{i} [cümle-anahtar · {tur}] "{lit[:48]}"')
+    # 🔴 VAKUM — iki ayrı iddia, ikisi de YAPISAL (günün borcuna bağlı değil):
+    #   1. KONUM nüfusu (argüman biçiminden bağımsız) eşiğin altına düşerse
+    #      önekler çürümüştür. Eşik = 2026-10-01 ölçümünün ~yarısı: C10K_NUFUS_OLCUM.
+    #   2. SENTETİK ÇAPA — her tür, bilinen bir cümle-anahtar literalini
+    #      YAKALAMALI. Literal yakalayıcı çürürse (önek sağlam, grup kırık)
+    #      1. iddia yeşil kalırdı; çapa onu ayrıca sınar.
+    C10K_NUFUS_OLCUM = "parametre 2918 · demet 23 · kurucu 142 · niteleyici 199 · sayfa-basligi 57 · text-dal 266 · zincir 12"
+    C10K_ESIK = {"parametre": 1400, "demet": 10, "kurucu": 70, "niteleyici": 100,
+                 "sayfa-basligi": 25, "text-dal": 130}
+    c10k_vakum = [f"{t} konum nüfusu {c10k_nufus[t]} < {e} (ölçüm: {C10K_NUFUS_OLCUM})"
+                  for t, e in C10K_ESIK.items() if c10k_nufus[t] < e]
+    C10K_CAPA = {"parametre": 'title: "Delete Account",', "demet": '("·", "Delete Account")',
+                 "kurucu": 'Button("Delete Account") {', "niteleyici": '.alert("Delete Account", isPresented: $x)',
+                 "sayfa-basligi": 'router.pageTitle = "Delete Account"'}
+    for t, _o, rx in C10K_KALIPLAR:
+        m = rx.search(C10K_CAPA[t])
+        if not m or m.group(1) != "Delete Account":
+            c10k_vakum.append(f"sentetik çapa ({t}) yakalanmadı: {C10K_CAPA[t]!r}")
+    _capa_td = 'Text(x ?? "Delete Account")'
+    _a = dengeli_arg(_capa_td, len("Text("))
+    if not _a or not [m for m in re.finditer(C10K_LIT, _a) if not c10k_sorguda(_a[:m.start()])]:
+        c10k_vakum.append(f"sentetik çapa (text-dal) yakalanmadı: {_capa_td!r}")
+    if len(zincir_anahtarlari) < 8:
+        c10k_vakum.append(f"ChainNesting.surface tablosundan {len(zincir_anahtarlari)} "
+                          "anahtar okundu (< 8) — sayfa başlığı kimlik ayrımı KÖR")
+    if c10k_vakum:
+        print("🔴 C10 VAKUM (cümle-anahtar yolu) — tarama ÇALIŞMADI:")
+        for v in c10k_vakum:
+            print(f"      {v}")
+        print("      Boş sonuç 'cümle-anahtar ekrana gitmiyor' demek DEĞİLDİR.")
+        return 2
+
     C10_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c10_baseline.txt")
     c10_now = len(findings["C10"])
     c10_base = None

@@ -76,7 +76,7 @@ struct FullPathCostView: View {
         ),
         PathSegment(
             id: "primal",
-            title: "PRIMAL ANCIENT",
+            title: AppLocale.t("forge.primalAncient"),
             span: "The summit",
             firstTarget: TierConstants.ancientMax,
             lastTarget: TierConstants.ancientMax,
@@ -157,9 +157,9 @@ struct FullPathCostView: View {
             }
 
             HStack(spacing: 0) {
-                costColumn(label: "GOLD", value: exactNumber(segment.goldTotal))
+                costColumn(label: AppLocale.t("currency.gold.name"), value: exactNumber(segment.goldTotal))
                 costDivider
-                costColumn(label: "P1X", value: compactNumber(segment.p1xTotal))
+                costColumn(label: P1XSymbol.isaret, value: P1XSymbol.kisaBedel(segment.p1xTotal, dil: AppLocale.paraDili))
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -200,9 +200,9 @@ struct FullPathCostView: View {
                 .rdlYazi(.bolum)
 
             HStack(spacing: 0) {
-                costColumn(label: "GOLD", value: exactNumber(totalGold), emphasized: true)
+                costColumn(label: AppLocale.t("currency.gold.name"), value: exactNumber(totalGold), emphasized: true)
                 costDivider
-                costColumn(label: "P1X", value: compactNumber(totalP1x), emphasized: true)
+                costColumn(label: P1XSymbol.isaret, value: P1XSymbol.kisaBedel(totalP1x, dil: AppLocale.paraDili), emphasized: true)
             }
         }
         .padding(.vertical, normalizeHeight(16))
@@ -273,19 +273,8 @@ struct FullPathCostView: View {
         return nf.string(from: NSNumber(value: v)) ?? "\(v)"
     }
 
-    /// P1X — kompakt K/M/B/T/Q (1e9 çarpanlı toplamlar tam yazımda taşar).
-    private func compactNumber(_ v: Double) -> String {
-        let units: [(Double, String)] = [
-            (1e15, "Q"), (1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "K"),
-        ]
-        for (magnitude, suffix) in units where v >= magnitude {
-            let scaled = v / magnitude
-            return scaled >= 100
-                ? String(format: "%.0f%@", scaled, suffix)
-                : String(format: "%.1f%@", scaled, suffix)
-        }
-        return String(format: "%.0f", v)
-    }
+    // dalga-8: yerel `compactNumber` (yarım-YUKARI `%.1f`, P1X) kalktı → P1X
+    // toplamı sanal $ kısa BEDEL biçimiyle (`P1XSymbol.kisaBedel`, yön yukarı).
 }
 
 #Preview {

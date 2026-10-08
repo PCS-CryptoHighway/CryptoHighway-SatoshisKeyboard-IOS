@@ -64,6 +64,8 @@ struct SKManipDefterKarti: View {
                     SKPiyasaGirdisi(yerTutucu: SKPiyasaMetin.t("sk.m3.piyasa.emir.fiyat", "PRICE $"), metin: $model.emirFiyat, ondalik: true)
                     SKPiyasaGirdisi(yerTutucu: SKPiyasaMetin.t("sk.m3.piyasa.emir.adet", "SIZE · TOKENS"), metin: $model.emirAdet, ondalik: true)
                 }
+                // HATA YERİNDE: limit emrin reddi kendi tuşunun üstünde.
+                SKPiyasaHataSatiri(metin: model.hataMetni(.limit))
                 SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.emir.ver", "PLACE LIMIT ORDER"),
                                    acik: emirGecerli,
                                    sebep: SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "ENTER A PRICE AND A SIZE FIRST"),
@@ -73,6 +75,8 @@ struct SKManipDefterKarti: View {
                 if let acik = model.benim?.openOrders, !acik.isEmpty {
                     SKYuzeyEtiketi(metin: "YOUR OPEN ORDERS", dilAnahtari: "sk.m3.piyasa.emir.acik")
                     ForEach(acik) { e in
+                        // İptal reddi o emrin satırının (✕'in) hemen üstünde.
+                        SKPiyasaHataSatiri(metin: model.hataMetni(.iptal(e.id)))
                         HStack(spacing: normalizeWidth(6)) {
                             SKRozet(metin: e.side == "BUY" ? SKPiyasaMetin.t("sk.m3.piyasa.emir.al", "BUY") : SKPiyasaMetin.t("sk.m3.piyasa.emir.sat", "SELL"),
                                     renk: e.side == "BUY" ? .rdlVeri : .rdlZarar, bicim: .ciplak)
@@ -169,7 +173,7 @@ struct SKManipSeritKarti: View {
                         Text(verbatim: SKPiyasaBicim.fiyat(r.price))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(r.side == "buy" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
                         Spacer(minLength: 0)
-                        Text(verbatim: SKStrikeBicim.dolar(r.quoteUsd))
+                        Text(verbatim: SKStrikeBicim.dolar(r.quoteUsd, dil: AppLocale.paraDili))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                         Text(r.venue == "book" ? SKPiyasaMetin.t("sk.m3.piyasa.serit.defter", "BOOK") : SKPiyasaMetin.t("sk.m3.piyasa.defter.egri", "CURVE"))
                             .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(44), alignment: .trailing)

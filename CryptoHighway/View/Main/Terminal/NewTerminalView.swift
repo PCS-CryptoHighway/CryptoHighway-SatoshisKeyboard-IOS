@@ -19,8 +19,8 @@ struct NewTerminalView: View {
     @State private var priceInfoSheet = false
     /// SK pili (M1-E · E-2, notu §2.3): COINS · OFFERS. OFFERS bugünkü Item
     /// sekmesi (oyuncu ilanları, eşleşme motoru); COINS coin eşyaları (h.31)
-    /// — sunucuda coin eşyası henüz YOK (E-S ölçtü): dürüst boş hâl.
-    @State private var skSekme: SKTerminalSekmesi = .offers
+    /// + Kasa (KARAR 27 a) — `SKCoinsGovdesi` (E-3/COINS).
+    @State private var skSekme: SKTerminalSekmesi = SKTerminalSekmesi.acilis
     @Environment(\.skKabukIcinde) private var skKabukIcinde
     /// ADIM-6 [4] — alım başarısından kervana köprü: sheet kapanınca
     /// storeSection'a programatik kaydırma (proxy sheet scope'unda yok;
@@ -135,6 +135,14 @@ struct NewTerminalView: View {
                 // ekranda"). Boşken sıfır iz (kendi içinde dark-launch gate'li).
                 PulseCollectStrip()
 
+                // E-3/COINS — pil gövdeyi seçer, bu yüzden SEÇTİĞİ gövdenin ÜSTÜNDE
+                // durur (E2-3 açığı: "çift kartı SK'de pilin altına inmeli"):
+                // COINS'te eşya çifti kartı yok (coin satırları kendi canlı
+                // fiyatını taşır), OFFERS'ta kart pilin altında.
+                if skKabukIcinde {
+                    skPilSatiri
+                }
+                if !skCoinsSecili {
                 // 2026-05-04 — Sticky pair card (Pro/CryptoView ProCoinCard
                 // pattern'i). ScrollView'ın DIŞINDA → kullanıcı sayfayı
                 // kaydırsa da seçili item kart üstte kalır. Tap → pair
@@ -172,16 +180,15 @@ struct NewTerminalView: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
                 .coachmarkAnchor("terminal.pair")
+                }
 
                 ScrollViewReader { proxy in
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {
                             // 1) Item swap (4 card) — selectedPair UI
-                            if skKabukIcinde {
-                                skPilSatiri
-                            }
-                            if skKabukIcinde && skSekme == .coins {
-                                skCoinsBosHal
+                            if skCoinsSecili {
+                                // COINS (h.31 · KARAR 27): coin eşyaları + Kasa.
+                                SKCoinsGovdesi()
                                     .id("itemSection")
                             } else {
                             ItemSectionContent(
@@ -189,7 +196,6 @@ struct NewTerminalView: View {
                                 priceInfoSheet: $priceInfoSheet
                             )
                             .id("itemSection")
-                            }
                             // NOT: terminal.items + terminal.swap anchor'ları
                             // ItemSectionContent İÇİNDE (value/cash card) — container'a
                             // anchor koymak içtekini gölgeliyordu (swap fade-only bug'ı).
@@ -222,12 +228,11 @@ struct NewTerminalView: View {
                             // VITRIN-1 — al-sat onarımı: tap delegasyonu
                             // kaldırıldı; TerminalCaravanView owner→delete /
                             // non-owner→BuyItemModal sheet'lerini kendi açar.
-                            // SK: Store (IAP CTA + Merchant Zone) burada gömülü
-                            // ÇİZİLMEZ — resmi vitrin kendi ekranı (CARAVAN ·
-                            // OFFICIAL, üstteki "Official store ›"), IAP Keyboard ›
-                            // PACKS'te; oyuncu ilanları OFFERS'ın kendisi. Classic aynen.
-                            if !skKabukIcinde {
-                            TerminalCaravanView()
+                            // SK (E-3/COINS): OFFERS'ta gömülü gövde yalnız OYUNCU
+                            // ilanlarını taşır (Merchant Zone · arama · "+" ilan);
+                            // sistemin teklif rayları + resmi raf CARAVAN ekranında
+                            // (üstteki "Official store ›"). Classic aynen.
+                            TerminalCaravanView(gomulu: true)
                             .id("storeSection")
                             .padding(.top, normalizeHeight(16))
                             .coachmarkAnchor("terminal.store")
@@ -309,6 +314,13 @@ struct NewTerminalView: View {
                         // 2026-05-03 — Initial sync: Main-Navigator Terminal
                         // tab tint'i mevcut moda göre renk alabilsin.
                         router.terminalIsBuyMode = vm.isBuyMode
+                        #if DEBUG
+                        // KARE ARGÜMANI `-sk_terminal_magaza` — oyuncu ilanları
+                        // bölgesine kaydırır (dokunuşsuz kare). RELEASE'te yok.
+                        if ProcessInfo.processInfo.arguments.contains("-sk_terminal_magaza") {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { pendingCaravanScroll = true }
+                        }
+                        #endif
                     }
                     .onChange(of: vm.isBuyMode) { _, new in
                         // BUY/SELL toggle her değişiminde Main-Navigator
@@ -359,16 +371,8 @@ struct NewTerminalView: View {
         .padding(.top, normalizeHeight(8))
     }
 
-    /// COINS — coin eşyası sunucuda henüz yok (E-S 2026-09-28 ölçümü: dev DB 0,
-    /// kod 0); "her şey gerçek": boş piyasa dürüst boş, sahte satır yok.
-    private var skCoinsBosHal: some View {
-        SKYuzeyKarti(baslik: "COINS", dilAnahtari: "sk.terminal.pil.coins",
-                     rozet: SKRozet(metin: "OFFLINE", renk: .rdlAmber)) {
-            SKYuzeyDurumu(metin: "No coin markets yet.", dilAnahtari: "sk.terminal.coins.bos")
-        }
-        .padding(.horizontal, normalizeWidth(16))
-        .padding(.top, normalizeHeight(12))
-    }
+    /// COINS seçili mi (yalnız SK kabuğunda; Classic'te pil yok).
+    private var skCoinsSecili: Bool { skKabukIcinde && skSekme == .coins }
 
     private var numpadVisible: Bool {
         // Tutorial turu sırasında action panel'e scroll edilince scrollOffset 20'yi
@@ -715,18 +719,27 @@ struct NewTerminalView: View {
         let quoteImg =
             vm.quoteUserItem?.imageUrl ?? vm.selectedPair?.quoteItemImageUrl
 
+        // dalga-8 (h.34): yumuşak para kotasında fiyat P1X/birim gelir;
+        // oyuncu SANAL $ görür ve yazar (÷100), emir P1X gider (×100).
+        let kotaDolar = vm.selectedPair.map { P1XSymbol.isSoftCurrency($0.quoteAsset) } ?? false
+        let dolarMetni = { (p1x: String) -> String in
+            String(format: "%.2f", (Double(p1x.replacingOccurrences(of: ",", with: ".")) ?? 0) / P1XSymbol.p1xDolar)
+        }
         return PriceSheet(
             isBuyMode: vm.isBuyMode,
             triggerTitle: triggerTitle,
             quoteAssetName: getQuoteUnit(),
-            currentPrice: rawBase,
-            initialPrice: initial,
+            currentPrice: kotaDolar ? dolarMetni(rawBase) : rawBase,
+            initialPrice: kotaDolar ? dolarMetni(initial) : initial,
             baseImageUrl: baseImg,
             quoteImageUrl: quoteImg,
             baseItemCode: vm.baseUserItem?.itemCode ?? vm.selectedPair?.baseItemCode,
             quoteItemCode: vm.quoteUserItem?.itemCode ?? vm.selectedPair?.quoteItemCode,
+            kotaDolar: kotaDolar,
             onConfirm: { newPrice, expiresAt in
-                vm.limitPriceText = newPrice
+                vm.limitPriceText = kotaDolar
+                    ? String(Int64(P1XSymbol.p1x(dolarGirdisi: Double(newPrice.replacingOccurrences(of: ",", with: ".")) ?? 0)))
+                    : newPrice
                 vm.limitExpiresAt = expiresAt
             }
         )
@@ -737,9 +750,10 @@ struct NewTerminalView: View {
         // 2026-04-11'e kadar `"USD"`, o günden beri `"P1X"`; oyuncunun birimi
         // her hâlde P1X. Gösterim adı tek geçitten geçer; filtre/istek hâlâ
         // ham `quoteAsset` ile çalışır.
-        guard let pair = vm.selectedPair else { return P1XSymbol.code }
+        // dalga-8 (h.34): kısa etiket "$" — sayı ayrıca ÷100 (PriceSheet `kotaDolar`).
+        guard let pair = vm.selectedPair else { return P1XSymbol.isaret }
         return P1XSymbol.isSoftCurrency(pair.quoteAsset)
-            ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
+            ? P1XSymbol.isaret : (pair.quoteItemName ?? pair.quoteAsset)
     }
 
     private func statusSheet(image: String, text: String) -> some View {
@@ -932,6 +946,19 @@ enum SKTerminalSekmesi: String, CaseIterable {
     case coins, offers
     var etiket: String { self == .coins ? "COINS" : "OFFERS" }
     var dilAnahtari: String { "sk.terminal.pil." + rawValue }
+
+    /// Açılış sekmesi OFFERS. Kare argümanı `-sk_terminal_pil coins` (DEBUG)
+    /// yalnız kare çekimi içindir; RELEASE'te derlenmez.
+    static var acilis: SKTerminalSekmesi {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        if let ix = a.firstIndex(of: "-sk_terminal_pil"), ix + 1 < a.count,
+           let s = SKTerminalSekmesi(rawValue: a[ix + 1]) {
+            return s
+        }
+        #endif
+        return .offers
+    }
 }
 
 /// İki seçenekli pil — ray pilinin geometrisi (`SKRaySatiri.pil` ile aynı rol).

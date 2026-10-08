@@ -25,6 +25,44 @@
 import Combine
 import Foundation
 
+/// Kuyruk yedeği SUNUCUNUN `inQueue`suna bağlıdır (A-20 ölçümü, 2026-10-01).
+/// Yedek yalnız "kuyruğa gir"de kuruluyordu: ekran kuyruktayken kapanıp
+/// yeniden açılınca `inQueue == true` okunuyor ama yedek KURULMUYOR, eşleşmeyi
+/// tetikleyen `GET /clashes/queue` bir daha sorulmuyordu.
+enum ClashKuyrukYedegi {
+    enum Karar: Equatable { case kur, durdur, dokunma }
+
+    static func karar(inQueue: Bool, kurulu: Bool) -> Karar {
+        switch (inQueue, kurulu) {
+        case (true, false): return .kur
+        case (false, true): return .durdur
+        default: return .dokunma
+        }
+    }
+}
+
+/// Lobi hatası KENDİ KAYNAĞIYLA yaşar (A-20 ölçümü, 2026-10-01). Her başarılı
+/// okuma (sessiz olanlar dahil) hatayı siliyordu: kuyruğa girme düşüp
+/// sıralama sonra dönerse oyuncu hatayı hiç görmüyordu. Hata yalnız onu
+/// doğuran kaynağın sonraki başarısıyla kalkar.
+struct ClashHataDefteri: Equatable {
+    enum Kaynak: Equatable { case katalog, kuyruk, liste, merdiven, mac }
+
+    private(set) var metin: String?
+    private(set) var kaynak: Kaynak?
+
+    mutating func dustu(_ k: Kaynak, _ m: String) {
+        metin = m
+        kaynak = k
+    }
+
+    mutating func basardi(_ k: Kaynak) {
+        guard kaynak == k else { return }
+        metin = nil
+        kaynak = nil
+    }
+}
+
 @MainActor
 final class ClashViewModel: ObservableObject {
 
@@ -36,11 +74,21 @@ final class ClashViewModel: ObservableObject {
     @Published private(set) var view: ClashView?
     @Published private(set) var cards: [String: ClashCard] = [:]
     @Published private(set) var ladder: [ClashLadderRow] = []
-    @Published private(set) var aktifMaclar: [ClashView] = []
+    @Published private(set) var aktifMaclar: [ClashOzet] = []
+    /// Listedeki her maçın görünümü — "SIRA SENDE" buradan okunur.
+    @Published private(set) var macGorunumleri: [String: ClashView] = [:]
 
     // Durum
     @Published private(set) var yukleniyor = false
     @Published private(set) var hata: String?
+    private var hataDefteri = ClashHataDefteri() {
+        didSet { hata = hataDefteri.metin }
+    }
+    /// Hatanın kaynağı — `.kuyruk` hatası JOIN/LEAVE tuşunun yanında çizilir
+    /// (HATA YERİNDE, Kasa `durumSatiri` emsali); ötekiler lobinin dibinde.
+    /// Defterin her yazımı `hata`yı yayınlar (@Published her atamada yayar),
+    /// dolayısıyla bu okuma görünümle aynı anda tazelenir.
+    var hataKaynagi: ClashHataDefteri.Kaynak? { hataDefteri.kaynak }
     /// Yeni bir eşleşme bulundu — lobi ekranı bunu görüp maça geçer.
     @Published private(set) var eslesenMacId: String?
 
@@ -82,7 +130,7 @@ final class ClashViewModel: ObservableObject {
     /// bir şeyi soran bir istektir.
     func katalogYukle() {
         guard cards.isEmpty else { return }
-        iste({ ClashService.shared.cards(bearerToken: $0) }, sessizHata: true) { [weak self] liste in
+        iste(.katalog, { ClashService.shared.cards(bearerToken: $0) }, sessizHata: true) { [weak self] liste in
             self?.cards = Dictionary(uniqueKeysWithValues: liste.map { ($0.key, $0) })
         }
     }
@@ -92,14 +140,15 @@ final class ClashViewModel: ObservableObject {
     // MARK: - Kuyruk
 
     func kuyrukDurumu() {
-        iste({ ClashService.shared.queueState(bearerToken: $0) }) { [weak self] q in
+        iste(.kuyruk, { ClashService.shared.queueState(bearerToken: $0) }) { [weak self] q in
             self?.queue = q
+            self?.yedegiEsitle(inQueue: q.inQueue)
         }
     }
 
     func kuyrugaGir() {
         yukleniyor = true
-        iste({ ClashService.shared.joinQueue(bearerToken: $0) }) { [weak self] _ in
+        iste(.kuyruk, { ClashService.shared.joinQueue(bearerToken: $0) }) { [weak self] _ in
             self?.kuyrukDurumu()
             self?.kuyrukBasla()
         }
@@ -107,7 +156,7 @@ final class ClashViewModel: ObservableObject {
 
     func kuyruktanCik() {
         kuyrukDurdur()
-        iste({ ClashService.shared.leaveQueue(bearerToken: $0) }, sessizHata: true) { [weak self] _ in
+        iste(.kuyruk, { ClashService.shared.leaveQueue(bearerToken: $0) }, sessizHata: true) { [weak self] _ in
             self?.queue = ClashQueueState(
                 inQueue: false, waitedSeconds: nil, points: nil, windowPoints: nil)
         }
@@ -127,6 +176,14 @@ final class ClashViewModel: ObservableObject {
         RunLoop.main.add(t, forMode: .common)
     }
 
+    private func yedegiEsitle(inQueue: Bool) {
+        switch ClashKuyrukYedegi.karar(inQueue: inQueue, kurulu: yedekTimer != nil) {
+        case .kur: kuyrukBasla()
+        case .durdur: kuyrukDurdur()
+        case .dokunma: break
+        }
+    }
+
     private func kuyrukDurdur() {
         yedekTimer?.invalidate()
         yedekTimer = nil
@@ -143,7 +200,7 @@ final class ClashViewModel: ObservableObject {
     }
 
     func fetchView(id: String) {
-        iste({ ClashService.shared.view(id: id, bearerToken: $0) }) { [weak self] v in
+        iste(.mac, { ClashService.shared.view(id: id, bearerToken: $0) }) { [weak self] v in
             guard let self else { return }
                     // ⚠ TUR DEĞİŞTİYSE SEÇİM SIFIRLANIR: eski turun seçimi yeni
                     // turda gönderilirse sunucu haklı olarak reddeder ve oyuncu
@@ -154,13 +211,23 @@ final class ClashViewModel: ObservableObject {
     }
 
     func fetchAktifMaclar() {
-        iste({ ClashService.shared.list(bearerToken: $0) }, sessizHata: true) { [weak self] liste in
-            self?.aktifMaclar = liste
+        iste(.liste, { ClashService.shared.list(bearerToken: $0) }, sessizHata: true) { [weak self] liste in
+            guard let self else { return }
+            self.aktifMaclar = liste
+            let idler = Set(liste.map(\.id))
+            self.macGorunumleri = self.macGorunumleri.filter { idler.contains($0.key) }
+            // "SIRA SENDE" listede yok → maç başına görünüm (sessiz: okunamazsa
+            // rozet çizilmez, iddia da edilmez).
+            for m in liste {
+                self.iste(.liste, { ClashService.shared.view(id: m.id, bearerToken: $0) }, sessizHata: true) { [weak self] v in
+                    self?.macGorunumleri[m.id] = v
+                }
+            }
         }
     }
 
     func fetchLadder() {
-        iste({ ClashService.shared.ladder(bearerToken: $0) }, sessizHata: true) { [weak self] r in
+        iste(.merdiven, { ClashService.shared.ladder(bearerToken: $0) }, sessizHata: true) { [weak self] r in
             self?.ladder = r
         }
     }
@@ -177,7 +244,7 @@ final class ClashViewModel: ObservableObject {
         guard let v = view else { return }
         let moves = secilenler.map { ClashMove(cardKey: $0.key, slot: $0.value) }
         yukleniyor = true
-        iste({ ClashService.shared.submitTurn(id: v.id, moves: moves, bearerToken: $0) }) { [weak self] _ in
+        iste(.mac, { ClashService.shared.submitTurn(id: v.id, moves: moves, bearerToken: $0) }) { [weak self] _ in
             self?.secilenler = [:]
             self?.fetchView(id: v.id)
         }
@@ -185,14 +252,14 @@ final class ClashViewModel: ObservableObject {
 
     func yukselt() {
         guard let v = view else { return }
-        iste({ ClashService.shared.raise(id: v.id, bearerToken: $0) }) { [weak self] _ in
+        iste(.mac, { ClashService.shared.raise(id: v.id, bearerToken: $0) }) { [weak self] _ in
             self?.fetchView(id: v.id)
         }
     }
 
     func cekil() {
         guard let v = view else { return }
-        iste({ ClashService.shared.retreat(id: v.id, bearerToken: $0) }) { [weak self] _ in
+        iste(.mac, { ClashService.shared.retreat(id: v.id, bearerToken: $0) }) { [weak self] _ in
             self?.fetchView(id: v.id)
         }
     }
@@ -204,6 +271,7 @@ final class ClashViewModel: ObservableObject {
     /// `DmInboxViewModel.fetch` ile birebir aynı tutuldu — ikinci bir kalıp,
     /// bir gün ayrışacak ikinci bir hata yolu demektir.
     private func iste<T>(
+        _ kaynak: ClashHataDefteri.Kaynak,
         _ yapici: @escaping (String) -> AnyPublisher<T, APIError>,
         sessizHata: Bool = false,
         _ sonuc: @escaping (T) -> Void
@@ -215,10 +283,10 @@ final class ClashViewModel: ObservableObject {
             .sink { [weak self] c in
                 self?.yukleniyor = false
                 if case let .failure(e) = c, !sessizHata {
-                    self?.hata = e.localizedDescription
+                    self?.hataDefteri.dustu(kaynak, e.localizedDescription)
                 }
             } receiveValue: { [weak self] v in
-                self?.hata = nil
+                self?.hataDefteri.basardi(kaynak)
                 sonuc(v)
             }
             .store(in: &cancellables)

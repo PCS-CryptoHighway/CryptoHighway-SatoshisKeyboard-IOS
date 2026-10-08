@@ -331,7 +331,9 @@ def yasa3() -> list[str]:
         return ["YASA-3: `tabs` dizisi bulunamadı (sekme indeksi TÜRETİLEMEDİ)"]
     ogeler = [x.strip() for x in m.group(1).split(",")]
     p1x_i = next(
-        (i for i, o in enumerate(ogeler) if o in ("P1XSymbol.code", '"P1X"')), None
+        # dalga-8 (2026-10-03, h.34): yumuşak para sekmesinin etiketi "$" →
+        # `P1XSymbol.isaret`; eski iki biçim de tanınır (indeks yine türetilir).
+        (i for i, o in enumerate(ogeler) if o in ("P1XSymbol.code", '"P1X"', "P1XSymbol.isaret")), None
     )
     item_i = next((i for i, o in enumerate(ogeler) if o.strip('"').upper() == "ITEM"), None)
     if p1x_i is None or item_i is None:

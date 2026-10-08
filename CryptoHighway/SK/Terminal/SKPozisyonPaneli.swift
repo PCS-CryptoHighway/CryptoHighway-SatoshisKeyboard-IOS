@@ -155,7 +155,7 @@ struct SKPozisyonKarti: View {
     }
 
     private static func sayiMetni(_ d: Double) -> String {
-        d == d.rounded() ? String(Int(d)) : String(d)
+        SKTerminalDurumu.girdiMetni(d, dil: AppLocale.paraDili)
     }
 
     @ViewBuilder
@@ -165,11 +165,12 @@ struct SKPozisyonKarti: View {
             satirlar(isaret)
             if let m = isaret, !uyarildi,
                let oran = SKPerpsKotasyon.likidasyonaKalanOran(girisFiyati: pozisyon.entryPrice, isaret: m.fiyat,
-                                                              likidasyon: m.likidasyonFiyati),
+                                                              likidasyon: pozisyon.liqPrice),
                oran < 0.25 {
                 // §9 D5: amber, tek satır, akışı bölmez; likidasyonun kendisi kırmızı ve karnedir.
+                // Likidasyon fiyatı TEK KAYNAK sunucu (`PositionDTO.liqPrice`, TF 2009 K2).
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.likYakin",
-                                                 SKSanalDolar.fiyat(abs(m.fiyat - m.likidasyonFiyati))),
+                                                 SKSanalDolar.fiyat(abs(m.fiyat - pozisyon.liqPrice))),
                               renk: .rdlAmber)
                     .monospacedDigit()
                     .onAppear { uyarildi = true }
@@ -205,14 +206,14 @@ struct SKPozisyonKarti: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: normalize(4)) {
-                SKYuzeyDegeri(metin: m.map { SKSanalDolar.isaretli($0.pnlNet) } ?? "—",
-                              renk: (m?.pnlNet ?? 0) < 0 ? .rdlZarar : .rdlVeri)
+                SKYuzeyDegeri(metin: m.map { SKSanalDolar.pnl($0.pnlNet, dil: AppLocale.paraDili) } ?? "—",
+                              renk: m.map { skParaYonRengi($0.pnlNet) } ?? .rdlSoluk)
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                Text(verbatim: m.map { SKSanalDolar.yuzde($0.pnlPct) } ?? "")
+                Text(verbatim: m.map { SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi($0.pnlPct, tutar: $0.pnlNet)) } ?? "")
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
-                    .foregroundStyle((m?.pnlNet ?? 0) < 0 ? Color.rdlZarar : Color.rdlVeri)
+                    .foregroundStyle(m.map { skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi($0.pnlPct, tutar: $0.pnlNet)) } ?? Color.rdlSoluk)
                     .skTekSatir()
             }
         }
@@ -228,16 +229,18 @@ struct SKPozisyonKarti: View {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.mark", value: "mark"), deger: p(m?.fiyat))
             }
             HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"),
-                                 deger: p(m?.likidasyonFiyati ?? pozisyon.liqPrice),
+                                 // TF 2009 K2: tek kaynak sunucu — form (`SKKotasyonDTO.liqPrice`) ile
+                                 // aynı kaynak sınıfı ve aynı biçimleyici (`SKSanalDolar.fiyat`).
+                                 deger: p(pozisyon.liqPrice),
                                  bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
             }
             HStack(spacing: normalize(16)) {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odenen", value: "costs paid"),
-                                 deger: SKSanalDolar.metin(odenen), bilgi: "terminal.costs")
+                                 deger: SKSanalDolar.metin(odenen, dil: AppLocale.paraDili), bilgi: "terminal.costs")
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odunc", value: "borrow so far"),
-                                 deger: m.map { SKSanalDolar.metin($0.odunc) } ?? "—", bilgi: "terminal.costs")
+                                 deger: m.map { SKSanalDolar.metin($0.odunc, dil: AppLocale.paraDili) } ?? "—", bilgi: "terminal.costs")
             }
             if pozisyon.trailPct != nil {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.trail", value: "trailing stop at"),
@@ -408,6 +411,28 @@ struct SKKapanisKarnesi: View {
     private var likidasyon: Bool { kayit.reason == "liquidation" }
     private var long: Bool { kayit.side == "long" }
 
+    // ── Kapanış karnesinin son satırı (K11) ───────────────────────────────
+
+    private var siradaSatiri: some View {
+        SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.karne.sirada",
+                                         value: "Next: the record below keeps this trade, signed."))
+    }
+
+    private var karneDugmesi: some View {
+        Button {
+            hapticFeedback(style: .light)
+            servis.karneDus()
+        } label: {
+            Text(AppLocale.t("sk.terminal.karne.indir", value: "Down to the record ›"))
+                .rdlYazi(.dugme)
+                .foregroundStyle(Color.rdlVurgu)
+                .skTekSatir()
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
             HStack(alignment: .top, spacing: normalize(8)) {
@@ -425,51 +450,47 @@ struct SKKapanisKarnesi: View {
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: normalize(4)) {
-                    SKYuzeyDegeri(metin: SKSanalDolar.isaretli(kayit.pnlNetUsd),
-                                  renk: kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri)
+                    SKYuzeyDegeri(metin: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili),
+                                  renk: skParaYonRengi(kayit.pnlNetUsd))
                         .monospacedDigit()
-                    Text(verbatim: SKSanalDolar.yuzde(kayit.pnlPct))
+                    Text(verbatim: SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
-                        .foregroundStyle(kayit.pnlNetUsd < 0 ? Color.rdlZarar : Color.rdlVeri)
+                        .foregroundStyle(skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
                         .skTekSatir()
                 }
             }
             VStack(spacing: normalize(4)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.brut", value: "Gross"), deger: SKSanalDolar.isaretli(kayit.gross))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.brut", value: "Gross"), deger: SKSanalDolar.pnl(kayit.gross, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.ucret", value: "Costs"),
-                                 deger: "-" + SKSanalDolar.metin(kayit.costs.total), bilgi: "terminal.costs")
+                                 deger: "-" + SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili), bilgi: "terminal.costs")
                 if likidasyon {
                     // KARAR 3 dipnotu: çıkış ücreti kaybedilen teminattan, görünür.
                     SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.kapanisUcreti", value: "Close fee · from lost collateral"),
-                                     deger: SKSanalDolar.metin(kayit.costs.close))
+                                     deger: SKSanalDolar.metin(kayit.costs.close, dil: AppLocale.paraDili))
                 }
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.net", value: "Net"), deger: SKSanalDolar.isaretli(kayit.pnlNetUsd),
-                                 degerRengi: kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri)
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.net", value: "Net"), deger: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili),
+                                 degerRengi: skParaYonRengi(kayit.pnlNetUsd))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move"),
                                  deger: SKSanalDolar.yuzde(kayit.breakEvenMovePct))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.hareket", value: "Price move"), deger: SKSanalDolar.yuzde(kayit.movePct))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.odeme", value: "Paid out"), deger: SKSanalDolar.metin(kayit.payoutUsd))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.odeme", value: "Paid out"), deger: SKSanalDolar.metin(kayit.payoutUsd, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.referans", value: "Reference"),
                                  deger: SKIslemDogrulama.kisaKod(kayit) ?? AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"),
                                  bilgi: "terminal.history")
             }
-            HStack(spacing: normalize(6)) {
-                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.karne.sirada",
-                                                 value: "Next: the record below keeps this trade, signed."))
-                Spacer(minLength: 0)
-                Button {
-                    hapticFeedback(style: .light)
-                    servis.karneDus()
-                } label: {
-                    Text(AppLocale.t("sk.terminal.karne.indir", value: "Down to the record ›"))
-                        .rdlYazi(.dugme)
-                        .foregroundStyle(Color.rdlVurgu)
-                        .skTekSatir()
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+            // dil-rol K11: EN cümle düğmenin yanına sığmıyor, "…" ile kesiliyordu.
+            // Sığarsa tek satır (TR); sığmazsa cümle tam genişlikte, düğme altında.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: normalize(6)) {
+                    siradaSatiri.fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                    karneDugmesi
                 }
-                .buttonStyle(.plain)
+                VStack(alignment: .trailing, spacing: normalize(2)) {
+                    siradaSatiri.frame(maxWidth: .infinity, alignment: .leading)
+                    karneDugmesi
+                }
             }
         }
         .padding(RDLOlcu.yogunKartIcBosluk)
@@ -479,17 +500,39 @@ struct SKKapanisKarnesi: View {
     }
 }
 
+/// `ClosedTradeDTO.reason` çözücüsü — Server `TerminalKapanisSebebi`
+/// (`terminal.adapter.ts`) ile birebir. Ham dize imzanın parçasıdır
+/// (`SKIslemKaydi.kanonik`), o yüzden kayıtta dize kalır; ekrana yalnız bu
+/// çözücüden geçen etiket çıkar.
+enum SKKapanisSebebi: String, CaseIterable {
+    case manual
+    case takeProfit = "take-profit"
+    case stopLoss = "stop-loss"
+    case trailingStop = "trailing-stop"
+    case liquidation
+    case trialEnded = "trial-ended"   // S2-b' — deneme klavyesi süresi doldu
+    case legendLost = "legend-lost"   // efsane #8 — Satoshi's Keyboard tahtı kaybedildi
+
+    /// Localizable anahtarı (EN+TR).
+    var metinAnahtari: String {
+        switch self {
+        case .manual: return "sk.terminal.sebep.manual"
+        case .takeProfit: return "sk.terminal.sebep.tp"
+        case .stopLoss: return "sk.terminal.sebep.sl"
+        case .trailingStop: return "sk.terminal.sebep.trail"
+        case .liquidation: return "sk.terminal.sebep.liquidation"
+        case .trialEnded: return "sk.terminal.sebep.trialEnded"
+        case .legendLost: return "sk.terminal.sebep.legendLost"
+        }
+    }
+}
+
 /// Kapanış sebebi → oyuncu dili (prototip `TradeHistory.tsx` `REASON`).
 enum SKIslemSebebi {
     static func metin(_ sebep: String) -> String {
-        switch sebep {
-        case "manual": return AppLocale.t("sk.terminal.sebep.manual", value: "closed")
-        case "liquidation": return AppLocale.t("sk.terminal.sebep.liquidation", value: "liquidated")
-        case "stop-loss": return AppLocale.t("sk.terminal.sebep.sl", value: "stop-loss")
-        case "take-profit": return AppLocale.t("sk.terminal.sebep.tp", value: "take-profit")
-        case "trailing-stop": return AppLocale.t("sk.terminal.sebep.trail", value: "trailing stop")
-        default: return sebep
-        }
+        // Bilinmeyen sebep (yeni sunucu değeri) ham kalır: uydurma etiket yazılmaz.
+        guard let s = SKKapanisSebebi(rawValue: sebep) else { return sebep }
+        return AppLocale.t(s.metinAnahtari)
     }
 }
 

@@ -243,7 +243,7 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(12))
 
                     // Equipment slotları (LFA/Terminal/Pro navigasyonu).
-                    ActivitySectionLabel(title: "EQUIPMENT")
+                    ActivitySectionLabel(title: AppLocale.t("activity.section.equipment"))
                         .padding(.top, normalizeHeight(24))
 
                     LFAEquipmentSection()
@@ -264,7 +264,7 @@ struct ActivityView: View {
                     }
 
                     // LFA KALBİNE varış çerçevesi — climax hissi (doktrin renginde).
-                    ActivitySectionLabel(title: "LASER FOCUS AGAIN")
+                    ActivitySectionLabel(title: AppLocale.t("activity.section.lfa"))
                         .padding(.top, normalizeHeight(24))
 
                     InstantComboView()
@@ -516,9 +516,12 @@ private struct ActivityExtrasPnlCard: View {
     var body: some View {
         Group {
             if hasSignal || pnlStatsVM.isLoading {
+                // dalga-8 (2026-10-03): çip PARA basar ama `percentage` (yüzde)
+                // geçiyordu — %12,5 "X⃒12.50" diye okunuyordu. Para alanı
+                // `value` (P1X, `p1xelScore.service.ts` calcPnL); ÷100 çipte.
                 ActivityPnl(
-                    pnl24h: pnlStatsVM.pnlStats?.data.pnl24h.percentage ?? 0,
-                    pnl7d: pnlStatsVM.pnlStats?.data.pnl7d.percentage ?? 0,
+                    pnl24h: pnlStatsVM.pnlStats?.data.pnl24h.value ?? 0,
+                    pnl7d: pnlStatsVM.pnlStats?.data.pnl7d.value ?? 0,
                     isLoading: pnlStatsVM.isLoading
                 )
                 .padding(.horizontal, normalizeWidth(16))

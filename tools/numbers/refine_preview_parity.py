@@ -35,14 +35,15 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 VM = IOS_KOK / "CryptoHighway" / "ViewModel" / "RefinementViewModel.swift"
 TIER = IOS_KOK / "CryptoHighway" / "Model" / "ItemTier.swift"
 
 SUNUCU_ADAYLARI = [
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-    IOS_KOK.parent / "CryptoHighwayServer",
+    *ortak_adaylar("kardes", "kok"),
 ]
 SERVIS_REL = Path("src/features/refinement/refinement.service.ts")
 

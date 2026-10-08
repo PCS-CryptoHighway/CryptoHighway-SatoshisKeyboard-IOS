@@ -25,7 +25,7 @@ struct AvatarSelection: View {
             ThresholdBackdrop()
             VStack(spacing: 0) {
                 HStack {
-                    Arrow_Header(title: "Pick an avatar") {
+                    Arrow_Header(title: AppLocale.t("auth.chooseAvatar.pick")) {
                         router.pop()
                     }
                     Spacer()
@@ -138,7 +138,7 @@ struct AvatarSelection: View {
                     VStack(spacing: normalizeHeight(12)) {
                         AuthGuardLine(.fault, fault)
                         CustomButton(
-                            title: "Try again",
+                            title: AppLocale.t("common.tryAgain"),
                             bgColor: .brandTunes500,
                             textColor: .brandTunes950
                         ) {

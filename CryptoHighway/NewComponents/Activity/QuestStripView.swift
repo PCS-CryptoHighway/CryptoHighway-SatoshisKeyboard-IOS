@@ -94,6 +94,11 @@ struct QuestStripView: View {
                     ForEach(quests) { quest in
                         questRow(quest)
                     }
+                    // KARAR 53 (d/e): bu hesap görev ödülünü toplayamaz — şart
+                    // emekten ÖNCE, tek satır; ilerleme yine akar.
+                    if home.baglamaGerekli && !quests.allSatisfy(\.claimed) {
+                        SKOdulDuvari(kaynak: "quests")
+                    }
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
@@ -157,6 +162,11 @@ struct QuestStripView: View {
         }
     }
 
+    /// Claim-hazır çekim yalnız sunucunun KABUL EDECEĞİ toplamada (KARAR 53 d).
+    private func questToplanabilir(_ quest: QuestEntryDTO) -> Bool {
+        quest.completed && !quest.claimed && vm.home?.baglamaGerekli != true
+    }
+
     @ViewBuilder
     private func questRowTrailing(_ quest: QuestEntryDTO) -> some View {
         if vm.justClaimedCode == quest.code {
@@ -173,6 +183,18 @@ struct QuestStripView: View {
             Text("DONE")
                 .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 .rdlYazi(.satir)
+        } else if quest.completed && vm.home?.baglamaGerekli == true {
+            // KARAR 53 (d): reddedilecek CLAIM çizilmez; ödül duvarının işareti
+            // (açıklama satırı listenin altında). Ödül etiketi ALTINLA basılmaz:
+            // altın kazanılmışın dili, bu ödül bu hesapta henüz alınamıyor.
+            HStack(spacing: normalizeWidth(4)) {
+                Text("+\(quest.rewardGold)g")
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlSolukIkincil)
+                Image(systemName: "person.crop.circle.badge.exclamationmark")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.brandAmber)
+            }
         } else if quest.completed {
             Button {
                 hapticFeedback()
@@ -310,14 +332,14 @@ struct QuestStripView: View {
                 .fill(Color.deepNavy.opacity(0.44))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .strokeBorder(accent.opacity(quest.completed && !quest.claimed ? 0.4 : 0.15), lineWidth: 1)
+                        .strokeBorder(accent.opacity(questToplanabilir(quest) ? 0.4 : 0.15), lineWidth: 1)
                 )
                 // "Ödülün hazır, gel al" çekimi — claim-hazır quest STATİK altın
                 // glow'la öne çıkar (repeatForever YOK; MLBB/WR günlük çekim
                 // hooku). Diğer durumlar sönük kalır → göz doğal olarak ödüle gider.
                 .shadow(
-                    color: (quest.completed && !quest.claimed) ? accent.glowShadow() : .clear,
-                    radius: (quest.completed && !quest.claimed) ? normalize(7) : 0
+                    color: questToplanabilir(quest) ? accent.glowShadow() : .clear,
+                    radius: questToplanabilir(quest) ? normalize(7) : 0
                 )
         )
         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: vm.justClaimedCode)

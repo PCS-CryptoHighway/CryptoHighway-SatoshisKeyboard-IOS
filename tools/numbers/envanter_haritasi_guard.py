@@ -89,6 +89,7 @@ from pathlib import Path
 IOS_KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(IOS_KOK / "tools" / "ortak"))
 from kaynak import strings_kayitlari, yorumsuz  # noqa: E402
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KART = IOS_KOK / "CryptoHighway/Components/Inventory/HaritaKarti.swift"
 HESAP = IOS_KOK / "CryptoHighway/Components/Inventory/HaritaHesap.swift"
@@ -219,8 +220,7 @@ def ts_ad_degerleri(kaynak: str) -> set[str]:
 
 def sunucu_koku() -> Path | None:
     adaylar = [
-        IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-        IOS_KOK.parent / "CryptoHighwayServer",
+        *ortak_adaylar("kardes", "kok"),
     ]
     for kok in list(adaylar):
         adaylar.extend(sorted((kok / ".claude" / "worktrees").glob("*")))

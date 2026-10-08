@@ -87,11 +87,11 @@ struct SignalStreakBar: View {
         let s = DurustSeri.gosterilecek(sayac: progress.currentStreak,
                                         sonAktifISO: progress.lastActiveDate)
         return HStack(spacing: normalizeWidth(4)) {
-            Text(s > 0 ? "\(s)" : "DAY")
+            Text(s > 0 ? "\(s)" : ZeroLaw.dayOneParcalari.ust)
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
-            Text(s > 0 ? "day" : "ONE")
+            Text(s > 0 ? AppLocale.t("signal.streak.day") : ZeroLaw.dayOneParcalari.alt)
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSoluk)
         }

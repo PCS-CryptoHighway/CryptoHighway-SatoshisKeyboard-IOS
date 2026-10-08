@@ -103,7 +103,7 @@ struct SKOrsTarif: View {
                     if o.engel != "KEYS_REQUIRED" && o.tur != .max {
                         bedelSatiri(AppLocale.t("sk.ors.tarif.gold", value: "gold"), "\(o.gold)")
                         bedelSatiri(AppLocale.t("sk.ors.tarif.dolar", value: "Virtual $"),
-                                    SKStrikeBicim.dolar(Double(o.usdSent) / 100))
+                                    SKStrikeBicim.dolar(Double(o.usdSent) / 100, dil: AppLocale.paraDili))
                         malzemeSatiri
                         boostSatiri
                         sansSatiri(o)

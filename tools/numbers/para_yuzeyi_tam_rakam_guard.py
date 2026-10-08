@@ -51,11 +51,13 @@ PINLER = [
     ("View/Main/HighwayPassView.swift", "TrueScale.exact(tier.deltaGold)", 1),
     ("View/Main/HighwayPassView.swift", "TrueScale.exact(next.deltaGold)", 1),
     ("View/Main/VIP/VIPStatusView.swift", "TrueScale.exact(stipend)", 1),
-    ("View/Main/Profile/ProfileSubViews/Wallet.swift", "TrueScale.exact(Int(v))", 1),
+    # dalga-8 (2026-10-03, h.34 + KARAR 52): P1X yüzeyleri tam SANAL $'a geçti —
+    # `P1XSymbol.dolar` (÷100, `SKSanalDolar.metin`, iki hane, kısaltmasız).
+    ("View/Main/Profile/ProfileSubViews/Wallet.swift", "P1XSymbol.dolar(Double(v), dil: AppLocale.paraDili)", 1),
     ("Model/LFAStore.swift", "LFACost.onegetsuP1XExact", 1),
     ("Utils/LFACost.swift", "static var onegetsuP1XExact", 1),
     # kahraman kartı P1X pili — bakiye, yerel `n` adıyla geçtiği için fact_balance kördü
-    ("NewComponents/Activity/CharacterHeroCard.swift", "TrueScale.exact(Int(n.rounded(.down)))", 1),
+    ("NewComponents/Activity/CharacterHeroCard.swift", "P1XSymbol.dolar(userVM.wallet?.p1xBalance", 1),
 ]
 CAGRI = re.compile(r"formatToShortNumber\(([^()]*(?:\([^()]*\))?[^()]*)\)")
 

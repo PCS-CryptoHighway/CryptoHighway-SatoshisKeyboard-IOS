@@ -86,14 +86,15 @@ struct BalanceDeltaWatcher: View {
         // kaldırıldı: "+1.2K P1X" oyuncuya cüzdanına düşenden farklı bir sayı
         // gösteriyordu. Kanonik payload örneği zaten "+1,240 P1X" (bkz.
         // RealizePayload.heroText yorumu) — bu satır ona hizalandı.
-        let pretty = TrueScale.exactAmount(NSDecimalNumber(decimal: total).stringValue)
+        // dalga-8 (h.34): P1X kredisi sanal $ (÷100, tam): "+$12.40".
+        let pretty = P1XSymbol.dolar(total, dil: AppLocale.paraDili)
         let amount = NSDecimalNumber(decimal: total).intValue
         // Async hop — .onChange içinden senkron post AttributeGraph cycle üretir.
         DispatchQueue.main.async {
             NotificationCenter.default.post(
                 name: .realizePop,
                 object: RealizePayload(
-                    heroText: "+\(pretty) P1X",
+                    heroText: "+\(pretty)",
                     subtitle: "EARNED",
                     amount: amount,
                     tone: .gain,

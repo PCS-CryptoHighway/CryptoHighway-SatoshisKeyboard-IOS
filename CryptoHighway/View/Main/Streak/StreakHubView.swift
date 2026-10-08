@@ -146,7 +146,7 @@ struct StreakHubView: View {
         .onAppear {
             triggerSyncedRefresh()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
-            router.pageTitle = "LFA Hub"
+            router.pageTitle = AppLocale.t("lfa.hub.name")
             // Ryu Etkisi — chrome accent'i oturumda TEK kez içeri açılır (yalnız
             // doktrin kuşanılmışsa). Guard !chromeRevealed → tab yeniden
             // göründüğünde tekrar tetiklenmez. Mekaniğe/sayıya temas yok.
@@ -476,7 +476,9 @@ struct StreakHubView: View {
         // vaadi gerçek dışıydı; broken fazda nextStreak=1 ile hesapla.
         let broken = computeActivityPhase().broken
         let nextStreak = broken ? 1 : currentStreak + 1
-        let rewardK = nextStreak // streak × 1000 P1X → K cinsinden = streak
+        // streak × 1000 P1X (sunucu DAILY_STREAK_P1X_PER_DAY) → dalga-8 (h.34):
+        // sanal $ (÷100) = streak × $10, kısa biçim ("+$50", "+$1.5K").
+        let odulP1x = Double(nextStreak) * 1_000
         HStack(spacing: normalizeWidth(4)) {
             Image(systemName: "sparkles")
                 .font(.system(size: normalize(10), weight: .bold))
@@ -485,7 +487,7 @@ struct StreakHubView: View {
                 Text(LocalizedStringKey(broken ? "streak.reward.restart" : "streak.reward.tomorrow"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(StreakPalette.textMuted)
-                Text(verbatim: "+\(rewardK)K P1X")
+                Text(verbatim: "+" + P1XSymbol.kisaDolar(odulP1x, dil: AppLocale.paraDili))
                     .font(.inter(normalize(11), weight: .bold))
                     .foregroundStyle(StreakPalette.laserCyan)
             } else {

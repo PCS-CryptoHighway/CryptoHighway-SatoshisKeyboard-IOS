@@ -197,6 +197,11 @@ final class SKLsaViewModel {
             onizlemeBakiye = SKLsaSabitleri.stake
             kalpAtisi = -1
         }
+        // Açık odak pozisyonu sunucudan (Server `OdakSeansi.position`): uygulama
+        // yeniden açılınca pozisyon kaybolmaz, kapanış aynı `id` ile terminal
+        // yolundan gider. Alan yoksa (eski sunucu) ya da null ise eldeki kalır —
+        // seans içi kapanışı gözcü/WS (`wsKapanis`) ve `kapandi` işler.
+        if let p = s.position, p.status == "OPEN" { pozisyon = p }
         // Yeniden açılışta: Lucky Strike ateşlendiyse ve defter boşsa kurulu sayılır.
         if yeni || defter.isEmpty {
             sansli = s.powers.contains { g in s.loadout.contains { $0.id == g.itemId && $0.active.id == "lucky-strike" } }
@@ -271,10 +276,10 @@ final class SKLsaViewModel {
         } else if c.kirildi {
             SKSesCalar.ortak.cal(.hiss, kazanc: 0.45)
             SKParcacikHavuzu.ortak.yay(.steam, nokta: nokta, sayi: 16, guc: 1)
-            soyle(SKLsaMetin.f("lsa.banner.broken", SKSanalDolar.isaretli(k.pnlNetUsd)), renk: .rdlZarar)
+            soyle(SKLsaMetin.f("lsa.banner.broken", SKSanalDolar.pnl(k.pnlNetUsd, dil: AppLocale.paraDili)), renk: .rdlZarar)
         } else {
             SKSesCalar.ortak.cal(.stamp, kazanc: 0.5)
-            soyle(SKLsaMetin.f("lsa.banner.kept", SKSanalDolar.isaretli(k.pnlNetUsd)), renk: .rdlVeri)
+            soyle(SKLsaMetin.f("lsa.banner.kept", SKSanalDolar.pnl(k.pnlNetUsd, dil: AppLocale.paraDili)), renk: .rdlVeri)
         }
     }
 

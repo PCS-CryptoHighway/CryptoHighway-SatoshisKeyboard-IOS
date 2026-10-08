@@ -49,7 +49,10 @@ struct SKUstBarOzeti: Equatable {
     /// M2 kaynağı bağlayınca çip aynı yuvada belirir.
     var h2o: String? = nil
     /// Gösterilecek seri; 0 ise `DAY ONE` basılır (kırık seri sayı göstermez).
-    var seri: Int = 0
+    /// `nil` = sunucudan henüz OKUNMADI (dil-rol K10: ilerleme yalnız Signal
+    /// ziyaretinde çekiliyordu; çip önce "DAY ONE" sonra "🔥 1" diyordu —
+    /// bilinmeyen seriye "sıfır" demek uydurmadır). Okunmamış seri yalnız alev.
+    var seri: Int? = nil
     var okunmamis: Int = 0
     /// Canlılık (A8'de `HeaderView`den taşındı, eksiltme yok): soket bağlı mı
     /// ve kaç kişi çevrimiçi. `HeaderView`in üç dürüst hâli aynen —
@@ -111,11 +114,10 @@ struct SKUstBarKoprusu: ViewModifier {
         let p = signalVM.signalProgress
         let ozet = SKUstBarOzeti(
             avatarUrl: authVM.user?.avatarUrl ?? "",
-            para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100) } ?? "-",
-            gold: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
+            para: userVM.wallet.flatMap { Double($0.p1xBalance) }.map { SKSanalDolar.metin($0 / 100, dil: AppLocale.paraDili) } ?? "-",
+            gold: userVM.goldMetni,
             h2o: nil,
-            seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,
-                                          sonAktifISO: p?.lastActiveDate),
+            seri: p.map { DurustSeri.gosterilecek(sayac: $0.currentStreak, sonAktifISO: $0.lastActiveDate) },
             okunmamis: userVM.unreadNotificationCount,
             bagli: realTimeVM.isSocketConnected,
             cevrimici: realTimeVM.onlineCount
@@ -129,6 +131,8 @@ struct SKUstBarKoprusu: ViewModifier {
                 if SKUstBarDeposu.ortak.acilistaTazelenir() {
                     userVM.getUserWallet(forceRefresh: true)
                     userVM.fetchGoldItem(forceRefresh: true)
+                    // dil-rol K10: seri de açılışta okunur — tek biçim baştan.
+                    signalVM.fetchSignalProgress()
                 }
             }
             .onChange(of: ozet) { _, yeni in SKUstBarDeposu.ortak.yaz(yeni) }
@@ -321,17 +325,17 @@ struct SKUstBar: View {
                 // Seri > 0'da "Day" sözcüğü DÜŞER (M1-E · E-2, notu §9 D7):
                 // alev + sayı yeter (🔥 12), şerit 402 pt'te taşıyordu;
                 // sesli okuma `daysVoice` sözcüğü söyler (aşağıda).
-                if depo.ozet.seri > 0 {
-                    Text(verbatim: TrueScale.exact(depo.ozet.seri))
+                if let seri = depo.ozet.seri, seri > 0 {
+                    Text(verbatim: TrueScale.exact(seri))
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlMetin)
-                } else {
-                    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ (2026-09-21):
+                } else if depo.ozet.seri == 0 {
+                    // DİL — ZeroLaw durum sözü, seçili dilde (dil-rol 10-07, KARAR 58 b; 09-21 "[K]" notunun yerine):
                     //   `ZeroLaw` sözlüğü oyunun KENDİ mührüdür ve iki dilde
                     //   de aynı basılır (emsal: `HeaderView:138`,
                     //   `TopNavigatorBar:233`). Sayı yerine bir SÖZ koymak
                     //   Zero Law'ın kendisidir: "başlamamış bir seri 0 yazmaz".
-                    Text(ZeroLaw.dayOne).foregroundStyle(Color.rdlMetin)
+                    Text(verbatim: ZeroLaw.dayOne).foregroundStyle(Color.rdlMetin)
                 }
             }
             .rdlYazi(.satirMetni)
@@ -339,7 +343,7 @@ struct SKUstBar: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .accessibilityLabel(ZeroLaw.daysVoice(depo.ozet.seri))
+        .accessibilityLabel(depo.ozet.seri.map { ZeroLaw.daysVoice($0) } ?? AppLocale.t("sk.m3.durum.soruluyor"))
     }
 
     private var zilDugmesi: some View {

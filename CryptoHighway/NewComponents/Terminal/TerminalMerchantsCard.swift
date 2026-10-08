@@ -24,9 +24,9 @@ struct TerminalMerchantsCard: View {
         guard let pair = pair else { return nil }
         if isBuyMode {
             // Quote tarafını göster - önce quoteItemName, yoksa quoteAsset.
-            // PARA İŞARETİ (P1XSymbol.swift) — ham "USD" kodu sticky pair
-            // başlığına sızıyordu; oyuncunun birimi P1X.
-            return P1XSymbol.displayCode(pair.quoteItemName ?? pair.quoteAsset)
+            // Kısa etiket (R2, h.34): ham "USD"/"P1X" kodu sticky pair
+            // başlığına sızıyordu; oyuncunun birimi sanal $.
+            return P1XSymbol.kisaAd(pair.quoteItemName ?? pair.quoteAsset)
         } else {
             // Base tarafını göster
             return pair.baseItemName
@@ -78,7 +78,7 @@ struct TerminalMerchantsCard: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 0) {
-                        Text(displayAsset ?? "Select Pair")
+                        Text(displayAsset ?? AppLocale.t("terminal.selectPair"))
                             .font(.inter(normalize(13), weight: .semibold))
                             .foregroundStyle(Color.rdlMetin)
 
@@ -105,7 +105,7 @@ struct TerminalMerchantsCard: View {
                         if let pair = pair {
                             let assetToShow =
                                 isBuyMode
-                                ? (pair.quoteItemName ?? pair.quoteAsset)
+                                ? P1XSymbol.birimAdi(pair.quoteAsset, itemAdi: pair.quoteItemName, dil: AppLocale.paraDili)
                                 : pair.baseItemName
 
                             // 🔴 İKİZ (2026-09-09) — ham `== "USD"` mandalı
@@ -116,17 +116,13 @@ struct TerminalMerchantsCard: View {
                             // görünüyordu. Bu satırın ikizi TerminalCashCard
                             // içindedir (aynı cüzdan satırı, ters mod).
                             if P1XSymbol.isSoftCurrency(assetToShow) {
-                                // Wallet'tan gelen string — PARA İŞARETİ
-                                // (P1XSymbol.swift): kardeş dal ITEM ADEDİ
-                                // basıyor, iki kap ancak işaretle ayrılır.
-                                let bal = formattedPrice(
-                                    userVM.wallet?.usdBalance ?? "-"
-                                )
-                                Text(P1XSymbol.mark(bal))
+                                // Wallet'tan gelen P1X metni → sanal $ (÷100,
+                                // h.34): kardeş dal ITEM ADEDİ basıyor, iki
+                                // kap $ işaretiyle ayrılır.
+                                Text(P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili))
                                 .font(.inter(normalize(11), weight: .regular))
                                 .monospacedDigit()
                                 .foregroundStyle(Color.rdlMetin)
-                                .p1xVoice(P1XSymbol.mark(bal))
                                 // Dolumun ele düşüşü — trade sonrası bakiye
                                 // ışınlanmaz, yuvarlanır (veri-tetikli tek-atış).
                                 .contentTransition(.numericText())
@@ -138,7 +134,10 @@ struct TerminalMerchantsCard: View {
                                 // Item ise UserItem'dan gelen adedi göster —
                                 // tek sayı lehçesi (en_US grouping; `\(Int)`
                                 // interpolasyonu cihaz locale'inde gruplardı).
-                                Text(formattedQuantity(userItem?.availableQuantity ?? 0))
+                                // Gold bakiyesi TEK kaynaktan (K3).
+                                let goldMu = (isBuyMode ? pair.quoteItemCode : pair.baseItemCode) == "GOLD"
+                                Text(goldMu ? userVM.goldMetni
+                                            : formattedQuantity(userItem?.availableQuantity ?? 0))
                                     .font(
                                         .inter(11, weight: .regular)
                                     )

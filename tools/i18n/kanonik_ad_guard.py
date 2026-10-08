@@ -48,6 +48,15 @@ KOK = Path(__file__).resolve().parents[2]
 EN = KOK / 'CryptoHighway/Localization/en.lproj/Localizable.strings'
 TR = KOK / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
 TABAN = Path(__file__).resolve().parent / 'kanonik_ad_taban.txt'
+# KARAR 60 (d) — kapsam `SKUyanis.strings`e genişler (uyanış "Günlük Seri" nöbetin
+# bakmadığı tablodaydı). Anahtarlar `uyanis.*` önekli; Localizable ile çakışmaz.
+# KARAR 64 (D1) — CH 1.3 defter tabloları da (DayLedger · ParallelLanes ·
+# WhatRemains · Hunt): currentStreak/longestStreak "seri"si Daily Streak rolüdür.
+EK_TABLOLAR = [
+    (KOK / f'CryptoHighway/Localization/en.lproj/{ad}.strings',
+     KOK / f'CryptoHighway/Localization/tr.lproj/{ad}.strings')
+    for ad in ('SKUyanis', 'DayLedger', 'ParallelLanes', 'WhatRemains', 'Hunt')
+]
 
 # F3.1'in [K] listesi — ÇEVRİLMEZ kanonik adlar.
 # ⚠ Buraya ad eklemek bir SÖZLÜK kararıdır (`glossary_naming`), kod kararı değil.
@@ -68,6 +77,19 @@ FIIL_DESENI = re.compile(
 SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b', re.I)
 
 
+# ── AYNA İSTİSNASI (dalga-9, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──
+# `sk.*` anahtarlarının evi Server'dır; iOS satırı `ayna.py --i18n` ile bayt bayt
+# yazılır, elle değişirse `sk_i18n_ayna_guard` kırmızı. Server Train TR'si (KARAR 23
+# onayı BEKLİYOR) "Daily Streak"i "Günlük Seri" çevirdi; iOS onu değiştiremez,
+# mandal da yükselemez. İstisna YALNIZ bu anahtar + bu değer içindir: değer
+# değişirse (Server düzeltti, ayna tazelendi) ya da ihlal kalkarsa istisna BAYAT
+# sayılır ve nöbet kırmızıya döner — silinmesi unutulamaz. Düzeltme Server'da
+# (`src/content/sk/i18n/tr/train.json` › `etiket.seri`); DURUM açık istisnalar.
+# KAPANDI (dalga-10a, 2026-10-03): Server 935f55a2 "Daily Streak" yazdı, ayna
+# tazelendi, istisna bayatladı ve silindi. Mekanizma bir sonraki çakışma için kalır.
+AYNA_ISTISNASI = {}
+
+
 def oku(p: Path) -> dict:
     s = io.open(p, encoding='utf-8').read()
     return strings_kayitlari(s)
@@ -75,6 +97,9 @@ def oku(p: Path) -> dict:
 
 def ihlaller():
     en, tr = oku(EN), oku(TR)
+    for e_yol, t_yol in EK_TABLOLAR:
+        en.update(oku(e_yol))
+        tr.update(oku(t_yol))
     out = []
     for anahtar, e in en.items():
         t = tr.get(anahtar)
@@ -88,8 +113,16 @@ def ihlaller():
     return en, tr, out
 
 
+def ayna_ayir(tr: dict, ihl: list):
+    """İstisnayı ayırır; bayat istisnayı (değer değişti ya da ihlal kalktı) döner."""
+    tutan = [x for x in ihl if (x[1], x[3]) in AYNA_ISTISNASI]
+    kalan = [x for x in ihl if (x[1], x[3]) not in AYNA_ISTISNASI]
+    bayat = [k for k in AYNA_ISTISNASI if k not in {(x[1], x[3]) for x in tutan}]
+    return kalan, tutan, bayat
+
+
 def main() -> int:
-    for p in (EN, TR):
+    for p in (EN, TR, *[y for ikili in EK_TABLOLAR for y in ikili]):
         if not p.is_file():
             print(f'🔴 ÖLÇÜLEMEDİ: {p.name} YOK')
             return 1
@@ -99,6 +132,13 @@ def main() -> int:
     # 🔴 VAKUM: ortak anahtar kümesi boşsa iddia boşluğa bakar.
     if ortak < 100:
         print(f'🔴 ÖLÇÜLEMEDİ: yalnız {ortak} ortak anahtar — dosya biçimi değişmiş olabilir')
+        return 1
+
+    ihl, istisna, bayat = ayna_ayir(tr, ihl)
+    if bayat:
+        for a, d in bayat:
+            print(f'🔴 KANONİK AD NÖBETİ: AYNA İSTİSNASI BAYAT — `{a}` artık «{d}» değil ya da ihlal '
+                  f'kalktı; istisnayı sil (kendiliğinden kapanır kuralı)')
         return 1
 
     if not TABAN.is_file():
@@ -121,7 +161,9 @@ def main() -> int:
 
     dus = f' — DÜŞTÜ, taban {taban} güncellenebilir' if len(ihl) < taban else ''
     print(f'✅ KANONİK AD TEMİZ ({len(ihl)} ihlal ≤ taban {taban} · '
-          f'{ortak} ortak anahtar · {len(KANONIK)} ad){dus}')
+          f'{ortak} ortak anahtar · {len(KANONIK)} ad){dus}'
+          + (f' · ⓘ ayna istisnası {len(istisna)} (Server\'a: '
+             + ', '.join(x[1] for x in istisna) + ')' if istisna else ''))
     return 0
 
 

@@ -19,7 +19,14 @@ yoktu. Bu betik nöbetin üç yasasını ve vakum çapasını birer mutasyonla s
 Kum havuzu `ayna_mutasyon.py` ile AYNIDIR ve aynı gerekçeyle: nöbet
 `ayna.py --denetle`yi çağırır, ayna da BAŞKA DEPODAKİ Server kataloğunu okur;
 worktree'de o yol yoktur. Havuz depo düzeninin birebir kopyasıdır; gerçek
-ağaç dokunulmaz (`git status --porcelain` önce = sonra).
+ağaç dokunulmaz (`git status --porcelain` önce = sonra). Server tarafı:
+    <tmp>/Server/src/content/sk/info/{*.icerik.json,index.json} + info-tr/
+Kaynak katalog gerçek Server'dan alınır (köprü `--yol`, yoksa üst klasörler);
+bulunamazsa manifestin aynalı kopyalarından (`aynali` + `aynaliTr`) kurulur ve
+karne bunu söyler. Havuzu bu dosya kendi kurar (`havuz_kur`): TR aynasından
+(2026-09-28) beri `ayna.py` `info/index.json › tr.onayli` ve `info-tr/` ister,
+ithal edilen kurucu bunları kopyalamıyordu ve sınav ön koşulda "TR anahtarı
+okunamadı" ile düşüyordu (kardeş onarım `ayna_mutasyon.py` @ ca32a256).
 
 ⚠ Bu dosya nöbet DEĞİLDİR: dosya YAZAR; koşucunun keşif deseni bilerek tek
   parça yazılmaz (emsal activity_kart_envanteri).
@@ -27,6 +34,8 @@ ağaç dokunulmaz (`git status --porcelain` önce = sonra).
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,7 +44,55 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True   # ithal, depoya __pycache__ bırakmasın
 sys.path.insert(0, str(KOK / "tools" / "sk-bilgi"))
-import ayna_mutasyon as havuz  # noqa: E402  (aynı havuz kurucusu)
+import ayna_mutasyon as havuz  # noqa: E402  (yollar, özet, koşucu)
+
+
+def server_bul() -> Path | None:
+    """Önce köprünün `--yol` kipi (paralel dalda `SK_SUNUCU_WORKTREE`): ayna
+    hangi Server'dan yazıldıysa sınav onu kopyalar. Köprü yoksa üst klasörler."""
+    kopru = KOK / "tools" / "ortak" / "sunucu_koprusu.sh"
+    if kopru.is_file():
+        r = subprocess.run(["bash", str(kopru), "--yol"], capture_output=True, text=True)
+        aday = Path(r.stdout.strip()) / "src" / "content" / "sk" / "info"
+        if r.returncode == 0 and r.stdout.strip() and aday.is_dir():
+            return aday
+    for ata in KOK.parents:
+        aday = ata / havuz.REL_SERVER_INFO
+        if aday.is_dir():
+            return aday
+    return None
+
+
+def havuz_kur(td: Path) -> tuple[Path, str]:
+    ios = td / "IOS"
+    for rel in (havuz.REL_NOBET, havuz.REL_AYNA, havuz.REL_KAYNAKPY):
+        (ios / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KOK / rel, ios / rel)
+    shutil.copytree(KOK / havuz.REL_SK, ios / havuz.REL_SK)
+    hedef = td / havuz.REL_SERVER_INFO
+    hedef.mkdir(parents=True)
+    hedef_tr = hedef.parent / "info-tr"
+    kaynak = server_bul()
+    if kaynak is not None:
+        for p in kaynak.glob("*.icerik.json"):
+            shutil.copy2(p, hedef / p.name)
+        if (kaynak / "index.json").is_file():
+            shutil.copy2(kaynak / "index.json", hedef / "index.json")
+        if (kaynak.parent / "info-tr").is_dir():
+            shutil.copytree(kaynak.parent / "info-tr", hedef_tr)
+        nereden = f"gerçek Server: {os.path.relpath(kaynak, KOK)}"
+    else:
+        man = json.loads((KOK / havuz.REL_ICERIK / "AYNA.json").read_text(encoding="utf-8"))
+        for ad in man.get("aynali", {}):
+            shutil.copy2(KOK / havuz.REL_ICERIK / ad, hedef / ad)
+        hedef_tr.mkdir()
+        onayli = []
+        for ad in man.get("aynaliTr", {}):
+            shutil.copy2(KOK / havuz.REL_SK / "Bilgi" / "icerik-tr" / ad, hedef_tr / ad)
+            onayli.append(ad.removesuffix(".icerik.tr.json"))
+        (hedef / "index.json").write_text(json.dumps({"tr": {"onayli": onayli}}), encoding="utf-8")
+        nereden = "Server bulunamadı → manifestin aynalı kopyalarından kuruldu"
+    return ios, nereden
 
 
 def mutasyonlar(ios: Path):
@@ -75,6 +132,10 @@ def mutasyonlar(ios: Path):
          metin("    let dengeler: [String]?\n",
                "    let dengeler: [String]?\n    // let urun: String?\n"),
          0, "✅ sk_bilgi_kapsami"),
+        # 2026-10-01 ölçüldü: kodda 107 kimlik (desen 5 · 55 · 60); bu beşi
+        # yalnız `bilgiKimligi:` deseninde. Desen körleşince 102 ≥ ASGARI 5 →
+        # nöbet YEŞİL kalır: açık nöbetin vakum çapasında (5 bayat), sınavın
+        # değil. K5 gevşetilmez; nöbet onarılınca kendiliğinden yeşile döner.
         ("K5 VAKUM kimlik taraması kör", dunya,
          metin("bilgiKimligi: \"", "bilgiKimligiX: \"", say=5),
          1, "VAKUM — kodda"),
@@ -86,7 +147,7 @@ def main() -> int:
     satirlar, gecen, toplam = [], 0, 0
     with tempfile.TemporaryDirectory(prefix="kapsam-mutasyon-") as t:
         td = Path(t)
-        ios, nereden = havuz.havuz_kur(td)
+        ios, nereden = havuz_kur(td)
         if havuz.ozet(ios / havuz.REL_NOBET) != havuz.ozet(KOK / havuz.REL_NOBET):
             print("🔴 ÖN KOŞUL — havuzdaki nöbet asılla bayt bayt aynı değil.")
             return 2

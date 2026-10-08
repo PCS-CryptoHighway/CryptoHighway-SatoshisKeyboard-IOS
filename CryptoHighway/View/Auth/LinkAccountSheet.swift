@@ -104,7 +104,7 @@ struct LinkAccountSheet: View {
             switch step {
             case .credentials:
                 VStack(spacing: normalizeHeight(12)) {
-                    TextField("Email", text: $email)
+                    TextField(AppLocale.t("auth.link.email"), text: $email)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -112,7 +112,7 @@ struct LinkAccountSheet: View {
                         .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
                         .foregroundStyle(Color.rdlMetin)
 
-                    SecureField("Password (min 8)", text: $password)
+                    SecureField(AppLocale.t("auth.link.password"), text: $password)
                         .padding(normalize(12))
                         .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
                         .foregroundStyle(Color.rdlMetin)
@@ -141,7 +141,7 @@ struct LinkAccountSheet: View {
                     .padding(.top, normalizeHeight(20))
                     .padding(.horizontal, normalizeWidth(24))
 
-                TextField("Code", text: $code)
+                TextField(AppLocale.t("auth.link.code"), text: $code)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
                     .font(.system(size: normalize(20), weight: .bold, design: .monospaced))

@@ -73,6 +73,15 @@ final class SKTerminalDurumu {
     /// oyuncuya okunur (`yutan_dusus_guard` bu huniyi konuşan dal sayar).
     func hataGoster(_ e: Error) { durumSatiri = SKTerminalHatasi.sinifla(e) }
 
+    /// Girdi alanına UYGULAMANIN yazdığı sayı (dil-rol K7): ondalık ayraç
+    /// seçili dilden (TR `2,99` · EN `2.99`), binlik yok — klavye TR'de virgül
+    /// verir; `sayi` iki ayracı da okur. Tek kapı: %10 çipi, TP/SL/TRAIL ön
+    /// dolumu, ajan ön dolumu (nöbet `dil_rol_guard` G1).
+    nonisolated static func girdiMetni(_ v: Double, hane: Int? = nil, dil: SKParaDili) -> String {
+        let ham = hane.map { String(format: "%.\($0)f", v) } ?? (v == v.rounded() ? String(Int(v)) : String(v))
+        return ham.replacingOccurrences(of: ".", with: dil.ondalik)
+    }
+
     /// "1,250.50" · "1250,5" · "1250" → 1250.5 (oyuncu yazımı; virgül de nokta da).
     static func sayi(_ s: String) -> Double? {
         let t = s.replacingOccurrences(of: " ", with: "")

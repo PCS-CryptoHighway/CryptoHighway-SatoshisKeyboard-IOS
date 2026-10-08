@@ -360,7 +360,7 @@ struct ItemStageView: View {
                     statCell("GILDED ★", RelicTime.stampLabel(item.gildedAt) ?? "EARNED", accent: .brandGold)
                 } else {
                     // Dürüst eksiklik — kazanılmamış yaldız brandGold DEĞİL.
-                    statCell("GILDED", "NOT YET — EARNED IN USE", accent: Color.white.opacity(0.35))
+                    statCell("GILDED", ZeroLaw.notYet + " — " + AppLocale.t("item.gilded.inUse"), accent: Color.white.opacity(0.35))
                 }
             }
 
@@ -489,7 +489,7 @@ struct ItemStageView: View {
     }
     /// CreateStoreItem envanter filtresiyle birebir aynı satılabilirlik kuralı.
     private var isSellable: Bool {
-        item.availableQuantity > 0 && item.itemCode != "GOLD"
+        item.availableQuantity > 0 && item.itemCode != "GOLD" && item.aktarilabilir
     }
 
     private var actionBand: some View {

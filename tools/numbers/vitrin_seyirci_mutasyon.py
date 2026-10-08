@@ -149,7 +149,8 @@ def mv11():
 
 def mv12():
     """Y13 — bir metin sabit puntoya döner."""
-    degistir(SHEET, ".font(WitnessTip.inter(15, weight: .bold))", ".font(.inter(normalize(15), weight: .bold))")
+    # çapa 2026-10-02: başlık 15 → 14 punto
+    degistir(SHEET, ".font(WitnessTip.inter(14, weight: .bold))", ".font(.inter(normalize(14), weight: .bold))")
 
 
 def mv13():

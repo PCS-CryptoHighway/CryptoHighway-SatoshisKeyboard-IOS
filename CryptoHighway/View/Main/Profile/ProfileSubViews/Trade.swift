@@ -180,9 +180,12 @@ struct Trade: View {
             },
             content: { item in
                 DeleteItemSheet(
-                    title: "Delete Listing?",
+                    title: AppLocale.t("market.delete.title"),
                     description:
                         "This will remove your listing from the market.\n You can’t undo this action.",
+                    // Ret eskiden SESSİZDİ (`deleteStoreItemError` burada
+                    // okunmuyordu); artık Delete tuşunun altında.
+                    hata: storeItemsVM.deleteStoreItemError,
                     action: {
                         storeItemsVM.deleteStoreItem(id: item.id) {
                             selectedTrade = nil
@@ -338,8 +341,8 @@ struct Trade: View {
                             // PARA İŞARETİ (P1XSymbol.swift) — teklif künyesi
                             // ham backend kodunu ("USD") basıyordu.
                             price:
-                                "\(item.storeItemPrice) \(P1XSymbol.displayCode(item.storeItemCurrency))",
-                            requestPrice: "\(item.bid) \(P1XSymbol.displayCode(item.currency))",
+                                P1XSymbol.tutar(item.storeItemPrice, birim: item.storeItemCurrency, dil: AppLocale.paraDili),
+                            requestPrice: P1XSymbol.tutar(item.bid, birim: item.currency, dil: AppLocale.paraDili),
                             acceptAction: {
                                 acceptSelectedBid = item
                             },
@@ -425,8 +428,8 @@ struct Trade: View {
                             tradeText:
                                 item.storeItemName,
                             price:
-                                "\(item.storeItemPrice) \(P1XSymbol.displayCode(item.storeItemCurrency))",
-                            requestPrice: "\(item.bid) \(P1XSymbol.displayCode(item.currency))",
+                                P1XSymbol.tutar(item.storeItemPrice, birim: item.storeItemCurrency, dil: AppLocale.paraDili),
+                            requestPrice: P1XSymbol.tutar(item.bid, birim: item.currency, dil: AppLocale.paraDili),
                             // Yalnız AÇIK teklif geri çekilebilir; kapanmış
                             // teklifin rezervi zaten iade edilmiştir.
                             cancelAction: item.status == "PLACED"

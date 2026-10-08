@@ -101,8 +101,24 @@ struct AllTimeRankInfo: Codable {
     }
 }
 
+/// 🔴 ZARF İKİ BİÇİMDE OKUNUR (A-17 ölçümü, 2026-10-01). Server
+/// `statistics.controller.ts` `res.json(result)` yollar — `{daily, weekly,
+/// monthly, allTime, sealed}`, `data` zarfı YOK. Bu tip yalnız zarfı
+/// bekliyordu: her cevap `keyNotFound(data)` ile düşüyor, PROOF SKINS mühür
+/// rafı "DID NOT ANSWER" diyor, LFA mühür töreni hiç ateşlenmiyordu.
+/// Server'a dokunulmadı: iki biçim de aynı alana iner, tüketiciler değişmez.
 struct StatisticsResponse: Decodable {
     let data: UserLeaderboardStatistics
+
+    private enum Zarf: String, CodingKey { case data }
+
+    init(from decoder: Decoder) throws {
+        if let zarf = try? decoder.container(keyedBy: Zarf.self), zarf.contains(.data) {
+            data = try zarf.decode(UserLeaderboardStatistics.self, forKey: .data)
+        } else {
+            data = try UserLeaderboardStatistics(from: decoder)
+        }
+    }
 }
 
 // MARK: - Service

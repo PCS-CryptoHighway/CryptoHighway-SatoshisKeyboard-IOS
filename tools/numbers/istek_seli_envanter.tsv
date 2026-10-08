@@ -1,0 +1,38 @@
+# İSTEK SELİ — YOKLAMA DEFTERİ (istek_seli_guard S5) · ilk ölçüm 2026-10-02 (taban 92cf0053)
+# Satır: dosya (CryptoHighway/ altı) <TAB> yineleyen yapı sayısı <TAB> sınıf <TAB> not
+# Yineleyen yapı = Timer.publish(every:) · scheduledTimer(repeats: true) · makeTimerSource ·
+#   içinde Task.sleep olan "while !Task.isCancelled|true". Sayı nöbetin keşfiyle birebir tutmalı.
+# Sınıflar:
+#   geri-cekilmeli  boş/hata/429'da IstekGeriCekilme ya da WSGeriCekilme ile seyrelir (nöbet doğrular)
+#   sabit-kadans    ağ var, sabit aralık, hata/429'da seyrelmez — AÇIK İSTİSNA (mandal, yalnız düşer)
+#   hata-durur      hata/429'da döngü DURUR; yeniden başlaması anahtar değişimine bağlı
+#   ws-nabiz        WebSocket çerçevesi (HTTP değil; ağ kalkanına sayılmaz)
+#   agsiz           ağ çağrısı yok (UI sayacı, ses, test sürücüsü)
+# Açık istisna kapanışı: sabit-kadans satırı geri-cekilmeli ya da hata-durur olunca taban bir düşer.
+# MANDAL sabit-kadans = 15
+Service/RealTime/PriceTickService.swift	1	geri-cekilmeli	/market/tickers 5 s; boş/hata → IstekGeriCekilme (→ 30 s), 429 → tavan (2026-10-02)
+SK/Coin/SKCoinsGovdesi.swift	1	geri-cekilmeli	/marketplace/snapshot/:id çift başına 10 s (sk-coins); hiç defter yok/429 → IstekGeriCekilme (≥ 10 s, tavan 30 s), kapalı → biter (dalga-6 birleşimi, 2026-10-02)
+SK/Terminal/SKEmirPaneli.swift	1	hata-durur	POST /sk/terminal/quote 5 s; her hata döngüyü durdurur (:178)
+Service/RealTime/RealTimeService.swift	1	ws-nabiz	WS ping 30 s; yeniden bağlanma WSGeriCekilme (1→30 s)
+SK/Uyanis/SKUyanisAkisi.swift	3	sabit-kadans	onboarding arcade round/entry 500 ms, strike ≤ 1 s; hata try? ile yutulur, aynı kadans
+SK/Ekranlar/Manipulation/SKManipulationEkrani.swift	1	sabit-kadans	5 s + WS sinyali (≤ 4 Hz); tik başına 5 paralel GET
+SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift	1	sabit-kadans	/sk/launch/feed 5 s + WS sinyali (≤ 4 Hz); kapalıyken de dener
+View/Main/Terminal/NewTerminalViewModel.swift	1	sabit-kadans	Classic terminal pairs/snapshot/quote 5 s; onDisappear durur
+SK/Arena/SKArenaViewModel.swift	1	sabit-kadans	kuyruk durumu 5 s (kuyruktayken); kapat() onDisappear
+SK/Arena/SKArenaRoyaleViewModel.swift	1	sabit-kadans	royale durumu 5 s (LIVE değilken)
+View/Main/Terminal/TerminalCaravanView.swift	1	sabit-kadans	8 s, scenePhase == .active kapılı (bu uygulamada scenePhase hep arkada — tetiklenmiyor olabilir, ÖLÇÜLMEDİ)
+ViewModel/ClashViewModel.swift	1	sabit-kadans	kuyruk durumu 10 s (inQueue)
+NewComponents/Common/TopNavigatorBar.swift	2	sabit-kadans	signal ilerlemesi 15 s (uçuş kilidi yok) + 30 s saat (ağsız)
+SK/Terminal/SKKulvarPaneli.swift	1	sabit-kadans	/sk/terminal/lanes 60 s
+SK/Terminal/SKAkisPaneli.swift	1	sabit-kadans	/sk/terminal/flow 60 s
+SK/Terminal/SKTahtaPaneli.swift	1	sabit-kadans	/sk/terminal/board 60 s
+Components/DailyReturn/DailyReturnSceneHost.swift	1	sabit-kadans	60 s, yalnız nextClaimAt geçtikten sonra; düşerse 60 s'de bir yineler
+Service/AnalyticsManager.swift	1	sabit-kadans	analitik boşaltma 30 s (tampon boşken istek yok)
+Service/Core/SKSunucuKesfiProbu.swift	1	sabit-kadans	DEBUG ölçüm probu, yalnız -sk_kesif_probe argümanıyla; 1 s
+SK/Klavye/SKKlavyeKademeGorunumu.swift	1	agsiz	kor sızıntısı (görsel)
+SK/Lfk/SKLaserProbu.swift	1	agsiz	DEBUG oto-oyuncu sürücüsü 15 ms (yerel dokunuş)
+SK/Uyanis/SKUyanisStrike.swift	1	agsiz	halka tıkı (ses)
+View/Auth/AuthOptions.swift	1	agsiz	görsel döndürme
+View/Auth/VerifyEmail.swift	1	agsiz	yeniden gönder geri sayımı 1 s
+View/Auth/ForgotPassword/ForgotPasswordVerify.swift	1	agsiz	yeniden gönder geri sayımı 1 s
+View/Main/Game/LFAPlayView.swift	2	agsiz	koç + APS sayaçları (yerel)

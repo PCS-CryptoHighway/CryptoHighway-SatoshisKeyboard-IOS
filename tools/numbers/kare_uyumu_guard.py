@@ -619,28 +619,17 @@ def main() -> int:
 
     kareler = sorted(p for p in KARE_DIZINI.glob("*.png"))
     if not kareler:
-        # ═══ M1-B5 PENCERESİ (Reader hükmü 2026-09-21) ═════════════════════
-        # 2.0 klonu taze: `karne/*` versiyonlanmaz (.gitignore), kareler
-        # uygulamayı `-uiProbe` ile koşturunca doğar. Taze klonda bu nöbet
-        # TANIMI GEREĞİ kırmızıdır ve bu bir ihlal değil, ÜRETİLMEMİŞ
-        # ÖLÇÜMDÜR. Kareler M1-B5'in ilk karnesinde doğar.
-        #
-        # 🔴 KALICI DEĞİL — İKİ YOLDAN BİRİYLE ÖLÜR:
-        #   (a) kareler doğduğu an bu dal hiç çalışmaz, ölçüm normale döner;
-        #   (b) doğmazsa SON KULLANMA 2026-10-05 (14 gün) — o tarihten sonra
-        #       kırmızı yanar ve hiçbir şey onu susturmaz.
-        # Tarih uzatmak isteyen, uzatmayı BURAYA gerekçesiyle yazmak zorunda.
-        import datetime as _dt
-        _son = _dt.date(2026, 10, 5)
-        _bugun = _dt.date.today()
-        if _bugun <= _son:
-            _kalan = (_son - _bugun).days
-            print(f"ⓘ M1-B5 PENCERESİ — {KARE_DIZINI} altında kare YOK, ölçüm henüz üretilmedi")
-            print(f"   Kareler `-uiProbe` koşusuyla doğar; 2.0 klonunda henüz koşulmadı.")
-            print(f"   Son kullanma: {_son} · kalan {_kalan} gün. Kareler doğarsa bu dal hiç çalışmaz.")
-            return 0
+        # ⓘ M1-B5 PENCERESİ KAPANDI (2026-10-02, IOS-1005 · DURUM AÇIK
+        #   İSTİSNALAR #3): taze klonda kare yokken bu dal tarihli bir
+        #   muafiyetle 0 dönüyordu (Reader hükmü 2026-09-21; son gün
+        #   2026-10-05, ertesi gün 🔴). Kapanma koşulu (a) gerçekleşti:
+        #   42 oturumlu `-uiProbe` karesi depoda (`4dd427c6`, `.gitignore`
+        #   istisnası `7df2da81`) — taze klon da kareyle doğar. Vakum
+        #   tabanının emsaliyle (`b59bb2cb`) tarihli dal söküldü: kare yoksa
+        #   HER GÜN kırmızı. Mutasyon `kare_uyumu_mutasyon.py` `kareler-yok`.
         print(f"🔴 VAKUM — {KARE_DIZINI} altında kare yok; ölçüm YAPILMADI")
-        print(f"   M1-B5 penceresi {_son} tarihinde DOLDU — karne kareleri hâlâ üretilmedi.")
+        print("   Kareler depoda yaşar (`karne/probe/*.png`); `-uiProbe` koşusuyla "
+              "yeniden üretilir (scripts/sim-probe.sh).")
         return 1
 
     tablo: dict[str, tuple[dict, dict]] = {}

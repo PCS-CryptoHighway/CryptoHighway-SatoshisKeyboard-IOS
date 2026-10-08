@@ -81,8 +81,9 @@ struct Wallet: View {
                     Text(AppLocale.t("wallet.milestone.new"))
                         .foregroundStyle(walletAccent.opacity(0.75))
                         .rdlYazi(.bolum)
-                    // GEREK-0084 · bakiye eşiği bir FACT'tir; "1M" değil "1,000,000".
-                    Text("\(TrueScale.exact(Int(v))) P1X")
+                    // GEREK-0084 · bakiye eşiği bir FACT'tir; "1M" değil tam.
+                    // dalga-8: eşik P1X'tir (10K…100M) → sanal $ (÷100, h.34).
+                    Text(P1XSymbol.dolar(Double(v), dil: AppLocale.paraDili))
                         .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                         .foregroundStyle(walletAccent)
                         .shadow(color: walletAccent.opacity(0.5), radius: 12)
@@ -524,15 +525,10 @@ struct Wallet: View {
                     .tracking(2)
 
                 // Balance — primary display.
-                // PARA İŞARETİ (P1XSymbol.swift) — ekranın EN BÜYÜK rakamı
-                // işaretsiz basıyordu, oysa hemen altındaki kategori kartları
-                // glif taşıyor. Hero punto → ÇİZİLMİŞ glif (aynı reçete).
+                // Ekranın EN BÜYÜK rakamı: P1X bakiyesi → sanal $ (÷100,
+                // h.34 + KARAR 52). X⃒ glifi 2026-10-03'te kalktı.
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    P1XGlyph(
-                        size: normalize(34),
-                        font: .inter(normalize(32), weight: .black)
-                    )
-                    Text(TrueScale.exactMoney(toplamGosterim))
+                    Text(P1XSymbol.dolar(toplamGosterim, dil: AppLocale.paraDili))
                         .contentTransition(.numericText())
                 }
                 .font(.inter(normalize(32), weight: .black))
@@ -543,7 +539,6 @@ struct Wallet: View {
                 // kenarlarına sıfır padding ile dayanıyordu; minimum yatay
                 // nefes garantisi (minimumScaleFactor zaten mevcut).
                 .padding(.horizontal, normalizeWidth(16))
-                .p1xVoiceGroup(TrueScale.exactMoney(toplamGosterim))
 
                 // 🔴 PK-compliance-11 — Apple 3.1.5(a): BAKİYE İŞARETSİZDİ.
                 //
@@ -624,21 +619,15 @@ struct Wallet: View {
                     .foregroundStyle(Color.brandCyan.opacity(0.6))
             }
 
-            // PARA İŞARETİ (P1XSymbol.swift) — cüzdan bakiyesi P1X'tir.
-            // Hero punto → ÇİZİLMİŞ glif (mono gövdeyle uyumlu çizgi).
+            // Cüzdan bakiyesi P1X → sanal $ (÷100, h.34).
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                P1XGlyph(
-                    size: normalize(28),
-                    font: .system(size: normalize(24), weight: .bold, design: .monospaced)
-                )
-                Text(TrueScale.exactMoney(balance))
+                Text(P1XSymbol.dolar(balance, dil: AppLocale.paraDili))
                     .font(.system(size: normalize(24), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
             .foregroundStyle(Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .p1xVoiceGroup(TrueScale.exactMoney(balance))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(16))
@@ -812,29 +801,22 @@ struct Wallet: View {
                 }
             }
 
-            // PARA İŞARETİ (P1XSymbol.swift) — CryptoMarket havuzu P1X'tir.
+            // CryptoMarket havuzu P1X → sanal $ (÷100, h.34).
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                P1XGlyph(
-                    size: normalize(28),
-                    font: .system(size: normalize(24), weight: .bold, design: .monospaced)
-                )
-                Text(TrueScale.exactMoney(pazarGosterim))
+                Text(P1XSymbol.dolar(pazarGosterim, dil: AppLocale.paraDili))
                     .font(.system(size: normalize(24), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
             .foregroundStyle(Color.rdlMetin)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .p1xVoiceGroup(TrueScale.exactMoney(pazarGosterim))
 
             // uPNL mini bar if positions exist
             if hasPositions {
-                let pnlSign = isPositive && pnl != 0 ? "+" : ""
-                // PARA İŞARETİ (P1XSymbol.swift) — uPNL P1X cinsindendir.
-                let pnlString = P1XSymbol.mark(
-                    sign: pnlSign,
-                    String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
-                )
+                // dalga-8 (h.34 + KARAR 52): uPNL P1X'tir → sanal $ (÷100).
+                // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
+                let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                                        : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
 
                 HStack(spacing: normalizeWidth(6)) {
                     Text("uPNL")
@@ -848,7 +830,6 @@ struct Wallet: View {
                         .animation(.easeInOut(duration: 0.3), value: pnl)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(pnlString)
                 }
                 .padding(.top, normalizeHeight(2))
             }
@@ -911,12 +892,10 @@ struct Wallet: View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
         let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
-        let pnlSign = isPositive && pnl != 0 ? "+" : ""
-        // PARA İŞARETİ (P1XSymbol.swift) — realize edilecek PnL P1X cinsindendir.
-        let pnlString = P1XSymbol.mark(
-            sign: pnlSign,
-            String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
-        )
+        // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
+        // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
+        let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                                : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
         let count = positionsVM.openPositions.count
 
         return VStack(spacing: normalizeHeight(20)) {
@@ -947,13 +926,12 @@ struct Wallet: View {
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
-                    // PARA İŞARETİ (P1XSymbol.swift) — havuz bakiyesi P1X.
-                    Text(P1XSymbol.mark(formattedPrice(cryptoBalance)))
+                    // havuz bakiyesi P1X → sanal $ (÷100, h.34; P1XSymbol.dolar).
+                    Text(P1XSymbol.dolar(cryptoBalance, dil: AppLocale.paraDili))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(P1XSymbol.mark(formattedPrice(cryptoBalance)))
                 }
 
                 Divider().background(.colorTextDark.opacity(0.1))
@@ -968,7 +946,6 @@ struct Wallet: View {
                         .foregroundStyle(pnlColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(pnlString)
                 }
             }
             .padding(normalizeWidth(16))

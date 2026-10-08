@@ -30,9 +30,11 @@ import glob
 import os
 import re
 import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SUNUCU = os.path.join(os.path.dirname(IOS_KOK), "CryptoH1", "CryptoHighwayServer")
+SUNUCU = str(ortak_kok("kardes"))
 
 TARANAN_KOKLER = [
     "/tmp",

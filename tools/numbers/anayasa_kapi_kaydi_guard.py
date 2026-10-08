@@ -53,9 +53,11 @@ import re
 import tokenize
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS = Path(__file__).resolve().parents[2]
-SRV = Path.home() / 'Documents' / 'CryptoH1' / 'CryptoHighwayServer'
+SRV = ortak_kok("ev")
 ANAYASA = Path.home() / '.claude' / 'plans' / 'piksel' / 'anayasa.json'
 
 GEREK = re.compile(r'GEREK-(\d{4})')

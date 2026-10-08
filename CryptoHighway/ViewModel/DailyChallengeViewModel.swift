@@ -29,7 +29,8 @@ final class DailyChallengeViewModel: ObservableObject {
 
     /// PULSE kaynağı — sunucu alanlarından saf türetme: hedef karşılandı ve
     /// henüz claim edilmedi. Kural uydurma yok; iki alan da backend'in.
-    var pulseClaimable: Bool { status?.hasMet == true && status?.claimed == false }
+    // KARAR 53 (d): reddedilecek toplama nabız çağırmaz (sunucu yüklemi).
+    var pulseClaimable: Bool { status?.toplanabilir == true }
 
     /// Defter tazelemesi için tek kapı — 60 sn pencere; PulseLedger.refresh()
     /// foreground/claim/gün-dönümünde çağırır, fırtına üretmez.
@@ -128,12 +129,12 @@ final class DailyChallengeViewModel: ObservableObject {
                         description: String(
                             format: AppLocale.t(isFirstEverClaim
                                 ? "daily.claim.body.first" : "daily.claim.body"),
-                            "\(result.rewardP1x)"),
+                            // dalga-8 (h.34): P1X → sanal $ (÷100).
+                            P1XSymbol.dolar(Double(result.rewardP1x), dil: AppLocale.paraDili)),
                         categoryColor: isFirstEverClaim ? Color.brandPurpleHex : Color.brandGoldHex,
                         icon: isFirstEverClaim ? "flame.fill" : "calendar.badge.clock",
-                        headerLabel: isFirstEverClaim
-                            ? "◇  FIRST DAILY CLAIM  ◇"
-                            : "◇  DAILY OPERATION COMPLETE  ◇",
+                        headerLabel: AppLocale.t(isFirstEverClaim
+                            ? "daily.cer.header.first" : "daily.cer.header"),
                     )
                     NotificationCenter.default.post(
                         name: .achievementUnlocked,

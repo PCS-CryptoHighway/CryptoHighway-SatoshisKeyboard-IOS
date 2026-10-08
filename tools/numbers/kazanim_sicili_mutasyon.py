@@ -38,8 +38,12 @@ SWIFT = [D["model"], D["kaide"], D["detay"], D["metin"], D["ekran"], D["koken"],
 
 # (ad, kırdığı yasa, dosya, eski, yeni, beklenen)  beklenen: "KIRMIZI" | "YESIL"
 MUTASYONLAR = [
+    # 🔴 (2026-10-02 · mutasyon süpürmesi) Y7 artık raf (`KazanimIzi`) ile sahne
+    #   (`KokenKapisi`) yazarının EŞİTLİĞİNİ de ölçüyor; yalnız rafı değiştiren
+    #   M1 Y1'e ek olarak Y7 YAZAR AYRIŞTI da yakıyordu (tek-yasa=False). Kanal
+    #   İKİ yerde birlikte olmayan dosyaya taşınır: yalnız Y1 sorusu kalır.
     ("M1 kanalsız hat", "Y1",
-     "model",
+     "model+koken",
      'case .olay:  return "src/features/reward/early-user-reward.service.ts"',
      'case .olay:  return "src/features/sezon/sezon.dilimi.ts"',
      "KIRMIZI"),
@@ -139,15 +143,17 @@ def main() -> int:
 
     karne, hatali = [], 0
     for ad, yasa, hedef, eski, yeni, beklenen in MUTASYONLAR:
-        yol = D[hedef]
-        metin = yol.read_text(encoding="utf-8")
-        if eski not in metin:
+        # hedef "a+b": aynı çapa her dosyada birlikte değişir (ayna çiftleri)
+        yollar = [D[h] for h in hedef.split("+")]
+        metinler = [y.read_text(encoding="utf-8") for y in yollar]
+        if any(m.count(eski) != 1 for m in metinler):
             print(f"❌ {ad}: çapa BULUNAMADI — mutasyon UYGULANMADI (sıfırıncı soru).")
             hatali += 1
             continue
-        yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+        for y, m in zip(yollar, metinler):
+            y.write_text(m.replace(eski, yeni, 1), encoding="utf-8")
 
-        derlendi = parse_ok() if yol.suffix == ".swift" else True
+        derlendi = parse_ok() if any(y.suffix == ".swift" for y in yollar) else True
         kod, cikti = nobet()
         sonuc = "KIRMIZI" if kod != 0 else "YESIL"
         geri_al()

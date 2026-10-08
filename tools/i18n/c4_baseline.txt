@@ -1,4 +1,4 @@
-644
+587
 # strings_doctor C4 tabanı — CÜMLE-ANAHTAR (anahtarın kendisi bir cümle).
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.
 #
@@ -46,3 +46,5 @@
 # 2026-09-13 · MANDAL: taban 716 → 710 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-30 · MANDAL: taban 710 → 645 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-30 · MANDAL: taban 645 → 644 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-10-01 · MANDAL: taban 644 → 588 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-10-03 · MANDAL: taban 588 → 587 — strings_doctor otomatik kilitledi [agac: kirli].

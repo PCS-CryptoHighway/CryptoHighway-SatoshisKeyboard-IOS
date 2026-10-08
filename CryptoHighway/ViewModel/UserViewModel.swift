@@ -61,11 +61,35 @@ final class UserViewModel: ObservableObject {
             IdentitySet.refreshSetCompleteBridge(items: userItems)
         }
     }
+    /// Envanter bütün sayfalarıyla en az bir kez OKUNDU mu (A-18 ölçümü,
+    /// 2026-10-01). `userItems.isEmpty` bunu söyleyemez: boş envanter de
+    /// gerçek bir cevaptır, okunmamış envanter de boştur. Başarım tabanı
+    /// (`AchievementVeriKapisi`) bu bayrağı okur.
+    @Published private(set) var envanterTam = false
     /// 🔴 İ3 (2026-08-24) — oyunun TAM katalog aynası. `userItems`ten AYRI:
     /// biri "neye sahibim", diğeri "oyunda ne var". Fark = kilitli vitrin.
     @Published private(set) var itemCatalog: [Item] = []
     private var catalogFetchedAt: Date? = nil
     @Published var goldItem: UserItem? = nil
+    /// GOLD ucu (`itemCode=GOLD`) en az bir kez BAŞARIYLA cevap verdi mi.
+    /// Sunucu `quantity > 0` süzer (`user.item.service.ts` liste ucu): Gold'u 0
+    /// olan oyuncuda GOLD satırı HİÇ gelmez. "Cevap geldi, satır yok" = 0'dır;
+    /// "cevap gelmedi" = bilinmiyor. İkisi aynı şekle sahip olamaz.
+    @Published private(set) var goldYanitlandi = false
+
+    /// GOLD BAKİYESİ — TEK KAYNAK (elle doğrulama K3, 2026-10-02: Gold 0 üç
+    /// yerde üç biçimdi: üst çubuk "-", Caravan onayı "—", OFFERS "0").
+    /// `nil` = sunucu henüz söylemedi · `0` = söyledi, Gold yok (para yüzeyi:
+    /// 0 gerçek değerdir, `ZeroLaw` kapsamı dışı).
+    var goldBakiyesi: Int? {
+        if let goldItem { return goldItem.availableQuantity }
+        return goldYanitlandi ? 0 : nil
+    }
+
+    /// Oyuncunun Gold'unu basan HER yüzey bu metni basar (rol kuralı; nöbet
+    /// `gold_bakiye_bicimi_guard`): bilinen → `TrueScale.exact` ("0" dahil),
+    /// bilinmeyen → `ZeroLaw.unknownTight` ("—").
+    var goldMetni: String { goldBakiyesi.map { TrueScale.exact($0) } ?? ZeroLaw.unknownTight }
     @Published var notificationsItems: [NotificationsData] = []
     @Published var unreadNotificationCount: Int = 0
     @Published var showReauthAlert: Bool = false
@@ -230,6 +254,7 @@ final class UserViewModel: ObservableObject {
             }
         } receiveValue: { [weak self] items in
             self?.userItems = items
+            if itemId == nil { self?.envanterTam = true }
             if let gold = items.first(where: { $0.itemCode == "GOLD" }) {
                 self?.goldItem = gold
             }
@@ -291,10 +316,13 @@ final class UserViewModel: ObservableObject {
         UserRepository.shared.fetchUserItemByCode(userId: userId, itemCode: "GOLD")
             .receive(on: DispatchQueue.main)
             .sink { _ in
-                // Sessiz başarısızlık: çip "-" kalır. Uydurma sayı basmak,
+                // Sessiz başarısızlık: çip "—" kalır. Uydurma sayı basmak,
                 // bilmediğini söylemekten kötüdür.
             } receiveValue: { [weak self] gold in
-                if let gold { self?.goldItem = gold }
+                // Satır yoksa Gold 0'dır (sunucu süzgeci) — eski bakiye ekranda
+                // KALMAZ (23 → 0 düşüşünde "23" kalıyordu).
+                self?.goldItem = gold
+                self?.goldYanitlandi = true
             }
             .store(in: &cancellables)
     }

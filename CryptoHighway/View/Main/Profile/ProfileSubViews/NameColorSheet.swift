@@ -50,7 +50,7 @@ struct NameColorSheet: View {
 
     /// Harcanabilir Gold — `availableQuantity` (pazarda askıdaki Gold
     /// harcanamaz). `nil` = "henüz bilmiyorum", "sıfır" DEĞİL.
-    private var altin: Int? { userVM.goldItem?.availableQuantity }
+    private var altin: Int? { userVM.goldBakiyesi }
 
     /// Palet anahtarı → RDL rengi. Anahtar bilinmiyorsa çizilmez —
     /// uydurma bir renk göstermek, sunucunun söylemediği bir şeyi

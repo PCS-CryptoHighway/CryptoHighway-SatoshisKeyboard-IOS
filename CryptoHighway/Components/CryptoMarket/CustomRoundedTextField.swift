@@ -18,6 +18,16 @@ struct CustomRoundedTextField: View {
     var width: CGFloat = 140
     var height: CGFloat = 28
     var suffix: String? = nil
+    /// Önek birim (sanal `$` önde durur, KARAR 52 c: "$ her iki dilde önde").
+    var prefix: String? = nil
+
+    /// Önek/sonek birim etiketi — iki uç tek görünümden (aynı punto, aynı ton).
+    private func birimEtiketi(_ metin: String) -> some View {
+        Text(metin)
+            .font(.inter(normalize(12), weight: .medium))
+            .foregroundStyle(Color.rdlSolukIkincil)
+            .allowsHitTesting(false)
+    }
 
     var body: some View {
         ZStack(alignment: alignment) {
@@ -30,6 +40,7 @@ struct CustomRoundedTextField: View {
             }
 
             HStack(spacing: normalizeWidth(4)) {
+                if let prefix { birimEtiketi(prefix).padding(.leading, normalizeWidth(2)) }
                 TextField("", text: $value)
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(Color.rdlMetin)
@@ -65,13 +76,7 @@ struct CustomRoundedTextField: View {
                     // Odak dışı dokunuş klavyeyi kapatır (SK teminat klavyesiyle aynı kapı).
                     .skKlavyeDisDokunusKapisi()
 
-                if let suffix {
-                    Text(suffix)
-                        .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color.rdlSolukIkincil)
-                        .padding(.trailing, normalizeWidth(2))
-                        .allowsHitTesting(false)
-                }
+                if let suffix { birimEtiketi(suffix).padding(.trailing, normalizeWidth(2)) }
             }
         }
         .padding(.vertical, normalizeHeight(2))

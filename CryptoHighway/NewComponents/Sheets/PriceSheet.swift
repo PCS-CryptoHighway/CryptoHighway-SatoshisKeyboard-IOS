@@ -7,6 +7,11 @@ struct PriceSheet: View {
     let isBuyMode: Bool
     let triggerTitle: String
     let quoteAssetName: String
+    /// dalga-8 (h.34): kota yumuşak para ise fiyat SANAL $'dır — çağıran
+    /// `currentPrice/initialPrice`ı ÷100 verir, `onConfirm` fiyatını ×100
+    /// geri çevirir (`NewTerminalView`). Burada yalnız biçim ve adım: `$`
+    /// önde, cent hassasiyeti, aşağı yuvarlama.
+    let kotaDolar: Bool
     let currentPrice: String
     let initialPrice: String
     let baseImageUrl: String?
@@ -84,8 +89,10 @@ struct PriceSheet: View {
         quoteImageUrl: String?,
         baseItemCode: String? = nil,
         quoteItemCode: String? = nil,
+        kotaDolar: Bool = false,
         onConfirm: @escaping (String, String) -> Void
     ) {
+        self.kotaDolar = kotaDolar
         self.isBuyMode = isBuyMode
         self.triggerTitle = triggerTitle
         self.quoteAssetName = quoteAssetName
@@ -120,9 +127,9 @@ struct PriceSheet: View {
 
                 Spacer()
 
-                (Text("\(formattedPrice(priceText)) ")
+                (Text(kotaDolar ? fiyatMetni : "\(formattedPrice(priceText)) ")
                     .font(.inter(normalize(14), weight: .semibold))
-                    + Text("\(quoteAssetName)")
+                    + Text(kotaDolar ? "" : "\(quoteAssetName)")
                     .font(.inter(normalize(11), weight: .regular)))
                     .foregroundStyle(Color.rdlMetin)
             }
@@ -244,7 +251,7 @@ struct PriceSheet: View {
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(Color.rdlMetin)
                         + Text(
-                            "\(formattedPrice(priceText)) \(quoteAssetName)"
+                            kotaDolar ? fiyatMetni : "\(formattedPrice(priceText)) \(quoteAssetName)"
                         )
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.brandTunes500))
@@ -632,11 +639,25 @@ struct PriceSheet: View {
     }
 
     private func applyPercent(_ percent: Double) {
+        if kotaDolar {
+            // Sanal $: cent hassasiyeti, yön yine AŞAĞI (yukarıdaki kural).
+            let current = Double(priceText.replacingOccurrences(of: ",", with: "."))
+                ?? Double(currentPrice.replacingOccurrences(of: ",", with: ".")) ?? 0
+            let sent = max(0, (current * (1.0 + percent / 100.0) * 100).rounded(.down))
+            priceText = String(format: "%.2f", sent / 100)
+            return
+        }
         let current =
             Double(priceText) ?? Double(toIntStringFromAnyPrice(currentPrice))
             ?? 0
         let next = current * (1.0 + percent / 100.0)
         priceText = String(max(0, Int(next.rounded(.down))))
+    }
+
+    /// Sanal $ fiyat metni (`$12.34` / `$12,34`), KARAR 52 tek biçimleyici.
+    private var fiyatMetni: String {
+        SKSanalDolar.metin(Double(priceText.replacingOccurrences(of: ",", with: ".")) ?? 0,
+                           dil: AppLocale.paraDili)
     }
 }
 
@@ -644,7 +665,7 @@ struct PriceSheet: View {
     PriceSheet(
         isBuyMode: false,
         triggerTitle: "Buy when",
-        quoteAssetName: "P1X",
+        quoteAssetName: P1XSymbol.isaret,
         currentPrice: "123",
         initialPrice: "123",
         baseImageUrl: nil,

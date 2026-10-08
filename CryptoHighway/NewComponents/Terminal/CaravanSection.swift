@@ -37,6 +37,12 @@ struct CaravanSection: View {
     // devralır; kapalıyken (boş liste) statik fallback ikilisi yaşar.
     @ObservedObject private var offersVM = OffersRailViewModel.shared
 
+    /// E-3/COINS — SK'nin CARAVAN ekranı (h.50): yalnız sistemin teklif rayları
+    /// (founder · OFFERS mini-rayı `/store-offers/rail` · ödüllü reklam rayı) +
+    /// IAP feragati. Premium/Gold/$ sekmeli CTA'lar SK'de kendi evlerinde
+    /// (çekmece STORE › SUBSCRIPTIONS · GOLD · PACKS); Classic'te aynen.
+    var skVitrin: Bool = false
+
     var body: some View {
         founderOfferRail
 
@@ -52,6 +58,7 @@ struct CaravanSection: View {
         // hazır placement yok → hiçbir şey render etmez (çifte karanlık).
         RewardedAdsRail()
 
+        if !skVitrin {
         CaravanTabs(selectedTab: $selectedTab)
             .padding(.top, normalizeHeight(12))
 
@@ -87,6 +94,7 @@ struct CaravanSection: View {
             // Çağrı, HER ZAMAN görünen ebeveynin yaşam döngüsüne taşındı.
             RewardedAdManager.shared.refreshAvailability()
         }
+        }
 
         // IAP Disclaimer
         // Plan §60 PASS 8 — text polish
@@ -96,6 +104,15 @@ struct CaravanSection: View {
             .multilineTextAlignment(.center)
             .padding(.top, normalizeHeight(8))
             .padding(.horizontal, normalizeWidth(16))
+            // SK vitrininde sekme grubu yok ⇒ rayların tazelemesi HER ZAMAN
+            // görünen feragatin yaşam döngüsünde (BLOKER-0 dersi: boş ebeveyne
+            // asılan `.onAppear` hiç ateşlenmez).
+            .onAppear {
+                guard skVitrin else { return }
+                founderVM.fetchIfStale()
+                offersVM.fetchIfStale()
+                RewardedAdManager.shared.refreshAvailability()
+            }
     }
 
     // MARK: - Genesis Founder Rail (FAZ-1)

@@ -14,7 +14,7 @@ struct EquityListenerModifier: ViewModifier {
                 if userVM.wallet == nil {
                     userVM.getUserWallet()
                 }
-                if userVM.goldItem == nil {
+                if userVM.goldBakiyesi == nil {
                     userVM.fetchGoldItem()
                 }
             }

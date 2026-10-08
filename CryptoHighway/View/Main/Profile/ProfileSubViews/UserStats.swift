@@ -29,7 +29,7 @@ struct UserStats: View {
                         Image(systemName: "chart.bar.xaxis")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlAltinMetin)
-                        Text("STATISTICS")
+                        Text(AppLocale.t("profile.header.statistics"))
                             .foregroundStyle(Color.rdlAltinMetin)
                             .rdlYazi(.bolum)
                     }
@@ -236,7 +236,7 @@ struct UserStats: View {
             }
         }
         .padding(normalizeWidth(16))
-        .holoFrame(accent: .orange, label: "SEALED")
+        .holoFrame(accent: .orange, label: AppLocale.t("common.sealed"))
     }
 
     // MARK: - Period Card (HoloFrame wrapped)

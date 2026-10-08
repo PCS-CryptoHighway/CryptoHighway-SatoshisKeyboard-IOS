@@ -113,7 +113,8 @@ extension Profile {
             // commented out during the rebrand and never restored.
             ProfileItem(
                 itemImageName: "Wallet",
-                itemTitle: "\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X",
+                // dalga-8 (h.34): P1X bakiye → sanal $ (÷100), ad görünmez.
+                itemTitle: P1XSymbol.dolar(userVM.wallet?.p1xBalance ?? "0", dil: AppLocale.paraDili),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.walletExpanded,
@@ -258,7 +259,7 @@ extension Profile {
             //MARK: Showcase
             ProfileItem(
                 itemImageName: "star",
-                itemTitle: "Showcase",
+                itemTitle: AppLocale.t("profile.item.showcase"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.showcaseExpanded,
@@ -272,7 +273,7 @@ extension Profile {
             //MARK: Statistics
             ProfileItem(
                 itemImageName: "ChartBar",
-                itemTitle: "Statistics",
+                itemTitle: AppLocale.t("profile.item.statistics"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.statisticsExpanded,

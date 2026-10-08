@@ -72,7 +72,7 @@ struct LFAGame: View {
                                     // veriyle uyuşmuyordu. Yalnız etiket metni değişti —
                                     // LFA mekaniğine sıfır dokunuş.
                                     LFAScoreView(
-                                        title: "SCORE",
+                                        title: AppLocale.t("lfa.score.title"),
                                         rank: "-",
                                         score: lfaStore.displayScore
                                     )

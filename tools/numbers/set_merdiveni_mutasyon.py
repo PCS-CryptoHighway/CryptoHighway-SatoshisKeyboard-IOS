@@ -143,8 +143,9 @@ MUTASYONLAR = [
     # ── 2. TUR MUTASYONLARI ────────────────────────────────────────────────
     # M9 — 2/5 vaadi metinde kalır, oda hattın adını yalnız KUŞANINCA boyar.
     ("M9", "Y10 · 2/5 vaadi mekanizmasız kalamaz",
-     lambda: degistir("oda", ".foregroundStyle((aktif || cevap) ? set.accent : .colorTextMutedDark2)",
-                      ".foregroundStyle(aktif ? set.accent : .colorTextMutedDark2)"), 1),
+     # çapa 2026-10-02: nötr renk `.colorTextMutedDark2` → `Color.rdlSolukIkincil`
+     lambda: degistir("oda", ".foregroundStyle((aktif || cevap) ? set.accent : Color.rdlSolukIkincil)",
+                      ".foregroundStyle(aktif ? set.accent : Color.rdlSolukIkincil)"), 1),
     # M10 — 3/5 cümle bloğu sahiplikten kuşanmaya KAYAR (`if aktif`): blok
     # derlenir, ekranda cümle yalnız kuşanılan hatta görünür — vaat yalan olur.
     ("M10", "Y11 · 3/5 cümlesi sahiplikten, kuşanmadan değil",

@@ -101,6 +101,9 @@ struct DailyReturnSceneHost: View {
             let home = vm.home,
             home.available,
             home.today?.claimable == true,
+            // KARAR 53 (d): toplanamayacak gün oyunu otomatik bölmez; sahne
+            // kart tap'iyle yine açılır ve orada bağlama yolunu söyler.
+            home.today?.rewardEligible != false,
             let dateKey = home.today?.dateKey,
             autoShownDay != dateKey,
             !vm.isScenePresented
@@ -176,9 +179,9 @@ struct DailyReturnSceneView: View {
 
                         todayFocusCard
 
-                        if let error = vm.errorMessage {
-                            errorCard(error)
-                        }
+                        // HATA YERİNDE: claim hatası artık sabit CTA'nın hemen
+                        // üstünde (`ctaSection`) — 28 günlük ızgaranın altında,
+                        // kaydırma içinde ekran dışında kalıyordu.
 
                         footer
                     }
@@ -438,8 +441,13 @@ struct DailyReturnSceneView: View {
     @ViewBuilder
     private var ctaSection: some View {
         VStack(spacing: normalizeHeight(8)) {
+            // HATA YERİNDE (Kasa `durumSatiri` emsali): `errorMessage` yalnız
+            // `claim()`ten gelir; ret, basılan CLAIM'in hemen üstünde söylenir.
+            if let error = vm.errorMessage {
+                errorCard(error)
+            }
             if let today = vm.home?.today {
-                if today.claimable {
+                if today.toplanabilir {
                     Button {
                         hapticFeedback()
                         vm.claim()
@@ -469,6 +477,10 @@ struct DailyReturnSceneView: View {
                     }
                     .buttonStyle(LFAPressStyle())
                     .disabled(vm.isClaiming)
+                } else if today.baglamaGerekli {
+                    // KARAR 53 (d/e): sunucu bu hesabın toplamasını reddeder →
+                    // CLAIM çizilmez; ödül duvarının tek metni + bağlama yolu.
+                    SKOdulDuvari(kaynak: "daily_return")
                 } else {
                     claimedState
                 }

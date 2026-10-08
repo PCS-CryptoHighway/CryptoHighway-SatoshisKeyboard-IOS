@@ -99,7 +99,29 @@ def bos_agac_kur(hedef: Path):
         (hedef / d).mkdir(parents=True, exist_ok=True)
 
 
-def kos(kopya: Path, nobet: Path):
+def kopya_ortami() -> dict:
+    """Kopyadaki nöbetlerin ortamı — sunucu SEÇİMİ değişkenleri kopyaya GEÇMEZ.
+
+    🔴 (2026-10-01 · iOS-KOPRU-18) Sabit yoldan okuyan 68 dosya
+    `tools/ortak/sunucu_kok.py`ye bağlandı; artık `SK_SUNUCU_WORKTREE` /
+    `CHW_SERVER`ı dinliyorlar. Değişken kopyaya aynen geçince sınavın hükmü
+    ÇAĞIRANIN sunucu seçimine bağlandı (ölçüldü, Server-dalga-s2 ile):
+      · ad aynen geçerse: kopyanın kardeşi yok → köprü çözemez → yardımcı
+        "çözülemedi" der; `kritik_kapisiz_circiri` (yardımcıyı içe aktaran
+        nöbeti yükler) KÖR'den VAKUM'a geçer → KÖR 4 → mandal KIRMIZI.
+      · ad tam yola çevrilip `CHW_SERVER` verilirse: KÖR 8 → mandal KIRMIZI.
+    Aynı ağaç, aynı nöbetler; tek fark çağıranın ortamı. Sınavın değişkeni
+    BOŞ iOS AĞACIDIR, sunucu kökü değil. Değişkenler atılır: kopya her
+    zaman değişkensiz koşudaki varsayılanı görür (HEAD'de iki biçim de
+    KÖR 5 — bu onarım o eşitliği geri kurar).
+    """
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    for ad in ("SK_SUNUCU_WORKTREE", "CHW_SERVER"):
+        env.pop(ad, None)
+    return env
+
+
+def kos(kopya: Path, nobet: Path, ortam: dict):
     # 🔴 NÖBET SADAKATİ: sınav, nöbeti GERÇEK koşucunun koşturduğu gibi
     # koşturmalıdır. İlk yazımım hiç bayrak vermiyordu ve `sheet_zinciri_guard`
     # "kör" çıktı — oysa o nöbetin VAKUM kapısı `--strict`e bağlı ve
@@ -119,7 +141,7 @@ def kos(kopya: Path, nobet: Path):
             [sys.executable, str(kopya / nobet), *arg],
             cwd=str(kopya), capture_output=True, text=True,
             timeout=ZAMAN_ASIMI,
-            env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+            env=ortam)
     except subprocess.TimeoutExpired:
         return nobet, "ÇÖKTÜ", "zaman aşımı (%ds)" % ZAMAN_ASIMI
     cikti = (r.stdout or "") + (r.stderr or "")
@@ -157,6 +179,7 @@ def main() -> int:
               % len(nobetler))
         return 2
 
+    ortam = kopya_ortami()
     with tempfile.TemporaryDirectory(prefix="chw-vakum-") as tmp:
         kopya = Path(tmp) / "agac"
         bos_agac_kur(kopya)
@@ -171,7 +194,7 @@ def main() -> int:
                   "ÖLÇMÜYOR." % len(kalinti))
             return 2
         with ThreadPoolExecutor(max_workers=8) as ex:
-            sonuc = list(ex.map(lambda n: kos(kopya, n), nobetler))
+            sonuc = list(ex.map(lambda n: kos(kopya, n, ortam), nobetler))
 
     sinif = {"VAKUM": [], "ÇÖKTÜ": [], "KÖR": []}
     for n, s, not_ in sonuc:

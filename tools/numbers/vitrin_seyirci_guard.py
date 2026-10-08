@@ -81,6 +81,8 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 ICERIK = KOK / "ContentPacks/vitrin-seyirci/vitrin-seyirci-icerik.json"
@@ -101,10 +103,7 @@ TABAN = KOK / "karne/perf-taban-2026-08-22/OLCUM.md"
 # Sunucu deposu — iki aday (ana çalışma kopyası + worktree). Ana kopya `main`
 # dalında durabilir ve seyirci modülünü TAŞIMAYABİLİR; her aday ayrı denenir,
 # EN AZ İHLAL vereni seçilir ve HANGİSİ olduğu basılır (anteroom dersi).
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 SUNUCU_ICERIK = "src/features/showcase/seyirci/seyirci.icerik.ts"
 SUNUCU_CEVAP = "src/features/showcase/seyirci/seyirci.cevap.ts"
 SUNUCU_KAPI = "src/features/showcase/seyirci/seyirci.kapi.ts"

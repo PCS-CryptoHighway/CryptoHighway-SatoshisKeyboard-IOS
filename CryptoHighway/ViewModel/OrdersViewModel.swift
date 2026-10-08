@@ -91,7 +91,7 @@ final class OrdersViewModel: ObservableObject {
                 description: AppLocale.t("orders.win.body"),
                 categoryColor: color,
                 icon: "flame.fill",
-                headerLabel: "◇  THE \(people) RISE  ◇",
+                headerLabel: String(format: AppLocale.t("orders.win.header"), people),
                 isMilestone: true,
                 // Zirve-duyguda geri-dönüş hook'u — CONTINUE bir VARIŞ olur:
                 // aidiyet salonuna yürü, yeni Crest'ini gör. Gerçek server-truth

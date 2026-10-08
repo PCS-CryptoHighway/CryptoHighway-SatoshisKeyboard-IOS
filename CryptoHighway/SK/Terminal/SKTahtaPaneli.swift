@@ -70,7 +70,7 @@ struct SKTahtaPaneli: View {
                         Spacer(minLength: 0)
                         Text(verbatim: SKSanalDolar.yuzde(ben.pnlPct))
                             .rdlYazi(.satirMetni).monospacedDigit()
-                            .foregroundStyle(ben.pnlPct >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                            .foregroundStyle(skYuzdeYonRengi(ben.pnlPct))
                     }
                 } else {
                     SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.tahta.sen", value: "Close a Fun trade today to appear on the board."))
@@ -155,14 +155,14 @@ private struct SKTahtaSatiri: View {
                     .skTekSatir()
                 Text(verbatim: SKSanalDolar.yuzde(satir.pnlPct))
                     .rdlYazi(.satirMetni).monospacedDigit()
-                    .foregroundStyle(satir.pnlPct >= 0 ? Color.rdlVeri : Color.rdlZarar)
+                    .foregroundStyle(skYuzdeYonRengi(satir.pnlPct))
                     .frame(width: normalize(64), alignment: .trailing)
             }
             .padding(.horizontal, normalize(6))
             .frame(minHeight: 44)
             .background(alignment: .leading) {
                 GeometryReader { g in
-                    (satir.pnlPct >= 0 ? Color.rdlVeri : Color.rdlZarar).opacity(0.10)
+                    skYuzdeYonRengi(satir.pnlPct).opacity(0.10)
                         .frame(width: g.size.width * oran)
                         .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
                 }

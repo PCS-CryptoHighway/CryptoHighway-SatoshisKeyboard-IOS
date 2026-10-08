@@ -53,6 +53,24 @@ struct AchievementWatcher: View {
             .onAppear {
                 debouncedRecompute()
             }
+            // Taban kapısı (`AchievementVeriKapisi`) üç kaynağın SONUNCUSU
+            // gelince açılır. O kaynak yukarıdaki tetiklerden birini
+            // değiştirmeyebilir (boş envanter: sayı 0→0) ya da 1 sn kapısına
+            // takılabilir; açılış anı kaçarsa taban ilk GERÇEK kazanımda
+            // kurulur ve o kazanım sessizce mühürlenir. Kenar kapısız koşar.
+            .onChange(of: veriHazir) { _, hazir in
+                guard hazir else { return }
+                lastRecomputeAt = Date()
+                achievementsVM.recompute(userVM: userVM, signalVM: signalVM)
+            }
+    }
+
+    private var veriHazir: Bool {
+        AchievementVeriKapisi.hazir(
+            ilerleme: signalVM.signalProgress != nil,
+            envanter: userVM.envanterTam,
+            cuzdan: userVM.wallet != nil
+        )
     }
 
     private func debouncedRecompute() {

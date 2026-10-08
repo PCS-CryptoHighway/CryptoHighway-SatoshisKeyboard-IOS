@@ -90,3 +90,38 @@ static float lg_line(float d, float w) {
     float a = clamp(max(max(acc.r, acc.g), acc.b), 0.0, 0.34);
     return half4(half3(acc), half(a));       // premultiplied — temiz katman
 }
+
+// ═══ ARKA THREAD KÖPRÜSÜ (iOS Item Terminal perf onarımı, 2026-10-02) ═══
+// `LivingGlassMetalView` bu iki fonksiyonla AYNI `livingGlass`i çağırır:
+// shader'ın kendisine dokunulmadı; yalnız SwiftUI'ın RenderBox yolu (ana
+// thread'de kodla + GPU planlamasını bekle) yerine CAMetalLayer üstünde,
+// kendi iş parçacığında çizilir. `position`/`bounds` koordinatları birebir:
+// piksel konumu / drawable sınırları.
+
+struct LGUniforms {
+    float4 bounds;
+    float  time;
+    float  energy;
+    float  breath;
+    float  pad;
+    float4 tint;
+    float4 tint2;
+};
+
+struct LGVertexOut {
+    float4 position [[position]];
+};
+
+// Tam ekran üçgen (3 köşe, vertex buffer yok).
+vertex LGVertexOut lg_vertex(uint vid [[vertex_id]]) {
+    float2 p = float2((vid == 2) ? 3.0 : -1.0, (vid == 1) ? 3.0 : -1.0);
+    LGVertexOut o;
+    o.position = float4(p, 0.0, 1.0);
+    return o;
+}
+
+fragment half4 lg_fragment(LGVertexOut in [[stage_in]],
+                           constant LGUniforms& u [[buffer(0)]]) {
+    return livingGlass(in.position.xy, u.bounds, u.time, u.energy, u.breath,
+                       half4(u.tint), half4(u.tint2));
+}

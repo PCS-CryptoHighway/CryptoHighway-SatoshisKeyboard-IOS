@@ -208,7 +208,7 @@ struct SKAjanPaneli: View {
         SKSesCalar.ortak.cal(.click, kazanc: 0.3)
         // h.34: 100 P1X = 1 $. Gold = envanterdeki gold eşyası; H2O'nun kaynağı M2'de doğar (üst çubuk da "-" basar).
         let bakiye = userVM.wallet.map { w -> (usd: Double, gold: Double?, h2o: Double?) in
-            ((Double(w.p1xBalance) ?? 0) / 100, userVM.goldItem.map { Double($0.quantity) }, nil)
+            ((Double(w.p1xBalance) ?? 0) / 100, userVM.goldBakiyesi.map { Double($0) }, nil)
         }
         if let yol = ajan.sor(temiz, mod: mod, bakiye: bakiye) { git(yol) }
     }

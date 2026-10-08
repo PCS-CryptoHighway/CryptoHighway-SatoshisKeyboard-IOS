@@ -26,6 +26,10 @@ final class RiftViewModel: ObservableObject {
     @Published private(set) var keys: RiftKeys?
     @Published private(set) var yukleniyor = false
     @Published private(set) var hata: String?
+    /// Hatayı DOĞURAN tuş — hata yalnız o tuşun yanında çizilir (HATA YERİNDE,
+    /// Kasa `durumSatiri` emsali); `.diger` (durum okuma · ayrılma) dipte kalır.
+    enum HataKaynagi: Equatable { case giris, basla, kaz, diger }
+    @Published private(set) var hataKaynagi: HataKaynagi?
     /// Madencilik butonunun yerel soğuması — SUNUCUNUN söylediği süreden.
     @Published private(set) var bekliyor = false
 
@@ -37,6 +41,7 @@ final class RiftViewModel: ObservableObject {
     private func iste<T>(
         _ yapici: @escaping (String) -> AnyPublisher<T, APIError>,
         sessiz: Bool = false,
+        kaynak: HataKaynagi = .diger,
         _ sonuc: @escaping (T) -> Void
     ) {
         FirebaseAuthService.shared.getTokenAsync()
@@ -53,10 +58,14 @@ final class RiftViewModel: ObservableObject {
                     #if DEBUG
                     print("🔶 RIFT isteği düştü: \(e)")
                     #endif
-                    if !sessiz { self?.hata = e.localizedDescription }
+                    if !sessiz {
+                        self?.hata = e.localizedDescription
+                        self?.hataKaynagi = kaynak
+                    }
                 }
             } receiveValue: { [weak self] v in
                 self?.hata = nil
+                self?.hataKaynagi = nil
                 sonuc(v)
             }
             .store(in: &cancellables)
@@ -79,6 +88,7 @@ final class RiftViewModel: ObservableObject {
                 // Kurtarma da bulamadıysa oyuncu bir şey duymalı — ama SUNUCU
                 // CÜMLESİNİ DEĞİL, kendi dilinde bir cümle.
                 self.hata = m
+                self.hataKaynagi = .giris
             }
         }
     }
@@ -131,9 +141,11 @@ final class RiftViewModel: ObservableObject {
                 // görmez. Yarış (soğuk açılışta token henüz hazır değilken)
                 // burada kapanır.
                 self.hata = nil
+                self.hataKaynagi = nil
                 self.devamEt(sonrasindaHata: AppLocale.t("rift.enter.failed"))
             } receiveValue: { [weak self] r in
                 self?.hata = nil
+                self?.hataKaynagi = nil
                 self?.room = r
                 self?.durumOku(r.photonRoomId)
             }
@@ -142,7 +154,7 @@ final class RiftViewModel: ObservableObject {
 
     func basla() {
         guard let r = room else { return }
-        iste({ RiftService.shared.start(photonRoomId: r.photonRoomId, bearerToken: $0) }) {
+        iste({ RiftService.shared.start(photonRoomId: r.photonRoomId, bearerToken: $0) }, kaynak: .basla) {
             [weak self] _ in self?.durumOku(r.photonRoomId)
         }
     }
@@ -153,7 +165,7 @@ final class RiftViewModel: ObservableObject {
         // (`lastMinedAt` koşullu yazımı). Buradaki sayaç kaldırılsa bile
         // sunucu reddeder — bu yalnız oyuncuya "daha değil" demenin yolu.
         bekliyor = true
-        iste({ RiftService.shared.mine(photonRoomId: r.photonRoomId, bearerToken: $0) }) {
+        iste({ RiftService.shared.mine(photonRoomId: r.photonRoomId, bearerToken: $0) }, kaynak: .kaz) {
             [weak self] _ in
             self?.durumOku(r.photonRoomId)
             self?.anahtarlariOku()

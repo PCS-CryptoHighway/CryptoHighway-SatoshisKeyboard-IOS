@@ -73,7 +73,7 @@ struct TerminalTabs: View {
                     selectedTab = .store
                 }
             },
-            TabItem(tab: .item, title: "Item") {
+            TabItem(tab: .item, title: AppLocale.t("terminal.tab.item")) {
                 withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .item
                 }
@@ -135,17 +135,18 @@ struct CaravanTabs: View {
 
     private var tabItems: [TabItem<CaravanTab>] {
         [
-            TabItem(tab: .premium, title: "Premium") {
+            TabItem(tab: .premium, title: AppLocale.t("terminal.tab.premium")) {
                 withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .premium
                 }
             },
-            TabItem(tab: .gold, title: "Gold") {
+            TabItem(tab: .gold, title: AppLocale.t("terminal.tab.gold")) {
                 withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .gold
                 }
             },
-            TabItem(tab: .usd, title: "P1X") {
+            // dalga-8 (h.34): sekme etiketi "$" (P1X adı oyuncuya görünmez).
+            TabItem(tab: .usd, title: P1XSymbol.isaret) {
                 withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .usd
                 }
@@ -204,7 +205,7 @@ struct ProTabs: View {
 
     private var tabItems: [TabItem<TerminalTab>] {
         [
-            TabItem(tab: .item, title: "Item") {
+            TabItem(tab: .item, title: AppLocale.t("terminal.tab.item")) {
                 withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .item
                 }

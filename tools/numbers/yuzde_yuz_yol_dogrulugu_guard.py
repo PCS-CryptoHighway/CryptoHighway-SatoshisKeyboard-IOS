@@ -50,12 +50,11 @@ bugün hiçbir kapı bakmaz. Bu nöbet iddiayı desteğine BAĞLAR:
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS = Path(__file__).resolve().parent.parent.parent
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 SUNUCU_DOSYA = "src/features/refinement/refinement.service.ts"
 TABLOLAR = {
     "en": IOS / "CryptoHighway/Localization/en.lproj/Localizable.strings",

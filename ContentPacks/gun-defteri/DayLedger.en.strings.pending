@@ -55,7 +55,7 @@
 /* ── Kota · kalıcı katman · kaçırılan gün · gün kapanışı · boş durum ─── */
 "dayLedger.permanent.claim" = "PERMANENT — this layer has no clock and has never reset. A day you did not play cannot lower it, and there is nothing on sale that can raise it.";
 "dayLedger.day.capFull" = "FULL FOR TODAY — %1$@, %2$d of %3$d.";
-"dayLedger.day.capFull.hxp" = "Your runs still count: score, P1X and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.";
+"dayLedger.day.capFull.hxp" = "Your runs still count: score, Virtual $ and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.";
 "dayLedger.cap.counts" = "A cap counts events, not points. During a ×2 window each event is worth double, and the cap stays exactly where it was.";
 "dayLedger.calendar.missed" = "MISSED — you did not play on this day. It is written here because the ledger writes what happened. Your streak restarted at one. The permanent layer below did not move.";
 "dayLedger.day.closed" = "DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest chain, peak effort, sealed ranks. Whatever passed its record kept it.";

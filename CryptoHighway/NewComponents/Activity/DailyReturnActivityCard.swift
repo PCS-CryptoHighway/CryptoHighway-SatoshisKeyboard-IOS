@@ -49,6 +49,8 @@ struct DailyReturnActivityCard: View {
         if let home = vm.home, home.available, let today = home.today {
             Button {
                 hapticFeedback()
+                // Sahne her hesaba açılır (takvim + seri görünür); KARAR 53 (d)
+                // "Topla" yerine bağlama yolunu sahnenin CTA'sı çizer.
                 vm.requestPresentation(source: "activity_card")
             } label: {
                 HStack(spacing: normalizeWidth(12)) {
@@ -74,7 +76,10 @@ struct DailyReturnActivityCard: View {
                         // değil. Kapı YEREL saatle söylenir; gün aidiyeti
                         // ikinci satırda kalır.
                         Text(
-                            today.claimable
+                            today.baglamaGerekli
+                                // KARAR 53 (e): ödül duvarının tek metni.
+                                ? AppLocale.t("sk.terminal.hata.hesapBagla")
+                                : today.claimable
                                 ? AppLocale.t("activity.dailyReturn.ready", today.cycleDay)
                                 : AppLocale.t("activity.dailyReturn.sealed",
                                               Self.localReopenTime(today.nextClaimAt))
@@ -90,7 +95,12 @@ struct DailyReturnActivityCard: View {
 
                     Spacer()
 
-                    if today.claimable {
+                    if today.baglamaGerekli {
+                        // Reddedilecek "READY" çizilmez; ödül duvarının işareti.
+                        Image(systemName: "person.crop.circle.badge.exclamationmark")
+                            .font(.body.weight(.bold))
+                            .foregroundStyle(Color.brandAmber)
+                    } else if today.toplanabilir {
                         Text("READY")
                             .rdlYazi(.bolum)
                             .foregroundStyle(Color.inkOnAccent)
@@ -132,7 +142,7 @@ struct DailyReturnActivityCard: View {
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .strokeBorder(
-                                    Color.brandGold.opacity(today.claimable ? 0.4 : 0.15),
+                                    Color.brandGold.opacity(today.toplanabilir ? 0.4 : 0.15),
                                     lineWidth: 1
                                 )
                         )
@@ -141,8 +151,8 @@ struct DailyReturnActivityCard: View {
                         // parite). repeatForever YOK (statik), EffectsSettings.glowOn
                         // gate + intensity (guardrail 8); Low Power'da gerçek 0 radius.
                         .shadow(
-                            color: today.claimable ? claimGlow : .clear,
-                            radius: (today.claimable && EffectsSettings.glowOn)
+                            color: today.toplanabilir ? claimGlow : .clear,
+                            radius: (today.toplanabilir && EffectsSettings.glowOn)
                                 ? normalize(7) * CGFloat(EffectsSettings.intensity) : 0
                         )
                 )

@@ -95,7 +95,7 @@ struct HistoryDetailView: View {
                 }
                 .padding(.top, normalizeHeight(20))
 
-                Text("\(params.quoteName) → \(params.baseName)")
+                Text("\(HistoryPara.ad(params.quoteName)) → \(HistoryPara.ad(params.baseName))")
                     .foregroundStyle(Color.rdlMetin)
                     .font(.inter(normalize(24), weight: .bold))
                     .padding(.top, normalizeHeight(48))
@@ -115,7 +115,7 @@ struct HistoryDetailView: View {
                 VStack(spacing: normalizeHeight(24)) {
                     DetailRow(
                         title: "Paid",
-                        value: "-\(params.totalAmount)",
+                        value: "-\(HistoryPara.tutar(params.totalAmount, dolarli: HistoryPara.dolarli(params.quoteName, params.baseName)))",
                         valueColor: .colorError
                     )
                     DetailRow(
@@ -124,9 +124,9 @@ struct HistoryDetailView: View {
                         valueColor: .colorPrimary1
                     )
                     DetailRow(
-                        title: "Rate",
+                        title: AppLocale.t("history.detail.rate"),
                         value:
-                            "1 \(params.quoteName) = \(formattedPrice(params.price)) \(params.baseName)",
+                            HistoryPara.oranSatiri(quoteName: params.quoteName, baseName: params.baseName, price: params.price),
                         valueColor: Color.rdlMetin
                     )
                     DetailRow(

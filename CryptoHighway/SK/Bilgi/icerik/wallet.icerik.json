@@ -13,7 +13,7 @@
     "One identity, one account: if it is already attached elsewhere, the game says so and nothing changes."
    ],
    "prototip": "Apple and Google sign-in through Firebase; the link is written on the game server. The first time you connect, a one-time $10,000 in virtual dollars is added; Not now and guest play add nothing. No crypto wallet, no passkey.",
-   "urun": "Jupiter Wallet Kit connects Phantom, Jupiter Wallet, MetaMask, Jupiter Mobile by QR and Google, X or Apple login; the passkey smart wallet is offered beside it.",
+   "urun": "The wallet connector connects browser extension wallets, a mobile wallet by QR and Google, X or Apple login; the passkey smart wallet is offered beside it.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (wallet and login)"
   },
@@ -27,7 +27,7 @@
     "Either one attaches to the same game account; the game never sees your password."
    ],
    "prototip": "Sign-in runs through Firebase; no crypto wallet is created.",
-   "urun": "A passkey smart wallet, and Google, X or Apple login through Jupiter Wallet Kit on Reown’s infrastructure.",
+   "urun": "A passkey smart wallet, and Google, X or Apple login through the wallet connector on the wallet-connection provider’s infrastructure.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (wallet and login)",
    "dengeler": [
@@ -86,7 +86,7 @@
     "Your coin items and the latest activity on your account."
    ],
    "prototip": "Balances come from the game server; nothing here is on a blockchain and nothing here is a token.",
-   "urun": "A Solana address: token accounts for KEYS and H2O, NFTs and transactions you can open in any explorer or in Phantom.",
+   "urun": "A Solana address: token accounts for KEYS and H2O, NFTs and transactions you can open in any explorer or in your browser extension wallet.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (what lives on chain)"
   },
@@ -104,21 +104,21 @@
    "kararRef": "Design doc · Free version (live price)"
   },
   "wallet.keys": {
-   "baslik": "H2O",
+   "baslik": "KEYS · Satoshi’s Keys",
    "zincir": "on-chain",
-   "nedir": "An in-game currency you can spend on packs.",
+   "nedir": "The scarcest currency: the keys of Satoshi’s Keyboard, earned only from leaderboard rewards.",
    "nasil": [
-    "You can get it in the Store: three H2O bundles, bought with real money through the App Store.",
-    "It is shown with two decimals, like 1.25 H2O.",
-    "It stays in your account: it can’t be sold to other players or on the Item Terminal.",
-    "A pack opened with H2O sells back in H2O."
+    "Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.",
+    "No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.",
+    "Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack, plus a 0.01 KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.",
+    "Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget."
    ],
-   "prototip": "Your H2O is a balance on the game server, kept in hundredths.",
+   "prototip": "Your KEYS are a balance on the game server, counted in key. Only the daily cutoff creates them, and no KEYS lane is connected yet, so no one has earned KEYS so far. Selling back a pack opened with KEYS returns 85% in KEYS.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The KEYS treasury program pays the rewards; it can be updated now and is locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies; KEYS distribution and buyback",
    "dengeler": [
-    "H2O costs real money, and the game never offers a discount to buy more."
+    "Until the rules are locked, they rest on the company’s word."
    ]
   },
   "wallet.sol": {
@@ -130,7 +130,7 @@
     "Nothing in your wallet here lives on a blockchain."
    ],
    "prototip": "Your account is a game account on the game server, signed in through Apple or Google.",
-   "urun": "Kora fee payer on Solana.",
+   "urun": "Network-fee payer on Solana.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (fees)"
   },
@@ -148,7 +148,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Free version (first reward pays the rent)",
    "dengeler": [
-    "Virtual dollars can’t be bought, so a lost balance is rebuilt only by playing."
+    "Virtual dollars can’t be bought, so a lost balance is rebuilt only through free rewards: playing, and rewarded ads where offered."
    ]
   },
   "wallet.nfts": {

@@ -54,27 +54,27 @@ struct PnlAnalysisView: View {
                         // Bakiye de para değeridir; aynı formatter'a çekildi.
                         // `signal:` renk sözleşmesini besler (nötr = bakiye).
                         PnlInfoCard(
-                            title: "Balance",
-                            value: P1XSymbol.markSigned(TrueScale.exactMoney(Double(analysis.data.balance.value))),
+                            title: AppLocale.t("pnl.analysis.balance"),
+                            value: P1XSymbol.dolar(Double(analysis.data.balance.value), dil: AppLocale.paraDili),
                             description:
                                 "\(TrueScale.exactAmount(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
-                            title: "Total PnL",
-                            value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.totalPnl.value)),
+                            title: AppLocale.t("pnl.analysis.total"),
+                            value: P1XSymbol.dolar(analysis.data.totalPnl.value, dil: AppLocale.paraDili),
                             description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))",
                             signal: analysis.data.totalPnl.value
                         )
                         PnlInfoCard(
                             title: AppLocale.t("pnl.unrealized"),
-                            value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.unrealizedPnl.value)),
+                            value: P1XSymbol.dolar(analysis.data.unrealizedPnl.value, dil: AppLocale.paraDili),
                             description:
                                 "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))",
                             signal: analysis.data.unrealizedPnl.value
                         )
                         PnlInfoCard(
                             title: AppLocale.t("pnl.realized"),
-                            value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.realizedPnl.value)),
+                            value: P1XSymbol.dolar(analysis.data.realizedPnl.value, dil: AppLocale.paraDili),
                             description:
                                 "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))",
                             signal: analysis.data.realizedPnl.value

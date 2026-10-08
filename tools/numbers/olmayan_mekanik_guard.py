@@ -59,10 +59,12 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'tools' / 'ortak'))
 from kaynak import yorumsuz  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 SRC = KOK / 'CryptoHighway'
 STRINGS = [SRC / 'Localization' / f'{d}.lproj' / 'Localizable.strings' for d in ('en', 'tr')]
-SUNUCU = Path.home() / 'Documents' / 'CryptoH1' / 'CryptoHighwayServer' / 'src'
+SUNUCU = ortak_kok("ev") / 'src'
 
 # ── KÜTÜK ───────────────────────────────────────────────────────────────────
 # ad → (oyuncuya görünen metinde yasak desenler, mekanik VAR MI diye bakılacak

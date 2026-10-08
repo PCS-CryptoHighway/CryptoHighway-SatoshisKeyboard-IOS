@@ -114,21 +114,21 @@ enum CoachmarkText {
         "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Oyun içi, 2–50x kaldıraç."),
         "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
         // Streak
-        "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir günlük görev."),
+        "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir Günlük Operasyon."),
         "streak.drop": ("Drop Bonusu", "Streak, Omegatsu içinde combo'yu daha hızlı büyütür — drop oranlarını yükselten şey combo'dur."),
         "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
         // Forge
         "forge.hero": (AppLocale.t("page.quantumForge"), "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
         "forge.guide": ("Oranları Bil", "“How it works”e dokun — her deneme kesin başarı oranını gösterir ve her zaman %100 garantili bir yol vardır."),
         // Activity
-        "activity.hero": ("Merkezin", "Profilin, P1X bakiyen ve güncel streak'in — hepsi tek bakışta."),
+        "activity.hero": ("Merkezin", "Profilin, sanal $ bakiyen ve güncel streak'in — hepsi tek bakışta."),
         "activity.core": ("LFACore", "Combo'nu buradan hızlıca oyna — bu ekrandan çıkmadan tap, Ultimate ve Omegatsu."),
         "activity.nav": ("Hızlı Geçiş", "LFA, Pazar ve günün Görevi için kısayollar."),
         // Profile
-        "profile.wallet": ("Cüzdanın", "P1X bakiyen. Cüzdanı açıp geçmişini görmek için dokun."),
+        "profile.wallet": ("Cüzdanın", "Sanal $ bakiyen. Cüzdanı açıp geçmişini görmek için dokun."),
         "profile.inventory": ("Envanter", "Tüm eşyaların ve kuşanılı teçhizatın burada."),
         // Wallet
-        "wallet.balance": ("Bakiyelerin", "P1X ve Gold — hepsi sanal, oyun-içi para."),
+        "wallet.balance": ("Bakiyelerin", "Sanal $ ve Gold — hepsi sanal, oyun-içi para."),
         "wallet.barbell": ("Barbell Stratejisi", "Oyun içi Pro ticareti açmak için Barbell'i aç. Varsayılan kapalı."),
         // Crypto Equipment (giyme ekranı)
         "equip.slots": ("Klavyeni Kuşan", "Boş bir slota dokun ve listeden Klavyeni seç. Pozisyon açmak için Crypto slotunda bir Klavye takılı olmalı."),
@@ -290,7 +290,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "streak.hero",
                     title: "Your Streak",
-                    body: "One activity a day keeps it: an LFA chain, a closed position, or a daily challenge."
+                    body: "One activity a day keeps it: an LFA chain, a closed position, or a Daily Operation."
                 ),
                 CoachmarkStep(
                     anchorID: "streak.drop",
@@ -326,7 +326,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "activity.hero",
                     title: "Your Hub",
-                    body: "Your profile, P1X balance and current streak — all at a glance."
+                    body: "Your profile, your Virtual $ and current streak — all at a glance."
                 ),
                 CoachmarkStep(
                     anchorID: "activity.nav",
@@ -346,7 +346,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "profile.wallet",
                     title: "Your Wallet",
-                    body: "Your P1X balance. Tap to open the wallet and see your history."
+                    body: "Your Virtual $. Tap to open the wallet and see your history."
                 ),
                 CoachmarkStep(
                     anchorID: "profile.inventory",
@@ -359,7 +359,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "wallet.balance",
                     title: "Your Balances",
-                    body: "P1X and Gold — all virtual, in-game currency."
+                    body: "Virtual $ and Gold — all virtual, in-game currency."
                 ),
                 CoachmarkStep(
                     anchorID: "wallet.barbell",

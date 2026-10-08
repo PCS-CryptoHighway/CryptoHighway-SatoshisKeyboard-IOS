@@ -1,0 +1,42 @@
+YOKLUK SIFIR GİBİ GÖRÜNEMEZ — MUTASYON KARNESİ · 2026-10-07
+nöbet : tools/numbers/yokluk_sifir_degil_guard.py
+─────────────────────────────────────────────────────────────────────
+M0    mutasyonsuz taban                            bekle=YESIL    sonuc=YESIL    TUTTU
+M1    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-1 ekranda basılan sayı `?? 0` ile uydurulamaz
+      kırılan: ❌ YASA-1 · ekranda basılan sayı `?? 0` ile uydurulamaz — 1 bulgu
+M2    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-1 kart rozeti yokluğu 0 diye basamaz
+      kırılan: ❌ YASA-1 · ekranda basılan sayı `?? 0` ile uydurulamaz — 1 bulgu
+M3    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-1 ölçülmemiş süre 0 diye basılamaz
+      kırılan: ❌ YASA-1 · ekranda basılan sayı `?? 0` ile uydurulamaz — 1 bulgu
+M4    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-2 sunucu sözlüğü elle yazılmış anahtarla gezilemez
+      kırılan: ❌ YASA-2 · sunucu sözlüğü elle yazılmış anahtarla gezilemez — 1 bulgu
+M5    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-3 yokluğun yardımcısı sözlükte durur
+      kırılan: ❌ YASA-3 · yokluğun kelimesi ZeroLaw'da durur — 1 bulgu
+M6    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-3 yokluğun dar biçimi sözlükte durur
+      kırılan: ❌ YASA-3 · yokluğun kelimesi ZeroLaw'da durur — 1 bulgu
+M7    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-4 boş ödül tablosu kart AÇMAZ
+      kırılan: ❌ YASA-4 · DŌJŌ ödül tablosu sunucu anahtarlarından türer — 1 bulgu
+M8    nöbet koştu                                  bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-4 kuşak sırası TEK KAYNAKTAN okunur
+      kırılan: ❌ YASA-4 · DŌJŌ ödül tablosu sunucu anahtarlarından türer — 1 bulgu
+K1    nöbet koştu                                  bekle=YESIL    sonuc=YESIL    TUTTU
+      kural : KONTROL: yorum yasayı kırmaz
+      kırılan: —
+K2    nöbet koştu                                  bekle=YESIL    sonuc=YESIL    TUTTU
+      kural : KONTROL: boşluk yasayı kırmaz
+      kırılan: —
+K3    nöbet koştu                                  bekle=YESIL    sonuc=YESIL    TUTTU
+      kural : KONTROL: yorumdaki kusur metni sayılmaz (ayıklama canlı)
+      kırılan: —
+─────────────────────────────────────────────────────────────────────
+TUTTU    : 12/12
+KACIRDI  : 0
+ESLESMEDI: 0
+KOSMADI  : 0

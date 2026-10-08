@@ -20,6 +20,15 @@ hâli KİLİTLER — çift yazım geri sızamaz, tanım silinemez.
   Y3  Pazarlama biçimi "tap-chain" iki tabloda da 0 — oyun-içi sözlük
       pazarlama dilini ödünç almaz.
   Y4  VAKUM: EN'de "chain" geçen değer < 20 ise ölçüm yok.
+
+═══ TEK İSTİSNA — AJAN KOMUT ALINTISI (2026-10-01, KARAR 22) ═══════════════
+SK·AI ayrıştırıcısı yalnız İngilizce okur (`SKAjan.komut`, prototip
+`agent.ts`); TR `sk.ajan.*` dizeleri oyuncunun YAZACAĞI komutu tırnak içinde
+İngilizce verir ("buy 10 H2O on-chain" — marka sözlüğünün `on Jupiter` →
+`on-chain` kuralı, ⓘ `agent` TR'si de aynı komutu öğretir). Tırnaklı komut
+mekanik "Chain" değildir → Y1 YALNIZ `sk.ajan.*` anahtarlarında `\\"…\\"` içini
+saymaz. Tırnak dışı "chain" ve başka anahtardaki tırnak hâlâ kırmızı
+(mutasyon MZ5 · MZ6). Ajan TR komut okumaya başlarsa istisna kalkar.
 """
 import re
 import sys
@@ -33,6 +42,8 @@ TABLOLAR = {
 STRINGS = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 CHAIN = re.compile(r"\bchain\b", re.I)
 TANIM = ("lfa.tut.mech.attempt.t", "streak.tut.chains.1")
+AJAN_ONEK = "sk.ajan."
+ALINTI = re.compile(r'\\".*?\\"')
 
 
 def tablo(p: Path) -> dict:
@@ -55,8 +66,13 @@ def main() -> int:
         print("🔴 VAKUM: EN'de 'chain' taşıyan değer %d (< 20) — ölçüm yok" % len(en_chain))
         return 2
     ihlal = []
+    muaf = 0
     for k, v in tr.items():
-        if CHAIN.search(v):
+        bakilan = v
+        if k.startswith(AJAN_ONEK):
+            muaf += sum(1 for a in ALINTI.findall(v) if CHAIN.search(a))
+            bakilan = ALINTI.sub("", v)
+        if CHAIN.search(bakilan):
             ihlal.append("Y1 TR `%s` İngilizce 'chain' taşıyor: %s" % (k, v[:70]))
     for k in TANIM:
         ev, tv = en.get(k), tr.get(k)
@@ -74,7 +90,7 @@ def main() -> int:
             print("   ✕ %s" % s)
         return 1
     print("✅ CHAIN TEK SÖZLÜK — EN 'chain' %d değer · TR İngilizce 'chain' 0 · tanım 2 anahtar iki dilde · 'tap-chain' 0"
-          % len(en_chain))
+          " · ajan komut alıntısı muaf %d" % (len(en_chain), muaf))
     return 0
 
 

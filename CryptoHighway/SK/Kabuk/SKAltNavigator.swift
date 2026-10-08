@@ -85,6 +85,12 @@ struct SKAltNavigator: View {
     @ObservedObject private var durum = SKKabukDurumu.ortak
     @EnvironmentObject private var router: MainFlowRouter
     @AppStorage("identityAmbienceLine") private var wornAmbienceRaw: String = ""
+    // PULSE — dünya rozetinin kaynakları (I4-K2). Classic kökünün okuduğu
+    // AYNI düşük frekanslı anahtarlar (`MainTabView` `activityPulseCount` ·
+    // `lastChainTs` · `lastChainStreak`); yeni yayıncı aboneliği yok.
+    @AppStorage(PulseLedger.activityBadgeKey) private var toplanacak: Int = 0
+    @AppStorage("lfaLastChainTs") private var sonZincirTs: Double = 0
+    @AppStorage("lfaLastChainStreak") private var sonZincirSeri: Int = 0
 
     /// Seçili tuşun rengi — Classic `MainTabView.currentTabTint`in üç dalı,
     /// SK rolleriyle (`SKKokKabuk.tabRengi` ile AYNI fonksiyon).
@@ -143,6 +149,13 @@ struct SKAltNavigator: View {
                 Image(systemName: d.ikon(mod: mod))
                     .font(.title3)
                     .frame(height: normalize(22))
+                    .overlay(alignment: .topTrailing) {
+                        if let r = Self.rozet(d, toplanacak: toplanacak,
+                                              seriRiskte: Self.seriRiskte(ts: sonZincirTs, seri: sonZincirSeri)) {
+                            PulseMark(count: r.sayi, kind: r.tur)
+                                .offset(x: normalizeWidth(6), y: -normalize(2))
+                        }
+                    }
                 // Satır metni rolü (gövde · 400 · 12 px · kasasız) — ray
                 // çipleriyle aynı seçim grameri, aynı renk kuralı (vurgu/soluk).
                 // Büyük harf rolü (rozet) KULLANILMAZ (orkestra 2026-09-25):
@@ -164,6 +177,39 @@ struct SKAltNavigator: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(secili ? [.isSelected] : [])
+        .accessibilityValue(rozetSesi(d))
+    }
+
+    // ── Dünya rozeti (I4-K2 · 1.3 `MainTabView.swift:149-184,454`) ──────────
+    //
+    // Classic sekme çubuğunda HER AN TEK rozet (ekonomi-guard #1): toplanacak
+    // claim varsa SAYI, yoksa seri riskteyse "!". SK'de rozet, noktaya basan
+    // oyuncunun aradığını BULACAĞI dünyada yanar (`PulseLedger` kuralı —
+    // yanlış kapıyı gösteren nokta kusurdur):
+    //   · claim sayısı → Pro (Activity ve Daily Challenge Pro rayında)
+    //   · seri riskte  → Train (LFA zinciri Train › Dōjō'da)
+    // Tek rozet kuralı korunur: claim varken "!" çizilmez.
+
+    /// Saf karar — rozet hangi dünyada, hangi türde.
+    static func rozet(_ d: SKDunya, toplanacak: Int, seriRiskte: Bool) -> (sayi: Int, tur: PulseMark.Kind)? {
+        if toplanacak > 0 { return d == .pro ? (toplanacak, .claim) : nil }
+        if seriRiskte { return d == .train ? (1, .notice) : nil }
+        return nil
+    }
+
+    /// `MainTabView.streakAtRisk`in ikizi (Classic'te `private`): seri var ve
+    /// son zincir SUNUCU gününden (00:00 UTC) önce — `DayClock` tek kaynak.
+    static func seriRiskte(ts: Double, seri: Int) -> Bool {
+        guard seri > 0, ts > 0 else { return false }
+        return DayClock.utcDayDifference(from: Date(timeIntervalSince1970: ts)) > 0
+    }
+
+    private func rozetSesi(_ d: SKDunya) -> String {
+        guard let r = Self.rozet(d, toplanacak: toplanacak,
+                                 seriRiskte: Self.seriRiskte(ts: sonZincirTs, seri: sonZincirSeri))
+        else { return "" }
+        return r.tur == .claim ? SKKabukMetin.t("kabuk.rozet.toplanacak", r.sayi)
+                               : SKKabukMetin.t("kabuk.rozet.seri")
     }
 
     @ViewBuilder

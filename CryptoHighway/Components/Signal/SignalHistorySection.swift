@@ -192,7 +192,7 @@ private struct SignalHistoryCard: View {
             // Dates
             HStack(spacing: normalizeWidth(16)) {
                 if let entry = card.officialEntryAt ?? card.entryAt {
-                    dateLabel(title: "Entry", value: formatDate(entry))
+                    dateLabel(title: AppLocale.t("signal.history.entry"), value: formatDate(entry))
                 }
                 if let exit = card.officialExitAt ?? card.exitAt {
                     dateLabel(title: "Exit", value: formatDate(exit))

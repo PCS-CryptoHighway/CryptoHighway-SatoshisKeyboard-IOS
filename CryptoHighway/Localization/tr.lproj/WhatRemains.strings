@@ -29,7 +29,7 @@
 /* [K] */ "whatRemains.lore.6" = "That is not a rule against you. That is the only reason it is worth anything.";
 
 /* ── Boş durum — ZeroLaw kelimesi ("NOT YET") çevrilmez, cümle çevrilir ─ */
-"whatRemains.empty" = "NOT YET — üçüncü saatte henüz bir şey yok. Bir zincir onu başlatır ve kimse geri alamaz.";
+"whatRemains.empty" = "HENÜZ DEĞİL — üçüncü saatte henüz bir şey yok. Bir zincir onu başlatır ve kimse geri alamaz.";
 
 /* ── Bölüm başlıkları ─────────────────────────────────────────────────── */
 "whatRemains.section.counters" = "NELERİ TUTUYOR";
@@ -67,5 +67,5 @@
 "whatRemains.a11y.rung" = "%1$@ basamağı. %2$@ zincirde ulaşılır.";
 "whatRemains.a11y.counter.CHAINS" = "Zincir, ömür boyu toplam: %@. Bu sayı hiç sıfırlanmaz.";
 "whatRemains.a11y.counter.DEEPEST_CHAIN" = "En derin zincir: %@. Bir zirve — yalnız yükselir.";
-"whatRemains.a11y.counter.LONGEST_WATCH" = "En uzun nöbet: %@ gün. Bir zirve — seri kırılsa da durur.";
+"whatRemains.a11y.counter.LONGEST_WATCH" = "En uzun nöbet: %@ gün. Bir zirve — Streak kırılsa da durur.";
 "whatRemains.a11y.counter.PEAK_COMBO" = "Zirve combo: %@. Bir zirve — yalnız yükselir.";

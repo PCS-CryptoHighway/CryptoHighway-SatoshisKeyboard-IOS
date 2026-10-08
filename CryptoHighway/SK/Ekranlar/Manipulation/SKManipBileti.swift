@@ -21,7 +21,7 @@ struct SKManipBileti: View {
     /// Kapı konuşur: pozisyon zaten açık ya da token süresi dolmuş.
     private var kapaliSebebi: String? {
         if model.benim?.position != nil { return SKPiyasaHatasi.pozisyonAcik.metin }
-        if enstruman.status == "expired" { return SKPiyasaHatasi.lansmanBitti.metin }
+        if enstruman.durum == "expired" { return SKPiyasaHatasi.lansmanBitti.metin }
         return nil
     }
 
@@ -36,13 +36,14 @@ struct SKManipBileti: View {
                 SKYuzeyEtiketi(metin: "MARGIN", dilAnahtari: "sk.m3.piyasa.teminat")
                 HStack(spacing: normalizeWidth(6)) {
                     ForEach(SKManipModeli.teminatlar, id: \.self) { t in
-                        SKSecimCipi(metin: SKStrikeBicim.dolar(Double(t)), secili: model.teminat == t) { model.teminat = t }
+                        SKSecimCipi(metin: SKStrikeBicim.dolar(Double(t), dil: AppLocale.paraDili), secili: model.teminat == t) { model.teminat = t }
                     }
                 }
-                SKPiyasaHataSatiri(metin: model.hata)
+                // HATA YERİNDE: yalnız bu tuşun reddi (CLOSE / limit / ✕ kendi tuşunda).
+                SKPiyasaHataSatiri(metin: model.hataMetni(.piyasa))
                 SKPiyasaBirincilTus(metin: (model.long ? SKPiyasaMetin.t("sk.m3.piyasa.bilet.longAc", "OPEN LONG")
                                                        : SKPiyasaMetin.t("sk.m3.piyasa.bilet.shortAc", "OPEN SHORT"))
-                                    + " · " + SKStrikeBicim.dolar(Double(model.teminat)),
+                                    + " · " + SKStrikeBicim.dolar(Double(model.teminat), dil: AppLocale.paraDili),
                                     acik: acilabilir, sebep: kapaliSebebi, yukleniyor: model.yukleniyor) {
                     Task { await model.pozisyonAc() }
                 }
@@ -100,7 +101,9 @@ struct SKManipPozisyonlarKarti: View {
                 }
                 ForEach(acikOlanlar) { p in
                     SKManipPozisyonSatiri(p: p, ticker: model.enstrumanlar.first { $0.id == p.instrument }?.ticker ?? "",
-                                          yukleniyor: model.yukleniyor) { Task { await model.pozisyonKapat(p.id) } }
+                                          yukleniyor: model.yukleniyor, hata: model.hataMetni(.kapat(p.id))) {
+                        Task { await model.pozisyonKapat(p.id) }
+                    }
                 }
                 if !kapananlar.isEmpty {
                     Divider().overlay(Color.rdlCizgi)
@@ -112,7 +115,7 @@ struct SKManipPozisyonlarKarti: View {
                                  + " " + SKPiyasaBicim.ticker(model.enstrumanlar.first { $0.id == p.instrument }?.ticker ?? ""))
                                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             Spacer(minLength: normalizeWidth(6))
-                            Text(verbatim: SKStrikeBicim.isaretliDolar(p.pnlUsd ?? 0))
+                            Text(verbatim: SKStrikeBicim.isaretliDolar(p.pnlUsd ?? 0, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPiyasaRengi(p.pnlUsd ?? 0)).skTekSatir()
                         }
                     }
@@ -126,6 +129,8 @@ private struct SKManipPozisyonSatiri: View {
     let p: SKManipPozisyonDTO
     let ticker: String
     let yukleniyor: Bool
+    /// Bu satırın CLOSE reddi (başka satırınki burada görünmez).
+    let hata: String?
     let kapat: () -> Void
 
     var body: some View {
@@ -134,10 +139,10 @@ private struct SKManipPozisyonSatiri: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text(verbatim: (p.side == "long" ? SKPiyasaMetin.t("sk.m3.piyasa.bilet.long", "LONG") : SKPiyasaMetin.t("sk.m3.piyasa.bilet.short", "SHORT")) + " " + SKPiyasaBicim.ticker(ticker))
                     .rdlYazi(.kartBasligi).foregroundStyle(p.side == "long" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
-                Text(verbatim: String(format: "%.1f×", p.leverage) + " · " + SKStrikeBicim.dolar(p.marginUsd))
+                Text(verbatim: String(format: "%.1f×", p.leverage) + " · " + SKStrikeBicim.dolar(p.marginUsd, dil: AppLocale.paraDili))
                     .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
-                Text(verbatim: SKStrikeBicim.isaretliDolar(pnl))
+                Text(verbatim: SKStrikeBicim.isaretliDolar(pnl, dil: AppLocale.paraDili))
                     .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(skPiyasaRengi(pnl)).skTekSatir()
             }
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.giris", "ENTRY"), deger: SKPiyasaBicim.dolarFiyat(p.entry))
@@ -145,6 +150,7 @@ private struct SKManipPozisyonSatiri: View {
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.liq", "LIQUIDATION"), deger: SKPiyasaBicim.dolarFiyat(p.liq), renk: .rdlZarar)
             SKPiyasaSatiri(etiket: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.bedel", "COST"),
                            deger: SKPiyasaBicim.adet(p.gold) + " " + AppLocale.t("sk.birim.gold", value: "gold"))
+            SKPiyasaHataSatiri(metin: hata)
             SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapat", "CLOSE"), yukleniyor: yukleniyor, bas: kapat)
         }
         .padding(normalize(8))

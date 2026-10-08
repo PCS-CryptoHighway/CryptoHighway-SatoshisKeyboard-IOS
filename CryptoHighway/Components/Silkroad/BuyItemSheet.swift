@@ -36,7 +36,9 @@ struct BuyItemModal: View {
     /// SAYI POLİTİKASI §7b.2 — satın alma yüzeyinde bakiye DAİMA TAM
     /// (kısaltılmış bakiye üstteki tam fiyatla karşılaştırılamaz).
     private var purseAmount: Double {
-        if itemCurrency == "USD" {
+        // dalga-8: ham `== "USD"` ölüydü (sunucu "P1X" gönderir) → kese 0 ve
+        // av mesafesi = tam fiyat çıkıyordu. Tek geçit `isSoftCurrency`.
+        if P1XSymbol.isSoftCurrency(itemCurrency) {
             return Double(userVM.wallet?.usdBalance ?? "0") ?? 0
         }
         return Double(
@@ -71,12 +73,12 @@ struct BuyItemModal: View {
     /// Künye metni — USD ilanında cüzdan P1X'i (TAM, exactAmount), item-currency
     /// ilanında o item'ın adedi (Int, kısaltmasız). İŞLEV #6 emsali birebir.
     private var purseText: String {
-        if itemCurrency == "USD" {
-            return "\(TrueScale.exactAmount(userVM.wallet?.usdBalance ?? "0")) \(P1XSymbol.displayCode(itemCurrency))"
+        if P1XSymbol.isSoftCurrency(itemCurrency) {
+            return P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili)
         }
         let qty = userVM.userItems.first(where: { $0.itemCode == itemCurrency })?
             .availableQuantity ?? 0
-        return "\(qty) \(P1XSymbol.displayCode(itemCurrency))"
+        return "\(qty) \(itemCurrency)"
     }
 
     private var purseLine: some View {
@@ -173,10 +175,9 @@ struct BuyItemModal: View {
                             // SAYI POLİTİKASI §7b.2 FACT-4/FACT-5 — bu bir SATIN
                             // ALMA ONAY yüzeyi: ödenecek rakam asla kısaltılmaz.
                             Text(
-                                // PARA İŞARETİ (P1XSymbol.swift) — SATIN ALMA
-                                // ONAY yüzeyi; ödenen birim P1X, "USD" değil.
-                                "\(TrueScale.exactAmount(itemPrice))"
-                                    + " \(P1XSymbol.displayCode(itemCurrency))"
+                                // SATIN ALMA ONAY yüzeyi: yumuşak para sanal $
+                                // (÷100, h.34), GOLD/ITEM kendi adıyla.
+                                P1XSymbol.tutar(itemPrice, birim: itemCurrency, dil: AppLocale.paraDili)
                             )
                             .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
                             .tracking(0.5)
@@ -330,8 +331,9 @@ struct BuyItemModal: View {
                             Text(HuntMetin.t("hunt.action.mark"))
                                 .tracking(2)
                             Text(verbatim: "·")
+                            // dalga-8 (h.34): mesafe P1X → sanal $ (÷100).
                             Text(HuntMetin.tf("hunt.distance.p1x",
-                                              TrueScale.exact(Int(clamping: mesafe))))
+                                              P1XSymbol.dolar(Double(mesafe), dil: AppLocale.paraDili)))
                         }
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.rdlSolukIkincil)

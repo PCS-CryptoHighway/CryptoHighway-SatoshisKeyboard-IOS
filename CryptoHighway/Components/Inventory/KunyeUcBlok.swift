@@ -491,7 +491,7 @@ struct KunyeUcBlok: View {
         // FACT-4 dili: bedel asla kısaltılmaz, tam ve gruplu.
         satirlar.append(KunyeSatir(
             KunyeMetin.tf("kunye.ladder.cost",
-                          TrueScale.exactAmount(p.p1xCost),
+                          P1XSymbol.dolar(p.p1xCost, dil: AppLocale.paraDili),  // dalga-8: P1X → sanal $
                           TrueScale.exact(p.goldCost),
                           yuzde(p.baseChance)),
             ton: .deger

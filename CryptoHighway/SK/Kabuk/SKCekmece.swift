@@ -129,6 +129,11 @@ private struct SKCekmeceGovdesi: View, Equatable {
     @EnvironmentObject private var coachmark: TutorialCoordinator
     @ObservedObject private var durum = SKKabukDurumu.ortak
     @ObservedObject private var depo = SKUstBarDeposu.ortak
+    /// PULSE rozetleri (I4-K2) — 1.3 çekmecesinin defteri; yaprak gözler.
+    @ObservedObject private var nabiz = PulseLedger.shared
+    @ObservedObject private var dmKutusu = DmInboxViewModel.shared
+    /// Sunucu kapıları (I4-K2) — bayrağı kapalı satır dürüst KAPALI.
+    @ObservedObject private var kapilar = SKKapiDurumu.ortak
 
     static func == (a: Self, b: Self) -> Bool { true }
 
@@ -137,6 +142,47 @@ private struct SKCekmeceGovdesi: View, Equatable {
         let _ = SKCekmeceSayaci.say("govde")
         #endif
         pane
+            // Çekmece açılınca rozet ve kapı kaynakları tazelenir — 1.3
+            // `SideMenuView`in açılış tazelemesi (her biri kendi frenini taşır).
+            .onAppear {
+                PulseLedger.shared.refresh()
+                DmInboxViewModel.shared.fetchIfStale()
+                kapilar.tazele()
+                satirProbu()
+            }
+    }
+
+    /// 🔴 SATIR PROBU — `-sk_cekmece_git <dünya>:<pil>/<SATIR>`, DEBUG-ONLY (I4-K2).
+    ///
+    /// Elle denemenin ölçüm kapısı: simülatör dokunuşu bu oturuma verilmediğinde
+    /// (cihaz erişim isteği cevapsız) satırın düğmesinin çağırdığı `git(satir)`
+    /// ÇAĞRILIR — taklidi değil, aynı fonksiyon (emsal `-sk_yol`, `-sk_tekrar_probe`).
+    /// Satır, çekmecenin kurduğu biçimle kurulur (dünya + pil + raydaki hedef);
+    /// bilinmeyen satır sessizce yutulur, uydurma varış doğmaz. Sonuç konsola:
+    /// `[skCekmeceProbe] …` (görünen yığın · açık çip · pil · kapalı kapılar). ⚠ RELEASE'te derlenmez.
+    private func satirProbu() {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_cekmece_git"), ix + 1 < a.count else { return }
+        let parca = a[ix + 1].split(separator: "/", maxSplits: 1).map(String.init)
+        let yer = parca.first?.split(separator: ":", maxSplits: 1).map(String.init) ?? []
+        guard parca.count == 2, yer.count == 2, let d = SKDunya(rawValue: yer[0]),
+              let cip = d.ray(yer[1]).first(where: { $0.ad == parca[1] }) else { return }
+        let satir = SKCekmeceSatiri(ad: cip.ad, hedef: cip.hedef, dunya: d, pil: yer[1])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            // NSLog (stderr, tamponsuz): `print` dosyaya yönlenince süreç
+            // sonlanmadan yazılmıyordu (ölçüldü: 11 koşuda 0 bayt).
+            NSLog("[skCekmeceProbe] dokunuş %@ önce activeTab=%@ çip=%@ kapalıKapılar=%@",
+                  "\(d.rawValue):\(yer[1])/\(cip.ad)", "\(router.activeTab)", durum.rayCipi[d] ?? "—",
+                  kapilar.kapali.map(\.rawValue).sorted().joined(separator: ","))
+            git(satir)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                NSLog("[skCekmeceProbe] sonra activeTab=%@ pil=%@ çip=%@ yığın=%d",
+                      "\(router.activeTab)", durum.pilDegeri(d, proCoin: ""), durum.rayCipi[d] ?? "—",
+                      router.activePathFor(router.activeTab).count)
+            }
+        }
+        #endif
     }
 
     // ── Gövde ────────────────────────────────────────────────────────────
@@ -209,7 +255,8 @@ private struct SKCekmeceGovdesi: View, Equatable {
                 bolum(baslik: baslikMetni(dunya, secenek),
                       anahtar: "sk.bolum." + SKDilAnahtari.slug(dunya.rawValue + " " + secenek.anahtar),
                       satirlar: cipler.map {
-                          SKCekmeceSatiri(ad: $0.ad, hedef: $0.hedef)
+                          SKCekmeceSatiri(ad: $0.ad, hedef: $0.hedef,
+                                          dunya: dunya, pil: secenek.anahtar)
                       })
                 // Tur tekrarı (orkestra 2026-09-26): rayda olmayan şey
                 // çekmecede. `HeaderView`in ⓘ'si SK'de çizilmiyor (A8); işlev
@@ -287,18 +334,31 @@ private struct SKCekmeceGovdesi: View, Equatable {
     }
 
     private func satirDugmesi(_ satir: SKCekmeceSatiri) -> some View {
-        Button {
+        // Sunucu kapısı kapalıysa satır yerinde DURUR ama dürüst KAPALI
+        // çizilir (I4-K2 · 1.3 gizliyordu; eksiltme yasak, sahte kapı da yok).
+        let kapali = kapilar.kapali(satir.hedef)
+        let acik = satir.hedef.hazirMi && !kapali
+        let isaret = nabizIsareti(satir)
+        return Button {
             hapticFeedback(style: .light)
-            git(satir.hedef)
+            git(satir)
         } label: {
             HStack(spacing: normalizeWidth(8)) {
                 Text(AppLocale.t(satir.dilAnahtari, value: satir.ad))
                     .rdlYazi(.satirMetni)
-                    .foregroundStyle(satir.hedef.hazirMi ? Color.rdlMetin : Color.rdlSoluk)
+                    .foregroundStyle(acik ? Color.rdlMetin : Color.rdlSoluk)
                     .skTekSatir()
                 Spacer(minLength: 0)
-                if satir.hedef.hazirMi {
+                if acik {
+                    if let isaret {
+                        PulseMark(count: isaret.sayi, kind: isaret.tur)
+                    }
                     Text(verbatim: "›").foregroundStyle(Color.rdlSoluk)
+                } else if kapali {
+                    Text(SKKabukMetin.t("kabuk.kapi.kapali"))
+                        .rdlYazi(.rozet)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
                 } else {
                     // "Henüz yok" bir ROZETTİR, bir sessizlik değil.
                     Text(AppLocale.t("sk.cekmece.bekliyor", value: "SOON"))
@@ -311,17 +371,52 @@ private struct SKCekmeceGovdesi: View, Equatable {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!satir.hedef.hazirMi)
+        .disabled(!acik)
+        .accessibilityValue(acik && isaret?.tur == .claim
+                            ? SKKabukMetin.t("kabuk.rozet.toplanacak", isaret?.sayi ?? 0) : "")
+        .accessibilityHint(kapali ? SKKabukMetin.t("kabuk.kapi.ipucu") : "")
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
         }
     }
 
-    private func git(_ hedef: SKCipHedefi) {
-        guard case .yol(let yol) = hedef else { return }
-        // Önce kapan, sonra yürü — `SideMenuView.handleAction`ın sırası;
-        // zamanlama animasyonun tamamlanmasından (#50).
-        kapat({ yol.yurut(router) })
+    /// Satırın PULSE işareti — sayı 0 ise `nil` (1.3: 0 = işaret yok).
+    private func nabizIsareti(_ satir: SKCekmeceSatiri) -> (sayi: Int, tur: PulseMark.Kind)? {
+        guard let n = SKCekmeceIcerigi.nabiz(satir) else { return nil }
+        let (sayi, tur): (Int, PulseMark.Kind) = {
+            switch n {
+            case .anahtar(let k):  return (nabiz.count(k), k.kind)
+            case .kategori(let k): return (nabiz.count(k), .claim)
+            case .dmOkunmamis:     return (dmKutusu.toplamOkunmamis, .notice)
+            }
+        }()
+        return sayi > 0 ? (sayi, tur) : nil
+    }
+
+    /// Satırın varışı. ÜÇ hâl (I4-K2, denetim EKSİLTME 2026-10-01):
+    ///  · `.kok` — dünya bölümünün ilk satırı: o DÜNYANIN KÖKÜNE gider (M0
+    ///    `drawerHtml` `row(…, pos)`: satır ekranı o dünyada açar). Eski hâl
+    ///    burada sessizce düşüyordu — 11 satır '›' ile çizilip ölüydü.
+    ///  · `.yol` — ekran itilir (orkestra KARARI 09-28: çekmece satırı itilen
+    ///    ekran kalır).
+    ///  · `.henuzYok` — düğme kapalı, buraya düşülmez.
+    /// Her hâlde önce kapan, sonra yürü — `SideMenuView.handleAction`ın
+    /// sırası; zamanlama animasyonun tamamlanmasından (#50).
+    private func git(_ satir: SKCekmeceSatiri) {
+        switch satir.hedef {
+        case .kok:
+            guard let dunya = satir.dunya else { return }
+            let pil = satir.pil
+            kapat({ durum.dunyaKokuneGit(dunya, pil: pil, router: router) })
+        case .yol(let yol):
+            if let sahip = SKCekmeceIcerigi.sahip(satir) {
+                kapat({ durum.raydaAc(yol, dunya: sahip.dunya, pil: sahip.pil, router: router) })
+            } else {
+                kapat({ yol.yurut(router) })
+            }
+        case .henuzYok:
+            break
+        }
     }
 
 }

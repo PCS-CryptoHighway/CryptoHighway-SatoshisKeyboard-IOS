@@ -6,10 +6,19 @@
 //  Açık oranlı SK paketlerinin sunucu köprüsü. Sözleşme M2-MIMARI-NOTU §4.3
 //  (Server `sk-paket`, bayrak `SK_PACKS_ENABLED`):
 //
-//    GET  /sk/packs                        → paketler + ORANLAR
-//    POST /sk/packs/open                   → {openingId, packId, currency}
+//    GET  /sk/packs                        → paketler + ORANLAR (+ `gift`)
+//    POST /sk/packs/open                   → {openingId, packId, currency, gift?}
 //    POST /sk/packs/:openingId/sell-back   → %85 geri alım (yalnız son açılış)
 //    GET  /sk/packs/openings?cursor        → açılış defteri (keyset)
+//    GET  /sk/wallet                       → bakiyeler (`keyUnits` dahil) +
+//                                            `keysEarnable` (KARAR 55 c)
+//
+//  ═══ KEYS SÜTUNU = SUNUCU KATALOĞU (DERSLER KARAR 55) ═════════════════════
+//  Para listesi istemcide sabit DEĞİL: `price/chainFee/buyback` kayıtlarında
+//  `keys` anahtarı yalnız sunucu yüklemi `keysKazanilir()` doğruyken vardır
+//  (Server `sk-paket/paket.rules.ts:46` `katalogParalari`, `:90` `PaketFiyatlari`).
+//  Katalog `keys` vermezse `paralar` süzgeci onu çizmez; verirse üçüncü sütun
+//  kendiliğinden doğar. KEYS birimi keyUnits (1 KEYS = 1e8).
 //
 //  ═══ ORANLAR YALNIZ SUNUCUDAN ═════════════════════════════════════════════
 //  Swift'te tek bir oran sayısı YOK (`sk_paket_oran_guard`). Ekranın gösterdiği
@@ -24,9 +33,13 @@
 //
 //  ═══ HATA = DÜRÜST DURUM ══════════════════════════════════════════════════
 //  Adres yok → OFFLINE · oturum yok → kapalı · 404/401 → modül kapalı ·
-//  409 ACCOUNT_REQUIRED → hesap bağlanmalı · 409 INSUFFICIENT_GOLD|H2O →
-//  bakiye yetmiyor · 409 BUYBACK_CLOSED → geri alım kapandı · ağ →
-//  ulaşılamadı. Hiçbiri "açıldı" demez.
+//  409 ACCOUNT_REQUIRED → hesap bağlanmalı · 409 INSUFFICIENT_GOLD|H2O|KEYS →
+//  bakiye yetmiyor · 409 PACK_CURRENCY_CLOSED → KEYS bu sunucuda henüz
+//  paket açmıyor (sunucunun kendi cümlesi) · 409 GIFT_PACK_USED → hediye
+//  paketi açılmış · 400 GIFT_PACK_COSMETIC_ONLY · 409 BUYBACK_CLOSED →
+//  geri alım kapandı · ağ → ulaşılamadı. Hiçbiri "açıldı" demez; kesin bir
+//  sunucu cevabı "ulaşılamadı" diye yazılmaz (o cümle "hiçbir şey düşülmedi"
+//  der — yalnız ağ düşüşünde doğrudur).
 //
 //  Alan adları ve birimler S2-c sözleşme tablosuyla eşlendi
 //  (`Server-m2-paket/DURUM.md` › "Sözleşme tablosu" @ b5e1a5ed).
@@ -43,22 +56,51 @@ import Observation
 
 // MARK: - Sözleşme
 
-/// Paket parası. KEYS sütunu YOK (§9 D8: yapılmamış şey görünmez; M3).
+/// Paket parası — Server `PAKET_PARALARI` (`paket.rules.ts:42`). `keys`
+/// enum'da VAR ama yalnız katalog fiyat verdiğinde çizilir (KARAR 55 c;
+/// §9 D8'in "M2'de çizilmez" koşulu KARAR 55 ile sunucu yüklemine bağlandı).
 enum SKPaketParasi: String, CaseIterable, Hashable {
     case gold
     case h2o
+    case keys
 
-    /// Sunucu birimi → oyuncu metni. Gold tam sayı, H2O centi (§4.1).
+    /// Sunucu birimi → oyuncu metni. Gold tam sayı, H2O centi (§4.1), KEYS keyUnits.
     func metin(_ miktar: Int) -> String {
         switch self {
         case .gold:
-            return "\(miktar.formatted(.number.grouping(.automatic))) gold"
+            return TrueScale.exact(miktar) + " gold"   // Gold sayı biçimi tek: K3
         case .h2o:
             let tam = Double(miktar) / 100
             let bicim = miktar % 100 == 0 ? tam.formatted(.number.precision(.fractionLength(0)))
                                           : tam.formatted(.number.precision(.fractionLength(2)))
             return "\(bicim) H2O"
+        case .keys:
+            return SKKeysBicim.metin(miktar, dil: AppLocale.paraDili)
         }
+    }
+}
+
+/// KEYS sayısı — KARAR 52 (i): sabit 4 hane, uygulamanın SEÇİLİ dili
+/// (`SANAL-DOLAR-ISTEMCI-KURALI.md` › SAYI BİÇİMİ). EN `0.6720 KEYS` ·
+/// TR `0,6720 KEYS`; Server `sk-forge/engel.rules.ts:116` `keysMetni`
+/// (prototip `fmtKeys(key, 4)`) ile aynı. Tam sayıyla: keyUnits önce
+/// 0,0001 KEYS'e (1e4 keyUnits) yarım sıfırdan uzağa iner — kayan nokta yok;
+/// sıfıra yuvarlanan negatif işaretsizdir.
+enum SKKeysBicim {
+    /// 1 KEYS = 1e8 keyUnits (Server `KEY_PER_KEYS`).
+    static let birim: Int64 = 100_000_000
+    private static let hane: Int64 = 10_000   // 4 hane
+
+    static func metin(_ keyUnits: Int, dil: SKParaDili) -> String {
+        let adim = birim / hane
+        let m = Int64(keyUnits).magnitude
+        let onBinde = (m + UInt64(adim / 2)) / UInt64(adim)
+        let tam = Int64(onBinde / UInt64(hane))
+        let kesir = onBinde % UInt64(hane)
+        let isaret = keyUnits < 0 && onBinde != 0 ? "-" : ""
+        let k = String(kesir)
+        return isaret + binlikGrupla(tam, dil.binlik) + dil.ondalik
+            + String(repeating: "0", count: 4 - k.count) + k + " KEYS"
     }
 }
 
@@ -72,16 +114,29 @@ enum SKPaketNadirligi: String, Hashable {
     }
 }
 
+/// Server `PaketFiyatlari` (`paket.rules.ts:90`): gold tam · h2o centi ·
+/// `keys` keyUnits ve İSTEĞE BAĞLI — yalnız KEYS kazanılabilirken var.
 struct SKPaketFiyatDTO: Decodable, Equatable, Hashable {
     let gold: Int?
     let h2o: Int?
+    let keys: Int?
 
     func deger(_ p: SKPaketParasi) -> Int? {
         switch p {
         case .gold: return gold
         case .h2o: return h2o
+        case .keys: return keys
         }
     }
+}
+
+/// S2-k hediye paketi (`paket.rules.ts:108`): yalnız Cosmetic Pack'te dolu,
+/// Scroll'da `null`. `available` bu oyuncu için (bağlı cüzdan + henüz
+/// açılmamış); değer ve geri alım gold.
+struct SKPaketHediyeDTO: Decodable, Equatable, Hashable {
+    let available: Bool
+    let valueGold: Int?
+    let buyback: Int?
 }
 
 struct SKPaketOranDTO: Decodable, Equatable, Hashable, Identifiable {
@@ -102,23 +157,47 @@ struct SKPaketDTO: Decodable, Equatable, Hashable, Identifiable {
     /// Açılış anındaki geri alım tutarı, her para için (sunucu hesaplar).
     let buyback: SKPaketFiyatDTO?
     let odds: [SKPaketOranDTO]
+    /// Hediye paketi — yalnız Cosmetic Pack'te; alan gelmezse düğme çizilmez.
+    let gift: SKPaketHediyeDTO?
 
-    /// Sunucunun fiyat verdiği paralar — KEYS yok, fiyatı olmayan para seçilmez.
+    /// Sunucunun fiyat verdiği paralar — fiyatı olmayan para seçilmez. KEYS
+    /// yalnız katalog `keys` verdiğinde listede (KARAR 55 c; süzgeç aynen).
     var paralar: [SKPaketParasi] { SKPaketParasi.allCases.filter { price.deger($0) != nil } }
+
+    /// Bu paradaki toplam bedel (fiyat + zincir ücreti) — sunucunun düştüğü
+    /// tutar (`paket.service.ts` ücret = price + chainFee).
+    func bedel(_ p: SKPaketParasi) -> Int? {
+        guard let f = price.deger(p) else { return nil }
+        return f + (chainFee?.deger(p) ?? 0)
+    }
+
+    /// Hediye düğmesi yalnız sunucu "açılabilir" dediğinde.
+    var hediyeAcilabilir: Bool { gift?.available == true }
 }
 
-/// `balances` = `/sk/wallet` §4.5 ile aynı biçim (S2-c sözleşme tablosu
-/// @ b5e1a5ed): `{usdCents, gold, h2oCenti}`.
+/// `balances` = `/sk/wallet` §4.5 ile aynı biçim (Server
+/// `sk-cuzdan/cuzdan.service.ts:172`): `{usdCents, gold, h2oCenti, keyUnits}`.
+/// Açılış ve geri alım cevapları da `keyUnits` taşır (S2-k).
 struct SKPaketBakiyeDTO: Decodable, Equatable {
     let gold: Int?
     let h2oCenti: Int?
+    let keyUnits: Int?
 
     func deger(_ p: SKPaketParasi) -> Int? {
         switch p {
         case .gold: return gold
         case .h2o: return h2oCenti
+        case .keys: return keyUnits
         }
     }
+}
+
+/// `GET /sk/wallet` gövdesinin paket ekranının okuduğu iki alanı. Ayrı ve
+/// opsiyonel: cüzdan gövdesinin başka bir alanı değişirse paket bakiyesi
+/// düşmez (`ios_sozlesme_guard` deseni).
+private struct SKPaketCuzdanDTO: Decodable {
+    let balances: SKPaketBakiyeDTO?
+    let keysEarnable: Bool?
 }
 
 struct SKPaketOdulDTO: Decodable, Equatable {
@@ -151,8 +230,12 @@ struct SKPaketAcilisiDTO: Decodable, Equatable, Identifiable {
     let buybackAmount: Int?
     let soldBackAt: Date?
     let createdAt: Date?
+    /// S2-k: hediye açılışı (`paket.service.ts:118`); para `gold` diye kaydedilir,
+    /// fiyat 0, geri alım `giftPackValueGold`un %85'i gold.
+    let gift: Bool?
 
     var para: SKPaketParasi? { SKPaketParasi(rawValue: currency.lowercased()) }
+    var hediye: Bool { gift == true }
     var nadirlik: SKPaketNadirligi? { SKPaketNadirligi(sunucu: rarity) }
 
     /// Geri alım açık mı — süre SUNUCUNUN verdiği an; istemci süre uydurmaz.
@@ -194,16 +277,25 @@ private struct SKPaketListesi<T: Decodable>: Decodable {
     }
 }
 
+/// Server `paketAcSchema` (`paket.controller.ts:19`): hediyede `gift: true`;
+/// para yok sayılır (gold diye kaydedilir). `gift` nil ise anahtar yazılmaz.
 private struct SKPaketAcGovdesi: Encodable {
     let openingId: String
     let packId: String
     let currency: String
+    let gift: Bool?
 }
 
 // MARK: - Hatalar
 
 enum SKPaketHatasi: Error, Equatable {
-    case yetersiz(SKPaketParasi)   // 409 INSUFFICIENT_GOLD · INSUFFICIENT_H2O
+    case yetersiz(SKPaketParasi)   // 409 INSUFFICIENT_GOLD · INSUFFICIENT_H2O · INSUFFICIENT_KEYS
+    /// 409 PACK_CURRENCY_CLOSED (KARAR 55 d) — sunucunun kendi cümlesi, iki dilde
+    /// (`details.en/tr`; yoksa `message` = EN). İkisi de yoksa tablodaki
+    /// birebir kopya (Server `paket.service.ts:249`).
+    case paraKapali(en: String?, tr: String?)
+    case hediyeKullanildi          // 409 GIFT_PACK_USED
+    case hediyeYalnizKozmetik      // 400 GIFT_PACK_COSMETIC_ONLY
     case geriAlimKapali            // 409 BUYBACK_CLOSED
     case hesapGerekli              // 409 ACCOUNT_REQUIRED (bağlanmamış hesap)
     case modulKapali               // 404 · 401 (bayrak kapalı)
@@ -214,8 +306,14 @@ enum SKPaketHatasi: Error, Equatable {
         switch self {
         case .yetersiz(.gold): return AppLocale.t("sk.paket.hata.gold", value: "Not enough gold for this pack.")
         case .yetersiz(.h2o): return AppLocale.t("sk.paket.hata.h2o", value: "Not enough H2O for this pack.")
+        case .yetersiz(.keys): return SKPaketMetin.t("paket.hata.keys")
+        case .paraKapali(let en, let tr):
+            let sunucu = AppLocale.paraDili == .tr ? tr : en
+            return sunucu ?? SKPaketMetin.keysKapali
+        case .hediyeKullanildi: return SKPaketMetin.t("paket.hata.hediyeKullanildi")
+        case .hediyeYalnizKozmetik: return SKPaketMetin.t("paket.hata.hediyeKozmetik")
         case .geriAlimKapali: return AppLocale.t("sk.paket.hata.geriAlim", value: "This item can no longer be sold back.")
-        case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Link your account to open packs.")
+        case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .modulKapali: return AppLocale.t("sk.paket.hata.kapali", value: "Packs are not open on this server yet.")
         case .ulasilamadi: return AppLocale.t("sk.paket.hata.ag", value: "Server unreachable. Nothing was charged.")
         }
@@ -224,12 +322,33 @@ enum SKPaketHatasi: Error, Equatable {
     /// Kesin cevap mı — kesinse bekleyen `openingId` düşer.
     var kesin: Bool { self != .ulasilamadi }
 
+    /// Katalog bayatladı mı — sunucu "bu para/hediye artık yok" dediyse liste
+    /// yeniden okunur (sütun ya da hediye düğmesi kendiliğinden kalkar).
+    var katalogBayat: Bool {
+        switch self {
+        case .paraKapali, .hediyeKullanildi: return true
+        default: return false
+        }
+    }
+
     static func sinifla(_ e: Error) -> SKPaketHatasi {
         if let h = e as? SKPaketHatasi { return h }
-        if let api = e as? APIError, case .server(let status, _) = api {
+        if let api = e as? APIError, case .server(let status, let govde) = api {
             switch (status, api.backendCode) {
             case (409, "INSUFFICIENT_GOLD"): return .yetersiz(.gold)
             case (409, "INSUFFICIENT_H2O"): return .yetersiz(.h2o)
+            case (409, "INSUFFICIENT_KEYS"): return .yetersiz(.keys)
+            case (409, "PACK_CURRENCY_CLOSED"):
+                let j = govde.flatMap { $0.data(using: .utf8) }
+                    .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+                let d = j?["details"] as? [String: Any]
+                // Server `paket.service.ts:250`: `message` = EN cümlesi; `details`
+                // {currency, en, tr}. Hata ara katmanı bugün `details`i cevaba
+                // yazmıyor (`core/middlewares/error.ts:90-94`) → TR tablodan.
+                return .paraKapali(en: (d?["en"] as? String) ?? (j?["message"] as? String),
+                                   tr: d?["tr"] as? String)
+            case (409, "GIFT_PACK_USED"): return .hediyeKullanildi
+            case (400, "GIFT_PACK_COSMETIC_ONLY"): return .hediyeYalnizKozmetik
             case (409, "BUYBACK_CLOSED"): return .geriAlimKapali
             case (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
             case (404, "OPENING_NOT_FOUND"): return .geriAlimKapali
@@ -261,8 +380,11 @@ final class SKPaketServisi {
     private(set) var durum: SKPaketDurumu = .bilinmiyor
     private(set) var paketler: [SKPaketDTO] = []
     private(set) var acilislar: [SKPaketAcilisiDTO] = []
-    /// Son bilinen sunucu bakiyesi (açılış/geri alım cevabından).
+    /// Son bilinen sunucu bakiyesi (`/sk/wallet`, açılış ya da geri alım cevabından).
     private(set) var bakiye: SKPaketBakiyeDTO?
+    /// `/sk/wallet` `keysEarnable` (KARAR 55 c) — KEYS kaynak satırının hâli.
+    /// `nil` = cüzdan okunamadı.
+    private(set) var keysEarnable: Bool?
 
     @ObservationIgnored private let client = APIClient()
     /// Sonuçlanmamış açılışın kimliği — paket+para başına bir tane.
@@ -287,7 +409,31 @@ final class SKPaketServisi {
             #endif
             return
         }
+        await cuzdaniYukle()
         await defteriYukle()
+    }
+
+    /// Bakiye OPEN'dan ÖNCE bilinsin (KARAR 55 e · KARAR 53 d: reddedilecek
+    /// düğme basılmadan kapalı). `try?` BİLEREK: cüzdan okunamazsa bakiye
+    /// bilinmez ("—"), düğme kapatılmaz — sunucu yine son sözü söyler (409).
+    func cuzdaniYukle() async {
+        let c: SKPaketCuzdanDTO? = try? await istek(Endpoint(path: "/sk/wallet", method: .GET),
+                                                    govde: Optional<EmptyRequestBody>.none)
+        if let b = c?.balances { bakiye = b }
+        if let k = c?.keysEarnable { keysEarnable = k }
+        #if DEBUG
+        if c == nil { print("[skPaket] GET /sk/wallet okunamadı — bakiye bilinmiyor") }
+        #endif
+    }
+
+    /// Kataloğu durumu bozmadan yeniden okur (409 PACK_CURRENCY_CLOSED ·
+    /// GIFT_PACK_USED ve hediye açılışından sonra: sütun/düğme sunucuyu izler).
+    func katalogYenile() async {
+        guard durum == .hazir else { return }
+        let liste: SKPaketListesi<SKPaketDTO>? = try? await istek(
+            Endpoint(path: "/sk/packs", method: .GET), govde: Optional<EmptyRequestBody>.none)
+        if let liste { paketler = liste.ogeler }
+        await cuzdaniYukle()
     }
 
     func defteriYukle() async {
@@ -298,24 +444,32 @@ final class SKPaketServisi {
     }
 
     /// HARCAMA UCU — yalnız onay diyaloğunun gövdesinden çağrılır
-    /// (`gold_harcama_onayi_guard` Y6).
-    func paketAc(_ paket: SKPaketDTO, para: SKPaketParasi) async -> Result<SKPaketAcilisiDTO, SKPaketHatasi> {
-        let anahtar = "\(paket.id)|\(para.rawValue)"
+    /// (`gold_harcama_onayi_guard` Y6). Hediye paketi de AYNI uçtan ve aynı
+    /// onaydan geçer (`gift: true`; ücretsiz ama tek seferlik — dokunuş
+    /// kazara harcanmasın). Hediyede para yok sayılır (sunucu gold yazar).
+    func paketAc(_ paket: SKPaketDTO, para: SKPaketParasi,
+                 hediye: Bool = false) async -> Result<SKPaketAcilisiDTO, SKPaketHatasi> {
+        let anahtar = hediye ? "\(paket.id)|gift" : "\(paket.id)|\(para.rawValue)"
         let kimlik = bekleyenKimlik[anahtar] ?? UUID().uuidString.lowercased()
         bekleyenKimlik[anahtar] = kimlik
         do {
             let c: SKPaketAcCevabiDTO = try await istek(
                 Endpoint(path: "/sk/packs/open", method: .POST),
-                govde: SKPaketAcGovdesi(openingId: kimlik, packId: paket.id, currency: para.rawValue))
+                govde: SKPaketAcGovdesi(openingId: kimlik, packId: paket.id,
+                                        currency: (hediye ? SKPaketParasi.gold : para).rawValue,
+                                        gift: hediye ? true : nil))
             bekleyenKimlik[anahtar] = nil
             if let b = c.balances { bakiye = b }
             acilislar.removeAll { $0.id == c.opening.id }
             acilislar.insert(c.opening, at: 0)
             UserViewModel.shared?.getUserItems(forceRefresh: true)
+            // `gift.available` artık false — sandığın açılışını bekletmeden.
+            if hediye { Task { await katalogYenile() } }
             return .success(c.opening)
         } catch {
             let h = SKPaketHatasi.sinifla(error)
             if h.kesin { bekleyenKimlik[anahtar] = nil }
+            if h.katalogBayat { await katalogYenile() }
             #if DEBUG
             print("[skPaket] open düştü: \(h) — \(error)")
             #endif

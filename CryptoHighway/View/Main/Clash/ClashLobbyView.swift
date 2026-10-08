@@ -28,7 +28,8 @@ struct ClashLobbyView: View {
                 kuyrukKarti
                 if !vm.aktifMaclar.isEmpty { aktifMaclarBlogu }
                 siralamaBlogu
-                if let h = vm.hata { hataSatiri(h) }
+                // Kuyruk hatası kuyruk kartında, basılan tuşun altında çizilir.
+                if let h = vm.hata, vm.hataKaynagi != .kuyruk { hataSatiri(h) }
             }
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
@@ -117,6 +118,10 @@ struct ClashLobbyView: View {
                 )
                 .disabled(vm.yukleniyor)
             }
+            // HATA YERİNDE (Kasa `durumSatiri` emsali): JOIN/LEAVE reddi basılan
+            // tuşun hemen altında söylenir — lobinin dibinde, 20 satırlık
+            // sıralamanın ardında ekran dışında kalıyordu.
+            if let h = vm.hata, vm.hataKaynagi == .kuyruk { hataSatiri(h) }
         }
         .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,8 +150,9 @@ struct ClashLobbyView: View {
                             .foregroundStyle(Color.rdlMetin)
                         Spacer()
                         // 🔴 "SIRA SENDE" — sunucunun `youSubmitted`ı; istemci
-                        // bunu HESAPLAMAZ, okur.
-                        if !m.youSubmitted {
+                        // bunu HESAPLAMAZ, okur. Liste satırı bu alanı TAŞIMAZ
+                        // (Server `listClashes`); maçın görünümünden gelir.
+                        if ClashSiraSende.goster(vm.macGorunumleri[m.id]) {
                             Text(AppLocale.t("clash.active.yourTurn"))
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.colorPrimary2)

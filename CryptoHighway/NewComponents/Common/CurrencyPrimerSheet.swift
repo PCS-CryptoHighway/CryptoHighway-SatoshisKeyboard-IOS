@@ -41,14 +41,15 @@ struct CurrencyPrimerSheet: View {
                 }
                 .padding(.top, normalizeHeight(16))
 
+                // dalga-8 (h.34): P1X adı görünmez — kart adı sanal $ (R1).
                 PnlInfoCard(
-                    title: "P1X",
+                    title: AppLocale.t("currency.p1x.name"),
                     value: AppLocale.t("currency.p1x.value"),
                     description: AppLocale.t("currency.p1x.desc")
                 )
 
                 PnlInfoCard(
-                    title: "GOLD",
+                    title: AppLocale.t("currency.gold.name"),
                     value: AppLocale.t("currency.gold.value"),
                     description: AppLocale.t("currency.gold.desc")
                 )

@@ -28,6 +28,10 @@ struct TerminalCaravanView: View {
     @State private var showSearch: Bool = false
     @State private var sort: String = ""
     @State private var activeSheet: ActiveSheet? = nil
+    /// HATA YERİNDE — açık sheet'teki eylemin (al · teklif · ilan · ilanı kaldır)
+    /// reddi. Toast sheet açıkken GÖRÜNMEZ (kaplama sheet'in altında kalır);
+    /// ret bu yüzden sheet'in içinde, eylem tuşlarının dibinde söylenir.
+    @State private var tezgahHatasi: String? = nil
     @State private var selectedItem: StoreItem? = nil
 
     // Tikin ÖNDE olup olmadığını ölçen tek kaynak (emsal: AmbientBreath.gatesOpen,
@@ -91,9 +95,13 @@ struct TerminalCaravanView: View {
     /// (Item Terminal içinde) ve Classic'te bugünkü gövde aynen.
     @Environment(\.skKabukIcinde) private var skKabukIcinde
     @Environment(\.skItilenEkran) private var skItilenEkran
+    /// E-3/COINS — Item Terminal'in İÇİNDE gömülü çizim. Ortam bayrağı yetmez:
+    /// Item Terminal çekmeceden İTİLDİĞİNDE `skItilenEkran` gömülü bu görünüme de
+    /// yayılır ve CARAVAN ekranı Item Terminal'in içine düşerdi.
+    var gomulu: Bool = false
 
     var body: some View {
-        if skKabukIcinde && skItilenEkran {
+        if skKabukIcinde && skItilenEkran && !gomulu {
             SKCaravanOfficialListesi()
         } else {
             classicGovde
@@ -112,8 +120,13 @@ struct TerminalCaravanView: View {
             ScrollView {
             VStack(spacing: 0) {
                 if !showSearch {
+                    // E-3/COINS — SK'de bu gövde Item Terminal › OFFERS'ta gömülüdür
+                    // ve yalnız OYUNCU ilanlarını taşır (Merchant Zone); sistemin
+                    // teklif rayları SK'nin CARAVAN ekranında (h.50 ayrımı).
+                    if !skKabukIcinde {
                     CaravanSection()
                         .padding(.top, normalizeHeight(20))
+                    }
 
                     CaravanThresholdHeader(
                         setComplete: IdentitySet(
@@ -207,6 +220,7 @@ struct TerminalCaravanView: View {
             .onChange(of: selectedItem, handleItemSelection)
             .scrollDismissesKeyboard(.immediately)
             .sheet(item: $activeSheet, onDismiss: {
+                tezgahHatasi = nil
                 // İŞLEV #4 — temiz tezgah: bayat bid/fiyat state'i bir sonraki
                 // sheet'e sızmaz (A'ya bid yaz→vazgeç→B'ye tek tap senaryosu ölür).
                 selectedItem = nil
@@ -217,6 +231,21 @@ struct TerminalCaravanView: View {
                 total = ""
             }) { sheetType in
                 sheetContent(for: sheetType)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        // DeleteItemSheet sabit yükseklikli: hatayı kendi
+                        // tuşlarının altında `hata:` ile taşır.
+                        if let h = tezgahHatasi, !sheetType.silmeMi {
+                            Text(h)
+                                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
+                                .foregroundStyle(.colorError)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity)
+                                .padding(.horizontal, normalizeWidth(16))
+                                .padding(.vertical, normalizeHeight(8))
+                                .background(Color.rdlGirdi)
+                        }
+                    }
             }
 
             // VITRIN-1 — "+" onarımı: eski `onItemTap == nil` guard'ı canlı
@@ -312,6 +341,10 @@ struct TerminalCaravanView: View {
         guard let error else { return }
         SFXManager.shared.playEnhanced(ActionSound.error)
         HapticManager.fire(.error)
+        if activeSheet != nil {
+            tezgahHatasi = title + " — " + error
+            return
+        }
         NotificationCenter.default.post(
             name: .showInAppToast,
             object: nil,
@@ -376,6 +409,7 @@ struct TerminalCaravanView: View {
                 note: $note,
                 cancelAction: { activeSheet = nil },
                 listForSaleAction: {
+                    tezgahHatasi = nil
                     storeItemsVM.createStoreItem(
                         userItemId: item.id,
                         price: price,
@@ -401,8 +435,10 @@ struct TerminalCaravanView: View {
                     title: AppLocale.t("market.delete.title"),
                     description:
                         AppLocale.t("market.delete.body"),
+                    hata: tezgahHatasi,
                     action: {
                         HapticManager.fire(.heavy)
+                        tezgahHatasi = nil
                         storeItemsVM.deleteStoreItem(id: item.id) {
                             activeSheet = nil
                             storeItemsVM.loadFirstPage(forceRefresh: true)
@@ -425,8 +461,9 @@ struct TerminalCaravanView: View {
                         description: item.description,
                         note: $note
                     ) {
+                        tezgahHatasi = nil
                         if !bidAskText.isEmpty {
-                            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                            storeItemsVM.bidStoreItem(id: item.id, bid: P1XSymbol.gonderim(bidAskText, birim: item.currency)) {
                                 activeSheet = nil
                                 selectedItem = nil
                             }
@@ -469,32 +506,32 @@ struct TerminalCaravanView: View {
             // ilanında o item'ın gerçek adedi (yanlış bakiye gösterimi biter).
             // PARA İŞARETİ (P1XSymbol.swift) — künyedeki BİRİM adı; backend
             // kodu "USD" ama oyuncunun cüzdanı P1X.
-            let purseText: String = item.currency == "USD"
-                ? "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) \(P1XSymbol.code)"
+            let purseText: String = P1XSymbol.isSoftCurrency(item.currency)
+                ? P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili)
                 : "\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \(item.currency)"
             // SAYI POLİTİKASI §7b.2 FACT-4 (maliyet) + FACT-8 (yetersiz bakiye
             // uyarısı) — ikisi de daima TAM. Kısaltılmış fiyat ("12.3K"),
             // yanındaki tam bakiye ile karşılaştırılamıyordu.
             InsufficientBalanceSheet(
-                itemPrice: "\(TrueScale.exactAmount(item.price)) \(P1XSymbol.displayCode(item.currency))",
+                itemPrice: P1XSymbol.tutar(item.price, birim: item.currency, dil: AppLocale.paraDili),
                 yourBalance: purseText,
                 bidAskText: $bidAskText,
                 action: {
                     if !bidAskText.isEmpty {
-                        storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                        storeItemsVM.bidStoreItem(id: item.id, bid: P1XSymbol.gonderim(bidAskText, birim: item.currency)) {
                             activeSheet = nil
                         }
                     }
                 },
                 addFunds: {
                     activeSheet = nil
-                    if item.currency == "USD" {
+                    if P1XSymbol.isSoftCurrency(item.currency) {
                         router.pushLFA()
                     } else {
                         router.pushPurchase(tab: .gold)
                     }
                 },
-                ctaTitle: item.currency == "USD"
+                ctaTitle: P1XSymbol.isSoftCurrency(item.currency)
                     ? AppLocale.t("insufficient.cta.earnP1X")
                     : AppLocale.t("insufficient.cta.getGold")
             )
@@ -692,4 +729,15 @@ private struct CaravanLedgerLine: View {
         .environmentObject(UserViewModel())
         .environmentObject(GamesViewModel())
         .environmentObject(UserViewModel())
+}
+
+private extension ActiveSheet {
+    /// Kendi ilanının detayı = ilanı kaldırma sheet'i (`DeleteItemSheet`);
+    /// hatayı kendi `hata:` satırıyla taşır, alt kaplama ona eklenmez.
+    var silmeMi: Bool {
+        if case .itemDetail(let item) = self {
+            return FirebaseAuthService.shared.currentUser?.uid == item.sellerId
+        }
+        return false
+    }
 }

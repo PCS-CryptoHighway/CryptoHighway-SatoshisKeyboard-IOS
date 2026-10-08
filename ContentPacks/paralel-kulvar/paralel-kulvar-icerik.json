@@ -348,7 +348,7 @@
       "kimlik": "ikiz-sayi-ayrimi",
       "anahtar": "highwater.twin",
       "EN": "This is your longest watch, not your current one. A broken streak changes the board. It does not change this.",
-      "TR": "Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir seri tahtayı değiştirir. Bunu değiştirmez.",
+      "TR": "Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir Streak tabloyu değiştirir. Bunu değiştirmez.",
       "kanal": "STREAK",
       "token": "brandCyan",
       "yuzey": "Profile › HIGH WATER › DAY WATCH"
@@ -393,7 +393,7 @@
       "kimlik": "odulsuz-tahta-cumlesi",
       "anahtar": "boards.noreward.info",
       "EN": "Some boards pay nothing. That is not an oversight: the streak board measures whether you came back, and paying you for that would change why you came back.",
-      "TR": "Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: seri tahtası geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.",
+      "TR": "Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: Streak tablosu geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.",
       "kanal": "STREAK",
       "token": "brandCyan",
       "yuzey": "Leaderboard › streak › info"

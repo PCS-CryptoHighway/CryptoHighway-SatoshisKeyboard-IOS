@@ -60,15 +60,10 @@ enum SKPiyasaBicim {
         return y == y.rounded() ? String(format: "%.0f%%", y) : String(format: "%.1f%%", y)
     }
 
-    /// `fmtAgo`: "4m" · "1h 08m" · "3d".
+    /// `fmtAgo`: "4m" · "1h 08m" · "3d" — TR "4 dk" · "1 sa 08 dk" · "3 gün"
+    /// (dil-rol: tek kapı `SKGecenSure`, KARAR 58 d).
     static func once(_ sn: TimeInterval) -> String {
-        let s = max(0, Int(sn))
-        if s < 60 { return "\(s)s" }
-        let dk = s / 60
-        if dk < 60 { return "\(dk)m" }
-        let sa = dk / 60
-        if sa < 24 { return "\(sa)h " + String(format: "%02dm", dk % 60) }
-        return "\(sa / 24)d"
+        SKGecenSure.kisa(sn, dil: AppLocale.paraDili)
     }
 
     /// UTC "HH:mm".

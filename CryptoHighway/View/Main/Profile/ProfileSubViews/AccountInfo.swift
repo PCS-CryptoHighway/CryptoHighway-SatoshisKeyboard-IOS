@@ -62,12 +62,13 @@ struct AccountInfo: View {
     /// hâlinde kalır. "Bilmiyorum" ile "sıfır" aynı şey değildir.
     private var kaybolacakSatiri: String {
         let esyalar = userVM.userItems.filter { $0.itemCode != "GOLD" }
-        let gold = userVM.userItems.first(where: { $0.itemCode == "GOLD" })?.quantity
+        // Gold TEK kaynaktan (K3): `userItems` ilk sayfası GOLD'u taşımayabilir.
+        let gold = userVM.goldBakiyesi
         // Envanter hiç gelmediyse SUS.
         if userVM.userItems.isEmpty { return "" }
         var parcalar: [String] = []
         if let g = gold, g > 0 {
-            parcalar.append(AppLocale.t("account.delete.loss.gold") + " \(g)")
+            parcalar.append(AppLocale.t("account.delete.loss.gold") + " " + TrueScale.exact(g))
         }
         if !esyalar.isEmpty {
             parcalar.append(AppLocale.t("account.delete.loss.items") + " \(esyalar.count)")
@@ -478,7 +479,7 @@ struct AccountInfo: View {
                         aktifSheet = .deleteAccount
                     }
                 }
-                Button("OK", role: .cancel) {}
+                Button(AppLocale.t("common.ok"), role: .cancel) {}
             }
         } message: {
             Text(userVM.deleteAuthUserError ?? "")
@@ -580,7 +581,7 @@ struct AccountInfo: View {
                 .environmentObject(router)
         case .deleteAccount:
             DeleteItemSheet(
-                title: "Delete Account",
+                title: AppLocale.t("account.delete.title"),
                 // 5.1.1(v) — aktif abonelikler silmeyle İPTAL OLMAZ; onay
                 // metni bunu açıkça söylemek zorunda. Anahtarlar
                 // Localizable.strings'e ayrıca eklenir.

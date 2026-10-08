@@ -293,6 +293,49 @@ func formatToShortNumber(_ s: String?) -> String {
 /// Yön `floor` kalır (200+ çağrı yeri, çoğu kayıp/bakiye gösterir ve orada
 /// `floor` DOĞRU olan). Değişen tek şey: bedel yazan yer artık bunu çağırır.
 /// 🔒 Nöbet: tools/numbers/bedel_yuvarlama_guard.py
+/// Binlik gruplama, tam sayıyla (`1234567` → `1,234,567` / `1.234.567`).
+func binlikGrupla(_ n: Int64, _ binlik: String) -> String {
+    let r = Array(String(n.magnitude))
+    var out = ""
+    for (i, ch) in r.enumerated() {
+        if i > 0 && (r.count - i) % 3 == 0 { out += binlik }
+        out.append(ch)
+    }
+    return (n < 0 ? "-" : "") + out
+}
+
+/// −∞ tam sayı bölmesi (Swift `/` sıfıra doğru keser; -75 / 100 = 0 olurdu).
+private func asagiBol(_ a: Int64, _ b: Int64) -> Int64 {
+    let q = a / b
+    return (a % b != 0 && (a < 0) != (b < 0)) ? q - 1 : q
+}
+
+/// SANAL $ KISALTMASI — kanonik geçidin cent (= P1X) girişi (KARAR 52 · I1,
+/// 2026-10-03). Server `para.rules.ts › sanalDolarKisaMetni` ile aynı TAM
+/// SAYI algoritması; `$` ve dil (ayraç + harf) çağıranın (`SKSanalDolar.kisa`).
+///   · Yön −∞ (§7b.5): $1000 altı tam dolara AŞAĞI (-75 cent → "-1").
+///   · Üstü bir ondalık, −∞; ".0" düşer.
+///   · Negatif −∞ yuvarlaması 1000.0'a varırsa KADEME ATLAR (-$999.950 →
+///     "-1M"); 999.9'a kırpmak kaybı küçük gösterirdi. Pozitif aşağı
+///     yuvarlandığından oraya hiç varmaz.
+/// Çıktı: "-" + gövde (ör. "1.2K", "1,2\u{00A0}Mn"). Kayan nokta yok — `Double`
+/// girişin (`floor(shortVal*10)/10`) ikili temsil kayması burada doğmaz.
+func formatToShortNumber(sent: Int64, binlik: String, ondalik: String, harfler: [String]) -> String {
+    let dolar = asagiBol(sent, 100)
+    if dolar.magnitude < 1000 { return String(dolar) }
+    var kademe = min((String(dolar.magnitude).count - 1) / 3, harfler.count - 1)
+    func bolen(_ k: Int) -> Int64 { var b: Int64 = 10; for _ in 0..<(3 * k) { b *= 10 }; return b }
+    var onda = asagiBol(sent, bolen(kademe))
+    if onda.magnitude >= 10_000 && kademe < harfler.count - 1 {
+        kademe += 1
+        onda = asagiBol(sent, bolen(kademe))
+    }
+    let m = Int64(onda.magnitude)
+    let kesir = m % 10
+    return (onda < 0 ? "-" : "") + binlikGrupla(m / 10, binlik)
+        + (kesir != 0 ? ondalik + String(kesir) : "") + harfler[kademe]
+}
+
 func formatCostToShortNumber(_ num: Double) -> String {
     formatToShortNumber(num, yukari: true)
 }
@@ -357,8 +400,8 @@ func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String {
     // 126 milyon değerlik tarama bunu 12.644 kez yakaladı.
     //
     // Bedel yolunda doğru davranış geri çekmek değil BASAMAK ATLAMAKTIR:
-    // "999.9B" değil "1T". Kayıp yolunda (varsayılan) clamp AYNEN kalır —
-    // orada aşağı çekmek zaten istenen yöndür.
+    // "999.9B" değil "1T". Kayıp yolunda da (negatif, `floor`) aynı: −∞
+    // yuvarlaması büyüklüğü artırır, kırpmak onu geri küçültürdü (aşağıda).
     if rounded >= 1000 {
         if yukari && tier + 1 < suffixes.count {
             tier += 1
@@ -367,7 +410,16 @@ func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String {
             rounded = 999.9
         }
     } else if rounded <= -1000 {
-        rounded = -999.9
+        // KARAR 52 · I1 (2026-10-03): negatifte −∞ yuvarlaması büyüklüğü
+        // ARTIRIR; 1000.0'a varınca 999.9'a kırpmak kaybı KÜÇÜK gösterirdi
+        // (-999.950 → "-999.9K"; doğrusu "-1M"). Bir üst kademede değer tam
+        // -1.0'dır → KADEME ATLAR.
+        if tier + 1 < suffixes.count {
+            tier += 1
+            rounded = -1
+        } else {
+            rounded = -999.9
+        }
     }
     let suffix = suffixes[tier]
     

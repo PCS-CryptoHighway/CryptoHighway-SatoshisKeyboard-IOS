@@ -67,7 +67,7 @@ struct AchievementUnlockPayload {
         description: String,
         categoryColor: String,
         icon: String,
-        headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇",
+        headerLabel: String = AppLocale.t("ach.cer.header"),
         isMilestone: Bool = false,
         ctaRoute: AchievementCTA? = nil,
         ctaLabel: String? = nil,
@@ -283,15 +283,12 @@ private struct AchievementCelebrationOverlay: View {
     /// imza atar. Achievement unlock'ta milestone bir final değil, attempt
     /// zincirinin başka bir halkası. Her overlay açılışında randomElement
     /// seçilir — back-to-back unlock'larda farklı mantra görünür.
+    /// dil-rol (TF 2009 K5): TR kartta İngilizce basılıyordu; havuz anahtardır.
     private static let tryAgainTaglines: [String] = [
-        "The chain continues.",
-        "One more attempt. Always.",
-        "Try again — even now.",
-        "Every milestone is the next chain link.",
-        "Accumulate. Continue.",
-        "Laser Focus Again.",
+        "ach.tagline.chain", "ach.tagline.attempt", "ach.tagline.tryAgain",
+        "ach.tagline.milestone", "ach.tagline.accumulate", "ach.tagline.lfa",
     ]
-    private let selectedTagline = tryAgainTaglines.randomElement() ?? "The chain continues."
+    private let selectedTagline = AppLocale.t(tryAgainTaglines.randomElement() ?? "ach.tagline.chain")
 
     var body: some View {
         ZStack {
@@ -509,7 +506,7 @@ private struct AchievementCelebrationOverlay: View {
                         NotificationCenter.default.post(name: .achievementCTA, object: route)
                     }
                 }) {
-                    Text(payload.ctaRoute != nil ? (payload.ctaLabel ?? "CONTINUE") : "CONTINUE")
+                    Text(payload.ctaRoute != nil ? (payload.ctaLabel ?? AppLocale.t("ach.celebration.continue")) : AppLocale.t("ach.celebration.continue"))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color(hex: payload.categoryColor))

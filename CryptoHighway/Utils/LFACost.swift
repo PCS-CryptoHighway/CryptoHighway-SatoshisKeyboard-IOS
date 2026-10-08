@@ -49,12 +49,15 @@ enum LFACost {
 
     /// Alt-etikette görünen kısa biçim ("1M"). Formatlayıcı depoda zaten var —
     /// yeni bir sayı biçimi İCAT EDİLMİYOR.
-    static var onegetsuP1XShort: String { formatToShortNumber(onegetsuP1X) }
+    /// dalga-8 (h.34 + KARAR 52): bedel P1X'tir, oyuncu SANAL $ görür
+    /// (÷100): 1.000.000 P1X → "$10K" / "$10 B". Ad nöbet çapası için kaldı.
+    static var onegetsuP1XShort: String { P1XSymbol.kisaBedel(Double(onegetsuP1X), dil: AppLocale.paraDili) }
 
     /// GEREK-0084 — UYARI metni bir FACT'tir ("yetersiz P1X" toast'ı): orada
     /// "1M" değil "1,000,000" yazılır. Kısa biçim yalnız PERFORMANS SÜRERKEN
     /// (R1 · oyun tuşunun alt etiketi) meşru kalır.
-    static var onegetsuP1XExact: String { TrueScale.exact(onegetsuP1X) }
+    /// dalga-8: tam sanal $ — "$10,000.00" / "$10.000,00".
+    static var onegetsuP1XExact: String { P1XSymbol.dolar(Double(onegetsuP1X), dil: AppLocale.paraDili) }
 
     /// "3.7" / "3,7" — ondalık ayırıcı oyuncunun diline uyar (TR virgül).
     /// Sayının KENDİSİ tek kaynaktan gelir, yalnız sunumu yerelleşir.

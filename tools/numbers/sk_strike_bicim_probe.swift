@@ -6,7 +6,9 @@
 //
 //  Tablo: değer önce basamağa yuvarlanır; işaret yuvarlanmış değerden.
 //   −0,004 → "$0.00"   (negatif sıfır yok)     0,0049 → "$0.00"
-//   −0,005 → "−$0.01"  (yarım sent kayıptır)   −0,0   → "$0.00"
+//   −0,005 → "-$0.01"  (yarım sent kayıptır)   −0,0   → "$0.00"
+//  Dolar KARAR 52'den beri `SKSanalDolar`dır (ASCII eksi, sıfırda `+`, dil
+//  zorunlu); nöbet çekirdeği de derler.
 //  Yüzde ve işaretli dolar aynı kuralı okur; renk kararı da (`yuvarla` == 0).
 //
 
@@ -28,19 +30,22 @@ struct StrikeBicimProbe {
 
     static func main() {
         let eksi = "\u{2212}"
-        // ── dolar (fmtUsd) ───────────────────────────────────────────────
-        esit(SKStrikeBicim.dolar(-0.004), "$0.00", "dolar −0,004 sıfıra yuvarlanır, işaretsiz")
-        esit(SKStrikeBicim.dolar(-0.005), eksi + "$0.01", "dolar −0,005 yarım sent → −$0.01")
-        esit(SKStrikeBicim.dolar(0.0049), "$0.00", "dolar 0,0049 → $0.00")
-        esit(SKStrikeBicim.dolar(-0.0), "$0.00", "dolar −0,0 → $0.00")
-        esit(SKStrikeBicim.dolar(-11), eksi + "$11.00", "dolar −11 → −$11.00")
-        esit(SKStrikeBicim.dolar(5000), "$5,000.00", "dolar 5000 binlik ayraç")
-        // ── işaretli dolar (fmtSignedUsd) ────────────────────────────────
-        esit(SKStrikeBicim.isaretliDolar(-0.004), "$0.00", "işaretli −0,004 → $0.00 (ne + ne −)")
-        esit(SKStrikeBicim.isaretliDolar(0.004), "$0.00", "işaretli +0,004 → $0.00 (artı da yok)")
-        esit(SKStrikeBicim.isaretliDolar(0.005), "+$0.01", "işaretli 0,005 → +$0.01")
-        esit(SKStrikeBicim.isaretliDolar(-0.005), eksi + "$0.01", "işaretli −0,005 → −$0.01")
-        esit(SKStrikeBicim.isaretliDolar(0.03), "+$0.03", "işaretli 0,03 → +$0.03")
+        // ── dolar (KARAR 52 · I1: `SKSanalDolar`a devreder; ASCII eksi, dil zorunlu) ──
+        esit(SKStrikeBicim.dolar(-0.004, dil: .en), "$0.00", "dolar −0,004 sıfıra yuvarlanır, işaretsiz")
+        esit(SKStrikeBicim.dolar(-0.005, dil: .en), "-$0.01", "dolar −0,005 yarım sent → -$0.01")
+        esit(SKStrikeBicim.dolar(0.0049, dil: .en), "$0.00", "dolar 0,0049 → $0.00")
+        esit(SKStrikeBicim.dolar(-0.0, dil: .en), "$0.00", "dolar −0,0 → $0.00")
+        esit(SKStrikeBicim.dolar(-11, dil: .en), "-$11.00", "dolar −11 → -$11.00")
+        esit(SKStrikeBicim.dolar(5000, dil: .en), "$5,000.00", "dolar 5000 binlik ayraç")
+        esit(SKStrikeBicim.dolar(5000, dil: .tr), "$5.000,00", "dolar TR 5000 → $5.000,00")
+        esit(SKStrikeBicim.dolar(-0.005, dil: .tr), "-$0,01", "dolar TR −0,005 → -$0,01")
+        // ── işaretli dolar (KARAR 52: sıfırda +) ─────────────────────────
+        esit(SKStrikeBicim.isaretliDolar(-0.004, dil: .en), "$0.00", "işaretli −0,004 → $0.00 (eksi doğmaz; dil-rol K3: sıfır işaretsiz)")
+        esit(SKStrikeBicim.isaretliDolar(0.004, dil: .en), "$0.00", "işaretli +0,004 → $0.00 (dil-rol K3: sıfırda işaret yok)")
+        esit(SKStrikeBicim.isaretliDolar(0.005, dil: .en), "+$0.01", "işaretli 0,005 → +$0.01")
+        esit(SKStrikeBicim.isaretliDolar(-0.005, dil: .en), "-$0.01", "işaretli −0,005 → -$0.01")
+        esit(SKStrikeBicim.isaretliDolar(0.03, dil: .en), "+$0.03", "işaretli 0,03 → +$0.03")
+        esit(SKStrikeBicim.isaretliDolar(-1234.5, dil: .tr), "-$1.234,50", "işaretli TR −1234,5 → -$1.234,50")
         // ── yüzde (fmtPct) ───────────────────────────────────────────────
         esit(SKStrikeBicim.yuzde(-0.004), "0.00%", "yüzde −0,004 → 0.00% (işaretsiz)")
         esit(SKStrikeBicim.yuzde(-0.005), eksi + "0.01%", "yüzde −0,005 → −0.01%")

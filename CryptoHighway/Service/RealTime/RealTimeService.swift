@@ -81,6 +81,10 @@ private struct LiveEventLbEntry: Decodable {
 private struct SubscribePayload: Codable {
     let topics: [Topic]
     let positionIds: [String]?  // presence için nil, pnl/positions için [] (backend semantiğine göre)
+    /// M4 · I5-d: SK maç odaları (`sk:match:<id>`, Server `sk.yayin.ts`
+    /// `SK_ODA_DESENI`). Sunucu odayı YALNIZ `sk` abonesine ekler; `nil` = alan
+    /// gönderilmez (eski gövde birebir).
+    var skRooms: [String]? = nil
 }
 
 private struct SubscribeMessage: Codable {
@@ -96,6 +100,9 @@ private struct UnsubscribeMessage: Codable {
 }
 private struct UnsubscribePayload: Codable {
     let topics: [Topic]
+    /// M4 · I5-d: yalnız bu odalardan çık (konu `sk` bırakılırsa sunucu
+    /// bütün odaları zaten siler — `wssOnline.ts` `unsubscribe`).
+    var skRooms: [String]? = nil
 }
 
 // MARK: - Incoming Envelopes
@@ -545,6 +552,10 @@ public final class RealTimeService: NSObject {
     /// karesi `sk:update`; alt tür `payload.tur` (`sk:arcade` · `sk:event` …).
     /// Kare gizli veri taşımaz — ekran servisi türü süzer, REST'ten yeniden okur.
     public let skUpdates = PassthroughSubject<SKYayinKaresi, Never>()
+    /// M2 dürtüsü `sk:wallet { reason }` (Server `cuzdan.socket.ts`): bakiye
+    /// DEĞİŞTİ der, bakiye TAŞIMAZ. Değer = sebep (`starterPack` · `forge` …);
+    /// abone `SKCuzdanDurtusu` bakiyeyi REST'ten yeniden okutur.
+    public let skWalletNudges = PassthroughSubject<String, Never>()
 
     // MARK: Config
 
@@ -630,6 +641,19 @@ public final class RealTimeService: NSObject {
     // reconnect sonrası tekrar kurulacak “niyet”ler
     private var desiredPresence: Bool = false
     private var desiredPnlPositionIds: [String] = []
+    /// M4 · I5-d: `sk` konusunu açık tutan ekran sayısı. A1'den önce
+    /// `subscribeSk()` niyet SAKLAMIYORDU → yeniden bağlanınca `sk` geri
+    /// gelmiyor, SK ekranları kopuştan sonra sessizce dürtüsüz kalıyordu.
+    /// Sayaç: iki ekrandan biri kapanınca ötekinin aboneliği düşmez.
+    private var desiredSkSayaci: Int = 0
+    /// M4 · I5-d: açık maç odaları (`sk:match:<id>` → açan ekran sayısı).
+    private var desiredSkOdalari: [String: Int] = [:]
+    #if DEBUG
+    /// WS ölçümü (M4 notu §6 "≤ 1 msj/s"): `sk:arena` karesi / saniye.
+    private var skArenaSaniye: Int = -1
+    private var skArenaSaniyeKare: Int = 0
+    private var skArenaEnCok: Int = 0
+    #endif
 
     // MARK: - LFA Tap Outbox (Plan §61 — biyolojik input kaybı fix)
     //
@@ -770,14 +794,71 @@ public final class RealTimeService: NSObject {
     public func subscribeSk() {
         workQueue.async { [weak self] in
             guard let self else { return }
-            self.sendSubscribe(topics: [.sk], positionIds: nil)
+            self.desiredSkSayaci += 1
+            if self.desiredSkSayaci == 1 {
+                self.sendSubscribe(topics: [.sk], positionIds: nil)
+            }
         }
     }
 
     public func unsubscribeSk() {
         workQueue.async { [weak self] in
-            guard let self, self.task != nil else { return }
-            self.sendJSON(UnsubscribeMessage(payload: .init(topics: [.sk])))
+            guard let self else { return }
+            self.skBirak()
+        }
+    }
+
+    /// M4 · I5-d (M4 notu §4.3): maç odasına GÖRÜNÜRKEN abone ol. `sk`
+    /// konusunu da açık tutar (sunucu odayı yalnız `sk` abonesine ekler);
+    /// karşılığı `unsubscribeSkOda` — ekran kaybolurken. Oda kimliği
+    /// sunucunun desenine uymazsa (`sk:match:[A-Za-z0-9_-]{1,64}`) hiçbir
+    /// şey gönderilmez.
+    public func subscribeSkOda(_ matchId: String) {
+        let oda = Self.skOdasi(matchId)
+        guard Self.skOdaGecerliMi(oda) else { return }
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            self.desiredSkSayaci += 1
+            self.desiredSkOdalari[oda, default: 0] += 1
+            self.sendSubscribe(topics: [.sk], positionIds: nil, skRooms: [oda])
+        }
+    }
+
+    public func unsubscribeSkOda(_ matchId: String) {
+        let oda = Self.skOdasi(matchId)
+        guard Self.skOdaGecerliMi(oda) else { return }
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            if let n = self.desiredSkOdalari[oda] {
+                if n <= 1 {
+                    self.desiredSkOdalari[oda] = nil
+                    if self.task != nil {
+                        self.sendJSON(UnsubscribeMessage(payload: .init(topics: [], skRooms: [oda])))
+                    }
+                } else {
+                    self.desiredSkOdalari[oda] = n - 1
+                }
+            }
+            self.skBirak()
+        }
+    }
+
+    /// Sunucu `sk.yayin.ts` `skOdasi` / `skOdaGecerliMi` aynası.
+    nonisolated static func skOdasi(_ matchId: String) -> String { "sk:match:" + matchId }
+    nonisolated static func skOdaGecerliMi(_ oda: String) -> Bool {
+        oda.range(of: "^sk:match:[A-Za-z0-9_-]{1,64}$", options: .regularExpression) != nil
+    }
+
+    /// `sk` sayacını bir düşürür; sıfırda konudan çıkar (sunucu odaları da siler).
+    private func skBirak() {
+        kuyrukOnKosulu()
+        guard desiredSkSayaci > 0 else { return }
+        desiredSkSayaci -= 1
+        if desiredSkSayaci == 0 {
+            desiredSkOdalari.removeAll()
+            if task != nil {
+                sendJSON(UnsubscribeMessage(payload: .init(topics: [.sk])))
+            }
         }
     }
 
@@ -1128,6 +1209,12 @@ public final class RealTimeService: NSObject {
                 positionIds: desiredPnlPositionIds
             )
         }
+        // M4 · I5-d: `sk` + açık maç odaları yeniden bağlanınca geri gelir
+        // (A1 sonsuz yeniden bağlanır; niyet kaybolursa ekran sessizce donar).
+        if desiredSkSayaci > 0 {
+            sendSubscribe(topics: [.sk], positionIds: nil,
+                          skRooms: desiredSkOdalari.isEmpty ? nil : desiredSkOdalari.keys.sorted())
+        }
 
         // Plan §61 — bağlantı geri geldi: kopukluk sırasında kuyruğa alınan
         // tap'leri sırayla gönder. Bu satır olmadan outbox hiç boşalmaz.
@@ -1142,7 +1229,7 @@ public final class RealTimeService: NSObject {
         }
     }
 
-    private func sendSubscribe(topics: [Topic], positionIds: [String]?) {
+    private func sendSubscribe(topics: [Topic], positionIds: [String]?, skRooms: [String]? = nil) {
         kuyrukOnKosulu()
         guard task != nil else {
             #if DEBUG
@@ -1154,7 +1241,7 @@ public final class RealTimeService: NSObject {
         print("🟢 WS sendSubscribe topics: \(topics.map { $0.rawValue })")
         #endif
         let msg = SubscribeMessage(
-            payload: .init(topics: topics, positionIds: positionIds)
+            payload: .init(topics: topics, positionIds: positionIds, skRooms: skRooms)
         )
         sendJSON(msg)
     }
@@ -1211,6 +1298,24 @@ public final class RealTimeService: NSObject {
             }
         }
     }
+
+    #if DEBUG
+    /// WS ölçümü (DEBUG): duvar saati saniyesi başına `sk:arena` karesi; saniye
+    /// dönünce o saniyenin sayısı ve oturumun en yükseği basılır
+    /// (`[skArenaWS]`, M4 notu §6 "≤ 1 msj/s"). Yalnız alma döngüsünden çağrılır.
+    private func skArenaKaresiniSay() {
+        let sn = Int(Date().timeIntervalSince1970)
+        if sn != skArenaSaniye {
+            if skArenaSaniye >= 0 {
+                skArenaEnCok = max(skArenaEnCok, skArenaSaniyeKare)
+                print("[skArenaWS] saniye=\(skArenaSaniye) kare=\(skArenaSaniyeKare) enCok=\(skArenaEnCok)")
+            }
+            skArenaSaniye = sn
+            skArenaSaniyeKare = 0
+        }
+        skArenaSaniyeKare += 1
+    }
+    #endif
 
     private func handleText(_ text: String) {
         guard let data = text.data(using: .utf8) else { return }
@@ -1500,7 +1605,17 @@ public final class RealTimeService: NSObject {
                 if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                    let payload = json["payload"] as? [String: Any],
                    let tur = payload["tur"] as? String {
+                    #if DEBUG
+                    if tur == "sk:arena" { skArenaKaresiniSay() }
+                    #endif
                     skUpdates.send(SKYayinKaresi(tur: tur, alanlar: payload))
+                }
+
+            case "sk:wallet":
+                // M2 dürtüsü (Server `wssOnline.ts` · `cuzdan.socket.ts`): konu
+                // aboneliği istemez, kişiye gider. Bakiye taşımaz — yalnız sebep.
+                if let sebep = SKCuzdanDurtusu.sebep(data) {
+                    DispatchQueue.main.async { self.skWalletNudges.send(sebep) }
                 }
 
             case "positionClosedDetail":
@@ -1808,6 +1923,8 @@ public final class RealTimeCenter {
                 )
             }
         )
+        // M2 `sk:wallet` dürtüsü → bakiye REST'ten (tek abone, uygulama ömrü).
+        SKCuzdanDurtusu.bagla(service.skWalletNudges)
     }
 
     public func connect() { service.connect() }
@@ -1815,6 +1932,9 @@ public final class RealTimeCenter {
     /// M3 (I4-A): SK konusu ve karesi — ekran servisleri buradan okur.
     public func subscribeSk() { service.subscribeSk() }
     public func unsubscribeSk() { service.unsubscribeSk() }
+    /// M4 · I5-d: maç odası — görünürken abone, kaybolurken çık.
+    public func subscribeSkOda(_ matchId: String) { service.subscribeSkOda(matchId) }
+    public func unsubscribeSkOda(_ matchId: String) { service.unsubscribeSkOda(matchId) }
     public var skUpdates: PassthroughSubject<SKYayinKaresi, Never> { service.skUpdates }
     public var marketPriceUpdates: PassthroughSubject<[String: Double], Never> { service.marketPriceUpdates }
     public func lfaOutboxSayaclariniAlVeSifirla(_ completion: @escaping (Int, Int) -> Void) { service.lfaOutboxSayaclariniAlVeSifirla(completion) }

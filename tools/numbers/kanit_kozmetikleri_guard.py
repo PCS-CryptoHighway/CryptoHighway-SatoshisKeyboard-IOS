@@ -79,6 +79,8 @@ import os
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 IOS_KOK = Path(__file__).resolve().parents[2]
 
@@ -241,7 +243,7 @@ def sunucu_adaylari() -> list[Path]:
     adaylar: list[Path] = []
     if os.environ.get("CHW_SERVER"):
         adaylar.append(Path(os.environ["CHW_SERVER"]))
-    tabani = IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer"
+    tabani = ortak_kok("kardes")
     adaylar.append(tabani)
     wt = tabani / ".claude" / "worktrees"
     if wt.is_dir():
@@ -335,7 +337,7 @@ def main() -> int:
     if sunucu is None:
         ihlaller.append(
             "Y0 VAKUM · SUNUCU DEPOSU BULUNAMADI — kanal kanıtı ölçülemedi "
-            "(CHW_SERVER=<CryptoHighwayServer yolu> ile koş). Ölçemediğini 'temiz' saymak vakum başarısıdır."
+            "(SK_SUNUCU_WORKTREE=<kardeş klasör> ya da CHW_SERVER=<sunucu kökü> ile koş). Ölçemediğini 'temiz' saymak vakum başarısıdır."
         )
     else:
         notlar.append(f"sunucu kökü: {sunucu_notu}")

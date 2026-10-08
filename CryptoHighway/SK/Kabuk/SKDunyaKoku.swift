@@ -5,16 +5,16 @@
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Bir dünyanın (ve pil tarafının) KÖK EKRANI.
 //
-//  ═══ ON PİL TARAFININ ALTISI BUGÜN GERÇEK, DÖRDÜ HENÜZ YOK ═════════════════
-//  Ölçüldü, tahmin edilmedi:
+//  ═══ PİL TARAFLARININ KÖKLERİ (ölçüldü, I4-K2 2026-10-02) ════════════════
 //    · Train · Dōjō      → `LFAPlayView`  (resmi CH LFA)      ✅ var
-//    · Keyboard · Wshop  → SK Inventory   (M2)                 ✕ yok
+//    · Keyboard · Wshop  → `SKEnvanterKoku` (M0 `ROOT.kb`; dürüst iskelet,
+//                          içi I3-c)                           ✅ kök var
 //    · Signal · Signals  → `Signal`       (resmi CH Signal)   ✅ var
 //    · Pro               → `CryptoView`   (resmi CH Pro)      ✅ var
 //    · Fun / Ranked      → SK CryptoTerminal (`SKTerminalKoku`) ✅ var (M1-D I-a)
 //    · Train · Lessons   → Train (içerik hattı)                ✕ yok
 //    · Keyboard · Legend → `SKLegendKoku` (M3 boş kök)        ✅ var
-//    · Signal · SK·AI    → SK·AI (M1-D)                        ✕ yok
+//    · Signal · SK·AI    → `SKAjanDunyasi` (M1-D I-d)         ✅ var
 //
 //  ⚠ OLMAYAN BİR EKRANIN YERİNE YAKIN BİR EKRAN KONMADI. "Fun terminali"
 //    yerine CH'nin Item Terminal'ini göstermek kareyi doldururdu ve bir
@@ -55,13 +55,24 @@ struct SKDunyaKoku: View {
             // 🔴 ÖLÜ KONTROL YOK (2026-09-22, denetim #24): `{}` idi — CH'nin
             //   2026-08-11'de kapattığı kusurun ta kendisi (router
             //   `destinationView` .signal). Pozisyona dokunan oyuncu evine,
-            //   Terminal'e gider; Classic'in davranışı birebir.
-            Signal(onOpenMarket: { router.navigateToTerminal(.signal) })
+            //   Terminal'e gider.
+            // 🔴 VE İKİNCİ KEZ ÖLÜYDÜ (denetim EKSİLTME 2026-10-01, I4-K2):
+            //   `navigateToTerminal(.signal)`in SK dalı Signal dünyasını
+            //   istiyordu — oyuncu zaten oradaydı; ses + yükleme perdesi,
+            //   sonra yalnız tepeye. Pozisyonun evi SK'de Terminal DÜNYASIDIR:
+            //   doğrudan onun köküne (çekmecenin kök satırıyla aynı yol).
+            Signal(onOpenMarket: {
+                SKKabukDurumu.ortak.dunyaKokuneGit(.terminal, pil: nil, router: router)
+            })
         case (.pro, _):
             CryptoView()
         case (.keyboard, "legend"):
             // M3 (I4-K): Legend'in kökü artık VAR — boş kök, dürüst OFFLINE.
             SKLegendKoku()
+        case (.keyboard, "workshop"):
+            // I4-K2: Keyboard dünyasının kökü SK Inventory (M0 `ROOT.kb`) —
+            // dürüst iskelet; içini I3-c doldurur.
+            SKEnvanterKoku()
         // CryptoTerminal (M1-D): iki mod tek kök, mod parametre (mimari notu §2).
         case (.terminal, "fun"):
             SKTerminalKoku(mod: .fun)

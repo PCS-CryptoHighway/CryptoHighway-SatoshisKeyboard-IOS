@@ -18,6 +18,8 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/kilit_anahtar_agi_icerik_guard.py"
@@ -26,10 +28,7 @@ EN = KOK / "ContentPacks/kilit-anahtar-agi/KeyNetwork.en.strings.pending"
 TR = KOK / "ContentPacks/kilit-anahtar-agi/KeyNetwork.tr.strings.pending"
 CEKIRDEK = KOK / "CryptoHighway/Components/KeyNetwork/KilitAgiCekirdegi.swift"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 SUNUCU = next((a for a in SUNUCU_ADAYLARI if (a / "src/features/lfa").is_dir()), None)
 SRV_BADGE = (SUNUCU / "src/features/lfa/badge/badge.service.ts") if SUNUCU else None
 

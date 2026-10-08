@@ -4,7 +4,8 @@
 // 0 atıf). 2025-09-03'te doğmuş, hiç bağlanmamış bir yüzey.
 //
 // 🔴 SAHTE VERİ KALDIRILDI (2026-09-15). Liste `ForEach(0..<15)` ile
-//    BİRBİRİNİN AYNI 15 satır basıyordu: `"P1X / USDT = 1 USDT"`.
+//    BİRBİRİNİN AYNI 15 satır basıyordu (sabit bir "1:1 kur" cümlesi;
+//    o cümle-anahtar 2026-10-03'te tablolardan da silindi, dalga-8).
 //    Bu bir liste değil, liste TAKLİDİYDİ; ekran canlansaydı oyuncu onu
 //    piyasa verisi sanardı. Artık `marketplaceVM.pairs` — sunucunun
 //    gerçek çiftleri — ve liste boşken ZERO LAW cümlesi var.

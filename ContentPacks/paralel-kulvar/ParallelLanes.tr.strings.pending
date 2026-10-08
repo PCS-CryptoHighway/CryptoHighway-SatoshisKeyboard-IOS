@@ -19,7 +19,7 @@
 "highwater.title" = "YÜKSEK SU";
 "highwater.subtitle" = "Buradaki her sayı, şimdiye kadar ulaştığın en yüksek sayıdır. Hiçbiri geri düşmez.";
 "highwater.empty" = "HENÜZ HİÇBİR ŞEY ÖLÇÜLMEDİ. İlk basamak tek bir koşu ötede ve ödeyeceğin en ucuz basamak o. Burada satılan hiçbir şey yok.";
-"highwater.twin" = "Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir seri tahtayı değiştirir. Bunu değiştirmez.";
+"highwater.twin" = "Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir Streak tabloyu değiştirir. Bunu değiştirmez.";
 
 "highwater.rung.notmeasured" = "HENÜZ ÖLÇÜLMEDİ";
 "highwater.rung.next" = "ŞİMDİ %@ · SONRAKİ %@ · %@ KALDI";
@@ -37,7 +37,7 @@
 "highwater.measure.plays.title" = "%d PLAYS";
 "highwater.measure.plays.desc" = "Bitirdiğin her koşu. Bu ölçü yalnız sayar, ve saymak yeter.";
 "highwater.measure.watch.title" = "%d-DAY WATCH";
-"highwater.measure.watch.desc" = "Şimdiye kadar tuttuğun en uzun nöbet: en iyi hâlinde üst üste döndüğün gün sayısı. Bir seri kırılınca bu düşmez.";
+"highwater.measure.watch.desc" = "Şimdiye kadar tuttuğun en uzun nöbet: en iyi hâlinde üst üste döndüğün gün sayısı. Streak kırılınca bu düşmez.";
 
 "highwater.lore" = "Yüksek su işareti bir hatıra değildir. Suyun ulaştığı tam yüksekliğe, ulaştığı gün, taşa açılmış bir çizgidir; sonradan kimse tartışmasın diye. Su her zaman geri çekilir. Çizgi çekilmez. Bu salon o taştır: beş ölçü, her biri 'ne kadar ilerledin' sorusunun başka bir sorulma biçimi; hiçbiri ötekiyle çelişemez, çünkü hiçbiri aynı şeyi ölçmüyor. Birinde sonuncu olacaksın. Aynı gün, aynı seanstan, aynı ellerle, bir başkasında birinci olacaksın. İki sayı da yalan değil, ikisi de senin tamamın değil. Taşın yapmayı reddettiği tek şey geri inmektir.";
 
@@ -56,7 +56,7 @@
 "boards.reward.places" = "ÖDÜL ARALIĞINA %d SIRA";
 "boards.reward.taps" = "ÇİZGİYİ TUTAN SATIRA %d TIK";
 "boards.reward.none" = "Bu tahtada ödül yok. Buradaki sıra bir ödül değil, bir ayna.";
-"boards.noreward.info" = "Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: seri tahtası geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.";
+"boards.noreward.info" = "Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: Streak tablosu geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.";
 
 "boards.enter.lfa" = "Bitirdiğin tek bir koşu satırını buraya koyar.";
 "boards.enter.market" = "Kapattığın tek bir pozisyon satırını buraya koyar.";

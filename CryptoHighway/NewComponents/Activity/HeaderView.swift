@@ -525,16 +525,18 @@ struct HeaderGoldCoin: View {
     private static let goldFetchCooldown: TimeInterval = 30
 
     /// MONEY IN — düşük-Gold çapası: forge maliyet formülü goldCost=targetLevel
-    /// (ilk yükseltmeler ~10) → eşik <10. goldItem nil iken ("-") chip YOK.
+    /// (ilk yükseltmeler ~10) → eşik <10. Gold bilinmiyorken ("—") chip YOK; Gold 0 BİLİNİYORSA chip var.
     private var isLowGold: Bool {
-        guard let gold = userVM.goldItem else { return false }
-        return gold.availableQuantity < 10
+        guard let gold = userVM.goldBakiyesi else { return false }
+        return gold < 10
     }
 
     var body: some View {
         HeaderCoin(
+            // i18n:[K] — GOLD kanonik para adıdır (TR'de de GOLD). Literal KALIR:
+            // `para_ayrimi_guard` etiket↔kaynak bağını derleme anında literalden okur.
             label: "GOLD",
-            value: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
+            value: userVM.goldMetni,
             valueColor: .colorPrimary2
         )
         // Statik mikro-kapsül — animasyonsuz (120Hz), layout kaydırmaz (overlay).
@@ -611,7 +613,7 @@ struct HeaderGoldCoin: View {
             CurrencyPrimerSheet()
         }
         .onAppear {
-            guard userVM.goldItem == nil else { return }
+            guard userVM.goldBakiyesi == nil else { return }
             let simdi = Date()
             if let son = Self.lastGoldFetchAt,
                simdi.timeIntervalSince(son) < Self.goldFetchCooldown {
@@ -634,9 +636,11 @@ struct HeaderP1XCoin: View {
     @EnvironmentObject var router: MainFlowRouter
 
     var body: some View {
+        // dalga-8 (h.34 + KARAR 52): P1X adı görünmez; kısa etiket "$" (R2),
+        // bakiye ÷100 sanal $ (`$12,345.00` / `$12.345,00`).
         HeaderCoin(
-            label: "P1X",
-            value: userVM.wallet.map { TrueScale.exactAmount($0.p1xBalance) } ?? "-",
+            label: P1XSymbol.isaret,
+            value: userVM.wallet.map { P1XSymbol.dolar($0.p1xBalance, dil: AppLocale.paraDili) } ?? "-",
             valueColor: Color.rdlMetin
         )
         // Hücre 24×40pt'lik dar bir VStack; şeffaf boşluk da tıklanabilir
@@ -720,7 +724,7 @@ struct HeaderUPNL: View {
 
     var body: some View {
         HeaderCoin(
-            label: "uPNL",
+            label: AppLocale.t("header.coin.upnl"),
             value: realTimeVM.projectedUsd == "0"
                 ? "-" : formatToShortNumber(realTimeVM.projectedUsd),
             valueColor: pnlColor

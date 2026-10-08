@@ -136,7 +136,7 @@ enum ItemBlueprint: String, CaseIterable {
 
     var statName: String {
         switch self {
-        case .ultimateMaster: return "P1X Multiplier"
+        case .ultimateMaster: return "Virtual $ Multiplier"
         case .apsMaster: return "APS Bonus Limit"
         case .omegatsuMaster: return "Omegatsu Multiplier"
         case .fireMaster: return "Fire Stack Limit"

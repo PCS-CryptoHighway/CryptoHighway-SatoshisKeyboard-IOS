@@ -67,16 +67,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
 from kaynak import strings_kayitlari, yorumsuz  # noqa: E402
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
 
 # Sunucu deposu — iki aday. Bildirim yalnız `kusak-0` worktree'sinde doğdu
 # (commit 48b44e5); ana kopyada olmayabilir. Hiçbirinde yoksa nöbet KIRMIZI —
 # bakılmayan yer yeşil sayılmaz.
-KAYNAK_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+KAYNAK_ADAYLARI = ortak_adaylar("ev")
 KAYNAK_GORELI = "src/content/hat-ocagi/hat-ocagi.icerik.ts"
 ESIK_GORELI = "src/features/user/item/identity-mastery.service.ts"
 

@@ -51,16 +51,17 @@ MUTASYONLAR = [
      '"omurToplami": 28750', '"fiyat": 99,\n  "omurToplami": 28750'),
 
     ("M04 P1X ASLA — bir basamak P1X oder", "Y5 P1X ASLA", JSON_YOLU,
-     '"odulGold": 500,\n   "odulP1x": 0', '"odulGold": 500,\n   "odulP1x": 100'),
+     '"odulGold": 500,\n      "odulP1x": 0', '"odulGold": 500,\n      "odulP1x": 100'),
 
     ("M05 BIRIM ODUL — beyan hesapla tutmaz", "Y6 BIRIM ODUL DUSER", JSON_YOLU,
      '"birimBasinaOdul": 5.0', '"birimBasinaOdul": 7.0'),
 
     ("M06 MERDIVEN — esikler kesin artmaz", "Y7 MERDIVEN", JSON_YOLU,
-     '"kod": "CHAINS_250",\n   "sayac": "CHAINS",\n   "esik": 250',
-     '"kod": "CHAINS_250",\n   "sayac": "CHAINS",\n   "esik": 40'),
+     '"kod": "CHAINS_250",\n      "sayac": "CHAINS",\n      "esik": 250',
+     '"kod": "CHAINS_250",\n      "sayac": "CHAINS",\n      "esik": 40'),
 
-    ("M07 SAHTE ACILIYET — gorunen metne aciliyet dili girer", "Y8 SAHTE ACILIYET", EN_YOLU,
+    # basamak satiri artik JSON'da (`satirEn`, sunucu katalogunun aynasi); .strings'te yok (2026-10-02)
+    ("M07 SAHTE ACILIYET — gorunen metne aciliyet dili girer", "Y8 SAHTE ACILIYET", JSON_YOLU,
      'Fifty chains stand. The motion is yours now',
      'Hurry — last chance. Fifty chains stand. The motion is yours now'),
 
@@ -79,8 +80,8 @@ MUTASYONLAR = [
      '"kareButcesi": "Yeni maliyet YOK:', '"kareButcesi": "", "_eski": "Yeni maliyet YOK:'),
 
     ("M12 HAREKET — surekli surucu (repeatForever) acilir", "Y12 HAREKET KUNYESI", JSON_YOLU,
-     '"repeatForever": false,\n   "onDisappear": false,\n   "disablesAnimations": true,\n   "parkSebebi": "Ana iş parçacığı',
-     '"repeatForever": true,\n   "onDisappear": false,\n   "disablesAnimations": true,\n   "parkSebebi": "Ana iş parçacığı'),
+     '"repeatForever": false,\n      "onDisappear": false,\n      "disablesAnimations": true,\n      "parkSebebi": "Ana iş parçacığı',
+     '"repeatForever": true,\n      "onDisappear": false,\n      "disablesAnimations": true,\n      "parkSebebi": "Ana iş parçacığı'),
 
     ("M13 DIL PARITESI — TR'de bir anahtar kaybolur", "Y13 DIL PARITESI", TR_YOLU,
      '"whatRemains.section.rungs" = "NELERİ ÖDÜYOR";', ''),
@@ -90,7 +91,7 @@ MUTASYONLAR = [
      '"whatRemains.rung.CHAINS_16000.title" = "HÂLÂ BURADA";'),
 
     ("M15 KOMSU — ortak esik beyandan dusurulur", "Y14 KOMSU CAKISMASI", JSON_YOLU,
-     '"ortakEsikler": [50, 1000]', '"ortakEsikler": [50]'),
+     '"ortakEsikler": [\n        50,\n        1000\n      ]', '"ortakEsikler": [\n        50\n      ]'),
 
     ("M16 KOMSU — kutlama tetigi VARIS'a cekilir", "Y14 KOMSU CAKISMASI", JSON_YOLU,
      '"kutlama_tetigi": "TOPLAMA"', '"kutlama_tetigi": "VARIS"'),
@@ -102,18 +103,18 @@ MUTASYONLAR = [
      '"dokunusSayisi": 2', '"dokunusSayisi": 4'),
 
     ("M19 KANALSIZ ICERIK — bir sayacin kanali silinir", "Y1 KANALSIZ ICERIK", JSON_YOLU,
-     '"kanal": "LFA Omegatsu zinciri",\n   "kaynakAlani": "UserMissionProgress.totalExecutions"',
-     '"kanal": "",\n   "kaynakAlani": "UserMissionProgress.totalExecutions"'),
+     '"kanal": "LFA Omegatsu zinciri",\n      "kaynakAlani": "UserMissionProgress.totalExecutions"',
+     '"kanal": "",\n      "kaynakAlani": "UserMissionProgress.totalExecutions"'),
 
     # 🔴 Bu mutasyon ilk kosumda KACTI ve gercek bir nobet deligi buldu:
     #    yasak sozcugu cop bir sozcukle degistirmek listeyi "dolu" birakiyor,
     #    vakum kapisi (yalniz BOS listeyi arar) gormuyordu. Cozum bir yorum
     #    degil bir YASA oldu: sozlukler sunucu kanonuna civilendi.
     ("M20 SOZLUK — yasak sozcuk sessizce budanir (liste dolu kalir)", "Y8/Y9 SOZLUK AYNASI", JSON_YOLU,
-     '"sahte_aciliyet": ["last chance"', '"sahte_aciliyet": ["_cop_"'),
+     '"sahte_aciliyet": [\n      "last chance"', '"sahte_aciliyet": [\n      "_cop_"'),
 
     ("M21 VAKUM — erteleme sozlugu tumden bosaltilir", "Y0 VAKUM", JSON_YOLU,
-     '"erteleme_kolayligi": ["streak freeze", "seri dondur", "telafi jetonu", "makeup token"]',
+     '"erteleme_kolayligi": [\n      "streak freeze",\n      "seri dondur",\n      "telafi jetonu",\n      "makeup token"\n    ]',
      '"erteleme_kolayligi": []'),
 ]
 
@@ -126,15 +127,18 @@ KONTROLLER = [
      "Loot box/gacha YOK.", "Gacha ya da loot box YOK."),
 
     ("K3 token aynasina zararsiz bir satir eklenir", JSON_YOLU,
-     '"textSecondary": "CryptoHighway/Extensions&Enums/Color.swift"',
-     '"textSecondary": "CryptoHighway/Extensions&Enums/Color.swift",\n  "textPrimary": "CryptoHighway/Extensions&Enums/Color.swift"'),
+     '"brandMuted": "CryptoHighway/Extensions&Enums/Color.swift"',
+     '"brandMuted": "CryptoHighway/Extensions&Enums/Color.swift",\n    "textPrimary": "CryptoHighway/Extensions&Enums/Color.swift"'),
 
     # 🔴 EN ONEMLI KONTROL: icerik yoklugu ADIYLA anar ("no purchase shortened
     #    it"). Nobet o cumleye kirmizi yanarsa duzeltme yolu cumleyi
     #    ZAYIFLATMAK olurdu — yani nobet icerigin kendisine karsi calisirdi.
-    ("K4 basamak satiri yoklugu ADIYLA anar (purchase/streak shield)", EN_YOLU,
-     'Four thousand. No streak shield protected this and no purchase shortened it.',
-     'Four thousand. No streak shield protected this, no purchase shortened it and no token bought it back.'),
+    #    (2026-10-02) Basamak satirlari artik JSON'da ve sunucu aynasi (Y2):
+    #    orada bir harf degisirse AYNA haklı olarak kirmizi. Ayni soru
+    #    aynalanmayan gorunen bir dizede sorulur.
+    ("K4 gorunen dize yoklugu ADIYLA anar (purchase/streak shield)", EN_YOLU,
+     '"whatRemains.state.locked" = "Not reached yet.";',
+     '"whatRemains.state.locked" = "Not reached yet. No streak shield protects this and no purchase shortens it.";'),
 ]
 
 

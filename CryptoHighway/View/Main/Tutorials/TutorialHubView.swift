@@ -22,7 +22,7 @@ struct TutorialHubView: View {
         TutorialEntry(
             icon: "scope",
             color: Color.brandCyanHex,
-            title: "Laser Focus Again",
+            title: AppLocale.t("lfa.name"),
             subtitle: AppLocale.t("tutorialhub.sub.lfa"),
             destination: .lfa
         ),
@@ -43,7 +43,7 @@ struct TutorialHubView: View {
         TutorialEntry(
             icon: "shield.lefthalf.filled",
             color: Color.brandBlueHex,
-            title: "Tier System",
+            title: AppLocale.t("tier.tut.title"),
             subtitle: AppLocale.t("tutorialhub.sub.tier"),
             destination: .tier
         ),

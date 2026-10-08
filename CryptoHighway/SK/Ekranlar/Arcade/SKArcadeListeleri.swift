@@ -46,7 +46,7 @@ struct SKArcadeTurlarim: View {
                     .foregroundStyle(Color.rdlVurgu)
                 Text(verbatim: SKArcadeYon.ad(g.side))
                     .foregroundStyle(SKArcadeYon.renk(g.side))
-                Text(verbatim: SKStrikeBicim.dolar(g.stake))
+                Text(verbatim: SKStrikeBicim.dolar(g.stake, dil: AppLocale.paraDili))
                     .foregroundStyle(Color.rdlMetin)
                 Spacer(minLength: 0)
                 sonuc(g)
@@ -66,7 +66,7 @@ struct SKArcadeTurlarim: View {
         } else if let kar = g.profit, g.status == "SETTLED" {
             let kazandi = g.outcome == "win"
             Text(verbatim: (kazandi && g.jackpot == true ? AppLocale.t("sk.arcade.jackpot", value: "JACKPOT") + " " : "")
-                 + SKStrikeBicim.isaretliDolar(kar))
+                 + SKStrikeBicim.isaretliDolar(kar, dil: AppLocale.paraDili))
                 .foregroundStyle(kazandi ? Color.rdlVeri : (g.outcome == "loss" ? Color.rdlZarar : Color.rdlSoluk))
         } else if g.status == "LOCKED" {
             Text(AppLocale.t("sk.arcade.kosuyor", value: "running")).foregroundStyle(Color.rdlSoluk)
@@ -111,8 +111,8 @@ struct SKArcadeTahtasi: View {
             Text(verbatim: r.handle)
                 .foregroundStyle(r.you ? Color.rdlVurgu : Color.rdlMetin)
             Spacer(minLength: 0)
-            Text(verbatim: SKStrikeBicim.isaretliDolar(r.profit))
-                .foregroundStyle(r.profit >= 0 ? Color.rdlVeri : Color.rdlZarar)
+            Text(verbatim: SKStrikeBicim.isaretliDolar(r.profit, dil: AppLocale.paraDili))
+                .foregroundStyle(skParaYonRengi(r.profit))
             Text(verbatim: String(format: AppLocale.t("sk.arcade.tahta.tur", value: "%@ rounds"), "\(r.rounds)"))
                 .foregroundStyle(Color.rdlSoluk)
                 .frame(width: normalizeWidth(72), alignment: .trailing)

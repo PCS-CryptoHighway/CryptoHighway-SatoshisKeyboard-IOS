@@ -37,40 +37,32 @@ struct LivingGlassLayer: View {
     // (MatrixRainView deseni birebir; K15-d perf bağı). Kompozisyon world
     // uzayında kurulur, s×'te rasterize edilir, geriye büyütülür.
     @AppStorage(EffectsSettings.kRenderScale) private var renderScale: Double = 1.0
-
-    private var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
+    // Frame Rate Limit + yoğunluk — reaktif (ayar değişince çizici yeniden
+    // kurulur); eski kod bunları HER TİKTE UserDefaults'tan okuyordu.
+    @AppStorage(EffectsSettings.kMaxFPS) private var maxFPS: Int = 0
+    @AppStorage(EffectsSettings.kIntensity) private var intensity: Double = 0
+    @AppStorage(EffectsSettings.kAmbient) private var ambientOn: Bool = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         // ambientOn kapalı ya da Reduce Motion → saat DURUR (statik tek kare:
         // doku yine güzel, hareket yok, pil maliyeti sıfır).
-        let paused = !EffectsSettings.ambientOn || reduceMotion
-        GeometryReader { geo in
-            let s = CGFloat(Swift.max(0.5, Swift.min(1.0, renderScale)))
-            // Zemin temposu: kendi 30fps tavanı + kullanıcının Frame Rate
-            // Limit'i (hangisi gevşekse) — ReaderLoadingView kanonu (K15-d).
-            TimelineView(.animation(
-                minimumInterval: EffectsSettings.ambientMinInterval(
-                    maxFPS: EffectsSettings.maxFPS, floor: 1.0 / 30.0),
-                paused: paused)
-            ) { tl in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                // Nefes fazı — RDL idle kanonu (breathPeriod=4.0 s ≈ 15/dk).
-                let breath = 0.5 + 0.5 * sin(t * (2 * .pi / RDLMotion.breathPeriod))
-                // K23 — zemin-vuruş bağı SÖKÜLDÜ (kakofoni yasası): zemin
-                // sakin nefesinde kalır; vuruş yalnız sayıda yaşar.
-                Rectangle()
-                    .fill(ShaderLibrary.livingGlass(
-                        .boundingRect,
-                        .float(Float(t.truncatingRemainder(dividingBy: 86_400))),
-                        .float(Float(energy * EffectsSettings.intensity)),
-                        .float(Float(paused ? 0.5 : breath)),
-                        .color(tint),
-                        .color(tint2)
-                    ))
-            }
-            .frame(width: geo.size.width * s, height: geo.size.height * s)
-            .scaleEffect(1.0 / s, anchor: .topLeading)
-        }
+        //
+        // iOS Item Terminal perf onarımı (2026-10-02): shader AYNI
+        // (`LivingGlass.metal › livingGlass`), argümanlar AYNI, 30 fps tavanı
+        // ve Frame Rate Limit bağı AYNI — ama artık `CAMetalLayer` üstünde,
+        // kendi arka iş parçacığında çizilir (`LivingGlassMetalView`). Eski
+        // `Rectangle().fill(ShaderLibrary…)` yolu ana thread'i her tikte GPU
+        // planlamasına bekletiyordu (ölçüm: ana thread'in ~%46'sı).
+        let paused = !ambientOn || reduceMotion
+        // `EffectsSettings.intensity` kuralı aynen: set edilmemişse 1.0.
+        let yogunluk = intensity <= 0 ? 1.0 : intensity
+        LivingGlassMetalBridge(
+            params: LivingGlassParams(
+                energy: Float(energy * yogunluk),
+                tint: .lgColor(tint), tint2: .lgColor(tint2),
+                maxFPS: maxFPS, paused: paused),
+            renderScale: renderScale)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

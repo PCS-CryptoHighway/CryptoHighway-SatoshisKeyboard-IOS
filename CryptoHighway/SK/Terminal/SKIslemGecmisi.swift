@@ -34,7 +34,7 @@ struct SKIslemGecmisi: View {
             }
             if let ay = servis.ayMaliyetiUsd {
                 HStack(spacing: normalize(6)) {
-                    SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kayit.ayMaliyeti", SKSanalDolar.metin(ay)), renk: .rdlMetin)
+                    SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kayit.ayMaliyeti", SKSanalDolar.metin(ay, dil: AppLocale.paraDili)), renk: .rdlMetin)
                         .monospacedDigit()
                     SKBilgiDugmesi(kimlik: "terminal.costs")
                         .frame(height: RDLOlcu.bilgiCapi)
@@ -73,7 +73,6 @@ struct SKIslemSatirKarti: View {
     var servis = SKTerminalServisi.ortak
 
     private var long: Bool { kayit.side == "long" }
-    private var zarar: Bool { kayit.pnlNetUsd < 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
@@ -96,15 +95,15 @@ struct SKIslemSatirKarti: View {
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
                     .skTekSatir()
                 Spacer(minLength: normalize(8))
-                Text(verbatim: SKSanalDolar.isaretli(kayit.pnlNetUsd) + " " + SKSanalDolar.yuzde(kayit.pnlPct))
+                Text(verbatim: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
-                    .foregroundStyle(zarar ? Color.rdlZarar : Color.rdlVeri)
+                    .foregroundStyle(skParaYonRengi(kayit.pnlNetUsd))
                     .skTekSatir()
             }
             // (2) entry → exit · costs · neden
             Text(verbatim: "\(SKSanalDolar.fiyat(kayit.entryPrice)) → \(SKSanalDolar.fiyat(kayit.exitPrice)) · "
-                 + AppLocale.t("sk.terminal.kayit.maliyet", SKSanalDolar.metin(kayit.costs.total))
+                 + AppLocale.t("sk.terminal.kayit.maliyet", SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili))
                  + " · " + SKIslemSebebi.metin(kayit.reason))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()

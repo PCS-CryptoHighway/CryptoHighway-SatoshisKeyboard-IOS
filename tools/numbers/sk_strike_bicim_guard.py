@@ -14,7 +14,8 @@ Kod okumak ölçüm değildir — tablo GERÇEKTEN koşar.
   B1 TABLO — `SKStrikeBicim.swift` + kaynaktan kesilen `SKUyanisFiyat` +
      `sk_strike_bicim_probe.swift` swiftc ile derlenir ve KOŞAR (≥ 20 iddia,
      0 düşen): −0,004 → "$0.00" · −0,005 → "−$0.01" · 0,0049 → "$0.00" ·
-     −0,0 → "$0.00"; yüzde ve işaretli dolar aynı kural.
+     −0,0 → "$0.00"; yüzde ve işaretli dolar aynı kural. Dolar KARAR 52'den
+     beri `SKSanalDolar`a devreder (ASCII "-$0.01", sıfırda "+$0.00", TR satırı).
   B2 RENK YUVARLANMIŞTAN — strike sahnesindeki `skPnlRengi` `SKStrikeBicim.yuvarla(`
      okur (ham `n >= 0` karşılaştırması yok); sonuç kartının "düz" kararı da
      `yuvarla(` ile verilir (ham `< 0.005` eşiği yok).
@@ -40,6 +41,10 @@ BICIM = KAYNAK / "SK/Uyanis/SKStrikeBicim.swift"
 FIYAT_DOSYASI = KAYNAK / "SK/Uyanis/SKUyanisRoot.swift"
 SAHNE = KAYNAK / "SK/Uyanis/SKUyanisStrikeSahnesi.swift"
 PROBE = Path(__file__).resolve().parent / "sk_strike_bicim_probe.swift"
+# KARAR 52 · I1 (2026-10-03): `dolar`/`isaretliDolar` tek biçimleyiciye devreder;
+# tablo onu da derler (SymbolFormatting `buyukHarf(.kod)` için BuyukHarf).
+SANAL_DOLAR = [KAYNAK / "SK/Cekirdek/SKSanalDolar.swift", KAYNAK / "Extensions&Enums/SymbolFormatting.swift",
+               KAYNAK / "Utils/BuyukHarf.swift"]
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 
@@ -61,7 +66,7 @@ def fikstur_kos(fiyat: str) -> tuple[bool, str]:
         fiyat_dosyasi.write_text("import Foundation\n" + fiyat, encoding="utf-8")
         cikti = Path(d) / "probe"
         derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(BICIM), str(fiyat_dosyasi),
-                                str(PROBE), "-o", str(cikti)], capture_output=True, text=True,
+                                *map(str, SANAL_DOLAR), str(PROBE), "-o", str(cikti)], capture_output=True, text=True,
                                env=env, timeout=240)
         if derle.returncode != 0:
             return False, "derlenmedi: " + ((derle.stderr.strip().splitlines() or ["?"])[-1])
@@ -74,7 +79,7 @@ def fikstur_kos(fiyat: str) -> tuple[bool, str]:
 
 
 def main() -> int:
-    for p in (BICIM, FIYAT_DOSYASI, SAHNE, PROBE):
+    for p in (BICIM, FIYAT_DOSYASI, SAHNE, PROBE, *SANAL_DOLAR):
         if not p.is_file():
             print(f"🔴 ÖLÇÜLEMEDİ: {p.relative_to(KOK)} yok")
             return 2

@@ -183,7 +183,11 @@ struct TallyOlayi: Codable, Equatable {
     let family: String
     let subject: String
     let strokes: Int
-    let at: String
+    /// İSTEĞE BAĞLI (A-18 ölçümü, 2026-10-01): Server `tally.service.ts`
+    /// `TallyOlayi` `{family, subject, strokes}` yollar, `at` YOK. Zorunluyken
+    /// olayı olan her oyuncuda çözme düşüyor, şerit "THE COUNT DID NOT
+    /// ANSWER" diyordu. Ekran bu alanı okumaz; gelirse taşınır.
+    let at: String?
 }
 
 /// Çekilmiş nişan — sunucu `TallySigil` aynası.

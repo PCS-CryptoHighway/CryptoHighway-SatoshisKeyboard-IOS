@@ -134,7 +134,7 @@ struct ProActionPanel: View {
             zoneButton(label: "A", sub: "pro.zone.short", a11y: "pro.zone.short.a11y",
                        yon: .brandRed, action: onAttack)
                 .coachmarkAnchor("pro.attack")
-            zoneButton(label: "Action", sub: "pro.zone.realize", a11y: "pro.zone.realize.a11y",
+            zoneButton(label: AppLocale.t("pro.zone.action"), sub: "pro.zone.realize", a11y: "pro.zone.realize.a11y",
                        yon: nil, action: onAction)
                 .coachmarkAnchor("pro.action")
             zoneButton(label: "R", sub: "pro.zone.long", a11y: "pro.zone.long.a11y",

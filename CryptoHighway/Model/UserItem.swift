@@ -70,6 +70,29 @@ struct UserItem: Codable, Identifiable {
     /// metin ÜRETMEZ, yalnız yankılar (bkz. `KazanimIzi.swift`).
     var sourceLabel: String? = nil
 
+    /// COIN SATIRI (Server sk-coin, 2026-10-02): adet `quantityE8`de durur
+    /// (E8 tamsayı METNİ, 1 coin = 100000000); `quantity` coin satırında DAİMA
+    /// 0'dır ve adet oradan OKUNMAZ. `availableQuantityE8` = E8 − açık SELL emri
+    /// rezervi. Genel satırda üç alan da yoktur (`nil`). `var` + varsayılan:
+    /// `origin` ile aynı sebep (`let … = nil` decode edilmez).
+    var coinSymbol: String? = nil
+    var quantityE8: String? = nil
+    var availableQuantityE8: String? = nil
+
+    /// SK eşya özeti (Server `user.item.types.ts` `sk`): klavye · kozmetik ·
+    /// usta… Yalnız aktarım kilidi okunur (KARAR 46: `transferable: false`).
+    var sk: SKEsyaOzeti? = nil
+
+    struct SKEsyaOzeti: Codable, Equatable {
+        let kind: String
+        var transferable: Bool? = nil
+    }
+
+    /// Aktarılabilir mi (hediye · takas · mağaza) — GÖRÜNÜRLÜK, yetki DEĞİL;
+    /// kapı sunucuda (409 `SK_ITEM_NOT_TRANSFERABLE`). Sunucu `false` dediyse
+    /// eylem hiç sunulmaz; alan yoksa engellenmez (`giftable` ile aynı kural).
+    var aktarilabilir: Bool { sk?.transferable != false }
+
     var isGilded: Bool { gildedAt != nil }
 
     /// Hediye/takas edilebilir mi — GÖRÜNÜRLÜK, yetki DEĞİL.
@@ -82,7 +105,7 @@ struct UserItem: Codable, Identifiable {
     /// LEHİNE yorumlanır (sunucu zaten reddeder). Tersi olsaydı, alanı
     /// göndermeyen bir sunucu sürümünde oyuncunun tüm envanteri sessizce
     /// hediye edilemez görünürdü — kapı olmayan yerde kilit.
-    var giftable: Bool { origin != "PURCHASE" }
+    var giftable: Bool { origin != "PURCHASE" && aktarilabilir }
 
     var displayName: String {
         formatItemName(name, level: level)

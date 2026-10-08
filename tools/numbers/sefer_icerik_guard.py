@@ -122,13 +122,11 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools" / "ortak"))
 from rdl_tokenlari import pro_hex as _pro_hex  # noqa: E402  (M1-B1 · tema-indeksli token çözücüsü)
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 PAKET = KOK / "ContentPacks/sefer"
 SINAV = KOK / "tools/sefer/sefer_cekirdek_sinav.swift"
 
-SUNUCU_ADAYLARI = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
-]
+SUNUCU_ADAYLARI = ortak_adaylar("ev")
 
 # Y1 — kalem taşıyan bölümler (hepsi `kanal` ZORUNLU).
 KALEM_BOLUMLERI = ["mantralar", "yollar", "kalibrasyon", "slotlar", "yuzey_metinleri_ios"]

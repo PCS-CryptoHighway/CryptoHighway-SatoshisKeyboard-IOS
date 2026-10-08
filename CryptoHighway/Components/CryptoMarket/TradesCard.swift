@@ -35,16 +35,16 @@ struct TradesCard: View {
     /// ve bir karar sayısıdır: asla kısaltılmaz. `PositionsCard` ile aynı bug'ın
     /// tarih kartındaki kopyasıydı (`$12,340.50` → `$12.3K` + ham Double sızıntısı).
     /// Aynı string ENGRAVE panosuna gider (FACT-7 → dışa aktarılan kayıt tam).
-    /// PARA İŞARETİ (P1XSymbol.swift) — PnL P1X cinsindendir, gerçek para
+    /// PnL P1X cinsindendir → sanal $ (÷100, h.34; P1XSymbol.dolar). Eski not:
     /// değildir: "$" P1X'in kendi işaretiyle değişti. Sayı aynen TrueScale.
     private var pnlValueText: String {
-        return P1XSymbol.mark(TrueScale.exactMoney(pnlUsd))
+        return P1XSymbol.dolar(pnlUsd, dil: AppLocale.paraDili)
     }
 
     /// ENGRAVE (pano) sürümü — dışa aktarılan metinde birleştirici karakter
     /// yok, birimin adı var. FACT-7 sayısı aynı kalır.
     private var pnlValuePlain: String {
-        return P1XSymbol.plain(TrueScale.exactMoney(pnlUsd))
+        return P1XSymbol.dolar(pnlUsd, dil: AppLocale.paraDili)
     }
 
     private var pnlPercentText: String {
@@ -139,7 +139,7 @@ struct TradesCard: View {
                     )
 
                 // Apple 3.1.5(a) — simüle trade işareti.
-                Text("SIM")
+                Text(AppLocale.t("sk.rozet.oyunIci"))  // canlı dil: veri kaynağı rozeti IN-GAME (plan §0.3)
                     .font(.inter(normalize(9), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.vertical, normalizeHeight(2))
@@ -183,14 +183,13 @@ struct TradesCard: View {
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(Color.rdlSolukIkincil)
 
-                    // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
-                    Text(P1XSymbol.mark(formattedPrice(marginUsd)))
+                    // teminat P1X → sanal $ (÷100, h.34; P1XSymbol.dolar).
+                    Text(P1XSymbol.dolar(marginUsd, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(P1XSymbol.mark(formattedPrice(marginUsd)))
 
                     // Authenticity D1 (yasa 1,4) — 'Entry / Mark' etiketi tek değer
                     // basıyordu; kapanmış trade'de gerçek olan Entry / Close ikilisidir.
@@ -214,14 +213,13 @@ struct TradesCard: View {
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(12))
 
-                    // PARA İŞARETİ (P1XSymbol.swift) — pozisyon büyüklüğü P1X'tir.
-                    Text(P1XSymbol.mark(formattedPrice(sizeUsd)))
+                    // pozisyon büyüklüğü P1X → sanal $ (÷100, h.34; P1XSymbol.dolar).
+                    Text(P1XSymbol.dolar(sizeUsd, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .p1xVoice(P1XSymbol.mark(formattedPrice(sizeUsd)))
                 }
 
                 Spacer()
@@ -239,7 +237,6 @@ struct TradesCard: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
-                            .p1xVoice(pnlValueText)
 
                         Text("\(pnlPercentText)")
                             .font(.inter(normalize(11), weight: .medium))

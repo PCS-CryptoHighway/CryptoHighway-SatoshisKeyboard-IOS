@@ -137,6 +137,26 @@ struct SKPozisyonDTO: Decodable, Equatable, Identifiable {
     let liqPrice: Double
     /// `OPEN`
     let status: String
+    /// Pozisyonun klavyesi (Server `PositionDTO.keyboard`; maç pozisyonunda
+    /// maça götürülen klavye). Eski sunucu yollamaz → nil. `var` + varsayılan:
+    /// üye-üye kurucu (kare probu) alanı vermeden kurar, çözücü yine okur.
+    var keyboard: SKKlavyeOzetiDTO? = nil
+}
+
+/// Kotasyonun / pozisyonun klavye özeti (Server `terminal.rules.ts` `KlavyeOzeti`).
+/// `id: nil` = varsayılan yuva (bir `SkKeyboard` değil).
+struct SKKlavyeOzetiDTO: Decodable, Equatable {
+    let id: String?
+    let name: String
+    /// `standard` · `paragon` · `ancient` · `legendary` · `ancient-legendary` · `primal` · `pal`
+    let tier: String
+    let plus: Int
+    let leverage: Double
+    let serial: Int?
+    let legend: Bool
+    let trialEndsAt: String?
+
+    var kademe: SKKademe? { SKKademe(rawValue: tier) }
 }
 
 /// Maliyet dökümü (`perps.rules.ts` `CostBreakdown`).
@@ -300,7 +320,11 @@ enum SKTerminalHatasi: Error, Equatable {
     case tetikGecersiz(String?)   // 422 TRIGGER_INVALID {field}
     case denemeRanked             // 409 TRIAL_IN_RANKED (S1-b.2: bugün dönmez)
     case rankedKapali             // 409 RANKED_NOT_OPEN (S1-b.2 K2: Ranked yüzeyi "not yet", sayı yok)
+    case kendiKlavye              // 409 OWN_KEYBOARD_REQUIRED (Ranked kuşanılı kendi klavyeyi ister)
+    case hesapBagla               // 403 ACCOUNT_LINK_REQUIRED (KARAR 53 ödül duvarı tek metni)
+    case macModu                  // 409 MATCH_MODE (maç pozisyonu Ranked'de açılmaz)
     case durumDegisti             // 409 POSITION_STATE_CHANGED (gözcü önce kapattı)
+    case klavyeDegisti            // 409 KEYBOARD_CHANGED (kuşanma/forge teklif ile açılış arasında değişti)
     case hesapGerekli             // 409 ACCOUNT_REQUIRED · 401
     case modulKapali              // 404 (bayrak kapalı)
     case kaynakYok                // 503 SOURCE_OFFLINE (token karnesi) · 503 Redis
@@ -317,7 +341,11 @@ enum SKTerminalHatasi: Error, Equatable {
         case .tetikGecersiz: return "sk.terminal.hata.tetik"
         case .denemeRanked: return "sk.terminal.hata.deneme"
         case .rankedKapali: return "sk.terminal.hata.rankedKapali"
+        case .kendiKlavye: return "sk.terminal.hata.kendiKlavye"
+        case .hesapBagla: return "sk.terminal.hata.hesapBagla"
+        case .macModu: return "sk.terminal.hata.macModu"
         case .durumDegisti: return "sk.terminal.hata.degisti"
+        case .klavyeDegisti: return "sk.terminal.hata.klavye"
         case .hesapGerekli: return "sk.terminal.hata.hesap"
         case .modulKapali: return "sk.terminal.kapali"
         case .kaynakYok: return "sk.terminal.hata.kaynak"
@@ -337,7 +365,11 @@ enum SKTerminalHatasi: Error, Equatable {
         case (422, _): return .tetikGecersiz(Self.alan(mesaj))
         case (409, "TRIAL_IN_RANKED"): return .denemeRanked
         case (409, "RANKED_NOT_OPEN"): return .rankedKapali
+        case (409, "OWN_KEYBOARD_REQUIRED"): return .kendiKlavye
+        case (403, "ACCOUNT_LINK_REQUIRED"): return .hesapBagla
+        case (409, "MATCH_MODE"): return .macModu
         case (409, "POSITION_STATE_CHANGED"): return .durumDegisti
+        case (409, "KEYBOARD_CHANGED"): return .klavyeDegisti
         case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
         case (503, _): return .kaynakYok
         case (404, _): return .modulKapali

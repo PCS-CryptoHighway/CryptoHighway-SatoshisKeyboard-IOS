@@ -38,3 +38,4 @@ EK4RZ0KA	Server/src/features/sk-arena/arcade.rules.ts	14	CryptoHighway/SK/Ekranl
 FKWJ4FXX	Server/src/features/market/binance.service.ts	5	CryptoHighway/SK/Ekranlar/Events/SKEventKarti.swift	Event piyasa kartı "now $" satırı: çizgi Binance canlı akışının tikiyle çözülür (S4-B)
 FK6JTC1W	IOS/CryptoHighway/SK/Bilgi/icerik/wallet.icerik.json	146	CryptoHighway/SK/Terminal/SKTerminalKoku.swift	grafik başlığının OFFLINE satırı: yedek fiyat yok, son görülen fiyat 'son görülen · N s' ile durur (M1-D I-a)
 UCGHJ635	Server/src/features/leverage/deployment/deployment.service.ts	33	CryptoHighway/SK/Terminal/SKEmirPaneli.swift	kotasyon listesinin Open fee satırı: ücret 0 → %0,1 (KARAR 3 · h.30), değerin solunda (M1-D I-b)
+UCT88WB1	icerik/pilotlar/_UCRET.md	3	CryptoHighway/SK/Coin/SKKasaSayfasi.swift	Kasa (canlı fiyat masası) FEE · 0.1% satırı: KARAR 27 (a) ücreti = KARAR 3 kuralı (E-3/COINS)

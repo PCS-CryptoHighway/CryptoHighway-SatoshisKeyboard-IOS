@@ -54,13 +54,14 @@ from pathlib import Path
 IOS_KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(IOS_KOK / 'tools' / 'ortak'))
 from kaynak import yorumsuz  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 EN = IOS_KOK / 'CryptoHighway/Localization/en.lproj/Localizable.strings'
 TR = IOS_KOK / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
 MODEL = IOS_KOK / 'CryptoHighway/Components/LeaderBoard/LeaderBoardFilterModel.swift'
 SUNUCU_ADAYLARI = [
-    IOS_KOK.parent / 'CryptoH1' / 'CryptoHighwayServer',
-    IOS_KOK.parent / 'CryptoHighwayServer',
+    *ortak_adaylar("kardes", "kok"),
 ]
 SERVIS_REL = Path('src/features/leaderboard/leaderboard.service.ts')
 

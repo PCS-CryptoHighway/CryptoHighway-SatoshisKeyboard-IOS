@@ -47,12 +47,12 @@
    "zincir": "both",
    "nedir": "Everything you own sits in one inventory: keyboards, the Master, scrolls, cosmetics and the rest.",
    "nasil": [
-    "Keyboards and the Master sit beside your other items; nothing is kept in a second list.",
+    "Keyboards and the Master sit beside your other items and stay in your account: they can’t be gifted, traded or sold.",
     "Scrolls are one stack each, used by every reforge.",
     "A shelf is drawn only for a tier you actually own."
    ],
    "prototip": "Read from your account on the game server: the same list in every mode and on every device.",
-   "urun": "Mint and rent (~0.003 SOL) paid through Kora; the H2O equivalent goes to the company.",
+   "urun": "Mint and rent (~0.003 SOL) paid through the network-fee payer; the H2O equivalent goes to the company.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (items start in-game)",
    "dengeler": [
@@ -77,7 +77,7 @@
    "zincir": "both",
    "nedir": "Keyboard looks, animations, badges, frames and profile pictures.",
    "nasil": [
-    "From Cosmetic Packs and Daily Streak milestones at days 7, 30 and 100.",
+    "From Cosmetic Packs, the one free gift pack and Daily Streak milestones at days 7, 30 and 100.",
     "Each one has a rarity: Common, Rare, Epic or Relic.",
     "Cosmetics give no competitive power."
    ],

@@ -368,8 +368,35 @@ fi
 # 2026-09-30 · birikim: 370 + sk_strike_yoklama_guard (sk-strike) = 371.
 # 2026-09-30 · birikim + dil taraması (sk 7bab2b4e, 369 + 2 nöbet = 371): 371 + 2 = 373.
 # 2026-09-30 · sk-dil-2 birleşimi: sk 373 + tr_buyuk_ad_guard (TR'de İngilizce ad TR yereliyle büyütülüyordu: ACTİVİTY) = 374.
+# 2026-10-01 · sk-i18n-ayna (I-A1): sk 374 + sk_i18n_ayna_guard (sk.* Server → iOS aynası; elle değişen satır kırmızı) = 375.
+# 2026-10-01 · iOS dalga-4 (sk-dalga4): 375 + sk_laser_esligi_guard + sk_rota_guard (sk-laser) + sk_arena_guard + sk_cuzdan_durtusu_guard (sk-arena) + sk_btcfall_guard (sk-btc-fall) = 380 — diskte bağımsız sayımla ölçüldü (dallar ayrı ayrı 374'ten 376 · 376 · 375 yazmıştı).
+# 2026-10-01 · sk-durustluk birleşimi: sk 380 + durustluk_guard (Android dilimlerinin iOS'ta bulduğu 11 kusur, D1–D11) = 381.
+# 2026-10-01 · iOS-KOPRU-18 (sk-kopru-18 ← sk-dalga4): 380 + sunucu_koku_guard (sunucu kökü tek kapıdan; sabit CryptoH1 yolu okuyan nöbet kalmadı) = 381 — diskte bağımsız sayımla ölçüldü.
+# 2026-10-02 · iOS dalga-5 (sk-dalga5 = sk-durustluk + sk-kapsam-capa + sk-kopru-18): 380 + durustluk_guard + sunucu_koku_guard = 382 — birleşimde iki satır toplandı, diskte bağımsız sayımla ölçülecek.
+# 2026-10-02 · sk-p1x-ad (C8): 380 + p1x_ad_guard (oyuncu dizelerinde P1X adı; R4 kod birimi istisnaları adla) = 381.
+# 2026-10-02 · iOS dalga-5 + sk-p1x-ad: 382 + p1x_ad_guard = 383.
+# 2026-10-02 · sk-coins (E-3/COINS): 380 + sk_coins_guard (Kasa + CARAVAN · OFFICIAL para yolu: onay · Decimal · METİN adet · yedek fiyat yok · tekrar anahtarı) = 381.
+# 2026-10-02 · iOS dalga-5 + sk-coins (E-3): 383 + sk_coins_guard = 384.
+# 2026-10-02 · sk-bildirim-signal (IOS-SIGNAL): sk 380 + bildirim_konu_koruma_guard (ekrana girmek SIGNAL'i siliyordu; konu koruması + hidrasyon kilidi, swiftc birim testi) = 381.
+# 2026-10-02 · iOS dalga-6 (sk-dalga6 ← sk-bildirim-signal): 384 + bildirim_konu_koruma_guard = 385.
+# 2026-10-02 · sk-grafik-seli: sk 380 + istek_seli_guard (boş akışta /market/chart istek seli; geri çekilme + uyku iptali) = 381.
+# 2026-10-02 · iOS dalga-6 + sk-kabuk2 (yeni nöbet yok) + sk-grafik-seli: 385 + istek_seli_guard = 386 — diskte bağımsız sayımla ölçülecek.
+# 2026-10-02 · elle5 düzeltme (sk-elle5-duzelt): 384 + gold_bakiye_bicimi + odul_sefer_dil + hata_yerinde = 387.
+# 2026-10-02 · sk-dalga6b (orkestra): dalga-6 386 + elle5 düzeltme 3 nöbet (gold_bakiye_bicimi, odul_sefer_dil, hata_yerinde) = 389; mutasyon süpürmesi nöbet eklemez.
+# 2026-10-02 · sk-dalga7 (ayna + sözleşme): 389 + history_para_guard (takas geçmişi "P1X" adı + ÷100) = 390.
+# 2026-10-02 · sk-itemterm-perf: sk 384 + itemterm_perf_guard (Item Terminal amblem/cam/sayaç Core Animation'da) = 385.
+# 2026-10-02 · sk-dalga7 + sk-itemterm-perf: 390 + itemterm_perf_guard = 391 — diskte bağımsız sayımla ölçülecek.
+# 2026-10-03 · sk-dalga8 (KARAR 52 I1): 391 + sanal_dolar_vektor_guard (ortak sanal $ vektörleri EN+TR birebir) = 392.
+# 2026-10-03 · sk-dalga9 (KARAR 52 I2): 392 + tr_para_bicimi_guard (elle yazılmış TR/EN dizede yanlış dil ayracı) = 393.
+# 2026-10-03 · sk-dalga9 (Server-4 aynası): 393 + sk_sunucu4_sozlesme_guard (ranked ret · kapanış sebebi · defter aynası · coin E8 · aktarım kilidi) = 394.
+# 2026-10-03 · sk-tf2009-k1 (TF 2009 K1–K3): 394 + sk_kok_durum_guard (boş kök gerçek uca sorar) + sk_likidasyon_kaynak_guard (likidasyon tek kaynak/biçim) + sk_pnl_renk_guard (renk = yuvarlanmış işaret) = 397.
+# 2026-10-03 · sk-acilis-perf (açılış takılması Ö1): 394 + acilis_perf_guard (grafik WKWebView'i takılma turunda değil) = 395.
+# 2026-10-03 · sk-tf2009-birlesim (K1–K3 + açılış Ö1): 397 + acilis_perf_guard = 398.
+# 2026-10-06 · sk-dil-rol (TF 2009 K5…K12): 398 + dil_rol_guard (eski EN literal yok · girdi ayracı tek kapı · seri tek biçim · görünen ad · oran dürüst) = 399.
+# 2026-10-06 · sk-dil-rol (canlı dil, Reader 10-06): 399 + canli_dil_mutlak_guard (simulated/simüle/stale/bayat/replayed/demo/SIM oyuncu metninde 0; istisna yalnız hukuki metin) = 400.
 # 2026-10-01 · sk-m5-sunum (M5 · I6-b presenter iOS): 374 + sk_sunum_guard = 375.
-NOBET_TABANI=375
+# 2026-10-08 · sk-m5-sunum ← origin/sk 59799879 birleşimi: 400 + sk_sunum_guard = 401.
+NOBET_TABANI=401
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

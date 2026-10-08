@@ -35,7 +35,7 @@ KATALOG = [KOK / f"CryptoHighway/Localization/{d}.lproj/{a}"
 
 # 2026-09-28 ölçümü: 3 pano sicili + 4 disclaimer yedeği (tradingFooter/priceTag × EN/TR)
 # + 2 olumsuzlama (disclaimer gövdesi EN/TR) + hukuki metin (Terms 2, Privacy 2).
-TABAN = 10   # M1-E · E-2: Orders/Positions/Trades kazınan sicil "· VIRTUAL $ · LIVE DATA" (3 satır düştü)
+TABAN = 0    # dil-rol 10-07: Gizlilik + Şartlar Server `sk-canli-dil` c0b28586 (policy v6) sözlerine geçti; aile sıfır
 
 ANAHTAR = re.compile(r"^[a-z0-9]+(?:\.[A-Za-z0-9]+)+$")
 AILE = re.compile(r"simulat|simülas|simüle", re.I)
@@ -96,7 +96,7 @@ def main() -> int:
               f"TABAN = {len(isabet)} (tools/numbers/canli_dil_guard.py).")
         return 1
     print(f"✅ CANLI DİL MANDALI TUTUYOR — eski 'simulated' ailesi {len(isabet)} satır = taban {TABAN} "
-          f"(sahipli: pano sicili 3 · disclaimer aynası · hukuki metin)")
+          f"(aile sıfır — Server c0b28586 policy v6 ile)")
     return 0
 
 

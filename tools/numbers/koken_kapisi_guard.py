@@ -67,6 +67,7 @@ from pathlib import Path
 IOS_KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(IOS_KOK / "tools" / "ortak"))
 from kaynak import yorumsuz  # noqa: E402
+from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 HUCRE = IOS_KOK / "CryptoHighway/Components/Inventory/KokenKapisi.swift"
 SAHNE = IOS_KOK / "CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift"
@@ -82,8 +83,7 @@ KAFES_IZI = "src/features/user/item/kazanim.ts"
 
 def sunucu_koku() -> Path | None:
     adaylar = [
-        IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
-        IOS_KOK.parent / "CryptoHighwayServer",
+        *ortak_adaylar("kardes", "kok"),
     ]
     for kok in list(adaylar):
         adaylar.extend(sorted((kok / ".claude" / "worktrees").glob("*")))
