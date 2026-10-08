@@ -143,15 +143,15 @@ EDİLMEDİ — `SetCompletionHost` "ikinci bir liste yazılmadı, bilerek" mühr
 |---|---|---|
 | `identity.depth.title` | LINE DEPTH | HAT DERİNLİĞİ |
 | `identity.depth.subtitle` | Depth belongs to the line, not to one piece. | Derinlik hattın, tek parçanın değil. |
-| `identity.depth.fuel` ⟵ KANAL | Every chain you close while wearing this line adds one. Twenty-five make a node. | Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder. |
+| `identity.depth.fuel` ⟵ KANAL | Every chain you close while wearing this line adds one. Twenty-five make a node. | Bu hattı kuşanırken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder. |
 | `identity.depth.ceiling` ⟵ KANAL | Your ceiling is the number of days you came back. Miss a day and it returns to one. | Tavanın geri döndüğün gün sayısıdır. Bir gün kaçırırsan bire döner. |
 | `identity.depth.ceiling.wall` | The chains are there. The days are not — yet. The ceiling is not a paywall; it is the count of days you actually returned. | Zincirler var. Günler henüz yok. Tavan bir ödeme duvarı değil; gerçekten geri döndüğün günlerin sayısı. |
 | `identity.depth.reset` ⟵ GERİ ALMA | Nothing is spent here, so nothing can be misspent. Swap your pieces whenever you want — the count follows the line. | Burada hiçbir şey harcanmaz, bu yüzden yanlış harcanamaz. Parçalarını istediğin zaman değiştir — sayı hattı izler. |
 | `identity.depth.bought` (SATIN_ALIM dili, nötr) | Bought pieces still count. They just do not wear the gold. | Satın alınan parçalar da sayılır. Yalnız altını giymezler. |
 | `identity.depth.carried` | WHO CARRIED THIS LINE | BU HATTI KİM TAŞIDI |
 | `identity.depth.empty.first` | FIRST NODE AT %1$d CHAINS | İLK DÜĞÜM %1$d ZİNCİRDE |
-| `identity.depth.empty.noChains` | NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE. | BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA TAK VE BİR KOŞU KAPAT. |
-| `identity.depth.empty.nothingWorn` | NOTHING WORN ON THIS LINE | BU HATTA TAKILI PARÇA YOK |
+| `identity.depth.empty.noChains` | NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE. | BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA KUŞAN VE BİR KOŞU KAPAT. |
+| `identity.depth.empty.nothingWorn` | NOTHING WORN ON THIS LINE | BU HATTA KUŞANILI PARÇA YOK |
 | `identity.depth.chains` | %1$d CHAINS · NEXT NODE AT %2$d | %1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d |
 | `identity.depth.next` | NEXT · %1$@ AT NODE %2$d | SONRAKİ · %1$@ · %2$d. DÜĞÜM |
 | `identity.depth.ceiling.readout` | CEILING · %1$@ | TAVAN · %1$@ |

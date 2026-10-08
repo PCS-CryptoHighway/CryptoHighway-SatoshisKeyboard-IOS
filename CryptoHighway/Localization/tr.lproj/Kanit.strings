@@ -8,10 +8,10 @@
 "kanit.shelf.gilt" = "YALDIZ ZEMİNİ";
 "kanit.shelf.seal" = "DÖNEM MÜHRÜ";
 "kanit.shelf.forge" = "DÖVME İZİ";
-"kanit.rule.gilt" = "Yirmi beş zincir, hat takılıyken. Zemin hattın altında açılır ve bir daha kapanmaz.";
+"kanit.rule.gilt" = "Yirmi beş zincir, hat kuşanılıyken. Zemin hattın altında açılır ve bir daha kapanmaz.";
 "kanit.rule.seal" = "Dönem kapanırken tahtada ol. Mührün tarihini sunucu basar; başka hiçbir şey basamaz.";
 "kanit.rule.forge" = "Bir parçayı basamağa taşı. Çerçeve parçanın durduğu yeri izler; kanıt geldiği yeri.";
-"kanit.channel.gilt" = "OMEGATSU ZİNCİRİ · HAT TAKILIYKEN";
+"kanit.channel.gilt" = "OMEGATSU ZİNCİRİ · HAT KUŞANILIYKEN";
 "kanit.channel.seal" = "SIRALAMA · DÖNEM KAPANIŞI";
 "kanit.channel.forge" = "QUANTUM REFORGE · KADEMELİ DÜŞÜŞ · TAHTA ÖDÜLÜ";
 "kanit.count" = "%1$d / %2$d KAZANILDI";
@@ -20,7 +20,7 @@
 "kanit.cond.forge" = "%d. BASAMAĞA ULAŞ";
 "kanit.cond.forge.paragon" = "On adım. Her biri garantili.";
 "kanit.cond.seal" = "Kapanışta tahtada ol";
-"kanit.cond.gilt" = "%1$d / %2$d ZİNCİR · TAKILIYKEN";
+"kanit.cond.gilt" = "%1$d / %2$d ZİNCİR · KUŞANILIYKEN";
 "kanit.cond.gilt.noPiece" = "Bu hattan henüz parça yok";
 "kanit.seal.best" = "EN İYİ #%d";
 "kanit.gate.lfa" = "LASER FOCUS AGAIN'İ AÇ";

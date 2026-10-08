@@ -129,7 +129,7 @@ Usta kanalı ekranda: açık kartta `MASTER FORM · n/25 CHAINS WITH A RELIC EQU
 | `dojo.worn.desc.tetsu` | Heat is the only honest teacher. | Isı, dürüst olan tek öğretmendir. |
 | `dojo.worn.a11y.hint` | Wears this state | Bu hâli kuşanır |
 | `dojo.worn.a11y.hint.locked` | Needs three relics | Üç relic ister |
-| `dojo.worn.master.progress` | MASTER FORM · %1$d/%2$d CHAINS WITH A RELIC EQUIPPED | USTA HÂLİ · RELIC TAKILIYKEN %1$d/%2$d ZİNCİR |
+| `dojo.worn.master.progress` | MASTER FORM · %1$d/%2$d CHAINS WITH A RELIC EQUIPPED | USTA HÂLİ · RELIC KUŞANILIYKEN %1$d/%2$d ZİNCİR |
 
 Bu tablo BELGEDİR; gerçek kaynak kanonik `.strings` çifti, makine aynası `gorunum-slotu-icerik.json → dizeler`, ölçen Y8 (§5.1). Tablo ile kanonik ayrışırsa nöbet kırmızı basar — bu markdown'a bakılmaz.
 

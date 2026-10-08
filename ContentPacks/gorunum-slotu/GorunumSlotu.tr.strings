@@ -19,4 +19,4 @@
 "dojo.worn.desc.tetsu" = "Isı, dürüst olan tek öğretmendir.";
 "dojo.worn.a11y.hint" = "Bu hâli kuşanır";
 "dojo.worn.a11y.hint.locked" = "Üç relic ister";
-"dojo.worn.master.progress" = "USTA HÂLİ · RELIC TAKILIYKEN %1$d/%2$d ZİNCİR";
+"dojo.worn.master.progress" = "USTA HÂLİ · RELIC KUŞANILIYKEN %1$d/%2$d ZİNCİR";

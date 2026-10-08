@@ -131,7 +131,7 @@ enum CoachmarkText {
         "wallet.balance": ("Bakiyelerin", "Sanal $ ve Gold — hepsi sanal, oyun-içi para."),
         "wallet.barbell": ("Barbell Stratejisi", "Oyun içi Pro ticareti açmak için Barbell'i aç. Varsayılan kapalı."),
         // Crypto Equipment (giyme ekranı)
-        "equip.slots": ("Klavyeni Kuşan", "Boş bir slota dokun ve listeden Klavyeni seç. Pozisyon açmak için Crypto slotunda bir Klavye takılı olmalı."),
+        "equip.slots": ("Klavyeni Kuşan", "Boş bir slota dokun ve listeden Klavyeni seç. Pozisyon açmak için Crypto slotunda bir Klavye kuşanılı olmalı."),
         "equip.hero": ("Kaldıraç", "Kaldıracın = Klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi ticaret, yalnızca sanal para."),
         // ADIM-6 tek-atış adlandırma kapsülleri
         "chain.badge": ("Bugünün Zinciri Bekliyor", "LFA'daki ! bugünün tamamlanmamış zinciridir."),
