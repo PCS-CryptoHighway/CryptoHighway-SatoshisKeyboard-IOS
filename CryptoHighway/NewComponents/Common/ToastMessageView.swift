@@ -92,7 +92,7 @@ struct ToastMessageView: View {
         VStack(spacing: 8) {
             ToastMessageView(
                 title: "Drop Multiplier Locked",
-                message: "×15.0K stacked  •  streak ×3",
+                message: "15.0Kx stacked  •  streak 3x",
                 icon: "scope",
                 accentColor: Color.brandCyan
             )

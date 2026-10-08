@@ -152,7 +152,7 @@ struct SKOrsTarif: View {
                 .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
             SKBilgiDugmesi(kimlik: "forge.copy")
             Spacer(minLength: normalize(8))
-            Text(verbatim: String(format: AppLocale.t("sk.ors.tarif.copy", value: "Copy Scroll ×%d"), n))
+            Text(verbatim: String(format: AppLocale.t("sk.ors.tarif.copy", value: "Copy Scroll %dx"), n))
                 .rdlYazi(.satirMetni).skTekSatir().monospacedDigit()
                 .foregroundStyle(n > 0 ? Color.rdlMetin : Color.rdlZarar)
         }
@@ -162,7 +162,7 @@ struct SKOrsTarif: View {
     private var boostSatiri: some View {
         let n = servis.esyalar?.scrolls.boost ?? 0
         return HStack {
-            Text(verbatim: String(format: AppLocale.t("sk.ors.tarif.boost", value: "Boost Scroll ×%d"), n))
+            Text(verbatim: String(format: AppLocale.t("sk.ors.tarif.boost", value: "Boost Scroll %dx"), n))
                 .rdlYazi(.satirMetni).skTekSatir().monospacedDigit().foregroundStyle(Color.rdlMetin)
             SKBilgiDugmesi(kimlik: "forge.boost")
             Spacer(minLength: normalize(8))

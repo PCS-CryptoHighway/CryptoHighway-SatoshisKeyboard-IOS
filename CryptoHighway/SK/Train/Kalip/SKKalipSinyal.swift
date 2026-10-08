@@ -352,7 +352,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     }
                 } else {
                     ForEach(t.kesmeSecenekleri, id: \.kesme) { k in
-                        kesmeCipi(k.kesme, metin: "×" + Self.ondalik(k.carpan, dil) + " · " + SKGecenSure.kisa(TimeInterval(k.dakika * 60), dil: dil),
+                        kesmeCipi(k.kesme, metin: SKSayi.carpan(k.carpan, dil: dil, hane: 0...1) + " · " + SKGecenSure.kisa(TimeInterval(k.dakika * 60), dil: dil),
                                   secili: secili == k.kesme)
                     }
                     kesmeCipi("close", metin: kapanis, secili: secili == "close")
