@@ -27,6 +27,11 @@ satırı 393 pt'de sığmayınca yatay kaydırmaya düşüyor, HELP kenarda kesi
      olmayan "günlük Streak / GÜNLÜK STREAK" yok (tek başına etiket = ad).
   S3 İSTİSNA CANLI — `ISTISNA` satırı hâlâ var, değeri hâlâ "günlük Streak"
      ve sayılı kalıp (`a11y.days.has` "%1$d %2$@") hâlâ onu okuyor.
+  S4 VOICEOVER SIFIR (tur 9, 2026-10-08) — TR `a11y.noun.dayStreak` adın
+     kendisidir ("Daily Streak"; sıfır cümlesi "Henüz Daily Streak yok, ilk
+     gün"); `ZeroLaw.daysVoice` sayılı dalda ölçü anahtarını
+     (`a11y.noun.dayStreak.count`), sıfır dalında adı okur.
+  S5 SWIFT — TR Swift literalinde (yorum dışı) sayısız "günlük Streak" yok.
   S2 SAYI ÖLÇÜSÜ GÖRÜLÜYOR — sayılı "N günlük Streak" ≥ 5 (dedektör kör değil).
   L1 SÜTUN — `LeaderBoardListView` başlığında verbatim RANK/USERNAME/SCORE
      yok; üç `leaderboard.col.*` anahtarı `AppLocale.t` ile okunur.
@@ -44,13 +49,15 @@ KOK = Path(__file__).resolve().parents[2]
 LOC = KOK / "CryptoHighway/Localization"
 LB = KOK / "CryptoHighway/Components/LeaderBoard/LeaderBoardListView.swift"
 AJAN = KOK / "CryptoHighway/SK/Terminal/SKAjanPaneli.swift"
+ZEROLAW = KOK / "CryptoHighway/Extensions&Enums/ZeroLaw.swift"
+YORUM = re.compile(r"//.*$", re.M)
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 
-STREAK = re.compile(r"(günlük|GÜNLÜK)\s+(Streak|STREAK)")
+STREAK = re.compile(r"(günlük|Günlük|GÜNLÜK)\s+(Streak|STREAK)")
 SAYILI = re.compile(r"(%(?:\d+\$)?(?:l{0,2}d|@)|\d+)\s+$")
 # (tablo, anahtar) → gerekçe. Eklemek karardır.
 ISTISNA = {
-    ("Localizable", "a11y.noun.dayStreak"):
+    ("Localizable", "a11y.noun.dayStreak.count"):
         "64 a — VoiceOver sayı ölçüsü: `a11y.days.has` \"%1$d %2$@\" → \"5 günlük Streak\"",
 }
 SUTUN = {"leaderboard.col.rank": ("RANK", "SIRALAMA"),
@@ -87,6 +94,30 @@ def main() -> int:
         en, tr = tablo("en", "Localizable").get(k), tablo("tr", "Localizable").get(k)
         if en != en_d or tr != tr_d:
             kirmizi.append(f"L2 · {k}: EN \"{en}\" / TR \"{tr}\" ≠ \"{en_d}\" / \"{tr_d}\" (KARAR 59 m n)")
+
+    if loc.get("a11y.noun.dayStreak") != "Daily Streak":
+        kirmizi.append(f"S4 · TR a11y.noun.dayStreak = \"{loc.get('a11y.noun.dayStreak')}\" ≠ \"Daily Streak\" "
+                       "(sıfır cümlesi adı söyler, KARAR 60)")
+    zl = ZEROLAW.read_text(encoding="utf-8") if ZEROLAW.is_file() else ""
+    m = re.search(r"static func daysVoice\b.*?\n    }\n", zl, re.S)
+    dv = YORUM.sub("", m.group(0)) if m else ""
+    sifir = re.search(r'AppLocale\.t\("a11y\.days\.zero",\s*(\w+)\)', dv)
+    sayida = re.search(r'AppLocale\.t\("a11y\.days\.has"\),\s*value,\s*(\w+)\)', dv)
+    def kaynak(ad):
+        k = re.search(rf"let {ad} = noun \?\? AppLocale\.t\(\"([^\"]+)\"\)", dv)
+        return k.group(1) if k else None
+    if not (sifir and sayida):
+        kirmizi.append("S4 · ZeroLaw.daysVoice kalıbı okunamadı")
+    else:
+        if kaynak(sifir.group(1)) != "a11y.noun.dayStreak":
+            kirmizi.append("S4 · daysVoice sıfır dalı adı (`a11y.noun.dayStreak`) okumuyor")
+        if kaynak(sayida.group(1)) != "a11y.noun.dayStreak.count":
+            kirmizi.append("S4 · daysVoice sayılı dalı ölçüyü (`a11y.noun.dayStreak.count`) okumuyor")
+    for f in sorted((KOK / "CryptoHighway").rglob("*.swift")):
+        for i, satir in enumerate(YORUM.sub("", f.read_text(encoding="utf-8")).splitlines(), 1):
+            for m in STREAK.finditer(satir):
+                if not SAYILI.search(satir[:m.start()]):
+                    kirmizi.append(f"S5 · {f.relative_to(KOK)}:{i} sayısız \"{m.group(0)}\" (ad Daily Streak)")
 
     ajan = AJAN.read_text(encoding="utf-8") if AJAN.is_file() else ""
     m = re.search(r"struct SKAkisSatiri\b.*?\n}\n", ajan, re.S)
