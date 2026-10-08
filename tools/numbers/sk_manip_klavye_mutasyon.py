@@ -8,6 +8,7 @@ MUTASYON SINAVI — `sk_manip_klavye_guard.py` (sk-k6-birlesim-6 tur 14c, 2026-1
   M4 · manip satırı adı kaldıraçtan türetir                 → M2
   M5 · terminal kartı yine kaldıraçtan `arti: 0`            → M3
   M6 · kapanan satır trial-ended'i adlandırmaz              → M4
+       (tur 17: çapa Server anahtarlı `case .trialEnded?` satırı)
   M7 · Server kökü Blok 73'süz (sözleşme yok)               → M5
   M8 · (tur 15) `sunucuSebebi` legend-lost'u düşürür         → M6
   M9 · (tur 15) Server kökü Blok 83'süz (legend-lost yok)   → M5
@@ -15,6 +16,9 @@ MUTASYON SINAVI — `sk_manip_klavye_guard.py` (sk-k6-birlesim-6 tur 14c, 2026-1
   M10 · (tur 15) EQUIPPED KEYBOARD adı yine kaldıraç bandından → M7
   M11 · (tur 15) kart kotasyon özetini okumaz (yalnız pozisyon) → M7
   M12 · (tur 15) özet yokken yedek yine bant adı + "+0"         → M7
+  M13 · (tur 17) kapanış adı yine terminal çözücüsünden          → M8
+  M14 · (tur 17) legend-lost Server anahtarı yerine CLOSED        → M8
+  M15 · (tur 17) Server kökü Blok 87'siz (`Server-birlesim-7`)    → M8
   KONTROL · terminal kartı yorum satırında `gorunenAd(kademe: SKAjan.kademe(kaldirac:` geçer → yeşil
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
@@ -58,7 +62,12 @@ MUT = [
      "                Text(verbatim: kb.name + SKKlavyeMerdiveni.gorunenAd(kademe: .standard, arti: 0))\n                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)", "M2"),
     ("M5 terminal +0", TERMINAL, "                if let kb = pozisyon.keyboard {\n                    Text(verbatim: kb.name)",
      "                if let kb = Optional(SKKlavyeMerdiveni.gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage) ?? .standard, arti: 0)) {\n                    Text(verbatim: kb)", "M3"),
-    ("M6 sunucu sebebi adsız", BILET, "        if let s = p.sunucuSebebi { return SKIslemSebebi.metin(s.rawValue).buyukHarf(.dil) }\n", "", "M4"),
+    ("M6 sunucu sebebi adsız", BILET, '        case .trialEnded?: return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.denemeBitti", "TRIAL ENDED")\n', "", "M4"),
+    ("M13 ad yine terminal çözücüsünden", BILET,
+     '        case .legendLost?: return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.klavyeKaybedildi", "KEYBOARD LOST")\n',
+     '        case .legendLost?: return SKIslemSebebi.metin("legend-lost").buyukHarf(.dil)\n', "M8"),
+    ("M14 legend-lost Server anahtarı yerine CLOSED", BILET,
+     '"sk.m3.piyasa.pozisyon.klavyeKaybedildi", "KEYBOARD LOST"', '"sk.m3.piyasa.pozisyon.kapandi", "KEYBOARD LOST"', "M8"),
     ("M8 legend-lost CLOSED", DTO, "        case .legendLost?: return .legendLost\n", "", "M6"),
     ("M10 dock kaldıraçtan ad", YUVA, "            Text(verbatim: ad)\n",
      "            Text(verbatim: SKKlavyeMerdiveni.gorunenAd(kademe: kademe, arti: 0))\n", "M7"),
@@ -100,6 +109,10 @@ def main():
         rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-tur14-kok"})
         yakaladi = rc != 0 and "legend-lost" in cikti and "M5" in cikti
         print(f"{'✓' if yakaladi else '✕'} M9 Blok 83'süz kök: rc={rc} iz=M5 legend-lost {'yakalandı' if yakaladi else 'KAÇTI'}")
+        sonuc.append(yakaladi)
+        rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-birlesim-7"})
+        yakaladi = rc != 0 and "M8" in cikti and "Blok 87" in cikti
+        print(f"{'✓' if yakaladi else '✕'} M15 Blok 87'siz kök (m3 kapanış anahtarı yok): rc={rc} iz=M8 {'yakalandı' if yakaladi else 'KAÇTI'}")
         sonuc.append(yakaladi)
         degis(TERMINAL, "                // Klavye adı SUNUCUNUN özetinden",
               "                // eski: gorunenAd(kademe: SKAjan.kademe(kaldirac: pozisyon.leverage)\n                // Klavye adı SUNUCUNUN özetinden")

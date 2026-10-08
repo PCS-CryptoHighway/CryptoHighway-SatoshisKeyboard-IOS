@@ -123,15 +123,18 @@ struct SKManipPozisyonlarKarti: View {
         }
     }
 
-    /// Kapanış etiketi. Sunucunun kapattığı pozisyon (`trial-ended` ·
-    /// `legend-lost`) adını terminalin sebep çözücüsünden alır (`SKIslemSebebi`:
-    /// "trial ended" / "deneme bitti" · "keyboard lost" / "klavye kaybedildi"),
-    /// yerel büyütmeyle komşu CLOSED / LIQUIDATED ile aynı biçimde (prototip
-    /// "TRIAL ENDED"; taht kaybı Server Blok 83, KARAR 75 b).
+    /// Kapanış etiketi. Sunucunun kapattığı pozisyonun (`trial-ended` ·
+    /// `legend-lost`) adı komşu CLOSED / LIQUIDATED gibi Server m3 anahtarından
+    /// gelir (Blok 87: `piyasa.pozisyon.denemeBitti` · `.klavyeKaybedildi`,
+    /// Server'ın büyüttüğü hâliyle; prototip "TRIAL ENDED"; taht kaybı Server
+    /// Blok 83, KARAR 75 b).
     private func kapanisEtiketi(_ p: SKManipPozisyonDTO) -> String {
         if p.status == "LIQUIDATED" { return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED") }
-        if let s = p.sunucuSebebi { return SKIslemSebebi.metin(s.rawValue).buyukHarf(.dil) }
-        return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapandi", "CLOSED")
+        switch p.sunucuSebebi {
+        case .trialEnded?: return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.denemeBitti", "TRIAL ENDED")
+        case .legendLost?: return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.klavyeKaybedildi", "KEYBOARD LOST")
+        default: return SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapandi", "CLOSED")
+        }
     }
 }
 
