@@ -245,6 +245,7 @@ struct HighWaterHall: View {
                     Text(ParallelLanesMetin.t("highwater.empty.cta"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                         .tracking(1)
+                        .skTekSatir()
                 }
                 .foregroundStyle(Color.inkOnGold)
                 .padding(.horizontal, normalizeWidth(12))

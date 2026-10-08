@@ -680,6 +680,7 @@ private struct DeedsMonument: View {
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(monumentColor.opacity(0.12)))
                     .allowsHitTesting(false)
+                    .skTekSatir()
             }
             Spacer(minLength: 0)
         }

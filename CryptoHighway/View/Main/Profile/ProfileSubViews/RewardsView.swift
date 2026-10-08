@@ -159,6 +159,7 @@ struct RewardsView: View {
                     Text(sezonCanli
                          ? AppLocale.t("rewards.empty.cta")
                          : AppLocale.t("empty.cta.openLFA"))
+                        .skTekSatir()
                 }
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(Color.rdlVurguUstu)

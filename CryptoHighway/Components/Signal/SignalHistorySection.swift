@@ -134,6 +134,7 @@ struct SignalHistorySection: View {
                         Text(AppLocale.t("signal.history.empty.cta"))
                             .font(.inter(normalize(11), weight: .black))
                             .tracking(1)
+                            .skTekSatir()
                     }
                     .foregroundStyle(Color.rdlVurguUstu)
                     .padding(.horizontal, normalizeWidth(12))
@@ -229,6 +230,7 @@ private struct SignalHistoryCard: View {
                 Capsule()
                     .fill(card.isOpen ? .cyan.opacity(0.15) : .colorTextDark.opacity(0.08))
             )
+            .skTekSatir()
     }
 
     private func dateLabel(title: String, value: String) -> some View {

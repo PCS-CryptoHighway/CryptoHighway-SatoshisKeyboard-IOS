@@ -97,6 +97,7 @@ private struct ReactionButton: View {
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
+                    .skTekSatir()
             }
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(8))

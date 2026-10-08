@@ -875,6 +875,7 @@ struct LFAOmegatsuResultHost: View {
                             )
                             .transition(.scale(scale: 1.35).combined(with: .opacity))
                             .padding(.top, normalizeHeight(4))
+                            .skTekSatir()
                     }
 
                     // Session Ascension Heat — üst üste kazanç merdiveni. 1. zincirle
@@ -892,6 +893,7 @@ struct LFAOmegatsuResultHost: View {
                             .shadow(color: chainTitleAccent.opacity(0.5), radius: normalize(6))
                             .transition(.scale(scale: 1.25).combined(with: .opacity))
                             .padding(.top, normalizeHeight(2))
+                            .skTekSatir()
                     }
                     // MARK: 🥇 TME — OTURUŞ SONU ADLANDIRMASI + DURUŞ ŞERİDİ
                     //
@@ -1148,6 +1150,7 @@ struct LFAOmegatsuResultHost: View {
                         .foregroundStyle(cyan)
                         .rdlYazi(.bolum)
                         .contentTransition(.numericText())
+                        .skTekSatir()
                 }
                 .padding(.horizontal, normalizeWidth(8))
                 .padding(.vertical, normalizeHeight(4))

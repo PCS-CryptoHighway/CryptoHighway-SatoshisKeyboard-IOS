@@ -84,6 +84,7 @@ struct MarketingConsentSheet: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
                     .background(Capsule().fill(Color.brandCyan))
+                        .skTekSatir()
                 }
                 .buttonStyle(LFAPressStyle())
                 .disabled(vm.isWorking)

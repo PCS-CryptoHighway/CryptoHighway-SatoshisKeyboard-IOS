@@ -628,6 +628,7 @@ struct DailyChallengeView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().stroke(.brand, lineWidth: 1))
+                    .skTekSatir()
             }
         }
         .padding(.top, normalizeHeight(40))

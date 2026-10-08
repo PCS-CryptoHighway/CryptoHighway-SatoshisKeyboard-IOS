@@ -208,6 +208,7 @@ struct QuestStripView: View {
                     } else {
                         Text(String(format: AppLocale.t("quest.claimGold"), quest.rewardGold))
                             .rdlYazi(.satir)
+                            .skTekSatir()
                     }
                 }
                 .foregroundStyle(Color.inkOnAccent)

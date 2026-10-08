@@ -274,6 +274,7 @@ struct TerminalMerchantsCard: View {
                             .opacity(0.12)
                     )
                 )
+                .skTekSatir()
         }
     }
 }

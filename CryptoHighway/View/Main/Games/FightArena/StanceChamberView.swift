@@ -120,6 +120,7 @@ struct StanceChamberView: View {
                     .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(focused.accent))
+                    .skTekSatir()
             }
             .buttonStyle(PrimaryCTAStyle())
             .padding(.top, normalizeHeight(6))

@@ -207,6 +207,7 @@ struct MerchantItems: View {
                                 )
                             )
                     )
+                    .skTekSatir()
             }
             .buttonStyle(LFAPressStyle())
         }

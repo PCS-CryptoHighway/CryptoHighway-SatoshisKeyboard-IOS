@@ -420,7 +420,8 @@ fi
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-info-yukleme 7e4bca3d: 412 + sk_bilgi_ayak_guard = 413.
 # 2026-10-08 · sk-train-p07-glif (KARAR 62 c, orkestra 595b1194): 412 + carpan_glif_guard (çarpan sonda ASCII x · aritmetik "a × b" izinli · P07 {{oran}}/{{kat}} doldurucusu SKSayi.carpan) = 413.
 # 2026-10-08 · sk-k6-birlesim-6 ← sk-train-p07-glif 67a92db5: 413 + carpan_glif_guard = 414.
-NOBET_TABANI=414
+# 2026-10-08 · sk-grafik-eksen (kabul 59799879, orkestra 848b77bc): 414 + rozet_eksen_guard (Capsule zeminli yazı tek satır · market rozeti ViewThatFits · TradingChart fixLeft/RightEdge) = 415.
+NOBET_TABANI=415
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

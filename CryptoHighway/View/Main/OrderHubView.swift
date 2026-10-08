@@ -653,6 +653,7 @@ struct OrderHubView: View {
                      ? AppLocale.plural("orderhub.salutes.left", salutes.remaining)
                      : AppLocale.t("orderhub.salutes.earn"))
                     .rdlYazi(.satir)
+                    .skTekSatir()
             }
             .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.rdlSolukIkincil)
             .padding(.horizontal, normalizeWidth(6))
@@ -1409,6 +1410,7 @@ private struct OrderJoinPromise: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(Color.brandCyan))
+                        .skTekSatir()
                 }
                 .buttonStyle(LFAPressStyle())
                 .padding(.top, normalizeHeight(12))

@@ -137,6 +137,7 @@ struct LFAEquipmentSection: View {
                             )
                             .tracking(0.5)
                             .offset(x: normalizeWidth(18), y: -normalizeHeight(18))
+                            .skTekSatir()
                     }
                 }
 

@@ -82,6 +82,7 @@ struct CreateStoreItem: View {
                                     .padding(.horizontal, normalizeWidth(16))
                                     .padding(.vertical, normalizeHeight(12))
                                     .background(Capsule().fill(Color.brandCyan))
+                                    .skTekSatir()
                             }
                             .buttonStyle(LFAPressStyle())
                         }
@@ -119,6 +120,7 @@ struct CreateStoreItem: View {
                                     .padding(.horizontal, normalizeWidth(16))
                                     .padding(.vertical, normalizeHeight(12))
                                     .background(Capsule().fill(Color.brandCyan))
+                                    .skTekSatir()
                             }
                             .buttonStyle(LFAPressStyle())
                         }

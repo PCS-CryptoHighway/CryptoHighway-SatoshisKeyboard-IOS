@@ -70,7 +70,16 @@ struct TradingChart: UIViewRepresentable {
             mode: .logarithmic,
             borderVisible: false
         )
-        options.timeScale = LCTimeScaleOpts(borderVisible: false, timeVisible: true)
+        // sk-grafik-eksen (kabul 59799879, 10-08): zaman ekseninin UÇ etiketleri
+        // kesikti — TR/EN "35:59" (05:35:59'un sağı) ve "05:5" (fiyat ekseninin
+        // altında). Sebep sayı değil: LWC 4.0 uç etiketi ölçüp (`measureText`)
+        // içeri kaydırır, ama YALNIZ `fixLeftEdge`/`fixRightEdge` açıkken
+        // (gömülü `lightweight-charts.js`, zaman ölçeği `marks()`: `uu = fixLeftEdge
+        // && ilk_bar_yakını || fixRightEdge && son_bar_yakını`). İki bayrak o
+        // ölçümü açar; ek olarak kaydırma ilk/son mumda durur (`fitContent`
+        // zaten tüm veriyi gösterir). `rozet_eksen_guard` R3 bu iki bayrağı ölçer.
+        options.timeScale = LCTimeScaleOpts(fixLeftEdge: true, fixRightEdge: true,
+                                            borderVisible: false, timeVisible: true)
         // K6: ilk çizim zaten doğru dilde — eksen grafik kurulurken biçimlenir.
         let hane = SKEksenJS.hane(sonKapanis: candles.last?.close)
         options.localization = SKEksenJS.yerellestirme(hane: hane, dil: dil)
