@@ -27,7 +27,8 @@ Clash "BAHİS" aynı EN "stake"in başka TR sözleriydi.
      anahtarı EN = "Marketplace", TR = "Pazar"; `MARKETPLACE` EN
      "MARKETPLACE", TR "PAZAR". İzin primer'ı (`notifications.primer.body`)
      her dilde beş konu etiketinin (`settings.notif.topic.{system,
-     marketplace,trade,marketing,social}`) her birini aynen taşır.
+     marketplace,trade,marketing,social}`) her birini tam söz olarak taşır
+     ("Pazarlama" içindeki "Pazar" sayılmaz).
   Y1 Stake: EN değeri "stake"/"stakes" sözünü taşıyan her anahtarın TR'si
      "yatır" kökünü taşır ve "bahis" · "miktar" · "bankrol" · "ayrılan"
      ailesinden söz taşımaz (KARAR 57 e). Kripto staking ("staked",
@@ -58,6 +59,7 @@ STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s
 KELIME = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+")
 STAKE = re.compile(r"\bstakes?\b", re.IGNORECASE)
 YASAK_KOK = ("bahis", "miktar", "bankrol", "ayrılan")
+HARF = "A-Za-z0-9ÇĞİÖŞÜçğıöşüÂâÎîÛû"
 
 
 def tr_kucuk(s: str) -> str:
@@ -154,7 +156,8 @@ def main() -> int:
                 bulgu.append(f"P3 {dil} `settings.notif.topic.{konu}` yok")
                 continue
             konu_sayisi += dil == "tr"
-            if etiket not in primer:
+            # Tam söz: "Pazarlama" içindeki "Pazar" etiketi karşılamaz.
+            if not re.search(rf"(?<![{HARF}]){re.escape(etiket)}(?![{HARF}])", primer):
                 bulgu.append(f"P3 {dil} primer «{etiket}» konu etiketini taşımıyor")
 
     # ── Y1 stake = yatırılan ─────────────────────────────────────────────

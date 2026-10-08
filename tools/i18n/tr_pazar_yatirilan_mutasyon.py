@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""
+MUTASYON SINAVI — tr_pazar_yatirilan_guard.py (birlesim-6 tur 17, 2026-10-08)
+
+Her mutasyon KENDİ yasasını kırmalıdır; kaynak her mutasyondan sonra baytı
+baytına geri konur (SHA).
+⚠ Nöbet DEĞİLDİR (kaynağı yazar); keşif deseni bilerek taşınmaz.
+"""
+from __future__ import annotations
+import hashlib
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+LOC = KOK / "CryptoHighway" / "Localization"
+EN_LOC = LOC / "en.lproj" / "Localizable.strings"
+TR_LOC = LOC / "tr.lproj" / "Localizable.strings"
+TR_ARENA = LOC / "tr.lproj" / "SKArena.strings"
+TR_UYANIS = LOC / "tr.lproj" / "SKUyanis.strings"
+NOBET = Path(__file__).with_name("tr_pazar_yatirilan_guard.py")
+
+MUTASYONLAR = [
+    ("M1 EN konu etiketi geri: MarketPlace", "P1", EN_LOC,
+     '"settings.notif.topic.marketplace" = "Marketplace";', '"settings.notif.topic.marketplace" = "MarketPlace";'),
+    ("M2 EN primer geri: MarketPlace", "P1", EN_LOC,
+     "switch: System, Marketplace, Trade,", "switch: System, MarketPlace, Trade,"),
+    ("M3 TR primer geri: MarketPlace", "P2", TR_LOC,
+     "anahtarı var: Sistem, Pazar, Trade,", "anahtarı var: Sistem, MarketPlace, Trade,"),
+    ("M4 TR primer etiketten kayar: Pazar Yeri", "P3", TR_LOC,
+     "anahtarı var: Sistem, Pazar, Trade,", "anahtarı var: Sistem, Pazaryeri, Trade,"),
+    ("M5 TR konu etiketi kayar: Pazar Yeri", "P3", TR_LOC,
+     '"settings.notif.topic.marketplace" = "Pazar";', '"settings.notif.topic.marketplace" = "Pazar Yeri";'),
+    ("M6 TR boş durum geri: Marketplace'te", "P2", TR_LOC,
+     "item'ları pazarda listele.", "item'ları Marketplace'te listele."),
+    ("M7 TR küçük harf: marketplace aktivitesi", "P2", TR_LOC,
+     '"Henüz pazar aktivitesi yok"', '"Henüz marketplace aktivitesi yok"'),
+    ("M8 Arena stake geri: ayrılan", "Y1", TR_ARENA,
+     '"arena.stake" = "Bakiyenden yatırılan";', '"arena.stake" = "Bakiyenden ayrılan";'),
+    ("M9 Clash etiketi geri: BAHİS", "Y1", TR_LOC,
+     '"clash.match.stake" = "YATIRILAN";', '"clash.match.stake" = "BAHİS";'),
+    ("M10 Uyanış giriş geri: miktar", "Y1", TR_UYANIS,
+     '"giriş %@ gold · yatırılan sanal $"', '"giriş %@ gold · miktar sanal $"'),
+    ("M11 Uyanış iade 'yatır'sız: tutar", "Y1", TR_UYANIS,
+     '"Kilitle aynı seviye: yatırılan tutar geri döndü."', '"Kilitle aynı seviye: tutar geri döndü."'),
+    ("M12 Arena bakiye hatası geri: bakiye gerekir", "Y1", TR_ARENA,
+     '"Maç için $1.000 yatırmak gerekir"', '"Maç için $1.000 bakiye gerekir"'),
+    ("M4b TR primer Pazar'ı düşürür, Pazarlama kalır", "P3", TR_LOC,
+     "anahtarı var: Sistem, Pazar, Trade,", "anahtarı var: Sistem, Trade,"),
+    ("M13 pazarlık ayrı söz (yeşil kalmalı)", None, TR_LOC,
+     "Satıcılarla fiyat pazarlığı için", "Satıcılarla pazarlık için"),
+    ("M14 EN kripto staking ayrı rol (yeşil kalmalı)", None, EN_LOC,
+     '"MarketPlace" = "Marketplace";', '"MarketPlace" = "Marketplace";\n"tmp.staking" = "staked JUP";'),
+]
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def kos() -> tuple[int, str]:
+    r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def calis() -> int:
+    rc, cikti = kos()
+    if rc != 0:
+        print("🔴 taban kırmızı — mutasyon anlamsız\n" + cikti)
+        return 1
+    kotu = 0
+    for ad, yasa, yol, eski, yeni in MUTASYONLAR:
+        once = sha(yol)
+        ham = yol.read_text(encoding="utf-8")
+        if ham.count(eski) != 1:
+            print(f"⚪ {ad}: çapa bulunamadı ({ham.count(eski)}) — mutasyon kurulamadı")
+            kotu += 1
+            continue
+        try:
+            yol.write_text(ham.replace(eski, yeni), encoding="utf-8")
+            rc, cikti = kos()
+        finally:
+            yol.write_text(ham, encoding="utf-8")
+        assert sha(yol) == once, f"geri konmadı: {yol}"
+        if yasa is None:
+            tamam = rc == 0
+            print(f"{'✅ yeşil kaldı' if tamam else '🔴 YANLIŞ KIRMIZI'} · {ad}")
+        else:
+            tamam = rc != 0 and f"   {yasa} " in cikti
+            print(f"{'🔴 yakalandı' if tamam else '🟢 KAÇTI'} · {ad} ({yasa})")
+        kotu += 0 if tamam else 1
+    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} mutasyon tuttu")
+    return 1 if kotu else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(calis())
