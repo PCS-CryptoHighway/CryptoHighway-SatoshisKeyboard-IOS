@@ -159,7 +159,7 @@ def m13_sahte_aciliyet():
     """Y10 — kilit cümlesine geri sayım girer."""
     metin_degistir(EN, '"footing.locked.II" = "FOOTING II opens in the weekly top %d.";',
                        '"footing.locked.II" = "FOOTING II — last chance, ends in %d days!";')
-    metin_degistir(TR, '"footing.locked.II" = "II. dizilim haftalık tahtada ilk %d\'e girince açılır.";',
+    metin_degistir(TR, '"footing.locked.II" = "II. dizilim haftalık tabloda ilk %d\'e girince açılır.";',
                        '"footing.locked.II" = "II. dizilim — son şans, %d gün kaldı!";')
 
 

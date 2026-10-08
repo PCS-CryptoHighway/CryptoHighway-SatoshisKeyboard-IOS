@@ -17,7 +17,7 @@
 "footing.empty.title" = "HENÜZ HİÇBİR ŞEY YAZILMADI.";
 "footing.empty.body" = "Nasıl duruyorsan öyle dur. Sonra yaz.";
 "footing.locked.I" = "I. dizilim %d tamamlanmış zincirde açılır.";
-"footing.locked.II" = "II. dizilim haftalık tahtada ilk %d'e girince açılır.";
+"footing.locked.II" = "II. dizilim haftalık tabloda ilk %d'e girince açılır.";
 "footing.locked.progress" = "%d / %d";
 "footing.write" = "BU DİZİLİMİ YAZ";
 "footing.write.hint" = "Adını sen koy. Bu adı sonra sen okuyacaksın, oyun değil.";

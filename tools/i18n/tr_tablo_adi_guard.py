@@ -37,8 +37,10 @@ sıralama · "Leaderboard" TR'de 0. Kod adı ve anahtar değişmez.
   T5 İSTİSNA CANLI (T4) — her `ISTISNA_TAHTA` kimliği hâlâ var ve hâlâ
      "tahta" diyor; Server dilimi aynası gelince istisna kendiliğinden
      kırmızı verir ve silinir.
-  V  VAKUM — EN "board/leaderboard" satırı ≥ 40 · tablo ≥ 20 · T4 taranan
-     TR metni ≥ 1500.
+  V  VAKUM — EN "board/leaderboard" satırı ≥ 40 · tablo ≥ 20 · T4 kaynak
+     başına taban (ölçüm 2026-10-08: canlı 4591 · paket dize 637 · paket
+     JSON 268 · Swift Tr 6): canlı ≥ 4000 · paket dize ≥ 500 · JSON ≥ 200 ·
+     Swift ≥ 3.
 
 ═══ KAPSAM — YAZILI ══════════════════════════════════════════════════════
   · `sk.*` anahtarları Server'ın aynasıdır (`sk_i18n_ayna_guard`); evleri
@@ -164,8 +166,11 @@ def main() -> int:
         if k not in d.get("en", {}) or k not in d.get("tr", {}) or not EN_BOARD.search(d["en"][k]):
             kirmizi.append(f"T3 · ölü istisna {tablo}:{k} ({neden})")
     taranan, gorulen = 0, set()
+    kaynak = {"canlı": 0, "paket dize": 0, "paket JSON": 0, "Swift": 0}
     for kimlik, w, canli in tr_metinleri():
         taranan += 1
+        kaynak["canlı" if kimlik.startswith("tr.lproj/") else "Swift" if kimlik.startswith("CryptoHighway/")
+               else "paket JSON" if ".json#" in kimlik else "paket dize"] += 1
         if not TR_TAHTA.search(w):
             continue
         if kimlik in ISTISNA_TAHTA:
@@ -177,9 +182,11 @@ def main() -> int:
     for kimlik, neden in ISTISNA_TAHTA.items():
         if kimlik not in gorulen:
             kirmizi.append(f"T5 · istisna kapandı ya da kimlik yok: {kimlik} ({neden}) — ISTISNA_TAHTA'dan sil")
-    if aday < 40 or len(t) < 20 or taranan < 1500:
+    taban = {"canlı": 4000, "paket dize": 500, "paket JSON": 200, "Swift": 3}
+    kor = [f"{k} {kaynak[k]} (≥ {v})" for k, v in taban.items() if kaynak[k] < v]
+    if aday < 40 or len(t) < 20 or kor:
         print(f"🔴 VAKUM: EN board satırı {aday} (≥ 40) · tablo {len(t)} (≥ 20) · "
-              f"T4 TR metni {taranan} (≥ 1500) — dedektör kör")
+              f"T4 {' · '.join(kor) or 'tam'} — dedektör kör")
         return 1
     if kirmizi:
         for s in kirmizi:

@@ -372,7 +372,7 @@
   },
   "daraltma": {
     "ad_EN": "BOARD LEAN",
-    "ad_TR": "TAHTA EĞİMİ",
+    "ad_TR": "TABLO EĞİMİ",
     "nokta": "src/workers/lfa-leaderboard-reward.worker.ts",
     "noktaSembolu": "grantRewardItem",
     "yontem": "TIP",

@@ -8,6 +8,12 @@ MUTASYON SINAVI — `tr_tablo_adi_guard.py` (sk-tr-terim-buyuk, 2026-10-08)
   M4 · TR `sicil.line.rank` yine "SIRALAMA" (EN LEADERBOARD)   → T2
   M5 · istisna anahtarı EN tablodan silinir (ölü istisna)       → T3
   M6 · EN board deseni körleşir                                 → VAKUM
+  M7 · TR `footing.locked.II` yine "haftalık tahtada" (EN board demez) → T4 (tur 12)
+  M8 · ProofShelf pending `sicil.lore.rank` yine "Tahta…" (`/* */` önekli) → T4
+  M9 · av-defteri JSON `ad_TR` yine "TAHTA EĞİMİ"              → T4
+  M10 · HaritaKarti Swift `satirTr` yine "Tahta kapanırken…"   → T4
+  M11 · Anteroom istisnası kapanır (Server aynası geldi)        → T5
+  M12 · T4 dize deseni körleşir                                 → VAKUM
   KONTROL · Clash oyun alanı "Tahta okunuyor…" (istisna) dokunulmaz → yeşil
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
@@ -22,7 +28,13 @@ TR = KOK / "CryptoHighway/Localization/tr.lproj"
 EN = KOK / "CryptoHighway/Localization/en.lproj"
 LFK, LOC, SICIL = TR / "SKLfk.strings", TR / "Localizable.strings", TR / "Sicil.strings"
 EN_LOC = EN / "Localizable.strings"
-KORUNAN = [NOBET, LFK, LOC, SICIL, EN_LOC]
+FOOTING = TR / "Footing.strings"
+PAKET = KOK / "ContentPacks"
+PROOF = PAKET / "kazanim-sicili/ProofShelf.tr.strings.pending"
+AVJ = PAKET / "av-defteri/av-defteri-icerik.json"
+HARITA = KOK / "CryptoHighway/Components/Inventory/HaritaKarti.swift"
+ANTE = PAKET / "anteroom/Anteroom.tr.strings.pending"
+KORUNAN = [NOBET, LFK, LOC, SICIL, EN_LOC, FOOTING, PROOF, AVJ, HARITA, ANTE]
 
 
 def kos():
@@ -46,6 +58,12 @@ MUT = [
     ("M5 ölü istisna", EN_LOC, '"clash.match.loading" = "Reading the board…"', '"clash.match.loading" = "Reading…"',
      "T3"),
     ("M6 vakum", NOBET, 'EN_BOARD = re.compile(r"\\bboards?\\b', 'EN_BOARD = re.compile(r"\\bASLA_boards?\\b', "VAKUM"),
+    ("M7 Footing tahta", FOOTING, "haftalık tabloda", "haftalık tahtada", "T4 · tr.lproj/Footing#footing.locked.II"),
+    ("M8 ProofShelf önekli", PROOF, '"Tablo ne yapmak', '"Tahta ne yapmak', "ProofShelf.tr.strings.pending#sicil.lore.rank"),
+    ("M9 JSON ad_TR", AVJ, '"ad_TR": "TABLO EĞİMİ"', '"ad_TR": "TAHTA EĞİMİ"', "av-defteri-icerik.json#?:ad_TR"),
+    ("M10 Swift satirTr", HARITA, 'satirTr: "Tablo kapanırken', 'satirTr: "Tahta kapanırken', "HaritaKarti.swift"),
+    ("M11 istisna kapandı", ANTE, '"Tahtayı yeniden oku"', '"Tabloyu yeniden oku"', "T5"),
+    ("M12 T4 vakum", NOBET, "SATIR_T4 = re.compile(r'^", "SATIR_T4 = re.compile(r'^ASLA", "VAKUM"),
 ]
 
 

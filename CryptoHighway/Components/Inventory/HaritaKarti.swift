@@ -559,7 +559,7 @@ struct HaritaOkumaNotu: View {
     let rutbe = HaritaKanali(
         id: "RANK_SLICE", ad: "Rank Slice",
         satir: "Hold a place in the standings when the board closes. This one cannot be bought.",
-        adTr: "Sıralama Dilimi", satirTr: "Tahta kapanırken sıralamada bir yer tut.",
+        adTr: "Sıralama Dilimi", satirTr: "Tablo kapanırken sıralamada bir yer tut.",
         renkRolu: "brandGold", yuzey: "LEADERBOARD"
     )
     let kervan = HaritaKanali(

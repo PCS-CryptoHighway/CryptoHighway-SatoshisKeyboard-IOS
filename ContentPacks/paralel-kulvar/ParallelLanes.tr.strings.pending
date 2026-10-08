@@ -39,7 +39,7 @@
 "highwater.measure.watch.title" = "%d-DAY WATCH";
 "highwater.measure.watch.desc" = "Şimdiye kadar tuttuğun en uzun nöbet: en iyi hâlinde üst üste döndüğün gün sayısı. Streak kırılınca bu düşmez.";
 
-"highwater.lore" = "Yüksek su işareti bir hatıra değildir. Suyun ulaştığı tam yüksekliğe, ulaştığı gün, taşa açılmış bir çizgidir; sonradan kimse tartışmasın diye. Su her zaman geri çekilir. Çizgi çekilmez. Bu salon o taştır: beş ölçü, her biri 'ne kadar ilerledin' sorusunun başka bir sorulma biçimi; hiçbiri ötekiyle çelişemez, çünkü hiçbiri aynı şeyi ölçmüyor. Birinde sonuncu olacaksın. Aynı gün, aynı seanstan, aynı ellerle, bir başkasında birinci olacaksın. İki sayı da yalan değil, ikisi de senin tamamın değil. Taşın yapmayı reddettiği tek şey geri inmektir.";
+"highwater.lore" = "Yüksek su işareti bir hatıra değildir. Suyun ulaştığı tam yüksekliğe, ulaştığı gün, taşa açılmış bir çizgidir; sonradan kimse tartışmasın diye. Su her zaman geri çekilir. Çizgi çekilmez. Bu salon o taştır: beş ölçü, her biri \"ne kadar ilerledin\" sorusunun başka bir sorulma biçimi; hiçbiri ötekiyle çelişemez, çünkü hiçbiri aynı şeyi ölçmüyor. Birinde sonuncu olacaksın. Aynı gün, aynı seanstan, aynı ellerle, bir başkasında birinci olacaksın. İki sayı da yalan değil, ikisi de senin tamamın değil. Taşın yapmayı reddettiği tek şey geri inmektir.";
 
 "highwater.a11y.rung" = "%1$@. Şimdi %2$@, sonraki %3$@, %4$@ kaldı.";
 
