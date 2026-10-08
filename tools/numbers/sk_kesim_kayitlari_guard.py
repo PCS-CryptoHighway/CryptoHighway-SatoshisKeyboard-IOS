@@ -203,7 +203,9 @@ def main() -> int:
     for alan in ("totalKeyUnits", "h2o", "goldPaid", "lines", "cutoffAt"):
         if not re.search(rf"\b{alan}:", dto):
             k.append(f"K6 Server `kesimDto.{alan}` yok — sözleşme kaydı")
-    if "export async function kesimGecmisi(" not in sv or "records: sayfa.map(kesimDto)" not in sv:
+    # Server Blok 105: `kesimDto(r, dil)` (özet `Accept-Language` dilinde) — iki biçim de kayıt döner.
+    if "export async function kesimGecmisi(" not in sv or not re.search(
+            r"records:\s*sayfa\.map\((?:kesimDto|\(r\)\s*=>\s*kesimDto\(r,\s*dil\))\)", sv):
         k.append("K6 Server `kesimGecmisi` `records` dönmüyor")
     if "router.get('/cutoff/history'," not in kesim_route.read_text(encoding="utf-8"):
         k.append("K6 Server `router.get('/cutoff/history'` bağlı değil")

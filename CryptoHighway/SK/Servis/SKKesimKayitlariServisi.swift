@@ -11,8 +11,9 @@
 //  ═══ SAYI YALNIZ SUNUCUDAN ════════════════════════════════════════════════
 //  Toplamlar sayfadaki kayıtların `totalKeyUnits` · `h2o` · `goldPaid`
 //  alanlarından (web `Profile.tsx` ile aynı). Sunucunun `summary` alanı
-//  yalnız EN'dir — okunmaz; satır aynı kaydın sayılarından seçili dille
-//  kurulur (KARAR 52 h). KEYS keyUnits, `SKKeysBicim` 4 hane (KARAR 52 i).
+//  okunmaz (Server Blok 105'ten beri `Accept-Language` dilinde, KARAR 79);
+//  satır aynı kaydın sayılarından seçili dille kurulur (KARAR 52 h). KEYS
+//  keyUnits, `SKKeysBicim` 4 hane = Server `keysMetni` (KARAR 52 i · 79).
 //  Nöbet: `tools/numbers/sk_kesim_kayitlari_guard.py`.
 //
 //  ═══ HÂLLER ═══════════════════════════════════════════════════════════════
