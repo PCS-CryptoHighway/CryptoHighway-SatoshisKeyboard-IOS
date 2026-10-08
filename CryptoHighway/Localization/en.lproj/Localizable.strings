@@ -5003,6 +5003,27 @@
 "sk.train.hata.ROUND_CLOSED" = "This round is already closed.";
 "sk.train.hata.CAMPAIGN_CLOSED" = "This campaign has already ended.";
 "sk.train.hata.INVALID_DECISION" = "That choice is not valid for this round.";
+"sk.train.etiket.funding" = "FUNDING";
+"sk.train.etiket.teminattan" = "FROM MARGIN";
+"sk.train.etiket.kisiselSure" = "YOUR SIGNAL-TO-ENTRY TIME";
+"sk.train.etiket.ortalama" = "AVG";
+"sk.train.etiket.medyan" = "MEDIAN";
+"sk.train.etiket.olcum" = "%@ ENTRIES MEASURED";
+"sk.train.p02.risk" = "RISK · % OF BALANCE";
+"sk.train.p02.kesme" = "ENTRY LIMIT";
+"sk.train.p02.kesme.kapanis" = "CANDLE CLOSE";
+"sk.train.p02.olcum" = "Opens after %1$@ trades · now %2$@/%3$@";
+"sk.train.p02.kural" = "RULE · %@-CANDLE BREAKOUT";
+"sk.train.p02.kural.kanalTepe" = "CHANNEL HIGH";
+"sk.train.p02.kural.kanalDip" = "CHANNEL LOW";
+"sk.train.p02.kural.seviye" = "BREAKOUT LEVEL";
+"sk.train.p02.kural.kapanis" = "SIGNAL CLOSE";
+"sk.train.p02.kural.atr" = "ATR · %@ CANDLES";
+"sk.train.yol.rozet" = "PATH BADGE";
+"sk.train.yol.rozet.kazanildi" = "EARNED";
+"sk.train.yol.rozet.bekliyor" = "NOT EARNED YET";
+"sk.train.yol.rozet.dipnot" = "A path's badge goes to your Inventory when its closing campaign ends. Earned only, never sold.";
+"sk.train.yol.rozet.a11y" = "Path badge: %@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

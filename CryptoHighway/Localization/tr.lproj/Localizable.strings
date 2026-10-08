@@ -4827,6 +4827,27 @@
 "sk.train.hata.ROUND_CLOSED" = "Bu tur zaten kapandı.";
 "sk.train.hata.CAMPAIGN_CLOSED" = "Bu sefer zaten bitti.";
 "sk.train.hata.INVALID_DECISION" = "Bu seçim bu tur için geçerli değil.";
+"sk.train.etiket.funding" = "FONLAMA";
+"sk.train.etiket.teminattan" = "TEMİNATTAN";
+"sk.train.etiket.kisiselSure" = "SİNYALDEN GİRİŞE SÜREN";
+"sk.train.etiket.ortalama" = "ORT.";
+"sk.train.etiket.medyan" = "MEDYAN";
+"sk.train.etiket.olcum" = "%@ GİRİŞ ÖLÇÜLDÜ";
+"sk.train.p02.risk" = "RİSK · BAKİYE YÜZDESİ";
+"sk.train.p02.kesme" = "GİRİŞ SINIRI";
+"sk.train.p02.kesme.kapanis" = "MUM KAPANIŞI";
+"sk.train.p02.olcum" = "%1$@ işlemde açılır · şu an %2$@/%3$@";
+"sk.train.p02.kural" = "KURAL · %@ MUM KIRILIMI";
+"sk.train.p02.kural.kanalTepe" = "KANAL TEPESİ";
+"sk.train.p02.kural.kanalDip" = "KANAL DİBİ";
+"sk.train.p02.kural.seviye" = "KIRILIM SEVİYESİ";
+"sk.train.p02.kural.kapanis" = "SİNYAL KAPANIŞI";
+"sk.train.p02.kural.atr" = "ATR · %@ MUM";
+"sk.train.yol.rozet" = "PATİKA ROZETİ";
+"sk.train.yol.rozet.kazanildi" = "KAZANILDI";
+"sk.train.yol.rozet.bekliyor" = "HENÜZ KAZANILMADI";
+"sk.train.yol.rozet.dipnot" = "Patikanın rozeti, kapanış seferi bitince Envanterine gelir. Yalnız kazanılır, satılmaz.";
+"sk.train.yol.rozet.a11y" = "Patika rozeti: %@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
