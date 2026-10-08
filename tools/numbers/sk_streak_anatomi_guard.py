@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SK STREAK ANATOMİSİ — M0 blok sırası, sunucusuz blok yok (sk-streak-anatomi, 2026-10-08)
+SK STREAK ANATOMİSİ — M0 blok sırası, sunucusuz blok yok (sk-streak-anatomi, 2026-10-08;
+2. dilim sk-streak-2: LAST 28 DAYS + THE FIRST WEEK sunucudan doğdu)
 
 ═══ NEDEN DOĞDU ═════════════════════════════════════════════════════════════
 M0 `streak` (SK › Streak) sayfası telefona dizilmiş sırayla: alev → DAILY
@@ -11,17 +12,23 @@ istemci türetimiydi; sunucu gün gün kayıt vermiyor (`GET /sk/streak` yalnız
 `currentStreak` + `todayCounted`) ve "her şey gerçek" türetilmiş kutuyu yasaklar
 → Karar K5: sunucu verene dek ÇİZİLMEZ. Görevler yeni liste değil, Activity'nin
 `QuestStripView`idir (Karar K6, Linear "aynı ad her yerde").
+2. dilim (`PLAN-STREAK-2-2026-10-08.md`): Server `sk-streak-gunler` (birlesim-6
+791c3827) `GET /sk/streak` `days[28]` ve `GET /sk/path` `week[4]` + `all[]`
+verdi → iki blok M0 yerinde çizilir, ama YALNIZ o alanlardan (A2 tersine döndü:
+istemci gün türetimi yasak). Üç hâl ve alan-yoksa-blok-yok `sk_streak_gunler_guard`.
 
 ═══ YASALAR ═════════════════════════════════════════════════════════════════
   A1 · SIRA     — `SKStreakKoku.body` içinde bloklar M0 sırasıyla: alev ·
-                  etiket · gün · cümle · ilk adımlar · günlük gold · taşlar ·
-                  görevler · bildirim.
-  A2 · YOK      — 28 günlük ızgara ve ilk hafta çizilmez (`28`, `ilkHafta`,
-                  `firstWeek`, `FIRST_WEEK` kodda yok).
+                  etiket · gün · cümle · ilk adımlar · günlük gold · son 28 gün ·
+                  taşlar · görevler · ilk hafta · bildirim.
+  A2 · TÜRETME  — 28 gün ve ilk hafta istemcide türetilmez: prototip deseni
+                  (`lastKept`, `FIRST_WEEK`, `firstWeek`, `0..<28`, gün
+                  aritmetiği `byAdding: .day`, `86_400`/`86400`) görünümde yok;
+                  `sonYirmiSekizGun` `.days`, `ilkHafta` `.week` okur.
   A3 · GÖREVLER — `QuestStripView()` kullanılır; dosyada ikinci görev listesi
                   (`ForEach(` + `quest`) yok.
   A4 · ⓘ        — `streak.page` · `streak.gold` · `streak.milestones` ·
-                  `trial.path` bilgi kimlikleri bağlı (içerik iOS'ta zaten var).
+                  `trial.path` · `week.page` bilgi kimlikleri bağlı (içerik iOS'ta zaten var).
   A5 · SAYI     — gold kutuları `SKSeriGold.gold(gun:` okur; claim tutarı
                   sunucunun `goldToday`sudur; dosyada `10`/`2`/`60` formülü yok.
   A6 · TEK SAAT — `TimelineView(` tam bir kez ve `.countdown(` ile
@@ -48,8 +55,9 @@ EN = UYG / "Localization/en.lproj/SKIlerleme.strings"
 TR = UYG / "Localization/tr.lproj/SKIlerleme.strings"
 
 SIRA = ["alevKarti", "etiketSatiri", "gunBasligi", "tutmaCumlesi", "ilkAdimlar",
-        "gunlukGold", "kilometreTaslari", "QuestStripView(", "bildirimSatiri"]
-BILGI = ["streak.page", "streak.gold", "streak.milestones", "trial.path"]
+        "gunlukGold", "sonYirmiSekizGun", "kilometreTaslari", "QuestStripView(",
+        "ilkHafta", "bildirimSatiri"]
+BILGI = ["streak.page", "streak.gold", "streak.milestones", "trial.path", "week.page"]
 
 
 def yorumsuz(t: str) -> str:
@@ -108,9 +116,13 @@ def main() -> int:
         ihlal.append("A1 body: blok sırası M0 sırası değil — " + " → ".join(SIRA))
 
     # A2
-    for desen in (r"0\.\.<28", r"\b28 DAYS", r"LAST 28", r"son28", r"ilkHafta", r"firstWeek", r"FIRST_WEEK"):
+    for desen in (r"0\.\.<28", r"lastKept", r"firstWeek", r"FIRST_WEEK", r"byAdding:\s*\.day", r"\b86_?400\b"):
         if re.search(desen, gor):
-            ihlal.append(f"A2 `{desen}`: sunucu bu veriyi vermiyor, blok çizilmez (K5)")
+            ihlal.append(f"A2 `{desen}`: 28 gün / ilk hafta istemcide türetiliyor (yalnız sunucu alanı)")
+    if ".days" not in govde(gor, "private var sonYirmiSekizGun"):
+        ihlal.append("A2 `sonYirmiSekizGun` sunucunun `.days` alanını okumuyor")
+    if ".week" not in govde(gor, "private var ilkHafta"):
+        ihlal.append("A2 `ilkHafta` sunucunun `.week` alanını okumuyor")
 
     # A3
     if "QuestStripView()" not in gor:
@@ -153,7 +165,7 @@ def main() -> int:
         for s in ihlal:
             print("   ✗ " + s)
         return 1
-    print(f"✅ SK STREAK ANATOMİSİ — M0 sırası {len(SIRA)} blok · 28 gün/ilk hafta yok · QuestStrip · ⓘ {len(BILGI)} · tek saat · tablo {len(en)} anahtar (A1–A7)")
+    print(f"✅ SK STREAK ANATOMİSİ — M0 sırası {len(SIRA)} blok · 28 gün/ilk hafta yalnız sunucudan · QuestStrip · ⓘ {len(BILGI)} · tek saat · tablo {len(en)} anahtar (A1–A7)")
     return 0
 
 
