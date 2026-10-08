@@ -37,7 +37,9 @@ Prototip `PositionPanel.tsx`: `keyboard ? displayName(keyboard) : …`.
        (`gorunenAd(kademe: kademe, arti: 0)` → Paragon +30 "+0"; RN 82'de
        düzeldi). Kotasyon DTO'su Server `quote.keyboard` (`KlavyeOzeti`) taşır;
        kart adı önce kotasyonun, sonra açık pozisyonun özetinden basar,
-       kademe de özetten; türetme yalnız özet yokken yedek.
+       kademe de özetten. Özet yoksa (kotasyon yalnız teminat yazılınca gelir,
+       terminal kapalı sunucu) ad "—" — kaldıraç hücresiyle aynı dürüst boşluk;
+       bant adı + "+0" uydurmadır (kare `karne/birlesim6-tur15/03-klavye`).
 """
 import re
 import sys
@@ -123,8 +125,9 @@ def main():
     else:
         if not re.search(r"durum\.klavye\b", yuva) or not re.search(r"pozisyon\?\.keyboard\b", yuva):
             ihlal.append("M7 · EQUIPPED KEYBOARD kartı adı kotasyonun (`durum.klavye`) ve pozisyonun (`pozisyon?.keyboard`) özetinden okumuyor.")
-        if re.search(r"Text\(verbatim:\s*SKKlavyeMerdiveni\.gorunenAd\(", yuva):
-            ihlal.append("M7 · EQUIPPED KEYBOARD kartı adı doğrudan kaldıraç bandından basıyor (`gorunenAd(kademe:…, arti: 0)`) — Paragon +30 '+0' okunur.")
+        if re.search(r"SKKlavyeMerdiveni\.gorunenAd\(", yuva):
+            ihlal.append("M7 · EQUIPPED KEYBOARD kartı adı kaldıraç bandından türetiyor (`gorunenAd(kademe:…, arti: 0)`) — "
+                         "özet yokken (teminat yazılmadan, terminal kapalı) Paragon +30 'Standard +0' okunur; özet yoksa ad '—'.")
 
     sunucu = ortak_kok()
     servis = oku(sunucu / "src/features/sk-piyasa/manip.service.ts")
