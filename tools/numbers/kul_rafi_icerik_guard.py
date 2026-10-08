@@ -184,13 +184,13 @@ def kosu():
     disk = {}
     for etiket, yol in (("EN", EN), ("TR", TR)):
         if not yol.exists():
-            ihlaller.append(f"Y1 · ayna dosyası YOK: {yol}")
+            ihlaller.append(f"Y1 · ayna dosyası YOK: {_gorunen_yol(yol)}")
             continue
         disk[etiket] = dizeleri_oku(yol)
         sayac["anahtar"] += len(disk[etiket])
     disk_mantra = mantra_oku(MANTRA) if MANTRA.exists() else None
     if disk_mantra is None:
-        ihlaller.append(f"Y1 · mantra dosyası YOK: {MANTRA}")
+        ihlaller.append(f"Y1 · mantra dosyası YOK: {_gorunen_yol(MANTRA)}")
 
     # ── Y1 · AYNA ≡ KAYNAK ────────────────────────────────────────────────
     if turetilen is not None:
@@ -287,7 +287,7 @@ def kosu():
             elif re.search(r"\bash shelf\b", d, re.I):
                 ihlaller.append(f"Y5 · başka anahtarın değerinde 'ASH SHELF': {a} — tek mekaniğe iki ad")
     else:
-        ihlaller.append(f"Y5 · canlı EN tablosu YOK: {canli_en}")
+        ihlaller.append(f"Y5 · canlı EN tablosu YOK: {_gorunen_yol(canli_en)}")
 
     # ── Y6 · HAREKET KAPISI (yüzey doğduğunda) ────────────────────────────
     if swift_kok.exists():
@@ -316,7 +316,7 @@ def kosu():
     # ── Y8 · MANTRA KAPISI (kasa + kilit yolu) ────────────────────────────
     kasa = ortu("KUL_RAFI_MANTRA_KASASI", KOK / "CryptoHighway/Utils/MantraVault.swift")
     if not kasa.exists():
-        ihlaller.append(f"Y8 · MantraVault.swift YOK: {kasa} — kasa okunamadı, bakılmayan yer yeşil sayılmaz")
+        ihlaller.append(f"Y8 · MantraVault.swift YOK: {_gorunen_yol(kasa)} — kasa okunamadı, bakılmayan yer yeşil sayılmaz")
     else:
         kasa_kod = yorumsuz_swift(kasa.read_text(encoding="utf-8", errors="replace"))
         sayac["mantra"] = len(re.findall(r"\bEarnableMantra\s*\(", kasa_kod))

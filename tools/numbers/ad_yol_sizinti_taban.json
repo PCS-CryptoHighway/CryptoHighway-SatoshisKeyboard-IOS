@@ -1,5 +1,5 @@
 {
- "_not": "2026-10-08 dondu (origin/sk 59799879 + sk-yol-supurme). Yalnız --sikistir ile AŞAĞI iner.",
+ "_not": "2026-10-08 dondu; --sikistir ile AŞAĞI indi. Yukarı çekilmez.",
  "dosyalar": {
   "Arsiv/2026-08-yetim-defterler/gorsel/CEVAPLAR.md": 6,
   "Arsiv/2026-08-yetim-defterler/gorsel/CLAUDE.md": 4,
@@ -31,9 +31,6 @@
   "ContentPacks/kazanim-dolabi/kazanim-dolabi-icerik.json": 1,
   "ContentPacks/kilit-anahtar-agi/mutasyon-karnesi-2026-09-11.txt": 2,
   "ContentPacks/kul-rafi-content-pack.md": 3,
-  "ContentPacks/kul-rafi/AshShelf.en.strings.pending": 1,
-  "ContentPacks/kul-rafi/AshShelf.tr.strings.pending": 1,
-  "ContentPacks/kul-rafi/MantraVault.ash.swift.pending": 1,
   "ContentPacks/kul-rafi/kul-rafi-icerik.json": 2,
   "ContentPacks/kul-rafi/mutasyon-karnesi-2026-09-10.txt": 4,
   "ContentPacks/kul-rafi/mutasyon-karnesi-2026-09-15.txt": 5,
@@ -164,9 +161,7 @@
   "reports/jest-html-reporters-attach/report/result.js": 1,
   "reports/koken-kapisi-mutasyon-2026-09-10-yeniden.txt": 1,
   "reports/koken-kapisi-mutasyon-2026-09-10.txt": 1,
-  "reports/kunye-uc-blok-mutasyon/karne.txt": 1,
   "reports/set-merdiveni-mutasyon/karne-3tur-2026-09-10.txt": 1,
-  "reports/set-merdiveni-mutasyon/karne.txt": 1,
   "tools/numbers/hiz_skor_satilmaz_guard.py": 2,
   "tools/numbers/kare_uyumu_guard.py": 1,
   "tools/numbers/kaydirma_baglami_guard.py": 1,

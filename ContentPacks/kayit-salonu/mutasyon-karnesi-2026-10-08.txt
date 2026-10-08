@@ -1,0 +1,50 @@
+KAYIT SALONU iOS nöbeti — mutasyon sınavı · 2026-10-08
+yedek: karne/kayit-salonu/yedek
+kanon (okunur, YAZILMAZ): Server/src/content/kayit-salonu/kayit-salonu.icerik.ts
+==========================================================================
+M0   taban                                        → exit 0  🟢
+      | ══════════════════════════════════════════════════════════════════════════
+      | KAYIT SALONU — THE RECORD HALL · iOS içerik nöbeti
+      |   ayna anahtar: 162 · iOS kalem: 29 · kanon kalem: 48 · yasak kelime: 66 · RecordHall*.swift: 4 · dış çağrı: 0
+      |   kanon: Server/src/content/kayit-salonu/kayit-salonu.icerik.ts
+      |   kanal kanıtı kökü: Server · typecheck: atlandı (--strict değil)
+      | ══════════════════════════════════════════════════════════════════════════
+      | ✅ TEMİZ — on iki yasa tutuyor · 162 anahtar · ayna ≡ kanon
+      | ⓘ kök Server · SK_SUNUCU_WORKTREE
+MA1  JSON: FALL_FILE `kanal` silinir              bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y0,Y2
+      | 🔴 Y0 · katmanlar/FALL_FILE: `kanal` YOK — kanalsız içerik üretilmez
+MA2  sunucu kökü yok edilir                       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
+      | 🔴 Y1 · sunucu deposu BULUNAMADI — kanal kanıtı OKUNAMADI; bakılmayan yer yeşil sayılmaz
+MA3  yalnız ayna: EN desen gövdesi değişir        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y2 · TEK YASA
+      | 🔴 Y2 · EN: ayna kanondan SAPMIŞ — recordhall.pattern.noLine.body
+MA4  JSON: mühür token'ı brandMuted               bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3 · TEK YASA
+      | 🔴 Y3 · muhur/LESSON_TAKEN: kazanılan kalem brandGold DEĞİL ('brandMuted')
+MA5  JSON: PARK katman ROW'a yüzey                bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA
+      | 🔴 Y4 · katmanlar/ROW: PARK edilmiş kalem yüzeye bağlı ('Profile › Record Hall › day') — ölü varış
+MA6  JSON: FALL_FILE kilitli=true                 bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y5 · TEK YASA
+      | 🔴 Y5 · katman FALL_FILE: kilitli=True — dört katman da ücretsiz, kapı ardı sessiz kayıptır
+MA7  JSON+kanon: kaynak olmayan kolona            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y6 · TEK YASA
+      | 🔴 Y6 · dosya_alanlari/kapanis: kolon ActiveMission.exitTick şemada YOK — dosya uydurmaz
+MA8  JSON+kanon: desen eşiği 7→5                  bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y7 · TEK YASA
+      | 🔴 Y7 · eşik desen=5: MantraVault.earnable'da 'a 5-day return streak' YOK
+MA9  EN+kanon: 'Last chance — hurry.'             bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y8 · TEK YASA
+      | 🔴 Y8 · EN/recordhall.rows.empty.body: sahte aciliyet — 'last chance'
+MA10 EN: alt başlığa 'sworn'                      bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y2,Y8
+      | 🔴 Y8 · EN/recordhall.intro: ad çakışması — 'sworn'
+MA11 TR'den iOS'a özgü anahtar silinir            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y9 · TEK YASA
+      | 🔴 Y9 · TR'de EKSİK anahtar: recordhall.row.measured
+MA12 JSON: hareket yolu withAnimation(…)          bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y10 · TEK YASA
+      | 🔴 Y10 · hareket satir-varisi: CANLI ama RDLMotion.honest/akici kapısından geçmiyor ('withAnimation(.easeInOut(duration: 0.3))')
+MA13 RecordHallProbe.swift withAnimation(         bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y10 · TEK YASA
+      | 🔴 Y10 · RecordHallProbe.swift: doğrudan `withAnimation(` — RDLMotion.honest/akici kapısını atlar
+MA14 JSON: PATTERN 3 dokunuş                      bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y11 · TEK YASA
+      | 🔴 Y11 · PATTERN: 3 dokunuş — kazanılmış şey uzakta durmaz (≤2)
+MA15 dize deseni körleştirilir (VAKUM)            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y11,Y2,Y4
+      | 🔴 Y2 · EN: ayna kanondan SAPMIŞ — recordhall.rows.header
+MK1  EN aynasına yorum + sıra değişimi            bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK2  Swift YORUMUNDA withAnimation(               bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK3  JSON: komşu-hat prozası düzenlenir           bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+==========================================================================
+GERİ YÜKLEME sonrası taban → exit 0  🟢
+ağaç: TEMİZ (yedekle birebir, kanon dokunulmamış)
+SONUÇ: 18/18 adım beklendiği gibi.

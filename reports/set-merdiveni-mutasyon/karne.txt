@@ -1,5 +1,5 @@
-YEDEK: /Users/ustareader/Documents/CryptoHighwayIOS/reports/set-merdiveni-mutasyon   SAHNE: /var/folders/kw/q8x2zq9x54j2sk4lkjtdwy_w0000gn/T/set-merdiveni-sahne-rsrc_jme
-CANLI SHA-256 (önce): serit=64756627242a7f79 oda=5d7f949eec3947bf muhur=e92deb25c062d597 slot=cc1baf029b98502e en=10a06943d11eed93 tr=218b6cf992d6795b
+YEDEK: reports/set-merdiveni-mutasyon   SAHNE: $TMPDIR/set-merdiveni-sahne-9by9ktpe
+CANLI SHA-256 (önce): serit=7c58c837c1137d2a oda=7be02a2b8a170bc7 muhur=b57ca903e934a0fe slot=d77268fcde11f28d en=20c50fc263a3ba1c tr=f296d765b8ca4a98
 M0 (temiz, CANLI ağaç)  → çıkış 0  [✅ yeşil]
 M0 (temiz, SAHNE kopyası) → çıkış 0  [✅ yeşil]
 M1 Y2 · brandGold YALNIZ 5/5: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
@@ -21,7 +21,7 @@ K1 KONTROL · boşluk değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0
 K2 KONTROL · yorumdaki yasak sözcük kod sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
 K3 KONTROL · `state` alt-dizesi `stat` sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
 K4 KONTROL · oda aralık değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
-CANLI SHA-256 (sonra): serit=64756627242a7f79 oda=5d7f949eec3947bf muhur=e92deb25c062d597 slot=cc1baf029b98502e en=10a06943d11eed93 tr=218b6cf992d6795b
+CANLI SHA-256 (sonra): serit=7c58c837c1137d2a oda=7be02a2b8a170bc7 muhur=b57ca903e934a0fe slot=d77268fcde11f28d en=20c50fc263a3ba1c tr=f296d765b8ca4a98
 SON (canlı ağaç)        → çıkış 0  [✅ yeşil]
 
 ✅ MUTASYON SINAVI TAM: 15 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.

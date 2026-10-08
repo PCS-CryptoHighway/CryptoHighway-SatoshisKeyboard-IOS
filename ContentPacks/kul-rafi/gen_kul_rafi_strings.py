@@ -274,7 +274,8 @@ def kaynak_bul(override=None) -> Path:
 def bildirim_oku(yol: Path) -> dict:
     ts = yorumsuz(yol.read_text(encoding="utf-8"))
     b = {
-        "kaynak": str(yol),
+        # Başlığa basılan kaynak: kişisel yol (ev dizini) taşımaz — `<sunucu>/…` kalıbı (kul-rafi-icerik.json ile aynı).
+        "kaynak": f"<sunucu>/{GORELI}" if yol.as_posix().endswith(GORELI) else yol.name,
         "kanallar": deger("[" + blok(ts, "KANALLAR") + "]"),
         "metinler": [alanlar(n) for n in ust_duzey_nesneler(blok(ts, "METINLER"))],
         "esikler": [alanlar(n) for n in ust_duzey_nesneler(blok(ts, "KUL_ESIKLERI"))],

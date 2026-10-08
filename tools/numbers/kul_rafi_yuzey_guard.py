@@ -204,7 +204,7 @@ def kosu():
 
     # ── sözleşme ──────────────────────────────────────────────────────────
     if not yuzey_yolu.exists():
-        return [f"Z1 · yüzey sözleşmesi YOK: {yuzey_yolu}"], sayac, bulgular
+        return [f"Z1 · yüzey sözleşmesi YOK: {_gorunen_yol(yuzey_yolu)}"], sayac, bulgular
     try:
         soz = json.loads(yuzey_yolu.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
