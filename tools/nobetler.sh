@@ -417,7 +417,8 @@ fi
 # 2026-10-08 · sk-ustbar-h2o (orkestra b4153ff6): 410 + ustbar_h2o_guard (üst çubuk H2O ← /sk/wallet h2oCenti · tek biçim h2oSayi · açılış+tekrar basış tazeler · okunamayan gizli · yeni /sk/wallet istemcisi yok) = 411.
 # 2026-10-08 · sk-ustbar-h2o-entegre ← birlesim-5 ade08f55 + sk-ustbar-h2o cf1db183: 410 + tr_k6_etiket_guard + ustbar_h2o_guard = 412.
 # 2026-10-08 · sk-ajan-gorev (D-a: ajan görev önerisi → Activity › DAILY QUESTS çıpası; çekmece STREAK + DAILY QUESTS): 412 + sk_ajan_gorev_guard (O1–O6) = 413.
-NOBET_TABANI=413
+# 2026-10-08 · sk-ritual-dil (KARAR 71: giriş zinciri kapı adları TR'de Türkçe): 413 + ritual_dili_guard (R1–R5) = 414.
+NOBET_TABANI=414
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

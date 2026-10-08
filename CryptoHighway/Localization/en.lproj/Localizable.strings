@@ -736,6 +736,19 @@
 "errors.trade.priceFeedUnavailable" = "Price feed is unavailable right now — your position is untouched. Try again in a moment.";
 
 //MARK: - THE THRESHOLD (giriş zinciri — VITRIN_GIRIS_ZINCIRI FAZ 1/1B)
+/* Kapı adları (eyebrow) — KARAR 71: cümle, unvan değil; TR'de Türkçe, marka adı EN.
+   `ThresholdGate.anahtar`; join/welcome mevcut `auth.create.join` / `auth.start.welcome`. */
+"auth.gate.arrive" = "THE THRESHOLD";
+"auth.gate.ret" = "THE HIGHWAY REMEMBERS YOU";
+"auth.gate.proof" = "THE FIRST PROOF";
+"auth.gate.name" = "THE NAME YOU CARRY";
+"auth.gate.handle" = "THE NAME THEY WILL SAY";
+"auth.gate.key" = "THE KEY IS YOURS ALONE";
+"auth.gate.face" = "THE FACE YOU WEAR";
+"auth.gate.back" = "THE ROAD BACK";
+"auth.gate.again" = "PROVE IT AGAIN";
+"auth.gate.newKey" = "A NEW KEY";
+"auth.gate.open" = "THE ROAD IS OPEN";
 "Focus is the only currency here." = "Focus is the only currency here.";
 "It is going to hurt more. That is the point." = "It is going to hurt more. That is the point.";
 "Don't try to feel good. Earn the right to feel proud." = "Don't try to feel good. Earn the right to feel proud.";
