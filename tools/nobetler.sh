@@ -461,7 +461,8 @@ fi
 # 2026-10-09 · iOS Blok 143 (orkestra 1ba99a12): 443 + uyanis_tek_kaynak_guard (KARAR 88: Arcade sonucu ve yön etiketi katalogdan · Strike kendi satırı ad/SEN · pencere sunucudan) = 444.
 # 2026-10-09 · iOS Blok 150 (orkestra e43779f3): 137 ⊕ 143 birleşik taban — iki nöbet de kalır (sk_details_sozu + uyanis_tek_kaynak) = 445.
 # 2026-10-09 · iOS Blok 150 (orkestra e43779f3, KARAR 57 d): 445 + tr_klavye_esya_guard (TR eşya adı klavye · Keyboard yalnız dünya/çip/çekmece/sekme, Satoshi's Keyboard, nadirlik sözlü özel ad · onaysız TR defteri) = 446.
-NOBET_TABANI=446
+# 2026-10-09 · iOS Blok 155 (orkestra e43779f3, KARAR 57 f · K1 · 81): 446 + tr_sozluk_155_guard (TR reforge tek söz · slot = yuva · market kapat düğmeleri TR · onaysız TR defteri) = 447.
+NOBET_TABANI=447
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
