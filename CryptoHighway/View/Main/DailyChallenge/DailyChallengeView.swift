@@ -458,7 +458,7 @@ struct DailyChallengeView: View {
                 // son 5 dakikada yine saniyelik (hiçbir saniye atlanmaz).
                 TimelineView(.countdown(deadline: resetDeadline)) { _ in
                     // ZERO LAW — saat çözülene kadar "—" değil durum.
-                    Text(vm.resetCountdown ?? "SYNCING")
+                    Text(vm.resetCountdown ?? AppLocale.t("daily.card.syncing"))   // iOS Blok 171: önce sabit EN (kart ikizi 163)
                         .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
