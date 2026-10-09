@@ -106,8 +106,6 @@
 "uyanis.arcade.baslar" = "%@ içinde başlar";
 "uyanis.arcade.kapanir" = "%@ içinde kapanır";
 "uyanis.arcade.havuz" = "havuz %@";
-"uyanis.arcade.up" = "Yukarı";
-"uyanis.arcade.down" = "Aşağı";
 "uyanis.arcade.kat" = "kazanırsa %@";
 "uyanis.arcade.giris" = "giriş %@ gold · yatırılan sanal $";
 "uyanis.arcade.icindesin" = "İçindesin: %@ %@. Girişten sonra iptal yok.";
@@ -124,8 +122,6 @@
 "uyanis.arcade.gun" = "Gün %@";
 "uyanis.arcade.ikramiye" = "JACKPOT";
 "uyanis.arcade.iade" = "Kilitle aynı seviye: yatırılan tutar geri döndü.";
-"uyanis.arcade.gitti" = "Bitcoin %@ gitti.";
-"uyanis.arcade.gitti.kucuk" = "Bitcoin %@ gitti ve küçük taraf kazandı.";
 "uyanis.arcade.kilitten" = "kilit %@ → kapanış %@";
 "uyanis.arcade.terminal" = "Terminali aç";
 "uyanis.arcade.sonraki" = "Sonraki tur";
