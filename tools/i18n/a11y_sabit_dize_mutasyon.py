@@ -20,6 +20,8 @@ UYG = KOK / "CryptoHighway"
 NOBET = Path(__file__).with_name("a11y_sabit_dize_guard.py")
 DEFTER = Path(__file__).with_name("a11y_onaysiz_tr.txt")
 TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
+# Blok 156: a11y.chains.of / quests.claimed / relics.owned çoğul girişi (stringsdict, TR tek biçim).
+TR_SD = UYG / "Localization" / "tr.lproj" / "Localizable.stringsdict"
 DAILY = UYG / "View" / "Main" / "DailyChallenge" / "DailyChallengeView.swift"
 QUEST = UYG / "NewComponents" / "Activity" / "QuestStripView.swift"
 ACH = UYG / "View" / "Main" / "Achievements" / "AchievementsView.swift"
@@ -47,8 +49,8 @@ MUTASYONLAR = [
      '"a11y.chains.zero" = "Henüz zincir yok, hedef %d";\n', ""),
     ("K8 kodda anahtar yazım hatası", "A2", QUEST,
      'AppLocale.t("a11y.quests.zero")', 'AppLocale.t("a11y.quest.zero")'),
-    ("K9 onaysız TR satırı EN kopyası", "A3", TR,
-     '"a11y.relics.owned" = "%2$d relic\'ten %1$d elde";', '"a11y.relics.owned" = "%1$d of %2$d relics owned";'),
+    ("K9 onaysız TR satırı EN kopyası", "A3", TR_SD,
+     "<string>%2$d relic'ten %1$d elde</string>", "<string>%1$d of %2$d relics owned</string>"),
     ("K10 defterde yinelenen satır", "A3", DEFTER,
      "a11y.relics.owned     #", "a11y.relics.owned\na11y.relics.owned     #"),
     ("K11 istisnanın dizesi değişir (bayat istisna)", "A4", KLAVYE,
@@ -60,14 +62,14 @@ MUTASYONLAR = [
      '                                         "\\(now)", "\\(next)", "\\(toGo)")',
      'ParallelLanesMetin.tf("highwater.a11y.rung", "\\(now)", "\\(next)", "\\(toGo)")'),
     ("K14 argüman içindeki yorum sayılmaz (yeşil kalmalı)", None, DAILY,
-     '? AppLocale.t("a11y.chains.of", s.currentChain, s.targetChain)',
-     '? AppLocale.t("a11y.chains.of", s.currentChain, s.targetChain) // eski: "3 of 12 chains"'),
+     '? AppLocale.plural("a11y.chains.of", s.currentChain, s.targetChain)',
+     '? AppLocale.plural("a11y.chains.of", s.currentChain, s.targetChain) // eski: "3 of 12 chains"'),
     ("K15 value: yedeği İngilizce kalır (yeşil kalmalı)", None, USTBAR,
      'AppLocale.t("sk.bar.menu", value: "Menu")', 'AppLocale.t("sk.bar.menu", value: "Open the menu")'),
-    ("K16 EN'de olmayan 'hedef' geri gelir (Blok 143)", "A7", TR,
-     '"a11y.relics.owned" = "%2$d relic\'ten %1$d elde";', '"a11y.relics.owned" = "%1$d relic elde, hedef %2$d";'),
-    ("K17 kesmeli sözcükle ekli kesir (motor '2'yi' basar)", "A7", TR,
-     '"a11y.relics.owned" = "%2$d relic\'ten %1$d elde";', '"a11y.relics.owned" = "%2$d relic\'in %1$d\'i elde";'),
+    ("K16 EN'de olmayan 'hedef' geri gelir (Blok 143)", "A7", TR_SD,
+     "<string>%2$d relic'ten %1$d elde</string>", "<string>%1$d relic elde, hedef %2$d</string>"),
+    ("K17 kesmeli sözcükle ekli kesir (motor '2'yi' basar)", "A7", TR_SD,
+     "<string>%2$d relic'ten %1$d elde</string>", "<string>%2$d relic'in %1$d'i elde</string>"),
     ("K18 anahtarı target olan satırda 'hedef' serbest (yeşil kalmalı)", None, TR,
      '"a11y.target.zero" = "Başlamadı, hedef %d";', '"a11y.target.zero" = "Henüz başlamadı, hedef %d";'),
 ]

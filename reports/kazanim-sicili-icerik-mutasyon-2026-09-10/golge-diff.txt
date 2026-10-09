@@ -1,4 +1,1 @@
-CryptoHighway/Model/KazanimIzi.swift:
-  - return "sicil.empty.opening.title"
-  + return "sicil.empty.event.title"
-  (yalnız GÖLGE kopyada; canlı dosyaya dokunulmadı — sahibi kardeş hat)
+canlı yüzeyde düzeltme gerekmedi — gölge = canlı birebir

@@ -44,7 +44,7 @@ MUTASYONLAR = [
      "String(format: bundle(for: code).localizedString(forKey: key, value: nil, table: nil),\n"
      "                              arguments: args)"),
     ("M8 çoğul yolu düzeltmez", "S2", LOCALE,
-     "return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: sablon, args, dil: code)", "return metin"),
+     "return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: duzSablon(sablon, key: key, tablo: nil), args, dil: code)", "return metin"),
     ("M9 FootingMetin.tf atlar", "S2", FOOTING,
      "TurkceSayiEki.bicimle(t(key), args, dil: AppLocale.code)", "String(format: t(key), arguments: args)"),
     ("M10 çağrı yeri String(format:) ile atlar", "S2", RIFT,

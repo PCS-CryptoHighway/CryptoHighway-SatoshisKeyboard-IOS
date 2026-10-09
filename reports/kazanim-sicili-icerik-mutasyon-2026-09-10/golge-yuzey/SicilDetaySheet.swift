@@ -41,6 +41,9 @@
 import SwiftUI
 
 struct SicilDetaySheet: View {
+    // Ölçekli tipografi ORTAM OKUMASI ister; okunmazsa punto DONAR.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+
     let satir: SicilSatiri
     /// Kanalın kapısı — `nil` ise kapı arkada kalmıştır ve düğme çizilmez.
     let kapiyaGit: (() -> Void)?
@@ -91,9 +94,8 @@ struct SicilDetaySheet: View {
             kapiBlogu
 
             Text(SicilMetin.t("sicil.mantra"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(1.4)
-                .foregroundStyle(.colorTextMutedDark2)
+                .rdlYazi(.mantra)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
@@ -101,8 +103,7 @@ struct SicilDetaySheet: View {
                 kapat()
             } label: {
                 Text(SicilMetin.t("sicil.detail.close"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.2)
+                    .rdlYazi(.eylem)
                     .foregroundStyle(Color.brand)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -112,7 +113,7 @@ struct SicilDetaySheet: View {
         }
         .padding(normalizeWidth(20))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.colorSurfaceDark2.ignoresSafeArea())
+        .background(Color.rdlGirdi.ignoresSafeArea())
     }
 
     // MARK: - Parçalar
@@ -122,23 +123,22 @@ struct SicilDetaySheet: View {
             // i18n:[K] 2026-09-10 — SUNUCUNUN CÜMLESİ — modelin kendi notu: "İstemci burada metin ÜRETMEZ". Çok dilli sicil sunucu tarafı bir kalemdir.
             Text(satir.ad)
                 .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(SicilMetin.t("sicil.detail.subtitle"))
-                .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
         }
     }
 
     /// Tek alan. `kanit == true` ise değer KAZANIM dilinde (altın);
     /// değilse nötr. İki dil aynı satırda buluşmaz.
     private func alan(etiket: String, deger: String, kanit: Bool) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(etiket)
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(1.6)
-                .foregroundStyle(.colorTextMutedDark2)
+                .rdlYazi(.satir)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(deger)
                 .font(.inter(normalize(14), weight: .semibold))
@@ -159,13 +159,12 @@ struct SicilDetaySheet: View {
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: satir.hat.glif)
-                        .font(.system(size: normalize(11), weight: .bold))
+                        .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
                     Text(SicilMetin.t(satir.hat.kapiKey))
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1.2)
+                        .rdlYazi(.bolum)
                 }
                 .foregroundStyle(Color.brand)
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
@@ -179,7 +178,7 @@ struct SicilDetaySheet: View {
         } else {
             Text(SicilMetin.t("sicil.detail.closed"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -188,18 +187,17 @@ struct SicilDetaySheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Text(SicilMetin.t("sicil.gild.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1.4)
-                    .foregroundStyle(Color.brandGold)
+                    .rdlYazi(.bolum)
+                    .foregroundStyle(Color.rdlAltinMetin)
 
-                Text(SicilMetin.tf("sicil.gild.count", satir.zincirSayaci))
+                Text(SicilMetin.cogul("sicil.gild.count", satir.zincirSayaci))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color.brandGold.opacity(0.8))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
             }
 
             Text(SicilMetin.t("sicil.gild.rule"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(normalizeWidth(12))

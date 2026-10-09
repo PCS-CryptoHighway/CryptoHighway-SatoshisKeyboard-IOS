@@ -1,0 +1,64 @@
+══════════════════════════════════════════════════════════════════════════
+THE FOOTING — MUTASYON KARNESİ · 2026-10-09
+══════════════════════════════════════════════════════════════════════════
+nöbet   : tools/numbers/durus_hafizasi_icerik_guard.py
+yedek   : karne/durus-hafizasi/yedek  (mutasyondan ÖNCE diske yazıldı)
+
+YEDEK ALINDI: 5 dosya
+M0 (mutasyonsuz) : 🟢 exit=0   🟢 17 yasa YEŞİL · sayaçlar: {'dizilim': 2, 'dize_EN': 25, 'dize_TR': 25, 'capa': 13, 'hareket': 3, 'taranan_swift': 1001, 'iddia': 48}
+
+── MUTASYONLAR (her biri KENDİ yasasını kırmalı) ──────────────────────
+MU01 [Y1] kanalsız dizilim
+      🔴 YAKALANDI  ⟵ 🔴 Y1: footing_I: kanal YOK — kanalsız içerik üretilmez
+MU02 [Y1] kapalı küme dışı kanal
+      🔴 YAKALANDI  ⟵ 🔴 Y1: footing_II: 'gunluk-hediye' kapalı kümede yok
+MU03 [Y2] kanal çapası bayatlatılır
+      🔴 YAKALANDI  ⟵ 🔴 Y2: omegatsu-zinciri: `void registerFootingTick(userId)` src/features/lfa/lfa.socket.ts içinde BULUNAMADI (rol kanıtı düştü)
+MU04 [Y3] üretilen kanal bayrak arkasına alınır
+      🔴 YAKALANDI  ⟵ 🔴 Y3: 'siralama-dilimi' bayrak arkasında (LEADERBOARD_ENABLED) — bayraklı kanal yuva taşıyamaz
+MU05 [Y4] reddedilen streak kanalı üretime sızar
+      🔴 YAKALANDI  ⟵ 🔴 Y4: reddedilen kanal üretimde kullanılmış: ['streak-zinciri']
+MU06 [Y4] bayrak adı üretilen bölgeye sızar
+      🔴 YAKALANDI  ⟵ 🔴 Y4: `SEASON_ENABLED` ÜRETİLEN bölgede (kanal kümesi / dizilimler) geçiyor — bayraklı kanal yuva taşıyamaz
+MU07 [Y5] eşik 25 → 10 uydurulur
+      🔴 YAKALANDI  ⟵ 🔴 Y5: footing_I: eşik 10 ≠ sunucu literali 25
+MU08 [Y6] kazanılan kalem nötr token'a çekilir
+      🔴 YAKALANDI  ⟵ 🔴 Y6: footing_II: kazanılan ama token 'textSecondary' (brandGold olmalı)
+MU09 [Y7] yuva satılabilir yapılır
+      🔴 YAKALANDI  ⟵ 🔴 Y7: footing_II: satis 'satilabilir'
+MU10 [Y7] oyuncu metnine satış dili girer
+      🔴 YAKALANDI  ⟵ 🔴 Y7: EN/footing.write: satış sözlüğü 'buy' → «BUY ANOTHER FOOTING»
+MU11 [Y8] dizilime güç etkisi eklenir
+      🔴 YAKALANDI  ⟵ 🔴 Y8: footing_I: guc_etkisi='+%5 drop' — dizilim HATIRLAR, VERMEZ
+MU12 [Y9] boş yuva mağazaya yönlendirilir
+      🔴 YAKALANDI  ⟵ 🔴 Y9: eksik parça EN_cta LFA'ya çıkmıyor: «GET IT NOW»
+MU13 [Y10] kilit cümlesine geri sayım girer
+      🔴 YAKALANDI  ⟵ 🔴 Y10: EN/footing.locked.II: sahte aciliyet 'last chance' → «FOOTING II — last chance, ends in %d days!»
+MU14 [Y11] sakinleştirme dili girer
+      🔴 YAKALANDI  ⟵ 🔴 Y11: EN/footing.empty.body: sakinleştirme dili 'don't worry' → «Don't worry, no pressure — coming soon.»
+MU15 [Y12] [K] mantra TR'de çevrilir
+      🔴 YAKALANDI  ⟵ 🔴 Y12: [K] footing.mantra.wrote: TR çevrilmiş «BUNU SEN YAZDIN.» — [K] ÇEVRİLMEZ
+MU16 [Y13] ölçülmemiş hareket sevk edilir
+      🔴 YAKALANDI  ⟵ 🔴 Y13: CANLI ama `sevk_emsali` yok — kırmızı tabanın üstünde sevk, ADIYLA gösterilen canlı bir emsal ister
+MU17 [Y13] ham withAnimation token'ı
+      🔴 YAKALANDI  ⟵ 🔴 Y13: hareket 'yuva-varisi': ham animasyon token'ı `withAnimation(.easeInOut(duration: 0.22))` — Reduce Motion kapısını atlar
+MU18 [Y14] mühür duruyorken dış çağrı doğar
+      🔴 YAKALANDI  ⟵ 🔴 Y14: mühür duruyor ama 1 dış çağrı var: ['CryptoHighway/Extensions&Enums/FootingKacak.swift:FootingLayout'] — mühür BAYAT
+MU19 [Y15] karanlık 'STANCE' sözcüğü metne girer
+      🔴 YAKALANDI  ⟵ 🔴 Y15: EN/footing.title: alınmış/karanlık sözcük 'stance' → «YOUR STANCES»
+MU20 [Y16] üçüncü yuva üretilmiş sayılır
+      🔴 YAKALANDI  ⟵ 🔴 Y16: üçüncü dizilim üretilmiş görünüyor — kanalı kanıtlanamıyor
+MU21 [Y17] çekirdek hükmü bozulur (probe düşer)
+      🔴 YAKALANDI  ⟵ 🔴 Y17: sınav düştü: ✕ eşiği aşanda kalan NEGATİF dönmez
+MU22 [Y9] çekirdeğe mağaza case'i eklenir
+      🔴 YAKALANDI  ⟵ 🔴 Y9: çekirdeğe `.store` yolu eklenmiş — boş yuva satışa çıkıyor
+
+── KONTROLLER (yeşil KALMALI) ────────────────────────────────────────
+KO01 çekirdek yorumu değişir: 🟢 YEŞİL KALDI (nöbet aşırı hassas değil)
+KO02 lore satırı eklenir: 🟢 YEŞİL KALDI (nöbet aşırı hassas değil)
+KO03 dizilimin görünen adı değişir: 🟢 YEŞİL KALDI (nöbet aşırı hassas değil)
+
+══════════════════════════════════════════════════════════════════════════
+SONUÇ: 22/22 mutasyon KENDİ yasasından yakalandı · 3/3 kontrol yeşil kaldı
+GERİ YÜKLEME DOĞRULAMASI: nöbet exit=0 🟢
+══════════════════════════════════════════════════════════════════════════

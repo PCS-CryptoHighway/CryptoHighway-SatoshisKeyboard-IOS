@@ -67,6 +67,11 @@ struct KazanimSiciliView: View {
         KazanimSicili.raf(userVM.userItems)
     }
 
+    /// Boş kaide var mı — raf cümlesinin TEK koşulu.
+    private var bosKaideVar: Bool {
+        SicilHatti.allCases.contains { (raf[$0] ?? []).isEmpty }
+    }
+
     /// Sahip olunan ama KAZANILMAMIŞ satır sayısı (nötr dilin konusu).
     private var notrAdet: Int {
         userVM.userItems.filter { !KazanimIzi.coz($0.acquisition).rozetBasar }.count
@@ -74,7 +79,7 @@ struct KazanimSiciliView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikBlogu
 
                 ForEach(SicilHatti.allCases) { hat in
@@ -86,14 +91,23 @@ struct KazanimSiciliView: View {
                     )
                 }
 
+                // RAF CÜMLESİ — kapsamı RAFTIR, bir kez basılır ve yalnız
+                // BOŞ bir kaide varken anlamlıdır. Üç kaidenin üçünde de
+                // basıldığı hâli ölçüldü (karne/probe/sicil.png, 2026-09-12).
+                if bosKaideVar {
+                    Text(SicilMetin.t("sicil.empty.shelfFree"))
+                        .font(.inter(normalize(12), weight: .regular))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 if notrAdet > 0 {
                     SicilNotrOzet(adet: notrAdet)
                 }
 
                 Text(SicilMetin.t("sicil.mantra"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.4)
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .rdlYazi(.mantra)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(4))
 
                 Spacer().frame(height: normalizeHeight(32))
@@ -114,12 +128,12 @@ struct KazanimSiciliView: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(SicilMetin.t("sicil.title"))
-                .font(.inter(normalize(22), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .font(.inter(normalize(20), weight: .bold))
+                .foregroundStyle(Color.rdlMetin)
 
             Text(SicilMetin.t("sicil.subtitle"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

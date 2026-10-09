@@ -16,14 +16,15 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 LOC = KOK / "CryptoHighway/Localization"
 TR = LOC / "tr.lproj/Localizable.strings"
+TR_SD = LOC / "tr.lproj/Localizable.stringsdict"  # Blok 156: fight.bout.answered çoğul girişi
 EN = LOC / "en.lproj/Localizable.strings"
 TR_FOOT = LOC / "tr.lproj/Footing.strings"
 TR_ARENA = LOC / "tr.lproj/SKArena.strings"
 NOBET = Path(__file__).with_name("tr_yer_tutucu_sirasi_guard.py")
 
 MUTASYONLAR = [
-    ("M1 fight satırı sırasıza döner", "Y1", TR,
-     "\"fight.bout.answered\" = \"%2$d vuruşun %1$d'ine", "\"fight.bout.answered\" = \"%d vuruşun %d'ine"),
+    ("M1 fight satırı sırasıza döner", "Y1", TR_SD,
+     "<string>%2$d vuruşun %1$d'ine", "<string>%d vuruşun %d'ine"),
     ("M2 Footing kesri ters konum", "Y1", TR_FOOT,
      "%2$d parçanın %1$d'i kuruldu.", "%1$d parçanın %2$d'i kuruldu."),
     ("M3 EN tarafı ters çevrilir", "Y1", EN,

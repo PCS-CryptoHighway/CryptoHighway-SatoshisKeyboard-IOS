@@ -24,8 +24,8 @@ ISTISNA = Path(__file__).with_name("en_cogul_istisna.txt")
 L_EN = YER / "en.lproj" / "Localizable.strings"
 L_TR = YER / "tr.lproj" / "Localizable.strings"
 LSD_EN = YER / "en.lproj" / "Localizable.stringsdict"
-BTC_SD_EN = YER / "en.lproj" / "SKBtcFall.stringsdict"
-BTC_SD_TR = YER / "tr.lproj" / "SKBtcFall.stringsdict"
+MF_SD_EN = YER / "en.lproj" / "SKMergeFall.stringsdict"
+MF_SD_TR = YER / "tr.lproj" / "SKMergeFall.stringsdict"
 KANIT_SD_TR = YER / "tr.lproj" / "Kanit.stringsdict"
 KANIT_EN = YER / "en.lproj" / "Kanit.strings"
 SICIL_EN = YER / "en.lproj" / "Sicil.strings"
@@ -41,9 +41,9 @@ MUTASYONLAR = [
     ("M2 stringsdict'e taşınan anahtar .strings'e geri döner (TR)", "E3", L_TR,
      '"highway.archive.waiting.one" =',
      '"road.break.days" = "%d gün.";\n"highway.archive.waiting.one" ='),
-    ("M3 EN tekil biçim düşer ('1 merges')", "E2", BTC_SD_EN,
+    ("M3 EN tekil biçim düşer ('1 merges')", "E2", MF_SD_EN,
      "\t\t\t<key>one</key>\n\t\t\t<string>%d merge</string>\n", ""),
-    ("M4 TR'ye EN kopyası tekil biçim girer", "E2", BTC_SD_TR,
+    ("M4 TR'ye EN kopyası tekil biçim girer", "E2", MF_SD_TR,
      "\t\t\t<key>other</key>\n\t\t\t<string>%d birleşme</string>\n",
      "\t\t\t<key>one</key>\n\t\t\t<string>%d merge</string>\n\t\t\t<key>other</key>\n\t\t\t<string>%d birleşme</string>\n"),
     ("M5 TR tablosunda anahtar eksik (TR oyuncusu ham anahtar görür)", "E2", KANIT_SD_TR,

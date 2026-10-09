@@ -16,6 +16,9 @@ struct Profile: View {
     /// Bağlamsal tutorial — ilk Profile girişinde coachmark turu + header ⓘ replay.
     @EnvironmentObject var coachmark: TutorialCoordinator
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
+    /// HIGH WATER'ın beş ölçüsü buradan okunur — `AchievementsViewModel`in
+    /// `RecordsLedger.evaluate` çağrısıyla AYNI kaynak (ikinci gerçek yok).
+    @EnvironmentObject var signalVM: SignalViewModel
     let context: PageContext
 
     @StateObject private var vm = ProfileViewModel()
@@ -81,7 +84,7 @@ struct Profile: View {
             // WR kimlik presence — kusanma varsa girisde tek-atis belirir
             // (repeatForever yok; scale/shadow GPU-only).
             if worn != nil {
-                withAnimation(.easeOut(duration: 0.5)) { identityRevealed = true }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { identityRevealed = true }
             }
         }
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
@@ -110,7 +113,8 @@ extension Profile {
             // commented out during the rebrand and never restored.
             ProfileItem(
                 itemImageName: "Wallet",
-                itemTitle: "\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X",
+                // dalga-8 (h.34): P1X bakiye → sanal $ (÷100), ad görünmez.
+                itemTitle: P1XSymbol.dolar(userVM.wallet?.p1xBalance, dil: AppLocale.paraDili),  // okunmadıysa "—"
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.walletExpanded,
@@ -255,7 +259,7 @@ extension Profile {
             //MARK: Showcase
             ProfileItem(
                 itemImageName: "star",
-                itemTitle: "Showcase",
+                itemTitle: AppLocale.t("profile.item.showcase"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.showcaseExpanded,
@@ -269,7 +273,7 @@ extension Profile {
             //MARK: Statistics
             ProfileItem(
                 itemImageName: "ChartBar",
-                itemTitle: "Statistics",
+                itemTitle: AppLocale.t("profile.item.statistics"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.statisticsExpanded,
@@ -318,6 +322,121 @@ extension Profile {
                 )
                 .padding(.top, normalizeHeight(12))
             }
+
+            //MARK: HIGH WATER — beş kişisel en yüksek, hiçbiri düşmez.
+            // Başarım kartının HEMEN ÜSTÜNDE duruyor çünkü ikisi ayrı soru
+            // sorar: başarım "neyi açtın", yüksek su izi "ne kadar uzağa
+            // gittin". İkincisinin cevabı hiçbir zaman geri alınmaz ve
+            // burada satın alınabilecek hiçbir şey yoktur.
+            HighWaterHall(olculer: HighWaterKaynak.olculer(
+                comboTepe: UserDefaults.standard.integer(forKey: "lfaPeakCombo"),
+                // Okunmadıysa nil → ölçü `.bilinmiyor` ("—"), "ölçülmedi" değil.
+                zincir: signalVM.signalProgress?.longestChainCount,
+                apsTepe: (signalVM.signalProgress?.bestPeakAps).map { Int($0.rounded(.down)) },
+                oynama: signalVM.signalProgress?.totalExecutions,
+                nobet: signalVM.signalProgress?.longestStreak
+            ))
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: GÜN DEFTERİ — bugün harcanan her hak, dört katmanda.
+            // HIGH WATER'ın hemen ALTINDA duruyor çünkü ikisi ardışık iki
+            // soruyu sorar: "ne kadar uzağa gittin" (asla düşmez) ve "bugün
+            // ne harcadın" (yarın döner). Sırayı bozmak, kalıcı olanı geçici
+            // olanın altına gömerdi.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: DayLedgerMetin.t("dayLedger.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushDayLedger()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: KAYIT SALONU — düşüşlerinin dosyası, deseni ve seansı.
+            // GÜN DEFTERİ'nin hemen ALTINDA: defter BUGÜNÜ, salon GEÇMİŞİ
+            // okur. Salonda satılık hiçbir şey yoktur ve mühür ödeme yapmaz;
+            // kazanım ödül değil KAYITTIR.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: RecordHallMetin.t("recordhall.entry.row"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushRecordHall()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: KAZANIM DOLABI — her kapısı camdan.
+            // Kilitli karo soluk çizilmez, gizlenmez, "devre dışı" demez:
+            // anahtarını yazar ve seni onu kazandıracak ekrana götürür.
+            // Dolap bir mağaza değil bir TABELADIR.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: LockerMetin.t("locker.subtitle"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushKazanimDolabi()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: SEFER — oynanmayan varlık, sahadan ÇEKİLEREK getiri üretir.
+            // Her yerleştirme aktif güçten GERÇEK bir feragat: seferdeki parça
+            // kuşanılamaz. Ne pencereyi kısaltan, ne oranı büyüten, ne slot
+            // açan bir ürün vardır.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: SeferMetin.t("sefer.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushSefer()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            // AV DEFTERİ (THE HUNT) — ulaşamadığın şeyi İŞARETLERSİN; oyun
+            // onu unutmaz ve kazanılmış teslim noktasında ödül havuzu o
+            // işaretin ailesine yaslanır. Kademe · oran · sıra DEĞİŞMEZ.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: HuntMetin.t("hunt.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushHuntLedger()
+                }
+            )
+
+            // SINANMA DEFTERİ (THE PROVING) — oyun sana bir sayı söyledi
+            // ("şansın %25"); bu defter o sayının TUTUP TUTMADIĞINI gösterir.
+            // Burada satılan, telafi edilen, yumuşatılan hiçbir şey yok:
+            // gösterilen oran ile yaşanan oran yan yana durur.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: ProvingMetin.t("proving.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushProvingLedger()
+                }
+            )
 
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.

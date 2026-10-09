@@ -156,6 +156,8 @@ enum SicilHatti: String, CaseIterable, Identifiable {
     var bosBaslikKey: String {
         switch self {
         case .dusus, .rutbe: return "sicil.empty.title"
+        // Anahtar `event`tir, `opening` değil — `.olay` dalının sözlükteki
+        // karşılığı iki dilde de `sicil.empty.event.title`.
         case .olay:          return "sicil.empty.event.title"
         }
     }

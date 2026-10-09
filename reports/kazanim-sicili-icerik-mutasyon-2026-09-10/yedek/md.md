@@ -85,11 +85,11 @@ kalemin analizi okundu).
 |---|---|---|---|
 | sistem | **PROOF SHELF** | KAZANIM SİCİLİ | `sicil.title` — Profil satırı + ekran başlığı |
 | hat 1 — düşüş | **LFA DROP** | LFA DÜŞÜŞÜ | `sicil.line.drop` = `KokenKanali.ad` (tek ad, sahne + raf) |
-| hat 2 — sıralama | **LEADERBOARD** | SIRALAMA | `sicil.line.rank` |
+| hat 2 — sıralama | **LEADERBOARD** | LİDERLİK TABLOSU | `sicil.line.rank` |
 | hat 3 — etkinlik | **EVENT** | ETKİNLİK | `sicil.line.event` |
 | yaldız çipi | **GILDED** | YALDIZLI | `sicil.gild.title` — yeni renk girmez, altın kalınlaşır |
 | boş kaide | **NOTHING EARNED YET** · **THE DOOR IS BEHIND YOU** (event) | HENÜZ HİÇ KAZANILMADI · KAPI ARKANDA KALDI | `sicil.empty.title` · `sicil.empty.event.title` |
-| kapılar | **OPEN LASER FOCUS AGAIN** · **SEE THE BOARD** | LASER FOCUS AGAIN'İ AÇ · TAHTAYA BAK | `sicil.gate.lfa` · `sicil.gate.board` |
+| kapılar | **OPEN LASER FOCUS AGAIN** · **SEE THE BOARD** | LASER FOCUS AGAIN'İ AÇ · TABLOYA BAK | `sicil.gate.lfa` · `sicil.gate.board` |
 
 ### 2.2 Mantra
 
@@ -127,19 +127,19 @@ okumaz — ölü dize değil, **bekleyen dize; sahibi belli.**
 | `sicil.subtitle` | What you earned, from which channel, and the day it was written. | Neyi kazandın, hangi kanaldan, hangi gün yazıldı. |
 | `sicil.mantra` | A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN. | A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN. |
 | `sicil.line.drop` | LFA DROP | LFA DÜŞÜŞÜ |
-| `sicil.line.rank` | LEADERBOARD | SIRALAMA |
+| `sicil.line.rank` | LEADERBOARD | LİDERLİK TABLOSU |
 | `sicil.line.event` | EVENT | ETKİNLİK |
 | `sicil.rule.drop` | Completed chains drop it. The longer the chain, the sooner the fall. | Tamamlanan zincirler düşürür. Zincir uzadıkça düşüş erken gelir. |
-| `sicil.rule.rank` | Cross the board's slice; the next day writes the line. | Tahtanın dilimine gir; satırı ertesi gün yazar. |
+| `sicil.rule.rank` | Cross the board's slice; the next day writes the line. | Tablonun dilimine gir; satırı ertesi gün yazar. |
 | `sicil.rule.event` | Ten thousand seats. Written at the door, once. | On bin koltuk. Kapıda, bir kez yazılır. |
 | `sicil.empty.title` | NOTHING EARNED YET | HENÜZ HİÇ KAZANILMADI |
 | `sicil.empty.event.title` | THE DOOR IS BEHIND YOU | KAPI ARKANDA KALDI |
 | `sicil.empty.shelfFree` | The shelf is free. The line on it is not. | Raf ücretsizdir. Üstündeki satır değil. |
 | `sicil.gate.lfa` | OPEN LASER FOCUS AGAIN | LASER FOCUS AGAIN'İ AÇ |
-| `sicil.gate.board` | SEE THE BOARD | TAHTAYA BAK |
+| `sicil.gate.board` | SEE THE BOARD | TABLOYA BAK |
 | `sicil.gild.title` | GILDED | YALDIZLI |
 | `sicil.gild.count` | %d chains | %d zincir |
-| `sicil.gild.rule` | Twenty-five chains, worn. The count moves only while it is on you. | Yirmi beş zincir, takılıyken. Sayaç yalnız üzerindeyken ilerler. |
+| `sicil.gild.rule` | Twenty-five chains, worn. The count moves only while it is on you. | Yirmi beş zincir, kuşanılıyken. Sayaç yalnız üzerindeyken ilerler. |
 | `sicil.count.format` | %d earned | %d kazanım |
 | `sicil.neutral.count` | %d held | %d elinde |
 | `sicil.neutral.rule` | Held, not earned. | Elinde var; kazanılmadı. |

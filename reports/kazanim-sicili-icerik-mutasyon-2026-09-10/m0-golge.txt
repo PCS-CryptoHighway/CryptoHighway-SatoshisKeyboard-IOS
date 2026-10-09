@@ -1,6 +1,6 @@
 ✅ PROOF SHELF İÇERİK NÖBETİ TEMİZ
    Y1 kanal        : 6 lore + 2 mantra, hepsi kanallı · EN bekleyen 7 = JSON
-   Y2 kanal kanıtı : 4 yazıcı rolüyle + çağıranıyla canlı, 0 bayrak · sunucu kusak-0
+   Y2 kanal kanıtı : 4 yazıcı rolüyle + çağıranıyla canlı, 0 bayrak · sunucu Server-136
    Y3 eğri aynası  : taban 1,11079 · ×0,0001 · zar 100 · yaldız 25 · koltuk 10.000 · 3 cron · türetilen 90/47/8/890.261
    Y4 anahtar      : yüzeyin her `sicil.*` başvurusu EN+TR+yedekte yaşıyor (28 anahtar)
    Y5 IP sözlüğü   : 17 terim · Swift+tablo+bekleyen+md 0 isabet
@@ -9,3 +9,4 @@
    Y8 maliyet      : ms iddiası yok · park 3/3 PARK-OLCUM · taban KIRMIZI ile tutarlı
    Y9 raf ücretsiz : yüzeyde paywall/abonelik kapısı 0
    Y10 ayna        : md canlı tablo 28/28 birebir
+ⓘ kök Server-136 · SK_SUNUCU_WORKTREE

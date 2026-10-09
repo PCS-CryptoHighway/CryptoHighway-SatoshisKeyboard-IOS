@@ -24,8 +24,8 @@ DEFTER = Path(__file__).with_name("klavye_onaysiz_tr.txt")
 NOBET = Path(__file__).with_name("tr_klavye_esya_guard.py")
 
 LSS_YENI = (
-    '                    Text(s.tierLabel.map { String(format: AppLocale.t("trial.feel.body"), "\\(lev)", $0, "\\(uses)") }\n'
-    '                         ?? String(format: AppLocale.t("trial.feel.body.genel"), "\\(lev)", AppLocale.t("trial.feel.topTier"), "\\(uses)"))\n'
+    '                    Text(s.tierLabel.map { AppLocale.plural("trial.feel.body", "\\(lev)", $0, "\\(uses)", uses) }\n'
+    '                         ?? AppLocale.plural("trial.feel.body.genel", "\\(lev)", AppLocale.t("trial.feel.topTier"), "\\(uses)", uses))\n'
 )
 LSS_ESKI = (
     '                    Text(String(format: AppLocale.t("trial.feel.body"), "\\(lev)", s.tierLabel ?? AppLocale.t("trial.feel.topTier"), "\\(uses)"))\n'

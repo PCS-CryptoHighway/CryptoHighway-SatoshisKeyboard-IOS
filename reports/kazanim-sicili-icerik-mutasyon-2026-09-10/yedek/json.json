@@ -152,7 +152,7 @@
       "token": "colorTextDark",
       "yer": "raf başlığının altı (sicil.subtitle'ın devamı) — bir kez, kaydırınca görünür",
       "EN": "The shelf was not built to be looked at. It was built to be written on, and only one hand can write on it: the one that stayed. Every line here was paid for before it was recorded — a chain closed, a board held when the day closed, a door walked through once. What you buy goes to your inventory. What you earn comes here.",
-      "TR": "Bu raf bakılmak için yapılmadı. Üstüne yazılmak için yapıldı; ve üstüne yalnız bir el yazabilir: kalan el. Buradaki her satırın bedeli, kaydedilmeden önce ödendi — kapanan bir zincir, gün kapanırken tutulan bir tahta, bir kez geçilen bir kapı. Satın aldığın envantere gider. Kazandığın buraya gelir.",
+      "TR": "Bu raf bakılmak için yapılmadı. Üstüne yazılmak için yapıldı; ve üstüne yalnız bir el yazabilir: kalan el. Buradaki her satırın bedeli, kaydedilmeden önce ödendi — kapanan bir zincir, gün kapanırken tutulan bir tablo, bir kez geçilen bir kapı. Satın aldığın envantere gider. Kazandığın buraya gelir.",
       "not": "üç kanalın ortak cümlesi; birincil besleyici LFA_DROP"
     },
     {
@@ -172,7 +172,7 @@
       "token": "colorTextDark",
       "yer": "LEADERBOARD kaidesinin kural satırı altı",
       "EN": "The board does not remember what you meant to do. It remembers where you stood when the day closed. The line is written the next morning, by the clock, and no hand can bring it sooner.",
-      "TR": "Tahta ne yapmak istediğini hatırlamaz. Gün kapanırken nerede durduğunu hatırlar. Satır ertesi sabah, saatle yazılır; hiçbir el onu hızlandıramaz.",
+      "TR": "Tablo ne yapmak istediğini hatırlamaz. Gün kapanırken nerede durduğunu hatırlar. Satır ertesi sabah, saatle yazılır; hiçbir el onu hızlandıramaz.",
       "not": "yazma zamanı bir GERÇEK (cron 00:00 UTC); okuma oyuncunun parmağıyla — İ1 ③ boşluğu"
     },
     {
