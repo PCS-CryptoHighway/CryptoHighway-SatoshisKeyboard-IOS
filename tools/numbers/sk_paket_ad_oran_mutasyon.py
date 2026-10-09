@@ -65,6 +65,19 @@ MUTASYONLAR = [
      'case "NO_COPY_SCROLL": return "sk.ors.engel.copyyok"', 'case "NO_COPY_SCROLL": return "sk.ors.engel.genel"'),
     ("M17 sunucu cümlesi atlanır", "F1", ORS,
      "sunucu?.metin ?? AppLocale.t(anahtar(kod))", "AppLocale.t(anahtar(kod))"),
+    # iOS Blok 137 (Server 128, KARAR 57 d): TRIAL / LEGEND_LOST yedek kataloğu.
+    ("M18 TR trial eski söze döner (edilmez)", "F1", TR_LOC,
+     '"sk.ors.engel.trial" = "Deneme klavyeleri reforge edilemez.";',
+     '"sk.ors.engel.trial" = "Deneme klavyeleri reforge edilmez.";'),
+    ("M19 TR kayıp eşya yeniden Keyboard", "F1", TR_LOC,
+     "Kaybedilen klavye reforge edilemez.", "Kaybedilen Keyboard reforge edilemez."),
+    ("M20 TRIAL kodu genel satıra", "F1", ORS,
+     'case "TRIAL": return "sk.ors.engel.trial"', 'case "TRIAL": return "sk.ors.engel.genel"'),
+    ("M21 EN kayıp kesme dışında sapar", "F1", EN_LOC,
+     "A lost keyboard can't be reforged.", "A lost keyboard cannot be reforged."),
+    ("M22 EN kesme istisnası bayatlar (Server ile bayt bayt)", "F1", EN_LOC,
+     '"sk.ors.engel.trial" = "Trial keyboards can\'t be reforged.";',
+     '"sk.ors.engel.trial" = "Trial keyboards can\u2019t be reforged.";'),
 ]
 
 

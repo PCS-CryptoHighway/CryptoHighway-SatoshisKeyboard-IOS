@@ -33,6 +33,14 @@ tek kaynağı Server `engelMetni`; iOS yedek kataloğu onunla bayt bayt aynı.
   F1 · FORGE      — `SKOrsEngelMetni` NO_COPY_SCROLL/NO_BOOST_SCROLL'u
                     `sk.ors.engel.copyyok/boostyok`a bağlar, sunucu cümlesini
                     önce çizer; katalog EN+TR = Server `engelMetni` bayt bayt.
+                    iOS Blok 137 (Server 128, KARAR 57 d): TRIAL / LEGEND_LOST
+                    → `sk.ors.engel.trial/kayip` da (TR "Deneme klavyeleri
+                    reforge edilemez." · "…Kaybedilen klavye…"). EN istisnası
+                    dar ve kendiliğinden kapanır: `EN_KESME` kodlarında Server
+                    EN'i tipografik kesme (’) taşıyor (DENETIM-TR-ONAY-2 Not-3,
+                    Server dilimi bekliyor) → EN yalnız ’ = ' sayılarak
+                    karşılaştırılır; Server bayt bayt eşitlenince istisna
+                    BAYAT → kırmızı.
 VAKUM: Server `packs.rules.ts` / `engel.rules.ts` yoksa YEŞİL DEMEZ (2);
 paket ya da oran kimliği 0 ise KIRMIZI.
 Mutasyon: `python3 tools/numbers/sk_paket_ad_oran_mutasyon.py`.
@@ -110,8 +118,21 @@ def sunucu_paketleri(ps: str) -> dict[str, tuple[str, list[tuple[str, str]]]]:
 
 
 def sunucu_engel(es: str, kod: str) -> tuple[str, str] | None:
-    m = re.search(rf"case '{kod}':\s*\n\s*return \{{ en: '([^']*)', tr: '([^']*)' \}}", es)
-    return (m.group(1), m.group(2)) if m else None
+    """`engelMetni` dalı → (en, tr). Tek satır (`{ en: '…', tr: '…' }`) ya da
+    çok satır, tek ya da çift tırnak (LEGEND_LOST EN'i "Satoshi's" taşır)."""
+    m = re.search(rf"case '{kod}':\s*return\s*\{{\s*en:\s*(['\"])(.*?)\1,\s*tr:\s*(['\"])(.*?)\3,?\s*\}}", es, re.S)
+    return (m.group(2), m.group(4)) if m else None
+
+
+# F1 · forge ret kodları → iOS yedek katalog anahtarı.
+F1_KODLAR = (
+    ("NO_COPY_SCROLL", "sk.ors.engel.copyyok"),
+    ("NO_BOOST_SCROLL", "sk.ors.engel.boostyok"),
+    ("TRIAL", "sk.ors.engel.trial"),
+    ("LEGEND_LOST", "sk.ors.engel.kayip"),
+)
+# Dar EN istisnası (DENETIM-TR-ONAY-2-2026-10-09.md Not-3): Server EN ’, i18n EN '.
+EN_KESME = {"TRIAL", "LEGEND_LOST"}
 
 
 def main() -> int:
@@ -197,13 +218,18 @@ def main() -> int:
     # ── F1 forge ret cümlesi ───────────────────────────────────────────────
     es = engel.read_text(encoding="utf-8")
     ors = yorumsuz(ORS.read_text(encoding="utf-8"))
-    for kod, anahtar in (("NO_COPY_SCROLL", "sk.ors.engel.copyyok"), ("NO_BOOST_SCROLL", "sk.ors.engel.boostyok")):
+    for kod, anahtar in F1_KODLAR:
         s = sunucu_engel(es, kod)
         if not s:
             k.append(f"F1 Server `engelMetni` `{kod}` cümlesi okunamadı")
             continue
         if not re.search(rf'case\s+"{kod}"\s*:\s*return\s+"{re.escape(anahtar)}"', ors):
             k.append(f"F1 `SKOrsEngelMetni` `{kod}` → `{anahtar}` bağlamıyor")
+        if kod in EN_KESME:
+            if s[0] == en.get(anahtar):
+                k.append(f"F1 BAYAT İSTİSNA: `{kod}` EN artık bayt bayt aynı — `EN_KESME`den çıkar")
+            elif s[0].replace("\u2019", "'") == en.get(anahtar):
+                s = (en.get(anahtar), s[1])
         for dil, tab, beklenen in (("EN", en, s[0]), ("TR", tr, s[1])):
             if tab.get(anahtar) != beklenen:
                 k.append(f"F1 {dil} `{anahtar}` «{tab.get(anahtar)}» ≠ Server engelMetni «{beklenen}»")
@@ -216,7 +242,7 @@ def main() -> int:
         print(f"🔴 PAKET ADI · ORAN · FORGE RET: {len(k)} ihlal")
         return 1
     print(f"✅ PAKET ADI · ORAN · FORGE RET: {len(paket)} paket · {oran_say} oran · `sk.paket.ad/oran.*` EN+TR · "
-          f"EN = Server PACKS · TR'de EN paket adı 0 · forge ret 2 kod = engelMetni · Server {sunucu.name}")
+          f"EN = Server PACKS · TR'de EN paket adı 0 · forge ret {len(F1_KODLAR)} kod = engelMetni · Server {sunucu.name}")
     return 0
 
 
