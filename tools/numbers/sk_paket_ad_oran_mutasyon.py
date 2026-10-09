@@ -24,6 +24,7 @@ ORS = UYG / "SK/Ors/SKOrsServisi.swift"
 EN_LOC = UYG / "Localization/en.lproj/Localizable.strings"
 TR_LOC = UYG / "Localization/tr.lproj/Localizable.strings"
 TR_PAKET = UYG / "Localization/tr.lproj/SKPaket.strings"
+TR_TRIAL_BILGI = UYG / "SK/Bilgi/icerik-tr/trial.icerik.tr.json"
 NOBET = Path(__file__).with_name("sk_paket_ad_oran_guard.py")
 
 MUTASYONLAR = [
@@ -75,9 +76,37 @@ MUTASYONLAR = [
      'case "TRIAL": return "sk.ors.engel.trial"', 'case "TRIAL": return "sk.ors.engel.genel"'),
     ("M21 EN kayıp kesme dışında sapar", "F1", EN_LOC,
      "A lost keyboard can't be reforged.", "A lost keyboard cannot be reforged."),
-    ("M22 EN kesme istisnası bayatlar (Server ile bayt bayt)", "F1", EN_LOC,
+    # iOS Blok 165 (Server 146 Not-3): `EN_KESME` istisnası silindi — tipografik
+    # kesme artık hiçbir kodda örtülmez.
+    ("M22 EN trial tipografik kesmeye döner (istisna yok)", "F1", EN_LOC,
      '"sk.ors.engel.trial" = "Trial keyboards can\'t be reforged.";',
      '"sk.ors.engel.trial" = "Trial keyboards can\u2019t be reforged.";'),
+    ("M23 EN kayıp tipografik kesmeye döner (istisna yok)", "F1", EN_LOC,
+     "A lost keyboard can't be reforged.", "A lost keyboard can\u2019t be reforged."),
+    # F2 tek söz (Server 146 SOR-3 aynası).
+    ("M24 TR seçici deneme rozeti eski söze döner (edilmez)", "F2", TR_LOC,
+     '"sk.ors.secici.trial" = "Deneme · reforge edilemez";',
+     '"sk.ors.secici.trial" = "Deneme · reforge edilmez";'),
+    ("M25 TR kayıp rozeti başka söz", "F2", TR_LOC,
+     '"sk.ors.secici.kayipnosuz" = "Kaybedildi · reforge edilemez";',
+     '"sk.ors.secici.kayipnosuz" = "Kaybedildi · reforge yok";'),
+    ("M26 EN seçici rozeti tipografik kesme", "F2", EN_LOC,
+     '"sk.ors.secici.trial" = "Trial · can\'t be reforged";',
+     '"sk.ors.secici.trial" = "Trial · can\u2019t be reforged";'),
+    ("M27 TR ⓘ deneme sayfası edilmez", "F2", TR_TRIAL_BILGI,
+     "Takas edilemez, reforge edilemez.", "Takas edilemez, reforge edilmez."),
+    ("M28 TR CH hata satırı başka söz", "F2", TR_LOC,
+     '"forge.err.notRefinable" = "Bu eşya reforge edilemez.";',
+     '"forge.err.notRefinable" = "Bu eşya işlenemez.";'),
+]
+
+# Kontrol — yasa dışı değil, nöbet YEŞİL kalmalı (yanlış pozitif sınavı).
+KONTROLLER = [
+    ("K1 TR'de reforge dışı \"edilmez\" serbest", TR_TRIAL_BILGI,
+     "Takas edilemez, reforge edilemez.", "Takas edilmez, reforge edilemez."),
+    ("K2 EN olumlu \"be reforged\" TR sözü serbest", EN_LOC,
+     '"forge.primal.max.body" = "The ladder ends here. This item cannot be reforged further.";',
+     '"forge.primal.max.body" = "The ladder ends here. This item has been reforged to the top.";'),
 ]
 
 
@@ -112,8 +141,24 @@ def calis() -> int:
         tamam = rc != 0 and f"🔴 {yasa} " in cikti
         print(f"{'🔴 yakalandı' if tamam else '🟢 KAÇTI'} · {ad} ({yasa})")
         kotu += 0 if tamam else 1
+    for ad, yol, eski, yeni in KONTROLLER:
+        once = sha(yol)
+        ham = yol.read_text(encoding="utf-8")
+        if ham.count(eski) != 1:
+            print(f"⚪ {ad}: çapa bulunamadı ({ham.count(eski)})")
+            kotu += 1
+            continue
+        try:
+            yol.write_text(ham.replace(eski, yeni), encoding="utf-8")
+            rc, cikti = kos()
+        finally:
+            yol.write_text(ham, encoding="utf-8")
+        assert sha(yol) == once, f"geri konmadı: {yol}"
+        print(f"{'🟢 yeşil kaldı' if rc == 0 else '🔴 YANLIŞ POZİTİF'} · {ad}")
+        kotu += 0 if rc == 0 else 1
+    toplam = len(MUTASYONLAR) + len(KONTROLLER)
     rc, _ = kos()
-    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} mutasyon tuttu · geri alma sonrası nöbet {'✅' if rc == 0 else '🔴'}")
+    print(f"{toplam - kotu}/{toplam} ({len(MUTASYONLAR)} mutasyon + {len(KONTROLLER)} kontrol) tuttu · geri alma sonrası nöbet {'✅' if rc == 0 else '🔴'}")
     return 1 if kotu or rc else 0
 
 
