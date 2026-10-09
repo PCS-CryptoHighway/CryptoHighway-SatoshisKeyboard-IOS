@@ -125,7 +125,12 @@ struct TallySeridi: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: - Hat (sekiz düğüm) — TEK erişilebilirlik öğesi
+    // MARK: - Hat (sekiz düğüm) — önce özet, ayrıntı istenince (KARAR 87)
+    //
+    // VoiceOver: ilk odak ÖZET (`sesliCumle`, üst satır), sonra sekiz düğüm
+    // kendi etiketiyle (`dugumSesi`) sırayla. Eskiden hat `.ignore` idi ve
+    // düğüm etiketleri ağaçtan silinmişti (RN Blok 130 ölçümü). Alttaki
+    // "düğüm N / 8" satırı özetin tekrarıdır → gizli.
 
     private var hatBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -140,6 +145,8 @@ struct TallySeridi: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.trailing)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(sesliCumle)
 
             HStack(alignment: .top, spacing: normalizeWidth(4)) {
                 ForEach(TallyHatti.dugumler) { dugum in
@@ -151,9 +158,9 @@ struct TallySeridi: View {
             Text(TallyMetin.tf("tally.knot", TallyHatti.ulasilan(vurus: vurus), TallyHatti.sayi))
                 .rdlYazi(.satir)
                 .foregroundStyle(Color.rdlSolukIkincil)
+                .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sesliCumle)
+        .accessibilityElement(children: .contain)
     }
 
     /// Tavan görünür; sayım tavanı geçince de yazar.
