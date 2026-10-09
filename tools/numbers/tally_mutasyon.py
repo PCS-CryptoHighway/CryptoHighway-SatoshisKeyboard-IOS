@@ -42,7 +42,10 @@ YUZEYLER = Path.home() / ".claude/plans/piksel/yuzeyler.json"
 #   (AchievementsView) ve çalışan sınav çekirdeği `BuyukHarf.swift` ile derler.
 ACH_VIEW = "CryptoHighway/View/Main/Achievements/AchievementsView.swift"
 BUYUK_HARF = "CryptoHighway/Utils/BuyukHarf.swift"
-KOPYALANAN = [ICERIK, EN, TR, METIN, CEKIRDEK, SERIT, SINAV, ACH_VM, COLOR, ACH_VIEW, BUYUK_HARF]
+SD_EN = "CryptoHighway/Localization/en.lproj/Tally.stringsdict"
+SD_TR = "CryptoHighway/Localization/tr.lproj/Tally.stringsdict"
+DEFTER = "tools/numbers/tally_onaysiz_tr.txt"
+KOPYALANAN = [ICERIK, EN, TR, METIN, CEKIRDEK, SERIT, SINAV, ACH_VM, COLOR, ACH_VIEW, BUYUK_HARF, SD_EN, SD_TR, DEFTER]
 
 KARNE = KOK / "karne/toplama-hatti"
 YEDEK = KARNE / "yedek"
@@ -211,6 +214,31 @@ def m30(g):  # Y10 · "düğüm N / 8" tekrarı VoiceOver'a açılır
 def m31(g):  # Y10 · düğümün kendi etiketi düşer
     degistir(g, SERIT, "        .accessibilityLabel(dugumSesi(dugum, durum))\n", "")
 
+def m32(g):  # Y17 · "düğüm N / 8" özete geri döner (KARAR 87 e)
+    degistir(g, SERIT, "            return TallyMetin.tf(\"tally.a11y.line\", vurus, sonraki)\n",
+             "            return TallyMetin.tf(\"tally.a11y.line\", vurus, sonraki) + TallyMetin.tf(\"tally.knot\", TallyHatti.ulasilan(vurus: vurus), TallyHatti.sayi)\n")
+
+def m33(g):  # Y17 · kanal cümlesi özete geri yazılır
+    degistir(g, EN, '"tally.a11y.line" = "Tally %1$d, %2$@";', '"tally.a11y.line" = "Tally %1$d, %2$@. Everything on this wall comes from the chamber.";')
+
+def m34(g):  # Y17 · 0 nişanda yan cümle kurulur ("0 sigils waiting")
+    degistir(g, SERIT, "        if bekleyenler.isEmpty {\n", "        if false {\n")
+
+def m35(g):  # Y17 · EN tekil biçim düşer ("1 sigils")
+    degistir(g, SD_EN, "\t\t\t<key>one</key>\n\t\t\t<string>%d sigil waiting</string>\n", "")
+
+def m36(g):  # Y1 · kanal cümlesi ipucundan kalkar
+    degistir(g, SERIT, "            .accessibilityHint(TallyMetin.t(\"tally.channel\"))\n", "")
+
+def m37(g):  # Y17 · TR çoğul EN kopyası
+    degistir(g, SD_TR, "<string>%d nişan bekliyor</string>", "<string>%d sigils waiting</string>")
+
+def m38(g):  # Y17 · defter satırı tabloda yok
+    degistir(g, DEFTER, "tally.a11y.pending       #", "tally.a11y.bekleyen      #")
+
+def m39(g):  # Y17 · çoğul kapısı Bundle.main okur (seçili dil değil)
+    degistir(g, METIN, ".localizedString(forKey: key, value: nil, table: tablo)", ".localizedString(forKey: key, value: nil, table: nil)")
+
 def k1(g):  # yorumda yasak sözcükler — yorum kod değildir
     degistir(g, SERIT, "import SwiftUI\n",
              "import SwiftUI\n// ⚠ Burada withAnimation(.easeInOut(duration: 0.3)) KULLANILMAZ; LAST CHANCE yazılmaz;\n"
@@ -255,6 +283,14 @@ ADIMLAR = [
     ("M29", "özet etiketi düşer", "Y10", m29, "KIRMIZI"),
     ("M30", "\"düğüm N / 8\" tekrarı açılır", "Y10", m30, "KIRMIZI"),
     ("M31", "düğüm etiketi düşer", "Y10", m31, "KIRMIZI"),
+    ("M32", "\"düğüm N / 8\" özete döner (KARAR 87 e)", "Y17", m32, "KIRMIZI"),
+    ("M33", "kanal cümlesi özete geri yazılır", "Y17", m33, "KIRMIZI"),
+    ("M34", "0 nişanda yan cümle kurulur", "Y17", m34, "KIRMIZI"),
+    ("M35", "EN tekil biçim düşer (\"1 sigils\")", "Y17", m35, "KIRMIZI"),
+    ("M36", "kanal cümlesi ipucundan kalkar", "Y1", m36, "KIRMIZI"),
+    ("M37", "TR çoğul EN kopyası", "Y17", m37, "KIRMIZI"),
+    ("M38", "defter satırı tabloda yok", "Y17", m38, "KIRMIZI"),
+    ("M39", "çoğul kapısı seçili dilin tablosunu okumaz", "Y17", m39, "KIRMIZI"),
     ("K1", "yorumda yasak sözcükler", "—", k1, "YESIL"),
     ("K2", "meşru TR yeniden yazım", "—", k2, "YESIL"),
     ("K3", "çekirdekte boşluk/yorum", "—", k3, "YESIL"),
