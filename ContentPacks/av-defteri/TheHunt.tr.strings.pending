@@ -16,10 +16,10 @@
 "hunt.action.mark" = "HEDEFİM";
 "hunt.action.unmark" = "Hedefi bırak";
 "hunt.a11y.mark" = "Hedefim. %@ hedefin olur.";
-"hunt.a11y.unmark" = "Hedefi bırak. Slotu boşaltır; yeni hedef günün ilk zincirini ister.";
+"hunt.a11y.unmark" = "Hedefi bırak. Yuvayı boşaltır; yeni hedef günün ilk zincirini ister.";
 "hunt.a11y.distance" = "Hedefe kalan: %@";
 "hunt.slotFull" = "Aynı anda tek hedef. Yenisi için mevcut hedefi bırak.";
-"hunt.rule.noSale" = "Burada satılık bir şey yok — ne hedef, ne slot, ne eğim.";
+"hunt.rule.noSale" = "Burada satılık bir şey yok — ne hedef, ne yuva, ne eğim.";
 
 /* ── ② HEDEFE KALAN — mesafe hedefin dilinde ─────────────────────────── */
 "hunt.distance.header" = "HEDEFE KALAN";

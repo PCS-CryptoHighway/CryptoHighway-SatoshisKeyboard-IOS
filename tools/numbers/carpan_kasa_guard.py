@@ -80,7 +80,7 @@ KAYIT = [
     ("Components/LFAGame/LFAItemEquipSection.swift", "RDLCarpanliMetin(guc)", None),
     ("NewComponents/Terminal/MarketProvenanceLine.swift", "RDLCarpanliMetin(text)", None),
     ("Components/LFAGame/Loadout/TasinanYuk.swift", "RDLCarpanliMetin(kadran.ciplak", None),
-    ("Components/Inventory/InventoryPageItem.swift", "RDLCarpanliMetin(", "REFINED %dx IN THE FORGE"),
+    ("Components/Inventory/InventoryPageItem.swift", "RDLCarpanliMetin(", "REFORGED %dx"),  # Blok 155: KARAR 57 f
     # 3. dalga birleşimi (piyasa I-K6-6 kaldıraç/adet SKSayi'ya geçti, rol `.etiket`)
     ("SK/Ekranlar/Manipulation/SKManipBileti.swift", "RDLCarpanliMetin(SKSayi.kaldirac(p.leverage", None),
     ("SK/Ekranlar/Manipulation/SKManipulationEkrani.swift", "RDLCarpanliMetin(SKSayi.carpan(Double(r.trades)", None),

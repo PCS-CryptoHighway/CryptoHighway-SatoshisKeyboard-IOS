@@ -875,7 +875,7 @@
 "createstore.empty.body" = "Items come from Omegatsu drops in LFA —\nor from other players in the market.";
 "inventory.tiers.a11y" = "What do tiers mean?";
 // "item.refined.n" = "REFINED %d× IN THE FORGE";
-"item.unforged" = "UNFORGED";
+"item.unforged" = "NOT REFORGED";
 
 // As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
 "coachmark.replay.a11y" = "Replay tutorial";
@@ -1180,7 +1180,7 @@
 "forge.rfm.insufficient" = "NOT ENOUGH — NEEDS";
 "forge.sheet.selectItem" = "Select Item to Reforge";
 "forge.sheet.selectSacrifice" = "Select Sacrifice";
-"forge.empty.items.title" = "No refinable items yet";
+"forge.empty.items.title" = "No reforgeable items yet";
 "forge.empty.items.reason" = "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 "forge.empty.items.how" = "Earn them via Omegatsu drops or subscription rewards.";
 "forge.empty.sacrifice.title" = "No sacrifice candidates";
@@ -1936,7 +1936,7 @@
 "guide.p1x.i3" = "Used for Reforge enhancement costs, market deployments";
 "guide.gold.title" = "GOLD (SECONDARY CURRENCY)";
 "guide.gold.i1" = "Gold can be purchased via Gold Packages";
-"guide.gold.i2" = "Used for Reforge reforge cost + player marketplace currency";
+"guide.gold.i2" = "Used for reforge cost + player marketplace currency";
 "guide.gold.i3" = "Also drops from Laser Focus Again sessions (common-daily)";
 "guide.subs.title" = "SUBSCRIPTIONS";
 "guide.subs.i1" = "Basic: 1,500 Gold + one item + six scrolls on join — then 1,500 Gold a month";
@@ -2977,6 +2977,10 @@
    [K]: GOLD · P1X · Keyboard · Crypto · Activity · Inventory · Marketplace
    · Operator · COMBO · APS · MASTER. */
 "market.err.nothingClosed" = "Nothing was closed. Your positions stand — try again.";
+// Blok 155 — Market başlığındaki kapat düğmeleri (eskiden Market.swift'te sabit "Close\nShort"; TR basılmıyordu).
+"market.close.short" = "Close\nShort";
+"market.close.long" = "Close\nLong";
+"market.close.all" = "Close\nAll";
 "market.harvest.title" = "Harvest Gains";
 "market.err.insufficientFunds" = "Insufficient Funds";
 "market.err.needGold" = "You need %d GOLD to execute this action, you have %d GOLD.";
@@ -4918,7 +4922,7 @@
 "menu.row.goldAuction" = "Gold-Auction";
 "menu.row.itemTerminal" = "Item-Terminal";
 "menu.row.leaderboards" = "Leaderboards";
-"menu.row.quantumReforge" = "Quantum-Reforge";
+"menu.row.quantumReforge" = "Quantum Reforge";
 "menu.row.vip" = "VIP/Membership";
 "onboarding.point.combo.chain" = "Chain into Ultimate, then Omegatsu";
 "onboarding.point.combo.complete" = "Complete an Omegatsu — earn rewards";

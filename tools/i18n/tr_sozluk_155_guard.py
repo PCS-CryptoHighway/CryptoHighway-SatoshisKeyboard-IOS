@@ -34,10 +34,11 @@ Blok 150'nin hükme girmeyen üç bulgusu:
      "işle-" (işlen/işley/işler/işled) → 🔴 (işlem = trade, kapsam dışı).
   R3 EN AD — EN tablolarında çıplak forge/forged/forging/unforged ·
      "Quantum-Reforge" · refined/refinable → 🔴; yalnız İSTİSNA_EN (yapım ve
-     kayıt fiili, iki satır). Swift EN yedek sözlükleri (`KanitMetin`,
+     kayıt fiili · anahtar = metin eski satırı). Swift EN yedek sözlükleri (`KanitMetin`,
      `SKM4Metin`, `SKUyanisMetin`) DEGISEN_EN değerini birebir taşır;
      `InventoryPageItem` künyesi ve forge toast başlığı eski sözü taşımaz.
-  S1 YUVA — TR değerinde (tablo + paket + Swift TR dizesi) "slot" → 🔴.
+  S1 YUVA — TR değerinde (tablo + paket + Swift TR dizesi) "slot" → 🔴; yalnız
+     ISTISNA_SLOT (Server aynası Sefer · BareChain: iOS bayt bayt taşır) kalır.
   K1 KAPAT — `Market.swift` kapat düğmeleri `AppLocale.t("market.close.*")`
      ile; "Close\\n…" sabiti yok. EN `market.close.*` "Close\\nShort/Long/All";
      TR "Short\\nKapat" · "Long\\nKapat" · "Tümünü\\nKapat" (EN sözcüğe ek yok).
@@ -102,10 +103,27 @@ ISTISNA_TR: list[tuple[str, str, str, str]] = [
      "Kadim Terminal'de dövülmüş efsanevi bir silah.", "lore: eşya geçmişi, Quantum Reforge eylemi değil"),
 ]
 ISTISNA_EN: list[tuple[str, str, str, str]] = [
+    ("CryptoHighway/Localization/en.lproj/Localizable.strings", "No refinable items yet", "No refinable items yet",
+     "anahtar = metin (eski CH): değer anahtardan ayrılırsa ıskada ekrana anahtar basılır (doktrin_sesi D7); kod çağırmıyor"),
     ("CryptoHighway/Localization/en.lproj/Localizable.strings", "games.hub.inForging", "IN FORGING",
      "yapım hâli; reforge eylemi değil"),
     ("CryptoHighway/Localization/en.lproj/Localizable.strings", "auth.loading.forgingRecord", "FORGING YOUR RECORD",
      "kayıt kuruluyor; reforge değil"),
+]
+
+# Server'ın aynası olan TR satırları: iOS tek başına değiştiremez (contentpacks_server_tr_ayna ·
+# sefer_icerik Y3 bayt bayt ister). Server TR "yuva" olunca iner; o gün istisna bayatlar (I1 🔴).
+ISTISNA_SLOT: list[tuple[str, str, str, str]] = [
+    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.slot.1.name", "BİRİNCİ SLOT", "Server sefer aynası"),
+    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.slot.2.name", "İKİNCİ SLOT", "Server sefer aynası"),
+    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.slot.3.name", "ÜÇÜNCÜ SLOT", "Server sefer aynası"),
+    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.slot.1.name", "BİRİNCİ SLOT", "Server sefer aynası"),
+    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.slot.2.name", "İKİNCİ SLOT", "Server sefer aynası"),
+    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.slot.3.name", "ÜÇÜNCÜ SLOT", "Server sefer aynası"),
+    ("CryptoHighway/Localization/tr.lproj/BareChain.strings", "barechain.note.verify",
+     "Sunucu zaten gördüğünden okur: üç slot ve rozet pasifi. Beyan edecek bir şey yok.", "Server içerik paketi aynası"),
+    ("ContentPacks/ciplak-zincir/BareChain.tr.strings.pending", "barechain.note.verify",
+     "Sunucu zaten gördüğünden okur: üç slot ve rozet pasifi. Beyan edecek bir şey yok.", "Server içerik paketi aynası"),
 ]
 
 L = "Localizable.strings"
@@ -154,7 +172,7 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     (L, "fight.dojo.slotRule"): "1-3. yuvalar tam öder, 4-6 yarım, sonrası saf antrenman. Yenilgi asla yuva yakmaz.",
     (L, "fight.bout.slotYield"): "YUVA %d · %%%d VERİM",
     (L, "fight.bout.answered"): "%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiçbir yuva yanmadı.",
-    (L, "equip.toSlot"): "%d. Yuvaya Kuşan",
+    (L, "equip.toSlot"): "Yuva %d'e Kuşan",
     (L, "showcase.nSlot"): "%d Yuvalı Vitrin",
     (L, "showcase.slot.buy.title"): "BİR YUVA EKLE",
     (L, "equip.slotSwap.title"): "Tüm yuvalar kuşanılı — değiştirilecek birini seç",
@@ -165,16 +183,8 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     (L, "item.band.equippedMarket"): "KUŞANILI · MARKET YUVASI %d",
     ("Hunt.strings", "hunt.a11y.unmark"): "Hedefi bırak. Yuvayı boşaltır; yeni hedef günün ilk zincirini ister.",
     ("Hunt.strings", "hunt.rule.noSale"): "Burada satılık bir şey yok — ne hedef, ne yuva, ne eğim.",
-    ("BareChain.strings", "barechain.note.verify"): "Sunucu zaten gördüğünden okur: üç yuva ve rozet pasifi. Beyan edecek bir şey yok.",
-    ("Sefer.strings", "sefer.slot.1.name"): "BİRİNCİ YUVA",
-    ("Sefer.strings", "sefer.slot.2.name"): "İKİNCİ YUVA",
-    ("Sefer.strings", "sefer.slot.3.name"): "ÜÇÜNCÜ YUVA",
     ("TheHunt.tr.strings.pending", "hunt.a11y.unmark"): "Hedefi bırak. Yuvayı boşaltır; yeni hedef günün ilk zincirini ister.",
     ("TheHunt.tr.strings.pending", "hunt.rule.noSale"): "Burada satılık bir şey yok — ne hedef, ne yuva, ne eğim.",
-    ("BareChain.tr.strings.pending", "barechain.note.verify"): "Sunucu zaten gördüğünden okur: üç yuva ve rozet pasifi. Beyan edecek bir şey yok.",
-    ("Sefer.tr.strings.pending", "sefer.slot.1.name"): "BİRİNCİ YUVA",
-    ("Sefer.tr.strings.pending", "sefer.slot.2.name"): "İKİNCİ YUVA",
-    ("Sefer.tr.strings.pending", "sefer.slot.3.name"): "ÜÇÜNCÜ YUVA",
     ("Anteroom.tr.strings.pending", "anteroom.op.line.TIMED_FRENZY"): "Doksan zincir, en zengin kese. Burada yarım bıraktığın bir yuva affedilmez.",
     ("Anteroom.tr.strings.pending", "anteroom.cut.oneSlot.title"): "BİR YUVA BOŞ",
     ("Anteroom.tr.strings.pending", "anteroom.cut.oneSlot.body"): "Üç yuvadan biri boşken gir.",
@@ -190,7 +200,6 @@ DEGISEN_EN: dict[tuple[str, str], str] = {
     (L, "market.close.all"): "Close\\nAll",
     (L, "menu.row.quantumReforge"): "Quantum Reforge",
     (L, "item.unforged"): "NOT REFORGED",
-    (L, "No refinable items yet"): "No reforgeable items yet",
     (L, "forge.empty.items.title"): "No reforgeable items yet",
     (L, "guide.gold.i2"): "Used for reforge cost + player marketplace currency",
     ("Kanit.strings", "kanit.shelf.forge"): "REFORGE MARK",
@@ -273,7 +282,7 @@ def main() -> int:
                 bulgu.append(f"R1 {yer} → «{m.group(0)}» «{v[:80]}» (KARAR 57 f: reforge)")
             if (a.startswith("forge.") or a == "No refinable items yet") and ISLE.search(v):
                 bulgu.append(f"R2 {yer} → «{v[:80]}» (forge rolünde 'işle-'; KARAR 57 f: reforge)")
-            if SLOT.search(v):
+            if SLOT.search(v) and not istisna_mi(ISTISNA_SLOT, t, a, v):
                 bulgu.append(f"S1 {yer} → «{v[:80]}» (slot → yuva; SOZLUK + KARAR 57 K1)")
 
     swiftler = sorted(UYG.rglob("*.swift"))
@@ -342,7 +351,7 @@ def main() -> int:
             bulgu.append(f"D1 EN {dosya} {a} «{gercek}» ≠ «{beklenen}»")
 
     # I1 istisna canlı
-    for d, a, v, gerekce in ISTISNA_TR + ISTISNA_EN:
+    for d, a, v, gerekce in ISTISNA_TR + ISTISNA_EN + ISTISNA_SLOT:
         yol = KOK / d
         satirlar = strings_tablosu(yol) if yol.exists() else []
         if not any(k == a and x == v for _, k, x in satirlar):
@@ -366,7 +375,7 @@ def main() -> int:
             print("   " + b)
         return 1
     print(f"✅ tr_sozluk_155_guard: reforge tek söz · yuva · kapat TR; TR {len(DEGISEN_TR)} + EN {len(DEGISEN_EN)} satır, "
-          f"istisna {len(ISTISNA_TR) + len(ISTISNA_EN)} canlı [{ozet}]")
+          f"istisna {len(ISTISNA_TR) + len(ISTISNA_EN) + len(ISTISNA_SLOT)} canlı [{ozet}]")
     return 0
 
 

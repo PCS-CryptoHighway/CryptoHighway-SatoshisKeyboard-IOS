@@ -7,7 +7,7 @@
 "kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
 "kanit.shelf.gilt" = "YALDIZ ZEMİNİ";
 "kanit.shelf.seal" = "DÖNEM MÜHRÜ";
-"kanit.shelf.forge" = "DÖVME İZİ";
+"kanit.shelf.forge" = "REFORGE İZİ";
 "kanit.rule.gilt" = "Yirmi beş zincir, hat kuşanılıyken. Zemin hattın altında açılır ve bir daha kapanmaz.";
 "kanit.rule.seal" = "Dönem kapanırken tabloda ol. Mührün tarihini sunucu basar; başka hiçbir şey basamaz.";
 "kanit.rule.forge" = "Bir parçayı basamağa taşı. Çerçeve parçanın durduğu yeri izler; kanıt geldiği yeri.";
@@ -25,7 +25,7 @@
 "kanit.seal.best" = "EN İYİ #%d";
 "kanit.gate.lfa" = "LASER FOCUS AGAIN'İ AÇ";
 "kanit.gate.board" = "TABLOYA BAK";
-"kanit.gate.forge" = "OCAĞI AÇ";
+"kanit.gate.forge" = "QUANTUM REFORGE'U AÇ";
 "kanit.record.reading" = "SİCİL OKUNUYOR";
 "kanit.record.silent" = "SİCİL CEVAP VERMEDİ";
 "kanit.a11y.earned" = "%@, kazanıldı";
@@ -33,7 +33,7 @@
 "kanit.a11y.locked" = "%@, kilitli, %@";
 "kanit.a11y.gate.lfa" = "Laser Focus Again'i açar";
 "kanit.a11y.gate.board" = "Liderlik tablosunu açar";
-"kanit.a11y.gate.forge" = "Ocağı açar";
+"kanit.a11y.gate.forge" = "Quantum Reforge'u açar";
 "kanit.held.count" = "%d elinde";
 "kanit.held.rule" = "Elinde var; kazanılmadı.";
 "kanit.gilt.chains" = "%d zincir";

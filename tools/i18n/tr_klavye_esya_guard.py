@@ -101,7 +101,7 @@ DEGISEN: dict[str, tuple[str, str]] = {
     "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.":
         ("Localizable.strings", "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye."),
     "forge.empty.items.reason":
-        ("Localizable.strings", "Yalnız Master eşyalar işlenir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye."),
+        ("Localizable.strings", "Yalnız Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye."),  # Blok 155: işle- → reforge (KARAR 57 f)
     "tier.tut.standard.example": ("Localizable.strings", "Klavye +0 → Klavye +9"),
     "trade.keyboard.roadTitle": ("Localizable.strings", "KLAVYENİN YOLU"),
     "trade.keyboard.equip": ("Localizable.strings", "Klavyeyi Kuşan"),
@@ -110,7 +110,7 @@ DEGISEN: dict[str, tuple[str, str]] = {
     "trade.leverage.contract.alert": ("Localizable.strings",
         "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıracın, klavyenin seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para."),
     "trade.leverage.equipToOpen": ("Localizable.strings", "Pozisyon açmak için Crypto yuvasına bir klavye kuşan."),
-    "market.err.keyboardBody": ("Localizable.strings", "İşlem açmak için Crypto slotuna bir klavye kuşanmalısın."),
+    "market.err.keyboardBody": ("Localizable.strings", "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın."),  # Blok 155: slot → yuva
     "founder.hero.subtitle": ("Localizable.strings", "3.000 GOLD · KLAVYE · İKİ MASTER"),
     "trial.complete.forgePath": ("Localizable.strings", "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KLAVYE"),
     "trial.feel.body.genel": ("Localizable.strings",

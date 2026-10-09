@@ -500,7 +500,7 @@ final class RefinementViewModel: ObservableObject {
                         name: .showInAppToast,
                         object: nil,
                         userInfo: [
-                            "title": "Forge Unavailable",
+                            "title": "Quantum Reforge Unavailable",
                             "message": mapped,
                             "icon": "exclamationmark.triangle.fill",
                             "color": RenkHex.hataMercan,

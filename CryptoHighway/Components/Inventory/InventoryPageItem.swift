@@ -151,8 +151,8 @@ struct InventoryPageItem: View {
                     // kırıyordu; ZeroLaw glif sınıfı → verbatim EN.
                     RDLCarpanliMetin(
                         (info.displayLevel ?? 0) > 0
-                            ? String(format: "REFINED %dx IN THE FORGE", info.displayLevel ?? 0)   // KARAR 62 c
-                            : "UNFORGED · BASE"
+                            ? String(format: "REFORGED %dx", info.displayLevel ?? 0)   // KARAR 62 c
+                            : "NOT REFORGED · BASE"
                     )
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlSolukIkincil)

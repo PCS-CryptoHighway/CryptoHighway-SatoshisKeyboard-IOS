@@ -24,7 +24,7 @@
 "anteroom.op.line.NO_DASH" = "Altmış zincir, ölçülü bir kese. Denemediğin bir kurulumu açığa çıkaracak kadar uzun.";
 "anteroom.op.line.BOSS_RUSH" = "Seksen zincir, düz ödeme. İki yana da avantaj yok. Ne taşıyorsan onu alırsın.";
 "anteroom.op.line.DOUBLE_SPEED" = "Yetmiş zincir ve üstünde ödüyor. Daha iyi keseli orta hedef — gerçekten sahip olduğunu getir.";
-"anteroom.op.line.TIMED_FRENZY" = "Doksan zincir, en zengin kese. Burada yarım bıraktığın bir slot affedilmez.";
+"anteroom.op.line.TIMED_FRENZY" = "Doksan zincir, en zengin kese. Burada yarım bıraktığın bir yuva affedilmez.";
 "anteroom.op.line.PRECISION" = "Yüz zincir, düz ödeme. Panodaki en uzun hedef ve fazlası ödenmiyor. Dayanıklılık, teçhizat değil.";
 "anteroom.op.line.STREAK_DAY" = "Elli zincir. Mesele kese değil, gün. Neyin tutuyorsa onunla gir.";
 
@@ -45,9 +45,9 @@
 "anteroom.cut.none.body" = "Sahip olduğun her şeyle gir. Dürüst varsayılan budur.";
 "anteroom.cut.entering" = "ŞUNUNLA GİRİYORSUN · %@";
 
-"anteroom.cut.oneSlot.title" = "BİR SLOT BOŞ";
-"anteroom.cut.oneSlot.body" = "Üç slottan biri boşken gir.";
-"anteroom.cut.allSlots.title" = "TÜM SLOTLAR BOŞ";
+"anteroom.cut.oneSlot.title" = "BİR YUVA BOŞ";
+"anteroom.cut.oneSlot.body" = "Üç yuvadan biri boşken gir.";
+"anteroom.cut.allSlots.title" = "TÜM YUVALAR BOŞ";
 "anteroom.cut.allSlots.body" = "Hiçbir şey taşımadan gir. Zincirin uzunluğu iki hâlde de aynı.";
 "anteroom.cut.noPassive.title" = "PASİF YOK";
 "anteroom.cut.noPassive.body" = "Rozet pasifi seçili değilken gir. Rozet sende kalır, yardımından vazgeçersin.";

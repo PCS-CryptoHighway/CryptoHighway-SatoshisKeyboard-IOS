@@ -1,0 +1,59 @@
+# ONAYSIZ TR — Blok 155 sözlük (KARAR 81'in iOS-yerli aynası; nöbet tr_sozluk_155_guard D1)
+# Bu satırların evi iOS'tur (Server i18n'de yok). TR satırı tabloya yazılır ve oyuncu
+# TR'yi görür; onay durumu burada durur. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c):
+# onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup satırı silmesi,
+# DURUM'da kanıtıyla. (market.err.keyboardBody Blok 150, item.band.forged/consumed/equipped* Blok 139
+# defterinde zaten onaysız; satır yinelenmez.)
+forge.hero.title                     # Blok 155 · reforge tek söz (KARAR 57 f) · «Eşya Reforge»
+forge.hero.desc                      # Blok 155 · reforge tek söz (KARAR 57 f) · «Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğ»
+Item upgrade & reforge               # Blok 155 · reforge tek söz (KARAR 57 f) · «Eşya yükseltme ve reforge»
+lfa.tut.nav.forge.sub                # Blok 155 · reforge tek söz (KARAR 57 f) · «Eşya yükseltme ve reforge»
+currency.gold.desc                   # Blok 155 · reforge tek söz (KARAR 57 f) · «Satın alınır ya da kazanılır. Reforge'da, paketlerde ve paza»
+item.unforged                        # Blok 155 · reforge tek söz (KARAR 57 f) · «REFORGE EDİLMEMİŞ»
+forge.fullPath.primalLaw             # Blok 155 · reforge tek söz (KARAR 57 f) · «PRIMAL SATIN ALINAMAZ. YALNIZCA REFORGE EDİLİR.»
+guide.gold.i2                        # Blok 155 · reforge tek söz (KARAR 57 f) · «Reforge maliyeti + oyuncu pazarının para birimi»
+subs.premium.desc                    # Blok 155 · reforge tek söz (KARAR 57 f) · «Tam taban set, reforge edilmiş ve teslim. Teslim etmediği şe»
+ach.forge_first.desc                 # Blok 155 · reforge tek söz (KARAR 57 f) · «Herhangi bir eşyayı ilk kez reforge et.»
+forge.err.sacSameStack               # Blok 155 · reforge tek söz (KARAR 57 f) · «Reforge ettiğin yığının kendisini feda edemezsin.»
+forge.err.copyScope                  # Blok 155 · reforge tek söz (KARAR 57 f) · «Copy Scroll yalnızca Standard reforge'da çalışır (+0 ile +9 »
+forge.err.quantity                   # Blok 155 · reforge tek söz (KARAR 57 f) · «Reforge için eşya adedi yetersiz.»
+forge.err.notRefinable               # Blok 155 · reforge tek söz (KARAR 57 f) · «Bu eşya reforge edilemez.»
+menu.row.quantumReforge              # Blok 155 · reforge tek söz (KARAR 57 f) · «Quantum Reforge»
+forge.primal.max.body                # Blok 155 · reforge tek söz (KARAR 57 f) · «Merdiven burada bitiyor. Bu eşya daha fazla reforge edilemez»
+forge.empty.title                    # Blok 155 · reforge tek söz (KARAR 57 f) · «Reforge Edilecek Bir Eşya Seç»
+forge.empty.body                     # Blok 155 · reforge tek söz (KARAR 57 f) · «Eşyalarını reforge ederek üst kademeleri aç»
+forge.empty.items.title              # Blok 155 · reforge tek söz (KARAR 57 f) · «Henüz reforge edilebilir eşyan yok»
+forge.empty.items.reason             # Blok 155 · reforge tek söz (KARAR 57 f) · «Yalnız Master eşyalar reforge edilir: APS, Omegatsu, Fire, A»
+forge.sheet.selectItem               # Blok 155 · reforge tek söz (KARAR 57 f) · «Reforge Edilecek Eşyayı Seç»
+kanit.shelf.forge                    # Blok 155 · reforge tek söz (KARAR 57 f) · «REFORGE İZİ»
+kanit.gate.forge                     # Blok 155 · reforge tek söz (KARAR 57 f) · «QUANTUM REFORGE'U AÇ»
+kanit.a11y.gate.forge                # Blok 155 · reforge tek söz (KARAR 57 f) · «Quantum Reforge'u açar»
+lfk.forge.closed                     # Blok 155 · reforge tek söz (KARAR 57 f) · «+ ve reforge, Quantum Reforge'un doğrulanabilir zarıyla açıl»
+uyanis.kimlik.ai                     # Blok 155 · reforge tek söz (KARAR 57 f) · «Paragon strike için ödünçtü. Kalıcı olsun istiyorsan kendini»
+fight.bout.trainingYield             # Blok 155 · slot → yuva · «ANTRENMAN VERİMİ — YUVALAR KAPANDI, İLERLEME İŞLENDİ»
+fight.gate.rewardSlots               # Blok 155 · slot → yuva · «BUGÜNÜN ÖDÜL YUVALARI»
+equip.slots.title                    # Blok 155 · slot → yuva · «TEÇHİZAT YUVALARI»
+showcase.threeSlot                   # Blok 155 · slot → yuva · «3 Yuvalı Vitrin»
+lfa.tut.nav.equip.sub                # Blok 155 · slot → yuva · «Rozet yuvaları ve kuşam»
+identity.loadout.footer.unsworn      # Blok 155 · slot → yuva · «BEŞ YUVA · HİÇBİRİ ALINMADI»
+purchase.grant.fillsOne              # Blok 155 · slot → yuva · «KOLEKSİYONUNDA 1 YENİ YUVA DOLDURUR»
+purchase.grant.fillsMany             # Blok 155 · slot → yuva · «KOLEKSİYONUNDA %d YENİ YUVA DOLDURUR»
+fight.dojo.slotsSettled              # Blok 155 · slot → yuva · «Bugünün yuvaları kapandı. Antrenman sürer — ilerleme ve reko»
+fight.dojo.slotRule                  # Blok 155 · slot → yuva · «1-3. yuvalar tam öder, 4-6 yarım, sonrası saf antrenman. Yen»
+fight.bout.slotYield                 # Blok 155 · slot → yuva · «YUVA %d · %%%d VERİM»
+fight.bout.answered                  # Blok 155 · slot → yuva · «%2$d vuruşun %1$d'ine karşılık verdin. Kapı açık kalır — hiç»
+equip.toSlot                         # Blok 155 · slot → yuva · «Yuva %d'e Kuşan»
+showcase.nSlot                       # Blok 155 · slot → yuva · «%d Yuvalı Vitrin»
+showcase.slot.buy.title              # Blok 155 · slot → yuva · «BİR YUVA EKLE»
+equip.slotSwap.title                 # Blok 155 · slot → yuva · «Tüm yuvalar kuşanılı — değiştirilecek birini seç»
+equip.slotSwap.row                   # Blok 155 · slot → yuva · «Yuva %1$@ — %2$@»
+equip.current.label                  # Blok 155 · slot → yuva · «YUVADA»
+hunt.a11y.unmark                     # Blok 155 · slot → yuva · «Hedefi bırak. Yuvayı boşaltır; yeni hedef günün ilk zincirin»
+hunt.rule.noSale                     # Blok 155 · slot → yuva · «Burada satılık bir şey yok — ne hedef, ne yuva, ne eğim.»
+anteroom.op.line.TIMED_FRENZY        # Blok 155 · slot → yuva · «Doksan zincir, en zengin kese. Burada yarım bıraktığın bir y»
+anteroom.cut.oneSlot.title           # Blok 155 · slot → yuva · «BİR YUVA BOŞ»
+anteroom.cut.oneSlot.body            # Blok 155 · slot → yuva · «Üç yuvadan biri boşken gir.»
+anteroom.cut.allSlots.title          # Blok 155 · slot → yuva · «TÜM YUVALAR BOŞ»
+market.close.short                   # Blok 155 · kapat düğmesi (Short/Long/Tümünü + Kapat) · «Short\nKapat»
+market.close.long                    # Blok 155 · kapat düğmesi (Short/Long/Tümünü + Kapat) · «Long\nKapat»
+market.close.all                     # Blok 155 · kapat düğmesi (Short/Long/Tümünü + Kapat) · «Tümünü\nKapat»

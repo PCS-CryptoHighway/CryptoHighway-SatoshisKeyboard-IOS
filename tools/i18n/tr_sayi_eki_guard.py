@@ -7,7 +7,7 @@ TR SAYI EKİ NÖBETİ — sayıdan sonraki ek sayının OKUNUŞUNA uyar
 ═══ NEDEN ═════════════════════════════════════════════════════════════════
 TR `daily.claimDay` "GÜN %d'İ AL" eki sabit yazılmıştı: 3 → "GÜN 3'İ AL"
 (doğrusu "3'Ü"), 2 → "2'İ" (doğrusu "2'Yİ"). Aynı rolde 20+ TR şablonu var
-(Tier %d'ye · Slot %d'e · %1$d'DE · %d'den · %d'desin · parçanın %d'i …):
+(Tier %d'ye · Yuva %d'e · %1$d'DE · %d'den · %d'desin · parçanın %d'i …):
 hepsi tek bir sayı için doğru, ötekiler için yanlış. Türkçede ek, sayının
 okunuşunun son sözcüğüne uyar (ünlü uyumu · kaynaştırma y/s · d→t sertleşmesi).
 Kural tek yardımcıda: `CryptoHighway/Utils/TurkceSayiEki.swift`. Şablonlar

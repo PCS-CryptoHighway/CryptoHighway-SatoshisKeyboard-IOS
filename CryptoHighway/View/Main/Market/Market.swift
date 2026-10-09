@@ -311,9 +311,10 @@ struct Market: View {
             // penceresi bu yüzden ham enumla kapatıldı.
             // DÜZELTME: eskiden "Close Short" REINFORCE (= long) kovasını
             // kapatıyordu; artık gerçekten short olan kovayı kapatıyor.
-            closeButton(direction: .short, text: "Close\nShort")
-            closeButton(direction: .long, text: "Close\nLong")
-            closeButton(direction: nil, text: "Close\nAll")
+            // Blok 155: metin tablodan (TR'de "Close Short" basılıyordu).
+            closeButton(direction: .short, text: AppLocale.t("market.close.short"))
+            closeButton(direction: .long, text: AppLocale.t("market.close.long"))
+            closeButton(direction: nil, text: AppLocale.t("market.close.all"))
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))

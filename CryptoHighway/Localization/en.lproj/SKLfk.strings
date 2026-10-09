@@ -95,7 +95,7 @@
 "laser.error.missing" = "The server has no record of this run";
 "lfk.error.item" = "This item is no longer in your inventory";
 "lfk.error.full" = "All three slots are taken · unequip one first";
-"lfk.forge.closed" = "+ and reforge open with the forge's verifiable dice";
+"lfk.forge.closed" = "+ and reforge open with Quantum Reforge's verifiable dice";
 "laser.a11y.keyboard" = "Laser keyboard · tap the lit key";
 "laser.again" = "RUN AGAIN";
 "laser.banner.broken" = "COMBO %d BROKEN";

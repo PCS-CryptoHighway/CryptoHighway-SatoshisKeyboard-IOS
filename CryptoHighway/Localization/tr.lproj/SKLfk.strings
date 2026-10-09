@@ -95,7 +95,7 @@
 "laser.error.missing" = "Sunucuda bu koşunun kaydı yok";
 "lfk.error.item" = "Bu eşya artık envanterinde değil";
 "lfk.error.full" = "Üç yuva da dolu · önce birini çıkar";
-"lfk.forge.closed" = "+ ve reforge, forge'un doğrulanabilir zarıyla açılır";
+"lfk.forge.closed" = "+ ve reforge, Quantum Reforge'un doğrulanabilir zarıyla açılır";
 "laser.a11y.keyboard" = "Lazer klavye · yanan tuşa dokun";
 "laser.again" = "YENİDEN KOŞ";
 "laser.banner.broken" = "KOMBO %d KIRILDI";

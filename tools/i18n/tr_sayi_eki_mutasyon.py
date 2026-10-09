@@ -65,7 +65,7 @@ MUTASYONLAR = [
     ("M18 Blok 117 iddiaları sessizce silinir (166 → 144 < 160)", "S1", PROBE, "BLOK117", ""),
     # Blok 122 — canlı şablon birebir (S6) + çağrı kapıda (S7)
     ("M19 canlı TR şablonu değişir, probe eskisini sınar", "S6", TR,
-     '"equip.toSlot" = "Slot %d\'e Kuşan";', '"equip.toSlot" = "Slot %d\'e kuşan";'),
+     '"equip.toSlot" = "Yuva %d\'e Kuşan";', '"equip.toSlot" = "Yuva %d\'e kuşan";'),
     ("M20 claimDay döngüsünün 28. günü probe'dan düşer", "S6", PROBE,
      '        bak("GÜN %d\'İ AL", [28], "GÜN 28\'İ AL")\n', ""),
     ("M21 çağrı argümansız (ek sabit kalır)", "S7", RIFT,

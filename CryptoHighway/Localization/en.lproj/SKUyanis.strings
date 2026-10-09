@@ -96,7 +96,7 @@
 "uyanis.kimlik.misafir" = "GUEST · NOT LINKED";
 "uyanis.kimlik.adsiz" = "no handle yet";
 "uyanis.kimlik.gold" = "%@ gold on this account";
-"uyanis.kimlik.ai" = "The Paragon was on loan for the strike. Forge your own to keep it.";
+"uyanis.kimlik.ai" = "The Paragon was on loan for the strike. Reforge your own to keep it.";
 "uyanis.kimlik.klavye" = "Satoshi's Keyboard Standard +0";
 "uyanis.kimlik.klavye.alt" = "1.0x · 10 levels + transform";
 "uyanis.arcade.baslik" = "Arcade · BTC 1-min round";
