@@ -33,7 +33,9 @@ VoiceOver da aynı İngilizce sözü okuyordu (`ORIGIN, LFA DROP`).
   B6 TARİH DAMGASI — `RelicTime.stampLabel` uygulama dilinde basar: biçimci
      yereli `en_US_POSIX` değildir, büyük harf `.dil` kipindedir (TR'de ay
      adı Türkçe: "12 EYL 2026").
-  B7 VAKUM — her gövde bulundu, ≥ 6 `statCell(` çağrısı, ≥ 11 anahtar.
+  B7 VAKUM — her gövde bulundu, ≥ 6 `statCell(` + ≥ 3 `bandStatus(` çağrısı
+     (eylem bandının durum satırları: CONSUMED · EQUIPPED DOJO/MARKET SLOT),
+     ≥ 14 anahtar.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: kök, gövde ya da tablo okunamazsa 2 döner.
 """
@@ -72,6 +74,7 @@ ANAHTAR_GOVDELER = [
 # Çok kez geçen çağrılar: her biri ayrı gövde.
 COKLU = [
     (SAHNE, "statCell", re.compile(r"\bstatCell\s*\(\s*(?=[\"A-Za-z])")),
+    (SAHNE, "bandStatus", re.compile(r"\bbandStatus\s*\(\s*(?=[\"A-Za-z])")),
     (KOKEN, "a11y", re.compile(r"\.accessibilityLabel\s*\(")),
 ]
 
@@ -87,6 +90,10 @@ KANON = {
     "item.band.mastery": "MASTERY",
     "item.band.forged": "REFORGED",  # T18: mekanik adı Quantum Reforge (ürün EN'i "reforged")
     "item.band.gilded": "GILDED",
+    # eylem bandı durum satırları (aynı kart, aynı mono rol)
+    "item.band.consumed": "CONSUMED IN THE REFORGE — CARRIES NO SLOT",  # T18 (künye: "SPENT IN THE REFORGE")
+    "item.band.equippedDojo": "EQUIPPED · DOJO SLOT %d",
+    "item.band.equippedMarket": "EQUIPPED · MARKET SLOT %d",
 }
 KANONIK_AD = ("LFA",)  # KARAR 57/58 — TR'de çevrilmez
 YENI_ONEK = ("koken.band.", "item.band.")
@@ -161,7 +168,7 @@ def denetle(kok: Path = KOK) -> tuple[list[str], dict]:
     global LOC
     LOC = uyg / "Localization"
     ihlal: list[str] = []
-    olcu = {"govde": 0, "statCell": 0, "a11y": 0, "anahtar": 0, "literal": 0}
+    olcu = {"govde": 0, "statCell": 0, "bandStatus": 0, "a11y": 0, "anahtar": 0, "literal": 0}
 
     kaynak: dict[str, str] = {}
     for f in (KOKEN, MUHUR, SAHNE, ZAMAN):
@@ -288,9 +295,9 @@ def denetle(kok: Path = KOK) -> tuple[list[str], dict]:
         if ".buyukHarf(.dil)" not in dengeli(rt, rt.index("{", sl.end())):
             ihlal.append("B6 TARİH DAMGASI: `stampLabel` büyük harfi `.dil` kipinde değil (TR'de i → İ).")
 
-    if olcu["statCell"] < 6 or olcu["anahtar"] < 11 or olcu["a11y"] < 2:
-        ihlal.append(f"B7 VAKUM: statCell {olcu['statCell']} (≥ 6) · anahtar {olcu['anahtar']} (≥ 11) "
-                     f"· a11y {olcu['a11y']} (≥ 2).")
+    if olcu["statCell"] < 6 or olcu["bandStatus"] < 3 or olcu["anahtar"] < 14 or olcu["a11y"] < 2:
+        ihlal.append(f"B7 VAKUM: statCell {olcu['statCell']} (≥ 6) · bandStatus {olcu['bandStatus']} (≥ 3) "
+                     f"· anahtar {olcu['anahtar']} (≥ 14) · a11y {olcu['a11y']} (≥ 2).")
     return ihlal, olcu
 
 
