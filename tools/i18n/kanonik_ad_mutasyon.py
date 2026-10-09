@@ -25,14 +25,20 @@ MUTASYONLAR = [
     # dalga-10a: Server düzeltti, istisna silindi → eski çeviri geri gelirse artık örtülmez
     ("M2 kapanan istisnanın değeri geri gelir (Günlük Seri)", "ihlal > taban", TR,
      '"sk.train.etiket.seri" = "Daily Streak";', '"sk.train.etiket.seri" = "Günlük Seri";'),
+    # iOS Blok 137: küme 10-08'den beri dolu (set merdiveni) → çapa `{}` kayboldu ve M3
+    # sessizce "sınav bayat" oldu; çapa kümenin açılışına taşındı.
     ("M3 tutmayan istisna eklenir → bayat", "AYNA İSTİSNASI BAYAT", NOBET,
-     "AYNA_ISTISNASI = {}\n",
-     "AYNA_ISTISNASI = {(\"sk.train.etiket.seri\", \"Günlük Seri\"): \"mutasyon\"}\n"),
+     "AYNA_ISTISNASI = {\n",
+     "AYNA_ISTISNASI = {\n    (\"sk.train.etiket.seri\", \"Günlük Seri\"),\n"),
     ("M4 aynı değer başka anahtarda istisnadan yararlanamaz", "ihlal > taban", TR,
      '"Trade" = "Trade";', '"Trade" = "Günlük Seri";'),
     # KARAR 60 (d) · dil-rol: kapsam SKUyanis.strings'e genişledi
     ("M5 uyanış Daily Streak yine Günlük Seri", "ihlal > taban", TR_UY,
      '"uyanis.arcade.seri" = "Gün %@ · Daily Streak başladı";', '"uyanis.arcade.seri" = "Gün %@ · Günlük Seri başladı";'),
+    # KARAR 57 (d) · iOS Blok 137: Keyboard listeden çıktı, mandal 6. Geri konursa eşya
+    # rolündeki doğru "klavye"ler yeniden ihlal sayılır → mandal tutar (kırmızı).
+    ("M6 Keyboard yeniden kanonik", "ihlal > taban", NOBET,
+     "    'Forge', 'CODEX',\n", "    'Keyboard', 'Forge', 'CODEX',\n"),
 ]
 
 

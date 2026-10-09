@@ -1,4 +1,4 @@
-10
+6
 # F3.1 [K] YASASI — kanonik ad ihlali TABANI (cırcır, tek yönlü).
 #
 # 16 = 2026-08-23'te ölçülen mevcut ihlal sayısı. Yasa yazılıydı ama
@@ -22,3 +22,7 @@
 #   ("Gold here" = kanıt rozetinin RENGİ, para birimi değil) yazılı ayna istisnasına
 #   geçti (Server set-merdiveni METINLER); kalan 10 = Orders · Keyboard · Store · sk.ajan.
 #   Kazanç aynı commit'te kilitlendi.
+# 2026-10-09 · MANDAL: 10 → 6 (iOS Blok 137, ayna ← Server 136). KARAR 57 (d): 'Keyboard'
+#   kanonik listeden çıktı (eşya TR'de klavye; Server Blok 128). Sayılan Keyboard→Klavye
+#   satırları (4 CH + aynanın getirdiği sk.ors.defter.klavye · sk.ors.durum.kapali) artık
+#   ihlal değil, kural; kalan 6 = Orders ×5 · Store. Kazanç aynı commit'te kilitlendi.

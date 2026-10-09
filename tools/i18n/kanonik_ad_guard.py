@@ -65,10 +65,15 @@ EK_TABLOLAR = [
 # 'Leaderboard' bu listeden çıktı — artık ihlal değil KURAL; tersini
 # `tr_tablo_adi_guard.py` denetler. 08-23'ün "Leaderboard→Sıralama ✗" hükmü
 # kısmen yaşar: leaderboard "sıralama" da DEĞİLDİR (59 n, T2).
+# KARAR 57 (d) (DERSLER, 2026-10-03; Server uygulaması Blok 128, iOS aynası Blok 137
+# 2026-10-09): eşya TR'de **klavye** (KLAVYELER · SENİN KLAVYEN · Deneme klavyeleri);
+# "Keyboard" yalnız dünya/çip/çekmece/sekme adında, "Satoshi's Keyboard"da ve nadirlik
+# sözlü özel eşya adında kalır. 'Keyboard' bu listeden çıktı — eşya rolünde "Klavye"
+# artık ihlal değil KURAL (59 n emsali). Kalan istisnaların EN = TR'si ayrı denetimdir.
 KANONIK = [
     'Streak', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',
     'Orders', 'Omegatsu', 'Onegetsu', 'MUGETSU', 'Master', 'P1X', 'Gold',
-    'Keyboard', 'Forge', 'CODEX',
+    'Forge', 'CODEX',
     # Doktrin karakterleri — karar [66], 2026-08-23
     'KEEPER', 'RUSHER', 'BREAKER',
 ]
