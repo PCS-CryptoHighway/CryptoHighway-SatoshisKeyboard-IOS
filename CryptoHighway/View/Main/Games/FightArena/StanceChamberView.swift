@@ -84,7 +84,7 @@ struct StanceChamberView: View {
                 .padding(.bottom, normalizeHeight(32))
             }
         }
-        .navigationTitle("Stance Chamber")
+        .navigationTitle(AppLocale.t("page.stanceChamber"))
         .navigationBarTitleDisplayMode(.inline)
         .pageTitle(AppLocale.t("page.stanceChamber"))
         .onAppear {
@@ -100,7 +100,7 @@ struct StanceChamberView: View {
         let equipped = stanceRaw == focused.rawValue
 
         if equipped {
-            BrandChip("EQUIPPED", accent: focused.accent, size: .regular)
+            BrandChip(AppLocale.t("fight.stance.equipped"), accent: focused.accent, size: .regular)
                 .padding(.top, normalizeHeight(6))
         } else if unlocked {
             Button {

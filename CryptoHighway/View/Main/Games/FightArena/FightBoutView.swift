@@ -324,6 +324,7 @@ struct FightBoutView: View {
 
     private var pads: some View {
         HStack(spacing: normalizeWidth(8)) {
+            // i18n:[K] — PARRY · ART · STRIKE hamle adı, çevrilmez (TR clash.card.parry/strike EN ile aynı; iOS Blok 171)
             FightPad(label: "PARRY", accent: verbColor(.parry)) {
                 registerInput(.parry)
             }
@@ -478,18 +479,18 @@ struct FightBoutView: View {
 
             HStack(spacing: normalizeWidth(8)) {
                 if result.firstClear {
-                    BrandChip("FIRST CLEAR", accent: Color.brandGold)
+                    BrandChip(AppLocale.t("fight.bout.firstClear"), accent: Color.brandGold)
                 }
                 if result.newBest {
-                    BrandChip("NEW BEST", accent: Color.brandCyan)
+                    BrandChip(AppLocale.t("fight.bout.newBest"), accent: Color.brandCyan)
                 }
             }
 
             // Stat üçlüsü
             HStack(spacing: normalizeWidth(16)) {
-                ceremonyStat("PERFECT", "\(result.perfects)", Color.brandGold)
-                ceremonyStat("HIT", "\(result.hits)", Color.brandCyan)
-                ceremonyStat("MISS", "\(result.misses)", Color.celikNotr)
+                ceremonyStat(AppLocale.t("etiket.perfect"), "\(result.perfects)", Color.brandGold)
+                ceremonyStat(AppLocale.t("etiket.hit"), "\(result.hits)", Color.brandCyan)
+                ceremonyStat(AppLocale.t("fight.bout.stat.miss"), "\(result.misses)", Color.celikNotr)
             }
             .padding(.top, normalizeHeight(4))
 

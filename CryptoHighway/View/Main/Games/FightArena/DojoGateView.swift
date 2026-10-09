@@ -59,7 +59,7 @@ struct DojoGateView: View {
                 }
             }
         }
-        .navigationTitle("Dōjō")
+        .navigationTitle(AppLocale.t("page.dojo"))
         .navigationBarTitleDisplayMode(.inline)
         .pageTitle(AppLocale.t("page.dojo"))
         .onAppear {

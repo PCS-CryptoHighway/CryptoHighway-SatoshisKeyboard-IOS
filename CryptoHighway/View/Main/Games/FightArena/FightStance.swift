@@ -52,10 +52,10 @@ enum FightStance: String, CaseIterable, Identifiable {
     /// Dövüş tarzı imzası — vitrin alt satırı (salt anlatı, mekanik değil).
     var styleSignature: String {
         switch self {
-        case .ronin: return "BALANCED FORM"
-        case .bushido: return "PARRY DISCIPLINE"
-        case .tempest: return "STRIKE VELOCITY"
-        case .tetsu: return "ENDURANCE STANCE"
+        case .ronin: return AppLocale.t("fight.stance.style.ronin")
+        case .bushido: return AppLocale.t("fight.stance.style.bushido")
+        case .tempest: return AppLocale.t("fight.stance.style.tempest")
+        case .tetsu: return AppLocale.t("fight.stance.style.tetsu")
         }
     }
 

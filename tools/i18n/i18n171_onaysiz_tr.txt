@@ -1,0 +1,13 @@
+# ONAYSIZ TR — iOS Blok 171 (KARAR 81'in iOS-yerli aynası; nöbet i18n_171_guard D1)
+# Bu satırların evi iOS'tur (Server i18n'de yok). TR satırı tabloya yazılır ve oyuncu
+# TR'yi görür; onay durumu burada durur. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c):
+# onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup satırı silmesi,
+# DURUM'da kanıtıyla. (Satır silinince nöbetin BEKLENEN'i de aynı commit'te güncellenir.)
+fight.stance.equipped                # Blok 171 · Stance Chamber kuşanılı çipi (SOZLUK equipped → KUŞANILI; etiket.worn) · «KUŞANILI»
+fight.stance.style.ronin             # Blok 171 · duruş stil imzası · «DENGELİ FORM»
+fight.stance.style.bushido           # Blok 171 · duruş stil imzası (PARRY özel ad) · «PARRY DİSİPLİNİ»
+fight.stance.style.tempest           # Blok 171 · duruş stil imzası (STRIKE özel ad) · «STRIKE HIZI»
+fight.stance.style.tetsu             # Blok 171 · duruş stil imzası (stance → duruş; fight.stance.take) · «DAYANIKLILIK DURUŞU»
+fight.bout.firstClear                # Blok 171 · bout sonucu çipi (clear → geç; fight.kata.locked) · «İLK GEÇİŞ»
+fight.bout.newBest                   # Blok 171 · bout sonucu çipi (records.header.newRecord) · «YENİ REKOR»
+fight.bout.stat.miss                 # Blok 171 · bout sonucu sayımı (etiket.whiff · forge.fail.title) · «ISKA»

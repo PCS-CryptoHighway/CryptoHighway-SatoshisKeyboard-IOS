@@ -1728,6 +1728,15 @@
 "history.tradeDetail" = "İŞLEM DETAYI";
 "history.marketplace" = "PAZAR GEÇMİŞİ";
 "fight.stance.take" = "BU DURUŞU AL";
+/* iOS Blok 171 — Fight Arena String alan bileşenler (BrandChip · ceremonyStat · styleSignature); PARRY/ART/STRIKE özel ad [K] */
+"fight.stance.equipped" = "KUŞANILI";
+"fight.stance.style.ronin" = "DENGELİ FORM";
+"fight.stance.style.bushido" = "PARRY DİSİPLİNİ";
+"fight.stance.style.tempest" = "STRIKE HIZI";
+"fight.stance.style.tetsu" = "DAYANIKLILIK DURUŞU";
+"fight.bout.firstClear" = "İLK GEÇİŞ";
+"fight.bout.newBest" = "YENİ REKOR";
+"fight.bout.stat.miss" = "ISKA";
 "ads.rail.freeGold" = "ÜCRETSİZ GOLD";
 
 // ── 66-kalem W1 (2026-08-14): E kovası — para/vitrin yüzeyleri ──
