@@ -17,7 +17,8 @@ TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
 EN = UYG / "Localization" / "en.lproj" / "Localizable.strings"
 TR_KANIT = UYG / "Localization" / "tr.lproj" / "Kanit.strings"
 EN_KANIT = UYG / "Localization" / "en.lproj" / "Kanit.strings"
-SEFER_PAKET = KOK / "ContentPacks" / "sefer" / "Sefer.tr.strings.pending"
+ANTEROOM_PAKET = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
+SEFER_TR = UYG / "Localization" / "tr.lproj" / "Sefer.strings"
 KOC = UYG / "Components" / "Tutorial" / "CoachmarkEngine.swift"
 MARKET = UYG / "View" / "Main" / "Market" / "Market.swift"
 KANIT_METIN = UYG / "Components" / "Kanit" / "KanitMetin.swift"
@@ -43,8 +44,8 @@ MUTASYONLAR = [
     ("M8 TR slot geri: Crypto slotuna", "S1", TR,
      '"market.err.keyboardBody" = "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın.";',
      '"market.err.keyboardBody" = "İşlem açmak için Crypto slotuna bir klavye kuşanmalısın.";'),
-    ("M9 paket TR slot geri: BİRİNCİ SLOT", "S1", SEFER_PAKET,
-     '"sefer.slot.1.name" = "BİRİNCİ YUVA";', '"sefer.slot.1.name" = "BİRİNCİ SLOT";'),
+    ("M9 paket TR slot geri: BİR SLOT BOŞ", "S1", ANTEROOM_PAKET,
+     '"anteroom.cut.oneSlot.title" = "BİR YUVA BOŞ";', '"anteroom.cut.oneSlot.title" = "BİR SLOT BOŞ";'),
     ("M10 Swift TR koç dizesi: boş bir slota", "S1", KOC,
      "Boş bir yuvaya dokun", "Boş bir slota dokun"),
     ("M11 Market kapat düğmesi sabit EN'e döner", "K1", MARKET,
@@ -58,6 +59,8 @@ MUTASYONLAR = [
      '"market.close.all" = "Close\\nAll";', '"market.close.all" = "Close All";'),
     ("M15 istisna bayatladı (metafor satırı değişti)", "I1", TR,
      '"games.hub.inForging" = "DÖVÜLÜYOR";', '"games.hub.inForging" = "YAPILIYOR";'),
+    ("M16 Server aynası istisnası bayatlar (Sefer satırı iOS'ta tek başına yuva olur)", "I1", SEFER_TR,
+     '"sefer.slot.1.name" = "BİRİNCİ SLOT";', '"sefer.slot.1.name" = "BİRİNCİ YUVA";'),
     ("C1 KONTROL 'tarafın' rafin sayılmaz", None, TR,
      '"forge.hero.title" = "Eşya Reforge";',
      '"forge.hero.title" = "Eşya Reforge";\n"kontrol.taraf" = "Bu tetik fiyatın yanlış tarafında.";'),
