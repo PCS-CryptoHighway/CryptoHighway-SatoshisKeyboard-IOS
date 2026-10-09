@@ -167,18 +167,22 @@ enum KokenKanali: String, CaseIterable {
         return KokenKanali(rawValue: ham)
     }
 
-    /// Hücrenin GÖVDESİ — EN kanonik, mono band dili (OWNED/LEVEL/FORGED ile
-    /// aynı şerit). TR paritesi: LFA DROP → "LFA DÜŞÜŞÜ" · LEADERBOARD →
-    /// "SIRALAMA" · EVENT → "ETKİNLİK" (band bütünüyle anahtarlandığı gün
-    /// birlikte girer; yarısı anahtarlı yarısı ham bir şerit, karışık dilli
-    /// tek panel üretir).
-    var ad: String {
+    /// Kanal adının tablo anahtarı — kazanım rafının hat adıyla AYNI anahtar
+    /// (`SicilHatti.adKey`): aynı parça rafta ve kartta tek adla gezer.
+    var adKey: String {
         switch self {
-        case .dusus: return "LFA DROP"
-        case .rutbe: return "LEADERBOARD"
-        case .olay:  return "EVENT"
+        case .dusus: return "sicil.line.drop"
+        case .rutbe: return "sicil.line.rank"
+        case .olay:  return "sicil.line.event"
         }
     }
+
+    /// Hücrenin GÖVDESİ — mono band dili (OWNED/LEVEL/FORGED ile aynı şerit),
+    /// UYGULAMA dilinde. EN: LFA DROP · LEADERBOARD · EVENT; TR: LFA DÜŞÜŞÜ ·
+    /// LİDERLİK TABLOSU · ETKİNLİK. Bant 2026-10-09'da (Blok 139) bütünüyle
+    /// anahtarlandı — yarısı anahtarlı yarısı ham bir şerit karışık dilli tek
+    /// panel üretirdi. "LFA" iki dilde aynı (KARAR 57/58 kanonik ad).
+    var ad: String { SicilMetin.t(adKey) }
 
     /// SİCİL SATIRI — kanalın kendi cümlesi. Mekanizmayı söyler, teselli
     /// etmez: zorluk bir bedel değil bir MÜLKİYET KANITIDIR.
@@ -239,11 +243,12 @@ enum KokenKanali: String, CaseIterable {
     }
 
     /// Ön ek TEK BAŞINA geldiğinde eklenecek ayrıntı. Yalnız `.olay`ın var:
-    /// onun cümlesi kuyruksuzdur ve kendisi bir ayrıntıdır.
+    /// onun cümlesi kuyruksuzdur ve kendisi bir ayrıntıdır. EN FIRST 10,000 ·
+    /// TR İLK 10.000 (sunucunun TR ön ekiyle aynı söz).
     var sabitAyrinti: String? {
         switch self {
         case .dusus, .rutbe: return nil
-        case .olay:          return "FIRST 10,000"
+        case .olay:          return AppLocale.t("koken.band.first10k")
         }
     }
 }
@@ -251,12 +256,13 @@ enum KokenKanali: String, CaseIterable {
 // MARK: - Sözlük
 
 enum KokenSozlugu {
-    /// Hücre etiketi — band mono dili.
-    static let HUCRE_ETIKETI = "ORIGIN"
+    /// Hücre etiketi — band mono dili, uygulama dilinde (EN ORIGIN · TR KÖKEN).
+    static var HUCRE_ETIKETI: String { AppLocale.t("koken.band.origin") }
 
     /// Kanalı tanınmayan ama sunucunun KAZANILMIŞ dediği satır. Kanal adı
-    /// uydurulmaz; kafese güvenilir, kapı açılmaz.
-    static let BILINMEYEN_AD = "EARNED"
+    /// uydurulmaz; kafese güvenilir, kapı açılmaz. EN EARNED · TR KAZANILDI
+    /// (`kanit.state.earned` ile aynı söz).
+    static var BILINMEYEN_AD: String { AppLocale.t("koken.band.earned") }
     static let BILINMEYEN_SATIR = "THE RECORD SAYS EARNED. THE ROAD IS NOT NAMED YET."
 
     /// Doktrin damgaları — EN kanonik.
@@ -358,8 +364,8 @@ struct KokenHucresi: View {
     private var hucre: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             HStack(spacing: normalizeWidth(4)) {
-                // i18n:[K] 2026-09-10 — kanonik TEK KELİME etiket ("ORIGIN") — nesir değil, mekaniğin adı.
-                Text(KokenSozlugu.HUCRE_ETIKETI)
+                // Blok 139: etiket ANAHTARDA, çözülmüş gelir (EN ORIGIN · TR KÖKEN) → verbatim.
+                Text(verbatim: KokenSozlugu.HUCRE_ETIKETI)
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     // 🔴 KANIT ALTINDIR. Kazanılmamış hücreler bandın nötr
                     // dilinde (beyaz %40) durur; bu hücre YALNIZ kazanılmış

@@ -23,12 +23,19 @@ enum RelicTime {
         f.formatOptions = [.withInternetDateTime]
         return f
     }()
-    private static let display: DateFormatter = {
+    /// Damga biçimcisi UYGULAMA dilinde (Blok 139): TR kartta ay adı Türkçe
+    /// ("12 EYL 2026"). Dil koduyla önbellekli — satır başına biçimci
+    /// yaratılmaz, dil değişince yeni girdi kurulur, bayat kalmaz.
+    private static var displayOnbellek: (kod: String, f: DateFormatter)?
+    private static var display: DateFormatter {
+        let kod = AppLocale.code
+        if let o = displayOnbellek, o.kod == kod { return o.f }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
+        f.locale = UygulamaDili.yerel
         f.dateFormat = "d MMM yyyy"
+        displayOnbellek = (kod, f)
         return f
-    }()
+    }
 
     static func parse(_ raw: String?) -> Date? {
         guard let raw, !raw.isEmpty else { return nil }
@@ -42,10 +49,10 @@ enum RelicTime {
         return Date().timeIntervalSince(d) < 48 * 3600
     }
 
-    /// ISO → "12 MAY 2026"; parse edilemezse nil (çağıran "—" basar).
+    /// ISO → "12 MAY 2026" (TR "12 EYL 2026"); parse edilemezse nil (çağıran "—" basar).
     static func stampLabel(_ raw: String?) -> String? {
         guard let d = parse(raw) else { return nil }
-        return display.string(from: d).buyukHarf(.kod)
+        return display.string(from: d).buyukHarf(.dil)
     }
 }
 

@@ -329,19 +329,19 @@ struct ItemStageView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 // ZERO LAW (Doktrin 2. Kural) — tükenmiş relic "×0" basmaz.
-                statCell("OWNED", item.quantity > 0 ? "\(item.quantity)x" : ZeroLaw.notYet)
-                statCell("LEVEL", levelLabel)
+                statCell(AppLocale.t("item.band.owned"), item.quantity > 0 ? "\(item.quantity)x" : ZeroLaw.notYet)
+                statCell(AppLocale.t("item.band.level"), levelLabel)
                 if let m = item.masteryCount, m > 0 {
                     // E-12 — merdiven GÖRÜNÜR: eşik sunucu gerçeği
                     // (identity-mastery.service.ts GILD_THRESHOLD = 25).
                     // Gilded sonrası ham sayı kalır — "27/25" gibi taşmış
                     // kesir basmak merdiveni yalanlar; hedef aşılmıştır.
-                    statCell("MASTERY", item.isGilded ? "\(m)" : "\(m)/25")
+                    statCell(AppLocale.t("item.band.mastery"), item.isGilded ? "\(m)" : "\(m)/25")
                 }
             }
             HStack(spacing: normalizeWidth(8)) {
                 // ZERO LAW — tarih çözülemezse "—" yokluk işareti değil, mühür dili.
-                statCell("FORGED", RelicTime.stampLabel(item.createdAt) ?? ZeroLaw.unmarked)
+                statCell(AppLocale.t("item.band.forged"), RelicTime.stampLabel(item.createdAt) ?? ZeroLaw.unmarked)
                 // ══ REJECTED-BY-DESIGN (2026-08-12) — İDDİA ÇÜRÜTÜLDÜ ══════
                 // Plan (§4.14/B5) ve doğrulama ajanı "GILDED prefix denetimi
                 // yok, gerçek prefix olmadan gilded çiziliyor" diyordu.
@@ -357,10 +357,10 @@ struct ItemStageView: View {
                 // üyeliğiyle değil. İki ayrı eksen.
                 if item.isGilded {
                     // Yaldız KAZANILIR (kullanımla) → brandGold kanon dili.
-                    statCell("GILDED ★", RelicTime.stampLabel(item.gildedAt) ?? "EARNED", accent: .brandGold)
+                    statCell(AppLocale.t("item.band.gilded") + " ★", RelicTime.stampLabel(item.gildedAt) ?? AppLocale.t("koken.band.earned"), accent: .brandGold)
                 } else {
                     // Dürüst eksiklik — kazanılmamış yaldız brandGold DEĞİL.
-                    statCell("GILDED", ZeroLaw.notYet + " — " + AppLocale.t("item.gilded.inUse"), accent: Color.white.opacity(0.35))
+                    statCell(AppLocale.t("item.band.gilded"), ZeroLaw.notYet + " — " + AppLocale.t("item.gilded.inUse"), accent: Color.white.opacity(0.35))
                 }
             }
 

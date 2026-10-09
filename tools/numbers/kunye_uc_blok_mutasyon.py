@@ -43,6 +43,7 @@ GORELI = {
     "en": "CryptoHighway/Localization/en.lproj/Kunye.strings",
     "tr": "CryptoHighway/Localization/tr.lproj/Kunye.strings",
     "sicil_tr": "CryptoHighway/Localization/tr.lproj/Sicil.strings",
+    "sicil_en": "CryptoHighway/Localization/en.lproj/Sicil.strings",
     "icerik": "ContentPacks/kunye/kunye-icerik.json",
 }
 SWIFT_PARSE = ("kunye", "metin", "sahne")

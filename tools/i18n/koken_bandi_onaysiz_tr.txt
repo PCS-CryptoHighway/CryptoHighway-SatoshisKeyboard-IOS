@@ -3,3 +3,11 @@
 # tabloya yazılır ve oyuncu TR'yi görür/duyar; onay durumu burada durur. Yazan oturum satırı
 # ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup
 # satırı buradan nöbetin `ONAYLI` sözlüğüne kanıtıyla taşıması.
+item.band.owned       # Blok 139 · ELİNDE
+item.band.level       # Blok 139 · SEVİYE
+item.band.mastery     # Blok 139 · USTALIK
+item.band.forged      # Blok 139 · DÖVÜLDÜ
+item.band.gilded      # Blok 139 · YALDIZLI
+koken.band.origin     # Blok 139 · KÖKEN
+koken.band.earned     # Blok 139 · KAZANILDI
+koken.band.first10k   # Blok 139 · İLK 10.000

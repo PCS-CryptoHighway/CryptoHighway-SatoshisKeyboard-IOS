@@ -5011,6 +5011,18 @@
 "nav.sync.now" = "az önce";
 "nav.sync.ago" = "%@ önce";
 "item.gilded.inUse" = "KULLANIMLA KAZANILIR";
+/* Blok 139 · eşya kartı mono bandı + köken hücresi. TR onaysız (koken_bandi_onaysiz_tr.txt, KARAR 81).
+   Sözler mevcut rollerden: ELİNDE (`sicil.neutral.count`) · SEVİYE (`sk.ors.seviye`) · USTALIK (`a11y.masteryTitle`)
+   · DÖVÜLDÜ (`item.unforged` DÖVÜLMEMİŞ) · YALDIZLI (`sicil.gild.title`) · KAZANILDI (`kanit.state.earned`)
+   · İLK 10.000 (sunucu ön eki "İlk 10.000 oyuncu"). */
+"item.band.owned" = "ELİNDE";
+"item.band.level" = "SEVİYE";
+"item.band.mastery" = "USTALIK";
+"item.band.forged" = "DÖVÜLDÜ";
+"item.band.gilded" = "YALDIZLI";
+"koken.band.origin" = "KÖKEN";
+"koken.band.earned" = "KAZANILDI";
+"koken.band.first10k" = "İLK 10.000";
 
 /* dil-rol 10-07 — Activity kahraman kartı: sınav sayacı (sabit EN idi). */
 "hero.trials.passed" = "%1$d / %2$d SINAV GEÇİLDİ";

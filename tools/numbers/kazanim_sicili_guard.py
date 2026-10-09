@@ -480,7 +480,11 @@ def main() -> int:
     hat_enum = enum_govdesi(model, "SicilHatti") or ""
     iz_enum = enum_govdesi(model, "KazanimIzi") or ""
     kk_ham = dict(re.findall(r"case\s+(\w+)\s*=\s*\"(EARNED_\w+)\"", kanal_enum))
-    kk_ad = case_harita(govde(kanal_enum, "ad") or "")
+    # Blok 139: `KokenKanali.ad` artık `SicilMetin.t(adKey)` — sahne adı rafın
+    # ANAHTARINDAN okunur; EN adı tablodan çözülür, anahtar `SicilHatti.adKey`le aynı.
+    kk_adkey = case_harita(govde(kanal_enum, "adKey") or "")
+    kk_ad_okur = "SicilMetin.t(adKey)" in (govde(kanal_enum, "ad") or "")
+    kk_ad = {h: en_tablo.get(k) for h, k in kk_adkey.items()} if kk_ad_okur else {}
     kk_yazar = case_harita(govde(kanal_enum, "sunucuYazari") or "")
     sh_iz = case_harita(govde(hat_enum, "iz") or "")
     sh_yazar = case_harita(govde(hat_enum, "kanalKaynagi") or "")
@@ -508,6 +512,11 @@ def main() -> int:
                     f"Y7 YAZAR AYRIŞTI: `.{hat}` rafta {sh_yazar.get(hat)} sahnede {kk_yazar.get(hat)} "
                     "— aynı kanal iki ayrı sunucu dosyası beyan edemez."
                 )
+            if kk_adkey.get(hat) != sh_adkey.get(hat):
+                ihlaller.append(
+                    f"Y7 HAT ANAHTARI AYRIŞTI: `.{hat}` rafta `{sh_adkey.get(hat)}` sahnede `{kk_adkey.get(hat)}` "
+                    "— aynı parça iki dilde de tek adla gezer, iki anahtarla değil."
+                )
             en_ad = en_tablo.get(sh_adkey.get(hat, ""), None)
             if en_ad != kk_ad.get(hat):
                 ihlaller.append(
@@ -525,6 +534,12 @@ def main() -> int:
         metin = yorumsuz(p.read_text(encoding="utf-8"))
         if '"sicil.' not in metin:
             continue
+        # `adKey` anahtar sözlüğüdür; dosya onu `SicilMetin.t(adKey)` ile okuyorsa
+        # gövdesindeki anahtarlar kapıdan geçer (Blok 139, `KokenKanali`).
+        if "SicilMetin.t(adKey)" in metin:
+            ak = govde(metin, "adKey")
+            if ak:
+                metin = metin.replace(ak, "")
         for m in YANLIS_COZUM.finditer(metin):
             ihlaller.append(
                 f"Y8 KAPI ADI ÇÖZÜLMEDİ: {p.name} → {m.group(0)} `SicilMetin.t(` dışında bir yolla "

@@ -91,6 +91,7 @@ KOKEN = IOS_KOK / "CryptoHighway/Components/Inventory/KokenKapisi.swift"
 EN = IOS_KOK / "CryptoHighway/Localization/en.lproj/Kunye.strings"
 TR = IOS_KOK / "CryptoHighway/Localization/tr.lproj/Kunye.strings"
 SICIL_TR = IOS_KOK / "CryptoHighway/Localization/tr.lproj/Sicil.strings"
+SICIL_EN = IOS_KOK / "CryptoHighway/Localization/en.lproj/Sicil.strings"
 ICERIK = IOS_KOK / "ContentPacks/kunye/kunye-icerik.json"
 
 BLUEPRINT = SRV_KOK / "src/features/items/item.blueprint.ts"
@@ -216,7 +217,7 @@ def main() -> int:
     # ═══ VAKUM KAPISI ════════════════════════════════════════════════════════
     for ad, p in (("künye", KUNYE), ("metin kapısı", METIN), ("sahne", SAHNE),
                   ("köken hücresi", KOKEN), ("EN tablosu", EN), ("TR tablosu", TR),
-                  ("Sicil TR tablosu", SICIL_TR), ("içerik tablosu", ICERIK),
+                  ("Sicil TR tablosu", SICIL_TR), ("Sicil EN tablosu", SICIL_EN), ("içerik tablosu", ICERIK),
                   ("sunucu blueprint", BLUEPRINT), ("sunucu LFA servisi", LFA_SERVICE),
                   ("sunucu deployment", DEPLOY), ("sunucu refinement", REFINE),
                   ("sunucu lfa.redis", REDIS), ("sunucu sıralama ödül işçisi", WORKER)):
@@ -323,8 +324,12 @@ def main() -> int:
         for a in (KANAL_ANAHTARI, KANAL_ANAHTARI_CONS):
             if not t.get(a):
                 ihlal.append(f"Y2 · `{a}` {tablo_adi} tablosunda GEÇERLİ kayıt olarak yok.")
+    # Blok 139: `KokenKanali.ad` = `SicilMetin.t(adKey)` — EN adlar Sicil EN tablosundan çözülür.
     ad_govdesi = _govde(koken, re.compile(r"var\s+ad\s*:\s*String\s*\{"))
-    koken_adlari = re.findall(r'return\s+"([^"]+)"', ad_govdesi or "")
+    adkey_govdesi = _govde(koken, re.compile(r"var\s+adKey\s*:\s*String\s*\{"))
+    sicil_en = strings_kayitlari(SICIL_EN.read_text(encoding="utf-8"))
+    koken_adlari = ([sicil_en.get(k, "") for k in re.findall(r'return\s+"([^"]+)"', adkey_govdesi or "")]
+                    if "SicilMetin.t(adKey)" in (ad_govdesi or "") else [])
     if len(koken_adlari) < 2:
         print("🔴 VAKUM: `KokenKanali.ad` sözlüğü ayrıştırılamadı — kanal adı paritesi ölçülemez.")
         return 2

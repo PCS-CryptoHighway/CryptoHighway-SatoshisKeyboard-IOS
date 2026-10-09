@@ -63,6 +63,12 @@ GOVDELER = [
     (MUHUR, "KokenMuhru.sesliSoz", re.compile(r"\bvar\s+sesliSoz\s*:\s*String\s*\{")),
     (SAHNE, "ItemStageView.levelLabel", re.compile(r"\bvar\s+levelLabel\s*:\s*String\s*\{")),
 ]
+# Anahtar gövdeleri: her literal bir ANAHTARDIR (tablo adıyla); bant gövdesi
+# onu kapıdan okur (`ad` → `SicilMetin.t(adKey)`, B1 + B2).
+ANAHTAR_GOVDELER = [
+    (KOKEN, "KokenKanali.adKey", re.compile(r"\bvar\s+adKey\s*:\s*String\s*\{"), "KokenKanali.ad",
+     "SicilMetin.t(adKey)"),
+]
 # Çok kez geçen çağrılar: her biri ayrı gövde.
 COKLU = [
     (SAHNE, "statCell", re.compile(r"\bstatCell\s*\(\s*(?=[\"A-Za-z])")),
@@ -188,6 +194,18 @@ def denetle(kok: Path = KOK) -> tuple[list[str], dict]:
     olcu["govde"] = len(govdeler)
 
     kullanilan: set[tuple[str, bool]] = set()
+    for f, ad, desen, okuyan, cagri in ANAHTAR_GOVDELER:
+        m = desen.search(kaynak[f])
+        if not m:
+            ihlal.append(f"B7 VAKUM: `{ad}` gövdesi {f} içinde bulunamadı.")
+            continue
+        okuyan_govde = next((g for ff, a, g in govdeler if ff == f and a == okuyan), "")
+        if cagri not in okuyan_govde:
+            ihlal.append(f"B1 ANAHTAR OKUNMUYOR: `{okuyan}` `{cagri}` çağırmıyor — `{ad}` anahtarları "
+                         "banda ulaşmaz.")
+            continue
+        for lm in LITERAL.finditer(dengeli(kaynak[f], m.start())):
+            kullanilan.add((lm.group(1), cagri.startswith("SicilMetin")))
     istisna_goruldu: set[tuple[str, str]] = set()
     for f, ad, g in govdeler:
         anahtar_konum = set()
@@ -267,7 +285,7 @@ def denetle(kok: Path = KOK) -> tuple[list[str], dict]:
     else:
         if "en_US_POSIX" in rt:
             ihlal.append("B6 TARİH DAMGASI: `RelicTime` biçimcisi `en_US_POSIX` — TR'de ay adı İngilizce.")
-        if ".buyukHarf(.dil)" not in dengeli(rt, sl.start()):
+        if ".buyukHarf(.dil)" not in dengeli(rt, rt.index("{", sl.end())):
             ihlal.append("B6 TARİH DAMGASI: `stampLabel` büyük harfi `.dil` kipinde değil (TR'de i → İ).")
 
     if olcu["statCell"] < 6 or olcu["anahtar"] < 11 or olcu["a11y"] < 2:
