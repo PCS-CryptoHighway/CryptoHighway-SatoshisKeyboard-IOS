@@ -1,0 +1,8 @@
+# ÇAĞRISIZ ÇOĞUL ANAHTARLAR — iOS Blok 163 (Blok 156 hükme girmeyen iii) · nöbet i18n_163_guard C2
+# Biçim: anahtar | tablo | yorum dışı Swift geçişine izinli dosyalar (- = hiçbiri) | gerekçe
+# SİLİNMEZ (eksiltme yasak): metin EN+TR stringsdict'te durur, yüzeyi doğunca çağrılır.
+# Biri ekrana bağlarsa nöbet kırmızı olur: satırı çıkar, çağrıyı C1'e ekle.
+# (whatRemains.a11y.rung Blok 163'te çağrıldı: basamak satırı başlığının a11y'si, içerik paketi BASAMAK_SATIRI.)
+proving.correction.rate | Proving | - | THE CORRECTION bölümü (title · threshold · rate) hiçbir ekranda çizilmiyor; ProvingLedgerView satırında giriş oranı ve gereken boost scroll sayısı alanı yok — çağırmak yeni yüzey + veri ister (ürün dilimi)
+recordhall.a11y.day | RecordHall | - | Kayıt Salonu ekranında gün satırı yok (dosya · desen · seans var); günün zincir/en iyi skor/tepe aps özetini taşıyan görünür öğe olmadan a11y etiketi bağlanamaz
+hunt.distance.places | Hunt | AvDefteriCekirdegi.swift | çekirdek `MesafeHesabi.tahta` anahtarı üretir ama hiçbir görünüm çağırmaz; HuntLedgerView mesafeyi yalnız sunucunun ilkMesafe alanından (P1X) basar ve istemci yeniden hesaplamaz — tahta mesafesi sunucu alanı ister
