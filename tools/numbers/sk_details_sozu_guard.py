@@ -132,11 +132,14 @@ def main() -> int:
             k.append("S2 `sinifla` `details.blocker == kod` sınamıyor (başka kodun cümlesi yapışabilir)")
         if not re.search(r"SKOrsEngelMetniDTO\(", sinif):
             k.append("S2 `sinifla` sunucu cümlesini `SKOrsEngelMetniDTO`ya kurmuyor")
-        if not re.search(r"\.engel\(\s*\w+[^)]*,\s*sunucu:", sinif):
-            k.append("S2 `sinifla` sunucu cümlesini engele bağlamıyor (`.engel(kod, sunucu:)`)")
+        # Engel cümlesi taşıyan iki dal (402 bakiye · 409 engel) ayrı ayrı bağlar.
+        for dal in ("402", "409"):
+            satir = re.findall(rf"case {dal}:\s*return \.engel\([^\n]*", sinif)
+            if not satir or not all(re.search(r",\s*sunucu:\s*sunucu\)", x) for x in satir):
+                k.append(f"S2 `sinifla` {dal} dalı sunucu cümlesini engele bağlamıyor (`.engel(kod, sunucu: sunucu)`)")
     if not re.search(r"case\s+engel\(\s*String\s*,\s*sunucu:\s*SKOrsEngelMetniDTO\?", ors):
         k.append("S2 `SKOrsVurusHatasi.engel` sunucu cümlesi taşımıyor")
-    metin = govde(ors, "var metin: String")
+    metin = govde(govde(ors, "enum SKOrsVurusHatasi"), "var metin: String")
     if not re.search(r"SKOrsEngelMetni\.metin\(\s*kod:\s*\w+\s*,\s*sunucu:\s*\w+\s*\)", metin):
         k.append("S2 `SKOrsVurusHatasi.metin` engeli `SKOrsEngelMetni.metin(kod:sunucu:)`den kurmuyor")
     alt = govde(vurus, "private var altSatir: String")
@@ -153,7 +156,8 @@ def main() -> int:
     i_kat = lm.find("AppLocale.t(key)")
     if i_soz < 0 or i_kat < 0 or i_soz > i_kat:
         k.append("S3 `localizedMessage` sunucu sözünü katalogdan ÖNCE döndürmüyor")
-    srv = govde(mapper, "case .server(let status, let message):")
+    i_srv = mapper.find("case .server(let status, let message):")
+    srv = mapper[i_srv:mapper.find("case .decoding", i_srv)] if i_srv >= 0 else ""
     if len(re.findall(r"sunucuSozu:\s*apiError\.sunucuSozu", srv)) < 2:
         k.append("S3 `ErrorMapper` sunucu dalının iki çıkışı da `sunucuSozu: apiError.sunucuSozu` vermiyor")
     if '"SK_ITEM_NOT_TRANSFERABLE": (code: .conflict, key: "errors.sk.notTransferable")' not in mapper:
