@@ -431,6 +431,10 @@ struct Inventory: View {
                                     : .clear,
                                 radius: normalize(4)
                             )
+                            // ÖLÇÜM KAYDI (DEBUG-only, Blok 139) — `-uiProbe inventory
+                            // -probeAction inventory.item.<KOD>`: satırın kendi eylemi
+                            // (eşya sahnesi), mono bandın EN/TR karesi için.
+                            .probeEylem("inventory.item." + item.itemCode) { detailItem = item }
                         }
                     }
                 }

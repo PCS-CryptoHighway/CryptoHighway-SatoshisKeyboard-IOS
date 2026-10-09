@@ -98,7 +98,9 @@ enum ProbeGestures {
                 NSLog("[probe] tap %@ → %@", tap, ok ? "OK" : "BULUNAMADI")
             }
             if let scroll {
-                if tap != nil || sheet != nil {
+                // Eylem de bir sayfa sunabilir (ör. `inventory.item.*` eşya sahnesi,
+                // Blok 139): kaydırıcı sunulan sayfanın ağacında aransın diye bekle.
+                if tap != nil || sheet != nil || eylem != nil {
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
                 }
                 let ok = kaydir(scroll)
