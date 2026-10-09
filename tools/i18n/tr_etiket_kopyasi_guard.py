@@ -52,7 +52,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # 🔴 TEK KAYNAK — kanonik ad listesi kopyalanmaz, İÇE AKTARILIR.
-from kanonik_ad_guard import KANONIK  # noqa: E402
+from kanonik_ad_guard import AD_ICINDE_KALAN, KANONIK  # noqa: E402
 
 KOK = Path(__file__).resolve().parents[2]
 LOC = KOK / "CryptoHighway/Localization"
@@ -188,7 +188,8 @@ def yorumsuz(t: str) -> str:
 
 def main() -> int:
     kirmizi = []
-    muaf = {w.lower() for w in KANONIK} | OZEL_AD | TERIM
+    # KARAR 57 (d) · iOS Blok 137: Keyboard kanonik listeden çıktı ama ad içinde EN kalır.
+    muaf = {w.lower() for w in KANONIK + AD_ICINDE_KALAN} | OZEL_AD | TERIM
 
     if len(KANONIK) < 15:
         print(f"🔴 VAKUM: kanonik ad listesi {len(KANONIK)} — budanmış")

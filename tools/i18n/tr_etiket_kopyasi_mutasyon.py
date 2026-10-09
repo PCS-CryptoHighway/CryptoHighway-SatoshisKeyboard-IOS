@@ -64,9 +64,10 @@ def arena_ek(p):
 
 MUTASYONLAR = [
     ("M1 rozet TRIAL", TR, '"sk.ors.rozet.trial" = "DENEME";', '"sk.ors.rozet.trial" = "TRIAL";'),
-    ("M2 KEYBOARD & MASTER", TR, '"sk.ors.secici.baslik" = "KEYBOARD VE MASTER";',
+    # iOS Blok 137 (Server 128 aynası, KARAR 57 d): çapalar TR klavye sözüne taşındı.
+    ("M2 KEYBOARD & MASTER", TR, '"sk.ors.secici.baslik" = "KLAVYE VE MASTER";',
      '"sk.ors.secici.baslik" = "KEYBOARD & MASTER";'),
-    ("M3 KEYBOARDS", TR, '"sk.ors.secici.klavyeler" = "KEYBOARD\'LAR";', '"sk.ors.secici.klavyeler" = "KEYBOARDS";'),
+    ("M3 KEYBOARDS", TR, '"sk.ors.secici.klavyeler" = "KLAVYELER";', '"sk.ors.secici.klavyeler" = "KEYBOARDS";'),
     ("M5 TR anahtar silindi", TR, '"sk.ors.secici.trial" = "Deneme · reforge edilmez";\n', ''),
     ("M8 kanonik liste budandı", KANON, "KANONIK = [\n    'Streak', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',\n",
      "KANONIK = [\n"),

@@ -78,6 +78,13 @@ KANONIK = [
     'KEEPER', 'RUSHER', 'BREAKER',
 ]
 
+# KARAR 57 (d): çevrilmesi KURAL olan ama ADIN İÇİNDE İngilizce kalan sözler
+# (Satoshi's Keyboard · nadirlik sözlü özel eşya adı "Primal Ancient Keyboard" ·
+# dünya/çip/çekmece/sekme adı KEYBOARD). Bu nöbet saymaz (fazla çeviri değil);
+# `tr_etiket_kopyasi_guard` E3 TR'de kalan EN sözcüğü bunlar için muaf tutar —
+# rolü (eşya mı ad mı) kelimeden ayıramaz. Eşya rolündeki TR "Keyboard" ayrı denetim.
+AD_ICINDE_KALAN = ['Keyboard']
+
 # FİİL kullanımı: adın hemen ardından belirteç/iyelik gelirse eylemdir.
 # `in` (birlesim-6 tur 18): "Trade in Fun to appear here." fiildir (web `join.play`).
 FIIL_DESENI = re.compile(
