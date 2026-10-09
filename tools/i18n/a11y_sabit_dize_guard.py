@@ -37,6 +37,12 @@ tabloda öyle bir anahtar yoksa dize OLDUĞU GİBİ okunur — sessiz İngilizce
      `<Ad>Metin.tf("k", …)`) şablonun istediğinden AZ argüman veremez: eksik
      `%n$@` `String(format:)`ta tanımsız bellek okur (çöküş ya da çöp ses).
      Bulgu: `HighWaterHall` `highwater.a11y.rung` 4 yer tutucu, 3 argüman.
+  A7 ANLAM EKİ (Blok 143, DENETİM-TR-ONAY-2 §F A5) — `a11y.*` TR satırında
+     "hedef" yalnız EN'de ya da anahtar adında "target"/"goal" varsa geçer (EN'de olmayan anlam
+     eklenmez: `a11y.relics.owned` "3 relic elde, hedef 5" — 5 setin boyu).
+     Ayrıca kesmeli sözcükle kurulan ekli kesir ("%2$d relic'in %1$d'i")
+     TR'de yazılmaz: `TurkceSayiEki` kesri yalnız düz sözcükte tanır, kesmeli
+     sözcükte belirtme eki basar ("5 relic'in 2'yi" — ölçüldü).
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: kök ya da tablo okunamazsa 2 döner.
 """
@@ -337,6 +343,16 @@ def main() -> int:
             ihlal.append(f"A3 defter satırı EN/TR'de yok: {k}")
         elif en[k] == tr[k]:
             ihlal.append(f"A3 defter satırı TR'si EN kopyası: {k}")
+
+    # A7 — anlam eki + kesmeli ekli kesir
+    for k in sorted(tr):
+        if not k.startswith("a11y."):
+            continue
+        if re.search(r"\bhedef", tr[k], re.I) and not re.search(r"target|goal", en.get(k, "") + " " + k, re.I):
+            ihlal.append(f"A7 `{k}` TR «{tr[k]}» EN'de olmayan 'hedef' taşıyor (EN «{en.get(k)}»)")
+    for k in sorted(tr):
+        if re.search(r"\w'(?:n?[iıuü]n) %(?:\d+\$)?d'", tr[k]):
+            ihlal.append(f"A7 `{k}` TR «{tr[k]}» kesmeli sözcükle ekli kesir — motor belirtme eki basar")
 
     # A4 — bayat istisna
     for (dosya, metin), gerekce in ISTISNA.items():
