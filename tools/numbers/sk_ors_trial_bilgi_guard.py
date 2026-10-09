@@ -119,7 +119,9 @@ def main() -> int:
             bulgu.append(f"T4 {ad} forge.trial sayfası yok ya da baslik/nedir boş ({yol.relative_to(KOK)})")
 
     # T5 — forge.nft kapalı
+    taranan = 0
     for swift in sorted(UYG.rglob("*.swift")):
+        taranan += 1
         if NFT_CAGRI.search(yorumsuz(swift.read_text(encoding="utf-8", errors="ignore"))):
             bulgu.append(f"T5 forge.nft Swift'te çağrılıyor: {swift.relative_to(KOK)} (KARAR 75 a)")
     if not re.search(r'^forge\.nft\t\S', ULASILMAZ.read_text(encoding="utf-8"), re.M):
@@ -131,8 +133,8 @@ def main() -> int:
         for b in bulgu:
             print("   " + b)
         return 1
-    print("✅ sk_ors_trial_bilgi_guard: KEYBOARDS başlığında TRIAL/DENEME ⓘ forge.trial yalnız deneme klavyesi "
-          "listelenirken · söz rozetle tek · sayfa EN+TR · forge.nft kapalı")
+    print(f"✅ sk_ors_trial_bilgi_guard: KEYBOARDS başlığında TRIAL/DENEME ⓘ forge.trial 1 kez, yalnız deneme klavyesi "
+          f"listelenirken · {len(bolumler)} bölüm · söz rozetle tek · sayfa EN+TR 2 · forge.nft çağrısı 0/{taranan} Swift")
     return 0
 
 
