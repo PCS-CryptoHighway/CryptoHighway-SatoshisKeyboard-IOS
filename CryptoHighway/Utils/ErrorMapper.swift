@@ -120,6 +120,7 @@ struct ErrorMapper {
             "GIFT_PACK_USED": (code: .conflict, key: "errors.pack.giftPackUsed"),
             "GIFT_PACK_COSMETIC_ONLY": (code: .validationError, key: "errors.pack.giftPackCosmeticOnly"),
             // KARAR 46 — Server `aktarim.rules.ts` SK_AKTARIM_METNI(_TR) birebir.
+            // Yedektir: sunucu `details.en/tr` yollarsa (KARAR 85) o önce çizilir.
             "SK_ITEM_NOT_TRANSFERABLE": (code: .conflict, key: "errors.sk.notTransferable"),
             "BARTER_BAD_QUANTITY": (code: .validationError, key: "errors.social.barterBadQuantity"),
             "CLASH_BAD_SLOT": (code: .validationError, key: "errors.social.clashBadSlot"),
@@ -443,7 +444,8 @@ struct ErrorMapper {
                         code: mapped.code,
                         key: mapped.key,
                         dynamicMessage: extractedMessage,
-                        original: apiError
+                        original: apiError,
+                        sunucuSozu: apiError.sunucuSozu
                     )
                 }
             }
@@ -454,7 +456,8 @@ struct ErrorMapper {
                 code: statusError.code,
                 key: statusError.key,
                 dynamicMessage: extractedMessage ?? message,
-                original: apiError
+                original: apiError,
+                sunucuSozu: apiError.sunucuSozu
             )
 
         case .decoding:

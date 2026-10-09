@@ -72,6 +72,28 @@ enum APIError: Error, LocalizedError {
         else { return nil }
         return json["code"] as? String
     }
+
+    /// Gövdenin `details` nesnesi. DERSLER KARAR 85: Server merkez katmanı
+    /// `details`ı yalnız `istemciyeAcik` işaretli hatada yazar (Blok 125); iç
+    /// bilgi buraya gelmez.
+    var backendDetails: [String: Any]? {
+        guard case .server(_, let message) = self,
+              let message,
+              let data = message.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return json["details"] as? [String: Any]
+    }
+
+    /// Sunucunun iki dilli oyuncu cümlesi (`oyuncuHatasi` → `details: {…bağlam,
+    /// en, tr}`), uygulama dilinde; TR yoksa EN. Varsa yerel kataloğun ÖNÜNDE
+    /// çizilir (`AppError.localizedMessage`, forge `SKOrsEngelMetni`).
+    var sunucuSozu: String? {
+        guard let d = backendDetails else { return nil }
+        let tr = (d["tr"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        let en = (d["en"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        return AppLocale.code == "tr" ? (tr ?? en) : en
+    }
 }
 
 /// Satın alma işleminin BAŞKA bir oyun hesabına ait olduğunu söyleyen 409'lar.

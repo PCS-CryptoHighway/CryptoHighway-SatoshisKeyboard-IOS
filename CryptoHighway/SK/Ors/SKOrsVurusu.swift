@@ -140,7 +140,7 @@ struct SKOrsVurusu: View {
     @State private var merkez: CGRect = .zero
 
     private var altSatir: String {
-        if let h = hata { return AppLocale.t(h.metinAnahtari) }
+        if let h = hata { return h.metin }
         if let d = servis.durum.metinAnahtari { return AppLocale.t(d) }
         guard let o = onizleme else { return " " }
         let sans = SKOrsOnizlemeHesabi.yuzde(o.sansBps, dil: AppLocale.paraDili)

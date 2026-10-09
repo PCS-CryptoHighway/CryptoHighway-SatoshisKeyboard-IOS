@@ -253,25 +253,43 @@ enum SKOrsDurumu: Equatable {
 
 /// Vuruşun sunucu reddi — tek satır, bedel kesilmedi.
 enum SKOrsVurusHatasi: Error, Equatable {
-    case engel(String)      // 409 engel kodu · 402 NO_GOLD/NO_FUNDS · 404 KEYBOARD_NOT_FOUND
+    /// 409 engel kodu · 402 NO_GOLD/NO_FUNDS · 404 KEYBOARD_NOT_FOUND.
+    /// `sunucu`: reddin kendi cümlesi (`details {blocker, en, tr}`, KARAR 85;
+    /// Server Blok 125 `engelHatasi`) — varsa katalogdan önce gelir.
+    case engel(String, sunucu: SKOrsEngelMetniDTO? = nil)
     case ulasilamadi        // ağ — aynı strikeId ile yeniden denenebilir
     case kapali             // 404 bayrak / 401 / 409 ACCOUNT_REQUIRED
 
     var metinAnahtari: String {
         switch self {
-        case .engel(let kod): return SKOrsEngelMetni.anahtar(kod)
+        case .engel(let kod, _): return SKOrsEngelMetni.anahtar(kod)
         case .ulasilamadi: return "sk.ors.hata.ag"
         case .kapali: return "sk.ors.durum.kapali"
+        }
+    }
+
+    /// Oyuncunun okuduğu satır. Engelde sunucu cümlesi önce (MATERIAL_IN_USE ·
+    /// MATERIAL_NOT_IDENTICAL · NO_KEYS kataloğa düşüp genel satır olmaz).
+    var metin: String {
+        switch self {
+        case .engel(let kod, let sunucu): return SKOrsEngelMetni.metin(kod: kod, sunucu: sunucu)
+        case .ulasilamadi, .kapali: return AppLocale.t(metinAnahtari)
         }
     }
 
     static func sinifla(_ e: Error) -> SKOrsVurusHatasi {
         if let api = e as? APIError, case .server(let status, _) = api {
             let kod = api.backendCode ?? ""
+            // Cümle yalnız bu kodun reddiyse alınır (`blocker == kod`): yarış
+            // yedeği ya da başka gövde başka kodun cümlesini yapıştırmasın.
+            let d = api.backendDetails
+            let sunucu: SKOrsEngelMetniDTO? = (d?["blocker"] as? String) == kod
+                ? (d?["en"] as? String).map { SKOrsEngelMetniDTO(en: $0, tr: d?["tr"] as? String) }
+                : nil
             switch status {
-            case 402: return .engel(kod.isEmpty ? "NO_FUNDS" : kod)
+            case 402: return .engel(kod.isEmpty ? "NO_FUNDS" : kod, sunucu: sunucu)
             case 409 where kod == "ACCOUNT_REQUIRED": return .kapali
-            case 409: return .engel(kod)                       // engel kodu · STRIKE_ID_REUSED
+            case 409: return .engel(kod, sunucu: sunucu)       // engel kodu · STRIKE_ID_REUSED
             case 404 where kod == "KEYBOARD_NOT_FOUND": return .engel(kod)
             case 400: return .engel(kod)                       // INVALID_STRIKE_ID (istemci kusuru; genel satır)
             case 404, 401: return .kapali

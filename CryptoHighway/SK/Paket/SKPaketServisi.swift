@@ -383,9 +383,9 @@ enum SKPaketHatasi: Error, Equatable {
                 let j = govde.flatMap { $0.data(using: .utf8) }
                     .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
                 let d = j?["details"] as? [String: Any]
-                // Server `paket.service.ts:250`: `message` = EN cümlesi; `details`
-                // {currency, en, tr}. Hata ara katmanı bugün `details`i cevaba
-                // yazmıyor (`core/middlewares/error.ts:90-94`) → TR tablodan.
+                // Server `paket.service.ts:251` `oyuncuHatasi`: `message` = EN cümlesi;
+                // `details` {currency, en, tr} istemciye açık (DERSLER KARAR 85,
+                // Server Blok 125). Gövde `details` taşımazsa TR tablodan.
                 return .paraKapali(en: (d?["en"] as? String) ?? (j?["message"] as? String),
                                    tr: d?["tr"] as? String)
             case (409, "GIFT_PACK_USED"): return .hediyeKullanildi

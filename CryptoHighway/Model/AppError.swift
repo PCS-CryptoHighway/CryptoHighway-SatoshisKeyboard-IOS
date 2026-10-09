@@ -110,14 +110,19 @@ struct AppError: Error, Equatable, Identifiable {
     let key: String
     /// Dynamic message from backend
     let dynamicMessage: String?
+    /// Sunucunun iki dilli oyuncu cümlesi, uygulama dilinde (`APIError.sunucuSozu`;
+    /// DERSLER KARAR 85: yalnız `istemciyeAcik` hatanın `details.en/tr`si).
+    let sunucuSozu: String?
     /// Original error for debugging
     let original: Error?
 
-    init(code: AppErrorCode, key: String, dynamicMessage: String? = nil, original: Error? = nil) {
+    init(code: AppErrorCode, key: String, dynamicMessage: String? = nil, original: Error? = nil,
+         sunucuSozu: String? = nil) {
         self.code = code
         self.key = key
         self.dynamicMessage = dynamicMessage
         self.original = original
+        self.sunucuSozu = sunucuSozu
     }
 
     /// Localized message from key
@@ -130,7 +135,15 @@ struct AppError: Error, Equatable, Identifiable {
     /// oyuncunun dilinde cümle); anahtar çözülmüyorsa sunucu mesajı (ham ama
     /// bilgili); o da yoksa anahtar. NSLocalizedString anahtarı bulamazsa
     /// anahtarın kendisini döndürür — karşılaştırma bu sözleşmeye dayanır.
+    ///
+    /// iOS Blok 137 (DERSLER KARAR 85, Server Blok 125): sunucu reddin KENDİ
+    /// cümlesini iki dilde yolladıysa (`details: {…, en, tr}`) o, tablonun da
+    /// önündedir — ham mesaj değil, oyuncunun dilinde yazılmış sözdür (ör.
+    /// `SK_ITEM_NOT_TRANSFERABLE` = Server `SK_AKTARIM_METNI(_TR)`). Tablo yedek.
     var localizedMessage: String {
+        if let sunucuSozu, !sunucuSozu.isEmpty {
+            return sunucuSozu
+        }
         let localized = AppLocale.t(key)
         if localized != key {
             return localized
@@ -143,6 +156,7 @@ struct AppError: Error, Equatable, Identifiable {
 
     static func == (lhs: AppError, rhs: AppError) -> Bool {
         return lhs.code == rhs.code && lhs.key == rhs.key && lhs.dynamicMessage == rhs.dynamicMessage
+            && lhs.sunucuSozu == rhs.sunucuSozu
     }
 }
 
