@@ -38,8 +38,10 @@ private func skTarafRengi(_ taraf: String?) -> Color {
     }
 }
 
+/// Yön sözü katalog etiketidir (`sk.arcade.up/down` → UP/DOWN · YUKARI/AŞAĞI);
+/// cümle etiketi ekranda göründüğü sözle anar (KARAR 88 a · KARAR 58 b).
 private func skTarafMetni(_ taraf: String) -> String {
-    SKUyanisMetin.t(taraf == SKArcadeTaraf.up.rawValue ? "uyanis.arcade.up" : "uyanis.arcade.down")
+    SKArcadeYon.ad(taraf)
 }
 
 // MARK: - ARCADE-CALL
@@ -167,7 +169,7 @@ private struct SKArcadeTurKarti: View {
             // Havuz çubuğu — yalnız GERÇEK girişler; kimse yoksa yarı yarıya ve $0.
             VStack(spacing: normalize(4)) {
                 HStack {
-                    Text(verbatim: SKUyanisMetin.t("uyanis.arcade.up") + " " + SKStrikeBicim.dolar(tur.pools.up, dil: AppLocale.paraDili))
+                    Text(verbatim: skTarafMetni(SKArcadeTaraf.up.rawValue) + " " + SKStrikeBicim.dolar(tur.pools.up, dil: AppLocale.paraDili))
                         .foregroundStyle(Color.rdlVeri)
                     Spacer(minLength: 0)
                     HStack(spacing: normalize(4)) {
@@ -176,7 +178,7 @@ private struct SKArcadeTurKarti: View {
                         SKBilgiDugmesi(kimlik: "arcade.pool")
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: SKUyanisMetin.t("uyanis.arcade.down") + " " + SKStrikeBicim.dolar(tur.pools.down, dil: AppLocale.paraDili))
+                    Text(verbatim: skTarafMetni(SKArcadeTaraf.down.rawValue) + " " + SKStrikeBicim.dolar(tur.pools.down, dil: AppLocale.paraDili))
                         .foregroundStyle(Color.rdlZarar)
                 }
                 .rdlYazi(.satirMetni)
@@ -433,7 +435,11 @@ struct SKUyanisArcadeSonucu: View {
         if g.outcome == "refund" { return SKUyanisMetin.t("uyanis.arcade.iade") }
         guard let w = g.winningSide else { return "" }
         let yon = skTarafMetni(w)
-        return String(format: SKUyanisMetin.t(g.outcome == "win" && g.jackpot == true ? "uyanis.arcade.gitti.kucuk" : "uyanis.arcade.gitti"), yon)
+        // Tek kaynak: Server i18n `arcade:gitti` aynası (KARAR 88 a).
+        let sablon = g.outcome == "win" && g.jackpot == true
+            ? AppLocale.t("sk.arcade.gitti.kucuk", value: "Price went %@ · the smaller side won.")
+            : AppLocale.t("sk.arcade.gitti", value: "Price went %@.")
+        return String(format: sablon, yon)
     }
 }
 

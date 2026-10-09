@@ -87,8 +87,7 @@ enum SKUyanisMetin {
         "uyanis.sonuc.hareket": "BTC moved",
         "uyanis.sonuc.basabas": "Break-even move",
         "uyanis.tablo.baslik": "First strike · last %@ h",
-        "uyanis.tablo.canli": "%@ players live",
-        "uyanis.tablo.sen": "You",
+        "uyanis.tablo.sen": "YOU",
         "uyanis.tablo.bos": "No other strikes yet.",
         "uyanis.strike.kapaniyor": "Closing…",
         "uyanis.tablo.bos.sebep": "The board fills only with real players' strikes from the last %@ h.",
@@ -122,8 +121,6 @@ enum SKUyanisMetin {
         "uyanis.arcade.baslar": "starts in %@",
         "uyanis.arcade.kapanir": "closes in %@",
         "uyanis.arcade.havuz": "pool %@",
-        "uyanis.arcade.up": "Up",
-        "uyanis.arcade.down": "Down",
         "uyanis.arcade.kat": "%@ if it wins",
         "uyanis.arcade.giris": "entry %@ gold · stake in virtual $",
         "uyanis.arcade.icindesin": "You're in: %@ %@. No cancel after entry.",
@@ -140,8 +137,6 @@ enum SKUyanisMetin {
         "uyanis.arcade.gun": "Day %@",
         "uyanis.arcade.ikramiye": "JACKPOT",
         "uyanis.arcade.iade": "Level with the lock: stake returned.",
-        "uyanis.arcade.gitti": "Bitcoin went %@.",
-        "uyanis.arcade.gitti.kucuk": "Bitcoin went %@ and the smaller side won.",
         "uyanis.arcade.kilitten": "lock %@ → close %@",
         "uyanis.arcade.terminal": "Open the terminal",
         "uyanis.arcade.sonraki": "Next round",
@@ -163,5 +158,14 @@ enum SKUyanisMetin {
         let cozulen = AppLocale.bundle(for: AppLocale.code)
             .localizedString(forKey: key, value: yedek, table: tablo)
         return cozulen.isEmpty ? yedek : cozulen
+    }
+
+    /// Çoğul metin (`SKUyanis.stringsdict`): kural kümesi dizenin geldiği
+    /// `.lproj`ten — bundle uygulamanın SEÇİLİ dilidir (`cogul_kapisi` Y5).
+    static func cogul(_ key: String, _ n: Int) -> String {
+        let sablon = AppLocale.bundle(for: AppLocale.code)
+            .localizedString(forKey: key, value: nil, table: tablo)
+        let metin = String(format: sablon, locale: Locale(identifier: AppLocale.code), n)
+        return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: sablon, [n], dil: AppLocale.code)
     }
 }

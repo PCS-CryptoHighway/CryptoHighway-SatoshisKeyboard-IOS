@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  UYANIŞ · First Strike tablosu canlı oyuncu sayacı (Blok 143). EN tekil/çoğul: "1 player live" · "3 players live" (eski "1 players live").
+  🔒 Nöbet: tools/i18n/uyanis_tek_kaynak_guard.py U6
+-->
+<plist version="1.0">
+<dict>
+	<key>uyanis.tablo.canli</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@players@</string>
+		<key>players</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d player live</string>
+			<key>other</key>
+			<string>%d players live</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

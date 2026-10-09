@@ -147,6 +147,7 @@ struct TallySeridi: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(sesliCumle)
+            .accessibilityHint(TallyMetin.t("tally.channel"))
 
             HStack(alignment: .top, spacing: normalizeWidth(4)) {
                 ForEach(TallyHatti.dugumler) { dugum in
@@ -171,8 +172,10 @@ struct TallySeridi: View {
         return TallyMetin.tf("tally.ceiling", TallyHatti.sonEsik)
     }
 
-    /// VoiceOver cümlesi — kanal cümlesi BURADA DA geçer (gören oyuncuya
-    /// `kaynakBlogu` çizer; ikisi ayrı ayrı ölçülür, set-merdiveni M2 dersi).
+    /// VoiceOver özeti — yalnız karar bilgisi (KARAR 87 e): çetele · sonraki
+    /// düğüm · bekleyen nişan. "Düğüm N / 8" düşer (sekiz düğüm zaten ayrı
+    /// odakta); kanal cümlesi özetin `accessibilityHint`idir (VoiceOver
+    /// duraklamadan sonra okur). 0 nişanda yan cümle kurulmaz (ZeroLaw).
     private var sesliCumle: String {
         let sonraki: String
         if let dugum = sonrakiDugum {
@@ -180,13 +183,14 @@ struct TallySeridi: View {
         } else {
             sonraki = TallyMetin.tf("tally.a11y.ceiling", TallyHatti.sonEsik)
         }
+        if bekleyenler.isEmpty {
+            return TallyMetin.tf("tally.a11y.line", vurus, sonraki)
+        }
         return TallyMetin.tf(
-            "tally.a11y.line",
+            "tally.a11y.line.pending",
             vurus,
-            TallyHatti.ulasilan(vurus: vurus),
-            TallyHatti.sayi,
             sonraki,
-            bekleyenler.count
+            TallyMetin.cogul("tally.a11y.pending", bekleyenler.count)
         )
     }
 

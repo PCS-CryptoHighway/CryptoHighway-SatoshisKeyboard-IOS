@@ -1,0 +1,8 @@
+# ONAYSIZ TR — THE TALLY (KARAR 81'in iOS-yerli aynası; nöbet tally_icerik_guard Y17)
+# Tally metninin evi iOS'tur (`Tally.strings` + `Tally.stringsdict`). TR satırı tabloya
+# yazılır ve oyuncu TR'yi duyar; onay durumu burada durur. Yazan oturum satırı ÇIKARMAZ
+# (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup
+# satırı silmesi, DURUM'da kanıtıyla.
+tally.a11y.line          # Blok 143 · VoiceOver özeti (KARAR 87 e)
+tally.a11y.line.pending  # Blok 143 · özet + bekleyen nişan
+tally.a11y.pending       # Blok 143 · Tally.stringsdict "%d nişan bekliyor"

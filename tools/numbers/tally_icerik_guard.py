@@ -28,7 +28,7 @@ Denetlediği yüzey:
   ~/.claude/plans/piksel/yuzeyler.json                    (mühür ↔ harita)
   sunucu deposu (kanal kanıtları — salt okunur)
 
-═══ ON YEDİ YASA ═══════════════════════════════════════════════════════════
+═══ ON SEKİZ YASA ═══════════════════════════════════════════════════════════
  Y0  VAKUM       dosyalar var, JSON okunur, ≥8 düğüm, tablolar taban üstü,
                  sunucu deposu BULUNDU, swiftc VAR. "Ölçemedim" yeşil olamaz.
  Y1  KANAL       her aile `_kanal_kumesi`nden bir kanal taşır; her nişan
@@ -89,6 +89,13 @@ Denetlediği yüzey:
                  SEAL) · `vow/oath` GEÇMEZ — tek ada iki mekanik yasak (T18).
  Y16 KUTLAMA     çekim töreni kanonik host'a gider (`AchievementUnlockPayload`
                  + `isMilestone`); Tally dosyalarında izole ses/haptik YOK.
+ Y17 ÖZET        (KARAR 87 e, Blok 143) VoiceOver özeti yalnız karar bilgisi:
+                 çetele · sonraki düğüm · bekleyen nişan (≤ 3 sayı); "düğüm
+                 N / 8" ve kanal cümlesi özette YOK; kanal cümlesi özetin
+                 `accessibilityHint`i (`tally.channel`); 0 nişanda yan cümle
+                 kurulmaz; nişan tekil/çoğul `Tally.stringsdict`ten
+                 (`TallyMetin.cogul`, EN "1 sigil" · "2 sigils"); yeni TR
+                 satırları `tally_onaysiz_tr.txt` defterinde (KARAR 81).
 
 ═══ YORUM AYIKLANIR ════════════════════════════════════════════════════════
 Her kod araması yorumsuz gövdede yapılır (tools/ortak/kaynak.py): kusuru
@@ -366,16 +373,17 @@ def kosu(kok: Path, yuzeyler_yolu: Path) -> tuple[list[str], dict]:
             ihlaller.append(f"Y1 · kanal kanıtı `{k.get('kanal')}`: `{k.get('sembol')}` {k.get('dosya')} yorumsuz gövdesinde YOK — kanal canlı değil")
     kaynak_govdesi = govde(serit, "kaynakBlogu") or ""
     sesli_govdesi = govde(serit, "sesliCumle") or ""
+    hat_govdesi = govde(serit, "hatBlogu") or ""
     if '"tally.channel"' not in kaynak_govdesi:
         ihlaller.append("Y1 · şerit `kaynakBlogu` kanal cümlesini (`tally.channel`) ÇİZMİYOR — gören oyuncu kanalı kaybeder")
     if '"tally.a11y.line"' not in sesli_govdesi:
-        ihlaller.append("Y1 · şerit `sesliCumle` `tally.a11y.line`i OKUMUYOR — VoiceOver kanalı kaybeder")
+        ihlaller.append("Y1 · şerit `sesliCumle` `tally.a11y.line`i OKUMUYOR — VoiceOver özeti kayıp")
+    # KARAR 87 (e): VoiceOver kanalı özetin ipucudur (duraklamadan sonra okunur).
+    if not re.search(r'\.accessibilityLabel\(sesliCumle\)\s*\.accessibilityHint\(TallyMetin\.t\("tally\.channel"\)\)', hat_govdesi):
+        ihlaller.append("Y1 · özet öğesinin `accessibilityHint`i kanal cümlesi (`tally.channel`) değil — VoiceOver kanalı kaybeder")
     for dil, tablo in (("EN", en), ("TR", tr)):
-        a11y = tablo.get("tally.a11y.line", "")
-        kanal = tablo.get("tally.channel", "")
-        for ad_, metin_ in (("tally.a11y.line", a11y), ("tally.channel", kanal)):
-            if len(metin_) < 40:
-                ihlaller.append(f"Y1 · {dil} `{ad_}` kanal cümlesi YOK ya da güdük")
+        if len(tablo.get("tally.channel", "")) < 40:
+            ihlaller.append(f"Y1 · {dil} `tally.channel` kanal cümlesi YOK ya da güdük")
 
     # ── Y2 ALTIN — KAZANILAN ≠ SATIN ALINAN ──────────────────────────────
     for s in sigiller:
@@ -585,6 +593,63 @@ def kosu(kok: Path, yuzeyler_yolu: Path) -> tuple[list[str], dict]:
     if ".accessibilityElement(children: .ignore)" not in dugum_govde or ".accessibilityLabel(dugumSesi(" not in dugum_govde:
         ihlaller.append("Y10 · düğüm işareti tek öğe + `dugumSesi` etiketi değil")
 
+    # ── Y17 ÖZET (KARAR 87 e) ────────────────────────────────────────────
+    bicim = re.compile(r"%(?:\d+\$)?(?:@|d|ld|lu|u|f|#@\w+@)")
+    for dil, tablo in (("EN", en), ("TR", tr)):
+        for k, azami in (("tally.a11y.line", 2), ("tally.a11y.line.pending", 3)):
+            v = tablo.get(k, "")
+            if not v:
+                ihlaller.append(f"Y17 · {dil} `{k}` YOK")
+                continue
+            if len(bicim.findall(v)) != azami:
+                ihlaller.append(f"Y17 · {dil} `{k}` «{v}» {azami} yer tutucu değil — özet yalnız çetele · sonraki · bekleyen")
+            if re.search(r"chamber|odadan|of %|/ ?%", v):
+                ihlaller.append(f"Y17 · {dil} `{k}` «{v}» kanal cümlesi ya da 'düğüm N / 8' taşıyor — özet kısa kalır")
+    for yasak in ('"tally.knot"', "TallyHatti.ulasilan(", "TallyHatti.sayi"):
+        if yasak in sesli_govdesi:
+            ihlaller.append(f"Y17 · `sesliCumle` `{yasak}` okuyor — 'düğüm N / 8' özetten düşer (sekiz düğüm ayrı odakta)")
+    if '"tally.a11y.line.pending"' not in sesli_govdesi or 'TallyMetin.cogul("tally.a11y.pending"' not in sesli_govdesi:
+        ihlaller.append("Y17 · `sesliCumle` bekleyen nişanı `TallyMetin.cogul(\"tally.a11y.pending\"…)` ile kurmuyor")
+    if not re.search(r"bekleyenler\.isEmpty|bekleyenler\.count\s*(?:>|==)\s*0", sesli_govdesi):
+        ihlaller.append("Y17 · `sesliCumle` 0 nişanda yan cümleyi atlamıyor — '0 sigils waiting' ZeroLaw'a aykırı")
+    cogul_govde = govde(metin, "cogul") or ""
+    if "bundle(for: AppLocale.code)" not in cogul_govde or "table: tablo" not in cogul_govde:
+        ihlaller.append("Y17 · `TallyMetin.cogul` uygulama dilinin `Tally` tablosunu okumuyor")
+    import plistlib
+    sd: dict[str, dict] = {}
+    for dil in ("en", "tr"):
+        yol = kok / f"CryptoHighway/Localization/{dil}.lproj/Tally.stringsdict"
+        try:
+            sd[dil] = plistlib.loads(yol.read_bytes())
+        except (OSError, ValueError) as e:
+            ihlaller.append(f"Y17 · {dil} `Tally.stringsdict` okunamadı ({e.__class__.__name__})")
+    if len(sd) == 2:
+        if set(sd["en"]) != set(sd["tr"]):
+            ihlaller.append("Y17 · `Tally.stringsdict` EN/TR anahtar kümesi ayrışıyor")
+        def kural(dil: str) -> dict:
+            g = sd[dil].get("tally.a11y.pending", {})
+            alt = [v for k, v in g.items() if isinstance(v, dict)]
+            return alt[0] if alt else {}
+        en_k, tr_k = kural("en"), kural("tr")
+        if "sigils" in en_k.get("one", "sigils") or "sigils" not in en_k.get("other", ""):
+            ihlaller.append(f"Y17 · EN tekil/çoğul yanlış (one «{en_k.get('one')}» · other «{en_k.get('other')}») — '1 sigils' hatası")
+        if not tr_k.get("other") or tr_k.get("other") == en_k.get("other"):
+            ihlaller.append("Y17 · TR `tally.a11y.pending` yok ya da EN kopyası")
+    defter = kok / "tools/numbers/tally_onaysiz_tr.txt"
+    if not defter.is_file():
+        ihlaller.append("Y17 · onaysız TR defteri `tally_onaysiz_tr.txt` YOK (KARAR 81)")
+    else:
+        satirlar = [x.split("#", 1)[0].strip() for x in defter.read_text(encoding="utf-8").splitlines()]
+        satirlar = [x for x in satirlar if x]
+        tr_sd = set(sd.get("tr", {}))
+        for k in satirlar:
+            if k not in tr and k not in tr_sd:
+                ihlaller.append(f"Y17 · defter satırı TR tablosunda yok: {k}")
+            elif k in tr and tr[k] == en.get(k):
+                ihlaller.append(f"Y17 · defter satırı TR'si EN kopyası: {k}")
+        if len(satirlar) != len(set(satirlar)):
+            ihlaller.append("Y17 · defterde yinelenen satır")
+
     # ── Y11 KASA SUNUCUDA ────────────────────────────────────────────────
     for sym in HAM_ALANLAR:
         if re.search(r"(?<![\w])" + re.escape(sym) + r"(?![\w])", cekirdek):
@@ -725,7 +790,7 @@ def main() -> int:
     if sayac.get("dugum", 0) == 0 or sayac.get("en", 0) == 0:
         print("🔴 VAKUM — hiçbir düğüm/dize taranmadı; yeşil bu hâlde anlamsızdır")
         return 1
-    print(f"✅ TALLY — on yedi yasa tutuyor · {sayac.get('dugum')} düğüm · {sayac.get('sayac')} sayaç sınıflı · çalışan sınav yeşil")
+    print(f"✅ TALLY — on sekiz yasa tutuyor · {sayac.get('dugum')} düğüm · {sayac.get('sayac')} sayaç sınıflı · çalışan sınav yeşil")
     return 0
 
 

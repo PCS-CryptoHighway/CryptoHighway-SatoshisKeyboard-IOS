@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  THE TALLY · bekleyen nişan sayısı (KARAR 87 e, Blok 143). Türkçede CLDR'ye
+  göre tek çoğul biçim vardır: `other` ("1 nişan" · "3 nişan").
+  0 nişanda yan cümle kodda kurulmaz. 🔒 Nöbet: tally_icerik_guard.py Y17
+-->
+<plist version="1.0">
+<dict>
+	<key>tally.a11y.pending</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@sigils@</string>
+		<key>sigils</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d nişan bekliyor</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

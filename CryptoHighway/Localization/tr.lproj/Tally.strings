@@ -33,7 +33,8 @@
 "tally.source.steps" = "%1$@ → %2$@";
 "tally.channel" = "Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış relikler, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.";
 "tally.bought.rule" = "Satın alınan parça buraya hiçbir şey yazmaz. Kuşan ve onunla zincir kur — kullanım yazar.";
-"tally.a11y.line" = "Çetele %1$d, düğüm %2$d / %3$d, %4$@, %5$d nişan bekliyor. Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış relikler, tamamlanmış hatlar.";
+"tally.a11y.line" = "Çetele %1$d, %2$@";
+"tally.a11y.line.pending" = "Çetele %1$d, %2$@, %3$@";
 "tally.a11y.next" = "sonraki düğüm %1$d";
 "tally.a11y.ceiling" = "hat %1$d'de biter, sayım bitmez";
 "tally.a11y.knot.drawn" = "%1$@, dolapta";

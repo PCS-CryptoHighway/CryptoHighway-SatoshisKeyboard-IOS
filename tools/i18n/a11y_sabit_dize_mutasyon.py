@@ -48,9 +48,9 @@ MUTASYONLAR = [
     ("K8 kodda anahtar yazım hatası", "A2", QUEST,
      'AppLocale.t("a11y.quests.zero")', 'AppLocale.t("a11y.quest.zero")'),
     ("K9 onaysız TR satırı EN kopyası", "A3", TR,
-     '"a11y.relics.zero" = "Henüz relic yok, başlamadı";', '"a11y.relics.zero" = "No relics yet, not started";'),
+     '"a11y.relics.owned" = "%2$d relic\'ten %1$d elde";', '"a11y.relics.owned" = "%1$d of %2$d relics owned";'),
     ("K10 defterde yinelenen satır", "A3", DEFTER,
-     "a11y.chains.zero\n", "a11y.chains.zero\na11y.chains.zero\n"),
+     "a11y.relics.owned     #", "a11y.relics.owned\na11y.relics.owned     #"),
     ("K11 istisnanın dizesi değişir (bayat istisna)", "A4", KLAVYE,
      'Text(verbatim: "Satoshi\'s Keyboard")', 'Text(verbatim: "Satoshi’s Keyboard")'),
     ("K12 modifier deseni bozulur (vakum)", "A5", NOBET,
@@ -64,6 +64,12 @@ MUTASYONLAR = [
      '? AppLocale.t("a11y.chains.of", s.currentChain, s.targetChain) // eski: "3 of 12 chains"'),
     ("K15 value: yedeği İngilizce kalır (yeşil kalmalı)", None, USTBAR,
      'AppLocale.t("sk.bar.menu", value: "Menu")', 'AppLocale.t("sk.bar.menu", value: "Open the menu")'),
+    ("K16 EN'de olmayan 'hedef' geri gelir (Blok 143)", "A7", TR,
+     '"a11y.relics.owned" = "%2$d relic\'ten %1$d elde";', '"a11y.relics.owned" = "%1$d relic elde, hedef %2$d";'),
+    ("K17 kesmeli sözcükle ekli kesir (motor '2'yi' basar)", "A7", TR,
+     '"a11y.relics.owned" = "%2$d relic\'ten %1$d elde";', '"a11y.relics.owned" = "%2$d relic\'in %1$d\'i elde";'),
+    ("K18 anahtarı target olan satırda 'hedef' serbest (yeşil kalmalı)", None, TR,
+     '"a11y.target.zero" = "Başlamadı, hedef %d";', '"a11y.target.zero" = "Henüz başlamadı, hedef %d";'),
 ]
 
 

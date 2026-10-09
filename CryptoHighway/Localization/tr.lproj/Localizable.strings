@@ -2625,7 +2625,7 @@
 "a11y.chains.zero" = "Henüz zincir yok, hedef %d";
 "a11y.quests.claimed" = "%2$d görevin %1$d'i toplandı";
 "a11y.quests.zero" = "Henüz görev toplanmadı, başlamadı";
-"a11y.relics.owned" = "%1$d relic elde, hedef %2$d";
+"a11y.relics.owned" = "%2$d relic'ten %1$d elde";
 "a11y.relics.zero" = "Henüz relic yok, başlamadı";
 "a11y.target.of" = "%1$d, hedef %2$d";
 "a11y.target.zero" = "Başlamadı, hedef %d";
