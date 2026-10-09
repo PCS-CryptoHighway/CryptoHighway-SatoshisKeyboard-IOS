@@ -68,7 +68,7 @@ def main():
         sonuc.append(ok)
 
     adim("MS1 · TR leverage.contract silinir", "Y1", lambda: degis(
-        TR, '"trade.leverage.contract" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıraç = Keyboard seviyesi + 1 (seviye 0 = 1x).";\n', ""))
+        TR, '"trade.leverage.contract" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıraç = klavye seviyesi + 1 (seviye 0 = 1x).";\n', ""))
     adim("MS2 · TR vip.guardrail = EN", "Y1", lambda: degis(
         TR, '"vip.guardrail" = "VIP kozmetik ve konfordur',
         '"vip.guardrail" = "VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought.";\n"vip.guardrail.eski" = "VIP kozmetik ve konfordur'))

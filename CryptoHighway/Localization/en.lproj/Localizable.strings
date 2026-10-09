@@ -3179,6 +3179,7 @@
    ve bir COMPLIANCE cumlesi tasiyordu. */
 "trial.feel.body" = "Trade at %@x — the %@ Keyboard feel, %@ uses. In-game — virtual currency only.";
 "trial.feel.topTier" = "top-tier";
+"trial.feel.body.genel" = "Trade at %@x — the %@ Keyboard feel, %@ uses. In-game — virtual currency only.";
 "positions.closeAll.body" = "Closes all %@ positions at current prices. Virtual $ balance updates.";
 
 /* YEREL BILDIRIMLER TR'ye CEVRILDI (2026-08-17). C13 yalniz enterpolasyonlu

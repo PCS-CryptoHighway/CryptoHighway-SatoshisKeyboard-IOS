@@ -502,7 +502,10 @@ struct LongShortSheet: View {
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlSoluk)
                     }
-                    Text(String(format: AppLocale.t("trial.feel.body"), "\(lev)", s.tierLabel ?? AppLocale.t("trial.feel.topTier"), "\(uses)"))
+                    // Kademe adı varsa "<Kademe> Keyboard" özel addır (KARAR 57 d);
+                    // yoksa cümle sıradan eşyayı anar → TR "klavye" (Blok 150).
+                    Text(s.tierLabel.map { String(format: AppLocale.t("trial.feel.body"), "\(lev)", $0, "\(uses)") }
+                         ?? String(format: AppLocale.t("trial.feel.body.genel"), "\(lev)", AppLocale.t("trial.feel.topTier"), "\(uses)"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)

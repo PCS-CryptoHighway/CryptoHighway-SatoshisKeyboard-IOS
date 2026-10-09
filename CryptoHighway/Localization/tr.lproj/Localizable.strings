@@ -277,7 +277,7 @@
 "errors.backend.limitReached" = "Bu işlem için limite ulaştınız";
 "errors.backend.insufficientUSD" = "Bu işlem için yeterli Sanal $ yok";
 "errors.backend.insufficientGold" = "Bu işlem için yeterli Gold yok";
-"errors.backend.keyboardRequired" = "Bu özellik için Klavye giymelisin";
+"errors.backend.keyboardRequired" = "Bu özellik için klavye kuşanmalısın";
 /* Misafir kapısı — claim/emir adlı hesap ister (account-link.guard) */
 "errors.backend.accountLinkRequired" = "Misafir kayıt oynar, toplayamaz. Ödülü almak için hesabını bağla.";
 "guest.claim.gateTitle" = "Kayıt bir isim taşımalı";
@@ -379,7 +379,7 @@
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
 //Quantum Forge
-"Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
+"Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye.";
 
 //Tutorials
 "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Abonelikler aylık ekipman + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her upgrade sadece oynayarak ulaşılabilir.";
@@ -1182,7 +1182,7 @@
 "forge.sheet.selectItem" = "İşlenecek Eşyayı Seç";
 "forge.sheet.selectSacrifice" = "Feda Seç";
 "forge.empty.items.title" = "Henüz işlenebilir eşyan yok";
-"forge.empty.items.reason" = "Yalnız Master eşyalar işlenir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
+"forge.empty.items.reason" = "Yalnız Master eşyalar işlenir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye.";
 "forge.empty.items.how" = "Omegatsu düşüşlerinden ya da abonelik ödüllerinden kazanılır.";
 "forge.empty.sacrifice.title" = "Feda adayı yok";
 /* bkz. en.lproj — C3 kabul edilmis borc (D4 bekleyen copy). */
@@ -1249,7 +1249,7 @@
 "tier.tut.ladder.header" = "MERDİVEN";
 "tier.tut.standard.range" = "+0 → +9";
 "tier.tut.standard.desc" = "Düşmeyen basamaklar. Temel şans %100. Yine de aynı seviyeden bir kopya yakarsın — ya da yerine bir Copy Scroll.";
-"tier.tut.standard.example" = "Keyboard +0 → Keyboard +9";
+"tier.tut.standard.example" = "Klavye +0 → Klavye +9";
 "tier.tut.paragon.range" = "+0 → +999";
 "tier.tut.paragon.desc" = "Zarın dişini gösterdiği yer. Dipte %99; ondan sonra her basamakta %0,0748 eriyor. Paragon'un tepesine varmadan çok önce temel şans %25 tabanına oturur.";
 "tier.tut.paragon.example" = "Paragon +0 → Paragon +1";
@@ -1563,8 +1563,8 @@
 "caravan.premium.active" = "PREMIUM AKTİF";
 "caravan.premium.manage" = "ABONELİĞİ YÖNET";
 "trade.leverage.roadStarts" = "Yol 1x'te başlar";
-"trade.keyboard.roadTitle" = "KEYBOARD'UN YOLU";
-"trade.keyboard.equip" = "Keyboard'u Kuşan";
+"trade.keyboard.roadTitle" = "KLAVYENİN YOLU";
+"trade.keyboard.equip" = "Klavyeyi Kuşan";
 "trade.trial.taste" = "REFORGE'U TAT";
 "trade.trial.failed" = "REFORGE CEVAP VERMEDİ — TEKRAR DENE";
 "vip.card.membership" = "VIP ÜYELİK";
@@ -1816,9 +1816,9 @@
 
 /* W8 — kulliyat denetimi kalanları (2026-08-15): kaldıraç sözleşmesi + emir pop'u */
 "trade.order.created" = "EMİR OLUŞTU";
-"trade.leverage.contract" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıraç = Keyboard seviyesi + 1 (seviye 0 = 1x).";
-"trade.leverage.contract.alert" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıracın, Keyboard'un seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para.";
-"trade.leverage.equipToOpen" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan.";
+"trade.leverage.contract" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıraç = klavye seviyesi + 1 (seviye 0 = 1x).";
+"trade.leverage.contract.alert" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıracın, klavyenin seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para.";
+"trade.leverage.equipToOpen" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan.";
 "carousel.trust.eyebrow" = "◇  İKİ PARA. TEK KURAL.  ◇";
 
 // ── ADIM-6 Parti 1B-2 (2026-08-14) ──
@@ -2922,9 +2922,9 @@
 "market.cta.buyGold" = "GOLD Al";
 "market.err.insufficientP1x" = "Bu pozisyonu açmak için bakiye yetersiz. Sende %@ var.";
 "market.err.keyboardRequired" = "EL BOŞ";
-"market.err.keyboardBody" = "İşlem açmak için Crypto slotuna bir Keyboard kuşanmalısın.";
+"market.err.keyboardBody" = "İşlem açmak için Crypto slotuna bir klavye kuşanmalısın.";
 "market.cta.goActivity" = "Activity'ye Git";
-"founder.hero.subtitle" = "3.000 GOLD · KEYBOARD · İKİ MASTER";
+"founder.hero.subtitle" = "3.000 GOLD · KLAVYE · İKİ MASTER";
 "founder.hero.header" = "◇  İLK ON BİN  ◇";
 "chronicle.dayWatch" = "GÜN NÖBETİ";
 "chronicle.chains" = "ZİNCİR";
@@ -3082,7 +3082,7 @@
 
 "sim.notice.positions" = "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da takas yok.";
 "activity.gameModules.sub" = "DŌJŌ açık. Refleksi çalıştır, disiplini koru.";
-"trial.complete.forgePath" = "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KEYBOARD";
+"trial.complete.forgePath" = "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KLAVYE";
 "sim.notice.trade" = "Oyun içi işlem — sanal para birimi; gerçek para ya da takas yok.";
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
 "pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimidir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
@@ -3107,6 +3107,7 @@
 /* bkz. en.lproj ayni blok — C11 ic ice dize kor noktasi. */
 "trial.feel.body" = "%@x ile işlem aç — %@ Keyboard hissi, %@ kullanım. Oyun içi — yalnızca sanal para birimi.";
 "trial.feel.topTier" = "en üst tier";
+"trial.feel.body.genel" = "%@x ile işlem aç — %@ klavye hissi, %@ kullanım. Oyun içi — yalnızca sanal para birimi.";
 "positions.closeAll.body" = "Tüm %@ pozisyonu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.";
 
 /* bkz. en.lproj ayni blok — yerel bildirimlerin TR karsiliklari. */
@@ -4869,8 +4870,8 @@
 "onboarding.quantumReforge" = "Quantum Reforge";
 "market.trade.entryPrice" = "Giriş Fiyatı";
 "market.trade.entryClose" = "Giriş / Kapanış";
-"market.leverage.keyboard" = "KEYBOARD";
-"market.leverage.noKeyboard" = "KEYBOARD YOK";
+"market.leverage.keyboard" = "KLAVYE";
+"market.leverage.noKeyboard" = "KLAVYE YOK";
 "signal.barbell.riskOn" = "%10 piyasa riski aktif";
 "signal.barbell.riskOff" = "Piyasa riski kapalı";
 "orderHub.week.solo" = "NÖBETİN · BU HAFTA";

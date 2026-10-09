@@ -34,7 +34,7 @@
 "wayin.gate.slot.how" = "Eşyalar LFA'da düşer. Kervan onları Gold karşılığı listeler.";
 
 "wayin.gate.terminal.title" = "TERMİNAL KAPISI";
-"wayin.gate.terminal.key" = "Crypto yuvasına kuşanılı bir Keyboard.";
+"wayin.gate.terminal.key" = "Crypto yuvasına kuşanılı bir klavye.";
 "wayin.gate.terminal.opens" = "Terminal'de pozisyon açmak.";
 "wayin.gate.terminal.how" = "Kervan bir tanesini %d Gold'a listeler. Günde bir zincir onu öder.";
 

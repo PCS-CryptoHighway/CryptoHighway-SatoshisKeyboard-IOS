@@ -25,8 +25,10 @@ anahtar adları) kapsam dışı (KARAR 57 g).
   K2 EK — TR değerinde "Keyboard'" + Türkçe ek → 🔴 (istisna satırı dahil
      değil: tabloda adıyla durur; ürün adı "Satoshi's Keyboard'a" Server ⓘ
      aynasında onaylı, Blok 128 ayrımı → K1 izinlisiyle düşer).
-  K3 SÖZ — TR'de eşya cümle ortasında büyük "Klavye" (küçük harf + boşluk +
-     "Klavye") ve "klavye giy-" (equip = kuşan, KARAR 59) → 🔴.
+  K3 SÖZ — TR'de (tablo + Swift TR dizesi) eşya cümle ortasında büyük
+     "Klavye" (küçük harf ya da "=" + boşluk + "Klavye"; ad dizisindeki
+     ", Klavye" ögesi büyük kalır) ve "klavye giy-" (equip = kuşan, KARAR 59)
+     → 🔴.
   K4 SWIFT TR DİZESİ — `CryptoHighway/**/*.swift` dize sabitinde (yorum dışı)
      Türkçe harf VE "keyboard" birlikte → 🔴 (Satoshi's Keyboard hariç).
   K5 AYNI ROL AYNI SÖZ — `trade.keyboard.equip` TR = `trade.keyboard.equip.cta`
@@ -66,7 +68,7 @@ IZINLI = [
     re.compile(r"(?:Primal Ancient|Standard|Paragon|Ancient|Legendary)\s+Keyboard"),
 ]
 EK = re.compile(r"Keyboard[’'][a-zçğıöşü]+", re.IGNORECASE)
-BUYUK_ORTA = re.compile(r"[a-zçğıöşü,;:] Klavye")
+BUYUK_ORTA = re.compile(r"[a-zçğıöşü=] Klavye")  # liste ögesi (", Klavye") ad dizisinde büyük kalır
 GIY = re.compile(r"klavye\w*\s+giy", re.IGNORECASE)
 KLAVYE = re.compile(r"klavye", re.IGNORECASE)
 
@@ -242,6 +244,8 @@ def main() -> int:
             for d in DIZE.findall(yorumsuz(satir)):
                 if TR_HARF.search(d) and izinsiz_keyboard(d):
                     bulgu.append(f"K4 {s.relative_to(KOK)}:{n} → {d[:90]}")
+                if TR_HARF.search(d) and (BUYUK_ORTA.search(d) or GIY.search(d)):
+                    bulgu.append(f"K3 {s.relative_to(KOK)}:{n} → {d[:90]} (eşya küçük 'klavye', fiil 'kuşan')")
 
     # K5 aynı rol aynı söz
     loc = tr_tablo.get("Localizable.strings", {})

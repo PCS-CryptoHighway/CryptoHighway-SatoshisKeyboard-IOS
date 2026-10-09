@@ -32,7 +32,7 @@ MUTASYONLAR = [
     ("M4 ⓘ TR aynasına takılı", "T3", BILGI,
      '"lfa.combo": {', None),
     ("M5 Swift TR koç dizesi geri", "T4", KOC,
-     "bir Klavye kuşanılı olmalı.", "bir Klavye takılı olmalı."),
+     "bir klavye kuşanılı olmalı.", "bir klavye takılı olmalı."),
     ("M6 eski yükleme cümlesi geri (istisna yok)", "T3", TERM,
      "batarya yüklü değilse", "pil takılı değilse"),
 ]
