@@ -25,6 +25,7 @@ UY_TR = UYG / "Localization" / "tr.lproj" / "SKUyanis.strings"
 METIN = UYG / "SK" / "Uyanis" / "SKUyanisMetin.swift"
 ARCADE = UYG / "SK" / "Uyanis" / "SKUyanisArcadeSahnesi.swift"
 STRIKE = UYG / "SK" / "Uyanis" / "SKUyanisStrikeSahnesi.swift"
+SD_EN = UYG / "Localization" / "en.lproj" / "SKUyanis.stringsdict"
 
 MUTASYONLAR = [
     ("M1 uyanış cümlesi tabloya geri döner", "U1", UY_EN,
@@ -54,6 +55,11 @@ MUTASYONLAR = [
      'SKUyanisMetin.t("uyanis.tablo.baslik"), SKStrikeSaatBicimi.metin(24'),
     ("M11 TR 'bu dakika' yazılır", "U4", UY_TR,
      '"uyanis.tablo.sen" = "SEN";', '"uyanis.tablo.sen" = "SEN";\n"uyanis.tablo.dakika" = "İLK STRIKE · BU DAKİKA";'),
+    ("M12 EN tekil biçim düşer ('1 players live')", "U6", SD_EN,
+     "\t\t\t<key>one</key>\n\t\t\t<string>%d player live</string>\n", ""),
+    ("M13 canlı sayaç düz biçime döner", "U6", STRIKE,
+     'Text(verbatim: SKUyanisMetin.cogul("uyanis.tablo.canli", n))',
+     'Text(verbatim: String(format: SKUyanisMetin.t("uyanis.tablo.canli"), "\\(n)"))'),
     ("K1 yorumdaki eski anahtar sayılmaz (yeşil kalmalı)", None, ARCADE,
      "    SKArcadeYon.ad(taraf)\n", '    SKArcadeYon.ad(taraf) // eski: "uyanis.arcade.up"\n'),
 ]

@@ -87,7 +87,6 @@ enum SKUyanisMetin {
         "uyanis.sonuc.hareket": "BTC moved",
         "uyanis.sonuc.basabas": "Break-even move",
         "uyanis.tablo.baslik": "First strike · last %@ h",
-        "uyanis.tablo.canli": "%@ players live",
         "uyanis.tablo.sen": "YOU",
         "uyanis.tablo.bos": "No other strikes yet.",
         "uyanis.strike.kapaniyor": "Closing…",
@@ -159,5 +158,14 @@ enum SKUyanisMetin {
         let cozulen = AppLocale.bundle(for: AppLocale.code)
             .localizedString(forKey: key, value: yedek, table: tablo)
         return cozulen.isEmpty ? yedek : cozulen
+    }
+
+    /// Çoğul metin (`SKUyanis.stringsdict`): kural kümesi dizenin geldiği
+    /// `.lproj`ten — bundle uygulamanın SEÇİLİ dilidir (`cogul_kapisi` Y5).
+    static func cogul(_ key: String, _ n: Int) -> String {
+        let sablon = AppLocale.bundle(for: AppLocale.code)
+            .localizedString(forKey: key, value: nil, table: tablo)
+        let metin = String(format: sablon, locale: Locale(identifier: AppLocale.code), n)
+        return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: sablon, [n], dil: AppLocale.code)
     }
 }

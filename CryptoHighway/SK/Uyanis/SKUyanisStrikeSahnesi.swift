@@ -427,7 +427,7 @@ struct SKUyanisSiralama: View {
             if let n = alan.playersLive {
                 HStack(spacing: normalize(6)) {
                     Circle().fill(Color.rdlVeri).frame(width: normalize(6), height: normalize(6))
-                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.tablo.canli"), "\(n)"))
+                    Text(verbatim: SKUyanisMetin.cogul("uyanis.tablo.canli", n))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlVeri)
                 }
