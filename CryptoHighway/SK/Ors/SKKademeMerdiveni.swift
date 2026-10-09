@@ -63,7 +63,7 @@ struct SKKademeMerdiveni: View {
                 + AppLocale.t("sk.ors.merdiven.artiyok", value: "no + levels")
         }
         return SKKlavyeMerdiveni.kaldiracYazisi(b.baslangic, dil: AppLocale.paraDili) + "–" + SKKlavyeMerdiveni.kaldiracYazisi(b.bitis, dil: AppLocale.paraDili)
-            + " · " + String(format: AppLocale.t("sk.ors.merdiven.seviye", value: "%d levels"), b.seviye)
+            + " · " + AppLocale.plural("sk.ors.merdiven.seviye", b.seviye, b.seviye)
     }
 }
 

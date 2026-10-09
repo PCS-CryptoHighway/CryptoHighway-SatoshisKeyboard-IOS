@@ -22,7 +22,7 @@ kartı aynı rolü yerelde `formatItemName("Keyboard", …)` ile kuruyordu.
      `Localizable.stringsdict` girişi `sk.g.K`: biçim anahtarı `%{N+1}$#@n@`
      (N = yer tutucu sayısı; sayı sona eklenen Int), `n` one/other = Server
      `K_one`/`K_other` iOS biçimi (konumlu belirteç). `.strings` K = `_other`.
-  C2 ÇAĞRI — bu anahtarları okuyan Swift satırı `AppLocale.cogul(` çağırır;
+  C2 ÇAĞRI — bu anahtarları okuyan Swift satırı `AppLocale.plural(` (Localizable çoğul yardımcısı) çağırır;
      `String(format: AppLocale.t("sk…` ve `AppLocale.t("sk…", …)` biçimi yok.
   C3 SEFER — Server `SEFER_COGUL` alanlarının iOS anahtarı (`METIN_ESLEME`)
      EN/TR `Sefer.stringsdict`te: one = `…Bir{En,Tr}`, other = taban alan;
@@ -182,15 +182,15 @@ def main() -> int:
                 cagri += 1
                 yer_ = f"{p.relative_to(KOK)}:{no}"
                 if re.search(r'AppLocale\.t\(\s*"' + re.escape(tam) + '"', s):
-                    bulgu.append(f"C2 {yer_} {tam} AppLocale.t ile okunuyor (tekil biçim yok) — AppLocale.cogul")
-                elif "AppLocale.cogul(" not in s and "?" not in s:
-                    bulgu.append(f"C2 {yer_} {tam} AppLocale.cogul( çağrısı değil")
+                    bulgu.append(f"C2 {yer_} {tam} AppLocale.t ile okunuyor (tekil biçim yok) — AppLocale.plural")
+                elif not re.search(r'AppLocale\.(?:plural|cogul)\(\s*(?:tablo:\s*nil,\s*)?"' + re.escape(tam) + '"', s):
+                    bulgu.append(f"C2 {yer_} {tam} AppLocale.plural( çağrısı değil")
     # Dinamik anahtar (ternary) satırları: anahtar değişkeninin okunduğu yer cogul olmalı
     adalet = UYG / "SK" / "Ors" / "SKAdaletKarti.swift"
     if adalet.is_file():
         govde = adalet.read_text(encoding="utf-8")
         if re.search(r"AppLocale\.t\(\s*anahtar\b", govde):
-            bulgu.append("C2 SKAdaletKarti.swift dinamik `anahtar` AppLocale.t ile okunuyor — AppLocale.cogul")
+            bulgu.append("C2 SKAdaletKarti.swift dinamik `anahtar` AppLocale.t ile okunuyor — AppLocale.plural")
     if cagri < 8:
         bulgu.append(f"V1 Swift çağrısı {cagri} (< 8)")
 

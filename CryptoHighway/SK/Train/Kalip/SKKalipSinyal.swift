@@ -359,9 +359,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
                 }
             }
             if t.kesmeSecenekleri.isEmpty, let gereken = t.olcum.gereken {
-                SKYuzeyDurumu(metin: AppLocale.t("sk.train.p02.olcum", TrueScale.exact(gereken, dil: AppLocale.paraDili),
-                                                    TrueScale.exact(t.olcum.n, dil: AppLocale.paraDili),
-                                                    TrueScale.exact(gereken, dil: AppLocale.paraDili)))
+                SKYuzeyDurumu(metin: AppLocale.plural("sk.train.p02.olcum", TrueScale.exact(gereken, dil: AppLocale.paraDili),
+                                                         TrueScale.exact(t.olcum.n, dil: AppLocale.paraDili),
+                                                         TrueScale.exact(gereken, dil: AppLocale.paraDili), gereken))
             }
         }
     }

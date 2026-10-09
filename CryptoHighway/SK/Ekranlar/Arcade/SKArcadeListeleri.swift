@@ -90,8 +90,7 @@ struct SKArcadeTahtasi: View {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                         satir(me)
                     }
-                    SKYuzeyDurumu(metin: String(format: AppLocale.t("sk.arcade.tahta.oyuncu", value: "%@ players today"),
-                                                "\(tahta.players)"))
+                    SKYuzeyDurumu(metin: AppLocale.plural("sk.arcade.tahta.oyuncu", "\(tahta.players)", tahta.players))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
@@ -113,7 +112,7 @@ struct SKArcadeTahtasi: View {
             Spacer(minLength: 0)
             Text(verbatim: SKStrikeBicim.isaretliDolar(r.profit, dil: AppLocale.paraDili))
                 .foregroundStyle(skParaYonRengi(r.profit))
-            Text(verbatim: String(format: AppLocale.t("sk.arcade.tahta.tur", value: "%@ rounds"), "\(r.rounds)"))
+            Text(verbatim: AppLocale.plural("sk.arcade.tahta.tur", "\(r.rounds)", r.rounds))
                 .foregroundStyle(Color.rdlSoluk)
                 .frame(width: normalizeWidth(72), alignment: .trailing)
         }

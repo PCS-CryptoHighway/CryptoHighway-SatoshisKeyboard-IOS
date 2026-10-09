@@ -26,7 +26,14 @@ Yedi yasa:
                 anahtarı taşır ve tek biçimdir: `one` yoktur ya da `other`
                 ile aynı metindir (eski üç Localizable girişi böyle).
   E3 ÇİFT     — `.stringsdict`e taşınan anahtar aynı tablonun `.strings`inde
-                (EN ya da TR) kalmaz: iki kaynak, iki gerçek.
+                (EN ya da TR) kalmaz: iki kaynak, iki gerçek. TEK İSTİSNA
+                (Blok 178): Server aynası çoğul — `AYNA.json › i18n.cogul`
+                (`ayna.py --i18n` yazar) ve Sefer `SEFER_COGUL` anahtarları
+                (`AYNA_COGUL_SEFER`); Server sözleşmesi `.strings` K = `_other`
+                (Server tohumu onu okur), bayt bayt `other` ile aynı olmalı —
+                ayrışırsa yine KIRMIZI. Çalışma anında stringsdict kazanır.
+                Bu anahtarlar E1 taramasından da düşer (tekil biçim
+                stringsdict'te); `ayna_178_guard` girişleri Server'a karşı sınar.
   E4 ÇAĞRI    — `.stringsdict` anahtarını bir çağrının ilk argümanı olarak
                 okuyan her Swift satırı bir çoğul yardımcısından geçer
                 (`cogul(` / `.plural(`). Ölçüm (Blok 156, swiftc): `t()`/`tf()`
@@ -60,6 +67,8 @@ KOK = Path(__file__).resolve().parents[2]
 YEREL = KOK / "CryptoHighway/Localization"
 KAYNAK = KOK / "CryptoHighway"
 ISTISNA = KOK / "tools/i18n/en_cogul_istisna.txt"
+AYNA = KOK / "CryptoHighway/SK/Bilgi/icerik/AYNA.json"
+AYNA_COGUL_SEFER = {"sefer.returned.body", "sefer.calibration.counter"}   # Server SEFER_COGUL (ayna_178 C3)
 
 # Kapsam tabanı: 81 tarama isabeti + 15 mevcut çoğul girişi (Localizable 13 ·
 # Tally 1 · SKUyanis 1) = 96 (Blok 156 başı).
@@ -100,6 +109,25 @@ def stringsdict_oku(yol):
         return plistlib.load(f)
 
 
+def ayna_cogul():
+    """Server aynası çoğul anahtarları (E3 istisnası): AYNA.json › i18n.cogul + Sefer."""
+    try:
+        import json
+        liste = json.loads(AYNA.read_text(encoding="utf-8")).get("i18n", {}).get("cogul") or []
+    except Exception:
+        liste = []
+    return {("Localizable", k) for k in liste} | {("Sefer", k) for k in AYNA_COGUL_SEFER}
+
+
+def tek_bicim(giris):
+    """Tek değişkenli ayna girişinin `other` biçimi, konumlu belirteç konumsuza indirilmiş
+    (`.strings` K = `_other` karşılaştırması için)."""
+    dg = list(degiskenler(giris).values())
+    if len(dg) != 1:
+        return None
+    return re.sub(r"%\d+\$", "%", dg[0].get("other", ""))
+
+
 def degiskenler(giris):
     return {k: v for k, v in giris.items()
             if isinstance(v, dict) and v.get("NSStringFormatSpecTypeKey") == "NSStringPluralRuleType"}
@@ -134,10 +162,12 @@ def main():
     en_str = {t: strings_oku(en_dir / f"{t}.strings") for t in tablolar}
     tr_str = {t: strings_oku(tr_dir / f"{t}.strings") for t in tablolar}
 
+    AYNA_COGUL = ayna_cogul()
     for t in tablolar:
+        en_sd_t = stringsdict_oku(en_dir / f"{t}.stringsdict")
         for k, v in en_str[t].items():
             adlar = tara(v)
-            if adlar:
+            if adlar and not ((t, k) in AYNA_COGUL and k in en_sd_t):
                 isabet[k] = (t, adlar)
 
     # E1
@@ -183,7 +213,13 @@ def main():
                 for ad, d in degiskenler(tr_sd[k]).items():
                     if "one" in d and d["one"] != d.get("other"):
                         kirmizi.append(f"E2 TR {t}.stringsdict {k}.{ad}: TR tek biçim — `one` ≠ `other`")
-            if k in en_str.get(t, {}) or k in tr_str.get(t, {}):
+            if (t, k) in AYNA_COGUL:
+                for dil, st, sdd in (("EN", en_str.get(t, {}), en_sd), ("TR", tr_str.get(t, {}), tr_sd)):
+                    bek = tek_bicim(sdd.get(k, {}))
+                    if k in st and (bek is None or re.sub(r"%\d+\$", "%", st[k]) != bek):
+                        kirmizi.append(f"E3 AYNA ÇİFTİ: {dil} {t}.strings {k} «{st[k]}» ≠ stringsdict other «{bek}» "
+                                       f"(Server sözleşmesi: .strings K = _other)")
+            elif k in en_str.get(t, {}) or k in tr_str.get(t, {}):
                 kirmizi.append(f"E3 ÇİFT: {k} hem {t}.stringsdict hem {t}.strings — .strings satırı kalkar")
         for k in tr_sd:
             if k not in en_sd:

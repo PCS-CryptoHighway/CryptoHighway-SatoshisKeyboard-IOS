@@ -51,6 +51,15 @@ iOS `Localizable.strings` bu evin AYNASIDIR; yön **Server → iOS**.
     Server → iOS çevirimini (bayt bayt) hem iOS → Server çözümünü (tohumun
     kuralı) karşılaştırır.
 
+═══ ÇOĞUL — `i18n.cogul` (iOS Blok 178 · Server Blok 166) ════════════════════
+Server i18next v4 çoğulu: `K_one` + `K_other`, çıplak K yok; `index.json ›
+i18n.cogul` = {"grup:K": "pN"}. iOS karşılığı (Server manifestinin `bicim.
+cogul` cümlesi): `.strings` K = `_other` (Server tohumu bunu okur) ve
+`Localizable.stringsdict` K → biçim `%{N+1}$#@n@`, `n` one/other = iOS biçimi
+(konumlu belirteç; sayı sona eklenen Int, `AppLocale.cogul` ile okunur).
+Ayna stringsdict'te yalnız kendi işaretli bloğunu yazar; dosyanın geri kalanı
+(yerli çoğullar, üst yorum) dokunulmaz. `--dogrula` girişleri bayt bayt sınar.
+
 Kullanım:
   python3 tools/sk-bilgi/ayna.py --yaz             # ⓘ: Server'dan kopyalar, manifest yazar
   python3 tools/sk-bilgi/ayna.py --denetle         # ⓘ: yazmaz; fark varsa çıkış 1 (--dogrula aynı)
@@ -288,6 +297,10 @@ I18N_MANIFEST = SUNUCU / "src" / "content" / "sk" / "index.json"
 DILLER = ("en", "tr")
 STRINGS = {d: KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Localizable.strings"
            for d in DILLER}
+STRINGSDICT = {d: KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Localizable.stringsdict"
+               for d in DILLER}
+COGUL_BAS = "\t<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->"
+COGUL_SON = "\t<!-- ── /sk.* çoğul aynası ── -->"
 I18N_EN_AZ = 700           # vakum çapası: bugün 862; katalog bir turda yarılanırsa nöbet görsün
 
 # `"sk.grup.anahtar" = "değer";` — tohumun ve A4'ün düzenli ifadesiyle BİREBİR.
@@ -354,6 +367,71 @@ def jsona(ham: str) -> tuple[str, list[str]]:
 
     yeni = YUZDE_YA_DA_BELIRTEC.sub(cevir, ios_coz(ham))
     return yeni.replace("\0", "%" if ozgun else "%%"), ozgun
+
+
+def konumlu(v: str) -> str:
+    """Konumsuz belirteçleri görünüş sırasıyla `%i$…` yapar (stringsdict
+    değişkeninin içinde konumsuz belirteç argüman sırasını kaydırır)."""
+    sira = 0
+
+    def cevir(m: re.Match) -> str:
+        nonlocal sira
+        if m.group(0) == "%%" or m.group(1):
+            return m.group(0)
+        sira += 1
+        return "%" + f"{sira}$" + m.group(0)[1:]
+
+    return YUZDE_YA_DA_BELIRTEC.sub(cevir, v)
+
+
+def cogul_girisi(one: str, other: str) -> dict:
+    """Çözülmüş (kaçışsız) iOS biçimleri → stringsdict girişi. Sayı sona eklenen Int."""
+    n = sum(1 for m in YUZDE_YA_DA_BELIRTEC.finditer(other) if m.group(0) != "%%")
+    return {"NSStringLocalizedFormatKey": f"%{n + 1}$#@n@",
+            "n": {"NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+                  "NSStringFormatValueTypeKey": "d", "one": konumlu(one), "other": konumlu(other)}}
+
+
+def _xml(v: str) -> str:
+    return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def cogul_blogu(girisler: dict[str, dict]) -> list[str]:
+    satir = [COGUL_BAS]
+    for k in sorted(girisler):
+        g = girisler[k]
+        n = g["n"]
+        satir += [f"\t<key>{_xml(k)}</key>", "\t<dict>",
+                  "\t\t<key>NSStringLocalizedFormatKey</key>",
+                  f"\t\t<string>{_xml(g['NSStringLocalizedFormatKey'])}</string>",
+                  "\t\t<key>n</key>", "\t\t<dict>",
+                  "\t\t\t<key>NSStringFormatSpecTypeKey</key>", f"\t\t\t<string>{n['NSStringFormatSpecTypeKey']}</string>",
+                  "\t\t\t<key>NSStringFormatValueTypeKey</key>", f"\t\t\t<string>{n['NSStringFormatValueTypeKey']}</string>",
+                  "\t\t\t<key>one</key>", f"\t\t\t<string>{_xml(n['one'])}</string>",
+                  "\t\t\t<key>other</key>", f"\t\t\t<string>{_xml(n['other'])}</string>",
+                  "\t\t</dict>", "\t</dict>"]
+    return satir + [COGUL_SON]
+
+
+def stringsdict_oku(d: str) -> dict:
+    import plistlib
+    yol = STRINGSDICT[d]
+    if not yol.is_file():
+        raise Olculemedi(f"iOS stringsdict yok: {yol.relative_to(KOK)}")
+    with open(yol, "rb") as f:
+        return plistlib.load(f)
+
+
+def stringsdict_yaz(d: str, girisler: dict[str, dict]) -> None:
+    yol = STRINGSDICT[d]
+    satirlar = yol.read_text(encoding="utf-8").split("\n")
+    if COGUL_BAS in satirlar:
+        a = satirlar.index(COGUL_BAS)
+        b = satirlar.index(COGUL_SON, a)
+        del satirlar[a:b + 1]
+    son = max(i for i, x in enumerate(satirlar) if x.strip() == "</dict>")
+    satirlar[son:son] = cogul_blogu(girisler)
+    yol.write_text("\n".join(satirlar), encoding="utf-8")
 
 
 # Öz-sınav: (JSON değeri, özgün) ↔ iOS ham — iki yönde. Her biri gerçek bir sınıf.
@@ -473,7 +551,27 @@ def server_katalogu() -> dict:
                 if re.search(BELIRTEC, v.replace("%%", "")):
                     hata.append(f"{d}: {tam} yer tutucusuz dizede biçim belirteci "
                                 f"(iOS'ta canlı `String(format:)` belirteci olurdu)")
-    return {"sozluk": sozluk, "ozgun": ozgun, "grup": gruplar,
+    # ── Çoğul (Blok 166/178): K_one + K_other → .strings K (= _other) + stringsdict K ──
+    cogul: dict[str, dict[str, tuple[str, str, list[str]]]] = {d: {} for d in DILLER}
+    for gk in sorted(man.get("cogul") or {}):
+        g, k = gk.split(":", 1)
+        tam = f"sk.{g}.{k}"
+        for d in DILLER:
+            one, other = sozluk[d].pop(f"{tam}_one", None), sozluk[d].pop(f"{tam}_other", None)
+            oz_one = ozgun.pop((d, f"{tam}_one"), [])
+            oz = ozgun.pop((d, f"{tam}_other"), [])
+            if one is None or other is None:
+                hata.append(f"Server {d}: çoğul {gk} için {k}_one/_other eksik")
+                continue
+            if tam in sozluk[d]:
+                hata.append(f"Server {d}: çoğul {gk} çıplak {k} de taşıyor (v4: çıplak K yok)")
+            if oz_one != oz:
+                hata.append(f"Server {d}: çoğul {gk} _one/_other yer tutucuları ayrı")
+            sozluk[d][tam] = other
+            if oz:
+                ozgun[(d, tam)] = oz
+            cogul[d][tam] = (one, other, oz)
+    return {"sozluk": sozluk, "ozgun": ozgun, "grup": gruplar, "cogul": cogul,
             "kaynakOzet": kaynak_ozet, "hata": hata}
 
 
@@ -568,8 +666,17 @@ def i18n_olc() -> dict:
                 # İleri yön tuttu ama geri çözüm tutmuyor: çevirici asimetrik.
                 ters.append((tam, jsona(ham)[0], deger))
         fazla = [t for t in kayit if t not in sozluk]
+        cogul_bek: dict[str, dict] = {}
+        for tam, (one, other, oz) in sk["cogul"][d].items():
+            try:
+                cogul_bek[tam] = cogul_girisi(ios_coz(iosa(one, oz)), ios_coz(iosa(other, oz)))
+            except ValueError as e:
+                sonuc["hata"].append(f"{d}: çoğul {tam} çevrilemedi: {e}")
+        sd = stringsdict_oku(d)
+        cogul_fark = [t for t, g in cogul_bek.items() if sd.get(t) != g]
         sonuc["dil"][d] = {"satirlar": satirlar, "kayit": kayit, "eksik": eksik,
-                           "degisen": degisen, "ters": ters, "fazla": fazla, "server": len(sozluk)}
+                           "degisen": degisen, "ters": ters, "fazla": fazla, "server": len(sozluk),
+                           "cogul": cogul_bek, "cogulFark": cogul_fark}
         sonuc["hedefOzet"].update(hedef_ozeti(d, sozluk, kayit, sk["grup"]))
     return sonuc
 
@@ -594,6 +701,10 @@ def i18n_dogrula() -> int:
             hatalar.append(f"{d}: değişen {t}: iOS «{ham}» ≠ Server «{bek}»")
         for t, coz, deger in o["ters"]:
             hatalar.append(f"{d}: ters yön {t}: iOS çözümü «{coz}» ≠ Server JSON «{deger}»")
+        fark += len(o["cogulFark"])
+        for t in o["cogulFark"]:
+            hatalar.append(f"{d}: çoğul {t}: Localizable.stringsdict girişi Server _one/_other ile aynı değil "
+                           f"(`ayna.py --i18n` koş)")
     en_say = olcum["dil"]["en"]["server"]
     if en_say < I18N_EN_AZ:
         hatalar.append(f"Server katalogu küçülmüş: {en_say} anahtar (< {I18N_EN_AZ})")
@@ -624,7 +735,8 @@ def i18n_dogrula() -> int:
         "en": olcum["dil"]["en"]["server"], "tr": olcum["dil"]["tr"]["server"],
         "grup": len(sk["grup"]), "fark": fark, "hata": len(hatalar),
         "fazla": {d: len(v) for d, v in fazla.items()},
-        "yuzdeKacisli": yuzde, "ozSinav": len(OZ_SINAV)}, ensure_ascii=False)
+        "yuzdeKacisli": yuzde, "ozSinav": len(OZ_SINAV),
+        "cogul": len(olcum["dil"]["en"]["cogul"])}, ensure_ascii=False)
     for d in DILLER:
         if fazla[d]:
             print(f"ⓘ  {d}: FAZLA {len(fazla[d])} sk.* (iOS'ta var, Server'da yok — silinmedi, "
@@ -640,7 +752,7 @@ def i18n_dogrula() -> int:
     print(f"✅ i18n ayna taze: EN {olcum['dil']['en']['server']} · TR {olcum['dil']['tr']['server']} "
           f"anahtar · {len(sk['grup'])} grup · fark 0 · iki yön (Server → iOS bayt bayt, iOS → Server "
           f"çözüm) · yüzde kaçışlı {yuzde} · öz-sınav {len(OZ_SINAV)}/{len(OZ_SINAV)} · "
-          f"fazla EN {len(fazla['en'])} / TR {len(fazla['tr'])}")
+          f"fazla EN {len(fazla['en'])} / TR {len(fazla['tr'])} · çoğul {len(olcum['dil']['en']['cogul'])} stringsdict")
     print("ÖZET " + ozet_satiri)
     return 0
 
@@ -698,6 +810,13 @@ def i18n_yaz() -> int:
         if lint.returncode != 0:
             print(f"🔴 plutil -lint {d}: {(lint.stdout + lint.stderr).strip()}")
             return 1
+        if o["cogulFark"]:
+            stringsdict_yaz(d, o["cogul"])
+            lint = subprocess.run(["plutil", "-lint", str(STRINGSDICT[d])], capture_output=True, text=True)
+            if lint.returncode != 0:
+                print(f"🔴 plutil -lint {d} stringsdict: {(lint.stdout + lint.stderr).strip()}")
+                return 1
+        rapor[-1] += f" · çoğul stringsdict {len(o['cogulFark'])}/{len(o['cogul'])}"
 
     # Manifest: yazımdan SONRA yeniden ölç (hedef özeti diskteki hâlden).
     son = i18n_olc()
@@ -712,8 +831,11 @@ def i18n_yaz() -> int:
             "yuzde": "yerTutucu anahtarında JSON % ↔ iOS %%; yer tutucusuz dizede % aynen",
             "yerTutucu": "{{pN}} ↔ index.json › i18n.yerTutucu özgün belirteci, görünüş sırasıyla",
             "kacis": "ters bölü, çift tırnak, satır sonu, sekme",
+            "cogul": "i18n.cogul K_one/K_other → .strings K = _other + Localizable.stringsdict K "
+                     "(%{N+1}$#@n@, konumlu belirteç, sayı sona eklenen Int)",
         },
         "anahtar": {d: son["dil"][d]["server"] for d in DILLER},
+        "cogul": sorted(son["dil"]["en"]["cogul"]),
         "grup": len(sk["grup"]),
         "kaynakOzet": son["sk"]["kaynakOzet"],
         "hedefOzet": son["hedefOzet"],

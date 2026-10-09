@@ -165,7 +165,7 @@ enum SKTahtaKulvari: String, CaseIterable, Identifiable {
         switch self {
         case .arcade: return SKSanalDolar.pnl(v, dil: dil)
         case .volume: return SKSanalDolar.metin(v, dil: dil)
-        case .lfa, .mergeFall, .arena: return AppLocale.t("sk.boards.puan", SKSayi.sayi(v, hane: 0, dil: dil))
+        case .lfa, .mergeFall, .arena: return AppLocale.plural("sk.boards.puan", SKSayi.sayi(v, hane: 0, dil: dil), Int(v.rounded()))
         default: return SKSanalDolar.yuzde(v, dil: dil)
         }
     }

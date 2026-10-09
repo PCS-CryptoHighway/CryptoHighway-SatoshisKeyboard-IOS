@@ -128,7 +128,7 @@ struct SKAdaletKarti: View {
             }
             if let aktif, let kalan = SKAdaletDogrulama.donuseKalan(aktif) {
                 satir(AppLocale.t("sk.ors.adalet.donus", value: "Seed reveals in"),
-                      String(format: AppLocale.t("sk.ors.adalet.atis", value: "%d rolls"), kalan), veri: false)
+                      AppLocale.plural("sk.ors.adalet.atis", kalan, kalan), veri: false)
             }
             if let son = servis.defter.first?.roll {
                 satir(AppLocale.t("sk.ors.adalet.sonatis", value: "Last roll"),
@@ -186,8 +186,9 @@ struct SKAdaletKarti: View {
         if r.denetlenen == 0 {
             return AppLocale.t("sk.ors.adalet.hicyok", value: "No revealed rolls yet — the seed turns after its rolls.")
         }
-        let anahtar = r.hepsiTutuyor ? "sk.ors.adalet.tutuyor" : "sk.ors.adalet.tutmuyor"
-        return String(format: AppLocale.t(anahtar), r.tutan, r.denetlenen)
+        // Çoğul Server 166 `ors:adalet.*` (sayı = p2, denetlenen): sona eklenen Int seçer.
+        if r.hepsiTutuyor { return AppLocale.plural("sk.ors.adalet.tutuyor", r.tutan, r.denetlenen, r.denetlenen) }
+        return AppLocale.plural("sk.ors.adalet.tutmuyor", r.tutan, r.denetlenen, r.denetlenen)
     }
 
     private var sonucRengi: Color {

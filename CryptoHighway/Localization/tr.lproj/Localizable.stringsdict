@@ -608,5 +608,135 @@
 			<string>%1$@ Eşya</string>
 		</dict>
 	</dict>
+	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->
+	<key>sk.arcade.tahta.oyuncu</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>bugün %1$@ oyuncu</string>
+			<key>other</key>
+			<string>bugün %1$@ oyuncu</string>
+		</dict>
+	</dict>
+	<key>sk.arcade.tahta.tur</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ tur</string>
+			<key>other</key>
+			<string>%1$@ tur</string>
+		</dict>
+	</dict>
+	<key>sk.boards.puan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ puan</string>
+			<key>other</key>
+			<string>%1$@ puan</string>
+		</dict>
+	</dict>
+	<key>sk.ors.adalet.atis</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d atış</string>
+			<key>other</key>
+			<string>%1$d atış</string>
+		</dict>
+	</dict>
+	<key>sk.ors.adalet.tutmuyor</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d / %2$d açık atış tutuyor ✗</string>
+			<key>other</key>
+			<string>%1$d / %2$d açık atış tutuyor ✗</string>
+		</dict>
+	</dict>
+	<key>sk.ors.adalet.tutuyor</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d / %2$d açık atış tutuyor ✓</string>
+			<key>other</key>
+			<string>%1$d / %2$d açık atış tutuyor ✓</string>
+		</dict>
+	</dict>
+	<key>sk.ors.merdiven.seviye</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d seviye</string>
+			<key>other</key>
+			<string>%1$d seviye</string>
+		</dict>
+	</dict>
+	<key>sk.train.p02.olcum</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%4$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ işlemde açılır · şu an %2$@/%3$@</string>
+			<key>other</key>
+			<string>%1$@ işlemde açılır · şu an %2$@/%3$@</string>
+		</dict>
+	</dict>
+	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>
