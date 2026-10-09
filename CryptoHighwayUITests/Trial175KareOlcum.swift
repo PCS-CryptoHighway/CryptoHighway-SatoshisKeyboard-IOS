@@ -57,12 +57,15 @@ final class Trial175KareOlcum: XCTestCase {
         let rozet = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label == %@", tr ? "DENEME" : "TRIAL"))
         olc("deneme-sozu-sayisi", dil, "\(rozet.count)")
-        let bilgi = app.descendants(matching: .any).matching(NSPredicate(
-            format: "label == %@ AND hint == %@", tr ? "Bu ne?" : "What is this?",
-            tr ? "Reforge denemesi ve deneme klavyesi" : "Reforge trial and trial keyboard")).firstMatch
-        olc("forge-trial-bilgi", dil, bilgi.exists ? "VAR" : "yok")
+        // ⓘ düğmeleri aynı etiketi taşır ("What is this?"); hint sorgulanamaz →
+        // sayı: deneme klavyesi yokken seçicide 1 (forge.master), varken 2.
+        let bilgiler = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", tr ? "Bu ne?" : "What is this?"))
+        olc("bilgi-dugmesi-sayisi", dil, "\(bilgiler.count)")
+        let bilgi = bilgiler.element(boundBy: max(0, bilgiler.count - 1))
+        olc("forge-trial-bilgi", dil, rozet.count > 0 && bilgiler.count >= 2 ? "VAR" : "yok")
         kaydet("secici", dil)
-        if bilgi.exists && bilgi.isHittable {
+        if rozet.count > 0 && bilgi.exists && bilgi.isHittable {
             bilgi.tap()
             Thread.sleep(forTimeInterval: 2)
             let sayfa = oge(app, tr ? "Reforge denemesi ve deneme klavyesi" : "Reforge trial and trial keyboard")
