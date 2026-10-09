@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-09 · iOS Blok 143 · KARAR 88 (uyanış tek söz) + a11y DÜZELT + Tally özeti (KARAR 87 e) (dal `sk-ios-k88` ← `sk-ios-koken-bandi` fac13623, worktree `../IOS-k88`; sunucu kökü `Server-136` 9a2ed6a2; Opus 5.5 · High; orkestra local_1ba99a12) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` Blok 143, Blok 139'dan SONRA)
+- **taban:** tam nöbet `SK_SUNUCU_WORKTREE=Server-136` fac13623'te **443 · 🔴 2** (`sk_i18n_ayna_guard` + `sk_bilgi_kapsami_guard`: Server-136'nın yeni `ors`/`boards`/ⓘ TR'si iOS aynasına inmemiş — paralel iOS Blok 137 `sk-ios-ayna-136`ın işi; bu dilim `Localizable.strings` aynasına yazmaz).
+- **(2a) 🔴** yeni nöbet `tools/i18n/uyanis_tek_kaynak_guard.py` (U1 uyanış literali kalkar · U2 katalog `sk.arcade.gitti*` + `SKArcadeYon.ad` · U3 kendi satırı ad/SEN · U4 pencere sunucudan · U5 vakum) → **🔴 24** (U4 zaten yeşil: iOS başlığı `windowHours` basıyor). `NOBET_TABANI` 443 → 444.
+
 ## 2026-10-09 · iOS Blok 139 · köken bandı i18n — eşya kartı mono bandı bütünüyle anahtarda (dal `sk-ios-koken-bandi` ← `sk-ios-a11y-zincir` 61efb4c0, worktree `../IOS-koken-bandi`; sunucu kökü `Server-tr-tek-cumle` a527bcc7; Opus 5.5 · High; orkestra local_1ba99a12) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` Blok 139, Blok 132'den SONRA)
 - **taban:** tam nöbet `SK_SUNUCU_WORKTREE=Server-tr-tek-cumle` 61efb4c0'da **✅ 442, KIRMIZI YOK**.
 - **(1a) 🔴** yeni nöbet `tools/i18n/koken_bandi_guard.py` (B1 bant gövdesinde sabit dize · B2 anahtar EN+TR + EN kanonik + ölü anahtar · B3 TR ≠ EN, mono büyük harf, LFA çevrilmez · B4 onaysız TR defteri `koken_bandi_onaysiz_tr.txt` · B5 bayat istisna · B6 tarih damgası uygulama dilinde · B7 vakum) → **🔴 35** (13 sabit dize: ORIGIN · LFA DROP · LEADERBOARD · EVENT · EARNED ×2 · FIRST 10,000 · OWNED · LEVEL · MASTERY · FORGED · GILDED ★ · GILDED; 11 ölü anahtar; B6 ×2). İstisna 1: `levelLabel` "MAX" (aynı rolün TR'si de MAX). `NOBET_TABANI` 442 → 443.
