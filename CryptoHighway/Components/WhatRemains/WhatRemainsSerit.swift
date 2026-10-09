@@ -148,6 +148,12 @@ struct WhatRemainsSerit: View {
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
+            // iOS Blok 163 — BASAMAK_SATIRI a11y'si (içerik paketi
+            // `sifirlanmayan-defter`): VoiceOver adı ve çıplak eşik sayısını
+            // ayrı okuyordu ("250"); şimdi tek öğe "Rung …. Reached at 250
+            // chains." (EN tekil/çoğul stringsdict, Blok 156). Görünen metin aynı.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(WhatRemainsMetin.cogul("whatRemains.a11y.rung", k.adEn, "\(k.esik)", k.esik))
 
             // 🔴 CÜMLE SUNUCUNUN. iOS tablosunda İKİNCİ bir kopyası vardı ve
             // `kirilma_karti_guard` onu yakaladı; kopya SÖKÜLDÜ. İki yerde

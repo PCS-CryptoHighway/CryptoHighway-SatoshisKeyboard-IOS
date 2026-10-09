@@ -214,7 +214,7 @@ def main() -> int:
                     or re.search(r"==\s*$", once):
                 continue
             # SF Symbol adı (üçlü seçimin dalları dahil): yalnız `systemName:` satırında, küçük harf + nokta
-            if "systemName:" in s and re.fullmatch(r"[a-z0-9]+(?:\.[a-z0-9]+)+", govde):
+            if "systemName:" in s and re.fullmatch(r"[a-z0-9]+(?:\.[a-z0-9]+)*", govde):
                 continue
             bulgu.append(f"O1 OrderPresenceCard.swift:{n} sabit dize {ham} (TR oyuncu EN görür; tablodan oku)")
     for a in ORDER_ANAHTARLARI:

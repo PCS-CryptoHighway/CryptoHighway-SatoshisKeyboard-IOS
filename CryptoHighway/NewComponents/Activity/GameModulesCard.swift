@@ -48,7 +48,8 @@ struct GameModulesCard: View {
 
                     Spacer()
 
-                    BrandChip("DŌJŌ LIVE", accent: Color.brandCyan)
+                    // iOS Blok 163: çip tablodan (DŌJŌ özel ad; LIVE → CANLI). Önce sabit EN.
+                    BrandChip(AppLocale.t("activity.gameModules.live"), accent: Color.brandCyan)
                 }
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(12))

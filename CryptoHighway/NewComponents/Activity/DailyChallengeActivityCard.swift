@@ -192,7 +192,7 @@ struct DailyChallengeActivityCard: View {
             TimelineView(.countdown(deadline: resetDeadline)) { _ in
                 // ZERO LAW — "—" bir yokluk işareti; saat henüz çözülmediyse
                 // durumu söyle. (Bu bir efor sayacı değil, yükleme hâlidir.)
-                Text(vm.resetCountdown ?? "SYNCING")
+                Text(vm.resetCountdown ?? AppLocale.t("daily.card.syncing"))   // iOS Blok 163: önce sabit EN
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())

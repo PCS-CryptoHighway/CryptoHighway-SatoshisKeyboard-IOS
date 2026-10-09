@@ -5319,3 +5319,10 @@
 "item.stage.list" = "LIST ON TERMINAL";
 "item.stage.listed" = "LISTED ON TERMINAL";
 "item.level.base" = "BASE";
+/* iOS Blok 163 — Activity › ExtrasNav kartları tablodan (önce kodda sabit EN; TR oyuncu EN görüyordu). Nöbet: tools/i18n/i18n_163_guard.py */
+"orders.presence.line" = "%1$@ strong · your order #%2$d · %3$@";
+"orders.presence.line.solo" = "your order #%1$d · The Convergence · %2$@";
+"orders.presence.mine" = "your %@";
+"orders.presence.mine.zero" = "your first mark awaits";
+"activity.gameModules.live" = "DŌJŌ LIVE";
+"daily.card.syncing" = "SYNCING";

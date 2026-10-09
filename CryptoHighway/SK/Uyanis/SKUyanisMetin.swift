@@ -97,7 +97,7 @@ enum SKUyanisMetin {
         "uyanis.baglanti.baslik": "Keep your gold and trial keyboard",
         "uyanis.baglanti.alt": "Connect in 3 seconds",
         "uyanis.baglanti.gold": "%@ gold waiting",
-        "uyanis.baglanti.bagla": "Connect",
+        "uyanis.baglanti.bagla": "Connect account",
         "uyanis.baglanti.sonra": "Not now",
         "uyanis.cuzdan.kapali": "Account linking isn't open yet.",
         "uyanis.cuzdan.baslik": "Connect your account",

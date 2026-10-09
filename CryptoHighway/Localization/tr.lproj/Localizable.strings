@@ -5150,3 +5150,12 @@
 "item.stage.list" = "LİSTELE · TERMINAL";
 "item.stage.listed" = "LİSTELENDİ · TERMINAL";
 "item.level.base" = "TABAN";
+/* iOS Blok 163 — Activity › ExtrasNav kartları tablodan. "kişi" = orderhub.standThisWeek · "katkın" = orders.yourContribution KATKIN ·
+   "#N sırada" = orderhub.obligation.behind · DŌJŌ özel ad ([K]) · LIVE → CANLI (SOZLUK) · syncing → eşitleniyor (terminal.err.price.title).
+   Onaysız: tools/i18n/i18n163_onaysiz_tr.txt (KARAR 81). Nöbet: tools/i18n/i18n_163_guard.py */
+"orders.presence.line" = "%1$@ kişi · Order'ın #%2$d sırada · %3$@";
+"orders.presence.line.solo" = "Order'ın #%1$d sırada · The Convergence · %2$@";
+"orders.presence.mine" = "katkın %@";
+"orders.presence.mine.zero" = "ilk katkın seni bekliyor";
+"activity.gameModules.live" = "DŌJŌ CANLI";
+"daily.card.syncing" = "EŞİTLENİYOR";

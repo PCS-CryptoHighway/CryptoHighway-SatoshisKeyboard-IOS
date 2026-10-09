@@ -149,12 +149,14 @@ final class OrdersViewModel: ObservableObject {
         }()
         guard closeRace else { return nil }
 
+        // Halk adı TABLODAN (iOS Blok 163; OrderHub ile aynı anahtar). EN bayt
+        // bayt eski söz; TR'de "the" taşınmaz. Önce kodda sabit EN'di.
         let people: String = {
             switch IdentitySet(rawValue: me.order.lowercased()) {
-            case .bushido: return "the Still Hand"
-            case .tempest: return "the Stormborn"
-            case .tetsu: return "the Unbroken"
-            case .none: return "your Order"
+            case .bushido: return AppLocale.t("purchase.orders.people.bushido")
+            case .tempest: return AppLocale.t("purchase.orders.people.tempest")
+            case .tetsu: return AppLocale.t("purchase.orders.people.tetsu")
+            case .none: return AppLocale.t("purchase.orders.people.none")
             }
         }()
 

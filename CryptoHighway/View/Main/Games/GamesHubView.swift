@@ -103,7 +103,7 @@ struct GamesHubView: View {
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
                         .rdlYazi(.bolum)
                     Spacer()
-                    BrandChip("LIVE", accent: Color.brandCyan)
+                    BrandChip(AppLocale.t("LIVE"), accent: Color.brandCyan)
                 }
                 Text(AppLocale.t("etiket.minerift"))
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
@@ -148,7 +148,7 @@ struct GamesHubView: View {
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
                         .rdlYazi(.bolum)
                     Spacer()
-                    BrandChip("LIVE", accent: Color.brandCyan)
+                    BrandChip(AppLocale.t("LIVE"), accent: Color.brandCyan)
                 }
                 Text(AppLocale.t("etiket.clash"))
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
@@ -193,7 +193,7 @@ struct GamesHubView: View {
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
                         .rdlYazi(.bolum)
                     Spacer()
-                    BrandChip("LIVE", accent: Color.brandCyan)
+                    BrandChip(AppLocale.t("LIVE"), accent: Color.brandCyan)
                 }
 
                 Text("DŌJŌ")

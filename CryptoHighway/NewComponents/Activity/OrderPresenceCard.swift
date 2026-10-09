@@ -16,13 +16,19 @@ struct OrderPresenceCard: View {
 
     private func set(_ order: String) -> IdentitySet? { IdentitySet(rawValue: order.lowercased()) }
     private func accent(_ order: String) -> Color { set(order)?.accent ?? .brandCyan }
+    /// Halk adı TABLODAN (iOS Blok 163) — OrderHub'ın okuduğu aynı anahtar
+    /// (`purchase.orders.people.*`); kart başlığında baş harf büyür (OrderHub
+    /// `peopleTitle` kalıbı). EN bayt bayt eski söz ("The Still Hand"); TR'de
+    /// "the" taşınmaz ("Still Hand"). Önce kodda sabit EN'di → TR oyuncu EN görüyordu.
     private func people(_ order: String) -> String {
+        let p: String
         switch set(order) {
-        case .bushido: return "The Still Hand"
-        case .tempest: return "The Stormborn"
-        case .tetsu: return "The Unbroken"
-        case .none: return "Your Order"
+        case .bushido: p = AppLocale.t("purchase.orders.people.bushido")
+        case .tempest: p = AppLocale.t("purchase.orders.people.tempest")
+        case .tetsu: p = AppLocale.t("purchase.orders.people.tetsu")
+        case .none: p = AppLocale.t("purchase.orders.people.none")
         }
+        return p.prefix(1).buyukHarf(.kod) + p.dropFirst()
     }
 
     var body: some View {
@@ -68,12 +74,15 @@ struct OrderPresenceCard: View {
                     // ZERO LAW (Doktrin 2. Kural) — haftalık reset sonrası satır
                     // "your 0" basıyordu. Katkı sayacı kımıldamadıysa rakam
                     // değil ileri bakan eşik cümlesi; sahte puan uydurulmaz.
+                    // iOS Blok 163: satır TABLODAN (`orders.presence.*`); önce kodda
+                    // sabit EN'di. Sayı biçimi aynı (oyuncunun para dili, kısa).
                     let mine = me.points > 0
-                        ? "your \(formatToShortNumber(me.points, dil: AppLocale.paraDili))"
-                        : "your first mark awaits"
+                        ? AppLocale.t("orders.presence.mine", formatToShortNumber(me.points, dil: AppLocale.paraDili))
+                        : AppLocale.t("orders.presence.mine.zero")
                     Text(members > 0
-                         ? "\(formatToShortNumber(members, dil: AppLocale.paraDili)) strong · your order #\(rank) · \(mine)"
-                         : "your order #\(rank) · The Convergence · \(mine)")
+                         ? AppLocale.t("orders.presence.line",
+                                       formatToShortNumber(members, dil: AppLocale.paraDili), rank, mine)
+                         : AppLocale.t("orders.presence.line.solo", rank, mine))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlSolukIkincil)
                     if let teaser {
