@@ -504,10 +504,10 @@ struct ItemStageView: View {
 
             if item.consumable {
                 // Dürüst durum — tüketilebilir relic slot taşımaz.
-                bandStatus("CONSUMED IN THE FORGE — CARRIES NO SLOT")
+                bandStatus(AppLocale.t("item.band.consumed"))
             } else if let slot = dojoEquippedSlot {
                 HStack(spacing: normalizeWidth(8)) {
-                    bandStatus("EQUIPPED · DOJO SLOT \(slot)", color: accent)
+                    bandStatus(AppLocale.t("item.band.equippedDojo", slot), color: accent)
                     bandButton(AppLocale.t("item.unequip.upper"), prominent: false) {
                         inlineError = nil
                         lfaVM.unequipItem(slot: slot)
@@ -516,7 +516,7 @@ struct ItemStageView: View {
                 }
             } else if let slot = marketEquippedSlot {
                 HStack(spacing: normalizeWidth(8)) {
-                    bandStatus("EQUIPPED · MARKET SLOT \(slot)", color: accent)
+                    bandStatus(AppLocale.t("item.band.equippedMarket", slot), color: accent)
                     bandButton(AppLocale.t("item.unequip.upper"), prominent: false) {
                         inlineError = nil
                         lfaVM.unequipCryptoItem(slot: slot)

@@ -5023,6 +5023,9 @@
 "koken.band.origin" = "KÖKEN";
 "koken.band.earned" = "KAZANILDI";
 "koken.band.first10k" = "İLK 10.000";
+"item.band.consumed" = "REFORGE'DA HARCANIR — SLOT TAŞIMAZ";
+"item.band.equippedDojo" = "KUŞANILI · DŌJŌ SLOT %d";
+"item.band.equippedMarket" = "KUŞANILI · MARKET SLOT %d";
 
 /* dil-rol 10-07 — Activity kahraman kartı: sınav sayacı (sabit EN idi). */
 "hero.trials.passed" = "%1$d / %2$d SINAV GEÇİLDİ";

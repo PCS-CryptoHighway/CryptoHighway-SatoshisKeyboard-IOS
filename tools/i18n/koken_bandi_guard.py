@@ -252,7 +252,7 @@ def denetle(kok: Path = KOK) -> tuple[list[str], dict]:
             continue
         if t == e:
             ihlal.append(f"B3 TR ÇEVRİLMEMİŞ: `{anahtar}` TR \"{t}\" = EN.")
-        if any(c.islower() for c in t):
+        if any(c.islower() for c in re.sub(r"%(?:\d+\$)?(?:ld|lu|@|d|f|s)", "", t)):
             ihlal.append(f"B3 MONO BANT DİLİ: `{anahtar}` TR \"{t}\" küçük harf taşıyor.")
         for kad in KANONIK_AD:
             if kad in (e or "") and kad not in t:

@@ -5194,6 +5194,9 @@
 "koken.band.origin" = "ORIGIN";
 "koken.band.earned" = "EARNED";
 "koken.band.first10k" = "FIRST 10,000";
+"item.band.consumed" = "CONSUMED IN THE REFORGE — CARRIES NO SLOT";
+"item.band.equippedDojo" = "EQUIPPED · DOJO SLOT %d";
+"item.band.equippedMarket" = "EQUIPPED · MARKET SLOT %d";
 
 /* dil-rol 10-07 — Activity kahraman kartı: sınav sayacı (sabit EN idi). */
 "hero.trials.passed" = "%1$d OF %2$d TRIALS PASSED";

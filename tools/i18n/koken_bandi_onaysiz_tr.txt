@@ -11,3 +11,6 @@ item.band.gilded      # Blok 139 · YALDIZLI
 koken.band.origin     # Blok 139 · KÖKEN
 koken.band.earned     # Blok 139 · KAZANILDI
 koken.band.first10k   # Blok 139 · İLK 10.000
+item.band.consumed    # Blok 139 · REFORGE'DA HARCANIR — SLOT TAŞIMAZ (künye "REFORGE'DA HARCANIR")
+item.band.equippedDojo    # Blok 139 · KUŞANILI · DŌJŌ SLOT %d (KARAR 59 kuşan; `item.equip.dojo` DŌJŌ)
+item.band.equippedMarket  # Blok 139 · KUŞANILI · MARKET SLOT %d
