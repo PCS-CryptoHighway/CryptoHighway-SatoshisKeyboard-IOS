@@ -456,7 +456,8 @@ fi
 # 2026-10-09 · iOS Blok 117 (orkestra 8d536373, KARAR 82 + 83): 439 + sk_paket_ad_oran_guard (paket adı sk.paket.ad.<id> · oran etiketi sk.paket.oran.<paket>.<oran> · TR'de EN paket adı 0 · forge ret = engelMetni) = 440.
 # 2026-10-09 · iOS Blok 117: 440 + tr_yer_tutucu_sirasi_guard (TR kesir "M X'in N'i" ↔ EN "N of M" · aynı çapa sözcüğün yanında aynı argüman · Server şablonu yazılı istisna) = 441.
 # 2026-10-09 · iOS Blok 132 (orkestra 1ba99a12): 441 + a11y_sabit_dize_guard (a11y modifier'ında sabit dize yok; anahtar EN+TR'de; onaysız TR defteri) = 442.
-NOBET_TABANI=442
+# 2026-10-09 · iOS Blok 139 (orkestra 1ba99a12): 442 + koken_bandi_guard (eşya kartı mono bandı + köken hücresi bütünüyle dil kapısında; onaysız TR defteri) = 443.
+NOBET_TABANI=443
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

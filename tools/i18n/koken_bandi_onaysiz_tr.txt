@@ -1,0 +1,5 @@
+# ONAYSIZ TR — eşya kartı mono bandı (KARAR 81'in iOS-yerli aynası; nöbet koken_bandi B4)
+# `koken.band.*` · `item.band.*` iOS'un evidir (Server i18n evi yalnız `sk.*` taşır). TR satırı
+# tabloya yazılır ve oyuncu TR'yi görür/duyar; onay durumu burada durur. Yazan oturum satırı
+# ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup
+# satırı buradan nöbetin `ONAYLI` sözlüğüne kanıtıyla taşıması.

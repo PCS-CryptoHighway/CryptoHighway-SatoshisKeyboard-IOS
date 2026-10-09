@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-09 · iOS Blok 139 · köken bandı i18n — eşya kartı mono bandı bütünüyle anahtarda (dal `sk-ios-koken-bandi` ← `sk-ios-a11y-zincir` 61efb4c0, worktree `../IOS-koken-bandi`; sunucu kökü `Server-tr-tek-cumle` a527bcc7; Opus 5.5 · High; orkestra local_1ba99a12) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` Blok 139, Blok 132'den SONRA)
+- **taban:** tam nöbet `SK_SUNUCU_WORKTREE=Server-tr-tek-cumle` 61efb4c0'da **✅ 442, KIRMIZI YOK**.
+- **(1a) 🔴** yeni nöbet `tools/i18n/koken_bandi_guard.py` (B1 bant gövdesinde sabit dize · B2 anahtar EN+TR + EN kanonik + ölü anahtar · B3 TR ≠ EN, mono büyük harf, LFA çevrilmez · B4 onaysız TR defteri `koken_bandi_onaysiz_tr.txt` · B5 bayat istisna · B6 tarih damgası uygulama dilinde · B7 vakum) → **🔴 35** (13 sabit dize: ORIGIN · LFA DROP · LEADERBOARD · EVENT · EARNED ×2 · FIRST 10,000 · OWNED · LEVEL · MASTERY · FORGED · GILDED ★ · GILDED; 11 ölü anahtar; B6 ×2). İstisna 1: `levelLabel` "MAX" (aynı rolün TR'si de MAX). `NOBET_TABANI` 442 → 443.
+
 ## 2026-10-09 · iOS Blok 132 · Daily Challenge zincir a11y i18n + aynı rol taraması + Tally hat `children: .ignore` kararı (dal `sk-ios-a11y-zincir` ← `sk-ios-tr-ek-soru` ac30b063, worktree `../IOS-a11y-zincir`; sunucu kökü `Server-tr-tek-cumle` a527bcc7; Opus 5.5 · High; orkestra local_1ba99a12) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` Blok 132, Blok 122'den SONRA)
 - **taban:** tam nöbet `SK_SUNUCU_WORKTREE=Server-tr-tek-cumle` ac30b063'te **✅ 441, KIRMIZI YOK**.
 - **(1a) 🔴** yeni nöbet `tools/i18n/a11y_sabit_dize_guard.py` (A1 a11y modifier'ında sabit dize · A2 anahtar EN+TR'de · A3 onaysız TR defteri `a11y_onaysiz_tr.txt` · A4 bayat istisna · A5 vakum) → **🔴 10** (202 modifier · 198 literal · 131 anahtar): DailyChallenge:304 ×2 · QuestStrip:86 ×2 · QuestStrip:300 ×2 · CharacterHeroCard:454 ×2 · Achievements:362 ×2. İstisna 1: `SKKlavyeSanati` "Satoshi's Keyboard" (ürün adı). `NOBET_TABANI` 441 → 442.
