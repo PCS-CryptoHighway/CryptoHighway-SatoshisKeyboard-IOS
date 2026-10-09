@@ -46,8 +46,16 @@ final class CogulKareOlcum: XCTestCase {
         print("=== COGUL \(dil) AGAC BASLA ===")
         print(app.debugDescription)
         print("=== COGUL \(dil) AGAC BITTI ===")
-        let sekmeler = (ProcessInfo.processInfo.environment["SK_COGUL_SEKMELER"] ?? "")
-            .split(separator: ",").map(String.init)
+        // Filtre sekmeleri: "All"/"Tümü" ile aynı satırdaki düğmeler (dilden bağımsız).
+        let ilk = app.buttons.matching(NSPredicate(format: "label == 'All' OR label == 'Tümü'")).firstMatch
+        var sekmeler: [String] = []
+        if ilk.waitForExistence(timeout: 5) {
+            let y = ilk.frame.minY
+            sekmeler = app.buttons.allElementsBoundByIndex
+                .filter { abs($0.frame.minY - y) < 2 && $0.frame.height < 40 && $0.label != ilk.label }
+                .map(\.label)
+        }
+        print("=== COGUL \(dil) sekmeler: \(sekmeler.joined(separator: ",")) ===")
         for sekme in sekmeler {
             let e = app.buttons[sekme].firstMatch
             guard e.waitForExistence(timeout: 5) else { print("=== COGUL \(dil) \(sekme): sekme yok ==="); continue }
@@ -58,6 +66,26 @@ final class CogulKareOlcum: XCTestCase {
         }
         app.terminate()
     }
+
+    /// BTC FALL HUD "%d merges · %d drops" (`SKBtcFall.stringsdict`): `-sk_btcfall_oto <n>`
+    /// (DEBUG) oyuncunun dokunuşunun çağırdığı kodla n top bırakır — sunucu tohumu ve
+    /// fizik gerçek. n = 1 → "1 drop" (tekil), n = 3 → "3 drops".
+    private func btcFall(_ dil: String, _ n: Int) {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                               "-noAchievementPop", "-app_language", dil,
+                               "-sk_kabuk", "sk", "-sk_yol", "btcFall", "-sk_btcfall_oto", "\(n)"]
+        app.launch()
+        Thread.sleep(forTimeInterval: 24 + Double(n))
+        let yuklem = NSPredicate(format: "label CONTAINS[c] 'drop' OR label CONTAINS[c] 'düşüş'")
+        let e = app.staticTexts.matching(yuklem).firstMatch
+        print("=== COGUL \(dil) btcfall-\(n): \(e.waitForExistence(timeout: 8) ? e.label : "(HUD yok)") ===")
+        kaydet("btcfall-\(n)", dil)
+        app.terminate()
+    }
+
+    func testBtcFallEN() { btcFall("en", 1); btcFall("en", 3) }
+    func testBtcFallTR() { btcFall("tr", 1); btcFall("tr", 3) }
 
     func testEnvanterEN() { envanter("en") }
     func testEnvanterTR() { envanter("tr") }
