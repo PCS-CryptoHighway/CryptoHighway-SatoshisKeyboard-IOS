@@ -10,4 +10,3 @@ fight.stance.style.tempest           # Blok 171 · duruş stil imzası (STRIKE �
 fight.stance.style.tetsu             # Blok 171 · duruş stil imzası (stance → duruş; fight.stance.take) · «DAYANIKLILIK DURUŞU»
 fight.bout.firstClear                # Blok 171 · bout sonucu çipi (clear → geç; fight.kata.locked) · «İLK GEÇİŞ»
 fight.bout.newBest                   # Blok 171 · bout sonucu çipi (records.header.newRecord) · «YENİ REKOR»
-fight.bout.stat.miss                 # Blok 171 · bout sonucu sayımı (etiket.whiff · forge.fail.title) · «ISKA»

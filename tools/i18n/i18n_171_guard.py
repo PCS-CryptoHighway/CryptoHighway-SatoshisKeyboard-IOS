@@ -12,8 +12,9 @@ düğmesi tek söz (iOS Blok 171 `sk-ios-i18n-171`; DERSLER KARAR 57 · 81 · 88
      FightStance.styleSignature) sabit EN veriyordu; `Text(String)` çeviri
      aramaz, TR oyuncu EN görürdü: "EQUIPPED", "FIRST CLEAR", "NEW BEST",
      "PERFECT/HIT/MISS", "BALANCED FORM"… `navigationTitle("…")` ise tabloda
-     olmayan bir anahtarı arıyordu (geri düğmesi EN). PERFECT/HIT aynı
-     ekranın canlı hüküm etiketiyle (`etiket.perfect/hit`) aynı roldedir.
+     olmayan bir anahtarı arıyordu (geri düğmesi EN). Sonuç sayımı aynı
+     ekranın canlı hüküm etiketiyle aynı roldedir: `etiket.perfect/hit/whiff`
+     (MISS → WHIFF / ISKA; M0 `ch-sk-m0.html` fightarena "WHIFF · 3").
      ÖZEL AD (çevrilmez): PARRY · ART · STRIKE hamle adları — dayanak
      `tr.lproj/Localizable.strings` "Kart adları — [K], EN ile AYNI"
      (`clash.card.parry` PARRY · `clash.card.strike` STRIKE) + web sözlüğü
@@ -40,7 +41,7 @@ düğmesi tek söz (iOS Blok 171 `sk-ios-i18n-171`; DERSLER KARAR 57 · 81 · 88
      sabiti yok.
   D1 BEKLENEN + DEFTER — yeni satırlar beklenen değerde (EN ve TR); her TR
      satırı `i18n171_onaysiz_tr.txt`de (KARAR 81: yazan onaylamaz).
-  V1 VAKUM — Fight Arena Swift 5 · beklenen 8 · çağrı ≥ 12 · EN .strings ≥ 20.
+  V1 VAKUM — Fight Arena Swift 5 · beklenen 7 · çağrı ≥ 12 · EN .strings ≥ 20.
 """
 from __future__ import annotations
 import pathlib
@@ -65,7 +66,6 @@ BEKLENEN: dict[str, tuple[str, str]] = {
     "fight.stance.equipped": ("EQUIPPED", "KUŞANILI"),
     "fight.bout.firstClear": ("FIRST CLEAR", "İLK GEÇİŞ"),
     "fight.bout.newBest": ("NEW BEST", "YENİ REKOR"),
-    "fight.bout.stat.miss": ("MISS", "ISKA"),
     "fight.stance.style.ronin": ("BALANCED FORM", "DENGELİ FORM"),
     "fight.stance.style.bushido": ("PARRY DISCIPLINE", "PARRY DİSİPLİNİ"),
     "fight.stance.style.tempest": ("STRIKE VELOCITY", "STRIKE HIZI"),
@@ -76,6 +76,7 @@ DAYANAK: dict[str, tuple[str, str]] = {
     "daily.card.syncing": ("SYNCING", "EŞİTLENİYOR"),
     "etiket.perfect": ("PERFECT", "KUSURSUZ"),
     "etiket.hit": ("HIT", "İSABET"),
+    "etiket.whiff": ("WHIFF", "ISKA"),
     "page.stanceChamber": ("Stance Chamber", "Duruş Odası"),
     "page.dojo": ("Dōjō", "Dōjō"),
 }
@@ -91,7 +92,7 @@ CAGRILAR: list[tuple[pathlib.Path, str]] = [
     (BOUT, 'BrandChip(AppLocale.t("fight.bout.newBest")'),
     (BOUT, 'ceremonyStat(AppLocale.t("etiket.perfect")'),
     (BOUT, 'ceremonyStat(AppLocale.t("etiket.hit")'),
-    (BOUT, 'ceremonyStat(AppLocale.t("fight.bout.stat.miss")'),
+    (BOUT, 'ceremonyStat(AppLocale.t("etiket.whiff")'),
     (DURUS, 'AppLocale.t("fight.stance.style.ronin")'),
     (DURUS, 'AppLocale.t("fight.stance.style.bushido")'),
     (DURUS, 'AppLocale.t("fight.stance.style.tempest")'),
@@ -226,7 +227,7 @@ def main() -> int:
 
     vakum = [
         ("Fight Arena Swift", len(fa_dosyalar), 5),
-        ("beklenen", len(BEKLENEN), 8),
+        ("beklenen", len(BEKLENEN), 7),
         ("çağrı", len(CAGRILAR), 12),
         ("EN .strings", en_tablo_sayisi, 20),
     ]

@@ -490,7 +490,7 @@ struct FightBoutView: View {
             HStack(spacing: normalizeWidth(16)) {
                 ceremonyStat(AppLocale.t("etiket.perfect"), "\(result.perfects)", Color.brandGold)
                 ceremonyStat(AppLocale.t("etiket.hit"), "\(result.hits)", Color.brandCyan)
-                ceremonyStat(AppLocale.t("fight.bout.stat.miss"), "\(result.misses)", Color.celikNotr)
+                ceremonyStat(AppLocale.t("etiket.whiff"), "\(result.misses)", Color.celikNotr)
             }
             .padding(.top, normalizeHeight(4))
 
