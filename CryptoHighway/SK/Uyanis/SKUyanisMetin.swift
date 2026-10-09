@@ -88,7 +88,7 @@ enum SKUyanisMetin {
         "uyanis.sonuc.basabas": "Break-even move",
         "uyanis.tablo.baslik": "First strike · last %@ h",
         "uyanis.tablo.canli": "%@ players live",
-        "uyanis.tablo.sen": "You",
+        "uyanis.tablo.sen": "YOU",
         "uyanis.tablo.bos": "No other strikes yet.",
         "uyanis.strike.kapaniyor": "Closing…",
         "uyanis.tablo.bos.sebep": "The board fills only with real players' strikes from the last %@ h.",

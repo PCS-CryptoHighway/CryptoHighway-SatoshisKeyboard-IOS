@@ -72,7 +72,7 @@
 "uyanis.sonuc.basabas" = "Başa baş hareketi";
 "uyanis.tablo.baslik" = "İlk STRIKE · son %@ saat";
 "uyanis.tablo.canli" = "%@ oyuncu çevrimiçi";
-"uyanis.tablo.sen" = "Sen";
+"uyanis.tablo.sen" = "SEN";
 "uyanis.tablo.bos" = "Henüz başka strike yok.";
 "uyanis.strike.kapaniyor" = "Kapanıyor…";
 "uyanis.tablo.bos.sebep" = "Tablo yalnız gerçek oyuncuların son %@ saatteki strike'larıyla dolar.";

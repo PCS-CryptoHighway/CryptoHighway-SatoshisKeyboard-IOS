@@ -394,11 +394,23 @@ struct SKUyanisSiralama: View {
     @State private var sira: Int
     @State private var girdi = false
     @Environment(\.skBilgiAc) private var bilgiAc
+    @EnvironmentObject private var authVM: AuthViewModel
 
     init(sonuc: SKStrikeSonucuDTO, alan: SKStrikeAlanDTO) {
         self.sonuc = sonuc
         self.alan = alan
         _sira = State(initialValue: alan.rankAtZero)
+    }
+
+    /// Kendi satırı (KARAR 88 c, M0 `G.wallet ? handle : 'YOU'`): hesap
+    /// bağlıysa oyuncunun adı, değilse YOU / SEN. Bağlılık kimlik sahnesiyle
+    /// aynı yüklem (`connected || account.linked`); ad boşsa yedek söz.
+    static func kendiAdi(_ durum: SKCuzdanDurumuDTO?, kullaniciAdi: String?) -> String {
+        let ad = kullaniciAdi?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard let durum, durum.connected || durum.account.linked, !ad.isEmpty else {
+            return SKUyanisMetin.t("uyanis.tablo.sen")
+        }
+        return ad
     }
 
     var body: some View {
@@ -445,7 +457,10 @@ struct SKUyanisSiralama: View {
                 }
                 .fontWeight(.bold)
                 .foregroundStyle(Color.rdlVurgu)
-                Text(SKUyanisMetin.t("uyanis.tablo.sen")).fontWeight(.bold).foregroundStyle(Color.rdlMetin).frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: Self.kendiAdi(SKCuzdanServisi.ortak.durum, kullaniciAdi: authVM.user?.username))
+                    .fontWeight(.bold).foregroundStyle(Color.rdlMetin)
+                    .lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let p = sonuc.pnlPct {
                     Text(verbatim: SKStrikeBicim.yuzde(p, dil: AppLocale.paraDili)).foregroundStyle(skPnlRengi(p))
                 }
