@@ -119,9 +119,9 @@ pasifin YERİNE geçmez, ÜSTÜNE gelir.
 
 | kod | EN | TR | açılış | kanal |
 |---|---|---|---|---|
-| `SLOT_1` | FIRST SLOT | BİRİNCİ SLOT | *Open on the first day of your streak.* | STREAK |
-| `SLOT_2` | SECOND SLOT | İKİNCİ SLOT | *Open once the daily board has paid you — rank 25 or better.* | EARNED_RANK |
-| `SLOT_3` | THIRD SLOT | ÜÇÜNCÜ SLOT | *Open at the middle of the loop.* (KALIBRASYON_2) | ZINCIR |
+| `SLOT_1` | FIRST SLOT | BİRİNCİ YUVA | *Open on the first day of your streak.* | STREAK |
+| `SLOT_2` | SECOND SLOT | İKİNCİ YUVA | *Open once the daily board has paid you — rank 25 or better.* | EARNED_RANK |
+| `SLOT_3` | THIRD SLOT | ÜÇÜNCÜ YUVA | *Open at the middle of the loop.* (KALIBRASYON_2) | ZINCIR |
 
 ### 2.5 Getiri formülü — üç KAZANILMIŞ girdi, üçü de ekranda RAKAMLA
 

@@ -133,7 +133,7 @@
       "kaynak": "yuzey",
       "rol": "NOTA_DOGRULAMA",
       "EN": "Read by the server from what it already sees: the three slots and the badge passive. Nothing to declare.",
-      "TR": "Sunucu zaten gördüğünden okur: üç slot ve rozet pasifi. Beyan edecek bir şey yok.",
+      "TR": "Sunucu zaten gördüğünden okur: üç yuva ve rozet pasifi. Beyan edecek bir şey yok.",
       "K": false,
       "token": "brandMuted",
       "kanal": "LFA_COMBO"

@@ -116,16 +116,7 @@ ISTISNA_EN: list[tuple[str, str, str, str]] = [
 # Server'ın aynası olan TR satırları: iOS tek başına değiştiremez (contentpacks_server_tr_ayna ·
 # sefer_icerik Y3 bayt bayt ister). Server TR "yuva" olunca iner; o gün istisna bayatlar (I1 🔴).
 ISTISNA_SLOT: list[tuple[str, str, str, str]] = [
-    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.slot.1.name", "BİRİNCİ SLOT", "Server sefer aynası"),
-    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.slot.2.name", "İKİNCİ SLOT", "Server sefer aynası"),
-    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.slot.3.name", "ÜÇÜNCÜ SLOT", "Server sefer aynası"),
-    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.slot.1.name", "BİRİNCİ SLOT", "Server sefer aynası"),
-    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.slot.2.name", "İKİNCİ SLOT", "Server sefer aynası"),
-    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.slot.3.name", "ÜÇÜNCÜ SLOT", "Server sefer aynası"),
-    ("CryptoHighway/Localization/tr.lproj/BareChain.strings", "barechain.note.verify",
-     "Sunucu zaten gördüğünden okur: üç slot ve rozet pasifi. Beyan edecek bir şey yok.", "Server içerik paketi aynası"),
-    ("ContentPacks/ciplak-zincir/BareChain.tr.strings.pending", "barechain.note.verify",
-     "Sunucu zaten gördüğünden okur: üç slot ve rozet pasifi. Beyan edecek bir şey yok.", "Server içerik paketi aynası"),
+    # Blok 178 (Server 166 Sefer · Çıplak Zincir · Av Defteri TR "yuva"): sekiz istisna kapandı, liste boş.
 ]
 
 L = "Localizable.strings"
