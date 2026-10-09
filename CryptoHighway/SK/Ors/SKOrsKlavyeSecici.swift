@@ -9,8 +9,10 @@
 //  kanca 1 ile eklenir (not §5) — E-1 o dosyayı geçene dek probe'da tek başına.
 //
 //  Trial klavye listelenir ama seçilemez (prototip kuralı: "Trial · can't be
-//  reforged"); satır nedenini söyler. Liste boşsa nedeni servisin durumu
-//  söyler — örnek klavye çizilmez.
+//  reforged"); satır nedenini söyler. Liste deneme klavyesi tutarken KEYBOARDS
+//  başlığının sağında TRIAL ⓘ `forge.trial` durur (web `ItemPicker` aynası,
+//  Blok 173/175); söz satır rozetinin sözüdür. `forge.nft` bağlanmaz (KARAR
+//  75 a). Liste boşsa nedeni servisin durumu söyler — örnek klavye çizilmez.
 //
 //  ═══ ORTAK KART ═══════════════════════════════════════════════════════════
 //  `SKOrsKart` M1-E §4 `SKYuzeyKarti` sözleşmesinin (köşe `kartKosesi` · iç
@@ -81,7 +83,8 @@ struct SKOrsKlavyeSecici: View {
                     bolum(AppLocale.t("sk.ors.secici.master", value: "QUANTUM REFORGE MASTER"), e.masters,
                           bos: AppLocale.t("sk.ors.secici.masteryok", value: "No Master yet."))
                     bolum(AppLocale.t("sk.ors.secici.klavyeler", value: "KEYBOARDS"), e.keyboards,
-                          bos: AppLocale.t("sk.ors.secici.klavyeyok", value: "No keyboards yet."))
+                          bos: AppLocale.t("sk.ors.secici.klavyeyok", value: "No keyboards yet."),
+                          denemeBilgisi: e.keyboards.contains(where: \.trial))
                 }
             }
         }
@@ -92,8 +95,17 @@ struct SKOrsKlavyeSecici: View {
     }
 
     @ViewBuilder
-    private func bolum(_ baslik: String, _ nesneler: [SKOrsNesneDTO], bos: String) -> some View {
-        Text(verbatim: baslik).rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
+    private func bolum(_ baslik: String, _ nesneler: [SKOrsNesneDTO], bos: String,
+                       denemeBilgisi: Bool = false) -> some View {
+        HStack(spacing: normalize(6)) {
+            Text(verbatim: baslik).rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
+            Spacer(minLength: normalize(8))
+            if denemeBilgisi {
+                Text(verbatim: AppLocale.t("sk.ors.rozet.trial", value: "TRIAL"))
+                    .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
+                SKBilgiDugmesi(kimlik: "forge.trial")
+            }
+        }
         if nesneler.isEmpty {
             durumSatiri(bos)
         } else {
