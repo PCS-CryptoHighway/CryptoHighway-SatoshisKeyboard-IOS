@@ -45,7 +45,7 @@ MUTASYONLAR = [
     ("M7 TR satırı düşer", "B2", TR,
      '"item.band.level" = "SEVİYE";\n', ""),
     ("M8 TR = EN (çevrilmemiş)", "B3", TR,
-     '"item.band.forged" = "DÖVÜLDÜ";', '"item.band.forged" = "FORGED";'),
+     '"item.band.forged" = "DÖVÜLDÜ";', '"item.band.forged" = "REFORGED";'),
     ("M9 LFA çevrilir (KARAR 57/58)", "B3", SICIL_TR,
      '"sicil.line.drop" = "LFA DÜŞÜŞÜ";', '"sicil.line.drop" = "ODAK DÜŞÜŞÜ";'),
     ("M10 mono bantta küçük harf", "B3", TR,

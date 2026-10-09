@@ -259,8 +259,8 @@ IZIN = [
     ),
     (
         "CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift",
-        "GILDED",
-        "`GILDED ★` KAZANILMIŞ bir damganın adıdır (brandGold aksanıyla "
+        '"item.band.gilded") + " ★"',
+        "`GILDED ★` (TR `YALDIZLI ★`, Blok 139'dan beri anahtarlı) KAZANILMIŞ bir damganın adıdır (brandGold aksanıyla "
         "basılır). Yıldız burada ikon değil, etiketin kendi metnidir.",
     ),
     (

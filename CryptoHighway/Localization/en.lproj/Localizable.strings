@@ -5189,7 +5189,7 @@
 "item.band.owned" = "OWNED";
 "item.band.level" = "LEVEL";
 "item.band.mastery" = "MASTERY";
-"item.band.forged" = "FORGED";
+"item.band.forged" = "REFORGED";
 "item.band.gilded" = "GILDED";
 "koken.band.origin" = "ORIGIN";
 "koken.band.earned" = "EARNED";

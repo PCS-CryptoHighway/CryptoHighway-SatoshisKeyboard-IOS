@@ -85,7 +85,7 @@ KANON = {
     "item.band.owned": "OWNED",
     "item.band.level": "LEVEL",
     "item.band.mastery": "MASTERY",
-    "item.band.forged": "FORGED",
+    "item.band.forged": "REFORGED",  # T18: mekanik adı Quantum Reforge (ürün EN'i "reforged")
     "item.band.gilded": "GILDED",
 }
 KANONIK_AD = ("LFA",)  # KARAR 57/58 — TR'de çevrilmez
@@ -306,7 +306,8 @@ def main() -> int:
             print("🔴 " + s)
         print(f"🔴 {len(ihlal)} ihlal")
         return 1
-    print("✅ köken bandı bütünüyle dil kapısında")
+    print(f"✅ köken bandı bütünüyle dil kapısında — {olcu['anahtar']} anahtar · {olcu['statCell']} hücre · "
+          f"sabit dize 0 · istisna {len(ISTISNA)}")
     return 0
 
 
