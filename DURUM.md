@@ -2,6 +2,13 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-10 · iOS Blok 185 · ayna ← Server 180 (220571a1): ⓘ SOR-J `urun` satırları · terminal.feed OFFLINE, yedek yok (dal `sk-ios-ayna-185` ← `sk-ios-ayna-178` d0946efa, worktree `../IOS-ayna-185`; sunucu kökü `Server-180`; Opus 5.5 · High; orkestra local_0cfd5750) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 185)
+- **(0) ölçüm (taban d0946efa, kök Server-180):** tam nöbet 452 · **🔴 1**: `sk_bilgi_kapsami` (ⓘ ayna bayat: 8 EN — arcade · craft · events · landing · terminal · token · vote · wallet — + TR terminal). `ayna.py --i18n --dogrula` **fark 0** (EN 1009 · TR 1009 · çoğul 8; Server 180 `sk.*` değişmedi).
+- **(1) ⓘ ✓** (50cb4393) `ayna.py --yaz` ← Server-180: 8 EN + 1 TR dosya + AYNA.json; `urun` satırları yalnız sunucunun okuduğu kaynağı adlandırır (Jupiter → "planned from a swap router"). Oyuncuya görünen: `terminal.feed.dengeler[1]` EN «If Binance goes quiet for 5 seconds, the price shows OFFLINE and trading waits: there is no backup source.» · TR «Binance 5 saniye sessiz kalırsa fiyat ÇEVRİMDIŞI görünür ve işlem bekler: yedek kaynak yoktur.» Swift değişmedi → imzalı build gerekmedi (iş tanımı).
+- **Kanıt:** tam nöbet `SK_SUNUCU_WORKTREE=Server-180` **✅ 452, KIRMIZI YOK** · `ayna.py` «ayna taze: 38 aynalı + 1 yerli · 271 sayfa · TR 38 onaylı grup». Pin güncellemesi gerekmedi (Server 166 içeriğini pinleyen nöbet kırmızıya düşmedi).
+- **Kare:** alınmadı — yalnız ⓘ JSON değişti. **Ölçülemedi:** terminal.feed ⓘ açık hâli EN/TR simülatörde.
+- **Dört başlık:** (1) animasyon/efekt — değişmedi; **ölçülemedi** · (2) ses/haptik — değişmedi; **ölçülemedi** · (3) anatomi — ⓘ metni uzunluğu benzer; kare **ölçülemedi** · (4) oynanış — akış değişmedi (yalnız açıklama metni).
+
 ## 2026-10-10 · iOS Blok 178 · ayna ← Server 166 (b8bba9fa): yuva · ⓘ terminal/strike/J1–J9 · i18next çoğulu → stringsdict · Sefer çoğulu · klavye cins adı (dal `sk-ios-ayna-178` ← `sk-ios-trial-175` 08fa9e79, worktree `../IOS-ayna-178`; sunucu kökü `Server-166`; Opus 5.5 · High; orkestra local_0cfd5750) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 178)
 - **(0) ölçüm (taban 08fa9e79, kök Server-166):** tam nöbet 451 · **🔴 4**: `sk_i18n_ayna` (Server 8 anahtar `K` → `K_one/K_other`; iOS'ta çıplak K "fazla", `_one/_other` "eksik", 32 fark) · `sk_bilgi_kapsami` (ⓘ ayna bayat: 6 EN + 7 TR dosya) · `sefer_icerik` Y3 (TR `sefer.slot.1-3.name` «… SLOT» ≠ Server «… YUVA» + `donusAltBirEn`/`kalibrasyonSayacBirEn` eşlenmemiş) · `contentpacks_server_tr_ayna` (BareChain `barechain.note.verify` «üç slot» ×3 + av-defteri `hunt.info.right` «Boş bir slota» ≠ Server «yuva»). Tablo (iOS bugün ↔ Server 166):
   | madde | iOS (08fa9e79) | Server 166 |
