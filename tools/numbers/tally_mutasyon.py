@@ -199,6 +199,18 @@ def m27(g):  # Y0 · VAKUM — düğümler boşaltılır; yeşil DÖNMEMELİ
 
 # ── kontroller (yeşil KALMALI) ──────────────────────────────────────────────
 
+def m28(g):  # Y10 · hat yeniden `.ignore` olur — düğümler ağaçtan silinir (KARAR 87)
+    degistir(g, SERIT, "        .accessibilityElement(children: .contain)\n    }", "        .accessibilityElement(children: .ignore)\n    }")
+
+def m29(g):  # Y10 · özet etiketi düşer
+    degistir(g, SERIT, "            .accessibilityLabel(sesliCumle)\n", "")
+
+def m30(g):  # Y10 · "düğüm N / 8" tekrarı VoiceOver'a açılır
+    degistir(g, SERIT, "                .foregroundStyle(Color.rdlSolukIkincil)\n                .accessibilityHidden(true)\n", "                .foregroundStyle(Color.rdlSolukIkincil)\n")
+
+def m31(g):  # Y10 · düğümün kendi etiketi düşer
+    degistir(g, SERIT, "        .accessibilityLabel(dugumSesi(dugum, durum))\n", "")
+
 def k1(g):  # yorumda yasak sözcükler — yorum kod değildir
     degistir(g, SERIT, "import SwiftUI\n",
              "import SwiftUI\n// ⚠ Burada withAnimation(.easeInOut(duration: 0.3)) KULLANILMAZ; LAST CHANCE yazılmaz;\n"
@@ -239,6 +251,10 @@ ADIMLAR = [
     ("M25", "nişan adı 'THE CREST'", "Y15", m25, "KIRMIZI"),
     ("M26", "AudioServicesPlaySystemSound", "Y16", m26, "KIRMIZI"),
     ("M27", "düğümler boşaltılır (VAKUM)", "Y0", m27, "KIRMIZI"),
+    ("M28", "hat `.contain` → `.ignore` (KARAR 87)", "Y10", m28, "KIRMIZI"),
+    ("M29", "özet etiketi düşer", "Y10", m29, "KIRMIZI"),
+    ("M30", "\"düğüm N / 8\" tekrarı açılır", "Y10", m30, "KIRMIZI"),
+    ("M31", "düğüm etiketi düşer", "Y10", m31, "KIRMIZI"),
     ("K1", "yorumda yasak sözcükler", "—", k1, "YESIL"),
     ("K2", "meşru TR yeniden yazım", "—", k2, "YESIL"),
     ("K3", "çekirdekte boşluk/yorum", "—", k3, "YESIL"),
