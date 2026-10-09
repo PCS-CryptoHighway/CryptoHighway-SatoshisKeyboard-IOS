@@ -874,6 +874,8 @@
 "inventory.tiers.a11y" = "What do tiers mean?";
 // "item.refined.n" = "REFINED %d× IN THE FORGE";
 "item.unforged" = "NOT REFORGED";
+/* Classic KEYBOARD cins adı — Server `content-hydrate.ts › CINS_AD` aynası (Blok 166/178; envanter adı sunucudan gelir, bu satır yalnız adı yerelde kuran yüzey için). Nöbet: ayna_178_guard C4. */
+"item.cins.keyboard" = "Keyboard";
 
 // As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
 "coachmark.replay.a11y" = "Replay tutorial";

@@ -19,12 +19,12 @@ struct PositionsCard: View {
     /// (schema migration öncesi açılmış) null → fallback `"<leverage>x <side>"`.
     var keyboardLevel: Int? = nil
     /// Snapshot varsa formatItemName ile tier+level üretir
-    /// ("Ancient +3 Keyboard"). Yoksa fallback düz leverage+side ("1014x Long").
+    /// ("Ancient +3 Keyboard" / TR "Ancient +3 Klavye"). Yoksa fallback düz leverage+side ("1014x Long").
     /// Eski "level = leverage - 1" reverse-derive YASAK — cap'lenmiş eski
     /// pozisyonlarda sahte tier (Paragon +989) üretiyordu.
     private var derivedKeyboardLabel: String {
         if let level = keyboardLevel {
-            return formatItemName("Keyboard", level: level)
+            return formatItemName(AppLocale.t("item.cins.keyboard"), level: level)   // cins adı Server CINS_AD (TR Klavye)
         }
         return "\(leverage)x \(side)"
     }

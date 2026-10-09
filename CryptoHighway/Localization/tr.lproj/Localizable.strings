@@ -941,6 +941,8 @@
 "item.unequip" = "Çıkar";
 "item.unequip.upper" = "ÇIKAR";
 "item.unforged" = "REFORGE EDİLMEMİŞ";
+/* Classic KEYBOARD cins adı — Server `content-hydrate.ts › CINS_AD` aynası (Blok 166/178; envanter adı sunucudan gelir, bu satır yalnız adı yerelde kuran yüzey için). Nöbet: ayna_178_guard C4. */
+"item.cins.keyboard" = "Klavye";
 "item.equip.dojo" = "DŌJŌ'YA KUŞAN";
 "item.equip.market" = "MARKET'E KUŞAN";
 "account.signOut" = "Çıkış yap";
