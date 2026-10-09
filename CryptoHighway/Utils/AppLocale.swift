@@ -160,14 +160,16 @@ enum AppLocale {
             if j < varyant.endIndex, varyant[j] == "%" { sonuc += "%%"; i = varyant.index(after: j); continue }
             var k = j
             while k < varyant.endIndex, varyant[k].isNumber { k = varyant.index(after: k) }
-            let indisli = k > j && k < varyant.endIndex && varyant[k] == "$"
-            sonuc += indisli ? "%" : "%\(indis)$"
+            let indisli = k > j && k < varyant.endIndex && String(varyant[k]) == konumSonu
+            sonuc += indisli ? "%" : "%" + indis + konumSonu
             i = j
         }
         return sonuc
     }
 
     private static let cogulOnbellek = NSCache<NSString, NSDictionary>()
+    /// Konumlu belirtecin sonu (U+0024): `%2` + bu = 2. argüman. Para işareti değil.
+    private static let konumSonu = "\u{24}"
 
     /// PUSH İÇİN dil kodu — sunucunun şablon varyantı kümesine normalize.
     ///
