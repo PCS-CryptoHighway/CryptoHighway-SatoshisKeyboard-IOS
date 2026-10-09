@@ -35,12 +35,19 @@ tek kaynağı Server `engelMetni`; iOS yedek kataloğu onunla bayt bayt aynı.
                     önce çizer; katalog EN+TR = Server `engelMetni` bayt bayt.
                     iOS Blok 137 (Server 128, KARAR 57 d): TRIAL / LEGEND_LOST
                     → `sk.ors.engel.trial/kayip` da (TR "Deneme klavyeleri
-                    reforge edilemez." · "…Kaybedilen klavye…"). EN istisnası
-                    dar ve kendiliğinden kapanır: `EN_KESME` kodlarında Server
-                    EN'i tipografik kesme (’) taşıyor (DENETIM-TR-ONAY-2 Not-3,
-                    Server dilimi bekliyor) → EN yalnız ’ = ' sayılarak
-                    karşılaştırılır; Server bayt bayt eşitlenince istisna
-                    BAYAT → kırmızı.
+                    reforge edilemez." · "…Kaybedilen klavye…"). iOS Blok 165
+                    (Server 146, DENETIM-TR-ONAY-2 Not-3): Server EN'i düz
+                    kesmeye (') indi → 137'nin dar `EN_KESME` istisnası
+                    BAYAT kırmızısıyla kapandı ve SİLİNDİ; dört kod EN + TR
+                    istisnasız bayt bayt. Okuyucu `case` ile `return`
+                    arasındaki `//` yorum satırlarını atlar (146 LEGEND_LOST'a
+                    yorum koydu; atlamayan okuyucu "okunamadı" diyordu).
+  F2 · TEK SÖZ    — (Server 146 SOR-3 / P4 aynası, KARAR 57 f) iOS EN
+                    tablolarında olumsuz "be reforged" taşıyan her anahtarın
+                    TR'si "reforge edilemez" der; TR tablolar + ⓘ TR'de
+                    "reforge edilmez" 0; EN tablolarında "can’t be reforged"
+                    (tipografik) 0 — Server `engelMetni` ile aynı düz kesme.
+                    Kapsam ≥ 4 anahtar (vakum).
 VAKUM: Server `packs.rules.ts` / `engel.rules.ts` yoksa YEŞİL DEMEZ (2);
 paket ya da oran kimliği 0 ise KIRMIZI.
 Mutasyon: `python3 tools/numbers/sk_paket_ad_oran_mutasyon.py`.
@@ -120,7 +127,7 @@ def sunucu_paketleri(ps: str) -> dict[str, tuple[str, list[tuple[str, str]]]]:
 def sunucu_engel(es: str, kod: str) -> tuple[str, str] | None:
     """`engelMetni` dalı → (en, tr). Tek satır (`{ en: '…', tr: '…' }`) ya da
     çok satır, tek ya da çift tırnak (LEGEND_LOST EN'i "Satoshi's" taşır)."""
-    m = re.search(rf"case '{kod}':\s*return\s*\{{\s*en:\s*(['\"])(.*?)\1,\s*tr:\s*(['\"])(.*?)\3,?\s*\}}", es, re.S)
+    m = re.search(rf"case '{kod}':\s*(?://[^\n]*\n\s*)*return\s*\{{\s*en:\s*(['\"])(.*?)\1,\s*tr:\s*(['\"])(.*?)\3,?\s*\}}", es, re.S)
     return (m.group(2), m.group(4)) if m else None
 
 
@@ -131,8 +138,9 @@ F1_KODLAR = (
     ("TRIAL", "sk.ors.engel.trial"),
     ("LEGEND_LOST", "sk.ors.engel.kayip"),
 )
-# Dar EN istisnası (DENETIM-TR-ONAY-2-2026-10-09.md Not-3): Server EN ’, i18n EN '.
-EN_KESME = {"TRIAL", "LEGEND_LOST"}
+# (Blok 137'nin dar `EN_KESME` istisnası Blok 165'te Server 146 ile kapandı, silindi.)
+BILGI_TR = UYG / "SK/Bilgi/icerik-tr"
+OLUMSUZ_REFORGE = re.compile(r"(?:can't|can\u2019t|cannot)\s+(?:\w+\s+or\s+)?be\s+reforged")
 
 
 def main() -> int:
@@ -225,16 +233,32 @@ def main() -> int:
             continue
         if not re.search(rf'case\s+"{kod}"\s*:\s*return\s+"{re.escape(anahtar)}"', ors):
             k.append(f"F1 `SKOrsEngelMetni` `{kod}` → `{anahtar}` bağlamıyor")
-        if kod in EN_KESME:
-            if s[0] == en.get(anahtar):
-                k.append(f"F1 BAYAT İSTİSNA: `{kod}` EN artık bayt bayt aynı — `EN_KESME`den çıkar")
-            elif s[0].replace("\u2019", "'") == en.get(anahtar):
-                s = (en.get(anahtar), s[1])
         for dil, tab, beklenen in (("EN", en, s[0]), ("TR", tr, s[1])):
             if tab.get(anahtar) != beklenen:
                 k.append(f"F1 {dil} `{anahtar}` «{tab.get(anahtar)}» ≠ Server engelMetni «{beklenen}»")
     if not re.search(r"sunucu\?\.metin\s*\?\?\s*AppLocale\.t\(\s*anahtar\(kod\)\s*\)", ors):
         k.append("F1 önizleme engeli sunucu cümlesini önce çizmiyor (`sunucu?.metin ?? katalog`)")
+
+    # ── F2 tek söz: "can't be reforged" ↔ "reforge edilemez" ─────────────
+    f2 = 0
+    for en_yol in sorted((LOC / "en.lproj").glob("*.strings")):
+        tr_yol = LOC / "tr.lproj" / en_yol.name
+        en_t, tr_t = tablo(en_yol), (tablo(tr_yol) if tr_yol.exists() else {})
+        for a, deger in en_t.items():
+            if "\u2019" in deger and "reforged" in deger:
+                k.append(f"F2 EN {en_yol.name} `{a}` tipografik kesme «{deger}» (Server engelMetni düz ')")
+            if not OLUMSUZ_REFORGE.search(deger.replace("\\'", "'")):
+                continue
+            f2 += 1
+            if "reforge edilemez" not in tr_t.get(a, ""):
+                k.append(f"F2 TR {tr_yol.name} `{a}` «{tr_t.get(a)}» — EN «{deger}», TR söz \"reforge edilemez\" olmalı")
+    tr_kaynak = sorted((LOC / "tr.lproj").glob("*.strings")) + sorted(BILGI_TR.glob("*.json"))
+    for yol in tr_kaynak:
+        for n, s in enumerate(yol.read_text(encoding="utf-8").splitlines(), 1):
+            if "reforge edilmez" in s:
+                k.append(f"F2 TR {yol.name}:{n} \"reforge edilmez\" (Server 146 SOR-3: \"reforge edilemez\")")
+    if f2 < 4:
+        k.append(f"F2 VAKUM: olumsuz \"be reforged\" EN anahtarı {f2} < 4 — tarama körleşmiş")
 
     if k:
         for x in k:
@@ -242,7 +266,8 @@ def main() -> int:
         print(f"🔴 PAKET ADI · ORAN · FORGE RET: {len(k)} ihlal")
         return 1
     print(f"✅ PAKET ADI · ORAN · FORGE RET: {len(paket)} paket · {oran_say} oran · `sk.paket.ad/oran.*` EN+TR · "
-          f"EN = Server PACKS · TR'de EN paket adı 0 · forge ret {len(F1_KODLAR)} kod = engelMetni · Server {sunucu.name}")
+          f"EN = Server PACKS · TR'de EN paket adı 0 · forge ret {len(F1_KODLAR)} kod = engelMetni (istisnasız) · "
+          f"\"reforge edilemez\" tek söz {f2} anahtar · Server {sunucu.name}")
     return 0
 
 
