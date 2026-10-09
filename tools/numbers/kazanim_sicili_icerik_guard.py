@@ -77,6 +77,8 @@ import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from cogul_metin import cogul_metinleri  # noqa: E402 — stringsdict girişleri de tablodadır (Blok 156)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
 from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
 
 KOK = Path(__file__).resolve().parents[2]
@@ -194,7 +196,9 @@ def hizli_yorumsuz(metin: str) -> str:
 
 
 def strings_tablosu(yol: Path) -> dict[str, str]:
-    return dict(DIZE_SATIRI.findall(yol.read_text(encoding="utf-8"))) if yol.is_file() else {}
+    if not yol.is_file():
+        return {}
+    return {**cogul_metinleri(yol), **dict(DIZE_SATIRI.findall(yol.read_text(encoding="utf-8")))}
 
 
 def bekleyen_oku(yol: Path) -> tuple[dict[str, str], dict[str, str], set[str], list[str]]:
@@ -404,6 +408,7 @@ def main() -> int:
     yedek = dict(re.findall(r'"([^"]+)"\s*:\s*"((?:\\.|[^"\\])*)"', yblok.group(1))) if yblok else {}
     if not yedek:
         ihlaller.append("Y4 YEDEK OKUNAMADI: SicilMetin.enYedek ayrıştırılamadı")
+    cogul_anahtarlari = set(cogul_metinleri(TABLOLAR["EN"]))
     yuzey_metin: dict[str, str] = {}
     for p in YUZEY:
         yp = yuzey_yolu(p)
@@ -415,7 +420,10 @@ def main() -> int:
         if ad == "SicilMetin.swift":
             continue  # yedeğin kendisi; Y6 (kardeş) tabloyla eşitler
         for key in sorted(set(IP_SATIR.findall(metin))):
-            eksik = [d for d, t in (("EN", en_tablo), ("TR", tr_tablo), ("enYedek", yedek)) if key not in t]
+            # Çoğul giriş (`Sicil.stringsdict`, Blok 156) EN yedeği taşımaz: yedek
+            # tekilsiz eski metindir (`en_cogul_guard` E5).
+            yedek_kume = yedek if key not in cogul_anahtarlari else {key: ""}
+            eksik = [d for d, t in (("EN", en_tablo), ("TR", tr_tablo), ("enYedek", yedek_kume)) if key not in t]
             if eksik:
                 ihlaller.append(
                     f"Y4 ÖLÜ ANAHTAR: {ad} → \"{key}\" şurada YOK: {eksik} — ekran ham anahtarı basar "

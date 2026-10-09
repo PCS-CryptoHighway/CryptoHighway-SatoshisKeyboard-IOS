@@ -53,6 +53,8 @@ Hukuki metin (Gizlilik/Kullanım/Disclaimer Swift'i) Reader'ındır, taranmaz.
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ortak"))
+from cogul_metin import cogul_metinleri  # noqa: E402 — stringsdict girişleri de tablodadır (Blok 156)
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
@@ -284,6 +286,12 @@ def main() -> int:
                 bulgu.append(f"R2 {yer} → «{v[:80]}» (forge rolünde 'işle-'; KARAR 57 f: reforge)")
             if SLOT.search(v) and not istisna_mi(ISTISNA_SLOT, t, a, v):
                 bulgu.append(f"S1 {yer} → «{v[:80]}» (slot → yuva; SOZLUK + KARAR 57 K1)")
+
+    # Blok 156: `.strings`ten `.stringsdict`e taşınan çoğul girişler aynı
+    # tablonun satırıdır (jeton `other` ile açılır; R1/S1 yukarıda ham okudu).
+    for t in sorted(TR_LPROJ.glob("*.strings")):
+        for a, v in cogul_metinleri(t).items():
+            tr_deger.setdefault((t.name, a), v)
 
     swiftler = sorted(UYG.rglob("*.swift"))
     for s in swiftler:

@@ -18,7 +18,7 @@ tabloda öyle bir anahtar yoksa dize OLDUĞU GİBİ okunur — sessiz İngilizce
      Action/CustomContent/InputLabels(` · UIKit `accessibilityLabel/Hint/
      Value =`) argümanındaki harf taşıyan her dize literali şu üç yoldan
      biridir, değilse 🔴:
-       · dil kapısının ilk argümanı (`AppLocale.t/plural` · `<Ad>Metin.t/tf`
+       · dil kapısının ilk argümanı (`AppLocale.t/plural` · `<Ad>Metin.t/tf/cogul`
          · `LocalizedStringKey`) ya da modifier'ın / `Text(`in örtük
          `LocalizedStringKey`i → ANAHTAR; EN'de VE TR'de bulunur (A2);
        · `AppLocale.t(…, value: "…")` yedeği (anahtarı ayrıca A2'den geçer);
@@ -51,6 +51,8 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from cogul_metin import cogul_metinleri  # noqa: E402 — stringsdict girişleri de tablodadır (Blok 156)
 
 KOK = Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
@@ -65,7 +67,7 @@ ISTISNA = {
 
 MOD = re.compile(r"\.accessibility(?:Label|Hint|Value|Action|CustomContent|InputLabels)\s*\("
                  r"|\baccessibility(?:Label|Hint|Value)\s*=(?!=)")
-KAPI = re.compile(r"(?:AppLocale\.(?:t|plural)|\b[A-Z]\w*Metin\.tf?|\bLocalizedStringKey)$")
+KAPI = re.compile(r"(?:AppLocale\.(?:t|plural)|\b[A-Z]\w*Metin\.(?:tf?|cogul)|\bLocalizedStringKey)$")
 ORTUK = re.compile(r"(?:\.accessibility(?:Label|Hint|Value|Action|CustomContent|InputLabels)|\bText)$")
 ANAHTAR = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_\-]+)+$")
 # Kodla kurulan anahtarın parçası (`kok + ".title"` · `"a.\\(id).b"`): boşluksuz, noktalı.
@@ -74,7 +76,7 @@ PARCA = re.compile(r"^[A-Za-z0-9_\.\-]*\.[A-Za-z0-9_\.\-]*$")
 YEDEKLI_IMZA = re.compile(r"static func t\(_ \w+: String, _ \w+: String\) -> String")
 HARF = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşü]{2}")
 BICIM = re.compile(r"%%|%(?:(\d+)\$)?[-+ 0#']*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfFeEgGcCsSp]")
-CAGRI = re.compile(r"(?:AppLocale\.(?:t|plural)|\b[A-Z]\w*Metin\.tf)\(\s*\"([A-Za-z0-9_.\-]+)\"")
+CAGRI = re.compile(r"(?:AppLocale\.(?:t|plural)|\b[A-Z]\w*Metin\.(?:tf|cogul))\(\s*\"([A-Za-z0-9_.\-]+)\"")
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 
 
@@ -82,6 +84,8 @@ def tablolar(dil: str) -> dict[str, str]:
     d: dict[str, str] = {}
     for f in sorted((LOC / f"{dil}.lproj").glob("*.strings")):
         for k, v in STRINGS_SATIR.findall(f.read_text(encoding="utf-8")):
+            d.setdefault(k, v)
+        for k, v in cogul_metinleri(f).items():
             d.setdefault(k, v)
     return d
 

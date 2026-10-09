@@ -48,6 +48,8 @@ import json
 import pathlib
 import re
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ortak"))
+from cogul_metin import cogul_metinleri  # noqa: E402 — stringsdict girişleri de tablodadır (Blok 156)
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
@@ -85,8 +87,9 @@ ISTISNA: list[tuple[str, str, str, str]] = [
      "dünya bölüm adı (Server bolum:keyboard.legend)"),
     ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "sk.bolum.keyboard.workshop", "KEYBOARD · WORKSHOP",
      "dünya bölüm adı (Server bolum:keyboard.workshop)"),
-    ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "trial.feel.body",
-     "%@x ile işlem aç — %@ Keyboard hissi, %@ kullanım. Oyun içi — yalnızca sanal para birimi.",
+    # Blok 156: çoğul giriş → Localizable.stringsdict (EN "1 use"); TR metni aynı, yer tutucu konumlu.
+    ("CryptoHighway/Localization/tr.lproj/Localizable.stringsdict", "trial.feel.body",
+     "%1$@x ile işlem aç — %2$@ Keyboard hissi, %3$@ kullanım. Oyun içi — yalnızca sanal para birimi.",
      "%@ = sunucunun kademe adı (tierLabel) → nadirlik sözlü özel eşya adı (RC-I9, Server MASTER_TIER emsali); boş kademe → trial.feel.body.genel"),
     ("CryptoHighway/SK/Bilgi/icerik-tr/kabuk.icerik.tr.json", "pill.kb.baslik", "Keyboard modları",
      "dünya adı: Keyboard pilinin WORKSHOP/LEGEND yüzleri (yerli ⓘ, Reader onayı 2026-09-25)"),
@@ -113,8 +116,8 @@ DEGISEN: dict[str, tuple[str, str]] = {
     "market.err.keyboardBody": ("Localizable.strings", "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın."),  # Blok 155: slot → yuva
     "founder.hero.subtitle": ("Localizable.strings", "3.000 GOLD · KLAVYE · İKİ MASTER"),
     "trial.complete.forgePath": ("Localizable.strings", "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KLAVYE"),
-    "trial.feel.body.genel": ("Localizable.strings",
-        "%@x ile işlem aç — %@ klavye hissi, %@ kullanım. Oyun içi — yalnızca sanal para birimi."),
+    "trial.feel.body.genel": ("Localizable.strings",  # Blok 156: stringsdict girişi (cogul_metin ile okunur)
+        "%1$@x ile işlem aç — %2$@ klavye hissi, %3$@ kullanım. Oyun içi — yalnızca sanal para birimi."),
     "market.leverage.keyboard": ("Localizable.strings", "KLAVYE"),
     "market.leverage.noKeyboard": ("Localizable.strings", "KLAVYE YOK"),
     "errors.backend.keyboardRequired": ("Localizable.strings", "Bu özellik için klavye kuşanmalısın"),
@@ -208,7 +211,7 @@ def main() -> int:
     for t in tablolar:
         satirlar = strings_tablosu(t) if t.suffix == ".strings" else stringsdict_degerleri(t)
         if t.suffix == ".strings":
-            tr_tablo[t.name] = {a: v for _, a, v in satirlar}
+            tr_tablo[t.name] = {**cogul_metinleri(t), **{a: v for _, a, v in satirlar}}
         klavye += degerleri_denetle(t, satirlar, bulgu, "K1")
 
     paketler = sorted(PAKET.rglob("*.tr.strings")) + sorted(PAKET.rglob("*.tr.strings.pending"))
@@ -255,7 +258,7 @@ def main() -> int:
         if not KLAVYE.search(loc.get(a, "")):
             bulgu.append(f"K5 {a} TR «{loc.get(a)}» klavye ailesinde değil")
     lss = LSS.read_text(encoding="utf-8") if LSS.exists() else ""
-    if 'AppLocale.t("trial.feel.body.genel")' not in lss:
+    if not re.search(r'AppLocale\.(?:t|plural)\("trial\.feel\.body\.genel"', lss):
         bulgu.append("K5 LongShortSheet: kademe adı boşken trial.feel.body.genel kullanılmıyor (yedek 'en üst tier Keyboard' olur)")
     if re.search(r'tierLabel\s*\?\?\s*AppLocale\.t\("trial\.feel\.topTier"\)', lss):
         bulgu.append("K5 LongShortSheet: trial.feel.body'ye kademe yerine 'trial.feel.topTier' yediriliyor (özel ad şablonu sıradan eşyaya düşer)")
@@ -264,6 +267,8 @@ def main() -> int:
     en: dict[str, str] = {}
     for t in sorted(EN_LPROJ.glob("*.strings")):
         for _, a, v in strings_tablosu(t):
+            en.setdefault(a, v)
+        for a, v in cogul_metinleri(t).items():
             en.setdefault(a, v)
     for a in DEGISEN:
         if not KEYBOARD.search(en.get(a, "")):

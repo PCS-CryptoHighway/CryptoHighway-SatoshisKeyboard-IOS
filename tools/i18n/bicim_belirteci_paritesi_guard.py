@@ -30,6 +30,8 @@ ve yarınki kırığı BUGÜNDEN yakalar.
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from cogul_metin import cogul_metinleri  # noqa: E402 — stringsdict girişleri de tablodadır (Blok 156)
 
 KOK = Path(__file__).resolve().parent.parent.parent
 TABLOLAR = {
@@ -50,6 +52,8 @@ def oku(yol: Path):
         m = SATIR.match(satir)
         if m:
             d.setdefault(m.group(1), m.group(2))
+    for k, v in cogul_metinleri(yol).items():
+        d.setdefault(k, v)
     return d
 
 

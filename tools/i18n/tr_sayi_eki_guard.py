@@ -54,6 +54,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from cogul_metin import cogul_metinleri  # noqa: E402 — stringsdict girişleri de tablodadır (Blok 156)
 
 KOK = Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
@@ -110,7 +112,8 @@ def tr_sablonlari() -> dict[tuple[str, str], list[str]]:
             if e:
                 sonuc[(p.stem, k)] = e
     for p in sorted(TR_LPROJ.glob("*.stringsdict")):
-        for k, v in DICT_BICIM.findall(p.read_text(encoding="utf-8")):
+        # Blok 156: jeton (`%2$#@c@`) değişkenin `other` biçimiyle açılır — ek orada.
+        for k, v in cogul_metinleri(p).items():
             e = ekler(v)
             if e:
                 sonuc[(p.stem, k)] = e
@@ -128,7 +131,7 @@ def tr_degerleri() -> dict[tuple[str, str], str]:
         for k, v in STRINGS_SATIR.findall(p.read_text(encoding="utf-8")):
             d[(p.stem, k)] = v
     for p in sorted(TR_LPROJ.glob("*.stringsdict")):
-        for k, v in DICT_BICIM.findall(p.read_text(encoding="utf-8")):
+        for k, v in cogul_metinleri(p).items():
             d[(p.stem, k)] = v
     return d
 
@@ -227,10 +230,13 @@ def main() -> int:
     # S6 — canlı şablon probe'da birebir
     degerler = tr_degerleri()
     iddialar = probe_iddialari()
+    # Çoğul girişin ham biçimi (`%2$#@days@`) — probe `bakCogul` onu sınar (Blok 156).
+    ham_bicim = {(p.stem, k): v for p in sorted(TR_LPROJ.glob("*.stringsdict"))
+                 for k, v in DICT_BICIM.findall(p.read_text(encoding="utf-8"))}
     canli_kapsanan = 0
     for anahtar in sorted(sablonlar):
         canli = swift_dizesi(degerler[anahtar])
-        beklenen = iddialar.get(canli, [])
+        beklenen = iddialar.get(canli, []) or iddialar.get(swift_dizesi(ham_bicim.get(anahtar, "")), [])
         biçimler = {tuple(EK_ISARETI.findall(b)) for b in beklenen}
         en_az = 28 if anahtar[1] == "daily.claimDay" else 3
         if len(beklenen) < en_az or len(biçimler) < 2:

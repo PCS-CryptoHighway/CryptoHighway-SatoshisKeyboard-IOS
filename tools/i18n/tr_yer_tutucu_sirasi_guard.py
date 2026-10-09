@@ -38,6 +38,8 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from cogul_metin import cogul_metinleri  # noqa: E402 — stringsdict girişleri de tablodadır (Blok 156)
 
 KOK = Path(__file__).resolve().parents[2]
 LOC = KOK / "CryptoHighway" / "Localization"
@@ -62,6 +64,8 @@ def tablo(yol: Path) -> dict[str, str]:
         m = STRINGS_SATIR.match(s)
         if m:
             t[m.group(1)] = m.group(2)
+    for k, v in cogul_metinleri(yol).items():
+        t.setdefault(k, v)
     return t
 
 

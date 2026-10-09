@@ -143,7 +143,26 @@ enum AppLocale {
             let jeton = String(sonuc[r])
             let ad = String(jeton.split(separator: "@")[1])
             guard let degisken = giris[ad] as? [String: Any], let diger = degisken["other"] as? String else { return sablon }
-            sonuc.replaceSubrange(r, with: diger)
+            let indis = jeton.dropFirst().prefix { $0.isNumber }
+            sonuc.replaceSubrange(r, with: indis.isEmpty ? diger : indisle(diger, String(indis)))
+        }
+        return sonuc
+    }
+
+    /// Varyanttaki indissiz belirteç jetonun argümanıdır (`%2$#@c@` → `%d` = `%2$d`);
+    /// düz şablonda indis yazılır, yoksa ek düzeltici onu 1. argüman sanar.
+    private static func indisle(_ varyant: String, _ indis: String) -> String {
+        var sonuc = ""
+        var i = varyant.startIndex
+        while i < varyant.endIndex {
+            guard varyant[i] == "%" else { sonuc.append(varyant[i]); i = varyant.index(after: i); continue }
+            let j = varyant.index(after: i)
+            if j < varyant.endIndex, varyant[j] == "%" { sonuc += "%%"; i = varyant.index(after: j); continue }
+            var k = j
+            while k < varyant.endIndex, varyant[k].isNumber { k = varyant.index(after: k) }
+            let indisli = k > j && k < varyant.endIndex && varyant[k] == "$"
+            sonuc += indisli ? "%" : "%\(indis)$"
+            i = j
         }
         return sonuc
     }
