@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SKArena · Türkçe tek biçim (iOS Blok 156): TR ad sayıdan sonra tekil kalır; CLDR TR kuralına rağmen tek biçim: yalnız `other` (Tally emsali),
+  metin eski TR satırının aynısı. TR sayı eki `AppLocale.duzSablon` ile jetonu açılmış şablonda düzelir.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>arena.board.points</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$@ puan</string>
+		</dict>
+	</dict>
+	<key>arena.result.rewards</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>+%1$@ gold · +%2$@ arena puanı</string>
+		</dict>
+	</dict>
+	<key>arena.royale.outlasted</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d oyuncudan uzun kaldın</string>
+		</dict>
+	</dict>
+	<key>arena.royale.seats</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@s@</string>
+		<key>s</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d / %2$d gerçek koltuk dolu</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

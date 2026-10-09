@@ -180,7 +180,7 @@ struct Wallet: View {
         let n = Self.countFormatter.string(from: NSNumber(value: totalItemCount)) ?? "\(totalItemCount)"
         // "Items" Localizable'da mevcut ("Eşyalar") — interpolasyon localization'ı
         // atlıyordu, TR ekranda EN kelime sızdırıyordu.
-        return AppLocale.t("wallet.itemCount", n)
+        return AppLocale.plural("wallet.itemCount", n, totalItemCount)
     }
 
     /// User items sorted by quantity descending

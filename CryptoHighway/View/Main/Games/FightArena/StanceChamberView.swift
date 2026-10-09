@@ -132,7 +132,7 @@ struct StanceChamberView: View {
                 Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
-                Text(String(format: AppLocale.t("identity.piecesHeld"), focused.ownedCount(items: userVM.userItems), line.codes.count))
+                Text(AppLocale.plural("identity.piecesHeld", focused.ownedCount(items: userVM.userItems), line.codes.count))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)

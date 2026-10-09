@@ -190,7 +190,7 @@ struct SicilDetaySheet: View {
                     .rdlYazi(.bolum)
                     .foregroundStyle(Color.rdlAltinMetin)
 
-                Text(SicilMetin.tf("sicil.gild.count", satir.zincirSayaci))
+                Text(SicilMetin.cogul("sicil.gild.count", satir.zincirSayaci))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
             }

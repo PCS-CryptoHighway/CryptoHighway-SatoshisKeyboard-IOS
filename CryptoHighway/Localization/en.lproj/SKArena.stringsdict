@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SKArena · EN tekil/çoğul (iOS Blok 156): sayı + çoğul ad taşıyan şablonların `one` biçimi ("1 chain" · "2 chains"). TR aynı anahtarı tek biçimle taşır.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>arena.board.points</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ pt</string>
+			<key>other</key>
+			<string>%1$@ pts</string>
+		</dict>
+	</dict>
+	<key>arena.result.rewards</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>+%1$@ gold · +%3$#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$@ arena point</string>
+			<key>other</key>
+			<string>%2$@ arena points</string>
+		</dict>
+	</dict>
+	<key>arena.royale.outlasted</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>You outlasted %#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d player</string>
+			<key>other</key>
+			<string>%d players</string>
+		</dict>
+	</dict>
+	<key>arena.royale.seats</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d / %2$#@s@ taken</string>
+		<key>s</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d real seat</string>
+			<key>other</key>
+			<string>%2$d real seats</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

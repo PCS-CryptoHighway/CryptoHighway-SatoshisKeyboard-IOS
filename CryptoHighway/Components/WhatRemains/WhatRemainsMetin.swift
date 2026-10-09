@@ -17,14 +17,15 @@ import Foundation
 enum WhatRemainsMetin {
     static let tablo = "WhatRemains"
 
+    /// Çoğul metin (`WhatRemains.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/WhatRemains.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "whatRemains.a11y.claim": "Take this rung. Reward: %@ gold.",
         "whatRemains.a11y.counter.CHAINS": "Chains, lifetime total: %@. This number never resets.",
         "whatRemains.a11y.counter.DEEPEST_CHAIN": "Deepest chain: %@. A peak — it only rises.",
-        "whatRemains.a11y.counter.LONGEST_WATCH": "Longest watch: %@ days. A peak — it stands even after a streak breaks.",
         "whatRemains.a11y.counter.PEAK_COMBO": "Peak combo: %@. A peak — it only rises.",
-        "whatRemains.a11y.rung": "Rung %1$@. Reached at %2$@ chains.",
         "whatRemains.claim.cta": "TAKE IT",
         "whatRemains.counter.CHAINS": "CHAINS",
         "whatRemains.counter.DEEPEST_CHAIN": "DEEPEST CHAIN",

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Footing · EN tekil/çoğul (iOS Blok 156): sayı + çoğul ad taşıyan şablonların `one` biçimi ("1 chain" · "2 chains"). TR aynı anahtarı tek biçimle taşır.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>footing.a11y.row</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Set footing, %1$@, %2$#@p@, %3$d missing</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d piece</string>
+			<key>other</key>
+			<string>%2$d pieces</string>
+		</dict>
+	</dict>
+	<key>footing.locked.I</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>FOOTING I opens at %#@c@.</string>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d completed chain</string>
+			<key>other</key>
+			<string>%d completed chains</string>
+		</dict>
+	</dict>
+	<key>footing.result.full</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Set. %#@p@.</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>The %d piece</string>
+			<key>other</key>
+			<string>All %d pieces</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

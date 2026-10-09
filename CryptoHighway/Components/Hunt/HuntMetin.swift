@@ -22,6 +22,9 @@ import Foundation
 enum HuntMetin {
     static let tablo = "Hunt"
 
+    /// Çoğul metin (`Hunt.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/Hunt.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "hunt.a11y.distance": "To the mark: %@",
@@ -41,7 +44,6 @@ enum HuntMetin {
         "hunt.distance.inRange.board": "You are inside the item ranks. The daily board closes at 00:00 UTC.",
         "hunt.distance.inRange.caravan": "Your Virtual $ covers the cheapest listing.",
         "hunt.distance.p1x": "%@",
-        "hunt.distance.places": "%d places to the item ranks",
         "hunt.drill.empty": "The board of quests has not arrived.",
         "hunt.drill.go": "Go",
         "hunt.drill.header": "TODAY'S DRILL",

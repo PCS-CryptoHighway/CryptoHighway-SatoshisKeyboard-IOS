@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Proving · EN tekil/çoğul (iOS Blok 156): sayı + çoğul ad taşıyan şablonların `one` biçimi ("1 chain" · "2 chains"). TR aynı anahtarı tek biçimle taşır.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>proving.correction.rate</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$#@s@ — the preview says so before you pay.</string>
+		<key>s</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d boost scroll</string>
+			<key>other</key>
+			<string>%2$d boost scrolls</string>
+		</dict>
+	</dict>
+	<key>proving.foot.ham</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@a@ · %2$d answered. Too few to average — a percentage here would be noise, not a measurement.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d attempt</string>
+			<key>other</key>
+			<string>%1$d attempts</string>
+		</dict>
+	</dict>
+	<key>proving.foot.okuma</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Shown %1$d%% · yours %2$d%% · %3$#@a@. At this count the reading carries ±%4$#@p@.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$d attempt</string>
+			<key>other</key>
+			<string>%3$d attempts</string>
+		</dict>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%4$d point</string>
+			<key>other</key>
+			<string>%4$d points</string>
+		</dict>
+	</dict>
+	<key>proving.foot.daraltilmis</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Shown %1$d%% · yours %2$d%% · %3$#@a@. ±%4$#@p@.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$d attempt</string>
+			<key>other</key>
+			<string>%3$d attempts</string>
+		</dict>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%4$d point</string>
+			<key>other</key>
+			<string>%4$d points</string>
+		</dict>
+	</dict>
+	<key>proving.foot.kanit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Shown %1$d%% · yours %2$d%% · %3$#@a@. ±%4$#@p@ — this is evidence now, not an impression.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$d attempt</string>
+			<key>other</key>
+			<string>%3$d attempts</string>
+		</dict>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%4$d point</string>
+			<key>other</key>
+			<string>%4$d points</string>
+		</dict>
+	</dict>
+	<key>proving.foot.sicil</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Shown %1$d%% · yours %2$d%% · %3$#@a@. ±%4$#@p@.</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$d attempt</string>
+			<key>other</key>
+			<string>%3$d attempts</string>
+		</dict>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%4$d point</string>
+			<key>other</key>
+			<string>%4$d points</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

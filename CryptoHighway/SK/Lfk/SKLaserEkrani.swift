@@ -105,7 +105,7 @@ private struct SKLaserHudSeridi: View {
                                             Int((SKLfk.dusmeSansi(kombo: Double(kademe), bonusYuzde: etki.dusmeYuzde) * 100).rounded()))
                              : SKLfkMetin.t("laser.hud.nextDrop.done"))
                             .rdlYazi(.satirMetni).bold().monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
-                        Text(verbatim: SKLfkBicim.f("laser.hud.hits", h.isabet, h.kacan))
+                        Text(verbatim: SKLfkMetin.cogul("laser.hud.hits", h.isabet, h.kacan))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     }
                 }
@@ -330,7 +330,7 @@ private struct SKLaserKaplama: View {
                 .foregroundStyle(r.grade == "C" ? Color.rdlSoluk : Color.rdlVurgu)
                 .skTekSatir()
             HStack(spacing: normalizeWidth(4)) {
-                Text(verbatim: SKLfkBicim.f("laser.result.line", SKLfkBicim.tam(r.points, dil: AppLocale.paraDili), r.maxCombo, r.hits, r.misses + r.wrong))
+                Text(verbatim: SKLfkMetin.cogul("laser.result.line", SKLfkBicim.tam(r.points, dil: AppLocale.paraDili), r.maxCombo, r.hits, r.misses + r.wrong, r.points))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

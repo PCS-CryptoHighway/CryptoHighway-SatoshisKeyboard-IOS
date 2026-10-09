@@ -349,7 +349,7 @@ struct VIPStatusView: View {
                     .foregroundStyle(here ? accent : (lit ? Color.rdlMetin : Color.rdlSolukIkincil))
                 // ZERO LAW — giriş kademesinin eşiği 0'dır; "0 puan" basılmaz.
                 Text(t.minPoints > 0
-                     ? AppLocale.t("vip.ladder.threshold", formatToShortNumber(t.minPoints, dil: AppLocale.paraDili))
+                     ? AppLocale.plural("vip.ladder.threshold", formatToShortNumber(t.minPoints, dil: AppLocale.paraDili), t.minPoints)
                      : AppLocale.t("vip.ladder.entry"))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                     .foregroundStyle(Color.rdlSolukIkincil)
@@ -417,7 +417,7 @@ struct VIPStatusView: View {
                 Spacer()
                 // ZERO LAW — eşikteyken "0 pts to go" değil, varış bildirimi.
                 Text(next.pointsNeeded > 0
-                     ? AppLocale.t("vip.ptsToGo", formatToShortNumber(next.pointsNeeded, dil: AppLocale.paraDili))
+                     ? AppLocale.plural("vip.ptsToGo", formatToShortNumber(next.pointsNeeded, dil: AppLocale.paraDili), next.pointsNeeded)
                      : AppLocale.t("vip.tierReady"))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.rdlSolukIkincil)

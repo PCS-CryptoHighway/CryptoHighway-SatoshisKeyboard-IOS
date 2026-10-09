@@ -534,7 +534,6 @@
 "COST" = "COST";
 "DESCRIPTION" = "DESCRIPTION";
 "lfa.drop.locked.banner" = "DROP LOCKED";
-"lfa.outbox.dropped" = "%d taps didn't count — the line was down too long.";
 "AVAILABLE" = "AVAILABLE";
 "CRYPTO EQUIPMENT" = "CRYPTO EQUIPMENT";
 "CRYPTOHIGHWAY" = "CRYPTOHIGHWAY";
@@ -822,7 +821,6 @@
 // SİNYAL AĞI (build 232) — toplama şeridi + akordiyon rollup + quest boş durum.
 // Sıfır durumunda şerit HİÇ görünmez ("0 READY" basılmaz — ZeroLaw).
 "pulse.strip.ready" = "%d READY";
-"pulse.strip.a11y" = "%d rewards ready, tap to collect";
 "pulse.source.dailyReturn" = "DAILY RETURN";
 "pulse.source.questBoard" = "DAILY QUESTS";
 "pulse.source.dailyChallenge" = "DAILY OPERATION";
@@ -969,8 +967,6 @@
 "Open Orders" = "Open Orders";
 "Show" = "Show";
 "Hide" = "Hide";
-"inventory.summary.count" = "%1$@ relics · %2$@ items held";
-"inventory.summary.emptyTier" = "%1$@ in this tier · %2$@ items held";
 "inventory.summary.empty" = "%@ — your first relic awaits";
 "inventory.summary.eyebrow" = "COLLECTION";
 // "highway.earn.title" = "EARN HXP";
@@ -1956,7 +1952,6 @@
 "guide.forge.i4" = "Copy Scrolls replace sacrifice items (sacrifice replacement)";
 
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — 4 kartın tüm dizeleri ──
-"subs.trial.line" = "%1$d days free · then %2$@/mo · auto-renews · cancel in Settings";
 "subs.basic.badge" = "ENTRY";
 "subs.basic.desc" = "The smallest real commitment. One item and six scrolls on day one — then the same Gold, every month.";
 "subs.basic.fp1" = "1,500 Gold";
@@ -2018,8 +2013,6 @@
 "dojo.return.daysAway" = "%d DAYS AWAY";
 "daily.return.memory.seatOrder" = "Return tomorrow. Your Order holds your seat.";
 "daily.return.memory.chain" = "Return tomorrow. The chain continues.";
-"daily.return.memory.titled" = "The %@ has answered the call %d times.";
-"daily.return.memory.plain" = "You have answered the call %d times.";
 "daily.return.memory.breakKept" = "A break does not erase them.";
 /* Z-12 — Daily Return başlık + CTA (worn.title [K] EN kalır) */
 "daily.return.header.plain" = "Today's Return";
@@ -2403,9 +2396,7 @@
 "purchase.asc.ultimate.title" = "ULTIMATE ASCENDED";
 "purchase.asc.ultimate.sub" = "The apex is yours.";
 "purchase.vip.active" = "ACTIVE";
-"purchase.vip.ptsTo" = "%@ pts to %@";
 "purchase.vip.ready" = "%@ READY";
-"purchase.vip.lifetimeMax" = "%@ lifetime pts · MAX";
 "purchase.vip.lifetimeNone" = "%@ · lifetime pts";
 "purchase.path.title" = "THE %@'S PATH";
 "purchase.path.doctrineFallback" = "Wear a doctrine and the whole world answers. The gild on it is never bought — earned in play.";
@@ -2423,7 +2414,6 @@
 "purchase.orders.lead" = "You lead %@ this week.";
 "purchase.orders.vanguard" = "%@ leads the Vanguard — rise to meet them.";
 "purchase.orders.stand" = "Standing this week: %@ %@ — you among them.";
-"purchase.gold.forgeLevels" = "≈ %@ reforge levels from +0";
 "purchase.reread" = "RE-READ";
 "purchase.founder.blurb" = "One-time Genesis bundle — only in your first hours.";
 "purchase.founder.get" = "GET";
@@ -2469,7 +2459,6 @@
 "pass.closing.note" = "The season closes soon. What you have already earned does not burn when it ends.";
 "pass.next.paving" = "The next Highway Pass is being paved — your lane will be waiting.";
 "pass.ledger.newPeak" = "%@ · Tier %d — a new farthest";
-"pass.ledger.climbed" = "%@ · +%d tiers since you last drove";
 "pass.ledger.belowPeak" = "%@ · peak Tier %d · this run %d";
 "pass.ledger.bushido" = "%@ · the road keeps no hurry";
 "pass.ledger.tempest" = "%@ · the road remembers your climb";
@@ -2531,7 +2520,6 @@
 "subs.lifetime.body" = "Granted to early supporters. Does not renew or expire — no Apple subscription is active.";
 "subs.manage" = "Manage Subscription";
 "subs.tenure.dayOne" = "The %@ has kept your place since %@ — day one.";
-"subs.longestStand" = "Your longest stand reached %d days.";
 "subs.placeHolds" = "Your place among the %@ holds while your membership stands.";
 "subs.ms.week" = "One week standing with the %@.";
 "subs.ms.month" = "A full month at the %@'s side.";
@@ -2578,7 +2566,6 @@
    [K]: VIP · Gold · Leaderboard · pay-to-win. */
 "vip.throne" = "THRONE OF THE %@";
 "vip.next" = "NEXT: %@";
-"vip.ptsToGo" = "%@ pts to go";
 "vip.tierReady" = "TIER READY";
 "vip.perksActive" = "PERKS ACTIVE";
 "vip.perksInactive" = "PERKS INACTIVE";
@@ -2668,7 +2655,6 @@
    Sayaç kendi anahtarını alır. (Aynı kural bu turda üçüncü kez çıktı:
    subs.tenure · wallet.realizeAll · buradaki sayaç.) */
 "wallet.eyebrow" = "WALLET";
-"wallet.itemCount" = "%@ Items";
 
 /* ── ERİŞİLEBİLİRLİK (VoiceOver). F3.1: "TÜM a11y etiketi [Ç]".
    40 çağrının 16'sı ZeroLaw*Voice yardımcılarından geçiyordu ve o
@@ -2683,11 +2669,8 @@
 "a11y.count.has" = "%1$d %2$@";
 "a11y.count.zero" = "No %@ yet, not started";
 // Ilerleme sayaclari — "N of M" (iOS Blok 132; TR kesir "M X'in N'i", sayi eki TurkceSayiEki)
-"a11y.chains.of" = "%1$d of %2$d chains";
 "a11y.chains.zero" = "No chains yet, target %d";
-"a11y.quests.claimed" = "%1$d of %2$d quests claimed";
 "a11y.quests.zero" = "No quests claimed yet, not started";
-"a11y.relics.owned" = "%1$d of %2$d relics owned";
 "a11y.relics.zero" = "No relics yet, not started";
 "a11y.target.of" = "%1$d of %2$d";
 "a11y.target.zero" = "Not started, target %d";
@@ -2742,7 +2725,6 @@
 "daily.closing.hours" = "in %dh";
 "daily.closing.days" = "in %dd";
 "daily.ms.vigil.title" = "THE VIGIL CROWNED";
-"daily.ms.vigil.sub" = "%d days unbroken.";
 "daily.ms.circle.title" = "THE CIRCLE CLOSED";
 "daily.ms.circle.sub" = "A full cycle, honored.";
 "daily.waiting" = "+%dg waiting";
@@ -2950,7 +2932,6 @@
 "daily.ch.playCta" = "Play Today's Challenge";
 "daily.ch.loadError" = "Couldn't load today's challenge";
 "daily.ch.retry" = "Try Again";
-"daily.ch.reachTarget" = "Reach %d chains today — the purse pays in Virtual $.";
 "daily.ch.claimCta" = "CLAIM %@";
 "daily.ch.claimed" = "Reward claimed — +%@ added";
 "daily.ch.protocol" = "PROTOCOL";
@@ -3076,7 +3057,6 @@
 "fight.dojo.kataLine" = "%d STRIKES · %ds";
 "fight.dojo.slotRule" = "Slots 1-3 pay full, 4-6 pay half, after that it's pure training. Defeats never burn a slot.";
 "fight.bout.slotYield" = "SLOT %d · %d%% YIELD";
-"fight.bout.answered" = "You answered %d of %d strikes. The gate stays open — no slot was burned.";
 "fight.bout.bestChain" = "BEST CHAIN THIS BOUT — %dx";
 
 /* ── Uzun kuyruk: piyasa uyarıları · favoriler · sinyal · item fallback
@@ -3129,7 +3109,6 @@
 /* ── Kuyruğun son dört kalemi: kimlik parça sayacı · dolum makbuzu ·
    sunucu hatası. `Server (500): …` bir GELİŞTİRİCİ dizesi gibi görünür ama
    ErrorMapper düşerse OYUNCUYA gider — o yüzden çevrildi. */
-"identity.piecesHeld" = "%d/%d pieces held — earn them in the field, trade them at the Terminal.";
 "market.filledAt" = "Filled at %@ — your level was %@.";
 "errors.serverStatus" = "Server (%d): %@";
 "errors.noMessage" = "no message";
@@ -3181,10 +3160,7 @@
 /* C11 IC ICE DIZE KOR NOKTASI (2026-08-17): enterpolasyon icindeki tirnak
    C11'in kalibini kiriyordu; LongShortSheet:480 HICBIR sinifta gorunmuyordu
    ve bir COMPLIANCE cumlesi tasiyordu. */
-"trial.feel.body" = "Trade at %@x — the %@ Keyboard feel, %@ uses. In-game — virtual currency only.";
 "trial.feel.topTier" = "top-tier";
-"trial.feel.body.genel" = "Trade at %@x — the %@ Keyboard feel, %@ uses. In-game — virtual currency only.";
-"positions.closeAll.body" = "Closes all %@ positions at current prices. Virtual $ balance updates.";
 
 /* YEREL BILDIRIMLER TR'ye CEVRILDI (2026-08-17). C13 yalniz enterpolasyonlu
    olani yakalamisti; dosyanin TAMAMI olculunce 6 ham dize cikti. Emsal:
@@ -3215,7 +3191,6 @@
 "games.bouts.allOpen" = "TODAY ALL %@ FULL-REWARD BOUTS OPEN";
 /* Market hasat ONAY diyalogu — sayi politikasi §7b.2 FACT-5/6 korunur:
    miktarlar TAM, ucret BIRIMLI. */
-"market.harvest.confirm" = "Harvest %@ positions for %@ earned. Fee: %@ GOLD. Proceed?";
 "market.harvest.cta" = "Confirm";
 "market.harvest.cta.busy" = "Realizing...";
 
@@ -3443,7 +3418,6 @@
 "lfa.ladder.yourPeak" = "YOUR PEAK";
 "vip.howPoints" = "VIP points are the Gold value of the packs and Gold top-ups you buy. Play earns none; none can be spent.";
 "vip.ladder.title" = "VIP LADDER";
-"vip.ladder.threshold" = "%@ pts";
 "vip.ladder.entry" = "STARTING RUNG";
 "vip.ladder.here" = "YOU ARE HERE";
 "leaderboard.self.row" = "YOU · #%1$d · %2$@";
@@ -3590,7 +3564,6 @@
 "cosmetic.confirm.pay" = "Pay %@ Gold";
 "cosmetic.confirm.cost" = "Cost: %@ Gold.";
 "cosmetic.confirm.after" = "You hold %1$@ Gold; %2$@ remains after this.";
-"cosmetic.confirm.slot.effect" = "Your showcase goes from %1$d slots to %2$d.";
 "cosmetic.confirm.color.effect" = "Your name carries %@ from now on.";
 "cosmetic.receipt.title" = "PAID";
 "cosmetic.receipt.spent" = "%@ Gold left your balance.";
@@ -3787,9 +3760,7 @@
 "road.ceremony.title" = "%@ · DAY %d";
 "road.ceremony.sealed" = "Sealed. It stays yours — even if the streak breaks.";
 "road.break.title" = "THE WALK ENDED";
-"road.break.days" = "%d days.";
 "road.break.ended" = "It ended on %@.";
-"road.break.longest" = "Your longest walk is still %d days. Nothing takes that.";
 "road.break.marks" = "Your marks stay sealed.";
 "road.break.dayOne" = "Today is day one. Again.";
 

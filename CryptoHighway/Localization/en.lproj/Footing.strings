@@ -16,7 +16,6 @@
 "footing.mantra.earned" = "THE MISSING PIECE IS EARNED.";
 "footing.empty.title" = "NOTHING WRITTEN YET.";
 "footing.empty.body" = "Stand the way you stand. Then write it down.";
-"footing.locked.I" = "FOOTING I opens at %d completed chains.";
 "footing.locked.II" = "FOOTING II opens in the weekly top %d.";
 "footing.locked.progress" = "%d / %d";
 "footing.write" = "WRITE THIS FOOTING";
@@ -26,10 +25,8 @@
 "footing.set.confirm.title" = "WHAT YOU HAVE ON IS NOT WRITTEN.";
 "footing.set.confirm.body" = "Setting this footing replaces %d piece(s) you never wrote down. They will not come back on their own.";
 "footing.set.confirm.cta" = "REPLACE IT";
-"footing.result.full" = "Set. All %d pieces.";
 "footing.result.partial" = "%1$d of %2$d set. %3$d berth(s) left empty.";
 "footing.piece.missing" = "EMPTY — this piece is gone.";
 "footing.piece.missing.cta" = "EARN IT IN LFA";
-"footing.a11y.row" = "Set footing, %1$@, %2$d pieces, %3$d missing";
 "footing.a11y.locked" = "Locked. %1$@. %2$d of %3$d.";
 "footing.a11y.missing" = "Empty berth. This piece is gone. Earn it in LFA, button.";

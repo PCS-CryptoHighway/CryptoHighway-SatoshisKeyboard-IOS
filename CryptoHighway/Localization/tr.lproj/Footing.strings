@@ -16,7 +16,6 @@
 "footing.mantra.earned" = "THE MISSING PIECE IS EARNED.";
 "footing.empty.title" = "HENÜZ HİÇBİR ŞEY YAZILMADI.";
 "footing.empty.body" = "Nasıl duruyorsan öyle dur. Sonra yaz.";
-"footing.locked.I" = "I. dizilim %d tamamlanmış zincirde açılır.";
 "footing.locked.II" = "II. dizilim haftalık tabloda ilk %d'e girince açılır.";
 "footing.locked.progress" = "%d / %d";
 "footing.write" = "BU DİZİLİMİ YAZ";
@@ -26,10 +25,8 @@
 "footing.set.confirm.title" = "ÜZERİNDEKİ DİZİLİM YAZILI DEĞİL.";
 "footing.set.confirm.body" = "Bu dizilimi kurmak, hiç yazmadığın %d parçanın yerini alır. Kendiliğinden geri gelmezler.";
 "footing.set.confirm.cta" = "YERİNİ AL";
-"footing.result.full" = "Kuruldu. %d parçanın hepsi.";
 "footing.result.partial" = "%2$d parçanın %1$d'i kuruldu. %3$d yuva boş kaldı.";
 "footing.piece.missing" = "BOŞ — bu parça artık sende değil.";
 "footing.piece.missing.cta" = "LFA'DA KAZAN";
-"footing.a11y.row" = "Dizilimi kur, %1$@, %2$d parça, %3$d eksik";
 "footing.a11y.locked" = "Kilitli. %1$@. %3$d parçanın %2$d'i.";
 "footing.a11y.missing" = "Boş yuva. Bu parça artık sende değil. LFA'da kazan, düğme.";

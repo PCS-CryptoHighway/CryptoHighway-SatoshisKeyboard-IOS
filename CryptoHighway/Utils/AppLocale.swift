@@ -105,8 +105,50 @@ enum AppLocale {
     static func plural(_ key: String, _ args: CVarArg...) -> String {
         let sablon = bundle(for: code).localizedString(forKey: key, value: nil, table: nil)
         let metin = String(format: sablon, locale: Locale(identifier: code), arguments: args)
-        return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: sablon, args, dil: code)
+        guard code.lowercased().hasPrefix("tr") else { return metin }
+        return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: duzSablon(sablon, key: key, tablo: nil), args, dil: code)
     }
+
+    /// TABLO ÇOĞULU (iOS Blok 156) — `plural`ın aynı yolu, kendi tablosu olan
+    /// yüzeyler için (`<tablo>.stringsdict`; nöbet `en_cogul_guard`). Şablon
+    /// DOKUNULMADAN biçimlenir: stringsdict bağı yalnız `localizedString`in
+    /// döndürdüğü nesnede yaşar; birleştirme, büyük harf ya da ek düzeltmesi
+    /// onu koparır ve ekrana ham `%#@…@` basar (ölçüldü: `t(k) + ""`).
+    static func cogul(tablo: String?, _ key: String, _ args: [CVarArg]) -> String {
+        let sablon = bundle(for: code).localizedString(forKey: key, value: nil, table: tablo)
+        let metin = String(format: sablon, locale: Locale(identifier: code), arguments: args)
+        guard code.lowercased().hasPrefix("tr") else { return metin }
+        return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: duzSablon(sablon, key: key, tablo: tablo), args, dil: code)
+    }
+
+    /// TR sayı eki düz şablonu görmeli (Blok 156): stringsdict biçim anahtarı
+    /// `%2$#@c@` gibi bir JETONDUR, ek ("%1$d'i") jetonun `other` biçimindedir.
+    /// Jeton seçili dilin `<tablo>.stringsdict`inden `other` ile açılır; bulunamazsa
+    /// şablon olduğu gibi döner (ek düzeltmesi o zaman yalnız düz metne uygulanır).
+    static func duzSablon(_ sablon: String, key: String, tablo: String?) -> String {
+        guard sablon.contains("#@"),
+              let yol = bundle(for: code).path(forResource: tablo ?? "Localizable", ofType: "stringsdict")
+        else { return sablon }
+        let sozluk: NSDictionary
+        if let onbellek = cogulOnbellek.object(forKey: yol as NSString) {
+            sozluk = onbellek
+        } else {
+            guard let okunan = NSDictionary(contentsOfFile: yol) else { return sablon }
+            cogulOnbellek.setObject(okunan, forKey: yol as NSString)
+            sozluk = okunan
+        }
+        guard let giris = sozluk[key] as? [String: Any] else { return sablon }
+        var sonuc = sablon
+        while let r = sonuc.range(of: "%(\\d+\\$)?#@[A-Za-z0-9_]+@", options: .regularExpression) {
+            let jeton = String(sonuc[r])
+            let ad = String(jeton.split(separator: "@")[1])
+            guard let degisken = giris[ad] as? [String: Any], let diger = degisken["other"] as? String else { return sablon }
+            sonuc.replaceSubrange(r, with: diger)
+        }
+        return sonuc
+    }
+
+    private static let cogulOnbellek = NSCache<NSString, NSDictionary>()
 
     /// PUSH İÇİN dil kodu — sunucunun şablon varyantı kümesine normalize.
     ///

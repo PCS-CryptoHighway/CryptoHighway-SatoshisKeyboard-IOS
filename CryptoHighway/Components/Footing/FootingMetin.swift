@@ -15,15 +15,16 @@ import Foundation
 enum FootingMetin {
     static let tablo = "Footing"
 
+    /// Çoğul metin (`Footing.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/Footing.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "footing.a11y.locked": "Locked. %1$@. %2$d of %3$d.",
         "footing.a11y.missing": "Empty berth. This piece is gone. Earn it in LFA, button.",
-        "footing.a11y.row": "Set footing, %1$@, %2$d pieces, %3$d missing",
         "footing.carry": "CARRY OVER",
         "footing.empty.body": "Stand the way you stand. Then write it down.",
         "footing.empty.title": "NOTHING WRITTEN YET.",
-        "footing.locked.I": "FOOTING I opens at %d completed chains.",
         "footing.locked.II": "FOOTING II opens in the weekly top %d.",
         "footing.locked.progress": "%d / %d",
         "footing.mantra.earned": "THE MISSING PIECE IS EARNED.",
@@ -32,7 +33,6 @@ enum FootingMetin {
         "footing.mantra.wrote": "YOU WROTE THIS.",
         "footing.piece.missing": "EMPTY — this piece is gone.",
         "footing.piece.missing.cta": "EARN IT IN LFA",
-        "footing.result.full": "Set. All %d pieces.",
         "footing.result.partial": "%1$d of %2$d set. %3$d berth(s) left empty.",
         "footing.set": "SET",
         "footing.set.confirm.body": "Setting this footing replaces %d piece(s) you never wrote down. They will not come back on their own.",

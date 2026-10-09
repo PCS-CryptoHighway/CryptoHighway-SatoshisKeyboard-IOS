@@ -18,7 +18,6 @@
 "btcfall.hud.score" = "SKOR";
 "btcfall.hud.next" = "SIRADAKİ";
 "btcfall.hud.best" = "BURADA EN İYİ";
-"btcfall.hud.counts" = "%d birleşme · %d düşüş";
 "btcfall.hud.tier" = "KADEME %d";
 "btcfall.ladder.title" = "MERDİVEN";
 "btcfall.ladder.points" = "Doğan coinin puanı · T9 tepedir ve birleşmez.";
@@ -38,7 +37,6 @@
 "btcfall.over.sensor" = "Kutu çizginin üstünde dolu kaldı.";
 "btcfall.over.out" = "Bir coin kenardan taştı.";
 "btcfall.over.quit" = "Koşuyu sen bitirdin.";
-"btcfall.over.stats" = "%d birleşme · %d düşüş · %d güç";
 "btcfall.over.again" = "YENİDEN OYNA";
 "btcfall.verify.wait" = "Oyun sunucusu hamleleri denetliyor";
 "btcfall.verify.wait.short" = "DENETLENİYOR";

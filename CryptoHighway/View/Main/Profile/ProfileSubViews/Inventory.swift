@@ -116,15 +116,12 @@ struct Inventory: View {
     private var summaryCountText: String {
         if totalCount > 0 {
             if filteredItems.count > 0 {
-                return String(
-                    format: AppLocale.t("inventory.summary.count", value: "%1$@ relics · %2$@ items held"),
-                    groupedCount(filteredItems.count), groupedCount(totalCount)
-                )
+                return AppLocale.plural("inventory.summary.count",
+                                        groupedCount(filteredItems.count), groupedCount(totalCount),
+                                        filteredItems.count, totalCount)
             }
-            return String(
-                format: AppLocale.t("inventory.summary.emptyTier", value: "%1$@ in this tier · %2$@ items held"),
-                ZeroLaw.notYet, groupedCount(totalCount)
-            )
+            return AppLocale.plural("inventory.summary.emptyTier",
+                                    ZeroLaw.notYet, groupedCount(totalCount), totalCount)
         }
         return String(
             format: AppLocale.t("inventory.summary.empty", value: "%@ — your first relic awaits"),

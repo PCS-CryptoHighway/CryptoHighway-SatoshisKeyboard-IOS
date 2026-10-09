@@ -32,6 +32,9 @@ import Foundation
 enum SicilMetin {
     static let tablo = "Sicil"
 
+    /// Çoğul metin (`Sicil.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/Sicil.strings` ile BİREBİR aynıdır (Y6).
     static let enYedek: [String: String] = [
         "sicil.title": "PROOF SHELF",
@@ -49,7 +52,6 @@ enum SicilMetin {
         "sicil.gate.lfa": "OPEN LASER FOCUS AGAIN",
         "sicil.gate.board": "SEE THE BOARD",
         "sicil.gild.title": "GILDED",
-        "sicil.gild.count": "%d chains",
         "sicil.gild.rule": "Twenty-five chains, worn. The count moves only while it is on you.",
         "sicil.count.format": "%d earned",
         "sicil.neutral.count": "%d held",

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Sicil · EN tekil/çoğul (iOS Blok 156): sayı + çoğul ad taşıyan şablonların `one` biçimi ("1 chain" · "2 chains"). TR aynı anahtarı tek biçimle taşır.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>sicil.gild.count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@c@</string>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d chain</string>
+			<key>other</key>
+			<string>%d chains</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -26,6 +26,9 @@ enum SKM4Metin {
 enum SKLfkMetin {
     static let tablo = "SKLfk"
 
+    /// Çoğul metin (`SKLfk.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/SKLfk.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "lfk.base.lens.name": "Focus Lens",
@@ -92,7 +95,6 @@ enum SKLfkMetin {
         "lsa.banner.kept": "%@ · STEADY SCOPE KEPT THE COMBO",
         "lsa.banner.reflexOnly": "%@ WORKS IN REFLEX RUNS",
         "lsa.result.over": "SESSION OVER · %@",
-        "lsa.result.line": "%@ points · %d trades, %d won · best focus combo %d",
         "lsa.result.gold": "+%@ gold",
         "lsa.result.drops": "%d drops",
         "lsa.result.drop": "1 drop",
@@ -129,7 +131,6 @@ enum SKLfkMetin {
         "laser.banner.noDrop": "COMBO %1$d · NO DROP (%2$d%%)",
         "laser.banner.saved": "COOL HEAD · COMBO SAVED",
         "laser.hud.combo": "COMBO",
-        "laser.hud.hits": "%1$d hits · %2$d missed",
         "laser.hud.nextDrop": "NEXT DROP ROLL",
         "laser.hud.nextDrop.done": "all 4 rolls done",
         "laser.hud.nextDrop.value": "combo %1$d · %2$d%%",
@@ -147,7 +148,6 @@ enum SKLfkMetin {
         "laser.result.drop": "1 drop",
         "laser.result.drops": "%d drops",
         "laser.result.gold": "+%@ gold",
-        "laser.result.line": "%1$@ points · best combo %2$d · %3$d hits, %4$d missed",
         "laser.sending": "Sending the run · the server replays it",
         "laser.start": "START · 45 SECONDS",
         "laser.toFocus": "FOCUS SESSION →",
@@ -197,6 +197,9 @@ enum SKLfkMetin {
 enum SKMergeFallMetin {
     static let tablo = "SKMergeFall"
 
+    /// Çoğul metin (`SKMergeFall.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/SKMergeFall.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "mf.rarity.common": "Common",
@@ -216,7 +219,6 @@ enum SKMergeFallMetin {
         "mf.hud.score": "SCORE",
         "mf.hud.highest": "HIGHEST",
         "mf.hud.next": "NEXT",
-        "mf.hud.merges": "%d merges",
         "mf.speed.range": "BTC 1-min range",
         "mf.speed.row": "a row every",
         "mf.feed.connecting": "CONNECTING",
@@ -228,7 +230,6 @@ enum SKMergeFallMetin {
         "mf.start.market": "No live BTC price. The game waits for it.",
         "mf.start.ready": "The calmer BTC is, the slower they fall.",
         "mf.over.title": "THE BOX OVERFLOWED",
-        "mf.over.stats": "%d merges · best chain %dx · +%d gold",
         "mf.again": "PLAY AGAIN",
         "mf.verify.wait": "Counting on the server…",
         "mf.verify.ok": "VERIFIED",
@@ -257,6 +258,9 @@ enum SKMergeFallMetin {
 enum SKArenaMetin {
     static let tablo = "SKArena"
 
+    /// Çoğul metin (`SKArena.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/SKArena.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "arena.league.copper": "Copper",
@@ -272,7 +276,6 @@ enum SKArenaMetin {
         "arena.record": "%d W · %d D · %d L",
         "arena.board.title": "TODAY'S ARENA BOARD",
         "arena.board.rank": "#%@ of %@",
-        "arena.board.points": "%@ pts",
         "arena.board.unranked": "not ranked yet · of %@",
         "arena.board.cutoff": "cutoff in %@",
         "arena.leading": "LEADING",
@@ -312,7 +315,6 @@ enum SKArenaMetin {
         "arena.result.forfeit": "FORFEIT",
         "arena.result.pct": "You %@ · %@ %@",
         "arena.result.elo": "ELO %@ → %@ (%@)",
-        "arena.result.rewards": "+%@ gold · +%@ arena points",
         "arena.result.void.title": "VOID",
         "arena.result.void": "No live price for 60 s · stake and battery refunded to both",
         "arena.rematch": "REMATCH · %@ · %d MIN",
@@ -339,7 +341,6 @@ enum SKArenaMetin {
         "arena.royale.title": "BATTLE ROYALE · %@ · %d PLAYERS",
         "arena.royale.nextStarts": "Next royale starts in",
         "arena.royale.yoursStarts": "Your royale starts in",
-        "arena.royale.seats": "%d / %d real seats taken",
         "arena.royale.taken": "seat taken",
         "arena.royale.open": "open seat",
         "arena.royale.seated": "YOU HAVE A SEAT",
@@ -357,7 +358,6 @@ enum SKArenaMetin {
         "arena.royale.verdict.win": "LAST ONE STANDING",
         "arena.royale.verdict.podium": "ON THE PODIUM",
         "arena.royale.verdict.out": "YOU ARE OUT",
-        "arena.royale.outlasted": "You outlasted %d players",
         "arena.royale.winner": "Winner: %@",
         "arena.royale.stillStanding": "%d still standing",
         "arena.royale.cosmetic": "%@ cosmetic recorded",
@@ -413,6 +413,9 @@ enum SKArenaMetin {
 enum SKBtcFallMetin {
     static let tablo = "SKBtcFall"
 
+    /// Çoğul metin (`SKBtcFall.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/SKBtcFall.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "btcfall.power.token_burn": "TOKEN BURN",
@@ -428,7 +431,6 @@ enum SKBtcFallMetin {
         "btcfall.hud.score": "SCORE",
         "btcfall.hud.next": "NEXT",
         "btcfall.hud.best": "BEST HERE",
-        "btcfall.hud.counts": "%d merges · %d drops",
         "btcfall.hud.tier": "TIER %d",
         "btcfall.ladder.title": "THE LADDER",
         "btcfall.ladder.points": "Points for the coin that is born · T9 is the top and never merges.",
@@ -448,7 +450,6 @@ enum SKBtcFallMetin {
         "btcfall.over.sensor": "The box stayed full past the line.",
         "btcfall.over.out": "A coin spilled over the edge.",
         "btcfall.over.quit": "You ended the run.",
-        "btcfall.over.stats": "%d merges · %d drops · %d powers",
         "btcfall.over.again": "PLAY AGAIN",
         "btcfall.verify.wait": "The game server is checking the moves",
         "btcfall.verify.wait.short": "CHECKING",

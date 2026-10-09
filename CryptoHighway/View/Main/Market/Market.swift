@@ -399,12 +399,13 @@ struct Market: View {
                     // "12.3K P1X earned" gerçekte 12.349 olabiliyordu.
                     // Ücret BİRİMSİZ basıyordu ("Fee: 3.") — aynı cümlede kazanç
                     // P1X diye künyeliyken oyuncu neyi ödediğini bilmiyordu.
-                    String(
-                        format: AppLocale.t("market.harvest.confirm"),
+                    AppLocale.plural(
+                        "market.harvest.confirm",
                         "\(positionsVM.harvestPreviewData?.harvested ?? 0)",
                         // dalga-8 (h.34): `totalProfitUsd` = totalCraftedP1x → sanal $ (÷100).
                         P1XSymbol.dolar(positionsVM.harvestPreviewData?.totalProfitUsd ?? "0", dil: AppLocale.paraDili),
-                        "\(positionsVM.harvestPreviewData?.fee.GOLD ?? 0)"),
+                        "\(positionsVM.harvestPreviewData?.fee.GOLD ?? 0)",
+                        positionsVM.harvestPreviewData?.harvested ?? 0),
                 actionButtonName: AppLocale.t(positionsVM.isPostHarvestProfit
                     ? "market.harvest.cta.busy" : "market.harvest.cta")
             ) {

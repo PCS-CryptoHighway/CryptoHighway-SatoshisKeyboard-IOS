@@ -24,7 +24,6 @@
 "sicil.gate.lfa" = "OPEN LASER FOCUS AGAIN";
 "sicil.gate.board" = "SEE THE BOARD";
 "sicil.gild.title" = "GILDED";
-"sicil.gild.count" = "%d chains";
 "sicil.gild.rule" = "Twenty-five chains, worn. The count moves only while it is on you.";
 "sicil.count.format" = "%d earned";
 "sicil.neutral.count" = "%d held";

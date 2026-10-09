@@ -211,7 +211,7 @@ struct FootingSerit: View {
                 .foregroundStyle(Color.brandMuted.opacity(0.7))
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(ordinal == 1
-                     ? FootingMetin.tf("footing.locked.I", kapi.threshold)
+                     ? FootingMetin.cogul("footing.locked.I", kapi.threshold)
                      : FootingMetin.tf("footing.locked.II", kapi.threshold))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.6))
@@ -228,7 +228,7 @@ struct FootingSerit: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(FootingMetin.tf(
             "footing.a11y.locked",
-            ordinal == 1 ? FootingMetin.tf("footing.locked.I", kapi.threshold)
+            ordinal == 1 ? FootingMetin.cogul("footing.locked.I", kapi.threshold)
                          : FootingMetin.tf("footing.locked.II", kapi.threshold),
             kapi.progress ?? 0, kapi.threshold))
     }
@@ -291,7 +291,7 @@ struct FootingSerit: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(FootingMetin.tf("footing.a11y.row", footing.name,
+        .accessibilityLabel(FootingMetin.cogul("footing.a11y.row", footing.name,
                                             plan.setCount, plan.missingCount))
     }
 
@@ -443,7 +443,7 @@ struct FootingSerit: View {
         // SONUÇ SÖYLENİR: kaç parça kuruldu, kaç yuva boş kaldı. Sessiz bir
         // "tamam" kısmi başarıyı tam başarı gibi gösterirdi.
         sonuc = plan.isComplete
-            ? FootingMetin.tf("footing.result.full", plan.setCount)
+            ? FootingMetin.cogul("footing.result.full", plan.setCount)
             : FootingMetin.tf("footing.result.partial",
                               plan.setCount, FootingLayout.berthCount, plan.missingCount)
     }

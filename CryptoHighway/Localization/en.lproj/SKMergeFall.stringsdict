@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SKMergeFall · EN tekil/çoğul (iOS Blok 156): sayı + çoğul ad taşıyan şablonların `one` biçimi ("1 chain" · "2 chains"). TR aynı anahtarı tek biçimle taşır.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>mf.hud.merges</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@m@</string>
+		<key>m</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d merge</string>
+			<key>other</key>
+			<string>%d merges</string>
+		</dict>
+	</dict>
+	<key>mf.over.stats</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@m@ · best chain %2$dx · +%3$d gold</string>
+		<key>m</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d merge</string>
+			<key>other</key>
+			<string>%1$d merges</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SKMergeFall · Türkçe tek biçim (iOS Blok 156): TR ad sayıdan sonra tekil kalır; CLDR TR kuralına rağmen tek biçim: yalnız `other` (Tally emsali),
+  metin eski TR satırının aynısı. TR sayı eki `AppLocale.duzSablon` ile jetonu açılmış şablonda düzelir.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>mf.hud.merges</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@m@</string>
+		<key>m</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d birleşme</string>
+		</dict>
+	</dict>
+	<key>mf.over.stats</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@m@</string>
+		<key>m</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d birleşme · en uzun zincir %2$dx · +%3$d gold</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Proving · Türkçe tek biçim (iOS Blok 156): TR ad sayıdan sonra tekil kalır; CLDR TR kuralına rağmen tek biçim: yalnız `other` (Tally emsali),
+  metin eski TR satırının aynısı. TR sayı eki `AppLocale.duzSablon` ile jetonu açılmış şablonda düzelir.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>proving.correction.rate</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@s@</string>
+		<key>s</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Bu denemeye %%%1$d ile girdin. Aynı parça eşit seviyeli bir kurban ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler.</string>
+		</dict>
+	</dict>
+	<key>proving.foot.ham</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d deneme · %2$d karşılık. Ortalama için az — buradaki bir yüzde ölçüm değil gürültü olurdu.</string>
+		</dict>
+	</dict>
+	<key>proving.foot.okuma</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. Bu sayıda okuma ±%4$d puan taşır.</string>
+		</dict>
+	</dict>
+	<key>proving.foot.daraltilmis</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. ±%4$d puan.</string>
+		</dict>
+	</dict>
+	<key>proving.foot.kanit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. ±%4$d puan — bu artık izlenim değil kanıt.</string>
+		</dict>
+	</dict>
+	<key>proving.foot.sicil</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@a@</string>
+		<key>a</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. ±%4$d puan.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

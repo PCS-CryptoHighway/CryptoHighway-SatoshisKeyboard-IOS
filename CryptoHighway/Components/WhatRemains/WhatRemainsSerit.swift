@@ -103,7 +103,7 @@ struct WhatRemainsSerit: View {
                         .foregroundStyle(Color.rdlAltinMetin)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(WhatRemainsMetin.tf("whatRemains.a11y.counter." + s.kod, s.deger))
+                .accessibilityLabel(WhatRemainsMetin.cogul("whatRemains.a11y.counter." + s.kod, s.deger, Int(s.deger.filter(\.isNumber)) ?? 0))
                 .opacity(varildi ? 1 : 0)
                 .offset(y: azHareket ? 0 : (varildi ? 0 : 6))
                 .animation(

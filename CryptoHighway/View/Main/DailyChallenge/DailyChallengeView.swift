@@ -302,7 +302,7 @@ struct DailyChallengeView: View {
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                         .accessibilityLabel(s.currentChain > 0
-                            ? AppLocale.t("a11y.chains.of", s.currentChain, s.targetChain)
+                            ? AppLocale.plural("a11y.chains.of", s.currentChain, s.targetChain)
                             : AppLocale.t("a11y.chains.zero", s.targetChain))
                 }
             }
@@ -350,7 +350,7 @@ struct DailyChallengeView: View {
                         claimErrorLine(err)
                     }
                 } else {
-                    Text(String(format: AppLocale.t("daily.ch.reachTarget"), s.targetChain))
+                    Text(AppLocale.plural("daily.ch.reachTarget", s.targetChain))
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)

@@ -38,7 +38,6 @@
 "ilerleme.taslar.baslik" = "MILESTONES";
 "ilerleme.taslar.gun" = "Day %d";
 "ilerleme.taslar.odul" = "Streak cosmetic · badge";
-"ilerleme.taslar.kaldi" = "%d days to go";
 "ilerleme.taslar.envanterde" = "In your inventory";
 
 /* İlk hafta (Server GET /sk/path `week`, sk-streak-2) */

@@ -876,7 +876,7 @@ struct CryptoView: View {
             .cardStyle(cornerRadius: normalize(12))
             .padding(.horizontal, normalizeWidth(24))
 
-            Text(String(format: AppLocale.t("positions.closeAll.body"), "\(count)"))
+            Text(AppLocale.plural("positions.closeAll.body", count))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)

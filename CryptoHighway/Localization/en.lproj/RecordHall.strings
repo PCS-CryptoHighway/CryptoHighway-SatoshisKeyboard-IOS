@@ -106,7 +106,6 @@
 
 /* ── VoiceOver ───────────────────────────────────────────────────────── */
 "recordhall.a11y.entry" = "The Record Hall. Opens your rows, files and patterns.";
-"recordhall.a11y.day" = "%1$@. %2$d chains. Best score %3$@. Peak %4$@ actions per second. Opens the rows.";
 "recordhall.a11y.file" = "%1$@, power %2$d, %3$@. Opens the file.";
 "recordhall.a11y.pattern" = "Pattern: %@. Double tap to open the session.";
 "recordhall.a11y.lesson.taken" = "Lesson taken.";

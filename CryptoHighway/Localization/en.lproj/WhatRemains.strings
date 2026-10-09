@@ -72,8 +72,6 @@
 
 /* ── VoiceOver ────────────────────────────────────────────────────────── */
 "whatRemains.a11y.claim" = "Take this rung. Reward: %@ gold.";
-"whatRemains.a11y.rung" = "Rung %1$@. Reached at %2$@ chains.";
 "whatRemains.a11y.counter.CHAINS" = "Chains, lifetime total: %@. This number never resets.";
 "whatRemains.a11y.counter.DEEPEST_CHAIN" = "Deepest chain: %@. A peak — it only rises.";
-"whatRemains.a11y.counter.LONGEST_WATCH" = "Longest watch: %@ days. A peak — it stands even after a streak breaks.";
 "whatRemains.a11y.counter.PEAK_COMBO" = "Peak combo: %@. A peak — it only rises.";

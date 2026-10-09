@@ -351,7 +351,7 @@ private struct SKArenaDuelloSonucKarti: View {
                     SKBilgiDugmesi(kimlik: "arena.elo")
                 }
                 HStack(spacing: normalizeWidth(4)) {
-                    Text(verbatim: SKArenaMetin.f("arena.result.rewards", SKArenaBicim.gold(r.gold, dil: AppLocale.paraDili), SKArenaBicim.tam(r.points, dil: AppLocale.paraDili)))
+                    Text(verbatim: SKArenaMetin.cogul("arena.result.rewards", SKArenaBicim.gold(r.gold, dil: AppLocale.paraDili), SKArenaBicim.tam(r.points, dil: AppLocale.paraDili), r.points))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
                     SKBilgiDugmesi(kimlik: "arena.rewards")
                 }

@@ -556,7 +556,7 @@ struct SKStreakKoku: View {
                 Spacer(minLength: 0)
                 Text(verbatim: alindi
                      ? SKIlerlemeMetin.t("ilerleme.taslar.envanterde")
-                     : SKIlerlemeMetin.t("ilerleme.taslar.kaldi", kalan))
+                     : SKIlerlemeMetin.cogul("ilerleme.taslar.kaldi", kalan))
                     .rdlYazi(.satir)
                     .foregroundStyle(alindi ? Color.rdlVeri : Color.rdlSoluk)
                     .skTekSatir()

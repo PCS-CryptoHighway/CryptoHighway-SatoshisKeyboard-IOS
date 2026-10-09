@@ -230,5 +230,481 @@
 			<string>%d TRADES</string>
 		</dict>
 	</dict>
+	<!-- iOS Blok 156 · EN tekil/çoğul — nöbet tools/i18n/en_cogul_guard.py -->
+	<key>a11y.chains.of</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d of %2$#@c@</string>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d chain</string>
+			<key>other</key>
+			<string>%2$d chains</string>
+		</dict>
+	</dict>
+	<key>a11y.quests.claimed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d of %2$#@q@ claimed</string>
+		<key>q</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d quest</string>
+			<key>other</key>
+			<string>%2$d quests</string>
+		</dict>
+	</dict>
+	<key>a11y.relics.owned</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d of %2$#@r@ owned</string>
+		<key>r</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d relic</string>
+			<key>other</key>
+			<string>%2$d relics</string>
+		</dict>
+	</dict>
+	<key>cosmetic.confirm.slot.effect</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Your showcase goes from %1$#@s@ to %2$d.</string>
+		<key>s</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d slot</string>
+			<key>other</key>
+			<string>%1$d slots</string>
+		</dict>
+	</dict>
+	<key>daily.ch.reachTarget</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Reach %#@c@ today — the purse pays in Virtual $.</string>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d chain</string>
+			<key>other</key>
+			<string>%d chains</string>
+		</dict>
+	</dict>
+	<key>daily.ms.vigil.sub</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@d@ unbroken.</string>
+		<key>d</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d day</string>
+			<key>other</key>
+			<string>%d days</string>
+		</dict>
+	</dict>
+	<key>daily.return.memory.plain</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>You have answered the call %#@t@.</string>
+		<key>t</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d time</string>
+			<key>other</key>
+			<string>%d times</string>
+		</dict>
+	</dict>
+	<key>daily.return.memory.titled</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>The %1$@ has answered the call %2$#@t@.</string>
+		<key>t</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d time</string>
+			<key>other</key>
+			<string>%2$d times</string>
+		</dict>
+	</dict>
+	<key>fight.bout.answered</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>You answered %1$d of %2$#@s@. The gate stays open — no slot was burned.</string>
+		<key>s</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d strike</string>
+			<key>other</key>
+			<string>%2$d strikes</string>
+		</dict>
+	</dict>
+	<key>identity.piecesHeld</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d/%2$#@p@ held — earn them in the field, trade them at the Terminal.</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d piece</string>
+			<key>other</key>
+			<string>%2$d pieces</string>
+		</dict>
+	</dict>
+	<key>inventory.summary.count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@r@ · %4$#@i@</string>
+		<key>r</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ relic</string>
+			<key>other</key>
+			<string>%1$@ relics</string>
+		</dict>
+		<key>i</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$@ item held</string>
+			<key>other</key>
+			<string>%2$@ items held</string>
+		</dict>
+	</dict>
+	<key>inventory.summary.emptyTier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$@ in this tier · %3$#@i@</string>
+		<key>i</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$@ item held</string>
+			<key>other</key>
+			<string>%2$@ items held</string>
+		</dict>
+	</dict>
+	<key>lfa.outbox.dropped</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@t@ didn't count — the line was down too long.</string>
+		<key>t</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d tap</string>
+			<key>other</key>
+			<string>%d taps</string>
+		</dict>
+	</dict>
+	<key>market.harvest.confirm</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Harvest %4$#@p@ for %2$@ earned. Fee: %3$@ GOLD. Proceed?</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ position</string>
+			<key>other</key>
+			<string>%1$@ positions</string>
+		</dict>
+	</dict>
+	<key>pass.ledger.climbed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$@ · +%2$#@t@ since you last drove</string>
+		<key>t</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d tier</string>
+			<key>other</key>
+			<string>%2$d tiers</string>
+		</dict>
+	</dict>
+	<key>positions.closeAll.body</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Closes %#@p@ at current prices. Virtual $ balance updates.</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>your %d position</string>
+			<key>other</key>
+			<string>all %d positions</string>
+		</dict>
+	</dict>
+	<key>pulse.strip.a11y</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@r@ ready, tap to collect</string>
+		<key>r</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d reward</string>
+			<key>other</key>
+			<string>%d rewards</string>
+		</dict>
+	</dict>
+	<key>purchase.gold.forgeLevels</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>≈ %#@l@ from +0</string>
+		<key>l</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d reforge level</string>
+			<key>other</key>
+			<string>%d reforge levels</string>
+		</dict>
+	</dict>
+	<key>purchase.vip.lifetimeMax</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@p@ · MAX</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ lifetime pt</string>
+			<key>other</key>
+			<string>%1$@ lifetime pts</string>
+		</dict>
+	</dict>
+	<key>purchase.vip.ptsTo</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@p@ to %2$@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ pt</string>
+			<key>other</key>
+			<string>%1$@ pts</string>
+		</dict>
+	</dict>
+	<key>road.break.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@d@.</string>
+		<key>d</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d day</string>
+			<key>other</key>
+			<string>%d days</string>
+		</dict>
+	</dict>
+	<key>road.break.longest</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Your longest walk is still %#@d@. Nothing takes that.</string>
+		<key>d</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d day</string>
+			<key>other</key>
+			<string>%d days</string>
+		</dict>
+	</dict>
+	<key>subs.longestStand</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Your longest stand reached %#@d@.</string>
+		<key>d</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d day</string>
+			<key>other</key>
+			<string>%d days</string>
+		</dict>
+	</dict>
+	<key>subs.trial.line</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@d@ free · then %2$@/mo · auto-renews · cancel in Settings</string>
+		<key>d</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d day</string>
+			<key>other</key>
+			<string>%1$d days</string>
+		</dict>
+	</dict>
+	<key>trial.feel.body</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Trade at %1$@x — the %2$@ Keyboard feel, %4$#@u@. In-game — virtual currency only.</string>
+		<key>u</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$@ use</string>
+			<key>other</key>
+			<string>%3$@ uses</string>
+		</dict>
+	</dict>
+	<key>trial.feel.body.genel</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Trade at %1$@x — the %2$@ Keyboard feel, %4$#@u@. In-game — virtual currency only.</string>
+		<key>u</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$@ use</string>
+			<key>other</key>
+			<string>%3$@ uses</string>
+		</dict>
+	</dict>
+	<key>vip.ladder.threshold</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ pt</string>
+			<key>other</key>
+			<string>%1$@ pts</string>
+		</dict>
+	</dict>
+	<key>vip.ptsToGo</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@p@ to go</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ pt</string>
+			<key>other</key>
+			<string>%1$@ pts</string>
+		</dict>
+	</dict>
+	<key>wallet.itemCount</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@i@</string>
+		<key>i</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ Item</string>
+			<key>other</key>
+			<string>%1$@ Items</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

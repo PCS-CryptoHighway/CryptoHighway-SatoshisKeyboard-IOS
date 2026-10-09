@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SKBtcFall · Türkçe tek biçim (iOS Blok 156): TR ad sayıdan sonra tekil kalır; CLDR TR kuralına rağmen tek biçim: yalnız `other` (Tally emsali),
+  metin eski TR satırının aynısı. TR sayı eki `AppLocale.duzSablon` ile jetonu açılmış şablonda düzelir.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>btcfall.hud.counts</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@m@</string>
+		<key>m</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d birleşme · %2$d düşüş</string>
+		</dict>
+	</dict>
+	<key>btcfall.over.stats</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@m@</string>
+		<key>m</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d birleşme · %2$d düşüş · %3$d güç</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

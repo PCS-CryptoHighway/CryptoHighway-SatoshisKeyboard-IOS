@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Footing · Türkçe tek biçim (iOS Blok 156): TR ad sayıdan sonra tekil kalır; CLDR TR kuralına rağmen tek biçim: yalnız `other` (Tally emsali),
+  metin eski TR satırının aynısı. TR sayı eki `AppLocale.duzSablon` ile jetonu açılmış şablonda düzelir.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>footing.a11y.row</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Dizilimi kur, %1$@, %2$d parça, %3$d eksik</string>
+		</dict>
+	</dict>
+	<key>footing.locked.I</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@c@</string>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>I. dizilim %d tamamlanmış zincirde açılır.</string>
+		</dict>
+	</dict>
+	<key>footing.result.full</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>Kuruldu. %d parçanın hepsi.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

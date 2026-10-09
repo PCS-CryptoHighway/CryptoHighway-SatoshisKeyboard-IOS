@@ -66,7 +66,7 @@ struct SKArenaBaslik: View {
                 if let sen = k.you {
                     Text(verbatim: SKArenaMetin.f("arena.board.rank", SKArenaBicim.tam(sen.rank, dil: AppLocale.paraDili), SKArenaBicim.tam(k.total, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlVurgu).skTekSatir()
-                    Text(verbatim: SKArenaMetin.f("arena.board.points", SKArenaBicim.tam(sen.points, dil: AppLocale.paraDili)))
+                    Text(verbatim: SKArenaMetin.cogul("arena.board.points", SKArenaBicim.tam(sen.points, dil: AppLocale.paraDili), sen.points))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 } else {
                     Text(verbatim: SKArenaMetin.f("arena.board.unranked", SKArenaBicim.tam(k.total, dil: AppLocale.paraDili)))

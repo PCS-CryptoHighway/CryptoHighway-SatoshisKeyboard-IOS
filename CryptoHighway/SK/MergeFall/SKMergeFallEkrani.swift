@@ -80,7 +80,7 @@ struct SKMergeFallEkrani: View {
                 SKYuzeyEtiketi(metin: SKMergeFallMetin.t("mf.hud.score"), bilgi: "mf.score")
                     .frame(minHeight: Self.etiketBoyu, alignment: .leading)
                 SKYuzeyDegeri(metin: SKMergeFallBicim.sayi(oyun.sonuc?.score ?? d?.skor ?? 0), renk: .rdlVurgu)
-                Text(verbatim: String(format: SKMergeFallMetin.t("mf.hud.merges"), d?.birlesme ?? 0))
+                Text(verbatim: SKMergeFallMetin.cogul("mf.hud.merges", d?.birlesme ?? 0))
                     .rdlYazi(.bilgi)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()

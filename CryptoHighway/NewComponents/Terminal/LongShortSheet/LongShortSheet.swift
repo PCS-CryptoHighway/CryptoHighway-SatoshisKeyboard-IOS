@@ -504,8 +504,8 @@ struct LongShortSheet: View {
                     }
                     // Kademe adı varsa "<Kademe> Keyboard" özel addır (KARAR 57 d);
                     // yoksa cümle sıradan eşyayı anar → TR "klavye" (Blok 150).
-                    Text(s.tierLabel.map { String(format: AppLocale.t("trial.feel.body"), "\(lev)", $0, "\(uses)") }
-                         ?? String(format: AppLocale.t("trial.feel.body.genel"), "\(lev)", AppLocale.t("trial.feel.topTier"), "\(uses)"))
+                    Text(s.tierLabel.map { AppLocale.plural("trial.feel.body", "\(lev)", $0, "\(uses)", uses) }
+                         ?? AppLocale.plural("trial.feel.body.genel", "\(lev)", AppLocale.t("trial.feel.topTier"), "\(uses)", uses))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)

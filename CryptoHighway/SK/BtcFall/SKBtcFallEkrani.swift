@@ -114,7 +114,7 @@ struct SKBtcFallHud: View {
                 SKYuzeyEtiketi(metin: SKBtcFallMetin.t("btcfall.hud.score"), bilgi: "btcfall.score")
                 SKYuzeyDegeri(metin: SKBtcFallBicim.sayi(oyun.sonuc?.serverScore ?? oyun.gosterilenPuan), renk: .rdlVurgu)
                     .contentTransition(.numericText(value: Double(oyun.gosterilenPuan)))
-                Text(verbatim: String(format: SKBtcFallMetin.t("btcfall.hud.counts"), oyun.birlesme, oyun.dusus))
+                Text(verbatim: SKBtcFallMetin.cogul("btcfall.hud.counts", oyun.birlesme, oyun.dusus))
                     .rdlYazi(.bilgi)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()

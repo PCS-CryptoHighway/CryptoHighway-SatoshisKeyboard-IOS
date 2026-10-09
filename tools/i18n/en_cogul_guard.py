@@ -27,9 +27,18 @@ Yedi yasa:
                 ile aynı metindir (eski üç Localizable girişi böyle).
   E3 ÇİFT     — `.stringsdict`e taşınan anahtar aynı tablonun `.strings`inde
                 (EN ya da TR) kalmaz: iki kaynak, iki gerçek.
-  E4 ÇAĞRI    — `.stringsdict` anahtarını okuyan her Swift satırı bir çoğul
-                yardımcısından geçer (`cogul(` / `.plural(`); `t(` / `tf(` /
-                `f(` ile okunan çoğul anahtar `one`u ıskalar.
+  E4 ÇAĞRI    — `.stringsdict` anahtarını bir çağrının ilk argümanı olarak
+                okuyan her Swift satırı bir çoğul yardımcısından geçer
+                (`cogul(` / `.plural(`). Ölçüm (Blok 156, swiftc): `t()`/`tf()`
+                bugün de doğru çözer, AMA şablona dokunan her ara adım
+                (birleştirme, büyük harf, ek düzeltmesi) stringsdict bağını
+                koparır ve ekrana ham `%#@…@` basar (`t(k) + ""` →
+                "%1$#@m@ · %2$#@d@"). Yardımcı şablonu dokunulmadan biçimler;
+                `%@` biçimli sayıda çoğulu seçen `Int` argümanı sona eklenir.
+                Anahtarı VERİ olarak taşıyan satır (`anahtar: … "k"`) çağrı
+                değildir; dinamik anahtarlı biçimleyiciler (Proving foot,
+                WhatRemains sayaç, KeyNetwork `.key`) da `cogul`dan geçer
+                ama literal içermediği için bu yasa onları görmez.
   E5 YEDEK    — Swift EN yedek sözlüğünde (`"anahtar": "…"`) `.stringsdict`
                 anahtarı kalmaz (yedek tekilsiz eski metindir).
   E6 İSTİSNA  — `en_cogul_istisna.txt`: her satır `anahtar | tablo | tür |
@@ -199,7 +208,8 @@ def main():
                 yer = f"{p.relative_to(KOK)}:{no}"
                 if re.search(re.escape(alinti) + r'\s*:\s*"', kod):
                     kirmizi.append(f"E5 YEDEK: {yer} EN yedek sözlüğünde {k} (stringsdict'e taşındı; tekilsiz eski metin)")
-                elif "cogul(" not in kod and ".plural(" not in kod:
+                elif re.search(r"\(\s*(?:LocalizedStringKey\(\s*)?" + re.escape(alinti), kod) and \
+                        "cogul(" not in kod and ".plural(" not in kod:
                     kirmizi.append(f"E4 ÇAĞRI: {yer} {k} çoğul yardımcısından geçmiyor")
 
     kapsam = len(isabet) + sd_kapsam

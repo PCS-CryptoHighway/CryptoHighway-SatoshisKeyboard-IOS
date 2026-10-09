@@ -74,7 +74,7 @@ struct KeyNetworkSerit: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             baslikSatiri
-            alan("wayin.key.label", KeyNetworkMetin.tf(kimlik.kok + ".key", kimlik.esik))
+            alan("wayin.key.label", KeyNetworkMetin.cogul(kimlik.kok + ".key", kimlik.esik))
             alan("wayin.opens.label", KeyNetworkMetin.t(kimlik.kok + ".opens"))
             if !kapi.acik { nasilSatiri }
         }
@@ -149,7 +149,7 @@ struct KeyNetworkSerit: View {
 
     private var erisimEtiketi: String {
         let ad = KeyNetworkMetin.t(kimlik.kok + ".title")
-        let anahtar = KeyNetworkMetin.tf(kimlik.kok + ".key", kimlik.esik)
+        let anahtar = KeyNetworkMetin.cogul(kimlik.kok + ".key", kimlik.esik)
         if kapi.acik {
             return KeyNetworkMetin.tf("wayin.a11y.open", ad, anahtar)
         }

@@ -46,7 +46,6 @@
 /* Kapı 1 — canlı kural SAYIMDIR: o modülde takılı eşya sayısı. Adlandırılmış
    üçlü (badge.blueprint.ts) çalışma zamanında okunmuyor; koşul diye yazılamaz. */
 "wayin.gate.slot.title" = "THE THIRD SLOT";
-"wayin.gate.slot.key" = "Equip %d LFA items. Any LFA item counts.";
 "wayin.gate.slot.opens" = "The set badge and its passive.";
 "wayin.gate.slot.how" = "Items fall in LFA. The Caravan lists them for Gold.";
 

@@ -240,7 +240,7 @@ private struct SKLsaSonucKarti: View {
                             .rdlYazi(.buyukDeger).monospacedDigit()
                             .foregroundStyle(skParaYonRengi(pnl))
                             .skTekSatir()
-                        Text(SKLsaMetin.f("lsa.result.line", SKLsaMetin.tam(r.points, dil: AppLocale.paraDili), r.trades, r.wins, r.maxCombo))
+                        Text(SKLsaMetin.cogul("lsa.result.line", SKLsaMetin.tam(r.points, dil: AppLocale.paraDili), r.trades, r.wins, r.maxCombo, r.points))
                             .rdlYazi(.satirMetni).monospacedDigit()
                             .foregroundStyle(Color.rdlMetin)
                             .lineLimit(nil)

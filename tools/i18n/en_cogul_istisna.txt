@@ -27,3 +27,4 @@ sefer.returned.body | Sefer | server | Server SEFER_METINLERI donusAlt "{saat} h
 sefer.calibration.counter | Sefer | server | Server SEFER_METINLERI kalibrasyonSayac "{atilan} / {hedef} chains" — sefer_icerik_guard Y3
 inventory.filter.empty.title | Localizable | ad | "No %@ items yet": %@ filtre adı (Inventory selectedFilter.rawValue), sayı değil
 uyanis.sonuc.yuzdelik | SKUyanis | yuzde | "You beat %@ of players": %@ yüzdelik ("80%"), oyuncu sayısı değil
+highway.archive.waiting.n | Localizable | kardes | highway.archive.waiting.one "1 reward still waiting" (HighwayPassView claimableCount == 1 dalı)

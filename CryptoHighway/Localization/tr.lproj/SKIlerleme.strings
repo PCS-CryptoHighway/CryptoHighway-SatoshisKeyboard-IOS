@@ -38,7 +38,6 @@
 "ilerleme.taslar.baslik" = "KİLOMETRE TAŞLARI";
 "ilerleme.taslar.gun" = "Gün %d";
 "ilerleme.taslar.odul" = "Streak kozmetiği · rozet";
-"ilerleme.taslar.kaldi" = "%d gün kaldı";
 "ilerleme.taslar.envanterde" = "Envanterinde";
 
 /* İlk hafta (Server GET /sk/path `week`, sk-streak-2) */

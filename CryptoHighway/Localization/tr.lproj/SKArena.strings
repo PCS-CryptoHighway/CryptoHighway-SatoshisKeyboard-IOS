@@ -18,7 +18,6 @@
 "arena.record" = "%d G · %d B · %d M";
 "arena.board.title" = "BUGÜNÜN ARENA TABLOSU";
 "arena.board.rank" = "#%@ / %@";
-"arena.board.points" = "%@ puan";
 "arena.board.unranked" = "henüz sırada değil · %@ oyuncu";
 "arena.board.cutoff" = "kesime %@";
 "arena.leading" = "ÖNDE";
@@ -58,7 +57,6 @@
 "arena.result.forfeit" = "PES";
 "arena.result.pct" = "Sen %@ · %@ %@";
 "arena.result.elo" = "ELO puanı %@ → %@ (%@)";
-"arena.result.rewards" = "+%@ gold · +%@ arena puanı";
 "arena.result.void.title" = "GEÇERSİZ";
 "arena.result.void" = "60 s canlı fiyat yok · yatırılan tutar ve batarya iki tarafa iade edildi";
 "arena.rematch" = "RÖVANŞ · %@ · %d DK";
@@ -85,7 +83,6 @@
 "arena.royale.title" = "BATTLE ROYALE · %@ · %d OYUNCU";
 "arena.royale.nextStarts" = "Sonraki royale başlıyor";
 "arena.royale.yoursStarts" = "Senin royale'in başlıyor";
-"arena.royale.seats" = "%d / %d gerçek koltuk dolu";
 "arena.royale.taken" = "dolu koltuk";
 "arena.royale.open" = "boş koltuk";
 "arena.royale.seated" = "KOLTUĞUN HAZIR";
@@ -103,7 +100,6 @@
 "arena.royale.verdict.win" = "AYAKTA KALAN SON";
 "arena.royale.verdict.podium" = "KÜRSÜDE";
 "arena.royale.verdict.out" = "ELENDİN";
-"arena.royale.outlasted" = "%d oyuncudan uzun kaldın";
 "arena.royale.winner" = "Kazanan: %@";
 "arena.royale.stillStanding" = "%d kişi hâlâ ayakta";
 "arena.royale.cosmetic" = "%@ kozmetik kaydedildi";

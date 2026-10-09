@@ -18,7 +18,6 @@
 "sicil.gate.lfa" = "LASER FOCUS AGAIN'İ AÇ";
 "sicil.gate.board" = "TABLOYA BAK";
 "sicil.gild.title" = "YALDIZLI";
-"sicil.gild.count" = "%d zincir";
 "sicil.gild.rule" = "Yirmi beş zincir, kuşanılıyken. Sayaç yalnız üzerindeyken ilerler.";
 "sicil.count.format" = "%d kazanım";
 "sicil.neutral.count" = "%d elinde";

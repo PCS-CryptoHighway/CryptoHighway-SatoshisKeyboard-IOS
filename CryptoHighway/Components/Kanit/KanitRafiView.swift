@@ -443,7 +443,7 @@ struct KanitRafiView: View {
             if let sonMuhur { parcalar.append(AppLocale.t("stats.sealed.at", sonMuhur)) }
             return parcalar.joined(separator: "\n")
         case let .yaldiz(_, _, zincir, _):
-            return KanitMetin.tf("kanit.gilt.chains", zincir)
+            return KanitMetin.cogul("kanit.gilt.chains", zincir)
         }
     }
 

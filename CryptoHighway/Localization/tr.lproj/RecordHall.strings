@@ -98,7 +98,6 @@
 
 /* ── VoiceOver ───────────────────────────────────────────────────────── */
 "recordhall.a11y.entry" = "Kayıt Salonu. Satırlarını, dosyalarını ve desenlerini açar.";
-"recordhall.a11y.day" = "%1$@. %2$d zincir. En iyi skor %3$@. Tepe saniyede %4$@ eylem. Satırları açar.";
 "recordhall.a11y.file" = "%1$@, güç %2$d, %3$@. Dosyayı açar.";
 "recordhall.a11y.pattern" = "Desen: %@. Seansı açmak için iki kez dokun.";
 "recordhall.a11y.lesson.taken" = "Ders alındı.";

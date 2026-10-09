@@ -12,6 +12,9 @@ import Foundation
 enum KeyNetworkMetin {
     static let tablo = "KeyNetwork"
 
+    /// Çoğul metin (`KeyNetwork.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/KeyNetwork.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "wayin.a11y.hint": "Opens the screen where this key is earned.",
@@ -19,7 +22,6 @@ enum KeyNetworkMetin {
         "wayin.a11y.open": "%1$@. Open. Key held: %2$@.",
         "wayin.count": "%1$d/%2$d",
         "wayin.gate.slot.how": "Items fall in LFA. The Caravan lists them for Gold.",
-        "wayin.gate.slot.key": "Equip %d LFA items. Any LFA item counts.",
         "wayin.gate.slot.opens": "The set badge and its passive.",
         "wayin.gate.slot.title": "THE THIRD SLOT",
         "wayin.gate.terminal.how": "The Caravan lists one for %d Gold. One chain a day pays it.",

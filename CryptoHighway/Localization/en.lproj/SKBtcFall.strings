@@ -18,7 +18,6 @@
 "btcfall.hud.score" = "SCORE";
 "btcfall.hud.next" = "NEXT";
 "btcfall.hud.best" = "BEST HERE";
-"btcfall.hud.counts" = "%d merges · %d drops";
 "btcfall.hud.tier" = "TIER %d";
 "btcfall.ladder.title" = "THE LADDER";
 "btcfall.ladder.points" = "Points for the coin that is born · T9 is the top and never merges.";
@@ -38,7 +37,6 @@
 "btcfall.over.sensor" = "The box stayed full past the line.";
 "btcfall.over.out" = "A coin spilled over the edge.";
 "btcfall.over.quit" = "You ended the run.";
-"btcfall.over.stats" = "%d merges · %d drops · %d powers";
 "btcfall.over.again" = "PLAY AGAIN";
 "btcfall.verify.wait" = "The game server is checking the moves";
 "btcfall.verify.wait.short" = "CHECKING";

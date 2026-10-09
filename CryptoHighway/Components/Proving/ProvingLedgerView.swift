@@ -169,9 +169,9 @@ struct ProvingLedgerView: View {
               let bant = o.bantPuan
         else {
             // Ham kademe: yüzde YOK, ham sayı ve sebebi.
-            return ProvingMetin.tf("proving.foot.ham", o.deneme, o.karsilik)
+            return ProvingMetin.cogul("proving.foot.ham", o.deneme, o.karsilik)
         }
-        return ProvingMetin.tf(
+        return ProvingMetin.cogul(
             anahtar,
             Int(gosterilen.rounded()), Int(senin.rounded()), o.deneme, Int(bant.rounded()))
     }

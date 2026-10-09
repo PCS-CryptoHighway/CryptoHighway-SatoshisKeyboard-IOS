@@ -303,7 +303,7 @@ struct ShowcaseManagement: View {
     /// Satış dili YOK (E-05: ödeme butonunun üstünde baskı aracı olmaz).
     private func onayMetni(fiyat: Int) -> String {
         var satirlar = [
-            AppLocale.t("cosmetic.confirm.slot.effect", tavan, tavan + 1),
+            AppLocale.plural("cosmetic.confirm.slot.effect", tavan, tavan + 1),
             AppLocale.t("cosmetic.confirm.cost", TrueScale.exact(fiyat, dil: AppLocale.paraDili)),
         ]
         if let sahip = altin {

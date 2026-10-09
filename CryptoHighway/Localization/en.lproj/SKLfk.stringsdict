@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SKLfk · EN tekil/çoğul (iOS Blok 156): sayı + çoğul ad taşıyan şablonların `one` biçimi ("1 chain" · "2 chains"). TR aynı anahtarı tek biçimle taşır.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>laser.hud.hits</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@h@ · %2$d missed</string>
+		<key>h</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d hit</string>
+			<key>other</key>
+			<string>%1$d hits</string>
+		</dict>
+	</dict>
+	<key>laser.result.line</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%5$#@p@ · best combo %2$d · %3$#@h@, %4$d missed</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ point</string>
+			<key>other</key>
+			<string>%1$@ points</string>
+		</dict>
+		<key>h</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$d hit</string>
+			<key>other</key>
+			<string>%3$d hits</string>
+		</dict>
+	</dict>
+	<key>lsa.result.line</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%5$#@p@ · %2$#@t@, %3$d won · best focus combo %4$d</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ point</string>
+			<key>other</key>
+			<string>%1$@ points</string>
+		</dict>
+		<key>t</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d trade</string>
+			<key>other</key>
+			<string>%2$d trades</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

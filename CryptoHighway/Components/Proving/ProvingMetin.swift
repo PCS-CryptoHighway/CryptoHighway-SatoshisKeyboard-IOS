@@ -22,10 +22,12 @@ import Foundation
 enum ProvingMetin {
     static let tablo = "Proving"
 
+    /// Çoğul metin (`Proving.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/Proving.strings` ile BİREBİR aynıdır.
     /// Cihazda tablo bulunamazsa oyuncu anahtar adı DEĞİL cümle görür.
     static let enYedek: [String: String] = [
-        "proving.correction.rate": "You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$d boost scrolls — the preview says so before you pay.",
         "proving.correction.threshold": "The threshold was crossed by %@. The next one is set, not guessed: widen the distance or cut the size.",
         "proving.correction.title": "THE CORRECTION",
         "proving.empty.body": "Nothing has gone wrong yet — and that is a fact about the ladder, not about you. Below Paragon every reforge is announced at 100% and answered at 100%. The first line waits at the first rate under 100.",
@@ -34,12 +36,7 @@ enum ProvingMetin {
         "proving.file.ended": "What ended it: %@",
         "proving.file.threshold": "The threshold you were shown: %@",
         "proving.file.title": "THE FILE",
-        "proving.foot.daraltilmis": "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points.",
-        "proving.foot.ham": "%1$d attempts · %2$d answered. Too few to average — a percentage here would be noise, not a measurement.",
-        "proving.foot.kanit": "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points — this is evidence now, not an impression.",
-        "proving.foot.okuma": "Shown %1$d%% · yours %2$d%% · %3$d attempts. At this count the reading carries ±%4$d points.",
         "proving.foot.scope": "Falls are listed but not averaged here: a liquidation threshold is a price, not a rate. Two scales do not share one average.",
-        "proving.foot.sicil": "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points.",
         "proving.foot.title": "SHOWN AND YOURS",
         "proving.kind.attempt": "ATTEMPT",
         "proving.kind.fall": "FALL",

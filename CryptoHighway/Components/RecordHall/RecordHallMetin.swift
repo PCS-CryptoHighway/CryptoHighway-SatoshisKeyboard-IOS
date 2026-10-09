@@ -22,9 +22,11 @@ import Foundation
 enum RecordHallMetin {
     static let tablo = "RecordHall"
 
+    /// Çoğul metin (`RecordHall.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/RecordHall.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
-        "recordhall.a11y.day": "%1$@. %2$d chains. Best score %3$@. Peak %4$@ actions per second. Opens the rows.",
         "recordhall.a11y.entry": "The Record Hall. Opens your rows, files and patterns.",
         "recordhall.a11y.file": "%1$@, power %2$d, %3$@. Opens the file.",
         "recordhall.a11y.lesson.open": "Session open.",

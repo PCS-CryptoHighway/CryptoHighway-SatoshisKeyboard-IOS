@@ -1071,7 +1071,7 @@ private struct RoadLedgerLine: View {
         }
         // 2) Sen yokken tırmandın (bu sezon önceki ziyaretten ileri).
         if climbed > 0 {
-            return String(format: AppLocale.t("pass.ledger.climbed"), who, climbed)
+            return AppLocale.plural("pass.ledger.climbed", who, climbed)
         }
         // 3) Rekorun altında koşuyorsun — yol geçmişini tutar (kimlik + peak + current).
         if peak > tier {

@@ -705,7 +705,7 @@ struct LFAPlayView: View {
             NotificationCenter.default.post(
                 name: .realizePop,
                 object: RealizePayload(
-                    heroText: String(format: AppLocale.t("lfa.outbox.dropped"), dusen),
+                    heroText: AppLocale.plural("lfa.outbox.dropped", dusen),
                     magnitude: .subtle,
                     tone: .loss,
                     accent: Color.colorTextMutedDark,

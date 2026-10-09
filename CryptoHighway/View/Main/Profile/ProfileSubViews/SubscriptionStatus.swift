@@ -271,7 +271,7 @@ struct SubscriptionStatus: View {
                     // ZERO LAW — "longest stand reached 0 days" basılmaz.
                     } else if let peak = snap.longestStand, peak > 0 {
                         // Üyelik kesilip döndüyse: all-time en uzun duruşu hafıza hatırlar.
-                        Text(AppLocale.t("subs.longestStand", peak))
+                        Text(AppLocale.plural("subs.longestStand", peak))
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                             .foregroundStyle(order.accent.opacity(0.7))
                             .fixedSize(horizontal: false, vertical: true)

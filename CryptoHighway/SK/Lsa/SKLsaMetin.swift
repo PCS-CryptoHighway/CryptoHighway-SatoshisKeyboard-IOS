@@ -13,6 +13,9 @@ import Foundation
 enum SKLsaMetin {
     static func t(_ anahtar: String) -> String { SKLfkMetin.t(anahtar) }
 
+    /// Çoğul metin (`SKLfk.stringsdict`, iOS Blok 156).
+    static func cogul(_ anahtar: String, _ degerler: CVarArg...) -> String { AppLocale.cogul(tablo: SKLfkMetin.tablo, anahtar, degerler) }
+
     static func f(_ anahtar: String, _ degerler: CVarArg...) -> String {
         String(format: SKLfkMetin.t(anahtar), locale: Locale(identifier: AppLocale.code), arguments: degerler)
     }

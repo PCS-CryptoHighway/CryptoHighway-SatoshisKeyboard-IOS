@@ -107,7 +107,7 @@ struct SKBtcFallKatmanlari: View {
             .skTekSatir()
         HStack(spacing: normalizeWidth(6)) {
             SKBtcFallLogo(kademe: max(1, s?.summary.tierMax ?? oyun.enYuksek), boy: 28)
-            Text(verbatim: String(format: SKBtcFallMetin.t("btcfall.over.stats"),
+            Text(verbatim: SKBtcFallMetin.cogul("btcfall.over.stats",
                                   s?.summary.merges ?? oyun.birlesme, s?.summary.drops ?? oyun.dusus,
                                   s?.summary.powers ?? 0))
                 .rdlYazi(.satirMetni)

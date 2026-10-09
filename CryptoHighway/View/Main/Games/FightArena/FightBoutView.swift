@@ -525,7 +525,7 @@ struct FightBoutView: View {
                 .tracking(3)
 
             // Gelişim satırı — antrenman çerçevesi, asla aşağılama.
-            Text(AppLocale.t("fight.bout.answered", result.perfects + result.hits, bout.kata.events.count))
+            Text(AppLocale.plural("fight.bout.answered", result.perfects + result.hits, bout.kata.events.count))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)

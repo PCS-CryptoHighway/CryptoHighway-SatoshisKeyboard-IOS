@@ -277,9 +277,9 @@ struct DailyReturnSceneView: View {
             && (vm.home?.streak?.longest ?? 0) > 0
         let base: String
         if let title = wornSet?.title {
-            base = AppLocale.t("daily.return.memory.titled", title, n)
+            base = AppLocale.plural("daily.return.memory.titled", title, n)
         } else {
-            base = AppLocale.t("daily.return.memory.plain", n)
+            base = AppLocale.plural("daily.return.memory.plain", n)
         }
         return broken ? base + " " + AppLocale.t("daily.return.memory.breakKept") : base
     }

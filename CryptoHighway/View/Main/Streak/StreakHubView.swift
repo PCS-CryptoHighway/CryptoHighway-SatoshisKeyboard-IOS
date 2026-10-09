@@ -411,7 +411,7 @@ struct StreakHubView: View {
         // puanladığı şeyi sayıyorsan UTC. Batı dilimlerinde yerel saat aynı
         // damgayı bir gün ERKEN gösterirdi.
         let ended = brk.endedAt.map { Self.roadDateText($0) }
-        let daysLine = AppLocale.t("road.break.days", brk.days)
+        let daysLine = AppLocale.plural("road.break.days", brk.days)
             + (ended.map { " " + AppLocale.t("road.break.ended", $0) } ?? "")
 
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -428,7 +428,7 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.textBright)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(AppLocale.t("road.break.longest", brk.longest))
+            Text(AppLocale.plural("road.break.longest", brk.longest))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(StreakPalette.textMuted)
                 .fixedSize(horizontal: false, vertical: true)

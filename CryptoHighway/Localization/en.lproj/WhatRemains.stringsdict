@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  WhatRemains · EN tekil/çoğul (iOS Blok 156): sayı + çoğul ad taşıyan şablonların `one` biçimi ("1 chain" · "2 chains"). TR aynı anahtarı tek biçimle taşır.
+  🔒 Nöbet: tools/i18n/en_cogul_guard.py (E1–E7)
+-->
+<plist version="1.0">
+<dict>
+	<key>whatRemains.a11y.rung</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Rung %1$@. Reached at %3$#@c@.</string>
+		<key>c</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$@ chain</string>
+			<key>other</key>
+			<string>%2$@ chains</string>
+		</dict>
+	</dict>
+	<key>whatRemains.a11y.counter.LONGEST_WATCH</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Longest watch: %2$#@d@. A peak — it stands even after a streak breaks.</string>
+		<key>d</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ day</string>
+			<key>other</key>
+			<string>%1$@ days</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

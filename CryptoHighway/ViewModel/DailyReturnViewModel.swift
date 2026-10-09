@@ -318,7 +318,7 @@ final class DailyReturnViewModel: ObservableObject {
             if [30, 60, 100, 200, 365].contains(s), s > crowned {
                 let rank = s >= 365 ? 3 : (s >= 100 ? 2 : 1)
                 pendingCrown = PendingCrown(
-                    title: AppLocale.t("daily.ms.vigil.title"), subtitle: AppLocale.t("daily.ms.vigil.sub", s),
+                    title: AppLocale.t("daily.ms.vigil.title"), subtitle: AppLocale.plural("daily.ms.vigil.sub", s),
                     rank: rank, streakGuard: s
                 )
             } else if r.day == 28, r.milestone {

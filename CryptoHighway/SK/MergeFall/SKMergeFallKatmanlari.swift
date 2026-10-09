@@ -107,7 +107,7 @@ struct SKMergeFallKatmanlari: View {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
             }
-            Text(verbatim: String(format: SKMergeFallMetin.t("mf.over.stats"),
+            Text(verbatim: SKMergeFallMetin.cogul("mf.over.stats",
                                   s?.merges ?? d.birlesme, s?.chainMax ?? d.enUzunZincir, s?.gold ?? 0))
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSoluk)

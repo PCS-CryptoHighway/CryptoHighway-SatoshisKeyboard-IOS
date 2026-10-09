@@ -77,7 +77,7 @@ private struct SKArenaLobiKarti: View {
                         .rdlYazi(.ekranDegeri).monospacedDigit().skTekSatir()
                         .foregroundStyle(seated && (kalan ?? 99) <= 10 ? Color.rdlZarar : Color.rdlVurgu)
                         .onChange(of: Int((kalan ?? 0).rounded(.up))) { _, sn in if seated { vm.saniye(sn) } }
-                    Text(verbatim: SKArenaMetin.f("arena.royale.seats", koltuk, azami))
+                    Text(verbatim: SKArenaMetin.cogul("arena.royale.seats", koltuk, azami))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     SKArenaKoltukIzgarasi(koltuklar: koltuklar, sayi: koltuk, azami: azami)
                     if seated {
@@ -237,7 +237,7 @@ private struct SKArenaRoyaleCanliKarti: View {
                 .rdlYazi(.ekranDegeri).skTekSatir()
                 .foregroundStyle(yer == 1 ? Color.rdlVeri : yer <= 3 ? Color.rdlVurgu : Color.rdlZarar)
             Text(verbatim: bitti
-                 ? (yer == 1 ? SKArenaMetin.f("arena.royale.outlasted", max(0, r.seatCount - 1))
+                 ? (yer == 1 ? SKArenaMetin.cogul("arena.royale.outlasted", max(0, r.seatCount - 1))
                     : SKArenaMetin.f("arena.royale.winner", kazanan?.handle ?? "—"))
                  : SKArenaMetin.f("arena.royale.stillStanding", r.standing))
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
@@ -257,7 +257,7 @@ private struct SKArenaRoyaleCanliKarti: View {
     }
 
     private func odulMetni(_ ben: SKArenaRoyaleDTO.Sen) -> String {
-        var s = SKArenaMetin.f("arena.result.rewards", SKArenaBicim.gold(ben.gold ?? 0, dil: AppLocale.paraDili), SKArenaBicim.tam(ben.points ?? 0, dil: AppLocale.paraDili))
+        var s = SKArenaMetin.cogul("arena.result.rewards", SKArenaBicim.gold(ben.gold ?? 0, dil: AppLocale.paraDili), SKArenaBicim.tam(ben.points ?? 0, dil: AppLocale.paraDili), ben.points ?? 0)
         if let n = ben.cosmeticRarity { s += " · " + SKArenaMetin.f("arena.royale.cosmetic", SKArenaMetin.t("arena.rarity.\(n.lowercased())")) }
         return s
     }

@@ -56,7 +56,7 @@ struct PulseCollectStrip: View {
             }
             .buttonStyle(LFAPressStyle())
             .accessibilityLabel(
-                String(format: AppLocale.t("pulse.strip.a11y"), pulse.total)
+                AppLocale.plural("pulse.strip.a11y", pulse.total)
             )
         } else {
             Color.clear.frame(height: 0)

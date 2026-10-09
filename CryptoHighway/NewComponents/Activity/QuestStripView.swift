@@ -84,7 +84,7 @@ struct QuestStripView: View {
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlMetin.opacity(0.4))
                             .accessibilityLabel(claimedCount > 0
-                                ? AppLocale.t("a11y.quests.claimed", claimedCount, quests.count)
+                                ? AppLocale.plural("a11y.quests.claimed", claimedCount, quests.count)
                                 : AppLocale.t("a11y.quests.zero"))
                     }
                 }

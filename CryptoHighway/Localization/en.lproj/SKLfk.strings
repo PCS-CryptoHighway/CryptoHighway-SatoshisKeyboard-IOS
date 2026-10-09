@@ -69,7 +69,6 @@
 "lsa.banner.kept" = "%@ · STEADY SCOPE KEPT THE COMBO";
 "lsa.banner.reflexOnly" = "%@ WORKS IN REFLEX RUNS";
 "lsa.result.over" = "SESSION OVER · %@";
-"lsa.result.line" = "%@ points · %d trades, %d won · best focus combo %d";
 "lsa.result.gold" = "+%@ gold";
 "lsa.result.drops" = "%d drops";
 "lsa.result.drop" = "1 drop";
@@ -106,7 +105,6 @@
 "laser.banner.noDrop" = "COMBO %1$d · NO DROP (%2$d%%)";
 "laser.banner.saved" = "COOL HEAD · COMBO SAVED";
 "laser.hud.combo" = "COMBO";
-"laser.hud.hits" = "%1$d hits · %2$d missed";
 "laser.hud.nextDrop" = "NEXT DROP ROLL";
 "laser.hud.nextDrop.done" = "all 4 rolls done";
 "laser.hud.nextDrop.value" = "combo %1$d · %2$d%%";
@@ -124,7 +122,6 @@
 "laser.result.drop" = "1 drop";
 "laser.result.drops" = "%d drops";
 "laser.result.gold" = "+%@ gold";
-"laser.result.line" = "%1$@ points · best combo %2$d · %3$d hits, %4$d missed";
 "laser.sending" = "Sending the run · the server replays it";
 "laser.start" = "START · 45 SECONDS";
 "laser.toFocus" = "FOCUS SESSION →";

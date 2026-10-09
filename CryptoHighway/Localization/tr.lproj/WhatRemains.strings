@@ -64,8 +64,6 @@
 
 /* ── VoiceOver ────────────────────────────────────────────────────────── */
 "whatRemains.a11y.claim" = "Bu basamağı al. Ödül: %@ altın.";
-"whatRemains.a11y.rung" = "%1$@ basamağı. %2$@ zincirde ulaşılır.";
 "whatRemains.a11y.counter.CHAINS" = "Zincir, ömür boyu toplam: %@. Bu sayı hiç sıfırlanmaz.";
 "whatRemains.a11y.counter.DEEPEST_CHAIN" = "En derin zincir: %@. Bir zirve — yalnız yükselir.";
-"whatRemains.a11y.counter.LONGEST_WATCH" = "En uzun nöbet: %@ gün. Bir zirve — Streak kırılsa da durur.";
 "whatRemains.a11y.counter.PEAK_COMBO" = "Zirve kombo: %@. Bir zirve — yalnız yükselir.";

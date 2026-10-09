@@ -18,6 +18,9 @@ import Foundation
 enum SKIlerlemeMetin {
     static let tablo = "SKIlerleme"
 
+    /// Çoğul metin (`SKIlerleme.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/SKIlerleme.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "ilerleme.streak.etiket": "DAILY STREAK",
@@ -45,7 +48,6 @@ enum SKIlerlemeMetin {
         "ilerleme.taslar.baslik": "MILESTONES",
         "ilerleme.taslar.gun": "Day %d",
         "ilerleme.taslar.odul": "Streak cosmetic · badge",
-        "ilerleme.taslar.kaldi": "%d days to go",
         "ilerleme.taslar.envanterde": "In your inventory",
         "ilerleme.hafta.baslik": "THE FIRST WEEK",
         "ilerleme.hafta.gun": "DAY %d",

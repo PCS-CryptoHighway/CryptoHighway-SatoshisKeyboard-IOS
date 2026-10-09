@@ -22,7 +22,6 @@
 "mf.hud.score" = "SCORE";
 "mf.hud.highest" = "HIGHEST";
 "mf.hud.next" = "NEXT";
-"mf.hud.merges" = "%d merges";
 "mf.speed.range" = "BTC 1-min range";
 "mf.speed.row" = "a row every";
 "mf.feed.connecting" = "CONNECTING";
@@ -34,7 +33,6 @@
 "mf.start.market" = "No live BTC price. The game waits for it.";
 "mf.start.ready" = "The calmer BTC is, the slower they fall.";
 "mf.over.title" = "THE BOX OVERFLOWED";
-"mf.over.stats" = "%d merges · best chain %dx · +%d gold";
 "mf.again" = "PLAY AGAIN";
 "mf.verify.wait" = "Counting on the server…";
 "mf.verify.ok" = "VERIFIED";

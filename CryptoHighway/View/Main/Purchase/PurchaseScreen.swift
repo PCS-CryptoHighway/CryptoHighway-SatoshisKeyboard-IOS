@@ -474,15 +474,16 @@ struct PurchaseScreen: View {
                         // ZERO LAW (Doktrin 2. Kural) — "0 pts to X" / "0 lifetime
                         // pts" basılmaz; VIP puanı efor sayacıdır, para değil.
                         Text(next.pointsNeeded > 0
-                             ? String(format: AppLocale.t("purchase.vip.ptsTo"),
-                                      formatToShortNumber(next.pointsNeeded, dil: AppLocale.paraDili), next.name)
+                             ? AppLocale.plural("purchase.vip.ptsTo",
+                                               formatToShortNumber(next.pointsNeeded, dil: AppLocale.paraDili), next.name,
+                                               next.pointsNeeded)
                              : String(format: AppLocale.t("purchase.vip.ready"), next.name.buyukHarf(.kod)))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlSolukIkincil)
                     } else {
                         let lifetime = s.lifetimePoints ?? 0
                         Text(lifetime > 0
-                             ? String(format: AppLocale.t("purchase.vip.lifetimeMax"), formatToShortNumber(lifetime, dil: AppLocale.paraDili))
+                             ? AppLocale.plural("purchase.vip.lifetimeMax", formatToShortNumber(lifetime, dil: AppLocale.paraDili), lifetime)
                              : String(format: AppLocale.t("purchase.vip.lifetimeNone"), ZeroLaw.notYet))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.rdlSolukIkincil)
@@ -1210,7 +1211,7 @@ private func denemeSatiri(_ iap: IAPManager, _ urun: SubscriptionProductID) -> S
     }
     let gun = birim * teklif.period.value * max(1, teklif.periodCount)
     guard gun > 0 else { return nil }
-    return String(format: AppLocale.t("subs.trial.line"), gun, teklif.renewalDisplayPrice)
+    return AppLocale.plural("subs.trial.line", gun, teklif.renewalDisplayPrice)
 }
 
 private struct SubscriptionTierCard: View {
@@ -1949,7 +1950,7 @@ private struct GoldContent: View {
                     price: caravanTopupsVM.getLocalizedPrice(for: pack),
                     coinTier: index,
                     isBestRate: pack.id == bestRateID && goldPacks.count > 1,
-                    coversLine: String(format: AppLocale.t("purchase.gold.forgeLevels"), "\(forgeLevels(pack.amount))"),
+                    coversLine: AppLocale.plural("purchase.gold.forgeLevels", forgeLevels(pack.amount)),
                     justBought: purchasedGoldID == pack.id,
                     // 🔴 KOF ANI — Reader, TestFlight 393 (2026-09-18): *"çok lag
                     //   var şifreyi giriyorum … 10 saniye sonra purchase butonu

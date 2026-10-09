@@ -18,7 +18,6 @@
 "arena.record" = "%d W · %d D · %d L";
 "arena.board.title" = "TODAY'S ARENA BOARD";
 "arena.board.rank" = "#%@ of %@";
-"arena.board.points" = "%@ pts";
 "arena.board.unranked" = "not ranked yet · of %@";
 "arena.board.cutoff" = "cutoff in %@";
 "arena.leading" = "LEADING";
@@ -58,7 +57,6 @@
 "arena.result.forfeit" = "FORFEIT";
 "arena.result.pct" = "You %@ · %@ %@";
 "arena.result.elo" = "ELO %@ → %@ (%@)";
-"arena.result.rewards" = "+%@ gold · +%@ arena points";
 "arena.result.void.title" = "VOID";
 "arena.result.void" = "No live price for 60 s · stake and battery refunded to both";
 "arena.rematch" = "REMATCH · %@ · %d MIN";
@@ -85,7 +83,6 @@
 "arena.royale.title" = "BATTLE ROYALE · %@ · %d PLAYERS";
 "arena.royale.nextStarts" = "Next royale starts in";
 "arena.royale.yoursStarts" = "Your royale starts in";
-"arena.royale.seats" = "%d / %d real seats taken";
 "arena.royale.taken" = "seat taken";
 "arena.royale.open" = "open seat";
 "arena.royale.seated" = "YOU HAVE A SEAT";
@@ -103,7 +100,6 @@
 "arena.royale.verdict.win" = "LAST ONE STANDING";
 "arena.royale.verdict.podium" = "ON THE PODIUM";
 "arena.royale.verdict.out" = "YOU ARE OUT";
-"arena.royale.outlasted" = "You outlasted %d players";
 "arena.royale.winner" = "Winner: %@";
 "arena.royale.stillStanding" = "%d still standing";
 "arena.royale.cosmetic" = "%@ cosmetic recorded";

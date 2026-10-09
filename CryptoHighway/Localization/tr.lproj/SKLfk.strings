@@ -69,7 +69,6 @@
 "lsa.banner.kept" = "%@ · STEADY SCOPE KOMBOYU KORUDU";
 "lsa.banner.reflexOnly" = "%@ REFLEKS KOŞUSUNDA ÇALIŞIR";
 "lsa.result.over" = "SEANS BİTTİ · %@";
-"lsa.result.line" = "%@ puan · %d işlem, %d kazanç · en iyi odak kombosu %d";
 "lsa.result.gold" = "+%@ gold";
 "lsa.result.drops" = "%d düşüş";
 "lsa.result.drop" = "1 düşüş";
@@ -106,7 +105,6 @@
 "laser.banner.noDrop" = "KOMBO %1$d · DÜŞÜŞ YOK (%%%2$d)";
 "laser.banner.saved" = "COOL HEAD · KOMBO KURTULDU";
 "laser.hud.combo" = "KOMBO";
-"laser.hud.hits" = "%1$d isabet · %2$d kaçtı";
 "laser.hud.nextDrop" = "SIRADAKİ DÜŞÜŞ ZARI";
 "laser.hud.nextDrop.done" = "4 zarın hepsi atıldı";
 "laser.hud.nextDrop.value" = "kombo %1$d · %%%2$d";
@@ -124,7 +122,6 @@
 "laser.result.drop" = "1 düşüş";
 "laser.result.drops" = "%d düşüş";
 "laser.result.gold" = "+%@ gold";
-"laser.result.line" = "%1$@ puan · en iyi kombo %2$d · %3$d isabet, %4$d kaçtı";
 "laser.sending" = "Koşu gönderiliyor · sunucu yeniden oynuyor";
 "laser.start" = "BAŞLA · 45 SANİYE";
 "laser.toFocus" = "ODAK SEANSI →";

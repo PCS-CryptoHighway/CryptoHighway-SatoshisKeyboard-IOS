@@ -33,6 +33,9 @@ import Foundation
 enum KanitMetin {
     static let tablo = "Kanit"
 
+    /// Çoğul metin (`Kanit.stringsdict`, iOS Blok 156): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
+
     /// EN KANONİK GÖVDE — `en.lproj/Kanit.strings` ile BİREBİR aynıdır (Y9).
     static let enYedek: [String: String] = [
         "kanit.title": "PROOF COSMETICS",
@@ -69,7 +72,6 @@ enum KanitMetin {
         "kanit.a11y.gate.forge": "Opens Quantum Reforge",
         "kanit.held.count": "%d held",
         "kanit.held.rule": "Held, not earned.",
-        "kanit.gilt.chains": "%d chains",
     ]
 
     /// Anahtarı UYGULAMA dilinde çözer — `AppLocale.bundle(for:)` zinciri:
