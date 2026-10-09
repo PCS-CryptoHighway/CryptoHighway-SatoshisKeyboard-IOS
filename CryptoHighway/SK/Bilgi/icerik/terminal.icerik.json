@@ -62,7 +62,7 @@
     "Legendary 25x–50x · 250 levels",
     "Ancient Legendary 50x–125x · 750 levels (50x is Hyperliquid’s cap)",
     "Primal 125x–250x · 1,250 levels (125x is the Binance, OKX and Bitget cap)",
-    "Primal Ancient Legendary 250x (Jupiter Perps’ cap)",
+    "Primal Ancient Legendary 250x (an on-chain perps exchange’s cap)",
     "Each + adds 0.1x: 2,490 levels from 1x to 250x."
    ],
    "prototip": "The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.",
@@ -78,7 +78,7 @@
     "Each keyboard carries its own position, its own batteries and its own leverage.",
     "The equipped keyboard sets the leverage and the batteries of your next position.",
     "Open positions stay on the keyboard that opened them when you switch.",
-    "Trial keyboards are marked trial: Fun only, and they go back to the forge when the trial ends."
+    "Trial keyboards are marked trial: Fun only, and they go back to the Quantum Reforge when the trial ends."
    ],
    "prototip": "Your keyboards are kept on the game server, but the terminal doesn’t read them yet: every position opens on one default slot, Standard +0, so there is nothing to switch here. Design, not in the game yet: the equipped keyboard setting leverage and batteries here, trial keyboards in the terminal and the waterblock that raises a keyboard’s one-position cap.",
    "urun": "The game server tracks what is equipped; from the Paragon transformation a keyboard is a Metaplex Core NFT in your wallet.",
@@ -108,7 +108,7 @@
     "Fun: leverage × 1 gold. Ranked: leverage × 1 gold + leverage × 1 H2O. A 250x Ranked battery is 250 gold + 250 H2O.",
     "A battery is spent when its position opens and never comes back, whatever the result. Liquidation burns it.",
     "Upgrading a keyboard keeps loaded batteries; they open at the new leverage.",
-    "Batteries on a keyboard used up as forge material are lost with it.",
+    "Batteries on a keyboard used up as Quantum Reforge material are lost with it.",
     "The price is fixed in tokens: the same H2O buys the same batteries whatever H2O trades at.",
     "When batteries run out, a small window refills them on the spot."
    ],
