@@ -790,7 +790,7 @@ def main() -> int:
     if sayac.get("dugum", 0) == 0 or sayac.get("en", 0) == 0:
         print("🔴 VAKUM — hiçbir düğüm/dize taranmadı; yeşil bu hâlde anlamsızdır")
         return 1
-    print(f"✅ TALLY — on yedi yasa tutuyor · {sayac.get('dugum')} düğüm · {sayac.get('sayac')} sayaç sınıflı · çalışan sınav yeşil")
+    print(f"✅ TALLY — on sekiz yasa tutuyor · {sayac.get('dugum')} düğüm · {sayac.get('sayac')} sayaç sınıflı · çalışan sınav yeşil")
     return 0
 
 

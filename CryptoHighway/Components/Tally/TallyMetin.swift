@@ -62,7 +62,8 @@ enum TallyMetin {
         "tally.source.steps": "%1$@ → %2$@",
         "tally.channel": "Everything on this wall comes from the chamber: chains, gilt pieces, earned relics, finished lines. Nothing else writes here.",
         "tally.bought.rule": "A bought piece writes nothing here. Wear it and chain with it — the wear writes.",
-        "tally.a11y.line": "Tally %1$d, knot %2$d of %3$d, %4$@, %5$d sigils waiting. Everything on this wall comes from the chamber: chains, gilt pieces, earned relics, finished lines.",
+        "tally.a11y.line": "Tally %1$d, %2$@",
+        "tally.a11y.line.pending": "Tally %1$d, %2$@, %3$@",
         "tally.a11y.next": "next knot at %1$d",
         "tally.a11y.ceiling": "the line ends at %1$d, the count does not",
         "tally.a11y.knot.drawn": "%1$@, in the cabinet",
@@ -108,6 +109,16 @@ enum TallyMetin {
     /// argümanlı çağrı belirsiz olurdu.
     static func tf(_ key: String, _ args: CVarArg...) -> String {
         TurkceSayiEki.bicimle(t(key), args, dil: AppLocale.code)
+    }
+
+    /// Çoğul metin (`Tally.stringsdict`, KARAR 87 e): kural kümesi dizenin
+    /// geldiği `.lproj`ten okunur — bundle uygulamanın SEÇİLİ dilidir
+    /// (`cogul_kapisi` Y5 dersi). EN "1 sigil" · "2 sigils"; TR tek biçim.
+    static func cogul(_ key: String, _ n: Int) -> String {
+        let sablon = AppLocale.bundle(for: AppLocale.code)
+            .localizedString(forKey: key, value: nil, table: tablo)
+        let metin = String(format: sablon, locale: Locale(identifier: AppLocale.code), n)
+        return TurkceSayiEki.ciktiyiDuzelt(metin, sablon: sablon, [n], dil: AppLocale.code)
     }
 
     /// Nişanın üç metni — anahtar `tally.sigil.<id>.<alan>`; id çekirdekten.
