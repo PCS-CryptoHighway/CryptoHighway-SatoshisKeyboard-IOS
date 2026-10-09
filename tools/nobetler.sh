@@ -465,7 +465,8 @@ fi
 # 2026-10-09 · iOS Blok 156 (orkestra bd1189df): 447 + en_cogul_guard (sayı + çoğul ad taşıyan EN şablonun tekil biçimi: .stringsdict one/other ya da yazılı istisna) = 448.
 # 2026-10-09 · iOS Blok 163 (orkestra bd1189df, KARAR 57 · 81 · 88): 448 + i18n_163_guard (bağlama düğmesi Connect account / Hesabı bağla · ExtrasNav sabit EN tablodan · çağrısız çoğul: rung çağrıldı, 3 ölü defterde) = 449.
 # 2026-10-09 · iOS Blok 171 (orkestra cad5a3e8, KARAR 57 · 81 · 88): 449 + i18n_171_guard (Daily sayacı daily.card.syncing · Fight Arena çıplak EN tablodan, PARRY/ART/STRIKE özel ad · bağla tek söz) = 450.
-NOBET_TABANI=450
+# 2026-10-09 · iOS Blok 175 (orkestra cad5a3e8, web 173 aynası, KARAR 75 a · 88): 450 + sk_ors_trial_bilgi_guard (Forge seçicisi KEYBOARDS başlığında TRIAL/DENEME ⓘ forge.trial yalnız deneme klavyesi listelenirken · forge.nft kapalı) = 451.
+NOBET_TABANI=451
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
