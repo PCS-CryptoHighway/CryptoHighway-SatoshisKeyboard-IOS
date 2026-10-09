@@ -15,8 +15,6 @@ sk.ajan.kosulCok | Localizable | kardes | sk.ajan.kosulTek "%d condition" (SKAja
 sk.ajan.bataryaCok | Localizable | kardes | sk.ajan.bataryaTek "%d Fun battery" (SKAjanDurumu batarya == 1 dalı)
 lsa.result.drops | SKLfk | kardes | lsa.result.drop "1 drop" (SKLsaEkrani dusus == 1 dalı)
 laser.result.drops | SKLfk | kardes | laser.result.drop "1 drop" (SKLaserEkrani n == 1 dalı)
-sefer.returned.body | Sefer | server | Server SEFER_METINLERI donusAlt "{saat} hours" — sefer_icerik_guard Y3
-sefer.calibration.counter | Sefer | server | Server SEFER_METINLERI kalibrasyonSayac "{atilan} / {hedef} chains" — sefer_icerik_guard Y3
 inventory.filter.empty.title | Localizable | ad | "No %@ items yet": %@ filtre adı (Inventory selectedFilter.rawValue), sayı değil
 uyanis.sonuc.yuzdelik | SKUyanis | yuzde | "You beat %@ of players": %@ yüzdelik ("80%"), oyuncu sayısı değil
 highway.archive.waiting.n | Localizable | kardes | highway.archive.waiting.one "1 reward still waiting" (HighwayPassView claimableCount == 1 dalı)

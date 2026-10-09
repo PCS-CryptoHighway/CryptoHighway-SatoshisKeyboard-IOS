@@ -32,7 +32,6 @@ enum SeferMetin {
         "sefer.calibration.KALIBRASYON_2.name": "THE MIDDLE OF THE LOOP",
         "sefer.calibration.KALIBRASYON_3.lore": "Four hundred chains. The rate stops here; the proof does not.",
         "sefer.calibration.KALIBRASYON_3.name": "THE LONG PATIENCE",
-        "sefer.calibration.counter": "%d / %d chains",
         "sefer.calibration.goldReject": "Gold does not move this counter. Chains do.",
         "sefer.calibration.invest": "PUT IN %@",
         "sefer.calibration.rungUp": "The rate stands at %@ per hour now.",
@@ -47,7 +46,6 @@ enum SeferMetin {
         "sefer.rate.perHour": "%@/h",
         "sefer.reject.bought": "Bought gear does not go out. Only what you won.",
         "sefer.reject.unknown": "Its origin is not on record. The road takes only what you won.",
-        "sefer.returned.body": "%d hours without it. This is what the absence paid.",
         "sefer.returned.title": "RETURNED",
         "sefer.road.UZAK_YOL.lore": "Twelve hours — the whole ceiling. Nothing you own covers the gap.",
         "sefer.road.UZAK_YOL.name": "FAR ROAD",
@@ -77,4 +75,8 @@ enum SeferMetin {
     static func tf(_ key: String, _ args: CVarArg...) -> String {
         TurkceSayiEki.bicimle(t(key), args, dil: AppLocale.code)
     }
+
+    /// ÇOĞUL (Blok 178, Server `SEFER_COGUL`): `Sefer.stringsdict` — sayı sona eklenen Int.
+    /// `donusAlt` / `kalibrasyonSayac` EN yedekte yok (tekilsiz eski metin olurdu, en_cogul E5).
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
 }

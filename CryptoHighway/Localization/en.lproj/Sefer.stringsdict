@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  SEFER ÇOĞULU (iOS Blok 178 · Server Blok 166 `SEFER_COGUL`).
+  Server `src/features/sefer/sefer.icerik.ts` › SEFER_METINLERI `donusAlt` /
+  `kalibrasyonSayac` (other) + `…Bir{En,Tr}` (one) aynası; elle düzenlenmez.
+  `Sefer.strings` satırı = other (Server sözleşmesi, sefer_icerik Y3); çalışma
+  anında bu dosya kazanır. Sayı sona eklenen Int (`SeferMetin.cogul`).
+  🔒 Nöbet: tools/i18n/ayna_178_guard.py C3 · tools/i18n/en_cogul_guard.py E2/E3
+-->
+<plist version="1.0">
+<dict>
+	<key>sefer.calibration.counter</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d / %2$d chain</string>
+			<key>other</key>
+			<string>%1$d / %2$d chains</string>
+		</dict>
+	</dict>
+	<key>sefer.returned.body</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d hour without it. This is what the absence paid.</string>
+			<key>other</key>
+			<string>%1$d hours without it. This is what the absence paid.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

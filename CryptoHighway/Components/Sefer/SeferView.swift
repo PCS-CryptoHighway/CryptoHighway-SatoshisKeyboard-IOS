@@ -175,7 +175,7 @@ struct SeferView: View {
             }
             .frame(minHeight: normalizeHeight(44))
 
-            Text(SeferMetin.tf("sefer.returned.body", s.saatSayisi))
+            Text(SeferMetin.cogul("sefer.returned.body", s.saatSayisi, s.saatSayisi))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
                 .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)

@@ -319,7 +319,7 @@ def sunucu_kaynagi_oku(kok):
     k = {}
     for ad, coklu in (("CANLI_KANALLAR", False), ("KARANLIK_KANALLAR", False), ("SEFER_KIMLIK", False),
                       ("SEFER_PENCERELERI", True), ("KALIBRASYON_BASAMAKLARI", True), ("SEFER_SLOTLARI", True),
-                      ("SEFER_METINLERI", False), ("KOPYALANMAYANLAR", True)):
+                      ("SEFER_METINLERI", False), ("KOPYALANMAYANLAR", True), ("SEFER_COGUL", False)):
         blok = ts_blok(govde, ad)
         if blok is None:
             hatalar.append(f"sunucu kaynağında `{ad}` bloğu YOK")
@@ -355,6 +355,10 @@ def beklenen_ayna(k, veri):
         if not alan.endswith("En"):
             continue
         taban = alan[:-2]
+        # Blok 178 · Server 166 `SEFER_COGUL`: `<alan>Bir{En,Tr}` çoğulun `one` biçimidir;
+        # aynası `Sefer.stringsdict` (ayna_178_guard C3), `.strings` satırı `other` kalır.
+        if taban.endswith("Bir") and taban[:-3] in k.get("SEFER_COGUL", {}) and taban[:-3] in METIN_ESLEME:
+            continue
         if taban not in METIN_ESLEME:
             eslenmemis.append(alan)
             continue
