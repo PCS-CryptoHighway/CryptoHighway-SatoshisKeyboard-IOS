@@ -23,6 +23,10 @@ Yasalar:
   U4 ZAMAN — tablo başlığı sunucunun `windowHours`unu basar; uyanış
      tablolarında "this minute" / "bu dakika" 0.
   U5 VAKUM — dosyalar okunur, anahtar tabloları boş değil.
+  U6 ÇOĞUL (Blok 143 kare turu: EN "1 players live") — tablo canlı sayacı
+     `SKUyanis.stringsdict`ten (`SKUyanisMetin.cogul`, seçili dil bundle'ı):
+     EN one "player" · other "players"; TR tek biçim; `.strings`te ve
+     `enYedek`te düz çoğul satırı kalmaz.
 """
 from __future__ import annotations
 
@@ -139,6 +143,35 @@ def main() -> int:
         for k, v in t.items():
             if re.search(r"this minute|bu dakika", v, re.I):
                 ihlal.append(f"U4 {ad} `{k}` «{v}» — sunucu penceresi 24 saat, 'bu dakika' yanlış ad")
+
+    # U6 — canlı oyuncu sayacı tekil/çoğul
+    import plistlib
+    sd = {}
+    for dil in ("en", "tr"):
+        yol = LOC / f"{dil}.lproj" / "SKUyanis.stringsdict"
+        try:
+            sd[dil] = plistlib.loads(yol.read_bytes()).get("uyanis.tablo.canli", {})
+        except (OSError, ValueError):
+            ihlal.append(f"U6 {dil} `SKUyanis.stringsdict` okunamadı")
+    if len(sd) == 2:
+        def kural(g: dict) -> dict:
+            alt = [v for v in g.values() if isinstance(v, dict)]
+            return alt[0] if alt else {}
+        e, t = kural(sd["en"]), kural(sd["tr"])
+        if "players" in e.get("one", "players") or "players" not in e.get("other", ""):
+            ihlal.append(f"U6 EN tekil/çoğul yanlış (one «{e.get('one')}» · other «{e.get('other')}») — '1 players live'")
+        if not t.get("other") or t.get("other") == e.get("other"):
+            ihlal.append("U6 TR `uyanis.tablo.canli` yok ya da EN kopyası")
+    for ad, tb in (("SKUyanis en", uy_en), ("SKUyanis tr", uy_tr)):
+        if "uyanis.tablo.canli" in tb:
+            ihlal.append(f"U6 {ad} düz `uyanis.tablo.canli` taşıyor — çoğul stringsdict'te")
+    if '"uyanis.tablo.canli":' in metin:
+        ihlal.append("U6 `enYedek` düz `uyanis.tablo.canli` taşıyor")
+    if 'SKUyanisMetin.cogul("uyanis.tablo.canli"' not in strike:
+        ihlal.append("U6 tablo canlı sayacı `SKUyanisMetin.cogul` ile kurulmuyor")
+    cg = govde(metin, r"static\s+func\s+cogul\s*\(") or ""
+    if "bundle(for: AppLocale.code)" not in cg or "table: tablo" not in cg:
+        ihlal.append("U6 `SKUyanisMetin.cogul` seçili dilin `SKUyanis` tablosunu okumuyor")
 
     if ihlal:
         print(f"🔴 UYANIŞ TEK KAYNAK — {len(ihlal)} ihlal (KARAR 88)")
