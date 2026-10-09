@@ -4600,7 +4600,7 @@
 "sk.ors.secici.masteryok" = "Henüz Master yok.";
 "sk.ors.secici.kayip" = "Koruyucu No. %d aldı";
 "sk.ors.secici.kayipnosuz" = "Kaybedildi · reforge edilemez";
-"sk.ors.secici.trial" = "Deneme · reforge edilmez";
+"sk.ors.secici.trial" = "Deneme · reforge edilemez";
 "sk.ors.seviye" = "seviye %d";
 "sk.ors.tarif.baslik" = "TARİF";
 "sk.ors.tarif.boost" = "Boost Scroll %dx";

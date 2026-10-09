@@ -12,7 +12,7 @@
   "council.icerik.json": "1257f138a48cbbf47c536ba6fc812e8b7ea4ca4c6fa7cc89fed0c98ffed7bdac",
   "craft.icerik.json": "22ef5c4351b9ffb9ac47c2bae11a0765b717689e95a5c0d13c3e2ec936d96d3d",
   "events.icerik.json": "25b6246f70850413f93684dfcc01ecc1bd87c38a8901d18a5b01689808081c66",
-  "forge.icerik.json": "2cd2cb45a854548e4076994525e476354b727165b507e977afa1b96fe8c9d62f",
+  "forge.icerik.json": "62ae6487d8fee1b4fa6cb163b9cb2747ee16cee77fed7238d8aa1b5187db434f",
   "gift.icerik.json": "e4d8f432403c1d91c9d41f83fc16ca1a57a42ef6a200af002970bdcd321f7e34",
   "hall.icerik.json": "4da29c037307b23f0ced0b857bb8e54bc1eb4989177c4108c84e30b90fc81e12",
   "inventory.icerik.json": "48b0376f81d6f867d5b68d828c67d5227913ad6b42ee7f8a0843192d38753009",
@@ -154,10 +154,10 @@
    "tr/kesimKayit.json": "bf6ec5f5ad5ed103df29ee2e718dc9623db785a422ab762a9a150b1a75ef448c",
    "tr/pro.json": "27d8509ad33b161b34ed05d375df9a9038dfda60036cc835aa12ea89c41eefe6",
    "tr/caravan.json": "ba3933a4da144feac095445ec22bf6623c51f0f54089d04644e258ed5a38c612",
-   "tr/ors.json": "55fa7f27897633feaa5e60537de74d5adc6a3c89169ab0a70107d53d3b730160",
+   "tr/ors.json": "0b0ade1e71a050e2dba9fdfb0585d74850fcb3b49c8caf452d5bdd61f12571d6",
    "tr/paket.json": "0096b3059657645d7a66e1c6fbb662d7019881cabdfff439e0a98f1dc501f636",
    "tr/train.json": "6523a4afddb8c4d6aee5a260c437a1ffa48cd65325bcffef242911e545bc35ea",
-   "index.json#i18n": "1ce2c697c32ceca4fe81790987a3507685b0ab4c41a3df0e20c3f16175be2936"
+   "index.json#i18n": "70a49a0cf6d0a52bc704c2d77bee8a3ed9a9cff194050505fda2b856c09e4d52"
   },
   "hedefOzet": {
    "en/bar": "76e6a728b3592da72c5104e2724489ddf11e7106354850c1840d1b23ad5748ce",
@@ -211,7 +211,7 @@
    "tr/kesimKayit": "33c55a846aa87d1873b943393b8b044746591f7aedb355ec61d8102756723904",
    "tr/pro": "c5c2a60aadfc2fae6de08e82a016a6249d47b77fd32e1111b78dbfc6251a8596",
    "tr/caravan": "e8a30c73e7e98593e64f34084f3d4b9ed0359429e1b986801d458eeb95f37b91",
-   "tr/ors": "e70fd78f7822f52cdbf06cd315c4abe8799a79a2d55ed1e558e23c6fbc594c58",
+   "tr/ors": "2c98b540617a88fe6be88a1f92954fa00449b85d0b1c44d2ccd39b0313086b97",
    "tr/paket": "6ae3f2d3f96cdef97d4ef9322222827ad35d52271e4bd314e5fff11d658b5d7b",
    "tr/train": "c190ef6d63e734fe282d39d6375faedcbde7fd535db489c9125267b090c5cf7c"
   }
