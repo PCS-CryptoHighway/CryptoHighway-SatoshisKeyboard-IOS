@@ -1,0 +1,29 @@
+# EN tekil/çoğul istisnaları (iOS Blok 156) — nöbet: tools/i18n/en_cogul_guard.py E6
+# Biçim: anahtar | tablo | tür | gerekçe
+#   kardes — tekil biçim zaten AYRI anahtarda, kod sayıya göre dallanır (gerekçe kardeş anahtarı adıyla anar)
+#   server — metnin evi Server; iOS satırı aynadır, tek başına değişemez (Server işi: çoğul biçim önce Server kataloğuna)
+#   ad     — yer tutucu sayı değil, ad
+#   yuzde  — yer tutucu yüzde; ad sayılmıyor
+caravan.house.ledger.daysMany | Localizable | kardes | caravan.house.ledger.daysOne ", 1 day on the road." (TerminalCaravanView chainStreak == 1 dalı)
+orderhub.away.many | Localizable | kardes | orderhub.away.one "Away 1 day" (OrderHubView daysAway == 1 dalı)
+pass.claim.many | Localizable | kardes | pass.claim.one "Tier %d Claimed" (HighwayPassViewModel tek ödül dalı)
+pricesheet.duration.days.other | Localizable | kardes | pricesheet.duration.days.one "1 day" (PriceSheet value == 1 dalı)
+pricesheet.duration.hours.other | Localizable | kardes | pricesheet.duration.hours.one "1 hour" (PriceSheet value == 1 dalı)
+sk.terminal.tahta.oyuncuCok | Localizable | kardes | sk.terminal.tahta.oyuncuTek "%d player" (SKTahtaPaneli players == 1 dalı)
+sk.ajan.piyasaCok | Localizable | kardes | sk.ajan.piyasaTek "%d market" (SKAjanDurumu n == 1 dalı)
+sk.ajan.kosulCok | Localizable | kardes | sk.ajan.kosulTek "%d condition" (SKAjanDurumu n == 1 dalı)
+sk.ajan.bataryaCok | Localizable | kardes | sk.ajan.bataryaTek "%d Fun battery" (SKAjanDurumu batarya == 1 dalı)
+lsa.result.drops | SKLfk | kardes | lsa.result.drop "1 drop" (SKLsaEkrani dusus == 1 dalı)
+laser.result.drops | SKLfk | kardes | laser.result.drop "1 drop" (SKLaserEkrani n == 1 dalı)
+sk.arcade.tahta.oyuncu | Localizable | server | Server src/content/sk/i18n/en/arcade.json "{{p1}} players today" — sk_i18n_ayna F bayt bayt
+sk.arcade.tahta.tur | Localizable | server | Server arcade.json "{{p1}} rounds" — sk_i18n_ayna F
+sk.boards.puan | Localizable | server | Server boards.json "{{p1}} pts" — sk_i18n_ayna F
+sk.ors.adalet.atis | Localizable | server | Server ors.json "{{p1}} rolls" — sk_i18n_ayna F
+sk.ors.adalet.tutuyor | Localizable | server | Server ors.json "{{p1}} of {{p2}} revealed rolls match ✓" — sk_i18n_ayna F
+sk.ors.adalet.tutmuyor | Localizable | server | Server ors.json "{{p1}} of {{p2}} revealed rolls match ✗" — sk_i18n_ayna F
+sk.ors.merdiven.seviye | Localizable | server | Server ors.json "{{p1}} levels" — sk_i18n_ayna F
+sk.train.p02.olcum | Localizable | server | Server train.json "Opens after {{p1}} trades" — sk_i18n_ayna F
+sefer.returned.body | Sefer | server | Server SEFER_METINLERI donusAlt "{saat} hours" — sefer_icerik_guard Y3
+sefer.calibration.counter | Sefer | server | Server SEFER_METINLERI kalibrasyonSayac "{atilan} / {hedef} chains" — sefer_icerik_guard Y3
+inventory.filter.empty.title | Localizable | ad | "No %@ items yet": %@ filtre adı (Inventory selectedFilter.rawValue), sayı değil
+uyanis.sonuc.yuzdelik | SKUyanis | yuzde | "You beat %@ of players": %@ yüzdelik ("80%"), oyuncu sayısı değil

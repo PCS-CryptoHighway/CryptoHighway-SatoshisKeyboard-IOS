@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""EN TEKİL/ÇOĞUL — sayı + çoğul ad taşıyan her EN şablonun tekil biçimi var
+(iOS Blok 156, 2026-10-09).
+
+🔴 KUSUR NEYDİ: Blok 143'ün kare turu First Strike tablosunda "1 players live"
+ve Tally'de "1 sigils" gördü. Aynı rolü taşıyan şablonlar (sayı yer tutucusu +
+İngilizce çoğul ad, tekil biçimi yok) 14 tabloya yayılmıştı: "1 chains",
+"1 days to go", "1 merges · 1 drops", "1 pts". Türkçede ad sayıdan sonra
+tekil kalır (tek biçim); İngilizcede `one` ayrı bir biçimdir ve bir `.strings`
+satırı onu taşıyamaz.
+
+Ölçüm (Blok 156 başı, 7eba4f03): bu tarayıcının deseni EN `.strings`te
+**81 şablon / 16 tablo** buldu (Blok 143 notu "90 / 14" yazıyordu; betiği
+yoktu — fark: fiil ("%@ is", "%@ holds" …) ve sıra-sayı ("Tier %d rewards")
+yanlış pozitifleri burada desenle ayıklanır; KeyNetwork + SKUyanis 143
+listesinde yoktu). 81'in 23'ü yazılı istisna, 58'i `.stringsdict`e.
+
+Yedi yasa:
+  E1 TARAMA   — EN `.strings`te "%d|%@ [+ bir niteleyici] <çoğul ad>" şekli
+                ya `.stringsdict`e taşınmıştır ya da İSTİSNA defterindedir.
+                (Fiil: "%@ is …", "%@ holds …"; sıra: "Tier %d rewards",
+                "Day %d" — desen bunları sayı + çoğul ad saymaz.)
+  E2 BİÇİM    — EN `.stringsdict` girişinde her çoğul değişkeni `one` +
+                `other` taşır; TR aynı tablonun `.stringsdict`inde AYNI
+                anahtarı taşır ve tek biçimdir: `one` yoktur ya da `other`
+                ile aynı metindir (eski üç Localizable girişi böyle).
+  E3 ÇİFT     — `.stringsdict`e taşınan anahtar aynı tablonun `.strings`inde
+                (EN ya da TR) kalmaz: iki kaynak, iki gerçek.
+  E4 ÇAĞRI    — `.stringsdict` anahtarını okuyan her Swift satırı bir çoğul
+                yardımcısından geçer (`cogul(` / `.plural(`); `t(` / `tf(` /
+                `f(` ile okunan çoğul anahtar `one`u ıskalar.
+  E5 YEDEK    — Swift EN yedek sözlüğünde (`"anahtar": "…"`) `.stringsdict`
+                anahtarı kalmaz (yedek tekilsiz eski metindir).
+  E6 İSTİSNA  — `en_cogul_istisna.txt`: her satır `anahtar | tablo | tür |
+                gerekçe`; tür ∈ {kardes, server, ad, yuzde}. kardes: adı geçen
+                tekil kardeş anahtar EN tablosunda VAR; server: anahtar Server
+                aynasıdır (`sk.` öneki ya da Sefer). Taramada artık görünmeyen
+                istisna BAYAT = kırmızı.
+  E7 VAKUM    — tablo okunamaz ya da kapsam (tarama isabeti + çoğul
+                `.stringsdict` girişi) tabanın altına düşerse KIRMIZI.
+
+Mutasyon sınavı: `python3 tools/i18n/en_cogul_mutasyon.py`.
+"""
+import plistlib
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+YEREL = KOK / "CryptoHighway/Localization"
+KAYNAK = KOK / "CryptoHighway"
+ISTISNA = KOK / "tools/i18n/en_cogul_istisna.txt"
+
+# Kapsam tabanı: 81 tarama isabeti + 15 mevcut çoğul girişi (Localizable 13 ·
+# Tally 1 · SKUyanis 1) = 96 (Blok 156 başı).
+KAPSAM_TABANI = 96
+TABLO_TABANI = 14
+
+SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
+YT = r'%(?:\d+\$)?(?:ll|l)?[d@iu]'
+SOZ = r"[A-Za-z][A-Za-z\-]*"
+ADAY = re.compile(r'(\b\w+\s+)?' + YT + r'\s+(?:(' + SOZ + r')\s+)?(' + SOZ + r's)\b')
+FIIL = {"is", "as", "has", "was", "holds", "remains", "opens", "leads",
+        "remembers", "returns", "watches", "answers", "caps", "costs", "this", "ms"}
+SIRA = {"tier", "day", "rung", "level"}
+TURLER = {"kardes", "server", "ad", "yuzde"}
+
+
+def tara(deger):
+    """Şablondaki sayı + çoğul ad isabetleri (fiil ve sıra-sayı ayıklanmış)."""
+    bulunan = []
+    for m in ADAY.finditer(deger):
+        once, nitel, ad = m.group(1), m.group(2), m.group(3)
+        if once and once.strip().lower() in SIRA:
+            continue
+        if ad.lower() in FIIL or (nitel and nitel.lower() in FIIL):
+            continue
+        bulunan.append(ad)
+    return bulunan
+
+
+def strings_oku(yol):
+    return dict(SATIR.findall(yol.read_text(encoding="utf-8"))) if yol.is_file() else {}
+
+
+def stringsdict_oku(yol):
+    if not yol.is_file():
+        return {}
+    with open(yol, "rb") as f:
+        return plistlib.load(f)
+
+
+def degiskenler(giris):
+    return {k: v for k, v in giris.items()
+            if isinstance(v, dict) and v.get("NSStringFormatSpecTypeKey") == "NSStringPluralRuleType"}
+
+
+def main():
+    kirmizi = []
+    en_dir, tr_dir = YEREL / "en.lproj", YEREL / "tr.lproj"
+    tablolar = sorted(p.stem for p in en_dir.glob("*.strings"))
+    if len(tablolar) < 20:
+        print(f"🔴 VAKUM: EN tablo sayısı {len(tablolar)} (< 20) — yerelleştirme dizini okunamadı")
+        return 1
+
+    # İstisna defteri
+    istisna = {}
+    if not ISTISNA.is_file():
+        kirmizi.append(f"E6 istisna defteri yok: {ISTISNA.relative_to(KOK)}")
+    else:
+        for no, ham in enumerate(ISTISNA.read_text(encoding="utf-8").splitlines(), 1):
+            s = ham.strip()
+            if not s or s.startswith("#"):
+                continue
+            p = [x.strip() for x in s.split("|")]
+            if len(p) != 4 or p[2] not in TURLER or not p[3]:
+                kirmizi.append(f"E6 defter satırı {no} biçimsiz: {s[:80]}")
+                continue
+            istisna[p[0]] = (p[1], p[2], p[3])
+
+    isabet = {}          # anahtar -> (tablo, adlar)
+    sd_kapsam = 0
+    sd_tablolar = set()
+    en_str = {t: strings_oku(en_dir / f"{t}.strings") for t in tablolar}
+    tr_str = {t: strings_oku(tr_dir / f"{t}.strings") for t in tablolar}
+
+    for t in tablolar:
+        for k, v in en_str[t].items():
+            adlar = tara(v)
+            if adlar:
+                isabet[k] = (t, adlar)
+
+    # E1
+    for k, (t, adlar) in sorted(isabet.items()):
+        if k not in istisna:
+            kirmizi.append(f"E1 tekil biçimi yok: {t}.strings {k} [{', '.join(adlar)}] → {t}.stringsdict (one/other) ya da istisna")
+
+    # E6 istisna doğrulama
+    for k, (t, tur, gerekce) in sorted(istisna.items()):
+        if k not in isabet:
+            kirmizi.append(f"E6 BAYAT istisna: {k} taramada yok (artık stringsdict'te ya da metin değişti) — satırı sil")
+            continue
+        if isabet[k][0] != t:
+            kirmizi.append(f"E6 istisna tablosu yanlış: {k} {t} ≠ {isabet[k][0]}")
+        if tur == "kardes":
+            kardes = re.findall(r"[a-zA-Z][\w]*(?:\.[\w]+)+", gerekce)
+            if not kardes or not any(x in en_str[t] and not tara(en_str[t][x]) for x in kardes):
+                kirmizi.append(f"E6 kardes istisnası {k}: gerekçede adı geçen tekil kardeş anahtar {t} EN'de yok")
+        if tur == "server" and not (k.startswith("sk.") or t == "Sefer"):
+            kirmizi.append(f"E6 server istisnası {k}: Server aynası değil (sk. öneki ya da Sefer tablosu değil)")
+
+    # E2 / E3 — stringsdict
+    sd_anahtarlar = {}
+    for yol in sorted(en_dir.glob("*.stringsdict")):
+        t = yol.stem
+        en_sd = stringsdict_oku(yol)
+        tr_sd = stringsdict_oku(tr_dir / f"{t}.stringsdict")
+        if not en_sd:
+            kirmizi.append(f"E7 okunamadı: en.lproj/{t}.stringsdict")
+            continue
+        for k, giris in en_sd.items():
+            sd_anahtarlar[k] = t
+            dg = degiskenler(giris)
+            if dg:
+                sd_kapsam += 1
+                sd_tablolar.add(t)
+            for ad, d in dg.items():
+                if "one" not in d or "other" not in d:
+                    kirmizi.append(f"E2 EN {t}.stringsdict {k}.{ad}: one + other yok")
+            if k not in tr_sd:
+                kirmizi.append(f"E2 TR {t}.stringsdict {k} yok (TR oyuncusu ham anahtar görür)")
+            else:
+                for ad, d in degiskenler(tr_sd[k]).items():
+                    if "one" in d and d["one"] != d.get("other"):
+                        kirmizi.append(f"E2 TR {t}.stringsdict {k}.{ad}: TR tek biçim — `one` ≠ `other`")
+            if k in en_str.get(t, {}) or k in tr_str.get(t, {}):
+                kirmizi.append(f"E3 ÇİFT: {k} hem {t}.stringsdict hem {t}.strings — .strings satırı kalkar")
+        for k in tr_sd:
+            if k not in en_sd:
+                kirmizi.append(f"E2 TR {t}.stringsdict {k} EN'de yok")
+
+    # E4 / E5 — Swift
+    swift = []
+    for p in KAYNAK.rglob("*.swift"):
+        try:
+            swift.append((p, p.read_text(encoding="utf-8").splitlines()))
+        except (OSError, UnicodeDecodeError):
+            kirmizi.append(f"E7 okunamadı: {p.relative_to(KOK)}")
+    for k, t in sorted(sd_anahtarlar.items()):
+        alinti = f'"{k}"'
+        for p, satirlar in swift:
+            for no, s in enumerate(satirlar, 1):
+                if alinti not in s:
+                    continue
+                kod = s.split("//", 1)[0] if not s.lstrip().startswith("//") else ""
+                if alinti not in kod:
+                    continue
+                yer = f"{p.relative_to(KOK)}:{no}"
+                if re.search(re.escape(alinti) + r'\s*:\s*"', kod):
+                    kirmizi.append(f"E5 YEDEK: {yer} EN yedek sözlüğünde {k} (stringsdict'e taşındı; tekilsiz eski metin)")
+                elif "cogul(" not in kod and ".plural(" not in kod:
+                    kirmizi.append(f"E4 ÇAĞRI: {yer} {k} çoğul yardımcısından geçmiyor")
+
+    kapsam = len(isabet) + sd_kapsam
+    tablo_sayisi = len({t for t, _ in isabet.values()} | sd_tablolar)
+    if kapsam < KAPSAM_TABANI or tablo_sayisi < TABLO_TABANI:
+        kirmizi.append(f"E7 VAKUM: kapsam {kapsam} (taban {KAPSAM_TABANI}) · tablo {tablo_sayisi} (taban {TABLO_TABANI})")
+
+    ozet = f"tarama isabeti {len(isabet)} (istisna {len(istisna)}) · çoğul stringsdict girişi {sd_kapsam} · tablo {tablo_sayisi}"
+    if kirmizi:
+        for x in kirmizi:
+            print("🔴 " + x)
+        print(f"🔴 en_cogul: {len(kirmizi)} kırmızı · {ozet}")
+        return 1
+    print(f"✅ en_cogul: {ozet}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
