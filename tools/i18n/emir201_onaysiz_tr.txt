@@ -1,0 +1,7 @@
+# ONAYSIZ TR — iOS Blok 201 (KARAR 81'in iOS-yerli aynası; nöbet emir_201_guard E2)
+# Bu satırın evi iOS'tur (Server i18n'de yok; web TR'si yok: tr-pending.json › terminalScreen
+# order.optional). TR satırı tabloya yazılır ve oyuncu TR'yi görür; onay durumu burada durur.
+# Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) +
+# rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla. (Satır silinince nöbetin
+# beklenen defter kümesi de aynı commit'te güncellenir.)
+terminal.order.optional              # Blok 201 · emir paneli dipnotu (etiket sözleri sk.terminal.sl/tp/trail; SOZLUK) · «Zarar durdur, kâr al ve izleyen stop isteğe bağlıdır»

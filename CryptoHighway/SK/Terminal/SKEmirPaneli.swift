@@ -158,10 +158,16 @@ struct SKEmirPaneli: View {
                         .focused($odak, equals: .sl)
                 }
             }
-            SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.trail", value: "TRAILING STOP"), bilgi: "terminal.orders")
+            SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.trail", value: "TRAILING STOP"))
             SKGirdiAlani(metin: Binding(get: { durum.trailMetni }, set: { durum.trailMetni = $0 }),
                          yerTutucu: AppLocale.t("sk.terminal.mesafe", value: "distance"), ek: "%")
                 .focused($odak, equals: .trail)
+            // Web `OrderPanel` `order.optional` (Blok 201): dipnot TRAILING STOP alanının
+            // altında, maliyetlerden önce; ⓘ terminal.orders etikette değil burada.
+            HStack(spacing: normalizeWidth(6)) {
+                SKYuzeyDurumu(metin: AppLocale.t("terminal.order.optional"))
+                SKBilgiDugmesi(kimlik: "terminal.orders")
+            }
         }
     }
 

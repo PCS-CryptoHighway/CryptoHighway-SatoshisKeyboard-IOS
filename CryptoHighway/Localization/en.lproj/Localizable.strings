@@ -4436,6 +4436,8 @@
 "sk.terminal.poz.trailPct" = "TRAIL %";
 /* K6 · I-K6-7: saat başı birimi (KARAR 58 d: TR sa). */
 "terminal.perHour" = "%@ / h";
+/* Blok 201: emir paneli dipnotu — web terminalScreen:order.optional (TRAILING STOP altı, ⓘ terminal.orders). */
+"terminal.order.optional" = "Stop-loss, take-profit and trailing stop are optional";
 "sk.terminal.poz.size" = "size";
 "sk.terminal.poz.guncelle" = "UPDATE ORDERS";
 "sk.terminal.poz.kapat" = "CLOSE";
