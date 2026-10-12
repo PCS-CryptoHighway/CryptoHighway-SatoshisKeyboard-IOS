@@ -128,6 +128,9 @@ final class SKKaynakIziDeposu: ObservableObject {
         case hazir
         /// Sunucuya ulaşılamadı ya da cevap çözülemedi. Uydurma yok.
         case offline
+        /// Sunucu cevap verdi: 404, `SK_KAYNAK_IZI_ENABLED` kapalı. Bağlantı
+        /// var, özellik yok — OFFLINE değil (Blok 208).
+        case kapali
     }
 
     /// Canlı yeniden ölçümün hâli (yalnız `canli == true` kayıtlar).
@@ -135,6 +138,19 @@ final class SKKaynakIziDeposu: ObservableObject {
         case olculuyor
         case sonuc(SKIzCanliYaniti)
         case offline
+        /// 404 bayrak kapalı (Blok 208).
+        case kapali
+    }
+
+    /// `getir`in 200 dışı cevabı. `modulKapali` = 404 + bayrak gövdesi
+    /// (`{message:'Not Found'}`); bilinmeyen kodun 404'ü (`{hata:…}`) değil.
+    struct HTTPHatasi: Error {
+        let kod: Int
+        let modulKapali: Bool
+    }
+
+    nonisolated private static func kapaliMi(_ e: Error) -> Bool {
+        (e as? HTTPHatasi)?.modulKapali == true
     }
 
     @Published private(set) var durum: Durum = .bos
@@ -152,22 +168,24 @@ final class SKKaynakIziDeposu: ObservableObject {
     /// kaldıysa bir sonraki balonda yeniden dener (bağlantı dönmüş olabilir —
     /// dönmediyse yine OFFLINE der).
     func yukle() {
-        guard durum == .bos || durum == .offline else { return }
+        guard durum == .bos || durum == .offline || durum == .kapali else { return }
         guard let url = Self.adres("sk/kaynak-izi") else {
             durum = .offline
             return
         }
         durum = .yukleniyor
         Task { [weak self] in
-            let yuk = try? await Self.getir(SKKaynakIziYuku.self, url)
+            let sonuc: Result<SKKaynakIziYuku, Error>
+            do { sonuc = .success(try await Self.getir(SKKaynakIziYuku.self, url)) } catch { sonuc = .failure(error) }
             guard let self else { return }
-            if let yuk {
+            switch sonuc {
+            case .success(let yuk):
                 var sozluk: [String: SKKaynakIziKaydi] = [:]
                 for k in yuk.kayitlar { sozluk[k.kod] = k }
                 self.kayitlar = sozluk
                 self.durum = .hazir
-            } else {
-                self.durum = .offline
+            case .failure(let hata):
+                self.durum = Self.kapaliMi(hata) ? .kapali : .offline
             }
         }
     }
@@ -181,9 +199,12 @@ final class SKKaynakIziDeposu: ObservableObject {
         }
         canli[kod] = .olculuyor
         Task { [weak self] in
-            let yanit = try? await Self.getir(SKIzCanliYaniti.self, url)
+            let durum: Canli
+            do { durum = .sonuc(try await Self.getir(SKIzCanliYaniti.self, url)) } catch {
+                durum = Self.kapaliMi(error) ? .kapali : .offline
+            }
             guard let self else { return }
-            self.canli[kod] = yanit.map { .sonuc($0) } ?? .offline
+            self.canli[kod] = durum
         }
     }
 
@@ -201,15 +222,18 @@ final class SKKaynakIziDeposu: ObservableObject {
 
     /// 200 + çözülen gövde → değer. Öteki her şey (ağ hatası, 404, 503
     /// OFFLINE, çözülemeyen yük) HATA olarak çağırana çıkar; çağıran onu
-    /// ekrandaki OFFLINE hâline çevirir — düşüş yutulmaz, konuşur.
+    /// ekranda söyler — bayrak 404'ü KAPALI, kalanı OFFLINE (Blok 208).
     nonisolated private static func getir<T: Decodable>(_ tip: T.Type, _ url: URL) async throws -> T {
         var istek = URLRequest(url: url)
         istek.httpMethod = "GET"
         istek.timeoutInterval = zamanAsimi
         istek.setValue("application/json", forHTTPHeaderField: "Accept")
         let (veri, yanit) = try await URLSession.shared.data(for: istek)
-        guard (yanit as? HTTPURLResponse)?.statusCode == 200 else {
-            throw URLError(.badServerResponse)
+        guard let http = yanit as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else {
+            let govde = (try? JSONSerialization.jsonObject(with: veri)) as? [String: Any]
+            throw HTTPHatasi(kod: http.statusCode,
+                             modulKapali: http.statusCode == 404 && govde?["hata"] == nil)
         }
         return try JSONDecoder().decode(tip, from: veri)
     }

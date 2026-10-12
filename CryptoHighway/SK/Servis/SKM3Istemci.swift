@@ -11,9 +11,10 @@
 //   · ISO çözümü ve süre biçimi.
 //
 //  ═══ NEDEN ÜÇ HÂL ═════════════════════════════════════════════════════════
-//  Plan §0.3: *"bağlantı yoksa OFFLINE"*. Adres yok · oturum yok · 404
-//  (bayrak kapalı) · 401 · ağ yok — hepsi OFFLINE'dır ve dürüstçe öyle
-//  yazılır. Sunucu cevap verdi ama kayıt yoksa ekran KENDİ boş hâlini
+//  Plan §0.3: *"bağlantı yoksa OFFLINE"*. Adres yok · oturum yok · 401 ·
+//  ağ yok — hepsi OFFLINE'dır ve dürüstçe öyle yazılır. 404 (bayrak
+//  kapalı) bağlantı VARKEN gelir: ekran "NOT OPEN ON THIS SERVER" yazar
+//  (`sk.m3.durum.kapali`, Blok 208), OFFLINE değil. Sunucu cevap verdi ama kayıt yoksa ekran KENDİ boş hâlini
 //  yazar (`sk.m3.durum.bos`); iki hâl aynı şekle sahip olamaz.
 //
 
@@ -25,7 +26,9 @@ import Foundation
 enum SKM3ServisHali: Equatable {
     /// Henüz sorulmadı.
     case bilinmiyor
-    /// Adres · oturum · bayrak · ağ yok — ekran OFFLINE yazar.
+    /// Adres · oturum · ağ yok — ekran OFFLINE yazar. Bayrak kapalıysa (404)
+    /// sunucu cevap vermiştir: hâl yine `.offline` ama servisin `kapali`
+    /// işareti ekrana "NOT OPEN ON THIS SERVER" yazdırır (Blok 208).
     case offline
     /// Sunucu cevap verdi; veri (boş da olabilir) ekranda.
     case hazir

@@ -180,12 +180,20 @@ struct DojoGateView: View {
                 .rdlYazi(.satir)
                 .padding(.horizontal, normalizeWidth(2))
 
-            if let katas = vm.home?.katas {
+            if let home = vm.home, !home.available {
+                // Sunucu cevap verdi, FIGHTARENA_ENABLED kapalı: bağlantı var,
+                // özellik yok — OFFLINE değil, boş liste değil (Blok 208).
+                SKYuzeyDurumu(metin: SKM3KokDurumu.kapali.metin)
+                    .padding(.horizontal, normalizeWidth(2))
+            } else if let katas = vm.home?.katas {
                 VStack(spacing: normalizeHeight(8)) {
                     ForEach(katas) { kata in
                         kataRow(kata)
                     }
                 }
+            } else if vm.okunamadi {
+                SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
+                    .padding(.horizontal, normalizeWidth(2))
             } else {
                 // Home henüz yüklenmediyse sessiz iskelet (tek satır).
                 RoundedRectangle(cornerRadius: normalize(12))

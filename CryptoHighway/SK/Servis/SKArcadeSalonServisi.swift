@@ -189,6 +189,9 @@ final class SKArcadeSalonServisi {
     static let turSayisi = 12
 
     private(set) var baglanti: SKM3ServisHali = .bilinmiyor
+    /// `.offline` iken: sunucu 404 dedi (bayrak kapalı) ⇒ ekran "NOT OPEN ON
+    /// THIS SERVER" yazar, OFFLINE değil (Blok 208 · LFK `kapali` emsali).
+    private(set) var kapali = false
     private(set) var havuzlar: [SKArcadeHavuzKartiDTO] = []
     private(set) var stakes: [Double] = []
     private(set) var defaultStake: Double = 0
@@ -258,6 +261,7 @@ final class SKArcadeSalonServisi {
     /// ve açık girişi. Sunucu cevap vermezse OFFLINE; boşsa boş.
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
+            kapali = false
             baglanti = .offline
             return
         }
@@ -272,11 +276,14 @@ final class SKArcadeSalonServisi {
             if seciliHavuzId == nil || !havuzlar.contains(where: { $0.id == seciliHavuzId }) {
                 seciliHavuzId = havuzlar.first?.id
             }
+            kapali = false
             baglanti = .hazir
         } catch {
             // Her düşüş oyuncuya söylenir (`yutan_dusus_guard`): liste
-            // okunamadıysa ekranın dürüst tek satırı OFFLINE'dır — 404/401
-            // (bayrak, oturum) da 5xx de "bağlı değil"dir; sahte veri kalmaz.
+            // okunamadıysa sahte veri kalmaz. 404 (bayrak kapalı) OFFLINE
+            // DEĞİLDİR — sunucu cevap verdi, modül bu sunucuda açık değil
+            // (Blok 208); ağ · 5xx OFFLINE kalır.
+            kapali = SKArcadeHatasi.sinifla(error) == .modulKapali
             baglanti = .offline
             return
         }
@@ -377,9 +384,10 @@ final class SKArcadeSalonServisi {
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
                 let h = SKArcadeHatasi.sinifla(error)
                 // Düşüş oyuncuya söylenir: bağlantı hâli ya da uyarı satırı (`yutan_dusus_guard`).
-                let kapali = h == .modulKapali || h == .ulasilamadi
-                baglanti = kapali ? .offline : baglanti
-                uyari = kapali ? nil : h
+                let dustu = h == .modulKapali || h == .ulasilamadi
+                if dustu { kapali = h == .modulKapali }
+                baglanti = dustu ? .offline : baglanti
+                uyari = dustu ? nil : h
             }
         }
     }

@@ -65,6 +65,9 @@ final class SKMergeFallOyunu {
     private(set) var baslatmaHatasi: SKMfHata?
     /// Sunucu (kurul/oyunlar okuması) — OFFLINE mı, hazır mı.
     private(set) var baglanti: SKM3ServisHali = .bilinmiyor
+    /// `.offline` iken: sunucu 404 dedi (bayrak kapalı) ⇒ "NOT OPEN ON THIS
+    /// SERVER", OFFLINE değil (Blok 208 · LFK `kapali` emsali).
+    private(set) var kapali = false
     private(set) var besleme: Besleme = .baglaniyor
     private(set) var volYuzde: Double = 0
     private(set) var dususMs: Int = SKMergeFall.dususMsSatirBasina(volatiliteYuzde: 0)
@@ -109,20 +112,35 @@ final class SKMergeFallOyunu {
         tazelikBekcisi = nil
     }
 
-    /// Kurul + son oyunlar. İkisi de düşerse sunucu OFFLINE'dır.
+    /// Kurul + son oyunlar. İkisi de düşerse ekran düşüşü söyler: 404
+    /// (bayrak kapalı) "NOT OPEN ON THIS SERVER", ağ · 5xx OFFLINE (Blok 208).
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
+            kapali = false
             baglanti = .offline
             return
         }
-        async let k = try? SKMergeFallServisi.kurul()
-        async let o = try? SKMergeFallServisi.oyunlar(limit: Self.oyunSayisi)
-        let (kk, oo) = await (k, o)
+        async let k = Self.sonuc { try await SKMergeFallServisi.kurul() }
+        async let o = Self.sonuc { try await SKMergeFallServisi.oyunlar(limit: Self.oyunSayisi) }
+        let (kr, or) = await (k, o)
+        let kk = try? kr.get()
+        let oo = try? or.get()
         if let kk { kurul = kk }
         if let oo { oyunlar = oo.games }
         // Düşüş oyuncuya söylenir (`yutan_dusus_guard`): iki okuma da boşsa
-        // ekranın tek satırı OFFLINE'dır.
-        baglanti = (kk == nil && oo == nil) ? .offline : .hazir
+        // ekranın tek satırı düşüşün sebebidir.
+        if kk == nil, oo == nil, case .failure(let hata) = kr {
+            kapali = SKMfHata.sinifla(hata) == .modulKapali
+            baglanti = .offline
+        } else {
+            kapali = false
+            baglanti = .hazir
+        }
+    }
+
+    /// Okumanın hatasını kaybetmeden taşır (404 ↔ ağ ayrımı için).
+    private static func sonuc<T>(_ f: () async throws -> T) async -> Result<T, Error> {
+        do { return .success(try await f()) } catch { return .failure(error) }
     }
 
     // ── Canlı BTC → hız ───────────────────────────────────────────────────
@@ -254,7 +272,7 @@ final class SKMergeFallOyunu {
                 // Düşüş oyuncuya söylenir: 409 MARKET_OFFLINE · kapalı modül · ağ.
                 let h = SKMfHata.sinifla(error)
                 baslatmaHatasi = h
-                if h == .modulKapali { baglanti = .offline }
+                if h == .modulKapali { kapali = true; baglanti = .offline }
                 asama = onceki
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
             }

@@ -143,7 +143,7 @@ enum SKEventHatasi: Error, Equatable {
         case .cozuldu:     return ("sk.events.hata.cozuldu", "Market already resolved")
         case .bakiyeYok:   return ("sk.events.hata.bakiye", "Not enough virtual dollars")
         case .fiyatYok:    return ("sk.events.hata.fiyat", "Waiting for live price")
-        case .modulKapali: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
+        case .modulKapali: return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         case .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
         }
     }
@@ -172,6 +172,9 @@ final class SKEventServisi {
     static let sonucSayisi = 8
 
     private(set) var baglanti: SKM3ServisHali = .bilinmiyor
+    /// `.offline` iken: sunucu 404 dedi (bayrak kapalı) ⇒ ekran "NOT OPEN ON
+    /// THIS SERVER" yazar, OFFLINE değil (Blok 208 · LFK `kapali` emsali).
+    private(set) var kapali = false
     private(set) var piyasalar: [SKEventPiyasaDTO] = []
     private(set) var stakes: [Double] = []
     private(set) var defaultStake: Double = 0
@@ -216,6 +219,7 @@ final class SKEventServisi {
 
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
+            kapali = false
             baglanti = .offline
             return
         }
@@ -226,11 +230,14 @@ final class SKEventServisi {
             defaultStake = l.defaultStake
             if miktar == 0 || !stakes.contains(miktar) { miktar = defaultStake }
             if let s = secim, !piyasalar.contains(where: { $0.id == s.id && $0.acik }) { secim = nil }
+            kapali = false
             baglanti = .hazir
         } catch {
             // Her düşüş oyuncuya söylenir (`yutan_dusus_guard`): liste
-            // okunamadıysa ekranın dürüst tek satırı OFFLINE'dır — 404/401
-            // (bayrak, oturum) da 5xx de "bağlı değil"dir; sahte veri kalmaz.
+            // okunamadıysa sahte veri kalmaz. 404 (bayrak kapalı) OFFLINE
+            // DEĞİLDİR — sunucu cevap verdi, modül bu sunucuda açık değil
+            // (Blok 208); ağ · 5xx OFFLINE kalır.
+            kapali = SKEventHatasi.sinifla(error) == .modulKapali
             baglanti = .offline
             return
         }
@@ -283,9 +290,10 @@ final class SKEventServisi {
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
                 let h = SKEventHatasi.sinifla(error)
                 // Düşüş oyuncuya söylenir: bağlantı hâli ya da uyarı satırı (`yutan_dusus_guard`).
-                let kapali = h == .modulKapali || h == .ulasilamadi
-                baglanti = kapali ? .offline : baglanti
-                uyari = kapali ? nil : h
+                let dustu = h == .modulKapali || h == .ulasilamadi
+                if dustu { kapali = h == .modulKapali }
+                baglanti = dustu ? .offline : baglanti
+                uyari = dustu ? nil : h
             }
         }
     }

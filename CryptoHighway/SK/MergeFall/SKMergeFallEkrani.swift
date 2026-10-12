@@ -159,7 +159,7 @@ struct SKMergeFallKurulKarti: View {
     var body: some View {
         SKYuzeyKarti(baslik: SKMergeFallMetin.t("mf.board.title"), bilgi: "mf.board") {
             if oyun.baglanti == .offline || !SKM3Istemci.istenebilir {
-                SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
+                SKYuzeyDurumu(metin: oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
             } else if let k = oyun.kurul {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     HStack(spacing: normalizeWidth(6)) {
@@ -254,7 +254,7 @@ struct SKMergeFallOyunlarim: View {
     var body: some View {
         SKYuzeyKarti(baslik: SKMergeFallMetin.t("mf.games.title")) {
             if oyun.baglanti == .offline || !SKM3Istemci.istenebilir {
-                SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
+                SKYuzeyDurumu(metin: oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
             } else if oyun.oyunlar.isEmpty {
                 SKYuzeyDurumu(metin: SKMergeFallMetin.t("mf.games.empty"))
             } else {

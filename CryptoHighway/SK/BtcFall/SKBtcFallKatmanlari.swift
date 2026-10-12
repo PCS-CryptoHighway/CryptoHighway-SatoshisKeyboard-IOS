@@ -158,7 +158,8 @@ struct SKBtcFallKatmanlari: View {
                 SKYuzeyDurumu(metin: SKBtcFallMetin.t("btcfall.verify.format"), renk: .rdlZarar)
             case (_, nil, _?):
                 SKRozet(metin: SKBtcFallMetin.t("btcfall.verify.unsent"), renk: .rdlZarar)
-                SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin, renk: .rdlZarar)
+                SKYuzeyDurumu(metin: oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin,
+                              renk: .rdlZarar)
             default:
                 EmptyView()
             }

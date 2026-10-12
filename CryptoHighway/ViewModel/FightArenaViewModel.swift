@@ -19,6 +19,10 @@ final class FightArenaViewModel: ObservableObject {
     static let shared = FightArenaViewModel()
 
     @Published private(set) var home: FightArenaHomeData?
+    /// Home okunamadı (ağ · adres · oturum) ve elde önceki cevap yok ⇒ OFFLINE.
+    /// `available:false` (FIGHTARENA_ENABLED kapalı) bundan AYRIDIR: sunucu
+    /// cevap verdi, özellik bu sunucuda açık değil (Blok 208).
+    @Published private(set) var okunamadi = false
     /// Non-nil → DojoGate fullScreenCover'ı bout'u açar.
     @Published var activeBout: FightArenaStartData?
     @Published private(set) var startingKataId: String?
@@ -49,9 +53,11 @@ final class FightArenaViewModel: ObservableObject {
                     .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
-            .sink { _ in
-                // Sessiz düş — arena kritik yol değil; yüzeyler görünmez kalır.
+            .sink { [weak self] sonuc in
+                // Düşüş oyuncuya söylenir: home yoksa merdiven OFFLINE yazar.
+                if case .failure = sonuc, self?.home == nil { self?.okunamadi = true }
             } receiveValue: { [weak self] response in
+                self?.okunamadi = false
                 self?.home = response.data
             }
             .store(in: &cancellables)

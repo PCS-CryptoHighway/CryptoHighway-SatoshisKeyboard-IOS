@@ -429,6 +429,8 @@ private struct SKIzBalonKarti: View {
                 durumCumlesi(AppLocale.t("sk.iz.offlineIpucu",
                                          value: "OFFLINE · SOURCE TRACE WHEN CONNECTED"),
                              renk: .rdlAmber)
+            case .kapali:
+                durumCumlesi(SKM3KokDurumu.kapali.metin, renk: .rdlSoluk)
             case .hazir:
                 if let k = kayit {
                     // `verbatim:` — kayıttan gelen iki dilli metin; `.strings`
@@ -543,9 +545,13 @@ private struct SKIzBalonKarti: View {
                       : AppLocale.t("sk.iz.kayittanFarkli", value: "differs from the record")),
                       renk: .rdlSoluk)
             }
-        case .some(.offline):
+        case .some(.offline), .some(.kapali):
             VStack(alignment: .trailing, spacing: normalize(2)) {
-                deger(AppLocale.t("sk.iz.offline", value: "OFFLINE"), renk: .rdlAmber)
+                if case .some(.kapali) = depo.canli[k.kod] {
+                    deger(SKM3KokDurumu.kapali.metin, renk: .rdlSoluk)
+                } else {
+                    deger(AppLocale.t("sk.iz.offline", value: "OFFLINE"), renk: .rdlAmber)
+                }
                 if let o = k.olcum {
                     deger(String(format: AppLocale.t("sk.iz.sonOlcum", value: "last measured %@ UTC"),
                                  o.saat_utc) + " · \(o.sonuc.yerel)", renk: .rdlSoluk)

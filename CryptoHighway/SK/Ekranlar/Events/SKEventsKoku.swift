@@ -53,7 +53,7 @@ struct SKEventsKoku: View {
                     SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)
                 }
             case .offline, .bilinmiyor:
-                SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
+                SKYuzeyDurumu(metin: servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
             }
         }
     }

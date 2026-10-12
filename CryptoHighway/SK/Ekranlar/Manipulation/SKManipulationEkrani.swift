@@ -53,6 +53,8 @@ final class SKManipModeli {
     private(set) var serit: [SKSeritSatiriDTO] = []
     private(set) var balinalar: [SKBalinaDTO] = []
     private(set) var board: SKBoardDTO?
+    /// Board okunamadıysa neden: 404 (bayrak) ⇒ kapalı, ağ ⇒ OFFLINE (Blok 208).
+    private(set) var boardDurumu: SKPiyasaDurumu = .offline
     private(set) var benim: SKBenimDurumumDTO?
     private(set) var pozisyonlar: [SKManipPozisyonDTO] = []
     private(set) var hata: String?
@@ -95,7 +97,7 @@ final class SKManipModeli {
             if seciliId == nil || !enstrumanlar.contains(where: { $0.id == seciliId }) {
                 seciliId = enstrumanlar.first?.id
             }
-            board = try? await SKPiyasaServisi.ortak.board()
+            await boardOku()
             pozisyonlar = (try? await SKPiyasaServisi.ortak.pozisyonlar())?.positions ?? []
             durum = enstrumanlar.isEmpty ? .bos : .hazir
             await seciliyiOku()
@@ -202,8 +204,19 @@ final class SKManipModeli {
         }
     }
 
+    /// Board düşüşü oyuncuya söylenir; 404 OFFLINE'a çevrilmez (Blok 208).
+    private func boardOku() async {
+        do {
+            board = try await SKPiyasaServisi.ortak.board()
+            boardDurumu = .hazir
+        } catch {
+            board = nil
+            boardDurumu = SKPiyasaDurumu.hatadan(error)
+        }
+    }
+
     private func yukleSonrasi() async {
-        board = try? await SKPiyasaServisi.ortak.board()
+        await boardOku()
         pozisyonlar = (try? await SKPiyasaServisi.ortak.pozisyonlar())?.positions ?? []
         if let e = try? await SKPiyasaServisi.ortak.enstrumanlar() { enstrumanlar = e.instruments }
         await seciliyiOku()
@@ -249,7 +262,7 @@ struct SKManipulationEkrani: View {
                     SKManipDefterKarti(model: model, enstruman: e)
                     SKManipSeritKarti(rows: model.serit)
                 }
-                SKManipBoardKarti(board: model.board)
+                SKManipBoardKarti(board: model.board, durum: model.boardDurumu)
             case .bos:
                 SKYuzeyKarti(baslik: "MANIPULATION", dilAnahtari: "sk.cip.manipulation", bilgi: "manip.page") {
                     VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -260,7 +273,7 @@ struct SKManipulationEkrani: View {
                         }
                     }
                 }
-                SKManipBoardKarti(board: model.board)
+                SKManipBoardKarti(board: model.board, durum: model.boardDurumu)
             default:
                 SKYuzeyKarti(baslik: "MANIPULATION", dilAnahtari: "sk.cip.manipulation", bilgi: "manip.page") {
                     SKYuzeyDurumu(metin: model.durum.satir ?? "")
@@ -412,6 +425,7 @@ private struct SKManipEnstrumanCipi: View {
 /// Günün gerçekleşen kâr/zararı — adlar sunucudan, sıralama sunucudan.
 struct SKManipBoardKarti: View {
     let board: SKBoardDTO?
+    var durum: SKPiyasaDurumu = .offline
 
     var body: some View {
         SKYuzeyKarti(baslik: "TODAY’S MANIPULATION BOARD", dilAnahtari: "sk.m3.piyasa.board", bilgi: "manip.board") {
@@ -439,7 +453,7 @@ struct SKManipBoardKarti: View {
                         }
                     }
                 } else {
-                    SKYuzeyDurumu(metin: AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED"))
+                    SKYuzeyDurumu(metin: durum.satir ?? SKM3KokDurumu.offline.metin)
                 }
             }
         }

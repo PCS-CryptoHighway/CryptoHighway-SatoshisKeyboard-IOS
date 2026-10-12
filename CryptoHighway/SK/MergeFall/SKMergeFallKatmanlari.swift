@@ -83,7 +83,9 @@ struct SKMergeFallKatmanlari: View {
         case .ulasilamadi?: return SKM3KokDurumu.offline.metin
         case nil: break
         }
-        if !SKM3Istemci.istenebilir || oyun.baglanti == .offline { return SKM3KokDurumu.offline.metin }
+        if !SKM3Istemci.istenebilir || oyun.baglanti == .offline {
+            return oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin
+        }
         if oyun.besleme != .canli { return SKMergeFallMetin.t("mf.start.market") }
         return SKMergeFallMetin.t("mf.start.ready")
     }
@@ -153,7 +155,8 @@ struct SKMergeFallKatmanlari: View {
                 }
             case (_, nil, _?):
                 SKRozet(metin: SKMergeFallMetin.t("mf.verify.unsent"), renk: .rdlZarar)
-                SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin, renk: .rdlZarar)
+                SKYuzeyDurumu(metin: oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin,
+                              renk: .rdlZarar)
             default:
                 EmptyView()
             }
