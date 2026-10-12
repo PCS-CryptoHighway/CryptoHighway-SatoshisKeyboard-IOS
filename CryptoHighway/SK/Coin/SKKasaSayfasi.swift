@@ -261,7 +261,7 @@ struct SKKasaSayfasi: View {
     @ViewBuilder
     private func durumSatiri(_ d: SKKasaGirdiDurumu, canli: Bool) -> some View {
         if let hata {
-            SKYuzeyDurumu(metin: SKCoinMetin.t(hata.metinAnahtari), renk: .rdlZarar)
+            SKYuzeyDurumu(metin: hata.metin, renk: .rdlZarar)
         } else if !canli {
             SKYuzeyDurumu(metin: SKCoinMetin.t("coin.kasa.hata.fiyat"), renk: .rdlAmber)
         } else {

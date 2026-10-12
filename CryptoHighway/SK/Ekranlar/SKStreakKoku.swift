@@ -84,12 +84,13 @@ struct SKStreakKoku: View {
         SKSeriCumlesi.hal(currentStreak: seri?.currentStreak, todayCounted: seri?.todayCounted)
     }
 
-    /// Hâl dışı tek satır: okunmadı / offline / kapalı. Hazırsa `nil`.
+    /// Hâl dışı tek satır: okunmadı / offline / kapalı / hesap. Hazırsa `nil`.
     private func durumSatiri<T: Equatable>(_ h: SKIlerlemeHali<T>) -> SKM3KokDurumu? {
         switch h {
         case .soruluyor: return .soruluyor
         case .offline: return .offline
         case .kapali: return .kapali
+        case .hesap: return .hesap
         case .hazir: return nil
         }
     }

@@ -202,6 +202,9 @@ enum SKTahtaHali: Equatable {
     case offline
     /// 404 — `SK_CUTOFF_ENABLED` kapalı.
     case kapali
+    /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — sunucu
+    /// cevap verdi, önce hesap bağlanmalı (Blok 210; OFFLINE değil).
+    case hesap
     /// 404 `LANE_NOT_INSTALLED` — kulvarın kaynağı bu sunucuda kurulu değil.
     case kurulmamis
     /// Sunucu bu kulvar/dönem için tablo tutmuyor (istek atılmadı).
@@ -216,6 +219,7 @@ enum SKTahtaHali: Equatable {
         case .soruluyor: return AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .hesap: return SKM3KokDurumu.hesap.metin
         case .kurulmamis: return AppLocale.t("sk.boards.kurulmamis", value: "THIS LANE ISN'T RUNNING ON THIS SERVER")
         case .tahtaYok: return AppLocale.t("sk.boards.tahtaYok", value: "THE SERVER KEEPS NO BOARD FOR THIS LANE")
         case .okunamadi: return AppLocale.t("sk.boards.okunamadi", value: "THE SERVER'S ANSWER COULDN'T BE READ")
@@ -262,6 +266,7 @@ final class SKKulvarTahtasiServisi {
             if (e as? APIError)?.backendCode == "LANE_NOT_INSTALLED" { return .kurulmamis }
             return .kapali
         }
+        if SKM3KokSiniflama.hesapIster(e) { return .hesap }
         if case APIError.decoding = e { return .okunamadi }
         return .offline
     }

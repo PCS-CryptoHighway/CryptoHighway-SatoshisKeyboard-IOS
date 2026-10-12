@@ -37,6 +37,9 @@ final class SKArenaRoyaleViewModel {
 
     private(set) var baglanti: SKM3ServisHali = .bilinmiyor
     private(set) var kapali = false
+    /// `.offline` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED`) ⇒
+    /// ekran OFFLINE değil onaylı hesap cümlesini yazar (Blok 210).
+    private(set) var hesap = false
     /// Sonraki slot (LOBİ anı).
     private(set) var durum: SKArenaRoyaleDurumuDTO?
     private(set) var durumOkundu: Date?
@@ -125,6 +128,8 @@ final class SKArenaRoyaleViewModel {
 
     func yenile() async {
         guard servis.istenebilir else {
+            kapali = false
+            hesap = false
             baglanti = .offline
             return
         }
@@ -134,6 +139,7 @@ final class SKArenaRoyaleViewModel {
         } catch {
             let h = SKArenaHatasi.sinifla(error)
             kapali = h == .modulKapali
+            hesap = h == .hesapGerekli
             baglanti = .offline
             return
         }
@@ -149,6 +155,7 @@ final class SKArenaRoyaleViewModel {
             durum = d
             durumOkundu = Date()
             kapali = false
+            hesap = false
             baglanti = .hazir
             if let id = d.current {
                 if royale?.id != id || royale?.status == "LOBBY" { await royaleyiOku(id) }
@@ -160,6 +167,7 @@ final class SKArenaRoyaleViewModel {
             let h = SKArenaHatasi.sinifla(error)
             if h.baglantiHatasi {
                 kapali = h == .modulKapali
+                hesap = h == .hesapGerekli
                 baglanti = .offline
             }
         }
@@ -379,6 +387,7 @@ final class SKArenaRoyaleViewModel {
     private func baglantiyiDenetle() {
         guard let h = uyari, h.baglantiHatasi else { return }
         kapali = h == .modulKapali
+        hesap = h == .hesapGerekli
         baglanti = .offline
         uyari = nil
     }

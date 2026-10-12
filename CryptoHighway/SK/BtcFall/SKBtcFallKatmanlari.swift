@@ -68,6 +68,7 @@ struct SKBtcFallKatmanlari: View {
         if oyun.asama == .basliyor { return SKBtcFallMetin.t("btcfall.start.wait") }
         switch oyun.baslatmaHatasi {
         case .modulKapali?: return SKM3KokDurumu.kapali.metin
+        case .hesapGerekli?: return SKM3KokDurumu.hesap.metin
         case .ulasilamadi?, .bicim?, .zatenBitti?: return SKM3KokDurumu.offline.metin
         case nil: break
         }
@@ -116,7 +117,7 @@ struct SKBtcFallKatmanlari: View {
         }
         dogrulamaSatiri
         if oyun.asama == .bitti {
-            if oyun.bitisHatasi == .ulasilamadi || oyun.bitisHatasi == .modulKapali {
+            if oyun.bitisHatasi == .ulasilamadi || oyun.bitisHatasi == .modulKapali || oyun.bitisHatasi == .hesapGerekli {
                 SKAksiyonTusu(etiket: SKBtcFallMetin.t("btcfall.verify.retry"), bicim: .birincil,
                               boy: .sabit(genislik: 180, yukseklik: 44)) {
                     oyun.bitisiYenidenGonder()
@@ -158,7 +159,7 @@ struct SKBtcFallKatmanlari: View {
                 SKYuzeyDurumu(metin: SKBtcFallMetin.t("btcfall.verify.format"), renk: .rdlZarar)
             case (_, nil, _?):
                 SKRozet(metin: SKBtcFallMetin.t("btcfall.verify.unsent"), renk: .rdlZarar)
-                SKYuzeyDurumu(metin: oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin,
+                SKYuzeyDurumu(metin: oyun.bitisHatasi == .hesapGerekli ? SKM3KokDurumu.hesap.metin : (oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin),
                               renk: .rdlZarar)
             default:
                 EmptyView()

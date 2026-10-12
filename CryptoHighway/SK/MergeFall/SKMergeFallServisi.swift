@@ -136,8 +136,11 @@ private struct SKMfBitisGovdesi: Encodable {
 enum SKMfHata: Equatable {
     /// 409 MARKET_OFFLINE — sunucunun taze BTC tiki yok (D5: oyun başlamaz).
     case piyasaYok
-    /// 404 bayrak · 401 · 409 ACCOUNT_REQUIRED — modül bu sunucuda yok.
+    /// 404 bayrak — modül bu sunucuda yok.
     case modulKapali
+    /// 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED — sunucu cevap
+    /// verdi, önce hesap bağlanmalı (Blok 210).
+    case hesapGerekli
     /// Ağ · 5xx · adres yok.
     case ulasilamadi
 
@@ -145,7 +148,8 @@ enum SKMfHata: Equatable {
         guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
         switch (status, api.backendCode) {
         case (409, "MARKET_OFFLINE"): return .piyasaYok
-        case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (404, _): return .modulKapali
         default: return .ulasilamadi
         }
     }

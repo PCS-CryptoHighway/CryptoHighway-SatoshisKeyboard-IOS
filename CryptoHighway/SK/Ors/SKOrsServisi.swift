@@ -258,13 +258,15 @@ enum SKOrsVurusHatasi: Error, Equatable {
     /// Server Blok 125 `engelHatasi`) — varsa katalogdan önce gelir.
     case engel(String, sunucu: SKOrsEngelMetniDTO? = nil)
     case ulasilamadi        // ağ — aynı strikeId ile yeniden denenebilir
-    case kapali             // 404 bayrak / 401 / 409 ACCOUNT_REQUIRED
+    case kapali             // 404 bayrak
+    case hesapGerekli       // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
 
     var metinAnahtari: String {
         switch self {
         case .engel(let kod, _): return SKOrsEngelMetni.anahtar(kod)
         case .ulasilamadi: return "sk.ors.hata.ag"
         case .kapali: return "sk.ors.durum.kapali"
+        case .hesapGerekli: return "sk.ors.durum.hesap"
         }
     }
 
@@ -273,7 +275,7 @@ enum SKOrsVurusHatasi: Error, Equatable {
     var metin: String {
         switch self {
         case .engel(let kod, let sunucu): return SKOrsEngelMetni.metin(kod: kod, sunucu: sunucu)
-        case .ulasilamadi, .kapali: return AppLocale.t(metinAnahtari)
+        case .ulasilamadi, .kapali, .hesapGerekli: return AppLocale.t(metinAnahtari)
         }
     }
 
@@ -288,11 +290,13 @@ enum SKOrsVurusHatasi: Error, Equatable {
                 : nil
             switch status {
             case 402: return .engel(kod.isEmpty ? "NO_FUNDS" : kod, sunucu: sunucu)
-            case 409 where kod == "ACCOUNT_REQUIRED": return .kapali
+            case 409 where kod == "ACCOUNT_REQUIRED": return .hesapGerekli
+            case 403 where kod == "ACCOUNT_LINK_REQUIRED": return .hesapGerekli
             case 409: return .engel(kod, sunucu: sunucu)       // engel kodu · STRIKE_ID_REUSED
             case 404 where kod == "KEYBOARD_NOT_FOUND": return .engel(kod)
             case 400: return .engel(kod)                       // INVALID_STRIKE_ID (istemci kusuru; genel satır)
-            case 404, 401: return .kapali
+            case 401: return .hesapGerekli
+            case 404: return .kapali
             default: return .ulasilamadi
             }
         }

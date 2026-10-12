@@ -270,6 +270,8 @@ struct SKCoinSatiri: View {
         switch kasa {
         case .kapali:
             SKYuzeyDurumu(metin: SKCoinMetin.t("coin.kasa.kapali"))
+        case .hesap:
+            SKYuzeyDurumu(metin: SKM3KokDurumu.hesap.metin)
         case .offline:
             SKYuzeyDurumu(metin: SKCoinMetin.t("coin.kasa.cevrimdisi"))
         case .bilinmiyor, .acik:
@@ -301,6 +303,8 @@ struct SKKasaDefteriKarti: View {
                 switch servis.kasa {
                 case .kapali:
                     SKYuzeyDurumu(metin: SKCoinMetin.t("coin.kasa.kapali"))
+                case .hesap:
+                    SKYuzeyDurumu(metin: SKM3KokDurumu.hesap.metin)
                 case .offline, .bilinmiyor:
                     SKYuzeyDurumu(metin: SKCoinMetin.t("coin.kasa.cevrimdisi"))
                 case .acik:

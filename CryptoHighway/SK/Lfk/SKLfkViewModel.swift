@@ -74,6 +74,9 @@ final class SKLfkViewModel {
     // ── /me ──
     private(set) var baglanti: SKM3ServisHali = .bilinmiyor
     private(set) var kapali = false
+    /// `.offline` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED`) ⇒
+    /// ekran OFFLINE değil onaylı hesap cümlesini yazar (Blok 210).
+    private(set) var hesap = false
     private(set) var esyalar: [SKLfkEsyaDTO] = []
     private(set) var donanim: [SKLfkEsyaDTO] = []
     private(set) var yuvaSayisi = 3
@@ -142,6 +145,8 @@ final class SKLfkViewModel {
 
     func yenile() async {
         guard servis.istenebilir else {
+            kapali = false
+            hesap = false
             baglanti = .offline
             return
         }
@@ -154,10 +159,12 @@ final class SKLfkViewModel {
             kurul = ben.board
             forgeAcik = ben.forge?.open ?? false
             kapali = false
+            hesap = false
             baglanti = .hazir
         } catch {
             let h = SKLfkHatasi.sinifla(error)
             kapali = h == .modulKapali
+            hesap = h == .hesapGerekli
             baglanti = .offline
         }
         #if DEBUG
@@ -193,7 +200,7 @@ final class SKLfkViewModel {
                 mesgul = false
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
                 let h = SKLfkHatasi.sinifla(error)
-                if h.baglantiHatasi { baglanti = .offline; kapali = h == .modulKapali } else { uyari = h }
+                if h.baglantiHatasi { baglanti = .offline; kapali = h == .modulKapali; hesap = h == .hesapGerekli } else { uyari = h }
             }
         }
     }

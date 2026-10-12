@@ -44,7 +44,7 @@ enum SKTrainHatasi: Error, Equatable {
     case bulunamadi
     /// Kodsuz 404 — `SK_TRAIN_ENABLED` kapalı.
     case modulKapali
-    /// 401 · 409 `ACCOUNT_REQUIRED`.
+    /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — hesap bağla.
     case hesapGerekli
     /// Ağ · adres yok · 5xx · çözülemeyen cevap.
     case ulasilamadi
@@ -62,7 +62,7 @@ enum SKTrainHatasi: Error, Equatable {
         case (409, "LESSON_NOT_READY"): return .hazirDegil
         case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"): return .bulunamadi
         case (404, nil): return .modulKapali
-        case (401, _), (409, "ACCOUNT_REQUIRED"): return .hesapGerekli
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         default: return .ulasilamadi
         }
     }
@@ -78,7 +78,9 @@ enum SKTrainHatasi: Error, Equatable {
         case .gecersizKarar: return ("sk.train.hata.INVALID_DECISION", "That choice is not valid for this round.")
         case .hazirDegil, .bulunamadi: return ("sk.train.kok.kapali", "No lesson is open to play.")
         case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
-        case .hesapGerekli, .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
+        // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.
+        case .hesapGerekli:  return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
+        case .ulasilamadi:   return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
         }
     }
 

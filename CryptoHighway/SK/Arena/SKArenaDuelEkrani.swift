@@ -42,7 +42,7 @@ struct SKArenaDuelEkrani: View {
                 SKArenaDuelloGecmisi(gecmis: vm.gecmis)
             case .offline, .bilinmiyor:
                 SKYuzeyKarti(baslik: "PVP", dilAnahtari: "sk.cip.pvp", bilgi: "arena.duel") {
-                    SKYuzeyDurumu(metin: vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
+                    SKYuzeyDurumu(metin: vm.hesap ? SKM3KokDurumu.hesap.metin : (vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin))
                 }
             }
         }

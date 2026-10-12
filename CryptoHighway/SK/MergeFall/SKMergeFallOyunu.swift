@@ -68,6 +68,9 @@ final class SKMergeFallOyunu {
     /// `.offline` iken: sunucu 404 dedi (bayrak kapalı) ⇒ "NOT OPEN ON THIS
     /// SERVER", OFFLINE değil (Blok 208 · LFK `kapali` emsali).
     private(set) var kapali = false
+    /// `.offline` iken: sunucu hesap istedi (401 · 409/403 hesap kodu) ⇒
+    /// onaylı hesap cümlesi (Blok 210).
+    private(set) var hesap = false
     private(set) var besleme: Besleme = .baglaniyor
     private(set) var volYuzde: Double = 0
     private(set) var dususMs: Int = SKMergeFall.dususMsSatirBasina(volatiliteYuzde: 0)
@@ -117,6 +120,7 @@ final class SKMergeFallOyunu {
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
             kapali = false
+            hesap = false
             baglanti = .offline
             return
         }
@@ -131,9 +135,11 @@ final class SKMergeFallOyunu {
         // ekranın tek satırı düşüşün sebebidir.
         if kk == nil, oo == nil, case .failure(let hata) = kr {
             kapali = SKMfHata.sinifla(hata) == .modulKapali
+            hesap = SKMfHata.sinifla(hata) == .hesapGerekli
             baglanti = .offline
         } else {
             kapali = false
+            hesap = false
             baglanti = .hazir
         }
     }
@@ -273,6 +279,7 @@ final class SKMergeFallOyunu {
                 let h = SKMfHata.sinifla(error)
                 baslatmaHatasi = h
                 if h == .modulKapali { kapali = true; baglanti = .offline }
+                if h == .hesapGerekli { hesap = true; baglanti = .offline }
                 asama = onceki
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
             }

@@ -53,12 +53,14 @@ final class SKTrainYoklamasi {
 }
 
 extension SKM3KokDurumu {
-    /// Saf sınıflama (sınanabilir): kodsuz 404 → kapalı · kayıt yok → boş ·
-    /// çözülemeyen 200 → açık (sunucu cevap verdi) · gerisi OFFLINE.
+    /// Saf sınıflama (sınanabilir): kodsuz 404 → kapalı · 401/409/403 hesap
+    /// kodu → hesap (Blok 210) · kayıt yok → boş · çözülemeyen 200 → açık
+    /// (sunucu cevap verdi) · gerisi OFFLINE.
     init(trainHatasi e: Error) {
         if let api = e as? APIError, case .decoding = api { self = .acik; return }
         switch SKTrainHatasi.sinifla(e) {
         case .modulKapali: self = .kapali
+        case .hesapGerekli: self = .hesap
         case .bulunamadi, .hazirDegil: self = .bos
         default: self = .offline
         }

@@ -193,7 +193,7 @@ struct DojoGateView: View {
                     }
                 }
             } else if vm.okunamadi {
-                SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
+                SKYuzeyDurumu(metin: vm.hesapGerekli ? SKM3KokDurumu.hesap.metin : SKM3KokDurumu.offline.metin)
                     .padding(.horizontal, normalizeWidth(2))
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {

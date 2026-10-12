@@ -32,8 +32,8 @@
 //  ücret almaz (§4.1). Kesin cevapta (200 ya da 409) kimlik düşer.
 //
 //  ═══ HATA = DÜRÜST DURUM ══════════════════════════════════════════════════
-//  Adres yok → OFFLINE · oturum yok → kapalı · 404/401 → modül kapalı ·
-//  409 ACCOUNT_REQUIRED → hesap bağlanmalı · 409 INSUFFICIENT_GOLD|H2O|KEYS →
+//  Adres yok → OFFLINE · oturum yok → kapalı · 404 → modül kapalı ·
+//  401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED → hesap bağlanmalı · 409 INSUFFICIENT_GOLD|H2O|KEYS →
 //  bakiye yetmiyor · 409 PACK_CURRENCY_CLOSED → KEYS bu sunucuda henüz
 //  paket açmıyor (sunucunun kendi cümlesi) · 409 GIFT_PACK_USED → hediye
 //  paketi açılmış · 400 GIFT_PACK_COSMETIC_ONLY · 409 BUYBACK_CLOSED →
@@ -338,8 +338,8 @@ enum SKPaketHatasi: Error, Equatable {
     case hediyeKullanildi          // 409 GIFT_PACK_USED
     case hediyeYalnizKozmetik      // 400 GIFT_PACK_COSMETIC_ONLY
     case geriAlimKapali            // 409 BUYBACK_CLOSED
-    case hesapGerekli              // 409 ACCOUNT_REQUIRED (bağlanmamış hesap)
-    case modulKapali               // 404 · 401 (bayrak kapalı)
+    case hesapGerekli              // 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED · 401 (Blok 210)
+    case modulKapali               // 404 (bayrak kapalı)
     case ulasilamadi               // ağ, çözümleme, bilinmeyen
 
     /// Oyuncuya tek satır — anahtar EN+TR tablosunda.
@@ -391,9 +391,9 @@ enum SKPaketHatasi: Error, Equatable {
             case (409, "GIFT_PACK_USED"): return .hediyeKullanildi
             case (400, "GIFT_PACK_COSMETIC_ONLY"): return .hediyeYalnizKozmetik
             case (409, "BUYBACK_CLOSED"): return .geriAlimKapali
-            case (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+            case (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"), (401, _): return .hesapGerekli
             case (404, "OPENING_NOT_FOUND"): return .geriAlimKapali
-            case (404, _), (401, _): return .modulKapali
+            case (404, _): return .modulKapali
             default: return .ulasilamadi
             }
         }

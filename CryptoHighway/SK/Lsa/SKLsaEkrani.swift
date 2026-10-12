@@ -45,7 +45,7 @@ struct SKLsaEkrani: View {
                     }
                 case .offline, .bilinmiyor:
                     SKYuzeyKarti(baslik: "LSA", dilAnahtari: "sk.cip.lsa", bilgi: "lfa.focus") {
-                        SKYuzeyDurumu(metin: vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
+                        SKYuzeyDurumu(metin: vm.hesap ? SKM3KokDurumu.hesap.metin : (vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin))
                     }
                 }
         }

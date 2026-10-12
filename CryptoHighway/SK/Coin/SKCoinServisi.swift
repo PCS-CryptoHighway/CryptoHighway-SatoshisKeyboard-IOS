@@ -36,6 +36,9 @@ enum SKKasaErisimi: Equatable {
     case acik
     /// 404 — `SK_COIN_KASA_ENABLED` bu hesap için kapalı.
     case kapali
+    /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — sunucu
+    /// cevap verdi, önce hesap bağlanmalı (Blok 210; OFFLINE değil).
+    case hesap
     /// Adres · oturum · ağ yok.
     case offline
 }
@@ -52,7 +55,8 @@ enum SKKasaHatasi: Error, Equatable {
     case adimAlti              // 400 COIN_AMOUNT_BELOW_MINIMUM
     case adimDisi              // 400 COIN_PRECISION
     case adetBicimsiz          // 400 COIN_AMOUNT_INVALID · INVALID_REQUEST
-    case kapali                // 404 bayrak · 401
+    case kapali                // 404 bayrak
+    case hesapGerekli          // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi           // ağ / bilinmeyen
 
     var metinAnahtari: String {
@@ -68,8 +72,15 @@ enum SKKasaHatasi: Error, Equatable {
         case .adimDisi: return "coin.kasa.hata.adimDisi"
         case .adetBicimsiz: return "coin.kasa.hata.bicim"
         case .kapali: return "coin.kasa.kapali"
+        case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "coin.kasa.hata.ag"
         }
+    }
+
+    /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
+    /// (`sk.paket.hata.hesap`, Localizable — SKCoin tablosunda değil; Blok 210).
+    var metin: String {
+        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKCoinMetin.t(metinAnahtari)
     }
 
     static func sinifla(_ e: Error) -> SKKasaHatasi {
@@ -85,7 +96,8 @@ enum SKKasaHatasi: Error, Equatable {
         case (400, "COIN_AMOUNT_BELOW_MINIMUM"): return .adimAlti
         case (400, "COIN_PRECISION"): return .adimDisi
         case (400, _): return .adetBicimsiz
-        case (404, _), (401, _): return .kapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (404, _): return .kapali
         default: return .ulasilamadi
         }
     }
@@ -189,7 +201,8 @@ final class SKCoinServisi {
             tarihceSonraki = z.data.next
             kasa = .acik
         } catch {
-            kasa = SKKasaHatasi.sinifla(error) == .kapali ? .kapali : .offline
+            let h = SKKasaHatasi.sinifla(error)
+            kasa = h == .kapali ? .kapali : (h == .hesapGerekli ? .hesap : .offline)
         }
     }
 
@@ -222,6 +235,7 @@ final class SKCoinServisi {
         } catch {
             let h = SKKasaHatasi.sinifla(error)
             if h == .kapali { kasa = .kapali }
+            if h == .hesapGerekli { kasa = .hesap }
             return .failure(h)
         }
     }

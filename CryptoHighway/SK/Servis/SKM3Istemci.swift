@@ -11,10 +11,13 @@
 //   · ISO çözümü ve süre biçimi.
 //
 //  ═══ NEDEN ÜÇ HÂL ═════════════════════════════════════════════════════════
-//  Plan §0.3: *"bağlantı yoksa OFFLINE"*. Adres yok · oturum yok · 401 ·
-//  ağ yok — hepsi OFFLINE'dır ve dürüstçe öyle yazılır. 404 (bayrak
+//  Plan §0.3: *"bağlantı yoksa OFFLINE"*. Adres yok · oturum yok · ağ yok
+//  · 5xx — hepsi OFFLINE'dır ve dürüstçe öyle yazılır. 404 (bayrak
 //  kapalı) bağlantı VARKEN gelir: ekran "NOT OPEN ON THIS SERVER" yazar
-//  (`sk.m3.durum.kapali`, Blok 208), OFFLINE değil. Sunucu cevap verdi ama kayıt yoksa ekran KENDİ boş hâlini
+//  (`sk.m3.durum.kapali`, Blok 208), OFFLINE değil. 401 · 409
+//  `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` de bağlantı VARKEN
+//  gelir: ekran onaylı hesap cümlesini yazar (`sk.paket.hata.hesap`,
+//  Blok 210), ne OFFLINE ne "açık değil". Sunucu cevap verdi ama kayıt yoksa ekran KENDİ boş hâlini
 //  yazar (`sk.m3.durum.bos`); iki hâl aynı şekle sahip olamaz.
 //
 
@@ -28,7 +31,9 @@ enum SKM3ServisHali: Equatable {
     case bilinmiyor
     /// Adres · oturum · ağ yok — ekran OFFLINE yazar. Bayrak kapalıysa (404)
     /// sunucu cevap vermiştir: hâl yine `.offline` ama servisin `kapali`
-    /// işareti ekrana "NOT OPEN ON THIS SERVER" yazdırır (Blok 208).
+    /// işareti ekrana "NOT OPEN ON THIS SERVER" yazdırır (Blok 208). Sunucu
+    /// hesap istediyse (401 · 409/403 hesap kodu) `hesap` işareti onaylı
+    /// hesap cümlesini yazdırır (Blok 210).
     case offline
     /// Sunucu cevap verdi; veri (boş da olabilir) ekranda.
     case hazir
@@ -55,13 +60,6 @@ enum SKM3Istemci {
 
     static func gonder<B: Encodable, C: Decodable>(_ yol: String, govde: B, client: APIClient) async throws -> C {
         try await istek(Endpoint(path: yol, method: .POST), govde: govde, client: client)
-    }
-
-    /// Hata OFFLINE mı (404 bayrak · 401 · 409 ACCOUNT_REQUIRED · ağ) yoksa
-    /// oyuncuya söylenecek bir 409 mu — sınıflama `SKArcadeHatasi.sinifla`.
-    static func offlineMi(_ e: Error) -> Bool {
-        let h = SKArcadeHatasi.sinifla(e)
-        return h == .modulKapali || h == .ulasilamadi
     }
 
     nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {

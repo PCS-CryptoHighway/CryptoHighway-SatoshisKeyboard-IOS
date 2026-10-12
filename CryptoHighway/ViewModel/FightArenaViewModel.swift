@@ -23,6 +23,9 @@ final class FightArenaViewModel: ObservableObject {
     /// `available:false` (FIGHTARENA_ENABLED kapalı) bundan AYRIDIR: sunucu
     /// cevap verdi, özellik bu sunucuda açık değil (Blok 208).
     @Published private(set) var okunamadi = false
+    /// `okunamadi` iken: sunucu cevap verdi ama hesap istedi (401 · hesap kodu)
+    /// ⇒ merdiven OFFLINE değil onaylı hesap cümlesini yazar (Blok 210).
+    @Published private(set) var hesapGerekli = false
     /// Non-nil → DojoGate fullScreenCover'ı bout'u açar.
     @Published var activeBout: FightArenaStartData?
     @Published private(set) var startingKataId: String?
@@ -54,10 +57,13 @@ final class FightArenaViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] sonuc in
-                // Düşüş oyuncuya söylenir: home yoksa merdiven OFFLINE yazar.
+                // Düşüş oyuncuya söylenir: home yoksa merdiven OFFLINE yazar —
+                // sunucu hesap istediyse hesap cümlesini (Blok 210).
+                if case .failure(let e) = sonuc, self?.home == nil { self?.hesapGerekli = SKM3KokSiniflama.hesapIster(e) }
                 if case .failure = sonuc, self?.home == nil { self?.okunamadi = true }
             } receiveValue: { [weak self] response in
                 self?.okunamadi = false
+                self?.hesapGerekli = false
                 self?.home = response.data
             }
             .store(in: &cancellables)

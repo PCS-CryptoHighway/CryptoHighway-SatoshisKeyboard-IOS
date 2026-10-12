@@ -62,6 +62,9 @@ final class SKLsaViewModel {
     private(set) var baglanti: SKM3ServisHali = .bilinmiyor
     /// 404 — modül bu sunucuda açık değil (bayrak kapalı).
     private(set) var kapali = false
+    /// `.offline` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED`) ⇒
+    /// ekran OFFLINE değil onaylı hesap cümlesini yazar (Blok 210).
+    private(set) var hesap = false
     private(set) var pazarlar: [SKPazarDTO] = []
     private(set) var esyalar: [SKLsaEsyaDTO] = []
     private(set) var kurul: SKLsaKurulDTO?
@@ -135,6 +138,8 @@ final class SKLsaViewModel {
     /// Tam okuma: takılı eşyalar + açık seans + coin listesi.
     func yenile() async {
         guard servis.istenebilir else {
+            kapali = false
+            hesap = false
             baglanti = .offline
             return
         }
@@ -143,6 +148,7 @@ final class SKLsaViewModel {
             esyalar = ben.loadout
             kurul = ben.board
             kapali = false
+            hesap = false
             baglanti = .hazir
             if let s = ben.openFocus, s.acik {
                 seansiKur(s, yeni: seans?.sessionId != s.sessionId)
@@ -150,6 +156,7 @@ final class SKLsaViewModel {
         } catch {
             let h = SKLsaHatasi.sinifla(error)
             kapali = h == .modulKapali
+            hesap = h == .hesapGerekli
             baglanti = .offline
             return
         }
@@ -403,6 +410,7 @@ final class SKLsaViewModel {
             // Sunucu cevap verdi: araya giren bir ağ düşüşü OFFLINE'ı kalıcı bırakmaz.
             baglanti = .hazir
             kapali = false
+            hesap = false
             guard !s.acik else {
                 if seans?.sessionId == id { seans = s }
                 return false
@@ -459,6 +467,7 @@ final class SKLsaViewModel {
     private func baglantiyiDenetle() {
         guard let h = uyari, h.baglantiHatasi else { return }
         kapali = h == .modulKapali
+        hesap = h == .hesapGerekli
         baglanti = .offline
         uyari = nil
     }

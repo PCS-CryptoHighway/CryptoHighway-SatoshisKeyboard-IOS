@@ -199,7 +199,7 @@ private struct SKStrikeCanliKart: View {
         .overlay(alignment: .bottom) {
             // Kapanış olmadıysa ya da fiyat koptuysa NEDENİ kartın altında.
             if let not = akis.strikeNotu {
-                Text(SKUyanisMetin.t(not == .fiyatYok ? "uyanis.strike.kapanmadi" : not.metinAnahtari))
+                Text(not == .fiyatYok ? SKUyanisMetin.t("uyanis.strike.kapanmadi") : not.metin)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlZarar)
                     .multilineTextAlignment(.center)

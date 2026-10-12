@@ -8,9 +8,11 @@
 //  hiç istek atılmadan "ÇEVRİMDIŞI · BAĞLI DEĞİL" yazılıyordu. Plan §0.3
 //  *"her şey gerçek"*: OFFLINE yalnız bağlantı gerçekten yoksa söylenir.
 //
-//  Her kök kendi modülünün okuma ucuna TEK GET atar; cevap dört hâle iner:
-//    · istek atılamaz (adres/oturum yok) ya da ağ/401/5xx → `.offline`
+//  Her kök kendi modülünün okuma ucuna TEK GET atar; cevap beş hâle iner:
+//    · istek atılamaz (adres/oturum yok) ya da ağ/5xx    → `.offline`
 //    · 404 (modül bayrağı ya da SK kapısı kapalı)       → `.kapali`
+//    · 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED`
+//      (sunucu cevap verdi, hesap bağla, Blok 210)      → `.hesap`
 //    · 200, modülün asıl listesi boş                     → `.bos`
 //    · 200, kayıt var                                    → `.acik`
 //  Cevap gelene dek `.soruluyor`. Yoklama döngüsü YOK (açılışta bir kez).
@@ -83,16 +85,31 @@ enum SKM3KokSiniflama {
         switch cevap {
         case .success(let j): return uc.kayitVar(j) ? .acik : .bos
         case .failure(APIError.server(let status, _)) where status == 404: return .kapali
+        case .failure(let e) where hesapIster(e): return .hesap
         case .failure(APIError.decoding): return .acik
         case .failure: return .offline
         }
     }
 
+    /// Sunucu "önce hesabını bağla" dedi mi (Blok 210): 401 · 409
+    /// `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED`. Bağlantı VAR, modül
+    /// AÇIK — OFFLINE de "açık değil" de yalan olur. Ortak sınıflama: Train,
+    /// BOARDS tahtası, kesim kayıtları ve ilerleme aynı kuralı buradan okur.
+    static func hesapIster(_ e: Error) -> Bool {
+        guard let api = e as? APIError, case .server(let status, _) = api else { return false }
+        switch (status, api.backendCode) {
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return true
+        default: return false
+        }
+    }
+
     /// Çok uçlu kök (Invite & Gift): biri kayıt verdiyse açık; biri cevap
-    /// verdi ama boşsa boş; hepsi 404 ise kapalı; aksi hâlde offline.
+    /// verdi ama boşsa boş; biri hesap istediyse hesap (sunucu cevap verdi,
+    /// oyuncunun yapacağı iş belli); hepsi 404 ise kapalı; aksi hâlde offline.
     static func birlestir(_ parcalar: [SKM3KokDurumu]) -> SKM3KokDurumu {
         if parcalar.contains(.acik) { return .acik }
         if parcalar.contains(.bos) { return .bos }
+        if parcalar.contains(.hesap) { return .hesap }
         if !parcalar.isEmpty && parcalar.allSatisfy({ $0 == .kapali }) { return .kapali }
         return .offline
     }

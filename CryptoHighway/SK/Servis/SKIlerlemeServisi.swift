@@ -16,10 +16,11 @@
 //    · POST /sk/trial/replay  → rehberden deneme klavyesi (günde bir, 5 dk)
 //  Web ikizi aynı uçları okur (`CryptoHighwayApp/src/api/ilerleme.ts`).
 //
-//  ═══ DÖRT HÂL ═════════════════════════════════════════════════════════════
+//  ═══ BEŞ HÂL ══════════════════════════════════════════════════════════════
 //  Her uç kendi hâlini taşır: `soruluyor` (cevap yolda) · `offline` (adres/oturum/
-//  ağ/401/5xx) · `kapali` (404 — bayrak `SK_STREAK_ENABLED` / `SK_GUIDE_ENABLED`
-//  kapalı) · `hazir(veri)`. Veri yokken sayı yok: ekran "—" basar
+//  ağ/5xx) · `kapali` (404 — bayrak `SK_STREAK_ENABLED` / `SK_GUIDE_ENABLED`
+//  kapalı) · `hesap` (401 · 409/403 hesap kodu — sunucu cevap verdi, hesap
+//  bağla; Blok 210) · `hazir(veri)`. Veri yokken sayı yok: ekran "—" basar
 //  (`sk_seri_cumlesi_guard` C3). Yoklama döngüsü YOK: açılış, öne gelme,
 //  çek-yenile ve claim sonrası.
 //
@@ -124,6 +125,8 @@ enum SKIlerlemeHali<T: Equatable>: Equatable {
     case soruluyor
     case offline
     case kapali
+    /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` (Blok 210).
+    case hesap
     case hazir(T)
 
     var veri: T? {
@@ -134,21 +137,21 @@ enum SKIlerlemeHali<T: Equatable>: Equatable {
 
 /// Claim'in oyuncuya söylenecek düşüşleri (Server 409 kodları).
 enum SKSeriTalepHatasi: Equatable {
-    case hesapGerekli     // 409 ACCOUNT_REQUIRED — ödül duvarı
+    case hesapGerekli     // 409 ACCOUNT_REQUIRED · 401 — ödül duvarı (Blok 210)
     case gunKapandi       // 409 CLAIM_DAY_CLOSED
     case oynanmadi        // 409 NOT_PLAYED_TODAY
     case zatenAlindi      // 409 ALREADY_CLAIMED
-    case kapali           // 404 · 401
+    case kapali           // 404
     case ulasilamadi
 
     static func sinifla(_ e: Error) -> SKSeriTalepHatasi {
         guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
         switch (status, api.backendCode) {
-        case (409, "ACCOUNT_REQUIRED"): return .hesapGerekli
+        case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
         case (409, "CLAIM_DAY_CLOSED"): return .gunKapandi
         case (409, "NOT_PLAYED_TODAY"): return .oynanmadi
         case (409, "ALREADY_CLAIMED"): return .zatenAlindi
-        case (404, _), (401, _): return .kapali
+        case (404, _): return .kapali
         default: return .ulasilamadi
         }
     }
@@ -194,6 +197,9 @@ final class SKIlerlemeServisi {
             return .hazir(v)
         } catch APIError.server(let status, _) where status == 404 {
             return .kapali
+        } catch let e where SKM3KokSiniflama.hesapIster(e) {
+            // Sunucu cevap verdi: hesap bağlanmalı — OFFLINE değil (Blok 210).
+            return .hesap
         } catch {
             // Düşüş yutulmaz: ekranın dürüst tek satırı OFFLINE'dır.
             return .offline

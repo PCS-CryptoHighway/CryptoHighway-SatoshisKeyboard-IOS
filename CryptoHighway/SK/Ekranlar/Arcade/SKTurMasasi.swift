@@ -205,7 +205,7 @@ struct SKTurMasasi: View {
     }
 
     private func durumSatiri(havuz: SKArcadeHavuzKartiDTO, acik: SKArcadeGirisDurumuDTO?) -> String {
-        if let uyari = servis.uyari { return SKUyanisMetin.t(uyari.metinAnahtari) }
+        if let uyari = servis.uyari { return uyari.metin }
         if let acik, !acik.kilitli {
             return String(format: AppLocale.t("sk.arcade.icindesin", value: "You're in the next round: %@ %@."),
                           SKArcadeYon.ad(acik.side), SKStrikeBicim.dolar(acik.stake, dil: AppLocale.paraDili))

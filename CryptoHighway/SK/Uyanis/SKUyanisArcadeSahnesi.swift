@@ -50,7 +50,9 @@ struct SKUyanisArcadeCagrisi: View {
     let akis: SKUyanisAkisi
 
     var body: some View {
-        if SKArcadeServisi.ortak.acik == true {
+        // `nil` (soru yolda) bekleme satırıdır; kapalı kart yalnız cevap/düşüş
+        // geldikten sonra — nedeni olmadan OFFLINE ya da "açık değil" yazılmaz (Blok 210).
+        if SKArcadeServisi.ortak.acik != false {
             if let tur = akis.arcadeTur {
                 SKArcadeTurKarti(akis: akis, tur: tur)
             } else {
@@ -65,9 +67,11 @@ struct SKUyanisArcadeCagrisi: View {
     }
 }
 
-/// Uç yokken: neden + tek çıkış. Çalışmayan tur çizilmez.
+/// Uç yokken: neden + tek çıkış. Çalışmayan tur çizilmez. Neden gerçek
+/// (Blok 210): 404 "açık değil" · hesap isteyen cevap hesap cümlesi · ağ OFFLINE.
 private struct SKArcadeKapaliKarti: View {
     let akis: SKUyanisAkisi
+    private var servis: SKArcadeServisi { SKArcadeServisi.ortak }
 
     var body: some View {
         VStack(spacing: normalize(12)) {
@@ -75,7 +79,7 @@ private struct SKArcadeKapaliKarti: View {
             // (L238: hazır olmayan sayfa listelenmez; orkestra denetimi 2026-09-26).
             Text(SKUyanisMetin.t("uyanis.arcade.baslik"))
                 .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
-            Text(SKUyanisMetin.t("uyanis.arcade.kapali"))
+            Text(servis.hesap ? SKM3KokDurumu.hesap.metin : (servis.kapali ? SKUyanisMetin.t("uyanis.arcade.kapali") : SKM3KokDurumu.offline.metin))
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)
@@ -235,7 +239,7 @@ private struct SKArcadeTurKarti: View {
     }
 
     private func durumSatiri(girdi: Bool) -> String {
-        if let not = akis.arcadeNotu { return SKUyanisMetin.t(not.metinAnahtari) }
+        if let not = akis.arcadeNotu { return not.metin }
         if let bilgi = akis.arcadeBilgi { return bilgi }
         if girdi, let g = akis.arcadeGiris {
             return String(format: SKUyanisMetin.t("uyanis.arcade.icindesin"), skTarafMetni(g.side), SKStrikeBicim.dolar(g.stake, dil: AppLocale.paraDili))

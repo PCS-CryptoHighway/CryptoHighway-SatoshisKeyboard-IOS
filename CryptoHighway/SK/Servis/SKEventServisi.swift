@@ -134,7 +134,8 @@ enum SKEventHatasi: Error, Equatable {
     case cozuldu        // 409 MARKET_RESOLVED
     case bakiyeYok      // 409 NO_FUNDS
     case fiyatYok       // 409 PRICE_OFFLINE
-    case modulKapali    // 404 · 401 · 409 ACCOUNT_REQUIRED
+    case modulKapali    // 404 (bayrak)
+    case hesapGerekli   // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi
 
     var metinAnahtari: (String, String) {
@@ -144,6 +145,7 @@ enum SKEventHatasi: Error, Equatable {
         case .bakiyeYok:   return ("sk.events.hata.bakiye", "Not enough virtual dollars")
         case .fiyatYok:    return ("sk.events.hata.fiyat", "Waiting for live price")
         case .modulKapali: return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
+        case .hesapGerekli: return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
         case .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
         }
     }
@@ -155,7 +157,8 @@ enum SKEventHatasi: Error, Equatable {
         case (409, "MARKET_RESOLVED"): return .cozuldu
         case (409, "NO_FUNDS"): return .bakiyeYok
         case (409, "PRICE_OFFLINE"): return .fiyatYok
-        case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (404, _): return .modulKapali
         default: return .ulasilamadi
         }
     }
@@ -175,6 +178,9 @@ final class SKEventServisi {
     /// `.offline` iken: sunucu 404 dedi (bayrak kapalı) ⇒ ekran "NOT OPEN ON
     /// THIS SERVER" yazar, OFFLINE değil (Blok 208 · LFK `kapali` emsali).
     private(set) var kapali = false
+    /// `.offline` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED` · 403
+    /// `ACCOUNT_LINK_REQUIRED`) ⇒ ekran onaylı hesap cümlesini yazar (Blok 210).
+    private(set) var hesap = false
     private(set) var piyasalar: [SKEventPiyasaDTO] = []
     private(set) var stakes: [Double] = []
     private(set) var defaultStake: Double = 0
@@ -220,6 +226,7 @@ final class SKEventServisi {
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
             kapali = false
+            hesap = false
             baglanti = .offline
             return
         }
@@ -231,13 +238,16 @@ final class SKEventServisi {
             if miktar == 0 || !stakes.contains(miktar) { miktar = defaultStake }
             if let s = secim, !piyasalar.contains(where: { $0.id == s.id && $0.acik }) { secim = nil }
             kapali = false
+            hesap = false
             baglanti = .hazir
         } catch {
             // Her düşüş oyuncuya söylenir (`yutan_dusus_guard`): liste
             // okunamadıysa sahte veri kalmaz. 404 (bayrak kapalı) OFFLINE
             // DEĞİLDİR — sunucu cevap verdi, modül bu sunucuda açık değil
-            // (Blok 208); ağ · 5xx OFFLINE kalır.
+            // (Blok 208); hesap isteyen cevap hesap cümlesini söyler (Blok
+            // 210); ağ · 5xx OFFLINE kalır.
             kapali = SKEventHatasi.sinifla(error) == .modulKapali
+            hesap = SKEventHatasi.sinifla(error) == .hesapGerekli
             baglanti = .offline
             return
         }

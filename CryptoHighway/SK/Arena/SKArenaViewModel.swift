@@ -56,6 +56,9 @@ final class SKArenaViewModel {
     private(set) var baglanti: SKM3ServisHali = .bilinmiyor
     /// 404 — modül bu sunucuda açık değil (bayrak kapalı).
     private(set) var kapali = false
+    /// `.offline` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED`) ⇒
+    /// ekran OFFLINE değil onaylı hesap cümlesini yazar (Blok 210).
+    private(set) var hesap = false
     private(set) var derece: SKArenaDereceDTO?
     private(set) var gecmis: [SKArenaDuelloGecmisiDTO] = []
     private(set) var kurul: SKArenaKurulDTO?
@@ -147,6 +150,8 @@ final class SKArenaViewModel {
     /// Tam okuma: derece + kuyruk + canlı düello + geçmiş + kurul.
     func yenile() async {
         guard servis.istenebilir else {
+            kapali = false
+            hesap = false
             baglanti = .offline
             return
         }
@@ -156,6 +161,7 @@ final class SKArenaViewModel {
             gecmis = ben.history.duels
             piyasa = ben.queue.market
             kapali = false
+            hesap = false
             baglanti = .hazir
             if let id = ben.duelId {
                 kuyruguBirak()
@@ -166,6 +172,7 @@ final class SKArenaViewModel {
         } catch {
             let h = SKArenaHatasi.sinifla(error)
             kapali = h == .modulKapali
+            hesap = h == .hesapGerekli
             baglanti = .offline
             return
         }
@@ -498,6 +505,7 @@ final class SKArenaViewModel {
     private func baglantiyiDenetle() {
         guard let h = uyari, h.baglantiHatasi else { return }
         kapali = h == .modulKapali
+        hesap = h == .hesapGerekli
         baglanti = .offline
         uyari = nil
     }
@@ -505,6 +513,7 @@ final class SKArenaViewModel {
     private func baglantiyiDenetleHata(_ h: SKArenaHatasi) {
         guard h == .modulKapali || h == .hesapGerekli else { return }
         kapali = h == .modulKapali
+        hesap = h == .hesapGerekli
         baglanti = .offline
     }
 

@@ -80,11 +80,12 @@ struct SKMergeFallKatmanlari: View {
         switch oyun.baslatmaHatasi {
         case .piyasaYok?: return SKMergeFallMetin.t("mf.start.market")
         case .modulKapali?: return SKM3KokDurumu.kapali.metin
+        case .hesapGerekli?: return SKM3KokDurumu.hesap.metin
         case .ulasilamadi?: return SKM3KokDurumu.offline.metin
         case nil: break
         }
         if !SKM3Istemci.istenebilir || oyun.baglanti == .offline {
-            return oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin
+            return oyun.hesap ? SKM3KokDurumu.hesap.metin : (oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
         }
         if oyun.besleme != .canli { return SKMergeFallMetin.t("mf.start.market") }
         return SKMergeFallMetin.t("mf.start.ready")
@@ -155,7 +156,7 @@ struct SKMergeFallKatmanlari: View {
                 }
             case (_, nil, _?):
                 SKRozet(metin: SKMergeFallMetin.t("mf.verify.unsent"), renk: .rdlZarar)
-                SKYuzeyDurumu(metin: oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin,
+                SKYuzeyDurumu(metin: oyun.bitisHatasi == .hesapGerekli ? SKM3KokDurumu.hesap.metin : (oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin),
                               renk: .rdlZarar)
             default:
                 EmptyView()

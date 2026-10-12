@@ -43,7 +43,7 @@ struct SKUyanisBaglantiKarti: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
             if let not = akis.cuzdanNotu {
-                Text(SKUyanisMetin.t(not.metinAnahtari))
+                Text(not.metin)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlZarar)
                     .multilineTextAlignment(.center)
@@ -166,7 +166,7 @@ private struct SKUyanisCuzdanSheet: View {
                 }
             }
             if let not = akis.cuzdanNotu {
-                Text(SKUyanisMetin.t(not.metinAnahtari))
+                Text(not.metin)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlZarar)
                     .multilineTextAlignment(.center)

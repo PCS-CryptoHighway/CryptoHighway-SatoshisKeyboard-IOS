@@ -132,7 +132,8 @@ private struct SKStrikeAcGovdesi: Encodable {
 enum SKStrikeHatasi: Error, Equatable {
     case fiyatYok          // 409 PRICE_OFFLINE
     case acikStrikeVar     // 409 STRIKE_OPEN
-    case modulKapali       // 404 (bayrak) · 401 · 409 ACCOUNT_REQUIRED
+    case modulKapali       // 404 (bayrak)
+    case hesapGerekli      // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi       // ağ, çözümleme, bilinmeyen
 
     /// Oyuncuya tek satır (`SKUyanisMetin` anahtarı).
@@ -141,8 +142,15 @@ enum SKStrikeHatasi: Error, Equatable {
         case .fiyatYok: return "uyanis.strike.hata.fiyat"
         case .acikStrikeVar: return "uyanis.strike.hata.acik"
         case .modulKapali: return "uyanis.strike.kapali"
+        case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "uyanis.strike.hata.ag"
         }
+    }
+
+    /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
+    /// (`sk.paket.hata.hesap`, Localizable — SKUyanis tablosunda değil; Blok 210).
+    var metin: String {
+        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKUyanisMetin.t(metinAnahtari)
     }
 
     static func sinifla(_ e: Error) -> SKStrikeHatasi {
@@ -150,7 +158,8 @@ enum SKStrikeHatasi: Error, Equatable {
         switch (status, api.backendCode) {
         case (409, "PRICE_OFFLINE"): return .fiyatYok
         case (409, "STRIKE_OPEN"): return .acikStrikeVar
-        case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (404, _): return .modulKapali
         default: return .ulasilamadi
         }
     }

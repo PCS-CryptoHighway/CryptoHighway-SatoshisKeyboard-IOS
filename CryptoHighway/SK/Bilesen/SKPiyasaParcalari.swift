@@ -24,8 +24,11 @@ enum SKPiyasaDurumu: Equatable {
     case yukleniyor
     /// Adres · oturum · ağ yok.
     case offline
-    /// 404: bayrak kapalı ya da hesap gerek.
+    /// 404: bayrak kapalı.
     case kapali
+    /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED`: sunucu cevap
+    /// verdi, önce hesap bağlanmalı (Blok 210) — OFFLINE de kapalı da değil.
+    case hesap
     /// 200, kayıt yok.
     case bos
     case hazir
@@ -35,6 +38,7 @@ enum SKPiyasaDurumu: Equatable {
         case .yukleniyor: return SKPiyasaMetin.t("sk.m3.piyasa.durum.yukleniyor", "READING THE SERVER…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .hesap: return SKM3KokDurumu.hesap.metin
         case .bos: return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
         case .hazir: return nil
         }
@@ -43,6 +47,7 @@ enum SKPiyasaDurumu: Equatable {
     static func hatadan(_ e: Error) -> SKPiyasaDurumu {
         switch SKPiyasaHatasi.sinifla(e) {
         case .modulKapali: return .kapali
+        case .hesapGerekli: return .hesap
         default: return .offline
         }
     }

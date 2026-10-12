@@ -64,8 +64,11 @@ private struct SKBtcFallBitisGovdesi: Encodable { let events: [SKBtcFallOlay] }
 
 /// Başlatma/bitirme düşüşünün oyuncuya söylenen adı.
 enum SKBtcFallHata: Equatable {
-    /// 404 bayrak · 401 · 409 ACCOUNT_REQUIRED — modül bu sunucuda yok.
+    /// 404 bayrak · öteki 403/409 — modül bu sunucuda yok.
     case modulKapali
+    /// 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED — sunucu cevap
+    /// verdi, önce hesap bağlanmalı (Blok 210).
+    case hesapGerekli
     /// 409 MERGEFALL_RACE — koşu sunucuda zaten bitmiş (önceki gönderim geçti).
     case zatenBitti
     /// 400 — defterin biçimi bozuk; koşu sunucuda ACTIVE kaldı.
@@ -78,7 +81,8 @@ enum SKBtcFallHata: Equatable {
         switch (status, api.backendCode) {
         case (409, "MERGEFALL_RACE"): return .zatenBitti
         case (400, _): return .bicim
-        case (404, _), (401, _), (403, _), (409, _): return .modulKapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (404, _), (403, _), (409, _): return .modulKapali
         default: return .ulasilamadi
         }
     }

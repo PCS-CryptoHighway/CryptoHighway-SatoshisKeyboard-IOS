@@ -192,6 +192,9 @@ final class SKArcadeSalonServisi {
     /// `.offline` iken: sunucu 404 dedi (bayrak kapalı) ⇒ ekran "NOT OPEN ON
     /// THIS SERVER" yazar, OFFLINE değil (Blok 208 · LFK `kapali` emsali).
     private(set) var kapali = false
+    /// `.offline` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED` · 403
+    /// `ACCOUNT_LINK_REQUIRED`) ⇒ ekran onaylı hesap cümlesini yazar (Blok 210).
+    private(set) var hesap = false
     private(set) var havuzlar: [SKArcadeHavuzKartiDTO] = []
     private(set) var stakes: [Double] = []
     private(set) var defaultStake: Double = 0
@@ -262,6 +265,7 @@ final class SKArcadeSalonServisi {
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
             kapali = false
+            hesap = false
             baglanti = .offline
             return
         }
@@ -277,13 +281,16 @@ final class SKArcadeSalonServisi {
                 seciliHavuzId = havuzlar.first?.id
             }
             kapali = false
+            hesap = false
             baglanti = .hazir
         } catch {
             // Her düşüş oyuncuya söylenir (`yutan_dusus_guard`): liste
             // okunamadıysa sahte veri kalmaz. 404 (bayrak kapalı) OFFLINE
             // DEĞİLDİR — sunucu cevap verdi, modül bu sunucuda açık değil
-            // (Blok 208); ağ · 5xx OFFLINE kalır.
+            // (Blok 208); hesap isteyen cevap hesap cümlesini söyler (Blok
+            // 210); ağ · 5xx OFFLINE kalır.
             kapali = SKArcadeHatasi.sinifla(error) == .modulKapali
+            hesap = SKArcadeHatasi.sinifla(error) == .hesapGerekli
             baglanti = .offline
             return
         }

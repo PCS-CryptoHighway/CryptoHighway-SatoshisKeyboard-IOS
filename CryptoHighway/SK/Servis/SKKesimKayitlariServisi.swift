@@ -116,6 +116,9 @@ enum SKKesimKayitHali: Equatable {
     case offline
     /// 404 — `SK_CUTOFF_ENABLED` kapalı.
     case kapali
+    /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — sunucu
+    /// cevap verdi, önce hesap bağlanmalı (Blok 210; OFFLINE değil).
+    case hesap
     /// Sunucu cevap verdi ama şekil çözülemedi.
     case okunamadi
     case kayitlar([SKKesimKaydiDTO])
@@ -125,6 +128,7 @@ enum SKKesimKayitHali: Equatable {
         case .soruluyor: return AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .hesap: return SKM3KokDurumu.hesap.metin
         case .okunamadi: return AppLocale.t("sk.boards.okunamadi", value: "THE SERVER'S ANSWER COULDN'T BE READ")
         case .kayitlar: return nil
         }
@@ -160,6 +164,7 @@ final class SKKesimKayitlariServisi {
     /// Saf, sınanabilir.
     static func sinifla(_ e: Error) -> SKKesimKayitHali {
         if case APIError.server(let status, _) = e, status == 404 { return .kapali }
+        if SKM3KokSiniflama.hesapIster(e) { return .hesap }
         if case APIError.decoding = e { return .okunamadi }
         return .offline
     }

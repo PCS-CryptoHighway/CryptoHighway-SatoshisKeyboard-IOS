@@ -427,7 +427,8 @@ enum SKPiyasaHatasi: Error, Equatable {
     case pozisyonAcikDegil  // 409 POSITION_NOT_OPEN
     case emirAcikDegil      // 409 ORDER_NOT_OPEN
     case bulunamadi         // 404 LAUNCH/INSTRUMENT/ORDER/POSITION_NOT_FOUND
-    case modulKapali        // 404 (kodsuz) · 401 · 409 ACCOUNT_REQUIRED
+    case modulKapali        // 404 (kodsuz)
+    case hesapGerekli       // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi
 
     /// Tek satır dürüst metin (EN + TR); anahtar `sk.m3.piyasa.hata.*`.
@@ -448,6 +449,7 @@ enum SKPiyasaHatasi: Error, Equatable {
         case .emirAcikDegil: return AppLocale.t("sk.m3.piyasa.hata.emirKapali", value: "ORDER ALREADY FILLED OR CANCELLED")
         case .bulunamadi: return AppLocale.t("sk.m3.piyasa.hata.bulunamadi", value: "NOT FOUND · GONE FROM THE FEED")
         case .modulKapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .ulasilamadi: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         }
     }
@@ -471,7 +473,8 @@ enum SKPiyasaHatasi: Error, Equatable {
         case (409, "ORDER_NOT_OPEN"): return .emirAcikDegil
         case (404, "LAUNCH_NOT_FOUND"), (404, "INSTRUMENT_NOT_FOUND"),
              (404, "ORDER_NOT_FOUND"), (404, "POSITION_NOT_FOUND"): return .bulunamadi
-        case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (404, _): return .modulKapali
         default: return .ulasilamadi
         }
     }

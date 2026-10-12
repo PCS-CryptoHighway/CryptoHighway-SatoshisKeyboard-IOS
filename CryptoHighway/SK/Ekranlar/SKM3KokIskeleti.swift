@@ -13,7 +13,8 @@
 //  varsayılanı `.offline`tı ve dokuz kök hiç sormadan "ÇEVRİMDIŞI" yazıyordu
 //  (sunucu açıkken). Artık VARSAYILAN YOK: çağıran durumu kendi modülünün
 //  ucuna sorar (`SKM3KokYoklamasi`) — 404 `.kapali`, boş cevap `.bos`, kayıt
-//  `.acik`, bağlantı yoksa `.offline`, cevap yoldayken `.soruluyor`.
+//  `.acik`, bağlantı yoksa `.offline`, hesap isteyen cevap (401 · 409/403
+//  hesap kodu) `.hesap`, cevap yoldayken `.soruluyor`.
 //  Örnek kart, sahte havuz, "yakında" nesri YOK. Nöbet:
 //  `tools/numbers/sk_kok_durum_guard.py`.
 //
@@ -27,12 +28,16 @@ import SwiftUI
 enum SKM3KokDurumu {
     /// İstek yolda; cevap henüz gelmedi.
     case soruluyor
-    /// İstek atılamadı ya da sunucuya ulaşılamadı (adres · oturum · ağ · 401 · 5xx).
+    /// İstek atılamadı ya da sunucuya ulaşılamadı (adres · oturum · ağ · 5xx).
     case offline
     /// Sunucu cevap verdi, gösterilecek kayıt yok (0 oyuncu).
     case bos
     /// Sunucu cevap verdi ama modül bu sunucuda açık değil (404: bayrak kapalı).
     case kapali
+    /// Sunucu cevap verdi ama bu uç bağlı hesap ister (401 · 409 `ACCOUNT_REQUIRED`
+    /// · 403 `ACCOUNT_LINK_REQUIRED`, Blok 210). Bağlantı VAR, modül AÇIK:
+    /// OFFLINE ya da "açık değil" demek yalan olur — onaylı hesap cümlesi.
+    case hesap
     /// Sunucu cevap verdi, kayıt var (ekranı bu kökte henüz çizilmiyor).
     case acik
 
@@ -43,6 +48,7 @@ enum SKM3KokDurumu {
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .bos:     return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
         case .kapali:  return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .hesap:   return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .acik:    return AppLocale.t("sk.m3.durum.acik", value: "CONNECTED · OPEN ON THIS SERVER")
         }
     }

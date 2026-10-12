@@ -38,7 +38,7 @@ struct SKArenaRoyaleEkrani: View {
                 SKArenaRoyaleGecmisi(gecmis: vm.gecmis)
             case .offline, .bilinmiyor:
                 SKYuzeyKarti(baslik: "PVP ROYALE", dilAnahtari: "sk.cekmece.pvp.royale", bilgi: "arena.royale") {
-                    SKYuzeyDurumu(metin: vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
+                    SKYuzeyDurumu(metin: vm.hesap ? SKM3KokDurumu.hesap.metin : (vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin))
                 }
             }
         }

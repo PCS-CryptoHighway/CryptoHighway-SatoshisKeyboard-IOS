@@ -106,7 +106,8 @@ enum SKArcadeHatasi: Error, Equatable {
     case goldYok           // 409 NO_GOLD
     case bakiyeYok         // 409 NO_FUNDS
     case fiyatYok          // 409 PRICE_OFFLINE
-    case modulKapali       // 404 · 401 · 409 ACCOUNT_REQUIRED
+    case modulKapali       // 404 (bayrak)
+    case hesapGerekli      // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi
 
     var metinAnahtari: String {
@@ -117,8 +118,15 @@ enum SKArcadeHatasi: Error, Equatable {
         case .bakiyeYok: return "uyanis.arcade.hata.bakiye"
         case .fiyatYok: return "uyanis.strike.hata.fiyat"
         case .modulKapali: return "uyanis.arcade.kapali"
+        case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "uyanis.strike.hata.ag"
         }
+    }
+
+    /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
+    /// (`sk.paket.hata.hesap`, Localizable — SKUyanis tablosunda değil; Blok 210).
+    var metin: String {
+        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKUyanisMetin.t(metinAnahtari)
     }
 
     static func sinifla(_ e: Error) -> SKArcadeHatasi {
@@ -129,7 +137,8 @@ enum SKArcadeHatasi: Error, Equatable {
         case (409, "NO_GOLD"): return .goldYok
         case (409, "NO_FUNDS"): return .bakiyeYok
         case (409, "PRICE_OFFLINE"): return .fiyatYok
-        case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (404, _): return .modulKapali
         default: return .ulasilamadi
         }
     }
@@ -145,8 +154,14 @@ final class SKArcadeServisi {
     /// Tur ve giriş yoklaması (prototip `useClockNow(100)` sayacı, ağ için 500 ms yeter).
     static let yoklamaMs = 500
 
-    /// `nil` = henüz sorulmadı · `false` = kapalı (uç yok, bayrak, adres ya da oturum yok).
+    /// `nil` = henüz sorulmadı · `false` = tur okunamadı (nedeni aşağıdaki iki işaret).
     private(set) var acik: Bool?
+    /// `acik == false` iken: sunucu 404 dedi (uç/bayrak kapalı) ⇒ "açık değil".
+    private(set) var kapali = false
+    /// `acik == false` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED` ·
+    /// 403 `ACCOUNT_LINK_REQUIRED`) ⇒ onaylı hesap cümlesi (Blok 210). İkisi de
+    /// `false` ise adres/oturum/ağ yok ⇒ OFFLINE.
+    private(set) var hesap = false
 
     @ObservationIgnored private let client = APIClient()
     @ObservationIgnored private var soruluyor = false
@@ -156,15 +171,27 @@ final class SKArcadeServisi {
     func yukle() async {
         guard acik == nil, !soruluyor else { return }
         guard APIConfig.adres != nil, Auth.auth().currentUser != nil else {
+            kapali = false
+            hesap = false
             acik = false
             return
         }
         soruluyor = true
         defer { soruluyor = false }
-        // `try?` BİLEREK: uç yoksa (404) servis kapalıdır ve sahne bunu söyler.
-        let t: SKArcadeTurDTO? = try? await istek(Endpoint(path: "/sk/onboarding/arcade/round", method: .GET),
-                                                  govde: Optional<EmptyRequestBody>.none)
-        acik = t != nil
+        // Düşüş yutulmaz (Blok 210; eskiden `try?` her düşüşü "açık değil"
+        // sayıyordu): 404 kapalı · hesap isteyen cevap hesap cümlesi · ağ OFFLINE.
+        do {
+            let _: SKArcadeTurDTO = try await istek(Endpoint(path: "/sk/onboarding/arcade/round", method: .GET),
+                                                    govde: Optional<EmptyRequestBody>.none)
+            kapali = false
+            hesap = false
+            acik = true
+        } catch {
+            let h = SKArcadeHatasi.sinifla(error)
+            kapali = h == .modulKapali
+            hesap = h == .hesapGerekli
+            acik = false
+        }
         #if DEBUG
         print("[skArcade] servis=\(acik == true) (GET /sk/onboarding/arcade/round)")
         #endif

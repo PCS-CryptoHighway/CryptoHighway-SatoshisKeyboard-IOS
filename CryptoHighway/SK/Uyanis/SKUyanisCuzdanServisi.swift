@@ -93,7 +93,8 @@ enum SKCuzdanHatasi: Error, Equatable {
     case kimlikBaskaHesabin    // Firebase credentialAlreadyInUse
     case kanitYok              // 403 PROVIDER_PROOF_REQUIRED · EMAIL_PROOF_REQUIRED
     case epostaAlinmis         // 409 EMAIL_TAKEN
-    case modulKapali           // 404 · 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED
+    case modulKapali           // 404 (bayrak) · Firebase oturumu yok
+    case hesapGerekli          // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi           // ağ, çözümleme, bilinmeyen
 
     var metinAnahtari: String {
@@ -103,8 +104,15 @@ enum SKCuzdanHatasi: Error, Equatable {
         case .kanitYok: return "uyanis.cuzdan.hata.kanit"
         case .epostaAlinmis: return "uyanis.cuzdan.hata.eposta"
         case .modulKapali: return "uyanis.cuzdan.kapali"
+        case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "uyanis.strike.hata.ag"
         }
+    }
+
+    /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
+    /// (`sk.paket.hata.hesap`, Localizable — SKUyanis tablosunda değil; Blok 210).
+    var metin: String {
+        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKUyanisMetin.t(metinAnahtari)
     }
 
     static func sinifla(_ e: Error) -> SKCuzdanHatasi {
@@ -112,7 +120,8 @@ enum SKCuzdanHatasi: Error, Equatable {
             switch (status, api.backendCode) {
             case (403, "PROVIDER_PROOF_REQUIRED"), (403, "EMAIL_PROOF_REQUIRED"): return .kanitYok
             case (409, "EMAIL_TAKEN"): return .epostaAlinmis
-            case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .modulKapali
+            case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+            case (404, _): return .modulKapali
             default: return .ulasilamadi
             }
         }
