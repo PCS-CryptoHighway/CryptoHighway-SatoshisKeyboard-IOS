@@ -468,7 +468,8 @@ fi
 # 2026-10-09 · iOS Blok 175 (orkestra cad5a3e8, web 173 aynası, KARAR 75 a · 88): 450 + sk_ors_trial_bilgi_guard (Forge seçicisi KEYBOARDS başlığında TRIAL/DENEME ⓘ forge.trial yalnız deneme klavyesi listelenirken · forge.nft kapalı) = 451.
 # 2026-10-10 · iOS Blok 178 (orkestra 0cfd5750, ayna ← Server 166): 451 + ayna_178_guard (Server çoğulu _one/_other → stringsdict + cogul çağrısı · Sefer çoğulu · Classic klavye cins adı Server CINS_AD) = 452.
 # 2026-10-11 · iOS Blok 201 (orkestra 0cfd5750, web/SK eksiltme): 452 + emir_201_guard (emir paneli 'isteğe bağlı' cümlesi web yerinde: TRAILING STOP altı · ⓘ terminal.orders · EN web ile aynı · TR onaysız defterde) = 453.
-NOBET_TABANI=453
+# 2026-10-12 · iOS Blok 208 (orkestra d359141b, tf-203 karesi): 453 + sk_kapali_offline_guard (404 bayrak kapalı ≠ OFFLINE: Events · Arcade · MergeFall · BtcFall · Manipulation board · Kaynak İzi · Kata merdiveni `sk.m3.durum.kapali` der) = 454.
+NOBET_TABANI=454
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

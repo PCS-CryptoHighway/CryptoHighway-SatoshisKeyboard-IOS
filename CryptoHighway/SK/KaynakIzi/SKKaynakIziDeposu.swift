@@ -175,17 +175,16 @@ final class SKKaynakIziDeposu: ObservableObject {
         }
         durum = .yukleniyor
         Task { [weak self] in
-            let sonuc: Result<SKKaynakIziYuku, Error>
-            do { sonuc = .success(try await Self.getir(SKKaynakIziYuku.self, url)) } catch { sonuc = .failure(error) }
-            guard let self else { return }
-            switch sonuc {
-            case .success(let yuk):
+            do {
+                let yuk = try await Self.getir(SKKaynakIziYuku.self, url)
+                guard let self else { return }
                 var sozluk: [String: SKKaynakIziKaydi] = [:]
                 for k in yuk.kayitlar { sozluk[k.kod] = k }
                 self.kayitlar = sozluk
                 self.durum = .hazir
-            case .failure(let hata):
-                self.durum = Self.kapaliMi(hata) ? .kapali : .offline
+            } catch {
+                // Düşüş balona yazılır: bayrak 404'ü KAPALI, kalanı OFFLINE.
+                self?.durum = Self.kapaliMi(error) ? .kapali : .offline
             }
         }
     }

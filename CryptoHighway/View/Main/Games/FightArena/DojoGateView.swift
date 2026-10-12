@@ -185,6 +185,7 @@ struct DojoGateView: View {
                 // özellik yok — OFFLINE değil, boş liste değil (Blok 208).
                 SKYuzeyDurumu(metin: SKM3KokDurumu.kapali.metin)
                     .padding(.horizontal, normalizeWidth(2))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else if let katas = vm.home?.katas {
                 VStack(spacing: normalizeHeight(8)) {
                     ForEach(katas) { kata in
@@ -194,6 +195,7 @@ struct DojoGateView: View {
             } else if vm.okunamadi {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.offline.metin)
                     .padding(.horizontal, normalizeWidth(2))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 // Home henüz yüklenmediyse sessiz iskelet (tek satır).
                 RoundedRectangle(cornerRadius: normalize(12))
