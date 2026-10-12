@@ -38,9 +38,18 @@ SERVER" · "BU SUNUCUDA AÇIK DEĞİL"); LFK `kapali` emsali.
        (`SKM3KokDurumu.offline|kapali.metin` · `"….kapali|offline|cevrimdisi"`
        anahtarı · `return .offline|.kapali|.modulKapali|.ulasilamadi`).
   O7 · ölü `offlineMi` (401'i OFFLINE sayan eski köprü) geri gelmez.
+  O8 · (Blok 211) hesap dalının metni onaylı hesap cümlesidir: `case
+       .hesapGerekli: return "<anahtar>"` ya `sk.paket.hata.hesap` /
+       `sk.ors.durum.hesap` döndürür ya da aynı dosyada `self == .hesapGerekli
+       ? SKM3KokDurumu.hesap.metin` geçersiz kılması vardır («Sign in to trade.»
+       · «Create the account before playing» oyuncuya çıkmaz).
+  O9 · (Blok 211) LFK/LSA/Arena eylem satırı hata metnini `…Metin.t(x.metinAnahtari)`
+       ile değil `x.metin` ile okur (hesap geçersiz kılması atlanmasın).
+  Blok 211 ayrıca: Uyanış Strike ve Cüzdan kapısı `try?` ile durum yutmaz (O4),
+  sebep satırı 404/hesap/OFFLINE ayırır (O3); Caravan resmi alımı 401'i tanır.
 
 Sayım "404→OFFLINE eşlemesi" = O2 + O3 + O4 ihlali; "401/409→OFFLINE/KAPALI"
-= O5 + O6 + O7 ihlali; hedef ikisinde de 0.
+= O5 + O6 + O7 + O8 + O9 ihlali; hedef ikisinde de 0.
 ⚠ KAPSAM: metin yolunu okur; ekranı ÇİZMEZ (kare: karne/events-208).
 """
 from __future__ import annotations
@@ -72,6 +81,13 @@ HESAP_DESEN = re.compile(r'\.(?:hesapGerekli|hesap)\b')
 KAPALI_SOZ = re.compile(r'SKM3KokDurumu\.(?:kapali|offline)\.metin|"[\w.]*\.(?:kapali|offline|cevrimdisi)"'
                         r'|(?:return|self\s*=)\s*\.(?:offline|kapali|modulKapali|ulasilamadi)\b')
 OLU_KOPRU = re.compile(r'\bfunc\s+offlineMi\b')
+# O8 — hesap dalının anahtarı onaylı hesap cümlesi (ya da dosyada geçersiz kılma).
+HESAP_ANAHTAR = re.compile(r'^\s*case\s+\.hesapGerekli\s*:\s*return\s+"([\w.]+)"')
+ONAYLI_HESAP = {"sk.paket.hata.hesap", "sk.ors.durum.hesap"}
+HESAP_GECERSIZ = re.compile(r'self\s*==\s*\.hesapGerekli\s*\?\s*SKM3KokDurumu\.hesap\.metin')
+# O9 — LFK/LSA/Arena eylem satırı `.metin` okur.
+O9_DIZIN = ("SK/Lfk/", "SK/Lsa/", "SK/Arena/")
+O9_CIPLAK = re.compile(r'SK(?:Lfk|Lsa|Arena)Metin\.t\(\s*\w+\.metinAnahtari\s*\)')
 
 # (dosya, satırda geçen parça) → gerekçe. Satır numarası değil: kayınca bozulmaz.
 IZIN = {
@@ -163,6 +179,28 @@ CAPALAR = [
      "Kata merdiveni hesap isteyen düşüşü OFFLINE basıyor"),
     ("ViewModel/FightArenaViewModel.swift", r"self\?\.hesapGerekli = SKM3KokSiniflama\.hesapIster\(e\)",
      "Fight Arena home düşüşü hesap isteyen cevabı ayırmıyor"),
+    # ── Blok 211: Uyanış Strike · Cüzdan kapısı · Caravan 401 · Terminal hesap sözü ──
+    ("SK/Uyanis/SKUyanisStrikeServisi.swift",
+     r"catch \{\s*let h = SKStrikeHatasi\.sinifla\(error\)\s*kapali = h == \.modulKapali\s*hesap = h == \.hesapGerekli",
+     "Strike kapısı düşüşün sebebini (404 · hesap · ağ) ayırmıyor"),
+    ("SK/Uyanis/SKUyanisStrike.swift",
+     r"s\.hesap \? SKM3KokDurumu\.hesap\.metin : \(s\.kapali \? SKUyanisMetin\.t\(\"uyanis\.strike\.kapali\"\) : SKM3KokDurumu\.offline\.metin\)",
+     "Strike tuşunun sebep satırı hesap/kapalı/OFFLINE ayırmıyor"),
+    ("SK/Uyanis/SKUyanisStrike.swift", r"durum != \.canli \|\| SKStrikeServisi\.ortak\.acik == nil",
+     "Strike kapısı henüz sorulmamışken kapalı sözü basılıyor"),
+    ("SK/Uyanis/SKUyanisCuzdanServisi.swift",
+     r"catch \{\s*let h = SKCuzdanHatasi\.sinifla\(error\)\s*kapali = h == \.modulKapali\s*hesap = h == \.hesapGerekli",
+     "Cüzdan kapısı düşüşün sebebini (404 · hesap · ağ) ayırmıyor"),
+    ("SK/Uyanis/SKUyanisBaglantiSahnesi.swift",
+     r"servis\.hesap \? SKM3KokDurumu\.hesap\.metin : \(servis\.kapali \? SKUyanisMetin\.t\(\"uyanis\.cuzdan\.kapali\"\) : SKM3KokDurumu\.offline\.metin\)",
+     "Bağlantı kartının sebep satırı hesap/kapalı/OFFLINE ayırmıyor"),
+    ("SK/Ekranlar/SKCaravanOfficial.swift",
+     r'case \(401, _\), \(409, "ACCOUNT_REQUIRED"\), \(403, "ACCOUNT_LINK_REQUIRED"\): return \.hesapGerekli',
+     "Caravan resmi alımı 401 · ACCOUNT_REQUIRED · ACCOUNT_LINK_REQUIRED'i hesap sınıfına almıyor"),
+    ("SK/Ekranlar/SKCaravanOfficial.swift", r"SKYuzeyDurumu\(metin: hata\.metin,",
+     "Caravan alım hata satırı hesap geçersiz kılmasını (`metin`) okumuyor"),
+    ("SK/Terminal/SKTerminalServisi.swift", r'case \.hesapGerekli: return "sk\.paket\.hata\.hesap"',
+     "Terminal hesap satırı onaylı hesap cümlesi değil («Sign in to trade.»)"),
 ]
 
 YUTANLAR = [
@@ -174,6 +212,10 @@ YUTANLAR = [
      "MergeFall okuması 404'ü `try?` ile yutuyor"),
     ("SK/Uyanis/SKUyanisArcadeServisi.swift", r'try\?\s*await\s+istek\(Endpoint\(path:\s*"/sk/onboarding/arcade/round"',
      "Uyanış Arcade tur kapısı 404/401/ağ ayrımını `try?` ile yutuyor"),
+    ("SK/Uyanis/SKUyanisStrikeServisi.swift", r'try\?\s*await\s+istek\(Endpoint\(path:\s*"/sk/onboarding",\s*method:\s*\.GET\)',
+     "Strike kapısı 404/401/ağ ayrımını `try?` ile yutuyor"),
+    ("SK/Uyanis/SKUyanisCuzdanServisi.swift", r'try\?\s*await\s+istek\(Endpoint\(path:\s*"/sk/wallet",\s*method:\s*\.GET\)',
+     "Cüzdan kapısı 404/401/ağ ayrımını `try?` ile yutuyor"),
 ]
 
 
@@ -203,6 +245,11 @@ def hesap_ihlalleri(rel: str, satirlar: list[str]) -> list[str]:
                 h.append(f"O6 {rel}:{no} hesap dalı OFFLINE/kapalı döndürüyor: {s.strip()[:90]}")
         if OLU_KOPRU.search(s):
             h.append(f"O7 {rel}:{no} ölü `offlineMi` geri geldi (401'i OFFLINE sayan köprü)")
+        m8 = HESAP_ANAHTAR.match(s)
+        if m8 and m8.group(1) not in ONAYLI_HESAP and not HESAP_GECERSIZ.search("\n".join(satirlar)):
+            h.append(f"O8 {rel}:{no} hesap dalı onaylı hesap cümlesi değil: \"{m8.group(1)}\"")
+        if rel.startswith(O9_DIZIN) and O9_CIPLAK.search(s):
+            h.append(f"O9 {rel}:{no} eylem satırı `.metin` yerine çıplak `metinAnahtari` okuyor: {s.strip()[:80]}")
     return h
 
 

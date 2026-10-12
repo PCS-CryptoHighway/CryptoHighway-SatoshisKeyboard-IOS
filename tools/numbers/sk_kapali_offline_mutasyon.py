@@ -1,5 +1,5 @@
 """
-`sk_kapali_offline_guard` mutasyon sınavı (Blok 208 · Blok 210 hesap ayrımı M11–M22).
+`sk_kapali_offline_guard` mutasyon sınavı (Blok 208 · Blok 210 hesap ayrımı M11–M22 · Blok 211 kapı M23–M34).
 
 Kaynağı GEÇİCİ bir kopyaya alır (çalışma ağacına yazmaz — eşzamanlı düzenleme
 kaybı dersi), her mutasyonu tek tek uygular ve nöbetin KIRMIZI döndüğünü
@@ -83,8 +83,38 @@ MUTASYONLAR = [
     ("M22 LFK kökü hesap ayrımını düşürür", "SK/Lfk/SKLaserEkrani.swift",
      "vm.hesap ? SKM3KokDurumu.hesap.metin : (vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)",
      "vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin"),
+    # ── Blok 211 ──
+    ("M23 Strike kapısı yine try?", "SK/Uyanis/SKUyanisStrikeServisi.swift",
+     "            let _: OnboardingKapisiDTO = try await istek(Endpoint(path: \"/sk/onboarding\", method: .GET),",
+     "            let _: OnboardingKapisiDTO? = try? await istek(Endpoint(path: \"/sk/onboarding\", method: .GET),"),
+    ("M24 Strike kapısı hesabı ayırmaz", "SK/Uyanis/SKUyanisStrikeServisi.swift",
+     "            hesap = h == .hesapGerekli\n            acik = false\n        }\n        #if DEBUG\n        print(\"[skStrike] servis=",
+     "            hesap = false\n            acik = false\n        }\n        #if DEBUG\n        print(\"[skStrike] servis="),
+    ("M25 Strike sebep satırı her düşüşe 'açık değil' der", "SK/Uyanis/SKUyanisStrike.swift",
+     "s.hesap ? SKM3KokDurumu.hesap.metin : (s.kapali ? SKUyanisMetin.t(\"uyanis.strike.kapali\") : SKM3KokDurumu.offline.metin)",
+     "SKUyanisMetin.t(\"uyanis.strike.kapali\")"),
+    ("M26 Strike kapısı sorulmadan kapalı der", "SK/Uyanis/SKUyanisStrike.swift",
+     "durum != .canli || SKStrikeServisi.ortak.acik == nil", "durum != .canli"),
+    ("M27 Cüzdan kapısı yine try?", "SK/Uyanis/SKUyanisCuzdanServisi.swift",
+     "            d = try await istek(Endpoint(path: \"/sk/wallet\", method: .GET),",
+     "            d = try? await istek(Endpoint(path: \"/sk/wallet\", method: .GET),"),
+    ("M28 Cüzdan kapısı 404'ü ayırmaz", "SK/Uyanis/SKUyanisCuzdanServisi.swift",
+     "            let h = SKCuzdanHatasi.sinifla(error)\n            kapali = h == .modulKapali",
+     "            let h = SKCuzdanHatasi.sinifla(error)\n            kapali = true"),
+    ("M29 Bağlantı kartı OFFLINE/hesap ayrımını düşürür", "SK/Uyanis/SKUyanisBaglantiSahnesi.swift",
+     "servis.hesap ? SKM3KokDurumu.hesap.metin : (servis.kapali ? SKUyanisMetin.t(\"uyanis.cuzdan.kapali\") : SKM3KokDurumu.offline.metin)",
+     "SKUyanisMetin.t(\"uyanis.cuzdan.kapali\")"),
+    ("M30 Caravan alımı 401'i tanımaz", "SK/Ekranlar/SKCaravanOfficial.swift",
+     "        case (401, _), (409, \"ACCOUNT_REQUIRED\"), (403, \"ACCOUNT_LINK_REQUIRED\"): return .hesapGerekli\n", ""),
+    ("M31 Caravan satırı çıplak anahtar okur", "SK/Ekranlar/SKCaravanOfficial.swift",
+     "SKYuzeyDurumu(metin: hata.metin,", "SKYuzeyDurumu(metin: SKCoinMetin.t(hata.metinAnahtari),"),
+    ("M32 Terminal yine «Sign in to trade.»", "SK/Terminal/SKTerminalServisi.swift",
+     "case .hesapGerekli: return \"sk.paket.hata.hesap\"", "case .hesapGerekli: return \"sk.terminal.hata.hesap\""),
+    ("M33 Arena hesap geçersiz kılması düşer", "SK/Arena/SKArenaService.swift",
+     "self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKArenaMetin.t(metinAnahtari)", "SKArenaMetin.t(metinAnahtari)"),
+    ("M34 LSA eylem satırı çıplak anahtar okur", "SK/Lsa/SKLsaEkrani.swift",
+     "SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)", "SKYuzeyDurumu(metin: SKLsaMetin.t(u.metinAnahtari), renk: .rdlAmber)"),
 ]
-
 
 def kos(kok: Path) -> int:
     return subprocess.run([sys.executable, str(NOBET)], env={**os.environ, "SK_KAPALI_KOK": str(kok)},
