@@ -147,7 +147,7 @@ private struct SKLsaHazirlikKarti: View {
     }
 
     private func uyariMetni(_ u: SKLsaHatasi) -> String {
-        u == .bakiyeYok ? SKLsaMetin.f(u.metinAnahtari, SKSanalDolar.metin(SKLsaSabitleri.stake, dil: AppLocale.paraDili)) : SKLsaMetin.t(u.metinAnahtari)
+        u == .bakiyeYok ? SKLsaMetin.f(u.metinAnahtari, SKSanalDolar.metin(SKLsaSabitleri.stake, dil: AppLocale.paraDili)) : u.metin
     }
 }
 
@@ -441,7 +441,7 @@ private struct SKLsaSeansKarti: View {
             } else if let h = vm.bitisHatasi, let s = vm.seans {
                 SKYuzeyDurumu(metin: bitisHatasiMetni(h, pazar: s.market), renk: .rdlAmber)
             } else if let u = vm.uyari {
-                SKYuzeyDurumu(metin: SKLsaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
             }
         }
     }
@@ -451,7 +451,7 @@ private struct SKLsaSeansKarti: View {
         switch h {
         case .fiyatYok: return SKLsaMetin.f("lsa.end.offline", pazar)
         case .ulasilamadi: return SKLsaMetin.t("lsa.end.network")
-        default: return SKLsaMetin.t(h.metinAnahtari)
+        default: return h.metin
         }
     }
 

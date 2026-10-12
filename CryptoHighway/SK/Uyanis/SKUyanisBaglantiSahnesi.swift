@@ -86,9 +86,11 @@ struct SKUyanisBaglantiKarti: View {
                 .disabled(akis.kimlikBekleniyor)
                 SKBilgiDugmesi(kimlik: "wallet.connect")
             }
-            // Kapalı tuş NEDENİNİ söyler (`olu_tap_guard`).
-            if !acik {
-                Text(SKUyanisMetin.t("uyanis.cuzdan.kapali"))
+            // Kapalı tuş NEDENİNİ söyler (`olu_tap_guard`): 404 kapalı · hesap
+            // isteyen cevap hesap cümlesi · ağ/5xx OFFLINE (Blok 211). Kapı henüz
+            // sorulmadıysa (`nil`) sebep yok, satır yok.
+            if !acik, servis.acik != nil {
+                Text(servis.hesap ? SKM3KokDurumu.hesap.metin : (servis.kapali ? SKUyanisMetin.t("uyanis.cuzdan.kapali") : SKM3KokDurumu.offline.metin))
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.center)

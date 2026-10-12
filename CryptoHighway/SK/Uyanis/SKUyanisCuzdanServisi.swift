@@ -153,6 +153,12 @@ final class SKCuzdanServisi {
 
     /// `nil` = henüz sorulmadı · `false` = kapalı (bayrak, adres ya da oturum yok).
     private(set) var acik: Bool?
+    /// `acik == false` iken: sunucu 404 dedi (uç/bayrak kapalı) ⇒ "henüz açık değil".
+    private(set) var kapali = false
+    /// `acik == false` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED` ·
+    /// 403 `ACCOUNT_LINK_REQUIRED`) ⇒ onaylı hesap cümlesi. İkisi de değilse
+    /// (ağ · 5xx · adres/oturum yok) OFFLINE (Blok 211, Uyanış Arcade emsali).
+    private(set) var hesap = false
     /// Son bilinen durum (yükleme, bağlama ya da erteleme cevabı).
     private(set) var durum: SKCuzdanDurumuDTO?
 
@@ -165,6 +171,8 @@ final class SKCuzdanServisi {
     func yukle() async {
         guard acik == nil, !soruluyor else { return }
         guard APIConfig.adres != nil, Auth.auth().currentUser != nil else {
+            kapali = false
+            hesap = false
             acik = false
             #if DEBUG
             print("[skCuzdan] servis kapalı: adres=\(APIConfig.adres != nil) oturum=\(Auth.auth().currentUser != nil)")
@@ -173,12 +181,23 @@ final class SKCuzdanServisi {
         }
         soruluyor = true
         defer { soruluyor = false }
-        // `try?` BİLEREK: kapı okunamazsa (404 bayrak · ağ) servis kapalıdır ve
-        // tuş bunu söyler ("Hesap bağlama henüz açık değil."); düşüş görünür bir hâldir.
-        let d: SKCuzdanDurumuDTO? = try? await istek(Endpoint(path: "/sk/wallet", method: .GET),
-                                                     govde: Optional<EmptyRequestBody>.none)
+        // Düşüş yutulmaz (Blok 211; eskiden `try?` ağı ve 401'i de "Hesap bağlama
+        // henüz açık değil." sayıyordu): 404 kapalı · hesap isteyen cevap hesap
+        // cümlesi · ağ/5xx OFFLINE.
+        var d: SKCuzdanDurumuDTO?
+        do {
+            d = try await istek(Endpoint(path: "/sk/wallet", method: .GET),
+                                govde: Optional<EmptyRequestBody>.none)
+            kapali = false
+            hesap = false
+            acik = true
+        } catch {
+            let h = SKCuzdanHatasi.sinifla(error)
+            kapali = h == .modulKapali
+            hesap = h == .hesapGerekli
+            acik = false
+        }
         durum = d
-        acik = d != nil
         #if DEBUG
         print("[skCuzdan] servis=\(acik == true) bağlı=\(d?.connected ?? false) (GET /sk/wallet)")
         #endif

@@ -143,7 +143,7 @@ struct SKLfkEsyaKartlari: View {
                     yuvaSatiri(yuva, esya: yuva < vm.donanim.count ? vm.donanim[yuva] : nil)
                 }
                 if let u = vm.esyaUyari {
-                    SKYuzeyDurumu(metin: SKLfkMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                    SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                 } else if vm.canli {
                     Text(SKLfkMetin.t("lfk.unequip.hint"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()

@@ -92,7 +92,7 @@ private struct SKArenaHazirlikKarti: View {
                               bicim: .birincil, boy: .esnek(asgariYukseklik: 48),
                               acik: !vm.mesgul) { vm.rakipBul() }
                 if let u = vm.uyari {
-                    SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                    SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                 }
                 Text(SKArenaMetin.t("arena.duel.hint"))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -163,7 +163,7 @@ private struct SKArenaKuyrukKarti: View {
                     SKAksiyonTusu(etiket: SKArenaMetin.t("arena.queue.leave"), renk: .rdlSoluk,
                                   boy: .esnek(asgariYukseklik: 44), acik: !vm.mesgul) { vm.kuyruktanCik() }
                     if let u = vm.uyari {
-                        SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                        SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                     }
                 }
             }
@@ -290,11 +290,11 @@ private struct SKArenaDuelloKarti: View {
         if vm.kapaniyor {
             SKYuzeyDurumu(metin: SKArenaMetin.t("arena.duel.settling"), renk: .rdlAmber)
         } else if let h = vm.pesHatasi {
-            SKYuzeyDurumu(metin: SKArenaMetin.t(h.metinAnahtari), renk: .rdlAmber)
+            SKYuzeyDurumu(metin: h.metin, renk: .rdlAmber)
         } else if !d.live {
             SKYuzeyDurumu(metin: SKArenaMetin.f("arena.duel.offline", d.market), renk: .rdlAmber)
         } else if let u = vm.uyari {
-            SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+            SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
         }
     }
 }

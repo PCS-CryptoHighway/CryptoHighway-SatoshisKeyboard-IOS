@@ -80,6 +80,13 @@ enum SKLfkHatasi: Error, Equatable {
         }
     }
 
+    /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
+    /// (`sk.paket.hata.hesap`; `lsa.error.account` Server'ın iç hata metni,
+    /// onaylı söz değil — Blok 211, aynı rol her yüzeyde tek cümle).
+    var metin: String {
+        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKLfkMetin.t(metinAnahtari)
+    }
+
     /// Bu hata ekranı OFFLINE'a mı düşürür (oyuncuya tek satır değil, kök hâli).
     var baglantiHatasi: Bool { self == .modulKapali || self == .ulasilamadi || self == .hesapGerekli }
 

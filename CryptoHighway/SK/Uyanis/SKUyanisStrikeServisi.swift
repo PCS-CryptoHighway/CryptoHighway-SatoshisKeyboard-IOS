@@ -198,6 +198,12 @@ final class SKStrikeServisi {
 
     /// `nil` = henüz sorulmadı · `false` = kapalı (bayrak, adres ya da oturum yok).
     private(set) var acik: Bool?
+    /// `acik == false` iken: sunucu 404 dedi (uç/bayrak kapalı) ⇒ "henüz açık değil".
+    private(set) var kapali = false
+    /// `acik == false` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED` ·
+    /// 403 `ACCOUNT_LINK_REQUIRED`) ⇒ onaylı hesap cümlesi. İkisi de değilse
+    /// (ağ · 5xx · adres/oturum yok) OFFLINE (Blok 211, Uyanış Arcade emsali).
+    private(set) var hesap = false
 
     private struct OnboardingKapisiDTO: Decodable { let completed: Bool }
 
@@ -210,6 +216,8 @@ final class SKStrikeServisi {
     func yukle() async {
         guard acik == nil, !soruluyor else { return }
         guard APIConfig.adres != nil, Auth.auth().currentUser != nil else {
+            kapali = false
+            hesap = false
             acik = false
             #if DEBUG
             print("[skStrike] servis kapalı: adres=\(APIConfig.adres != nil) oturum=\(Auth.auth().currentUser != nil)")
@@ -218,11 +226,21 @@ final class SKStrikeServisi {
         }
         soruluyor = true
         defer { soruluyor = false }
-        // `try?` BİLEREK: kapı okunamazsa (404 bayrak · ağ) servis kapalıdır ve
-        // tuş bunu söyler ("İlk strike henüz açık değil."); düşüş görünür bir hâldir.
-        let k: OnboardingKapisiDTO? = try? await istek(Endpoint(path: "/sk/onboarding", method: .GET),
-                                                       govde: Optional<EmptyRequestBody>.none)
-        acik = k != nil
+        // Düşüş yutulmaz (Blok 211; eskiden `try?` ağı ve 401'i de "İlk strike
+        // henüz açık değil." sayıyordu): 404 kapalı · hesap isteyen cevap hesap
+        // cümlesi · ağ/5xx OFFLINE.
+        do {
+            let _: OnboardingKapisiDTO = try await istek(Endpoint(path: "/sk/onboarding", method: .GET),
+                                                         govde: Optional<EmptyRequestBody>.none)
+            kapali = false
+            hesap = false
+            acik = true
+        } catch {
+            let h = SKStrikeHatasi.sinifla(error)
+            kapali = h == .modulKapali
+            hesap = h == .hesapGerekli
+            acik = false
+        }
         #if DEBUG
         print("[skStrike] servis=\(acik == true) (GET /sk/onboarding)")
         #endif

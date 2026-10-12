@@ -68,10 +68,13 @@ struct SKUyanisStrikeTeklifi: View {
                     SKTeklifHalkasi(bas: halkaBas)
                     SKStrikeTusu(taraf: .short, acik: acik) { akis.strikeSec($0) }
                 }
-                // Kapalı tuş NEDENİNİ söyler (`olu_tap_guard`): canlı fiyat yok ⇒
-                // tuşlar bekler; canlı ama strike ucu yok ⇒ henüz açık değil.
+                // Kapalı tuş NEDENİNİ söyler (`olu_tap_guard`): canlı fiyat yok ya da
+                // kapı henüz sorulmadı ⇒ tuşlar bekler; canlı ama kapı kapalı ⇒ sunucunun
+                // sebebi (Blok 211): 404 kapalı · hesap cümlesi · ağ/5xx OFFLINE.
                 if !acik {
-                    Text(SKUyanisMetin.t(durum != .canli ? "uyanis.strike.bekler" : "uyanis.strike.kapali"))
+                    Text(durum != .canli || SKStrikeServisi.ortak.acik == nil
+                         ? SKUyanisMetin.t("uyanis.strike.bekler")
+                         : Self.kapiSebebi(SKStrikeServisi.ortak))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)
@@ -94,6 +97,13 @@ struct SKUyanisStrikeTeklifi: View {
                 SKSesCalar.ortak.cal(.tick, kazanc: 0.3)
             }
         }
+    }
+}
+
+extension SKUyanisStrikeTeklifi {
+    /// Kapı kapalıyken tuşun altındaki sebep (Blok 211; Uyanış Arcade emsali).
+    static func kapiSebebi(_ s: SKStrikeServisi) -> String {
+        s.hesap ? SKM3KokDurumu.hesap.metin : (s.kapali ? SKUyanisMetin.t("uyanis.strike.kapali") : SKM3KokDurumu.offline.metin)
     }
 }
 

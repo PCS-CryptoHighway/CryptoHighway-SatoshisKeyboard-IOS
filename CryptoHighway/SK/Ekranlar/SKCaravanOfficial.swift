@@ -75,6 +75,7 @@ enum SKResmiAlimHatasi: Error, Equatable {
     case adetGecersiz     // 400 INVALID_QUANTITY
     case satilmiyor       // 404 NOT_IN_OFFICIAL_CATALOG · 409 ITEM_NOT_AVAILABLE
     case anahtarBaska     // 409 CLIENT_KEY_REUSED
+    case hesapGerekli     // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 211)
     case ulasilamadi
 
     var metinAnahtari: String {
@@ -83,8 +84,15 @@ enum SKResmiAlimHatasi: Error, Equatable {
         case .adetGecersiz: return "caravan.resmi.hata.adet"
         case .satilmiyor: return "caravan.resmi.hata.yok"
         case .anahtarBaska: return "caravan.resmi.hata.anahtar"
+        case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "caravan.resmi.hata.ag"
         }
+    }
+
+    /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
+    /// (`sk.paket.hata.hesap`, Localizable — SKCoin tablosunda değil; Blok 211).
+    var metin: String {
+        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKCoinMetin.t(metinAnahtari)
     }
 
     static func sinifla(_ e: Error) -> SKResmiAlimHatasi {
@@ -94,6 +102,7 @@ enum SKResmiAlimHatasi: Error, Equatable {
         case (_, "INVALID_QUANTITY"): return .adetGecersiz
         case (_, "NOT_IN_OFFICIAL_CATALOG"), (_, "ITEM_NOT_AVAILABLE"): return .satilmiyor
         case (_, "CLIENT_KEY_REUSED"): return .anahtarBaska
+        case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         default: return .ulasilamadi
         }
     }
@@ -349,7 +358,7 @@ struct SKCaravanOfficialListesi: View {
                 // HATA YERİNDE (Kasa `durumSatiri` emsali): ret, basılan BUY'ın
                 // hemen üstünde söylenir; başka satırın tuşu onu taşımaz.
                 if servis.alimHatasiSatiri == satir.itemCode, let hata = servis.alimHatasi {
-                    SKYuzeyDurumu(metin: SKCoinMetin.t(hata.metinAnahtari), renk: .rdlZarar)
+                    SKYuzeyDurumu(metin: hata.metin, renk: .rdlZarar)
                 }
                 SKAksiyonTusu(
                     etiket: AppLocale.t("sk.caravan.official.al", value: "BUY"),

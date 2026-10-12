@@ -57,7 +57,7 @@ struct SKLfkEsyaSheet: View {
                         vm.tak(e, !takili)
                     }
                     if let u = vm.esyaUyari {
-                        SKYuzeyDurumu(metin: SKLfkMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                        SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                     }
 
                     // + ve reforge: gerçek bedel/şans; zar kapalıyken tuş yok (D3).

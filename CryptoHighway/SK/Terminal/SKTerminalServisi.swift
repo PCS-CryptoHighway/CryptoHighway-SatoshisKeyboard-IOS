@@ -351,7 +351,9 @@ enum SKTerminalHatasi: Error, Equatable {
         case .macModu: return "sk.terminal.hata.macModu"
         case .durumDegisti: return "sk.terminal.hata.degisti"
         case .klavyeDegisti: return "sk.terminal.hata.klavye"
-        case .hesapGerekli: return "sk.terminal.hata.hesap"
+        // Blok 211: «Sign in to trade.» onaylı hesap cümlesi değil — aynı rol
+        // (401 · ACCOUNT_REQUIRED) her yüzeyde `sk.paket.hata.hesap` der.
+        case .hesapGerekli: return "sk.paket.hata.hesap"
         case .modulKapali: return "sk.terminal.kapali"
         case .kaynakYok: return "sk.terminal.hata.kaynak"
         case .bulunamadi: return "sk.terminal.hata.yok"

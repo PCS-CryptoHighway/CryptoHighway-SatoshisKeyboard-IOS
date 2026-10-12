@@ -312,7 +312,7 @@ private struct SKLaserKaplama: View {
                 SKAksiyonTusu(etiket: SKLfkMetin.t("laser.start"), bicim: .birincil,
                               boy: .esnek(asgariYukseklik: 40), acik: !vm.mesgul) { vm.baslat() }
                 if let u = vm.uyari {
-                    SKYuzeyDurumu(metin: SKLfkMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                    SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                 }
             }
         }

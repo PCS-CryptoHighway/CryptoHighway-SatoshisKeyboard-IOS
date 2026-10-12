@@ -91,7 +91,7 @@ private struct SKArenaLobiKarti: View {
                                       boy: .esnek(asgariYukseklik: 48), acik: !vm.mesgul) { vm.katil() }
                     }
                     if let u = vm.uyari {
-                        SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                        SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                     }
                     Text(verbatim: SKArenaMetin.f("arena.royale.rules", SKSanalDolar.metin(vm.durum?.bankrollUsd ?? SKArenaSabitleri.bakiye, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -188,7 +188,7 @@ private struct SKArenaRoyaleCanliKarti: View {
                 if !r.live && !bitti {
                     SKYuzeyDurumu(metin: SKArenaMetin.f("arena.duel.offline", r.market), renk: .rdlAmber)
                 } else if let u = vm.uyari {
-                    SKYuzeyDurumu(metin: SKArenaMetin.t(u.metinAnahtari), renk: .rdlAmber)
+                    SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                 }
                 SKArenaSiralama(r: r, enDusuk: enDusuk?.userId, parlayan: vm.parlayan)
             }
