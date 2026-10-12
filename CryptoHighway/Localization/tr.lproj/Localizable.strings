@@ -253,17 +253,17 @@
 "auth.fault.noWindow" = "Giriş ekranı açılamadı. Uygulamayı tamamen kapatıp yeniden aç.";
 
 "errors.auth.emailAlreadyInUse" = "Bu e-posta adresi zaten kullanımda";
-"errors.auth.invalidEmail" = "Lütfen geçerli bir e-posta adresi girin";
-"errors.auth.weakPassword" = "Şifre çok zayıf. Lütfen en az 6 karakter kullanın";
+"errors.auth.invalidEmail" = "Lütfen geçerli bir e-posta adresi gir";
+"errors.auth.weakPassword" = "Şifre çok zayıf. Lütfen en az 6 karakter kullan";
 "errors.auth.userDisabled" = "Bu hesap devre dışı bırakılmış";
 "errors.auth.userNotFound" = "Bu e-posta adresiyle kayıtlı bir hesap bulunamadı";
-"errors.auth.wrongPassword" = "Yanlış şifre. Lütfen tekrar deneyin";
-"errors.auth.tooManyRequests" = "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin";
-"errors.auth.network" = "Ağ hatası. Bağlantınızı kontrol edip tekrar deneyin";
+"errors.auth.wrongPassword" = "Yanlış şifre. Lütfen tekrar dene";
+"errors.auth.tooManyRequests" = "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar dene";
+"errors.auth.network" = "Ağ hatası. Bağlantını kontrol edip tekrar dene";
 "errors.auth.operationNotAllowed" = "E-posta/şifre ile giriş aktif değil";
 "errors.auth.expiredActionCode" = "Bu doğrulama kodu süresi dolmuş";
-"errors.auth.invalidCredential" = "E-posta veya şifreniz doğru değil! Lütfen tekrar deneyin";
-"errors.auth.requiresRecentLogin" = "Bu işlem için yeni bir kimlik doğrulama gerekiyor. Lütfen tekrar giriş yapın";
+"errors.auth.invalidCredential" = "E-posta veya şifren doğru değil! Lütfen tekrar dene";
+"errors.auth.requiresRecentLogin" = "Bu işlem için yeni bir kimlik doğrulama gerekiyor. Lütfen tekrar giriş yap";
 "errors.auth.unknown" = "Beklenmeyen bir hata oluştu";
 
 //Error Messages - Backend API
@@ -271,10 +271,10 @@
 "errors.backend.entityNotFound" = "İstenen kaynak bulunamadı";
 "errors.backend.entityAlreadyExists" = "Bu kaynak zaten mevcut";
 "errors.backend.foreignKeyConstraintFailed" = "İlişkili veriler nedeniyle bu işlem tamamlanamıyor";
-"errors.backend.validation" = "Lütfen girdiğiniz bilgileri kontrol edip tekrar deneyin";
+"errors.backend.validation" = "Lütfen girdiğin bilgileri kontrol edip tekrar dene";
 "errors.backend.internal" = "Sunucu hatası oluştu";
-"errors.backend.expiredToken" = "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın";
-"errors.backend.limitReached" = "Bu işlem için limite ulaştınız";
+"errors.backend.expiredToken" = "Oturumunun süresi doldu. Lütfen tekrar giriş yap";
+"errors.backend.limitReached" = "Bu işlem için limite ulaştın";
 "errors.backend.insufficientUSD" = "Bu işlem için yeterli Sanal $ yok";
 "errors.backend.insufficientGold" = "Bu işlem için yeterli Gold yok";
 "errors.backend.keyboardRequired" = "Bu özellik için klavye kuşanmalısın";
@@ -301,12 +301,12 @@
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Geçersiz istek";
-"errors.http.unauthorized" = "Yetkisiz. Lütfen tekrar giriş yapın";
-"errors.http.forbidden" = "Bu işlemi gerçekleştirmek için yetkiniz yok";
+"errors.http.unauthorized" = "Yetkisiz. Lütfen tekrar giriş yap";
+"errors.http.forbidden" = "Bu işlemi gerçekleştirmek için yetkin yok";
 "errors.http.notFound" = "Kaynak bulunamadı";
 "errors.http.conflict" = "Bu kaynak zaten mevcut";
-"errors.http.tooManyRequests" = "Çok fazla istek. Lütfen daha sonra tekrar deneyin";
-"errors.http.serverError" = "Sunucu hatası. Lütfen daha sonra tekrar deneyin";
+"errors.http.tooManyRequests" = "Çok fazla istek. Lütfen daha sonra tekrar dene";
+"errors.http.serverError" = "Sunucu hatası. Lütfen daha sonra tekrar dene";
 "errors.http.unknown" = "Bir hata oluştu";
 
 //Error Messages - API
@@ -379,7 +379,7 @@
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
 //Quantum Forge
-"Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye.";
+"Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Yalnız Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye.";
 
 //Tutorials
 "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Abonelikler aylık ekipman + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her upgrade sadece oynayarak ulaşılabilir.";
@@ -481,7 +481,7 @@
 "CRYPTOHIGHWAY" = "CRYPTOHIGHWAY";
 "LASER FOCUS AGAIN DROP RATES" = "LASER FOCUS AGAIN DROP ORANLARI";
 "MATERIAL" = "MATERYAL";
-"MODIFIER" = "MODİFİYE";
+"MODIFIER" = "DEĞİŞTİRİCİ";
 
 //Plan §60.14.5 PASS 14 (2026-04-27) — Comprehensive deeper page sync (229 missing key)
 
@@ -618,7 +618,7 @@
 "The Reader on The Keyboard" = "The Reader on The Keyboard";
 "Tier Floor" = "Tier Tabanı";
 "Time" = "Süre";
-"Today's Modifier" = "Bugünün Modifiyesi";
+"Today's Modifier" = "Bugünün Değiştiricisi";
 "Today's PNL" = "Bugünün PNL'i";
 "Tokens" = "Token'lar";
 "Tomorrow's chain: " = "Yarınki zincir: ";
@@ -666,7 +666,7 @@
 // TP/SL — yalnız FALLBACK metinleri (sunucunun rakamlı cümlesi önceliklidir).
 "errors.tpsl.invalidLevel" = "Düz bir sayı gir — binlik ayırıcı yok, en fazla 6 ondalık.";
 "errors.tpsl.stopLossOutOfBand" = "Bu zarar durdur seviyesi pozisyonun izin verdiği aralığın dışında.";
-"errors.tpsl.takeProfitOutOfBand" = "Bu kar al seviyesi pozisyonun izin verdiği aralığın dışında.";
+"errors.tpsl.takeProfitOutOfBand" = "Bu kâr al seviyesi pozisyonun izin verdiği aralığın dışında.";
 "errors.tpsl.stopLossUnavailable" = "Bu kaldıraçta likidasyonun içinde stop için yer yok.";
 "errors.tpsl.clientOutdated" = "TP/SL ayarlamak için uygulamayı güncelle.";
 "errors.tpsl.signalLocked" = "Sinyal pozisyonları sinyal tarafından yönetilir — TP/SL burada ayarlanamaz.";
@@ -1621,7 +1621,7 @@
 // [K] — F3.1, çevrilmeden anahtarlanır (kazanılmış/doktrin sesi tek dilde):
 //   lfa.mantra.line1/line2 (Reader mantrası "STOP COUNTING / JUST ATTACK") ·
 //   fight.bout.firstRule (1. Kural'ın dojo formu "IT HURTS MORE.") ·
-//   LFA LASER · FIGHT ARENA · STANCE CHAMBER (modül adları).
+//   LFA LASER · FIGHT ARENA (modül adları).
 "lfa.laser.title" = "LFA LASER";
 "lfa.laser.yieldTitle" = "Laser Verimi";
 "lfa.laser.claim" = "LASER VERİMİNİ TOPLA";
@@ -1638,7 +1638,7 @@
 "fight.bout.trainingYield" = "ANTRENMAN VERİMİ — YUVALAR KAPANDI, İLERLEME İŞLENDİ";
 "fight.bout.firstRule" = "IT HURTS MORE.";
 "fight.bout.returnGate" = "KAPIYA DÖN";
-"fight.gate.stanceChamber" = "STANCE CHAMBER";
+"fight.gate.stanceChamber" = "DURUŞ ODASI";
 "fight.gate.rewardSlots" = "BUGÜNÜN ÖDÜL YUVALARI";
 "fight.gate.kataLadder" = "KATA MERDİVENİ";
 "fight.gate.rewardTable" = "ÖDÜL TABLOSU — SABİT, ŞANS YOK";
@@ -1823,7 +1823,7 @@
 /* W8 — kulliyat denetimi kalanları (2026-08-15): kaldıraç sözleşmesi + emir pop'u */
 "trade.order.created" = "EMİR OLUŞTU";
 "trade.leverage.contract" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıraç = klavye seviyesi + 1 (seviye 0 = 1x).";
-"trade.leverage.contract.alert" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıracın, klavyenin seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para.";
+"trade.leverage.contract.alert" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıracın, klavyenin seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para birimi.";
 "trade.leverage.equipToOpen" = "Pozisyon açmak için Crypto yuvasına bir klavye kuşan.";
 "carousel.trust.eyebrow" = "◇  İKİ PARA. TEK KURAL.  ◇";
 
@@ -3559,7 +3559,7 @@
 "errors.social.friendBlocked" = "Bu oyuncuyla arkadaşlık işlemi yapılamıyor.";
 "errors.social.friendNotRecipient" = "Bu istek sana gelmedi; yalnız alıcısı yanıtlayabilir.";
 "errors.social.friendRequesterNotFound" = "İsteği gönderen oyuncu bulunamadı.";
-"errors.social.friendRequestExists" = "Bu oyuncuyla zaten bekleyen bir arkadaşlık isteğiniz var.";
+"errors.social.friendRequestExists" = "Bu oyuncuyla zaten bekleyen bir arkadaşlık isteğin var.";
 "errors.social.friendRequestNotFound" = "Arkadaşlık isteği bulunamadı.";
 "errors.social.friendRequestNotPending" = "Bu istek artık beklemede değil.";
 "errors.social.friendSelf" = "Kendini arkadaş olarak ekleyemezsin.";

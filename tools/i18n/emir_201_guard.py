@@ -22,7 +22,7 @@ EMİR 201 NÖBETİ — emir panelinin "isteğe bağlı" cümlesi (iOS Blok 201
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   E1 EN — `terminal.order.optional` web EN ile bayt bayt aynı.
-  E2 TR — beklenen değerde ve `emir201_onaysiz_tr.txt`de.
+  E2 TR — beklenen değerde; Blok 212'de ONAY (TR onay 4 §A) → `emir201_onaysiz_tr.txt`de kalmaz.
   E3 SÖZ — EN cümle üç etiketin adını taşır (Stop-loss · take-profit ·
      trailing stop); TR cümle üç etiketin TR sözünü küçük harfle taşır
      (`sk.terminal.sl/tp/trail` TR'den türetilir; etiket değişirse cümle de).
@@ -113,8 +113,9 @@ def main() -> int:
             s = s.split("#", 1)[0].strip()
             if s:
                 defter.add(s)
-    if ANAHTAR not in defter:
-        bulgu.append(f"E2 {ANAHTAR} onaysız defterde yok ({DEFTER.name}; KARAR 81: yazan onaylamaz)")
+    # Blok 212: E1 ONAY (DENETIM-TR-ONAY-4 §A) → satır defterden çıktı; değer yukarıda sabit.
+    if ANAHTAR in defter:
+        bulgu.append(f"E2 {ANAHTAR} onaylı (TR onay 4 §A) ama {DEFTER.name}'de kalmış")
     for a in defter - {ANAHTAR}:
         bulgu.append(f"E2 defterde beklenmeyen satır {a}")
 
@@ -169,7 +170,7 @@ def main() -> int:
             print("   " + b)
         return 1
     print(f"✅ emir_201_guard: emir paneli cümlesi web yerinde (TRAILING STOP altı · ⓘ terminal.orders) · "
-          f"EN web ile aynı · TR etiket sözleriyle, onaysız defterde [{ozet}]")
+          f"EN web ile aynı · TR etiket sözleriyle, onaylı (TR onay 4 §A) [{ozet}]")
     return 0
 
 

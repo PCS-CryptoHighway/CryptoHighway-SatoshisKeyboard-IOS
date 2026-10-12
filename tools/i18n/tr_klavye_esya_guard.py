@@ -38,8 +38,9 @@ anahtar adları) kapsam dışı (KARAR 57 g).
      ("klavye") — Swift çağrısı ölçülür.
   K6 EN DEĞİŞMEZ — DEGISEN anahtarlarının EN değeri "Keyboard"/"KEYBOARD"
      taşır (TR düzeltmesi EN'e sızmadı).
-  K7 ONAYSIZ DEFTER — DEGISEN anahtarlarının hepsi `klavye_onaysiz_tr.txt`te
-     (KARAR 81: yazan onaylamaz; çıkarma ayrı oturumun işi, kanıtıyla).
+  K7 ONAYSIZ DEFTER — Blok 212 (TR onay 4 §C): 14 satır ONAY → defterde kalmaz;
+     DÜZELT'in yeni metni (K2 · K8 = DUZELT_212) `klavye_onaysiz_tr.txt`te
+     (KARAR 81: yazan onaylamaz). Defterde DEGISEN dışı satır olmaz.
   K8 İSTİSNA CANLI — her İSTİSNA satırının değeri kendi dosyasında BİREBİR.
   K9 VAKUM — tr.lproj tablo ≥ 20 · Swift ≥ 500 · ⓘ TR json ≥ 30 · TR
      değerlerinde "klavye" ailesi ≥ 25 · "Satoshi's Keyboard" ≥ 5.
@@ -98,11 +99,17 @@ ISTISNA: list[tuple[str, str, str, str]] = [
      "dünya adı (aynı sayfa); eşya değil"),
 ]
 
+# Blok 212 (DENETIM-TR-ONAY-4 §C): K2 · K8 DÜZELT — yeni metin yeniden onaysız (KARAR 81).
+DUZELT_212 = {
+    "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.",
+    "trade.leverage.contract.alert",
+}
+
 # Blok 150'nin değiştirdiği TR satırları (anahtar → beklenen TR, dosya adı).
 DEGISEN: dict[str, tuple[str, str]] = {
     "wayin.gate.terminal.key": ("KeyNetwork.strings", "Crypto yuvasına kuşanılı bir klavye."),
     "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.":
-        ("Localizable.strings", "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye."),
+        ("Localizable.strings", "Yalnız Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye."),  # Blok 212 K2 (TR onay 4 §C)
     "forge.empty.items.reason":
         ("Localizable.strings", "Yalnız Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye."),  # Blok 155: işle- → reforge (KARAR 57 f)
     "tier.tut.standard.example": ("Localizable.strings", "Klavye +0 → Klavye +9"),
@@ -111,7 +118,7 @@ DEGISEN: dict[str, tuple[str, str]] = {
     "trade.leverage.contract": ("Localizable.strings",
         "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıraç = klavye seviyesi + 1 (seviye 0 = 1x)."),
     "trade.leverage.contract.alert": ("Localizable.strings",
-        "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıracın, klavyenin seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para."),
+        "Pozisyon açmak için Crypto yuvasına bir klavye kuşan. Kaldıracın, klavyenin seviyesi + 1'dir (seviye 0 = 1x). Oyun içi işlem — yalnızca sanal para birimi."),  # Blok 212 K8
     "trade.leverage.equipToOpen": ("Localizable.strings", "Pozisyon açmak için Crypto yuvasına bir klavye kuşan."),
     "market.err.keyboardBody": ("Localizable.strings", "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın."),  # Blok 155: slot → yuva
     "founder.hero.subtitle": ("Localizable.strings", "3.000 GOLD · KLAVYE · İKİ MASTER"),
@@ -285,8 +292,12 @@ def main() -> int:
         gercek = tr_tablo.get(dosya, {}).get(a)
         if gercek != beklenen:
             bulgu.append(f"K7 {dosya} {a} TR «{gercek}» ≠ «{beklenen}»")
-        if a not in defter:
+        if a in DUZELT_212 and a not in defter:
             bulgu.append(f"K7 {a} onaysız defterde yok (KARAR 81: yazan onaylamaz)")
+        if a not in DUZELT_212 and a in defter:
+            bulgu.append(f"K7 {a} onaylı (TR onay 4 §C) ama onaysız defterde kalmış")
+    for a in defter - set(DEGISEN):
+        bulgu.append(f"K7 defterde beklenmeyen satır {a}")
 
     # K8 istisna canlı
     for d, a, v, gerekce in ISTISNA:
@@ -312,7 +323,7 @@ def main() -> int:
         for b in bulgu:
             print("   " + b)
         return 1
-    print(f"✅ tr_klavye_esya_guard: TR eşya klavye; değişen {len(DEGISEN)} satır defterde, istisna {len(ISTISNA)} canlı [{ozet}]")
+    print(f"✅ tr_klavye_esya_guard: TR eşya klavye; değişen {len(DEGISEN)} satır (onaylı {len(DEGISEN) - len(DUZELT_212)} · onaysız defterde {len(DUZELT_212)}), istisna {len(ISTISNA)} canlı [{ozet}]")
     return 0
 
 

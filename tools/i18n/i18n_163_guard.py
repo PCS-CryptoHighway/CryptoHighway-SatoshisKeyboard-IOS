@@ -46,8 +46,8 @@ DERSLER KARAR 57 · 81 · 87 · 88)
      `daily.card.syncing` okunur.
   O4 HALK ADI — `OrdersViewModel`de halk adı sabiti yok; tablodan okunur.
   D1 BEKLENEN + DEFTER — yeni/değişen satırlar beklenen değerde (EN ve TR);
-     her TR satırı bir `*_onaysiz_tr.txt` defterinde (KARAR 81: yazan
-     onaylamaz). Halk adının EN'i "the Still Hand" … (kartta baş harf büyür →
+     TR satırları Blok 212'de ONAY'landı (TR onay 3 §C2) → hiçbir
+     `*_onaysiz_tr.txt` defterinde kalmaz. Halk adının EN'i "the Still Hand" … (kartta baş harf büyür →
      EN bayt bayt eski söz).
   C1 ÇAĞRI — `WhatRemainsSerit` basamak başlığı
      `WhatRemainsMetin.cogul("whatRemains.a11y.rung"` ile okunur.
@@ -257,8 +257,9 @@ def main() -> int:
             if s:
                 defter.add(s)
     for (_, a), (_, t) in BEKLENEN.items():
-        if t is not None and a not in defter:
-            bulgu.append(f"D1 {a} onaysız defterde yok (KARAR 81: yazan onaylamaz)")
+        # Blok 212: 7 satır ONAY (DENETIM-TR-ONAY-3 §C2) → defterden çıktı; değerler yukarıda sabit.
+        if t is not None and a in defter:
+            bulgu.append(f"D1 {a} onaylı (TR onay 3 §C2) ama bir onaysız defterde kalmış")
 
     # C1 çağrı
     if 'WhatRemainsMetin.cogul("whatRemains.a11y.rung"' not in oku(WR_SERIT):

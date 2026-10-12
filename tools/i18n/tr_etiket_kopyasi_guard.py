@@ -120,7 +120,6 @@ ISTISNA = {
     "lfa.mantra.line1": "LFA mantrası — markanın sesi (Laser Focus Again), CH 1.3'te iki dilde aynı",
     "lfa.mantra.line2": "LFA mantrası — markanın sesi, CH 1.3'te iki dilde aynı",
     "lfa.card.again": "\"AGAIN\" Laser Focus Again adının yankısıdır; çevrilince ad kopar",
-    "fight.gate.stanceChamber": "Fight Arena mekân adı",
     "sk.pro.tus.reinforce": "Pro tuş üçlüsü (ATTACK [K]); kardeşi çevrilirse karışık ad olur",
     "sk.pro.tus.action": "Pro tuş üçlüsü (ATTACK [K]); kardeşi çevrilirse karışık ad olur",
     "sk.pro.baslik": "Pro yüzeyinin adı (MARKET OPS)",

@@ -39,8 +39,8 @@ düğmesi tek söz (iOS Blok 171 `sk-ios-i18n-171`; DERSLER KARAR 57 · 81 · 88
      PARRY/STRIKE kararının dayanağı düşer → 🔴.
   B1 BAĞLA — Swift'te yorum dışı `Text("Connect")` / `"Connect"` düğme
      sabiti yok.
-  D1 BEKLENEN + DEFTER — yeni satırlar beklenen değerde (EN ve TR); her TR
-     satırı `i18n171_onaysiz_tr.txt`de (KARAR 81: yazan onaylamaz).
+  D1 BEKLENEN + DEFTER — yeni satırlar beklenen değerde (EN ve TR); TR
+     satırları Blok 212'de ONAY'landı (TR onay 4 §B) → `i18n171_onaysiz_tr.txt`de kalmaz.
   V1 VAKUM — Fight Arena Swift 5 · beklenen 7 · çağrı ≥ 12 · EN .strings ≥ 20.
 """
 from __future__ import annotations
@@ -219,9 +219,10 @@ def main() -> int:
             bulgu.append(f"D1 EN {a} «{en.get(a)}» ≠ «{e}»")
         if tr.get(a) != t:
             bulgu.append(f"D1 TR {a} «{tr.get(a)}» ≠ «{t}»")
+    # Blok 212: S1–S7 ONAY (DENETIM-TR-ONAY-4 §B) → satırlar defterden çıktı; değerler yukarıda sabit.
     for a in BEKLENEN:
-        if a not in defter:
-            bulgu.append(f"D1 {a} onaysız defterde yok (KARAR 81: yazan onaylamaz)")
+        if a in defter:
+            bulgu.append(f"D1 {a} onaylı (TR onay 4 §B) ama {DEFTER.name}'de kalmış")
     for a in defter - set(BEKLENEN):
         bulgu.append(f"D1 defterde beklenmeyen satır {a}")
 

@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""
+TR ONAY 4 NÖBETİ — DENETIM-TR-ONAY-4-2026-10-12.md §L iOS (iOS Blok 212
+`sk-ios-ayna-212`; KARAR 57 · 81 · 90 · 91 · 92)
+
+═══ NEDEN ═════════════════════════════════════════════════════════════════
+ Taze göz okuması (Blok 204) aynı rolün iOS'ta iki-üç sözle yazıldığını
+ ölçtü: Stance Chamber kapıda İngilizce, sayfada «Duruş Odası» (G-1) ·
+ Modifier aynı ekranda «Değiştirici» ↔ «MODİFİYE» (G-2) · hata cümleleri
+ çoğunlukla "sen", resmi CH'den kalan 15 satırı "siz" (G-3 → KARAR 92) ·
+ «kar al» (kar = snow) ↔ etiket KÂR AL (G-4). EN kesme işareti aynı
+ satırın aynasında bir yüzeyde ’ öbüründe ' (§H → KARAR 91: iki dilde de
+ tek karakter, düz '). ⓘ'de okunmayan üçüncü taraf adı (Pyth, F13 →
+ KARAR 90). Bu nöbet düzeltilen her rolün yeniden ayrışmasını yakalar.
+
+═══ YASALAR ═══════════════════════════════════════════════════════════════
+  D1 BEKLENEN + DEFTER — 19 TR satırı denetim metninde bayt bayt; her biri
+     `tr_onay4_onaysiz_tr.txt`de (KARAR 81: yazan onaylamaz); defterde
+     BEKLENEN dışı satır yok.
+  H1 HATA HİTABI — TR `errors.*` değerlerinde "siz" eki (-ınız/-iniz/-unuz/
+     -ünüz) ve 2. çoğul emir (deneyin · yapın · girin · kullanın …) 0.
+     Gerekçeli istisna yalnız H1_ISTISNA'da (çoğul özne, hitap değil; bayatlarsa 🔴).
+  H2 KÂR AL — TR değerlerde «kar al» 0 (yalnız «kâr al»).
+  H3 DURUŞ ODASI — TR değerlerde «STANCE CHAMBER» 0.
+  H4 DEĞİŞTİRİCİ — TR değerlerde «modifiye» 0.
+  K1 KESME (KARAR 91) — EN+TR tablo değerlerinde (.strings + .stringsdict)
+     ve ⓘ JSON'da harf’harf kıvrık kesme 0. Gerekçeli istisna yalnız
+     ISTISNA'da (bayatlarsa 🔴). Anahtar metni (Swift'in aradığı EN cümle)
+     sayılmaz: anahtar değişirse çağrı kopar.
+  K2 PYTH (KARAR 90) — ⓘ JSON ve tablo değerlerinde «Pyth» 0 (okunmayan
+     kaynak adı oyuncuya gösterilmez; rol adı «on-chain price oracle»).
+  V1 VAKUM — tablo ≥ 20 · TR errors.* ≥ 50 · ⓘ JSON ≥ 60 · K1 taranan değer ≥ 5000.
+"""
+from __future__ import annotations
+import pathlib
+import re
+import sys
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+UYG = KOK / "CryptoHighway"
+LOC = UYG / "Localization"
+BILGI = UYG / "SK" / "Bilgi"
+DEFTER = KOK / "tools" / "i18n" / "tr_onay4_onaysiz_tr.txt"
+
+# DENETIM-TR-ONAY-4 §G-1 · §G-2 · §G-3 · §G-4 (Localizable.strings TR).
+BEKLENEN: dict[str, str] = {
+    "fight.gate.stanceChamber": "DURUŞ ODASI",
+    "MODIFIER": "DEĞİŞTİRİCİ",
+    "Today's Modifier": "Bugünün Değiştiricisi",
+    "errors.auth.invalidEmail": "Lütfen geçerli bir e-posta adresi gir",
+    "errors.auth.weakPassword": "Şifre çok zayıf. Lütfen en az 6 karakter kullan",
+    "errors.auth.wrongPassword": "Yanlış şifre. Lütfen tekrar dene",
+    "errors.auth.tooManyRequests": "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar dene",
+    "errors.auth.network": "Ağ hatası. Bağlantını kontrol edip tekrar dene",
+    "errors.auth.invalidCredential": "E-posta veya şifren doğru değil! Lütfen tekrar dene",
+    "errors.auth.requiresRecentLogin": "Bu işlem için yeni bir kimlik doğrulama gerekiyor. Lütfen tekrar giriş yap",
+    "errors.backend.validation": "Lütfen girdiğin bilgileri kontrol edip tekrar dene",
+    "errors.backend.expiredToken": "Oturumunun süresi doldu. Lütfen tekrar giriş yap",
+    "errors.backend.limitReached": "Bu işlem için limite ulaştın",
+    "errors.http.unauthorized": "Yetkisiz. Lütfen tekrar giriş yap",
+    "errors.http.forbidden": "Bu işlemi gerçekleştirmek için yetkin yok",
+    "errors.http.tooManyRequests": "Çok fazla istek. Lütfen daha sonra tekrar dene",
+    "errors.http.serverError": "Sunucu hatası. Lütfen daha sonra tekrar dene",
+    "errors.social.friendRequestExists": "Bu oyuncuyla zaten bekleyen bir arkadaşlık isteğin var.",
+    "errors.tpsl.takeProfitOutOfBand": "Bu kâr al seviyesi pozisyonun izin verdiği aralığın dışında.",
+}
+
+# K1 gerekçeli istisna: (tablo yolu, anahtar) → neden. Boşaltmak serbest; eklemek karar.
+ISTISNA = {
+    ("tr.lproj/Localizable.strings", "accept_terms_and_privacy"):
+        "hukuki onay cümlesi (Kullanım Koşulları · Gizlilik Sözleşmesi) — hukuki metin Reader'da; "
+        "kesme düzeltmesi Reader onayıyla",
+    # Server içerik aynası: kaynak Server'da hâlâ ’ (Server 206 yalnız ⓘ + i18n'i süpürdü). iOS'ta
+    # düzeltmek aynayı kırar (contentpacks_server_tr_ayna · sefer_icerik); Server düzeltince ayna
+    # izler ve istisna bayatlar (kendiliğinden kapanır).
+    ("en.lproj/DayLedger.strings", "dayLedger.clock.season"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
+    ("en.lproj/DayLedger.strings", "dayLedger.day.closed"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
+    ("tr.lproj/DayLedger.strings", "dayLedger.clock.day"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
+    ("tr.lproj/DayLedger.strings", "dayLedger.clock.week"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
+    ("tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
+    ("tr.lproj/Sefer.strings", "sefer.empty"): "Server aynası — src/features/sefer/sefer.icerik.ts",
+    # Cümle-anahtar: EN değeri anahtara eşit olmalı (doktrin_sesi D7), anahtar Swift literalinde
+    # (Friends.swift · Trade.swift). Düz kesme = anahtar göçü (Swift + iki tablo) → ayrı dilim.
+    ("en.lproj/Localizable.strings", "You’ll no longer see this player in your friends list."):
+        "cümle-anahtar (D7) — Friends.swift literal; anahtar göçü ayrı dilim",
+    ("en.lproj/Localizable.strings", "This will remove your listing from the market.\\n You can’t undo this action."):
+        "cümle-anahtar (D7) — Trade.swift literal; anahtar göçü ayrı dilim",
+}
+
+# H1 gerekçeli istisna: anahtar → neden (bayatlarsa 🔴).
+H1_ISTISNA = {
+    "errors.social.friendAlready":
+        "«Zaten arkadaşsınız.» hitap değil, çoğul özne (sen + öbür oyuncu); DENETIM-TR-ONAY-4 §G-3 15 satıra almadı",
+}
+
+STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
+DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)
+KIVRIK = re.compile(r"(?<=\w)’(?=\w)")
+SIZ_EKI = re.compile(r"[ıiuü]n[ıiuü]z")
+SIZ_EMIR = re.compile(r"\b(?:\w+y[ıiuü]n|yapın|girin|kullanın|edin|seçin|olun|alın|verin|bakın)\b")
+
+
+def tr_kucuk(s: str) -> str:
+    return s.replace("İ", "i").replace("I", "ı").lower()
+
+
+def tablo(yol: pathlib.Path) -> dict[str, str]:
+    d: dict[str, str] = {}
+    for s in yol.read_text(encoding="utf-8").splitlines():
+        m = STRINGS_SATIR.match(s)
+        if m:
+            d.setdefault(m.group(1), m.group(2))
+    return d
+
+
+def main() -> int:
+    bulgu: list[str] = []
+    tablolar = {p: tablo(p) for p in sorted(LOC.glob("*.lproj/*.strings"))}
+    sozluk = {p: DICT_DEGER.findall(p.read_text(encoding="utf-8"))
+              for p in sorted(LOC.glob("*.lproj/*.stringsdict"))}
+    tr_deger = [(p, a, v) for p, t in tablolar.items() if p.parent.name == "tr.lproj" for a, v in t.items()]
+    tr_deger += [(p, "<stringsdict>", v) for p, l in sozluk.items() if p.parent.name == "tr.lproj" for v in l]
+    tr_loc = tablolar.get(LOC / "tr.lproj" / "Localizable.strings", {})
+    en_loc = tablolar.get(LOC / "en.lproj" / "Localizable.strings", {})
+
+    # D1
+    for a, t in BEKLENEN.items():
+        if tr_loc.get(a) != t:
+            bulgu.append(f"D1 TR {a} «{tr_loc.get(a)}» ≠ «{t}»")
+        if a not in en_loc:
+            bulgu.append(f"D1 EN {a} tabloda yok (anahtar silinmez — eksiltme yasak)")
+    defter: set[str] = set()
+    if DEFTER.exists():
+        for s in DEFTER.read_text(encoding="utf-8").splitlines():
+            s = s.split("#", 1)[0].strip()
+            if s:
+                defter.add(s)
+    for a in BEKLENEN:
+        if a not in defter:
+            bulgu.append(f"D1 {a} onaysız defterde yok ({DEFTER.name}; KARAR 81: yazan onaylamaz)")
+    for a in sorted(defter - set(BEKLENEN)):
+        bulgu.append(f"D1 defterde beklenmeyen satır {a}")
+
+    # H1 — H4
+    hata_sayisi = 0
+    h1_goruldu: set[str] = set()
+    for p, a, v in tr_deger:
+        k = tr_kucuk(v)
+        if a.startswith("errors."):
+            hata_sayisi += 1
+            if a in H1_ISTISNA:
+                h1_goruldu.add(a)
+            elif SIZ_EKI.search(k) or SIZ_EMIR.search(k):
+                bulgu.append(f"H1 {p.name} {a} «{v}» siz hitabı (KARAR 92: hata rolü sen)")
+        if re.search(r"\bkar al", k):
+            bulgu.append(f"H2 {p.name} {a} «{v}» «kar al» (tek söz «kâr al»)")
+        if "stance chamber" in k:
+            bulgu.append(f"H3 {p.name} {a} «{v}» «STANCE CHAMBER» (tek söz DURUŞ ODASI)")
+        if "modifiye" in k:
+            bulgu.append(f"H4 {p.name} {a} «{v}» «modifiye» (tek söz değiştirici)")
+
+    for a, neden in H1_ISTISNA.items():
+        if a not in h1_goruldu or not SIZ_EKI.search(tr_kucuk(tr_loc.get(a, ""))):
+            bulgu.append(f"H1 İSTİSNA BAYAT: {a} — sil ({neden[:40]}…)")
+
+    # K1 · K2
+    taranan = 0
+    goruldu: set[tuple[str, str]] = set()
+    for p, t in tablolar.items():
+        ad = f"{p.parent.name}/{p.name}"
+        for a, v in t.items():
+            taranan += 1
+            if KIVRIK.search(v):
+                if (ad, a) in ISTISNA:
+                    goruldu.add((ad, a))
+                else:
+                    bulgu.append(f"K1 {ad} {a} «{v[:70]}» kıvrık kesme ’ (KARAR 91: düz ')")
+            if "Pyth" in v:
+                bulgu.append(f"K2 {ad} {a} «Pyth» (KARAR 90)")
+    for p, l in sozluk.items():
+        for v in l:
+            taranan += 1
+            if KIVRIK.search(v):
+                bulgu.append(f"K1 {p.parent.name}/{p.name} «{v[:70]}» kıvrık kesme ’ (KARAR 91)")
+            if "Pyth" in v:
+                bulgu.append(f"K2 {p.parent.name}/{p.name} «Pyth» (KARAR 90)")
+    bilgi = sorted(BILGI.rglob("*.json"))
+    for p in bilgi:
+        metin = p.read_text(encoding="utf-8")
+        n = len(KIVRIK.findall(metin))
+        if n:
+            bulgu.append(f"K1 ⓘ {p.relative_to(BILGI)} {n} kıvrık kesme ’ (KARAR 91; Server ⓘ aynası bayat mı?)")
+        if "Pyth" in metin:
+            bulgu.append(f"K2 ⓘ {p.relative_to(BILGI)} «Pyth» (KARAR 90 — F13)")
+    for (ad, a), neden in ISTISNA.items():
+        if (ad, a) not in goruldu:
+            bulgu.append(f"K1 İSTİSNA BAYAT: {ad} {a} artık kıvrık kesme taşımıyor — sil ({neden[:40]}…)")
+
+    # V1
+    for ad, sayi, alt in (("tablo", len(tablolar), 20), ("TR errors.*", hata_sayisi, 50),
+                          ("ⓘ JSON", len(bilgi), 60), ("K1 taranan değer", taranan, 5000)):
+        if sayi < alt:
+            bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
+
+    ozet = (f"tablo {len(tablolar)} · TR errors.* {hata_sayisi} · ⓘ JSON {len(bilgi)} · "
+            f"K1 taranan {taranan} · istisna K1 {len(ISTISNA)} · H1 {len(H1_ISTISNA)}")
+    if bulgu:
+        print(f"🔴 tr_onay4_guard: {len(bulgu)} bulgu [{ozet}]")
+        for b in bulgu:
+            print("   ·", b)
+        return 1
+    print(f"✅ tr_onay4_guard: DURUŞ ODASI · DEĞİŞTİRİCİ · hata rolü sen · kâr al · kesme düz · Pyth 0; "
+          f"19 satır onaysız defterde [{ozet}]")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -28,7 +28,8 @@ VoiceOver da aynı İngilizce sözü okuyordu (`ORIGIN, LFA DROP`).
   B4 ONAYSIZ TR — `koken_bandi_onaysiz_tr.txt` (KARAR 81 iOS aynası): her
      satır EN+TR'de var, TR ≠ EN, yinelenmez. Bu dilimde doğan her bant
      anahtarı (`koken.band.*` · `item.band.*`) ya defterdedir ya `ONAYLI`da
-     (onaylayan ayrı oturum + kanıt). Yazan oturum satırı çıkarmaz.
+     (onaylayan ayrı oturum + kanıt). Yazan oturum satırı çıkarmaz. `ONAYLI`
+     satırı defterde kalmaz ve TR değeri onaylı değere bayt bayt eşittir (Blok 212).
   B5 İSTİSNA BAYAT — `ISTISNA` girdisinin dizesi gövdesinde artık yoksa 🔴.
   B6 TARİH DAMGASI — `RelicTime.stampLabel` uygulama dilinde basar: biçimci
      yereli `en_US_POSIX` değildir, büyük harf `.dil` kipindedir (TR'de ay
@@ -98,13 +99,28 @@ KANON = {
 KANONIK_AD = ("LFA",)  # KARAR 57/58 — TR'de çevrilmez
 YENI_ONEK = ("koken.band.", "item.band.")
 # Onaylanan satır (ayrı oturum, kanıtıyla) defterden buraya taşınır.
-ONAYLI: dict[str, str] = {}
+# Blok 212: 11 satır ONAY — DENETIM-TR-ONAY-3-2026-10-09.md §B (Blok 168 §L iOS (1)).
+# Değer sabittir: TR değişirse satır yeniden onaysıza girer (B4 ONAYLI DEĞER).
+ONAYLI: dict[str, str] = {
+    "item.band.owned": "ELİNDE",
+    "item.band.level": "SEVİYE",
+    "item.band.mastery": "USTALIK",
+    "item.band.forged": "REFORGE EDİLDİ",
+    "item.band.gilded": "YALDIZLI",
+    "koken.band.origin": "KÖKEN",
+    "koken.band.earned": "KAZANILDI",
+    "koken.band.first10k": "İLK 10.000",
+    "item.band.consumed": "REFORGE'DA HARCANIR — YUVA TAŞIMAZ",
+    "item.band.equippedDojo": "KUŞANILI · DŌJŌ YUVASI %d",
+    "item.band.equippedMarket": "KUŞANILI · MARKET YUVASI %d",
+}
 
 ISTISNA = {
     (SAHNE, "MAX"): "kanonik seviye tavanı — aynı rolün TR'si de MAX "
                     "(`kunye.ladder.range.max` · `tier.tut.primal.range`)",
 }
 
+BELIRTEC = re.compile(r"%\d+\$d")  # %1$d ≡ %d: konumlu belirteç metin değişikliği değil
 KAPI = re.compile(r"(?:AppLocale\.t|SicilMetin\.t)\(\s*\"((?:[^\"\\]|\\.)*)\"")
 LITERAL = re.compile(r"\"((?:[^\"\\]|\\.)*)\"")
 ARA_DEGER = re.compile(r"\\\((?:[^()]|\([^()]*\))*\)")
@@ -278,6 +294,12 @@ def denetle(kok: Path = KOK) -> tuple[list[str], dict]:
     for a in sorted(kul_adlar):
         if a.startswith(YENI_ONEK) and a not in gorulen and a not in ONAYLI:
             ihlal.append(f"B4 ONAYSIZ TR DEFTERDE DEĞİL: `{a}` (KARAR 81: yazan onaylamaz).")
+    for a, v in ONAYLI.items():
+        if a in gorulen:
+            ihlal.append(f"B4 ONAYLI SATIR DEFTERDE KALMIŞ: `{a}`.")
+        if BELIRTEC.sub("%d", tr["Localizable"].get(a) or "") != BELIRTEC.sub("%d", v):
+            ihlal.append(f"B4 ONAYLI DEĞER DEĞİŞTİ: `{a}` TR «{tr['Localizable'].get(a)}» ≠ onaylı «{v}» "
+                         "(yeni metin onaysız deftere girer — KARAR 81).")
 
     for (f, ham), neden in ISTISNA.items():
         if (f, ham) not in istisna_goruldu:

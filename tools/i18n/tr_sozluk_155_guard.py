@@ -42,8 +42,8 @@ Blok 150'nin hükme girmeyen üç bulgusu:
   K1 KAPAT — `Market.swift` kapat düğmeleri `AppLocale.t("market.close.*")`
      ile; "Close\\n…" sabiti yok. EN `market.close.*` "Close\\nShort/Long/All";
      TR "Short\\nKapat" · "Long\\nKapat" · "Tümünü\\nKapat" (EN sözcüğe ek yok).
-  D1 BEKLENEN + DEFTER — DEGISEN_TR'nin her satırı beklenen değerde ve bir
-     `*_onaysiz_tr.txt` defterinde (KARAR 81: yazan onaylamaz). DEGISEN_EN
+  D1 BEKLENEN + DEFTER — DEGISEN_TR'nin her satırı beklenen değerde; Blok 212'de
+     ONAY'landı (TR onay 3 §C · 4 §C) → hiçbir `*_onaysiz_tr.txt` defterinde kalmaz. DEGISEN_EN
      beklenen değerde.
   I1 İSTİSNA CANLI — her istisna değeri dosyasında birebir (bayatlarsa 🔴).
   V1 VAKUM — tr.lproj tablo ≥ 20 · Swift ≥ 500 · TR "reforge" ≥ 40 · TR
@@ -342,8 +342,9 @@ def main() -> int:
         gercek = tr_deger.get((dosya, a))
         if gercek != beklenen:
             bulgu.append(f"D1 TR {dosya} {a} «{gercek}» ≠ «{beklenen}»")
-        if a not in defter:
-            bulgu.append(f"D1 {a} onaysız defterde yok (KARAR 81: yazan onaylamaz)")
+        # Blok 212: hepsi ONAY (DENETIM-TR-ONAY-3 §C · TR-ONAY-4 §C) → defterlerden çıktı; değer yukarıda sabit.
+        if a in defter:
+            bulgu.append(f"D1 {a} onaylı (TR onay 3 §C / 4 §C) ama bir onaysız defterde kalmış")
     for (dosya, a), beklenen in DEGISEN_EN.items():
         gercek = en_deger.get((dosya, a))
         if gercek != beklenen:

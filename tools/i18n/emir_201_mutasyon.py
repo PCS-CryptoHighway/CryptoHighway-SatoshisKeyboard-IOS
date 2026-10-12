@@ -42,7 +42,7 @@ MUTASYONLAR = [
     ("M2 EN web'den sapar (nokta eklendi)", "E1", EN, "stop are optional\";", "stop are optional.\";"),
     ("M3 TR başka söz", "E2", TR, "isteğe bağlıdır", "opsiyoneldir"),
     ("M4 TR satırı silindi", "E2", TR, TR_SATIR, ""),
-    ("M5 onaysız defterden satır çıktı", "E2", DEFTER, "\nterminal.order.optional ", "\n#terminal.order.optional "),
+    ("M5 onaylı satır deftere geri döner (Blok 212)", "E2", DEFTER, "\n# Blok 212 (", "\nterminal.order.optional\n# Blok 212 ("),
     ("M6 TR etiket sözü değişti, cümle eskide kaldı", "E3", TR,
      '"sk.terminal.trail" = "İZLEYEN STOP";', '"sk.terminal.trail" = "TAKİP EDEN STOP";'),
     ("M7 EN cümle etiket adını kaybetti", "E3", EN, "and trailing stop are", "and trail are"),

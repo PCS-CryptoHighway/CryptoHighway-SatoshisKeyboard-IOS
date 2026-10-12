@@ -3,10 +3,4 @@
 # TR'yi görür; onay durumu burada durur. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c):
 # onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup satırı silmesi,
 # DURUM'da kanıtıyla.
-uyanis.baglanti.bagla                # Blok 163 · bağlama düğmesi tek söz (web Blok 160 wallet:offer.connect) · «Hesabı bağla»
-orders.presence.line                 # Blok 163 · Order kartı alt satırı · «%1$@ kişi · Order'ın #%2$d sırada · %3$@»
-orders.presence.line.solo            # Blok 163 · Order kartı alt satırı (üye 0) · «Order'ın #%1$d sırada · The Convergence · %2$@»
-orders.presence.mine                 # Blok 163 · Order kartı katkı · «katkın %@»
-orders.presence.mine.zero            # Blok 163 · Order kartı katkı 0 (ZERO LAW) · «ilk katkın seni bekliyor»
-activity.gameModules.live            # Blok 163 · GAME MODULES çipi (DŌJŌ özel ad) · «DŌJŌ CANLI»
-daily.card.syncing                   # Blok 163 · Daily Challenge sayacı yüklenirken · «EŞİTLENİYOR»
+# Blok 212 (2026-10-12): 7 satır ONAY — DENETIM-TR-ONAY-3-2026-10-09.md §C2 (Blok 168 §L iOS (2)) → çıkarıldı; değerler i18n_163_guard D1'de sabit.

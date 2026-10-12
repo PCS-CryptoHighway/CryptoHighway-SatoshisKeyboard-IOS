@@ -3854,7 +3854,7 @@
 "auth.verify.prompt" = "Enter your verification code";
 "auth.verify.checkInbox" = "Please check your inbox and enter it below.";
 
-"purchase.notCompleted" = "Not completed — Apple didn’t finish the purchase. You were not charged; you can tap again.";
+"purchase.notCompleted" = "Not completed — Apple didn't finish the purchase. You were not charged; you can tap again.";
 
 /* ── SK KABUĞU (KABUK DİLİ PARTİSİ · taslak 2026-09-24) ─────────────────
    Anahtarlar koddaki AppLocale.t(_:value:) çağrılarıyla birebir; EN değer

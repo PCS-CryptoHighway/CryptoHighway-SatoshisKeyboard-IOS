@@ -4,4 +4,4 @@
 # Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) +
 # rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla. (Satır silinince nöbetin
 # beklenen defter kümesi de aynı commit'te güncellenir.)
-terminal.order.optional              # Blok 201 · emir paneli dipnotu (etiket sözleri sk.terminal.sl/tp/trail; SOZLUK) · «Zarar durdur, kâr al ve izleyen stop isteğe bağlıdır»
+# Blok 212 (2026-10-12): 1 satır ONAY — DENETIM-TR-ONAY-4-2026-10-12.md §A E1 → çıkarıldı; değer emir_201_guard E2'de sabit.

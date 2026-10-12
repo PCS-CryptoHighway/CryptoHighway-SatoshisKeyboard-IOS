@@ -68,7 +68,7 @@ MUTASYONLAR = [
     ("M2 KEYBOARD & MASTER", TR, '"sk.ors.secici.baslik" = "KLAVYE VE MASTER";',
      '"sk.ors.secici.baslik" = "KEYBOARD & MASTER";'),
     ("M3 KEYBOARDS", TR, '"sk.ors.secici.klavyeler" = "KLAVYELER";', '"sk.ors.secici.klavyeler" = "KEYBOARDS";'),
-    ("M5 TR anahtar silindi", TR, '"sk.ors.secici.trial" = "Deneme · reforge edilmez";\n', ''),
+    ("M5 TR anahtar silindi", TR, '"sk.ors.secici.trial" = "Deneme · reforge edilemez";\n', ''),
     ("M8 kanonik liste budandı", KANON, "KANONIK = [\n    'Streak', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',\n",
      "KANONIK = [\n"),
     ("M9 karar satırı susturuldu", NOBET, "            if t is None or t != e:\n", "            if t is None:\n"),

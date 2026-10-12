@@ -58,6 +58,8 @@ KOK = Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
 LOC = UYG / "Localization"
 ONAYSIZ = Path(__file__).resolve().parent / "a11y_onaysiz_tr.txt"
+# Blok 212 (DENETIM-TR-ONAY-4 §C A1): onaylanan satır defterden buraya, değeriyle.
+ONAYLI = {"a11y.relics.owned": "%2$d relic'ten %1$d elde"}
 
 # A1 — yalnız özel ad; gerekçe zorunlu (A4 bayatı yakalar).
 ISTISNA = {
@@ -347,6 +349,12 @@ def main() -> int:
             ihlal.append(f"A3 defter satırı EN/TR'de yok: {k}")
         elif en[k] == tr[k]:
             ihlal.append(f"A3 defter satırı TR'si EN kopyası: {k}")
+    # Blok 212: A1 ONAY (DENETIM-TR-ONAY-4 §C) → defterden çıktı; değer sabit (değişirse yeniden onaysız).
+    for k, v in ONAYLI.items():
+        if k in onaysiz:
+            ihlal.append(f"A3 onaylı satır defterde kalmış: {k}")
+        if tr.get(k) != v:
+            ihlal.append(f"A3 onaylı TR değeri değişti: {k} «{tr.get(k)}» ≠ «{v}» (yeni metin onaysız deftere — KARAR 81)")
 
     # A7 — anlam eki + kesmeli ekli kesir
     for k in sorted(tr):
