@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-12 · iOS Blok 207 · açılış hang gerilemesi — yük ayrımı: 2009 `edf9a926` vs a769d055 aynı sim/aynı yük → **GERİLEME YOK** (dal `sk-ios-perf-207` ← sk a769d055, worktree `../IOS-perf-207`; Fable 5.1 · High; orkestra dilimi, kod yazılmadı)
+- **Ölçüm:** SK-tf-203 klonu, imzalı Release ×2 (tek dd, silindi), `scripts/acilis-olc.sh` 3+3 × 45 s, yük kapısı < 40 sonra ard arda. 2009: **985/855/824 ms** (load 89–117) · a769d055: **798/937/714 ms** (load 34–180); kararlı 1,5–2,0 ms/s, hang 0. Tam tablo `karne/perf-207/RAPOR.md`.
+- **Hüküm:** 453 commit hang'i uzatmıyor; tf-203'ün +300 ms'i ortam (sim SK-m1c→SK-tf-203 ve/veya yük) — payı **ölçülemedi**. Bisect ve düzeltme dalı açılmadı; kaydırma probu koşulmadı (iş metni: fark yoksa dur). Sim kapatıldı.
+
 ## 2026-10-11 · iOS Blok 201 · emir paneline "isteğe bağlı" cümlesi (web `terminalScreen:order.optional` + local SK `OrderPanel.tsx:248` aynası; eksiltme) (dal `sk-ios-emir-201` ← `sk-ios-ayna-185` 792aa12e, worktree `../IOS-emir-201`; sunucu kökü `Server-180`; Opus 5.5 · High; orkestra local_0cfd5750) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 201)
 - **(0) ölçüm:** web `OrderPanel.tsx` iki emir formu da TRAILING STOP alanının altında, maliyet listesinden önce `text-[10px] text-amber-faint` dipnot satırı «Stop-loss, take-profit and trailing stop are optional» + ⓘ `terminal.orders` basar; web TRAILING STOP etiketi ⓘ'siz. Web TR yok (`tr-pending.json` › terminalScreen `order.optional`, EN'e düşer). iOS `SKEmirPaneli` satırı basmıyor, tabloda karşılığı yok; ⓘ `terminal.orders` TRAILING STOP etiketinde.
 - **(1) 🔴** yeni nöbet `tools/i18n/emir_201_guard.py` (E1 EN web ile bayt bayt · E2 TR + onaysız defter · E3 etiket sözleri · Y1 yer: trail alanından sonra, kotasyondan önce, yanında ⓘ · Y2 tek ⓘ · Y3 rol `SKYuzeyDurumu` · V1) → ilk koşu **🔴 10**; `NOBET_TABANI` 452 → **453**.
