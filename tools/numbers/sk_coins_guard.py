@@ -265,7 +265,11 @@ def main():
             kullanilan |= set(re.findall(r'"([^"]+)"', mm.group(1)))
         if "metinAnahtari" in kod and ("SKKasaHatasi" in kod or "SKResmiAlimHatasi" in kod):
             for blok in re.finditer(r"var metinAnahtari: String \{(.*?)\n    \}", kod, re.S):
-                kullanilan |= set(re.findall(r'return "([^"]+)"', blok.group(1)))
+                # Blok 210: `.hesapGerekli` onaylı hesap cümlesini Localizable'dan
+                # okur (`sk.paket.hata.hesap`, `SKKasaHatasi.metin`); `sk.*`
+                # anahtarı SKCoin tablosunun değildir, burada sayılmaz.
+                kullanilan |= {a for a in re.findall(r'return "([^"]+)"', blok.group(1))
+                               if not a.startswith("sk.")}
     eksik = sorted(kullanilan - set(yedek))
     olu = sorted(set(yedek) - kullanilan)
     if eksik:

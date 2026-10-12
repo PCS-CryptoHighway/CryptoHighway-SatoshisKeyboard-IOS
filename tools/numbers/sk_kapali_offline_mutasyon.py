@@ -1,5 +1,5 @@
 """
-`sk_kapali_offline_guard` mutasyon sınavı (Blok 208).
+`sk_kapali_offline_guard` mutasyon sınavı (Blok 208 · Blok 210 hesap ayrımı M11–M22).
 
 Kaynağı GEÇİCİ bir kopyaya alır (çalışma ağacına yazmaz — eşzamanlı düzenleme
 kaybı dersi), her mutasyonu tek tek uygular ve nöbetin KIRMIZI döndüğünü
@@ -45,6 +45,44 @@ MUTASYONLAR = [
      "if case .failure = sonuc, self?.home == nil { self?.okunamadi = true }", "_ = sonuc"),
     ("M10 yeni ekran 404'ü OFFLINE basar (LSA)", "SK/Lsa/SKLsaEkrani.swift",
      "vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin", "SKM3KokDurumu.offline.metin"),
+    # ── Blok 210: hesap isteyen cevap (401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED) ──
+    ("M11 Train hesap satırı yine OFFLINE", "SK/Train/SKTrainServisi.swift",
+     'case .hesapGerekli:  return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")',
+     'case .hesapGerekli:  return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")'),
+    ("M12 kök sınıflaması 401'i yine OFFLINE sayar", "SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "case .failure(let e) where hesapIster(e): return .hesap", "case .failure(let e) where hesapIster(e): return .offline"),
+    ("M12b hesapIster 401'i unutur", "SK/Ekranlar/SKM3KokYoklamasi.swift",
+     'case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return true',
+     'case (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return true'),
+    ("M13 Events kartı hesap ayrımını düşürür", "SK/Ekranlar/Events/SKEventsKoku.swift",
+     "servis.hesap ? SKM3KokDurumu.hesap.metin : (servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)",
+     "servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin"),
+    ("M14 Uyanış Arcade 401'i yine modulKapali sayar", "SK/Uyanis/SKUyanisArcadeServisi.swift",
+     'case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli\n        case (404, _): return .modulKapali',
+     'case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"): return .modulKapali'),
+    ("M15 ölü offlineMi geri gelir", "SK/Servis/SKM3Istemci.swift",
+     "    nonisolated private static func ilkDeger",
+     "    static func offlineMi(_ e: Error) -> Bool {\n        let h = SKArcadeHatasi.sinifla(e)\n"
+     "        return h == .modulKapali || h == .ulasilamadi || h == .hesapGerekli\n    }\n\n"
+     "    nonisolated private static func ilkDeger"),
+    ("M16 SKPiyasaDurumu.hatadan hesabı kapalı sayar", "SK/Bilesen/SKPiyasaParcalari.swift",
+     "case .hesapGerekli: return .hesap", "case .hesapGerekli: return .kapali"),
+    ("M17 BtcFall hesap satırı silinir, joker 401'i yutar", "SK/BtcFall/SKBtcFallServisi.swift",
+     'case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli\n'
+     '        case (404, _), (403, _), (409, _): return .modulKapali',
+     'case (404, _), (403, _), (409, _): return .modulKapali'),
+    ("M18 Kasa tarihçesi hesabı OFFLINE sayar", "SK/Coin/SKCoinServisi.swift",
+     "kasa = h == .kapali ? .kapali : (h == .hesapGerekli ? .hesap : .offline)", "kasa = h == .kapali ? .kapali : .offline"),
+    ("M19 Coins kasa satırı hesap dalında OFFLINE yazar", "SK/Coin/SKCoinsGovdesi.swift",
+     "        case .hesap:\n            SKYuzeyDurumu(metin: SKM3KokDurumu.hesap.metin)",
+     '        case .hesap:\n            SKYuzeyDurumu(metin: SKCoinMetin.t("coin.kasa.cevrimdisi"))'),
+    ("M20 Kata merdiveni hesap düşüşünü OFFLINE basar", "View/Main/Games/FightArena/DojoGateView.swift",
+     "vm.hesapGerekli ? SKM3KokDurumu.hesap.metin : SKM3KokDurumu.offline.metin", "SKM3KokDurumu.offline.metin"),
+    ("M21 Uyanış Arcade tur kapısı yine try?", "SK/Uyanis/SKUyanisArcadeServisi.swift",
+     "let _: SKArcadeTurDTO = try await istek(", "let _: SKArcadeTurDTO? = try? await istek("),
+    ("M22 LFK kökü hesap ayrımını düşürür", "SK/Lfk/SKLaserEkrani.swift",
+     "vm.hesap ? SKM3KokDurumu.hesap.metin : (vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)",
+     "vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin"),
 ]
 
 
