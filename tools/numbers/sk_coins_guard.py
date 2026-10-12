@@ -309,7 +309,9 @@ def main():
         ihlal.append("K10 Caravan onayı oyuncunun Gold'unu tek kaynaktan (`userVM.goldMetni`) okumuyor.")
 
     # ═══ K12 · HATA YERİNDE ═══════════════════════════════════════════════
-    hata_cizimi = "SKCoinMetin.t(hata.metinAnahtari)"
+    # Blok 211: satır `hata.metin` okur (hesap duvarı onaylı hesap cümlesi; öteki
+    # retler SKCoinMetin). Çizimin YERİ değişmedi — yalnız okunan alan.
+    hata_cizimi = "SKYuzeyDurumu(metin: hata.metin,"
     fns = {ad: kodlar[CARAVAN][ga:gs] for ad, ga, gs, _ in fonksiyonlar(kodlar[CARAVAN])}
     sk = fns.get("satirKarti")
     if sk is None:

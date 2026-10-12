@@ -71,7 +71,7 @@ MUTASYONLAR = [
      "if servis.alimHatasiSatiri == satir.itemCode, let hata = servis.alimHatasi {",
      "if let hata = servis.alimHatasi {"),
     ("M16 Caravan reddi satırdan silinir", "K12", CARAVAN,
-     "                if servis.alimHatasiSatiri == satir.itemCode, let hata = servis.alimHatasi {\n                    SKYuzeyDurumu(metin: SKCoinMetin.t(hata.metinAnahtari), renk: .rdlZarar)\n                }\n",
+     "                if servis.alimHatasiSatiri == satir.itemCode, let hata = servis.alimHatasi {\n                    SKYuzeyDurumu(metin: hata.metin, renk: .rdlZarar)\n                }\n",
      ""),
     ("M17 Kasa durum satırı REVIEW'dan sonra", "K12", KASA,
      "                    durumSatiri(denetim, canli: canli)\n", ""),
