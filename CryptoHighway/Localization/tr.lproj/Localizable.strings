@@ -4210,7 +4210,7 @@
 "sk.ajan.rota.packs" = "Paketler";
 "sk.ajan.rota.inventory" = "Envanterin";
 "sk.ajan.rota.leaderboards" = "Liderlik tabloları";
-"sk.ajan.rota.legend" = "Satoshi’s Keyboard";
+"sk.ajan.rota.legend" = "Satoshi's Keyboard";
 "sk.ajan.rota.council" = "Konsey";
 "sk.ajan.rota.vote" = "Oylama";
 "sk.ajan.rota.hall" = "Şampiyonlar Salonu";
@@ -4237,7 +4237,7 @@
 "sk.ajan.sozluk.lfa" = "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
 "sk.ajan.sozluk.mergeFall" = "Düşen tuşlar bir üst kademeye birleşir. Düşme hızı BTC'nin canlı bir dakikalık oynaklığını izler.";
 "sk.ajan.sozluk.manipulation" = "Manipülasyon modu emirlerinin fiyatı gerçekten oynattığı oyun içi bir piyasadır; sanal token lansmanları, pump'lar ve rug'lar.";
-"sk.ajan.sozluk.keeper" = "Tek bir Satoshi’s Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, sahibinin kalkanının indiği bir gün el değiştirir.";
+"sk.ajan.sozluk.keeper" = "Tek bir Satoshi's Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, sahibinin kalkanının indiği bir gün el değiştirir.";
 "sk.ajan.sozluk.perps" = "Perps akışı grafiğin yanında gerçek oyuncuların büyük açılışlarını ve likidasyonlarını gösterir. Herkes aynı akışı görür.";
 "sk.ajan.sozluk.chat" = "Fun sohbeti açıktır. Ranked'de sohbet yoktur.";
 "sk.ajan.sozluk.notifications" = "Üç bildirim: likidasyon yaklaşıyor, ödül indi, ilk 100'den düştün.";
@@ -4469,7 +4469,7 @@
 "sk.m3.piyasa.lansman" = "LANSMANIN";
 "sk.m3.piyasa.lansman.canta" = "LANSMAN ÇANTASI";
 "sk.m3.piyasa.lansman.cantaYok" = "LANSMAN ÇANTASI SATILDI YA DA DEV ALIMI YOK";
-"sk.m3.piyasa.lansman.kilitli" = "ARZIN BU KADARI SANA VESTING’DE · HENÜZ SATILAMAZ";
+"sk.m3.piyasa.lansman.kilitli" = "ARZIN BU KADARI SANA VESTING'DE · HENÜZ SATILAMAZ";
 "sk.m3.piyasa.lansman.rug" = "LANSMAN ÇANTASINI SAT";
 "sk.m3.piyasa.lansman.rugKural" = "SATIŞ ŞERİTTE YARATICININ OLARAK GÖRÜNÜR";
 "sk.m3.piyasa.lansman.rugOnay" = "ONAYLA · BÜTÜN LANSMAN ÇANTASINI SAT";
