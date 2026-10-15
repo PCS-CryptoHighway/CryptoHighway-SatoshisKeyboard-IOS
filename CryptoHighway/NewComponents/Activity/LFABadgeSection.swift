@@ -210,9 +210,9 @@ struct LFABadgeSection: View {
                     .foregroundStyle(Color.brandGold)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    // Sunucunun `displayName`i "<KOD> Badge" (ham kayıt);
-                    // eşya kodu geldiyse oyuncunun gördüğü eşya adı okunur.
-                    Text(active.itemCode.map { lfaVM.pasifEsyaAdi($0) } ?? active.displayName)
+                    // KARAR 105 · Server 304: `passiveName` (katalog adı) ??
+                    // envanter/kuşanılı sunucu adı ?? kod; kod yoksa `displayName`.
+                    Text(verbatim: active.pasifAdi(katalog: lfaVM.katalogAdi))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(Color.brandGold)
 

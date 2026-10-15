@@ -44,9 +44,13 @@ struct BadgeStatus: Decodable {
         let passiveLevel: Int?
         /// `ACTIVE` | `DORMANT` (eski sunucu göndermez → `nil`).
         let passiveState: String?
+        /// KARAR 105 · Server Blok 304 add-only: pasif eşyanın katalog adı
+        /// (uyuyan pasifte de dolu; katalogda yoksa `null`). Eski sunucu
+        /// göndermez → `nil`; çözüm kırılmaz (`decodeIfPresent`).
+        let passiveName: String?
 
         private enum CodingKeys: String, CodingKey {
-            case setId, itemCode, displayName, description, passives, passiveLevel, passiveState
+            case setId, itemCode, displayName, description, passives, passiveLevel, passiveState, passiveName
         }
 
         /// 🔴 ÇÖZÜM DÜŞÜYORDU (U2 10-08, Server kaynağıyla ölçüldü): sunucu
@@ -70,6 +74,14 @@ struct BadgeStatus: Decodable {
             }
             passiveLevel = try c.decodeIfPresent(Int.self, forKey: .passiveLevel)
             passiveState = try c.decodeIfPresent(String.self, forKey: .passiveState)
+            passiveName = (try? c.decodeIfPresent(String.self, forKey: .passiveName)) ?? nil
+        }
+
+        /// Rozet pasif çipinin adı: `passiveName ?? katalog(itemCode) ?? itemCode`
+        /// (KARAR 105); kod da yoksa sunucunun `displayName`i.
+        func pasifAdi(katalog: (String) -> String?) -> String {
+            guard let itemCode else { return displayName }
+            return EsyaAdi.goster(passiveName ?? katalog(itemCode), kod: itemCode)
         }
 
         var uyuyor: Bool { passiveState == LFAPasifDurumu.uyuyor }

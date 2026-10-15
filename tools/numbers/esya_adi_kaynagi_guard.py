@@ -29,6 +29,9 @@ EŞYA ADI KAYNAĞI NÖBETİ — KARAR 105 (DERSLER) · Denetim Blok 287
      ama defterde olmayan satır 🔴. Onayla boşalırsa dosya kalır.
   K1 KÜNYE (Blok 306, KARAR 105 b) — `ItemStageView` künye alt satırı
      ham `item.itemCode` basmaz; `EsyaAdi.goster(item.name, kod:)`.
+  R2 ROZET PASİFİ (Server 304) — `ActiveBadge` `passiveName: String?`'i
+     `decodeIfPresent` ile okur; aktif rozet başlığı `pasifAdi(katalog:)` =
+     `passiveName ?? katalogAdi ?? itemCode` (stat etiketine düşmez).
   K2 HAT KATKISI (Blok 306 eki) — `LineDepthRail` katkı listesi parça
      kodunu basmaz (`Text(verbatim: parca.itemCode)` 0); `parca.esyaAdi`
      yerine `EsyaAdi.goster(parca.name, kod:)` okur; `HatParcasi` (saf çekirdek,
@@ -265,6 +268,18 @@ def main() -> int:
             olculemedi.append("R1 SetItem bulunamadı")
         elif re.search(r"switch\s+itemCode", g):
             ihlal.append("R1 `SetItem` adı koddan sabit tabloyla seçiyor (`switch itemCode`)")
+
+    if ROZET.exists() and ROZET_KESIT.exists():
+        r = yorumsuz(ROZET.read_text(encoding="utf-8"))
+        ab = govde(r, "struct ActiveBadge")
+        if ab is None or not re.search(r"\blet\s+passiveName\s*:\s*String\?", ab) \
+                or "decodeIfPresent(String.self, forKey: .passiveName)" not in ab:
+            ihlal.append("R2 `ActiveBadge.passiveName` opsiyonel okunmuyor (Server 304)")
+        pg = govde(r, "func pasifAdi(katalog:")
+        if pg is None or "passiveName ?? katalog(itemCode)" not in pg or "EsyaAdi.goster" not in pg:
+            ihlal.append("R2 `ActiveBadge.pasifAdi` `passiveName ?? katalog ?? kod` kuralını taşımıyor")
+        if "active.pasifAdi(katalog: lfaVM.katalogAdi)" not in yorumsuz(ROZET_KESIT.read_text(encoding="utf-8")):
+            ihlal.append("R2 aktif rozet başlığı `active.pasifAdi(katalog:)` okumuyor")
 
     # ── V1 vakum ───────────────────────────────────────────────────────
     if len(swiftler) < 500:
