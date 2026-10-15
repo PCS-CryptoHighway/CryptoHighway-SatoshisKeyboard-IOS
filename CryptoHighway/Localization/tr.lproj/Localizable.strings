@@ -4709,7 +4709,7 @@
 "currency.gold.name" = "GOLD";
 "friends.remove.done" = "Arkadaş listenizden kaldırıldı.";
 "friends.remove.title" = "Arkadaş kaldırılsın mı?";
-"friends.remove.body" = "Artık bu oyuncuyu arkadaş listenizde görmeyeceksiniz.";
+"friends.remove.body" = "Artık bu oyuncuyu arkadaş listende görmeyeceksin.";
 "header.coin.upnl" = "uPNL";
 "history.detail.rate" = "Oran";
 "language.option.english" = "İngilizce";
