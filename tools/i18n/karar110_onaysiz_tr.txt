@@ -62,3 +62,17 @@
 # iOS Blok 347 (orkestra KARARI; KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»): CoinDetailView alt CTA başlıkla
 # anahtar paylaşıyordu (`page.trade` «İşlem») → yeni anahtar `page.trade.cta` (EN "Trade"). Onay sonra.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	page.trade.cta	İşlem Yap
+# iOS Blok 347 (KARAR 103 a: TR'de İngilizce trade/trading/trader 0; rol koddan ölçüldü, DURUM Blok 347): Trade ekranı
+# (ölü «Trade / Ask» · «No Trade Yet!») · menü kategori başlığı (ölü «TRADE REFORGE»; Trade = modül adı «İŞLEM») · lonca
+# satırı ×2 + LFA rehberi (RN 0bc4aeb5 bayt bayt) · geçmiş detay başlığı · pozisyon boş CTA · pazar geçmişi boş hâl.
+# sk.cekmece.trade + sk.bolum.market.trade Server aynası (Server 241 İŞLEM, nöbet kökü TRADE) — dokunulmadı, TD adlı istisna.
+# Onay sonra (onay 50).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Trade / Ask	İşlem / İstekler
+CryptoHighway/Localization/tr.lproj/Localizable.strings	No Trade Yet!	Henüz İşlem Yok!
+CryptoHighway/Localization/tr.lproj/Localizable.strings	TRADE REFORGE	İŞLEM REFORGE
+CryptoHighway/Localization/tr.lproj/Localizable.strings	orderhub.feeds.line	Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	orderhub.feeds.quiet	Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tutorial.hurts.i1.d	Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	page.tradeDetail	İşlem Detayı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.positions.emptyCta	Hemen pozisyon aç!
+CryptoHighway/Localization/tr.lproj/Localizable.strings	history.market.emptyBody	Terminal pazarında tamamladığın işlemler burada görünür.

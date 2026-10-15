@@ -163,13 +163,13 @@
 "You Have No Notifications Yet" = "Yeni Bir Bildiriminiz Yok";
 
 //Profile View
-"Trade / Ask" = "Trade / Ask";
+"Trade / Ask" = "İşlem / İstekler";
 "Sales / Bid" = "Satışlar / İstekler";
 
 //Trade View
 "Your Requests" = "Sizin İstekleriniz";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
-"No Trade Yet!" = "Henüz Trade Yok!";
+"No Trade Yet!" = "Henüz İşlem Yok!";
 "Loading more..." = "Daha fazlası yükleniyor...";
 "Retry loading more" = "Daha fazlasını yüklemeyi yeniden dene";
 "No Requests Yet!" = "Henüz İstek Yok!";
@@ -1868,7 +1868,7 @@
 /* W8 (2026-08-15) — kategori başlıkları: betimleyiciler TR, [K] (Trade/Forge) EN kalır */
 "ACCOUNT MANAGEMENT" = "HESAP YÖNETİMİ";
 "TRY TRAIN" = "ANTRENMAN";
-"TRADE REFORGE" = "TRADE REFORGE";
+"TRADE REFORGE" = "İŞLEM REFORGE";
 "FUN GAMES" = "OYUNLAR";
 "DAILY" = "GÜNLÜK";
 "MARKETPLACE" = "PAZAR";
@@ -1998,9 +1998,9 @@
 /* W7 Y-01k — OrderHub nesri [Ç]; reader.loading.title [K] — kanonik sahne
    adı, BİLEREK EN (The Reader kimliği çevrilmez, F3.1) */
 "orderhub.percapita.explain" = "Sıralama kişi başı disiplinle — büyüklüğü ne olursa olsun her Order kazanabilir.";
-"orderhub.feeds.line" = "Her zincir, her trade %@ saflarını besler. Yalnız değilsin.";
+"orderhub.feeds.line" = "Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.";
 /* orderhub.feeds.quiet — `feeds.line`in KANITSIZ hâli (EN ikiziyle lock-step) */
-"orderhub.feeds.quiet" = "Her zincir, her trade %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.";
+"orderhub.feeds.quiet" = "Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.";
 "orderhub.away.one" = "1 gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "orderhub.away.many" = "%d gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "reader.loading.title" = "The Reader on The Keyboard";
@@ -2132,7 +2132,7 @@
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";
 "lfa.tutorial.hurts.sub" = "Oyunun tezi";
 "lfa.tutorial.hurts.i1.t" = "Gerçek fiyatlar sormaz";
-"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. Trade kızardığındaki o batma — antrenman tam olarak o.";
+"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.";
 "lfa.tutorial.hurts.i2.t" = "Sanal para, gerçek his";
 "lfa.tutorial.hurts.i2.d" = "Sanal para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
 "lfa.tutorial.hurts.i3.t" = "1. Kural";
@@ -2269,7 +2269,7 @@
 "page.wallet" = "Cüzdan";
 "page.account" = "Hesap";
 "page.friends" = "Arkadaşlar";
-"page.tradeDetail" = "Trade Detayı";
+"page.tradeDetail" = "İşlem Detayı";
 "page.pnlAnalysis" = "PnL Analizi";
 "page.cryptoEquipment" = "Crypto Teçhizat";
 "page.lfaEquipment" = "LFA Teçhizat";
@@ -4814,7 +4814,7 @@
 "account.delete.reauth" = "Hesabınızı kalıcı olarak silmek için kimliğinizi tekrar doğrulayın.";
 "leverage.warning.snooze" = "30 gün boyunca tekrar gösterme";
 "market.liqPrice" = "Liq. Fiyat";
-"market.positions.emptyCta" = "Hemen trade pozisyonu aç!";
+"market.positions.emptyCta" = "Hemen pozisyon aç!";
 "signal.streakHistory" = "Streak Geçmişi";
 "signal.truePosition" = "Gerçek Pozisyon";
 "signal.leaderboard.title" = "Streak Liderlik Tablosu";
@@ -4852,7 +4852,7 @@
 "forge.refineFire" = "REFINE FIRE (REFINE MASTER)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
 "history.market.empty" = "Henüz pazar aktivitesi yok";
-"history.market.emptyBody" = "Terminal pazarında tamamladığın trade'ler burada görünür.";
+"history.market.emptyBody" = "Terminal pazarında tamamladığın işlemler burada görünür.";
 "history.market.open" = "Pazarı aç";
 "tutorials.hub.title" = "Nasıl Oynanır";
 "tutorials.hub.subtitle" = "Her oynanış sistemi için hızlı rehberler.";

@@ -38,8 +38,8 @@ COIN_DETAY = KOK / "CryptoHighway" / "View" / "Main" / "Pro" / "CoinDetailView.s
 TRADE_EKRANI = KOK / "CryptoHighway" / "View" / "Main" / "Profile" / "ProfileSubViews" / "Trade.swift"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
 SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts",
-                "prisma/schema.prisma")
-GUN_TS, CIPLAK_TS, SCHEMA = SRV_DOSYALAR
+                "prisma/schema.prisma", "src/content/sk/i18n/tr/cekmece.json", "src/content/sk/i18n/tr/bolum.json")
+GUN_TS, CIPLAK_TS, SCHEMA, CEKMECE_JSON, BOLUM_JSON = SRV_DOSYALAR
 
 # Onay 49 sonrası defter çapası (onay 49 yorumunun son satırı).
 O49 = "# DUZELT47'nin Server şema okuması (@default(BARBELL)) olgu nöbeti olarak kalır.\n"
@@ -275,6 +275,31 @@ MUTASYON = [
      '.pageTitle(AppLocale.t("page.trade"))', '.pageTitle(AppLocale.t("page.trade.cta"))', True),
     ("M92 EN page.trade.cta değişir (CT1 EN)", EN,
      '"page.trade.cta" = "Trade";', '"page.trade.cta" = "Trade now";', True),
+    # Blok 347 — TD «trade» 0 (KARAR 103 a) · Server aynası adlı istisna
+    ("M95 lonca satırı «her trade»e döner (TD + çapa 347 + K1)", TR,
+     '"orderhub.feeds.line" = "Her zincir, her işlem %@', '"orderhub.feeds.line" = "Her zincir, her trade %@', True),
+    ("M96 ölü kategori başlığı «TRADE REFORGE»a döner (TD + çapa 347)", TR,
+     '"TRADE REFORGE" = "İŞLEM REFORGE";', '"TRADE REFORGE" = "TRADE REFORGE";', True),
+    ("M97 çapasız TR satırına «Trader» (yalnız TD)", TR,
+     '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Bugünün Trader PNL\'i";', True),
+    ("M98 TR stringsdict değerine «trade'ler» (TD dict yolu)", TR_HUNT_DICT,
+     "<string>eşya sıralarına %d basamak</string>", "<string>trade'ler sıralarına %d basamak</string>", True),
+    ("M99 Swift TR literaline «trade» (S1·TD)", COACH,
+     "arasında geçiş için kartın", "arasında trade için kartın", True),
+    ("M100 hukuki TD alıntısı kaybolur → bayat (S1)", TOS,
+     "gerçek bir trade işlemi", "gerçek bir işlem", True),
+    ("M101 Server aynası iOS'ta elle düzelir → TD istisnası bayat", TR,
+     '"sk.cekmece.trade" = "TRADE";', '"sk.cekmece.trade" = "İŞLEM";', True),
+    ("M102 Server «İŞLEM» yazar → TD SERVER DİLİMİ İNDİ", "srv:" + CEKMECE_JSON,
+     '"trade": "TRADE"', '"trade": "İŞLEM"', True),
+    ("M103 Server başka «trade» değerine döner → TD AYRIŞMA", "srv:" + BOLUM_JSON,
+     '"market.trade": "PİYASA · TRADE"', '"market.trade": "PİYASA · TRADE ROTASI"', True),
+    ("M104 Server dosyasında anahtar kaybolur → TD ölçülemedi (temiz değil)", "srv:" + BOLUM_JSON,
+     '"market.trade": "PİYASA · TRADE"', '"market.tradeX": "PİYASA · TRADE"', True),
+    ("C18 EN değerinde «trade» serbest", EN,
+     '"Drops" = "Drops";', '"Drops" = "Drops trade";', False),
+    ("C19 TR stringsdict biçim değişkeni `%#@trades@` söz sayılmaz", TR_HUNT_DICT,
+     "<string>eşya sıralarına %d basamak</string>", "<string>eşya sıralarına %#@trades@ basamak</string>", False),
     ("C15 gerçek barter satırında «takas» serbest (önek)", TR,
      '"friends.barter.cta" = "TAKAS";', '"friends.barter.cta" = "TAKAS ET";', False),
     # iOS Blok 344 eki — E1 kesmesiz ekli «item» (RN 343 ölçümü)

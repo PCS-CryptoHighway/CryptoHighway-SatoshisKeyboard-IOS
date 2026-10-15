@@ -84,6 +84,13 @@
   CT1 AD ≠ EYLEM (iOS Blok 347 · KARAR 103 d) — `CoinDetailView` alt CTA
      `page.trade.cta` (TR «İşlem Yap», EN "Trade") okur, başlık anahtarı
      `page.trade`i paylaşmaz; `Trade.swift` başlığı `page.trade` «İşlem» kalır.
+  TD TRADE (iOS Blok 347 · KARAR 103 a) — TR değerde (tablo · stringsdict ·
+     ContentPacks · JSON TR alanı · S1 Swift TR literal) İngilizce «trade /
+     trader / trading» her biçim 0; stringsdict biçim değişkeni `%#@…@` düşülür.
+     Adlı geçici istisna yalnız `TD_SERVER` (Server aynası `sk.cekmece.trade` ·
+     `sk.bolum.market.trade`; Server kökü okunur: «trade»siz yazınca 🔴 İNDİ,
+     ayrışırsa 🔴) + Swift hukuki alıntı (`SWIFT_ISTISNA`, Reader). Çapalar
+     `BEKLENEN_347`.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -349,6 +356,26 @@ BEKLENEN_347: dict[tuple[str, str], str] = {
     # KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»; `CoinDetailView` alt CTA başlıkla anahtar paylaşmaz
     # (başlık `page.trade` «İşlem» kalır, düğme `page.trade.cta` «İşlem Yap»).
     (LZ, "page.trade.cta"): "İşlem Yap",
+    # KARAR 103 a (TD): TR'de İngilizce «trade» 0 — rol koddan (DURUM Blok 347)
+    (LZ, "Trade / Ask"): "İşlem / İstekler",
+    (LZ, "No Trade Yet!"): "Henüz İşlem Yok!",
+    (LZ, "TRADE REFORGE"): "İŞLEM REFORGE",
+    (LZ, "orderhub.feeds.line"): "Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.",
+    (LZ, "orderhub.feeds.quiet"): "Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.",
+    (LZ, "lfa.tutorial.hurts.i1.d"): "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.",
+    (LZ, "page.tradeDetail"): "İşlem Detayı",
+    (LZ, "market.positions.emptyCta"): "Hemen pozisyon aç!",
+    (LZ, "history.market.emptyBody"): "Terminal pazarında tamamladığın işlemler burada görünür.",
+}
+# TD — iOS Blok 347 (KARAR 103 a): TR değerde İngilizce «trade/trader/trading» (ek takılı, her harf
+# büyüklüğü) 0. Stringsdict biçim değişkeni (`%#@trades@`) söz değildir, düşülür. Server aynası iki satır
+# adıyla geçici istisna (`ayna.py` SERVER_ONCE kalıbı): Server kökünde de aynı değer ve «trade» → geçerli;
+# Server «trade»siz yazınca 🔴 SERVER DİLİMİ İNDİ (ayna.py --i18n koş, istisnayı sil); değerler ayrışırsa 🔴.
+TRADE = re.compile(r"(?i)(?<![^\W\d_])trad(?:e|ing)")
+BICIM_DEGISKENI = re.compile(r"%#@[A-Za-z0-9_]+@")
+TD_SERVER: dict[tuple[str, str], tuple[str, str]] = {
+    (LZ, "sk.cekmece.trade"): ("cekmece.json", "trade"),
+    (LZ, "sk.bolum.market.trade"): ("bolum.json", "market.trade"),
 }
 
 # M1 · HV — iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt).
@@ -396,6 +423,8 @@ SWIFT_ISTISNA: dict[tuple[str, str, str], str] = {
     (TOS, "E1", "ve item'lar gerçek dünyada"): _HUKUK,
     (TOS, "E1", "oyun içi öğeler (Itemler)"): _HUKUK + " (Blok 344 eki: kesmesiz ek deseni yakaladı)",
     (TOS, "T2", "(Real World Trading)"): _HUKUK,
+    (TOS, "TD", "(Real World Trading)"): _HUKUK + " (Blok 347 TD)",
+    (TOS, "TD", "gerçek bir trade işlemi"): _HUKUK + " (Blok 347 TD)",
     (TOS, "H1", "gerçekleşen tüm işlemlerden"): _HUKUK + "; rol «olmak», realize değil",
     (DISCLAIMER, "T2", "Gerçek ticaret, transfer, saklama"): _DISC,
     (DISCLAIMER, "T2", "gerçek dünya ticaret sonucu"): _DISC,
@@ -764,6 +793,7 @@ def main() -> int:
     goruldu: dict[tuple[str, str], str] = {}
     r1_gorulen: set[tuple[str, str]] = set()
     tk_gorulen: set[tuple[str, str]] = set()
+    td_gorulen: dict[tuple[str, str], str] = {}
     for ad, a, v in tr:
         if DROP.search(v):
             if (ad, a) in ISTISNA:
@@ -787,6 +817,11 @@ def main() -> int:
                 tk_gorulen.add((ad, a))
             elif not (ad == LZ and TK_BARTER_ONEK.match(a)):
                 bulgu.append(f"TK {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» barter dışı takas 0 (KARAR 103 e)")
+        if TRADE.search(BICIM_DEGISKENI.sub("", v)):
+            if (ad, a) in TD_SERVER:
+                td_gorulen[(ad, a)] = v
+            else:
+                bulgu.append(f"TD {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» trade → işlem (KARAR 103 a)")
         if REALIZ.search(v):
             if (ad, a) in R1_ISTISNA:
                 r1_gorulen.add((ad, a))
@@ -830,6 +865,24 @@ def main() -> int:
         elif not GERCEKLES.search(sv):
             bulgu.append(f"H1 SERVER DİLİMİ İNDİ: {a} — Server {grup} «{sv[:50]}» yazıyor; "
                          "`ayna.py --i18n` koş, istisnayı sil")
+
+    # TD · Server aynası istisnası (Blok 347)
+    for (ad, a), (grup, anahtar) in sorted(TD_SERVER.items()):
+        if (ad, a) not in td_gorulen:
+            bulgu.append(f"TD istisna bayat: {a} artık «trade» taşımıyor — istisnayı sil (Server aynası mı indi?)")
+            continue
+        yol = sunucu / "src" / "content" / "sk" / "i18n" / "tr" / grup
+        try:
+            sv = json.loads(yol.read_text(encoding="utf-8")).get(anahtar)
+        except (OSError, json.JSONDecodeError):
+            sv = None
+        if sv is None:
+            bulgu.append(f"TD Server {grup} › {anahtar} okunamadı ({sunucu.name}) — ölçülemedi, temiz DEĞİL")
+        elif not TRADE.search(sv):
+            bulgu.append(f"TD SERVER DİLİMİ İNDİ: {a} — Server {grup} «{sv[:40]}» yazıyor; "
+                         "`ayna.py --i18n` koş, istisnayı sil")
+        elif sv != td_gorulen[(ad, a)]:
+            bulgu.append(f"TD AYRIŞMA: {a} iOS «{td_gorulen[(ad, a)][:40]}» ≠ Server {grup} «{sv[:40]}»")
 
     # İ1 · İ2
     server_metin: dict[str, str | None] = {}
@@ -906,7 +959,8 @@ def main() -> int:
                 ("H1", GERCEKLES.search, "gerçekleş → kapat / sonuçlanmış (KARAR 104 / 110 c)"),
                 ("B1", DROP.search, "drop → düşüş (KARAR 110 b)"),
                 ("R1", REALIZ.search, "realize → kapat (KARAR 104 c)"),
-                ("TK", TAKAS.search, "barter dışı takas 0 (KARAR 103 e)"))
+                ("TK", TAKAS.search, "barter dışı takas 0 (KARAR 103 e)"),
+                ("TD", TRADE.search, "trade → işlem (KARAR 103 a)"))
     s1_istisna_gorulen: set[tuple[str, str, str]] = set()
     for ad, a, v in sw:
         for kod, ara, neden in s1_kural:
