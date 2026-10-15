@@ -10,4 +10,4 @@
 # Orkestra KARARI (Trade orta pili ayrı anahtar; yazan 266 eki 8 → onay 22):
 # Onay 26 (DENETIM-TR-ONAY-26-IOS): 6/6 ONAY — defter boş; karar103_guard ONAYLI ters kural (satır dönerse 🔴).
 # Orkestra KARARI (KARAR 104 b; yazan 266 eki 9 → sonraki onay):
-No Requests Yet!
+# Onay 34 (DENETIM-TR-ONAY-34-IOS §L): «Henüz Teklif Yok!» ONAY — defter boş; ters kural (satır dönerse 🔴).

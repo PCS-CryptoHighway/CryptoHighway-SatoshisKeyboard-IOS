@@ -86,7 +86,8 @@ BEKLENEN: dict[str, str] = {
 }
 # Onay 18 §C: 19 ONAY — ters kural (metin BEKLENEN'de sabit, satır deftere dönerse 🔴); 1 DÜZELT onay bekliyor.
 # Onay 26: kalan 6 satır da ONAY → defter boş, 25 satırın hepsi ters kuralda.
-ONAY_BEKLEYEN: set[str] = {"No Requests Yet!"}
+# Onay 34: "No Requests Yet!" de ONAY → defter boş, 26 satırın hepsi ters kuralda.
+ONAY_BEKLEYEN: set[str] = set()
 # K7 teklif ailesi (KARAR 104 b): bu anahtarların TR'sinde «istek» / «talep» 0.
 TEKLIF_AILESI = ("Trade / Ask", "Sales / Bid", "trade.empty.bids.title", "trade.empty.bids.body", "Your Requests",
                  "trade.pill.requests", "No Requests Yet!")

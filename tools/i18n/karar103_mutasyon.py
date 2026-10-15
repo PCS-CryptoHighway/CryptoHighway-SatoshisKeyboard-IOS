@@ -53,7 +53,7 @@ MUTASYON = [
     ("M28 yeni pil anahtarı EN'den silinir (eksiltme)", EN, '"trade.pill.requests" = "Requests";', '"mut.trade.pill.requests" = "Requests";', True),
     ("M29 ölü teklif boş hâli yine «Henüz İstek Yok!» (K1+K7)", TR, '"No Requests Yet!" = "Henüz Teklif Yok!";', '"No Requests Yet!" = "Henüz İstek Yok!";', True),
     ("M31 boş hâl başlığı küçük harfe kayar (komşu «Henüz İşlem Yok!» görünümü)", TR, '"No Requests Yet!" = "Henüz Teklif Yok!";', '"No Requests Yet!" = "Henüz teklif yok!";', True),
-    ("M30 yazan yeni satırı defterden çıkarır (KARAR 81 c)", DEFTER, "No Requests Yet!\n", "", True),
+    ("M30 Onay 34 onaylı «No Requests Yet!» deftere döner (ters kural)", DEFTER, "# Onay 34 (DENETIM-TR-ONAY-34-IOS §L): «Henüz Teklif Yok!» ONAY — defter boş; ters kural (satır dönerse 🔴).\n", "# Onay 34 (DENETIM-TR-ONAY-34-IOS §L): «Henüz Teklif Yok!» ONAY — defter boş; ters kural (satır dönerse 🔴).\nNo Requests Yet!\n", True),
     ("C1 yorumda «trade» sayılmaz", TR, SATIR, "// eski: Henüz Trade Yok\n" + SATIR, False),
     ("C2 yer tutucu adı %#@trades@ sayılmaz", TR, SATIR, SATIR + '\n"mut.yt" = "%#@trades@ işlem";', False),
     ("C3 barter önekinde «takas» serbest", TR, SATIR, SATIR + '\n"barter.mut.extra" = "Takas teklifi gönderildi.";', False),
