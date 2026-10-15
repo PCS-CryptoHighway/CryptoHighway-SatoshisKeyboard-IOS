@@ -16,8 +16,8 @@ EŞYA NÖBETİ — KARAR 94 · DENETIM-TR-ONAY-8-2026-10-15.md §B (iOS Blok 244
      TR onay 9 (Blok 248) 45'ini ONAY'ladı → `esya244_onaysiz_tr.txt`de kalırsa
      🔴; Blok 248'in yazdığı 20 satır (YENI_248) defterde kaldı; TR onay 10
      (Blok 260 §A) 20/20 ONAY'ladı → onlar da defterde kalırsa 🔴. Defterde
-     yalnız Blok 260'ın yazdığı stringsdict satırı (YENI_260; KARAR 81 c);
-     değeri STRINGSDICT_BEKLENEN'de bayt bayt. EN `menu.row.itemTerminal` = «Item Terminal».
+     Blok 260'ın yazdığı stringsdict satırı (YENI_260) da TR onay 13 (Blok
+     261 (B)) ile ONAY → defter boş; değeri STRINGSDICT_BEKLENEN'de bayt bayt. EN `menu.row.itemTerminal` = «Item Terminal».
   E2 SÖZ — bütün tr.lproj değerlerinde (.strings + .stringsdict) «item»
      (item'lar · Item · ITEM · itemlar …), «ürün» ve «nesne» sözcükleri 0.
      Dar istisna yalnız ISTISNA'da: Item Terminal dünya-çip-çekmece adı
@@ -274,12 +274,12 @@ def main() -> int:
     for a in sorted(YENI_248):
         if a in defter:
             bulgu.append(f"E1 {a[:50]} onaylı (TR onay 10 §A) ama {DEFTER.name}'de kalmış")
+    # Blok 261: YENI_260 ONAY (DENETIM-TR-ONAY-13 (B)) → defter boş.
     for a in sorted(YENI_260):
-        if a not in defter:
-            bulgu.append(f"E1 {a[:50]} onaysız defterde yok ({DEFTER.name}; KARAR 81 c: yazan onaylamaz)")
-    for a in sorted(defter - YENI_260):
-        if a not in ONAY_248 and a not in YENI_248:
-            bulgu.append(f"E1 defterde beklenmeyen satır {a[:50]}")
+        if a in defter:
+            bulgu.append(f"E1 {a[:50]} onaylı (TR onay 13 (B)) ama {DEFTER.name}'de kalmış")
+    for a in sorted(defter - YENI_260 - ONAY_248 - YENI_248):
+        bulgu.append(f"E1 defterde beklenmeyen satır {a[:50]}")
     tr_dict = (tr_dir / "Localizable.stringsdict").read_text(encoding="utf-8")
     for a, t in STRINGSDICT_BEKLENEN.items():
         if tr_dict.count(t) != 1:
@@ -360,7 +360,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ esya_244_guard: TR oyun eşyası «eşya» · item/ürün/nesne yalnız dar istisnada · Wallet = LFK boş hâli; "
-          f"takas yalnız barter (KARAR 95) · 65 satır onaylı, Blok 260'ın 1 stringsdict satırı onaysız defterde [{ozet}]")
+          f"takas yalnız barter (KARAR 95) · 65 satır + stringsdict identity.piecesHeld onaylı (onay 13), defter boş [{ozet}]")
     return 0
 
 

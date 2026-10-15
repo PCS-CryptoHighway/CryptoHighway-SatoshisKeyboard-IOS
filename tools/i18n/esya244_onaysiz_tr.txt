@@ -7,4 +7,4 @@
 # §B DÜZELT 10 · §C «nesne» → eşya 5 · §D rol 5 (KARAR 95 işlem/bozdurma + Item Terminal; EN menu.row.itemTerminal da değişti).
 # Blok 260 (DENETIM-TR-ONAY-10-2026-10-15.md §A): 20/20 ONAY → çıktı; defterdeki her satır onaylı.
 # Kalan = Blok 260'ın yazdığı §B metni (KARAR 81 c → onay 13 başka göz). Anahtar Localizable.stringsdict'te.
-identity.piecesHeld                      # §B stringsdict other (KARAR 95: trade = al ve sat)
+# Blok 261 (DENETIM-TR-ONAY-13-2026-10-15.md (B)): identity.piecesHeld ONAY → çıktı; defter boş.
