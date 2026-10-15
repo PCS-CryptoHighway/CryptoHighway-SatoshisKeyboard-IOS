@@ -28,6 +28,10 @@ TR_BARE = LOC / "tr.lproj" / "BareChain.strings"
 TR_HUNT_DICT = LOC / "tr.lproj" / "Hunt.stringsdict"
 ANTE = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
 SEFER_PENDING = KOK / "ContentPacks" / "sefer" / "Sefer.tr.strings.pending"
+COACH = KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swift"
+TOS = KOK / "CryptoHighway" / "NewComponents" / "Sheets" / "TermsOfUseSheet.swift"
+SURE = KOK / "CryptoHighway" / "Extensions&Enums" / "SureBirimi.swift"
+RT = KOK / "CryptoHighway" / "Service" / "RealTime" / "RealTimeService.swift"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
 SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
 GUN_TS, CIPLAK_TS = SRV_DOSYALAR
@@ -159,6 +163,37 @@ MUTASYON = [
      "", True),
     ("C10 EN değerinde «Realize» serbest", EN,
      '"Drops" = "Drops";', '"Drops" = "Realize Drops";', False),
+    # iOS Blok 339 — S1 Swift literal TR (onay 46 D-3) · SWIFT_339 çapası
+    ("M50 coachmark terminal.pair «item … takas»a döner (S1·E1 + S1·TK + SWIFT_339)", COACH,
+     '"Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun."',
+     '"Hangi oyun item çiftini takas edeceğini seçmek için buraya dokun."', True),
+    ("M51 ASCII-only başlık «Drop Bonusu»na döner (S1·B1 sözlük yolu + SWIFT_339)", COACH,
+     '"streak.drop": ("Düşüş Bonusu",', '"streak.drop": ("Drop Bonusu",', True),
+    ("M52 çapasız ASCII-only coachmark başlığına «Trading» (yalnız S1·T2, sözlük yolu)", COACH,
+     '"secondtap.pro": ("Pro, Bir Daha",', '"secondtap.pro": ("Pro Trading, Bir Daha",', True),
+    ("M53 çapasız coachmark gövdesine «item'ların» (yalnız S1·E1)", COACH,
+     '"Tüm eşyaların ve kuşanılı teçhizatın burada."', '"Tüm item\'ların ve kuşanılı teçhizatın burada."', True),
+    ("M54 çapasız coachmark gövdesine «takas» (yalnız S1·TK)", COACH,
+     "arasında geçiş için kartın", "arasında takas için kartın", True),
+    ("M55 coachmark pro.action «Gerçekleştir» (S1·H1 + SWIFT_339)", COACH,
+     '"pro.action": ("Action — Kapat",', '"pro.action": ("Action — Gerçekleştir",', True),
+    ("M56 coachmark gövdesine «(realize)» döner (S1·R1 + SWIFT_339)", COACH,
+     "güncel fiyattan kapatır.\"", "güncel fiyattan kapatır (realize).\"", True),
+    ("M57 isTR üçlüsünün ASCII-only TR koluna «Item» (S1·E1 üçlü yolu)", COACH,
+     'Text(isTR ? "Atla" : "Skip")', 'Text(isTR ? "Item Atla" : "Skip")', True),
+    ("M58 `== .tr ?` ASCII-only TR koluna «trading» (S1·T2 üçlü yolu)", SURE,
+     'dil == .tr ? "\\(n) sa" : "\\(n)h"', 'dil == .tr ? "\\(n) sa trading" : "\\(n)h"', True),
+    ("M59 hukuki istisnanın alıntısı kaybolur → bayat (S1)", TOS,
+     "sanal parayla ticaret ve kumar", "sanal parayla oyun ve kumar", True),
+    ("M60 SWIFT_339 satırı defterden düşer (K1)", DEFTER,
+     "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift\tCoachmarkText.tr[terminal.items].title\tİşlemin\n",
+     "", True),
+    ("C11 Swift yorumunda «ticaret / item / drop» serbest", COACH,
+     "        // Pro\n", "        // Pro (ticaret · item · drop notu)\n", False),
+    ("C12 isTR üçlüsünün EN kolunda «item» serbest", COACH,
+     'Text(isTR ? "Atla" : "Skip")', 'Text(isTR ? "Atla" : "Skip item")', False),
+    ("C13 interpolasyondaki değişken adı «dropped» serbest (TR harfli log literali)", RT,
+     '" (\\(dropped) tap 25sn+ eski, düşürüldü)"', '" (\\(dropped) tap 25sn+ eski, yine düşürüldü)"', False),
     ("M21 Server aynası iOS'ta elle düzelir → istisna bayat (İ1)", TR_BARE,
      "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
     ("M22 Server «düşüş» yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + CIPLAK_TS,

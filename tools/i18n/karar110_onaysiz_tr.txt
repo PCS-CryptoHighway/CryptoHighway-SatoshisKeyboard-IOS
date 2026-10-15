@@ -32,3 +32,19 @@
 # Onay 46 §B b (aynı rol, defter dışı; KARAR 104 c realize = «kapat»; KARAR 57 aynı EN aynı TR):
 # terminal.realizeAll «Tüm Pozisyonları Realize Et» → wallet.realizeAll baytı. Yeni metin bekliyor, sonraki okuma.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	terminal.realizeAll	Tüm Pozisyonları Kapat
+# iOS Blok 339 (onay 46 D-3): Swift literal TR — CoachmarkText.tr (CoachmarkEngine.swift) için ayrı defter yok →
+# en yakın kalıp bu defter: <Swift dosyası><TAB>CoachmarkText.tr[<anchorID>].title|body<TAB><değer>; K1 aynı bayt
+# kuralıyla okur (nöbet S1 sözlüğü ayrıştırır). Rol koddan ölçüldü: terminal = eşya al/sat (terminal.buy «Al» ·
+# terminal.sell «Sat» · «Eşya alındı/satıldı») → barter değil, KARAR 103 b/d/e «işlem» · «alıp sat»; pro.chart/
+# wallet.barbell/equip.hero = CryptoMarket Pro pozisyon rolü (103 a/d/f); pro.action = realize (104 c «Kapat»,
+# pro.zone.realize «KAPAT»); streak.drop = düşüş (110 b); terminal.store = eşya (94). Onay sonraki okuma.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[terminal.pair].body	Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[terminal.items].title	İşlemin
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[terminal.store].body	Sanal eşyalara ve oyuncu pazarına buradan göz at.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[pro.chart].body	Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek işlem yok.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[pro.action].title	Action — Kapat
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[pro.action].body	Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[streak.drop].title	Düşüş Bonusu
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[streak.drop].body	Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[wallet.barbell].body	Oyun içi Pro işlemi açmak için Barbell'i aç. Varsayılan kapalı.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[equip.hero].body	Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para.
