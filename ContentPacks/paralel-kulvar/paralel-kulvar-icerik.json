@@ -159,7 +159,7 @@
         "anahtar": "lfa.rank.above.line",
         "hal": "USTUNDEKI_INSAN",
         "cumle_EN": "ABOVE YOU · %1$@ · %2$d TAPS AHEAD",
-        "cumle_TR": "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE"
+        "cumle_TR": "ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE"
       },
       {
         "anahtar": "lfa.rank.rival.line",
@@ -432,7 +432,7 @@
       "anahtar": "lfa.rank.above.line",
       "gerektirir": "USTUNDEKI",
       "EN": "ABOVE YOU · %1$@ · %2$d TAPS AHEAD",
-      "TR": "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE",
+      "TR": "ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE",
       "token": "brandCyan",
       "devralinan": true
     },
