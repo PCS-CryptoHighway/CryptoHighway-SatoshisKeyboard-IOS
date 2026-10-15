@@ -120,6 +120,14 @@
      Onay 54 (DENETIM-TR-ONAY-54-IOS-2026-10-15 §A/§L): §B-1'in 2 satırı
      (`lfa.laser.blurb` · stringsdict `lfa.laser.blurb.tavan` biçimi) 2/2
      ONAY → `ONAY54` ters kural + değer bayt bayt. Defter 0 satır.
+  SZ «SİZ» HİTABI (iOS Blok 351 · onay 49 §D-1 · KARAR 92 «sen») — bütün TR
+     değerlerde (tablo · stringsdict · ContentPacks · JSON TR alanı) 2. çoğul
+     kişi: «siz/sizin/size/sizi…» zamiri, iyelik/kişi eki (…nız/niz/nuz/nüz;
+     henüz · yalnız · deniz · önizleme serbest) ve 2. çoğul emir («…yın», «edin»,
+     «seçin» …) 0. Gerekçeli istisna yalnız `SZ_ISTISNA`da, adıyla: hukuki 3
+     (Reader) + çoğul özne 3 (hitap değil); istisna «siz»i kaybederse BAYAT 🔴.
+     41 satır «sen»e indi; metin origin/sk-ios-feda-266 (3fd7fa81, 224 zinciri
+     ucu) ile bayt bayt (`BEKLENEN_351`; birleşimde çakışma yok), defterde.
   KB KATEGORİ BAŞLIĞI (onay 50 §B-1 · KARAR 103 a · 57 f) — `SideMenuView`
      `CollapsibleMenuSection(title:)` başlığının ürettiği anahtar (`-` → boşluk,
      `.kod` büyük harf) EN ve TR tablosunda VAR; `initiallyExpanded` ve
@@ -365,8 +373,9 @@ BEKLENEN_344: dict[tuple[str, str], str] = {
     (LZ, "settings.graphics.preset.d.performance.4"): "Pop, flash ve slash kalır — okunurluktan ödün verilmez",
     (LZ, "market.err.trade"): "İşlem yerleşmedi",
     (LZ, "etiket.trade"): "İŞLEM",
+    # iOS Blok 351 D-1: «siz» → «sen» (266 baytı); onay 49 onayı yeniden açık (ACILAN_351), «takas» 0 sürer.
     (LZ, "Securely link a wallet to trade and\n manage your assets."):
-        "İşlem yapmak ve varlıklarınızı\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.",
+        "İşlem yapmak ve varlıklarını\n yönetmek için bir cüzdanı güvenle bağla.",
     (LZ, "sk.ajan.oyunMuGercekMi"):
         "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.",
     ("CryptoHighway/Localization/tr.lproj/Localizable.stringsdict", "identity.piecesHeld/p/other"):
@@ -408,6 +417,129 @@ ONAY52: dict[tuple[str, str], str] = {
     (LZ, "No items yet.\n Explore the market to start trading."): "Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.",
 }
 ONAY50: dict[tuple[str, str], str] = {k: v for k, v in BEKLENEN_347.items() if k not in DUZELT50}
+# SZ — iOS Blok 351 (onay 49 §D-1 · KARAR 92): 2. çoğul hitap 0. Dedektör iOS 224 `sor_s_224_guard` S1 ile
+# aynı (emir listesi · ek · izinli sözcük) + ayrı sözcük «siz» zamiri ailesi (224 S1 «siz yokken»i kaçırıyordu).
+SZ_ISTISNA: dict[tuple[str, str], str] = {
+    (LZ, "dm.empty.reason"): "«ikiniz» çoğul özne (sen + öbür oyuncu), hitap değil",
+    (LZ, "rift.subtitle"): "«kazarsınız» çoğul özne (kadro), hitap değil",
+    (LZ, "errors.social.friendAlready"): "«arkadaşsınız» çoğul özne",
+    (LZ, "By using CryptoHighway, you agree to the"): "HUKUKİ — Reader (CLAUDE.md)",
+    (LZ, "accept_terms_and_privacy"): "HUKUKİ — Reader (CLAUDE.md)",
+    (LZ, "You must be at least 17 years old to use this app."): "HUKUKİ (yaş şartı) — Reader",
+}
+SZ_EMIR = re.compile(
+    r"(?<![^\W\d_])(?:yapın|girin|kullanın|edin|seçin|olun|alın|verin|bakın|deneyin|oluşturun|belirleyin|yazın|"
+    r"ekleyin|bağlayın|başlayın|açın|doğrulayın|dokunun|bekleyin|tıklayın|gidin|kaydedin|onaylayın|"
+    r"silin|güncelleyin|bırakın|dönün|tutun|okuyun|oynayın|kuşanın|yükleyin|gönderin|doğrulayınız)(?![^\W\d_])")
+SZ_EKI = re.compile(r"[^\W\d_]*n[ıiuü]z[^\W\d_]*")
+SZ_ZAMIR = re.compile(r"(?<![^\W\d_])(?:siz|sizin|size|sizi|sizde|sizden|sizinle|sizler|sizce)(?![^\W\d_])")
+SZ_IZINLI = {"henüz", "yalnız", "yalnızca", "yalnızlık", "deniz", "denizi", "organizasyon", "organızasyon"}
+SZ_IZINLI_KOK = ("öniz",)
+
+
+def sz_kucuk(s: str) -> str:
+    return s.replace("İ", "i").replace("I", "ı").lower()
+
+
+def siz_hitabi(v: str) -> str | None:
+    k = sz_kucuk(BICIM_DEGISKENI.sub(" ", v))
+    for desen in (SZ_EMIR, SZ_ZAMIR):
+        m = desen.search(k)
+        if m:
+            return m.group(0)
+    for w in SZ_EKI.findall(k):
+        if w not in SZ_IZINLI and not w.startswith(SZ_IZINLI_KOK):
+            return w
+    return None
+
+
+# iOS Blok 351 D-1: «sen»e inen 41 satır — origin/sk-ios-feda-266 3fd7fa81 baytı (defterde, onay sonra).
+BEKLENEN_351: dict[tuple[str, str], str] = {
+    (LZ, "Create Your Account"):
+        "Hesabını Oluştur",
+    (LZ, "Use at least 8 characters. A mix of letters and numbers works best"):
+        "En az 8 karakter kullan. Harf ve sayıların karışımı en iyi sonucu verir",
+    (LZ, "welcome_message"):
+        "**CryptoHighway**'e\nHoş geldin",
+    (LZ, "Sign In With Google"):
+        "Google ile Giriş Yap",
+    (LZ, "Sign In With Apple"):
+        "Apple ile Giriş Yap",
+    (LZ, "You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address."):
+        "Bu menüden CryptoHighway şifreni sıfırlayabilirsin. E-posta adresine bir doğrulama kodu gidecek.",
+    (LZ, "Check your email"):
+        "E-postanı kontrol et",
+    (LZ, "Please check your email"):
+        "Lütfen e-postanı kontrol et",
+    (LZ, "Your new password must be different from previous used password."):
+        "Yeni şifren daha önce kullandığın şifreden farklı olmalı.",
+    (LZ, "Use 8 or more characters with a mix of letters, numbers, and symbols."):
+        "Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullan.",
+    (LZ, "Your password has been changed successfully"):
+        "Şifren başarıyla değiştirildi",
+    (LZ, "Your Password Has Been\nSuccessfully Changed"):
+        "Şifren Başarıyla\nDeğiştirildi",
+    (LZ, "Connect your Solana wallet"):
+        "Solana cüzdanını bağla",
+    (LZ, "Securely link a wallet to trade and\n manage your assets."):
+        "İşlem yapmak ve varlıklarını\n yönetmek için bir cüzdanı güvenle bağla.",
+    (LZ, "Order Placed!\n You can view it in Open Orders"):
+        "Emir Verildi!\nAçık Emirler'de görebilirsin.",
+    (LZ, "You are acting outside the analysis on the Streak page"):
+        "Streak sayfasındaki analizin dışında hareket ediyorsun",
+    (LZ, "You will see your requests here once someone invites you."):
+        "Biri seni davet ettiğinde isteklerini burada göreceksin.",
+    (LZ, "You Have No Notifications Yet"):
+        "Henüz Bir Bildirimin Yok",
+    (LZ, "Your Requests"):
+        "Tekliflerin",
+    (LZ, "You can change the language to English or Turkish."):
+        "Dili İngilizce veya Türkçe olarak değiştirebilirsin.",
+    (LZ, "Select which types of notifications you want to receive"):
+        "Hangi bildirim türlerini almak istediğini seç",
+    (LZ, "Enter your current password and choose a new one to update your account security."):
+        "Hesap güvenliğini güncellemek için mevcut şifreni gir ve yeni bir şifre seç.",
+    (LZ, "Add a short note for the seller (optional)."):
+        "Satıcı için kısa bir not ekle (isteğe bağlı).",
+    (LZ, "Welcome to"):
+        "Hoş geldin",
+    (LZ, "Get Started"):
+        "Başla",
+    (LZ, "Sign in to your account"):
+        "Hesabına giriş yap",
+    (LZ, "Sign in to your CryptoHighway account."):
+        "CryptoHighway hesabına giriş yap.",
+    (LZ, "Create your CryptoHighway account."):
+        "CryptoHighway hesabını oluştur.",
+    (LZ, "Set your password"):
+        "Şifreni belirle",
+    (LZ, "Set a new password"):
+        "Yeni şifreni belirle",
+    (LZ, "To permanently delete your account, please re-authenticate by entering your password."):
+        "Hesabını kalıcı olarak silmek için şifreni yeniden girip kimliğini doğrula.",
+    (LZ, "Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate."):
+        "Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.",
+    (LZ, "Your Items"):
+        "Eşyaların",
+    (LZ, "notif.fallback.body"):
+        "Yeni bir mesajın var",
+    (LZ, "auth.username.title"):
+        "Kullanıcı adını belirle",
+    (LZ, "auth.verify.createAccount"):
+        "Hesabını oluştur",
+    (LZ, "friends.remove.done"):
+        "Arkadaş listenden kaldırıldı.",
+    (LZ, "settings.avatar.choose"):
+        "bir avatar seç*",
+    (LZ, "silkroad.merchant.note"):
+        "Alıcı için not ekle (isteğe bağlı)",
+    (LZ, "account.delete.reauth"):
+        "Hesabını kalıcı olarak silmek için kimliğini yeniden doğrula.",
+    (LZ, "auth.name.placeholder"):
+        "Adını yaz",
+}
+# Onay 49'un yeniden açılan satırı (351 D-1: «siz» → «sen»): ONAY49 kümesinden çıkar, yeni bayt defterde bekler.
+ACILAN_351: set[tuple[str, str]] = {(LZ, "Securely link a wallet to trade and\n manage your assets.")}
 # Onay 53 (DENETIM-TR-ONAY-53-2026-10-15 §A/§L, başka göz; KARAR 81 c): iOS 2/4 ONAY → defterden çıktı. Ters kural:
 # deftere dönerse 🔴; değer bayt bayt. §B-1 DÜZELT (blurb · blurb.tavan «dön ve topla») defterde bekler (onay 54+).
 ONAY53: dict[tuple[str, str], str] = {
@@ -1099,11 +1231,13 @@ def main() -> int:
         v = tr_harita.get((ad, a))
         if v != bek:
             bulgu.append(f"K1 DÜZELT47 {a[:50]} «{(v or '—')[:50]}» ≠ onay 47 §B «{bek[:50]}»")
-    onay49: dict[tuple[str, str], str] = {**DUZELT47, **BEKLENEN_344}
+    onay49: dict[tuple[str, str], str] = {k: v for k, v in {**DUZELT47, **BEKLENEN_344}.items() if k not in ACILAN_351}
     for (ad, a) in sorted(set(onay49) & defter_anahtar):
         bulgu.append(f"K1 onaylı (onay 49) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
-    if len(onay49) != 18:
-        bulgu.append(f"V1 VAKUM onay 49 onaylı {len(onay49)} ≠ 18")
+    if len(onay49) != 18 - len(ACILAN_351):
+        bulgu.append(f"V1 VAKUM onay 49 onaylı {len(onay49)} ≠ 18 − yeniden açılan {len(ACILAN_351)}")
+    for (ad, a) in sorted(ACILAN_351 - defter_anahtar):
+        bulgu.append(f"K1 yeniden açılan (351) {a[:50]} defterde yok — yeni bayt onay bekler (KARAR 81 c)")
     for (ad, a) in sorted(set(ONAY50) & defter_anahtar):
         bulgu.append(f"K1 onaylı (onay 50) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
     if len(ONAY50) != 9:
@@ -1165,6 +1299,32 @@ def main() -> int:
         for kalip in (f'initiallyExpanded: initialSection == "{b}"', f'lastSection = open ? "{b}" : ""'):
             if kalip not in sm:
                 bulgu.append(f"KB başlık \"{b}\" `{kalip}` yok — açık bölüm hafızası başka adla")
+
+    # SZ · «siz» hitabı 0 (iOS Blok 351 · onay 49 §D-1 · KARAR 92)
+    sz_gorulen: set[tuple[str, str]] = set()
+    sz_taranan = 0
+    for ad, a, v in tr:
+        sz_taranan += 1
+        isabet = siz_hitabi(v)
+        if not isabet:
+            continue
+        if (ad, a) in SZ_ISTISNA:
+            sz_gorulen.add((ad, a))
+            continue
+        bulgu.append(f"SZ {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» «{isabet}» — oyuncu metni «sen» (KARAR 92)")
+    for (ad, a), neden in sorted(SZ_ISTISNA.items()):
+        if (ad, a) not in sz_gorulen:
+            bulgu.append(f"SZ İSTİSNA BAYAT: {a[:50]} artık «siz» taşımıyor ya da yok — istisnayı sil ({neden[:30]})")
+    if siz_hitabi("Hesabınızı oluşturun") is None or siz_hitabi("siz yokken") is None or siz_hitabi("henüz yalnız önizleme") is not None:
+        bulgu.append("SZ DEDEKTÖR KÖR: bilinen «siz» cümlesi yakalanmıyor ya da izinli sözcük yakalanıyor")
+    if sz_taranan < 3000:
+        bulgu.append(f"V1 VAKUM SZ taranan TR {sz_taranan} < 3000")
+    for (ad, a), bek in sorted(BEKLENEN_351.items()):
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA 351 TR {a[:50]} «{(v or '—')[:60]}» ≠ 266 baytı «{bek[:60]}» (birleşim çakışır)")
+    if len(BEKLENEN_351) != 41:
+        bulgu.append(f"V1 VAKUM BEKLENEN_351 {len(BEKLENEN_351)} ≠ 41")
 
     # AS · «alım-satım» 0 (onay 50 §D-3 · KARAR 103 d)
     for ad, a, v in tr:

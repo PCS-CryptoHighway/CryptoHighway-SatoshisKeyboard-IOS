@@ -94,3 +94,48 @@
 # Onay 54 (DENETIM-TR-ONAY-54-IOS-2026-10-15 §A/§L, başka göz; KARAR 81 c): 2/2 ONAY (onay 53 §B-1: blurb · blurb.tavan
 # biçimi «dön ve topla») → silindi. Defter 0 satır; nöbette ONAY54 (rol_sozu_319 ters kural + değer bayt bayt);
 # claim rolü laser_claim_parity T5 kalır.
+# iOS Blok 351 (onay 49 §D-1 · KARAR 92 «sen»; orkestra 571a6c0f): TR'de «siz» hitabı kalan 41 satır «sen»e — metin
+# origin/sk-ios-feda-266 (3fd7fa81, zincir ucu; 266 ⊇ 244 ⊇ 224 0ffbf754) ile bayt bayt (37 satır 224 baytı; 4 satır 266'nın
+# sonraki onaylı baytı: Securely link · Streak analizi · Your Requests «Tekliflerin» (KARAR 104 b) · Create your account);
+# birleşimde aynı satır aynı bayt → çakışma yok. Hukuki 3 + çoğul özne 3 satır adıyla istisna (rol_sozu_319 SZ). Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Create Your Account	Hesabını Oluştur
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Use at least 8 characters. A mix of letters and numbers works best	En az 8 karakter kullan. Harf ve sayıların karışımı en iyi sonucu verir
+CryptoHighway/Localization/tr.lproj/Localizable.strings	welcome_message	**CryptoHighway**'e\nHoş geldin
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Sign In With Google	Google ile Giriş Yap
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Sign In With Apple	Apple ile Giriş Yap
+CryptoHighway/Localization/tr.lproj/Localizable.strings	You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address.	Bu menüden CryptoHighway şifreni sıfırlayabilirsin. E-posta adresine bir doğrulama kodu gidecek.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Check your email	E-postanı kontrol et
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Please check your email	Lütfen e-postanı kontrol et
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Your new password must be different from previous used password.	Yeni şifren daha önce kullandığın şifreden farklı olmalı.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Use 8 or more characters with a mix of letters, numbers, and symbols.	Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Your password has been changed successfully	Şifren başarıyla değiştirildi
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Your Password Has Been\nSuccessfully Changed	Şifren Başarıyla\nDeğiştirildi
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Connect your Solana wallet	Solana cüzdanını bağla
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Securely link a wallet to trade and\n manage your assets.	İşlem yapmak ve varlıklarını\n yönetmek için bir cüzdanı güvenle bağla.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Order Placed!\n You can view it in Open Orders	Emir Verildi!\nAçık Emirler'de görebilirsin.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	You are acting outside the analysis on the Streak page	Streak sayfasındaki analizin dışında hareket ediyorsun
+CryptoHighway/Localization/tr.lproj/Localizable.strings	You will see your requests here once someone invites you.	Biri seni davet ettiğinde isteklerini burada göreceksin.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	You Have No Notifications Yet	Henüz Bir Bildirimin Yok
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Your Requests	Tekliflerin
+CryptoHighway/Localization/tr.lproj/Localizable.strings	You can change the language to English or Turkish.	Dili İngilizce veya Türkçe olarak değiştirebilirsin.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Select which types of notifications you want to receive	Hangi bildirim türlerini almak istediğini seç
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Enter your current password and choose a new one to update your account security.	Hesap güvenliğini güncellemek için mevcut şifreni gir ve yeni bir şifre seç.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Add a short note for the seller (optional).	Satıcı için kısa bir not ekle (isteğe bağlı).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Welcome to	Hoş geldin
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Get Started	Başla
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Sign in to your account	Hesabına giriş yap
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Sign in to your CryptoHighway account.	CryptoHighway hesabına giriş yap.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Create your CryptoHighway account.	CryptoHighway hesabını oluştur.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Set your password	Şifreni belirle
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Set a new password	Yeni şifreni belirle
+CryptoHighway/Localization/tr.lproj/Localizable.strings	To permanently delete your account, please re-authenticate by entering your password.	Hesabını kalıcı olarak silmek için şifreni yeniden girip kimliğini doğrula.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate.	Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Your Items	Eşyaların
+CryptoHighway/Localization/tr.lproj/Localizable.strings	notif.fallback.body	Yeni bir mesajın var
+CryptoHighway/Localization/tr.lproj/Localizable.strings	auth.username.title	Kullanıcı adını belirle
+CryptoHighway/Localization/tr.lproj/Localizable.strings	auth.verify.createAccount	Hesabını oluştur
+CryptoHighway/Localization/tr.lproj/Localizable.strings	friends.remove.done	Arkadaş listenden kaldırıldı.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.avatar.choose	bir avatar seç*
+CryptoHighway/Localization/tr.lproj/Localizable.strings	silkroad.merchant.note	Alıcı için not ekle (isteğe bağlı)
+CryptoHighway/Localization/tr.lproj/Localizable.strings	account.delete.reauth	Hesabını kalıcı olarak silmek için kimliğini yeniden doğrula.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	auth.name.placeholder	Adını yaz

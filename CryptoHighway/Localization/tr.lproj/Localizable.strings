@@ -31,14 +31,14 @@
 "Create new account" = "Yeni hesap oluştur";
 "Name" = "İsim";
 "Email or phone" = "E-posta veya telefon";
-"Create Your Account" = "Hesabınızı Oluşturun";
+"Create Your Account" = "Hesabını Oluştur";
 "Already have an account?" = "Bir hesabın mı var?";
 
 //Create Password View
 "Create password" = "Şifre Oluştur";
 "Password" = "Şifre";
 "Confirm Password" = "Şifreyi Onayla";
-"Use at least 8 characters. A mix of letters and numbers works best" = "En az 8 karakter kullanın. Harf ve sayıların karışımı en iyi sonucu verir";
+"Use at least 8 characters. A mix of letters and numbers works best" = "En az 8 karakter kullan. Harf ve sayıların karışımı en iyi sonucu verir";
 
 //Story Pages
 "Continue" = "Devam Et";
@@ -53,7 +53,7 @@
 "Privacy Policy" = "Gizlilik Politikası";
 "Sign in" = "Giriş Yap";
 "Create a new account" = "Yeni bir hesap oluştur";
-"welcome_message" = "**CryptoHighway**'e\nHoşgeldiniz";
+"welcome_message" = "**CryptoHighway**'e\nHoş geldin";
 "Register" = "Kayıt Ol";
 
 //Sign In View
@@ -61,8 +61,8 @@
 "Remember Me" = "Beni Hatırla";
 // "Forgot Password?" duplicate — Plan §60.14.4 cleanup; tek tanım //Forgot Password View bölümünde ("Şifreni mi Unuttun?").
 "Sign In" = "Giriş Yap";
-"Sign In With Google" = "Google ile Oturum Açın";
-"Sign In With Apple" = "Apple ile Oturum Açın";
+"Sign In With Google" = "Google ile Giriş Yap";
+"Sign In With Apple" = "Apple ile Giriş Yap";
 "Don't you have an account?" = "Bir hesabın yok mu?";
 "Sign Up" = "Kayıt Ol";
 "Login Failed" = "Giriş Başarısız Oldu";
@@ -79,29 +79,29 @@
 //Forgot Password View
 "Email address" = "E-posta adresi";
 "Forgot Password?" = "Şifreni mi Unuttun?";
-"You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address." = "Bu menüden CryptoHighway şifrenizi sıfırlayabilirsiniz. E-Posta adresinize bir doğrulama kodu gidecektir.";
+"You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address." = "Bu menüden CryptoHighway şifreni sıfırlayabilirsin. E-posta adresine bir doğrulama kodu gidecek.";
 "Send Code" = "Kodu Gönder";
-"Check your email" = "E-postanızı kontrol edin";
+"Check your email" = "E-postanı kontrol et";
 
 //Forgot Password Verify View
-"Please check your email" = "Lütfen e-postanızı kontrol edin";
+"Please check your email" = "Lütfen e-postanı kontrol et";
 "We've sent a code to" = "Kod gönderdiğimiz hesap";
 
 //Reset Password View
 "Reset Password" = "Şifreyi Sıfırla";
-"Your new password must be different from previous used password." = "Yeni şifreniz daha önce kullandığınız şifreden farklı olmalıdır.";
-"Use 8 or more characters with a mix of letters, numbers, and symbols." = "Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullanın.";
+"Your new password must be different from previous used password." = "Yeni şifren daha önce kullandığın şifreden farklı olmalı.";
+"Use 8 or more characters with a mix of letters, numbers, and symbols." = "Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullan.";
 "Password Changed" = "Şifre Değiştirildi";
-"Your password has been changed successfully" = "Şifreniz başarıyla değiştirildi";
+"Your password has been changed successfully" = "Şifren başarıyla değiştirildi";
 /* bkz. en.lproj aynı blok — üç cümle-anahtar SİLİNDİ, `auth.password.tip.*`
    ailesine tekilleşti (2026-08-17). */
 
 //Reset Password Success View
-"Your Password Has Been\nSuccessfully Changed" = "Şifreniz Başarıyla\nDeğiştirildi";
+"Your Password Has Been\nSuccessfully Changed" = "Şifren Başarıyla\nDeğiştirildi";
 
 //Connect Solana Wallet View
-"Connect your Solana wallet" = "Solana cüzdanınızı bağlayın";
-"Securely link a wallet to trade and\n manage your assets." = "İşlem yapmak ve varlıklarınızı\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.";
+"Connect your Solana wallet" = "Solana cüzdanını bağla";
+"Securely link a wallet to trade and\n manage your assets." = "İşlem yapmak ve varlıklarını\n yönetmek için bir cüzdanı güvenle bağla.";
 
 //CryptoHighway View
 "HighwayStores" = "HighwayStores";
@@ -114,10 +114,10 @@
 "Close\n Bear" = "Kapat\n Ayı";
 "Close\n Bull" = "Kapat\n Boğa";
 "Close\n All" = "Kapat\n Tümü";
-"Order Placed!\n You can view it in Open Orders" = "Sipariş Verildi!\n Açık Siparişlerde görüntüleyebilirsiniz";
+"Order Placed!\n You can view it in Open Orders" = "Emir Verildi!\nAçık Emirler'de görebilirsin.";
 "Action" = "Aksiyon";
 "market.leverageWarning.title" = "Güç Çarpanı Uyarısı";
-"You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizler dışında hareket ediyorsunuz";
+"You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizin dışında hareket ediyorsun";
 "Statistics are pulled from Binance API" = "İstatistikler Binance API'den çekilmektedir";
 
 //LeaderBoard view
@@ -144,7 +144,7 @@
 "Requests" = "İstekler";
 "Retry" = "Yeniden dene";
 "No requests yet" = "Henüz istek yok";
-"You will see your requests here once someone invites you." = "Birisi sizi davet ettiğinde isteklerinizi burada göreceksiniz.";
+"You will see your requests here once someone invites you." = "Biri seni davet ettiğinde isteklerini burada göreceksin.";
 
 //Inventory View
 "Inventory" = "Envanter";
@@ -159,14 +159,14 @@
 "Marketing" = "Pazarlama";
 "Notifications" = "Bildirimler";
 "Mark all as read" = "Hepsini okundu işaretle";
-"You Have No Notifications Yet" = "Yeni Bir Bildiriminiz Yok";
+"You Have No Notifications Yet" = "Henüz Bir Bildirimin Yok";
 
 //Profile View
 "Trade / Ask" = "İşlem / İstekler";
 "Sales / Bid" = "Satışlar / İstekler";
 
 //Trade View
-"Your Requests" = "Sizin İstekleriniz";
+"Your Requests" = "Tekliflerin";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "Henüz İşlem Yok!";
 "Loading more..." = "Daha fazlası yükleniyor...";
@@ -202,11 +202,11 @@
 "Code of Conduct" = "Davranış Kodu";
 "Follow Us" = "Bizi Takip Et";
 "Change Language" = "Dil Değiştir";
-"You can change the language to English or Turkish." = "Dili İngilizce veya Türkçe olarak değiştirebilirsiniz.";
+"You can change the language to English or Turkish." = "Dili İngilizce veya Türkçe olarak değiştirebilirsin.";
 "Notification Settings" = "Bildirim Ayarları";
-"Select which types of notifications you want to receive" = "Hangi bildirim türlerini almak istediğinizi seçin";
+"Select which types of notifications you want to receive" = "Hangi bildirim türlerini almak istediğini seç";
 "Update Password" = "Şifreyi Güncelle";
-"Enter your current password and choose a new one to update your account security." = "Hesap güvenliğinizi güncellemek için mevcut şifrenizi girin ve yeni bir şifre seçin.";
+"Enter your current password and choose a new one to update your account security." = "Hesap güvenliğini güncellemek için mevcut şifreni gir ve yeni bir şifre seç.";
 // "Version" duplicate — Plan §60.14.4 cleanup; tek tanım aşağıda ("Sürüm" — Apple official terminology).
 "Copied!" = "Kopyalandı!";
 "legal.rightsReserved" = "Tüm Hakları Saklıdır";
@@ -217,7 +217,7 @@
 "Merchant" = "Tüccar";
 "Item listed successfully!" = "Ürün başarıyla listelendi!";
 "No Items Yet!" = "Henüz Ürün Yok!";
-"Add a short note for the seller (optional)." = "Satıcı için not ekleyin (opsiyonel).";
+"Add a short note for the seller (optional)." = "Satıcı için kısa bir not ekle (isteğe bağlı).";
 "Price" = "Değer";
 "Quantity" = "Adet";
 "Total" = "Toplam";
@@ -228,9 +228,9 @@
 "This action will affect open positions. Do you want to continue?" = "Bu aksiyon açık pozisyonları etkileyecek. Devam etmek istiyor musun?";
 
 //Onboarding View
-"Welcome to" = "Hoşgeldiniz";
+"Welcome to" = "Hoş geldin";
 "Ready to test your strategy skills?" = "Strateji yeteneklerini test etmeye hazır mısın?";
-"Get Started" = "Başlayın";
+"Get Started" = "Başla";
 
 //Error Messages - Firebase Auth
 //Auth hunisi arızaları — ADIMI BİLEN dil. Genel hata haritası burada yanlış
@@ -328,15 +328,15 @@
 "Purchase" = "Ödeme";
 
 //Auth Flow (commit e6d16b1)
-"Sign in to your account" = "Hesabınıza giriş yapın";
-"Sign in to your CryptoHighway account." = "CryptoHighway hesabınıza giriş yapın.";
-"Create your CryptoHighway account." = "CryptoHighway'de yeni hesabınızı oluşturun.";
-"Set your password" = "Şifrenizi belirleyin";
-"Set a new password" = "Yeni şifrenizi belirleyin";
+"Sign in to your account" = "Hesabına giriş yap";
+"Sign in to your CryptoHighway account." = "CryptoHighway hesabına giriş yap.";
+"Create your CryptoHighway account." = "CryptoHighway hesabını oluştur.";
+"Set your password" = "Şifreni belirle";
+"Set a new password" = "Yeni şifreni belirle";
 
 //Account Re-auth Alert
 "Confirm and Delete" = "Onayla ve Sil";
-"To permanently delete your account, please re-authenticate by entering your password." = "Hesabınızı kalıcı olarak silmek için lütfen şifrenizi tekrar girerek kimliğinizi doğrulayınız.";
+"To permanently delete your account, please re-authenticate by entering your password." = "Hesabını kalıcı olarak silmek için şifreni yeniden girip kimliğini doğrula.";
 
 //Onboarding tagline (commit 4c6ea54)
 "Train your focus. Build your streak." = "Odağını eğit. Streak'ini bas.";
@@ -505,7 +505,7 @@
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus düşüşü kovala.";
 "Each scroll = +5% chance" = "Her scroll = +%5 şans";
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
-"Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Kuşanılı Master'lar siz yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
+"Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
 "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
 "Four tiers. One progression." = "Dört tier. Tek ilerleme.";
@@ -611,7 +611,7 @@
 "TRY AGAIN" = "TEKRAR DENE";
 "Take Profit" = "Kâr Al";
 "Tap to start your first combo" = "İlk kombona başlamak için dokun";
-"Your Items" = "Eşyalarınız";
+"Your Items" = "Eşyaların";
 "Terminal" = "Terminal";
 "The Reader on The Keyboard" = "The Reader on The Keyboard";
 "Tier Floor" = "Tier Tabanı";
@@ -1108,7 +1108,7 @@
 
 /* N-06 (2026-08-11) — bkz. en.lproj açıklaması. */
 "notif.fallback.title" = "Bildirim";
-"notif.fallback.body" = "Yeni bir mesajınız var";
+"notif.fallback.body" = "Yeni bir mesajın var";
 
 /* N-07 (2026-08-11) */
 "errors.auth.reauthFailed" = "Kimlik doğrulaması başarısız oldu.";
@@ -4701,14 +4701,14 @@
 "auth.link.code" = "Kod";
 "auth.link.email" = "E-posta";
 "auth.link.password" = "Parola (en az 8 karakter)";
-"auth.username.title" = "Kullanıcı adınızı belirleyin";
-"auth.verify.createAccount" = "Hesabınızı oluşturun";
+"auth.username.title" = "Kullanıcı adını belirle";
+"auth.verify.createAccount" = "Hesabını oluştur";
 "coin.stats.change24h" = "24sa";
 "common.close" = "Kapat";
 "common.sealed" = "MÜHÜRLÜ";
 "common.tryAgain" = "Tekrar dene";
 "currency.gold.name" = "GOLD";
-"friends.remove.done" = "Arkadaş listenizden kaldırıldı.";
+"friends.remove.done" = "Arkadaş listenden kaldırıldı.";
 "friends.remove.title" = "Arkadaş kaldırılsın mı?";
 "friends.remove.body" = "Artık bu oyuncuyu arkadaş listende görmeyeceksin.";
 "header.coin.upnl" = "uPNL";
@@ -4784,7 +4784,7 @@
 "settings.appVersion.title" = "Uygulama Versiyonu";
 "settings.appVersion.info" = "Uygulama Bilgileri";
 "settings.appVersion.build" = "Build Numarası";
-"settings.avatar.choose" = "bir avatar seçin*";
+"settings.avatar.choose" = "bir avatar seç*";
 "settings.password.current" = "Mevcut Şifre";
 "settings.password.new" = "Yeni Şifre";
 "settings.password.confirm" = "Yeni Şifreyi Onayla";
@@ -4796,7 +4796,7 @@
 "settings.notif.pushHint" = "Anlık bildirimleri etkinleştir ya da devre dışı bırak";
 "settings.notif.topics" = "Bildirim Konuları";
 "silkroad.itemDetails" = "Eşya Detayları";
-"silkroad.merchant.note" = "Alıcı için not ekleyin (opsiyonel)";
+"silkroad.merchant.note" = "Alıcı için not ekle (isteğe bağlı)";
 "silkroad.merchant.open" = "İlan Aç";
 "silkroad.merchant.list" = "Listele";
 "leaderboard.playLfa" = "Laser Focus Again Oyna";
@@ -4809,7 +4809,7 @@
 "harvest.title" = "Kâr Hasadı";
 "harvest.empty" = "Şu an hasat edilecek kâr yok.";
 "account.delete.title" = "Hesabı Sil";
-"account.delete.reauth" = "Hesabınızı kalıcı olarak silmek için kimliğinizi tekrar doğrulayın.";
+"account.delete.reauth" = "Hesabını kalıcı olarak silmek için kimliğini yeniden doğrula.";
 "leverage.warning.snooze" = "30 gün boyunca tekrar gösterme";
 "market.liqPrice" = "Liq. Fiyat";
 "market.positions.emptyCta" = "Hemen pozisyon aç!";
@@ -4821,7 +4821,7 @@
 "signal.barbell.offConfirm" = "Barbell'i kapatmak tüm açık pozisyonları kapatır. Devam?";
 "tab.lfaPlay" = "LFA Oyna";
 "auth.dob" = "Doğum Tarihi";
-"auth.name.placeholder" = "Adınızı yazın";
+"auth.name.placeholder" = "Adını yaz";
 "settings.soundEffects" = "Ses Efektleri";
 "settings.haptics" = "Titreşim";
 "settings.contactUs" = "İletişim";
