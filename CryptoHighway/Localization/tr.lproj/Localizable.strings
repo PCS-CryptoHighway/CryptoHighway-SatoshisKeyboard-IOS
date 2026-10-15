@@ -1766,7 +1766,7 @@
 "lfa.mode.group.play" = "OYNA";
 "lfa.mode.group.manage" = "YÖNET";
 "empty.market.title.filtered" = "Eşleşen Yok";
-"empty.market.cta.list" = "ENVANTERİNDEN İLAN VER";
+"empty.market.cta.list" = "ENVANTERİNDEN LİSTELE";
 "createstore.empty.listable.title" = "Şu an listelenecek eşya yok";
 "createstore.empty.listable.body" = "Eşyaların kuşanılı ya da rezerve. LFA'da kazan — pazarı Omegatsu düşüşleri besler.";
 "inventory.filter.empty.title" = "Henüz %@ eşyası yok";
@@ -2912,7 +2912,7 @@
 "market.close.short" = "Short\nKapat";
 "market.close.long" = "Long\nKapat";
 "market.close.all" = "Tümünü\nKapat";
-"market.harvest.title" = "Kazançları Topla";
+"market.harvest.title" = "Kâr Hasadı";
 "market.err.insufficientFunds" = "Yetersiz Bakiye";
 "market.err.needGold" = "Bu işlem için %d GOLD gerekiyor, sende %d GOLD var.";
 "market.cta.buyGold" = "GOLD Al";
@@ -3124,7 +3124,7 @@
 "games.bouts.allOpen" = "BUGÜN %@ TAM-ÖDÜLLÜ MÜSABAKANIN HEPSİ AÇIK";
 /* bkz. en.lproj — market hasat onayi. */
 "market.harvest.cta" = "Onayla";
-"market.harvest.cta.busy" = "Realize ediliyor...";
+"market.harvest.cta.busy" = "Hasat ediliyor…";
 
 /* ── ABONELİK DURUMU — çelişik etiket düzeltmesi (2026-08-20) ────────────── */
 "subs.renewsOn" = "Yenilenir";
@@ -4798,7 +4798,7 @@
 "settings.notif.topics" = "Bildirim Konuları";
 "silkroad.itemDetails" = "Eşya Detayları";
 "silkroad.merchant.note" = "Alıcı için not ekleyin (opsiyonel)";
-"silkroad.merchant.open" = "Ticaret Aç";
+"silkroad.merchant.open" = "İlan Aç";
 "silkroad.merchant.list" = "Listele";
 "leaderboard.playLfa" = "Laser Focus Again Oyna";
 "lfa.equipment.cryptoTitle" = "KRİPTO EKİPMAN";
@@ -4807,8 +4807,8 @@
 "omegatsu.result.dailyStreakBonus" = "Daily Streak bonusu";
 "omegatsu.result.lfaAgain" = "LASER FOCUS AGAIN";
 "omegatsu.result.tryAgain" = "TEKRAR DENE";
-"harvest.title" = "Karları Topla";
-"harvest.empty" = "Şu an toplanacak kar yok.";
+"harvest.title" = "Kâr Hasadı";
+"harvest.empty" = "Şu an hasat edilecek kâr yok.";
 "account.delete.title" = "Hesabı Sil";
 "account.delete.reauth" = "Hesabınızı kalıcı olarak silmek için kimliğinizi tekrar doğrulayın.";
 "leverage.warning.snooze" = "30 gün boyunca tekrar gösterme";

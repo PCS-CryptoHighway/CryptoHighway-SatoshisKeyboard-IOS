@@ -48,3 +48,13 @@ CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[streak.
 CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[streak.drop].body	Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur.
 CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[wallet.barbell].body	Oyun içi Pro işlemi açmak için Barbell'i aç. Varsayılan kapalı.
 CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[equip.hero].body	Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para.
+# iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt): ilan rolü «İlan Aç» · «LİSTELE»;
+# harvest rolü «hasat» · «kâr» (Kâr Hasadı ×2 · Hasat ediliyor… · boş hâl · stringsdict onay gövdesi). EN
+# market.harvest.cta.busy "Harvesting…" TR değildir, deftere girmez. Onay sonraki okuma (L6, başka göz).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	silkroad.merchant.open	İlan Aç
+CryptoHighway/Localization/tr.lproj/Localizable.strings	empty.market.cta.list	ENVANTERİNDEN LİSTELE
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.harvest.cta.busy	Hasat ediliyor…
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.harvest.title	Kâr Hasadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	harvest.title	Kâr Hasadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	harvest.empty	Şu an hasat edilecek kâr yok.
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	market.harvest.confirm/p/other	%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?

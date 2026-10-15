@@ -395,7 +395,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>%1$@ pozisyon hasat edilecek, kazanç %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?</string>
+			<string>%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?</string>
 		</dict>
 	</dict>
 	<key>pass.ledger.climbed</key>

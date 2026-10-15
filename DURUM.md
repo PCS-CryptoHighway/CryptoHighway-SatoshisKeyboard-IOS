@@ -4,6 +4,16 @@
 
 ## 2026-10-16 · iOS Blok 342 — KARAR 113 ilan + hasat rol sözü (aynı dal `sk-ios-kesme-317`, 0a89b667 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(1) kırmızı nöbet** `rol_sozu_319_guard` (KARAR 113; `DENETIM-ROL-SOZU-3-2026-10-15.md` §L L1): **M1 ilan** TR «ilan ver» · «satışa çıkar» · «Merchant»+ek 0 + `OpenMerchant.swift` `Text("Cancel")` 0 · **HV hasat** (`market.harvest.*` · `harvest.title/empty` · stringsdict `market.harvest.confirm`) «topla» · «kazanç» · şapkasız «kar» · «realiz» · «kapat» · «gerçekleş» 0 · `BEKLENEN_113` 8 TR + 1 EN çapa. Blok 339'un iki adlı istisnası silindi: `R1_ISTISNA` `market.harvest.cta.busy` (karar çıktı) · `TICARET_ISTISNA` `silkroad.merchant.open` (ilan rolünde «ticaret» 0). Taban 0a89b667'de **🔴 16**.
+- **(2) metin ✓** (§L L1 bayt bayt; eski → yeni):
+  - `silkroad.merchant.open` «Ticaret Aç» → **«İlan Aç»** (EN "Open Merchant" kalır) · `silkroad.merchant.list` «Listele» kalır (çapa)
+  - `empty.market.cta.list` «ENVANTERİNDEN İLAN VER» → **«ENVANTERİNDEN LİSTELE»**
+  - `market.harvest.cta.busy` «Realize ediliyor...» → **«Hasat ediliyor…»** · EN "Realizing..." → **"Harvesting…"**
+  - `market.harvest.title` «Kazançları Topla» → **«Kâr Hasadı»** · `harvest.title` «Karları Topla» → **«Kâr Hasadı»**
+  - `harvest.empty` «Şu an toplanacak kar yok.» → **«Şu an hasat edilecek kâr yok.»**
+  - stringsdict `market.harvest.confirm` › other «… kazanç %2$@ …» → **«%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?»**
+  - `OpenMerchant.swift:178` `Text("Cancel")` → `Text(AppLocale.t("common.cancel"))` (TR «İptal», EN "Cancel")
+  - Defter +7 TR satır (stringsdict anahtarı `market.harvest.confirm/p/other`) → **18**. Mutasyon **82/82** (+M47 yeni anlamı · M61–M69 · C9 pasif hasat «topla» serbest · C14 «TÜCCAR BÖLGESİ» serbest).
+  - Debug **BUILD SUCCEEDED** (`OpenMerchant.swift` uyarı 0; dd scratchpad silindi) · derlenmiş paket (plistlib): yukarıdaki 7 TR + EN "Harvesting…" + stringsdict gövdesi bayt bayt; `common.cancel` TR «İptal».
 
 ## 2026-10-16 · iOS Blok 339 — onay 46 §L + `terminal.realizeAll` + D-3 Swift literal TR (aynı dal `sk-ios-kesme-317`, ff65977b üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(1) Onay 46 ✓** (`DENETIM-TR-ONAY-46-IOS-2026-10-15.md`, başka göz): **9 ONAY / 0 DÜZELT / 0 SOR** (+ aynı rol 1 → (2)). 9 satır defterden çıktı → `karar110_onaysiz_tr.txt` **0 veri satırı**. `rol_sozu_319_guard`: `DUZELT44` → `ONAY46` (9; ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴; Sefer.strings + ContentPacks bekleyen dahil) · V1 ONAY46 = 9. `SERVER_ONCE` istisnaları (ayna 2 · sefer Y3 1) dokunulmadı, Server inince kendiliğinden kapanır. Mutasyon **52/52** (+M40 onay 46 satırı deftere döner · M42 Sefer.strings yolu · M43 değer yalnız ONAY46'ya değerek sapar · M44 bekleyen sefer.empty kıvrık kesmeye döner).

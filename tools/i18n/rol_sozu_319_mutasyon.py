@@ -32,6 +32,8 @@ COACH = KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swi
 TOS = KOK / "CryptoHighway" / "NewComponents" / "Sheets" / "TermsOfUseSheet.swift"
 SURE = KOK / "CryptoHighway" / "Extensions&Enums" / "SureBirimi.swift"
 RT = KOK / "CryptoHighway" / "Service" / "RealTime" / "RealTimeService.swift"
+TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
+OPEN_M = KOK / "CryptoHighway" / "Components" / "Silkroad" / "OpenMerchant.swift"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
 SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
 GUN_TS, CIPLAK_TS = SRV_DOSYALAR
@@ -146,16 +148,16 @@ MUTASYON = [
      "LFA'da düşen", "LFA\u2019da düşen", True),
     ("M41 çapasız TR satırına «Trading» (T2)", TR,
      '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Bugünün Trading PNL\'i";', True),
-    ("C9 merchant rolü «Ticaret Aç» serbest (adıyla)", TR,
-     '"silkroad.merchant.open" = "Ticaret Aç";', '"silkroad.merchant.open" = "Ticaret Aç";\n/* yorum */', False),
+    ("C9 pasif hasat (harvest.passive.*) «topla» serbest — HV yalnız market harvest rolü", TR,
+     '"harvest.passive.p1xEarned" = "$ Kazanıldı";', '"harvest.passive.p1xEarned" = "$ Toplandı";', False),
     # iOS Blok 339 — R1 «realiz» (onay 46 §B b · KARAR 104 c) · DUZELT46 çapası
     ("M45 terminal.realizeAll «Realize Et»e döner (R1 + DUZELT46 + bayat defter)", TR,
      '"terminal.realizeAll" = "Tüm Pozisyonları Kapat";',
      '"terminal.realizeAll" = "Tüm Pozisyonları Realize Et";', True),
     ("M46 çapasız TR satırına Türkçe büyük harfli «REALİZE» (R1)", TR,
      '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Bugünün REALİZE PNL\'i";', True),
-    ("M47 harvest istisnası düzelir → bayat (R1)", TR,
-     '"market.harvest.cta.busy" = "Realize ediliyor...";', '"market.harvest.cta.busy" = "Toplanıyor...";', True),
+    ("M47 harvest düğmesi «Realize ediliyor...»ya döner (R1 + HV + çapa 113; istisna 342'de silindi)", TR,
+     '"market.harvest.cta.busy" = "Hasat ediliyor…";', '"market.harvest.cta.busy" = "Realize ediliyor...";', True),
     ("M48 kardeş wallet.realizeAll kayar → aynı EN iki TR (DUZELT46 kardeş)", TR,
      '"wallet.realizeAll" = "Tüm Pozisyonları Kapat";', '"wallet.realizeAll" = "Bütün Pozisyonları Kapat";', True),
     ("M49 DUZELT46 satırı defterden düşer (K1)", DEFTER,
@@ -194,6 +196,27 @@ MUTASYON = [
      'Text(isTR ? "Atla" : "Skip")', 'Text(isTR ? "Atla" : "Skip item")', False),
     ("C13 interpolasyondaki değişken adı «dropped» serbest (TR harfli log literali)", RT,
      '" (\\(dropped) tap 25sn+ eski, düşürüldü)"', '" (\\(dropped) tap 25sn+ eski, yine düşürüldü)"', False),
+    # iOS Blok 342 — KARAR 113 M1 ilan · HV hasat
+    ("M61 ilan sheet'i «Ticaret Aç»a döner (T2 + çapa 113; istisna kalktı)", TR,
+     '"silkroad.merchant.open" = "İlan Aç";', '"silkroad.merchant.open" = "Ticaret Aç";', True),
+    ("M62 «ENVANTERİNDEN İLAN VER»e döner (M1 + çapa 113)", TR,
+     '"empty.market.cta.list" = "ENVANTERİNDEN LİSTELE";', '"empty.market.cta.list" = "ENVANTERİNDEN İLAN VER";', True),
+    ("M63 çapasız TR satırına «Satışa Çıkar» (yalnız M1)", TR,
+     '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Satışa Çıkar PNL\'i";', True),
+    ("M64 çapasız TR satırına «Merchant'ı» (yalnız M1)", TR,
+     '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Merchant\'ı PNL\'i";', True),
+    ("M65 harvest.empty «toplanacak kar»a döner (HV + çapa 113)", TR,
+     '"harvest.empty" = "Şu an hasat edilecek kâr yok.";', '"harvest.empty" = "Şu an toplanacak kar yok.";', True),
+    ("M66 stringsdict onay gövdesi «kazanç»a döner (çapa 113)", TR_DICT,
+     "hasat edilecek, kâr %2$@.", "hasat edilecek, kazanç %2$@.", True),
+    ("M67 EN busy \"Realizing...\"e döner (çapa 113 EN)", EN,
+     '"market.harvest.cta.busy" = "Harvesting…";', '"market.harvest.cta.busy" = "Realizing...";', True),
+    ("M68 OpenMerchant sol düğme EN literal `Text(\"Cancel\")`a döner (M1)", OPEN_M,
+     'Text(AppLocale.t("common.cancel"))', 'Text("Cancel")', True),
+    ("M69 çapasız harvest anahtarına «Topla» (yalnız HV)", TR,
+     '"market.harvest.cta" = "Onayla";', '"market.harvest.cta" = "Topla";', True),
+    ("C14 tüccar kişi/yer rolü «TÜCCAR BÖLGESİ» serbest", TR,
+     '"caravan.zone.title" = "TÜCCAR BÖLGESİ";', '"caravan.zone.title" = "TÜCCAR BÖLGESİ";\n/* yorum */', False),
     ("M21 Server aynası iOS'ta elle düzelir → istisna bayat (İ1)", TR_BARE,
      "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
     ("M22 Server «düşüş» yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + CIPLAK_TS,

@@ -175,7 +175,7 @@ struct OpenMerchant: View {
                 hapticFeedback()
                 cancelAction()
             } label: {
-                Text("Cancel")
+                Text(AppLocale.t("common.cancel"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity)
