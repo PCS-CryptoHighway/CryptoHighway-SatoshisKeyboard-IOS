@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 267 · T3 sunucu denemesi üst çubukta: DTO + görünüm + geçiş dedektörü + dürtü + çip (dal `sk-ios-deneme-267` ← iOS `origin/sk` **2fc7dabd**, worktree `../IOS-deneme-267`; sunucu kökü `Server` 02904ccb; Opus 5.5 · High; orkestra 571a6c0f; `IOS-RN-TRIAL-MIMARI-NOTU.md` §4 · §6.2–6.5 · §9 T3) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 267)
+- **(1) 🔴 nöbet** `sk_deneme_gorunum_guard` (S · G1–G7 · Z · D) + `sk_deneme_gorunum_probe.swift` + **ortak vektör `tools/numbers/deneme_gecis_vektor.json`** (gecis 11 · gorunum 6 · saat 2; trial = Server `DenemeDurumu` şekli, faz adları web `TrialPhase`; RN Blok 268 bayt bayt kopyalar); `NOBET_TABANI` 455 → **456**. Taban 2fc7dabd'de 🔴 (VAKUM: `SKDenemeGorunumu.swift` yok).
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.
