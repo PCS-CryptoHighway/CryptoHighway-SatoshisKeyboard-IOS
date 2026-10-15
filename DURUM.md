@@ -2,6 +2,11 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 236 · strings_doctor C10 kör noktası (dal `sk-ios-c10-236` ← iOS `origin/sk` **2fc7dabd**, worktree `../IOS-c10-236`; build yok; Opus 5.5 · High; orkestra local_84ed88f2) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 236)
+- **(0) ölçüm:** ProSearchView:135 `description: "…market.\n You can't…"` C10'a görünmedi çünkü literal gövdesi `[^"\\]` — tek `\` (kaçış) taşıyan dize hiç eşleşmiyor. İkinci kör nokta: `text:` satır sonunda, literal alt satırda (4 site). Dosya kapsamı (`CryptoHighway/**.swift`) ve `kendi_tr` muafiyeti sorun değil (ProSearchView isTR taşımıyor).
+- **(1) kapı ✓** gövde kaçışı yürür (`\\.`), enterpolasyon `\(` bilerek dışarıda (C11/C13; içeri alınca 6 telemetri/sayı gürültüsü ölçüldü); sarılı parametre alt satıra eklenir. C10 **0 → 3** (taban defterli, `c10_baseline.txt` notu): ProSearchView:135 · CryptoView:620 «Order Placed!\nYou can view it in Open Orders.» · LeverageWarningSheet:51 «This is a game on live market data with virtual money». Düzeltme ayrı dilim (ProSearchView'u 218 düzeltiyor → mandal 3→2).
+- **(2) mutasyon ✓** `tools/i18n/c10_kacis_236_mutasyon.py` **3/3** gördü · taban doktor 2fc7dabd **3/3 kaçırdı** · H-enterpolasyon C10 sayısını değiştirmedi.
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.

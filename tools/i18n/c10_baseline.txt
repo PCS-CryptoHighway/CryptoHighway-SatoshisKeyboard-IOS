@@ -1,4 +1,4 @@
-0
+3
 # strings_doctor C10 tabanı — görünür parametrede TR karşılığı OLMAYAN nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #
@@ -20,3 +20,14 @@
 # C8'in 149'u hâlâ duruyor ama onlar CÜMLE-ANAHTARLA ÇALIŞIYOR (C9 = 0 bunu
 # kanıtlar): kırık değil, KIRILGAN — cümle değişirse çeviri sessizce düşer.
 # O borç F3.2'nin işidir (nokta-anahtara geçiş), bu sayaçların değil.
+#
+# 2026-10-15 · Blok 236 · KAPI GENİŞLEDİ, TABAN 0 → 3 (düzeltme AYRI dilim)
+#   İki kör nokta kapandı: (1) kaçışlı literal (`\n`, `\'`, `\"`) hiç
+#   eşleşmiyordu — gövde `[^"\\]` idi; (2) parametre satır sonunda, literal
+#   alt satırda. Enterpolasyonlu dize (`\(`) bilerek C11/C13'te kaldı.
+#   Yeni bulgular (TR cihazda bugün İngilizce basıyor):
+#     · ProSearchView.swift:135 "This will remove your listing…\n You can't…"
+#       (Blok 218 dalı market.delete.body'ye çeviriyor — inince mandal 3→2)
+#     · CryptoView.swift:620 "Order Placed!\nYou can view it in Open Orders."
+#     · LeverageWarningSheet.swift:51 "This is a game on live market data…"
+#   Mutasyon: tools/i18n/c10_kacis_236_mutasyon.py.

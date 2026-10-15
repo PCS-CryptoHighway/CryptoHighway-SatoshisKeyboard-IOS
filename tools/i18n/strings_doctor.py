@@ -1172,13 +1172,24 @@ def main():
                    # `*Copy` ile taşınan çok kelimeli literal EKRANA gider.
                    # ÖLÇÜLDÜ: C12 değişmedi (5→5) → yan etki YOK.
                    r'|[a-zA-Z]*(?:Note|Label|Line|Blurb|Copy))')
-    C10_PARAM = re.compile(rf'\b{DISPLAY_ARG}\s*:\s*"([^"\\]{{6,}})"')
-    C10_TUPLE = re.compile(r'\(\s*"[^"\\]{1,3}"\s*,\s*"([^"\\]{6,})"\s*\)')
+    # 🔴 KAÇIŞ KÖR NOKTASI (Blok 236, 2026-10-15): literal gövdesi `[^"\\]`
+    # idi — İÇİNDE TEK BİR `\` OLAN dize hiç eşleşmiyordu. Satır sonu `\n`,
+    # kesme `\'` ve tırnak `\"` taşıyan EN cümleler kapıdan "0" damgasıyla
+    # geçti. NASIL GÖRÜNÜYORDU: ProSearchView:135 `description: "This will
+    # remove your listing from the market.\n You can't undo this action."`
+    # TR cihazda İngilizce basıyordu, C10 0 diyordu (Blok 218 gözle buldu).
+    # Gövde artık kaçışları da yürür (`\\.`). Enterpolasyon `\(` BİLEREK
+    # dışarıda: o sınıf C11/C13'ün (ölçüldü: içeri alınca 6 telemetri/sayı
+    # gürültüsü geliyordu — `message: "funnel \(…)"`, `"\(…) Gold"`).
+    C10_LIT = r'"((?:[^"\\]|\\.){6,})"'
+    C10_PARAM = re.compile(rf'\b{DISPLAY_ARG}\s*:\s*' + C10_LIT)
+    C10_TUPLE = re.compile(r'\(\s*"(?:[^"\\]|\\.){1,3}"\s*,\s*' + C10_LIT + r'\s*\)')
     C10_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
                           r'|verbatim:|logger\.|print\(|Analytics|track\('
                           # `@available(…, message: "…")` derleyici uyarısıdır,
                           # oyuncu okumaz (K6 · I-K6-9 deprecated imzaları).
                           r'|@available\(')
+    C10_SARILI = re.compile(rf'\b{DISPLAY_ARG}\s*:\s*$')
     TR_CHARS = re.compile(r'[çğıöşüÇĞİÖŞÜ]')
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
@@ -1194,11 +1205,22 @@ def main():
                 continue
             if line.lstrip().startswith("//") or C10_SKIP.search(line):
                 continue
+            # 🔴 ALT SATIR KÖR NOKTASI (Blok 236): `text:` satır sonunda, literal
+            # BİR ALT satırda (swift-format sarması) — desen tek satıra bakıyordu.
+            # Ölçüldü: 4 site; LeverageWarningSheet:51 TR'siz (yeni bulgu),
+            # Trade:185 + Friends:373 + Leverage:47 TR tablosunda anahtar (C4
+            # borcu, C10 değil — kural 1). Parametre satırı alt
+            # satıra eklenir; bulgu literalin satırına yazılır.
+            onceki = satirlar[i - 2] if i >= 2 else ""
+            if C10_SARILI.search(onceki) and not onceki.lstrip().startswith("//"):
+                line = onceki.strip() + " " + line.strip()
             for rx in (C10_PARAM, C10_TUPLE):
                 hit = False
                 for m in rx.finditer(line):
                     lit = m.group(1)
-                    if " " not in lit:
+                    if "\\(" in lit:
+                        continue
+                    if " " not in lit.replace("\\n", " ").replace("\\t", " "):
                         continue
                     if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", lit):
                         continue
