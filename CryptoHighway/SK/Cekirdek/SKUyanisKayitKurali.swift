@@ -64,10 +64,19 @@ enum SKUyanisKayitKurali {
         d == .bilinmiyor ? .bilinmiyor : .bitti
     }
 
-    /// Bitiş garantisi (açılış): bu cihazda bitti ve oturum varsa sunucuya
-    /// sorulur — `complete` kaybolduysa yeniden gönderilecek (h.52 açık maddesi).
-    static func garantiOkunur(uid: String?, probe: Bool, cihazBitti: Bool) -> Bool {
-        yazilir(uid: uid, probe: probe) && cihazBitti
+    /// Bitişte cihaza yazılacak "bitiren hesap": oturumun uid'si; probe ve
+    /// oturumsuz bitiş YAZMAZ (hangi hesabın bitirdiği kanıtlanamaz).
+    static func bitirenUidYazilir(uid: String?, probe: Bool) -> String? {
+        yazilir(uid: uid, probe: probe) ? uid : nil
+    }
+
+    /// Bitiş garantisi (açılış): bu cihazda bitti, oturum var VE uyanışı bu
+    /// cihazda bitiren hesap bu oturumsa sunucuya sorulur — `complete`
+    /// kaybolduysa yeniden gönderilecek (h.52 açık maddesi). İkinci hesap ya da
+    /// bitiren uid'si yazılmamış eski kurulum → sorulmaz (Server D6: "uyanış
+    /// bitti" yalnız gerçekten bitirmiş hesaba yazılır; karar 3 yeniden açıldı).
+    static func garantiOkunur(uid: String?, probe: Bool, cihazBitti: Bool, bitirenUid: String?) -> Bool {
+        yazilir(uid: uid, probe: probe) && cihazBitti && bitirenUid != nil && bitirenUid == uid
     }
 
     /// Sunucu `completed:false` derse önce son vuruş, sonra TEK `complete`
@@ -75,9 +84,10 @@ enum SKUyanisKayitKurali {
     /// satırı yok ve Server `complete`e 409 ONBOARDING_NOT_STARTED der; beat
     /// monoton olduğundan satırı olan hesapta zararsız. `true`, düşüş (`nil`)
     /// ya da cihazda bitmemiş uyanış → istek yok.
-    static func garantiIstekleri(uid: String?, probe: Bool, cihazBitti: Bool,
+    static func garantiIstekleri(uid: String?, probe: Bool, cihazBitti: Bool, bitirenUid: String?,
                                  sunucuTamamlandi: Bool?) -> [SKUyanisKayitIstegi] {
-        garantiOkunur(uid: uid, probe: probe, cihazBitti: cihazBitti) && sunucuTamamlandi == false
+        garantiOkunur(uid: uid, probe: probe, cihazBitti: cihazBitti, bitirenUid: bitirenUid)
+            && sunucuTamamlandi == false
             ? [.vurus(sonVurus), .tamamla] : []
     }
 }

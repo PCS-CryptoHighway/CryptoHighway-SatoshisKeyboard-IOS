@@ -19,6 +19,9 @@ MUTASYON SINAVI — sk_uyanis_kayit_guard.py (Blok 245 · T1)
   M15 garanti sırası ters (complete → beat)                               → K5 🔴
   M16 garanti ateşle-unut'a döndü (sıra beklenmiyor)                      → K5 🔴
   M17 son vuruş adı SKVurus'tan ayrıştı                                   → K5 🔴
+  M18 garanti uid karşılaştırmasını yok sayıyor                           → K7 🔴
+  M19 tamamla bitiren uid'yi yazmıyor                                     → K7 🔴
+  M20 kural probe bitişinde de uid yazıyor                                → K7 🔴
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: python3 tools/numbers/sk_uyanis_kayit_mutasyon.py
@@ -74,6 +77,12 @@ MUTASYONLAR = [
      "            for i in istekler { await yazBekle(i) }\n", "            istekler.forEach(yolla)\n"),
     ("M17 son vuruş adı ayrıştı", "K5", KURAL,
      'static let sonVurus = "arcade-result"', 'static let sonVurus = "arcade-call"'),
+    ("M18 uid karşılaştırması yok", "K7", KURAL,
+     " && bitirenUid != nil && bitirenUid == uid\n", "\n"),
+    ("M19 tamamla uid yazmıyor", "K7", KAPI,
+     "            UserDefaults.standard.set(uid, forKey: SKUyanisKapisi.uidAnahtari)\n", "            _ = uid\n"),
+    ("M20 probe bitişi uid yazar", "K7", KURAL,
+     "        yazilir(uid: uid, probe: probe) ? uid : nil\n", "        uid\n"),
 ]
 
 

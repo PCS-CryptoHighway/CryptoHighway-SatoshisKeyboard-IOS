@@ -37,7 +37,8 @@
 //  ═══ KAYIT ════════════════════════════════════════════════════════════════
 //  `sk_uyanis` CİHAZ anahtarıdır (`HesapKapsami.cihazAnahtarlari`); kapı onu
 //  yalnız sunucu cevap vermezken okur (bitiş garantisi de okur: cihazda
-//  bitmiş uyanışın `complete`i kaybolduysa açılışta yeniden gönderilir).
+//  bitmiş uyanışın `complete`i kaybolduysa açılışta yeniden gönderilir —
+//  yalnız `sk_uyanis_uid`deki BİTİREN hesap için).
 //  Yarıda kalan uyanış bitiş YAZMAZ: sonraki açılış baştan başlar
 //  (prototip: *"a reload starts the minute again"*).
 //
@@ -48,6 +49,15 @@ import Foundation
 enum SKUyanisKapisi {
 
     static let anahtar = "sk_uyanis"
+
+    /// Uyanışı bu cihazda BİTİREN hesabın uid'si (Blok 245, karar 3 yeniden
+    /// açıldı). Yalnız bitiş garantisi okur; kapı okumaz (kapı kararı aynı).
+    static let uidAnahtari = "sk_uyanis_uid"
+
+    /// Bitiren hesap — eski kurulumda (anahtar yokken) nil.
+    static var bitirenUid: String? {
+        UserDefaults.standard.string(forKey: uidAnahtari)
+    }
 
     /// Son vuruş ("Open the terminal") yazılana kadar `false` (dosya başlığı).
     static let yayinda = false
@@ -96,6 +106,11 @@ enum SKUyanisKaydi {
     @discardableResult
     static func tamamla(basladigindaYanitliydi: Bool) -> SKUyanisVaris {
         UserDefaults.standard.set(true, forKey: SKUyanisKapisi.anahtar)
+        // Bitiren hesap (garanti yalnız ona çalışır); probe ve oturumsuz bitiş yazmaz.
+        if let uid = SKUyanisKayitKurali.bitirenUidYazilir(uid: SKUyanisHesapKaydi.oturumUid,
+                                                          probe: SKUyanisProbu.baslangic != nil) {
+            UserDefaults.standard.set(uid, forKey: SKUyanisKapisi.uidAnahtari)
+        }
         SKUyanisHesapKaydi.tamamlaYaz()
         let cikis = SKUyanisKapiKurali.cikis(basladigindaYanitliydi: basladigindaYanitliydi)
         switch cikis {

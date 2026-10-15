@@ -158,6 +158,10 @@ enum HesapKapsami {
         // sunucu cevap vermezken (bağlantı yok, bayrak kapalı) okunan CİHAZ
         // yedeğidir — o yüzden hesap değişince sıfırlanmaz.
         "sk_uyanis",
+        // `sk_uyanis_uid` — uyanışı bu cihazda BİTİREN hesabın uid'si (Blok 245).
+        // CİHAZ'dır: hesap değişince silinirse bitiren hesaba dönüşte bitiş
+        // garantisi koşmazdı; uid'nin kendisi hangi hesaba ait olduğunu söyler.
+        "sk_uyanis_uid",
         "sfxEnabled", "hapticEnabled", "ambienceEnabled",
         "lfaStreakRemindersEnabled", "dailyReturnRemindersEnabled",
         "rememberMe", "lastEmail",

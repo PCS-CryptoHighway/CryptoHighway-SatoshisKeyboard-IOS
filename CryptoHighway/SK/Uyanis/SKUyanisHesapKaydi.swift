@@ -32,8 +32,9 @@
 //  gitmiyordu.)
 //
 //  ═══ BİTİŞ GARANTİSİ (h.52 açık maddesi kapandı) ══════════════════════════
-//  `bitisiGarantile()` açılışta (`startPrefetchingData`): oturum var ve bu
-//  cihazda uyanış bitmişse (`sk_uyanis`) `GET /sk/onboarding`; sunucu
+//  `bitisiGarantile()` açılışta (`startPrefetchingData`): oturum var, bu
+//  cihazda uyanış bitmiş (`sk_uyanis`) VE bitiren hesap bu oturumsa
+//  (`sk_uyanis_uid`; ikinci hesap ya da eski kurulum → koşmaz) `GET /sk/onboarding`; sunucu
 //  `completed:false` derse önce son vuruş (`arcade-result`) BEKLENEREK, sonra
 //  `complete` BİR KEZ yeniden gönderilir (T1b: 245'ten önce bitmiş hesabın
 //  beat satırı yok → aksi hâlde 409). Kapıyı etkilemez, `yayinda`dan bağımsız.
@@ -60,6 +61,9 @@ enum SKUyanisHesapKaydi {
     static let tavanMs = 2_000
 
     private static let client = APIClient()
+
+    /// Oturumun uid'si (yoksa nil) — `SKUyanisKaydi.tamamla` bitiren hesabı buradan yazar.
+    static var oturumUid: String? { Auth.auth().currentUser?.uid }
     private static var onbellek: (uid: String, durum: SKUyanisHesapDurumu)?
 
     /// Şu anki hesabın kaydı. Önbellek yoksa ya da başka hesaba aitse
@@ -139,7 +143,8 @@ enum SKUyanisHesapKaydi {
         guard !garantiKostu else { return }
         guard SKUyanisKayitKurali.garantiOkunur(uid: Auth.auth().currentUser?.uid,
                                                 probe: SKUyanisProbu.baslangic != nil,
-                                                cihazBitti: SKUyanisKapisi.bitti) else { return }
+                                                cihazBitti: SKUyanisKapisi.bitti,
+                                                bitirenUid: SKUyanisKapisi.bitirenUid) else { return }
         garantiKostu = true
         let uid = Auth.auth().currentUser?.uid
         Task {
@@ -147,6 +152,7 @@ enum SKUyanisHesapKaydi {
                 Endpoint(path: "/sk/onboarding", method: .GET), govde: Optional<EmptyRequestBody>.none)
             let istekler = SKUyanisKayitKurali.garantiIstekleri(uid: uid, probe: SKUyanisProbu.baslangic != nil,
                                                                 cihazBitti: SKUyanisKapisi.bitti,
+                                                                bitirenUid: SKUyanisKapisi.bitirenUid,
                                                                 sunucuTamamlandi: cevap?.completed)
             #if DEBUG
             print("[skUyanis] bitiş garantisi completed=\(cevap.map { "\($0.completed)" } ?? "—") → \(istekler.count) istek")
