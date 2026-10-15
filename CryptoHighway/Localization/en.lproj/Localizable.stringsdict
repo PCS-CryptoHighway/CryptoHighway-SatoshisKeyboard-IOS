@@ -57,7 +57,7 @@
 	<key>wallet.realizeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>Closes all %#@positions@ at current prices. Virtual $ balance updates. In-game — virtual currency, no real money.</string>
+		<string>Closes %#@positions@ at current prices. Virtual $ balance updates. In-game — virtual currency, no real money.</string>
 		<key>positions</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>
@@ -65,9 +65,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d position</string>
+			<string>your %d position</string>
 			<key>other</key>
-			<string>%d positions</string>
+			<string>all %d positions</string>
 		</dict>
 	</dict>
 	<key>identity.depth.nodes</key>

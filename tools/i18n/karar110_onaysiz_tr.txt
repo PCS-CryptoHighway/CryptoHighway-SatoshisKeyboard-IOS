@@ -150,3 +150,16 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	trade.fault.acceptBid	Sa
 CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.list	İlan tamamlanmadı
 CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.delist	İlan kaldırma tamamlanmadı
 CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.trade	İşlem tamamlanmadı
+# iOS Blok 353 (DERSLER KARAR 114 · DENETIM-ROL-SOZU-4-2026-10-16 §B + §L L2, bayt bayt; orkestra 571a6c0f): (a) LFK koşusu
+# tek ad LASER — SKLfk.strings 3 satır (EN de değişti: "LASER" · "LASER · combo %d" · "%@ WORKS IN LASER RUNS"; enYedek aynı);
+# ⓘ lfa.reflex Server aynası dokunulmadı (LX SERVER_ONCE). (b) count=1: positions.closeAll.body TR `one` eklendi + other
+# «… tümünü»; wallet.realizeAll.body TR biçim «tamamını»sız + one/other (EN biçim "all"sız · one "your %d position" ·
+# other "all %d positions"). Onay sonra (L6, başka göz).
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.tab.reflex	LASER
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.run.laser	LASER · kombo %d
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lsa.banner.reflexOnly	%@ LASER KOŞUSUNDA ÇALIŞIR
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	positions.closeAll.body/p/one	%d pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	positions.closeAll.body/p/other	%d pozisyonun tümünü güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	wallet.realizeAll.body/NSStringLocalizedFormatKey	%#@positions@ güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	wallet.realizeAll.body/positions/one	%d pozisyonunu
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	wallet.realizeAll.body/positions/other	%d pozisyonun tümünü

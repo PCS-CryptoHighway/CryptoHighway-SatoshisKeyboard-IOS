@@ -39,8 +39,14 @@ COIN_DETAY = KOK / "CryptoHighway" / "View" / "Main" / "Pro" / "CoinDetailView.s
 TRADE_EKRANI = KOK / "CryptoHighway" / "View" / "Main" / "Profile" / "ProfileSubViews" / "Trade.swift"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
 SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts",
-                "prisma/schema.prisma", "src/content/sk/i18n/tr/cekmece.json", "src/content/sk/i18n/tr/bolum.json")
-GUN_TS, CIPLAK_TS, SCHEMA, CEKMECE_JSON, BOLUM_JSON = SRV_DOSYALAR
+                "prisma/schema.prisma", "src/content/sk/i18n/tr/cekmece.json", "src/content/sk/i18n/tr/bolum.json",
+                "src/content/sk/info/lfa.icerik.json", "src/content/sk/info-tr/lfa.icerik.tr.json")
+GUN_TS, CIPLAK_TS, SCHEMA, CEKMECE_JSON, BOLUM_JSON, LFA_BILGI_EN, LFA_BILGI_TR = SRV_DOSYALAR
+LFK_EN_T = LOC / "en.lproj" / "SKLfk.strings"
+LFK_TR_T = LOC / "tr.lproj" / "SKLfk.strings"
+SKM4 = KOK / "CryptoHighway" / "SK" / "Bilesen" / "SKM4Metin.swift"
+EN_DICT = LOC / "en.lproj" / "Localizable.stringsdict"
+IOS_BILGI_EN = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik" / "lfa.icerik.json"
 
 # Onay 49 sonrası defter çapası (onay 49 yorumunun son satırı).
 O49 = "# DUZELT47'nin Server şema okuması (@default(BARBELL)) olgu nöbeti olarak kalır.\n"
@@ -366,6 +372,25 @@ MUTASYON = [
      '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler yerleşmedi";', True),
     ("C23 başka TR satırında «tamamlanmadı» serbest", TR,
      '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler tamamlanmadı";', False),
+    # iOS Blok 353 (KARAR 114): LX LFK koşusu tek ad LASER · CP count=1
+    ("M135 TR sekme «REFLEKS»e döner (LX + ÇAPA 353)", LFK_TR_T,
+     '"lfk.tab.reflex" = "LASER";', '"lfk.tab.reflex" = "REFLEKS";', True),
+    ("M136 EN enYedek \"Reflex · combo\"a döner (ÇAPA 353 enYedek + LX Swift)", SKM4,
+     '"lfk.run.laser": "LASER · combo %d",', '"lfk.run.laser": "Reflex · combo %d",', True),
+    ("M137 çapasız EN satırına ad \"Reflex run\" (yalnız LX)", EN,
+     '"Drops" = "Drops";', '"Drops" = "Drops in Reflex runs";', True),
+    ("M138 ⓘ istisna dışı alana ad \"Reflex\" (LX ⓘ)", IOS_BILGI_EN,
+     "a reflex game on the keycaps", "a Reflex game on the keycaps", True),
+    ("M139 Server ⓘ başlığı LASER'a iner → SERVER DİLİMİ İNDİ (LX)", "srv:" + LFA_BILGI_EN,
+     '"baslik": "Reflex run"', '"baslik": "LASER run"', True),
+    ("M140 TR closeAll `one` düşer (CP)", TR_DICT,
+     "<key>one</key>\n\t\t\t<string>%d pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>\n", "", True),
+    ("M141 TR cüzdan biçimine «tamamını» döner (CP)", TR_DICT,
+     "<string>%#@positions@ güncel fiyatlardan kapatır.", "<string>%#@positions@ tamamını güncel fiyatlardan kapatır.", True),
+    ("M142 EN cüzdan biçimine \"all\" döner (CP)", EN_DICT,
+     "<string>Closes %#@positions@ at current prices.", "<string>Closes all %#@positions@ at current prices.", True),
+    ("C24 küçük harf betimleme \"reflex game\" serbest (LX)", EN,
+     '"Drops" = "Drops";', '"Drops" = "Drops from the reflex game";', False),
     ("M109 rehber «İşlem kızardığındaki»ya döner (ÇAPA 347 · K1 bayat)", TR,
      "hareket eder. Pozisyon kızardığındaki o batma", "hareket eder. İşlem kızardığındaki o batma", True),
     ("M110 yan menü başlığı «Trade-Forge»a döner (KB ham anahtar)", SIDE_MENU,

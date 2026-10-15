@@ -44,15 +44,17 @@
 	<key>wallet.realizeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@positions@ tamamını güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
+		<string>%#@positions@ güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
 		<key>positions</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
+			<key>one</key>
+			<string>%d pozisyonunu</string>
 			<key>other</key>
-			<string>%d pozisyonun</string>
+			<string>%d pozisyonun tümünü</string>
 		</dict>
 	</dict>
 	<key>identity.depth.nodes</key>
@@ -422,8 +424,10 @@
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
+			<key>one</key>
+			<string>%d pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
 			<key>other</key>
-			<string>Tüm %d pozisyonu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
+			<string>%d pozisyonun tümünü güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
 		</dict>
 	</dict>
 	<key>pulse.strip.a11y</key>

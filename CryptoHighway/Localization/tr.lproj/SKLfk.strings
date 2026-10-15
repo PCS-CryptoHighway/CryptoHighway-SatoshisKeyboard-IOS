@@ -67,7 +67,7 @@
 "lsa.banner.win" = "+%@ · ODAK KOMBOSU %dx";
 "lsa.banner.broken" = "%@ · KOMBO KIRILDI";
 "lsa.banner.kept" = "%@ · STEADY SCOPE KOMBOYU KORUDU";
-"lsa.banner.reflexOnly" = "%@ REFLEKS KOŞUSUNDA ÇALIŞIR";
+"lsa.banner.reflexOnly" = "%@ LASER KOŞUSUNDA ÇALIŞIR";
 "lsa.result.over" = "SEANS BİTTİ · %@";
 "lsa.result.gold" = "+%@ gold";
 "lsa.result.drops" = "%d düşüş";
@@ -137,7 +137,7 @@
 "lfk.rarity.epic" = "Destansı";
 "lfk.rarity.relic" = "Kalıntı";
 "lfk.run.focus" = "Odak %1$@ · %2$@";
-"lfk.run.laser" = "Refleks · kombo %d";
+"lfk.run.laser" = "LASER · kombo %d";
 "lfk.run.void" = "Sayılmadı · koşu doğrulanamadı";
 "lfk.runs" = "KOŞULARIN";
 "lfk.runs.empty" = "Henüz koşu yok";
@@ -158,7 +158,7 @@
 "lfk.sheet.reforge" = "Reforge";
 "lfk.sheet.secondary" = "İkincil";
 "lfk.tab.focus" = "ODAK SEANSI";
-"lfk.tab.reflex" = "REFLEKS";
+"lfk.tab.reflex" = "LASER";
 "laser.power.hint" = "Koşu sürerken, koşu başına bir kez ateşlenir";
 "lfk.unequip.hint" = "Eşyalar koşu sırasında değil, koşular arasında değişir";
 "laser.power.spent" = "Bu koşuda kullanıldı";

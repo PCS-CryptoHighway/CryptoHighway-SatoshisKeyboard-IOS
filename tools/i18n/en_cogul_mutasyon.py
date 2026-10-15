@@ -46,6 +46,8 @@ MUTASYONLAR = [
     ("M4 TR'ye EN kopyası tekil biçim girer", "E2", MF_SD_TR,
      "\t\t\t<key>other</key>\n\t\t\t<string>%d birleşme</string>\n",
      "\t\t\t<key>one</key>\n\t\t\t<string>%d merge</string>\n\t\t\t<key>other</key>\n\t\t\t<string>%d birleşme</string>\n"),
+    ("M4b KARAR 114 b istisnası bayatlar (TR closeAll `one` düşer)", "E2", L_TR.with_suffix(".stringsdict"),
+     "<key>one</key>\n\t\t\t<string>%d pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>\n", ""),
     ("M5 TR tablosunda anahtar eksik (TR oyuncusu ham anahtar görür)", "E2", KANIT_SD_TR,
      "<key>kanit.gilt.chains</key>", "<key>kanit.gilt.chainz</key>"),
     ("M6 çağrı çoğul yardımcısını atlar (String(format: t()))", "E4", BTC_EKRAN,

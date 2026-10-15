@@ -131,6 +131,19 @@
   ST "DIDN'T SETTLE" (iOS Blok 351 D-2 · KARAR 57) — EN değeri "… didn't
      settle" olan her anahtarın TR'si «tamamlanmadı» ile biter (266 baytı,
      `BEKLENEN_351_D2` 7); TR'de «yerleşme…» · «tamamlanamadı» · «kaldırılamadı» 0.
+  LX LFK KOŞUSU TEK AD "LASER" (iOS Blok 353 · KARAR 114 a · DENETIM-ROL-SOZU-4
+     §L L2) — EN+TR değerlerde (tablo · stringsdict · ContentPacks) ad olarak
+     "REFLEX / Reflex / REFLEKS / Refleks" (tam sözcük, büyük harfli) 0; küçük
+     harf betimleme ("reflex game" / «refleks oyunu») serbest. Üç anahtar EN+TR
+     ve `SKLfkMetin.enYedek` §L baytında. ⓘ `lfa.icerik(.tr).json` Server aynası:
+     4 alan × 2 dil (`lfa.reflex` başlığı + üç «Reflex:» etiketi) SERVER_ONCE adlı
+     geçici istisna — iOS değeri Server'ınkine eşit ve Server hâlâ «Reflex»
+     taşıyorsa geçer; Server «LASER» yazınca 🔴 SERVER İNDİ (`ayna.py --i18n`
+     koş, istisnayı sil). Başka ⓘ alanında ad 0.
+  CP COUNT=1 (iOS Blok 353 · KARAR 114 b) — Realize All gövdesi
+     `positions.closeAll.body` · `wallet.realizeAll.body`: TR'de `one` dalı var,
+     "tüm/tümünü/tamamını/all" yalnız `other`da (biçim dizesinde ve `one`da 0);
+     değerler §L baytında.
   KB KATEGORİ BAŞLIĞI (onay 50 §B-1 · KARAR 103 a · 57 f) — `SideMenuView`
      `CollapsibleMenuSection(title:)` başlığının ürettiği anahtar (`-` → boşluk,
      `.kod` büyük harf) EN ve TR tablosunda VAR; `initiallyExpanded` ve
@@ -454,6 +467,38 @@ def siz_hitabi(v: str) -> str | None:
         if w not in SZ_IZINLI and not w.startswith(SZ_IZINLI_KOK):
             return w
     return None
+
+
+# LX — iOS Blok 353 (KARAR 114 a): LFK koşusu tek ad LASER.
+LX_AD = re.compile(r"(?<![^\W\d_])(?:REFLEX|Reflex|REFLEKS|Refleks)(?![^\W\d_])")
+LFK_EN = "CryptoHighway/Localization/en.lproj/SKLfk.strings"
+LFK_TR = "CryptoHighway/Localization/tr.lproj/SKLfk.strings"
+BEKLENEN_353_LX: dict[str, tuple[str, str]] = {  # anahtar → (EN, TR); EN aynı zamanda SKLfkMetin.enYedek
+    "lfk.tab.reflex": ("LASER", "LASER"),
+    "lfk.run.laser": ("LASER · combo %d", "LASER · kombo %d"),
+    "lsa.banner.reflexOnly": ("%@ WORKS IN LASER RUNS", "%@ LASER KOŞUSUNDA ÇALIŞIR"),
+}
+SKM4_METIN = "CryptoHighway/SK/Bilesen/SKM4Metin.swift"
+LX_BILGI = {"en": ("CryptoHighway/SK/Bilgi/icerik/lfa.icerik.json", "src/content/sk/info/lfa.icerik.json"),
+            "tr": ("CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json", "src/content/sk/info-tr/lfa.icerik.tr.json")}
+# SERVER_ONCE (Server 352 / 241 dilimi `lfa.reflex` başlığını ve «Reflex:» etiketini LASER'a çevirecek; iOS aynası betikle iner).
+LX_SERVER_ONCE = ("sayfalar/lfa.reflex/baslik", "sayfalar/lfa.page/nasil/0", "sayfalar/lfa.drops/nasil/0",
+                  "sayfalar/lfa.grade/nasil/0")
+# CP — iOS Blok 353 (KARAR 114 b): Realize All gövdesi, count=1 dalı (§L bayt bayt).
+LZ_DICT_EN = "CryptoHighway/Localization/en.lproj/Localizable.stringsdict"
+BEKLENEN_353_CP: dict[tuple[str, str], str] = {
+    (LZ_DICT_ONAY52, "positions.closeAll.body/p/one"): "%d pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.",
+    (LZ_DICT_ONAY52, "positions.closeAll.body/p/other"): "%d pozisyonun tümünü güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.",
+    (LZ_DICT_ONAY52, "wallet.realizeAll.body/NSStringLocalizedFormatKey"):
+        "%#@positions@ güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.",
+    (LZ_DICT_ONAY52, "wallet.realizeAll.body/positions/one"): "%d pozisyonunu",
+    (LZ_DICT_ONAY52, "wallet.realizeAll.body/positions/other"): "%d pozisyonun tümünü",
+    (LZ_DICT_EN, "wallet.realizeAll.body/NSStringLocalizedFormatKey"):
+        "Closes %#@positions@ at current prices. Virtual $ balance updates. In-game — virtual currency, no real money.",
+    (LZ_DICT_EN, "wallet.realizeAll.body/positions/one"): "your %d position",
+    (LZ_DICT_EN, "wallet.realizeAll.body/positions/other"): "all %d positions",
+}
+CP_HEPSI = re.compile(r"(?i)(?<![^\W\d_])(?:tüm|tümünü|tamamını|all)(?![^\W\d_])")
 
 
 # iOS Blok 351 D-1: «sen»e inen 41 satır — origin/sk-ios-feda-266 3fd7fa81 baytı (defterde, onay sonra).
@@ -1358,6 +1403,93 @@ def main() -> int:
     for (ad, a), bek in sorted(BEKLENEN_351_D2.items()):
         if tr_harita.get((ad, a)) != bek:
             bulgu.append(f"ÇAPA 351 D-2 {a} «{(tr_harita.get((ad, a)) or '—')[:40]}» ≠ 266 baytı «{bek}»")
+
+    # LX · LFK koşusu tek ad LASER (iOS Blok 353 · KARAR 114 a)
+    lx_taranan = 0
+    for dil, liste in (("EN", en), ("TR", tr)):
+        for ad, a, v in liste:
+            lx_taranan += 1
+            if LX_AD.search(v):
+                bulgu.append(f"LX {dil} {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» — LFK koşusunun adı LASER (KARAR 114 a)")
+    for a, (en_bek, tr_bek) in sorted(BEKLENEN_353_LX.items()):
+        if en_harita.get((LFK_EN, a)) != en_bek:
+            bulgu.append(f"ÇAPA 353 LX EN {a} «{en_harita.get((LFK_EN, a))}» ≠ «{en_bek}»")
+        if tr_harita.get((LFK_TR, a)) != tr_bek:
+            bulgu.append(f"ÇAPA 353 LX TR {a} «{tr_harita.get((LFK_TR, a))}» ≠ «{tr_bek}»")
+    try:
+        m4 = (KOK / SKM4_METIN).read_text(encoding="utf-8")
+    except OSError:
+        m4 = ""
+    for a, (en_bek, _) in sorted(BEKLENEN_353_LX.items()):
+        if f'"{a}": "{en_bek}",' not in m4:
+            bulgu.append(f"ÇAPA 353 LX SKLfkMetin.enYedek {a} ≠ «{en_bek}» (EN kanonik gövde .strings ile birebir)")
+    for s in m4.splitlines():
+        if LX_AD.search(s.split("//", 1)[0]):
+            bulgu.append(f"LX SKM4Metin.swift «{s.strip()[:60]}» — enYedek'te ad REFLEX 0")
+
+    def json_yol(veri, yol: str):
+        for parca in yol.split("/"):
+            veri = veri[int(parca)] if isinstance(veri, list) else veri[parca]
+        return veri
+
+    def json_gez(o, yol=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                yield from json_gez(v, f"{yol}/{k}" if yol else k)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                yield from json_gez(v, f"{yol}/{i}")
+        elif isinstance(o, str):
+            yield yol, o
+
+    lx_istisna = 0
+    for dil, (ios_rel, srv_rel) in sorted(LX_BILGI.items()):
+        try:
+            ios_veri = json.loads((KOK / ios_rel).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            bulgu.append(f"LX VAKUM {ios_rel} okunamadı — ölçülemedi")
+            continue
+        try:
+            srv_veri = json.loads((sunucu / srv_rel).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            srv_veri = None
+            bulgu.append(f"LX Server {srv_rel} okunamadı ({sunucu.name}) — SERVER_ONCE ölçülemedi, temiz DEĞİL")
+        for yol, v in json_gez(ios_veri):
+            if not LX_AD.search(v):
+                continue
+            if yol not in LX_SERVER_ONCE:
+                bulgu.append(f"LX ⓘ {dil} {yol} «{v[:50]}» — LFK koşusunun adı LASER (KARAR 114 a)")
+                continue
+            lx_istisna += 1
+            if srv_veri is None:
+                continue
+            try:
+                sv = json_yol(srv_veri, yol)
+            except (KeyError, IndexError, ValueError, TypeError):
+                sv = None
+            if sv is None or not LX_AD.search(sv):
+                bulgu.append(f"LX SERVER DİLİMİ İNDİ ⓘ {dil} {yol}: Server «{(sv or '—')[:40]}» — ayna.py --i18n koş, LX_SERVER_ONCE'tan sil")
+            elif sv != v:
+                bulgu.append(f"LX AYRIŞMA ⓘ {dil} {yol}: iOS «{v[:40]}» ≠ Server «{sv[:40]}»")
+    if lx_istisna and lx_istisna != 2 * len(LX_SERVER_ONCE):
+        bulgu.append(f"LX SERVER_ONCE {lx_istisna} isabet ≠ {2 * len(LX_SERVER_ONCE)} — istisna bayatladı (ad indiyse sil)")
+    if lx_taranan < 6000:
+        bulgu.append(f"V1 VAKUM LX taranan {lx_taranan} < 6000")
+
+    # CP · Realize All gövdesi count=1 (iOS Blok 353 · KARAR 114 b)
+    for (ad, a), bek in sorted(BEKLENEN_353_CP.items()):
+        v = onayli_deger(ad, a)
+        if v != bek:
+            bulgu.append(f"CP {ad.split('/')[-2]} {a} «{(v or '—')[:50]}» ≠ §L «{bek[:50]}» (KARAR 114 b)")
+    for ad in (LZ_DICT_ONAY52, LZ_DICT_EN):
+        for giris, deg in (("positions.closeAll.body", "p"), ("wallet.realizeAll.body", "positions")):
+            bicim = onayli_deger(ad, f"{giris}/NSStringLocalizedFormatKey") or ""
+            bir = onayli_deger(ad, f"{giris}/{deg}/one")
+            if bir is None:
+                bulgu.append(f"CP {ad.split('/')[-2]} {giris} `one` dalı yok — count=1 «tüm 1» basılır (KARAR 114 b)")
+            for parca, metin in (("biçim", bicim), ("one", bir or "")):
+                if CP_HEPSI.search(metin):
+                    bulgu.append(f"CP {ad.split('/')[-2]} {giris} {parca} «{metin[:50]}» «hepsi» sözü — yalnız `other`da (KARAR 114 b)")
 
     # AS · «alım-satım» 0 (onay 50 §D-3 · KARAR 103 d)
     for ad, a, v in tr:
