@@ -24,6 +24,13 @@
   D1 SON GÖRÜLEN — TR'de «son bilinen» 0; `terminal.err.stalled.body` BEKLENEN.
   F1 DŌJŌ — EN ve TR değerlerinde makronsuz «dojo/DOJO» 0 (anahtar metni
      sayılmaz); TR'de kesmesiz ek («Dōjōda», «DŌJŌDA») 0; EN çapaları BEKLENEN.
+  E1 EŞYA (iOS Blok 333 · KARAR 94) — TR değerlerinde (tablo · stringsdict ·
+     ContentPacks TR · JSON TR alanı) «item» her biçim (Item · ITEM · item'lar ·
+     item'ı …) 0. Tek istisna dünya adı «Item Terminal / ITEM TERMINAL» (KARAR
+     94 metni: Keyboard istisnası gibi) — ad metinden düşülerek ölçülür.
+  G1 TP/SL (iOS Blok 333 · KARAR 58 c) — TR değerlerinde «Take Profit» /
+     «Stop Loss» (her harf büyüklüğü) 0; çapa `Take Profit` «Kâr Al» ·
+     `Stop Loss` «Zarar Durdur» (EN etiket harf düzeni).
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -192,6 +199,16 @@ GATE_YASAK = re.compile(r"[Kk]ilit|KİLİT|[Gg]eçi[dt]|GEÇİ[DT]|[Kk]ontrol(?!
 KAPI = re.compile(r"kapı|Kapı|KAPI")
 PNL_YASAK = re.compile(r"[Gg]erçekleşm\w*\s+P[Nn]L|GERÇEKLEŞM\w*\s+PNL|(?i:\b(?:un)?realized\b)|realize ed")
 SON_BILINEN = re.compile(r"(?i)son bilinen")
+# E1 · G1 — iOS Blok 333 (KARAR 94 eşya · KARAR 58 c TP/SL).
+ITEM = re.compile(r"(?i)(?<![a-z0-9_])item(?![a-z0-9_])")
+ITEM_DUNYA = re.compile(r"Item Terminal|ITEM TERMINAL")   # dünya adı (KARAR 94)
+TPSL = re.compile(r"(?i)\btake[\s-]*profit\b|\bstop[\s-]*loss\b")
+BEKLENEN_333: dict[tuple[str, str], str] = {
+    (LZ, "Take Profit"): "Kâr Al",
+    (LZ, "Stop Loss"): "Zarar Durdur",
+    (LZ, "sk.cip.item.terminal"): "ITEM TERMINAL",
+    (LZ, "menu.row.itemTerminal"): "Item Terminal",
+}
 DOJO_DUZ = re.compile(r"\b(?:[Dd]ojo|DOJO)\b")
 DOJO_KESMESIZ = re.compile(r"[Dd]ōjō(?=[a-zçğıöşü])|DŌJŌ(?=[A-ZÇĞİÖŞÜ])")
 
@@ -291,6 +308,11 @@ def main() -> int:
         if v != bek:
             bulgu.append(f"ÇAPA EN {a} «{(v or '—')[:60]}» ≠ «{bek}» (KARAR 110 f)")
 
+    for (ad, a), bek in BEKLENEN_333.items():
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA 333 TR {a} «{(v or '—')[:60]}» ≠ «{bek}» (KARAR 94 / 58 c)")
+
     # A2 · gate rolü
     gate_n = 0
     for ad, a, ven in en:
@@ -314,6 +336,10 @@ def main() -> int:
                 bulgu.append(f"B1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» drop → düşüş (KARAR 110 b)")
         if PNL_YASAK.search(v):
             bulgu.append(f"C1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → Açık / Sonuçlanmış PnL (KARAR 110 c)")
+        if ITEM.search(ITEM_DUNYA.sub("", v)):
+            bulgu.append(f"E1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» item → eşya (KARAR 94)")
+        if TPSL.search(v):
+            bulgu.append(f"G1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → Kâr Al / Zarar Durdur (KARAR 58 c)")
         if SON_BILINEN.search(v):
             bulgu.append(f"D1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → «son görülen» (KARAR 110 d)")
         if DOJO_DUZ.search(v) or DOJO_KESMESIZ.search(v):
