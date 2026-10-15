@@ -24,6 +24,12 @@ from sunucu_kok import ortak_kok  # noqa: E402
 NOBET = KOK / "tools" / "i18n" / "ingilizce_soz_323_guard.py"
 BH = KOK / "CryptoHighway" / "Utils" / "BuyukHarf.swift"
 TR = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Localizable.strings"
+TR_LOADOUT = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Loadout.strings"
+TR_KUNYE = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Kunye.strings"
+EN_KUNYE = KOK / "CryptoHighway" / "Localization" / "en.lproj" / "Kunye.strings"
+KUNYE_METIN = KOK / "CryptoHighway" / "Components" / "Inventory" / "KunyeMetin.swift"
+BILGI_TR = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "terminal.icerik.tr.json"
+IOS_DOSYALAR = (BH, TR, TR_LOADOUT, TR_KUNYE, EN_KUNYE, KUNYE_METIN, BILGI_TR)
 SRV_DOSYALAR = ("src/seed/item.seed.json", "src/seed/start.ts",
                 "src/seed/sk-items.seed.ts", "src/seed/coin-esyalari.seed.ts")
 ITEM, START, SK, COIN = (f"srv:{g}" for g in SRV_DOSYALAR)
@@ -52,6 +58,15 @@ MUTASYON = [
     ("M13 Server COIN_ADI okunamaz (vakum)", COIN, "const COIN_ADI:", "const COIN_ADI_X:", "V1"),
     ("M14 Server kanonik hattı sk-items'ı çağırmaz", START, "await seedSkItems(prisma);", "void 0;", "L4"),
     ("M15 Server'a Türkçe ad girer", ITEM, '"name": "Eraser",', '"name": "Silgi Şahı",', "L4"),
+    # KARAR 107 Fire rolü (R1) — Blok 323 eki
+    ("M16 TR kadran yine «ATEŞ YIĞINI»", TR_LOADOUT, '"loadout.dial.fire" = "FIRE YIĞINI";',
+     '"loadout.dial.fire" = "ATEŞ YIĞINI";', "R1"),
+    ("M17 TR künye cümlesinde «alev yükü»", TR_KUNYE, "On APS bir fire yığını yakar;", "On APS bir alev yükü yakar;", "R1"),
+    ("M18 EN künye yine «Flame stacks»", EN_KUNYE, '= "Fire stacks cap at %@.', '= "Flame stacks cap at %@.', "R1"),
+    ("M19 EN yedek aynası tek başına kayar", KUNYE_METIN, '"Fire stacks cap at %@.', '"Fire stack cap at %@.', "R1"),
+    ("M20 SK Bilgi TR JSON'a «ateş yığını»", BILGI_TR, "düşenler köz. Hiçbir", "düşenler ateş yığını. Hiçbir", "R1"),
+    ("K4 Streak rolünün «alev»i (ayrı rol) değişir", TR, '"tutorialhub.sub.streak" = "Günlük alışkanlık — alevi canlı tut";',
+     '"tutorialhub.sub.streak" = "Günlük alışkanlık — alevi hep canlı tut";', None),
     ("K1 BuyukHarf'ta yorum değişir", BH, "/// Yerelsiz küçük harfli arama kümesi.",
      "/// Yerelsiz küçük harfli arama kümesi (kontrol).", None),
     ("K2 Server adı aynı sözlerle yeniden dizilir", SK, "name: 'Keyboard Cosmetic',",
@@ -76,7 +91,7 @@ def sha(p: pathlib.Path) -> str:
 
 def main() -> int:
     kaynak = ortak_kok("ev")
-    ios_ilk = {p: sha(p) for p in (BH, TR)}
+    ios_ilk = {p: sha(p) for p in IOS_DOSYALAR}
     with tempfile.TemporaryDirectory(prefix="chw-ingsoz-323-mut-") as d:
         kopya = pathlib.Path(d)
         for g in SRV_DOSYALAR:
