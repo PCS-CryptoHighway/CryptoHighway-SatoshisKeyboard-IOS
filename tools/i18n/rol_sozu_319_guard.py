@@ -312,6 +312,8 @@ BEKLENEN_344: dict[tuple[str, str], str] = {
     # KARAR 103 b bildirim konusu: Bildirimler sekmesi (`NotificationType.title` "Trade") + ayar konusu (RN bayt)
     (LZ, "Trade"): "İşlem",
     (LZ, "settings.notif.topic.trade"): "İşlem",
+    (LZ, "notifications.primer.body"):
+        "Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, İşlem, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.",
     # Blok 345 — uyum cümlesi EN "no real money or exchange": exchange = «bozdurma» (cümlenin kalanı aynı)
     (LZ, "sim.notice.positions"): "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.",
     (LZ, "sim.notice.trade"): "Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.",

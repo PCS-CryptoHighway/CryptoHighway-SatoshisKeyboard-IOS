@@ -72,3 +72,5 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	page.trade	İşlem
 # Bildirimler sekmesi "Trade" + ayar konusu settings.notif.topic.trade «Trade» → «İşlem» (RN bayt). Onay sonra.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	Trade	İşlem
 CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.notif.topic.trade	İşlem
+# iOS Blok 345: izin primer'ı konu etiketlerini taşır (`tr_pazar_yatirilan_guard` P3) → «Trade» → «İşlem». Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	notifications.primer.body	Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, İşlem, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.
