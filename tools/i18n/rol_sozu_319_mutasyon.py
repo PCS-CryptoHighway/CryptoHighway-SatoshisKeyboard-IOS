@@ -246,6 +246,8 @@ MUTASYON = [
      '"sim.notice.trade" = "Oyun içi işlem — sanal para birimi; gerçek para ya da takas yok.";', True),
     ("M76 barter önekli olmayan anahtara «TAKAS» (TK önek dar)", TR,
      '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";', '"pair.showcase.today" = "BUGÜNÜN TAKASI";', True),
+    ("M85 page.trade «Trade»e döner (çapa 345, KARAR 103 a)", TR,
+     '"page.trade" = "İşlem";', '"page.trade" = "Trade";', True),
     ("C15 gerçek barter satırında «takas» serbest (önek)", TR,
      '"friends.barter.cta" = "TAKAS";', '"friends.barter.cta" = "TAKAS ET";', False),
     # iOS Blok 344 eki — E1 kesmesiz ekli «item» (RN 343 ölçümü)

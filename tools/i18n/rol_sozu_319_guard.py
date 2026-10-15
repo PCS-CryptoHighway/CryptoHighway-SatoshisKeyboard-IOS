@@ -307,6 +307,8 @@ TK_DEVIR: dict[tuple[str, str], str] = {
 # `sim.notice.*` «bozdurma» yazıldı → "karar bekliyor" istisnası silindi.
 TK_KARAR_BEKLER: dict[tuple[str, str], str] = {}
 BEKLENEN_344: dict[tuple[str, str], str] = {
+    # Blok 345 — KARAR 103 a/b: Trade ekranı başlığı (`Trade.swift` pageTitle) + coin detay CTA (`CoinDetailView`)
+    (LZ, "page.trade"): "İşlem",
     # Blok 345 — uyum cümlesi EN "no real money or exchange": exchange = «bozdurma» (cümlenin kalanı aynı)
     (LZ, "sim.notice.positions"): "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.",
     (LZ, "sim.notice.trade"): "Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.",

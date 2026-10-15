@@ -65,3 +65,6 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i3	Pro: giri�
 # sim.notice.* uyum cümlesi «takas» → «bozdurma» (kalanı aynı; RN'de karşılık 0). Onay sonra.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	sim.notice.positions	Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	sim.notice.trade	Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.
+# iOS Blok 345 (orkestra; KARAR 103 a/b): page.trade «Trade» → «İşlem» (Trade.swift pageTitle · CoinDetailView CTA;
+# kardeş etiket.trade «İŞLEM», RN trade «İşlem»). Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	page.trade	İşlem
