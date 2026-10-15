@@ -153,7 +153,7 @@
 //Notifications View
 "All" = "Tümü";
 "MarketPlace" = "Pazar";
-"Trade" = "Trade";
+"Trade" = "İşlem";
 "Social" = "Sosyal";
 "System" = "Sistem";
 "Marketing" = "Pazarlama";
@@ -162,13 +162,13 @@
 "You Have No Notifications Yet" = "Henüz Bir Bildirimin Yok";
 
 //Profile View
-"Trade / Ask" = "Trade / Ask";
+"Trade / Ask" = "İşlem / Satış";
 "Sales / Bid" = "Satışlar / İstekler";
 
 //Trade View
 "Your Requests" = "İsteklerin";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
-"No Trade Yet!" = "Henüz Trade Yok!";
+"No Trade Yet!" = "Henüz İşlem Yok!";
 "Loading more..." = "Daha fazlası yükleniyor…";
 "Retry loading more" = "Daha fazlasını yüklemeyi yeniden dene";
 "No Requests Yet!" = "Henüz İstek Yok!";
@@ -369,7 +369,7 @@
 //Sheet polish
 "Earn Virtual $ offline. Up to 12 hours accumulate." = "Çevrimdışı Sanal $ kazan. 12 saate kadar birikir.";
 "One chain a day. Each day stacks your drop pool." = "Günde bir zincir. Her gün drop havuzunu yığar.";
-"Activate Barbell in Wallet to start trading." = "Trading başlatmak için Cüzdan'dan Barbell'i aktif et.";
+"Activate Barbell in Wallet to start trading." = "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.";
 
 //Profile polish
 "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + ekipman verir. Her upgrade sadece oynayarak ulaşılabilir — abonelikler sadece tırmanışı hızlandırır.";
@@ -532,7 +532,7 @@
 "No Keyboard Equipped" = "Klavye Kuşanılı Değil";
 "No active streak" = "Aktif streak yok";
 "No items in your\n inventory!" = "Envanterinde\n eşya yok!";
-"No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, alım-satıma başla.";
+"No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.";
 "No offline earnings available yet. Come back later!" = "Henüz çevrimdışı kazanç yok. Sonra dön!";
 "positions.empty.title" = "Pozisyon bulunamadı.";
 "No rankings yet" = "Henüz sıralama yok";
@@ -863,7 +863,7 @@
 "currency.rule.wallet" = "Asla satılmaz — oyunda kazanılır.";
 "equip.empty.title" = "Kuşanılacak eşya yok";
 "equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe şans artar.";
-"equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada kuşanıp trade et.";
+"equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada kuşanıp işlem yap.";
 "equip.empty.cta" = "Laser Focus Again'i Aç";
 "sales.empty.title" = "Henüz satış yok";
 "sales.empty.reason" = "LFA'da kazandığın eşyalar pazara konabilir — satışların burada görünür.";
@@ -924,7 +924,7 @@
    gorulen etiketlerin AYNISI: Sistem / Pazar / Trade / Pazarlama /
    Sosyal. Streak kanonik ad — cevrilmez. Ikinci kapi `common.notNow`. */
 "notifications.primer.title" = "Ne göndereceğiz";
-"notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, Trade, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
+"notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, İşlem, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
 "notifications.primer.cta" = "iOS'a şimdi sor";
 "notifications.disabled.title" = "Bildirimler kapalı";
 "notifications.disabled.body" = "Bunu kullanmak için iOS Ayarlar'dan bildirimleri aç.";
@@ -1387,7 +1387,7 @@
 "loading.chat" = "KANAL AÇILIYOR";
 "page.chat" = "Dünya Sohbeti";
 "menu.market" = "Piyasa";
-"a11y.simulated" = "Sanal dolar — oyun içi işlem, gerçek alım satım yok";
+"a11y.simulated" = "Sanal dolar — oyun içi işlem, gerçek para yok";
 "chart.empty.noData" = "Bu aralık için henüz fiyat geçmişi yok. Piyasa aktıkça dolar.";
 "friends.barter.cta" = "TAKAS";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
@@ -1506,7 +1506,7 @@
 "activity.lfa.focusLoop" = "ODAK DÖNGÜSÜ";
 "activity.lfa.enter" = "LFA'YA GİR";
 "activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
-"activity.market.subtitle" = "Pro Trading · Blockchain";
+"activity.market.subtitle" = "Pro İşlem · Blockchain";
 "activity.market.simNote" = "Gerçek fiyatlar. Sanal para. Kararlar senin.";
 "activity.market.gameplayOnly" = "● CANLI VERİ · SANAL $";
 "activity.market.open" = "PİYASAYI AÇ";
@@ -1995,9 +1995,9 @@
 /* W7 Y-01k — OrderHub nesri [Ç]; reader.loading.title [K] — kanonik sahne
    adı, BİLEREK EN (The Reader kimliği çevrilmez, F3.1) */
 "orderhub.percapita.explain" = "Sıralama kişi başı disiplinle — büyüklüğü ne olursa olsun her Order kazanabilir.";
-"orderhub.feeds.line" = "Her zincir, her trade %@ saflarını besler. Yalnız değilsin.";
+"orderhub.feeds.line" = "Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.";
 /* orderhub.feeds.quiet — `feeds.line`in KANITSIZ hâli (EN ikiziyle lock-step) */
-"orderhub.feeds.quiet" = "Her zincir, her trade %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.";
+"orderhub.feeds.quiet" = "Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.";
 "orderhub.away.one" = "1 gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "orderhub.away.many" = "%d gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "reader.loading.title" = "The Reader on The Keyboard";
@@ -2129,7 +2129,7 @@
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";
 "lfa.tutorial.hurts.sub" = "Oyunun tezi";
 "lfa.tutorial.hurts.i1.t" = "Gerçek fiyatlar sormaz";
-"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. Trade kızardığındaki o batma — antrenman tam olarak o.";
+"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.";
 "lfa.tutorial.hurts.i2.t" = "Sanal para, gerçek his";
 "lfa.tutorial.hurts.i2.d" = "Sanal para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
 "lfa.tutorial.hurts.i3.t" = "1. Kural";
@@ -2266,7 +2266,7 @@
 "page.wallet" = "Cüzdan";
 "page.account" = "Hesap";
 "page.friends" = "Arkadaşlar";
-"page.tradeDetail" = "Trade Detayı";
+"page.tradeDetail" = "İşlem Detayı";
 "page.pnlAnalysis" = "PnL Analizi";
 "page.cryptoEquipment" = "Crypto Teçhizat";
 "page.lfaEquipment" = "LFA Teçhizat";
@@ -2283,7 +2283,7 @@
 "page.store" = "Store";
 "page.terminal" = "Terminal";
 "page.quantumForge" = "Quantum Reforge";
-"page.trade" = "Trade";
+"page.trade" = "İşlem";
 "page.dojo" = "Dōjō";
 
 /* ── PARA EKRANI (PurchaseScreen). Dosya çoğunlukla anahtarlıydı ama
@@ -3176,7 +3176,7 @@
 "season.guest.notice.body" = "HXP'in kaydediliyor. Ödüllerin ineceği bir isim gerekiyor — sezon kapanmadan hesabını bağla.";
 "season.guest.notice.cta" = "HESABI BAĞLA";
 "showcase.limit.count" = "%d / %d YUVA";
-"showcase.limit.full" = "Dolu — takas için bir yuvayı boşalt.";
+"showcase.limit.full" = "Dolu — değiştirmek için bir yuvayı boşalt.";
 "showcase.nSlot" = "%d Yuvalı Vitrin";
 "showcase.slot.buy.title" = "BİR YUVA EKLE";
 "showcase.slot.buy.body" = "Kazandıklarından bir tanesini daha sergile.";
@@ -3195,7 +3195,7 @@
 "settings.graphics.preset.d.performance.1" = "Oynarken 120 Hz talebini SÜREKLİ tutar — yalnız geçişlerde değil";
 "settings.graphics.preset.d.performance.2" = "Glow kapalı — ayrı bir GPU geçişini kaldırır";
 "settings.graphics.preset.d.performance.3" = "Ambient katmanlar kapalı — ana thread her karede boşalır";
-"settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluk takas edilmez";
+"settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluktan ödün verilmez";
 "settings.graphics.preset.d.performance.5" = "Kutlamalar dokunulmaz";
 "inventory.catalog.lockedCount" = "%@ HENÜZ DEĞİL";
 
@@ -4746,7 +4746,7 @@
 "settings.notif.topic.marketplace" = "Pazar";
 "settings.notif.topic.social" = "Sosyal";
 "settings.notif.topic.system" = "Sistem";
-"settings.notif.topic.trade" = "Trade";
+"settings.notif.topic.trade" = "İşlem";
 "settings.password.title" = "Şifremi Değiştir";
 "settings.row.changePassword" = "Şifreni Değiştir";
 "settings.row.checkUpdates" = "Güncellemeleri Kontrol Et";
@@ -4811,7 +4811,7 @@
 "account.delete.reauth" = "Hesabını kalıcı olarak silmek için kimliğini yeniden doğrula.";
 "leverage.warning.snooze" = "30 gün boyunca tekrar gösterme";
 "market.liqPrice" = "Liq. Fiyat";
-"market.positions.emptyCta" = "Hemen trade pozisyonu aç!";
+"market.positions.emptyCta" = "Hemen bir işlem pozisyonu aç!";
 "signal.streakHistory" = "Streak Geçmişi";
 "signal.truePosition" = "Gerçek Pozisyon";
 "signal.leaderboard.title" = "Streak Liderlik Tablosu";
@@ -4849,7 +4849,7 @@
 "forge.refineFire" = "REFINE FIRE (REFINEMASTER)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
 "history.market.empty" = "Henüz pazar aktivitesi yok";
-"history.market.emptyBody" = "Terminal pazarında tamamladığın trade'ler burada görünür.";
+"history.market.emptyBody" = "Terminal pazarında tamamladığın işlemler burada görünür.";
 "history.market.open" = "Pazarı aç";
 "tutorials.hub.title" = "Nasıl Oynanır";
 "tutorials.hub.subtitle" = "Her oynanış sistemi için hızlı rehberler.";

@@ -204,13 +204,12 @@ ISTISNA = {
     ("Localizable.strings", "errors.http.gone"): "mağaza/IAP ürünü (410 katalogdan kalktı), oyun eşyası değil",
 }
 # K1 gerekçeli «takas» (barter öneki dışında): (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
+# KARAR 103 (e) (Blok 266 eki 3): showcase.limit.full «değiştirmek için» · performance.4 «ödün verilmez» → istisnadan çıktı.
 TAKAS_ONEK = ("barter.", "friends.barter", "errors.social.barter")
 TAKAS_ISTISNA = {
     ("Localizable.strings", "errors.sk.notTransferable"): "devredilemez üçlüsü hediye/takas/satış (TR onay 9 §D-1 doğru rol)",
     ("Localizable.strings", "lfa.tut.virtual.p1x.d"): "devredilemez üçlüsü «takas edilemez, bozdurulamaz» (onay 9 §D-1 komşu kanon)",
     ("Worn.strings", "worn.rule"): "devredilemez üçlüsü «hediye edilemez, takas edilemez» (notTransferable ile aynı kalıp)",
-    ("Localizable.strings", "showcase.limit.full"): "EN «swap» vitrin yuvası — onay 9 §D-1 dokunulmayan",
-    ("Localizable.strings", "settings.graphics.preset.d.performance.4"): "mecaz «okunurluk takas edilmez» — onay 9 §D-1 dokunulmayan",
     ("Localizable.strings", "sk.ajan.oyunMuGercekMi"): "on-chain swap «gerçek takas» (KARAR 90 ailesi) — onay 9 §D-1 dokunulmayan",
 }
 TRADE_ROLU = ("market.err.trade", "etiket.trade", "history.", "trade.leverage.", "sim.notice.")
