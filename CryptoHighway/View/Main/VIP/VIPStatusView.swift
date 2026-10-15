@@ -344,7 +344,8 @@ struct VIPStatusView: View {
                     .foregroundStyle(lit ? rungColor : Color.rdlSolukIkincil)
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: t.name)
+                // Blok 328: sunucu kademe adı rolden önce kelime düzeyinde büyür (TR «PRIMAL VIP»).
+                RDLBuyukMetin(t.name)
                     .rdlYazi(.bolum)
                     .foregroundStyle(here ? accent : (lit ? Color.rdlMetin : Color.rdlSolukIkincil))
                 // ZERO LAW — giriş kademesinin eşiği 0'dır; "0 puan" basılmaz.

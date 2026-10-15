@@ -334,7 +334,8 @@ private struct SKLsaSeansKarti: View {
                 .onChange(of: Int(kalan.rounded(.up))) { _, sn in vm.saniye(sn) }
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     HStack(spacing: normalizeWidth(6)) {
-                        Text(SKLsaMetin.f("lsa.lockedOn", pazar?.name ?? s.market))
+                        // Blok 328: coin adı rolden önce kelime düzeyinde büyür (TR «BITCOIN»).
+                        RDLBuyukMetin(SKLsaMetin.f("lsa.lockedOn", pazar?.name ?? s.market))
                             .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                         SKCanliRozeti(durum: d)
                     }
