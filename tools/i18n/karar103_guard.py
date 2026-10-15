@@ -79,13 +79,16 @@ BEKLENEN: dict[str, str] = {
     "Your Requests": "Tekliflerin",
     # Orkestra KARARI (KARAR 57 · 104 b): Trade orta pili kendi anahtarı; EN "Requests" değişmez.
     "trade.pill.requests": "Teklifler",
+    # Orkestra KARARI (KARAR 104 b): ölü "No Requests Yet!" — çağıranı (git log -S, 64de0dcc → 055ce1d2)
+    # Trade.swift teklif boş hâli (userStoreItemsBids / userStoreBids) = teklif rolü, Friends değil.
+    "No Requests Yet!": "Henüz teklif yok!",
 }
 # Onay 18 §C: 19 ONAY — ters kural (metin BEKLENEN'de sabit, satır deftere dönerse 🔴); 1 DÜZELT onay bekliyor.
 # Onay 26: kalan 6 satır da ONAY → defter boş, 25 satırın hepsi ters kuralda.
-ONAY_BEKLEYEN: set[str] = set()
+ONAY_BEKLEYEN: set[str] = {"No Requests Yet!"}
 # K7 teklif ailesi (KARAR 104 b): bu anahtarların TR'sinde «istek» / «talep» 0.
 TEKLIF_AILESI = ("Trade / Ask", "Sales / Bid", "trade.empty.bids.title", "trade.empty.bids.body", "Your Requests",
-                 "trade.pill.requests")
+                 "trade.pill.requests", "No Requests Yet!")
 # K7 Trade pili: Trade.swift pil dizisi paylaşımlı "Requests"i değil kendi anahtarını okur.
 TRADE_SWIFT = KOK / "CryptoHighway" / "View" / "Main" / "Profile" / "ProfileSubViews" / "Trade.swift"
 TRADE_PIL = 'let items = ["Trades", "trade.pill.requests", "Your Requests"]'
@@ -201,7 +204,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("barter takas", barter, 15), ("BEKLENEN", len(BEKLENEN), 25)):
+                          ("barter takas", barter, 15), ("BEKLENEN", len(BEKLENEN), 26)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
