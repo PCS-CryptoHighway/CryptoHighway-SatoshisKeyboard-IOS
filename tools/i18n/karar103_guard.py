@@ -31,8 +31,8 @@ barter dışı «takas» 0 (DENETIM-KARAR95-SAYIM-2026-10-15.md §A iOS · §B (
   K7 TEKLİF AİLESİ (KARAR 104 b) — Trade.swift teklif anahtarlarının TR'sinde «istek/talep» 0;
      paylaşımlı `"Requests"` «İstekler» (arkadaşlık isteği) sabit; Trade.swift orta pili
      `trade.pill.requests` okur (TR «Teklifler»).
-  K5 DEFTER — `karar103_onaysiz_tr.txt` = onay bekleyen 1 satır (Onay 18 DÜZELT «Trade / Ask»;
-     KARAR 81 c). 19 ONAY satırı çıktı: ters kural — deftere dönerse 🔴.
+  K5 DEFTER — `karar103_onaysiz_tr.txt` boş (Onay 18: 19 · Onay 26: 6 ONAY; KARAR 81 c).
+     Ters kural: onaylı satır deftere dönerse 🔴; yeni satır yazan ekler.
   V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · barter «takas» ≥ 15 · BEKLENEN 20.
 """
 from __future__ import annotations
@@ -81,8 +81,8 @@ BEKLENEN: dict[str, str] = {
     "trade.pill.requests": "Teklifler",
 }
 # Onay 18 §C: 19 ONAY — ters kural (metin BEKLENEN'de sabit, satır deftere dönerse 🔴); 1 DÜZELT onay bekliyor.
-ONAY_BEKLEYEN = {"Trade / Ask", "Sales / Bid", "trade.empty.bids.title", "trade.empty.bids.body", "Your Requests",
-                 "trade.pill.requests"}
+# Onay 26: kalan 6 satır da ONAY → defter boş, 25 satırın hepsi ters kuralda.
+ONAY_BEKLEYEN: set[str] = set()
 # K7 teklif ailesi (KARAR 104 b): bu anahtarların TR'sinde «istek» / «talep» 0.
 TEKLIF_AILESI = ("Trade / Ask", "Sales / Bid", "trade.empty.bids.title", "trade.empty.bids.body", "Your Requests",
                  "trade.pill.requests")
