@@ -2350,6 +2350,7 @@
 "page.terminal" = "Terminal";
 "page.quantumForge" = "Quantum Reforge";
 "page.trade" = "Trade";
+"page.trade.cta" = "Trade";
 "page.dojo" = "Dōjō";
 
 /* ── PARA EKRANI (PurchaseScreen). Dosya çoğunlukla anahtarlıydı ama

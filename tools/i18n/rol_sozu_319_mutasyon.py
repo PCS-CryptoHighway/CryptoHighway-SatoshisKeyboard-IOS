@@ -34,6 +34,8 @@ SURE = KOK / "CryptoHighway" / "Extensions&Enums" / "SureBirimi.swift"
 RT = KOK / "CryptoHighway" / "Service" / "RealTime" / "RealTimeService.swift"
 TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
 OPEN_M = KOK / "CryptoHighway" / "Components" / "Silkroad" / "OpenMerchant.swift"
+COIN_DETAY = KOK / "CryptoHighway" / "View" / "Main" / "Pro" / "CoinDetailView.swift"
+TRADE_EKRANI = KOK / "CryptoHighway" / "View" / "Main" / "Profile" / "ProfileSubViews" / "Trade.swift"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
 SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts",
                 "prisma/schema.prisma")
@@ -258,6 +260,15 @@ MUTASYON = [
      "strategyMode StrategyMode @default(BARBELL)", "strategyMode StrategyMode @default(BARBELL) // not", False),
     ("M88 bildirim konusu «Trade»e döner (çapa 345, KARAR 103 b)", TR,
      '"settings.notif.topic.trade" = "İşlem";', '"settings.notif.topic.trade" = "Trade";', True),
+    # Blok 347 — CT1 ad ≠ eylem (KARAR 103 d)
+    ("M89 CoinDetail CTA başlık anahtarına döner (CT1)", COIN_DETAY,
+     'title: AppLocale.t("page.trade.cta"),', 'title: AppLocale.t("page.trade"),', True),
+    ("M90 TR page.trade.cta «İşlem»e iner (çapa 344 + K1)", TR,
+     '"page.trade.cta" = "İşlem Yap";', '"page.trade.cta" = "İşlem";', True),
+    ("M91 Trade ekranı başlığı eylem anahtarını okur (CT1)", TRADE_EKRANI,
+     '.pageTitle(AppLocale.t("page.trade"))', '.pageTitle(AppLocale.t("page.trade.cta"))', True),
+    ("M92 EN page.trade.cta değişir (CT1 EN)", EN,
+     '"page.trade.cta" = "Trade";', '"page.trade.cta" = "Trade now";', True),
     ("C15 gerçek barter satırında «takas» serbest (önek)", TR,
      '"friends.barter.cta" = "TAKAS";', '"friends.barter.cta" = "TAKAS ET";', False),
     # iOS Blok 344 eki — E1 kesmesiz ekli «item» (RN 343 ölçümü)

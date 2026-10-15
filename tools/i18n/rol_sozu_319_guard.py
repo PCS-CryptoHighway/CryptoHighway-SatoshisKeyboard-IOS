@@ -81,6 +81,9 @@
      (yuva değişimi «değiştir» · mecaz «ödün verilmez» · alım-satım «işlem» /
      «al ve sat» · kripto swap Server 241 baytı). Adlı satır artık «takas»
      taşımıyorsa bayat 🔴. Çapalar `BEKLENEN_344`.
+  CT1 AD ≠ EYLEM (iOS Blok 347 · KARAR 103 d) — `CoinDetailView` alt CTA
+     `page.trade.cta` (TR «İşlem Yap», EN "Trade") okur, başlık anahtarı
+     `page.trade`i paylaşmaz; `Trade.swift` başlığı `page.trade` «İşlem» kalır.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -309,6 +312,9 @@ TK_KARAR_BEKLER: dict[tuple[str, str], str] = {}
 BEKLENEN_344: dict[tuple[str, str], str] = {
     # Blok 345 — KARAR 103 a/b: Trade ekranı başlığı (`Trade.swift` pageTitle) + coin detay CTA (`CoinDetailView`)
     (LZ, "page.trade"): "İşlem",
+    # Blok 347 — orkestra KARARI (KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»): `CoinDetailView` alt CTA
+    # başlıkla anahtar paylaşmaz; başlık `page.trade` «İşlem» kalır, düğme `page.trade.cta` «İşlem Yap».
+    (LZ, "page.trade.cta"): "İşlem Yap",
     # KARAR 103 b bildirim konusu: Bildirimler sekmesi (`NotificationType.title` "Trade") + ayar konusu (RN bayt)
     (LZ, "Trade"): "İşlem",
     (LZ, "settings.notif.topic.trade"): "İşlem",
@@ -337,6 +343,15 @@ BEKLENEN_344: dict[tuple[str, str], str] = {
 # M1 · HV — iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt).
 LZ_DICT = "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict"
 OPEN_MERCHANT = "CryptoHighway/Components/Silkroad/OpenMerchant.swift"
+# CT1 (Blok 347 · KARAR 103 d): ad (başlık) ve eylem (düğme) ayrı anahtar — aynı söz iki rolü taşımaz.
+COIN_DETAY = "CryptoHighway/View/Main/Pro/CoinDetailView.swift"
+TRADE_EKRANI = "CryptoHighway/View/Main/Profile/ProfileSubViews/Trade.swift"
+CT1_KOD: tuple[tuple[str, str, str], ...] = (
+    (COIN_DETAY, 'title: AppLocale.t("page.trade.cta")', "alt CTA eylem anahtarı `page.trade.cta` («İşlem Yap»)"),
+    (TRADE_EKRANI, '.pageTitle(AppLocale.t("page.trade"))', "ekran başlığı ad anahtarı `page.trade` («İşlem»)"),
+)
+CT1_YASAK = ((COIN_DETAY, 'AppLocale.t("page.trade")', "CTA başlık anahtarını paylaşıyor (ad ≠ eylem)"),)
+CT1_EN: dict[tuple[str, str], str] = {(LZ_EN, "page.trade.cta"): "Trade", (LZ_EN, "page.trade"): "Trade"}
 BEKLENEN_113: dict[tuple[str, str], str] = {
     (LZ, "silkroad.merchant.open"): "İlan Aç",
     (LZ, "silkroad.merchant.list"): "Listele",
@@ -854,6 +869,19 @@ def main() -> int:
     elif 'Text("Cancel")' in om or 'AppLocale.t("common.cancel")' not in om:
         bulgu.append(f"M1 {OPEN_MERCHANT.rsplit('/', 1)[-1]} sol düğme EN literal `Text(\"Cancel\")` → "
                      "`AppLocale.t(\"common.cancel\")` (TR «İptal»; KARAR 113 §L)")
+
+    # CT1 · ad ≠ eylem (Blok 347, KARAR 103 d)
+    for yol, iz, neden in CT1_KOD:
+        kod = (KOK / yol).read_text(encoding="utf-8") if (KOK / yol).is_file() else ""
+        if kod.count(iz) != 1:
+            bulgu.append(f"CT1 {yol.rsplit('/', 1)[-1]} {neden}: `{iz}` {kod.count(iz)} kez (1 olmalı)")
+    for yol, iz, neden in CT1_YASAK:
+        kod = (KOK / yol).read_text(encoding="utf-8") if (KOK / yol).is_file() else ""
+        if iz in kod:
+            bulgu.append(f"CT1 {yol.rsplit('/', 1)[-1]} {neden}: `{iz}` var (KARAR 103 d)")
+    for (ad, a), bek in CT1_EN.items():
+        if en_harita.get((ad, a)) != bek:
+            bulgu.append(f"CT1 EN {a} «{(en_harita.get((ad, a)) or '—')[:40]}» ≠ «{bek}»")
 
     # S1 · Swift literal TR (iOS Blok 339)
     sw, sw_sayac = swift_tr(bulgu)
