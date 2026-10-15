@@ -1,0 +1,60 @@
+# ONAYSIZ TR — KARAR 94 "eşya" (iOS Blok 244; nöbet esya_244_guard E1)
+# Kaynak: DENETIM-TR-ONAY-8-2026-10-15.md §B (55 satır, metin birebir). Oyun eşyası rolünün TR sözü
+# eşya (KARAR 94); item / Ürün / nesne bu rolde 0. Ayrı defter: sors224 S1 yasası "siz" içindir, bu
+# defter ise yeni rol sözünü taşır — onay 9 iki defteri ayrı okur. Yazan satırı ÇIKARMAZ (KARAR 81 c).
+# Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla (\n iki karakter).
+No Items Yet
+Item listed successfully!
+No Items Yet!
+Item description
+Omegatsu can drop rare items. Higher combo = better odds.
+Epic — Any Item +3
+All currencies and items stay inside the game.
+equip.empty.title
+sales.empty.reason
+orders.mine.empty.body
+orders.mine.locks.item
+orders.mine.confirm.sell
+trade.bid.accept.confirm
+The market is not open. Items come from drops — free, for everyone, right now.
+The top lane is bought once and never closes. Gold and items only — never Virtual $.
+barter.sheet.empty
+empty.market.body
+empty.wallet.items.title
+empty.wallet.items.body
+purchase.subs.wiifm
+subs.p1xRule
+pair.owned.emptyTitle
+pair.owned.buyFirst
+forge.status.pickSacrifice
+guide.subs.i1
+guide.subs.i2
+guide.subs.i3
+guide.drop.i1
+guide.drop.i3
+guide.forge.i1
+guide.forge.i2
+guide.forge.i4
+subs.basic.desc
+subs.basic.fp2
+subs.basic.ok1
+subs.premium.fp2
+subs.premium.em2
+subs.premium.ok1
+subs.pro.desc
+subs.pro.fp2
+subs.pro.em2
+subs.pro.ok1
+subs.ultimate.desc
+subs.ultimate.fp2
+subs.ultimate.em2
+lfa.tut.moves.drops.d
+lfa.tut.rates.normal.t
+lfa.tut.rates.paragon.t
+lfa.tut.rates.ancient.t
+lfa.tut.rates.primal.t
+lfa.tut.virtual.value.d
+subsTut.compliance.body
+trade.empty.listings.body
+forge.selectItem
+cryptoEquip.intro
