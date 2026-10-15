@@ -3690,6 +3690,9 @@
 "sk.bar.menu" = "Menü";
 "sk.bar.me" = "Profil";
 "sk.bar.guide" = "REHBER";
+"sk.bar.trial" = "DENEME";
+"sk.bar.trial.ends" = "DENEME BİTİYOR";
+"sk.bar.trial.aria" = "İlk 30 dakikan";
 "sk.bar.day" = "Gün";
 "sk.bar.notifications" = "Bildirimler";
 "sk.bar.chat" = "Sohbet";

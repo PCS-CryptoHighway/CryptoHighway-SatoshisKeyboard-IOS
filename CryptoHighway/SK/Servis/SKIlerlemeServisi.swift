@@ -109,6 +109,9 @@ struct SKYolDurumuDTO: Decodable, Equatable {
     /// THE FIRST WEEK — dört satır. Eski sunucuda yok.
     let week: [SKHaftaSatiriDTO]?
     let serverNow: String
+    /// Sunucu denemesi (Blok 267 · T3; `SKDenemeGorunumu.swift`). null = başlamadı ya da
+    /// `SK_TRIAL_ENABLED` kapalı; eski sunucuda alan yok — ikisi de nil.
+    let trial: SKDenemeDurumuDTO?
 }
 
 /// Deneme klavyesi tekrarı — cevap şekli yalnız "oldu" için okunur.
@@ -173,9 +176,18 @@ final class SKIlerlemeServisi {
     private(set) var tekrarSuruyor = false
     private(set) var tekrarHatasi: SKSeriTalepHatasi?
 
+    /// Son `/sk/path` cevabının deneme geçişi (yeni açılım · bitiş · replay) —
+    /// sinemalar (T5) okur ve `denemeGosteriminiKapat()` ile söndürür.
+    private(set) var denemeGosterimi: SKDenemeGosterimi?
+
     @ObservationIgnored private let client = APIClient()
+    @ObservationIgnored private var denemeGorulen: SKDenemeGorulen?
+    @ObservationIgnored private var zamanlayici: Task<Void, Never>?
+    @ObservationIgnored private var sonSorulanAnMs: Int64?
 
     private init() {}
+
+    func denemeGosteriminiKapat() { denemeGosterimi = nil }
 
     /// İki ucu birlikte okur. Önceki cevap varsa yeni cevap gelene dek kalır.
     func yenile() async {
@@ -189,6 +201,37 @@ final class SKIlerlemeServisi {
         let (sYeni, yYeni) = await (s, y)
         seri = sYeni
         yol = yYeni
+        denemeyiIsle(yYeni.veri?.trial)
+    }
+
+    // MARK: Deneme (Blok 267 · T3)
+
+    /// Her cevap geçiş dedektöründen geçer (ilk cevap gösterim üretmez) ve bir
+    /// sonraki sunucu anına tek zamanlayıcı kurulur. Sayı burada üretilmez.
+    private func denemeyiIsle(_ trial: SKDenemeDurumuDTO?) {
+        let simdi = SKOyunSaati.ortak.simdiEpochMs
+        let sonuc = SKDenemeKurali.gecis(onceki: denemeGorulen, yeni: trial, simdiMs: simdi)
+        denemeGorulen = sonuc.gorulen
+        if let g = sonuc.gosterim { denemeGosterimi = g }
+        if trial != nil, SKOyunSaati.ortak.durum == .hizalanmadi {
+            Task { await SKOyunSaati.ortak.hizala() }
+        }
+        zamanla(SKDenemeKurali.gorunum(trial, simdiMs: simdi).siradakiAnMs)
+    }
+
+    /// Açılım ya da bitiş anında `/sk/path` BİR KEZ okunur (sunucu satırı okumada
+    /// doğurur). Yoklama döngüsü yok: her cevapta eski zamanlayıcı iptal, en çok bir yenisi.
+    private func zamanla(_ anMs: Int64?) {
+        zamanlayici?.cancel()
+        zamanlayici = nil
+        guard let anMs, anMs != sonSorulanAnMs else { return }
+        let bekleMs = max(0, anMs - SKOyunSaati.ortak.simdiEpochMs) + 500
+        zamanlayici = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(bekleMs))
+            guard !Task.isCancelled, let self else { return }
+            self.sonSorulanAnMs = anMs
+            await self.yenile()
+        }
     }
 
     private func oku<T: Decodable & Equatable>(_ yol: String) async -> SKIlerlemeHali<T> {

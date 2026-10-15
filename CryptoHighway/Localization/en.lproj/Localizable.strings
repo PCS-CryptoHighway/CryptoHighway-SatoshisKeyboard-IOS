@@ -3864,6 +3864,9 @@
 "sk.bar.menu" = "Menu";
 "sk.bar.me" = "Me";
 "sk.bar.guide" = "GUIDE";
+"sk.bar.trial" = "TRIAL";
+"sk.bar.trial.ends" = "TRIAL ENDS";
+"sk.bar.trial.aria" = "Your first 30 minutes";
 "sk.bar.day" = "Day";
 "sk.bar.notifications" = "Notifications";
 "sk.bar.chat" = "Chat";

@@ -25,7 +25,8 @@ bayt bayt kopyalar — iki istemci aynı girdiden aynı geçişi üretir.
      servis her `/sk/path` cevabını `gecis`ten geçirir.
   G5 `trial` null / 404 / offline → çip GUIDE — fikstür (`cip` nil) + çip
      trial'ı yalnız `SKIlerlemeServisi.ortak.yol.veri?.trial`dan okur ve
-     `cip` nil iken bugünkü `sk.bar.guide` dalını çizer.
+     `cip` nil iken bugünkü `sk.bar.guide` dalını çizer; açılışta bir kez
+     `/sk/path` okutur (`.task`, yoklama değil).
   G6 DÜRTÜ `trial` → `/sk/path` — saf `SKCuzdanDurtusu.yolTazeler` (yalnız
      "trial") + bağ `SKIlerlemeServisi.ortak.yenile()` çağırır.
   G7 KALAN OYUN SAATİYLE — fikstür (−90 sn kayma vektörü) + çip şimdiyi
@@ -211,9 +212,13 @@ def main() -> int:
             yasa[y].append("servis `/sk/path` cevabını `SKDenemeKurali.gecis` dedektöründen geçirmiyor")
 
     # ── G5 · çip ─────────────────────────────────────────────────────────
-    cip = govde(ustbar, "private var rehberCipi: some View {")
+    parcalar = [govde(ustbar, imza) for imza in ("private var rehberCipi: some View {",
+                                                 "private func denemeCipi(", "private var rehberYazisi: some View {")]
+    cip = None if any(p is None for p in parcalar) else "\n".join(parcalar)
+    if cip is not None and ".task { await SKIlerlemeServisi.ortak.yenile() }" not in parcalar[0]:
+        yasa["G5"].append("çip açılışta `/sk/path` okutmuyor (`.task { await SKIlerlemeServisi.ortak.yenile() }`)")
     if cip is None:
-        yasa["G5"].append("`rehberCipi` yok")
+        yasa["G5"].append("`rehberCipi` / `denemeCipi` / `rehberYazisi` yok")
     else:
         for parca, neden in (("SKIlerlemeServisi.ortak.yol.veri?.trial", "trial'ı `yol.veri?.trial`dan okumuyor"),
                              ("SKDenemeKurali.cip(", "`SKDenemeKurali.cip` sormuyor"),

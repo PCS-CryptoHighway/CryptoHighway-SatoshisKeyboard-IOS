@@ -321,24 +321,68 @@ struct SKUstBar: View {
             .accessibilityLabel(ses)
     }
 
+    /// Tek çip, hep aynı yerde (web AppBar): sunucu denemesi koşarken deneme
+    /// saati `TRIAL m:ss · <kademe>` (son 30 sn `TRIAL ENDS` + nabız), öteki her
+    /// hâlde bugünkü GUIDE. Kaynak yalnız `GET /sk/path › trial`; null / 404 /
+    /// OFFLINE → GUIDE (Blok 267 · T3). Saat oyun saatidir (sunucu farkı).
     private var rehberCipi: some View {
         Button {
             hapticFeedback()
             router.pushTutorials()
         } label: {
-            Text(AppLocale.t("sk.bar.guide", value: "GUIDE"))
+            if let trial = SKIlerlemeServisi.ortak.yol.veri?.trial {
+                // Saniye saati yalnız sunucu bir deneme cevapladıyken koşar.
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    denemeCipi(trial)
+                }
+            } else {
+                rehberYazisi
+            }
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        // Açılışta bir okuma (yoklama yok): sonraki okumalar dürtü `trial`,
+        // sunucunun adlı anı (tek zamanlayıcı) ve Streak sayfası.
+        .task { await SKIlerlemeServisi.ortak.yenile() }
+    }
+
+    @ViewBuilder
+    private func denemeCipi(_ trial: SKDenemeDurumuDTO) -> some View {
+        let simdi = SKDenemeKurali.oyunSimdiMs(cihazEpochMs: SKOyunSaati.ortak.kaynak.cihazEpochMs,
+                                               sunucuFarkiMs: SKOyunSaati.ortak.saat.sunucuFarkiMs)
+        if let d = SKDenemeKurali.cip(trial, simdiMs: simdi) {
+            (Text(d.bitiyor ? AppLocale.t("sk.bar.trial.ends", value: "TRIAL ENDS")
+                            : AppLocale.t("sk.bar.trial", value: "TRIAL"))
+                + Text(verbatim: " " + SKDenemeKurali.saatMetni(d.kalanMs) + " · ")
+                + Text(SKOrsMetin.kademeAdi(d.tier)))
                 .rdlYazi(.rozet)
                 .skTekSatir()
-                .foregroundStyle(Color.rdlSoluk)
+                .foregroundStyle(d.bitiyor ? Color.rdlKor : Color.rdlAmber)
+                .opacity(d.bitiyor && (d.kalanMs / 1000) % 2 == 0 ? 0.55 : 1)
                 .rdlTusIcBoslugu(.rozet, 4)
                 .padding(.vertical, normalize(2))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
-                        .stroke(Color.rdlCizgi, lineWidth: 1)
+                        .stroke(d.bitiyor ? Color.rdlKor : Color.rdlAmber, lineWidth: 1)
                 )
+                .accessibilityLabel(AppLocale.t("sk.bar.trial.aria", value: "Your first 30 minutes"))
+        } else {
+            rehberYazisi
         }
-        .buttonStyle(.plain)
-        .fixedSize()
+    }
+
+    /// Bugünkü GUIDE (değişmedi; deneme yokken, bitince ve OFFLINE'da).
+    private var rehberYazisi: some View {
+        Text(AppLocale.t("sk.bar.guide", value: "GUIDE"))
+            .rdlYazi(.rozet)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlSoluk)
+            .rdlTusIcBoslugu(.rozet, 4)
+            .padding(.vertical, normalize(2))
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+                    .stroke(Color.rdlCizgi, lineWidth: 1)
+            )
     }
 
     /// Cüzdana giden para çipi. Değer ve birim `SKParaCipi`de ayrı `Text`ler

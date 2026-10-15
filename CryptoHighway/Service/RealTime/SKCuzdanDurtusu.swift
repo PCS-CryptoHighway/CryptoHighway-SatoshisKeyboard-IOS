@@ -31,6 +31,10 @@ enum SKCuzdanDurtusu {
         "topup",
     ]
 
+    /// Bu sebep `/sk/path`i de tazeler mi (Blok 267 · T3): deneme başladı ya da
+    /// ember — sunucu denemesi değişti (web `onTrialNudge`). Ötekiler yalnız bakiye.
+    static func yolTazeler(_ sebep: String) -> Bool { sebep == "trial" }
+
     /// Kare `sk:wallet` ise sebebi döner (sebep yoksa ya da metin değilse ""),
     /// değilse `nil`. Payload'dan sayı OKUNMAZ.
     static func sebep(_ veri: Data) -> String? {
