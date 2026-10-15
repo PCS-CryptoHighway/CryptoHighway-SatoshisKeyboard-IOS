@@ -2,7 +2,7 @@
 # Metin web `w-trial-221` src/i18n/tr/{fx,forge,terminalScreen}.json ile aynı (web'de de onaysız); web TR'de olmayan tek satır
 # (`trialEnd.goToForge`) bu dilimin önerisi. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun
 # dersler (KARAR 16) + rol kurallarıyla okuyup silmesi.
-sk.deneme.acilim.aria             # "Deneme %@ açıldı" (web tr/fx.json trialUnlock.aria)
+sk.deneme.acilim.aria             # "%@ deneme klavyesi açıldı" (onay 27 #1 DÜZELT; web tr/fx.json trialUnlock.aria 293 ile aynı söz)
 sk.deneme.acilim.replay           # "DENEME TEKRARI · BEŞ DAKİKA" (web tr/fx.json trialUnlock.replay)
 sk.deneme.acilim.dakika           # "%d. DAKİKA · DENEME KLAVYESİ AÇILDI" (web tr/fx.json trialUnlock.minute)
 sk.deneme.acilim.kalan            # "Yalnız Fun modülleri · %@ kaldı" (web tr/fx.json trialUnlock.timeLeft)

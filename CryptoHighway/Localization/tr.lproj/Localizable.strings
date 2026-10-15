@@ -3694,7 +3694,7 @@
 "sk.bar.trial.ends" = "DENEME BİTİYOR";
 "sk.bar.trial.aria" = "İlk 30 dakikan";
 // Blok 269 (T5) — deneme sinemaları (web fx:trialUnlock* / fx:trialEnd* · forge:tier.look.* · terminalScreen:server.closed)
-"sk.deneme.acilim.aria" = "Deneme %@ açıldı";
+"sk.deneme.acilim.aria" = "%@ deneme klavyesi açıldı";
 "sk.deneme.acilim.replay" = "DENEME TEKRARI · BEŞ DAKİKA";
 "sk.deneme.acilim.dakika" = "%d. DAKİKA · DENEME KLAVYESİ AÇILDI";
 "sk.deneme.acilim.kalan" = "Yalnız Fun modülleri · %@ kaldı";
