@@ -17,6 +17,18 @@
 //  Çıplak `.uppercased()` · `localizedUppercase` · `.textCase(.uppercase)`
 //  kodda geçmez — `tools/numbers/buyuk_harf_yereli_guard.py` ölçer.
 //
+//  KELİME DÜZEYİ (iOS Blok 323 · KARAR 110 (e) eki, 2026-10-16): karışık
+//  Türkçe cümlede İngilizce KALAN söz (eşya/özellik adı: Fire, Omegatsu,
+//  Reforge, Boost Scroll, Master…) `.dil` kipinde de YERELSİZ büyür, Türkçe
+//  sözler Türkçe kuralla: «🔥 Fire yığını» → «🔥 FIRE YIĞINI» (FİRE değil),
+//  «Kadim Terminal» → «KADİM TERMİNAL». Söz listesi TEK KAYNAK:
+//  `IngilizceSozler` (aşağıda) — `katalog` Server katalog adlarının sözleri,
+//  `karar` KARAR'lı İngilizce kalanlar; `tools/i18n/ingilizce_soz_323_guard.py`
+//  listeyi Server seed'iyle eşitler, RN `src/sk/harf` bayt bayt aynısını taşır.
+//  ⚠ `.textCase(.uppercase)` yolu (`rdlYazi` rol kasası, `appBuyukHarf`)
+//    metne erişmez; o yolda İngilizce söz tabloda BÜYÜK saklanır
+//    (`tr_buyuk_ad_guard`).
+//
 //  ⚠ Bu dosya BAĞIMSIZDIR (yalnız Foundation + SwiftUI): saf çekirdekleri
 //    `swiftc` ile tek başına derleyen nöbetler (Tally · RecordHall · Fight
 //    kapısı · Anteroom · SymbolFormatting) bu dosyayı yanlarına alır.
@@ -57,10 +69,74 @@ enum HarfKipi {
     case kod
 }
 
+/// İNGİLİZCE KALAN SÖZLER — TEK KAYNAK (KARAR 110 (e) eki · iOS Blok 323).
+///
+/// Karışık Türkçe cümlede bu sözler `.dil` kipinde YERELSİZ büyür (i → I).
+/// Biçim RN ile bayt bayt aynıdır: her dizi kod noktası sırasında, tekrarsız,
+/// söz başına bir literal. Yeni söz yalnız Server kataloğuna giren eşya adıyla
+/// (`katalog`, nöbet Server'la eşitler) ya da bir KARAR'la (`karar`) girer.
+enum IngilizceSozler {
+    /// Server katalog adlarının sözleri (DB `Item.name`, KARAR 105): kanonik
+    /// seed hattı item.seed.json · start.ts · sk-items.seed.ts · coin-esyalari.
+    static let katalog: [String] = [
+        "APS", "Attack", "Bender", "Bitcoin", "Blade", "Boost", "Bug", "Chaos", "Circuit", "Coin",
+        "Copy", "Cosmetic", "Critical", "Dawn", "Demolition", "Enforcer", "Eraser", "Ethereum", "Fetcher", "Fire",
+        "Gauntlet", "Gold", "H2O", "Jammer", "Jupiter", "Keyboard", "Knife", "Lens", "Lifter", "Master",
+        "Momentum", "Omegatsu", "Overdrive", "PAX", "Prism", "Quantum", "Ram", "Refine", "Reforge", "Refractor",
+        "Satoshi", "Scroll", "Signal", "Simian", "Skewer", "Solana", "Spear", "Spiker", "Sweeper", "Ultimate",
+        "of",
+    ]
+
+    /// Katalogda olmayan İngilizce kalanlar: KARAR 57 (c) Vested/Vesting ·
+    /// 59 (l) Founder · 60 Daily Streak · 23 (b) Fun/Ranked · 105 (a) Mugetsu ·
+    /// 110 (c) PnL · 110 (e) basamak adları Standard/Paragon/Ancient/Primal.
+    static let karar: [String] = [
+        "Ancient", "Daily", "Founder", "Fun", "Mugetsu", "Paragon", "PnL", "Primal", "Ranked", "Standard",
+        "Streak", "Vested", "Vesting",
+    ]
+
+    /// Yerelsiz küçük harfli arama kümesi.
+    static let kume: Set<String> = Set((katalog + karar).map { $0.lowercased(with: UygulamaDili.kodYereli) })
+
+    /// Söz listede mi? Tam söz ya da İngilizce çoğulu (söz + s: «Coins»).
+    static func iceriyor(_ soz: String) -> Bool {
+        let k = soz.lowercased(with: UygulamaDili.kodYereli)
+        if kume.contains(k) { return true }
+        return k.count > 2 && k.hasSuffix("s") && kume.contains(String(k.dropLast()))
+    }
+
+    /// Kelime düzeyinde büyük harf: söz = harf/rakam dizisi; listedeki söz
+    /// yerelsiz, öteki her parça `yerel` ile büyür («Refine Master'ın» →
+    /// «REFINE MASTER'IN»: ek kesmeden sonra ayrı söz, Türkçe kuralla).
+    static func buyut(_ s: String, yerel: Locale) -> String {
+        var cikti = ""
+        var parca = ""
+        var sozMu = false
+        func bosalt() {
+            guard !parca.isEmpty else { return }
+            let y = sozMu && iceriyor(parca) ? UygulamaDili.kodYereli : yerel
+            cikti += parca.uppercased(with: y)
+            parca = ""
+        }
+        for ch in s {
+            let harf = ch.isLetter || ch.isNumber
+            if harf != sozMu {
+                bosalt()
+                sozMu = harf
+            }
+            parca.append(ch)
+        }
+        bosalt()
+        return cikti
+    }
+}
+
 extension StringProtocol {
-    /// TEK büyük harf yardımcısı. `.dil` → uygulama dili · `.kod` → yerelsiz.
+    /// TEK büyük harf yardımcısı. `.dil` → uygulama dili, İngilizce kalan söz
+    /// kelime düzeyinde yerelsiz (`IngilizceSozler`) · `.kod` → yerelsiz.
     func buyukHarf(_ kip: HarfKipi) -> String {
-        uppercased(with: kip == .dil ? UygulamaDili.yerel : UygulamaDili.kodYereli)
+        let yerel = kip == .dil ? UygulamaDili.yerel : UygulamaDili.kodYereli
+        return kip == .dil ? IngilizceSozler.buyut(String(self), yerel: yerel) : uppercased(with: yerel)
     }
 }
 

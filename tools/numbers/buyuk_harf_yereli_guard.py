@@ -123,8 +123,11 @@ def main() -> int:
         kirmizi.append("B3 · `AppLocale` dil kodunu/yerelini `UygulamaDili`den okumuyor — iki kaynak")
     if not re.search(r'kodYereli\s*=\s*Locale\(identifier:\s*"en_US_POSIX"\)', y):
         kirmizi.append("B3 · `.kod` kipi yerelsiz (en_US_POSIX) değil")
-    if not re.search(r"uppercased\(with:\s*kip\s*==\s*\.dil\s*\?\s*UygulamaDili\.yerel\s*:\s*UygulamaDili\.kodYereli\)", y):
-        kirmizi.append("B3 · `buyukHarf` kipi yerele bağlamıyor (.dil → AppLocale.locale)")
+    # Blok 323 (KARAR 110 (e) eki): `.dil` kelime düzeyinde — İngilizce kalan söz
+    # yerelsiz, gerisi uygulama yereliyle (`IngilizceSozler.buyut`); `.kod` yerelsiz.
+    if not (re.search(r"let\s+yerel\s*=\s*kip\s*==\s*\.dil\s*\?\s*UygulamaDili\.yerel\s*:\s*UygulamaDili\.kodYereli\b", y)
+            and re.search(r"kip\s*==\s*\.dil\s*\?\s*IngilizceSozler\.buyut\(String\(self\),\s*yerel:\s*yerel\)\s*:\s*uppercased\(with:\s*yerel\)", y)):
+        kirmizi.append("B3 · `buyukHarf` kipi yerele bağlamıyor (.dil → AppLocale.locale + kelime düzeyi)")
     if not re.search(r"\.textCase\(kasa\)\s*\n\s*\.environment\(\\\.locale,\s*UygulamaDili\.yerel\)", y):
         kirmizi.append("B3 · `appBuyukHarf` ortama uygulama yerelini koymuyor")
     r = yorumsuz(RDL.read_text(encoding="utf-8"))
