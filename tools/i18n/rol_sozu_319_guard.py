@@ -69,7 +69,9 @@
      İstisna yalnız `SWIFT_ISTISNA`da (dosya, kural, alıntı) adıyla: hukuki metin
      (Kullanım Şartları · Disclaimer, Server aynası) Reader'da. Alıntı artık
      hiçbir isabette yoksa bayat 🔴. `SWIFT_339` çapası: değişen 10 coachmark
-     alanı bayt bayt + defterde kalır.
+     alanı bayt bayt (onay 47: 9'u ONAY → ters kural; `wallet.barbell` DUZELT47,
+     koçmarkta «Varsayılan kapalı» / "Off by default" 0 — Barbell yeni oyuncuda
+     AÇIK, Server `schema.prisma` @default(BARBELL)).
   TK TAKAS (iOS Blok 344 · KARAR 103 e) — TR değerde (tablo · stringsdict ·
      ContentPacks · JSON TR alanı) «takas» yalnız gerçek BARTER rolünde: anahtar
      öneki `TK_BARTER_ONEK` (BarterSheet · arkadaş TAKAS düğmesi · sosyal barter
@@ -363,8 +365,8 @@ SWIFT_ISTISNA: dict[tuple[str, str, str], str] = {
     (DISCLAIMER, "T2", "Gerçek ticaret, transfer, saklama"): _DISC,
     (DISCLAIMER, "T2", "gerçek dünya ticaret sonucu"): _DISC,
 }
-# iOS Blok 339: değişen 10 coachmark alanı (KARAR 94 · 103 b/d/e · 104 c · 110 b). Yeni metin defterde
-# KALIR (Swift literal için ayrı defter yok → aynı defter, anahtar = Swift sembol yolu); onay sonraki okuma.
+# iOS Blok 339: değişen 10 coachmark alanı (KARAR 94 · 103 b/d/e · 104 c · 110 b). Onay 47'de 9'u ONAY
+# (aşağıda `ONAY47`e katılır; defterden çıktı, ters kural); `wallet.barbell` gövdesi DÜZELT → `DUZELT47`.
 SWIFT_339: dict[tuple[str, str], str] = {
     (COACH, "CoachmarkText.tr[terminal.pair].body"):
         "Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun.",
@@ -378,11 +380,22 @@ SWIFT_339: dict[tuple[str, str], str] = {
     (COACH, "CoachmarkText.tr[streak.drop].title"): "Düşüş Bonusu",
     (COACH, "CoachmarkText.tr[streak.drop].body"):
         "Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur.",
-    (COACH, "CoachmarkText.tr[wallet.barbell].body"):
-        "Oyun içi Pro işlemi açmak için Barbell'i aç. Varsayılan kapalı.",
     (COACH, "CoachmarkText.tr[equip.hero].body"):
         "Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para.",
 }
+
+# Onay 47 (DENETIM-TR-ONAY-47-2026-10-15 §A/§L, başka göz; KARAR 81 c): 17/18 ONAY — `terminal.realizeAll`
+# (DUZELT46) · koçmark 9 alan (SWIFT_339) · KARAR 113 7 satır (BEKLENEN_113'ün defterdeki 7'si). Ters kural:
+# deftere dönerse ya da değer saparsa 🔴. Kümeye `main()` başında birleşir (sözlükler aşağıda tanımlı).
+ONAY47_ANAHTAR_113 = ("silkroad.merchant.open", "empty.market.cta.list", "market.harvest.cta.busy",
+                      "market.harvest.title", "harvest.title", "harvest.empty", "market.harvest.confirm/p/other")
+# Onay 47 §B: `wallet.barbell` «Varsayılan kapalı» motorun tersi (Server `schema.prisma` strategyMode
+# @default(BARBELL) → yeni oyuncuda Barbell AÇIK). Yeni metin defterde KALIR; TR «Varsayılan kapalı» ve EN
+# "Off by default" koçmark literallerinde 0 (orkestra EN hükmü).
+DUZELT47: dict[tuple[str, str], str] = {
+    (COACH, "CoachmarkText.tr[wallet.barbell].body"): "Oyun içi Pro işlemi açmak için Barbell'i aç.",
+}
+BARBELL_YANLIS = re.compile(r"(?i)varsayılan kapalı|VARSAYILAN KAPALI|off by default")
 
 # E2 · T2 (onay 44 §L): TR değerde «Equipment» 0 · "trading" rolünde «ticaret/Trading» 0.
 EQUIPMENT = re.compile(r"(?i)(?<![a-z0-9_])equipment(?![a-z0-9_])")
@@ -886,23 +899,31 @@ def main() -> int:
                          f"≠ onaylanan «{bek[:50]}»")
         if (ad, a) in defter_anahtar:
             bulgu.append(f"K1 onaylı (onay 46) {a[:50]} {ad.rsplit('/', 1)[-1]} deftere döndü — ters kural (KARAR 81 c)")
-    for (ad, a), bek in sorted(DUZELT46.items()):
+    onay47: dict[tuple[str, str], str] = {**DUZELT46, **SWIFT_339,
+                                           **{k: v for k, v in BEKLENEN_113.items() if k[1] in ONAY47_ANAHTAR_113}}
+    for (ad, a), bek in sorted(onay47.items()):
         v = tr_harita.get((ad, a))
         if v != bek:
-            bulgu.append(f"K1 DÜZELT46 {a[:50]} «{(v or '—')[:50]}» ≠ onay 46 §B b «{bek[:50]}»")
-        kardes = DUZELT46_KARDES.get((ad, a))
-        if kardes and tr_harita.get(kardes) != v:
-            bulgu.append(f"K1 DÜZELT46 {a[:50]} «{(v or '—')[:40]}» ≠ {kardes[1]} «{(tr_harita.get(kardes) or '—')[:40]}» "
-                         "(aynı EN aynı TR, KARAR 57)")
-        if (ad, a) not in defter_anahtar:
-            bulgu.append(f"K1 DÜZELT46 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
-    for (ad, a), bek in sorted(SWIFT_339.items()):
+            bulgu.append(f"K1 onaylı (onay 47) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
+        if (ad, a) in defter_anahtar:
+            bulgu.append(f"K1 onaylı (onay 47) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a), kardes in sorted(DUZELT46_KARDES.items()):
+        if tr_harita.get(kardes) != tr_harita.get((ad, a)):
+            bulgu.append(f"K1 {a} «{(tr_harita.get((ad, a)) or '—')[:40]}» ≠ {kardes[1]} "
+                         f"«{(tr_harita.get(kardes) or '—')[:40]}» (aynı EN aynı TR, KARAR 57)")
+    for (ad, a), bek in sorted(DUZELT47.items()):
         v = tr_harita.get((ad, a))
         if v != bek:
-            bulgu.append(f"K1 SWIFT_339 {a[:50]} «{(v or '—')[:50]}» ≠ «{bek[:50]}»")
+            bulgu.append(f"K1 DÜZELT47 {a[:50]} «{(v or '—')[:50]}» ≠ onay 47 §B «{bek[:50]}»")
         if (ad, a) not in defter_anahtar:
-            bulgu.append(f"K1 SWIFT_339 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
-    for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46)):
+            bulgu.append(f"K1 DÜZELT47 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
+    for s, _ofs, lit in swift_literaller((KOK / COACH).read_text(encoding="utf-8")):
+        if BARBELL_YANLIS.search(lit):
+            bulgu.append(f"DÜZELT47 {COACH.rsplit('/', 1)[-1]} satır {s} «{lit[:60]}» Barbell yeni oyuncuda AÇIK "
+                         "(schema @default(BARBELL)) — «varsayılan kapalı / Off by default» 0 (CLAUDE.md 7)")
+    if len(onay47) != 17:
+        bulgu.append(f"V1 VAKUM onay 47 onaylı {len(onay47)} ≠ 17")
+    for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46) | set(onay47)):
         if (ad, a) not in tr_harita:
             bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")
 

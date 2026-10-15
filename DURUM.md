@@ -2,6 +2,12 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS onay 47 §L (aynı dal `sk-ios-kesme-317`, 6e3e79c9 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **Onay 47 ✓** (`DENETIM-TR-ONAY-47-2026-10-15.md`, başka göz): iOS **17 ONAY / 1 DÜZELT / 0 SOR**. 17 satır defterden çıktı (`terminal.realizeAll` · `CoachmarkText.tr` 9 alan · KARAR 113 7 satır) → nöbette **ONAY47** ters kural (deftere dönerse ya da değer saparsa 🔴; `wallet.realizeAll` kardeş baytı sürer). Defterde kalan **12** = DUZELT47 1 + Blok 344'ün 11 satırı (onay sonra).
+- **DÜZELT (§B) bayt bayt:** `CoachmarkText.tr[wallet.barbell].body` «Oyun içi Pro işlemi açmak için Barbell'i aç. Varsayılan kapalı.» → **«Oyun içi Pro işlemi açmak için Barbell'i aç.»** — Server `schema.prisma` strategyMode `@default(BARBELL)` → yeni oyuncuda Barbell **AÇIK**; «Varsayılan kapalı» motorun tersiydi (CLAUDE.md 7). **EN (orkestra hükmü):** `CoachmarkEngine.swift` wallet.barbell adımı "Toggle Barbell to enable in-game Pro trading. Off by default." → **"Toggle Barbell to enable in-game Pro trading."** Satır defterde kalır (`DUZELT47`); nöbet: koçmark literallerinde TR «Varsayılan kapalı» ve EN "Off by default" 0.
+- Mutasyon rol_sozu_319 **99/99** (M49 · M60 onay 47 satırı deftere döner · M81 «Varsayılan kapalı» döner · M82 EN "Off by default." döner · M83 stringsdict satırı döner · M84 DUZELT47 defterden düşer). Debug **BUILD SUCCEEDED** (`CoachmarkEngine.swift` uyarı 0; dd silindi); derlenmiş dylib'de yeni TR + EN cümle var, «Varsayılan kapalı» 0 · "Off by default" 0.
+- Öneri (KARAR değil, onay 47 §B nöbet notu): nöbete Server `schema.prisma` `@default(BARBELL)` okuması eklenirse varsayılan değişince çapa kendiliğinden bayatlar — bu commit'te eklenmedi.
+
 ## 2026-10-16 · iOS Blok 344 — KARAR 103 e barter dışı «takas» (aynı dal `sk-ios-kesme-317`, 77d7ccb4 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(0) sayım (Python `re`, TR tablo + stringsdict + ContentPacks + JSON TR alanı + Swift TR literal):** «takas» **31** satır (Swift literal 0 — 339 sonrası). Rol koddan ölçüldü:
 

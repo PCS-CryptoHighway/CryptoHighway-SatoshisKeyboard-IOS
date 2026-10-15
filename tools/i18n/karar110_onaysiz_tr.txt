@@ -31,33 +31,16 @@
 # sk.m3.piyasa.board.bos · sk.pro.tus.realizeAll · sefer.empty ×2) → silindi. Defter 0 satır; nöbette ONAY46 (ters kural).
 # Onay 46 §B b (aynı rol, defter dışı; KARAR 104 c realize = «kapat»; KARAR 57 aynı EN aynı TR):
 # terminal.realizeAll «Tüm Pozisyonları Realize Et» → wallet.realizeAll baytı. Yeni metin bekliyor, sonraki okuma.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	terminal.realizeAll	Tüm Pozisyonları Kapat
 # iOS Blok 339 (onay 46 D-3): Swift literal TR — CoachmarkText.tr (CoachmarkEngine.swift) için ayrı defter yok →
 # en yakın kalıp bu defter: <Swift dosyası><TAB>CoachmarkText.tr[<anchorID>].title|body<TAB><değer>; K1 aynı bayt
 # kuralıyla okur (nöbet S1 sözlüğü ayrıştırır). Rol koddan ölçüldü: terminal = eşya al/sat (terminal.buy «Al» ·
 # terminal.sell «Sat» · «Eşya alındı/satıldı») → barter değil, KARAR 103 b/d/e «işlem» · «alıp sat»; pro.chart/
 # wallet.barbell/equip.hero = CryptoMarket Pro pozisyon rolü (103 a/d/f); pro.action = realize (104 c «Kapat»,
 # pro.zone.realize «KAPAT»); streak.drop = düşüş (110 b); terminal.store = eşya (94). Onay sonraki okuma.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[terminal.pair].body	Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[terminal.items].title	İşlemin
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[terminal.store].body	Sanal eşyalara ve oyuncu pazarına buradan göz at.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[pro.chart].body	Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek işlem yok.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[pro.action].title	Action — Kapat
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[pro.action].body	Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[streak.drop].title	Düşüş Bonusu
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[streak.drop].body	Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[wallet.barbell].body	Oyun içi Pro işlemi açmak için Barbell'i aç. Varsayılan kapalı.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[equip.hero].body	Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para.
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[wallet.barbell].body	Oyun içi Pro işlemi açmak için Barbell'i aç.
 # iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt): ilan rolü «İlan Aç» · «LİSTELE»;
 # harvest rolü «hasat» · «kâr» (Kâr Hasadı ×2 · Hasat ediliyor… · boş hâl · stringsdict onay gövdesi). EN
 # market.harvest.cta.busy "Harvesting…" TR değildir, deftere girmez. Onay sonraki okuma (L6, başka göz).
-CryptoHighway/Localization/tr.lproj/Localizable.strings	silkroad.merchant.open	İlan Aç
-CryptoHighway/Localization/tr.lproj/Localizable.strings	empty.market.cta.list	ENVANTERİNDEN LİSTELE
-CryptoHighway/Localization/tr.lproj/Localizable.strings	market.harvest.cta.busy	Hasat ediliyor…
-CryptoHighway/Localization/tr.lproj/Localizable.strings	market.harvest.title	Kâr Hasadı
-CryptoHighway/Localization/tr.lproj/Localizable.strings	harvest.title	Kâr Hasadı
-CryptoHighway/Localization/tr.lproj/Localizable.strings	harvest.empty	Şu an hasat edilecek kâr yok.
-CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	market.harvest.confirm/p/other	%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?
 # iOS Blok 344 (KARAR 103 e: barter dışı «takas» 0; rol koddan ölçüldü, DURUM Blok 344 tablosu): yuva değişimi
 # «değiştir» · mecaz «ödün verilmez» (ikisi RN bayt bayt) · alım/teklif hatası ve Trade başlığı «İşlem/İŞLEM» · ölü cüzdan
 # satırı «İşlem yapmak» · identity.piecesHeld «al ve sat» (RN bayt) · sk.ajan «Gerçek swap» (Server 241 baytı). Onay sonra.
@@ -74,3 +57,7 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i1	Eşyalar�
 CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i4	Copy Scroll feda eşyasının yerine geçer (feda koruması)
 CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i2	Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden
 CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i3	Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner
+# Onay 47 (DENETIM-TR-ONAY-47-2026-10-15, başka göz; KARAR 81 c): 17/18 ONAY → silindi (terminal.realizeAll · CoachmarkText.tr
+# 9 alan · KARAR 113 7); nöbette ONAY47 (ters kural). 1 DÜZELT: CoachmarkText.tr[wallet.barbell].body «Varsayılan kapalı»
+# motorun tersi (Server schema.prisma @default(BARBELL) → yeni oyuncuda Barbell AÇIK) → yeni metin yukarıdaki satırda
+# bekliyor (DUZELT47), sonraki okuma. EN "Off by default." orkestra hükmüyle düştü (TR değil, deftere girmez).

@@ -129,7 +129,7 @@ enum CoachmarkText {
         "profile.inventory": ("Envanter", "Tüm eşyaların ve kuşanılı teçhizatın burada."),
         // Wallet
         "wallet.balance": ("Bakiyelerin", "Sanal $ ve Gold — hepsi sanal, oyun-içi para."),
-        "wallet.barbell": ("Barbell Stratejisi", "Oyun içi Pro işlemi açmak için Barbell'i aç. Varsayılan kapalı."),
+        "wallet.barbell": ("Barbell Stratejisi", "Oyun içi Pro işlemi açmak için Barbell'i aç."),
         // Crypto Equipment (giyme ekranı)
         "equip.slots": ("Klavyeni Kuşan", "Boş bir yuvaya dokun ve listeden klavyeni seç. Pozisyon açmak için Crypto yuvasında bir klavye kuşanılı olmalı."),
         "equip.hero": ("Kaldıraç", "Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para."),
@@ -364,7 +364,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "wallet.barbell",
                     title: "Barbell Strategy",
-                    body: "Toggle Barbell to enable in-game Pro trading. Off by default.",
+                    body: "Toggle Barbell to enable in-game Pro trading.",
                     scrollID: "wallet.barbell"
                 ),
             ]
