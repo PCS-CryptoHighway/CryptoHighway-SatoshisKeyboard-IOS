@@ -68,3 +68,9 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.preset
 CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.ajan.oyunMuGercekMi	Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	etiket.trade	İŞLEM
 CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	identity.piecesHeld/p/other	%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.
+# iOS Blok 344 eki (KARAR 94 «eşya»; RN 343 f8d281e0 magaza/dil/tr.json bayt bayt): kesmesiz ekli «item» 4 satır —
+# E1 deseni `item(?![a-z0-9_])` «itemlar/Itemları/itemın» biçimini kaçırıyordu; desen genişledi. Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i1	Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i4	Copy Scroll feda eşyasının yerine geçer (feda koruması)
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i2	Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i3	Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner

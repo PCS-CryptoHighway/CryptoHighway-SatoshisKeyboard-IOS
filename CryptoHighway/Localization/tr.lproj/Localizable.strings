@@ -1901,8 +1901,8 @@
 "guide.gold.i3" = "Laser Focus Again seanslarından da düşer (sıradan-günlük)";
 "guide.subs.title" = "ABONELİKLER";
 "guide.subs.i1" = "Basic: girişte 1.500 Gold + bir eşya + altı scroll — sonra her ay 1.500 Gold";
-"guide.subs.i2" = "Premium: girişte tüm taban itemlar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden";
-"guide.subs.i3" = "Pro: girişte tüm taban ve fonksiyon itemları Paragon +0 + iki Master — ikinci ay Standard'a döner";
+"guide.subs.i2" = "Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden";
+"guide.subs.i3" = "Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner";
 "guide.subs.i4" = "Ultimate: girişte her şey Paragon +0 + dört Master";
 "guide.drop.title" = "DÜŞÜŞ SİSTEMİ";
 "guide.drop.i1" = "Her 3,7 sn'lik Omegatsu seansından sonra eşya düşebilir";
@@ -1911,10 +1911,10 @@
 "guide.drop.i4" = "Kombo oranı yükseltir — taban oran tavan değil tabandır";
 "guide.drop.i5" = "Abonelik teçhizatı ilk gün teslim eder — disiplin yine senin kazanacağın şey.";
 "guide.forge.title" = "QUANTUM REFORGE";
-"guide.forge.i1" = "Itemları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
+"guide.forge.i1" = "Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
 "guide.forge.i2" = "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir";
 "guide.forge.i3" = "Boost Scroll +%5 başarı şansı ekler (en çok +%25)";
-"guide.forge.i4" = "Copy Scroll feda itemın yerine geçer (feda koruması)";
+"guide.forge.i4" = "Copy Scroll feda eşyasının yerine geçer (feda koruması)";
 
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — sayılar tier-grant
 // config'le birebir; [K] adlar (Gold · Paragon · Master · Boost/Copy Scroll ·

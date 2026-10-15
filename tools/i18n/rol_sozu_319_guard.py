@@ -26,7 +26,7 @@
      sayılmaz); TR'de kesmesiz ek («Dōjōda», «DŌJŌDA») 0; EN çapaları BEKLENEN.
   E1 EŞYA (iOS Blok 333 · KARAR 94) — TR değerlerinde (tablo · stringsdict ·
      ContentPacks TR · JSON TR alanı) «item» her biçim (Item · ITEM · item'lar ·
-     item'ı …) 0. Tek istisna dünya adı «Item Terminal / ITEM TERMINAL» (KARAR
+     item'ı · Blok 344 eki: kesmesiz «itemlar/Itemları/itemın» …) 0. Tek istisna dünya adı «Item Terminal / ITEM TERMINAL» (KARAR
      94 metni: Keyboard istisnası gibi) — ad metinden düşülerek ölçülür.
   G1 TP/SL (iOS Blok 333 · KARAR 58 c) — TR değerlerinde «Take Profit» /
      «Stop Loss» (her harf büyüklüğü) 0; çapa `Take Profit` «Kâr Al» ·
@@ -306,6 +306,11 @@ TK_KARAR_BEKLER: dict[tuple[str, str], str] = {
     (LZ, "sim.notice.trade"): "uyum cümlesi EN \"no real money or exchange\" — öneri «gerçek para ya da bozdurma yok», karar bekliyor",
 }
 BEKLENEN_344: dict[tuple[str, str], str] = {
+    # Blok 344 eki — KARAR 94 «eşya», RN 343 f8d281e0 `src/sk/ekranlar/magaza/dil/tr.json` bayt bayt
+    (LZ, "guide.forge.i1"): "Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient",
+    (LZ, "guide.forge.i4"): "Copy Scroll feda eşyasının yerine geçer (feda koruması)",
+    (LZ, "guide.subs.i2"): "Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden",
+    (LZ, "guide.subs.i3"): "Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner",
     (LZ, "showcase.limit.full"): "Dolu — değiştirmek için bir yuvayı boşalt.",
     (LZ, "settings.graphics.preset.d.performance.4"): "Pop, flash ve slash kalır — okunurluktan ödün verilmez",
     (LZ, "market.err.trade"): "İşlem yerleşmedi",
@@ -352,6 +357,7 @@ _DISC = "Disclaimer uyum metni + Server DEFAULT_DISCLAIMERS_TR aynası (disclaim
 SWIFT_ISTISNA: dict[tuple[str, str, str], str] = {
     (TOS, "T2", "sanal parayla ticaret ve kumar"): _HUKUK,
     (TOS, "E1", "ve item'lar gerçek dünyada"): _HUKUK,
+    (TOS, "E1", "oyun içi öğeler (Itemler)"): _HUKUK + " (Blok 344 eki: kesmesiz ek deseni yakaladı)",
     (TOS, "T2", "(Real World Trading)"): _HUKUK,
     (TOS, "H1", "gerçekleşen tüm işlemlerden"): _HUKUK + "; rol «olmak», realize değil",
     (DISCLAIMER, "T2", "Gerçek ticaret, transfer, saklama"): _DISC,
@@ -424,8 +430,11 @@ KAPI = re.compile(r"kapı|Kapı|KAPI")
 PNL_YASAK = re.compile(r"[Gg]erçekleşm\w*\s+P[Nn]L|GERÇEKLEŞM\w*\s+PNL|(?i:\b(?:un)?realized\b)|realize ed")
 SON_BILINEN = re.compile(r"(?i)son bilinen")
 # E1 · G1 — iOS Blok 333 (KARAR 94 eşya · KARAR 58 c TP/SL).
-ITEM = re.compile(r"(?i)(?<![a-z0-9_])item(?![a-z0-9_])")
-ITEM_DUNYA = re.compile(r"Item Terminal|ITEM TERMINAL")   # dünya adı (KARAR 94)
+# Blok 344 eki (RN 343 ölçümü): eski desen `item(?![a-z0-9_])` kesmesiz ekli biçimi («itemlar» · «Itemları» ·
+# «itemın») KAÇIRIYORDU — yalnız «item'lar» (kesmeli) ve yalın «item» yakalanıyordu. Yeni desen söz başında
+# «item» ile başlayan her biçimi yakalar (İ dahil); dünya adı ve doktrin notasyonu «ItemTerminal» düşülür.
+ITEM = re.compile(r"(?i)(?<![a-z0-9_])[iİ]tem")
+ITEM_DUNYA = re.compile(r"Item Terminal|ITEM TERMINAL|ItemTerminal")   # dünya adı (KARAR 94) + doktrin notasyonu
 TPSL = re.compile(r"(?i)\btake[\s-]*profit\b|\bstop[\s-]*loss\b")
 # H1 — iOS Blok 336: TR «gerçekleş» adıyla (rol, gerekçe). Başka roller kalır.
 GERCEKLES = re.compile(r"gerçekleş|Gerçekleş|GERÇEKLEŞ")
@@ -808,7 +817,7 @@ def main() -> int:
     for (ad, a), bek in BEKLENEN_344.items():
         v = tr_harita.get((ad, a))
         if v != bek:
-            bulgu.append(f"ÇAPA 344 TR {a[:50]} «{(v or '—')[:60]}» ≠ «{bek[:60]}» (KARAR 103 e)")
+            bulgu.append(f"ÇAPA 344 TR {a[:50]} «{(v or '—')[:60]}» ≠ «{bek[:60]}» (KARAR 103 e / 94)")
     for (ad, a), bek in BEKLENEN_113_EN.items():
         v = en_harita.get((ad, a))
         if v != bek:

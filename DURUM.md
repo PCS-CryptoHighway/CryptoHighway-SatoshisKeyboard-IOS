@@ -28,6 +28,12 @@
   - `sk.ajan.oyunMuGercekMi` «… Gerçek takas bu uygulamanın parçası değil.» → «… Gerçek swap bu uygulamanın parçası değil.» (Server 241 f3fd4ccc baytı; `ayna.py --i18n --dogrula` ✅ fark 0)
   - stringsdict `identity.piecesHeld` › other «… Terminal'de takas et.» → «%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.» (RN bayt)
   - Defter +7 → **25**. Mutasyon rol_sozu_319 **90/90** (+M70–M76 · C15 barter serbest) · sk_i18n_ayna **19/19**.
+- **(3) ek — E1 kapsam boşluğu (RN 343 f8d281e0 ölçümü):** eski E1 deseni `item(?![a-z0-9_])` yalnız yalın «item» ve kesmeli «item'lar»ı yakalıyordu; kesmesiz ekli biçim («itemlar» · «Itemları» · «itemın») sözün devamı harf olduğu için **kaçıyordu** (333'ün 42 satırı kesmeli ya da yalındı). Desen söz başında `[iİ]tem` (her devam) oldu; dünya adına doktrin notasyonu «ItemTerminal» eklendi; hukuki TermsOfUse «(Itemler)» yeni yakalandı → `SWIFT_ISTISNA` adıyla (Reader). Yeni desenle TR'de tam **4** satır çıktı (başka 0), RN `magaza/dil/tr.json` ile Python bayt bayt 4/4:
+  - `guide.forge.i1` «Itemları 4 kademede yükselt: …» → «Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient»
+  - `guide.forge.i4` «Copy Scroll feda itemın yerine geçer (feda koruması)» → «Copy Scroll feda eşyasının yerine geçer (feda koruması)»
+  - `guide.subs.i2` «… tüm taban itemlar Standard …» → «Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden»
+  - `guide.subs.i3` «… fonksiyon itemları Paragon …» → «Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner»
+  - Taban (ed93cda4 + yeni desen) **🔴 8** (E1 4 + çapa 4). Defter +4 → **29**. Mutasyon **95/95** (+M77–M80 · C16 «ItemTerminal» serbest).
 
 ## 2026-10-16 · iOS Blok 342 — KARAR 113 ilan + hasat rol sözü (aynı dal `sk-ios-kesme-317`, 0a89b667 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(1) kırmızı nöbet** `rol_sozu_319_guard` (KARAR 113; `DENETIM-ROL-SOZU-3-2026-10-15.md` §L L1): **M1 ilan** TR «ilan ver» · «satışa çıkar» · «Merchant»+ek 0 + `OpenMerchant.swift` `Text("Cancel")` 0 · **HV hasat** (`market.harvest.*` · `harvest.title/empty` · stringsdict `market.harvest.confirm`) «topla» · «kazanç» · şapkasız «kar» · «realiz» · «kapat» · «gerçekleş» 0 · `BEKLENEN_113` 8 TR + 1 EN çapa. Blok 339'un iki adlı istisnası silindi: `R1_ISTISNA` `market.harvest.cta.busy` (karar çıktı) · `TICARET_ISTISNA` `silkroad.merchant.open` (ilan rolünde «ticaret» 0). Taban 0a89b667'de **🔴 16**.
