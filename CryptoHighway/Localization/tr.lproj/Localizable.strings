@@ -154,7 +154,7 @@
 //Notifications View
 "All" = "Tümü";
 "MarketPlace" = "Pazar";
-"Trade" = "Trade";
+"Trade" = "İşlem";
 "Social" = "Sosyal";
 "System" = "Sistem";
 "Marketing" = "Pazarlama";
@@ -4748,7 +4748,7 @@
 "settings.notif.topic.marketplace" = "Pazar";
 "settings.notif.topic.social" = "Sosyal";
 "settings.notif.topic.system" = "Sistem";
-"settings.notif.topic.trade" = "Trade";
+"settings.notif.topic.trade" = "İşlem";
 "settings.password.title" = "Şifremi Değiştir";
 "settings.row.changePassword" = "Şifreni Değiştir";
 "settings.row.checkUpdates" = "Güncellemeleri Kontrol Et";

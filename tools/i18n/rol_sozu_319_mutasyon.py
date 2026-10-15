@@ -256,6 +256,8 @@ MUTASYON = [
      "strategyMode StrategyMode @default(BARBELL)", "strategyModeX StrategyMode @default(BARBELL)", True),
     ("C17 Server şemasında başka alanın varsayılanı serbest", "srv:" + SCHEMA,
      "strategyMode StrategyMode @default(BARBELL)", "strategyMode StrategyMode @default(BARBELL) // not", False),
+    ("M88 bildirim konusu «Trade»e döner (çapa 345, KARAR 103 b)", TR,
+     '"settings.notif.topic.trade" = "İşlem";', '"settings.notif.topic.trade" = "Trade";', True),
     ("C15 gerçek barter satırında «takas» serbest (önek)", TR,
      '"friends.barter.cta" = "TAKAS";', '"friends.barter.cta" = "TAKAS ET";', False),
     # iOS Blok 344 eki — E1 kesmesiz ekli «item» (RN 343 ölçümü)

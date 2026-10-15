@@ -68,3 +68,7 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	sim.notice.trade	Oyun i�
 # iOS Blok 345 (orkestra; KARAR 103 a/b): page.trade «Trade» → «İşlem» (Trade.swift pageTitle · CoinDetailView CTA;
 # kardeş etiket.trade «İŞLEM», RN trade «İşlem»). Onay sonra.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	page.trade	İşlem
+# iOS Blok 345 (KARAR 103 b bildirim konusu; `kanonik_ad`'dan Trade çıkınca `tr_etiket_kopyasi_guard` E3 yakaladı):
+# Bildirimler sekmesi "Trade" + ayar konusu settings.notif.topic.trade «Trade» → «İşlem» (RN bayt). Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Trade	İşlem
+CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.notif.topic.trade	İşlem
