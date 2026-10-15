@@ -77,6 +77,10 @@ U1_JOINED = re.compile(r"capitalized\s*\}\s*\.joined")
 U2_BITISIK = re.compile(r'"[^"\n]*\b(Fire|APS|Aps|Omegatsu|Atack|Attack|Ultimate|Refine|REFINE)(Master|MASTER)\b[^"\n]*"')
 U2_LITERAL = re.compile(r'"[^"\n]*(Atack|Aps Master)[^"\n]*"')
 U2_DEGER = re.compile(r"Atack|Aps Master|RefineMaster|REFINEMASTER")
+# Ölü EN cümle-anahtarları (Blok 306 ölçümü: Swift'te çağıranı 0). doktrin_sesi D7
+# "ıskada ekrana anahtar basılır" diye EN değer = anahtar ister → bitişik ad
+# değerde kalır, oyuncuya ulaşmaz. Çağıran doğarsa muafiyet düşer (🔴).
+OLU_CUMLE_ANAHTARI = {"RefineMaster required", "RefineMaster is exempt from this check"}
 # Blok 306'dan önce zaten «Refine Master» yazan TR satırları (onaylı; defter dışı).
 ONAYLI_306: set[str] = {"trial.complete.forgePath"}  # «… REFINE MASTER → …» 2fc7dabd'de vardı
 U3_ITM = re.compile(r"ITM_\d+")
@@ -137,6 +141,8 @@ def main() -> int:
         kayit = strings_kayitlari(yol.read_text(encoding="utf-8", errors="replace"))
         deger_sayisi += len(kayit)
         for anahtar, deger in kayit.items():
+            if anahtar in OLU_CUMLE_ANAHTARI and deger == anahtar:
+                continue  # ölü cümle-anahtarı: doktrin_sesi D7 değer = anahtar ister; çağıranı yok (aşağıda ölçülür)
             if U3_ITM.search(deger):
                 ihlal.append(f"U3 {yol.relative_to(KOK)} «{anahtar}» — oyuncu metninde eşya kodu "
                              f"{U3_ITM.search(deger).group(0)} (KARAR 105 b)")
@@ -167,6 +173,11 @@ def main() -> int:
                 ihlal.append(f"D3 TR «{k}» «Refine Master» yazıyor ama ad306 defterinde yok (KARAR 81)")
     if len(tr_rm) < 16:
         olculemedi.append(f"D3 TR «Refine Master» satırı {len(tr_rm)} (< 16)")
+
+    tum_swift = "\n".join(yorumsuz(y.read_text(encoding="utf-8", errors="replace")) for y in swiftler)
+    for k in sorted(OLU_CUMLE_ANAHTARI):
+        if f'"{k}"' in tum_swift:
+            ihlal.append(f"U2 muaf «{k}» artık Swift'te çağrılıyor — ölü değil, değeri «Refine Master» olmalı")
 
     # ── K1 künye ───────────────────────────────────────────────────────
     if KUNYE.exists():

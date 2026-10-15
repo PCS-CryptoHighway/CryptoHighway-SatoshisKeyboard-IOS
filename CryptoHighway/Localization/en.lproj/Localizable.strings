@@ -629,8 +629,8 @@
 "QUANTUM REFORGE" = "QUANTUM REFORGE";
 "RANK" = "RANK";
 "Real-time WebSocket gameplay" = "Real-time WebSocket gameplay";
-"RefineMaster is exempt from this check" = "Refine Master is exempt from this check";
-"RefineMaster required" = "Refine Master required";
+"RefineMaster is exempt from this check" = "RefineMaster is exempt from this check";
+"RefineMaster required" = "RefineMaster required";
 "Reset" = "Reset";
 "Reset to Signal Default" = "Reset to Signal Default";
 "Restore Purchases" = "Restore Purchases";
@@ -5022,7 +5022,7 @@
 "account.signOutDelete.body" = "End your session or permanently delete your account.";
 "forge.primalAncient" = "PRIMAL ANCIENT";
 "forge.copyScroll" = "Copy Scroll";
-"forge.refineFire" = "REFINE FIRE (Refine Master)";
+"forge.refineFire" = "REFINE FIRE (REFINE MASTER)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
 "history.market.empty" = "No marketplace activity yet";
 "history.market.emptyBody" = "Trades you complete in the Terminal marketplace appear here.";
