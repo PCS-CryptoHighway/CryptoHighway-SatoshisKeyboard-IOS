@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 302 · Uyanış sonuç kartı "kazandı ∧ alan yok" rolü (onay 29 E-1; dal `sk-ios-sonuc-302` ← iOS `origin/sk` **2fc7dabd**, worktree `../IOS-sonuc-302`; sunucu kökü `Server`; Opus 5.5 · High; orkestra local_571a6c0f) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 302)
+- **(0) ölçüm:** `SKUyanisStrikeSahnesi.swift` `satir(won:duz:)` kazandı ∧ `sonuc.field == nil` → `uyanis.sonuc.sanal` «Sanal para — gerçek para hareket etmedi.» (kaybeden satırı). Web `StrikeStage.tsx` `standing()` aynı dalda `strike:result.noField` (onay 29 W33 ONAY). Yeni nöbet `tools/i18n/uyanis_sonuc_alan_guard.py` (S1–S6) taban 2fc7dabd'de **🔴 10 ihlal**; `NOBET_TABANI` 455 → 456.
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.
