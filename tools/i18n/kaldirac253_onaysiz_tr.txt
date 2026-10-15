@@ -1,0 +1,6 @@
+# ONAYSIZ TR — kaldıraç uyarısı (Blok 253; KARAR 81'in iOS-yerli aynası; nöbet kaldirac_uyari_guard L3)
+# Kaynak: Blok 236 strings_doctor C10 bulgusu (LeverageWarningSheet ham EN literal). Bu satırın evi
+# iOS'tur (Server i18n'de yok). Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı
+# oturumun dersler (KARAR 16) + rol kuralları (Canlı dil KARAR 52 · hitap KARAR 92) ile okuyup
+# satırı silmesi, DURUM'da kanıtıyla.
+market.leverage.liveVirtual           # "Bu oyun canlı piyasa verisi ve sanal parayla oynanır"

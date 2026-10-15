@@ -3013,6 +3013,7 @@
 "market.err.closeNotLedgered" = "Kapatma deftere ulaşmadı — pozisyonun olduğu gibi duruyor. Tekrar dene.";
 "market.empty.noFavorites" = "Henüz favori yok!";
 "market.leverage.simulatedStats" = "İstatistikler oyun içidir, eğlence amaçlıdır";
+"market.leverage.liveVirtual" = "Bu oyun canlı piyasa verisi ve sanal parayla oynanır";
 "signal.streakPnl" = "Streak PnL";
 "signal.yourPnl" = "Senin PnL'in";
 "item.desc.fallbackWeapon" = "Kadim Terminal'de dövülmüş efsanevi bir silah.";

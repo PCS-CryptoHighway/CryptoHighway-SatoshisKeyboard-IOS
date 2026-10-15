@@ -3079,6 +3079,7 @@
 "market.err.closeNotLedgered" = "The close didn't reach the ledger — your position stands, untouched. Try again.";
 "market.empty.noFavorites" = "No favorites yet!";
 "market.leverage.simulatedStats" = "Statistics are in-game, for entertainment purposes";
+"market.leverage.liveVirtual" = "This is a game on live market data with virtual money";
 "signal.streakPnl" = "Streak PnL";
 "signal.yourPnl" = "Your PnL";
 "item.desc.fallbackWeapon" = "A legendary weapon reforged in the ancient Terminal.";

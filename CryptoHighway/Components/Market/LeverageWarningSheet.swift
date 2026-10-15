@@ -43,12 +43,10 @@ struct LeverageWarningSheet: View {
 
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     warningRow(
-                        text:
-                            "You are acting outside the analysis on the Streak page"
+                        text: AppLocale.t("You are acting outside the analysis on the Streak page")
                     )
                     warningRow(
-                        text:
-                            "This is a game on live market data with virtual money"
+                        text: AppLocale.t("market.leverage.liveVirtual")
                     )
                     warningRow(
                         text: AppLocale.t("market.leverage.simulatedStats")
