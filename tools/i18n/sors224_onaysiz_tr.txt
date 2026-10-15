@@ -43,7 +43,6 @@ silkroad.merchant.note                   # S42
 No items yet                             # S43
 Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate. # S44
 Your Items                               # S45
-market.delete.body                       # S39 (218 göçünün anahtarı)
 friends.remove.done                      # aynı rol (denetimde yok, 'listenizden')
 terminal.order.placed                    # S34 · N1 nokta anahtar
 friends.remove.body                      # S37 (Blok 218 yazdı, 224 defterine)

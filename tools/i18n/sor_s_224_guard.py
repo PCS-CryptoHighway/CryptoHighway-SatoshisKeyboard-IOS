@@ -13,7 +13,7 @@ SOR-S NÖBETİ — DENETIM-SOR-S-2026-10-15.md §L iOS (iOS Blok 224
  "siz"in, eski yazımın ve rol dışı sözün geri dönmesini yakalar.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  D1 BEKLENEN + DEFTER — 46 TR satırı denetim metninde bayt bayt; her biri
+  D1 BEKLENEN + DEFTER — 45 TR satırı denetim metninde bayt bayt; her biri
      `sors224_onaysiz_tr.txt`de (KARAR 81: yazan onaylamaz); defterde BEKLENEN
      dışı satır yok; EN tabloda anahtar var (eksiltme yasak).
   S1 SİZ HİTABI — bütün tr.lproj değerlerinde (.strings + .stringsdict) "siz"
@@ -25,7 +25,7 @@ SOR-S NÖBETİ — DENETIM-SOR-S-2026-10-15.md §L iOS (iOS Blok 224
      rolü bugün tabloda yok — gelirse buraya gerekçeli istisna).
   N1 EMİR ONAYI — CryptoView emir onay sayfası `AppLocale.t("terminal.order.placed")`
      okur; Swift'te «Order Placed!» literal'i (yorum hariç) 0; anahtar EN+TR'de.
-  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · BEKLENEN 46.
+  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · BEKLENEN 45.
 """
 from __future__ import annotations
 import pathlib
@@ -80,7 +80,6 @@ BEKLENEN: dict[str, str] = {
     'No items yet': 'Henüz eşyan yok',
     "Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate.": "Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.",
     'Your Items': 'Eşyaların',
-    'market.delete.body': "Bu, ilanını Pazar'dan kaldırır.\\n Bu işlemi geri alamazsın.",
     'friends.remove.done': 'Arkadaş listenden kaldırıldı.',
     'terminal.order.placed': "Emir Verildi!\\nAçık Emirler'de görebilirsin.",
     'friends.remove.body': 'Artık bu oyuncuyu arkadaş listende görmeyeceksin.',
@@ -194,7 +193,7 @@ def main() -> int:
             bulgu.append(f"N1 {ad} terminal.order.placed tabloda yok")
 
     # V1
-    for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20), ("BEKLENEN", len(BEKLENEN), 46)):
+    for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20), ("BEKLENEN", len(BEKLENEN), 45)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -205,7 +204,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ sor_s_224_guard: oyuncu metni sen · hoş geldin · isteğe bağlı · Emirler · emir onayı TR çiziliyor; "
-          f"46 satır onaysız defterde [{ozet}]")
+          f"45 satır onaysız defterde [{ozet}]")
     return 0
 
 

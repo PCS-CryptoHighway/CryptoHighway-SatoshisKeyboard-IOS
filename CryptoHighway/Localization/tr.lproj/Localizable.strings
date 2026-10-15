@@ -2573,7 +2573,7 @@
 "market.err.delist" = "İlan kaldırılamadı";
 "market.err.trade" = "Takas yerleşmedi";
 "market.delete.title" = "İlan Silinsin mi?";
-"market.delete.body" = "Bu, ilanını Pazar'dan kaldırır.\n Bu işlemi geri alamazsın.";
+"market.delete.body" = "İlanın pazardan kaldırılacak.\n Bu işlem geri alınamaz.";
 "market.joinedCaravan" = "KERVANINA KATILDI";
 "market.listed" = "Eşya başarıyla listelendi!";
 "market.loadingMore" = "Daha fazla yükleniyor…";
