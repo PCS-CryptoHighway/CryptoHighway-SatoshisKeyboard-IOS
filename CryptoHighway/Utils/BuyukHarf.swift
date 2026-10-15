@@ -89,10 +89,17 @@ enum IngilizceSozler {
 
     /// Katalogda olmayan İngilizce kalanlar: KARAR 57 (c) Vested/Vesting ·
     /// 59 (l) Founder · 60 Daily Streak · 23 (b) Fun/Ranked · 105 (a) Mugetsu ·
-    /// 110 (c) PnL · 110 (e) basamak adları Standard/Paragon/Ancient/Primal.
+    /// 110 (c) PnL · 110 (e) basamak adları Standard/Paragon/Ancient/Primal ·
+    /// Blok 327: KARAR 57 "İngilizce kalanlar" listesinin bütün sözleri
+    /// (First Strike · trailing stop · anti-sniper · Laser Focus Again ·
+    /// PUMPING/DUMPING · VIRTUAL $ · SK·AI …; dayanak nöbetin `KARAR_SOZLERI`).
     static let karar: [String] = [
-        "Ancient", "Daily", "Founder", "Fun", "Mugetsu", "Paragon", "PnL", "Primal", "Ranked", "Standard",
-        "Streak", "Vested", "Vesting",
+        "AI", "Again", "Ancient", "Arcade", "Arena", "BTC", "Bonding", "DEV", "DUMPING", "Daily",
+        "ELO", "ETH", "Fall", "First", "Focus", "Founder", "Fun", "JUP", "KEYS", "LFA",
+        "LFK", "LOCK", "LONG", "LUCKY", "Laser", "Legendary", "Merge", "Mugetsu", "ON", "PUMPING",
+        "Paragon", "PnL", "Primal", "PvP", "Ranked", "SHORT", "SK", "SOL", "Standard", "Streak",
+        "Strike", "VIRTUAL", "Vested", "Vesting", "anti", "curve", "loss", "mark", "nonce", "profit",
+        "pump", "royale", "rug", "sniper", "stop", "take", "token", "trailing",
     ]
 
     /// Yerelsiz küçük harfli arama kümesi.
