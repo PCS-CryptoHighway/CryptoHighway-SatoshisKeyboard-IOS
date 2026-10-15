@@ -9,6 +9,9 @@ KAYDIRMA / DOKUNMA — Time Profiler izini XCUITest damgalarıyla adımlara böl
 satırları. İzin başlangıcı TOC'taki `start-date`; damga − başlangıç = iz
 saniyesi. Her `<ad>-bas` / `<ad>-son` çifti bir pencere:
   • süre · ana thread ms/s · en uzun blok (ardışık örnek) · penceredeki hang
+⚠ Sürükleme penceresinde "en uzun blok" ardışık kaydırma işini (her kare
+  küçük iş, aralar ≤ 20 ms) TEK blok sayar → saniyeler çıkar; hang değildir.
+  Hükmü Hangs tablosu + sınıf verir.
 `dokun-son` satırının notu (dokunuş → Selected duvar süresi) aynen taşınır.
 Hangs tablosu ve örnekler `acilis-trace-oku.py`nin okuyucusuyla alınır.
 Hitch simülatörde yoktur → yazılmaz. Ölçülemeyen "ÖLÇÜLEMEDİ".
@@ -49,6 +52,33 @@ def damgalar(yol):
     return out
 
 
+def sinifla(h, rows, d, t0):
+    """Her hang (≥ 250 ms) için: ana thread'in pencerede KOŞTUĞU ms (örnek
+    ağırlığı) · Swift tür metadata çözümü (ilk kurulum: `DecodedMetadataBuilder`)
+    · erişilebilirlik metni (`AccessibilityCore` — XCUITest sorgusunun
+    uygulamada yaptırdığı iş) · son damga.
+    Koşan < %50 → ana thread çalışmaya hazır ama CPU almadı = Mac yükü,
+    uygulamanın işi değil. ≥ %50 → uygulamanın kendi işi."""
+    out = []
+    for x in h or []:
+        if x["sure_ms"] < 250:
+            continue
+        a, b = x["baslangic_s"], x["baslangic_s"] + x["sure_ms"] / 1000
+        pen = [r for r in rows if a <= r[0] <= b]
+        kos = sum(w for _, w, _ in pen)
+        dem = sum(w for _, w, f in pen if any("DecodedMetadataBuilder" in q or "decodeMangledType" in q for q in f))
+        ax = sum(w for _, w, f in pen if any("AccessibilityCore" in q or "AccessibilityNode" in q for q in f))
+        once = [y for y in d if y["t"] - t0 <= a]
+        oran = kos / x["sure_ms"]
+        tur = ("YÜK (CPU yok)" if oran < 0.5 else
+               "a11y (XCUITest sorgusu)" if ax > 0.4 * kos else
+               "ilk kurulum (metadata)" if dem > 0.1 * kos else "uygulama")
+        out.append({"bas_s": round(a, 1), "sure_ms": round(x["sure_ms"]), "kosan_ms": round(kos),
+                    "kosan_yuzde": round(100 * oran), "metadata_ms": round(dem), "a11y_ms": round(ax),
+                    "adim": once[-1]["adim"] if once else "?", "sinif": tur})
+    return out
+
+
 def olc(trace, damga_yolu):
     t0 = iz_baslangici(trace)
     d = damgalar(damga_yolu)
@@ -84,6 +114,7 @@ def olc(trace, damga_yolu):
         elif x["not"]:
             notlar[x["adim"]] = x["not"]
     sonuc["pencereler"] = pencereler
+    sonuc["siniflar"] = sinifla(h, rows, d, t0) if h is not None else "ÖLÇÜLEMEDİ"
     sonuc["notlar"] = notlar
     # Açılış dışı (acilis-son → son damga) toplam
     ac = next((x["t"] - t0 for x in d if x["adim"] == "acilis-son"), None)
@@ -110,6 +141,11 @@ def yaz(s):
         hs = s["acilis_disi_hang"]
         print(f"  AÇILIŞ DIŞI {s['acilis_disi_s']} s: hang {len(hs)}"
               + (" — " + ", ".join(f"{y['baslangic_s']:.1f}s {y['sure_ms']:.0f} ms {y['tur']}" for y in hs) if hs else ""))
+    if isinstance(s.get("siniflar"), list):
+        print("  hang sınıfı (koşan % < 50 = Mac yükü):")
+        for c in s["siniflar"]:
+            print(f"    {c['bas_s']:6.1f}s {c['sure_ms']:4} ms · koşan {c['kosan_ms']:4} ms ({c['kosan_yuzde']:3}%) · "
+                  f"metadata {c['metadata_ms']:4} · a11y {c['a11y_ms']:4} · {c['sinif']:<24} · {c['adim']}")
     ht = s["hangs_toplam"]
     if isinstance(ht, list):
         print("  izin tamamı hang:", ", ".join(f"{y['baslangic_s']:.1f}s {y['sure_ms']:.0f} ms" for y in ht) or "0")
