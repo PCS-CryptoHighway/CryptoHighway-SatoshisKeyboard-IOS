@@ -2,6 +2,29 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS onay 44 §L (aynı dal `sk-ios-kesme-317`, a7137f4c üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **Onay 44 ✓** (`DENETIM-TR-ONAY-44-IOS-2026-10-15.md`, başka göz): **43 ONAY / 2 DÜZELT / 0 SOR** (+ aynı rol 3).
+- **Defter:** 43 ONAY satırı çıktı (capReached D-3 dahil). Kalan **9** satır = onay 44'ün 5 satırı (onay 46 okuyacak) + Blok 336'nın 4 satırı.
+- **§B bayt bayt:**
+  - `subs.basic.fp2` «Reforge'a hazır 1 taban eşya»
+  - `cryptoEquip.intro` «Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.»
+  - `rank.empty.reason.market` «İşlem sıralaması, oyuncular pozisyon kapattıkça güncellenir.»
+  - anahtarsız «Activate Barbell in Wallet to start trading.» → «İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.» (266 ile de bayt bayt)
+  - **+ `activity.market.subtitle` «Pro Trading · Blockchain» → «Pro İşlem · Blockchain»** (266 baytı; §L "317'de yazılırsa 266 ile bayt bayt" — T2 «trading 0» kuralı bunu ister)
+- **Nöbet `rol_sozu_319_guard`:**
+  - `ONAY44` 43: ters kural (deftere dönerse 🔴).
+  - `DUZELT44` 5: değer bayt bayt + defterde kalır.
+  - E2 TR «Equipment» 0.
+  - T2 TR «ticaret/Trading» 0 (`silkroad.merchant.open` «Ticaret Aç» merchant rolü adıyla istisna).
+  - V1 ONAY44 = 43.
+  - Mutasyon **49/49** (+M37 onaylı satır döner · M38 «Equipment» · M39 «ticaret» · M40 DÜZELT düşer · M41 çapasız «Trading» · C9 merchant serbest; M27 capReached → ONAY44 ters kural).
+- **Kanıt:**
+  - tam nöbet `SK_SUNUCU_WORKTREE=Server-kunye-ucu-313` **✅ 460/0** (336 + onay 44 ağacı).
+  - ⚠ Bu koşu başlarken yük 5 dk 41.4 idi (kapı < 40 aşıldı). İlk koşu yük 37.9'da başladı ve `tr_onay4` bayat istisnasını bulmuştu (düzeltildi, `230d6f29`).
+  - Push kancası yük kapısı içinde yeniden ölçer.
+  - Ad / ev yolu 0.
+  - Yalnız `.strings` + `tools/` → build/kare yok.
+
 ## 2026-10-16 · iOS Blok 336 — RN 334 (55a9038f) ile hizalama (aynı dal `sk-ios-kesme-317`, a8838188 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(0) ölçüm:** `ayna.py --i18n` yalnız `SK_SUNUCU_WORKTREE` kökünden okur. Hiçbir Server klasörü iki ileri dalı birden taşımıyor: Server-trial-241 (43fe20d1) 313'ü içermiyor, Server-seed-318 (2bd2c66a) 313'ü içeriyor ama 241'i içermiyor. 241 kökünde `--i18n --dogrula` 5 fark verdi; ikisi bu dilimin satırı, üçü 241'in başka işi (`sk.cekmece.trade` · `sk.bolum.market.trade` «İŞLEM» · `sk.ajan.oyunMuGercekMi`) — dokunulmadı.
 - **(1) H1 nöbeti ✓ `25ea21de`** `rol_sozu_319_guard` H1: TR «gerçekleş» yalnız adıyla. Başka rol `H1_ROL` 5 satır: emir dolumu `trade.locked.limitOnBuy` · `market.filledAt` · perform `errors.http.forbidden` + bakım cümlesi · BTC Fall `btcfall.void.ledger`. Realize/PnL rolünde 0.

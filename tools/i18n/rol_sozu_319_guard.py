@@ -36,6 +36,8 @@
      (`H1_ROL`: emir dolumu fill · perform · olmak). Realize/PnL rolündeki iki
      `sk.*` satırı Server 241 baytına indi (`ayna.py` SERVER_ONCE). Yeni satır
      ya da bayat istisna 🔴.
+  E2 · T2 (onay 44 §L) — TR değerde «Equipment» 0 · «ticaret/Trading» (trading
+     rolü) 0; `silkroad.merchant.open` «Ticaret Aç» merchant rolü, adıyla istisna.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -164,6 +166,72 @@ BEKLENEN_D3: dict[tuple[str, str], str] = {
     (LZ, "highway.earn.capReached"):
         "Sönük satırların bugünkü HXP kotası doldu. Koşuların sayılmaya devam ediyor — skor, Sanal $ ve düşüş etkilenmiyor. HXP yarın yenilenir.",
 }
+
+# Onay 44 (DENETIM-TR-ONAY-44-IOS-2026-10-15, başka göz): 43 ONAY — defterden çıktı;
+# ters kural: deftere dönerse 🔴 (capReached değeri BEKLENEN_D3 ile bayt bayt sürer).
+ONAY44: set[tuple[str, str]] = {
+    (LZ, 'highway.earn.capReached'),
+    (LZ, 'No items yet'),
+    (LZ, 'Omegatsu can drop rare items. Higher combo = better odds.'),
+    (LZ, 'Epic — Any Item +3'),
+    (LZ, 'All currencies and items stay inside the game.'),
+    (LZ, 'equip.empty.title'),
+    (LZ, 'sales.empty.reason'),
+    (LZ, 'orders.mine.empty.body'),
+    (LZ, 'orders.mine.locks.item'),
+    (LZ, 'orders.mine.confirm.sell'),
+    (LZ, 'trade.bid.accept.confirm'),
+    (LZ, 'The top lane is bought once and never closes. Gold and items only — never Virtual $.'),
+    (LZ, 'empty.market.body'),
+    (LZ, 'empty.wallet.items.title'),
+    (LZ, 'purchase.subs.wiifm'),
+    (LZ, 'subs.p1xRule'),
+    (LZ, 'pair.owned.emptyTitle'),
+    (LZ, 'pair.owned.buyFirst'),
+    (LZ, 'forge.status.pickSacrifice'),
+    (LZ, 'guide.subs.i1'),
+    (LZ, 'guide.drop.i1'),
+    (LZ, 'guide.drop.i3'),
+    (LZ, 'guide.forge.i2'),
+    (LZ, 'subs.basic.desc'),
+    (LZ, 'subs.basic.ok1'),
+    (LZ, 'subs.premium.fp2'),
+    (LZ, 'subs.premium.em2'),
+    (LZ, 'subs.premium.ok1'),
+    (LZ, 'subs.pro.desc'),
+    (LZ, 'subs.pro.fp2'),
+    (LZ, 'subs.pro.em2'),
+    (LZ, 'subs.pro.ok1'),
+    (LZ, 'subs.ultimate.desc'),
+    (LZ, 'subs.ultimate.fp2'),
+    (LZ, 'subs.ultimate.em2'),
+    (LZ, 'lfa.tut.moves.drops.d'),
+    (LZ, 'lfa.tut.virtual.value.d'),
+    (LZ, 'subsTut.compliance.body'),
+    (LZ, 'trade.empty.listings.body'),
+    (LZ, 'forge.selectItem'),
+    (LZ, 'menu.row.itemTerminal'),
+    (LZ, 'Take Profit'),
+    (LZ, 'Stop Loss'),
+}
+# Onay 44 §B: 2 DÜZELT + aynı "trading"/"Equipment" rolünde 3 satır — yeni metinle defterde
+# KALIR (onay 46 okuyacak); değer bayt bayt.
+DUZELT44: dict[tuple[str, str], str] = {
+    (LZ, 'subs.basic.fp2'):
+        "Reforge'a hazır 1 taban eşya",
+    (LZ, 'cryptoEquip.intro'):
+        'Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.',
+    (LZ, 'rank.empty.reason.market'):
+        'İşlem sıralaması, oyuncular pozisyon kapattıkça güncellenir.',
+    (LZ, 'Activate Barbell in Wallet to start trading.'):
+        "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.",
+    (LZ, 'activity.market.subtitle'):
+        'Pro İşlem · Blockchain',
+}
+# E2 · T2 (onay 44 §L): TR değerde «Equipment» 0 · "trading" rolünde «ticaret/Trading» 0.
+EQUIPMENT = re.compile(r"(?i)(?<![a-z0-9_])equipment(?![a-z0-9_])")
+TICARET = re.compile(r"(?i)(?<![a-zçğıöşü0-9_])(?:ticaret|tİcaret|trading)", re.UNICODE)
+TICARET_ISTISNA = {(LZ, "silkroad.merchant.open"): "EN Open Merchant — merchant rolü, trading değil"}
 
 # Onay 39'un 3 DÜZELT satırı (§B) — onay 43'te (DENETIM-TR-ONAY-43-IOS-RN-2026-10-15 §A)
 # 3/3 ONAY: defterden çıktı. Ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴.
@@ -359,6 +427,10 @@ def main() -> int:
             bulgu.append(f"C1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → Açık / Sonuçlanmış PnL (KARAR 110 c)")
         if ITEM.search(ITEM_DUNYA.sub("", v)):
             bulgu.append(f"E1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» item → eşya (KARAR 94)")
+        if EQUIPMENT.search(v):
+            bulgu.append(f"E2 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» Equipment → eşya (onay 44, KARAR 57)")
+        if TICARET.search(v) and (ad, a) not in TICARET_ISTISNA:
+            bulgu.append(f"T2 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» trading → işlem (KARAR 103 d/f)")
         if TPSL.search(v):
             bulgu.append(f"G1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → Kâr Al / Zarar Durdur (KARAR 58 c)")
         if SON_BILINEN.search(v):
@@ -439,9 +511,15 @@ def main() -> int:
         v = tr_harita.get((ad, a))
         if v != bek:
             bulgu.append(f"K1 D-3 {a[:50]} «{(v or '—')[:50]}» ≠ RN bayt bayt «{bek[:50]}» (run = koşu)")
+    for (ad, a) in sorted(ONAY44 & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 44) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a), bek in sorted(DUZELT44.items()):
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"K1 DÜZELT44 {a[:50]} «{(v or '—')[:50]}» ≠ onay 44 §B «{bek[:50]}»")
         if (ad, a) not in defter_anahtar:
-            bulgu.append(f"K1 D-3 {a[:50]} onaysız defterde yok (KARAR 81: yeni TR satır deftere)")
-    for (ad, a) in sorted(ONAY39 | set(ONAY43)):
+            bulgu.append(f"K1 DÜZELT44 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
+    for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44):
         if (ad, a) not in tr_harita:
             bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")
 
@@ -450,7 +528,8 @@ def main() -> int:
     taranan_en = len(en)
     for ad, sayi, alt in (("tr tablo", tr_sayac["tablo"], 20), ("taranan TR değer", taranan_tr, 3000),
                           ("taranan EN değer", taranan_en, 3000), ("gate EN satırı", gate_n, 15),
-                          ("onay 39 onaylı", len(ONAY39), 61), ("onay 43 onaylı", len(ONAY43), 3)):
+                          ("onay 39 onaylı", len(ONAY39), 61), ("onay 43 onaylı", len(ONAY43), 3),
+                          ("onay 44 onaylı", len(ONAY44), 43)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 

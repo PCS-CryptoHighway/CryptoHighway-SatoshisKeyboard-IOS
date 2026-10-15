@@ -371,7 +371,7 @@
 //Sheet polish
 "Earn Virtual $ offline. Up to 12 hours accumulate." = "Çevrimdışı Sanal $ kazan. 12 saate kadar birikir.";
 "One chain a day. Each day stacks your drop pool." = "Günde bir zincir. Her gün düşüş havuzunu yığar.";
-"Activate Barbell in Wallet to start trading." = "Trading başlatmak için Cüzdan'dan Barbell'i aktif et.";
+"Activate Barbell in Wallet to start trading." = "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.";
 
 //Profile polish
 "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + ekipman verir. Her upgrade sadece oynayarak ulaşılabilir — abonelikler sadece tırmanışı hızlandırır.";
@@ -1318,7 +1318,7 @@
 "lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Taç, arma, unvan ve renk kuşanılır — puanlanmaz; eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
 "lfa.rank.empty.title" = "Henüz sıralama yok";
 "lfa.rank.empty.reason.lfa" = "Tablo tamamlanan zincirlerle dolar. 3,7 sn'lik fazdaki her dokunuş bir puandır — başka hiçbir şey sayılmaz.";
-"rank.empty.reason.market" = "Ticaret sıralaması, oyuncular pozisyon kapattıkça güncellenir.";
+"rank.empty.reason.market" = "İşlem sıralaması, oyuncular pozisyon kapattıkça güncellenir.";
 "rank.empty.reason.streak" = "Streak sıralaması, oyuncular günlük aktiviteyi sürdürdükçe açılır.";
 
 /* PnL Analizi — ekranın ileri yolu yoktu (ADIM 7) */
@@ -1509,7 +1509,7 @@
 "activity.lfa.focusLoop" = "ODAK DÖNGÜSÜ";
 "activity.lfa.enter" = "LFA'YA GİR";
 "activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
-"activity.market.subtitle" = "Pro Trading · Blockchain";
+"activity.market.subtitle" = "Pro İşlem · Blockchain";
 "activity.market.simNote" = "Gerçek fiyatlar. Sanal para. Kararlar senin.";
 "activity.market.gameplayOnly" = "● CANLI VERİ · SANAL $";
 "activity.market.open" = "PİYASAYI AÇ";
@@ -1922,7 +1922,7 @@
 "subs.basic.badge" = "GİRİŞ";
 "subs.basic.desc" = "En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.";
 "subs.basic.fp1" = "1.500 Gold";
-"subs.basic.fp2" = "Reforge'a hazır 1 Equipment eşya";
+"subs.basic.fp2" = "Reforge'a hazır 1 taban eşya";
 "subs.basic.fp3" = "3x Boost Scroll (+%5 reforge başarısı)";
 "subs.basic.fp4" = "3x Copy Scroll (+8'e kadar fedayı korur)";
 "subs.basic.em1" = "1.500 Gold";
@@ -3081,7 +3081,7 @@
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
 "pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimidir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
 "pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
-"cryptoEquip.intro" = "Pro ticaret üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.";
+"cryptoEquip.intro" = "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.";
 "account.delete.strandedBody" = "Hesap verilerin silindi. Girişini de kaldırmak için şifreni gir; ya da bitirmek için çıkış yap.";
 "forge.path.honesty" = "Her seviye için bir başarı, 0 → Primal. Aşağıdaki her fiyat deneme başına SABİT fiyattır — yolun tamamı boyunca toplanmıştır. Hiçbir şey gizli değil.";
 "forge.path.fixedPrices" = "Sabit fiyatlar, reforge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli maliyet yok.";
