@@ -14,9 +14,9 @@ TR ONAY 4 NÖBETİ — DENETIM-TR-ONAY-4-2026-10-12.md §L iOS (iOS Blok 212
  KARAR 90). Bu nöbet düzeltilen her rolün yeniden ayrışmasını yakalar.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  D1 BEKLENEN + DEFTER — 19 TR satırı denetim metninde bayt bayt; her biri
-     `tr_onay4_onaysiz_tr.txt`de (KARAR 81: yazan onaylamaz); defterde
-     BEKLENEN dışı satır yok.
+  D1 BEKLENEN + DEFTER — 19 TR satırı denetim metninde bayt bayt; Blok 229'da
+     ONAY'landı (Blok 226 TR onay 6 §A 19/19) → `tr_onay4_onaysiz_tr.txt`de
+     kalmaz; defterde BEKLENEN dışı satır da yok.
   H1 HATA HİTABI — TR `errors.*` değerlerinde "siz" eki (-ınız/-iniz/-unuz/
      -ünüz) ve 2. çoğul emir (deneyin · yapın · girin · kullanın …) 0.
      Gerekçeli istisna yalnız H1_ISTISNA'da (çoğul özne, hitap değil; bayatlarsa 🔴).
@@ -135,9 +135,10 @@ def main() -> int:
             s = s.split("#", 1)[0].strip()
             if s:
                 defter.add(s)
+    # Blok 229: 19/19 ONAY (Blok 226 DENETIM-TR-ONAY-6 §A) → satırlar defterden çıktı; değerler yukarıda sabit.
     for a in BEKLENEN:
-        if a not in defter:
-            bulgu.append(f"D1 {a} onaysız defterde yok ({DEFTER.name}; KARAR 81: yazan onaylamaz)")
+        if a in defter:
+            bulgu.append(f"D1 {a} onaylı (TR onay 6 §A) ama {DEFTER.name}'de kalmış")
     for a in sorted(defter - set(BEKLENEN)):
         bulgu.append(f"D1 defterde beklenmeyen satır {a}")
 
@@ -210,7 +211,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ tr_onay4_guard: DURUŞ ODASI · DEĞİŞTİRİCİ · hata rolü sen · kâr al · kesme düz · Pyth 0; "
-          f"19 satır onaysız defterde [{ozet}]")
+          f"19 satır onaylı (TR onay 6 §A), defter boş [{ozet}]")
     return 0
 
 

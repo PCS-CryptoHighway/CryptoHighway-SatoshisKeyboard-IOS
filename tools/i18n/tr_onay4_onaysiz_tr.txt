@@ -3,22 +3,4 @@
 # birebir; bu satırların evi iOS'tur (Server i18n'de yok). Yazan oturum satırı ÇIKARMAZ
 # (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup satırı
 # silmesi, DURUM'da kanıtıyla. K2 · K8 yeni metinleri klavye_onaysiz_tr.txt'te kalır.
-fight.gate.stanceChamber              # G-1 · "DURUŞ ODASI" (Server cekmece kataloğuyla tek söz)
-MODIFIER                              # G-2 · "DEĞİŞTİRİCİ"
-Today's Modifier                      # G-2 · "Bugünün Değiştiricisi"
-errors.auth.invalidEmail              # G-3 · sen
-errors.auth.weakPassword              # G-3 · sen
-errors.auth.wrongPassword             # G-3 · sen
-errors.auth.tooManyRequests           # G-3 · sen
-errors.auth.network                   # G-3 · sen (ağ hatası, her ekranda)
-errors.auth.invalidCredential         # G-3 · sen
-errors.auth.requiresRecentLogin       # G-3 · sen
-errors.backend.validation             # G-3 · sen
-errors.backend.expiredToken           # G-3 · sen
-errors.backend.limitReached           # G-3 · sen
-errors.http.unauthorized              # G-3 · sen
-errors.http.forbidden                 # G-3 · sen
-errors.http.tooManyRequests           # G-3 · sen
-errors.http.serverError               # G-3 · sen
-errors.social.friendRequestExists     # G-3 · sen
-errors.tpsl.takeProfitOutOfBand       # G-4 · "kâr al"
+# Blok 229 (2026-10-15): 19 satır ONAY — Blok 226 DENETIM-TR-ONAY-6-2026-10-15.md §A 19/19 → çıkarıldı; değerler tr_onay4_guard D1'de sabit.

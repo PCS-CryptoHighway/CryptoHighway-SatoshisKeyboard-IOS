@@ -2,6 +2,11 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 229 · tr_onay4 defter kapanışı (226 §L iOS (1)) (dal `sk-ios-onay-229` ← iOS `origin/sk` **2fc7dabd**, worktree `../IOS-onay-229`; Opus 5.5 · High; orkestra local_60d975c2) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 229)
+- **Kanıt satırı:** Blok 226 DENETIM-TR-ONAY-6 §A 19/19 ONAY.
+- **(1) 🔴 → ✅** `tr_onay4_guard` D1 ters kurala döndü (onaylı satır defterde kalırsa 🔴; 19 değer BEKLENEN'de bayt bayt sabit kalır — metin değişmez): defter doluyken **🔴 19** → `tools/i18n/tr_onay4_onaysiz_tr.txt` 19 → **0** (başlık yorumu + kanıt satırı kaldı) → **✅**. Mutasyon `tr_onay4_mutasyon` M6 (onaylı satır deftere döner) · M7 (fazla satır) yeni kurala; **16/16**.
+- **Dört başlık:** yüzey değişmedi (yalnız defter + nöbet; metin, Swift, kare yok).
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.
