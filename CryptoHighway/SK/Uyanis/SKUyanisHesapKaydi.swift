@@ -19,9 +19,23 @@
 //  açılmaz. Sunucu yavaşsa açılış en çok 2 sn uzar, sonra karar cihaz
 //  yedeğine düşer.
 //
-//  ═══ YAZMA YALNIZ SUNUCU CEVAP VERDİYSE ═══════════════════════════════════
-//  Önbellek `bilinmiyor` iken yazılmaz: bayrak kapalıyken 404 üretilmez,
-//  probe (`-skBeat`: oturumsuz, prefetch'siz) sunucuya atlanmış vuruş yazmaz.
+//  ═══ YAZMA KAPIDAN AYRI (Blok 245 · `IOS-RN-TRIAL-MIMARI-NOTU.md` §5) ═══
+//  Oturum (uid) varsa `beat` ve `complete` sunucuya YAZILIR — `yayinda`dan
+//  ve önbellekten bağımsız (kural: `SKUyanisKayitKurali`). Server deneme
+//  saatini (`trialBaslat`) `completedAt`ten başlatır; yazılmayan kayıt
+//  mobilde denemeyi hiç başlatmıyordu. Beat monoton, complete idempotent.
+//  Önbellek `bilinmiyor` iken yazma önbelleği DEĞİŞTİRMEZ (kapı kararı aynı);
+//  bayrak kapalıyken (404) istek sessizce düşer. Probe (`-skBeat`) yalıtımdır:
+//  oturum kalmış olsa da sunucuya atlanmış vuruş yazmaz.
+//  (Blok 245'ten önce: önbellek `bilinmiyor` iken hiç yazılmıyordu ve
+//  `yayinda=false` önbelleği hiç doldurmadığı için sunucuya hiçbir şey
+//  gitmiyordu.)
+//
+//  ═══ BİTİŞ GARANTİSİ (h.52 açık maddesi kapandı) ══════════════════════════
+//  `bitisiGarantile()` açılışta (`startPrefetchingData`): oturum var ve bu
+//  cihazda uyanış bitmişse (`sk_uyanis`) `GET /sk/onboarding`; sunucu
+//  `completed:false` derse `complete` BİR KEZ yeniden gönderilir. Kapıyı
+//  etkilemez, `yayinda`dan bağımsız.
 //
 
 import Combine
@@ -94,31 +108,69 @@ enum SKUyanisHesapKaydi {
                                         sonVurusVar: cevap.map { $0.lastBeat != nil })
     }
 
-    // MARK: - Yazma (ateşle-unut)
+    // MARK: - Yazma (ateşle-unut) — kapıdan AYRI (Blok 245)
 
-    /// Akış her vuruşa girişte. Sunucu monotondur: geri vuruş düşürmez.
+    /// Akış her vuruşa girişte. Oturum varsa yazılır (`yayinda`dan bağımsız);
+    /// sunucu monotondur: geri vuruş düşürmez. Önbellek yalnız sunucu cevap
+    /// vermişse ilerler (kapı kararı aynı kalır).
     static func vurusYaz(_ v: SKVurus) {
-        guard durum != .bilinmiyor else { return }
-        if durum == .yok, let uid = onbellek?.uid { onbellek = (uid, .basladi) }
-        gonder(Endpoint(path: "/sk/onboarding/beat", method: .POST), govde: SKOnboardingVurusGovdesi(beat: v.rawValue))
+        let istekler = SKUyanisKayitKurali.vurusIstekleri(v.rawValue, uid: Auth.auth().currentUser?.uid,
+                                                          probe: SKUyanisProbu.baslangic != nil)
+        if durum != .bilinmiyor, let o = onbellek { onbellek = (o.uid, SKUyanisKayitKurali.vurusSonrasi(o.durum)) }
+        istekler.forEach(yolla)
     }
 
-    /// "Open the terminal".
+    /// "Open the terminal". Oturum varsa yazılır; Server denemeyi buradan başlatır.
     static func tamamlaYaz() {
-        guard durum != .bilinmiyor, let uid = onbellek?.uid else { return }
-        onbellek = (uid, .bitti)
-        gonder(Endpoint(path: "/sk/onboarding/complete", method: .POST), govde: EmptyRequestBody())
+        let istekler = SKUyanisKayitKurali.tamamlaIstekleri(uid: Auth.auth().currentUser?.uid,
+                                                            probe: SKUyanisProbu.baslangic != nil)
+        if durum != .bilinmiyor, let o = onbellek { onbellek = (o.uid, SKUyanisKayitKurali.tamamlaSonrasi(o.durum)) }
+        istekler.forEach(yolla)
+    }
+
+    private static var garantiKostu = false
+
+    /// Açılışta (`startPrefetchingData`), süreç başına bir kez. Bu cihazda
+    /// uyanış bittiyse ve oturum varsa sunucuya sorar; `completed:false` →
+    /// `complete` BİR KEZ yeniden (kaybolan bitiş). Kapıyı ve önbelleği
+    /// etkilemez, `yayinda`dan bağımsız. Prefetch grubunu BEKLETMEZ.
+    static func bitisiGarantile() {
+        guard !garantiKostu else { return }
+        guard SKUyanisKayitKurali.garantiOkunur(uid: Auth.auth().currentUser?.uid,
+                                                probe: SKUyanisProbu.baslangic != nil,
+                                                cihazBitti: SKUyanisKapisi.bitti) else { return }
+        garantiKostu = true
+        let uid = Auth.auth().currentUser?.uid
+        Task {
+            let cevap: SKOnboardingDurumuDTO? = try? await istek(
+                Endpoint(path: "/sk/onboarding", method: .GET), govde: Optional<EmptyRequestBody>.none)
+            let istekler = SKUyanisKayitKurali.garantiIstekleri(uid: uid, probe: SKUyanisProbu.baslangic != nil,
+                                                                cihazBitti: SKUyanisKapisi.bitti,
+                                                                sunucuTamamlandi: cevap?.completed)
+            #if DEBUG
+            print("[skUyanis] bitiş garantisi completed=\(cevap.map { "\($0.completed)" } ?? "—") → \(istekler.count) istek")
+            #endif
+            istekler.forEach(yolla)
+        }
+    }
+
+    private static func yolla(_ i: SKUyanisKayitIstegi) {
+        switch i {
+        case .vurus(let b):
+            gonder(Endpoint(path: "/sk/onboarding/beat", method: .POST), govde: SKOnboardingVurusGovdesi(beat: b))
+        case .tamamla:
+            gonder(Endpoint(path: "/sk/onboarding/complete", method: .POST), govde: EmptyRequestBody())
+        }
     }
 
     /// En iyi çaba, BİLEREK sessiz (DURUM.md › h.52): oyuncu bir eylem
-    /// beklemiyor. ⚠ AÇIK (`yayinda=true`dan önce kapanır): `complete`
-    /// kaybolursa sunucu "başladı" der ve aynı hesap uyanışı bir kez daha
-    /// görür — bekleyen bitiş yeniden gönderilmeli.
+    /// beklemiyor. Kaybolan `complete` açılışta `bitisiGarantile` ile
+    /// yeniden gönderilir (Blok 245; h.52 açık maddesi kapandı).
     private static func gonder<B: Encodable>(_ e: Endpoint, govde: B) {
         Task {
             let cevap: SKOnboardingDurumuDTO? = try? await istek(e, govde: govde)
             #if DEBUG
-            if cevap == nil { print("[skUyanis] kayıt yazılamadı \(e.path)") }
+            print(cevap == nil ? "[skUyanis] kayıt yazılamadı \(e.path)" : "[skUyanis] kayıt yazıldı \(e.path)")
             #endif
         }
     }

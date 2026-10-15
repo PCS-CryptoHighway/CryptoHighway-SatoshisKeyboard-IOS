@@ -431,6 +431,9 @@ final class AppCoordinator: Coordinator {
                 group.addTask { @MainActor in
                     await SKUyanisHesapKaydi.yukle(sorguGerekli: SKUyanisKapisi.sorguGerekli)
                 }
+                // Blok 245 — kaybolan uyanış bitişi (`complete`) yeniden; kapıdan
+                // bağımsız, ateşle-unut (grubu bekletmez).
+                group.addTask { @MainActor in SKUyanisHesapKaydi.bitisiGarantile() }
 
                 if Self.isTradingFeaturesEnabled {
                     group.addTask {
