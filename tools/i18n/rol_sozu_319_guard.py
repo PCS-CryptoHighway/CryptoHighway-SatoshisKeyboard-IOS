@@ -39,6 +39,12 @@
   E2 · T2 (onay 44 §L) — TR değerde «Equipment» 0 · «ticaret/Trading» (trading
      rolü) 0; `silkroad.merchant.open` «Ticaret Aç» merchant rolü, adıyla istisna
      (onay 46 §B c: Silkroad ilan sheet'i, CryptoMarket pozisyon rolü değil).
+  R1 REALİZ (iOS Blok 339 · onay 46 §B b · KARAR 104 c) — TR değerde «realiz»
+     (büyük/küçük harf duyarsız, «REALİZ»/«Realize Et»/«realize ed…» dahil) 0;
+     `PNL_YASAK` «realize ed» yalnız küçük harfti, «Realize Et» kör noktaydı.
+     Adlı geçici istisna `R1_ISTISNA` (harvest rolü, karar bekliyor); satır
+     artık «realiz» taşımıyorsa bayat 🔴. `DUZELT46` çapası: `terminal.realizeAll`
+     = `wallet.realizeAll` TR baytı (KARAR 57 aynı EN aynı TR) + defterde kalır.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -242,6 +248,20 @@ ONAY46: dict[tuple[str, str], str] = {
     (SEFER_TR, 'sefer.empty'): SEFER_BOS,
     (SEFER_PENDING, 'sefer.empty'): SEFER_BOS,
 }
+# Onay 46 §B b (aynı rol, defter dışı): realize rolü «kapat» (KARAR 104 c). Yeni metin defterde
+# KALIR (sonraki okuma); değer bayt bayt + `wallet.realizeAll` TR ile aynı bayt (aynı EN cümle).
+DUZELT46: dict[tuple[str, str], str] = {
+    (LZ, 'terminal.realizeAll'): 'Tüm Pozisyonları Kapat',
+}
+DUZELT46_KARDES = {(LZ, 'terminal.realizeAll'): (LZ, 'wallet.realizeAll')}
+# R1 — «realiz» (büyük/küçük harf duyarsız; Türkçe büyük İ ve noktasız ı dahil).
+REALIZ = re.compile(r"(?i)real[iİı]z")
+R1_ISTISNA: dict[tuple[str, str], str] = {
+    (LZ, "market.harvest.cta.busy"):
+        "harvest rolü (postHarvestProfits, «Kazançları Topla»), pozisyon kapatma değil — "
+        "karar bekliyor (onay 46 D-2; öneri «Toplanıyor...», KARAR değil)",
+}
+
 # E2 · T2 (onay 44 §L): TR değerde «Equipment» 0 · "trading" rolünde «ticaret/Trading» 0.
 EQUIPMENT = re.compile(r"(?i)(?<![a-z0-9_])equipment(?![a-z0-9_])")
 TICARET = re.compile(r"(?i)(?<![a-zçğıöşü0-9_])(?:ticaret|tİcaret|trading)", re.UNICODE)
@@ -431,6 +451,7 @@ def main() -> int:
 
     # B1 · C1 · D1 · F1 (TR) + İ1
     goruldu: dict[tuple[str, str], str] = {}
+    r1_gorulen: set[tuple[str, str]] = set()
     for ad, a, v in tr:
         if DROP.search(v):
             if (ad, a) in ISTISNA:
@@ -445,12 +466,19 @@ def main() -> int:
             bulgu.append(f"E2 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» Equipment → eşya (onay 44, KARAR 57)")
         if TICARET.search(v) and (ad, a) not in TICARET_ISTISNA:
             bulgu.append(f"T2 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» trading → işlem (KARAR 103 d/f)")
+        if REALIZ.search(v):
+            if (ad, a) in R1_ISTISNA:
+                r1_gorulen.add((ad, a))
+            else:
+                bulgu.append(f"R1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» realize → «kapat» (KARAR 104 c)")
         if TPSL.search(v):
             bulgu.append(f"G1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → Kâr Al / Zarar Durdur (KARAR 58 c)")
         if SON_BILINEN.search(v):
             bulgu.append(f"D1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → «son görülen» (KARAR 110 d)")
         if DOJO_DUZ.search(v) or DOJO_KESMESIZ.search(v):
             bulgu.append(f"F1 TR {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → dōjō, ek düz kesmeyle (KARAR 110 f)")
+    for (ad, a) in sorted(set(R1_ISTISNA) - r1_gorulen):
+        bulgu.append(f"R1 istisna bayat: {a[:60]} artık «realiz» taşımıyor — istisnayı sil")
     for ad, a, v in en:
         if DOJO_DUZ.search(v):
             bulgu.append(f"F1 EN {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → dōjō/DŌJŌ (KARAR 110 f)")
@@ -534,6 +562,16 @@ def main() -> int:
                          f"≠ onaylanan «{bek[:50]}»")
         if (ad, a) in defter_anahtar:
             bulgu.append(f"K1 onaylı (onay 46) {a[:50]} {ad.rsplit('/', 1)[-1]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a), bek in sorted(DUZELT46.items()):
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"K1 DÜZELT46 {a[:50]} «{(v or '—')[:50]}» ≠ onay 46 §B b «{bek[:50]}»")
+        kardes = DUZELT46_KARDES.get((ad, a))
+        if kardes and tr_harita.get(kardes) != v:
+            bulgu.append(f"K1 DÜZELT46 {a[:50]} «{(v or '—')[:40]}» ≠ {kardes[1]} «{(tr_harita.get(kardes) or '—')[:40]}» "
+                         "(aynı EN aynı TR, KARAR 57)")
+        if (ad, a) not in defter_anahtar:
+            bulgu.append(f"K1 DÜZELT46 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
     for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46)):
         if (ad, a) not in tr_harita:
             bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")

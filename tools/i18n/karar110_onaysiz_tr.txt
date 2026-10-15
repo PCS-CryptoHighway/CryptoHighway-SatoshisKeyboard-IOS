@@ -29,3 +29,6 @@
 # Onay 46 (DENETIM-TR-ONAY-46-IOS-2026-10-15, başka göz; KARAR 81 c): 9/9 ONAY (onay 44 §B 5 + Blok 336 4:
 # subs.basic.fp2 · cryptoEquip.intro · rank.empty.reason.market · «Activate Barbell…» · activity.market.subtitle ·
 # sk.m3.piyasa.board.bos · sk.pro.tus.realizeAll · sefer.empty ×2) → silindi. Defter 0 satır; nöbette ONAY46 (ters kural).
+# Onay 46 §B b (aynı rol, defter dışı; KARAR 104 c realize = «kapat»; KARAR 57 aynı EN aynı TR):
+# terminal.realizeAll «Tüm Pozisyonları Realize Et» → wallet.realizeAll baytı. Yeni metin bekliyor, sonraki okuma.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	terminal.realizeAll	Tüm Pozisyonları Kapat

@@ -4830,7 +4830,7 @@
 "coin.stats.vol5m" = "5dk Hacim";
 "coin.stats.netVol" = "Net Hacim";
 "streak.badges.title" = "Streak Rozetleri";
-"terminal.realizeAll" = "Tüm Pozisyonları Realize Et";
+"terminal.realizeAll" = "Tüm Pozisyonları Kapat";
 "terminal.openPositions" = "Açık Pozisyonlar";
 "lfa.badgePassive" = "ROZET PASİF";
 "harvest.passive.offlineHours" = "Çevrimdışı Saatler";
