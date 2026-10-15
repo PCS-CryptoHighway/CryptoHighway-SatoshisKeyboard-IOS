@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""rol_sozu_319_guard MUTASYON SINAVI (iOS Blok 319, KARAR 110 L1).
+
+Her bilinçli bozma 🔴, kontroller ✅. iOS dosyaları bayt bayt geri yazılır;
+Server dosyaları ASLA yazılmaz: iki Server kaynağı geçici bir kopyaya alınır
+ve nöbet o kopyaya `CHW_SERVER` ile bakar (kaynak kök `SK_SUNUCU_WORKTREE`).
+Kullanım: SK_SUNUCU_WORKTREE=Server-kunye-ucu-313 python3 tools/i18n/rol_sozu_319_mutasyon.py
+"""
+from __future__ import annotations
+
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+NOBET = KOK / "tools" / "i18n" / "rol_sozu_319_guard.py"
+DEFTER = KOK / "tools" / "i18n" / "karar110_onaysiz_tr.txt"
+LOC = KOK / "CryptoHighway" / "Localization"
+TR = LOC / "tr.lproj" / "Localizable.strings"
+EN = LOC / "en.lproj" / "Localizable.strings"
+TR_BARE = LOC / "tr.lproj" / "BareChain.strings"
+TR_HUNT_DICT = LOC / "tr.lproj" / "Hunt.stringsdict"
+ANTE = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
+KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
+SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
+GUN_TS, CIPLAK_TS = SRV_DOSYALAR
+
+# (ad, hedef, eski, yeni, beklenen kırmızı). hedef: Path (iOS) ya da "srv:<göreli>".
+MUTASYON = [
+    ("M1 çapalı düşüş satırı «Drop»a döner (B1 + K1)", TR,
+     '"lfa.card.wiifm" = "Zincir vur. Düşüş kazan.";', '"lfa.card.wiifm" = "Zincir vur. Drop kazan.";', True),
+    ("M2 defter dışı satıra kesmesiz «droplarından» (B1)", TR,
+     '"forge.empty.items.how" = "Omegatsu düşüşlerinden', '"forge.empty.items.how" = "Omegatsu droplarından', True),
+    ("M3 büyük harf etiket «DROP» (B1)", TR,
+     '"streak.tut.sec.drop" = "DÜŞÜŞ ÇARPANI";', '"streak.tut.sec.drop" = "DROP ÇARPANI";', True),
+    ("M4 ContentPacks TR bekleyen tablo «drop» (B1)", ANTE,
+     "ilk düşüş envanterine", "ilk drop envanterine", True),
+    ("M5 ContentPacks JSON TR alanı «DROP» (B1)", KAYIT_JSON,
+     '"etiket_TR": "DÜŞEN"', '"etiket_TR": "DROP"', True),
+    ("M6 TR stringsdict değeri «drop'lar» (B1)", TR_HUNT_DICT,
+     "<string>eşya sıralarına %d basamak</string>", "<string>drop'lar sıralarına %d basamak</string>", True),
+    ("M7 gate çapası «geçidi»ne döner (A1 + A2)", TR,
+     '"Misafir kapısı mühürlü.', '"Misafir geçidi mühürlü.', True),
+    ("M8 çapasız gate satırı «geçidi» (A2)", TR,
+     '"event.err.title" = "Arena kapısı açılmadı";', '"event.err.title" = "Arena geçidi açılmadı";', True),
+    ("M9 çapasız gate satırı «kilit» (A2)", TR,
+     "bu kapı artık arkanda", "bu kilit artık arkanda", True),
+    ("M10 «kontrolden» gate çapasına döner (A1 + A2)", TR,
+     '"forge.rfm.exempt" = "Refine Master kendi kapısından muaftır.";',
+     '"forge.rfm.exempt" = "Refine Master bu kontrolden muaftır";', True),
+    ("M11 PnL çapası «Gerçekleşmiş»e döner (C1)", TR,
+     '"pnl.realized" = "Sonuçlanmış PnL";', '"pnl.realized" = "Gerçekleşmiş PnL";', True),
+    ("M12 çapasız satıra «Gerçekleşmemiş PNL» (C1)", TR,
+     '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Gerçekleşmemiş PNL\'i";', True),
+    ("M13 TR'de EN «Unrealized PNL» döner (C1)", TR,
+     '"Unrealized PNL" = "Açık PNL";', '"Unrealized PNL" = "Unrealized PNL";', True),
+    ("M14 «son bilinen» döner (D1)", TR,
+     "son görülen fiyat gösteriliyor", "son bilinen fiyat gösteriliyor", True),
+    ("M15 EN çapası «dojo»ya döner (F1)", EN,
+     '"dojo.return.cta" = "Return to the dōjō";', '"dojo.return.cta" = "Return to the dojo";', True),
+    ("M16 çapasız EN satırı «dojo» (F1)", EN,
+     "(dōjō warp emblem", "(dojo warp emblem", True),
+    ("M17 TR kesmesiz ek «Dōjōda» döner (F1)", TR,
+     "\"Dōjō'da kalmak için", "\"Dōjōda kalmak için", True),
+    ("M18 çapasız TR satırı kesmesiz «Dōjōya» (F1)", TR,
+     "\"handoff.provisions.body\" = \"Dōjō'ya dön\";", "\"handoff.provisions.body\" = \"Dōjōya dön\";", True),
+    ("M19 defter değeri tablodan ayrılır (K1)", DEFTER,
+     "\tDÜŞÜŞ ÇARPANI\n", "\tDÜŞÜŞ ÇARPANLARI\n", True),
+    ("M20 çapa satırı defterden düşer (K1)", DEFTER,
+     "\tforge.rfm.exempt\tRefine Master kendi kapısından muaftır.\n", "\n", True),
+    ("M21 Server aynası iOS'ta elle düzelir → istisna bayat (İ1)", TR_BARE,
+     "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
+    ("M22 Server «düşüş» yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + CIPLAK_TS,
+     "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
+    ("M23 Server başka söze döner → AYRIŞMA (İ2)", "srv:" + GUN_TS,
+     "Sanal $ ve drop etkilenmiyor", "Sanal $ ve ganimet etkilenmiyor", True),
+    ("C1 TR anahtar metninde «drop» serbest", TR,
+     '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler";\n"Bu drop anahtarı" = "Düz değer";', False),
+    ("C2 EN değerinde «drop» serbest", EN,
+     '"Drops" = "Drops";', '"Drops" = "Drops drop";', False),
+    ("C3 gate satırında fiil «kontrol et» serbest (EN Check)", TR,
+     "Kapı yerinde — tekrar dene.", "Kapı yerinde — bağlantını kontrol et, tekrar dene.", False),
+    ("C4 dōjō kesmeli ek serbest", TR,
+     "\"handoff.provisions.body\" = \"Dōjō'ya dön\";", "\"handoff.provisions.body\" = \"Dōjō'suna dön\";", False),
+    ("C5 piyasa rolünde «son fiyat» serbest", TR,
+     '"trade.priceInfo.diff" = "Son Fiyata Fark";', '"trade.priceInfo.diff" = "Son fiyata fark";', False),
+    ("C6 Server yorum satırı serbest", "srv:" + CIPLAK_TS,
+     "    tr: 'Skor yok, kombo yok, drop yok",
+     "    // düşüş notu\n    tr: 'Skor yok, kombo yok, drop yok", False),
+]
+
+
+def kos(srv_kopya: pathlib.Path) -> bool:
+    env = {k: v for k, v in os.environ.items() if k not in ("SK_SUNUCU_WORKTREE", "CHW_SERVER")}
+    env["CHW_SERVER"] = str(srv_kopya)
+    return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env).returncode != 0
+
+
+def main() -> int:
+    kaynak = ortak_kok("ev")
+    with tempfile.TemporaryDirectory(prefix="chw-rol-319-mut-") as d:
+        kopya = pathlib.Path(d)
+        for g in SRV_DOSYALAR:
+            (kopya / g).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(kaynak / g, kopya / g)
+        if kos(kopya):
+            print("🔴 taban kırmızı — mutasyon koşulmaz")
+            return 1
+        hata, gecen = [], 0
+        for ad, hedef, eski, yeni, kirmizi in MUTASYON:
+            dosya = kopya / hedef[4:] if isinstance(hedef, str) else hedef
+            asil = dosya.read_bytes()
+            metin = asil.decode("utf-8")
+            if metin.count(eski) != 1:
+                hata.append(f"{ad}: çapa {metin.count(eski)} kez (1 olmalı)")
+                continue
+            try:
+                dosya.write_text(metin.replace(eski, yeni), encoding="utf-8")
+                sonuc = kos(kopya)
+            finally:
+                dosya.write_bytes(asil)
+            if sonuc == kirmizi:
+                gecen += 1
+                print(f"  ✓ {ad} → {'🔴' if sonuc else '✅'}")
+            else:
+                hata.append(f"{ad}: beklenen {'🔴' if kirmizi else '✅'}, çıkan {'🔴' if sonuc else '✅'}")
+        if kos(kopya):
+            hata.append("geri alma sonrası nöbet kırmızı")
+    kirmizi_n = sum(1 for m in MUTASYON if m[4])
+    if hata:
+        print(f"🔴 rol_sozu_319 mutasyon {gecen}/{len(MUTASYON)}")
+        for h in hata:
+            print("   ·", h)
+        return 1
+    print(f"✅ rol_sozu_319 mutasyon {gecen}/{len(MUTASYON)} "
+          f"({kirmizi_n} kırmızı + {len(MUTASYON) - kirmizi_n} kontrol yeşil; geri alma sonrası ✅)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
