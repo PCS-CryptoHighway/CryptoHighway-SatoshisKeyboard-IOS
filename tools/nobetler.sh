@@ -474,7 +474,8 @@ fi
 # 2026-10-15 · iOS Blok 315 (orkestra 571a6c0f, KARAR 109 · Server 313): 456 + omegatsu_gosterim_guard (OMEGATSU gösterimi = motor max(1, L): Server motor çapası · beş taslak Server blueprint aynası · LFAEquipment fikstürü L0=1 L1=1 L2=2 · LFAViewModel/künye/Forge/Anteroom tek kaynak) = 457.
 # 2026-10-15 · iOS Blok 317 (orkestra 571a6c0f, KARAR 91 · onay 18 D-6): 457 + kesme_tr_317_guard (TR kıvrık kesme ’ 0: tr.lproj tablo+dict · ContentPacks TR tablo · ContentPacks JSON TR alanı; istisna adıyla — hukuki 1 + Server aynası geçici, Server düzeltince kendiliğinden kırmızı) = 458.
 # 2026-10-16 · iOS Blok 319 (orkestra 571a6c0f, KARAR 110 L1 · Denetim 316): 458 + rol_sozu_319_guard (gate = kapı · drop = düşüş, TR'de "drop" 0 · Açık/Sonuçlanmış PnL · son görülen · dōjō tek yazım, kesmesiz ek 0; Server aynası adıyla geçici istisna, Server düzeltince kendiliğinden kırmızı) = 459.
-NOBET_TABANI=459
+# 2026-10-16 · iOS Blok 323 (orkestra 571a6c0f, KARAR 110 (e) eki): 459 + ingilizce_soz_323_guard (karışık TR cümlede İngilizce kalan söz `buyukHarf(.dil)`de kelime düzeyinde yerelsiz büyür: liste tek kaynak `IngilizceSozler` = Server katalog adları + KARAR sözleri; TR tablolarında noktalı İ İngilizce sözde 0; EN değişmez) = 460.
+NOBET_TABANI=460
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
