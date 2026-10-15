@@ -24,14 +24,8 @@
 # ONAY44 ters kural); 2 DÜZELT (subs.basic.fp2 «taban eşya» · cryptoEquip.intro «Pro işlem») + aynı rol 3
 # (rank.empty.reason.market · «Trading başlatmak…» · activity.market.subtitle 266 baytı) yeni metinle bekliyor,
 # sonraki okuma (onay 46).
-CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.basic.fp2	Reforge'a hazır 1 taban eşya
-CryptoHighway/Localization/tr.lproj/Localizable.strings	cryptoEquip.intro	Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	rank.empty.reason.market	İşlem sıralaması, oyuncular pozisyon kapattıkça güncellenir.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	Activate Barbell in Wallet to start trading.	İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	activity.market.subtitle	Pro İşlem · Blockchain
 # iOS Blok 336 (orkestra 10-16): RN 334 55a9038f ile hizalama — KARAR 104 realize = kapat · KARAR 110 c
 # sonuçlanmış (Server 241 f3fd4ccc baytı) · KARAR 91 düz ' (Server 318 2bd2c66a baytı). Onay sonra (başka göz).
-CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.m3.piyasa.board.bos	BOŞ · BUGÜN SONUÇLANMIŞ İŞLEM YOK
-CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.pro.tus.realizeAll	Tümünü Kapat
-CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.empty	Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.
-ContentPacks/sefer/Sefer.tr.strings.pending	sefer.empty	Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.
+# Onay 46 (DENETIM-TR-ONAY-46-IOS-2026-10-15, başka göz; KARAR 81 c): 9/9 ONAY (onay 44 §B 5 + Blok 336 4:
+# subs.basic.fp2 · cryptoEquip.intro · rank.empty.reason.market · «Activate Barbell…» · activity.market.subtitle ·
+# sk.m3.piyasa.board.bos · sk.pro.tus.realizeAll · sefer.empty ×2) → silindi. Defter 0 satır; nöbette ONAY46 (ters kural).

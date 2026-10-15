@@ -37,7 +37,8 @@
      `sk.*` satırı Server 241 baytına indi (`ayna.py` SERVER_ONCE). Yeni satır
      ya da bayat istisna 🔴.
   E2 · T2 (onay 44 §L) — TR değerde «Equipment» 0 · «ticaret/Trading» (trading
-     rolü) 0; `silkroad.merchant.open` «Ticaret Aç» merchant rolü, adıyla istisna.
+     rolü) 0; `silkroad.merchant.open` «Ticaret Aç» merchant rolü, adıyla istisna
+     (onay 46 §B c: Silkroad ilan sheet'i, CryptoMarket pozisyon rolü değil).
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -45,7 +46,9 @@
      dönerse 🔴; 9 TR çapa ayrıca BEKLENEN_TR ile bayt bayt), 3 DÜZELT
      onay 43'te (DENETIM-TR-ONAY-43-IOS-RN-2026-10-15) ONAY → `ONAY43` ters
      kural: deftere dönerse ya da TR değeri §A metninden saparsa 🔴. Defter
-     0 veri satırı (dosya kalır; boş defter K1'de boş geçer).
+     0 veri satırı (dosya kalır; boş defter K1'de boş geçer). Onay 46
+     (DENETIM-TR-ONAY-46-IOS-2026-10-15 §A/§L): onay 44 §B'nin 5 satırı +
+     Blok 336'nın 4 satırı 9/9 ONAY → `ONAY46` (ters kural + değer bayt bayt).
   İ1 İSTİSNA — yalnız ISTISNA'da, adıyla; iOS değeri artık «drop» taşımıyorsa
      bayat 🔴 (istisnayı sil).
   İ2 SERVER AYNASI ÖLÇÜLÜR — iOS değeri Server kaynağında TAM literal olarak
@@ -54,7 +57,7 @@
   V1 VAKUM — tr tablo ≥ 20 · taranan TR ≥ 3000 · taranan EN ≥ 3000 ·
      gate EN satırı ≥ 15 · defter dosyası var (onay 43 sonrası 0 satır kabul) ·
      ONAY39 = 61 (capReached D-3 ile yeniden açık) · ONAY43 = 3 ·
-     Server kökü okunur.
+     ONAY44 = 43 · ONAY46 = 9 · Server kökü okunur.
 """
 from __future__ import annotations
 
@@ -214,9 +217,14 @@ ONAY44: set[tuple[str, str]] = {
     (LZ, 'Take Profit'),
     (LZ, 'Stop Loss'),
 }
-# Onay 44 §B: 2 DÜZELT + aynı "trading"/"Equipment" rolünde 3 satır — yeni metinle defterde
-# KALIR (onay 46 okuyacak); değer bayt bayt.
-DUZELT44: dict[tuple[str, str], str] = {
+# Onay 46 (DENETIM-TR-ONAY-46-IOS-2026-10-15 §A, başka göz; KARAR 81 c): onay 44 §B'nin 5 satırı
+# (2 DÜZELT + aynı "trading"/"Equipment" rolünde 3) + Blok 336'nın 4 satırı 9/9 ONAY — defterden çıktı.
+# Ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴 (anahtar kaybı da 🔴).
+SEFER_TR = "CryptoHighway/Localization/tr.lproj/Sefer.strings"
+SEFER_PENDING = "ContentPacks/sefer/Sefer.tr.strings.pending"
+SEFER_BOS = ("Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük "
+             "tablonun ödediği bir parça.")
+ONAY46: dict[tuple[str, str], str] = {
     (LZ, 'subs.basic.fp2'):
         "Reforge'a hazır 1 taban eşya",
     (LZ, 'cryptoEquip.intro'):
@@ -227,6 +235,12 @@ DUZELT44: dict[tuple[str, str], str] = {
         "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.",
     (LZ, 'activity.market.subtitle'):
         'Pro İşlem · Blockchain',
+    (LZ, 'sk.m3.piyasa.board.bos'):
+        'BOŞ · BUGÜN SONUÇLANMIŞ İŞLEM YOK',
+    (LZ, 'sk.pro.tus.realizeAll'):
+        'Tümünü Kapat',
+    (SEFER_TR, 'sefer.empty'): SEFER_BOS,
+    (SEFER_PENDING, 'sefer.empty'): SEFER_BOS,
 }
 # E2 · T2 (onay 44 §L): TR değerde «Equipment» 0 · "trading" rolünde «ticaret/Trading» 0.
 EQUIPMENT = re.compile(r"(?i)(?<![a-z0-9_])equipment(?![a-z0-9_])")
@@ -513,13 +527,14 @@ def main() -> int:
             bulgu.append(f"K1 D-3 {a[:50]} «{(v or '—')[:50]}» ≠ RN bayt bayt «{bek[:50]}» (run = koşu)")
     for (ad, a) in sorted(ONAY44 & defter_anahtar):
         bulgu.append(f"K1 onaylı (onay 44) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
-    for (ad, a), bek in sorted(DUZELT44.items()):
+    for (ad, a), bek in sorted(ONAY46.items()):
         v = tr_harita.get((ad, a))
         if v != bek:
-            bulgu.append(f"K1 DÜZELT44 {a[:50]} «{(v or '—')[:50]}» ≠ onay 44 §B «{bek[:50]}»")
-        if (ad, a) not in defter_anahtar:
-            bulgu.append(f"K1 DÜZELT44 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
-    for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44):
+            bulgu.append(f"K1 onaylı (onay 46) {a[:50]} {ad.rsplit('/', 1)[-1]} «{(v or '—')[:50]}» "
+                         f"≠ onaylanan «{bek[:50]}»")
+        if (ad, a) in defter_anahtar:
+            bulgu.append(f"K1 onaylı (onay 46) {a[:50]} {ad.rsplit('/', 1)[-1]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46)):
         if (ad, a) not in tr_harita:
             bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")
 
@@ -529,14 +544,14 @@ def main() -> int:
     for ad, sayi, alt in (("tr tablo", tr_sayac["tablo"], 20), ("taranan TR değer", taranan_tr, 3000),
                           ("taranan EN değer", taranan_en, 3000), ("gate EN satırı", gate_n, 15),
                           ("onay 39 onaylı", len(ONAY39), 61), ("onay 43 onaylı", len(ONAY43), 3),
-                          ("onay 44 onaylı", len(ONAY44), 43)):
+                          ("onay 44 onaylı", len(ONAY44), 43), ("onay 46 onaylı", len(ONAY46), 9)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
     ozet = (f"TR {taranan_tr} değer ({tr_sayac['tablo']} tablo + {tr_sayac['dict']} dict + "
             f"{tr_sayac['paket']} paket + {tr_sayac['json']} JSON alanı) · EN {taranan_en} · gate EN {gate_n} · "
             f"çapa TR {len(BEKLENEN_TR)} EN {len(BEKLENEN_EN)} · defter {len(defter)} · onay 39 {len(ONAY39)} · onay 43 {len(ONAY43)} · "
-            f"Server aynası istisna {len(ISTISNA)}")
+            f"onay 44 {len(ONAY44)} · onay 46 {len(ONAY46)} · Server aynası istisna {len(ISTISNA)}")
     if bulgu:
         print(f"🔴 rol_sozu_319_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu:

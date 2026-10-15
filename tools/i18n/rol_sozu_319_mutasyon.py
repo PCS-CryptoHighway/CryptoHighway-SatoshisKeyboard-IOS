@@ -27,6 +27,7 @@ EN = LOC / "en.lproj" / "Localizable.strings"
 TR_BARE = LOC / "tr.lproj" / "BareChain.strings"
 TR_HUNT_DICT = LOC / "tr.lproj" / "Hunt.stringsdict"
 ANTE = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
+SEFER_PENDING = KOK / "ContentPacks" / "sefer" / "Sefer.tr.strings.pending"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
 SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
 GUN_TS, CIPLAK_TS = SRV_DOSYALAR
@@ -120,13 +121,25 @@ MUTASYON = [
      "# sonraki okuma (onay 46).\n",
      "# sonraki okuma (onay 46).\nCryptoHighway/Localization/tr.lproj/Localizable.strings\tforge.selectItem\tReforge için bir eşya seç\n",
      True),
-    ("M38 DÜZELT44 «Equipment»e döner (E2 + çapa)", TR,
+    ("M38 onaylı (onay 46) satır «Equipment»e döner (E2 + ONAY46)", TR,
      "Reforge'a hazır 1 taban eşya", "Reforge'a hazır 1 Equipment eşya", True),
-    ("M39 DÜZELT44 «ticaret»e döner (T2 + çapa)", TR,
+    ("M39 onaylı (onay 46) satır «ticaret»e döner (T2 + ONAY46)", TR,
      "Pro işlem üstünlüğünü", "Pro ticaret üstünlüğünü", True),
-    ("M40 DÜZELT44 satırı defterden düşer (K1)", DEFTER,
-     "CryptoHighway/Localization/tr.lproj/Localizable.strings\trank.empty.reason.market\tİşlem sıralaması, oyuncular pozisyon kapattıkça güncellenir.\n",
-     "", True),
+    # Onay 46 — 9 satır ONAY → ONAY46 ters kural (deftere dönerse ya da değer saparsa 🔴)
+    ("M40 onaylı (onay 46) satır deftere döner (K1 ters kural)", DEFTER,
+     "# sonraki okuma (onay 46).\n",
+     "# sonraki okuma (onay 46).\nCryptoHighway/Localization/tr.lproj/Localizable.strings\trank.empty.reason.market\t"
+     "İşlem sıralaması, oyuncular pozisyon kapattıkça güncellenir.\n", True),
+    ("M42 onaylı (onay 46) Sefer.strings satırı deftere döner (K1 ters kural, tablo yolu)", DEFTER,
+     "# sonraki okuma (onay 46).\n",
+     "# sonraki okuma (onay 46).\nCryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.empty\t"
+     "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.\n",
+     True),
+    ("M43 onaylı (onay 46) değer başka kurala değmeden sapar (yalnız ONAY46)", TR,
+     '"rank.empty.reason.market" = "İşlem sıralaması, oyuncular',
+     '"rank.empty.reason.market" = "İşlem sırası, oyuncular', True),
+    ("M44 onaylı (onay 46) ContentPacks bekleyen sefer.empty kıvrık kesmeye döner (ONAY46)", SEFER_PENDING,
+     "LFA'da düşen", "LFA\u2019da düşen", True),
     ("M41 çapasız TR satırına «Trading» (T2)", TR,
      '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Bugünün Trading PNL\'i";', True),
     ("C9 merchant rolü «Ticaret Aç» serbest (adıyla)", TR,

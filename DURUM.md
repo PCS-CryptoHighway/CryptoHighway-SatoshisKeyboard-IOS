@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS Blok 339 — onay 46 §L + `terminal.realizeAll` + D-3 Swift literal TR (aynı dal `sk-ios-kesme-317`, ff65977b üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **(1) Onay 46 ✓** (`DENETIM-TR-ONAY-46-IOS-2026-10-15.md`, başka göz): **9 ONAY / 0 DÜZELT / 0 SOR** (+ aynı rol 1 → (2)). 9 satır defterden çıktı → `karar110_onaysiz_tr.txt` **0 veri satırı**. `rol_sozu_319_guard`: `DUZELT44` → `ONAY46` (9; ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴; Sefer.strings + ContentPacks bekleyen dahil) · V1 ONAY46 = 9. `SERVER_ONCE` istisnaları (ayna 2 · sefer Y3 1) dokunulmadı, Server inince kendiliğinden kapanır. Mutasyon **52/52** (+M40 onay 46 satırı deftere döner · M42 Sefer.strings yolu · M43 değer yalnız ONAY46'ya değerek sapar · M44 bekleyen sefer.empty kıvrık kesmeye döner).
+
 ## 2026-10-16 · iOS onay 44 §L (aynı dal `sk-ios-kesme-317`, a7137f4c üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **Onay 44 ✓** (`DENETIM-TR-ONAY-44-IOS-2026-10-15.md`, başka göz): **43 ONAY / 2 DÜZELT / 0 SOR** (+ aynı rol 3).
 - **Defter:** 43 ONAY satırı çıktı (capReached D-3 dahil). Kalan **9** satır = onay 44'ün 5 satırı (onay 46 okuyacak) + Blok 336'nın 4 satırı.
