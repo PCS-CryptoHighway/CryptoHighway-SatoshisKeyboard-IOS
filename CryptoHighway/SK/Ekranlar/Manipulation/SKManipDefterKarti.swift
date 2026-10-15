@@ -36,8 +36,11 @@ struct SKManipDefterKarti: View {
                             .rdlYazi(.satirMetni).monospacedDigit().fontWeight(.bold).foregroundStyle(Color.rdlVurgu).skTekSatir()
                         Text(SKPiyasaMetin.t("sk.m3.piyasa.defter.egri", "CURVE")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                         Spacer(minLength: 0)
+                        // Makas DOLAR: Server `enIyiFiyatlar` `spread = ask - bid`
+                        // (Blok 237; web `${fmtPrice(book.spread)}` aynı rol).
+                        // Yüzde basmak birim hatasıydı — `sk_manip_defter_guard` D1.
                         if let s = d.spread {
-                            Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.defter.makas", "SPREAD") + " " + SKPiyasaBicim.oranYuzde(s, dil: AppLocale.paraDili, basamak: 2))
+                            Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.defter.makas", "SPREAD") + " " + SKPiyasaBicim.dolarFiyat(s, dil: AppLocale.paraDili))
                                 .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                         }
                     }
