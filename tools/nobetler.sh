@@ -473,7 +473,8 @@ fi
 # 2026-10-15 · iOS Blok 224 (orkestra d359141b, SOR-S §L iOS · KARAR 92): 455 + sor_s_224_guard (oyuncu metni sen · hoş geldin · isteğe bağlı · Emirler · emir onayı terminal.order.placed · 46 satır onaysız defterde) = 456.
 # 2026-10-15 · iOS Blok 244 (orkestra 84ed88f2, TR onay 8 §B · KARAR 94): 456 + esya_244_guard (TR oyun eşyası «eşya» · item/ürün/nesne yalnız dar istisnada · Wallet = LFK boş hâli · tier adı çevrilmez · 55 satır onaysız defterde) = 457.
 # 2026-10-15 · iOS Blok 266 (orkestra 571a6c0f, KARAR 96 · denetim eşya-işlem §C): 457 + feda_266_guard (Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0, hukuki metin adıyla hariç · proving.correction.rate üç kopya aynı · 19 satır onaysız defterde) = 458.
-NOBET_TABANI=458
+# 2026-10-15 · iOS Blok 266 eki L2 (orkestra 571a6c0f, KARAR 98 · 99 · 101 · denetim rol sözü §A §B §D): 458 + rol_sozu_266_guard (buton 0 · yerleşmedi/tamamlanamadı 0 · tık yalnız adıyla · EN button = TR düğme · hukuki accept_terms sabit · 22 satır onaysız defterde) = 459.
+NOBET_TABANI=459
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

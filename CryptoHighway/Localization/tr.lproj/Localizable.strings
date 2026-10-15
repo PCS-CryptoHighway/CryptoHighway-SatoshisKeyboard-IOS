@@ -700,7 +700,7 @@
 "At least 8 characters." = "En az 8 karakter.";
 "Later" = "Sonra";
 "Opening the gate…" = "Kapı açılıyor…";
-"The gate didn't open. Check your connection and tap Start again." = "Kapı açılmadı. Bağlantını kontrol et ve Başla'ya tekrar bas.";
+"The gate didn't open. Check your connection and tap Start again." = "Kapı açılmadı. Bağlantını kontrol et ve Başla'ya tekrar dokun.";
 
 // Yetim hesap kurtarma — Firebase hesabı var, backend profili yarım kalmış.
 "Finish your profile" = "Profilini tamamla";
@@ -791,9 +791,9 @@
 "Chain Attacks" = "Zincir Saldırılar";
 "Master the chain" = "Zincirde ustalaş";
 "Ultimate" = "Ultimate";
-"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Sol tuş 1,9 sn parlar. Ultimate için dokun — komboyu harcar.";
+"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Sol düğme 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.";
 "Omegatsu" = "Omegatsu";
-"Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Ultimate'ten sonra sağ tuş parlar. 3,7 sn'lik boss fazına girmek için dokun.";
+"Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Ultimate'tan sonra sağ düğme parlar. 3,7 sn'lik boss fazına girmek için dokun.";
 "Timing" = "Zamanlama";
 "Windows last 1.9 s. Miss it, restart the chain." = "Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.";
 "Special Moves" = "Özel Hamleler";
@@ -810,9 +810,9 @@
 "Step 1 — Combo" = "Adım 1 — Kombo";
 "Tap and swipe to stack." = "Dokun ve kaydır, biriktir.";
 "Step 2 — Ultimate" = "Adım 2 — Ultimate";
-"Hit the glowing left button." = "Parlayan sol tuşa bas.";
+"Hit the glowing left button." = "Parlayan sol düğmeye bas.";
 "Step 3 — Omegatsu" = "Adım 3 — Omegatsu";
-"Right button glows. Tap fast." = "Sağ tuş parlar. Hızlı dokun.";
+"Right button glows. Tap fast." = "Sağ düğme parlar. Hızlı dokun.";
 "Step 4 — Collect" = "Adım 4 — Topla";
 "Earn score, collect drops, repeat." = "Skor kazan, dropları topla, tekrarla.";
 "Chain Mechanics" = "Zincir Mekaniği";
@@ -910,7 +910,7 @@
 "auth.gate.usernameTakenTitle" = "Bu kullanıcı adı az önce alındı";
 "auth.gate.usernameTakenBody" = "Sen avatarını seçerken başkası bu adı kaydetti. Yeni bir ad seç ve devam et.";
 "auth.gate.changeUsername" = "Kullanıcı adını değiştir";
-"trade.fault.rejectBid" = "Ret işlemi tamamlanamadı";
+"trade.fault.rejectBid" = "Ret tamamlanmadı";
 "trade.bid.cancel.a11y" = "Bu teklifi geri çek";
 "orders.mine.title" = "EMİRLERİM";
 "common.cancel" = "İptal";
@@ -953,7 +953,7 @@
 "orders.mine.confirm.buy" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
 "orders.mine.confirm.sell" = "İlanı geri çekmek istiyor musun? Tuttuğu eşyalar sana geri döner.";
 "orders.mine.cancel.a11y" = "Bu emri geri çek";
-"orders.mine.fault.cancel" = "Geri çekme tamamlanamadı";
+"orders.mine.fault.cancel" = "Geri çekme tamamlanmadı";
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
 "notif.prefs.loadFailTitle" = "Bildirim ayarların yüklenemedi";
@@ -973,8 +973,8 @@
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
 "trade.bid.reject.confirm" = "Bu teklifi reddetmek istiyor musun? Tuttuğu Sanal $ teklif sahibine geri döner.";
 "trade.bid.accept.confirm" = "Bu teklifi kabul etmek istiyor musun? Eşya teklif sahibine gider, karşılığındaki Sanal $ sana gelir.";
-"trade.fault.cancelBid" = "Geri çekme tamamlanamadı";
-"trade.fault.acceptBid" = "Satış tamamlanamadı";
+"trade.fault.cancelBid" = "Geri çekme tamamlanmadı";
+"trade.fault.acceptBid" = "Satış tamamlanmadı";
 "account.delete.confirm.body" = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";
 "Open Orders" = "Açık Emirler";
 "Show" = "Göster";
@@ -1196,7 +1196,7 @@
 "forge.tut.gate.title" = "Bunların hepsinden önce: RefineMaster";
 "forge.tut.gate.subtitle" = "Önce gelen kapı";
 "forge.tut.gate.row.title" = "RefineMaster seviyesi";
-"forge.tut.gate.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge butonu ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.";
+"forge.tut.gate.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.";
 "forge.tut.cost.title" = "Neye mal olur";
 "forge.tut.cost.subtitle" = "Taahhütten önce bilinir";
 "forge.tut.cost.p1x.title" = "$";
@@ -1228,7 +1228,7 @@
 "forge.tut.transparency.title" = "Neler açıklanır";
 "forge.tut.transparency.subtitle" = "Ve nerede görebilirsin";
 "forge.tut.transparency.rate.title" = "Oran, dokunuştan önce";
-"forge.tut.transparency.rate.desc" = "Etkin yüzde, denemeyi kurarken Reforge butonunun üstünde durur.";
+"forge.tut.transparency.rate.desc" = "Etkin yüzde, denemeyi kurarken Reforge düğmesinin üstünde durur.";
 "forge.tut.transparency.determinism.title" = "Kesinleşmiş bir sonuç vardır";
 "forge.tut.transparency.determinism.desc" = "100'de sonuç sabittir, çekilmez.";
 "forge.tut.transparency.currency.title" = "Buradaki hiçbir şey gerçek para değil";
@@ -1263,7 +1263,7 @@
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
 "tier.tut.rule.primal.desc" = "Aynı kurallar, son kez. Primal tavandır.";
 "tier.tut.rule.max.title" = "Primal Ancient";
-"tier.tut.rule.max.desc" = "MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge butonu ölür.";
+"tier.tut.rule.max.desc" = "MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge düğmesi ölür.";
 "tier.tut.rule.refinemaster.title" = "Her basamağı RefineMaster açar";
 "tier.tut.rule.refinemaster.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — tepede değil, +0'dan itibaren. Yalnız RefineMaster'ın kendisi bu kapıdan muaftır. Omegatsu'dan düşer.";
 "tier.tut.footer.line" = "Bu merdiven tek bir yerde tırmanılır.";
@@ -1309,9 +1309,9 @@
 /* LFA Rank — bir şeyin satın alınamadığını kanıtlayan tek yüzey (ADIM 6) */
 "lfa.rank.passed.line" = "GEÇİLDİN · %1$@ · #%2$d → #%3$d";
 "lfa.rank.rival.line" = "RAKİP · %1$@ · BU HAFTA %2$d. KEZ ÖNÜNDE";
-"lfa.rank.above.line" = "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE";
+"lfa.rank.above.line" = "ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE";
 "lfa.rank.above.top" = "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK";
-"lfa.rank.above.you" = "SEN · #%1$d · %2$d TIK";
+"lfa.rank.above.you" = "SEN · #%1$d · %2$d VURUŞ";
 "lfa.rank.axis.headline" = "Bu tablo satın alınamaz.";
 "lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Taç, arma, unvan ve renk kuşanılır — puanlanmaz; eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
 "lfa.rank.empty.title" = "Henüz sıralama yok";
@@ -1852,7 +1852,7 @@
 "forge.status.rmRequired.owned" = "RefineMaster +%d gerekli (seninki +%d)";
 "forge.status.rmRequired.none" = "RefineMaster +%d gerekli — drop'lardan kazan";
 "forge.status.scroll.out" = "Copy Scroll kalmadı";
-"forge.status.scroll.ready" = "Copy Scroll hazır — Reforge'a bas";
+"forge.status.scroll.ready" = "Copy Scroll hazır — Reforge'a dokun";
 "forge.status.pickSacrifice" = "Bir feda eşyası seç ya da Copy Scroll'u aç";
 "pass.unlockPremium" = "Premium Pass'i Aç";
 "pass.unlockPremium.priced" = "Premium Pass'i Aç — %@";
@@ -2018,8 +2018,8 @@
 "lfa.tut.basics.combo.d" = "Komboyu olabildiğince yükselt.";
 "lfa.tut.chain.title" = "Zincir Saldırıları";
 "lfa.tut.chain.sub" = "Zincire hükmet";
-"lfa.tut.chain.ulti.d" = "Sol tuş 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.";
-"lfa.tut.chain.omeg.d" = "Ultimate'tan sonra sağ tuş parlar. 3,7 sn'lik boss fazına girmek için dokun.";
+"lfa.tut.chain.ulti.d" = "Sol düğme 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.";
+"lfa.tut.chain.omeg.d" = "Ultimate'tan sonra sağ düğme parlar. 3,7 sn'lik boss fazına girmek için dokun.";
 "lfa.tut.chain.timing.t" = "Zamanlama";
 "lfa.tut.chain.timing.d" = "Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.";
 "lfa.tut.moves.title" = "Özel Hamleler";
@@ -2035,9 +2035,9 @@
 "lfa.tut.flow.s1.t" = "Adım 1 — Kombo";
 "lfa.tut.flow.s1.d" = "Biriktirmek için dokun ve kaydır.";
 "lfa.tut.flow.s2.t" = "Adım 2 — Ultimate";
-"lfa.tut.flow.s2.d" = "Parlayan sol tuşa bas.";
+"lfa.tut.flow.s2.d" = "Parlayan sol düğmeye bas.";
 "lfa.tut.flow.s3.t" = "Adım 3 — Omegatsu";
-"lfa.tut.flow.s3.d" = "Sağ tuş parlar. Hızlı dokun.";
+"lfa.tut.flow.s3.d" = "Sağ düğme parlar. Hızlı dokun.";
 "lfa.tut.flow.s4.t" = "Adım 4 — Topla";
 "lfa.tut.flow.s4.d" = "Skor kazan, drop'ları topla, tekrarla.";
 "lfa.tut.mech.title" = "Zincir Mekaniği";
@@ -2569,9 +2569,9 @@
 "balance.purse" = "KESEN  %@";
 "asc.vanguardWitness" = "VANGUARD BU YÜKSELİŞE TANIK";
 "asc.markedAmong" = "%1$@ %2$@ ARASINDA İŞARETLENDİ";
-"market.err.list" = "İlan yerleşmedi";
-"market.err.delist" = "İlan kaldırılamadı";
-"market.err.trade" = "İşlem yerleşmedi";
+"market.err.list" = "İlan tamamlanmadı";
+"market.err.delist" = "İlan kaldırma tamamlanmadı";
+"market.err.trade" = "İşlem tamamlanmadı";
 "market.delete.title" = "İlan Silinsin mi?";
 "market.delete.body" = "İlanın pazardan kaldırılacak.\n Bu işlem geri alınamaz.";
 "market.joinedCaravan" = "KERVANINA KATILDI";

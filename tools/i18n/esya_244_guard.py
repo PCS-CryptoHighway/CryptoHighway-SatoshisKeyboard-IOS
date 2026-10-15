@@ -110,7 +110,7 @@ BEKLENEN: dict[str, str] = {
     'gift.sheet.reason': 'Yalnız kazandığın eşyalar hediye edilebilir. Gerçek parayla alınan sende kalır.',
     'barter.sheet.pick': 'En az bir eşya seç.',
     'barter.sheet.reason': 'Eşyaya eşya. Para yok, gerçek parayla alınan da yok.',
-    'market.err.trade': 'İşlem yerleşmedi',
+    'market.err.trade': 'İşlem tamamlanmadı',  # KARAR 101 (Blok 266 eki): didn't settle = tamamlanmadı
     'etiket.trade': 'İŞLEM',
     'sim.notice.positions': 'Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.',
     'sim.notice.trade': 'Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.',

@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""rol_sozu_266_guard MUTASYON SINAVI — her bilinçli bozma 🔴, kontroller ✅; dosyalar bayt bayt geri yazılır."""
+from __future__ import annotations
+import pathlib
+import subprocess
+import sys
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools" / "i18n" / "rol_sozu_266_guard.py"
+LOC = KOK / "CryptoHighway" / "Localization"
+TR = LOC / "tr.lproj" / "Localizable.strings"
+EN = LOC / "en.lproj" / "Localizable.strings"
+TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
+TR_UY = LOC / "tr.lproj" / "SKUyanis.strings"
+TR_PL = LOC / "tr.lproj" / "ParallelLanes.strings"
+DEFTER = KOK / "tools" / "i18n" / "rolsozu266_onaysiz_tr.txt"
+
+# (ad, dosya, eski, yeni, beklenen: True = kırmızı)
+MUTASYON = [
+    ("M1 Forge rehberi yine «butonu»", TR, "Altındaysa Reforge düğmesi ölü kalır", "Altındaysa Reforge butonu ölü kalır", True),
+    ("M2 LFA rehberi yine «Sol tuş» (EN button)", TR,
+     '"lfa.tut.chain.ulti.d" = "Sol düğme 1,9 sn', '"lfa.tut.chain.ulti.d" = "Sol tuş 1,9 sn', True),
+    ("M3 eski-anahtar kopyası «tuşa» döner", TR,
+     '"Hit the glowing left button." = "Parlayan sol düğmeye bas.";', '"Hit the glowing left button." = "Parlayan sol tuşa bas.";', True),
+    ("M4 «yerleşmedi» döner", TR, '"market.err.list" = "İlan tamamlanmadı";', '"market.err.list" = "İlan yerleşmedi";', True),
+    ("M5 «tamamlanamadı» döner", TR, '"trade.fault.acceptBid" = "Satış tamamlanmadı";', '"trade.fault.acceptBid" = "Satış tamamlanamadı";', True),
+    ("M6 birim yine «TIK»", TR, "%2$d VURUŞ ÖNDE", "%2$d TIK ÖNDE", True),
+    ("M7 adlı denetime yine «bas» (R1)", TR, "Reforge\'a dokun\"", "Reforge\'a bas\"", True),
+    ("M8 başka tabloda «Buton» (SKUyanis)", TR_UY,
+     '"uyanis.strike.hata.ag" = "Oyun sunucusuna ulaşılamadı.";', '"uyanis.strike.hata.ag" = "Oyun sunucusuna ulaşılamadı. Butona dokun.";', True),
+    ("M9 stringsdict değerinde «tıkla»", TR_DICT, "<string>%d gün kaldı</string>", "<string>%d gün kaldı, tıkla</string>", True),
+    ("M10 hukuki metin değişir (R5)", TR, "Başla tuşuna basarak;", "Başla düğmesine basarak;", True),
+    ("M11 istisna sözü kaybeder → bayat", TR_PL, "SATIRA %d TIK", "SATIRA %d VURUŞ", True),
+    ("M12 EN anahtar silinir (eksiltme)", EN, '"market.err.delist" = ', '"mut.market.err.delist" = ', True),
+    ("M13 yazan defterden satır çıkarır (KARAR 81 c)", DEFTER, "market.err.trade\n", "", True),
+    ("M14 defterde fazla satır", DEFTER, "market.err.list\n", "market.err.list\nmut.fazla\n", True),
+    ("C1 yorumda «buton» sayılmaz", TR,
+     '"friends.remove.title" = "Arkadaş kaldırılsın mı?";', '// eski: Reforge butonu\n"friends.remove.title" = "Arkadaş kaldırılsın mı?";', False),
+    ("C2 klavye tuşu (EN key) «tuş» serbest", TR,
+     '"friends.remove.title" = "Arkadaş kaldırılsın mı?";', '"friends.remove.title" = "Arkadaş kaldırılsın mı?";\n"mut.tus" = "Yanan tuşa bas.";', False),
+    ("C3 «atık» iç eşleşme sayılmaz", TR,
+     '"friends.remove.title" = "Arkadaş kaldırılsın mı?";', '"friends.remove.title" = "Arkadaş kaldırılsın mı?";\n"mut.ic" = "Atık yok.";', False),
+]
+
+
+def kos() -> bool:
+    return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True).returncode != 0
+
+
+def main() -> int:
+    if kos():
+        print("🔴 taban kırmızı — mutasyon koşulmaz")
+        return 1
+    hata, gecen = [], 0
+    for ad, dosya, eski, yeni, kirmizi in MUTASYON:
+        asil = dosya.read_bytes()
+        metin = asil.decode("utf-8")
+        if metin.count(eski) != 1:
+            hata.append(f"{ad}: çapa {metin.count(eski)} kez (1 olmalı)")
+            continue
+        try:
+            dosya.write_text(metin.replace(eski, yeni), encoding="utf-8")
+            sonuc = kos()
+        finally:
+            dosya.write_bytes(asil)
+        if sonuc == kirmizi:
+            gecen += 1
+            print(f"  ✓ {ad} → {'🔴' if sonuc else '✅'}")
+        else:
+            hata.append(f"{ad}: beklenen {'🔴' if kirmizi else '✅'}, çıkan {'🔴' if sonuc else '✅'}")
+    if kos():
+        hata.append("geri alma sonrası nöbet kırmızı")
+    if hata:
+        print(f"🔴 rol_sozu_266 mutasyon {gecen}/{len(MUTASYON)}")
+        for h in hata:
+            print("   ·", h)
+        return 1
+    print(f"✅ rol_sozu_266 mutasyon {gecen}/{len(MUTASYON)} ({sum(1 for m in MUTASYON if m[4])} kırmızı + {sum(1 for m in MUTASYON if not m[4])} kontrol yeşil; geri alma sonrası ✅)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
