@@ -18,3 +18,50 @@
 # D-3 (onay 40 §L · onay 43 §D-3, orkestra 10-16): run = koşu (RN #5 bayt bayt); onay 39'un «Turların» metni
 # yeniden açıldı → ONAY39'dan çıktı, yeni metin burada bekler (başka göz, KARAR 81 c).
 CryptoHighway/Localization/tr.lproj/Localizable.strings	highway.earn.capReached	Sönük satırların bugünkü HXP kotası doldu. Koşuların sayılmaya devam ediyor — skor, Sanal $ ve düşüş etkilenmiyor. HXP yarın yenilenir.
+# iOS Blok 333 (orkestra 10-16): KARAR 94 «item» → eşya (42 satır; metin origin/sk-ios-feda-266 3fd7fa81 ile
+# bayt bayt — 266 ⊃ 244 8519ff23; birleşimde çakışma yok) + KARAR 58 c TP/SL (2 satır; 244/266 değiştirmiyor).
+# Onay 44 okuyacak (başka göz, KARAR 81 c).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	No items yet	Henüz eşya yok
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Omegatsu can drop rare items. Higher combo = better odds.	Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Epic — Any Item +3	Destansı — Herhangi Bir Eşya +3
+CryptoHighway/Localization/tr.lproj/Localizable.strings	All currencies and items stay inside the game.	Tüm paralar ve eşyalar oyunun içinde kalır.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	equip.empty.title	Kuşanılacak eşya yok
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sales.empty.reason	LFA'da kazandığın eşyalar pazara konabilir — satışların burada görünür.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	orders.mine.empty.body	Açık teklif Sanal $ bakiyeni, açık ilan eşyanı tutar — dolana ya da sen geri çekene kadar. Şu an hiçbiri yok.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	orders.mine.locks.item	%d EŞYA TUTULUYOR · süresi dolmaz
+CryptoHighway/Localization/tr.lproj/Localizable.strings	orders.mine.confirm.sell	İlanı geri çekmek istiyor musun? Tuttuğu eşyalar sana geri döner.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	trade.bid.accept.confirm	Bu teklifi kabul etmek istiyor musun? Eşya teklif sahibine gider, karşılığındaki Sanal $ sana gelir.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	The top lane is bought once and never closes. Gold and items only — never Virtual $.	Üst şerit bir kez alınır ve asla kapanmaz. Yalnız Gold ve eşya — asla Sanal $.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	empty.market.body	Şu an meydanda ilan yok. Meydan senin — bir eşya listele ya da birazdan dön.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	empty.wallet.items.title	Henüz eşya yok
+CryptoHighway/Localization/tr.lproj/Localizable.strings	purchase.subs.wiifm	Eşyalar senin, günler değil.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.p1xRule	Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve eşyalar el değiştirir.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	pair.owned.emptyTitle	Henüz eşya yok.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	pair.owned.buyFirst	İLK EŞYAYI AL
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.status.pickSacrifice	Bir feda eşyası seç ya da Copy Scroll'u aç
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i1	Basic: girişte 1.500 Gold + bir eşya + altı scroll — sonra her ay 1.500 Gold
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.drop.i1	Her 3,7 sn'lik Omegatsu seansından sonra eşya düşebilir
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.drop.i3	%0,0999: herhangi bir eşya, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i2	Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.basic.desc	En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.basic.fp2	Reforge'a hazır 1 Equipment eşya
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.basic.ok1	1.500 Gold + eşya ve scroll'lar
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.premium.fp2	Her taban eşya Standard +0 — 1'er adet (Paragon değil)
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.premium.em2	Her taban eşya +0 — 1'er adet
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.premium.ok1	4.000 Gold + her taban eşya
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.pro.desc	Her eşya ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.pro.fp2	Her eşya Paragon +0 — 1'er adet
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.pro.em2	Her taban eşya +0 — 1'er adet
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.pro.ok1	22.500 Gold + Paragon eşyalar
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.ultimate.desc	Her eşya ve her master, Paragon +0'da teslim. Endgame seti.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.ultimate.fp2	Her eşya Paragon +0 — 1'er adet
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.ultimate.em2	Her eşya Paragon +0 — 1'er adet
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.moves.drops.d	Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.virtual.value.d	Tüm para birimleri ve eşyalar oyunun içinde kalır.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subsTut.compliance.body	Abonelikler Gold, scroll ve eşya verir — Sanal $ asla. Sanal $ yalnız oynanışla kazanılır.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	trade.empty.listings.body	Satışa başlamak için envanterindeki eşyaları pazarda listele.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.selectItem	Reforge için bir eşya seç
+CryptoHighway/Localization/tr.lproj/Localizable.strings	cryptoEquip.intro	Pro ticaret üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	menu.row.itemTerminal	Item Terminal
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Take Profit	Kâr Al
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Stop Loss	Zarar Durdur
