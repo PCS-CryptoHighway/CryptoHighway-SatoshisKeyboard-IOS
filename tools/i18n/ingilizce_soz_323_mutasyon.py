@@ -29,7 +29,9 @@ TR_KUNYE = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Kunye.strings"
 EN_KUNYE = KOK / "CryptoHighway" / "Localization" / "en.lproj" / "Kunye.strings"
 KUNYE_METIN = KOK / "CryptoHighway" / "Components" / "Inventory" / "KunyeMetin.swift"
 BILGI_TR = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "terminal.icerik.tr.json"
-IOS_DOSYALAR = (BH, TR, TR_LOADOUT, TR_KUNYE, EN_KUNYE, KUNYE_METIN, BILGI_TR)
+TR_UYANIS = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "SKUyanis.strings"
+STAT_VM = KOK / "CryptoHighway" / "ViewModel" / "StatisticsViewModel.swift"
+IOS_DOSYALAR = (BH, TR, TR_LOADOUT, TR_KUNYE, EN_KUNYE, KUNYE_METIN, BILGI_TR, TR_UYANIS, STAT_VM, NOBET)
 SRV_DOSYALAR = ("src/seed/item.seed.json", "src/seed/start.ts",
                 "src/seed/sk-items.seed.ts", "src/seed/coin-esyalari.seed.ts")
 ITEM, START, SK, COIN = (f"srv:{g}" for g in SRV_DOSYALAR)
@@ -41,9 +43,9 @@ MUTASYON = [
     ("M3 Server yeni eşya adı («Eraser Lily») — liste ardından gelmedi", ITEM,
      '"name": "Eraser",', '"name": "Eraser Lily",', "L1"),
     ("M4 Server «Fire Master» → «Blaze Master»", START, "name: 'Fire Master',", "name: 'Blaze Master',", "L1"),
-    ("M5 karar «Ancient»ı düşürür", BH, '"Ancient", "Daily",', '"Daily",', "L2"),
-    ("M6 karar sırası bozulur", BH, '"Daily", "Founder",', '"Founder", "Daily",', "L3"),
-    ("M7 «Keyboard» iki dizide birden", BH, '"Ancient", "Daily",', '"Ancient", "Daily", "Keyboard",', "L2"),
+    ("M5 karar «Ancient»ı düşürür", BH, '"Again", "Ancient", "Arcade",', '"Again", "Arcade",', "L2"),
+    ("M6 karar sırası bozulur", BH, '"Founder", "Fun",', '"Fun", "Founder",', "L3"),
+    ("M7 «Keyboard» iki dizide birden", BH, '"JUP", "KEYS", "LFA",', '"JUP", "KEYS", "Keyboard", "LFA",', "L2"),
     ("M8 `.dil` yine tüm-metin yerelle (kelime düzeyi yok)", BH,
      "return kip == .dil ? IngilizceSozler.buyut(String(self), yerel: yerel) : uppercased(with: yerel)",
      "return uppercased(with: yerel)", "P1"),
@@ -65,6 +67,21 @@ MUTASYON = [
     ("M18 EN künye yine «Flame stacks»", EN_KUNYE, '= "Fire stacks cap at %@.', '= "Flame stacks cap at %@.', "R1"),
     ("M19 EN yedek aynası tek başına kayar", KUNYE_METIN, '"Fire stacks cap at %@.', '"Fire stack cap at %@.', "R1"),
     ("M20 SK Bilgi TR JSON'a «ateş yığını»", BILGI_TR, "düşenler köz. Hiçbir", "düşenler ateş yığını. Hiçbir", "R1"),
+    # Blok 327 — KARAR 57 "İngilizce kalanlar" (L2 · N4 · L5)
+    ("M21 karar «Strike»ı düşürür (First Strike → FİRST STRİKE)", BH, '"Strike", "VIRTUAL",',
+     '"VIRTUAL",', "L2"),
+    ("M22 karar «sniper»ı düşürür (anti-sniper)", BH, '"rug", "sniper", "stop",', '"rug", "stop",', "L2"),
+    ("M23 katalog «AGAIN» kazanır (karar «Again» ile yalnız harf büyüklüğü farkı)", BH,
+     '"Fetcher", "Fire",', '"AGAIN", "Fetcher", "Fire",', "L2"),
+    ("M24 liste imzası eski (ddc28792…) kalır", NOBET, 'LISTE_IMZASI = "6ed39f36501ad6cf"',
+     'LISTE_IMZASI = "ddc2879253341e9b"', "L5"),
+    ("M25 TR tablo «FİRST STRİKE» saklar", TR, "açılış sayfasındaki First Strike ile",
+     "açılış sayfasındaki FİRST STRİKE ile", "N4"),
+    ("M26 Swift literali «AGAİN» saklar", STAT_VM, 'case "lfa": return "Laser Focus Again"',
+     'case "lfa": return "LASER FOCUS AGAİN"', "N4"),
+    ("K5 TR tablo Türkçe «İLK» + İngilizce «STRIKE» büyük saklar", TR_UYANIS,
+     '"uyanis.strike.kapali" = "İlk strike henüz açık değil.";',
+     '"uyanis.strike.kapali" = "İLK STRIKE henüz açık değil.";', None),
     ("K4 Streak rolünün «alev»i (ayrı rol) değişir", TR, '"tutorialhub.sub.streak" = "Günlük alışkanlık — alevi canlı tut";',
      '"tutorialhub.sub.streak" = "Günlük alışkanlık — alevi hep canlı tut";', None),
     ("K1 BuyukHarf'ta yorum değişir", BH, "/// Yerelsiz küçük harfli arama kümesi.",
