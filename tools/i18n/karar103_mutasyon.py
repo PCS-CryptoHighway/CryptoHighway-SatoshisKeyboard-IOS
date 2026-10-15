@@ -39,6 +39,8 @@ MUTASYON = [
     ("M15 EN anahtar silinir (eksiltme)", EN, '"activity.market.subtitle" = ', '"mut.activity.market.subtitle" = ', True),
     ("M16 yazan defterden satır çıkarır (KARAR 81 c)", DEFTER, "page.trade\n", "", True),
     ("M17 defterde fazla satır", DEFTER, "page.tradeDetail\n", "page.tradeDetail\nmut.fazla\n", True),
+    ("M18 «Pair Seç» döner (K1+K6)", TR, '"terminal.selectPair" = "Çift Seç";', '"terminal.selectPair" = "Pair Seç";', True),
+    ("M19 BEKLENEN dışı satırda «pair seç» (K6)", TR, SATIR, SATIR + '\n"mut.pair" = "Önce pair seç.";', True),
     ("C1 yorumda «trade» sayılmaz", TR, SATIR, "// eski: Henüz Trade Yok\n" + SATIR, False),
     ("C2 yer tutucu adı %#@trades@ sayılmaz", TR, SATIR, SATIR + '\n"mut.yt" = "%#@trades@ işlem";', False),
     ("C3 barter önekinde «takas» serbest", TR, SATIR, SATIR + '\n"barter.mut.extra" = "Takas teklifi gönderildi.";', False),

@@ -4775,7 +4775,7 @@
 "pair.sheet.tryAgain" = "Tekrar Dene";
 "lfa.name" = "Laser Focus Again";
 "lfa.combo.firstTap" = "Laser Focus! ve";
-"terminal.selectPair" = "Pair Seç";
+"terminal.selectPair" = "Çift Seç";
 "terminal.marketPrice" = "Piyasa Fiyatı";
 "terminal.priceLoading" = "Fiyat bilgisi yükleniyor…";
 "terminal.limitPrice" = "Limit Fiyat";

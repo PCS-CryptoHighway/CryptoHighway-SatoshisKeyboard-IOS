@@ -14,7 +14,7 @@ barter dışı «takas» 0 (DENETIM-KARAR95-SAYIM-2026-10-15.md §A iOS · §B (
  (f) «Pro İşlem · Blockchain». EN değişmez; anahtar silinmez.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  K1 BEKLENEN — 19 Localizable satırı denetim metninde bayt bayt; EN anahtar var.
+  K1 BEKLENEN — 20 Localizable satırı denetim metninde bayt bayt; EN anahtar var.
   K2 TRADE — tr.lproj (.strings + .stringsdict) değerlerinde `\\btrad(e|ing|er)`
      0 (büyük/küçük, ek takılı biçimler dahil). Yer tutucu adı (`%#@trades@`)
      ve yorum satırı sayılmaz. İstisna yalnız ADIYLA (TRADE_ISTISNA): ölü
@@ -26,8 +26,10 @@ barter dışı «takas» 0 (DENETIM-KARAR95-SAYIM-2026-10-15.md §A iOS · §B (
      `errors.social.barter*` önekleri + devredilemez üçlüsü («takas edilemez»)
      + Server aynası bekleyen `sk.ajan.oyunMuGercekMi`. Stringsdict «takas» 0.
      İstisna sözü kaybederse BAYAT 🔴.
-  K5 DEFTER — `karar103_onaysiz_tr.txt` = yazılan 19 satır (KARAR 81 c).
-  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · barter «takas» ≥ 15 · BEKLENEN 19.
+  K6 PAIR — «Pair Seç» 0 (EN Select Pair = «Çift Seç»; RN 272 ile aynı söz, iOS
+     `terminal.err.pair.title` «Önce bir çift seç» ile aynı aile — orkestra ek satırı).
+  K5 DEFTER — `karar103_onaysiz_tr.txt` = yazılan 20 satır (KARAR 81 c).
+  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · barter «takas» ≥ 15 · BEKLENEN 20.
 """
 from __future__ import annotations
 import pathlib
@@ -61,6 +63,8 @@ BEKLENEN: dict[str, str] = {
     "No items yet.\\n Explore the market to start trading.": "Henüz eşya yok.\\n Marketi keşfet, işlem yapmaya başla.",
     "settings.graphics.preset.d.performance.4": "Pop, flash ve slash kalır — okunurluktan ödün verilmez",
     "showcase.limit.full": "Dolu — değiştirmek için bir yuvayı boşalt.",
+    # Orkestra ek satırı (aynı zincir): EN Select Pair → «Çift Seç» (RN 272 sözü; iOS «Önce bir çift seç»).
+    "terminal.selectPair": "Çift Seç",
 }
 # K2 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 TRADE_ISTISNA = {
@@ -130,6 +134,8 @@ def main() -> int:
                 bulgu.append(f"K2 {ad} {a[:50]} «{v[:70]}» İngilizce trade/trading/trader (KARAR 103 (a): işlem)")
         if ALIM_SATIM.search(k):
             bulgu.append(f"K3 {ad} {a[:50]} «{v[:70]}» «alım-satım» ailesi (KARAR 103 (d): işlem yap)")
+        if "pair seç" in k:
+            bulgu.append(f"K6 {ad} {a[:50]} «{v[:70]}» «Pair Seç» (Select Pair = «Çift Seç»)")
         if "takas" in k:
             if a != "<stringsdict>" and a.startswith(TAKAS_ONEK):
                 barter += 1
@@ -160,7 +166,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("barter takas", barter, 15), ("BEKLENEN", len(BEKLENEN), 19)):
+                          ("barter takas", barter, 15), ("BEKLENEN", len(BEKLENEN), 20)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -171,8 +177,8 @@ def main() -> int:
         for b in bulgu:
             print("   ·", b)
         return 1
-    print(f"✅ karar103_guard: trade/trading/trader 0 (istisna adıyla) · alım-satım 0 · takas yalnız barter · "
-          f"19 satır onay bekliyor [{ozet}]")
+    print(f"✅ karar103_guard: trade/trading/trader 0 (istisna adıyla) · alım-satım 0 · takas yalnız barter · Pair Seç 0 · "
+          f"20 satır onay bekliyor [{ozet}]")
     return 0
 
 
