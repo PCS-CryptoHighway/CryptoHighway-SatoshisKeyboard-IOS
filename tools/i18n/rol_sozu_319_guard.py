@@ -45,6 +45,21 @@
      Adlı geçici istisna `R1_ISTISNA` (harvest rolü, karar bekliyor); satır
      artık «realiz» taşımıyorsa bayat 🔴. `DUZELT46` çapası: `terminal.realizeAll`
      = `wallet.realizeAll` TR baytı (KARAR 57 aynı EN aynı TR) + defterde kalır.
+  S1 SWIFT LİTERAL TR (iOS Blok 339 · onay 46 D-3) — `.strings` dışında oyuncuya
+     görünen TR Swift dizeleri de aynı yasalarla ölçülür: E1 item · E2 Equipment ·
+     T2 ticaret/trading · H1 gerçekleş · B1 drop · R1 realiz · TK takas (KARAR
+     103 e; barter dışı 0). Kapsam (yalnız `CryptoHighway/**/*.swift`, yorumlar
+     atlanır, `\(…)` interpolasyonu yer tutucu olur):
+       (a) `CoachmarkText.tr` sözlüğü — her girişin title/body literali,
+           ASCII-only olsa da («Drop Bonusu»); anahtar
+           `CoachmarkText.tr[<anchorID>].title|body` (defter bu anahtarla yazar);
+       (b) `isTR ? "…"` / `== .tr ? "…"` üçlüsünün TR kolu;
+       (c) Türkçe harf (ç ğ ı İ ö ş ü) taşıyan her literal.
+     Kör nokta (yazılı): (a)/(b) dışındaki ASCII-only TR literal (c)'ye girmez.
+     İstisna yalnız `SWIFT_ISTISNA`da (dosya, kural, alıntı) adıyla: hukuki metin
+     (Kullanım Şartları · Disclaimer, Server aynası) Reader'da. Alıntı artık
+     hiçbir isabette yoksa bayat 🔴. `SWIFT_339` çapası: değişen 10 coachmark
+     alanı bayt bayt + defterde kalır.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -63,7 +78,8 @@
   V1 VAKUM — tr tablo ≥ 20 · taranan TR ≥ 3000 · taranan EN ≥ 3000 ·
      gate EN satırı ≥ 15 · defter dosyası var (onay 43 sonrası 0 satır kabul) ·
      ONAY39 = 61 (capReached D-3 ile yeniden açık) · ONAY43 = 3 ·
-     ONAY44 = 43 · ONAY46 = 9 · Server kökü okunur.
+     ONAY44 = 43 · ONAY46 = 9 · Swift dosya ≥ 900 · coachmark TR alanı ≥ 60 ·
+     Swift TR literal ≥ 250 · Server kökü okunur.
 """
 from __future__ import annotations
 
@@ -262,6 +278,46 @@ R1_ISTISNA: dict[tuple[str, str], str] = {
         "karar bekliyor (onay 46 D-2; öneri «Toplanıyor...», KARAR değil)",
 }
 
+# S1 — Swift literal TR (iOS Blok 339 · onay 46 D-3).
+APP = KOK / "CryptoHighway"
+COACH = "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift"
+TOS = "CryptoHighway/NewComponents/Sheets/TermsOfUseSheet.swift"
+DISCLAIMER = "CryptoHighway/ViewModel/DisclaimerViewModel.swift"
+TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
+TERNER_TR = re.compile(r'(?:\bisTR|==\s*\.tr)\s*\?\s*$')
+TAKAS = re.compile(r"[Tt]akas|TAKAS")
+_HUKUK = "hukuki metin — Reader (CLAUDE.md: hukuki metin Reader'da kalır)"
+_DISC = "Disclaimer uyum metni + Server DEFAULT_DISCLAIMERS_TR aynası (disclaimer_ayna_guard) — hukuki, Reader"
+# (dosya, kural, alıntı) → gerekçe. Alıntı o dosyanın o kurala değen bir TR literalinde durmalı.
+SWIFT_ISTISNA: dict[tuple[str, str, str], str] = {
+    (TOS, "T2", "sanal parayla ticaret ve kumar"): _HUKUK,
+    (TOS, "E1", "ve item'lar gerçek dünyada"): _HUKUK,
+    (TOS, "T2", "(Real World Trading)"): _HUKUK,
+    (TOS, "H1", "gerçekleşen tüm işlemlerden"): _HUKUK + "; rol «olmak», realize değil",
+    (DISCLAIMER, "T2", "Gerçek ticaret, transfer, saklama"): _DISC,
+    (DISCLAIMER, "T2", "gerçek dünya ticaret sonucu"): _DISC,
+}
+# iOS Blok 339: değişen 10 coachmark alanı (KARAR 94 · 103 b/d/e · 104 c · 110 b). Yeni metin defterde
+# KALIR (Swift literal için ayrı defter yok → aynı defter, anahtar = Swift sembol yolu); onay sonraki okuma.
+SWIFT_339: dict[tuple[str, str], str] = {
+    (COACH, "CoachmarkText.tr[terminal.pair].body"):
+        "Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun.",
+    (COACH, "CoachmarkText.tr[terminal.items].title"): "İşlemin",
+    (COACH, "CoachmarkText.tr[terminal.store].body"): "Sanal eşyalara ve oyuncu pazarına buradan göz at.",
+    (COACH, "CoachmarkText.tr[pro.chart].body"):
+        "Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek işlem yok.",
+    (COACH, "CoachmarkText.tr[pro.action].title"): "Action — Kapat",
+    (COACH, "CoachmarkText.tr[pro.action].body"):
+        "Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır.",
+    (COACH, "CoachmarkText.tr[streak.drop].title"): "Düşüş Bonusu",
+    (COACH, "CoachmarkText.tr[streak.drop].body"):
+        "Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur.",
+    (COACH, "CoachmarkText.tr[wallet.barbell].body"):
+        "Oyun içi Pro işlemi açmak için Barbell'i aç. Varsayılan kapalı.",
+    (COACH, "CoachmarkText.tr[equip.hero].body"):
+        "Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para.",
+}
+
 # E2 · T2 (onay 44 §L): TR değerde «Equipment» 0 · "trading" rolünde «ticaret/Trading» 0.
 EQUIPMENT = re.compile(r"(?i)(?<![a-z0-9_])equipment(?![a-z0-9_])")
 TICARET = re.compile(r"(?i)(?<![a-zçğıöşü0-9_])(?:ticaret|tİcaret|trading)", re.UNICODE)
@@ -414,6 +470,139 @@ def defter_oku(bulgu: list[str]) -> list[tuple[str, str, str]]:
     return satirlar
 
 
+_KACIS = {"n": "\n", "t": "\t", '"': '"', "\\": "\\", "'": "'", "0": "\0"}
+
+
+def swift_literaller(metin: str) -> list[tuple[int, int, str]]:
+    """(satır, başlangıç ofseti, değer) — `//` ve iç içe `/* */` yorumları atlanır; `"…"`, üç tırnaklı çok satırlı
+    ve ham `#"…"#` dizeler okunur; `\(…)` interpolasyonu «⟨⟩» yer tutucusu olur (değişken adı söz sayılmaz)."""
+    cikti: list[tuple[int, int, str]] = []
+    i, n, satir = 0, len(metin), 1
+    while i < n:
+        c = metin[i]
+        if metin.startswith("//", i):
+            j = metin.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if metin.startswith("/*", i):
+            d, j = 1, i + 2
+            while j < n and d:
+                if metin.startswith("/*", j):
+                    d, j = d + 1, j + 2
+                elif metin.startswith("*/", j):
+                    d, j = d - 1, j + 2
+                else:
+                    j += 1
+            satir += metin.count("\n", i, j)
+            i = j
+            continue
+        if c == '"' or metin.startswith('#"', i):
+            ham = c == "#"
+            bas = i + 1 if ham else i
+            uc = '"""' if metin.startswith('"""', bas) else '"'
+            kapa = uc + ("#" if ham else "")
+            j = bas + len(uc)
+            parca: list[str] = []
+            while j < n:
+                if metin.startswith(kapa, j):
+                    j += len(kapa)
+                    break
+                ch = metin[j]
+                if ch == "\\" and not ham:
+                    if metin.startswith("\\(", j):
+                        d, k = 1, j + 2
+                        while k < n and d:
+                            if metin[k] == "(":
+                                d += 1
+                            elif metin[k] == ")":
+                                d -= 1
+                            elif metin[k] == '"':
+                                k += 1
+                                while k < n and metin[k] != '"':
+                                    k += 2 if metin[k] == "\\" else 1
+                            k += 1
+                        parca.append("⟨⟩")
+                        j = k
+                        continue
+                    nx = metin[j + 1] if j + 1 < n else ""
+                    parca.append(_KACIS.get(nx, "\\" + nx))
+                    j += 2
+                    continue
+                if uc == '"' and ch == "\n":
+                    break
+                parca.append(ch)
+                j += 1
+            cikti.append((satir, i, "".join(parca)))
+            satir += metin.count("\n", i, j)
+            i = j
+            continue
+        if c == "\n":
+            satir += 1
+        i += 1
+    return cikti
+
+
+COACH_GIRIS = re.compile(r'^\s*"([^"\\]+)"\s*:\s*\(')
+
+
+def swift_tr(bulgu: list[str]) -> tuple[list[tuple[str, str, str]], dict[str, int]]:
+    """(göreli yol, anahtar, değer) — S1 kapsamı (a) coachmark sözlüğü · (b) isTR üçlüsü · (c) TR harfli."""
+    degerler: list[tuple[str, str, str]] = []
+    sayac = {"dosya": 0, "coach": 0, "terner": 0, "harf": 0}
+    coach_bulundu = False
+    for p in sorted(APP.rglob("*.swift")):
+        ad = str(p.relative_to(KOK))
+        metin = p.read_text(encoding="utf-8")
+        sayac["dosya"] += 1
+        satirlar = metin.split("\n")
+        coach_aralik: tuple[int, int] = (0, 0)
+        coach_anahtar: dict[int, str] = {}
+        if ad == COACH:
+            m = re.search(r"enum CoachmarkText\s*\{\s*static let tr:[^=]*=\s*\[", metin)
+            if m:
+                coach_bulundu = True
+                bas = metin.count("\n", 0, m.end()) + 1
+                son = bas
+                while son < len(satirlar) and not re.match(r"^\s*\]\s*$", satirlar[son - 1]):
+                    son += 1
+                coach_aralik = (bas, son)
+                for s in range(bas, son):
+                    g = COACH_GIRIS.match(satirlar[s - 1])
+                    if g:
+                        coach_anahtar[s] = g.group(1)
+        coach_satir: dict[int, list[tuple[int, str]]] = {}
+        for s, ofs, v in swift_literaller(metin):
+            if coach_aralik[0] <= s < coach_aralik[1] and s in coach_anahtar:
+                coach_satir.setdefault(s, []).append((ofs, v))
+                continue
+            once = metin[max(0, ofs - 40):ofs]
+            if TERNER_TR.search(once):
+                sayac["terner"] += 1
+                degerler.append((ad, f"L{s} isTR", v))
+            elif TR_HARF.search(v):
+                sayac["harf"] += 1
+                degerler.append((ad, f"L{s}", v))
+        for s, lits in sorted(coach_satir.items()):
+            anchor = coach_anahtar[s]
+            lits = [v for _, v in lits]
+            if lits[0] == anchor:
+                lits = lits[1:]
+            satir_metni = satirlar[s - 1]
+            baslik_literal = re.match(r'^\s*"[^"]+"\s*:\s*\(\s*"', satir_metni) is not None
+            alanlar = (["title", "body"] if baslik_literal else ["body"])
+            if not baslik_literal:
+                lits = lits[-1:]   # başlık `AppLocale.t("…")` (tablo anahtarı, söz değil) — gövde son literal
+            if len(lits) != len(alanlar):
+                bulgu.append(f"S1 {ad} satır {s} coachmark girişi okunamadı ({len(lits)} literal) — ölçülemedi")
+                continue
+            for alan, v in zip(alanlar, lits):
+                sayac["coach"] += 1
+                degerler.append((ad, f"CoachmarkText.tr[{anchor}].{alan}", v))
+    if not coach_bulundu:
+        bulgu.append(f"S1 {COACH} › CoachmarkText.tr sözlüğü bulunamadı — ölçülemedi")
+    return degerler, sayac
+
+
 def main() -> int:
     bulgu: list[str] = []
     tr, tr_sayac = topla("tr", bulgu)
@@ -529,6 +718,30 @@ def main() -> int:
         else:
             bulgu.append(f"İ2 AYRIŞMA: {ad} {a} «{v[:50]}» Server {kaynak} içinde TAM literal değil")
 
+    # S1 · Swift literal TR (iOS Blok 339)
+    sw, sw_sayac = swift_tr(bulgu)
+    s1_kural = (("E1", lambda v: ITEM.search(ITEM_DUNYA.sub("", v)), "item → eşya (KARAR 94)"),
+                ("E2", EQUIPMENT.search, "Equipment → eşya (KARAR 57)"),
+                ("T2", TICARET.search, "ticaret/trading → işlem (KARAR 103 a/d/f)"),
+                ("H1", GERCEKLES.search, "gerçekleş → kapat / sonuçlanmış (KARAR 104 / 110 c)"),
+                ("B1", DROP.search, "drop → düşüş (KARAR 110 b)"),
+                ("R1", REALIZ.search, "realize → kapat (KARAR 104 c)"),
+                ("TK", TAKAS.search, "barter dışı takas 0 (KARAR 103 e)"))
+    s1_istisna_gorulen: set[tuple[str, str, str]] = set()
+    for ad, a, v in sw:
+        for kod, ara, neden in s1_kural:
+            if not ara(v):
+                continue
+            ist = [k for k in SWIFT_ISTISNA if k[0] == ad and k[1] == kod and k[2] in v]
+            if ist:
+                s1_istisna_gorulen.update(ist)
+                continue
+            bulgu.append(f"S1·{kod} {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» {neden}")
+    for k in sorted(set(SWIFT_ISTISNA) - s1_istisna_gorulen):
+        bulgu.append(f"S1 istisna bayat: {k[0].rsplit('/', 1)[-1]} {k[1]} «{k[2]}» artık isabet değil — istisnayı sil")
+    sw_harita = {(ad, a): v for ad, a, v in sw if a.startswith("CoachmarkText.tr[")}
+    tr_harita.update(sw_harita)
+
     # K1 defter
     defter = defter_oku(bulgu)
     defter_anahtar = set()
@@ -572,6 +785,12 @@ def main() -> int:
                          "(aynı EN aynı TR, KARAR 57)")
         if (ad, a) not in defter_anahtar:
             bulgu.append(f"K1 DÜZELT46 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
+    for (ad, a), bek in sorted(SWIFT_339.items()):
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"K1 SWIFT_339 {a[:50]} «{(v or '—')[:50]}» ≠ «{bek[:50]}»")
+        if (ad, a) not in defter_anahtar:
+            bulgu.append(f"K1 SWIFT_339 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
     for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46)):
         if (ad, a) not in tr_harita:
             bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")
@@ -582,14 +801,17 @@ def main() -> int:
     for ad, sayi, alt in (("tr tablo", tr_sayac["tablo"], 20), ("taranan TR değer", taranan_tr, 3000),
                           ("taranan EN değer", taranan_en, 3000), ("gate EN satırı", gate_n, 15),
                           ("onay 39 onaylı", len(ONAY39), 61), ("onay 43 onaylı", len(ONAY43), 3),
-                          ("onay 44 onaylı", len(ONAY44), 43), ("onay 46 onaylı", len(ONAY46), 9)):
+                          ("onay 44 onaylı", len(ONAY44), 43), ("onay 46 onaylı", len(ONAY46), 9),
+                          ("Swift dosya", sw_sayac["dosya"], 900), ("coachmark TR alanı", sw_sayac["coach"], 60),
+                          ("Swift TR literal", len(sw), 250)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
     ozet = (f"TR {taranan_tr} değer ({tr_sayac['tablo']} tablo + {tr_sayac['dict']} dict + "
             f"{tr_sayac['paket']} paket + {tr_sayac['json']} JSON alanı) · EN {taranan_en} · gate EN {gate_n} · "
             f"çapa TR {len(BEKLENEN_TR)} EN {len(BEKLENEN_EN)} · defter {len(defter)} · onay 39 {len(ONAY39)} · onay 43 {len(ONAY43)} · "
-            f"onay 44 {len(ONAY44)} · onay 46 {len(ONAY46)} · Server aynası istisna {len(ISTISNA)}")
+            f"onay 44 {len(ONAY44)} · onay 46 {len(ONAY46)} · Swift TR {len(sw)} (coachmark {sw_sayac['coach']} + "
+            f"isTR {sw_sayac['terner']} + harf {sw_sayac['harf']}; {sw_sayac['dosya']} dosya) · Server aynası istisna {len(ISTISNA)}")
     if bulgu:
         print(f"🔴 rol_sozu_319_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu:
