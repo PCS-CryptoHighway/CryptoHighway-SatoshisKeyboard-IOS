@@ -67,7 +67,7 @@
 "lsa.banner.win" = "+%@ · ODAK KOMBOSU %dx";
 "lsa.banner.broken" = "%@ · KOMBO KIRILDI";
 "lsa.banner.kept" = "%@ · STEADY SCOPE KOMBOYU KORUDU";
-"lsa.banner.reflexOnly" = "%@ LASER KOŞUSUNDA ÇALIŞIR";
+"lsa.banner.reflexOnly" = "%@ LASER KOŞULARINDA ÇALIŞIR";
 "lsa.result.over" = "SEANS BİTTİ · %@";
 "lsa.result.gold" = "+%@ gold";
 "lsa.result.drops" = "%d düşüş";

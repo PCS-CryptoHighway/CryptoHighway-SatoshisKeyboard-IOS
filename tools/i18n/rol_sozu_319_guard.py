@@ -155,7 +155,9 @@
      Server aynasıdır (küçük harf taranmaz). Onay 57 §B-1: `lfk.items.empty`
      «ilk refleks zarın» koşunun adı (Server `lfa.drops.nasil[3]` + web aynı rol)
      → «ilk LASER zarın» / "first LASER roll" (`BEKLENEN_57_B1`; istisnadan çıktı,
-     `LX_ROL` doğal yakalar).
+     `LX_ROL` doğal yakalar). Onay 57 D-3 (orkestra KARARI, KARAR 57): afiş TR
+     «%@ LASER KOŞULARINDA ÇALIŞIR» (EN "RUNS" çoğulu, web baytı); onay 56
+     onayı yeniden açık (`ACILAN_57_D3`, ONAY56 = 56 − 1), yeni bayt defterde.
      Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11): TR `lsa.power.reflexOnly`
      «yalnız LASER» ONAY → `ONAY57` ters kural (deftere dönerse ya da değer
      saparsa 🔴); `BEKLENEN_D1_56` çapası kalır.
@@ -495,7 +497,8 @@ LFK_TR = "CryptoHighway/Localization/tr.lproj/SKLfk.strings"
 BEKLENEN_353_LX: dict[str, tuple[str, str]] = {  # anahtar → (EN, TR); EN aynı zamanda SKLfkMetin.enYedek
     "lfk.tab.reflex": ("LASER", "LASER"),
     "lfk.run.laser": ("LASER · combo %d", "LASER · kombo %d"),
-    "lsa.banner.reflexOnly": ("%@ WORKS IN LASER RUNS", "%@ LASER KOŞUSUNDA ÇALIŞIR"),
+    # Onay 57 D-3 (orkestra KARARI, KARAR 57): TR çoğul = EN "RUNS" ile birebir, web «LASER KOŞULARINDA» baytı.
+    "lsa.banner.reflexOnly": ("%@ WORKS IN LASER RUNS", "%@ LASER KOŞULARINDA ÇALIŞIR"),
 }
 SKM4_METIN = "CryptoHighway/SK/Bilesen/SKM4Metin.swift"
 LX_BILGI = {"en": ("CryptoHighway/SK/Bilgi/icerik/lfa.icerik.json", "src/content/sk/info/lfa.icerik.json"),
@@ -661,12 +664,15 @@ ONAY54: dict[tuple[str, str], str] = {
 }
 # Onay 56 (DENETIM-TR-ONAY-56-IOS-2026-10-16 §A/§L, başka göz; KARAR 81 c): 56/56 ONAY — Blok 351 D-1 41 · D-2 7 ·
 # Blok 353 8 (SKLfk TR 3 + stringsdict TR 5) defterden çıktı. Ters kural: deftere dönerse 🔴; değer §A metniyle bayt bayt.
-ONAY56: dict[tuple[str, str], str] = {
+# Onay 57 D-3 (orkestra KARARI; KARAR 57): afiş TR «… KOŞUSUNDA» → «… KOŞULARINDA» (EN "RUNS" çoğulu, web 6e6f983 baytı)
+# → onay 56 onayı yeniden açık: ONAY56'dan çıkar, yeni bayt defterde bekler (onay 58).
+ACILAN_57_D3: set[tuple[str, str]] = {(LFK_TR, "lsa.banner.reflexOnly")}
+ONAY56: dict[tuple[str, str], str] = {k: v for k, v in {
     **BEKLENEN_351,
     **BEKLENEN_351_D2,
     **{(LFK_TR, a): tr for a, (_en, tr) in BEKLENEN_353_LX.items()},
     **{k: v for k, v in BEKLENEN_353_CP.items() if k[0] == LZ_DICT_ONAY52},
-}
+}.items() if k not in ACILAN_57_D3}
 # KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
 SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
 KB_BASLIK = re.compile(r'CollapsibleMenuSection\(\s*title:\s*"([^"]+)"')
@@ -1401,8 +1407,10 @@ def main() -> int:
         v = onayli_deger(ad, a)
         if v != bek:
             bulgu.append(f"K1 onaylı (onay 56) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
-    if len(ONAY56) != 56:
-        bulgu.append(f"V1 VAKUM onay 56 onaylı {len(ONAY56)} ≠ 56 (351 D-1 41 · D-2 7 · 353 8)")
+    if len(ONAY56) != 56 - len(ACILAN_57_D3):
+        bulgu.append(f"V1 VAKUM onay 56 onaylı {len(ONAY56)} ≠ 56 − yeniden açılan {len(ACILAN_57_D3)} (351 D-1 41 · D-2 7 · 353 8)")
+    for (ad, a) in sorted(ACILAN_57_D3 - defter_anahtar):
+        bulgu.append(f"K1 yeniden açılan (onay 57 D-3) {a} {ad.rsplit('/', 1)[-1]} defterde yok — yeni bayt onay bekler (KARAR 81 c)")
 
     # KB · yan menü kategori başlığı (onay 50 §B-1)
     try:
