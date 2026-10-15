@@ -26,14 +26,18 @@
      sayılmaz); TR'de kesmesiz ek («Dōjōda», «DŌJŌDA») 0; EN çapaları BEKLENEN.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
-     yazan oturum satırı çıkarmaz, onay = ayrı okuma). Çapa TR satırları defterde.
+     yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
+     ONAY-39-IOS-2026-10-15): 62 satır ONAY → `ONAY39` (ters kural: deftere
+     dönerse 🔴; 9 TR çapa ayrıca BEKLENEN_TR ile bayt bayt), 3 DÜZELT
+     (`DUZELT39`) yeni metinle defterde KALIR (düşerse 🔴, sonraki okuma).
   İ1 İSTİSNA — yalnız ISTISNA'da, adıyla; iOS değeri artık «drop» taşımıyorsa
      bayat 🔴 (istisnayı sil).
   İ2 SERVER AYNASI ÖLÇÜLÜR — iOS değeri Server kaynağında TAM literal olarak
      durmalı. Server «düşüş» yazdıysa 🔴 «SERVER DİLİMİ İNDİ — aynayı yeniden
      üret, istisnayı sil»; ikisi de yoksa 🔴 AYRIŞMA.
   V1 VAKUM — tr tablo ≥ 20 · taranan TR ≥ 3000 · taranan EN ≥ 3000 ·
-     gate EN satırı ≥ 15 · defter ≥ 60 · Server kökü okunur.
+     gate EN satırı ≥ 15 · defter ≥ 3 (onay 39 sonrası kalan) · ONAY39 = 62 ·
+     Server kökü okunur.
 """
 from __future__ import annotations
 
@@ -70,6 +74,79 @@ BEKLENEN_EN: dict[tuple[str, str], str] = {
     (LZ_EN, "dojo.return.cta"): "Return to the dōjō",
     (LZ_EN, "nav.esc.dojo"): "DŌJŌ",
     (LZ_EN, "item.band.equippedDojo"): "EQUIPPED · DŌJŌ SLOT %d",
+}
+
+# K1 · Onay 39 (DENETIM-TR-ONAY-39-IOS-2026-10-15 §A/§L, başka göz; KARAR 81 c):
+# defterden silinen 62 ONAY satırı — deftere dönerse 🔴 (onay 33/34 `ONAY33` kalıbı).
+ONAY39: set[tuple[str, str]] = {
+    (LZ, 'One chain a day. Each day stacks your drop pool.'),
+    (LZ, 'Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.'),
+    (LZ, 'Earn them via Omegatsu drops or subscription rewards.'),
+    (LZ, 'lfa.drop.locked.banner'),
+    (LZ, 'LASER FOCUS AGAIN DROP RATES'),
+    (LZ, 'DROP RATE × STREAK'),
+    (LZ, 'Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.'),
+    (LZ, 'Switch filter or earn items via Omegatsu drops + Reforge.'),
+    (LZ, 'lfa.manual.a11y'),
+    (LZ, 'Drops'),
+    (LZ, 'Earn score, collect drops, repeat.'),
+    (LZ, 'Boosts Drop Rates'),
+    (LZ, 'Streak days × base rate = drop chance. 60 days = 60x rare drops.'),
+    (LZ, 'Drop Rates'),
+    (LZ, 'Streak Protocol & drop analysis'),
+    (LZ, 'equip.empty.reason'),
+    (LZ, 'createstore.empty.body'),
+    (LZ, 'highway.earn.capReached'),
+    (LZ, 'highway.earn.drop'),
+    (LZ, 'DROP RATE — BASE'),
+    (LZ, 'streak.drop.title'),
+    (LZ, 'streak.how.body'),
+    (LZ, 'empty.inventory.body'),
+    (LZ, 'caravan.sealed.body'),
+    (LZ, 'createstore.empty.listable.body'),
+    (LZ, 'inventory.filter.empty.body'),
+    (LZ, 'lfa.card.wiifm'),
+    (LZ, 'forge.scroll.source'),
+    (LZ, 'forge.status.rmRequired.none'),
+    (LZ, 'guide.drop.title'),
+    (LZ, 'lfa.tut.nav.hub.sub'),
+    (LZ, 'lfa.tut.moves.drops.t'),
+    (LZ, 'lfa.tut.flow.s4.d'),
+    (LZ, 'lfa.tut.mech.odds.t'),
+    (LZ, 'lfa.tut.mech.odds.d'),
+    (LZ, 'lfa.tut.rates.title'),
+    (LZ, 'lfa.tut.rates.basic.t'),
+    (LZ, 'lfa.tut.rates.normal.t'),
+    (LZ, 'lfa.tut.rates.paragon.t'),
+    (LZ, 'lfa.tut.rates.ancient.t'),
+    (LZ, 'lfa.tut.rates.primal.t'),
+    (LZ, 'streak.tut.sec.drop'),
+    (LZ, 'streak.tut.drop.5'),
+    (LZ, 'streak.tut.anticheat.3'),
+    (LZ, 'streak.tut.tips.2'),
+    (LZ, 'purchase.drop.title'),
+    (LZ, 'forge.err.gold'),
+    (LZ, 'forge.err.masterNone'),
+    (LZ, 'ev.card.sub'),
+    (LZ, 'onboarding.point.streak.multiplies'),
+    ('ContentPacks/anteroom/Anteroom.tr.strings.pending', 'anteroom.shortlist.empty.reason'),
+    (LZ, 'forge.rfm.exempt'),
+    (LZ, 'RefineMaster is exempt from this check'),
+    (LZ, 'guest.entry.disabledBody'),
+    (LZ, 'pnl.unrealized'),
+    (LZ, 'pnl.realized'),
+    (LZ, 'wallet.unrealizedPnl'),
+    (LZ, 'Unrealized PNL'),
+    (LZ, 'terminal.err.stalled.body'),
+    (LZ, 'a11y.esc.hint'),
+    ('CryptoHighway/Localization/tr.lproj/Loadout.strings', 'loadout.dial.fire'),
+    ('CryptoHighway/Localization/tr.lproj/Kunye.strings', 'kunye.effect.FIRE_MASTER'),
+}
+# 3 DÜZELT (§B bayt bayt) — yeni metinle defterde kalır, onayı sonraki okuma (onay 43).
+DUZELT39: set[tuple[str, str]] = {
+    (LZ, "equip.empty.reason.keyboard"),
+    (LZ, "The market is not open. Items come from drops — free, for everyone, right now."),
+    (LZ, "empty.wallet.items.body"),
 }
 
 # A2 · unvan: EN = TR özel ad (Tally sigil adı), «kapı» istemez.
@@ -262,22 +339,28 @@ def main() -> int:
             bulgu.append(f"K1 DEFTER {a[:50]} {ad} içinde yok")
         elif guncel != v:
             bulgu.append(f"K1 DEFTER BAYAT {a[:50]}: defter «{v[:40]}» ≠ tablo «{guncel[:40]}»")
-    for (ad, a) in BEKLENEN_TR:
-        if (ad, a) not in defter_anahtar:
-            bulgu.append(f"K1 çapa {a[:50]} onaysız defterde yok (KARAR 81)")
+    for (ad, a) in sorted(ONAY39 & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 39) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a) in sorted(set(BEKLENEN_TR) - ONAY39):
+        bulgu.append(f"K1 çapa {a[:50]} onay 39 kümesinde yok — çapa onaylı olmalı")
+    for (ad, a) in sorted(DUZELT39 - defter_anahtar):
+        bulgu.append(f"K1 DÜZELT (onay 39 §B) {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
+    for (ad, a) in sorted(ONAY39 | DUZELT39):
+        if (ad, a) not in tr_harita:
+            bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")
 
     # V1
     taranan_tr = len(tr)
     taranan_en = len(en)
     for ad, sayi, alt in (("tr tablo", tr_sayac["tablo"], 20), ("taranan TR değer", taranan_tr, 3000),
                           ("taranan EN değer", taranan_en, 3000), ("gate EN satırı", gate_n, 15),
-                          ("defter satırı", len(defter), 60)):
+                          ("defter satırı", len(defter), 3), ("onay 39 onaylı", len(ONAY39), 62)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
     ozet = (f"TR {taranan_tr} değer ({tr_sayac['tablo']} tablo + {tr_sayac['dict']} dict + "
             f"{tr_sayac['paket']} paket + {tr_sayac['json']} JSON alanı) · EN {taranan_en} · gate EN {gate_n} · "
-            f"çapa TR {len(BEKLENEN_TR)} EN {len(BEKLENEN_EN)} · defter {len(defter)} · "
+            f"çapa TR {len(BEKLENEN_TR)} EN {len(BEKLENEN_EN)} · defter {len(defter)} · onay 39 {len(ONAY39)} · "
             f"Server aynası istisna {len(ISTISNA)}")
     if bulgu:
         print(f"🔴 rol_sozu_319_guard: {len(bulgu)} bulgu [{ozet}]")

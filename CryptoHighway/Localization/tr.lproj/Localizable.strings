@@ -865,7 +865,7 @@
 "currency.rule.wallet" = "Asla satılmaz — oyunda kazanılır.";
 "equip.empty.title" = "Kuşanılacak item yok";
 "equip.empty.reason" = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe şans artar.";
-"equip.empty.reason.keyboard" = "Klavyeyi LFA düşüşlerinden ya da pazardan kazan, sonra burada kuşanıp trade et.";
+"equip.empty.reason.keyboard" = "Klavyeyi LFA düşüşlerinden ya da pazardan kazan, sonra burada kuşanıp işlem yap.";
 "equip.empty.cta" = "Laser Focus Again'i Aç";
 "sales.empty.title" = "Henüz satış yok";
 "sales.empty.reason" = "LFA'da kazandığın item'ler pazara konabilir — satışların burada görünür.";
@@ -1092,7 +1092,7 @@
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Mühürlü.";
 "The VIP hall is not open. When it is, your lifetime points will already be counted." = "VIP salonu açık değil. Açıldığında ömür boyu puanların çoktan sayılmış olacak.";
-"The market is not open. Items come from drops — free, for everyone, right now." = "Pazar açık değil. Item'lar düşüşlerden gelir — ücretsiz, herkese, şu anda.";
+"The market is not open. Items come from drops — free, for everyone, right now." = "Pazar açık değil. Eşyalar düşüşlerden gelir — ücretsiz, herkese, şu anda.";
 "Monthly plans. What they deliver is listed before you pay." = "Aylık planlar. Ne verdikleri, ödemeden önce yazılı.";
 "Season 1 closes soon. What you have already earned does not burn when it ends." = "Sezon 1 yakında kapanıyor. Zaten kazandığın şey, sezon bitince yanmaz.";
 "Season 1 closes soon. Buy the lane now and what you have already earned on it stays yours." = "Sezon 1 yakında kapanıyor. Şeridi şimdi al; üzerinde zaten kazandığın şey senin kalır.";
@@ -1479,7 +1479,7 @@
 
 /* E-03 lock-step. "LFA", "combo", "drop" ÇEVRİLMEZ (F3.1 [K]). */
 "empty.wallet.items.title" = "Henüz item yok";
-"empty.wallet.items.body" = "Düşüş kazanmak için LFA oyna — nadir kombo, nadir item.";
+"empty.wallet.items.body" = "Düşüş kazanmak için LFA oyna — nadir kombo, nadir eşya.";
 
 /* E-05 lock-step. "Gold" ve "P1X" ÇEVRİLMEZ (F3.1 [K]). */
 "insufficient.cta.getGold" = "Gold Al";
