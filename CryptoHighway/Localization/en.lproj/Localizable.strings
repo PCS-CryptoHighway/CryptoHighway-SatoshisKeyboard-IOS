@@ -1477,7 +1477,7 @@
 // E-16 (2026-08-12) — LFA Laser: sunucunun yapmadığı işi vaat eden üç satır.
 // Yield yalnız GEÇEN SÜREden hesaplanıyor (tycoon.service.ts:26); item/master
 // girdisi YOK. 12 saat tavanı doğru (MAX_OFFLINE_HOURS = 12) ve korundu.
-"lfa.laser.blurb" = "The laser runs on what you built. It holds up to 12 hours — come back and take it.";
+"lfa.laser.blurb" = "The laser runs on what you built — come back and take it.";
 "lfa.laser.rate" = "%@ / HOUR";
 "lfa.laser.status.none" = "Nothing waiting. The laser fills while you are gone.";
 "lfa.laser.status.ready" = "Tap to harvest what the laser built while you were away.";
@@ -1795,7 +1795,7 @@
    kendi sesini taşır ve zaten kanonik: "oda" dili (lfa.omegatsu.chamberOpen).
    Doktrin İDDİA ETMEZ (B0 dürüstlüğü), diğer üçüyle aynı ritimde, temiz çevrilir. */
 "lfa.card.invite.neutral" = "the chamber is open. tap to begin";
-"lfa.laser.harvestBody" = "What the laser built while you were gone. It stops filling at 12 hours.";
+"lfa.laser.harvestBody" = "What the laser built while you were gone.";
 "lfa.laser.harvestEmpty" = "Nothing built yet — the laser needs about a minute since your last claim.";
 "wallet.barbell.what.title" = "What is Barbell Strategy?";
 "wallet.barbell.what.body" = "The Barbell Strategy splits your resources into two pools: a safe pool (90%) and an action pool (10%). This prevents you from risking all your Virtual $ on a single move.";

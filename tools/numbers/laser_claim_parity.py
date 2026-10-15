@@ -23,10 +23,31 @@ kapsam kararıdır, yarım iş değil: oradaki kullanım bir ÇIKTININ ADI'dır 
 zahmetsizlik İMA ETMEZ. Yasak olan vaat diliydi ("keeps burning while
 you're away", "yield accrued") ve o kaldırıldı.
 
+═══ TAVAN DTO YOLUNA TAŞINDI (iOS Blok 348 eki · onay 52 D-4 · KARAR 109/112) ═══
+Eski 2. yasa "blurb sunucunun 12'sini yazıyor mu" diye bakıyordu: sayı metne
+GÖMÜLÜYDÜ, nöbet yalnız eşitliği ölçüyordu (Server değişirse metin bayatlar,
+nöbet kırmızı olur ama ekran o güne dek yanlış sayı basardı). Gösterilen sayı
+motorun sayısıdır (KARAR 109): tavan artık önizleme DTO'sunun `maxHours`undan
+gelir. Yasa gevşemedi, yer değiştirdi:
+  T1 SAYISIZ    `lfa.laser.blurb` + `lfa.laser.harvestBody` (DTO okunamazken
+                çizilen varyant) ve bütün `lfa.laser.*` değerleri Server
+                tavanını rakamla yazmaz; varyantlarda hiç rakam yok.
+  T2 JETON      stringsdict `lfa.laser.blurb.tavan` + `lfa.laser.status.capped`
+                (EN+TR) `%#@hours@` jetonu taşır, biçimde rakam yok, `d` tipi;
+                EN one/other `%d hour`/`%d hours`.
+  T3 ROL        `blurb.tavan` = sayısız blurb'ün aynı cümlesi + tavan yan
+                cümlesi (EN ". It holds up to %#@hours@" · TR ". En fazla
+                %#@hours@ tutar"); kalan bayt aynı.
+  T4 YOL        `LFALaserView` tavanı önizlemeden (`tavanSaat`) çoğulla basar,
+                yoksa sayısız blurb; mühürlü `PassiveHarvestSheet` aynı kural
+                (`maxHours` → `status.capped`, yoksa `harvestBody`).
+  Server `MAX_OFFLINE_HOURS` okunmazsa VAKUM (ölçülemedi).
+
 Çıkış kodu: ihlal varsa 1.
 """
 from __future__ import annotations
 
+import plistlib
 import re
 import sys
 from pathlib import Path
@@ -41,6 +62,16 @@ SUNUCU_ADAYLARI = [
     *ortak_adaylar("kardes", "kok"),
 ]
 SERVIS_REL = Path("src/features/v3-tycoon/tycoon.service.ts")
+EKRAN = IOS_KOK / "CryptoHighway" / "View" / "Main" / "Game" / "LFALaserView.swift"
+SHEET = IOS_KOK / "CryptoHighway" / "View" / "Main" / "Game" / "PassiveHarvestSheet.swift"
+SD = {d: IOS_KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Localizable.stringsdict" for d in ("en", "tr")}
+# T3: sayısız cümle → tavanlı cümle (yalnız tavan yan cümlesi eklenir)
+TAVAN_YAN = {"en": ". It holds up to %#@hours@ — ", "tr": ". En fazla %#@hours@ tutar — "}
+
+
+def yorumsuz_swift(metin: str) -> str:
+    metin = re.sub(r"/\*.*?\*/", "", metin, flags=re.S)
+    return "\n".join(re.sub(r"//.*$", "", s) for s in metin.splitlines())
 
 
 def dize(dosya: Path, anahtar: str) -> str | None:
@@ -99,12 +130,56 @@ def main() -> int:
         if not re.search(r"dakika", tr_bos, re.I):
             ihlaller.append(f"TR: aynı eksik — dakika ölçeği yok (ikiz açık).")
 
-    # ── 2. TAVAN PARİTESİ: 12 saat iddiası koddan gelmeli
-    if str(tavan_saat) not in en_blurb:
-        ihlaller.append(
-            f"`lfa.laser.blurb` sunucunun tavanını ({tavan_saat} saat) söylemiyor — "
-            "iddia ile motor ayrışır."
-        )
+    # ── 2. TAVAN DTO'DAN (T1–T4; KARAR 109 · 112)
+    sd_bicim: dict[str, str] = {}
+    for dil, tablo in (("en", EN), ("tr", TR)):
+        metin = tablo.read_text(encoding="utf-8")
+        for k in ("lfa.laser.blurb", "lfa.laser.harvestBody"):
+            v = dize(tablo, k) or ""
+            if re.search(r"\d", v):
+                ihlaller.append(f"T1 {dil} `{k}` «{v}» rakam taşıyor — sayısız varyant olmalı, tavan DTO'dan")
+        for m in re.finditer(r'^"(lfa\.laser\.[\w.]+)" = "((?:[^"\\]|\\.)*)";$', metin, re.M):
+            if re.search(r"(?<!\d)" + str(tavan_saat) + r"(?!\d)", m.group(2)):
+                ihlaller.append(f"T1 {dil} `{m.group(1)}` Server tavanını ({tavan_saat}) metne gömüyor")
+        try:
+            sd = plistlib.loads(SD[dil].read_bytes())
+        except (OSError, plistlib.InvalidFileException):
+            print(f"🔴 ÖLÇÜLEMEDİ: {SD[dil].name} ({dil}) okunamadı.")
+            return 1
+        for k in ("lfa.laser.blurb.tavan", "lfa.laser.status.capped"):
+            g = sd.get(k)
+            if not isinstance(g, dict) or not isinstance(g.get("hours"), dict):
+                ihlaller.append(f"T2 {dil} stringsdict `{k}` yok ya da `hours` değişkeni yok")
+                continue
+            bicim, h = g.get("NSStringLocalizedFormatKey", ""), g["hours"]
+            if "%#@hours@" not in bicim or re.search(r"\d", bicim):
+                ihlaller.append(f"T2 {dil} `{k}` biçimi «{bicim}» jetonsuz ya da rakamlı")
+            if h.get("NSStringFormatValueTypeKey") != "d" or "%d" not in (h.get("other") or ""):
+                ihlaller.append(f"T2 {dil} `{k}` çoğul `other` «{h.get('other')}» `%d` değil")
+            if dil == "en" and (h.get("one"), h.get("other")) != ("%d hour", "%d hours"):
+                ihlaller.append(f"T2 en `{k}` one/other «{h.get('one')}»/«{h.get('other')}»")
+            sd_bicim[f"{dil}:{k}"] = bicim
+        blurb = dize(tablo, "lfa.laser.blurb") or ""
+        bek = blurb.replace(" — ", TAVAN_YAN[dil], 1) if blurb.count(" — ") == 1 else None
+        if bek is None or sd_bicim.get(f"{dil}:lfa.laser.blurb.tavan") != bek:
+            ihlaller.append(f"T3 {dil} `blurb.tavan` «{sd_bicim.get(f'{dil}:lfa.laser.blurb.tavan')}» ≠ "
+                            f"sayısız blurb + tavan yan cümlesi «{bek}»")
+    for ad, yol, desenler in (
+        ("LFALaserView", EKRAN, (r'AppLocale\.plural\(\s*"lfa\.laser\.blurb\.tavan"\s*,\s*Int\(',
+                                 r"if let tavan = gorunum\.tavanSaat", r'AppLocale\.t\(\s*"lfa\.laser\.blurb"\s*\)')),
+        ("PassiveHarvestSheet", SHEET, (r'AppLocale\.plural\(\s*"lfa\.laser\.status\.capped"\s*,\s*Int\(\s*o\.maxHours',
+                                         r"case \.okundu\(let o\) = tycoonVM\.onizleme",
+                                         r'AppLocale\.t\(\s*"lfa\.laser\.harvestBody"\s*\)')),
+    ):
+        if not yol.exists():
+            print(f"🔴 ÖLÇÜLEMEDİ: {yol.name} yok.")
+            return 1
+        kod = yorumsuz_swift(yol.read_text(encoding="utf-8"))
+        for d in desenler:
+            if not re.search(d, kod):
+                ihlaller.append(f"T4 {ad}: `{d}` yok — tavan DTO yolundan basılmıyor")
+        if re.search(r'LocalizedStringKey\(\s*"lfa\.laser\.(blurb|harvestBody)"', kod):
+            ihlaller.append(f"T4 {ad}: sayısız varyant DTO dalı olmadan çiziliyor")
 
     # ── 3. ZAHMETSİZLİK DİLİ (§4.5: 'zahmetsizlik ima eden her cümle ihlaldir')
     YASAK = [
@@ -119,6 +194,7 @@ def main() -> int:
         for k in ("lfa.laser.blurb", "lfa.laser.harvestBody", "lfa.laser.status.none",
                   "lfa.laser.status.ready", "lfa.laser.harvestEmpty")
     )
+    tum_metin += " " + " ".join(sd_bicim.values())
     for desen, aciklama in YASAK:
         if re.search(desen, tum_metin, re.I):
             ihlaller.append(f"Laser metninde zahmetsizlik dili: {aciklama}")
@@ -136,7 +212,7 @@ def main() -> int:
 
     print("✅ LAZER HASAT PARİTESİ TAM")
     print(f"   · eşik: sunucu {esik_saat} sa (~{esik_dakika:.0f} dk) ↔ metin dakika ölçeğinde")
-    print(f"   · tavan: sunucu {tavan_saat} sa ↔ metinde yazılı")
+    print(f"   · tavan: sunucu {tavan_saat} sa ↔ metne gömülü değil, DTO `maxHours` → stringsdict (blurb + capped, EN+TR); okunamazken sayısız varyant")
     print("   · zahmetsizlik dili yok — çerçeve 'senin kurduğun şey çalışıyor'")
     return 0
 

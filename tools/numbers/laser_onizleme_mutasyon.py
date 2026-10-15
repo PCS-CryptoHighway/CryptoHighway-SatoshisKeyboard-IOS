@@ -98,8 +98,11 @@ MUTASYON = [
      "# değer çapalarla bayt bayt).\nCryptoHighway/Localization/tr.lproj/Localizable.stringsdict\tlfa.laser.status.capped/hours/other\t%d saatte\n", True),
     ("M26 Server önizleme `canClaim` taşımaz", "srv:" + SRV,
      "    canClaim: await pasifHasatUygunMu(userId),\n", "", True),
-    ("M27 Server tavan değişir (harvestBody rolü ölçülemez)", "srv:" + SRV,
-     "const MAX_OFFLINE_HOURS = 12;", "const MAX_OFFLINE_HOURS = 24;", True),
+    ("C4 Server tavan değişir → iOS metni sayısız, nöbet yeşil kalır (D-4: sayı DTO'dan)", "srv:" + SRV,
+     "const MAX_OFFLINE_HOURS = 12;", "const MAX_OFFLINE_HOURS = 24;", False),
+    ("M27 harvestBody yeniden tavan rakamı taşır (rol kırılır)", TR_LZ,
+     '"lfa.laser.harvestBody" = "Sen yokken lazerin ürettiği.";',
+     '"lfa.laser.harvestBody" = "Sen yokken lazerin ürettiği. 12 saatte dolmayı bırakır.";', True),
     ("C0 Server oran değişir → nöbet yeni Server değerini arar (iOS kodunda yok, yeşil)", "srv:" + SRV,
      "const P1X_PER_HOUR = 1_500_000;", "const P1X_PER_HOUR = 2_000_000;", False),
     # onay 51 §D (L9 tek ad)

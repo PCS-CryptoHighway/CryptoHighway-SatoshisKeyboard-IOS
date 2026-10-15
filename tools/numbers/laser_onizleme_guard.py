@@ -32,8 +32,8 @@ doğdu; iOS aynı durumlara iner: ready · none · OFFLINE · canClaim:false · 
   L6  403         Hasat 403 `ACCOUNT_LINK_REQUIRED` → `.presentAccountLink`
                   ("lfa_laser"), KARAR 53/36 bağlama yolu.
   L7  METİN       `lfa.laser.status.capped` (stringsdict) EN/TR = mevcut
-                  `lfa.laser.harvestBody` cümlesi, tavan sayısı yerine çoğul
-                  jetonu (Server MAX_OFFLINE_HOURS ile ölçülür); TR satırları onay 52'de
+                  `lfa.laser.harvestBody` (sayısız varyant, onay 52 D-4) + tavan
+                  yan cümlesi, sayı çoğul jetonuyla DTO'dan; biçim onay 52 baytı; TR satırları onay 52'de
                   ONAY: `karar110_onaysiz_tr.txt`e dönerse 🔴 (ters kural).
   L8  FİKSTÜR     gerçek `TycoonOnizleme.swift` derlenir ve koşar (ÇÖZ ·
                   OFFLINE · READY · NONE · TAVAN · KAPI · CLAIM0).
@@ -81,6 +81,8 @@ SRV_SERVIS = SRV / "src/features/v3-tycoon/tycoon.service.ts"
 
 TR_DICT_REL = "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict"
 TR_LZ_REL = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+ONAY52_CAPPED = {"en": "What the laser built while you were gone. It stops filling at %#@hours@.",
+                 "tr": "Sen yokken lazerin ürettiği. %#@hours@ dolmayı bırakır."}
 # L9 · onay 51 §D bayt bayt (D-1 RN 340 `lfa.laser.info.yieldTitle` emojisiz · D-3 onay 51 adayı)
 TEK_AD = {
     "en": {"lfa.laser.harvestTitle": "Laser Yield — Server Harvest",
@@ -269,11 +271,13 @@ def main() -> int:
         ihlal.append("L6 hasat 403 `ACCOUNT_LINK_REQUIRED` bağlama yoluna (`.presentAccountLink` \"lfa_laser\") gitmiyor")
 
     # ── L7 · metin ───────────────────────────────────────────────────────
-    saat = sabit["saat"]
-    for dil, jeton_eski, other_bek in (("en", f"{saat} hours", "%d hours"), ("tr", f"{saat} saatte", "%d saatte")):
+    # Blok 348 eki (onay 52 D-4): `harvestBody` artık sayısız varyant (DTO okunamazken);
+    # tavan cümlesi = o cümle + tavan yan cümlesi, sayı jetonla `maxHours`tan. Biçim onay 52 baytı.
+    for dil, yan, other_bek in (("en", " It stops filling at %#@hours@.", "%d hours"),
+                                ("tr", " %#@hours@ dolmayı bırakır.", "%d saatte")):
         govde_metni = strings_degeri(LOC / f"{dil}.lproj/Localizable.strings", "lfa.laser.harvestBody")
-        if govde_metni is None or jeton_eski not in govde_metni:
-            return vakum(f"{dil} `lfa.laser.harvestBody` «{jeton_eski}» taşımıyor (rol çapası)")
+        if govde_metni is None:
+            return vakum(f"{dil} `lfa.laser.harvestBody` yok (rol çapası)")
         try:
             sd = plistlib.loads((LOC / f"{dil}.lproj/Localizable.stringsdict").read_bytes())
             giris = sd["lfa.laser.status.capped"]
@@ -281,17 +285,17 @@ def main() -> int:
         except (OSError, KeyError, TypeError, plistlib.InvalidFileException):
             ihlal.append(f"L7 {dil} stringsdict `lfa.laser.status.capped` yok")
             continue
-        bek = govde_metni.replace(jeton_eski, "%#@hours@")
-        if bicim != bek:
-            ihlal.append(f"L7 {dil} biçim «{bicim}» ≠ harvestBody rolü «{bek}»")
+        if bicim != ONAY52_CAPPED[dil]:
+            ihlal.append(f"L7 {dil} biçim «{bicim}» ≠ onay 52 «{ONAY52_CAPPED[dil]}»")
+        if bicim != govde_metni + yan:
+            ihlal.append(f"L7 {dil} biçim «{bicim}» ≠ harvestBody rolü «{govde_metni + yan}»")
         if h.get("other") != other_bek or h.get("NSStringFormatValueTypeKey") != "d":
             ihlal.append(f"L7 {dil} çoğul `other` «{h.get('other')}» ≠ «{other_bek}»")
         if dil == "en" and h.get("one") != "%d hour":
             ihlal.append(f"L7 en çoğul `one` «{h.get('one')}» ≠ «%d hour»")
         if dil == "tr":
             defter = DEFTER.read_text(encoding="utf-8")
-            for yol, deger in (("lfa.laser.status.capped/NSStringLocalizedFormatKey", bicim),
-                               ("lfa.laser.status.capped/hours/other", h.get("other"))):
+            for yol in ("lfa.laser.status.capped/NSStringLocalizedFormatKey", "lfa.laser.status.capped/hours/other"):
                 if f"{TR_DICT_REL}\t{yol}\t" in defter:
                     ihlal.append(f"L7 TR `{yol}` onaylı (onay 52) deftere döndü — ters kural (KARAR 81 c)")
 

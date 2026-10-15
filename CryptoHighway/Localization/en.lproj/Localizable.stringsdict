@@ -724,6 +724,24 @@
 			<string>%d hours</string>
 		</dict>
 	</dict>
+	<!-- iOS Blok 348 eki (onay 52 D-4 · KARAR 109/112): hero blurb'ün tavanlı biçimi — sayı önizleme DTO'sunun
+	     `maxHours`undan; DTO okunamazken sayısız `lfa.laser.blurb` çizilir. -->
+	<key>lfa.laser.blurb.tavan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>The laser runs on what you built. It holds up to %#@hours@ — come back and take it.</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d hour</string>
+			<key>other</key>
+			<string>%d hours</string>
+		</dict>
+	</dict>
 	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->
 	<key>sk.arcade.tahta.oyuncu</key>
 	<dict>

@@ -71,6 +71,15 @@ struct LFALaserView: View {
         }
     }
 
+    /// Hero cümlesi: tavan Server'dan biliniyorsa tavanlı çoğul biçim, yoksa
+    /// sayısız biçim (OFFLINE / yükleniyor). Tavan metne gömülmez.
+    private var blurbMetni: String {
+        if let tavan = gorunum.tavanSaat ?? tycoonVM.harvestResult?.maxHours {
+            return AppLocale.plural("lfa.laser.blurb.tavan", Int(tavan.rounded(.down)))
+        }
+        return AppLocale.t("lfa.laser.blurb")
+    }
+
     /// Kartın tek kaynağı (iOS Blok 348): önizleme + son hasat yanıtı.
     private var gorunum: LaserHasatGorunumu {
         LaserHasatGorunumu.hesapla(tycoonVM.onizleme, sonucClaimed: tycoonVM.harvestResult?.claimed)
@@ -118,7 +127,9 @@ struct LFALaserView: View {
                 // yerine getirilmeyen bir söz (Authenticity yasa-4).
                 // 12 SAAT KALIYOR — o DOĞRU (`MAX_OFFLINE_HOURS = 12`).
                 // Mekaniğe dokunulmadı; yalnız iddia gerçeğe indirildi.
-                Text(LocalizedStringKey("lfa.laser.blurb"))
+                // Blok 348 eki (onay 52 D-4 · KARAR 109): tavan önizlemenin
+                // `maxHours`undan; okunmamışken sayısız cümle (sayı uydurulmaz).
+                Text(blurbMetni)
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
