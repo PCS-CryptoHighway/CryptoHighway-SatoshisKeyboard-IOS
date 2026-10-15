@@ -98,6 +98,7 @@ def semboller(h, rows4, ust=8):
             continue
         a, b = x["baslangic_s"], x["baslangic_s"] + x["sure_ms"] / 1000
         yaprak, uyg, pay = collections.Counter(), collections.Counter(), collections.Counter()
+        cagiran = collections.Counter()
         for t, w, f, bn in rows4:
             if not (a <= t <= b) or not f:
                 continue
@@ -107,6 +108,10 @@ def semboller(h, rows4, ust=8):
             leaf = f[0]
             if "swift_conformsToProtocol" in leaf:
                 pay["conformance"] += w
+                # Conformance taramasını KİM istedi: çalışma zamanı dışındaki ilk çerçeve
+                # (SwiftUI/Combine/AG mekanizması — makeBody · DynamicPropertyCache · applyFields …)
+                kim = next((q for q, k in zip(f, bn) if k not in ("libswiftCore.dylib", "libobjc.A.dylib", "libdyld.dylib", "dyld_sim", "libsystem_platform.dylib")), "?")
+                cagiran[kim] += w
             elif any("DecodedMetadataBuilder" in q or "decodeMangledType" in q
                      or "swift_getGenericMetadata" in q or "swift_checkMetadataState" in q for q in f):
                 pay["metadata"] += w
@@ -117,7 +122,8 @@ def semboller(h, rows4, ust=8):
         out.append({"bas_s": round(a, 1), "sure_ms": round(x["sure_ms"]),
                     "pay": {k: round(v) for k, v in pay.most_common()},
                     "yaprak": [(k, round(v)) for k, v in yaprak.most_common(ust)],
-                    "uygulama": [(k, round(v)) for k, v in uyg.most_common(ust)]})
+                    "uygulama": [(k, round(v)) for k, v in uyg.most_common(ust)],
+                    "conformance_cagiran": [(k, round(v)) for k, v in cagiran.most_common(ust)]})
     return out
 
 
@@ -227,6 +233,10 @@ def yaz(s):
             print("    uygulama çerçevesi (yaprağa en yakın CryptoHighway):")
             for k, v in c["uygulama"]:
                 print(f"      {v:5} ms  {k[:110]}")
+            if c.get("conformance_cagiran"):
+                print("    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):")
+                for k, v in c["conformance_cagiran"]:
+                    print(f"      {v:5} ms  {k[:110]}")
     ht = s["hangs_toplam"]
     if isinstance(ht, list):
         print("  izin tamamı hang:", ", ".join(f"{y['baslangic_s']:.1f}s {y['sure_ms']:.0f} ms" for y in ht) or "0")

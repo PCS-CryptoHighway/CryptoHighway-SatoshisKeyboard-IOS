@@ -28,6 +28,13 @@ Y4 Eksiltme yok: `ActivityView` `.refreshable` gövdesi ve `LFAGame`
 Y5 Ölçüm aracı yerinde: `scripts/kaydirma-olc.sh` `xctrace record`u
    `perl -e 'alarm` sınırıyla koşar; `scripts/kaydirma-trace-oku.py`
    hang başına sembol dökümü basar (`def semboller` + `UYGULAMA_IKILISI`).
+Y7 Activity'nin ilk ağacı (`AKTIVITE_DOSYALARI`) ve Pro kökü (`CryptoView`):
+   HİÇBİR `.onAppear` gövdesi başka VM'lerin ağ çağrısını da taşımaz
+   (`fetchIfStale` · `fetchToday` · `fetchSignalProgress` · `getUserItems` ·
+   `getUserWallet` · `getPnlStats` · `refreshPositions` · `marketVM.start`);
+   izde `SignalViewModel.isProgressLoading.setter` 13 ms · `TrueMindViewModel
+   .isLoading.setter` 5 ms aynı turdaydı. Kapsam bu iki ekranın ağacıdır
+   (ölçülen ekranlar); uygulama geneli Y1'in LFA ailesiyle sınırlı.
 Y6 Pro kökü (`CryptoView`) grafiği ilk kuruluş turunda kurmaz (Ö1 emsali
    `SKFiyatGrafigi`): `TradingChart(` tipte tek yerde, `proGrafik` gövdesinin
    `if proGrafikHazir {` dalında; `body`de yok · bayrak `@State private var
@@ -54,6 +61,18 @@ OKU = KOK / "scripts" / "kaydirma-trace-oku.py"
 AG_CAGRILARI = ("fetchAllBadgeSlots", "fetchBadgeStatus", "fetchEquippedItems", "fetchAvailableItems",
                 "fetchCryptoEquippedItems", "fetchCryptoAvailableItems", "getLfaItems")
 AG_DESENI = re.compile(r"\.(" + "|".join(AG_CAGRILARI) + r")\s*\(")
+GENIS_AG = ("fetchIfStale", "fetchToday", "fetchSignalProgress", "getUserItems", "getUserWallet",
+            "getPnlStats", "refreshPositions", "start")
+GENIS_DESENI = re.compile(r"\b(?:\w+(?:\.shared)?)\.(" + "|".join(GENIS_AG) + r")\s*\(")
+AKTIVITE_DOSYALARI = [
+    "View/Main/Activity/ActivityView.swift", "View/Main/Terminal/CryptoView.swift",
+    "NewComponents/Activity/CharacterHeroCard.swift", "Components/TrueMind/TrueMindCard.swift",
+    "NewComponents/Activity/GameModulesCard.swift", "NewComponents/Activity/DailyReturnActivityCard.swift",
+    "NewComponents/Activity/DailyChallengeActivityCard.swift", "NewComponents/Activity/QuestStripView.swift",
+    "NewComponents/Activity/OrderPresenceCard.swift", "NewComponents/Common/IdentityLinesRail.swift",
+    "NewComponents/Activity/LFAEquipmentSection.swift", "NewComponents/Activity/LFABadgeSection.swift",
+    "NewComponents/Terminal/MarketProvenanceLine.swift",
+]
 
 # Y2 — dosya → `.task` gövdesinde beklenen çağrılar (literal).
 TASK_YERLERI = {
@@ -68,8 +87,18 @@ TASK_YERLERI = {
     "View/Main/Game/CryptoEquipmentView.swift": ["lfaVM.fetchCryptoEquippedItems()"],
     "View/Main/Profile/ProfileSubViews/ItemStageView.swift": ["lfaVM.fetchEquippedItems()", "lfaVM.fetchAvailableItems()",
                                                              "lfaVM.fetchCryptoEquippedItems()", "lfaVM.fetchCryptoAvailableItems()"],
-    "View/Main/Activity/ActivityView.swift": ["lfaVM.fetchEquippedItems()"],
+    "View/Main/Activity/ActivityView.swift": ["lfaVM.fetchEquippedItems()", "pnlStatsVM.getPnlStats()",
+                                              "positionsVM.refreshPositions(forceRefresh: true)"],
     "Components/Signal/LFAButton.swift": ["lfaVM.fetchEquippedItems()"],
+    "NewComponents/Activity/CharacterHeroCard.swift": ["signalVM.fetchSignalProgress()", "userVM.getUserItems()"],
+    "Components/TrueMind/TrueMindCard.swift": ["vm.fetchIfStale()"],
+    "NewComponents/Activity/GameModulesCard.swift": ["arenaVM.fetchIfStale()"],
+    "NewComponents/Activity/DailyReturnActivityCard.swift": ["vm.fetchIfStale()"],
+    "NewComponents/Activity/DailyChallengeActivityCard.swift": ["vm.fetchToday()"],
+    "NewComponents/Activity/QuestStripView.swift": ["vm.fetchIfStale()"],
+    "NewComponents/Activity/OrderPresenceCard.swift": ["vm.fetchIfStale()"],
+    "NewComponents/Common/IdentityLinesRail.swift": ["userVM.getUserItems(forceRefresh: false)"],
+    "View/Main/Terminal/CryptoView.swift": ["marketVM.start(", "ReforgeTrialViewModel.shared.fetchIfStale()"],
 }
 
 
@@ -153,7 +182,7 @@ def main() -> int:
         if not p.exists():
             print(f"🔴 Y0 VAKUM: {p.relative_to(KOK)} yok — ölçülemedi.")
             return 1
-    for d in TASK_YERLERI:
+    for d in list(TASK_YERLERI) + AKTIVITE_DOSYALARI:
         if not (KAYNAK / d).exists():
             print(f"🔴 Y0 VAKUM: CryptoHighway/{d} yok — ölçülemedi.")
             return 1
@@ -206,6 +235,13 @@ def main() -> int:
     if "def semboller" not in oku or "UYGULAMA_IKILISI" not in oku:
         ihlaller.append("Y5 `scripts/kaydirma-trace-oku.py` hang başına sembol dökümü basmıyor (`def semboller` / `UYGULAMA_IKILISI`).")
 
+    # Y7 — Activity ağacı + Pro kökü: öteki VM'lerin ağ çağrısı da onAppear'da değil.
+    for d in AKTIVITE_DOSYALARI:
+        kaynak = maskele((KAYNAK / d).read_text(encoding="utf-8"))
+        for satir, g in degistirici_govdeleri(kaynak, "onAppear"):
+            for m in GENIS_DESENI.finditer(g):
+                ihlaller.append(f"Y7 CryptoHighway/{d}:{satir} `.onAppear` gövdesi `{m.group(1)}(` çağırıyor — ağ çağrısı ilk kuruluş turuna geri döndü.")
+
     # Y6 — Pro kökü grafiği sonraki turda (Ö1 emsali).
     pro = maskele(PRO.read_text(encoding="utf-8"))
     tip = govde(pro, r"struct CryptoView\s*:\s*View")
@@ -248,7 +284,8 @@ def main() -> int:
     print(f"✅ İLK DOKUNUŞ TEMİZ: {dosya_sayisi} Swift dosyasında {onappear_sayisi} `.onAppear` gövdesi, LFA ağ çağrısı 0 · "
           f"`.task` yeri {task_yeri}/{beklenen} ({len(TASK_YERLERI)} dosya) · VM gövdesi 3/3 parça · "
           f"çek-yenile + pasif seçimi yerinde 2/2 · ölçüm aracı alarm'lı + sembol dökümü · "
-          f"Pro grafiği `TradingChart(` {tip.count('TradingChart(')}/1 yerde, `if proGrafikHazir` dalında, 260 pt saydam · 6 yasa")
+          f"Pro grafiği `TradingChart(` {tip.count('TradingChart(')}/1 yerde, `if proGrafikHazir` dalında, 260 pt saydam · "
+          f"Activity ağacı + Pro kökü {len(AKTIVITE_DOSYALARI)} dosyada öteki VM onAppear ağ çağrısı 0 · 7 yasa")
     return 0
 
 

@@ -35,8 +35,17 @@ DOSYALAR = [
     "scripts/kaydirma-olc.sh",
     "scripts/kaydirma-trace-oku.py",
     K + "View/Main/Terminal/CryptoView.swift",
+    K + "NewComponents/Activity/CharacterHeroCard.swift",
+    K + "Components/TrueMind/TrueMindCard.swift",
+    K + "NewComponents/Activity/GameModulesCard.swift",
+    K + "NewComponents/Activity/DailyReturnActivityCard.swift",
+    K + "NewComponents/Activity/DailyChallengeActivityCard.swift",
+    K + "NewComponents/Activity/QuestStripView.swift",
+    K + "NewComponents/Activity/OrderPresenceCard.swift",
+    K + "NewComponents/Common/IdentityLinesRail.swift",
 ]
-(VM, EQUIP, BADGE, PROV, LS, GAME, CME, LIE, MODE, CEV, STAGE, ACT, BTN, OLC, OKU, PRO) = DOSYALAR
+(VM, EQUIP, BADGE, PROV, LS, GAME, CME, LIE, MODE, CEV, STAGE, ACT, BTN, OLC, OKU, PRO,
+ HERO, TMC, GMC, DRC, DCC, QSV, OPC, ILR) = DOSYALAR
 
 # (ad, beklenen yasa ya da None=kontrol yeşil, dosya, eski, yeni)
 MUTASYONLAR = [
@@ -102,6 +111,20 @@ MUTASYONLAR = [
     ("M23 Pro yer tutucu yüksekliği değişir", "Y6", PRO,
      "                            proGrafik\n                            .frame(height: normalizeHeight(260))",
      "                            proGrafik\n                            .frame(height: normalizeHeight(240))"),
+    ("M24 CharacterHeroCard signal/envanter fetch onAppear'a geri döner", "Y7", HERO,
+     "        .task {\n            signalVM.fetchSignalProgress()\n            userVM.getUserItems()\n        }",
+     "        .onAppear {\n            signalVM.fetchSignalProgress()\n            userVM.getUserItems()\n        }"),
+    ("M25 TrueMindCard fetchIfStale onAppear'a geri döner", "Y7", TMC,
+     "        .task { vm.fetchIfStale() }", "        .onAppear { vm.fetchIfStale() }"),
+    ("M26 QuestStripView karanlık dalı onAppear'a geri döner", "Y7", QSV,
+     "                .task { vm.fetchIfStale() }", "                .onAppear { vm.fetchIfStale() }"),
+    ("M27 Pro kökü mum akışı onAppear'a geri döner", "Y7", PRO,
+     "                .task {\n                    // Aynı turda kaybolan görünüm",
+     "                .onAppear {\n                    // Aynı turda kaybolan görünüm"),
+    ("M28 ActivityView PnL çağrısı silinir (eksiltme)", "Y2", ACT,
+     "        .task {\n            pnlStatsVM.getPnlStats()\n        }\n", ""),
+    ("M29 DailyChallenge fetchToday onAppear'a geri döner", "Y7", DCC,
+     "            .task {\n                vm.fetchToday()\n            }", "            .onAppear {\n                vm.fetchToday()\n            }"),
     ("C1 yorumda fetchAllBadgeSlots onAppear'da anılır (maske)", None, EQUIP,
      "        .task {\n            lfaVM.fetchAllBadgeSlots()\n        }",
      "        .onAppear {\n            // lfaVM.fetchAllBadgeSlots() burada DEĞİL, aşağıdaki .task'ta\n        }\n        .task {\n            lfaVM.fetchAllBadgeSlots()\n        }"),

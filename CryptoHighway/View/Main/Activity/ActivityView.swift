@@ -551,7 +551,8 @@ private struct ActivityExtrasPnlCard: View {
                 .padding(.top, normalizeHeight(32))
             }
         }
-        .onAppear {
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
+        .task {
             pnlStatsVM.getPnlStats()
         }
     }
@@ -646,7 +647,8 @@ private struct ActivityExtrasNavSection: View {
                 .padding(.top, normalizeHeight(12))
                 .padding(.bottom, normalizeHeight(24))
         }
-        .onAppear {
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
+        .task {
             positionsVM.refreshPositions(forceRefresh: true)
         }
     }

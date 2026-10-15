@@ -552,20 +552,25 @@ struct CryptoView: View {
                         forceRefresh: true
                     )
                 }
-                .onAppear {
-
+                // Blok 263 — ağ çağrıları (mum akışı, yenileme, deneme ısıtması)
+                // ilk kuruluş turundan sonraki tura (`.task`); sıra ve argümanlar aynen.
+                .task {
+                    // Aynı turda kaybolan görünüm (sekme anında geri dönerse):
+                    // `onDisappear` `stop` dedikten sonra akış yeniden açılmasın.
+                    guard !Task.isCancelled else { return }
                     marketVM.start(
                         symbol: symbol,
                         interval: selectedInterval
                     )
                     handleRefresh(isForced: false)
-                    // 2026-05-03 — Initial sync: Main-Navigator Pro tab tint'i
-                    // başlangıçtaki coin'e (BTC default) göre renk alabilsin.
-                    router.proSelectedCoin = selectedCoin
-
                     // REFORGE TRIAL — durum ısıtma (60s throttle; imperatif
                     // singleton çağrı — CryptoView gövdesi observe ETMEZ).
                     ReforgeTrialViewModel.shared.fetchIfStale()
+                }
+                .onAppear {
+                    // 2026-05-03 — Initial sync: Main-Navigator Pro tab tint'i
+                    // başlangıçtaki coin'e (BTC default) göre renk alabilsin.
+                    router.proSelectedCoin = selectedCoin
 
                     // 2026-05-05 — DailyChallenge tap'i bizden ÖNCE armed
                     // edilmişse (router.proPendingMarketOffer set edildi sonra

@@ -74,12 +74,13 @@ struct GameModulesCard: View {
             //    Kimlik rengi kartın KENDİ aksanı; geometri değişmedi.
             .holoFrame(accent: .cyan)
             .padding(.horizontal, normalizeWidth(16))
-            .onAppear { arenaVM.fetchIfStale() }
+            // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
+            .task { arenaVM.fetchIfStale() }
         } else {
             // Karanlık — yalnız fetch dener, layout'ta iz bırakmaz.
             Color.clear
                 .frame(height: 0)
-                .onAppear { arenaVM.fetchIfStale() }
+                .task { arenaVM.fetchIfStale() }
         }
     }
 }

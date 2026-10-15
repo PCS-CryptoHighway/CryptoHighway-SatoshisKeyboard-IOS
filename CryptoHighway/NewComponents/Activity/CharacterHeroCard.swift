@@ -335,9 +335,13 @@ struct CharacterHeroCard: View {
         .padding(.vertical, normalizeHeight(20))
         .padding(.horizontal, normalizeWidth(16))
         .background(panel)
-        .onAppear {
+        // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura (`.task`);
+        // 219/263 izinde `SignalViewModel.isProgressLoading.setter` o turda 13 ms.
+        .task {
             signalVM.fetchSignalProgress()
             userVM.getUserItems()
+        }
+        .onAppear {
             achVM.recompute(userVM: userVM, signalVM: signalVM)
             stampOriginStrandIfNeeded()
             startEntry()
