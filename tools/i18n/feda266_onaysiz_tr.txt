@@ -5,19 +5,5 @@
 # içerik paketi satırları "<dosya> <anahtar>" biçiminde.
 # Onay 17 (DENETIM-TR-ONAY-17-IOS §A): 14 ONAY satırı çıktı (feda_266_guard ONAYLI, ters kural); kalan 5
 # DÜZELT «aynı seviye feda» (KARAR 104 a) — yazan 266 eki, onay 18 başka göz.
-Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.
-Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.
-Equal-level sacrifice + 5 Boost Scrolls = 100%.
-Proving.stringsdict proving.correction.rate
-dusus-defteri-icerik.json reckoning.rx.rolls.path
 # Onay 17 §D-1 kuyruğu (KARAR 104 a; yazan 266 eki → onay 18):
-errors.refinement.sacrificeRequired
-errors.refinement.sacrificeNotFound
-errors.refinement.sacrificeTypeMismatch
-errors.refinement.sacrificeSameStack
-errors.refinement.sacrificeLevelInvalid
-errors.refinement.copyScrollInsufficient
-forge.chance.path.hundred
-forge.chip.equal
-tier.tut.rule.paragon.desc
-lfa.tut.forge.path.d
+# Onay 18 (DENETIM-TR-ONAY-18-IOS §A): 15 ONAY — defter boş; feda_266_guard ONAYLI ters kural (satır dönerse 🔴).

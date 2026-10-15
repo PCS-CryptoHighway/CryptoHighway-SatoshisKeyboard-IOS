@@ -28,7 +28,8 @@ barter dışı «takas» 0 (DENETIM-KARAR95-SAYIM-2026-10-15.md §A iOS · §B (
      İstisna sözü kaybederse BAYAT 🔴.
   K6 PAIR — «Pair Seç» 0 (EN Select Pair = «Çift Seç»; RN 272 ile aynı söz, iOS
      `terminal.err.pair.title` «Önce bir çift seç» ile aynı aile — orkestra ek satırı).
-  K5 DEFTER — `karar103_onaysiz_tr.txt` = yazılan 20 satır (KARAR 81 c).
+  K5 DEFTER — `karar103_onaysiz_tr.txt` = onay bekleyen 1 satır (Onay 18 DÜZELT «Trade / Ask»;
+     KARAR 81 c). 19 ONAY satırı çıktı: ters kural — deftere dönerse 🔴.
   V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · barter «takas» ≥ 15 · BEKLENEN 20.
 """
 from __future__ import annotations
@@ -55,7 +56,7 @@ BEKLENEN: dict[str, str] = {
     "lfa.tutorial.hurts.i1.d": "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.",
     "activity.market.subtitle": "Pro İşlem · Blockchain",
     # I14 ölü anahtarlar (Swift'te 0 kullanım; RN aynı metni çiziyor) — eksiltme yok, metin düzelir.
-    "Trade / Ask": "İşlem / Satış",
+    "Trade / Ask": "İşlem / İstek",  # Onay 18 §C #13 DÜZELT (KARAR 104 b; aynı ekranın pili «İstekler»)
     "No Trade Yet!": "Henüz İşlem Yok!",
     "Activate Barbell in Wallet to start trading.": "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.",
     # I15 · I16 (KARAR 103 (d) B) · I17 · I18 (KARAR 103 (e)).
@@ -66,6 +67,9 @@ BEKLENEN: dict[str, str] = {
     # Orkestra ek satırı (aynı zincir): EN Select Pair → «Çift Seç» (RN 272 sözü; iOS «Önce bir çift seç»).
     "terminal.selectPair": "Çift Seç",
 }
+# Onay 18 §C: 19 ONAY — ters kural (metin BEKLENEN'de sabit, satır deftere dönerse 🔴); 1 DÜZELT onay bekliyor.
+ONAY_BEKLEYEN = {"Trade / Ask"}
+ONAYLI = set(BEKLENEN) - ONAY_BEKLEYEN
 # K2 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 TRADE_ISTISNA = {
     ("Localizable.strings", "TRADE REFORGE"): "ölü anahtar, rol ölçülemedi (çizim 0, kare yok) — KARAR 103 dokunulmaz",
@@ -159,8 +163,10 @@ def main() -> int:
             s = s.strip()
             if s:
                 defter.add(s)
-    for a in sorted(set(BEKLENEN) - defter):
+    for a in sorted(ONAY_BEKLEYEN - defter):
         bulgu.append(f"K5 {a[:50]} {DEFTER.name}'de yok (yazan çıkaramaz — KARAR 81 c)")
+    for a in sorted(defter & ONAYLI):
+        bulgu.append(f"K5 onaylı satır deftere döndü {a[:50]} (Onay 18 ONAY — ters kural)")
     for a in sorted(defter - set(BEKLENEN)):
         bulgu.append(f"K5 defterde beklenmeyen satır {a[:50]}")
 
@@ -178,7 +184,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ karar103_guard: trade/trading/trader 0 (istisna adıyla) · alım-satım 0 · takas yalnız barter · Pair Seç 0 · "
-          f"20 satır onay bekliyor [{ozet}]")
+          f"{len(ONAYLI)} onaylı sabit · {len(ONAY_BEKLEYEN)} satır onay bekliyor [{ozet}]")
     return 0
 
 

@@ -5,8 +5,5 @@
 # Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla.
 # Onay 17 (DENETIM-TR-ONAY-17-IOS §B): 26 ONAY satırı çıktı (rol_sozu_266_guard ONAYLI, ters kural);
 # kalan 3 DÜZELT (KARAR 104 b · c: «Kapatılıyor…» · «TEKLİF VER» ×2) — yazan 266 eki, onay 18 başka göz.
-market.harvest.cta.busy
-BID/ASK
-silkroad.insufficient.bidAsk
 # Onay 17 §D-2 kuyruğu (KARAR 104 c; yazan 266 eki → onay 18):
-terminal.realizeAll
+# Onay 18 (DENETIM-TR-ONAY-18-IOS §B): 4 ONAY — defter boş; rol_sozu_266_guard ONAYLI ters kural (satır dönerse 🔴).

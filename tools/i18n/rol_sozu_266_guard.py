@@ -77,7 +77,9 @@ BEKLENEN: dict[str, str] = {
     'terminal.realizeAll': 'Tüm Pozisyonları Kapat',
 }
 # Onay 17 §B ONAY 26 — ters kural: metin BEKLENEN'de sabit, satır deftere DÖNMEZ (dönerse 🔴).
-ONAY_BEKLEYEN = {"market.harvest.cta.busy", "BID/ASK", "silkroad.insufficient.bidAsk", "terminal.realizeAll"}
+# Onay 18 §B: kalan 4 satır da ONAY (market.harvest.cta.busy · BID/ASK · silkroad.insufficient.bidAsk ·
+# terminal.realizeAll) → defter boş, 30 satırın hepsi ters kuralda.
+ONAY_BEKLEYEN: set[str] = set()
 ONAYLI = set(BEKLENEN) - ONAY_BEKLEYEN
 # R3 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 ISTISNA = {

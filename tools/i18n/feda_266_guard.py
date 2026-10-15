@@ -93,8 +93,10 @@ ONAYLI = {
     "tier.tut.rule.ancient.desc", "forge.status.pickSacrifice", "guide.forge.i2", "guide.forge.i4",
     "subsTut.premium.note",
 }
-DEFTER_BEKLENEN = (set(BEKLENEN) - ONAYLI) | {"Proving.stringsdict proving.correction.rate",
-                                             "dusus-defteri-icerik.json reckoning.rx.rolls.path"}
+# Onay 18 §A: kalan 15 satır da ONAY → defter boş; bütün satırlar ters kuralda.
+ONAYLI |= set(BEKLENEN) | {"Proving.stringsdict proving.correction.rate",
+                           "dusus-defteri-icerik.json reckoning.rx.rolls.path"}
+DEFTER_BEKLENEN: set[str] = set()
 # Reader hukuki metni — dokunulmaz, adıyla (dosya → neden). Boşaltmak serbest; eklemek karar.
 HUKUKI = {
     KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift":
@@ -220,7 +222,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · Sacrifice 0 · eşit/eş seviye 0 · "
-          f"proving.correction.rate üç kopya aynı · 14 onaylı sabit · {len(DEFTER_BEKLENEN)} satır onay bekliyor [{ozet}]")
+          f"proving.correction.rate üç kopya aynı · {len(ONAYLI)} onaylı sabit · defter {len(DEFTER_BEKLENEN)} [{ozet}]")
     return 0
 
 

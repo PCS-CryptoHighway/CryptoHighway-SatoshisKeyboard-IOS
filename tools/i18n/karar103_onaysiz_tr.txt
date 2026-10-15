@@ -3,23 +3,6 @@
 # trade/trading/trader 0 · Trade(s) adı = İşlem(ler) · nesnesiz fiil «işlem yap» · «alım-satım» 0 ·
 # barter dışı «takas» 0 · «Pro İşlem · Blockchain» · Select Pair = «Çift Seç» (orkestra ek satırı). Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay okuması, başka göz.
 # Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla.
-Trade
-settings.notif.topic.trade
-notifications.primer.body
-page.trade
-page.tradeDetail
-market.positions.emptyCta
-history.market.emptyBody
-equip.empty.reason.keyboard
-orderhub.feeds.line
-orderhub.feeds.quiet
-lfa.tutorial.hurts.i1.d
-activity.market.subtitle
+# Onay 18 (DENETIM-TR-ONAY-18-IOS §C): 19 ONAY çıktı (karar103_guard ONAYLI, ters kural); kalan 1 DÜZELT
+# «İşlem / İstek» (KARAR 104 b: eşyaya teklif/istek rolü ≠ emir defteri «Satış») — yazan 266 eki 4, onay 19 başka göz.
 Trade / Ask
-No Trade Yet!
-Activate Barbell in Wallet to start trading.
-a11y.simulated
-No items yet.\n Explore the market to start trading.
-settings.graphics.preset.d.performance.4
-showcase.limit.full
-terminal.selectPair
