@@ -144,11 +144,14 @@ enum ItemBlueprint: String, CaseIterable {
         }
     }
 
+    /// OMEGATSU taban 0 + `minStat` 1 (Blok 315, KARAR 109) — Server
+    /// `item.blueprint.ts` aynası. Eski taban 1 gösterimi `1 + seviye`
+    /// basıyordu; motor (`lfa.redis.ts`) `max(1, seviye)` uygular.
     var base: Double {
         switch self {
         case .ultimateMaster: return 20
         case .apsMaster: return 0
-        case .omegatsuMaster: return 1
+        case .omegatsuMaster: return 0
         case .fireMaster: return 0
         case .atackMaster: return 0
         }
@@ -174,12 +177,25 @@ enum ItemBlueprint: String, CaseIterable {
         }
     }
 
-    /// Final = Base + (min(level, 10) × standardScaling) + (max(0, level - 10) × paragonScaling)
+    /// Stat TABANI — sonuç bundan aşağı inmez (Server `minStats` aynası,
+    /// Blok 313/315 · KARAR 109). Motor bir büyüklüğü `max(taban, seviye)`
+    /// okuyorsa gösterim aynı sayıyı basar. Yalnız gereken taslak taşır.
+    var minStat: Double? {
+        switch self {
+        case .omegatsuMaster: return 1
+        case .ultimateMaster, .apsMaster, .fireMaster, .atackMaster: return nil
+        }
+    }
+
+    /// Final = Base + (min(level, 10) × standardScaling) + (max(0, level - 10) × paragonScaling),
+    /// `minStat` varsa o tabandan aşağı inmez.
     func computeStat(level: Int) -> Double {
         let lvl = max(0, level)
         let standard = Double(min(lvl, 10)) * standardScaling
         let paragon = Double(max(0, lvl - 10)) * paragonScaling
-        return base + standard + paragon
+        let deger = base + standard + paragon
+        guard let taban = minStat else { return deger }
+        return max(taban, deger)
     }
 
     static func from(itemCode: String) -> ItemBlueprint? {
@@ -194,6 +210,9 @@ enum ItemBlueprint: String, CaseIterable {
 // ASLA dokunmaz, yalnız ekrana çevirir. "+1 az geliyor, çarpanı yükseltelim"
 // refleksi doğrudan anayasa ihlalidir.
 // Nöbet formülün sabitliğini de çiviler: tools/numbers/kazanc_beyani_guard.py
+// Tek bilinçli hizalama (Blok 315, KARAR 109): OMEGATSU taslağı Server
+// motoruna `max(1, seviye)` — motor DEĞİŞMEDİ, gösterim ona indi
+// (tools/numbers/omegatsu_gosterim_guard.py Server blueprint'iyle eşitler).
 //
 // ═══ NİYE VAR ══════════════════════════════════════════════════════════
 // Ölçüldü (2026-09-09): `statName` yorumlar ayıklanmış taramada TEK bir

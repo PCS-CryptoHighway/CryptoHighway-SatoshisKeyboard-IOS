@@ -27,7 +27,11 @@ sabiti ve `computeStat` gövdesi ölçülmüş hâliyle burada yazılıdır. Bir
 değişirse KIRMIZI — sunum tarafı ne yaparsa yapsın.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════════
-  Y1  FORMÜL DONUK: 15 sabit + `computeStat` gövdesi birebir.
+  Y1  FORMÜL DONUK: 15 sabit + 1 taban (`minStat`) + `computeStat` gövdesi birebir.
+      Tek bilinçli hizalama (Blok 315, KARAR 109): OMEGATSU taban 1 → 0 +
+      `minStat` 1 = motorun `max(1, seviye)`ı (Server blueprint `minStats`
+      aynası, `omegatsu_gosterim_guard` O2). Motor DEĞİŞMEDİ; eski taslak
+      gösterimi motordan +1 yüksekti.
   Y2  `statName` OKUYUCUSUZ KALAMAZ (kusurun ta kendisi).
   Y3  MOTOR ↔ SUNUM AYRIŞMAZ: hangi taslağın statı GÖSTERİLEBİLİR olduğu
       elle yazılmaz, motorun GERÇEK okuyucularından TÜRETİLİR. Bugün beşin
@@ -69,7 +73,7 @@ TABLOLAR = {
 # Bu tablo bir TERCİH değil bir ÖLÇÜMÜN kaydıdır. Değiştirmek isteyen önce
 # "LFA mekaniği DONUK" hükmünü kaldırmak zorundadır.
 CIVI = {
-    "base": {"ultimateMaster": 20.0, "apsMaster": 0.0, "omegatsuMaster": 1.0,
+    "base": {"ultimateMaster": 20.0, "apsMaster": 0.0, "omegatsuMaster": 0.0,
              "fireMaster": 0.0, "atackMaster": 0.0},
     "standardScaling": {"ultimateMaster": 5.0, "apsMaster": 1.0,
                         "omegatsuMaster": 1.0, "fireMaster": 1.0,
@@ -78,13 +82,17 @@ CIVI = {
                        "omegatsuMaster": 1.0, "fireMaster": 1.0,
                        "atackMaster": 1.0},
 }
+# Taban (Blok 315, KARAR 109): yalnız OMEGATSU; ötekiler `nil`.
+CIVI_TABAN = {"omegatsuMaster": 1.0}
 # `computeStat` gövdesi — boşlukları sıkıştırılmış hâliyle. Okunabilir bir
 # çivi, opak bir hash'ten iyidir: bir sonraki okuyucu NEYİN sabitlendiğini
 # görür.
 CIVI_GOVDE = ("let lvl = max(0, level) "
               "let standard = Double(min(lvl, 10)) * standardScaling "
               "let paragon = Double(max(0, lvl - 10)) * paragonScaling "
-              "return base + standard + paragon")
+              "let deger = base + standard + paragon "
+              "guard let taban = minStat else { return deger } "
+              "return max(taban, deger)")
 
 # Motorun stat okuduğu YER — türetmenin kaynağı (bu dosya DEĞİŞTİRİLMEZ,
 # yalnız okunur).
@@ -158,6 +166,16 @@ def main():
                 "sıralama/quantum/pasif değiştirilmez. Kazanç GÖRÜNÜRLÜĞÜ "
                 "eklerken formüle dokunmak, tam da fark edilmeyecek biçimde "
                 "yapılan ihlaldir." % (uye, fark))
+
+    taban_govde = _uye_govdesi(model, r"var\s+minStat\s*:\s*Double\?\s*\{")
+    if taban_govde is None:
+        return vakum("`var minStat: Double? { … }` çapası YOK — taban ölçülemiyor.")
+    okunan_taban = {m.group(1): float(m.group(2)) for m in re.finditer(
+        r"case\s+\.(\w+)\s*:\s*return\s+([-\d.]+)", taban_govde)}
+    if okunan_taban != CIVI_TABAN:
+        ihlal.append(
+            "🔴 MEKANİK DEĞİŞMİŞ — `minStat` çividen ayrıştı (çivi %s · okunan %s)."
+            % (CIVI_TABAN, okunan_taban))
 
     govde = _uye_govdesi(model, r"func\s+computeStat\s*\(\s*level\s*:")
     if govde is None:
@@ -266,7 +284,7 @@ def main():
         print("   yazılmaması bir eksiklik değil, bir ASİMETRİDİR.")
         return 1
 
-    print("✅ Kazanç beyanı ayakta: mekanik çivili (15 sabit + computeStat "
+    print("✅ Kazanç beyanı ayakta: mekanik çivili (15 sabit + 1 taban + computeStat "
           "gövdesi birebir) · `statName` %d okuyucu · motor↔sunum aynı küme "
           "%s · Reforge bedeli VE kazancı basıyor (bedel bloğunun mührü "
           "yerinde) · %d stat adı EN+TR"
