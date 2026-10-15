@@ -331,8 +331,10 @@ struct SKUstBar: View {
             router.pushTutorials()
         } label: {
             if let trial = SKIlerlemeServisi.ortak.yol.veri?.trial {
-                // Saniye saati yalnız sunucu bir deneme cevapladıyken koşar.
-                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                // Saat yalnız sunucu bir deneme cevapladıyken koşar. Kadans tek
+                // kaynaktan (`CountdownCadence`): son 5 dk saniyelik, öncesi 10 sn.
+                // Bitiş anı cihaz eksenine sunucu farkıyla çevrilir.
+                TimelineView(.countdown(deadline: denemeBitisi(trial))) { _ in
                     denemeCipi(trial)
                 }
             } else {
@@ -344,6 +346,14 @@ struct SKUstBar: View {
         // Açılışta bir okuma (yoklama yok): sonraki okumalar dürtü `trial`,
         // sunucunun adlı anı (tek zamanlayıcı) ve Streak sayfası.
         .task { await SKIlerlemeServisi.ortak.yenile() }
+    }
+
+    private func denemeBitisi(_ trial: SKDenemeDurumuDTO) -> Date? {
+        let simdi = SKDenemeKurali.oyunSimdiMs(cihazEpochMs: SKOyunSaati.ortak.kaynak.cihazEpochMs,
+                                               sunucuFarkiMs: SKOyunSaati.ortak.saat.sunucuFarkiMs)
+        return SKDenemeKurali.gorunum(trial, simdiMs: simdi).bitisMs.map {
+            Date(timeIntervalSince1970: Double($0 - (SKOyunSaati.ortak.saat.sunucuFarkiMs ?? 0)) / 1000)
+        }
     }
 
     @ViewBuilder

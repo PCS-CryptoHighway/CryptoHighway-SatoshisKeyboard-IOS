@@ -117,8 +117,10 @@ def strings(p: Path) -> dict[str, str]:
 
 def web_appbar() -> dict | None:
     for ref in ("origin/w-trial-221", "origin/main"):
+        # Push kancası GIT_DIR/GIT_INDEX_FILE sızdırır: komşu depoyu okurken temizlenir.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         r = subprocess.run(["git", "-C", str(KOK.parent / "CryptoHighwayApp"), "show", f"{ref}:src/i18n/en/appbar.json"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=env)
         if r.returncode == 0:
             d = json.loads(r.stdout)
             if all(k in d for k in ANAHTARLAR.values()):
@@ -227,7 +229,7 @@ def main() -> int:
         for parca, neden in (("SKIlerlemeServisi.ortak.yol.veri?.trial", "trial'ı `yol.veri?.trial`dan okumuyor"),
                              ("SKDenemeKurali.cip(", "`SKDenemeKurali.cip` sormuyor"),
                              ('"sk.bar.guide"', "GUIDE dalı kalktı (eksiltme)"),
-                             ("TimelineView(.periodic(", "saniye saati `TimelineView(.periodic(…))` değil"),
+                             ("TimelineView(.countdown(deadline:", "saat `TimelineView(.countdown(deadline:))` (CountdownCadence) değil"),
                              (".rdlYazi(.rozet)", "rol rozet (`rdlYazi(.rozet)`) değil")):
             if parca not in cip:
                 yasa["G5"].append(f"çip {neden}")
