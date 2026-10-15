@@ -77,72 +77,77 @@ def govde(metin: str, imza: str) -> str:
     return ""
 
 
-sk, yol, tab, market, router = (oku(p) for p in (SK_KOK, SK_YOL, TAB, MARKET, ROUTER))
+def main() -> int:
+    sk, yol, tab, market, router = (oku(p) for p in (SK_KOK, SK_YOL, TAB, MARKET, ROUTER))
 
-# P1
-if sk:
-    if "Self.uiProbeArgumaniyla(router)" not in sk:
-        bulgu.append("P1 SKKokKabuk açılışı uiProbeArgumaniyla'yı çağırmıyor — SK'de -uiProbe sessiz")
-    g = govde(sk, "private static func uiProbeArgumaniyla")
-    if not g:
-        bulgu.append("P1 VAKUM uiProbeArgumaniyla bulunamadı")
-    elif '"-uiProbe"' not in g:
-        bulgu.append("P1 uiProbeArgumaniyla -uiProbe argümanını okumuyor")
-    # P3
-    if g and "🔴 SK KABUĞUNDA BU ROTA YOK" not in g:
-        bulgu.append("P3 SK'de bilinmeyen -uiProbe adı sessiz geçiyor (🔴 satırı yok)")
-    # P4 (SK dalı)
-    if g and f'sonraCalistir("{EYLEM}"' not in g:
-        bulgu.append("P4 SK leverage dalı kaldıraç eylemini çağırmıyor")
-    # P6
-    if g and not re.search(r"\{\s*#if DEBUG", g):
-        bulgu.append("P6 uiProbeArgumaniyla gövdesi #if DEBUG ile başlamıyor — Release'e derlenir")
-    t = re.search(r"static let uiProbeYollari[^=]*=\s*\[[^\]]*\]", sk, re.S)
-    if not t:
-        bulgu.append("P2 VAKUM uiProbeYollari tablosu yok")
-    else:
-        if not debug_icinde(sk, t.start()):
-            bulgu.append("P6 uiProbeYollari #if DEBUG dışında")
-        for ad, durum in (("dayledger", "dayLedger"), ("sefer", "sefer"), ("leverage", "market")):
-            if not re.search(rf'"{ad}":\s*\.{durum}\b', t.group(0)):
-                bulgu.append(f"P2 uiProbeYollari {ad} → .{durum} eşlemesi yok")
-            elif yol and not re.search(rf"case \.{durum}:\s+router\.\w+\(", govde(yol, "func yurut")):
-                bulgu.append(f"P2 SKYol.yurut .{durum} dalı yok — eşleme boşa iter")
+    # P1
+    if sk:
+        if "Self.uiProbeArgumaniyla(router)" not in sk:
+            bulgu.append("P1 SKKokKabuk açılışı uiProbeArgumaniyla'yı çağırmıyor — SK'de -uiProbe sessiz")
+        g = govde(sk, "private static func uiProbeArgumaniyla")
+        if not g:
+            bulgu.append("P1 VAKUM uiProbeArgumaniyla bulunamadı")
+        elif '"-uiProbe"' not in g:
+            bulgu.append("P1 uiProbeArgumaniyla -uiProbe argümanını okumuyor")
+        # P3
+        if g and "🔴 SK KABUĞUNDA BU ROTA YOK" not in g:
+            bulgu.append("P3 SK'de bilinmeyen -uiProbe adı sessiz geçiyor (🔴 satırı yok)")
+        # P4 (SK dalı)
+        if g and f'sonraCalistir("{EYLEM}"' not in g:
+            bulgu.append("P4 SK leverage dalı kaldıraç eylemini çağırmıyor")
+        # P6
+        if g and not re.search(r"\{\s*#if DEBUG", g):
+            bulgu.append("P6 uiProbeArgumaniyla gövdesi #if DEBUG ile başlamıyor — Release'e derlenir")
+        t = re.search(r"static let uiProbeYollari[^=]*=\s*\[[^\]]*\]", sk, re.S)
+        if not t:
+            bulgu.append("P2 VAKUM uiProbeYollari tablosu yok")
+        else:
+            if not debug_icinde(sk, t.start()):
+                bulgu.append("P6 uiProbeYollari #if DEBUG dışında")
+            for ad, durum in (("dayledger", "dayLedger"), ("sefer", "sefer"), ("leverage", "market")):
+                if not re.search(rf'"{ad}":\s*\.{durum}\b', t.group(0)):
+                    bulgu.append(f"P2 uiProbeYollari {ad} → .{durum} eşlemesi yok")
+                elif yol and not re.search(rf"case \.{durum}:\s+router\.\w+\(", govde(yol, "func yurut")):
+                    bulgu.append(f"P2 SKYol.yurut .{durum} dalı yok — eşleme boşa iter")
 
-# P4 (Classic) + P7
-if tab:
-    m = re.search(r'case "leverage":(.*?)\n\s*case "', tab, re.S)
-    if not m:
-        bulgu.append('P4 MainTabView -uiProbe switch\'inde case "leverage" yok — kaldıraç uyarısı rotasız')
-    else:
-        if "router.pushMarket()" not in m.group(1):
-            bulgu.append("P4 Classic leverage Market'i itmiyor")
-        if f'sonraCalistir("{EYLEM}"' not in m.group(1):
-            bulgu.append("P4 Classic leverage kaldıraç eylemini çağırmıyor")
-    if 'probeTrace("+10sn")' not in tab:
-        bulgu.append("P7 Classic probe izi +10 sn'yi almıyor (253: kusur +2 sn sonrasında)")
+    # P4 (Classic) + P7
+    if tab:
+        m = re.search(r'case "leverage":(.*?)\n\s*case "', tab, re.S)
+        if not m:
+            bulgu.append('P4 MainTabView -uiProbe switch\'inde case "leverage" yok — kaldıraç uyarısı rotasız')
+        else:
+            if "router.pushMarket()" not in m.group(1):
+                bulgu.append("P4 Classic leverage Market'i itmiyor")
+            if f'sonraCalistir("{EYLEM}"' not in m.group(1):
+                bulgu.append("P4 Classic leverage kaldıraç eylemini çağırmıyor")
+        if 'probeTrace("+10sn")' not in tab:
+            bulgu.append("P7 Classic probe izi +10 sn'yi almıyor (253: kusur +2 sn sonrasında)")
 
-# P5
-if market:
-    if f'.probeEylem("{EYLEM}", vm.checkLeverageWarning)' not in market:
-        bulgu.append(f"P5 Market {EYLEM} kaydı vm.checkLeverageWarning'i referansla vermiyor")
-    m = re.search(r"onLeverageInteraction:\s*\{\s*([^}]*)\}", market)
-    if not m:
-        bulgu.append("P5 VAKUM onLeverageInteraction bulunamadı")
-    elif m.group(1).strip() != "vm.checkLeverageWarning()":
-        bulgu.append("P5 onLeverageInteraction artık vm.checkLeverageWarning() değil — kayıt üretimden ayrıştı")
+    # P5
+    if market:
+        if f'.probeEylem("{EYLEM}", vm.checkLeverageWarning)' not in market:
+            bulgu.append(f"P5 Market {EYLEM} kaydı vm.checkLeverageWarning'i referansla vermiyor")
+        m = re.search(r"onLeverageInteraction:\s*\{\s*([^}]*)\}", market)
+        if not m:
+            bulgu.append("P5 VAKUM onLeverageInteraction bulunamadı")
+        elif m.group(1).strip() != "vm.checkLeverageWarning()":
+            bulgu.append("P5 onLeverageInteraction artık vm.checkLeverageWarning() değil — kayıt üretimden ayrıştı")
 
-# P6 (router izi)
-if router:
-    i = router.find("Self.probeKosusu {")
-    if i < 0:
-        bulgu.append("P6 VAKUM mainPath kısalma izi bulunamadı")
-    elif not debug_icinde(router, i):
-        bulgu.append("P6 mainPath kısalma izi #if DEBUG dışında")
+    # P6 (router izi)
+    if router:
+        i = router.find("Self.probeKosusu {")
+        if i < 0:
+            bulgu.append("P6 VAKUM mainPath kısalma izi bulunamadı")
+        elif not debug_icinde(router, i):
+            bulgu.append("P6 mainPath kısalma izi #if DEBUG dışında")
 
-if bulgu:
-    print("🔴 probe_gorunur_yigin_guard")
-    for b in bulgu:
-        print("  " + b)
-    sys.exit(1)
-print("🟢 probe_gorunur_yigin_guard — P1–P7 (SK -uiProbe · leverage rotası · DEBUG · iz +10 sn)")
+    if bulgu:
+        print("🔴 probe_gorunur_yigin_guard")
+        for b in bulgu:
+            print("  " + b)
+        return 1
+    print("🟢 probe_gorunur_yigin_guard — P1–P7 (SK -uiProbe · leverage rotası · DEBUG · iz +10 sn)")
+    return 0
+
+
+sys.exit(main())

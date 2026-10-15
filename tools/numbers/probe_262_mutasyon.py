@@ -105,4 +105,11 @@ def main() -> int:
     return 0 if gorulen == len(MUTASYONLAR) and m0 else 1
 
 
-sys.exit(main())
+
+# ⚠ KEŞİF DESENİ BİLEREK YAZILMADI: bu betik kaynak dosyaları DEĞİŞTİRİR;
+#   nöbet suitinde (paralel) koşarsa öteki nöbetlerin ağacını oyar.
+#   Emsal: tools/numbers/odul_seridi_mutasyon.py.
+# Elle koşum:  python3 tools/numbers/probe_262_mutasyon.py
+if __name__ == '__main__':
+    _kod = main()
+    sys.exit(_kod)
