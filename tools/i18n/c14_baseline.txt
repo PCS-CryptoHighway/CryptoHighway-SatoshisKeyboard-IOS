@@ -1,4 +1,4 @@
-164
+163
 # ulasilabilir: 66
 # strings_doctor C14 tabanı — Text(<MODEL ÜYE ERİŞİMİ>) sayısı.
 # KAPSAM: argümanı literal OLMAYAN Text( çağrıları arasında,
@@ -22,3 +22,4 @@
 # 2026-10-08 · MANDAL: taban 169 → 168 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-10-08 · MANDAL: taban 168 → 167 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-10-08 · MANDAL: taban 167 → 164 — strings_doctor otomatik kilitledi [agac: temiz].
+# 2026-10-15 · MANDAL: taban 164 → 163 — strings_doctor otomatik kilitledi [agac: temiz].
