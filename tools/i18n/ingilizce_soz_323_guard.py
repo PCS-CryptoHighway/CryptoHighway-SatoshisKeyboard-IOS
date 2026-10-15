@@ -43,6 +43,13 @@
   N2 YALNIZ İ DEĞİŞİR — kelime düzeyi, tüm-metin TR büyütmesinden yalnız
      İ→I kadar ayrılır (başka harf/boşluk/işaret değişmez).
   N3 EN AYNI — EN tablolarının her değerinde yeni = `uppercased(with: en)`.
+  R1 FIRE ROLÜ (KARAR 107 · Blok 323 eki, orkestra 571a6c0f) — Fire Master'ın
+     biriktirdiği birim EN "fire stack(s)" · TR «fire yığını». TR değerlerde
+     (tr.lproj tablo · ContentPacks TR tablo · SK Bilgi `icerik-tr` JSON)
+     «ateş yığını / alev yükü / alev yığını» 0; EN değerlerde (en.lproj tablo ·
+     `KunyeMetin.enYedek` · SK Bilgi `icerik` JSON) "flame stack" 0. Çapalar
+     bayt bayt: `loadout.dial.fire` TR «FIRE YIĞINI» · `kunye.effect.FIRE_MASTER`
+     TR/EN (EN yedek aynası dahil). «köz/alev» renk ve Streak rolü ayrı roldür.
   V1 VAKUM — katalog ≥ 40 · karar ≥ 10 · Server kaynakları (20 · 6 · 4 · 5) ·
      TR değer ≥ 3000 · EN değer ≥ 3000 · prob satır sayısı = girdi.
 
@@ -90,6 +97,20 @@ KARAR_SOZLERI: dict[str, str] = {
     "Vesting": "KARAR 57 (c)",
 }
 KARAR57 = ("Keyboard", "Quantum", "Reforge")
+
+# R1 — Fire rolü (KARAR 107): yasak sözler + çapalar.
+FIRE_TR_YASAK = re.compile(r"(?:ateş|ATEŞ|Ateş)\s+(?:yığın|YIĞIN|Yığın)|(?:alev|ALEV|Alev)\s+(?:yük|YÜK|Yük|yığın|YIĞIN|Yığın)")
+FIRE_EN_YASAK = re.compile(r"(?i)\bflame\s+stacks?\b")
+FIRE_CAPA: list[tuple[str, str, str, str]] = [
+    ("tr", "Loadout", "loadout.dial.fire", "FIRE YIĞINI"),
+    ("tr", "Kunye", "kunye.effect.FIRE_MASTER",
+     "Fire yığını tavanı %@. On APS bir fire yığını yakar; Ultimate hepsini harcar."),
+    ("en", "Kunye", "kunye.effect.FIRE_MASTER",
+     "Fire stacks cap at %@. Ten APS lights one; Ultimate spends them all."),
+]
+KUNYE_METIN = KOK / "CryptoHighway" / "Components" / "Inventory" / "KunyeMetin.swift"
+BILGI = KOK / "CryptoHighway" / "SK" / "Bilgi"
+PAKET = KOK / "ContentPacks"
 
 # P1 — çapalar (dil, kip, girdi, beklenen); KARAR 110 (e) eki örneği bayt bayt.
 CAPALAR: list[tuple[str, str, str, str]] = [
@@ -321,8 +342,42 @@ def main() -> int:
                     if yeni != b:
                         bulgu.append(f"P1 {dil}/.{kip} «{g}» → «{yeni}» (beklenen «{b}»)")
 
+    # R1 · Fire rolü (KARAR 107)
+    fire_tr = fire_en = 0
+    for dil, yasak, tablolar, ekler in (
+            ("tr", FIRE_TR_YASAK, sorted(TR_DIR.glob("*.strings")) + sorted(
+                q for q in PAKET.rglob("*.tr.strings*") if q.is_file()),
+             sorted((BILGI / "icerik-tr").glob("*.json"))),
+            ("en", FIRE_EN_YASAK, sorted(EN_DIR.glob("*.strings")), sorted((BILGI / "icerik").glob("*.json")) + [KUNYE_METIN])):
+        for p in tablolar:
+            for a, v in strings_kayitlari(BLOK_YORUM.sub("", p.read_text(encoding="utf-8"))).items():
+                if dil == "tr":
+                    fire_tr += 1
+                else:
+                    fire_en += 1
+                if yasak.search(v):
+                    bulgu.append(f"R1 {dil.upper()} {p.name} {a[:40]} «{v[:60]}» → KARAR 107 «fire yığını» / \"fire stack\"")
+        for p in ekler:
+            if not p.is_file():
+                bulgu.append(f"R1 {p.relative_to(KOK)} yok — ölçülemedi")
+                continue
+            for n, satir in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                if satir.lstrip().startswith("//"):
+                    continue
+                if yasak.search(satir):
+                    bulgu.append(f"R1 {dil.upper()} {p.name}:{n} «{satir.strip()[:60]}» → KARAR 107")
+    for dil, tablo_ad, anahtar, bek in FIRE_CAPA:
+        p = (TR_DIR if dil == "tr" else EN_DIR) / f"{tablo_ad}.strings"
+        v = strings_kayitlari(BLOK_YORUM.sub("", p.read_text(encoding="utf-8"))).get(anahtar) if p.is_file() else None
+        if v != bek:
+            bulgu.append(f"R1 ÇAPA {dil.upper()} {tablo_ad} {anahtar} «{(v or '—')[:60]}» ≠ «{bek}»")
+        if dil == "en" and tablo_ad == "Kunye" and KUNYE_METIN.is_file():
+            if f'"{anahtar}": "{bek}",' not in KUNYE_METIN.read_text(encoding="utf-8"):
+                bulgu.append(f"R1 ÇAPA EN `KunyeMetin.enYedek` {anahtar} ≠ «{bek}» (Y8 aynası)")
+
     # V1
-    for ad, sayi, alt in (("katalog", len(katalog), 40), ("karar", len(karar), 10),
+    for ad, sayi, alt in (("Fire rolü TR değer", fire_tr, 3000), ("Fire rolü EN değer", fire_en, 3000),
+                          ("katalog", len(katalog), 40), ("karar", len(karar), 10),
                           ("TR değer", len(tr_deger), 3000), ("EN değer", len(en_deger), 3000)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
@@ -331,7 +386,8 @@ def main() -> int:
     imza = hashlib.sha256(kanonik.encode("utf-8")).hexdigest()[:16]
     ozet = (f"katalog {len(katalog)} söz = Server {len(server_soz)} ({srv.name}) · karar {len(karar)} · "
             f"sha256 {imza} · çapa {sayac['capa']} · söz sınavı {sayac['p2']} · TR {len(tr_deger)} değer "
-            f"({sayac['tr_degisen']} kelime düzeyinde değişti) · EN {len(en_deger)}")
+            f"({sayac['tr_degisen']} kelime düzeyinde değişti) · EN {len(en_deger)} · Fire rolü TR {fire_tr} · EN {fire_en} "
+            f"değer + çapa {len(FIRE_CAPA)}")
     if bulgu:
         print(f"🔴 ingilizce_soz_323_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu[:60]:
@@ -339,7 +395,7 @@ def main() -> int:
         if len(bulgu) > 60:
             print(f"   … +{len(bulgu) - 60}")
         return 1
-    print(f"✅ ingilizce_soz_323_guard: İngilizce söz yerelsiz, Türkçe söz TR kuralıyla, noktalı İ İngilizce sözde 0 [{ozet}]")
+    print(f"✅ ingilizce_soz_323_guard: İngilizce söz yerelsiz, Türkçe söz TR kuralıyla, noktalı İ İngilizce sözde 0, Fire rolü tek söz [{ozet}]")
     return 0
 
 
