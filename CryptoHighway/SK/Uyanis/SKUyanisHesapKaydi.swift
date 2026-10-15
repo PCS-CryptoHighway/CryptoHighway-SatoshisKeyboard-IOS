@@ -34,8 +34,9 @@
 //  ═══ BİTİŞ GARANTİSİ (h.52 açık maddesi kapandı) ══════════════════════════
 //  `bitisiGarantile()` açılışta (`startPrefetchingData`): oturum var ve bu
 //  cihazda uyanış bitmişse (`sk_uyanis`) `GET /sk/onboarding`; sunucu
-//  `completed:false` derse `complete` BİR KEZ yeniden gönderilir. Kapıyı
-//  etkilemez, `yayinda`dan bağımsız.
+//  `completed:false` derse önce son vuruş (`arcade-result`) BEKLENEREK, sonra
+//  `complete` BİR KEZ yeniden gönderilir (T1b: 245'ten önce bitmiş hesabın
+//  beat satırı yok → aksi hâlde 409). Kapıyı etkilemez, `yayinda`dan bağımsız.
 //
 
 import Combine
@@ -150,7 +151,7 @@ enum SKUyanisHesapKaydi {
             #if DEBUG
             print("[skUyanis] bitiş garantisi completed=\(cevap.map { "\($0.completed)" } ?? "—") → \(istekler.count) istek")
             #endif
-            istekler.forEach(yolla)
+            for i in istekler { await yazBekle(i) }
         }
     }
 
@@ -161,6 +162,23 @@ enum SKUyanisHesapKaydi {
         case .tamamla:
             gonder(Endpoint(path: "/sk/onboarding/complete", method: .POST), govde: EmptyRequestBody())
         }
+    }
+
+    /// Sıra gereken yer (garanti) için: isteği gönderir ve cevabı BEKLER.
+    /// Aynı sessiz düşüş (h.52).
+    private static func yazBekle(_ i: SKUyanisKayitIstegi) async {
+        let cevap: SKOnboardingDurumuDTO?
+        switch i {
+        case .vurus(let b):
+            cevap = try? await istek(Endpoint(path: "/sk/onboarding/beat", method: .POST),
+                                     govde: SKOnboardingVurusGovdesi(beat: b))
+        case .tamamla:
+            cevap = try? await istek(Endpoint(path: "/sk/onboarding/complete", method: .POST),
+                                     govde: EmptyRequestBody())
+        }
+        #if DEBUG
+        print(cevap == nil ? "[skUyanis] garanti yazılamadı \(i)" : "[skUyanis] garanti yazıldı \(i)")
+        #endif
     }
 
     /// En iyi çaba, BİLEREK sessiz (DURUM.md › h.52): oyuncu bir eylem

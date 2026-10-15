@@ -35,6 +35,10 @@ enum SKUyanisKayitIstegi: Equatable {
 
 enum SKUyanisKayitKurali {
 
+    /// Uyanışın son vuruşu (`SKVurus.arcadeResult`'ın adı; nöbet K5 eşler).
+    /// Bu dosya Foundation'sız tek başına derlendiği için ad burada yazılı.
+    static let sonVurus = "arcade-result"
+
     /// Kayıt yazılır mı: oturum var ve probe değil. `yayinda` girdisi YOK.
     static func yazilir(uid: String?, probe: Bool) -> Bool {
         uid != nil && !probe
@@ -66,10 +70,14 @@ enum SKUyanisKayitKurali {
         yazilir(uid: uid, probe: probe) && cihazBitti
     }
 
-    /// Sunucu `completed:false` derse TEK `complete`; `true`, düşüş (`nil`)
+    /// Sunucu `completed:false` derse önce son vuruş, sonra TEK `complete`
+    /// (T1b, web 247 sırası): 245'ten önce uyanışı bitirmiş hesabın beat
+    /// satırı yok ve Server `complete`e 409 ONBOARDING_NOT_STARTED der; beat
+    /// monoton olduğundan satırı olan hesapta zararsız. `true`, düşüş (`nil`)
     /// ya da cihazda bitmemiş uyanış → istek yok.
     static func garantiIstekleri(uid: String?, probe: Bool, cihazBitti: Bool,
                                  sunucuTamamlandi: Bool?) -> [SKUyanisKayitIstegi] {
-        garantiOkunur(uid: uid, probe: probe, cihazBitti: cihazBitti) && sunucuTamamlandi == false ? [.tamamla] : []
+        garantiOkunur(uid: uid, probe: probe, cihazBitti: cihazBitti) && sunucuTamamlandi == false
+            ? [.vurus(sonVurus), .tamamla] : []
     }
 }

@@ -15,6 +15,10 @@ MUTASYON SINAVI — sk_uyanis_kayit_guard.py (Blok 245 · T1)
   M11 garanti sunucu düşünce (nil) de complete yolluyor                   → K4 🔴
   M12 garanti iki complete yolluyor                                       → K4 🔴
   M13 garanti süreç kilidi söküldü                                        → K4 🔴
+  M14 garanti beat'i düşürdü (yalnız complete)                            → K5 🔴
+  M15 garanti sırası ters (complete → beat)                               → K5 🔴
+  M16 garanti ateşle-unut'a döndü (sıra beklenmiyor)                      → K5 🔴
+  M17 son vuruş adı SKVurus'tan ayrıştı                                   → K5 🔴
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: python3 tools/numbers/sk_uyanis_kayit_mutasyon.py
@@ -57,11 +61,19 @@ MUTASYONLAR = [
     ("M10 garanti çağrısı silindi", "K4", KOORD,
      "                group.addTask { @MainActor in SKUyanisHesapKaydi.bitisiGarantile() }\n", ""),
     ("M11 garanti düşüşte yollar", "K4", KURAL,
-     "&& sunucuTamamlandi == false ? [.tamamla] : []", "&& sunucuTamamlandi != true ? [.tamamla] : []"),
+     "&& sunucuTamamlandi == false\n", "&& sunucuTamamlandi != true\n"),
     ("M12 garanti iki complete", "K4", KURAL,
-     "&& sunucuTamamlandi == false ? [.tamamla] : []", "&& sunucuTamamlandi == false ? [.tamamla, .tamamla] : []"),
+     "? [.vurus(sonVurus), .tamamla] : []", "? [.vurus(sonVurus), .tamamla, .tamamla] : []"),
     ("M13 garanti kilidi yok", "K4", KAYIT,
      "        guard !garantiKostu else { return }\n", ""),
+    ("M14 garanti beat'i düşürdü", "K5", KURAL,
+     "? [.vurus(sonVurus), .tamamla] : []", "? [.tamamla] : []"),
+    ("M15 garanti sırası ters", "K5", KURAL,
+     "? [.vurus(sonVurus), .tamamla] : []", "? [.tamamla, .vurus(sonVurus)] : []"),
+    ("M16 garanti ateşle-unut", "K5", KAYIT,
+     "            for i in istekler { await yazBekle(i) }\n", "            istekler.forEach(yolla)\n"),
+    ("M17 son vuruş adı ayrıştı", "K5", KURAL,
+     'static let sonVurus = "arcade-result"', 'static let sonVurus = "arcade-call"'),
 ]
 
 
