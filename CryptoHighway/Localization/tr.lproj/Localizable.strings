@@ -288,7 +288,7 @@
 "errors.refinement.alreadyMaxLevel" = "Bu eşya zaten PRIMAL ANCIENT (maksimum seviye).";
 "errors.refinement.targetItemNotFound" = "Eşya bulunamadı — sayfayı yenileyip tekrar dene.";
 "errors.refinement.notRefineable" = "Bu eşya reforge edilemez.";
-"errors.refinement.refineMasterInsufficient" = "RefineMaster seviyen bu hedef için yetersiz.";
+"errors.refinement.refineMasterInsufficient" = "Refine Master seviyen bu hedef için yetersiz.";
 "errors.refinement.sacrificeRequired" = "Bir sacrifice eşyası seç ya da Copy Scroll'u aktif et.";
 "errors.refinement.sacrificeNotFound" = "Sacrifice eşyası bulunamadı — başka birini seç.";
 "errors.refinement.sacrificeTypeMismatch" = "Sacrifice, hedefle aynı eşya tipinde olmalı.";
@@ -570,8 +570,8 @@
 "QUANTUM REFORGE" = "QUANTUM REFORGE";
 "RANK" = "SIRA";
 "Real-time WebSocket gameplay" = "Real-time WebSocket oynanış";
-"RefineMaster is exempt from this check" = "RefineMaster bu kontrolden muaf";
-"RefineMaster required" = "RefineMaster gerekli";
+"RefineMaster is exempt from this check" = "Refine Master bu kontrolden muaf";
+"RefineMaster required" = "Refine Master gerekli";
 "Reset" = "Sıfırla";
 "Reset to Signal Default" = "Sinyal Varsayılanına Sıfırla";
 "Restore Purchases" = "Satın Alımları Geri Yükle";
@@ -1173,8 +1173,8 @@
 "forge.label.boostScrolls" = "BOOST SCROLL";
 "forge.cta.selectSacrifice" = "Feda Eşyası Seç";
 "forge.boost.rule" = "Her parşömen = +%5 oran";
-"forge.rfm.exempt" = "RefineMaster bu kontrolden muaftır";
-"forge.rfm.required" = "RefineMaster gerekli";
+"forge.rfm.exempt" = "Refine Master bu kontrolden muaftır";
+"forge.rfm.required" = "Refine Master gerekli";
 "forge.rfm.sufficient" = "(yeterli)";
 "forge.rfm.insufficient" = "YETERSİZ — GEREKEN";
 "forge.sheet.selectItem" = "Reforge Edilecek Eşyayı Seç";
@@ -1195,10 +1195,10 @@
 "forge.tut.title" = "Quantum Reforge";
 "forge.tut.hero.title" = "Sayıyı ödemeden önce görürsün.";
 "forge.tut.hero.desc" = "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye kurban ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.";
-"forge.tut.gate.title" = "Bunların hepsinden önce: RefineMaster";
+"forge.tut.gate.title" = "Bunların hepsinden önce: Refine Master";
 "forge.tut.gate.subtitle" = "Önce gelen kapı";
-"forge.tut.gate.row.title" = "RefineMaster seviyesi";
-"forge.tut.gate.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge butonu ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.";
+"forge.tut.gate.row.title" = "Refine Master seviyesi";
+"forge.tut.gate.desc" = "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge butonu ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.";
 "forge.tut.cost.title" = "Neye mal olur";
 "forge.tut.cost.subtitle" = "Taahhütten önce bilinir";
 "forge.tut.cost.p1x.title" = "$";
@@ -1266,8 +1266,8 @@
 "tier.tut.rule.primal.desc" = "Aynı kurallar, son kez. Primal tavandır.";
 "tier.tut.rule.max.title" = "Primal Ancient";
 "tier.tut.rule.max.desc" = "MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge butonu ölür.";
-"tier.tut.rule.refinemaster.title" = "Her basamağı RefineMaster açar";
-"tier.tut.rule.refinemaster.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — tepede değil, +0'dan itibaren. Yalnız RefineMaster'ın kendisi bu kapıdan muaftır. Omegatsu'dan düşer.";
+"tier.tut.rule.refinemaster.title" = "Her basamağı Refine Master açar";
+"tier.tut.rule.refinemaster.desc" = "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — tepede değil, +0'dan itibaren. Yalnız Refine Master'ın kendisi bu kapıdan muaftır. Omegatsu'dan düşer.";
 "tier.tut.footer.line" = "Bu merdiven tek bir yerde tırmanılır.";
 
 /* IdentityClaim — üç sızıntı (biri ÜCRETLİ yüzeyde) + altı vakalı arıza sözleşmesi (ADIM 4) */
@@ -1852,8 +1852,8 @@
 
 /* W8 — Forge durum satırları (Copy Scroll / RefineMaster kapıları), 2026-08-15 */
 "forge.status.maxLevel" = "PRIMAL ANCIENT — zaten en üst seviyede";
-"forge.status.rmRequired.owned" = "RefineMaster +%d gerekli (seninki +%d)";
-"forge.status.rmRequired.none" = "RefineMaster +%d gerekli — drop'lardan kazan";
+"forge.status.rmRequired.owned" = "Refine Master +%d gerekli (seninki +%d)";
+"forge.status.rmRequired.none" = "Refine Master +%d gerekli — drop'lardan kazan";
 "forge.status.scroll.out" = "Copy Scroll kalmadı";
 "forge.status.scroll.ready" = "Copy Scroll hazır — Reforge'a bas";
 "forge.status.pickSacrifice" = "Bir kurban item seç ya da Copy Scroll'u aç";
@@ -2441,8 +2441,8 @@
 "forge.err.gold" = "Gold yetmiyor — bir Gold paketi al ya da drop'lardan kazan.";
 "forge.err.p1x" = "Sanal $ yetmiyor — Laser Focus Again oynayarak kazan.";
 "forge.err.maxLevel" = "Bu eşya zaten PRIMAL ANCIENT (en üst seviye).";
-"forge.err.masterLow" = "RefineMaster +%d gerekiyor (seninki +%d).";
-"forge.err.masterNone" = "RefineMaster +%d gerekiyor — drop'lardan kazan.";
+"forge.err.masterLow" = "Refine Master +%d gerekiyor (seninki +%d).";
+"forge.err.masterNone" = "Refine Master +%d gerekiyor — drop'lardan kazan.";
 "forge.err.pickSacrifice" = "Bir feda eşyası seç ya da Copy Scroll'u aç.";
 "forge.err.sacNotFound" = "Feda eşyası bulunamadı — başka bir tane seç.";
 "forge.err.sacType" = "Feda, hedefle aynı eşya tipinde olmalı.";
@@ -4848,7 +4848,7 @@
 "account.signOutDelete.body" = "Oturumu bitir veya hesabını kalıcı olarak sil.";
 "forge.primalAncient" = "PRIMAL ANCIENT";
 "forge.copyScroll" = "Copy Scroll";
-"forge.refineFire" = "REFINE FIRE (REFINEMASTER)";
+"forge.refineFire" = "REFINE FIRE (REFINE MASTER)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
 "history.market.empty" = "Henüz pazar aktivitesi yok";
 "history.market.emptyBody" = "Terminal pazarında tamamladığın trade'ler burada görünür.";

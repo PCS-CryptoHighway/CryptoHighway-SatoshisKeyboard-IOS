@@ -43,7 +43,7 @@
 "kunye.ladder.copy.crossing" = "Burns a %@ copy. No scroll covers this crossing.";
 "kunye.ladder.copy.tier" = "Burns a %@ copy, or one at %@ for +%@ on the roll.";
 "kunye.ladder.hundred" = "Same level +%@, five Boost Scrolls +%@: the hundred is always within reach.";
-"kunye.ladder.gate" = "Needs your RefineMaster at %@ or above.";
+"kunye.ladder.gate" = "Needs your Refine Master at %@ or above.";
 "kunye.ladder.max" = "MAX. The ladder ends here; the Reforge refuses before it takes a single cent.";
 "kunye.ladder.noPath" = "The Reforge does not take this name. Its rung is where it was earned.";
 "kunye.ladder.reading" = "READING THE REFORGE";

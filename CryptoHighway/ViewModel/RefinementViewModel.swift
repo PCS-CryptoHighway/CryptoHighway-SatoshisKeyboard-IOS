@@ -14,6 +14,13 @@ final class RefinementViewModel: ObservableObject {
     // MARK: - Item Selection
 
     @Published var refinableItems: [UserItem] = []
+
+    /// KARAR 105 (Blok 306): Refine Master'ın oyuncuya yazılan adı sunucu
+    /// kataloğundan (envanterdeki satırın `name`'i); yoksa kod olduğu gibi.
+    /// Forge durum satırı eskiden sabit bitişik "RefineMaster" yazıyordu.
+    var refineMasterAdi: String {
+        EsyaAdi.goster(refinableItems.first { $0.itemCode == "REFINE_MASTER" }?.name, kod: "REFINE_MASTER")
+    }
     @Published var selectedItem: UserItem? = nil
     @Published var preview: RefinementPreviewResponse? = nil
 

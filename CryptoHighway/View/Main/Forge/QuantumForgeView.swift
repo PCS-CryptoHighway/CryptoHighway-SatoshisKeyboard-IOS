@@ -1047,11 +1047,11 @@ struct QuantumForgeView: View {
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.brandCyan)
                 } else if vm.refineMasterSufficient {
-                    (Text(verbatim: "RefineMaster +\(vm.refineMasterLevel) ") + Text(LocalizedStringKey("forge.rfm.sufficient")))
+                    (Text(verbatim: "\(vm.refineMasterAdi) +\(vm.refineMasterLevel) ") + Text(LocalizedStringKey("forge.rfm.sufficient")))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.brandCyan)
                 } else if vm.hasRefineMaster {
-                    (Text(LocalizedStringKey("forge.rfm.insufficient")) + Text(verbatim: " · RefineMaster +\(preview.refineFireRequired)"))
+                    (Text(LocalizedStringKey("forge.rfm.insufficient")) + Text(verbatim: " · \(vm.refineMasterAdi) +\(preview.refineFireRequired)"))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.brandRed)
                 } else {

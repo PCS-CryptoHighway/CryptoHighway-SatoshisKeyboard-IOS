@@ -34,7 +34,7 @@
 "kunye.ladder.copy.crossing" = "Bir %@ kopya yakar. Bu geçişi hiçbir scroll karşılamaz.";
 "kunye.ladder.copy.tier" = "Bir %@ kopya yakar; ya da %@ seviyesinde bir kopya, zara +%@.";
 "kunye.ladder.hundred" = "Aynı seviye +%@, beş Boost Scroll +%@: yüz her zaman ulaşılabilir.";
-"kunye.ladder.gate" = "RefineMaster'ın %@ ya da üstünde olmalı.";
+"kunye.ladder.gate" = "Refine Master'ın %@ ya da üstünde olmalı.";
 "kunye.ladder.max" = "MAX. Merdiven burada biter; Reforge tek kuruş almadan reddeder.";
 "kunye.ladder.noPath" = "Reforge bu adı almaz. Basamağı, kazanıldığı yerdir.";
 "kunye.ladder.reading" = "REFORGE OKUNUYOR";

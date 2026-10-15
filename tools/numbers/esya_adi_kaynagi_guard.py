@@ -19,10 +19,16 @@ EŞYA ADI KAYNAĞI NÖBETİ — KARAR 105 (DERSLER) · Denetim Blok 287
      `.capitalized` · `.lowercased`) 0; `capitalized }.joined` kalıbı 0.
   U2 SABİT AD YOK — Swift dize literallerinde bitişik Master adı
      (Fire/APS/Aps/Omegatsu/Atack/Attack/Ultimate + "Master") 0; oyuncu
-     metninde (Swift literal + `.strings` değeri) "Atack" 0, "Aps Master" 0.
-     ⓘ "RefineMaster" (iOS ~35 satır) KARAR 105 (e)'nin açık kalemi —
-     L3'e verilmedi, ayrı dilim; bu nöbet onu SAYMAZ (sessiz geçiş değil:
-     docstring'de adıyla).
+     metninde (Swift literal + `.strings` değeri) "Atack" 0, "Aps Master" 0,
+     bitişik "RefineMaster" / "REFINEMASTER" 0 (Blok 306: EN 16 + TR 16
+     değer + Swift 3 literal → «Refine Master»; anahtar METNİ sayılmaz —
+     anahtar değişirse çağrı kopar).
+  D3 DEFTER (Blok 306) — `tools/i18n/ad306_onaysiz_tr.txt` = değeri
+     «Refine Master» taşıyan TR satırları (KARAR 81: yazan onaylamaz);
+     defterde olup değeri eşleşmeyen satır 🔴; defter doluyken eşleşen
+     ama defterde olmayan satır 🔴. Onayla boşalırsa dosya kalır.
+  K1 KÜNYE (Blok 306, KARAR 105 b) — `ItemStageView` künye alt satırı
+     ham `item.itemCode` basmaz; `EsyaAdi.goster(item.name, kod:)`.
   U3 KOD OYUNCUDA YOK — `.strings` canlı değerleri + `.stringsdict`
      `<string>` değerlerinde `ITM_\\d+` 0 (yorum satırı sayılmaz).
   D1 DTO — `PackCatalogItemDTO` ve `FounderPackItemDTO` `name: String?`
@@ -60,15 +66,19 @@ ESYA_ADI = UYG / "Model" / "EsyaAdi.swift"
 SATIN = UYG / "View" / "Main" / "Purchase" / "PurchaseScreen.swift"
 KURUCU_VM = UYG / "ViewModel" / "FounderOfferViewModel.swift"
 ROZET = UYG / "Model" / "LFABadge.swift"
+KUNYE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
+DEFTER306 = KOK / "tools" / "i18n" / "ad306_onaysiz_tr.txt"
 ROZET_KESIT = UYG / "NewComponents" / "Activity" / "LFABadgeSection.swift"
 LFA_VM = UYG / "ViewModel" / "LFAViewModel.swift"
 
 U1_KOD_OYUNU = re.compile(
     r"itemCode\s*\.\s*(split|replacingOccurrences|components|capitalized|lowercased)\b")
 U1_JOINED = re.compile(r"capitalized\s*\}\s*\.joined")
-U2_BITISIK = re.compile(r'"[^"\n]*\b(Fire|APS|Aps|Omegatsu|Atack|Attack|Ultimate)Master\b[^"\n]*"')
+U2_BITISIK = re.compile(r'"[^"\n]*\b(Fire|APS|Aps|Omegatsu|Atack|Attack|Ultimate|Refine|REFINE)(Master|MASTER)\b[^"\n]*"')
 U2_LITERAL = re.compile(r'"[^"\n]*(Atack|Aps Master)[^"\n]*"')
-U2_DEGER = re.compile(r"Atack|Aps Master")
+U2_DEGER = re.compile(r"Atack|Aps Master|RefineMaster|REFINEMASTER")
+# Blok 306'dan önce zaten «Refine Master» yazan TR satırları (onaylı; defter dışı).
+ONAYLI_306: set[str] = {"trial.complete.forgePath"}  # «… REFINE MASTER → …» 2fc7dabd'de vardı
 U3_ITM = re.compile(r"ITM_\d+")
 SDICT_DEGER = re.compile(r"<string>([^<]*)</string>")
 U4_KISA = re.compile(r'"[^"\n]*\b\d+x (Boost|Copy)\b(?! Scroll)[^"\n]*"')
@@ -137,6 +147,36 @@ def main() -> int:
         for m in SDICT_DEGER.finditer(metin):
             if U3_ITM.search(m.group(1)):
                 ihlal.append(f"U3 {yol.relative_to(KOK)}:{satir(metin, m.start())} — eşya kodu stringsdict değerinde")
+
+    # ── D3 defter (Blok 306) ────────────────────────────────────────────
+    tr_rm: set[str] = set()
+    for yol in sorted((LOC / "tr.lproj").glob("*.strings")):
+        for anahtar, deger in strings_kayitlari(yol.read_text(encoding="utf-8")).items():
+            if "Refine Master" in deger or "REFINE MASTER" in deger:
+                tr_rm.add(anahtar)
+    if not DEFTER306.exists():
+        olculemedi.append("D3 tools/i18n/ad306_onaysiz_tr.txt yok")
+    else:
+        defter = {l.split("#", 1)[0].strip() for l in DEFTER306.read_text(encoding="utf-8").splitlines()
+                  if l.strip() and not l.lstrip().startswith("#")}
+        defter.discard("")
+        for k in sorted(defter - tr_rm):
+            ihlal.append(f"D3 defterde «{k}» var ama TR değeri «Refine Master» taşımıyor (bayat satır)")
+        if defter:
+            for k in sorted(tr_rm - defter - ONAYLI_306):
+                ihlal.append(f"D3 TR «{k}» «Refine Master» yazıyor ama ad306 defterinde yok (KARAR 81)")
+    if len(tr_rm) < 16:
+        olculemedi.append(f"D3 TR «Refine Master» satırı {len(tr_rm)} (< 16)")
+
+    # ── K1 künye ───────────────────────────────────────────────────────
+    if KUNYE.exists():
+        g = yorumsuz(KUNYE.read_text(encoding="utf-8"))
+        if re.search(r"Text\(\s*item\.itemCode\s*\)", g):
+            ihlal.append("K1 künye alt satırı ham `item.itemCode` basıyor (KARAR 105 b)")
+        if "EsyaAdi.goster(item.name, kod: item.itemCode)" not in g:
+            ihlal.append("K1 künye alt satırı `EsyaAdi.goster(item.name, kod:)` okumuyor")
+    else:
+        olculemedi.append("K1 ItemStageView.swift yok")
 
     # ── D1 DTO ─────────────────────────────────────────────────────────
     for yol, tip in ((PAKET_DTO, "struct PackCatalogItemDTO"), (KURUCU_DTO, "struct FounderPackItemDTO")):

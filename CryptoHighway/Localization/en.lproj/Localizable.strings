@@ -293,7 +293,7 @@
 "errors.refinement.alreadyMaxLevel" = "This item is already at PRIMAL ANCIENT (maximum level).";
 "errors.refinement.targetItemNotFound" = "Item not found — refresh and try again.";
 "errors.refinement.notRefineable" = "This item cannot be reforged.";
-"errors.refinement.refineMasterInsufficient" = "Your RefineMaster level is too low for this target.";
+"errors.refinement.refineMasterInsufficient" = "Your Refine Master level is too low for this target.";
 "errors.refinement.sacrificeRequired" = "Pick a sacrifice item or toggle Copy Scroll.";
 "errors.refinement.sacrificeNotFound" = "Sacrifice item not found — pick another.";
 "errors.refinement.sacrificeTypeMismatch" = "Sacrifice must be the same item type as the target.";
@@ -629,8 +629,8 @@
 "QUANTUM REFORGE" = "QUANTUM REFORGE";
 "RANK" = "RANK";
 "Real-time WebSocket gameplay" = "Real-time WebSocket gameplay";
-"RefineMaster is exempt from this check" = "RefineMaster is exempt from this check";
-"RefineMaster required" = "RefineMaster required";
+"RefineMaster is exempt from this check" = "Refine Master is exempt from this check";
+"RefineMaster required" = "Refine Master required";
 "Reset" = "Reset";
 "Reset to Signal Default" = "Reset to Signal Default";
 "Restore Purchases" = "Restore Purchases";
@@ -1172,8 +1172,8 @@
 "forge.label.boostScrolls" = "BOOST SCROLLS";
 "forge.cta.selectSacrifice" = "Select Sacrifice Item";
 "forge.boost.rule" = "Each scroll = +5% chance";
-"forge.rfm.exempt" = "RefineMaster is exempt from this check";
-"forge.rfm.required" = "RefineMaster required";
+"forge.rfm.exempt" = "Refine Master is exempt from this check";
+"forge.rfm.required" = "Refine Master required";
 "forge.rfm.sufficient" = "(sufficient)";
 "forge.rfm.insufficient" = "NOT ENOUGH — NEEDS";
 "forge.sheet.selectItem" = "Select Item to Reforge";
@@ -1196,10 +1196,10 @@
 "forge.tut.title" = "Quantum Reforge";
 "forge.tut.hero.title" = "You see the number before you pay it.";
 "forge.tut.hero.desc" = "The effective rate is on screen before you tap Reforge. With an equal-level sacrifice and five Boost Scrolls the rate is 100 — that path is reached by playing, and it is not a lottery.";
-"forge.tut.gate.title" = "Before any of this: RefineMaster";
+"forge.tut.gate.title" = "Before any of this: Refine Master";
 "forge.tut.gate.subtitle" = "The gate that comes first";
-"forge.tut.gate.row.title" = "RefineMaster level";
-"forge.tut.gate.desc" = "Your RefineMaster must be at or above the item's current level, from +0 upward. Below it, the Reforge button is dead and tells you the level it wants. RefineMaster drops from Omegatsu.";
+"forge.tut.gate.row.title" = "Refine Master level";
+"forge.tut.gate.desc" = "Your Refine Master must be at or above the item's current level, from +0 upward. Below it, the Reforge button is dead and tells you the level it wants. Refine Master drops from Omegatsu.";
 "forge.tut.cost.title" = "What it costs";
 "forge.tut.cost.subtitle" = "Known before you commit";
 "forge.tut.cost.p1x.title" = "$";
@@ -1267,8 +1267,8 @@
 "tier.tut.rule.primal.desc" = "Same rules, last time. Primal is the cap.";
 "tier.tut.rule.max.title" = "Primal Ancient";
 "tier.tut.rule.max.desc" = "MAX. The Reforge swaps the cost panel for a closing card and the Reforge button goes dead.";
-"tier.tut.rule.refinemaster.title" = "RefineMaster gates every rung";
-"tier.tut.rule.refinemaster.desc" = "Your RefineMaster must sit at or above the item's current level — from +0 onward, not just at the top. Only RefineMaster itself is exempt from its own gate. It drops from Omegatsu.";
+"tier.tut.rule.refinemaster.title" = "Refine Master gates every rung";
+"tier.tut.rule.refinemaster.desc" = "Your Refine Master must sit at or above the item's current level — from +0 onward, not just at the top. Only Refine Master itself is exempt from its own gate. It drops from Omegatsu.";
 "tier.tut.footer.line" = "The ladder is climbed in one place.";
 
 /* IdentityClaim — three leaks (one on the PAID surface) + six-case fault contract (ADIM 4) */
@@ -1898,8 +1898,8 @@
 
 /* W8 — Forge durum satırları (Copy Scroll / RefineMaster kapıları), 2026-08-15 */
 "forge.status.maxLevel" = "PRIMAL ANCIENT — already at the maximum level";
-"forge.status.rmRequired.owned" = "RefineMaster +%d required (yours +%d)";
-"forge.status.rmRequired.none" = "RefineMaster +%d required — earn one from drops";
+"forge.status.rmRequired.owned" = "Refine Master +%d required (yours +%d)";
+"forge.status.rmRequired.none" = "Refine Master +%d required — earn one from drops";
 "forge.status.scroll.out" = "Out of Copy Scrolls";
 "forge.status.scroll.ready" = "Copy Scroll ready — tap Reforge";
 "forge.status.pickSacrifice" = "Pick a sacrifice item or toggle Copy Scroll";
@@ -2504,8 +2504,8 @@
 "forge.err.gold" = "Not enough Gold — buy a Gold pack or earn more from drops.";
 "forge.err.p1x" = "Not enough Virtual $ — earn more by playing Laser Focus Again.";
 "forge.err.maxLevel" = "This item is already at PRIMAL ANCIENT (maximum level).";
-"forge.err.masterLow" = "RefineMaster +%d required (yours +%d).";
-"forge.err.masterNone" = "RefineMaster +%d required — earn one from drops.";
+"forge.err.masterLow" = "Refine Master +%d required (yours +%d).";
+"forge.err.masterNone" = "Refine Master +%d required — earn one from drops.";
 "forge.err.pickSacrifice" = "Pick a sacrifice item or toggle Copy Scroll.";
 "forge.err.sacNotFound" = "Sacrifice item not found — pick another.";
 "forge.err.sacType" = "Sacrifice must be the same item type as the target.";
@@ -5022,7 +5022,7 @@
 "account.signOutDelete.body" = "End your session or permanently delete your account.";
 "forge.primalAncient" = "PRIMAL ANCIENT";
 "forge.copyScroll" = "Copy Scroll";
-"forge.refineFire" = "REFINE FIRE (RefineMaster)";
+"forge.refineFire" = "REFINE FIRE (Refine Master)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
 "history.market.empty" = "No marketplace activity yet";
 "history.market.emptyBody" = "Trades you complete in the Terminal marketplace appear here.";

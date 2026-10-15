@@ -19,6 +19,9 @@ TESLIM = UYG / "Components" / "Animations" / "PackRevealHost.swift"
 ESYA_ADI = UYG / "Model" / "EsyaAdi.swift"
 EN = UYG / "Localization" / "en.lproj" / "Localizable.strings"
 TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
+FORGE = UYG / "View" / "Main" / "Forge" / "QuantumForgeView.swift"
+KUNYE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
+DEFTER306 = KOK / "tools" / "i18n" / "ad306_onaysiz_tr.txt"
 
 # (ad, dosya, eski, yeni, beklenen: True = kırmızı)
 MUTASYON = [
@@ -65,6 +68,24 @@ MUTASYON = [
     ("M15 kısaltılmış «1x Copy» literal", KURUCU_VM,
      'return parts.joined(separator: " + ")',
      'return parts.isEmpty ? "1x Copy" : parts.joined(separator: " + ")', True),
+    # ── Blok 306 (KARAR 105 e/b) ──
+    ("M16 EN değerine bitişik «RefineMaster» döner", EN,
+     '"forge.rfm.required" = "Refine Master required";',
+     '"forge.rfm.required" = "RefineMaster required";', True),
+    ("M17 Forge durum satırına sabit «RefineMaster» literal", FORGE,
+     'Text(verbatim: "\\(vm.refineMasterAdi) +\\(vm.refineMasterLevel) ")',
+     'Text(verbatim: "RefineMaster +\\(vm.refineMasterLevel) ")', True),
+    ("M18 TR büyük harf «REFINEMASTER» döner", TR,
+     '"REFINE FIRE (REFINE MASTER)"', '"REFINE FIRE (REFINEMASTER)"', True),
+    ("M19 ad306 defterinden satır düşer", DEFTER306,
+     "forge.err.masterNone ", "#forge.err.masterNone ", True),
+    ("M20 ad306 defterinde bayat satır", DEFTER306,
+     "forge.err.masterNone ", "mut.bayat\nforge.err.masterNone ", True),
+    ("M21 künye alt satırı ham koda döner", KUNYE,
+     "Text(verbatim: EsyaAdi.goster(item.name, kod: item.itemCode))", "Text(item.itemCode)", True),
+    ("C4 anahtar METNİNDE «RefineMaster» sayılmaz", EN,
+     '"forge.rfm.required" = "Refine Master required";',
+     '"forge.rfm.required" = "Refine Master required";\n"mut RefineMaster key" = "Refine Master";', False),
     ("C1 yorumdaki eski kalıp sayılmaz", ROZET,
      "    struct SetItem: Decodable, Identifiable {\n",
      '    // eski: "OmegatsuMaster" · itemCode.split(separator: "_") · "3x Boost + 3x Copy"\n'

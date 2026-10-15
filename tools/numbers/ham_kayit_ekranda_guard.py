@@ -104,7 +104,13 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #   ⇒ Nüfus ARTMADI, GÖRÜNÜRLÜK arttı. Mandalı 6'da tutmak, var olan bir
 #     borcu "yok" saymak olurdu. İkisi de mevcut kabul sınıfıyla aynı:
 #     bir kimlik hattı/set adı (BUSHIDO · TEMPEST) zaten oyuncu metnidir.
-TABAN = 8
+#
+# ⚠ 8 → 4 (2026-10-15 · iOS Blok 306, KARAR 105 b): künye damgası
+#   (`ItemStageView` `Text(item.itemCode)`, ⑤) oyuncuya ham eşya kodu
+#   ("ITM_001") basıyordu → artık `EsyaAdi.goster(item.name, kod:)`.
+#   Aday 5 → 4 ölçüldü; mandal aynı turda sıkıldı. Vakum çıpası
+#   `LongShortSheet` `Text(option.rawValue)`a (②) taşındı.
+TABAN = 4
 
 MAKINE = (r"(?:itemCode|code|key|id|uuid|slug|type|kind|status|state"
           r"|enumName|rawValue|identifier)")
@@ -112,7 +118,7 @@ HAM = re.compile(r"Text\(\s*([A-Za-z_][\w.?!\[\]]*\." + MAKINE + r")\s*\)",
                  re.IGNORECASE)
 
 # Bilinen GERÇEK çağrı — vakum çıpası (uydurma örnek değil).
-CIPA = AGAC / "View/Main/Profile/ProfileSubViews/ItemStageView.swift"
+CIPA = AGAC / "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
 
 
 def yorumsuz(k: str) -> str:
