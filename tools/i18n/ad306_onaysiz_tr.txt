@@ -2,19 +2,6 @@
 # Yalnız eşya adının yazımı değişti (bitişik → boşluklu, katalog adı); cümle aynen. Yazan oturum
 # satırı ÇIKARMAZ: onay = ayrı oturumun okuyup satırı silmesi, DURUM'da kanıtıyla.
 # Biçim: <anahtar>  # <tablo> · yeni TR değer. Nöbet esya_adi_kaynagi_guard D3 bu listeyi sayar.
-kunye.ladder.gate                             # Kunye.strings · «Refine Master'ın %@ ya da üstünde olmalı.»
-errors.refinement.refineMasterInsufficient    # Localizable.strings · «Refine Master seviyen bu hedef için yetersiz.»
-RefineMaster is exempt from this check        # Localizable.strings · «Refine Master bu kontrolden muaf»
-RefineMaster required                         # Localizable.strings · «Refine Master gerekli»
-forge.rfm.exempt                              # Localizable.strings · «Refine Master bu kontrolden muaftır»
-forge.rfm.required                            # Localizable.strings · «Refine Master gerekli»
-forge.tut.gate.title                          # Localizable.strings · «Bunların hepsinden önce: Refine Master»
-forge.tut.gate.row.title                      # Localizable.strings · «Refine Master seviyesi»
-forge.tut.gate.desc                           # Localizable.strings · «Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge butonu ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.»
-tier.tut.rule.refinemaster.title              # Localizable.strings · «Her basamağı Refine Master açar»
-tier.tut.rule.refinemaster.desc               # Localizable.strings · «Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — tepede değil, +0'dan itibaren. Yalnız Refine Master'ın kendisi bu kapıdan muaftır. Omegatsu'dan düşer.»
-forge.status.rmRequired.owned                 # Localizable.strings · «Refine Master +%d gerekli (seninki +%d)»
-forge.status.rmRequired.none                  # Localizable.strings · «Refine Master +%d gerekli — drop'lardan kazan»
-forge.err.masterLow                           # Localizable.strings · «Refine Master +%d gerekiyor (seninki +%d).»
-forge.err.masterNone                          # Localizable.strings · «Refine Master +%d gerekiyor — drop'lardan kazan.»
-forge.refineFire                              # Localizable.strings · «REFINE FIRE (REFINE MASTER)» (TR büyük saklı: «Refine» TR yereliyle REFİNE olurdu, tr_buyuk_ad K1; EN «REFINE FIRE (Refine Master)», rol `.bolum` ikisini de büyütür)
+# Onay 33 (DENETIM-TR-ONAY-33-IOS-2026-10-15.md): ONAY 15 · DÜZELT 1 · SOR 0 — onaylı 15 satır çıktı
+# (nöbette ONAYLI_306, ters kural). #9 düzeltildi (KARAR 99 buton → düğme), sonraki okumaya kalır.
+forge.tut.gate.desc                           # Localizable.strings · «Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.» (onay 33 §A #9 DÜZELT)

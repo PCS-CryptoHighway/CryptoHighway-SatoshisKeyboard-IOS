@@ -1198,7 +1198,7 @@
 "forge.tut.gate.title" = "Bunların hepsinden önce: Refine Master";
 "forge.tut.gate.subtitle" = "Önce gelen kapı";
 "forge.tut.gate.row.title" = "Refine Master seviyesi";
-"forge.tut.gate.desc" = "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge butonu ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.";
+"forge.tut.gate.desc" = "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.";
 "forge.tut.cost.title" = "Neye mal olur";
 "forge.tut.cost.subtitle" = "Taahhütten önce bilinir";
 "forge.tut.cost.p1x.title" = "$";

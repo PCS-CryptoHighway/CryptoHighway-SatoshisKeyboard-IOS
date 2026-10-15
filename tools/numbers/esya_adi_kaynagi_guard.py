@@ -92,6 +92,32 @@ U2_DEGER = re.compile(r"Atack|Aps Master|RefineMaster|REFINEMASTER")
 OLU_CUMLE_ANAHTARI = {"RefineMaster required", "RefineMaster is exempt from this check"}
 # Blok 306'dan önce zaten «Refine Master» yazan TR satırları (onaylı; defter dışı).
 ONAYLI_306: set[str] = {"trial.complete.forgePath"}  # «… REFINE MASTER → …» 2fc7dabd'de vardı
+# Onay 33 (DENETIM-TR-ONAY-33-IOS-2026-10-15.md §A): 15 ONAY — defterden çıktı. Ters kural:
+# deftere dönerse ya da TR değeri «Refine Master» taşımazsa 🔴.
+ONAY33: set[str] = {
+    'kunye.ladder.gate',
+    'errors.refinement.refineMasterInsufficient',
+    'RefineMaster is exempt from this check',
+    'RefineMaster required',
+    'forge.rfm.exempt',
+    'forge.rfm.required',
+    'forge.tut.gate.title',
+    'forge.tut.gate.row.title',
+    'tier.tut.rule.refinemaster.title',
+    'tier.tut.rule.refinemaster.desc',
+    'forge.status.rmRequired.owned',
+    'forge.status.rmRequired.none',
+    'forge.err.masterLow',
+    'forge.err.masterNone',
+    'forge.refineFire',
+}
+ONAYLI_306 |= ONAY33
+# Onay 33 §A #9 DÜZELT — bayt bayt (KARAR 99: button = düğme); defterde kalır.
+BEKLENEN_306 = {
+    "forge.tut.gate.desc": "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan "
+                           "itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. "
+                           "Refine Master, Omegatsu'dan düşer.",
+}
 U3_ITM = re.compile(r"ITM_\d+")
 SDICT_DEGER = re.compile(r"<string>([^<]*)</string>")
 U4_KISA = re.compile(r'"[^"\n]*\b\d+x (Boost|Copy)\b(?! Scroll)[^"\n]*"')
@@ -180,6 +206,16 @@ def main() -> int:
         if defter:
             for k in sorted(tr_rm - defter - ONAYLI_306):
                 ihlal.append(f"D3 TR «{k}» «Refine Master» yazıyor ama ad306 defterinde yok (KARAR 81)")
+        for k in sorted(set(BEKLENEN_306) - defter):
+            ihlal.append(f"D3 «{k}» onay 33'te DÜZELT — başka göz onaylayana dek defterde kalır (KARAR 81 c)")
+        for k in sorted(defter & ONAY33):
+            ihlal.append(f"D3 onaylı «{k}» (onay 33) deftere döndü — ters kural")
+    tr_tablo = strings_kayitlari((LOC / "tr.lproj" / "Localizable.strings").read_text(encoding="utf-8"))
+    for k, v in BEKLENEN_306.items():
+        if tr_tablo.get(k) != v:
+            ihlal.append(f"D3 «{k}» TR değeri onay 33 §A #9 metninden farklı")
+    for k in sorted(ONAY33 - tr_rm):
+        ihlal.append(f"D3 onaylı «{k}» TR değeri artık «Refine Master» taşımıyor (onaylanan metin değişti)")
     if len(tr_rm) < 16:
         olculemedi.append(f"D3 TR «Refine Master» satırı {len(tr_rm)} (< 16)")
 
