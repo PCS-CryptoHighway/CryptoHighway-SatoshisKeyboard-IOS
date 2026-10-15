@@ -101,8 +101,8 @@ ONAYLI = {
 ONAYLI |= set(BEKLENEN) | {"Proving.stringsdict proving.correction.rate",
                            "dusus-defteri-icerik.json reckoning.rx.rolls.path"}
 # D-4 satırı onay 21 bekliyor: defterde, ONAYLI dışında.
-DEFTER_BEKLENEN: set[str] = {"forge.chance.miss.cost"}
-ONAYLI -= DEFTER_BEKLENEN
+# Onay 21 §A: D-4 satırı da ONAY → defter boş, 30 satırın hepsi ters kuralda.
+DEFTER_BEKLENEN: set[str] = set()
 # Reader hukuki metni — dokunulmaz, adıyla (dosya → neden). Boşaltmak serbest; eklemek karar.
 HUKUKI = {
     KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift":

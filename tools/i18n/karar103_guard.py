@@ -56,7 +56,9 @@ BEKLENEN: dict[str, str] = {
     "lfa.tutorial.hurts.i1.d": "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.",
     "activity.market.subtitle": "Pro İşlem · Blockchain",
     # I14 ölü anahtarlar (Swift'te 0 kullanım; RN aynı metni çiziyor) — eksiltme yok, metin düzelir.
-    "Trade / Ask": "İşlem / İstek",  # Onay 18 §C #13 DÜZELT (KARAR 104 b; aynı ekranın pili «İstekler»)
+    # Onay 18 §C #13 DÜZELT → Onay 21 orkestra KARARI (KARAR 104 b · 57): «istek» TR'de arkadaşlık isteği rolü
+    # (`"Requests"` Friends.swift ile paylaşımlı) → eşyaya teklif ailesi «Teklif».
+    "Trade / Ask": "İşlem / Teklif",
     "No Trade Yet!": "Henüz İşlem Yok!",
     "Activate Barbell in Wallet to start trading.": "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.",
     # I15 · I16 (KARAR 103 (d) B) · I17 · I18 (KARAR 103 (e)).

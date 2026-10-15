@@ -40,7 +40,7 @@ MUTASYON = [
     ("M16 yazan defterden satır çıkarır (KARAR 81 c)", DEFTER, "Trade / Ask\n", "", True),
     ("M17 defterde fazla satır", DEFTER, "Trade / Ask\n", "Trade / Ask\nmut.fazla\n", True),
     ("M20 Onay 18 onaylı satır deftere döner (ters kural)", DEFTER, "Trade / Ask\n", "Trade / Ask\npage.trade\n", True),
-    ("M21 ölü başlık yine emir defteri sözü «İşlem / Satış» (KARAR 104 b)", TR, '"Trade / Ask" = "İşlem / İstek";', '"Trade / Ask" = "İşlem / Satış";', True),
+    ("M21 ölü başlık yine emir defteri sözü «İşlem / Satış» (KARAR 104 b)", TR, '"Trade / Ask" = "İşlem / Teklif";', '"Trade / Ask" = "İşlem / Satış";', True),
     ("M18 «Pair Seç» döner (K1+K6)", TR, '"terminal.selectPair" = "Çift Seç";', '"terminal.selectPair" = "Pair Seç";', True),
     ("M19 BEKLENEN dışı satırda «pair seç» (K6)", TR, SATIR, SATIR + '\n"mut.pair" = "Önce pair seç.";', True),
     ("C1 yorumda «trade» sayılmaz", TR, SATIR, "// eski: Henüz Trade Yok\n" + SATIR, False),

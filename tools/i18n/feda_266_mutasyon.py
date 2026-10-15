@@ -62,7 +62,7 @@ MUTASYON = [
     ("M22 BEKLENEN dışı satırda «Boost Parşömeni» (F6)", TR,
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";',
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";\n"mut.parsomen" = "5 Boost Parşömeni yükle.";', True),
-    ("M23 yazan D-4 satırını defterden çıkarır (KARAR 81 c)", DEFTER, "forge.chance.miss.cost\n", "", True),
+    ("M23 Onay 21 onaylı D-4 satırı deftere döner (ters kural)", DEFTER, "# Onay 21 (DENETIM-TR-ONAY-21 §A): forge.chance.miss.cost ONAY — defter boş; ters kural.\n", "# Onay 21 (DENETIM-TR-ONAY-21 §A): forge.chance.miss.cost ONAY — defter boş; ters kural.\nforge.chance.miss.cost\n", True),
     ("C5 genel ad «parşömen» serbest (F6)", TR,
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";',
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";\n"mut.genel" = "Her parşömen yanar.";', False),

@@ -5,4 +5,5 @@
 # Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla.
 # Onay 18 (DENETIM-TR-ONAY-18-IOS §C): 19 ONAY çıktı (karar103_guard ONAYLI, ters kural); kalan 1 DÜZELT
 # «İşlem / İstek» (KARAR 104 b: eşyaya teklif/istek rolü ≠ emir defteri «Satış») — yazan 266 eki 4, onay 19 başka göz.
+# Onay 21 orkestra KARARI: «İşlem / İstek» → «İşlem / Teklif» (KARAR 104 b; «istek» arkadaşlık rolü) — onay 22.
 Trade / Ask

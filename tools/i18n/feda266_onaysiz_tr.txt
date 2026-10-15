@@ -8,4 +8,4 @@
 # Onay 17 §D-1 kuyruğu (KARAR 104 a; yazan 266 eki → onay 18):
 # Onay 18 (DENETIM-TR-ONAY-18-IOS §A): 15 ONAY — defter boş; feda_266_guard ONAYLI ters kural (satır dönerse 🔴).
 # Onay 18 §D-4 (orkestra KARARI, KARAR 57; yazan 266 eki 5 → onay 21):
-forge.chance.miss.cost
+# Onay 21 (DENETIM-TR-ONAY-21 §A): forge.chance.miss.cost ONAY — defter boş; ters kural.
