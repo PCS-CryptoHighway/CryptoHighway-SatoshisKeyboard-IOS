@@ -73,15 +73,15 @@ BEKLENEN: dict[str, str] = {
     'subs.p1xRule': 'Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve eşyalar el değiştirir.',
     'pair.owned.emptyTitle': 'Henüz eşya yok.',
     'pair.owned.buyFirst': 'İLK EŞYAYI AL',
-    'forge.status.pickSacrifice': "Bir kurban eşya seç ya da Copy Scroll'u aç",
+    'forge.status.pickSacrifice': "Bir feda eşyası seç ya da Copy Scroll'u aç",  # KARAR 96 (Blok 266): kurban → feda; söz onayı feda266 defterinde
     'guide.subs.i1': 'Basic: girişte 1.500 Gold + bir eşya + altı scroll — sonra her ay 1.500 Gold',
     'guide.subs.i2': 'Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden',
     'guide.subs.i3': "Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner",
     'guide.drop.i1': "Her 3,7 sn'lik Omegatsu seansından sonra eşya düşebilir",
     'guide.drop.i3': '%0,0999: herhangi bir eşya, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal',
     'guide.forge.i1': 'Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient',
-    'guide.forge.i2': 'Gold + Sanal $ + feda eşya + kuşanılı Laser Focus Again Villain gerekir',
-    'guide.forge.i4': 'Copy Scroll feda eşyanın yerine geçer (feda koruması)',
+    'guide.forge.i2': 'Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir',  # KARAR 96 tamlama (Blok 266)
+    'guide.forge.i4': 'Copy Scroll feda eşyasının yerine geçer (feda koruması)',  # KARAR 96 tamlama (Blok 266)
     'subs.basic.desc': 'En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.',
     'subs.basic.fp2': "Reforge'a hazır 1 Equipment eşya",
     'subs.basic.ok1': "1.500 Gold + eşya ve scroll'lar",

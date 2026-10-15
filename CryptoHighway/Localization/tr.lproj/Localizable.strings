@@ -364,7 +364,7 @@
 //CaravanSection
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
 "Virtual $ is earned by playing — never sold. Play daily to grow." = "Sanal $ oynayarak kazanılır — asla satılmaz. Her gün oyna, büyüt.";
-"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
+"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye feda + 5 Boost Scroll = %100 garantili.";
 
 //Sheet polish
 "Earn Virtual $ offline. Up to 12 hours accumulate." = "Çevrimdışı Sanal $ kazan. 12 saate kadar birikir.";
@@ -484,7 +484,7 @@
 //Plan §60.14.5 PASS 14 (2026-04-27) — Comprehensive deeper page sync (229 missing key)
 
 "AGAIN." = "TEKRAR.";
-"Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
+"Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Eşit-seviye feda + 5 Boost Scroll = %100 garantili.";
 "Attach" = "Ekle";
 "BUY FROM MARKET" = "MARKETTEN AL";
 "Barbell Strategy" = "Barbell Stratejisi";
@@ -537,7 +537,7 @@
 "positions.empty.title" = "Pozisyon bulunamadı.";
 "No rankings yet" = "Henüz sıralama yok";
 "No records yet" = "Henüz kayıt yok";
-"No sacrifice candidates" = "Kurban adayı yok";
+"No sacrifice candidates" = "Feda adayı yok";
 "No signal history yet" = "Henüz sinyal geçmişi yok";
 "ONE-TIME" = "TEK SEFER";
 "Open Gold packs" = "Gold paketlerini aç";
@@ -585,8 +585,8 @@
 "Same Stack" = "Aynı Stack";
 "Save Showcase" = "Showcase'i Kaydet";
 "Select Item to Reforge" = "Reforge için Eşya Seç";
-"Select Sacrifice" = "Kurban Seç";
-"Select Sacrifice Item" = "Kurban Eşya Seç";
+"Select Sacrifice" = "Feda Seç";
+"Select Sacrifice Item" = "Feda Eşyası Seç";
 "Select an Item to Reforge" = "Reforge için Eşya Seç";
 "Select items from your inventory" = "Envanterinden eşya seç";
 "Select preferred intervals" = "Tercih edilen aralıkları seç";
@@ -836,7 +836,7 @@
 "Probability First" = "Önce Olasılık";
 "Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "Guaranteed Path" = "Garantili Yol";
-"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Eş seviye kurban + 5 Boost Scroll = %100.";
+"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Eş seviye feda + 5 Boost Scroll = %100.";
 "Grinding Works" = "Emek İşler";
 "Every upgrade reachable through gameplay. No purchase required." = "Her yükseltmeye oynayarak ulaşılır. Satın alma şart değildir.";
 "Virtual Only" = "Yalnızca Sanal";
@@ -1192,7 +1192,7 @@
 /* Forge rehberi — denetimin en zayıf güven eşiği (ADIM 3) */
 "forge.tut.title" = "Quantum Reforge";
 "forge.tut.hero.title" = "Sayıyı ödemeden önce görürsün.";
-"forge.tut.hero.desc" = "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye kurban ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.";
+"forge.tut.hero.desc" = "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye feda ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.";
 "forge.tut.gate.title" = "Bunların hepsinden önce: RefineMaster";
 "forge.tut.gate.subtitle" = "Önce gelen kapı";
 "forge.tut.gate.row.title" = "RefineMaster seviyesi";
@@ -1207,21 +1207,21 @@
 "forge.tut.rate.subtitle" = "Üç parça, toplanır";
 "forge.tut.rate.base.title" = "Taban";
 "forge.tut.rate.base.desc" = "Standard 100'dür. Paragon 99'dan başlar ve %25 tabanına iner. Ancient ve Primal o tabanda durur.";
-"forge.tut.rate.sacrifice.title" = "Aynı seviye kurban";
-"forge.tut.rate.sacrifice.desc" = "+50; Paragon ve üstü hedeflerde. Tier tabanı kurban kabul edilir ama hiçbir şey eklemez.";
+"forge.tut.rate.sacrifice.title" = "Aynı seviye feda";
+"forge.tut.rate.sacrifice.desc" = "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.";
 "forge.tut.rate.boost.title" = "Boost Scroll";
 "forge.tut.rate.boost.desc" = "Her biri +5, en fazla beş, toplam +25. Beşinciden sonrası dikkate alınmaz.";
 "forge.tut.path.title" = "100 yolu";
 "forge.tut.path.subtitle" = "Oyundaki en kötü tabanda bile ulaşılır";
 "forge.tut.path.math.title" = "25 + 50 + 25";
-"forge.tut.path.math.desc" = "Taban şans, aynı seviye kurban, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.";
+"forge.tut.path.math.desc" = "Taban şans, aynı seviye feda, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.";
 "forge.tut.path.transition.title" = "Tek istisna";
 "forge.tut.path.transition.desc" = "Standard +9 → Paragon +0 geçişi Copy Scroll kabul etmez. Gerçek bir +9 getir.";
 "forge.tut.fail.title" = "Iskalarsa";
 "forge.tut.fail.subtitle" = "Kaybettiğin her şey, tek listede";
 "forge.tut.fail.spent.title" = "Sanal $ ve Gold zaten harcanmıştır";
 "forge.tut.fail.spent.desc" = "İkisi de zardan önce alınır ve ıskada hiçbiri geri gelmez.";
-"forge.tut.fail.burned.title" = "Kurban ve parşömenler yanar";
+"forge.tut.fail.burned.title" = "Feda ve parşömenler yanar";
 "forge.tut.fail.burned.desc" = "Feda edilen eşya ve yüklediğin her Boost Scroll tükenir.";
 "forge.tut.fail.preserved.title" = "Eşyan düşmez";
 "forge.tut.fail.preserved.desc" = "Hedef, tam olarak olduğu seviyede kalır. Bu Reforge'da seviye düşmesi yoktur.";
@@ -1250,7 +1250,7 @@
 "tier.tut.paragon.desc" = "Zarın dişini gösterdiği yer. Dipte %99; ondan sonra her basamakta %0,0748 eriyor. Paragon'un tepesine varmadan çok önce temel şans %25 tabanına oturur.";
 "tier.tut.paragon.example" = "Paragon +0 → Paragon +1";
 "tier.tut.ancient.range" = "+0 → +9999";
-"tier.tut.ancient.desc" = "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye kurbanı +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.";
+"tier.tut.ancient.desc" = "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye feda +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.";
 "tier.tut.ancient.example" = "Ancient +0 → Ancient +1";
 "tier.tut.primal.range" = "MAX";
 "tier.tut.primal.desc" = "Merdivenin sonu. Reforge, tek bir kuruş almadan denemeyi reddeder.";
@@ -1259,7 +1259,7 @@
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
 "tier.tut.rule.paragon.desc" = "Copy Scroll'un karşılayamadığı tek geçiş. Burada gerçek bir eş-seviye eşya yanar.";
 "tier.tut.rule.ancient.title" = "Paragon +999 → Ancient +0";
-"tier.tut.rule.ancient.desc" = "Sıradan basamak. Tier tabanı kurban yeter; aynı seviye kurbanı +50 ekler.";
+"tier.tut.rule.ancient.desc" = "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.";
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
 "tier.tut.rule.primal.desc" = "Aynı kurallar, son kez. Primal tavandır.";
 "tier.tut.rule.max.title" = "Primal Ancient";
@@ -1853,7 +1853,7 @@
 "forge.status.rmRequired.none" = "RefineMaster +%d gerekli — drop'lardan kazan";
 "forge.status.scroll.out" = "Copy Scroll kalmadı";
 "forge.status.scroll.ready" = "Copy Scroll hazır — Reforge'a bas";
-"forge.status.pickSacrifice" = "Bir kurban eşya seç ya da Copy Scroll'u aç";
+"forge.status.pickSacrifice" = "Bir feda eşyası seç ya da Copy Scroll'u aç";
 "pass.unlockPremium" = "Premium Pass'i Aç";
 "pass.unlockPremium.priced" = "Premium Pass'i Aç — %@";
 "identity.hail.held" = "DŌJŌ YERİNİ TUTTU";
@@ -1909,9 +1909,9 @@
 "guide.drop.i5" = "Abonelik teçhizatı ilk gün teslim eder — disiplin yine senin kazanacağın şey.";
 "guide.forge.title" = "QUANTUM REFORGE";
 "guide.forge.i1" = "Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
-"guide.forge.i2" = "Gold + Sanal $ + feda eşya + kuşanılı Laser Focus Again Villain gerekir";
+"guide.forge.i2" = "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir";
 "guide.forge.i3" = "Boost Scroll +%5 başarı şansı ekler (en çok +%25)";
-"guide.forge.i4" = "Copy Scroll feda eşyanın yerine geçer (feda koruması)";
+"guide.forge.i4" = "Copy Scroll feda eşyasının yerine geçer (feda koruması)";
 
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — sayılar tier-grant
 // config'le birebir; [K] adlar (Gold · Paragon · Master · Boost/Copy Scroll ·
@@ -2821,7 +2821,7 @@
 "subsTut.basic.tagline" = "İlk 10.000 erken destekçi: ömür boyu hediye";
 "subsTut.basic.note" = "Erken katılımcı Basic kalıcıdır — süresi hiç dolmaz. Yeni ücretli kayıtlar: aylık otomatik yenileme.";
 "subsTut.premium.tagline" = "Tüm temel teçhizat + APS Master";
-"subsTut.premium.note" = "İstikrarlı aylık teçhizat tazelemesi — kurban etmek için biriktirmeye yarar.";
+"subsTut.premium.note" = "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.";
 "subsTut.pro.tagline" = "Paragon kademe teçhizat + APS ve Omegatsu Master'ları";
 "subsTut.pro.note" = "Gerçek yükseltme temposu. Tek başına ilk teslim, anlamlı Reforge koşularını açar.";
 "subsTut.ultimate.tagline" = "En üst paket — Paragon teçhizat, dört Master'ın hepsi";

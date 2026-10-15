@@ -1,0 +1,24 @@
+# ONAYSIZ TR — KARAR 96 "feda" (iOS Blok 266; nöbet feda_266_guard F4)
+# Kaynak: DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (4). Reforge'da yakılan eşit seviyeli eşyanın
+# TR sözü feda (feda eşyası · feda edilen eşya · feda etmek); "kurban" bu rolde 0. Yazan satırı
+# ÇIKARMAZ (KARAR 81 c) — onay başka göz. Satır = Localizable.strings anahtarı; stringsdict ve
+# içerik paketi satırları "<dosya> <anahtar>" biçiminde.
+Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.
+Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.
+No sacrifice candidates
+Select Sacrifice
+Select Sacrifice Item
+Equal-level sacrifice + 5 Boost Scrolls = 100%.
+forge.tut.hero.desc
+forge.tut.rate.sacrifice.title
+forge.tut.rate.sacrifice.desc
+forge.tut.path.math.desc
+forge.tut.fail.burned.title
+tier.tut.ancient.desc
+tier.tut.rule.ancient.desc
+forge.status.pickSacrifice
+guide.forge.i2
+guide.forge.i4
+subsTut.premium.note
+Proving.stringsdict proving.correction.rate
+dusus-defteri-icerik.json reckoning.rx.rolls.path

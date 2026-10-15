@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""
+FEDA NÖBETİ — KARAR 96 · DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (4)
+(iOS Blok 266 `sk-ios-feda-266`; KARAR 81 c)
+
+═══ NEDEN ═════════════════════════════════════════════════════════════════
+ Quantum Reforge'da yakılan eşit seviyeli eşyanın TR sözü iki taneydi: oyuncunun
+ eylemi gördüğü yüzey (CTA · sheet · boş hâl · 6 hata cümlesi) «feda», rehber
+ ve öğretici satırları «kurban». Aynı kartta iki söz bile vardı
+ (`forge.tut.fail.burned.title` «Kurban…» + `.desc` «Feda edilen eşya…»).
+ KARAR 96: bu rolün TR sözü **feda** (feda eşyası · feda edilen eşya · feda
+ etmek). EN değişmez. Bu nöbet «kurban»ın geri dönmesini yakalar.
+
+═══ YASALAR ═══════════════════════════════════════════════════════════════
+  F1 BEKLENEN — 17 Localizable satırı + `proving.correction.rate` (stringsdict ·
+     ContentPacks `.pending` · içerik JSON'u aynı bayt) + `reckoning.rx.rolls.path`
+     (dusus-defteri JSON) denetim metninde bayt bayt; EN anahtar var.
+  F2 SÖZ — tr.lproj (.strings + .stringsdict) bütün değerlerde, ContentPacks
+     `*.tr.strings.pending` ve içerik JSON'larının "TR" alanlarında «kurban»
+     (kurbanı · Kurban · KURBAN …) 0. Kod yorumu ve tasarım notu (`.md`, JSON
+     "sebep"/"kapsam") oyuncu metni değildir, taranmaz.
+     HUKUKI: Reader'ın hukuki metni dokunulmaz, ADIYLA sayılır; sözü kaybederse
+     BAYAT 🔴 (sil).
+  F3 TEK KART — `forge.tut.fail.burned.title` + `.desc` ikisi de «feda» taşır.
+  F4 DEFTER — `feda266_onaysiz_tr.txt` = yazılan 19 satır (KARAR 81 c: yazan
+     çıkarmaz, onay başka göz). Onay gelince satır çıkar, nöbet ters kurala döner.
+  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · JSON TR alanı ≥ 100 · BEKLENEN 17.
+"""
+from __future__ import annotations
+import json
+import pathlib
+import re
+import sys
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+LOC = KOK / "CryptoHighway" / "Localization"
+PAKET = KOK / "ContentPacks"
+DEFTER = KOK / "tools" / "i18n" / "feda266_onaysiz_tr.txt"
+
+# DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C tablosu (tr.lproj/Localizable.strings).
+BEKLENEN: dict[str, str] = {
+    "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.": "Reforge maliyeti. Eşit-seviye feda + 5 Boost Scroll = %100 garantili.",
+    "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.": "Eşit-seviye feda + 5 Boost Scroll = %100 garantili.",
+    "No sacrifice candidates": "Feda adayı yok",
+    "Select Sacrifice": "Feda Seç",
+    "Select Sacrifice Item": "Feda Eşyası Seç",
+    "Equal-level sacrifice + 5 Boost Scrolls = 100%.": "Eş seviye feda + 5 Boost Scroll = %100.",
+    "forge.tut.hero.desc": "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye feda ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.",
+    "forge.tut.rate.sacrifice.title": "Aynı seviye feda",
+    "forge.tut.rate.sacrifice.desc": "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.",
+    "forge.tut.path.math.desc": "Taban şans, aynı seviye feda, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.",
+    "forge.tut.fail.burned.title": "Feda ve parşömenler yanar",
+    "tier.tut.ancient.desc": "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye feda +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.",
+    "tier.tut.rule.ancient.desc": "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.",
+    "forge.status.pickSacrifice": "Bir feda eşyası seç ya da Copy Scroll'u aç",
+    "guide.forge.i2": "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir",
+    "guide.forge.i4": "Copy Scroll feda eşyasının yerine geçer (feda koruması)",
+    "subsTut.premium.note": "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.",
+}
+# proving.correction.rate — üç kopya aynı bayt (stringsdict · .pending · içerik JSON'u).
+PROVING = "Bu denemeye %%%1$d ile girdin. Aynı parça eşit seviyeli bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler."
+PROVING_YER = {
+    LOC / "tr.lproj" / "Proving.stringsdict": f"<string>{PROVING}</string>",
+    PAKET / "deneme-ve-dusus-defteri" / "Proving.tr.strings.pending": f'"proving.correction.rate" = "{PROVING}";',
+    PAKET / "deneme-ve-dusus-defteri" / "deneme-ve-dusus-defteri-icerik.json": f'"TR": "{PROVING}"',
+}
+RECKONING = (PAKET / "dusus-defteri" / "dusus-defteri-icerik.json",
+             "%1$@ oranla ateşledin. Yayınlanmış %100 yolu eşit seviye feda artı beş Boost Scroll'du; bu satır ona ne kadar uzakta olduğunu gösterir.")
+KART = ("forge.tut.fail.burned.title", "forge.tut.fail.burned.desc")
+DEFTER_BEKLENEN = set(BEKLENEN) | {"Proving.stringsdict proving.correction.rate",
+                                   "dusus-defteri-icerik.json reckoning.rx.rolls.path"}
+# Reader hukuki metni — dokunulmaz, adıyla (dosya → neden). Boşaltmak serbest; eklemek karar.
+HUKUKI = {
+    KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift":
+        "Tam bildirim (hukuki metin, Reader) «eşit seviye kurban + 5 Boost Scroll»",
+}
+
+STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
+DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)
+YASAK = re.compile(r"(?<![\wçğıöşü])kurban")
+
+
+def tr_kucuk(s: str) -> str:
+    return s.replace("İ", "i").replace("I", "ı").lower()
+
+
+def kurban_var(v: str) -> bool:
+    return bool(YASAK.search(tr_kucuk(v)))
+
+
+def tablo(yol: pathlib.Path) -> dict[str, str]:
+    d: dict[str, str] = {}
+    for s in yol.read_text(encoding="utf-8").splitlines():
+        m = STRINGS_SATIR.match(s)
+        if m:
+            d.setdefault(m.group(1), m.group(2))
+    return d
+
+
+def json_tr(dugum, yol: str, out: list[tuple[str, str]]) -> None:
+    if isinstance(dugum, dict):
+        for k, v in dugum.items():
+            if k == "TR" and isinstance(v, str):
+                out.append((yol, v))
+            else:
+                json_tr(v, f"{yol}.{k}", out)
+    elif isinstance(dugum, list):
+        for i, v in enumerate(dugum):
+            json_tr(v, f"{yol}[{i}]", out)
+
+
+def main() -> int:
+    bulgu: list[str] = []
+    tr_dir = LOC / "tr.lproj"
+    tablolar = {p: tablo(p) for p in sorted(tr_dir.glob("*.strings"))}
+    sozluk = {p: DICT_DEGER.findall(p.read_text(encoding="utf-8")) for p in sorted(tr_dir.glob("*.stringsdict"))}
+    tr_loc = tablolar.get(tr_dir / "Localizable.strings", {})
+    en_loc = tablo(LOC / "en.lproj" / "Localizable.strings")
+
+    # F1
+    for a, t in BEKLENEN.items():
+        if tr_loc.get(a) != t:
+            bulgu.append(f"F1 TR {a[:50]} «{tr_loc.get(a)}» ≠ «{t}»")
+        if a not in en_loc:
+            bulgu.append(f"F1 EN {a[:50]} tabloda yok (anahtar silinmez — eksiltme yasak)")
+    for yol, t in PROVING_YER.items():
+        if not yol.exists() or yol.read_text(encoding="utf-8").count(t) != 1:
+            bulgu.append(f"F1 {yol.name} proving.correction.rate «…bir feda ve %2$d boost scroll…» bayt bayt yok (üç kopya aynı)")
+    if not RECKONING[0].exists() or RECKONING[0].read_text(encoding="utf-8").count(f'"TR": "{RECKONING[1]}"') != 1:
+        bulgu.append(f"F1 {RECKONING[0].name} reckoning.rx.rolls.path TR «…eşit seviye feda…» bayt bayt yok")
+
+    # F2
+    taranan = 0
+    degerler = [(p.name, a, v) for p, t in tablolar.items() for a, v in t.items()]
+    degerler += [(p.name, "<stringsdict>", v) for p, l in sozluk.items() for v in l]
+    for p in sorted(PAKET.rglob("*.tr.strings.pending")):
+        degerler += [(p.name, a, v) for a, v in tablo(p).items()]
+    json_sayi = 0
+    for p in sorted(PAKET.rglob("*.json")):
+        try:
+            veri = json.loads(p.read_text(encoding="utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        tr: list[tuple[str, str]] = []
+        json_tr(veri, "", tr)
+        json_sayi += len(tr)
+        degerler += [(p.name, y, v) for y, v in tr]
+    for ad, a, v in degerler:
+        taranan += 1
+        if kurban_var(v):
+            bulgu.append(f"F2 {ad} {a[:50]} «{v[:70]}» «kurban» (KARAR 96: TR sözü «feda»)")
+    for yol, neden in HUKUKI.items():
+        if not yol.exists() or not kurban_var(yol.read_text(encoding="utf-8")):
+            bulgu.append(f"F2 HUKUKİ BAYAT: {yol.name} artık «kurban» taşımıyor — sil ({neden[:40]}…)")
+
+    # F3
+    for a in KART:
+        v = tr_loc.get(a) or ""
+        if "feda" not in tr_kucuk(v) or kurban_var(v):
+            bulgu.append(f"F3 {a} «{v[:60]}» — aynı kartta tek söz «feda»")
+
+    # F4
+    defter: set[str] = set()
+    if DEFTER.exists():
+        for s in DEFTER.read_text(encoding="utf-8").splitlines():
+            s = s.split("#", 1)[0].strip()
+            if s:
+                defter.add(s)
+    for a in sorted(DEFTER_BEKLENEN - defter):
+        bulgu.append(f"F4 {a[:50]} {DEFTER.name}'de yok (yazan çıkaramaz — KARAR 81 c)")
+    for a in sorted(defter - DEFTER_BEKLENEN):
+        bulgu.append(f"F4 defterde beklenmeyen satır {a[:50]}")
+
+    # V1
+    for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
+                          ("JSON TR alanı", json_sayi, 100), ("BEKLENEN", len(BEKLENEN), 17)):
+        if sayi < alt:
+            bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
+
+    ozet = f"değer {taranan} · tablo {len(tablolar)} · JSON TR {json_sayi} · BEKLENEN {len(BEKLENEN)} · defter {len(defter)}"
+    if bulgu:
+        print(f"🔴 feda_266_guard: {len(bulgu)} bulgu [{ozet}]")
+        for b in bulgu:
+            print("   ·", b)
+        return 1
+    print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · "
+          f"proving.correction.rate üç kopya aynı · 19 satır onay bekliyor [{ozet}]")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
