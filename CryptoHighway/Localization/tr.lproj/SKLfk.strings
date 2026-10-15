@@ -57,7 +57,7 @@
 "lsa.end.network" = "Sunucu cevap vermedi · seans sürüyor";
 "lsa.powers" = "EŞYA GÜÇLERİ · SEANSTA BİR KEZ";
 "lsa.power.empty" = "Boş";
-"lsa.power.reflexOnly" = "yalnız refleks";
+"lsa.power.reflexOnly" = "yalnız LASER";
 "lsa.log.empty" = "Kârlı kapanış odak kombosunu büyütür; kayıp onu kırar.";
 "lsa.log.win" = "%@ · kombo %dx";
 "lsa.log.kept" = "%@ · kombo korundu";

@@ -110,3 +110,8 @@
 # Onay 56 (DENETIM-TR-ONAY-56-IOS-2026-10-16, başka göz; KARAR 81 c): 56/56 ONAY (Blok 351 D-1 41 · D-2 7 · Blok 353 8)
 # → silindi. Defter 0 satır; nöbette ONAY56 (ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴).
 # ACILAN_351 iki satırı (Securely link · market.err.trade) yeni baytıyla onaylı, onay 49 kapanışı tamam.
+# iOS onay 56 §D-1 (KARAR 114 a eki — yeni karar değil; orkestra 571a6c0f): eşya yuvasında odak gücü olmayan eşyanın güç
+# satırı (`SKLsaEkrani.swift` yuvaTusu) LFK koşusunun adını taşır → web `focus.reflexOnly` (origin/w-laser-349 6e6f983
+# src/i18n/{en,tr}/lfk.json) ile aynı rol aynı söz, bayt bayt: EN "LASER only" (enYedek aynı) · TR «yalnız LASER».
+# rol_sozu_319 LX küçük harf rol kuralı + ÇAPA D-1 56. Onay sonra (başka göz).
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lsa.power.reflexOnly	yalnız LASER

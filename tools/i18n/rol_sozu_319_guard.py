@@ -146,6 +146,13 @@
      geçici istisna — iOS değeri Server'ınkine eşit ve Server hâlâ «Reflex»
      taşıyorsa geçer; Server «LASER» yazınca 🔴 SERVER İNDİ (`ayna.py --i18n`
      koş, istisnayı sil). Başka ⓘ alanında ad 0.
+     Küçük harf rol kullanımı (onay 56 §D-1 · KARAR 114 a eki): EN+TR tablo
+     değerlerinde ve `SKLfkMetin.enYedek`te tam sözcük "reflex"/«refleks» 0
+     (`lsa.power.reflexOnly` "LASER only"/«yalnız LASER» = web `focus.reflexOnly`
+     6e6f983 baytı, `BEKLENEN_D1_56`). Cins ad betimlemesi "reflex game"/«refleks
+     oyunu» kalıpla serbest; öteki betimlemeler yalnız `LX_BETIMLEME`de adıyla
+     (Dōjō «Train the reflex» · `lfk.items.empty` onay 56 §A.4) — «reflex»i
+     kaybederse BAYAT 🔴. ⓘ gövdeleri Server aynasıdır (küçük harf taranmaz).
   CP COUNT=1 (iOS Blok 353 · KARAR 114 b) — Realize All gövdesi
      `positions.closeAll.body` · `wallet.realizeAll.body`: TR'de `one` dalı var,
      "tüm/tümünü/tamamını/all" yalnız `other`da (biçim dizesinde ve `one`da 0);
@@ -490,6 +497,21 @@ LX_BILGI = {"en": ("CryptoHighway/SK/Bilgi/icerik/lfa.icerik.json", "src/content
 # SERVER_ONCE (Server 352 / 241 dilimi `lfa.reflex` başlığını ve «Reflex:» etiketini LASER'a çevirecek; iOS aynası betikle iner).
 LX_SERVER_ONCE = ("sayfalar/lfa.reflex/baslik", "sayfalar/lfa.page/nasil/0", "sayfalar/lfa.drops/nasil/0",
                   "sayfalar/lfa.grade/nasil/0")
+# LX küçük harf — onay 56 §D-1 (KARAR 114 a eki): koşunun rol sözü küçük harfle de "reflex"/«refleks» değil, LASER.
+# Tam sözcük (ekli «refleksi» · «reflekslerin» · "reflexes" cins ad, taranmaz). "reflex game"/«refleks oyunu» kalıpla serbest.
+LX_ROL = re.compile(r"(?<![^\W\d_])(?:reflex|refleks)(?![^\W\d_])")
+LX_CINS = re.compile(r"(?<![^\W\d_])(?:reflex game|refleks oyun[^\W\d_]*)")
+LX_BETIMLEME: dict[tuple[str, str], str] = {
+    ("CryptoHighway/Localization/en.lproj/Localizable.strings", "activity.gameModules.sub"):
+        "Dōjō cins adı «Train the reflex» — koşu adı değil (KARAR 114 a betimleme)",
+    (LFK_EN, "lfk.items.empty"): "«first reflex roll» betimleme (DENETIM-TR-ONAY-56 §A.4; KARAR 114 a)",
+    (LFK_TR, "lfk.items.empty"): "«ilk refleks zarın» betimleme (DENETIM-TR-ONAY-56 §A.4; KARAR 114 a)",
+}
+LX_SKM4_BETIMLEME = {"lfk.items.empty"}  # enYedek EN = SKLfk.strings EN (yukarıdaki adlı istisna)
+SKM4_GIRIS = re.compile(r'^\s*"([^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"')  # anahtar adı taranmaz, yalnız değer
+# Onay 56 §D-1: odak gücü olmayan eşyanın güç satırı (`SKLsaEkrani.swift` yuvaTusu) — web `focus.reflexOnly`
+# (origin/w-laser-349 6e6f983 `src/i18n/{en,tr}/lfk.json`) ile aynı rol aynı söz, bayt bayt. TR satırı defterde (onay sonra).
+BEKLENEN_D1_56: dict[str, tuple[str, str]] = {"lsa.power.reflexOnly": ("LASER only", "yalnız LASER")}
 # CP — iOS Blok 353 (KARAR 114 b): Realize All gövdesi, count=1 dalı (§L bayt bayt).
 LZ_DICT_EN = "CryptoHighway/Localization/en.lproj/Localizable.stringsdict"
 BEKLENEN_353_CP: dict[tuple[str, str], str] = {
@@ -1449,6 +1471,40 @@ def main() -> int:
     for s in m4.splitlines():
         if LX_AD.search(s.split("//", 1)[0]):
             bulgu.append(f"LX SKM4Metin.swift «{s.strip()[:60]}» — enYedek'te ad REFLEX 0")
+    # LX küçük harf rol (onay 56 §D-1)
+    lx_betim_gorulen: set[tuple[str, str]] = set()
+    for dil, liste in (("EN", en), ("TR", tr)):
+        for ad, a, v in liste:
+            if not LX_ROL.search(LX_CINS.sub("", v)):
+                continue
+            if (ad, a) in LX_BETIMLEME:
+                lx_betim_gorulen.add((ad, a))
+                continue
+            bulgu.append(f"LX {dil} {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» küçük harf rol sözü — koşunun adı LASER "
+                         "(KARAR 114 a; onay 56 §D-1)")
+    for (ad, a), neden in sorted(LX_BETIMLEME.items()):
+        if (ad, a) not in lx_betim_gorulen:
+            bulgu.append(f"LX BETİMLEME İSTİSNASI BAYAT: {ad.rsplit('/', 1)[-1]} {a} artık «reflex/refleks» taşımıyor ya da yok "
+                         f"— istisnayı sil ({neden[:30]})")
+    skm4_giris = 0
+    for s in m4.splitlines():
+        m = SKM4_GIRIS.match(s)
+        if not m:
+            continue
+        skm4_giris += 1
+        if LX_ROL.search(LX_CINS.sub("", m.group(2))) and m.group(1) not in LX_SKM4_BETIMLEME:
+            bulgu.append(f"LX SKM4Metin.swift «{s.strip()[:60]}» — enYedek'te küçük harf rol sözü 0 (onay 56 §D-1)")
+    if skm4_giris < 150:
+        bulgu.append(f"V1 VAKUM LX SKM4Metin.swift enYedek girişi {skm4_giris} < 150 — küçük harf taraması kör")
+    for a, (en_bek, tr_bek) in sorted(BEKLENEN_D1_56.items()):
+        if en_harita.get((LFK_EN, a)) != en_bek:
+            bulgu.append(f"ÇAPA D-1 56 EN {a} «{en_harita.get((LFK_EN, a))}» ≠ web focus.reflexOnly «{en_bek}»")
+        if tr_harita.get((LFK_TR, a)) != tr_bek:
+            bulgu.append(f"ÇAPA D-1 56 TR {a} «{tr_harita.get((LFK_TR, a))}» ≠ web focus.reflexOnly «{tr_bek}»")
+        if f'"{a}": "{en_bek}",' not in m4:
+            bulgu.append(f"ÇAPA D-1 56 SKLfkMetin.enYedek {a} ≠ «{en_bek}» (EN kanonik gövde .strings ile birebir)")
+        if (LFK_TR, a) not in defter_anahtar:
+            bulgu.append(f"K1 yeni TR satır (onay 56 §D-1) {a} defterde yok — onay bekler (KARAR 81 c)")
 
     def json_yol(veri, yol: str):
         for parca in yol.split("/"):

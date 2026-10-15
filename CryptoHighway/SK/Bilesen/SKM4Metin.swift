@@ -83,7 +83,7 @@ enum SKLfkMetin {
         "lsa.end.network": "The server did not answer · the session is still running",
         "lsa.powers": "ITEM POWERS · ONCE PER SESSION",
         "lsa.power.empty": "Empty",
-        "lsa.power.reflexOnly": "reflex only",
+        "lsa.power.reflexOnly": "LASER only",
         "lsa.log.empty": "Profitable closes build the focus combo; a loss breaks it.",
         "lsa.log.win": "%@ · combo %dx",
         "lsa.log.kept": "%@ · combo kept",
