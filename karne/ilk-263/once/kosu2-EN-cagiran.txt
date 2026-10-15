@@ -1,0 +1,116 @@
+
+== kosu2-EN.trace · damga 51
+  fun-terminal-dikey             23.5 s ·  236.2 ms/s · en uzun blok 2391 ms · hang 0
+  fun-ray                         7.2 s ·  240.4 ms/s · en uzun blok  785 ms · hang 0
+  fun-events-dokun                2.9 s ·   47.6 ms/s · en uzun blok  138 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  fun-events-dikey               13.2 s ·  118.9 ms/s · en uzun blok 1169 ms · hang 0
+  dunya-train-dokun               4.7 s ·   29.0 ms/s · en uzun blok   78 ms · hang 0 · dokunuş → Selected 2214 ms (XCUITest yoklaması dahil)
+  train-ray                       6.3 s ·  149.4 ms/s · en uzun blok  768 ms · hang 0
+  train-dikey                    13.7 s ·  151.0 ms/s · en uzun blok 1218 ms · hang 0
+  dunya-keyboard-dokun            4.7 s ·   29.2 ms/s · en uzun blok   76 ms · hang 0 · dokunuş → Selected 2196 ms (XCUITest yoklaması dahil)
+  keyboard-ray                    6.1 s ·  116.8 ms/s · en uzun blok  851 ms · hang 0
+  keyboard-dikey                 13.2 s ·  121.3 ms/s · en uzun blok 1135 ms · hang 0
+  dunya-signal-dokun              4.8 s ·  212.0 ms/s · en uzun blok  457 ms · hang 0 · dokunuş → Selected 2263 ms (XCUITest yoklaması dahil)
+  signal-ray                      6.7 s ·  367.6 ms/s · en uzun blok 2291 ms · hang 0
+  signal-dikey                   27.3 s ·  314.4 ms/s · en uzun blok 3173 ms · hang 0
+  dunya-fun-dokun                 4.8 s ·  139.2 ms/s · en uzun blok  255 ms · hang 0 · dokunuş → Selected 2324 ms (XCUITest yoklaması dahil)
+  fun-ray                         6.1 s ·  114.8 ms/s · en uzun blok  851 ms · hang 0
+  fun-dikey                      13.3 s ·  124.4 ms/s · en uzun blok 1241 ms · hang 0
+  dunya-pro-dokun                 5.3 s ·  338.2 ms/s · en uzun blok 3871 ms · hang 542 ms · dokunuş → Selected 2754 ms (XCUITest yoklaması dahil)
+  pro-ray                        12.7 s ·  283.6 ms/s · en uzun blok 1774 ms · hang 0
+  pro-activity-dokun              3.3 s ·  305.3 ms/s · en uzun blok  980 ms · hang 443 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-activity-dikey             32.8 s ·  390.1 ms/s · en uzun blok 15779 ms · hang 0
+  pro-itemterminal-dokun          3.0 s ·  154.5 ms/s · en uzun blok  234 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-itemterminal-dikey         19.4 s ·  291.1 ms/s · en uzun blok 1054 ms · hang 0
+  pro-liveevents-dokun            3.0 s ·   64.3 ms/s · en uzun blok  221 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-liveevents-dikey           19.7 s ·  329.2 ms/s · en uzun blok 1675 ms · hang 0
+  AÇILIŞ DIŞI 268.6 s: hang 2 — 181.4s 542 ms Hang, 200.0s 443 ms Microhang
+  hang sınıfı (koşan % < 50 = Mac yükü):
+       7.8s  627 ms · koşan  590 ms ( 94%) · metadata  205 · a11y    0 · ilk kurulum (metadata)   · acilis
+     181.4s  542 ms · koşan  301 ms ( 56%) · metadata   39 · a11y    2 · ilk kurulum (metadata)   · dunya-pro-dokun-bas
+     200.0s  443 ms · koşan  425 ms ( 96%) · metadata   96 · a11y    7 · ilk kurulum (metadata)   · pro-activity-dokun-bas
+  hang 7.8s 627 ms · pay (ms): conformance 363 · öteki 182 · metadata 45
+    yaprak (self):
+        362 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+         13 ms  <deduplicated_symbol>
+          6 ms  objc_msgSend
+          5 ms  getContextDescriptor(swift::TargetMetadata<swift::InProcess> const*)
+          5 ms  getMethodNoSuper_nolock(objc_class*, objc_selector*)
+          5 ms  __open
+          3 ms  pthread_setspecific
+          3 ms  DYLD-STUB$$pthread_setspecific
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        337 ms  specialized static UIApplicationDelegate.main()
+        137 ms  (uygulama çerçevesi yok)
+         25 ms  <deduplicated_symbol>
+         16 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+         15 ms  specialized static Normalize.computeUsableSize()
+          7 ms  __swift_instantiateConcreteTypeFromMangledNameAbstractV2
+          5 ms  protocol witness for ObservableObject.objectWillChange.getter in conformance LFAStore
+          2 ms  key path setter for EnvironmentValues.skSekmeSec : EnvironmentValues
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+        134 ms  BodyAccessor.makeBody(container:inputs:fields:)
+         94 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+         22 ms  ObservableObject<>.applyFields(_:_:type:)
+         21 ms  AG::swift::metadata::mangled_type_name_ref(char const*, bool, AG::swift::metadata::ref_kind*) const
+         18 ms  specialized AXReflectable.handleReflectedValue<A>(_:value:recursive:)
+         14 ms  specialized TupleTypeDescription.init(_:)
+         14 ms  specialized static Published.access<A>(_:keyPath:storage:)
+          7 ms  static ProtocolDescriptor.conformance(of:)
+  hang 181.4s 542 ms · pay (ms): öteki 180 · conformance 88 · metadata 31 · a11y 2
+    yaprak (self):
+         88 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+         10 ms  <deduplicated_symbol>
+          9 ms  argb32_shade_axial_RGB
+          7 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+          6 ms  find(_:key:filter:)
+          5 ms  AG::Graph::UpdateStack::update()
+          5 ms  _platform_memmove
+          5 ms  mach_msg2_trap
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        177 ms  specialized static UIApplicationDelegate.main()
+         25 ms  closure #1 in FocusChamberEnvironment.body.getter
+         24 ms  (uygulama çerçevesi yok)
+         14 ms  @nonobjc UIImage.init(data:scale:)
+          7 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          5 ms  WebView.init(frame:configuration:)
+          3 ms  specialized static AppLocale.t(_:value:)
+          3 ms  <deduplicated_symbol>
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+         17 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+         14 ms  BodyAccessor.makeBody(container:inputs:fields:)
+         14 ms  specialized TupleTypeDescription.init(_:)
+         12 ms  specialized static Published.access<A>(_:keyPath:storage:)
+          6 ms  ObservableObject<>.applyFields(_:_:type:)
+          2 ms  AG::swift::metadata::mangled_type_name_ref(char const*, bool, AG::swift::metadata::ref_kind*) const
+          2 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          2 ms  static InvalidatableAttributeDescriptor.cachedConformance(of:)
+  hang 200.0s 443 ms · pay (ms): öteki 257 · conformance 140 · metadata 24 · a11y 4
+    yaprak (self):
+        140 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+          9 ms  <deduplicated_symbol>
+          7 ms  find(_:key:filter:)
+          7 ms  objc_msgSend
+          7 ms  AG::Graph::UpdateStack::update()
+          6 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+          6 ms  u_strFromUTF8WithSub
+          6 ms  AG::Graph::propagate_dirty(AG::AttributeID)
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        256 ms  specialized static UIApplicationDelegate.main()
+         62 ms  LFAViewModel.isBadgeSlotsLoading.setter
+         18 ms  LFAViewModel.getLfaIsLoading.setter
+         14 ms  (uygulama çerçevesi yok)
+         13 ms  SignalViewModel.isProgressLoading.setter
+          5 ms  <deduplicated_symbol>
+          5 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          5 ms  TrueMindViewModel.isLoading.setter
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+         70 ms  BodyAccessor.makeBody(container:inputs:fields:)
+         24 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+         15 ms  specialized TupleTypeDescription.init(_:)
+         10 ms  specialized static Published.access<A>(_:keyPath:storage:)
+          8 ms  AG::swift::metadata::mangled_type_name_ref(char const*, bool, AG::swift::metadata::ref_kind*) const
+          3 ms  specialized AnimatableAttributeHelper.update(value:defaultAnimation:environment:sampleCollector:)
+          2 ms  static ProtocolDescriptor.conformance(of:)
+          2 ms  ObservableObject<>.objectWillChange.getter
+  izin tamamı hang: 7.8s 627 ms, 181.4s 542 ms, 200.0s 443 ms
