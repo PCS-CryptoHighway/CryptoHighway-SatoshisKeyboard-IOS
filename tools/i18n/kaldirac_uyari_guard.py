@@ -18,8 +18,9 @@ KALDIRAÇ UYARISI NÖBETİ — iOS Blok 253 (236 bulgusu; KARAR 52 · 81 · 92)
   L2 ANAHTAR — `market.leverage.liveVirtual` EN «This is a game on live
      market data with virtual money» (eski literal bayt bayt) ve TR
      BEKLENEN değerle iki tabloda.
-  L3 DEFTER — yeni TR satırı `kaldirac253_onaysiz_tr.txt`de (KARAR 81:
-     yazan onaylamaz); defterde beklenmeyen satır yok.
+  L3 DEFTER — TR onay 13 (A) satırı ONAYLADI (DENETIM-TR-ONAY-13-2026-10-15):
+     `kaldirac253_onaysiz_tr.txt` artık boş kalır; onaylı satır deftere
+     DÖNERSE ya da deftere başka satır girerse 🔴 (onaylı değer L2'de sabit).
   V1 VAKUM — warningRow çağrısı ≥ 3.
 """
 from __future__ import annotations
@@ -76,8 +77,8 @@ def main() -> int:
             s = s.split("#", 1)[0].strip()
             if s:
                 defter.add(s)
-    if ANAHTAR not in defter:
-        bulgu.append(f"L3 {ANAHTAR} onaysız defterde yok ({DEFTER.name}; KARAR 81)")
+    if ANAHTAR in defter:
+        bulgu.append(f"L3 {ANAHTAR} onaylı (TR onay 13 A) ama onaysız defterde ({DEFTER.name})")
     for a in sorted(defter - {ANAHTAR}):
         bulgu.append(f"L3 defterde beklenmeyen satır {a}")
 
@@ -90,7 +91,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ kaldirac_uyari_guard: kaldıraç uyarısı satırları tablodan okunuyor "
-          f"[warningRow {len(cagrilar)} · {ANAHTAR} EN+TR · onaysız defterde]")
+          f"[warningRow {len(cagrilar)} · {ANAHTAR} EN+TR · TR onaylı (onay 13 A), defter boş]")
     return 0
 
 
