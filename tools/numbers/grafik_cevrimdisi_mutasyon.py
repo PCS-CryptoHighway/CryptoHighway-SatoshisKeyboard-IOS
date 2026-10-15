@@ -52,8 +52,12 @@ MUTASYONLAR = [
     ("M13 TR satırı yaşı düşürür", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
      '"sk.terminal.grafik.sonGorulen" = "ÇEVRİMDIŞI · son görülen %@ · %@ önce";',
      '"sk.terminal.grafik.sonGorulen" = "ÇEVRİMDIŞI · son görülen %@";'),
-    ("M14 defterden satır sessizce çıkar", "tools/i18n/grafik258_onaysiz_tr.txt",
-     "sk.terminal.sonGorulenOnce            # \"son görülen %@ · %@ önce\"\n", ""),
+    # M14 (onay 21 · DENETIM-TR-ONAY-21-2026-10-15.md §B, ters kural): onaylı satır deftere
+    # geri yazılır → kırmızı. Defterin son (onay 21) yorum satırının ARDINA satır eklenir.
+    ("M14 onaylı satır deftere geri yazılır", "tools/i18n/grafik258_onaysiz_tr.txt",
+     "satır geri dönerse 🔴.\n",
+     "satır geri dönerse 🔴.\n"
+     "sk.terminal.sonGorulenOnce            # \"son görülen %@ · %@ önce\"\n"),
 ]
 
 

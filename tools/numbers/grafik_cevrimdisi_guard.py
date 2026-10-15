@@ -25,8 +25,10 @@ yerde yaşıyla birlikte yazılır (DENETIM-GRAFIK-CEVRIMDISI §D).
   G6 · Arcade Tur Masası kıvılcım izi canlı değilken soluk + Uyanış sözüyle
        işaretli (`havuz.live ?` · `uyanis.rozet.cevrimdisi`).
   G7 · yeni iki anahtar EN + TR'de var (TR "önce", EN "ago"; iki `%@`) ve
-       `tools/i18n/grafik258_onaysiz_tr.txt` defterinde (KARAR 81: yazan
-       onaylamaz).
+       onaylı: `tools/i18n/grafik258_onaysiz_tr.txt` defterinde YOK (onay 21 ·
+       DENETIM-TR-ONAY-21-2026-10-15.md §B; ters kural — onaylı satır deftere
+       dönerse 🔴). Önceki hâl (49c70b48'e dek): defterde olması şarttı
+       (KARAR 81: yazan onaylamaz).
 ⚠ KAPSAM: metin yolunu okur; ekranı ÇİZMEZ (kare: karne/grafik-258).
 """
 from __future__ import annotations
@@ -116,8 +118,8 @@ def main() -> int:
             continue
         if en.count("%@") != 2 or tr.count("%@") != 2 or "ago" not in en or "önce" not in tr:
             h.append(f"G7 `{a}` fiyat + yaş biçimi değil (EN «{en}» · TR «{tr}»)")
-        if not re.search(r"^" + re.escape(a) + r"\s", defter, re.M):
-            h.append(f"G7 `{a}` onaysız defterde yok (KARAR 81)")
+        if re.search(r"^" + re.escape(a) + r"(\s|$)", defter, re.M):
+            h.append(f"G7 `{a}` onaylı satır deftere döndü (onay 21 · DENETIM-TR-ONAY-21-2026-10-15.md §B)")
     if h:
         print(f"🔴 GRAFİK ÇEVRİMDIŞI — {len(h)} ihlal:")
         for x in h:
@@ -125,7 +127,7 @@ def main() -> int:
         return 1
     print(f"✅ GRAFİK ÇEVRİMDIŞI: {iz} iz kodu dalı cümleli (tek başına 0) · son görülen fiyat + yaş 2 satırda · "
           f"OFFLINE soluk (etiket dahil) · Classic grafik noktası canlı yazımı 0 · Arcade donuk iz işaretli · "
-          f"{len(ANAHTARLAR)} yeni TR onaysız defterde")
+          f"{len(ANAHTARLAR)} TR onaylı (onay 21; defterde 0)")
     return 0
 
 
