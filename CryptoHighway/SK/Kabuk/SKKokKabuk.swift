@@ -195,6 +195,7 @@ struct SKKokKabuk: View {
             Self.kareArgumaniyla(&bilgiIstegi, dunya: dunya,
                                  pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin))
             Self.yolArgumaniyla(router, dunya: dunya)
+            Self.uiProbeArgumaniyla(router)
             Self.tekrarBasisArgumaniyla(secim, dunya: dunya)
             Self.ciftDokunusArgumaniyla(secim, acilis: dunya)
         }
@@ -275,6 +276,42 @@ struct SKKokKabuk: View {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + SKKokKabuk.yolGecikmesi) {
             yol.yurut(router)
+        }
+        #endif
+    }
+
+    /// 🔴 `-uiProbe` SK KABUĞUNDA SESSİZDİ (Blok 262 ölçümü). Classic'in probe
+    /// switch'i `MainTabView`dadır ve SK'de o kök hiç kurulmaz: `-uiProbe
+    /// dayledger` Fun › Terminal'de kalıyor, kare "PROBE OK" adıyla TERMINAL'i
+    /// gösteriyordu ve hiçbir satır uyarmıyordu. Burada rota adı `SKYol`a
+    /// çevrilir ve `-sk_yol` ile AYNI yoldan (`SKYol.yurut`, 1,5 sn) itilir;
+    /// karşılığı olmayan ad bağırır. `leverage` Market'i itip kaldıraç
+    /// etkileşiminin kayıtlı eylemini çağırır (Classic ile aynı).
+    /// ⚠ RELEASE'te DERLENMEZ.
+    #if DEBUG
+    static let uiProbeYollari: [String: SKYol] = [
+        "dayledger": .dayLedger, "sefer": .sefer, "market": .market, "leverage": .market,
+    ]
+    #endif
+
+    private static func uiProbeArgumaniyla(_ router: MainFlowRouter) {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-uiProbe"), ix + 1 < a.count else { return }
+        let ad = a[ix + 1]
+        guard let yol = uiProbeYollari[ad] ?? SKYol(rawValue: ad) else {
+            print("[uiProbe:" + ad + "] 🔴 SK KABUĞUNDA BU ROTA YOK — hiçbir gezinme yapılmadı; "
+                  + "çekilen kare BU YÜZEYİN kanıtı DEĞİLDİR (`-sk_yol <SKYol>` ya da Classic).")
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + SKKokKabuk.yolGecikmesi) {
+            yol.yurut(router)
+            print("[uiProbe:" + ad + "] SK itildi yol=" + yol.rawValue
+                  + " activeTab=" + String(describing: router.activeTab)
+                  + " main=" + String(router.mainPath.count))
+            if ad == "leverage" {
+                ProbeActions.sonraCalistir("market.leverage.interaction", gecikme: 4.0, iz: ad)
+            }
         }
         #endif
     }

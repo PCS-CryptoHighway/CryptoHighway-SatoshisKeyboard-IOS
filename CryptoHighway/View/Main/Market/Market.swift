@@ -92,6 +92,10 @@ struct Market: View {
                             vm.checkLeverageWarning()
                         }
                     )
+                    // `-uiProbe leverage` (Blok 262, DEBUG-only): kaldıraç
+                    // etkileşiminin TA KENDİSİ — uyarı sheet'i gerçek
+                    // sunum yolundan açılır (30 günlük kapı dahil).
+                    .probeEylem("market.leverage.interaction", vm.checkLeverageWarning)
                     .layoutPriority(1)
                     .padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(82))
                     .animation(RDLMotion.honest(RDLMotion.reveal), value: keyboard.height)

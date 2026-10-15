@@ -72,6 +72,19 @@ enum ProbeActions {
     /// "bulunamadı" derken sebebin kayıt yokluğu olduğu görünür).
     @MainActor
     static var adlar: [String] { kayit.keys.sorted() }
+
+    /// `-uiProbe <rota>` bir ekranı itip ardından o ekranın KAYITLI eylemini
+    /// çağırır (Blok 262: `-uiProbe leverage` → Market › kaldıraç
+    /// etkileşimi → `LeverageWarningSheet`, gerçek sunum yolu). Ekranın
+    /// kurulması beklenir; ad kayıtta yoksa `TANIMSIZ` + o anki kayıt basılır.
+    @MainActor
+    static func sonraCalistir(_ ad: String, gecikme: TimeInterval, iz: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + gecikme) {
+            let bulundu = calistir(ad)
+            print("[uiProbe:" + iz + "] eylem " + ad + ": "
+                  + (bulundu ? "çağrıldı" : "TANIMSIZ — kayıt: " + adlar.joined(separator: " · ")))
+        }
+    }
     #endif
 }
 

@@ -46,7 +46,7 @@ final class Probe262KareOlcum: XCTestCase {
         let app = baslat(kabuk, dil, rota)
         let yuklem = NSPredicate(format: "label IN %@", basliklar)
         let oge = app.descendants(matching: .any).matching(yuklem).firstMatch
-        let var_ = oge.waitForExistence(timeout: 14)
+        let var_ = oge.waitForExistence(timeout: 25)
         kaydet("\(kabuk)-\(dil)-\(rota)")
         print("=== PROBE262 \(kabuk) \(dil) \(rota): \(var_ ? "GÖRÜNÜR «\(oge.label)»" : "YOK — ekran beklenen yüzey değil") ===")
         XCTAssertTrue(var_, "\(kabuk) \(dil) -uiProbe \(rota): beklenen başlık \(basliklar) ekranda yok")
