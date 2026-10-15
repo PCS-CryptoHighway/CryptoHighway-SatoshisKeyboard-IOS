@@ -471,7 +471,8 @@ fi
 # 2026-10-12 · iOS Blok 208 (orkestra d359141b, tf-203 karesi): 453 + sk_kapali_offline_guard (404 bayrak kapalı ≠ OFFLINE: Events · Arcade · MergeFall · BtcFall · Manipulation board · Kaynak İzi · Kata merdiveni `sk.m3.durum.kapali` der) = 454.
 # 2026-10-12 · iOS Blok 212 (orkestra d359141b, TR onay 4 §L iOS · KARAR 91 · 92): 454 + tr_onay4_guard (DURUŞ ODASI · DEĞİŞTİRİCİ · hata rolü sen · kâr al · kesme düz · ⓘ Pyth 0 · 19 satır onaysız defterde) = 455.
 # 2026-10-15 · iOS Blok 267 (T3, IOS-RN-TRIAL-MIMARI-NOTU §4 · §6 · §9): 455 + sk_deneme_gorunum_guard (S DTO = Server DenemeDurumu · G1–G4 geçiş ortak vektörle · G5 çip GUIDE · G6 dürtü trial → /sk/path · G7 oyun saati · Z tek zamanlayıcı · D söz web ile aynı) = 456.
-NOBET_TABANI=456
+# 2026-10-15 · iOS Blok 269 (T5, IOS-RN-TRIAL-MIMARI-NOTU §6.6 · §9 T5): 456 + sk_deneme_toreni_guard (C1 tek tören: quietForAutoPresent + trialCeremonyActive · C2 Equip tek POST /sk/keyboard/equip · C3 404 satır, yerel kuşanma yok · C4 söz web fx:trialUnlock/trialEnd ile aynı) = 457.
+NOBET_TABANI=457
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
