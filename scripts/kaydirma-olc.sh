@@ -24,11 +24,18 @@ SIM="${CHW_SIM:?CHW_SIM=<udid> gerekli}"
 mkdir -p "$OUT/kare"
 LOG="$OUT/$ETIKET.log"
 
-while :; do
-  L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); X=$(pgrep -x xcodebuild | wc -l | tr -d ' ')
-  [ "$L" -lt 40 ] && [ "$X" -lt 3 ] && break
-  echo "yük kapısı: load=$L xcodebuild=$X — 60 s" ; sleep 60
-done
+# Blok 263 dersi: kapı yalnız başta değil HER DİL öncesi (EN koşusu load
+# 181'de çöktü: XCUITest ilk sürüklemede düştü, 308 s). Üst sınır 90 dk;
+# aşarsa "ÖLÇÜLEMEDİ (load X)" yazılır ve o dil atlanır.
+yuk_kapisi() {
+  local i; for i in $(seq 1 90); do
+    L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); X=$(pgrep -x xcodebuild | wc -l | tr -d ' ')
+    [ "$L" -lt 40 ] && [ "$X" -lt 3 ] && return 0
+    echo "yük kapısı: load=$L xcodebuild=$X — 60 s" ; sleep 60
+  done
+  return 1
+}
+yuk_kapisi || { echo "🔴 yük kapısı 90 dk açılmadı — ÖLÇÜLEMEDİ (load $L)"; exit 1; }
 
 xcrun simctl boot "$SIM" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$SIM" -b >/dev/null 2>&1
@@ -40,6 +47,7 @@ uygulama_pid() {
 
 for DIL in EN TR; do
   IZ="$OUT/$ETIKET-$DIL.trace"; rm -rf "$IZ"
+  yuk_kapisi || { echo "🔴 $DIL: yük kapısı 90 dk açılmadı — ÖLÇÜLEMEDİ (load $L)" | tee -a "$LOG"; continue; }
   xcrun simctl terminate "$SIM" com.pcs.cryptohighway >/dev/null 2>&1
   TEST_RUNNER_SK_KARE_DIZIN="$OUT/kare" perl -e 'alarm 1400; exec @ARGV' \
     xcodebuild test-without-building -xctestrun "$XTR" -destination "id=$SIM" \
@@ -55,7 +63,13 @@ for DIL in EN TR; do
   XPID=$!
   echo "── $DIL · uygulama pid $APID · xctrace pid $XPID · test pid $TPID · $(uptime | sed 's/.*load/load/')" | tee -a "$LOG"
   wait "$TPID"; echo "$DIL test çıkış $? · $(date +%T) · $(uptime | sed 's/.*load/load/')" | tee -a "$LOG"
-  kill -INT "$XPID" 2>/dev/null; wait "$XPID"
+  kill -INT "$XPID" 2>/dev/null
+  for _ in $(seq 1 120); do kill -0 "$XPID" 2>/dev/null || break; sleep 1; done
+  if kill -0 "$XPID" 2>/dev/null; then
+    echo "🔴 $DIL xctrace SIGINT'e 120 s'de yanıt vermedi — KILL (kendi pid $XPID); iz eksik olabilir" | tee -a "$LOG"
+    kill -KILL "$XPID" 2>/dev/null
+  fi
+  wait "$XPID"
   echo "$DIL xctrace çıkış $? · iz $( [ -d "$IZ" ] && echo var || echo 'YOK — ÖLÇÜLEMEDİ')" | tee -a "$LOG"
   grep '=== KAYDIRMA219' "$OUT/$ETIKET-$DIL-test.log" > "$OUT/$ETIKET-$DIL-damga.txt"
   grep -E 'Test Case .*(passed|failed)' "$OUT/$ETIKET-$DIL-test.log" | tee -a "$LOG"
