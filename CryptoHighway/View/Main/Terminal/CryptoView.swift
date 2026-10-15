@@ -617,7 +617,7 @@ struct CryptoView: View {
                 ) {
                     Image_TextSheet(
                         imageName: "success-2",
-                        text: "Order Placed!\nYou can view it in Open Orders."
+                        text: AppLocale.t("terminal.order.placed")
                     )
                     .presentationDetents([.height(normalizeHeight(212))])
                     .presentationDragIndicator(.visible)

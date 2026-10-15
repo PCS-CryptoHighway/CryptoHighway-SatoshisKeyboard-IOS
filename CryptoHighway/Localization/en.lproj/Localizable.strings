@@ -5336,3 +5336,6 @@
 "orders.presence.mine.zero" = "your first mark awaits";
 "activity.gameModules.live" = "DŌJŌ LIVE";
 "daily.card.syncing" = "SYNCING";
+
+// Blok 224 (SOR-S N1) — emir onay sayfası nokta anahtarı; eski cümle-anahtar satırı kalır.
+"terminal.order.placed" = "Order Placed!\nYou can view it in Open Orders.";
