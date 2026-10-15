@@ -19,6 +19,7 @@ TR_LOC = LOC / "tr.lproj" / "Localizable.strings"
 TR_ARENA = LOC / "tr.lproj" / "SKArena.strings"
 TR_UYANIS = LOC / "tr.lproj" / "SKUyanis.strings"
 NOBET = Path(__file__).with_name("tr_pazar_yatirilan_guard.py")
+AYAR = KOK / "CryptoHighway" / "Components" / "Settings" / "NotificationsSettingsView.swift"
 
 MUTASYONLAR = [
     ("M1 EN konu etiketi geri: MarketPlace", "P1", EN_LOC,
@@ -47,6 +48,18 @@ MUTASYONLAR = [
      '"Maç için $1.000 yatırmak gerekir"', '"Maç için $1.000 bakiye gerekir"'),
     ("M4b TR primer Pazar'ı düşürür, Pazarlama kalır", "P3", TR_LOC,
      "anahtarı var: Sistem, Pazar, İşlem,", "anahtarı var: Sistem, İşlem,"),
+    # iOS Blok 351 · onay 49 §D-4: primer sayısı = çizilen anahtar sayısı (P4)
+    ("M15 ayara altıncı anahtar (Sinyal) gelir, primer «Beş» kalır", "P4", AYAR,
+     'topicRow(title: AppLocale.t("settings.notif.topic.social"), icon: "person.2.fill", isOn: $topicSocial)',
+     'topicRow(title: AppLocale.t("settings.notif.topic.social"), icon: "person.2.fill", isOn: $topicSocial)\n                topicRow(title: AppLocale.t("settings.notif.topic.signal"), icon: "bolt.fill", isOn: $topicSocial)'),
+    ("M16 bir anahtar ekrandan kalkar (Sosyal), primer «Beş» kalır", "P4", AYAR,
+     'topicRow(title: AppLocale.t("settings.notif.topic.social"), icon: "person.2.fill", isOn: $topicSocial)', 'EmptyView()'),
+    ("M17 TR primer sayısı «Altı»ya kayar", "P4", TR_LOC,
+     '"notifications.primer.body" = "Beş konu,', '"notifications.primer.body" = "Altı konu,'),
+    ("M18 EN primer sayısı \"Six\"e kayar", "P4", EN_LOC,
+     '"notifications.primer.body" = "Five topics,', '"notifications.primer.body" = "Six topics,'),
+    ("M19 yorumdaki topicRow( sayılmaz (yeşil kalmalı)", None, AYAR,
+     "                // 🔴 RIZA KAPISI (§10 C·SOR).", "                // eski: topicRow(title: x)\n                // 🔴 RIZA KAPISI (§10 C·SOR)."),
     ("M13 pazarlık ayrı söz (yeşil kalmalı)", None, TR_LOC,
      "Satıcılarla fiyat pazarlığı için", "Satıcılarla pazarlık için"),
     ("M14 EN kripto staking ayrı rol (yeşil kalmalı)", None, EN_LOC,

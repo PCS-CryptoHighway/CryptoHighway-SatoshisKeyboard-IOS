@@ -29,6 +29,12 @@ Clash "BAHİS" aynı EN "stake"in başka TR sözleriydi.
      her dilde beş konu etiketinin (`settings.notif.topic.{system,
      marketplace,trade,marketing,social}`) her birini tam söz olarak taşır
      ("Pazarlama" içindeki "Pazar" sayılmaz).
+  P4 Primer sayısı (iOS Blok 351 · onay 49 §D-4): primer'ın saydığı konu
+     sayısı (TR «Beş konu» · EN "Five topics") = bildirim ayarında gerçekten
+     çizilen anahtar sayısı (`NotificationsSettingsView` `topicRow(` çağrısı,
+     yorumsuz); çizilen konular = `KONULAR`. Sinyal'e anahtar gelirse ya da bir
+     anahtar kalkarsa sayı bayatlar → 🔴 (sayıyı ve etiket listesini birlikte
+     düzelt). `NotificationType` 6 konu (signal dahil) anahtar sayısı DEĞİLDİR.
   Y1 Stake: EN değeri "stake"/"stakes" sözünü taşıyan her anahtarın TR'si
      "yatır" kökünü taşır ve "bahis" · "miktar" · "bankrol" · "ayrılan"
      ailesinden söz taşımaz (KARAR 57 e). Kripto staking ("staked",
@@ -55,6 +61,12 @@ BILGI_TR = UYG / "SK" / "Bilgi" / "icerik-tr"
 BILGI_EN = UYG / "SK" / "Bilgi" / "icerik"
 
 KONULAR = ("system", "marketplace", "trade", "marketing", "social")
+AYAR_EKRANI = UYG / "Components" / "Settings" / "NotificationsSettingsView.swift"
+TOPIC_CAGRI = re.compile(r"(?<![\w.])topicRow\(")
+TOPIC_ANAHTAR = re.compile(r'topicRow\(\s*title:\s*AppLocale\.t\("settings\.notif\.topic\.(\w+)"\)')
+SAYI_SOZU = {"tr": ("Sıfır", "Bir", "İki", "Üç", "Dört", "Beş", "Altı", "Yedi", "Sekiz", "Dokuz"),
+             "en": ("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")}
+PRIMER_ACILIS = {"tr": "{} konu,", "en": "{} topics,"}
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 KELIME = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+")
 STAKE = re.compile(r"\bstakes?\b", re.IGNORECASE)
@@ -159,6 +171,28 @@ def main() -> int:
             # Tam söz: "Pazarlama" içindeki "Pazar" etiketi karşılamaz.
             if not re.search(rf"(?<![{HARF}]){re.escape(etiket)}(?![{HARF}])", primer):
                 bulgu.append(f"P3 {dil} primer «{etiket}» konu etiketini taşımıyor")
+
+    # ── P4 primer sayısı = çizilen anahtar sayısı (onay 49 §D-4) ─────────
+    try:
+        kod = AYAR_EKRANI.read_text(encoding="utf-8")
+    except OSError:
+        kod = ""
+    kod = re.sub(r"/\*.*?\*/", "", kod, flags=re.S)
+    kod = "\n".join(re.sub(r"//.*$", "", s) for s in kod.splitlines())
+    cagri = [m for m in TOPIC_CAGRI.finditer(kod) if not kod[max(0, m.start() - 5):m.start()].endswith("func ")]
+    cizilen = TOPIC_ANAHTAR.findall(kod)
+    if not cagri:
+        bulgu.append(f"P4 VAKUM: {AYAR_EKRANI.name} `topicRow(` çağrısı 0 — ölçülemedi")
+    else:
+        if len(cizilen) != len(cagri) or sorted(cizilen) != sorted(KONULAR):
+            bulgu.append(f"P4 ayar ekranı {len(cagri)} anahtar çiziyor ({', '.join(cizilen) or '—'}) ≠ primer konuları "
+                         f"{len(KONULAR)} ({', '.join(KONULAR)}) — primer listesini ve sayısını birlikte düzelt")
+        for dil, t in (("en", en), ("tr", tr)):
+            primer = t.get("notifications.primer.body", ("", 0, ""))[2]
+            sozler = SAYI_SOZU[dil]
+            bek = PRIMER_ACILIS[dil].format(sozler[len(cagri)]) if len(cagri) < len(sozler) else None
+            if bek is None or not primer.startswith(bek):
+                bulgu.append(f"P4 {dil} primer «{primer[:20]}…» ≠ «{bek}» — ayar ekranı {len(cagri)} anahtar çiziyor")
 
     # ── Y1 stake = yatırılan ─────────────────────────────────────────────
     cift = 0
