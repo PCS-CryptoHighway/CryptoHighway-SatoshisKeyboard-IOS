@@ -28,10 +28,13 @@ içindeki yük her satırda.
 | sonra-1 | 1 TR | **610** (62) | **465** (95) | 0 | 13 → 21 |
 | sonra-1 | 2 EN | **525** (54) | **456** (96) | 0 | 21 → 23 |
 | sonra-1 | 2 TR | **663** (56) | **473** (96) | 0 | 23 → **208** |
-| **sonra-2** 81a4c579 (adım 1+2+4) | 1–2 × EN/TR | bkz. DURUM (ölçüm bu rapor yazılırken kapıda) | | | |
+| **sonra-2** 81a4c579 (adım 1+2+3) | 1 EN | **616** (59) | **508** (93) | 0 | 16 → 76 |
+| sonra-2 | 1 TR | **684** (55) | **546** (97) | 0 | 76 → 16 |
+| sonra-2 | 2 EN | **574** (60) | **458** (97) | 0 | 16 → **183** |
+| sonra-2 | 2 TR | **642** (63) | **543** (96) | 266 (ilk kurulum) | 183 → **153** (5 dk 304) |
 
-Ortalama: Pro **607 → 582 ms** (−4 %, gürültü içinde) · Activity **536 → 450 ms** (−16 %).
-**Hedef (< 250 ms) iki ekranda da TUTMADI.** Açılış takılması (207 konusu) 477–627 ms, değişmedi.
+Ortalama: Pro **607 → 582 → 629 ms** · Activity **536 → 450 → 514 ms** (sonra-2 koşu 2 yük 150–300'de).
+**Hedef (< 250 ms) iki ekranda da TUTMADI; ölçülebilir kazanç YOK** — sonra-1'in −16 %'sı sonra-2'de geri geldi, yani yük/gürültü payıydı. Sonra-2 izinde de `@Published` setter'ları (LFA 69+21 · Signal 13 · TrueMind 6 ms) hang penceresinde: `.task` taşıması Hangs ölçüsünde bir şey değiştirmiyor. Açılış takılması (207 konusu) 477–627 ms, değişmedi.
 
 ## Ne yapıldı ve izde ne görüldü
 
