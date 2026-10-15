@@ -150,7 +150,7 @@ final class SKKesimKayitlariServisi {
     @ObservationIgnored private let client = APIClient()
 
     func yukle() async {
-        guard SKM3Istemci.istenebilir else { hal = .offline; return }
+        guard SKM3Istemci.istenebilir else { hal = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         let yeni: SKKesimKayitHali
         do {
             let d: SKKesimGecmisiDTO = try await SKM3Istemci.al("/sk/cutoff/history", client: client)

@@ -39,7 +39,7 @@ enum SKKasaErisimi: Equatable {
     /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — sunucu
     /// cevap verdi, önce hesap bağlanmalı (Blok 210; OFFLINE değil).
     case hesap
-    /// Adres · oturum · ağ yok.
+    /// Adres · ağ yok. Yerel oturum yoksa `.hesap` (KARAR 93, Blok 240).
     case offline
 }
 
@@ -130,8 +130,8 @@ final class SKCoinServisi {
 
     func yukle() async {
         guard SKM3Istemci.istenebilir else {
-            hal = .offline
-            kasa = .offline
+            hal = SKM3Istemci.oturumsuz ? .hesap : .offline
+            kasa = SKM3Istemci.oturumsuz ? .hesap : .offline
             return
         }
         if yukleniyor { return }
@@ -192,7 +192,7 @@ final class SKCoinServisi {
     }
 
     func tarihceyiTazele() async {
-        guard SKM3Istemci.istenebilir else { kasa = .offline; return }
+        guard SKM3Istemci.istenebilir else { kasa = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         do {
             let z: SKKasaTarihcesiZarfi = try await SKM3Istemci.al(
                 "/marketplace/coins/vault/history",
@@ -222,7 +222,7 @@ final class SKCoinServisi {
     /// Kasa BUY/SELL. `anahtar` çağıranın tuttuğu tekrar anahtarıdır: ağ
     /// hatasından sonra AYNI anahtarla yeniden denemek ikinci kez ödemez.
     func kasaTakasi(_ istek: SKKasaIstegi) async -> Result<SKKasaIslemi, SKKasaHatasi> {
-        guard SKM3Istemci.istenebilir else { return .failure(.ulasilamadi) }
+        guard SKM3Istemci.istenebilir else { return .failure(SKM3Istemci.oturumsuz ? .hesapGerekli : .ulasilamadi) }
         do {
             let z: SKKasaIslemiZarfi = try await SKM3Istemci.gonder(
                 "/marketplace/coins/vault/trade", govde: istek, client: client)

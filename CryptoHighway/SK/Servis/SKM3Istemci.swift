@@ -11,8 +11,9 @@
 //   · ISO çözümü ve süre biçimi.
 //
 //  ═══ NEDEN ÜÇ HÂL ═════════════════════════════════════════════════════════
-//  Plan §0.3: *"bağlantı yoksa OFFLINE"*. Adres yok · oturum yok · ağ yok
-//  · 5xx — hepsi OFFLINE'dır ve dürüstçe öyle yazılır. 404 (bayrak
+//  Plan §0.3: *"bağlantı yoksa OFFLINE"*. Adres yok · ağ yok · 5xx — hepsi
+//  OFFLINE'dır ve dürüstçe öyle yazılır. Adres varken yerel oturum yoksa
+//  (KARAR 93, Blok 240) oyuncu kanıtsızdır: hesap cümlesi, OFFLINE değil. 404 (bayrak
 //  kapalı) bağlantı VARKEN gelir: ekran "NOT OPEN ON THIS SERVER" yazar
 //  (`sk.m3.durum.kapali`, Blok 208), OFFLINE değil. 401 · 409
 //  `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` de bağlantı VARKEN
@@ -29,7 +30,8 @@ import Foundation
 enum SKM3ServisHali: Equatable {
     /// Henüz sorulmadı.
     case bilinmiyor
-    /// Adres · oturum · ağ yok — ekran OFFLINE yazar. Bayrak kapalıysa (404)
+    /// Adres · ağ yok — ekran OFFLINE yazar. Yerel oturum yoksa `hesap`
+    /// işareti hesap cümlesini yazdırır (KARAR 93, Blok 240). Bayrak kapalıysa (404)
     /// sunucu cevap vermiştir: hâl yine `.offline` ama servisin `kapali`
     /// işareti ekrana "NOT OPEN ON THIS SERVER" yazdırır (Blok 208). Sunucu
     /// hesap istediyse (401 · 409/403 hesap kodu) `hesap` işareti onaylı
@@ -40,9 +42,17 @@ enum SKM3ServisHali: Equatable {
 }
 
 enum SKM3Istemci {
-    /// `nil` = istek atılamaz (adres yok ya da oturum yok) ⇒ OFFLINE.
+    /// İstek atılabilir mi: adres VE yerel oturum (Firebase kullanıcısı) var.
     static var istenebilir: Bool {
         APIConfig.adres != nil && Auth.auth().currentUser != nil
+    }
+
+    /// İstek atılamıyorsa sebep oturum mu (KARAR 93, Blok 240): adres var ama
+    /// yerel oturum (token) yok ⇒ oyuncu kanıtsız ⇒ onaylı hesap cümlesi
+    /// (`sk.paket.hata.hesap`), OFFLINE DEĞİL. Yalnız adres yoksa OFFLINE.
+    /// Terminal emsali (`SKTerminalServisi.yenile`).
+    static var oturumsuz: Bool {
+        APIConfig.adres != nil && Auth.auth().currentUser == nil
     }
 
     /// Kimlikli istek. Şablon `SKUyanisArcadeServisi.istek` birebir.

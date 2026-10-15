@@ -444,7 +444,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
     @discardableResult
     private func yukle() async -> IstekGeriCekilme.Sonuc {
         guard SKTrainServisi.istenebilir else {
-            okumaHatasi = .ulasilamadi
+            okumaHatasi = SKM3Istemci.oturumsuz ? .hesapGerekli : .ulasilamadi
             return .kalici
         }
         do {

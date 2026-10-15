@@ -202,7 +202,8 @@ final class SKStrikeServisi {
     private(set) var kapali = false
     /// `acik == false` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED` ·
     /// 403 `ACCOUNT_LINK_REQUIRED`) ⇒ onaylı hesap cümlesi. İkisi de değilse
-    /// (ağ · 5xx · adres/oturum yok) OFFLINE (Blok 211, Uyanış Arcade emsali).
+    /// (ağ · 5xx · adres yok) OFFLINE (Blok 211, Uyanış Arcade emsali). Yerel
+    /// oturum yoksa da hesap (KARAR 93, Blok 240).
     private(set) var hesap = false
 
     private struct OnboardingKapisiDTO: Decodable { let completed: Bool }
@@ -217,7 +218,7 @@ final class SKStrikeServisi {
         guard acik == nil, !soruluyor else { return }
         guard APIConfig.adres != nil, Auth.auth().currentUser != nil else {
             kapali = false
-            hesap = false
+            hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
             acik = false
             #if DEBUG
             print("[skStrike] servis kapalı: adres=\(APIConfig.adres != nil) oturum=\(Auth.auth().currentUser != nil)")

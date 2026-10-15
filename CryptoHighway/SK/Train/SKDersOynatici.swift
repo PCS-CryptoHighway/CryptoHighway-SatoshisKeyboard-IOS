@@ -58,7 +58,7 @@ final class SKDersOynaticiDurumu {
     // ── Okuma ─────────────────────────────────────────────────────────────
 
     func yukle() async {
-        guard SKTrainServisi.istenebilir else { yukleme = .offline; return }
+        guard SKTrainServisi.istenebilir else { yukleme = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         do {
             let d = try await SKTrainServisi.ortak.ders(dersId)
             ders = d

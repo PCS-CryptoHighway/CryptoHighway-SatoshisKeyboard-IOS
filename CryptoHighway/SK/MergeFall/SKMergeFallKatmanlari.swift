@@ -85,7 +85,7 @@ struct SKMergeFallKatmanlari: View {
         case nil: break
         }
         if !SKM3Istemci.istenebilir || oyun.baglanti == .offline {
-            return oyun.hesap ? SKM3KokDurumu.hesap.metin : (oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
+            return oyun.hesap || SKM3Istemci.oturumsuz ? SKM3KokDurumu.hesap.metin : (oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)
         }
         if oyun.besleme != .canli { return SKMergeFallMetin.t("mf.start.market") }
         return SKMergeFallMetin.t("mf.start.ready")

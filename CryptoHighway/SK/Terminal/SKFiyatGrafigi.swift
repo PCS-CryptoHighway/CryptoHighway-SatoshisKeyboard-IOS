@@ -142,7 +142,8 @@ struct SKFiyatGrafigi: View {
     /// Tek istek; sonucu döngünün diliyle döner (`IstekGeriCekilme.Sonuc`).
     private func yukle() async -> IstekGeriCekilme.Sonuc {
         guard Auth.auth().currentUser != nil, APIConfig.adres != nil else {
-            yuklemeNotu = .hesapGerekli
+            // Adres yoksa gerçek OFFLINE; yalnız yerel oturum yoksa hesap (KARAR 93).
+            yuklemeNotu = SKM3Istemci.oturumsuz ? .hesapGerekli : .ulasilamadi
             return .kalici
         }
         do {

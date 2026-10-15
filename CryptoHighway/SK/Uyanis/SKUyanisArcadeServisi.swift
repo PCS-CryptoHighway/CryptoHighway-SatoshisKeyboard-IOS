@@ -172,7 +172,7 @@ final class SKArcadeServisi {
         guard acik == nil, !soruluyor else { return }
         guard APIConfig.adres != nil, Auth.auth().currentUser != nil else {
             kapali = false
-            hesap = false
+            hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
             acik = false
             return
         }

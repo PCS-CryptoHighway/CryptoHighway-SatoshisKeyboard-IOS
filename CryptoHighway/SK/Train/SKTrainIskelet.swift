@@ -41,7 +41,7 @@ final class SKTrainYoklamasi {
     }
 
     func yokla() async {
-        guard SKTrainServisi.istenebilir else { durum = .offline; return }
+        guard SKTrainServisi.istenebilir else { durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         durum = await sonuc()
     }
 

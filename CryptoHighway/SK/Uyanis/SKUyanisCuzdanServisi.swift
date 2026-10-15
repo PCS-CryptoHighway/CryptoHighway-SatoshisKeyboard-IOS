@@ -157,7 +157,8 @@ final class SKCuzdanServisi {
     private(set) var kapali = false
     /// `acik == false` iken: sunucu hesap istedi (401 · 409 `ACCOUNT_REQUIRED` ·
     /// 403 `ACCOUNT_LINK_REQUIRED`) ⇒ onaylı hesap cümlesi. İkisi de değilse
-    /// (ağ · 5xx · adres/oturum yok) OFFLINE (Blok 211, Uyanış Arcade emsali).
+    /// (ağ · 5xx · adres yok) OFFLINE (Blok 211, Uyanış Arcade emsali). Yerel
+    /// oturum yoksa da hesap (KARAR 93, Blok 240).
     private(set) var hesap = false
     /// Son bilinen durum (yükleme, bağlama ya da erteleme cevabı).
     private(set) var durum: SKCuzdanDurumuDTO?
@@ -172,7 +173,7 @@ final class SKCuzdanServisi {
         guard acik == nil, !soruluyor else { return }
         guard APIConfig.adres != nil, Auth.auth().currentUser != nil else {
             kapali = false
-            hesap = false
+            hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
             acik = false
             #if DEBUG
             print("[skCuzdan] servis kapalı: adres=\(APIConfig.adres != nil) oturum=\(Auth.auth().currentUser != nil)")

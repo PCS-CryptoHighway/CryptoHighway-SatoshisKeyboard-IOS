@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 240 · KARAR 93: yerel oturum yok → `.hesap`, OFFLINE 0 (Blok 210 devamı) (dal `sk-ios-hal-240` ← iOS `origin/sk` **2fc7dabd**, worktree `../IOS-hal-240`; Opus 5.5 · High; orkestra local_84ed88f2) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 240)
+- **(1) kod ✓** köprü `SKM3Istemci.oturumsuz` (adres var · Firebase kullanıcısı yok). İstek atılamaz kapısı olan **27 yüzey**: adres yoksa OFFLINE, yerel oturum yoksa onaylı hesap cümlesi (`sk.paket.hata.hesap`). Kök yoklaması · Train (kök, iskelet, ders listesi, oynatıcı, yollar, sinyal) · Events · Arcade · LFK · LSA · Arena (2) · MergeFall (+ 3 ekran satırı) · BtcFall · Coins (hal, kasa, takas) · İlerleme · Kesim kayıtları · BOARDS · Piyasa · Uyanış Arcade/Cüzdan/Strike · fiyat grafiği. Aynı rol: Forge `oturumYok` ve Packs `oturumYok` «Sign in…» → hesap cümlesi (anahtarlar katalogda kalır). `.offline` yorumlarından "oturum" çıktı.
+- **(2) nöbet ✓** `sk_kapali_offline_guard` O10 «yerel token yok → OFFLINE 0» + 4 çapa (O3). Taban 2fc7dabd kaynağında O10 **26 ihlal**, dalda **0**. Mutasyon M35–M43 → **45/45**.
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.
