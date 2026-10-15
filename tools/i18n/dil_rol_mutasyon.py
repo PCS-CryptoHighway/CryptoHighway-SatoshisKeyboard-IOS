@@ -35,8 +35,11 @@ MUTASYONLAR = [
      'return ham.replacingOccurrences(of: ".", with: dil.ondalik)', "return ham"),
     ("D8 ajan ön dolumu kapıyı atlar", "G1", UYG / "SK/Terminal/SKAjanDurumu.swift",
      "d.tpMetni = SKTerminalDurumu.girdiMetni(tp, dil: AppLocale.paraDili)", "d.tpMetni = Self.sayiMetni(tp)"),
+    # Çapa bugünkü koda taşındı (iOS Blok 347): `fetchSignalProgress()` artık iki yerde (açılış + `tekrarBasis`
+    # tazelemesi); bozulan yalnız AÇILIŞ bloğundaki çağrı — kendi K10 yorum satırıyla tek.
     ("D9 seri açılışta okunmaz", "S1", UYG / "SK/Kabuk/SKUstBar.swift",
-     "                    signalVM.fetchSignalProgress()\n                }", "                }"),
+     "// dil-rol K10: seri de açılışta okunur — tek biçim baştan.\n                    signalVM.fetchSignalProgress()\n",
+     "// dil-rol K10: seri de açılışta okunur — tek biçim baştan.\n"),
     ("D10 okunmamış seri DAY ONE der", "S1", UYG / "SK/Kabuk/SKUstBar.swift",
      "} else if depo.ozet.seri == 0 {", "} else {"),
     ("D11 Ayarlar başlığı yine ad ya da —", "P1", UYG / "View/Main/Settings/Settings.swift",

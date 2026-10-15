@@ -7,7 +7,8 @@ MUTASYON SINAVI — `strings_doctor` C10 cümle-anahtar yolu +
 Her mutasyon bu dalın ONARDIĞI bir kusuru kaynağa GERİ KOYAR ve:
   · yeni nöbetin onu ADIYLA söylediğini (exit ≠ 0 + beklenen iz),
   · kör nokta mutasyonlarında TABAN nöbetin (`4e6228de`, dalın çıktığı yer)
-    onu KAÇIRDIĞINI (exit 0) aynı satırda gösterir — "nöbet genişledi"
+    onu KAÇIRDIĞINI (çıktısında beklenen iz yok; Blok 347'ye dek exit 0 —
+    taban bugün mutasyonsuz da kırmızı, exit ayırmaz) aynı satırda gösterir — "nöbet genişledi"
     iddiasının kanıtı budur, yalnız yeni nöbetin kırmızısı değil.
   · V — dedektör körleşirse VAKUM; H — hassasiyet onarımı geri alınırsa
     yanlış alarm döner (onarımın gerekli olduğunun kanıtı).
@@ -129,12 +130,15 @@ MUTASYONLAR = [
                       '    if True:\n        return None'),
      NOBET, None, "V — kapsayıcı tespiti körleşirse VAKUM", "kapsayıcı bağlam 0"),
     ("k-vakum-bilesen", NOBET,
-     lambda: degistir(NOBET, 'TEXT_PARAM = re.compile(r"\\bText\\(\\s*(?:verbatim:\\s*)?(?:LocalizedStringKey\\(\\s*|AppLocale\\.t\\(\\s*)?"\n'
+     # Çapa bugünkü koda taşındı (iOS Blok 347): TEXT_PARAM üç çağrı adı taşıyor; daraltma aynı (sarmal düşer).
+     lambda: degistir(NOBET, 'TEXT_PARAM = re.compile(r"\\b(?:Text|RDLCarpanliMetin|RDLBuyukMetin)\\(\\s*(?:verbatim:\\s*)?(?:LocalizedStringKey\\(\\s*|AppLocale\\.t\\(\\s*)?"\n'
                              '                        r"([a-z][A-Za-z0-9_]*)\\s*\\)")',
-                      'TEXT_PARAM = re.compile(r"\\bText\\(\\s*([a-z][A-Za-z0-9_]*)\\s*\\)")'),
+                      'TEXT_PARAM = re.compile(r"\\b(?:Text|RDLCarpanliMetin|RDLBuyukMetin)\\(\\s*([a-z][A-Za-z0-9_]*)\\s*\\)")'),
      NOBET, None, "V — bileşen biçimi eski dar kalıba dönerse VAKUM", "bileşen biçimi"),
     ("k-hassasiyet-arguman", NOBET,
-     lambda: degistir(NOBET, "for lit in literaller(arguman_degeri(pm.group(1))):",
+     # Çapa bugünkü koda taşındı (iOS Blok 347): değer önce `deger`e alınıyor (K5 ifade kaynağı da okur);
+     # bozulan yalnız literal döngüsü — parametre değeri yerine satırın kalanı okunur (eski mutasyonun aynısı).
+     lambda: degistir(NOBET, "for lit in literaller(deger):",
                       "for lit in literaller(pm.group(1)):"),
      NOBET, None, "H — satırın kalanı okunursa `zoneButton` a11y anahtarı yanlış alarm verir",
      "pro.zone.realize.a11y"),
@@ -185,10 +189,14 @@ def main() -> int:
             taban = ""
             if ikiz is not None:
                 taban_beklenen += 1
-                ek, _ = kos(ikiz)
-                kacti = ek == 0
+                ek, ecikti = kos(ikiz)
+                # iOS Blok 347: taban nöbet bugünkü ağaçta mutasyonsuz da kırmızı (sonradan doğan başka
+                # bulgular — ölçüldü: doktor C-mandalı · K2 "void"); exit kodu kör noktayı artık ayıramaz.
+                # Kör nokta = taban çıktısı bu mutasyonun izini ADIYLA söylemiyor (eski "exit 0"ın anlamı).
+                kacti = iz not in ecikti
                 kacan_taban += 1 if kacti else 0
-                taban = f"  · taban {TABAN_COMMIT}: exit {ek} {'(KAÇIRDI ✓)' if kacti else '(gördü — kör nokta DEĞİL)'}"
+                taban = (f"  · taban {TABAN_COMMIT}: exit {ek}, iz "
+                         f"{'yok (KAÇIRDI ✓)' if kacti else 'var (gördü — kör nokta DEĞİL)'}")
             satirlar.append(f"{ad:<30} → exit {kod}  {'🔴 GÖRDÜ' if gordu else '🟢 KAÇTI'}  "
                             f"[{hedef.name}] [{yasa}]{taban}")
             if not gordu:
