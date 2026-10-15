@@ -230,9 +230,9 @@ def main() -> int:
         for s in ihlal:
             print("   ✕ " + s)
         return 1
-    print("✅ OMEGATSU gösterimi = motor max(1, L): Server motor çapası 2/2 · beş taslak Server "
-          "blueprint ile birebir · fikstür %d iddia (L0=1 · L1=1 · L2=2) · LFAViewModel/künye/"
-          "Forge/Anteroom tek kaynak" % yesil)
+    print(f"✅ OMEGATSU gösterimi = motor max(1, L): Server motor çapası {len(MOTOR_CAPALARI)}/2 · "
+          f"{len(KODLAR)} taslak Server blueprint ile birebir · fikstür {yesil} iddia "
+          f"(L0=1 · L1=1 · L2=2) · LFAViewModel/künye/Forge/Anteroom tek kaynak")
     return 0
 
 
