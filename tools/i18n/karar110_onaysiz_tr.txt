@@ -12,7 +12,6 @@
 # 3 DÜZELT (equip.empty.reason.keyboard · The market is not open… · empty.wallet.items.body) yeni metinle
 # bekliyor (§B bayt bayt; KARAR 103 «işlem yap» · KARAR 94 «eşya»), sonraki okuma (onay 43).
 # Onaylı 62 satır nöbette ONAY39 (ters kural: deftere dönerse 🔴).
-# Onay 39 DÜZELT — 3 satır
-CryptoHighway/Localization/tr.lproj/Localizable.strings	equip.empty.reason.keyboard	Klavyeyi LFA düşüşlerinden ya da pazardan kazan, sonra burada kuşanıp işlem yap.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	The market is not open. Items come from drops — free, for everyone, right now.	Pazar açık değil. Eşyalar düşüşlerden gelir — ücretsiz, herkese, şu anda.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	empty.wallet.items.body	Düşüş kazanmak için LFA oyna — nadir kombo, nadir eşya.
+# (Onay 39 DÜZELT — 3 satır; onay 43 ile kapandı)
+# Onay 43 (DENETIM-TR-ONAY-43-IOS-RN-2026-10-15, başka göz): 3/3 ONAY (equip.empty.reason.keyboard ·
+# The market is not open… · empty.wallet.items.body) → silindi. Defter 0 satır; nöbette ONAY43 (ters kural).
