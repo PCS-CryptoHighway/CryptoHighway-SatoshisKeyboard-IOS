@@ -61,21 +61,15 @@
 # DUZELT47'nin Server şema okuması (@default(BARBELL)) olgu nöbeti olarak kalır.
 # iOS Blok 347 (orkestra KARARI; KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»): CoinDetailView alt CTA başlıkla
 # anahtar paylaşıyordu (`page.trade` «İşlem») → yeni anahtar `page.trade.cta` (EN "Trade"). Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	page.trade.cta	İşlem Yap
 # iOS Blok 347 (KARAR 103 a: TR'de İngilizce trade/trading/trader 0; rol koddan ölçüldü, DURUM Blok 347): Trade ekranı
 # (ölü «Trade / Ask» · «No Trade Yet!») · menü kategori başlığı (ölü «TRADE REFORGE»; Trade = modül adı «İŞLEM») · lonca
 # satırı ×2 + LFA rehberi (RN 0bc4aeb5 bayt bayt) · geçmiş detay başlığı · pozisyon boş CTA · pazar geçmişi boş hâl.
 # sk.cekmece.trade + sk.bolum.market.trade Server aynası (Server 241 İŞLEM, nöbet kökü TRADE) — dokunulmadı, TD adlı istisna.
 # Onay sonra (onay 50).
-CryptoHighway/Localization/tr.lproj/Localizable.strings	Trade / Ask	İşlem / İstekler
-CryptoHighway/Localization/tr.lproj/Localizable.strings	No Trade Yet!	Henüz İşlem Yok!
-CryptoHighway/Localization/tr.lproj/Localizable.strings	TRADE REFORGE	İŞLEM REFORGE
-CryptoHighway/Localization/tr.lproj/Localizable.strings	orderhub.feeds.line	Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	orderhub.feeds.quiet	Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tutorial.hurts.i1.d	Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	page.tradeDetail	İşlem Detayı
-CryptoHighway/Localization/tr.lproj/Localizable.strings	market.positions.emptyCta	Hemen pozisyon aç!
-CryptoHighway/Localization/tr.lproj/Localizable.strings	history.market.emptyBody	Terminal pazarında tamamladığın işlemler burada görünür.
+# Onay 50 (DENETIM-TR-ONAY-50-2026-10-15, başka göz; KARAR 81 c): iOS 9/10 ONAY (Blok 347'nin page.trade.cta + 8 satırı) →
+# silindi; nöbette ONAY50 (ters kural: deftere dönerse ya da değer ÇAPA 347'den saparsa 🔴). 1 DÜZELT (§B-2, KARAR 57:
+# kızaran açık pozisyondur; RN rehber/dil/tr.json:146 aynı bayt) yeni metinle bekler (sonraki okuma):
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tutorial.hurts.i1.d	Canlı grafikler senden izin almadan hareket eder. Pozisyon kızardığındaki o batma — antrenman tam olarak o.
 # iOS Blok 348 (KARAR 112 D-2; orkestra 571a6c0f): LFA Laser önizlemesi tavan dolu satırı — yeni stringsdict girişi
 # `lfa.laser.status.capped`; metin mevcut `lfa.laser.harvestBody` TR'si bayt bayt, tavan sayısı (12) → çoğul jetonu
 # (sayı Server `maxHours`tan; RN 340 `lfa.laser.yield.capped` aynı rol). Anahtar yolu `<giriş>/<alt anahtar…>`. Onay sonra.
@@ -87,3 +81,7 @@ CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	lfa.laser.status.cap
 # → onay 51 §D adayı bayt bayt. EN de değişti (TR değildir, deftere girmez). Onay sonra.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.laser.harvestTitle	Laser Verimi — Sunucu Hasadı
 CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.nav.laser.sub	Laser Verimi — sunucu hasadı
+# Onay 50 §D-3 (orkestra KARARI; KARAR 103 d «alım-satım» 0 · onaylı «alım-satıma başla» → «işlem yapmaya başla»): VoiceOver
+# a11y.simulated «gerçek alım satım yok» → «gerçek işlem yok» (cümlenin kalanı aynı) + ölü kalıntı satır aynı söz. Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	a11y.simulated	Sanal dolar — oyun içi işlem, gerçek işlem yok
+CryptoHighway/Localization/tr.lproj/Localizable.strings	No items yet.\n Explore the market to start trading.	Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.

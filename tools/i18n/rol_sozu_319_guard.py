@@ -106,6 +106,19 @@
      ÇAPA 344 / DÜZELT47 ile bayt bayt). DUZELT47'nin Server şema okuması
      (`@default(BARBELL)`) defterden bağımsız olgu nöbeti olarak sürer.
      Blok 347 satırları (`BEKLENEN_347`) defterde bekler (onay 50).
+     Onay 50 (DENETIM-TR-ONAY-50-2026-10-15 §A/§L): `BEKLENEN_347`in 9 satırı
+     ONAY → `ONAY50` ters kural (deftere dönerse 🔴; değer ÇAPA 347 ile bayt
+     bayt); 1 DÜZELT (#7 `lfa.tutorial.hurts.i1.d` «Pozisyon kızardığındaki»,
+     §B-2, KARAR 57: kızaran = açık pozisyon) defterde bekler (onay 52).
+  KB KATEGORİ BAŞLIĞI (onay 50 §B-1 · KARAR 103 a · 57 f) — `SideMenuView`
+     `CollapsibleMenuSection(title:)` başlığının ürettiği anahtar (`-` → boşluk,
+     `.kod` büyük harf) EN ve TR tablosunda VAR; `initiallyExpanded` ve
+     `onToggle` aynı başlığı taşır. Yoksa SwiftUI anahtarı ham basar (0a09bdd4'ten
+     beri ekranda «TRADE FORGE»: tablo anahtarı yeniden adlandırıldı, Swift kaldı).
+  AS ALIM-SATIM (onay 50 §D-3 · KARAR 103 d) — TR değerde (tablo · stringsdict ·
+     ContentPacks · JSON TR alanı) «alım-satım / alım satım» 0: ad «işlem»,
+     nesnesiz «işlem yap». Swift hukuki alıntı (TOS) Reader'dadır, taranmaz.
+     Çapalar `BEKLENEN_D3_50` (a11y.simulated · ölü «alım-satıma başla» satırı).
   İ1 İSTİSNA — yalnız ISTISNA'da, adıyla; iOS değeri artık «drop» taşımıyorsa
      bayat 🔴 (istisnayı sil).
   İ2 SERVER AYNASI ÖLÇÜLÜR — iOS değeri Server kaynağında TAM literal olarak
@@ -363,11 +376,26 @@ BEKLENEN_347: dict[tuple[str, str], str] = {
     (LZ, "TRADE REFORGE"): "İŞLEM REFORGE",
     (LZ, "orderhub.feeds.line"): "Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.",
     (LZ, "orderhub.feeds.quiet"): "Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.",
-    (LZ, "lfa.tutorial.hurts.i1.d"): "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.",
+    # Onay 50 §B-2 DÜZELT (KARAR 57: kızaran açık pozisyondur; RN rehber/dil/tr.json:146 aynı bayt) — defterde bekler.
+    (LZ, "lfa.tutorial.hurts.i1.d"): "Canlı grafikler senden izin almadan hareket eder. Pozisyon kızardığındaki o batma — antrenman tam olarak o.",
     (LZ, "page.tradeDetail"): "İşlem Detayı",
     (LZ, "market.positions.emptyCta"): "Hemen pozisyon aç!",
     (LZ, "history.market.emptyBody"): "Terminal pazarında tamamladığın işlemler burada görünür.",
 }
+# Onay 50 (DENETIM-TR-ONAY-50-2026-10-15 §A/§L, başka göz; KARAR 81 c): Blok 347'nin 9 satırı ONAY → defterden çıktı.
+# Ters kural: deftere dönerse 🔴 (değer ÇAPA 347 ile bayt bayt sürer). #7 DÜZELT yeni baytla defterde (onay 52).
+DUZELT50 = {(LZ, "lfa.tutorial.hurts.i1.d")}
+ONAY50: dict[tuple[str, str], str] = {k: v for k, v in BEKLENEN_347.items() if k not in DUZELT50}
+# KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
+SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
+KB_BASLIK = re.compile(r'CollapsibleMenuSection\(\s*title:\s*"([^"]+)"')
+# AS — onay 50 §D-3 (KARAR 103 d «alım-satım» 0; onaylı «alım-satıma başla» → «işlem yapmaya başla»).
+ALIM_SATIM = re.compile(r"(?i)alım[\s-]*sat[ıi]m")
+BEKLENEN_D3_50: dict[tuple[str, str], str] = {
+    (LZ, "a11y.simulated"): "Sanal dolar — oyun içi işlem, gerçek işlem yok",
+    (LZ, "No items yet.\n Explore the market to start trading."): "Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.",
+}
+
 # TD — iOS Blok 347 (KARAR 103 a): TR değerde İngilizce «trade/trader/trading» (ek takılı, her harf
 # büyüklüğü) 0. Stringsdict biçim değişkeni (`%#@trades@`) söz değildir, düşülür. Server aynası iki satır
 # adıyla geçici istisna (`ayna.py` SERVER_ONCE kalıbı): Server kökünde de aynı değer ve «trade» → geçerli;
@@ -1041,6 +1069,40 @@ def main() -> int:
         bulgu.append(f"K1 onaylı (onay 49) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
     if len(onay49) != 18:
         bulgu.append(f"V1 VAKUM onay 49 onaylı {len(onay49)} ≠ 18")
+    for (ad, a) in sorted(set(ONAY50) & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 50) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    if len(ONAY50) != 9:
+        bulgu.append(f"V1 VAKUM onay 50 onaylı {len(ONAY50)} ≠ 9")
+    for k in sorted(DUZELT50 - defter_anahtar):
+        bulgu.append(f"K1 DÜZELT50 {k[1][:50]} defterde değil — yeni metin onay okumasını bekler (KARAR 81 c)")
+
+    # KB · yan menü kategori başlığı (onay 50 §B-1)
+    try:
+        sm = (KOK / SIDE_MENU).read_text(encoding="utf-8")
+    except OSError:
+        sm = ""
+    basliklar = KB_BASLIK.findall(sm)
+    if len(basliklar) < 7:
+        bulgu.append(f"KB VAKUM {SIDE_MENU.rsplit('/', 1)[-1]} kategori başlığı {len(basliklar)} < 7 — ölçülemedi")
+    en_anahtar = {a for (ad, a) in en_harita if ad == LZ_EN}
+    tr_anahtar = {a for (ad, a) in tr_harita if ad == LZ}
+    for b in basliklar:
+        anahtar = b.replace("-", " ").upper()
+        for dil, kume in (("EN", en_anahtar), ("TR", tr_anahtar)):
+            if anahtar not in kume:
+                bulgu.append(f"KB başlık \"{b}\" → anahtar «{anahtar}» {dil} tablosunda yok — ekrana ham anahtar basılır")
+        for kalip in (f'initiallyExpanded: initialSection == "{b}"', f'lastSection = open ? "{b}" : ""'):
+            if kalip not in sm:
+                bulgu.append(f"KB başlık \"{b}\" `{kalip}` yok — açık bölüm hafızası başka adla")
+
+    # AS · «alım-satım» 0 (onay 50 §D-3 · KARAR 103 d)
+    for ad, a, v in tr:
+        if ALIM_SATIM.search(v):
+            bulgu.append(f"AS {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» — «alım-satım» 0; ad «işlem», nesnesiz «işlem yap» (KARAR 103 d)")
+    for (ad, a), bek in BEKLENEN_D3_50.items():
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA D3-50 TR {a[:50]} «{(v or '—')[:60]}» ≠ «{bek[:60]}» (KARAR 103 d)")
     for s, _ofs, lit in swift_literaller((KOK / COACH).read_text(encoding="utf-8")):
         if BARBELL_YANLIS.search(lit):
             bulgu.append(f"DÜZELT47 {COACH.rsplit('/', 1)[-1]} satır {s} «{lit[:60]}» Barbell yeni oyuncuda AÇIK "

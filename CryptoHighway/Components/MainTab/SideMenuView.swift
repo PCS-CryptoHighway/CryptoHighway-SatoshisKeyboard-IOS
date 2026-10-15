@@ -270,9 +270,9 @@ struct SideMenuView: View {
                                 }
 
                                 CollapsibleMenuSection(
-                                    title: "Trade-Forge", accent: accent,
-                                    initiallyExpanded: initialSection == "Trade-Forge",
-                                    onToggle: { open in lastSection = open ? "Trade-Forge" : "" },
+                                    title: "Trade-Reforge", accent: accent,
+                                    initiallyExpanded: initialSection == "Trade-Reforge",
+                                    onToggle: { open in lastSection = open ? "Trade-Reforge" : "" },
                                     revealIndex: 3, revealOn: sectionsIn
                                 ) {
                                     MenuRowButton(icon: "hammer", title: AppLocale.t("menu.row.quantumReforge")) {

@@ -33,6 +33,7 @@ TOS = KOK / "CryptoHighway" / "NewComponents" / "Sheets" / "TermsOfUseSheet.swif
 SURE = KOK / "CryptoHighway" / "Extensions&Enums" / "SureBirimi.swift"
 RT = KOK / "CryptoHighway" / "Service" / "RealTime" / "RealTimeService.swift"
 TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
+SIDE_MENU = KOK / "CryptoHighway" / "Components" / "MainTab" / "SideMenuView.swift"
 OPEN_M = KOK / "CryptoHighway" / "Components" / "Silkroad" / "OpenMerchant.swift"
 COIN_DETAY = KOK / "CryptoHighway" / "View" / "Main" / "Pro" / "CoinDetailView.swift"
 TRADE_EKRANI = KOK / "CryptoHighway" / "View" / "Main" / "Profile" / "ProfileSubViews" / "Trade.swift"
@@ -304,6 +305,26 @@ MUTASYON = [
      "<key>lfa.laser.status.capped</key>", "<key>lfa.laser.status.cappedX</key>", True),
     ("C20 Blok 348 TR `one` değişir (defterde yok) → K1 serbest", TR_DICT,
      "<key>one</key>\n\t\t\t<string>%d saatte</string>", "<key>one</key>\n\t\t\t<string>%d saatte </string>", False),
+    # Onay 50 (iOS Blok 348 sonrası): ONAY50 ters kural · DÜZELT50 · KB kategori başlığı · AS alım-satım 0
+    ("M107 onaylı (onay 50) page.trade.cta deftere döner (K1 ters kural)", DEFTER,
+     "Henüz eşya yok.\\n Marketi keşfet, işlem yapmaya başla.\n", "Henüz eşya yok.\\n Marketi keşfet, işlem yapmaya başla.\nCryptoHighway/Localization/tr.lproj/Localizable.strings\tpage.trade.cta\tİşlem Yap\n", True),
+    ("M108 DÜZELT50 satırı defterden düşer (onay okunmadan)", DEFTER,
+     "CryptoHighway/Localization/tr.lproj/Localizable.strings\tlfa.tutorial.hurts.i1.d\tCanlı grafikler senden izin almadan hareket eder. Pozisyon kızardığındaki o batma — antrenman tam olarak o.\n",
+     "", True),
+    ("M109 rehber «İşlem kızardığındaki»ya döner (ÇAPA 347 · K1 bayat)", TR,
+     "hareket eder. Pozisyon kızardığındaki o batma", "hareket eder. İşlem kızardığındaki o batma", True),
+    ("M110 yan menü başlığı «Trade-Forge»a döner (KB ham anahtar)", SIDE_MENU,
+     'title: "Trade-Reforge", accent: accent,', 'title: "Trade-Forge", accent: accent,', True),
+    ("M111 açık bölüm hafızası başka adla (KB)", SIDE_MENU,
+     'lastSection = open ? "Trade-Reforge" : ""', 'lastSection = open ? "Trade-Forge" : ""', True),
+    ("M112 TR tablodan TRADE REFORGE satırı düşer (KB · ÇAPA 347)", TR,
+     '"TRADE REFORGE" = "İŞLEM REFORGE";\n', "", True),
+    ("M113 a11y.simulated «alım satım»a döner (AS · ÇAPA D3-50)", TR,
+     "oyun içi işlem, gerçek işlem yok", "oyun içi işlem, gerçek alım satım yok", True),
+    ("M114 çapasız TR satırına «alım-satım» (yalnız AS)", TR,
+     '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler ve alım-satım";', True),
+    ("C21 TR tablo yorum satırında «alım-satım» serbest", TR,
+     '"Drops" = "Düşüşler";', '/* eski söz: alım-satım */\n"Drops" = "Düşüşler";', False),
     ("C18 EN değerinde «trade» serbest", EN,
      '"Drops" = "Drops";', '"Drops" = "Drops trade";', False),
     ("C19 TR stringsdict biçim değişkeni `%#@trades@` söz sayılmaz", TR_HUNT_DICT,

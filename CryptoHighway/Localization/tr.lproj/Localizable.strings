@@ -534,7 +534,7 @@
 "No Keyboard Equipped" = "Klavye Kuşanılı Değil";
 "No active streak" = "Aktif streak yok";
 "No items in your\n inventory!" = "Envanterinde\n eşya yok!";
-"No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, alım-satıma başla.";
+"No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.";
 "No offline earnings available yet. Come back later!" = "Henüz çevrimdışı kazanç yok. Sonra dön!";
 "positions.empty.title" = "Pozisyon bulunamadı.";
 "No rankings yet" = "Henüz sıralama yok";
@@ -1389,7 +1389,7 @@
 "loading.chat" = "KANAL AÇILIYOR";
 "page.chat" = "Dünya Sohbeti";
 "menu.market" = "Piyasa";
-"a11y.simulated" = "Sanal dolar — oyun içi işlem, gerçek alım satım yok";
+"a11y.simulated" = "Sanal dolar — oyun içi işlem, gerçek işlem yok";
 "chart.empty.noData" = "Bu aralık için henüz fiyat geçmişi yok. Piyasa aktıkça dolar.";
 "friends.barter.cta" = "TAKAS";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
@@ -1865,7 +1865,7 @@
 
 // ── ADIM-6 Parti 2B (2026-08-14): SideMenu sözlüğü + StoreGuide + TutorialHub ──
 // [K] modül/feature adları TR'de de EN (F3.1); betimleyiciler çevrildi.
-/* W8 (2026-08-15) — kategori başlıkları: betimleyiciler TR, [K] (Trade/Forge) EN kalır */
+/* W8 (2026-08-15) — kategori başlıkları: betimleyiciler TR; Trade = modül adı «İŞLEM» (KARAR 103 a), Reforge EN (KARAR 57 f) */
 "ACCOUNT MANAGEMENT" = "HESAP YÖNETİMİ";
 "TRY TRAIN" = "ANTRENMAN";
 "TRADE REFORGE" = "İŞLEM REFORGE";
@@ -2132,7 +2132,7 @@
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";
 "lfa.tutorial.hurts.sub" = "Oyunun tezi";
 "lfa.tutorial.hurts.i1.t" = "Gerçek fiyatlar sormaz";
-"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.";
+"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. Pozisyon kızardığındaki o batma — antrenman tam olarak o.";
 "lfa.tutorial.hurts.i2.t" = "Sanal para, gerçek his";
 "lfa.tutorial.hurts.i2.d" = "Sanal para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
 "lfa.tutorial.hurts.i3.t" = "1. Kural";
