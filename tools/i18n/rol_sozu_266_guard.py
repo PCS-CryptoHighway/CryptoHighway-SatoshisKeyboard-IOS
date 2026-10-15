@@ -13,15 +13,17 @@ ROL SÖZÜ NÖBETİ — KARAR 98 · 99 · 101 · DENETIM-ROL-SOZU-2026-10-15.md 
  «tamamlanmadı». EN değişmez.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  R1 BEKLENEN — 22 Localizable satırı denetim metninde bayt bayt; EN anahtar var.
+  R1 BEKLENEN — 29 Localizable satırı denetim metninde bayt bayt; EN anahtar var.
   R2 SÖZ — tr.lproj (.strings + .stringsdict) değerlerinde «buton» (butonu ·
      Buton …) 0 · «yerleşmedi» 0 · «tamamlanamadı» 0. Yorum satırı sayılmaz.
   R3 TIK — «tık» (tık · TIK · tıkla …) 0; ISTISNA adıyla (ses taklidi · EN
      «TICKS» ayrı sözcük, ölçüldü hüküm yok). İstisna sözü kaybederse BAYAT 🔴.
   R4 DÜĞME — EN değeri «button» taşıyan her anahtarın TR'sinde «tuş» 0.
+  R7 ÜÇ NOKTA — TR değerlerinde «...» 0 (kanon «…», Onay 15 §L) · «TEKLİF/SOR» 0
+     (BID/ASK = ALIŞ/SATIŞ, Silkroad düğmesi ve yetersiz bakiye düğmesi aynı rol).
   R5 HUKUKİ — `accept_terms_and_privacy` (Reader) dokunulmaz: değer bayt bayt.
-  R6 DEFTER — `rolsozu266_onaysiz_tr.txt` = yazılan 22 satır (KARAR 81 c).
-  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · EN button anahtarı ≥ 10 · BEKLENEN 22.
+  R6 DEFTER — `rolsozu266_onaysiz_tr.txt` = yazılan 29 satır (KARAR 81 c).
+  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · EN button anahtarı ≥ 10 · BEKLENEN 29.
 """
 from __future__ import annotations
 import pathlib
@@ -32,7 +34,7 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 LOC = KOK / "CryptoHighway" / "Localization"
 DEFTER = KOK / "tools" / "i18n" / "rolsozu266_onaysiz_tr.txt"
 
-# DENETIM-ROL-SOZU-2026-10-15.md §A (b)(d) 4 · §B (b) 3 + 8 · §D (a) 7 (tr.lproj/Localizable.strings).
+# DENETIM-ROL-SOZU-2026-10-15.md §A (b)(d) 4 · §B (b) 3 + 8 · §D (a) 7 + Onay 15 §L 7 (tr.lproj/Localizable.strings).
 BEKLENEN: dict[str, str] = {
     "The gate didn't open. Check your connection and tap Start again.": "Kapı açılmadı. Bağlantını kontrol et ve Başla'ya tekrar dokun.",
     'Left button glows 1.9 s. Tap to fire Ultimate — consumes combo.': 'Sol düğme 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.',
@@ -56,6 +58,14 @@ BEKLENEN: dict[str, str] = {
     'market.err.list': 'İlan tamamlanmadı',
     'market.err.delist': 'İlan kaldırma tamamlanmadı',
     'market.err.trade': 'İşlem tamamlanmadı',
+    # Onay 15 §L (Blok 266 ekine ek): üç nokta kanonu «…» (53 satır) · BID/ASK = ALIŞ/SATIŞ (RN onay 15 kararı, aynı rol).
+    'Search...': 'Ara…',
+    'Loading more...': 'Daha fazlası yükleniyor…',
+    'market.harvest.cta.busy': 'Realize ediliyor…',
+    'terminal.priceLoading': 'Fiyat bilgisi yükleniyor…',
+    'etiket.realizing': 'Kapatılıyor…',
+    'BID/ASK': 'ALIŞ/SATIŞ',
+    'silkroad.insufficient.bidAsk': 'ALIŞ/SATIŞ',
 }
 # R3 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 ISTISNA = {
@@ -117,6 +127,10 @@ def main() -> int:
         for soz in ("yerleşmedi", "tamamlanamadı"):
             if soz in k:
                 bulgu.append(f"R2 {ad} {a[:50]} «{v[:70]}» «{soz}» (KARAR 101: didn't settle = tamamlanmadı)")
+        if "..." in v:
+            bulgu.append(f"R7 {ad} {a[:50]} «{v[:70]}» «...» (kanon «…», Onay 15 §L)")
+        if "teklif/sor" in k:
+            bulgu.append(f"R7 {ad} {a[:50]} «{v[:70]}» «TEKLİF/SOR» (BID/ASK = ALIŞ/SATIŞ)")
         if TIK.search(k):
             if (ad, a) in ISTISNA:
                 istisna_goruldu.add((ad, a))
@@ -157,7 +171,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("EN button", button_sayi, 10), ("BEKLENEN", len(BEKLENEN), 22)):
+                          ("EN button", button_sayi, 10), ("BEKLENEN", len(BEKLENEN), 29)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -168,7 +182,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ rol_sozu_266_guard: buton 0 · yerleşmedi 0 · tamamlanamadı 0 · tık yalnız adıyla · EN button = TR düğme · "
-          f"hukuki metin sabit · 22 satır onay bekliyor [{ozet}]")
+          f"hukuki metin sabit · 29 satır onay bekliyor [{ozet}]")
     return 0
 
 

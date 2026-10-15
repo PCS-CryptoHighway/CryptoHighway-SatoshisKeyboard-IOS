@@ -18,8 +18,8 @@
 "Human" = "İnsan";
 "Buy" = "Satın Al";
 "BUY" = "SATIN AL";
-"BID/ASK" = "TEKLİF/SOR";
-"Search..." = "Ara...";
+"BID/ASK" = "ALIŞ/SATIŞ";
+"Search..." = "Ara…";
 "Delete" = "Sil";
 "Apply" = "Uygula";
 "common.seeAll" = "Tümünü Gör";
@@ -169,7 +169,7 @@
 "Your Requests" = "İsteklerin";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "Henüz Trade Yok!";
-"Loading more..." = "Daha fazlası yükleniyor...";
+"Loading more..." = "Daha fazlası yükleniyor…";
 "Retry loading more" = "Daha fazlasını yüklemeyi yeniden dene";
 "No Requests Yet!" = "Henüz İstek Yok!";
 "No Sales Yet!" = "Henüz Satış Yok!";
@@ -3121,7 +3121,7 @@
 "games.bouts.allOpen" = "BUGÜN %@ TAM-ÖDÜLLÜ MÜSABAKANIN HEPSİ AÇIK";
 /* bkz. en.lproj — market hasat onayi. */
 "market.harvest.cta" = "Onayla";
-"market.harvest.cta.busy" = "Realize ediliyor...";
+"market.harvest.cta.busy" = "Realize ediliyor…";
 
 /* ── ABONELİK DURUMU — çelişik etiket düzeltmesi (2026-08-20) ────────────── */
 "subs.renewsOn" = "Yenilenir";
@@ -4761,7 +4761,7 @@
 "signal.history.entry" = "Giriş";
 "signal.streak.day" = "gün";
 "silkroad.filter.all" = "Tümü";
-"silkroad.insufficient.bidAsk" = "TEKLİF/SOR";
+"silkroad.insufficient.bidAsk" = "ALIŞ/SATIŞ";
 "terminal.tab.gold" = "Gold";
 "terminal.tab.item" = "Eşya";
 "terminal.tab.premium" = "Premium";
@@ -4777,7 +4777,7 @@
 "lfa.combo.firstTap" = "Laser Focus! ve";
 "terminal.selectPair" = "Pair Seç";
 "terminal.marketPrice" = "Piyasa Fiyatı";
-"terminal.priceLoading" = "Fiyat bilgisi yükleniyor...";
+"terminal.priceLoading" = "Fiyat bilgisi yükleniyor…";
 "terminal.limitPrice" = "Limit Fiyat";
 "terminal.payInP1x" = "$ ile Öde";
 "settings.appVersion.title" = "Uygulama Versiyonu";
@@ -5088,7 +5088,7 @@
 "etiket.patron" = "HAMİ";
 "etiket.trade" = "İŞLEM";
 "etiket.allTime" = "TÜM ZAMANLAR";
-"etiket.realizing" = "Kapatılıyor...";
+"etiket.realizing" = "Kapatılıyor…";
 "etiket.realizeAllConfirm" = "Evet, Tümünü Kapat";
 "etiket.premium" = "PREMIUM";
 "etiket.activity" = "Activity";
