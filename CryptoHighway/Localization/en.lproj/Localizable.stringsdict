@@ -706,6 +706,24 @@
 			<string>%1$@ Items</string>
 		</dict>
 	</dict>
+	<!-- iOS Blok 348 (KARAR 112 D-2): LFA Laser önizlemesi tavan dolu satırı — `lfa.laser.harvestBody`
+	     rolü, tavan sayısı Server `maxHours`tan (çoğul jetonu). TR onaysız defterde. -->
+	<key>lfa.laser.status.capped</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>What the laser built while you were gone. It stops filling at %#@hours@.</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d hour</string>
+			<key>other</key>
+			<string>%d hours</string>
+		</dict>
+	</dict>
 	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->
 	<key>sk.arcade.tahta.oyuncu</key>
 	<dict>

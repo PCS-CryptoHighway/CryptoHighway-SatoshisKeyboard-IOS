@@ -61,7 +61,19 @@ struct LFALaserView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             userVM.getUserWallet(forceRefresh: true)
+            // KARAR 112 D-2: soğuk açılışta birikim · oran · tavan Server
+            // önizlemesinden (RN `LaserYieldCard` ile aynı). Okunamazsa OFFLINE.
+            tycoonVM.onizlemeOku()
         }
+        .onChange(of: tycoonVM.toplananHasat) { _, _ in
+            // Hasat cüzdana yazıldı → bakiye Server'dan tazelenir (RN `['wallet']`).
+            userVM.getUserWallet(forceRefresh: true)
+        }
+    }
+
+    /// Kartın tek kaynağı (iOS Blok 348): önizleme + son hasat yanıtı.
+    private var gorunum: LaserHasatGorunumu {
+        LaserHasatGorunumu.hesapla(tycoonVM.onizleme, sonucClaimed: tycoonVM.harvestResult?.claimed)
     }
 
     // MARK: - Hero (minimalist: ring + leaf + tek HUD title)
@@ -141,15 +153,22 @@ struct LFALaserView: View {
     /// Master'lar çıktıya girmiyor — `tycoon.service.ts` tek girdi olarak
     /// geçen süreyi kullanıyor ve o yalan 2026-08-12'de zaten söküldü).
     /// O yüzden satır bir HEDEF değil bir AÇIKLAMA: "bu sayı buradan geliyor."
+    ///
+    /// iOS Blok 348 (KARAR 112 D-2): oran ve tavan artık SOĞUK AÇILIŞTA
+    /// önizlemeden gelir; önizleme okunamadıysa hasat yanıtının oran meta'sı
+    /// (o da Server'dan) kullanılır, ikisi de yoksa satır çizilmez.
     @ViewBuilder
     private var oranSatiri: some View {
-        if let r = tycoonVM.harvestResult, let oran = r.formattedRate {
+        let g = gorunum
+        let oranP1X = g.oranP1X ?? tycoonVM.harvestResult?.ratePerHour
+        let tavanSaat = g.tavanSaat ?? tycoonVM.harvestResult?.maxHours
+        if let oranP1X, let d = Double(oranP1X), d > 0 {
             HStack(spacing: normalizeWidth(4)) {
                 Image(systemName: "arrow.up.right")
                     .font(.system(size: normalize(9), weight: .black))
-                Text(String(format: AppLocale.t("lfa.laser.rate"), oran))
+                Text(String(format: AppLocale.t("lfa.laser.rate"), P1XSymbol.dolar(d, dil: AppLocale.paraDili)))
                     .monospacedDigit()
-                if let tavan = r.maxHours {
+                if let tavan = tavanSaat {
                     Text(verbatim: "· " + SureBirimi.saat(Int(tavan)))
                         .monospacedDigit()
                         .opacity(0.6)
@@ -163,25 +182,46 @@ struct LFALaserView: View {
 
     // MARK: - Harvest Card (single, focused)
 
+    // ═══ ÖNİZLEME (iOS Blok 348 · KARAR 112 D-2) ═══════════════════════════
+    // Server `GET /v3/tycoon/overload/preview` soğuk açılışta okunur; kart
+    // yalnız `LaserHasatGorunumu`nu çizer (RN `LaserYieldCard` durumları):
+    //   · ready     bekleyen > 0 · canClaim → birikim + "toplamak için dokun" + düğme
+    //   · none      bekleyen 0 → "bekleyen yok", düğme kapalı
+    //   · tavan     capped → harvestBody rolünde tavan cümlesi (saat Server'dan)
+    //   · OFFLINE   okunamadı → rozet, sayı YOK, düğme kapalı
+    //   · kapı      canClaim:false → birikim görünür, düğme yerine ödül duvarı
+    //   · 403       hasat reddi → bağlama sayfası (VM), önizleme tazelenir
+    // "1+ hour" eski yalanı (eşik 36 sn) geri gelmez: eşik hiç yazılmaz.
     private var harvestCard: some View {
-        VStack(spacing: normalizeHeight(20)) {
-            // Status block — pre-claim hint OR result lines.
-            if let result = tycoonVM.harvestResult, result.claimed {
-                resultBlock(result: result)
-            } else if tycoonVM.harvestResult?.claimed == false {
-                // "Equip Masters and return" HİÇBİR ŞEYİ DEĞİŞTİRMİYORDU —
-                // oyuncuyu sonuçsuz bir eyleme yolluyordu.
-                statusLine(text: AppLocale.t("lfa.laser.status.none"))
-            } else {
-                // "1+ hour" YALANDI: sunucu eşiği `offlineHours < 0.01`,
-                // yani 36 SANİYE (`tycoon.service.ts:22`). Oyuncuya bir saat
-                // beklemesi söyleniyordu ve bunun hiçbir kod karşılığı yoktu —
-                // üstelik geri dönüşü geciktiriyordu. Sayı UYDURULMAZ:
-                // yanlış eşik yazmaktansa eşik hiç yazılmaz.
-                statusLine(text: AppLocale.t("lfa.laser.status.ready"))
+        let g = gorunum
+        return VStack(spacing: normalizeHeight(20)) {
+            if g.cevrimdisi {
+                SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlZarar, bicim: .cerceve)
             }
 
-            harvestButton
+            if let bekleyen = g.bekleyenP1X {
+                Text(verbatim: P1XSymbol.dolar(bekleyen, dil: AppLocale.paraDili))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .foregroundStyle(Self.textBright)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            } else if g.yukleniyor {
+                ProgressView().tint(Self.accent)
+            }
+
+            // Status block — result lines OR preview status.
+            if let result = tycoonVM.harvestResult, result.claimed {
+                resultBlock(result: result)
+            } else if let durum = g.durum {
+                statusLine(text: durumMetni(durum))
+            }
+
+            if g.dugme == .odulDuvari {
+                // KARAR 53 (d/e): reddedilecek "Topla" çizilmez.
+                SKOdulDuvari(kaynak: "lfa_laser")
+            } else {
+                harvestButton(acik: g.dugme == .acik)
+            }
 
             if let error = tycoonVM.errorMessage {
                 HStack(spacing: 6) {
@@ -202,6 +242,16 @@ struct LFALaserView: View {
         //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
         //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
         .cardStyle(cornerRadius: normalize(12))
+    }
+
+    private func durumMetni(_ durum: LaserHasatGorunumu.Durum) -> String {
+        switch durum {
+        case .hazir: return AppLocale.t("lfa.laser.status.ready")
+        case .bos: return AppLocale.t("lfa.laser.status.none")
+        case .tavanDolu(let saat):
+            // Tavan Server `maxHours`; tekil/çoğul stringsdict'te (en_cogul).
+            return AppLocale.plural("lfa.laser.status.capped", Int(saat.rounded(.down)))
+        }
     }
 
     private func statusLine(text: String) -> some View {
@@ -243,7 +293,7 @@ struct LFALaserView: View {
     }
 
     @ViewBuilder
-    private var harvestButton: some View {
+    private func harvestButton(acik: Bool) -> some View {
         // A · KAZANIM — biriken hasadı toplar; `.harvest` bu deponun hasat sesi.
         Button {
             SFXManager.shared.playEnhanced(.harvest, haptic: .successPop)
@@ -269,7 +319,9 @@ struct LFALaserView: View {
             )
         }
         .buttonStyle(LFAPressStyle())   // 12.1 · merdiven
-        .disabled(tycoonVM.isLoading)
+        // Önizleme OFFLINE ya da bekleyen 0 iken basılmaz (RN aynı).
+        .opacity(acik || tycoonVM.isLoading ? 1 : 0.4)
+        .disabled(tycoonVM.isLoading || !acik)
     }
 
     // MARK: - Equip Footer (secondary, single line link)

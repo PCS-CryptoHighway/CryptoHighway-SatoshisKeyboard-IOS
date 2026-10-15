@@ -77,6 +77,14 @@ final class TycoonService {
     private let client = APIClient()
     private init() {}
 
+    /// GET /v3/tycoon/overload/preview — SALT OKUR (iOS Blok 348 · KARAR 112 D-2).
+    /// Soğuk açılışta birikim · oran · tavan · `canClaim` Server'dan; sekiz alan
+    /// zorunlu (`TycoonOnizleme`), okunamazsa ekran OFFLINE yazar.
+    func previewPassiveHarvest(bearerToken: String) -> AnyPublisher<TycoonOnizlemeYaniti, APIError> {
+        let endpoint = Endpoint(path: "/v3/tycoon/overload/preview", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
     /// POST /v3/tycoon/overload
     func claimPassiveHarvest(bearerToken: String) -> AnyPublisher<TycoonHarvestResponse, APIError> {
         let endpoint = Endpoint(path: "/v3/tycoon/overload", method: .POST)

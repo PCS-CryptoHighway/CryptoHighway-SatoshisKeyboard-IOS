@@ -121,6 +121,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import plistlib
 import re
 import sys
 
@@ -982,6 +983,16 @@ def main() -> int:
     for ad, a, v in defter:
         defter_anahtar.add((ad, a))
         guncel = tr_harita.get((ad, a))
+        if guncel is None and ad.endswith(".stringsdict") and "/" in a:
+            # iOS Blok 348: stringsdict satırı `<giriş>/<alt anahtar…>` yoluyla
+            # (ör. `lfa.laser.status.capped/hours/other`) plist'ten bayt bayt okunur.
+            try:
+                dugum = plistlib.loads((KOK / ad).read_bytes())
+                for parca in a.split("/"):
+                    dugum = dugum[parca]
+                guncel = dugum if isinstance(dugum, str) else None
+            except (OSError, KeyError, TypeError, plistlib.InvalidFileException):
+                guncel = None
         if guncel is None:
             bulgu.append(f"K1 DEFTER {a[:50]} {ad} içinde yok")
         elif guncel != v:
