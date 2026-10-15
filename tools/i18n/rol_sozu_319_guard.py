@@ -400,6 +400,10 @@ DUZELT47: dict[tuple[str, str], str] = {
     (COACH, "CoachmarkText.tr[wallet.barbell].body"): "Oyun içi Pro işlemi açmak için Barbell'i aç.",
 }
 BARBELL_YANLIS = re.compile(r"(?i)varsayılan kapalı|VARSAYILAN KAPALI|off by default")
+# Blok 345: DUZELT47'nin dayanağı Server'da ölçülür — `prisma/schema.prisma` strategyMode varsayılanı BARBELL
+# değilse (ya da okunamazsa) çapa bayat 🔴 (koçmark cümlesi motorla yeniden karşılaştırılmalı).
+SCHEMA = "prisma/schema.prisma"
+BARBELL_VARSAYILAN = re.compile(r"^\s*strategyMode\s+StrategyMode\??\s+@default\((\w+)\)", re.M)
 
 # E2 · T2 (onay 44 §L): TR değerde «Equipment» 0 · "trading" rolünde «ticaret/Trading» 0.
 EQUIPMENT = re.compile(r"(?i)(?<![a-z0-9_])equipment(?![a-z0-9_])")
@@ -925,6 +929,17 @@ def main() -> int:
         if BARBELL_YANLIS.search(lit):
             bulgu.append(f"DÜZELT47 {COACH.rsplit('/', 1)[-1]} satır {s} «{lit[:60]}» Barbell yeni oyuncuda AÇIK "
                          "(schema @default(BARBELL)) — «varsayılan kapalı / Off by default» 0 (CLAUDE.md 7)")
+    try:
+        sema = (sunucu / SCHEMA).read_text(encoding="utf-8")
+    except OSError:
+        sema = None
+    vm = BARBELL_VARSAYILAN.findall(sema) if sema is not None else []
+    if sema is None or len(vm) != 1:
+        bulgu.append(f"DÜZELT47 Server {SCHEMA} strategyMode varsayılanı okunamadı ({sunucu.name}; eşleşme {len(vm)}) "
+                     "— ölçülemedi, temiz DEĞİL")
+    elif vm[0] != "BARBELL":
+        bulgu.append(f"DÜZELT47 ÇAPA BAYAT: Server {SCHEMA} strategyMode @default({vm[0]}) — Barbell artık yeni "
+                     "oyuncuda açık başlamıyor; wallet.barbell koçmark cümlesini motorla yeniden karşılaştır")
     if len(onay47) != 17:
         bulgu.append(f"V1 VAKUM onay 47 onaylı {len(onay47)} ≠ 17")
     for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46) | set(onay47)):

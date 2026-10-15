@@ -35,8 +35,9 @@ RT = KOK / "CryptoHighway" / "Service" / "RealTime" / "RealTimeService.swift"
 TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
 OPEN_M = KOK / "CryptoHighway" / "Components" / "Silkroad" / "OpenMerchant.swift"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
-SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
-GUN_TS, CIPLAK_TS = SRV_DOSYALAR
+SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts",
+                "prisma/schema.prisma")
+GUN_TS, CIPLAK_TS, SCHEMA = SRV_DOSYALAR
 
 # (ad, hedef, eski, yeni, beklenen kırmızı). hedef: Path (iOS) ya da "srv:<göreli>".
 MUTASYON = [
@@ -248,6 +249,13 @@ MUTASYON = [
      '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";', '"pair.showcase.today" = "BUGÜNÜN TAKASI";', True),
     ("M85 page.trade «Trade»e döner (çapa 345, KARAR 103 a)", TR,
      '"page.trade" = "İşlem";', '"page.trade" = "Trade";', True),
+    # Blok 345 — DUZELT47 dayanağı Server şemasında
+    ("M86 Server strategyMode varsayılanı değişir → DUZELT47 çapası bayat", "srv:" + SCHEMA,
+     "strategyMode StrategyMode @default(BARBELL)", "strategyMode StrategyMode @default(MISSION_FOLLOW)", True),
+    ("M87 Server şemasında strategyMode satırı kaybolur → ölçülemedi (temiz değil)", "srv:" + SCHEMA,
+     "strategyMode StrategyMode @default(BARBELL)", "strategyModeX StrategyMode @default(BARBELL)", True),
+    ("C17 Server şemasında başka alanın varsayılanı serbest", "srv:" + SCHEMA,
+     "strategyMode StrategyMode @default(BARBELL)", "strategyMode StrategyMode @default(BARBELL) // not", False),
     ("C15 gerçek barter satırında «takas» serbest (önek)", TR,
      '"friends.barter.cta" = "TAKAS";', '"friends.barter.cta" = "TAKAS ET";', False),
     # iOS Blok 344 eki — E1 kesmesiz ekli «item» (RN 343 ölçümü)
