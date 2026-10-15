@@ -26,8 +26,10 @@
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   L1 SERVER EŞİTLİĞİ — `katalog` = Server adlarının söz kümesi (iki yön de).
-  L2 KARAR — `karar` = `KARAR_SOZLERI` (bayt bayt); katalog ∩ karar = ∅;
-     KARAR 57 sözleri (Keyboard · Quantum · Reforge) katalog ∪ karar içinde.
+  L2 KARAR — `karar` = `KARAR_SOZLERI` (bayt bayt); katalog ∩ karar = ∅
+     (büyük/küçük harf duyarsız); KARAR 57 "İngilizce kalanlar"ın
+     (`KARAR57_TERIMLER`, SOZLUK.md:15 + 57 c + 60 e) her sözü katalog ∪ karar
+     içinde (Blok 327: First · Strike · trailing · sniper · Again · VIRTUAL …).
   L3 BİÇİM — iki dizi kod noktası sırasında, tekrarsız, `^[A-Za-z0-9]+$`.
   L4 KANONİK HAT — start.ts `item.seed.json`ı okur, `seedSkItems` ve
      `seedCoinEsyalari`yı çağırır (kaynak listesi bu hatta bağlı); Server adı
@@ -43,6 +45,12 @@
   N2 YALNIZ İ DEĞİŞİR — kelime düzeyi, tüm-metin TR büyütmesinden yalnız
      İ→I kadar ayrılır (başka harf/boşluk/işaret değişmez).
   N3 EN AYNI — EN tablolarının her değerinde yeni = `uppercased(with: en)`.
+  N4 SAKLI METİN (Blok 327) — TR tabloları (tablo + stringsdict) · ContentPacks
+     TR · SK Bilgi TR JSON · Swift literalleri: İngilizce kalan sözün noktalı
+     İ'li yazımı («FİRST» · «STRİKE» · «SNİPER» · «AGAİN») 0. N1 ve N4'ün söz
+     ölçüsü liste ∪ KARAR 57 sözleri (liste söz düşürse de ölçü kör olmaz).
+  L5 İMZA (Blok 327) — kanonik metnin sha256 ilk 16'sı = `LISTE_IMZASI`;
+     liste değişince imza bilerek güncellenir (RN aynı baytı alır).
   R1 FIRE ROLÜ (KARAR 107 · Blok 323 eki, orkestra 571a6c0f) — Fire Master'ın
      biriktirdiği birim EN "fire stack(s)" · TR «fire yığını». TR değerlerde
      (tr.lproj tablo · ContentPacks TR tablo · SK Bilgi `icerik-tr` JSON)
@@ -81,22 +89,91 @@ from sunucu_kok import ortak_kok  # noqa: E402
 from kaynak import strings_kayitlari  # noqa: E402  (çıpalı `.strings` sökücü, tek kaynak)
 
 # L2 — katalogda olmayan İngilizce kalanlar, dayanağıyla (DERSLER.md).
+# L2 — katalogda olmayan İngilizce kalanlar, dayanağıyla (DERSLER.md).
+# Blok 327 (KARAR 110 (e) eki, RN 324 farkı): KARAR 57 "İngilizce kalanlar"
+# listesinin bütün sözleri. Liste metni KARAR 57'nin sorusunun sözlüğünde:
+# web `CryptoHighwayApp-tr/karne/web/tr-taslak/SOZLUK.md:15` § "İngilizce
+# kalanlar" (w-tr 63ee88cd); KARAR 57 (c) (DERSLER.md:228) bu listeye
+# vesting · VESTED'i, KARAR 60 (e) (DERSLER.md:234) Daily Streak'i ekler;
+# KARAR 110 (e) eki (DERSLER.md:295) listeyi büyük harf söz listesine bağlar.
+# Söz yazımı listedeki İLK geçişiyle (büyük/küçük harf arama duyarsız).
 KARAR_SOZLERI: dict[str, str] = {
+    "AI": "KARAR 57 İngilizce kalanlar (SK·AI)",
+    "Again": "KARAR 57 İngilizce kalanlar (Laser Focus Again)",
     "Ancient": "KARAR 110 (e) basamak adı («ANCİENT» 0)",
+    "Arcade": "KARAR 57 İngilizce kalanlar",
+    "Arena": "KARAR 57 İngilizce kalanlar (PvP Arena)",
+    "BTC": "KARAR 57 İngilizce kalanlar (BTC Fall · varlık kodu)",
+    "Bonding": "KARAR 57 İngilizce kalanlar (Bonding curve)",
+    "DEV": "KARAR 57 İngilizce kalanlar",
+    "DUMPING": "KARAR 57 İngilizce kalanlar",
     "Daily": "KARAR 60 (Daily Streak)",
+    "ELO": "KARAR 57 İngilizce kalanlar",
+    "ETH": "KARAR 57 İngilizce kalanlar (varlık kodu)",
+    "Fall": "KARAR 57 İngilizce kalanlar (Merge Fall · BTC Fall)",
+    "First": "KARAR 57 İngilizce kalanlar (First Strike)",
+    "Focus": "KARAR 57 İngilizce kalanlar (Laser Focus Again)",
     "Founder": "KARAR 59 (l)",
     "Fun": "KARAR 23 (b) (Fun/Ranked)",
+    "JUP": "KARAR 57 İngilizce kalanlar (varlık kodu)",
+    "KEYS": "KARAR 57 İngilizce kalanlar",
+    "LFA": "KARAR 57 İngilizce kalanlar",
+    "LFK": "KARAR 57 İngilizce kalanlar",
+    "LOCK": "KARAR 57 İngilizce kalanlar (LOCK-ON)",
+    "LONG": "KARAR 57 İngilizce kalanlar",
+    "LUCKY": "KARAR 57 İngilizce kalanlar (LUCKY STRIKE)",
+    "Laser": "KARAR 57 İngilizce kalanlar (Laser Focus Again)",
+    "Legendary": "KARAR 57 İngilizce kalanlar (Primal Ancient Legendary)",
+    "Merge": "KARAR 57 İngilizce kalanlar (Merge Fall)",
     "Mugetsu": "KARAR 105 (a) (LFA zirve derecesi)",
+    "ON": "KARAR 57 İngilizce kalanlar (LOCK-ON)",
+    "PUMPING": "KARAR 57 İngilizce kalanlar",
     "Paragon": "KARAR 110 (e) basamak adı",
     "PnL": "KARAR 110 (c)",
     "Primal": "KARAR 110 (e) basamak adı",
+    "PvP": "KARAR 57 İngilizce kalanlar (PvP Arena)",
     "Ranked": "KARAR 23 (b) (Fun/Ranked)",
+    "SHORT": "KARAR 57 İngilizce kalanlar",
+    "SK": "KARAR 57 İngilizce kalanlar (SK·AI)",
+    "SOL": "KARAR 57 İngilizce kalanlar (varlık kodu)",
     "Standard": "KARAR 110 (e) basamak adı",
     "Streak": "KARAR 60 (Daily Streak · STREAK)",
+    "Strike": "KARAR 57 İngilizce kalanlar (First Strike · LUCKY STRIKE)",
+    "VIRTUAL": "KARAR 57 İngilizce kalanlar (VIRTUAL $; TR adı SANAL $ — KARAR 52 g, DERSLER.md:93 notu: VIRTUAL $ yalnız EN için)",
     "Vested": "KARAR 57 (c)",
     "Vesting": "KARAR 57 (c)",
+    "anti": "KARAR 57 İngilizce kalanlar (anti-sniper)",
+    "curve": "KARAR 57 İngilizce kalanlar (Bonding curve)",
+    "loss": "KARAR 57 İngilizce kalanlar (stop-loss)",
+    "mark": "KARAR 57 İngilizce kalanlar",
+    "nonce": "KARAR 57 İngilizce kalanlar",
+    "profit": "KARAR 57 İngilizce kalanlar (take-profit)",
+    "pump": "KARAR 57 İngilizce kalanlar",
+    "royale": "KARAR 57 İngilizce kalanlar",
+    "rug": "KARAR 57 İngilizce kalanlar",
+    "sniper": "KARAR 57 İngilizce kalanlar (anti-sniper)",
+    "stop": "KARAR 57 İngilizce kalanlar (trailing stop · stop-loss)",
+    "take": "KARAR 57 İngilizce kalanlar (take-profit)",
+    "token": "KARAR 57 İngilizce kalanlar",
+    "trailing": "KARAR 57 İngilizce kalanlar (trailing stop)",
 }
-KARAR57 = ("Keyboard", "Quantum", "Reforge")
+# KARAR 57 "İngilizce kalanlar" terimleri — SOZLUK.md:15 sırasıyla, ayraç içi
+# Türkçe notlar atılarak (varlık kodlarının ayracı listedir: BTC · ETH · SOL ·
+# JUP); + 57 (c) vesting · VESTED + 60 (e) Daily Streak. Her terimin her sözü
+# (`[A-Za-z0-9]+`, 2+ karakter) katalog ∪ karar içinde olmalı (L2).
+KARAR57_TERIMLER: tuple[str, ...] = (
+    "Fun", "Ranked", "FUN", "RANKED", "VIRTUAL $", "KEYS", "gold", "H2O", "LONG", "SHORT",
+    "PnL", "PNL", "ELO", "Arcade", "Merge Fall", "BTC Fall", "PvP Arena", "royale",
+    "Satoshi’s Keyboard", "Master", "Quantum Reforge", "Quantum Reforge Master", "reforge",
+    "Copy Scroll", "Boost Scroll", "Paragon", "Ancient", "Legendary", "Primal Ancient Legendary",
+    "First Strike", "trailing stop", "stop-loss", "take-profit", "nonce", "SK·AI", "LFK", "LFA",
+    "Laser Focus Again", "LOCK-ON", "LUCKY STRIKE", "pump", "rug", "RUG", "DEV", "PUMPING",
+    "DUMPING", "Bonding curve", "anti-sniper", "BTC", "ETH", "SOL", "JUP", "coin", "token", "mark",
+    "vesting", "VESTED", "Daily Streak",
+)
+# L5 — liste imzası (kanonik metnin sha256 ilk 16'sı). RN `src/sk/harf` aynı
+# baytı taşır; liste değişince imza BİLEREK güncellenir ve RN'ye iletilir.
+LISTE_IMZASI = "6ed39f36501ad6cf"
 
 # R1 — Fire rolü (KARAR 107): yasak sözler + çapalar.
 FIRE_TR_YASAK = re.compile(r"(?:ateş|ATEŞ|Ateş)\s+(?:yığın|YIĞIN|Yığın)|(?:alev|ALEV|Alev)\s+(?:yük|YÜK|Yük|yığın|YIĞIN|Yığın)")
@@ -127,6 +204,15 @@ CAPALAR: list[tuple[str, str, str, str]] = [
     ("tr", "dil", "seviye 1.250x", "SEVİYE 1.250X"),
     ("tr", "dil", "Firestorm iz", "FİRESTORM İZ"),
     ("tr", "dil", "", ""),
+    # Blok 327 — KARAR 57 "İngilizce kalanlar" (SOZLUK.md:15; Server onaylı «İLK STRIKE»)
+    ("tr", "dil", "First Strike hazır", "FIRST STRIKE HAZIR"),
+    ("tr", "dil", "İlk Strike", "İLK STRIKE"),
+    ("tr", "dil", "anti-sniper koruması", "ANTI-SNIPER KORUMASI"),
+    ("tr", "dil", "Laser Focus Again turu", "LASER FOCUS AGAIN TURU"),
+    ("tr", "dil", "trailing stop · take-profit · stop-loss", "TRAILING STOP · TAKE-PROFIT · STOP-LOSS"),
+    ("tr", "dil", "Bonding curve · PUMPING · DUMPING", "BONDING CURVE · PUMPING · DUMPING"),
+    ("tr", "dil", "SK·AI ajanı · VIRTUAL $", "SK·AI AJANI · VIRTUAL $"),
+    ("tr", "dil", "LOCK-ON · LUCKY STRIKE · profit", "LOCK-ON · LUCKY STRIKE · PROFIT"),
     ("en", "dil", "fire stack · trial", "FIRE STACK · TRIAL"),
     ("en", "dil", "Refine Master's gate", "REFINE MASTER'S GATE"),
     ("tr", "kod", "seviye", "SEVIYE"),
@@ -266,18 +352,23 @@ def main() -> int:
     if karar != sorted(KARAR_SOZLERI):
         bulgu.append(f"L2 karar listesi ≠ KARAR_SOZLERI: eksik {sorted(set(KARAR_SOZLERI) - set(karar))} · "
                      f"fazla {sorted(set(karar) - set(KARAR_SOZLERI))}")
-    ortak = sorted(ks & set(karar))
+    ortak = sorted({w.lower() for w in katalog} & {w.lower() for w in karar})
     if ortak:
-        bulgu.append(f"L2 iki dizide birden: {ortak} (bir sözün tek evi var)")
-    for w in KARAR57:
-        if w not in ks and w not in karar:
-            bulgu.append(f"L2 KARAR 57 sözü listede yok: {w}")
+        bulgu.append(f"L2 iki dizide birden: {ortak} (bir sözün tek evi var; büyük/küçük harf duyarsız)")
+    liste_kucuk = {w.lower() for w in katalog + karar}
+    k57_eksik = sorted({w for terim in KARAR57_TERIMLER for w in sozler(terim)
+                        if w.lower() not in liste_kucuk}, key=str.lower)
+    if k57_eksik:
+        bulgu.append(f"L2 KARAR 57 İngilizce kalan söz listede yok: {k57_eksik}")
 
     kume = {w.lower() for w in katalog + karar}
+    # N1 · N4 ölçüsü listeden bağımsız: KARAR 57 sözleri de (liste düşse de «FİRST» görünür).
+    k57_kume = {w.lower() for terim in KARAR57_TERIMLER for w in sozler(terim)}
 
     def listede(tok: str) -> bool:
         t = tok.replace("İ", "I").lower()
-        return t in kume or (len(t) > 2 and t.endswith("s") and t[:-1] in kume)
+        k = kume | k57_kume
+        return t in k or (len(t) > 2 and t.endswith("s") and t[:-1] in k)
 
     # Prob
     tr_deger = tablo_degerleri(TR_DIR)
@@ -375,15 +466,38 @@ def main() -> int:
             if f'"{anahtar}": "{bek}",' not in KUNYE_METIN.read_text(encoding="utf-8"):
                 bulgu.append(f"R1 ÇAPA EN `KunyeMetin.enYedek` {anahtar} ≠ «{bek}» (Y8 aynası)")
 
+    # N4 · saklı metin — TR tablolarında, ContentPacks TR'de, SK Bilgi TR JSON'da
+    # ve Swift literallerinde İngilizce kalan sözün noktalı İ'li yazımı 0
+    # («FİRST STRİKE» büyük saklanırsa `.textCase` yolu da onu basar).
+    n4_dosya = 0
+    saklilar = (sorted(TR_DIR.glob("*.strings")) + sorted(TR_DIR.glob("*.stringsdict"))
+                + sorted(q for q in PAKET.rglob("*.tr.strings*") if q.is_file())
+                + sorted((BILGI / "icerik-tr").glob("*.json")))
+    for q in saklilar + sorted((KOK / "CryptoHighway").rglob("*.swift")):
+        n4_dosya += 1
+        for n, satir in enumerate(q.read_text(encoding="utf-8").splitlines(), 1):
+            if satir.lstrip().startswith(("//", "/*", "*")):
+                continue
+            govde = satir.split("//")[0] if q.suffix == ".swift" else satir
+            parcalar = re.findall(r'"((?:[^"\\]|\\.)*)"', govde) if q.suffix == ".swift" else [govde]
+            for parca in parcalar:
+                for tok in SOZ.findall(parca):
+                    if "İ" in tok and listede(tok):
+                        bulgu.append(f"N4 saklı noktalı İ İngilizce sözde: «{tok}» ← {q.relative_to(KOK)}:{n}")
+
     # V1
     for ad, sayi, alt in (("Fire rolü TR değer", fire_tr, 3000), ("Fire rolü EN değer", fire_en, 3000),
                           ("katalog", len(katalog), 40), ("karar", len(karar), 10),
-                          ("TR değer", len(tr_deger), 3000), ("EN değer", len(en_deger), 3000)):
+                          ("TR değer", len(tr_deger), 3000), ("EN değer", len(en_deger), 3000),
+                          ("N4 saklı dosya", n4_dosya, 1000), ("KARAR 57 sözü", len(k57_kume), 60)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
     kanonik = "\n".join(katalog) + "\n--\n" + "\n".join(karar)
     imza = hashlib.sha256(kanonik.encode("utf-8")).hexdigest()[:16]
+    if imza != LISTE_IMZASI:
+        bulgu.append(f"L5 liste imzası {imza} ≠ LISTE_IMZASI {LISTE_IMZASI} — liste değişti: imzayı bilerek "
+                     f"güncelle ve RN `src/sk/harf` aynı baytı alsın")
     ozet = (f"katalog {len(katalog)} söz = Server {len(server_soz)} ({srv.name}) · karar {len(karar)} · "
             f"sha256 {imza} · çapa {sayac['capa']} · söz sınavı {sayac['p2']} · TR {len(tr_deger)} değer "
             f"({sayac['tr_degisen']} kelime düzeyinde değişti) · EN {len(en_deger)} · Fire rolü TR {fire_tr} · EN {fire_en} "
