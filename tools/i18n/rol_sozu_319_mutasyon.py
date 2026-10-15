@@ -83,6 +83,11 @@ MUTASYON = [
      "# The market is not open… · empty.wallet.items.body) → silindi. Defter 0 satır; nöbette ONAY43 (ters kural).\nCryptoHighway/Localization/tr.lproj/Localizable.strings\tempty.wallet.items.body\tDüşüş kazanmak için LFA oyna — nadir kombo, nadir eşya.\n", True),
     ("M25 onaylı (onay 43) tablo değeri §A metninden döner (K1)", TR,
      "nadir kombo, nadir eşya.\";", "nadir kombo, nadir item.\";", True),
+    # D-3 — run = koşu (RN bayt bayt) + defter
+    ("M26 capReached «Turların»a döner (K1 D-3 + bayat defter)", TR,
+     "doldu. Koşuların sayılmaya", "doldu. Turların sayılmaya", True),
+    ("M27 capReached defter satırı düşer (K1 D-3)", DEFTER,
+     "CryptoHighway/Localization/tr.lproj/Localizable.strings\thighway.earn.capReached\t", "#düştü\t", True),
     ("M21 Server aynası iOS'ta elle düzelir → istisna bayat (İ1)", TR_BARE,
      "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
     ("M22 Server «düşüş» yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + CIPLAK_TS,

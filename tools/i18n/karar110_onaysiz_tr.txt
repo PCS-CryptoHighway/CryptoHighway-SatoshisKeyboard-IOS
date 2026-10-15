@@ -15,3 +15,6 @@
 # (Onay 39 DÜZELT — 3 satır; onay 43 ile kapandı)
 # Onay 43 (DENETIM-TR-ONAY-43-IOS-RN-2026-10-15, başka göz): 3/3 ONAY (equip.empty.reason.keyboard ·
 # The market is not open… · empty.wallet.items.body) → silindi. Defter 0 satır; nöbette ONAY43 (ters kural).
+# D-3 (onay 40 §L · onay 43 §D-3, orkestra 10-16): run = koşu (RN #5 bayt bayt); onay 39'un «Turların» metni
+# yeniden açıldı → ONAY39'dan çıktı, yeni metin burada bekler (başka göz, KARAR 81 c).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	highway.earn.capReached	Sönük satırların bugünkü HXP kotası doldu. Koşuların sayılmaya devam ediyor — skor, Sanal $ ve düşüş etkilenmiyor. HXP yarın yenilenir.

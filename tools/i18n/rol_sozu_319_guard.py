@@ -39,7 +39,7 @@
      üret, istisnayı sil»; ikisi de yoksa 🔴 AYRIŞMA.
   V1 VAKUM — tr tablo ≥ 20 · taranan TR ≥ 3000 · taranan EN ≥ 3000 ·
      gate EN satırı ≥ 15 · defter dosyası var (onay 43 sonrası 0 satır kabul) ·
-     ONAY39 = 62 · ONAY43 = 3 ·
+     ONAY39 = 61 (capReached D-3 ile yeniden açık) · ONAY43 = 3 ·
      Server kökü okunur.
 """
 from __future__ import annotations
@@ -99,7 +99,8 @@ ONAY39: set[tuple[str, str]] = {
     (LZ, 'Streak Protocol & drop analysis'),
     (LZ, 'equip.empty.reason'),
     (LZ, 'createstore.empty.body'),
-    (LZ, 'highway.earn.capReached'),
+    # (LZ, 'highway.earn.capReached') — onay 39'da «Turların» metniyle onaylıydı; D-3 «Koşuların»
+    # (RN bayt bayt) metni değiştirdi → onay yeniden açık, `BEKLENEN_D3` + defter.
     (LZ, 'highway.earn.drop'),
     (LZ, 'DROP RATE — BASE'),
     (LZ, 'streak.drop.title'),
@@ -145,6 +146,13 @@ ONAY39: set[tuple[str, str]] = {
     ('CryptoHighway/Localization/tr.lproj/Loadout.strings', 'loadout.dial.fire'),
     ('CryptoHighway/Localization/tr.lproj/Kunye.strings', 'kunye.effect.FIRE_MASTER'),
 }
+# D-3 (onay 40 §L · onay 43 §D-3): run = koşu, RN `highway.earn.capReached` ile bayt bayt.
+# Yeni metin onaysız defterde bekler (başka göz); onaylanınca ONAY kümesine taşınır.
+BEKLENEN_D3: dict[tuple[str, str], str] = {
+    (LZ, "highway.earn.capReached"):
+        "Sönük satırların bugünkü HXP kotası doldu. Koşuların sayılmaya devam ediyor — skor, Sanal $ ve düşüş etkilenmiyor. HXP yarın yenilenir.",
+}
+
 # Onay 39'un 3 DÜZELT satırı (§B) — onay 43'te (DENETIM-TR-ONAY-43-IOS-RN-2026-10-15 §A)
 # 3/3 ONAY: defterden çıktı. Ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴.
 ONAY43: dict[tuple[str, str], str] = {
@@ -356,6 +364,12 @@ def main() -> int:
         v = tr_harita.get((ad, a))
         if v is not None and v != bek:
             bulgu.append(f"K1 onaylı (onay 43) {a[:50]} «{v[:50]}» ≠ onaylanan «{bek[:50]}»")
+    for (ad, a), bek in sorted(BEKLENEN_D3.items()):
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"K1 D-3 {a[:50]} «{(v or '—')[:50]}» ≠ RN bayt bayt «{bek[:50]}» (run = koşu)")
+        if (ad, a) not in defter_anahtar:
+            bulgu.append(f"K1 D-3 {a[:50]} onaysız defterde yok (KARAR 81: yeni TR satır deftere)")
     for (ad, a) in sorted(ONAY39 | set(ONAY43)):
         if (ad, a) not in tr_harita:
             bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")
@@ -365,7 +379,7 @@ def main() -> int:
     taranan_en = len(en)
     for ad, sayi, alt in (("tr tablo", tr_sayac["tablo"], 20), ("taranan TR değer", taranan_tr, 3000),
                           ("taranan EN değer", taranan_en, 3000), ("gate EN satırı", gate_n, 15),
-                          ("onay 39 onaylı", len(ONAY39), 62), ("onay 43 onaylı", len(ONAY43), 3)):
+                          ("onay 39 onaylı", len(ONAY39), 61), ("onay 43 onaylı", len(ONAY43), 3)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
