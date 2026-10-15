@@ -28,6 +28,14 @@ Y4 Eksiltme yok: `ActivityView` `.refreshable` gövdesi ve `LFAGame`
 Y5 Ölçüm aracı yerinde: `scripts/kaydirma-olc.sh` `xctrace record`u
    `perl -e 'alarm` sınırıyla koşar; `scripts/kaydirma-trace-oku.py`
    hang başına sembol dökümü basar (`def semboller` + `UYGULAMA_IKILISI`).
+Y6 Pro kökü (`CryptoView`) grafiği ilk kuruluş turunda kurmaz (Ö1 emsali
+   `SKFiyatGrafigi`): `TradingChart(` tipte tek yerde, `proGrafik` gövdesinin
+   `if proGrafikHazir {` dalında; `body`de yok · bayrak `@State private var
+   proGrafikHazir = false` doğar, `true` yalnız `.onAppear` içindeki
+   `DispatchQueue.main.async { proGrafikHazir = true }` kalıbıyla (tek yazım) ·
+   `proGrafik` üstünde `.frame(height: normalizeHeight(260))` · `else` dalı
+   `Color.clear` · filigran `.simulatedChartWatermark()` ve `.overlay { proChartState }`
+   gövdede (eksiltme yok).
 Y0 VAKUM: dosyalar bulunur; bulunamazsa kırmızı.
 Yorumlar ve string gövdeleri maskelenir (yorumdaki çağrı sayılmaz).
 Çıkış: 0 yeşil · 1 kırmızı.
@@ -39,6 +47,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
 VM = KAYNAK / "ViewModel" / "LFAViewModel.swift"
+PRO = KAYNAK / "View" / "Main" / "Terminal" / "CryptoView.swift"
 OLC = KOK / "scripts" / "kaydirma-olc.sh"
 OKU = KOK / "scripts" / "kaydirma-trace-oku.py"
 
@@ -140,7 +149,7 @@ def govde(kaynak: str, baslik_deseni: str):
 
 def main() -> int:
     ihlaller = []
-    for p in (VM, OLC, OKU):
+    for p in (VM, PRO, OLC, OKU):
         if not p.exists():
             print(f"🔴 Y0 VAKUM: {p.relative_to(KOK)} yok — ölçülemedi.")
             return 1
@@ -197,6 +206,38 @@ def main() -> int:
     if "def semboller" not in oku or "UYGULAMA_IKILISI" not in oku:
         ihlaller.append("Y5 `scripts/kaydirma-trace-oku.py` hang başına sembol dökümü basmıyor (`def semboller` / `UYGULAMA_IKILISI`).")
 
+    # Y6 — Pro kökü grafiği sonraki turda (Ö1 emsali).
+    pro = maskele(PRO.read_text(encoding="utf-8"))
+    tip = govde(pro, r"struct CryptoView\s*:\s*View")
+    body = govde(tip, r"\bvar body\s*:\s*some View") if tip else None
+    grafik = govde(tip, r"private var proGrafik\s*:\s*some View") if tip else None
+    if tip is None or body is None or grafik is None:
+        ihlaller.append("Y6 `CryptoView` / `body` / `proGrafik` gövdesi bulunamadı.")
+    else:
+        if "TradingChart(" in body:
+            ihlaller.append("Y6 `CryptoView.body` `TradingChart(` kuruyor — WKWebView ilk kuruluş turuna geri döndü.")
+        dal = govde(grafik, r"\bif\s+proGrafikHazir\s*")
+        if dal is None or "TradingChart(" not in dal:
+            ihlaller.append("Y6 `TradingChart(` `if proGrafikHazir {` dalının içinde değil.")
+        if tip.count("TradingChart(") != 1:
+            ihlaller.append(f"Y6 `TradingChart(` CryptoView'da {tip.count('TradingChart(')} kez geçiyor (tek yer: `proGrafik`).")
+        if not re.search(r"@State\s+private\s+var\s+proGrafikHazir\s*=\s*false", tip):
+            ihlaller.append("Y6 `@State private var proGrafikHazir = false` yok — bayrak false doğmuyor.")
+        yazim = re.findall(r"proGrafikHazir\s*=\s*(true|false)", tip)
+        if yazim.count("true") != 1:
+            ihlaller.append(f"Y6 `proGrafikHazir = true` {yazim.count('true')} kez yazılıyor (tek yer olmalı).")
+        kalip = re.compile(r"DispatchQueue\.main\.async\s*\{\s*proGrafikHazir\s*=\s*true\s*\}")
+        if not any(kalip.search(g) for _, g in degistirici_govdeleri(body, "onAppear")):
+            ihlaller.append("Y6 `DispatchQueue.main.async { proGrafikHazir = true }` kalıbı `.onAppear` içinde değil — grafik aynı turda kuruluyor.")
+        if not re.search(r"\bproGrafik\s*\n?\s*\.frame\(height:\s*normalizeHeight\(260\)\)", body):
+            ihlaller.append("Y6 `proGrafik` üstünde `.frame(height: normalizeHeight(260))` yok — yer tutucu ile grafik farklı yerleşim.")
+        else_dali = govde(grafik, r"\}\s*else\s*")
+        if else_dali is None or "Color.clear" not in else_dali:
+            ihlaller.append("Y6 `proGrafik` `else` dalı `Color.clear` değil — yer tutucu piksel çiziyor.")
+        for parca in (".simulatedChartWatermark()", ".overlay { proChartState }"):
+            if parca not in body:
+                ihlaller.append(f"Y6 `CryptoView.body` `{parca}` taşımıyor — filigran/hâl kaplaması eksildi.")
+
     if ihlaller:
         print(f"🔴 İLK DOKUNUŞ İHLALİ: {len(ihlaller)}\n")
         for i in ihlaller:
@@ -206,7 +247,8 @@ def main() -> int:
     beklenen = sum(len(v) for v in TASK_YERLERI.values())
     print(f"✅ İLK DOKUNUŞ TEMİZ: {dosya_sayisi} Swift dosyasında {onappear_sayisi} `.onAppear` gövdesi, LFA ağ çağrısı 0 · "
           f"`.task` yeri {task_yeri}/{beklenen} ({len(TASK_YERLERI)} dosya) · VM gövdesi 3/3 parça · "
-          f"çek-yenile + pasif seçimi yerinde 2/2 · ölçüm aracı alarm'lı + sembol dökümü · 5 yasa")
+          f"çek-yenile + pasif seçimi yerinde 2/2 · ölçüm aracı alarm'lı + sembol dökümü · "
+          f"Pro grafiği `TradingChart(` {tip.count('TradingChart(')}/1 yerde, `if proGrafikHazir` dalında, 260 pt saydam · 6 yasa")
     return 0
 
 

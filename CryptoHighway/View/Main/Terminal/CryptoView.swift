@@ -44,6 +44,17 @@ struct CryptoView: View {
     // Apple 3.1.5(a) — Pro tab ilk açılışta tek seferlik simülasyon uyarısı.
     @AppStorage("proSimNoticeShown") private var proSimNoticeShown: Bool = false
     @State private var showSimNotice: Bool = false
+    /// ═══ İLK DOKUNUŞ · Blok 263 (Ö1 emsali: `SKFiyatGrafigi`, sk-acilis-perf) ═══
+    /// Pro dünyasına ilk dokunuş 533–595 ms takılıyordu (Blok 219 izi) ve ana
+    /// thread o pencerenin yalnız %53–55'inde koşuyordu: `TradingChart.makeUIView`
+    /// → `LightweightCharts.init` → `WKWebView.init` SENKRON ve ilk kuruluş
+    /// turunun içindeydi. Grafik o turda kurulmaz: ilk kare 260 pt boş zemin
+    /// (WKWebView zaten saydam doğar, HTML yüklenene dek hiçbir şey çizmez →
+    /// piksel farkı yok), görünür olduğu turdan SONRAKİ turda takılır.
+    /// Bayrak bir kez `true` olur ve geri dönmez: "KAPLAMA, DAL DEĞİL" notu
+    /// korunur (interval/coin dokunuşunda web görünümü sökülmez).
+    /// 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py (Y6).
+    @State private var proGrafikHazir = false
 
     @State private var attackTriggerID: UUID? = nil
     @State private var attackType: AttackType = .bull
@@ -149,6 +160,22 @@ struct CryptoView: View {
                 }
             }
         )
+    }
+
+    /// Blok 263 (Ö1): ilk turda 260 pt boş zemin, sonraki turda grafik
+    /// (`proGrafikHazir` notu). Çağrı argümanları aynen.
+    @ViewBuilder private var proGrafik: some View {
+        if proGrafikHazir {
+            TradingChart(
+                candles: marketVM.candles,
+                symbol: symbol,
+                interval: selectedInterval,
+                dil: AppLocale.paraDili,
+                tintHex: chartTintHex
+            )
+        } else {
+            Color.clear
+        }
     }
 
     @ViewBuilder
@@ -304,14 +331,13 @@ struct CryptoView: View {
                                 selectedTime: $selectedInterval
                             )
 
-                            TradingChart(
-                                candles: marketVM.candles,
-                                symbol: symbol,
-                                interval: selectedInterval,
-                                dil: AppLocale.paraDili,
-                                tintHex: chartTintHex
-                            )
+                            proGrafik
                             .frame(height: normalizeHeight(260))
+                            // Blok 263 — grafik ilk kuruluş turundan SONRAKİ turda
+                            // (`proGrafikHazir`, yukarıdaki not; Ö1 emsali).
+                            .onAppear {
+                                if !proGrafikHazir { DispatchQueue.main.async { proGrafikHazir = true } }
+                            }
                             // Apple 3.1.5(a) — simüle ticaret kanıtı: chart
                             // üzerinde kalıcı "SIMULATED" işareti. Reviewer'ın
                             // gördüğü en net "gerçek borsa değil" sinyali.

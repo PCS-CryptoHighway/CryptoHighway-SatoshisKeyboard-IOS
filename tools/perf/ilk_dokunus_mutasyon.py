@@ -34,8 +34,9 @@ DOSYALAR = [
     K + "Components/Signal/LFAButton.swift",
     "scripts/kaydirma-olc.sh",
     "scripts/kaydirma-trace-oku.py",
+    K + "View/Main/Terminal/CryptoView.swift",
 ]
-(VM, EQUIP, BADGE, PROV, LS, GAME, CME, LIE, MODE, CEV, STAGE, ACT, BTN, OLC, OKU) = DOSYALAR
+(VM, EQUIP, BADGE, PROV, LS, GAME, CME, LIE, MODE, CEV, STAGE, ACT, BTN, OLC, OKU, PRO) = DOSYALAR
 
 # (ad, beklenen yasa ya da None=kontrol yeşil, dosya, eski, yeni)
 MUTASYONLAR = [
@@ -83,6 +84,24 @@ MUTASYONLAR = [
      "perl -e 'alarm 1400; exec @ARGV' \\\n    ", ""),
     ("M17 okuyucu sembol dökümünü bırakır", "Y5", OKU,
      "def semboller(", "def sembol_yok("),
+    ("M18 Pro grafiği gövdeye geri döner (body TradingChart kurar)", "Y6", PRO,
+     "                            proGrafik\n                            .frame(height: normalizeHeight(260))",
+     "                            TradingChart(candles: marketVM.candles, symbol: symbol, interval: selectedInterval,\n"
+     "                                         dil: AppLocale.paraDili, tintHex: chartTintHex)\n"
+     "                            .frame(height: normalizeHeight(260))"),
+    ("M19 Pro bayrağı true doğar", "Y6", PRO,
+     "@State private var proGrafikHazir = false", "@State private var proGrafikHazir = true"),
+    ("M20 Pro grafiği aynı turda (async düşer)", "Y6", PRO,
+     "if !proGrafikHazir { DispatchQueue.main.async { proGrafikHazir = true } }",
+     "if !proGrafikHazir { proGrafikHazir = true }"),
+    ("M21 Pro yer tutucu piksel çizer", "Y6", PRO,
+     "        } else {\n            Color.clear\n        }\n    }\n\n    @ViewBuilder\n    private var proChartState",
+     "        } else {\n            ProgressView()\n        }\n    }\n\n    @ViewBuilder\n    private var proChartState"),
+    ("M22 Pro filigranı düşer (eksiltme)", "Y6", PRO,
+     "                            .simulatedChartWatermark()\n", ""),
+    ("M23 Pro yer tutucu yüksekliği değişir", "Y6", PRO,
+     "                            proGrafik\n                            .frame(height: normalizeHeight(260))",
+     "                            proGrafik\n                            .frame(height: normalizeHeight(240))"),
     ("C1 yorumda fetchAllBadgeSlots onAppear'da anılır (maske)", None, EQUIP,
      "        .task {\n            lfaVM.fetchAllBadgeSlots()\n        }",
      "        .onAppear {\n            // lfaVM.fetchAllBadgeSlots() burada DEĞİL, aşağıdaki .task'ta\n        }\n        .task {\n            lfaVM.fetchAllBadgeSlots()\n        }"),
