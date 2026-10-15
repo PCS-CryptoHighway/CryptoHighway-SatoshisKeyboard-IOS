@@ -1,0 +1,78 @@
+# ONAYSIZ TR — iOS Blok 319 (KARAR 110 L1; Denetim 316 §A–§F; KARAR 81 · 23)
+# Metin Denetim 316'dan bayt bayt; tabloda bayt bayt yazılı olmayan satırlar §B(b) dönüşüm kalıbıyla
+# (drop → düşüş · drop'lar → düşüşler · drop'ları → düşüşleri · drop'lardan → düşüşlerden … ;
+# «Omegatsu drop'ları» gibi ad tamlamasında Türkçe iyelik: «Omegatsu düşüşleri»), cümlenin kalanı aynı.
+# Yazan oturum satırı ÇIKARMAZ: onay = ayrı oturumun okuyup satırı silmesi, DURUM'da kanıtıyla.
+# EN değişen 5 satır (dojo/DOJO → dōjō/DŌJŌ, §F a) TR değildir, bu deftere girmez.
+# Server aynası 6 satır (barechain.note.return · dayLedger.day.capFull.hxp; tablo + bekleyen + JSON)
+# DEĞİŞMEDİ: nöbette adıyla geçici istisna, Server düzeltince ayna ile iner.
+# Biçim: <tablo><TAB><anahtar \n kaçışlı><TAB><yeni TR değer \n kaçışlı>   (rol harfi yorum satırında)
+# Nöbet: tools/i18n/rol_sozu_319_guard.py K1 (her satır tablodaki değerle bayt bayt).
+# §B düşüş (drop) — 54 satır
+CryptoHighway/Localization/tr.lproj/Localizable.strings	One chain a day. Each day stacks your drop pool.	Günde bir zincir. Her gün düşüş havuzunu yığar.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.	İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi şans.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Earn them via Omegatsu drops or subscription rewards.	Omegatsu düşüşlerinden veya abonelik ödüllerinden kazan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.drop.locked.banner	DÜŞÜŞ KİLİTLİ
+CryptoHighway/Localization/tr.lproj/Localizable.strings	LASER FOCUS AGAIN DROP RATES	LASER FOCUS AGAIN DÜŞÜŞ ORANLARI
+CryptoHighway/Localization/tr.lproj/Localizable.strings	DROP RATE × STREAK	DÜŞÜŞ ORANI × STREAK
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.	Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus düşüşü kovala.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Switch filter or earn items via Omegatsu drops + Reforge.	Filtreyi değiştir veya Omegatsu düşüşü + Reforge ile eşya kazan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.manual.a11y	LFA el kitabı — oranlar, pencereler, düşüşler
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Drops	Düşüşler
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Earn score, collect drops, repeat.	Skor kazan, düşüşleri topla, tekrarla.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Boosts Drop Rates	Düşüş Oranlarını Büyütür
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Streak days × base rate = drop chance. 60 days = 60x rare drops.	Streak günü × taban oran = düşüş şansı. 60 gün = 60x nadir düşüş.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Drop Rates	Düşüş Oranları
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Streak Protocol & drop analysis	Streak Protokolü ve düşüş analizi
+CryptoHighway/Localization/tr.lproj/Localizable.strings	equip.empty.reason	İlk düşüşün için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe şans artar.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	equip.empty.reason.keyboard	Klavyeyi LFA düşüşlerinden ya da pazardan kazan, sonra burada kuşanıp trade et.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	createstore.empty.body	Eşyalar LFA'daki Omegatsu düşüşlerinden gelir —\nya da pazardaki diğer oyunculardan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	highway.earn.capReached	Sönük satırların bugünkü HXP kotası doldu. Turların sayılmaya devam ediyor — skor, Sanal $ ve düşüş etkilenmiyor. HXP yarın yenilenir.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	highway.earn.drop	LFA düşüşü
+CryptoHighway/Localization/tr.lproj/Localizable.strings	The market is not open. Items come from drops — free, for everyone, right now.	Pazar açık değil. Item'lar düşüşlerden gelir — ücretsiz, herkese, şu anda.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	DROP RATE — BASE	DÜŞÜŞ ORANI — TABAN
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.drop.title	DÜŞÜŞ ORANI — TABAN
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.how.body	Günde bir zincir Streak'i yaşatır. Yüksek Streak, büyük kombo, daha iyi düşüş. Bir gün kaçır — zincir sıfırlanır.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	empty.inventory.body	İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi olasılık.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	empty.wallet.items.body	Düşüş kazanmak için LFA oyna — nadir kombo, nadir item.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	caravan.sealed.body	Henüz oyuncu ilanı yok. Resmi mağaza eşyaları Gold ile satar; düşüşler oyundan gelir.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	createstore.empty.listable.body	Eşyaların kuşanılı ya da rezerve. LFA'da kazan — pazarı Omegatsu düşüşleri besler.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	inventory.filter.empty.body	Filtreyi değiştir ya da Omegatsu düşüşleri + Reforge ile kazan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.card.wiifm	Zincir vur. Düşüş kazan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.scroll.source	Omegatsu düşüşleri · Abonelikler
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.status.rmRequired.none	Refine Master +%d gerekli — düşüşlerden kazan
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.drop.title	DÜŞÜŞ SİSTEMİ
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.nav.hub.sub	Streak Protokolü ve düşüş analizi
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.moves.drops.t	Düşüşler
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.flow.s4.d	Skor kazan, düşüşleri topla, tekrarla.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.mech.odds.t	Düşüş Şansını Besler
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.mech.odds.d	Streak, Omegatsu vuruşlarını çarpar. Büyük kombo, iyi düşüş şansı — 60. günde her vuruş 60x.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.rates.title	Düşüş Oranları
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.rates.basic.t	Basic düşüş — Gold, Scroll'lar
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.rates.normal.t	Normal düşüş — Standard eşya
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.rates.paragon.t	Paragon düşüş — Paragon eşya
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.rates.ancient.t	Ancient düşüş — Ancient eşya
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.rates.primal.t	Primal düşüş — Primal Ancient eşya
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.tut.sec.drop	DÜŞÜŞ ÇARPANI
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.tut.drop.5	Streak kombo birikimini hızlandırır → düşüş kilidi kombodan okunur
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.tut.anticheat.3	Düşüş yine ödül verir; yalnız sıralama durur
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.tut.tips.2	Yüksek Streak → Omegatsu içindeki her dokunuş daha çok kombo yığar → daha zengin düşüş
+CryptoHighway/Localization/tr.lproj/Localizable.strings	purchase.drop.title	LASER FOCUS AGAIN DÜŞÜŞ ORANLARI
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.err.gold	Gold yetmiyor — bir Gold paketi al ya da düşüşlerden kazan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.err.masterNone	Refine Master +%d gerekiyor — düşüşlerden kazan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	ev.card.sub	Zincir vur. Düşüş kazan.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	onboarding.point.streak.multiplies	Streak kombonu çarpar — büyük kombo, zengin Omegatsu düşüşü
+ContentPacks/anteroom/Anteroom.tr.strings.pending	anteroom.shortlist.empty.reason	Teçhizat tamamlanan zincirden gelir. Bir Omegatsu tamamla, ilk düşüş envanterine düşsün.
+# §A kapı (gate) — 3 satır
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.rfm.exempt	Refine Master kendi kapısından muaftır.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	RefineMaster is exempt from this check	Refine Master kendi kapısından muaftır.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guest.entry.disabledBody	Misafir kapısı mühürlü. Hesap aç — kazandığın her şey saklanır.
+# §C Açık / Sonuçlanmış PnL — 4 satır
+CryptoHighway/Localization/tr.lproj/Localizable.strings	pnl.unrealized	Açık PnL
+CryptoHighway/Localization/tr.lproj/Localizable.strings	pnl.realized	Sonuçlanmış PnL
+CryptoHighway/Localization/tr.lproj/Localizable.strings	wallet.unrealizedPnl	Açık PNL
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Unrealized PNL	Açık PNL
+# §D son görülen — 1 satır
+CryptoHighway/Localization/tr.lproj/Localizable.strings	terminal.err.stalled.body	Sinyal yeniden eşitleniyor — son görülen fiyat gösteriliyor.
+# §F dōjō (TR ek düz kesmeyle) — 1 satır
+CryptoHighway/Localization/tr.lproj/Localizable.strings	a11y.esc.hint	Dōjō'da kalmak için basılı tut. Çıkmak için yine basılı tut.

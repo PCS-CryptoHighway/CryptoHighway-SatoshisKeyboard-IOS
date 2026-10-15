@@ -1148,7 +1148,7 @@
 "purchase.crown.pack.title" = "PACK SECURED";
 "packreveal.header.delivered" = "DELIVERED";
 "handoff.provisions.title" = "PROVISIONS LANDED";
-"handoff.provisions.body" = "Return to the dojo";
+"handoff.provisions.body" = "Return to the dōjō";
 
 /* Forge miss — the game's largest Gold/P1X sink tells you what it took (ADIM 2) */
 "forge.fail.title" = "MISS";
@@ -1294,7 +1294,7 @@
 "identity.claim.err.unknown.body" = "The registry didn't confirm. Check it — if the seal landed, your name is already here.";
 "identity.claim.err.unknown.action" = "Check the registry";
 "identity.common.notNow" = "Not now";
-"dojo.return.cta" = "Return to the dojo";
+"dojo.return.cta" = "Return to the dōjō";
 "identity.claim.eyebrow" = "THE NAMING";
 "identity.rename.eyebrow" = "RENAME";
 
@@ -2789,7 +2789,7 @@
 "settings.graphics.renderScale" = "Render Scale";
 "settings.graphics.native" = "NATIVE";
 "settings.graphics.fpsCounter.detail" = "Live frame rate and frame time, top right of the screen. Green = locked to the panel ceiling, amber = 55+ fps, red = over budget. The counter samples twice a second — it costs nothing itself.";
-"settings.graphics.fps.60" = "Continuously-running ambient layers (dojo warp emblem, arena stage, loading canvases) update at most 60 times per second. UI transitions and gestures always follow the system. Solid battery saving on ProMotion panels.";
+"settings.graphics.fps.60" = "Continuously-running ambient layers (dōjō warp emblem, arena stage, loading canvases) update at most 60 times per second. UI transitions and gestures always follow the system. Solid battery saving on ProMotion panels.";
 "settings.graphics.fps.30" = "Ambient layers capped at 30 fps — maximum battery preservation. One-shot celebration effects and UI transitions are not affected.";
 "settings.graphics.fps.native" = "Ambient layers run at the display's native ceiling — up to %d Hz on this panel. The richest motion, the highest energy draw.";
 "settings.graphics.scale.75" = "Full-screen ambient canvases (the Matrix curtain) rasterize at 75% internal resolution — about 56% of the pixels — then scale up. Slightly softer glyphs, meaningfully less GPU work.";
@@ -3794,7 +3794,7 @@
 "a11y.ev.close" = "Close";
 "nav.esc.ev" = "HOME";
 "nav.esc.vitrin" = "ACTIVITY";
-"nav.esc.dojo" = "DOJO";
+"nav.esc.dojo" = "DŌJŌ";
 "a11y.esc.hint" = "Hold to stay in the dōjō. Hold again to leave.";
 
 // THE WITNESS — vitrine seyirci (F21.6, 2026-09-10). Sunucu zarfı kopyayı KENDİSİ taşır
@@ -5183,7 +5183,7 @@
 "koken.band.earned" = "EARNED";
 "koken.band.first10k" = "FIRST 10,000";
 "item.band.consumed" = "CONSUMED IN THE REFORGE — CARRIES NO SLOT";
-"item.band.equippedDojo" = "EQUIPPED · DOJO SLOT %d";
+"item.band.equippedDojo" = "EQUIPPED · DŌJŌ SLOT %d";
 "item.band.equippedMarket" = "EQUIPPED · MARKET SLOT %d";
 
 /* dil-rol 10-07 — Activity kahraman kartı: sınav sayacı (sabit EN idi). */
