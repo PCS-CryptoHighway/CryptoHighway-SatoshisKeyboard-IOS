@@ -71,6 +71,7 @@ TR_DIR = KOK / "CryptoHighway" / "Localization" / "tr.lproj"
 EN_DIR = KOK / "CryptoHighway" / "Localization" / "en.lproj"
 sys.path.insert(0, str(KOK / "tools" / "ortak"))
 from sunucu_kok import ortak_kok  # noqa: E402
+from kaynak import strings_kayitlari  # noqa: E402  (çıpalı `.strings` sökücü, tek kaynak)
 
 # L2 — katalogda olmayan İngilizce kalanlar, dayanağıyla (DERSLER.md).
 KARAR_SOZLERI: dict[str, str] = {
@@ -111,9 +112,7 @@ CAPALAR: list[tuple[str, str, str, str]] = [
     ("tr", "kod", "Fire yığını", "FIRE YIĞINI"),
 ]
 
-ASAMA = re.compile(r'"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 BLOK_YORUM = re.compile(r"/\*.*?\*/", re.S)
-SATIR_YORUM = re.compile(r"^\s*//.*$", re.M)
 SOZ = re.compile(r"[^\W_]+")
 
 
@@ -160,8 +159,8 @@ def sozler(ad: str) -> list[str]:
 def tablo_degerleri(d: pathlib.Path) -> list[str]:
     out = []
     for p in sorted(d.glob("*.strings")):
-        t = BLOK_YORUM.sub("", SATIR_YORUM.sub("", p.read_text(encoding="utf-8")))
-        for _, v in ASAMA.findall(t):
+        t = BLOK_YORUM.sub("", p.read_text(encoding="utf-8"))
+        for v in strings_kayitlari(t).values():
             out.append(v.replace("\\n", " ").replace('\\"', '"').replace("\\\\", "\\").replace("\n", " "))
     return out
 
