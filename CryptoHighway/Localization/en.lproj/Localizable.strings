@@ -171,6 +171,7 @@
 
 //Trade View
 "Your Requests" = "Your Requests";
+"trade.pill.requests" = "Requests";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "No Trade Yet!";
 "Loading more..." = "Loading more...";

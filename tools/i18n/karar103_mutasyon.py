@@ -14,6 +14,7 @@ TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
 TR_UY = LOC / "tr.lproj" / "SKUyanis.strings"
 TR_WORN = LOC / "tr.lproj" / "Worn.strings"
 DEFTER = KOK / "tools" / "i18n" / "karar103_onaysiz_tr.txt"
+TRADE_SWIFT = KOK / "CryptoHighway" / "View" / "Main" / "Profile" / "ProfileSubViews" / "Trade.swift"
 SATIR = '"friends.remove.title" = "Arkadaş kaldırılsın mı?";'
 
 # (ad, dosya, eski, yeni, beklenen: True = kırmızı)
@@ -47,6 +48,9 @@ MUTASYON = [
     ("M23 boş hâl yine «talepler» (K7)", TR, "teklif verdiğinde teklifler burada", "teklif verdiğinde talepler burada", True),
     ("M24 paylaşımlı arkadaşlık «İstekler» değişir (K7)", TR, '"Requests" = "İstekler";', '"Requests" = "Teklifler";', True),
     ("M25 yazan E-1 satırını defterden çıkarır (KARAR 81 c)", DEFTER, "Your Requests\n", "", True),
+    ("M26 Trade pili yine paylaşımlı «Requests» anahtarını okur (K7)", TRADE_SWIFT, '["Trades", "trade.pill.requests", "Your Requests"]', '["Trades", "Requests", "Your Requests"]', True),
+    ("M27 Trade pili TR yine «İstekler» (K1+K7)", TR, '"trade.pill.requests" = "Teklifler";', '"trade.pill.requests" = "İstekler";', True),
+    ("M28 yeni pil anahtarı EN'den silinir (eksiltme)", EN, '"trade.pill.requests" = "Requests";', '"mut.trade.pill.requests" = "Requests";', True),
     ("C1 yorumda «trade» sayılmaz", TR, SATIR, "// eski: Henüz Trade Yok\n" + SATIR, False),
     ("C2 yer tutucu adı %#@trades@ sayılmaz", TR, SATIR, SATIR + '\n"mut.yt" = "%#@trades@ işlem";', False),
     ("C3 barter önekinde «takas» serbest", TR, SATIR, SATIR + '\n"barter.mut.extra" = "Takas teklifi gönderildi.";', False),

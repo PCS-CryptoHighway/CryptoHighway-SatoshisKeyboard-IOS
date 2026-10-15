@@ -12,3 +12,5 @@ Sales / Bid
 trade.empty.bids.title
 trade.empty.bids.body
 Your Requests
+# Orkestra KARARI (Trade orta pili ayrı anahtar; yazan 266 eki 8 → onay 22):
+trade.pill.requests

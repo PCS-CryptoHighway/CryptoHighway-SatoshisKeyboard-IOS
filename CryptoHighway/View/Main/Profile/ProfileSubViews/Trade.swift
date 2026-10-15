@@ -7,7 +7,9 @@ struct Trade: View {
     @EnvironmentObject var authVM: AuthViewModel
     @State private var selection: Int = 0
     @State private var selectedTrade: UserStoreItem?
-    let items = ["Trades", "Requests", "Your Requests"]
+    // Orta pil kendi anahtarını okur (KARAR 57 · 104 b): paylaşımlı "Requests" Friends'in arkadaşlık
+    // isteğidir (TR «İstekler»); bu pil eşyaya gelen tekliflerdir (TR «Teklifler»). EN aynı: "Requests".
+    let items = ["Trades", "trade.pill.requests", "Your Requests"]
 
     @State private var acceptSelectedBid: BidStoreItem?
     @State private var rejectSelectedBid: BidStoreItem?
