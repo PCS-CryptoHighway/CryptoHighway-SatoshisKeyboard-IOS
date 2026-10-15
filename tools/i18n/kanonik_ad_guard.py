@@ -119,6 +119,28 @@ AYNA_ISTISNASI = {
      "Hat adını aldı. Unvan profilinde hattın kendi renginde durur. Altın, kazanılmış beş parçaya saklıdır."),
 }
 
+# ── GÖÇ EŞİ (iOS Blok 224, 2026-10-15) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──
+# SOR-S N1: CryptoView emir onay sayfası eski cümle-anahtarla (`"Order Placed!\n You
+# can view it in Open Orders"`) eşleşmiyordu, TR hiç çizilmiyordu → nokta anahtar
+# `terminal.order.placed`e geçti; eski satır tabloda kalır (DENETIM-SOR-S §L (3)).
+# Aynı rol iki anahtarda: eski satır zaten tabanda sayılı (TR "Açık Emirler" = sekme
+# adı, F3.1 ↔ KARAR 57 çatışması ayrı karar). Yeni anahtar yalnız eski satırla AYNI
+# TR değeri taşıdığı sürece ikinci kez sayılmaz; eski satır silinir ya da değerler
+# ayrışırsa istisna BAYAT → kırmızı (mandal yükselmez, rol bir kez sayılır).
+GOC_ESI = {
+    "terminal.order.placed": "Order Placed!\\n You can view it in Open Orders",
+}
+
+
+def goc_ayir(tr: dict, ihl: list):
+    """Göç eşini ayırır; bayat eşi (eski anahtar yok, değer ayrıştı ya da eski ihlal değil) döner."""
+    ihlal_anahtar = {x[1] for x in ihl}
+    tutan = [x for x in ihl if x[1] in GOC_ESI and tr.get(GOC_ESI[x[1]]) == x[3]
+             and GOC_ESI[x[1]] in ihlal_anahtar]
+    kalan = [x for x in ihl if x not in tutan]
+    bayat = [k for k in GOC_ESI if k not in {x[1] for x in tutan}]
+    return kalan, tutan, bayat
+
 
 def oku(p: Path) -> dict:
     s = io.open(p, encoding='utf-8').read()
@@ -165,6 +187,12 @@ def main() -> int:
         return 1
 
     ihl, istisna, bayat = ayna_ayir(tr, ihl)
+    ihl, goc, goc_bayat = goc_ayir(tr, ihl)
+    if goc_bayat:
+        for k in goc_bayat:
+            print(f'🔴 KANONİK AD NÖBETİ: GÖÇ EŞİ BAYAT — `{k}` eski anahtarla aynı TR değil, eski '
+                  f'anahtar yok ya da ihlal kalktı; GOC_ESI satırını sil (kendiliğinden kapanır)')
+        return 1
     if bayat:
         for a, d in bayat:
             print(f'🔴 KANONİK AD NÖBETİ: AYNA İSTİSNASI BAYAT — `{a}` artık «{d}» değil ya da ihlal '
@@ -193,7 +221,8 @@ def main() -> int:
     print(f'✅ KANONİK AD TEMİZ ({len(ihl)} ihlal ≤ taban {taban} · '
           f'{ortak} ortak anahtar · {len(KANONIK)} ad){dus}'
           + (f' · ⓘ ayna istisnası {len(istisna)} (Server\'a: '
-             + ', '.join(x[1] for x in istisna) + ')' if istisna else ''))
+             + ', '.join(x[1] for x in istisna) + ')' if istisna else '')
+          + (f' · ⓘ göç eşi {len(goc)} (' + ', '.join(x[1] for x in goc) + ')' if goc else ''))
     return 0
 
 

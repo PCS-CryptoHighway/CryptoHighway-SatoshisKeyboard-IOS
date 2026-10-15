@@ -39,6 +39,16 @@ MUTASYONLAR = [
     # rolündeki doğru "klavye"ler yeniden ihlal sayılır → mandal tutar (kırmızı).
     ("M6 Keyboard yeniden kanonik", "ihlal > taban", NOBET,
      "    'Forge', 'CODEX',\n", "    'Keyboard', 'Forge', 'CODEX',\n"),
+    # iOS Blok 224 · GÖÇ EŞİ: yeni nokta anahtar eskiden ayrışırsa ya da eski satır
+    # giderse eş bayatlar; eş tutmayan anahtara eklenemez.
+    ("M7 göç eşi eski satırdan ayrışır", "GÖÇ EŞİ BAYAT", TR,
+     '"terminal.order.placed" = "Emir Verildi!\\nAçık Emirler\'de görebilirsin.";',
+     '"terminal.order.placed" = "Emir Verildi!\\nAçık Emirlerde görebilirsin.";'),
+    ("M8 göç eşinin eski satırı silinir", "GÖÇ EŞİ BAYAT", TR,
+     '"Order Placed!\\n You can view it in Open Orders" = ',
+     '"mut.silindi" = '),
+    ("M9 tutmayan göç eşi eklenir → bayat", "GÖÇ EŞİ BAYAT", NOBET,
+     'GOC_ESI = {\n', 'GOC_ESI = {\n    "Trade": "Orders",\n'),
 ]
 
 

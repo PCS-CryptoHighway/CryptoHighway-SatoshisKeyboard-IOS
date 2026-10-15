@@ -470,7 +470,8 @@ fi
 # 2026-10-11 · iOS Blok 201 (orkestra 0cfd5750, web/SK eksiltme): 452 + emir_201_guard (emir paneli 'isteğe bağlı' cümlesi web yerinde: TRAILING STOP altı · ⓘ terminal.orders · EN web ile aynı · TR onaysız defterde) = 453.
 # 2026-10-12 · iOS Blok 208 (orkestra d359141b, tf-203 karesi): 453 + sk_kapali_offline_guard (404 bayrak kapalı ≠ OFFLINE: Events · Arcade · MergeFall · BtcFall · Manipulation board · Kaynak İzi · Kata merdiveni `sk.m3.durum.kapali` der) = 454.
 # 2026-10-12 · iOS Blok 212 (orkestra d359141b, TR onay 4 §L iOS · KARAR 91 · 92): 454 + tr_onay4_guard (DURUŞ ODASI · DEĞİŞTİRİCİ · hata rolü sen · kâr al · kesme düz · ⓘ Pyth 0 · 19 satır onaysız defterde) = 455.
-NOBET_TABANI=455
+# 2026-10-15 · iOS Blok 224 (orkestra d359141b, SOR-S §L iOS · KARAR 92): 455 + sor_s_224_guard (oyuncu metni sen · hoş geldin · isteğe bağlı · Emirler · emir onayı terminal.order.placed · 46 satır onaysız defterde) = 456.
+NOBET_TABANI=456
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
