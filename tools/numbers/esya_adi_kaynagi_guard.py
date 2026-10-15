@@ -29,6 +29,10 @@ EŞYA ADI KAYNAĞI NÖBETİ — KARAR 105 (DERSLER) · Denetim Blok 287
      ama defterde olmayan satır 🔴. Onayla boşalırsa dosya kalır.
   K1 KÜNYE (Blok 306, KARAR 105 b) — `ItemStageView` künye alt satırı
      ham `item.itemCode` basmaz; `EsyaAdi.goster(item.name, kod:)`.
+  K2 HAT KATKISI (Blok 306 eki) — `LineDepthRail` katkı listesi parça
+     kodunu basmaz (`Text(verbatim: parca.itemCode)` 0); `parca.esyaAdi`
+     yerine `EsyaAdi.goster(parca.name, kod:)` okur; `HatParcasi` (saf çekirdek,
+     tek başına derlenir) envanterin `name`ini taşır.
   U3 KOD OYUNCUDA YOK — `.strings` canlı değerleri + `.stringsdict`
      `<string>` değerlerinde `ITM_\\d+` 0 (yorum satırı sayılmaz).
   D1 DTO — `PackCatalogItemDTO` ve `FounderPackItemDTO` `name: String?`
@@ -68,6 +72,8 @@ KURUCU_VM = UYG / "ViewModel" / "FounderOfferViewModel.swift"
 ROZET = UYG / "Model" / "LFABadge.swift"
 KUNYE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
 DEFTER306 = KOK / "tools" / "i18n" / "ad306_onaysiz_tr.txt"
+HAT_SERIT = UYG / "Components" / "Identity" / "LineDepthRail.swift"
+HAT_CEKIRDEK = UYG / "Components" / "Identity" / "HatDerinligiCekirdegi.swift"
 ROZET_KESIT = UYG / "NewComponents" / "Activity" / "LFABadgeSection.swift"
 LFA_VM = UYG / "ViewModel" / "LFAViewModel.swift"
 
@@ -188,6 +194,19 @@ def main() -> int:
             ihlal.append("K1 künye alt satırı `EsyaAdi.goster(item.name, kod:)` okumuyor")
     else:
         olculemedi.append("K1 ItemStageView.swift yok")
+    if HAT_SERIT.exists() and HAT_CEKIRDEK.exists():
+        g = yorumsuz(HAT_SERIT.read_text(encoding="utf-8"))
+        if re.search(r"Text\(\s*(verbatim:\s*)?parca\.itemCode\s*\)", g):
+            ihlal.append("K2 hat katkı listesi ham parça kodu basıyor (KARAR 105)")
+        if "Text(verbatim: EsyaAdi.goster(parca.name, kod: parca.itemCode))" not in g:
+            ihlal.append("K2 hat katkı listesi `EsyaAdi.goster(parca.name, kod:)` okumuyor")
+        if not re.search(r"name:\s*\$0\.name", g):
+            ihlal.append("K2 `HatParcasi` envanterin `name`ini almıyor")
+        c = govde(yorumsuz(HAT_CEKIRDEK.read_text(encoding="utf-8")), "struct HatParcasi")
+        if c is None or not re.search(r"\bvar\s+name\s*:\s*String\?", c):
+            ihlal.append("K2 `HatParcasi` `name: String?` taşımıyor")
+    else:
+        olculemedi.append("K2 LineDepthRail / HatDerinligiCekirdegi yok")
 
     # ── D1 DTO ─────────────────────────────────────────────────────────
     for yol, tip in ((PAKET_DTO, "struct PackCatalogItemDTO"), (KURUCU_DTO, "struct FounderPackItemDTO")):

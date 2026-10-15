@@ -93,7 +93,8 @@ struct LineDepthRail: View {
             HatParcasi(itemCode: $0.itemCode,
                        masteryCount: $0.masteryCount ?? 0,
                        quantity: $0.quantity,
-                       acquisition: $0.acquisition)
+                       acquisition: $0.acquisition,
+                       name: $0.name)
         }
     }
 
@@ -341,8 +342,9 @@ struct LineDepthRail: View {
             } else {
                 ForEach(sahip, id: \.itemCode) { parca in
                     HStack(spacing: normalizeWidth(6)) {
-                        // KOD, metin değil — çevrilmez (verbatim beyanı).
-                        Text(verbatim: parca.itemCode)
+                        // KARAR 105 (Blok 306 eki): sunucu adı, yoksa kod —
+                        // veri, çevrilmez (verbatim beyanı).
+                        Text(verbatim: EsyaAdi.goster(parca.name, kod: parca.itemCode))
                             .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                             .foregroundStyle(renk(HatDerinligi.katkiTonu(acquisition: parca.acquisition)))
                             .lineLimit(1)

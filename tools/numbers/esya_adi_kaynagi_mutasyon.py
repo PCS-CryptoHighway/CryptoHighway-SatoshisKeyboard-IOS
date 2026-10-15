@@ -22,6 +22,8 @@ TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
 FORGE = UYG / "View" / "Main" / "Forge" / "QuantumForgeView.swift"
 KUNYE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
 DEFTER306 = KOK / "tools" / "i18n" / "ad306_onaysiz_tr.txt"
+HAT_SERIT = UYG / "Components" / "Identity" / "LineDepthRail.swift"
+HAT_CEKIRDEK = UYG / "Components" / "Identity" / "HatDerinligiCekirdegi.swift"
 
 # (ad, dosya, eski, yeni, beklenen: True = kırmızı)
 MUTASYON = [
@@ -85,6 +87,12 @@ MUTASYON = [
      "Text(verbatim: EsyaAdi.goster(item.name, kod: item.itemCode))", "Text(item.itemCode)", True),
     ("M22 ölü cümle-anahtarına çağıran doğar", FORGE,
      'Text(LocalizedStringKey("forge.rfm.required"))', 'Text(LocalizedStringKey("RefineMaster required"))', True),
+    ("M23 hat katkı listesi ham koda döner", HAT_SERIT,
+     "Text(verbatim: EsyaAdi.goster(parca.name, kod: parca.itemCode))", "Text(verbatim: parca.itemCode)", True),
+    ("M24 HatParcasi envanter adını almaz", HAT_SERIT,
+     "acquisition: $0.acquisition,\n                       name: $0.name)", "acquisition: $0.acquisition)", True),
+    ("M25 HatParcasi ad alanını kaybeder", HAT_CEKIRDEK,
+     "    var name: String? = nil\n", "", True),
     ("C4 anahtar METNİNDE «RefineMaster» sayılmaz", EN,
      '"forge.rfm.required" = "Refine Master required";',
      '"forge.rfm.required" = "Refine Master required";\n"mut RefineMaster key" = "Refine Master";', False),
