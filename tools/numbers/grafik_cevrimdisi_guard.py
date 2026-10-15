@@ -58,13 +58,13 @@ def dize(dil: str, anahtar: str) -> str | None:
 
 def main() -> int:
     h: list[str] = []
+    iz = 0
     koku = oku("SK/Terminal/SKTerminalKoku.swift") or ""
     m = re.search(r"case \.cevrimdisi:(.*?)case \.baglaniyor:", koku, re.S)
     if not m:
         h.append("G1 SKGrafikBasligi OFFLINE dalı bulunamadı (ölçülemedi)")
     else:
         satirlar = [s for s in m.group(1).splitlines() if s.strip()]
-        iz = 0
         for i, s in enumerate(satirlar):
             if 'SKIzKodu("FK6JTC1W")' in s:
                 iz += 1
@@ -126,8 +126,9 @@ def main() -> int:
         for x in h:
             print(f"   ✕ {x}")
         return 1
-    print("✅ GRAFİK ÇEVRİMDIŞI: iz kodu tek başına 0 · son görülen fiyat + yaş · OFFLINE soluk (etiket dahil) · "
-          "Classic grafik noktası canlı yazılmaz · Arcade donuk iz işaretli · 2 yeni TR onaysız defterde")
+    print(f"✅ GRAFİK ÇEVRİMDIŞI: {iz} iz kodu dalı cümleli (tek başına 0) · son görülen fiyat + yaş 2 satırda · "
+          f"OFFLINE soluk (etiket dahil) · Classic grafik noktası canlı yazımı 0 · Arcade donuk iz işaretli · "
+          f"{len(ANAHTARLAR)} yeni TR onaysız defterde")
     return 0
 
 
