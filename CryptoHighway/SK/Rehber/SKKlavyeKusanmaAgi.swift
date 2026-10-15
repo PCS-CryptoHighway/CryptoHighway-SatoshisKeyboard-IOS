@@ -15,6 +15,11 @@ import Foundation
 private struct SKKusanmaCevapDTO: Decodable {}
 
 /// `GET /sk/keyboard/equipped` — bitiş sinemasının SK·AI satırı için yalnız klavyeler.
+enum SKStandardArtisi: Equatable {
+    case arti(Int)
+    case okunamadi
+}
+
 private struct SKKusanmaDurumuDTO: Decodable {
     let keyboards: [SKDenemeKlavyesiDTO]
 }
@@ -41,17 +46,18 @@ extension SKKlavyeKusanma {
 
     /// Standard'ın sunucudaki artısı (bitiş sinemasının "Your Standard is +N").
     /// Slot bayrağı kapalı (404) → terminal varsayılan yuvada, Standard +0
-    /// (Server `kusanma.route.ts` başlığı). Ulaşılamazsa nil: satır çizilmez.
+    /// (Server `kusanma.route.ts` başlığı). Ulaşılamazsa `.okunamadi`: sinema
+    /// SK·AI satırını çizmez (sayı uydurulmaz).
     @MainActor
-    static func standardArtisi() async -> Int? {
-        guard SKM3Istemci.istenebilir else { return nil }
+    static func standardArtisi() async -> SKStandardArtisi {
+        guard SKM3Istemci.istenebilir else { return .okunamadi }
         do {
             let d: SKKusanmaDurumuDTO = try await SKM3Istemci.al("/sk/keyboard/equipped", client: APIClient())
-            return d.keyboards.filter { $0.tier == "standard" && $0.trialEndsAt == nil }.map(\.plus).max() ?? 0
+            return .arti(d.keyboards.filter { $0.tier == "standard" && $0.trialEndsAt == nil }.map(\.plus).max() ?? 0)
         } catch APIError.server(let status, _) where status == 404 {
-            return 0
+            return .arti(0)
         } catch {
-            return nil
+            return .okunamadi
         }
     }
 }

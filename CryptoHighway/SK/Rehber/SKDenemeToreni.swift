@@ -85,7 +85,7 @@ struct SKDenemeToreni: View {
             return
         }
         gosterilen = g
-        withAnimation(RDLMotion.honest(.easeOut(duration: 0.25))) {
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
             asama = g.acilim.map(Asama.acilim) ?? g.bitis.map(Asama.bitis)
         }
     }
@@ -93,7 +93,7 @@ struct SKDenemeToreni: View {
     /// Açılımın ardından aynı cevabın bitişi varsa o; yoksa tören kapanır.
     private func ilerle() {
         if case .acilim = asama, let b = gosterilen?.bitis {
-            withAnimation(RDLMotion.honest(.easeOut(duration: 0.25))) { asama = .bitis(b) }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { asama = .bitis(b) }
             return
         }
         SKDenemeTorenKapisi.kapat()
@@ -101,7 +101,7 @@ struct SKDenemeToreni: View {
         if SKIlerlemeServisi.ortak.denemeGosterimi == gosterilen {
             SKIlerlemeServisi.ortak.denemeGosteriminiKapat()
         }
-        withAnimation(RDLMotion.honest(.easeIn(duration: 0.2))) { asama = nil }
+        withAnimation(RDLMotion.honest(RDLMotion.state)) { asama = nil }
         gosterilen = nil
         bilgiIstegi = nil
         dene()
@@ -191,7 +191,7 @@ private struct SKDenemeAcilimSinemasi: View {
                      ? AppLocale.t("sk.deneme.acilim.replay")
                      : String(format: AppLocale.t("sk.deneme.acilim.dakika"), dakika))
                     .rdlYazi(.etiket)
-                    .multilineTextAlignment(.center)
+                    .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
                 Text(SKOrsMetin.kademeAdi(gosterim.tier))
                     .font(.rdlBaslik(normalize(36), relativeTo: .largeTitle, weight: .bold))
@@ -200,7 +200,7 @@ private struct SKDenemeAcilimSinemasi: View {
                     .foregroundStyle(Color.rdlVurgu)
                     .scaleEffect(girdi ? 1 : 1.5)
                     .opacity(girdi ? 1 : 0)
-                    .animation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.5).delay(0.55)), value: girdi)
+                    .animation(RDLMotion.honest(RDLMotion.panel.delay(0.55)), value: girdi)
                     .padding(.top, normalize(4))
                 SKKlavyeSanati(kademe: kademe, uyanik: true, uyanmaAni: nil, koken: nil,
                                basildi: { _, _ in }, nabizAni: nabizAni)
@@ -208,7 +208,7 @@ private struct SKDenemeAcilimSinemasi: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { sanatCercevesi = $0 }
                     .offset(y: girdi ? 0 : normalize(28))
                     .opacity(girdi ? 1 : 0)
-                    .animation(RDLMotion.honest(.easeOut(duration: 0.5).delay(0.15)), value: girdi)
+                    .animation(RDLMotion.honest(RDLMotion.arrive.delay(0.15)), value: girdi)
                     .padding(.top, normalize(16))
                 Text(SKDenemeSinemaMetni.gorunum(gosterim.tier))
                     .rdlYazi(.satirMetni)
@@ -292,7 +292,7 @@ private struct SKDenemeAcilimSinemasi: View {
                 Task { await SKIlerlemeServisi.ortak.yenile() }
                 bitir()
             default:
-                withAnimation(RDLMotion.honest(.easeOut(duration: 0.2))) { kusanma = .sonuc(sonuc) }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { kusanma = .sonuc(sonuc) }
             }
         }
     }
@@ -335,7 +335,8 @@ private struct SKDenemeBitisSinemasi: View {
                 VStack(spacing: 0) {
                     Text(gosterim.replay ? AppLocale.t("sk.deneme.bitis.besdakika") : AppLocale.t("sk.deneme.bitis.dakika30"))
                         .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlKor)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
                     Text(AppLocale.t("sk.deneme.bitis.baslik"))
                         .font(.rdlBaslik(normalize(36), relativeTo: .largeTitle, weight: .bold))
                         .tracking(normalize(3.6))
@@ -375,7 +376,7 @@ private struct SKDenemeBitisSinemasi: View {
                 }
                 .frame(maxWidth: normalize(600))
                 .padding(.horizontal, 16)
-                .padding(.top, normalize(96))
+                .padding(.top, normalize(64))
                 .padding(.bottom, normalize(32))
                 .frame(maxWidth: .infinity)
             }
@@ -383,7 +384,9 @@ private struct SKDenemeBitisSinemasi: View {
         .overlay { SKParcacikKatmani(havuz: havuz) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(AppLocale.t("sk.deneme.bitis.baslik"))
-        .task { standardArti = await SKKlavyeKusanma.standardArtisi() }
+        .task {
+            if case .arti(let n) = await SKKlavyeKusanma.standardArtisi() { standardArti = n }
+        }
         .task { await akis() }
         .task(id: YaziAni(faz: faz.rawValue, arti: standardArti)) { await yaz() }
     }
@@ -403,11 +406,11 @@ private struct SKDenemeBitisSinemasi: View {
                 }
                 .phaseAnimator([0.0, -3, 3, -2, 2, 0], trigger: titreme) { v, x in
                     v.offset(x: x)
-                } animation: { _ in RDLMotion.honest(.linear(duration: 0.08)) }
+                } animation: { _ in RDLMotion.honest(RDLMotion.tapIn) }
                 .opacity(faz == .catlak ? 1 : 0)
                 .scaleEffect(faz == .catlak ? 1 : 0.6)
                 .blur(radius: faz == .catlak ? 0 : 3)
-                .animation(RDLMotion.honest(.easeOut(duration: 0.7).delay(Double(i) * 0.12)), value: faz)
+                .animation(RDLMotion.honest(RDLMotion.ceremony.delay(Double(i) * 0.12)), value: faz)
             }
         }
     }
@@ -432,7 +435,7 @@ private struct SKDenemeBitisSinemasi: View {
         faz = .ai
         try? await Task.sleep(for: .milliseconds(Self.sonrakiMs - Self.aiMs))
         guard !Task.isCancelled else { return }
-        withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { faz = .sonraki }
+        withAnimation(RDLMotion.honest(RDLMotion.settle)) { faz = .sonraki }
         SKSesCalar.ortak.cal(.chime, kazanc: 0.5)
     }
 

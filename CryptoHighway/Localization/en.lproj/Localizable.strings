@@ -3877,9 +3877,9 @@
 "sk.deneme.bitis.baslik" = "The trial ends";
 "sk.deneme.bitis.besdakika" = "FIVE MINUTES UP";
 "sk.deneme.bitis.dakika30" = "MINUTE 30";
-"sk.deneme.bitis.aiarti" = "Want them back? Forge them. Your Standard is +%d already.";
-"sk.deneme.bitis.aisifir" = "Want them back? Forge them. Your Standard is waiting at +0.";
-"sk.deneme.bitis.orsagit" = "Go to the forge";
+"sk.deneme.bitis.aiarti" = "Want them back? Reforge them. Your Standard is +%d already.";
+"sk.deneme.bitis.aisifir" = "Want them back? Reforge them. Your Standard is waiting at +0.";
+"sk.deneme.bitis.orsagit" = "Go to Quantum Reforge";
 "sk.deneme.bitis.devam" = "Keep playing";
 "sk.deneme.bitis.kendin" = "Your own keyboards stay exactly as they are.";
 "sk.deneme.kusan.kapali" = "The game server has the terminal closed right now.";

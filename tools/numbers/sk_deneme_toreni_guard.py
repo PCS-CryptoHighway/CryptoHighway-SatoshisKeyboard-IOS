@@ -29,7 +29,8 @@ aynı sinemayla gösterilir; yuva `SK/Rehber/SKDenemeToreni.swift`
      ile çizer; kapalı satırı `sk.deneme.kusan.kapali`.
   C4 SÖZ = WEB — EN değerler web `fx:trialUnlock.*` / `fx:trialEnd.*` (kapsam
      içindekiler), `forge:tier.look.*`, `terminalScreen:server.closed` ile
-     aynı (yer tutucu `{{x}}` ↔ `%d`/`%@`); TR satırı var ve
+     aynı (yer tutucu `{{x}}` ↔ `%d`/`%@`); üç satırda deponun ad yasası
+     (Quantum Reforge, `AD_YASASI`) web sözünün önünde; TR satırı var ve
      `tools/i18n/deneme269_onaysiz_tr.txt` defterinde (KARAR 81); tören her
      anahtarı okur.
 
@@ -82,6 +83,18 @@ SOZ = {
     "sk.deneme.kusan.kapali": ("terminalScreen", "server.closed"),
 }
 SOZ.update({f"sk.deneme.gorunum.{k}": ("forge", f"tier.look.{k}") for k in KADEMELER})
+# Deponun ad yasası web sözünün ÖNÜNDEDİR (yazılı, dar istisna): mekaniğin adı Quantum
+# Reforge (Reader 2026-09-07 · KARAR 57 f; `quantum_reforge_adi_guard` · `tr_sozluk_155_guard`
+# R3 · `kanonik_ad_guard`). Web bu üç satırda "Forge" diyor; iOS değeri aşağıdaki, web
+# değeri de burada çivili — web sözü değişirse istisna yeniden okunur. Server ⓘ aynası
+# zaten "Want them back? Reforge them." diyor.
+AD_YASASI = {
+    "sk.deneme.bitis.aiarti": ("Want them back? Forge them. Your Standard is +{{plus}} already.",
+                               "Want them back? Reforge them. Your Standard is +%d already."),
+    "sk.deneme.bitis.aisifir": ("Want them back? Forge them. Your Standard is waiting at +0.",
+                                "Want them back? Reforge them. Your Standard is waiting at +0."),
+    "sk.deneme.bitis.orsagit": ("Go to the forge", "Go to Quantum Reforge"),
+}
 
 
 def yorumsuz(t: str) -> str:
@@ -251,7 +264,13 @@ def main() -> int:
             yasa["C4"].append(f"ÖLÇÜLEMEDİ: web `{f}.json` okunamadı")
     for anahtar, (f, w) in SOZ.items():
         d = webler.get(f)
-        if d is not None and yer_tutucusuz(en.get(anahtar, "")) != yer_tutucusuz(d[w]):
+        if d is not None and anahtar in AD_YASASI:
+            web_bek, ios_bek = AD_YASASI[anahtar]
+            if d[w] != web_bek:
+                yasa["C4"].append(f"web `{f}:{w}` değişti ({d[w]!r}) — ad yasası istisnasını yeniden oku")
+            if en.get(anahtar) != ios_bek:
+                yasa["C4"].append(f"EN `{anahtar}` {en.get(anahtar)!r} ≠ ad yasası {ios_bek!r}")
+        elif d is not None and yer_tutucusuz(en.get(anahtar, "")) != yer_tutucusuz(d[w]):
             yasa["C4"].append(f"EN `{anahtar}` {en.get(anahtar)!r} ≠ web `{f}:{w}` {d[w]!r}")
         if not tr.get(anahtar):
             yasa["C4"].append(f"TR `{anahtar}` yok")
