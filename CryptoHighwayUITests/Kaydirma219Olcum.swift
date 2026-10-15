@@ -37,7 +37,21 @@ final class Kaydirma219Olcum: XCTestCase {
 
     private func damga(_ adim: String, _ not: String = "") {
         let t = String(format: "%.3f", Date().timeIntervalSince1970)
-        print("=== KAYDIRMA219 \(dil) \(adim) t=\(t)\(not.isEmpty ? "" : " · " + not) ===")
+        let satir = "=== KAYDIRMA219 \(dil) \(adim) t=\(t)\(not.isEmpty ? "" : " · " + not) ==="
+        print(satir)
+        // Blok 301: aynı damga anında dosyaya da (`SK_KARE_DIZIN/<dil>-damga.txt`,
+        // satır satır, kapat-aç) — ölçüm betiği System Trace kaydını belirli
+        // bir damgada BAŞLATIP başka bir damgada DURDURUR; xcodebuild günlüğü
+        // tamponlu olduğundan tetik oradan okunamaz. Sahte damga yok: test
+        // yazmadıysa dosya yoktur.
+        if let dizin = ProcessInfo.processInfo.environment["SK_KARE_DIZIN"] {
+            let yol = URL(fileURLWithPath: dizin).appendingPathComponent("\(dil)-damga.txt")
+            if let h = try? FileHandle(forWritingTo: yol) {
+                h.seekToEndOfFile(); h.write(Data((satir + "\n").utf8)); try? h.close()
+            } else {
+                try? (satir + "\n").write(to: yol, atomically: true, encoding: .utf8)
+            }
+        }
     }
 
     private func kaydet(_ ad: String) {

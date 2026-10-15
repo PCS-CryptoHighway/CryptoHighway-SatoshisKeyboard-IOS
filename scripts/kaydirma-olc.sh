@@ -45,8 +45,34 @@ uygulama_pid() {
   xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | awk '/UIKitApplication:com\.pcs\.cryptohighway\[/ && $1 ~ /^[0-9]+$/ {print $1; exit}'
 }
 
+# ── Blok 301: iz kipi ─────────────────────────────────────────────────────
+#   SK_IZ_MODU=zaman  (varsayılan) 219/263: Time Profiler + Hangs, açılıştan
+#                     test sonuna (`--attach`).
+#   SK_IZ_MODU=sistem 301: Thread Activity + System Call Trace + Virtual
+#                     Memory Trace + Time Profiler + Hangs (`--attach`; sim'de
+#                     'System Trace' şablonu --attach KABUL ETMİYOR, ölçüldü:
+#                     "Cannot find process for provided pid"; --all-processes
+#                     4 s = 833 MB → pencere şart). Kayıt testin
+#                     `SK_IZ_TETIK` damgasında başlar (xctrace ~3 s'de
+#                     kaydeder; ölçüldü), `SK_IZ_DUR` damgasında SIGINT ile
+#                     biter; üst sınır SK_IZ_SURE s. Damga kaynağı test'in
+#                     yazdığı `$OUT/kare/<dil>-damga.txt` (xcodebuild günlüğü
+#                     tamponlu). Okuyucu `sistem-izi-oku.py` (+ 263 okuyucusu
+#                     aynı izde Hangs/semboller için).
+IZ_MODU="${SK_IZ_MODU:-zaman}"
+IZ_TETIK="${SK_IZ_TETIK:-dunya-fun-dokun-son}"
+IZ_DUR="${SK_IZ_DUR:-pro-activity-dokun-son}"
+IZ_SURE="${SK_IZ_SURE:-120}"
+case "$IZ_MODU" in zaman|sistem) ;; *) echo "🔴 SK_IZ_MODU='$IZ_MODU' (zaman|sistem)"; exit 2;; esac
+echo "iz kipi $IZ_MODU$( [ "$IZ_MODU" = sistem ] && echo " · tetik $IZ_TETIK → dur $IZ_DUR · üst sınır ${IZ_SURE}s")" | tee -a "$LOG"
+
+damga_var() { # $1 damga dosyası · $2 adım adı
+  [ -f "$1" ] && grep -q " $2 t=" "$1"
+}
+
 for DIL in EN TR; do
   IZ="$OUT/$ETIKET-$DIL.trace"; rm -rf "$IZ"
+  dil=$(echo "$DIL" | tr 'A-Z' 'a-z'); DAMGA_DOSYASI="$OUT/kare/$dil-damga.txt"; rm -f "$DAMGA_DOSYASI"
   yuk_kapisi || { echo "🔴 $DIL: yük kapısı 90 dk açılmadı — ÖLÇÜLEMEDİ (load $L)" | tee -a "$LOG"; continue; }
   xcrun simctl terminate "$SIM" com.pcs.cryptohighway >/dev/null 2>&1
   TEST_RUNNER_SK_KARE_DIZIN="$OUT/kare" perl -e 'alarm 1400; exec @ARGV' \
@@ -57,6 +83,47 @@ for DIL in EN TR; do
   APID=""; for _ in $(seq 1 180); do APID=$(uygulama_pid); [ -n "$APID" ] && break; sleep 1; done
   if [ -z "$APID" ]; then
     echo "🔴 $DIL: uygulama PID'i yok — ÖLÇÜLEMEDİ" | tee -a "$LOG"; wait "$TPID"; continue
+  fi
+  if [ "$IZ_MODU" = sistem ]; then
+    # Tetik damgasını bekle (test bitti ya da 20 dk → ölçülemedi).
+    TETIKLENDI=0
+    for _ in $(seq 1 1200); do
+      damga_var "$DAMGA_DOSYASI" "$IZ_TETIK" && { TETIKLENDI=1; break; }
+      kill -0 "$TPID" 2>/dev/null || break
+      sleep 1
+    done
+    if [ "$TETIKLENDI" != 1 ]; then
+      echo "🔴 $DIL: tetik damgası '$IZ_TETIK' gelmedi — ÖLÇÜLEMEDİ (damga dosyası $( [ -f "$DAMGA_DOSYASI" ] && wc -l < "$DAMGA_DOSYASI" || echo yok) satır)" | tee -a "$LOG"
+      wait "$TPID"; grep -E 'Test Case .*(passed|failed)' "$OUT/$ETIKET-$DIL-test.log" | tee -a "$LOG"; continue
+    fi
+    xcrun xctrace record --instrument 'Thread Activity' --instrument 'System Call Trace' \
+      --instrument 'Virtual Memory Trace' --instrument 'Time Profiler' --instrument 'Hangs' \
+      --device "$SIM" --attach "$APID" --time-limit "${IZ_SURE}s" --output "$IZ" >> "$LOG" 2>&1 &
+    XPID=$!
+    echo "── $DIL · uygulama pid $APID · xctrace(sistem) pid $XPID · tetik $(date +%T) · test pid $TPID · $(uptime | sed 's/.*load/load/')" | tee -a "$LOG"
+    # Dur damgası, testin bitişi ya da üst sınır: hangisi önce.
+    for _ in $(seq 1 "$IZ_SURE"); do
+      damga_var "$DAMGA_DOSYASI" "$IZ_DUR" && { echo "$DIL dur damgası '$IZ_DUR' $(date +%T)" | tee -a "$LOG"; break; }
+      kill -0 "$TPID" 2>/dev/null || break
+      kill -0 "$XPID" 2>/dev/null || break
+      sleep 1
+    done
+    kill -INT "$XPID" 2>/dev/null
+    # Kayıt yazımı uzun: 42 s pencere = 1,3 GB, SIGINT sonrası 120 s'de bitmedi
+    # ve KILL izi bozdu ("instrument run data is missing"; koşu 1 EN, ölçüldü).
+    # Üst sınır SK_IZ_KAYIT_BEKLE s (varsayılan 900).
+    KAYIT_BEKLE="${SK_IZ_KAYIT_BEKLE:-900}"
+    for _ in $(seq 1 "$KAYIT_BEKLE"); do kill -0 "$XPID" 2>/dev/null || break; sleep 1; done
+    if kill -0 "$XPID" 2>/dev/null; then
+      echo "🔴 $DIL xctrace SIGINT'e $KAYIT_BEKLE s'de yanıt vermedi — KILL (kendi pid $XPID); iz BOZUK sayılır" | tee -a "$LOG"
+      kill -KILL "$XPID" 2>/dev/null
+    fi
+    wait "$XPID"; echo "$DIL xctrace çıkış $? · iz $( [ -d "$IZ" ] && du -sh "$IZ" | cut -f1 || echo 'YOK — ÖLÇÜLEMEDİ') · $(date +%T)" | tee -a "$LOG"
+    wait "$TPID"; echo "$DIL test çıkış $? · $(date +%T) · $(uptime | sed 's/.*load/load/')" | tee -a "$LOG"
+    grep '=== KAYDIRMA219' "$OUT/$ETIKET-$DIL-test.log" > "$OUT/$ETIKET-$DIL-damga.txt"
+    [ -s "$OUT/$ETIKET-$DIL-damga.txt" ] || cp "$DAMGA_DOSYASI" "$OUT/$ETIKET-$DIL-damga.txt" 2>/dev/null
+    grep -E 'Test Case .*(passed|failed)' "$OUT/$ETIKET-$DIL-test.log" | tee -a "$LOG"
+    continue
   fi
   xcrun xctrace record --template 'Time Profiler' --device "$SIM" --attach "$APID" \
     --time-limit 1200s --output "$IZ" >> "$LOG" 2>&1 &
@@ -76,5 +143,8 @@ for DIL in EN TR; do
 done
 
 for DIL in EN TR; do
-  [ -d "$OUT/$ETIKET-$DIL.trace" ] && python3 "$(dirname "$0")/kaydirma-trace-oku.py" "$OUT/$ETIKET-$DIL.trace" "$OUT/$ETIKET-$DIL-damga.txt" | tee -a "$LOG"
+  [ -d "$OUT/$ETIKET-$DIL.trace" ] || continue
+  python3 "$(dirname "$0")/kaydirma-trace-oku.py" "$OUT/$ETIKET-$DIL.trace" "$OUT/$ETIKET-$DIL-damga.txt" | tee -a "$LOG"
+  # Blok 301: sistem kipinde ana thread'in beklediği (durum · syscall · sayfa hatası)
+  [ "$IZ_MODU" = sistem ] && python3 "$(dirname "$0")/sistem-izi-oku.py" "$OUT/$ETIKET-$DIL.trace" "$OUT/$ETIKET-$DIL-damga.txt" | tee -a "$LOG"
 done
