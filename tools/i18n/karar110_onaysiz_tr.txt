@@ -58,3 +58,13 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	market.harvest.title	Kâ
 CryptoHighway/Localization/tr.lproj/Localizable.strings	harvest.title	Kâr Hasadı
 CryptoHighway/Localization/tr.lproj/Localizable.strings	harvest.empty	Şu an hasat edilecek kâr yok.
 CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	market.harvest.confirm/p/other	%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?
+# iOS Blok 344 (KARAR 103 e: barter dışı «takas» 0; rol koddan ölçüldü, DURUM Blok 344 tablosu): yuva değişimi
+# «değiştir» · mecaz «ödün verilmez» (ikisi RN bayt bayt) · alım/teklif hatası ve Trade başlığı «İşlem/İŞLEM» · ölü cüzdan
+# satırı «İşlem yapmak» · identity.piecesHeld «al ve sat» (RN bayt) · sk.ajan «Gerçek swap» (Server 241 baytı). Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Securely link a wallet to trade and\n manage your assets.	İşlem yapmak ve varlıklarınızı\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.trade	İşlem yerleşmedi
+CryptoHighway/Localization/tr.lproj/Localizable.strings	showcase.limit.full	Dolu — değiştirmek için bir yuvayı boşalt.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.preset.d.performance.4	Pop, flash ve slash kalır — okunurluktan ödün verilmez
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.ajan.oyunMuGercekMi	Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	etiket.trade	İŞLEM
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	identity.piecesHeld/p/other	%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.

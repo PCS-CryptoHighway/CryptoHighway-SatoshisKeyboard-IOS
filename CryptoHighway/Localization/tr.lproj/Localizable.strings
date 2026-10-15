@@ -101,7 +101,7 @@
 
 //Connect Solana Wallet View
 "Connect your Solana wallet" = "Solana cüzdanınızı bağlayın";
-"Securely link a wallet to trade and\n manage your assets." = "Varlıklarınızı takas etmek ve\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.";
+"Securely link a wallet to trade and\n manage your assets." = "İşlem yapmak ve varlıklarınızı\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.";
 
 //CryptoHighway View
 "HighwayStores" = "HighwayStores";
@@ -2574,7 +2574,7 @@
 "asc.markedAmong" = "%1$@ %2$@ ARASINDA İŞARETLENDİ";
 "market.err.list" = "İlan yerleşmedi";
 "market.err.delist" = "İlan kaldırılamadı";
-"market.err.trade" = "Takas yerleşmedi";
+"market.err.trade" = "İşlem yerleşmedi";
 "market.delete.title" = "İlan Silinsin mi?";
 "market.delete.body" = "İlanın pazardan kaldırılacak.\n Bu işlem geri alınamaz.";
 "market.joinedCaravan" = "KERVANINA KATILDI";
@@ -3179,7 +3179,7 @@
 "season.guest.notice.body" = "HXP'in kaydediliyor. Ödüllerin ineceği bir isim gerekiyor — sezon kapanmadan hesabını bağla.";
 "season.guest.notice.cta" = "HESABI BAĞLA";
 "showcase.limit.count" = "%d / %d YUVA";
-"showcase.limit.full" = "Dolu — takas için bir yuvayı boşalt.";
+"showcase.limit.full" = "Dolu — değiştirmek için bir yuvayı boşalt.";
 "showcase.nSlot" = "%d Yuvalı Vitrin";
 "showcase.slot.buy.title" = "BİR YUVA EKLE";
 "showcase.slot.buy.body" = "Kazandıklarından bir tanesini daha sergile.";
@@ -3198,7 +3198,7 @@
 "settings.graphics.preset.d.performance.1" = "Oynarken 120 Hz talebini SÜREKLİ tutar — yalnız geçişlerde değil";
 "settings.graphics.preset.d.performance.2" = "Glow kapalı — ayrı bir GPU geçişini kaldırır";
 "settings.graphics.preset.d.performance.3" = "Ambient katmanlar kapalı — ana thread her karede boşalır";
-"settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluk takas edilmez";
+"settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluktan ödün verilmez";
 "settings.graphics.preset.d.performance.5" = "Kutlamalar dokunulmaz";
 "inventory.catalog.lockedCount" = "%@ HENÜZ DEĞİL";
 
@@ -4159,7 +4159,7 @@
 "sk.ajan.yardim.6" = "Gerçek para · bu uygulamada yok (App Store kuralı); oyun sanal $ ile döner";
 "sk.ajan.tetigiBenCekmem" = "Tetiği hiç çekmem. Emri doldururum, tuş senindir: liderlik tabloları böyle insan yarışı kalır.";
 "sk.ajan.gercekTakasSoyle" = "Miktarı ve token'ları söyle, \"buy 10 H2O on-chain\" gibi.";
-"sk.ajan.oyunMuGercekMi" = "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek takas bu uygulamanın parçası değil.";
+"sk.ajan.oyunMuGercekMi" = "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.";
 "sk.ajan.rehber" = "İlk adımların açılış sayfasındaki First Strike ile başlar; Günlük Görevlerin oradan devam eder.";
 "sk.ajan.kapatKuruldu" = "Pozisyonundaki CLOSE tuşu kuruldu. Sonucu almak için bas. Tetiği ben çekmem.";
 "sk.ajan.tetikSayiIste" = "Bir sayı ver, \"%@ %@\" gibi.";
@@ -5088,7 +5088,7 @@
 "etiket.inscription" = "YAZIT";
 "etiket.notifications" = "BİLDİRİMLER";
 "etiket.patron" = "HAMİ";
-"etiket.trade" = "TAKAS";
+"etiket.trade" = "İŞLEM";
 "etiket.allTime" = "TÜM ZAMANLAR";
 "etiket.realizing" = "Kapatılıyor...";
 "etiket.realizeAllConfirm" = "Evet, Tümünü Kapat";
