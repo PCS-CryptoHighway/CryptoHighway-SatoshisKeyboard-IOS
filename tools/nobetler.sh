@@ -472,7 +472,8 @@ fi
 # 2026-10-12 · iOS Blok 212 (orkestra d359141b, TR onay 4 §L iOS · KARAR 91 · 92): 454 + tr_onay4_guard (DURUŞ ODASI · DEĞİŞTİRİCİ · hata rolü sen · kâr al · kesme düz · ⓘ Pyth 0 · 19 satır onaysız defterde) = 455.
 # 2026-10-15 · iOS Blok 296 (orkestra 571a6c0f, KARAR 105 L3 · Server 290): 455 + esya_adi_kaynagi_guard (eşya adı Server kataloğundan `name ?? itemCode`: koddan ad üretimi 0 · sabit bitişik Master adı 0 · ITM_ oyuncu metninde 0 · paket DTO `name` · rozet çipi sunucu adı) = 456.
 # 2026-10-15 · iOS Blok 315 (orkestra 571a6c0f, KARAR 109 · Server 313): 456 + omegatsu_gosterim_guard (OMEGATSU gösterimi = motor max(1, L): Server motor çapası · beş taslak Server blueprint aynası · LFAEquipment fikstürü L0=1 L1=1 L2=2 · LFAViewModel/künye/Forge/Anteroom tek kaynak) = 457.
-NOBET_TABANI=457
+# 2026-10-15 · iOS Blok 317 (orkestra 571a6c0f, KARAR 91 · onay 18 D-6): 457 + kesme_tr_317_guard (TR kıvrık kesme ’ 0: tr.lproj tablo+dict · ContentPacks TR tablo · ContentPacks JSON TR alanı; istisna adıyla — hukuki 1 + Server aynası geçici, Server düzeltince kendiliğinden kırmızı) = 458.
+NOBET_TABANI=458
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
