@@ -30,9 +30,10 @@ TR ONAY 4 NÖBETİ — DENETIM-TR-ONAY-4-2026-10-12.md §L iOS (iOS Blok 212
   K3 SİLME SAYFALARI (iOS Blok 218) — iki onay sayfasının gövdesi nokta
      anahtardan: Friends `friends.remove.body` (yeni; EN düz kesme, TR
      ekrandaki çeviri bayt bayt) · Trade `market.delete.body` (aynı rolün
-     Caravan'daki anahtarı; title zaten `market.delete.title`). İki Swift
-     dosyasında `description:` literali yok; iki tabloda bu rollerin
-     cümle-anahtarı (kıvrık ya da düz) yok.
+     Caravan'daki anahtarı; title zaten `market.delete.title`) · Pro arama
+     `market.delete.body` (aynı rol; ham EN literaldi, TR'de İngilizce
+     basıyordu). Üç Swift dosyasında `description:` literali yok; iki
+     tabloda bu rollerin cümle-anahtarı (kıvrık ya da düz) yok.
   K2 PYTH (KARAR 90) — ⓘ JSON ve tablo değerlerinde «Pyth» 0 (okunmayan
      kaynak adı oyuncuya gösterilmez; rol adı «on-chain price oracle»).
   V1 VAKUM — tablo ≥ 20 · TR errors.* ≥ 50 · ⓘ JSON ≥ 60 · K1 taranan değer ≥ 5000.
@@ -93,6 +94,9 @@ ISTISNA = {
 SILME_SAYFALARI = {
     "View/Main/Profile/ProfileSubViews/Friends.swift": "friends.remove.body",
     "View/Main/Profile/ProfileSubViews/Trade.swift": "market.delete.body",
+    # Aynı rol, üçüncü yer: Pro arama sayfasının kendi ilanını silme onayı ham EN literaldi (düz kesme →
+    # tabloda anahtar yok → TR'de İngilizce basıyordu).
+    "View/Main/Pro/ProSearchView.swift": "market.delete.body",
 }
 SILME_DEGER = {
     "friends.remove.body": ("You'll no longer see this player in your friends list.",
