@@ -78,7 +78,8 @@ ISTISNA = {
     ("tr.lproj/DayLedger.strings", "dayLedger.clock.day"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
     ("tr.lproj/DayLedger.strings", "dayLedger.clock.week"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
     ("tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
-    ("tr.lproj/Sefer.strings", "sefer.empty"): "Server aynası — src/features/sefer/sefer.icerik.ts",
+    # Blok 336: tr.lproj/Sefer.strings sefer.empty düz ' ile indi (Server 318 baytı; ayna ölçüsü
+    # sefer_icerik_guard Y3 SERVER_ONCE) → istisna silindi.
     # Cümle-anahtar: EN değeri anahtara eşit olmalı (doktrin_sesi D7), anahtar Swift literalinde
     # (Friends.swift · Trade.swift). Düz kesme = anahtar göçü (Swift + iki tablo) → ayrı dilim.
     ("en.lproj/Localizable.strings", "You’ll no longer see this player in your friends list."):
