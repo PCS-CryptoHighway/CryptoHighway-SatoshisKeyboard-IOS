@@ -146,7 +146,11 @@ def fikstur(yasa: dict[str, list[str]]) -> str:
     for l in kos.stdout.splitlines():
         l = l.strip()
         mm = re.match(r"✕ (G\d)\b", l)
-        if mm:
+        if mm and mm.group(1) == "G0":
+            # Vektör DTO'ya çözülemedi: alan adları sunucu şeklinden ayrıştı (S) — G'ler ölçülemedi.
+            for y in ("S", "G1", "G2", "G3", "G4", "G5", "G7"):
+                yasa[y].append("fikstür: vektör DTO'ya çözülemedi")
+        elif mm and mm.group(1) in yasa:
             yasa[mm.group(1)].append("fikstür: " + l[2:])
     for y in ("G1", "G2", "G3", "G4", "G5", "G6", "G7"):
         if not re.search(r"^✓ " + y + r"\b", kos.stdout, flags=re.M) and not yasa[y]:
