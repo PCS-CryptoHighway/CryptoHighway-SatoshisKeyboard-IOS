@@ -199,14 +199,17 @@ struct LFALaserView: View {
                 SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlZarar, bicim: .cerceve)
             }
 
+            // Birikim — Server dizesi; okunana dek "—" (değer yok, sayı uydurulmaz).
             if let bekleyen = g.bekleyenP1X {
                 Text(verbatim: P1XSymbol.dolar(bekleyen, dil: AppLocale.paraDili))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
-                    .foregroundStyle(Self.textBright)
+                    .rdlYazi(.ekranDegeri)
+                    .foregroundStyle(Color.rdlMetin)
                     .monospacedDigit()
                     .contentTransition(.numericText())
             } else if g.yukleniyor {
-                ProgressView().tint(Self.accent)
+                Text(verbatim: "—")
+                    .rdlYazi(.ekranDegeri)
+                    .foregroundStyle(Color.rdlSoluk)
             }
 
             // Status block — result lines OR preview status.
