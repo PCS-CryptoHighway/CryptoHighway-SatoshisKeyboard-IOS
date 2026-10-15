@@ -20,8 +20,9 @@ NOBET = Path(__file__).with_name("kanonik_ad_guard.py")
 
 MUTASYONLAR = [
     # KARAR 59 (n): Leaderboard kanonik listeden çıktı → çıpa Trade (10-08).
-    ("M1 iOS'un kendi yeni ihlali (Trade → Takas)", "ihlal > taban", TR,
-     '"Trade" = "Trade";', '"Trade" = "Takas";'),
+    # KARAR 103 a/b (iOS Blok 345): Trade de listeden çıktı → çıpa Core.
+    ("M1 iOS'un kendi yeni ihlali (Core → Çekirdek)", "ihlal > taban", TR,
+     '"Core" = "Core";', '"Core" = "Çekirdek";'),
     # dalga-10a: Server düzeltti, istisna silindi → eski çeviri geri gelirse artık örtülmez
     ("M2 kapanan istisnanın değeri geri gelir (Günlük Seri)", "ihlal > taban", TR,
      '"sk.train.etiket.seri" = "Daily Streak";', '"sk.train.etiket.seri" = "Günlük Seri";'),
@@ -31,7 +32,7 @@ MUTASYONLAR = [
      "AYNA_ISTISNASI = {\n",
      "AYNA_ISTISNASI = {\n    (\"sk.train.etiket.seri\", \"Günlük Seri\"),\n"),
     ("M4 aynı değer başka anahtarda istisnadan yararlanamaz", "ihlal > taban", TR,
-     '"Trade" = "Trade";', '"Trade" = "Günlük Seri";'),
+     '"Core" = "Core";', '"Core" = "Günlük Seri";'),
     # KARAR 60 (d) · dil-rol: kapsam SKUyanis.strings'e genişledi
     ("M5 uyanış Daily Streak yine Günlük Seri", "ihlal > taban", TR_UY,
      '"uyanis.arcade.seri" = "Gün %@ · Daily Streak başladı";', '"uyanis.arcade.seri" = "Gün %@ · Günlük Seri başladı";'),
@@ -39,6 +40,10 @@ MUTASYONLAR = [
     # rolündeki doğru "klavye"ler yeniden ihlal sayılır → mandal tutar (kırmızı).
     ("M6 Keyboard yeniden kanonik", "ihlal > taban", NOBET,
      "    'Forge', 'CODEX',\n", "    'Keyboard', 'Forge', 'CODEX',\n"),
+    # KARAR 103 a/b · iOS Blok 345: Trade listeden çıktı. Geri konursa `page.trade` «İşlem» yeniden
+    # ihlal sayılır → mandal tutar (kırmızı).
+    ("M7 Trade yeniden kanonik", "ihlal > taban", NOBET,
+     "    'Forge', 'CODEX',\n", "    'Trade', 'Forge', 'CODEX',\n"),
 ]
 
 
