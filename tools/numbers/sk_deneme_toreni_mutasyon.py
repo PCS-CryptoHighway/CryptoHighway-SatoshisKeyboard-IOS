@@ -14,7 +14,9 @@ MUTASYON SINAVI — sk_deneme_toreni_guard.py (Blok 269 · T5; not §9 T5 satır
   M10 404'ten sonra düğme yine çiziliyor                                  → C3 🔴
   M11 satırsız 404 boş satır (kapalı satırı yok)                          → C3 🔴
   M12 EN söz web'den ayrıştı (Equip it → Equip)                           → C4 🔴
-  M13 TR satırı onaysız defterden çıktı                                   → C4 🔴
+  M13 onaylı satır (onay 27) deftere geri yazıldı (ters kural)            → C4 🔴
+  M14 onaysız `aria` satırı defterden çıktı                              → C4 🔴
+  M15 onaylı TR söz değişti (Kuşan → Tak)                                → C4 🔴
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: SK_SUNUCU_WORKTREE=Server python3 tools/numbers/sk_deneme_toreni_mutasyon.py
@@ -30,6 +32,7 @@ KAPI = KOK / "CryptoHighway/SK/Rehber/SKDenemeTorenKapisi.swift"
 KUSANMA = KOK / "CryptoHighway/SK/Rehber/SKKlavyeKusanma.swift"
 DISLAMA = KOK / "CryptoHighway/Utils/CelebrationExclusion.swift"
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 DEFTER = KOK / "tools/i18n/deneme269_onaysiz_tr.txt"
 
 MUTASYONLAR = [
@@ -61,7 +64,11 @@ MUTASYONLAR = [
      "        case .kapali(let x): return x.map { .sunucu($0) }\n"),
     ("M12 EN söz ayrıştı", "C4", EN,
      '"sk.deneme.acilim.kusan" = "Equip it";', '"sk.deneme.acilim.kusan" = "Equip";'),
-    ("M13 TR defterden çıktı", "C4", DEFTER, "sk.deneme.acilim.sonra ", "# sk.deneme.acilim.sonra "),
+    ("M13 onaylı satır deftere döndü", "C4", DEFTER,
+     "sk.deneme.acilim.aria ", "sk.deneme.acilim.sonra\nsk.deneme.acilim.aria "),
+    ("M14 aria defterden çıktı", "C4", DEFTER, "sk.deneme.acilim.aria ", "# sk.deneme.acilim.aria "),
+    ("M15 onaylı TR söz değişti", "C4", TR,
+     '"sk.deneme.acilim.kusan" = "Kuşan";', '"sk.deneme.acilim.kusan" = "Tak";'),
 ]
 
 

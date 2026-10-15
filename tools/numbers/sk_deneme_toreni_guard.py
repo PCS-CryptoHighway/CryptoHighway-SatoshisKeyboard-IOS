@@ -30,9 +30,12 @@ aynı sinemayla gösterilir; yuva `SK/Rehber/SKDenemeToreni.swift`
   C4 SÖZ = WEB — EN değerler web `fx:trialUnlock.*` / `fx:trialEnd.*` (kapsam
      içindekiler), `forge:tier.look.*`, `terminalScreen:server.closed` ile
      aynı (yer tutucu `{{x}}` ↔ `%d`/`%@`); üç satırda deponun ad yasası
-     (Quantum Reforge, `AD_YASASI`) web sözünün önünde; TR satırı var ve
-     `tools/i18n/deneme269_onaysiz_tr.txt` defterinde (KARAR 81); tören her
-     anahtarı okur.
+     (Quantum Reforge, `AD_YASASI`) web sözünün önünde; TR satırı var; tören
+     her anahtarı okur. Defter (KARAR 81 · onay 27): `ONAYLI_TR`deki 21 satır
+     başka gözle onaylı — TR değeri burada çivili (değişirse 🔴) ve
+     `tools/i18n/deneme269_onaysiz_tr.txt` defterinde GÖRÜNMEZ (görünürse 🔴);
+     öteki satırlar (bugün `sk.deneme.acilim.aria`, onay 27 DÜZELT) defterde
+     olmalı.
 
 ⚠ ÖLÇMEDİĞİ: canlı sunucu denemesinin sinemayı açtığını (`SK_TRIAL_ENABLED`
   dev'de kapalı, Reader 0α) ve bitiş sinemasının QUESTS · DAILY STREAK ·
@@ -83,6 +86,31 @@ SOZ = {
     "sk.deneme.kusan.kapali": ("terminalScreen", "server.closed"),
 }
 SOZ.update({f"sk.deneme.gorunum.{k}": ("forge", f"tier.look.{k}") for k in KADEMELER})
+# Onay 27 (DENETIM-TR-ONAY-27-2026-10-15.md §A, başka göz, KARAR 81 c): 21 ONAY satırı. TR değeri
+# çivili; değişen satır yeni bir okumaya döner (buradan çıkar, deftere yazılır).
+ONAYLI_TR = {
+    "sk.deneme.acilim.replay": "DENEME TEKRARI · BEŞ DAKİKA",
+    "sk.deneme.acilim.dakika": "%d. DAKİKA · DENEME KLAVYESİ AÇILDI",
+    "sk.deneme.acilim.kalan": "Yalnız Fun modülleri · %@ kaldı",
+    "sk.deneme.acilim.kusan": "Kuşan",
+    "sk.deneme.acilim.sonra": "Sonra",
+    "sk.deneme.bitis.baslik": "Deneme biter",
+    "sk.deneme.bitis.besdakika": "BEŞ DAKİKA DOLDU",
+    "sk.deneme.bitis.dakika30": "30. DAKİKA",
+    "sk.deneme.bitis.aiarti": "Geri mi istiyorsun? Reforge et. Standard'ın şimdiden +%d.",
+    "sk.deneme.bitis.aisifir": "Geri mi istiyorsun? Reforge et. Standard'ın +0'da bekliyor.",
+    "sk.deneme.bitis.orsagit": "Quantum Reforge'a git",
+    "sk.deneme.bitis.devam": "Oynamaya devam et",
+    "sk.deneme.bitis.kendin": "Kendi klavyelerin olduğu gibi kalır.",
+    "sk.deneme.kusan.kapali": "Oyun sunucusu terminali şu an kapalı tutuyor.",
+    "sk.deneme.gorunum.standard": "Solmuş plastik, ışık yok.",
+    "sk.deneme.gorunum.paragon": "Metal bir kenar ve tuşların arasında soluk bir amber ışıltı.",
+    "sk.deneme.gorunum.ancient": "Yıpranmış koyu metal, sabit bir ışık.",
+    "sk.deneme.gorunum.legendary": "Metale kazınmış kod satırları; ışık satırların içinden okunur.",
+    "sk.deneme.gorunum.ancient-legendary": "Aynı satırlar koyu metale işlenmiş; oyuklardan sabit, güçlü bir ışık gelir.",
+    "sk.deneme.gorunum.primal": "Çatlaklardan kalp atışı gibi atan bir ışık.",
+    "sk.deneme.gorunum.pal": "İçindekini zor tutuyor; her ek yerinden kor sızıyor.",
+}
 # Deponun ad yasası web sözünün ÖNÜNDEDİR (yazılı, dar istisna): mekaniğin adı Quantum
 # Reforge (Reader 2026-09-07 · KARAR 57 f; `quantum_reforge_adi_guard` · `tr_sozluk_155_guard`
 # R3 · `kanonik_ad_guard`). Web bu üç satırda "Forge" diyor; iOS değeri aşağıdaki, web
@@ -274,8 +302,15 @@ def main() -> int:
             yasa["C4"].append(f"EN `{anahtar}` {en.get(anahtar)!r} ≠ web `{f}:{w}` {d[w]!r}")
         if not tr.get(anahtar):
             yasa["C4"].append(f"TR `{anahtar}` yok")
-        if anahtar not in defter:
+        if anahtar in ONAYLI_TR:
+            if anahtar in defter:
+                yasa["C4"].append(f"TR `{anahtar}` onay 27'de ONAY — onaysız defterde görünmemeli")
+            if tr.get(anahtar) and tr[anahtar] != ONAYLI_TR[anahtar]:
+                yasa["C4"].append(f"TR `{anahtar}` {tr[anahtar]!r} ≠ onaylı {ONAYLI_TR[anahtar]!r} (yeni söz yeni okumaya)")
+        elif anahtar not in defter:
             yasa["C4"].append(f"TR `{anahtar}` onaysız defterde değil (KARAR 81)")
+    if set(ONAYLI_TR) - set(SOZ) or len(ONAYLI_TR) != 21:
+        yasa["C4"].append("ONAYLI_TR onay 27'nin 21 satırı değil")
         if not anahtar.startswith("sk.deneme.gorunum.") and f'"{anahtar}"' not in toren:
             yasa["C4"].append(f"tören `{anahtar}` okumuyor")
     if '"sk.deneme.gorunum."' not in toren:
