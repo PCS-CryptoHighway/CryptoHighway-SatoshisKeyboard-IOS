@@ -171,7 +171,7 @@ struct SKLaunchDetayi: View {
                         HStack(spacing: normalizeWidth(6)) {
                             Text(model.rugOnayi
                                  ? SKPiyasaMetin.t("sk.m3.piyasa.lansman.rugUyari", "A DROP OF A FIFTH OR MORE IS LOGGED AS RUG")
-                                 : SKPiyasaMetin.t("sk.m3.piyasa.lansman.rugKural", "THE SALE SHOWS ON THE TAPE AS THE CREATOR’S"))
+                                 : SKPiyasaMetin.t("sk.m3.piyasa.lansman.rugKural", "THE SALE SHOWS ON THE TAPE AS THE CREATOR'S"))
                                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             SKBilgiDugmesi(kimlik: "launch.rug")
                         }

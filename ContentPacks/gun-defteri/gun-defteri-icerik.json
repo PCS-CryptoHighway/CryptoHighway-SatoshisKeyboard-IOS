@@ -103,7 +103,7 @@
       "saatSembolu": "toUtcMidnight",
       "saatDosyasi": "src/utils/time.ts",
       "enSaat": "Turns at 00:00 UTC.",
-      "trSaat": "00:00 UTC’de döner.",
+      "trSaat": "00:00 UTC'de döner.",
       "anahtar_saat": "dayLedger.clock.day",
       "anahtar_baslik": "dayLedger.rhythm.day",
       "satis": "satilmaz"
@@ -116,7 +116,7 @@
       "saatSembolu": "getUtcWeekStart",
       "saatDosyasi": "src/utils/time.ts",
       "enSaat": "Turns Monday 00:00 UTC.",
-      "trSaat": "Pazartesi 00:00 UTC’de döner.",
+      "trSaat": "Pazartesi 00:00 UTC'de döner.",
       "anahtar_saat": "dayLedger.clock.week",
       "anahtar_baslik": "dayLedger.rhythm.week",
       "satis": "satilmaz"
@@ -128,7 +128,7 @@
       "doner": true,
       "saatSembolu": "getSeasonHome",
       "saatDosyasi": "src/features/season/season.service.ts",
-      "enSaat": "Turns at the season’s end date. That date was written once and is never moved.",
+      "enSaat": "Turns at the season's end date. That date was written once and is never moved.",
       "trSaat": "Sezonun bitiş tarihinde döner. O tarih bir kez yazıldı ve asla oynatılmaz.",
       "anahtar_saat": "dayLedger.clock.season",
       "anahtar_baslik": "dayLedger.rhythm.season",
@@ -521,7 +521,7 @@
       "reduceMotion": "Sayı doğrudan son değerinde yazılır (park hâlinin kendisi).",
       "yasamDongusu": "Yok — üretilmedi.",
       "repeatForever": false,
-      "parkSebebi": "\"38/50\" sayısını 0’dan tırmandırmak her karede metin yeniden ölçümü demektir ve bu yüzeyde ana iş parçacığı taban ölçümü YOK. Ölçülmemiş maliyet eklenmez; üstelik tırmanış, okunması gereken bir sayıyı gecikmeli yapar.",
+      "parkSebebi": "\"38/50\" sayısını 0'dan tırmandırmak her karede metin yeniden ölçümü demektir ve bu yüzeyde ana iş parçacığı taban ölçümü YOK. Ölçülmemiş maliyet eklenmez; üstelik tırmanış, okunması gereken bir sayıyı gecikmeli yapar.",
       "ios_olcum": null,
       "ios_dosya": null,
       "surekli_maliyet_ms": 0
@@ -547,7 +547,7 @@
       "reduceMotion": "Gün kapanışı düz metin satırı olarak yazılır.",
       "yasamDongusu": "Yok — üretilmedi.",
       "repeatForever": false,
-      "parkSebebi": "Kutlama grameri PnLCelebrationOverlay DNA’sına ve achievement host’a bağlanmayı gerektirir; o tetikler bu turda BAŞKA bir hatta açık. İzole ses/overlay gürültüdür — bağlanamıyorsa üretilmez.",
+      "parkSebebi": "Kutlama grameri PnLCelebrationOverlay DNA'sına ve achievement host'a bağlanmayı gerektirir; o tetikler bu turda BAŞKA bir hatta açık. İzole ses/overlay gürültüdür — bağlanamıyorsa üretilmez.",
       "ios_olcum": null,
       "ios_dosya": null,
       "surekli_maliyet_ms": 0
@@ -634,7 +634,7 @@
     {
       "kimlik": "kota-doldu-hxp",
       "enMetin": "Your runs still count: score, Virtual $ and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.",
-      "trMetin": "Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.",
+      "trMetin": "Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC'de açılıyor.",
       "kanal": "HIGHWAY_PASS",
       "gorselDil": "KAZANIM",
       "token": "brandGold",
@@ -669,7 +669,7 @@
     },
     {
       "kimlik": "gun-kapanisi",
-      "enMetin": "DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest chain, peak effort, sealed ranks. Whatever passed its record kept it.",
+      "enMetin": "DAY CLOSED. Today's work was offered to four permanent counters: longest streak, longest chain, peak effort, sealed ranks. Whatever passed its record kept it.",
       "trMetin": "GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun Streak, en uzun zincir, tepe efor, mühürlü sıralar. Rekorunu geçen ne varsa onu tuttu.",
       "kanal": "ZINCIR",
       "gorselDil": "KAZANIM",
@@ -839,7 +839,7 @@
   "almadigimiz": [
     {
       "kimlik": "geri-sayim-satis-hizlandiricisi",
-      "olculenHal": "Ödeme-arkası 23 ekranın 21’inde (%91) geri sayım var; ücretsiz ekranlarda oran %37, kısmen-kilitlide %27. Sayaç ödeme yüzeyinde yoğunlaşıyor.",
+      "olculenHal": "Ödeme-arkası 23 ekranın 21'inde (%91) geri sayım var; ücretsiz ekranlarda oran %37, kısmen-kilitlide %27. Sayaç ödeme yüzeyinde yoğunlaşıyor.",
       "niye": "Geri sayım kararı hızlandırmak için kullanılmaz. Bu defterde saat bilgi taşır: mutlak an yazılır, animasyon yoktur, hiçbir sayaç nabız atmaz."
     },
     {
@@ -865,7 +865,7 @@
     {
       "kimlik": "enerji-bari",
       "olculenHal": "Kota mekaniğinin yaygın hâli: oynamayı kısan enerji/can barı, giriş bileti.",
-      "niye": "Kota OYNAMAYI kısmaz, yalnız ÖDÜL HIZINI. Vuruşlar sayılmaya devam eder; skor, P1X ve düşüş etkilenmez. LFA’ya giriş bileti doğmaz."
+      "niye": "Kota OYNAMAYI kısmaz, yalnız ÖDÜL HIZINI. Vuruşlar sayılmaya devam eder; skor, P1X ve düşüş etkilenmez. LFA'ya giriş bileti doğmaz."
     }
   ],
   "kazanim_tokenlari": [
