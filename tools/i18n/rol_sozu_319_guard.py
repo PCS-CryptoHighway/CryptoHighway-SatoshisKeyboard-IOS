@@ -70,6 +70,15 @@
      (Kullanım Şartları · Disclaimer, Server aynası) Reader'da. Alıntı artık
      hiçbir isabette yoksa bayat 🔴. `SWIFT_339` çapası: değişen 10 coachmark
      alanı bayt bayt + defterde kalır.
+  TK TAKAS (iOS Blok 344 · KARAR 103 e) — TR değerde (tablo · stringsdict ·
+     ContentPacks · JSON TR alanı) «takas» yalnız gerçek BARTER rolünde: anahtar
+     öneki `TK_BARTER_ONEK` (BarterSheet · arkadaş TAKAS düğmesi · sosyal barter
+     hataları; eşya ↔ eşya, para yok) ya da adıyla `TK_DEVIR` ("traded" = barter'a
+     konamaz: P1X · klavye/Master · yaldız; RN aynı bayt). Uyum cümlesi
+     `TK_KARAR_BEKLER` adıyla (karar bekliyor, öneri yazılı). Başka her yer 0
+     (yuva değişimi «değiştir» · mecaz «ödün verilmez» · alım-satım «işlem» /
+     «al ve sat» · kripto swap Server 241 baytı). Adlı satır artık «takas»
+     taşımıyorsa bayat 🔴. Çapalar `BEKLENEN_344`.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -284,6 +293,30 @@ DUZELT46_KARDES = {(LZ, 'terminal.realizeAll'): (LZ, 'wallet.realizeAll')}
 REALIZ = re.compile(r"(?i)real[iİı]z")
 # Blok 339'daki `market.harvest.cta.busy` geçici istisnası Blok 342'de silindi: KARAR 113 b «Hasat ediliyor…».
 R1_ISTISNA: dict[tuple[str, str], str] = {}
+
+# TK — iOS Blok 344 (KARAR 103 e: barter dışı «takas» 0). Rol koddan ölçüldü (DURUM Blok 344).
+TK_BARTER_ONEK = re.compile(r"^(?:barter\.sheet\.|friends\.barter\.|errors\.social\.barter)")
+TK_DEVIR: dict[tuple[str, str], str] = {
+    (LZ, "lfa.tut.virtual.p1x.d"): "EN traded — P1X barter'a konamaz (errors.social.barterCurrency); RN bayt bayt",
+    (LZ, "errors.sk.notTransferable"): "EN traded — SK_ITEM_NOT_TRANSFERABLE; RN bayt bayt",
+    ("CryptoHighway/Localization/tr.lproj/Worn.strings", "worn.rule"): "EN traded — yaldızlı parça devredilemez",
+}
+TK_KARAR_BEKLER: dict[tuple[str, str], str] = {
+    (LZ, "sim.notice.positions"): "uyum cümlesi EN \"no real money or exchange\" — öneri «gerçek para ya da bozdurma yok», karar bekliyor",
+    (LZ, "sim.notice.trade"): "uyum cümlesi EN \"no real money or exchange\" — öneri «gerçek para ya da bozdurma yok», karar bekliyor",
+}
+BEKLENEN_344: dict[tuple[str, str], str] = {
+    (LZ, "showcase.limit.full"): "Dolu — değiştirmek için bir yuvayı boşalt.",
+    (LZ, "settings.graphics.preset.d.performance.4"): "Pop, flash ve slash kalır — okunurluktan ödün verilmez",
+    (LZ, "market.err.trade"): "İşlem yerleşmedi",
+    (LZ, "etiket.trade"): "İŞLEM",
+    (LZ, "Securely link a wallet to trade and\n manage your assets."):
+        "İşlem yapmak ve varlıklarınızı\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.",
+    (LZ, "sk.ajan.oyunMuGercekMi"):
+        "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.",
+    ("CryptoHighway/Localization/tr.lproj/Localizable.stringsdict", "identity.piecesHeld/p/other"):
+        "%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.",
+}
 
 # M1 · HV — iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt).
 LZ_DICT = "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict"
@@ -669,6 +702,7 @@ def main() -> int:
     # B1 · C1 · D1 · F1 (TR) + İ1
     goruldu: dict[tuple[str, str], str] = {}
     r1_gorulen: set[tuple[str, str]] = set()
+    tk_gorulen: set[tuple[str, str]] = set()
     for ad, a, v in tr:
         if DROP.search(v):
             if (ad, a) in ISTISNA:
@@ -687,6 +721,11 @@ def main() -> int:
             bulgu.append(f"M1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» ilan rolü: «İlan Aç» · «Listele» (KARAR 113 a)")
         if ad == LZ and HASAT_ANAHTAR.match(a) and HASAT_YASAK.search(v):
             bulgu.append(f"HV {a[:50]} «{v[:60]}» harvest = «hasat» · «kâr» (KARAR 113 b)")
+        if TAKAS.search(v):
+            if (ad, a) in TK_DEVIR or (ad, a) in TK_KARAR_BEKLER:
+                tk_gorulen.add((ad, a))
+            elif not (ad == LZ and TK_BARTER_ONEK.match(a)):
+                bulgu.append(f"TK {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» barter dışı takas 0 (KARAR 103 e)")
         if REALIZ.search(v):
             if (ad, a) in R1_ISTISNA:
                 r1_gorulen.add((ad, a))
@@ -698,6 +737,8 @@ def main() -> int:
             bulgu.append(f"D1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → «son görülen» (KARAR 110 d)")
         if DOJO_DUZ.search(v) or DOJO_KESMESIZ.search(v):
             bulgu.append(f"F1 TR {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → dōjō, ek düz kesmeyle (KARAR 110 f)")
+    for (ad, a) in sorted((set(TK_DEVIR) | set(TK_KARAR_BEKLER)) - tk_gorulen):
+        bulgu.append(f"TK istisna bayat: {a[:60]} artık «takas» taşımıyor — istisnayı sil")
     for (ad, a) in sorted(set(R1_ISTISNA) - r1_gorulen):
         bulgu.append(f"R1 istisna bayat: {a[:60]} artık «realiz» taşımıyor — istisnayı sil")
     for ad, a, v in en:
@@ -755,6 +796,7 @@ def main() -> int:
     try:
         sd = plistlib.loads((KOK / LZ_DICT).read_bytes())
         tr_harita[(LZ_DICT, "market.harvest.confirm/p/other")] = sd["market.harvest.confirm"]["p"]["other"]
+        tr_harita[(LZ_DICT, "identity.piecesHeld/p/other")] = sd["identity.piecesHeld"]["p"]["other"]
     except (OSError, KeyError, TypeError, plistlib.InvalidFileException) as e:
         bulgu.append(f"HV {LZ_DICT} › market.harvest.confirm okunamadı ({e!r}) — ölçülemedi")
     for (ad, a), bek in BEKLENEN_113.items():
@@ -763,6 +805,10 @@ def main() -> int:
             bulgu.append(f"ÇAPA 113 TR {a} «{(v or '—')[:60]}» ≠ «{bek}» (KARAR 113)")
         elif a.startswith("market.harvest.confirm") and HASAT_YASAK.search(v):
             bulgu.append(f"HV {a} «{v[:60]}» harvest = «hasat» · «kâr» (KARAR 113 b)")
+    for (ad, a), bek in BEKLENEN_344.items():
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA 344 TR {a[:50]} «{(v or '—')[:60]}» ≠ «{bek[:60]}» (KARAR 103 e)")
     for (ad, a), bek in BEKLENEN_113_EN.items():
         v = en_harita.get((ad, a))
         if v != bek:

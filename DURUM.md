@@ -2,6 +2,24 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS Blok 344 — KARAR 103 e barter dışı «takas» (aynı dal `sk-ios-kesme-317`, 77d7ccb4 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **(0) sayım (Python `re`, TR tablo + stringsdict + ContentPacks + JSON TR alanı + Swift TR literal):** «takas» **31** satır (Swift literal 0 — 339 sonrası). Rol koddan ölçüldü:
+
+| rol (kod) | satır | karar |
+|---|---|---|
+| gerçek barter — `BarterSheet.swift` · `FriendsDetailItem.swift` TAKAS düğmesi · Server sosyal barter hataları (eşya ↔ eşya; `barterCurrency` «yalnız eşya») | `barter.sheet.title/done/empty` · `friends.barter.cta` · `errors.social.barter*` ×15 → **18** | **kalır** (`TK_BARTER_ONEK`) |
+| devir yasağı "traded" = barter'a konamaz | `lfa.tut.virtual.p1x.d` · `errors.sk.notTransferable` (SK_ITEM_NOT_TRANSFERABLE) · Worn `worn.rule` → **3** | **kalır** adıyla (`TK_DEVIR`; RN aynı bayt) |
+| uyum cümlesi EN "no real money or exchange" (`ApplySignalSheet` · `Wallet` · `LongShortSheet`) | `sim.notice.positions` · `sim.notice.trade` → **2** | **karar bekliyor** adıyla (`TK_KARAR_BEKLER`); öneri «gerçek para ya da bozdurma yok» (EN "exchanged" = «bozdurulamaz» emsali, `lfa.tut.virtual.p1x.d`) |
+| yuva değişimi (`ShowcaseManagement.swift:463,530`) | `showcase.limit.full` | «değiştir» (KARAR 103 e metni; RN bayt) |
+| mecaz (grafik ön ayarı `EffectsSettings.swift:86`) | `settings.graphics.preset.d.performance.4` | «ödün verilmez» (103 e; RN bayt) |
+| alım/teklif hatası (`ProSearchView:53` · `TerminalCaravanView:333` buy/bid) | `market.err.trade` | «İşlem» (103 b) |
+| Trade ekranı başlığı (`Trade.swift:43`; sekmeler «İşlemler» · «İstekler») | `etiket.trade` | «İŞLEM» (103 b) |
+| ölü 1.3 cüzdan bağlama ("to trade") | «Securely link a wallet…» | «İşlem yapmak» (103 a/d; ölü anahtarda da düzelir) |
+| kripto swap (SK ajan; `sk.*` Server aynası) | `sk.ajan.oyunMuGercekMi` | Server 241 f3fd4ccc baytı «Gerçek swap…» → `ayna.py` SERVER_ONCE |
+| Terminal'de eşya al/sat (`StanceChamberView:135`) | stringsdict `identity.piecesHeld` | «al ve sat» (103 d nesneli; RN bayt) |
+
+- **(1) kırmızı nöbet** `rol_sozu_319_guard` **TK** (rol bazında; adlı satır «takas» taşımazsa bayat 🔴) + `BEKLENEN_344` 7 çapa · `ayna.py` SERVER_ONCE +1 (`sk.ajan.oyunMuGercekMi`). Taban 77d7ccb4'te **🔴 14** (TK 7 + çapa 7) + ayna 1.
+
 ## 2026-10-16 · iOS Blok 342 — KARAR 113 ilan + hasat rol sözü (aynı dal `sk-ios-kesme-317`, 0a89b667 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(1) kırmızı nöbet** `rol_sozu_319_guard` (KARAR 113; `DENETIM-ROL-SOZU-3-2026-10-15.md` §L L1): **M1 ilan** TR «ilan ver» · «satışa çıkar» · «Merchant»+ek 0 + `OpenMerchant.swift` `Text("Cancel")` 0 · **HV hasat** (`market.harvest.*` · `harvest.title/empty` · stringsdict `market.harvest.confirm`) «topla» · «kazanç» · şapkasız «kar» · «realiz» · «kapat» · «gerçekleş» 0 · `BEKLENEN_113` 8 TR + 1 EN çapa. Blok 339'un iki adlı istisnası silindi: `R1_ISTISNA` `market.harvest.cta.busy` (karar çıktı) · `TICARET_ISTISNA` `silkroad.merchant.open` (ilan rolünde «ticaret» 0). Taban 0a89b667'de **🔴 16**.
 - **(2) metin ✓** (§L L1 bayt bayt; eski → yeni):
