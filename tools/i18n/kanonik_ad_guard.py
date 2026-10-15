@@ -70,8 +70,12 @@ EK_TABLOLAR = [
 # "Keyboard" yalnız dünya/çip/çekmece/sekme adında, "Satoshi's Keyboard"da ve nadirlik
 # sözlü özel eşya adında kalır. 'Keyboard' bu listeden çıktı — eşya rolünde "Klavye"
 # artık ihlal değil KURAL (59 n emsali). Kalan istisnaların EN = TR'si ayrı denetimdir.
+# KARAR 103 (a)(b) (DERSLER 288, 2026-10-15; KARAR 95 trade = işlem; iOS Blok 266 eki 3):
+# TR oyuncu metninde trade/trading/trader 0; "Trade(s)" sayfa/sekme/bildirim adı **İşlem(ler)**.
+# 'Trade' bu listeden çıktı — "Trade→İşlem" artık ihlal değil KURAL (57 d · 59 n emsali);
+# tersini `karar103_guard.py` K2 denetler. 08-23'ün "Trade→Takas ✗" hükmü yaşar (takas = barter).
 KANONIK = [
-    'Streak', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',
+    'Streak', 'Core', 'Store', 'Quantum', 'LFA',
     'Orders', 'Omegatsu', 'Onegetsu', 'MUGETSU', 'Master', 'P1X', 'Gold',
     'Forge', 'CODEX',
     # Doktrin karakterleri — karar [66], 2026-08-23
