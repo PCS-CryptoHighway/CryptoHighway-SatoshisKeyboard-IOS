@@ -11,6 +11,8 @@
 //   K3 kapı kararı DEĞİŞMEDİ: önbellek `bilinmiyor` iken vuruş/bitiş önbelleği
 //      değiştirmez; `yayinda=false` kapısı her girdide kapalı kalır
 //   K4 cihaz bitti ∧ sunucu `completed:false` → TEK complete
+//   K5 garanti complete'ten ÖNCE son vuruşu (`arcade-result`) yollar — 245'ten
+//      önce bitmiş hesabın beat satırı yok, yoksa Server 409 ONBOARDING_NOT_STARTED
 //
 
 @main
@@ -81,13 +83,20 @@ struct UyanisKayitProbe {
         iddia(R.garantiOkunur(uid: "uid-1", probe: false, cihazBitti: true), "K4 oturum ∧ cihaz bitti → GET okunur")
         iddia(!R.garantiOkunur(uid: "uid-1", probe: false, cihazBitti: false), "K4 cihaz bitmedi → GET yok")
         let g = R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: true, sunucuTamamlandi: false)
-        iddia(say(g, .tamamla) == 1 && g.count == 1, "K4 cihaz bitti ∧ sunucu completed:false → TEK complete")
+        iddia(say(g, .tamamla) == 1, "K4 cihaz bitti ∧ sunucu completed:false → TEK complete")
         iddia(R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: true, sunucuTamamlandi: true).isEmpty,
               "K4 sunucu completed:true → istek yok")
         iddia(R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: true, sunucuTamamlandi: nil).isEmpty,
               "K4 sunucu cevap vermedi (404/ağ) → istek yok")
         iddia(R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: false, sunucuTamamlandi: false).isEmpty,
               "K4 cihaz bitmedi → istek yok (yarıda kalan uyanış bitiş yazmaz)")
+
+        // ── K5 · garanti: önce son vuruş, sonra complete (web 247 sırası) ──
+        iddia(R.sonVurus == "arcade-result", "K5 son vuruş arcade-result (SKVurus son vakası)")
+        iddia(g == [.vurus("arcade-result"), .tamamla], "K5 garanti sırası: beat arcade-result → complete")
+        iddia(say(g, .vurus("arcade-result")) == 1 && g.count == 2, "K5 garanti tam iki istek (1 beat + 1 complete)")
+        iddia(R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: true, sunucuTamamlandi: true).isEmpty,
+              "K5 sunucu bitti → beat de yok")
 
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
     }

@@ -35,6 +35,12 @@ ayrımı korumaz — guard satırı eski hâline dönse hiçbir ekran kırılmaz
      (`SKUyanisKapisi.bitti`) ve `GET /sk/onboarding` cevabını kurala verir;
      fikstür: cihaz bitti ∧ `completed:false` → TEK complete; `true`/düşüş/
      cihaz bitmedi → 0.
+  K5 GARANTİDE ÖNCE BEAT (T1b, orkestra 571a6c0f) — 245'ten önce uyanışı
+     bitirmiş hesabın beat satırı yok → Server `complete` 409
+     ONBOARDING_NOT_STARTED. Garanti önce son vuruşu (`arcade-result` =
+     `SKVurus` son vakası) yollar, BEKLER, sonra complete (web 247 sırası).
+     Fikstür sırayı sayar; gövde istekleri `for i in istekler { await yazBekle(i) }`
+     ile SIRAYLA bekler (ateşle-unut `forEach(yolla)` sırayı garanti etmez).
 
 ⚠ ÖLÇMEDİĞİ: isteğin sunucuya gerçekten ulaştığını (o bir oturumlu koşu işi;
   DEBUG log satırı `[skUyanis] kayıt yazıldı …`) ve Server'ın denemeyi
@@ -57,6 +63,7 @@ HESAP_KAYDI = KAYNAK / "SK/Uyanis/SKUyanisHesapKaydi.swift"
 KAPI_KURALI = KAYNAK / "SK/Cekirdek/SKUyanisKapiKurali.swift"
 KAYIT_KURALI = KAYNAK / "SK/Cekirdek/SKUyanisKayitKurali.swift"
 KOORDINATOR = KAYNAK / "Coordinators/AppCoordinator.swift"
+VURUSLAR = KAYNAK / "SK/Cekirdek/SKUyanisVuruslari.swift"
 PROBE = Path(__file__).resolve().parent / "sk_uyanis_kayit_probe.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
@@ -90,24 +97,24 @@ def fikstur_kos() -> tuple[dict[str, list[str]], str]:
                                 str(PROBE), "-o", str(cikti)], capture_output=True, text=True, env=env, timeout=240)
         if derle.returncode != 0:
             son = (derle.stderr.strip().splitlines() or ["?"])[-1]
-            return {y: [f"derlenmedi: {son}"] for y in ("K1", "K2", "K3", "K4")}, "derlenmedi"
+            return {y: [f"derlenmedi: {son}"] for y in ("K1", "K2", "K3", "K4", "K5")}, "derlenmedi"
         kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
     m = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
     if kos.returncode != 0 or not m:
-        return {y: [f"probe çöktü (çıkış {kos.returncode})"] for y in ("K1", "K2", "K3", "K4")}, "çöktü"
+        return {y: [f"probe çöktü (çıkış {kos.returncode})"] for y in ("K1", "K2", "K3", "K4", "K5")}, "çöktü"
     dusen: dict[str, list[str]] = {}
     for l in kos.stdout.splitlines():
         l = l.strip()
         if l.startswith("✕ K") and len(l) > 4:
             dusen.setdefault(l[2:4], []).append(l[2:])
-    for y in ("K1", "K2", "K3", "K4"):
+    for y in ("K1", "K2", "K3", "K4", "K5"):
         if f"✓ {y} " not in kos.stdout and y not in dusen:
             dusen[y] = ["iddia yok (fikstür kuralı sınamıyor)"]
     return dusen, f"{m.group(1)} iddia, {m.group(2)} düşen"
 
 
 def main() -> int:
-    for p in (KAPI, HESAP_KAYDI, KAPI_KURALI, KAYIT_KURALI, KOORDINATOR, PROBE):
+    for p in (KAPI, HESAP_KAYDI, KAPI_KURALI, KAYIT_KURALI, KOORDINATOR, PROBE, VURUSLAR):
         if not p.is_file():
             print(f"🔴 UYANIŞ KAYDI: VAKUM — {p.relative_to(KOK)} yok; bakılamayan kayıt temiz sayılmaz.")
             print(f"   ✕ K1 VAKUM: {p.name} yok")
@@ -117,7 +124,7 @@ def main() -> int:
     kayit = yorumsuz(HESAP_KAYDI.read_text(encoding="utf-8"))
     kural = yorumsuz(KAYIT_KURALI.read_text(encoding="utf-8"))
     koord = yorumsuz(KOORDINATOR.read_text(encoding="utf-8"))
-    yasa: dict[str, list[str]] = {"K1": [], "K2": [], "K3": [], "K4": []}
+    yasa: dict[str, list[str]] = {"K1": [], "K2": [], "K3": [], "K4": [], "K5": []}
 
     dusen, fikstur = fikstur_kos()
     for y, l in dusen.items():
@@ -193,8 +200,18 @@ def main() -> int:
                              ("sunucuTamamlandi: cevap?.completed", "sunucu `completed`ını kurala vermiyor")):
             if parca not in gar:
                 yasa["K4"].append(f"`bitisiGarantile` {neden}")
-        if gar.count("forEach(yolla)") != 1:
-            yasa["K4"].append("`bitisiGarantile` istekleri tek `forEach(yolla)` ile göndermiyor")
+        if not re.search(r"for (\w+) in istekler \{ await yazBekle\(\1\) \}", gar) or "forEach(yolla)" in gar:
+            yasa["K5"].append("`bitisiGarantile` istekleri sırayla beklemiyor (`for i in istekler { await yazBekle(i) }`)")
+    # K5 — son vuruş adı `SKVurus`un son vakasıyla aynı
+    vur = yorumsuz(VURUSLAR.read_text(encoding="utf-8"))
+    vakalar = re.findall(r'^\s*case (\w+)(?: = "([\w-]+)")?\s*$', vur[vur.find("enum SKVurus"):], flags=re.M)
+    son = (vakalar[-1][1] or vakalar[-1][0]) if vakalar else None
+    m = re.search(r'static let sonVurus = "([\w-]+)"', kural)
+    if not m or m.group(1) != son:
+        yasa["K5"].append(f"`SKUyanisKayitKurali.sonVurus` ({m.group(1) if m else '—'}) `SKVurus` son vakası ({son}) değil")
+    y2 = govde(kayit, "private static func yazBekle(") or ""
+    if y2.count('"/sk/onboarding/beat"') != 1 or y2.count('"/sk/onboarding/complete"') != 1:
+        yasa["K5"].append("`yazBekle` beat ve complete uç noktalarını birer kez eşlemiyor")
 
     kirmizi = [(y, l) for y, l in yasa.items() if l]
     print(f"ⓘ UYANIŞ KAYDI: kural fikstürü {fikstur} · yazanlar vurusYaz/tamamlaYaz/bitisiGarantile")
