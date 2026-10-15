@@ -91,5 +91,6 @@
 # hours/other) → silindi; nöbette ONAY53 (rol_sozu_319 ters kural: deftere dönerse ya da değer saparsa 🔴).
 # 2 DÜZELT (§B-1, KARAR 57 K1 · 113 b: lazerin claim fiili «topla»; EN "take it" değişmez) yeni metinle bekler
 # (sonraki okuma, onay 54+): blurb ve blurb.tavan «dön ve al» → «dön ve topla»; laser_claim_parity T5 (claim rolünde «al» 0).
-CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.laser.blurb	Lazer, senin kurduğun şeyle çalışır — dön ve topla.
-CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	lfa.laser.blurb.tavan/NSStringLocalizedFormatKey	Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.
+# Onay 54 (DENETIM-TR-ONAY-54-IOS-2026-10-15 §A/§L, başka göz; KARAR 81 c): 2/2 ONAY (onay 53 §B-1: blurb · blurb.tavan
+# biçimi «dön ve topla») → silindi. Defter 0 satır; nöbette ONAY54 (rol_sozu_319 ters kural + değer bayt bayt);
+# claim rolü laser_claim_parity T5 kalır.

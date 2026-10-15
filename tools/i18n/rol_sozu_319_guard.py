@@ -117,6 +117,9 @@
      `lfa.laser.harvestBody` · #4 stringsdict `lfa.laser.blurb.tavan/hours/
      other`) → `ONAY53` ters kural + değer bayt bayt. 2 DÜZELT (§B-1 «dön ve
      topla») yeni metinle defterde bekler; claim rolü `laser_claim_parity` T5.
+     Onay 54 (DENETIM-TR-ONAY-54-IOS-2026-10-15 §A/§L): §B-1'in 2 satırı
+     (`lfa.laser.blurb` · stringsdict `lfa.laser.blurb.tavan` biçimi) 2/2
+     ONAY → `ONAY54` ters kural + değer bayt bayt. Defter 0 satır.
   KB KATEGORİ BAŞLIĞI (onay 50 §B-1 · KARAR 103 a · 57 f) — `SideMenuView`
      `CollapsibleMenuSection(title:)` başlığının ürettiği anahtar (`-` → boşluk,
      `.kod` büyük harf) EN ve TR tablosunda VAR; `initiallyExpanded` ve
@@ -410,6 +413,13 @@ ONAY50: dict[tuple[str, str], str] = {k: v for k, v in BEKLENEN_347.items() if k
 ONAY53: dict[tuple[str, str], str] = {
     (LZ, "lfa.laser.harvestBody"): "Sen yokken lazerin ürettiği.",
     (LZ_DICT_ONAY52, "lfa.laser.blurb.tavan/hours/other"): "%d saat",
+}
+# Onay 54 (DENETIM-TR-ONAY-54-IOS-2026-10-15 §A/§L, başka göz; KARAR 81 c): onay 53 §B-1'in 2 satırı 2/2 ONAY → defterden
+# çıktı. Ters kural: deftere dönerse 🔴; değer bayt bayt (claim fiili «topla»; rol nöbeti laser_claim_parity T5).
+ONAY54: dict[tuple[str, str], str] = {
+    (LZ, "lfa.laser.blurb"): "Lazer, senin kurduğun şeyle çalışır — dön ve topla.",
+    (LZ_DICT_ONAY52, "lfa.laser.blurb.tavan/NSStringLocalizedFormatKey"):
+        "Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.",
 }
 # KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
 SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
@@ -1127,6 +1137,15 @@ def main() -> int:
             bulgu.append(f"K1 onaylı (onay 53) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
     if len(ONAY53) != 2:
         bulgu.append(f"V1 VAKUM onay 53 onaylı {len(ONAY53)} ≠ 2")
+    # Onay 54: onay 53 §B-1'in 2 satırı onaylı → defterde olmamalı, değer bayt bayt.
+    for (ad, a) in sorted(set(ONAY54) & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 54) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a), bek in sorted(ONAY54.items()):
+        v = onayli_deger(ad, a)
+        if v != bek:
+            bulgu.append(f"K1 onaylı (onay 54) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
+    if len(ONAY54) != 2:
+        bulgu.append(f"V1 VAKUM onay 54 onaylı {len(ONAY54)} ≠ 2")
 
     # KB · yan menü kategori başlığı (onay 50 §B-1)
     try:
