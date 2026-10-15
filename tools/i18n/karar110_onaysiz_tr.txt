@@ -139,3 +139,14 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.avatar.choose	b
 CryptoHighway/Localization/tr.lproj/Localizable.strings	silkroad.merchant.note	Alıcı için not ekle (isteğe bağlı)
 CryptoHighway/Localization/tr.lproj/Localizable.strings	account.delete.reauth	Hesabını kalıcı olarak silmek için kimliğini yeniden doğrula.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	auth.name.placeholder	Adını yaz
+# iOS Blok 351 D-2 (onay 49 §D-2 · KARAR 57 bir rol bir söz): EN "… didn't settle" rolü TR'de iki sözdü («yerleşmedi» 2 ·
+# «tamamlanamadı» 4 · delist «kaldırılamadı» 1) → 7 anahtar tek söz «tamamlanmadı» = origin/sk-ios-feda-266 3fd7fa81 baytı
+# (Blok 266 L2 728a4596, KARAR 98/99/101 «didn't settle» tek söz); birleşimde aynı bayt. market.err.trade onay 49 onayı
+# yeniden açık (ACILAN_351). Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	trade.fault.rejectBid	Ret tamamlanmadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	orders.mine.fault.cancel	Geri çekme tamamlanmadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	trade.fault.cancelBid	Geri çekme tamamlanmadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	trade.fault.acceptBid	Satış tamamlanmadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.list	İlan tamamlanmadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.delist	İlan kaldırma tamamlanmadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.trade	İşlem tamamlanmadı

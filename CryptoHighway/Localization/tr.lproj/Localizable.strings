@@ -910,7 +910,7 @@
 "auth.gate.usernameTakenTitle" = "Bu kullanıcı adı az önce alındı";
 "auth.gate.usernameTakenBody" = "Sen avatarını seçerken başkası bu adı kaydetti. Yeni bir ad seç ve devam et.";
 "auth.gate.changeUsername" = "Kullanıcı adını değiştir";
-"trade.fault.rejectBid" = "Ret işlemi tamamlanamadı";
+"trade.fault.rejectBid" = "Ret tamamlanmadı";
 "trade.bid.cancel.a11y" = "Bu teklifi geri çek";
 "orders.mine.title" = "EMİRLERİM";
 "common.cancel" = "İptal";
@@ -953,7 +953,7 @@
 "orders.mine.confirm.buy" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
 "orders.mine.confirm.sell" = "İlanı geri çekmek istiyor musun? Tuttuğu eşyalar sana geri döner.";
 "orders.mine.cancel.a11y" = "Bu emri geri çek";
-"orders.mine.fault.cancel" = "Geri çekme tamamlanamadı";
+"orders.mine.fault.cancel" = "Geri çekme tamamlanmadı";
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
 "notif.prefs.loadFailTitle" = "Bildirim ayarların yüklenemedi";
@@ -973,8 +973,8 @@
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
 "trade.bid.reject.confirm" = "Bu teklifi reddetmek istiyor musun? Tuttuğu Sanal $ teklif sahibine geri döner.";
 "trade.bid.accept.confirm" = "Bu teklifi kabul etmek istiyor musun? Eşya teklif sahibine gider, karşılığındaki Sanal $ sana gelir.";
-"trade.fault.cancelBid" = "Geri çekme tamamlanamadı";
-"trade.fault.acceptBid" = "Satış tamamlanamadı";
+"trade.fault.cancelBid" = "Geri çekme tamamlanmadı";
+"trade.fault.acceptBid" = "Satış tamamlanmadı";
 "account.delete.confirm.body" = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";
 "Open Orders" = "Açık Emirler";
 "Show" = "Göster";
@@ -2570,9 +2570,9 @@
 "balance.purse" = "KESEN  %@";
 "asc.vanguardWitness" = "VANGUARD BU YÜKSELİŞE TANIK";
 "asc.markedAmong" = "%1$@ %2$@ ARASINDA İŞARETLENDİ";
-"market.err.list" = "İlan yerleşmedi";
-"market.err.delist" = "İlan kaldırılamadı";
-"market.err.trade" = "İşlem yerleşmedi";
+"market.err.list" = "İlan tamamlanmadı";
+"market.err.delist" = "İlan kaldırma tamamlanmadı";
+"market.err.trade" = "İşlem tamamlanmadı";
 "market.delete.title" = "İlan Silinsin mi?";
 "market.delete.body" = "İlanın pazardan kaldırılacak.\n Bu işlem geri alınamaz.";
 "market.joinedCaravan" = "KERVANINA KATILDI";

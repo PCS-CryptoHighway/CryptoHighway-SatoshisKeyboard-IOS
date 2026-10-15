@@ -128,6 +128,9 @@
      (Reader) + çoğul özne 3 (hitap değil); istisna «siz»i kaybederse BAYAT 🔴.
      41 satır «sen»e indi; metin origin/sk-ios-feda-266 (3fd7fa81, 224 zinciri
      ucu) ile bayt bayt (`BEKLENEN_351`; birleşimde çakışma yok), defterde.
+  ST "DIDN'T SETTLE" (iOS Blok 351 D-2 · KARAR 57) — EN değeri "… didn't
+     settle" olan her anahtarın TR'si «tamamlanmadı» ile biter (266 baytı,
+     `BEKLENEN_351_D2` 7); TR'de «yerleşme…» · «tamamlanamadı» · «kaldırılamadı» 0.
   KB KATEGORİ BAŞLIĞI (onay 50 §B-1 · KARAR 103 a · 57 f) — `SideMenuView`
      `CollapsibleMenuSection(title:)` başlığının ürettiği anahtar (`-` → boşluk,
      `.kod` büyük harf) EN ve TR tablosunda VAR; `initiallyExpanded` ve
@@ -371,7 +374,7 @@ BEKLENEN_344: dict[tuple[str, str], str] = {
     (LZ, "guide.subs.i3"): "Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner",
     (LZ, "showcase.limit.full"): "Dolu — değiştirmek için bir yuvayı boşalt.",
     (LZ, "settings.graphics.preset.d.performance.4"): "Pop, flash ve slash kalır — okunurluktan ödün verilmez",
-    (LZ, "market.err.trade"): "İşlem yerleşmedi",
+    (LZ, "market.err.trade"): "İşlem tamamlanmadı",  # 351 D-2 (266 baytı; onay 49 onayı yeniden açık)
     (LZ, "etiket.trade"): "İŞLEM",
     # iOS Blok 351 D-1: «siz» → «sen» (266 baytı); onay 49 onayı yeniden açık (ACILAN_351), «takas» 0 sürer.
     (LZ, "Securely link a wallet to trade and\n manage your assets."):
@@ -539,7 +542,22 @@ BEKLENEN_351: dict[tuple[str, str], str] = {
         "Adını yaz",
 }
 # Onay 49'un yeniden açılan satırı (351 D-1: «siz» → «sen»): ONAY49 kümesinden çıkar, yeni bayt defterde bekler.
-ACILAN_351: set[tuple[str, str]] = {(LZ, "Securely link a wallet to trade and\n manage your assets.")}
+ACILAN_351: set[tuple[str, str]] = {(LZ, "Securely link a wallet to trade and\n manage your assets."),
+                                    (LZ, "market.err.trade")}
+# ST — iOS Blok 351 D-2 (onay 49 §D-2 · KARAR 57): EN "… didn't settle" rolü TR'de tek söz «tamamlanmadı»
+# (266 baytı, Blok 266 L2 KARAR 98/99/101). Rol EN değerinden ölçülür; TR'de «yerleş…» · «tamamlanamadı» 0.
+ST_EN = re.compile(r"(?i)\bdidn['’]t settle\.?$")
+ST_SOZ = "tamamlanmadı"
+ST_YASAK = re.compile(r"(?i)yerleşme|tamamlanamad|kaldırılamad")
+BEKLENEN_351_D2: dict[tuple[str, str], str] = {
+    (LZ, "trade.fault.rejectBid"): "Ret tamamlanmadı",
+    (LZ, "orders.mine.fault.cancel"): "Geri çekme tamamlanmadı",
+    (LZ, "trade.fault.cancelBid"): "Geri çekme tamamlanmadı",
+    (LZ, "trade.fault.acceptBid"): "Satış tamamlanmadı",
+    (LZ, "market.err.list"): "İlan tamamlanmadı",
+    (LZ, "market.err.delist"): "İlan kaldırma tamamlanmadı",
+    (LZ, "market.err.trade"): "İşlem tamamlanmadı",
+}
 # Onay 53 (DENETIM-TR-ONAY-53-2026-10-15 §A/§L, başka göz; KARAR 81 c): iOS 2/4 ONAY → defterden çıktı. Ters kural:
 # deftere dönerse 🔴; değer bayt bayt. §B-1 DÜZELT (blurb · blurb.tavan «dön ve topla») defterde bekler (onay 54+).
 ONAY53: dict[tuple[str, str], str] = {
@@ -1325,6 +1343,21 @@ def main() -> int:
             bulgu.append(f"ÇAPA 351 TR {a[:50]} «{(v or '—')[:60]}» ≠ 266 baytı «{bek[:60]}» (birleşim çakışır)")
     if len(BEKLENEN_351) != 41:
         bulgu.append(f"V1 VAKUM BEKLENEN_351 {len(BEKLENEN_351)} ≠ 41")
+
+    # ST · "didn't settle" rolü tek söz (iOS Blok 351 D-2 · KARAR 57)
+    st_rol = sorted(a for (ad, a), v in en_harita.items() if ad == LZ_EN and ST_EN.search(v))
+    for a in st_rol:
+        v = tr_harita.get((LZ, a)) or ""
+        if not v.endswith(ST_SOZ):
+            bulgu.append(f"ST {a[:50]} «{v[:50]}» — EN \"didn't settle\" rolü TR'de «{ST_SOZ}» (KARAR 57 bir rol bir söz)")
+    for ad, a, v in tr:
+        if ST_YASAK.search(v):
+            bulgu.append(f"ST {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:50]}» ikinci söz — «{ST_SOZ}» (KARAR 57)")
+    if set(st_rol) != {a for (_, a) in BEKLENEN_351_D2}:
+        bulgu.append(f"ST VAKUM rol anahtarları {len(st_rol)} ≠ çapa {len(BEKLENEN_351_D2)} (EN rolü değişti: çapayı ölç)")
+    for (ad, a), bek in sorted(BEKLENEN_351_D2.items()):
+        if tr_harita.get((ad, a)) != bek:
+            bulgu.append(f"ÇAPA 351 D-2 {a} «{(tr_harita.get((ad, a)) or '—')[:40]}» ≠ 266 baytı «{bek}»")
 
     # AS · «alım-satım» 0 (onay 50 §D-3 · KARAR 103 d)
     for ad, a, v in tr:
