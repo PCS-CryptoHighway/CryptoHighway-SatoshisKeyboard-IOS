@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""ROL SÖZÜ NÖBETİ 2 — iOS Blok 319 (KARAR 110 L1; Denetim 316 §A–§F)
+
+═══ NEDEN ═════════════════════════════════════════════════════════════════
+ Denetim 316 aynı rolün iOS'ta iki-üç sözle yazıldığını ölçtü (KARAR 57: bir
+ EN rol her TR yüzeyde tek söz):
+   gate      «kapı» 15 satır ↔ «kontrol» 2 + «geçit» 1
+   drop      «düşüş/düşer» 43 satır ↔ «drop» + TR ek 55 satır (aynı ekranda iki söz)
+   PnL       «Gerçekleşmemiş/Gerçekleşmiş PnL» ↔ KARAR 101 «Sonuçlanmış»
+   son değer «son bilinen fiyat» ↔ KARAR 97 «son görülen»
+   dōjō      EN'de makronsuz «dojo/DOJO» 5 · TR'de kesmesiz «Dōjōda» 1
+ KARAR 110 (a)(b)(c)(d)(f) tek sözü seçti; bu nöbet her rolü ölçer.
+
+═══ YASALAR ═══════════════════════════════════════════════════════════════
+  A1 KAPI ÇAPASI — gate rolündeki çapa satırları TR'de bayt bayt BEKLENEN.
+  A2 KAPI ROLÜ — EN değeri «gate» ADI taşıyan her anahtarın (fiil «gates»
+     hariç) TR'si «kapı/KAPI» taşır; «kilit», «geçit/geçid», «kontrol» (fiil
+     «kontrol et» = EN "Check" ayrı rol) 0. Unvan EN = TR adıyla istisna.
+  B1 DÜŞÜŞ — TR değerlerinde (tr.lproj tablo + stringsdict · ContentPacks TR
+     tablo · ContentPacks JSON TR alanı) «drop» (her biçim, ekli/eksiz,
+     büyük/küçük) 0. Server aynası satırlar ADIYLA geçici istisna (İ2).
+  C1 PnL — TR'de «Gerçekleşm… PnL/PNL», «Unrealized/Realized», «realize ed» 0;
+     çapa satırları BEKLENEN (Açık PnL · Sonuçlanmış PnL).
+  D1 SON GÖRÜLEN — TR'de «son bilinen» 0; `terminal.err.stalled.body` BEKLENEN.
+  F1 DŌJŌ — EN ve TR değerlerinde makronsuz «dojo/DOJO» 0 (anahtar metni
+     sayılmaz); TR'de kesmesiz ek («Dōjōda», «DŌJŌDA») 0; EN çapaları BEKLENEN.
+  K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
+     bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
+     yazan oturum satırı çıkarmaz, onay = ayrı okuma). Çapa TR satırları defterde.
+  İ1 İSTİSNA — yalnız ISTISNA'da, adıyla; iOS değeri artık «drop» taşımıyorsa
+     bayat 🔴 (istisnayı sil).
+  İ2 SERVER AYNASI ÖLÇÜLÜR — iOS değeri Server kaynağında TAM literal olarak
+     durmalı. Server «düşüş» yazdıysa 🔴 «SERVER DİLİMİ İNDİ — aynayı yeniden
+     üret, istisnayı sil»; ikisi de yoksa 🔴 AYRIŞMA.
+  V1 VAKUM — tr tablo ≥ 20 · taranan TR ≥ 3000 · taranan EN ≥ 3000 ·
+     gate EN satırı ≥ 15 · defter ≥ 60 · Server kökü okunur.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+LOC = KOK / "CryptoHighway" / "Localization"
+PAKET = KOK / "ContentPacks"
+DEFTER = KOK / "tools" / "i18n" / "karar110_onaysiz_tr.txt"
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+LZ = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+LZ_EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+
+# A1 · C1 · D1 · F1 — TR çapaları (Denetim 316 §A(b) · §C(b) · §D D2 · §F(a), bayt bayt).
+BEKLENEN_TR: dict[tuple[str, str], str] = {
+    (LZ, "forge.rfm.exempt"): "Refine Master kendi kapısından muaftır.",
+    (LZ, "RefineMaster is exempt from this check"): "Refine Master kendi kapısından muaftır.",
+    (LZ, "guest.entry.disabledBody"): "Misafir kapısı mühürlü. Hesap aç — kazandığın her şey saklanır.",
+    (LZ, "pnl.unrealized"): "Açık PnL",
+    (LZ, "pnl.realized"): "Sonuçlanmış PnL",
+    (LZ, "wallet.unrealizedPnl"): "Açık PNL",
+    (LZ, "Unrealized PNL"): "Açık PNL",
+    (LZ, "terminal.err.stalled.body"): "Sinyal yeniden eşitleniyor — son görülen fiyat gösteriliyor.",
+    (LZ, "a11y.esc.hint"): "Dōjō'da kalmak için basılı tut. Çıkmak için yine basılı tut.",
+}
+# F1 — EN çapaları (§F(a): dōjō iki dilde tek yazım).
+BEKLENEN_EN: dict[tuple[str, str], str] = {
+    (LZ_EN, "handoff.provisions.body"): "Return to the dōjō",
+    (LZ_EN, "dojo.return.cta"): "Return to the dōjō",
+    (LZ_EN, "nav.esc.dojo"): "DŌJŌ",
+    (LZ_EN, "item.band.equippedDojo"): "EQUIPPED · DŌJŌ SLOT %d",
+}
+
+# A2 · unvan: EN = TR özel ad (Tally sigil adı), «kapı» istemez.
+GATE_ISTISNA = {("CryptoHighway/Localization/tr.lproj/Tally.strings", "tally.sigil.the-gate.name")}
+
+GUN = "src/content/gun-defteri/gun-defteri.icerik.ts"
+CIPLAK = "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts"
+# İ1 · (göreli yol, anahtar/JSON yolu) → Server kaynağı. Boşaltmak serbest; eklemek karar.
+# Server dilimi gerekir (Blok 319 raporu: «Server sonrası ayna»); Server düzeltince İ2 kırmızı yanar.
+ISTISNA: dict[tuple[str, str], str] = {
+    ("CryptoHighway/Localization/tr.lproj/BareChain.strings", "barechain.note.return"): CIPLAK,
+    ("ContentPacks/ciplak-zincir/BareChain.tr.strings.pending", "barechain.note.return"): CIPLAK,
+    ("ContentPacks/ciplak-zincir/ciplak-zincir-icerik.json", "metinler/barechain.note.return/TR"): CIPLAK,
+    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): GUN,
+    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.day.capFull.hxp"): GUN,
+    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "metinler/5/trMetin"): GUN,
+}
+
+STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
+DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)
+TR_ALAN = re.compile(r"(^tr[A-Z])|(^TR$)|(_TR(_|$))")
+EN_ALAN = re.compile(r"(^en[A-Z])|(^EN$)|(_EN(_|$))")
+TS_BITISIK = re.compile(r"['\"`]\s*\+\s*\n\s*['\"`]")
+
+DROP = re.compile(r"(?i)(?<![a-z0-9_.-])drop")
+GATE_AD = re.compile(r"\b(?:gate|Gate|GATE)\b")
+GATE_YASAK = re.compile(r"[Kk]ilit|KİLİT|[Gg]eçi[dt]|GEÇİ[DT]|[Kk]ontrol(?!\s+et)|KONTROL(?!\s+ET)")
+KAPI = re.compile(r"kapı|Kapı|KAPI")
+PNL_YASAK = re.compile(r"[Gg]erçekleşm\w*\s+P[Nn]L|GERÇEKLEŞM\w*\s+PNL|(?i:\b(?:un)?realized\b)|realize ed")
+SON_BILINEN = re.compile(r"(?i)son bilinen")
+DOJO_DUZ = re.compile(r"\b(?:[Dd]ojo|DOJO)\b")
+DOJO_KESMESIZ = re.compile(r"[Dd]ōjō(?=[a-zçğıöşü])|DŌJŌ(?=[A-ZÇĞİÖŞÜ])")
+
+
+def coz(v: str) -> str:
+    return v.replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
+
+
+def tablo(yol: pathlib.Path) -> list[tuple[str, str]]:
+    cikti = []
+    for s in yol.read_text(encoding="utf-8").splitlines():
+        m = STRINGS_SATIR.match(s)
+        if m:
+            cikti.append((coz(m.group(1)), coz(m.group(2))))
+    return cikti
+
+
+def json_alan(o, yol: list, rx: re.Pattern, cikti: list) -> None:
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if isinstance(v, str) and rx.search(k):
+                cikti.append(("/".join(map(str, yol + [k])), v))
+            else:
+                json_alan(v, yol + [k], rx, cikti)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            # Kimlikli nesne listesi: yol okunur olsun (`metinler/<id>/TR`); yoksa sıra numarası.
+            ad = v.get("id") if isinstance(v, dict) and isinstance(v.get("id"), str) else i
+            json_alan(v, yol + [ad], rx, cikti)
+
+
+def literal(metin: str, s: str) -> bool:
+    """`s` Server kaynağında TAM bir dize literali olarak duruyor mu (alt dize yetmez)."""
+    t = ("'", '"', "`")
+    adaylar = {s, s.replace("'", "\\'")}
+    return any(a + x + b in metin for x in adaylar for a in t for b in t)
+
+
+def topla(dil: str, bulgu: list[str]) -> tuple[list[tuple[str, str, str]], dict[str, int]]:
+    """(göreli yol, anahtar, değer) — tablo + stringsdict + ContentPacks tablo + JSON alanı."""
+    degerler: list[tuple[str, str, str]] = []
+    sayac = {"tablo": 0, "dict": 0, "paket": 0, "json": 0}
+    for p in sorted(LOC.glob(f"{dil}.lproj/*.strings")):
+        sayac["tablo"] += 1
+        degerler += [(str(p.relative_to(KOK)), a, v) for a, v in tablo(p)]
+    for p in sorted(LOC.glob(f"{dil}.lproj/*.stringsdict")):
+        sayac["dict"] += 1
+        for i, v in enumerate(DICT_DEGER.findall(p.read_text(encoding="utf-8"))):
+            degerler.append((str(p.relative_to(KOK)), f"<string #{i}>", v))
+    for p in sorted({q for q in PAKET.rglob(f"*.{dil}.strings*") if q.is_file()}):
+        sayac["paket"] += 1
+        degerler += [(str(p.relative_to(KOK)), a, v) for a, v in tablo(p)]
+    rx = TR_ALAN if dil == "tr" else EN_ALAN
+    for p in sorted(q for q in PAKET.rglob("*-icerik*.json") if q.is_file()):
+        try:
+            veri = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            bulgu.append(f"V1 {p.relative_to(KOK)} JSON okunamadı ({e}) — ölçülemedi")
+            continue
+        alanlar: list = []
+        json_alan(veri, [], rx, alanlar)
+        sayac["json"] += len(alanlar)
+        degerler += [(str(p.relative_to(KOK)), a, v) for a, v in alanlar]
+    return degerler, sayac
+
+
+def defter_oku(bulgu: list[str]) -> list[tuple[str, str, str]]:
+    if not DEFTER.is_file():
+        bulgu.append(f"K1 DEFTER YOK: {DEFTER.relative_to(KOK)} (KARAR 81: yeni TR satırlar onaysız deftere)")
+        return []
+    satirlar = []
+    for n, s in enumerate(DEFTER.read_text(encoding="utf-8").splitlines(), 1):
+        if not s.strip() or s.startswith("#"):
+            continue
+        parca = s.split("\t")
+        if len(parca) != 3:
+            bulgu.append(f"K1 DEFTER satır {n} biçimi bozuk (tablo<TAB>anahtar<TAB>değer)")
+            continue
+        satirlar.append((parca[0], coz(parca[1]), coz(parca[2])))
+    return satirlar
+
+
+def main() -> int:
+    bulgu: list[str] = []
+    tr, tr_sayac = topla("tr", bulgu)
+    en, en_sayac = topla("en", bulgu)
+    tr_harita = {(ad, a): v for ad, a, v in tr}
+    en_harita = {(ad, a): v for ad, a, v in en}
+
+    # A1 · C1 · D1 · F1 çapaları
+    for (ad, a), bek in BEKLENEN_TR.items():
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA TR {a} «{(v or '—')[:60]}» ≠ «{bek}» (KARAR 110)")
+    for (ad, a), bek in BEKLENEN_EN.items():
+        v = en_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA EN {a} «{(v or '—')[:60]}» ≠ «{bek}» (KARAR 110 f)")
+
+    # A2 · gate rolü
+    gate_n = 0
+    for ad, a, ven in en:
+        if not ad.endswith(".strings") or "/en.lproj/" not in ad or not GATE_AD.search(ven):
+            continue
+        gate_n += 1
+        tad = ad.replace("/en.lproj/", "/tr.lproj/")
+        vtr = tr_harita.get((tad, a))
+        if vtr is None or (tad, a) in GATE_ISTISNA:
+            continue
+        if not KAPI.search(vtr) or GATE_YASAK.search(vtr):
+            bulgu.append(f"A2 {tad.rsplit('/', 1)[-1]} {a[:50]} «{vtr[:60]}» gate = «kapı» (KARAR 110 a)")
+
+    # B1 · C1 · D1 · F1 (TR) + İ1
+    goruldu: dict[tuple[str, str], str] = {}
+    for ad, a, v in tr:
+        if DROP.search(v):
+            if (ad, a) in ISTISNA:
+                goruldu[(ad, a)] = v
+            else:
+                bulgu.append(f"B1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» drop → düşüş (KARAR 110 b)")
+        if PNL_YASAK.search(v):
+            bulgu.append(f"C1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → Açık / Sonuçlanmış PnL (KARAR 110 c)")
+        if SON_BILINEN.search(v):
+            bulgu.append(f"D1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → «son görülen» (KARAR 110 d)")
+        if DOJO_DUZ.search(v) or DOJO_KESMESIZ.search(v):
+            bulgu.append(f"F1 TR {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → dōjō, ek düz kesmeyle (KARAR 110 f)")
+    for ad, a, v in en:
+        if DOJO_DUZ.search(v):
+            bulgu.append(f"F1 EN {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → dōjō/DŌJŌ (KARAR 110 f)")
+
+    # İ1 · İ2
+    sunucu = ortak_kok("ev")
+    server_metin: dict[str, str | None] = {}
+    for (ad, a), kaynak in ISTISNA.items():
+        if (ad, a) not in goruldu:
+            bulgu.append(f"İ1 İSTİSNA BAYAT: {ad} {a} artık «drop» taşımıyor — istisnayı sil")
+            continue
+        if kaynak not in server_metin:
+            yol = sunucu / kaynak
+            server_metin[kaynak] = TS_BITISIK.sub("", yol.read_text(encoding="utf-8")) if yol.is_file() else None
+        metin = server_metin[kaynak]
+        v = goruldu[(ad, a)]
+        if metin is None:
+            bulgu.append(f"İ2 Server {kaynak} okunamadı ({sunucu.name}) — istisna ölçülemedi, temiz DEĞİL")
+        elif literal(metin, v):
+            pass  # Server'da da «drop» — geçici istisna geçerli (Server dilimi gerekir)
+        elif DROP.sub("düşüş", v) != v and any(literal(metin, DROP.sub(y, v)) for y in ("düşüş", "Düşüş")):
+            bulgu.append(f"İ2 SERVER DİLİMİ İNDİ: {ad} {a} — Server {kaynak} «düşüş» yazıyor; "
+                         "iOS aynasını yeniden üret ve istisnayı sil")
+        else:
+            bulgu.append(f"İ2 AYRIŞMA: {ad} {a} «{v[:50]}» Server {kaynak} içinde TAM literal değil")
+
+    # K1 defter
+    defter = defter_oku(bulgu)
+    defter_anahtar = set()
+    for ad, a, v in defter:
+        defter_anahtar.add((ad, a))
+        guncel = tr_harita.get((ad, a))
+        if guncel is None:
+            bulgu.append(f"K1 DEFTER {a[:50]} {ad} içinde yok")
+        elif guncel != v:
+            bulgu.append(f"K1 DEFTER BAYAT {a[:50]}: defter «{v[:40]}» ≠ tablo «{guncel[:40]}»")
+    for (ad, a) in BEKLENEN_TR:
+        if (ad, a) not in defter_anahtar:
+            bulgu.append(f"K1 çapa {a[:50]} onaysız defterde yok (KARAR 81)")
+
+    # V1
+    taranan_tr = len(tr)
+    taranan_en = len(en)
+    for ad, sayi, alt in (("tr tablo", tr_sayac["tablo"], 20), ("taranan TR değer", taranan_tr, 3000),
+                          ("taranan EN değer", taranan_en, 3000), ("gate EN satırı", gate_n, 15),
+                          ("defter satırı", len(defter), 60)):
+        if sayi < alt:
+            bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
+
+    ozet = (f"TR {taranan_tr} değer ({tr_sayac['tablo']} tablo + {tr_sayac['dict']} dict + "
+            f"{tr_sayac['paket']} paket + {tr_sayac['json']} JSON alanı) · EN {taranan_en} · gate EN {gate_n} · "
+            f"çapa TR {len(BEKLENEN_TR)} EN {len(BEKLENEN_EN)} · defter {len(defter)} · "
+            f"Server aynası istisna {len(ISTISNA)}")
+    if bulgu:
+        print(f"🔴 rol_sozu_319_guard: {len(bulgu)} bulgu [{ozet}]")
+        for b in bulgu:
+            print("   ·", b)
+        return 1
+    print(f"✅ rol_sozu_319_guard: kapı · düşüş · Açık/Sonuçlanmış PnL · son görülen · dōjō tek söz [{ozet}]")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
