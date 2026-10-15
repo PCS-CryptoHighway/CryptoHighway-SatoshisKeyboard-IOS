@@ -33,10 +33,9 @@
      `Stop Loss` «Zarar Durdur» (EN etiket harf düzeni).
   H1 GERÇEKLEŞ (iOS Blok 336 · KARAR 104 / 110 c) — realize/PnL rolünde TR
      «gerçekleş…» 0. TR değerinde «gerçekleş» yalnız ADIYLA: başka rol
-     (`H1_ROL`: emir dolumu fill · perform · olmak) ya da Server aynası bekleyen
-     (`H1_SERVER`: `sk.*` i18n satırı; Server kökündeki JSON değeri hâlâ
-     «gerçekleş» taşımalı — Server düzeltince 🔴 «SERVER DİLİMİ İNDİ», `ayna.py
-     --i18n` koş, istisnayı sil). Yeni satır ya da bayat istisna 🔴.
+     (`H1_ROL`: emir dolumu fill · perform · olmak). Realize/PnL rolündeki iki
+     `sk.*` satırı Server 241 baytına indi (`ayna.py` SERVER_ONCE). Yeni satır
+     ya da bayat istisna 🔴.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -221,13 +220,9 @@ H1_ROL: dict[tuple[str, str], str] = {
     ("CryptoHighway/Localization/tr.lproj/SKBtcFall.strings", "btcfall.void.ledger"):
         "EN could not have happened — realize rolü değil",
 }
-# Server aynası bekleyen: iOS satırı → Server `src/content/sk/i18n/tr/<grup>.json` anahtarı.
-# Server 241 (f3fd4ccc) ikisini düzeltti (RN 334 55a9038f aynı bayt) ama 313 kökünde yok;
-# ayna.py --i18n yalnız tek kökten yazar (bkz. DURUM Blok 336).
-H1_SERVER: dict[tuple[str, str], tuple[str, str]] = {
-    (LZ, "sk.m3.piyasa.board.bos"): ("m3.json", "piyasa.board.bos"),
-    (LZ, "sk.pro.tus.realizeAll"): ("pro.json", "tus.realizeAll"),
-}
+# Server aynası bekleyen satırlar (sk.m3.piyasa.board.bos · sk.pro.tus.realizeAll) Blok 336'da
+# Server 241 baytına indi; ölçüleri `ayna.py` › SERVER_ONCE'da (Server inince kendiliğinden kırmızı).
+H1_SERVER: dict[tuple[str, str], tuple[str, str]] = {}
 
 BEKLENEN_333: dict[tuple[str, str], str] = {
     (LZ, "Take Profit"): "Kâr Al",

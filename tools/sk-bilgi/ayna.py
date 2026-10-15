@@ -301,6 +301,17 @@ STRINGSDICT = {d: KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Local
                for d in DILLER}
 COGUL_BAS = "\t<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->"
 COGUL_SON = "\t<!-- ── /sk.* çoğul aynası ── -->"
+# SERVER'DAN ÖNCE İNEN (iOS Blok 336, orkestra 10-16; 317/319 kalıbı): iOS satırı
+# Server'ın İLERİ dalındaki metni taşır, dalın Server kökü henüz taşımıyor. Satır
+# yalnız bu baytla ölçülür (fark sayılmaz, hedef özeti Server değeriyle hesaplanır,
+# `--i18n` yazımı ezmez). Kök bu metni yazınca 🔴 «SERVER İNDİ — istisnayı sil»;
+# iOS satırı bu bayttan saparsa normal fark. Server 241 (f3fd4ccc) inince silinir.
+SERVER_ONCE: dict[tuple[str, str], tuple[str, str]] = {
+    ("tr", "sk.m3.piyasa.board.bos"): ("BOŞ · BUGÜN SONUÇLANMIŞ İŞLEM YOK",
+                                       "Server 241 f3fd4ccc m3.json (KARAR 110 c) · RN 334 55a9038f"),
+    ("tr", "sk.pro.tus.realizeAll"): ("Tümünü Kapat",
+                                      "Server 241 pro.json (KARAR 104: realize = kapat) · RN 334 55a9038f"),
+}
 I18N_EN_AZ = 700           # vakum çapası: bugün 862; katalog bir turda yarılanırsa nöbet görsün
 
 # `"sk.grup.anahtar" = "değer";` — tohumun ve A4'ün düzenli ifadesiyle BİREBİR.
@@ -643,12 +654,16 @@ def hedef_ozeti(d: str, sozluk: dict[str, str], kayit: dict[str, tuple[int, str]
 def i18n_olc() -> dict:
     """Ortak ölçüm: Server katalogu + iki iOS dosyası + anahtar düzeyinde fark."""
     sk = server_katalogu()
-    sonuc = {"sk": sk, "dil": {}, "hata": list(sk["hata"]), "hedefOzet": {}}
+    sonuc = {"sk": sk, "dil": {}, "hata": list(sk["hata"]), "hedefOzet": {}, "serverOnce": []}
     for d in DILLER:
         satirlar, kayit, hata = ios_oku(d)
         sonuc["hata"] += hata
         sozluk = sk["sozluk"][d]
         eksik, degisen, ters = [], [], []
+        kayit_ozet = dict(kayit)
+        for (sd, st) in SERVER_ONCE:
+            if sd == d and st not in sozluk:
+                sonuc["hata"].append(f"{d}: Server'dan önce inen {st} Server katalogunda yok — istisna bayat")
         for tam, deger in sozluk.items():
             oz = sk["ozgun"].get((d, tam))
             try:
@@ -660,6 +675,18 @@ def i18n_olc() -> dict:
                 eksik.append(tam)
                 continue
             ham = kayit[tam][1]
+            once = SERVER_ONCE.get((d, tam))
+            if once is not None:
+                if beklenen == once[0]:
+                    sonuc["hata"].append(f"{d}: SERVER İNDİ — {tam} Server kökünde de «{once[0]}»; "
+                                         f"`SERVER_ONCE` istisnasını sil")
+                elif ham == once[0]:
+                    sonuc["serverOnce"].append((d, tam, beklenen))
+                    kayit_ozet[tam] = (kayit[tam][0], beklenen)   # özet ayna hâliyle
+                    continue
+                elif ham == beklenen:
+                    sonuc["hata"].append(f"{d}: Server'dan önce inen {tam} iOS'ta yok (hâlâ kök metni "
+                                         f"«{ham}») — «{once[0]}» yazılmalı ya da istisna silinmeli")
             if ham != beklenen:
                 degisen.append((tam, beklenen, ham))
             elif jsona(ham) != (deger, oz or []):
@@ -677,7 +704,7 @@ def i18n_olc() -> dict:
         sonuc["dil"][d] = {"satirlar": satirlar, "kayit": kayit, "eksik": eksik,
                            "degisen": degisen, "ters": ters, "fazla": fazla, "server": len(sozluk),
                            "cogul": cogul_bek, "cogulFark": cogul_fark}
-        sonuc["hedefOzet"].update(hedef_ozeti(d, sozluk, kayit, sk["grup"]))
+        sonuc["hedefOzet"].update(hedef_ozeti(d, sozluk, kayit_ozet, sk["grup"]))
     return sonuc
 
 
@@ -737,6 +764,9 @@ def i18n_dogrula() -> int:
         "fazla": {d: len(v) for d, v in fazla.items()},
         "yuzdeKacisli": yuzde, "ozSinav": len(OZ_SINAV),
         "cogul": len(olcum["dil"]["en"]["cogul"])}, ensure_ascii=False)
+    for d, tam, bek in olcum["serverOnce"]:
+        print(f"ⓘ  {d}: Server'dan önce inen {tam} «{SERVER_ONCE[(d, tam)][0]}» (kök «{bek}»; "
+              f"{SERVER_ONCE[(d, tam)][1]})")
     for d in DILLER:
         if fazla[d]:
             print(f"ⓘ  {d}: FAZLA {len(fazla[d])} sk.* (iOS'ta var, Server'da yok — silinmedi, "

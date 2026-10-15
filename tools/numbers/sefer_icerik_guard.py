@@ -333,6 +333,16 @@ def sunucu_kaynagi_oku(kok):
     return k, hatalar
 
 
+# Y3 · SERVER'DAN ÖNCE İNEN (iOS Blok 336, orkestra 10-16; 317/319 kalıbı): ayna
+# satırı Server'ın İLERİ dalındaki metni taşır (Server 318 2bd2c66a `sefer.icerik.ts:357`
+# bosDurumTr düz ' — KARAR 91; RN 334 aynı bayt), dalın Server kökü henüz kıvrık ’.
+# Kök bu metni yazınca 🔴 «SERVER İNDİ — istisnayı sil»; ayna bu bayttan saparsa Y3.
+SERVER_ONCE = {
+    ("TR", "sefer.empty"): "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: "
+                           "LFA'da düşen ya da günlük tablonun ödediği bir parça.",
+}
+
+
 def beklenen_ayna(k, veri):
     """Sunucu + JSON iOS ekleri → anahtar → (EN, TR, [K])."""
     bek = {}
@@ -509,6 +519,7 @@ def kosu():
                     ihlaller.append(f"Y3 · slot {kod}.{ja} sunucudan SAPMIŞ ({j.get(ja)!r} ≠ {s.get(sa)!r})")
         # dize aynası
         bek, eslenmemis = beklenen_ayna(k, veri)
+        once_gorulen = set()
         for alan in eslenmemis:
             ihlaller.append(f"Y3 · sunucu metni aynada EŞLENMEMİŞ: SEFER_METINLERI.{alan} — yeni metin aynaya girmeden yaşayamaz")
         for anahtar, (en_b, tr_b, muhur_b) in sorted(bek.items()):
@@ -518,10 +529,22 @@ def kosu():
             for etiket, beklenen in (("EN", en_b), ("TR", tr_b)):
                 if anahtar in disk.get(etiket, {}):
                     d, m = disk[etiket][anahtar]
+                    once = SERVER_ONCE.get((etiket, anahtar))
+                    if once is not None:
+                        once_gorulen.add((etiket, anahtar))
+                        if beklenen == once:
+                            ihlaller.append(f"Y3 · SERVER İNDİ — {etiket} {anahtar} sunucuda da düzeldi; SERVER_ONCE istisnasını sil")
+                        elif d == once:
+                            continue
+                        elif d == beklenen:
+                            ihlaller.append(f"Y3 · SERVER_ONCE {etiket} {anahtar}: ayna hâlâ kök metninde — "
+                                            f"Server'ın ileri metni yazılmalı ya da istisna silinmeli")
                     if d != beklenen:
                         ihlaller.append(f"Y3 · {etiket}: ayna sunucudan SAPMIŞ — {anahtar} ({d!r} ≠ {beklenen!r})")
                     if m != muhur_b:
                         ihlaller.append(f"Y3 · {etiket}: {anahtar} [K] işareti kaynağa göre {'eksik' if muhur_b else 'fazla'}")
+        for etiket, anahtar in sorted(set(SERVER_ONCE) - once_gorulen):
+            ihlaller.append(f"Y3 · SERVER_ONCE istisnası bayat: {etiket} {anahtar} aynada/sunucuda yok — sil")
         for etiket in ("EN", "TR"):
             for fazla in sorted(set(disk.get(etiket, {})) - set(bek)):
                 ihlaller.append(f"Y3 · {etiket}: aynada SAHİPSİZ anahtar — {fazla} (ne sunucuda ne yuzey_metinleri_ios'ta)")
