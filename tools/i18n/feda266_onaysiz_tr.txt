@@ -10,3 +10,14 @@ Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.
 Equal-level sacrifice + 5 Boost Scrolls = 100%.
 Proving.stringsdict proving.correction.rate
 dusus-defteri-icerik.json reckoning.rx.rolls.path
+# Onay 17 §D-1 kuyruğu (KARAR 104 a; yazan 266 eki → onay 18):
+errors.refinement.sacrificeRequired
+errors.refinement.sacrificeNotFound
+errors.refinement.sacrificeTypeMismatch
+errors.refinement.sacrificeSameStack
+errors.refinement.sacrificeLevelInvalid
+errors.refinement.copyScrollInsufficient
+forge.chance.path.hundred
+forge.chip.equal
+tier.tut.rule.paragon.desc
+lfa.tut.forge.path.d

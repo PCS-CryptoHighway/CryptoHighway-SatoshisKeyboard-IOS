@@ -8,3 +8,5 @@
 market.harvest.cta.busy
 BID/ASK
 silkroad.insufficient.bidAsk
+# Onay 17 §D-2 kuyruğu (KARAR 104 c; yazan 266 eki → onay 18):
+terminal.realizeAll

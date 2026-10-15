@@ -22,6 +22,9 @@ ROL SÖZÜ NÖBETİ — KARAR 98 · 99 · 101 · DENETIM-ROL-SOZU-2026-10-15.md 
   R7 ÜÇ NOKTA — TR değerlerinde «...» 0 (kanon «…», Onay 15 §L) · «TEKLİF/SOR» 0
      (BID/ASK = eşyaya teklif «TEKLİF VER», KARAR 104 b; Silkroad düğmesi ve yetersiz
      bakiye düğmesi aynı rol — emir defterinin Alış/Satış'ı ayrı rol).
+  R8 REALIZE (KARAR 104 c) — TR değerlerde «realize» 0; EN «Realize» taşıyan satırın
+     TR'sinde fiil «gerçekleştir» 0 (realize rolünün sözü «kapat»; «Gerçekleşmiş PnL» ad,
+     fiil değil). Server aynası bekleyen `sk.pro.tus.realizeAll` ADIYLA; düzelirse BAYAT 🔴.
   R5 HUKUKİ — `accept_terms_and_privacy` (Reader) dokunulmaz: değer bayt bayt.
   R6 DEFTER — `rolsozu266_onaysiz_tr.txt` = onay bekleyen 3 satır (Onay 17 §B DÜZELT;
      KARAR 81 c). 26 ONAY satırı çıktı: ters kural — deftere dönerse 🔴.
@@ -70,14 +73,20 @@ BEKLENEN: dict[str, str] = {
     'etiket.realizing': 'Kapatılıyor…',
     'BID/ASK': 'TEKLİF VER',
     'silkroad.insufficient.bidAsk': 'TEKLİF VER',
+    # Onay 17 §D-2 kuyruğu (KARAR 104 c): realize = «kapat» (aynı EN `wallet.realizeAll`).
+    'terminal.realizeAll': 'Tüm Pozisyonları Kapat',
 }
 # Onay 17 §B ONAY 26 — ters kural: metin BEKLENEN'de sabit, satır deftere DÖNMEZ (dönerse 🔴).
-ONAY_BEKLEYEN = {"market.harvest.cta.busy", "BID/ASK", "silkroad.insufficient.bidAsk"}
+ONAY_BEKLEYEN = {"market.harvest.cta.busy", "BID/ASK", "silkroad.insufficient.bidAsk", "terminal.realizeAll"}
 ONAYLI = set(BEKLENEN) - ONAY_BEKLEYEN
 # R3 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 ISTISNA = {
     ("ParallelLanes.strings", "boards.reward.taps"): "EN «TICKS» ayrı sözcük (tik/çentik) — §A A2 ölçüldü, hüküm yok",
     ("Localizable.strings", "sk.ajan.tesekkur"): "ses taklidi «Tuşlar tıklar» (EN «Keys click») — §A (a) istisnası",
+}
+# R8 dar istisna: EN «Realize» satırında TR fiil «gerçekleştir» — yalnız adıyla; düzelirse BAYAT 🔴.
+REALIZE_ISTISNA = {
+    ("Localizable.strings", "sk.pro.tus.realizeAll"): "Server aynası bekliyor («Tümünü Gerçekleştir» → «Tümünü Kapat»; Server pro.json tus.realizeAll + ayna.py --i18n)",
 }
 HUKUKI = ("Localizable.strings", "accept_terms_and_privacy",
           "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.")
@@ -89,6 +98,8 @@ BUTON = re.compile(SINIR + "buton")
 TIK = re.compile(SINIR + "tık")
 TUS = re.compile(SINIR + "tuş")
 BUTTON_EN = re.compile(r"\bbuttons?\b", re.I)
+REALIZE_EN = re.compile(r"\brealiz", re.I)
+REALIZE_TR = re.compile(r"(?<![\wçğıöşü])realiz")
 
 
 def tr_kucuk(s: str) -> str:
@@ -158,6 +169,27 @@ def main() -> int:
                 if TUS.search(tr_kucuk(tr[a])):
                     bulgu.append(f"R4 {p.name} {a[:50]} EN button → TR «{tr[a][:60]}» «tuş» (KARAR 99: düğme)")
 
+    # R8 — realize = «kapat» (KARAR 104 c): TR'de «realize» 0; EN «Realize» satırının TR'sinde fiil «gerçekleştir» 0.
+    realize_sayi = 0
+    realize_goruldu: set[tuple[str, str]] = set()
+    for ad, a, v in degerler:
+        if REALIZE_TR.search(tr_kucuk(v)):
+            bulgu.append(f"R8 {ad} {a[:50]} «{v[:70]}» İngilizce «Realize» (KARAR 104 c: kapat)")
+    for p in sorted((LOC / "en.lproj").glob("*.strings")):
+        en = tablo(p)
+        tr = tablolar.get(tr_dir / p.name, {})
+        for a, v in en.items():
+            if REALIZE_EN.search(v) and a in tr:
+                realize_sayi += 1
+                if "gerçekleştir" in tr_kucuk(tr[a]):
+                    if (p.name, a) in REALIZE_ISTISNA:
+                        realize_goruldu.add((p.name, a))
+                    else:
+                        bulgu.append(f"R8 {p.name} {a[:50]} EN Realize → TR «{tr[a][:60]}» «gerçekleştir» (KARAR 104 c: kapat)")
+    for (ad, a), neden in REALIZE_ISTISNA.items():
+        if (ad, a) not in realize_goruldu:
+            bulgu.append(f"R8 İSTİSNA BAYAT: {ad} {a[:50]} artık «gerçekleştir» taşımıyor — sil ({neden[:40]}…)")
+
     # R5
     if tr_loc.get(HUKUKI[1]) != HUKUKI[2]:
         bulgu.append(f"R5 {HUKUKI[1]} değişmiş — Reader hukuki metni dokunulmaz")
@@ -180,17 +212,17 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("EN button", button_sayi, 10), ("BEKLENEN", len(BEKLENEN), 29)):
+                          ("EN button", button_sayi, 10), ("EN realize", realize_sayi, 10), ("BEKLENEN", len(BEKLENEN), 30)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
-    ozet = f"değer {taranan} · tablo {len(tablolar)} · EN button {button_sayi} · BEKLENEN {len(BEKLENEN)} · defter {len(defter)}"
+    ozet = f"değer {taranan} · tablo {len(tablolar)} · EN button {button_sayi} · EN realize {realize_sayi} · BEKLENEN {len(BEKLENEN)} · defter {len(defter)}"
     if bulgu:
         print(f"🔴 rol_sozu_266_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu:
             print("   ·", b)
         return 1
-    print(f"✅ rol_sozu_266_guard: buton 0 · yerleşmedi 0 · tamamlanamadı 0 · tık yalnız adıyla · EN button = TR düğme · "
+    print(f"✅ rol_sozu_266_guard: buton 0 · yerleşmedi 0 · tamamlanamadı 0 · tık yalnız adıyla · EN button = TR düğme · realize = kapat · "
           f"hukuki metin sabit · {len(ONAYLI)} onaylı sabit · {len(ONAY_BEKLEYEN)} satır onay bekliyor [{ozet}]")
     return 0
 

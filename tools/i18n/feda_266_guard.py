@@ -12,7 +12,7 @@ FEDA NÖBETİ — KARAR 96 · DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (
  etmek). EN değişmez. Bu nöbet «kurban»ın geri dönmesini yakalar.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  F1 BEKLENEN — 17 Localizable satırı + `proving.correction.rate` (stringsdict ·
+  F1 BEKLENEN — 27 Localizable satırı + `proving.correction.rate` (stringsdict ·
      ContentPacks `.pending` · içerik JSON'u aynı bayt) + `reckoning.rx.rolls.path`
      (dusus-defteri JSON) denetim metninde bayt bayt; EN anahtar var.
   F2 SÖZ — tr.lproj (.strings + .stringsdict) bütün değerlerde, ContentPacks
@@ -21,11 +21,13 @@ FEDA NÖBETİ — KARAR 96 · DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (
      "sebep"/"kapsam") oyuncu metni değildir, taranmaz.
      HUKUKI: Reader'ın hukuki metni dokunulmaz, ADIYLA sayılır; sözü kaybederse
      BAYAT 🔴 (sil).
+  F5 NİTELİK (KARAR 104 a) — aynı taramada TR'de İngilizce «Sacrifice» 0 ve
+     «eşit seviye / eş seviye / eşit-seviye / eşit seviyeli» 0 (tek söz «aynı seviye»).
   F3 TEK KART — `forge.tut.fail.burned.title` + `.desc` ikisi de «feda» taşır.
   F4 DEFTER — `feda266_onaysiz_tr.txt` = onay bekleyen 5 satır (KARAR 81 c: yazan
      çıkarmaz, onay başka göz). Onay 17'nin 14 ONAY satırı çıktı: ters kural —
      metin BEKLENEN'de sabit, satır deftere dönerse 🔴.
-  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · JSON TR alanı ≥ 100 · BEKLENEN 17.
+  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · JSON TR alanı ≥ 100 · BEKLENEN 27.
 """
 from __future__ import annotations
 import json
@@ -59,6 +61,19 @@ BEKLENEN: dict[str, str] = {
     "guide.forge.i2": "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir",
     "guide.forge.i4": "Copy Scroll feda eşyasının yerine geçer (feda koruması)",
     "subsTut.premium.note": "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.",
+    # Onay 17 §D-1 kuyruğu (KARAR 104 a): «aynı seviye» + TR'de İngilizce "Sacrifice" 0. errors.refinement.*
+    # 6 satırı aynı EN'in onaylı forge.err.* ikiziyle bayt bayt (KARAR 57 · 92); yazan 266 eki → onay 18.
+    "errors.refinement.sacrificeRequired": "Bir feda eşyası seç ya da Copy Scroll'u aç.",
+    "errors.refinement.sacrificeNotFound": "Feda eşyası bulunamadı — başka bir tane seç.",
+    "errors.refinement.sacrificeTypeMismatch": "Feda, hedefle aynı eşya tipinde olmalı.",
+    "errors.refinement.sacrificeSameStack": "Reforge ettiğin yığının kendisini feda edemezsin.",
+    "errors.refinement.sacrificeLevelInvalid": "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.",
+    "errors.refinement.copyScrollInsufficient": "Copy Scroll kalmadı — yerine bir feda eşyası seç.",
+    "forge.chance.path.hundred": "Aynı seviye feda + 5 Boost Scroll bunu %%100'e çıkarır.",
+    "forge.chip.equal": "%@ Aynı Seviye",
+    # F5'in kendi bulduğu aynı rol (denetimin «eş-seviye» tireli biçimi; 266 eki 3 ölçtü).
+    "tier.tut.rule.paragon.desc": "Copy Scroll'un karşılayamadığı tek geçiş. Burada aynı seviye gerçek bir eşya yanar.",
+    "lfa.tut.forge.path.d": "Aynı seviye feda + 5 Boost Scroll = %100.",
 }
 # proving.correction.rate — üç kopya aynı bayt (stringsdict · .pending · içerik JSON'u).
 PROVING = "Bu denemeye %%%1$d ile girdin. Aynı parça aynı seviye bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler."
@@ -89,6 +104,10 @@ HUKUKI = {
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)
 YASAK = re.compile(r"(?<![\wçğıöşü])kurban")
+# F5 (KARAR 104 a): TR'de İngilizce "sacrifice" 0 · nitelik tek söz «aynı seviye» (eşit seviye · eş seviye ·
+# eşit-seviye · eşit seviyeli 0).
+SACRIFICE = re.compile(r"(?<![\w])sacrific", re.I)
+ESIT = re.compile(r"(?<![\wçğıöşü])eş(it)?[\s\-‐]+seviye")
 
 
 def tr_kucuk(s: str) -> str:
@@ -160,6 +179,10 @@ def main() -> int:
         taranan += 1
         if kurban_var(v):
             bulgu.append(f"F2 {ad} {a[:50]} «{v[:70]}» «kurban» (KARAR 96: TR sözü «feda»)")
+        if SACRIFICE.search(v):
+            bulgu.append(f"F5 {ad} {a[:50]} «{v[:70]}» İngilizce «Sacrifice» (KARAR 104 a: feda)")
+        if ESIT.search(tr_kucuk(v)):
+            bulgu.append(f"F5 {ad} {a[:50]} «{v[:70]}» «eşit/eş seviye» (KARAR 104 a: aynı seviye)")
     for yol, neden in HUKUKI.items():
         if not yol.exists() or not kurban_var(yol.read_text(encoding="utf-8")):
             bulgu.append(f"F2 HUKUKİ BAYAT: {yol.name} artık «kurban» taşımıyor — sil ({neden[:40]}…)")
@@ -186,7 +209,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("JSON TR alanı", json_sayi, 100), ("BEKLENEN", len(BEKLENEN), 17)):
+                          ("JSON TR alanı", json_sayi, 100), ("BEKLENEN", len(BEKLENEN), 27)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -196,7 +219,7 @@ def main() -> int:
         for b in bulgu:
             print("   ·", b)
         return 1
-    print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · "
+    print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · Sacrifice 0 · eşit/eş seviye 0 · "
           f"proving.correction.rate üç kopya aynı · 14 onaylı sabit · {len(DEFTER_BEKLENEN)} satır onay bekliyor [{ozet}]")
     return 0
 

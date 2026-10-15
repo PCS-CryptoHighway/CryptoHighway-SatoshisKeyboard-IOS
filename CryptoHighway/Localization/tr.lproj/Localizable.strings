@@ -287,13 +287,13 @@
 "errors.refinement.targetItemNotFound" = "Eşya bulunamadı — sayfayı yenileyip tekrar dene.";
 "errors.refinement.notRefineable" = "Bu eşya reforge edilemez.";
 "errors.refinement.refineMasterInsufficient" = "RefineMaster seviyen bu hedef için yetersiz.";
-"errors.refinement.sacrificeRequired" = "Bir sacrifice eşyası seç ya da Copy Scroll'u aktif et.";
-"errors.refinement.sacrificeNotFound" = "Sacrifice eşyası bulunamadı — başka birini seç.";
-"errors.refinement.sacrificeTypeMismatch" = "Sacrifice, hedefle aynı eşya tipinde olmalı.";
-"errors.refinement.sacrificeSameStack" = "Reforge ettiğin stack'i aynı anda sacrifice edemezsin.";
-"errors.refinement.sacrificeLevelInvalid" = "Sacrifice seviyesi uygun değil — tier-floor ya da aynı seviye eşya seç.";
+"errors.refinement.sacrificeRequired" = "Bir feda eşyası seç ya da Copy Scroll'u aç.";
+"errors.refinement.sacrificeNotFound" = "Feda eşyası bulunamadı — başka bir tane seç.";
+"errors.refinement.sacrificeTypeMismatch" = "Feda, hedefle aynı eşya tipinde olmalı.";
+"errors.refinement.sacrificeSameStack" = "Reforge ettiğin yığının kendisini feda edemezsin.";
+"errors.refinement.sacrificeLevelInvalid" = "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.";
 "errors.refinement.copyScrollNotAllowed" = "Copy Scroll sadece Standard reforge (+0 → +9) için çalışır.";
-"errors.refinement.copyScrollInsufficient" = "Copy Scroll'un bitmiş — bunun yerine bir sacrifice eşyası seç.";
+"errors.refinement.copyScrollInsufficient" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
 "errors.refinement.boostScrollInsufficient" = "Yeterli Boost Scroll yok — boost sayısını azalt.";
 "errors.refinement.insufficientItem" = "Reforge için yeterli eşya yok.";
 
@@ -1133,7 +1133,7 @@
    "Boost Parşömeni" ve "Copy Scroll" oyun-içi eşya adları; [K] sınıfında
    değiller ama mevcut çevirilerle tutarlı tutuldu. */
 "forge.chance.miss.cost" = "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve Boost Parşömenleri yanar — eşyan seviyesini korur.";
-"forge.chance.path.hundred" = "Eşit seviye feda + 5 Boost Parşömeni bunu %%100'e çıkarır.";
+"forge.chance.path.hundred" = "Aynı seviye feda + 5 Boost Scroll bunu %%100'e çıkarır.";
 "forge.chance.deterministic" = "%%100 koşulları sağlandı. Bu deneme deterministik — kura değil.";
 
 /* 2026-08-22 — Forge para beyanı (bkz. en.lproj, PK-compliance-07).
@@ -1257,7 +1257,7 @@
 "tier.tut.primal.example" = "Primal Ancient Keyboard";
 "tier.tut.rules.header" = "TERFİ KURALLARI";
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
-"tier.tut.rule.paragon.desc" = "Copy Scroll'un karşılayamadığı tek geçiş. Burada gerçek bir eş-seviye eşya yanar.";
+"tier.tut.rule.paragon.desc" = "Copy Scroll'un karşılayamadığı tek geçiş. Burada aynı seviye gerçek bir eşya yanar.";
 "tier.tut.rule.ancient.title" = "Paragon +999 → Ancient +0";
 "tier.tut.rule.ancient.desc" = "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.";
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
@@ -2071,7 +2071,7 @@
 "lfa.tut.forge.prob.t" = "Önce Olasılık";
 "lfa.tut.forge.prob.d" = "Reforge, denemeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "lfa.tut.forge.path.t" = "Garantili Yol";
-"lfa.tut.forge.path.d" = "Eş-seviye feda + 5 Boost Scroll = %100.";
+"lfa.tut.forge.path.d" = "Aynı seviye feda + 5 Boost Scroll = %100.";
 "lfa.tut.forge.grind.t" = "Emek İşler";
 "lfa.tut.forge.grind.d" = "Her yükseltmeye oynayarak ulaşılır. Satın alma gerekmez.";
 "lfa.tut.virtual.title" = "Yalnızca Sanal";
@@ -4828,7 +4828,7 @@
 "coin.stats.vol5m" = "5dk Hacim";
 "coin.stats.netVol" = "Net Hacim";
 "streak.badges.title" = "Streak Rozetleri";
-"terminal.realizeAll" = "Tüm Pozisyonları Realize Et";
+"terminal.realizeAll" = "Tüm Pozisyonları Kapat";
 "terminal.openPositions" = "Açık Pozisyonlar";
 "lfa.badgePassive" = "ROZET PASİF";
 "harvest.passive.offlineHours" = "Çevrimdışı Saatler";
@@ -5093,7 +5093,7 @@
 "etiket.premium" = "PREMIUM";
 "etiket.activity" = "Activity";
 "etiket.next" = "İleri";
-"forge.chip.equal" = "%@ Eş Seviye";
+"forge.chip.equal" = "%@ Aynı Seviye";
 "forge.chip.boost" = "%@ Boost";
 "stats.chip.day" = "GÜN";
 "stats.chip.period" = "DÖNEM";
