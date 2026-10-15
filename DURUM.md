@@ -2,6 +2,12 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 242 · CryptoView `orderPlacedSheet` ölü — resmi CH ölçümü (kodsuz; dal `sk-ios-emir-242` ← `origin/sk` 2fc7dabd, worktree `../IOS-emir-242`; Opus 5.5 · High; orkestra local_84ed88f2) · birleştirme gerekmez (yalnız bu DURUM satırı)
+- **Ölçüm (resmi CH `ch-repos/CryptoHighwayIOS` main 36f8aff3, salt okur):** bugün sayfayı GÖSTERMİYOR. `CryptoView.swift:26,294` sayfa 4d407ab6 (2026-03-19 feature/short-long) ile ölü doğdu — `orderPlacedSheet = true` CryptoView tarihinde hiç yok (`git log -S`). `CryptoMarket.swift:365` true yazıyor ama sayfa 301–303 yorumda ve `handleOrderSuccess()` çağrıları 147/165 yorumda; `CryptoMarket()` yalnız `#Preview`'da (sekmeye bağlı değil).
+- **Tarih:** "Order Placed!" sayfası yalnız 0aaf6840 (2025-10-31) → e83ce4e0 (2025-12-04 feature/signal-usdt) arasında, o zamanki `MainTabView .cryptomarket` sekmesinde canlıydı; resmi ekip kendisi yorumladı. Güncel resmi CH'de yok → eksiltme değil.
+- **Bugünkü emir onayı (iki repo aynı rol):** Pro LongShortSheet başarı → `dismiss()` + `.tradeExecuted` (resmi `LongShortSheet.swift:148–175`; bizde ayrıca `tradeOpen` ses + `.successPop` haptik); terminal limit emri → `.realizePop` "ORDER CREATED" (`NewTerminalViewModel.swift:361`, "modal sheet yerine merkez pop").
+- **Sonuç:** CryptoView:38/612–624 ve CryptoMarket:70/404 ölü kod; SİLİNMEDİ (silme kararı orkestranın). Kod değişmedi → nöbet/mutasyon/build/sim koşulmadı; emir sonrası kare bu dilimde gerekmedi (sayfa resmi CH'de de görünmüyor).
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.
