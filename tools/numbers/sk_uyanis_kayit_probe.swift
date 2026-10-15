@@ -1,0 +1,94 @@
+//
+//  sk_uyanis_kayit_probe.swift
+//  UYANIŞ KAYDI fikstür sınavı (Blok 245 · T1) — `SKUyanisKayitKurali.swift` +
+//  `SKUyanisKapiKurali.swift` ile birlikte swiftc'e verilip GERÇEKTEN koşturulur.
+//
+//  Kural istek LİSTESİ döndürür; bu sınav listeyi SAYAR (sunucu stub'ı yerine
+//  sayaç): kaç `beat`, kaç `complete` gider.
+//
+//   K1 `yayinda=false` + oturum → beat ve complete GİDER (kural `yayinda` okumaz)
+//   K2 oturum yok → hiçbir istek gitmez (probe da yalıtımdır)
+//   K3 kapı kararı DEĞİŞMEDİ: önbellek `bilinmiyor` iken vuruş/bitiş önbelleği
+//      değiştirmez; `yayinda=false` kapısı her girdide kapalı kalır
+//   K4 cihaz bitti ∧ sunucu `completed:false` → TEK complete
+//
+
+@main
+struct UyanisKayitProbe {
+    static var dusen = 0
+    static var iddiaSayisi = 0
+
+    static func iddia(_ kosul: Bool, _ ad: String) {
+        iddiaSayisi += 1
+        if kosul { print("  ✓ \(ad)") } else { print("  ✕ \(ad)"); dusen += 1 }
+    }
+
+    typealias R = SKUyanisKayitKurali
+
+    static func say(_ l: [SKUyanisKayitIstegi], _ hedef: SKUyanisKayitIstegi) -> Int {
+        l.filter { $0 == hedef }.count
+    }
+
+    static func main() {
+        let hesaplar: [SKUyanisHesapDurumu] = [.bilinmiyor, .yok, .basladi, .bitti]
+
+        // ── K1 · oturum varsa yazılır (yayinda kuralın girdisi DEĞİL) ─────
+        for v in ["intro", "prompt", "waking", "terminal"] {
+            let l = R.vurusIstekleri(v, uid: "uid-1", probe: false)
+            iddia(l == [.vurus(v)], "K1 oturum + yayinda=false: vuruş \(v) → 1 beat")
+        }
+        let t = R.tamamlaIstekleri(uid: "uid-1", probe: false)
+        iddia(say(t, .tamamla) == 1 && t.count == 1, "K1 oturum + yayinda=false: Open the terminal → 1 complete")
+        iddia(R.yazilir(uid: "uid-1", probe: false), "K1 yazilir(uid) = true")
+
+        // ── K2 · oturum yok → hiçbir şey ─────────────────────────────────
+        iddia(R.vurusIstekleri("intro", uid: nil, probe: false).isEmpty, "K2 oturum yok: beat yok")
+        iddia(R.tamamlaIstekleri(uid: nil, probe: false).isEmpty, "K2 oturum yok: complete yok")
+        iddia(!R.yazilir(uid: nil, probe: false), "K2 yazilir(nil) = false")
+        iddia(R.garantiIstekleri(uid: nil, probe: false, cihazBitti: true, sunucuTamamlandi: false).isEmpty,
+              "K2 oturum yok: garanti complete yok")
+        iddia(!R.garantiOkunur(uid: nil, probe: false, cihazBitti: true), "K2 oturum yok: garanti GET yok")
+        // Probe (`-skBeat`, DEBUG) yalıtımdır: oturum kalmış olsa da sunucuya atlanmış vuruş yazmaz.
+        iddia(R.vurusIstekleri("waking", uid: "uid-1", probe: true).isEmpty, "K2 probe: beat yok (yalıtım)")
+        iddia(R.tamamlaIstekleri(uid: "uid-1", probe: true).isEmpty, "K2 probe: complete yok (yalıtım)")
+        iddia(!R.garantiOkunur(uid: "uid-1", probe: true, cihazBitti: true), "K2 probe: garanti GET yok")
+
+        // ── K3 · kapı kararı değişmedi ───────────────────────────────────
+        iddia(R.vurusSonrasi(.bilinmiyor) == .bilinmiyor, "K3 bilinmiyor + vuruş → önbellek bilinmiyor kalır")
+        iddia(R.tamamlaSonrasi(.bilinmiyor) == .bilinmiyor, "K3 bilinmiyor + bitiş → önbellek bilinmiyor kalır")
+        iddia(R.vurusSonrasi(.yok) == .basladi, "K3 yok + vuruş → başladı (h.52 bugünkü gibi)")
+        iddia(R.vurusSonrasi(.basladi) == .basladi, "K3 başladı + vuruş → başladı")
+        iddia(R.vurusSonrasi(.bitti) == .bitti, "K3 bitti + vuruş → bitti (monoton)")
+        for h in [SKUyanisHesapDurumu.yok, .basladi, .bitti] {
+            iddia(R.tamamlaSonrasi(h) == .bitti, "K3 \(h) + bitiş → bitti (h.52 bugünkü gibi)")
+        }
+        // Yazma sonrası kapı: her girdide aynı karar (yazma kapıyı oynatmaz).
+        for h in hesaplar {
+            for cihaz in [false, true] {
+                for yayinda in [false, true] {
+                    let once = SKUyanisKapiKurali.acik(probe: false, yayinda: yayinda, hesap: h, cihazBitti: cihaz)
+                    let sonra = SKUyanisKapiKurali.acik(probe: false, yayinda: yayinda,
+                                                         hesap: R.vurusSonrasi(h), cihazBitti: cihaz)
+                    if h == .bilinmiyor || h == .basladi || h == .bitti {
+                        iddia(once == sonra, "K3 vuruş kapıyı oynatmaz: \(h) cihaz=\(cihaz) yayinda=\(yayinda)")
+                    }
+                    if !yayinda { iddia(!sonra, "K3 yayinda=false: \(h) cihaz=\(cihaz) → kapı KAPALI") }
+                }
+            }
+        }
+
+        // ── K4 · bitiş garantisi: tek complete ───────────────────────────
+        iddia(R.garantiOkunur(uid: "uid-1", probe: false, cihazBitti: true), "K4 oturum ∧ cihaz bitti → GET okunur")
+        iddia(!R.garantiOkunur(uid: "uid-1", probe: false, cihazBitti: false), "K4 cihaz bitmedi → GET yok")
+        let g = R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: true, sunucuTamamlandi: false)
+        iddia(say(g, .tamamla) == 1 && g.count == 1, "K4 cihaz bitti ∧ sunucu completed:false → TEK complete")
+        iddia(R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: true, sunucuTamamlandi: true).isEmpty,
+              "K4 sunucu completed:true → istek yok")
+        iddia(R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: true, sunucuTamamlandi: nil).isEmpty,
+              "K4 sunucu cevap vermedi (404/ağ) → istek yok")
+        iddia(R.garantiIstekleri(uid: "uid-1", probe: false, cihazBitti: false, sunucuTamamlandi: false).isEmpty,
+              "K4 cihaz bitmedi → istek yok (yarıda kalan uyanış bitiş yazmaz)")
+
+        print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
+    }
+}
