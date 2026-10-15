@@ -58,6 +58,19 @@
      `KunyeMetin.enYedek` · SK Bilgi `icerik` JSON) "flame stack" 0. Çapalar
      bayt bayt: `loadout.dial.fire` TR «FIRE YIĞINI» · `kunye.effect.FIRE_MASTER`
      TR/EN (EN yedek aynası dahil). «köz/alev» renk ve Streak rolü ayrı roldür.
+  T1 KASA YOLUNDA KATALOG ADI (Blok 328) — büyük harfli rolün (`rdlYazi`
+     .bolum/.satir/.eylem/.etiket/.rozet/.dugme/.tus/.istem · `appBuyukHarf()` ·
+     `.textCase(.uppercase)`) `.textCase` yolu metne erişmez, kelime düzeyi
+     olamaz: sunucu/katalog adı TR'de «FİRE MASTER» · «BİTCOİN» · «PRİMAL VIP»
+     çıkar. Ad ifadesi (`.name` · `itemName` · `displayName` · `coinName` ·
+     `esyaAdi` · `EsyaAdi.goster(`; dize içi sayılmaz) taşıyan `Text(` büyük
+     harfli rolün zincirinde (a) ya da kapsayıcı bloğunda (b, `tr_buyuk_ad_guard`
+     `kapsayici_blok` makinesi, kaynağından derlenir) `buyukHarf(` / `AppLocale.t(`
+     olmadan 0. Çözüm tek bileşen `RDLBuyukMetin` (metin rolden önce
+     `buyukHarf(.dil)`, kasa `.appBuyukHarf(nil)` ile kapalı). İstisna yalnız
+     adıyla (`T1_ISTISNA`); istisna satırı kaybolursa bayat → kırmızı.
+  T2 YOL — `RDLBuyukMetin` (`Extensions&Enums/RDLKasa.swift`) metni
+     `buyukHarf(.dil)` ile büyütür ve kasayı `.appBuyukHarf(nil)` ile kapatır.
   V1 VAKUM — katalog ≥ 40 · karar ≥ 10 · Server kaynakları (20 · 6 · 4 · 5) ·
      TR değer ≥ 3000 · EN değer ≥ 3000 · prob satır sayısı = girdi.
 
@@ -187,6 +200,21 @@ FIRE_CAPA: list[tuple[str, str, str, str]] = [
 ]
 KUNYE_METIN = KOK / "CryptoHighway" / "Components" / "Inventory" / "KunyeMetin.swift"
 BILGI = KOK / "CryptoHighway" / "SK" / "Bilgi"
+KASA = KOK / "CryptoHighway" / "Extensions&Enums" / "RDLKasa.swift"
+TR_BUYUK_AD = pathlib.Path(__file__).with_name("tr_buyuk_ad_guard.py")
+
+# T1 — büyük harfli rol + ad ifadesi (Blok 328; 323 eki ölçümünün yöntemi).
+T1_UST = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus", "istem")
+T1_ROL = re.compile(r"\.rdlYazi\(\.(?:" + "|".join(T1_UST) + r")\)|\.appBuyukHarf\(\s*\)"
+                    r"|\.appBuyukHarf\([^)\n]*\.uppercase|\.textCase\(\.uppercase\)"
+                    r"|\.rdlYazi\([^)\n]*\?[^)\n]*\.(?:" + "|".join(T1_UST) + r")\b")
+T1_AD = re.compile(r"\.name\b|\bitemName\b|\bdisplayName\b|\bcoinName\b|\besyaAdi\b|EsyaAdi\.goster\(")
+# (dosya, satırın kırpılmış hâli) → gerekçe. Satır kaybolursa istisna bayat (kırmızı).
+T1_ISTISNA: dict[tuple[str, str], str] = {
+    ("CryptoHighway/Components/Footing/FootingSerit.swift", "Text(verbatim: footing.name)"):
+        "oyuncunun kendi yazdığı dizilim adı — katalog/sunucu adı değil, dili bilinmez (323 eki ölçümü: kapsam dışı)",
+}
+T1_ESIK = 300   # taranan büyük harfli rol satırı (dedektör körleşirse vakum)
 PAKET = KOK / "ContentPacks"
 
 # P1 — çapalar (dil, kip, girdi, beklenen); KARAR 110 (e) eki örneği bayt bayt.
@@ -485,11 +513,71 @@ def main() -> int:
                     if "İ" in tok and listede(tok):
                         bulgu.append(f"N4 saklı noktalı İ İngilizce sözde: «{tok}» ← {q.relative_to(KOK)}:{n}")
 
+    # T1 · T2 — kasa yolunda katalog adı (Blok 328)
+    ns: dict = {"re": re}
+    try:
+        agac = __import__("ast").parse(TR_BUYUK_AD.read_text(encoding="utf-8"))
+        fn = [n for n in agac.body if getattr(n, "name", None) == "kapsayici_blok"]
+        exec(compile(__import__("ast").Module(body=fn, type_ignores=[]), str(TR_BUYUK_AD), "exec"), ns)
+    except (OSError, SyntaxError):
+        pass
+    kapsayici_blok = ns.get("kapsayici_blok")
+    if kapsayici_blok is None:
+        bulgu.append("T1 `tr_buyuk_ad_guard.kapsayici_blok` okunamadı — kapsayıcı yolu ölçülemedi")
+
+    def t1_aday(kod: str) -> bool:
+        m = re.search(r"\bText\(", kod)
+        if not m:
+            return False
+        arg = re.sub(r'"(?:[^"\\]|\\.)*"', '""', kod[m.start():])
+        return bool(T1_AD.search(arg)) and "buyukHarf(" not in arg and "AppLocale.t(" not in arg
+
+    t1_rol = 0
+    t1_gorulen: set[tuple[str, str]] = set()
+    for q in sorted((KOK / "CryptoHighway").rglob("*.swift")):
+        rel = str(q.relative_to(KOK))
+        L = q.read_text(encoding="utf-8").split("\n")
+        adaylar: dict[int, str] = {}
+        for i, s in enumerate(L):
+            if s.lstrip().startswith("//"):
+                continue
+            kod = s.split("//")[0]
+            if t1_aday(kod):
+                zincir, j = kod, i + 1
+                while j < len(L) and j < i + 8 and L[j].strip().startswith("."):
+                    zincir += L[j].split("//")[0]
+                    j += 1
+                if T1_ROL.search(zincir[re.search(r"\bText\(", zincir).start():]):
+                    adaylar[i] = "rol"
+            r = T1_ROL.search(kod)
+            if r:
+                t1_rol += 1
+                b = kapsayici_blok(L, i, r.start()) if kapsayici_blok else None
+                if b:
+                    for j in range(b[0], b[1] + 1):
+                        if not L[j].lstrip().startswith("//") and t1_aday(L[j].split("//")[0]):
+                            adaylar.setdefault(j, "kapsayıcı")
+        for i, yol in sorted(adaylar.items()):
+            anahtar = (rel, L[i].strip())
+            if anahtar in T1_ISTISNA:
+                t1_gorulen.add(anahtar)
+                continue
+            bulgu.append(f"T1 kasa yolunda katalog adı [{yol}] {rel}:{i + 1} «{L[i].strip()[:80]}» — "
+                         f"metni `RDLBuyukMetin` ile rolden önce `buyukHarf(.dil)` büyüt")
+    for anahtar in sorted(set(T1_ISTISNA) - t1_gorulen):
+        bulgu.append(f"T1 istisna bayat: {anahtar[0]} «{anahtar[1]}» artık aday değil — istisnayı sil")
+    kasa = KASA.read_text(encoding="utf-8") if KASA.is_file() else ""
+    if not re.search(r"struct\s+RDLBuyukMetin\s*:\s*View\b", kasa):
+        bulgu.append("T2 `RDLBuyukMetin` yok (RDLKasa.swift) — kasa yolunda tek bileşen")
+    elif not re.search(r"Text\(verbatim:\s*metin\.buyukHarf\(\.dil\)\)\.appBuyukHarf\(nil\)", kasa):
+        bulgu.append("T2 `RDLBuyukMetin` metni `buyukHarf(.dil)` ile büyütüp `.appBuyukHarf(nil)` ile kasayı kapatmıyor")
+
     # V1
     for ad, sayi, alt in (("Fire rolü TR değer", fire_tr, 3000), ("Fire rolü EN değer", fire_en, 3000),
                           ("katalog", len(katalog), 40), ("karar", len(karar), 10),
                           ("TR değer", len(tr_deger), 3000), ("EN değer", len(en_deger), 3000),
-                          ("N4 saklı dosya", n4_dosya, 1000), ("KARAR 57 sözü", len(k57_kume), 60)):
+                          ("N4 saklı dosya", n4_dosya, 1000), ("KARAR 57 sözü", len(k57_kume), 60),
+                          ("T1 büyük harfli rol satırı", t1_rol, T1_ESIK)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -501,7 +589,7 @@ def main() -> int:
     ozet = (f"katalog {len(katalog)} söz = Server {len(server_soz)} ({srv.name}) · karar {len(karar)} · "
             f"sha256 {imza} · çapa {sayac['capa']} · söz sınavı {sayac['p2']} · TR {len(tr_deger)} değer "
             f"({sayac['tr_degisen']} kelime düzeyinde değişti) · EN {len(en_deger)} · Fire rolü TR {fire_tr} · EN {fire_en} "
-            f"değer + çapa {len(FIRE_CAPA)}")
+            f"değer + çapa {len(FIRE_CAPA)} · T1 {t1_rol} kasalı rol satırı, istisna {len(T1_ISTISNA)}")
     if bulgu:
         print(f"🔴 ingilizce_soz_323_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu[:60]:
