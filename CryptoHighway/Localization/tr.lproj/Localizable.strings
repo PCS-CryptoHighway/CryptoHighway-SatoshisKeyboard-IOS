@@ -145,7 +145,6 @@
 "Retry" = "Yeniden dene";
 "No requests yet" = "Henüz istek yok";
 "You will see your requests here once someone invites you." = "Birisi sizi davet ettiğinde isteklerinizi burada göreceksiniz.";
-"You’ll no longer see this player in your friends list." = "Artık bu oyuncuyu arkadaş listenizde görmeyeceksiniz.";
 
 //Inventory View
 "Inventory" = "Envanter";
@@ -216,7 +215,6 @@
 //Terminal View
 "Caravan" = "Karavan";
 "Merchant" = "Tüccar";
-"This will remove your listing from the market.\n You can’t undo this action." = "Bu, listelemenizin piyasadan kaldırılmasına neden olacaktır.\n Bu işlemi geri alamazsınız.";
 "Item listed successfully!" = "Ürün başarıyla listelendi!";
 "No Items Yet!" = "Henüz Ürün Yok!";
 "Add a short note for the seller (optional)." = "Satıcı için not ekleyin (opsiyonel).";
@@ -1441,7 +1439,6 @@
 // C5 — TR'de eksik olan TEK gerçek çeviri (2026-08-12). Friends yüzeyi bugün
 // FeatureGate ile mühürlü, yani ulaşılamıyor; yine de TR cihazda İngilizce
 // basacak bir dize bırakmak karışık-dil borcudur.
-"You'll no longer see this player in your friends list." = "Bu oyuncuyu artık arkadaş listende görmeyeceksin.";
 
 // Y-07 (2026-08-12) — lock-step karşılığı.
 "errors.backend.productNotDeliverable" = "Bu ürün artık satışta değil. Ödemen alınmadı — alındıysa Satın Alımları Geri Yükle onu sonuçlandırır.";
@@ -4713,6 +4710,7 @@
 "currency.gold.name" = "GOLD";
 "friends.remove.done" = "Arkadaş listenizden kaldırıldı.";
 "friends.remove.title" = "Arkadaş kaldırılsın mı?";
+"friends.remove.body" = "Artık bu oyuncuyu arkadaş listenizde görmeyeceksiniz.";
 "header.coin.upnl" = "uPNL";
 "history.detail.rate" = "Oran";
 "language.option.english" = "İngilizce";

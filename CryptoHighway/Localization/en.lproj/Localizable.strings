@@ -149,8 +149,6 @@
 "Retry" = "Retry";
 "No requests yet" = "No requests yet";
 "You will see your requests here once someone invites you." = "You will see your requests here once someone invites you.";
-"You'll no longer see this player in your friends list." = "You'll no longer see this player in your friends list.";
-"You’ll no longer see this player in your friends list." = "You’ll no longer see this player in your friends list.";
 
 //Inventory View
 "Inventory" = "Inventory";
@@ -221,7 +219,6 @@
 //Terminal View
 "Caravan" = "Caravan";
 "Merchant" = "Merchant";
-"This will remove your listing from the market.\n You can’t undo this action." = "This will remove your listing from the market.\n You can’t undo this action.";
 "Item listed successfully!" = "Item listed successfully!";
 "No Items Yet!" = "No Items Yet!";
 "Add a short note for the seller (optional)." = "Add a short note for the seller (optional).";
@@ -4887,6 +4884,7 @@
 "currency.gold.name" = "GOLD";
 "friends.remove.done" = "Removed from your friends list.";
 "friends.remove.title" = "Remove friend?";
+"friends.remove.body" = "You'll no longer see this player in your friends list.";
 "header.coin.upnl" = "uPNL";
 "history.detail.rate" = "Rate";
 "language.option.english" = "English";

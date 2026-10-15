@@ -369,8 +369,7 @@ struct Friends: View {
             case .silmeOnayi:
                 DeleteItemSheet(
                     title: AppLocale.t("friends.remove.title"),
-                    description:
-                        "You’ll no longer see this player in your friends list.",
+                    description: AppLocale.t("friends.remove.body"),
                     action: {
                         //MARK: Delete Friend
                     }
