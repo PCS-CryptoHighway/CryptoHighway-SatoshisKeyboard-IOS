@@ -120,6 +120,11 @@
      Onay 54 (DENETIM-TR-ONAY-54-IOS-2026-10-15 §A/§L): §B-1'in 2 satırı
      (`lfa.laser.blurb` · stringsdict `lfa.laser.blurb.tavan` biçimi) 2/2
      ONAY → `ONAY54` ters kural + değer bayt bayt. Defter 0 satır.
+     Onay 56 (DENETIM-TR-ONAY-56-IOS-2026-10-16 §A/§L): Blok 351 D-1 41
+     (`BEKLENEN_351`) · D-2 7 (`BEKLENEN_351_D2`) · Blok 353 8 (`BEKLENEN_353_LX`
+     TR 3 + `BEKLENEN_353_CP` TR 5) = 56/56 ONAY → `ONAY56` ters kural (deftere
+     dönerse ya da değer §A metninden saparsa 🔴). `ACILAN_351` boşaldı (onay 49
+     18 − 0 = 18). Defter 0 satır. SZ · ST · LX · CP olgu nöbetleri kalır.
   SZ «SİZ» HİTABI (iOS Blok 351 · onay 49 §D-1 · KARAR 92 «sen») — bütün TR
      değerlerde (tablo · stringsdict · ContentPacks · JSON TR alanı) 2. çoğul
      kişi: «siz/sizin/size/sizi…» zamiri, iyelik/kişi eki (…nız/niz/nuz/nüz;
@@ -127,7 +132,8 @@
      «seçin» …) 0. Gerekçeli istisna yalnız `SZ_ISTISNA`da, adıyla: hukuki 3
      (Reader) + çoğul özne 3 (hitap değil); istisna «siz»i kaybederse BAYAT 🔴.
      41 satır «sen»e indi; metin origin/sk-ios-feda-266 (3fd7fa81, 224 zinciri
-     ucu) ile bayt bayt (`BEKLENEN_351`; birleşimde çakışma yok), defterde.
+     ucu) ile bayt bayt (`BEKLENEN_351`; birleşimde çakışma yok); onay 56 ile
+     onaylı (`ONAY56`).
   ST "DIDN'T SETTLE" (iOS Blok 351 D-2 · KARAR 57) — EN değeri "… didn't
      settle" olan her anahtarın TR'si «tamamlanmadı» ile biter (266 baytı,
      `BEKLENEN_351_D2` 7); TR'de «yerleşme…» · «tamamlanamadı» · «kaldırılamadı» 0.
@@ -586,9 +592,9 @@ BEKLENEN_351: dict[tuple[str, str], str] = {
     (LZ, "auth.name.placeholder"):
         "Adını yaz",
 }
-# Onay 49'un yeniden açılan satırı (351 D-1: «siz» → «sen»): ONAY49 kümesinden çıkar, yeni bayt defterde bekler.
-ACILAN_351: set[tuple[str, str]] = {(LZ, "Securely link a wallet to trade and\n manage your assets."),
-                                    (LZ, "market.err.trade")}
+# Onay 49'un yeniden açılan satırları (351 D-1 Securely link · D-2 market.err.trade) onay 56 ile yeni baytıyla onaylı
+# (DENETIM-TR-ONAY-56-IOS-2026-10-16 §A #14 · #48) → küme boş; onay 49 sayımı 18 − 0 = 18 (değer ÇAPA 344 ile bayt bayt).
+ACILAN_351: set[tuple[str, str]] = set()
 # ST — iOS Blok 351 D-2 (onay 49 §D-2 · KARAR 57): EN "… didn't settle" rolü TR'de tek söz «tamamlanmadı»
 # (266 baytı, Blok 266 L2 KARAR 98/99/101). Rol EN değerinden ölçülür; TR'de «yerleş…» · «tamamlanamadı» 0.
 ST_EN = re.compile(r"(?i)\bdidn['’]t settle\.?$")
@@ -615,6 +621,14 @@ ONAY54: dict[tuple[str, str], str] = {
     (LZ, "lfa.laser.blurb"): "Lazer, senin kurduğun şeyle çalışır — dön ve topla.",
     (LZ_DICT_ONAY52, "lfa.laser.blurb.tavan/NSStringLocalizedFormatKey"):
         "Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.",
+}
+# Onay 56 (DENETIM-TR-ONAY-56-IOS-2026-10-16 §A/§L, başka göz; KARAR 81 c): 56/56 ONAY — Blok 351 D-1 41 · D-2 7 ·
+# Blok 353 8 (SKLfk TR 3 + stringsdict TR 5) defterden çıktı. Ters kural: deftere dönerse 🔴; değer §A metniyle bayt bayt.
+ONAY56: dict[tuple[str, str], str] = {
+    **BEKLENEN_351,
+    **BEKLENEN_351_D2,
+    **{(LFK_TR, a): tr for a, (_en, tr) in BEKLENEN_353_LX.items()},
+    **{k: v for k, v in BEKLENEN_353_CP.items() if k[0] == LZ_DICT_ONAY52},
 }
 # KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
 SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
@@ -1343,6 +1357,15 @@ def main() -> int:
             bulgu.append(f"K1 onaylı (onay 54) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
     if len(ONAY54) != 2:
         bulgu.append(f"V1 VAKUM onay 54 onaylı {len(ONAY54)} ≠ 2")
+    # Onay 56: Blok 351 D-1 41 · D-2 7 · Blok 353 8 onaylı → defterde olmamalı, değer §A metniyle bayt bayt.
+    for (ad, a) in sorted(set(ONAY56) & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 56) {a[:50]} {ad.rsplit('/', 1)[-1]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a), bek in sorted(ONAY56.items()):
+        v = onayli_deger(ad, a)
+        if v != bek:
+            bulgu.append(f"K1 onaylı (onay 56) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
+    if len(ONAY56) != 56:
+        bulgu.append(f"V1 VAKUM onay 56 onaylı {len(ONAY56)} ≠ 56 (351 D-1 41 · D-2 7 · 353 8)")
 
     # KB · yan menü kategori başlığı (onay 50 §B-1)
     try:
