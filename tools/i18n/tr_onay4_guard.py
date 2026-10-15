@@ -27,6 +27,12 @@ TR ONAY 4 NÖBETİ — DENETIM-TR-ONAY-4-2026-10-12.md §L iOS (iOS Blok 212
      ve ⓘ JSON'da harf’harf kıvrık kesme 0. Gerekçeli istisna yalnız
      ISTISNA'da (bayatlarsa 🔴). Anahtar metni (Swift'in aradığı EN cümle)
      sayılmaz: anahtar değişirse çağrı kopar.
+  K3 SİLME SAYFALARI (iOS Blok 218) — iki onay sayfasının gövdesi nokta
+     anahtardan: Friends `friends.remove.body` (yeni; EN düz kesme, TR
+     ekrandaki çeviri bayt bayt) · Trade `market.delete.body` (aynı rolün
+     Caravan'daki anahtarı; title zaten `market.delete.title`). İki Swift
+     dosyasında `description:` literali yok; iki tabloda bu rollerin
+     cümle-anahtarı (kıvrık ya da düz) yok.
   K2 PYTH (KARAR 90) — ⓘ JSON ve tablo değerlerinde «Pyth» 0 (okunmayan
      kaynak adı oyuncuya gösterilmez; rol adı «on-chain price oracle»).
   V1 VAKUM — tablo ≥ 20 · TR errors.* ≥ 50 · ⓘ JSON ≥ 60 · K1 taranan değer ≥ 5000.
@@ -80,13 +86,21 @@ ISTISNA = {
     ("tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
     # Blok 336: tr.lproj/Sefer.strings sefer.empty düz ' ile indi (Server 318 baytı; ayna ölçüsü
     # sefer_icerik_guard Y3 SERVER_ONCE) → istisna silindi.
-    # Cümle-anahtar: EN değeri anahtara eşit olmalı (doktrin_sesi D7), anahtar Swift literalinde
-    # (Friends.swift · Trade.swift). Düz kesme = anahtar göçü (Swift + iki tablo) → ayrı dilim.
-    ("en.lproj/Localizable.strings", "You’ll no longer see this player in your friends list."):
-        "cümle-anahtar (D7) — Friends.swift literal; anahtar göçü ayrı dilim",
-    ("en.lproj/Localizable.strings", "This will remove your listing from the market.\\n You can’t undo this action."):
-        "cümle-anahtar (D7) — Trade.swift literal; anahtar göçü ayrı dilim",
+    # iOS Blok 218: Friends.swift · Trade.swift cümle-anahtarları nokta anahtara göçtü (K3); istisnası kalmadı.
 }
+
+# K3 (iOS Blok 218): sayfa → gövde anahtarı; değerler bayt bayt (EN düz kesme, KARAR 91; TR ekrandaki çeviri).
+SILME_SAYFALARI = {
+    "View/Main/Profile/ProfileSubViews/Friends.swift": "friends.remove.body",
+    "View/Main/Profile/ProfileSubViews/Trade.swift": "market.delete.body",
+}
+SILME_DEGER = {
+    "friends.remove.body": ("You'll no longer see this player in your friends list.",
+                            "Artık bu oyuncuyu arkadaş listenizde görmeyeceksiniz."),
+    "market.delete.body": ("This will remove your listing from the market.\\n You can't undo this action.",
+                           "İlanın pazardan kaldırılacak.\\n Bu işlem geri alınamaz."),
+}
+SILME_CUMLELERI = ("no longer see this player", "remove your listing from the market")
 
 # H1 gerekçeli istisna: anahtar → neden (bayatlarsa 🔴).
 H1_ISTISNA = {
@@ -196,6 +210,23 @@ def main() -> int:
     for (ad, a), neden in ISTISNA.items():
         if (ad, a) not in goruldu:
             bulgu.append(f"K1 İSTİSNA BAYAT: {ad} {a} artık kıvrık kesme taşımıyor — sil ({neden[:40]}…)")
+
+    # K3
+    for dosya, anahtar in SILME_SAYFALARI.items():
+        kaynak = (UYG / dosya).read_text(encoding="utf-8")
+        if f'AppLocale.t("{anahtar}")' not in kaynak:
+            bulgu.append(f"K3 {dosya} gövdeyi {anahtar} ile okumuyor")
+        if re.search(r'description:\s*"', kaynak):
+            bulgu.append(f"K3 {dosya} `description:` literal cümle (cümle-anahtar geri döndü)")
+    for dil, t in (("en", en_loc), ("tr", tr_loc)):
+        for a in t:
+            if any(c in a for c in SILME_CUMLELERI):
+                bulgu.append(f"K3 {dil} cümle-anahtar «{a[:60]}» tabloda kaldı")
+    for a, (en_v, tr_v) in SILME_DEGER.items():
+        if en_loc.get(a) != en_v:
+            bulgu.append(f"K3 EN {a} «{en_loc.get(a)}» ≠ «{en_v}»")
+        if tr_loc.get(a) != tr_v:
+            bulgu.append(f"K3 TR {a} «{tr_loc.get(a)}» ≠ «{tr_v}»")
 
     # V1
     for ad, sayi, alt in (("tablo", len(tablolar), 20), ("TR errors.*", hata_sayisi, 50),
