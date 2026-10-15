@@ -471,7 +471,8 @@ fi
 # 2026-10-12 · iOS Blok 208 (orkestra d359141b, tf-203 karesi): 453 + sk_kapali_offline_guard (404 bayrak kapalı ≠ OFFLINE: Events · Arcade · MergeFall · BtcFall · Manipulation board · Kaynak İzi · Kata merdiveni `sk.m3.durum.kapali` der) = 454.
 # 2026-10-12 · iOS Blok 212 (orkestra d359141b, TR onay 4 §L iOS · KARAR 91 · 92): 454 + tr_onay4_guard (DURUŞ ODASI · DEĞİŞTİRİCİ · hata rolü sen · kâr al · kesme düz · ⓘ Pyth 0 · 19 satır onaysız defterde) = 455.
 # 2026-10-15 · iOS Blok 263 (orkestra 571a6c0f, 219 bulgusu: Pro 533–595 · Activity 422–431 ms ilk dokunuş): 455 + ilk_dokunus_guard (LFAViewModel ağ çağrısı `.onAppear`da değil `.task`ta, 12 dosya · VM davranışı aynen · çek-yenile yerinde · ölçüm aracı alarm'lı + sembol dökümü) = 456.
-NOBET_TABANI=456
+# 2026-10-16 · iOS Blok 355 (orkestra 571a6c0f, Ö2-a · 301 bulgusu: Pro ilk dokunuşta 191–224 ms Metal derlemesi ana thread'de): 456 + lg_isitma_guard (LivingGlass pipeline tekilde, açılış sonrası arka kuyrukta bir kez derlenir; çizici gövdesinde `makeRenderPipelineState` 0; tek çağrı noktası `handleDataFinished`; descriptor + köprü aynen) = 457.
+NOBET_TABANI=457
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
