@@ -81,8 +81,8 @@ enum ProbeActions {
     static func sonraCalistir(_ ad: String, gecikme: TimeInterval, iz: String) {
         DispatchQueue.main.asyncAfter(deadline: .now() + gecikme) {
             let bulundu = calistir(ad)
-            print("[uiProbe:" + iz + "] eylem " + ad + ": "
-                  + (bulundu ? "çağrıldı" : "TANIMSIZ — kayıt: " + adlar.joined(separator: " · ")))
+            let kayitli = adlar.joined(separator: " · ")
+            print("[uiProbe:" + iz + "] eylem " + ad + ": " + (bulundu ? "çağrıldı" : "TANIMSIZ — kayıt: " + kayitli))
         }
     }
     #endif
