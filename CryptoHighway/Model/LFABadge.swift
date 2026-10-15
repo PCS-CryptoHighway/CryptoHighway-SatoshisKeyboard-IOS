@@ -18,18 +18,19 @@ struct BadgeStatus: Decodable {
     struct SetItem: Decodable, Identifiable {
         let itemCode: String
         let equipped: Bool
+        /// Sunucu satıra katalog adını eklerse (add-only) o okunur; bugün
+        /// `setItems` yalnız `{itemCode, equipped}` gönderir → `nil`.
+        let name: String?
 
         var id: String { itemCode }
 
-        var displayName: String {
-            switch itemCode {
-            case "FIRE_MASTER": return "FireMaster"
-            case "APS_MASTER": return "APSMaster"
-            case "OMEGATSU_MASTER": return "OmegatsuMaster"
-            case "ATACK_MASTER": return "AtackMaster"
-            case "ULTIMATE_MASTER": return "UltimateMaster"
-            default: return itemCode
-            }
+        /// KARAR 105 (Blok 296): eşya adı Server kataloğundan. Sabit tablo
+        /// ("OmegatsuMaster", "AtackMaster" …) kalktı — aynı kartta pasif
+        /// satırı sunucu adını okurken çip başka yazıyordu. Satırda ad yoksa
+        /// oyuncunun envanter/kuşanılı listesindeki sunucu adı (`katalog`),
+        /// o da yoksa kod olduğu gibi (uydurma ad yok).
+        func displayName(katalog: (String) -> String?) -> String {
+            EsyaAdi.goster(name ?? katalog(itemCode), kod: itemCode)
         }
     }
 

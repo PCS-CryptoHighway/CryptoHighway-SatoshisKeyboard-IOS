@@ -30,7 +30,11 @@ EŞYA ADI KAYNAĞI NÖBETİ — KARAR 105 (DERSLER) · Denetim Blok 287
      tek kural `EsyaAdi.goster` ad yoksa kodu olduğu gibi döndürür
      (harf oyunu yok).
   D2 ÇAĞRI — paket satırı yazan iki dosya (`PurchaseScreen.swift`,
-     `FounderOfferViewModel.swift`) adı `esyaAdi` ile okur (≥ 3 · ≥ 1).
+     `FounderOfferViewModel.swift`) adı `esyaAdi` ile okur (≥ 3 · ≥ 1);
+     özel Starter kartının teslim satırı `starterPaketi` (katalog
+     `starter_499`) okur — sabit "Chaos Blade + 3x Boost + 3x Copy" yok.
+  U4 KISA AD YOK — Swift literalinde "<n>x Boost" / "<n>x Copy" (Scroll'suz
+     kısaltma; KARAR 105 d: Boost Scroll · Copy Scroll) 0.
   R1 ROZET — `LFABadgeSection` çipi adı `displayName(katalog:)` +
      `lfaVM.katalogAdi` ile okur ve dar alanda küçülür (`minimumScaleFactor`).
   V1 VAKUM — taranan Swift ≥ 500 · `.strings` değeri ≥ 3000 · beş çapa
@@ -67,6 +71,7 @@ U2_LITERAL = re.compile(r'"[^"\n]*(Atack|Aps Master)[^"\n]*"')
 U2_DEGER = re.compile(r"Atack|Aps Master")
 U3_ITM = re.compile(r"ITM_\d+")
 SDICT_DEGER = re.compile(r"<string>([^<]*)</string>")
+U4_KISA = re.compile(r'"[^"\n]*\b\d+x (Boost|Copy)\b(?! Scroll)[^"\n]*"')
 
 
 def satir(metin: str, konum: int) -> int:
@@ -110,6 +115,9 @@ def main() -> int:
         for m in U2_BITISIK.finditer(temiz):
             ihlal.append(f"U2 {goreli}:{satir(temiz, m.start())} — sabit bitişik Master adı {m.group(0)} "
                          f"(ad sunucudan; KARAR 105 e)")
+        for m in U4_KISA.finditer(temiz):
+            ihlal.append(f"U4 {goreli}:{satir(temiz, m.start())} — kısaltılmış eşya adı {m.group(0)} "
+                         f"(KARAR 105 d; ad sunucudan)")
         for m in U2_LITERAL.finditer(temiz):
             ihlal.append(f"U2 {goreli}:{satir(temiz, m.start())} — oyuncu literalinde {m.group(1)!r}")
 
@@ -162,6 +170,10 @@ def main() -> int:
         n = len(re.findall(r"\.esyaAdi\b", yorumsuz(yol.read_text(encoding="utf-8"))))
         if n < alt:
             ihlal.append(f"D2 {yol.relative_to(KOK)} `.esyaAdi` {n} (≥ {alt}) — paket satırı adı sunucudan okumuyor")
+
+    if SATIN.exists() and not re.search(r"lines:\s*packCatalogVM\.starterPaketi",
+                                        yorumsuz(SATIN.read_text(encoding="utf-8"))):
+        ihlal.append("D2 Starter teslim satırı katalogdan (`packCatalogVM.starterPaketi`) okumuyor")
 
     # ── R1 rozet çipi ──────────────────────────────────────────────────
     if ROZET_KESIT.exists() and LFA_VM.exists():

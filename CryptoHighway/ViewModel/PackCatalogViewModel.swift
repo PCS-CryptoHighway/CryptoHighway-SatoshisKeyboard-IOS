@@ -25,6 +25,11 @@ import Foundation
 final class PackCatalogViewModel: ObservableObject {
 
     @Published private(set) var packs: [PackCatalogPackDTO] = []
+    /// KARAR 105 (Blok 296): `starter_499`un katalog satırı. Özel Starter
+    /// kartı dinamik listede yok (çift kart yasak) ama teslim satırındaki
+    /// eşya adlarını buradan okur — sabit "Chaos Blade + 3x Boost + 3x Copy"
+    /// istemcinin yazdığı addı (KARAR 105 d: Boost Scroll · Copy Scroll).
+    @Published private(set) var starterPaketi: PackCatalogPackDTO?
     @Published private(set) var isLoading = false
     @Published var errorMessage: String?
 
@@ -74,6 +79,9 @@ final class PackCatalogViewModel: ObservableObject {
                         && !Self.excludedProductIds.contains($0.appleProductId)
                 }
                 self.packs = visible
+                self.starterPaketi = response.data.first {
+                    $0.key == "starter_499" || $0.appleProductId == starterPackProductID
+                }
                 let ids = visible.map(\.appleProductId)
                 guard !ids.isEmpty else { return }
                 // loadProducts MERGE'li (replace değil) — abonelik/starter/topup

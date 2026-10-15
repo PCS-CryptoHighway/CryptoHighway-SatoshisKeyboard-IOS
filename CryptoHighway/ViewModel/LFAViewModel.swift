@@ -397,10 +397,16 @@ final class LFAViewModel: ObservableObject {
     /// sahip olunan eşyadır). Bulunamazsa stat sözlüğü (`LFAGame.pasifAdi`):
     /// ham kod uydurma adla örtülmez.
     func pasifEsyaAdi(_ kod: String) -> String {
+        katalogAdi(kod) ?? LFAGame.pasifAdi(kod)
+    }
+
+    /// KARAR 105 — sunucunun bu eşyaya verdiği katalog adı (envanter,
+    /// kuşanılı liste ya da rozet yuvaları; üçü de sunucu `Item.name`).
+    /// Bulunamazsa `nil`: çağıran kodu gösterir, ad uydurmaz.
+    func katalogAdi(_ kod: String) -> String? {
         if let ad = availableItems.first(where: { $0.itemCode == kod })?.name { return ad }
         if let ad = equippedItems.first(where: { $0.itemCode == kod })?.name { return ad }
-        if let ad = badgeSlots.lazy.flatMap(\.equippedItems).first(where: { $0.itemCode == kod })?.name { return ad }
-        return LFAGame.pasifAdi(kod)
+        return badgeSlots.lazy.flatMap(\.equippedItems).first(where: { $0.itemCode == kod })?.name
     }
 
     /// KARAR 67 (c) + Server D7 — uyuyan pasif oyuncuya İSTEMCİDE de bir kez

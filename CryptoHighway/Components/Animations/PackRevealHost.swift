@@ -62,6 +62,8 @@ protocol RevealableGrantItem {
     var itemCode: String { get }
     var quantity: Int { get }
     var level: Int? { get }
+    /// KARAR 105: sunucunun katalog adı (`esyaAdi` = `name ?? itemCode`).
+    var name: String? { get }
 }
 
 protocol RevealablePack {

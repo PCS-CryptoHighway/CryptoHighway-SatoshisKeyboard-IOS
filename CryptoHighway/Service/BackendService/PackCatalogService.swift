@@ -27,9 +27,12 @@ struct PackCatalogItemDTO: Decodable {
     let itemCode: String
     let quantity: Int
     let level: Int?
+    /// KARAR 105 (c) · Server Blok 290 add-only: katalog adı (DB `Item.name`);
+    /// katalogda yoksa `null`. Eski sunucu göndermez → `nil` → kod gösterilir.
+    let name: String?
 
     private enum CodingKeys: String, CodingKey {
-        case itemCode, quantity, level
+        case itemCode, quantity, level, name
     }
 
     init(from decoder: Decoder) throws {
@@ -38,6 +41,7 @@ struct PackCatalogItemDTO: Decodable {
         // quantity/level esnek: eksikse 1x / seviyesiz kabul et — kırma.
         quantity = (try? c.decodeIfPresent(Int.self, forKey: .quantity)) ?? 1
         level = try? c.decodeIfPresent(Int.self, forKey: .level)
+        name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? nil
     }
 }
 
@@ -47,7 +51,7 @@ struct PackCatalogPackDTO: Decodable, Identifiable {
     let name: String
     let description: String?
     let gold: Int
-    /// itemsJson [{itemCode, quantity, level}] — null/eksik/bozuk eleman toleranslı.
+    /// itemsJson [{itemCode, quantity, level, name}] — null/eksik/bozuk eleman toleranslı.
     let items: [PackCatalogItemDTO]
     let founderWindowHours: Int?
 

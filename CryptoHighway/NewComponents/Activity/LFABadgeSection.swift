@@ -189,8 +189,12 @@ struct LFABadgeSection: View {
                     .frame(width: normalize(11), height: normalize(11))
             }
 
-            Text(item.displayName)
+            // KARAR 105: ad sunucudan ("Omegatsu Master"); sabit tablo yok.
+            // Boşluklu ad bitişikten uzun → 10 pt çipte tek satır, küçülür.
+            Text(item.displayName(katalog: lfaVM.katalogAdi))
                 .font(.inter(normalize(10), weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .foregroundStyle(item.equipped ? Color.rdlMetin : Color.rdlMetin.opacity(0.4))
         }
     }
