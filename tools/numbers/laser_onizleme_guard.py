@@ -37,6 +37,12 @@ doğdu; iOS aynı durumlara iner: ready · none · OFFLINE · canClaim:false · 
                   onaysız defterde (`karar110_onaysiz_tr.txt`).
   L8  FİKSTÜR     gerçek `TycoonOnizleme.swift` derlenir ve koşar (ÇÖZ ·
                   OFFLINE · READY · NONE · TAVAN · KAPI · CLAIM0).
+  L9  TEK AD      (onay 51 §D D-1 · D-3; KARAR 57 · 113 b · 111) ürünün adı
+                  her yerde `lfa.laser.yieldTitle` («Laser Verimi» / "Laser
+                  Yield"): bilgi sheet başlığı `harvestTitle` ve rehber alt
+                  satırı `lfa.tut.nav.laser.sub` o adla başlar, mekanizma sözü
+                  «hasat» (EN harvest) kalır; `lfa.laser.*` + rehber satırında
+                  «Master» 0 (Server formülü yalnız süre). TR satırları defterde.
   VAKUM           dosya/çapa yoksa çıkış 2 (ölçülemedi ≠ temiz).
 
 Ortam: iOS kökü `LASER_KOK` (mutasyon kopyası), sunucu kökü
@@ -73,6 +79,14 @@ SRV = ortak_kok("ev")
 SRV_SERVIS = SRV / "src/features/v3-tycoon/tycoon.service.ts"
 
 TR_DICT_REL = "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict"
+TR_LZ_REL = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+# L9 · onay 51 §D bayt bayt (D-1 RN 340 `lfa.laser.info.yieldTitle` emojisiz · D-3 onay 51 adayı)
+TEK_AD = {
+    "en": {"lfa.laser.harvestTitle": "Laser Yield — Server Harvest",
+           "lfa.tut.nav.laser.sub": "Laser Yield — server harvest"},
+    "tr": {"lfa.laser.harvestTitle": "Laser Verimi — Sunucu Hasadı",
+           "lfa.tut.nav.laser.sub": "Laser Verimi — sunucu hasadı"},
+}
 TABAN_IDDIA = 33   # Blok 348 ölçümü: fikstür 33 iddia koşar; azı kördür
 
 
@@ -280,6 +294,26 @@ def main() -> int:
                 if f"{TR_DICT_REL}\t{yol}\t{deger}\n" not in defter + "\n":
                     ihlal.append(f"L7 TR `{yol}` onaysız defterde değil (KARAR 81: yeni TR satırı deftere)")
 
+    # ── L9 · tek ad ──────────────────────────────────────────────────────
+    defter_metni = DEFTER.read_text(encoding="utf-8") + "\n"
+    for dil, beklenen in TEK_AD.items():
+        tablo = LOC / f"{dil}.lproj/Localizable.strings"
+        ad = strings_degeri(tablo, "lfa.laser.yieldTitle")
+        if not ad:
+            return vakum(f"{dil} `lfa.laser.yieldTitle` yok (ürün adı çapası)")
+        for anahtar, bek in beklenen.items():
+            v = strings_degeri(tablo, anahtar)
+            if v != bek:
+                ihlal.append(f"L9 {dil} `{anahtar}` «{v}» ≠ «{bek}» (onay 51 §D)")
+            elif not v.startswith(ad + " — "):
+                ihlal.append(f"L9 {dil} `{anahtar}` ürün adıyla («{ad}») başlamıyor — aynı ürüne ikinci ad")
+            if dil == "tr" and f"{TR_LZ_REL}\t{anahtar}\t{bek}\n" not in defter_metni:
+                ihlal.append(f"L9 TR `{anahtar}` onaysız defterde değil (KARAR 81)")
+        metin = tablo.read_text(encoding="utf-8")
+        for m in re.finditer(r'^"(lfa\.laser\.[\w.]+|lfa\.tut\.nav\.laser\.sub)" = "((?:[^"\\]|\\.)*)";$', metin, re.M):
+            if re.search(r"(?i)master", m.group(2)):
+                ihlal.append(f"L9 {dil} `{m.group(1)}` «{m.group(2)[:50]}» Master'ı hasada bağlıyor — Server formülü yalnız süre")
+
     # ── L8 · fikstür ─────────────────────────────────────────────────────
     asama, rc, cikti = fikstur()
     yesil = 0
@@ -303,7 +337,8 @@ def main() -> int:
         return 1
     print(f"✅ LFA Laser önizlemesi: GET preview ekran açılınca + hasat sonrası · DTO {len(srv_anahtar)} alan "
           f"Server ile birebir, zorunlu · oran/tavan literal 0 · OFFLINE/ödül duvarı/403 yolu · "
-          f"tavan satırı harvestBody rolü (EN+TR, TR defterde) · fikstür {yesil} iddia")
+          f"tavan satırı harvestBody rolü (EN+TR, TR defterde) · tek ad «Laser Verimi» (sheet + rehber) · "
+          f"fikstür {yesil} iddia")
     return 0
 
 

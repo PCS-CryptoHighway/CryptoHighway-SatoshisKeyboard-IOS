@@ -1759,7 +1759,7 @@
 "leaderboard.self.unlisted.body" = "The board is earned, not entered. Play a chain and your name takes a seat.";
 "lfa.equipment.title" = "LFA EQUIPMENT";
 "lfa.equipment.subtitle" = "Loadout & Stats";
-"lfa.laser.harvestTitle" = "Laser Harvest";
+"lfa.laser.harvestTitle" = "Laser Yield — Server Harvest";
 "lfa.laser.claimSentence" = "Claim Laser Yield";
 "lfa.tutorial.universe" = "LFA UNIVERSE";
 "lfa.mode.tagline" = "Focus. Chain. Again.";
@@ -2054,7 +2054,7 @@
 /* lfa.tut.* — el kitabı tam lokalizasyonu (kanonik adlar [K] EN literal kalır) */
 "lfa.tut.nav.hub.sub" = "Streak Protocol & drop analysis";
 "lfa.tut.nav.equip.sub" = "Badge slots & loadout";
-"lfa.tut.nav.laser.sub" = "Masters' yield — harvest hub";
+"lfa.tut.nav.laser.sub" = "Laser Yield — server harvest";
 "lfa.tut.nav.forge.sub" = "Item upgrade & reforge";
 "lfa.tut.basics.title" = "Basics";
 "lfa.tut.basics.sub" = "The fundamentals";

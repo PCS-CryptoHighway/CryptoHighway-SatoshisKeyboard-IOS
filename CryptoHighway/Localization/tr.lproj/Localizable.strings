@@ -1717,7 +1717,7 @@
 "leaderboard.self.unlisted.body" = "Tabloya girilmez, KAZANILIR. Bir zincir oyna, adın bir koltuk alsın.";
 "lfa.equipment.title" = "LFA TEÇHİZATI";
 "lfa.equipment.subtitle" = "Teçhizat ve İstatistikler";
-"lfa.laser.harvestTitle" = "Laser Hasadı";
+"lfa.laser.harvestTitle" = "Laser Verimi — Sunucu Hasadı";
 "lfa.laser.claimSentence" = "Laser Verimini Topla";
 "lfa.tutorial.universe" = "LFA EVRENİ";
 "lfa.mode.tagline" = "Odaklan. Zincirle. Yeniden.";
@@ -2009,7 +2009,7 @@
 /* lfa.tut.* — el kitabı tam lokalizasyonu (kanonik adlar [K] EN kalır) */
 "lfa.tut.nav.hub.sub" = "Streak Protokolü ve düşüş analizi";
 "lfa.tut.nav.equip.sub" = "Rozet yuvaları ve kuşam";
-"lfa.tut.nav.laser.sub" = "Master verimi — hasat merkezi";
+"lfa.tut.nav.laser.sub" = "Laser Verimi — sunucu hasadı";
 "lfa.tut.nav.forge.sub" = "Eşya yükseltme ve reforge";
 "lfa.tut.basics.title" = "Temeller";
 "lfa.tut.basics.sub" = "İşin esasları";

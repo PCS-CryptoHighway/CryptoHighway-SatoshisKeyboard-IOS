@@ -81,3 +81,9 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	history.market.emptyBody
 # (sayı Server `maxHours`tan; RN 340 `lfa.laser.yield.capped` aynı rol). Anahtar yolu `<giriş>/<alt anahtar…>`. Onay sonra.
 CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	lfa.laser.status.capped/NSStringLocalizedFormatKey	Sen yokken lazerin ürettiği. %#@hours@ dolmayı bırakır.
 CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	lfa.laser.status.capped/hours/other	%d saatte
+# Onay 51 §D (DENETIM-TR-ONAY-51-RN-LASER-2026-10-15; orkestra 571a6c0f, iOS dilimi): D-1 (KARAR 57 · 113 b) aynı ürünün
+# ikinci adı `harvestTitle` «Laser Hasadı» → ürün adı «Laser Verimi» + mekanizma sözü «hasat» (RN 340 `lfa.laser.info.yieldTitle`
+# bayt bayt, emojisiz); D-3 (KARAR 111) rehber «Master verimi — hasat merkezi» yerine getirilmeyen söz (Server formülü yalnız süre)
+# → onay 51 §D adayı bayt bayt. EN de değişti (TR değildir, deftere girmez). Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.laser.harvestTitle	Laser Verimi — Sunucu Hasadı
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.nav.laser.sub	Laser Verimi — sunucu hasadı

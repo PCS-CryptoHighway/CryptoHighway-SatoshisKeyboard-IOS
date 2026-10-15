@@ -26,6 +26,8 @@ MODEL = UYG / "Service/BackendService/TycoonOnizleme.swift"
 VM = UYG / "ViewModel/TycoonViewModel.swift"
 EKRAN = UYG / "View/Main/Game/LFALaserView.swift"
 EN_DICT = UYG / "Localization/en.lproj/Localizable.stringsdict"
+EN_LZ = UYG / "Localization/en.lproj/Localizable.strings"
+TR_LZ = UYG / "Localization/tr.lproj/Localizable.strings"
 TR_DICT = UYG / "Localization/tr.lproj/Localizable.stringsdict"
 DEFTER = KOK / "tools/i18n/karar110_onaysiz_tr.txt"
 SRV = "src/features/v3-tycoon/tycoon.service.ts"
@@ -99,6 +101,18 @@ MUTASYON = [
      "const MAX_OFFLINE_HOURS = 12;", "const MAX_OFFLINE_HOURS = 24;", True),
     ("C0 Server oran değişir → nöbet yeni Server değerini arar (iOS kodunda yok, yeşil)", "srv:" + SRV,
      "const P1X_PER_HOUR = 1_500_000;", "const P1X_PER_HOUR = 2_000_000;", False),
+    # onay 51 §D (L9 tek ad)
+    ("M29 TR sheet başlığı ikinci ada döner «Laser Hasadı»", TR_LZ,
+     '"lfa.laser.harvestTitle" = "Laser Verimi — Sunucu Hasadı";', '"lfa.laser.harvestTitle" = "Laser Hasadı";', True),
+    ("M30 EN rehber Master'ı hasada bağlar", EN_LZ,
+     '"lfa.tut.nav.laser.sub" = "Laser Yield — server harvest";',
+     '"lfa.tut.nav.laser.sub" = "Masters\' yield — harvest hub";', True),
+    ("M31 TR rehber satırı defterden düşer", DEFTER,
+     "lfa.tut.nav.laser.sub\tLaser Verimi — sunucu hasadı\n", "", True),
+    ("M32 başka lfa.laser satırında «Master» verimi", EN_LZ,
+     '"lfa.laser.manageEquipment" = "MANAGE EQUIPMENT";', '"lfa.laser.manageEquipment" = "MANAGE MASTERS";', True),
+    ("M33 ürün adı değişir, sheet eski adla kalır", TR_LZ,
+     '"lfa.laser.yieldTitle" = "Laser Verimi";', '"lfa.laser.yieldTitle" = "Lazer Verimi";', True),
     ("C1 yorumda oran sabiti serbest", EKRAN,
      "    // MARK: - Harvest Card (single, focused)\n",
      "    // MARK: - Harvest Card (single, focused) — eski sabit 1_500_000 / 15000 / 12 hours\n", False),
