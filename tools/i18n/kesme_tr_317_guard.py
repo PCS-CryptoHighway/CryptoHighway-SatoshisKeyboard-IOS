@@ -28,7 +28,7 @@
   İ1 İSTİSNA — yalnız ISTISNA'da, adıyla: (a) hukuki (Reader) · (b) Server
      aynası (geçici). Bayatlayan istisna 🔴 (iOS değeri artık ’ taşımıyor).
   İ2 SERVER AYNASI ÖLÇÜLÜR — (b) sınıfı her istisnada iOS değeri Server
-     kaynağında ’'li hâliyle BİREBİR durmalı. Server düz ' yazdıysa 🔴 «Server
+     kaynağında ’'li hâliyle TAM literal olarak (tırnaktan tırnağa) durmalı. Server düz ' yazdıysa 🔴 «Server
      dilimi indi: aynayı yeniden üret, istisnayı sil»; ikisi de yoksa 🔴 ayrışma.
   V1 VAKUM — tr tablo ≥ 20 · ContentPacks TR tablo ≥ 15 · JSON TR alanı ≥ 300 ·
      taranan TR değer ≥ 3000.
@@ -75,7 +75,14 @@ STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s
 DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)
 TR_ALAN = re.compile(r"(^tr[A-Z])|(^TR$)|(_TR(_|$))")
 TIRNAK_CIFTI = re.compile(r"‘[^‘’]*’")
-TS_BITISIK = re.compile(r"'\s*\+\s*\n\s*'")
+TS_BITISIK = re.compile(r"['\"`]\s*\+\s*\n\s*['\"`]")
+
+
+def literal(metin: str, s: str) -> bool:
+    """`s` Server kaynağında TAM bir dize literali olarak duruyor mu (alt dize yetmez:
+    «00:00 UTC’de döner.» «Pazartesi 00:00 UTC’de döner.»nin içinde de geçer)."""
+    tirnak = ("'", '"', "`")
+    return any(a + s + b in metin for a in tirnak for b in tirnak)
 
 
 def kivrik(v: str) -> bool:
@@ -164,9 +171,9 @@ def main() -> int:
         v = goruldu[(ad, a)]
         if metin is None:
             bulgu.append(f"İ2 Server {kaynak} okunamadı ({sunucu.name}) — istisna ölçülemedi, temiz DEĞİL")
-        elif v in metin:
+        elif literal(metin, v):
             pass  # Server'da da ’ — geçici istisna geçerli (Server dilimi gerekir)
-        elif v.replace("’", "'") in metin:
+        elif literal(metin, v.replace("’", "'")) or literal(metin, v.replace("’", "\\'")):
             bulgu.append(f"İ2 SERVER DİLİMİ İNDİ: {ad} {a} — Server {kaynak} düz ' yazıyor; "
                          "iOS aynasını yeniden üret ve istisnayı sil")
         else:
