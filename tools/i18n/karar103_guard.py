@@ -81,7 +81,8 @@ BEKLENEN: dict[str, str] = {
     "trade.pill.requests": "Teklifler",
     # Orkestra KARARI (KARAR 104 b): ölü "No Requests Yet!" — çağıranı (git log -S, 64de0dcc → 055ce1d2)
     # Trade.swift teklif boş hâli (userStoreItemsBids / userStoreBids) = teklif rolü, Friends değil.
-    "No Requests Yet!": "Henüz teklif yok!",
+    # Plan §0.3 rol kuralı (aynı rol aynı görünüm): komşu «Henüz İşlem Yok!» gibi her kelime büyük.
+    "No Requests Yet!": "Henüz Teklif Yok!",
 }
 # Onay 18 §C: 19 ONAY — ters kural (metin BEKLENEN'de sabit, satır deftere dönerse 🔴); 1 DÜZELT onay bekliyor.
 # Onay 26: kalan 6 satır da ONAY → defter boş, 25 satırın hepsi ters kuralda.
