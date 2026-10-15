@@ -21,8 +21,8 @@ MUTASYON = [
      '"welcome_message" = "**CryptoHighway**\'e\\nHoş geldin";',
      '"welcome_message" = "**CryptoHighway**\'e\\nHoşgeldiniz";', True),
     ("M2 bitişik «Hoşgeldin» (sen ama yazım yanlış, S08)", TR,
-     '"welcome_user" = "CryptoHighway\'e\\n**Hoş geldin %@**";',
-     '"welcome_user" = "CryptoHighway\'e\\n**Hoşgeldin %@**";', True),
+     '"welcome_user" = "**CryptoHighway\'e hoş geldin**\\n%@";',
+     '"welcome_user" = "**CryptoHighway\'e hoşgeldin**\\n%@";', True),
     ("M3 BEKLENEN dışı satıra siz eki", TR,
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";',
      '"friends.remove.title" = "Arkadaşınız kaldırılsın mı?";', True),
@@ -45,15 +45,24 @@ MUTASYON = [
      'text: "Order Placed!\\nYou can view it in Open Orders."', True),
     ("M10 EN terminal.order.placed silinir", EN,
      '"terminal.order.placed" = ', '"mut.order.placed" = ', True),
-    ("M11 defterden satır düşer", DEFTER, "\nwelcome_message ", "\n#welcome_message ", True),
-    ("M12 defterde fazla satır", DEFTER, "\nGet Started ", "\nmut.fazla\nGet Started ", True),
+    ("M11 defterden DÜZELT satırı düşer (Blok 244)", DEFTER, "\nwelcome_user ", "\n#welcome_user ", True),
+    ("M12 defterde fazla satır", DEFTER, "\nwelcome_user ", "\nmut.fazla\nwelcome_user ", True),
+    ("M16 onaylı satır deftere geri döner (Blok 244, TR onay 8 §A)", DEFTER,
+     "\nwelcome_user ", "\nwelcome_message\nwelcome_user ", True),
+    ("M17 S08 eski düzene döner (Blok 244)", TR,
+     '"welcome_user" = "**CryptoHighway\'e hoş geldin**\\n%@";',
+     '"welcome_user" = "CryptoHighway\'e\\n**Hoş geldin %@**";', True),
+    ("M18 S33 yine «takas» (Blok 244, KARAR 57)", TR,
+     'İşlem yapmak ve varlıklarını', 'Takas etmek ve varlıklarını', True),
+    ("M19 S35 yine çoğul «analizler» (Blok 244)", TR,
+     'Streak sayfasındaki analizin dışında', 'Streak sayfasındaki analizler dışında', True),
     ("M13 hukuki istisna düzelir → bayat (S41)", TR,
      "en az 17 yaşında olmalısınız.", "en az 17 yaşında olmalısın.", True),
     ("M14 çoğul özne istisnası değişir → bayat", TR,
      '"errors.social.friendAlready" = "Zaten arkadaşsınız.";',
      '"errors.social.friendAlready" = "Zaten arkadaşsın.";', True),
     ("M15 eşya rolü eski «item'iniz»e döner (S43)", TR,
-     '"No items yet" = "Henüz eşyan yok";', '"No items yet" = "Henüz item\'iniz yok";', True),
+     '"No items yet" = "Henüz eşya yok";', '"No items yet" = "Henüz item\'iniz yok";', True),
     ("C1 yorumda «siz» sayılmaz", TR,
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";',
      '// Hesabınızı oluşturun (eski metin)\n"friends.remove.title" = "Arkadaş kaldırılsın mı?";', False),
@@ -98,7 +107,7 @@ def main() -> int:
         for h in hata:
             print("   ·", h)
         return 1
-    print(f"✅ sor_s_224 mutasyon {gecen}/{len(MUTASYON)} (15 kırmızı + 3 kontrol yeşil; geri alma sonrası ✅)")
+    print(f"✅ sor_s_224 mutasyon {gecen}/{len(MUTASYON)} ({sum(1 for m in MUTASYON if m[4])} kırmızı + {sum(1 for m in MUTASYON if not m[4])} kontrol yeşil; geri alma sonrası ✅)")
     return 0
 
 

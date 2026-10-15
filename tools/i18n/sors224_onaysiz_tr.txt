@@ -3,48 +3,10 @@
 # birebir. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) +
 # rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla. HUKUKİ S03 · S07 · S41 burada YOK (Reader).
 # Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla (\n iki karakter).
-Create Your Account                      # S01
-Use at least 8 characters. A mix of letters and numbers works best # S02
-welcome_message                          # S04
-Sign In With Google                      # S05
-Sign In With Apple                       # S06
-welcome_user                             # S08 yazım
-You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address. # S09
-Check your email                         # S10
-Please check your email                  # S11
-Your new password must be different from previous used password. # S12
-Use 8 or more characters with a mix of letters, numbers, and symbols. # S13
-Welcome to                               # S14
-Get Started                              # S15
-Sign in to your account                  # S16
-Sign in to your CryptoHighway account.   # S17
-Create your CryptoHighway account.       # S18
-Set your password                        # S19
-Set a new password                       # S20
-auth.username.title                      # S21
-auth.verify.createAccount                # S22
-auth.name.placeholder                    # S23
-You can change the language to English or Turkish. # S24
-Select which types of notifications you want to receive # S25
-Enter your current password and choose a new one to update your account security. # S26
-To permanently delete your account, please re-authenticate by entering your password. # S27
-account.delete.reauth                    # S28
-settings.avatar.choose                   # S29
-You Have No Notifications Yet            # S30
-notif.fallback.body                      # S31
-Connect your Solana wallet               # S32
-Securely link a wallet to trade and\n manage your assets. # S33
-Order Placed!\n You can view it in Open Orders # S34 (eski cümle-anahtar)
-You are acting outside the analysis on the Streak page # S35
-You will see your requests here once someone invites you. # S36
-Your Requests                            # S38
-Add a short note for the seller (optional). # S40
-silkroad.merchant.note                   # S42
-No items yet                             # S43
-Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate. # S44
-Your Items                               # S45
-friends.remove.done                      # aynı rol (denetimde yok, 'listenizden')
-terminal.order.placed                    # S34 · N1 nokta anahtar
-friends.remove.body                      # S37 (Blok 218 yazdı, 224 defterine)
-Your password has been changed successfully # aynı rol (denetimde yok, «Şifreniz»; çizim 0)
-Your Password Has Been\nSuccessfully Changed # aynı rol (denetimde yok, «Şifreniz»; çizim 0)
+# Blok 244: TR onay 8 (DENETIM-TR-ONAY-8-2026-10-15.md §A, Blok 238 başka göz) 40 satırı ONAY'ladı → çıktı.
+# Kalan 5 = DÜZELT: yeni metni Blok 238 yazdı (KARAR 81 c) → onay 9 (başka göz) bekler.
+welcome_user                             # S08 DÜZELT (238)
+Create your CryptoHighway account.       # S18 DÜZELT (238)
+Securely link a wallet to trade and\n manage your assets. # S33 DÜZELT (238)
+You are acting outside the analysis on the Streak page # S35 DÜZELT (238)
+No items yet                             # S43 DÜZELT (238)

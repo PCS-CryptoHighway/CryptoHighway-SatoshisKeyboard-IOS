@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 244 · TR onay 8 uygulaması (40 ONAY · 5 DÜZELT) + KARAR 94 "eşya" (dal `sk-ios-esya-244` ← `origin/sk-ios-siz-224` **0ffbf754**, worktree `../IOS-esya-244`; Opus 5.5; orkestra local_84ed88f2)
+- **Kaynak:** `DENETIM-TR-ONAY-8-2026-10-15.md` §A (45: 40 ONAY · 5 DÜZELT) + §B (55 satır) · KARAR 94 (TR oyun eşyası = "eşya").
+- **(1)+(2) ✓** `sors224_onaysiz_tr.txt` 45 → 5: 40 ONAY satırı defterden çıktı, `sor_s_224_guard` D1 aynı commit'te "onaylı satır defterde kalırsa 🔴" (229 emsali) — eski defterle **🔴 40**, yenisiyle ✅. 5 DÜZELT (S08 `welcome_user` · S18 · S33 · S35 · S43) denetim metniyle TR'ye yazıldı, BEKLENEN güncel, defterde KALIR (DUZELT_238; KARAR 81 c → onay 9). Mutasyon `sor_s_224_mutasyon` **22/22** (+M16 onaylı satır geri döner · M17 S08 eski düzen · M18 «takas» · M19 «analizler»).
+
 ## 2026-10-15 · iOS Blok 224 · SOR-S uygulaması — resmi CH hesap/oyun içi metinde TR "siz" → "sen" (KARAR 92) + N1 emir onayı anahtarı (dal `sk-ios-siz-224` ← `sk-ios-anahtar-218` **e9024b90** (218 ⊂ 224; 218 sınırı mesajla kararlaştırıldı), worktree `../IOS-siz-224`; sunucu kökü `Server`; Opus 5.5 · High; orkestra local_d359141b → AKTİF local_959cdf00) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 224, önkoşul 218)
 - **Kaynak:** `DENETIM-SOR-S-2026-10-15.md` §L (1)–(6) + AKTİF orkestra eki (`DENETIM-TR-ONAY-5-2026-10-15.md` › Ek 218).
 - **(1) metin ✓** (48290567 · fe5dd8c4) TR Localizable: denetimin 42 DÜZELT satırından 40'ı (S37/S39 eski cümle-anahtar satırları 218'de göçtü; `friends.remove.body` TR = S37'yi 218 yazdı) + denetimin kaçırdığı aynı-rol 3 satır: `friends.remove.done` «Arkadaş listenden kaldırıldı.» (çiziliyor) · iki ölü «Şifreniz…» → «Şifren…». «Hoş geldin» yazımı (S04 · S08 · S14), «Başla» (S15), «Giriş Yap» (S05/S06), «isteğe bağlı» (S40/S42), «Emirler» (S34), «eşya» (S43). `market.delete.body` TR **değişmedi** (Ek 218: S39 «Pazar'dan» geri çekildi; mevcut «İlanın pazardan kaldırılacak.» doğru). **HUKUKİ S03 · S07 · S41 değişmedi** (aşağı).

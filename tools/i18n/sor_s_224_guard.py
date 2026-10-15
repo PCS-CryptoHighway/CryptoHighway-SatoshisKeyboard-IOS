@@ -13,9 +13,11 @@ SOR-S NÖBETİ — DENETIM-SOR-S-2026-10-15.md §L iOS (iOS Blok 224
  "siz"in, eski yazımın ve rol dışı sözün geri dönmesini yakalar.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  D1 BEKLENEN + DEFTER — 45 TR satırı denetim metninde bayt bayt; her biri
-     `sors224_onaysiz_tr.txt`de (KARAR 81: yazan onaylamaz); defterde BEKLENEN
-     dışı satır yok; EN tabloda anahtar var (eksiltme yasak).
+  D1 BEKLENEN + DEFTER — 45 TR satırı denetim metninde bayt bayt; EN tabloda
+     anahtar var (eksiltme yasak). Blok 244: TR onay 8 (DENETIM-TR-ONAY-8 §A)
+     40 satırı ONAY'ladı → `sors224_onaysiz_tr.txt`de kalırsa 🔴; 5 DÜZELT
+     (DUZELT_238; metni Blok 238 yazdı) defterde KALIR (KARAR 81 c); defterde
+     BEKLENEN dışı satır yok.
   S1 SİZ HİTABI — bütün tr.lproj değerlerinde (.strings + .stringsdict) "siz"
      iyelik/kişi eki (…nız/niz/nuz/nüz) ve 2. çoğul emir 0. Gerekçeli istisna
      yalnız ISTISNA'da (çoğul özne · hukuki → Reader); istisna "siz"i
@@ -45,7 +47,7 @@ BEKLENEN: dict[str, str] = {
     'welcome_message': "**CryptoHighway**'e\\nHoş geldin",
     'Sign In With Google': 'Google ile Giriş Yap',
     'Sign In With Apple': 'Apple ile Giriş Yap',
-    'welcome_user': "CryptoHighway'e\\n**Hoş geldin %@**",
+    'welcome_user': "**CryptoHighway'e hoş geldin**\\n%@",  # Blok 244: TR onay 8 S08 DÜZELT
     'You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address.': 'Bu menüden CryptoHighway şifreni sıfırlayabilirsin. E-posta adresine bir doğrulama kodu gidecek.',
     'Check your email': 'E-postanı kontrol et',
     'Please check your email': 'Lütfen e-postanı kontrol et',
@@ -55,7 +57,7 @@ BEKLENEN: dict[str, str] = {
     'Get Started': 'Başla',
     'Sign in to your account': 'Hesabına giriş yap',
     'Sign in to your CryptoHighway account.': 'CryptoHighway hesabına giriş yap.',
-    'Create your CryptoHighway account.': "CryptoHighway'de yeni hesabını oluştur.",
+    'Create your CryptoHighway account.': 'CryptoHighway hesabını oluştur.',  # Blok 244: S18 DÜZELT
     'Set your password': 'Şifreni belirle',
     'Set a new password': 'Yeni şifreni belirle',
     'auth.username.title': 'Kullanıcı adını belirle',
@@ -70,14 +72,14 @@ BEKLENEN: dict[str, str] = {
     'You Have No Notifications Yet': 'Henüz Bir Bildirimin Yok',
     'notif.fallback.body': 'Yeni bir mesajın var',
     'Connect your Solana wallet': 'Solana cüzdanını bağla',
-    'Securely link a wallet to trade and\\n manage your assets.': 'Varlıklarını takas etmek ve\\n yönetmek için bir cüzdanı güvenli bir şekilde bağla.',
+    'Securely link a wallet to trade and\\n manage your assets.': 'İşlem yapmak ve varlıklarını\\n yönetmek için bir cüzdanı güvenle bağla.',  # Blok 244: S33 DÜZELT
     'Order Placed!\\n You can view it in Open Orders': "Emir Verildi!\\nAçık Emirler'de görebilirsin.",
-    'You are acting outside the analysis on the Streak page': 'Streak sayfasındaki analizler dışında hareket ediyorsun',
+    'You are acting outside the analysis on the Streak page': 'Streak sayfasındaki analizin dışında hareket ediyorsun',  # Blok 244: S35 DÜZELT
     'You will see your requests here once someone invites you.': 'Biri seni davet ettiğinde isteklerini burada göreceksin.',
     'Your Requests': 'İsteklerin',
     'Add a short note for the seller (optional).': 'Satıcı için kısa bir not ekle (isteğe bağlı).',
     'silkroad.merchant.note': 'Alıcı için not ekle (isteğe bağlı)',
-    'No items yet': 'Henüz eşyan yok',
+    'No items yet': 'Henüz eşya yok',  # Blok 244: S43 DÜZELT
     "Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate.": "Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.",
     'Your Items': 'Eşyaların',
     'friends.remove.done': 'Arkadaş listenden kaldırıldı.',
@@ -86,6 +88,15 @@ BEKLENEN: dict[str, str] = {
     # Aynı rol, denetimin «…nız» taramasından kaçan iki ölü satır (çizim 0; S12 ile tek ses).
     'Your password has been changed successfully': 'Şifren başarıyla değiştirildi',
     'Your Password Has Been\\nSuccessfully Changed': 'Şifren Başarıyla\\nDeğiştirildi',
+}
+
+# DENETIM-TR-ONAY-8-2026-10-15.md §A DÜZELT (S08 · S18 · S33 · S35 · S43): metni Blok 238 yazdı → onay başka göz.
+DUZELT_238 = {
+    'welcome_user',
+    'Create your CryptoHighway account.',
+    'Securely link a wallet to trade and\\n manage your assets.',
+    'You are acting outside the analysis on the Streak page',
+    'No items yet',
 }
 
 # S1 gerekçeli istisna: anahtar → neden. Boşaltmak serbest; eklemek karar.
@@ -151,9 +162,12 @@ def main() -> int:
             s = s.split("#", 1)[0].strip()
             if s:
                 defter.add(s)
+    # Blok 244: 40/45 ONAY (DENETIM-TR-ONAY-8 §A) → defterden çıktı; 5 DÜZELT (Blok 238 yazdı) onay 9'u bekler.
     for a in BEKLENEN:
-        if a not in defter:
-            bulgu.append(f"D1 {a[:50]} onaysız defterde yok ({DEFTER.name}; KARAR 81: yazan onaylamaz)")
+        if a in DUZELT_238 and a not in defter:
+            bulgu.append(f"D1 {a[:50]} DÜZELT (TR onay 8) onaysız defterde yok ({DEFTER.name}; KARAR 81 c: yazan onaylamaz)")
+        if a not in DUZELT_238 and a in defter:
+            bulgu.append(f"D1 {a[:50]} onaylı (TR onay 8 §A) ama {DEFTER.name}'de kalmış")
     for a in sorted(defter - set(BEKLENEN)):
         bulgu.append(f"D1 defterde beklenmeyen satır {a[:50]}")
 
@@ -193,7 +207,7 @@ def main() -> int:
             bulgu.append(f"N1 {ad} terminal.order.placed tabloda yok")
 
     # V1
-    for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20), ("BEKLENEN", len(BEKLENEN), 45)):
+    for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20), ("BEKLENEN", len(BEKLENEN), 45), ("DUZELT_238", len(DUZELT_238), 5)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -204,7 +218,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ sor_s_224_guard: oyuncu metni sen · hoş geldin · isteğe bağlı · Emirler · emir onayı TR çiziliyor; "
-          f"45 satır onaysız defterde [{ozet}]")
+          f"45 satırın 40'ı onaylı (TR onay 8 §A), 5 DÜZELT onaysız defterde [{ozet}]")
     return 0
 
 

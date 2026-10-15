@@ -72,7 +72,7 @@
 
 //Start View
 "accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.";
-"welcome_user" = "CryptoHighway'e\n**Hoş geldin %@**";
+"welcome_user" = "**CryptoHighway'e hoş geldin**\n%@";
 "start_description" = "Burada gerçek para yok.\nSanal $ asla satılmaz — oyunda kazanılır.";
 "Start" = "Başla";
 
@@ -101,7 +101,7 @@
 
 //Connect Solana Wallet View
 "Connect your Solana wallet" = "Solana cüzdanını bağla";
-"Securely link a wallet to trade and\n manage your assets." = "Varlıklarını takas etmek ve\n yönetmek için bir cüzdanı güvenli bir şekilde bağla.";
+"Securely link a wallet to trade and\n manage your assets." = "İşlem yapmak ve varlıklarını\n yönetmek için bir cüzdanı güvenle bağla.";
 
 //CryptoHighway View
 "HighwayStores" = "HighwayStores";
@@ -117,7 +117,7 @@
 "Order Placed!\n You can view it in Open Orders" = "Emir Verildi!\nAçık Emirler'de görebilirsin.";
 "Action" = "Aksiyon";
 "market.leverageWarning.title" = "Güç Çarpanı Uyarısı";
-"You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizler dışında hareket ediyorsun";
+"You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizin dışında hareket ediyorsun";
 "Statistics are pulled from Binance API" = "İstatistikler Binance API'den çekilmektedir";
 
 //LeaderBoard view
@@ -330,7 +330,7 @@
 //Auth Flow (commit e6d16b1)
 "Sign in to your account" = "Hesabına giriş yap";
 "Sign in to your CryptoHighway account." = "CryptoHighway hesabına giriş yap.";
-"Create your CryptoHighway account." = "CryptoHighway'de yeni hesabını oluştur.";
+"Create your CryptoHighway account." = "CryptoHighway hesabını oluştur.";
 "Set your password" = "Şifreni belirle";
 "Set a new password" = "Yeni şifreni belirle";
 
@@ -411,7 +411,7 @@
 "Skip" = "Atla";
 "Sign In Again" = "Tekrar Giriş Yap";
 "Verify Code" = "Kodu Doğrula";
-"No items yet" = "Henüz eşyan yok";
+"No items yet" = "Henüz eşya yok";
 "Unlock Streak\nwith Premium" = "Streak'in Kilidini\nPremium ile Aç";
 "Go Premium" = "Premium'a Geç";
 // "Current Password"/"New Password"/"Confirm New Password" Localizable'da zaten tanımlı (line 246, 104, 105) — yeni duplicate'ler eklenmedi
