@@ -35,8 +35,8 @@ aynı sinemayla gösterilir; yuva `SK/Rehber/SKDenemeToreni.swift`
      her anahtarı okur. Defter (KARAR 81 · onay 27): `ONAYLI_TR`deki 21 satır
      başka gözle onaylı — TR değeri burada çivili (değişirse 🔴) ve
      `tools/i18n/deneme269_onaysiz_tr.txt` defterinde GÖRÜNMEZ (görünürse 🔴);
-     öteki satırlar (bugün `sk.deneme.acilim.aria`, onay 27 DÜZELT) defterde
-     olmalı.
+     onay 28 ile `sk.deneme.acilim.aria` da onaylı → 22 satırın 22'si, defter 0.
+     `ONAYLI_TR` dışında kalacak yeni bir satır defterde olmalı (KARAR 81).
 
 ⚠ ÖLÇMEDİĞİ: canlı sunucu denemesinin sinemayı açtığını (`SK_TRIAL_ENABLED`
   dev'de kapalı, Reader 0α) ve bitiş sinemasının QUESTS · DAILY STREAK ·
@@ -88,8 +88,10 @@ SOZ = {
 }
 SOZ.update({f"sk.deneme.gorunum.{k}": ("forge", f"tier.look.{k}") for k in KADEMELER})
 # Onay 27 (DENETIM-TR-ONAY-27-2026-10-15.md §A, başka göz, KARAR 81 c): 21 ONAY satırı. TR değeri
-# çivili; değişen satır yeni bir okumaya döner (buradan çıkar, deftere yazılır).
+# çivili; değişen satır yeni bir okumaya döner (buradan çıkar, deftere yazılır). Onay 28
+# (DENETIM-TR-ONAY-28-2026-10-15.md): onay 27'nin DÜZELT satırı `aria` ONAY → 22.
 ONAYLI_TR = {
+    "sk.deneme.acilim.aria": "%@ deneme klavyesi açıldı",
     "sk.deneme.acilim.replay": "DENEME TEKRARI · BEŞ DAKİKA",
     "sk.deneme.acilim.dakika": "%d. DAKİKA · DENEME KLAVYESİ AÇILDI",
     "sk.deneme.acilim.kalan": "Yalnız Fun modülleri · %@ kaldı",
@@ -288,13 +290,13 @@ def main() -> int:
             yasa["C4"].append(f"TR `{anahtar}` yok")
         if anahtar in ONAYLI_TR:
             if anahtar in defter:
-                yasa["C4"].append(f"TR `{anahtar}` onay 27'de ONAY — onaysız defterde görünmemeli")
+                yasa["C4"].append(f"TR `{anahtar}` onaylı (onay 27/28) — onaysız defterde görünmemeli")
             if tr.get(anahtar) and tr[anahtar] != ONAYLI_TR[anahtar]:
                 yasa["C4"].append(f"TR `{anahtar}` {tr[anahtar]!r} ≠ onaylı {ONAYLI_TR[anahtar]!r} (yeni söz yeni okumaya)")
         elif anahtar not in defter:
             yasa["C4"].append(f"TR `{anahtar}` onaysız defterde değil (KARAR 81)")
-    if set(ONAYLI_TR) - set(SOZ) or len(ONAYLI_TR) != 21:
-        yasa["C4"].append("ONAYLI_TR onay 27'nin 21 satırı değil")
+    if set(ONAYLI_TR) - set(SOZ) or len(ONAYLI_TR) != 22:
+        yasa["C4"].append("ONAYLI_TR onay 27 + 28'in 22 satırı değil")
         if not anahtar.startswith("sk.deneme.gorunum.") and f'"{anahtar}"' not in toren:
             yasa["C4"].append(f"tören `{anahtar}` okumuyor")
     if '"sk.deneme.gorunum."' not in toren:

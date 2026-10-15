@@ -15,8 +15,9 @@ MUTASYON SINAVI — sk_deneme_toreni_guard.py (Blok 269 · T5; not §9 T5 satır
   M11 satırsız 404 boş satır (kapalı satırı yok)                          → C3 🔴
   M12 EN söz web'den ayrıştı (Equip it → Equip)                           → C4 🔴
   M13 onaylı satır (onay 27) deftere geri yazıldı (ters kural)            → C4 🔴
-  M14 onaysız `aria` satırı defterden çıktı                              → C4 🔴
+  M14 onaylı `aria` deftere geri yazıldı (onay 28, ters kural)           → C4 🔴
   M15 onaylı TR söz değişti (Kuşan → Tak)                                → C4 🔴
+  M17 `aria` TR eskiye döndü («Deneme %@ açıldı»; onay 28 çivisi)        → C4 🔴
   M16 eski ad yasası satırı web'den ayrıştı (Go to the forge; Blok 294:   → C4 🔴
       `AD_YASASI` kalktı, üç satır doğrudan web 293 ile karşılaştırılır)
 
@@ -67,10 +68,13 @@ MUTASYONLAR = [
     ("M12 EN söz ayrıştı", "C4", EN,
      '"sk.deneme.acilim.kusan" = "Equip it";', '"sk.deneme.acilim.kusan" = "Equip";'),
     ("M13 onaylı satır deftere döndü", "C4", DEFTER,
-     "sk.deneme.acilim.aria ", "sk.deneme.acilim.sonra\nsk.deneme.acilim.aria "),
-    ("M14 aria defterden çıktı", "C4", DEFTER, "sk.deneme.acilim.aria ", "# sk.deneme.acilim.aria "),
+     "burada görünen 🔴.\n", "burada görünen 🔴.\nsk.deneme.acilim.sonra\n"),
+    ("M14 aria deftere döndü", "C4", DEFTER,
+     "burada görünen 🔴.\n", "burada görünen 🔴.\nsk.deneme.acilim.aria\n"),
     ("M15 onaylı TR söz değişti", "C4", TR,
      '"sk.deneme.acilim.kusan" = "Kuşan";', '"sk.deneme.acilim.kusan" = "Tak";'),
+    ("M17 aria TR eskiye döndü", "C4", TR,
+     '"sk.deneme.acilim.aria" = "%@ deneme klavyesi açıldı";', '"sk.deneme.acilim.aria" = "Deneme %@ açıldı";'),
     ("M16 eski ad satırı ayrıştı", "C4", EN,
      '"sk.deneme.bitis.orsagit" = "Go to Quantum Reforge";', '"sk.deneme.bitis.orsagit" = "Go to the forge";'),
 ]

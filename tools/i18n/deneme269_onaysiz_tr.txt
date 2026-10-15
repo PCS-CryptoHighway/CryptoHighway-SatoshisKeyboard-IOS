@@ -4,4 +4,5 @@
 # Web TR'si onaylı (2a258de · 8729530 · 3042541 · 355559e); onay 27 web `trialUnlock.aria`yı yeniden açtı (web 293 aynı söz,
 # web defterinde onaysız). Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun
 # dersler (KARAR 16) + rol kurallarıyla okuyup silmesi.
-sk.deneme.acilim.aria             # "%@ deneme klavyesi açıldı" (onay 27 #1 DÜZELT; web tr/fx.json trialUnlock.aria 293 ile aynı söz)
+# Onay 28 (DENETIM-TR-ONAY-28-2026-10-15.md): `sk.deneme.acilim.aria` ONAY → defterden çıktı. Defter 0 satır;
+# 22 satırın TR'si `sk_deneme_toreni_guard` ONAYLI_TR'de çivili, burada görünen 🔴.
