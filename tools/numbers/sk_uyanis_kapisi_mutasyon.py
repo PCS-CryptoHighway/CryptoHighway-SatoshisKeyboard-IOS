@@ -11,6 +11,9 @@ MUTASYON SINAVI — sk_uyanis_kapisi_guard.py (M1-C, 2026-09-24)
   M7  hesap kaydı kapı kuralını kendisi soruyor                   → U5 🔴
   M8  `startMainFlow` yeniden-giriş kilidi söküldü               → U6 🔴
   M9  `yayinda = true`, çıkış bağlı değil                         → U6 🔴
+      (Blok 294: `terminaliAc()` bugün `SKTerminalTusu`ndan çağrılıyor; çapa
+      iki yer birden bozar — bayrak açılır VE görünümün çağrısı sökülür.
+      Yalnız bayrağı açmak bugün meşrudur: çıkış bağlı, U6 susar.)
   M10 `yayinda` hesaplanan değer oldu                             → U6 🔴
   M11 `-skBeat` okuması `#if DEBUG` dışına çıktı                 → U7 🔴
   M12 tekrar izleyen Classic oyuncusu SK'ye düşüyor (h.46a)      → U8 🔴
@@ -18,7 +21,8 @@ MUTASYON SINAVI — sk_uyanis_kapisi_guard.py (M1-C, 2026-09-24)
   M14 `basla()` seçimi koşulsuz SK yazıyor                         → U8 🔴
   M15 eşiğin `-skEsik` okuması `#if DEBUG` dışına çıktı (h.53)     → U7 🔴
 
-Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
+Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır. Bir mutasyon
+birden çok yeri birlikte bozabilir (her çapa tam bir kez tutmalı).
 Koşum: python3 tools/numbers/sk_uyanis_kapisi_mutasyon.py
 """
 import subprocess
@@ -34,6 +38,7 @@ KAPI = KOK / "CryptoHighway/SK/Uyanis/SKUyanisKapisi.swift"
 KAYIT = KOK / "CryptoHighway/SK/Uyanis/SKUyanisHesapKaydi.swift"
 KOORD = KOK / "CryptoHighway/Coordinators/AppCoordinator.swift"
 ESIK = KOK / "CryptoHighway/SK/Esik/SKEsik.swift"
+ARCADE = KOK / "CryptoHighway/SK/Uyanis/SKUyanisArcadeSahnesi.swift"
 
 MUTASYONLAR = [
     ("M1 prefetch kaydı yüklemiyor", "U1", KOORD,
@@ -60,8 +65,11 @@ MUTASYONLAR = [
      "        if let h = uyanisHost, window?.rootViewController === h || savedViewController === h {\n"
      "            return\n        }\n",
      ""),
-    ("M9 çıkışsız yayın", "U6", KAPI,
-     "    static let yayinda = false\n", "    static let yayinda = true\n"),
+    ("M9 çıkışsız yayın", "U6", [
+        (KAPI, "    static let yayinda = false\n", "    static let yayinda = true\n"),
+        (ARCADE, "            SKSesCalar.ortak.cal(.click)\n            akis.terminaliAc()\n",
+         "            SKSesCalar.ortak.cal(.click)\n"),
+    ]),
     ("M10 yayinda hesaplanan", "U6", KAPI,
      "    static let yayinda = false\n", "    static var yayinda: Bool { false }\n"),
     ("M11 -skBeat DEBUG dışında", "U7", KAPI,
@@ -88,22 +96,31 @@ def kos():
 
 
 def main() -> int:
-    asil = {p: p.read_bytes() for p in (ROOT, SAHNE, KURAL, KAPI, KAYIT, KOORD, ESIK)}
+    asil = {p: p.read_bytes() for p in (ROOT, SAHNE, KURAL, KAPI, KAYIT, KOORD, ESIK, ARCADE)}
     if kos()[0] != 0:
         print("🔴 ÖN KOŞUL — nöbet mutasyondan ÖNCE kırmızı; sınav anlamsız.")
         return 1
     gecen = 0
     try:
-        for ad, yasa, hedef, eski, yeni in MUTASYONLAR:
-            metin = asil[hedef].decode("utf-8")
-            if metin.count(eski) != 1:
-                print(f"🔴 {ad:34s} → ÇAPA TUTMADI ({metin.count(eski)})")
+        for ad, yasa, *bozum in MUTASYONLAR:
+            yerler = bozum[0] if len(bozum) == 1 else [tuple(bozum)]
+            yeni_metin, tutmayan = {}, []
+            for hedef, eski, yeni in yerler:
+                metin = yeni_metin.get(hedef, asil[hedef].decode("utf-8"))
+                if metin.count(eski) != 1:
+                    tutmayan.append(f"{hedef.name} ({metin.count(eski)})")
+                    continue
+                yeni_metin[hedef] = metin.replace(eski, yeni, 1)
+            if tutmayan:
+                print(f"🔴 {ad:34s} → ÇAPA TUTMADI: {', '.join(tutmayan)}")
                 continue
-            hedef.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
             try:
+                for hedef, metin in yeni_metin.items():
+                    hedef.write_text(metin, encoding="utf-8")
                 kod, cikti = kos()
             finally:
-                hedef.write_bytes(asil[hedef])
+                for hedef in yeni_metin:
+                    hedef.write_bytes(asil[hedef])
             if kod == 1 and f"✕ {yasa} " in cikti:
                 gecen += 1
                 print(f"🟢 {ad:34s} → {yasa} kırıldı")
