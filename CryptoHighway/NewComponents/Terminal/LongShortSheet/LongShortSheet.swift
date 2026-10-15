@@ -340,6 +340,13 @@ struct LongShortSheet: View {
         // Digit butonları/yapısal chrome cyan kalır; yalnız ZEMİN doktrini alır.
         .background { DoctrineAtmosphere() }
         .onAppear {
+            if selectedOrderType == .limit {
+                limitPriceInput = String(Int(marketVM.lastPrice))
+            }
+        }
+        // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura (`.task`);
+        // koşullar ve sıra aynen (LFAEquipmentSection ile aynı rol).
+        .task {
             // 2026-05-04 — Leverage hesabı equipped items'a bağlı; sheet
             // ilk açıldığında refresh garanti et.
             // 2026-05-11 — keyboardLeverage gerçek kaynağı `badgeSlots`
@@ -355,9 +362,6 @@ struct LongShortSheet: View {
             }
             // REFORGE TRIAL — durum ısıtma (60s throttle; server-driven).
             trialVM.fetchIfStale()
-            if selectedOrderType == .limit {
-                limitPriceInput = String(Int(marketVM.lastPrice))
-            }
         }
         .onChange(of: selectedOrderType) { _, newType in
             isLimitPriceActive = false

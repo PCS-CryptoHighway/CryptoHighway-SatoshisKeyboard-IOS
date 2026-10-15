@@ -100,7 +100,10 @@ struct LFAButton: View {
             .onAppear {
                 haptic.prepare()
                 heavyHaptic.prepare()
-
+            }
+            // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura
+            // (`.task`); tek-atım `hasLoaded` kapısı ve sıra aynen.
+            .task {
                 guard !hasLoaded else { return }
                 hasLoaded = true
 

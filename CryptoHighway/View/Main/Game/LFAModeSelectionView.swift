@@ -86,7 +86,9 @@ struct LFAModeSelectionView: View {
                 }
             }
         }
-        .onAppear {
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`);
+        // LFAEquipmentSection ile aynı rol, davranış aynen.
+        .task {
             lfaVM.fetchEquippedItems()
         }
     }

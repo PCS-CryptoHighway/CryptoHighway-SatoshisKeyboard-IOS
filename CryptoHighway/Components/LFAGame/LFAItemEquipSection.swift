@@ -85,8 +85,12 @@ struct LFAItemEquipSection: View {
             )
         }
         .onAppear {
-            lfaVM.fetchEquippedItems()
             vardi = true
+        }
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`);
+        // LFAEquipmentSection ile aynı rol, davranış aynen.
+        .task {
+            lfaVM.fetchEquippedItems()
         }
         .onChange(of: lfaVM.kusanmaDamgasi) { _, yeni in
             guard let slot = lfaVM.kusanmaSlotu else { return }

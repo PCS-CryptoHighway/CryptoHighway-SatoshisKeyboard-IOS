@@ -333,12 +333,14 @@ struct ActivityView: View {
 
             LFASlashOverlay()
         }
+        // Blok 263 — ağ çağrıları `.task` ile sonraki turda (eski
+        // `DispatchQueue.main.async` aynı niyetti; tek kalıp, nöbetli).
+        .task {
+            userVM.getUserItems()
+            userVM.getUserWallet()
+            lfaVM.fetchEquippedItems()
+        }
         .onAppear {
-            DispatchQueue.main.async {
-                userVM.getUserItems()
-                userVM.getUserWallet()
-                lfaVM.fetchEquippedItems()
-            }
             // Plan §59 PASS 2 — page title sol-üst Top-Navigator yukarısı
             // Sekme ADI (kanonik, çevrilmez: `sk.cip.activity` = "ACTIVITY" iki dilde).
             // Büyük harfle YAZILIR: başlık uygulama yereliyle büyütülür ve TR'de

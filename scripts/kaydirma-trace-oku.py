@@ -14,6 +14,10 @@ saniyesi. Her `<ad>-bas` / `<ad>-son` çifti bir pencere:
   Hükmü Hangs tablosu + sınıf verir.
 `dokun-son` satırının notu (dokunuş → Selected duvar süresi) aynen taşınır.
 Hangs tablosu ve örnekler `acilis-trace-oku.py`nin okuyucusuyla alınır.
+Blok 263: her hang için SEMBOL dökümü — yaprak (self) ilk 8 · uygulamanın
+kendi ikilisindeki (`CryptoHighway`) en yakın çerçeve ilk 8 · conformance /
+metadata / a11y payı. "Hangi tip ilk kuruluşta çözülüyor" sorusu buradan
+okunur (tip adı = `…View.body.getter` çerçevesi).
 Hitch simülatörde yoktur → yazılmaz. Ölçülemeyen "ÖLÇÜLEMEDİ".
 """
 import datetime
@@ -52,6 +56,71 @@ def damgalar(yol):
     return out
 
 
+UYGULAMA_IKILISI = "CryptoHighway"
+
+
+def ornekler2(trace):
+    """`acilis.ornekler` ile aynı satırlar + her çerçevenin ikili (binary) adı:
+    (t, w, frames, binaries). Dışa aktarma bir kez."""
+    p = acilis.disari_aktar(trace, "time-profile")
+    if not p:
+        return None
+    root = ET.parse(p).getroot()
+    os.unlink(p)
+    coz = acilis.Cozucu(root)
+    rows = []
+    for row in root.iter("row"):
+        th = coz(row.find("thread"))
+        if not th.attrib["fmt"].startswith("Main Thread"):
+            continue
+        t = int(coz(row.find("sample-time")).text) / 1e9
+        w = int(coz(row.find("weight")).text) / 1e6
+        bt = coz(row.find("tagged-backtrace"))
+        frames, bins = [], []
+        if bt is not None:
+            for f in bt.findall("frame"):
+                f = coz(f)
+                frames.append(f.attrib.get("name", "?"))
+                b = coz(f.find("binary"))
+                bins.append(b.attrib.get("name", "") if b is not None else "")
+        rows.append((t, w, frames, bins))
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+
+def semboller(h, rows4, ust=8):
+    """Her hang (≥ 250 ms) için sembol dökümü: yaprak self ilk `ust` ·
+    uygulama ikilisindeki en yakın çerçeve ilk `ust` · sınıf payları (ms)."""
+    import collections
+    out = []
+    for x in h or []:
+        if x["sure_ms"] < 250:
+            continue
+        a, b = x["baslangic_s"], x["baslangic_s"] + x["sure_ms"] / 1000
+        yaprak, uyg, pay = collections.Counter(), collections.Counter(), collections.Counter()
+        for t, w, f, bn in rows4:
+            if not (a <= t <= b) or not f:
+                continue
+            yaprak[f[0]] += w
+            yakin = next((q for q, k in zip(f, bn) if k == UYGULAMA_IKILISI), None)
+            uyg[yakin or "(uygulama çerçevesi yok)"] += w
+            leaf = f[0]
+            if "swift_conformsToProtocol" in leaf:
+                pay["conformance"] += w
+            elif any("DecodedMetadataBuilder" in q or "decodeMangledType" in q
+                     or "swift_getGenericMetadata" in q or "swift_checkMetadataState" in q for q in f):
+                pay["metadata"] += w
+            elif any("AccessibilityCore" in q or "AccessibilityNode" in q for q in f):
+                pay["a11y"] += w
+            else:
+                pay["öteki"] += w
+        out.append({"bas_s": round(a, 1), "sure_ms": round(x["sure_ms"]),
+                    "pay": {k: round(v) for k, v in pay.most_common()},
+                    "yaprak": [(k, round(v)) for k, v in yaprak.most_common(ust)],
+                    "uygulama": [(k, round(v)) for k, v in uyg.most_common(ust)]})
+    return out
+
+
 def sinifla(h, rows, d, t0):
     """Her hang (≥ 250 ms) için: ana thread'in pencerede KOŞTUĞU ms (örnek
     ağırlığı) · Swift tür metadata çözümü (ilk kurulum: `DecodedMetadataBuilder`)
@@ -87,11 +156,12 @@ def olc(trace, damga_yolu):
         sonuc["hata"] = "ÖLÇÜLEMEDİ (iz başlangıcı ya da damga yok)"
         return sonuc
     h = acilis.hanglar(trace)
-    rows = acilis.ornekler(trace)
+    rows4 = ornekler2(trace)
     sonuc["hangs_toplam"] = h if h is not None else "ÖLÇÜLEMEDİ"
-    if rows is None:
+    if rows4 is None:
         sonuc["hata"] = "ÖLÇÜLEMEDİ (time-profile tablosu yok)"
         return sonuc
+    rows = [(t, w, f) for t, w, f, _ in rows4]
     basla = {}
     pencereler = []
     notlar = {}
@@ -115,6 +185,7 @@ def olc(trace, damga_yolu):
             notlar[x["adim"]] = x["not"]
     sonuc["pencereler"] = pencereler
     sonuc["siniflar"] = sinifla(h, rows, d, t0) if h is not None else "ÖLÇÜLEMEDİ"
+    sonuc["semboller"] = semboller(h, rows4) if h is not None else "ÖLÇÜLEMEDİ"
     sonuc["notlar"] = notlar
     # Açılış dışı (acilis-son → son damga) toplam
     ac = next((x["t"] - t0 for x in d if x["adim"] == "acilis-son"), None)
@@ -146,6 +217,16 @@ def yaz(s):
         for c in s["siniflar"]:
             print(f"    {c['bas_s']:6.1f}s {c['sure_ms']:4} ms · koşan {c['kosan_ms']:4} ms ({c['kosan_yuzde']:3}%) · "
                   f"metadata {c['metadata_ms']:4} · a11y {c['a11y_ms']:4} · {c['sinif']:<24} · {c['adim']}")
+    if isinstance(s.get("semboller"), list):
+        for c in s["semboller"]:
+            pay = " · ".join(f"{k} {v}" for k, v in c["pay"].items())
+            print(f"  hang {c['bas_s']}s {c['sure_ms']} ms · pay (ms): {pay}")
+            print("    yaprak (self):")
+            for k, v in c["yaprak"]:
+                print(f"      {v:5} ms  {k[:110]}")
+            print("    uygulama çerçevesi (yaprağa en yakın CryptoHighway):")
+            for k, v in c["uygulama"]:
+                print(f"      {v:5} ms  {k[:110]}")
     ht = s["hangs_toplam"]
     if isinstance(ht, list):
         print("  izin tamamı hang:", ", ".join(f"{y['baslangic_s']:.1f}s {y['sure_ms']:.0f} ms" for y in ht) or "0")
