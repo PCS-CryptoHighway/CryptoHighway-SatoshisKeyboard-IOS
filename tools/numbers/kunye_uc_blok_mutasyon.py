@@ -193,7 +193,7 @@ MUTASYONLAR = [
      lambda: degistir("kunye",
                       '        return KunyeMetin.tf("kunye.ladder.state.rank.band", KunyeSayi.tam(dilim.0), KunyeSayi.tam(dilim.1))',
                       '        return nil'), 1),
-    # M21 — nötr seviye yeniden sayı basar ("Flame stacks cap at 0"): 0. gün kartının ilk cümlesi.
+    # M21 — nötr seviye yeniden sayı basar ("Fire stacks cap at 0"): 0. gün kartının ilk cümlesi.
     ("M21", "Y5 · nötr seviye sayı basamaz (ZeroLaw)",
      lambda: degistir("kunye", '        if notr(level: level) { return KunyeMetin.t("kunye.effect.zero") }\n', ""), 1),
     # ── KONTROLLER ─────────────────────────────────────────────────────────

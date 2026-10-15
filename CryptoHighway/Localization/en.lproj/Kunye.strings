@@ -18,7 +18,7 @@
 "kunye.effect.ATACK_MASTER" = "+%@ combo on every strike while worn.";
 "kunye.effect.APS_MASTER" = "Up to %@ APS a second count, each one paying a full extra strike.";
 "kunye.effect.OMEGATSU_MASTER" = "%@ on every strike inside the Omegatsu phase.";
-"kunye.effect.FIRE_MASTER" = "Flame stacks cap at %@. Ten APS lights one; Ultimate spends them all.";
+"kunye.effect.FIRE_MASTER" = "Fire stacks cap at %@. Ten APS lights one; Ultimate spends them all.";
 "kunye.effect.PRISM_REFRACTOR" = "Omegatsu phase multiplier 10 + %@ = %@.";
 "kunye.effect.ULTIMATE_MASTER" = "+%@%% Virtual $ on every Ultimate payout.";
 "kunye.effect.KEYBOARD" = "%@ leverage on every Terminal position. This level sets it; nothing else does.";

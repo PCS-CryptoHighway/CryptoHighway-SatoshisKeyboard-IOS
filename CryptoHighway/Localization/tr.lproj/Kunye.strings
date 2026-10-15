@@ -11,7 +11,7 @@
 "kunye.effect.ATACK_MASTER" = "Kuşanılıyken her vuruşa +%@ kombo.";
 "kunye.effect.APS_MASTER" = "Saniyede %@ APS'ye kadar sayılır; her biri tam bir ek vuruş öder.";
 "kunye.effect.OMEGATSU_MASTER" = "Omegatsu fazında her vuruşa %@.";
-"kunye.effect.FIRE_MASTER" = "Alev yükü tavanı %@. On APS bir yük yakar; Ultimate hepsini harcar.";
+"kunye.effect.FIRE_MASTER" = "Fire yığını tavanı %@. On APS bir fire yığını yakar; Ultimate hepsini harcar.";
 "kunye.effect.PRISM_REFRACTOR" = "Omegatsu faz çarpanı 10 + %@ = %@.";
 "kunye.effect.ULTIMATE_MASTER" = "Her Ultimate ödemesinde Sanal $ +%%%@.";
 "kunye.effect.KEYBOARD" = "Terminal'de açılan her pozisyona %@ kaldıraç. Bunu yalnız bu seviye belirler.";

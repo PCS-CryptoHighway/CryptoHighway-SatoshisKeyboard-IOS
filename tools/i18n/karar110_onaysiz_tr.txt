@@ -76,3 +76,7 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	Unrealized PNL	Açık PN
 CryptoHighway/Localization/tr.lproj/Localizable.strings	terminal.err.stalled.body	Sinyal yeniden eşitleniyor — son görülen fiyat gösteriliyor.
 # §F dōjō (TR ek düz kesmeyle) — 1 satır
 CryptoHighway/Localization/tr.lproj/Localizable.strings	a11y.esc.hint	Dōjō'da kalmak için basılı tut. Çıkmak için yine basılı tut.
+# KARAR 107 Fire rolü — iOS Blok 323 eki (orkestra 571a6c0f 10-16) — 2 satır: Fire Master birimi TR «fire yığını»
+# (rolün büyük harfi İngilizce sözde noktasız: FIRE); cümlenin kalanı aynı. EN eşi (Flame → Fire stacks) TR değildir, deftere girmez.
+CryptoHighway/Localization/tr.lproj/Loadout.strings	loadout.dial.fire	FIRE YIĞINI
+CryptoHighway/Localization/tr.lproj/Kunye.strings	kunye.effect.FIRE_MASTER	Fire yığını tavanı %@. On APS bir fire yığını yakar; Ultimate hepsini harcar.
