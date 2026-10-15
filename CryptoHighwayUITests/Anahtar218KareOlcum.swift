@@ -42,7 +42,9 @@ final class Anahtar218KareOlcum: XCTestCase {
 
     private func arkadas(_ dil: String) {
         let app = baslat(dil, ["-uiProbe", "friends"])
-        Thread.sleep(forTimeInterval: 10)
+        // Yük altında (load > 200) sayfa geçişi 10 sn'de bitmiyordu; ilk kare karanlık geçişte alındı.
+        _ = oge(app, "label CONTAINS[c] 'FRIENDS' OR label CONTAINS[c] 'ARKADAŞ'").waitForExistence(timeout: 40)
+        Thread.sleep(forTimeInterval: 4)
         kaydet("friends-liste", dil)
         let sil = app.buttons.matching(NSPredicate(format: "label ==[c] 'XThin' OR identifier ==[c] 'XThin'")).firstMatch
         guard sil.exists else {
