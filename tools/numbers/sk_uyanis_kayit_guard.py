@@ -41,6 +41,13 @@ ayrımı korumaz — guard satırı eski hâline dönse hiçbir ekran kırılmaz
      `SKVurus` son vakası) yollar, BEKLER, sonra complete (web 247 sırası).
      Fikstür sırayı sayar; gövde istekleri `for i in istekler { await yazBekle(i) }`
      ile SIRAYLA bekler (ateşle-unut `forEach(yolla)` sırayı garanti etmez).
+  K7 GARANTİ YALNIZ BİTİREN HESAP İÇİN (karar 3 yeniden açıldı, orkestra
+     571a6c0f; Server D6 "uyanış bitti" doğru kalmalı) — `SKUyanisKaydi.tamamla`
+     bitiren uid'yi `SKUyanisKapisi.uidAnahtari`na yazar (probe ve oturumsuz
+     bitiş yazmaz: `bitirenUidYazilir`); garanti kurala `bitirenUid:
+     SKUyanisKapisi.bitirenUid` verir. Fikstür: ikinci uid → 0 · aynı uid →
+     beat + complete · bitiren uid yok (eski kurulum) → 0. Kapının bool
+     anahtarı (`sk_uyanis`) ve kapı kararı aynen kalır.
 
 ⚠ ÖLÇMEDİĞİ: isteğin sunucuya gerçekten ulaştığını (o bir oturumlu koşu işi;
   DEBUG log satırı `[skUyanis] kayıt yazıldı …`) ve Server'ın denemeyi
@@ -97,17 +104,17 @@ def fikstur_kos() -> tuple[dict[str, list[str]], str]:
                                 str(PROBE), "-o", str(cikti)], capture_output=True, text=True, env=env, timeout=240)
         if derle.returncode != 0:
             son = (derle.stderr.strip().splitlines() or ["?"])[-1]
-            return {y: [f"derlenmedi: {son}"] for y in ("K1", "K2", "K3", "K4", "K5")}, "derlenmedi"
+            return {y: [f"derlenmedi: {son}"] for y in ("K1", "K2", "K3", "K4", "K5", "K7")}, "derlenmedi"
         kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
     m = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
     if kos.returncode != 0 or not m:
-        return {y: [f"probe çöktü (çıkış {kos.returncode})"] for y in ("K1", "K2", "K3", "K4", "K5")}, "çöktü"
+        return {y: [f"probe çöktü (çıkış {kos.returncode})"] for y in ("K1", "K2", "K3", "K4", "K5", "K7")}, "çöktü"
     dusen: dict[str, list[str]] = {}
     for l in kos.stdout.splitlines():
         l = l.strip()
         if l.startswith("✕ K") and len(l) > 4:
             dusen.setdefault(l[2:4], []).append(l[2:])
-    for y in ("K1", "K2", "K3", "K4", "K5"):
+    for y in ("K1", "K2", "K3", "K4", "K5", "K7"):
         if f"✓ {y} " not in kos.stdout and y not in dusen:
             dusen[y] = ["iddia yok (fikstür kuralı sınamıyor)"]
     return dusen, f"{m.group(1)} iddia, {m.group(2)} düşen"
@@ -124,7 +131,7 @@ def main() -> int:
     kayit = yorumsuz(HESAP_KAYDI.read_text(encoding="utf-8"))
     kural = yorumsuz(KAYIT_KURALI.read_text(encoding="utf-8"))
     koord = yorumsuz(KOORDINATOR.read_text(encoding="utf-8"))
-    yasa: dict[str, list[str]] = {"K1": [], "K2": [], "K3": [], "K4": [], "K5": []}
+    yasa: dict[str, list[str]] = {"K1": [], "K2": [], "K3": [], "K4": [], "K5": [], "K7": []}
 
     dusen, fikstur = fikstur_kos()
     for y, l in dusen.items():
@@ -202,6 +209,16 @@ def main() -> int:
                 yasa["K4"].append(f"`bitisiGarantile` {neden}")
         if not re.search(r"for (\w+) in istekler \{ await yazBekle\(\1\) \}", gar) or "forEach(yolla)" in gar:
             yasa["K5"].append("`bitisiGarantile` istekleri sırayla beklemiyor (`for i in istekler { await yazBekle(i) }`)")
+    # K7 — garanti bitiren uid ile; tamamla uid'yi yazar
+    if gar and "bitirenUid: SKUyanisKapisi.bitirenUid" not in gar:
+        yasa["K7"].append("`bitisiGarantile` kurala bitiren uid'yi (`SKUyanisKapisi.bitirenUid`) vermiyor")
+    tam = govde(kapi, "static func tamamla(") or ""
+    if not re.search(r"SKUyanisKayitKurali\.bitirenUidYazilir\(uid: SKUyanisHesapKaydi\.oturumUid,\s*"
+                     r"probe: SKUyanisProbu\.baslangic != nil\)", tam) or "forKey: SKUyanisKapisi.uidAnahtari" not in tam:
+        yasa["K7"].append("`tamamla` bitiren uid'yi `bitirenUidYazilir` ile `uidAnahtari`na yazmıyor")
+    if not re.search(r'static let uidAnahtari = "sk_uyanis_uid"', kapi) or \
+            not re.search(r'static let anahtar = "sk_uyanis"', kapi):
+        yasa["K7"].append("`uidAnahtari` yok ya da kapının bool anahtarı değişti (eksiltme)")
     # K5 — son vuruş adı `SKVurus`un son vakasıyla aynı
     vur = yorumsuz(VURUSLAR.read_text(encoding="utf-8"))
     vakalar = re.findall(r'^\s*case (\w+)(?: = "([\w-]+)")?\s*$', vur[vur.find("enum SKVurus"):], flags=re.M)
