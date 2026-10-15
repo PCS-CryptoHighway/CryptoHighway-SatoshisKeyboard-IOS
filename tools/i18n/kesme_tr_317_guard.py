@@ -61,11 +61,11 @@ ISTISNA: dict[tuple[str, str], tuple[str, str]] = {
     ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.clock.day"): ("server", GUN),
     ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.clock.week"): ("server", GUN),
     ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): ("server", GUN),
-    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.empty"): ("server", SEFER),
     ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.clock.day"): ("server", GUN),
     ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.clock.week"): ("server", GUN),
     ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.day.capFull.hxp"): ("server", GUN),
-    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.empty"): ("server", SEFER),
+    # Blok 336: sefer.empty ×2 (tablo + bekleyen) düz ' ile indi (Server 318 2bd2c66a baytı;
+    # ayna ölçüsü `sefer_icerik_guard` Y3 SERVER_ONCE) → istisna silindi.
     ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "ritimler/0/trSaat"): ("server", GUN),
     ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "ritimler/1/trSaat"): ("server", GUN),
     ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "metinler/5/trMetin"): ("server", GUN),

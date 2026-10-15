@@ -65,3 +65,9 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	cryptoEquip.intro	Pro ti
 CryptoHighway/Localization/tr.lproj/Localizable.strings	menu.row.itemTerminal	Item Terminal
 CryptoHighway/Localization/tr.lproj/Localizable.strings	Take Profit	Kâr Al
 CryptoHighway/Localization/tr.lproj/Localizable.strings	Stop Loss	Zarar Durdur
+# iOS Blok 336 (orkestra 10-16): RN 334 55a9038f ile hizalama — KARAR 104 realize = kapat · KARAR 110 c
+# sonuçlanmış (Server 241 f3fd4ccc baytı) · KARAR 91 düz ' (Server 318 2bd2c66a baytı). Onay sonra (başka göz).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.m3.piyasa.board.bos	BOŞ · BUGÜN SONUÇLANMIŞ İŞLEM YOK
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.pro.tus.realizeAll	Tümünü Kapat
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.empty	Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.
+ContentPacks/sefer/Sefer.tr.strings.pending	sefer.empty	Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.
