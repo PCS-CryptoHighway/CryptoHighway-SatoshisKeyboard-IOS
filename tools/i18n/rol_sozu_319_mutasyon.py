@@ -41,6 +41,8 @@ SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ci
                 "prisma/schema.prisma")
 GUN_TS, CIPLAK_TS, SCHEMA = SRV_DOSYALAR
 
+# Onay 49 sonrası defter çapası (onay 49 yorumunun son satırı).
+O49 = "# DUZELT47'nin Server şema okuması (@default(BARBELL)) olgu nöbeti olarak kalır.\n"
 # (ad, hedef, eski, yeni, beklenen kırmızı). hedef: Path (iOS) ya da "srv:<göreli>".
 MUTASYON = [
     ("M1 çapalı düşüş satırı «Drop»a döner (B1 + K1)", TR,
@@ -202,9 +204,13 @@ MUTASYON = [
      "# bekliyor (DUZELT47), sonraki okuma. EN \"Off by default.\" orkestra hükmüyle düştü (TR değil, deftere girmez).\n",
      "# bekliyor (DUZELT47), sonraki okuma. EN \"Off by default.\" orkestra hükmüyle düştü (TR değil, deftere girmez).\n" + "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict\tmarket.harvest.confirm/p/other\t"
      "%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?\n", True),
-    ("M84 DUZELT47 satırı defterden düşer (K1)", DEFTER,
-     "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift\tCoachmarkText.tr[wallet.barbell].body\tOyun içi Pro işlemi açmak için Barbell'i aç.\n",
-     "", True),
+    # Onay 49 (18/18 ONAY; defter 0 + Blok 347): DUZELT47 · BEKLENEN_344 ters kural
+    ("M84 onaylı (onay 49) DUZELT47 satırı deftere döner (K1 ters kural; eski M84 'defterden düşer' tersine döndü)", DEFTER,
+     O49, O49 + "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift\tCoachmarkText.tr[wallet.barbell].body\tOyun içi Pro işlemi açmak için Barbell'i aç.\n", True),
+    ("M93 onaylı (onay 49) Blok 345 page.trade deftere döner (K1 ters kural)", DEFTER,
+     O49, O49 + "CryptoHighway/Localization/tr.lproj/Localizable.strings\tpage.trade\tİşlem\n", True),
+    ("M94 onaylı (onay 49) Blok 344 stringsdict satırı deftere döner (K1 ters kural, dict yolu)", DEFTER,
+     O49, O49 + "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict\tidentity.piecesHeld/p/other\t%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.\n", True),
     ("C11 Swift yorumunda «ticaret / item / drop» serbest", COACH,
      "        // Pro\n", "        // Pro (ticaret · item · drop notu)\n", False),
     ("C12 isTR üçlüsünün EN kolunda «item» serbest", COACH,
@@ -263,7 +269,7 @@ MUTASYON = [
     # Blok 347 — CT1 ad ≠ eylem (KARAR 103 d)
     ("M89 CoinDetail CTA başlık anahtarına döner (CT1)", COIN_DETAY,
      'title: AppLocale.t("page.trade.cta"),', 'title: AppLocale.t("page.trade"),', True),
-    ("M90 TR page.trade.cta «İşlem»e iner (çapa 344 + K1)", TR,
+    ("M90 TR page.trade.cta «İşlem»e iner (çapa 347 + K1)", TR,
      '"page.trade.cta" = "İşlem Yap";', '"page.trade.cta" = "İşlem";', True),
     ("M91 Trade ekranı başlığı eylem anahtarını okur (CT1)", TRADE_EKRANI,
      '.pageTitle(AppLocale.t("page.trade"))', '.pageTitle(AppLocale.t("page.trade.cta"))', True),

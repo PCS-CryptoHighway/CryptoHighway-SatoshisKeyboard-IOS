@@ -37,43 +37,28 @@
 # terminal.sell «Sat» · «Eşya alındı/satıldı») → barter değil, KARAR 103 b/d/e «işlem» · «alıp sat»; pro.chart/
 # wallet.barbell/equip.hero = CryptoMarket Pro pozisyon rolü (103 a/d/f); pro.action = realize (104 c «Kapat»,
 # pro.zone.realize «KAPAT»); streak.drop = düşüş (110 b); terminal.store = eşya (94). Onay sonraki okuma.
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[wallet.barbell].body	Oyun içi Pro işlemi açmak için Barbell'i aç.
 # iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt): ilan rolü «İlan Aç» · «LİSTELE»;
 # harvest rolü «hasat» · «kâr» (Kâr Hasadı ×2 · Hasat ediliyor… · boş hâl · stringsdict onay gövdesi). EN
 # market.harvest.cta.busy "Harvesting…" TR değildir, deftere girmez. Onay sonraki okuma (L6, başka göz).
 # iOS Blok 344 (KARAR 103 e: barter dışı «takas» 0; rol koddan ölçüldü, DURUM Blok 344 tablosu): yuva değişimi
 # «değiştir» · mecaz «ödün verilmez» (ikisi RN bayt bayt) · alım/teklif hatası ve Trade başlığı «İşlem/İŞLEM» · ölü cüzdan
 # satırı «İşlem yapmak» · identity.piecesHeld «al ve sat» (RN bayt) · sk.ajan «Gerçek swap» (Server 241 baytı). Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	Securely link a wallet to trade and\n manage your assets.	İşlem yapmak ve varlıklarınızı\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	market.err.trade	İşlem yerleşmedi
-CryptoHighway/Localization/tr.lproj/Localizable.strings	showcase.limit.full	Dolu — değiştirmek için bir yuvayı boşalt.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.preset.d.performance.4	Pop, flash ve slash kalır — okunurluktan ödün verilmez
-CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.ajan.oyunMuGercekMi	Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	etiket.trade	İŞLEM
-CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	identity.piecesHeld/p/other	%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.
 # iOS Blok 344 eki (KARAR 94 «eşya»; RN 343 f8d281e0 magaza/dil/tr.json bayt bayt): kesmesiz ekli «item» 4 satır —
 # E1 deseni `item(?![a-z0-9_])` «itemlar/Itemları/itemın» biçimini kaçırıyordu; desen genişledi. Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i1	Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient
-CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i4	Copy Scroll feda eşyasının yerine geçer (feda koruması)
-CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i2	Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden
-CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i3	Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner
 # Onay 47 (DENETIM-TR-ONAY-47-2026-10-15, başka göz; KARAR 81 c): 17/18 ONAY → silindi (terminal.realizeAll · CoachmarkText.tr
 # 9 alan · KARAR 113 7); nöbette ONAY47 (ters kural). 1 DÜZELT: CoachmarkText.tr[wallet.barbell].body «Varsayılan kapalı»
 # motorun tersi (Server schema.prisma @default(BARBELL) → yeni oyuncuda Barbell AÇIK) → yeni metin yukarıdaki satırda
 # bekliyor (DUZELT47), sonraki okuma. EN "Off by default." orkestra hükmüyle düştü (TR değil, deftere girmez).
 # iOS Blok 345 (orkestra KARARI; KARAR 57 + 103 e, emsal lfa.tut.virtual.p1x.d «bozdurulamaz» = EN "exchanged"):
 # sim.notice.* uyum cümlesi «takas» → «bozdurma» (kalanı aynı; RN'de karşılık 0). Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	sim.notice.positions	Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	sim.notice.trade	Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.
 # iOS Blok 345 (orkestra; KARAR 103 a/b): page.trade «Trade» → «İşlem» (Trade.swift pageTitle · CoinDetailView CTA;
 # kardeş etiket.trade «İŞLEM», RN trade «İşlem»). Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	page.trade	İşlem
 # iOS Blok 345 (KARAR 103 b bildirim konusu; `kanonik_ad`'dan Trade çıkınca `tr_etiket_kopyasi_guard` E3 yakaladı):
 # Bildirimler sekmesi "Trade" + ayar konusu settings.notif.topic.trade «Trade» → «İşlem» (RN bayt). Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	Trade	İşlem
-CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.notif.topic.trade	İşlem
 # iOS Blok 345: izin primer'ı konu etiketlerini taşır (`tr_pazar_yatirilan_guard` P3) → «Trade» → «İşlem». Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	notifications.primer.body	Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, İşlem, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.
+# Onay 49 (DENETIM-TR-ONAY-49-IOS-2026-10-15, başka göz; KARAR 81 c): 18/18 ONAY (DUZELT47 1 · Blok 344 11 · Blok 345 6)
+# → silindi. Defter 0 satır; nöbette ONAY49 (ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴);
+# DUZELT47'nin Server şema okuması (@default(BARBELL)) olgu nöbeti olarak kalır.
 # iOS Blok 347 (orkestra KARARI; KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»): CoinDetailView alt CTA başlıkla
 # anahtar paylaşıyordu (`page.trade` «İşlem») → yeni anahtar `page.trade.cta` (EN "Trade"). Onay sonra.
 CryptoHighway/Localization/tr.lproj/Localizable.strings	page.trade.cta	İşlem Yap

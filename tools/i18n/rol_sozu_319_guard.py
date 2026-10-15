@@ -94,6 +94,11 @@
      0 veri satırı (dosya kalır; boş defter K1'de boş geçer). Onay 46
      (DENETIM-TR-ONAY-46-IOS-2026-10-15 §A/§L): onay 44 §B'nin 5 satırı +
      Blok 336'nın 4 satırı 9/9 ONAY → `ONAY46` (ters kural + değer bayt bayt).
+     Onay 49 (DENETIM-TR-ONAY-49-IOS-2026-10-15 §A/§L): `BEKLENEN_344` 17 +
+     `DUZELT47` 1 = 18/18 ONAY → `ONAY49` ters kural (deftere dönerse 🔴; değer
+     ÇAPA 344 / DÜZELT47 ile bayt bayt). DUZELT47'nin Server şema okuması
+     (`@default(BARBELL)`) defterden bağımsız olgu nöbeti olarak sürer.
+     Blok 347 satırları (`BEKLENEN_347`) defterde bekler (onay 50).
   İ1 İSTİSNA — yalnız ISTISNA'da, adıyla; iOS değeri artık «drop» taşımıyorsa
      bayat 🔴 (istisnayı sil).
   İ2 SERVER AYNASI ÖLÇÜLÜR — iOS değeri Server kaynağında TAM literal olarak
@@ -312,9 +317,6 @@ TK_KARAR_BEKLER: dict[tuple[str, str], str] = {}
 BEKLENEN_344: dict[tuple[str, str], str] = {
     # Blok 345 — KARAR 103 a/b: Trade ekranı başlığı (`Trade.swift` pageTitle) + coin detay CTA (`CoinDetailView`)
     (LZ, "page.trade"): "İşlem",
-    # Blok 347 — orkestra KARARI (KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»): `CoinDetailView` alt CTA
-    # başlıkla anahtar paylaşmaz; başlık `page.trade` «İşlem» kalır, düğme `page.trade.cta` «İşlem Yap».
-    (LZ, "page.trade.cta"): "İşlem Yap",
     # KARAR 103 b bildirim konusu: Bildirimler sekmesi (`NotificationType.title` "Trade") + ayar konusu (RN bayt)
     (LZ, "Trade"): "İşlem",
     (LZ, "settings.notif.topic.trade"): "İşlem",
@@ -338,6 +340,15 @@ BEKLENEN_344: dict[tuple[str, str], str] = {
         "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.",
     ("CryptoHighway/Localization/tr.lproj/Localizable.stringsdict", "identity.piecesHeld/p/other"):
         "%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.",
+}
+# Onay 49 (DENETIM-TR-ONAY-49-IOS-2026-10-15 §A/§L, başka göz; KARAR 81 c): 18/18 ONAY — `BEKLENEN_344`
+# (Blok 344 11 + Blok 345 6) + `DUZELT47` 1 defterden çıktı. Ters kural: deftere dönerse ya da değer saparsa 🔴
+# (değer sapması ÇAPA 344 / DÜZELT47 ile; kümeye `main()` içinde birleşir, sözlükler aşağıda).
+# Blok 347 (orkestra; KARAR 103 a/d) — yeni TR satırlar; defterde bekler (onay 50).
+BEKLENEN_347: dict[tuple[str, str], str] = {
+    # KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»; `CoinDetailView` alt CTA başlıkla anahtar paylaşmaz
+    # (başlık `page.trade` «İşlem» kalır, düğme `page.trade.cta` «İşlem Yap»).
+    (LZ, "page.trade.cta"): "İşlem Yap",
 }
 
 # M1 · HV — iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt).
@@ -414,7 +425,7 @@ SWIFT_339: dict[tuple[str, str], str] = {
 ONAY47_ANAHTAR_113 = ("silkroad.merchant.open", "empty.market.cta.list", "market.harvest.cta.busy",
                       "market.harvest.title", "harvest.title", "harvest.empty", "market.harvest.confirm/p/other")
 # Onay 47 §B: `wallet.barbell` «Varsayılan kapalı» motorun tersi (Server `schema.prisma` strategyMode
-# @default(BARBELL) → yeni oyuncuda Barbell AÇIK). Yeni metin defterde KALIR; TR «Varsayılan kapalı» ve EN
+# @default(BARBELL) → yeni oyuncuda Barbell AÇIK). Yeni metin onay 49'da ONAY (defterden çıktı, ONAY49); TR «Varsayılan kapalı» ve EN
 # "Off by default" koçmark literallerinde 0 (orkestra EN hükmü).
 DUZELT47: dict[tuple[str, str], str] = {
     (COACH, "CoachmarkText.tr[wallet.barbell].body"): "Oyun içi Pro işlemi açmak için Barbell'i aç.",
@@ -859,6 +870,10 @@ def main() -> int:
         v = tr_harita.get((ad, a))
         if v != bek:
             bulgu.append(f"ÇAPA 344 TR {a[:50]} «{(v or '—')[:60]}» ≠ «{bek[:60]}» (KARAR 103 e / 94)")
+    for (ad, a), bek in BEKLENEN_347.items():
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA 347 TR {a[:50]} «{(v or '—')[:60]}» ≠ «{bek[:60]}» (KARAR 103 a/d)")
     for (ad, a), bek in BEKLENEN_113_EN.items():
         v = en_harita.get((ad, a))
         if v != bek:
@@ -956,8 +971,11 @@ def main() -> int:
         v = tr_harita.get((ad, a))
         if v != bek:
             bulgu.append(f"K1 DÜZELT47 {a[:50]} «{(v or '—')[:50]}» ≠ onay 47 §B «{bek[:50]}»")
-        if (ad, a) not in defter_anahtar:
-            bulgu.append(f"K1 DÜZELT47 {a[:50]} defterden düştü — onayı sonraki okuma (KARAR 81 c)")
+    onay49: dict[tuple[str, str], str] = {**DUZELT47, **BEKLENEN_344}
+    for (ad, a) in sorted(set(onay49) & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 49) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    if len(onay49) != 18:
+        bulgu.append(f"V1 VAKUM onay 49 onaylı {len(onay49)} ≠ 18")
     for s, _ofs, lit in swift_literaller((KOK / COACH).read_text(encoding="utf-8")):
         if BARBELL_YANLIS.search(lit):
             bulgu.append(f"DÜZELT47 {COACH.rsplit('/', 1)[-1]} satır {s} «{lit[:60]}» Barbell yeni oyuncuda AÇIK "
@@ -975,7 +993,7 @@ def main() -> int:
                      "oyuncuda açık başlamıyor; wallet.barbell koçmark cümlesini motorla yeniden karşılaştır")
     if len(onay47) != 17:
         bulgu.append(f"V1 VAKUM onay 47 onaylı {len(onay47)} ≠ 17")
-    for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46) | set(onay47)):
+    for (ad, a) in sorted(ONAY39 | set(ONAY43) | ONAY44 | set(ONAY46) | set(onay47) | set(onay49)):
         if (ad, a) not in tr_harita:
             bulgu.append(f"K1 onay 39 satırı {a[:50]} {ad} içinde yok (anahtar kayıp)")
 
