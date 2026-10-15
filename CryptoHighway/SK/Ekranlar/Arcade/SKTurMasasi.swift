@@ -70,8 +70,19 @@ struct SKTurMasasi: View {
                     }
 
                     // Kıvılcım çizgisi — canlı fiyat izi; kendi kilit fiyatın taban.
+                    // KARAR 97 (Blok 258): canlı değilken toplanmış iz donar — soluk
+                    // ve işaretli kalır (Uyanış Arcade emsali, aynı söz).
                     SKKivilcimCizgisi(noktalar: servis.iz, taban: acik?.lockPrice)
                         .frame(height: normalize(64))
+                        .opacity(havuz.live ? 1 : SKGrafikCanlilikKatmani.solukGorunurluk)
+                        .overlay(alignment: .topLeading) {
+                            if !havuz.live && !servis.iz.isEmpty {
+                                Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi"))
+                                    .rdlYazi(.rozet)
+                                    .skTekSatir()
+                                    .foregroundStyle(Color.rdlSoluk)
+                            }
+                        }
 
                     if let acik, acik.kilitli {
                         kilitliSatir(acik)

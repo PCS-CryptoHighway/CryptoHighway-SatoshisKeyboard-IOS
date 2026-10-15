@@ -140,7 +140,9 @@ struct SKTerminalKoku: View {
 
 /// "BTC / USDT · 1 MIN" · `$81,100.00` · ● LIVE · VIRTUAL $ · ⓘ terminal.chart
 /// (M0 `after-tall.png` fiyat başlığı). Fiyat yalnız canlı: LIVE değilken
-/// büyük değer "—", OFFLINE'da son görülen fiyat "son görülen · N s" ile durur.
+/// büyük değer "—", OFFLINE'da son görülen fiyat "son görülen · N s" ile durur;
+/// tik yoksa grafiğin son gerçek noktası + yaşı (KARAR 97). İz kodu hiçbir
+/// dalda tek başına kalmaz.
 struct SKGrafikBasligi: View {
     let sembol: String
 
@@ -164,8 +166,16 @@ struct SKGrafikBasligi: View {
                         if let tik, let yasMs {
                             SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulen",
                                                              SKSanalDolar.fiyat(tik.price, dil: AppLocale.paraDili), yasMs / 1000))
+                            SKIzKodu("FK6JTC1W")
+                        } else if let n = SKGrafikSonNokta.ortak.oku(sembol) {
+                            // KARAR 97: WS tiki yoksa grafiğin son gerçek noktası + yaşı.
+                            SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n))
+                            SKIzKodu("FK6JTC1W")
+                        } else {
+                            // Son görülen yok: iz kodu tek başına kalmaz, cümlesiyle durur.
+                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data"))
+                            SKIzKodu("FK6JTC1W")
                         }
-                        SKIzKodu("FK6JTC1W")
                     case .baglaniyor:
                         SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.baglaniyor", value: "Connecting to live prices · up to 8 s"))
                     case .canli:

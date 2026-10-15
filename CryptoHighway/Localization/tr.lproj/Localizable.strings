@@ -4040,6 +4040,8 @@
 "sk.terminal.grafik.baslik" = "%@ / USDT · 1 DK";
 "sk.terminal.sonGorulen" = "son görülen %@ · %d sn";
 "sk.terminal.grafik.canliYok" = "ÇEVRİMDIŞI · canlı fiyat yok";
+"sk.terminal.grafik.sonGorulen" = "ÇEVRİMDIŞI · son görülen %@ · %@ önce";
+"sk.terminal.sonGorulenOnce" = "son görülen %@ · %@ önce";
 "sk.terminal.grafik.bekliyor" = "Grafik yükleniyor…";
 "sk.terminal.grafik.cizimYok" = "GRAFİK ÇEVRİMDIŞI · canlı fiyat üstte";
 "sk.terminal.sonGorulenKisa" = "son görülen · %d sn";

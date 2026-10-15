@@ -1,0 +1,105 @@
+"""
+`grafik_cevrimdisi_guard` mutasyon sınavı (Blok 258 · KARAR 97).
+
+Kaynağı GEÇİCİ bir kopyaya alır (çalışma ağacına yazmaz — eşzamanlı düzenleme
+kaybı dersi), her mutasyonu tek tek uygular ve nöbetin KIRMIZI döndüğünü
+ölçer. Önce mutasyonsuz kopyada YEŞİL olmalı. Çapa kaynakta yoksa mutasyon
+"KURULAMADI" sayılır ve sınav kırmızıdır.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/grafik_cevrimdisi_guard.py"
+
+MUTASYONLAR = [
+    ("M1 başlık iz kodu yine tek başına", "CryptoHighway/SK/Terminal/SKTerminalKoku.swift",
+     '                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data"))\n',
+     ""),
+    ("M2 başlık grafiğin son noktasını okumaz", "CryptoHighway/SK/Terminal/SKTerminalKoku.swift",
+     "} else if let n = SKGrafikSonNokta.ortak.oku(sembol) {", "} else if let n = Optional<SKGrafikSonNokta.Nokta>.none {"),
+    ("M3 katman yine yalnız «canlı fiyat yok»", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
+     "if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n) }", ""),
+    ("M4 katman satırı yaşı düşürür", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
+     '''        AppLocale.t("sk.terminal.grafik.sonGorulen",
+                    SKSanalDolar.fiyat(n.fiyat, dil: AppLocale.paraDili),
+                    SKGecenSure.kisa(simdi.timeIntervalSince1970 - n.an, dil: AppLocale.paraDili))''',
+     '''        AppLocale.t("sk.terminal.grafik.sonGorulen",
+                    SKSanalDolar.fiyat(n.fiyat, dil: AppLocale.paraDili), "")'''),
+    ("M5 sunucu mumu son nokta yazılmaz", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
+     "            if let son = yeni.last { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close, an: son.closeTime) }\n", ""),
+    ("M6 canlı tik son nokta yazılmaz", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
+     "        SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi)\n", ""),
+    ("M7 grafik OFFLINE'da solmaz", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
+     "soluk: cevrimdisi ? SKGrafikCanlilikKatmani.solukGorunurluk : nil)", "soluk: nil)"),
+    ("M8 son değer etiketi parlak kalır", "CryptoHighway/NewComponents/Crypto/TradingChart.swift",
+     "opts.lineColor = ChartColor(rawValue: soluk == nil ? hex : TradingChart.rgba(hex: hex, alpha: g))",
+     "opts.lineColor = ChartColor(rawValue: hex)"),
+    ("M9 yükleme öncesi soluk kaybolur", "CryptoHighway/NewComponents/Crypto/TradingChart.swift",
+     "            if pendingSoluk != nil { applyTint(pendingTint, soluk: pendingSoluk) }\n", ""),
+    ("M10 grafik saniyelik okuyucuya girer", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
+     "            TradingChart(candles: mumlar,", "            SKTerminalBeslemeOkuyucu(sembol: sembol) { _, _, _ in TradingChart(candles: mumlar,"),
+    ("M11 Classic grafik noktası yine canlı yazılır", "CryptoHighway/ViewModel/MarketViewModel.swift",
+     "                    self.lastPrice = lastCandle.close\n",
+     "                    self.lastPrice = lastCandle.close\n"
+     "                    PriceStore.shared.manualUpdate(symbol: self.symbol + \"USDT\", price: lastCandle.close)\n"),
+    ("M12 Arcade donuk iz işaretsiz", "CryptoHighway/SK/Ekranlar/Arcade/SKTurMasasi.swift",
+     ".opacity(havuz.live ? 1 : SKGrafikCanlilikKatmani.solukGorunurluk)", ""),
+    ("M13 TR satırı yaşı düşürür", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     '"sk.terminal.grafik.sonGorulen" = "ÇEVRİMDIŞI · son görülen %@ · %@ önce";',
+     '"sk.terminal.grafik.sonGorulen" = "ÇEVRİMDIŞI · son görülen %@";'),
+    ("M14 defterden satır sessizce çıkar", "tools/i18n/grafik258_onaysiz_tr.txt",
+     "sk.terminal.sonGorulenOnce            # \"son görülen %@ · %@ önce\"\n", ""),
+]
+
+
+def kos(kok: Path) -> int:
+    return subprocess.run([sys.executable, str(NOBET)], env={**os.environ, "SK_GRAFIK258_KOK": str(kok)},
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as g:
+        gecici = Path(g)
+        shutil.copytree(KOK / "CryptoHighway", gecici / "CryptoHighway",
+                        ignore=shutil.ignore_patterns("*.xcassets", "*.png", "*.json", "*.ttf", "*.otf"))
+        shutil.copytree(KOK / "tools" / "i18n", gecici / "tools" / "i18n")
+        if kos(gecici) != 0:
+            print("🔴 MUTASYON SINAVI: mutasyonsuz kopya kırmızı — sınav geçersiz")
+            return 1
+        oldu, kalan = 0, []
+        for ad, rel, eski, yeni in MUTASYONLAR:
+            p = gecici / rel
+            asil = p.read_text(encoding="utf-8")
+            if asil.count(eski) != 1:
+                kalan.append(f"{ad}: KURULAMADI (çapa {asil.count(eski)} kez)")
+                continue
+            p.write_text(asil.replace(eski, yeni), encoding="utf-8")
+            try:
+                if kos(gecici) == 1:
+                    oldu += 1
+                else:
+                    kalan.append(f"{ad}: YAŞADI (nöbet yeşil kaldı)")
+            finally:
+                p.write_text(asil, encoding="utf-8")
+        if kalan:
+            print(f"🔴 MUTASYON {oldu}/{len(MUTASYONLAR)}:")
+            for k in kalan:
+                print(f"   ✕ {k}")
+            return 1
+        print(f"✅ MUTASYON {oldu}/{len(MUTASYONLAR)}: her mutasyon grafik_cevrimdisi_guard'ı kırmızıya düşürdü")
+        return 0
+
+
+# Mutasyon betiği nöbet DEĞİLDİR: keşif deseni tek parça yazılmaz
+# (emsal `odul_seridi_mutasyon.py`). Elle koşum:
+#   python3 tools/numbers/grafik_cevrimdisi_mutasyon.py
+if __name__ == '__main__':
+    _kod = main()
+    sys.exit(_kod)

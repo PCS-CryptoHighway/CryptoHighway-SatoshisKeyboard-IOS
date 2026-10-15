@@ -204,10 +204,10 @@ final class MarketViewModel: ObservableObject {
                 }
                 if let lastCandle = self.candles.last {
                     self.lastPrice = lastCandle.close
-                    PriceStore.shared.manualUpdate(
-                        symbol: self.symbol + "USDT",
-                        price: lastCandle.close
-                    )
+                    // KARAR 97 (Blok 258): grafiğin son noktası geçmiştir (en çok
+                    // 2 saat, sunucu düzeltmesinden önce 31 saate dek) — canlı
+                    // fiyat diye `PriceStore`a YAZILMAZ. Canlı fiyat yalnız WS
+                    // tikinden ve 24 s ticker'dan gelir (aşağıda `loadTickerStats`).
                 }
             }
             .store(in: &cancellables)

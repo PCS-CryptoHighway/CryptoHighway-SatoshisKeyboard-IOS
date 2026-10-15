@@ -38,6 +38,10 @@ struct TradingChart: UIViewRepresentable {
     /// Grafik motoru (WKWebView içindeki LWC) kurulamadıysa bir kez çağrılır —
     /// çağıran alanı boş bırakmaz, kendi satırını basar (`grafik_yukleme_guard` G3).
     var cizimHatasi: (() -> Void)? = nil
+    /// KARAR 97 (SK, Blok 258): `nil` = tam renk. Değer = görünürlük (0–1):
+    /// seri çizgisi, alanı ve son değer etiketi (rengi seriden) birlikte solar.
+    /// Classic çağrıları vermez → değişmez.
+    var soluk: Double? = nil
 
     /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
     // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dizeler WKWebView'e
@@ -99,6 +103,7 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.pendingCandles = candles
         context.coordinator.currentInterval = interval
         context.coordinator.pendingTint = tintHex
+        context.coordinator.pendingSoluk = soluk
         context.coordinator.dil = dil
         context.coordinator.bekleyenHane = hane
         context.coordinator.cizimHatasi = cizimHatasi
@@ -115,6 +120,7 @@ struct TradingChart: UIViewRepresentable {
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
             coordinator.pendingTint = tintHex
+            coordinator.pendingSoluk = soluk
             return
         }
 
@@ -126,9 +132,10 @@ struct TradingChart: UIViewRepresentable {
 
         // 2026-05-03 — Tint diff: coin değişince series rengi de değişsin
         // (Pro tab tint'iyle uyumlu). applyOptions runtime'da renkleri günceller.
-        if tintHex != coordinator.lastTint {
-            coordinator.applyTint(tintHex)
+        if tintHex != coordinator.lastTint || soluk != coordinator.lastSoluk {
+            coordinator.applyTint(tintHex, soluk: soluk)
             coordinator.lastTint = tintHex
+            coordinator.lastSoluk = soluk
         }
 
         let keyChanged = symbol != coordinator.lastSymbol || interval != coordinator.lastInterval
@@ -167,11 +174,13 @@ struct TradingChart: UIViewRepresentable {
         var isLoaded = false
         var pendingCandles: [Candle] = []
         var pendingTint: String = "#33FFEB"
+        var pendingSoluk: Double?
         var lastCount: Int = 0
         var lastCandle: Candle?
         var lastSymbol: String = ""
         var lastInterval: String = ""
         var lastTint: String = ""
+        var lastSoluk: Double?
         /// K6: eksenin dili (her `updateUIView`de) ve ÇİZİLEN biçim (hane, dil).
         /// Çizilenle aynıysa JS köprüsüne yazılmaz.
         var dil: SKParaDili = .en
@@ -197,6 +206,9 @@ struct TradingChart: UIViewRepresentable {
                 lineWidth: .two
             ))
             lastTint = pendingTint
+            // KARAR 97: yükleme öncesi gelen soluk hâl kaybolmaz.
+            if pendingSoluk != nil { applyTint(pendingTint, soluk: pendingSoluk) }
+            lastSoluk = pendingSoluk
             // K6: fiyat biçimleyicisi burada (kurulumda değil — yukarıdaki ⚠).
             eksenUygula(hane: bekleyenHane, dil: dil)
 
@@ -225,11 +237,12 @@ struct TradingChart: UIViewRepresentable {
             }
         }
 
-        func applyTint(_ hex: String) {
+        func applyTint(_ hex: String, soluk: Double? = nil) {
             var opts = AreaSeriesOptions()
-            opts.topColor = ChartColor(rawValue: TradingChart.rgba(hex: hex, alpha: 0.3))
+            let g = soluk ?? 1
+            opts.topColor = ChartColor(rawValue: TradingChart.rgba(hex: hex, alpha: 0.3 * g))
             opts.bottomColor = ChartColor(rawValue: TradingChart.rgba(hex: hex, alpha: 0.0))
-            opts.lineColor = ChartColor(rawValue: hex)
+            opts.lineColor = ChartColor(rawValue: soluk == nil ? hex : TradingChart.rgba(hex: hex, alpha: g))
             series?.applyOptions(options: opts)
         }
 

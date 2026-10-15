@@ -2,6 +2,14 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 258 · KARAR 97 grafik: OFFLINE'da son görülen fiyat + yaş · iz kodu tek başına 0 · Arcade donuk iz · Classic grafik noktası canlı yazılmaz (dal `sk-ios-grafik-258` ← iOS `origin/sk` **2fc7dabd**, worktree `../IOS-grafik-258`; Opus 5.5 · High; orkestra local_98339cf9) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 258)
+- **(1) SK grafik ✓** `SKGrafikSonNokta` (grafiğin son GERÇEK noktası: sunucu mumu / canlı tik; uydurma yok). OFFLINE + mum varken katman satırı «ÇEVRİMDIŞI · son görülen $83.160,00 · 1 gün önce» (`SKGecenSure.kisa`); başlıkta WS tiki yoksa aynı nokta + yaş; iz kodu FK6JTC1W üç dalda da cümlesiyle (tek başına 0). Seri + son değer etiketi OFFLINE'da 0,6 solar (`TradingChart.soluk`, Classic çağrıları değişmez); hâl katman yaprağından geçişte gelir — TradingChart saniyelik okuyucuya girmez (kök yaprak).
+- **(2) Arcade Tur Masası ✓** canlı değilken kıvılcım izi 0,6 soluk + «OFFLINE/ÇEVRİMDIŞI» (`uyanis.rozet.cevrimdisi`, Uyanış Arcade ile aynı söz).
+- **(3) Classic ✓** `MarketViewModel` grafik yanıtı son noktayı `PriceStore.manualUpdate`e YAZMAZ (ekran/özellik aynı; 24 s ticker yazımı yerinde).
+- **(4) TR/EN** `sk.terminal.grafik.sonGorulen` · `sk.terminal.sonGorulenOnce` → `tools/i18n/grafik258_onaysiz_tr.txt` (KARAR 81).
+- **(5) nöbet ✓** `grafik_cevrimdisi_guard` G1–G7 (taban 2fc7dabd'de **15 ihlal** → dalda 0) · mutasyon `grafik_cevrimdisi_mutasyon` **14/14** · NOBET_TABANI 455 → 456.
+- **Açık istisna** | ne: Classic `ViewModel/MarketViewModel.swift` grafik yanıtı bloğu resmi CH'den ayrıldı (`manualUpdate` çağrısı yok) | neden: KARAR 97 — geçmiş nokta canlı fiyat sayılmaz (kusur düzeltmesi, ekran/özellik aynı) | kapanış: kendiliğinden — resmi CH aynı düzeltmeyi alır ya da Classic SK'ya katlanınca satır silinir; nöbet G5 bloğu ölçer.
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.

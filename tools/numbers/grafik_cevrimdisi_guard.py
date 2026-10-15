@@ -1,0 +1,134 @@
+"""
+GRAFİK ÇEVRİMDIŞI NÖBETİ (2026-10-15, Blok 258 · KARAR 97)
+
+240 karesi: OFFLINE iken SK Terminal grafiğinde 31,6 saat önceki gerçek eğri
+ve parlak son değer etiketi (83.160,00) duruyordu, başlıkta yalnız iz kodu
+«FK6JTC1W» tek başına kalıyordu; Classic `MarketViewModel` grafiğin son
+noktasını `PriceStore.manualUpdate` ile canlı fiyat diye yazıyordu. Kural:
+grafik yalnız tazeliğini söyleyebildiği veriyi gösterir; "son görülen" her
+yerde yaşıyla birlikte yazılır (DENETIM-GRAFIK-CEVRIMDISI §D).
+
+  G1 · `SKGrafikBasligi` OFFLINE dalında her `SKIzKodu("FK6JTC1W")`nin hemen
+       önünde bir `SKYuzeyDurumu(` cümlesi durur (iz kodu tek başına 0) ve WS
+       tiki yokken grafiğin son noktası okunur (`SKGrafikSonNokta.ortak.oku`).
+  G2 · katman satırı OFFLINE + mum varken fiyat VE yaş taşır
+       (`SKGrafikSonNokta.cevrimdisiSatiri` → `sk.terminal.grafik.sonGorulen`
+       + `SKGecenSure.kisa`); başlık satırı da (`sk.terminal.sonGorulenOnce`).
+  G3 · son gerçek nokta grafiğin kendi verisinden yazılır: `yukle()` sunucu
+       mumu, `sonMumuGuncelle` canlı tik (uydurma yok).
+  G4 · seri + son değer etiketi OFFLINE'da solar: `TradingChart(… soluk:
+       cevrimdisi ? …)`; `applyTint` son değeri seriyle birlikte soldurur;
+       `TradingChart` saniyelik `SKTerminalBeslemeOkuyucu` içine girmez (kök
+       yaprak kuralı).
+  G5 · Classic `MarketViewModel` grafik yanıtı (`response.data.map { point`
+       → `loadTickerStats(for: cleanSymbol)`) arasında `manualUpdate(` 0.
+  G6 · Arcade Tur Masası kıvılcım izi canlı değilken soluk + Uyanış sözüyle
+       işaretli (`havuz.live ?` · `uyanis.rozet.cevrimdisi`).
+  G7 · yeni iki anahtar EN + TR'de var (TR "önce", EN "ago"; iki `%@`) ve
+       `tools/i18n/grafik258_onaysiz_tr.txt` defterinde (KARAR 81: yazan
+       onaylamaz).
+⚠ KAPSAM: metin yolunu okur; ekranı ÇİZMEZ (kare: karne/grafik-258).
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_GRAFIK258_KOK") or Path(__file__).resolve().parents[2])
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "ortak"))
+from kaynak import yorumsuz  # noqa: E402
+
+K = KOK / "CryptoHighway"
+DEFTER = KOK / "tools" / "i18n" / "grafik258_onaysiz_tr.txt"
+ANAHTARLAR = ("sk.terminal.grafik.sonGorulen", "sk.terminal.sonGorulenOnce")
+
+
+def oku(rel: str) -> str | None:
+    p = K / rel
+    return yorumsuz(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def dize(dil: str, anahtar: str) -> str | None:
+    p = K / "Localization" / f"{dil}.lproj" / "Localizable.strings"
+    m = re.search(r'^"' + re.escape(anahtar) + r'"\s*=\s*"((?:[^"\\]|\\.)*)";', p.read_text(encoding="utf-8"), re.M)
+    return m.group(1) if m else None
+
+
+def main() -> int:
+    h: list[str] = []
+    koku = oku("SK/Terminal/SKTerminalKoku.swift") or ""
+    m = re.search(r"case \.cevrimdisi:(.*?)case \.baglaniyor:", koku, re.S)
+    if not m:
+        h.append("G1 SKGrafikBasligi OFFLINE dalı bulunamadı (ölçülemedi)")
+    else:
+        satirlar = [s for s in m.group(1).splitlines() if s.strip()]
+        iz = 0
+        for i, s in enumerate(satirlar):
+            if 'SKIzKodu("FK6JTC1W")' in s:
+                iz += 1
+                # Önceki ifade (çok satırlı olabilir; blok sınırında durur) bir cümle mi.
+                once = []
+                for s2 in reversed(satirlar[max(0, i - 3):i]):
+                    if s2.strip().endswith(("{", "}")):
+                        break
+                    once.append(s2)
+                if not any("SKYuzeyDurumu(" in s2 for s2 in once):
+                    h.append(f"G1 iz kodu cümlesiz (tek başına) kalıyor: {s.strip()[:60]}")
+        if iz == 0:
+            h.append("G1 OFFLINE dalında iz kodu yok (KARAR 13 kodu yerinde durmalı)")
+        if "SKGrafikSonNokta.ortak.oku(sembol)" not in m.group(1):
+            h.append("G1 WS tiki yokken grafiğin son noktası okunmuyor")
+        if "SKGrafikSonNokta.baslikSatiri(" not in m.group(1):
+            h.append("G2 başlık son görülen satırı yaş taşımıyor")
+    g = oku("SK/Terminal/SKFiyatGrafigi.swift") or ""
+    if not re.search(r"if durum == \.cevrimdisi \{[^}]*SKGrafikSonNokta\.cevrimdisiSatiri\(", g, re.S):
+        h.append("G2 katman OFFLINE satırı son noktanın fiyat + yaşını söylemiyor")
+    for fn, an in (("cevrimdisiSatiri", "sk.terminal.grafik.sonGorulen"), ("baslikSatiri", "sk.terminal.sonGorulenOnce")):
+        govde = re.search(r"func " + fn + r"\([^{]*\{([^}]*)\}", g)
+        if not govde or f'AppLocale.t("{an}"' not in govde.group(1) or "SKGecenSure.kisa(" not in govde.group(1):
+            h.append(f"G2 `{fn}` `{an}` + `SKGecenSure.kisa` (yaş) taşımıyor")
+    if not re.search(r"func yukle\(\).*?SKGrafikSonNokta\.ortak\.yaz\(sembol, fiyat: son\.close", g, re.S):
+        h.append("G3 sunucu mumu son gerçek nokta olarak yazılmıyor")
+    if not re.search(r"func sonMumuGuncelle\(.*?SKGrafikSonNokta\.ortak\.yaz\(sembol, fiyat: fiyat", g, re.S):
+        h.append("G3 canlı tik son gerçek nokta olarak yazılmıyor")
+    if not re.search(r"soluk: cevrimdisi \? SKGrafikCanlilikKatmani\.solukGorunurluk : nil", g):
+        h.append("G4 grafik OFFLINE'da solmuyor (`soluk:` yok)")
+    if re.search(r"SKTerminalBeslemeOkuyucu\([^)]*\)\s*\{[^}]*TradingChart\(", g, re.S):
+        h.append("G4 TradingChart saniyelik besleme okuyucusunun içinde (kök yaprak kuralı)")
+    tc = oku("NewComponents/Crypto/TradingChart.swift") or ""
+    if not re.search(r"func applyTint\(_ hex: String, soluk: Double\?.*?lineColor = ChartColor\(rawValue: soluk == nil \? hex : TradingChart\.rgba\(hex: hex, alpha: g\)\)", tc, re.S):
+        h.append("G4 `applyTint` son değer etiketini (seri rengi) soldurmuyor")
+    if "if pendingSoluk != nil { applyTint(pendingTint, soluk: pendingSoluk) }" not in tc:
+        h.append("G4 yükleme öncesi gelen soluk hâl kayboluyor")
+    mvm = oku("ViewModel/MarketViewModel.swift") or ""
+    blok = re.search(r"response\.data\.map \{ point in(.*?)loadTickerStats\(for: cleanSymbol\)", mvm, re.S)
+    if not blok:
+        h.append("G5 Classic grafik yanıtı bloğu bulunamadı (ölçülemedi)")
+    elif "manualUpdate(" in blok.group(1):
+        h.append("G5 Classic grafiğin son noktasını canlı fiyat diye PriceStore'a yazıyor")
+    tm = oku("SK/Ekranlar/Arcade/SKTurMasasi.swift") or ""
+    if not re.search(r"SKKivilcimCizgisi\(noktalar: servis\.iz.*?\.opacity\(havuz\.live \? 1 :.*?uyanis\.rozet\.cevrimdisi", tm, re.S):
+        h.append("G6 Arcade Tur Masası donuk izi canlı değilken işaretsiz")
+    defter = DEFTER.read_text(encoding="utf-8") if DEFTER.exists() else ""
+    for a in ANAHTARLAR:
+        en, tr = dize("en", a), dize("tr", a)
+        if en is None or tr is None:
+            h.append(f"G7 `{a}` EN/TR'de yok")
+            continue
+        if en.count("%@") != 2 or tr.count("%@") != 2 or "ago" not in en or "önce" not in tr:
+            h.append(f"G7 `{a}` fiyat + yaş biçimi değil (EN «{en}» · TR «{tr}»)")
+        if not re.search(r"^" + re.escape(a) + r"\s", defter, re.M):
+            h.append(f"G7 `{a}` onaysız defterde yok (KARAR 81)")
+    if h:
+        print(f"🔴 GRAFİK ÇEVRİMDIŞI — {len(h)} ihlal:")
+        for x in h:
+            print(f"   ✕ {x}")
+        return 1
+    print("✅ GRAFİK ÇEVRİMDIŞI: iz kodu tek başına 0 · son görülen fiyat + yaş · OFFLINE soluk (etiket dahil) · "
+          "Classic grafik noktası canlı yazılmaz · Arcade donuk iz işaretli · 2 yeni TR onaysız defterde")
+    return 0
+
+
+sys.exit(main())
