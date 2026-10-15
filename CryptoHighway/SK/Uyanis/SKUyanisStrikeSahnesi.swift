@@ -261,6 +261,8 @@ struct SKUyanisStrikeSonucKarti: View {
         let won = sonuc.won == true
         // Düz = METİNDE sıfır (yuvarlanmış); −0,005 "−$0.01" yazar ve düz değildir.
         let duz = sonuc.sonuclandi && SKStrikeBicim.yuvarla(sonuc.pnlNet ?? 0, basamak: 2) == 0
+        // Kazandı ∧ alan yok (onay 29 E-1): web `result.noField`, rengi `text-amber-dim` = soluk.
+        let alanYok = won && sonuc.field == nil
         let cerceve: Color = !sonuc.sonuclandi ? .rdlCizgi : (won ? .rdlVeri : (duz ? .rdlVurgu : .rdlZarar))
         let long = sonuc.side == SKStrikeTarafi.long.rawValue
         VStack(spacing: normalize(8)) {
@@ -280,7 +282,7 @@ struct SKUyanisStrikeSonucKarti: View {
                 HStack(spacing: normalize(6)) {
                     Text(verbatim: satir(won: won, duz: duz))
                         .rdlYazi(.satirMetni)
-                        .foregroundStyle(won ? Color.rdlMetin : Color.rdlVurgu)
+                        .foregroundStyle(alanYok ? Color.rdlSoluk : (won ? Color.rdlMetin : Color.rdlVurgu))
                         .multilineTextAlignment(.center)
                     SKBilgiDugmesi(kimlik: "strike.result")
                 }
@@ -335,7 +337,14 @@ struct SKUyanisStrikeSonucKarti: View {
 
     private func satir(won: Bool, duz: Bool) -> String {
         if won {
-            guard let f = sonuc.field else { return SKUyanisMetin.t("uyanis.sonuc.sanal") }
+            // Alan (öteki oyuncuların strike'ları) gelmediyse dürüst "sıralama henüz yok" —
+            // kaybeden satırı DEĞİL (onay 29 E-1; web `StrikeStage.tsx` `result.noField`).
+            // Web'in `result.ranking` dalı burada yok: iOS'ta alan sonuçla aynı cevapta gelir,
+            // sonradan gelmez; "sıralanıyorsun" tutulmayan bir vaat olurdu.
+            guard let f = sonuc.field else {
+                return String(format: SKUyanisMetin.t("uyanis.sonuc.alan.yok"),
+                              SKStrikeSaatBicimi.metin(SKStrikeSaatBicimi.pencereSaat, dil: AppLocale.paraDili))
+            }
             if let p = f.percentile {
                 return String(format: SKUyanisMetin.t("uyanis.sonuc.yuzdelik"), SKSayi.yuzde(Double(p), dil: AppLocale.paraDili, hane: 0...0).replacingOccurrences(of: "+", with: ""),
                               SKStrikeSaatBicimi.metin(f.windowHours, dil: AppLocale.paraDili))
@@ -347,6 +356,11 @@ struct SKUyanisStrikeSonucKarti: View {
 }
 
 enum SKStrikeSaatBicimi {
+    /// Alan penceresi (saat) — Server `strike.rules.ts` `ALAN_PENCERE_MS` aynası
+    /// (web `STRIKE_WINDOW_HOURS`). Yalnız alan GELMEDİĞİNDE okunur; alan varsa
+    /// sunucunun `windowHours`u (nöbet `uyanis_sonuc_alan_guard` S4).
+    static let pencereSaat: Double = 24
+
     /// Pencere saati: tam saatte ondalık yok, değilse bir hane — EN `24` ·
     /// `1.5` · TR `1,5` (K6 · I-K6-5, `SKSayi`).
     static func metin(_ saat: Double, dil: SKParaDili) -> String {
