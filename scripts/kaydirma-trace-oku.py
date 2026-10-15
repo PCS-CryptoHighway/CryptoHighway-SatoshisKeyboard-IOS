@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""
+KAYDIRMA / DOKUNMA — Time Profiler izini XCUITest damgalarıyla adımlara böler
+(Blok 219, 2026-10-15).
+
+    python3 scripts/kaydirma-trace-oku.py <iz.trace> <damga.txt> [--json]
+
+`damga.txt` = test günlüğündeki `=== KAYDIRMA219 <dil> <adım> t=<epoch> …`
+satırları. İzin başlangıcı TOC'taki `start-date`; damga − başlangıç = iz
+saniyesi. Her `<ad>-bas` / `<ad>-son` çifti bir pencere:
+  • süre · ana thread ms/s · en uzun blok (ardışık örnek) · penceredeki hang
+`dokun-son` satırının notu (dokunuş → Selected duvar süresi) aynen taşınır.
+Hangs tablosu ve örnekler `acilis-trace-oku.py`nin okuyucusuyla alınır.
+Hitch simülatörde yoktur → yazılmaz. Ölçülemeyen "ÖLÇÜLEMEDİ".
+"""
+import datetime
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+_yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "acilis-trace-oku.py")
+_spec = importlib.util.spec_from_file_location("acilis", _yol)
+acilis = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(acilis)
+
+DAMGA = re.compile(r"=== KAYDIRMA219 (\w+) (\S+) t=([\d.]+)(?: · (.*?))? ===")
+
+
+def iz_baslangici(trace):
+    r = subprocess.run(["xcrun", "xctrace", "export", "--input", trace, "--toc"],
+                       env={**os.environ, "DEVELOPER_DIR": acilis.DEVELOPER_DIR},
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    e = ET.fromstring(r.stdout).find(".//start-date")
+    return datetime.datetime.fromisoformat(e.text).timestamp() if e is not None else None
+
+
+def damgalar(yol):
+    out = []
+    for satir in open(yol, encoding="utf-8"):
+        m = DAMGA.search(satir)
+        if m:
+            out.append({"dil": m.group(1), "adim": m.group(2), "t": float(m.group(3)), "not": m.group(4) or ""})
+    return out
+
+
+def olc(trace, damga_yolu):
+    t0 = iz_baslangici(trace)
+    d = damgalar(damga_yolu)
+    sonuc = {"iz": os.path.basename(trace), "damga": len(d)}
+    if t0 is None or not d:
+        sonuc["hata"] = "ÖLÇÜLEMEDİ (iz başlangıcı ya da damga yok)"
+        return sonuc
+    h = acilis.hanglar(trace)
+    rows = acilis.ornekler(trace)
+    sonuc["hangs_toplam"] = h if h is not None else "ÖLÇÜLEMEDİ"
+    if rows is None:
+        sonuc["hata"] = "ÖLÇÜLEMEDİ (time-profile tablosu yok)"
+        return sonuc
+    basla = {}
+    pencereler = []
+    notlar = {}
+    for x in d:
+        s = x["t"] - t0
+        if x["adim"].endswith("-bas"):
+            basla[x["adim"][:-4]] = s
+        elif x["adim"].endswith("-son") and x["adim"][:-4] in basla:
+            ad = x["adim"][:-4]
+            a = basla.pop(ad)
+            pen = [r for r in rows if a <= r[0] <= s]
+            sure = max(s - a, 1e-3)
+            hh = [y for y in h if a <= y["baslangic_s"] <= s] if h is not None else "ÖLÇÜLEMEDİ"
+            pencereler.append({
+                "adim": ad, "bas_s": round(a, 2), "sure_s": round(sure, 2),
+                "ms_s": round(sum(w for _, w, _ in pen) / sure, 1),
+                "en_uzun_blok_ms": round(acilis.en_uzun_blok(rows, a, s)),
+                "hang": hh, "not": x["not"],
+            })
+        elif x["not"]:
+            notlar[x["adim"]] = x["not"]
+    sonuc["pencereler"] = pencereler
+    sonuc["notlar"] = notlar
+    # Açılış dışı (acilis-son → son damga) toplam
+    ac = next((x["t"] - t0 for x in d if x["adim"] == "acilis-son"), None)
+    son = d[-1]["t"] - t0
+    if ac is not None and h is not None:
+        sonuc["acilis_disi_hang"] = [y for y in h if ac <= y["baslangic_s"] <= son]
+        sonuc["acilis_disi_s"] = round(son - ac, 1)
+    return sonuc
+
+
+def yaz(s):
+    print(f"\n== {s['iz']} · damga {s['damga']}")
+    if "hata" in s:
+        print("  ", s["hata"])
+        return
+    for p in s["pencereler"]:
+        hang = p["hang"] if isinstance(p["hang"], str) else (
+            ", ".join(f"{y['sure_ms']:.0f} ms" for y in p["hang"]) or "0")
+        print(f"  {p['adim']:<28} {p['sure_s']:>6.1f} s · {p['ms_s']:>6.1f} ms/s · en uzun blok "
+              f"{p['en_uzun_blok_ms']:>4} ms · hang {hang}" + (f" · {p['not']}" if p["not"] else ""))
+    for k, v in s["notlar"].items():
+        print(f"  not {k}: {v}")
+    if "acilis_disi_hang" in s:
+        hs = s["acilis_disi_hang"]
+        print(f"  AÇILIŞ DIŞI {s['acilis_disi_s']} s: hang {len(hs)}"
+              + (" — " + ", ".join(f"{y['baslangic_s']:.1f}s {y['sure_ms']:.0f} ms {y['tur']}" for y in hs) if hs else ""))
+    ht = s["hangs_toplam"]
+    if isinstance(ht, list):
+        print("  izin tamamı hang:", ", ".join(f"{y['baslangic_s']:.1f}s {y['sure_ms']:.0f} ms" for y in ht) or "0")
+
+
+def main(argv):
+    js = "--json" in argv
+    a = [x for x in argv if x != "--json"]
+    if len(a) != 2:
+        print(__doc__)
+        return 2
+    s = olc(a[0], a[1])
+    print(json.dumps(s, ensure_ascii=False, indent=1)) if js else yaz(s)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
