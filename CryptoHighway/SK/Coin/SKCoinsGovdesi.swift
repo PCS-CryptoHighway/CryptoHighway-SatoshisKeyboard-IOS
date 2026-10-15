@@ -100,9 +100,16 @@ struct SKCoinsGovdesi: View {
             SKYuzeyDurumu(metin: SKCoinMetin.t("coin.yukleniyor"))
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .offline:
-            SKYuzeyKarti(baslik: "COINS", dilAnahtari: "sk.terminal.pil.coins",
-                         rozet: SKRozet(metin: "OFFLINE", renk: .rdlAmber)) {
-                SKYuzeyDurumu(metin: SKCoinMetin.t("coin.cevrimdisi"))
+            if servis.hesap {
+                // Sunucu/yerel oturum hesap istedi: OFFLINE rozeti yalan olur (KARAR 93).
+                SKYuzeyKarti(baslik: "COINS", dilAnahtari: "sk.terminal.pil.coins") {
+                    SKYuzeyDurumu(metin: SKM3KokDurumu.hesap.metin)
+                }
+            } else {
+                SKYuzeyKarti(baslik: "COINS", dilAnahtari: "sk.terminal.pil.coins",
+                             rozet: SKRozet(metin: "OFFLINE", renk: .rdlAmber)) {
+                    SKYuzeyDurumu(metin: SKCoinMetin.t("coin.cevrimdisi"))
+                }
             }
         case .hazir:
             if servis.ciftler.isEmpty {

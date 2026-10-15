@@ -219,6 +219,10 @@ CAPALAR = [
      "Packs oturumsuz satırı onaylı hesap cümlesi değil"),
     ("SK/Ors/SKOrsServisi.swift", r'case \.oturumYok: return "sk\.ors\.durum\.hesap"',
      "Forge oturumsuz satırı onaylı hesap cümlesi değil"),
+    ("SK/Coin/SKCoinsGovdesi.swift", r"case \.offline:\s*if servis\.hesap \{[^}]*SKM3KokDurumu\.hesap\.metin",
+     "Coins kartı hesap hâlinde OFFLINE rozeti basıyor"),
+    ("SK/Coin/SKCoinServisi.swift", r"hesap = SKM3KokSiniflama\.hesapIster\(error\)",
+     "Coins piyasa okuması hesap isteyen cevabı OFFLINE sayıyor"),
 ]
 
 # O10 — istek atılamaz kapısı (Blok 240, KARAR 93).

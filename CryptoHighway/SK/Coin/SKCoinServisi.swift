@@ -110,6 +110,10 @@ final class SKCoinServisi {
 
     /// Piyasa listesinin hâli (`SKM3ServisHali` sözleşmesi).
     private(set) var hal: SKM3ServisHali = .bilinmiyor
+    /// `hal == .offline` iken: sunucu ya da yerel oturum hesap istedi (yerel
+    /// oturum yok · 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED`)
+    /// ⇒ onaylı hesap cümlesi, OFFLINE rozeti yok (KARAR 93, Blok 240).
+    private(set) var hesap = false
     /// Coin ağları, ilan sırasıyla. Boş + `.hazir` = sunucuda coin ağı yok.
     private(set) var ciftler: [SKCoinCifti] = []
     /// Sembol → defter. Okunamayan defter anahtarda yoktur (uydurulmaz).
@@ -130,7 +134,8 @@ final class SKCoinServisi {
 
     func yukle() async {
         guard SKM3Istemci.istenebilir else {
-            hal = SKM3Istemci.oturumsuz ? .hesap : .offline
+            hal = .offline
+            hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
             kasa = SKM3Istemci.oturumsuz ? .hesap : .offline
             return
         }
@@ -143,9 +148,11 @@ final class SKCoinServisi {
                 .filter { $0.coinSymbol != nil && $0.status == "ACTIVE" }
                 .sorted { SKCoinKumesi.siraNo($0.coinSymbol ?? "") < SKCoinKumesi.siraNo($1.coinSymbol ?? "") }
             hal = .hazir
+            hesap = false
         } catch {
             hal = .offline
-            kasa = .offline
+            hesap = SKM3KokSiniflama.hesapIster(error)
+            kasa = hesap ? .hesap : .offline
             return
         }
         await defterleriTazele()

@@ -1,5 +1,5 @@
 """
-`sk_kapali_offline_guard` mutasyon sınavı (Blok 208 · Blok 210 hesap ayrımı M11–M22 · Blok 211 kapı M23–M34 · Blok 240 yerel token yok M35–M43).
+`sk_kapali_offline_guard` mutasyon sınavı (Blok 208 · Blok 210 hesap ayrımı M11–M22 · Blok 211 kapı M23–M34 · Blok 240 yerel token yok M35–M45).
 
 Kaynağı GEÇİCİ bir kopyaya alır (çalışma ağacına yazmaz — eşzamanlı düzenleme
 kaybı dersi), her mutasyonu tek tek uygular ve nöbetin KIRMIZI döndüğünü
@@ -132,6 +132,10 @@ MUTASYONLAR = [
      "return .failure(SKM3Istemci.oturumsuz ? .hesapGerekli : .ulasilamadi)", "return .failure(.ulasilamadi)"),
     ("M42 köprü oturumsuz tanımı düşer", "SK/Servis/SKM3Istemci.swift",
      "APIConfig.adres != nil && Auth.auth().currentUser == nil", "false"),
+    ("M44 Coins kartı hesap dalını düşürür", "SK/Coin/SKCoinsGovdesi.swift",
+     "            if servis.hesap {", "            if false {"),
+    ("M45 Coins okuması 401'i yine OFFLINE sayar", "SK/Coin/SKCoinServisi.swift",
+     "hesap = SKM3KokSiniflama.hesapIster(error)", "hesap = false"),
     ("M43 Packs oturumsuz satırı «Sign in» olur", "SK/Paket/SKPaketlerKoku.swift",
      "            return SKM3KokDurumu.hesap.metin\n        case .kapali(let h):",
      '            return AppLocale.t("sk.paket.oturum", value: "Sign in to open packs.")\n        case .kapali(let h):'),
