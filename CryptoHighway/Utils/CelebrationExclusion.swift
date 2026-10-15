@@ -140,6 +140,15 @@ enum CelebrationExclusion {
     /// Kaynak: `MainTabView:811` `disclaimerVM.showFirstLaunchModal`.
     static var firstLaunchDisclaimerBlocking = false
 
+    /// Blok 269 (T5) — sunucu denemesinin sineması görünür (10./20. dakika
+    /// açılımı, replay, 30. dakika bitişi; `SKDenemeToreni`). Mekanizma 1'in
+    /// tam üyesi: sunmadan önce `quietForAutoPresent` okur
+    /// (`SKDenemeTorenKapisi.ac()`), açılınca bu bayrağı ilan eder; kapanış
+    /// bitirişte ve `onDisappear`da (`kapat()`). Gösterim sunucuda kaybolmaz
+    /// (`SKIlerlemeServisi.denemeGosterimi` kapatılana dek durur) — sessizlik
+    /// gelene kadar SIRAYA girer. Nöbet: `sk_deneme_toreni_guard` C1.
+    static var trialCeremonyActive = false
+
     // ═══════════════════════════════════════════════════════════════════
     //  YENİ TÖREN HOST'U YAZIYORSAN: ÜÇ MEKANİZMADAN BİRİNİ SEÇ
     //  (2026-08-11 denetimi — katman temiz çıktı, ama AYRIM YAZILI DEĞİLDİ;
@@ -148,7 +157,8 @@ enum CelebrationExclusion {
     //  1) OTOMATİK AÇILAN KART → `quietForAutoPresent` OKU.
     //     Kanonik yol. Oyuncunun İSTEMEDİĞİ bir anda ekrana gelen her şey
     //     buraya girer: dönüş kartları, kimlik törenleri, milestone'lar.
-    //     Emsal: `DailyReturnSceneHost:95`, `IdentityRevealHost:77`.
+    //     Emsal: `DailyReturnSceneHost:95`, `IdentityRevealHost:77`,
+    //     `SKDenemeTorenKapisi.ac()` (deneme sineması, Blok 269).
     //
     //  2) DAR KAPI → yalnız ilgili bayrakları doğrudan sor.
     //     Tüm sessizliği beklemesi gerekmeyen ama belirli bir töreni
@@ -182,6 +192,8 @@ enum CelebrationExclusion {
             && !walletMilestoneActive && !packRevealActive && !dojoReturnActive
             && !dojoHandoffActive && !sideMenuActive && !achievementActive
             && !streakGuardActive
+            // Blok 269 — deneme sineması açıkken öteki auto-present'ler bekler.
+            && !trialCeremonyActive
             // N-10 — kapatılamaz ilk-açılış disclaimer'ı en sert kapıdır:
             // oyuncunun ekrandan çıkma imkânı bile yokken üstüne kart açılamaz.
             && !firstLaunchDisclaimerBlocking

@@ -117,6 +117,20 @@ def web_json(dosya: str) -> dict | None:
     return None
 
 
+def zod_govde_alanlari(rt: str) -> list[str] | None:
+    """`body: z.object({ … })` içinin ÜST DÜZEY alan adları (parantez dengeli)."""
+    m = re.search(r"body:\s*z\.object\(\{", rt)
+    if not m:
+        return None
+    derinlik, i, ic = 1, m.end(), []
+    while i < len(rt) and derinlik:
+        c = rt[i]
+        derinlik += {"{": 1, "(": 1, "[": 1, "}": -1, ")": -1, "]": -1}.get(c, 0)
+        ic.append(c if derinlik == 1 else " ")
+        i += 1
+    return re.findall(r"(\w+)\s*:", "".join(ic))
+
+
 def sunucu_kok() -> Path | None:
     r = subprocess.run(["bash", str(KOK / "tools/ortak/sunucu_koprusu.sh"), "--yol"], capture_output=True, text=True)
     return Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
@@ -212,8 +226,7 @@ def main() -> int:
         yasa["C2"].append(f"ÖLÇÜLEMEDİ: Server `kusanma.route.ts` okunamadı ({sk})")
     else:
         rt = rota.read_text(encoding="utf-8")
-        m = re.search(r"body:\s*z\.object\(\{(.*?)\}\)", rt, flags=re.S)
-        sunucu_alan = re.findall(r"(\w+)\s*:", m.group(1)) if m else None
+        sunucu_alan = zod_govde_alanlari(rt)
         g = re.search(r"struct SKKusanmaGovdesi\b[^{]*\{(.*?)\}", kusanma, flags=re.S)
         ios_alan = re.findall(r"let (\w+)\s*:", g.group(1)) if g else None
         if not sunucu_alan or ios_alan != sunucu_alan:
