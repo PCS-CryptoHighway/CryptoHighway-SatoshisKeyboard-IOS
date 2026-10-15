@@ -5,8 +5,4 @@
 # Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla (\n iki karakter).
 # Blok 244: TR onay 8 (DENETIM-TR-ONAY-8-2026-10-15.md §A, Blok 238 başka göz) 40 satırı ONAY'ladı → çıktı.
 # Kalan 5 = DÜZELT: yeni metni Blok 238 yazdı (KARAR 81 c) → onay 9 (başka göz) bekler.
-welcome_user                             # S08 DÜZELT (238)
-Create your CryptoHighway account.       # S18 DÜZELT (238)
-Securely link a wallet to trade and\n manage your assets. # S33 DÜZELT (238)
-You are acting outside the analysis on the Streak page # S35 DÜZELT (238)
-No items yet                             # S43 DÜZELT (238)
+# Blok 244 ek (Blok 248, DENETIM-TR-ONAY-9-2026-10-15.md §A): kalan 5 DÜZELT de ONAY → defter boş.

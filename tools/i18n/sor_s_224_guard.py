@@ -16,8 +16,8 @@ SOR-S NÖBETİ — DENETIM-SOR-S-2026-10-15.md §L iOS (iOS Blok 224
   D1 BEKLENEN + DEFTER — 45 TR satırı denetim metninde bayt bayt; EN tabloda
      anahtar var (eksiltme yasak). Blok 244: TR onay 8 (DENETIM-TR-ONAY-8 §A)
      40 satırı ONAY'ladı → `sors224_onaysiz_tr.txt`de kalırsa 🔴; 5 DÜZELT
-     (DUZELT_238; metni Blok 238 yazdı) defterde KALIR (KARAR 81 c); defterde
-     BEKLENEN dışı satır yok.
+     (DUZELT_238; metni Blok 238 yazdı) defterde kaldı (KARAR 81 c); TR onay 9
+     (Blok 248 §A) onları da ONAY'ladı → defter boş; BEKLENEN dışı satır yok.
   S1 SİZ HİTABI — bütün tr.lproj değerlerinde (.strings + .stringsdict) "siz"
      iyelik/kişi eki (…nız/niz/nuz/nüz) ve 2. çoğul emir 0. Gerekçeli istisna
      yalnız ISTISNA'da (çoğul özne · hukuki → Reader); istisna "siz"i
@@ -91,13 +91,8 @@ BEKLENEN: dict[str, str] = {
 }
 
 # DENETIM-TR-ONAY-8-2026-10-15.md §A DÜZELT (S08 · S18 · S33 · S35 · S43): metni Blok 238 yazdı → onay başka göz.
-DUZELT_238 = {
-    'welcome_user',
-    'Create your CryptoHighway account.',
-    'Securely link a wallet to trade and\\n manage your assets.',
-    'You are acting outside the analysis on the Streak page',
-    'No items yet',
-}
+# Blok 248 (DENETIM-TR-ONAY-9 §A) bu 5'i de ONAY'ladı → küme boş, defter boş; değerler BEKLENEN'de sabit.
+DUZELT_238: set[str] = set()
 
 # S1 gerekçeli istisna: anahtar → neden. Boşaltmak serbest; eklemek karar.
 ISTISNA = {
@@ -207,7 +202,7 @@ def main() -> int:
             bulgu.append(f"N1 {ad} terminal.order.placed tabloda yok")
 
     # V1
-    for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20), ("BEKLENEN", len(BEKLENEN), 45), ("DUZELT_238", len(DUZELT_238), 5)):
+    for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20), ("BEKLENEN", len(BEKLENEN), 45)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -218,7 +213,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ sor_s_224_guard: oyuncu metni sen · hoş geldin · isteğe bağlı · Emirler · emir onayı TR çiziliyor; "
-          f"45 satırın 40'ı onaylı (TR onay 8 §A), 5 DÜZELT onaysız defterde [{ozet}]")
+          f"45 satır onaylı (TR onay 8 §A 40 + onay 9 §A 5), defter boş [{ozet}]")
     return 0
 
 
