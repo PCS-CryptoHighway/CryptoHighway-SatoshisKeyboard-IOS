@@ -110,6 +110,9 @@
      ONAY → `ONAY50` ters kural (deftere dönerse 🔴; değer ÇAPA 347 ile bayt
      bayt); 1 DÜZELT (#7 `lfa.tutorial.hurts.i1.d` «Pozisyon kızardığındaki»,
      §B-2, KARAR 57: kızaran = açık pozisyon) defterde bekler (onay 52).
+     Onay 52 (DENETIM-TR-ONAY-52-IOS-2026-10-15 §L): 7/7 ONAY (348 stringsdict
+     2 · onay 51 §D 2 · DUZELT50 1 · D-3 2) → `ONAY52` ters kural + değer bayt
+     bayt (stringsdict satırı yol ile).
   KB KATEGORİ BAŞLIĞI (onay 50 §B-1 · KARAR 103 a · 57 f) — `SideMenuView`
      `CollapsibleMenuSection(title:)` başlığının ürettiği anahtar (`-` → boşluk,
      `.kod` büyük harf) EN ve TR tablosunda VAR; `initiallyExpanded` ve
@@ -385,6 +388,18 @@ BEKLENEN_347: dict[tuple[str, str], str] = {
 # Onay 50 (DENETIM-TR-ONAY-50-2026-10-15 §A/§L, başka göz; KARAR 81 c): Blok 347'nin 9 satırı ONAY → defterden çıktı.
 # Ters kural: deftere dönerse 🔴 (değer ÇAPA 347 ile bayt bayt sürer). #7 DÜZELT yeni baytla defterde (onay 52).
 DUZELT50 = {(LZ, "lfa.tutorial.hurts.i1.d")}
+# Onay 52 (DENETIM-TR-ONAY-52-IOS-2026-10-15 §A/§L, başka göz; KARAR 81 c): 7/7 ONAY → defterden çıktı. Ters kural:
+# deftere dönerse 🔴; değer burada bayt bayt (laser_onizleme L7/L9 ve ÇAPA 347 / D3-50 aynı değeri ayrıca çiviler).
+LZ_DICT_ONAY52 = "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict"
+ONAY52: dict[tuple[str, str], str] = {
+    (LZ_DICT_ONAY52, "lfa.laser.status.capped/NSStringLocalizedFormatKey"): "Sen yokken lazerin ürettiği. %#@hours@ dolmayı bırakır.",
+    (LZ_DICT_ONAY52, "lfa.laser.status.capped/hours/other"): "%d saatte",
+    (LZ, "lfa.laser.harvestTitle"): "Laser Verimi — Sunucu Hasadı",
+    (LZ, "lfa.tut.nav.laser.sub"): "Laser Verimi — sunucu hasadı",
+    (LZ, "lfa.tutorial.hurts.i1.d"): "Canlı grafikler senden izin almadan hareket eder. Pozisyon kızardığındaki o batma — antrenman tam olarak o.",
+    (LZ, "a11y.simulated"): "Sanal dolar — oyun içi işlem, gerçek işlem yok",
+    (LZ, "No items yet.\n Explore the market to start trading."): "Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.",
+}
 ONAY50: dict[tuple[str, str], str] = {k: v for k, v in BEKLENEN_347.items() if k not in DUZELT50}
 # KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
 SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
@@ -1073,8 +1088,24 @@ def main() -> int:
         bulgu.append(f"K1 onaylı (onay 50) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
     if len(ONAY50) != 9:
         bulgu.append(f"V1 VAKUM onay 50 onaylı {len(ONAY50)} ≠ 9")
-    for k in sorted(DUZELT50 - defter_anahtar):
-        bulgu.append(f"K1 DÜZELT50 {k[1][:50]} defterde değil — yeni metin onay okumasını bekler (KARAR 81 c)")
+    # Onay 52: DUZELT50 dahil 7 satır onaylı → defterde olmamalı, değer bayt bayt.
+    for (ad, a) in sorted(set(ONAY52) & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 52) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a), bek in sorted(ONAY52.items()):
+        if ad.endswith(".stringsdict"):
+            try:
+                dugum = plistlib.loads((KOK / ad).read_bytes())
+                for parca in a.split("/"):
+                    dugum = dugum[parca]
+                v = dugum if isinstance(dugum, str) else None
+            except (OSError, KeyError, TypeError, plistlib.InvalidFileException):
+                v = None
+        else:
+            v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"K1 onaylı (onay 52) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
+    if len(ONAY52) != 7 or not DUZELT50 <= set(ONAY52):
+        bulgu.append(f"V1 VAKUM onay 52 onaylı {len(ONAY52)} ≠ 7 (DUZELT50 içinde olmalı)")
 
     # KB · yan menü kategori başlığı (onay 50 §B-1)
     try:
