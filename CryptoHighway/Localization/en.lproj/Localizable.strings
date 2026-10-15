@@ -4901,7 +4901,7 @@
 "market.side.long" = "Long";
 "market.side.short" = "Short";
 "menu.row.goldAuction" = "Gold-Auction";
-"menu.row.itemTerminal" = "Item-Terminal";
+"menu.row.itemTerminal" = "Item Terminal";
 "menu.row.leaderboards" = "Leaderboards";
 "menu.row.quantumReforge" = "Quantum Reforge";
 "menu.row.vip" = "VIP/Membership";

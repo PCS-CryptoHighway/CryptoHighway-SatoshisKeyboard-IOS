@@ -11,20 +11,30 @@ EŞYA NÖBETİ — KARAR 94 · DENETIM-TR-ONAY-8-2026-10-15.md §B (iOS Blok 244
  yakalar.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  E1 BEKLENEN + DEFTER — 55 TR satırı denetim metninde bayt bayt; her biri
-     `esya244_onaysiz_tr.txt`de (KARAR 81 c: yazan onaylamaz); defterde
-     BEKLENEN dışı satır yok; EN tabloda anahtar var (eksiltme yasak).
+  E1 BEKLENEN + DEFTER — 65 TR satırı denetim metninde bayt bayt (TR onay 8
+     §B 55 · onay 9 §C 5 + §D 5); EN tabloda anahtar var (eksiltme yasak).
+     TR onay 9 (Blok 248) 45'ini ONAY'ladı → `esya244_onaysiz_tr.txt`de kalırsa
+     🔴; Blok 248'in yazdığı 20 satır (YENI_248) defterde KALIR (KARAR 81 c);
+     defterde başka satır yok. EN `menu.row.itemTerminal` = «Item Terminal».
   E2 SÖZ — bütün tr.lproj değerlerinde (.strings + .stringsdict) «item»
      (item'lar · Item · ITEM · itemlar …), «ürün» ve «nesne» sözcükleri 0.
      Dar istisna yalnız ISTISNA'da: Item Terminal dünya-çip-çekmece adı
-     (KARAR 57 d'deki Keyboard istisnası gibi) · mağaza/IAP rolü «ürün» ·
-     bekleyen aynı-rol «nesne» (§B dışı, rapora yazıldı; onay 9 / orkestra
-     kararı). İstisna sözcüğü kaybederse BAYAT 🔴 (sil).
+     (KARAR 57 d'deki Keyboard istisnası gibi) · mağaza/IAP rolü «ürün».
+     («nesne» ×5 bekleyeni Blok 248 §C ile kapandı → 0.) İstisna sözcüğü
+     kaybederse BAYAT 🔴 (sil).
+  K1 TAKAS (KARAR 95) — TR'de trade = işlem · barter = takas · exchange =
+     bozdurma; «takas» yalnız barter rolünde: `barter.*` · `friends.barter*` ·
+     `errors.social.barter*` ve TAKAS_ISTISNA'daki gerekçeli satırlar (devredilemez
+     üçlüsü «hediye/takas/satış edilemez» · vitrin swap · mecaz · on-chain swap ·
+     bekleyen trade satırı). Trade rolü anahtarlarında (market.err.trade ·
+     etiket.trade · history.* · trade.leverage.* · sim.notice.*) «takas» 0.
+  K2 YAZIM — tr+en'de «Item-Terminal» 0 (ad Item Terminal); TR'de
+     «Inventory'» (İngilizce kelimeye TR ek) 0.
   E3 BOŞ HÂL — Wallet `empty.wallet.items.title` · LFK `lfk.items.empty.title`
      (SKLfk) · `No items yet` TR üçü de «Henüz eşya yok» (aynı EN cümle).
   E4 KADEME — `lfa.tut.rates.*` TR'de tier adları (Standard · Paragon ·
      Ancient · Primal) çevrilmez; eşya sözü yalnız kademe adının ardında.
-  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · BEKLENEN 55.
+  V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · BEKLENEN 65 · ONAY 45 · YENİ 20.
 """
 from __future__ import annotations
 import pathlib
@@ -36,6 +46,7 @@ LOC = KOK / "CryptoHighway" / "Localization"
 DEFTER = KOK / "tools" / "i18n" / "esya244_onaysiz_tr.txt"
 
 # DENETIM-TR-ONAY-8-2026-10-15.md §B (tr.lproj/Localizable.strings; kaçışlar tablodaki gibi).
+# DENETIM-TR-ONAY-8 §B (55; 10'u TR onay 9 §B DÜZELT metniyle) + onay 9 §C «nesne» 5 + §D rol 5 (tr.lproj/Localizable.strings).
 BEKLENEN: dict[str, str] = {
     'No Items Yet': 'Henüz Eşya Yok',
     'Item listed successfully!': 'Eşya başarıyla listelendi!',
@@ -57,7 +68,7 @@ BEKLENEN: dict[str, str] = {
     'empty.wallet.items.title': 'Henüz eşya yok',
     'empty.wallet.items.body': 'Drop kazanmak için LFA oyna — nadir kombo, nadir eşya.',
     'purchase.subs.wiifm': 'Eşyalar senin, günler değil.',
-    'subs.p1xRule': 'Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve eşyalar takas görür.',
+    'subs.p1xRule': 'Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve eşyalar el değiştirir.',
     'pair.owned.emptyTitle': 'Henüz eşya yok.',
     'pair.owned.buyFirst': 'İLK EŞYAYI AL',
     'forge.status.pickSacrifice': "Bir kurban eşya seç ya da Copy Scroll'u aç",
@@ -72,16 +83,16 @@ BEKLENEN: dict[str, str] = {
     'subs.basic.desc': 'En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.',
     'subs.basic.fp2': "Reforge'a hazır 1 Equipment eşya",
     'subs.basic.ok1': "1.500 Gold + eşya ve scroll'lar",
-    'subs.premium.fp2': "Her taban Eşya Standard +0 — 1'er adet (Paragon değil)",
-    'subs.premium.em2': "Her taban Eşya +0 — 1'er adet",
-    'subs.premium.ok1': '4.000 Gold + her taban Eşya',
+    'subs.premium.fp2': "Her taban eşya Standard +0 — 1'er adet (Paragon değil)",
+    'subs.premium.em2': "Her taban eşya +0 — 1'er adet",
+    'subs.premium.ok1': '4.000 Gold + her taban eşya',
     'subs.pro.desc': "Her eşya ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.",
-    'subs.pro.fp2': "Her Eşya Paragon +0 — 1'er adet",
-    'subs.pro.em2': "Her taban Eşya +0 — 1'er adet",
-    'subs.pro.ok1': '22.500 Gold + Paragon Eşyalar',
+    'subs.pro.fp2': "Her eşya Paragon +0 — 1'er adet",
+    'subs.pro.em2': "Her taban eşya +0 — 1'er adet",
+    'subs.pro.ok1': '22.500 Gold + Paragon eşyalar',
     'subs.ultimate.desc': "Her eşya ve her master, Paragon +0'da teslim. Endgame seti.",
-    'subs.ultimate.fp2': "Her Eşya Paragon +0 — 1'er adet",
-    'subs.ultimate.em2': "Her Eşya Paragon +0 — 1'er adet",
+    'subs.ultimate.fp2': "Her eşya Paragon +0 — 1'er adet",
+    'subs.ultimate.em2': "Her eşya Paragon +0 — 1'er adet",
     'lfa.tut.moves.drops.d': 'Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.',
     'lfa.tut.rates.normal.t': 'Normal drop — Standard eşya',
     'lfa.tut.rates.paragon.t': 'Paragon drop — Paragon eşya',
@@ -89,10 +100,93 @@ BEKLENEN: dict[str, str] = {
     'lfa.tut.rates.primal.t': 'Primal drop — Primal Ancient eşya',
     'lfa.tut.virtual.value.d': 'Tüm para birimleri ve eşyalar oyunun içinde kalır.',
     'subsTut.compliance.body': 'Abonelikler Gold, scroll ve eşya verir — Sanal $ asla. Sanal $ yalnız oynanışla kazanılır.',
-    'trade.empty.listings.body': "Satışa başlamak için Inventory'deki eşyaları pazarda listele.",
+    'trade.empty.listings.body': 'Satışa başlamak için envanterindeki eşyaları pazarda listele.',
     'forge.selectItem': 'Reforge için bir eşya seç',
     'cryptoEquip.intro': 'Pro ticaret üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.',
+    'gift.sheet.pick': 'Göndermek için bir eşya seç.',
+    'gift.sheet.empty': 'Henüz hediye edecek bir şey yok. Kazanılan eşyalar burada görünür.',
+    'gift.sheet.reason': 'Yalnız kazandığın eşyalar hediye edilebilir. Gerçek parayla alınan sende kalır.',
+    'barter.sheet.pick': 'En az bir eşya seç.',
+    'barter.sheet.reason': 'Eşyaya eşya. Para yok, gerçek parayla alınan da yok.',
+    'market.err.trade': 'İşlem yerleşmedi',
+    'etiket.trade': 'İŞLEM',
+    'sim.notice.positions': 'Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.',
+    'sim.notice.trade': 'Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.',
+    'menu.row.itemTerminal': 'Item Terminal',
 }
+# TR onay 9 (Blok 248) §B: 45 satır ONAY → defterde KALMAZ.
+ONAY_248 = {
+    'No Items Yet',
+    'Item listed successfully!',
+    'No Items Yet!',
+    'Item description',
+    'Omegatsu can drop rare items. Higher combo = better odds.',
+    'Epic — Any Item +3',
+    'All currencies and items stay inside the game.',
+    'equip.empty.title',
+    'sales.empty.reason',
+    'orders.mine.empty.body',
+    'orders.mine.locks.item',
+    'orders.mine.confirm.sell',
+    'trade.bid.accept.confirm',
+    'The market is not open. Items come from drops — free, for everyone, right now.',
+    'The top lane is bought once and never closes. Gold and items only — never Virtual $.',
+    'barter.sheet.empty',
+    'empty.market.body',
+    'empty.wallet.items.title',
+    'empty.wallet.items.body',
+    'purchase.subs.wiifm',
+    'pair.owned.emptyTitle',
+    'pair.owned.buyFirst',
+    'forge.status.pickSacrifice',
+    'guide.subs.i1',
+    'guide.subs.i2',
+    'guide.subs.i3',
+    'guide.drop.i1',
+    'guide.drop.i3',
+    'guide.forge.i1',
+    'guide.forge.i2',
+    'guide.forge.i4',
+    'subs.basic.desc',
+    'subs.basic.fp2',
+    'subs.basic.ok1',
+    'subs.pro.desc',
+    'subs.ultimate.desc',
+    'lfa.tut.moves.drops.d',
+    'lfa.tut.rates.normal.t',
+    'lfa.tut.rates.paragon.t',
+    'lfa.tut.rates.ancient.t',
+    'lfa.tut.rates.primal.t',
+    'lfa.tut.virtual.value.d',
+    'subsTut.compliance.body',
+    'forge.selectItem',
+    'cryptoEquip.intro',
+}
+# Blok 248'in yazdığı 20 satır (§B DÜZELT 10 · §C 5 · §D 5) → defterde KALIR (KARAR 81 c; onay 10 başka göz).
+YENI_248 = {
+    'subs.premium.fp2',
+    'subs.premium.em2',
+    'subs.premium.ok1',
+    'subs.pro.fp2',
+    'subs.pro.em2',
+    'subs.pro.ok1',
+    'subs.ultimate.fp2',
+    'subs.ultimate.em2',
+    'subs.p1xRule',
+    'trade.empty.listings.body',
+    'gift.sheet.pick',
+    'gift.sheet.empty',
+    'gift.sheet.reason',
+    'barter.sheet.pick',
+    'barter.sheet.reason',
+    'market.err.trade',
+    'etiket.trade',
+    'sim.notice.positions',
+    'sim.notice.trade',
+    'menu.row.itemTerminal',
+}
+# §D-3 ad yazımı EN'de de (EN tablosu, TR defterine girmez).
+EN_BEKLENEN = {'menu.row.itemTerminal': 'Item Terminal'}
 
 # E2 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 ISTISNA = {
@@ -101,13 +195,19 @@ ISTISNA = {
     ("Localizable.strings", "menu.row.itemTerminal"): "Item Terminal menü adı (tireli yazım ayrı aday — TR onay 8 §I)",
     ("Localizable.strings", "errors.backend.productNotDeliverable"): "mağaza/IAP ürünü (App Store), oyun eşyası değil",
     ("Localizable.strings", "errors.http.gone"): "mağaza/IAP ürünü (410 katalogdan kalktı), oyun eşyası değil",
-    # Aynı rol, §B tablosu dışında (Blok 244 raporu: yazılmadı, listelendi → onay 9 / orkestra).
-    ("Localizable.strings", "gift.sheet.pick"): "BEKLEYEN aynı rol «nesne» — §B dışı, rapora yazıldı",
-    ("Localizable.strings", "gift.sheet.empty"): "BEKLEYEN aynı rol «nesneler» — §B dışı, rapora yazıldı",
-    ("Localizable.strings", "gift.sheet.reason"): "BEKLEYEN aynı rol «nesneler» — §B dışı, rapora yazıldı",
-    ("Localizable.strings", "barter.sheet.pick"): "BEKLEYEN aynı rol «nesne» — §B dışı, rapora yazıldı",
-    ("Localizable.strings", "barter.sheet.reason"): "BEKLEYEN aynı rol «Nesneye nesne» — §B dışı, rapora yazıldı",
 }
+# K1 gerekçeli «takas» (barter öneki dışında): (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
+TAKAS_ONEK = ("barter.", "friends.barter", "errors.social.barter")
+TAKAS_ISTISNA = {
+    ("Localizable.strings", "errors.sk.notTransferable"): "devredilemez üçlüsü hediye/takas/satış (TR onay 9 §D-1 doğru rol)",
+    ("Localizable.strings", "lfa.tut.virtual.p1x.d"): "devredilemez üçlüsü «takas edilemez, bozdurulamaz» (onay 9 §D-1 komşu kanon)",
+    ("Worn.strings", "worn.rule"): "devredilemez üçlüsü «hediye edilemez, takas edilemez» (notTransferable ile aynı kalıp)",
+    ("Localizable.strings", "showcase.limit.full"): "EN «swap» vitrin yuvası — onay 9 §D-1 dokunulmayan",
+    ("Localizable.strings", "settings.graphics.preset.d.performance.4"): "mecaz «okunurluk takas edilmez» — onay 9 §D-1 dokunulmayan",
+    ("Localizable.strings", "sk.ajan.oyunMuGercekMi"): "on-chain swap «gerçek takas» (KARAR 90 ailesi) — onay 9 §D-1 dokunulmayan",
+    ("Localizable.stringsdict", "<stringsdict>"): "BEKLEYEN trade rolü «Terminal'de takas et» (EN «trade them at the Terminal»; onay 9 §D dışı, Blok 244 raporunda) → onay 10 metni",
+}
+TRADE_ROLU = ("market.err.trade", "etiket.trade", "history.", "trade.leverage.", "sim.notice.")
 BOS_HAL = "Henüz eşya yok"
 KADEME_SATIRI = {  # drop merdiveni (drop_merdiveni_aynasi_guard aynı tier adlarını izler)
     "lfa.tut.rates.normal.t": "Standard",
@@ -160,11 +260,21 @@ def main() -> int:
             s = s.split("#", 1)[0].strip()
             if s:
                 defter.add(s)
-    for a in BEKLENEN:
+    # Blok 248: 45 ONAY (DENETIM-TR-ONAY-9 §B) defterden çıktı; Blok 248'in yazdığı 20 satır onay 10'u bekler.
+    for a in sorted(ONAY_248):
+        if a in defter:
+            bulgu.append(f"E1 {a[:50]} onaylı (TR onay 9 §B) ama {DEFTER.name}'de kalmış")
+    for a in sorted(YENI_248):
         if a not in defter:
             bulgu.append(f"E1 {a[:50]} onaysız defterde yok ({DEFTER.name}; KARAR 81 c: yazan onaylamaz)")
-    for a in sorted(defter - set(BEKLENEN)):
-        bulgu.append(f"E1 defterde beklenmeyen satır {a[:50]}")
+    for a in sorted(defter - YENI_248):
+        if a not in ONAY_248:
+            bulgu.append(f"E1 defterde beklenmeyen satır {a[:50]}")
+    if ONAY_248 | YENI_248 != set(BEKLENEN) or ONAY_248 & YENI_248:
+        bulgu.append("E1 ONAY_248 ∪ YENI_248 ≠ BEKLENEN (her satır ya onaylı ya defterde)")
+    for a, t in EN_BEKLENEN.items():
+        if en_loc.get(a) != t:
+            bulgu.append(f"E1 EN {a} «{en_loc.get(a)}» ≠ «{t}»")
 
     # E2
     taranan = 0
@@ -184,6 +294,30 @@ def main() -> int:
         if (ad, a) not in istisna_goruldu:
             bulgu.append(f"E2 İSTİSNA BAYAT: {ad} {a[:50]} artık sözü taşımıyor ya da tabloda yok — sil ({neden[:40]}…)")
 
+    # K1 · K2
+    takas_goruldu: set[tuple[str, str]] = set()
+    for ad, a, v in degerler:
+        k = tr_kucuk(v)
+        if "takas" in k:
+            if a.startswith(TRADE_ROLU):
+                bulgu.append(f"K1 {ad} {a[:50]} «{v[:70]}» trade rolünde «takas» (KARAR 95: trade = işlem)")
+            elif a.startswith(TAKAS_ONEK):
+                pass
+            elif (ad, a) in TAKAS_ISTISNA:
+                takas_goruldu.add((ad, a))
+            else:
+                bulgu.append(f"K1 {ad} {a[:50]} «{v[:70]}» barter dışı «takas» (KARAR 95: takas yalnız barter)")
+        if "item-terminal" in k:
+            bulgu.append(f"K2 {ad} {a[:50]} «{v[:60]}» «Item-Terminal» (ad Item Terminal)")
+        if "inventory'" in k:
+            bulgu.append(f"K2 {ad} {a[:50]} «{v[:60]}» «Inventory'» (İngilizce kelimeye TR ek; envanter)")
+    for (ad, a), neden in TAKAS_ISTISNA.items():
+        if (ad, a) not in takas_goruldu:
+            bulgu.append(f"K1 İSTİSNA BAYAT: {ad} {a[:50]} artık «takas» taşımıyor — sil ({neden[:40]}…)")
+    for a, v in en_loc.items():
+        if "Item-Terminal" in v:
+            bulgu.append(f"K2 EN {a[:50]} «{v[:60]}» «Item-Terminal» (ad Item Terminal)")
+
     # E3
     lfk = tablolar.get(tr_dir / "SKLfk.strings", {})
     for ad, deger in (("empty.wallet.items.title", tr_loc.get("empty.wallet.items.title")),
@@ -201,7 +335,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("BEKLENEN", len(BEKLENEN), 55), ("lfa.tut.rates", len(oranlar), 4)):
+                          ("BEKLENEN", len(BEKLENEN), 65), ("ONAY_248", len(ONAY_248), 45), ("YENI_248", len(YENI_248), 20), ("lfa.tut.rates", len(oranlar), 4)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -212,7 +346,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ esya_244_guard: TR oyun eşyası «eşya» · item/ürün/nesne yalnız dar istisnada · Wallet = LFK boş hâli; "
-          f"55 satır onaysız defterde [{ozet}]")
+          f"takas yalnız barter (KARAR 95) · 45 onaylı, Blok 248'in 20 satırı onaysız defterde [{ozet}]")
     return 0
 
 

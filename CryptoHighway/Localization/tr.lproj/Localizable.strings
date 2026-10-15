@@ -1343,9 +1343,9 @@
 "friends.requests.empty.reason" = "Başka oyunculardan gelen istekler buraya düşer. Sen de gönderebilirsin.";
 "gift.sheet.sent" = "Gitti. Artık onun.";
 "gift.sheet.empty.cta" = "KAZANMAYA GİT";
-"gift.sheet.pick" = "Göndermek için bir nesne seç.";
+"gift.sheet.pick" = "Göndermek için bir eşya seç.";
 "barter.sheet.title" = "TAKAS";
-"barter.sheet.reason" = "Nesneye nesne. Para yok, gerçek parayla alınan da yok.";
+"barter.sheet.reason" = "Eşyaya eşya. Para yok, gerçek parayla alınan da yok.";
 "barter.sheet.yours" = "SENİN TARAFIN";
 "barter.sheet.theirs" = "ONUN TARAFI";
 "barter.sheet.theirs.count" = "masada %d kalem";
@@ -1360,7 +1360,7 @@
 "barter.sheet.done" = "Takas oldu. Envanterine bak.";
 "barter.sheet.empty" = "Henüz takas edecek bir şey yok. Kazanılan eşyalar burada görünür.";
 "barter.sheet.empty.cta" = "KAZANMAYA GİT";
-"barter.sheet.pick" = "En az bir nesne seç.";
+"barter.sheet.pick" = "En az bir eşya seç.";
 "chat.title" = "DÜNYA";
 "chat.placeholder" = "bir şey söyle";
 "chat.send" = "GÖNDER";
@@ -1392,8 +1392,8 @@
 "friends.barter.cta" = "TAKAS";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
 "gift.sheet.cta" = "GÖNDER";
-"gift.sheet.empty" = "Henüz hediye edecek bir şey yok. Kazanılan nesneler burada görünür.";
-"gift.sheet.reason" = "Yalnız kazandığın nesneler hediye edilebilir. Gerçek parayla alınan sende kalır.";
+"gift.sheet.empty" = "Henüz hediye edecek bir şey yok. Kazanılan eşyalar burada görünür.";
+"gift.sheet.reason" = "Yalnız kazandığın eşyalar hediye edilebilir. Gerçek parayla alınan sende kalır.";
 "gift.sheet.title" = "HEDİYE GÖNDER";
 "friends.gift.cta" = "HEDİYE";
 "friends.add.error.empty" = "Önce bir kullanıcı adı yaz.";
@@ -1805,7 +1805,7 @@
 "lfa.equipment.hero" = "Kazanılmış teçhizat. Keskin zincir.";
 "lfa.mr.peakAps" = "ZİRVE VURUŞ/SN";
 "caravan.gold.blurb" = "Reforge yakıtı. Pazar parası.";
-"subs.p1xRule" = "Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve eşyalar takas görür.";
+"subs.p1xRule" = "Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve eşyalar el değiştirir.";
 "subs.p1xRuleShort" = "Sanal $ asla satılmaz.";
 "SEALED" = "MÜHÜRLÜ";
 "trade.locked.title" = "Mod belirler";
@@ -1929,34 +1929,34 @@
 "subs.premium.badge" = "TAM TABAN SET";
 "subs.premium.desc" = "Tam taban set, reforge edilmiş ve teslim. Teslim etmediği şey streak — o hâlâ direksiyonda 14 gün.";
 "subs.premium.fp1" = "4.000 Gold";
-"subs.premium.fp2" = "Her taban Eşya Standard +0 — 1'er adet (Paragon değil)";
+"subs.premium.fp2" = "Her taban eşya Standard +0 — 1'er adet (Paragon değil)";
 "subs.premium.fp3" = "APS Master +0";
 "subs.premium.fp4" = "10x Boost Scroll + 5x Copy Scroll";
 "subs.premium.em1" = "4.000 Gold";
-"subs.premium.em2" = "Her taban Eşya +0 — 1'er adet";
+"subs.premium.em2" = "Her taban eşya +0 — 1'er adet";
 "subs.premium.em3" = "5x Boost Scroll + 3x Copy Scroll";
 "subs.premium.activated" = "PREMIUM AKTİF";
-"subs.premium.ok1" = "4.000 Gold + her taban Eşya";
+"subs.premium.ok1" = "4.000 Gold + her taban eşya";
 "subs.pro.badge" = "PARAGON +0 SET";
 "subs.pro.desc" = "Her eşya ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.";
 "subs.pro.fp1" = "22.500 Gold";
-"subs.pro.fp2" = "Her Eşya Paragon +0 — 1'er adet";
+"subs.pro.fp2" = "Her eşya Paragon +0 — 1'er adet";
 "subs.pro.fp3" = "APS Master + Omegatsu Master, Paragon +0";
 "subs.pro.fp4" = "15x Boost Scroll + 8x Copy Scroll";
 "subs.pro.em1" = "22.500 Gold";
-"subs.pro.em2" = "Her taban Eşya +0 — 1'er adet";
+"subs.pro.em2" = "Her taban eşya +0 — 1'er adet";
 "subs.pro.em3" = "APS Master +0";
 "subs.pro.em4" = "8x Boost Scroll + 5x Copy Scroll";
 "subs.pro.activated" = "PRO AKTİF";
-"subs.pro.ok1" = "22.500 Gold + Paragon Eşyalar";
+"subs.pro.ok1" = "22.500 Gold + Paragon eşyalar";
 "subs.ultimate.badge" = "MAKS BUFF — İLK GÜN";
 "subs.ultimate.desc" = "Her eşya ve her master, Paragon +0'da teslim. Endgame seti.";
 "subs.ultimate.fp1" = "225.000 Gold";
-"subs.ultimate.fp2" = "Her Eşya Paragon +0 — 1'er adet";
+"subs.ultimate.fp2" = "Her eşya Paragon +0 — 1'er adet";
 "subs.ultimate.fp3" = "APS + Fire + Omegatsu + Ultimate Master, Paragon +0";
 "subs.ultimate.fp4" = "20x Boost Scroll + 10x Copy Scroll";
 "subs.ultimate.em1" = "225.000 Gold";
-"subs.ultimate.em2" = "Her Eşya Paragon +0 — 1'er adet";
+"subs.ultimate.em2" = "Her eşya Paragon +0 — 1'er adet";
 "subs.ultimate.em3" = "APS + Fire Master, Paragon +0";
 "subs.ultimate.em4" = "15x Boost Scroll + 10x Copy Scroll";
 "subs.ultimate.activated" = "ULTIMATE AKTİF";
@@ -2571,7 +2571,7 @@
 "asc.markedAmong" = "%1$@ %2$@ ARASINDA İŞARETLENDİ";
 "market.err.list" = "İlan yerleşmedi";
 "market.err.delist" = "İlan kaldırılamadı";
-"market.err.trade" = "Takas yerleşmedi";
+"market.err.trade" = "İşlem yerleşmedi";
 "market.delete.title" = "İlan Silinsin mi?";
 "market.delete.body" = "İlanın pazardan kaldırılacak.\n Bu işlem geri alınamaz.";
 "market.joinedCaravan" = "KERVANINA KATILDI";
@@ -2927,7 +2927,7 @@
 "chronicle.rose" = "%@ OLARAK YÜKSELDİ · ŞİMDİ %@";
 "trade.loadingMore" = "Daha fazla yükleniyor…";
 "trade.empty.listings.title" = "Aktif ilan yok";
-"trade.empty.listings.body" = "Satışa başlamak için Inventory'deki eşyaları pazarda listele.";
+"trade.empty.listings.body" = "Satışa başlamak için envanterindeki eşyaları pazarda listele.";
 "trade.empty.bids.title" = "Alıcı talebi yok";
 "trade.empty.bids.body" = "Diğer Operator'lar ilanlarına teklif verdiğinde talepler burada görünür.";
 "trade.empty.outgoing.title" = "Giden teklif yok";
@@ -3071,10 +3071,10 @@
 
 /* bkz. en.lproj ayni blok — C9 kor noktasinin acikladigi 12 kalem. */
 
-"sim.notice.positions" = "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da takas yok.";
+"sim.notice.positions" = "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.";
 "activity.gameModules.sub" = "DŌJŌ açık. Refleksi çalıştır, disiplini koru.";
 "trial.complete.forgePath" = "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KLAVYE";
-"sim.notice.trade" = "Oyun içi işlem — sanal para birimi; gerçek para ya da takas yok.";
+"sim.notice.trade" = "Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.";
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
 "pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimidir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
 "pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
@@ -4727,7 +4727,7 @@
 "market.side.long" = "Long";
 "market.side.short" = "Short";
 "menu.row.goldAuction" = "Gold-Auction";
-"menu.row.itemTerminal" = "Item-Terminal";
+"menu.row.itemTerminal" = "Item Terminal";
 "menu.row.leaderboards" = "Liderlik Tabloları";
 "menu.row.quantumReforge" = "Quantum Reforge";
 "menu.row.vip" = "VIP/Üyelik";
@@ -5086,7 +5086,7 @@
 "etiket.inscription" = "YAZIT";
 "etiket.notifications" = "BİLDİRİMLER";
 "etiket.patron" = "HAMİ";
-"etiket.trade" = "TAKAS";
+"etiket.trade" = "İŞLEM";
 "etiket.allTime" = "TÜM ZAMANLAR";
 "etiket.realizing" = "Kapatılıyor...";
 "etiket.realizeAllConfirm" = "Evet, Tümünü Kapat";
