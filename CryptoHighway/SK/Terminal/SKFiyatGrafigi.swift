@@ -46,7 +46,7 @@
 //  (sunucu mumu ya da canlı tik) `SKGrafikSonNokta`ya yazılır; OFFLINE'da
 //  katman satırı ve başlık o noktanın fiyatını VE yaşını söyler (web
 //  `PriceChart.tsx` emsali), seri + son değer etiketi örtüyle birlikte
-//  solar (`TradingChart.soluk`).
+//  solar (`SKGrafikCanlilikKatmani.solukRenk`).
 //
 
 import Combine
@@ -143,12 +143,14 @@ struct SKFiyatGrafigi: View {
     /// Ö1: ilk turda 240 pt boş zemin, sonraki turda grafik (yukarıdaki not).
     @ViewBuilder private var grafik: some View {
         if grafikHazir {
+            // KARAR 97: OFFLINE'da seri, alan VE son değer etiketi örtüyle aynı
+            // solukluk — renk zeminle karışır (opak; LWC etiket renginde alfa
+            // yok sayılır, ölçüldü 10-15 kare). Hâl yapraktan geçişte gelir
+            // (TradingChart TimelineView'e girmez).
             TradingChart(candles: mumlar, symbol: sembol, interval: "1m", dil: AppLocale.paraDili,
-                         tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler,
-                         cizimHatasi: { cizimYok = true },
-                         // KARAR 97: OFFLINE'da seri ve son değer etiketi örtüyle aynı solukluk.
-                         // Hâl yapraktan geçişte gelir (TradingChart TimelineView'e girmez).
-                         soluk: cevrimdisi ? SKGrafikCanlilikKatmani.solukGorunurluk : nil)
+                         tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri,
+                         fiyatCizgileri: cizgiler,
+                         cizimHatasi: { cizimYok = true })
         } else {
             Color.clear
         }
@@ -262,6 +264,11 @@ struct SKGrafikCanlilikKatmani: View {
 
     /// Son görülen veri bu kadar görünür kalır (OFFLINE emsali `SKUyanisRoot` 0.6).
     static let solukGorunurluk = 0.6
+    /// Veri rengi zemine doğru aynı oranda: OFFLINE grafiğin (çizgi · alan ·
+    /// son değer etiketi) tek rengi. Tema değişince yeniden hesaplanır.
+    @MainActor static var solukRenk: String {
+        "#" + TemaYonetici.karisim(TemaYonetici.palet.zemin, String(SKTemaHex.veri.dropFirst()), oran: solukGorunurluk)
+    }
 
     var body: some View {
         SKTerminalBeslemeOkuyucu(sembol: sembol) { durum, _, _ in

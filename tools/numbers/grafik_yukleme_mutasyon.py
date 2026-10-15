@@ -32,7 +32,7 @@ MUTASYONLAR = [
     ("M3 düşüş sessiz (gövde boş)", "G3", lambda tc, fg, loc: (bir(
         tc, "DispatchQueue.main.async { [cizimHatasi] in cizimHatasi?() }", ""), fg, loc)),
     ("M4 SK grafiği geri çağrıyı bağlamaz", "G3", lambda tc, fg, loc: (tc, bir(
-        fg, ",\n                         cizimHatasi: { cizimYok = true },", ","), loc)),
+        fg, ",\n                         cizimHatasi: { cizimYok = true })", ")"), loc)),
     ("M5 mum yokken boş zemin", "G4", lambda tc, fg, loc: (tc, bir(
         fg, '            return AppLocale.t("sk.terminal.grafik.bekliyor", value: "Loading the chart…")\n',
         "            return nil\n"), loc)),

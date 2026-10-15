@@ -16,10 +16,10 @@ yerde yaşıyla birlikte yazılır (DENETIM-GRAFIK-CEVRIMDISI §D).
        + `SKGecenSure.kisa`); başlık satırı da (`sk.terminal.sonGorulenOnce`).
   G3 · son gerçek nokta grafiğin kendi verisinden yazılır: `yukle()` sunucu
        mumu, `sonMumuGuncelle` canlı tik (uydurma yok).
-  G4 · seri + son değer etiketi OFFLINE'da solar: `TradingChart(… soluk:
-       cevrimdisi ? …)`; `applyTint` son değeri seriyle birlikte soldurur;
-       `TradingChart` saniyelik `SKTerminalBeslemeOkuyucu` içine girmez (kök
-       yaprak kuralı).
+  G4 · seri + alan + son değer etiketi OFFLINE'da solar: `tintHex:
+       cevrimdisi ? …solukRenk`; renk zeminle opak karışır (LWC etiket
+       renginde alfayı yok sayar — 10-15 karesi); `TradingChart` saniyelik
+       `SKTerminalBeslemeOkuyucu` içine girmez (kök yaprak kuralı).
   G5 · Classic `MarketViewModel` grafik yanıtı (`response.data.map { point`
        → `loadTickerStats(for: cleanSymbol)`) arasında `manualUpdate(` 0.
   G6 · Arcade Tur Masası kıvılcım izi canlı değilken soluk + Uyanış sözüyle
@@ -93,15 +93,12 @@ def main() -> int:
         h.append("G3 sunucu mumu son gerçek nokta olarak yazılmıyor")
     if not re.search(r"func sonMumuGuncelle\(.*?SKGrafikSonNokta\.ortak\.yaz\(sembol, fiyat: fiyat", g, re.S):
         h.append("G3 canlı tik son gerçek nokta olarak yazılmıyor")
-    if not re.search(r"soluk: cevrimdisi \? SKGrafikCanlilikKatmani\.solukGorunurluk : nil", g):
-        h.append("G4 grafik OFFLINE'da solmuyor (`soluk:` yok)")
+    if not re.search(r"tintHex: cevrimdisi \? SKGrafikCanlilikKatmani\.solukRenk : SKTemaHex\.veri", g):
+        h.append("G4 grafik OFFLINE'da solmuyor (seri rengi değişmiyor)")
+    if not re.search(r"static var solukRenk: String \{[^}]*TemaYonetici\.karisim\(TemaYonetici\.palet\.zemin,", g):
+        h.append("G4 soluk renk zeminle karışmıyor (son değer etiketi parlak kalır — LWC alfayı yok sayar)")
     if re.search(r"SKTerminalBeslemeOkuyucu\([^)]*\)\s*\{[^}]*TradingChart\(", g, re.S):
         h.append("G4 TradingChart saniyelik besleme okuyucusunun içinde (kök yaprak kuralı)")
-    tc = oku("NewComponents/Crypto/TradingChart.swift") or ""
-    if not re.search(r"func applyTint\(_ hex: String, soluk: Double\?.*?lineColor = ChartColor\(rawValue: soluk == nil \? hex : TradingChart\.rgba\(hex: hex, alpha: g\)\)", tc, re.S):
-        h.append("G4 `applyTint` son değer etiketini (seri rengi) soldurmuyor")
-    if "if pendingSoluk != nil { applyTint(pendingTint, soluk: pendingSoluk) }" not in tc:
-        h.append("G4 yükleme öncesi gelen soluk hâl kayboluyor")
     mvm = oku("ViewModel/MarketViewModel.swift") or ""
     blok = re.search(r"response\.data\.map \{ point in(.*?)loadTickerStats\(for: cleanSymbol\)", mvm, re.S)
     if not blok:

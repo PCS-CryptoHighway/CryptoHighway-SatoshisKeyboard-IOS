@@ -47,8 +47,10 @@ final class Grafik258KareOlcum: XCTestCase {
 
     private func kos(_ dil: String) {
         let app = baslat(dil)
-        // Bağlanma penceresi en çok 8 sn; grafik isteği geri çekilmeyle yeniden dener.
-        Thread.sleep(forTimeInterval: 25)
+        // Bağlanma penceresi en çok 8 sn; grafik isteği geri çekilmeyle yeniden dener
+        // (yük altında ilk istekler zaman aşımına düşer — 25 sn'lik ilk koşu TR'de
+        // mumsuz kaldı, 70 sn'de doldu; ölçüldü 10-15).
+        Thread.sleep(forTimeInterval: 70)
         kaydet("terminal", dil)
         olc("rozet", dil, oge(app, dil == "tr" ? "label == 'ÇEVRİMDIŞI'" : "label == 'OFFLINE'"))
         olc("katman-son-gorulen", dil, oge(app, dil == "tr" ? "label BEGINSWITH 'ÇEVRİMDIŞI · son görülen'"
