@@ -58,6 +58,10 @@ MUTASYONLAR = [
      "satır geri dönerse 🔴.\n",
      "satır geri dönerse 🔴.\n"
      "sk.terminal.sonGorulenOnce            # \"son görülen %@ · %@ önce\"\n"),
+    # M15: onaylı TR metni biçimi bozmadan değişir (iki %@ + «önce» kalır) → yalnız bayt sabiti yakalar.
+    ("M15 onaylı TR metni sessizce değişir", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     '"sk.terminal.sonGorulenOnce" = "son görülen %@ · %@ önce";',
+     '"sk.terminal.sonGorulenOnce" = "en son %@ · %@ önce";'),
 ]
 
 
