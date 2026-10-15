@@ -163,10 +163,10 @@
 
 //Profile View
 "Trade / Ask" = "İşlem / Teklif";
-"Sales / Bid" = "Satışlar / İstekler";
+"Sales / Bid" = "Satışlar / Teklifler";
 
 //Trade View
-"Your Requests" = "İsteklerin";
+"Your Requests" = "Tekliflerin";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "Henüz İşlem Yok!";
 "Loading more..." = "Daha fazlası yükleniyor…";
@@ -2929,8 +2929,8 @@
 "trade.loadingMore" = "Daha fazla yükleniyor…";
 "trade.empty.listings.title" = "Aktif ilan yok";
 "trade.empty.listings.body" = "Satışa başlamak için envanterindeki eşyaları pazarda listele.";
-"trade.empty.bids.title" = "Alıcı talebi yok";
-"trade.empty.bids.body" = "Diğer Operator'lar ilanlarına teklif verdiğinde talepler burada görünür.";
+"trade.empty.bids.title" = "Alıcı teklifi yok";
+"trade.empty.bids.body" = "Diğer Operator'lar ilanlarına teklif verdiğinde teklifler burada görünür.";
 "trade.empty.outgoing.title" = "Giden teklif yok";
 "trade.empty.outgoing.body" = "Satıcılarla fiyat pazarlığı için pazarda teklif ver.";
 "trade.cta.openMarketplace" = "Pazarı Aç";

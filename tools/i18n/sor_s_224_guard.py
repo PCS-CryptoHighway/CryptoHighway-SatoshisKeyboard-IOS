@@ -76,7 +76,7 @@ BEKLENEN: dict[str, str] = {
     'Order Placed!\\n You can view it in Open Orders': "Emir Verildi!\\nAçık Emirler'de görebilirsin.",
     'You are acting outside the analysis on the Streak page': 'Streak sayfasındaki analizin dışında hareket ediyorsun',  # Blok 244: S35 DÜZELT
     'You will see your requests here once someone invites you.': 'Biri seni davet ettiğinde isteklerini burada göreceksin.',
-    'Your Requests': 'İsteklerin',
+    'Your Requests': 'Tekliflerin',  # Blok 266 eki 7: KARAR 104 b (Trade giden teklifler pili; karar103 defterinde)
     'Add a short note for the seller (optional).': 'Satıcı için kısa bir not ekle (isteğe bağlı).',
     'silkroad.merchant.note': 'Alıcı için not ekle (isteğe bağlı)',
     'No items yet': 'Henüz eşya yok',  # Blok 244: S43 DÜZELT

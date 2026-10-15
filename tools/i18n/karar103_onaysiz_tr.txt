@@ -7,3 +7,8 @@
 # «İşlem / İstek» (KARAR 104 b: eşyaya teklif/istek rolü ≠ emir defteri «Satış») — yazan 266 eki 4, onay 19 başka göz.
 # Onay 21 orkestra KARARI: «İşlem / İstek» → «İşlem / Teklif» (KARAR 104 b; «istek» arkadaşlık rolü) — onay 22.
 Trade / Ask
+# Onay 21 §E-1 (orkestra KARARI, KARAR 104 b; yazan 266 eki 7 → onay 22):
+Sales / Bid
+trade.empty.bids.title
+trade.empty.bids.body
+Your Requests

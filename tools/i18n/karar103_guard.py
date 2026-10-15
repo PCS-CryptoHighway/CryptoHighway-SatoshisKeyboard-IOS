@@ -28,6 +28,8 @@ barter dışı «takas» 0 (DENETIM-KARAR95-SAYIM-2026-10-15.md §A iOS · §B (
      İstisna sözü kaybederse BAYAT 🔴.
   K6 PAIR — «Pair Seç» 0 (EN Select Pair = «Çift Seç»; RN 272 ile aynı söz, iOS
      `terminal.err.pair.title` «Önce bir çift seç» ile aynı aile — orkestra ek satırı).
+  K7 TEKLİF AİLESİ (KARAR 104 b) — Trade.swift teklif anahtarlarının TR'sinde «istek/talep» 0;
+     paylaşımlı `"Requests"` «İstekler» (arkadaşlık isteği) sabit.
   K5 DEFTER — `karar103_onaysiz_tr.txt` = onay bekleyen 1 satır (Onay 18 DÜZELT «Trade / Ask»;
      KARAR 81 c). 19 ONAY satırı çıktı: ters kural — deftere dönerse 🔴.
   V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · barter «takas» ≥ 15 · BEKLENEN 20.
@@ -68,9 +70,19 @@ BEKLENEN: dict[str, str] = {
     "showcase.limit.full": "Dolu — değiştirmek için bir yuvayı boşalt.",
     # Orkestra ek satırı (aynı zincir): EN Select Pair → «Çift Seç» (RN 272 sözü; iOS «Önce bir çift seç»).
     "terminal.selectPair": "Çift Seç",
+    # Onay 21 §E-1 + orkestra KARARI (KARAR 104 b): Trade.swift eşyaya teklif ailesi «teklif» (istek/talep 0).
+    # `"Requests"` «İstekler» Friends.swift ile paylaşımlı (arkadaşlık isteği) — DOKUNULMAZ.
+    "Sales / Bid": "Satışlar / Teklifler",
+    "trade.empty.bids.title": "Alıcı teklifi yok",
+    "trade.empty.bids.body": "Diğer Operator'lar ilanlarına teklif verdiğinde teklifler burada görünür.",
+    "Your Requests": "Tekliflerin",
 }
 # Onay 18 §C: 19 ONAY — ters kural (metin BEKLENEN'de sabit, satır deftere dönerse 🔴); 1 DÜZELT onay bekliyor.
-ONAY_BEKLEYEN = {"Trade / Ask"}
+ONAY_BEKLEYEN = {"Trade / Ask", "Sales / Bid", "trade.empty.bids.title", "trade.empty.bids.body", "Your Requests"}
+# K7 teklif ailesi (KARAR 104 b): bu anahtarların TR'sinde «istek» / «talep» 0.
+TEKLIF_AILESI = ("Trade / Ask", "Sales / Bid", "trade.empty.bids.title", "trade.empty.bids.body", "Your Requests")
+# Arkadaşlık isteği rolü — «İstekler» kalır (paylaşımlı anahtar; değeri sabit).
+ISTEK_ARKADAS = ("Requests", "İstekler")
 ONAYLI = set(BEKLENEN) - ONAY_BEKLEYEN
 # K2 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 TRADE_ISTISNA = {
@@ -140,6 +152,8 @@ def main() -> int:
                 bulgu.append(f"K2 {ad} {a[:50]} «{v[:70]}» İngilizce trade/trading/trader (KARAR 103 (a): işlem)")
         if ALIM_SATIM.search(k):
             bulgu.append(f"K3 {ad} {a[:50]} «{v[:70]}» «alım-satım» ailesi (KARAR 103 (d): işlem yap)")
+        if ad == "Localizable.strings" and a in TEKLIF_AILESI and ("istek" in k or "talep" in k):
+            bulgu.append(f"K7 {a[:50]} «{v[:70]}» «istek/talep» (KARAR 104 b: eşyaya teklif = «teklif»)")
         if "pair seç" in k:
             bulgu.append(f"K6 {ad} {a[:50]} «{v[:70]}» «Pair Seç» (Select Pair = «Çift Seç»)")
         if "takas" in k:
@@ -155,6 +169,9 @@ def main() -> int:
     for (ad, a), neden in TAKAS_ISTISNA.items():
         if (ad, a) not in takas_goruldu:
             bulgu.append(f"K4 İSTİSNA BAYAT: {ad} {a[:50]} artık «takas» taşımıyor — sil ({neden[:40]}…)")
+
+    if tr_loc.get(ISTEK_ARKADAS[0]) != ISTEK_ARKADAS[1]:
+        bulgu.append(f"K7 `Requests` «{tr_loc.get(ISTEK_ARKADAS[0])}» ≠ «İstekler» (Friends.swift ile paylaşımlı arkadaşlık isteği — dokunulmaz)")
 
     # K5
     defter: set[str] = set()
@@ -174,7 +191,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("barter takas", barter, 15), ("BEKLENEN", len(BEKLENEN), 20)):
+                          ("barter takas", barter, 15), ("BEKLENEN", len(BEKLENEN), 24)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -185,7 +202,7 @@ def main() -> int:
         for b in bulgu:
             print("   ·", b)
         return 1
-    print(f"✅ karar103_guard: trade/trading/trader 0 (istisna adıyla) · alım-satım 0 · takas yalnız barter · Pair Seç 0 · "
+    print(f"✅ karar103_guard: trade/trading/trader 0 (istisna adıyla) · alım-satım 0 · takas yalnız barter · Pair Seç 0 · teklif ailesi istek/talep 0 · "
           f"{len(ONAYLI)} onaylı sabit · {len(ONAY_BEKLEYEN)} satır onay bekliyor [{ozet}]")
     return 0
 
