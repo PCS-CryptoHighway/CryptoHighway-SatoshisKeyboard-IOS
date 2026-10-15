@@ -29,7 +29,7 @@ TR ONAY 4 NÖBETİ — DENETIM-TR-ONAY-4-2026-10-12.md §L iOS (iOS Blok 212
      sayılmaz: anahtar değişirse çağrı kopar.
   K3 SİLME SAYFALARI (iOS Blok 218) — iki onay sayfasının gövdesi nokta
      anahtardan: Friends `friends.remove.body` (yeni; EN düz kesme, TR
-     ekrandaki çeviri bayt bayt) · Trade `market.delete.body` (aynı rolün
+     DENETIM-SOR-S S37 «sen» bayt bayt) · Trade `market.delete.body` (aynı rolün
      Caravan'daki anahtarı; title zaten `market.delete.title`) · Pro arama
      `market.delete.body` (aynı rol; ham EN literaldi, TR'de İngilizce
      basıyordu). Üç Swift dosyasında `description:` literali yok; iki
@@ -90,7 +90,8 @@ ISTISNA = {
     # iOS Blok 218: Friends.swift · Trade.swift cümle-anahtarları nokta anahtara göçtü (K3); istisnası kalmadı.
 }
 
-# K3 (iOS Blok 218): sayfa → gövde anahtarı; değerler bayt bayt (EN düz kesme, KARAR 91; TR ekrandaki çeviri).
+# K3 (iOS Blok 218): sayfa → gövde anahtarı; değerler bayt bayt (EN düz kesme, KARAR 91). TR: friends.remove.body
+# = DENETIM-SOR-S-2026-10-15 S37 (sen, KARAR 92 yolu); market.delete.body TR'si iOS Blok 224'ün (S39) → None, sabitlenmez.
 SILME_SAYFALARI = {
     "View/Main/Profile/ProfileSubViews/Friends.swift": "friends.remove.body",
     "View/Main/Profile/ProfileSubViews/Trade.swift": "market.delete.body",
@@ -100,9 +101,9 @@ SILME_SAYFALARI = {
 }
 SILME_DEGER = {
     "friends.remove.body": ("You'll no longer see this player in your friends list.",
-                            "Artık bu oyuncuyu arkadaş listenizde görmeyeceksiniz."),
+                            "Artık bu oyuncuyu arkadaş listende görmeyeceksin."),
     "market.delete.body": ("This will remove your listing from the market.\\n You can't undo this action.",
-                           "İlanın pazardan kaldırılacak.\\n Bu işlem geri alınamaz."),
+                           None),
 }
 SILME_CUMLELERI = ("no longer see this player", "remove your listing from the market")
 
@@ -229,7 +230,7 @@ def main() -> int:
     for a, (en_v, tr_v) in SILME_DEGER.items():
         if en_loc.get(a) != en_v:
             bulgu.append(f"K3 EN {a} «{en_loc.get(a)}» ≠ «{en_v}»")
-        if tr_loc.get(a) != tr_v:
+        if tr_v is not None and tr_loc.get(a) != tr_v:
             bulgu.append(f"K3 TR {a} «{tr_loc.get(a)}» ≠ «{tr_v}»")
 
     # V1
