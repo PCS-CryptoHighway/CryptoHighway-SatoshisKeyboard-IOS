@@ -138,7 +138,11 @@ def ihlaller():
         if FIIL_DESENI.search(e) or SIFAT_DESENI.search(e):
             continue  # eylem/sıfak — çevrilmesi DOĞRU
         for ad in KANONIK:
-            if re.search(rf'\b{re.escape(ad)}\b', e) and not re.search(rf'\b{re.escape(ad)}\b', t):
+            # Blok 306: TR'de adın BÜYÜK HARF biçimi aynı addır (çevrilmemiş;
+            # `.bolum` gibi büyüten rollerde TR yereli i → İ yaptığı için ad
+            # büyük saklanır — tr_buyuk_ad_guard K1). "MASTER" ≠ çeviri.
+            if re.search(rf'\b{re.escape(ad)}\b', e) and not re.search(rf'\b{re.escape(ad)}\b', t) \
+                    and not re.search(rf'\b{re.escape(ad.upper())}\b', t):
                 out.append((ad, anahtar, e, t))
     return en, tr, out
 

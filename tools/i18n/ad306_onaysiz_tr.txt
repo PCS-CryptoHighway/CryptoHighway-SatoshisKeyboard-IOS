@@ -17,4 +17,4 @@ forge.status.rmRequired.owned                 # Localizable.strings · «Refine 
 forge.status.rmRequired.none                  # Localizable.strings · «Refine Master +%d gerekli — drop'lardan kazan»
 forge.err.masterLow                           # Localizable.strings · «Refine Master +%d gerekiyor (seninki +%d).»
 forge.err.masterNone                          # Localizable.strings · «Refine Master +%d gerekiyor — drop'lardan kazan.»
-forge.refineFire                              # Localizable.strings · «REFINE FIRE (REFINE MASTER)» (EN de büyük harf: rol büyütür; tr_buyuk_ad K1 + kanonik_ad)
+forge.refineFire                              # Localizable.strings · «REFINE FIRE (REFINE MASTER)» (TR büyük saklı: «Refine» TR yereliyle REFİNE olurdu, tr_buyuk_ad K1; EN «REFINE FIRE (Refine Master)», rol `.bolum` ikisini de büyütür)

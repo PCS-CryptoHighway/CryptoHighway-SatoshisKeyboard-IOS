@@ -5022,7 +5022,7 @@
 "account.signOutDelete.body" = "End your session or permanently delete your account.";
 "forge.primalAncient" = "PRIMAL ANCIENT";
 "forge.copyScroll" = "Copy Scroll";
-"forge.refineFire" = "REFINE FIRE (REFINE MASTER)";
+"forge.refineFire" = "REFINE FIRE (Refine Master)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
 "history.market.empty" = "No marketplace activity yet";
 "history.market.emptyBody" = "Trades you complete in the Terminal marketplace appear here.";
