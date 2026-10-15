@@ -2,6 +2,12 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · TF 2010 YÜKLENDİ (sk @ `2fc7dabd` = Blok 208 + 210 + 211 + 212; Blok 203 oturumu, orkestra local_d359141b)
+- **Karar:** Reader "Önce 208 + Server, sonra at" (10-12, orkestraya). Ana Server `220571a1` + 3 göç (`sk_rozet_pasif_uyku` · `sk_streak_gunler` · `sk_manip_klavye`) uygulandıktan sonra.
+- **Ön deneme (10-12, cded5156):** klon sim **SK-tf-203** (`5C0D72C6…` ← SK-emir-201, oturumlu) imzalı Debug BUILD SUCCEEDED; EN+TR kareler `karne/tf-210/` (gitignore'lu): SK terminal CANLI/SANAL $ · itemTerminal · Sefer TR YUVA · Events EN «NOT OPEN ON THIS SERVER» / TR «BU SUNUCUDA AÇIK DEĞİL» · Fight Arena Kata merdiveni TR «BU SUNUCUDA AÇIK DEĞİL». Yüklemesiz koşu: ✅ 454 nöbet · ✅ ARCHIVE SUCCEEDED · SKAPIBase özel ağ · SKBonjourKesfi=YES; export Distribution codesign'da anahtarlık izni bekledi, oturumun auto-mode'u yüklemeyi reddetti → kendi PID'leri kapatıldı, ağaç geri alındı.
+- **Yükleme:** Reader Terminal.app'te `SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2010 bash scripts/testflight.sh` @ `2fc7dabd` → `tools/numbers/teslim-log/export-2010-20261015T001904Z.txt`: «Upload succeeded» · «EXPORT SUCCEEDED». `CURRENT_PROJECT_VERSION` 2009 → 2010 (pbxproj'ta yalnız bu iki satır). ASC (orkestra `asc-oku`): **2.0 (2010) VALID · internal IN_BETA_TESTING**.
+- **ÖLÇÜLEMEDİ (Reader bilerek "at" dedi):** (1) kaydırma hitch — simülatörde Hitches instrument'ı yok · (2) elle dokunma/kaydırma — sim paneli izni gelmedi. İkisini Blok 219 ölçüyor. Açılış hang'i Blok 207'de 2009 ile eşit ölçüldü (gerileme yok; `IOS-perf-207/karne/perf-207/RAPOR.md`).
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.
