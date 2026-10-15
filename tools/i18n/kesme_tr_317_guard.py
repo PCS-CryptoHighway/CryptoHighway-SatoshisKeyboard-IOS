@@ -57,6 +57,18 @@ HUKUKI = "hukuki"
 ISTISNA: dict[tuple[str, str], tuple[str, str]] = {
     ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "accept_terms_and_privacy"):
         (HUKUKI, "hukuki onay cümlesi (Kullanım Koşulları · Gizlilik Sözleşmesi) — Reader"),
+    # Server aynası — Server dilimi gerekir (Blok 317 raporu); Server düzeltince İ2 kırmızı yanar.
+    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.clock.day"): ("server", GUN),
+    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.clock.week"): ("server", GUN),
+    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): ("server", GUN),
+    ("CryptoHighway/Localization/tr.lproj/Sefer.strings", "sefer.empty"): ("server", SEFER),
+    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.clock.day"): ("server", GUN),
+    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.clock.week"): ("server", GUN),
+    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.day.capFull.hxp"): ("server", GUN),
+    ("ContentPacks/sefer/Sefer.tr.strings.pending", "sefer.empty"): ("server", SEFER),
+    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "ritimler/0/trSaat"): ("server", GUN),
+    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "ritimler/1/trSaat"): ("server", GUN),
+    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "metinler/5/trMetin"): ("server", GUN),
 }
 
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
