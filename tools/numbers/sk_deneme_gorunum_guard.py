@@ -36,8 +36,10 @@ bayt bayt kopyalar — iki istemci aynı girdiden aynı geçişi üretir.
      `Task.sleep` kurar; her cevapta önce `cancel()`; yoklama döngüsü
      (`while`) yok; aynı an bir kez sorulur.
   D  SÖZ — EN `sk.bar.trial` / `.ends` / `.aria` web `appbar:trial*` ile
-     aynı metin (web `origin/w-trial-221`, yoksa `origin/main`); TR üç
-     satır `tools/i18n/deneme267_onaysiz_tr.txt` defterinde (KARAR 81).
+     aynı metin (web `origin/w-trial-221`, yoksa `origin/main`); TR üç satır
+     onay 21'de ONAY (DENETIM-TR-ONAY-21 §C): TR = web `tr/appbar.json`
+     bayt bayt ve satır `tools/i18n/deneme267_onaysiz_tr.txt` defterine
+     DÖNMEZ (ters kural; KARAR 81 · 23).
 
 ⚠ ÖLÇMEDİĞİ: canlı sunucu denemesinin ekranda koştuğunu (`SK_TRIAL_ENABLED`
   dev'de kapalı, Reader 0α) ve sinemaları (T5).
@@ -115,11 +117,11 @@ def strings(p: Path) -> dict[str, str]:
     return dict(re.findall(r'^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)";', p.read_text(encoding="utf-8"), flags=re.M))
 
 
-def web_appbar() -> dict | None:
+def web_appbar(dil: str = "en") -> dict | None:
     for ref in ("origin/w-trial-221", "origin/main"):
         # Push kancası GIT_DIR/GIT_INDEX_FILE sızdırır: komşu depoyu okurken temizlenir.
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        r = subprocess.run(["git", "-C", str(KOK.parent / "CryptoHighwayApp"), "show", f"{ref}:src/i18n/en/appbar.json"],
+        r = subprocess.run(["git", "-C", str(KOK.parent / "CryptoHighwayApp"), "show", f"{ref}:src/i18n/{dil}/appbar.json"],
                            capture_output=True, text=True, env=env)
         if r.returncode == 0:
             d = json.loads(r.stdout)
@@ -262,6 +264,7 @@ def main() -> int:
     # ── D · söz ──────────────────────────────────────────────────────────
     en, tr = strings(EN), strings(TR)
     web = web_appbar()
+    web_tr = web_appbar("tr")
     defter = {x.split("#", 1)[0].strip() for x in DEFTER.read_text(encoding="utf-8").splitlines()} - {""}
     if web is None:
         yasa["D"].append("ÖLÇÜLEMEDİ: web `appbar.json` (trial*) okunamadı")
@@ -270,8 +273,12 @@ def main() -> int:
             yasa["D"].append(f"EN `{anahtar}` {en.get(anahtar)!r} ≠ web `appbar:{w}` {web[w]!r}")
         if not tr.get(anahtar):
             yasa["D"].append(f"TR `{anahtar}` yok")
-        if anahtar not in defter:
-            yasa["D"].append(f"TR `{anahtar}` onaysız defterde değil (KARAR 81)")
+        if web_tr is None:
+            yasa["D"].append("ÖLÇÜLEMEDİ: web `tr/appbar.json` (trial*) okunamadı")
+        elif tr.get(anahtar) != web_tr[w]:
+            yasa["D"].append(f"TR `{anahtar}` {tr.get(anahtar)!r} ≠ web TR `appbar:{w}` {web_tr[w]!r} (onay 21)")
+        if anahtar in defter:
+            yasa["D"].append(f"TR `{anahtar}` onay 21'de ONAY'landı, onaysız deftere döndü")
     if cip is not None:
         for anahtar in ANAHTARLAR:
             if f'"{anahtar}"' not in cip:

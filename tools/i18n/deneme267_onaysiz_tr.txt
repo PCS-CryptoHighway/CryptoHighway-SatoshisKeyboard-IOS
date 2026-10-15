@@ -1,6 +1,5 @@
 # ONAYSIZ TR — Blok 267 (T3) üst çubuk deneme çipi (KARAR 81'in iOS-yerli aynası; nöbet sk_deneme_gorunum_guard D)
-# Metin web `w-trial-221` src/i18n/tr/appbar.json `trial*` ile aynı (web'de de onaysız). Yazan oturum satırı
+# Metin web `w-trial-221` src/i18n/tr/appbar.json `trial*` ile aynı (web satırları 496cb91 · 89d0efd ile onaylı, KARAR 23). Yazan oturum satırı
 # ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup silmesi.
-sk.bar.trial                          # "DENEME"
-sk.bar.trial.ends                     # "DENEME BİTİYOR"
-sk.bar.trial.aria                     # "İlk 30 dakikan" (VoiceOver)
+# 2026-10-15 onay 21 (DENETIM-TR-ONAY-21-2026-10-15.md §C): 3 satır ONAY (web `tr/appbar.json` trial* ile
+# bayt bayt) → çıkarıldı; değer sk_deneme_gorunum_guard D'de web TR'ye bağlı, satır buraya dönerse 🔴.

@@ -17,6 +17,8 @@ MUTASYON SINAVI — sk_deneme_gorunum_guard.py (Blok 267 · T3; not §9 T3 satı
   M13 zamanlayıcı iptalsiz (birikir)                                      → Z 🔴
   M14 EN söz web'den ayrıştı                                              → D 🔴
   M15 servis dedektörü çağırmıyor                                         → G1 🔴
+  M16 TR söz web TR'den ayrıştı (onay 21)                                 → D 🔴
+  M17 onaylı satır onaysız deftere döndü                                  → D 🔴
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: SK_SUNUCU_WORKTREE=Server python3 tools/numbers/sk_deneme_gorunum_mutasyon.py
@@ -33,6 +35,8 @@ BAG = KOK / "CryptoHighway/Service/RealTime/SKCuzdanDurtusuBagi.swift"
 SERVIS = KOK / "CryptoHighway/SK/Servis/SKIlerlemeServisi.swift"
 USTBAR = KOK / "CryptoHighway/SK/Kabuk/SKUstBar.swift"
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+DEFTER = KOK / "tools/i18n/deneme267_onaysiz_tr.txt"
 
 MUTASYONLAR = [
     ("M1 ilk-cevap kuralı yok", "G1", GOR,
@@ -66,6 +70,8 @@ MUTASYONLAR = [
     ("M15 servis dedektörsüz", "G1", SERVIS,
      "        let sonuc = SKDenemeKurali.gecis(onceki: denemeGorulen, yeni: trial, simdiMs: simdi)\n",
      "        let sonuc: (gorulen: SKDenemeGorulen?, gosterim: SKDenemeGosterimi?) = (nil, nil)\n"),
+    ("M16 TR söz ayrıştı", "D", TR, '"sk.bar.trial.ends" = "DENEME BİTİYOR";', '"sk.bar.trial.ends" = "DENEME BITIYOR";'),
+    ("M17 onaylı satır deftere döndü", "D", DEFTER, "bayt) → çıkarıldı;", "bayt) → çıkarıldı;\nsk.bar.trial\n#"),
 ]
 
 
@@ -75,7 +81,7 @@ def kos():
 
 
 def main() -> int:
-    asil = {p: p.read_bytes() for p in (GOR, DURTU, BAG, SERVIS, USTBAR, EN)}
+    asil = {p: p.read_bytes() for p in (GOR, DURTU, BAG, SERVIS, USTBAR, EN, TR, DEFTER)}
     if kos()[0] != 0:
         print("🔴 ÖN KOŞUL — nöbet mutasyondan ÖNCE kırmızı; sınav anlamsız.")
         return 1
