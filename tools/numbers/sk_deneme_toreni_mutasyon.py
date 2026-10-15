@@ -17,6 +17,8 @@ MUTASYON SINAVI — sk_deneme_toreni_guard.py (Blok 269 · T5; not §9 T5 satır
   M13 onaylı satır (onay 27) deftere geri yazıldı (ters kural)            → C4 🔴
   M14 onaysız `aria` satırı defterden çıktı                              → C4 🔴
   M15 onaylı TR söz değişti (Kuşan → Tak)                                → C4 🔴
+  M16 eski ad yasası satırı web'den ayrıştı (Go to the forge; Blok 294:   → C4 🔴
+      `AD_YASASI` kalktı, üç satır doğrudan web 293 ile karşılaştırılır)
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: SK_SUNUCU_WORKTREE=Server python3 tools/numbers/sk_deneme_toreni_mutasyon.py
@@ -69,6 +71,8 @@ MUTASYONLAR = [
     ("M14 aria defterden çıktı", "C4", DEFTER, "sk.deneme.acilim.aria ", "# sk.deneme.acilim.aria "),
     ("M15 onaylı TR söz değişti", "C4", TR,
      '"sk.deneme.acilim.kusan" = "Kuşan";', '"sk.deneme.acilim.kusan" = "Tak";'),
+    ("M16 eski ad satırı ayrıştı", "C4", EN,
+     '"sk.deneme.bitis.orsagit" = "Go to Quantum Reforge";', '"sk.deneme.bitis.orsagit" = "Go to the forge";'),
 ]
 
 
