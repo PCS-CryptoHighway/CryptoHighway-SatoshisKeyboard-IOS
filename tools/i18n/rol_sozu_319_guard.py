@@ -153,6 +153,9 @@
      oyunu» kalıpla serbest; öteki betimlemeler yalnız `LX_BETIMLEME`de adıyla
      (Dōjō «Train the reflex» · `lfk.items.empty` onay 56 §A.4) — «reflex»i
      kaybederse BAYAT 🔴. ⓘ gövdeleri Server aynasıdır (küçük harf taranmaz).
+     Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11): TR `lsa.power.reflexOnly`
+     «yalnız LASER» ONAY → `ONAY57` ters kural (deftere dönerse ya da değer
+     saparsa 🔴); `BEKLENEN_D1_56` çapası kalır.
   CP COUNT=1 (iOS Blok 353 · KARAR 114 b) — Realize All gövdesi
      `positions.closeAll.body` · `wallet.realizeAll.body`: TR'de `one` dalı var,
      "tüm/tümünü/tamamını/all" yalnız `other`da (biçim dizesinde ve `one`da 0);
@@ -512,6 +515,9 @@ SKM4_GIRIS = re.compile(r'^\s*"([^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"')  # anahtar a
 # Onay 56 §D-1: odak gücü olmayan eşyanın güç satırı (`SKLsaEkrani.swift` yuvaTusu) — web `focus.reflexOnly`
 # (origin/w-laser-349 6e6f983 `src/i18n/{en,tr}/lfk.json`) ile aynı rol aynı söz, bayt bayt. TR satırı defterde (onay sonra).
 BEKLENEN_D1_56: dict[str, tuple[str, str]] = {"lsa.power.reflexOnly": ("LASER only", "yalnız LASER")}
+# Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11, başka göz; KARAR 81 c): D-1 TR satırı 1/1 ONAY → defterden çıktı.
+# Ters kural: deftere dönerse 🔴; değer bayt bayt.
+ONAY57: dict[tuple[str, str], str] = {(LFK_TR, a): tr for a, (_en, tr) in BEKLENEN_D1_56.items()}
 # CP — iOS Blok 353 (KARAR 114 b): Realize All gövdesi, count=1 dalı (§L bayt bayt).
 LZ_DICT_EN = "CryptoHighway/Localization/en.lproj/Localizable.stringsdict"
 BEKLENEN_353_CP: dict[tuple[str, str], str] = {
@@ -1503,8 +1509,14 @@ def main() -> int:
             bulgu.append(f"ÇAPA D-1 56 TR {a} «{tr_harita.get((LFK_TR, a))}» ≠ web focus.reflexOnly «{tr_bek}»")
         if f'"{a}": "{en_bek}",' not in m4:
             bulgu.append(f"ÇAPA D-1 56 SKLfkMetin.enYedek {a} ≠ «{en_bek}» (EN kanonik gövde .strings ile birebir)")
-        if (LFK_TR, a) not in defter_anahtar:
-            bulgu.append(f"K1 yeni TR satır (onay 56 §D-1) {a} defterde yok — onay bekler (KARAR 81 c)")
+    # Onay 57: D-1 TR satırı onaylı → defterde olmamalı, değer bayt bayt.
+    for (ad, a), bek in sorted(ONAY57.items()):
+        if (ad, a) in defter_anahtar:
+            bulgu.append(f"K1 onaylı (onay 57) {a} {ad.rsplit('/', 1)[-1]} deftere döndü — ters kural (KARAR 81 c)")
+        if onayli_deger(ad, a) != bek:
+            bulgu.append(f"K1 onaylı (onay 57) {a} «{(onayli_deger(ad, a) or '—')[:50]}» ≠ onaylanan «{bek}»")
+    if len(ONAY57) != 1:
+        bulgu.append(f"V1 VAKUM onay 57 onaylı {len(ONAY57)} ≠ 1")
 
     def json_yol(veri, yol: str):
         for parca in yol.split("/"):

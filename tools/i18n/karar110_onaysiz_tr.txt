@@ -114,4 +114,5 @@
 # satırı (`SKLsaEkrani.swift` yuvaTusu) LFK koşusunun adını taşır → web `focus.reflexOnly` (origin/w-laser-349 6e6f983
 # src/i18n/{en,tr}/lfk.json) ile aynı rol aynı söz, bayt bayt: EN "LASER only" (enYedek aynı) · TR «yalnız LASER».
 # rol_sozu_319 LX küçük harf rol kuralı + ÇAPA D-1 56. Onay sonra (başka göz).
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	lsa.power.reflexOnly	yalnız LASER
+# Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11, başka göz; KARAR 81 c): 1/1 ONAY (lsa.power.reflexOnly «yalnız LASER»)
+# → silindi. Defter 0 satır; nöbette ONAY57 (ters kural), BEKLENEN_D1_56 çapası kalır.
