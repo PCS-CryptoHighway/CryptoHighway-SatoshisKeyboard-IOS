@@ -4,4 +4,4 @@
 # Biçim: <anahtar>  # <tablo> · yeni TR değer. Nöbet esya_adi_kaynagi_guard D3 bu listeyi sayar.
 # Onay 33 (DENETIM-TR-ONAY-33-IOS-2026-10-15.md): ONAY 15 · DÜZELT 1 · SOR 0 — onaylı 15 satır çıktı
 # (nöbette ONAYLI_306, ters kural). #9 düzeltildi (KARAR 99 buton → düğme), sonraki okumaya kalır.
-forge.tut.gate.desc                           # Localizable.strings · «Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.» (onay 33 §A #9 DÜZELT)
+# Onay 34 §L: #9 forge.tut.gate.desc ONAY — defter 0 (dosya kalır; nöbette ONAYLI_306, ters kural).

@@ -22,6 +22,7 @@ TR = UYG / "Localization" / "tr.lproj" / "Localizable.strings"
 FORGE = UYG / "View" / "Main" / "Forge" / "QuantumForgeView.swift"
 KUNYE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
 DEFTER306 = KOK / "tools" / "i18n" / "ad306_onaysiz_tr.txt"
+DEFTER_CAPA = "# Onay 34 §L: #9 forge.tut.gate.desc ONAY — defter 0 (dosya kalır; nöbette ONAYLI_306, ters kural).\n"
 HAT_SERIT = UYG / "Components" / "Identity" / "LineDepthRail.swift"
 HAT_CEKIRDEK = UYG / "Components" / "Identity" / "HatDerinligiCekirdegi.swift"
 
@@ -79,10 +80,11 @@ MUTASYON = [
      'Text(verbatim: "RefineMaster +\\(vm.refineMasterLevel) ")', True),
     ("M18 TR büyük harf «REFINEMASTER» döner", TR,
      '"forge.refineFire" = "REFINE FIRE (REFINE MASTER)";', '"forge.refineFire" = "REFINE FIRE (REFINEMASTER)";', True),
-    ("M19 ad306 defterinden satır düşer", DEFTER306,
-     "forge.tut.gate.desc ", "#forge.tut.gate.desc ", True),
-    ("M20 ad306 defterinde bayat satır", DEFTER306,
-     "forge.tut.gate.desc ", "mut.bayat\nforge.tut.gate.desc ", True),
+    # Defter boş (onay 34): çapa son başlık satırı.
+    ("M19 boş deftere bayat satır girer", DEFTER306,
+     DEFTER_CAPA, DEFTER_CAPA + "mut.bayat    # x\n", True),
+    ("M20 onay 34'le çıkan #9 deftere döner", DEFTER306,
+     DEFTER_CAPA, DEFTER_CAPA + "forge.tut.gate.desc    # geri\n", True),
     ("M21 künye alt satırı ham koda döner", KUNYE,
      "Text(verbatim: EsyaAdi.goster(item.name, kod: item.itemCode))", "Text(item.itemCode)", True),
     ("M22 ölü cümle-anahtarına çağıran doğar", FORGE,
@@ -100,7 +102,7 @@ MUTASYON = [
     ("M28 aktif rozet başlığı stat etiketine döner", ROZET_KESIT,
      "Text(verbatim: active.pasifAdi(katalog: lfaVM.katalogAdi))", "Text(active.itemCode.map { lfaVM.pasifEsyaAdi($0) } ?? active.displayName)", True),
     ("M29 onaylı satır deftere döner (onay 33 ters kural)", DEFTER306,
-     "forge.tut.gate.desc ", "forge.err.masterNone    # geri\nforge.tut.gate.desc ", True),
+     DEFTER_CAPA, DEFTER_CAPA + "forge.err.masterNone    # geri\n", True),
     ("M30 onaylı TR değeri adı kaybeder", TR,
      '"forge.rfm.required" = "Refine Master gerekli";', '"forge.rfm.required" = "Usta gerekli";', True),
     ("M31 #9 yeniden «butonu»", TR,

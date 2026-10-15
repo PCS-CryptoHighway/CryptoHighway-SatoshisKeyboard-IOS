@@ -111,8 +111,10 @@ ONAY33: set[str] = {
     'forge.err.masterNone',
     'forge.refineFire',
 }
+# Onay 34 §L: #9 ONAY → onaylılara; metni BEKLENEN_306'da bayt bayt kalır (ters kural).
+ONAY33.add("forge.tut.gate.desc")
 ONAYLI_306 |= ONAY33
-# Onay 33 §A #9 DÜZELT — bayt bayt (KARAR 99: button = düğme); defterde kalır.
+# Onay 33 §A #9 DÜZELT metni, onay 34'te ONAY — bayt bayt (KARAR 99: button = düğme).
 BEKLENEN_306 = {
     "forge.tut.gate.desc": "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan "
                            "itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. "
@@ -206,14 +208,12 @@ def main() -> int:
         if defter:
             for k in sorted(tr_rm - defter - ONAYLI_306):
                 ihlal.append(f"D3 TR «{k}» «Refine Master» yazıyor ama ad306 defterinde yok (KARAR 81)")
-        for k in sorted(set(BEKLENEN_306) - defter):
-            ihlal.append(f"D3 «{k}» onay 33'te DÜZELT — başka göz onaylayana dek defterde kalır (KARAR 81 c)")
         for k in sorted(defter & ONAY33):
-            ihlal.append(f"D3 onaylı «{k}» (onay 33) deftere döndü — ters kural")
+            ihlal.append(f"D3 onaylı «{k}» (onay 33/34) deftere döndü — ters kural")
     tr_tablo = strings_kayitlari((LOC / "tr.lproj" / "Localizable.strings").read_text(encoding="utf-8"))
     for k, v in BEKLENEN_306.items():
         if tr_tablo.get(k) != v:
-            ihlal.append(f"D3 «{k}» TR değeri onay 33 §A #9 metninden farklı")
+            ihlal.append(f"D3 «{k}» TR değeri onaylı §A #9 metninden farklı (onay 33/34)")
     for k in sorted(ONAY33 - tr_rm):
         ihlal.append(f"D3 onaylı «{k}» TR değeri artık «Refine Master» taşımıyor (onaylanan metin değişti)")
     if len(tr_rm) < 16:
