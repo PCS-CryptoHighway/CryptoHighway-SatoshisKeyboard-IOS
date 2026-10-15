@@ -31,7 +31,14 @@ KUNYE_METIN = KOK / "CryptoHighway" / "Components" / "Inventory" / "KunyeMetin.s
 BILGI_TR = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "terminal.icerik.tr.json"
 TR_UYANIS = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "SKUyanis.strings"
 STAT_VM = KOK / "CryptoHighway" / "ViewModel" / "StatisticsViewModel.swift"
-IOS_DOSYALAR = (BH, TR, TR_LOADOUT, TR_KUNYE, EN_KUNYE, KUNYE_METIN, BILGI_TR, TR_UYANIS, STAT_VM, NOBET)
+UYG = KOK / "CryptoHighway"
+KASA = UYG / "Extensions&Enums" / "RDLKasa.swift"
+ITEM_STAGE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
+LSA = UYG / "SK" / "Lsa" / "SKLsaEkrani.swift"
+VIP = UYG / "View" / "Main" / "VIP" / "VIPStatusView.swift"
+FOOTING = UYG / "Components" / "Footing" / "FootingSerit.swift"
+IOS_DOSYALAR = (BH, TR, TR_LOADOUT, TR_KUNYE, EN_KUNYE, KUNYE_METIN, BILGI_TR, TR_UYANIS, STAT_VM, NOBET,
+                KASA, ITEM_STAGE, LSA, VIP, FOOTING)
 SRV_DOSYALAR = ("src/seed/item.seed.json", "src/seed/start.ts",
                 "src/seed/sk-items.seed.ts", "src/seed/coin-esyalari.seed.ts")
 ITEM, START, SK, COIN = (f"srv:{g}" for g in SRV_DOSYALAR)
@@ -79,6 +86,24 @@ MUTASYON = [
      "açılış sayfasındaki FİRST STRİKE ile", "N4"),
     ("M26 Swift literali «AGAİN» saklar", STAT_VM, 'case "lfa": return "Laser Focus Again"',
      'case "lfa": return "LASER FOCUS AGAİN"', "N4"),
+    # Blok 328 — kasa yolunda katalog adı (T1 · T2)
+    ("M27 ItemStage eşya adı yine çıplak Text (rol .satir)", ITEM_STAGE,
+     "RDLBuyukMetin(EsyaAdi.goster(item.name, kod: item.itemCode))",
+     "Text(verbatim: EsyaAdi.goster(item.name, kod: item.itemCode))", "T1"),
+    ("M28 LSA coin adı yine çıplak Text (rol .etiket)", LSA,
+     'RDLBuyukMetin(SKLsaMetin.f("lsa.lockedOn", pazar?.name ?? s.market))',
+     'Text(SKLsaMetin.f("lsa.lockedOn", pazar?.name ?? s.market))', "T1"),
+    ("M29 VIP kademe adı yine çıplak Text (rol .bolum)", VIP, "RDLBuyukMetin(t.name)", "Text(verbatim: t.name)", "T1"),
+    ("M30 ad kapsayıcı blokta (HStack { Text } + rol), zincirde değil", ITEM_STAGE,
+     "RDLBuyukMetin(EsyaAdi.goster(item.name, kod: item.itemCode))",
+     "HStack {\n                Text(verbatim: item.displayName)\n            }", "T1"),
+    ("M31 RDLBuyukMetin büyütmez, rol kasasını açık bırakır", KASA,
+     "Text(verbatim: metin.buyukHarf(.dil)).appBuyukHarf(nil)", "Text(verbatim: metin).appBuyukHarf()", "T2"),
+    ("M32 FootingSerit istisnası bayat (satır değişti)", FOOTING,
+     "Text(verbatim: footing.name)", "Text(verbatim: footing.name.buyukHarf(.dil))", "T1"),
+    ("K6 VIP adı Text içinde buyukHarf(.dil) ile", VIP, "RDLBuyukMetin(t.name)",
+     "Text(verbatim: t.name.buyukHarf(.dil)).appBuyukHarf(nil)", None),
+    ("K7 VIP adı RDLCarpanliMetin ile (o da buyukHarf(.dil))", VIP, "RDLBuyukMetin(t.name)", "RDLCarpanliMetin(t.name)", None),
     ("K5 TR tablo Türkçe «İLK» + İngilizce «STRIKE» büyük saklar", TR_UYANIS,
      '"uyanis.strike.kapali" = "İlk strike henüz açık değil.";',
      '"uyanis.strike.kapali" = "İLK STRIKE henüz açık değil.";', None),
