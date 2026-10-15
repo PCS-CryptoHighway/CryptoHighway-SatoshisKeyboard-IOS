@@ -31,6 +31,12 @@
   G1 TP/SL (iOS Blok 333 · KARAR 58 c) — TR değerlerinde «Take Profit» /
      «Stop Loss» (her harf büyüklüğü) 0; çapa `Take Profit` «Kâr Al» ·
      `Stop Loss` «Zarar Durdur» (EN etiket harf düzeni).
+  H1 GERÇEKLEŞ (iOS Blok 336 · KARAR 104 / 110 c) — realize/PnL rolünde TR
+     «gerçekleş…» 0. TR değerinde «gerçekleş» yalnız ADIYLA: başka rol
+     (`H1_ROL`: emir dolumu fill · perform · olmak) ya da Server aynası bekleyen
+     (`H1_SERVER`: `sk.*` i18n satırı; Server kökündeki JSON değeri hâlâ
+     «gerçekleş» taşımalı — Server düzeltince 🔴 «SERVER DİLİMİ İNDİ», `ayna.py
+     --i18n` koş, istisnayı sil). Yeni satır ya da bayat istisna 🔴.
   K1 DEFTER — `karar110_onaysiz_tr.txt` her satırı (tablo · anahtar · değer)
      bugünkü TR değeriyle bayt bayt aynı (bayat defter 🔴; KARAR 81 · 23:
      yazan oturum satırı çıkarmaz, onay = ayrı okuma). Onay 39 (DENETIM-TR-
@@ -203,6 +209,26 @@ SON_BILINEN = re.compile(r"(?i)son bilinen")
 ITEM = re.compile(r"(?i)(?<![a-z0-9_])item(?![a-z0-9_])")
 ITEM_DUNYA = re.compile(r"Item Terminal|ITEM TERMINAL")   # dünya adı (KARAR 94)
 TPSL = re.compile(r"(?i)\btake[\s-]*profit\b|\bstop[\s-]*loss\b")
+# H1 — iOS Blok 336: TR «gerçekleş» adıyla (rol, gerekçe). Başka roller kalır.
+GERCEKLES = re.compile(r"gerçekleş|Gerçekleş|GERÇEKLEŞ")
+H1_ROL: dict[tuple[str, str], str] = {
+    (LZ, "trade.locked.limitOnBuy"): "emir dolumu (EN fill) — orkestra 336 adıyla",
+    (LZ, "market.filledAt"): "emir dolumu (EN filled) — orkestra 336 adıyla",
+    (LZ, "We are currently performing scheduled maintenance to improve our platform. "
+         "We are apologize for the inconvenience and will be back shortly."):
+        "EN perform (bakım) — realize rolü değil",
+    (LZ, "errors.http.forbidden"): "EN perform this action — realize rolü değil",
+    ("CryptoHighway/Localization/tr.lproj/SKBtcFall.strings", "btcfall.void.ledger"):
+        "EN could not have happened — realize rolü değil",
+}
+# Server aynası bekleyen: iOS satırı → Server `src/content/sk/i18n/tr/<grup>.json` anahtarı.
+# Server 241 (f3fd4ccc) ikisini düzeltti (RN 334 55a9038f aynı bayt) ama 313 kökünde yok;
+# ayna.py --i18n yalnız tek kökten yazar (bkz. DURUM Blok 336).
+H1_SERVER: dict[tuple[str, str], tuple[str, str]] = {
+    (LZ, "sk.m3.piyasa.board.bos"): ("m3.json", "piyasa.board.bos"),
+    (LZ, "sk.pro.tus.realizeAll"): ("pro.json", "tus.realizeAll"),
+}
+
 BEKLENEN_333: dict[tuple[str, str], str] = {
     (LZ, "Take Profit"): "Kâr Al",
     (LZ, "Stop Loss"): "Zarar Durdur",
@@ -348,8 +374,32 @@ def main() -> int:
         if DOJO_DUZ.search(v):
             bulgu.append(f"F1 EN {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» → dōjō/DŌJŌ (KARAR 110 f)")
 
-    # İ1 · İ2
+    # H1 · gerçekleş (iOS Blok 336)
     sunucu = ortak_kok("ev")
+    h1_gorulen: set[tuple[str, str]] = set()
+    for ad, a, v in tr:
+        if not GERCEKLES.search(v):
+            continue
+        if (ad, a) in H1_ROL or (ad, a) in H1_SERVER:
+            h1_gorulen.add((ad, a))
+            continue
+        bulgu.append(f"H1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» gerçekleş → realize = kapat / sonuçlanmış "
+                     "(KARAR 104 / 110 c); başka rolse H1_ROL'a adıyla")
+    for (ad, a) in sorted((set(H1_ROL) | set(H1_SERVER)) - h1_gorulen):
+        bulgu.append(f"H1 istisna bayat: {a[:60]} artık «gerçekleş» taşımıyor — istisnayı sil")
+    for (ad, a), (grup, anahtar) in sorted(H1_SERVER.items()):
+        yol = sunucu / "src" / "content" / "sk" / "i18n" / "tr" / grup
+        try:
+            sv = json.loads(yol.read_text(encoding="utf-8")).get(anahtar)
+        except (OSError, json.JSONDecodeError):
+            sv = None
+        if sv is None:
+            bulgu.append(f"H1 Server {grup} › {anahtar} okunamadı ({sunucu.name}) — ölçülemedi, temiz DEĞİL")
+        elif not GERCEKLES.search(sv):
+            bulgu.append(f"H1 SERVER DİLİMİ İNDİ: {a} — Server {grup} «{sv[:50]}» yazıyor; "
+                         "`ayna.py --i18n` koş, istisnayı sil")
+
+    # İ1 · İ2
     server_metin: dict[str, str | None] = {}
     for (ad, a), kaynak in ISTISNA.items():
         if (ad, a) not in goruldu:

@@ -28,8 +28,9 @@ TR_BARE = LOC / "tr.lproj" / "BareChain.strings"
 TR_HUNT_DICT = LOC / "tr.lproj" / "Hunt.stringsdict"
 ANTE = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
 KAYIT_JSON = KOK / "ContentPacks" / "kayit-salonu" / "kayit-salonu-icerik.json"
-SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
-GUN_TS, CIPLAK_TS = SRV_DOSYALAR
+SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts",
+                "src/content/sk/i18n/tr/m3.json", "src/content/sk/i18n/tr/pro.json")
+GUN_TS, CIPLAK_TS, M3_JSON, PRO_JSON = SRV_DOSYALAR
 
 # (ad, hedef, eski, yeni, beklenen kırmızı). hedef: Path (iOS) ya da "srv:<göreli>".
 MUTASYON = [
@@ -105,6 +106,15 @@ MUTASYON = [
      '"trade.priceInfo.diff" = "Son Fiyata Fark";', '"trade.priceInfo.diff" = "Item Terminal Fiyatına Fark";', False),
     ("C8 EN değerinde «items» serbest", EN,
      '"Drops" = "Drops";', '"Drops" = "Drops items";', False),
+    # iOS Blok 336 — H1 gerçekleş
+    ("M33 realize rolünde yeni «Gerçekleştir» (H1)", TR,
+     '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Bugün gerçekleştirilen PNL";', True),
+    ("M34 adlı istisna (fill) düzelir → bayat (H1)", TR,
+     "Alımlar piyasa fiyatından gerçekleşir.", "Alımlar piyasa fiyatından dolar.", True),
+    ("M35 Server aynası bekleyen satır iOS'ta elle düzelir → bayat (H1)", TR,
+     '"sk.pro.tus.realizeAll" = "Tümünü Gerçekleştir";', '"sk.pro.tus.realizeAll" = "Tümünü Kapat";', True),
+    ("M36 Server pro.json «Tümünü Kapat» yazar → SERVER DİLİMİ İNDİ (H1)", "srv:" + PRO_JSON,
+     '"tus.realizeAll": "Tümünü Gerçekleştir"', '"tus.realizeAll": "Tümünü Kapat"', True),
     ("M21 Server aynası iOS'ta elle düzelir → istisna bayat (İ1)", TR_BARE,
      "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
     ("M22 Server «düşüş» yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + CIPLAK_TS,
