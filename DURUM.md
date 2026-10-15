@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-15 · iOS Blok 218 · son iki cümle-anahtar göçü — Friends · Trade silme sayfaları (KARAR 91 iOS-yerli son kıvrık) (dal `sk-ios-anahtar-218` ← iOS `origin/sk` **2fc7dabd**, worktree `../IOS-anahtar-218`; sunucu kökü `Server`; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 218)
+- **Ölçüm (taban 2fc7dabd):** `strings_doctor` C4 **587** (= taban) · C20 **331** (= taban). İki literal: `Friends.swift:373` "You’ll no longer see this player in your friends list." · `Trade.swift:185` "This will remove your listing from the market.\n You can’t undo this action." Tablolarda bu iki rolün cümle-anahtarı: EN 3 (Friends kıvrık + Friends düz yetim + Trade) · TR 3 (aynı). Trade'in rolü için nokta anahtar ZATEN var: `market.delete.body` (EN düz kesme; TR «İlanın pazardan kaldırılacak.\n Bu işlem geri alınamaz.»), Caravan (`TerminalCaravanView.swift:437`) okuyor; Trade sayfasının başlığı da `market.delete.title`.
+- 🔴 `tr_onay4_guard` K3 (yeni yasa: iki sayfa gövdesi nokta anahtardan, `description:` literali yok, tablolarda bu rollerin cümle-anahtarı yok, değerler bayt bayt) + K1'in iki cümle-anahtar istisnası silindi → **14 bulgu**.
+
 ## 2026-10-12 · iOS Blok 212 · ayna ← Server 206 (02904ccb) + TR onay 4 §L iOS (1)–(9) (dal `sk-ios-ayna-212` ← iOS `origin/sk` **7d482603** (211 indi), worktree `../IOS-ayna-212`; sunucu kökü `Server` = 02904ccb; Opus 5.5 · High; orkestra local_d359141b) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 212)
 - **(0) ölçüm (taban 7d482603, kök Server):** tam nöbet 454 · **🔴 2** = `sk_i18n_ayna` (20 fark: KARAR 91 kesme) + `sk_bilgi_kapsami` (ⓘ 38 grubun hepsi bayat). Defterler denetimle bire bir: a11y 1 · emir201 1 · i18n163 7 · i18n171 7 · klavye 16 · koken_bandi 11 · sozluk155 53.
 - **(1) ayna ✓** (7e18f36e) `ayna.py --yaz` (38 aynalı + 1 yerli, 271 sayfa) + `--i18n` (EN 17 · TR 3) ← Server 02904ccb. F1 «a real prediction market takes 1%» / «gerçek bir tahmin piyasası %1 alır» · F13 «A price from an on-chain price oracle …» / «Zincir üstü bir fiyat oracle'ından …». ⓘ'de Pyth **0**, kıvrık kesme **0**.
