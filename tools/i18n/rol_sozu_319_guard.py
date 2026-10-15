@@ -36,9 +36,19 @@
      (`H1_ROL`: emir dolumu fill · perform · olmak). Realize/PnL rolündeki iki
      `sk.*` satırı Server 241 baytına indi (`ayna.py` SERVER_ONCE). Yeni satır
      ya da bayat istisna 🔴.
-  E2 · T2 (onay 44 §L) — TR değerde «Equipment» 0 · «ticaret/Trading» (trading
-     rolü) 0; `silkroad.merchant.open` «Ticaret Aç» merchant rolü, adıyla istisna
-     (onay 46 §B c: Silkroad ilan sheet'i, CryptoMarket pozisyon rolü değil).
+  E2 · T2 (onay 44 §L) — TR değerde «Equipment» 0 · «ticaret/Trading» 0. Blok
+     342 (KARAR 113 a): `silkroad.merchant.open` istisnası KALKTI — ilan rolünde de
+     «ticaret» 0 (sheet başlığı «İlan Aç»).
+  M1 İLAN (iOS Blok 342 · KARAR 113 a) — TR değerde «ilan ver» · «satışa çıkar» ·
+     «Merchant» + TR ek 0; çapalar `BEKLENEN_113` (İlan Aç · Listele · ENVANTERİNDEN
+     LİSTELE); `OpenMerchant.swift` sol düğmesi EN literal `Text("Cancel")` 0,
+     `AppLocale.t("common.cancel")` var.
+  HV HASAT (iOS Blok 342 · KARAR 113 b) — harvest rolü anahtarlarında
+     (`market.harvest.*` · `harvest.title` · `harvest.empty` · stringsdict
+     `market.harvest.confirm`) TR «topla» · «kazanç» · şapkasız «kar» · «realiz» ·
+     «kapat» · «gerçekleş» 0; çapalar `BEKLENEN_113` (Kâr Hasadı ×2 · «Hasat
+     ediliyor…» · boş hâl · onay gövdesi) + EN `market.harvest.cta.busy`
+     "Harvesting…". `harvest.passive.*` (lazer/pasif) ayrı yüzey, bu kurala girmez.
   R1 REALİZ (iOS Blok 339 · onay 46 §B b · KARAR 104 c) — TR değerde «realiz»
      (büyük/küçük harf duyarsız, «REALİZ»/«Realize Et»/«realize ed…» dahil) 0;
      `PNL_YASAK` «realize ed» yalnız küçük harfti, «Realize Et» kör noktaydı.
@@ -272,11 +282,28 @@ DUZELT46: dict[tuple[str, str], str] = {
 DUZELT46_KARDES = {(LZ, 'terminal.realizeAll'): (LZ, 'wallet.realizeAll')}
 # R1 — «realiz» (büyük/küçük harf duyarsız; Türkçe büyük İ ve noktasız ı dahil).
 REALIZ = re.compile(r"(?i)real[iİı]z")
-R1_ISTISNA: dict[tuple[str, str], str] = {
-    (LZ, "market.harvest.cta.busy"):
-        "harvest rolü (postHarvestProfits, «Kazançları Topla»), pozisyon kapatma değil — "
-        "karar bekliyor (onay 46 D-2; öneri «Toplanıyor...», KARAR değil)",
+# Blok 339'daki `market.harvest.cta.busy` geçici istisnası Blok 342'de silindi: KARAR 113 b «Hasat ediliyor…».
+R1_ISTISNA: dict[tuple[str, str], str] = {}
+
+# M1 · HV — iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt).
+LZ_DICT = "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict"
+OPEN_MERCHANT = "CryptoHighway/Components/Silkroad/OpenMerchant.swift"
+BEKLENEN_113: dict[tuple[str, str], str] = {
+    (LZ, "silkroad.merchant.open"): "İlan Aç",
+    (LZ, "silkroad.merchant.list"): "Listele",
+    (LZ, "empty.market.cta.list"): "ENVANTERİNDEN LİSTELE",
+    (LZ, "market.harvest.cta.busy"): "Hasat ediliyor…",
+    (LZ, "market.harvest.title"): "Kâr Hasadı",
+    (LZ, "harvest.title"): "Kâr Hasadı",
+    (LZ, "harvest.empty"): "Şu an hasat edilecek kâr yok.",
+    (LZ_DICT, "market.harvest.confirm/p/other"):
+        "%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?",
 }
+BEKLENEN_113_EN: dict[tuple[str, str], str] = {(LZ_EN, "market.harvest.cta.busy"): "Harvesting…"}
+ILAN_YASAK = re.compile(r"(?i)ilan ver|İLAN VER|satışa çıkar|SATIŞA ÇIKAR|merchant'?[a-zçğıöşü]")
+HASAT_ANAHTAR = re.compile(r"^(?:market\.harvest\..+|harvest\.title|harvest\.empty)$")
+HASAT_YASAK = re.compile(r"(?i)topla|TOPLA|kazanç|KAZANÇ|(?<![^\W\d_])[Kk]ar(?:lar|ları|ı|ın)?(?![^\W\d_])"
+                         r"|real[iİı]z|kapat|KAPAT|gerçekleş|GERÇEKLEŞ")
 
 # S1 — Swift literal TR (iOS Blok 339 · onay 46 D-3).
 APP = KOK / "CryptoHighway"
@@ -321,7 +348,8 @@ SWIFT_339: dict[tuple[str, str], str] = {
 # E2 · T2 (onay 44 §L): TR değerde «Equipment» 0 · "trading" rolünde «ticaret/Trading» 0.
 EQUIPMENT = re.compile(r"(?i)(?<![a-z0-9_])equipment(?![a-z0-9_])")
 TICARET = re.compile(r"(?i)(?<![a-zçğıöşü0-9_])(?:ticaret|tİcaret|trading)", re.UNICODE)
-TICARET_ISTISNA = {(LZ, "silkroad.merchant.open"): "EN Open Merchant — merchant rolü, trading değil"}
+# Blok 342 (KARAR 113 a): `silkroad.merchant.open` istisnası kalktı — ilan rolünde «ticaret» 0.
+TICARET_ISTISNA: dict[tuple[str, str], str] = {}
 
 # Onay 39'un 3 DÜZELT satırı (§B) — onay 43'te (DENETIM-TR-ONAY-43-IOS-RN-2026-10-15 §A)
 # 3/3 ONAY: defterden çıktı. Ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴.
@@ -655,6 +683,10 @@ def main() -> int:
             bulgu.append(f"E2 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» Equipment → eşya (onay 44, KARAR 57)")
         if TICARET.search(v) and (ad, a) not in TICARET_ISTISNA:
             bulgu.append(f"T2 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» trading → işlem (KARAR 103 d/f)")
+        if ILAN_YASAK.search(v):
+            bulgu.append(f"M1 {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» ilan rolü: «İlan Aç» · «Listele» (KARAR 113 a)")
+        if ad == LZ and HASAT_ANAHTAR.match(a) and HASAT_YASAK.search(v):
+            bulgu.append(f"HV {a[:50]} «{v[:60]}» harvest = «hasat» · «kâr» (KARAR 113 b)")
         if REALIZ.search(v):
             if (ad, a) in R1_ISTISNA:
                 r1_gorulen.add((ad, a))
@@ -717,6 +749,30 @@ def main() -> int:
                          "iOS aynasını yeniden üret ve istisnayı sil")
         else:
             bulgu.append(f"İ2 AYRIŞMA: {ad} {a} «{v[:50]}» Server {kaynak} içinde TAM literal değil")
+
+    # M1 · HV çapaları (iOS Blok 342 · KARAR 113)
+    import plistlib
+    try:
+        sd = plistlib.loads((KOK / LZ_DICT).read_bytes())
+        tr_harita[(LZ_DICT, "market.harvest.confirm/p/other")] = sd["market.harvest.confirm"]["p"]["other"]
+    except (OSError, KeyError, TypeError, plistlib.InvalidFileException) as e:
+        bulgu.append(f"HV {LZ_DICT} › market.harvest.confirm okunamadı ({e!r}) — ölçülemedi")
+    for (ad, a), bek in BEKLENEN_113.items():
+        v = tr_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA 113 TR {a} «{(v or '—')[:60]}» ≠ «{bek}» (KARAR 113)")
+        elif a.startswith("market.harvest.confirm") and HASAT_YASAK.search(v):
+            bulgu.append(f"HV {a} «{v[:60]}» harvest = «hasat» · «kâr» (KARAR 113 b)")
+    for (ad, a), bek in BEKLENEN_113_EN.items():
+        v = en_harita.get((ad, a))
+        if v != bek:
+            bulgu.append(f"ÇAPA 113 EN {a} «{(v or '—')[:60]}» ≠ «{bek}» (KARAR 113 b d)")
+    om = (KOK / OPEN_MERCHANT).read_text(encoding="utf-8") if (KOK / OPEN_MERCHANT).is_file() else ""
+    if not om:
+        bulgu.append(f"M1 {OPEN_MERCHANT} okunamadı — ölçülemedi")
+    elif 'Text("Cancel")' in om or 'AppLocale.t("common.cancel")' not in om:
+        bulgu.append(f"M1 {OPEN_MERCHANT.rsplit('/', 1)[-1]} sol düğme EN literal `Text(\"Cancel\")` → "
+                     "`AppLocale.t(\"common.cancel\")` (TR «İptal»; KARAR 113 §L)")
 
     # S1 · Swift literal TR (iOS Blok 339)
     sw, sw_sayac = swift_tr(bulgu)
