@@ -61,3 +61,7 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.subs.i3	Pro: giri�
 # 9 alan · KARAR 113 7); nöbette ONAY47 (ters kural). 1 DÜZELT: CoachmarkText.tr[wallet.barbell].body «Varsayılan kapalı»
 # motorun tersi (Server schema.prisma @default(BARBELL) → yeni oyuncuda Barbell AÇIK) → yeni metin yukarıdaki satırda
 # bekliyor (DUZELT47), sonraki okuma. EN "Off by default." orkestra hükmüyle düştü (TR değil, deftere girmez).
+# iOS Blok 345 (orkestra KARARI; KARAR 57 + 103 e, emsal lfa.tut.virtual.p1x.d «bozdurulamaz» = EN "exchanged"):
+# sim.notice.* uyum cümlesi «takas» → «bozdurma» (kalanı aynı; RN'de karşılık 0). Onay sonra.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sim.notice.positions	Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sim.notice.trade	Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.

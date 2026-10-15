@@ -303,11 +303,13 @@ TK_DEVIR: dict[tuple[str, str], str] = {
     (LZ, "errors.sk.notTransferable"): "EN traded — SK_ITEM_NOT_TRANSFERABLE; RN bayt bayt",
     ("CryptoHighway/Localization/tr.lproj/Worn.strings", "worn.rule"): "EN traded — yaldızlı parça devredilemez",
 }
-TK_KARAR_BEKLER: dict[tuple[str, str], str] = {
-    (LZ, "sim.notice.positions"): "uyum cümlesi EN \"no real money or exchange\" — öneri «gerçek para ya da bozdurma yok», karar bekliyor",
-    (LZ, "sim.notice.trade"): "uyum cümlesi EN \"no real money or exchange\" — öneri «gerçek para ya da bozdurma yok», karar bekliyor",
-}
+# Blok 345 (orkestra KARARI, KARAR 57 + emsal `lfa.tut.virtual.p1x.d` «bozdurulamaz» = EN "exchanged"):
+# `sim.notice.*` «bozdurma» yazıldı → "karar bekliyor" istisnası silindi.
+TK_KARAR_BEKLER: dict[tuple[str, str], str] = {}
 BEKLENEN_344: dict[tuple[str, str], str] = {
+    # Blok 345 — uyum cümlesi EN "no real money or exchange": exchange = «bozdurma» (cümlenin kalanı aynı)
+    (LZ, "sim.notice.positions"): "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.",
+    (LZ, "sim.notice.trade"): "Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.",
     # Blok 344 eki — KARAR 94 «eşya», RN 343 f8d281e0 `src/sk/ekranlar/magaza/dil/tr.json` bayt bayt
     (LZ, "guide.forge.i1"): "Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient",
     (LZ, "guide.forge.i4"): "Copy Scroll feda eşyasının yerine geçer (feda koruması)",
