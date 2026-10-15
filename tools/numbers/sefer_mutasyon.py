@@ -156,6 +156,23 @@ def ma3():
     ))}
 
 
+def ma3c():
+    """Y3 · SERVER_ONCE (Blok 336) — TR sefer.empty aynası kök metnine (kıvrık ’) döner."""
+    return {"SEFER_BEKLEYEN_DIZIN": str(ayna_kopyasi(
+        "ma3c",
+        tr_degistir=lambda t: t.replace("alır: LFA'da düşen", "alır: LFA’da düşen"),
+    ))}
+
+
+def ma3d():
+    """Y3 · SERVER_ONCE (Blok 336) — sunucu kökü aynı metni yazar (Server 318 kardeş klasörü,
+    salt okunur) → istisna bayat «SERVER İNDİ»."""
+    kok = KOK.parent / "Server-seed-318"
+    if not (kok / "src/features/sefer/sefer.icerik.ts").is_file():
+        raise RuntimeError("Server-seed-318 kardeş klasörü yok — mutasyon kurulamadı")
+    return {"SEFER_SUNUCU": str(kok)}
+
+
 def ma3b():
     """Y3 — JSON'un sunucu hakkındaki iddiası şişirilir: '39 test' → '41 test' (iddia ≡ kanıt)."""
     def d(v):
@@ -332,6 +349,8 @@ ADIMLAR = [
     ("MA2", "sunucu kökü yok edilir", "Y2", ma2, "KIRMIZI"),
     ("MA3", "yalnız ayna: EN lore yeniden yazılır", "Y3", ma3, "KIRMIZI"),
     ("MA3b", "JSON iddiası '39 test' → '41 test'", "Y3", ma3b, "KIRMIZI"),
+    ("MA3c", "TR sefer.empty aynası kıvrık ’'ye döner", "Y3", ma3c, "KIRMIZI"),
+    ("MA3d", "sunucu kökü düz ' yazar (SERVER İNDİ)", "Y3", ma3d, "KIRMIZI"),
     ("MA4", "KALIBRASYON_3 (kazanılan) brandCyan olur", "Y4", ma4, "KIRMIZI"),
     ("MA4b", "gorsel_dil.mekanik_hex altına (FFD700) kayar", "Y4", ma4b, "KIRMIZI"),
     ("MA5", "yüzey dururken durum PARK'a döner", "Y5", ma5, "KIRMIZI"),
