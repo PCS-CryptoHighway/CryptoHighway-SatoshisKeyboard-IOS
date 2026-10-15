@@ -29,7 +29,13 @@ TR ONAY 4 NÖBETİ — DENETIM-TR-ONAY-4-2026-10-12.md §L iOS (iOS Blok 212
      sayılmaz: anahtar değişirse çağrı kopar.
   K2 PYTH (KARAR 90) — ⓘ JSON ve tablo değerlerinde «Pyth» 0 (okunmayan
      kaynak adı oyuncuya gösterilmez; rol adı «on-chain price oracle»).
-  V1 VAKUM — tablo ≥ 20 · TR errors.* ≥ 50 · ⓘ JSON ≥ 60 · K1 taranan değer ≥ 5000.
+  K5 SWIFT METNİ (Blok 253) — Swift string literal'lerinde (yorum dışı) harf’harf
+     kıvrık kesme 0: EN yedek metinler (`…Metin.t("anahtar", "EN")`, `XMetin`
+     sözlükleri) tablo ve Server ile aynı karakteri taşır. Sayılmaz: ham
+     regex literal'i `#"…"#` (oyuncu girdisini eşler, iki biçimi de tutar) ve
+     bir EN tablosunda ANAHTAR olan literal (cümle-anahtar; K1 kuralı).
+  V1 VAKUM — tablo ≥ 20 · TR errors.* ≥ 50 · ⓘ JSON ≥ 60 · K1 taranan değer ≥ 5000 ·
+     K5 Swift dosyası ≥ 500.
 """
 from __future__ import annotations
 import pathlib
@@ -70,15 +76,8 @@ ISTISNA = {
     ("tr.lproj/Localizable.strings", "accept_terms_and_privacy"):
         "hukuki onay cümlesi (Kullanım Koşulları · Gizlilik Sözleşmesi) — hukuki metin Reader'da; "
         "kesme düzeltmesi Reader onayıyla",
-    # Server içerik aynası: kaynak Server'da hâlâ ’ (Server 206 yalnız ⓘ + i18n'i süpürdü). iOS'ta
-    # düzeltmek aynayı kırar (contentpacks_server_tr_ayna · sefer_icerik); Server düzeltince ayna
-    # izler ve istisna bayatlar (kendiliğinden kapanır).
-    ("en.lproj/DayLedger.strings", "dayLedger.clock.season"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
-    ("en.lproj/DayLedger.strings", "dayLedger.day.closed"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
-    ("tr.lproj/DayLedger.strings", "dayLedger.clock.day"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
-    ("tr.lproj/DayLedger.strings", "dayLedger.clock.week"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
-    ("tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): "Server aynası — src/content/gun-defteri/gun-defteri.icerik.ts",
-    ("tr.lproj/Sefer.strings", "sefer.empty"): "Server aynası — src/features/sefer/sefer.icerik.ts",
+    # Server içerik aynası (DayLedger 5 + Sefer 1) Blok 253'te kapandı: Server 216 (2687fae7)
+    # kaynağı düz ' yaptı, iOS aynası bayt bayt izledi.
     # Cümle-anahtar: EN değeri anahtara eşit olmalı (doktrin_sesi D7), anahtar Swift literalinde
     # (Friends.swift · Trade.swift). Düz kesme = anahtar göçü (Swift + iki tablo) → ayrı dilim.
     ("en.lproj/Localizable.strings", "You’ll no longer see this player in your friends list."):
@@ -96,6 +95,7 @@ H1_ISTISNA = {
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)
 KIVRIK = re.compile(r"(?<=\w)’(?=\w)")
+SWIFT_LIT = re.compile(r'"((?:[^"\\]|\\.)*)"')
 SIZ_EKI = re.compile(r"[ıiuü]n[ıiuü]z")
 SIZ_EMIR = re.compile(r"\b(?:\w+y[ıiuü]n|yapın|girin|kullanın|edin|seçin|olun|alın|verin|bakın)\b")
 
@@ -196,9 +196,24 @@ def main() -> int:
         if (ad, a) not in goruldu:
             bulgu.append(f"K1 İSTİSNA BAYAT: {ad} {a} artık kıvrık kesme taşımıyor — sil ({neden[:40]}…)")
 
+    # K5 — Swift literal'leri
+    en_anahtar = {a for p, t in tablolar.items() if p.parent.name == "en.lproj" for a in t}
+    swift = sorted(UYG.rglob("*.swift"))
+    for p in swift:
+        for n, satir in enumerate(p.read_text(encoding="utf-8").split("\n"), 1):
+            if satir.lstrip().startswith("//"):
+                continue
+            for m in SWIFT_LIT.finditer(satir):
+                lit = m.group(1)
+                if m.start() > 0 and satir[m.start() - 1] == "#":
+                    continue
+                if KIVRIK.search(lit) and lit not in en_anahtar:
+                    bulgu.append(f"K5 {p.relative_to(UYG)}:{n} «{lit[:70]}» kıvrık kesme ’ (KARAR 91: düz ')")
+
     # V1
     for ad, sayi, alt in (("tablo", len(tablolar), 20), ("TR errors.*", hata_sayisi, 50),
-                          ("ⓘ JSON", len(bilgi), 60), ("K1 taranan değer", taranan, 5000)):
+                          ("ⓘ JSON", len(bilgi), 60), ("K1 taranan değer", taranan, 5000),
+                          ("K5 Swift dosyası", len(swift), 500)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
