@@ -22,8 +22,9 @@ FEDA NÖBETİ — KARAR 96 · DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (
      HUKUKI: Reader'ın hukuki metni dokunulmaz, ADIYLA sayılır; sözü kaybederse
      BAYAT 🔴 (sil).
   F3 TEK KART — `forge.tut.fail.burned.title` + `.desc` ikisi de «feda» taşır.
-  F4 DEFTER — `feda266_onaysiz_tr.txt` = yazılan 19 satır (KARAR 81 c: yazan
-     çıkarmaz, onay başka göz). Onay gelince satır çıkar, nöbet ters kurala döner.
+  F4 DEFTER — `feda266_onaysiz_tr.txt` = onay bekleyen 5 satır (KARAR 81 c: yazan
+     çıkarmaz, onay başka göz). Onay 17'nin 14 ONAY satırı çıktı: ters kural —
+     metin BEKLENEN'de sabit, satır deftere dönerse 🔴.
   V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · JSON TR alanı ≥ 100 · BEKLENEN 17.
 """
 from __future__ import annotations
@@ -38,13 +39,15 @@ PAKET = KOK / "ContentPacks"
 DEFTER = KOK / "tools" / "i18n" / "feda266_onaysiz_tr.txt"
 
 # DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C tablosu (tr.lproj/Localizable.strings).
+# Onay 17 (DENETIM-TR-ONAY-17-IOS §A): 14 ONAY (metin sabit, defterde DEĞİL) · 5 DÜZELT
+# (#1 · #2 · #6 · #18 · #19 «aynı seviye feda», KARAR 104 a — yazan 266 eki → onay 18, defterde kalır).
 BEKLENEN: dict[str, str] = {
-    "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.": "Reforge maliyeti. Eşit-seviye feda + 5 Boost Scroll = %100 garantili.",
-    "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.": "Eşit-seviye feda + 5 Boost Scroll = %100 garantili.",
+    "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.": "Reforge maliyeti. Aynı seviye feda + 5 Boost Scroll = %100 garantili.",
+    "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.": "Aynı seviye feda + 5 Boost Scroll = %100 garantili.",
     "No sacrifice candidates": "Feda adayı yok",
     "Select Sacrifice": "Feda Seç",
     "Select Sacrifice Item": "Feda Eşyası Seç",
-    "Equal-level sacrifice + 5 Boost Scrolls = 100%.": "Eş seviye feda + 5 Boost Scroll = %100.",
+    "Equal-level sacrifice + 5 Boost Scrolls = 100%.": "Aynı seviye feda + 5 Boost Scroll = %100.",
     "forge.tut.hero.desc": "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye feda ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.",
     "forge.tut.rate.sacrifice.title": "Aynı seviye feda",
     "forge.tut.rate.sacrifice.desc": "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.",
@@ -58,17 +61,25 @@ BEKLENEN: dict[str, str] = {
     "subsTut.premium.note": "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.",
 }
 # proving.correction.rate — üç kopya aynı bayt (stringsdict · .pending · içerik JSON'u).
-PROVING = "Bu denemeye %%%1$d ile girdin. Aynı parça eşit seviyeli bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler."
+PROVING = "Bu denemeye %%%1$d ile girdin. Aynı parça aynı seviye bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler."
 PROVING_YER = {
     LOC / "tr.lproj" / "Proving.stringsdict": f"<string>{PROVING}</string>",
     PAKET / "deneme-ve-dusus-defteri" / "Proving.tr.strings.pending": f'"proving.correction.rate" = "{PROVING}";',
     PAKET / "deneme-ve-dusus-defteri" / "deneme-ve-dusus-defteri-icerik.json": f'"TR": "{PROVING}"',
 }
 RECKONING = (PAKET / "dusus-defteri" / "dusus-defteri-icerik.json",
-             "%1$@ oranla ateşledin. Yayınlanmış %100 yolu eşit seviye feda artı beş Boost Scroll'du; bu satır ona ne kadar uzakta olduğunu gösterir.")
+             "%1$@ oranla ateşledin. Yayınlanmış %100 yolu aynı seviye feda artı beş Boost Scroll'du; bu satır ona ne kadar uzakta olduğunu gösterir.")
 KART = ("forge.tut.fail.burned.title", "forge.tut.fail.burned.desc")
-DEFTER_BEKLENEN = set(BEKLENEN) | {"Proving.stringsdict proving.correction.rate",
-                                   "dusus-defteri-icerik.json reckoning.rx.rolls.path"}
+# Onay 17 §A ONAY 14 — ters kural: metin BEKLENEN'de sabit, satır deftere DÖNMEZ (dönerse 🔴).
+ONAYLI = {
+    "No sacrifice candidates", "Select Sacrifice", "Select Sacrifice Item",
+    "forge.tut.hero.desc", "forge.tut.rate.sacrifice.title", "forge.tut.rate.sacrifice.desc",
+    "forge.tut.path.math.desc", "forge.tut.fail.burned.title", "tier.tut.ancient.desc",
+    "tier.tut.rule.ancient.desc", "forge.status.pickSacrifice", "guide.forge.i2", "guide.forge.i4",
+    "subsTut.premium.note",
+}
+DEFTER_BEKLENEN = (set(BEKLENEN) - ONAYLI) | {"Proving.stringsdict proving.correction.rate",
+                                             "dusus-defteri-icerik.json reckoning.rx.rolls.path"}
 # Reader hukuki metni — dokunulmaz, adıyla (dosya → neden). Boşaltmak serbest; eklemek karar.
 HUKUKI = {
     KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift":
@@ -125,9 +136,9 @@ def main() -> int:
             bulgu.append(f"F1 EN {a[:50]} tabloda yok (anahtar silinmez — eksiltme yasak)")
     for yol, t in PROVING_YER.items():
         if not yol.exists() or yol.read_text(encoding="utf-8").count(t) != 1:
-            bulgu.append(f"F1 {yol.name} proving.correction.rate «…bir feda ve %2$d boost scroll…» bayt bayt yok (üç kopya aynı)")
+            bulgu.append(f"F1 {yol.name} proving.correction.rate «…aynı seviye bir feda…» bayt bayt yok (üç kopya aynı)")
     if not RECKONING[0].exists() or RECKONING[0].read_text(encoding="utf-8").count(f'"TR": "{RECKONING[1]}"') != 1:
-        bulgu.append(f"F1 {RECKONING[0].name} reckoning.rx.rolls.path TR «…eşit seviye feda…» bayt bayt yok")
+        bulgu.append(f"F1 {RECKONING[0].name} reckoning.rx.rolls.path TR «…aynı seviye feda…» bayt bayt yok")
 
     # F2
     taranan = 0
@@ -168,7 +179,9 @@ def main() -> int:
                 defter.add(s)
     for a in sorted(DEFTER_BEKLENEN - defter):
         bulgu.append(f"F4 {a[:50]} {DEFTER.name}'de yok (yazan çıkaramaz — KARAR 81 c)")
-    for a in sorted(defter - DEFTER_BEKLENEN):
+    for a in sorted(defter & ONAYLI):
+        bulgu.append(f"F4 onaylı satır deftere döndü {a[:50]} (Onay 17 ONAY — ters kural)")
+    for a in sorted(defter - DEFTER_BEKLENEN - ONAYLI):
         bulgu.append(f"F4 defterde beklenmeyen satır {a[:50]}")
 
     # V1
@@ -184,7 +197,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · "
-          f"proving.correction.rate üç kopya aynı · 19 satır onay bekliyor [{ozet}]")
+          f"proving.correction.rate üç kopya aynı · 14 onaylı sabit · {len(DEFTER_BEKLENEN)} satır onay bekliyor [{ozet}]")
     return 0
 
 

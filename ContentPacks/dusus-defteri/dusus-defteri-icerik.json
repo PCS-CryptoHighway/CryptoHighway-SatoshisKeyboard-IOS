@@ -262,7 +262,7 @@
       "id": "reckoning.rx.rolls.path",
       "tetik": "PARK — ROLLS bandı ile birlikte doğar",
       "EN": "You fired at %1$@. The published path to 100 was equal-level sacrifice plus five Boost Scrolls; this row shows how far from it you were.",
-      "TR": "%1$@ oranla ateşledin. Yayınlanmış %100 yolu eşit seviye feda artı beş Boost Scroll'du; bu satır ona ne kadar uzakta olduğunu gösterir.",
+      "TR": "%1$@ oranla ateşledin. Yayınlanmış %100 yolu aynı seviye feda artı beş Boost Scroll'du; bu satır ona ne kadar uzakta olduğunu gösterir.",
       "dayanak": "forge.chance.path.hundred (CANLI copy) · EQUAL_LEVEL_BONUS=50 · BOOST_CHANCE_PER_SCROLL=5 · MAX_BOOST_SCROLLS=5",
       "uydurma_yok": "Sayılar sunucunun mühürlü sabitleri; istemci hesaplamaz. ⚠ Bu satır MAĞAZAYA YOL AÇMAZ (Y5): eksik scroll'un nereden alınacağı YAZILMAZ — o cümle bir kayıp defterini satış hunisine çevirirdi.",
       "kanal": "quantum-reforge",

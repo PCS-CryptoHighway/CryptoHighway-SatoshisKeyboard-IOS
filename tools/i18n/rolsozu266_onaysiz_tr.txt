@@ -3,32 +3,8 @@
 # adlı denetime tap = dokun · button = düğme (buton 0; tuş yalnız klavye/aksiyon tuşu) · didn't settle =
 # tamamlanmadı. Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay okuması 16, başka göz.
 # Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla.
-The gate didn't open. Check your connection and tap Start again.
-Left button glows 1.9 s. Tap to fire Ultimate — consumes combo.
-Right button glows after Ultimate. Tap to enter the 3.7 s boss phase.
-Hit the glowing left button.
-Right button glows. Tap fast.
-trade.fault.rejectBid
-orders.mine.fault.cancel
-trade.fault.cancelBid
-trade.fault.acceptBid
-forge.tut.gate.desc
-forge.tut.transparency.rate.desc
-tier.tut.rule.max.desc
-lfa.rank.above.line
-lfa.rank.above.you
-forge.status.scroll.ready
-lfa.tut.chain.ulti.d
-lfa.tut.chain.omeg.d
-lfa.tut.flow.s2.d
-lfa.tut.flow.s3.d
-market.err.list
-market.err.delist
-market.err.trade
-Search...
-Loading more...
+# Onay 17 (DENETIM-TR-ONAY-17-IOS §B): 26 ONAY satırı çıktı (rol_sozu_266_guard ONAYLI, ters kural);
+# kalan 3 DÜZELT (KARAR 104 b · c: «Kapatılıyor…» · «TEKLİF VER» ×2) — yazan 266 eki, onay 18 başka göz.
 market.harvest.cta.busy
-terminal.priceLoading
-etiket.realizing
 BID/ASK
 silkroad.insufficient.bidAsk

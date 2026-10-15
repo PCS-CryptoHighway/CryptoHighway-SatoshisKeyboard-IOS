@@ -20,9 +20,11 @@ ROL SÖZÜ NÖBETİ — KARAR 98 · 99 · 101 · DENETIM-ROL-SOZU-2026-10-15.md 
      «TICKS» ayrı sözcük, ölçüldü hüküm yok). İstisna sözü kaybederse BAYAT 🔴.
   R4 DÜĞME — EN değeri «button» taşıyan her anahtarın TR'sinde «tuş» 0.
   R7 ÜÇ NOKTA — TR değerlerinde «...» 0 (kanon «…», Onay 15 §L) · «TEKLİF/SOR» 0
-     (BID/ASK = ALIŞ/SATIŞ, Silkroad düğmesi ve yetersiz bakiye düğmesi aynı rol).
+     (BID/ASK = eşyaya teklif «TEKLİF VER», KARAR 104 b; Silkroad düğmesi ve yetersiz
+     bakiye düğmesi aynı rol — emir defterinin Alış/Satış'ı ayrı rol).
   R5 HUKUKİ — `accept_terms_and_privacy` (Reader) dokunulmaz: değer bayt bayt.
-  R6 DEFTER — `rolsozu266_onaysiz_tr.txt` = yazılan 29 satır (KARAR 81 c).
+  R6 DEFTER — `rolsozu266_onaysiz_tr.txt` = onay bekleyen 3 satır (Onay 17 §B DÜZELT;
+     KARAR 81 c). 26 ONAY satırı çıktı: ters kural — deftere dönerse 🔴.
   V1 VAKUM — TR değer ≥ 5000 · tablo ≥ 20 · EN button anahtarı ≥ 10 · BEKLENEN 29.
 """
 from __future__ import annotations
@@ -58,15 +60,20 @@ BEKLENEN: dict[str, str] = {
     'market.err.list': 'İlan tamamlanmadı',
     'market.err.delist': 'İlan kaldırma tamamlanmadı',
     'market.err.trade': 'İşlem tamamlanmadı',
-    # Onay 15 §L (Blok 266 ekine ek): üç nokta kanonu «…» (53 satır) · BID/ASK = ALIŞ/SATIŞ (RN onay 15 kararı, aynı rol).
+    # Onay 15 §L (Blok 266 ekine ek): üç nokta kanonu «…» (53 satır).
+    # Onay 17 §B DÜZELT (KARAR 104 b · c): `bidStoreItem` = eşyaya teklif → «TEKLİF VER» (emir defteri
+    # Alış/Satış ayrı rol; 266 ekinin «ALIŞ/SATIŞ»ı yanlış roldü) · realize = «kapat» («Kapatılıyor…»).
     'Search...': 'Ara…',
     'Loading more...': 'Daha fazlası yükleniyor…',
-    'market.harvest.cta.busy': 'Realize ediliyor…',
+    'market.harvest.cta.busy': 'Kapatılıyor…',
     'terminal.priceLoading': 'Fiyat bilgisi yükleniyor…',
     'etiket.realizing': 'Kapatılıyor…',
-    'BID/ASK': 'ALIŞ/SATIŞ',
-    'silkroad.insufficient.bidAsk': 'ALIŞ/SATIŞ',
+    'BID/ASK': 'TEKLİF VER',
+    'silkroad.insufficient.bidAsk': 'TEKLİF VER',
 }
+# Onay 17 §B ONAY 26 — ters kural: metin BEKLENEN'de sabit, satır deftere DÖNMEZ (dönerse 🔴).
+ONAY_BEKLEYEN = {"market.harvest.cta.busy", "BID/ASK", "silkroad.insufficient.bidAsk"}
+ONAYLI = set(BEKLENEN) - ONAY_BEKLEYEN
 # R3 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 ISTISNA = {
     ("ParallelLanes.strings", "boards.reward.taps"): "EN «TICKS» ayrı sözcük (tik/çentik) — §A A2 ölçüldü, hüküm yok",
@@ -164,8 +171,10 @@ def main() -> int:
             s = s.strip()
             if s:
                 defter.add(s)
-    for a in sorted(set(BEKLENEN) - defter):
+    for a in sorted(ONAY_BEKLEYEN - defter):
         bulgu.append(f"R6 {a[:50]} {DEFTER.name}'de yok (yazan çıkaramaz — KARAR 81 c)")
+    for a in sorted(defter & ONAYLI):
+        bulgu.append(f"R6 onaylı satır deftere döndü {a[:50]} (Onay 17 ONAY — ters kural)")
     for a in sorted(defter - set(BEKLENEN)):
         bulgu.append(f"R6 defterde beklenmeyen satır {a[:50]}")
 
@@ -182,7 +191,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ rol_sozu_266_guard: buton 0 · yerleşmedi 0 · tamamlanamadı 0 · tık yalnız adıyla · EN button = TR düğme · "
-          f"hukuki metin sabit · 29 satır onay bekliyor [{ozet}]")
+          f"hukuki metin sabit · {len(ONAYLI)} onaylı sabit · {len(ONAY_BEKLEYEN)} satır onay bekliyor [{ozet}]")
     return 0
 
 

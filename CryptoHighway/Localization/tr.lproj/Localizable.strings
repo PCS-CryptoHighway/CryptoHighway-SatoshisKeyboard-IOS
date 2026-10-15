@@ -18,7 +18,7 @@
 "Human" = "İnsan";
 "Buy" = "Satın Al";
 "BUY" = "SATIN AL";
-"BID/ASK" = "ALIŞ/SATIŞ";
+"BID/ASK" = "TEKLİF VER";
 "Search..." = "Ara…";
 "Delete" = "Sil";
 "Apply" = "Uygula";
@@ -364,7 +364,7 @@
 //CaravanSection
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
 "Virtual $ is earned by playing — never sold. Play daily to grow." = "Sanal $ oynayarak kazanılır — asla satılmaz. Her gün oyna, büyüt.";
-"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye feda + 5 Boost Scroll = %100 garantili.";
+"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Aynı seviye feda + 5 Boost Scroll = %100 garantili.";
 
 //Sheet polish
 "Earn Virtual $ offline. Up to 12 hours accumulate." = "Çevrimdışı Sanal $ kazan. 12 saate kadar birikir.";
@@ -484,7 +484,7 @@
 //Plan §60.14.5 PASS 14 (2026-04-27) — Comprehensive deeper page sync (229 missing key)
 
 "AGAIN." = "TEKRAR.";
-"Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Eşit-seviye feda + 5 Boost Scroll = %100 garantili.";
+"Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Aynı seviye feda + 5 Boost Scroll = %100 garantili.";
 "Attach" = "Ekle";
 "BUY FROM MARKET" = "MARKETTEN AL";
 "Barbell Strategy" = "Barbell Stratejisi";
@@ -836,7 +836,7 @@
 "Probability First" = "Önce Olasılık";
 "Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "Guaranteed Path" = "Garantili Yol";
-"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Eş seviye feda + 5 Boost Scroll = %100.";
+"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Aynı seviye feda + 5 Boost Scroll = %100.";
 "Grinding Works" = "Emek İşler";
 "Every upgrade reachable through gameplay. No purchase required." = "Her yükseltmeye oynayarak ulaşılır. Satın alma şart değildir.";
 "Virtual Only" = "Yalnızca Sanal";
@@ -3121,7 +3121,7 @@
 "games.bouts.allOpen" = "BUGÜN %@ TAM-ÖDÜLLÜ MÜSABAKANIN HEPSİ AÇIK";
 /* bkz. en.lproj — market hasat onayi. */
 "market.harvest.cta" = "Onayla";
-"market.harvest.cta.busy" = "Realize ediliyor…";
+"market.harvest.cta.busy" = "Kapatılıyor…";
 
 /* ── ABONELİK DURUMU — çelişik etiket düzeltmesi (2026-08-20) ────────────── */
 "subs.renewsOn" = "Yenilenir";
@@ -4761,7 +4761,7 @@
 "signal.history.entry" = "Giriş";
 "signal.streak.day" = "gün";
 "silkroad.filter.all" = "Tümü";
-"silkroad.insufficient.bidAsk" = "ALIŞ/SATIŞ";
+"silkroad.insufficient.bidAsk" = "TEKLİF VER";
 "terminal.tab.gold" = "Gold";
 "terminal.tab.item" = "Eşya";
 "terminal.tab.premium" = "Premium";
