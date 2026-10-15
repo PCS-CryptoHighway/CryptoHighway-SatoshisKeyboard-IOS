@@ -2,6 +2,20 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS Blok 336 — RN 334 (55a9038f) ile hizalama (aynı dal `sk-ios-kesme-317`, a8838188 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **(0) ölçüm:** `ayna.py --i18n` yalnız `SK_SUNUCU_WORKTREE` kökünden okur. Hiçbir Server klasörü iki ileri dalı birden taşımıyor: Server-trial-241 (43fe20d1) 313'ü içermiyor, Server-seed-318 (2bd2c66a) 313'ü içeriyor ama 241'i içermiyor. 241 kökünde `--i18n --dogrula` 5 fark verdi; ikisi bu dilimin satırı, üçü 241'in başka işi (`sk.cekmece.trade` · `sk.bolum.market.trade` «İŞLEM» · `sk.ajan.oyunMuGercekMi`) — dokunulmadı.
+- **(1) H1 nöbeti ✓ `25ea21de`** `rol_sozu_319_guard` H1: TR «gerçekleş» yalnız adıyla. Başka rol `H1_ROL` 5 satır: emir dolumu `trade.locked.limitOnBuy` · `market.filledAt` · perform `errors.http.forbidden` + bakım cümlesi · BTC Fall `btcfall.void.ledger`. Realize/PnL rolünde 0.
+- **(2) kırmızı nöbet ✓ `1c1a86b4`** (orkestra: 317/319 kalıbı, adlı geçici istisna): `ayna.py` `SERVER_ONCE` (tr `sk.m3.piyasa.board.bos` · `sk.pro.tus.realizeAll`) ve `sefer_icerik_guard` Y3 `SERVER_ONCE` (TR `sefer.empty`). Kurallar: iOS satırı yalnız Server ileri dalının baytıyla ölçülür; kök o metni yazınca 🔴 «SERVER İNDİ — istisnayı sil»; satır kök metninde kalırsa ya da başka söze kayarsa 🔴; hedef özeti Server değeriyle (ELLE sayılmaz); `--i18n` yazımı ezmez (K3 no-op). Taban: ayna 2 · sefer Y3 1 · H1 2 bulgu.
+- **(3) metin ✓ `a47fbd59`:**
+  - `sk.pro.tus.realizeAll` «Tümünü Gerçekleştir» → **«Tümünü Kapat»**
+  - `sk.m3.piyasa.board.bos` → **«BOŞ · BUGÜN SONUÇLANMIŞ İŞLEM YOK»**
+  - Bu ikisi Server 241 f3fd4ccc + RN 55a9038f ile bayt bayt.
+  - `sefer.empty` (Sefer.strings + ContentPacks bekleyen) ’ → ' **«Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.»** (Server 318 2bd2c66a `sefer.icerik.ts:357` + RN bayt bayt).
+  - `kesme_tr_317` iki sefer istisnası silindi (10 kaldı; M9 gün-defteri kaynağına taşındı) · `tr_onay4` sefer istisnası silindi `230d6f29` (bayatlamıştı).
+  - Defter +4 satır.
+- **(4) mutasyon ✓ `793326e6`:** sk_i18n_ayna **19/19** (+M17 kök metnine döner · M18 kayar · M19 kök aynı metni yazar) · sefer **24/24** (+MA3c TR ’'ye döner · MA3d kök Server-seed-318 düz ' → SERVER İNDİ) · kesme_tr_317 14/14 · tr_onay4 16/16 · rol_sozu_319 43/43.
+- **İstisna listesi (Server inince kendiliğinden kırmızı):** `ayna.py` SERVER_ONCE 2 (board.bos · realizeAll — Server 241) · `sefer_icerik_guard` SERVER_ONCE 1 (sefer.empty — Server 318).
+
 ## 2026-10-16 · iOS Blok 333 — TR «item» → eşya (KARAR 94) + TP/SL adı (KARAR 58 c) (aynı dal `sk-ios-kesme-317`, 1c6aec29 üstüne; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(0) ölçüm:** `git show` ile bayt bayt, `origin/sk-ios-esya-244` 8519ff23 ve `origin/sk-ios-feda-266` 3fd7fa81 (266 ⊃ 244). 317'de TR «item» taşıyan **42** satır var (orkestranın andığı 4 + aynı rolde 38; rol kuralı). 266 bunların 42'sini de değiştiriyor: 40'ı 244 ile aynı, 2'si 266'da farklı (`forge.status.pickSacrifice` «Bir feda eşyası seç…» · `guide.forge.i2` «… feda eşyası …»; 244 «kurban eşya» / «feda eşya»). «Take Profit» / «Stop Loss»u 244 de 266 da değiştirmiyor.
 - **(1) kırmızı nöbet ✓ `cd5c5fb6`** `rol_sozu_319_guard` E1 (TR değerlerinde «item» her biçim 0; tek istisna dünya adı «Item Terminal / ITEM TERMINAL», KARAR 94 metni) + G1 (TR'de «Take Profit/Stop Loss» 0) + 4 çapa. Taban 1c6aec29'da **🔴 47** (E1 42 · G1 2 · çapa 3).
