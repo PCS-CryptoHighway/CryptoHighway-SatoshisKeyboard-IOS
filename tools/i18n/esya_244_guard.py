@@ -14,8 +14,10 @@ EŞYA NÖBETİ — KARAR 94 · DENETIM-TR-ONAY-8-2026-10-15.md §B (iOS Blok 244
   E1 BEKLENEN + DEFTER — 65 TR satırı denetim metninde bayt bayt (TR onay 8
      §B 55 · onay 9 §C 5 + §D 5); EN tabloda anahtar var (eksiltme yasak).
      TR onay 9 (Blok 248) 45'ini ONAY'ladı → `esya244_onaysiz_tr.txt`de kalırsa
-     🔴; Blok 248'in yazdığı 20 satır (YENI_248) defterde KALIR (KARAR 81 c);
-     defterde başka satır yok. EN `menu.row.itemTerminal` = «Item Terminal».
+     🔴; Blok 248'in yazdığı 20 satır (YENI_248) defterde kaldı; TR onay 10
+     (Blok 260 §A) 20/20 ONAY'ladı → onlar da defterde kalırsa 🔴. Defterde
+     yalnız Blok 260'ın yazdığı stringsdict satırı (YENI_260; KARAR 81 c);
+     değeri STRINGSDICT_BEKLENEN'de bayt bayt. EN `menu.row.itemTerminal` = «Item Terminal».
   E2 SÖZ — bütün tr.lproj değerlerinde (.strings + .stringsdict) «item»
      (item'lar · Item · ITEM · itemlar …), «ürün» ve «nesne» sözcükleri 0.
      Dar istisna yalnız ISTISNA'da: Item Terminal dünya-çip-çekmece adı
@@ -185,6 +187,11 @@ YENI_248 = {
     'sim.notice.trade',
     'menu.row.itemTerminal',
 }
+# TR onay 10 §B (Blok 260 yazdı): identity.piecesHeld other — trade = «al ve sat» (KARAR 95); onay 13 başka göz.
+YENI_260 = {"identity.piecesHeld"}
+STRINGSDICT_BEKLENEN = {
+    "identity.piecesHeld": "<string>%1$d/%2$d parça sende — sahada kazan, Terminal'de al ve sat.</string>",
+}
 # §D-3 ad yazımı EN'de de (EN tablosu, TR defterine girmez).
 EN_BEKLENEN = {'menu.row.itemTerminal': 'Item Terminal'}
 
@@ -205,7 +212,6 @@ TAKAS_ISTISNA = {
     ("Localizable.strings", "showcase.limit.full"): "EN «swap» vitrin yuvası — onay 9 §D-1 dokunulmayan",
     ("Localizable.strings", "settings.graphics.preset.d.performance.4"): "mecaz «okunurluk takas edilmez» — onay 9 §D-1 dokunulmayan",
     ("Localizable.strings", "sk.ajan.oyunMuGercekMi"): "on-chain swap «gerçek takas» (KARAR 90 ailesi) — onay 9 §D-1 dokunulmayan",
-    ("Localizable.stringsdict", "<stringsdict>"): "BEKLEYEN trade rolü «Terminal'de takas et» (EN «trade them at the Terminal»; onay 9 §D dışı, Blok 244 raporunda) → onay 10 metni",
 }
 TRADE_ROLU = ("market.err.trade", "etiket.trade", "history.", "trade.leverage.", "sim.notice.")
 BOS_HAL = "Henüz eşya yok"
@@ -264,12 +270,20 @@ def main() -> int:
     for a in sorted(ONAY_248):
         if a in defter:
             bulgu.append(f"E1 {a[:50]} onaylı (TR onay 9 §B) ama {DEFTER.name}'de kalmış")
+    # Blok 260: YENI_248 20/20 ONAY (DENETIM-TR-ONAY-10 §A) → defterde kalmaz.
     for a in sorted(YENI_248):
+        if a in defter:
+            bulgu.append(f"E1 {a[:50]} onaylı (TR onay 10 §A) ama {DEFTER.name}'de kalmış")
+    for a in sorted(YENI_260):
         if a not in defter:
             bulgu.append(f"E1 {a[:50]} onaysız defterde yok ({DEFTER.name}; KARAR 81 c: yazan onaylamaz)")
-    for a in sorted(defter - YENI_248):
-        if a not in ONAY_248:
+    for a in sorted(defter - YENI_260):
+        if a not in ONAY_248 and a not in YENI_248:
             bulgu.append(f"E1 defterde beklenmeyen satır {a[:50]}")
+    tr_dict = (tr_dir / "Localizable.stringsdict").read_text(encoding="utf-8")
+    for a, t in STRINGSDICT_BEKLENEN.items():
+        if tr_dict.count(t) != 1:
+            bulgu.append(f"E1 stringsdict {a} TR «{t[8:60]}…» yok (TR onay 10 §B metni)")
     if ONAY_248 | YENI_248 != set(BEKLENEN) or ONAY_248 & YENI_248:
         bulgu.append("E1 ONAY_248 ∪ YENI_248 ≠ BEKLENEN (her satır ya onaylı ya defterde)")
     for a, t in EN_BEKLENEN.items():
@@ -346,7 +360,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ esya_244_guard: TR oyun eşyası «eşya» · item/ürün/nesne yalnız dar istisnada · Wallet = LFK boş hâli; "
-          f"takas yalnız barter (KARAR 95) · 45 onaylı, Blok 248'in 20 satırı onaysız defterde [{ozet}]")
+          f"takas yalnız barter (KARAR 95) · 65 satır onaylı, Blok 260'ın 1 stringsdict satırı onaysız defterde [{ozet}]")
     return 0
 
 

@@ -5,23 +5,6 @@
 # Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla (\n iki karakter).
 # Blok 248 (DENETIM-TR-ONAY-9 §B): 45 satır ONAY → çıktı. Kalan = Blok 248'in yazdığı metin (KARAR 81 c → onay 10):
 # §B DÜZELT 10 · §C «nesne» → eşya 5 · §D rol 5 (KARAR 95 işlem/bozdurma + Item Terminal; EN menu.row.itemTerminal da değişti).
-subs.premium.fp2                         # §B DÜZELT
-subs.premium.em2                         # §B DÜZELT
-subs.premium.ok1                         # §B DÜZELT
-subs.pro.fp2                             # §B DÜZELT
-subs.pro.em2                             # §B DÜZELT
-subs.pro.ok1                             # §B DÜZELT
-subs.ultimate.fp2                        # §B DÜZELT
-subs.ultimate.em2                        # §B DÜZELT
-subs.p1xRule                             # §B DÜZELT
-trade.empty.listings.body                # §B DÜZELT
-gift.sheet.pick                          # §C nesne → eşya
-gift.sheet.empty                         # §C nesne → eşya
-gift.sheet.reason                        # §C nesne → eşya
-barter.sheet.pick                        # §C nesne → eşya
-barter.sheet.reason                      # §C nesne → eşya
-market.err.trade                         # §D rol (KARAR 95)
-etiket.trade                             # §D rol (KARAR 95)
-sim.notice.positions                     # §D rol (KARAR 95)
-sim.notice.trade                         # §D rol (KARAR 95)
-menu.row.itemTerminal                    # §D-3 ad yazımı (EN de)
+# Blok 260 (DENETIM-TR-ONAY-10-2026-10-15.md §A): 20/20 ONAY → çıktı; defterdeki her satır onaylı.
+# Kalan = Blok 260'ın yazdığı §B metni (KARAR 81 c → onay 13 başka göz). Anahtar Localizable.stringsdict'te.
+identity.piecesHeld                      # §B stringsdict other (KARAR 95: trade = al ve sat)
