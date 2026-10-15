@@ -87,7 +87,9 @@
 # `lfa.laser.status.capped`. EN de değişti (TR değildir, okuma için not): blurb "The laser runs on what you built — come back and
 # take it." · harvestBody "What the laser built while you were gone." · blurb.tavan "The laser runs on what you built. It holds up
 # to %#@hours@ — come back and take it." (one "%d hour" · other "%d hours"). Onay sonra.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.laser.blurb	Lazer, senin kurduğun şeyle çalışır — dön ve al.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.laser.harvestBody	Sen yokken lazerin ürettiği.
-CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	lfa.laser.blurb.tavan/NSStringLocalizedFormatKey	Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve al.
-CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	lfa.laser.blurb.tavan/hours/other	%d saat
+# Onay 53 (DENETIM-TR-ONAY-53-2026-10-15 §A/§L, başka göz; KARAR 81 c): iOS 2/4 ONAY (#2 harvestBody · #4 blurb.tavan
+# hours/other) → silindi; nöbette ONAY53 (rol_sozu_319 ters kural: deftere dönerse ya da değer saparsa 🔴).
+# 2 DÜZELT (§B-1, KARAR 57 K1 · 113 b: lazerin claim fiili «topla»; EN "take it" değişmez) yeni metinle bekler
+# (sonraki okuma, onay 54+): blurb ve blurb.tavan «dön ve al» → «dön ve topla»; laser_claim_parity T5 (claim rolünde «al» 0).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.laser.blurb	Lazer, senin kurduğun şeyle çalışır — dön ve topla.
+CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	lfa.laser.blurb.tavan/NSStringLocalizedFormatKey	Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.

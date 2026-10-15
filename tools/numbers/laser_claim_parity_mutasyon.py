@@ -47,8 +47,8 @@ MUTASYON = [
      "<string>%d hour</string>\n\t\t\t<key>other</key>\n\t\t\t<string>%d hours</string>\n\t\t</dict>\n\t</dict>\n\t<!-- ── sk.*",
      "<string>%d hours</string>\n\t\t\t<key>other</key>\n\t\t\t<string>%d hours</string>\n\t\t</dict>\n\t</dict>\n\t<!-- ── sk.*", True),
     ("M7 TR blurb.tavan cümlesi sayısız blurb'den ayrışır (T3)", TR_SD,
-     "Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve al.",
-     "Lazer çalışır. En fazla %#@hours@ tutar — dön ve al.", True),
+     "Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.",
+     "Lazer çalışır. En fazla %#@hours@ tutar — dön ve topla.", True),
     ("M8 ekran tavanlı biçimi okumaz (T4)", EKRAN,
      'return AppLocale.plural("lfa.laser.blurb.tavan", Int(tavan.rounded(.down)))',
      'return AppLocale.t("lfa.laser.blurb")', True),
@@ -69,6 +69,26 @@ MUTASYON = [
      "const MAX_OFFLINE_HOURS = 12;", "const MAX_OFFLINE_HOURS = 24;", False),
     ("C2 ekran yorumunda «12 hours» serbest", EKRAN,
      "    /// Hero cümlesi:", "    // eski: «12 hours»\n    /// Hero cümlesi:", False),
+    # onay 53 §B-1 (T5): TR claim fiili tek söz «topla». Çok dosyalı mutasyon: hedef = [(dosya, eski, yeni), …].
+    ("M14 TR hero iki cümlede «dön ve al»a döner (T3 yeşil kalır, yalnız T5)",
+     [(TR, '"lfa.laser.blurb" = "Lazer, senin kurduğun şeyle çalışır — dön ve topla.";',
+           '"lfa.laser.blurb" = "Lazer, senin kurduğun şeyle çalışır — dön ve al.";'),
+      (TR_SD, "En fazla %#@hours@ tutar — dön ve topla.</string>", "En fazla %#@hours@ tutar — dön ve al.</string>")],
+     None, None, True),
+    ("M15 başka TR lfa.laser satırına claim fiili «almak» (T5)", TR,
+     "lazerin biriktirdiğini toplamak için dokun.", "lazerin biriktirdiğini almak için dokun.", True),
+    ("M16 TR hero claim fiilini bırakır, iki cümle tutarlı (T5 «topla» yok)",
+     [(TR, '"lfa.laser.blurb" = "Lazer, senin kurduğun şeyle çalışır — dön ve topla.";',
+           '"lfa.laser.blurb" = "Lazer, senin kurduğun şeyle çalışır — dön ve bak.";'),
+      (TR_SD, "En fazla %#@hours@ tutar — dön ve topla.</string>", "En fazla %#@hours@ tutar — dön ve bak.</string>")],
+     None, None, True),
+    ("C3 TR lfa.laser satırında «alan» sözcüğü serbest (claim fiili değil)", TR,
+     "lazerin biriktirdiğini toplamak için dokun.", "lazerin biriktirdiğini toplamak için alana dokun.", False),
+    ("C4 EN hero iki cümlede «take it all» (T5 yalnız TR; EN değişmez kuralı EN'e dokunmaz)",
+     [(EN, '"lfa.laser.blurb" = "The laser runs on what you built — come back and take it.";',
+           '"lfa.laser.blurb" = "The laser runs on what you built — come back and take it all.";'),
+      (EN_SD, "It holds up to %#@hours@ — come back and take it.", "It holds up to %#@hours@ — come back and take it all.")],
+     None, None, False),
 ]
 
 
@@ -89,17 +109,26 @@ def main() -> int:
             return 1
         hata, gecen = [], 0
         for ad, hedef, eski, yeni, kirmizi in MUTASYON:
-            dosya = kopya / hedef[4:] if isinstance(hedef, str) else hedef
-            asil = dosya.read_bytes()
-            metin = asil.decode("utf-8")
-            if metin.count(eski) != 1:
-                hata.append(f"{ad}: çapa {metin.count(eski)} kez (1 olmalı)")
-                continue
+            adimlar = hedef if isinstance(hedef, list) else [(hedef, eski, yeni)]
+            yedek: list[tuple[pathlib.Path, bytes]] = []
             try:
-                dosya.write_text(metin.replace(eski, yeni), encoding="utf-8")
+                cikis = False
+                for h, e, y in adimlar:
+                    dosya = kopya / h[4:] if isinstance(h, str) else h
+                    asil = dosya.read_bytes()
+                    metin = asil.decode("utf-8")
+                    if metin.count(e) != 1:
+                        hata.append(f"{ad}: çapa {metin.count(e)} kez (1 olmalı) — {dosya.name}")
+                        cikis = True
+                        break
+                    yedek.append((dosya, asil))
+                    dosya.write_text(metin.replace(e, y), encoding="utf-8")
+                if cikis:
+                    continue
                 sonuc = kos(kopya)
             finally:
-                dosya.write_bytes(asil)
+                for dosya, asil in reversed(yedek):
+                    dosya.write_bytes(asil)
             if sonuc == kirmizi:
                 gecen += 1
                 print(f"  ✓ {ad} → {'🔴' if sonuc else '✅'}")

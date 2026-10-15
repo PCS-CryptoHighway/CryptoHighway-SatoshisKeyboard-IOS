@@ -631,7 +631,7 @@
 	<key>lfa.laser.blurb.tavan</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve al.</string>
+		<string>Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.</string>
 		<key>hours</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>

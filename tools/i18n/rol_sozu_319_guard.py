@@ -113,6 +113,10 @@
      Onay 52 (DENETIM-TR-ONAY-52-IOS-2026-10-15 §L): 7/7 ONAY (348 stringsdict
      2 · onay 51 §D 2 · DUZELT50 1 · D-3 2) → `ONAY52` ters kural + değer bayt
      bayt (stringsdict satırı yol ile).
+     Onay 53 (DENETIM-TR-ONAY-53-2026-10-15 §A/§L): iOS 2/4 ONAY (#2
+     `lfa.laser.harvestBody` · #4 stringsdict `lfa.laser.blurb.tavan/hours/
+     other`) → `ONAY53` ters kural + değer bayt bayt. 2 DÜZELT (§B-1 «dön ve
+     topla») yeni metinle defterde bekler; claim rolü `laser_claim_parity` T5.
   KB KATEGORİ BAŞLIĞI (onay 50 §B-1 · KARAR 103 a · 57 f) — `SideMenuView`
      `CollapsibleMenuSection(title:)` başlığının ürettiği anahtar (`-` → boşluk,
      `.kod` büyük harf) EN ve TR tablosunda VAR; `initiallyExpanded` ve
@@ -401,6 +405,12 @@ ONAY52: dict[tuple[str, str], str] = {
     (LZ, "No items yet.\n Explore the market to start trading."): "Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.",
 }
 ONAY50: dict[tuple[str, str], str] = {k: v for k, v in BEKLENEN_347.items() if k not in DUZELT50}
+# Onay 53 (DENETIM-TR-ONAY-53-2026-10-15 §A/§L, başka göz; KARAR 81 c): iOS 2/4 ONAY → defterden çıktı. Ters kural:
+# deftere dönerse 🔴; değer bayt bayt. §B-1 DÜZELT (blurb · blurb.tavan «dön ve topla») defterde bekler (onay 54+).
+ONAY53: dict[tuple[str, str], str] = {
+    (LZ, "lfa.laser.harvestBody"): "Sen yokken lazerin ürettiği.",
+    (LZ_DICT_ONAY52, "lfa.laser.blurb.tavan/hours/other"): "%d saat",
+}
 # KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
 SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
 KB_BASLIK = re.compile(r'CollapsibleMenuSection\(\s*title:\s*"([^"]+)"')
@@ -1091,21 +1101,32 @@ def main() -> int:
     # Onay 52: DUZELT50 dahil 7 satır onaylı → defterde olmamalı, değer bayt bayt.
     for (ad, a) in sorted(set(ONAY52) & defter_anahtar):
         bulgu.append(f"K1 onaylı (onay 52) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    def onayli_deger(ad: str, a: str) -> str | None:
+        if not ad.endswith(".stringsdict"):
+            return tr_harita.get((ad, a))
+        try:
+            dugum = plistlib.loads((KOK / ad).read_bytes())
+            for parca in a.split("/"):
+                dugum = dugum[parca]
+            return dugum if isinstance(dugum, str) else None
+        except (OSError, KeyError, TypeError, plistlib.InvalidFileException):
+            return None
+
     for (ad, a), bek in sorted(ONAY52.items()):
-        if ad.endswith(".stringsdict"):
-            try:
-                dugum = plistlib.loads((KOK / ad).read_bytes())
-                for parca in a.split("/"):
-                    dugum = dugum[parca]
-                v = dugum if isinstance(dugum, str) else None
-            except (OSError, KeyError, TypeError, plistlib.InvalidFileException):
-                v = None
-        else:
-            v = tr_harita.get((ad, a))
+        v = onayli_deger(ad, a)
         if v != bek:
             bulgu.append(f"K1 onaylı (onay 52) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
     if len(ONAY52) != 7 or not DUZELT50 <= set(ONAY52):
         bulgu.append(f"V1 VAKUM onay 52 onaylı {len(ONAY52)} ≠ 7 (DUZELT50 içinde olmalı)")
+    # Onay 53: 2 satır onaylı → defterde olmamalı, değer bayt bayt.
+    for (ad, a) in sorted(set(ONAY53) & defter_anahtar):
+        bulgu.append(f"K1 onaylı (onay 53) {a[:50]} deftere döndü — ters kural (KARAR 81 c)")
+    for (ad, a), bek in sorted(ONAY53.items()):
+        v = onayli_deger(ad, a)
+        if v != bek:
+            bulgu.append(f"K1 onaylı (onay 53) {a[:50]} «{(v or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
+    if len(ONAY53) != 2:
+        bulgu.append(f"V1 VAKUM onay 53 onaylı {len(ONAY53)} ≠ 2")
 
     # KB · yan menü kategori başlığı (onay 50 §B-1)
     try:

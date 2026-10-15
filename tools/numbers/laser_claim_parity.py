@@ -41,6 +41,12 @@ gelir. Yasa gevşemedi, yer değiştirdi:
   T4 YOL        `LFALaserView` tavanı önizlemeden (`tavanSaat`) çoğulla basar,
                 yoksa sayısız blurb; mühürlü `PassiveHarvestSheet` aynı kural
                 (`maxHours` → `status.capped`, yoksa `harvestBody`).
+  T5 CLAIM FİİLİ (onay 53 §B-1 · KARAR 57 K1 · 113 b) TR'de lazerin claim
+                eylemi tek söz «topla» (`claim` · `claimSentence` · `status.ready`
+                · `harvestEmpty`): `lfa.laser.*` TR değerlerinde (tablo +
+                stringsdict biçimi) ayrı sözcük «al» / «almak» 0; hero cümlesi
+                (`blurb` + `blurb.tavan`) «topla» taşır. «alan» gibi başka
+                sözcük serbest. EN "take it" EN'in işi (değişmez).
   Server `MAX_OFFLINE_HOURS` okunmazsa VAKUM (ölçülemedi).
 
 Çıkış kodu: ihlal varsa 1.
@@ -67,6 +73,9 @@ SHEET = IOS_KOK / "CryptoHighway" / "View" / "Main" / "Game" / "PassiveHarvestSh
 SD = {d: IOS_KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Localizable.stringsdict" for d in ("en", "tr")}
 # T3: sayısız cümle → tavanlı cümle (yalnız tavan yan cümlesi eklenir)
 TAVAN_YAN = {"en": ". It holds up to %#@hours@ — ", "tr": ". En fazla %#@hours@ tutar — "}
+# T5: TR claim fiili «topla»; ayrı sözcük «al» / «almak» claim rolünde 0 (onay 53 §B-1).
+CLAIM_AL = re.compile(r"(?i)(?<!\w)al(?:mak)?(?!\w)")
+CLAIM_TOPLA = re.compile(r"(?<!\w)topla(?!\w)")
 
 
 def yorumsuz_swift(metin: str) -> str:
@@ -164,6 +173,21 @@ def main() -> int:
         if bek is None or sd_bicim.get(f"{dil}:lfa.laser.blurb.tavan") != bek:
             ihlaller.append(f"T3 {dil} `blurb.tavan` «{sd_bicim.get(f'{dil}:lfa.laser.blurb.tavan')}» ≠ "
                             f"sayısız blurb + tavan yan cümlesi «{bek}»")
+    # ── T5 · TR claim fiili tek söz «topla»
+    tr_laser = {m.group(1): m.group(2) for m in re.finditer(
+        r'^"(lfa\.laser\.[\w.]+)" = "((?:[^"\\]|\\.)*)";$', TR.read_text(encoding="utf-8"), re.M)}
+    tr_laser.update({f"{k} (stringsdict)": v for k, v in sd_bicim.items() if k.startswith("tr:")})
+    if len(tr_laser) < 10 or "tr:lfa.laser.blurb.tavan" not in sd_bicim:
+        print(f"🔴 VAKUM: T5 TR `lfa.laser.*` {len(tr_laser)} değer (< 10) ya da blurb.tavan okunmadı.")
+        return 1
+    for k, v in sorted(tr_laser.items()):
+        if CLAIM_AL.search(v):
+            ihlaller.append(f"T5 tr `{k}` «{v}» claim fiili «al» — lazerin claim fiili «topla» (KARAR 57 K1 · 113 b)")
+    for k, v in (("lfa.laser.blurb", tr_laser.get("lfa.laser.blurb", "")),
+                 ("lfa.laser.blurb.tavan", sd_bicim.get("tr:lfa.laser.blurb.tavan", ""))):
+        if not CLAIM_TOPLA.search(v):
+            ihlaller.append(f"T5 tr `{k}` «{v}» hero cümlesi claim fiilini («topla») taşımıyor")
+
     for ad, yol, desenler in (
         ("LFALaserView", EKRAN, (r'AppLocale\.plural\(\s*"lfa\.laser\.blurb\.tavan"\s*,\s*Int\(',
                                  r"if let tavan = gorunum\.tavanSaat", r'AppLocale\.t\(\s*"lfa\.laser\.blurb"\s*\)')),
@@ -213,6 +237,7 @@ def main() -> int:
     print("✅ LAZER HASAT PARİTESİ TAM")
     print(f"   · eşik: sunucu {esik_saat} sa (~{esik_dakika:.0f} dk) ↔ metin dakika ölçeğinde")
     print(f"   · tavan: sunucu {tavan_saat} sa ↔ metne gömülü değil, DTO `maxHours` → stringsdict (blurb + capped, EN+TR); okunamazken sayısız varyant")
+    print("   · TR claim fiili tek söz «topla» (hero blurb + blurb.tavan; `lfa.laser.*` TR'de «al» 0)")
     print("   · zahmetsizlik dili yok — çerçeve 'senin kurduğun şey çalışıyor'")
     return 0
 
