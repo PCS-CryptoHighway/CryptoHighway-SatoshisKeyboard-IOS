@@ -151,8 +151,11 @@
      (`lsa.power.reflexOnly` "LASER only"/«yalnız LASER» = web `focus.reflexOnly`
      6e6f983 baytı, `BEKLENEN_D1_56`). Cins ad betimlemesi "reflex game"/«refleks
      oyunu» kalıpla serbest; öteki betimlemeler yalnız `LX_BETIMLEME`de adıyla
-     (Dōjō «Train the reflex» · `lfk.items.empty` onay 56 §A.4) — «reflex»i
-     kaybederse BAYAT 🔴. ⓘ gövdeleri Server aynasıdır (küçük harf taranmaz).
+     (Dōjō «Train the reflex») — «reflex»i kaybederse BAYAT 🔴. ⓘ gövdeleri
+     Server aynasıdır (küçük harf taranmaz). Onay 57 §B-1: `lfk.items.empty`
+     «ilk refleks zarın» koşunun adı (Server `lfa.drops.nasil[3]` + web aynı rol)
+     → «ilk LASER zarın» / "first LASER roll" (`BEKLENEN_57_B1`; istisnadan çıktı,
+     `LX_ROL` doğal yakalar).
      Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11): TR `lsa.power.reflexOnly`
      «yalnız LASER» ONAY → `ONAY57` ters kural (deftere dönerse ya da değer
      saparsa 🔴); `BEKLENEN_D1_56` çapası kalır.
@@ -507,10 +510,16 @@ LX_CINS = re.compile(r"(?<![^\W\d_])(?:reflex game|refleks oyun[^\W\d_]*)")
 LX_BETIMLEME: dict[tuple[str, str], str] = {
     ("CryptoHighway/Localization/en.lproj/Localizable.strings", "activity.gameModules.sub"):
         "Dōjō cins adı «Train the reflex» — koşu adı değil (KARAR 114 a betimleme)",
-    (LFK_EN, "lfk.items.empty"): "«first reflex roll» betimleme (DENETIM-TR-ONAY-56 §A.4; KARAR 114 a)",
-    (LFK_TR, "lfk.items.empty"): "«ilk refleks zarın» betimleme (DENETIM-TR-ONAY-56 §A.4; KARAR 114 a)",
 }
-LX_SKM4_BETIMLEME = {"lfk.items.empty"}  # enYedek EN = SKLfk.strings EN (yukarıdaki adlı istisna)
+# Onay 57 §B-1: `lfk.items.empty` betimleme değil koşunun adı → istisnadan çıktı (enYedek'te de istisna yok).
+LX_SKM4_BETIMLEME: set[str] = set()
+# Onay 57 §B-1 (DENETIM-TR-ONAY-57-2026-10-16; KARAR 57 + 114 a): anahtar → (EN, TR); EN aynı zamanda enYedek.
+# TR satırı defterde (onay 58).
+BEKLENEN_57_B1: dict[str, tuple[str, str]] = {
+    "lfk.items.empty": (
+        "Build a combo: a drop rolls the first time a run's combo reaches 10, 20, 30 and 40, and your first LASER roll is a sure item.",
+        "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk LASER zarın kesin eşyadır."),
+}
 SKM4_GIRIS = re.compile(r'^\s*"([^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"')  # anahtar adı taranmaz, yalnız değer
 # Onay 56 §D-1: odak gücü olmayan eşyanın güç satırı (`SKLsaEkrani.swift` yuvaTusu) — web `focus.reflexOnly`
 # (origin/w-laser-349 6e6f983 `src/i18n/{en,tr}/lfk.json`) ile aynı rol aynı söz, bayt bayt. TR satırı defterde (onay sonra).
@@ -1517,6 +1526,16 @@ def main() -> int:
             bulgu.append(f"K1 onaylı (onay 57) {a} «{(onayli_deger(ad, a) or '—')[:50]}» ≠ onaylanan «{bek}»")
     if len(ONAY57) != 1:
         bulgu.append(f"V1 VAKUM onay 57 onaylı {len(ONAY57)} ≠ 1")
+    # Onay 57 §B-1: çapa (EN · TR · enYedek) + yeni TR satır defterde (onay 58).
+    for a, (en_bek, tr_bek) in sorted(BEKLENEN_57_B1.items()):
+        if en_harita.get((LFK_EN, a)) != en_bek:
+            bulgu.append(f"ÇAPA 57 B-1 EN {a} «{(en_harita.get((LFK_EN, a)) or '—')[:60]}» ≠ §B-1 baytı")
+        if tr_harita.get((LFK_TR, a)) != tr_bek:
+            bulgu.append(f"ÇAPA 57 B-1 TR {a} «{(tr_harita.get((LFK_TR, a)) or '—')[:60]}» ≠ §B-1 baytı")
+        if f'"{a}": "{en_bek}",' not in m4:
+            bulgu.append(f"ÇAPA 57 B-1 SKLfkMetin.enYedek {a} ≠ §B-1 EN baytı (EN kanonik gövde .strings ile birebir)")
+        if (LFK_TR, a) not in defter_anahtar:
+            bulgu.append(f"K1 yeni TR satır (onay 57 §B-1) {a} defterde yok — onay bekler (KARAR 81 c)")
 
     def json_yol(veri, yol: str):
         for parca in yol.split("/"):

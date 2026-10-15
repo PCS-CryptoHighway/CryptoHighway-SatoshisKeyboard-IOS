@@ -423,6 +423,13 @@ MUTASYON = [
     ("M154 onaylı (onay 57) D-1 satırı deftere döner (K1 ters kural)", DEFTER,
      "# değer çapalarla bayt bayt).\n",
      "# değer çapalarla bayt bayt).\nCryptoHighway/Localization/tr.lproj/SKLfk.strings\tlsa.power.reflexOnly\tyalnız LASER\n", True),
+    # Onay 57 §B-1: lfk.items.empty koşunun adı LASER (LX_BETIMLEME'den çıktı) · ÇAPA 57 B-1 · yeni defter satırı
+    ("M155 TR lfk.items.empty «ilk refleks zarın»a döner (LX küçük + ÇAPA 57 B-1 + K1 bayat)", LFK_TR_T,
+     "; ilk LASER zarın kesin eşyadır.", "; ilk refleks zarın kesin eşyadır.", True),
+    ("M156 EN enYedek \"first reflex roll\"a döner (LX Swift küçük + ÇAPA 57 B-1 enYedek)", SKM4,
+     "and your first LASER roll is a sure item.", "and your first reflex roll is a sure item.", True),
+    ("M157 §B-1 yeni TR satırı defterden düşer (K1 onay bekler)", DEFTER,
+     "CryptoHighway/Localization/tr.lproj/SKLfk.strings\tlfk.items.empty\tKombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk LASER zarın kesin eşyadır.\n", "", True),
     ("C25 küçük harf cins ad «refleks oyunu» serbest (LX küçük)", TR,
      '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler refleks oyununda";', False),
     ("M109 rehber «İşlem kızardığındaki»ya döner (ÇAPA 347 · K1 bayat)", TR,

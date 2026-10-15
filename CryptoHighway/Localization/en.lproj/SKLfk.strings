@@ -129,7 +129,7 @@
 "lfk.unequip" = "UNEQUIP";
 "lfk.equipped" = "EQUIPPED";
 "lfk.items" = "YOUR LFK ITEMS · %d";
-"lfk.items.empty" = "Build a combo: a drop rolls the first time a run's combo reaches 10, 20, 30 and 40, and your first reflex roll is a sure item.";
+"lfk.items.empty" = "Build a combo: a drop rolls the first time a run's combo reaches 10, 20, 30 and 40, and your first LASER roll is a sure item.";
 "lfk.items.empty.title" = "No items yet";
 "lfk.loadout" = "LOADOUT · POWERS WORK ONLY IN LFK";
 "lfk.rarity.common" = "Common";
