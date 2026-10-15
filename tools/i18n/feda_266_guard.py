@@ -23,6 +23,8 @@ FEDA NÖBETİ — KARAR 96 · DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (
      BAYAT 🔴 (sil).
   F5 NİTELİK (KARAR 104 a) — aynı taramada TR'de İngilizce «Sacrifice» 0 ve
      «eşit seviye / eş seviye / eşit-seviye / eşit seviyeli» 0 (tek söz «aynı seviye»).
+  F6 EŞYA ADI (KARAR 57 · Onay 18 D-4) — «Boost Parşömen» 0; eşya adı «Boost Scroll»
+     (genel ad «parşömen» serbest: «Feda ve parşömenler yanar» · «Her parşömen = +%5»).
   F3 TEK KART — `forge.tut.fail.burned.title` + `.desc` ikisi de «feda» taşır.
   F4 DEFTER — `feda266_onaysiz_tr.txt` = onay bekleyen 5 satır (KARAR 81 c: yazan
      çıkarmaz, onay başka göz). Onay 17'nin 14 ONAY satırı çıktı: ters kural —
@@ -74,6 +76,8 @@ BEKLENEN: dict[str, str] = {
     # F5'in kendi bulduğu aynı rol (denetimin «eş-seviye» tireli biçimi; 266 eki 3 ölçtü).
     "tier.tut.rule.paragon.desc": "Copy Scroll'un karşılayamadığı tek geçiş. Burada aynı seviye gerçek bir eşya yanar.",
     "lfa.tut.forge.path.d": "Aynı seviye feda + 5 Boost Scroll = %100.",
+    # Onay 18 §D-4 + orkestra KARARI (KARAR 57: aynı eşya tek ad) — yazan 266 eki 5 → onay 21.
+    "forge.chance.miss.cost": "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve yüklediğin her Boost Scroll yanar — eşyan seviyesini korur.",
 }
 # proving.correction.rate — üç kopya aynı bayt (stringsdict · .pending · içerik JSON'u).
 PROVING = "Bu denemeye %%%1$d ile girdin. Aynı parça aynı seviye bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler."
@@ -96,7 +100,9 @@ ONAYLI = {
 # Onay 18 §A: kalan 15 satır da ONAY → defter boş; bütün satırlar ters kuralda.
 ONAYLI |= set(BEKLENEN) | {"Proving.stringsdict proving.correction.rate",
                            "dusus-defteri-icerik.json reckoning.rx.rolls.path"}
-DEFTER_BEKLENEN: set[str] = set()
+# D-4 satırı onay 21 bekliyor: defterde, ONAYLI dışında.
+DEFTER_BEKLENEN: set[str] = {"forge.chance.miss.cost"}
+ONAYLI -= DEFTER_BEKLENEN
 # Reader hukuki metni — dokunulmaz, adıyla (dosya → neden). Boşaltmak serbest; eklemek karar.
 HUKUKI = {
     KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift":
@@ -109,6 +115,8 @@ YASAK = re.compile(r"(?<![\wçğıöşü])kurban")
 # F5 (KARAR 104 a): TR'de İngilizce "sacrifice" 0 · nitelik tek söz «aynı seviye» (eşit seviye · eş seviye ·
 # eşit-seviye · eşit seviyeli 0).
 SACRIFICE = re.compile(r"(?<![\w])sacrific", re.I)
+# F6 (KARAR 57 · Onay 18 D-4): eşya adı «Boost Scroll» tek; «Boost Parşömen(i/leri)» 0. Genel ad «parşömen» serbest.
+PARSOMEN = re.compile(r"boost\s+parşömen", re.I)
 ESIT = re.compile(r"(?<![\wçğıöşü])eş(it)?[\s\-‐]+seviye")
 
 
@@ -183,6 +191,8 @@ def main() -> int:
             bulgu.append(f"F2 {ad} {a[:50]} «{v[:70]}» «kurban» (KARAR 96: TR sözü «feda»)")
         if SACRIFICE.search(v):
             bulgu.append(f"F5 {ad} {a[:50]} «{v[:70]}» İngilizce «Sacrifice» (KARAR 104 a: feda)")
+        if PARSOMEN.search(tr_kucuk(v)):
+            bulgu.append(f"F6 {ad} {a[:50]} «{v[:70]}» «Boost Parşömen» (KARAR 57: eşya adı Boost Scroll)")
         if ESIT.search(tr_kucuk(v)):
             bulgu.append(f"F5 {ad} {a[:50]} «{v[:70]}» «eşit/eş seviye» (KARAR 104 a: aynı seviye)")
     for yol, neden in HUKUKI.items():
@@ -211,7 +221,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("JSON TR alanı", json_sayi, 100), ("BEKLENEN", len(BEKLENEN), 27)):
+                          ("JSON TR alanı", json_sayi, 100), ("BEKLENEN", len(BEKLENEN), 28)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 
@@ -221,7 +231,7 @@ def main() -> int:
         for b in bulgu:
             print("   ·", b)
         return 1
-    print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · Sacrifice 0 · eşit/eş seviye 0 · "
+    print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · Sacrifice 0 · eşit/eş seviye 0 · Boost Parşömen 0 · "
           f"proving.correction.rate üç kopya aynı · {len(ONAYLI)} onaylı sabit · defter {len(DEFTER_BEKLENEN)} [{ozet}]")
     return 0
 

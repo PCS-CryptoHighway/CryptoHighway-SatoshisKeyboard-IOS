@@ -1130,9 +1130,10 @@
 "settings.upgrade.body" = "Yol için erzak — isteğe bağlı, her zaman.";
 
 /* 2026-08-12 — Forge ateş-öncesi bedel üçlüsü (bkz. en.lproj).
-   "Boost Parşömeni" ve "Copy Scroll" oyun-içi eşya adları; [K] sınıfında
-   değiller ama mevcut çevirilerle tutarlı tutuldu. */
-"forge.chance.miss.cost" = "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve Boost Parşömenleri yanar — eşyan seviyesini korur.";
+   "Boost Scroll" ve "Copy Scroll" oyun-içi eşya adları; [K] sınıfında
+   değiller ama mevcut çevirilerle tutarlı tutuldu. 2026-10-15 KARAR 57 (Onay 18
+   D-4): aynı eşya tek ad — eski TR «Boost Parşömeni» → «Boost Scroll». */
+"forge.chance.miss.cost" = "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve yüklediğin her Boost Scroll yanar — eşyan seviyesini korur.";
 "forge.chance.path.hundred" = "Aynı seviye feda + 5 Boost Scroll bunu %%100'e çıkarır.";
 "forge.chance.deterministic" = "%%100 koşulları sağlandı. Bu deneme deterministik — kura değil.";
 
