@@ -14,6 +14,11 @@ TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
 DEFTER = KOK / "tools" / "i18n" / "tr_onay4_onaysiz_tr.txt"
 BILGI_EN = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik" / "vote.icerik.json"
 BILGI_TR = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "arcade.icerik.tr.json"
+EN = LOC / "en.lproj" / "Localizable.strings"
+SAYFA = KOK / "CryptoHighway" / "View" / "Main"
+FRIENDS = SAYFA / "Profile" / "ProfileSubViews" / "Friends.swift"
+TRADE = SAYFA / "Profile" / "ProfileSubViews" / "Trade.swift"
+PROARAMA = SAYFA / "Pro" / "ProSearchView.swift"
 
 # (ad, dosya, eski, yeni, beklenen: True = kırmızı)
 MUTASYON = [
@@ -40,6 +45,26 @@ MUTASYON = [
     ("M11 hukuki istisna düzelir → bayat", TR, "CryptoHighway’in **Kullanım", "CryptoHighway'in **Kullanım", True),
     ("M12 H1 istisnası değişir → bayat", TR, '"Zaten arkadaşsınız."', '"Zaten arkadaşsın."', True),
     ("M13 stringsdict değerinde kıvrık kesme", TR_DICT, "<string>%d gün kaldı</string>", "<string>%d gün’ü kaldı</string>", True),
+    # iOS Blok 218 · K3 (silme sayfaları nokta anahtardan) + K1 istisnasız.
+    ("M14 Friends gövdesi kıvrık cümle-anahtara döner", FRIENDS,
+     'description: AppLocale.t("friends.remove.body"),',
+     'description: "You’ll no longer see this player in your friends list.",', True),
+    ("M15 Trade gövdesi ham düz literal", TRADE,
+     'description: AppLocale.t("market.delete.body"),',
+     'description: "This will remove your listing from the market.\\n You can\'t undo this action.",', True),
+    ("M16 Pro arama ikinci bir anahtara (rol iki anahtar)", PROARAMA,
+     'description: AppLocale.t("market.delete.body"),', 'description: AppLocale.t("market.delete.title"),', True),
+    ("M17 EN friends.remove.body kıvrık kesme", EN,
+     '"friends.remove.body" = "You\'ll no longer', '"friends.remove.body" = "You’ll no longer', True),
+    ("M18 TR friends.remove.body ekrandaki çeviriden ayrılır", TR,
+     '"friends.remove.body" = "Artık bu oyuncuyu arkadaş listenizde görmeyeceksiniz.";',
+     '"friends.remove.body" = "Bu oyuncuyu artık arkadaş listende görmeyeceksin.";', True),
+    ("M19 eski cümle-anahtar tabloya döner (yetim)", EN,
+     '"friends.remove.title" = "Remove friend?";',
+     '"friends.remove.title" = "Remove friend?";\n"You\'ll no longer see this player in your friends list." = "You\'ll no longer see this player in your friends list.";', True),
+    ("C3 Friends dosyasında yorum", FRIENDS,
+     'description: AppLocale.t("friends.remove.body"),',
+     'description: AppLocale.t("friends.remove.body"), // mutasyon kontrol', False),
     ("C1 anahtar metninde kıvrık kesme sayılmaz", TR,
      '"MODIFIER" = "DEĞİŞTİRİCİ";', '"MODIFIER" = "DEĞİŞTİRİCİ";\n"mut’key" = "x";', False),
     ("C2 yorumda STANCE CHAMBER sayılmaz", TR,
@@ -79,7 +104,7 @@ def main() -> int:
         for h in hata:
             print("   ·", h)
         return 1
-    print(f"✅ tr_onay4 mutasyon {gecen}/{len(MUTASYON)} (14 kırmızı + 2 kontrol yeşil; geri alma sonrası ✅)")
+    print(f"✅ tr_onay4 mutasyon {gecen}/{len(MUTASYON)} (20 kırmızı + 3 kontrol yeşil; geri alma sonrası ✅)")
     return 0
 
 
