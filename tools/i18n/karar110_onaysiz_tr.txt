@@ -123,4 +123,5 @@ CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.items.empty	Kombo kur: bir
 # iOS onay 57 D-3 (orkestra KARARI; KARAR 57 — EN "WORKS IN LASER RUNS" çoğulu ile birebir; web focus.banner.reflexOnly
 # 6e6f983 «{{item}} LASER KOŞULARINDA ÇALIŞIR» baytı): lsa.banner.reflexOnly tekil «KOŞUSUNDA» → çoğul «KOŞULARINDA».
 # Onay 56 onayı yeniden açık (rol_sozu_319 ACILAN_57_D3). Onay sonra (onay 58, başka göz).
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	lsa.banner.reflexOnly	%@ LASER KOŞULARINDA ÇALIŞIR
+# Onay 58 (DENETIM-TR-ONAY-58-2026-10-16 §A #2, başka göz; KARAR 81 c): 1/2 ONAY (lsa.banner.reflexOnly «%@ LASER
+# KOŞULARINDA ÇALIŞIR») → silindi; nöbette ONAY58 (ters kural), ACILAN_57_D3 kapandı. lfk.items.empty DÜZELT (§B-1) defterde kalır.

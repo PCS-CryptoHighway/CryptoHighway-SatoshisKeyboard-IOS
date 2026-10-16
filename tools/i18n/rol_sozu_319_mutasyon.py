@@ -433,8 +433,9 @@ MUTASYON = [
     # Onay 57 D-3 (orkestra KARARI, KARAR 57): afiş TR çoğul · onay 56 yeniden açık (ACILAN_57_D3)
     ("M158 TR afiş tekil «KOŞUSUNDA»ya döner (ÇAPA 353 LX + K1 bayat)", LFK_TR_T,
      '"lsa.banner.reflexOnly" = "%@ LASER KOŞULARINDA ÇALIŞIR";', '"lsa.banner.reflexOnly" = "%@ LASER KOŞUSUNDA ÇALIŞIR";', True),
-    ("M159 yeniden açılan (D-3) afiş satırı defterden düşer (K1 onay bekler)", DEFTER,
-     "CryptoHighway/Localization/tr.lproj/SKLfk.strings\tlsa.banner.reflexOnly\t%@ LASER KOŞULARINDA ÇALIŞIR\n", "", True),
+    ("M159 onaylı (onay 58) afiş satırı deftere döner (K1 ters kural)", DEFTER,
+     "# değer çapalarla bayt bayt).\n",
+     "# değer çapalarla bayt bayt).\nCryptoHighway/Localization/tr.lproj/SKLfk.strings\tlsa.banner.reflexOnly\t%@ LASER KOŞULARINDA ÇALIŞIR\n", True),
     ("C25 küçük harf cins ad «refleks oyunu» serbest (LX küçük)", TR,
      '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler refleks oyununda";', False),
     ("M109 rehber «İşlem kızardığındaki»ya döner (ÇAPA 347 · K1 bayat)", TR,

@@ -158,6 +158,8 @@
      `LX_ROL` doğal yakalar). Onay 57 D-3 (orkestra KARARI, KARAR 57): afiş TR
      «%@ LASER KOŞULARINDA ÇALIŞIR» (EN "RUNS" çoğulu, web baytı); onay 56
      onayı yeniden açık (`ACILAN_57_D3`, ONAY56 = 56 − 1), yeni bayt defterde.
+     Onay 58 (DENETIM-TR-ONAY-58-2026-10-16 §A #2): afiş «KOŞULARINDA» ONAY →
+     `ONAY58` ters kural + değer bayt bayt; `ACILAN_57_D3` boşaldı (ONAY56 56).
      Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11): TR `lsa.power.reflexOnly`
      «yalnız LASER» ONAY → `ONAY57` ters kural (deftere dönerse ya da değer
      saparsa 🔴); `BEKLENEN_D1_56` çapası kalır.
@@ -666,7 +668,10 @@ ONAY54: dict[tuple[str, str], str] = {
 # Blok 353 8 (SKLfk TR 3 + stringsdict TR 5) defterden çıktı. Ters kural: deftere dönerse 🔴; değer §A metniyle bayt bayt.
 # Onay 57 D-3 (orkestra KARARI; KARAR 57): afiş TR «… KOŞUSUNDA» → «… KOŞULARINDA» (EN "RUNS" çoğulu, web 6e6f983 baytı)
 # → onay 56 onayı yeniden açık: ONAY56'dan çıkar, yeni bayt defterde bekler (onay 58).
-ACILAN_57_D3: set[tuple[str, str]] = {(LFK_TR, "lsa.banner.reflexOnly")}
+# Onay 58 (DENETIM-TR-ONAY-58-2026-10-16 §A #2) yeni baytı onayladı → küme boş (ONAY56 yeniden 56; değer ONAY58'de de çivili).
+ACILAN_57_D3: set[tuple[str, str]] = set()
+# Onay 58 (başka göz; KARAR 81 c): D-3 afiş TR 1/1 ONAY → defterden çıktı. Ters kural: deftere dönerse 🔴; değer bayt bayt.
+ONAY58: dict[tuple[str, str], str] = {(LFK_TR, "lsa.banner.reflexOnly"): "%@ LASER KOŞULARINDA ÇALIŞIR"}
 ONAY56: dict[tuple[str, str], str] = {k: v for k, v in {
     **BEKLENEN_351,
     **BEKLENEN_351_D2,
@@ -1534,6 +1539,14 @@ def main() -> int:
             bulgu.append(f"K1 onaylı (onay 57) {a} «{(onayli_deger(ad, a) or '—')[:50]}» ≠ onaylanan «{bek}»")
     if len(ONAY57) != 1:
         bulgu.append(f"V1 VAKUM onay 57 onaylı {len(ONAY57)} ≠ 1")
+    # Onay 58: D-3 afiş TR onaylı → defterde olmamalı, değer bayt bayt (ÇAPA 353 LX ile aynı bayt).
+    for (ad, a), bek in sorted(ONAY58.items()):
+        if (ad, a) in defter_anahtar:
+            bulgu.append(f"K1 onaylı (onay 58) {a} {ad.rsplit('/', 1)[-1]} deftere döndü — ters kural (KARAR 81 c)")
+        if onayli_deger(ad, a) != bek:
+            bulgu.append(f"K1 onaylı (onay 58) {a} «{(onayli_deger(ad, a) or '—')[:50]}» ≠ onaylanan «{bek}»")
+    if len(ONAY58) != 1 or BEKLENEN_353_LX["lsa.banner.reflexOnly"][1] != ONAY58[(LFK_TR, "lsa.banner.reflexOnly")]:
+        bulgu.append("V1 VAKUM onay 58 onaylı ≠ 1 ya da ÇAPA 353 LX afiş baytından ayrı")
     # Onay 57 §B-1: çapa (EN · TR · enYedek) + yeni TR satır defterde (onay 58).
     for a, (en_bek, tr_bek) in sorted(BEKLENEN_57_B1.items()):
         if en_harita.get((LFK_EN, a)) != en_bek:
