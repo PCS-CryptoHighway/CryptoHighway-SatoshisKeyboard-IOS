@@ -38,6 +38,11 @@
      `SKUyanisCuzdanHareketleri(` çizer; bölüm üç hâli adıyla taşır:
      `durum?.activity` (liste) · `emptyState` dört parça + `…hareket.bos` (boş) ·
      `SKM3KokDurumu.offline.metin` (okunamadı / eski Server).
+     404 (modül bayrağı kapalı) bölümde `SKM3KokDurumu.kapali.metin` «BU
+     SUNUCUDA AÇIK DEĞİL» der, `uyanis.cuzdan.kapali` DEMEZ (orkestra KARARI
+     onay 69 D-2; KARAR 57 + 22 d: aynı bayrak hareketleri de kapatır).
+     Sınır: sheet'in bağlama kartı kendi «Hesap bağlama henüz açık değil.»
+     sözünü korur (`SKUyanisBaglantiSahnesi` sebep satırı).
   I1 ⓘ AYNASI — iOS `wallet.icerik.json` + `.tr.json` › `wallet.activity`
      Server kökü ile bayt bayt (ayna.py kuralı). SERVER_ONCE: Server 361
      (cdd24ec6) ⓘ cümlesini KARAR 115 §4.2 ile yeniledi (`BILGI_361`); dalın
@@ -578,6 +583,15 @@ def main() -> int:
                       ("SKM3KokDurumu.offline.metin", "OFFLINE")):
         if parca not in kod:
             bulgu.append(f"S1 görünüm {ad} hâlini taşımıyor (`{parca}`)")
+    # Onay 69 D-2 (orkestra KARARI): 404 hâli ürünün onaylı bayrak-kapalı sözü; bağlama kartı kendi sözünü korur.
+    if not re.search(r"servis\.kapali \? SKM3KokDurumu\.kapali\.metin\b", kod):
+        bulgu.append("S1 bölümün 404 hâli `servis.kapali ? SKM3KokDurumu.kapali.metin` değil "
+                     "(onay 69 D-2: «BU SUNUCUDA AÇIK DEĞİL», aynı bayrak hareketleri de kapatır)")
+    if '"uyanis.cuzdan.kapali"' in kod:
+        bulgu.append("S1 bölüm `uyanis.cuzdan.kapali` («Hesap bağlama henüz açık değil.») basıyor — "
+                     "o söz bağlama kartının rolü (onay 69 D-2)")
+    if 'servis.kapali ? SKUyanisMetin.t("uyanis.cuzdan.kapali")' not in sahne_kod:
+        bulgu.append("S1 sınır: bağlama kartı kendi `uyanis.cuzdan.kapali` sebep sözünü kaybetti (onay 69 D-2 yalnız bölümü değiştirir)")
     if not re.search(r"\.isEmpty\s*\{\s*emptyState\b", kod):
         bulgu.append("S1 `.isEmpty` dalı `emptyState` sembolüne devretmiyor (tek_bos_durum reçetesi: dalın içine çizim kaçıştır)")
 
