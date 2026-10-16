@@ -32,6 +32,11 @@ struct ActivityView: View {
     @Environment(\.skKabukIcinde) private var skKabukIcinde
     @State private var sadeAcik = false
     private var sadeClassic: Bool { !skKabukIcinde && !sadeAcik }
+    #if DEBUG || SK_K4_ABLATION
+    // Blok 371 · Ö7-e ÖLÇÜM (`-sk_k4 kimlik`): kimlik başına doğum/ölüm. Yayını yok;
+    // anahtar yoksa kayıt yok. Release'te derlenmez.
+    @StateObject private var k4Ornek = SKK4Ornek("activity")
+    #endif
 
     /// Activity dünyasının coşku fazı — KAZANILMIŞLIKTAN türer, oyundan değil.
     ///
@@ -361,7 +366,7 @@ struct ActivityView: View {
         // `DispatchQueue.main.async` aynı niyetti; tek kalıp, nöbetli).
         .task {
             #if DEBUG || SK_K4_ABLATION
-            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            await SKK4Ablation.taskGecik("activity")   // Blok 365 K4 (v) + Blok 371 `kimlik` etiketi; varsayılan kapalı
             #endif
             userVM.getUserItems()
             userVM.getUserWallet()

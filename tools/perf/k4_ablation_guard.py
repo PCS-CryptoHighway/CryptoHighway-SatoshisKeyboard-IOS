@@ -19,9 +19,9 @@ Y2 Yardımcıya her atıf (`SKK4Ablation` · `SKK4Sayac` · `.k4Kart(` ·
    `#if DEBUG || SK_K4_ABLATION` ya da bir K4 derleme bayrağının (`SK_K4_FC_DUZ`
    · `SK_K4_DUNYA_STRUCT` · `SK_K4_SEKME_STRUCT`) `#if` dalı içindedir
    (`#else` dalı ürün yoludur, atıf taşımaz).
-Y3 Beş K4 bayrağı `project.pbxproj`da ve hiçbir `.xcconfig`te YOK — yalnız
+Y3 Altı K4 bayrağı `project.pbxproj`da ve hiçbir `.xcconfig`te YOK — yalnız
    xcodebuild satırıyla verilir; Release varsayılanı kapalı. (Beşinci:
-   `SK_K4_O7_YAYINSIZ`, Y10.)
+   `SK_K4_O7_YAYINSIZ`, Y10; altıncı: `SK_K4_USTCAM_DUZ`, Y14.)
 Y4 Çalışma zamanı varsayılanı KAPALI: `anahtarlar` `-sk_k4` argümanı yoksa
    `[]` döner; `taskGecik` `task_gecik` yoksa anında döner; `kartKapali`
    yalnız `anahtarlar`a bakar.
@@ -47,12 +47,39 @@ Y10 Ö7-K8 yayınsız bayraklar (`SK_K4_O7_YAYINSIZ`, mimari not Ö7 §5–§7):
    hâli (alan adı, tipi, varsayılanı aynen); `#if` dallarındaki alanlar tam
    YAYINSIZ beşlisi; beşlinin uygulamada OKUYUCUSU 0 (LFAViewModel dışı hiçbir
    anılış yok; içeride yalnız bildirim ve `ad = …` yazımı). Biri okumaya
-   başlarsa kırmızı: yayınsız kopya artık davranış değiştirir.
+   başlarsa kırmızı: yayınsız kopya artık davranış değiştirir. (Blok 371 istisnası:
+   yardımcıdaki `adla("ad", vm.$ad)` ölçüm aboneliği, Y13 onu `#if !SK_K4_O7_YAYINSIZ`
+   içinde tutar.)
 Y11 Ö7-K8 sayaç yuvaları: `LFAViewModel.init()` tek satır `SKK4Ablation.lfaGozle(self)`
    (koşul altında); `fetchEquippedItems` gövdesinin ilk ifadesi koşul altında
    `if SKK4Ablation.esyaCagrisi() { return }` (tam 1); `ActivityView`de
    `.k4ActivityIsaret()` tam 1; sayaç yalnız `sayac`/`esya_tek` anahtarıyla
    açılır, atlama yalnız `esya_tek` ile olur (varsayılan: her çağrı koşar).
+Blok 371 · Ö7-e teşhis anahtarları (mimari not `IOS-O7E-TASK-CIFT-MIMARI-NOTU.md` §8):
+Y12 `kimlik`: `@StateObject private var k4Ornek = SKK4Ornek("<ad>")` tam DÖRT
+   görünümde birer kez (ActivityView · LFAButton · LFAEquipmentSection ·
+   CryptoView; ad dosyaya bağlı); etiketli `.task` yuvası `taskGecik("<ad>")`
+   aynı dört adla birer kez; adlar yardımcıdaki `gorunumler` listesine eşit.
+   Kayıt yalnız `kimlik` anahtarıyla: `SKK4Kimlik.acik` = `kimlik`, `kaydet` ve
+   `kokGorundu` `guard acik` ile başlar, etiketli `taskGecik` anahtar yoksa
+   etiketsize devreder. Dal kayıtları: `SKUstCamYuvasi` gövdesinde `ustcam`
+   tam 1 · `SKRayKoku.icerik`te `"cip"` ve `"kok"` birer · kök `onAppear`ta
+   `kokGorundu()` tam 1.
+Y13 `yayin_ad`: `gozle` içindeki `adla("x", vm.$x)` kümesi LFAViewModel'in
+   `@Published` kümesine (dosyadan sayılır, `#if`/`#else` iki dal) EŞİT; her
+   çağrıda ad = alan; yayınsız beşli `#if !SK_K4_O7_YAYINSIZ` içinde; ad
+   aboneliği yalnız `yayin_ad` anahtarıyla (`guard adAcik`), `objectWillChange`
+   aboneliği yalnız `acik` ile.
+Y14 `SK_K4_USTCAM_DUZ` (bayrak Y3 listesinde): `SKUstCamYuvasi` gövdesinde tam
+   1 blok; `#else` dalı ürünün özgün if/else metni (satır satır); `#if` dalında
+   `content` TAM BİR kez ve dalın ilk kod satırı (hiçbir `if` içinde değil),
+   dal yalnız `.overlay(alignment: .top) {` / `.safeAreaInset(edge: .top,
+   spacing: 0) {` kapanışında (`if icerikte` · `if !icerikte`).
+Y15 R3 senaryosu ve okuma: UITest `SK_K4_SENARYO == "train-truemind"` ortam
+   kapısı tam 1, `trainTrueMind(app)` yalnız orada; varsayılan senaryonun Pro
+   yolu yerinde. Ölçüm betiği varsayılan iz penceresini (`dunya-fun-dokun-son`
+   → `pro-activity-dokun-son`) yalnız senaryo verilince değiştirir ve R1–R4
+   okuma tablosunu taşır.
 Y0 VAKUM: dosyalar bulunur; bulunamazsa kırmızı.
 Yorumlar ve string gövdeleri maskelenir (Y6 kopya eşitliği HAM metinle).
 Çıkış: 0 yeşil · 1 kırmızı.
@@ -71,11 +98,28 @@ TEST = KOK / "CryptoHighwayUITests" / "Kaydirma219Olcum.swift"
 OKUYUCU = KOK / "scripts" / "kaydirma-trace-oku.py"
 PBX = KOK / "CryptoHighway.xcodeproj" / "project.pbxproj"
 LFA = KAYNAK / "ViewModel" / "LFAViewModel.swift"
+KABUK = KAYNAK / "SK" / "Kabuk" / "SKKabuk.swift"
+RAYKOKU = KAYNAK / "SK" / "Ekranlar" / "SKRayKoku.swift"
+KOKKABUK = KAYNAK / "SK" / "Kabuk" / "SKKokKabuk.swift"
+LFABTN = KAYNAK / "Components" / "Signal" / "LFAButton.swift"
+LFAEQ = KAYNAK / "NewComponents" / "Activity" / "LFAEquipmentSection.swift"
+OLCUM = KOK / "scripts" / "kaydirma-olc.sh"
+# Blok 371 · `kimlik`: görünüm adı → dosya.
+KIMLIK = {"activity": AV, "lfabutton": LFABTN, "lfaequip": LFAEQ, "cryptoview": CV}
+USTCAM_OZGUN = [
+    "if icerikte {",
+    "content.overlay(alignment: .top) { SKSaatSeridi() }",
+    "} else {",
+    "content.safeAreaInset(edge: .top, spacing: 0) {",
+    "SKUstCam(dunya: dunya, etkinCip: etkinCip)",
+    "}",
+    "}",
+]
 YAYINSIZ = ("getLfaIsLoading", "getLfaItemsError", "isEquipmentLoading", "isBadgeSlotsLoading", "isCryptoEquipLoading")
 KOSUL = "#if DEBUG || SK_K4_ABLATION"
-BAYRAKLAR = ("SK_K4_ABLATION", "SK_K4_FC_DUZ", "SK_K4_DUNYA_STRUCT", "SK_K4_SEKME_STRUCT", "SK_K4_O7_YAYINSIZ")
-IZINLI_KOSUL = {KOSUL, "#if SK_K4_FC_DUZ", "#if SK_K4_DUNYA_STRUCT", "#if SK_K4_SEKME_STRUCT", "#if SK_K4_O7_YAYINSIZ"}
-ATIFLAR = ("SKK4Ablation", "SKK4Sayac", ".k4Kart(", ".k4ActivityIsaret(", "K4DunyaGovdesi", "K4NotrOda", "K4ProListeSekmesi", "k4Dunya(", "k4Notr(")
+BAYRAKLAR = ("SK_K4_ABLATION", "SK_K4_FC_DUZ", "SK_K4_DUNYA_STRUCT", "SK_K4_SEKME_STRUCT", "SK_K4_O7_YAYINSIZ", "SK_K4_USTCAM_DUZ")
+IZINLI_KOSUL = {KOSUL, "#if SK_K4_FC_DUZ", "#if SK_K4_DUNYA_STRUCT", "#if SK_K4_SEKME_STRUCT", "#if SK_K4_O7_YAYINSIZ", "#if SK_K4_USTCAM_DUZ"}
+ATIFLAR = ("SKK4Ablation", "SKK4Sayac", "SKK4Kimlik", "SKK4Ornek", ".k4Kart(", ".k4ActivityIsaret(", "K4DunyaGovdesi", "K4NotrOda", "K4ProListeSekmesi", "k4Dunya(", "k4Notr(")
 TASK_YUVASI = 23
 KART_YUVASI = 9
 
@@ -192,7 +236,7 @@ def tek_satir(satirlar, onek, ad, ihlaller):
 
 def main() -> int:
     ihlaller = []
-    for p in (YARDIMCI, FC, CV, AV, TEST, OKUYUCU, PBX, LFA):
+    for p in (YARDIMCI, FC, CV, AV, TEST, OKUYUCU, PBX, LFA, KABUK, RAYKOKU, KOKKABUK, LFABTN, LFAEQ, OLCUM):
         if not p.exists():
             ihlaller.append(f"Y0 VAKUM: {p.relative_to(KOK)} yok.")
     if ihlaller:
@@ -290,19 +334,126 @@ def main() -> int:
 
     # Y7 — .task gecikme yuvaları.
     yuva = 0
+    etiketli = []   # Blok 371 · (dosya, etiket)
     for p in sorted(KAYNAK.rglob("*.swift")):
         if p == YARDIMCI:
             continue
         s_ = p.read_text(encoding="utf-8", errors="replace").split("\n")
         for i, s in enumerate(s_):
-            if "await SKK4Ablation.taskGecik()" not in s:
+            m_et = re.search(r'await SKK4Ablation\.taskGecik\((?:"(\w+)")?\)', s)
+            if not m_et:
                 continue
+            if m_et.group(1):
+                etiketli.append((p, m_et.group(1)))
             yuva += 1
             if i < 2 or not s_[i - 2].rstrip().endswith(".task {") or s_[i - 1].strip() != KOSUL \
                     or i + 1 >= len(s_) or s_[i + 1].strip() != "#endif":
                 ihlaller.append(f"Y7 {p.relative_to(KOK)}:{i + 1}: `taskGecik()` `.task {{` gövdesinin ilk ifadesi + koşul sarmalı değil.")
     if yuva != TASK_YUVASI:
         ihlaller.append(f"Y7 `taskGecik()` yuvası {yuva} (tam {TASK_YUVASI}).")
+
+    # Y12 — Blok 371 `kimlik` anahtarı.
+    gorunumler = re.search(r'static let gorunumler: \[String\] = \[([^\]]*)\]', ham_y)
+    gorunumler = re.findall(r'"([^"]+)"', gorunumler.group(1)) if gorunumler else []
+    if sorted(gorunumler) != sorted(KIMLIK):
+        ihlaller.append(f"Y12 yardımcıdaki `gorunumler` {sorted(gorunumler)} ≠ kimliği sayılan dört görünüm {sorted(KIMLIK)}.")
+    ornek_toplam = 0
+    for p in sorted(KAYNAK.rglob("*.swift")):
+        if p != YARDIMCI:
+            ornek_toplam += maskele(p.read_text(encoding="utf-8", errors="replace")).count("SKK4Ornek(")
+    if ornek_toplam != len(KIMLIK):
+        ihlaller.append(f"Y12 `SKK4Ornek(` yardımcı dışında {ornek_toplam} kez (tam {len(KIMLIK)}).")
+    for ad, p in KIMLIK.items():
+        t_ = p.read_text(encoding="utf-8")
+        if t_.count(f'@StateObject private var k4Ornek = SKK4Ornek("{ad}")') != 1:
+            ihlaller.append(f"Y12 {p.relative_to(KOK)}: `@StateObject private var k4Ornek = SKK4Ornek(\"{ad}\")` tam 1 değil.")
+        if [e for (q, e) in etiketli if q == p] != [ad]:
+            ihlaller.append(f"Y12 {p.relative_to(KOK)}: etiketli `.task` yuvası {[e for (q, e) in etiketli if q == p]} (tam [{ad!r}]).")
+    if sorted(e for (_, e) in etiketli) != sorted(KIMLIK):
+        ihlaller.append(f"Y12 etiketli `taskGecik` yuvaları {sorted(e for (_, e) in etiketli)} ≠ {sorted(KIMLIK)}.")
+    if 'var acik: Bool { SKK4Ablation.anahtarlar.contains("kimlik") }' not in ham_y:
+        ihlaller.append("Y12 `SKK4Kimlik.acik` yalnız `kimlik` anahtarına bağlı değil (varsayılan kapalı değil).")
+    for imza, ilk in ((r"func kaydet\(_ tur: String, _ ad: String, _ deger: String = \"\"\)", "guard acik else { return }"),
+                      (r"func kokGorundu\(\)", "guard acik else { return }"),
+                      (r"static func taskGecik\(_ etiket: String\) async", "guard SKK4Kimlik.ortak.acik else { return await taskGecik() }")):
+        ar = govde_araligi(ham_y, imza)
+        g = [x.strip() for x in ham_y[ar[0] + 1:ar[1]].split("\n") if x.strip() and not x.strip().startswith("//")] if ar else []
+        if not g or g[0] != ilk:
+            ihlaller.append(f"Y12 `{imza[:40]}` gövdesinin ilk ifadesi `{ilk}` değil — kayıt anahtarsız koşabilir.")
+    kab_ham = KABUK.read_text(encoding="utf-8")
+    ust = govde_araligi(kab_ham, r"private struct SKUstCamYuvasi: ViewModifier")
+    ust_g = kab_ham[ust[0]:ust[1]] if ust else ""
+    if maskele(kab_ham).count("SKK4Kimlik.ortak.ustcam(") != 1 or "let _ = SKK4Kimlik.ortak.ustcam(dunya, icerikte)" not in ust_g:
+        ihlaller.append("Y12 `SKUstCamYuvasi` gövdesinde tek `ustcam(dunya, icerikte)` kaydı yok.")
+    rk = RAYKOKU.read_text(encoding="utf-8")
+    ic = govde_araligi(rk, r"static func icerik\(dunya: SKDunya, pilDegeri: String, cip: String\?\) -> some View")
+    ic_g = rk[ic[0]:ic[1]] if ic else ""
+    for dal in ("cip", "kok"):
+        if rk.count(f'SKK4Kimlik.ortak.icerik(dunya, "{dal}")') != 1 or f'SKK4Kimlik.ortak.icerik(dunya, "{dal}")' not in ic_g:
+            ihlaller.append(f"Y12 `SKRayKoku.icerik` `{dal}` dal kaydı tam 1 değil.")
+    if KOKKABUK.read_text(encoding="utf-8").count("SKK4Kimlik.ortak.kokGorundu()") != 1:
+        ihlaller.append("Y12 `SKKokKabuk` kök `onAppear` kaydı tam 1 değil.")
+
+    # Y13 — Blok 371 `yayin_ad`: ad kümesi = @Published kümesi.
+    yayinlar = re.findall(r"@Published(?:\s+private\(set\))?\s+var\s+(\w+)", LFA.read_text(encoding="utf-8"))
+    yayinlar += [ad for ad in YAYINSIZ if ad not in yayinlar]
+    gz = govde_araligi(ham_y, r"func gozle\(_ vm: LFAViewModel\)")
+    gz_g = ham_y[gz[0]:gz[1]] if gz else ""
+    adla = re.findall(r'adla\("(\w+)", vm\.\$(\w+)\)', gz_g)
+    if sorted(a for a, _ in adla) != sorted(set(yayinlar)) or len(adla) != len(set(a for a, _ in adla)):
+        ihlaller.append(f"Y13 `yayin_ad` ad kümesi ({len(adla)}) LFAViewModel `@Published` kümesine ({len(set(yayinlar))}) eşit değil: "
+                        f"eksik {sorted(set(yayinlar) - set(a for a, _ in adla))} · fazla {sorted(set(a for a, _ in adla) - set(yayinlar))}.")
+    for a, b in adla:
+        if a != b:
+            ihlaller.append(f"Y13 `adla(\"{a}\", vm.${b})` etiketi alan adından farklı.")
+    yb = bayrak_bloklari(gz_g.split("\n"), "!SK_K4_O7_YAYINSIZ")
+    yb_adlar = sorted(re.findall(r'adla\("(\w+)"', "\n".join(yb[0][0]))) if len(yb) == 1 else []
+    if yb_adlar != sorted(YAYINSIZ):
+        ihlaller.append(f"Y13 yayınsız beşli `#if !SK_K4_O7_YAYINSIZ` içinde değil ({yb_adlar}).")
+    ilk_adla = gz_g.find("adla(")
+    if 'var adAcik: Bool { SKK4Ablation.anahtarlar.contains("yayin_ad") }' not in ham_y \
+            or gz_g.find("guard adAcik else { return }") < 0 or not (0 <= gz_g.find("guard adAcik else { return }") < ilk_adla):
+        ihlaller.append("Y13 ad aboneliği `yayin_ad` anahtarına (`guard adAcik`) bağlı değil — varsayılan açık olabilir.")
+    owc = gz_g.find("vm.objectWillChange.sink")
+    if owc < 0 or gz_g.rfind("if acik {", 0, owc) < 0:
+        ihlaller.append("Y13 `objectWillChange` aboneliği `if acik {` altında değil.")
+
+    # Y14 — Blok 371 `SK_K4_USTCAM_DUZ` dalsız ikiz.
+    ust_s = ust_g.split("\n")
+    duz = bayrak_bloklari(ust_s, "SK_K4_USTCAM_DUZ")
+    if maskele(kab_ham).count("#if SK_K4_USTCAM_DUZ") != 1 or len(duz) != 1:
+        ihlaller.append(f"Y14 `#if SK_K4_USTCAM_DUZ` `SKUstCamYuvasi` gövdesinde tam 1 blok değil ({len(duz)}).")
+    else:
+        if_d, else_d = duz[0]
+        kod_else = [x.strip() for x in else_d if x.strip() and not x.strip().startswith("//")]
+        if kod_else != USTCAM_OZGUN:
+            ihlaller.append("Y14 `SK_K4_USTCAM_DUZ` `#else` dalı ürünün özgün if/else metni değil — ürün yolu değişmiş.")
+        kod_if = [x.strip() for x in if_d if x.strip() and not x.strip().startswith("//")]
+        tek = sum(len(re.findall(r"\bcontent\b", x)) for x in kod_if)
+        if tek != 1 or not kod_if or kod_if[0] != "content":
+            ihlaller.append(f"Y14 dalsız ikizde `content` {tek} kez / ilk satır {kod_if[:1]} — tam 1 ve dalın ilk satırı olmalı (hiçbir if içinde değil).")
+        if_m = "\n".join(kod_if)
+        for p_ in (".overlay(alignment: .top) {", "if icerikte { SKSaatSeridi() }",
+                   ".safeAreaInset(edge: .top, spacing: 0) {", "if !icerikte { SKUstCam(dunya: dunya, etkinCip: etkinCip) }"):
+            if p_ not in if_m:
+                ihlaller.append(f"Y14 dalsız ikizde `{p_}` yok — O1 biçimi değil.")
+        if if_m.count("if ") != 2:
+            ihlaller.append(f"Y14 dalsız ikizde `if` {if_m.count('if ')} kez (tam 2, yalnız kapanış içinde).")
+
+    # Y15 — Blok 371 R3 senaryosu + okuma tablosu.
+    t15 = TEST.read_text(encoding="utf-8")
+    if t15.count('environment["SK_K4_SENARYO"] == "train-truemind"') != 1 or t15.count("trainTrueMind(app)") != 1 \
+            or not re.search(r'environment\["SK_K4_SENARYO"\] == "train-truemind" \{\s*trainTrueMind\(app\)\s*return\s*\}', t15):
+        ihlaller.append("Y15 UITest R3 senaryosu yalnız `SK_K4_SENARYO == \"train-truemind\"` ortam kapısıyla seçilmiyor.")
+    if 'guard dokun(app, "dunya-pro", ["Pro"]) else { app.terminate(); return }' not in t15:
+        ihlaller.append("Y15 UITest varsayılan senaryonun Pro yolu yerinde değil.")
+    olc = OLCUM.read_text(encoding="utf-8")
+    if 'IZ_TETIK="${SK_IZ_TETIK:-dunya-fun-dokun-son}"' not in olc or 'IZ_DUR="${SK_IZ_DUR:-pro-activity-dokun-son}"' not in olc \
+            or '[ "${TEST_RUNNER_SK_K4_SENARYO:-}" = train-truemind ]' not in olc:
+        ihlaller.append("Y15 ölçüm betiği varsayılan iz penceresini senaryosuz değiştiriyor ya da senaryoya bağlamıyor.")
+    for r in ("R1", "R2", "R3", "R4"):
+        if not re.search(r"^#\s+\| " + r + r" ", olc, re.M):
+            ihlaller.append(f"Y15 ölçüm betiğinde `{r}` okuma satırı yok.")
 
     # Y8 — kart yuvaları.
     km = re.search(r"static let kartlar: Set<String> = \[([^\]]*)\]", ham_y)
@@ -351,6 +502,11 @@ def main() -> int:
                     continue
                 if p == LFA and (re.search(r"\bvar " + ad + r"\b", satir) or re.search(r"\b" + ad + r"\s*=[^=]", satir)):
                     continue
+                # Blok 371: `yayin_ad` ölçüm aboneliği — yalnız `#if !SK_K4_O7_YAYINSIZ`
+                # içinde (Y13); yayınsız build'de derlenmez, okuyucu sayılmaz.
+                # (Satır maskeli: etiket dizesi boşluk; etiket = alan eşitliği Y13'te.)
+                if p == YARDIMCI and re.fullmatch(r'\s*adla\(" *", vm\.\$' + ad + r'\)\s*', satir):
+                    continue
                 ihlaller.append(f"Y10 {p.relative_to(KOK)}:{no}: okuyucusuz `{ad}` okunuyor — yayınsız ablation davranış değiştirir.")
 
     # Y11 — sayaç yuvaları.
@@ -378,12 +534,14 @@ def main() -> int:
         print(f"🔴 K4 ABLATION İHLALİ: {len(ihlaller)}\n")
         for i in ihlaller:
             print(f"  ✕ {i}")
-        print("\n  Dayanak: mimari not §6 K4 — ölçüm bayrağı ürüne girmez; kopya özgünden sapmaz; DURUM.md › Blok 365.")
+        print("\n  Dayanak: mimari not §6 K4 — ölçüm bayrağı ürüne girmez; kopya özgünden sapmaz; DURUM.md › Blok 365 · Blok 371 (Ö7-e §8).")
         return 1
     print("✅ K4 ABLATION TEMİZ: yardımcı tümüyle DEBUG||SK_K4_ABLATION altında · dış atıflar izinli dalda · "
-          "5 bayrak pbxproj/xcconfig'de yok · çalışma zamanı varsayılan kapalı · 3 derleme anahtarının #else dalı özgün · "
+          "6 bayrak pbxproj/xcconfig'de yok · çalışma zamanı varsayılan kapalı · 3 derleme anahtarının #else dalı özgün · "
           f"dünya/nötr devreder · sekme kopyası birebir · `.task` yuvası {yuva}/{TASK_YUVASI} · kart yuvası {len(adlar)}/{KART_YUVASI} ⊂ kartlar · "
-          "ölçüm aracı ortam kapılı · Ö7 yayınsız 4 blok/5 alan, okuyucu 0 · sayaç yuvaları 3/3 varsayılan kapalı · 11 yasa")
+          "ölçüm aracı ortam kapılı · Ö7 yayınsız 4 blok/5 alan, okuyucu 0 · sayaç yuvaları 3/3 varsayılan kapalı · "
+          f"Blok 371: kimlik 4 görünüm + {len(etiketli)} etiketli görev + 4 dal kaydı · yayin_ad {len(adla)}/{len(set(yayinlar))} @Published · "
+          "USTCAM_DUZ #else özgün, ikizde content 1 · R3 senaryosu ortam kapılı, R1–R4 okuma · 15 yasa")
     return 0
 
 

@@ -170,6 +170,9 @@ struct SKKokKabuk: View {
             PriceTickService.shared.setProTabVisible(false)
         }
         .onAppear {
+            #if DEBUG || SK_K4_ABLATION
+            SKK4Kimlik.ortak.kokGorundu()   // Blok 371 Ö7-e ölçüm (`kimlik`): kök VC değişimi; varsayılan kapalı
+            #endif
             // ⓘ kataloğu ARKA PLANDA (DENETIM-M1B #49): ilk SK karesi 36 JSON'u
             // ana iş parçacığında çözmesin. Açılışta SK ise `SKKabukSecimi.init`
             // zaten başlattı (boş döner); bu çağrı Classic'ten SK'ye dönüş için.

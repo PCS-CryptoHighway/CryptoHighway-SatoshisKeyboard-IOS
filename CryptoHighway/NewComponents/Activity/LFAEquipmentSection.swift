@@ -14,6 +14,11 @@ import SwiftUI
 struct LFAEquipmentSection: View {
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var router: MainFlowRouter
+    #if DEBUG || SK_K4_ABLATION
+    // Blok 371 · Ö7-e ÖLÇÜM (`-sk_k4 kimlik`): kimlik başına doğum/ölüm. Yayını yok;
+    // anahtar yoksa kayıt yok. Release'te derlenmez.
+    @StateObject private var k4Ornek = SKK4Ornek("lfaequip")
+    #endif
 
     // 2026-07-21 — Renk authentic app paletinde (brandCyan; Terminal/Pro tutarlı).
     // Doktrin kimliği yapısal chrome'a değil, kimlik-özel yerlere (hero/dünya/
@@ -62,7 +67,7 @@ struct LFAEquipmentSection: View {
         // 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py (Y1: lfaVM fetch onAppear'da olamaz).
         .task {
             #if DEBUG || SK_K4_ABLATION
-            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            await SKK4Ablation.taskGecik("lfaequip")   // Blok 365 K4 (v) + Blok 371 `kimlik` etiketi; varsayılan kapalı
             #endif
             lfaVM.fetchAllBadgeSlots()
         }

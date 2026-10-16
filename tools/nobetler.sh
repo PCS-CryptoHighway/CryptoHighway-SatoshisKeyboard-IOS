@@ -474,6 +474,7 @@ fi
 # 2026-10-16 · iOS Blok 355 (orkestra 571a6c0f, Ö2-a · 301 bulgusu: Pro ilk dokunuşta 191–224 ms Metal derlemesi ana thread'de): 456 + lg_isitma_guard (LivingGlass pipeline tekilde, açılış sonrası arka kuyrukta bir kez derlenir; çizici gövdesinde `makeRenderPipelineState` 0; tek çağrı noktası `handleDataFinished`; descriptor + köprü aynen) = 457.
 # 2026-10-16 · iOS Blok 356 (orkestra 571a6c0f, K2 · Ö2-b ÖLÇÜM prototipi; ürün davranışı değişmez): 457 + sk_isitma_prototip_guard (görünmez host prototipi yalnız `DEBUG || SK_ISITMA_OLCUM` altında, bayrak pbxproj'da yok, DEBUG varsayılan kapalı, host görünmez + bırakılır, gerçek `ortakOrtam`, 4 sayaç yuvası, ürün yolu aynen) = 458.
 # 2026-10-16 · iOS Blok 365 (orkestra 571a6c0f, K4 Ö3 + Ö7-K8 ABLATION ölçüm anahtarları; ürün davranışı değişmez): 458 + k4_ablation_guard (yardımcı + yuvalar yalnız `DEBUG || SK_K4_ABLATION` / K4 derleme bayrağı dalında, 5 bayrak pbxproj'da yok, çalışma zamanı anahtarları varsayılan kapalı, `#else` dalları ürünün özgün metni, ölçüm kopyaları birebir, Ö7 yayınsız beşlinin okuyucusu 0) = 459.
+# 2026-10-16 · iOS Blok 371 (orkestra 571a6c0f, Ö7-e teşhis ölçüm anahtarları; ürün davranışı değişmez): sayı aynen 459 — k4_ablation_guard 11 → 15 yasa (Y12 `kimlik` 4 görünüm + etiketli görev + dal kayıtları varsayılan kapalı · Y13 `yayin_ad` = LFAViewModel @Published kümesi · Y14 `SK_K4_USTCAM_DUZ` #else özgün, ikizde `content` 1 · Y15 R3 senaryosu ortam kapılı + R1–R4 okuma).
 NOBET_TABANI=459
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

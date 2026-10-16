@@ -144,10 +144,16 @@ enum SKRayKoku {
            let hedef = dunya.ray(pilDegeri).first(where: { $0.ad == cip })?.hedef,
            case .yol(let yol) = hedef,
            let kok = gorunum(yol) {
+            #if DEBUG || SK_K4_ABLATION
+            let _ = SKK4Kimlik.ortak.icerik(dunya, "cip")   // Blok 371 Ö7-e ölçüm (`kimlik`); varsayılan kapalı
+            #endif
             kok
                 // SK KÖKÜ bayrağı — `SKDunyaKoku` ile aynı sebep (A8).
                 .environment(\.skKabukIcinde, true)
         } else {
+            #if DEBUG || SK_K4_ABLATION
+            let _ = SKK4Kimlik.ortak.icerik(dunya, "kok")   // Blok 371 Ö7-e ölçüm (`kimlik`); varsayılan kapalı
+            #endif
             SKDunyaKoku(dunya: dunya, pilDegeri: pilDegeri)
         }
     }
