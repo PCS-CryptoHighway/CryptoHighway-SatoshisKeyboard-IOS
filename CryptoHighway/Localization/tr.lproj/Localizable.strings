@@ -5135,10 +5135,10 @@
 "hero.rank.aspirant" = "ADAY";
 "hero.rank.earned" = "◆ UNVAN ◆";
 "hero.epithet.combat" = "ZİNCİRİN USTASI";
-"hero.epithet.streak" = "KEEPER · ALEV";
+"hero.epithet.streak" = "ALEVİN KORUYUCUSU";
 "hero.epithet.forge" = "QUANTUM REFORGE ELİ";
 "hero.epithet.wealth" = "KASANIN EFENDİSİ";
-"hero.epithet.collector" = "KEEPER · RELIC";
+"hero.epithet.collector" = "RELIC KORUYUCUSU";
 "hero.strand.combat" = "ZİNCİR";
 "hero.strand.streak" = "ALEV";
 "hero.strand.forge" = "QUANTUM REFORGE";

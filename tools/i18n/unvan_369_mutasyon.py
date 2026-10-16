@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""unvan_369_guard MUTASYON SINAVI (iOS Blok 369, onay 66 §D-1; KARAR-NOTU-369-UNVAN-2026-10-16).
+
+Her bilinçli bozma 🔴 ve DOĞRU yasadan (çıktıda beklenen yasa kodu); kontrol ✅.
+Dosyalar bayt bayt geri yazılır (SHA karşılaştırması). Server'a dokunmaz.
+Kullanım: python3 tools/i18n/unvan_369_mutasyon.py
+"""
+from __future__ import annotations
+
+import hashlib
+import pathlib
+import subprocess
+import sys
+
+KOK = pathlib.Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools" / "i18n" / "unvan_369_guard.py"
+KANON = KOK / "tools" / "i18n" / "kanonik_ad_guard.py"
+DEFTER = KOK / "tools" / "i18n" / "karar110_onaysiz_tr.txt"
+TR = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Localizable.strings"
+EN = KOK / "CryptoHighway" / "Localization" / "en.lproj" / "Localizable.strings"
+
+S = '"hero.epithet.streak" = "ALEVİN KORUYUCUSU";'
+C = '"hero.epithet.collector" = "RELIC KORUYUCUSU";'
+D_S = "CryptoHighway/Localization/tr.lproj/Localizable.strings\thero.epithet.streak\tALEVİN KORUYUCUSU\n"
+
+# (ad, dosya, eski, yeni, beklenen yasa kodu; None = kanonik nöbet kırmızısı beklenir)
+MUTASYON = [
+    ("M1 eski yarım çeviri geri döner «KEEPER · ALEV»", TR, S, '"hero.epithet.streak" = "KEEPER · ALEV";', "U1"),
+    ("M2 EN birebir «KEEPER OF RELICS»", TR, C, '"hero.epithet.collector" = "KEEPER OF RELICS";', "U1"),
+    ("M3 «·» biçimi (TR sözlerle) «KORUYUCU · ALEV»", TR, S, '"hero.epithet.streak" = "KORUYUCU · ALEV";', "U2"),
+    ("M4 İngilizce söze TR ek «RELIC'LERİN KORUYUCUSU»", TR, C,
+     '"hero.epithet.collector" = "RELIC\'LERİN KORUYUCUSU";', "U3"),
+    ("M5 kesmesiz ek «RELICLERİN KORUYUCUSU»", TR, C, '"hero.epithet.collector" = "RELICLERİN KORUYUCUSU";', "U3"),
+    ("M6 çapadan sapma (noktasız I) «ALEVIN KORUYUCUSU»", TR, S, '"hero.epithet.streak" = "ALEVIN KORUYUCUSU";', "U4"),
+    ("M7 başka TR söz «ALEVİN BEKÇİSİ» (59 g keeper = koruyucu)", TR, S,
+     '"hero.epithet.streak" = "ALEVİN BEKÇİSİ";', "U4"),
+    ("M8 kardeş unvanda artık «MASTER OF THE CHAIN»", TR, '"hero.epithet.combat" = "ZİNCİRİN USTASI";',
+     '"hero.epithet.combat" = "MASTER · ZİNCİR";', "U1"),
+    ("M9 unvan anahtarı TR'den düşer (vakum)", TR, C, "", "U0"),
+    ("M10 kanonik istisna genişler (çıplak KEEPER)", KANON,
+     "UNVAN_DESENI = re.compile(r'\\bKEEPER\\s+OF\\b')", "UNVAN_DESENI = re.compile(r'\\bKEEPER\\b')", "U5"),
+    ("M11 kanonik istisna silinir", KANON,
+     "UNVAN_DESENI = re.compile(r'\\bKEEPER\\s+OF\\b')\n", "", "U5"),
+    ("M12 KEEPER kanonik listeden çıkar", KANON, "    'KEEPER', 'RUSHER', 'BREAKER',", "    'RUSHER', 'BREAKER',", "U5"),
+    ("M13 defter satırı düşer (onaysız yeni TR)", DEFTER, D_S, "", "U6"),
+    ("M14 defter baytı tablodan sapar", DEFTER, D_S, D_S.replace("KORUYUCUSU", "KORUYUCU"), "U6"),
+    ("M15 kanonik nöbet istisnasız kalır (KEEPER OF → kırmızı)", KANON,
+     "        if UNVAN_DESENI.search(e):\n            continue  # unvan ad tamlaması — çevrilmesi DOĞRU (Blok 369)\n", "",
+     "KANON"),
+]
+
+
+def sha(p: pathlib.Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def kos(nobet: pathlib.Path) -> tuple[int, str]:
+    r = subprocess.run([sys.executable, str(nobet)], capture_output=True, text=True, cwd=KOK)
+    return r.returncode, r.stdout + r.stderr
+
+
+def main() -> int:
+    dosyalar = (TR, EN, KANON, DEFTER)
+    once = {p: sha(p) for p in dosyalar}
+    kod, cikti = kos(NOBET)
+    if kod != 0:
+        print("🔴 KONTROL: temiz ağaçta nöbet kırmızı — sınav koşulmadı")
+        print(cikti)
+        return 1
+    kod_k, _ = kos(KANON)
+    if kod_k != 0:
+        print("🔴 KONTROL: temiz ağaçta kanonik_ad_guard kırmızı — sınav koşulmadı")
+        return 1
+    print("✅ kontrol: unvan_369_guard + kanonik_ad_guard temiz ağaçta yeşil")
+
+    gecen = 0
+    for ad, hedef, eski, yeni, yasa in MUTASYON:
+        asil = hedef.read_bytes()
+        metin = asil.decode("utf-8")
+        if metin.count(eski) != 1:
+            print(f"⚪ {ad}: çapa bulunamadı ya da tekil değil — sınav ölçülemedi")
+            return 1
+        try:
+            hedef.write_text(metin.replace(eski, yeni), encoding="utf-8")
+            if yasa == "KANON":
+                k, c = kos(KANON)
+                tuttu = k != 0 and "KEEPER" in c
+            else:
+                k, c = kos(NOBET)
+                tuttu = k != 0 and (f" {yasa} " in c or f"({yasa})" in c)
+        finally:
+            hedef.write_bytes(asil)
+        if tuttu:
+            gecen += 1
+            print(f"✅ {ad} → 🔴 {yasa}")
+        else:
+            print(f"🔴 {ad}: beklenen {yasa} kırmızısı YOK (çıkış {k})")
+            print("   " + c.strip().replace("\n", "\n   ")[:600])
+
+    sonra = {p: sha(p) for p in dosyalar}
+    if once != sonra:
+        print("🔴 dosyalar geri yazılamadı — SHA farkı")
+        return 1
+    print(f"{'✅' if gecen == len(MUTASYON) else '🔴'} MUTASYON {gecen}/{len(MUTASYON)} · dosyalar bayt bayt geri")
+    return 0 if gecen == len(MUTASYON) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

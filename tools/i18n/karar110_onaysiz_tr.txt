@@ -151,3 +151,9 @@
 # Onay 64 (DENETIM-TR-ONAY-64-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 4/4 ONAY (onay 63 §B: SK_LFK_FORGE_COST ·
 # SK_M4_COSMETIC · EVENT_REWARD · SK_LEGEND_SHIELD) → silindi; DÜZELT 0.
 # Onay 64 ters kural ONAY64 (cuzdan_gecmisi_363_guard K1). Defter 0 satır.
+# iOS Blok 369 (onay 66 §D-1; KARAR-NOTU-369-UNVAN-2026-10-16 · KARAR 116 taslağı; orkestra 571a6c0f): kahraman unvanı
+# ailesi TR tek dil, tek biçim — «KEEPER · ALEV» → «ALEVİN KORUYUCUSU» · «KEEPER · RELIC» → «RELIC KORUYUCUSU» (keeper =
+# koruyucu KARAR 59 g; RELIC eksiz KARAR 57 d). EN değişmez. RN `ilerleme/dil/tr.json` aynı bayt (RN Blok 369).
+# Nöbet unvan_369_guard U4/U6 + rol_sozu_319 K1. Onay sonra (başka göz).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	hero.epithet.streak	ALEVİN KORUYUCUSU
+CryptoHighway/Localization/tr.lproj/Localizable.strings	hero.epithet.collector	RELIC KORUYUCUSU
