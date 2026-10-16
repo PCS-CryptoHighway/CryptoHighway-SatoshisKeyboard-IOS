@@ -102,7 +102,7 @@ struct SKUyanisBaglantiKarti: View {
         .overlay(RoundedRectangle(cornerRadius: normalize(8)).stroke(Color.rdlVurgu, lineWidth: 1))
         .sheet(isPresented: $sheetAcik) {
             SKUyanisCuzdanSheet(akis: akis) { sheetAcik = false }
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         // Bağlanınca sheet kapanır; akış identity'ye geçer.
@@ -173,7 +173,12 @@ private struct SKUyanisCuzdanSheet: View {
                     .foregroundStyle(Color.rdlZarar)
                     .multilineTextAlignment(.center)
             }
-            Spacer(minLength: 0)
+            // M0 `frag.wallet` › ACTIVITY (iOS Blok 363 · KARAR 115 S3): defterin son
+            // 30 para satırı; kaydırılır, sheet `.large`a çekilebilir.
+            ScrollView(showsIndicators: false) {
+                SKUyanisCuzdanHareketleri()
+            }
+            .frame(maxHeight: .infinity)
             Button(action: kapat) {
                 Text(AppLocale.t("common.cancel"))
                     .rdlYazi(.dugme)

@@ -72,6 +72,48 @@ struct SKCuzdanDurumuDTO: Decodable, Equatable {
     /// DERSLER KARAR 55 (c, f) — KEYS bugün kazanılabilir mi (`cuzdan.service.ts:179`,
     /// paket kataloğunun `keys` sütunuyla AYNI yüklem). Add-only → opsiyonel.
     let keysEarnable: Bool?
+    /// Blok 363 (DERSLER KARAR 115 S3): defterin son 30 para satırı, en yenisi
+    /// üstte (Server Blok 361 `cuzdan.service.ts` `activity`, `etkinlikKosulu`).
+    /// Add-only → opsiyonel: eski Server göndermezse sheet'in ACTIVITY bölümü
+    /// OFFLINE'ı dürüstçe yazar, satır uydurulmaz. Nöbet `cuzdan_gecmisi_363`.
+    let activity: [SKCuzdanHareketDTO]?
+}
+
+/// Defterin bir satırı — Server `CuzdanGovdesi.activity` ile birebir:
+/// `{kind, usdCents, gold, items, createdAt}` (100 P1X = 1 $ ⇒ `usdCents`;
+/// H2O kalemi centi). `kind` ve `createdAt` zorunlu; sayılar gelmezse 0,
+/// kalemler gelmezse boş (tolerans — tek alan bütün cüzdanı düşürmez).
+struct SKCuzdanHareketDTO: Decodable, Equatable {
+    let kind: String
+    let usdCents: Int
+    let gold: Int
+    let items: [SKCuzdanKalemDTO]
+    let createdAt: String
+
+    private enum K: String, CodingKey { case kind, usdCents, gold, items, createdAt }
+
+    init(kind: String, usdCents: Int, gold: Int, items: [SKCuzdanKalemDTO], createdAt: String) {
+        self.kind = kind
+        self.usdCents = usdCents
+        self.gold = gold
+        self.items = items
+        self.createdAt = createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: K.self)
+        kind = try c.decode(String.self, forKey: .kind)
+        usdCents = try c.decodeIfPresent(Int.self, forKey: .usdCents) ?? 0
+        gold = try c.decodeIfPresent(Int.self, forKey: .gold) ?? 0
+        items = try c.decodeIfPresent([SKCuzdanKalemDTO].self, forKey: .items) ?? []
+        createdAt = try c.decode(String.self, forKey: .createdAt)
+    }
+}
+
+/// Satırın eşya kalemi — `{itemCode, quantity}` (`kalemler()`; H2O centi).
+struct SKCuzdanKalemDTO: Decodable, Equatable {
+    let itemCode: String
+    let quantity: Int
 }
 
 /// `{usdCents, gold, h2oCenti, keyUnits}` — 100 P1X = 1 $ ⇒ `usdCents`;
