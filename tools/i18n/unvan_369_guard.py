@@ -53,8 +53,9 @@ CAPA = {
 
 # Onay bekleyen (KARAR 81 c). Onay okuyan oturum satırı defterden silerken buradan da çıkarır
 # ve ONAY_369'a ekler — aynı commit.
-BEKLENEN_369 = frozenset(CAPA)
-ONAY_369 = frozenset()
+# Onay 70 (DENETIM-TR-ONAY-70-UNVAN-2026-10-16 §A, başka göz): 2/2 ONAY → defterden silindi, ONAY_369'a geçti.
+BEKLENEN_369 = frozenset()
+ONAY_369 = frozenset({'hero.epithet.streak', 'hero.epithet.collector'})
 
 TR_HARF = 'A-Za-zÇĞİÖŞÜçğıöşü'
 
@@ -143,6 +144,8 @@ def main() -> int:
         bulgu.append(f'U6 onaylı {k} deftere döndü — ters kural (KARAR 81 c)')
     if BEKLENEN_369 & ONAY_369:
         bulgu.append('U6 aynı anahtar hem BEKLENEN hem ONAY kümesinde')
+    for k in sorted(set(CAPA) - BEKLENEN_369 - ONAY_369):
+        bulgu.append(f'U6 {k} ne BEKLENEN ne ONAY kümesinde')
 
     if bulgu:
         print(f'🔴 KAHRAMAN UNVANI NÖBETİ (Blok 369): {len(bulgu)} bulgu')
@@ -150,7 +153,7 @@ def main() -> int:
             print('   🔴 ' + b)
         return 1
     print(f'✅ KAHRAMAN UNVANI TEMİZ (5/5 unvan · İngilizce artık 0 · «·» 0 · EN söze ek 0 · '
-          f'çapa 2/2 · kanonik istisna dar · defter {len(BEKLENEN_369)} bekliyor)')
+          f'çapa 2/2 · kanonik istisna dar · defter {len(BEKLENEN_369)} bekliyor · onaylı {len(ONAY_369)})')
     return 0
 
 

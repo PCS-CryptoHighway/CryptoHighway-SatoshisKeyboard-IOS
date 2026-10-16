@@ -2,6 +2,11 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS onay 70 §L L1 (aynı dal `sk-ios-unvan-369`, 682fa4b0 üstüne; `DENETIM-TR-ONAY-70-UNVAN-2026-10-16.md`, başka göz; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **Onay 70 ✓** (KARAR 81 c): iki unvan satırı (`hero.epithet.streak` «ALEVİN KORUYUCUSU» · `hero.epithet.collector` «RELIC KORUYUCUSU») 2/2 ONAY → `karar110_onaysiz_tr.txt` **2 → 0 veri satırı**. `unvan_369_guard`: `BEKLENEN_369` boş · `ONAY_369` iki anahtar açık yazılı; yeni U6 denetimi «ne BEKLENEN ne ONAY». Metin değişmedi.
+- **Mutasyon 16/16** (ters kural önce kırmızı): M13 onaylı satır deftere döner → 🔴 U6 · M14 anahtar ONAY'dan düşer → 🔴 U6 · M16 anahtar BEKLENEN'e geri yazılır → 🔴 U6; U4 çapası M6/M7. `rol_sozu_319` K1 boş defterde ✅.
+- D-5 (isteğe bağlı: `UNVAN_DESENI` atlamasını yalnız KEEPER'a daraltmak) uygulanmadı; bugün etkisi 0 (okuma ölçtü).
+
 ## 2026-10-16 · iOS Blok 369 — kahraman unvanı TR yarım çevirisi (onay 66 §D-1; `KARAR-NOTU-369-UNVAN-2026-10-16.md`, KARAR 116 taslağı; dal `sk-ios-unvan-369` ← `origin/sk-ios-gecmis-363` 8041f2a3; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **Ne:** `hero.epithet.streak` «KEEPER · ALEV» → **«ALEVİN KORUYUCUSU»** · `hero.epithet.collector` «KEEPER · RELIC» → **«RELIC KORUYUCUSU»** (EN "KEEPER OF THE FLAME" · "KEEPER OF RELICS" değişmez). Aile biçimi kardeşlerle aynı (ZİNCİRİN USTASI · QUANTUM REFORGE ELİ · KASANIN EFENDİSİ); keeper = koruyucu (KARAR 59 g), unvanda hep nesnesiyle; RELIC eksiz (KARAR 57 d). Öteki 3 unvan ve `hero.strand.*` kurala uyuyor, dokunulmadı.
 - **Kök:** `kanonik_ad_guard` doktrin karakteri KEEPER'ını ([66]) unvandaki cins isim "KEEPER OF" ile karıştırıyordu (karakter kodda yok; `Yedek/plans-aynasi/autenticity-envanter-2026-08-16.json:5750`); Adım 2'de KEEPER bu yüzden satıra geri konmuştu. Dar istisna `UNVAN_DESENI` = `\bKEEPER\s+OF\b` (emsal `SIFAT_DESENI`); KEEPER · RUSHER · BREAKER listede kalır. Taban 6 değişmedi.

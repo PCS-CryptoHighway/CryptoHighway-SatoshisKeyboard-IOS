@@ -22,6 +22,7 @@ EN = KOK / "CryptoHighway" / "Localization" / "en.lproj" / "Localizable.strings"
 S = '"hero.epithet.streak" = "ALEVİN KORUYUCUSU";'
 C = '"hero.epithet.collector" = "RELIC KORUYUCUSU";'
 D_S = "CryptoHighway/Localization/tr.lproj/Localizable.strings\thero.epithet.streak\tALEVİN KORUYUCUSU\n"
+D_SON = "# (unvan_369_guard U6 ters kural: deftere dönerse ya da değer U4 çapasından saparsa 🔴).\n"
 
 # (ad, dosya, eski, yeni, beklenen yasa kodu; None = kanonik nöbet kırmızısı beklenir)
 MUTASYON = [
@@ -42,8 +43,12 @@ MUTASYON = [
     ("M11 kanonik istisna silinir", KANON,
      "UNVAN_DESENI = re.compile(r'\\bKEEPER\\s+OF\\b')\n", "", "U5"),
     ("M12 KEEPER kanonik listeden çıkar", KANON, "    'KEEPER', 'RUSHER', 'BREAKER',", "    'RUSHER', 'BREAKER',", "U5"),
-    ("M13 defter satırı düşer (onaysız yeni TR)", DEFTER, D_S, "", "U6"),
-    ("M14 defter baytı tablodan sapar", DEFTER, D_S, D_S.replace("KORUYUCUSU", "KORUYUCU"), "U6"),
+    ("M13 onaylı satır deftere döner (onay 70 ters kural)", DEFTER, D_SON, D_SON + D_S, "U6"),
+    ("M14 onaylı anahtar ONAY_369'dan düşer (ne BEKLENEN ne ONAY)", NOBET,
+     "ONAY_369 = frozenset({'hero.epithet.streak', 'hero.epithet.collector'})",
+     "ONAY_369 = frozenset({'hero.epithet.collector'})", "U6"),
+    ("M16 onaylı anahtar BEKLENEN'e geri yazılır (iki kümede)", NOBET,
+     "BEKLENEN_369 = frozenset()\n", "BEKLENEN_369 = frozenset({'hero.epithet.streak'})\n", "U6"),
     ("M15 kanonik nöbet istisnasız kalır (KEEPER OF → kırmızı)", KANON,
      "        if UNVAN_DESENI.search(e):\n            continue  # unvan ad tamlaması — çevrilmesi DOĞRU (Blok 369)\n", "",
      "KANON"),
@@ -60,7 +65,7 @@ def kos(nobet: pathlib.Path) -> tuple[int, str]:
 
 
 def main() -> int:
-    dosyalar = (TR, EN, KANON, DEFTER)
+    dosyalar = (TR, EN, KANON, DEFTER, NOBET)
     once = {p: sha(p) for p in dosyalar}
     kod, cikti = kos(NOBET)
     if kod != 0:
