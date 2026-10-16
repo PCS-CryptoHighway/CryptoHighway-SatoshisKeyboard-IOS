@@ -161,7 +161,7 @@ enum SKIsitmaPrototipi {
             }
             hostlar.append(host)
             let ms = (CACurrentMediaTime() - t0) * 1000
-            let satir = "dilim \(ad) · \(String(format: "%.1f", ms)) ms · ölçü \(Int(olcu.width))×\(Int(olcu.height)) · pencerede=\(host.view.window != nil) · main=\(Thread.isMainThread)"
+            let satir = "dilim \(ad) · \(onda(ms)) ms · ölçü \(Int(olcu.width))x\(Int(olcu.height)) · pencerede=\(host.view.window != nil) · main=\(Thread.isMainThread)"
             sureler.append(satir)
             gunluk.notice("\(satir, privacy: .public)")
         }
@@ -186,7 +186,7 @@ enum SKIsitmaPrototipi {
                 let (sayim, notlar) = sayac.pencereKapat()
                 var rapor = ["== SK ISITMA SAYACI · kip \(kip.rawValue) · yöntem \(yontem) · pencere \(pencereSuresi) s =="]
                 rapor += sureler
-                rapor.append("bellek MB: önce \(String(format: "%.1f", bellek0)) · ağaç tutulurken \(String(format: "%.1f", bellek1)) · bırakınca \(String(format: "%.1f", bellek2))")
+                rapor.append("bellek MB: önce \(onda(bellek0)) · ağaç tutulurken \(onda(bellek1)) · bırakınca \(onda(bellek2))")
                 for t in SKIsitmaSayaci.Tur.allCases {
                     rapor.append("\(t.rawValue) = \(sayim[t, default: 0])")
                 }
@@ -199,6 +199,9 @@ enum SKIsitmaPrototipi {
             }
         }
     }
+
+    /// Ondalık tek hane (günlük metni; `SKSayi` oyuncu yüzeyi içindir, bu değil).
+    private static func onda(_ v: Double) -> Double { (v * 10).rounded() / 10 }
 
     /// Süreç fiziksel ayak izi (MB); okunamazsa -1.
     private static func bellek() -> Double {
