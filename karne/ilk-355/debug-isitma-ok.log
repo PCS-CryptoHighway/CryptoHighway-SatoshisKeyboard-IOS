@@ -1,0 +1,13 @@
+build başla 04:35:40
+build rc=0 0 hata · ** BUILD SUCCEEDED **
+koşucu bitti 04:36:08
+kuruldu
+log stream pid 43781
+com.pcs.cryptohighway: 44043
+açıldı 04:36:13; 40 s bekle (splash + açılış), sonra Pro dokunuşu
+— 40 s günlük:
+getpwuid_r did not find a match for uid 503
+Filtering the log data using "subsystem == "sk.lg""
+Timestamp               Ty Process[PID:TID]
+2026-10-16 04:36:26.048 Df CryptoHighway[44043:c14ce55] [sk.lg:pipeline] pipeline DERLENDİ · main=false · sonuç ok · derleme 1
+LOGPID=43781
