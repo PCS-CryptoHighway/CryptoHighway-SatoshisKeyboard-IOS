@@ -47,7 +47,8 @@
      (KARAR 81: onay başka göz; `rol_sozu_319` K1 tabloyla karşılaştırır).
      Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A): 74/78 ONAY → `ONAY63`
      ters kural (deftere dönerse 🔴; TR değer çivili bayt). §B DÜZELT 4
-     (`DUZELT63`) yeni baytla defterde kalır, onay 64 okur.
+     yeni baytla defterde kaldı → onay 64 (DENETIM-TR-ONAY-64-IOS-2026-10-16)
+     4/4 ONAY → `ONAY64` aynı ters kural; V1 74 + 4 = 78 (defter 0).
   V1 VAKUM — kök enum ≥ 71 · web tablosu ≥ 55 · EN tablo ≥ 150 satır ·
      Server dosyaları okunur.
 Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
@@ -282,8 +283,14 @@ ONAY63: dict[str, str] = {
     "uyanis.cuzdan.hareket.SK_COIN_KASA_BUY": "Canlı fiyat masası alımı",
     "uyanis.cuzdan.hareket.SK_COIN_KASA_SELL": "Canlı fiyat masası satışı",
 }
-# Onay 63 §B DÜZELT 4: yeni baytla defterde kalır (K1 «defterde olmalı»), onay 64 okur.
-DUZELT63 = (ONEK + "SK_LFK_FORGE_COST", ONEK + "SK_M4_COSMETIC", ONEK + "EVENT_REWARD", ONEK + "SK_LEGEND_SHIELD")
+# Onay 64 (DENETIM-TR-ONAY-64-IOS-2026-10-16 §A, başka göz; KARAR 81 c): onay 63 §B'nin 4 DÜZELT satırı 4/4 ONAY →
+# defterden çıktı (defter 0). Ters kural + çivili bayt (ONAY63 ile aynı kural).
+ONAY64: dict[str, str] = {
+    "uyanis.cuzdan.hareket.SK_LFK_FORGE_COST": "LFK + ve reforge vuruşu",
+    "uyanis.cuzdan.hareket.SK_M4_COSMETIC": "Kozmetik ödülü",
+    "uyanis.cuzdan.hareket.EVENT_REWARD": "Canlı Etkinlikler ödülü",
+    "uyanis.cuzdan.hareket.SK_LEGEND_SHIELD": "Günlük kalkan",
+}
 
 # Server 361 cdd24ec6 ⓘ `wallet.activity` › nedir (KARAR 115 §4.2) — dalın kökü yazınca SERVER İNDİ.
 BILGI_361 = "Every change the game ledger records to your balances, newest first."
@@ -601,13 +608,15 @@ def main() -> int:
     # K1 defter
     defter = defter_oku()
     yeni_tr = [a for a in tr if a.startswith("uyanis.cuzdan.hareket") or a.startswith("uyanis.cuzdan.kalem")]
+    onayli = {**{a: (63, v) for a, v in ONAY63.items()}, **{a: (64, v) for a, v in ONAY64.items()}}
     for a in yeni_tr:
-        if a in ONAY63:
-            # Onay 63: onaylı satır defterde olmaz (ters kural), değeri onaylanan baytla çivili.
+        if a in onayli:
+            # Onay 63/64: onaylı satır defterde olmaz (ters kural), değeri onaylanan baytla çivili.
+            n, bek = onayli[a]
             if (TR_AD, a) in defter:
-                bulgu.append(f"K1 onaylı (onay 63) {a} deftere döndü — ters kural (KARAR 81 c)")
-            if tr[a] != ONAY63[a]:
-                bulgu.append(f"K1 onaylı (onay 63) {a} «{tr[a][:40]}» ≠ onaylanan «{ONAY63[a][:40]}» — yeni söz yeni onay ister")
+                bulgu.append(f"K1 onaylı (onay {n}) {a} deftere döndü — ters kural (KARAR 81 c)")
+            if tr[a] != bek:
+                bulgu.append(f"K1 onaylı (onay {n}) {a} «{tr[a][:40]}» ≠ onaylanan «{bek[:40]}» — yeni söz yeni onay ister")
             continue
         v = defter.get((TR_AD, a))
         if v is None:
@@ -615,11 +624,11 @@ def main() -> int:
         elif v != tr[a]:
             bulgu.append(f"K1 DEFTER BAYAT {a}: defter «{v[:40]}» ≠ tablo «{tr[a][:40]}»")
 
-    for a in ONAY63:
+    for a, (n, _v) in onayli.items():
         if a not in tr:
-            bulgu.append(f"K1 onaylı (onay 63) {a} TR tablodan düştü")
-    if len(ONAY63) != 74 or set(ONAY63) & set(DUZELT63) or len(ONAY63) + len(DUZELT63) != len(yeni_tr):
-        bulgu.append(f"V1 VAKUM onay 63 onaylı {len(ONAY63)} ≠ 74 ya da onaylı + DÜZELT ({len(DUZELT63)}) ≠ sheet TR {len(yeni_tr)}")
+            bulgu.append(f"K1 onaylı (onay {n}) {a} TR tablodan düştü")
+    if len(ONAY63) != 74 or len(ONAY64) != 4 or set(ONAY63) & set(ONAY64) or len(onayli) != 78 or len(yeni_tr) != 78:
+        bulgu.append(f"V1 VAKUM onaylı 63 {len(ONAY63)} ≠ 74 · 64 {len(ONAY64)} ≠ 4 · toplam {len(onayli)} ≠ 78 · sheet TR {len(yeni_tr)} ≠ 78")
 
     # V1
     if len(en) < 150:
@@ -629,7 +638,7 @@ def main() -> int:
 
     ozet = (f"kök {sunucu.name} · enum {len(kok_enum)} · iz {len(iz)} · görünür {len(gorunur)} · web {len(WEB_362)} · "
             f"sapma {len(WEB_SAPMA)}/{len(WEB_SAPMA_EN)} · iOS ek {len(IOS_EK)} · EN {len(en)} TR {len(tr)} · sheet TR {len(yeni_tr)} · "
-            f"onay 63 {len(ONAY63)} · defter {sum(1 for a in yeni_tr if (TR_AD, a) in defter)}")
+            f"onay 63 {len(ONAY63)} · onay 64 {len(ONAY64)} · defter {sum(1 for a in yeni_tr if (TR_AD, a) in defter)}")
     if bulgu:
         print(f"🔴 cuzdan_gecmisi_363_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu:

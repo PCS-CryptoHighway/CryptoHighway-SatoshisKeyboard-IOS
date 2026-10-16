@@ -148,7 +148,6 @@
 # Royale kürsüsü tek kayıt) · EVENT_REWARD «Canlı Etkinlikler ödülü» (ürün adı çoğul) · SK_LEGEND_SHIELD «Günlük kalkan» (ⓘ
 # legend adı). EN de değişti (TR değil, deftere girmez): "LFK + and reforge strike" · "Cosmetic reward" · "Live Events
 # reward" · "Daily shield" (enYedek aynı). Onay sonra (onay 64, başka göz).
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.EVENT_REWARD	Canlı Etkinlikler ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LEGEND_SHIELD	Günlük kalkan
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LFK_FORGE_COST	LFK + ve reforge vuruşu
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_M4_COSMETIC	Kozmetik ödülü
+# Onay 64 (DENETIM-TR-ONAY-64-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 4/4 ONAY (onay 63 §B: SK_LFK_FORGE_COST ·
+# SK_M4_COSMETIC · EVENT_REWARD · SK_LEGEND_SHIELD) → silindi; DÜZELT 0.
+# Onay 64 ters kural ONAY64 (cuzdan_gecmisi_363_guard K1). Defter 0 satır.
