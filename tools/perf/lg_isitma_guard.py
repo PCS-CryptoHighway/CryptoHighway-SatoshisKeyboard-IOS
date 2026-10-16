@@ -30,9 +30,11 @@ Y4 Çağrı noktası tek: `LivingGlassPipeline.shared.isit()` uygulama
    ağacında TAM 1 kez, `AppCoordinator.handleDataFinished()` gövdesinde;
    aynı gövde `isDataFetchFinished = true` ve `checkAndNavigate()`
    taşımaya devam eder (davranış aynen).
-Y5 Descriptor aynen: `derle()` gövdesi `makeDefaultLibrary()` ·
-   `"lg_vertex"` · `"lg_fragment"` · `.bgra8Unorm` ·
-   `isBlendingEnabled = false` taşır.
+Y5 Descriptor aynen + stitchable bağlı: `derle()` gövdesi `makeDefaultLibrary()` ·
+   `"lg_vertex"` · `"lg_fragment"` · `"livingGlass"` · `.bgra8Unorm` ·
+   `isBlendingEnabled = false` · `MTLLinkedFunctions()` ·
+   `fragmentLinkedFunctions = ` taşır (bağlanmazsa derleme "unresolved visible
+   function reference: livingGlass" ile düşer; 10-02'den 355'e dek öyleydi).
 Y6 Görünüm/yükleme göstergesi yok: `LivingGlassPipeline` gövdesinde
    `ProgressView` · `onAppear` · `.task` · `UIView` · `Text(` · `View {` 0;
    `LivingGlassMetalBridge.makeUIView` aynen (`LivingGlassMetalView(frame: .zero)`
@@ -158,7 +160,7 @@ def main() -> int:
         else:
             g = mv[ps[0]:ps[1]]
             k = g.find("lock.lock()")
-            h = re.search(r"if let s = state \{ return s \}", g)
+            h = re.search(r"if let s = state \{.*?return s\b", g, re.S)
             d = g.find("state = derle()")
             if k < 0 or d < 0 or k > d:
                 ihlaller.append("Y2 `pipelineState()` kilidi (`lock.lock()`) derlemeden önce almıyor — iki thread iki kez derler.")
@@ -179,7 +181,8 @@ def main() -> int:
         # Y5 — descriptor aynen (literal adlar ham metinden, aynı aralık).
         if derle is not None:
             g_ham = ham[derle[0]:derle[1]]
-            for parca in ("makeDefaultLibrary()", '"lg_vertex"', '"lg_fragment"', ".bgra8Unorm", "isBlendingEnabled = false"):
+            for parca in ("makeDefaultLibrary()", '"lg_vertex"', '"lg_fragment"', '"livingGlass"', ".bgra8Unorm",
+                          "isBlendingEnabled = false", "MTLLinkedFunctions()", "fragmentLinkedFunctions = "):
                 if parca not in g_ham:
                     ihlaller.append(f"Y5 `derle()` gövdesinde `{parca}` yok — pipeline descriptor değişti.")
             # Y7 — DEBUG sayaç.
@@ -232,7 +235,7 @@ def main() -> int:
         return 1
     print("✅ LIVING GLASS ISITMA TEMİZ: `makeRenderPipelineState(` 1/1 yerde (`LivingGlassPipeline.derle()`), "
           "çizici gövdesinde 0 · tekil + kilit + hazırı kullanır · `isit()` arka kuyruk · "
-          f"çağrı noktası {cagri}/1 (`handleDataFinished`) · descriptor 5/5 parça · DEBUG sayaç · "
+          f"çağrı noktası {cagri}/1 (`handleDataFinished`) · descriptor 8/8 parça · DEBUG sayaç · "
           "köprü aynen · ölçüm aracı sistem kipi · 8 yasa")
     return 0
 

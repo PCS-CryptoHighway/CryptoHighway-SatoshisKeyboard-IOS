@@ -42,6 +42,9 @@ import SwiftUI
 import UIKit
 import Metal
 import QuartzCore
+#if DEBUG
+import OSLog
+#endif
 
 /// Shader'a giden argümanlar — `livingGlass(position, bounds, time, energy,
 /// breath, tint, tint2)` ile bire bir (sıra ve anlam).
@@ -139,18 +142,40 @@ final class LivingGlassPipeline {
     /// hazırı bekler (en kötü hâl bugünkü süre, daha fazlası değil).
     func pipelineState() -> MTLRenderPipelineState? {
         lock.lock(); defer { lock.unlock() }
-        if let s = state { return s }
+        if let s = state {
+            #if DEBUG
+            Self.gunluk.notice("pipeline HAZIR · main=\(Thread.isMainThread) · derleme \(self.derlemeSayisi)")
+            #endif
+            return s
+        }
         state = derle()
+        #if DEBUG
+        Self.gunluk.notice("pipeline DERLENDİ · main=\(Thread.isMainThread) · sonuç \(self.state == nil ? "nil" : "ok") · derleme \(self.derlemeSayisi)")
+        #endif
         return state
     }
+
+    #if DEBUG
+    /// DEBUG kanıt günlüğü (`log stream --predicate 'subsystem == "sk.lg"'`).
+    private static let gunluk = Logger(subsystem: "sk.lg", category: "pipeline")
+    #endif
 
     private func derle() -> MTLRenderPipelineState? {
         guard let dev = device, let lib = dev.makeDefaultLibrary(),
               let vf = lib.makeFunction(name: "lg_vertex"),
-              let ff = lib.makeFunction(name: "lg_fragment") else { return nil }
+              let ff = lib.makeFunction(name: "lg_fragment"),
+              let gf = lib.makeFunction(name: "livingGlass") else { return nil }
         let d = MTLRenderPipelineDescriptor()
         d.vertexFunction = vf
         d.fragmentFunction = ff
+        // Blok 355 bulgusu (DEBUG günlüğü, sim): `lg_fragment`in çağırdığı
+        // `livingGlass` `[[stitchable]]` = visible function; pipeline'a
+        // BAĞLANMADAN derleme "unresolved visible function reference:
+        // livingGlass" ile düşüyordu → 10-02'den beri pipeline nil, zemin hiç
+        // çizilmiyordu. Aynı shader, tek satırı değişmedi; yalnız bağlanır.
+        let bag = MTLLinkedFunctions()
+        bag.functions = [gf]
+        d.fragmentLinkedFunctions = bag
         d.colorAttachments[0].pixelFormat = .bgra8Unorm
         // Premultiplied kaynak (shader `half4(acc, a)` premultiplied döner)
         // → CA ile aynı bileşim.
@@ -158,7 +183,14 @@ final class LivingGlassPipeline {
         #if DEBUG
         derlemeSayisi += 1
         #endif
-        return try? dev.makeRenderPipelineState(descriptor: d)
+        do {
+            return try dev.makeRenderPipelineState(descriptor: d)
+        } catch {
+            #if DEBUG
+            Self.gunluk.error("makeRenderPipelineState HATA: \(String(describing: error))")
+            #endif
+            return nil
+        }
     }
 }
 
