@@ -21,6 +21,11 @@ EN = KOK / "CryptoHighway" / "Localization" / "en.lproj" / "Localizable.strings"
 TR_DICT = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Localizable.stringsdict"
 A11Y = KOK / "tools" / "i18n" / "a11y_onaysiz_tr.txt"
 PAKET = KOK / "ContentPacks" / "gorunum-slotu" / "GorunumSlotu.tr.strings"
+TALLY = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Tally.strings"
+BILGI_CH = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "ch.icerik.tr.json"
+BILGI_INV = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "inventory.icerik.tr.json"
+SIFIR = '"a11y.relics.zero" = "Henüz relic yok, başlamadı";'
+D_L4 = ("CryptoHighway/Localization/tr.lproj/Tally.strings\ttally.source.relic\tİLK KAZANILMIŞ RELIC\n")
 
 S = '"hero.epithet.streak" = "ALEVİN KORUYUCUSU";'
 C = '"hero.epithet.collector" = "RELIC KORUYUCUSU";'
@@ -72,6 +77,25 @@ MUTASYON = [
      "<string>%2$d relic arasından %1$d elde</string>", "U8"),
     ("M23 görünüm slotu kanonik paketi «relic'i»ye döner", PAKET, "Aynı hattan üç relic o hattın",
      "Bir hattın üç relic'i o hattın", "U7"),
+    # KARAR 116 eki f–g — eşya türü relic TR'de RELIC; derece «Kalıntı» kalır
+    ("M26 Tally «İLK KAZANILMIŞ RELİK» geri döner", TALLY, '"İLK KAZANILMIŞ RELIC"', '"İLK KAZANILMIŞ RELİK"', "U10"),
+    ("M27 kimlik başlığı tür rolünde «%d KALINTI» geri döner", TR, '"%d RELIC · KAZANILACAK UNVAN: %@"',
+     '"%d KALINTI · KAZANILACAK UNVAN: %@"', "U10"),
+    ("M28 yumuşamış «reliği» başka tabloda", TR, SIFIR, '"a11y.relics.zero" = "Henüz reliği yok, başlamadı";', "U10"),
+    ("M29 tür rolünde «kalıntı» başka anahtarda", TR, SIFIR, '"a11y.relics.zero" = "Henüz kalıntı yok, başlamadı";', "U10"),
+    ("M30 Tally çoğul «relikler» geri döner", TALLY, "yaldızlanmış, her relic tutulmuş.", "yaldızlanmış, relikler tutulmuş.",
+     "U10"),
+    ("M31 nadirlik derecesi RELIC'e çekilir (DERECE istisnası bayat; KARAR 116 g)", TR,
+     '"sk.paket.nadirlik.relic" = "Kalıntı";', '"sk.paket.nadirlik.relic" = "Relic";', "U10"),
+    ("M32 ⓘ aynada derece dışı «relik» (envanter)", BILGI_INV, "destansı ya da kalıntı", "destansı ya da relik", "U10"),
+    ("M33 Server ayna dalgası gelir, AYNA_BEKLER istisnası kalır (bayat)", BILGI_CH,
+     "Doktrin relikleri düşmez; kazanılır.", "Doktrin hattından relic düşmez; kazanılır.", "U10"),
+    ("M34 Tally kanal cümlesi çapadan sapar «kazanılmış relic»", TALLY, "kazanılmış her relic,", "kazanılmış relic,", "U11"),
+    ("M35 L4 satırı onaysız defterden düşer", DEFTER, D_L4, "", "U12"),
+    ("M36 L4 satırları BEKLENEN'den düşer (ne BEKLENEN ne ONAY)", NOBET,
+     "BEKLENEN_369_L4 = frozenset(CAPA_L4)", "BEKLENEN_369_L4 = frozenset()", "U12"),
+    ("K1 kontrol: «bir kerelik» relik sayılmaz (söz başı sınırı)", TR, SIFIR,
+     '"a11y.relics.zero" = "Henüz relic yok, bir kerelik başlamadı";', "YESIL"),
     ("M15 kanonik nöbet istisnasız kalır (KEEPER OF → kırmızı)", KANON,
      "        if UNVAN_DESENI.search(e):\n            continue  # unvan ad tamlaması — çevrilmesi DOĞRU (Blok 369)\n", "",
      "KANON"),
@@ -88,7 +112,7 @@ def kos(nobet: pathlib.Path) -> tuple[int, str]:
 
 
 def main() -> int:
-    dosyalar = (TR, EN, TR_DICT, KANON, DEFTER, NOBET, A11Y, PAKET)
+    dosyalar = (TR, EN, TR_DICT, KANON, DEFTER, NOBET, A11Y, PAKET, TALLY, BILGI_CH, BILGI_INV)
     once = {p: sha(p) for p in dosyalar}
     kod, cikti = kos(NOBET)
     if kod != 0:
@@ -110,7 +134,10 @@ def main() -> int:
             return 1
         try:
             hedef.write_text(metin.replace(eski, yeni), encoding="utf-8")
-            if yasa == "KANON":
+            if yasa == "YESIL":
+                k, c = kos(NOBET)
+                tuttu = k == 0
+            elif yasa == "KANON":
                 k, c = kos(KANON)
                 tuttu = k != 0 and "KEEPER" in c
             else:
@@ -120,7 +147,7 @@ def main() -> int:
             hedef.write_bytes(asil)
         if tuttu:
             gecen += 1
-            print(f"✅ {ad} → 🔴 {yasa}")
+            print(f"✅ {ad} → {'🟢 kontrol' if yasa == 'YESIL' else '🔴 ' + yasa}")
         else:
             print(f"🔴 {ad}: beklenen {yasa} kırmızısı YOK (çıkış {k})")
             print("   " + c.strip().replace("\n", "\n   ")[:600])

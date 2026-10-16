@@ -3045,7 +3045,7 @@
 "orders.youAre" = "SEN · %@";
 "identity.opensWith" = "%@ SAHİPLİĞİYLE AÇILIR";
 "identity.investiture" = "ARTIK %@ YOLUNDASIN";
-"identity.relicsTitle" = "%d KALINTI · KAZANILACAK UNVAN: %@";
+"identity.relicsTitle" = "%d RELIC · KAZANILACAK UNVAN: %@";
 "market.tpsl.hint" = "Düz bir sayı gir, örn. 101000.5 — virgül yok, sembol yok.";
 
 /* ── Kuyruğun son dört kalemi: kimlik parça sayacı · dolum makbuzu ·

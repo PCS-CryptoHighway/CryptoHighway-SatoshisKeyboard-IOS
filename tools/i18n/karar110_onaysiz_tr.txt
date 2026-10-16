@@ -165,3 +165,14 @@
 # `ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings` dojo.worn.empty aynı bayt (gorunum_slotu Y8).
 # Onay 71 (DENETIM-TR-ONAY-71-RELIC-2026-10-16 §A): 3/3 ONAY → silindi; DÜZELT 0. Defter 0 satır.
 # Nöbette ONAY_369_L3 (unvan_369_guard U9 ters kural: deftere dönerse ya da değer U8 çapasından saparsa 🔴).
+# iOS Blok 369 ek (orkestra KARARI; KARAR 116 eki f–g · onay 72 §D-1 – D-2): eşya türü relic TR'de her yüzeyde RELIC —
+# «relik/relikler/RELİK» ve tür rolündeki «KALINTI» RELIC'e çekildi; İngilizce söze TR ek yok (KARAR 57 d: çoğul «her relic»,
+# sayıdan sonra tekil). Nadirlik derecesi «Kalıntı» ayrı rol, kaldı (DERECE istisnası). EN değişmez. RN Tally aynı bayt (RN Blok 369 L4).
+# Server ⓘ aynası `ch.activity.lfa.nasil[4]` «Doktrin relikleri» Server 372 ayna dalgasıyla gelir (AYNA_BEKLER).
+# Nöbet unvan_369_guard U10 (tür sözü) · U11 çapa · U12 defter. Onay sonra (onay 74, başka göz).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	identity.relicsTitle	%d RELIC · KAZANILACAK UNVAN: %@
+CryptoHighway/Localization/tr.lproj/Tally.strings	tally.source.relic	İLK KAZANILMIŞ RELIC
+CryptoHighway/Localization/tr.lproj/Tally.strings	tally.channel	Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış her relic, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.
+CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-shelf.desc	Yüz. Her relic burada saymaya başlar.
+CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-patient-hand.desc	Üç yüz elli. Hiçbir zincir sayısı buraya tek başına ulaşmaz. Relic, yaldızlı parça, tamamlanmış hat.
+CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-long-wall.desc	Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, her relic tutulmuş.
