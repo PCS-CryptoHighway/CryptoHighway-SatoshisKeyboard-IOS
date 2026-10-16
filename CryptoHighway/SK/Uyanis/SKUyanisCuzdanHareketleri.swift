@@ -14,8 +14,11 @@
 //  · boş        — Server `activity` geldi, 0 satır (`uyanis.cuzdan.hareket.bos`,
 //                 web `activity.emptyServer` ile aynı söz).
 //  · OFFLINE    — servis okunamadı YA DA eski Server `activity` göndermiyor
-//                 (`SKM3KokDurumu.offline.metin`); kapalı/hesap hâlleri kartın
-//                 sebep satırıyla aynı (sk_kapali_offline kalıbı). Satır uydurulmaz.
+//                 (`SKM3KokDurumu.offline.metin`); hesap hâli kartın sebep
+//                 satırıyla aynı (sk_kapali_offline kalıbı). 404 (modül bayrağı
+//                 kapalı) ürünün bayrak-kapalı sözü `SKM3KokDurumu.kapali.metin`:
+//                 aynı bayrak hareketleri de kapatır (orkestra KARARI onay 69 D-2;
+//                 bağlama kartı kendi «Hesap bağlama…» sözünü korur). Satır uydurulmaz.
 //
 //  ═══ ETİKET = KAYNAĞIN ADI (KARAR 115 §4.3) ═══════════════════════════════
 //  `uyanis.cuzdan.hareket.<KIND>` — EN/TR tablosu web 362 `account.json`
@@ -58,11 +61,11 @@ struct SKUyanisCuzdanHareketleri: View {
                 }
             } else {
                 // Servis sorulmadı/açılmadı ya da eski Server `activity` göndermiyor:
-                // sebep kartın sebep satırıyla aynı sözle (hesap · kapalı · OFFLINE).
+                // sebep: hesap · 404 bayrak kapalı (onay 69 D-2) · OFFLINE.
                 Text(servis.acik == nil
                      ? SKM3KokDurumu.soruluyor.metin
                      : (servis.hesap ? SKM3KokDurumu.hesap.metin
-                        : (servis.kapali ? SKUyanisMetin.t("uyanis.cuzdan.kapali") : SKM3KokDurumu.offline.metin)))
+                        : (servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)))
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSoluk)
                     .frame(maxWidth: .infinity, alignment: .leading)

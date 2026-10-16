@@ -102,6 +102,13 @@ MUTASYON = [
     ("M26 web'in adladığı tür IOS_EK'e geri yazılır (W1 IOS_EK artık web'de)", NOBET,
      "IOS_EK: dict[str, tuple[str, str]] = {\n}",
      "IOS_EK: dict[str, tuple[str, str]] = {\n    'SK_TRAIN_REWARD': ('Train reward', 'Train ödülü'),\n}", True),
+    # Onay 69 D-2 (orkestra KARARI): bölümün 404 hâli bayrak-kapalı sözü; bağlama kartı kendi sözünü korur.
+    ("M27 bölümün 404 hâli bağlama sözüne döner (S1 onay 69 D-2)", GORUNUM,
+     "(servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)",
+     "(servis.kapali ? SKUyanisMetin.t(\"uyanis.cuzdan.kapali\") : SKM3KokDurumu.offline.metin)", True),
+    ("M28 sınır: bağlama kartı da bayrak-kapalı sözüne geçer (S1 onay 69 D-2)", SAHNE,
+     "(servis.kapali ? SKUyanisMetin.t(\"uyanis.cuzdan.kapali\") : SKM3KokDurumu.offline.metin)",
+     "(servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)", True),
     ("C1 görünümde yorum değişir (kontrol)", GORUNUM,
      "//  M0 `frag.wallet` › ACTIVITY kartı", "//  M0 `frag.wallet` › ACTIVITY kartı (kontrol)", False),
     ("C2 TR etiket web baytıyla aynı kalır, defter aynı (kontrol)", TR,
