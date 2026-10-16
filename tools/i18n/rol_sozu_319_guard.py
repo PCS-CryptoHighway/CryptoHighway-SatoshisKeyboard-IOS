@@ -519,11 +519,12 @@ LX_BETIMLEME: dict[tuple[str, str], str] = {
 # Onay 57 §B-1: `lfk.items.empty` betimleme değil koşunun adı → istisnadan çıktı (enYedek'te de istisna yok).
 LX_SKM4_BETIMLEME: set[str] = set()
 # Onay 57 §B-1 (DENETIM-TR-ONAY-57-2026-10-16; KARAR 57 + 114 a): anahtar → (EN, TR); EN aynı zamanda enYedek.
-# TR satırı defterde (onay 58).
+# Onay 58 §B-1 (orkestra KARARI, KARAR 57 + 58 b): TR "drop roll" = «atış» («zar atılır» → «bir düşüş atılır» ·
+# «LASER zarın» → «LASER atışın»; web lfk:items.empty baytı); EN değişmez. TR satırı defterde (onay 59).
 BEKLENEN_57_B1: dict[str, tuple[str, str]] = {
     "lfk.items.empty": (
         "Build a combo: a drop rolls the first time a run's combo reaches 10, 20, 30 and 40, and your first LASER roll is a sure item.",
-        "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk LASER zarın kesin eşyadır."),
+        "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında bir düşüş atılır; ilk LASER atışın kesin eşyadır."),
 }
 SKM4_GIRIS = re.compile(r'^\s*"([^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"')  # anahtar adı taranmaz, yalnız değer
 # Onay 56 §D-1: odak gücü olmayan eşyanın güç satırı (`SKLsaEkrani.swift` yuvaTusu) — web `focus.reflexOnly`

@@ -424,12 +424,12 @@ MUTASYON = [
      "# değer çapalarla bayt bayt).\n",
      "# değer çapalarla bayt bayt).\nCryptoHighway/Localization/tr.lproj/SKLfk.strings\tlsa.power.reflexOnly\tyalnız LASER\n", True),
     # Onay 57 §B-1: lfk.items.empty koşunun adı LASER (LX_BETIMLEME'den çıktı) · ÇAPA 57 B-1 · yeni defter satırı
-    ("M155 TR lfk.items.empty «ilk refleks zarın»a döner (LX küçük + ÇAPA 57 B-1 + K1 bayat)", LFK_TR_T,
-     "; ilk LASER zarın kesin eşyadır.", "; ilk refleks zarın kesin eşyadır.", True),
+    ("M155 TR lfk.items.empty «ilk refleks atışın»a döner (LX küçük + ÇAPA 57 B-1 + K1 bayat)", LFK_TR_T,
+     "; ilk LASER atışın kesin eşyadır.", "; ilk refleks atışın kesin eşyadır.", True),
     ("M156 EN enYedek \"first reflex roll\"a döner (LX Swift küçük + ÇAPA 57 B-1 enYedek)", SKM4,
      "and your first LASER roll is a sure item.", "and your first reflex roll is a sure item.", True),
     ("M157 §B-1 yeni TR satırı defterden düşer (K1 onay bekler)", DEFTER,
-     "CryptoHighway/Localization/tr.lproj/SKLfk.strings\tlfk.items.empty\tKombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk LASER zarın kesin eşyadır.\n", "", True),
+     "CryptoHighway/Localization/tr.lproj/SKLfk.strings\tlfk.items.empty\tKombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında bir düşüş atılır; ilk LASER atışın kesin eşyadır.\n", "", True),
     # Onay 57 D-3 (orkestra KARARI, KARAR 57): afiş TR çoğul · onay 56 yeniden açık (ACILAN_57_D3)
     ("M158 TR afiş tekil «KOŞUSUNDA»ya döner (ÇAPA 353 LX + K1 bayat)", LFK_TR_T,
      '"lsa.banner.reflexOnly" = "%@ LASER KOŞULARINDA ÇALIŞIR";', '"lsa.banner.reflexOnly" = "%@ LASER KOŞUSUNDA ÇALIŞIR";', True),

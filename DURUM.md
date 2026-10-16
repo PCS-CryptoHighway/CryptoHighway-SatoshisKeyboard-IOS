@@ -4,6 +4,7 @@
 
 ## 2026-10-16 · iOS onay 58 §L + §B-1 + §B-3 (aynı dal `sk-ios-kesme-317`, 0f1f68c0 üstüne; `DENETIM-TR-ONAY-58-2026-10-16.md`, başka göz; orkestra KARARI KARAR 57 + 58 b: "drop roll" TR kanonu «atış», «zar» forge zarı rolünde; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(1) Onay 58 §L ✓** (KARAR 81 c): iOS 1/2 ONAY (`lsa.banner.reflexOnly` «%@ LASER KOŞULARINDA ÇALIŞIR», §A #2) defterden çıktı → `rol_sozu_319` **ONAY58** ters kural + değer bayt bayt; `ACILAN_57_D3` **boşaldı** (ONAY56 yeniden 56). Mutasyon **183/183** (M159 artık «onaylı afiş deftere döner»). Build ve tam nöbet bu bölümün son adımında (uçta).
+- **(2) §B-1 DÜZELT ✓** (orkestra KARARI · KARAR 57 + 58 b): `lfk.items.empty` TR «… ulaştığında **bir düşüş atılır**; ilk LASER **atışın** kesin eşyadır.» (§B-1 bayt bayt = web `lfk:items.empty`; EN ve enYedek değişmez). `BEKLENEN_57_B1` TR yeni bayt; satır yeni baytla defterde kalır (onay 59).
 
 ## 2026-10-16 · iOS onay 57 §L + §B-1 + D-3 (aynı dal `sk-ios-kesme-317`, e547d40a üstüne; `DENETIM-TR-ONAY-57-2026-10-16.md`, başka göz; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **(1) Onay 57 §L ✓** (KARAR 81 c): iOS 1/1 ONAY (`lsa.power.reflexOnly` «yalnız LASER», §A.2 #11) defterden çıktı → defter **0 veri satırı**; `rol_sozu_319` **ONAY57** ters kural + değer bayt bayt (`BEKLENEN_D1_56` çapası kalır). Mutasyon **178/178** (M154 artık «onaylı satır deftere döner»). Yalnız `tools/` + defter; build ve tam nöbet bu bölümün son adımında (uçta).

@@ -119,9 +119,12 @@
 # iOS onay 57 §B-1 (DENETIM-TR-ONAY-57-2026-10-16; KARAR 57 + 114 a): lfk.items.empty «ilk refleks zarın» koşunun adı
 # (Server lfa.drops.nasil[3] + web aynı rol LASER) → §B-1 baytı, tek sözcük; EN "first LASER roll" (enYedek aynı; TR değil).
 # rol_sozu_319 LX_BETIMLEME'den çıktı, ÇAPA 57 B-1. Onay sonra (onay 58, başka göz).
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.items.empty	Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk LASER zarın kesin eşyadır.
 # iOS onay 57 D-3 (orkestra KARARI; KARAR 57 — EN "WORKS IN LASER RUNS" çoğulu ile birebir; web focus.banner.reflexOnly
 # 6e6f983 «{{item}} LASER KOŞULARINDA ÇALIŞIR» baytı): lsa.banner.reflexOnly tekil «KOŞUSUNDA» → çoğul «KOŞULARINDA».
 # Onay 56 onayı yeniden açık (rol_sozu_319 ACILAN_57_D3). Onay sonra (onay 58, başka göz).
 # Onay 58 (DENETIM-TR-ONAY-58-2026-10-16 §A #2, başka göz; KARAR 81 c): 1/2 ONAY (lsa.banner.reflexOnly «%@ LASER
 # KOŞULARINDA ÇALIŞIR») → silindi; nöbette ONAY58 (ters kural), ACILAN_57_D3 kapandı. lfk.items.empty DÜZELT (§B-1) defterde kalır.
+# iOS onay 58 §B-1 DÜZELT (orkestra KARARI; KARAR 57 + 58 b — "drop roll" TR kanonu «atış», Server ⓘ lfa.drops tek kaynak;
+# «zar» forge zarı rolünde): lfk.items.empty «zar atılır» → «bir düşüş atılır» · «LASER zarın» → «LASER atışın» (web
+# lfk:items.empty baytı); EN değişmez. Satır yeni baytla defterde kalır, onay sonra (onay 59, başka göz).
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.items.empty	Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında bir düşüş atılır; ilk LASER atışın kesin eşyadır.

@@ -129,7 +129,7 @@
 "lfk.unequip" = "ÇIKAR";
 "lfk.equipped" = "KUŞANILI";
 "lfk.items" = "LFK EŞYALARIN · %d";
-"lfk.items.empty" = "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında zar atılır; ilk LASER zarın kesin eşyadır.";
+"lfk.items.empty" = "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında bir düşüş atılır; ilk LASER atışın kesin eşyadır.";
 "lfk.items.empty.title" = "Henüz eşya yok";
 "lfk.loadout" = "DONANIM · GÜÇLER YALNIZ LFK'DA ÇALIŞIR";
 "lfk.rarity.common" = "Sıradan";
