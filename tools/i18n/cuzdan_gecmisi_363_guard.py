@@ -114,6 +114,7 @@ IZ_361 = ("TRIAL_GRANT", "TALLY_MARK", "STREAK_MILESTONE", "IDENTITY_RENAME", "S
 SERVER_361_ALANLAR = ("kind", "usdCents", "gold", "items", "createdAt")
 SERVER_361_KALEM = ("itemCode", "quantity")
 
+# Web 362 `src/i18n/{en,tr}/account.json` › `activity.kind.*` — dal `w-laser-349` ucu 642364c (origin aynı, 10-16 ölçüldü).
 WEB_362: dict[str, tuple[str, str]] = {
     'SK_STARTER_PACK': ('Starter pack', 'Başlangıç paketi'),
     'SK_STARTER_KIT': ('Starter kit', 'Başlangıç kiti'),
@@ -163,13 +164,22 @@ WEB_362: dict[str, tuple[str, str]] = {
     'MINIGAME_REWARD': ('Game reward', 'Oyun ödülü'),
     'SEASON_REWARD': ('Highway Pass reward', 'Highway Pass ödülü'),
     'SEASON_PASS_GRANT': ('Premium Pass', 'Premium Pass'),
-    'EVENT_REWARD': ('Live Event reward', 'Canlı Etkinlik ödülü'),
+    'EVENT_REWARD': ('Live Events reward', 'Canlı Etkinlikler ödülü'),
     'VIP_STIPEND': ('VIP stipend', 'VIP ödeneği'),
     'ORDER_REWARD': ('Convergence win', 'Convergence galibiyeti'),
-    'TRADE_SETTLEMENT': ('Trade settlement', 'Trade kapanışı'),
+    'TRADE_SETTLEMENT': ('Trade settlement', 'İşlem kapanışı'),
     'MARKET_FILL': ('Market fill', 'Piyasa dolumu'),
     'SUBSCRIPTION_STIPEND': ('Subscription stipend', 'Abonelik ödeneği'),
     'ADMIN_ADJUSTMENT': ('Balance correction', 'Bakiye düzeltmesi'),
+    'SK_LEGEND_SHIELD': ('Daily shield', 'Günlük kalkan'),
+    'SK_EVENT_PAYOUT': ('Event market payout', 'Olay piyasası ödemesi'),
+    'SK_LFK_FORGE_COST': ('LFK + and reforge strike', 'LFK + ve reforge vuruşu'),
+    'SK_M4_COSMETIC': ('Cosmetic reward', 'Kozmetik ödülü'),
+    'SK_TRAIN_REWARD': ('Train reward', 'Train ödülü'),
+    'SK_H2O_TOPUP': ('H2O purchase', 'H2O alımı'),
+    'SK_AD_H2O': ('Ad H2O reward', 'Reklam H2O ödülü'),
+    'SK_COIN_KASA_BUY': ('Live price desk buy', 'Canlı fiyat masası alımı'),
+    'SK_COIN_KASA_SELL': ('Live price desk sell', 'Canlı fiyat masası satışı'),
     'other': ('Game activity', 'Oyun hareketi'),
 }
 WEB_362_BOS = ('No activity yet. The starter pack, packs, Quantum Reforge strikes and rewards show up here as the game server records them.', 'Henüz hareket yok. Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.')
