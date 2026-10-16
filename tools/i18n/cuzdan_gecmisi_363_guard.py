@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+"""CÜZDAN GEÇMİŞİ NÖBETİ — iOS Blok 363 (DERSLER KARAR 115 S3; Server Blok 361 · web Blok 362)
+
+═══ NEDEN ═════════════════════════════════════════════════════════════════
+ `KARAR-NOTU-CUZDAN-GECMISI-2026-10-16.md` §1.3 ölçtü: `/sk/wallet` `activity[]`
+ döndürüyor (Server 359/361), iOS `SKCuzdanDurumuDTO` alanı çözmüyor, sheet
+ satır çizmiyor; M0 cüzdan sheet'inde ACTIVITY bölümü (ⓘ `wallet.activity`)
+ çizili. KARAR 115: "iOS ve RN `activity` alanını çözüp M0'daki ACTIVITY
+ bölümünü çizer; etiket kaynağın adıdır; 'Game activity' yalnız bilinmeyen tür."
+
+═══ YASALAR ═══════════════════════════════════════════════════════════════
+  D1 DTO — `SKCuzdanDurumuDTO.activity: [SKCuzdanHareketDTO]?` (add-only,
+     opsiyonel: eski Server göndermezse bölüm OFFLINE'ı dürüstçe yazar);
+     `SKCuzdanHareketDTO` alanları Server kökü `CuzdanGovdesi.activity`
+     (`cuzdan.service.ts`) ile BİREBİR (kind · usdCents · gold · items ·
+     createdAt), `SKCuzdanKalemDTO` = `{itemCode, quantity}`. Kök `activity`
+     taşımıyorsa ÖLÇÜLEMEDİ değil — çapa `SERVER_361_ALANLAR` ile ölçülür.
+  E1 EŞLEME TAM — Server `EconomyMutationKind` (kök enum ∪ çapa `KINDS_361`,
+     71 tür) eksi iz türleri (kök `ETKINLIK_DISI_TURLERI`; kökte yoksa çapa
+     `IZ_361`, 7 tür): kalan HER türün `uyanis.cuzdan.hareket.<KIND>` satırı
+     EN + TR tabloda ve `SKUyanisMetin.enYedek`te var; iz türlerinin satırı
+     YOK (satır olmaz, etiket de olmaz); `…hareket.diger` ("Game activity")
+     var. Üçüncü hâl (enum'da olup ne görünür ne iz) kırmızı.
+  W1 WEB 362 — web `account.json` `activity.kind.*` (yerel 900e486, origin'e
+     henüz çıkmadı) EN ve TR söz iOS'ta BAYT BAYT aynı (KARAR 57: aynı rol
+     aynı söz). Adlı sapma yalnız `WEB_SAPMA`da (gerekçeyle); sapma web'le
+     eşitlenirse bayat 🔴. Web'de olmayan 9 tür `IOS_EK` (web dilimine rapor).
+     Boş hâl `uyanis.cuzdan.hareket.bos` = web `activity.emptyServer`;
+     kalem satırları (`kalem.gold/h2o/copy/boost/klavye/master/kozmetik`)
+     web `activity.gold/item.*` ile aynı söz (`{{n}}` ↔ `%@`).
+  L1 LİTERAL 0 — `SKUyanisCuzdanHareketleri.swift`te oyuncuya görünen metin
+     literali 0: harf taşıyan her literal ya `uyanis.*` anahtarıdır (EN + TR
+     tabloda ve enYedek'te VAR) ya `TEKNIK` kümesindedir (ⓘ kimliği ·
+     eşya kodu · tarih biçimi · saat dilimi). ⓘ `SKBilgiDugmesi(kimlik:
+     "wallet.activity")` var.
+  S1 SHEET — `SKUyanisBaglantiSahnesi.swift` cüzdan sheet'i
+     `SKUyanisCuzdanHareketleri(` çizer; bölüm üç hâli adıyla taşır:
+     `durum?.activity` (liste) · `uyanis.cuzdan.hareket.bos` (boş) ·
+     `SKM3KokDurumu.offline.metin` (okunamadı / eski Server).
+  I1 ⓘ AYNASI — iOS `wallet.icerik.json` + `.tr.json` › `wallet.activity`
+     Server kökü ile bayt bayt (ayna.py kuralı). SERVER_ONCE: Server 361
+     (cdd24ec6) ⓘ cümlesini KARAR 115 §4.2 ile yeniledi (`BILGI_361`); dalın
+     kökü (313) henüz taşımıyor → iOS kök metnini taşır. Kök `BILGI_361`i
+     yazınca 🔴 «SERVER 361 İNDİ → `ayna.py --yaz`, istisnayı sil».
+  Y1 YEDEK — `uyanis.cuzdan.*` her EN satırı enYedek ile bayt bayt.
+  K1 DEFTER — yeni TR satırlar `karar110_onaysiz_tr.txt`te bayt bayt
+     (KARAR 81: onay başka göz; `rol_sozu_319` K1 tabloyla karşılaştırır).
+  V1 VAKUM — kök enum ≥ 71 · web tablosu ≥ 55 · EN tablo ≥ 150 satır ·
+     Server dosyaları okunur.
+Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
+Mutasyon: `SK_SUNUCU_WORKTREE=<kök> python3 tools/i18n/cuzdan_gecmisi_363_mutasyon.py`.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+KOK = Path(__file__).resolve().parents[2]
+UYG = KOK / "CryptoHighway"
+LOC = UYG / "Localization"
+SERVIS = UYG / "SK" / "Uyanis" / "SKUyanisCuzdanServisi.swift"
+GORUNUM = UYG / "SK" / "Uyanis" / "SKUyanisCuzdanHareketleri.swift"
+SAHNE = UYG / "SK" / "Uyanis" / "SKUyanisBaglantiSahnesi.swift"
+METIN = UYG / "SK" / "Uyanis" / "SKUyanisMetin.swift"
+EN = LOC / "en.lproj" / "SKUyanis.strings"
+TR = LOC / "tr.lproj" / "SKUyanis.strings"
+TR_AD = "CryptoHighway/Localization/tr.lproj/SKUyanis.strings"
+BILGI_EN = UYG / "SK" / "Bilgi" / "icerik" / "wallet.icerik.json"
+BILGI_TR = UYG / "SK" / "Bilgi" / "icerik-tr" / "wallet.icerik.tr.json"
+DEFTER = KOK / "tools" / "i18n" / "karar110_onaysiz_tr.txt"
+SRV_CUZDAN = "src/features/sk-cuzdan/cuzdan.service.ts"
+SRV_EKONOMI = "src/features/memoryCore/economy.service.ts"
+SRV_BILGI_EN = "src/content/sk/info/wallet.icerik.json"
+SRV_BILGI_TR = "src/content/sk/info-tr/wallet.icerik.tr.json"
+
+ONEK = "uyanis.cuzdan.hareket."
+DIGER = ONEK + "diger"
+BOS = ONEK + "bos"
+AN = ONEK + "an"
+BASLIK = "uyanis.cuzdan.hareketler"
+KALEM = {"gold": "uyanis.cuzdan.kalem.gold", "h2o": "uyanis.cuzdan.kalem.h2o", "copy": "uyanis.cuzdan.kalem.copy",
+         "boost": "uyanis.cuzdan.kalem.boost", "keyboard": "uyanis.cuzdan.kalem.klavye",
+         "master": "uyanis.cuzdan.kalem.master", "cosmetic": "uyanis.cuzdan.kalem.kozmetik",
+         "other": "uyanis.cuzdan.kalem.diger"}
+
+# Server 361 cdd24ec6 `EconomyMutationKind` (71) — çapa; kök enum bundan geriye düşemez.
+KINDS_361 = (
+    "DAILY_CHALLENGE_REWARD DAILY_RETURN_REWARD STREAK_DAILY_REWARD STREAK_MILESTONE QUEST_REWARD GENERIC_REWARD "
+    "IAP_GRANT LFA_HARVEST LFA_ULTIMATE_GOLD AD_REWARD MINIGAME_REWARD SEASON_REWARD SEASON_PASS_GRANT EVENT_REWARD "
+    "VIP_STIPEND ORDER_REWARD TRADE_SETTLEMENT MARKET_FILL SUBSCRIPTION_STIPEND ADMIN_ADJUSTMENT TRIAL_GRANT TALLY_MARK "
+    "IDENTITY_RENAME SHOWCASE_SLOT_PURCHASE NAME_COLOR_PURCHASE SK_STARTER_PACK SK_ARCADE_STAKE SK_ARCADE_PAYOUT "
+    "SK_ARCADE_REFUND SK_POSITION_OPEN SK_POSITION_CLOSE SK_LEGEND_CLAIM SK_LEGEND_SHIELD SK_VOTE_LOCK SK_VOTE_RETURN "
+    "SK_EVENT_BUY SK_EVENT_PAYOUT SK_EVENT_REFUND SK_LAUNCH_FEE SK_TOKEN_TRADE SK_CREATOR_FEES SK_MANIP_OPEN "
+    "SK_MANIP_CLOSE SK_INVITE_REWARD SK_GIFT_SEND SK_GIFT_CLAIM SK_GIFT_RETURN SK_LFK_REWARD SK_LFK_FORGE_COST "
+    "SK_FOCUS_STAKE SK_FOCUS_PAYOUT SK_MERGE_FALL_REWARD SK_ARENA_STAKE SK_ARENA_PAYOUT SK_ARENA_REFUND "
+    "SK_BTC_FALL_PAYOUT SK_M4_COSMETIC CARAVAN_OFFICIAL_PURCHASE SK_STARTER_KIT SK_FORGE_COST SK_PACK_OPEN "
+    "SK_PACK_BUYBACK SK_STREAK_REWARD SK_QUEST_REWARD SK_TRAIN_REWARD SK_TRIAL SK_H2O_TOPUP SK_AD_H2O "
+    "SK_CUTOFF_REWARD SK_COIN_KASA_BUY SK_COIN_KASA_SELL"
+).split()
+# Server 361 `ETKINLIK_DISI_TURLERI` (KARAR 115 S1): para taşımayan iz türleri — satır olmaz.
+IZ_361 = ("TRIAL_GRANT", "TALLY_MARK", "STREAK_MILESTONE", "IDENTITY_RENAME", "SHOWCASE_SLOT_PURCHASE",
+          "NAME_COLOR_PURCHASE", "CARAVAN_OFFICIAL_PURCHASE")
+SERVER_361_ALANLAR = ("kind", "usdCents", "gold", "items", "createdAt")
+SERVER_361_KALEM = ("itemCode", "quantity")
+
+WEB_362: dict[str, tuple[str, str]] = {
+    'SK_STARTER_PACK': ('Starter pack', 'Başlangıç paketi'),
+    'SK_STARTER_KIT': ('Starter kit', 'Başlangıç kiti'),
+    'SK_FORGE_COST': ('Quantum Reforge strike', 'Quantum Reforge vuruşu'),
+    'SK_PACK_OPEN': ('Pack opened', 'Paket açıldı'),
+    'SK_PACK_BUYBACK': ('Pack sold back', 'Paket geri satıldı'),
+    'SK_CUTOFF_REWARD': ('Cutoff reward', 'Kesim ödülü'),
+    'SK_STREAK_REWARD': ('Daily Streak reward', 'Daily Streak ödülü'),
+    'SK_QUEST_REWARD': ('Quest reward', 'Görev ödülü'),
+    'SK_TRIAL': ('Trial keyboard', 'Deneme klavyesi'),
+    'SK_POSITION_OPEN': ('Position opened', 'Pozisyon açıldı'),
+    'SK_POSITION_CLOSE': ('Position closed', 'Pozisyon kapandı'),
+    'SK_ARCADE_STAKE': ('Arcade entry', 'Arcade girişi'),
+    'SK_ARCADE_REFUND': ('Arcade refund', 'Arcade iadesi'),
+    'SK_ARCADE_PAYOUT': ('Arcade payout', 'Arcade ödemesi'),
+    'SK_ARENA_STAKE': ('PvP Arena stake', "PvP Arena'ya yatırılan"),
+    'SK_ARENA_REFUND': ('PvP Arena refund', 'PvP Arena iadesi'),
+    'SK_ARENA_PAYOUT': ('PvP Arena payout', 'PvP Arena ödemesi'),
+    'SK_EVENT_BUY': ('Event market stake', 'Olay piyasasına yatırılan'),
+    'SK_EVENT_REFUND': ('Event market refund', 'Olay piyasası iadesi'),
+    'SK_MANIP_OPEN': ('Manipulation position opened', 'Manipülasyon pozisyonu açıldı'),
+    'SK_MANIP_CLOSE': ('Manipulation position closed', 'Manipülasyon pozisyonu kapandı'),
+    'SK_TOKEN_TRADE': ('Token launch trade', 'Token lansmanı işlemi'),
+    'SK_LAUNCH_FEE': ('Token launch fee', 'Token lansmanı ücreti'),
+    'SK_CREATOR_FEES': ('Creator fees', 'Yaratıcı ücreti'),
+    'SK_LEGEND_CLAIM': ("Satoshi's Keyboard claim", "Satoshi's Keyboard alındı"),
+    'SK_VOTE_LOCK': ('Vote locked', 'Oy kilitlendi'),
+    'SK_VOTE_RETURN': ('Vote returned', 'Oy iade edildi'),
+    'SK_FOCUS_STAKE': ('Focus session stake', 'Odak seansına yatırılan'),
+    'SK_FOCUS_PAYOUT': ('Focus session payout', 'Odak seansı ödemesi'),
+    'SK_LFK_REWARD': ('LFK reward', 'LFK ödülü'),
+    'SK_MERGE_FALL_REWARD': ('Merge Fall reward', 'Merge Fall ödülü'),
+    'SK_BTC_FALL_PAYOUT': ('BTC Fall payout', 'BTC Fall ödemesi'),
+    'SK_INVITE_REWARD': ('Invite reward', 'Davet ödülü'),
+    'SK_GIFT_SEND': ('Gift sent', 'Hediye gönderildi'),
+    'SK_GIFT_CLAIM': ('Gift claimed', 'Hediye alındı'),
+    'SK_GIFT_RETURN': ('Gift returned', 'Hediye geri döndü'),
+    'LFA_HARVEST': ('Laser Yield', 'Laser Verimi'),
+    'DAILY_CHALLENGE_REWARD': ('Daily Op reward', 'Günlük Operasyon ödülü'),
+    'DAILY_RETURN_REWARD': ('Daily Return reward', 'Günlük Dönüş ödülü'),
+    'STREAK_DAILY_REWARD': ('Daily Streak reward', 'Daily Streak ödülü'),
+    'QUEST_REWARD': ('Daily Quests reward', 'Günlük Görevler ödülü'),
+    'GENERIC_REWARD': ('Reward', 'Ödül'),
+    'IAP_GRANT': ('Store purchase', 'Store alımı'),
+    'LFA_ULTIMATE_GOLD': ('LFA Gold bonus', 'LFA Gold bonusu'),
+    'AD_REWARD': ('Ad reward', 'Reklam ödülü'),
+    'MINIGAME_REWARD': ('Game reward', 'Oyun ödülü'),
+    'SEASON_REWARD': ('Highway Pass reward', 'Highway Pass ödülü'),
+    'SEASON_PASS_GRANT': ('Premium Pass', 'Premium Pass'),
+    'EVENT_REWARD': ('Live Event reward', 'Canlı Etkinlik ödülü'),
+    'VIP_STIPEND': ('VIP stipend', 'VIP ödeneği'),
+    'ORDER_REWARD': ('Convergence win', 'Convergence galibiyeti'),
+    'TRADE_SETTLEMENT': ('Trade settlement', 'Trade kapanışı'),
+    'MARKET_FILL': ('Market fill', 'Piyasa dolumu'),
+    'SUBSCRIPTION_STIPEND': ('Subscription stipend', 'Abonelik ödeneği'),
+    'ADMIN_ADJUSTMENT': ('Balance correction', 'Bakiye düzeltmesi'),
+    'other': ('Game activity', 'Oyun hareketi'),
+}
+WEB_362_BOS = ('No activity yet. The starter pack, packs, Quantum Reforge strikes and rewards show up here as the game server records them.', 'Henüz hareket yok. Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.')
+WEB_362_KALEM = {'h2o': ('{{n}} H2O', '{{n}} H2O'), 'copy': ('{{n}}x Copy Scroll', '{{n}}x Copy Scroll'), 'boost': ('{{n}}x Boost Scroll', '{{n}}x Boost Scroll'), 'keyboard': ('{{n}}x keyboard', '{{n}}x klavye'), 'master': ('{{n}}x Master', '{{n}}x Master'), 'cosmetic': ('{{n}}x cosmetic', '{{n}}x kozmetik'), 'other': ('{{n}}x {{code}}', '{{n}}x {{code}}')}
+WEB_362_GOLD = ('{{n}} gold', '{{n}} gold')
+
+# KARAR 57 (aynı rol her TR yüzeyde tek söz): web 362 TR'sinden adlı sapma.
+WEB_SAPMA: dict[str, tuple[str, str, str]] = {
+    # (iOS TR, web TR, gerekçe) — 900e486 ile boş: web 362 DAILY_CHALLENGE_REWARD TR'yi «Günlük Operasyon ödülü»
+    # (KARAR 57, iOS `chrome.dailyChallenge`) ve ORDER_REWARD'ı «Convergence galibiyeti» (KARAR 59 m) yazdı.
+}
+# Web 362'de olmayan türler — iOS adı kaynağın adıyla (KARAR 115 §4.3); web dilimine rapor.
+IOS_EK: dict[str, tuple[str, str]] = {
+    "SK_LEGEND_SHIELD": ("Satoshi's Keyboard shield", "Satoshi's Keyboard kalkanı"),
+    "SK_EVENT_PAYOUT": ("Event market payout", "Olay piyasası ödemesi"),
+    "SK_LFK_FORGE_COST": ("LFK forge strike", "LFK forge vuruşu"),
+    "SK_M4_COSMETIC": ("Royale cosmetic", "Royale kozmetiği"),
+    "SK_TRAIN_REWARD": ("Train reward", "Train ödülü"),
+    "SK_H2O_TOPUP": ("H2O purchase", "H2O alımı"),
+    "SK_AD_H2O": ("Ad H2O reward", "Reklam H2O ödülü"),
+    "SK_COIN_KASA_BUY": ("Live price desk buy", "Canlı fiyat masası alımı"),
+    "SK_COIN_KASA_SELL": ("Live price desk sell", "Canlı fiyat masası satışı"),
+}
+
+# Server 361 cdd24ec6 ⓘ `wallet.activity` › nedir (KARAR 115 §4.2) — dalın kökü yazınca SERVER İNDİ.
+BILGI_361 = "Every change the game ledger records to your balances, newest first."
+
+# L1: harf taşıyan literal yalnız bunlar olabilir (anahtar dışı).
+TEKNIK = {"wallet.activity", "H2O", "REFINEMENT_COPY_SCROLL", "REFINEMENT_BOOST_SCROLL", "SK_KEYBOARD", "SK_MASTER",
+          "SK_COSMETIC", "yyyy-MM-dd HH:mm", "en_US_POSIX", "UTC"}
+
+SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
+YEDEK_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)+)":\s*"((?:[^"\\]|\\.)*)",?\s*$', re.M)
+_KACIS = {"n": "\n", "t": "\t", '"': '"', "\\": "\\", "'": "'", "0": "\0"}
+
+
+def coz(s: str) -> str:
+    return re.sub(r"\\(.)", lambda m: _KACIS.get(m.group(1), m.group(1)), s)
+
+
+def tablo(p: Path) -> dict[str, str]:
+    return {coz(a): coz(v) for a, v in SATIR.findall(p.read_text(encoding="utf-8"))}
+
+
+def yedek(metin: str) -> dict[str, str]:
+    m = re.search(r"static let enYedek: \[String: String\] = \[(.*?)\n    \]", metin, re.S)
+    return {coz(a): coz(v) for a, v in YEDEK_SATIR.findall(m.group(1))} if m else {}
+
+
+def swift_literaller(metin: str) -> list[tuple[int, str]]:
+    """(satır, değer) — `//` ve `/* */` yorumları atlanır; `\\(…)` yer tutucu olur."""
+    cikti, i, n, satir, yorum = [], 0, len(metin), 1, 0
+    while i < n:
+        c = metin[i]
+        if c == "\n":
+            satir += 1
+            i += 1
+            continue
+        if yorum == 0 and metin.startswith("//", i):
+            j = metin.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if metin.startswith("/*", i):
+            yorum += 1
+            i += 2
+            continue
+        if yorum and metin.startswith("*/", i):
+            yorum -= 1
+            i += 2
+            continue
+        if yorum:
+            i += 1
+            continue
+        if c == '"':
+            j, govde, derin = i + 1, [], 0
+            while j < n:
+                d = metin[j]
+                if derin:
+                    if d == "(":
+                        derin += 1
+                    elif d == ")":
+                        derin -= 1
+                        if derin == 0:
+                            govde.append("⟨⟩")
+                    j += 1
+                    continue
+                if d == "\\":
+                    if metin.startswith("\\(", j):
+                        derin = 1
+                        j += 2
+                        continue
+                    govde.append(_KACIS.get(metin[j + 1], metin[j + 1]) if j + 1 < n else "")
+                    j += 2
+                    continue
+                if d == '"':
+                    break
+                if d == "\n":
+                    satir += 1
+                govde.append(d)
+                j += 1
+            cikti.append((satir, "".join(govde)))
+            i = j + 1
+            continue
+        i += 1
+    return cikti
+
+
+def enum_oku(ts: str) -> list[str]:
+    i = ts.find("export type EconomyMutationKind =")
+    if i < 0:
+        return []
+    out: list[str] = []
+    for line in ts[i:].splitlines()[1:]:
+        s = line.strip()
+        if s.startswith("|"):
+            m = re.match(r"\|\s*'([A-Z_0-9]+)'", s)
+            if m:
+                out.append(m.group(1))
+        elif s.startswith(("/", "*")) or s == "":
+            continue
+        else:
+            break
+    return out
+
+
+def iz_oku(ts: str) -> list[str] | None:
+    m = re.search(r"ETKINLIK_DISI_TURLERI[^=]*=\s*\[(.*?)\]", ts, re.S)
+    return re.findall(r"'([A-Z_0-9]+)'", m.group(1)) if m else None
+
+
+def server_alanlar(ts: str) -> tuple[list[str], list[str]] | None:
+    m = re.search(r"activity:\s*Array<\{(.*?)^\s*\}>;", ts, re.S | re.M)
+    if not m:
+        return None
+    blok = m.group(1)
+    ust = re.findall(r"^\s*(\w+):", blok, re.M)
+    k = re.search(r"items:\s*Array<\{([^}]*)\}>", blok)
+    return ust, (re.findall(r"(\w+):", k.group(1)) if k else [])
+
+
+def ios_alanlar(sw: str, ad: str) -> list[str] | None:
+    m = re.search(r"struct " + ad + r"\b[^{]*\{(.*?)\n\}", sw, re.S)
+    return re.findall(r"^\s*let (\w+):", m.group(1), re.M) if m else None
+
+
+def bilgi(p: Path) -> dict | None:
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))["sayfalar"]["wallet.activity"]
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def defter_oku() -> dict[tuple[str, str], str]:
+    out = {}
+    if DEFTER.is_file():
+        for s in DEFTER.read_text(encoding="utf-8").splitlines():
+            if s.strip() and not s.startswith("#"):
+                p = s.split("\t")
+                if len(p) == 3:
+                    out[(p[0], coz(p[1]))] = coz(p[2])
+    return out
+
+
+def main() -> int:
+    bulgu: list[str] = []
+    try:
+        sunucu = ortak_kok("ev")
+    except SystemExit:
+        raise
+    try:
+        srv_cuzdan = (sunucu / SRV_CUZDAN).read_text(encoding="utf-8")
+        srv_ekonomi = (sunucu / SRV_EKONOMI).read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"🔴 ÖLÇÜLEMEDİ: Server dosyası okunamadı ({sunucu.name}): {e}")
+        return 2
+    for p in (SERVIS, GORUNUM, SAHNE, METIN, EN, TR, BILGI_EN, BILGI_TR):
+        if not p.is_file():
+            bulgu.append(f"V1 dosya yok: {p.relative_to(KOK)}")
+    if bulgu:
+        print(f"🔴 cuzdan_gecmisi_363_guard: {len(bulgu)} bulgu")
+        for b in bulgu:
+            print("   ·", b)
+        return 1
+    servis = SERVIS.read_text(encoding="utf-8")
+    gorunum = GORUNUM.read_text(encoding="utf-8")
+    sahne = SAHNE.read_text(encoding="utf-8")
+    en, tr = tablo(EN), tablo(TR)
+    yd = yedek(METIN.read_text(encoding="utf-8"))
+
+    # D1 DTO
+    if not re.search(r"^\s*let activity: \[SKCuzdanHareketDTO\]\?", servis, re.M):
+        bulgu.append("D1 `SKCuzdanDurumuDTO.activity: [SKCuzdanHareketDTO]?` yok (add-only, opsiyonel)")
+    ios_h = ios_alanlar(servis, "SKCuzdanHareketDTO")
+    ios_k = ios_alanlar(servis, "SKCuzdanKalemDTO")
+    srv = server_alanlar(srv_cuzdan)
+    srv_h, srv_k = srv if srv else (list(SERVER_361_ALANLAR), list(SERVER_361_KALEM))
+    if srv is None:
+        bulgu.append(f"V1 Server kökü ({sunucu.name}) `CuzdanGovdesi.activity` taşımıyor — çapa 361 ile ölçüldü, "
+                     "ama kök bu bloğun önkoşulu olan Server 361'den geride")
+    for ad, got, bek in (("SKCuzdanHareketDTO", ios_h, srv_h), ("SKCuzdanKalemDTO", ios_k, srv_k)):
+        if got is None:
+            bulgu.append(f"D1 `struct {ad}` yok")
+        elif list(got) != list(bek):
+            bulgu.append(f"D1 `{ad}` alanları {got} ≠ Server {bek} (birebir, aynı sıra)")
+    for ad, got, bek in (("Server activity", srv_h, SERVER_361_ALANLAR), ("Server items", srv_k, SERVER_361_KALEM)):
+        if tuple(got) != tuple(bek):
+            bulgu.append(f"D1 {ad} alanları {got} ≠ çapa 361 {list(bek)} — Server sözleşmesi değişti, DTO ve çapa yenilenir")
+
+    # E1 eşleme
+    kok_enum = enum_oku(srv_ekonomi)
+    if len(kok_enum) < 71:
+        bulgu.append(f"V1 VAKUM kök enum {len(kok_enum)} < 71")
+    iz = iz_oku(srv_cuzdan)
+    if iz is None:
+        iz = list(IZ_361)
+        # Dalın kökü (313 zinciri) Server 361'den geride: iz listesi çapa ile ölçülür; not, bulgu değil.
+        print(f"ⓘ  kök {sunucu.name} `ETKINLIK_DISI_TURLERI` taşımıyor — iz listesi çapa 361 ({len(iz)})", file=sys.stderr)
+    hepsi = sorted(set(KINDS_361) | set(kok_enum))
+    gorunur = [k for k in hepsi if k not in iz]
+    for k in gorunur:
+        a = ONEK + k
+        for ad, t in (("EN", en), ("TR", tr), ("enYedek", yd)):
+            if a not in t or not t[a].strip():
+                bulgu.append(f"E1 {ad} {a} yok — tür görünür, etiketi yok (KARAR 115: etiket kaynağın adı)")
+    for k in iz:
+        if ONEK + k in en or ONEK + k in tr or ONEK + k in yd:
+            bulgu.append(f"E1 iz türü {k} etiket taşıyor — iz satır olmaz, etiket de olmaz (KARAR 115 S1)")
+    for a in (DIGER, BOS, AN, BASLIK, *KALEM.values()):
+        for ad, t in (("EN", en), ("TR", tr), ("enYedek", yd)):
+            if a not in t:
+                bulgu.append(f"E1 {ad} {a} yok")
+    fazla = [a for a in en if a.startswith(ONEK) and a[len(ONEK):] not in gorunur
+             and a not in (DIGER, BOS, AN)]
+    for a in fazla:
+        bulgu.append(f"E1 {a} tabloda var ama Server enum'unda görünür tür değil (yetim etiket)")
+
+    # W1 web 362
+    if len(WEB_362) < 55:
+        bulgu.append(f"V1 VAKUM web 362 tablosu {len(WEB_362)} < 55")
+    for k, (w_en, w_tr) in WEB_362.items():
+        if k == "other":
+            a = DIGER
+        elif k in gorunur:
+            a = ONEK + k
+        else:
+            bulgu.append(f"W1 web {k} iOS'ta görünür tür değil")
+            continue
+        if en.get(a) != w_en:
+            bulgu.append(f"W1 EN {a} «{en.get(a, '—')}» ≠ web «{w_en}»")
+        sapma = WEB_SAPMA.get(k)
+        if sapma:
+            if sapma[1] != w_tr:
+                bulgu.append(f"W1 SAPMA BAYAT {k}: web TR artık «{w_tr}» (istisna «{sapma[1]}» diyordu) — istisnayı yenile ya da sil")
+            if tr.get(a) != sapma[0]:
+                bulgu.append(f"W1 TR {a} «{tr.get(a, '—')}» ≠ sapma «{sapma[0]}» ({sapma[2]})")
+        elif tr.get(a) != w_tr:
+            bulgu.append(f"W1 TR {a} «{tr.get(a, '—')}» ≠ web «{w_tr}»")
+    for k, (e_en, e_tr) in IOS_EK.items():
+        if k in WEB_362:
+            bulgu.append(f"W1 IOS_EK {k} artık web'de — ek listesinden çıkar, web baytıyla ölç")
+        a = ONEK + k
+        if en.get(a) != e_en or tr.get(a) != e_tr:
+            bulgu.append(f"W1 IOS_EK {a} EN «{en.get(a, '—')}» TR «{tr.get(a, '—')}» ≠ ({e_en!r}, {e_tr!r})")
+    if en.get(BOS) != WEB_362_BOS[0] or tr.get(BOS) != WEB_362_BOS[1]:
+        bulgu.append(f"W1 boş hâl {BOS} web `activity.emptyServer` ile aynı değil")
+    for w, a in KALEM.items():
+        w_en, w_tr = WEB_362_GOLD if w == "gold" else WEB_362_KALEM[w]
+        bek_en = w_en.replace("{{n}}", "%1$@").replace("{{code}}", "%2$@") if w == "other" else w_en.replace("{{n}}", "%@")
+        bek_tr = w_tr.replace("{{n}}", "%1$@").replace("{{code}}", "%2$@") if w == "other" else w_tr.replace("{{n}}", "%@")
+        if en.get(a) != bek_en or tr.get(a) != bek_tr:
+            bulgu.append(f"W1 kalem {a} EN «{en.get(a, '—')}» TR «{tr.get(a, '—')}» ≠ web ({bek_en!r}, {bek_tr!r})")
+
+    # L1 literal 0 + anahtarlar
+    anahtarlar = set(re.findall(r'SKUyanisMetin\.t\("([^"]+)"\)', gorunum))
+    for a in sorted(anahtarlar):
+        for ad, t in (("EN", en), ("TR", tr), ("enYedek", yd)):
+            if a not in t:
+                bulgu.append(f"L1 görünümün anahtarı {a} {ad} tabloda yok")
+    for satir, lit in swift_literaller(gorunum):
+        if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{2,}", lit):
+            continue
+        if lit.startswith("uyanis.") and (lit in en or any(a.startswith(lit) for a in en)):
+            continue   # anahtar ya da anahtar öneki (`…hareket.` + kind)
+        if lit in TEKNIK:
+            continue
+        bulgu.append(f"L1 {GORUNUM.name} satır {satir} literal «{lit[:60]}» — oyuncu metni tablodan okunur (KARAR 23)")
+    if 'SKBilgiDugmesi(kimlik: "wallet.activity")' not in gorunum:
+        bulgu.append("L1 ⓘ `SKBilgiDugmesi(kimlik: \"wallet.activity\")` görünümde yok (M0 ACTIVITY başlığı ⓘ taşır)")
+    if ONEK + '" + ' not in gorunum.replace("\n", "") and f'"{ONEK}"' not in gorunum:
+        bulgu.append(f"L1 görünüm etiketi `{ONEK}<kind>` anahtarıyla okumuyor")
+    if f'"{DIGER}"' not in gorunum:
+        bulgu.append(f"L1 bilinmeyen tür için `{DIGER}` yedeği görünümde yok")
+
+    # S1 sheet (yorum satırları sayılmaz: kanıt kodda)
+    kod = "\n".join(l for l in gorunum.splitlines() if not l.strip().startswith("//"))
+    sahne_kod = "\n".join(l for l in sahne.splitlines() if not l.strip().startswith("//"))
+    if "SKUyanisCuzdanHareketleri(" not in sahne_kod:
+        bulgu.append("S1 cüzdan sheet'i `SKUyanisCuzdanHareketleri(` çizmiyor (M0 ACTIVITY bölümü)")
+    for parca, ad in (("durum?.activity", "liste"), (f'"{BOS}"', "boş hâl"), ("SKM3KokDurumu.offline.metin", "OFFLINE")):
+        if parca not in kod:
+            bulgu.append(f"S1 görünüm {ad} hâlini taşımıyor (`{parca}`)")
+
+    # I1 ⓘ aynası + SERVER_ONCE
+    srv_bilgi, ios_bilgi = {}, {}
+    for d, ios_p, srv_rel in (("en", BILGI_EN, SRV_BILGI_EN), ("tr", BILGI_TR, SRV_BILGI_TR)):
+        ios_bilgi[d] = bilgi(ios_p)
+        try:
+            srv_bilgi[d] = json.loads((sunucu / srv_rel).read_text(encoding="utf-8"))["sayfalar"]["wallet.activity"]
+        except (OSError, KeyError, ValueError):
+            srv_bilgi[d] = None
+        if ios_bilgi[d] is None or srv_bilgi[d] is None:
+            bulgu.append(f"I1 {d} ⓘ wallet.activity okunamadı (iOS {ios_bilgi[d] is not None} · Server {srv_bilgi[d] is not None})")
+    if srv_bilgi.get("en") and srv_bilgi["en"].get("nedir") == BILGI_361:
+        bulgu.append("I1 SERVER 361 İNDİ: kök ⓘ wallet.activity KARAR 115 §4.2 cümlesini taşıyor → "
+                     "`python3 tools/sk-bilgi/ayna.py --yaz` (EN + TR), `BILGI_361` istisnasını sil")
+    else:
+        for d in ("en", "tr"):
+            if ios_bilgi.get(d) is not None and srv_bilgi.get(d) is not None and ios_bilgi[d] != srv_bilgi[d]:
+                bulgu.append(f"I1 {d} ⓘ wallet.activity iOS ≠ Server kökü ({sunucu.name}) — ayna bayat ya da elle değişmiş")
+
+    # Y1 yedek
+    for a, v in en.items():
+        if a.startswith("uyanis.cuzdan.") and yd.get(a) != v:
+            bulgu.append(f"Y1 enYedek {a} «{yd.get(a, '—')[:40]}» ≠ EN tablo «{v[:40]}»")
+
+    # K1 defter
+    defter = defter_oku()
+    yeni_tr = [a for a in tr if a.startswith("uyanis.cuzdan.hareket") or a.startswith("uyanis.cuzdan.kalem")]
+    for a in yeni_tr:
+        v = defter.get((TR_AD, a))
+        if v is None:
+            bulgu.append(f"K1 DEFTER {a} onaysız defterde yok (KARAR 81: TR onay başka göz)")
+        elif v != tr[a]:
+            bulgu.append(f"K1 DEFTER BAYAT {a}: defter «{v[:40]}» ≠ tablo «{tr[a][:40]}»")
+
+    # V1
+    if len(en) < 150:
+        bulgu.append(f"V1 VAKUM EN SKUyanis {len(en)} < 150")
+    if len(gorunur) < 60:
+        bulgu.append(f"V1 VAKUM görünür tür {len(gorunur)} < 60")
+
+    ozet = (f"kök {sunucu.name} · enum {len(kok_enum)} · iz {len(iz)} · görünür {len(gorunur)} · web {len(WEB_362)} · "
+            f"sapma {len(WEB_SAPMA)} · iOS ek {len(IOS_EK)} · EN {len(en)} TR {len(tr)} · defter {len(yeni_tr)}")
+    if bulgu:
+        print(f"🔴 cuzdan_gecmisi_363_guard: {len(bulgu)} bulgu [{ozet}]")
+        for b in bulgu:
+            print("   ·", b)
+        return 1
+    print(f"✅ cuzdan_gecmisi_363_guard: DTO activity · {len(gorunur)} tür etiketli · web 362 sözü · literal 0 · ⓘ aynası [{ozet}]")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
