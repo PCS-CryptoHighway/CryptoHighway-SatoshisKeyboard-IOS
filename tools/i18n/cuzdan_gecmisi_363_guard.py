@@ -25,17 +25,17 @@
      henüz çıkmadı) EN ve TR söz iOS'ta BAYT BAYT aynı (KARAR 57: aynı rol
      aynı söz). Adlı sapma yalnız `WEB_SAPMA`da (gerekçeyle); sapma web'le
      eşitlenirse bayat 🔴. Web'de olmayan 9 tür `IOS_EK` (web dilimine rapor).
-     Boş hâl `uyanis.cuzdan.hareket.bos` = web `activity.emptyServer`;
+     Boş hâl başlık + sebep (`…bos.baslik` + `…bos`) = web `activity.emptyServer`;
      kalem satırları (`kalem.gold/h2o/copy/boost/klavye/master/kozmetik`)
      web `activity.gold/item.*` ile aynı söz (`{{n}}` ↔ `%@`).
   L1 LİTERAL 0 — `SKUyanisCuzdanHareketleri.swift`te oyuncuya görünen metin
      literali 0: harf taşıyan her literal ya `uyanis.*` anahtarıdır (EN + TR
      tabloda ve enYedek'te VAR) ya `TEKNIK` kümesindedir (ⓘ kimliği ·
-     eşya kodu · tarih biçimi · saat dilimi). ⓘ `SKBilgiDugmesi(kimlik:
+     eşya kodu · tarih biçimi · saat dilimi · glif adı). ⓘ `SKBilgiDugmesi(kimlik:
      "wallet.activity")` var.
   S1 SHEET — `SKUyanisBaglantiSahnesi.swift` cüzdan sheet'i
      `SKUyanisCuzdanHareketleri(` çizer; bölüm üç hâli adıyla taşır:
-     `durum?.activity` (liste) · `uyanis.cuzdan.hareket.bos` (boş) ·
+     `durum?.activity` (liste) · `emptyState` dört parça + `…hareket.bos` (boş) ·
      `SKM3KokDurumu.offline.metin` (okunamadı / eski Server).
   I1 ⓘ AYNASI — iOS `wallet.icerik.json` + `.tr.json` › `wallet.activity`
      Server kökü ile bayt bayt (ayna.py kuralı). SERVER_ONCE: Server 361
@@ -81,6 +81,8 @@ SRV_BILGI_TR = "src/content/sk/info-tr/wallet.icerik.tr.json"
 ONEK = "uyanis.cuzdan.hareket."
 DIGER = ONEK + "diger"
 BOS = ONEK + "bos"
+BOS_BASLIK = ONEK + "bos.baslik"
+BOS_KAPI = ONEK + "bos.kapi"
 AN = ONEK + "an"
 BASLIK = "uyanis.cuzdan.hareketler"
 KALEM = {"gold": "uyanis.cuzdan.kalem.gold", "h2o": "uyanis.cuzdan.kalem.h2o", "copy": "uyanis.cuzdan.kalem.copy",
@@ -172,14 +174,16 @@ WEB_362_GOLD = ('{{n}} gold', '{{n}} gold')
 
 # KARAR 57 (aynı rol her TR yüzeyde tek söz): web 362 TR'sinden adlı sapma.
 WEB_SAPMA: dict[str, tuple[str, str, str]] = {
-    # (iOS TR, web TR, gerekçe) — 900e486 ile boş: web 362 DAILY_CHALLENGE_REWARD TR'yi «Günlük Operasyon ödülü»
-    # (KARAR 57, iOS `chrome.dailyChallenge`) ve ORDER_REWARD'ı «Convergence galibiyeti» (KARAR 59 m) yazdı.
+    # (iOS TR, web TR, gerekçe). 900e486: web DAILY_CHALLENGE_REWARD «Günlük Operasyon ödülü» (KARAR 57) ve
+    # ORDER_REWARD «Convergence galibiyeti» (KARAR 59 m) yazdı; o iki sapma kapandı.
+    "TRADE_SETTLEMENT": ("İşlem kapanışı", "Trade kapanışı",
+                         "KARAR 103 a: trade = «işlem» (rol_sozu_319 TD) — web 362'ye rapor"),
 }
 # Web 362'de olmayan türler — iOS adı kaynağın adıyla (KARAR 115 §4.3); web dilimine rapor.
 IOS_EK: dict[str, tuple[str, str]] = {
     "SK_LEGEND_SHIELD": ("Satoshi's Keyboard shield", "Satoshi's Keyboard kalkanı"),
     "SK_EVENT_PAYOUT": ("Event market payout", "Olay piyasası ödemesi"),
-    "SK_LFK_FORGE_COST": ("LFK forge strike", "LFK forge vuruşu"),
+    "SK_LFK_FORGE_COST": ("LFK reforge strike", "LFK reforge vuruşu"),   # KARAR 57 f: forge = reforge
     "SK_M4_COSMETIC": ("Royale cosmetic", "Royale kozmetiği"),
     "SK_TRAIN_REWARD": ("Train reward", "Train ödülü"),
     "SK_H2O_TOPUP": ("H2O purchase", "H2O alımı"),
@@ -193,7 +197,7 @@ BILGI_361 = "Every change the game ledger records to your balances, newest first
 
 # L1: harf taşıyan literal yalnız bunlar olabilir (anahtar dışı).
 TEKNIK = {"wallet.activity", "H2O", "REFINEMENT_COPY_SCROLL", "REFINEMENT_BOOST_SCROLL", "SK_KEYBOARD", "SK_MASTER",
-          "SK_COSMETIC", "yyyy-MM-dd HH:mm", "en_US_POSIX", "UTC"}
+          "SK_COSMETIC", "yyyy-MM-dd HH:mm", "en_US_POSIX", "UTC", "tray"}   # tray = boş hâl glifi (SF Symbol)
 
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 YEDEK_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)+)":\s*"((?:[^"\\]|\\.)*)",?\s*$', re.M)
@@ -391,12 +395,12 @@ def main() -> int:
     for k in iz:
         if ONEK + k in en or ONEK + k in tr or ONEK + k in yd:
             bulgu.append(f"E1 iz türü {k} etiket taşıyor — iz satır olmaz, etiket de olmaz (KARAR 115 S1)")
-    for a in (DIGER, BOS, AN, BASLIK, *KALEM.values()):
+    for a in (DIGER, BOS, BOS_BASLIK, BOS_KAPI, AN, BASLIK, *KALEM.values()):
         for ad, t in (("EN", en), ("TR", tr), ("enYedek", yd)):
             if a not in t:
                 bulgu.append(f"E1 {ad} {a} yok")
     fazla = [a for a in en if a.startswith(ONEK) and a[len(ONEK):] not in gorunur
-             and a not in (DIGER, BOS, AN)]
+             and a not in (DIGER, BOS, BOS_BASLIK, BOS_KAPI, AN)]
     for a in fazla:
         bulgu.append(f"E1 {a} tabloda var ama Server enum'unda görünür tür değil (yetim etiket)")
 
@@ -427,8 +431,11 @@ def main() -> int:
         a = ONEK + k
         if en.get(a) != e_en or tr.get(a) != e_tr:
             bulgu.append(f"W1 IOS_EK {a} EN «{en.get(a, '—')}» TR «{tr.get(a, '—')}» ≠ ({e_en!r}, {e_tr!r})")
-    if en.get(BOS) != WEB_362_BOS[0] or tr.get(BOS) != WEB_362_BOS[1]:
-        bulgu.append(f"W1 boş hâl {BOS} web `activity.emptyServer` ile aynı değil")
+    # Boş hâl dört parça (bos_durum_altin_standart): başlık + sebep = web `activity.emptyServer` cümlesi.
+    for ad, t, w in (("EN", en, WEB_362_BOS[0]), ("TR", tr, WEB_362_BOS[1])):
+        birlesik = f"{t.get(BOS_BASLIK, '')}. {t.get(BOS, '')}"
+        if birlesik != w:
+            bulgu.append(f"W1 {ad} boş hâl başlık + sebep «{birlesik[:60]}» ≠ web `activity.emptyServer` «{w[:60]}»")
     for w, a in KALEM.items():
         w_en, w_tr = WEB_362_GOLD if w == "gold" else WEB_362_KALEM[w]
         bek_en = w_en.replace("{{n}}", "%1$@").replace("{{code}}", "%2$@") if w == "other" else w_en.replace("{{n}}", "%@")
@@ -462,9 +469,12 @@ def main() -> int:
     sahne_kod = "\n".join(l for l in sahne.splitlines() if not l.strip().startswith("//"))
     if "SKUyanisCuzdanHareketleri(" not in sahne_kod:
         bulgu.append("S1 cüzdan sheet'i `SKUyanisCuzdanHareketleri(` çizmiyor (M0 ACTIVITY bölümü)")
-    for parca, ad in (("durum?.activity", "liste"), (f'"{BOS}"', "boş hâl"), ("SKM3KokDurumu.offline.metin", "OFFLINE")):
+    for parca, ad in (("durum?.activity", "liste"), (f'"{BOS}"', "boş hâl"), ("private var emptyState: some View", "boş hâl sembolü (dört parça)"),
+                      ("SKM3KokDurumu.offline.metin", "OFFLINE")):
         if parca not in kod:
             bulgu.append(f"S1 görünüm {ad} hâlini taşımıyor (`{parca}`)")
+    if not re.search(r"\.isEmpty\s*\{\s*emptyState\b", kod):
+        bulgu.append("S1 `.isEmpty` dalı `emptyState` sembolüne devretmiyor (tek_bos_durum reçetesi: dalın içine çizim kaçıştır)")
 
     # I1 ⓘ aynası + SERVER_ONCE
     srv_bilgi, ios_bilgi = {}, {}

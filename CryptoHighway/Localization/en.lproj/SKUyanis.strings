@@ -140,7 +140,9 @@
    Etiket kaynağın adıdır; söz web 362 `account.json` `activity.kind.*` ile aynı
    (`cuzdan_gecmisi_363_guard` W1). Bilinmeyen tür `…hareket.diger`. */
 "uyanis.cuzdan.hareketler" = "ACTIVITY";
-"uyanis.cuzdan.hareket.bos" = "No activity yet. The starter pack, packs, Quantum Reforge strikes and rewards show up here as the game server records them.";
+"uyanis.cuzdan.hareket.bos" = "The starter pack, packs, Quantum Reforge strikes and rewards show up here as the game server records them.";
+"uyanis.cuzdan.hareket.bos.baslik" = "No activity yet";
+"uyanis.cuzdan.hareket.bos.kapi" = "What shows up here ›";
 "uyanis.cuzdan.hareket.an" = "%@ UTC";
 "uyanis.cuzdan.kalem.gold" = "%@ gold";
 "uyanis.cuzdan.kalem.h2o" = "%@ H2O";
@@ -193,7 +195,7 @@
 "uyanis.cuzdan.hareket.SK_GIFT_CLAIM" = "Gift claimed";
 "uyanis.cuzdan.hareket.SK_GIFT_RETURN" = "Gift returned";
 "uyanis.cuzdan.hareket.SK_LFK_REWARD" = "LFK reward";
-"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK forge strike";
+"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK reforge strike";
 "uyanis.cuzdan.hareket.SK_FOCUS_STAKE" = "Focus session stake";
 "uyanis.cuzdan.hareket.SK_FOCUS_PAYOUT" = "Focus session payout";
 "uyanis.cuzdan.hareket.SK_MERGE_FALL_REWARD" = "Merge Fall reward";

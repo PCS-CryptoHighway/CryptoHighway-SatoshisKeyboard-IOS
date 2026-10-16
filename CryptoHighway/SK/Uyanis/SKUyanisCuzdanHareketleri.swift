@@ -22,13 +22,16 @@
 //  `activity.kind.*` ile aynı söz; bilinmeyen tür "Game activity"
 //  (`…hareket.diger`). Tür listesi EN kanonik gövdede (`SKUyanisMetin.enYedek`);
 //  nöbet `cuzdan_gecmisi_363_guard` Server enum'uyla tam bölümlemeyi ölçer.
-//  Roller: etiket (`.etiket`) · satır metni (`.satirMetni`) · zaman (`.etiket`,
-//  ikincil soluk) — plan §0.3 rol kuralları; yeni stil yok.
+//  Roller: etiket (`.etiket`, soluk, tek satır) · satır metni (`.satirMetni`) ·
+//  zaman (`.etiket`) · boş hâl dört parça (`emptyState`) — plan §0.3 rol
+//  kuralları; yeni stil yok.
 //
 
 import SwiftUI
 
 struct SKUyanisCuzdanHareketleri: View {
+    @Environment(\.skBilgiAc) private var bilgiAc
+
     var body: some View {
         let servis = SKCuzdanServisi.ortak
         VStack(alignment: .leading, spacing: normalize(8)) {
@@ -42,10 +45,7 @@ struct SKUyanisCuzdanHareketleri: View {
             }
             if servis.acik == true, let satirlar = servis.durum?.activity {
                 if satirlar.isEmpty {
-                    Text(SKUyanisMetin.t("uyanis.cuzdan.hareket.bos"))
-                        .rdlYazi(.satirMetni)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    emptyState
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(satirlar.enumerated()), id: \.offset) { i, s in
@@ -75,6 +75,38 @@ struct SKUyanisCuzdanHareketleri: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// Dürüst boş (Server `activity == []`): dört parça (`bos_durum_altin_standart_guard`)
+    /// — glif · başlık · SEBEP (web `activity.emptyServer` cümlesi) · kapı ⓘ `wallet.activity`.
+    /// Satır uydurulmaz, "yakında" yazılmaz.
+    private var emptyState: some View {
+        HStack(alignment: .top, spacing: normalize(8)) {
+            Image(systemName: "tray")
+                .foregroundStyle(Color.rdlSoluk)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: normalize(2)) {
+                Text(SKUyanisMetin.t("uyanis.cuzdan.hareket.bos.baslik"))
+                    .rdlYazi(.satir)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlMetin)
+                Text(SKUyanisMetin.t("uyanis.cuzdan.hareket.bos"))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSoluk)
+                Button {
+                    SFXManager.shared.haptic(.light)
+                    bilgiAc(SKBilgiIstegi(kimlik: "wallet.activity", canli: []))
+                } label: {
+                    Text(SKUyanisMetin.t("uyanis.cuzdan.hareket.bos.kapi"))
+                        .rdlYazi(.satirMetni)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlVurgu)
+                        .frame(minHeight: normalize(44))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     private func satir(_ s: SKCuzdanHareketDTO) -> some View {
         VStack(alignment: .leading, spacing: normalize(2)) {
             HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
@@ -89,10 +121,12 @@ struct SKUyanisCuzdanHareketleri: View {
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(SKCuzdanHareketBicim.pozitif(s) ? Color.rdlVeri : Color.rdlSoluk)
             }
+            // Zaman: etiket rolü (10 px, soluk, tek satır) — rol kuralı, ikincil ton yok.
             Text(verbatim: SKCuzdanHareketBicim.an(s.createdAt))
                 .rdlYazi(.etiket)
                 .monospacedDigit()
-                .foregroundStyle(Color.rdlSolukIkincil)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
         }
         .padding(.vertical, normalize(6))
     }
@@ -133,7 +167,8 @@ enum SKCuzdanHareketBicim {
     static func tutar(_ s: SKCuzdanHareketDTO, dil: SKParaDili = AppLocale.paraDili) -> String {
         var parcalar: [String] = []
         if s.usdCents != 0 {
-            parcalar.append(SKSanalDolar.isaretli(Double(s.usdCents) / 100, dil: dil))
+            // PnL rolü: `SKSanalDolar.pnl` (sıfırda işaretsiz; `sk_pnl_renk_guard` R4a).
+            parcalar.append(SKSanalDolar.pnl(Double(s.usdCents) / 100, dil: dil))
         }
         if s.gold != 0 {
             parcalar.append(String(format: SKUyanisMetin.t("uyanis.cuzdan.kalem.gold"),

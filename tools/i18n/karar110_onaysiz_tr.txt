@@ -132,13 +132,17 @@
 # lfk:reflex.nextRoll / reflex.rollsDone ile bayt bayt); EN değişmez. rol_sozu_319 ZR. Onay sonra (onay 59, başka göz).
 # Onay 59 (DENETIM-TR-ONAY-59-2026-10-16 §A #1–#3, başka göz; KARAR 81 c): 3/3 ONAY (lfk.items.empty §B-1 · laser.hud.nextDrop ·
 # laser.hud.nextDrop.done §B-3) → silindi. Defter 0 satır; nöbette ONAY59 (ters kural).
-# iOS Blok 363 (orkestra 10-16; DERSLER KARAR 115 S3): cüzdan sheet'i ACTIVITY bölümü — 76 yeni TR satır
+# iOS Blok 363 (orkestra 10-16; DERSLER KARAR 115 S3): cüzdan sheet'i ACTIVITY bölümü — 78 yeni TR satır
 # (SKUyanis.strings): başlık · boş hâl · zaman · 8 kalem · 64 tür etiketi. Söz web 362 `account.json` TR'si ile bayt bayt
 # (yerel 900e486, origin'e çıkmadı; DAILY_CHALLENGE_REWARD «Günlük Operasyon ödülü» KARAR 57 · ORDER_REWARD «Convergence
-# galibiyeti» KARAR 59 m web'in kendi düzeltmeleri, adlı sapma 0);
+# galibiyeti» KARAR 59 m web'in kendi düzeltmeleri); adlı sapma 1: TRADE_SETTLEMENT «İşlem kapanışı» (KARAR 103 a trade = işlem;
+# web «Trade kapanışı» → web dilimine rapor); SK_LFK_FORGE_COST «LFK reforge vuruşu» (KARAR 57 f forge = reforge); boş hâl dört
+# parça: başlık «Henüz hareket yok» + sebep (web emptyServer'ın kalanı) + kapı «Burada ne görünür ›» (tam süit bulguları);
 # web'de olmayan 9 tür iOS adıyla (`cuzdan_gecmisi_363_guard` IOS_EK). Nöbet K1 + rol_sozu_319 K1. Onay sonra (başka göz).
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareketler	HAREKETLER
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.bos	Henüz hareket yok. Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.bos	Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.bos.baslik	Henüz hareket yok
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.bos.kapi	Burada ne görünür ›
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.an	%@ UTC
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.gold	%@ gold
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.h2o	%@ H2O
@@ -164,7 +168,7 @@ CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEASO
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.EVENT_REWARD	Canlı Etkinlik ödülü
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.VIP_STIPEND	VIP ödeneği
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.ORDER_REWARD	Convergence galibiyeti
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.TRADE_SETTLEMENT	Trade kapanışı
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.TRADE_SETTLEMENT	İşlem kapanışı
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.MARKET_FILL	Piyasa dolumu
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SUBSCRIPTION_STIPEND	Abonelik ödeneği
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.ADMIN_ADJUSTMENT	Bakiye düzeltmesi
@@ -191,7 +195,7 @@ CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_GI
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_GIFT_CLAIM	Hediye alındı
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_GIFT_RETURN	Hediye geri döndü
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LFK_REWARD	LFK ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LFK_FORGE_COST	LFK forge vuruşu
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LFK_FORGE_COST	LFK reforge vuruşu
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_FOCUS_STAKE	Odak seansına yatırılan
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_FOCUS_PAYOUT	Odak seansı ödemesi
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_MERGE_FALL_REWARD	Merge Fall ödülü

@@ -125,6 +125,9 @@ ISTISNA = {
     "sk.pro.baslik": "Pro yüzeyinin adı (MARKET OPS)",
     "lfa.card.activeTitle": "LFA marka yazısı \"Laser Focus & / Again\" — iki satıra bölünmüş ad",
     "Laser Focus! &": "LFA marka yazısı (1.3 cümle-anahtarı) — iki satıra bölünmüş ad",
+    # iOS Blok 363 (KARAR 115 S3): cüzdan hareket satırının zamanı "%@ UTC" — UTC saat dilimi adıdır, çevrilecek
+    # söz yok; TR'de `dayLedger.clock.day` «00:00 UTC’de döner» emsali; web `ActivityRow` iki dilde aynı.
+    "uyanis.cuzdan.hareket.an": "UTC saat dilimi adı + sayı; iki dilde aynı (dayLedger.clock.* emsali)",
 }
 
 # ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──

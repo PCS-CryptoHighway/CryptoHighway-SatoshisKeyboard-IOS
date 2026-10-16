@@ -139,7 +139,9 @@
 /* ═══ Cüzdan sheet'i · ACTIVITY (iOS Blok 363 · KARAR 115 S3) — TR TASLAK, onay başka göz
    (karar110_onaysiz_tr.txt); söz web 362 TR ile aynı, adlı sapma nöbette (W1). */
 "uyanis.cuzdan.hareketler" = "HAREKETLER";
-"uyanis.cuzdan.hareket.bos" = "Henüz hareket yok. Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.";
+"uyanis.cuzdan.hareket.bos" = "Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.";
+"uyanis.cuzdan.hareket.bos.baslik" = "Henüz hareket yok";
+"uyanis.cuzdan.hareket.bos.kapi" = "Burada ne görünür ›";
 "uyanis.cuzdan.hareket.an" = "%@ UTC";
 "uyanis.cuzdan.kalem.gold" = "%@ gold";
 "uyanis.cuzdan.kalem.h2o" = "%@ H2O";
@@ -165,7 +167,7 @@
 "uyanis.cuzdan.hareket.EVENT_REWARD" = "Canlı Etkinlik ödülü";
 "uyanis.cuzdan.hareket.VIP_STIPEND" = "VIP ödeneği";
 "uyanis.cuzdan.hareket.ORDER_REWARD" = "Convergence galibiyeti";
-"uyanis.cuzdan.hareket.TRADE_SETTLEMENT" = "Trade kapanışı";
+"uyanis.cuzdan.hareket.TRADE_SETTLEMENT" = "İşlem kapanışı";
 "uyanis.cuzdan.hareket.MARKET_FILL" = "Piyasa dolumu";
 "uyanis.cuzdan.hareket.SUBSCRIPTION_STIPEND" = "Abonelik ödeneği";
 "uyanis.cuzdan.hareket.ADMIN_ADJUSTMENT" = "Bakiye düzeltmesi";
@@ -192,7 +194,7 @@
 "uyanis.cuzdan.hareket.SK_GIFT_CLAIM" = "Hediye alındı";
 "uyanis.cuzdan.hareket.SK_GIFT_RETURN" = "Hediye geri döndü";
 "uyanis.cuzdan.hareket.SK_LFK_REWARD" = "LFK ödülü";
-"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK forge vuruşu";
+"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK reforge vuruşu";
 "uyanis.cuzdan.hareket.SK_FOCUS_STAKE" = "Odak seansına yatırılan";
 "uyanis.cuzdan.hareket.SK_FOCUS_PAYOUT" = "Odak seansı ödemesi";
 "uyanis.cuzdan.hareket.SK_MERGE_FALL_REWARD" = "Merge Fall ödülü";
