@@ -26,6 +26,8 @@ S = '"hero.epithet.streak" = "ALEVİN KORUYUCUSU";'
 C = '"hero.epithet.collector" = "RELIC KORUYUCUSU";'
 D_S = "CryptoHighway/Localization/tr.lproj/Localizable.strings\thero.epithet.streak\tALEVİN KORUYUCUSU\n"
 D_L3 = "CryptoHighway/Localization/tr.lproj/Localizable.strings\tinventory.summary.empty\t%@ — ilk relic seni bekliyor\n"
+D_SON71 = "# Nöbette ONAY_369_L3 (unvan_369_guard U9 ters kural: deftere dönerse ya da değer U8 çapasından saparsa 🔴).\n"
+A11Y_SON = "# a11y.relics.owned onay 4 yeni değerle geri kapandı: a11y_sabit_dize_guard.ONAYLI (A3 ters kural).\n"
 D_SON = "# (unvan_369_guard U6 ters kural: deftere dönerse ya da değer U4 çapasından saparsa 🔴).\n"
 
 # (ad, dosya, eski, yeni, beklenen yasa kodu; None = kanonik nöbet kırmızısı beklenir)
@@ -62,8 +64,12 @@ MUTASYON = [
      "<string>%2$d relic'ten %1$d elde</string>", "U7"),
     ("M20 Dōjō cümlesinin kalanı sapar (ek yok, çapa)", TR, "Aynı hattan üç relic o hattın dünyasını açar.",
      "Aynı hattan üç relic hattın dünyasını açar.", "U8"),
-    ("M21 L3 a11y defter satırı düşer (onay 71 bekler)", A11Y, "\na11y.relics.owned\n", "\n", "U9"),
-    ("M22 L3 strings defter satırı düşer", DEFTER, D_L3, "", "U9"),
+    ("M21 onaylı a11y satırı deftere döner (onay 71 ters kural)", A11Y, A11Y_SON, A11Y_SON + "a11y.relics.owned\n", "U9"),
+    ("M22 onaylı L3 satırı karar110 defterine döner (onay 71 ters kural)", DEFTER, D_SON71, D_SON71 + D_L3, "U9"),
+    ("M24 anahtar ONAY_369_L3'ten düşer (ne BEKLENEN ne ONAY)", NOBET,
+     "    ('CryptoHighway/Localization/tr.lproj/Localizable.strings', 'dojo.worn.empty'),\n", "", "U9"),
+    ("M25 onaylı a11y değeri çapadan sapar", TR_DICT, "<string>%2$d relic içinden %1$d elde</string>",
+     "<string>%2$d relic arasından %1$d elde</string>", "U8"),
     ("M23 görünüm slotu kanonik paketi «relic'i»ye döner", PAKET, "Aynı hattan üç relic o hattın",
      "Bir hattın üç relic'i o hattın", "U7"),
     ("M15 kanonik nöbet istisnasız kalır (KEEPER OF → kırmızı)", KANON,

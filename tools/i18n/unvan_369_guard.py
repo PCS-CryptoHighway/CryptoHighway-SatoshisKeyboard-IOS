@@ -76,8 +76,13 @@ CAPA_L3 = {
                                     'O zamana kadar dünya kuşandığın ekipmanı izler.',
     (TR_DICT_GORELI, 'a11y.relics.owned/r/other'): '%2$d relic içinden %1$d elde',
 }
-BEKLENEN_369_L3 = frozenset(CAPA_L3)
-ONAY_369_L3 = frozenset()
+# Onay 71 (DENETIM-TR-ONAY-71-RELIC-2026-10-16 §A, başka göz): 3/3 ONAY → defterlerden silindi, ONAY_369_L3'e geçti.
+BEKLENEN_369_L3 = frozenset()
+ONAY_369_L3 = frozenset({
+    ('CryptoHighway/Localization/tr.lproj/Localizable.strings', 'inventory.summary.empty'),
+    ('CryptoHighway/Localization/tr.lproj/Localizable.strings', 'dojo.worn.empty'),
+    ('CryptoHighway/Localization/tr.lproj/Localizable.stringsdict', 'a11y.relics.owned/r/other'),
+})
 
 
 def tr_yapraklari() -> dict:

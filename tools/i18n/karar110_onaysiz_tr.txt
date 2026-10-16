@@ -163,5 +163,5 @@
 # EN değişmez. Nöbet unvan_369_guard U7 (TR tablolarında relic'+ek 0) · U8 çapa · U9 defter. Onay sonra (onay 71, başka göz).
 # a11y.relics.owned satırının evi `a11y_onaysiz_tr.txt` (a11y_sabit_dize A3); burada yazılmaz. Görünüm slotu kanonik paketi
 # `ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings` dojo.worn.empty aynı bayt (gorunum_slotu Y8).
-CryptoHighway/Localization/tr.lproj/Localizable.strings	inventory.summary.empty	%@ — ilk relic seni bekliyor
-CryptoHighway/Localization/tr.lproj/Localizable.strings	dojo.worn.empty	Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.
+# Onay 71 (DENETIM-TR-ONAY-71-RELIC-2026-10-16 §A): 3/3 ONAY → silindi; DÜZELT 0. Defter 0 satır.
+# Nöbette ONAY_369_L3 (unvan_369_guard U9 ters kural: deftere dönerse ya da değer U8 çapasından saparsa 🔴).

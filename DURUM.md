@@ -2,6 +2,10 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS onay 71 §L L1 (aynı dal `sk-ios-unvan-369`, f43a8c76 üstüne; `DENETIM-TR-ONAY-71-RELIC-2026-10-16.md` §A, başka göz; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **Onay 71 ✓** (KARAR 81 c): L3'ün üç satırı 3/3 ONAY → `karar110_onaysiz_tr.txt` **2 → 0** · `a11y_onaysiz_tr.txt` **1 → 0**. `a11y_sabit_dize_guard.ONAYLI` onay 4 yeni değerle geri kapandı («%2$d relic içinden %1$d elde»). `unvan_369_guard`: `BEKLENEN_369_L3` boş · `ONAY_369_L3` üç anahtar açık yazılı. Metin değişmedi.
+- **Mutasyon** (ters kural önce kırmızı): `unvan_369` **25/25** (M21 a11y satırı deftere döner · M22 L3 satırı karar110'a döner · M24 anahtar ONAY_369_L3'ten düşer → 🔴 U9 · M25 onaylı değer sapar → 🔴 U8) · `a11y_sabit_dize` **19/19** (K10 onay 71 hâli · K19 ONAYLI değer sapar → 🔴 A3). `rol_sozu_319` K1 boş defterde ✅. Tam nöbet **463 / 0 kırmızı**.
+
 ## 2026-10-16 · iOS onay 70 §L L3 — relic'e takılı TR ek (orkestra KARARI; KARAR 57 d · 116 c; `DENETIM-TR-ONAY-70-UNVAN-2026-10-16.md` §D-1 – D-3; aynı dal `sk-ios-unvan-369`) · **`sk`ye BİRLEŞMEDİ**
 - **Ne (§D baytı):** `inventory.summary.empty` «%@ — ilk relic'in seni bekliyor» → «%@ — ilk relic seni bekliyor» · `dojo.worn.empty` «… Bir hattın üç relic'i o hattın …» → «… Aynı hattan üç relic o hattın …» (cümlenin kalanı mevcut bayt, fark yok) · `a11y.relics.owned` (stringsdict `other`; TR'de `one` yok) «%2$d relic'ten %1$d elde» → «%2$d relic içinden %1$d elde». EN değişmez.
 - **Aynı rol, aynı bayt:** görünüm slotu kanonik paketi `ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings` + `gorunum-slotu-icerik.json` + paket belgesi (gorunum_slotu Y8 AYNA). `a11y.relics.owned` onay 4 onayı yeniden açık: `a11y_sabit_dize_guard.ONAYLI` boş, satır `a11y_onaysiz_tr.txt`e döndü (a11y anahtarlarının evi); `a11y_sabit_dize_mutasyon` K9/K16/K17 çapası yeni metne (18/18).
