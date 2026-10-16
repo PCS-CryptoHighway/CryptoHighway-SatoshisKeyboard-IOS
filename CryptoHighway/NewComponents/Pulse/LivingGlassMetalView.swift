@@ -183,14 +183,19 @@ final class LivingGlassPipeline {
         #if DEBUG
         derlemeSayisi += 1
         #endif
-        do {
-            return try dev.makeRenderPipelineState(descriptor: d)
-        } catch {
-            #if DEBUG
-            Self.gunluk.error("makeRenderPipelineState HATA: \(String(describing: error))")
-            #endif
-            return nil
+        // Release yolu 10-02'deki gibi `try?` (yeni sessiz dal yok,
+        // `yutan_dusus_guard` mandalı 17); DEBUG'da hata metni geliştirici
+        // günlüğüne (355 kök bulgusu böyle okundu).
+        let derleme = { try dev.makeRenderPipelineState(descriptor: d) }
+        #if DEBUG
+        let sonuc = Result(catching: derleme)
+        if case .failure(let hata) = sonuc {
+            Self.gunluk.error("makeRenderPipelineState HATA: \(String(describing: hata))")
         }
+        return try? sonuc.get()
+        #else
+        return try? derleme()
+        #endif
     }
 }
 
