@@ -21,10 +21,11 @@
      EN + TR tabloda ve `SKUyanisMetin.enYedek`te var; iz türlerinin satırı
      YOK (satır olmaz, etiket de olmaz); `…hareket.diger` ("Game activity")
      var. Üçüncü hâl (enum'da olup ne görünür ne iz) kırmızı.
-  W1 WEB 362 — web `account.json` `activity.kind.*` (yerel 900e486, origin'e
-     henüz çıkmadı) EN ve TR söz iOS'ta BAYT BAYT aynı (KARAR 57: aynı rol
-     aynı söz). Adlı sapma yalnız `WEB_SAPMA`da (gerekçeyle); sapma web'le
-     eşitlenirse bayat 🔴. Web'de olmayan 9 tür `IOS_EK` (web dilimine rapor).
+  W1 WEB 362 — web `account.json` `activity.kind.*` (dal `w-laser-349` ucu
+     642364c, origin aynı; ayna 10-16 tazelendi) EN ve TR söz iOS'ta BAYT
+     BAYT aynı (KARAR 57: aynı rol aynı söz). Adlı sapma yalnız `WEB_SAPMA`da (gerekçeyle); sapma web'le
+     eşitlenirse bayat 🔴. Web'de olmayan tür `IOS_EK` (web dilimine rapor;
+     642364c'de 0: web 64 türün hepsini adlandırıyor).
      Boş hâl başlık + sebep (`…bos.baslik` + `…bos`) = web `activity.emptyServer`;
      kalem satırları (`kalem.gold/h2o/copy/boost/klavye/master/kozmetik`)
      web `activity.gold/item.*` ile aynı söz (`{{n}}` ↔ `%@`).
@@ -49,7 +50,7 @@
      ters kural (deftere dönerse 🔴; TR değer çivili bayt). §B DÜZELT 4
      yeni baytla defterde kaldı → onay 64 (DENETIM-TR-ONAY-64-IOS-2026-10-16)
      4/4 ONAY → `ONAY64` aynı ters kural; V1 74 + 4 = 78 (defter 0).
-  V1 VAKUM — kök enum ≥ 71 · web tablosu ≥ 55 · EN tablo ≥ 150 satır ·
+  V1 VAKUM — kök enum ≥ 71 · web tablosu ≥ 65 · EN tablo ≥ 150 satır ·
      Server dosyaları okunur.
 Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
 Mutasyon: `SK_SUNUCU_WORKTREE=<kök> python3 tools/i18n/cuzdan_gecmisi_363_mutasyon.py`.
@@ -186,33 +187,21 @@ WEB_362_BOS = ('No activity yet. The starter pack, packs, Quantum Reforge strike
 WEB_362_KALEM = {'h2o': ('{{n}} H2O', '{{n}} H2O'), 'copy': ('{{n}}x Copy Scroll', '{{n}}x Copy Scroll'), 'boost': ('{{n}}x Boost Scroll', '{{n}}x Boost Scroll'), 'keyboard': ('{{n}}x keyboard', '{{n}}x klavye'), 'master': ('{{n}}x Master', '{{n}}x Master'), 'cosmetic': ('{{n}}x cosmetic', '{{n}}x kozmetik'), 'other': ('{{n}}x {{code}}', '{{n}}x {{code}}')}
 WEB_362_GOLD = ('{{n}} gold', '{{n}} gold')
 
-# KARAR 57 (aynı rol her TR yüzeyde tek söz): web 362 TR'sinden adlı sapma.
+# KARAR 57 (aynı rol her TR yüzeyde tek söz): web 362 TR'sinden adlı sapma. Bugün boş — kural canlı kalır.
 WEB_SAPMA: dict[str, tuple[str, str, str]] = {
-    # (iOS TR, web TR, gerekçe). 900e486: web DAILY_CHALLENGE_REWARD «Günlük Operasyon ödülü» (KARAR 57) ve
-    # ORDER_REWARD «Convergence galibiyeti» (KARAR 59 m) yazdı; o iki sapma kapandı.
-    # Orkestra KARARI (onay 63 D-6, 10-16): TRADE_SETTLEMENT kanonu iOS «İşlem kapanışı» (KARAR 103 a + 104 c) — web/RN bu bayta.
-    "TRADE_SETTLEMENT": ("İşlem kapanışı", "Trade kapanışı",
-                         "KARAR 103 a + 104 c: trade = «işlem», kapanış; orkestra kanonu (onay 63 D-6) — web 362'ye rapor"),
-    # Onay 63 §B-3 (KARAR 57 K1 + 58 b): ürün adı çoğul «Canlı Etkinlikler» (page.liveEvents, ⓘ onay 62); web eşitlenince kalkar.
-    "EVENT_REWARD": ("Canlı Etkinlikler ödülü", "Canlı Etkinlik ödülü",
-                     "onay 63 §B-3: ürün adı «Canlı Etkinlikler» — web 362'ye rapor (§L L3)"),
+    # (iOS TR, web TR, gerekçe). Kapanan sapmalar (tarihçe):
+    # · 900e486: DAILY_CHALLENGE_REWARD «Günlük Operasyon ödülü» (KARAR 57), ORDER_REWARD «Convergence galibiyeti» (KARAR 59 m).
+    # · 5e97147 (ayna 642364c, 10-16): TRADE_SETTLEMENT «İşlem kapanışı» (orkestra kanonu onay 63 D-6, KARAR 103 a + 104 c)
+    #   ve EVENT_REWARD «Canlı Etkinlikler ödülü» (onay 63 §B-3) web'de iOS baytına geldi → BAYAT oldu, silindi.
 }
-# EN sapması (aynı kural EN'de; web eşitlenince BAYAT 🔴).
+# EN sapması (aynı kural EN'de; web eşitlenince BAYAT 🔴). 5e97147: EVENT_REWARD "Live Events reward" web'e geldi → silindi.
 WEB_SAPMA_EN: dict[str, tuple[str, str, str]] = {
-    "EVENT_REWARD": ("Live Events reward", "Live Event reward", "onay 63 §B-3: ürün adı \"Live Events\" — web 362'ye rapor"),
 }
-# Web 362'de olmayan türler — iOS adı kaynağın adıyla (KARAR 115 §4.3); web dilimine rapor.
+# Web 362'de olmayan türler — iOS adı kaynağın adıyla (KARAR 115 §4.3); web dilimine rapor. Bugün boş:
+# 5e97147 (ayna 642364c) dokuz türü iOS 293dcad6 + onay 63 §B baytıyla adlandırdı (SK_LEGEND_SHIELD · SK_EVENT_PAYOUT ·
+# SK_LFK_FORGE_COST · SK_M4_COSMETIC · SK_TRAIN_REWARD · SK_H2O_TOPUP · SK_AD_H2O · SK_COIN_KASA_BUY/SELL — kasa kanonu
+# orkestra onay 63 D-9, KARAR 22 d) → hepsi WEB_362 üzerinden ölçülür.
 IOS_EK: dict[str, tuple[str, str]] = {
-    "SK_LEGEND_SHIELD": ("Daily shield", "Günlük kalkan"),   # onay 63 §B-4: ⓘ legend adı (KARAR 58 b)
-    "SK_EVENT_PAYOUT": ("Event market payout", "Olay piyasası ödemesi"),
-    "SK_LFK_FORGE_COST": ("LFK + and reforge strike", "LFK + ve reforge vuruşu"),   # onay 63 §B-1: + ve reforge tek kind (57 f)
-    "SK_M4_COSMETIC": ("Cosmetic reward", "Kozmetik ödülü"),   # onay 63 §B-2: Merge Fall + Royale tek kayıt (§4.3 genel ad)
-    "SK_TRAIN_REWARD": ("Train reward", "Train ödülü"),
-    "SK_H2O_TOPUP": ("H2O purchase", "H2O alımı"),
-    "SK_AD_H2O": ("Ad H2O reward", "Reklam H2O ödülü"),
-    # Orkestra KARARI (onay 63 D-9, 10-16): Kasa türleri kanonu iOS «Canlı fiyat masası alımı/satışı» (KARAR 22 d).
-    "SK_COIN_KASA_BUY": ("Live price desk buy", "Canlı fiyat masası alımı"),
-    "SK_COIN_KASA_SELL": ("Live price desk sell", "Canlı fiyat masası satışı"),
 }
 
 # Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 78 satırın 74'ü ONAY → defterden çıktı.
@@ -515,8 +504,8 @@ def main() -> int:
         bulgu.append(f"E1 {a} tabloda var ama Server enum'unda görünür tür değil (yetim etiket)")
 
     # W1 web 362
-    if len(WEB_362) < 55:
-        bulgu.append(f"V1 VAKUM web 362 tablosu {len(WEB_362)} < 55")
+    if len(WEB_362) < 65:   # 642364c: 64 görünür tür + other
+        bulgu.append(f"V1 VAKUM web 362 tablosu {len(WEB_362)} < 65")
     for k, (w_en, w_tr) in WEB_362.items():
         if k == "other":
             a = DIGER
