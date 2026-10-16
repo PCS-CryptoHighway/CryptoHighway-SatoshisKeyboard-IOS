@@ -45,6 +45,9 @@
   Y1 YEDEK — `uyanis.cuzdan.*` her EN satırı enYedek ile bayt bayt.
   K1 DEFTER — yeni TR satırlar `karar110_onaysiz_tr.txt`te bayt bayt
      (KARAR 81: onay başka göz; `rol_sozu_319` K1 tabloyla karşılaştırır).
+     Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A): 74/78 ONAY → `ONAY63`
+     ters kural (deftere dönerse 🔴; TR değer çivili bayt). §B DÜZELT 4
+     (`DUZELT63`) yeni baytla defterde kalır, onay 64 okur.
   V1 VAKUM — kök enum ≥ 71 · web tablosu ≥ 55 · EN tablo ≥ 150 satır ·
      Server dosyaları okunur.
 Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
@@ -191,6 +194,87 @@ IOS_EK: dict[str, tuple[str, str]] = {
     "SK_COIN_KASA_BUY": ("Live price desk buy", "Canlı fiyat masası alımı"),
     "SK_COIN_KASA_SELL": ("Live price desk sell", "Canlı fiyat masası satışı"),
 }
+
+# Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 78 satırın 74'ü ONAY → defterden çıktı.
+# Ters kural: deftere dönerse 🔴; TR tablo değeri bu çiviyle bayt bayt (sapma = yeni söz → yeni satır, yeni onay).
+ONAY63: dict[str, str] = {
+    "uyanis.cuzdan.hareketler": "HAREKETLER",
+    "uyanis.cuzdan.hareket.bos": "Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.",
+    "uyanis.cuzdan.hareket.bos.baslik": "Henüz hareket yok",
+    "uyanis.cuzdan.hareket.bos.kapi": "Burada ne görünür ›",
+    "uyanis.cuzdan.hareket.an": "%@ UTC",
+    "uyanis.cuzdan.kalem.gold": "%@ gold",
+    "uyanis.cuzdan.kalem.h2o": "%@ H2O",
+    "uyanis.cuzdan.kalem.copy": "%@x Copy Scroll",
+    "uyanis.cuzdan.kalem.boost": "%@x Boost Scroll",
+    "uyanis.cuzdan.kalem.klavye": "%@x klavye",
+    "uyanis.cuzdan.kalem.master": "%@x Master",
+    "uyanis.cuzdan.kalem.kozmetik": "%@x kozmetik",
+    "uyanis.cuzdan.kalem.diger": "%1$@x %2$@",
+    "uyanis.cuzdan.hareket.diger": "Oyun hareketi",
+    "uyanis.cuzdan.hareket.DAILY_CHALLENGE_REWARD": "Günlük Operasyon ödülü",
+    "uyanis.cuzdan.hareket.DAILY_RETURN_REWARD": "Günlük Dönüş ödülü",
+    "uyanis.cuzdan.hareket.STREAK_DAILY_REWARD": "Daily Streak ödülü",
+    "uyanis.cuzdan.hareket.QUEST_REWARD": "Günlük Görevler ödülü",
+    "uyanis.cuzdan.hareket.GENERIC_REWARD": "Ödül",
+    "uyanis.cuzdan.hareket.IAP_GRANT": "Store alımı",
+    "uyanis.cuzdan.hareket.LFA_HARVEST": "Laser Verimi",
+    "uyanis.cuzdan.hareket.LFA_ULTIMATE_GOLD": "LFA Gold bonusu",
+    "uyanis.cuzdan.hareket.AD_REWARD": "Reklam ödülü",
+    "uyanis.cuzdan.hareket.MINIGAME_REWARD": "Oyun ödülü",
+    "uyanis.cuzdan.hareket.SEASON_REWARD": "Highway Pass ödülü",
+    "uyanis.cuzdan.hareket.SEASON_PASS_GRANT": "Premium Pass",
+    "uyanis.cuzdan.hareket.VIP_STIPEND": "VIP ödeneği",
+    "uyanis.cuzdan.hareket.ORDER_REWARD": "Convergence galibiyeti",
+    "uyanis.cuzdan.hareket.TRADE_SETTLEMENT": "İşlem kapanışı",
+    "uyanis.cuzdan.hareket.MARKET_FILL": "Piyasa dolumu",
+    "uyanis.cuzdan.hareket.SUBSCRIPTION_STIPEND": "Abonelik ödeneği",
+    "uyanis.cuzdan.hareket.ADMIN_ADJUSTMENT": "Bakiye düzeltmesi",
+    "uyanis.cuzdan.hareket.SK_STARTER_PACK": "Başlangıç paketi",
+    "uyanis.cuzdan.hareket.SK_ARCADE_STAKE": "Arcade girişi",
+    "uyanis.cuzdan.hareket.SK_ARCADE_PAYOUT": "Arcade ödemesi",
+    "uyanis.cuzdan.hareket.SK_ARCADE_REFUND": "Arcade iadesi",
+    "uyanis.cuzdan.hareket.SK_POSITION_OPEN": "Pozisyon açıldı",
+    "uyanis.cuzdan.hareket.SK_POSITION_CLOSE": "Pozisyon kapandı",
+    "uyanis.cuzdan.hareket.SK_LEGEND_CLAIM": "Satoshi's Keyboard alındı",
+    "uyanis.cuzdan.hareket.SK_VOTE_LOCK": "Oy kilitlendi",
+    "uyanis.cuzdan.hareket.SK_VOTE_RETURN": "Oy iade edildi",
+    "uyanis.cuzdan.hareket.SK_EVENT_BUY": "Olay piyasasına yatırılan",
+    "uyanis.cuzdan.hareket.SK_EVENT_PAYOUT": "Olay piyasası ödemesi",
+    "uyanis.cuzdan.hareket.SK_EVENT_REFUND": "Olay piyasası iadesi",
+    "uyanis.cuzdan.hareket.SK_LAUNCH_FEE": "Token lansmanı ücreti",
+    "uyanis.cuzdan.hareket.SK_TOKEN_TRADE": "Token lansmanı işlemi",
+    "uyanis.cuzdan.hareket.SK_CREATOR_FEES": "Yaratıcı ücreti",
+    "uyanis.cuzdan.hareket.SK_MANIP_OPEN": "Manipülasyon pozisyonu açıldı",
+    "uyanis.cuzdan.hareket.SK_MANIP_CLOSE": "Manipülasyon pozisyonu kapandı",
+    "uyanis.cuzdan.hareket.SK_INVITE_REWARD": "Davet ödülü",
+    "uyanis.cuzdan.hareket.SK_GIFT_SEND": "Hediye gönderildi",
+    "uyanis.cuzdan.hareket.SK_GIFT_CLAIM": "Hediye alındı",
+    "uyanis.cuzdan.hareket.SK_GIFT_RETURN": "Hediye geri döndü",
+    "uyanis.cuzdan.hareket.SK_LFK_REWARD": "LFK ödülü",
+    "uyanis.cuzdan.hareket.SK_FOCUS_STAKE": "Odak seansına yatırılan",
+    "uyanis.cuzdan.hareket.SK_FOCUS_PAYOUT": "Odak seansı ödemesi",
+    "uyanis.cuzdan.hareket.SK_MERGE_FALL_REWARD": "Merge Fall ödülü",
+    "uyanis.cuzdan.hareket.SK_ARENA_STAKE": "PvP Arena'ya yatırılan",
+    "uyanis.cuzdan.hareket.SK_ARENA_PAYOUT": "PvP Arena ödemesi",
+    "uyanis.cuzdan.hareket.SK_ARENA_REFUND": "PvP Arena iadesi",
+    "uyanis.cuzdan.hareket.SK_BTC_FALL_PAYOUT": "BTC Fall ödemesi",
+    "uyanis.cuzdan.hareket.SK_STARTER_KIT": "Başlangıç kiti",
+    "uyanis.cuzdan.hareket.SK_FORGE_COST": "Quantum Reforge vuruşu",
+    "uyanis.cuzdan.hareket.SK_PACK_OPEN": "Paket açıldı",
+    "uyanis.cuzdan.hareket.SK_PACK_BUYBACK": "Paket geri satıldı",
+    "uyanis.cuzdan.hareket.SK_STREAK_REWARD": "Daily Streak ödülü",
+    "uyanis.cuzdan.hareket.SK_QUEST_REWARD": "Görev ödülü",
+    "uyanis.cuzdan.hareket.SK_TRAIN_REWARD": "Train ödülü",
+    "uyanis.cuzdan.hareket.SK_TRIAL": "Deneme klavyesi",
+    "uyanis.cuzdan.hareket.SK_H2O_TOPUP": "H2O alımı",
+    "uyanis.cuzdan.hareket.SK_AD_H2O": "Reklam H2O ödülü",
+    "uyanis.cuzdan.hareket.SK_CUTOFF_REWARD": "Kesim ödülü",
+    "uyanis.cuzdan.hareket.SK_COIN_KASA_BUY": "Canlı fiyat masası alımı",
+    "uyanis.cuzdan.hareket.SK_COIN_KASA_SELL": "Canlı fiyat masası satışı",
+}
+# Onay 63 §B DÜZELT 4: yeni baytla defterde kalır (K1 «defterde olmalı»), onay 64 okur.
+DUZELT63 = (ONEK + "SK_LFK_FORGE_COST", ONEK + "SK_M4_COSMETIC", ONEK + "EVENT_REWARD", ONEK + "SK_LEGEND_SHIELD")
 
 # Server 361 cdd24ec6 ⓘ `wallet.activity` › nedir (KARAR 115 §4.2) — dalın kökü yazınca SERVER İNDİ.
 BILGI_361 = "Every change the game ledger records to your balances, newest first."
@@ -503,11 +587,24 @@ def main() -> int:
     defter = defter_oku()
     yeni_tr = [a for a in tr if a.startswith("uyanis.cuzdan.hareket") or a.startswith("uyanis.cuzdan.kalem")]
     for a in yeni_tr:
+        if a in ONAY63:
+            # Onay 63: onaylı satır defterde olmaz (ters kural), değeri onaylanan baytla çivili.
+            if (TR_AD, a) in defter:
+                bulgu.append(f"K1 onaylı (onay 63) {a} deftere döndü — ters kural (KARAR 81 c)")
+            if tr[a] != ONAY63[a]:
+                bulgu.append(f"K1 onaylı (onay 63) {a} «{tr[a][:40]}» ≠ onaylanan «{ONAY63[a][:40]}» — yeni söz yeni onay ister")
+            continue
         v = defter.get((TR_AD, a))
         if v is None:
             bulgu.append(f"K1 DEFTER {a} onaysız defterde yok (KARAR 81: TR onay başka göz)")
         elif v != tr[a]:
             bulgu.append(f"K1 DEFTER BAYAT {a}: defter «{v[:40]}» ≠ tablo «{tr[a][:40]}»")
+
+    for a in ONAY63:
+        if a not in tr:
+            bulgu.append(f"K1 onaylı (onay 63) {a} TR tablodan düştü")
+    if len(ONAY63) != 74 or set(ONAY63) & set(DUZELT63) or len(ONAY63) + len(DUZELT63) != len(yeni_tr):
+        bulgu.append(f"V1 VAKUM onay 63 onaylı {len(ONAY63)} ≠ 74 ya da onaylı + DÜZELT ({len(DUZELT63)}) ≠ sheet TR {len(yeni_tr)}")
 
     # V1
     if len(en) < 150:
@@ -516,7 +613,8 @@ def main() -> int:
         bulgu.append(f"V1 VAKUM görünür tür {len(gorunur)} < 60")
 
     ozet = (f"kök {sunucu.name} · enum {len(kok_enum)} · iz {len(iz)} · görünür {len(gorunur)} · web {len(WEB_362)} · "
-            f"sapma {len(WEB_SAPMA)} · iOS ek {len(IOS_EK)} · EN {len(en)} TR {len(tr)} · defter {len(yeni_tr)}")
+            f"sapma {len(WEB_SAPMA)} · iOS ek {len(IOS_EK)} · EN {len(en)} TR {len(tr)} · sheet TR {len(yeni_tr)} · "
+            f"onay 63 {len(ONAY63)} · defter {sum(1 for a in yeni_tr if (TR_AD, a) in defter)}")
     if bulgu:
         print(f"🔴 cuzdan_gecmisi_363_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu:

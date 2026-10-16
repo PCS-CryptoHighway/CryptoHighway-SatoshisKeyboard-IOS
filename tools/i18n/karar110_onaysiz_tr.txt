@@ -139,81 +139,11 @@
 # web «Trade kapanışı» → web dilimine rapor); SK_LFK_FORGE_COST «LFK reforge vuruşu» (KARAR 57 f forge = reforge); boş hâl dört
 # parça: başlık «Henüz hareket yok» + sebep (web emptyServer'ın kalanı) + kapı «Burada ne görünür ›» (tam süit bulguları);
 # web'de olmayan 9 tür iOS adıyla (`cuzdan_gecmisi_363_guard` IOS_EK). Nöbet K1 + rol_sozu_319 K1. Onay sonra (başka göz).
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareketler	HAREKETLER
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.bos	Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.bos.baslik	Henüz hareket yok
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.bos.kapi	Burada ne görünür ›
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.an	%@ UTC
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.gold	%@ gold
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.h2o	%@ H2O
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.copy	%@x Copy Scroll
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.boost	%@x Boost Scroll
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.klavye	%@x klavye
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.master	%@x Master
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.kozmetik	%@x kozmetik
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.kalem.diger	%1$@x %2$@
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.diger	Oyun hareketi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.DAILY_CHALLENGE_REWARD	Günlük Operasyon ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.DAILY_RETURN_REWARD	Günlük Dönüş ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.STREAK_DAILY_REWARD	Daily Streak ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.QUEST_REWARD	Günlük Görevler ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.GENERIC_REWARD	Ödül
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.IAP_GRANT	Store alımı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.LFA_HARVEST	Laser Verimi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.LFA_ULTIMATE_GOLD	LFA Gold bonusu
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.AD_REWARD	Reklam ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.MINIGAME_REWARD	Oyun ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEASON_REWARD	Highway Pass ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEASON_PASS_GRANT	Premium Pass
+# Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 74/78 ONAY (sheet 14 · öneksiz 19'un 18'i ·
+# SK_* 36 · IOS_EK 9'un 6'sı) → silindi; nöbette ONAY63 (cuzdan_gecmisi_363_guard K1 ters kural: deftere dönerse ya da
+# TR değer çivili bayttan saparsa 🔴). 4 DÜZELT (§B: SK_LFK_FORGE_COST · SK_M4_COSMETIC · EVENT_REWARD · SK_LEGEND_SHIELD)
+# aşağıda bekler (DUZELT63); yeni bayt sonraki commit'te, onay 64 okur.
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.EVENT_REWARD	Canlı Etkinlik ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.VIP_STIPEND	VIP ödeneği
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.ORDER_REWARD	Convergence galibiyeti
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.TRADE_SETTLEMENT	İşlem kapanışı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.MARKET_FILL	Piyasa dolumu
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SUBSCRIPTION_STIPEND	Abonelik ödeneği
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.ADMIN_ADJUSTMENT	Bakiye düzeltmesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_STARTER_PACK	Başlangıç paketi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_ARCADE_STAKE	Arcade girişi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_ARCADE_PAYOUT	Arcade ödemesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_ARCADE_REFUND	Arcade iadesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_POSITION_OPEN	Pozisyon açıldı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_POSITION_CLOSE	Pozisyon kapandı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LEGEND_CLAIM	Satoshi's Keyboard alındı
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LEGEND_SHIELD	Satoshi's Keyboard kalkanı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_VOTE_LOCK	Oy kilitlendi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_VOTE_RETURN	Oy iade edildi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_EVENT_BUY	Olay piyasasına yatırılan
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_EVENT_PAYOUT	Olay piyasası ödemesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_EVENT_REFUND	Olay piyasası iadesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LAUNCH_FEE	Token lansmanı ücreti
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_TOKEN_TRADE	Token lansmanı işlemi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_CREATOR_FEES	Yaratıcı ücreti
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_MANIP_OPEN	Manipülasyon pozisyonu açıldı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_MANIP_CLOSE	Manipülasyon pozisyonu kapandı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_INVITE_REWARD	Davet ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_GIFT_SEND	Hediye gönderildi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_GIFT_CLAIM	Hediye alındı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_GIFT_RETURN	Hediye geri döndü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LFK_REWARD	LFK ödülü
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_LFK_FORGE_COST	LFK reforge vuruşu
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_FOCUS_STAKE	Odak seansına yatırılan
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_FOCUS_PAYOUT	Odak seansı ödemesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_MERGE_FALL_REWARD	Merge Fall ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_ARENA_STAKE	PvP Arena'ya yatırılan
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_ARENA_PAYOUT	PvP Arena ödemesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_ARENA_REFUND	PvP Arena iadesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_BTC_FALL_PAYOUT	BTC Fall ödemesi
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_M4_COSMETIC	Royale kozmetiği
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_STARTER_KIT	Başlangıç kiti
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_FORGE_COST	Quantum Reforge vuruşu
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_PACK_OPEN	Paket açıldı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_PACK_BUYBACK	Paket geri satıldı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_STREAK_REWARD	Daily Streak ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_QUEST_REWARD	Görev ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_TRAIN_REWARD	Train ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_TRIAL	Deneme klavyesi
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_H2O_TOPUP	H2O alımı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_AD_H2O	Reklam H2O ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_CUTOFF_REWARD	Kesim ödülü
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_COIN_KASA_BUY	Canlı fiyat masası alımı
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SK_COIN_KASA_SELL	Canlı fiyat masası satışı

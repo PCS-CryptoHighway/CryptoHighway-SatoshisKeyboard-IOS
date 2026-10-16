@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS onay 63 §L (aynı dal `sk-ios-gecmis-363`, 293dcad6 üstüne; `DENETIM-TR-ONAY-63-IOS-2026-10-16.md`, başka göz; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
+- **(1) Onay 63 ✓** (KARAR 81 c): 78 satırın 74'ü ONAY (sheet 14 · öneksiz 18 · `SK_*` 36 · `IOS_EK` 6) defterden çıktı → `karar110_onaysiz_tr.txt` **78 → 4 veri satırı** (§B DÜZELT 4). `cuzdan_gecmisi_363_guard` K1: **ONAY63** ters kural (deftere dönerse 🔴) + TR değer 74 satır çivili bayt (literal; web ölçmeyen başlık/kapı/an satırları da) · `DUZELT63` 4 satır defterde olmalı · V1 74 + 4 = 78. Mutasyon **22/22** (M16 DÜZELT satırı düşer · M19 onaylı satır deftere döner · M20 onaylı değer çividen sapar, yalnız K1 yakalar — ölçüldü).
+
 ## 2026-10-16 · iOS Blok 363 — cüzdan sheet'i ACTIVITY bölümü (DERSLER KARAR 115 S3; dal `sk-ios-gecmis-363` ← `sk-ios-kesme-317` b46e3e51; Server 361 `origin/sk-server-hasat-359` cdd24ec6 · web 362 yerel 900e486; orkestra local_571a6c0f; Fable 5.1 · High) · **`sk`ye BİRLEŞMEDİ**
 - **Ne:** `GET /sk/wallet` `activity[]` (Server 361, defterin son 30 para satırı) iOS'ta çözülmüyordu; M0 `frag.wallet` ACTIVITY bölümü çizili değildi. Dört commit: `ce51895b` 🔴 nöbet → `0b314b91` ürün kodu → `6019510f` mutasyon → `e526ac2f` tam süit bulguları.
 - **DTO (`SKUyanisCuzdanServisi.swift`):** `SKCuzdanDurumuDTO.activity: [SKCuzdanHareketDTO]?` add-only; `SKCuzdanHareketDTO {kind, usdCents, gold, items, createdAt}` Server `CuzdanGovdesi.activity` ile birebir (sayılar yoksa 0, kalemler yoksa boş; `kind`/`createdAt` zorunlu), `SKCuzdanKalemDTO {itemCode, quantity}`. Eski Server göndermezse bölüm OFFLINE'ı yazar, satır uydurulmaz.
