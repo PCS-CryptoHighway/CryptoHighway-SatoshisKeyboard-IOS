@@ -127,9 +127,8 @@
 # iOS onay 58 §B-1 DÜZELT (orkestra KARARI; KARAR 57 + 58 b — "drop roll" TR kanonu «atış», Server ⓘ lfa.drops tek kaynak;
 # «zar» forge zarı rolünde): lfk.items.empty «zar atılır» → «bir düşüş atılır» · «LASER zarın» → «LASER atışın» (web
 # lfk:items.empty baytı); EN değişmez. Satır yeni baytla defterde kalır, onay sonra (onay 59, başka göz).
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.items.empty	Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında bir düşüş atılır; ilk LASER atışın kesin eşyadır.
 # iOS onay 58 §B-3 (orkestra KARARI; KARAR 57 + 58 b): LASER HUD etiketleri `<Info lfa.drops>` yanında ⓘ'nin sözünü taşır —
 # «SIRADAKİ DÜŞÜŞ ZARI» → «SIRADAKİ DÜŞÜŞ ATIŞI» · «4 zarın hepsi atıldı» → «4 atışın hepsi yapıldı» (§B-3 baytı, web
 # lfk:reflex.nextRoll / reflex.rollsDone ile bayt bayt); EN değişmez. rol_sozu_319 ZR. Onay sonra (onay 59, başka göz).
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	laser.hud.nextDrop	SIRADAKİ DÜŞÜŞ ATIŞI
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	laser.hud.nextDrop.done	4 atışın hepsi yapıldı
+# Onay 59 (DENETIM-TR-ONAY-59-2026-10-16 §A #1–#3, başka göz; KARAR 81 c): 3/3 ONAY (lfk.items.empty §B-1 · laser.hud.nextDrop ·
+# laser.hud.nextDrop.done §B-3) → silindi. Defter 0 satır; nöbette ONAY59 (ters kural).

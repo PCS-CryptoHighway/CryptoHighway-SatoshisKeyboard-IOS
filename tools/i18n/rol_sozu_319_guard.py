@@ -166,8 +166,10 @@
      «zarar» değil) 0: düşüş atışının TR sözü «atış» (Server ⓘ `lfa.drops` tek
      kaynak; etiket ⓘ'nin sözünü taşır, 58 b). «zar» forge zarı (nesne) rolünde
      serbest — LFK tablosunda yalnız `ZR_FORGE_ZARI`da adıyla; «zar»ı kaybederse
-     BAYAT 🔴. HUD etiketleri §B-3 baytında (`BEKLENEN_58_B3`), yeni TR satırlar
-     defterde (onay 59).
+     BAYAT 🔴. HUD etiketleri §B-3 baytında (`BEKLENEN_58_B3`).
+     Onay 59 (DENETIM-TR-ONAY-59-2026-10-16 §A #1–#3): `lfk.items.empty` §B-1 ·
+     `laser.hud.nextDrop` · `.done` §B-3 3/3 ONAY → `ONAY59` ters kural (deftere
+     dönerse ya da değer saparsa 🔴). Defter 0 satır.
      Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11): TR `lsa.power.reflexOnly`
      «yalnız LASER» ONAY → `ONAY57` ters kural (deftere dönerse ya da değer
      saparsa 🔴); `BEKLENEN_D1_56` çapası kalır.
@@ -698,6 +700,12 @@ ZR_FORGE_ZARI: dict[tuple[str, str], str] = {
 BEKLENEN_58_B3: dict[str, str] = {
     "laser.hud.nextDrop": "SIRADAKİ DÜŞÜŞ ATIŞI",
     "laser.hud.nextDrop.done": "4 atışın hepsi yapıldı",
+}
+# Onay 59 (DENETIM-TR-ONAY-59-2026-10-16 §A #1–#3, başka göz; KARAR 81 c): 3/3 ONAY → defterden çıktı. Ters kural: deftere
+# dönerse 🔴; değer bayt bayt (§B-1 `BEKLENEN_57_B1` TR · §B-3 `BEKLENEN_58_B3`).
+ONAY59: dict[tuple[str, str], str] = {
+    **{(LFK_TR, a): tr for a, (_en, tr) in BEKLENEN_57_B1.items()},
+    **{(LFK_TR, a): v for a, v in BEKLENEN_58_B3.items()},
 }
 # KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
 SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
@@ -1568,6 +1576,14 @@ def main() -> int:
             bulgu.append(f"K1 onaylı (onay 58) {a} «{(onayli_deger(ad, a) or '—')[:50]}» ≠ onaylanan «{bek}»")
     if len(ONAY58) != 1 or BEKLENEN_353_LX["lsa.banner.reflexOnly"][1] != ONAY58[(LFK_TR, "lsa.banner.reflexOnly")]:
         bulgu.append("V1 VAKUM onay 58 onaylı ≠ 1 ya da ÇAPA 353 LX afiş baytından ayrı")
+    # Onay 59: §B-1 + §B-3 TR onaylı → defterde olmamalı, değer bayt bayt.
+    for (ad, a), bek in sorted(ONAY59.items()):
+        if (ad, a) in defter_anahtar:
+            bulgu.append(f"K1 onaylı (onay 59) {a} {ad.rsplit('/', 1)[-1]} deftere döndü — ters kural (KARAR 81 c)")
+        if onayli_deger(ad, a) != bek:
+            bulgu.append(f"K1 onaylı (onay 59) {a} «{(onayli_deger(ad, a) or '—')[:50]}» ≠ onaylanan «{bek[:50]}»")
+    if len(ONAY59) != 3:
+        bulgu.append(f"V1 VAKUM onay 59 onaylı {len(ONAY59)} ≠ 3")
     # ZR · "drop roll" = «atış» (onay 58 §B · KARAR 57 + 58 b)
     zr_rol = 0
     zr_gorulen: set[tuple[str, str]] = set()
@@ -1593,8 +1609,6 @@ def main() -> int:
     for a, bek in sorted(BEKLENEN_58_B3.items()):
         if tr_harita.get((LFK_TR, a)) != bek:
             bulgu.append(f"ÇAPA 58 B-3 TR {a} «{tr_harita.get((LFK_TR, a))}» ≠ §B-3 «{bek}» (web ile bayt bayt)")
-        if (LFK_TR, a) not in defter_anahtar:
-            bulgu.append(f"K1 yeni TR satır (onay 58 §B-3) {a} defterde yok — onay bekler (KARAR 81 c)")
     # Onay 57 §B-1: çapa (EN · TR · enYedek) + yeni TR satır defterde (onay 58).
     for a, (en_bek, tr_bek) in sorted(BEKLENEN_57_B1.items()):
         if en_harita.get((LFK_EN, a)) != en_bek:
@@ -1603,8 +1617,6 @@ def main() -> int:
             bulgu.append(f"ÇAPA 57 B-1 TR {a} «{(tr_harita.get((LFK_TR, a)) or '—')[:60]}» ≠ §B-1 baytı")
         if f'"{a}": "{en_bek}",' not in m4:
             bulgu.append(f"ÇAPA 57 B-1 SKLfkMetin.enYedek {a} ≠ §B-1 EN baytı (EN kanonik gövde .strings ile birebir)")
-        if (LFK_TR, a) not in defter_anahtar:
-            bulgu.append(f"K1 yeni TR satır (onay 57 §B-1) {a} defterde yok — onay bekler (KARAR 81 c)")
 
     def json_yol(veri, yol: str):
         for parca in yol.split("/"):
