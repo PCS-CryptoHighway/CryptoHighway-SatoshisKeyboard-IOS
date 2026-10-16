@@ -165,7 +165,7 @@
 "uyanis.cuzdan.hareket.MINIGAME_REWARD" = "Game reward";
 "uyanis.cuzdan.hareket.SEASON_REWARD" = "Highway Pass reward";
 "uyanis.cuzdan.hareket.SEASON_PASS_GRANT" = "Premium Pass";
-"uyanis.cuzdan.hareket.EVENT_REWARD" = "Live Event reward";
+"uyanis.cuzdan.hareket.EVENT_REWARD" = "Live Events reward";
 "uyanis.cuzdan.hareket.VIP_STIPEND" = "VIP stipend";
 "uyanis.cuzdan.hareket.ORDER_REWARD" = "Convergence win";
 "uyanis.cuzdan.hareket.TRADE_SETTLEMENT" = "Trade settlement";
@@ -179,7 +179,7 @@
 "uyanis.cuzdan.hareket.SK_POSITION_OPEN" = "Position opened";
 "uyanis.cuzdan.hareket.SK_POSITION_CLOSE" = "Position closed";
 "uyanis.cuzdan.hareket.SK_LEGEND_CLAIM" = "Satoshi's Keyboard claim";
-"uyanis.cuzdan.hareket.SK_LEGEND_SHIELD" = "Satoshi's Keyboard shield";
+"uyanis.cuzdan.hareket.SK_LEGEND_SHIELD" = "Daily shield";
 "uyanis.cuzdan.hareket.SK_VOTE_LOCK" = "Vote locked";
 "uyanis.cuzdan.hareket.SK_VOTE_RETURN" = "Vote returned";
 "uyanis.cuzdan.hareket.SK_EVENT_BUY" = "Event market stake";
@@ -195,7 +195,7 @@
 "uyanis.cuzdan.hareket.SK_GIFT_CLAIM" = "Gift claimed";
 "uyanis.cuzdan.hareket.SK_GIFT_RETURN" = "Gift returned";
 "uyanis.cuzdan.hareket.SK_LFK_REWARD" = "LFK reward";
-"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK reforge strike";
+"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK + and reforge strike";
 "uyanis.cuzdan.hareket.SK_FOCUS_STAKE" = "Focus session stake";
 "uyanis.cuzdan.hareket.SK_FOCUS_PAYOUT" = "Focus session payout";
 "uyanis.cuzdan.hareket.SK_MERGE_FALL_REWARD" = "Merge Fall reward";
@@ -203,7 +203,7 @@
 "uyanis.cuzdan.hareket.SK_ARENA_PAYOUT" = "PvP Arena payout";
 "uyanis.cuzdan.hareket.SK_ARENA_REFUND" = "PvP Arena refund";
 "uyanis.cuzdan.hareket.SK_BTC_FALL_PAYOUT" = "BTC Fall payout";
-"uyanis.cuzdan.hareket.SK_M4_COSMETIC" = "Royale cosmetic";
+"uyanis.cuzdan.hareket.SK_M4_COSMETIC" = "Cosmetic reward";
 "uyanis.cuzdan.hareket.SK_STARTER_KIT" = "Starter kit";
 "uyanis.cuzdan.hareket.SK_FORGE_COST" = "Quantum Reforge strike";
 "uyanis.cuzdan.hareket.SK_PACK_OPEN" = "Pack opened";

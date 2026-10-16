@@ -179,18 +179,27 @@ WEB_362_GOLD = ('{{n}} gold', '{{n}} gold')
 WEB_SAPMA: dict[str, tuple[str, str, str]] = {
     # (iOS TR, web TR, gerekçe). 900e486: web DAILY_CHALLENGE_REWARD «Günlük Operasyon ödülü» (KARAR 57) ve
     # ORDER_REWARD «Convergence galibiyeti» (KARAR 59 m) yazdı; o iki sapma kapandı.
+    # Orkestra KARARI (onay 63 D-6, 10-16): TRADE_SETTLEMENT kanonu iOS «İşlem kapanışı» (KARAR 103 a + 104 c) — web/RN bu bayta.
     "TRADE_SETTLEMENT": ("İşlem kapanışı", "Trade kapanışı",
-                         "KARAR 103 a: trade = «işlem» (rol_sozu_319 TD) — web 362'ye rapor"),
+                         "KARAR 103 a + 104 c: trade = «işlem», kapanış; orkestra kanonu (onay 63 D-6) — web 362'ye rapor"),
+    # Onay 63 §B-3 (KARAR 57 K1 + 58 b): ürün adı çoğul «Canlı Etkinlikler» (page.liveEvents, ⓘ onay 62); web eşitlenince kalkar.
+    "EVENT_REWARD": ("Canlı Etkinlikler ödülü", "Canlı Etkinlik ödülü",
+                     "onay 63 §B-3: ürün adı «Canlı Etkinlikler» — web 362'ye rapor (§L L3)"),
+}
+# EN sapması (aynı kural EN'de; web eşitlenince BAYAT 🔴).
+WEB_SAPMA_EN: dict[str, tuple[str, str, str]] = {
+    "EVENT_REWARD": ("Live Events reward", "Live Event reward", "onay 63 §B-3: ürün adı \"Live Events\" — web 362'ye rapor"),
 }
 # Web 362'de olmayan türler — iOS adı kaynağın adıyla (KARAR 115 §4.3); web dilimine rapor.
 IOS_EK: dict[str, tuple[str, str]] = {
-    "SK_LEGEND_SHIELD": ("Satoshi's Keyboard shield", "Satoshi's Keyboard kalkanı"),
+    "SK_LEGEND_SHIELD": ("Daily shield", "Günlük kalkan"),   # onay 63 §B-4: ⓘ legend adı (KARAR 58 b)
     "SK_EVENT_PAYOUT": ("Event market payout", "Olay piyasası ödemesi"),
-    "SK_LFK_FORGE_COST": ("LFK reforge strike", "LFK reforge vuruşu"),   # KARAR 57 f: forge = reforge
-    "SK_M4_COSMETIC": ("Royale cosmetic", "Royale kozmetiği"),
+    "SK_LFK_FORGE_COST": ("LFK + and reforge strike", "LFK + ve reforge vuruşu"),   # onay 63 §B-1: + ve reforge tek kind (57 f)
+    "SK_M4_COSMETIC": ("Cosmetic reward", "Kozmetik ödülü"),   # onay 63 §B-2: Merge Fall + Royale tek kayıt (§4.3 genel ad)
     "SK_TRAIN_REWARD": ("Train reward", "Train ödülü"),
     "SK_H2O_TOPUP": ("H2O purchase", "H2O alımı"),
     "SK_AD_H2O": ("Ad H2O reward", "Reklam H2O ödülü"),
+    # Orkestra KARARI (onay 63 D-9, 10-16): Kasa türleri kanonu iOS «Canlı fiyat masası alımı/satışı» (KARAR 22 d).
     "SK_COIN_KASA_BUY": ("Live price desk buy", "Canlı fiyat masası alımı"),
     "SK_COIN_KASA_SELL": ("Live price desk sell", "Canlı fiyat masası satışı"),
 }
@@ -499,7 +508,13 @@ def main() -> int:
         else:
             bulgu.append(f"W1 web {k} iOS'ta görünür tür değil")
             continue
-        if en.get(a) != w_en:
+        sapma_en = WEB_SAPMA_EN.get(k)
+        if sapma_en:
+            if sapma_en[1] != w_en:
+                bulgu.append(f"W1 SAPMA BAYAT EN {k}: web EN artık «{w_en}» (istisna «{sapma_en[1]}» diyordu) — istisnayı yenile ya da sil")
+            if en.get(a) != sapma_en[0]:
+                bulgu.append(f"W1 EN {a} «{en.get(a, '—')}» ≠ sapma «{sapma_en[0]}» ({sapma_en[2]})")
+        elif en.get(a) != w_en:
             bulgu.append(f"W1 EN {a} «{en.get(a, '—')}» ≠ web «{w_en}»")
         sapma = WEB_SAPMA.get(k)
         if sapma:
@@ -613,7 +628,7 @@ def main() -> int:
         bulgu.append(f"V1 VAKUM görünür tür {len(gorunur)} < 60")
 
     ozet = (f"kök {sunucu.name} · enum {len(kok_enum)} · iz {len(iz)} · görünür {len(gorunur)} · web {len(WEB_362)} · "
-            f"sapma {len(WEB_SAPMA)} · iOS ek {len(IOS_EK)} · EN {len(en)} TR {len(tr)} · sheet TR {len(yeni_tr)} · "
+            f"sapma {len(WEB_SAPMA)}/{len(WEB_SAPMA_EN)} · iOS ek {len(IOS_EK)} · EN {len(en)} TR {len(tr)} · sheet TR {len(yeni_tr)} · "
             f"onay 63 {len(ONAY63)} · defter {sum(1 for a in yeni_tr if (TR_AD, a) in defter)}")
     if bulgu:
         print(f"🔴 cuzdan_gecmisi_363_guard: {len(bulgu)} bulgu [{ozet}]")

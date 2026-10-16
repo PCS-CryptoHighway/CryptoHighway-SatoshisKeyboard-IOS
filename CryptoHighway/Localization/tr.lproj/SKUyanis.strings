@@ -164,7 +164,7 @@
 "uyanis.cuzdan.hareket.MINIGAME_REWARD" = "Oyun ödülü";
 "uyanis.cuzdan.hareket.SEASON_REWARD" = "Highway Pass ödülü";
 "uyanis.cuzdan.hareket.SEASON_PASS_GRANT" = "Premium Pass";
-"uyanis.cuzdan.hareket.EVENT_REWARD" = "Canlı Etkinlik ödülü";
+"uyanis.cuzdan.hareket.EVENT_REWARD" = "Canlı Etkinlikler ödülü";
 "uyanis.cuzdan.hareket.VIP_STIPEND" = "VIP ödeneği";
 "uyanis.cuzdan.hareket.ORDER_REWARD" = "Convergence galibiyeti";
 "uyanis.cuzdan.hareket.TRADE_SETTLEMENT" = "İşlem kapanışı";
@@ -178,7 +178,7 @@
 "uyanis.cuzdan.hareket.SK_POSITION_OPEN" = "Pozisyon açıldı";
 "uyanis.cuzdan.hareket.SK_POSITION_CLOSE" = "Pozisyon kapandı";
 "uyanis.cuzdan.hareket.SK_LEGEND_CLAIM" = "Satoshi's Keyboard alındı";
-"uyanis.cuzdan.hareket.SK_LEGEND_SHIELD" = "Satoshi's Keyboard kalkanı";
+"uyanis.cuzdan.hareket.SK_LEGEND_SHIELD" = "Günlük kalkan";
 "uyanis.cuzdan.hareket.SK_VOTE_LOCK" = "Oy kilitlendi";
 "uyanis.cuzdan.hareket.SK_VOTE_RETURN" = "Oy iade edildi";
 "uyanis.cuzdan.hareket.SK_EVENT_BUY" = "Olay piyasasına yatırılan";
@@ -194,7 +194,7 @@
 "uyanis.cuzdan.hareket.SK_GIFT_CLAIM" = "Hediye alındı";
 "uyanis.cuzdan.hareket.SK_GIFT_RETURN" = "Hediye geri döndü";
 "uyanis.cuzdan.hareket.SK_LFK_REWARD" = "LFK ödülü";
-"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK reforge vuruşu";
+"uyanis.cuzdan.hareket.SK_LFK_FORGE_COST" = "LFK + ve reforge vuruşu";
 "uyanis.cuzdan.hareket.SK_FOCUS_STAKE" = "Odak seansına yatırılan";
 "uyanis.cuzdan.hareket.SK_FOCUS_PAYOUT" = "Odak seansı ödemesi";
 "uyanis.cuzdan.hareket.SK_MERGE_FALL_REWARD" = "Merge Fall ödülü";
@@ -202,7 +202,7 @@
 "uyanis.cuzdan.hareket.SK_ARENA_PAYOUT" = "PvP Arena ödemesi";
 "uyanis.cuzdan.hareket.SK_ARENA_REFUND" = "PvP Arena iadesi";
 "uyanis.cuzdan.hareket.SK_BTC_FALL_PAYOUT" = "BTC Fall ödemesi";
-"uyanis.cuzdan.hareket.SK_M4_COSMETIC" = "Royale kozmetiği";
+"uyanis.cuzdan.hareket.SK_M4_COSMETIC" = "Kozmetik ödülü";
 "uyanis.cuzdan.hareket.SK_STARTER_KIT" = "Başlangıç kiti";
 "uyanis.cuzdan.hareket.SK_FORGE_COST" = "Quantum Reforge vuruşu";
 "uyanis.cuzdan.hareket.SK_PACK_OPEN" = "Paket açıldı";
