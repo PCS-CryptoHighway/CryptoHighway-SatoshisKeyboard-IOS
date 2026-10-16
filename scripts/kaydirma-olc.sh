@@ -29,7 +29,9 @@ LOG="$OUT/$ETIKET.log"
 # aşarsa "ÖLÇÜLEMEDİ (load X)" yazılır ve o dil atlanır.
 yuk_kapisi() {
   local i; for i in $(seq 1 90); do
-    L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); X=$(pgrep -x xcodebuild | wc -l | tr -d ' ')
+    # Blok 365: asılı `xcodebuild -runFirstLaunch` (yönetici parolası bekleyen,
+    # %0 CPU) derleme yükü değildir; yalnız gerçek xcodebuild sayılır.
+    L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); X=$(ps -Ao command= | awk '$1 ~ /(^|\/)xcodebuild$/ && !/-runFirstLaunch/' | wc -l | tr -d ' ')
     [ "$L" -lt 40 ] && [ "$X" -lt 3 ] && return 0
     echo "yük kapısı: load=$L xcodebuild=$X — 60 s" ; sleep 60
   done
@@ -37,12 +39,19 @@ yuk_kapisi() {
 }
 yuk_kapisi || { echo "🔴 yük kapısı 90 dk açılmadı — ÖLÇÜLEMEDİ (load $L)"; exit 1; }
 
-xcrun simctl boot "$SIM" >/dev/null 2>&1 || true
-xcrun simctl bootstatus "$SIM" -b >/dev/null 2>&1
+# Blok 365: `xcrun simctl` sarmalayıcısı CoreSimulator sürümü beklenenden eskiyse
+# her çağrıda `xcodebuild -runFirstLaunch` koşturur; o kurulum yönetici parolası
+# isteyince çağrı süresiz asılır (10-16 ölçüldü: `terminate` 24 dk). `SK_SIMCTL`
+# verilirse doğrudan o ikili çağrılır (ör. CoreSimulator'ın kendi `simctl`'i);
+# verilmezse davranış aynen (xcrun üzerinden).
+simctl_() { if [ -n "${SK_SIMCTL:-}" ]; then "$SK_SIMCTL" "$@"; else xcrun simctl "$@"; fi; }
+
+simctl_ boot "$SIM" >/dev/null 2>&1 || true
+simctl_ bootstatus "$SIM" -b >/dev/null 2>&1
 echo "sim $SIM · başla $(date +%T) · $(uptime | sed 's/.*load/load/')" | tee "$LOG"
 
 uygulama_pid() {
-  xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | awk '/UIKitApplication:com\.pcs\.cryptohighway\[/ && $1 ~ /^[0-9]+$/ {print $1; exit}'
+  simctl_ spawn "$SIM" launchctl list 2>/dev/null | awk '/UIKitApplication:com\.pcs\.cryptohighway\[/ && $1 ~ /^[0-9]+$/ {print $1; exit}'
 }
 
 # ── Blok 301: iz kipi ─────────────────────────────────────────────────────
@@ -74,7 +83,7 @@ for DIL in EN TR; do
   IZ="$OUT/$ETIKET-$DIL.trace"; rm -rf "$IZ"
   dil=$(echo "$DIL" | tr 'A-Z' 'a-z'); DAMGA_DOSYASI="$OUT/kare/$dil-damga.txt"; rm -f "$DAMGA_DOSYASI"
   yuk_kapisi || { echo "🔴 $DIL: yük kapısı 90 dk açılmadı — ÖLÇÜLEMEDİ (load $L)" | tee -a "$LOG"; continue; }
-  xcrun simctl terminate "$SIM" com.pcs.cryptohighway >/dev/null 2>&1
+  simctl_ terminate "$SIM" com.pcs.cryptohighway >/dev/null 2>&1
   TEST_RUNNER_SK_KARE_DIZIN="$OUT/kare" perl -e 'alarm 1400; exec @ARGV' \
     xcodebuild test-without-building -xctestrun "$XTR" -destination "id=$SIM" \
     -only-testing:CryptoHighwayUITests/Kaydirma219Olcum/testKaydirma$DIL > "$OUT/$ETIKET-$DIL-test.log" 2>&1 &
