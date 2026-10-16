@@ -544,6 +544,10 @@ final class FunnelTelemetry {
     /// Tek giriş noktası. `dedupe` verilirse aynı anahtar bu SÜREÇ ömründe
     /// bir kez gider (view `.onAppear`'ları tek seferlik değildir).
     func emit(_ event: FunnelEvent, props: [String: String] = [:], dedupe: String? = nil) {
+        #if DEBUG || SK_ISITMA_OLCUM
+        // Blok 356 ölçüm yuvası: ısıtma penceresinde telemetry sayımı (Release'te yok).
+        SKIsitmaSayaci.ortak.say(.telemetry, event.rawValue)
+        #endif
         // Ana thread'de YALNIZ bir uptime okuması + sözlük kopyası. Ağ durumu
         // ve zarf üretimi bilerek worker'da: `beginSession` soğuk açılış
         // yolundadır ve NetworkMonitor'un ilk kurulumunu oraya taşımak

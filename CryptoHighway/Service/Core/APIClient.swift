@@ -244,6 +244,10 @@ final class APIClient {
             return Fail(error: APIError.network(APIConfig.cevrimdisiHatasi))
                 .eraseToAnyPublisher()
         }
+        #if DEBUG || SK_ISITMA_OLCUM
+        // Blok 356 ölçüm yuvası: ısıtma penceresinde ağ isteği sayımı (Release'te yok).
+        SKIsitmaSayaci.ortak.say(.ag, "\(endpoint.method.rawValue) \(endpoint.path)")
+        #endif
         var req = URLRequest(
             url: url,
             timeoutInterval: APIConfig.timeout
