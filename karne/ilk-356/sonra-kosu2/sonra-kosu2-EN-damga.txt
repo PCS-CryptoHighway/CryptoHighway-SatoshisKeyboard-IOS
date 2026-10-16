@@ -1,0 +1,51 @@
+=== KAYDIRMA219 en acilis t=1792124731.490 ===
+=== KAYDIRMA219 en acilis-son t=1792124751.504 ===
+=== KAYDIRMA219 en fun-terminal-dikey-bas t=1792124751.595 ===
+=== KAYDIRMA219 en fun-terminal-dikey-son t=1792124775.765 ===
+=== KAYDIRMA219 en fun-ray-bas t=1792124775.765 ===
+=== KAYDIRMA219 en fun-ray-son t=1792124782.961 ===
+=== KAYDIRMA219 en fun-events-dokun-bas t=1792124784.837 ===
+=== KAYDIRMA219 en fun-events-dokun-son t=1792124787.836 · dokunuş → Selected ölçülemedi (çip izi yok) ===
+=== KAYDIRMA219 en fun-events-dikey-bas t=1792124787.919 ===
+=== KAYDIRMA219 en fun-events-dikey-son t=1792124801.285 ===
+=== KAYDIRMA219 en dunya-train-dokun-bas t=1792124801.352 ===
+=== KAYDIRMA219 en dunya-train-dokun-son t=1792124806.101 · dokunuş → Selected 2240 ms (XCUITest yoklaması dahil) ===
+=== KAYDIRMA219 en train-ray-bas t=1792124806.102 ===
+=== KAYDIRMA219 en train-ray-son t=1792124812.428 ===
+=== KAYDIRMA219 en train-dikey-bas t=1792124812.429 ===
+=== KAYDIRMA219 en train-dikey-son t=1792124826.197 ===
+=== KAYDIRMA219 en dunya-keyboard-dokun-bas t=1792124826.288 ===
+=== KAYDIRMA219 en dunya-keyboard-dokun-son t=1792124831.045 · dokunuş → Selected 2249 ms (XCUITest yoklaması dahil) ===
+=== KAYDIRMA219 en keyboard-ray-bas t=1792124831.046 ===
+=== KAYDIRMA219 en keyboard-ray-son t=1792124837.147 ===
+=== KAYDIRMA219 en keyboard-dikey-bas t=1792124837.147 ===
+=== KAYDIRMA219 en keyboard-dikey-son t=1792124850.455 ===
+=== KAYDIRMA219 en dunya-signal-dokun-bas t=1792124850.525 ===
+=== KAYDIRMA219 en dunya-signal-dokun-son t=1792124855.304 · dokunuş → Selected 2270 ms (XCUITest yoklaması dahil) ===
+=== KAYDIRMA219 en signal-ray-bas t=1792124855.305 ===
+=== KAYDIRMA219 en signal-ray-son t=1792124862.075 ===
+=== KAYDIRMA219 en signal-dikey-bas t=1792124862.075 ===
+=== KAYDIRMA219 en signal-dikey-son t=1792124886.012 ===
+=== KAYDIRMA219 en dunya-fun-dokun-bas t=1792124886.090 ===
+=== KAYDIRMA219 en dunya-fun-dokun-son t=1792124890.907 · dokunuş → Selected 2314 ms (XCUITest yoklaması dahil) ===
+=== KAYDIRMA219 en fun-ray-bas t=1792124890.908 ===
+=== KAYDIRMA219 en fun-ray-son t=1792124897.075 ===
+=== KAYDIRMA219 en fun-dikey-bas t=1792124897.076 ===
+=== KAYDIRMA219 en fun-dikey-son t=1792124910.398 ===
+=== KAYDIRMA219 en dunya-pro-dokun-bas t=1792124910.470 ===
+=== KAYDIRMA219 en dunya-pro-dokun-son t=1792124915.413 · dokunuş → Selected 2433 ms (XCUITest yoklaması dahil) ===
+=== KAYDIRMA219 en pro-ray-bas t=1792124915.414 ===
+=== KAYDIRMA219 en pro-ray-son t=1792124928.456 ===
+=== KAYDIRMA219 en pro-activity-dokun-bas t=1792124928.890 ===
+=== KAYDIRMA219 en pro-activity-dokun-son t=1792124932.028 · dokunuş → Selected ölçülemedi (çip izi yok) ===
+=== KAYDIRMA219 en pro-activity-dikey-bas t=1792124932.110 ===
+=== KAYDIRMA219 en pro-activity-dikey-son t=1792124965.614 ===
+=== KAYDIRMA219 en pro-itemterminal-dokun-bas t=1792124966.132 ===
+=== KAYDIRMA219 en pro-itemterminal-dokun-son t=1792124969.171 · dokunuş → Selected ölçülemedi (çip izi yok) ===
+=== KAYDIRMA219 en pro-itemterminal-dikey-bas t=1792124969.249 ===
+=== KAYDIRMA219 en pro-itemterminal-dikey-son t=1792124987.516 ===
+=== KAYDIRMA219 en pro-liveevents-dokun-bas t=1792124994.021 ===
+=== KAYDIRMA219 en pro-liveevents-dokun-son t=1792124996.982 · dokunuş → Selected ölçülemedi (çip izi yok) ===
+=== KAYDIRMA219 en pro-liveevents-dikey-bas t=1792124997.076 ===
+=== KAYDIRMA219 en pro-liveevents-dikey-son t=1792125015.535 ===
+=== KAYDIRMA219 en bitti t=1792125015.536 ===

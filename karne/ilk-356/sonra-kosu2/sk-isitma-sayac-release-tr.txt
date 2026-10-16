@@ -1,0 +1,46 @@
+== SK ISITMA SAYACI · kip prototip · yöntem yerlesim · pencere 5.0 s ==
+dilim pro · 77.6 ms · ölçü 402x874 · pencerede=false · main=true
+dilim activity · 138.4 ms · ölçü 402x874 · pencerede=false · main=true
+bellek MB: önce 83.6 · ağaç tutulurken 134.2 · bırakınca 129.0
+govde = 2
+onAppear = 2
+task = 2
+onDisappear = 2
+ag = 25
+kokGorundu = 0
+pushIzni = 0
+telemetry = 0
+-- notlar (33) --
+govde · pro
+onAppear · pro
+task · pro
+govde · activity
+onAppear · activity
+task · activity
+ag · GET /market/tickers
+ag · GET /market/chart
+ag · GET /active-intel
+ag · GET /active-intel
+ag · GET /processing-queue
+ag · GET /v3/badges
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items/equipped/lfa
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items/game/lfa
+ag · GET /daily-challenge/today
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items/equipped/lfa
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /v3/badges
+ag · GET /tme/home
+ag · GET /intel/progress
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /intel/current
+ag · GET /intel/progress
+ag · GET /intel/can-execute
+ag · GET /intel/positions
+ag · GET /intel/cards
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/memory-core
+onDisappear · pro
+onDisappear · activity

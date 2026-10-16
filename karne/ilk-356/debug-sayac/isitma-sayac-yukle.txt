@@ -1,0 +1,13 @@
+== SK ISITMA SAYACI · kip prototip · yöntem yukle · pencere 5.0 s ==
+dilim pro · 0.5 ms · ölçü 0×0 · pencerede=false · main=true
+dilim activity · 0.2 ms · ölçü 0×0 · pencerede=false · main=true
+bellek MB: önce 75.0 · ağaç tutulurken 112.2 · bırakınca 112.1
+govde = 0
+onAppear = 0
+task = 0
+onDisappear = 0
+ag = 0
+kokGorundu = 0
+pushIzni = 0
+telemetry = 0
+-- notlar (0) --
