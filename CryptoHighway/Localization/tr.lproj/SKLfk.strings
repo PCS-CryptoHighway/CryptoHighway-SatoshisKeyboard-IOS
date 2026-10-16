@@ -105,8 +105,8 @@
 "laser.banner.noDrop" = "KOMBO %1$d · DÜŞÜŞ YOK (%%%2$d)";
 "laser.banner.saved" = "COOL HEAD · KOMBO KURTULDU";
 "laser.hud.combo" = "KOMBO";
-"laser.hud.nextDrop" = "SIRADAKİ DÜŞÜŞ ZARI";
-"laser.hud.nextDrop.done" = "4 zarın hepsi atıldı";
+"laser.hud.nextDrop" = "SIRADAKİ DÜŞÜŞ ATIŞI";
+"laser.hud.nextDrop.done" = "4 atışın hepsi yapıldı";
 "laser.hud.nextDrop.value" = "kombo %1$d · %%%2$d";
 "laser.hud.score" = "PUAN";
 "laser.hud.time" = "SÜRE";

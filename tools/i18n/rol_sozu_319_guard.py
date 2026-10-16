@@ -160,6 +160,14 @@
      onayı yeniden açık (`ACILAN_57_D3`, ONAY56 = 56 − 1), yeni bayt defterde.
      Onay 58 (DENETIM-TR-ONAY-58-2026-10-16 §A #2): afiş «KOŞULARINDA» ONAY →
      `ONAY58` ters kural + değer bayt bayt; `ACILAN_57_D3` boşaldı (ONAY56 56).
+  ZR "DROP ROLL" = «ATIŞ» (onay 58 §B · orkestra KARARI · KARAR 57 + 58 b) —
+     LFK tablosu `SKLfk.strings` TR değerlerinde ve EN'i "drop … roll(s)" /
+     "rolls done" olan her TR değerde «zar» ailesi (zar · zarı · zarın · ZARI …;
+     «zarar» değil) 0: düşüş atışının TR sözü «atış» (Server ⓘ `lfa.drops` tek
+     kaynak; etiket ⓘ'nin sözünü taşır, 58 b). «zar» forge zarı (nesne) rolünde
+     serbest — LFK tablosunda yalnız `ZR_FORGE_ZARI`da adıyla; «zar»ı kaybederse
+     BAYAT 🔴. HUD etiketleri §B-3 baytında (`BEKLENEN_58_B3`), yeni TR satırlar
+     defterde (onay 59).
      Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11): TR `lsa.power.reflexOnly`
      «yalnız LASER» ONAY → `ONAY57` ters kural (deftere dönerse ya da değer
      saparsa 🔴); `BEKLENEN_D1_56` çapası kalır.
@@ -679,6 +687,18 @@ ONAY56: dict[tuple[str, str], str] = {k: v for k, v in {
     **{(LFK_TR, a): tr for a, (_en, tr) in BEKLENEN_353_LX.items()},
     **{k: v for k, v in BEKLENEN_353_CP.items() if k[0] == LZ_DICT_ONAY52},
 }.items() if k not in ACILAN_57_D3}
+# ZR — onay 58 §B (orkestra KARARI; KARAR 57 + 58 b): "drop roll" TR = «atış»; «zar» forge zarı rolünde.
+ZR_ZAR = re.compile(r"(?<![^\W\d_])zar(?!ar)[^\W\d_]*", re.I)
+ZR_DROP_EN = re.compile(r"(?i)\bdrops?\b[^.]*\brolls?\b|\brolls?\s+done\b")
+ZR_FORGE_ZARI: dict[tuple[str, str], str] = {
+    (LFK_TR, "lfk.forge.closed"): "Quantum Reforge'un doğrulanabilir zarı — forge zarı (nesne), düşüş atışı değil",
+}
+# Onay 58 §B-3: HUD etiketleri (`SKLaserEkrani.swift:101/106`, `<Info lfa.drops>` yanı) — web `lfk:reflex.nextRoll` /
+# `reflex.rollsDone` ile bayt bayt (§B-3); EN değişmez. TR satırları defterde (onay 59).
+BEKLENEN_58_B3: dict[str, str] = {
+    "laser.hud.nextDrop": "SIRADAKİ DÜŞÜŞ ATIŞI",
+    "laser.hud.nextDrop.done": "4 atışın hepsi yapıldı",
+}
 # KB — onay 50 §B-1: yan menü kategori başlığı anahtarı iki tabloda var olmalı.
 SIDE_MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
 KB_BASLIK = re.compile(r'CollapsibleMenuSection\(\s*title:\s*"([^"]+)"')
@@ -1548,6 +1568,33 @@ def main() -> int:
             bulgu.append(f"K1 onaylı (onay 58) {a} «{(onayli_deger(ad, a) or '—')[:50]}» ≠ onaylanan «{bek}»")
     if len(ONAY58) != 1 or BEKLENEN_353_LX["lsa.banner.reflexOnly"][1] != ONAY58[(LFK_TR, "lsa.banner.reflexOnly")]:
         bulgu.append("V1 VAKUM onay 58 onaylı ≠ 1 ya da ÇAPA 353 LX afiş baytından ayrı")
+    # ZR · "drop roll" = «atış» (onay 58 §B · KARAR 57 + 58 b)
+    zr_rol = 0
+    zr_gorulen: set[tuple[str, str]] = set()
+    for ad, a, v in tr:
+        en_v = en_harita.get((ad.replace("/tr.lproj/", "/en.lproj/"), a)) or ""
+        lfk = ad == LFK_TR
+        rol = bool(ZR_DROP_EN.search(en_v))
+        if not (lfk or rol):
+            continue
+        zr_rol += rol
+        if not ZR_ZAR.search(v):
+            continue
+        if lfk and not rol and (ad, a) in ZR_FORGE_ZARI:
+            zr_gorulen.add((ad, a))
+            continue
+        bulgu.append(f"ZR {ad.rsplit('/', 1)[-1]} {a[:50]} «{v[:60]}» «{ZR_ZAR.search(v).group(0)}» — düşüş atışı «atış» "
+                     "(«zar» forge zarı; KARAR 57 + 58 b)")
+    for (ad, a), neden in sorted(ZR_FORGE_ZARI.items()):
+        if (ad, a) not in zr_gorulen:
+            bulgu.append(f"ZR FORGE ZARI İSTİSNASI BAYAT: {a} artık «zar» taşımıyor ya da yok — istisnayı sil ({neden[:30]})")
+    if zr_rol < 3:
+        bulgu.append(f"V1 VAKUM ZR \"drop roll\" rol satırı {zr_rol} < 3 — EN rolü ölçülemedi")
+    for a, bek in sorted(BEKLENEN_58_B3.items()):
+        if tr_harita.get((LFK_TR, a)) != bek:
+            bulgu.append(f"ÇAPA 58 B-3 TR {a} «{tr_harita.get((LFK_TR, a))}» ≠ §B-3 «{bek}» (web ile bayt bayt)")
+        if (LFK_TR, a) not in defter_anahtar:
+            bulgu.append(f"K1 yeni TR satır (onay 58 §B-3) {a} defterde yok — onay bekler (KARAR 81 c)")
     # Onay 57 §B-1: çapa (EN · TR · enYedek) + yeni TR satır defterde (onay 58).
     for a, (en_bek, tr_bek) in sorted(BEKLENEN_57_B1.items()):
         if en_harita.get((LFK_EN, a)) != en_bek:
