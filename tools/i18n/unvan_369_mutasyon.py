@@ -18,10 +18,14 @@ KANON = KOK / "tools" / "i18n" / "kanonik_ad_guard.py"
 DEFTER = KOK / "tools" / "i18n" / "karar110_onaysiz_tr.txt"
 TR = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Localizable.strings"
 EN = KOK / "CryptoHighway" / "Localization" / "en.lproj" / "Localizable.strings"
+TR_DICT = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Localizable.stringsdict"
+A11Y = KOK / "tools" / "i18n" / "a11y_onaysiz_tr.txt"
+PAKET = KOK / "ContentPacks" / "gorunum-slotu" / "GorunumSlotu.tr.strings"
 
 S = '"hero.epithet.streak" = "ALEVİN KORUYUCUSU";'
 C = '"hero.epithet.collector" = "RELIC KORUYUCUSU";'
 D_S = "CryptoHighway/Localization/tr.lproj/Localizable.strings\thero.epithet.streak\tALEVİN KORUYUCUSU\n"
+D_L3 = "CryptoHighway/Localization/tr.lproj/Localizable.strings\tinventory.summary.empty\t%@ — ilk relic seni bekliyor\n"
 D_SON = "# (unvan_369_guard U6 ters kural: deftere dönerse ya da değer U4 çapasından saparsa 🔴).\n"
 
 # (ad, dosya, eski, yeni, beklenen yasa kodu; None = kanonik nöbet kırmızısı beklenir)
@@ -49,6 +53,19 @@ MUTASYON = [
      "ONAY_369 = frozenset({'hero.epithet.collector'})", "U6"),
     ("M16 onaylı anahtar BEKLENEN'e geri yazılır (iki kümede)", NOBET,
      "BEKLENEN_369 = frozenset()\n", "BEKLENEN_369 = frozenset({'hero.epithet.streak'})\n", "U6"),
+    # onay 70 §L L3 — relic eki
+    ("M17 envanter boş hâli «ilk relic'in» geri döner", TR, '"inventory.summary.empty" = "%@ — ilk relic seni bekliyor";',
+     '"inventory.summary.empty" = "%@ — ilk relic\'in seni bekliyor";', "U7"),
+    ("M18 başka TR satırda kesmeli ek «relic'ler»", TR, '"a11y.relics.zero" = "Henüz relic yok, başlamadı";',
+     '"a11y.relics.zero" = "Henüz relic\'ler yok, başlamadı";', "U7"),
+    ("M19 stringsdict «relic'ten» geri döner", TR_DICT, "<string>%2$d relic içinden %1$d elde</string>",
+     "<string>%2$d relic'ten %1$d elde</string>", "U7"),
+    ("M20 Dōjō cümlesinin kalanı sapar (ek yok, çapa)", TR, "Aynı hattan üç relic o hattın dünyasını açar.",
+     "Aynı hattan üç relic hattın dünyasını açar.", "U8"),
+    ("M21 L3 a11y defter satırı düşer (onay 71 bekler)", A11Y, "\na11y.relics.owned\n", "\n", "U9"),
+    ("M22 L3 strings defter satırı düşer", DEFTER, D_L3, "", "U9"),
+    ("M23 görünüm slotu kanonik paketi «relic'i»ye döner", PAKET, "Aynı hattan üç relic o hattın",
+     "Bir hattın üç relic'i o hattın", "U7"),
     ("M15 kanonik nöbet istisnasız kalır (KEEPER OF → kırmızı)", KANON,
      "        if UNVAN_DESENI.search(e):\n            continue  # unvan ad tamlaması — çevrilmesi DOĞRU (Blok 369)\n", "",
      "KANON"),
@@ -65,7 +82,7 @@ def kos(nobet: pathlib.Path) -> tuple[int, str]:
 
 
 def main() -> int:
-    dosyalar = (TR, EN, KANON, DEFTER, NOBET)
+    dosyalar = (TR, EN, TR_DICT, KANON, DEFTER, NOBET, A11Y, PAKET)
     once = {p: sha(p) for p in dosyalar}
     kod, cikti = kos(NOBET)
     if kod != 0:

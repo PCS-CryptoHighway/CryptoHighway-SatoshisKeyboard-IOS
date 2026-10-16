@@ -2,6 +2,13 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-16 · iOS onay 70 §L L3 — relic'e takılı TR ek (orkestra KARARI; KARAR 57 d · 116 c; `DENETIM-TR-ONAY-70-UNVAN-2026-10-16.md` §D-1 – D-3; aynı dal `sk-ios-unvan-369`) · **`sk`ye BİRLEŞMEDİ**
+- **Ne (§D baytı):** `inventory.summary.empty` «%@ — ilk relic'in seni bekliyor» → «%@ — ilk relic seni bekliyor» · `dojo.worn.empty` «… Bir hattın üç relic'i o hattın …» → «… Aynı hattan üç relic o hattın …» (cümlenin kalanı mevcut bayt, fark yok) · `a11y.relics.owned` (stringsdict `other`; TR'de `one` yok) «%2$d relic'ten %1$d elde» → «%2$d relic içinden %1$d elde». EN değişmez.
+- **Aynı rol, aynı bayt:** görünüm slotu kanonik paketi `ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings` + `gorunum-slotu-icerik.json` + paket belgesi (gorunum_slotu Y8 AYNA). `a11y.relics.owned` onay 4 onayı yeniden açık: `a11y_sabit_dize_guard.ONAYLI` boş, satır `a11y_onaysiz_tr.txt`e döndü (a11y anahtarlarının evi); `a11y_sabit_dize_mutasyon` K9/K16/K17 çapası yeni metne (18/18).
+- **Nöbet `unvan_369_guard` U7–U9** (önce kırmızı: 9 bulgu): U7 bütün TR tabloları (6010 yaprak, strings + stringsdict + görünüm paketi) «relic'» + harf 0 · U8 üç çapa · U9 defter (karar110 2 + a11y 1; onay 71). **Mutasyon 23/23.** Filo **463 / 0 kırmızı**. `plutil -lint` iki tablo OK.
+- **Defter:** `karar110_onaysiz_tr.txt` 0 → 2 (envanter · Dōjō) · `a11y_onaysiz_tr.txt` 0 → 1 (`a11y.relics.owned`). Onay 71 okur.
+- **Bilerek dokunulmadı:** `tools/i18n/tr_sayi_eki_probe.swift` «relic'ten» iki satırı sayı eki motorunun fikstürü (motor örneği; tabloya bağlı değil). Swift yorumlarındaki «relic'i/relic'ten» oyuncu metni değil. xcodebuild koşulmadı (yalnız tablo); simülatör ölçülemedi (simülatör bileşeni kurulumu bekliyor).
+
 ## 2026-10-16 · iOS onay 70 §L L1 (aynı dal `sk-ios-unvan-369`, 682fa4b0 üstüne; `DENETIM-TR-ONAY-70-UNVAN-2026-10-16.md`, başka göz; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **Onay 70 ✓** (KARAR 81 c): iki unvan satırı (`hero.epithet.streak` «ALEVİN KORUYUCUSU» · `hero.epithet.collector` «RELIC KORUYUCUSU») 2/2 ONAY → `karar110_onaysiz_tr.txt` **2 → 0 veri satırı**. `unvan_369_guard`: `BEKLENEN_369` boş · `ONAY_369` iki anahtar açık yazılı; yeni U6 denetimi «ne BEKLENEN ne ONAY». Metin değişmedi.
 - **Mutasyon 16/16** (ters kural önce kırmızı): M13 onaylı satır deftere döner → 🔴 U6 · M14 anahtar ONAY'dan düşer → 🔴 U6 · M16 anahtar BEKLENEN'e geri yazılır → 🔴 U6; U4 çapası M6/M7. `rol_sozu_319` K1 boş defterde ✅.

@@ -24,6 +24,12 @@ unvanda hep nesnesiyle. İngilizce kalan terim (QUANTUM REFORGE · RELIC) eksiz 
      tutar; çıplak KEEPER (doktrin karakteri) ve öteki kanonik adlar onu geçemez.
   U6 DEFTER — onarılan satırlar onay okunana dek `karar110_onaysiz_tr.txt`te (KARAR 81 c);
      onaylanan satır BEKLENEN_369'dan aynı commit'te çıkar ve ONAY_369'a girer (ters kural).
+
+═══ RELIC EKİ (onay 70 §D-1 – D-3 · §L L3; orkestra KARARI: KARAR 57 d + 116 c) ═══
+  U7 EK — TR tablolarında (`tr.lproj/*.strings` + `*.stringsdict`, bütün yapraklar) İngilizce
+     «relic»e kesmeli Türkçe ek 0 (`relic'in` · `relic'i` · `relic'ten` …). Ek Türkçe söze geçer.
+  U8 ÇAPA — üç onarılan satır onay 70 §D baytıyla birebir.
+  U9 DEFTER — üç satır onay 71 okuyana dek defterde (BEKLENEN_369_L3 / ONAY_369_L3, U6 kuralı).
 """
 import io
 import re
@@ -39,6 +45,7 @@ EN = KOK / 'CryptoHighway/Localization/en.lproj/Localizable.strings'
 TR = KOK / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
 TR_GORELI = 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
 DEFTER = Path(__file__).resolve().parent / 'karar110_onaysiz_tr.txt'
+A11Y_DEFTER = Path(__file__).resolve().parent / 'a11y_onaysiz_tr.txt'
 
 ONEK = 'hero.epithet.'
 AILE = {'combat', 'streak', 'forge', 'wealth', 'collector'}
@@ -60,11 +67,44 @@ ONAY_369 = frozenset({'hero.epithet.streak', 'hero.epithet.collector'})
 TR_HARF = 'A-Za-zÇĞİÖŞÜçğıöşü'
 
 
+TR_DIZIN = KOK / 'CryptoHighway/Localization/tr.lproj'
+TR_DICT_GORELI = 'CryptoHighway/Localization/tr.lproj/Localizable.stringsdict'
+RELIC_EK = re.compile(r"\brelic['\u2019][a-zçğıöşü]", re.I)
+CAPA_L3 = {
+    (TR_GORELI, 'inventory.summary.empty'): '%@ — ilk relic seni bekliyor',
+    (TR_GORELI, 'dojo.worn.empty'): 'Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. '
+                                    'O zamana kadar dünya kuşandığın ekipmanı izler.',
+    (TR_DICT_GORELI, 'a11y.relics.owned/r/other'): '%2$d relic içinden %1$d elde',
+}
+BEKLENEN_369_L3 = frozenset(CAPA_L3)
+ONAY_369_L3 = frozenset()
+
+
+def tr_yapraklari() -> dict:
+    """(göreli tablo, anahtar ya da stringsdict yolu) → değer; bütün TR tabloları."""
+    import plistlib
+    out = {}
+    for p in sorted(TR_DIZIN.iterdir()) + [KOK / 'ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings']:
+        gor = str(p.relative_to(KOK))
+        if p.suffix == '.strings':
+            for k, v in strings_kayitlari(io.open(p, encoding='utf-8').read()).items():
+                out[(gor, k)] = v
+        elif p.suffix == '.stringsdict':
+            def yuru(x, yol):
+                if isinstance(x, dict):
+                    for k, v in x.items():
+                        yuru(v, yol + [k])
+                elif isinstance(x, str):
+                    out[(gor, '/'.join(yol))] = x
+            yuru(plistlib.loads(p.read_bytes()), [])
+    return out
+
+
 def oku(p: Path) -> dict:
     return strings_kayitlari(io.open(p, encoding='utf-8').read())
 
 
-def defter_anahtarlari() -> dict:
+def defter_tumu() -> dict:
     out = {}
     if not DEFTER.is_file():
         return out
@@ -72,9 +112,13 @@ def defter_anahtarlari() -> dict:
         if not s.strip() or s.startswith('#'):
             continue
         p = s.split('\t')
-        if len(p) == 3 and p[0] == TR_GORELI:
-            out[p[1]] = p[2]
+        if len(p) == 3:
+            out[(p[0], p[1])] = p[2]
     return out
+
+
+def defter_anahtarlari() -> dict:
+    return {k: v for (t, k), v in defter_tumu().items() if t == TR_GORELI}
 
 
 def main() -> int:
@@ -147,13 +191,42 @@ def main() -> int:
     for k in sorted(set(CAPA) - BEKLENEN_369 - ONAY_369):
         bulgu.append(f'U6 {k} ne BEKLENEN ne ONAY kümesinde')
 
+    # U7–U9 relic eki
+    yaprak = tr_yapraklari()
+    if len(yaprak) < 1000:
+        print(f'🔴 ÖLÇÜLEMEDİ (U7): TR yaprak sayısı {len(yaprak)} — vakum')
+        return 1
+    for (t, k), v in sorted(yaprak.items()):
+        if RELIC_EK.search(v):
+            bulgu.append(f'U7 {t.rsplit("/", 1)[-1]} {k} «{v[:70]}»: İngilizce «relic»e Türkçe ek (KARAR 57 d · 116 c)')
+    for (t, k), bek in CAPA_L3.items():
+        if yaprak.get((t, k)) != bek:
+            bulgu.append(f'U8 {k} «{yaprak.get((t, k))}» ≠ çapa «{bek}» (onay 70 §D)')
+    dt = defter_tumu()
+    # a11y.* satırının evi iOS-yerli a11y defteri (`a11y_onaysiz_tr.txt`, a11y_sabit_dize A3; yalnız anahtar)
+    if A11Y_DEFTER.is_file():
+        for x in A11Y_DEFTER.read_text(encoding='utf-8').splitlines():
+            x = x.split('#', 1)[0].strip()
+            if x:
+                dt[(TR_DICT_GORELI, x + '/r/other')] = yaprak.get((TR_DICT_GORELI, x + '/r/other'))
+    for anah in sorted(BEKLENEN_369_L3):
+        if anah not in dt:
+            bulgu.append(f'U9 {anah[1]} onaysız defterde yok (KARAR 81 c; onay 71)')
+        elif dt[anah] != yaprak.get(anah):
+            bulgu.append(f'U9 {anah[1]} defter «{dt[anah]}» ≠ tablo «{yaprak.get(anah)}»')
+    for anah in sorted(ONAY_369_L3 & set(dt)):
+        bulgu.append(f'U9 onaylı {anah[1]} deftere döndü — ters kural (KARAR 81 c)')
+    for anah in sorted(set(CAPA_L3) - BEKLENEN_369_L3 - ONAY_369_L3):
+        bulgu.append(f'U9 {anah[1]} ne BEKLENEN ne ONAY kümesinde')
+
     if bulgu:
         print(f'🔴 KAHRAMAN UNVANI NÖBETİ (Blok 369): {len(bulgu)} bulgu')
         for b in bulgu:
             print('   🔴 ' + b)
         return 1
     print(f'✅ KAHRAMAN UNVANI TEMİZ (5/5 unvan · İngilizce artık 0 · «·» 0 · EN söze ek 0 · '
-          f'çapa 2/2 · kanonik istisna dar · defter {len(BEKLENEN_369)} bekliyor · onaylı {len(ONAY_369)})')
+          f'çapa 2/2 · kanonik istisna dar · defter {len(BEKLENEN_369)} bekliyor · onaylı {len(ONAY_369)} · '
+          f'relic eki 0 / {len(yaprak)} TR yaprak · çapa L3 3/3 · L3 defter {len(BEKLENEN_369_L3)} bekliyor)')
     return 0
 
 

@@ -979,7 +979,7 @@
 "Open Orders" = "Açık Emirler";
 "Show" = "Göster";
 "Hide" = "Gizle";
-"inventory.summary.empty" = "%@ — ilk relic'in seni bekliyor";
+"inventory.summary.empty" = "%@ — ilk relic seni bekliyor";
 "inventory.summary.eyebrow" = "KOLEKSİYON";
 // "highway.earn.title" = "HXP KAZAN";
 "highway.earn.login" = "Günlük giriş";
@@ -3491,7 +3491,7 @@
 "dojo.worn.eyebrow" = "HÂLİNİ KUŞAN";
 "dojo.worn.law" = "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır.";
 "dojo.worn.channel" = "LFA TABLOSUNUN EŞYA VEREN SIRALARINDAN · YA DA GOLD İLE CARAVAN · OFFICIAL'DAN";
-"dojo.worn.empty" = "Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.";
+"dojo.worn.empty" = "Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.";
 "dojo.worn.locked" = "%1$d/%2$d RELIC · %3$d'TE AÇILIR";
 "dojo.worn.chip.open" = "AÇIK";
 "dojo.worn.chip.proof" = "KAZANILMIŞ";

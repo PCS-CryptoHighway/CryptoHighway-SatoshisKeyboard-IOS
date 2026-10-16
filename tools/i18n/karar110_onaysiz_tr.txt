@@ -157,3 +157,11 @@
 # Nöbet unvan_369_guard U4/U6 + rol_sozu_319 K1. Onay sonra (başka göz).
 # Onay 70 (DENETIM-TR-ONAY-70-UNVAN-2026-10-16 §A): 2/2 ONAY → silindi; DÜZELT 0. Defter 0 satır. Nöbette ONAY_369
 # (unvan_369_guard U6 ters kural: deftere dönerse ya da değer U4 çapasından saparsa 🔴).
+# iOS onay 70 §L L3 (orkestra KARARI; KARAR 57 d İngilizce söze TR ek yok · KARAR 116 c relic TR'de RELIC/relic kalır):
+# §D-1 – D-3 baytları — envanter boş hâli «ilk relic'in» → «ilk relic» · Dōjō boş hâli «Bir hattın üç relic'i» → «Aynı hattan üç relic»
+# (cümlenin kalanı mevcut bayt) · kart VoiceOver «relic'ten» → «relic içinden» (stringsdict other; TR'de one yok). RN aynı bayt (RN Blok 369 L3).
+# EN değişmez. Nöbet unvan_369_guard U7 (TR tablolarında relic'+ek 0) · U8 çapa · U9 defter. Onay sonra (onay 71, başka göz).
+# a11y.relics.owned satırının evi `a11y_onaysiz_tr.txt` (a11y_sabit_dize A3); burada yazılmaz. Görünüm slotu kanonik paketi
+# `ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings` dojo.worn.empty aynı bayt (gorunum_slotu Y8).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	inventory.summary.empty	%@ — ilk relic seni bekliyor
+CryptoHighway/Localization/tr.lproj/Localizable.strings	dojo.worn.empty	Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.

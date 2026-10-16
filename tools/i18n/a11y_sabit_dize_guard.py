@@ -59,7 +59,9 @@ UYG = KOK / "CryptoHighway"
 LOC = UYG / "Localization"
 ONAYSIZ = Path(__file__).resolve().parent / "a11y_onaysiz_tr.txt"
 # Blok 212 (DENETIM-TR-ONAY-4 §C A1): onaylanan satır defterden buraya, değeriyle.
-ONAYLI = {"a11y.relics.owned": "%2$d relic'ten %1$d elde"}
+# Onay 70 §L L3 (orkestra KARARI; KARAR 57 d · 116 c): «relic'ten» → «relic içinden» — onaylı değer yeniden açıldı,
+# satır `a11y_onaysiz_tr.txt`e döndü (onay 71 okur). Onaylanınca yeni değeriyle buraya geri yazılır.
+ONAYLI: dict[str, str] = {}
 
 # A1 — yalnız özel ad; gerekçe zorunlu (A4 bayatı yakalar).
 ISTISNA = {
