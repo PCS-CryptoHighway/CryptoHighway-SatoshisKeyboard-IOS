@@ -75,12 +75,22 @@ struct GameModulesCard: View {
             .holoFrame(accent: .cyan)
             .padding(.horizontal, normalizeWidth(16))
             // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
-            .task { arenaVM.fetchIfStale() }
+            .task {
+                #if DEBUG || SK_K4_ABLATION
+                await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                #endif
+                arenaVM.fetchIfStale()
+            }
         } else {
             // Karanlık — yalnız fetch dener, layout'ta iz bırakmaz.
             Color.clear
                 .frame(height: 0)
-                .task { arenaVM.fetchIfStale() }
+                .task {
+                    #if DEBUG || SK_K4_ABLATION
+                    await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                    #endif
+                    arenaVM.fetchIfStale()
+                }
         }
     }
 }

@@ -212,8 +212,15 @@ struct CryptoView: View {
             // kitabın kâra geçtikçe motif/glow surge eder, drawdown'da soğur;
             // kâra dönüşte flash patlar. Kanıtlı FocusChamberEnvironment motoru
             // (coarse phase, per-tick re-render yok). Worn yoksa nötr colorTabBar.
+            #if SK_K4_FC_DUZ
+            // Blok 365 · K4 (i) ÖLÇÜM: FocusChamber yerine düz zemin (kapanış + alınmayan
+            // dal payı). Release'te derlenmez.
+            Color.rdlDerinlik
+                .ignoresSafeArea()
+            #else
             FocusChamberEnvironment(phase: heaterPhase)
                 .ignoresSafeArea()
+            #endif
 
         VStack(spacing: 0) {
 
@@ -413,6 +420,13 @@ struct CryptoView: View {
 
                         ///Sticky section
                         Section {
+                            #if SK_K4_SEKME_STRUCT
+                            // Blok 365 · K4 (iii) ÖLÇÜM: sekme `Group/switch` ayrı struct (gövde tipi
+                            // 9 dalı taşımaz). Release'te derlenmez; kopya dosya sonunda (nöbet Y6).
+                            K4ProListeSekmesi(selectedOption: selectedOption, orderVM: orderVM,
+                                              showTradeSheet: $showTradeSheet,
+                                              yenile: { handleRefresh(isForced: $0) })
+                            #else
                             Group {
                                 switch selectedOption {
                                 case "Positions":
@@ -489,6 +503,7 @@ struct CryptoView: View {
                                 }
                             }
                             .animation(.none, value: selectedOption)
+                            #endif
                         } header: {
                             CryptoOptions(selectedOption: $selectedOption)
                                 .padding(.horizontal, normalizeWidth(16))
@@ -555,6 +570,9 @@ struct CryptoView: View {
                 // Blok 263 — ağ çağrıları (mum akışı, yenileme, deneme ısıtması)
                 // ilk kuruluş turundan sonraki tura (`.task`); sıra ve argümanlar aynen.
                 .task {
+                    #if DEBUG || SK_K4_ABLATION
+                    await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                    #endif
                     // Aynı turda kaybolan görünüm (sekme anında geri dönerse):
                     // `onDisappear` `stop` dedikten sonra akış yeniden açılmasın.
                     guard !Task.isCancelled else { return }
@@ -1202,3 +1220,101 @@ private struct SKProPiyasaKoprusu: ViewModifier {
             }
     }
 }
+
+#if SK_K4_SEKME_STRUCT
+// MARK: - Blok 365 · K4 (iii) ÖLÇÜM KOPYASI — ÜRÜN KODU DEĞİLDİR
+//
+// `CryptoView` gövdesindeki sekme `Group { switch selectedOption … }` BİREBİR kopyası
+// (12 boşluk sola alınmış); `@State` üstte kalır, `Binding` iner. Yalnız derleme
+// bayrağıyla var olur; nöbet `tools/perf/k4_ablation_guard.py` Y6 eşitliği denetler.
+private struct K4ProListeSekmesi: View {
+    @EnvironmentObject var positionsVM: PositionsViewModel
+    let selectedOption: String
+    @ObservedObject var orderVM: OrderViewModel
+    @Binding var showTradeSheet: Bool
+    let yenile: (Bool) -> Void
+
+    private func handleRefresh(isForced: Bool = false) { yenile(isForced) }
+
+    var body: some View {
+        // K4-KOPYA-SEKME-BAS
+                Group {
+                    switch selectedOption {
+                    case "Positions":
+                        // İŞLEV — yalancı boş-durum: fetch hatasında
+                        // "No positions found" demek en tehlikeli yalan.
+                        // Hata-öncelikli dal: dürüst "ulaşılamıyor" + RE-READ.
+                        if positionsVM.getPositionsError != nil
+                            && positionsVM.openPositions.isEmpty
+                        {
+                            EmptyListView(
+                                title: AppLocale.t("error.ledger.title"),
+                                subtitle: AppLocale.t("error.ledger.positions"),
+                                isError: true,
+                                retry: { handleRefresh(isForced: true) }
+                            )
+                        } else if positionsVM.openPositions.isEmpty
+                            && !positionsVM.isLoadingOpen
+                        {
+                            // Adım 6 — boş durum altın standarda:
+                            // sebep (A/R diliyle) + yönlendiren buton.
+                            EmptyListView(
+                                title: AppLocale.t("empty.positions.title"),
+                                subtitle: AppLocale.t("empty.positions.body"),
+                                actionTitle: AppLocale.t("empty.positions.cta"),
+                                action: { showTradeSheet = true }
+                            )
+                        } else {
+                            PositionsList()
+                        }
+                    case "Open Orders":
+                        if orderVM.getOrderError != nil
+                            && orderVM.orders.isEmpty
+                        {
+                            EmptyListView(
+                                title: AppLocale.t("error.ledger.title"),
+                                subtitle: AppLocale.t("error.ledger.orders"),
+                                isError: true,
+                                retry: { handleRefresh(isForced: true) }
+                            )
+                        } else if orderVM.orders.isEmpty
+                            && !orderVM.isRefreshing
+                        {
+                            EmptyListView(
+                                title: AppLocale.t("empty.orders.title"),
+                                subtitle: AppLocale.t("empty.orders.body"),
+                                actionTitle: AppLocale.t("empty.positions.cta"),
+                                action: { showTradeSheet = true }
+                            )
+                        } else {
+                            OrdersList()
+                        }
+                    default:
+                        if positionsVM.getPositionsError != nil
+                            && positionsVM.closedPositions.isEmpty
+                        {
+                            EmptyListView(
+                                title: AppLocale.t("error.ledger.title"),
+                                subtitle: AppLocale.t("error.ledger.history"),
+                                isError: true,
+                                retry: { handleRefresh(isForced: true) }
+                            )
+                        } else if positionsVM.closedPositions.isEmpty
+                            && !positionsVM.isLoadingClosed
+                        {
+                            EmptyListView(
+                                title: AppLocale.t("empty.history.title"),
+                                subtitle: AppLocale.t("empty.positions.body"),
+                                actionTitle: AppLocale.t("empty.positions.cta"),
+                                action: { showTradeSheet = true }
+                            )
+                        } else {
+                            TradesList()
+                        }
+                    }
+                }
+                .animation(.none, value: selectedOption)
+        // K4-KOPYA-SEKME-SON
+    }
+}
+#endif

@@ -52,12 +52,18 @@ struct DailyChallengeActivityCard: View {
             // Mevcut davranış korunur: her görünüşte tazele (gün dönümü).
             // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
             .task {
+                #if DEBUG || SK_K4_ABLATION
+                await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                #endif
                 vm.fetchToday()
             }
         } else {
             Color.clear
                 .frame(width: 0, height: 0)
                 .task {
+                    #if DEBUG || SK_K4_ABLATION
+                    await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                    #endif
                     vm.fetchToday()
                 }
         }

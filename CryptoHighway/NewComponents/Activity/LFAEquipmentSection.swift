@@ -61,6 +61,9 @@ struct LFAEquipmentSection: View {
         // sayısı, sırası ve sonucu aynen — yalnız ilk kare önce çizilir.
         // 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py (Y1: lfaVM fetch onAppear'da olamaz).
         .task {
+            #if DEBUG || SK_K4_ABLATION
+            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            #endif
             lfaVM.fetchAllBadgeSlots()
         }
     }

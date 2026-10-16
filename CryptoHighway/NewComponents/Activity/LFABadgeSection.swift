@@ -33,6 +33,9 @@ struct LFABadgeSection: View {
         // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`),
         // `LFAEquipmentSection` ile aynı rol; davranış aynen.
         .task {
+            #if DEBUG || SK_K4_ABLATION
+            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            #endif
             lfaVM.fetchBadgeStatus()
         }
     }

@@ -184,6 +184,9 @@ struct ActivityView: View {
                         IdentityLinesRail(switchesToTerminal: true)          // Item Terminal
                             .padding(.top, normalizeHeight(12))
                         CharacterHeroCard()                                    // Loadout
+                            #if DEBUG || SK_K4_ABLATION
+                            .k4Kart("hero")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                            #endif
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(16))
                             .coachmarkAnchor("activity.hero")
@@ -193,6 +196,9 @@ struct ActivityView: View {
                         DailyReturnActivityCard()                              // Daily Streak
                         QuestStripView()                                       // Daily Ops
                             .id(SKRayKoku.dailyQuestsCipasi)                   // SK ajan/çekmece DAILY QUESTS çıpası
+                            #if DEBUG || SK_K4_ABLATION
+                            .k4Kart("quest")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                            #endif
                             .padding(.top, normalizeHeight(12))
                         Button {                                               // Market Ops
                             hapticFeedback()
@@ -228,6 +234,9 @@ struct ActivityView: View {
                     } else {
                     Signal(pageName: "Activity", gomulu: true,
                            onOpenMarket: { router.navigateToTerminal(.signal) })
+                        #if DEBUG || SK_K4_ABLATION
+                        .k4Kart("signal")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                        #endif
                         .padding(.horizontal, normalizeWidth(16))
 
 
@@ -241,6 +250,9 @@ struct ActivityView: View {
                     // Ryu-skin loadout'un + yolculuğun (streak/P1X), doktrin
                     // dünyanın üstünde. "Kendi karakterime baktım." (üçü bir arada)
                     CharacterHeroCard()
+                        #if DEBUG || SK_K4_ABLATION
+                        .k4Kart("hero")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                        #endif
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(16))
                         .coachmarkAnchor("activity.hero")
@@ -254,6 +266,9 @@ struct ActivityView: View {
                     // kapısı var; burada ayrı bir flag kontrolü YOK (iki katmanda
                     // iki kapı, bir gün sessizce ayrışır).
                     TrueMindCard()
+                        #if DEBUG || SK_K4_ABLATION
+                        .k4Kart("truemind")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                        #endif
                         // TRUE MIND çipinin varışı (M1-E · E-2, notu §9 D8):
                         // çip ayrı ekran açmaz, buraya kayar (`SKRayKoku.trueMindCipasi`).
                         .id(SKRayKoku.trueMindCipasi)
@@ -265,9 +280,15 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(24))
 
                     LFAEquipmentSection()
+                        #if DEBUG || SK_K4_ABLATION
+                        .k4Kart("equip")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                        #endif
                         .padding(.top, normalizeHeight(12))
 
                     LFABadgeSection()
+                        #if DEBUG || SK_K4_ABLATION
+                        .k4Kart("badge")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                        #endif
 
                     // THE WAY IN — üçüncü yuva kapısı, rozet bölümünün HEMEN
                     // ALTINDA. Kilit bugün sessizdi: oyuncu üçüncü yuvanın
@@ -286,6 +307,9 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(24))
 
                     InstantComboView()
+                        #if DEBUG || SK_K4_ABLATION
+                        .k4Kart("combo")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                        #endif
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(8))
                         .id("activity.core")
@@ -336,6 +360,9 @@ struct ActivityView: View {
         // Blok 263 — ağ çağrıları `.task` ile sonraki turda (eski
         // `DispatchQueue.main.async` aynı niyetti; tek kalıp, nöbetli).
         .task {
+            #if DEBUG || SK_K4_ABLATION
+            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            #endif
             userVM.getUserItems()
             userVM.getUserWallet()
             lfaVM.fetchEquippedItems()
@@ -369,6 +396,9 @@ struct ActivityView: View {
             }
             try? await Task.sleep(nanoseconds: 600_000_000)
         }
+        #if DEBUG || SK_K4_ABLATION
+        .k4ActivityIsaret()   // Blok 365 Ö7-K8 ölçüm: yayın sayacı penceresi; varsayılan kapalı
+        #endif
     }
 }
 
@@ -553,6 +583,9 @@ private struct ActivityExtrasPnlCard: View {
         }
         // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
         .task {
+            #if DEBUG || SK_K4_ABLATION
+            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            #endif
             pnlStatsVM.getPnlStats()
         }
     }
@@ -589,6 +622,9 @@ private struct ActivityExtrasNavSection: View {
             // QUESTS_ENABLED kapalıyken sıfır iz).
             QuestStripView()
                 .id(SKRayKoku.dailyQuestsCipasi)   // SK ajan/çekmece DAILY QUESTS çıpası (D-a)
+                #if DEBUG || SK_K4_ABLATION
+                .k4Kart("quest")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                #endif
                 .padding(.top, normalizeHeight(12))
 
             // Community — Order presence (self-gating: Order yoksa/kapalıysa
@@ -649,6 +685,9 @@ private struct ActivityExtrasNavSection: View {
         }
         // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
         .task {
+            #if DEBUG || SK_K4_ABLATION
+            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            #endif
             positionsVM.refreshPositions(forceRefresh: true)
         }
     }

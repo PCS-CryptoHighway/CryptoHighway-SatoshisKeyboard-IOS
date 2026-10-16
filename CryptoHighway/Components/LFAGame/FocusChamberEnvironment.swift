@@ -143,8 +143,16 @@ struct FocusChamberEnvironment: View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             ZStack {
+                #if SK_K4_DUNYA_STRUCT
+                // Blok 365 · K4 (ii) ÖLÇÜM: dünya / nötr oda ayrı struct — FocusChamber
+                // gövde tipi alınmayan dalların tipini taşımaz. Release'te derlenmez;
+                // struct'lar dosya sonunda, özgün `world`/`neutralChamber`ı çağırır (kopya yok).
+                if let cfg { K4DunyaGovdesi(fc: self, cfg: cfg, w: w, h: h) }
+                else { K4NotrOda(fc: self, w: w, h: h) }
+                #else
                 if let cfg { world(cfg, w: w, h: h) }
                 else { neutralChamber(w: w, h: h) }
+                #endif
                 // K28 · THE READER — seans odalarının ustası (opt-in).
                 if readerPresence {
                     ReaderPresence(
@@ -1026,3 +1034,35 @@ private final class ChwWarpEmblemView: UIView {
         layer.add(a, forKey: "depth")
     }
 }
+
+#if SK_K4_DUNYA_STRUCT
+// MARK: - Blok 365 · K4 (ii) ÖLÇÜM YAPISI — ÜRÜN KODU DEĞİLDİR
+//
+// `world()` ve `neutralChamber()` ayrı `View` struct'larının gövdesinden çağrılır:
+// FocusChamberEnvironment'ın gövde tipi yalnız iki sabit struct tipini taşır, dünyanın
+// `ModifiedContent/_ConditionalContent` zinciri yalnız alınan dalda örneklenir. Metin
+// kopyası yok — struct, özgün fonksiyonu aynı değerle (`fc` = aynı görünüm, aynı
+// `@State` deposu) çağırır. Yalnız `SK_K4_DUNYA_STRUCT` derleme bayrağıyla var olur;
+// nöbet `tools/perf/k4_ablation_guard.py` Y6.
+extension FocusChamberEnvironment {
+    fileprivate func k4Dunya(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View { world(cfg, w: w, h: h) }
+    fileprivate func k4Notr(w: CGFloat, h: CGFloat) -> some View { neutralChamber(w: w, h: h) }
+}
+
+/// K4 (ii): kuşanılı dünya — ayrı gövde tipi.
+private struct K4DunyaGovdesi: View {
+    let fc: FocusChamberEnvironment
+    let cfg: WorldConfig
+    let w: CGFloat
+    let h: CGFloat
+    var body: some View { fc.k4Dunya(cfg, w: w, h: h) }
+}
+
+/// K4 (ii): nötr oda — ayrı gövde tipi.
+private struct K4NotrOda: View {
+    let fc: FocusChamberEnvironment
+    let w: CGFloat
+    let h: CGFloat
+    var body: some View { fc.k4Notr(w: w, h: h) }
+}
+#endif

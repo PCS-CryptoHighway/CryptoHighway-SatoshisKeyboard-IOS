@@ -11,13 +11,26 @@ import Foundation
 final class LFAViewModel: ObservableObject {
     //MARK: Get LFA Items States
     @Published var items: [LFAGameItem] = []
+    #if SK_K4_O7_YAYINSIZ
+    // Blok 365 · K4/Ö7-K8 (i) ÖLÇÜM: okuyucusu 0 bayrak yayınsız (`SK_K4_O7_YAYINSIZ`,
+    // yalnız xcodebuild satırında). Release'te derlenmez; `#else` ürünün özgün satırı.
+    var getLfaIsLoading: Bool = false
+    var getLfaItemsError: String? = nil
+    #else
     @Published var getLfaIsLoading: Bool = false
     @Published var getLfaItemsError: String? = nil
+    #endif
 
     //MARK: Equipment
     @Published var equippedItems: [EquippedGameItem] = []
     @Published var availableItems: [UserGameItem] = []
+    #if SK_K4_O7_YAYINSIZ
+    // Blok 365 · K4/Ö7-K8 (i) ÖLÇÜM: okuyucusu 0 bayrak yayınsız (`SK_K4_O7_YAYINSIZ`,
+    // yalnız xcodebuild satırında). Release'te derlenmez; `#else` ürünün özgün satırı.
+    var isEquipmentLoading: Bool = false
+    #else
     @Published var isEquipmentLoading: Bool = false
+    #endif
     @Published var isEquipActionLoading: Bool = false
 
     // MARK: - KUŞANMA DAMGASI (2026-09-14 · indeks:21.197)
@@ -48,6 +61,14 @@ final class LFAViewModel: ObservableObject {
     @Published var isBadgeLoading: Bool = false
 
     private var cancellables = Set<AnyCancellable>()
+
+    #if DEBUG || SK_K4_ABLATION
+    // Blok 365 · K4/Ö7-K8 ÖLÇÜM: `objectWillChange` yayın sayacı (`-sk_k4 sayac`);
+    // anahtar yoksa abone olmaz. Release'te derlenmez.
+    init() {
+        SKK4Ablation.lfaGozle(self)
+    }
+    #endif
 
     func getLfaItems(onSucces: (() -> Void)? = nil) {
         getLfaIsLoading = true
@@ -89,6 +110,11 @@ final class LFAViewModel: ObservableObject {
     // MARK: - Equipment
 
     func fetchEquippedItems() {
+        #if DEBUG || SK_K4_ABLATION
+        // Blok 365 · Ö7-e ÖLÇÜM: çağrı sayılır; `esya_tek` açıksa pencerede ikinci
+        // çağrı atlanır (varsayılan kapalı → her çağrı koşar). Release'te derlenmez.
+        if SKK4Ablation.esyaCagrisi() { return }
+        #endif
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
         isEquipmentLoading = true
 
@@ -332,7 +358,13 @@ final class LFAViewModel: ObservableObject {
     // MARK: - V3 Badge Slots
 
     @Published var badgeSlots: [BadgeSlot] = []
+    #if SK_K4_O7_YAYINSIZ
+    // Blok 365 · K4/Ö7-K8 (i) ÖLÇÜM: okuyucusu 0 bayrak yayınsız (`SK_K4_O7_YAYINSIZ`,
+    // yalnız xcodebuild satırında). Release'te derlenmez; `#else` ürünün özgün satırı.
+    var isBadgeSlotsLoading: Bool = false
+    #else
     @Published var isBadgeSlotsLoading: Bool = false
+    #endif
 
     func fetchAllBadgeSlots() {
         isBadgeSlotsLoading = true
@@ -434,7 +466,13 @@ final class LFAViewModel: ObservableObject {
 
     @Published var cryptoEquippedItems: [EquippedGameItem] = []
     @Published var cryptoAvailableItems: [UserGameItem] = []
+    #if SK_K4_O7_YAYINSIZ
+    // Blok 365 · K4/Ö7-K8 (i) ÖLÇÜM: okuyucusu 0 bayrak yayınsız (`SK_K4_O7_YAYINSIZ`,
+    // yalnız xcodebuild satırında). Release'te derlenmez; `#else` ürünün özgün satırı.
+    var isCryptoEquipLoading: Bool = false
+    #else
     @Published var isCryptoEquipLoading: Bool = false
+    #endif
 
     func fetchCryptoEquippedItems() {
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
