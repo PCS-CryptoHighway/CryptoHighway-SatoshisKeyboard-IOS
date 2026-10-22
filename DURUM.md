@@ -1,3 +1,12 @@
+## 2026-10-22 · iOS Blok 378 — Server `sk` 372 ayna dalgası (`sk-ios-ayna-378`, orkestra 571a6c0f)
+
+- Taban `origin/sk` a2b77702 (1022-I; aynası Server 16c91987). Kök ana `Server` = `origin/sk` **aa597097** (1022-S2: 1022 + 372), yalnız okundu.
+- Kırmızı (1f7d6060): eski ayna aa597097'ye karşı `ayna.py --dogrula` 🔴 3 dosya (wallet EN · wallet TR · ch TR). `ayna.py --yaz` → yalnız beklenen 3 satır: `wallet.activity.nasil[0]` EN "Quantum Reforge strikes" · TR «Quantum Reforge vuruşları»; `ch.activity.lfa.nasil[4]` TR «Doktrin hattından relic düşmez; kazanılır.» + AYNA.json özetleri. `ayna.py --i18n` fark 0, satır değişmedi. Tam nöbet 480 → 1 🔴 `unvan_369_guard` U10 «istisna bayat».
+- Onarım (a9a60e65): `unvan_369_guard` `AYNA_BEKLER` silindi (ⓘ aynada «relik» artık istisnasız 🔴); mutasyon M33 ters yöne (eski satır geri dönerse U10 🔴); `karar110_onaysiz_tr.txt` yorumu kapanışı yazar. Yeni yerel TR satırı **0** (üç satır Server'ın onaylı baytı; Server ⓘ onay defteri 0). SERVER_ONCE / BILGI_361 bu tabanda zaten kapalıydı (1022-I).
+- Köken `loreTR` («Relic yalnız rütbeye…»): iOS'ta yüzeyi yok (git grep 0) → ayna yok.
+- Kanıt: `unvan_369_mutasyon` 46/46 · `ayna_mutasyon` 4/4 · tam nöbet `SK_SUNUCU_WORKTREE=Server` ✅ 480/480 · Debug `BUILD SUCCEEDED` (generic iOS Simulator) · ad / ev yolu taraması 0.
+- **Server `i18n-tohum-ayna` 5 kırmızısı bu dalla KAPANMAZ (ölçüldü):** yön iOS → Server. iOS'ta 267/269'un 27 `sk.*` anahtarı (`sk.bar.trial*` 3 · `sk.deneme.*` 22 · terminal 2; EN + TR) Server tohumunda yok; hiçbir Server dalında `i18n/en/deneme.json` yok. `ayna.py --i18n` bunları «FAZLA, Server'a taşınmalı» diye raporlar ve silmez. Kapanış = Server dilimi (tohum `--yaz` + TR onay), iOS değil.
+
 ## 2026-10-22 · Birleşim 1022-I (`sk-birlesim-1022`, orkestra 571a6c0f)
 
 - `origin/sk` 2fc7dabd üstüne 14 dış dal: 229 · 266(⊇244⊇224⊇218) · 237 · 240 · 236 · 262 · 253 · 245 · 258 · 269(⊇267) · 302 · 207 · 363(⊇317⊇315⊇296, uç 67e833d4) · 301(⊇263⊇219) · 365(⊇356⊇355; 0λ «olur» orkestra iletimi 10-22 13:1x). Dışarıda: 371 (ölçüm sürüyor), 242 (KOŞULMAZ).
