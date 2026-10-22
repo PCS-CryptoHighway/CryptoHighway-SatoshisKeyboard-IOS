@@ -141,11 +141,12 @@
      §L L2) — EN+TR değerlerde (tablo · stringsdict · ContentPacks) ad olarak
      "REFLEX / Reflex / REFLEKS / Refleks" (tam sözcük, büyük harfli) 0; küçük
      harf betimleme ("reflex game" / «refleks oyunu») serbest. Üç anahtar EN+TR
-     ve `SKLfkMetin.enYedek` §L baytında. ⓘ `lfa.icerik(.tr).json` Server aynası:
-     4 alan × 2 dil (`lfa.reflex` başlığı + üç «Reflex:» etiketi) SERVER_ONCE adlı
-     geçici istisna — iOS değeri Server'ınkine eşit ve Server hâlâ «Reflex»
-     taşıyorsa geçer; Server «LASER» yazınca 🔴 SERVER İNDİ (`ayna.py --i18n`
-     koş, istisnayı sil). Başka ⓘ alanında ad 0.
+     ve `SKLfkMetin.enYedek` §L baytında. ⓘ `lfa.icerik(.tr).json`: ad 0.
+     SERVER_ONCE adlı geçici istisna (Blok 353: 4 alan × 2 dil) Blok 396'da
+     boşaldı — Server «LASER» yazdı, ayna indi. İstisna yeniden eklenirse:
+     iOS değeri Server'ınkine eşit ve Server hâlâ «Reflex» taşıyorsa geçer;
+     Server «LASER» yazınca 🔴 SERVER İNDİ; listede olup isabet etmeyen yol
+     (0 isabet dahil) 🔴 bayat.
      Küçük harf rol kullanımı (onay 56 §D-1 · KARAR 114 a eki): EN+TR tablo
      değerlerinde ve `SKLfkMetin.enYedek`te tam sözcük "reflex"/«refleks» 0
      (`lsa.power.reflexOnly` "LASER only"/«yalnız LASER» = web `focus.reflexOnly`
@@ -516,8 +517,9 @@ SKM4_METIN = "CryptoHighway/SK/Bilesen/SKM4Metin.swift"
 LX_BILGI = {"en": ("CryptoHighway/SK/Bilgi/icerik/lfa.icerik.json", "src/content/sk/info/lfa.icerik.json"),
             "tr": ("CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json", "src/content/sk/info-tr/lfa.icerik.tr.json")}
 # SERVER_ONCE (Server 352 / 241 dilimi `lfa.reflex` başlığını ve «Reflex:» etiketini LASER'a çevirecek; iOS aynası betikle iner).
-LX_SERVER_ONCE = ("sayfalar/lfa.reflex/baslik", "sayfalar/lfa.page/nasil/0", "sayfalar/lfa.drops/nasil/0",
-                  "sayfalar/lfa.grade/nasil/0")
+# Blok 396: Server LASER yazdı, ayna indi (iOS + Server ikisi de LASER, isabet 0) → liste boşaldı. Boşaltmak serbest;
+# eklemek karar. Dolu liste isabet etmezse 🔴 (0 isabet de sayılır).
+LX_SERVER_ONCE: tuple[str, ...] = ()
 # LX küçük harf — onay 56 §D-1 (KARAR 114 a eki): koşunun rol sözü küçük harfle de "reflex"/«refleks» değil, LASER.
 # Tam sözcük (ekli «refleksi» · «reflekslerin» · "reflexes" cins ad, taranmaz). "reflex game"/«refleks oyunu» kalıpla serbest.
 LX_ROL = re.compile(r"(?<![^\W\d_])(?:reflex|refleks)(?![^\W\d_])")

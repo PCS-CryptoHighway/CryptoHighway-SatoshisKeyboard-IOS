@@ -420,6 +420,9 @@ MUTASYON = [
      '"lsa.power.reflexOnly": "LASER only",', '"lsa.power.reflexOnly": "reflex only",', True),
     ("M150 çapasız EN satırına küçük harf \"reflex runs\" (yalnız LX küçük)", EN,
      '"Drops" = "Drops";', '"Drops" = "Drops in reflex runs";', True),
+    # Blok 396: boş LX_SERVER_ONCE'a isabet etmeyen yol eklenir → 0 isabet de bayat (eski kapı sessiz geçiriyordu).
+    ("M166 LX_SERVER_ONCE'a bayat yol eklenir, 0 isabet (LX bayat)", NOBET,
+     'LX_SERVER_ONCE: tuple[str, ...] = ()', 'LX_SERVER_ONCE: tuple[str, ...] = ("sayfalar/lfa.reflex/baslik",)', True),
     ("M151 çapasız TR satırına küçük harf «refleks koşusu» (yalnız LX küçük)", TR,
      '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler refleks koşusunda";', True),
     ("M152 çapasız enYedek değerine küçük harf \"reflex\" (yalnız LX Swift küçük)", SKM4,
