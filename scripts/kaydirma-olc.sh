@@ -44,13 +44,22 @@ LOG="$OUT/$ETIKET.log"
 # Blok 263 dersi: kapı yalnız başta değil HER DİL öncesi (EN koşusu load
 # 181'de çöktü: XCUITest ilk sürüklemede düştü, 308 s). Üst sınır 90 dk;
 # aşarsa "ÖLÇÜLEMEDİ (load X)" yazılır ve o dil atlanır.
+# Blok 397: kapı ortamla sıkılaşır (varsayılan aynen): `SK_YUK_ESIK` (40) ·
+# `SK_YUK_PENCERE` (1 = 1 dk load, 5 = 5 dk load) · `SK_SAGLIK_URL` verilirse
+# API `/health` < 0,5 sn + `"db":"ok"` + `"redis":true` de şart.
 yuk_kapisi() {
-  local i; for i in $(seq 1 90); do
+  local i alan saglik; alan=2; [ "${SK_YUK_PENCERE:-1}" = 5 ] && alan=3
+  for i in $(seq 1 90); do
     # Blok 365: asılı `xcodebuild -runFirstLaunch` (yönetici parolası bekleyen,
     # %0 CPU) derleme yükü değildir; yalnız gerçek xcodebuild sayılır.
-    L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); X=$(ps -Ao command= | awk '$1 ~ /(^|\/)xcodebuild$/ && !/-runFirstLaunch/' | wc -l | tr -d ' ')
-    [ "$L" -lt 40 ] && [ "$X" -lt 3 ] && return 0
-    echo "yük kapısı: load=$L xcodebuild=$X — 60 s" ; sleep 60
+    L=$(sysctl -n vm.loadavg | awk -v a="$alan" '{print int($a)}'); X=$(ps -Ao command= | awk '$1 ~ /(^|\/)xcodebuild$/ && !/-runFirstLaunch/' | wc -l | tr -d ' ')
+    saglik=ok
+    if [ -n "${SK_SAGLIK_URL:-}" ]; then
+      saglik=$(curl -s -m 2 -o "$OUT/.saglik.json" -w '%{time_total}' "$SK_SAGLIK_URL" 2>/dev/null | awk '{print ($1 < 0.5) ? "ok" : "yavas " $1}')
+      grep -q '"db":"ok"' "$OUT/.saglik.json" 2>/dev/null && grep -q '"redis":true' "$OUT/.saglik.json" 2>/dev/null || saglik="bozuk ($saglik)"
+    fi
+    [ "$L" -lt "${SK_YUK_ESIK:-40}" ] && [ "$X" -lt 3 ] && [ "$saglik" = ok ] && return 0
+    echo "yük kapısı: load=$L xcodebuild=$X sağlık=$saglik — 60 s" ; sleep 60
   done
   return 1
 }
@@ -85,6 +94,10 @@ uygulama_pid() {
 #                     yazdığı `$OUT/kare/<dil>-damga.txt` (xcodebuild günlüğü
 #                     tamponlu). Okuyucu `sistem-izi-oku.py` (+ 263 okuyucusu
 #                     aynı izde Hangs/semboller için).
+#   SK_IZ_MODU=hafif  397: sistem kipinin AYNI penceresi (tetik → dur, üst sınır),
+#                     ama yalnız Time Profiler + Hangs (371 HANG.md önerisi: sistem
+#                     kipinde xctrace 3 dilin 1'inde bozuluyor, kayıt 1,3 GB). Okuyucu
+#                     `kaydirma-trace-oku.py`; `sistem-izi-oku.py` koşulmaz.
 IZ_MODU="${SK_IZ_MODU:-zaman}"
 # Blok 371: R3 kontrol senaryosu (`TEST_RUNNER_SK_K4_SENARYO=train-truemind`) Pro'ya
 # hiç gitmez → varsayılan pencere onun damgaları; senaryo yoksa varsayılan aynen.
@@ -96,8 +109,8 @@ else
   IZ_DUR="${SK_IZ_DUR:-pro-activity-dokun-son}"
 fi
 IZ_SURE="${SK_IZ_SURE:-120}"
-case "$IZ_MODU" in zaman|sistem) ;; *) echo "🔴 SK_IZ_MODU='$IZ_MODU' (zaman|sistem)"; exit 2;; esac
-echo "iz kipi $IZ_MODU$( [ "$IZ_MODU" = sistem ] && echo " · tetik $IZ_TETIK → dur $IZ_DUR · üst sınır ${IZ_SURE}s")" | tee -a "$LOG"
+case "$IZ_MODU" in zaman|sistem|hafif) ;; *) echo "🔴 SK_IZ_MODU='$IZ_MODU' (zaman|sistem|hafif)"; exit 2;; esac
+echo "iz kipi $IZ_MODU$( [ "$IZ_MODU" != zaman ] && echo " · tetik $IZ_TETIK → dur $IZ_DUR · üst sınır ${IZ_SURE}s")" | tee -a "$LOG"
 
 damga_var() { # $1 damga dosyası · $2 adım adı
   [ -f "$1" ] && grep -q " $2 t=" "$1"
@@ -139,7 +152,7 @@ for DIL in EN TR; do
   if [ -z "$APID" ]; then
     echo "🔴 $DIL: uygulama PID'i yok — ÖLÇÜLEMEDİ" | tee -a "$LOG"; wait "$TPID"; continue
   fi
-  if [ "$IZ_MODU" = sistem ]; then
+  if [ "$IZ_MODU" = sistem ] || [ "$IZ_MODU" = hafif ]; then
     # Tetik damgasını bekle (test bitti ya da 20 dk → ölçülemedi).
     TETIKLENDI=0
     for _ in $(seq 1 1200); do
@@ -151,11 +164,16 @@ for DIL in EN TR; do
       echo "🔴 $DIL: tetik damgası '$IZ_TETIK' gelmedi — ÖLÇÜLEMEDİ (damga dosyası $( [ -f "$DAMGA_DOSYASI" ] && wc -l < "$DAMGA_DOSYASI" || echo yok) satır)" | tee -a "$LOG"
       wait "$TPID"; grep -E 'Test Case .*(passed|failed)' "$OUT/$ETIKET-$DIL-test.log" | tee -a "$LOG"; continue
     fi
+    if [ "$IZ_MODU" = hafif ]; then
+      xcrun xctrace record --instrument 'Time Profiler' --instrument 'Hangs' \
+        --device "$SIM" --attach "$APID" --time-limit "${IZ_SURE}s" --output "$IZ" >> "$LOG" 2>&1 &
+    else
     xcrun xctrace record --instrument 'Thread Activity' --instrument 'System Call Trace' \
       --instrument 'Virtual Memory Trace' --instrument 'Time Profiler' --instrument 'Hangs' \
       --device "$SIM" --attach "$APID" --time-limit "${IZ_SURE}s" --output "$IZ" >> "$LOG" 2>&1 &
+    fi
     XPID=$!
-    echo "── $DIL · uygulama pid $APID · xctrace(sistem) pid $XPID · tetik $(date +%T) · test pid $TPID · $(uptime | sed 's/.*load/load/')" | tee -a "$LOG"
+    echo "── $DIL · uygulama pid $APID · xctrace($IZ_MODU) pid $XPID · tetik $(date +%T) · test pid $TPID · $(uptime | sed 's/.*load/load/')" | tee -a "$LOG"
     # Dur damgası, testin bitişi ya da üst sınır: hangisi önce.
     for _ in $(seq 1 "$IZ_SURE"); do
       damga_var "$DAMGA_DOSYASI" "$IZ_DUR" && { echo "$DIL dur damgası '$IZ_DUR' $(date +%T)" | tee -a "$LOG"; break; }
