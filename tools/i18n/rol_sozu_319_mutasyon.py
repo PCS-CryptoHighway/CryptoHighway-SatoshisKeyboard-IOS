@@ -182,7 +182,7 @@ MUTASYON = [
      '"Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun."',
      '"Hangi oyun item çiftini takas edeceğini seçmek için buraya dokun."', True),
     ("M51 ASCII-only başlık «Drop Bonusu»na döner (S1·B1 sözlük yolu + SWIFT_339)", COACH,
-     '"streak.drop": ("Düşüş Bonusu",', '"streak.drop": ("Drop Bonusu",', True),
+     '"streak.drop": ("Düşüş Artışı",', '"streak.drop": ("Drop Bonusu",', True),
     ("M52 çapasız ASCII-only coachmark başlığına «Trading» (yalnız S1·T2, sözlük yolu)", COACH,
      '"secondtap.pro": ("Pro, Bir Daha",', '"secondtap.pro": ("Pro Trading, Bir Daha",', True),
     ("M53 çapasız coachmark gövdesine «item'ların» (yalnız S1·E1)", COACH,
@@ -443,7 +443,7 @@ MUTASYON = [
     ("M161 çapasız LFK satırına «zar» (yalnız ZR)", LFK_TR_T,
      '"laser.hud.nextDrop.value" = "kombo %1$d · %%%2$d";', '"laser.hud.nextDrop.value" = "kombo %1$d · zar %%%2$d";', True),
     ("M162 sigil «düşüş atışının» «zarının»a döner (ZR rol, EN drop roll)", LFK_TR_T,
-     "Sonraki düşüş atışının şansı", "Sonraki düşüş zarının şansı", True),
+     "Sonraki düşüş atışında düşüş oranı", "Sonraki düşüş zarında düşüş oranı", True),  # Blok 382 çapa (118 d)
     ("M163 forge zarı istisnası «zar»ı kaybeder → ZR BAYAT", LFK_TR_T,
      "doğrulanabilir zarıyla", "doğrulanabilir atışıyla", True),
     ("M164 onaylı (onay 59) §B-3 .done satırı deftere döner (K1 ters kural)", DEFTER,
@@ -478,7 +478,7 @@ MUTASYON = [
      '"friends.barter.cta" = "TAKAS";', '"friends.barter.cta" = "TAKAS ET";', False),
     # iOS Blok 344 eki — E1 kesmesiz ekli «item» (RN 343 ölçümü)
     ("M77 guide.forge.i4 «feda itemın»a döner (E1 kesmesiz ek + çapa)", TR,
-     "Copy Scroll feda eşyasının yerine", "Copy Scroll feda itemın yerine", True),
+     "+9'a kadar feda eşyasının yerine", "+9'a kadar feda itemın yerine", True),
     ("M78 çapasız TR satırına büyük harfli kesmesiz «ITEMLARI» (yalnız E1)", TR,
      '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";', '"pair.showcase.today" = "BUGÜNÜN ITEMLARI";', True),
     ("M79 çapasız TR satırına noktalı «İtemler» (yalnız E1)", TR,

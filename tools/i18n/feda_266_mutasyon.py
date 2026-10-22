@@ -23,7 +23,7 @@ MUTASYON = [
     ("M1 boş hâl yine «Kurban adayı yok»", TR,
      '"No sacrifice candidates" = "Feda adayı yok";', '"No sacrifice candidates" = "Kurban adayı yok";', True),
     ("M2 aynı kart iki söz (burned.title «Kurban»)", TR,
-     '"forge.tut.fail.burned.title" = "Feda ve parşömenler yanar";', '"forge.tut.fail.burned.title" = "Kurban ve parşömenler yanar";', True),
+     '"forge.tut.fail.burned.title" = "Feda ve Boost Scroll yanar";', '"forge.tut.fail.burned.title" = "Kurban ve Boost Scroll yanar";', True),
     ("M3 «kurbanı» ekli hâl döner", TR,
      'Aynı seviye feda +50, beş Boost Scroll +25 ekler.', 'Aynı seviye kurbanı +50, beş Boost Scroll +25 ekler.', True),
     ("M4 tamlama sıfata döner (feda eşya)", TR,

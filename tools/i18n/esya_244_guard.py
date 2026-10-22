@@ -54,7 +54,7 @@ BEKLENEN: dict[str, str] = {
     'Item listed successfully!': 'Eşya başarıyla listelendi!',
     'No Items Yet!': 'Henüz Eşya Yok!',
     'Item description': 'Eşya Açıklaması',
-    'Omegatsu can drop rare items. Higher combo = better odds.': 'Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.',
+    'Omegatsu can drop rare items. Higher combo = better odds.': 'Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi düşüş oranı.',  # Blok 382: KARAR 59 e + 118 d
     'Epic — Any Item +3': 'Destansı — Herhangi Bir Eşya +3',
     'All currencies and items stay inside the game.': 'Tüm paralar ve eşyalar oyunun içinde kalır.',
     'equip.empty.title': 'Kuşanılacak eşya yok',
@@ -76,26 +76,26 @@ BEKLENEN: dict[str, str] = {
     'forge.status.pickSacrifice': "Bir feda eşyası seç ya da Copy Scroll'u aç",  # KARAR 96 (Blok 266): kurban → feda; söz onayı feda266 defterinde
     'guide.subs.i1': 'Basic: girişte 1.500 Gold + bir eşya + altı scroll — sonra her ay 1.500 Gold',
     'guide.subs.i2': 'Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden',
-    'guide.subs.i3': "Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner",
+    'guide.subs.i3': "Pro: girişte tüm taban ve işlev eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner",
     'guide.drop.i1': "Her 3,7 sn'lik Omegatsu seansından sonra eşya düşebilir",
     'guide.drop.i3': '%0,0999: herhangi bir eşya, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal',
     'guide.forge.i1': 'Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient',
     'guide.forge.i2': 'Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir',  # KARAR 96 tamlama (Blok 266)
-    'guide.forge.i4': 'Copy Scroll feda eşyasının yerine geçer (feda koruması)',  # KARAR 96 tamlama (Blok 266)
+    'guide.forge.i4': "Copy Scroll, Standard'da +9'a kadar feda eşyasının yerine geçer; Paragon geçişi ve üstü gerçek feda ister.",  # KARAR 96 tamlama (Blok 266) · 118 f (Blok 382)
     'subs.basic.desc': 'En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.',
     'subs.basic.fp2': "Reforge'a hazır 1 taban eşya",
     'subs.basic.ok1': "1.500 Gold + eşya ve scroll'lar",
     'subs.premium.fp2': "Her taban eşya Standard +0 — 1'er adet (Paragon değil)",
     'subs.premium.em2': "Her taban eşya +0 — 1'er adet",
     'subs.premium.ok1': '4.000 Gold + her taban eşya',
-    'subs.pro.desc': "Her eşya ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.",
+    'subs.pro.desc': "Her eşya ve iki işlev Master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.",
     'subs.pro.fp2': "Her eşya Paragon +0 — 1'er adet",
     'subs.pro.em2': "Her taban eşya +0 — 1'er adet",
     'subs.pro.ok1': '22.500 Gold + Paragon eşyalar',
     'subs.ultimate.desc': "Her eşya ve her master, Paragon +0'da teslim. Endgame seti.",
     'subs.ultimate.fp2': "Her eşya Paragon +0 — 1'er adet",
     'subs.ultimate.em2': "Her eşya Paragon +0 — 1'er adet",
-    'lfa.tut.moves.drops.d': 'Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.',
+    'lfa.tut.moves.drops.d': 'Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi düşüş oranı.',  # Blok 382
     'lfa.tut.rates.normal.t': 'Normal düşüş — Standard eşya',
     'lfa.tut.rates.paragon.t': 'Paragon düşüş — Paragon eşya',
     'lfa.tut.rates.ancient.t': 'Ancient düşüş — Ancient eşya',

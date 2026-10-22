@@ -102,7 +102,7 @@ enum CoachmarkText {
         "lfa.game": ("Odak Odası", "Ekranda herhangi bir yere dokun. Kaydırarak dash yap. Sayma — oda senin yerine sayar. Nasıl diye sor, sonra tekrar sor."),
         // Terminal
         "terminal.pair": ("Çiftini Seç", "Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun."),
-        "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ butona dokun."),
+        "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ düğmeye dokun."),
         "terminal.items": ("İşlemin", "Bu kartlar ne ödediğini ve ne aldığını gösterir."),
         "terminal.action": ("Miktar & Onayla", "Tuş takımından miktarı gir, sonra Onayla. Her şey oyun içi — yalnızca sanal para."),
         "terminal.store": ("Mağaza & Pazar", "Sanal eşyalara ve oyuncu pazarına buradan göz at."),
@@ -110,16 +110,16 @@ enum CoachmarkText {
         "pro.coin": ("Coin Seç", "BTC, ETH ve SOL piyasaları arasında geçiş yap."),
         "pro.chart": ("Canlı Grafik", "Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek işlem yok."),
         "pro.attack": ("Attack — Short", "Short açmak için A'ya dokun — fiyat düşerse kazanırsın. Oyun içi, 2–50x kaldıraç."),
-        "pro.action": ("Action — Kapat", "Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır."),
+        "pro.action": ("Action — Kapat", "Ortadaki Action düğmesi tüm açık pozisyonlarını güncel fiyattan kapatır."),
         "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Oyun içi, 2–50x kaldıraç."),
         "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
         // Streak
         "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir Günlük Operasyon."),
-        "streak.drop": ("Düşüş Bonusu", "Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur."),
+        "streak.drop": ("Düşüş Artışı", "Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur."),
         "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
         // Forge
         "forge.hero": (AppLocale.t("page.quantumForge"), "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
-        "forge.guide": ("Oranları Bil", "“How it works”e dokun — her deneme kesin başarı oranını gösterir ve her zaman %100 garantili bir yol vardır."),
+        "forge.guide": ("Oranları Bil", "“Nasıl çalışır”a dokun — her deneme kesin başarı oranını gösterir ve her zaman %100 garantili bir yol vardır."),
         // Activity
         "activity.hero": ("Merkezin", "Profilin, sanal $ bakiyen ve güncel streak'in — hepsi tek bakışta."),
         "activity.core": ("LFACore", "Kombonu buradan hızlıca oyna — bu ekrandan çıkmadan tap, Ultimate ve Omegatsu."),

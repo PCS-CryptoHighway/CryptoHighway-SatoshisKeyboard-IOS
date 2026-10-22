@@ -373,15 +373,15 @@
 "Activate Barbell in Wallet to start trading." = "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.";
 
 //Profile polish
-"Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + ekipman verir. Her upgrade sadece oynayarak ulaşılabilir — abonelikler sadece tırmanışı hızlandırır.";
-"Complete an Omegatsu in LFA for your first drop. Higher combo = better odds." = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi şans.";
+"Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + teçhizat verir. Her upgrade sadece oynayarak ulaşılabilir — abonelikler sadece tırmanışı hızlandırır.";
+"Complete an Omegatsu in LFA for your first drop. Higher combo = better odds." = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi düşüş oranı.";
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
 //Quantum Forge
 "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Yalnız Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye.";
 
 //Tutorials
-"Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Abonelikler aylık ekipman + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her upgrade sadece oynayarak ulaşılabilir.";
+"Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her upgrade sadece oynayarak ulaşılabilir.";
 "No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay." = "Sürpriz sonuç yok. Taahhütten önce olasılık gösterilir. %100 garantili yol her zaman oynayarak ulaşılabilir.";
 
 //Sheets polish
@@ -401,7 +401,7 @@
 "onboarding.s2.subtitle" = "Oyunun kalbi.";
 "onboarding.s3.title" = "Streak'ini Bas";
 "onboarding.s3.subtitle" = "Günde bir Omegatsu.";
-"onboarding.forge.subtitle" = "Ekipmanını yükselt.";
+"onboarding.forge.subtitle" = "Teçhizatını yükselt.";
 "Ready to Begin?" = "Başlamaya Hazır mısın?";
 "Your first Omegatsu is waiting." = "İlk Omegatsu'n seni bekliyor.";
 "A sci-fi focus-training game on live data.\nNothing here is real money — just deep play." = "Canlı veriyle sci-fi odak-eğitim oyunu.\nBurada hiçbir şey gerçek para değil — sadece derin oyun.";
@@ -470,13 +470,13 @@
 "FAILED" = "BAŞARISIZ";
 "FIRST STREAK!" = "İLK STREAK!";
 "INVENTORY" = "ENVANTER";
-"EQUIPMENT" = "EKİPMAN";
+"EQUIPMENT" = "TEÇHİZAT";
 "BOOST SCROLLS" = "BOOST SCROLL";
 "COST" = "MALİYET";
 "DESCRIPTION" = "AÇIKLAMA";
 "lfa.drop.locked.banner" = "DÜŞÜŞ KİLİTLİ";
 "AVAILABLE" = "MEVCUT";
-"CRYPTO EQUIPMENT" = "KRİPTO EKİPMAN";
+"CRYPTO EQUIPMENT" = "CRYPTO TEÇHİZATI";
 "CRYPTOHIGHWAY" = "CRYPTOHIGHWAY";
 "LASER FOCUS AGAIN DROP RATES" = "LASER FOCUS AGAIN DÜŞÜŞ ORANLARI";
 "MATERIAL" = "MATERYAL";
@@ -801,7 +801,7 @@
 "Onegetsu" = "Onegetsu";
 "Right tap outside boss phase — instant +10 combo, costs $10,000." = "Boss fazı dışında sağ tuş — anında +10 kombo, bedeli $10.000.";
 "Drops" = "Düşüşler";
-"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.";
+"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi düşüş oranı.";
 "Score" = "Skor";
 "Combo + actions + timing." = "Kombo + hamleler + zamanlama.";
 "APS — Attacks Per Second" = "APS — Saniyedeki Vuruş";
@@ -820,14 +820,14 @@
 "Why each chain matters" = "Her zincir neden önemli";
 "Each Chain = Attempt" = "Her Zincir = Deneme";
 "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates." = "Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.";
-"Boosts Drop Rates" = "Düşüş Oranlarını Büyütür";
-"Streak days × base rate = drop chance. 60 days = 60x rare drops." = "Streak günü × taban oran = düşüş şansı. 60 gün = 60x nadir düşüş.";
+"Boosts Drop Rates" = "Düşüş Oranlarını Artırır";
+"Streak days × base rate = drop chance. 60 days = 60x rare drops." = "Streak günü × taban oran = düşüş oranı. 60 gün = 60x nadir düşüş.";
 "Multiplies Combos" = "Komboyu Çarpar";
 "Omegatsu tap gain × streak day count. 60x at 60-day streak." = "Omegatsu vuruş kazancı × streak günü. 60 günde 60x.";
 "Climbs Leaderboard" = "Liderlik Tablosunda Tırmandırır";
 "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biyolojik skor sıralanır. Anti-cheat 35 APS üstünü işaretler — o zincirler sıralamaya girmez.";
 "Drop Rates" = "Düşüş Oranları";
-"Omegatsu reward odds" = "Omegatsu ödül şansları";
+"Omegatsu reward odds" = "Omegatsu ödül oranları";
 "Common — Gold, Scrolls" = "Sıradan — Gold, Scroll'lar";
 "Rare — Standard +0" = "Nadir — Standart +0";
 "0.09%." = "%0,09.";
@@ -863,7 +863,7 @@
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   $ · OYUNDA KAZANILIR";
 "currency.rule.wallet" = "Asla satılmaz — oyunda kazanılır.";
 "equip.empty.title" = "Kuşanılacak eşya yok";
-"equip.empty.reason" = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe şans artar.";
+"equip.empty.reason" = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe düşüş oranı artar.";
 "equip.empty.reason.keyboard" = "Klavyeyi LFA düşüşlerinden ya da pazardan kazan, sonra burada kuşanıp işlem yap.";
 "equip.empty.cta" = "Laser Focus Again'i Aç";
 "sales.empty.title" = "Henüz satış yok";
@@ -1070,7 +1070,7 @@
 /* KALKAN §6-3/4/7 — ödeme anı dürüstlüğü */
 "store.error.purchasePending" = "Onay bekleniyor (Ask to Buy). Onaylandığında teslimat kendiliğinden tamamlanır — yapman gereken bir şey yok.";
 "purchase.fault.paidQueued" = "Ödemen alındı. Teslimat kuyruğa alındı ve bir sonraki açılışta kendiliğinden tamamlanır — hiçbir şey kaybolmaz.";
-"purchase.fault.ownedElsewhere" = "Bu Apple Hesabının aboneliği başka bir oyun hesabına kayıtlı. Bu hesaba almak için aşağıdaki «Satın alımları geri yükle»ye dokun — ücret alınmaz.";
+"purchase.fault.ownedElsewhere" = "Bu Apple Hesabının aboneliği başka bir oyun hesabına kayıtlı. Bu hesaba almak için aşağıdaki “Satın alımları geri yükle”ye dokun — ücret alınmaz.";
 "purchase.restore.doneTitle" = "Restore tamamlandı";
 "purchase.restore.doneBody" = "Satın alımların tarandı. Aktif abonelikler ve teslim bekleyenler yeniden işleme alındı.";
 /* RESTORE DÖRT AYRI ŞEY SÖYLER (2026-08-17) — bkz. en.lproj aynı blok. */
@@ -1172,7 +1172,7 @@
 "forge.label.material" = "MALZEME";
 "forge.label.boostScrolls" = "BOOST SCROLL";
 "forge.cta.selectSacrifice" = "Feda Eşyası Seç";
-"forge.boost.rule" = "Her parşömen = +%5 oran";
+"forge.boost.rule" = "Her Boost Scroll = +%5 oran";
 "forge.rfm.exempt" = "Refine Master kendi kapısından muaftır.";
 "forge.rfm.required" = "Refine Master gerekli";
 "forge.rfm.sufficient" = "(yeterli)";
@@ -1223,7 +1223,7 @@
 "forge.tut.fail.subtitle" = "Kaybettiğin her şey, tek listede";
 "forge.tut.fail.spent.title" = "Sanal $ ve Gold zaten harcanmıştır";
 "forge.tut.fail.spent.desc" = "İkisi de zardan önce alınır ve ıskada hiçbiri geri gelmez.";
-"forge.tut.fail.burned.title" = "Feda ve parşömenler yanar";
+"forge.tut.fail.burned.title" = "Feda ve Boost Scroll yanar";
 "forge.tut.fail.burned.desc" = "Feda edilen eşya ve yüklediğin her Boost Scroll tükenir.";
 "forge.tut.fail.preserved.title" = "Eşyan düşmez";
 "forge.tut.fail.preserved.desc" = "Hedef, tam olarak olduğu seviyede kalır. Bu Reforge'da seviye düşmesi yoktur.";
@@ -1463,7 +1463,7 @@
    listesi: oyuncunun kazandığı ad tek dildedir). Çevrilen tek şey oyuncuya
    bir şey ANLATAN kısımdır. */
 "empty.inventory.title" = "Envanter Boş";
-"empty.inventory.body" = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi olasılık.";
+"empty.inventory.body" = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi düşüş oranı.";
 
 /* E-02 lock-step. "Caravan" karavan değil KERVAN'dır (dünya sözlüğü);
    "floor" pazar tezgâhı anlamında "meydan" olarak karşılanır — birebir
@@ -1901,7 +1901,7 @@
 "guide.subs.title" = "ABONELİKLER";
 "guide.subs.i1" = "Basic: girişte 1.500 Gold + bir eşya + altı scroll — sonra her ay 1.500 Gold";
 "guide.subs.i2" = "Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden";
-"guide.subs.i3" = "Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner";
+"guide.subs.i3" = "Pro: girişte tüm taban ve işlev eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner";
 "guide.subs.i4" = "Ultimate: girişte her şey Paragon +0 + dört Master";
 "guide.drop.title" = "DÜŞÜŞ SİSTEMİ";
 "guide.drop.i1" = "Her 3,7 sn'lik Omegatsu seansından sonra eşya düşebilir";
@@ -1913,7 +1913,7 @@
 "guide.forge.i1" = "Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
 "guide.forge.i2" = "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir";
 "guide.forge.i3" = "Boost Scroll +%5 başarı şansı ekler (en çok +%25)";
-"guide.forge.i4" = "Copy Scroll feda eşyasının yerine geçer (feda koruması)";
+"guide.forge.i4" = "Copy Scroll, Standard'da +9'a kadar feda eşyasının yerine geçer; Paragon geçişi ve üstü gerçek feda ister.";
 
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — sayılar tier-grant
 // config'le birebir; [K] adlar (Gold · Paragon · Master · Boost/Copy Scroll ·
@@ -1923,7 +1923,7 @@
 "subs.basic.fp1" = "1.500 Gold";
 "subs.basic.fp2" = "Reforge'a hazır 1 taban eşya";
 "subs.basic.fp3" = "3x Boost Scroll (+%5 reforge başarısı)";
-"subs.basic.fp4" = "3x Copy Scroll (+8'e kadar fedayı korur)";
+"subs.basic.fp4" = "3x Copy Scroll (+9'a kadar fedayı korur)";
 "subs.basic.em1" = "1.500 Gold";
 "subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
 "subs.basic.activated" = "BASIC AKTİF";
@@ -1940,7 +1940,7 @@
 "subs.premium.activated" = "PREMIUM AKTİF";
 "subs.premium.ok1" = "4.000 Gold + her taban eşya";
 "subs.pro.badge" = "PARAGON +0 SET";
-"subs.pro.desc" = "Her eşya ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.";
+"subs.pro.desc" = "Her eşya ve iki işlev Master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.";
 "subs.pro.fp1" = "22.500 Gold";
 "subs.pro.fp2" = "Her eşya Paragon +0 — 1'er adet";
 "subs.pro.fp3" = "APS Master + Omegatsu Master, Paragon +0";
@@ -2027,7 +2027,7 @@
 "lfa.tut.moves.title" = "Özel Hamleler";
 "lfa.tut.moves.sub" = "Skorunu yükselt";
 "lfa.tut.moves.drops.t" = "Düşüşler";
-"lfa.tut.moves.drops.d" = "Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.";
+"lfa.tut.moves.drops.d" = "Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi düşüş oranı.";
 "lfa.tut.moves.score.t" = "Skor";
 "lfa.tut.moves.score.d" = "Kombo + aksiyonlar + zamanlama.";
 "lfa.tut.moves.aps.t" = "APS — Saniyedeki Vuruş";
@@ -2046,14 +2046,14 @@
 "lfa.tut.mech.sub" = "Her zincir neden önemli";
 "lfa.tut.mech.attempt.t" = "Her Zincir = Deneme";
 "lfa.tut.mech.attempt.d" = "Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.";
-"lfa.tut.mech.odds.t" = "Düşüş Şansını Besler";
-"lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük kombo, iyi düşüş şansı — 60. günde her vuruş 60x.";
+"lfa.tut.mech.odds.t" = "Düşüş Oranını Besler";
+"lfa.tut.mech.odds.d" = "Streak, Omegatsu vuruşlarını çarpar. Büyük kombo, iyi düşüş oranı — 60. günde her vuruş 60x.";
 "lfa.tut.mech.multi.t" = "Komboyu Çarpar";
 "lfa.tut.mech.multi.d" = "Omegatsu vuruş kazancı × Streak gün sayısı. 60 günlük Streak'te 60x.";
 "lfa.tut.mech.rank.t" = "Liderlik Tablosunda Tırmandırır";
 "lfa.tut.mech.rank.d" = "Biyolojik skor sıralanır. 35 APS üstünü anti-cheat işaretler — o zincirler sıralanmaz.";
 "lfa.tut.rates.title" = "Düşüş Oranları";
-"lfa.tut.rates.sub" = "Omegatsu ödül şansları";
+"lfa.tut.rates.sub" = "Omegatsu ödül oranları";
 // DROP MERDİVENİ — İKİ DİL AYNI TURDA (ikiz ekran kuralı). Oranlar Türkçe
 // ondalık ayıracıyla basılır; tier adları [K] (Basic/Normal/Paragon/
 // Ancient/Primal) çevrilmez. Nöbet: drop_merdiveni_aynasi_guard.py
@@ -2270,8 +2270,8 @@
 "page.friends" = "Arkadaşlar";
 "page.tradeDetail" = "İşlem Detayı";
 "page.pnlAnalysis" = "PnL Analizi";
-"page.cryptoEquipment" = "Crypto Teçhizat";
-"page.lfaEquipment" = "LFA Teçhizat";
+"page.cryptoEquipment" = "Crypto Teçhizatı";
+"page.lfaEquipment" = "LFA Teçhizatı";
 "page.stanceChamber" = "Duruş Odası";
 "page.leaderboard" = "Liderlik Tablosu";
 /* Leaderboard sütun başlıkları — KARAR 59 m n (rank = sıralama, skor; puan yalnız points) */
@@ -2823,7 +2823,7 @@
 "subsTut.billing.body" = "Ücretli abonelikler Apple üzerinden aylık otomatik yenilenir. İptal için: Ayarlar → (adın) → Abonelikler. İptal bir sonraki yenilemeyi durdurur — bu ayın teslimi sende kalır.";
 "subsTut.basic.tagline" = "İlk 10.000 erken destekçi: ömür boyu hediye";
 "subsTut.basic.note" = "Erken katılımcı Basic kalıcıdır — süresi hiç dolmaz. Yeni ücretli kayıtlar: aylık otomatik yenileme.";
-"subsTut.premium.tagline" = "Tüm temel teçhizat + APS Master";
+"subsTut.premium.tagline" = "Tüm taban teçhizat + APS Master";
 "subsTut.premium.note" = "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.";
 "subsTut.pro.tagline" = "Paragon kademe teçhizat + APS ve Omegatsu Master'ları";
 "subsTut.pro.note" = "Gerçek yükseltme temposu. Tek başına ilk teslim, anlamlı Reforge koşularını açar.";
@@ -2839,31 +2839,31 @@
 "subsTut.premium.f1" = "4.000 Gold";
 "subsTut.premium.f2" = "10 Boost Scroll";
 "subsTut.premium.f3" = "5 Copy Scroll";
-"subsTut.premium.f4" = "13 temel teçhizatın tamamı (Standard)";
+"subsTut.premium.f4" = "13 taban teçhizatın tamamı (Standard)";
 "subsTut.premium.f5" = "1x APS Master (Standard)";
 "subsTut.premium.m1" = "4.000 Gold";
 "subsTut.premium.m2" = "5 Boost Scroll";
 "subsTut.premium.m3" = "3 Copy Scroll";
-"subsTut.premium.m4" = "13 temel teçhizatın tamamı (Standard)";
+"subsTut.premium.m4" = "13 taban teçhizatın tamamı (Standard)";
 "subsTut.pro.f1" = "22.500 Gold";
 "subsTut.pro.f2" = "15 Boost Scroll";
 "subsTut.pro.f3" = "8 Copy Scroll";
-"subsTut.pro.f4" = "13 temel + 6 işlev teçhizatının tamamı (Paragon)";
+"subsTut.pro.f4" = "13 taban + 6 işlev teçhizatının tamamı (Paragon)";
 "subsTut.pro.f5" = "1x APS + Omegatsu Master (Paragon)";
 "subsTut.pro.m1" = "22.500 Gold";
 "subsTut.pro.m2" = "8 Boost Scroll";
 "subsTut.pro.m3" = "5 Copy Scroll";
-"subsTut.pro.m4" = "Tüm temel teçhizat (Standard)";
+"subsTut.pro.m4" = "Tüm taban teçhizat (Standard)";
 "subsTut.pro.m5" = "1x APS Master";
 "subsTut.ultimate.f1" = "225.000 Gold";
 "subsTut.ultimate.f2" = "20 Boost Scroll";
 "subsTut.ultimate.f3" = "10 Copy Scroll";
-"subsTut.ultimate.f4" = "13 temel + 6 işlevin tamamı (Paragon)";
+"subsTut.ultimate.f4" = "13 taban + 6 işlev teçhizatının tamamı (Paragon)";
 "subsTut.ultimate.f5" = "1x APS + Fire + Omegatsu + Ultimate Master (Paragon)";
 "subsTut.ultimate.m1" = "225.000 Gold";
 "subsTut.ultimate.m2" = "15 Boost Scroll";
 "subsTut.ultimate.m3" = "10 Copy Scroll";
-"subsTut.ultimate.m4" = "13 temel + 6 işlevin tamamı (Paragon)";
+"subsTut.ultimate.m4" = "13 taban + 6 işlev teçhizatının tamamı (Paragon)";
 "subsTut.ultimate.m5" = "1x APS + Fire Master";
 
 /* ── DailyChallengeView + DailyChallengeActivityCard — TEKRAR hattı
@@ -3492,16 +3492,16 @@
    THE STILL DŌJŌ / THE STORM / THE FORGE çevrilmez.
    Kurtarma kaynağı: tools/i18n/gorunum_slotu_metinleri.txt */
 "dojo.worn.eyebrow" = "HÂLİNİ KUŞAN";
-"dojo.worn.law" = "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır.";
+"dojo.worn.law" = "Teçhizat taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır.";
 "dojo.worn.channel" = "LFA TABLOSUNUN EŞYA VEREN SIRALARINDAN · YA DA GOLD İLE CARAVAN · OFFICIAL'DAN";
-"dojo.worn.empty" = "Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.";
+"dojo.worn.empty" = "Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın teçhizatı izler.";
 "dojo.worn.locked" = "%1$d/%2$d RELIC · %3$d'TE AÇILIR";
 "dojo.worn.chip.open" = "AÇIK";
 "dojo.worn.chip.proof" = "KAZANILMIŞ";
 "dojo.worn.chip.master" = "USTA HÂLİ";
 "dojo.worn.chip.worn" = "KUŞANILI";
 "dojo.worn.release" = "HÂLİ BIRAK";
-"dojo.worn.release.note" = "Dünya yine ekipmanını izler.";
+"dojo.worn.release.note" = "Dünya yine teçhizatını izler.";
 "dojo.worn.desc.bushido" = "Zemin kımıldamaz. Sen de kımıldamazsın.";
 "dojo.worn.desc.tempest" = "Odaya sen dokunmadan önce yük binmiştir.";
 "dojo.worn.desc.tetsu" = "Isı, dürüst olan tek öğretmendir.";
@@ -4727,7 +4727,7 @@
    özel adlar çevrilmedi. */
 "a11y.brand.mark" = "CryptoHighway";
 "ach.celebration.continue" = "DEVAM ET";
-"activity.section.equipment" = "EKİPMAN";
+"activity.section.equipment" = "TEÇHİZAT";
 "activity.section.lfa" = "LASER FOCUS AGAIN";
 "auth.link.code" = "Kod";
 "auth.link.email" = "E-posta";
@@ -4831,7 +4831,7 @@
 "silkroad.merchant.open" = "İlan Aç";
 "silkroad.merchant.list" = "Listele";
 "leaderboard.playLfa" = "Laser Focus Again Oyna";
-"lfa.equipment.cryptoTitle" = "KRİPTO EKİPMAN";
+"lfa.equipment.cryptoTitle" = "CRYPTO TEÇHİZATI";
 "lfa.equipment.empty" = "Eşya mevcut değil";
 "omegatsu.result.chainComplete" = "ZİNCİR TAMAMLANDI";
 "omegatsu.result.dailyStreakBonus" = "Daily Streak bonusu";
@@ -4867,7 +4867,7 @@
 "harvest.passive.p1xEarned" = "$ Kazanıldı";
 "lfa.laser.offlineHours" = "ÇEVRİMDIŞI SAATLER";
 "lfa.laser.p1xEarned" = "$ KAZANILDI";
-"lfa.laser.manageEquipment" = "EKİPMAN YÖNET";
+"lfa.laser.manageEquipment" = "TEÇHİZATI YÖNET";
 "lfa.mode.core" = "LASER FOCUS AGAIN CORE";
 "lfa.mode.coreSub" = "Dokun, kombo yığ, Omegatsu salıver";
 "notifications.readAll" = "Tümünü Oku";

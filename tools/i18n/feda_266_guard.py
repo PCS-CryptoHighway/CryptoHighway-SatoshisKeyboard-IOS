@@ -24,7 +24,7 @@ FEDA NÖBETİ — KARAR 96 · DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (
   F5 NİTELİK (KARAR 104 a) — aynı taramada TR'de İngilizce «Sacrifice» 0 ve
      «eşit seviye / eş seviye / eşit-seviye / eşit seviyeli» 0 (tek söz «aynı seviye»).
   F6 EŞYA ADI (KARAR 57 · Onay 18 D-4) — «Boost Parşömen» 0; eşya adı «Boost Scroll»
-     (genel ad «parşömen» serbest: «Feda ve parşömenler yanar» · «Her parşömen = +%5»).
+     (genel ad «parşömen» serbestti; Blok 382 KARAR 105 d ile iki satır eşya adına döndü, soz_382_guard H2 «parşömen» 0).
   F3 TEK KART — `forge.tut.fail.burned.title` + `.desc` ikisi de «feda» taşır.
   F4 DEFTER — `feda266_onaysiz_tr.txt` = onay bekleyen 5 satır (KARAR 81 c: yazan
      çıkarmaz, onay başka göz). Onay 17'nin 14 ONAY satırı çıktı: ters kural —
@@ -56,12 +56,12 @@ BEKLENEN: dict[str, str] = {
     "forge.tut.rate.sacrifice.title": "Aynı seviye feda",
     "forge.tut.rate.sacrifice.desc": "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.",
     "forge.tut.path.math.desc": "Taban şans, aynı seviye feda, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.",
-    "forge.tut.fail.burned.title": "Feda ve parşömenler yanar",
+    "forge.tut.fail.burned.title": "Feda ve Boost Scroll yanar",  # Blok 382: KARAR 105 d (eşya adı; «parşömen» 0)
     "tier.tut.ancient.desc": "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye feda +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.",
     "tier.tut.rule.ancient.desc": "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.",
     "forge.status.pickSacrifice": "Bir feda eşyası seç ya da Copy Scroll'u aç",
     "guide.forge.i2": "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir",
-    "guide.forge.i4": "Copy Scroll feda eşyasının yerine geçer (feda koruması)",
+    "guide.forge.i4": "Copy Scroll, Standard'da +9'a kadar feda eşyasının yerine geçer; Paragon geçişi ve üstü gerçek feda ister.",  # Blok 382: KARAR 118 f
     "subsTut.premium.note": "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.",
     # Onay 17 §D-1 kuyruğu (KARAR 104 a): «aynı seviye» + TR'de İngilizce "Sacrifice" 0. errors.refinement.*
     # 6 satırı aynı EN'in onaylı forge.err.* ikiziyle bayt bayt (KARAR 57 · 92); yazan 266 eki → onay 18.
