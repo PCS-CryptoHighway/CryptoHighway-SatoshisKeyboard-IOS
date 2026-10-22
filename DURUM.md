@@ -1,3 +1,8 @@
+## 2026-10-22 · iOS Blok 375-iniş (`sk-inis-375` ← `origin/sk` 07948ab5 + `sk-ios-rozet-375` 5f0fdca0 `--no-ff`; orkestra local_571a6c0f; ff + push orkestrada)
+- ✓ Birleşim `bc40bb3b`: 371 (Ö7-e ölçüm anahtarları) + 373 (rozet kartı çapası) + 375 (KARAR 93 hâlleri) `sk`ye girer; 365 zaten `sk`deydi. Çakışma yalnız `DURUM.md` (iki taraf kalır) + `tools/nobetler.sh` NOBET_TABANI (sk 480 + `lfa_rozet_hali_guard` = **481**; 371/373 nöbet eklemez, iki taraftaki yorumlar kalır).
+- **Kanıt:** tam nöbet `SK_SUNUCU_WORKTREE=Server` **✅ 481 NÖBET, KIRMIZI YOK** · Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED** (dokunulan dosyalarda uyarı 0) · ad taraması 0. **Yük kaydı:** Debug build başlarken 1 dk 52,0 · 5 dk **40,2** — kapı eşiğinin (5 dk < 40) 0,2 üstünde başladı (bu oturumun kapı denetimi atlandı; build geçti, ölçüm değil).
+- RN eşi `sk-inis-375` (RN DURUM): dar `SK_ROZET_HALI_IOS_KOK` kalktı; RN H6 bu dalın ucunu okur.
+
 ## 2026-10-22 · iOS Blok 378 — Server `sk` 372 ayna dalgası (`sk-ios-ayna-378`, orkestra 571a6c0f)
 
 - Taban `origin/sk` a2b77702 (1022-I; aynası Server 16c91987). Kök ana `Server` = `origin/sk` **aa597097** (1022-S2: 1022 + 372), yalnız okundu.
