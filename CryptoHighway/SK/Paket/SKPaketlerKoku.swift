@@ -176,7 +176,8 @@ struct SKPaketlerKoku: View {
         case .offline:
             return AppLocale.t("sk.paket.offline", value: "OFFLINE — packs open when the server is reachable.")
         case .oturumYok:
-            return AppLocale.t("sk.paket.oturum", value: "Sign in to open packs.")
+            // KARAR 93 (Blok 240): yerel oturum yok = hesap hâli, tek söz.
+            return SKM3KokDurumu.hesap.metin
         case .kapali(let h):
             return h.metin
         case .hazir:

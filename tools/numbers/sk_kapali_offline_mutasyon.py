@@ -1,5 +1,5 @@
 """
-`sk_kapali_offline_guard` mutasyon sınavı (Blok 208 · Blok 210 hesap ayrımı M11–M22 · Blok 211 kapı M23–M34).
+`sk_kapali_offline_guard` mutasyon sınavı (Blok 208 · Blok 210 hesap ayrımı M11–M22 · Blok 211 kapı M23–M34 · Blok 240 yerel token yok M35–M45).
 
 Kaynağı GEÇİCİ bir kopyaya alır (çalışma ağacına yazmaz — eşzamanlı düzenleme
 kaybı dersi), her mutasyonu tek tek uygular ve nöbetin KIRMIZI döndüğünü
@@ -114,6 +114,31 @@ MUTASYONLAR = [
      "self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKArenaMetin.t(metinAnahtari)", "SKArenaMetin.t(metinAnahtari)"),
     ("M34 LSA eylem satırı çıplak anahtar okur", "SK/Lsa/SKLsaEkrani.swift",
      "SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)", "SKYuzeyDurumu(metin: SKLsaMetin.t(u.metinAnahtari), renk: .rdlAmber)"),
+    # ── Blok 240 (KARAR 93): yerel token yok → hesap, OFFLINE 0 ──
+    ("M35 kök yoklaması oturumsuzu yine OFFLINE sayar", "SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return", "durum = .offline; return"),
+    ("M36 Train kökü oturumsuzu OFFLINE sayar", "SK/Train/SKTrainKoku.swift",
+     "durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return", "durum = .offline; return"),
+    ("M37 Events kapısı hesap işaretini yine söndürür", "SK/Servis/SKEventServisi.swift",
+     "hesap = SKM3Istemci.oturumsuz", "hesap = false"),
+    ("M38 Uyanış Cüzdan oturumsuzu OFFLINE sayar", "SK/Uyanis/SKUyanisCuzdanServisi.swift",
+     "hesap = SKM3Istemci.oturumsuz", "hesap = false"),
+    ("M39 BtcFall başlat satırı oturumsuzu OFFLINE yazar", "SK/BtcFall/SKBtcFallKatmanlari.swift",
+     "return SKM3Istemci.oturumsuz ? SKM3KokDurumu.hesap.metin : SKM3KokDurumu.offline.metin }",
+     "return SKM3KokDurumu.offline.metin }"),
+    ("M40 Piyasa isteği oturumsuzu ulaşılamadı sayar", "SK/Servis/SKPiyasaServisi.swift",
+     "throw SKM3Istemci.oturumsuz ? SKPiyasaHatasi.hesapGerekli : SKPiyasaHatasi.ulasilamadi", "throw SKPiyasaHatasi.ulasilamadi"),
+    ("M41 Kasa takası oturumsuzu ulaşılamadı sayar", "SK/Coin/SKCoinServisi.swift",
+     "return .failure(SKM3Istemci.oturumsuz ? .hesapGerekli : .ulasilamadi)", "return .failure(.ulasilamadi)"),
+    ("M42 köprü oturumsuz tanımı düşer", "SK/Servis/SKM3Istemci.swift",
+     "APIConfig.adres != nil && Auth.auth().currentUser == nil", "false"),
+    ("M44 Coins kartı hesap dalını düşürür", "SK/Coin/SKCoinsGovdesi.swift",
+     "            if servis.hesap {", "            if false {"),
+    ("M45 Coins okuması 401'i yine OFFLINE sayar", "SK/Coin/SKCoinServisi.swift",
+     "hesap = SKM3KokSiniflama.hesapIster(error)", "hesap = false"),
+    ("M43 Packs oturumsuz satırı «Sign in» olur", "SK/Paket/SKPaketlerKoku.swift",
+     "            return SKM3KokDurumu.hesap.metin\n        case .kapali(let h):",
+     '            return AppLocale.t("sk.paket.oturum", value: "Sign in to open packs.")\n        case .kapali(let h):'),
 ]
 
 def kos(kok: Path) -> int:

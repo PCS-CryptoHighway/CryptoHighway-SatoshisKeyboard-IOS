@@ -233,7 +233,7 @@ enum SKOrsDurumu: Equatable {
         switch self {
         case .bilinmiyor, .yukleniyor, .hazir: return nil
         case .offline: return "sk.ors.durum.offline"
-        case .oturumYok: return "sk.ors.durum.oturum"
+        case .oturumYok: return "sk.ors.durum.hesap"   // KARAR 93: yerel oturum yok = hesap hâli, tek söz
         case .modulKapali: return "sk.ors.durum.kapali"
         case .hesapGerekli: return "sk.ors.durum.hesap"
         }

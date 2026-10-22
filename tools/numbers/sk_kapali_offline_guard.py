@@ -47,9 +47,16 @@ SERVER" · "BU SUNUCUDA AÇIK DEĞİL"); LFK `kapali` emsali.
        ile değil `x.metin` ile okur (hesap geçersiz kılması atlanmasın).
   Blok 211 ayrıca: Uyanış Strike ve Cüzdan kapısı `try?` ile durum yutmaz (O4),
   sebep satırı 404/hesap/OFFLINE ayırır (O3); Caravan resmi alımı 401'i tanır.
+  O10 · (Blok 240, KARAR 93) yerel token yok → OFFLINE 0. İstek atılamaz
+       kapısı (`guard …istenebilir|baglanabilir|currentUser != nil… else` ya
+       da `if !…istenebilir`) gövdesinde OFFLINE hâli/sözü (`.offline` ·
+       `.ulasilamadi` · `offline.metin`) ya da `hesap = false` varsa aynı
+       gövde `SKM3Istemci.oturumsuz` ayrımını taşır: adres yoksa OFFLINE,
+       adres varken yerel oturum yoksa onaylı hesap cümlesi. Çapa: köprünün
+       `oturumsuz` tanımı (O3).
 
 Sayım "404→OFFLINE eşlemesi" = O2 + O3 + O4 ihlali; "401/409→OFFLINE/KAPALI"
-= O5 + O6 + O7 + O8 + O9 ihlali; hedef ikisinde de 0.
+= O5 + O6 + O7 + O8 + O9 ihlali; "yerel token yok→OFFLINE" = O10; hedef üçünde de 0.
 ⚠ KAPSAM: metin yolunu okur; ekranı ÇİZMEZ (kare: karne/events-208).
 """
 from __future__ import annotations
@@ -201,7 +208,45 @@ CAPALAR = [
      "Caravan alım hata satırı hesap geçersiz kılmasını (`metin`) okumuyor"),
     ("SK/Terminal/SKTerminalServisi.swift", r'case \.hesapGerekli: return "sk\.paket\.hata\.hesap"',
      "Terminal hesap satırı onaylı hesap cümlesi değil («Sign in to trade.»)"),
+    # ── Blok 240 (KARAR 93): yerel token yok → hesap, OFFLINE 0 ──
+    ("SK/Servis/SKM3Istemci.swift",
+     r"static var oturumsuz: Bool \{\s*APIConfig\.adres != nil && Auth\.auth\(\)\.currentUser == nil\s*\}",
+     "köprü `oturumsuz` (adres var · yerel oturum yok) ayrımını tanımlamıyor"),
+    ("SK/Ekranlar/SKM3KokYoklamasi.swift",
+     r"guard SKM3Istemci\.istenebilir else \{ durum = SKM3Istemci\.oturumsuz \? \.hesap : \.offline; return \}",
+     "kök yoklaması yerel oturum yokken `.hesap` değil OFFLINE yazıyor"),
+    ("SK/Paket/SKPaketlerKoku.swift", r"case \.oturumYok:\s*(?://[^\n]*\s*)?return SKM3KokDurumu\.hesap\.metin",
+     "Packs oturumsuz satırı onaylı hesap cümlesi değil"),
+    ("SK/Ors/SKOrsServisi.swift", r'case \.oturumYok: return "sk\.ors\.durum\.hesap"',
+     "Forge oturumsuz satırı onaylı hesap cümlesi değil"),
+    ("SK/Coin/SKCoinsGovdesi.swift", r"case \.offline:\s*if servis\.hesap \{[^}]*SKM3KokDurumu\.hesap\.metin",
+     "Coins kartı hesap hâlinde OFFLINE rozeti basıyor"),
+    ("SK/Coin/SKCoinServisi.swift", r"hesap = SKM3KokSiniflama\.hesapIster\(error\)",
+     "Coins piyasa okuması hesap isteyen cevabı OFFLINE sayıyor"),
 ]
+
+# O10 — istek atılamaz kapısı (Blok 240, KARAR 93).
+KAPI = re.compile(r'^\s*(?:guard\b.*\b(?:istenebilir|baglanabilir|currentUser\s*!=\s*nil)\b.*\belse\b'
+                  r'|if\s+!\s*[\w.]*istenebilir\b)')
+KAPI_OFFLINE = re.compile(r'\.offline\b|\.ulasilamadi\b|hesap\s*=\s*false\b')
+
+
+def oturum_ihlalleri(rel: str, satirlar: list[str]) -> list[str]:
+    """O10 — yerel token yok → OFFLINE 0 (Blok 240)."""
+    h: list[str] = []
+    for i, s in enumerate(satirlar):
+        if not KAPI.search(s):
+            continue
+        govde, derinlik = [], 0
+        for n in satirlar[i:i + 8]:
+            govde.append(n)
+            derinlik += n.count("{") - n.count("}")
+            if derinlik <= 0 and "{" in "".join(govde):
+                break
+        blok = "\n".join(govde)
+        if KAPI_OFFLINE.search(blok) and "oturumsuz" not in blok:
+            h.append(f"O10 {rel}:{i + 1} yerel oturum yokken OFFLINE (hesap ayrımı yok): {s.strip()[:90]}")
+    return h
 
 YUTANLAR = [
     ("SK/Ekranlar/Manipulation/SKManipulationEkrani.swift", r"board\s*=\s*try\?\s*await",
@@ -263,6 +308,7 @@ def main() -> int:
         kod = yorumsuz(p.read_text(encoding="utf-8"))
         satirlar = kod.splitlines()
         hesap_hata += hesap_ihlalleri(rel, satirlar)
+        hesap_hata += oturum_ihlalleri(rel, satirlar)
         for no, s in enumerate(satirlar, 1):
             if re.search(r"case\s+\.modulKapali\b", s) and OFFLINE.search(s):
                 hata.append(f"O2 {rel}:{no} `.modulKapali` OFFLINE'a eşleniyor")
@@ -299,7 +345,7 @@ def main() -> int:
         return 1
     print(f"✅ SK KAPALI ≠ OFFLINE: {satir_sayisi} OFFLINE satırı ayrımlı/gerekçeli "
           f"({hesap_ayrimli} hesap ayrımlı) · {len(CAPALAR)} çapa · 404→OFFLINE eşlemesi 0 · "
-          f"401/409→OFFLINE/KAPALI 0")
+          f"401/409→OFFLINE/KAPALI 0 · yerel token yok→OFFLINE 0")
     return 0
 
 

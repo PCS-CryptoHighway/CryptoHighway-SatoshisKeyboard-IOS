@@ -236,7 +236,7 @@ final class SKTrainVeri<Deger> {
     func yukle() async {
         guard SKTrainServisi.istenebilir else {
             deger = nil
-            durum = .offline
+            durum = SKM3Istemci.oturumsuz ? .hesap : .offline
             return
         }
         switch await sonuc() {

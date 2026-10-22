@@ -118,7 +118,7 @@ struct SKDersListesi: View {
     // ── Veri ─────────────────────────────────────────────────────────────
 
     private func yukle() async {
-        guard SKTrainServisi.istenebilir else { durum = .offline; return }
+        guard SKTrainServisi.istenebilir else { durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         let secili = yol
         async let liste = SKTrainServisi.ortak.dersler(yol: secili)
         async let yolCevabi = try? SKTrainServisi.ortak.yollar()

@@ -72,7 +72,7 @@ struct SKBtcFallKatmanlari: View {
         case .ulasilamadi?, .bicim?, .zatenBitti?: return SKM3KokDurumu.offline.metin
         case nil: break
         }
-        if !SKM3Istemci.istenebilir { return SKM3KokDurumu.offline.metin }
+        if !SKM3Istemci.istenebilir { return SKM3Istemci.oturumsuz ? SKM3KokDurumu.hesap.metin : SKM3KokDurumu.offline.metin }
         return SKBtcFallMetin.t("btcfall.start.ready")
     }
 

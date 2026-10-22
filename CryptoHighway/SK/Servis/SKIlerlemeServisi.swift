@@ -180,8 +180,8 @@ final class SKIlerlemeServisi {
     /// İki ucu birlikte okur. Önceki cevap varsa yeni cevap gelene dek kalır.
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
-            seri = .offline
-            yol = .offline
+            seri = SKM3Istemci.oturumsuz ? .hesap : .offline
+            yol = SKM3Istemci.oturumsuz ? .hesap : .offline
             return
         }
         async let s: SKIlerlemeHali<SKSeriDurumuDTO> = oku("/sk/streak")

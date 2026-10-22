@@ -265,7 +265,7 @@ final class SKArcadeSalonServisi {
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
             kapali = false
-            hesap = false
+            hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
             baglanti = .offline
             return
         }

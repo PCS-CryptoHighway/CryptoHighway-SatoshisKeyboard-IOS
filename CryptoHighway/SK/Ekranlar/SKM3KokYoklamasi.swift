@@ -127,7 +127,7 @@ final class SKM3KokYoklamasi {
     /// Açılışta bir kez (kök `.task`). Önceki cevap varsa yeni cevap gelene
     /// dek o kalır — "soruluyor"a geri düşmez.
     func yokla() async {
-        guard SKM3Istemci.istenebilir else { durum = .offline; return }
+        guard SKM3Istemci.istenebilir else { durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         var parcalar: [SKM3KokDurumu] = []
         for yol in uc.yollar {
             parcalar.append(SKM3KokSiniflama.durum(await sor(yol), uc: uc))

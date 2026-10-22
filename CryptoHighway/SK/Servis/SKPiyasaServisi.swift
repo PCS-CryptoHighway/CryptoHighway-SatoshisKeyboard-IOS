@@ -549,7 +549,8 @@ final class SKPiyasaServisi {
         sonSinyal = SKPiyasaSinyali(altTur: altTur, kimlik: kimlik, an: Date())
     }
 
-    /// Adres ya da oturum yoksa istek KURULMAZ — gerçek çevrimdışının hatası.
+    /// Adres ya da oturum yoksa istek KURULMAZ. Adres yoksa gerçek çevrimdışı
+    /// (`ulasilamadi`); yerel oturum yoksa hesap (`hesapGerekli`, KARAR 93).
     var baglanabilir: Bool { APIConfig.adres != nil && Auth.auth().currentUser != nil }
 
     // ── Token Launch ────────────────────────────────────────────────────
@@ -630,7 +631,7 @@ final class SKPiyasaServisi {
     // ── Ortak ───────────────────────────────────────────────────────────
 
     private func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?) async throws -> C {
-        guard baglanabilir else { throw SKPiyasaHatasi.ulasilamadi }
+        guard baglanabilir else { throw SKM3Istemci.oturumsuz ? SKPiyasaHatasi.hesapGerekli : SKPiyasaHatasi.ulasilamadi }
         let token = try await Self.ilkDeger(FirebaseAuthService.shared.getTokenAsync())
         return try await Self.ilkDeger(client.send(e, body: govde,
                                                    additionalHeaders: ["Authorization": "Bearer \(token)"]))

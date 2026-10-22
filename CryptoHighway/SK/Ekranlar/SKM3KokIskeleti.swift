@@ -28,7 +28,8 @@ import SwiftUI
 enum SKM3KokDurumu {
     /// İstek yolda; cevap henüz gelmedi.
     case soruluyor
-    /// İstek atılamadı ya da sunucuya ulaşılamadı (adres · oturum · ağ · 5xx).
+    /// İstek atılamadı ya da sunucuya ulaşılamadı (adres · ağ · 5xx). Yerel
+    /// oturum yoksa `.hesap` (KARAR 93, Blok 240).
     case offline
     /// Sunucu cevap verdi, gösterilecek kayıt yok (0 oyuncu).
     case bos

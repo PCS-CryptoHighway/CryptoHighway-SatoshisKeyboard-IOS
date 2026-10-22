@@ -45,7 +45,7 @@ final class SKTrainKokDurumu {
     private(set) var home: SKTrainHomeDTO?
 
     func yokla() async {
-        guard SKTrainServisi.istenebilir else { home = nil; durum = .offline; return }
+        guard SKTrainServisi.istenebilir else { home = nil; durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         do {
             let h = try await SKTrainServisi.ortak.home()
             home = h

@@ -22,7 +22,7 @@ enum SKPiyasaMetin {
 /// Sunucunun söylediği hâl. Üçüncü hâl (veri var) bir satır değil ekranın kendisidir.
 enum SKPiyasaDurumu: Equatable {
     case yukleniyor
-    /// Adres · oturum · ağ yok.
+    /// Adres · ağ yok. Yerel oturum yoksa `.hesap` (KARAR 93, Blok 240).
     case offline
     /// 404: bayrak kapalı.
     case kapali

@@ -242,7 +242,7 @@ final class SKKulvarTahtasiServisi {
     func yukle(lane: String?) async {
         sira += 1
         let benim = sira
-        guard SKM3Istemci.istenebilir else { hal = .offline; return }
+        guard SKM3Istemci.istenebilir else { hal = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         let sorgu = lane.map { [URLQueryItem(name: "lane", value: $0)] } ?? []
         let yeni: SKTahtaHali
         do {

@@ -129,7 +129,7 @@ final class SKArenaRoyaleViewModel {
     func yenile() async {
         guard servis.istenebilir else {
             kapali = false
-            hesap = false
+            hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
             baglanti = .offline
             return
         }
