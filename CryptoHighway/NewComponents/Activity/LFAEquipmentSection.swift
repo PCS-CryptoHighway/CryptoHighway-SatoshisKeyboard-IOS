@@ -31,32 +31,40 @@ struct LFAEquipmentSection: View {
     // noktaya sabitlendi; premium his hairline + gradient + glow ile korunur.
 
     var body: some View {
-        HStack(spacing: normalizeWidth(12)) {
-            // Slot 1: LFA equipment — LFA core settings'e gider.
-            premiumSlotCard(
-                name: "LFA",
-                icon: "scope",
-                badgeSlot: lfaVM.badgeSlot(forSlot: 1),
-                onTap: { router.pushLFACoreSettings() }
-            )
+        // Blok 375 · KARAR 93 — `/v3/badges` cevapsızsa yuvalar "0/3" demez
+        // (veri yok ≠ eşya yok); altında onaylı tek satır hâl.
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(12)) {
+                // Slot 1: LFA equipment — LFA core settings'e gider.
+                premiumSlotCard(
+                    name: "LFA",
+                    icon: "scope",
+                    badgeSlot: lfaVM.badgeSlot(forSlot: 1),
+                    onTap: { router.pushLFACoreSettings() }
+                )
 
-            // Slot 2: TERMINAL equipment — Item Terminal (swap) için.
-            // Varış yüzeyi henüz YOK → SEALED rozeti (zımni vaat taşımayan
-            // dil); yuva SİLİNMEZ, işlev korunur ([[feedback-transform-dont-delete]]).
-            premiumSlotCard(
-                name: "TERMINAL",
-                icon: "arrow.left.arrow.right",
-                badgeSlot: lfaVM.badgeSlot(forSlot: 2),
-                onTap: nil
-            )
+                // Slot 2: TERMINAL equipment — Item Terminal (swap) için.
+                // Varış yüzeyi henüz YOK → SEALED rozeti (zımni vaat taşımayan
+                // dil); yuva SİLİNMEZ, işlev korunur ([[feedback-transform-dont-delete]]).
+                premiumSlotCard(
+                    name: "TERMINAL",
+                    icon: "arrow.left.arrow.right",
+                    badgeSlot: lfaVM.badgeSlot(forSlot: 2),
+                    onTap: nil
+                )
 
-            // Slot 3: PRO equipment — Crypto Market loadout'una gider.
-            premiumSlotCard(
-                name: "PRO",
-                icon: "chart.line.uptrend.xyaxis",
-                badgeSlot: lfaVM.badgeSlot(forSlot: 3),
-                onTap: { router.pushCryptoEquipment() }
-            )
+                // Slot 3: PRO equipment — Crypto Market loadout'una gider.
+                premiumSlotCard(
+                    name: "PRO",
+                    icon: "chart.line.uptrend.xyaxis",
+                    badgeSlot: lfaVM.badgeSlot(forSlot: 3),
+                    onTap: { router.pushCryptoEquipment() }
+                )
+            }
+            if lfaVM.badgeSlots.isEmpty, let hal = lfaVM.badgeSlotsHali {
+                SKYuzeyDurumu(metin: hal.metin)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .padding(.horizontal, normalizeWidth(16))
         // Blok 263 (ölçüldü, 219 izi): `.onAppear` ilk kuruluş turunun İÇİNDE
@@ -90,6 +98,8 @@ struct LFAEquipmentSection: View {
         let isComplete = badgeSlot?.setComplete ?? false
         let paragon = badgeSlot?.paragon ?? 0
         let equippedCount = badgeSlot?.equippedItems.count ?? 0
+        // Blok 375: sunucu cevap vermediyse sayı BİLİNMİYOR — "0/3" yazılmaz.
+        let sayiBilinmiyor = badgeSlot == nil && lfaVM.badgeSlotsHali != nil
         let frameColor = badgeSlot?.frameColor ?? Color.dropBasicGriHex
         let isDisabled = onTap == nil
         let accent = Color.brandCyan   // authentic app rengi (Terminal/Pro tutarlı)
@@ -174,7 +184,7 @@ struct LFAEquipmentSection: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else {
-                    Text(equippedCount > 0 ? "\(equippedCount)/3" : ZeroLaw.toTarget(3))
+                    Text(sayiBilinmiyor ? "—" : (equippedCount > 0 ? "\(equippedCount)/3" : ZeroLaw.toTarget(3)))
                         .font(.inter(normalize(9), weight: .bold))
                         .foregroundStyle(accent.opacity(0.7))
                         .lineLimit(1)

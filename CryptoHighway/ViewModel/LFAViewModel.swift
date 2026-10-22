@@ -59,6 +59,13 @@ final class LFAViewModel: ObservableObject {
     //MARK: Badge
     @Published var badgeStatus: BadgeStatus?
     @Published var isBadgeLoading: Bool = false
+    /// Blok 375 · KARAR 93 — `/lfa/badge` cevap vermediyse NEDEN: `.offline`
+    /// (ağ · adres · 5xx · zaman aşımı) · `.kapali` (404) · `.hesap` (oturum yok ·
+    /// 401 · 409/403 hesap kodu). `nil` = sorulmadı ya da cevap geldi. Eskiden
+    /// hata dalı sessizdi: kart çizilmiyor, THE WAY IN 3 eşyası takılı oyuncuya
+    /// KİLİTLİ 0/3 diyordu (mimari not 375 §5).
+    /// 🔒 Nöbet: tools/numbers/lfa_rozet_hali_guard.py
+    @Published var badgeHali: SKM3KokDurumu?
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -334,6 +341,8 @@ final class LFAViewModel: ObservableObject {
 
     // MARK: - Badge
     func fetchBadgeStatus() {
+        // KARAR 93 (b): yerel oturum yok → hesap hâli; istek atılmaz.
+        guard !LFARozetHali.oturumsuz else { badgeHali = .hesap; return }
         isBadgeLoading = true
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -345,8 +354,11 @@ final class LFAViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isBadgeLoading = false
-                if case .failure = completion { /* silent */ }
+                if case .failure(let hata) = completion {
+                    self?.badgeHali = LFARozetHali.hatadan(hata)
+                }
             } receiveValue: { [weak self] response in
+                self?.badgeHali = nil
                 self?.badgeStatus = response.data
                 if let aktif = response.data.activeBadge, let kod = aktif.itemCode {
                     self?.pasifUykusunuBildir(slot: 1, kod: kod, uyuyor: aktif.uyuyor)
@@ -358,6 +370,9 @@ final class LFAViewModel: ObservableObject {
     // MARK: - V3 Badge Slots
 
     @Published var badgeSlots: [BadgeSlot] = []
+    /// Blok 375 · KARAR 93 — `/v3/badges` cevap vermediyse NEDEN (`badgeHali` ile
+    /// aynı üç hâl). EQUIPMENT yuvaları ve Terminal THE WAY IN bunu okur.
+    @Published var badgeSlotsHali: SKM3KokDurumu?
     #if SK_K4_O7_YAYINSIZ
     // Blok 365 · K4/Ö7-K8 (i) ÖLÇÜM: okuyucusu 0 bayrak yayınsız (`SK_K4_O7_YAYINSIZ`,
     // yalnız xcodebuild satırında). Release'te derlenmez; `#else` ürünün özgün satırı.
@@ -367,6 +382,8 @@ final class LFAViewModel: ObservableObject {
     #endif
 
     func fetchAllBadgeSlots() {
+        // KARAR 93 (b): yerel oturum yok → hesap hâli; istek atılmaz.
+        guard !LFARozetHali.oturumsuz else { badgeSlotsHali = .hesap; return }
         isBadgeSlotsLoading = true
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -378,8 +395,11 @@ final class LFAViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isBadgeSlotsLoading = false
-                if case .failure = completion { /* silent */ }
+                if case .failure(let hata) = completion {
+                    self?.badgeSlotsHali = LFARozetHali.hatadan(hata)
+                }
             } receiveValue: { [weak self] response in
+                self?.badgeSlotsHali = nil
                 self?.badgeSlots = response.data
                 for slot in response.data {
                     if let kod = slot.selectedPassive {
@@ -743,5 +763,24 @@ final class LFAViewModel: ObservableObject {
     /// Whether a keyboard is equipped in crypto slot
     var isKeyboardEquipped: Bool {
         cryptoKeyboardLevel != nil
+    }
+}
+
+// MARK: - Rozet hâli (Blok 375 · KARAR 93)
+
+/// Rozet/yuva isteği düşünce hangi söz: sınıflama `SKM3KokSiniflama` ile aynı
+/// kural (404 kapalı · hesap kodu hesap · gerisi OFFLINE). Söz `SKM3KokDurumu.metin`:
+/// yeni dil anahtarı doğmaz.
+enum LFARozetHali {
+    /// Yerel Firebase oturumu yok → istek atılmaz, hâl `.hesap` (KARAR 93 b).
+    static var oturumsuz: Bool { FirebaseAuthService.shared.currentUser == nil }
+
+    static func hatadan(_ e: Error) -> SKM3KokDurumu {
+        if case .server(let status, _)? = e as? APIError, status == 404 { return .kapali }
+        if SKM3KokSiniflama.hesapIster(e) { return .hesap }
+        // Token adımı oturumu bulamadı (`FirebaseAuth.swift` fetchIDToken, kod 401).
+        let ns = e as NSError
+        if ns.domain == "FirebaseAuthService", ns.code == 401 { return .hesap }
+        return .offline
     }
 }

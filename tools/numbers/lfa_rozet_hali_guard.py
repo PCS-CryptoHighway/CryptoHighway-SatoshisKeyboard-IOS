@@ -144,9 +144,26 @@ def main() -> int:
         for s in k.splitlines():
             if re.search(r"Hali\b", s) and re.search(r'AppLocale\.t\(|"[A-Za-z][^"]*"', s):
                 hatalar.append(f"R5 · {p.name}: hâl satırında yeni dize/anahtar: {s.strip()}")
-    serit = yorumsuz(oku(SERIT))
-    if serit and not re.search(r"bilinmeyen", serit):
-        hatalar.append("R4 · KeyNetworkSerit veri yokken kapıyı hesaplamayan `bilinmeyen` dalı yok")
+    # R4 çapaları — hâl satırı gerçekten çizilir (yalnız okunması yetmez).
+    capalar = (
+        (ROZET, r"else\s+if\s+let\s+hal\s*=\s*lfaVM\.badgeHali\b[^\n]*\{\s*\n\s*SKYuzeyDurumu\(metin:\s*hal\.metin\)",
+         "rozet kartı `else if let hal = lfaVM.badgeHali { SKYuzeyDurumu(metin: hal.metin)`"),
+        (YUVA, r"if\s+lfaVM\.badgeSlots\.isEmpty\s*,\s*let\s+hal\s*=\s*lfaVM\.badgeSlotsHali\b[^\n]*\{\s*\n\s*SKYuzeyDurumu\(metin:\s*hal\.metin\)",
+         "EQUIPMENT `if badgeSlots.isEmpty, let hal = lfaVM.badgeSlotsHali { SKYuzeyDurumu(metin: hal.metin)`"),
+        (YUVA, r"badgeSlot\s*==\s*nil\s*&&\s*lfaVM\.badgeSlotsHali\s*!=\s*nil",
+         "EQUIPMENT yuva sayısı veri yokken bilinmiyor (\"0/3\" değil)"),
+        (SERIT, r"case\s+\.ucuncuYuva\s*:\s*return\s+lfaVM\.badgeStatus\s*==\s*nil\s*\?\s*lfaVM\.badgeHali\s*:\s*nil",
+         "THE WAY IN üçüncü yuva → badgeHali"),
+        (SERIT, r"case\s+\.terminal\s*:\s*return\s+lfaVM\.badgeSlots\.isEmpty\s*\?\s*lfaVM\.badgeSlotsHali\s*:\s*nil",
+         "THE WAY IN terminal → badgeSlotsHali"),
+        (SERIT, r"if\s+let\s+hal\s*=\s*bilinmeyen\s*\{\s*\n\s*SKYuzeyDurumu\(metin:\s*hal\.metin\)",
+         "THE WAY IN hâl satırı (`if let hal = bilinmeyen`)"),
+        (SERIT, r"if\s+bilinmeyen\s*==\s*nil\s*\{",
+         "THE WAY IN veri yokken sayaç/KİLİTLİ basmaz"),
+    )
+    for p, desen, ad in capalar:
+        if not re.search(desen, yorumsuz(oku(p))):
+            hatalar.append(f"R4 · {p.name}: çapa yok — {ad}")
 
     if hatalar:
         print(f"🔴 lfa_rozet_hali: {len(hatalar)} ihlal")

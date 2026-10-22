@@ -40,6 +40,13 @@ struct LFABadgeSection: View {
                     .tint(Color.rdlMetin)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(16))
+            } else if let hal = lfaVM.badgeHali {
+                // Blok 375 · KARAR 93 — istek cevapsız kaldıysa kart sessizce
+                // kaybolmaz: OFFLINE · kapalı · hesap, onaylı tek satır.
+                SKYuzeyDurumu(metin: hal.metin)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.vertical, normalizeHeight(8))
             }
         }
         // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`),

@@ -223,7 +223,7 @@ final class SKK4Sayac {
             kilit.lock(); abonelikler.append(c); kilit.unlock()
         }
         guard adAcik else { return }
-        // LFAViewModel'in 16 `@Published`ı (nöbet Y13 kümeyi dosyadan sayar).
+        // LFAViewModel'in 18 `@Published`ı (Blok 375: + badgeHali · badgeSlotsHali) (nöbet Y13 kümeyi dosyadan sayar).
         // `$alan` abone olunca o anki değeri bir kez verir → `dropFirst`.
         adla("items", vm.$items)
         #if !SK_K4_O7_YAYINSIZ
@@ -240,7 +240,9 @@ final class SKK4Sayac {
         adla("kusanmaSlotu", vm.$kusanmaSlotu)
         adla("badgeStatus", vm.$badgeStatus)
         adla("isBadgeLoading", vm.$isBadgeLoading)
+        adla("badgeHali", vm.$badgeHali)
         adla("badgeSlots", vm.$badgeSlots)
+        adla("badgeSlotsHali", vm.$badgeSlotsHali)
         adla("cryptoEquippedItems", vm.$cryptoEquippedItems)
         adla("cryptoAvailableItems", vm.$cryptoAvailableItems)
     }
