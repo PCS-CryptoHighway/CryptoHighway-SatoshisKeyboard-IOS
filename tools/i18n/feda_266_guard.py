@@ -20,7 +20,10 @@ FEDA NÖBETİ — KARAR 96 · DENETIM-ESYA-ISLEM-YUZEY-2026-10-15.md §C + §L (
      (kurbanı · Kurban · KURBAN …) 0. Kod yorumu ve tasarım notu (`.md`, JSON
      "sebep"/"kapsam") oyuncu metni değildir, taranmaz.
      HUKUKI: Reader'ın hukuki metni dokunulmaz, ADIYLA sayılır; sözü kaybederse
-     BAYAT 🔴 (sil).
+     BAYAT 🔴 (sil). 10-22 Blok 377: tek satır (feragat) «aynı seviye feda»ya çekildi
+     (Reader 10-22 15:2x yetkisiyle orkestra) → küme boş; yerine F7.
+  F7 HUKUKİ (Blok 377) — `DisclaimerViewModel.swift` (feragat EN/TR yedeği) içinde
+     «kurban» 0 · «eşit/eş seviye» 0.
   F5 NİTELİK (KARAR 104 a) — aynı taramada TR'de İngilizce «Sacrifice» 0 ve
      «eşit seviye / eş seviye / eşit-seviye / eşit seviyeli» 0 (tek söz «aynı seviye»).
   F6 EŞYA ADI (KARAR 57 · Onay 18 D-4) — «Boost Parşömen» 0; eşya adı «Boost Scroll»
@@ -104,10 +107,9 @@ ONAYLI |= set(BEKLENEN) | {"Proving.stringsdict proving.correction.rate",
 # Onay 21 §A: D-4 satırı da ONAY → defter boş, 30 satırın hepsi ters kuralda.
 DEFTER_BEKLENEN: set[str] = set()
 # Reader hukuki metni — dokunulmaz, adıyla (dosya → neden). Boşaltmak serbest; eklemek karar.
-HUKUKI = {
-    KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift":
-        "Tam bildirim (hukuki metin, Reader) «eşit seviye kurban + 5 Boost Scroll»",
-}
+# 10-22 Blok 377: feragat «aynı seviye feda»ya çekildi → küme boş (F7 o dosyayı tarar).
+HUKUKI: dict[pathlib.Path, str] = {}
+FERAGAT = KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift"
 
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)
@@ -199,6 +201,16 @@ def main() -> int:
         if not yol.exists() or not kurban_var(yol.read_text(encoding="utf-8")):
             bulgu.append(f"F2 HUKUKİ BAYAT: {yol.name} artık «kurban» taşımıyor — sil ({neden[:40]}…)")
 
+    # F7
+    if not FERAGAT.exists():
+        bulgu.append(f"F7 {FERAGAT.name} yok — ölçülemedi")
+    else:
+        fk = tr_kucuk(FERAGAT.read_text(encoding="utf-8"))
+        if YASAK.search(fk):
+            bulgu.append(f"F7 {FERAGAT.name} «kurban» taşıyor (Blok 377: feragat «aynı seviye feda»)")
+        if ESIT.search(fk):
+            bulgu.append(f"F7 {FERAGAT.name} «eşit/eş seviye» taşıyor (KARAR 104 a: aynı seviye)")
+
     # F3
     for a in KART:
         v = tr_loc.get(a) or ""
@@ -231,7 +243,7 @@ def main() -> int:
         for b in bulgu:
             print("   ·", b)
         return 1
-    print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (hukuki metin adıyla hariç) · Sacrifice 0 · eşit/eş seviye 0 · Boost Parşömen 0 · "
+    print(f"✅ feda_266_guard: Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0 (feragat dahil, F7) · Sacrifice 0 · eşit/eş seviye 0 · Boost Parşömen 0 · "
           f"proving.correction.rate üç kopya aynı · {len(ONAYLI)} onaylı sabit · defter {len(DEFTER_BEKLENEN)} [{ozet}]")
     return 0
 

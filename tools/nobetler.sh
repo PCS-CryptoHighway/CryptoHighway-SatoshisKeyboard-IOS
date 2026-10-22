@@ -495,7 +495,8 @@ fi
 # 2026-10-16 · iOS Blok 356 (orkestra 571a6c0f, K2 · Ö2-b ÖLÇÜM prototipi; ürün davranışı değişmez): 457 + sk_isitma_prototip_guard (görünmez host prototipi yalnız `DEBUG || SK_ISITMA_OLCUM` altında, bayrak pbxproj'da yok, DEBUG varsayılan kapalı, host görünmez + bırakılır, gerçek `ortakOrtam`, 4 sayaç yuvası, ürün yolu aynen) = 458.
 # 2026-10-16 · iOS Blok 365 (orkestra 571a6c0f, K4 Ö3 + Ö7-K8 ABLATION ölçüm anahtarları; ürün davranışı değişmez): 458 + k4_ablation_guard (yardımcı + yuvalar yalnız `DEBUG || SK_K4_ABLATION` / K4 derleme bayrağı dalında, 5 bayrak pbxproj'da yok, çalışma zamanı anahtarları varsayılan kapalı, `#else` dalları ürünün özgün metni, ölçüm kopyaları birebir, Ö7 yayınsız beşlinin okuyucusu 0) = 459.
 # 2026-10-16 · iOS Blok 369 (orkestra 571a6c0f; onay 66 §D-1 · KARAR-NOTU-369-UNVAN · KARAR 116 taslağı): 462 + unvan_369_guard (kahraman unvanı ailesi `hero.epithet.*` TR tek dil tek biçim: EN unvan sözü artığı 0 · «·» 0 · İngilizce kalan söze ek 0 · «ALEVİN KORUYUCUSU» · «RELIC KORUYUCUSU» çapası · `kanonik_ad_guard.UNVAN_DESENI` yalnız "KEEPER OF" · TR defter) = 463.
-NOBET_TABANI=480
+# 2026-10-22 · iOS Blok 377 (orkestra 571a6c0f, KARAR 118 a + ek m · 96 · 104 a; Server 377 eşi): 480 + soz_377_guard (feragat TR «teçhizat» + «aynı seviye feda» bayt bayt · ekipman/kurban/eşit seviye 0 · EN aynı · 2 satır onaysız defterde); feda_266_guard hukuki istisnası kapandı (F7). Feragat aynası Server 377'yi ister: `SK_SUNUCU_WORKTREE=Server-soz-377`. = 481.
+NOBET_TABANI=481
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

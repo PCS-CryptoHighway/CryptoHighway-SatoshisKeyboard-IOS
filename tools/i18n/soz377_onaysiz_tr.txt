@@ -1,0 +1,7 @@
+# ONAYSIZ TR — iOS Blok 377 (KARAR 118 a + ek m · KARAR 96 · 104 a; nöbet soz_377_guard H3)
+# Hukuki metin (feragat `DisclaimerViewModel.fallbackTR`; Server `disclaimer.config.ts` aynası) — Reader 10-22
+# 15:2x yetkisiyle orkestra. Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 78 başka göz.
+# reforge.feda      : «(eşit seviye kurban + 5 Boost Scroll)» → «(aynı seviye feda + 5 Boost Scroll)»
+# abonelik.techizat : «— Gold, ekipman ve eşyalar;» → «— Gold, teçhizat ve eşyalar;»
+DisclaimerViewModel.swift fallbackTR reforge.feda
+DisclaimerViewModel.swift fallbackTR abonelik.techizat
