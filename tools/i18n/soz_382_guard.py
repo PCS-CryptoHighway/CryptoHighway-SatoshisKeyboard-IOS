@@ -19,7 +19,8 @@ SÖZ 382 NÖBETİ — KARAR 118 L2 söz dilimi (iOS) · DERSLER KARAR 118 a · b
      diyen değerde «kripto» 0 · EN'i "odds" diyen değerde «oran» VAR, «şans/olasılık/ihtimal» 0.
   H3 KOÇMARK — `CoachmarkText.tr` literallerinde «buton» 0 · «Bonus» 0 (streak.drop) · «How it works» 0.
   H4 EN — "Item-Terminal" 0 (KARAR 118 c; `menu.row.itemTerminal` = "Item Terminal").
-  H5 DEFTER — `soz382_onaysiz_tr.txt` 46 satırın hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 82).
+  H5 DEFTER — `soz382_onaysiz_tr.txt` boş: onay 82 (`DENETIM-TR-ONAY-82-IOS-2026-10-22.md`) 46/46 ONAY
+     (KARAR 81 c); ters kural — onaylı 46 satırdan biri deftere dönerse ya da defterde satır olursa 🔴.
   V1 VAKUM — TR değer ≥ 5000 · koçmark alan ≥ 60 · EN "odds" değeri ≥ 10.
 """
 from __future__ import annotations
@@ -197,8 +198,11 @@ def main() -> int:
                 defter.add(s.strip())
     beklenen = {f"{ad}.strings {k}" for (ad, k) in TR_CAPA} | \
                {f"CoachmarkEngine.swift CoachmarkText.tr[{k}].{alan}" for (k, alan) in SWIFT_CAPA}
-    for a in sorted(beklenen - defter):
-        bulgu.append(f"H5 {a[:70]} {DEFTER.name}'de yok (yazan çıkaramaz — KARAR 81 c; onay 82)")
+    # Onay 82 §L: 46/46 ONAY → defter boş; `beklenen` artık ONAYLI kümedir (ters kural).
+    if not DEFTER.exists():
+        bulgu.append(f"H5 {DEFTER.name} yok — boş defter dosyası beklenir (ölçülemedi, temiz değil)")
+    for a in sorted(defter & beklenen):
+        bulgu.append(f"H5 onaylı satır deftere döndü {a[:70]} (onay 82 ONAY — ters kural)")
     for a in sorted(defter - beklenen):
         bulgu.append(f"H5 defterde beklenmeyen satır {a[:70]}")
 
@@ -214,7 +218,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ soz_382_guard: teçhizat · işlev/taban · düşüş oranı · odds=oran · düğme · “Nasıl çalışır” · +9'a kadar · "
-          f"ekipman/parşömen/fonksiyon/« » 0 · defter onay 82'yi bekliyor [{ozet}]")
+          f"ekipman/parşömen/fonksiyon/« » 0 · defter 0 (onay 82 46/46 ONAY, ters kural) [{ozet}]")
     return 0
 
 
