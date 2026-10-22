@@ -27,8 +27,9 @@ BAŞLIK 403 NÖBETİ — KARAR 122 iOS dilimi · DERSLER KARAR 122 (+ 57 d/f · 
      59 d′ merdiven basamakları `◇  COMBO  ◇` · `◇  HIGH COMBO  ◇` EN kalır (ters kural: anahtara
      dönerse 🔴).
   B2 EARNED — `BalanceDeltaWatcher` `subtitle: "EARNED"` 0 → `AppLocale.t("koken.band.earned")` ×2.
-  B3 MOD KARTI (Blok 414) — `LFAMode.title` ikizi olan mod adları anahtardan: Equipment → `lfa.equipment.name`
-     (TR «LFA Teçhizatı»; 118 a · 120 b), Hub → `lfa.hub.name`, Laser → `lfa.laser.name` (özel ad, TR = EN).
+  B3 MOD KARTI (Blok 414) — `LFAMode.title` ikizi olan mod adları anahtardan: eski literalin AYNI cümle-anahtarı
+     (`"LFA Equipment"` → TR «LFA Teçhizatı»; 118 a · 120 b · `"LFA Hub"` · `"LFA Laser"` özel ad, TR = EN) —
+     başka anahtar onu yetim bırakır (strings_doctor C20 ARTAMAZ).
      İkizi olmayan Core · Rank · Information literal kalır (yeni bayt üretilmez; onay 97 adayı).
 """
 from __future__ import annotations
@@ -74,12 +75,12 @@ IKIZ_CAPA = {  # anahtar: (EN, TR) — KARAR 120 d: ikizin baytı, yeni bayt yok
     "clash.card.combo": ("COMBO", "KOMBO"),
     "koken.band.earned": ("EARNED", "KAZANILDI"),
     "page.quantumForge": ("Quantum Reforge", "Quantum Reforge"),
-    "lfa.equipment.name": ("LFA Equipment", "LFA Teçhizatı"),
-    "lfa.hub.name": ("LFA Hub", "LFA Hub"),
-    "lfa.laser.name": ("LFA Laser", "LFA Laser"),
+    "LFA Equipment": ("LFA Equipment", "LFA Teçhizatı"),
+    "LFA Hub": ("LFA Hub", "LFA Hub"),
+    "LFA Laser": ("LFA Laser", "LFA Laser"),
 }
 MOD = CH / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
-MOD_ANAHTAR = {"equipment": "lfa.equipment.name", "hub": "lfa.hub.name", "laser": "lfa.laser.name"}
+MOD_ANAHTAR = {"equipment": "LFA Equipment", "hub": "LFA Hub", "laser": "LFA Laser"}
 
 
 def tablo(dil: str) -> dict[str, str]:
