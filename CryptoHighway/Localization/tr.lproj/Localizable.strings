@@ -1922,7 +1922,7 @@
 "subs.basic.desc" = "En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.";
 "subs.basic.fp1" = "1.500 Gold";
 "subs.basic.fp2" = "Reforge'a hazır 1 taban teçhizat";
-"subs.basic.fp3" = "3x Boost Scroll (teçhizatta +%5, klavyede %100 başarı)";
+"subs.basic.fp3" = "3x Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)";
 "subs.basic.fp4" = "3x Copy Scroll (feda yerine geçer: klavyede her adım, teçhizatta +9'a kadar)";
 "subs.basic.em1" = "1.500 Gold";
 "subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
@@ -2304,7 +2304,7 @@
 "purchase.sec.everyMonth" = "HER AY";
 "purchase.starter.oneTime" = "TEK SEFERLİK";
 "purchase.starter.item1" = "Chaos Blade, +0";
-"purchase.starter.item2" = "3x Boost Scroll (teçhizatta +%5, klavyede %100 başarı)";
+"purchase.starter.item2" = "3x Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)";
 "purchase.starter.item3" = "3x Copy Scroll (feda yerine geçer)";
 "purchase.starter.item4" = "Quantum Reforge'a ilk günden avans";
 "purchase.starter.delivered.title" = "STARTER PACK TESLİM EDİLDİ";

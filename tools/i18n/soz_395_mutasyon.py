@@ -19,7 +19,11 @@ ANTE_BEK = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
 BILGI_CH = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "ch.icerik.tr.json"
 EQUIP = KOK / "CryptoHighway" / "Components" / "LFAGame" / "LFAItemEquipSection.swift"
 DEFTER = KOK / "tools" / "i18n" / "soz395_onaysiz_tr.txt"
+ONAYLI = KOK / "tools" / "i18n" / "soz395_onayli.txt"
+FP2_ONAYLI = "CryptoHighway/Localization/tr.lproj/Localizable.strings\tsubs.basic.fp2\n"
 FP2_DEFTER = "CryptoHighway/Localization/tr.lproj/Localizable.strings\tsubs.basic.fp2\tReforge'a hazır 1 taban teçhizat\n"
+DEFTER_SON = "defter boş. soz_395_guard S5 ters kural.\n"
+B1 = "3x Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)"
 
 # (ad, dosya, eski, yeni, beklenen: True = kırmızı)
 MUTASYON = [
@@ -57,8 +61,11 @@ MUTASYON = [
      '"Teçhizatın bu kesiğe uyuyor."', '"Kurulumun bu kesiğe uyuyor."', True),
     ("M15 Server satırı istemcide düzeltilir → BEKLER_SERVER bayat (S3)", SEFER,
      "Satın alınmış parça sefere girmez.", "Satın alınmış teçhizat sefere girmez.", True),
-    ("M16 defter satırı düşer (S5)", DEFTER, FP2_DEFTER, "", True),
-    ("M17 defter baytı tablodan sapar (S5)", DEFTER, FP2_DEFTER, FP2_DEFTER.replace("teçhizat", "eşya"), True),
+    # Onay 88 (14 ONAY · 2 DÜZELT) → onaylı defter + ters kural
+    ("M16 onaylı satır onaysız deftere döner (S5 ters kural)", DEFTER, DEFTER_SON, DEFTER_SON + FP2_DEFTER, True),
+    ("M17 onaylı defterden satır düşer (S5)", ONAYLI, FP2_ONAYLI, "", True),
+    ("M18 B-1 satırı okumadan önceki bayta döner (S1; onay 88 §B)", TR,
+     f'"subs.basic.fp3" = "{B1}";', '"subs.basic.fp3" = "3x Boost Scroll (teçhizatta +%5, klavyede %100 başarı)";', True),
 ]
 
 
