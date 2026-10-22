@@ -509,7 +509,9 @@ fi
 # 2026-10-22 · iOS Blok 384 (orkestra 571a6c0f, KARAR 119 rol kuralı): sayı aynen 484 — kabuk_kimlik_guard uygulama geneline genişledi (ViewModifier + içerik saran generic View; `#available` 3 + adlı istisna 8, gerekçeleri Y4 · bayat Y3 · ⓘ nabzı / tören / AmbientBreath O1 Y5).
 # 2026-10-22 · sk-ios-kimlik-384 ← origin/sk 6d8dca70 (381-iniş + 382 dahil, 485) --no-ff: 384 nöbet eklemez, sayı aynen 485.
 # 2026-10-22 · iOS Blok 391 (orkestra 571a6c0f, KARAR 121 dalga 1 · 59 c · 59 i · 60 b · 57 f · 91): 485 + ek_391_guard (token/coin + TR ek 0 · tier → kademe · Tutorial → Rehber · küçük streak' → Streak · kıvrık ’ 0 · cins isim + kesme + ek tabanı 81 donuk · özel ad listesi adıyla · çapa 79 · defter 79, onay 87 bekliyor) = 486.
-NOBET_TABANI=486
+# 2026-10-22 · iOS Blok 395 (orkestra 571a6c0f, KARAR 120 a · b · d iOS dilimi): 485 + soz_395_guard (Copy/Boost Scroll iki motoru adıyla · teçhizat rolünde DONANIM/kuşam/Kuşanım/kurulum 0 · «Her upgrade» → ikiz baytı · EQUIPMENT anahtarı · defter 16, onay 88) = 486.
+# 2026-10-23 · sk-ios-soz-395 ← origin/sk 05d9b24c (391 ek_391_guard dahil, 486): 486 + soz_395_guard = 487.
+NOBET_TABANI=487
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
