@@ -500,7 +500,8 @@ fi
 # 2026-10-22 · iOS Blok 375-iniş (sk-inis-375 ← origin/sk 07948ab5 + sk-ios-rozet-375 5f0fdca0 --no-ff; 371/373 nöbet eklemez): sk 480 + lfa_rozet_hali_guard = 481.
 # 2026-10-22 · iOS Blok 377 (orkestra 571a6c0f, KARAR 118 a + ek m · 96 · 104 a; Server 377 eşi): 480 + soz_377_guard (feragat TR «teçhizat» + «aynı seviye feda» bayt bayt · ekipman/kurban/eşit seviye 0 · EN aynı · defter 0, onay 78 2/2 ONAY, ters kural); feda_266_guard hukuki istisnası kapandı (F7). Feragat aynası Server 377'yi ister: `SK_SUNUCU_WORKTREE=Server-soz-377`. = 481.
 # 2026-10-22 · sk-ios-soz-377 ← origin/sk 093985fa (375 lfa_rozet_hali_guard dahil, 481): 481 + soz_377_guard = 482.
-NOBET_TABANI=482
+# 2026-10-22 · iOS Blok 383 (orkestra 571a6c0f, KARAR 97 · onay 80 §D Seçenek A): 482 + yas_parite_383_guard (yaş biçimi üç platform: iOS `SKGecenSure` = RN `yasYazisi` (origin/sk) = web `fmtAgoT` (origin/main), 16 sınır × EN+TR bayt bayt, gerçek kod koşar · gün kademesi 0 · okunamayan platform ölçülemedi 🔴) = 483.
+NOBET_TABANI=483
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
