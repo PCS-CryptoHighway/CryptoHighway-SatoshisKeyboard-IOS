@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 MUTASYON SINAVI — k4_ablation_guard.py (Blok 365 · K4 Ö3 + Ö7-K8 ablation ölçüm anahtarları;
-Blok 371 · Ö7-e teşhis anahtarları `kimlik` · `yayin_ad` · `SK_K4_USTCAM_DUZ` · R3 senaryosu)
+Blok 371 · Ö7-e teşhis anahtarları `kimlik` · `yayin_ad` · `SK_K4_USTCAM_DUZ` · R3 senaryosu;
+Blok 381 · `SK_K4_USTCAM_DUZ` ikizi emekli, ürün O1)
 
 Kum havuzu: `CryptoHighway/` ve `CryptoHighwayUITests/` altındaki bütün Swift
 dosyaları + okuyucu + pbxproj geçici bir kopyaya alınır, nöbet o kopyada koşar;
@@ -113,11 +114,16 @@ MUTASYONLAR = [
     ("M32 LFAViewModel'e sayılmayan yeni @Published", "Y13", LFA,
      "    @Published var isBadgeLoading: Bool = false\n",
      "    @Published var isBadgeLoading: Bool = false\n    @Published var yeniAlan: Bool = false\n"),
-    ("M33 USTCAM_DUZ #else dalı ürün metninden sapar", "Y14", KAB,
-     "            content.overlay(alignment: .top) { SKSaatSeridi() }\n", "            content.overlay(alignment: .bottom) { SKSaatSeridi() }\n"),
-    ("M34 dalsız ikiz yeniden dallanır (content iki kez)", "Y14", KAB,
+    # Blok 381 · ikiz emekli (Y14): bayrak koda geri dönemez, ürün O1'den sapamaz.
+    ("M33 emekli USTCAM_DUZ ikizi koda geri döner", "Y14", KAB,
+     "        content\n            .overlay(alignment: .top) {\n",
+     "        #if SK_K4_USTCAM_DUZ\n        content\n        #endif\n        content\n            .overlay(alignment: .top) {\n"),
+    ("M34 ürün yuvası yeniden dallanır (content iki kez)", "Y14", KAB,
      "        content\n            .overlay(alignment: .top) {\n",
      "        if icerikte { content.overlay(alignment: .top) { SKSaatSeridi() } }\n        content\n            .overlay(alignment: .top) {\n"),
+    ("M34b ürün yuvası content'i bir bloğa sarar", "Y14", KAB,
+     "        content\n            .overlay(alignment: .top) {\n",
+     "        Group { content }\n            .overlay(alignment: .top) {\n"),
     ("M35 R3 senaryosu koşulsuz çağrılır", "Y15", TEST,
      "        kaydet(\"fun-terminal\")\n", "        trainTrueMind(app)\n        kaydet(\"fun-terminal\")\n"),
     ("M36 ölçüm betiğinin varsayılan iz penceresi değişir", "Y15", OLC,
@@ -131,8 +137,8 @@ MUTASYONLAR = [
      "Logger(subsystem: \"sk.k4\", category: \"ablation\")", "Logger(subsystem: \"sk.k4\", category: \"anahtar\")"),
     ("C3 kimlik satırı ayıracı değişir", None, Y,
      "\"K4 kimlik · dil ", "\"K4 kimlik — dil "),
-    ("C4 dalsız ikiz yorumu değişir", None, KAB,
-     "        // (mimari not O1 biçimi). `#else` ürünün özgün metni.\n", "        // (O1). `#else` özgün metin.\n"),
+    ("C4 ürün yuvası yorumu değişir", None, KAB,
+     "/// Nöbet: `tools/perf/kabuk_kimlik_guard.py`.\n", "/// Nöbet: kabuk kimlik.\n"),
 ]
 
 

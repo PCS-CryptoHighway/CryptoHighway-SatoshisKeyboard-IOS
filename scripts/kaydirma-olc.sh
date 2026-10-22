@@ -19,7 +19,8 @@
 #
 # ── Blok 371 · Ö7-e teşhisi: NASIL OKUNUR (mimari not IOS-O7E-TASK-CIFT §8) ──
 #   Build: SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) SK_K4_ABLATION'
-#          (R4: + SK_K4_USTCAM_DUZ). Koşu ortamı: TEST_RUNNER_SK_K4=kimlik,sayac[,…]
+#          (R4: Blok 381'den beri ayrı build YOK — ürün O1'dir; R4 = b0'ın R1'i).
+#          Koşu ortamı: TEST_RUNNER_SK_K4=kimlik,sayac[,…]
 #          TEST_RUNNER_SK_K4_KISA=1 SK_IZ_MODU=sistem SK_PAY_ESIK=100
 #          (R3: + TEST_RUNNER_SK_K4_SENARYO=train-truemind → iz penceresi kendiliğinden
 #          train-lessons-dokun-son → train-truemind-dokun-son).
@@ -29,7 +30,7 @@
 #   | R1 Pro › ACTIVITY | kimlik,sayac,yayin_ad | activity dogum 2 · olum 1 · ustcam pro[…:t … :f] tek geçiş · kok onAppear 0 · isBadgeLoading yok | dogum 1 + gorev activity:bas 2 → aynı kimlik yeniden başlıyor (§2.2 çıkarımı yanlış) · kok onAppear ≥ 1 → kök VC değişimi |
 #   | R2 Pro › ACTIVITY | kimlik,sayac,task_gecik | activity:iptal ≤ 340 ms · ilk görev uyan/c · ikinci activity:bas ≈ 212 ms | iptal yok → çift iptalle değil, iki canlı örnekle |
 #   | R3 Train › TRUE MIND | kimlik,sayac (+ senaryo) | fetchEquippedItems cagri 2 · activity dogum 1 | cagri 4 → sebep ortak yolda (NavigationStack/TabView/AnyView); sıradaki ablation AnyView'siz icerik |
-#   | R4 Pro › ACTIVITY | kimlik,sayac (SK_K4_USTCAM_DUZ build) | fetchEquippedItems cagri 2 · LFA yayin 5 · activity dogum 1; Activity hang farkı = ikinci ağacın payı | cagri 4 kalırsa O1 elenir |
+#   | R4 Pro › ACTIVITY | kimlik,sayac (Blok 371–375: SK_K4_USTCAM_DUZ build; 381'den beri b0 = O1 ürünü) | fetchEquippedItems cagri 2 · LFA yayin 5 · activity dogum 1; Activity hang farkı = ikinci ağacın payı | cagri 4 kalırsa O1 elenir |
 #   Kayıt yoksa ("activity dogum []" ya da satır yok) → ÖLÇÜLEMEDİ, "0" değil.
 #   2 koşu × EN/TR; tek koşu yön gösterir, karar vermez.
 # ═══════════════════════════════════════════════════════════════════════════

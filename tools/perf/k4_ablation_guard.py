@@ -70,11 +70,14 @@ Y13 `yayin_ad`: `gozle` içindeki `adla("x", vm.$x)` kümesi LFAViewModel'in
    çağrıda ad = alan; yayınsız beşli `#if !SK_K4_O7_YAYINSIZ` içinde; ad
    aboneliği yalnız `yayin_ad` anahtarıyla (`guard adAcik`), `objectWillChange`
    aboneliği yalnız `acik` ile.
-Y14 `SK_K4_USTCAM_DUZ` (bayrak Y3 listesinde): `SKUstCamYuvasi` gövdesinde tam
-   1 blok; `#else` dalı ürünün özgün if/else metni (satır satır); `#if` dalında
-   `content` TAM BİR kez ve dalın ilk kod satırı (hiçbir `if` içinde değil),
-   dal yalnız `.overlay(alignment: .top) {` / `.safeAreaInset(edge: .top,
-   spacing: 0) {` kapanışında (`if icerikte` · `if !icerikte`).
+Y14 `SK_K4_USTCAM_DUZ` İKİZİ EMEKLİ (Blok 381 · KARAR 119 O1: dalsız ikiz artık
+   ürünün kendisi). Bayrak Y3 listesinde kalır (pbxproj/xcconfig'e yazılamaz);
+   `#if SK_K4_USTCAM_DUZ` hiçbir Swift dosyasında yok (izinli koşul değil);
+   `SKUstCamYuvasi` ürün gövdesinde `content` TAM BİR kez ve ölçüm kaydından
+   sonraki ilk kod satırı (hiçbir `if` içinde değil). Ürün biçiminin bütün
+   yasası `tools/perf/kabuk_kimlik_guard.py` (Y1 iki dal yasağı · Y2 O1 biçimi).
+   R4 artık ayrı build değil: b0'ın R1 koşusudur.
+   _(Blok 371–375 hâli: `#else` özgün if/else, `#if` dalında ikiz; tarihçe.)_
 Y15 R3 senaryosu ve okuma: UITest `SK_K4_SENARYO == "train-truemind"` ortam
    kapısı tam 1, `trainTrueMind(app)` yalnız orada; varsayılan senaryonun Pro
    yolu yerinde. Ölçüm betiği varsayılan iz penceresini (`dunya-fun-dokun-son`
@@ -106,19 +109,11 @@ LFAEQ = KAYNAK / "NewComponents" / "Activity" / "LFAEquipmentSection.swift"
 OLCUM = KOK / "scripts" / "kaydirma-olc.sh"
 # Blok 371 · `kimlik`: görünüm adı → dosya.
 KIMLIK = {"activity": AV, "lfabutton": LFABTN, "lfaequip": LFAEQ, "cryptoview": CV}
-USTCAM_OZGUN = [
-    "if icerikte {",
-    "content.overlay(alignment: .top) { SKSaatSeridi() }",
-    "} else {",
-    "content.safeAreaInset(edge: .top, spacing: 0) {",
-    "SKUstCam(dunya: dunya, etkinCip: etkinCip)",
-    "}",
-    "}",
-]
 YAYINSIZ = ("getLfaIsLoading", "getLfaItemsError", "isEquipmentLoading", "isBadgeSlotsLoading", "isCryptoEquipLoading")
 KOSUL = "#if DEBUG || SK_K4_ABLATION"
 BAYRAKLAR = ("SK_K4_ABLATION", "SK_K4_FC_DUZ", "SK_K4_DUNYA_STRUCT", "SK_K4_SEKME_STRUCT", "SK_K4_O7_YAYINSIZ", "SK_K4_USTCAM_DUZ")
-IZINLI_KOSUL = {KOSUL, "#if SK_K4_FC_DUZ", "#if SK_K4_DUNYA_STRUCT", "#if SK_K4_SEKME_STRUCT", "#if SK_K4_O7_YAYINSIZ", "#if SK_K4_USTCAM_DUZ"}
+# Blok 381: `#if SK_K4_USTCAM_DUZ` izinli koşul DEĞİL (ikiz emekli, Y14).
+IZINLI_KOSUL = {KOSUL, "#if SK_K4_FC_DUZ", "#if SK_K4_DUNYA_STRUCT", "#if SK_K4_SEKME_STRUCT", "#if SK_K4_O7_YAYINSIZ"}
 ATIFLAR = ("SKK4Ablation", "SKK4Sayac", "SKK4Kimlik", "SKK4Ornek", ".k4Kart(", ".k4ActivityIsaret(", "K4DunyaGovdesi", "K4NotrOda", "K4ProListeSekmesi", "k4Dunya(", "k4Notr(")
 TASK_YUVASI = 23
 KART_YUVASI = 9
@@ -418,27 +413,16 @@ def main() -> int:
     if owc < 0 or gz_g.rfind("if acik {", 0, owc) < 0:
         ihlaller.append("Y13 `objectWillChange` aboneliği `if acik {` altında değil.")
 
-    # Y14 — Blok 371 `SK_K4_USTCAM_DUZ` dalsız ikiz.
-    ust_s = ust_g.split("\n")
-    duz = bayrak_bloklari(ust_s, "SK_K4_USTCAM_DUZ")
-    if maskele(kab_ham).count("#if SK_K4_USTCAM_DUZ") != 1 or len(duz) != 1:
-        ihlaller.append(f"Y14 `#if SK_K4_USTCAM_DUZ` `SKUstCamYuvasi` gövdesinde tam 1 blok değil ({len(duz)}).")
-    else:
-        if_d, else_d = duz[0]
-        kod_else = [x.strip() for x in else_d if x.strip() and not x.strip().startswith("//")]
-        if kod_else != USTCAM_OZGUN:
-            ihlaller.append("Y14 `SK_K4_USTCAM_DUZ` `#else` dalı ürünün özgün if/else metni değil — ürün yolu değişmiş.")
-        kod_if = [x.strip() for x in if_d if x.strip() and not x.strip().startswith("//")]
-        tek = sum(len(re.findall(r"\bcontent\b", x)) for x in kod_if)
-        if tek != 1 or not kod_if or kod_if[0] != "content":
-            ihlaller.append(f"Y14 dalsız ikizde `content` {tek} kez / ilk satır {kod_if[:1]} — tam 1 ve dalın ilk satırı olmalı (hiçbir if içinde değil).")
-        if_m = "\n".join(kod_if)
-        for p_ in (".overlay(alignment: .top) {", "if icerikte { SKSaatSeridi() }",
-                   ".safeAreaInset(edge: .top, spacing: 0) {", "if !icerikte { SKUstCam(dunya: dunya, etkinCip: etkinCip) }"):
-            if p_ not in if_m:
-                ihlaller.append(f"Y14 dalsız ikizde `{p_}` yok — O1 biçimi değil.")
-        if if_m.count("if ") != 2:
-            ihlaller.append(f"Y14 dalsız ikizde `if` {if_m.count('if ')} kez (tam 2, yalnız kapanış içinde).")
+    # Y14 — Blok 381: `SK_K4_USTCAM_DUZ` ikizi emekli; ürün = O1.
+    for p in sorted(list(KAYNAK.rglob("*.swift")) + list((KOK / "CryptoHighwayUITests").rglob("*.swift"))):
+        if "SK_K4_USTCAM_DUZ" in maskele(p.read_text(encoding="utf-8", errors="replace")):
+            ihlaller.append(f"Y14 {p.relative_to(KOK)}: `SK_K4_USTCAM_DUZ` kodda — ikiz emekli, ürün O1'dir (Blok 381).")
+    ust_m = maskele(ust_g)
+    kod14 = [x.strip() for x in ust_m.split("\n") if x.strip()]
+    kayit_son = kod14.index("#endif") if "#endif" in kod14 else -1
+    govde14 = ust_m.split("-> some View {", 1)[-1]
+    if len(re.findall(r"\bcontent\b", govde14)) != 1 or kayit_son < 0 or kod14[kayit_son + 1:kayit_son + 2] != ["content"]:
+        ihlaller.append("Y14 `SKUstCamYuvasi` ürün gövdesinde `content` tam 1 kez ve ölçüm kaydından sonraki ilk satır değil — O1 biçimi değil.")
 
     # Y15 — Blok 371 R3 senaryosu + okuma tablosu.
     t15 = TEST.read_text(encoding="utf-8")
@@ -541,7 +525,7 @@ def main() -> int:
           f"dünya/nötr devreder · sekme kopyası birebir · `.task` yuvası {yuva}/{TASK_YUVASI} · kart yuvası {len(adlar)}/{KART_YUVASI} ⊂ kartlar · "
           "ölçüm aracı ortam kapılı · Ö7 yayınsız 4 blok/5 alan, okuyucu 0 · sayaç yuvaları 3/3 varsayılan kapalı · "
           f"Blok 371: kimlik 4 görünüm + {len(etiketli)} etiketli görev + 4 dal kaydı · yayin_ad {len(adla)}/{len(set(yayinlar))} @Published · "
-          "USTCAM_DUZ #else özgün, ikizde content 1 · R3 senaryosu ortam kapılı, R1–R4 okuma · 15 yasa")
+          "USTCAM_DUZ ikizi emekli, ürün O1 (content 1) · R3 senaryosu ortam kapılı, R1–R4 okuma · 15 yasa")
     return 0
 
 
