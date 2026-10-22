@@ -39,8 +39,8 @@ MUTASYON = [
     ("M12 koçmark «Düşüş Bonusu» döner (H1+H3)", COACH, '("Düşüş Artışı",', '("Düşüş Bonusu",', True),
     ("M13 koçmark «“How it works”e» döner (H1+H3)", COACH, "“Nasıl çalışır”a dokun", "“How it works”e dokun", True),
     ("M14 Copy Scroll EN kapsamı düşer (H1 EN)", EN,
-     "Copy Scrolls replace the sacrifice item on Standard, up to +9; the Paragon step and above need a real sacrifice.",
-     "Copy Scrolls replace sacrifice items (sacrifice replacement)", True),
+     "Copy Scrolls replace the sacrifice item: on keyboards and Quantum Reforge Masters at every step; on equipment only on Standard, up to +9 — the Paragon step and above need a real sacrifice.",
+     "Copy Scrolls replace sacrifice items (sacrifice replacement)", True),  # Blok 395: KARAR 120 a baytı
     ("M15 EN «Item-Terminal» tiresi döner (H4)", EN,
      '"menu.row.itemTerminal" = "Item Terminal";', '"menu.row.itemTerminal" = "Item-Terminal";', True),
     ("M16 onaylı tablo satırı deftere döner (H5 ters kural, onay 82)", DEFTER, "dönerse 🔴.\n",
@@ -49,7 +49,7 @@ MUTASYON = [
     ("M19 onaylı koçmark satırı deftere döner (H5 ters kural)", DEFTER, "dönerse 🔴.\n",
      "dönerse 🔴.\nCoachmarkEngine.swift CoachmarkText.tr[streak.drop].title\n", True),
     ("C4 defterde yorum satırı serbest", DEFTER, "dönerse 🔴.\n", "dönerse 🔴.\n# not: Localizable.strings EQUIPMENT\n", False),
-    ("M18 +9 sınırı «+8»e döner (H1)", TR, "(+9'a kadar fedayı korur)", "(+8'e kadar fedayı korur)", True),
+    ("M18 +9 sınırı «+8»e döner (H1)", TR, "teçhizatta +9'a kadar)", "teçhizatta +8'e kadar)", True),  # Blok 395: KARAR 120 a baytı
     ("C1 aynalı sk.* satırında «ekipman» (Server aynası, kapsam dışı)", TR,
      "Kaldıraç kaydırıcı değil ekipmandır", "Kaldıraç kaydırıcı değil ekipmandır ", False),
     ("C2 reforge başarı «şans»ı (EN chance, odds değil) serbest", TR,

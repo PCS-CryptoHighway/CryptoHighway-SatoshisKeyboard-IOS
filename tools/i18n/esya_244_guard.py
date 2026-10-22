@@ -81,9 +81,9 @@ BEKLENEN: dict[str, str] = {
     'guide.drop.i3': '%0,0999: herhangi bir eşya, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal',
     'guide.forge.i1': 'Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient',
     'guide.forge.i2': 'Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir',  # KARAR 96 tamlama (Blok 266)
-    'guide.forge.i4': "Copy Scroll, Standard'da +9'a kadar feda eşyasının yerine geçer; Paragon geçişi ve üstü gerçek feda ister.",  # KARAR 96 tamlama (Blok 266) · 118 f (Blok 382)
+    'guide.forge.i4': "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.",  # Blok 395 KARAR 120 a (onay 88) · önce KARAR 96 tamlama (Blok 266) · 118 f (Blok 382)
     'subs.basic.desc': 'En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.',
-    'subs.basic.fp2': "Reforge'a hazır 1 taban eşya",
+    'subs.basic.fp2': "Reforge'a hazır 1 taban teçhizat",  # Blok 395 KARAR 120 b (onay 88)
     'subs.basic.ok1': "1.500 Gold + eşya ve scroll'lar",
     'subs.premium.fp2': "Her taban eşya Standard +0 — 1'er adet (Paragon değil)",
     'subs.premium.em2': "Her taban eşya +0 — 1'er adet",

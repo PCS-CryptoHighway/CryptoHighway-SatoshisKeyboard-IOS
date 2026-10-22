@@ -157,7 +157,7 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     (L, "fight.gate.rewardSlots"): "BUGÜNÜN ÖDÜL YUVALARI",
     (L, "equip.slots.title"): "TEÇHİZAT YUVALARI",
     (L, "showcase.threeSlot"): "3 Yuvalı Vitrin",
-    (L, "lfa.tut.nav.equip.sub"): "Rozet yuvaları ve kuşam",
+    (L, "lfa.tut.nav.equip.sub"): "Rozet yuvaları ve teçhizat",  # Blok 395: KARAR 120 b (onay 88)
     (L, "identity.loadout.footer.unsworn"): "BEŞ YUVA · HİÇBİRİ ALINMADI",
     (L, "purchase.grant.fillsOne"): "KOLEKSİYONUNDA 1 YENİ YUVA DOLDURUR",
     (L, "purchase.grant.fillsMany"): "KOLEKSİYONUNDA %d YENİ YUVA DOLDURUR",

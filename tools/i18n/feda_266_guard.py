@@ -64,7 +64,7 @@ BEKLENEN: dict[str, str] = {
     "tier.tut.rule.ancient.desc": "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.",
     "forge.status.pickSacrifice": "Bir feda eşyası seç ya da Copy Scroll'u aç",
     "guide.forge.i2": "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir",
-    "guide.forge.i4": "Copy Scroll, Standard'da +9'a kadar feda eşyasının yerine geçer; Paragon geçişi ve üstü gerçek feda ister.",  # Blok 382: KARAR 118 f
+    "guide.forge.i4": "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.",  # Blok 395: KARAR 120 a (onay 88) · önce Blok 382: KARAR 118 f
     "subsTut.premium.note": "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.",
     # Onay 17 §D-1 kuyruğu (KARAR 104 a): «aynı seviye» + TR'de İngilizce "Sacrifice" 0. errors.refinement.*
     # 6 satırı aynı EN'in onaylı forge.err.* ikiziyle bayt bayt (KARAR 57 · 92); yazan 266 eki → onay 18.

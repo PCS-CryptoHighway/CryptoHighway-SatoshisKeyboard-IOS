@@ -70,7 +70,7 @@
 "sefer.claim" = "ÖDEDİĞİNİ AL";
 "sefer.calibration.invest" = "%@ YATIR";
 "sefer.calibration.rungUp" = "Oran artık saatte %@.";
-"sefer.a11y.send" = "Sefere yolla. Dönene kadar kurulumundan çıkar.";
+"sefer.a11y.send" = "Sefere yolla. Dönene kadar teçhizatından çıkar.";
 "sefer.a11y.slot.away" = "Seferde. Dönüş %@.";
 "sefer.a11y.returned" = "Seferden döndü. Kademe, Streak ve sıralamadan %@.";
 "sefer.rate.perHour" = "%@/sa";

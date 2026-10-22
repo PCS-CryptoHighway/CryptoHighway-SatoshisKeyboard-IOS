@@ -288,7 +288,7 @@
     {
       "id": "sefer.a11y.send",
       "EN": "Send it out. It leaves your loadout until it returns.",
-      "TR": "Sefere yolla. Dönene kadar kurulumundan çıkar.",
+      "TR": "Sefere yolla. Dönene kadar teçhizatından çıkar.",
       "rol": "SEND IT OUT düğmesinin VoiceOver ipucu — bedeli SESLE de söyler",
       "kanal": "LFA_DROP"
     },

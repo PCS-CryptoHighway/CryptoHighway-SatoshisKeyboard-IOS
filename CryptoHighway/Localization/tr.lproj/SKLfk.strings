@@ -131,7 +131,7 @@
 "lfk.items" = "LFK EŞYALARIN · %d";
 "lfk.items.empty" = "Kombo kur: bir koşunun kombosu ilk kez 10, 20, 30 ve 40'a ulaştığında bir düşüş atılır; ilk LASER atışın kesin eşyadır.";
 "lfk.items.empty.title" = "Henüz eşya yok";
-"lfk.loadout" = "DONANIM · GÜÇLER YALNIZ LFK'DA ÇALIŞIR";
+"lfk.loadout" = "TEÇHİZAT · GÜÇLER YALNIZ LFK'DA ÇALIŞIR";
 "lfk.rarity.common" = "Sıradan";
 "lfk.rarity.rare" = "Nadir";
 "lfk.rarity.epic" = "Destansı";

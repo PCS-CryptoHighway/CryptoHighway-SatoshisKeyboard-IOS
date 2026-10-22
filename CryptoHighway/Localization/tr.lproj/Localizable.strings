@@ -373,7 +373,7 @@
 "Activate Barbell in Wallet to start trading." = "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.";
 
 //Profile polish
-"Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + teçhizat verir. Her upgrade sadece oynayarak ulaşılabilir — abonelikler sadece tırmanışı hızlandırır.";
+"Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + teçhizat verir. Her yükseltmeye YALNIZCA oynayarak da ulaşılır — abonelik tırmanışı sadece hızlandırır.";
 "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds." = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi düşüş oranı.";
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
@@ -381,7 +381,7 @@
 "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Yalnız Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Klavye.";
 
 //Tutorials
-"Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her upgrade sadece oynayarak ulaşılabilir.";
+"Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her yükseltmeye yalnız oynayarak da ulaşılır.";
 "No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay." = "Sürpriz sonuç yok. Taahhütten önce olasılık gösterilir. %100 garantili yol her zaman oynayarak ulaşılabilir.";
 
 //Sheets polish
@@ -848,7 +848,7 @@
 "No Real-World Value" = "Gerçek Dünyada Değeri Yok";
 "All currencies and items stay inside the game." = "Tüm paralar ve eşyalar oyunun içinde kalır.";
 "Streak Protocol & drop analysis" = "Streak Protokolü ve düşüş analizi";
-"Badge slots & loadout" = "Rozet yuvaları ve kuşam";
+"Badge slots & loadout" = "Rozet yuvaları ve teçhizat";
 "Passive earning hub" = "Pasif kazanç merkezi";
 "Item upgrade & reforge" = "Eşya yükseltme ve reforge";
 
@@ -1912,8 +1912,8 @@
 "guide.forge.title" = "QUANTUM REFORGE";
 "guide.forge.i1" = "Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
 "guide.forge.i2" = "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir";
-"guide.forge.i3" = "Boost Scroll +%5 başarı şansı ekler (en çok +%25)";
-"guide.forge.i4" = "Copy Scroll, Standard'da +9'a kadar feda eşyasının yerine geçer; Paragon geçişi ve üstü gerçek feda ister.";
+"guide.forge.i3" = "Boost Scroll: teçhizatta her biri +%5 başarı şansı (en çok +%25); klavyede ve Quantum Reforge Master'ında tek Boost Scroll şansı %100 yapar.";
+"guide.forge.i4" = "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.";
 
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — sayılar tier-grant
 // config'le birebir; [K] adlar (Gold · Paragon · Master · Boost/Copy Scroll ·
@@ -1921,9 +1921,9 @@
 "subs.basic.badge" = "GİRİŞ";
 "subs.basic.desc" = "En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.";
 "subs.basic.fp1" = "1.500 Gold";
-"subs.basic.fp2" = "Reforge'a hazır 1 taban eşya";
-"subs.basic.fp3" = "3x Boost Scroll (+%5 reforge başarısı)";
-"subs.basic.fp4" = "3x Copy Scroll (+9'a kadar fedayı korur)";
+"subs.basic.fp2" = "Reforge'a hazır 1 taban teçhizat";
+"subs.basic.fp3" = "3x Boost Scroll (teçhizatta +%5, klavyede %100 başarı)";
+"subs.basic.fp4" = "3x Copy Scroll (feda yerine geçer: klavyede her adım, teçhizatta +9'a kadar)";
 "subs.basic.em1" = "1.500 Gold";
 "subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
 "subs.basic.activated" = "BASIC AKTİF";
@@ -2007,7 +2007,7 @@
 "lfa.tutorial.onegetsu.desc" = "Boss fazı dışında sağ tap — +10 kombo, bedeli $10.000.";
 /* lfa.tut.* — el kitabı tam lokalizasyonu (kanonik adlar [K] EN kalır) */
 "lfa.tut.nav.hub.sub" = "Streak Protokolü ve düşüş analizi";
-"lfa.tut.nav.equip.sub" = "Rozet yuvaları ve kuşam";
+"lfa.tut.nav.equip.sub" = "Rozet yuvaları ve teçhizat";
 "lfa.tut.nav.laser.sub" = "Laser Verimi — sunucu hasadı";
 "lfa.tut.nav.forge.sub" = "Eşya yükseltme ve reforge";
 "lfa.tut.basics.title" = "Temeller";
@@ -2304,7 +2304,7 @@
 "purchase.sec.everyMonth" = "HER AY";
 "purchase.starter.oneTime" = "TEK SEFERLİK";
 "purchase.starter.item1" = "Chaos Blade, +0";
-"purchase.starter.item2" = "3x Boost Scroll (+%5 Reforge başarısı)";
+"purchase.starter.item2" = "3x Boost Scroll (teçhizatta +%5, klavyede %100 başarı)";
 "purchase.starter.item3" = "3x Copy Scroll (feda yerine geçer)";
 "purchase.starter.item4" = "Quantum Reforge'a ilk günden avans";
 "purchase.starter.delivered.title" = "STARTER PACK TESLİM EDİLDİ";

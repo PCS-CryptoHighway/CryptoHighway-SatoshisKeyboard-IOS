@@ -14,6 +14,8 @@ SÖZ 395 NÖBETİ — KARAR 120 iOS dilimi · DERSLER KARAR 120 a · b · d (+ 5
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   S1 ÇAPA — TR 16 değer (Localizable 10 · SKLfk 1 · Sefer canlı + bekleyen 2 · Anteroom bekleyen 3) +
      EN 5 değer bayt bayt.
+  S1b KAYNAK — iOS'un kendi tek kaynakları aynı baytı taşır: `sefer-icerik.json` › `yuzey_metinleri_ios`
+     `sefer.a11y.send` TR · `anteroom-icerik.json` NO_DASH `oda_satiri_TR` (eski bayt 0).
   S2 MOTOR — beş scroll satırı iki motoru adıyla söyler: TR «teçhizat» + «klavye», EN "equipment" +
      "keyboard"; EN'de bozuk "(x +" 0.
   S3 SÖZ — tr.lproj tabloları + ContentPacks TR bekleyenleri + ⓘ TR aynası: «donanım» 0 · «kuşam» 0 ·
@@ -78,6 +80,13 @@ EN_CAPA = {
     "subs.basic.fp3": "3x Boost Scroll (+5% each on equipment, 100% on keyboards)",
     "purchase.starter.item2": "3x Boost Scroll (+5% each on equipment, 100% on keyboards)",
 }
+JSON_KAYNAK = (
+    ("ContentPacks/sefer/sefer-icerik.json", "Sefere yolla. Dönene kadar teçhizatından çıkar.",
+     "Sefere yolla. Dönene kadar kurulumundan çıkar."),
+    ("ContentPacks/anteroom/anteroom-icerik.json",
+     "Altmış zincir, ölçülü bir kese. Denemediğin bir teçhizatı açığa çıkaracak kadar uzun.",
+     "Altmış zincir, ölçülü bir kese. Denemediğin bir kurulumu açığa çıkaracak kadar uzun."),
+)
 MOTOR = ("guide.forge.i4", "subs.basic.fp4", "guide.forge.i3", "subs.basic.fp3", "purchase.starter.item2")
 # Server'ın sahibi olduğu satır: istemcide yazılmaz (sefer_icerik_guard Y3). Server düzeltince isabet biter.
 BEKLER_SERVER = {(SEFER_TR, "sefer.reject.bought"), (SEFER_BEK, "sefer.reject.bought")}
@@ -133,6 +142,13 @@ def main() -> int:
     for k, bek in EN_CAPA.items():
         if en_lz.get(k) != bek:
             bulgu.append(f"S1 EN {k} «{(en_lz.get(k) or '—')[:60]}» ≠ «{bek[:60]}»")
+
+    # S1b
+    for g, yeni, eski in JSON_KAYNAK:
+        f = KOK / g
+        metin = json.dumps(json.loads(f.read_text(encoding="utf-8")), ensure_ascii=False) if f.exists() else ""
+        if yeni not in metin or eski in metin:
+            bulgu.append(f"S1b {g.rsplit('/', 1)[-1]} tek kaynak yeni baytı taşımıyor «{yeni[:50]}»")
 
     # S2
     for k in MOTOR:

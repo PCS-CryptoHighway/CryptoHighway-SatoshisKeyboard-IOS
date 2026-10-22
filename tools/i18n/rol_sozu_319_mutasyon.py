@@ -143,7 +143,7 @@ MUTASYON = [
      "# sonraki okuma (onay 46).\nCryptoHighway/Localization/tr.lproj/Localizable.strings\tforge.selectItem\tReforge için bir eşya seç\n",
      True),
     ("M38 onaylı (onay 46) satır «Equipment»e döner (E2 + ONAY46)", TR,
-     "Reforge'a hazır 1 taban eşya", "Reforge'a hazır 1 Equipment eşya", True),
+     "Reforge'a hazır 1 taban teçhizat", "Reforge'a hazır 1 Equipment teçhizat", True),  # Blok 395: KARAR 120 b baytı
     ("M39 onaylı (onay 46) satır «ticaret»e döner (T2 + ONAY46)", TR,
      "Pro işlem üstünlüğünü", "Pro ticaret üstünlüğünü", True),
     # Onay 46 — 9 satır ONAY → ONAY46 ters kural (deftere dönerse ya da değer saparsa 🔴)
@@ -487,7 +487,7 @@ MUTASYON = [
      '"friends.barter.cta" = "TAKAS";', '"friends.barter.cta" = "TAKAS ET";', False),
     # iOS Blok 344 eki — E1 kesmesiz ekli «item» (RN 343 ölçümü)
     ("M77 guide.forge.i4 «feda itemın»a döner (E1 kesmesiz ek + çapa)", TR,
-     "+9'a kadar feda eşyasının yerine", "+9'a kadar feda itemın yerine", True),
+     "Copy Scroll feda eşyasının yerine geçer:", "Copy Scroll feda itemın yerine geçer:", True),  # Blok 395: KARAR 120 a baytı
     ("M78 çapasız TR satırına büyük harfli kesmesiz «ITEMLARI» (yalnız E1)", TR,
      '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";', '"pair.showcase.today" = "BUGÜNÜN ITEMLARI";', True),
     ("M79 çapasız TR satırına noktalı «İtemler» (yalnız E1)", TR,

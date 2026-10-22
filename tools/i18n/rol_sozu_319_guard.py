@@ -811,6 +811,18 @@ for _k, _v in DEVIR_382.items():
         if _k in _s:
             _s[_k] = _v
 
+# iOS Blok 395 (DERSLER KARAR 120 a · b; orkestra 571a6c0f): iki satırın sözü 120'yle değişti (scroll iki motor ·
+# equipment = teçhizat). Çapa yeni bayta taşınır; yeni bayt `soz395_onaysiz_tr.txt` defterinde (soz_395_guard S5)
+# onay 88'i bekler. ONAY46'nın ters kuralı (deftere dönme) aynen.
+DEVIR_395: dict[tuple[str, str], str] = {
+    (LZ, "guide.forge.i4"): "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.",
+    (LZ, "subs.basic.fp2"): "Reforge'a hazır 1 taban teçhizat",
+}
+for _k, _v in DEVIR_395.items():
+    for _s in (BEKLENEN_344, SWIFT_339, ONAY46):
+        if _k in _s:
+            _s[_k] = _v
+
 # Onay 47 (DENETIM-TR-ONAY-47-2026-10-15 §A/§L, başka göz; KARAR 81 c): 17/18 ONAY — `terminal.realizeAll`
 # (DUZELT46) · koçmark 9 alan (SWIFT_339) · KARAR 113 7 satır (BEKLENEN_113'ün defterdeki 7'si). Ters kural:
 # deftere dönerse ya da değer saparsa 🔴. Kümeye `main()` başında birleşir (sözlükler aşağıda tanımlı).
