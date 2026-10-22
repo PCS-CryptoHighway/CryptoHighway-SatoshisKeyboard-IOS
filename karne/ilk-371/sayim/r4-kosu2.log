@@ -1,0 +1,85 @@
+sim B534FE1F-0952-424E-A2C1-C8E2C0A507FA · başla 15:10:04 · load averages: 24.55 17.96 19.14
+iz kipi sistem · tetik dunya-fun-dokun-son → dur pro-activity-dokun-son · üst sınır 120s
+── EN · uygulama pid 91315 · xctrace(sistem) pid 95894 · tetik 15:13:10 · test pid 91032 · load averages: 18.08 18.84 19.35
+EN dur damgası 'pro-activity-dokun-son' 15:13:51
+EN xctrace çıkış 0 · iz 1.5G · 15:15:39
+EN test çıkış 0 · 15:23:59 · load averages: 48.26 31.81 23.39
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaEN]' passed (225.699 seconds).
+EN K4 satırları: 2 → r4-kosu2-EN-sk-k4.txt
+yük kapısı: load=48 xcodebuild=0 — 60 s
+── TR · uygulama pid 30176 · xctrace(sistem) pid 32940 · tetik 15:27:41 · test pid 30027 · load averages: 71.78 43.33 29.24
+TR dur damgası 'pro-activity-dokun-son' 15:28:32
+TR xctrace çıkış 0 · iz 3.6G · 15:33:28
+TR test çıkış 0 · 15:38:40 · load averages: 14.55 19.62 22.88
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaTR]' passed (214.394 seconds).
+TR K4 satırları: 2 → r4-kosu2-TR-sk-k4.txt
+== r4-kosu2-EN.trace · damga 41
+  fun-terminal-dikey             31.6 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-ray                        10.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-events-dokun                3.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  fun-events-dikey               13.4 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-train-dokun               4.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2209 ms (XCUITest yoklaması dahil)
+  train-ray                       6.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  train-dikey                    13.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-keyboard-dokun            4.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2206 ms (XCUITest yoklaması dahil)
+  keyboard-ray                    6.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  keyboard-dikey                 14.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-signal-dokun              4.9 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2409 ms (XCUITest yoklaması dahil)
+  signal-ray                      7.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  signal-dikey                   24.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-fun-dokun                 4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2283 ms (XCUITest yoklaması dahil)
+  fun-ray                         6.1 s ·   69.6 ms/s · en uzun blok  852 ms · hang 0
+  fun-dikey                      13.2 s ·  149.6 ms/s · en uzun blok 1364 ms · hang 0
+  dunya-pro-dokun                 5.1 s ·  212.6 ms/s · en uzun blok  908 ms · hang 317 ms · dokunuş → Selected 2554 ms (XCUITest yoklaması dahil)
+  pro-ray                        12.8 s ·  207.5 ms/s · en uzun blok 2102 ms · hang 0
+  pro-activity-dokun              3.6 s ·  316.6 ms/s · en uzun blok 1845 ms · hang 595 ms, 124 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  AÇILIŞ DIŞI 198.2 s: hang 3 — 17.5s 317 ms Microhang, 36.1s 595 ms Hang, 36.7s 124 ms Brief Unresponsiveness
+  hang sınıfı (koşan % < 50 = Mac yükü):
+  hang 17.5s 317 ms · pay (ms): öteki 184 · conformance 69 · metadata 27 · a11y 1
+  hang 36.1s 595 ms · pay (ms): öteki 375 · conformance 173 · metadata 29 · a11y 7
+  hang 36.7s 124 ms · pay (ms): öteki 117 · metadata 4 · a11y 2
+  izin tamamı hang: 17.5s 317 ms, 36.1s 595 ms, 36.7s 124 ms
+== r4-kosu2-EN.trace · damga 41
+  iz ana thread kapsamı (s): [0.0, 39.9]
+  izin tamamı hang: 17.5s 317 ms, 36.1s 595 ms, 36.7s 124 ms
+  ■ fun-events · -109.21 s · pencere 3057 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  ■ dunya-train · -92.56 s · pencere 4715 ms · dokunuş → Selected 2209 ms (XCUITest yoklaması dahil)
+  ■ dunya-keyboard · -67.77 s · pencere 4712 ms · dokunuş → Selected 2206 ms (XCUITest yoklaması dahil)
+  ■ dunya-signal · -42.95 s · pencere 4918 ms · dokunuş → Selected 2409 ms (XCUITest yoklaması dahil)
+  ■ dunya-fun · -6.81 s · pencere 4791 ms · dokunuş → Selected 2283 ms (XCUITest yoklaması dahil)
+  ■ dunya-pro · 17.31 s · pencere 5061 ms · dokunuş → Selected 2554 ms (XCUITest yoklaması dahil)
+  ■ pro-activity · 35.74 s · pencere 3588 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+== r4-kosu2-TR.trace · damga 38
+  fun-terminal-dikey             22.5 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-ray                         7.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-train-dokun               4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2292 ms (XCUITest yoklaması dahil)
+  train-ray                       6.3 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  train-dikey                    13.6 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-keyboard-dokun            4.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2204 ms (XCUITest yoklaması dahil)
+  keyboard-ray                    6.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  keyboard-dikey                 13.4 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-signal-dokun              4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2249 ms (XCUITest yoklaması dahil)
+  signal-ray                      6.6 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  signal-dikey                   23.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-fun-dokun                 4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2308 ms (XCUITest yoklaması dahil)
+  fun-ray                         8.7 s ·   79.1 ms/s · en uzun blok 1013 ms · hang 0
+  fun-dikey                      21.3 s ·  730.6 ms/s · en uzun blok 21298 ms · hang 101 ms
+  dunya-pro-dokun                 5.1 s ·  831.8 ms/s · en uzun blok 5113 ms · hang 351 ms · dokunuş → Selected 2608 ms (XCUITest yoklaması dahil)
+  pro-ray                        13.0 s ·  838.7 ms/s · en uzun blok 12984 ms · hang 0
+  pro-activity-dokun              3.2 s ·  837.9 ms/s · en uzun blok 3207 ms · hang 413 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  not fun-events-dokun: ölçülemedi (öğe ekranda yok: ["EVENTS", "ETKİNLİKLER"])
+  AÇILIŞ DIŞI 188.3 s: hang 3 — 4.7s 101 ms Brief Unresponsiveness, 22.9s 351 ms Microhang, 41.5s 413 ms Microhang
+  hang sınıfı (koşan % < 50 = Mac yükü):
+  hang 4.7s 101 ms · pay (ms): a11y 63 · öteki 36 · metadata 2
+  hang 22.9s 351 ms · pay (ms): öteki 195 · conformance 87 · metadata 25 · a11y 3
+  hang 41.5s 413 ms · pay (ms): öteki 243 · conformance 127 · metadata 23 · a11y 4
+  izin tamamı hang: 4.7s 101 ms, 22.9s 351 ms, 41.5s 413 ms
+== r4-kosu2-TR.trace · damga 38
+  iz ana thread kapsamı (s): [0.0, 44.7]
+  izin tamamı hang: 4.7s 101 ms, 22.9s 351 ms, 41.5s 413 ms
+  ■ dunya-train · -96.2 s · pencere 4797 ms · dokunuş → Selected 2292 ms (XCUITest yoklaması dahil)
+  ■ dunya-keyboard · -71.48 s · pencere 4709 ms · dokunuş → Selected 2204 ms (XCUITest yoklaması dahil)
+  ■ dunya-signal · -47.31 s · pencere 4755 ms · dokunuş → Selected 2249 ms (XCUITest yoklaması dahil)
+  ■ dunya-fun · -12.14 s · pencere 4812 ms · dokunuş → Selected 2308 ms (XCUITest yoklaması dahil)
+  ■ dunya-pro · 22.73 s · pencere 5113 ms · dokunuş → Selected 2608 ms (XCUITest yoklaması dahil)
+  ■ pro-activity · 41.21 s · pencere 3208 ms · dokunuş → Selected ölçülemedi (çip izi yok)
