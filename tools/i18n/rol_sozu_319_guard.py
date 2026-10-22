@@ -362,8 +362,9 @@ ONAY44: set[tuple[str, str]] = {
 # Ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴 (anahtar kaybı da 🔴).
 SEFER_TR = "CryptoHighway/Localization/tr.lproj/Sefer.strings"
 SEFER_PENDING = "ContentPacks/sefer/Sefer.tr.strings.pending"
-SEFER_BOS = ("Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük "
-             "tablonun ödediği bir parça.")
+# Blok 415: KARAR 124 + onay 95 → Server `bosDurumTr` baytı (sha256[:12] a9ac5152b9f1).
+SEFER_BOS = ("Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük "
+             "tablonun ödediği teçhizat.")
 ONAY46: dict[tuple[str, str], str] = {
     (LZ, 'subs.basic.fp2'):
         "Reforge'a hazır 1 taban eşya",
