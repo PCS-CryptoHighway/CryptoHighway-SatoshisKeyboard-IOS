@@ -475,7 +475,8 @@ fi
 # 2026-10-15 · iOS Blok 266 (orkestra 571a6c0f, KARAR 96 · denetim eşya-işlem §C): 457 + feda_266_guard (Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0, hukuki metin adıyla hariç · proving.correction.rate üç kopya aynı · 19 satır onaysız defterde) = 458.
 # 2026-10-15 · iOS Blok 266 eki L2 (orkestra 571a6c0f, KARAR 98 · 99 · 101 · denetim rol sözü §A §B §D): 458 + rol_sozu_266_guard (buton 0 · yerleşmedi/tamamlanamadı 0 · tık yalnız adıyla · EN button = TR düğme · hukuki accept_terms sabit · 22 satır onaysız defterde) = 459.
 # 2026-10-15 · iOS Blok 266 eki 3 (orkestra 571a6c0f, KARAR 103 L1 · denetim KARAR 95 sayımı §A iOS): 459 + karar103_guard (TR trade/trading/trader 0, TRADE REFORGE ve Server aynası bekleyen 2 sk.* adıyla · alım-satım 0 · barter dışı takas 0, bekleyen sk.ajan adıyla · Pair Seç 0 · 20 satır onaysız defterde) = 460.
-NOBET_TABANI=460
+# 2026-10-15 · iOS Blok 237 (orkestra 959cdf00, web 220 raporu): 455 + sk_manip_defter_guard (defter makası DOLAR `dolarFiyat` = Server ask−bid · token rozeti köprüsü her Server enum değerini kapsar · kart `enstruman.durum`) = 456.
+NOBET_TABANI=461
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
