@@ -47,8 +47,10 @@
 //                              `SKRayKoku.icerik` seçilen dal · kök `onAppear` sayısı
 //    yayin_ad                  çalışma zamanı: LFAViewModel'in 16 `@Published`ına ad
 //                              etiketli sayaç (§5 dökümü çıkarımdan ölçüme)
-//    SK_K4_USTCAM_DUZ          derleme: `SKUstCamYuvasi`in dalsız ikizi (`content` tek
-//                              kez, dal yalnız bindirme/inset kapanışında; O1 biçimi)
+//    SK_K4_USTCAM_DUZ          EMEKLİ (Blok 381 · KARAR 119 O1): `SKUstCamYuvasi`in
+//                              dalsız ikizi artık ürünün kendisi; bayrak kodda yok.
+//                              (Blok 371–375: `content` tek kez, dal yalnız
+//                              bindirme/inset kapanışında — ölçüm ikiziydi.)
 //  Senaryo `SK_K4_SENARYO=train-truemind` UITest'te (kontrol koşusu R3).
 //  Okuma tablosu R1–R4: `scripts/kaydirma-olc.sh` başlığı + `karne/ilk-371/OKUMA.md`.
 //

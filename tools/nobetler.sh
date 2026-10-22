@@ -501,9 +501,12 @@ fi
 # 2026-10-22 · iOS Blok 377 (orkestra 571a6c0f, KARAR 118 a + ek m · 96 · 104 a; Server 377 eşi): 480 + soz_377_guard (feragat TR «teçhizat» + «aynı seviye feda» bayt bayt · ekipman/kurban/eşit seviye 0 · EN aynı · defter 0, onay 78 2/2 ONAY, ters kural); feda_266_guard hukuki istisnası kapandı (F7). Feragat aynası Server 377'yi ister: `SK_SUNUCU_WORKTREE=Server-soz-377`. = 481.
 # 2026-10-22 · sk-ios-soz-377 ← origin/sk 093985fa (375 lfa_rozet_hali_guard dahil, 481): 481 + soz_377_guard = 482.
 # 2026-10-22 · iOS Blok 383 (orkestra 571a6c0f, KARAR 97 · onay 80 §D Seçenek A): 482 + yas_parite_383_guard (yaş biçimi üç platform: iOS `SKGecenSure` = RN `yasYazisi` (origin/sk) = web `fmtAgoT` (origin/main), 16 sınır × EN+TR bayt bayt, gerçek kod koşar · gün kademesi 0 · okunamayan platform ölçülemedi 🔴) = 483.
+# 2026-10-22 · iOS Blok 381 (orkestra 571a6c0f, DERSLER KARAR 119 O1 · iOS 371 karnesi R1–R4): 460 + kabuk_kimlik_guard (SK/Kabuk ViewModifier gövdesinde `content` aynı if/else ya da switch'in iki dalında 0 — tek istisna `#available` · `SKUstCamYuvasi` content 1, derinlik 0, saat şeridi + üst cam kapanışta) = 461; k4_ablation_guard Y14: `SK_K4_USTCAM_DUZ` ikizi emekli (ürün O1).
+# 2026-10-22 · iOS Blok 381-iniş (sk-inis-381 ← origin/sk e3e80acc + sk-ios-ustcam-381 689b9649 --no-ff): sk 483 + kabuk_kimlik_guard = 484.
 # 2026-10-22 · iOS Blok 382 (orkestra 571a6c0f, KARAR 118 L2 + kuyruk · 59 e · 99 · 105 d): 481 + soz_382_guard (teçhizat · işlev/taban · düşüş oranı · odds=oran · düğme · “Nasıl çalışır” · +9'a kadar bayt bayt · ekipman/parşömen/fonksiyon/« » 0 · defter 46, onay 82 bekliyor) = 482.
 # 2026-10-22 · sk-ios-soz-382 ← origin/sk e3e80acc (377 + 383 dahil, 483): 483 + soz_382_guard = 484.
-NOBET_TABANI=484
+# 2026-10-22 · sk-ios-soz-382 ← origin/sk 131968bb (381 kabuk_kimlik_guard dahil, 484): 484 + soz_382_guard = 485.
+NOBET_TABANI=485
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

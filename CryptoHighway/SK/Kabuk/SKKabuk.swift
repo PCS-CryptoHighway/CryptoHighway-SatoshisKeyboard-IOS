@@ -120,6 +120,15 @@ struct SKKabuk: ViewModifier {
 }
 
 /// Üst camın yuvası: inset (varsayılan) ya da içerikte (yalnız saat şeridi).
+///
+/// `content` TEK kez çizilir; dal yalnız bindirme/inset kapanışının içindedir
+/// (Blok 381 · DERSLER KARAR 119 O1). Eski hâl `if icerikte { content… } else
+/// { content… }` idi: Pro'da çipe dokununca `icerikte` `true → false` döner,
+/// `content` öteki dala geçer ve SwiftUI onu YENİ kimlik sayardı — ActivityView
+/// iki kez kuruluyor, her `.task` iki kez koşuyordu (iOS 371 karnesi R1: doğum
+/// 2, `fetchEquippedItems` 4). Boş kapanış: `overlay` boş görünüm çizmez,
+/// `safeAreaInset` 0 pt pay verir — iki hâlin yerleşimi eskisiyle aynı.
+/// Nöbet: `tools/perf/kabuk_kimlik_guard.py`.
 private struct SKUstCamYuvasi: ViewModifier {
     let dunya: SKDunya
     let etkinCip: String?
@@ -131,10 +140,6 @@ private struct SKUstCamYuvasi: ViewModifier {
         // Anahtar yoksa kayıt yok. Release'te derlenmez.
         let _ = SKK4Kimlik.ortak.ustcam(dunya, icerikte)
         #endif
-        #if SK_K4_USTCAM_DUZ
-        // Blok 371 · Ö7-e ÖLÇÜM (`SK_K4_USTCAM_DUZ`, yalnız xcodebuild satırında):
-        // dalsız ikiz — `content` tek kez, dal yalnız bindirme/inset kapanışında
-        // (mimari not O1 biçimi). `#else` ürünün özgün metni.
         content
             .overlay(alignment: .top) {
                 if icerikte { SKSaatSeridi() }
@@ -142,15 +147,6 @@ private struct SKUstCamYuvasi: ViewModifier {
             .safeAreaInset(edge: .top, spacing: 0) {
                 if !icerikte { SKUstCam(dunya: dunya, etkinCip: etkinCip) }
             }
-        #else
-        if icerikte {
-            content.overlay(alignment: .top) { SKSaatSeridi() }
-        } else {
-            content.safeAreaInset(edge: .top, spacing: 0) {
-                SKUstCam(dunya: dunya, etkinCip: etkinCip)
-            }
-        }
-        #endif
     }
 }
 
