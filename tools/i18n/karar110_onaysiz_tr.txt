@@ -177,6 +177,6 @@
 # Orkestra KARARI (onay 74 §D-1; KARAR 57 + 116 g): CoachmarkText.tr inventory.filters «kalıcı buff kalıntılarındır» →
 # «kalıcı buff veren eşyalarındır» (Master'lar ne eşya türü RELIC ne nadirlik derecesi; rolün sözü «eşya», KARAR 94). EN değişmez.
 # Nöbet unvan_369_guard U10 (artık CoachmarkText.tr'yi de tarar) · U11 · U12. Onay sonra (onay 75).
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[inventory.filters].body	Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff veren eşyalarındır.
-CryptoHighway/Localization/tr.lproj/Tally.strings	tally.channel	Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış her RELIC, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.
-CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-long-wall.desc	Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, birçok relic tutulmuş.
+# Onay 75 (DENETIM-TR-ONAY-75-RELIC-2026-10-22 §A, başka göz; KARAR 81 c): 3 ONAY (tally.channel · tally.sigil.the-long-wall.desc ·
+# CoachmarkText.tr[inventory.filters].body) → silindi; DÜZELT 0. Defter 0 satır. Nöbette ONAY_369_L4 7 anahtar
+# (unvan_369_guard U12 ters kural: deftere dönerse ya da değer U11 çapasından saparsa 🔴).

@@ -2,6 +2,13 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-10-22 · iOS onay 75 §L (aynı dal `sk-ios-unvan-369`, 9a979aae üstüne; `DENETIM-TR-ONAY-75-RELIC-2026-10-22.md` §A, başka göz; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ · iniş hazır**
+- **Onay 75 ✓** (KARAR 81 c): 3 ONAY (`tally.channel` · `the-long-wall.desc` · coachmark `inventory.filters`) → `karar110_onaysiz_tr.txt` **3 → 0**. `unvan_369_guard`: `BEKLENEN_369_L4` boş · `ONAY_369_L4` **7** anahtar açık yazılı · U12 defter dosyası yoksa ÖLÇÜLEMEDİ (boş defterde ters kural vakuma düşmez). Metin değişmedi. **Blok 369'un onay bekleyen TR satırı 0.**
+- **Kırmızı önce** (`2b09fcf1`): defterde üç satır dururken U12 🔴 3 (ters kural).
+- **Mutasyon `unvan_369` 46/46** (M35 · M43 onaylı satır deftere döner → U12 · M36 anahtar ONAY'dan düşer → U12 · M44 BEKLENEN'e geri yazılır → U12 · M45 defter dosyası okunamaz → U12; M37 «her relic» → U11 · M41 «kalıntılarındır» → U10 yerinde; `tr_buyuk_ad` K1 karşılığı `k1-en-cogul-relics` 17/17).
+- **Kanıt:** tam nöbet `SK_SUNUCU_WORKTREE=Server-kunye-ucu-313` + `DEVELOPER_DIR` **✅ 463 NÖBET, KIRMIZI YOK** · `rol_sozu_319` K1 boş defterde ✅ · ad / ev yolu 0.
+- **Kapsam dışı (orkestra, KARAR 118 kuyruğu):** onay 75 §D-1 «tier'a» / «Master'lar» İngilizce söze TR ek.
+
 ## 2026-10-22 · iOS onay 74 §L + §D-1 + §D-3 (aynı dal `sk-ios-unvan-369`, 8788cee5 üstüne; `DENETIM-TR-ONAY-74-RELIC-TUR-2026-10-22.md`, başka göz; orkestra local_571a6c0f; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ**
 - **Onay 74 ✓** (KARAR 81 c): 4 ONAY (`identity.relicsTitle` · `tally.source.relic` · `the-shelf.desc` · `the-patient-hand.desc`) → defterden silindi, `ONAY_369_L4` açık yazılı (U12 ters kural). **2 DÜZELT** bayt bayt (Python ile denetim baytına eşit): `tally.channel` «… kazanılmış her **RELIC**, …» (satır `.satir` büyük harf rolüyle çizilir; TR yereliyle «RELİC» oluyordu → İngilizce söz tabloda BÜYÜK, `BuyukHarf.swift` kuralı) · `the-long-wall.desc` «… parçalar yaldızlanmış, **birçok** relic tutulmuş.» («her» "hepsi" ekliyordu; motor 600'e relic'siz ulaşır). Tasarım belgesi `toplama-hatti-content-pack.md` aynı bayt. Orkestra kararıyla iki DÜZELT yeni değerle defterde kalır → **onay 75**.
 - **§D-1 (orkestra KARARI; KARAR 57 + 116 g):** `CoachmarkText.tr["inventory.filters"]` gövdesi «Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff kalıntılarındır.» → «… Master'lar kalıcı buff veren eşyalarındır.» (yalnız son kısım; başlık ve ilk cümle aynı; EN değişmez). Master'lar ne eşya türü RELIC ne nadirlik derecesi; rolün sözü «eşya» (KARAR 94). RN'de karşılığı yok (onay 74 §D-1 ölçümü). Defterde → onay 75.
