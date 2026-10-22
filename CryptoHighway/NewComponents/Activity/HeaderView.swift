@@ -922,9 +922,11 @@ enum ChainNesting {
         // ── Halka II — ItemTerminal
         case "TERMINAL":             return (.ledger, nil)
         case "ITEM DETAIL":          return (.ledger, AppLocale.t("terminal.tab.item").buyukHarf(.dil))
-        // FORGE → QUANTUM REFORGE (57 f) ayrı blokta (Ö-5): 23 karakter
-        // bugünkü bütçeye sığmaz, yerleşimi kareyle seçilecek.
-        case "QUANTUM REFORGE":        return (.ledger, "FORGE")
+        // Ö-5 (Blok 414, 57 f): ekranın adı tam yazılır — QUANTUM REFORGE,
+        // iki dilde aynı; tek başına FORGE/REFORGE başka şeydir (LFK reroll).
+        // 23 karakter bütçeyi aşar → kısa halka biçimi; dar aygıtta merdiven
+        // önce seri, sonra canlılık dilimini düşürür — ad kısalmaz.
+        case "QUANTUM REFORGE":        return (.ledger, AppLocale.t("page.quantumForge").buyukHarf(.dil))
         // ── Halka III — CryptoMarket
         case "CRYPTO MARKET":        return (.deep, nil)
         // C-06 — canlı sekme başlığı "Pro" (CryptoView.pageTitle); Halka III

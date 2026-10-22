@@ -13,7 +13,8 @@ BAŞLIK 403 NÖBETİ — KARAR 122 iOS dilimi · DERSLER KARAR 122 (+ 57 d/f · 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   Z1 ZİNCİR — 10 zincir ekranının başlığı (Swift kaynağından modellenir: `HeaderView` anahtar satırı +
      `ChainNesting` tablosu, uzun/kısa biçim, genişlik bütçesi) HER İKİ dilde zincire düşer; çizilen bayt
-     çapaya eşit. EN bayt bayt DEĞİŞMEZ (LFA(EQUIPMENT) … LFA(T(M(SOL)))).
+     çapaya eşit. EN bayt bayt DEĞİŞMEZ (LFA(EQUIPMENT) … LFA(T(M(SOL)))); tek bilinçli EN değişimi Ö-5:
+     LFA(T(FORGE)) → LFA(T(QUANTUM REFORGE)).
   Z2 YAPRAK — `ChainNesting.surface` yaprağı ya izinli ikiz anahtar (`AppLocale.t("…").buyukHarf(.dil)`;
      büyütme şart: VoiceOver ham dizeyi okur, EN etiketi «KEYBOARD» kalır) ya da adıyla
      literal: BTC · ETH · SOL (varlık, 121 a). Başka literal yaprak 0 — FORGE kırpığı dahil (Blok 414,
@@ -240,7 +241,7 @@ def main() -> int:
         for b in bulgu:
             print("   ·", b)
         return 1
-    print(f"✅ baslik_403_guard: 10 zincir başlığı iki dilde zincirde (EN değişmedi; TR TEÇHİZAT · EŞYA · KLAVYE "
+    print(f"✅ baslik_403_guard: 10 zincir başlığı iki dilde zincirde (EN yalnız Ö-5 yaprağında değişti; TR TEÇHİZAT · EŞYA · KLAVYE "
           f"ikiz baytı) · literal yaprak yalnız BTC/ETH/SOL · QUANTUM REFORGE (Ö-5) · mod kartı ikiz · KOMBO · KAZANILDI · 59 d′ basamakları EN "
           f"[{ozet}]")
     return 0

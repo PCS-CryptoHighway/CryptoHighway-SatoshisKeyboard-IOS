@@ -32,12 +32,15 @@ enum LFAMode: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    // KARAR 122 (Blok 414): ikizi olan mod adları anahtardan — TR «LFA
+    // Teçhizatı» (118 a · 120 b); Hub/Laser özel ad, TR = EN. Core · Rank ·
+    // Information'ın anahtarı yok: yeni bayt üretilmez, literal kalır.
     var title: String {
         switch self {
         case .core:        return "LFA Core"
-        case .hub:         return "LFA Hub"
-        case .laser:       return "LFA Laser"
-        case .equipment:   return "LFA Equipment"
+        case .hub:         return AppLocale.t("lfa.hub.name")
+        case .laser:       return AppLocale.t("lfa.laser.name")
+        case .equipment:   return AppLocale.t("lfa.equipment.name")
         case .rank:        return "LFA Rank"
         case .information: return "LFA Information"
         }
