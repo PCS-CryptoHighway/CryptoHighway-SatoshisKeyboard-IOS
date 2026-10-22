@@ -1,5 +1,6 @@
 ## 2026-10-22 · iOS Blok 381-iniş (`sk-inis-381` ← `origin/sk` e3e80acc + `sk-ios-ustcam-381` 689b9649 `--no-ff`; worktree `../IOS-inis-381`; orkestra 571a6c0f) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 381-iniş)
 - Çakışma yalnız `tools/nobetler.sh` NOBET_TABANI: sk 483 + `kabuk_kimlik_guard` = **484**; iki taraftaki yorum satırları kaldı. `DURUM.md` kendiliğinden birleşti (Blok 381 bölümü aşağıda, `# DURUM` başlığının altında). İlk merge 9851d12d üstüneydi (483 ✅); push'tan önce `sk` 383 ile ilerledi (e3e80acc), merge yeni uçta yeniden kuruldu.
+- **Kanıt (e3e80acc tabanında):** tam nöbet `SK_SUNUCU_WORKTREE=Server` **✅ 484 NÖBET, KIRMIZI YOK** (381 dalında `Server` köküyle görülen 6 ayna kırmızısı `sk` tabanında kapandı) · Debug (generic sim, imzasız) **BUILD SUCCEEDED**, hata 0. İki koşudan önce de yük kapısı ölçüldü (CIP-ORTAK 17:3x: 5 dk load 28 / 31, xcodebuild 1). Eklenen satırlarda ad / ev yolu 0.
 
 ## 2026-10-22 · Yaş 383 — yaş biçimi üç platform paritesi (`sk-ios-yas-383`, taban origin/sk 9851d12d, orkestra 571a6c0f; KARAR 97 · denetim onay 80 §D, Seçenek A)
 
