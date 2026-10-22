@@ -71,12 +71,27 @@ struct KeyNetworkSerit: View {
                            klavyeTakili: klavyeTakili)
     }
 
+    /// Blok 375 · KARAR 93 — kapının verisi sunucudan GELMEDİYSE neden
+    /// (OFFLINE · kapalı · hesap). Veri yokken kapı hesaplanmaz: `?? 0` ile
+    /// "KİLİTLİ 0/3" demek, 3 eşyası takılı oyuncuya bilinmeyen bir sayıyı
+    /// uydurmaktı (mimari not 375 §5). Veri bir kez geldiyse o gerçek kalır.
+    private var bilinmeyen: SKM3KokDurumu? {
+        switch kimlik {
+        case .ucuncuYuva: return lfaVM.badgeStatus == nil ? lfaVM.badgeHali : nil
+        case .terminal: return lfaVM.badgeSlots.isEmpty ? lfaVM.badgeSlotsHali : nil
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             baslikSatiri
             alan("wayin.key.label", KeyNetworkMetin.cogul(kimlik.kok + ".key", kimlik.esik))
             alan("wayin.opens.label", KeyNetworkMetin.t(kimlik.kok + ".opens"))
-            if !kapi.acik { nasilSatiri }
+            if let hal = bilinmeyen {
+                SKYuzeyDurumu(metin: hal.metin)
+            } else if !kapi.acik {
+                nasilSatiri
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(normalize(12))
@@ -100,6 +115,8 @@ struct KeyNetworkSerit: View {
 
             Spacer(minLength: normalizeWidth(6))
 
+            // Blok 375: veri yokken sayaç ve KİLİTLİ yazılmaz (hâl satırı altta).
+            if bilinmeyen == nil {
             // Sayaç YALNIZ sayım kapısında. "1/1" bir ilerleme değildir.
             if let s = kapi.sayac {
                 Text(KeyNetworkMetin.tf("wayin.count", s.simdi, s.tavan))
@@ -110,6 +127,7 @@ struct KeyNetworkSerit: View {
             Text(KeyNetworkMetin.t(kapi.durumAnahtari))
                 .rdlYazi(.satir)
                 .foregroundStyle(kapi.acik ? Color.brandGold.opacity(0.75) : Color.rdlSolukIkincil)
+            }
         }
         .frame(minHeight: normalizeHeight(44))
     }
@@ -150,6 +168,10 @@ struct KeyNetworkSerit: View {
     private var erisimEtiketi: String {
         let ad = KeyNetworkMetin.t(kimlik.kok + ".title")
         let anahtar = KeyNetworkMetin.cogul(kimlik.kok + ".key", kimlik.esik)
+        if let hal = bilinmeyen {
+            // Blok 375: "Kilitli" değil, hâlin kendisi (onaylı söz; yeni anahtar yok).
+            return [ad, anahtar, hal.metin].joined(separator: ". ")
+        }
         if kapi.acik {
             return KeyNetworkMetin.tf("wayin.a11y.open", ad, anahtar)
         }

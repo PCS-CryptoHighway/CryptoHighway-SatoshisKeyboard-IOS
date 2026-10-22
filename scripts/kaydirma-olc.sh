@@ -16,6 +16,22 @@
 #   cihazda. Buradan çıkan: hang (≥ 250 ms) sayısı + ana thread ms/s + en
 #   uzun blok. Simülatör Mac'in sayısıdır; cihaz yarısı Reader'ın.
 # 🔴 Yük kapısı: 1 dk load < 40 ve xcodebuild < 3 olmadan başlamaz.
+#
+# ── Blok 371 · Ö7-e teşhisi: NASIL OKUNUR (mimari not IOS-O7E-TASK-CIFT §8) ──
+#   Build: SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) SK_K4_ABLATION'
+#          (R4: + SK_K4_USTCAM_DUZ). Koşu ortamı: TEST_RUNNER_SK_K4=kimlik,sayac[,…]
+#          TEST_RUNNER_SK_K4_KISA=1 SK_IZ_MODU=sistem SK_PAY_ESIK=100
+#          (R3: + TEST_RUNNER_SK_K4_SENARYO=train-truemind → iz penceresi kendiliğinden
+#          train-lessons-dokun-son → train-truemind-dokun-son).
+#   Çıktı: `$OUT/$ETIKET-<DİL>-sk-k4.txt` (uygulamanın tmp/sk-k4-sayac.txt'sine bu
+#          koşuda eklenen satırlar): `K4 sayac` · `K4 kimlik` · `K4 yayin_ad`.
+#   | Koşu | Anahtar | Baş aday (SKUstCamYuvasi) doğruysa | Aksi hâlde |
+#   | R1 Pro › ACTIVITY | kimlik,sayac,yayin_ad | activity dogum 2 · olum 1 · ustcam pro[…:t … :f] tek geçiş · kok onAppear 0 · isBadgeLoading yok | dogum 1 + gorev activity:bas 2 → aynı kimlik yeniden başlıyor (§2.2 çıkarımı yanlış) · kok onAppear ≥ 1 → kök VC değişimi |
+#   | R2 Pro › ACTIVITY | kimlik,sayac,task_gecik | activity:iptal ≤ 340 ms · ilk görev uyan/c · ikinci activity:bas ≈ 212 ms | iptal yok → çift iptalle değil, iki canlı örnekle |
+#   | R3 Train › TRUE MIND | kimlik,sayac (+ senaryo) | fetchEquippedItems cagri 2 · activity dogum 1 | cagri 4 → sebep ortak yolda (NavigationStack/TabView/AnyView); sıradaki ablation AnyView'siz icerik |
+#   | R4 Pro › ACTIVITY | kimlik,sayac (SK_K4_USTCAM_DUZ build) | fetchEquippedItems cagri 2 · LFA yayin 5 · activity dogum 1; Activity hang farkı = ikinci ağacın payı | cagri 4 kalırsa O1 elenir |
+#   Kayıt yoksa ("activity dogum []" ya da satır yok) → ÖLÇÜLEMEDİ, "0" değil.
+#   2 koşu × EN/TR; tek koşu yön gösterir, karar vermez.
 # ═══════════════════════════════════════════════════════════════════════════
 set -uo pipefail
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
@@ -69,8 +85,15 @@ uygulama_pid() {
 #                     tamponlu). Okuyucu `sistem-izi-oku.py` (+ 263 okuyucusu
 #                     aynı izde Hangs/semboller için).
 IZ_MODU="${SK_IZ_MODU:-zaman}"
-IZ_TETIK="${SK_IZ_TETIK:-dunya-fun-dokun-son}"
-IZ_DUR="${SK_IZ_DUR:-pro-activity-dokun-son}"
+# Blok 371: R3 kontrol senaryosu (`TEST_RUNNER_SK_K4_SENARYO=train-truemind`) Pro'ya
+# hiç gitmez → varsayılan pencere onun damgaları; senaryo yoksa varsayılan aynen.
+if [ "${TEST_RUNNER_SK_K4_SENARYO:-}" = train-truemind ]; then
+  IZ_TETIK="${SK_IZ_TETIK:-train-lessons-dokun-son}"
+  IZ_DUR="${SK_IZ_DUR:-train-truemind-dokun-son}"
+else
+  IZ_TETIK="${SK_IZ_TETIK:-dunya-fun-dokun-son}"
+  IZ_DUR="${SK_IZ_DUR:-pro-activity-dokun-son}"
+fi
 IZ_SURE="${SK_IZ_SURE:-120}"
 case "$IZ_MODU" in zaman|sistem) ;; *) echo "🔴 SK_IZ_MODU='$IZ_MODU' (zaman|sistem)"; exit 2;; esac
 echo "iz kipi $IZ_MODU$( [ "$IZ_MODU" = sistem ] && echo " · tetik $IZ_TETIK → dur $IZ_DUR · üst sınır ${IZ_SURE}s")" | tee -a "$LOG"
@@ -79,9 +102,29 @@ damga_var() { # $1 damga dosyası · $2 adım adı
   [ -f "$1" ] && grep -q " $2 t=" "$1"
 }
 
+# Blok 371: K4 anahtarı verilmişse uygulamanın sayaç dosyasında bu koşuya düşen
+# satırlar ayrıca alınır (dosya simde birikir; koşu öncesi satır sayısı tutulur).
+k4_dosyasi() {
+  local d; d=$(simctl_ get_app_container "$SIM" com.pcs.cryptohighway data 2>/dev/null) || return 1
+  [ -n "$d" ] && echo "$d/tmp/sk-k4-sayac.txt"
+}
+k4_al() {
+  [ -n "${TEST_RUNNER_SK_K4:-}" ] || return 0
+  local f; f=$(k4_dosyasi)
+  if [ -n "$f" ] && [ -f "$f" ]; then
+    tail -n +"$(( ${K4_ONCE:-0} + 1 ))" "$f" > "$OUT/$ETIKET-$DIL-sk-k4.txt"
+    echo "$DIL K4 satırları: $(wc -l < "$OUT/$ETIKET-$DIL-sk-k4.txt" | tr -d ' ') → $ETIKET-$DIL-sk-k4.txt" | tee -a "$LOG"
+    cat "$OUT/$ETIKET-$DIL-sk-k4.txt" >> "$LOG"
+  else
+    echo "🔴 $DIL K4 sayaç dosyası yok — ÖLÇÜLEMEDİ" | tee -a "$LOG"
+  fi
+}
+k4_satir_sayisi() { local f; f=$(k4_dosyasi) && [ -f "$f" ] && wc -l < "$f" | tr -d ' ' || echo 0; }
+
 for DIL in EN TR; do
   IZ="$OUT/$ETIKET-$DIL.trace"; rm -rf "$IZ"
   dil=$(echo "$DIL" | tr 'A-Z' 'a-z'); DAMGA_DOSYASI="$OUT/kare/$dil-damga.txt"; rm -f "$DAMGA_DOSYASI"
+  [ -n "${TEST_RUNNER_SK_K4:-}" ] && K4_ONCE=$(k4_satir_sayisi)
   yuk_kapisi || { echo "🔴 $DIL: yük kapısı 90 dk açılmadı — ÖLÇÜLEMEDİ (load $L)" | tee -a "$LOG"; continue; }
   simctl_ terminate "$SIM" com.pcs.cryptohighway >/dev/null 2>&1
   TEST_RUNNER_SK_KARE_DIZIN="$OUT/kare" perl -e 'alarm 1400; exec @ARGV' \
@@ -132,6 +175,7 @@ for DIL in EN TR; do
     grep '=== KAYDIRMA219' "$OUT/$ETIKET-$DIL-test.log" > "$OUT/$ETIKET-$DIL-damga.txt"
     [ -s "$OUT/$ETIKET-$DIL-damga.txt" ] || cp "$DAMGA_DOSYASI" "$OUT/$ETIKET-$DIL-damga.txt" 2>/dev/null
     grep -E 'Test Case .*(passed|failed)' "$OUT/$ETIKET-$DIL-test.log" | tee -a "$LOG"
+    k4_al
     continue
   fi
   xcrun xctrace record --template 'Time Profiler' --device "$SIM" --attach "$APID" \
@@ -149,6 +193,7 @@ for DIL in EN TR; do
   echo "$DIL xctrace çıkış $? · iz $( [ -d "$IZ" ] && echo var || echo 'YOK — ÖLÇÜLEMEDİ')" | tee -a "$LOG"
   grep '=== KAYDIRMA219' "$OUT/$ETIKET-$DIL-test.log" > "$OUT/$ETIKET-$DIL-damga.txt"
   grep -E 'Test Case .*(passed|failed)' "$OUT/$ETIKET-$DIL-test.log" | tee -a "$LOG"
+  k4_al
 done
 
 for DIL in EN TR; do

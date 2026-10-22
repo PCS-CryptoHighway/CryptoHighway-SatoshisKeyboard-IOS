@@ -144,6 +144,13 @@ final class Kaydirma219Olcum: XCTestCase {
         // Açılış takılması bu probun konusu değil (207); kök otursun.
         Thread.sleep(forTimeInterval: 20)
         damga("acilis-son")
+        // Blok 371 · Ö7-e kontrol koşusu (R3): runner ortamı
+        // `TEST_RUNNER_SK_K4_SENARYO=train-truemind` verirse yalnız Train ›
+        // LESSONS › TRUE MIND yolu koşar. Ortam değişkeni yoksa senaryo aynen.
+        if ProcessInfo.processInfo.environment["SK_K4_SENARYO"] == "train-truemind" {
+            trainTrueMind(app)
+            return
+        }
         kaydet("fun-terminal")
 
         // Fun › TERMINAL kökü
@@ -179,6 +186,23 @@ final class Kaydirma219Olcum: XCTestCase {
                 }
                 dikey(app, ad, kez: 5)
             }
+        }
+        damga("bitti")
+        app.terminate()
+    }
+
+    /// Blok 371 · Ö7-e R3 kontrolü (mimari not `IOS-O7E-TASK-CIFT-MIMARI-NOTU.md` §8):
+    /// Train dünyası → LESSONS pili → TRUE MIND çipi. Aynı `ActivityView` aynı
+    /// TabView / NavigationStack / `AnyView` yolundan açılır; `cubukIcerikte`
+    /// Train'de hep false (`SKUstCamYuvasi` dalı dönmez). İz penceresi
+    /// `train-lessons-dokun-son` → `train-truemind-dokun-son`; uygulamanın 6 s'lik
+    /// sayaç penceresi dosyaya yazılsın diye 5 s beklenir.
+    private func trainTrueMind(_ app: XCUIApplication) {
+        guard dokun(app, "dunya-train", ["Train"]),
+              dokun(app, "train-lessons", ["LESSONS", "DERSLER"]) else { app.terminate(); return }
+        if dokun(app, "train-truemind", ["TRUE MIND"], rayda: true) {
+            kaydet("train-truemind")
+            Thread.sleep(forTimeInterval: 5)
         }
         damga("bitti")
         app.terminate()

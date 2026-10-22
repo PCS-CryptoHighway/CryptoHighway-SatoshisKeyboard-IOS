@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MUTASYON SINAVI — k4_ablation_guard.py (Blok 365 · K4 Ö3 + Ö7-K8 ablation ölçüm anahtarları)
+MUTASYON SINAVI — k4_ablation_guard.py (Blok 365 · K4 Ö3 + Ö7-K8 ablation ölçüm anahtarları;
+Blok 371 · Ö7-e teşhis anahtarları `kimlik` · `yayin_ad` · `SK_K4_USTCAM_DUZ` · R3 senaryosu)
 
 Kum havuzu: `CryptoHighway/` ve `CryptoHighwayUITests/` altındaki bütün Swift
 dosyaları + okuyucu + pbxproj geçici bir kopyaya alınır, nöbet o kopyada koşar;
@@ -28,6 +29,10 @@ TM = K + "Components/TrueMind/TrueMindCard.swift"
 TEST = "CryptoHighwayUITests/Kaydirma219Olcum.swift"
 OKU = "scripts/kaydirma-trace-oku.py"
 PBX = "CryptoHighway.xcodeproj/project.pbxproj"
+KAB = K + "SK/Kabuk/SKKabuk.swift"
+RK = K + "SK/Ekranlar/SKRayKoku.swift"
+LB = K + "Components/Signal/LFAButton.swift"
+OLC = "scripts/kaydirma-olc.sh"
 KOSUL = "#if DEBUG || SK_K4_ABLATION\n"
 SLOT = "await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı\n"
 
@@ -78,11 +83,56 @@ MUTASYONLAR = [
     ("M19 sayaç varsayılan açık", "Y11", Y,
      "var acik: Bool { SKK4Ablation.anahtarlar.contains(\"sayac\") || SKK4Ablation.anahtarlar.contains(\"esya_tek\") }",
      "var acik: Bool { true }"),
+    # Blok 371 · Ö7-e teşhis anahtarları.
+    ("M20 Activity kimlik örneği DEBUG'a özel olmayan koşulda", "Y2", AV,
+     "    " + KOSUL + "    // Blok 371 · Ö7-e ÖLÇÜM (`-sk_k4 kimlik`)", "    #if DEBUG\n    // Blok 371 · Ö7-e ÖLÇÜM (`-sk_k4 kimlik`)"),
+    ("M21 USTCAM_DUZ bayrağı pbxproj'a yazılır", "Y3", PBX,
+     "SWIFT_ACTIVE_COMPILATION_CONDITIONS = \"DEBUG $(inherited)\";",
+     "SWIFT_ACTIVE_COMPILATION_CONDITIONS = \"DEBUG SK_K4_USTCAM_DUZ $(inherited)\";"),
+    ("M22 LFAButton kimlik örneği sökülür", "Y12", LB,
+     "    @StateObject private var k4Ornek = SKK4Ornek(\"lfabutton\")\n", ""),
+    ("M23 CryptoView görev etiketi başka ad", "Y12", CV,
+     "taskGecik(\"cryptoview\")", "taskGecik(\"crypto\")"),
+    ("M24 bilinmeyen görünüme etiketli yuva", "Y12", TM,
+     "            " + SLOT, "            " + SLOT.replace("taskGecik()", "taskGecik(\"truemind\")")),
+    ("M25 kimlik kaydı varsayılan açık", "Y12", Y,
+     "var acik: Bool { SKK4Ablation.anahtarlar.contains(\"kimlik\") }", "var acik: Bool { true }"),
+    ("M26 kimlik kaydı anahtar kapısız", "Y12", Y,
+     "    func kaydet(_ tur: String, _ ad: String, _ deger: String = \"\") {\n        guard acik else { return }\n",
+     "    func kaydet(_ tur: String, _ ad: String, _ deger: String = \"\") {\n"),
+    ("M27 üst cam dal kaydı sökülür", "Y12", KAB,
+     "        let _ = SKK4Kimlik.ortak.ustcam(dunya, icerikte)\n", ""),
+    ("M28 ray kökü `kok` dal kaydı sökülür", "Y12", RK,
+     "            let _ = SKK4Kimlik.ortak.icerik(dunya, \"kok\")", "            let _ = 0"),
+    ("M29 bir @Published ad sayacından düşer", "Y13", Y,
+     "        adla(\"kusanmaSlotu\", vm.$kusanmaSlotu)\n", ""),
+    ("M30 ad etiketi alandan sapar", "Y13", Y,
+     "adla(\"badgeSlots\", vm.$badgeSlots)", "adla(\"badgeSlot\", vm.$badgeSlots)"),
+    ("M31 ad aboneliği anahtarsız", "Y13", Y,
+     "        guard adAcik else { return }\n", ""),
+    ("M32 LFAViewModel'e sayılmayan yeni @Published", "Y13", LFA,
+     "    @Published var isBadgeLoading: Bool = false\n",
+     "    @Published var isBadgeLoading: Bool = false\n    @Published var yeniAlan: Bool = false\n"),
+    ("M33 USTCAM_DUZ #else dalı ürün metninden sapar", "Y14", KAB,
+     "            content.overlay(alignment: .top) { SKSaatSeridi() }\n", "            content.overlay(alignment: .bottom) { SKSaatSeridi() }\n"),
+    ("M34 dalsız ikiz yeniden dallanır (content iki kez)", "Y14", KAB,
+     "        content\n            .overlay(alignment: .top) {\n",
+     "        if icerikte { content.overlay(alignment: .top) { SKSaatSeridi() } }\n        content\n            .overlay(alignment: .top) {\n"),
+    ("M35 R3 senaryosu koşulsuz çağrılır", "Y15", TEST,
+     "        kaydet(\"fun-terminal\")\n", "        trainTrueMind(app)\n        kaydet(\"fun-terminal\")\n"),
+    ("M36 ölçüm betiğinin varsayılan iz penceresi değişir", "Y15", OLC,
+     "  IZ_TETIK=\"${SK_IZ_TETIK:-dunya-fun-dokun-son}\"", "  IZ_TETIK=\"${SK_IZ_TETIK:-train-lessons-dokun-son}\""),
+    ("M37 okuma tablosundan R3 düşer", "Y15", OLC,
+     "#   | R3 Train", "#   R3 Train"),
     # Kontroller — kural dışı değişiklik, yeşil kalmalı.
     ("C1 gecikme 3.0 → 2.0 s", None, Y,
      "    static let taskGecikme: TimeInterval = 3.0\n", "    static let taskGecikme: TimeInterval = 2.0\n"),
     ("C2 günlük kategorisi değişir", None, Y,
      "Logger(subsystem: \"sk.k4\", category: \"ablation\")", "Logger(subsystem: \"sk.k4\", category: \"anahtar\")"),
+    ("C3 kimlik satırı ayıracı değişir", None, Y,
+     "\"K4 kimlik · dil ", "\"K4 kimlik — dil "),
+    ("C4 dalsız ikiz yorumu değişir", None, KAB,
+     "        // (mimari not O1 biçimi). `#else` ürünün özgün metni.\n", "        // (O1). `#else` özgün metin.\n"),
 ]
 
 
@@ -92,7 +142,7 @@ def kum_havuzu(kok: Path):
             hedef = kok / p.relative_to(KOK)
             hedef.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, hedef)
-    for d in (OKU, PBX):
+    for d in (OKU, PBX, OLC):
         hedef = kok / d
         hedef.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / d, hedef)
@@ -108,7 +158,7 @@ def kos(nobet: Path, kok: Path):
 
 
 def main():
-    izlenen = [Y, FC, CV, AV, LFA, TM, TEST, OKU, PBX]
+    izlenen = [Y, FC, CV, AV, LFA, TM, TEST, OKU, PBX, KAB, RK, LB, OLC]
     gercek_once = {d: (KOK / d).read_bytes() for d in izlenen}
     beklenen = sum(1 for m in MUTASYONLAR if m[1] is not None)
     with tempfile.TemporaryDirectory(prefix="sk-k4-mut-") as tmp:
