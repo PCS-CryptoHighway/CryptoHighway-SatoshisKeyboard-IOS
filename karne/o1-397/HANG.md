@@ -5,6 +5,8 @@ değiştirmedi. Kapılı koşularda EN −131 ms, TR +127 ms; iki dilde işaret 
 içindeki oynama (24–217 ms) aranan 20 ms'lik farktan çok büyük. Sayım farkı ise kesin ve tekrarlı:
 önce `fetchEquippedItems` 4, sonra 2 (8/8).
 
+**Orkestra KARARI (10-23):** 20 ms ayrımı için ek koşu yapılmayacak. O1 doğruluk gerekçesiyle (KARAR 119) yerinde kalır; hüküm **"ölçülemedi"**.
+
 ## Ortam
 
 - **Önce:** iOS `e3e80acc` (381 öncesi `sk`; `SKUstCamYuvasi` if/else). **Sonra:** `origin/sk` 5272bb72 +
