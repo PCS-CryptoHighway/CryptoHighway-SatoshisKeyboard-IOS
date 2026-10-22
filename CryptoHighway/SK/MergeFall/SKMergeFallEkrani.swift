@@ -284,11 +284,13 @@ struct SKMergeFallOyunlarim: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
                 .frame(width: normalizeWidth(44), alignment: .trailing)
+            // Blok 383: yaş saat sınırsız («31 sa 05 dk») — sütun en az 40, yaş kesilmez (KARAR 97).
             Text(verbatim: SKMergeFallBicim.once(SKM3Istemci.an(g.finishedAt ?? g.startedAt)))
                 .rdlYazi(.bilgi)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
-                .frame(width: normalizeWidth(40), alignment: .trailing)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(minWidth: normalizeWidth(40), alignment: .trailing)
         }
     }
 }

@@ -85,12 +85,14 @@ private struct SKAkisSatirKarti: View {
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
                 .skTekSatir()
+            // Blok 383: yaş saat sınırsız («31 SA 05 DK») — sütun en az 36, yaş kesilmez (KARAR 97).
             Text(verbatim: SKZamanYazisi.once(satir.at))
                 .rdlYazi(.etiket)
                 .skTekSatir()
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlSoluk)
-                .frame(width: normalize(36), alignment: .trailing)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(minWidth: normalize(36), alignment: .trailing)
         }
         .padding(.horizontal, normalize(6))
         .frame(minHeight: normalize(24))
@@ -126,7 +128,7 @@ enum SKZamanYazisi {
 
     static func once(_ s: String, simdi: Date = Date()) -> String {
         guard let d = tarih(s) else { return "—" }
-        // dil-rol: tek kapı `SKGecenSure` (TR sn · dk · sa · gün, KARAR 58 d).
+        // dil-rol: tek kapı `SKGecenSure` (TR sn · dk · sa, saat sınırsız; KARAR 58 d · Blok 383).
         return SKGecenSure.kisa(simdi.timeIntervalSince(d), dil: AppLocale.paraDili)
     }
 }

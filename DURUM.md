@@ -1,3 +1,8 @@
+## 2026-10-22 · Yaş 383 — yaş biçimi üç platform paritesi (`sk-ios-yas-383`, taban origin/sk 9851d12d, orkestra 571a6c0f; KARAR 97 · denetim onay 80 §D, Seçenek A)
+
+- **1/3 biçim + Z1:** `SKGecenSure.kisa` gün kademesi kalktı; saat sınırsız, dakika iki haneli (EN `31h 05m` · TR `31 sa 05 dk`) = RN `yasYazisi` · web `fmtAgoT` · prototip `fmtAgo`. Başlık yorumu (D-2 yanlış kaynak cümlesi) ve çağrı yorumları düzeldi. `dil_rol_guard` Z1: `gün"` zorunluluğu kalktı, kapıda «gün» / `)d"` / `/ 24` 🔴; mutasyon D16b → **34/34**.
+- **Taşma ölçümü (kodla, AppKit gerçek font, ölçek 0,76):** üç SABİT sütun «2 sa 05 dk»yı bugün de sığdıramıyordu (SF Mono: Launch şeridi 40 → 84 pt · Akış 36 → 84 · MergeFall 40 → 62); «1 gün» 42 pt sığıyordu, «31 sa 05 dk» 93 pt sığmazdı. Üçü `skTekSatir().fixedSize(h).frame(minWidth:)` oldu: kısa yaş eski hizada, uzun yaş tam yazılır. Satır toplamı en kötü «8760 sa 00 dk»: Akış 350 pt (393 ekranda 361 alan) · Launch 322 · MergeFall sabit 246. Öteki 5 yer (grafik satırı/başlık · üst şerit · Launch başlık/liste · Manipulation · LFK · Kalıp · Train) esnek `skTekSatir`. `metin_sigma_guard` ✅.
+
 ## 2026-10-22 · Söz 377 eki — onay 78 §L (`sk-ios-soz-377`, orkestra 571a6c0f)
 
 - `tools/i18n/soz377_onaysiz_tr.txt` 2 satır çıktı (`DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md` 8/8 ONAY) → `soz_377_guard` H3 boş + ONAYLI ters kural; mutasyon **11/11** (M7 onaylı satır döner · M8 fazla satır).
