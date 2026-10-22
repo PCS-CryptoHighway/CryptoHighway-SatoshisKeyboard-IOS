@@ -134,7 +134,8 @@ final class PositionsViewModel: ObservableObject {
             .store(in: &cancellables)
 
         // Path 2: PriceStore.shared.tickers — CryptoView periodic polling
-        // (3sn) marketVM.start → PriceStore.manualUpdate ile fiyat saklar.
+        // (3sn) marketVM.start → 24 s ticker `PriceStore.manualUpdate` ile fiyat
+        // saklar (grafik noktası yazılmaz — KARAR 97, Blok 258).
         // Bu observer poll-driven update'i PnL hesabına bağlar; kullanıcı
         // fiyat değişiyor ama PnL statik kalıyor şikayetini çözer.
         PriceStore.shared.$tickers

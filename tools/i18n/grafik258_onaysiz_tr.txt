@@ -1,0 +1,6 @@
+# ONAYSIZ TR — grafik çevrimdışı yaşı (Blok 258; KARAR 97 · KARAR 81; nöbet grafik_cevrimdisi_guard G7)
+# Kaynak: DENETIM-GRAFIK-CEVRIMDISI-2026-10-15.md §D-2 (web PriceChart.tsx emsali). Bu satırların evi
+# iOS'tur (Server i18n'de yok). Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun
+# dersler (KARAR 16) + rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla.
+# onay 21 · DENETIM-TR-ONAY-21-2026-10-15.md §B: iki satır ONAY (sk.terminal.grafik.sonGorulen ·
+# sk.terminal.sonGorulenOnce) → defterden çıktı. Defter boş kalır; G7 ters kural: satır geri dönerse 🔴.
