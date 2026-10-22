@@ -1,6 +1,7 @@
 ## 2026-10-22 · Birleşim 1022-I (`sk-birlesim-1022`, orkestra 571a6c0f)
 
-- `origin/sk` 2fc7dabd üstüne 14 dış dal: 229 · 266(⊇244⊇224⊇218) · 237 · 240 · 236 · 262 · 253 · 245 · 258 · 269(⊇267) · 302 · 207 · 363(⊇317⊇315⊇296, uç 67e833d4) · 301(⊇263⊇219). Dışarıda: 355/356/365 (0λ bekliyor), 369, 371, 242 (KOŞULMAZ).
+- `origin/sk` 2fc7dabd üstüne 14 dış dal: 229 · 266(⊇244⊇224⊇218) · 237 · 240 · 236 · 262 · 253 · 245 · 258 · 269(⊇267) · 302 · 207 · 363(⊇317⊇315⊇296, uç 67e833d4) · 301(⊇263⊇219) · 365(⊇356⊇355; 0λ «olur» orkestra iletimi 10-22 13:1x). Dışarıda: 369, 371, 242 (KOŞULMAZ).
+- KARAR 118 ölçütü (Python, TR tablo değerleri): «Kurban Seç» · «sacrifice eşyası» · «Boost Parşömeni» 6 → 0; geniş sayım kurban/sacrifice/parşömen 25 → 2 (`forge.boost.rule` «Her parşömen» · `forge.tut.fail.burned.title` «Feda ve parşömenler yanar») + Swift `DisclaimerViewModel.swift:300` «eşit seviye kurban» (hukuki metin). Düzeltilmedi, listelendi.
 - 236 mandal adımı: `strings_doctor --strict` C10 3 → 0 (218 ProSearchView · 224 CryptoView · 253 LeverageWarningSheet); `c10_kacis_236_mutasyon` 3/3.
 
 # DURUM — IOS (2.0 hattı)
