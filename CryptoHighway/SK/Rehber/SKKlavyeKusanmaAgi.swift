@@ -27,7 +27,10 @@ private struct SKKusanmaDurumuDTO: Decodable {
 extension SKKlavyeKusanma {
     @MainActor
     static func kus(id: String) async -> SKKusanmaSonucu {
-        guard SKM3Istemci.istenebilir else { return .ulasilamadi }
+        // KARAR 93 (Blok 240): yerel oturum yoksa onaylı hesap cümlesi, OFFLINE değil.
+        guard SKM3Istemci.istenebilir else {
+            return SKM3Istemci.oturumsuz ? .reddedildi(satir: SKM3KokDurumu.hesap.metin) : .ulasilamadi
+        }
         let client = APIClient()
         return await SKKlavyeKusanma.kus(id: id, gonder: { yol, govde in
             do {
