@@ -87,7 +87,7 @@ struct LFAGame: View {
                                     // ⇒ İki kardeş TEK dil konuşur; onları AYIRAN
                                     //   şey etiketleri ve sayılarıdır, renkleri değil.
                                     LFAScoreView(
-                                        title: "COMBO",
+                                        title: AppLocale.t("clash.card.combo"),
                                         rank: "-",
                                         score: lfaStore.displayCombo
                                     )
