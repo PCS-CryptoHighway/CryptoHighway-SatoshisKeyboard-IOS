@@ -16,8 +16,9 @@ BAŞLIK 403 NÖBETİ — KARAR 122 iOS dilimi · DERSLER KARAR 122 (+ 57 d/f · 
      çapaya eşit. EN bayt bayt DEĞİŞMEZ (LFA(EQUIPMENT) … LFA(T(M(SOL)))).
   Z2 YAPRAK — `ChainNesting.surface` yaprağı ya izinli ikiz anahtar (`AppLocale.t("…").buyukHarf(.dil)`;
      büyütme şart: VoiceOver ham dizeyi okur, EN etiketi «KEYBOARD» kalır) ya da adıyla
-     literal: BTC · ETH · SOL (varlık, 121 a) · FORGE (BEKLER Ö-5: QUANTUM REFORGE yerleşimi ayrı blok;
-     Ö-5 inince bu satır 🔴 «istisnayı sil»). Başka literal yaprak 0.
+     literal: BTC · ETH · SOL (varlık, 121 a). Başka literal yaprak 0 — FORGE kırpığı dahil (Blok 414,
+     Ö-5: yaprak `page.quantumForge` → QUANTUM REFORGE iki dilde; 57 f «dar alanda yerleşim uyarlanır, ad
+     değişmez», kare SE + 16 Pro Max).
   Z3 KAYNAK — on ekranın başlık kaynağı yerinde (`.pageTitle(AppLocale.t("page.…"))`, `"LFA Play"`
      literali DURUM.md bilerek-literal listesinde kalır).
   Z4 İKİZ BAYT — kullanılan anahtarların TR/EN değeri çapaya bayt bayt eşit; yeni TR baytı 0 (defter 0).
@@ -25,6 +26,9 @@ BAŞLIK 403 NÖBETİ — KARAR 122 iOS dilimi · DERSLER KARAR 122 (+ 57 d/f · 
      59 d′ merdiven basamakları `◇  COMBO  ◇` · `◇  HIGH COMBO  ◇` EN kalır (ters kural: anahtara
      dönerse 🔴).
   B2 EARNED — `BalanceDeltaWatcher` `subtitle: "EARNED"` 0 → `AppLocale.t("koken.band.earned")` ×2.
+  B3 MOD KARTI (Blok 414) — `LFAMode.title` ikizi olan mod adları anahtardan: Equipment → `lfa.equipment.name`
+     (TR «LFA Teçhizatı»; 118 a · 120 b), Hub → `lfa.hub.name`, Laser → `lfa.laser.name` (özel ad, TR = EN).
+     İkizi olmayan Core · Rank · Information literal kalır (yeni bayt üretilmez; onay 97 adayı).
 """
 from __future__ import annotations
 import os
@@ -55,21 +59,26 @@ EKRAN = [
 ]
 # Çizilen bayt (ekranda `appBuyukHarf` o dilin yereliyle büyütür).
 CAPA = {
-    "en": ["LFA", "LFA(EQUIPMENT)", "LFA(TERMINAL)", "LFA(T(ITEM))", "LFA(T(FORGE))", "LFA(T(M))",
+    "en": ["LFA", "LFA(EQUIPMENT)", "LFA(TERMINAL)", "LFA(T(ITEM))", "LFA(T(QUANTUM REFORGE))", "LFA(T(M))",
            "LFA(T(M(KEYBOARD)))", "LFA(T(M(BTC)))", "LFA(T(M(ETH)))", "LFA(T(M(SOL)))"],
-    "tr": ["LFA", "LFA(TEÇHİZAT)", "LFA(TERMINAL)", "LFA(T(EŞYA))", "LFA(T(FORGE))", "LFA(T(M))",
+    "tr": ["LFA", "LFA(TEÇHİZAT)", "LFA(TERMINAL)", "LFA(T(EŞYA))", "LFA(T(QUANTUM REFORGE))", "LFA(T(M))",
            "LFA(T(M(KLAVYE)))", "LFA(T(M(BTC)))", "LFA(T(M(ETH)))", "LFA(T(M(SOL)))"],
 }
-IZINLI_ANAHTAR = {"activity.section.equipment", "terminal.tab.item", "item.cins.keyboard"}
-LITERAL_YAPRAK = {"BTC": "varlık 121 a", "ETH": "varlık 121 a", "SOL": "varlık 121 a",
-                  "FORGE": "BEKLER Ö-5 (QUANTUM REFORGE yerleşimi ayrı blok)"}
+IZINLI_ANAHTAR = {"activity.section.equipment", "terminal.tab.item", "item.cins.keyboard", "page.quantumForge"}
+LITERAL_YAPRAK = {"BTC": "varlık 121 a", "ETH": "varlık 121 a", "SOL": "varlık 121 a"}
 IKIZ_CAPA = {  # anahtar: (EN, TR) — KARAR 120 d: ikizin baytı, yeni bayt yok
     "activity.section.equipment": ("EQUIPMENT", "TEÇHİZAT"),
     "terminal.tab.item": ("Item", "Eşya"),
     "item.cins.keyboard": ("Keyboard", "Klavye"),
     "clash.card.combo": ("COMBO", "KOMBO"),
     "koken.band.earned": ("EARNED", "KAZANILDI"),
+    "page.quantumForge": ("Quantum Reforge", "Quantum Reforge"),
+    "lfa.equipment.name": ("LFA Equipment", "LFA Teçhizatı"),
+    "lfa.hub.name": ("LFA Hub", "LFA Hub"),
+    "lfa.laser.name": ("LFA Laser", "LFA Laser"),
 }
+MOD = CH / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
+MOD_ANAHTAR = {"equipment": "lfa.equipment.name", "hub": "lfa.hub.name", "laser": "lfa.laser.name"}
 
 
 def tablo(dil: str) -> dict[str, str]:
@@ -215,6 +224,16 @@ def main() -> int:
     if d.count(B2_ANAHTAR) != 2:
         bulgu.append(f"B2 `{B2_ANAHTAR}` {d.count(B2_ANAHTAR)} yer (2 beklenir)")
 
+    # B3 — `var title` gövdesindeki vakalar
+    mtxt = MOD.read_text(encoding="utf-8") if MOD.exists() else ""
+    tg = mtxt.split("var title: String {", 1)[1].split("var subtitle", 1)[0] if "var title: String {" in mtxt else ""
+    if not tg:
+        bulgu.append("B3 LFAMode.title gövdesi bulunamadı (ölçülemedi)")
+    for vaka, anahtar in MOD_ANAHTAR.items():
+        satir = next((l.strip() for l in tg.splitlines() if l.strip().startswith(f"case .{vaka}:")), "")
+        if f'AppLocale.t("{anahtar}")' not in satir:
+            bulgu.append(f"B3 LFAMode.{vaka} başlığı ikiz anahtar `{anahtar}` değil: «{satir[:70]}»")
+
     ozet = f"kip {'kod' if kod_kipi else 'ham'} · surface {len(yuzey)} · ekran {len(EKRAN)} · ikiz {len(IKIZ_CAPA)}"
     if bulgu:
         print(f"🔴 baslik_403_guard: {len(bulgu)} bulgu [{ozet}]")
@@ -222,7 +241,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ baslik_403_guard: 10 zincir başlığı iki dilde zincirde (EN değişmedi; TR TEÇHİZAT · EŞYA · KLAVYE "
-          f"ikiz baytı) · literal yaprak yalnız BTC/ETH/SOL + FORGE (Ö-5) · KOMBO · KAZANILDI · 59 d′ basamakları EN "
+          f"ikiz baytı) · literal yaprak yalnız BTC/ETH/SOL · QUANTUM REFORGE (Ö-5) · mod kartı ikiz · KOMBO · KAZANILDI · 59 d′ basamakları EN "
           f"[{ozet}]")
     return 0
 
