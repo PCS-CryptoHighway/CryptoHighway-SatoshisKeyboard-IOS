@@ -196,8 +196,10 @@ struct SKLaunchDetayi: View {
                     }
                     ForEach(Array(d.tape.suffix(10).reversed())) { t in
                         HStack(spacing: normalizeWidth(6)) {
+                            // Blok 383: yaş saat sınırsız — sütun en az 40, yaş kesilmez (KARAR 97).
                             Text(verbatim: SKPiyasaBicim.once(Date().timeIntervalSince(SKPiyasaBicim.tarih(t.at) ?? Date())))
-                                .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(40), alignment: .leading)
+                                .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                                .fixedSize(horizontal: true, vertical: false).frame(minWidth: normalizeWidth(40), alignment: .leading)
                             SKIslemTuruRozeti(kind: t.kind, mine: t.mine)
                             Spacer(minLength: 0)
                             Text(verbatim: (t.side == "buy" ? SKPiyasaMetin.t("sk.m3.piyasa.emir.al", "BUY") : SKPiyasaMetin.t("sk.m3.piyasa.emir.sat", "SELL")) + " " + SKStrikeBicim.dolar(t.quoteUsd, dil: AppLocale.paraDili))

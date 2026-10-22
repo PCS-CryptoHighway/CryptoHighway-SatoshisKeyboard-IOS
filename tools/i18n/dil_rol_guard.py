@@ -24,8 +24,11 @@ atlanırsa kırmızı.
   O1 · ORAN (K9) — oran satırı `oranMetni`nden: son fiyat > 0 değilse
        `terminal.price.none`; künye yumuşak para değilse kota birimi.
   Z1 · GEÇEN SÜRE (düzeltme turu 2) — "ne kadar önce" tek kapıdan
-       (`SKGecenSure.kisa`, TR sn · dk · sa · gün — KARAR 58 d); dört eski
+       (`SKGecenSure.kisa`, TR sn · dk · sa — KARAR 58 d); dört eski
        biçimleyici ona devreder; Swift'te "just now" / "Nm ago" literali yok.
+       Blok 383 (KARAR 97 · onay 80 §D): saat sınırsız, gün kademesi YOK —
+       kapıda «gün» / "d" dönüşü 🔴 (RN · web · prototip üç kademe; sınır
+       tablosu `yas_parite_383_guard`).
   Z2 · ZEROLAW DİLİ — durum sözü (DAY ONE · NOT YET · UNSEALED · UNMARKED ·
        UNMEASURED · UNKNOWN · TO N) seçili dilde (KARAR 58 b, 61 a); başka
        dosyada sabit "DAY ONE"/"NOT YET" literali yok.
@@ -213,8 +216,11 @@ def main() -> int:
 
     # Z1
     gs = oku("SK/Cekirdek/SKGecenSure.swift")
-    if not all(b in gs for b in (' sn"', ' dk"', ' sa ', ' gün"')):
-        kirmizi.append("Z1 SÜRE: `SKGecenSure` TR birimlerini (sn · dk · sa · gün) taşımıyor")
+    if not all(b in gs for b in (' sn"', ' dk"', ' sa ')):
+        kirmizi.append("Z1 SÜRE: `SKGecenSure` TR birimlerini (sn · dk · sa) taşımıyor")
+    gs_kod = yorumsuz(gs)
+    if "gün" in gs_kod or re.search(r'\)d"', gs_kod) or "/ 24" in gs_kod:
+        kirmizi.append("Z1 SÜRE: `SKGecenSure` gün kademesi taşıyor — yaş saat + dakika yazılır, «1 gün» 23 sa 59 dk gizler (Blok 383, KARAR 97)")
     for goreli, imza in (("SK/Bilesen/SKPiyasaBicim.swift", "static func once(_ sn: TimeInterval)"),
                          ("SK/Terminal/SKAkisPaneli.swift", "static func once(_ s: String"),
                          ("SK/MergeFall/SKMergeFallOyunu.swift", "static func once(_ an: Date?"),

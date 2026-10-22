@@ -406,10 +406,10 @@ enum SKMergeFallBicim {
     /// 52 b). Tek biçimleyici `SKSayi` (K6 · I-K6-5).
     static func sayi(_ n: Int) -> String { SKSayi.sayi(Double(n), hane: 0, dil: AppLocale.paraDili) }
 
-    /// Prototip `fmtAgo`: "12s" · "5m" · "2h 10m" · "3d". Bilinmeyen an "—".
+    /// Prototip `fmtAgo`: "12s" · "5m" · "2h 10m" · "31h 05m". Bilinmeyen an "—".
     static func once(_ an: Date?, simdi: Date = Date()) -> String {
         guard let an else { return "—" }
-        // dil-rol: tek kapı `SKGecenSure` (TR sn · dk · sa · gün, KARAR 58 d).
+        // dil-rol: tek kapı `SKGecenSure` (TR sn · dk · sa, saat sınırsız; KARAR 58 d · Blok 383).
         return SKGecenSure.kisa(simdi.timeIntervalSince(an), dil: AppLocale.paraDili)
     }
 

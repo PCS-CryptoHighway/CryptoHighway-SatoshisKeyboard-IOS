@@ -95,7 +95,7 @@ enum SKPiyasaBicim {
         return y == y.rounded() ? String(format: "%.0f%%", y) : String(format: "%.1f%%", y)
     }
 
-    /// `fmtAgo`: "4m" · "1h 08m" · "3d" — TR "4 dk" · "1 sa 08 dk" · "3 gün"
+    /// `fmtAgo`: "4m" · "1h 08m" · "31h 05m" — TR "4 dk" · "1 sa 08 dk" · "31 sa 05 dk"
     /// (dil-rol: tek kapı `SKGecenSure`, KARAR 58 d).
     static func once(_ sn: TimeInterval) -> String {
         SKGecenSure.kisa(sn, dil: AppLocale.paraDili)

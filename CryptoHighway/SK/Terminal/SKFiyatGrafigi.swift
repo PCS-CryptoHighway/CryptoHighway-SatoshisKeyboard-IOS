@@ -232,14 +232,14 @@ final class SKGrafikSonNokta {
 
     func oku(_ sembol: String) -> Nokta? { noktalar[sembol] }
 
-    /// "ÇEVRİMDIŞI · son görülen $83.160,00 · 1 gün önce" — fiyat + yaş birlikte.
+    /// "ÇEVRİMDIŞI · son görülen $83.160,00 · 31 sa 05 dk önce" — fiyat + yaş birlikte.
     static func cevrimdisiSatiri(_ n: Nokta, simdi: Date = Date()) -> String {
         AppLocale.t("sk.terminal.grafik.sonGorulen",
                     SKSanalDolar.fiyat(n.fiyat, dil: AppLocale.paraDili),
                     SKGecenSure.kisa(simdi.timeIntervalSince1970 - n.an, dil: AppLocale.paraDili))
     }
 
-    /// Başlık satırı (rozet zaten ÇEVRİMDIŞI der): "son görülen $83.160,00 · 1 gün önce".
+    /// Başlık satırı (rozet zaten ÇEVRİMDIŞI der): "son görülen $83.160,00 · 31 sa 05 dk önce".
     static func baslikSatiri(_ n: Nokta, simdi: Date = Date()) -> String {
         AppLocale.t("sk.terminal.sonGorulenOnce",
                     SKSanalDolar.fiyat(n.fiyat, dil: AppLocale.paraDili),
