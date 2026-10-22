@@ -478,7 +478,8 @@ fi
 # 2026-10-15 · iOS Blok 237 (orkestra 959cdf00, web 220 raporu): 455 + sk_manip_defter_guard (defter makası DOLAR `dolarFiyat` = Server ask−bid · token rozeti köprüsü her Server enum değerini kapsar · kart `enstruman.durum`) = 456.
 # 2026-10-15 · iOS Blok 262 (orkestra 98339cf9, 253 bulgusu): 455 + probe_gorunur_yigin_guard (SK kabuğu -uiProbe okur · leverage rotası gerçek kaldıraç eylemiyle · DEBUG-only · iz +10 sn) = 456.
 # 2026-10-15 · iOS Blok 253 (orkestra 2bbb2327, 236 bulgusu): 455 + kaldirac_uyari_guard (LeverageWarningSheet warningRow satırları tablodan okunur — Text(String) çevirmez · market.leverage.liveVirtual EN+TR · onaysız defterde) = 456.
-NOBET_TABANI=463
+# 2026-10-15 · iOS Blok 245 (T1, IOS-RN-TRIAL-MIMARI-NOTU §5): 455 + sk_uyanis_kayit_guard (oturum varsa beat+complete yayinda'dan bağımsız · oturumsuz/probe 0 · kapı kararı aynı · bitiş garantisi tek complete) = 456.
+NOBET_TABANI=464
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

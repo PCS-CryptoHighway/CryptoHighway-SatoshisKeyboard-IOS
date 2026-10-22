@@ -30,12 +30,17 @@
 //  yok, yani "Open the terminal" düğmesi de yok. Kapı doğal yoldan açılsaydı
 //  yeni oyuncu çıkışsız bir sahnede kalırdı. `yayinda` son vuruş ("Open the
 //  terminal") yazıldığı gün `true` olur; o güne kadar uyanışı yalnız
-//  `-skBeat` (DEBUG) açar ve sunucuya istek atılmaz.
+//  `-skBeat` (DEBUG) açar. `yayinda` yalnız KAPI KARARINI bağlar: hesap
+//  kaydı (`beat` · `complete`) oturum varsa `yayinda`dan bağımsız yazılır
+//  (Blok 245, `SKUyanisKayitKurali`) — Server denemesi bitişten başlar.
 //
 //  ═══ KAYIT ════════════════════════════════════════════════════════════════
-//  `sk_uyanis` CİHAZ anahtarıdır (`HesapKapsami.cihazAnahtarlari`); yalnız
-//  sunucu cevap vermezken okunur. Yarıda kalan uyanış bitiş YAZMAZ: sonraki
-//  açılış baştan başlar (prototip: *"a reload starts the minute again"*).
+//  `sk_uyanis` CİHAZ anahtarıdır (`HesapKapsami.cihazAnahtarlari`); kapı onu
+//  yalnız sunucu cevap vermezken okur (bitiş garantisi de okur: cihazda
+//  bitmiş uyanışın `complete`i kaybolduysa açılışta yeniden gönderilir —
+//  yalnız `sk_uyanis_uid`deki BİTİREN hesap için).
+//  Yarıda kalan uyanış bitiş YAZMAZ: sonraki açılış baştan başlar
+//  (prototip: *"a reload starts the minute again"*).
 //
 
 import Foundation
@@ -44,6 +49,15 @@ import Foundation
 enum SKUyanisKapisi {
 
     static let anahtar = "sk_uyanis"
+
+    /// Uyanışı bu cihazda BİTİREN hesabın uid'si (Blok 245, karar 3 yeniden
+    /// açıldı). Yalnız bitiş garantisi okur; kapı okumaz (kapı kararı aynı).
+    static let uidAnahtari = "sk_uyanis_uid"
+
+    /// Bitiren hesap — eski kurulumda (anahtar yokken) nil.
+    static var bitirenUid: String? {
+        UserDefaults.standard.string(forKey: uidAnahtari)
+    }
 
     /// Son vuruş ("Open the terminal") yazılana kadar `false` (dosya başlığı).
     static let yayinda = false
@@ -64,8 +78,9 @@ enum SKUyanisKapisi {
         )
     }
 
-    /// Prefetch'in sorusu: sunucuya sorulacak mı. Yayında değilken cevap
-    /// kapıyı değiştiremez ⇒ ağ isteği yok.
+    /// Prefetch'in sorusu: kapı için sunucuya sorulacak mı. Yayında değilken
+    /// cevap kapıyı değiştiremez ⇒ kapı okuması yok (kayıt yazma ve bitiş
+    /// garantisi bundan bağımsızdır — `SKUyanisKayitKurali`).
     static var sorguGerekli: Bool { yayinda }
 }
 
@@ -91,6 +106,11 @@ enum SKUyanisKaydi {
     @discardableResult
     static func tamamla(basladigindaYanitliydi: Bool) -> SKUyanisVaris {
         UserDefaults.standard.set(true, forKey: SKUyanisKapisi.anahtar)
+        // Bitiren hesap (garanti yalnız ona çalışır); probe ve oturumsuz bitiş yazmaz.
+        if let uid = SKUyanisKayitKurali.bitirenUidYazilir(uid: SKUyanisHesapKaydi.oturumUid,
+                                                          probe: SKUyanisProbu.baslangic != nil) {
+            UserDefaults.standard.set(uid, forKey: SKUyanisKapisi.uidAnahtari)
+        }
         SKUyanisHesapKaydi.tamamlaYaz()
         let cikis = SKUyanisKapiKurali.cikis(basladigindaYanitliydi: basladigindaYanitliydi)
         switch cikis {
