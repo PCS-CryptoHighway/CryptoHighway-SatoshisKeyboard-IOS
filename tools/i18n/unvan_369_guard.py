@@ -40,6 +40,13 @@ unvanda hep nesnesiyle. İngilizce kalan terim (QUANTUM REFORGE · RELIC) eksiz 
      artık isabet vermiyorsa bayat → 🔴 (sil).
   U11 ÇAPA — altı onarılan satır (Tally ×5 + `identity.relicsTitle`) karar baytıyla birebir.
   U12 DEFTER — altı satır onay 74 okuyana dek `karar110_onaysiz_tr.txt`te (BEKLENEN_369_L4 / ONAY_369_L4).
+
+═══ ONAY 74 (`DENETIM-TR-ONAY-74-RELIC-TUR-2026-10-22` §A · §D-1; orkestra KARARI KARAR 57 + 116 g) ═══
+  4 ONAY → ONAY_369_L4 (ters kural). 2 DÜZELT (`tally.channel` «her RELIC» — satır büyük harf rolüyle
+  çizilir, İngilizce söz tabloda BÜYÜK saklanır; `the-long-wall.desc` «birçok relic») yeni bayt, defterde
+  kalır → onay 75. U10 Swift içindeki TR sözlüğünü de tarar (`CoachmarkText.tr`, CoachmarkEngine.swift):
+  `inventory.filters` «kalıntılarındır» → «kalıcı buff veren eşyalarındır» (Master'lar ne RELIC ne
+  derece; rolün sözü «eşya», KARAR 94) → çapa U11, defter U12 (onay 75).
 """
 import io
 import re
@@ -121,16 +128,50 @@ CAPA_L4 = {
     (TR_GORELI, 'identity.relicsTitle'): '%d RELIC · KAZANILACAK UNVAN: %@',
     (TALLY_GORELI, 'tally.source.relic'): 'İLK KAZANILMIŞ RELIC',
     (TALLY_GORELI, 'tally.channel'): 'Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, '
-                                     'kazanılmış her relic, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.',
+                                     'kazanılmış her RELIC, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.',
     (TALLY_GORELI, 'tally.sigil.the-shelf.desc'): 'Yüz. Her relic burada saymaya başlar.',
     (TALLY_GORELI, 'tally.sigil.the-patient-hand.desc'): 'Üç yüz elli. Hiçbir zincir sayısı buraya tek başına '
                                                          'ulaşmaz. Relic, yaldızlı parça, tamamlanmış hat.',
     (TALLY_GORELI, 'tally.sigil.the-long-wall.desc'): 'Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, '
-                                                      'her relic tutulmuş.',
+                                                      'birçok relic tutulmuş.',
 }
-# Onay bekleyen (KARAR 81 c; onay 74 okur). Onaylayan satırı defterden silerken buradan ONAY_369_L4'e taşır.
-BEKLENEN_369_L4 = frozenset(CAPA_L4)
-ONAY_369_L4 = frozenset()
+COACH_GORELI = 'CryptoHighway/Components/Tutorial/CoachmarkEngine.swift'
+CAPA_L4[(COACH_GORELI, 'CoachmarkText.tr[inventory.filters].body')] = (
+    "Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff veren eşyalarındır.")
+# Onay 74 (DENETIM-TR-ONAY-74-RELIC-TUR-2026-10-22 §A, başka göz): 4 ONAY → defterden silindi, ONAY_369_L4'e geçti.
+# 2 DÜZELT yeni baytla + coachmark satırı (§D-1, orkestra KARARI) defterde kalır → onay 75 okur.
+BEKLENEN_369_L4 = frozenset({
+    (TALLY_GORELI, 'tally.channel'),
+    (TALLY_GORELI, 'tally.sigil.the-long-wall.desc'),
+    (COACH_GORELI, 'CoachmarkText.tr[inventory.filters].body'),
+})
+ONAY_369_L4 = frozenset({
+    (TR_GORELI, 'identity.relicsTitle'),
+    (TALLY_GORELI, 'tally.source.relic'),
+    (TALLY_GORELI, 'tally.sigil.the-shelf.desc'),
+    (TALLY_GORELI, 'tally.sigil.the-patient-hand.desc'),
+})
+
+
+def coach_yapraklari() -> dict:
+    """Swift içindeki TR sözlüğü `CoachmarkText.tr` → (dosya, `CoachmarkText.tr[<anchor>].title|body`) → değer."""
+    out = {}
+    metin = (KOK / COACH_GORELI).read_text(encoding='utf-8')
+    m = re.search(r'enum CoachmarkText\s*\{\s*static let tr:[^=]*=\s*\[', metin)
+    if not m:
+        return out
+    for s in metin[m.end():].split('\n'):
+        if re.match(r'^\s*\]\s*$', s):
+            break
+        g = re.match(r'^\s*"([^"\\]+)"\s*:\s*\((.*)\),?\s*$', s)
+        if not g:
+            continue
+        lit = re.findall(r'"((?:[^"\\]|\\.)*)"', g.group(2))
+        if len(lit) >= 2:
+            out[(COACH_GORELI, f'CoachmarkText.tr[{g.group(1)}].title')] = lit[0]
+        if lit:
+            out[(COACH_GORELI, f'CoachmarkText.tr[{g.group(1)}].body')] = lit[-1]
+    return out
 
 
 def bilgi_yapraklari() -> dict:
@@ -297,6 +338,11 @@ def main() -> int:
     if len(bilgi) < 500:
         print(f'🔴 ÖLÇÜLEMEDİ (U10): ⓘ TR yaprak sayısı {len(bilgi)} — vakum')
         return 1
+    coach = coach_yapraklari()
+    if len(coach) < 40:
+        print(f'🔴 ÖLÇÜLEMEDİ (U10): CoachmarkText.tr yaprak sayısı {len(coach)} — vakum')
+        return 1
+    bilgi.update(coach)
     gorulen = set()
     for (t, k), v in sorted({**yaprak, **bilgi}.items()):
         ad = t.rsplit('/', 1)[-1]
@@ -319,7 +365,7 @@ def main() -> int:
             bulgu.append(f'U11 {k} «{tum.get((t, k))}» ≠ çapa «{bek}» (KARAR 116 f)')
     for anah in sorted(BEKLENEN_369_L4):
         if anah not in dt:
-            bulgu.append(f'U12 {anah[1]} onaysız defterde yok (KARAR 81 c; onay 74)')
+            bulgu.append(f'U12 {anah[1]} onaysız defterde yok (KARAR 81 c; onay 74 · 75)')
         elif dt[anah] != tum.get(anah):
             bulgu.append(f'U12 {anah[1]} defter «{dt[anah]}» ≠ tablo «{tum.get(anah)}»')
     for anah in sorted(ONAY_369_L4 & set(dt)):
@@ -338,7 +384,8 @@ def main() -> int:
           f'çapa 2/2 · kanonik istisna dar · defter {len(BEKLENEN_369)} bekliyor · onaylı {len(ONAY_369)} · '
           f'relic eki 0 / {len(yaprak)} TR yaprak · çapa L3 3/3 · L3 defter {len(BEKLENEN_369_L3)} bekliyor · '
           f'tür sözü relik/KALINTI 0 / {len(yaprak) + len(bilgi)} yaprak (derece {len(DERECE)} · ayna bekler '
-          f'{len(AYNA_BEKLER)}) · çapa L4 6/6 · L4 defter {len(BEKLENEN_369_L4)} bekliyor)')
+          f'{len(AYNA_BEKLER)}; coachmark {len(coach)}) · çapa L4 {len(CAPA_L4)}/{len(CAPA_L4)} · '
+          f'L4 defter {len(BEKLENEN_369_L4)} bekliyor · onaylı {len(ONAY_369_L4)})')
     return 0
 
 

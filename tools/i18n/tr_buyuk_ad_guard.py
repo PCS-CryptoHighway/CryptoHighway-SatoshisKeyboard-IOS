@@ -21,7 +21,9 @@ yerelde `I` kalır.
 
 ═══ DENETİMLER ═══════════════════════════════════════════════════════════
   K1 TABLO DEĞERİ — büyük harf bağlamında çözülen anahtarın TR değerinde,
-     EN değerinde de AYNEN geçen, küçük `i` taşıyan ASCII kelime.
+     EN değerinde de AYNEN geçen, küçük `i` taşıyan ASCII kelime. EN çoğulu
+     (söz + s/es) da aynı söz sayılır (onay 74 §D-3: TR «her relic» ↔ EN
+     "earned relics" eşleşmiyordu → ekranda «RELİC» görülmedi).
   K2 HAM LİTERAL — büyük harf bağlamındaki ham (anahtar olmayan) literalde
      küçük `i` taşıyan kelime. Üç yol: `Text(…)` zinciri · sayfa başlığı
      (`.pageTitle(…)` / `router.pageTitle = …` → `PageTitleView.appBuyukHarf`)
@@ -291,7 +293,9 @@ def i_kelimeleri(metin: str, en_deger=None) -> list:
     ws = [w for w in KELIME.findall(enterpolasyonsuz(metin)) if "i" in w and w not in ISTISNA_KELIME]
     if en_deger is not None:
         ev = set(KELIME.findall(enterpolasyonsuz(en_deger)))
-        ws = [w for w in ws if w in ev]
+        # Onay 74 §D-3: EN çoğulu da aynı sözdür — TR "relic" ↔ EN "relics" (KARAR 57 d: TR'de İngilizce
+        # söze ek yok, çoğul EN'de kalır). `IngilizceSozler.iceriyor` kuralı gibi: söz + s / es.
+        ws = [w for w in ws if w in ev or w + "s" in ev or w + "es" in ev]
     return ws
 
 
