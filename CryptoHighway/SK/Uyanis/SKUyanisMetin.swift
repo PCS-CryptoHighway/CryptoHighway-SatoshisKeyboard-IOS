@@ -75,6 +75,7 @@ enum SKUyanisMetin {
         "uyanis.sonuc.baslik": "First strike · %@ BTC · %@",
         "uyanis.sonuc.yuzdelik": "You beat %@ of players (last %@ h)",
         "uyanis.sonuc.alan.bos": "No one else has struck in the last %@ h — you're first.",
+        "uyanis.sonuc.alan.yok": "No ranking for the last %@ h yet: other strikers come from the game server.",
         "uyanis.sonuc.sanal": "Virtual money — no real money moved.",
         "uyanis.sonuc.duz": "Flat: the price held still.",
         "uyanis.sonuc.void": "No price at the close — no result, no gold. This strike is void.",
