@@ -1522,6 +1522,11 @@ struct MainTabView: View {
                     // kartı altı · PLAY üstü) — karesi olmadan "indi"
                     // demek bir iddia olurdu.
                     case "equip":     router.pushLFACoreSettings()
+                    // Blok 403 (KARAR 122): zincir başlığının KLAVYE ve coin
+                    // yaprakları ancak bu iki ekranda çizilir — karesi olmadan
+                    // "TR'de zincir geri geldi" demek bir iddia olurdu.
+                    case "cryptoequip": router.pushCryptoEquipment()
+                    case "coinbtc":   router.pushCoinDetail(symbol: "BTC")
                     case "sefer":     router.pushSefer()
                     case "hunt":      router.pushHuntLedger()
                     case "proving":   router.pushProvingLedger()
