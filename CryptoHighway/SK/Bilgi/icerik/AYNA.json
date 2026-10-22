@@ -38,7 +38,7 @@
   "transparency.icerik.json": "a06e82426a6cd82671522330c74c4711ab70835480ecf3a539e899c8422de44a",
   "trial.icerik.json": "a6d10dc491ba353928bcd1abef1f7cbef9e4833b4488ab33445c6e2ec4b19df9",
   "vote.icerik.json": "2c30a8729acfaf921c88f32130bb3ee237d597b13164172a3c0f333519f86e28",
-  "wallet.icerik.json": "0912da7b2230fa5fd872dde6ed7037f825648e495525ee4bee6436db7bf40d69",
+  "wallet.icerik.json": "f4da1b0e41efc43e7bacb25b259483feda60e18ded52aec99ed1aa5d9e9c19aa",
   "week.icerik.json": "9e8234314db8e761afc7e083384bcbd5ab56e9d2cb4ced5d81bec3f21cfbeb17"
  },
  "yerli": {
@@ -53,7 +53,7 @@
   "bar.icerik.tr.json": "12a6995ef1361b9af08556c73e2173b7d89243ae057b112804cb911f342d9acc",
   "boards.icerik.tr.json": "a3371298657c531bbd80b3dda87b10eca044784ec62070b35c641ee9fb021695",
   "btcfall.icerik.tr.json": "d0507736b2e245f9c0bdf2ceb067d0acd272398134fb3d790a3966f77c8a51a8",
-  "ch.icerik.tr.json": "8e7ea690d8be888235437bdfe49daa4e7c5077457963720c8c0ee24050bda810",
+  "ch.icerik.tr.json": "d018f276c45df7471924577da63475a7e304815176a7428d3777119f1844dc22",
   "council.icerik.tr.json": "22cedefbeae24e8bb8aefa3a1e0bd47de87c6c728c02563bcf5fc41ed90c9f31",
   "craft.icerik.tr.json": "d5f3fa2252ff3727c3423609abc9ab090d0213f8b62246e1c9480733087dca3d",
   "events.icerik.tr.json": "20f9d8774c312b53f48a523542054804eb52304698eb9a78614a9cb2eb2c9307",
@@ -83,7 +83,7 @@
   "transparency.icerik.tr.json": "6f47fe96e60900d1962e0d78d6a9d7affda6ede0f4fd51b795a271b54bc232bd",
   "trial.icerik.tr.json": "a7b1ae346d9c244a8bc3f835863012792b8003bae21a79188083e21393890ca3",
   "vote.icerik.tr.json": "ed1663de12574706d31cae39b829280c25a29d420cd5f5b8f5cda08f90cc7454",
-  "wallet.icerik.tr.json": "ce113ef4af189377fbf4fc1029c97b41af964982d72f3e3775a67a8adc4c88e4",
+  "wallet.icerik.tr.json": "e3e7feea92a0f7dd9e7c693971daf5c09ae0a998f9d9eaa1c9c8bdbc2f619029",
   "week.icerik.tr.json": "faa36be3fbe06cb6d9f9de39e94bab23d17c3e57352cba9c856b93efd4bf979c"
  },
  "trKaynak": "Server/src/content/sk/info-tr (index.json › tr.onayli)",
