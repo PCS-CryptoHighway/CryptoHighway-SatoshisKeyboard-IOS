@@ -104,6 +104,9 @@ struct LFAButton: View {
             // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura
             // (`.task`); tek-atım `hasLoaded` kapısı ve sıra aynen.
             .task {
+                #if DEBUG || SK_K4_ABLATION
+                await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                #endif
                 guard !hasLoaded else { return }
                 hasLoaded = true
 

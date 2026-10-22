@@ -1,0 +1,2 @@
+K4 sayac · dil en · anahtarlar kart_hepsi,sayac · pencere 6 s · LFA yayin 2 (ilk 1 s: 2) · fetchEquippedItems cagri 2 (atlanan 0) · yayin ms [206 206] · esya ms [206 206]
+K4 sayac · dil tr · anahtarlar kart_hepsi,sayac · pencere 6 s · LFA yayin 2 (ilk 1 s: 2) · fetchEquippedItems cagri 2 (atlanan 0) · yayin ms [209 210] · esya ms [209 210]

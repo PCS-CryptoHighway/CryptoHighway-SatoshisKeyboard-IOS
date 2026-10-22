@@ -338,6 +338,9 @@ struct CharacterHeroCard: View {
         // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura (`.task`);
         // 219/263 izinde `SignalViewModel.isProgressLoading.setter` o turda 13 ms.
         .task {
+            #if DEBUG || SK_K4_ABLATION
+            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            #endif
             signalVM.fetchSignalProgress()
             userVM.getUserItems()
         }

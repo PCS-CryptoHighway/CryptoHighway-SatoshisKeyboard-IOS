@@ -138,6 +138,9 @@ struct MarketProvenanceLine: View {
         // Blok 263 — Pro dünyasının ilk kuruluş turu (533–595 ms takılma):
         // ağ çağrısı `.task` ile bir sonraki tura; koşul ve çağrı aynen.
         .task {
+            #if DEBUG || SK_K4_ABLATION
+            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+            #endif
             // Bayrak gemisi soğuk girişte ÖLÜ DOĞMASIN: `fetchAllBadgeSlots`
             // CryptoView'dan hiç çağrılmıyordu (LFA equipment'a uğramadan
             // Market'e giren oyuncu satırı hiç görmezdi). Leaf-local, tek

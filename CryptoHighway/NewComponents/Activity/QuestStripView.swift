@@ -103,7 +103,12 @@ struct QuestStripView: View {
                 .padding(.horizontal, normalizeWidth(16))
             }
             // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
-            .task { vm.fetchIfStale() }
+            .task {
+                #if DEBUG || SK_K4_ABLATION
+                await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                #endif
+                vm.fetchIfStale()
+            }
         } else if let home = vm.home, home.available {
             // K6 FIX (sinyal ağı adım 7): sistem AÇIK ama bugün pano BOŞ —
             // bu, dark-launch ile AYNI görünüm olamaz. Eskiden ikisi de
@@ -130,12 +135,22 @@ struct QuestStripView: View {
                 kadansSatiri
             }
             .padding(.horizontal, normalizeWidth(16))
-            .task { vm.fetchIfStale() }
+            .task {
+                #if DEBUG || SK_K4_ABLATION
+                await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                #endif
+                vm.fetchIfStale()
+            }
         } else {
             // DARK-LAUNCH sözleşmesi AYNEN: sistem kapalıyken SIFIR iz.
             Color.clear
                 .frame(height: 0)
-                .task { vm.fetchIfStale() }
+                .task {
+                    #if DEBUG || SK_K4_ABLATION
+                    await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                    #endif
+                    vm.fetchIfStale()
+                }
         }
     }
 

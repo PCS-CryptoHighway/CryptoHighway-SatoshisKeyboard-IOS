@@ -1,0 +1,2 @@
+K4 sayac · dil en · anahtarlar sayac,task_gecik · pencere 6 s · LFA yayin 10 (ilk 1 s: 5) · fetchEquippedItems cagri 4 (atlanan 0) · yayin ms [340 340 340 340 340 3212 3212 3212 3212 3218] · esya ms [340 340 3212 3212]
+K4 sayac · dil tr · anahtarlar sayac,task_gecik · pencere 6 s · LFA yayin 10 (ilk 1 s: 5) · fetchEquippedItems cagri 4 (atlanan 0) · yayin ms [343 343 343 343 343 3216 3216 3216 3216 3232] · esya ms [343 343 3216 3216]

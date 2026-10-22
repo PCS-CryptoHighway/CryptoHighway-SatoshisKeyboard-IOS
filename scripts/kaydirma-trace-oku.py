@@ -88,13 +88,18 @@ def ornekler2(trace):
     return rows
 
 
+# Blok 365 · K4: pay dökümü eşiği (ms). Varsayılan 250 (263 davranışı); ablation
+# ölçümünde hang 250'nin altına inince pay okunabilsin diye `SK_PAY_ESIK=100`.
+PAY_ESIK = int(os.environ.get("SK_PAY_ESIK", "250"))
+
+
 def semboller(h, rows4, ust=8):
-    """Her hang (≥ 250 ms) için sembol dökümü: yaprak self ilk `ust` ·
+    """Her hang (≥ PAY_ESIK ms) için sembol dökümü: yaprak self ilk `ust` ·
     uygulama ikilisindeki en yakın çerçeve ilk `ust` · sınıf payları (ms)."""
     import collections
     out = []
     for x in h or []:
-        if x["sure_ms"] < 250:
+        if x["sure_ms"] < PAY_ESIK:
             continue
         a, b = x["baslangic_s"], x["baslangic_s"] + x["sure_ms"] / 1000
         yaprak, uyg, pay = collections.Counter(), collections.Counter(), collections.Counter()
@@ -136,7 +141,7 @@ def sinifla(h, rows, d, t0):
     uygulamanın işi değil. ≥ %50 → uygulamanın kendi işi."""
     out = []
     for x in h or []:
-        if x["sure_ms"] < 250:
+        if x["sure_ms"] < PAY_ESIK:
             continue
         a, b = x["baslangic_s"], x["baslangic_s"] + x["sure_ms"] / 1000
         pen = [r for r in rows if a <= r[0] <= b]

@@ -31,6 +31,11 @@ final class Kaydirma219Olcum: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn",
                                "-noAchievementPop", "-sk_kabuk", "sk", "-app_language", dil]
+        // Blok 365 · K4: ölçüm anahtarları runner ortamından (`TEST_RUNNER_SK_K4=a,b`)
+        // uygulamaya `-sk_k4 a,b` olarak geçer; yoksa argüman eklenmez (ürün yolu).
+        if let k4 = ProcessInfo.processInfo.environment["SK_K4"], !k4.isEmpty {
+            app.launchArguments += ["-sk_k4", k4]
+        }
         app.launch()
         return app
     }
@@ -163,6 +168,15 @@ final class Kaydirma219Olcum: XCTestCase {
                                 ("pro-liveevents", ["LIVE EVENTS", "CANLI ETKİNLİKLER"])] {
             if dokun(app, ad, etiketler, rayda: true) {
                 kaydet(ad)
+                // Blok 365 · K4: ablation koşusunda (`TEST_RUNNER_SK_K4_KISA=1`) iz
+                // penceresi `pro-activity-dokun-son`da bittiği için senaryo orada
+                // kapanır (iz yazımı sırasında Mac'e ek yük binmesin); uygulamanın
+                // 6 s'lik Ö7 sayaç penceresi dosyaya yazılsın diye 5 s beklenir.
+                // Ortam değişkeni yoksa senaryo aynen.
+                if ad == "pro-activity", ProcessInfo.processInfo.environment["SK_K4_KISA"] == "1" {
+                    Thread.sleep(forTimeInterval: 5)
+                    break
+                }
                 dikey(app, ad, kez: 5)
             }
         }
