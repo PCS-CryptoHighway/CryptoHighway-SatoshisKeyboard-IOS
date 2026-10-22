@@ -1,0 +1,436 @@
+sim 6F3FD14A-C330-4107-9304-B34F82C15A09 · başla 06:40:35 · load averages: 13.19 16.78 19.66
+iz kipi sistem · tetik dunya-fun-dokun-son → dur pro-activity-dokun-son · üst sınır 120s
+── EN · uygulama pid 4922 · xctrace(sistem) pid 46464 · tetik 06:43:26 · test pid 93934 · load averages: 11.65 15.02 18.45
+Starting recording with the Blank template and Thread Activity, System Call Trace, Virtual Memory Trace, Time Profiler, Hangs Instruments. Attaching to: CryptoHighway (4922). Time limit: 120.0 s
+Ctrl-C to stop the recording
+EN dur damgası 'pro-activity-dokun-son' 06:44:07
+Stopping recording...
+Run issues were detected (trace is still ready to be viewed):
+* [Warning] This configuration of instruments creates 1 table without a known input source.
+
+	* [Warning] Recovery Suggestion: This could be due to a missing package, or an error in a package under development.
+
+Recording completed. Saving output file...
+Output file saved as: sonra-kosu1-EN.trace
+EN xctrace çıkış 0 · iz 1.9G · 06:47:22
+EN test çıkış 0 · 06:47:22 · load averages: 26.39 21.29 20.32
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaEN]' passed (288.803 seconds).
+── TR · uygulama pid 47393 · xctrace(sistem) pid 94887 · tetik 06:50:14 · test pid 41015 · load averages: 15.81 19.04 19.59
+Starting recording with the Blank template and Thread Activity, System Call Trace, Virtual Memory Trace, Time Profiler, Hangs Instruments. Attaching to: CryptoHighway (47393). Time limit: 120.0 s
+Ctrl-C to stop the recording
+TR dur damgası 'pro-activity-dokun-son' 06:50:55
+Stopping recording...
+Run issues were detected (trace is still ready to be viewed):
+* [Warning] This configuration of instruments creates 1 table without a known input source.
+
+	* [Warning] Recovery Suggestion: This could be due to a missing package, or an error in a package under development.
+
+Recording completed. Saving output file...
+Output file saved as: sonra-kosu1-TR.trace
+TR xctrace çıkış 0 · iz 1.8G · 06:54:01
+TR test çıkış 0 · 07:02:22 · load averages: 12.95 15.87 17.85
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaTR]' passed (292.139 seconds).
+
+== sonra-kosu1-EN.trace · damga 51
+  fun-terminal-dikey             23.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-ray                         7.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-events-dokun                3.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  fun-events-dikey               13.3 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-train-dokun               4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2248 ms (XCUITest yoklaması dahil)
+  train-ray                       6.3 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  train-dikey                    13.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-keyboard-dokun            4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2249 ms (XCUITest yoklaması dahil)
+  keyboard-ray                    6.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  keyboard-dikey                 13.3 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-signal-dokun              4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2270 ms (XCUITest yoklaması dahil)
+  signal-ray                      6.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  signal-dikey                   24.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-fun-dokun                 4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2316 ms (XCUITest yoklaması dahil)
+  fun-ray                         6.2 s ·   38.7 ms/s · en uzun blok  486 ms · hang 0
+  fun-dikey                      13.3 s ·  121.2 ms/s · en uzun blok 1170 ms · hang 0
+  dunya-pro-dokun                 5.0 s ·  319.4 ms/s · en uzun blok 1956 ms · hang 160 ms, 255 ms · dokunuş → Selected 2452 ms (XCUITest yoklaması dahil)
+  pro-ray                        13.3 s ·  243.0 ms/s · en uzun blok 2138 ms · hang 129 ms, 128 ms
+  pro-activity-dokun              3.2 s ·  258.2 ms/s · en uzun blok 1636 ms · hang 127 ms, 249 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-activity-dikey             30.2 s ·   12.7 ms/s · en uzun blok  459 ms · hang 103 ms
+  pro-itemterminal-dokun          3.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-itemterminal-dikey         18.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  pro-liveevents-dokun            3.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-liveevents-dikey           18.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  AÇILIŞ DIŞI 261.5 s: hang 10 — 16.9s 160 ms Brief Unresponsiveness, 19.1s 255 ms Microhang, 22.2s 129 ms Brief Unresponsiveness, 25.2s 128 ms Brief Unresponsiveness, 35.0s 102 ms Brief Unresponsiveness, 35.3s 101 ms Brief Unresponsiveness, 35.4s 105 ms Brief Unresponsiveness, 35.6s 127 ms Brief Unresponsiveness, 35.9s 249 ms Brief Unresponsiveness, 39.2s 103 ms Brief Unresponsiveness
+  hang sınıfı (koşan % < 50 = Mac yükü):
+      19.1s  255 ms · koşan   10 ms (  4%) · metadata    0 · a11y    0 · YÜK (CPU yok)            · dunya-pro-dokun-bas
+  hang 19.1s 255 ms · pay (ms): öteki 10
+    yaprak (self):
+          6 ms  argb32_shade_axial_RGB
+          2 ms  argb32_image_mark
+          1 ms  CG::DisplayList::colorResourceForColor(CGColor*)
+          1 ms  _platform_memset
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+         10 ms  specialized static UIApplicationDelegate.main()
+  izin tamamı hang: 16.9s 160 ms, 19.1s 255 ms, 22.2s 129 ms, 25.2s 128 ms, 35.0s 102 ms, 35.3s 101 ms, 35.4s 105 ms, 35.6s 127 ms, 35.9s 249 ms, 39.2s 103 ms
+
+== sonra-kosu1-EN.trace · damga 51
+  iz ana thread kapsamı (s): [0.0, 39.3]
+  izin tamamı hang: 16.9s 160 ms, 19.1s 255 ms, 22.2s 129 ms, 25.2s 128 ms, 35.0s 102 ms, 35.3s 101 ms, 35.4s 105 ms, 35.6s 127 ms, 35.9s 249 ms, 39.2s 103 ms
+
+  ■ fun-events · -108.87 s · pencere 2946 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-train · -92.54 s · pencere 4758 ms · dokunuş → Selected 2248 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-keyboard · -67.64 s · pencere 4758 ms · dokunuş → Selected 2249 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-signal · -43.4 s · pencere 4779 ms · dokunuş → Selected 2270 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-fun · -7.68 s · pencere 4824 ms · dokunuş → Selected 2316 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-pro · 16.74 s · pencere 4959 ms · dokunuş → Selected 2452 ms (XCUITest yoklaması dahil)
+    durum (ms): Blocked 3105 · Running 1845 · Runnable 4 · Interrupted 4 · Preempted 0 · kapsanan 4959 / 4959 ms
+    Blocked ≥ 1 ms: 322 aralık, 3048 ms · uyandıran: ? ×322
+       2990 ms  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+         24 ms  mach_msg2_trap ← CA::Render::Context::wait_for_synchronize(unsigned int, unsigned int*, · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Context::wait_for_synchronize(unsigne
+         13 ms  ? ← ? · uyg - · -
+          8 ms  psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transition(to:) · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsigned long lo
+          5 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+          3 ms  madvise ← CG::Path::~Path() · uyg specialized static UIApplicationDelegate.main() · CoreGraphics:CG::Path::~Path()
+          2 ms  psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg <deduplicated_symbol> · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsigned long lo
+          2 ms  sys_ulock_wait2 ← dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer) · uyg WebView.init(frame:configuration:) · dyld_sim:dyld4::RuntimeLocks::withLoadersReadLock(void () bl
+          1 ms  munmap ← CA::Render::aligned_release(void*, void const*, unsigned long) · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::aligned_release(void*, void const*, u
+    Runnable/Preempted önalan: AVE_UCRecv (0xc635f81) (VTEncoderXPCService, pid: 26116) 0 ms, IOGPU Completion (0x685) (kernel, pid: 0) 0 ms, AppleANS3CGv2Controller (0x637) (kernel, pid: 0) 0 ms, IOSurfaceRoot (0x63d) (kernel, pid: 0) 0 ms, com.apple.coreanimation.display.primary (0x16fc) (WindowServer, pid: 610) 0 ms, apfs_transaction_flusher (0x112e) (kernel, pid: 0) 0 ms
+    syscall bekleme toplam 3066 ms:
+       3006.8 ms ×335  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+         29.3 ms ×47   mach_msg2_trap ← CA::Render::Context::wait_for_synchronize(unsigned int, unsi · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Context::wait_for_synchroni
+          7.7 ms ×1    psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transi · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsign
+          5.4 ms ×2    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_repl
+          3.3 ms ×1    madvise ← CG::Path::~Path() · uyg specialized static UIApplicationDelegate.main() · CoreGraphics:CG::Path::~Path()
+          2.4 ms ×1    psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg <deduplicated_symbol> · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsign
+          1.6 ms ×12   mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+          1.6 ms ×1    sys_ulock_wait2 ← dyld4::RuntimeLocks::withLoadersReadLock(void () block_point · uyg WebView.init(frame:configuration:) · dyld_sim:dyld4::RuntimeLocks::withLoadersReadLock(
+          1.3 ms ×2    munmap ← CA::Render::aligned_release(void*, void const*, unsigned lon · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::aligned_release(void*, void
+          1.3 ms ×1    madvise ← vImageConverterConvert · uyg specialized static UIApplicationDelegate.main() · CoreGraphics:vImageConverterConvert
+    sayfa hatası toplam 14.4 ms ×2570:
+          5.5 ms ×821  Zero Fill ← A8_mark_constmask(BltDepth const*, BltOp const*, MODE) · uyg specialized static UIApplicationDelegate.main()
+          4.7 ms ×10   File Backed Page In ← ApplyVariationsToGlyph(std::__1::span<FPBigEndianScalar<shor · uyg specialized static UIApplicationDelegate.main()
+          2.1 ms ×9    File Backed Page In ← StretchGlyph(fsg_SplineKey*, fnt_ElementType*, transformStat · uyg specialized static UIApplicationDelegate.main()
+          0.7 ms ×853  Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+          0.4 ms ×2    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×82   Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+          0.1 ms ×101  Zero Fill ← CA::Render::Shmem::new_bitmap(unsigned int, unsigned int, un · uyg specialized static UIApplicationDelegate.main()
+          0.1 ms ×67   Zero Fill ← swift_slowAlloc · uyg -
+          0.1 ms ×99   Zero Fill ← aa_render · uyg specialized static UIApplicationDelegate.main()
+          0.1 ms ×47   Zero Fill ← swift_slowAlloc · uyg closure #1 in FocusChamberEnvironment.body.getter
+    ▸ hang 16.9 s · 160 ms
+      durum (ms): Running 143 · Blocked 16 · Interrupted 0 · Runnable 0 · kapsanan 160 / 160 ms
+      Blocked ≥ 1 ms: 5 aralık, 14 ms · uyandıran: ? ×5
+            8 ms  psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transition(to:) · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsigned long lo
+            6 ms  ? ← ? · uyg - · -
+      syscall bekleme toplam 9 ms:
+            7.7 ms ×1    psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transi · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsign
+            0.6 ms ×3    mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+            0.4 ms ×1    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg LivingGlassRenderer.init() · libxpc.dylib:xpc_connection_send_message_with_repl
+            0.4 ms ×1    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UygulamaDili.kod.getter · libxpc.dylib:xpc_connection_send_message_with_repl
+            0.3 ms ×1    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static SKKokKabuk.perfEkranYaz(_:) · libxpc.dylib:xpc_connection_send_message_with_repl
+            0.1 ms ×1    mach_msg2_trap ← notify_get_state · uyg closure #2 in closure #2 in AmbienceManager.transi · libsystem_notify.dylib:notify_get_state
+      sayfa hatası toplam 8.4 ms ×1121:
+            4.7 ms ×10   File Backed Page In ← ApplyVariationsToGlyph(std::__1::span<FPBigEndianScalar<shor · uyg specialized static UIApplicationDelegate.main()
+            2.1 ms ×9    File Backed Page In ← StretchGlyph(fsg_SplineKey*, fnt_ElementType*, transformStat · uyg specialized static UIApplicationDelegate.main()
+            0.4 ms ×2    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+            0.3 ms ×366  Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+            0.1 ms ×81   Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+            0.1 ms ×67   Zero Fill ← swift_slowAlloc · uyg -
+            0.1 ms ×69   Zero Fill ← CA::Render::Shmem::new_bitmap(unsigned int, unsigned int, un · uyg specialized static UIApplicationDelegate.main()
+            0.1 ms ×47   Zero Fill ← swift_slowAlloc · uyg closure #1 in FocusChamberEnvironment.body.getter
+    ▸ hang 19.1 s · 255 ms
+      durum (ms): Running 250 · Blocked 6 · Interrupted 0 · Runnable 0 · kapsanan 255 / 255 ms
+      Blocked ≥ 1 ms: 1 aralık, 6 ms · uyandıran: ? ×1
+            6 ms  ? ← ? · uyg - · -
+      syscall bekleme toplam 0 ms:
+      sayfa hatası toplam 0.0 ms ×6:
+            0.0 ms ×6    Zero Fill ← A8_mark_constmask(BltDepth const*, BltOp const*, MODE) · uyg specialized static UIApplicationDelegate.main()
+
+  ■ pro-activity · 35.6 s · pencere 3188 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    durum (ms): Blocked 2341 · Running 834 · Runnable 10 · Interrupted 3 · Preempted 0 · kapsanan 3188 / 3188 ms
+    Blocked ≥ 1 ms: 289 aralık, 2011 ms · uyandıran: ? ×289
+       1939 ms  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+         29 ms  psynch_cvwait ← -[_MTLCommandBuffer waitUntilScheduled] · uyg specialized static UIApplicationDelegate.main() · Metal:-[_MTLCommandBuffer waitUntilScheduled]
+         28 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+          4 ms  ? ← ? · uyg - · -
+          3 ms  mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int, unsigned · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsigned int, u
+          3 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+          2 ms  madvise ← CA::Render::Layer::~Layer() · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Layer::~Layer()
+          2 ms  madvise ← _objc_rootAllocWithZone · uyg specialized static UIApplicationDelegate.main() · Metal:MTLResourceListPoolCreateResourceList
+    Runnable/Preempted önalan: AVE_UCRecv (0xc635f81) (VTEncoderXPCService, pid: 26116) 0 ms, VM_pageout_scan (0x65) (kernel, pid: 0) 0 ms, git (0xc66a444) (git, pid: 79622) 0 ms, diagnosticd (0xc6431f0) (diagnosticd, pid: 60867) 0 ms, com.apple.coreanimation.display.primary (0xc5532c5) (backboardd, pid: 60838) 0 ms, CryptoHighway (0xc6656b6) (CryptoHighway, pid: 4922) 0 ms
+    syscall bekleme toplam 2285 ms:
+       1958.6 ms ×271  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+        153.4 ms ×227  psynch_cvwait ← -[_MTLCommandBuffer waitUntilScheduled] · uyg specialized static UIApplicationDelegate.main() · Metal:-[_MTLCommandBuffer waitUntilScheduled]
+        103.9 ms ×438  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_repl
+         15.2 ms ×112  mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+          9.8 ms ×14   mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsig
+          8.8 ms ×54   sys_ulock_wait2 ← RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelF · uyg specialized static UIApplicationDelegate.main() · RenderBox:RB::SurfacePool::alloc(RB::Device*, int 
+          7.3 ms ×42   sys_ulock_wait2 ← CAImageQueueCollect_ · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CAImageQueueCollect_
+          5.6 ms ×25   madvise ← _os_log_fmt_flatten_object_impl · uyg specialized static UIApplicationDelegate.main() · libsystem_trace.dylib:_os_log_fmt_flatten_object_i
+          5.6 ms ×19   read ← _CFReadBytesFromFile · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:_CFReadBytesFromFile
+          3.6 ms ×4    madvise ← CA::Render::Layer::~Layer() · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Layer::~Layer()
+    sayfa hatası toplam 13.5 ms ×3931:
+          4.8 ms ×2    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+          1.3 ms ×525  Page Cache Hit ← -[MTLSerializerCommandEncoder writeSegmentHeader:continuatio · uyg specialized static UIApplicationDelegate.main()
+          0.9 ms ×947  Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+          0.8 ms ×2    File Backed Page In ← closure #1 in MainFlowRouter.destinationView(for:) · uyg closure #1 in MainFlowRouter.destinationView(for:)
+          0.4 ms ×247  Zero Fill ← swift_slowAlloc · uyg LFAViewModel.isBadgeSlotsLoading.setter
+          0.3 ms ×172  Zero Fill ← ColorSyncProfileCopyData · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×149  Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×37   Decompress Memory ← CG::Path::Path(CG::Path const&) · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×83   Decompress Memory ← AG::Graph::propagate_dirty(AG::AttributeID) · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×46   Decompress Memory ← swift_retain · uyg specialized static UIApplicationDelegate.main()
+    ▸ hang 35.61 s · 127 ms
+      durum (ms): Running 73 · Blocked 51 · Runnable 3 · Interrupted 0 · kapsanan 127 / 127 ms
+      Blocked ≥ 1 ms: 0 aralık, 0 ms · uyandıran: 
+      syscall bekleme toplam 17 ms:
+            8.4 ms ×69   mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+            5.6 ms ×25   madvise ← _os_log_fmt_flatten_object_impl · uyg specialized static UIApplicationDelegate.main() · libsystem_trace.dylib:_os_log_fmt_flatten_object_i
+            1.9 ms ×4    writev ← _os_trace_writev · uyg specialized static UIApplicationDelegate.main() · libsystem_trace.dylib:_os_trace_writev
+            1.1 ms ×4    mach_msg2_trap ← _xpc_pipe_mach_msg · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:_xpc_pipe_mach_msg
+            0.3 ms ×2    madvise ← _CFRelease · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:_CFRelease
+            0.2 ms ×1    read ← _CFReadBytesFromFile · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:_CFReadBytesFromFile
+      sayfa hatası toplam 0 ms ×0:
+    ▸ hang 35.95 s · 249 ms
+      durum (ms): Running 233 · Blocked 15 · Interrupted 1 · Runnable 0 · Preempted 0 · kapsanan 249 / 249 ms
+      Blocked ≥ 1 ms: 4 aralık, 8 ms · uyandıran: ? ×4
+            4 ms  ? ← ? · uyg - · -
+            3 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+            1 ms  mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int, unsigned · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsigned int, u
+      Runnable/Preempted önalan: AVE_UCRecv (0xc635f81) (VTEncoderXPCService, pid: 26116) 0 ms, VM_pageout_scan (0x65) (kernel, pid: 0) 0 ms, git (0xc66a444) (git, pid: 79622) 0 ms, diagnosticd (0xc6431f0) (diagnosticd, pid: 60867) 0 ms, CryptoHighway (0xc6656b6) (CryptoHighway, pid: 4922) 0 ms, com.apple.coreanimation.render-server (0xc5532b5) (backboardd, pid: 60838) 0 ms
+      syscall bekleme toplam 7 ms:
+            2.9 ms ×2    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:xpc_connection_send_message_with_repl
+            1.1 ms ×1    mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsig
+            1.0 ms ×7    mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+            0.8 ms ×2    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg LivingGlassRenderer.init() · libxpc.dylib:xpc_connection_send_message_with_repl
+            0.4 ms ×1    madvise ← _swift_release_dealloc · uyg specialized static UIApplicationDelegate.main() · SwiftUICore:GraphHost.flushTransactions()
+            0.4 ms ×2    mach_vm_deallocate_trap ← __CFDataDeallocate · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFDataDeallocate
+            0.2 ms ×1    madvise ← RB::Heap::remove_all_entries() · uyg specialized static UIApplicationDelegate.main() · RenderBox:RB::Heap::remove_all_entries()
+            0.1 ms ×1    sys_ulock_wait ← _aa_polygon_state_t::cache_render(unsigned int, unsigned cha · uyg specialized static UIApplicationDelegate.main() · CoreGraphics:_aa_polygon_state_t::cache_render(uns
+      sayfa hatası toplam 10.5 ms ×2425:
+            4.8 ms ×2    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+            0.8 ms ×2    File Backed Page In ← closure #1 in MainFlowRouter.destinationView(for:) · uyg closure #1 in MainFlowRouter.destinationView(for:)
+            0.4 ms ×247  Zero Fill ← swift_slowAlloc · uyg LFAViewModel.isBadgeSlotsLoading.setter
+            0.3 ms ×393  Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+            0.2 ms ×149  Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+            0.2 ms ×83   Decompress Memory ← AG::Graph::propagate_dirty(AG::AttributeID) · uyg specialized static UIApplicationDelegate.main()
+            0.2 ms ×46   Decompress Memory ← swift_retain · uyg specialized static UIApplicationDelegate.main()
+            0.1 ms ×13   Decompress Memory ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+
+  ■ pro-itemterminal · 69.61 s · pencere 3165 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ pro-liveevents · 97.89 s · pencere 2982 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+== sonra-kosu1-TR.trace · damga 51
+  fun-terminal-dikey             24.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-ray                         7.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-events-dokun                3.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  fun-events-dikey               13.4 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-train-dokun               4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2267 ms (XCUITest yoklaması dahil)
+  train-ray                       6.4 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  train-dikey                    13.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-keyboard-dokun            4.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2230 ms (XCUITest yoklaması dahil)
+  keyboard-ray                    6.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  keyboard-dikey                 13.4 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-signal-dokun              4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2266 ms (XCUITest yoklaması dahil)
+  signal-ray                      6.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  signal-dikey                   24.3 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-fun-dokun                 4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2289 ms (XCUITest yoklaması dahil)
+  fun-ray                         6.2 s ·    2.2 ms/s · en uzun blok   19 ms · hang 0
+  fun-dikey                      13.4 s ·  128.4 ms/s · en uzun blok 1361 ms · hang 0
+  dunya-pro-dokun                 5.0 s ·  333.7 ms/s · en uzun blok 1488 ms · hang 182 ms · dokunuş → Selected 2479 ms (XCUITest yoklaması dahil)
+  pro-ray                        12.4 s ·  285.8 ms/s · en uzun blok 2168 ms · hang 0
+  pro-activity-dokun              3.2 s ·  282.5 ms/s · en uzun blok 1058 ms · hang 111 ms, 263 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-activity-dikey             33.1 s ·   19.9 ms/s · en uzun blok  876 ms · hang 0
+  pro-itemterminal-dokun          3.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-itemterminal-dikey         18.3 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  pro-liveevents-dokun            3.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  pro-liveevents-dikey           18.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  AÇILIŞ DIŞI 265.1 s: hang 7 — 15.0s 182 ms Brief Unresponsiveness, 32.1s 147 ms Brief Unresponsiveness, 32.3s 148 ms Brief Unresponsiveness, 32.5s 138 ms Brief Unresponsiveness, 32.7s 139 ms Brief Unresponsiveness, 32.9s 111 ms Brief Unresponsiveness, 33.2s 263 ms Microhang
+  hang sınıfı (koşan % < 50 = Mac yükü):
+      33.2s  263 ms · koşan  236 ms ( 90%) · metadata    4 · a11y    6 · uygulama                 · pro-activity-dokun-bas
+  hang 33.2s 263 ms · pay (ms): öteki 211 · metadata 16 · a11y 6 · conformance 3
+    yaprak (self):
+         10 ms  madvise
+          7 ms  find(_:key:filter:)
+          7 ms  <deduplicated_symbol>
+          5 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+          4 ms  objc_msgSend
+          4 ms  AG::Graph::propagate_dirty(AG::AttributeID)
+          4 ms  AG::Subgraph::update(unsigned int)
+          4 ms  argb32_shade_axial_RGB
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        130 ms  specialized static UIApplicationDelegate.main()
+         56 ms  LFAViewModel.isBadgeSlotsLoading.setter
+          8 ms  LFAViewModel.getLfaIsLoading.setter
+          4 ms  (uygulama çerçevesi yok)
+          4 ms  SignalViewModel.isProgressLoading.setter
+          3 ms  static AppLocale.t(_:)
+          3 ms  closure #1 in FocusChamberEnvironment.body.getter
+          3 ms  TrueMindViewModel.isLoading.setter
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+          1 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+          1 ms  BodyAccessor.makeBody(container:inputs:fields:)
+          1 ms  static InvalidatableAttributeDescriptor.cachedConformance(of:)
+  izin tamamı hang: 15.0s 182 ms, 32.1s 147 ms, 32.3s 148 ms, 32.5s 138 ms, 32.7s 139 ms, 32.9s 111 ms, 33.2s 263 ms
+
+== sonra-kosu1-TR.trace · damga 51
+  iz ana thread kapsamı (s): [0.0, 37.0]
+  izin tamamı hang: 15.0s 182 ms, 32.1s 147 ms, 32.3s 148 ms, 32.5s 138 ms, 32.7s 139 ms, 32.9s 111 ms, 33.2s 263 ms
+
+  ■ fun-events · -111.66 s · pencere 2953 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-train · -95.11 s · pencere 4776 ms · dokunuş → Selected 2267 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-keyboard · -70.1 s · pencere 4741 ms · dokunuş → Selected 2230 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-signal · -45.73 s · pencere 4771 ms · dokunuş → Selected 2266 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-fun · -9.75 s · pencere 4800 ms · dokunuş → Selected 2289 ms (XCUITest yoklaması dahil)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ dunya-pro · 14.79 s · pencere 4986 ms · dokunuş → Selected 2479 ms (XCUITest yoklaması dahil)
+    durum (ms): Blocked 3270 · Running 1705 · Interrupted 5 · Runnable 5 · Preempted 0 · kapsanan 4986 / 4986 ms
+    Blocked ≥ 1 ms: 329 aralık, 3189 ms · uyandıran: ? ×329
+       3163 ms  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+         10 ms  psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transition(to:) · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsigned long lo
+          9 ms  ? ← ? · uyg - · -
+          3 ms  psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg <deduplicated_symbol> · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsigned long lo
+          2 ms  sys_ulock_wait2 ← -[CAMetalLayer setDrawableSize:] · uyg LivingGlassMetalView.layoutSubviews() · QuartzCore:-[CAMetalLayer setDrawableSize:]
+          2 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+    Runnable/Preempted önalan: AVE_UCRecv (0xc69be03) (VTEncoderXPCService, pid: 26116) 0 ms, IOGPU Completion (0x685) (kernel, pid: 0) 0 ms, IOSurfaceRoot (0x63d) (kernel, pid: 0) 0 ms, com.apple.coreanimation.display.Virtual-31 (0xd2dbbd) (WindowServer, pid: 610) 0 ms, Main Thread (0xaf8f) (postgres, pid: 3901) 0 ms, IOHIDEvent Server Connection - Root (0xc6c644d) (backboardd, pid: 60838) 0 ms
+    syscall bekleme toplam 3228 ms:
+       3188.4 ms ×371  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+         10.0 ms ×1    psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transi · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsign
+          8.9 ms ×68   mach_msg2_trap ← CA::Render::Context::wait_for_synchronize(unsigned int, unsi · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Context::wait_for_synchroni
+          4.3 ms ×30   mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+          3.9 ms ×12   mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_repl
+          3.2 ms ×1    psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg <deduplicated_symbol> · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsign
+          1.9 ms ×1    sys_ulock_wait2 ← -[CAMetalLayer setDrawableSize:] · uyg LivingGlassMetalView.layoutSubviews() · QuartzCore:-[CAMetalLayer setDrawableSize:]
+          1.1 ms ×7    mach_msg2_trap ← _xpc_pipe_mach_msg · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:_xpc_pipe_mach_msg
+          1.0 ms ×1    openat ← _os_trace_read_file_at · uyg specialized static UIApplicationDelegate.main() · libsystem_trace.dylib:_os_trace_read_file_at
+          0.9 ms ×1    mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsig
+    sayfa hatası toplam 14.5 ms ×3208:
+          6.4 ms ×7    File Backed Page In ← StretchGlyph(fsg_SplineKey*, fnt_ElementType*, transformStat · uyg specialized static UIApplicationDelegate.main()
+          3.6 ms ×11   File Backed Page In ← ApplyVariationsToGlyph(std::__1::span<FPBigEndianScalar<shor · uyg specialized static UIApplicationDelegate.main()
+          1.5 ms ×858  Zero Fill ← A8_mark_constmask(BltDepth const*, BltOp const*, MODE) · uyg specialized static UIApplicationDelegate.main()
+          1.0 ms ×1172 Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×1    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×119  Zero Fill ← CA::Render::Shmem::new_bitmap(unsigned int, unsigned int, un · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×97   Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+          0.1 ms ×93   Zero Fill ← swift_slowAlloc · uyg closure #1 in FocusChamberEnvironment.body.getter
+          0.1 ms ×132  Zero Fill ← aa_render · uyg specialized static UIApplicationDelegate.main()
+          0.1 ms ×71   Zero Fill ← swift_slowAlloc · uyg -
+    ▸ hang 14.96 s · 182 ms
+      durum (ms): Running 155 · Blocked 25 · Interrupted 1 · Runnable 0 · Preempted 0 · kapsanan 182 / 182 ms
+      Blocked ≥ 1 ms: 8 aralık, 21 ms · uyandıran: ? ×8
+           10 ms  psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transition(to:) · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsigned long lo
+            9 ms  ? ← ? · uyg - · -
+            2 ms  sys_ulock_wait2 ← -[CAMetalLayer setDrawableSize:] · uyg LivingGlassMetalView.layoutSubviews() · QuartzCore:-[CAMetalLayer setDrawableSize:]
+      Runnable/Preempted önalan: IOHIDEvent Server Connection - Root (0xc6c644d) (backboardd, pid: 60838) 0 ms
+      syscall bekleme toplam 15 ms:
+           10.0 ms ×1    psynch_cvwait ← CADeprecated::CAGuard::WaitFor(unsigned long long) · uyg closure #2 in closure #2 in AmbienceManager.transi · AudioToolbox:CADeprecated::CAGuard::WaitFor(unsign
+            1.9 ms ×1    sys_ulock_wait2 ← -[CAMetalLayer setDrawableSize:] · uyg LivingGlassMetalView.layoutSubviews() · QuartzCore:-[CAMetalLayer setDrawableSize:]
+            1.0 ms ×1    openat ← _os_trace_read_file_at · uyg specialized static UIApplicationDelegate.main() · libsystem_trace.dylib:_os_trace_read_file_at
+            0.9 ms ×1    mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsig
+            0.4 ms ×1    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg LivingGlassRenderer.init() · libxpc.dylib:xpc_connection_send_message_with_repl
+            0.4 ms ×3    mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+            0.3 ms ×1    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static SKKokKabuk.perfEkranYaz(_:) · libxpc.dylib:xpc_connection_send_message_with_repl
+            0.3 ms ×1    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UygulamaDili.kod.getter · libxpc.dylib:xpc_connection_send_message_with_repl
+      sayfa hatası toplam 11.9 ms ×1312:
+            6.4 ms ×7    File Backed Page In ← StretchGlyph(fsg_SplineKey*, fnt_ElementType*, transformStat · uyg specialized static UIApplicationDelegate.main()
+            3.6 ms ×11   File Backed Page In ← ApplyVariationsToGlyph(std::__1::span<FPBigEndianScalar<shor · uyg specialized static UIApplicationDelegate.main()
+            0.3 ms ×366  Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+            0.2 ms ×1    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+            0.2 ms ×96   Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+            0.1 ms ×93   Zero Fill ← swift_slowAlloc · uyg closure #1 in FocusChamberEnvironment.body.getter
+            0.1 ms ×70   Zero Fill ← CA::Render::Shmem::new_bitmap(unsigned int, unsigned int, un · uyg specialized static UIApplicationDelegate.main()
+            0.1 ms ×71   Zero Fill ← swift_slowAlloc · uyg -
+
+  ■ pro-activity · 32.89 s · pencere 3172 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    durum (ms): Blocked 2247 · Running 913 · Runnable 8 · Interrupted 3 · Preempted 0 · kapsanan 3172 / 3172 ms
+    Blocked ≥ 1 ms: 290 aralık, 1934 ms · uyandıran: ? ×290
+       1847 ms  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+         35 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+         33 ms  psynch_cvwait ← -[_MTLCommandBuffer waitUntilScheduled] · uyg specialized static UIApplicationDelegate.main() · Metal:-[_MTLCommandBuffer waitUntilScheduled]
+          6 ms  ? ← ? · uyg - · -
+          5 ms  mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int, unsigned · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsigned int, u
+          5 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+          2 ms  madvise ← _swift_release_dealloc · uyg - · SwiftUICore:makeSecondaryLayerView<A>(secondaryLayer:alignme
+          1 ms  madvise ← _swift_release_dealloc · uyg specialized static UIApplicationDelegate.main() · SwiftUICore:closure #1 in closure #1 in ModifiedElements.mak
+    Runnable/Preempted önalan: AVE_UCRecv (0xc69be03) (VTEncoderXPCService, pid: 26116) 0 ms, VM_compressor (0xa10) (kernel, pid: 0) 0 ms, com.apple.coreanimation.display.primary (0xc5532c5) (backboardd, pid: 60838) 0 ms, Main Thread (0x1590) (WindowServer, pid: 610) 0 ms, VM_pageout_scan (0x65) (kernel, pid: 0) 0 ms, diagnosticd (0xc69c05c) (diagnosticd, pid: 60867) 0 ms
+    syscall bekleme toplam 2187 ms:
+       1861.4 ms ×273  mach_msg2_trap ← __CFRunLoopServiceMachPort · uyg specialized static UIApplicationDelegate.main() · CoreFoundation:__CFRunLoopServiceMachPort
+        154.6 ms ×225  psynch_cvwait ← -[_MTLCommandBuffer waitUntilScheduled] · uyg specialized static UIApplicationDelegate.main() · Metal:-[_MTLCommandBuffer waitUntilScheduled]
+        122.4 ms ×485  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:xpc_connection_send_message_with_repl
+         14.7 ms ×109  mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+          8.3 ms ×46   sys_ulock_wait2 ← RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelF · uyg specialized static UIApplicationDelegate.main() · RenderBox:RB::SurfacePool::alloc(RB::Device*, int 
+          7.3 ms ×8    mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsig
+          6.2 ms ×38   sys_ulock_wait2 ← CAImageQueueCollect_ · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CAImageQueueCollect_
+          5.1 ms ×2    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:xpc_connection_send_message_with_repl
+          2.5 ms ×1    madvise ← _swift_release_dealloc · uyg - · SwiftUICore:makeSecondaryLayerView<A>(secondaryLay
+          1.3 ms ×1    madvise ← _swift_release_dealloc · uyg specialized static UIApplicationDelegate.main() · SwiftUICore:closure #1 in closure #1 in ModifiedEl
+    sayfa hatası toplam 13.5 ms ×2704:
+          4.5 ms ×1    File Backed Page In ← closure #1 in MainFlowRouter.destinationView(for:) · uyg closure #1 in MainFlowRouter.destinationView(for:)
+          4.1 ms ×3    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+          1.2 ms ×525  Page Cache Hit ← -[MTLSerializerCommandEncoder writeSegmentHeader:continuatio · uyg specialized static UIApplicationDelegate.main()
+          1.0 ms ×929  Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+          0.5 ms ×1    Zero Fill ← swift_slowAlloc · uyg ChwWarpEmblemView.init(frame:)
+          0.3 ms ×242  Zero Fill ← swift_slowAlloc · uyg LFAViewModel.isBadgeSlotsLoading.setter
+          0.3 ms ×172  Zero Fill ← ColorSyncProfileCopyData · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×135  Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×1    Page Cache Hit ← TTrueTypeFontHandler::GetBounds(unsigned int, double&, doubl · uyg specialized static UIApplicationDelegate.main()
+          0.2 ms ×84   Zero Fill ← AG::data::table::alloc_page(AG::data::zone&, unsigned int) · uyg LFAViewModel.isBadgeSlotsLoading.setter
+    ▸ hang 32.91 s · 111 ms
+      durum (ms): Running 69 · Blocked 39 · Runnable 2 · Interrupted 0 · Preempted 0 · kapsanan 111 / 111 ms
+      Blocked ≥ 1 ms: 0 aralık, 0 ms · uyandıran: 
+      Runnable/Preempted önalan: com.apple.coreanimation.display.primary (0xc5532c5) (backboardd, pid: 60838) 0 ms
+      syscall bekleme toplam 7 ms:
+            7.1 ms ×56   mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+            0.1 ms ×1    mach_msg2_trap ← _xpc_pipe_mach_msg · uyg specialized static UIApplicationDelegate.main() · libxpc.dylib:_xpc_pipe_mach_msg
+      sayfa hatası toplam 0 ms ×0:
+    ▸ hang 33.23 s · 263 ms
+      durum (ms): Running 237 · Blocked 25 · Interrupted 1 · Runnable 0 · Preempted 0 · kapsanan 263 / 263 ms
+      Blocked ≥ 1 ms: 8 aralık, 16 ms · uyandıran: ? ×8
+            6 ms  ? ← ? · uyg - · -
+            5 ms  mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:xpc_connection_send_message_with_reply_sync
+            2 ms  madvise ← _swift_release_dealloc · uyg - · SwiftUICore:makeSecondaryLayerView<A>(secondaryLayer:alignme
+            1 ms  madvise ← _swift_release_dealloc · uyg specialized static UIApplicationDelegate.main() · SwiftUICore:closure #1 in closure #1 in ModifiedElements.mak
+            1 ms  mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int, unsigned · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsigned int, u
+      Runnable/Preempted önalan: VM_pageout_scan (0x65) (kernel, pid: 0) 0 ms, diagnosticd (0xc69c05c) (diagnosticd, pid: 60867) 0 ms, notifyd (0xc5bd3e4) (notifyd, pid: 604) 0 ms, VM_compressor (0xa10) (kernel, pid: 0) 0 ms, backboardd (0xc6a2e09) (backboardd, pid: 60838) 0 ms, backboardd (0xc69c339) (backboardd, pid: 60838) 0 ms
+      syscall bekleme toplam 13 ms:
+            5.1 ms ×2    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:xpc_connection_send_message_with_repl
+            2.5 ms ×1    madvise ← _swift_release_dealloc · uyg - · SwiftUICore:makeSecondaryLayerView<A>(secondaryLay
+            1.3 ms ×1    madvise ← _swift_release_dealloc · uyg specialized static UIApplicationDelegate.main() · SwiftUICore:closure #1 in closure #1 in ModifiedEl
+            1.3 ms ×8    mach_msg2_trap ← notify_check · uyg specialized static UIApplicationDelegate.main() · libsystem_notify.dylib:notify_check
+            1.0 ms ×1    mach_msg2_trap ← CA::Render::Encoder::send_message(unsigned int, unsigned int · uyg specialized static UIApplicationDelegate.main() · QuartzCore:CA::Render::Encoder::send_message(unsig
+            0.9 ms ×2    mach_msg2_trap ← xpc_connection_send_message_with_reply_sync · uyg LivingGlassRenderer.init() · libxpc.dylib:xpc_connection_send_message_with_repl
+            0.4 ms ×1    madvise ← _swift_release_dealloc · uyg specialized static UIApplicationDelegate.main() · SwiftUICore:specialized _NativeDictionary._copyOrM
+            0.3 ms ×2    mach_msg2_trap ← _xpc_pipe_mach_msg · uyg @objc LightweightCharts.__ivar_destroyer · libxpc.dylib:_xpc_pipe_mach_msg
+      sayfa hatası toplam 11.1 ms ×1377:
+            4.5 ms ×1    File Backed Page In ← closure #1 in MainFlowRouter.destinationView(for:) · uyg closure #1 in MainFlowRouter.destinationView(for:)
+            4.1 ms ×3    File Backed Page In ← TTrueTypeFontHandler::RenderGlyph(unsigned int, TTrueTypeQua · uyg specialized static UIApplicationDelegate.main()
+            0.5 ms ×1    Zero Fill ← swift_slowAlloc · uyg ChwWarpEmblemView.init(frame:)
+            0.4 ms ×384  Zero Fill ← argb32_image_mark · uyg specialized static UIApplicationDelegate.main()
+            0.3 ms ×242  Zero Fill ← swift_slowAlloc · uyg LFAViewModel.isBadgeSlotsLoading.setter
+            0.2 ms ×135  Zero Fill ← swift_slowAlloc · uyg specialized static UIApplicationDelegate.main()
+            0.2 ms ×1    Page Cache Hit ← TTrueTypeFontHandler::GetBounds(unsigned int, double&, doubl · uyg specialized static UIApplicationDelegate.main()
+            0.2 ms ×84   Zero Fill ← AG::data::table::alloc_page(AG::data::zone&, unsigned int) · uyg LFAViewModel.isBadgeSlotsLoading.setter
+
+  ■ pro-itemterminal · 69.74 s · pencere 3055 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)
+
+  ■ pro-liveevents · 98.12 s · pencere 2973 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+    ÖLÇÜLEMEDİ (iz penceresi dışında)

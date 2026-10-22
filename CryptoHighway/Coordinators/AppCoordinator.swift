@@ -705,6 +705,16 @@ final class AppCoordinator: Coordinator {
             },
             completion: nil
         )
+        #if DEBUG || SK_ISITMA_OLCUM
+        // Blok 356 · K2 · Ö2-b ÖLÇÜM PROTOTİPİ (ürün davranışı değil; Release'te
+        // derlenmez, DEBUG'da varsayılan kapalı): gerçek kök kurulduktan sonra
+        // boşta, görünmez host'ta Pro + ACTIVITY tip kümesi — aynı router, aynı
+        // `ortakOrtam` zinciri. Kanıt `SKIsitmaSayaci` (`SKIsitmaPrototipi.swift`).
+        SKIsitmaPrototipi.planla(router: router) { [weak self] kok in
+            guard let self else { return kok }
+            return AnyView(self.ortakOrtam(kok, router: router, locale: currentLocale, dil: currentLangCode))
+        }
+        #endif
     }
 
     /// 🔴 İKİ KÖK, TEK ORTAM (M1-C · not §1). Aşağıdaki 28'lik

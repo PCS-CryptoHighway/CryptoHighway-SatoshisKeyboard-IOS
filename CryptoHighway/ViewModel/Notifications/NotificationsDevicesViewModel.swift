@@ -85,6 +85,10 @@ final class NotificationsDevicesViewModel: ObservableObject {
     }
 
     private func askForPermission() {
+        #if DEBUG || SK_ISITMA_OLCUM
+        // Blok 356 ölçüm yuvası: ısıtma penceresinde push izni sayımı (Release'te yok).
+        SKIsitmaSayaci.ortak.say(.pushIzni)
+        #endif
         UNUserNotificationCenter.current().requestAuthorization(options: [
             .alert, .badge, .sound,
         ]) { granted, error in

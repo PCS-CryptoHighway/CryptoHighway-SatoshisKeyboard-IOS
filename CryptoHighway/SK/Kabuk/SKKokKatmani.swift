@@ -430,6 +430,10 @@ enum SKKokYanEtkileri {
     }()
 
     static func kokGorundu(router: MainFlowRouter) {
+        #if DEBUG || SK_ISITMA_OLCUM
+        // Blok 356 ölçüm yuvası: ısıtma penceresinde kök yan etkisi sayımı (Release'te yok).
+        SKIsitmaSayaci.ortak.say(.kokGorundu)
+        #endif
         // `perf.ekran` burada YAZILMAZ (DENETIM-M1B #56): "tab.<Classic sekmesi>"
         // damgası SK dünyasını söylemiyordu. SK kökü dünya adıyla yazar
         // (`SKKokKabuk.perfEkranYaz`: açılışta + dünya değişiminde).

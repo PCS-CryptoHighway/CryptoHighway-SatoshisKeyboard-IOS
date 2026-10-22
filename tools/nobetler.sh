@@ -492,7 +492,8 @@ fi
 # 2026-10-16 · iOS Blok 363 (orkestra 571a6c0f, KARAR 115 S3 · Server 361 · web 362): 461 + cuzdan_gecmisi_363_guard (DTO `activity` Server `CuzdanGovdesi` ile birebir · 71 tür − 7 iz = 64 etiket EN/TR/enYedek tam bölümleme · web 362 sözü bayt bayt, adlı sapma · görünümde literal 0 · sheet üç hâl · ⓘ wallet.activity Server aynası + SERVER_ONCE 361 · TR defter) = 462.
 # 2026-10-15 · iOS Blok 263 (orkestra 571a6c0f, 219 bulgusu: Pro 533–595 · Activity 422–431 ms ilk dokunuş): 455 + ilk_dokunus_guard (LFAViewModel ağ çağrısı `.onAppear`da değil `.task`ta, 12 dosya · VM davranışı aynen · çek-yenile yerinde · ölçüm aracı alarm'lı + sembol dökümü) = 456.
 # 2026-10-16 · iOS Blok 355 (orkestra 571a6c0f, Ö2-a · 301 bulgusu: Pro ilk dokunuşta 191–224 ms Metal derlemesi ana thread'de): 456 + lg_isitma_guard (LivingGlass pipeline tekilde, açılış sonrası arka kuyrukta bir kez derlenir; çizici gövdesinde `makeRenderPipelineState` 0; tek çağrı noktası `handleDataFinished`; descriptor + köprü aynen) = 457.
-NOBET_TABANI=477
+# 2026-10-16 · iOS Blok 356 (orkestra 571a6c0f, K2 · Ö2-b ÖLÇÜM prototipi; ürün davranışı değişmez): 457 + sk_isitma_prototip_guard (görünmez host prototipi yalnız `DEBUG || SK_ISITMA_OLCUM` altında, bayrak pbxproj'da yok, DEBUG varsayılan kapalı, host görünmez + bırakılır, gerçek `ortakOrtam`, 4 sayaç yuvası, ürün yolu aynen) = 458.
+NOBET_TABANI=478
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

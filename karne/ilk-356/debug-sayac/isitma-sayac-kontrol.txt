@@ -1,0 +1,11 @@
+== SK ISITMA SAYACI · kip kontrol · yöntem yerlesim · pencere 5.0 s ==
+bellek MB: önce 72.1 · ağaç tutulurken 112.6 · bırakınca 112.7
+govde = 0
+onAppear = 0
+task = 0
+onDisappear = 0
+ag = 0
+kokGorundu = 0
+pushIzni = 0
+telemetry = 0
+-- notlar (0) --

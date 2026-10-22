@@ -1,0 +1,40 @@
+getpwuid_r did not find a match for uid 503
+Filtering the log data using "subsystem == "sk.isitma""
+Timestamp               Ty Process[PID:TID]
+2026-10-16 05:55:50.457 Df CryptoHighway[61130:c554222] [sk.isitma:prototip] planlandı · kip prototip · yöntem yerlesim · 2.500000 s sonra
+2026-10-16 05:55:53.033 Df CryptoHighway[61130:c554222] [sk.isitma:prototip] pencere AÇILDI · kip prototip · bellek 72.6 MB
+2026-10-16 05:55:53.123 Df CryptoHighway[61130:c554222] [sk.isitma:prototip] dilim pro · 90.1 ms · ölçü 402×874 · pencerede=false · main=true
+2026-10-16 05:55:53.346 Df CryptoHighway[61130:c554222] [sk.isitma:prototip] dilim activity · 146.0 ms · ölçü 402×874 · pencerede=false · main=true
+2026-10-16 05:55:59.189 Df CryptoHighway[61130:c554222] [sk.isitma:prototip] == SK ISITMA SAYACI · kip prototip · yöntem yerlesim · pencere 5.0 s ==
+dilim pro · 90.1 ms · ölçü 402×874 · pencerede=false · main=true
+dilim activity · 146.0 ms · ölçü 402×874 · pencerede=false · main=true
+bellek MB: önce 72.6 · ağaç tutulurken 126.0 · bırakınca 120.8
+govde = 2
+onAppear = 2
+task = 2
+onDisappear = 2
+ag = 25
+kokGorundu = 0
+pushIzni = 0
+telemetry = 0
+-- notlar (33) --
+govde · pro
+onAppear · pro
+task · pro
+govde · activity
+onAppear · activity
+task · activity
+ag · GET /market/chart
+ag · GET /market/tickers
+ag · GET /active-intel
+ag · GET /active-intel
+ag · GET /processing-queue
+ag · GET /v3/badges
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items/game/lfa
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items/equipped/lfa
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items/equipped/lfa
+ag · GET /users/EYn2tslupPexOrV2l3d5mzr7MBW2/items
+ag · GET <…>
+Child process terminated with signal 15: Terminated
