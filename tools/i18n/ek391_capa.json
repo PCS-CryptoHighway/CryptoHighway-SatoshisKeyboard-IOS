@@ -1,0 +1,555 @@
+[
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "accept_terms_and_privacy",
+  "eski": "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.",
+  "yeni": "Başla tuşuna basarak; CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsınız.",
+  "kaynak": "k91"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "Compare tiers in Tutorials",
+  "eski": "Tutorial'larda tier'ları karşılaştır",
+  "yeni": "Rehberlerde kademeleri karşılaştır",
+  "kaynak": "k59c+k59i"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "Compare tiers in detail",
+  "eski": "Tier'ları detaylı karşılaştır",
+  "yeni": "Kademeleri detaylı karşılaştır",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "Enhance your items to unlock higher tiers",
+  "eski": "Eşyalarını geliştir, daha yüksek tier'ları aç",
+  "yeni": "Eşyalarını geliştir, daha yüksek kademeleri aç",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "Tokens",
+  "eski": "Token'lar",
+  "yeni": "Token",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "forge.hero.desc",
+  "eski": "Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.",
+  "yeni": "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "ach.forge_paragon.desc",
+  "eski": "Bir eşyayı Paragon tier'a çıkar.",
+  "yeni": "Bir eşyayı Paragon kademesine çıkar.",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "ach.forge_ancient.desc",
+  "eski": "Bir eşyayı Ancient tier'a çıkar.",
+  "yeni": "Bir eşyayı Ancient kademesine çıkar.",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.err.one",
+  "eski": "Tier'ın güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.",
+  "yeni": "Kademen güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.err.many",
+  "eski": "Tier'ların güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.",
+  "yeni": "Kademelerin güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.none.many",
+  "eski": "Bu turda hiçbir tier alınmadı. Tier'ların güvende — yol tazeleniyor.",
+  "yeni": "Bu turda hiçbir kademe alınmadı. Kademelerin güvende — yol tazeleniyor.",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "sk.ajan.gercekTakasSoyle",
+  "eski": "Miktarı ve token'ları söyle, \\\"buy 10 H2O on-chain\\\" gibi.",
+  "yeni": "Miktarı ve token adlarını söyle, \\\"buy 10 H2O on-chain\\\" gibi.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "sk.ajan.sozluk.lfa",
+  "eski": "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.",
+  "yeni": "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin üzerinde odak seansı.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "sk.m3.piyasa.benimkiler",
+  "eski": "TOKENLERİN",
+  "yeni": "ÇANTANDAKİ TOKEN",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "sk.m3.piyasa.form.sanal",
+  "eski": "SANAL TOKENLER",
+  "yeni": "SANAL TOKEN",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "sk.m3.piyasa.hata.short",
+  "eski": "SHORT YOK · BU TOKENİ ÖDÜNÇ VEREN YOK",
+  "yeni": "SHORT YOK · BU TOKEN İÇİN ÖDÜNÇ VEREN YOK",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "sk.terminal.pil.coins",
+  "eski": "COIN'LER",
+  "yeni": "COINS",
+  "kaynak": "tc-ozelad"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "settings.notif.streakReminderHint",
+  "eski": "Her Omegatsu'dan 22 sa sonra — \\\"streak'in risk altında\\\"",
+  "yeni": "Her Omegatsu'dan 22 sa sonra — \\\"Streak'in risk altında\\\"",
+  "kaynak": "k60"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+  "anahtar": "btcfall.power.token_burn.describe",
+  "eski": "Seçtiğin coini kaldırır.",
+  "yeni": "Seçilen coin kutudan silinir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+  "anahtar": "btcfall.power.pump_it.describe",
+  "eski": "Seçtiğin coini bir kademe yükseltir.",
+  "yeni": "Seçilen coin bir kademe yükselir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+  "anahtar": "btcfall.power.p2p_swap.describe",
+  "eski": "İki coinin yerini değiştirir.",
+  "yeni": "İki coin yer değiştirir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+  "anahtar": "btcfall.power.dust_sweep.describe",
+  "eski": "Kutudaki en düşük kademenin bütün coinlerini temizler.",
+  "yeni": "Kutudaki en düşük kademede ne kadar coin varsa temizlenir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+  "anahtar": "btcfall.ladder.points",
+  "eski": "Doğan coinin puanı · T9 tepedir ve birleşmez.",
+  "yeni": "Doğan coin başına puan · T9 tepedir ve birleşmez.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+  "anahtar": "btcfall.powers.pick1",
+  "eski": "Bir coine dokun · vazgeçmek için güce yeniden dokun",
+  "yeni": "Bir coin seç · vazgeçmek için güce yeniden dokun",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+  "anahtar": "btcfall.powers.pick2",
+  "eski": "İki coine dokun · vazgeçmek için güce yeniden dokun",
+  "yeni": "İki coin seç · vazgeçmek için güce yeniden dokun",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKCoin.strings",
+  "anahtar": "coin.kasa.hata.coin",
+  "eski": "Bu coinden o kadar yok.",
+  "yeni": "Elinde bu coin o kadar yok.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/SKKabuk.strings",
+  "anahtar": "kabuk.sayfa.jeton",
+  "eski": "Seçili coinin kontrolleri; yalnız canlı kaynaktan dolar.",
+  "yeni": "Seçili coin kontrolleri; yalnız canlı kaynaktan dolar.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/agent.icerik.tr.json",
+  "anahtar": "sayfalar.agent.realtx.nedir",
+  "eski": "Tasarım, henüz oyunda değil: kendi cüzdanından gerçek tokenlarla bir swap; AI hazırlar, yalnız sen imzalarsın.",
+  "yeni": "Tasarım, henüz oyunda değil: kendi cüzdanından gerçek token ile bir swap; AI hazırlar, yalnız sen imzalarsın.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/arcade.icerik.tr.json",
+  "anahtar": "sayfalar.arcade.stocks.nedir",
+  "eski": "Oyunda yok: Arcade'de hisse havuzu yok; yalnız oyunun canlı fiyat referansı olarak gösterdiği coin'ler listelenir.",
+  "yeni": "Oyunda yok: Arcade'de hisse havuzu yok; yalnız oyunun canlı fiyat referansı olarak gösterdiği coin listelenir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/arcade.icerik.tr.json",
+  "anahtar": "sayfalar.arcade.stocks.nasil[0]",
+  "eski": "Listedeki coin'ler BTC, ETH, SOL, JUP ve PAXG.",
+  "yeni": "Listede beş coin var: BTC, ETH, SOL, JUP ve PAXG.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/arcade.icerik.tr.json",
+  "anahtar": "sayfalar.arcade.thin.prototip",
+  "eski": "Bu havuzlar henüz oyunda değil: KEYS ve H2O'nun canlı fiyatı yok ve Arcade yalnız oyunun canlı fiyat referansı olarak ilan ettiği coin'leri listeler.",
+  "yeni": "Bu havuzlar henüz oyunda değil: KEYS ve H2O'nun canlı fiyatı yok ve Arcade yalnız oyunun canlı fiyat referansı olarak ilan ettiği coin listesini gösterir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/bar.icerik.tr.json",
+  "anahtar": "sayfalar.bar.h2o.prototip",
+  "eski": "Oyun sunucusunda yüzde birlerle tutulan, iki ondalıkla gösterilen oyun içi bir bakiye, örneğin 1,25 H2O: başlangıç paketi 40 H2O ekler; günlük kesim, ödüllü reklam ve App Store satın almaları ekler; Scroll ve kozmetik paketleri harcar, H2O ile açılan paket H2O ile geri satılır. Hesabında kalır: öteki oyunculara ya da Item Terminal'de satılamaz. Solana token'ı henüz oyunda değil.",
+  "yeni": "Oyun sunucusunda yüzde birlerle tutulan, iki ondalıkla gösterilen oyun içi bir bakiye, örneğin 1,25 H2O: başlangıç paketi 40 H2O ekler; günlük kesim, ödüllü reklam ve App Store satın almaları ekler; Scroll ve kozmetik paketleri harcar, H2O ile açılan paket H2O ile geri satılır. Hesabında kalır: öteki oyunculara ya da Item Terminal'de satılamaz. Solana token sürümü henüz oyunda değil.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.page.nasil[0]",
+  "eski": "Sıradaki coinin düşeceği yere dokun. Yeni coin sonuncudan 0,65 sn sonra hazır.",
+  "yeni": "Sıradaki coin için düşme yerine dokun. Yeni coin sonuncudan 0,65 sn sonra hazır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.page.nasil[1]",
+  "eski": "Kutu içinde 12 coinle başlar.",
+  "yeni": "Kutu içinde 12 coin ile başlar.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.tiers.prototip",
+  "eski": "Düşen coinlerin sırası koşunun tohumundan gelir; telefonun ve sunucu aynı sırayı bulur.",
+  "yeni": "Düşen coin sırası koşunun tohumundan gelir; telefonun ve sunucu aynı sırayı bulur.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.powers.nasil[0]",
+  "eski": "Token Burn bir coini siler, üst kademenin puanını yazar.",
+  "yeni": "Token Burn ile bir coin silinir; üst kademenin puanı yazılır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.powers.nasil[1]",
+  "eski": "Pump It bir coini bir kademe yükseltir, yeni kademenin puanını yazar.",
+  "yeni": "Pump It ile bir coin bir kademe yükselir; yeni kademenin puanı yazılır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.powers.nasil[2]",
+  "eski": "P2P Swap iki coinin yerini değiştirir. Puan yazmaz.",
+  "yeni": "P2P Swap ile iki coin yer değiştirir. Puan yazmaz.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.powers.nasil[3]",
+  "eski": "Dust Sweep kutudaki en alt kademenin bütün coinlerini siler; her biri üst kademenin puanını yazar.",
+  "yeni": "Dust Sweep ile kutudaki en alt kademede ne kadar coin varsa silinir; her biri üst kademenin puanını yazar.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.score.nasil[1]",
+  "eski": "Olamayacak bir hamle listesi geçersizdir: yetersiz coinle birleşme, yanlış kademe coin, fazla sık düşürme, erken ya da stok dışı güç, sunucudan hızlı saat.",
+  "yeni": "Olamayacak bir hamle listesi geçersizdir: yetersiz coin ile birleşme, yanlış kademe coin, fazla sık düşürme, erken ya da stok dışı güç, sunucudan hızlı saat.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/btcfall.icerik.tr.json",
+  "anahtar": "sayfalar.btcfall.score.prototip",
+  "eski": "Coinin nereye düştüğü telefonundaki fiziktir ve denetlenmez: sunucu hamlelerin mümkün olduğunu denetler, tahtanda olduğunu değil.",
+  "yeni": "Coin düşüş yeri telefonundaki fiziktir ve denetlenmez: sunucu hamlelerin mümkün olduğunu denetler, tahtanda olduğunu değil.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/kabuk.icerik.tr.json",
+  "anahtar": "sayfalar.pro.market.nedir",
+  "eski": "Pro'nun şu an işlem yaptığı piyasa: seçtiğin coinin piyasaları arasından.",
+  "yeni": "Pro'nun şu an işlem yaptığı piyasa: seçtiğin coin piyasaları arasından.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/kabuk.icerik.tr.json",
+  "anahtar": "sayfalar.pro.market.nasil[0]",
+  "eski": "Coin'i değiştirmek için Pro'ya yeniden bas (BTC, ETH, SOL); pil o coinin piyasalarını sıralar: BTC, ETH · PAXG ya da SOL · KEY.",
+  "yeni": "Coin seçimini değiştirmek için Pro'ya yeniden bas (BTC, ETH, SOL); pil o coin piyasalarını sıralar: BTC, ETH · PAXG ya da SOL · KEY.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/kabuk.icerik.tr.json",
+  "anahtar": "sayfalar.pro.market.dengeler[1]",
+  "eski": "Yalnız bulunduğun coinin piyasaları görünür; pil kısa kalır.",
+  "yeni": "Yalnız bulunduğun coin piyasaları görünür; pil kısa kalır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.page.nasil[4]",
+  "eski": "Lansman ücreti: 20 gold (oyun içi değer). Gerçek tokenların ve oyunun tokenlarının ticker'ları alınmıştır.",
+  "yeni": "Lansman ücreti: 20 gold (oyun içi değer). Gerçek token ve oyun token ticker'ları alınmıştır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.page.prototip",
+  "eski": "Oyun sunucusu, yalnız gerçek oyuncular: senin yerine kimse piyasaya sürmez, kimse almaz. 6 saat işlem görmeyen tokenın süresi dolar: yeni alım yok, geri satış açık.",
+  "yeni": "Oyun sunucusu, yalnız gerçek oyuncular: senin yerine kimse piyasaya sürmez, kimse almaz. 6 saat işlem görmeyen token için süre dolar: yeni alım yok, geri satış açık.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.feed.nedir",
+  "eski": "Son 90 dakikada piyasaya sürülen sanal tokenlar, en yenisi başta. Kendi lansmanların listede kalır.",
+  "yeni": "Son 90 dakikada piyasaya sürülen her sanal token, en yenisi başta. Kendi lansmanların listede kalır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.bags.baslik",
+  "eski": "Tokenların",
+  "yeni": "Çantandaki token",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.bags.nedir",
+  "eski": "Piyasaya sürdüğün ya da aldığın sanal tokenlar ve şimdi satsan ne getirecekleri.",
+  "yeni": "Piyasaya sürdüğün ya da aldığın her sanal token ve şimdi satsan ne getireceği.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.bags.nasil[2]",
+  "eski": "Dev alımınla aldığın lansman çantan, sonradan aldığın tokenlardan ayrı tutulur.",
+  "yeni": "Dev alımınla aldığın lansman çantan, sonradan aldığın token miktarından ayrı tutulur.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.curve.dengeler[0]",
+  "eski": "İlk alıcılar en ucuz tokenları alır; sniper'lar tam bunun içindir.",
+  "yeni": "İlk alıcılar en ucuz fiyattan token alır; sniper'lar tam bunun içindir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.fees.nedir",
+  "eski": "Her işlem ücretinin yarısı tokenın yaratıcısına gider.",
+  "yeni": "Her işlem ücretinin yarısı token yaratıcısına gider.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/launch.icerik.tr.json",
+  "anahtar": "sayfalar.launch.rug.prototip",
+  "eski": "Oyun sunucusu: rug, gerçek bir yaratıcının gerçek bir olayıdır; hakkında hiçbir şey varsayılmaz. RUG etiketi işlemde ve tokendadır.",
+  "yeni": "Oyun sunucusu: rug, gerçek bir yaratıcının gerçek bir olayıdır; hakkında hiçbir şey varsayılmaz. RUG etiketi hem işlemde hem token üzerinde durur.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json",
+  "anahtar": "sayfalar.lfa.page.nedir",
+  "eski": "İki parçalı bir Fun modülü: tuşlarda bir refleks oyunu ve tek bir coin'de odak seansı.",
+  "yeni": "İki parçalı bir Fun modülü: tuşlarda bir refleks oyunu ve tek bir coin üzerinde odak seansı.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json",
+  "anahtar": "sayfalar.lfa.page.nasil[1]",
+  "eski": "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
+  "yeni": "Odak: tek bir coin için kilitli, süreli ve yoğun bir işlem seansı.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json",
+  "anahtar": "sayfalar.lfa.focus.nedir",
+  "eski": "Tek bir coin'e kilitli süreli seans.",
+  "yeni": "Tek bir coin için kilitli süreli seans.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.page.nedir",
+  "eski": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal tokenları alıp sattığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
+  "yeni": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal token ile alım satım yaptığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.page.nasil[0]",
+  "eski": "Enstrümanlar bu oyunda gerçek oyuncuların piyasaya sürdüğü sanal tokenlardır; burada başka hiçbir şey işlem görmez.",
+  "yeni": "Bu oyunda enstrüman, gerçek oyuncuların piyasaya sürdüğü sanal token demektir; burada başka hiçbir şey işlem görmez.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.copies.nedir",
+  "eski": "Manipülasyon modunda işlem gören şey: gerçek oyuncuların piyasaya sürdüğü sanal tokenlar. gold, H2O, KEYS ya da klavyelerin sanal kopyası yok.",
+  "yeni": "Manipülasyon modunda işlem gören şey: gerçek oyuncuların piyasaya sürdüğü sanal token. gold, H2O, KEYS ya da klavyelerin sanal kopyası yok.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.copies.nasil[1]",
+  "eski": "Lansman tokenı almak KEYS'ine, gold'una, H2O'na ya da klavyelerine dokunmaz.",
+  "yeni": "Lansman token alımı KEYS'ine, gold'una, H2O'na ya da klavyelerine dokunmaz.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.copies.nasil[2]",
+  "eski": "Bir tokenın fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
+  "yeni": "Token fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.copies.nasil[3]",
+  "eski": "Süresi dolan tokenlar (6 saat işlemsiz) enstrüman listesinden çıkar; rug'lanan ve mezun olanlar kalır.",
+  "yeni": "Süresi dolan token (6 saat işlemsiz) enstrüman listesinden çıkar; rug'lanan ve mezun olan kalır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.copies.dengeler[0]",
+  "eski": "Sığ bir tokenın fiyatı tek gerçek emirle çok oynayabilir.",
+  "yeni": "Sığ bir token fiyatı tek gerçek emirle çok oynayabilir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.market.nasil[0]",
+  "eski": "Günlük yeniden açılış ve sıfırlama yok: bir tokenın eğrisi ve defteri son gerçek işlemden devam eder.",
+  "yeni": "Günlük yeniden açılış ve sıfırlama yok: token eğrisi ve defteri son gerçek işlemden devam eder.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.book.nasil[0]",
+  "eski": "AL emri fiyat × büyüklük sanal doları rezerve eder; SAT emri tokenları çantandan ayırır.",
+  "yeni": "AL emri fiyat × büyüklük sanal doları rezerve eder; SAT emri token miktarını çantandan ayırır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.book.nasil[2]",
+  "eski": "Dolmayan kısım iptal edene dek defterde bekler; iptal rezervi ya da tokenları geri verir.",
+  "yeni": "Dolmayan kısım iptal edene dek defterde bekler; iptal rezervi ya da token miktarını geri verir.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.position.nedir",
+  "eski": "Bir lansman tokenında long pozisyon: teminatın eğriden token alır, kapatana dek çantandan ayrı tutulur.",
+  "yeni": "Lansman token üzerinde long pozisyon: teminatın eğriden token alır, kapatana dek çantandan ayrı tutulur.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.position.prototip",
+  "eski": "Oyun sunucusu: likidasyon o tokendaki her gerçek işlemde denetlenir, zamanlayıcıyla değil; kimse işlem yapmazken hiçbir şey oynamaz.",
+  "yeni": "Oyun sunucusu: likidasyon o token üzerindeki her gerçek işlemde denetlenir, zamanlayıcıyla değil; kimse işlem yapmazken hiçbir şey oynamaz.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.whale.nedir",
+  "eski": "Bir tokendaki son 30 dakikanın en büyük gerçek işlemleri.",
+  "yeni": "Bir token üzerinde son 30 dakikanın en büyük gerçek işlemleri.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
+  "anahtar": "sayfalar.manip.board.nasil[0]",
+  "eski": "Kapanan pozisyonları, likidasyonları, eğride ya da defterde satılan tokenları ve alınan yaratıcı ücretlerini sayar.",
+  "yeni": "Kapanan pozisyonları, likidasyonları, eğride ya da defterde satılan token miktarını ve alınan yaratıcı ücretlerini sayar.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json",
+  "anahtar": "sayfalar.overlay.tokendetail.nedir",
+  "eski": "Piyasaya sürülmüş bir token'ın kartı, seçtiğin token'ın altında açılır: eğri, sahipler, ücretler, rug ya da mezuniyet.",
+  "yeni": "Piyasaya sürülmüş token kartı, seçtiğin token satırının altında açılır: eğri, sahipler, ücretler, rug ya da mezuniyet.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/terminal.icerik.tr.json",
+  "anahtar": "sayfalar.terminal.markets.nasil[0]",
+  "eski": "Fun'da likidite tabanı var: belli hacim ve havuz derinliğinin altındaki tokenlar işlem göremez.",
+  "yeni": "Fun'da likidite tabanı var: belli hacim ve havuz derinliğinin altında kalan token işlem göremez.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/token.icerik.tr.json",
+  "anahtar": "sayfalar.token.card.nasil[2]",
+  "eski": "Yalnızca bilgi: piyasaları süzmez. Oynarken dolandırıcı tokenları tanımayı öğrenirsin.",
+  "yeni": "Yalnızca bilgi: piyasaları süzmez. Oynarken dolandırıcı token tanımayı öğrenirsin.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/train.icerik.tr.json",
+  "anahtar": "sayfalar.train.ders.p07.nasil[3]",
+  "eski": "Tutarın orta fiyattan coin'e çevrilir ve kademe kademe satılır.",
+  "yeni": "Tutarın orta fiyattan coin karşılığına çevrilir ve kademe kademe satılır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/vote.icerik.tr.json",
+  "anahtar": "sayfalar.vote.markets.nasil[1]",
+  "eski": "Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.",
+  "yeni": "Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş token dışarıda kalır.",
+  "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift",
+  "anahtar": "L100#8c3b6b",
+  "eski": "Tier'a Göre Filtrele",
+  "yeni": "Kademeye Göre Filtrele",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift",
+  "anahtar": "L100#ff7cb1",
+  "eski": "Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff veren eşyalarındır.",
+  "yeni": "Çipler listeyi kademeye göre daraltır. Master'lar kalıcı buff veren eşyalarındır.",
+  "kaynak": "k59c"
+ },
+ {
+  "dosya": "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift",
+  "anahtar": "L124#d90bb3",
+  "eski": "Profilin, sanal $ bakiyen ve güncel streak'in — hepsi tek bakışta.",
+  "yeni": "Profilin, sanal $ bakiyen ve güncel Streak'in — hepsi tek bakışta.",
+  "kaynak": "k60"
+ },
+ {
+  "dosya": "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift",
+  "anahtar": "L140#0702a6",
+  "eski": "İkinci dokunuş coin'i değiştirir.",
+  "yeni": "İkinci dokunuş coin seçimini değiştirir.",
+  "kaynak": "tc"
+ }
+]
