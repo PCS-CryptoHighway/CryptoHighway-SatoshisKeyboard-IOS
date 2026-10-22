@@ -42,7 +42,8 @@ MUTASYON = [
     ("M8 EN tablo değerinde kıvrık kesme", EN_PAKET, "KEYS can't open packs yet.", "KEYS can’t open packs yet.", True),
     ("M9 ⓘ TR JSON'da kıvrık kesme", BILGI_TR, "bu oyun almaz", "bu oyun’u almaz", True),
     ("M10 ⓘ EN JSON'a Pyth döner", BILGI_EN, "A price from an on-chain price oracle", "A Pyth price", True),
-    ("M11 hukuki istisna düzelir → bayat", TR, "CryptoHighway’in **Kullanım", "CryptoHighway'in **Kullanım", True),
+    # Blok 391: hukuki cümle düz ' ile indi, K1 istisnası silindi → M11 ters yönü sınar.
+    ("M11 hukuki cümle kıvrık ’'ye döner → K1 (istisna yok)", TR, "CryptoHighway'in **Kullanım", "CryptoHighway’in **Kullanım", True),
     ("M12 H1 istisnası değişir → bayat", TR, '"Zaten arkadaşsınız."', '"Zaten arkadaşsın."', True),
     ("M13 stringsdict değerinde kıvrık kesme", TR_DICT, "<string>%d gün kaldı</string>", "<string>%d gün’ü kaldı</string>", True),
     # iOS Blok 218 · K3 (silme sayfaları nokta anahtardan) + K1 istisnasız.

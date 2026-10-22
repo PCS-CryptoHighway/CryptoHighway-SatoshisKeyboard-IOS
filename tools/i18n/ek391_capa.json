@@ -115,8 +115,8 @@
   "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
   "anahtar": "sk.terminal.pil.coins",
   "eski": "COIN'LER",
-  "yeni": "COINS",
-  "kaynak": "tc-ozelad"
+  "yeni": "COIN",
+  "kaynak": "tc"
  },
  {
   "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",

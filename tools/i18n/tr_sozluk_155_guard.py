@@ -125,7 +125,7 @@ L = "Localizable.strings"
 DEGISEN_TR: dict[tuple[str, str], str] = {
     # (ii) reforge tek söz
     (L, "forge.hero.title"): "Eşya Reforge",
-    (L, "forge.hero.desc"): "Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.",
+    (L, "forge.hero.desc"): "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.",
     (L, "Item upgrade & reforge"): "Eşya yükseltme ve reforge",
     (L, "lfa.tut.nav.forge.sub"): "Eşya yükseltme ve reforge",
     (L, "currency.gold.desc"): "Satın alınır ya da kazanılır. Reforge'da, paketlerde ve pazarda harcanır.",

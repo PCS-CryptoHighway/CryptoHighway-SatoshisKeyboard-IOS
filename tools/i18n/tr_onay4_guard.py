@@ -80,9 +80,7 @@ BEKLENEN: dict[str, str] = {
 
 # K1 gerekçeli istisna: (tablo yolu, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 ISTISNA = {
-    ("tr.lproj/Localizable.strings", "accept_terms_and_privacy"):
-        "hukuki onay cümlesi (Kullanım Koşulları · Gizlilik Sözleşmesi) — hukuki metin Reader'da; "
-        "kesme düzeltmesi Reader onayıyla",
+    # Blok 391: accept_terms_and_privacy düz ' (KARAR 91; Reader 10-22 15:2x hukuki metin orkestrada) → istisna silindi.
     # Server içerik aynası (DayLedger 5 + Sefer 1) Blok 253'te kapandı: Server 216 (2687fae7)
     # kaynağı düz ' yaptı, iOS aynası bayt bayt izledi.
     # Blok 336: tr.lproj/Sefer.strings sefer.empty düz ' ile indi (Server 318 baytı; ayna ölçüsü

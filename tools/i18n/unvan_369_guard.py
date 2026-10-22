@@ -134,7 +134,7 @@ CAPA_L4 = {
 }
 COACH_GORELI = 'CryptoHighway/Components/Tutorial/CoachmarkEngine.swift'
 CAPA_L4[(COACH_GORELI, 'CoachmarkText.tr[inventory.filters].body')] = (
-    "Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff veren eşyalarındır.")
+    "Çipler listeyi kademeye göre daraltır. Master'lar kalıcı buff veren eşyalarındır.")  # Blok 391: tier → kademe (59 c, KARAR 121)
 # Onay 74 (DENETIM-TR-ONAY-74-RELIC-TUR-2026-10-22 §A, başka göz): 4 ONAY → defterden silindi, ONAY_369_L4'e geçti.
 # 2 DÜZELT yeni baytla + coachmark satırı (§D-1, orkestra KARARI) defterde kaldı → onay 75 okudu.
 # Onay 75 (DENETIM-TR-ONAY-75-RELIC-2026-10-22 §A, başka göz): 3/3 ONAY → defterden silindi, ONAY_369_L4'e geçti.

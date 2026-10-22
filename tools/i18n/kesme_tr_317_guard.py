@@ -55,8 +55,8 @@ HUKUKI = "hukuki"
 
 # İ1 · (göreli yol, anahtar) → (sınıf, Server dosyası ya da neden). Boşaltmak serbest; eklemek karar.
 ISTISNA: dict[tuple[str, str], tuple[str, str]] = {
-    ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "accept_terms_and_privacy"):
-        (HUKUKI, "hukuki onay cümlesi (Kullanım Koşulları · Gizlilik Sözleşmesi) — Reader"),
+    # Blok 391 (KARAR 121 dalga 1 · 91; Reader 10-22 15:2x hukuki metni orkestraya verdi): accept_terms_and_privacy
+    # düz ' ile yazıldı (yalnız işaret değişti) → istisna silindi.
     # Server aynası — Server dilimi gerekir (Blok 317 raporu); Server düzeltince İ2 kırmızı yanar.
     # Blok 336: sefer.empty ×2 (tablo + bekleyen) düz ' ile indi (Server 318 2bd2c66a baytı;
     # ayna ölçüsü `sefer_icerik_guard` Y3 SERVER_ONCE) → istisna silindi.

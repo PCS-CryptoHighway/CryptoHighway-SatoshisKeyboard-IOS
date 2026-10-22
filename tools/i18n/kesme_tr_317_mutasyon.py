@@ -49,9 +49,10 @@ MUTASYON = [
     # birleşim 1022: 253 DayLedger'ı düz ' yaptı, istisna kapandı → mutasyon ters yönde: kıvrık döner → K1 🔴
     ("M6 Gün Defteri değeri yine kıvrık ’", TR_GUN,
      '"dayLedger.clock.day" = "00:00 UTC\'de döner.";', '"dayLedger.clock.day" = "00:00 UTC’de döner.";', True),
-    ("M7 hukuki cümle düz ' olur → istisna bayat (İ1)", TR_LOC,
-     "CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni",
-     "CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni", True),
+    # Blok 391: hukuki cümle düz ' ile indi (KARAR 91), İ1 istisnası silindi → M7 ters yönü sınar.
+    ("M7 hukuki cümle kıvrık ’'ye döner → K1 (istisna yok)", TR_LOC,
+     "CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni",
+     "CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni", True),
     ("M8 Server düz ' yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + GUN_TS,
      "trSaat: '00:00 UTC’de döner.',", "trSaat: '00:00 UTC\\'de döner.',", True),
     ("M9 Server metni başka söze döner → AYRIŞMA (İ2)", "srv:" + GUN_TS,
