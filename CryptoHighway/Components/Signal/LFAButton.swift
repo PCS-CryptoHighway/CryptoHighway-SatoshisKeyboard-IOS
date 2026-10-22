@@ -43,6 +43,11 @@ struct LFAButton: View {
     var heightOverride: CGFloat? = nil
 
     @State private var hasLoaded = false
+    #if DEBUG || SK_K4_ABLATION
+    // Blok 371 · Ö7-e ÖLÇÜM (`-sk_k4 kimlik`): kimlik başına doğum/ölüm. Yayını yok;
+    // anahtar yoksa kayıt yok. Release'te derlenmez.
+    @StateObject private var k4Ornek = SKK4Ornek("lfabutton")
+    #endif
     @State private var ultimatePulse: CGFloat = 1.0
     @State private var omegatsuPulse: CGFloat = 1.0
     @State private var centerRipple: Bool = false
@@ -105,7 +110,7 @@ struct LFAButton: View {
             // (`.task`); tek-atım `hasLoaded` kapısı ve sıra aynen.
             .task {
                 #if DEBUG || SK_K4_ABLATION
-                await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
+                await SKK4Ablation.taskGecik("lfabutton")   // Blok 365 K4 (v) + Blok 371 `kimlik` etiketi; varsayılan kapalı
                 #endif
                 guard !hasLoaded else { return }
                 hasLoaded = true

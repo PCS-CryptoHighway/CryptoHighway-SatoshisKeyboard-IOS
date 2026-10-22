@@ -1,0 +1,26 @@
+diff --git a/CryptoHighway/SK/Kabuk/SKK4Ablation.swift b/CryptoHighway/SK/Kabuk/SKK4Ablation.swift
+index 95ebd38e..26b40fde 100644
+--- a/CryptoHighway/SK/Kabuk/SKK4Ablation.swift
++++ b/CryptoHighway/SK/Kabuk/SKK4Ablation.swift
+@@ -197,7 +197,7 @@ final class SKK4Ornek: ObservableObject {
+ final class SKK4Sayac {
+     static let ortak = SKK4Sayac()
+ 
+-    static let pencereSuresi: TimeInterval = 6.0
++    static let pencereSuresi: TimeInterval = 20.0
+ 
+     private let kilit = NSLock()
+     private var abonelikler: [AnyCancellable] = []
+diff --git a/CryptoHighwayUITests/Kaydirma219Olcum.swift b/CryptoHighwayUITests/Kaydirma219Olcum.swift
+index 8fb07831..bd4ffc29 100644
+--- a/CryptoHighwayUITests/Kaydirma219Olcum.swift
++++ b/CryptoHighwayUITests/Kaydirma219Olcum.swift
+@@ -181,7 +181,7 @@ final class Kaydirma219Olcum: XCTestCase {
+                 // 6 s'lik Ö7 sayaç penceresi dosyaya yazılsın diye 5 s beklenir.
+                 // Ortam değişkeni yoksa senaryo aynen.
+                 if ad == "pro-activity", ProcessInfo.processInfo.environment["SK_K4_KISA"] == "1" {
+-                    Thread.sleep(forTimeInterval: 5)
++                    Thread.sleep(forTimeInterval: 19)
+                     break
+                 }
+                 dikey(app, ad, kez: 5)

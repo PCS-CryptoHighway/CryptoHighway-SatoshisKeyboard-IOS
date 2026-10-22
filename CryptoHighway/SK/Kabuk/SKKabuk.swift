@@ -126,6 +126,23 @@ private struct SKUstCamYuvasi: ViewModifier {
     let icerikte: Bool
 
     func body(content: Content) -> some View {
+        #if DEBUG || SK_K4_ABLATION
+        // Blok 371 · Ö7-e ÖLÇÜM (`-sk_k4 kimlik`): her değerlendirmede `icerikte`.
+        // Anahtar yoksa kayıt yok. Release'te derlenmez.
+        let _ = SKK4Kimlik.ortak.ustcam(dunya, icerikte)
+        #endif
+        #if SK_K4_USTCAM_DUZ
+        // Blok 371 · Ö7-e ÖLÇÜM (`SK_K4_USTCAM_DUZ`, yalnız xcodebuild satırında):
+        // dalsız ikiz — `content` tek kez, dal yalnız bindirme/inset kapanışında
+        // (mimari not O1 biçimi). `#else` ürünün özgün metni.
+        content
+            .overlay(alignment: .top) {
+                if icerikte { SKSaatSeridi() }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if !icerikte { SKUstCam(dunya: dunya, etkinCip: etkinCip) }
+            }
+        #else
         if icerikte {
             content.overlay(alignment: .top) { SKSaatSeridi() }
         } else {
@@ -133,6 +150,7 @@ private struct SKUstCamYuvasi: ViewModifier {
                 SKUstCam(dunya: dunya, etkinCip: etkinCip)
             }
         }
+        #endif
     }
 }
 
