@@ -480,7 +480,9 @@ fi
 # 2026-10-15 · iOS Blok 253 (orkestra 2bbb2327, 236 bulgusu): 455 + kaldirac_uyari_guard (LeverageWarningSheet warningRow satırları tablodan okunur — Text(String) çevirmez · market.leverage.liveVirtual EN+TR · onaysız defterde) = 456.
 # 2026-10-15 · iOS Blok 245 (T1, IOS-RN-TRIAL-MIMARI-NOTU §5): 455 + sk_uyanis_kayit_guard (oturum varsa beat+complete yayinda'dan bağımsız · oturumsuz/probe 0 · kapı kararı aynı · bitiş garantisi tek complete) = 456.
 # 2026-10-15 · iOS Blok 258 (orkestra 98339cf9, KARAR 97): 455 + grafik_cevrimdisi_guard (SK grafik OFFLINE: iz kodu tek başına 0 · son görülen fiyat + yaş · seri/etiket soluk · Classic grafik noktası canlı yazılmaz · Arcade donuk iz işaretli) = 456.
-NOBET_TABANI=465
+# 2026-10-15 · iOS Blok 267 (T3, IOS-RN-TRIAL-MIMARI-NOTU §4 · §6 · §9): 455 + sk_deneme_gorunum_guard (S DTO = Server DenemeDurumu · G1–G4 geçiş ortak vektörle · G5 çip GUIDE · G6 dürtü trial → /sk/path · G7 oyun saati · Z tek zamanlayıcı · D söz web ile aynı) = 456.
+# 2026-10-15 · iOS Blok 269 (T5, IOS-RN-TRIAL-MIMARI-NOTU §6.6 · §9 T5): 456 + sk_deneme_toreni_guard (C1 tek tören: quietForAutoPresent + trialCeremonyActive · C2 Equip tek POST /sk/keyboard/equip · C3 404 satır, yerel kuşanma yok · C4 söz web fx:trialUnlock/trialEnd ile aynı) = 457.
+NOBET_TABANI=467
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

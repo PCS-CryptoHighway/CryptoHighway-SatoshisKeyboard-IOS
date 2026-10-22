@@ -40,3 +40,4 @@ View/Auth/ForgotPassword/ForgotPasswordVerify.swift	1	agsiz	yeniden gönder geri
 View/Main/Game/LFAPlayView.swift	2	agsiz	koç + APS sayaçları (yerel)
 SK/Train/SKDersOynatici.swift	1	hata-durur	GET /sk/train/sefer/:id sıradaki tur anına dek (1–30 s) ya da süren turda 15 s; sunucu okunamazsa döngü DURUR, öne geliş/yeni sefer yeniden kurar (TI-2, 2026-10-08)
 SK/Train/Kalip/SKKalipSinyal.swift	1	geri-cekilmeli	GET /sk/train/sinyaller (P02): teklif varken 15 s / pencere sonu, yoksa sıradaki kapanış (5–60 s); yalnız ekranda + önde; hata → IstekGeriCekilme (tavan 30 s), hesap yok/kapalı → biter (TI-3b, 2026-10-08)
+SK/Rehber/SKDenemeToreni.swift	1	agsiz	bitiş sinemasının SK·AI daktilosu 26 ms/harf (web aynı), satır bitince durur; ağ yok (Blok 269)
