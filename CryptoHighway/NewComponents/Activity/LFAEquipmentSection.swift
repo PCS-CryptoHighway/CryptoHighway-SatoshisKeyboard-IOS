@@ -54,7 +54,13 @@ struct LFAEquipmentSection: View {
             )
         }
         .padding(.horizontal, normalizeWidth(16))
-        .onAppear {
+        // Blok 263 (ölçüldü, 219 izi): `.onAppear` ilk kuruluş turunun İÇİNDE
+        // koşar; `fetchAllBadgeSlots` → `@Published` setter o turda 71 ms
+        // (Activity'ye ilk dokunuşun 422–431 ms takılmasının parçası). `.task`
+        // aynı görünme olayına bağlıdır ama bir SONRAKİ turda koşar: çağrı
+        // sayısı, sırası ve sonucu aynen — yalnız ilk kare önce çizilir.
+        // 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py (Y1: lfaVM fetch onAppear'da olamaz).
+        .task {
             lfaVM.fetchAllBadgeSlots()
         }
     }

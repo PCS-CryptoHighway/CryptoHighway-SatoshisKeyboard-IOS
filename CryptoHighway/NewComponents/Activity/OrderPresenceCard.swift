@@ -40,7 +40,8 @@ struct OrderPresenceCard: View {
                 Color.clear.frame(height: 0)
             }
         }
-        .onAppear { vm.fetchIfStale() }
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
+        .task { vm.fetchIfStale() }
     }
 
     private func card(me: OrderMeDTO, orders: [OrderStandingDTO], feed: [OrderFeedItemDTO]) -> some View {

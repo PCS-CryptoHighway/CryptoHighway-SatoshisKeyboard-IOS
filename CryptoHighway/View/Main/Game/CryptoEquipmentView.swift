@@ -96,9 +96,13 @@ struct CryptoEquipmentView: View {
         .toolbar(.hidden, for: .navigationBar)
         .pageTitle(AppLocale.t("page.cryptoEquipment"))
         .onAppear {
-            lfaVM.fetchCryptoEquippedItems()
             // İlk girişte klavye-kuşanma turu (bir kez; coach_cryptoEquip_done).
             coachmark.startIfNeeded(.cryptoEquip)
+        }
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`);
+        // LFAEquipmentSection ile aynı rol, davranış aynen.
+        .task {
+            lfaVM.fetchCryptoEquippedItems()
         }
         .sheet(isPresented: $showPickerSheet) {
             itemPickerSheet

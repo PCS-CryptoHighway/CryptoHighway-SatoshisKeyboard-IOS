@@ -490,7 +490,8 @@ fi
 # 2026-10-16 · iOS Blok 323 (orkestra 571a6c0f, KARAR 110 (e) eki): 459 + ingilizce_soz_323_guard (karışık TR cümlede İngilizce kalan söz `buyukHarf(.dil)`de kelime düzeyinde yerelsiz büyür: liste tek kaynak `IngilizceSozler` = Server katalog adları + KARAR sözleri; TR tablolarında noktalı İ İngilizce sözde 0; EN değişmez) = 460.
 # 2026-10-16 · iOS Blok 348 (orkestra 571a6c0f, KARAR 112 D-2): 460 + laser_onizleme_guard (LFA Laser soğuk açılışta GET /v3/tycoon/overload/preview: DTO 8 alan Server ile birebir ve zorunlu · oran/tavan literal 0 · OFFLINE/ödül duvarı/403 · tavan satırı harvestBody rolü stringsdict, TR defterde · fikstür) = 461.
 # 2026-10-16 · iOS Blok 363 (orkestra 571a6c0f, KARAR 115 S3 · Server 361 · web 362): 461 + cuzdan_gecmisi_363_guard (DTO `activity` Server `CuzdanGovdesi` ile birebir · 71 tür − 7 iz = 64 etiket EN/TR/enYedek tam bölümleme · web 362 sözü bayt bayt, adlı sapma · görünümde literal 0 · sheet üç hâl · ⓘ wallet.activity Server aynası + SERVER_ONCE 361 · TR defter) = 462.
-NOBET_TABANI=475
+# 2026-10-15 · iOS Blok 263 (orkestra 571a6c0f, 219 bulgusu: Pro 533–595 · Activity 422–431 ms ilk dokunuş): 455 + ilk_dokunus_guard (LFAViewModel ağ çağrısı `.onAppear`da değil `.task`ta, 12 dosya · VM davranışı aynen · çek-yenile yerinde · ölçüm aracı alarm'lı + sembol dökümü) = 456.
+NOBET_TABANI=476
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

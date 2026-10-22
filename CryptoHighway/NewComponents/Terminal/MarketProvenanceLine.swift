@@ -135,7 +135,9 @@ struct MarketProvenanceLine: View {
                 .padding(.bottom, normalizeHeight(8))
             }
         }
-        .onAppear {
+        // Blok 263 — Pro dünyasının ilk kuruluş turu (533–595 ms takılma):
+        // ağ çağrısı `.task` ile bir sonraki tura; koşul ve çağrı aynen.
+        .task {
             // Bayrak gemisi soğuk girişte ÖLÜ DOĞMASIN: `fetchAllBadgeSlots`
             // CryptoView'dan hiç çağrılmıyordu (LFA equipment'a uğramadan
             // Market'e giren oyuncu satırı hiç görmezdi). Leaf-local, tek

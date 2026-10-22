@@ -224,15 +224,19 @@ struct LFAGame: View {
             }
         }
         .onAppear {
+            withAnimation(RDLMotion.honest(.easeInOut(duration: 2).repeatForever(autoreverses: true))) {
+                mrPulse = true
+            }
+        }
+        // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura (`.task`);
+        // sıra ve koşul aynen (LFAEquipmentSection ile aynı rol).
+        .task {
             lfaVM.fetchEquippedItems()
             lfaVM.fetchAllBadgeSlots()
             // MR box reads signalVM.signalProgress.bestPeakAps — fetch
             // if cache empty so the value populates on first entry.
             if signalVM.signalProgress == nil {
                 signalVM.fetchSignalProgress()
-            }
-            withAnimation(RDLMotion.honest(.easeInOut(duration: 2).repeatForever(autoreverses: true))) {
-                mrPulse = true
             }
         }
         // R1 — laser pulse ekran dışında yaşamaya devam etmesin.

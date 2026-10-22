@@ -50,13 +50,14 @@ struct DailyChallengeActivityCard: View {
             .holoFrame(accent: .orange, label: AppLocale.t("daily.op.short"))
             .contentShape(Rectangle())
             // Mevcut davranış korunur: her görünüşte tazele (gün dönümü).
-            .onAppear {
+            // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
+            .task {
                 vm.fetchToday()
             }
         } else {
             Color.clear
                 .frame(width: 0, height: 0)
-                .onAppear {
+                .task {
                     vm.fetchToday()
                 }
         }

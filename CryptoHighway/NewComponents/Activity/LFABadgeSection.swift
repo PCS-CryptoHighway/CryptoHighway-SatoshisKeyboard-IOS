@@ -30,7 +30,9 @@ struct LFABadgeSection: View {
                     .padding(.vertical, normalizeHeight(16))
             }
         }
-        .onAppear {
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`),
+        // `LFAEquipmentSection` ile aynı rol; davranış aynen.
+        .task {
             lfaVM.fetchBadgeStatus()
         }
     }

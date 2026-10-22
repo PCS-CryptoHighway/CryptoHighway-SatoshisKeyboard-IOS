@@ -93,15 +93,19 @@ struct ItemStageView: View {
         }
         .onAppear {
             enter()
+            // FightBout deseni — cover açıkken auto-present sahneleri görünmez
+            // sunulup tek-atım bayraklarını yakmasın (CelebrationExclusion).
+            CelebrationExclusion.modalSheetActive = true
+        }
+        // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura (`.task`);
+        // LFAEquipmentSection ile aynı rol, sıra ve sayı aynen.
+        .task {
             // Üyelik + slot durumu SERVER'dan okunur (client'ta itemCode→oyun
             // haritası YOK): item hangi oyun listesindeyse o slota kuşanılır.
             lfaVM.fetchEquippedItems()
             lfaVM.fetchAvailableItems()
             lfaVM.fetchCryptoEquippedItems()
             lfaVM.fetchCryptoAvailableItems()
-            // FightBout deseni — cover açıkken auto-present sahneleri görünmez
-            // sunulup tek-atım bayraklarını yakmasın (CelebrationExclusion).
-            CelebrationExclusion.modalSheetActive = true
         }
         .onDisappear { CelebrationExclusion.modalSheetActive = false }
         // Cover açıkken MainTab toast overlay'i GÖRÜNMEZ (kesif-3 §7) —

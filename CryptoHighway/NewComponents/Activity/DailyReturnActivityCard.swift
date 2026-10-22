@@ -175,12 +175,13 @@ struct DailyReturnActivityCard: View {
             .padding(.top, normalizeHeight(20))
             // İŞLEV #8 — kartın kendi fetch nabzı (QuestStripView paritesi):
             // tek sessiz fetch düşüşü giriş yüzeyini kalıcı yok edemez.
-            .onAppear { vm.fetchIfStale() }
+            // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
+            .task { vm.fetchIfStale() }
         } else {
             // Karanlık/boş — yalnız fetch dener, iz bırakmaz (self-gating korunur).
             Color.clear
                 .frame(height: 0)
-                .onAppear { vm.fetchIfStale() }
+                .task { vm.fetchIfStale() }
         }
     }
 }

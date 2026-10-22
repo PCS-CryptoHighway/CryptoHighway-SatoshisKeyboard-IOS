@@ -66,7 +66,8 @@ struct IdentityLinesRail: View {
                 .padding(.horizontal, normalizeWidth(16))
             }
         }
-        .onAppear {
+        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen. Koşul aynen.
+        .task {
             if userVM.userItems.isEmpty {
                 userVM.getUserItems(forceRefresh: false)
             }
