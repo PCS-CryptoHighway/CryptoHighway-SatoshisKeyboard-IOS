@@ -1379,6 +1379,10 @@ struct MainTabView: View {
                     probeTrace("ÖNCE ")
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { probeTrace("SONRA") }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { probeTrace("+2sn ") }
+                    // Blok 262: 253'ün kusuru +2 sn'de görünmedi (iz `main=1`,
+                    // kare 10 sn'de Activity kökü). Kare anına kadar izle.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 6.0) { probeTrace("+6sn ") }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) { probeTrace("+10sn") }
                     switch probe {
                     // ÇÖKME NÖBETİ (2026-08-14, DEBUG-only).
                     // Telefonda ölçülen çökmeyi otomatik üretir: Activity'yi
@@ -1419,6 +1423,12 @@ struct MainTabView: View {
                     case "gameshub":  router.pushGamesHub()
                     case "dojo":      router.pushFightArenaGate()
                     case "market":    router.pushMarket()
+                    // Blok 262 — kaldıraç uyarısı (`LeverageWarningSheet`)
+                    // rotasızdı (yalnız #Preview'da görülüyordu). Market itilir,
+                    // ekran kurulunca kaldıraç etkileşiminin gerçek eylemi çağrılır.
+                    case "leverage":
+                        router.pushMarket()
+                        ProbeActions.sonraCalistir("market.leverage.interaction", gecikme: 4.0, iz: probe)
                     case "clash":     router.pushClashLobby()
                     case "rift":      router.pushRift()
                     case "riftnow":   router.pushRift()  // + `-riftProbeRun`

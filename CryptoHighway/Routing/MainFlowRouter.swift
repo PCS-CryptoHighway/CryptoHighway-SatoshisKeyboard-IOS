@@ -6,7 +6,22 @@ final class MainFlowRouter: ObservableObject {
     // MARK: - Properties
     @Published var activityPath: [Screen] = []
     @Published var lfaPath: [Screen] = []
-    @Published var mainPath: [Screen] = []
+    @Published var mainPath: [Screen] = [] {
+        // Blok 262 (DEBUG-only, yalnız `-uiProbe` koşusunda): 253'te probe'un
+        // ittiği ekran kareye varmadan kayboldu. Yığın KISALIRSA kim kısalttı
+        // görünsün — kusur tahminle değil çağrı yığınıyla okunur.
+        didSet {
+            #if DEBUG
+            if mainPath.count < oldValue.count, Self.probeKosusu {
+                print("[uiProbe] mainPath " + String(oldValue.count) + " → " + String(mainPath.count)
+                      + " · " + Thread.callStackSymbols.dropFirst().prefix(6).joined(separator: " | "))
+            }
+            #endif
+        }
+    }
+    #if DEBUG
+    private static let probeKosusu = ProcessInfo.processInfo.arguments.contains("-uiProbe")
+    #endif
     @Published var proPath: [Screen] = []
     @Published var streakPath: [Screen] = []
     /// Plan §61 (2026-05-02) — Activity tab eklendi (sol-en-sol). Default
