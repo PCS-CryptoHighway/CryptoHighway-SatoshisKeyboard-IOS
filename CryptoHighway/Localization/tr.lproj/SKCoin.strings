@@ -47,7 +47,7 @@
 "coin.kasa.hata.fiyat" = "Şu an canlı fiyat yok; işlem yapılmaz.";
 "coin.kasa.hata.ray" = "Bu coin COINS rayında açık değil.";
 "coin.kasa.hata.bakiye" = "Yeterli VIRTUAL $ yok.";
-"coin.kasa.hata.coin" = "Elinde bu coin o kadar yok.";
+"coin.kasa.hata.coin" = "Bu coin için elindeki miktar yetmiyor.";
 "coin.kasa.hata.tavan" = "Tek bir varlık için fazla büyük.";
 "coin.kasa.hata.anahtar" = "Bu işlem başka sayılarla gönderilmişti; yeniden gözden geçir.";
 "coin.kasa.hata.asgari" = "Asgari işlem tutarının altında.";

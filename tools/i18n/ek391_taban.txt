@@ -59,7 +59,6 @@ CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json	sayfalar.manip.position.na
 CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	pump
 CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	rug
 CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json	sayfalar.overlay.onegetsu.nasil[0]	Dash
-CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json	sayfalar.overlay.tier.nasil[0]	COMBO
 CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	Rug
 CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	rug
 CryptoHighway/SK/Bilgi/icerik-tr/packs.icerik.tr.json	sayfalar.packs.odds.prototip	reforge
