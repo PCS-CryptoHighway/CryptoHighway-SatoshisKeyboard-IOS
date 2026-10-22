@@ -2,6 +2,7 @@
 
 - `tools/i18n/soz377_onaysiz_tr.txt` 2 satır çıktı (`DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md` 8/8 ONAY) → `soz_377_guard` H3 boş + ONAYLI ters kural; mutasyon **11/11** (M7 onaylı satır döner · M8 fazla satır).
 - **`sk` alındı:** `origin/sk` 093985fa → `--no-ff` 9954e65c (çakışma DURUM.md + nobetler.sh; iki taraf korundu; NOBET_TABANI 481+1 = 482). Tam nöbet (`SK_SUNUCU_WORKTREE=Server-soz-377` = Server sk a7617418 + 377): **482'den 1 🔴 `sk_i18n_ayna_guard`** — 7 dosya bayat (Server 380/372 i18n: en+tr bar · deneme · terminal + index.json#i18n). Ana `Server` (a7617418) ile de aynı 7 → iOS `sk` 093985fa'nın önceden var olan açığı, 377 diffi i18n'e dokunmaz. Push kancası bu yüzden düştü (`--no-verify` YOK); dal origin'de 21db7880'da, yerel uç commit'te.
+- **i18n aynası (orkestra (a), ayrı commit e762bc07):** `ayna.py --i18n` ana `Server` sk **f6a89104** (Server 377 dahil) kökünde: en/tr güncellenen 0 · eklenen 0 · fazla 0 → yeni TR satırı yok; yalnız `AYNA.json` kaynak özetleri (1009 → 1036 anahtar, 27 → 28 grup: bar · deneme · terminal · index#i18n). **Tam nöbet `SK_SUNUCU_WORKTREE=Server` 482/482 ✅.** iOS 381 ve 382 bu aynayı `sk`'den alır.
 
 ## 2026-10-22 · Söz 377 — feragat TR «teçhizat» + «aynı seviye feda» (`sk-ios-soz-377`, taban a2b77702, orkestra 571a6c0f; DERSLER KARAR 118 a + ek m · 96 · 104 a)
 
