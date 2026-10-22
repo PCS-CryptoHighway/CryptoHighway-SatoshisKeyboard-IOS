@@ -476,7 +476,8 @@ fi
 # 2026-10-16 · iOS Blok 365 (orkestra 571a6c0f, K4 Ö3 + Ö7-K8 ABLATION ölçüm anahtarları; ürün davranışı değişmez): 458 + k4_ablation_guard (yardımcı + yuvalar yalnız `DEBUG || SK_K4_ABLATION` / K4 derleme bayrağı dalında, 5 bayrak pbxproj'da yok, çalışma zamanı anahtarları varsayılan kapalı, `#else` dalları ürünün özgün metni, ölçüm kopyaları birebir, Ö7 yayınsız beşlinin okuyucusu 0) = 459.
 # 2026-10-16 · iOS Blok 371 (orkestra 571a6c0f, Ö7-e teşhis ölçüm anahtarları; ürün davranışı değişmez): sayı aynen 459 — k4_ablation_guard 11 → 15 yasa (Y12 `kimlik` 4 görünüm + etiketli görev + dal kayıtları varsayılan kapalı · Y13 `yayin_ad` = LFAViewModel @Published kümesi · Y14 `SK_K4_USTCAM_DUZ` #else özgün, ikizde `content` 1 · Y15 R3 senaryosu ortam kapılı + R1–R4 okuma).
 # 2026-10-22 · iOS Blok 375 (orkestra 571a6c0f, mimari not 375 · KARAR 93): 459 + lfa_rozet_hali_guard (rozet/yuva isteği hata dalı sessiz değil · oturumsuz → hesap · 404 → kapalı · ağ/5xx → OFFLINE · rozet kartı · EQUIPMENT · THE WAY IN hâli SKM3KokDurumu sözünden okur · yeni söz 0) = 460.
-NOBET_TABANI=460
+# 2026-10-22 · iOS Blok 381 (orkestra 571a6c0f, DERSLER KARAR 119 O1 · iOS 371 karnesi R1–R4): 460 + kabuk_kimlik_guard (SK/Kabuk ViewModifier gövdesinde `content` aynı if/else ya da switch'in iki dalında 0 — tek istisna `#available` · `SKUstCamYuvasi` content 1, derinlik 0, saat şeridi + üst cam kapanışta) = 461; k4_ablation_guard Y14: `SK_K4_USTCAM_DUZ` ikizi emekli (ürün O1).
+NOBET_TABANI=461
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
