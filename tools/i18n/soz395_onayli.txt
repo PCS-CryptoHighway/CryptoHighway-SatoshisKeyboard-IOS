@@ -1,0 +1,18 @@
+# SÖZ 395 onaylı satırlar (onay 88). Ters kural: onaysız deftere dönen ya da buradan düşen satır 🔴 (soz_395_guard S5).
+# Onay 88 · 2026-10-23 · 14 ONAY · 2 DÜZELT (DENETIM-TR-ONAY-88-IOS-2026-10-23.md §A/§B). DÜZELT B-1 (subs.basic.fp3 · purchase.starter.item2) okuyanın baytıyla yazıldı, Python eşitliği kanıtlandı (sha256[:12] 5dd8b4b61343).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i4
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.basic.fp4
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.forge.i3
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.basic.fp3
+CryptoHighway/Localization/tr.lproj/Localizable.strings	purchase.starter.item2
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.basic.fp2
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Badge slots & loadout
+CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.tut.nav.equip.sub
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.loadout
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.a11y.send
+ContentPacks/sefer/Sefer.tr.strings.pending	sefer.a11y.send
+ContentPacks/anteroom/Anteroom.tr.strings.pending	anteroom.op.line.NO_DASH
+ContentPacks/anteroom/Anteroom.tr.strings.pending	anteroom.cut.unmet
+ContentPacks/anteroom/Anteroom.tr.strings.pending	anteroom.cut.met
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone.

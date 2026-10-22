@@ -24,7 +24,9 @@ SÖZ 395 NÖBETİ — KARAR 120 iOS dilimi · DERSLER KARAR 120 a · b · d (+ 5
      yasak) bu yasanın dışındadır — adıyla BEKLER_SERVER; Server düzeltince isabet biter → 🔴 sil.
   S4 LİTERAL — `LFAItemEquipSection` başlığı `Text("EQUIPMENT")` = LocalizedStringKey; TR tabloda
      `"EQUIPMENT" = "TEÇHİZAT"` (ekranda TR TEÇHİZAT). `Text(verbatim:)` ya da düz String'e dönerse 🔴.
-  S5 DEFTER — `soz395_onaysiz_tr.txt` S1'in 16 TR satırını taşır (KARAR 81 c: yazan çıkarmaz; onay 88).
+  S5 DEFTER — onay 88 (`DENETIM-TR-ONAY-88-IOS-2026-10-23.md`): 14 ONAY + 2 DÜZELT (B-1 okuyanın baytı,
+     Python eşitliği; 10-22 kuralı) → 16 satır `soz395_onayli.txt`te, `soz395_onaysiz_tr.txt` boş.
+     Ters kural: onaylı satır onaysız deftere dönerse ya da onaylı defterden düşerse 🔴.
   V1 VAKUM — TR değer ≥ 5000 · ⓘ TR yaprak ≥ 1500.
 """
 from __future__ import annotations
@@ -40,6 +42,7 @@ PAKET = KOK / "ContentPacks"
 BILGI_TR = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr"
 EQUIP = KOK / "CryptoHighway" / "Components" / "LFAGame" / "LFAItemEquipSection.swift"
 DEFTER = KOK / "tools" / "i18n" / "soz395_onaysiz_tr.txt"
+ONAYLI = KOK / "tools" / "i18n" / "soz395_onayli.txt"
 
 LZ_TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 LZ_EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
@@ -57,8 +60,8 @@ TR_CAPA = {
     (LZ_TR, "guide.forge.i4"): "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.",  # not §1
     (LZ_TR, "subs.basic.fp4"): "3x Copy Scroll (feda yerine geçer: klavyede her adım, teçhizatta +9'a kadar)",  # not §1
     (LZ_TR, "guide.forge.i3"): "Boost Scroll: teçhizatta her biri +%5 başarı şansı (en çok +%25); klavyede ve Quantum Reforge Master'ında tek Boost Scroll şansı %100 yapar.",  # not §1
-    (LZ_TR, "subs.basic.fp3"): "3x Boost Scroll (teçhizatta +%5, klavyede %100 başarı)",  # not §1
-    (LZ_TR, "purchase.starter.item2"): "3x Boost Scroll (teçhizatta +%5, klavyede %100 başarı)",  # not §1
+    (LZ_TR, "subs.basic.fp3"): "3x Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)",  # onay 88 §B B-1 (sha256[:12] 5dd8b4b61343)
+    (LZ_TR, "purchase.starter.item2"): "3x Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)",  # onay 88 §B B-1 (sha256[:12] 5dd8b4b61343)
     (LZ_TR, "subs.basic.fp2"): "Reforge'a hazır 1 taban teçhizat",  # not §2 A6
     (LZ_TR, "Badge slots & loadout"): "Rozet yuvaları ve teçhizat",  # not §2 A2
     (LZ_TR, "lfa.tut.nav.equip.sub"): "Rozet yuvaları ve teçhizat",  # not §2 A2
@@ -211,27 +214,39 @@ def main() -> int:
                     bulgu.append(f"S5 defter satırı 3 sütun değil: {s[:60]}")
                     continue
                 defter[(p[0], p[1])] = p[2]
-    for a in sorted(set(TR_CAPA) - set(defter)):
-        bulgu.append(f"S5 {a[1][:50]} defterde yok (KARAR 81 c; onay 88 okur)")
-    for a in sorted(set(defter) - set(TR_CAPA)):
-        bulgu.append(f"S5 defterde beklenmeyen satır {a[1][:50]}")
+    onayli: set[tuple[str, str]] = set()
+    if not ONAYLI.exists():
+        bulgu.append(f"S5 {ONAYLI.name} yok (ölçülemedi, temiz değil)")
+    else:
+        for s in ONAYLI.read_text(encoding="utf-8").splitlines():
+            if s.strip() and not s.startswith("#"):
+                p = s.split("\t")
+                if len(p) != 2:
+                    bulgu.append(f"S5 onaylı satırı 2 sütun değil: {s[:60]}")
+                    continue
+                onayli.add((p[0], p[1]))
     for a in sorted(set(defter) & set(TR_CAPA)):
-        if defter[a] != TR_CAPA[a]:
-            bulgu.append(f"S5 defter {a[1][:40]} «{defter[a][:40]}» ≠ tablo baytı")
+        bulgu.append(f"S5 onaylı (onay 88) satır onaysız deftere döndü {a[1][:50]} — ters kural")
+    for a in sorted(set(defter) - set(TR_CAPA)):
+        bulgu.append(f"S5 onaysız defterde beklenmeyen satır {a[1][:50]}")
+    for a in sorted(set(TR_CAPA) - onayli):
+        bulgu.append(f"S5 {a[1][:50]} onaylı defterde yok (onay 88: 16/16)")
+    for a in sorted(onayli - set(TR_CAPA)):
+        bulgu.append(f"S5 onaylı defterde çapasız satır {a[1][:50]}")
 
     # V1
     if tr_sayi < 5000 or bilgi < 1500:
         bulgu.append(f"V1 VAKUM TR değer {tr_sayi} (≥5000) · ⓘ TR yaprak {bilgi} (≥1500)")
 
     ozet = (f"TR değer {tr_sayi} · ⓘ yaprak {bilgi} · çapa TR {len(TR_CAPA)} + EN {len(EN_CAPA)} · "
-            f"Server bekler {len(gorulen)} · defter {len(defter)}")
+            f"Server bekler {len(gorulen)} · onaylı {len(onayli)} · defter {len(defter)}")
     if bulgu:
         print(f"🔴 soz_395_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu:
             print("   ·", b)
         return 1
     print(f"✅ soz_395_guard: scroll iki motor adıyla · teçhizat (DONANIM/kuşam/Kuşanım/kurulum 0) · "
-          f"yükseltme ikiz baytı · EQUIPMENT anahtarı · defter {len(defter)} onay 88 bekliyor [{ozet}]")
+          f"yükseltme ikiz baytı · EQUIPMENT anahtarı · onay 88 {len(onayli)}/16 ONAY, defter 0 (ters kural) [{ozet}]")
     return 0
 
 
