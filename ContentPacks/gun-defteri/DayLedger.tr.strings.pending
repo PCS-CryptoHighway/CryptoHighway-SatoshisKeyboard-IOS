@@ -33,8 +33,8 @@
 "dayLedger.rhythm.week" = "HAFTA";
 "dayLedger.rhythm.season" = "SEZON";
 "dayLedger.rhythm.permanent" = "KALICI";
-"dayLedger.clock.day" = "00:00 UTC’de döner.";
-"dayLedger.clock.week" = "Pazartesi 00:00 UTC’de döner.";
+"dayLedger.clock.day" = "00:00 UTC'de döner.";
+"dayLedger.clock.week" = "Pazartesi 00:00 UTC'de döner.";
 "dayLedger.clock.season" = "Sezonun bitiş tarihinde döner. O tarih bir kez yazıldı ve asla oynatılmaz.";
 "dayLedger.clock.permanent" = "Bu katmanın saati yok. Hiç sıfırlanmadı.";
 
@@ -55,7 +55,7 @@
 /* ── Kota · kalıcı katman · kaçırılan gün · gün kapanışı · boş durum ─── */
 "dayLedger.permanent.claim" = "KALICI — bu katmanın saati yok ve hiç sıfırlanmadı. Oynamadığın bir gün onu düşüremez, ve onu yükseltebilecek satılık hiçbir şey yok.";
 "dayLedger.day.capFull" = "BUGÜN DOLDU — %1$@, %2$d/%3$d.";
-"dayLedger.day.capFull.hxp" = "Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.";
+"dayLedger.day.capFull.hxp" = "Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC'de açılıyor.";
 "dayLedger.cap.counts" = "Tavan olayları sayar, puanları değil. 2x penceresinde her olayın değeri iki katına çıkar, tavan olduğu yerde kalır.";
 "dayLedger.calendar.missed" = "KAÇIRILDI — bu gün oynamadın. Burada yazıyor çünkü defter olanı yazar. Streak'in birden yeniden başladı. Aşağıdaki kalıcı katman yerinden oynamadı.";
 "dayLedger.day.closed" = "GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun Streak, en uzun zincir, tepe efor, mühürlü sıralar. Rekorunu geçen ne varsa onu tuttu.";

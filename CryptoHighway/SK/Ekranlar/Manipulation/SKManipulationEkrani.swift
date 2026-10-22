@@ -428,7 +428,7 @@ struct SKManipBoardKarti: View {
     var durum: SKPiyasaDurumu = .offline
 
     var body: some View {
-        SKYuzeyKarti(baslik: "TODAY’S MANIPULATION BOARD", dilAnahtari: "sk.m3.piyasa.board", bilgi: "manip.board") {
+        SKYuzeyKarti(baslik: "TODAY'S MANIPULATION BOARD", dilAnahtari: "sk.m3.piyasa.board", bilgi: "manip.board") {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 if let b = board {
                     if let ben = b.me {

@@ -22,9 +22,9 @@ enum SKPaketMetin {
 
     static let enYedek: [String: String] = [
         "paket.hata.keys": "Not enough KEYS for this pack.",
-        "paket.hata.keysKapali": "KEYS can’t open packs yet.",
-        "paket.keys.kaynak.kazanilir": "KEYS are earned only from Craft ranking at the daily cutoff; they can’t be bought.",
-        "paket.keys.kaynak.kazanilmaz": "Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.",
+        "paket.hata.keysKapali": "KEYS can't open packs yet.",
+        "paket.keys.kaynak.kazanilir": "KEYS are earned only from Craft ranking at the daily cutoff; they can't be bought.",
+        "paket.keys.kaynak.kazanilmaz": "Craft ranking doesn't pay KEYS yet; KEYS can't be bought.",
         "paket.hata.hediyeKullanildi": "The gift pack is already open.",
         "paket.hata.hediyeKozmetik": "The gift pack is a Cosmetic Pack.",
         "paket.hediye.ac": "OPEN GIFT PACK",

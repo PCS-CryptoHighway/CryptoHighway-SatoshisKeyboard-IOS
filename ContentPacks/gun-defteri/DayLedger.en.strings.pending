@@ -35,7 +35,7 @@
 "dayLedger.rhythm.permanent" = "PERMANENT";
 "dayLedger.clock.day" = "Turns at 00:00 UTC.";
 "dayLedger.clock.week" = "Turns Monday 00:00 UTC.";
-"dayLedger.clock.season" = "Turns at the season’s end date. That date was written once and is never moved.";
+"dayLedger.clock.season" = "Turns at the season's end date. That date was written once and is never moved.";
 "dayLedger.clock.permanent" = "This layer has no clock. It has never reset.";
 
 /* ── Defterin satırları (sayı SUNUCUDAN okunur, burada yalnız ADI var) ─ */
@@ -58,7 +58,7 @@
 "dayLedger.day.capFull.hxp" = "Your runs still count: score, Virtual $ and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.";
 "dayLedger.cap.counts" = "A cap counts events, not points. During a 2x window each event is worth double, and the cap stays exactly where it was.";
 "dayLedger.calendar.missed" = "MISSED — you did not play on this day. It is written here because the ledger writes what happened. Your streak restarted at one. The permanent layer below did not move.";
-"dayLedger.day.closed" = "DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest chain, peak effort, sealed ranks. Whatever passed its record kept it.";
+"dayLedger.day.closed" = "DAY CLOSED. Today's work was offered to four permanent counters: longest streak, longest chain, peak effort, sealed ranks. Whatever passed its record kept it.";
 "dayLedger.empty" = "NOTHING WRITTEN YET TODAY. The ledger fills from what you do: a chain, a drop, a trade. It has nothing to sell you and nothing to press you with. Come back after one round.";
 "dayLedger.lore" = "A ledger is not a scoreboard. A scoreboard tells you where you stand against everyone else; a ledger tells you what you actually spent. Three of these clocks will turn without asking you: the day at midnight, the week on Monday, the season on a date that was set before you arrived and will not be moved for anyone. The fourth clock does not exist. What you put in the permanent layer is not held there by a timer, a subscription, or a promise — it is held there because you did it, on a day that has already ended. The ledger keeps no secrets, sells no shortcuts, and never asks you to be quicker than you are. It only writes down what happened, and one day the writing is long enough to read.";
 
