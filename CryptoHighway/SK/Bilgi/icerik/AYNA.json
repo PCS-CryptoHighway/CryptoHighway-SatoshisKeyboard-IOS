@@ -99,8 +99,8 @@
    "cogul": "i18n.cogul K_one/K_other → .strings K = _other + Localizable.stringsdict K (%{N+1}$#@n@, konumlu belirteç, sayı sona eklenen Int)"
   },
   "anahtar": {
-   "en": 1009,
-   "tr": 1009
+   "en": 1036,
+   "tr": 1036
   },
   "cogul": [
    "sk.arcade.tahta.oyuncu",
@@ -112,9 +112,10 @@
    "sk.ors.merdiven.seviye",
    "sk.train.p02.olcum"
   ],
-  "grup": 27,
+  "grup": 28,
   "kaynakOzet": {
-   "en/bar.json": "d6c18f50a2a65894f4f53760312237997c333fc8fdeb38076e6cf1fefcbefb68",
+   "en/bar.json": "2a9f6a0af856ed61817ec9335ecc16ec78d39e7a8b601d8ba9690675241ef119",
+   "en/deneme.json": "c68fa03b835ab4dbee6fab483eb613259bf37b6342852080ab5c666ceb61985a",
    "en/birim.json": "7e0799ee34d1386d81ea992ffa367f4e9832a109aedd03c2bc6bf0d2ed032df2",
    "en/cekmece.json": "1962c2b3945d39f6c2aeb34cf2c24d7e7d9d87079f17a8cad48d03ca9108c386",
    "en/pending.json": "7d408da8e8915166b1ca09e3797729f1a9e7e1d91b6e802e019e9a71e95265a4",
@@ -130,7 +131,7 @@
    "en/arcade.json": "2baf958c35ea268a6b71d5cc9353fe0c9c57bc509fbd1e02e09d1ff32aa479e5",
    "en/events.json": "bd5fc4da379f129b1cd28ddb27ebff80840c3a975de90025612d98ac0c1d1c65",
    "en/rozet.json": "a47dfab7a69d4647a199e3a76ebbfbf1de008e3abb0aea8c4fcb644ea47c894f",
-   "en/terminal.json": "7be959bf390468f0825d872fcd78b6eddc5d75d94d22f086c037610858649bc1",
+   "en/terminal.json": "3f4c7b3f694820cd80f20ec160165c01366eefb6965b5c8688e21f2dfc879115",
    "en/klavye.json": "79fd80f871a70b1ffa177198631ab125b35b81b7bab8a3f2be4b287bf6e1cf40",
    "en/zaman.json": "b59787e2dfbb85680041a471fb200c6b31375460599cd5a7ab705ba31a5c772d",
    "en/ajan.json": "d8c863e66a9d735be391e41b1a1be08ae6387672033187d3d7d205c53a7131be",
@@ -141,7 +142,8 @@
    "en/ors.json": "a0a839136ffb0e93559a3f048f63d37dfed26aae81d1184a30e032e760368489",
    "en/paket.json": "e5455b83d51a6ae2080ecf2e822459a2af52e157a008fd16f6cf91798d3dd36b",
    "en/train.json": "8457b330f0968f424b42891e5deced84b75f69022d26cbaaa702840a923c49dd",
-   "tr/bar.json": "80b9a7bad057140e22c9f036b2b5f25436b9e387d6540960241e0a0da335cbd3",
+   "tr/bar.json": "ae7c606cfab952f8f21d6eaf878504303a00be694e42574093781d5b39b7a090",
+   "tr/deneme.json": "d9d3086f7e99360b9b8887a9b12fde94a537a3bda2b2d2743ce2362a0be4a747",
    "tr/birim.json": "7e0799ee34d1386d81ea992ffa367f4e9832a109aedd03c2bc6bf0d2ed032df2",
    "tr/cekmece.json": "f81f8403b0b81342d8e03ebcbc4d515aece77bace82ec92fd1bdb21082c79690",
    "tr/pending.json": "0a45a0f4ffdd44f526d0b23a7b2fcf0d5fccc22dca4f63292386e5d361352ba4",
@@ -157,7 +159,7 @@
    "tr/arcade.json": "b2d0ee6401842d94bffe25c64ea536a80193458081bb815a7820f16f65da4a72",
    "tr/events.json": "a7f0bb25891496204cc36c0ed5c62007c522297fd569dfe550b90f604ba5c075",
    "tr/rozet.json": "603daddf0e134e84736b3c5eb7d765be9baa3d2e2e64c9af481535e4ee26b7fd",
-   "tr/terminal.json": "6cdfdf9ebf1b678596a6453eff913aa141a4a340cfe34577d51a89005497bbde",
+   "tr/terminal.json": "0746d41f61f3362e1c5030ad1359aec167c24626b3ae15582febcfe3db1697a8",
    "tr/klavye.json": "458091d32b9345c9da35d0da560ef8a99c8696789b2dd57d8e0904718be8b953",
    "tr/zaman.json": "49d192c1c13cfbbfbe2adffcfd8b7f30b59b6bdc572d3eadbe3ae4b4653548ec",
    "tr/ajan.json": "421a48e6a7ff810798e0bc1fd73bb90f479d1d463b5d2e9645dbb00d3f8cc5a6",
@@ -168,10 +170,11 @@
    "tr/ors.json": "0d31a86672ea51fb1b4c1950ffe7df96a8a907e8309c1afa9debd01e82b0d0cf",
    "tr/paket.json": "0096b3059657645d7a66e1c6fbb662d7019881cabdfff439e0a98f1dc501f636",
    "tr/train.json": "a570e88959ee5555e2a3028f4d807feb71d3747e3fc44e7d5796a742e3e19da8",
-   "index.json#i18n": "a42e34dfcfd5477b3d24934c38afe51fba8bd685ecdf9fcce049fc8b9b961fb5"
+   "index.json#i18n": "8bd9d804a9b0ebedc526396c355fb1b862798ba5f339493aa11621d3388c2644"
   },
   "hedefOzet": {
-   "en/bar": "76e6a728b3592da72c5104e2724489ddf11e7106354850c1840d1b23ad5748ce",
+   "en/bar": "a4b2c970b9cb98342841620752a5f73c07c0f81330bb53eecbebf79d8a5c5b42",
+   "en/deneme": "cfcf15ebabaf09524dc9b9de19d873c5cf242a7c2e47825a5e85f277900586a8",
    "en/birim": "a3bfc686c18ef50a84b943960fcc77db68bad95f49bcf405349b35082e747073",
    "en/cekmece": "6295fd47989f106c4381f79c425d7579f365813ffe320ee0f71ccc524a23e9c6",
    "en/pending": "9f6636df60f14f83a4948e567f9147e60ec9513d401e17d76fdf31616261723e",
@@ -187,7 +190,7 @@
    "en/arcade": "2adb69145be9706d27db201336beaab84bfd00457d9d0c1f333cec0ad0f2a70f",
    "en/events": "10c3a99e74cc3326f0b9d65a1087d9fd061a193e73ee77a3fc67be70844586ea",
    "en/rozet": "255114ed3df5ca814ade650f5b0672b2e4cac58586366402d24ad0b62efd425c",
-   "en/terminal": "67b99ae62368abd8f4431e7ffcda07e1f13ba522e8fdd487553cd8306847c4cf",
+   "en/terminal": "b4f88fb2c70e922701f385e89021a288b32a4ef2ae1db50a799b3609fead91fc",
    "en/klavye": "df73ab8c322927b80bb9924bd4585e52c15705c2ad6d90e3ba718a9b0c110b82",
    "en/zaman": "f4b9c5b4cf421ed603fb92224962f36f849a24b1ff9453a4b154c9d4490360d7",
    "en/ajan": "91f52fca3cc761028abef5ca456e4fd8b4d685debf68de71b32c492e925e733e",
@@ -198,7 +201,8 @@
    "en/ors": "8751e311da8241ffc559017046144a354770ee87f16aec77eab4a68136be08df",
    "en/paket": "c30764b6474b537aec93a96fc74b44bf51edcd2e65114b4d7af6b0b9d387939e",
    "en/train": "a9ee639b6e2c5c5358105c6231d606ba810536dd0a954f27ee0c06f05c69613d",
-   "tr/bar": "8fab005b9b996897144e352396168db12ac4b19217562673d8013e0ccf271c9e",
+   "tr/bar": "47834b1441fa19e39d5a6d845ba5b0bb1f63596b51baa877d179e3ab9a851f1b",
+   "tr/deneme": "e1036142a315c54c08198391b6ea60bc60e2815cbce0bb6301ec0d33801374c4",
    "tr/birim": "a3bfc686c18ef50a84b943960fcc77db68bad95f49bcf405349b35082e747073",
    "tr/cekmece": "425c19d2c552bd745e5542fc5bb6c7766073b48896454957661a1798394dff67",
    "tr/pending": "f81354082bc1e986915da64bda3346cdc889d0bba9d6798f3e9d25433e2827bc",
@@ -214,7 +218,7 @@
    "tr/arcade": "0a5794cec56803ed4f1e3f878e4efe81a72baef459ceb486b9a9868dba380080",
    "tr/events": "a91de7cd3426c09b37e242055e11d24281c2985f1686916d0999562295de0503",
    "tr/rozet": "c58716f065c6dd1292863bfc822402fd208e4e9dba3bc44a14bc1b98b94ab46e",
-   "tr/terminal": "1ef03c9add40d76696dd210d150c4d82b86c8225d8a5635de6ac0d0accf94f24",
+   "tr/terminal": "cddc552357d33a291416e16a6aea361374cf71843f0103a716511aa453b41985",
    "tr/klavye": "303602abd3abb0f313ecbc73ca6c4f5dfc427c94fa399546bbb4fa63856d018b",
    "tr/zaman": "3d1b4cf1f9bb589582d63e7092ec21c858ff92ed0f3b07431000e90b74faede1",
    "tr/ajan": "d10b99e8d55b896115bfc98fed7e8bea2634a210f7e7d7aaf85ba35b29e61270",
