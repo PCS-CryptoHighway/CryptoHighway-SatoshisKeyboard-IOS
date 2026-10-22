@@ -1667,7 +1667,9 @@ def main() -> int:
                 bulgu.append(f"LX SERVER DİLİMİ İNDİ ⓘ {dil} {yol}: Server «{(sv or '—')[:40]}» — ayna.py --i18n koş, LX_SERVER_ONCE'tan sil")
             elif sv != v:
                 bulgu.append(f"LX AYRIŞMA ⓘ {dil} {yol}: iOS «{v[:40]}» ≠ Server «{sv[:40]}»")
-    if lx_istisna and lx_istisna != 2 * len(LX_SERVER_ONCE):
+    # Blok 396: isabet 0 da sayılır — liste doluyken hiçbir yol isabet etmezse istisna bayattır
+    # (eski `if lx_istisna and …` kapısı 0 isabeti sessiz geçiriyordu: Blok 390 bulgusu).
+    if lx_istisna != 2 * len(LX_SERVER_ONCE):
         bulgu.append(f"LX SERVER_ONCE {lx_istisna} isabet ≠ {2 * len(LX_SERVER_ONCE)} — istisna bayatladı (ad indiyse sil)")
     if lx_taranan < 6000:
         bulgu.append(f"V1 VAKUM LX taranan {lx_taranan} < 6000")
