@@ -274,35 +274,38 @@ struct SKSunumDugmesi: View {
 // MARK: - ⓘ modu
 
 /// `SKBilgiDugmesi`nin TEK kancası: ⓘ modu açıkken her ⓘ nabız atar.
-/// Kapalıyken içerik AYNEN döner (tek bir Bool okuması; kare başına iş yok).
+/// Kapalıyken boş kapanış: sürücü yok, kare başına iş yok.
+///
+/// ⓘ'nin kendisi (`content`) TEK kez çizilir; ⓘ modu yalnız arka/ön katmanı
+/// açıp kapar (Blok 384 · DERSLER KARAR 119 O1, rol kuralı). Eski hâl
+/// `if bilgiModu { content.modifier(…) } else { content }` idi: ⓘ modu her
+/// açılıp kapandığında ekrandaki her ⓘ YENİ kimlikle yeniden kuruluyordu.
+/// Nöbet: `tools/perf/kabuk_kimlik_guard.py` Y5.
 struct SKSunumBilgiNabzi: ViewModifier {
     func body(content: Content) -> some View {
-        if SKSunumDurumu.ortak.bilgiModu {
-            content.modifier(SKSunumBilgiNabziAcik())
-        } else {
-            content
-        }
+        let acik = SKSunumDurumu.ortak.bilgiModu
+        content
+            .background { if acik { SKSunumBilgiNabziArka() } }
+            .overlay { if acik { SKSunumBilgiNabziHalka() } }
     }
 }
 
 /// Sürücü `AmbientBreath` (20 fps taban, Hareketi Azalt · Düşük Güç · sahne
-/// kapıları — kapalıyken statik vurgu). Anahtar ⓘ ÖRNEĞİ başınadır: ⓘ modu
-/// ekranın birden çok ⓘ'sini bilerek birlikte yakar; faz zamandan türediği
-/// için hepsi AYNI nefesi alır. Periyot M0 `animate-pulse` (2 sn).
-private struct SKSunumBilgiNabziAcik: ViewModifier {
-    @State private var anahtar = "sk.sunum.bilgi." + UUID().uuidString
+/// kapıları — kapalıyken statik vurgu). Anahtar katman ÖRNEĞİ başınadır: ⓘ
+/// modu ekranın birden çok ⓘ'sini bilerek birlikte yakar; faz zamandan
+/// türediği için hepsi — ve bir ⓘ'nin arka dolgusu ile halkası — AYNI nefesi
+/// alır. Periyot M0 `animate-pulse` (2 sn). Dolgu ⓘ'nin ARKASINDA, halka
+/// ÖNÜNDE (eski `.background` / `.overlay` sırası aynen).
+private struct SKSunumBilgiNabziArka: View {
+    @State private var anahtar = "sk.sunum.bilgi.arka." + UUID().uuidString
     #if DEBUG
     @Environment(\.accessibilityReduceMotion) private var hareketAzalt
     @Environment(\.scenePhase) private var sahne
     #endif
 
-    func body(content: Content) -> some View {
+    var body: some View {
         AmbientBreath(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu) { faz in
-            content
-                .background(Circle().fill(Color.rdlVurgu.opacity(0.18 + 0.22 * faz)))
-                .overlay(Circle().stroke(Color.rdlVurgu, lineWidth: 1)
-                    .scaleEffect(1 + 0.35 * faz)
-                    .opacity(1 - faz))
+            Circle().fill(Color.rdlVurgu.opacity(0.18 + 0.22 * faz))
         }
         #if DEBUG
         .onAppear {
@@ -312,5 +315,17 @@ private struct SKSunumBilgiNabziAcik: ViewModifier {
                   ProcessInfo.processInfo.isLowPowerModeEnabled ? 1 : 0, String(describing: sahne))
         }
         #endif
+    }
+}
+
+private struct SKSunumBilgiNabziHalka: View {
+    @State private var anahtar = "sk.sunum.bilgi.halka." + UUID().uuidString
+
+    var body: some View {
+        AmbientBreath(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu) { faz in
+            Circle().stroke(Color.rdlVurgu, lineWidth: 1)
+                .scaleEffect(1 + 0.35 * faz)
+                .opacity(1 - faz)
+        }
     }
 }

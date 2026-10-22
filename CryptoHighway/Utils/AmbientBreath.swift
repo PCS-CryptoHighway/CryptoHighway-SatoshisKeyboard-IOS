@@ -44,18 +44,18 @@ struct AmbientBreath<Content: View>: View {
     }
 
     var body: some View {
-        Group {
-            if gatesOpen {
-                TimelineView(.periodic(from: .now, by: 1.0 / 20.0)) { ctx in
-                    // Konfigürasyon zamandan TÜRETİLİR (Canvas-stateless
-                    // kuralıyla aynı damar): @State tohumlama zinciri yok.
-                    let t = ctx.date.timeIntervalSinceReferenceDate
-                    let phase = (sin(2 * .pi * t / period) + 1) / 2
-                    content(phase)
-                }
-            } else {
-                content(0.5)
-            }
+        // `content` TEK kez, tek TimelineView içinde (Blok 384 · DERSLER KARAR
+        // 119 O1, rol kuralı). Eski hâl `if gatesOpen { TimelineView { content } }
+        // else { content(0.5) }` idi: kapı her dönüşünde (uygulama arka plana
+        // gidip gelince, Düşük Güç, Hareketi Azalt, ambient ayarı) sarılan alt
+        // ağaç YENİ kimlikle yeniden kuruluyordu. Kapı kapalıyken zamanlama
+        // DURUR (`paused`, kare başına iş yok) ve faz 0.5 dinlenmede kalır.
+        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !gatesOpen)) { ctx in
+            // Konfigürasyon zamandan TÜRETİLİR (Canvas-stateless
+            // kuralıyla aynı damar): @State tohumlama zinciri yok.
+            let t = ctx.date.timeIntervalSinceReferenceDate
+            let phase = gatesOpen ? (sin(2 * .pi * t / period) + 1) / 2 : 0.5
+            content(phase)
         }
         #if DEBUG
         .onAppear { AmbientGate.register(screenKey) }

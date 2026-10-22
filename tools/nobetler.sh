@@ -503,6 +503,7 @@ fi
 # 2026-10-22 · iOS Blok 383 (orkestra 571a6c0f, KARAR 97 · onay 80 §D Seçenek A): 482 + yas_parite_383_guard (yaş biçimi üç platform: iOS `SKGecenSure` = RN `yasYazisi` (origin/sk) = web `fmtAgoT` (origin/main), 16 sınır × EN+TR bayt bayt, gerçek kod koşar · gün kademesi 0 · okunamayan platform ölçülemedi 🔴) = 483.
 # 2026-10-22 · iOS Blok 381 (orkestra 571a6c0f, DERSLER KARAR 119 O1 · iOS 371 karnesi R1–R4): 460 + kabuk_kimlik_guard (SK/Kabuk ViewModifier gövdesinde `content` aynı if/else ya da switch'in iki dalında 0 — tek istisna `#available` · `SKUstCamYuvasi` content 1, derinlik 0, saat şeridi + üst cam kapanışta) = 461; k4_ablation_guard Y14: `SK_K4_USTCAM_DUZ` ikizi emekli (ürün O1).
 # 2026-10-22 · iOS Blok 381-iniş (sk-inis-381 ← origin/sk e3e80acc + sk-ios-ustcam-381 689b9649 --no-ff): sk 483 + kabuk_kimlik_guard = 484.
+# 2026-10-22 · iOS Blok 384 (orkestra 571a6c0f, KARAR 119 rol kuralı): sayı aynen 484 — kabuk_kimlik_guard uygulama geneline genişledi (ViewModifier + içerik saran generic View; `#available` 3 + adlı istisna 8, gerekçeleri Y4 · bayat Y3 · ⓘ nabzı / tören / AmbientBreath O1 Y5).
 NOBET_TABANI=484
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

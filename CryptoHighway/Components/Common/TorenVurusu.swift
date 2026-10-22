@@ -53,39 +53,40 @@ private struct TorenVurusuModifier<Tetik: Equatable>: ViewModifier {
 
     func body(content: Content) -> some View {
         // ① Oyuncunun kendi düğmesi her şeyin önündedir — kapalıysa tören YOK.
-        //    (`honest`ın birinci sorusu; sıra ÖNEMLİ.)
-        if !EffectsSettings.motionOn {
-            content
-        } else {
-            // Kapı DEĞERİ kapanıştan önce okunur — keyframe gövdesi
-            // Sendable bir kapanıştır ve @Environment'a oradan bakılamaz.
-            let yolAlsin = !azalt
-            content.keyframeAnimator(
-                initialValue: TorenKaresi(),
-                trigger: tetik
-            ) { govde, kare in
-                govde
-                    .scaleEffect(yolAlsin ? kare.olcek : 1.0)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: kose)
-                            .stroke(vurgu, lineWidth: 1.5)
-                            .opacity(kare.halka)
-                            .allowsHitTesting(false)
-                    }
-            } keyframes: { _ in
-                // ÖLÇEK — çarpma yukarı, oturuş geri. Yol alan vuruş budur.
-                KeyframeTrack(\.olcek) {
-                    CubicKeyframe(1.04, duration: RDLMotion.vurusCarpma)
-                    CubicKeyframe(1.04, duration: RDLMotion.vurusTutus)
-                    CubicKeyframe(1.00, duration: RDLMotion.vurusOturus)
+        //    (`honest`ın birinci sorusu; sıra ÖNEMLİ.) Kapı kare DEĞERİNİ
+        //    susturur, `content`i dallandırmaz: Blok 384 · KARAR 119 O1 (rol
+        //    kuralı). Eski hâl `if !motionOn { content } else { content… }`
+        //    idi; ayar değişince sarılan kart YENİ kimlikle kuruluyordu.
+        //    Kapalıyken ölçek 1, halka 0 — görünen tören yok.
+        // Kapı DEĞERLERİ kapanıştan önce okunur — keyframe gövdesi
+        // Sendable bir kapanıştır ve @Environment'a oradan bakılamaz.
+        let acik = EffectsSettings.motionOn
+        let yolAlsin = !azalt
+        content.keyframeAnimator(
+            initialValue: TorenKaresi(),
+            trigger: tetik
+        ) { govde, kare in
+            govde
+                .scaleEffect(acik && yolAlsin ? kare.olcek : 1.0)
+                .overlay {
+                    RoundedRectangle(cornerRadius: kose)
+                        .stroke(vurgu, lineWidth: 1.5)
+                        .opacity(acik ? kare.halka : 0)
+                        .allowsHitTesting(false)
                 }
-                // HALKA — kademenin kendi rengi yuvanın kenarında yanar ve söner.
-                // Renk olayı: Reduce Motion'da AYNEN kalır (HIG ayrımı).
-                KeyframeTrack(\.halka) {
-                    LinearKeyframe(1.0, duration: RDLMotion.vurusCarpma)
-                    LinearKeyframe(1.0, duration: RDLMotion.vurusTutus)
-                    LinearKeyframe(0.0, duration: RDLMotion.vurusOturus)
-                }
+        } keyframes: { _ in
+            // ÖLÇEK — çarpma yukarı, oturuş geri. Yol alan vuruş budur.
+            KeyframeTrack(\.olcek) {
+                CubicKeyframe(1.04, duration: RDLMotion.vurusCarpma)
+                CubicKeyframe(1.04, duration: RDLMotion.vurusTutus)
+                CubicKeyframe(1.00, duration: RDLMotion.vurusOturus)
+            }
+            // HALKA — kademenin kendi rengi yuvanın kenarında yanar ve söner.
+            // Renk olayı: Reduce Motion'da AYNEN kalır (HIG ayrımı).
+            KeyframeTrack(\.halka) {
+                LinearKeyframe(1.0, duration: RDLMotion.vurusCarpma)
+                LinearKeyframe(1.0, duration: RDLMotion.vurusTutus)
+                LinearKeyframe(0.0, duration: RDLMotion.vurusOturus)
             }
         }
     }

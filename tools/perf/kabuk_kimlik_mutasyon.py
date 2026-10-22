@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MUTASYON SINAVI — kabuk_kimlik_guard.py (Blok 381 · DERSLER KARAR 119 O1)
+MUTASYON SINAVI — kabuk_kimlik_guard.py (Blok 381 · DERSLER KARAR 119 O1;
+Blok 384: uygulama geneli + adlı istisnalar + ⓘ nabzı · tören · AmbientBreath O1)
 
-Kum havuzu: `CryptoHighway/SK/Kabuk/` geçici bir kopyaya alınır, nöbet o
+Kum havuzu: `CryptoHighway/` bütünüyle geçici bir kopyaya alınır, nöbet o
 kopyada koşar; GERÇEK AĞACA DOKUNULMAZ. Her mutasyon kendi yasasını kırmalı
 (çıkış 1 + yasa kodu çıktıda). Kontrol mutasyonları yeşil kalmalı.
 
@@ -17,9 +18,15 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 NOBET = Path(__file__).with_name("kabuk_kimlik_guard.py")
-DIZIN = "CryptoHighway/SK/Kabuk"
-KAB = DIZIN + "/SKKabuk.swift"
-BAR = DIZIN + "/SKUstBar.swift"
+DIZIN = "CryptoHighway"
+KAB = DIZIN + "/SK/Kabuk/SKKabuk.swift"
+BAR = DIZIN + "/SK/Kabuk/SKUstBar.swift"
+SUN = DIZIN + "/SK/Sunum/SKSunumPaneli.swift"
+TOR = DIZIN + "/Components/Common/TorenVurusu.swift"
+NEF = DIZIN + "/Utils/AmbientBreath.swift"
+SIG = DIZIN + "/View/Main/Signal/Signal.swift"
+KSC = DIZIN + "/Components/MainTab/KuculenSekmeCubugu.swift"
+SGP = DIZIN + "/Components/MainTab/StreakGuardPrePrompt.swift"
 
 URUN = ("        content\n"
         "            .overlay(alignment: .top) {\n"
@@ -65,6 +72,39 @@ MUTASYONLAR = [
      URUN, "        if true {\n" + URUN + "        }\n"),
     ("M10 content iki kez (dalsız, üst üste)", "Y2", KAB,
      URUN, URUN.replace("        content\n", "        content.hidden()\n        content\n", 1)),
+    # Blok 384 — uygulama geneli.
+    ("M11 ⓘ nabzı eski if/else'e döner", "Y1", SUN,
+     "        content\n            .background { if acik { SKSunumBilgiNabziArka() } }\n            .overlay { if acik { SKSunumBilgiNabziHalka() } }\n",
+     "        if acik { content.background { SKSunumBilgiNabziArka() } } else { content }\n"),
+    ("M12 ⓘ nabız halkası düşer (eksiltme)", "Y5", SUN,
+     "            .overlay { if acik { SKSunumBilgiNabziHalka() } }\n", ""),
+    ("M13 tören Hareket ayarında yeniden dallanır", "Y1", TOR,
+     "        let acik = EffectsSettings.motionOn\n        let yolAlsin = !azalt\n        content.keyframeAnimator(",
+     "        let acik = EffectsSettings.motionOn\n        let yolAlsin = !azalt\n        if !acik { content } else {\n        content.keyframeAnimator("),
+    ("M14 tören halkası Hareket kapalıyken susmaz", "Y5", TOR,
+     ".opacity(acik ? kare.halka : 0)", ".opacity(kare.halka)"),
+    ("M15 AmbientBreath eski if gatesOpen'a döner", "Y1", NEF,
+     "            content(phase)\n        }\n",
+     "            content(phase)\n        }\n        if gatesOpen { content(1) } else { content(0.5) }\n"),
+    ("M16 AmbientBreath sahne kapısı düşer", "Y5", NEF,
+     "            && scenePhase == .active\n", "\n"),
+    ("M17 AmbientBreath kapalıyken zamanlama durmaz", "Y5", NEF,
+     "paused: !gatesOpen", "paused: false"),
+    ("M18 adlı istisnanın koşulu değişir (çalışma anı)", "Y1", SIG,
+     "        if acik {\n            content.refreshable { eylem() }",
+     "        if acik && SKSunumDurumu.ortak.bilgiModu {\n            content.refreshable { eylem() }"),
+    ("M19 istisna yeri düzelir → istisna bayat", "Y3", SIG,
+     "        if acik {\n            content.refreshable { eylem() }\n        } else {\n            content\n        }\n",
+     "        content.refreshable { eylem() }\n"),
+    ("M20 RDLTus rolü literal olmaktan çıkar", "Y4", SGP,
+     ".rdlTus(.ucuncul)", ".rdlTus(rol)"),
+    ("M21 Signal `gomulu` @State olur", "Y4", SIG,
+     "    var gomulu: Bool = false\n", "    @State var gomulu: Bool = false\n"),
+    ("M22 #available'a çalışma anı koşulu eklenir", "Y1", KSC,
+     "        if #available(iOS 26.0, *) {\n", "        if #available(iOS 26.0, *), SKSunumDurumu.ortak.bilgiModu {\n"),
+    ("M23 yeni içerik saran görünüm iki dalda çizer (Y1b)", "Y1", BAR, SON,
+     "struct SKMutasyonSarici<Icerik: View>: View {\n    let a: Bool\n    @ViewBuilder let icerik: () -> Icerik\n"
+     "    var body: some View {\n        if a { icerik().opacity(0.5) } else { icerik() }\n    }\n}\n\n" + SON),
     # Kontroller — kural dışı değişiklik, yeşil kalmalı.
     ("C1 ürün yuvası yorumu değişir", None, KAB,
      "/// Nöbet: `tools/perf/kabuk_kimlik_guard.py`.\n", "/// Nöbet: kabuk kimlik.\n"),
@@ -74,6 +114,11 @@ MUTASYONLAR = [
      ek("        if a { content.opacity(0.5) } else { Color.clear }\n")),
     ("C4 yorumda iki dallı content", None, BAR, SON,
      ek("        // if a { content } else { content }\n        content\n")),
+    ("C5 içerik saran görünüm tek kez çizer", None, BAR, SON,
+     "struct SKMutasyonSarici<Icerik: View>: View {\n    let a: Bool\n    @ViewBuilder let icerik: () -> Icerik\n"
+     "    var body: some View {\n        icerik().opacity(a ? 0.5 : 1)\n    }\n}\n\n" + SON),
+    ("C6 nabız periyodu değişir", None, SUN,
+     "\"sk.sunum.bilgi.halka.\"", "\"sk.sunum.bilgi.ring.\""),
 ]
 
 
