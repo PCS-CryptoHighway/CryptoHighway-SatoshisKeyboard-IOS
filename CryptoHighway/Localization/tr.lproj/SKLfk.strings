@@ -12,9 +12,9 @@
 "lfk.base.diode.active" = "Overcharge";
 "lfk.base.diode.active.describe" = "Sonraki 8 isabet komboya 2 ekler.";
 "lfk.base.sigil.name" = "Keycap Sigil";
-"lfk.base.sigil.passive" = "düşüş şansı";
+"lfk.base.sigil.passive" = "düşüş oranı";
 "lfk.base.sigil.active" = "Lucky Strike";
-"lfk.base.sigil.active.describe" = "Sonraki düşüş atışının şansı iki katıdır.";
+"lfk.base.sigil.active.describe" = "Sonraki düşüş atışında düşüş oranı iki katıdır.";
 "lfk.base.heatsink.name" = "Heat Sink";
 "lfk.base.heatsink.passive" = "kombo daha yavaş erir";
 "lfk.base.heatsink.active" = "Cool Head";
@@ -25,7 +25,7 @@
 "lfk.base.scope.active.describe" = "30 saniye boyunca kârlı kapanışlar komboya 2 ekler.";
 "lfk.affix.gold" = "koşu gold'u";
 "lfk.affix.points" = "puan";
-"lfk.affix.drop" = "düşüş şansı";
+"lfk.affix.drop" = "düşüş oranı";
 "lfk.affix.window" = "kombo penceresi";
 
 /* LSA — odak seansı (I5-b) */

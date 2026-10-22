@@ -796,6 +796,19 @@ SWIFT_339: dict[tuple[str, str], str] = {
         "Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para.",
 }
 
+# iOS Blok 382 (DERSLER KARAR 118 b · d · f + 99; orkestra 571a6c0f): dört onaylı satırın sözü 118'le değişti.
+# Çapa yeni bayta taşınır; yeni bayt `soz382_onaysiz_tr.txt` defterinde (soz_382_guard H3) onay 82'yi bekler.
+DEVIR_382: dict[tuple[str, str], str] = {
+    (LZ, "guide.forge.i4"): "Copy Scroll, Standard'da +9'a kadar feda eşyasının yerine geçer; Paragon geçişi ve üstü gerçek feda ister.",
+    (LZ, "guide.subs.i3"): "Pro: girişte tüm taban ve işlev eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner",
+    (COACH, "CoachmarkText.tr[pro.action].body"): "Ortadaki Action düğmesi tüm açık pozisyonlarını güncel fiyattan kapatır.",
+    (COACH, "CoachmarkText.tr[streak.drop].title"): "Düşüş Artışı",
+}
+for _k, _v in DEVIR_382.items():
+    for _s in (BEKLENEN_344, SWIFT_339):
+        if _k in _s:
+            _s[_k] = _v
+
 # Onay 47 (DENETIM-TR-ONAY-47-2026-10-15 §A/§L, başka göz; KARAR 81 c): 17/18 ONAY — `terminal.realizeAll`
 # (DUZELT46) · koçmark 9 alan (SWIFT_339) · KARAR 113 7 satır (BEKLENEN_113'ün defterdeki 7'si). Ters kural:
 # deftere dönerse ya da değer saparsa 🔴. Kümeye `main()` başında birleşir (sözlükler aşağıda tanımlı).

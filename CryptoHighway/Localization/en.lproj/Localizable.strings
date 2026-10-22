@@ -1957,7 +1957,7 @@
 "guide.forge.i1" = "Upgrade items through 4 tiers: Standard > Paragon > Ancient > Primal Ancient";
 "guide.forge.i2" = "Requires Gold + Virtual $ + sacrifice item + Laser Focus Again Villain equipped";
 "guide.forge.i3" = "Boost Scrolls add +5% success chance (x +25%)";
-"guide.forge.i4" = "Copy Scrolls replace sacrifice items (sacrifice replacement)";
+"guide.forge.i4" = "Copy Scrolls replace the sacrifice item on Standard, up to +9; the Paragon step and above need a real sacrifice.";
 
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — 4 kartın tüm dizeleri ──
 "subs.basic.badge" = "ENTRY";
@@ -1965,7 +1965,7 @@
 "subs.basic.fp1" = "1,500 Gold";
 "subs.basic.fp2" = "1 Equipment item ready to reforge";
 "subs.basic.fp3" = "3x Boost Scroll (+5% reforge success)";
-"subs.basic.fp4" = "3x Copy Scroll (protects sacrifice up to +8)";
+"subs.basic.fp4" = "3x Copy Scroll (protects sacrifice up to +9)";
 "subs.basic.em1" = "1,500 Gold";
 "subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
 "subs.basic.activated" = "BASIC ACTIVATED";

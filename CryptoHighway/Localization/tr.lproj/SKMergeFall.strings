@@ -49,6 +49,6 @@
 "mf.paused.offline" = "Durdu · canlı BTC bekleniyor";
 "mf.banner.chain" = "ZİNCİR %dx · +%@";
 "mf.ladder.title" = "MERDİVEN";
-"mf.ladder.foot" = "kademeyi yapmanın puanı · kozmetik düşüş şansı";
+"mf.ladder.foot" = "kademeyi yapmanın puanı · kozmetik düşüş oranı";
 "mf.well.a11y" = "Merge Fall kutusu";
 "mf.well.a11y.column" = "%d. sütun";

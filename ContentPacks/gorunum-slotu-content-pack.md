@@ -114,16 +114,16 @@ Usta kanalı ekranda: açık kartta `MASTER FORM · n/25 CHAINS WITH A RELIC EQU
 | anahtar | EN | TR |
 |---|---|---|
 | `dojo.worn.eyebrow` | WEAR YOUR STATE | HÂLİNİ KUŞAN |
-| `dojo.worn.law` | Your gear is what you carry. Your state is what you are — it stays when the gear comes off. | Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır. |
+| `dojo.worn.law` | Your gear is what you carry. Your state is what you are — it stays when the gear comes off. | Teçhizat taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır. |
 | `dojo.worn.channel` | EARNED IN LFA · OR BY STANDING IN THE TOP 25 | LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK |
-| `dojo.worn.empty` | No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip. | Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler. |
+| `dojo.worn.empty` | No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip. | Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın teçhizatı izler. |
 | `dojo.worn.locked` | %1$d/%2$d RELICS · OPENS AT %3$d | %1$d/%2$d RELIC · %3$d'TE AÇILIR |
 | `dojo.worn.chip.open` | OPEN | AÇIK |
 | `dojo.worn.chip.proof` | EARNED | KAZANILMIŞ |
 | `dojo.worn.chip.master` | MASTER FORM | USTA HÂLİ |
 | `dojo.worn.chip.worn` | WORN | KUŞANILI |
 | `dojo.worn.release` | RELEASE THE STATE | HÂLİ BIRAK |
-| `dojo.worn.release.note` | The world follows your gear again. | Dünya yine ekipmanını izler. |
+| `dojo.worn.release.note` | The world follows your gear again. | Dünya yine teçhizatını izler. |
 | `dojo.worn.desc.bushido` | The floor does not move. Neither do you. | Zemin kımıldamaz. Sen de kımıldamazsın. |
 | `dojo.worn.desc.tempest` | The room is charged before you touch it. | Odaya sen dokunmadan önce yük binmiştir. |
 | `dojo.worn.desc.tetsu` | Heat is the only honest teacher. | Isı, dürüst olan tek öğretmendir. |

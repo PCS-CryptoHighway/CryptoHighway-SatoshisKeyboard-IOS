@@ -90,7 +90,7 @@ RELIC_EK = re.compile(r"\brelic['\u2019][a-zçğıöşü]", re.I)
 CAPA_L3 = {
     (TR_GORELI, 'inventory.summary.empty'): '%@ — ilk relic seni bekliyor',
     (TR_GORELI, 'dojo.worn.empty'): 'Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. '
-                                    'O zamana kadar dünya kuşandığın ekipmanı izler.',
+                                    'O zamana kadar dünya kuşandığın teçhizatı izler.',  # Blok 382: KARAR 118 a
     (TR_DICT_GORELI, 'a11y.relics.owned/r/other'): '%2$d relic içinden %1$d elde',
 }
 # Onay 71 (DENETIM-TR-ONAY-71-RELIC-2026-10-16 §A, başka göz): 3/3 ONAY → defterlerden silindi, ONAY_369_L3'e geçti.

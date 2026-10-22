@@ -1,0 +1,6 @@
+# ONAYSIZ TR — iOS Blok 382 (DERSLER KARAR 118 L2 + kuyruk; nöbet soz_382_guard H3)
+# Söz dilimi: 118 a teçhizat · b işlev/taban · d düşüş oranı · e “ ” + ekrandaki düğme adı · f +9'a kadar · 99 düğme ·
+# 59 e odds = oran · 105 d «parşömen» → eşya adı. Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 82 başka göz.
+# Biçim: <dosya> <anahtar>   (eski → yeni bayt raporda ve onay 82 belgesinde)
+# Onay 82 (DENETIM-TR-ONAY-82-IOS-2026-10-22.md §A/§L, başka göz; KARAR 81 c): 46/46 ONAY · 0 DÜZELT — defter boş;
+# soz_382_guard H5 ters kural: onaylı satır deftere dönerse 🔴.
