@@ -16,12 +16,13 @@ SÖZ 395 NÖBETİ — KARAR 120 iOS dilimi · DERSLER KARAR 120 a · b · d (+ 5
      EN 5 değer bayt bayt.
   S1b KAYNAK — iOS'un kendi tek kaynakları aynı baytı taşır: `sefer-icerik.json` › `yuzey_metinleri_ios`
      `sefer.a11y.send` TR · `anteroom-icerik.json` NO_DASH `oda_satiri_TR` (eski bayt 0).
+  S1c SERVER AYNASI — `sefer.reject.bought` (Server `satinAlinmisRetTr`, Blok 400 · onay 90) canlı +
+     bekleyen tabloda Server baytı; «parça» 0. Blok 407'de BEKLER_SERVER istisnası bununla kapandı.
   S2 MOTOR — beş scroll satırı iki motoru adıyla söyler: TR «teçhizat» + «klavye», EN "equipment" +
      "keyboard"; EN'de bozuk "(x +" 0.
   S3 SÖZ — tr.lproj tabloları + ContentPacks TR bekleyenleri + ⓘ TR aynası: «donanım» 0 · «kuşam» 0 ·
      «kuşanım» 0 · EN'i equipment/gear/loadout diyen değerde «kurulum» 0 · «Her upgrade» 0. Server aynası
-     `sk.*` ve Server'ın Sefer satırı `sefer.reject.bought` (Server `satinAlinmisRetTr` «parça»; ters yön
-     yasak) bu yasanın dışındadır — adıyla BEKLER_SERVER; Server düzeltince isabet biter → 🔴 sil.
+     `sk.*` bu yasanın dışındadır.
   S4 LİTERAL — `LFAItemEquipSection` başlığı `Text("EQUIPMENT")` = LocalizedStringKey; TR tabloda
      `"EQUIPMENT" = "TEÇHİZAT"` (ekranda TR TEÇHİZAT). `Text(verbatim:)` ya da düz String'e dönerse 🔴.
   S5 DEFTER — onay 88 (`DENETIM-TR-ONAY-88-IOS-2026-10-23.md`): 14 ONAY + 2 DÜZELT (B-1 okuyanın baytı,
@@ -91,8 +92,10 @@ JSON_KAYNAK = (
      "Altmış zincir, ölçülü bir kese. Denemediğin bir kurulumu açığa çıkaracak kadar uzun."),
 )
 MOTOR = ("guide.forge.i4", "subs.basic.fp4", "guide.forge.i3", "subs.basic.fp3", "purchase.starter.item2")
-# Server'ın sahibi olduğu satır: istemcide yazılmaz (sefer_icerik_guard Y3). Server düzeltince isabet biter.
-BEKLER_SERVER = {(SEFER_TR, "sefer.reject.bought"), (SEFER_BEK, "sefer.reject.bought")}
+# Server'ın sahibi olduğu satır (sefer_icerik_guard Y3 aynası): Server Blok 400 `satinAlinmisRetTr`, onay 90
+# (sha256[:12] 56072f9890fe). Onay 88 defterinin dışında → S5'e girmez.
+SERVER_RET = "Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider."
+SERVER_AYNA = {(SEFER_TR, "sefer.reject.bought"): SERVER_RET, (SEFER_BEK, "sefer.reject.bought"): SERVER_RET}
 
 SATIR = re.compile(r'^\s*(?:/\*[^*]*\*/\s*)?"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 SOZ = re.compile(r"(?<![\wçğıöşü])(donanım|kuşam|kuşanım)")
@@ -153,6 +156,12 @@ def main() -> int:
         if yeni not in metin or eski in metin:
             bulgu.append(f"S1b {g.rsplit('/', 1)[-1]} tek kaynak yeni baytı taşımıyor «{yeni[:50]}»")
 
+    # S1c
+    for (g, k), bek in SERVER_AYNA.items():
+        v = tr.get(g, {}).get(k)
+        if v != bek or "parça" in kucuk(v or ""):
+            bulgu.append(f"S1c Server aynası {g.rsplit('/', 1)[-1]}:{k} «{(v or '—')[:60]}» ≠ «{bek[:60]}»")
+
     # S2
     for k in MOTOR:
         t, e = kucuk(tr[LZ_TR].get(k, "")), en_lz.get(k, "")
@@ -164,7 +173,6 @@ def main() -> int:
             bulgu.append(f"S2 EN {k} bozuk «(x +»")
 
     # S3
-    gorulen = set()
     for g in tr_dosyalar:
         en_g = g.replace("/tr.lproj/", "/en.lproj/").replace(".tr.strings", ".en.strings")
         en_t = tablo(en_g)
@@ -172,21 +180,12 @@ def main() -> int:
             if k.startswith("sk."):
                 continue
             kv = kucuk(v)
-            if (g, k) in BEKLER_SERVER:
-                gorulen.add((g, k))
-                continue
             if SOZ.search(kv):
                 bulgu.append(f"S3 {g.rsplit('/', 1)[-1]}:{k[:50]} «{SOZ.search(kv).group(1)}» → «{v[:70]}» (KARAR 120 b: teçhizat)")
             if KURULUM.search(kv) and ROL_EN.search(en_t.get(k, k)):
                 bulgu.append(f"S3 {g.rsplit('/', 1)[-1]}:{k[:50]} teçhizat rolünde «kurulum» → «{v[:70]}»")
             if "her upgrade" in kv:
                 bulgu.append(f"S3 {g.rsplit('/', 1)[-1]}:{k[:50]} «Her upgrade» (KARAR 120 d: yükseltme)")
-    for g, k in sorted(BEKLER_SERVER):
-        v = tr.get(g, {}).get(k)
-        if v is None:
-            bulgu.append(f"S3 BEKLER_SERVER {k} {g.rsplit('/', 1)[-1]}'de yok — istisna bayat, sil")
-        elif "parça" not in kucuk(v):
-            bulgu.append(f"S3 BEKLER_SERVER {k}: Server düzeltmesi aynaya indi («{v[:50]}») — istisnayı sil")
     bilgi = 0
     for f in sorted(BILGI_TR.glob("*.json")):
         for yol, v in yapraklar(json.loads(f.read_text(encoding="utf-8"))):
@@ -239,7 +238,7 @@ def main() -> int:
         bulgu.append(f"V1 VAKUM TR değer {tr_sayi} (≥5000) · ⓘ TR yaprak {bilgi} (≥1500)")
 
     ozet = (f"TR değer {tr_sayi} · ⓘ yaprak {bilgi} · çapa TR {len(TR_CAPA)} + EN {len(EN_CAPA)} · "
-            f"Server bekler {len(gorulen)} · onaylı {len(onayli)} · defter {len(defter)}")
+            f"Server aynası {len(SERVER_AYNA)} · onaylı {len(onayli)} · defter {len(defter)}")
     if bulgu:
         print(f"🔴 soz_395_guard: {len(bulgu)} bulgu [{ozet}]")
         for b in bulgu:
