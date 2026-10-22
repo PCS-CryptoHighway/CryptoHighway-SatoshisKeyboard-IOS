@@ -5,7 +5,7 @@ sunucu deposu: OKUNUR, YAZILMAZ (ma2 yalnız kökü yok sayar)
 M0   taban                                          → exit 0  🟢
       | ══════════════════════════════════════════════════════════════════════════
       | THE OUTBOUND (SEFER) — iOS içerik nöbeti
-      |   kalem: 24 · dize: 98 · hareket anı: 8 · görünen metin: 163 · sefer swift: 1 · dış çağrı: 2 · swiftc: 2.6 sn
+      |   kalem: 24 · dize: 98 · hareket anı: 8 · görünen metin: 163 · sefer swift: 1 · dış çağrı: 2 · swiftc: 6.6 sn
       |   sunucu kökü: Server
       | ══════════════════════════════════════════════════════════════════════════
       | ✅ TEMİZ — on üç yasa tutuyor · 98 dize · ayna ≡ sunucu · çekirdek koştu
@@ -22,7 +22,8 @@ MA3b  JSON iddiası '39 test' → '41 test'             bekle=KIRMIZI  gerçek=K
       | 🔴 Y3 · iddia '41 test' ≠ sayılan 39
 MA3c  TR sefer.empty aynası kıvrık ’'ye döner        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3,Y5
       | 🔴 Y3 · TR: ayna sunucudan SAPMIŞ — sefer.empty ('Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA’da düşen ya da günlük tablonun ödediği 
-MA3d  sunucu kökü düz ' yazar (SERVER İNDİ)          ❌ mutasyon UYGULANAMADI: Server-seed-318 kardeş klasörü yok — mutasyon kurulamadı
+MA3d  sunucu kökü sefer.empty'yi değiştirir, ayna yazılmaz (SAPMIŞ) bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3 · TEK YASA
+      | 🔴 Y3 · TR: ayna sunucudan SAPMIŞ — sefer.empty ("Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği 
 MA4   KALIBRASYON_3 (kazanılan) brandCyan olur       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA
       | 🔴 Y4 · kalibrasyon/sefer.calibration.KALIBRASYON_3: kazanılan kalem brandGold DEĞİL ('brandCyan')
 MA4b  gorsel_dil.mekanik_hex altına (FFD700) kayar   bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA
@@ -57,4 +58,4 @@ MK3   JSON'a `_not` alanı + alfabetik sıra           bekle=YESIL    gerçek=YE
 ==========================================================================
 GERİ YÜKLEME sonrası taban → exit 0  🟢
 ağaç: TEMİZ (yedekle birebir)
-SONUÇ: 23/24 adım beklendiği gibi.
+SONUÇ: 24/24 adım beklendiği gibi.

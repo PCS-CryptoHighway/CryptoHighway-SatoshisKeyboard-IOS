@@ -165,11 +165,32 @@ def ma3c():
 
 
 def ma3d():
-    """Y3 · SERVER_ONCE (Blok 336) — sunucu kökü aynı metni yazar (Server 318 kardeş klasörü,
-    salt okunur) → istisna bayat «SERVER İNDİ»."""
-    kok = KOK.parent / "Server-seed-318"
-    if not (kok / "src/features/sefer/sefer.icerik.ts").is_file():
-        raise RuntimeError("Server-seed-318 kardeş klasörü yok — mutasyon kurulamadı")
+    """Y3 — sunucu kökü `sefer.empty`yi değiştirir, iOS aynası yazılmaz → «ayna sunucudan SAPMIŞ».
+
+    Blok 390 (bakım): eski hâl SERVER_ONCE istisnasını (Blok 336) `Server-seed-318` kardeş
+    klasörüyle sınıyordu; istisna 1022-I'den beri boş, kardeş klasör Çöp'te. Çapa yeni
+    gerçeğe taşındı: ana sunucu kökünün (tek kapı `sunucu_kok`) `node_modules`/`.git`
+    dışındaki üst öğeleri APFS klonuyla (`cp -c`, yer kaplamaz) kopyalanır, kopyada
+    `sefer.empty` kıvrık ’'ye döner. Ana kök okunur, yazılmaz."""
+    sys.path.insert(0, str(KOK / "tools" / "ortak"))
+    from sunucu_kok import ortak_kok
+    kaynak = ortak_kok("ev")
+    if not (kaynak / "src/features/sefer/sefer.icerik.ts").is_file():
+        raise RuntimeError(f"sunucu kökü ({kaynak.name}) sefer.icerik.ts taşımıyor — mutasyon kurulamadı")
+    kok = YEDEK / "mut-ma3d" / "sunucu"
+    if kok.exists():
+        shutil.rmtree(kok)
+    kok.mkdir(parents=True)
+    for oge in kaynak.iterdir():
+        if oge.name in ("node_modules", ".git"):
+            continue
+        subprocess.run(["cp", "-c", "-R", str(oge), str(kok / oge.name)], check=True)
+    ts = kok / "src/features/sefer/sefer.icerik.ts"
+    eski = "alır: LFA'da düşen ya da"
+    metin = ts.read_text(encoding="utf-8")
+    if metin.count(eski) != 1:
+        raise RuntimeError(f"sefer.empty çapası sunucu kökünde {metin.count(eski)} kez — mutasyon bayat")
+    ts.write_text(metin.replace(eski, "alır: LFA’da düşen ya da"), encoding="utf-8")
     return {"SEFER_SUNUCU": str(kok)}
 
 
@@ -350,7 +371,7 @@ ADIMLAR = [
     ("MA3", "yalnız ayna: EN lore yeniden yazılır", "Y3", ma3, "KIRMIZI"),
     ("MA3b", "JSON iddiası '39 test' → '41 test'", "Y3", ma3b, "KIRMIZI"),
     ("MA3c", "TR sefer.empty aynası kıvrık ’'ye döner", "Y3", ma3c, "KIRMIZI"),
-    ("MA3d", "sunucu kökü düz ' yazar (SERVER İNDİ)", "Y3", ma3d, "KIRMIZI"),
+    ("MA3d", "sunucu kökü sefer.empty'yi değiştirir, ayna yazılmaz (SAPMIŞ)", "Y3", ma3d, "KIRMIZI"),
     ("MA4", "KALIBRASYON_3 (kazanılan) brandCyan olur", "Y4", ma4, "KIRMIZI"),
     ("MA4b", "gorsel_dil.mekanik_hex altına (FFD700) kayar", "Y4", ma4b, "KIRMIZI"),
     ("MA5", "yüzey dururken durum PARK'a döner", "Y5", ma5, "KIRMIZI"),
@@ -419,6 +440,8 @@ def main():
                 break
 
     geri_yukle()
+    # Blok 390: MA3d'nin sunucu klonu (APFS, yüzlerce MB görünür) koşu sonunda kalmaz.
+    shutil.rmtree(YEDEK / "mut-ma3d", ignore_errors=True)
     kod, _ = nobet_kos()
     yaz("=" * 74)
     yaz(f"GERİ YÜKLEME sonrası taban → exit {kod}  {'🟢' if kod == 0 else '🔴'}")
