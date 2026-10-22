@@ -1,3 +1,10 @@
+## 2026-10-22 · iOS Blok 392 — Server `sk` 387 aynası (KARAR 120; `sk-ios-ayna-392`, orkestra 571a6c0f)
+
+- Taban `origin/sk` 810dba66. Kök ana `Server` = `origin/sk` **b0455aec**, yalnız okundu. Server farkı a79230ba..b0455aec `src`: 4 dosya × 1 satır.
+- Kırmızı (taban, b0455aec'e karşı): `ayna.py --dogrula` 🔴 `ch.icerik.tr.json` · `sefer_icerik_guard` 🔴 Y3 `sefer.breakdown.base` ('TEMEL ORAN' ≠ 'TABAN ORAN'). `--i18n` fark 0.
+- f8ea4fe4: `ayna.py --yaz` → ⓘ `ch.activity.loadout.baslik` «Kuşanım» → «Teçhizat». Sefer TR (pending + canlı `tr.lproj/Sefer.strings`) satırı elle değil, `sefer_icerik_guard`ın kendi Server türetmesinden (`beklenen_ayna`, `kirilimTabanTr`) yazıldı → «TABAN ORAN». Yemin penceresi `ORTA_UC_KIRILDI` TR («teçhizat değişti»): iOS'ta yüzeyi yok (git grep 0; Server'da da modül dışı tüketen yok) → ayna yok. **Yeni yerel TR satırı 0**, kapanan istisna yok.
+- Kanıt: tam nöbet `SK_SUNUCU_WORKTREE=Server` ✅ 485/485 · `sefer_icerik_guard` ✅ 98 dize · `sefer_mutasyon` 23/24 — MA3d «mutasyon UYGULANAMADI: Server-seed-318 kardeş klasörü yok» (10-22 22:0x Çöp'e taşındı; adım 1022-I'de boşaltılan SERVER_ONCE'ı sınar; bu daldan doğmadı) · Debug `BUILD SUCCEEDED` · ad / ev yolu 0.
+
 ## 2026-10-22 · iOS Blok 385 — Server `sk` 374 ayna dalgası (`sk-ios-ayna-385`, orkestra 571a6c0f)
 
 - Taban `origin/sk` 6821cf3f. Kök ana `Server` = `origin/sk` **a79230ba** (374 + 377), yalnız okundu.
