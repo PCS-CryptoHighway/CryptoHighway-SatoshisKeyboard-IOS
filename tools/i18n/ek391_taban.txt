@@ -1,6 +1,7 @@
 # EK 391 · KARAR 121 dalga 2 tabanı (iOS) — cins isim + kesme + TR ek, donuk (Y3). Yeni satır 🔴; dalga 2 satır çıkarır.
 # Biçim: dosya<TAB>anahtar<TAB>söz
 CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.err.copyScope	reforge
+CryptoHighway/Localization/tr.lproj/Localizable.strings	purchase.restore.fault.syncBody	Restore
 CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.fx.pops	Pop
 CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.fx.pops.detail	pop
 CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.preset.d.lowPower.1	pop
@@ -27,7 +28,6 @@ CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar.arena.elimination
 CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar.arena.page.prototip	royale
 CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar.arena.rewards.nasil[2]	royale
 CryptoHighway/SK/Bilgi/icerik-tr/bar.icerik.tr.json	sayfalar.bar.standard.prototip	reforge
-CryptoHighway/SK/Bilgi/icerik-tr/ch.icerik.tr.json	sayfalar.ch.activity.dojo.nasil[1]	Dash
 CryptoHighway/SK/Bilgi/icerik-tr/ch.icerik.tr.json	sayfalar.ch.activity.truemind.nasil[3]	roll
 CryptoHighway/SK/Bilgi/icerik-tr/craft.icerik.tr.json	sayfalar.craft.fee.nasil[1]	swap
 CryptoHighway/SK/Bilgi/icerik-tr/forge.icerik.tr.json	sayfalar.forge.boost.prototip	reforge
@@ -58,7 +58,6 @@ CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json	sayfalar.manip.position.de
 CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json	sayfalar.manip.position.nasil[3]	transaction
 CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	pump
 CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	rug
-CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json	sayfalar.overlay.onegetsu.nasil[0]	Dash
 CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	Rug
 CryptoHighway/SK/Bilgi/icerik-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	rug
 CryptoHighway/SK/Bilgi/icerik-tr/packs.icerik.tr.json	sayfalar.packs.odds.prototip	reforge
