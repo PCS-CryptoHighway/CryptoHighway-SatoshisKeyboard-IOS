@@ -21,9 +21,9 @@ MA3   yalnız ayna: EN lore yeniden yazılır           bekle=KIRMIZI  gerçek=K
 MA3b  JSON iddiası '39 test' → '41 test'             bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3 · TEK YASA
       | 🔴 Y3 · iddia '41 test' ≠ sayılan 39
 MA3c  TR sefer.empty aynası kıvrık ’'ye döner        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3,Y5
-      | 🔴 Y3 · TR: ayna sunucudan SAPMIŞ — sefer.empty ('Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA’da düşen ya da günlük tablonun ödediği 
+      | 🔴 Y3 · TR: ayna sunucudan SAPMIŞ — sefer.empty ('Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA’da düşen ya da tablonun ödediği teçh
 MA3d  sunucu kökü sefer.empty'yi değiştirir, ayna yazılmaz (SAPMIŞ) bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3 · TEK YASA
-      | 🔴 Y3 · TR: ayna sunucudan SAPMIŞ — sefer.empty ("Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği 
+      | 🔴 Y3 · TR: ayna sunucudan SAPMIŞ — sefer.empty ("Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçh
 MA4   KALIBRASYON_3 (kazanılan) brandCyan olur       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA
       | 🔴 Y4 · kalibrasyon/sefer.calibration.KALIBRASYON_3: kazanılan kalem brandGold DEĞİL ('brandCyan')
 MA4b  gorsel_dil.mekanik_hex altına (FFD700) kayar   bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA

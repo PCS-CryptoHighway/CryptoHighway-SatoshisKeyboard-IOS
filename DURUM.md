@@ -1,3 +1,10 @@
+## 2026-10-23 · iOS Blok 415 — KARAR 124 sefer boş hâl aynası, onay 98 (`sk-ios-sefer-415` ← `origin/sk` 08a5ab5c; orkestra 571a6c0f)
+
+- Kök ana `Server`: 545850dc (408) → **40af6a52** (417, onay 98 «tablo»). Tabanda `sefer_icerik_guard` 🔴 Y3 2 (`sefer.empty` TR + EN).
+- Kırmızı 6586844a: `rol_sozu_319_guard` `SEFER_BOS` çapası KARAR 124 baytına → K1 🔴 2 (canlı + bekleyen).
+- 23c23ded: `sefer.empty` TR «Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.» (sha256[:12] **bd509ec9ddc8**) · EN «Nothing to send out yet. The road takes only what you won — gear dropped in LFA, or gear the board paid you.» (**050ffc249bb3**). Yerler: tr/en `Sefer.strings` · `Sefer.{tr,en}.strings.pending` · `SeferMetin.swift` EN yedeği (D-4) · `sefer-icerik.json` · `sefer-content-pack.md` ×2; çapa `rol_sozu_319_guard` + mutasyon M42. Python ile yazıldı, geri okundu, Server 417 kaynağıyla eşit. Onay 98 → defter 0. (Önce onay 95 baytı yazıldı; orkestra 416 ölçümüyle onay 98'e çevirdi, tek commit'te son bayt.)
+- Kanıt: `sefer_icerik_guard` ✅ 98 dize (40af6a52) · `sefer_mutasyon` 24/24 · `rol_sozu_319_mutasyon` 191/191 · `kesme_tr_317_mutasyon` 14/14 · `soz_395_mutasyon` 20/20 · Debug `BUILD SUCCEEDED` (SeferMetin uyarı 0) · tam nöbet `SK_SUNUCU_WORKTREE=Server` **✅ 488/488** (L5 39, xcodebuild 1) · ad / ev yolu 0.
+
 ## 2026-10-23 · iOS Blok 403 — KARAR 122 iOS dilimi: zincir başlığı + başlık aileleri (`sk-ios-baslik-403`, orkestra 571a6c0f "ilerle")
 
 - Taban `origin/sk` f3821ffa → yeniden taban **8c060014** (407; çakışma 0). Not `KARAR-NOTU-122-BASLIK-AILELERI-2026-10-23.md` §1 · §3 · §4. Ö-5 (FORGE → QUANTUM REFORGE yerleşimi) bu blokta YOK, ayrı blok.
