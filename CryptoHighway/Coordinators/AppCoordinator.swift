@@ -454,6 +454,9 @@ final class AppCoordinator: Coordinator {
 
     private func handleDataFinished() {
         isDataFetchFinished = true
+        // Blok 355 · Ö2-a: Living Glass pipeline ön-ısıtma — arka iş parçacığı,
+        // bir kez; Pro'ya ilk dokunuşta ana thread Metal derlemesini beklemez.
+        LivingGlassPipeline.shared.isit()
         checkAndNavigate()
     }
 

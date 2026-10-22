@@ -23,11 +23,28 @@
 //  ile TEK statik kare çizilir — `LivingGlassLayer`ın eski `paused`
 //  davranışı birebir.
 //
+//  PIPELINE ÖN-ISITMA (iOS Blok 355 · Ö2-a, 2026-10-16).
+//  ------------------------------------------------------------------
+//  ÖLÇÜM (Blok 301, System Trace, imzalı Release, sim, 2 koşu × EN/TR):
+//  Pro dünyasına ilk dokunuşta ana thread 191–224 ms
+//  `MTLCompilerScheduler::buildRequest` → `kevent_id` bekliyordu — her
+//  `LivingGlassRenderer.init()` `makeRenderPipelineState(descriptor:)`i
+//  SENKRON ve görünümün kurulduğu ANA THREAD'de çağırıyordu (shader
+//  derlemesi; sim'de açılışlar arası önbellek yok). Çözüm: aynı library +
+//  aynı iki function + aynı descriptor TEK yerde (`LivingGlassPipeline`),
+//  uygulama açılışından sonra ARKA iş parçacığında BİR kez derlenir
+//  (`isit()`, `AppCoordinator.handleDataFinished`); görünüm hazırı alır.
+//  Hazır değilse bugünkü davranış: çağıranın thread'inde derlenir. Görsel
+//  fark yok, yükleme göstergesi yok, shader tek satırı değişmedi.
+//
 
 import SwiftUI
 import UIKit
 import Metal
 import QuartzCore
+#if DEBUG
+import OSLog
+#endif
 
 /// Shader'a giden argümanlar — `livingGlass(position, bounds, time, energy,
 /// breath, tint, tint2)` ile bire bir (sıra ve anlam).
@@ -96,6 +113,92 @@ final class LivingGlassMetalView: UIView {
     func apply(_ p: LivingGlassParams) { renderer?.setParams(p) }
 }
 
+/// Paylaşılan pipeline tekili (Blok 355 · Ö2-a): library + `lg_vertex` +
+/// `lg_fragment` + `MTLRenderPipelineState` BİR kez derlenir; her
+/// `LivingGlassRenderer` hazırı alır. Görünüm kurmaz, `onAppear`/`.task`
+/// ateşlemez, ekrana hiçbir şey çizmez.
+final class LivingGlassPipeline {
+    static let shared = LivingGlassPipeline()
+    let device: MTLDevice? = MTLCreateSystemDefaultDevice()
+    private let lock = NSLock()
+    private var state: MTLRenderPipelineState?
+    #if DEBUG
+    /// Kanıt sayacı: derleme kaç kez koştu (beklenen 1).
+    private(set) var derlemeSayisi = 0
+    #endif
+
+    private init() {}
+
+    /// Açılış sonrası ön-ısıtma: arka kuyrukta bir kez derler; ana thread'e
+    /// dokunmaz, beklemez.
+    func isit() {
+        DispatchQueue.global(qos: .utility).async { [self] in
+            _ = pipelineState()
+        }
+    }
+
+    /// Hazır pipeline; yoksa burada (çağıranın thread'inde) derlenir.
+    /// Kilit derleme boyunca tutulur → ikinci çağıran yeniden derlemez,
+    /// hazırı bekler (en kötü hâl bugünkü süre, daha fazlası değil).
+    func pipelineState() -> MTLRenderPipelineState? {
+        lock.lock(); defer { lock.unlock() }
+        if let s = state {
+            #if DEBUG
+            Self.gunluk.notice("pipeline HAZIR · main=\(Thread.isMainThread) · derleme \(self.derlemeSayisi)")
+            #endif
+            return s
+        }
+        state = derle()
+        #if DEBUG
+        Self.gunluk.notice("pipeline DERLENDİ · main=\(Thread.isMainThread) · sonuç \(self.state == nil ? "nil" : "ok") · derleme \(self.derlemeSayisi)")
+        #endif
+        return state
+    }
+
+    #if DEBUG
+    /// DEBUG kanıt günlüğü (`log stream --predicate 'subsystem == "sk.lg"'`).
+    private static let gunluk = Logger(subsystem: "sk.lg", category: "pipeline")
+    #endif
+
+    private func derle() -> MTLRenderPipelineState? {
+        guard let dev = device, let lib = dev.makeDefaultLibrary(),
+              let vf = lib.makeFunction(name: "lg_vertex"),
+              let ff = lib.makeFunction(name: "lg_fragment"),
+              let gf = lib.makeFunction(name: "livingGlass") else { return nil }
+        let d = MTLRenderPipelineDescriptor()
+        d.vertexFunction = vf
+        d.fragmentFunction = ff
+        // Blok 355 bulgusu (DEBUG günlüğü, sim): `lg_fragment`in çağırdığı
+        // `livingGlass` `[[stitchable]]` = visible function; pipeline'a
+        // BAĞLANMADAN derleme "unresolved visible function reference:
+        // livingGlass" ile düşüyordu → 10-02'den beri pipeline nil, zemin hiç
+        // çizilmiyordu. Aynı shader, tek satırı değişmedi; yalnız bağlanır.
+        let bag = MTLLinkedFunctions()
+        bag.functions = [gf]
+        d.fragmentLinkedFunctions = bag
+        d.colorAttachments[0].pixelFormat = .bgra8Unorm
+        // Premultiplied kaynak (shader `half4(acc, a)` premultiplied döner)
+        // → CA ile aynı bileşim.
+        d.colorAttachments[0].isBlendingEnabled = false
+        #if DEBUG
+        derlemeSayisi += 1
+        #endif
+        // Release yolu 10-02'deki gibi `try?` (yeni sessiz dal yok,
+        // `yutan_dusus_guard` mandalı 17); DEBUG'da hata metni geliştirici
+        // günlüğüne (355 kök bulgusu böyle okundu).
+        let derleme = { try dev.makeRenderPipelineState(descriptor: d) }
+        #if DEBUG
+        let sonuc = Result(catching: derleme)
+        if case .failure(let hata) = sonuc {
+            Self.gunluk.error("makeRenderPipelineState HATA: \(String(describing: hata))")
+        }
+        return try? sonuc.get()
+        #else
+        return try? derleme()
+        #endif
+    }
+}
+
 /// Arka iş parçacığı çizici: kendi `Thread` + `RunLoop` + `CADisplayLink`.
 /// Ana thread hiçbir kareyi beklemez.
 final class LivingGlassRenderer: NSObject {
@@ -115,23 +218,12 @@ final class LivingGlassRenderer: NSObject {
     private var link: CADisplayLink?
 
     override init() {
-        let dev = MTLCreateSystemDefaultDevice()
-        device = dev
-        queue = dev?.makeCommandQueue()
-        var ps: MTLRenderPipelineState?
-        if let dev, let lib = dev.makeDefaultLibrary(),
-           let vf = lib.makeFunction(name: "lg_vertex"),
-           let ff = lib.makeFunction(name: "lg_fragment") {
-            let d = MTLRenderPipelineDescriptor()
-            d.vertexFunction = vf
-            d.fragmentFunction = ff
-            d.colorAttachments[0].pixelFormat = .bgra8Unorm
-            // Premultiplied kaynak (shader `half4(acc, a)` premultiplied döner)
-            // → CA ile aynı bileşim.
-            d.colorAttachments[0].isBlendingEnabled = false
-            ps = try? dev.makeRenderPipelineState(descriptor: d)
-        }
-        pipeline = ps
+        // Blok 355: pipeline paylaşılan tekilden (açılışta ısıtıldıysa hazır;
+        // değilse burada derlenir — eski davranış). Komut kuyruğu görünüm başına.
+        let paylasilan = LivingGlassPipeline.shared
+        device = paylasilan.device
+        queue = device?.makeCommandQueue()
+        pipeline = paylasilan.pipelineState()
         super.init()
         NotificationCenter.default.addObserver(self, selector: #selector(enteredBackground),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)

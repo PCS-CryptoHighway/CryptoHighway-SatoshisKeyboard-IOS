@@ -1,0 +1,18 @@
+build başla 04:18:36
+build rc=0 0 hata · ** BUILD SUCCEEDED **
+koşucu bitti 04:33:02
+kuruldu
+log stream pid 73631
+com.pcs.cryptohighway: 76608
+açıldı 04:33:06; 40 s bekle (splash + açılış), sonra Pro dokunuşu
+— 40 s günlük:
+getpwuid_r did not find a match for uid 503
+Filtering the log data using "subsystem == "sk.lg""
+Timestamp               Ty Process[PID:TID]
+2026-10-16 04:33:19.530 E  CryptoHighway[76608:c11ad49] [sk.lg:pipeline] makeRenderPipelineState HATA: Error Domain=CompilerError Code=2 "error: unresolved visible function reference: livingGlass
+  Reason: visible function not loaded
+" UserInfo={NSLocalizedDescription=error: unresolved visible function reference: livingGlass
+  Reason: visible function not loaded
+}
+2026-10-16 04:33:19.530 Df CryptoHighway[76608:c11ad49] [sk.lg:pipeline] pipeline DERLENDİ · main=false · sonuç nil · derleme 1
+LOGPID=73631
