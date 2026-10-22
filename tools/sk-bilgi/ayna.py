@@ -306,15 +306,8 @@ COGUL_SON = "\t<!-- ── /sk.* çoğul aynası ── -->"
 # yalnız bu baytla ölçülür (fark sayılmaz, hedef özeti Server değeriyle hesaplanır,
 # `--i18n` yazımı ezmez). Kök bu metni yazınca 🔴 «SERVER İNDİ — istisnayı sil»;
 # iOS satırı bu bayttan saparsa normal fark. Server 241 (f3fd4ccc) inince silinir.
-SERVER_ONCE: dict[tuple[str, str], tuple[str, str]] = {
-    ("tr", "sk.m3.piyasa.board.bos"): ("BOŞ · BUGÜN SONUÇLANMIŞ İŞLEM YOK",
-                                       "Server 241 f3fd4ccc m3.json (KARAR 110 c) · RN 334 55a9038f"),
-    ("tr", "sk.pro.tus.realizeAll"): ("Tümünü Kapat",
-                                      "Server 241 pro.json (KARAR 104: realize = kapat) · RN 334 55a9038f"),
-    ("tr", "sk.ajan.oyunMuGercekMi"): ("Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. "
-                                       "Gerçek swap bu uygulamanın parçası değil.",
-                                       "Server 241 f3fd4ccc ajan.json ab61d230 (KARAR 103 e: barter dışı takas 0) · iOS Blok 344"),
-}
+# Birleşim 1022 (iOS 1022-I): Server 241 kökte indi → üç istisna kapandı (silindi).
+SERVER_ONCE: dict[tuple[str, str], tuple[str, str]] = {}
 I18N_EN_AZ = 700           # vakum çapası: bugün 862; katalog bir turda yarılanırsa nöbet görsün
 
 # `"sk.grup.anahtar" = "değer";` — tohumun ve A4'ün düzenli ifadesiyle BİREBİR.

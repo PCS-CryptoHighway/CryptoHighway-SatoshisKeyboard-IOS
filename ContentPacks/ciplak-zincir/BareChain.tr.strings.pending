@@ -20,7 +20,7 @@
 "barechain.note.lore" = "Kuşandığın her şey döngünün ortasını kısaltır. Zaten bunun için var. ÇIPLAK ZİNCİR kısaltmayı kaldırır — aynı eşik, kendi sayımınla. Geri gelen şey bir ödül değil. Kimin yaptığının kaydı.";
 /* [K] */ "barechain.note.mantra" = "NOTHING CARRIED IT.";
 "barechain.note.verify" = "Sunucu zaten gördüğünden okur: üç yuva ve rozet pasifi. Beyan edecek bir şey yok.";
-"barechain.note.return" = "Skor yok, kombo yok, drop yok, sıra yok. Geri gelen bir kayıttır.";
+"barechain.note.return" = "Skor yok, kombo yok, düşüş yok, sıra yok. Geri gelen bir kayıttır.";
 
 /* ── Sicil satırı (RekorDefteri → vow.bareChain) ─────────────────────────── */
 "barechain.record.kept" = "Zincir çıplak kapandı. Kayıt senin.";

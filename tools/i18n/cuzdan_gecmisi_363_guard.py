@@ -605,13 +605,10 @@ def main() -> int:
             srv_bilgi[d] = None
         if ios_bilgi[d] is None or srv_bilgi[d] is None:
             bulgu.append(f"I1 {d} ⓘ wallet.activity okunamadı (iOS {ios_bilgi[d] is not None} · Server {srv_bilgi[d] is not None})")
-    if srv_bilgi.get("en") and srv_bilgi["en"].get("nedir") == BILGI_361:
-        bulgu.append("I1 SERVER 361 İNDİ: kök ⓘ wallet.activity KARAR 115 §4.2 cümlesini taşıyor → "
-                     "`python3 tools/sk-bilgi/ayna.py --yaz` (EN + TR), `BILGI_361` istisnasını sil")
-    else:
-        for d in ("en", "tr"):
-            if ios_bilgi.get(d) is not None and srv_bilgi.get(d) is not None and ios_bilgi[d] != srv_bilgi[d]:
-                bulgu.append(f"I1 {d} ⓘ wallet.activity iOS ≠ Server kökü ({sunucu.name}) — ayna bayat ya da elle değişmiş")
+    # Birleşim 1022 (iOS 1022-I): Server 361 kökte indi, ayna yazıldı → BILGI_361 istisnası kapandı.
+    for d in ("en", "tr"):
+        if ios_bilgi.get(d) is not None and srv_bilgi.get(d) is not None and ios_bilgi[d] != srv_bilgi[d]:
+            bulgu.append(f"I1 {d} ⓘ wallet.activity iOS ≠ Server kökü ({sunucu.name}) — ayna bayat ya da elle değişmiş")
 
     # Y1 yedek
     for a, v in en.items():

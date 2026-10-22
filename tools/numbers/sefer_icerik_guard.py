@@ -337,10 +337,8 @@ def sunucu_kaynagi_oku(kok):
 # satırı Server'ın İLERİ dalındaki metni taşır (Server 318 2bd2c66a `sefer.icerik.ts:357`
 # bosDurumTr düz ' — KARAR 91; RN 334 aynı bayt), dalın Server kökü henüz kıvrık ’.
 # Kök bu metni yazınca 🔴 «SERVER İNDİ — istisnayı sil»; ayna bu bayttan saparsa Y3.
-SERVER_ONCE = {
-    ("TR", "sefer.empty"): "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: "
-                           "LFA'da düşen ya da günlük tablonun ödediği bir parça.",
-}
+# Birleşim 1022 (iOS 1022-I): Server 318 kökte indi → istisna kapandı (silindi).
+SERVER_ONCE = {}
 
 
 def beklenen_ayna(k, veri):

@@ -547,6 +547,8 @@ def main() -> int:
         for kelime in veri["sessiz_kayip"]["etkilenmeyenler"]:
             if kelime.lower() not in teselli["enMetin"].lower():
                 kir("Y16 KOTA DÜRÜSTLÜĞÜ", f"EN tesellisi etkilenmeyeni ADIYLA saymıyor: {kelime}")
+        # Birleşim 1022: Server 318 TR adları ayrı listede (`etkilenmeyenlerTr`: skor · $ · düşüş).
+        for kelime in veri["sessiz_kayip"].get("etkilenmeyenlerTr", veri["sessiz_kayip"]["etkilenmeyenler"]):
             if kelime.lower() not in (teselli["trMetin"] or "").lower():
                 kir("Y16 KOTA DÜRÜSTLÜĞÜ", f"TR tesellisi etkilenmeyeni ADIYLA saymıyor: {kelime}")
         if veri["sessiz_kayip"]["kaybolan"].lower() not in teselli["enMetin"].lower():

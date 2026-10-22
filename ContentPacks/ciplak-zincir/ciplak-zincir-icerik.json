@@ -144,7 +144,7 @@
       "kaynak": "yuzey",
       "rol": "NOTA_KARSILIK",
       "EN": "No score, no combo, no drop, no rank. What comes back is a record.",
-      "TR": "Skor yok, kombo yok, drop yok, sıra yok. Geri gelen bir kayıttır.",
+      "TR": "Skor yok, kombo yok, düşüş yok, sıra yok. Geri gelen bir kayıttır.",
       "K": false,
       "token": "brandMuted",
       "kanal": "LFA_COMBO"

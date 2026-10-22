@@ -723,10 +723,8 @@ BEKLENEN_D3_50: dict[tuple[str, str], str] = {
 # Server «trade»siz yazınca 🔴 SERVER DİLİMİ İNDİ (ayna.py --i18n koş, istisnayı sil); değerler ayrışırsa 🔴.
 TRADE = re.compile(r"(?i)(?<![^\W\d_])trad(?:e|ing)")
 BICIM_DEGISKENI = re.compile(r"%#@[A-Za-z0-9_]+@")
-TD_SERVER: dict[tuple[str, str], tuple[str, str]] = {
-    (LZ, "sk.cekmece.trade"): ("cekmece.json", "trade"),
-    (LZ, "sk.bolum.market.trade"): ("bolum.json", "market.trade"),
-}
+# Birleşim 1022 (iOS 1022-I): Server 241 kökte indi, `ayna.py --i18n` yazdı → iki istisna kapandı.
+TD_SERVER: dict[tuple[str, str], tuple[str, str]] = {}
 
 # M1 · HV — iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt).
 LZ_DICT = "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict"
@@ -839,14 +837,8 @@ GUN = "src/content/gun-defteri/gun-defteri.icerik.ts"
 CIPLAK = "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts"
 # İ1 · (göreli yol, anahtar/JSON yolu) → Server kaynağı. Boşaltmak serbest; eklemek karar.
 # Server dilimi gerekir (Blok 319 raporu: «Server sonrası ayna»); Server düzeltince İ2 kırmızı yanar.
-ISTISNA: dict[tuple[str, str], str] = {
-    ("CryptoHighway/Localization/tr.lproj/BareChain.strings", "barechain.note.return"): CIPLAK,
-    ("ContentPacks/ciplak-zincir/BareChain.tr.strings.pending", "barechain.note.return"): CIPLAK,
-    ("ContentPacks/ciplak-zincir/ciplak-zincir-icerik.json", "metinler/barechain.note.return/TR"): CIPLAK,
-    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): GUN,
-    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.day.capFull.hxp"): GUN,
-    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "metinler/5/trMetin"): GUN,
-}
+# Birleşim 1022 (iOS 1022-I): Server 318 kökte indi, ayna Server baytına çekildi → altı istisna kapandı.
+ISTISNA: dict[tuple[str, str], str] = {}
 
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)

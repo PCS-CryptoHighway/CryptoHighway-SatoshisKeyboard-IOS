@@ -3953,7 +3953,7 @@
 "sk.cekmece.tme" = "TME";
 "sk.cekmece.token.launch" = "TOKEN LANSMANI";
 "sk.cekmece.token.report" = "TOKEN KARNESİ";
-"sk.cekmece.trade" = "TRADE";
+"sk.cekmece.trade" = "İŞLEM";
 "sk.cekmece.train" = "TRAIN";
 "sk.cekmece.transparency" = "ŞEFFAFLIK";
 "sk.cekmece.true.mind" = "TRUE MIND";
@@ -3968,7 +3968,7 @@
 "sk.bolum.keyboard.workshop" = "KEYBOARD · WORKSHOP";
 "sk.bolum.ledgers" = "DEFTERLER";
 "sk.bolum.look.settings" = "GÖRÜNÜM · AYARLAR";
-"sk.bolum.market.trade" = "PİYASA · TRADE";
+"sk.bolum.market.trade" = "PİYASA · İŞLEM";
 "sk.bolum.me.account" = "PROFİL · HESAP";
 "sk.bolum.more.sk" = "DİĞER · SK";
 "sk.bolum.pro.btc" = "PRO · CRYPTOHIGHWAY";
@@ -4266,7 +4266,7 @@
 "sk.ajan.sozluk.lfa" = "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
 "sk.ajan.sozluk.mergeFall" = "Düşen tuşlar bir üst kademeye birleşir. Düşme hızı BTC'nin canlı bir dakikalık oynaklığını izler.";
 "sk.ajan.sozluk.manipulation" = "Manipülasyon modu emirlerinin fiyatı gerçekten oynattığı oyun içi bir piyasadır; sanal token lansmanları, pump'lar ve rug'lar.";
-"sk.ajan.sozluk.keeper" = "Tek bir Satoshi's Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, sahibinin kalkanının indiği bir gün el değiştirir.";
+"sk.ajan.sozluk.keeper" = "Tek bir Satoshi's Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, koruyucunun kalkanının indiği bir gün el değiştirir.";
 "sk.ajan.sozluk.perps" = "Perps akışı grafiğin yanında gerçek oyuncuların büyük açılışlarını ve likidasyonlarını gösterir. Herkes aynı akışı görür.";
 "sk.ajan.sozluk.chat" = "Fun sohbeti açıktır. Ranked'de sohbet yoktur.";
 "sk.ajan.sozluk.notifications" = "Üç bildirim: likidasyon yaklaşıyor, ödül indi, ilk 100'den düştün.";

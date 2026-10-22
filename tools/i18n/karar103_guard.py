@@ -99,8 +99,6 @@ ISTEK_ARKADAS = ("Requests", "İstekler")
 ONAYLI = set(BEKLENEN) - ONAY_BEKLEYEN
 # K2 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 TRADE_ISTISNA = {
-    ("Localizable.strings", "sk.cekmece.trade"): "Server aynası bekliyor (§A I13 → S1 «İŞLEM»; ayna.py --i18n, Server L3)",
-    ("Localizable.strings", "sk.bolum.market.trade"): "Server aynası bekliyor (§A I13 → S2 «PİYASA · İŞLEM»; ayna.py --i18n, Server L3)",
 }
 TAKAS_ONEK = ("barter.", "friends.barter", "errors.social.barter")
 TAKAS_ISTISNA = {
