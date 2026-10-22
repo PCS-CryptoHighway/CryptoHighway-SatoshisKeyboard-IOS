@@ -470,7 +470,12 @@ fi
 # 2026-10-11 · iOS Blok 201 (orkestra 0cfd5750, web/SK eksiltme): 452 + emir_201_guard (emir paneli 'isteğe bağlı' cümlesi web yerinde: TRAILING STOP altı · ⓘ terminal.orders · EN web ile aynı · TR onaysız defterde) = 453.
 # 2026-10-12 · iOS Blok 208 (orkestra d359141b, tf-203 karesi): 453 + sk_kapali_offline_guard (404 bayrak kapalı ≠ OFFLINE: Events · Arcade · MergeFall · BtcFall · Manipulation board · Kaynak İzi · Kata merdiveni `sk.m3.durum.kapali` der) = 454.
 # 2026-10-12 · iOS Blok 212 (orkestra d359141b, TR onay 4 §L iOS · KARAR 91 · 92): 454 + tr_onay4_guard (DURUŞ ODASI · DEĞİŞTİRİCİ · hata rolü sen · kâr al · kesme düz · ⓘ Pyth 0 · 19 satır onaysız defterde) = 455.
-NOBET_TABANI=455
+# 2026-10-15 · iOS Blok 224 (orkestra d359141b, SOR-S §L iOS · KARAR 92): 455 + sor_s_224_guard (oyuncu metni sen · hoş geldin · isteğe bağlı · Emirler · emir onayı terminal.order.placed · 46 satır onaysız defterde) = 456.
+# 2026-10-15 · iOS Blok 244 (orkestra 84ed88f2, TR onay 8 §B · KARAR 94): 456 + esya_244_guard (TR oyun eşyası «eşya» · item/ürün/nesne yalnız dar istisnada · Wallet = LFK boş hâli · tier adı çevrilmez · 55 satır onaysız defterde) = 457.
+# 2026-10-15 · iOS Blok 266 (orkestra 571a6c0f, KARAR 96 · denetim eşya-işlem §C): 457 + feda_266_guard (Reforge'da yakılan eşyanın TR sözü «feda» · «kurban» 0, hukuki metin adıyla hariç · proving.correction.rate üç kopya aynı · 19 satır onaysız defterde) = 458.
+# 2026-10-15 · iOS Blok 266 eki L2 (orkestra 571a6c0f, KARAR 98 · 99 · 101 · denetim rol sözü §A §B §D): 458 + rol_sozu_266_guard (buton 0 · yerleşmedi/tamamlanamadı 0 · tık yalnız adıyla · EN button = TR düğme · hukuki accept_terms sabit · 22 satır onaysız defterde) = 459.
+# 2026-10-15 · iOS Blok 266 eki 3 (orkestra 571a6c0f, KARAR 103 L1 · denetim KARAR 95 sayımı §A iOS): 459 + karar103_guard (TR trade/trading/trader 0, TRADE REFORGE ve Server aynası bekleyen 2 sk.* adıyla · alım-satım 0 · barter dışı takas 0, bekleyen sk.ajan adıyla · Pair Seç 0 · 20 satır onaysız defterde) = 460.
+NOBET_TABANI=460
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -132,7 +132,7 @@ struct ProSearchView: View {
             if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
                 DeleteItemSheet(
                     title: AppLocale.t("market.delete.title"),
-                    description: "This will remove your listing from the market.\n You can't undo this action.",
+                    description: AppLocale.t("market.delete.body"),
                     action: {
                         storeItemsVM.deleteStoreItem(id: item.id) {
                             activeSheet = nil

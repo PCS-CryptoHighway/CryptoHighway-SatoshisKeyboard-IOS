@@ -18,7 +18,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>Bu denemeye %%%1$d ile girdin. Aynı parça eşit seviyeli bir kurban ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler.</string>
+			<string>Bu denemeye %%%1$d ile girdin. Aynı parça aynı seviye bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler.</string>
 		</dict>
 	</dict>
 	<key>proving.foot.ham</key>

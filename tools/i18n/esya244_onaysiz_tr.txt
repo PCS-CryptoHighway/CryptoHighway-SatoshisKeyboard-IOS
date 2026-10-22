@@ -1,0 +1,10 @@
+# ONAYSIZ TR — KARAR 94 "eşya" (iOS Blok 244; nöbet esya_244_guard E1)
+# Kaynak: DENETIM-TR-ONAY-8-2026-10-15.md §B (55 satır, metin birebir). Oyun eşyası rolünün TR sözü
+# eşya (KARAR 94); item / Ürün / nesne bu rolde 0. Ayrı defter: sors224 S1 yasası "siz" içindir, bu
+# defter ise yeni rol sözünü taşır — onay 9 iki defteri ayrı okur. Yazan satırı ÇIKARMAZ (KARAR 81 c).
+# Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla (\n iki karakter).
+# Blok 248 (DENETIM-TR-ONAY-9 §B): 45 satır ONAY → çıktı. Kalan = Blok 248'in yazdığı metin (KARAR 81 c → onay 10):
+# §B DÜZELT 10 · §C «nesne» → eşya 5 · §D rol 5 (KARAR 95 işlem/bozdurma + Item Terminal; EN menu.row.itemTerminal da değişti).
+# Blok 260 (DENETIM-TR-ONAY-10-2026-10-15.md §A): 20/20 ONAY → çıktı; defterdeki her satır onaylı.
+# Kalan = Blok 260'ın yazdığı §B metni (KARAR 81 c → onay 13 başka göz). Anahtar Localizable.stringsdict'te.
+# Blok 261 (DENETIM-TR-ONAY-13-2026-10-15.md (B)): identity.piecesHeld ONAY → çıktı; defter boş.

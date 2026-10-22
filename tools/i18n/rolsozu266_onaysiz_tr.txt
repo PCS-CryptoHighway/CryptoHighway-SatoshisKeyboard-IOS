@@ -1,0 +1,9 @@
+# ONAYSIZ TR — KARAR 98 · 99 · 101 rol sözü (iOS Blok 266 eki L2; nöbet rol_sozu_266_guard R6)
+# Kaynak: DENETIM-ROL-SOZU-2026-10-15.md §A (b)(d) · §B (b) · §D (a), metin bayt bayt. tap birimi = vuruş ·
+# adlı denetime tap = dokun · button = düğme (buton 0; tuş yalnız klavye/aksiyon tuşu) · didn't settle =
+# tamamlanmadı. Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay okuması 16, başka göz.
+# Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla.
+# Onay 17 (DENETIM-TR-ONAY-17-IOS §B): 26 ONAY satırı çıktı (rol_sozu_266_guard ONAYLI, ters kural);
+# kalan 3 DÜZELT (KARAR 104 b · c: «Kapatılıyor…» · «TEKLİF VER» ×2) — yazan 266 eki, onay 18 başka göz.
+# Onay 17 §D-2 kuyruğu (KARAR 104 c; yazan 266 eki → onay 18):
+# Onay 18 (DENETIM-TR-ONAY-18-IOS §B): 4 ONAY — defter boş; rol_sozu_266_guard ONAYLI ters kural (satır dönerse 🔴).

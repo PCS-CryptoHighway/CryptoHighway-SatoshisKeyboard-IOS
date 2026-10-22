@@ -1,0 +1,8 @@
+# ONAYSIZ TR — SOR-S uygulaması (iOS Blok 224; KARAR 81'in iOS-yerli aynası; nöbet sor_s_224_guard D1)
+# Kaynak: DENETIM-SOR-S-2026-10-15.md §A/§B/§C (KARAR 92 'sen' · KARAR 57/78 tek söz). Metin denetimden
+# birebir. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) +
+# rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla. HUKUKİ S03 · S07 · S41 burada YOK (Reader).
+# Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla (\n iki karakter).
+# Blok 244: TR onay 8 (DENETIM-TR-ONAY-8-2026-10-15.md §A, Blok 238 başka göz) 40 satırı ONAY'ladı → çıktı.
+# Kalan 5 = DÜZELT: yeni metni Blok 238 yazdı (KARAR 81 c) → onay 9 (başka göz) bekler.
+# Blok 244 ek (Blok 248, DENETIM-TR-ONAY-9-2026-10-15.md §A): kalan 5 DÜZELT de ONAY → defter boş.

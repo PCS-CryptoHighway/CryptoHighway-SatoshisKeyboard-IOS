@@ -26,3 +26,5 @@
 #   kanonik listeden çıktı (eşya TR'de klavye; Server Blok 128). Sayılan Keyboard→Klavye
 #   satırları (4 CH + aynanın getirdiği sk.ors.defter.klavye · sk.ors.durum.kapali) artık
 #   ihlal değil, kural; kalan 6 = Orders ×5 · Store. Kazanç aynı commit'te kilitlendi.
+# 2026-10-15 · KARAR 103 (a)(b) (iOS Blok 266 eki 3): 'Trade' kanonik listeden çıktı (TR «İşlem» kural,
+#   karar103_guard K2). Sayı değişmez: 6 = Orders ×5 · Store (7 «İşlem» satırı ihlal değil).

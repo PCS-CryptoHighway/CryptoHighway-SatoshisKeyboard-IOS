@@ -1,0 +1,13 @@
+# ONAYSIZ TR — KARAR 103 trade = işlem (iOS Blok 266 eki 3; nöbet karar103_guard K5)
+# Kaynak: DENETIM-KARAR95-SAYIM-2026-10-15.md §A iOS I1–I12 · I14 (3) · I15 · I16 (B) · I17 · I18, metin bayt bayt.
+# trade/trading/trader 0 · Trade(s) adı = İşlem(ler) · nesnesiz fiil «işlem yap» · «alım-satım» 0 ·
+# barter dışı «takas» 0 · «Pro İşlem · Blockchain» · Select Pair = «Çift Seç» (orkestra ek satırı). Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay okuması, başka göz.
+# Satır = Localizable.strings anahtarı, tablodaki kaçışlarıyla.
+# Onay 18 (DENETIM-TR-ONAY-18-IOS §C): 19 ONAY çıktı (karar103_guard ONAYLI, ters kural); kalan 1 DÜZELT
+# «İşlem / İstek» (KARAR 104 b: eşyaya teklif/istek rolü ≠ emir defteri «Satış») — yazan 266 eki 4, onay 19 başka göz.
+# Onay 21 orkestra KARARI: «İşlem / İstek» → «İşlem / Teklif» (KARAR 104 b; «istek» arkadaşlık rolü) — onay 22.
+# Onay 21 §E-1 (orkestra KARARI, KARAR 104 b; yazan 266 eki 7 → onay 22):
+# Orkestra KARARI (Trade orta pili ayrı anahtar; yazan 266 eki 8 → onay 22):
+# Onay 26 (DENETIM-TR-ONAY-26-IOS): 6/6 ONAY — defter boş; karar103_guard ONAYLI ters kural (satır dönerse 🔴).
+# Orkestra KARARI (KARAR 104 b; yazan 266 eki 9 → sonraki onay):
+# Onay 34 (DENETIM-TR-ONAY-34-IOS §L): «Henüz Teklif Yok!» ONAY — defter boş; ters kural (satır dönerse 🔴).

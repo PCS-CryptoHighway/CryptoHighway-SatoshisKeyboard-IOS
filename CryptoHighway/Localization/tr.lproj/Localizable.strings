@@ -18,8 +18,8 @@
 "Human" = "İnsan";
 "Buy" = "Satın Al";
 "BUY" = "SATIN AL";
-"BID/ASK" = "TEKLİF/SOR";
-"Search..." = "Ara...";
+"BID/ASK" = "TEKLİF VER";
+"Search..." = "Ara…";
 "Delete" = "Sil";
 "Apply" = "Uygula";
 "common.seeAll" = "Tümünü Gör";
@@ -31,14 +31,14 @@
 "Create new account" = "Yeni hesap oluştur";
 "Name" = "İsim";
 "Email or phone" = "E-posta veya telefon";
-"Create Your Account" = "Hesabınızı Oluşturun";
+"Create Your Account" = "Hesabını Oluştur";
 "Already have an account?" = "Bir hesabın mı var?";
 
 //Create Password View
 "Create password" = "Şifre Oluştur";
 "Password" = "Şifre";
 "Confirm Password" = "Şifreyi Onayla";
-"Use at least 8 characters. A mix of letters and numbers works best" = "En az 8 karakter kullanın. Harf ve sayıların karışımı en iyi sonucu verir";
+"Use at least 8 characters. A mix of letters and numbers works best" = "En az 8 karakter kullan. Harf ve sayıların karışımı en iyi sonucu verir";
 
 //Story Pages
 "Continue" = "Devam Et";
@@ -53,7 +53,7 @@
 "Privacy Policy" = "Gizlilik Politikası";
 "Sign in" = "Giriş Yap";
 "Create a new account" = "Yeni bir hesap oluştur";
-"welcome_message" = "**CryptoHighway**'e\nHoşgeldiniz";
+"welcome_message" = "**CryptoHighway**'e\nHoş geldin";
 "Register" = "Kayıt Ol";
 
 //Sign In View
@@ -61,8 +61,8 @@
 "Remember Me" = "Beni Hatırla";
 // "Forgot Password?" duplicate — Plan §60.14.4 cleanup; tek tanım //Forgot Password View bölümünde ("Şifreni mi Unuttun?").
 "Sign In" = "Giriş Yap";
-"Sign In With Google" = "Google ile Oturum Açın";
-"Sign In With Apple" = "Apple ile Oturum Açın";
+"Sign In With Google" = "Google ile Giriş Yap";
+"Sign In With Apple" = "Apple ile Giriş Yap";
 "Don't you have an account?" = "Bir hesabın yok mu?";
 "Sign Up" = "Kayıt Ol";
 "Login Failed" = "Giriş Başarısız Oldu";
@@ -72,36 +72,36 @@
 
 //Start View
 "accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.";
-"welcome_user" = "CryptoHighway'e\n**Hoşgeldin %@**";
+"welcome_user" = "**CryptoHighway'e hoş geldin**\n%@";
 "start_description" = "Burada gerçek para yok.\nSanal $ asla satılmaz — oyunda kazanılır.";
 "Start" = "Başla";
 
 //Forgot Password View
 "Email address" = "E-posta adresi";
 "Forgot Password?" = "Şifreni mi Unuttun?";
-"You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address." = "Bu menüden CryptoHighway şifrenizi sıfırlayabilirsiniz. E-Posta adresinize bir doğrulama kodu gidecektir.";
+"You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address." = "Bu menüden CryptoHighway şifreni sıfırlayabilirsin. E-posta adresine bir doğrulama kodu gidecek.";
 "Send Code" = "Kodu Gönder";
-"Check your email" = "E-postanızı kontrol edin";
+"Check your email" = "E-postanı kontrol et";
 
 //Forgot Password Verify View
-"Please check your email" = "Lütfen e-postanızı kontrol edin";
+"Please check your email" = "Lütfen e-postanı kontrol et";
 "We've sent a code to" = "Kod gönderdiğimiz hesap";
 
 //Reset Password View
 "Reset Password" = "Şifreyi Sıfırla";
-"Your new password must be different from previous used password." = "Yeni şifreniz daha önce kullandığınız şifreden farklı olmalıdır.";
-"Use 8 or more characters with a mix of letters, numbers, and symbols." = "Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullanın.";
+"Your new password must be different from previous used password." = "Yeni şifren daha önce kullandığın şifreden farklı olmalı.";
+"Use 8 or more characters with a mix of letters, numbers, and symbols." = "Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullan.";
 "Password Changed" = "Şifre Değiştirildi";
-"Your password has been changed successfully" = "Şifreniz başarıyla değiştirildi";
+"Your password has been changed successfully" = "Şifren başarıyla değiştirildi";
 /* bkz. en.lproj aynı blok — üç cümle-anahtar SİLİNDİ, `auth.password.tip.*`
    ailesine tekilleşti (2026-08-17). */
 
 //Reset Password Success View
-"Your Password Has Been\nSuccessfully Changed" = "Şifreniz Başarıyla\nDeğiştirildi";
+"Your Password Has Been\nSuccessfully Changed" = "Şifren Başarıyla\nDeğiştirildi";
 
 //Connect Solana Wallet View
-"Connect your Solana wallet" = "Solana cüzdanınızı bağlayın";
-"Securely link a wallet to trade and\n manage your assets." = "Varlıklarınızı takas etmek ve\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.";
+"Connect your Solana wallet" = "Solana cüzdanını bağla";
+"Securely link a wallet to trade and\n manage your assets." = "İşlem yapmak ve varlıklarını\n yönetmek için bir cüzdanı güvenle bağla.";
 
 //CryptoHighway View
 "HighwayStores" = "HighwayStores";
@@ -114,10 +114,10 @@
 "Close\n Bear" = "Kapat\n Ayı";
 "Close\n Bull" = "Kapat\n Boğa";
 "Close\n All" = "Kapat\n Tümü";
-"Order Placed!\n You can view it in Open Orders" = "Sipariş Verildi!\n Açık Siparişlerde görüntüleyebilirsiniz";
+"Order Placed!\n You can view it in Open Orders" = "Emir Verildi!\nAçık Emirler'de görebilirsin.";
 "Action" = "Aksiyon";
 "market.leverageWarning.title" = "Güç Çarpanı Uyarısı";
-"You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizler dışında hareket ediyorsunuz";
+"You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizin dışında hareket ediyorsun";
 "Statistics are pulled from Binance API" = "İstatistikler Binance API'den çekilmektedir";
 
 //LeaderBoard view
@@ -144,35 +144,35 @@
 "Requests" = "İstekler";
 "Retry" = "Yeniden dene";
 "No requests yet" = "Henüz istek yok";
-"You will see your requests here once someone invites you." = "Birisi sizi davet ettiğinde isteklerinizi burada göreceksiniz.";
-"You’ll no longer see this player in your friends list." = "Artık bu oyuncuyu arkadaş listenizde görmeyeceksiniz.";
+"You will see your requests here once someone invites you." = "Biri seni davet ettiğinde isteklerini burada göreceksin.";
 
 //Inventory View
 "Inventory" = "Envanter";
-"No Items Yet" = "Henüz Ürün Yok";
+"No Items Yet" = "Henüz Eşya Yok";
 
 //Notifications View
 "All" = "Tümü";
 "MarketPlace" = "Pazar";
-"Trade" = "Trade";
+"Trade" = "İşlem";
 "Social" = "Sosyal";
 "System" = "Sistem";
 "Marketing" = "Pazarlama";
 "Notifications" = "Bildirimler";
 "Mark all as read" = "Hepsini okundu işaretle";
-"You Have No Notifications Yet" = "Yeni Bir Bildiriminiz Yok";
+"You Have No Notifications Yet" = "Henüz Bir Bildirimin Yok";
 
 //Profile View
-"Trade / Ask" = "Trade / Ask";
-"Sales / Bid" = "Satışlar / İstekler";
+"Trade / Ask" = "İşlem / Teklif";
+"Sales / Bid" = "Satışlar / Teklifler";
 
 //Trade View
-"Your Requests" = "Sizin İstekleriniz";
+"Your Requests" = "Tekliflerin";
+"trade.pill.requests" = "Teklifler";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
-"No Trade Yet!" = "Henüz Trade Yok!";
-"Loading more..." = "Daha fazlası yükleniyor...";
+"No Trade Yet!" = "Henüz İşlem Yok!";
+"Loading more..." = "Daha fazlası yükleniyor…";
 "Retry loading more" = "Daha fazlasını yüklemeyi yeniden dene";
-"No Requests Yet!" = "Henüz İstek Yok!";
+"No Requests Yet!" = "Henüz Teklif Yok!";
 "No Sales Yet!" = "Henüz Satış Yok!";
 
 //Wallet View
@@ -203,11 +203,11 @@
 "Code of Conduct" = "Davranış Kodu";
 "Follow Us" = "Bizi Takip Et";
 "Change Language" = "Dil Değiştir";
-"You can change the language to English or Turkish." = "Dili İngilizce veya Türkçe olarak değiştirebilirsiniz.";
+"You can change the language to English or Turkish." = "Dili İngilizce veya Türkçe olarak değiştirebilirsin.";
 "Notification Settings" = "Bildirim Ayarları";
-"Select which types of notifications you want to receive" = "Hangi bildirim türlerini almak istediğinizi seçin";
+"Select which types of notifications you want to receive" = "Hangi bildirim türlerini almak istediğini seç";
 "Update Password" = "Şifreyi Güncelle";
-"Enter your current password and choose a new one to update your account security." = "Hesap güvenliğinizi güncellemek için mevcut şifrenizi girin ve yeni bir şifre seçin.";
+"Enter your current password and choose a new one to update your account security." = "Hesap güvenliğini güncellemek için mevcut şifreni gir ve yeni bir şifre seç.";
 // "Version" duplicate — Plan §60.14.4 cleanup; tek tanım aşağıda ("Sürüm" — Apple official terminology).
 "Copied!" = "Kopyalandı!";
 "legal.rightsReserved" = "Tüm Hakları Saklıdır";
@@ -216,10 +216,9 @@
 //Terminal View
 "Caravan" = "Karavan";
 "Merchant" = "Tüccar";
-"This will remove your listing from the market.\n You can’t undo this action." = "Bu, listelemenizin piyasadan kaldırılmasına neden olacaktır.\n Bu işlemi geri alamazsınız.";
-"Item listed successfully!" = "Ürün başarıyla listelendi!";
-"No Items Yet!" = "Henüz Ürün Yok!";
-"Add a short note for the seller (optional)." = "Satıcı için not ekleyin (opsiyonel).";
+"Item listed successfully!" = "Eşya başarıyla listelendi!";
+"No Items Yet!" = "Henüz Eşya Yok!";
+"Add a short note for the seller (optional)." = "Satıcı için kısa bir not ekle (isteğe bağlı).";
 "Price" = "Değer";
 "Quantity" = "Adet";
 "Total" = "Toplam";
@@ -230,9 +229,9 @@
 "This action will affect open positions. Do you want to continue?" = "Bu aksiyon açık pozisyonları etkileyecek. Devam etmek istiyor musun?";
 
 //Onboarding View
-"Welcome to" = "Hoşgeldiniz";
+"Welcome to" = "Hoş geldin";
 "Ready to test your strategy skills?" = "Strateji yeteneklerini test etmeye hazır mısın?";
-"Get Started" = "Başlayın";
+"Get Started" = "Başla";
 
 //Error Messages - Firebase Auth
 //Auth hunisi arızaları — ADIMI BİLEN dil. Genel hata haritası burada yanlış
@@ -289,13 +288,13 @@
 "errors.refinement.targetItemNotFound" = "Eşya bulunamadı — sayfayı yenileyip tekrar dene.";
 "errors.refinement.notRefineable" = "Bu eşya reforge edilemez.";
 "errors.refinement.refineMasterInsufficient" = "RefineMaster seviyen bu hedef için yetersiz.";
-"errors.refinement.sacrificeRequired" = "Bir sacrifice eşyası seç ya da Copy Scroll'u aktif et.";
-"errors.refinement.sacrificeNotFound" = "Sacrifice eşyası bulunamadı — başka birini seç.";
-"errors.refinement.sacrificeTypeMismatch" = "Sacrifice, hedefle aynı eşya tipinde olmalı.";
-"errors.refinement.sacrificeSameStack" = "Reforge ettiğin stack'i aynı anda sacrifice edemezsin.";
-"errors.refinement.sacrificeLevelInvalid" = "Sacrifice seviyesi uygun değil — tier-floor ya da aynı seviye eşya seç.";
+"errors.refinement.sacrificeRequired" = "Bir feda eşyası seç ya da Copy Scroll'u aç.";
+"errors.refinement.sacrificeNotFound" = "Feda eşyası bulunamadı — başka bir tane seç.";
+"errors.refinement.sacrificeTypeMismatch" = "Feda, hedefle aynı eşya tipinde olmalı.";
+"errors.refinement.sacrificeSameStack" = "Reforge ettiğin yığının kendisini feda edemezsin.";
+"errors.refinement.sacrificeLevelInvalid" = "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.";
 "errors.refinement.copyScrollNotAllowed" = "Copy Scroll sadece Standard reforge (+0 → +9) için çalışır.";
-"errors.refinement.copyScrollInsufficient" = "Copy Scroll'un bitmiş — bunun yerine bir sacrifice eşyası seç.";
+"errors.refinement.copyScrollInsufficient" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
 "errors.refinement.boostScrollInsufficient" = "Yeterli Boost Scroll yok — boost sayısını azalt.";
 "errors.refinement.insufficientItem" = "Reforge için yeterli eşya yok.";
 
@@ -330,15 +329,15 @@
 "Purchase" = "Ödeme";
 
 //Auth Flow (commit e6d16b1)
-"Sign in to your account" = "Hesabınıza giriş yapın";
-"Sign in to your CryptoHighway account." = "CryptoHighway hesabınıza giriş yapın.";
-"Create your CryptoHighway account." = "CryptoHighway'de yeni hesabınızı oluşturun.";
-"Set your password" = "Şifrenizi belirleyin";
-"Set a new password" = "Yeni şifrenizi belirleyin";
+"Sign in to your account" = "Hesabına giriş yap";
+"Sign in to your CryptoHighway account." = "CryptoHighway hesabına giriş yap.";
+"Create your CryptoHighway account." = "CryptoHighway hesabını oluştur.";
+"Set your password" = "Şifreni belirle";
+"Set a new password" = "Yeni şifreni belirle";
 
 //Account Re-auth Alert
 "Confirm and Delete" = "Onayla ve Sil";
-"To permanently delete your account, please re-authenticate by entering your password." = "Hesabınızı kalıcı olarak silmek için lütfen şifrenizi tekrar girerek kimliğinizi doğrulayınız.";
+"To permanently delete your account, please re-authenticate by entering your password." = "Hesabını kalıcı olarak silmek için şifreni yeniden girip kimliğini doğrula.";
 
 //Onboarding tagline (commit 4c6ea54)
 "Train your focus. Build your streak." = "Odağını eğit. Streak'ini bas.";
@@ -366,12 +365,12 @@
 //CaravanSection
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
 "Virtual $ is earned by playing — never sold. Play daily to grow." = "Sanal $ oynayarak kazanılır — asla satılmaz. Her gün oyna, büyüt.";
-"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
+"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Aynı seviye feda + 5 Boost Scroll = %100 garantili.";
 
 //Sheet polish
 "Earn Virtual $ offline. Up to 12 hours accumulate." = "Çevrimdışı Sanal $ kazan. 12 saate kadar birikir.";
 "One chain a day. Each day stacks your drop pool." = "Günde bir zincir. Her gün drop havuzunu yığar.";
-"Activate Barbell in Wallet to start trading." = "Trading başlatmak için Cüzdan'dan Barbell'i aktif et.";
+"Activate Barbell in Wallet to start trading." = "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.";
 
 //Profile polish
 "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelikler aylık Gold + Boost Scroll + ekipman verir. Her upgrade sadece oynayarak ulaşılabilir — abonelikler sadece tırmanışı hızlandırır.";
@@ -413,11 +412,11 @@
 "Skip" = "Atla";
 "Sign In Again" = "Tekrar Giriş Yap";
 "Verify Code" = "Kodu Doğrula";
-"No items yet" = "Henüz item'iniz yok";
+"No items yet" = "Henüz eşya yok";
 "Unlock Streak\nwith Premium" = "Streak'in Kilidini\nPremium ile Aç";
 "Go Premium" = "Premium'a Geç";
 // "Current Password"/"New Password"/"Confirm New Password" Localizable'da zaten tanımlı (line 246, 104, 105) — yeni duplicate'ler eklenmedi
-"Item description" = "Ürün Açıklaması";
+"Item description" = "Eşya Açıklaması";
 
 //Pro tab + reachable error/empty states
 "Barbell Strategy Required" = "Barbell Stratejisi Gerekli";
@@ -486,7 +485,7 @@
 //Plan §60.14.5 PASS 14 (2026-04-27) — Comprehensive deeper page sync (229 missing key)
 
 "AGAIN." = "TEKRAR.";
-"Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
+"Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Aynı seviye feda + 5 Boost Scroll = %100 garantili.";
 "Attach" = "Ekle";
 "BUY FROM MARKET" = "MARKETTEN AL";
 "Barbell Strategy" = "Barbell Stratejisi";
@@ -507,7 +506,7 @@
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'u kovala.";
 "Each scroll = +5% chance" = "Her scroll = +%5 şans";
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
-"Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Kuşanılı Master'lar siz yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
+"Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
 "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
 "Four tiers. One progression." = "Dört tier. Tek ilerleme.";
@@ -534,12 +533,12 @@
 "No Keyboard Equipped" = "Klavye Kuşanılı Değil";
 "No active streak" = "Aktif streak yok";
 "No items in your\n inventory!" = "Envanterinde\n eşya yok!";
-"No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, alım-satıma başla.";
+"No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, işlem yapmaya başla.";
 "No offline earnings available yet. Come back later!" = "Henüz çevrimdışı kazanç yok. Sonra dön!";
 "positions.empty.title" = "Pozisyon bulunamadı.";
 "No rankings yet" = "Henüz sıralama yok";
 "No records yet" = "Henüz kayıt yok";
-"No sacrifice candidates" = "Kurban adayı yok";
+"No sacrifice candidates" = "Feda adayı yok";
 "No signal history yet" = "Henüz sinyal geçmişi yok";
 "ONE-TIME" = "TEK SEFER";
 "Open Gold packs" = "Gold paketlerini aç";
@@ -587,8 +586,8 @@
 "Same Stack" = "Aynı Stack";
 "Save Showcase" = "Showcase'i Kaydet";
 "Select Item to Reforge" = "Reforge için Eşya Seç";
-"Select Sacrifice" = "Kurban Seç";
-"Select Sacrifice Item" = "Kurban Eşya Seç";
+"Select Sacrifice" = "Feda Seç";
+"Select Sacrifice Item" = "Feda Eşyası Seç";
 "Select an Item to Reforge" = "Reforge için Eşya Seç";
 "Select items from your inventory" = "Envanterinden eşya seç";
 "Select preferred intervals" = "Tercih edilen aralıkları seç";
@@ -613,7 +612,7 @@
 "TRY AGAIN" = "TEKRAR DENE";
 "Take Profit" = "Take Profit";
 "Tap to start your first combo" = "İlk kombona başlamak için dokun";
-"Your Items" = "Eşyalarınız";
+"Your Items" = "Eşyaların";
 "Terminal" = "Terminal";
 "The Reader on The Keyboard" = "The Reader on The Keyboard";
 "Tier Floor" = "Tier Tabanı";
@@ -702,7 +701,7 @@
 "At least 8 characters." = "En az 8 karakter.";
 "Later" = "Sonra";
 "Opening the gate…" = "Kapı açılıyor…";
-"The gate didn't open. Check your connection and tap Start again." = "Kapı açılmadı. Bağlantını kontrol et ve Başla'ya tekrar bas.";
+"The gate didn't open. Check your connection and tap Start again." = "Kapı açılmadı. Bağlantını kontrol et ve Başla'ya tekrar dokun.";
 
 // Yetim hesap kurtarma — Firebase hesabı var, backend profili yarım kalmış.
 "Finish your profile" = "Profilini tamamla";
@@ -793,16 +792,16 @@
 "Chain Attacks" = "Zincir Saldırılar";
 "Master the chain" = "Zincirde ustalaş";
 "Ultimate" = "Ultimate";
-"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Sol tuş 1,9 sn parlar. Ultimate için dokun — komboyu harcar.";
+"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Sol düğme 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.";
 "Omegatsu" = "Omegatsu";
-"Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Ultimate'ten sonra sağ tuş parlar. 3,7 sn'lik boss fazına girmek için dokun.";
+"Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Ultimate'tan sonra sağ düğme parlar. 3,7 sn'lik boss fazına girmek için dokun.";
 "Timing" = "Zamanlama";
 "Windows last 1.9 s. Miss it, restart the chain." = "Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.";
 "Special Moves" = "Özel Hamleler";
 "Onegetsu" = "Onegetsu";
 "Right tap outside boss phase — instant +10 combo, costs $10,000." = "Boss fazı dışında sağ tuş — anında +10 kombo, bedeli $10.000.";
 "Drops" = "Droplar";
-"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu nadir item düşürebilir. Yüksek kombo = daha iyi şans.";
+"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.";
 "Score" = "Skor";
 "Combo + actions + timing." = "Kombo + hamleler + zamanlama.";
 "APS — Attacks Per Second" = "APS — Saniyedeki Vuruş";
@@ -812,9 +811,9 @@
 "Step 1 — Combo" = "Adım 1 — Kombo";
 "Tap and swipe to stack." = "Dokun ve kaydır, biriktir.";
 "Step 2 — Ultimate" = "Adım 2 — Ultimate";
-"Hit the glowing left button." = "Parlayan sol tuşa bas.";
+"Hit the glowing left button." = "Parlayan sol düğmeye bas.";
 "Step 3 — Omegatsu" = "Adım 3 — Omegatsu";
-"Right button glows. Tap fast." = "Sağ tuş parlar. Hızlı dokun.";
+"Right button glows. Tap fast." = "Sağ düğme parlar. Hızlı dokun.";
 "Step 4 — Collect" = "Adım 4 — Topla";
 "Earn score, collect drops, repeat." = "Skor kazan, dropları topla, tekrarla.";
 "Chain Mechanics" = "Zincir Mekaniği";
@@ -832,13 +831,13 @@
 "Common — Gold, Scrolls" = "Sıradan — Gold, Scroll'lar";
 "Rare — Standard +0" = "Nadir — Standart +0";
 "0.09%." = "%0,09.";
-"Epic — Any Item +3" = "Destansı — Herhangi Bir Item +3";
+"Epic — Any Item +3" = "Destansı — Herhangi Bir Eşya +3";
 "0.009%." = "%0,009.";
 "Legendary — Ancient / Primal" = "Efsanevi — Ancient / Primal";
 "Probability First" = "Önce Olasılık";
 "Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "Guaranteed Path" = "Garantili Yol";
-"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Eş seviye kurban + 5 Boost Scroll = %100.";
+"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Aynı seviye feda + 5 Boost Scroll = %100.";
 "Grinding Works" = "Emek İşler";
 "Every upgrade reachable through gameplay. No purchase required." = "Her yükseltmeye oynayarak ulaşılır. Satın alma şart değildir.";
 "Virtual Only" = "Yalnızca Sanal";
@@ -847,7 +846,7 @@
 "Gold is Virtual" = "Gold Sanaldır";
 "Earnable or purchasable. Used for Reforge and marketplace." = "Kazanılabilir ya da satın alınabilir. Reforge ve pazarda kullanılır.";
 "No Real-World Value" = "Gerçek Dünyada Değeri Yok";
-"All currencies and items stay inside the game." = "Tüm paralar ve item'lar oyunun içinde kalır.";
+"All currencies and items stay inside the game." = "Tüm paralar ve eşyalar oyunun içinde kalır.";
 "Streak Protocol & drop analysis" = "Streak Protokolü ve drop analizi";
 "Badge slots & loadout" = "Rozet yuvaları ve kuşam";
 "Passive earning hub" = "Pasif kazanç merkezi";
@@ -863,12 +862,12 @@
 "pro.zone.long.a11y" = "Reinforce — long pozisyon aç";
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   $ · OYUNDA KAZANILIR";
 "currency.rule.wallet" = "Asla satılmaz — oyunda kazanılır.";
-"equip.empty.title" = "Kuşanılacak item yok";
+"equip.empty.title" = "Kuşanılacak eşya yok";
 "equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Kombo yükseldikçe şans artar.";
-"equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada kuşanıp trade et.";
+"equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada kuşanıp işlem yap.";
 "equip.empty.cta" = "Laser Focus Again'i Aç";
 "sales.empty.title" = "Henüz satış yok";
-"sales.empty.reason" = "LFA'da kazandığın item'ler pazara konabilir — satışların burada görünür.";
+"sales.empty.reason" = "LFA'da kazandığın eşyalar pazara konabilir — satışların burada görünür.";
 "sales.empty.cta" = "Pazarı aç";
 "currency.rule.title" = "İki para. Tek kural.";
 "currency.p1x.name" = "SANAL $";
@@ -912,7 +911,7 @@
 "auth.gate.usernameTakenTitle" = "Bu kullanıcı adı az önce alındı";
 "auth.gate.usernameTakenBody" = "Sen avatarını seçerken başkası bu adı kaydetti. Yeni bir ad seç ve devam et.";
 "auth.gate.changeUsername" = "Kullanıcı adını değiştir";
-"trade.fault.rejectBid" = "Ret işlemi tamamlanamadı";
+"trade.fault.rejectBid" = "Ret tamamlanmadı";
 "trade.bid.cancel.a11y" = "Bu teklifi geri çek";
 "orders.mine.title" = "EMİRLERİM";
 "common.cancel" = "İptal";
@@ -926,7 +925,7 @@
    gorulen etiketlerin AYNISI: Sistem / Pazar / Trade / Pazarlama /
    Sosyal. Streak kanonik ad — cevrilmez. Ikinci kapi `common.notNow`. */
 "notifications.primer.title" = "Ne göndereceğiz";
-"notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, Trade, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
+"notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, İşlem, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
 "notifications.primer.cta" = "iOS'a şimdi sor";
 "notifications.disabled.title" = "Bildirimler kapalı";
 "notifications.disabled.body" = "Bunu kullanmak için iOS Ayarlar'dan bildirimleri aç.";
@@ -948,14 +947,14 @@
 "account.signOut" = "Çıkış yap";
 "account.confirmDelete" = "Onayla ve sil";
 "orders.mine.empty.title" = "Kilitli bir şeyin yok";
-"orders.mine.empty.body" = "Açık teklif Sanal $ bakiyeni, açık ilan item'ını tutar — dolana ya da sen geri çekene kadar. Şu an hiçbiri yok.";
+"orders.mine.empty.body" = "Açık teklif Sanal $ bakiyeni, açık ilan eşyanı tutar — dolana ya da sen geri çekene kadar. Şu an hiçbiri yok.";
 "orders.mine.empty.cta" = "Pazara git";
 "orders.mine.locks.p1x" = "%@ TUTULUYOR · süresi dolmaz";
-"orders.mine.locks.item" = "%d ITEM TUTULUYOR · süresi dolmaz";
+"orders.mine.locks.item" = "%d EŞYA TUTULUYOR · süresi dolmaz";
 "orders.mine.confirm.buy" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
-"orders.mine.confirm.sell" = "İlanı geri çekmek istiyor musun? Tuttuğu item'lar sana geri döner.";
+"orders.mine.confirm.sell" = "İlanı geri çekmek istiyor musun? Tuttuğu eşyalar sana geri döner.";
 "orders.mine.cancel.a11y" = "Bu emri geri çek";
-"orders.mine.fault.cancel" = "Geri çekme tamamlanamadı";
+"orders.mine.fault.cancel" = "Geri çekme tamamlanmadı";
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
 "notif.prefs.loadFailTitle" = "Bildirim ayarların yüklenemedi";
@@ -974,9 +973,9 @@
 "pulse.source.openOrders" = "TUTULUYOR";
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu Sanal $ sana geri döner.";
 "trade.bid.reject.confirm" = "Bu teklifi reddetmek istiyor musun? Tuttuğu Sanal $ teklif sahibine geri döner.";
-"trade.bid.accept.confirm" = "Bu teklifi kabul etmek istiyor musun? Item teklif sahibine gider, karşılığındaki Sanal $ sana gelir.";
-"trade.fault.cancelBid" = "Geri çekme tamamlanamadı";
-"trade.fault.acceptBid" = "Satış tamamlanamadı";
+"trade.bid.accept.confirm" = "Bu teklifi kabul etmek istiyor musun? Eşya teklif sahibine gider, karşılığındaki Sanal $ sana gelir.";
+"trade.fault.cancelBid" = "Geri çekme tamamlanmadı";
+"trade.fault.acceptBid" = "Satış tamamlanmadı";
 "account.delete.confirm.body" = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";
 "Open Orders" = "Açık Emirler";
 "Show" = "Göster";
@@ -1092,11 +1091,11 @@
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Mühürlü.";
 "The VIP hall is not open. When it is, your lifetime points will already be counted." = "VIP salonu açık değil. Açıldığında ömür boyu puanların çoktan sayılmış olacak.";
-"The market is not open. Items come from drops — free, for everyone, right now." = "Pazar açık değil. Item'lar drop'lardan gelir — ücretsiz, herkese, şu anda.";
+"The market is not open. Items come from drops — free, for everyone, right now." = "Pazar açık değil. Eşyalar drop'lardan gelir — ücretsiz, herkese, şu anda.";
 "Monthly plans. What they deliver is listed before you pay." = "Aylık planlar. Ne verdikleri, ödemeden önce yazılı.";
 "Season 1 closes soon. What you have already earned does not burn when it ends." = "Sezon 1 yakında kapanıyor. Zaten kazandığın şey, sezon bitince yanmaz.";
 "Season 1 closes soon. Buy the lane now and what you have already earned on it stays yours." = "Sezon 1 yakında kapanıyor. Şeridi şimdi al; üzerinde zaten kazandığın şey senin kalır.";
-"The top lane is bought once and never closes. Gold and items only — never Virtual $." = "Üst şerit bir kez alınır ve asla kapanmaz. Yalnız Gold ve item — asla Sanal $.";
+"The top lane is bought once and never closes. Gold and items only — never Virtual $." = "Üst şerit bir kez alınır ve asla kapanmaz. Yalnız Gold ve eşya — asla Sanal $.";
 "Your VIP rank is permanent — perks activate while your membership is active." = "VIP rütben kalıcıdır — perkler üyeliğin aktifken çalışır.";
 "Activate with Membership" = "Üyelikle etkinleştir";
 "purchase.fault.titlePaid" = "Ödemen alındı";
@@ -1110,7 +1109,7 @@
 
 /* N-06 (2026-08-11) — bkz. en.lproj açıklaması. */
 "notif.fallback.title" = "Bildirim";
-"notif.fallback.body" = "Yeni bir mesajınız var";
+"notif.fallback.body" = "Yeni bir mesajın var";
 
 /* N-07 (2026-08-11) */
 "errors.auth.reauthFailed" = "Kimlik doğrulaması başarısız oldu.";
@@ -1132,10 +1131,11 @@
 "settings.upgrade.body" = "Yol için erzak — isteğe bağlı, her zaman.";
 
 /* 2026-08-12 — Forge ateş-öncesi bedel üçlüsü (bkz. en.lproj).
-   "Boost Parşömeni" ve "Copy Scroll" oyun-içi eşya adları; [K] sınıfında
-   değiller ama mevcut çevirilerle tutarlı tutuldu. */
-"forge.chance.miss.cost" = "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve Boost Parşömenleri yanar — eşyan seviyesini korur.";
-"forge.chance.path.hundred" = "Eşit seviye feda + 5 Boost Parşömeni bunu %%100'e çıkarır.";
+   "Boost Scroll" ve "Copy Scroll" oyun-içi eşya adları; [K] sınıfında
+   değiller ama mevcut çevirilerle tutarlı tutuldu. 2026-10-15 KARAR 57 (Onay 18
+   D-4): aynı eşya tek ad — eski TR «Boost Parşömeni» → «Boost Scroll». */
+"forge.chance.miss.cost" = "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve yüklediğin her Boost Scroll yanar — eşyan seviyesini korur.";
+"forge.chance.path.hundred" = "Aynı seviye feda + 5 Boost Scroll bunu %%100'e çıkarır.";
 "forge.chance.deterministic" = "%%100 koşulları sağlandı. Bu deneme deterministik — kura değil.";
 
 /* 2026-08-22 — Forge para beyanı (bkz. en.lproj, PK-compliance-07).
@@ -1194,11 +1194,11 @@
 /* Forge rehberi — denetimin en zayıf güven eşiği (ADIM 3) */
 "forge.tut.title" = "Quantum Reforge";
 "forge.tut.hero.title" = "Sayıyı ödemeden önce görürsün.";
-"forge.tut.hero.desc" = "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye kurban ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.";
+"forge.tut.hero.desc" = "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye feda ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.";
 "forge.tut.gate.title" = "Bunların hepsinden önce: RefineMaster";
 "forge.tut.gate.subtitle" = "Önce gelen kapı";
 "forge.tut.gate.row.title" = "RefineMaster seviyesi";
-"forge.tut.gate.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge butonu ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.";
+"forge.tut.gate.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.";
 "forge.tut.cost.title" = "Neye mal olur";
 "forge.tut.cost.subtitle" = "Taahhütten önce bilinir";
 "forge.tut.cost.p1x.title" = "$";
@@ -1209,28 +1209,28 @@
 "forge.tut.rate.subtitle" = "Üç parça, toplanır";
 "forge.tut.rate.base.title" = "Taban";
 "forge.tut.rate.base.desc" = "Standard 100'dür. Paragon 99'dan başlar ve %25 tabanına iner. Ancient ve Primal o tabanda durur.";
-"forge.tut.rate.sacrifice.title" = "Aynı seviye kurban";
-"forge.tut.rate.sacrifice.desc" = "+50; Paragon ve üstü hedeflerde. Tier tabanı kurban kabul edilir ama hiçbir şey eklemez.";
+"forge.tut.rate.sacrifice.title" = "Aynı seviye feda";
+"forge.tut.rate.sacrifice.desc" = "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.";
 "forge.tut.rate.boost.title" = "Boost Scroll";
 "forge.tut.rate.boost.desc" = "Her biri +5, en fazla beş, toplam +25. Beşinciden sonrası dikkate alınmaz.";
 "forge.tut.path.title" = "100 yolu";
 "forge.tut.path.subtitle" = "Oyundaki en kötü tabanda bile ulaşılır";
 "forge.tut.path.math.title" = "25 + 50 + 25";
-"forge.tut.path.math.desc" = "Taban şans, aynı seviye kurban, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.";
+"forge.tut.path.math.desc" = "Taban şans, aynı seviye feda, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.";
 "forge.tut.path.transition.title" = "Tek istisna";
 "forge.tut.path.transition.desc" = "Standard +9 → Paragon +0 geçişi Copy Scroll kabul etmez. Gerçek bir +9 getir.";
 "forge.tut.fail.title" = "Iskalarsa";
 "forge.tut.fail.subtitle" = "Kaybettiğin her şey, tek listede";
 "forge.tut.fail.spent.title" = "Sanal $ ve Gold zaten harcanmıştır";
 "forge.tut.fail.spent.desc" = "İkisi de zardan önce alınır ve ıskada hiçbiri geri gelmez.";
-"forge.tut.fail.burned.title" = "Kurban ve parşömenler yanar";
+"forge.tut.fail.burned.title" = "Feda ve parşömenler yanar";
 "forge.tut.fail.burned.desc" = "Feda edilen eşya ve yüklediğin her Boost Scroll tükenir.";
 "forge.tut.fail.preserved.title" = "Eşyan düşmez";
 "forge.tut.fail.preserved.desc" = "Hedef, tam olarak olduğu seviyede kalır. Bu Reforge'da seviye düşmesi yoktur.";
 "forge.tut.transparency.title" = "Neler açıklanır";
 "forge.tut.transparency.subtitle" = "Ve nerede görebilirsin";
 "forge.tut.transparency.rate.title" = "Oran, dokunuştan önce";
-"forge.tut.transparency.rate.desc" = "Etkin yüzde, denemeyi kurarken Reforge butonunun üstünde durur.";
+"forge.tut.transparency.rate.desc" = "Etkin yüzde, denemeyi kurarken Reforge düğmesinin üstünde durur.";
 "forge.tut.transparency.determinism.title" = "Kesinleşmiş bir sonuç vardır";
 "forge.tut.transparency.determinism.desc" = "100'de sonuç sabittir, çekilmez.";
 "forge.tut.transparency.currency.title" = "Buradaki hiçbir şey gerçek para değil";
@@ -1252,20 +1252,20 @@
 "tier.tut.paragon.desc" = "Zarın dişini gösterdiği yer. Dipte %99; ondan sonra her basamakta %0,0748 eriyor. Paragon'un tepesine varmadan çok önce temel şans %25 tabanına oturur.";
 "tier.tut.paragon.example" = "Paragon +0 → Paragon +1";
 "tier.tut.ancient.range" = "+0 → +9999";
-"tier.tut.ancient.desc" = "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye kurbanı +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.";
+"tier.tut.ancient.desc" = "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye feda +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.";
 "tier.tut.ancient.example" = "Ancient +0 → Ancient +1";
 "tier.tut.primal.range" = "MAX";
 "tier.tut.primal.desc" = "Merdivenin sonu. Reforge, tek bir kuruş almadan denemeyi reddeder.";
 "tier.tut.primal.example" = "Primal Ancient Keyboard";
 "tier.tut.rules.header" = "TERFİ KURALLARI";
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
-"tier.tut.rule.paragon.desc" = "Copy Scroll'un karşılayamadığı tek geçiş. Burada gerçek bir eş-seviye eşya yanar.";
+"tier.tut.rule.paragon.desc" = "Copy Scroll'un karşılayamadığı tek geçiş. Burada aynı seviye gerçek bir eşya yanar.";
 "tier.tut.rule.ancient.title" = "Paragon +999 → Ancient +0";
-"tier.tut.rule.ancient.desc" = "Sıradan basamak. Tier tabanı kurban yeter; aynı seviye kurbanı +50 ekler.";
+"tier.tut.rule.ancient.desc" = "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.";
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
 "tier.tut.rule.primal.desc" = "Aynı kurallar, son kez. Primal tavandır.";
 "tier.tut.rule.max.title" = "Primal Ancient";
-"tier.tut.rule.max.desc" = "MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge butonu ölür.";
+"tier.tut.rule.max.desc" = "MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge düğmesi ölür.";
 "tier.tut.rule.refinemaster.title" = "Her basamağı RefineMaster açar";
 "tier.tut.rule.refinemaster.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — tepede değil, +0'dan itibaren. Yalnız RefineMaster'ın kendisi bu kapıdan muaftır. Omegatsu'dan düşer.";
 "tier.tut.footer.line" = "Bu merdiven tek bir yerde tırmanılır.";
@@ -1311,9 +1311,9 @@
 /* LFA Rank — bir şeyin satın alınamadığını kanıtlayan tek yüzey (ADIM 6) */
 "lfa.rank.passed.line" = "GEÇİLDİN · %1$@ · #%2$d → #%3$d";
 "lfa.rank.rival.line" = "RAKİP · %1$@ · BU HAFTA %2$d. KEZ ÖNÜNDE";
-"lfa.rank.above.line" = "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE";
+"lfa.rank.above.line" = "ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE";
 "lfa.rank.above.top" = "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK";
-"lfa.rank.above.you" = "SEN · #%1$d · %2$d TIK";
+"lfa.rank.above.you" = "SEN · #%1$d · %2$d VURUŞ";
 "lfa.rank.axis.headline" = "Bu tablo satın alınamaz.";
 "lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Taç, arma, unvan ve renk kuşanılır — puanlanmaz; eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
 "lfa.rank.empty.title" = "Henüz sıralama yok";
@@ -1345,9 +1345,9 @@
 "friends.requests.empty.reason" = "Başka oyunculardan gelen istekler buraya düşer. Sen de gönderebilirsin.";
 "gift.sheet.sent" = "Gitti. Artık onun.";
 "gift.sheet.empty.cta" = "KAZANMAYA GİT";
-"gift.sheet.pick" = "Göndermek için bir nesne seç.";
+"gift.sheet.pick" = "Göndermek için bir eşya seç.";
 "barter.sheet.title" = "TAKAS";
-"barter.sheet.reason" = "Nesneye nesne. Para yok, gerçek parayla alınan da yok.";
+"barter.sheet.reason" = "Eşyaya eşya. Para yok, gerçek parayla alınan da yok.";
 "barter.sheet.yours" = "SENİN TARAFIN";
 "barter.sheet.theirs" = "ONUN TARAFI";
 "barter.sheet.theirs.count" = "masada %d kalem";
@@ -1360,9 +1360,9 @@
 "barter.sheet.warn.reset" = "Tarafını değiştirmek İKİ kilidi birden açar. Amaç bu — kimse sen kabul ettikten sonra masayı değiştiremez.";
 "barter.sheet.cancel" = "TEKLİFİ İPTAL ET";
 "barter.sheet.done" = "Takas oldu. Envanterine bak.";
-"barter.sheet.empty" = "Henüz takas edecek bir şey yok. Kazanılan nesneler burada görünür.";
+"barter.sheet.empty" = "Henüz takas edecek bir şey yok. Kazanılan eşyalar burada görünür.";
 "barter.sheet.empty.cta" = "KAZANMAYA GİT";
-"barter.sheet.pick" = "En az bir nesne seç.";
+"barter.sheet.pick" = "En az bir eşya seç.";
 "chat.title" = "DÜNYA";
 "chat.placeholder" = "bir şey söyle";
 "chat.send" = "GÖNDER";
@@ -1389,13 +1389,13 @@
 "loading.chat" = "KANAL AÇILIYOR";
 "page.chat" = "Dünya Sohbeti";
 "menu.market" = "Piyasa";
-"a11y.simulated" = "Sanal dolar — oyun içi işlem, gerçek alım satım yok";
+"a11y.simulated" = "Sanal dolar — oyun içi işlem, gerçek para yok";
 "chart.empty.noData" = "Bu aralık için henüz fiyat geçmişi yok. Piyasa aktıkça dolar.";
 "friends.barter.cta" = "TAKAS";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
 "gift.sheet.cta" = "GÖNDER";
-"gift.sheet.empty" = "Henüz hediye edecek bir şey yok. Kazanılan nesneler burada görünür.";
-"gift.sheet.reason" = "Yalnız kazandığın nesneler hediye edilebilir. Gerçek parayla alınan sende kalır.";
+"gift.sheet.empty" = "Henüz hediye edecek bir şey yok. Kazanılan eşyalar burada görünür.";
+"gift.sheet.reason" = "Yalnız kazandığın eşyalar hediye edilebilir. Gerçek parayla alınan sende kalır.";
 "gift.sheet.title" = "HEDİYE GÖNDER";
 "friends.gift.cta" = "HEDİYE";
 "friends.add.error.empty" = "Önce bir kullanıcı adı yaz.";
@@ -1441,7 +1441,6 @@
 // C5 — TR'de eksik olan TEK gerçek çeviri (2026-08-12). Friends yüzeyi bugün
 // FeatureGate ile mühürlü, yani ulaşılamıyor; yine de TR cihazda İngilizce
 // basacak bir dize bırakmak karışık-dil borcudur.
-"You'll no longer see this player in your friends list." = "Bu oyuncuyu artık arkadaş listende görmeyeceksin.";
 
 // Y-07 (2026-08-12) — lock-step karşılığı.
 "errors.backend.productNotDeliverable" = "Bu ürün artık satışta değil. Ödemen alınmadı — alındıysa Satın Alımları Geri Yükle onu sonuçlandırır.";
@@ -1472,14 +1471,14 @@
 "empty.market.signalLost.title" = "Sinyal Kayboldu";
 "empty.market.cta.retry" = "TEKRAR DENE";
 "empty.market.title" = "Kervan Yeniden Yükleniyor";
-"empty.market.body" = "Şu an meydanda ilan yok. Meydan senin — bir item listele ya da birazdan dön.";
+"empty.market.body" = "Şu an meydanda ilan yok. Meydan senin — bir eşya listele ya da birazdan dön.";
 "empty.market.body.filtered" = "Bu aramaya uyan ilan yok. Filtreleri temizle — meydan senin.";
 "empty.market.cta.clearFilters" = "FİLTRELERİ TEMİZLE";
 "empty.market.cta.refresh" = "MEYDANI TAZELE";
 
 /* E-03 lock-step. "LFA", "combo", "drop" ÇEVRİLMEZ (F3.1 [K]). */
-"empty.wallet.items.title" = "Henüz item yok";
-"empty.wallet.items.body" = "Drop kazanmak için LFA oyna — nadir kombo, nadir item.";
+"empty.wallet.items.title" = "Henüz eşya yok";
+"empty.wallet.items.body" = "Drop kazanmak için LFA oyna — nadir kombo, nadir eşya.";
 
 /* E-05 lock-step. "Gold" ve "P1X" ÇEVRİLMEZ (F3.1 [K]). */
 "insufficient.cta.getGold" = "Gold Al";
@@ -1509,7 +1508,7 @@
 "activity.lfa.focusLoop" = "ODAK DÖNGÜSÜ";
 "activity.lfa.enter" = "LFA'YA GİR";
 "activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
-"activity.market.subtitle" = "Pro Trading · Blockchain";
+"activity.market.subtitle" = "Pro İşlem · Blockchain";
 "activity.market.simNote" = "Gerçek fiyatlar. Sanal para. Kararlar senin.";
 "activity.market.gameplayOnly" = "● CANLI VERİ · SANAL $";
 "activity.market.open" = "PİYASAYI AÇ";
@@ -1788,7 +1787,7 @@
 "activity.dailyReturn.dayYours" = "Gün %d hâlâ senin.";
 
 // ── SKILL ADIM-6 gruplar-arası hükümler (2026-08-14) ──
-"purchase.subs.wiifm" = "Item'lar senin, günler değil.";
+"purchase.subs.wiifm" = "Eşyalar senin, günler değil.";
 "lfa.card.wiifm" = "Zincir vur. Drop kazan.";
 
 // ── SKILL ADIM-6 Parti 1A (2026-08-14) ──
@@ -1808,7 +1807,7 @@
 "lfa.equipment.hero" = "Kazanılmış teçhizat. Keskin zincir.";
 "lfa.mr.peakAps" = "ZİRVE VURUŞ/SN";
 "caravan.gold.blurb" = "Reforge yakıtı. Pazar parası.";
-"subs.p1xRule" = "Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve item'lar takas görür.";
+"subs.p1xRule" = "Sanal $ asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve eşyalar el değiştirir.";
 "subs.p1xRuleShort" = "Sanal $ asla satılmaz.";
 "SEALED" = "MÜHÜRLÜ";
 "trade.locked.title" = "Mod belirler";
@@ -1828,8 +1827,8 @@
 "carousel.trust.eyebrow" = "◇  İKİ PARA. TEK KURAL.  ◇";
 
 // ── ADIM-6 Parti 1B-2 (2026-08-14) ──
-"pair.owned.emptyTitle" = "Henüz item yok.";
-"pair.owned.buyFirst" = "İLK ITEM'I AL";
+"pair.owned.emptyTitle" = "Henüz eşya yok.";
+"pair.owned.buyFirst" = "İLK EŞYAYI AL";
 "loading.firstMaster" = "İLK USTA";
 "loading.barter" = "MASA AÇILIYOR";
 "loading.witness" = "Vitrin kaydı okunuyor";
@@ -1855,8 +1854,8 @@
 "forge.status.rmRequired.owned" = "RefineMaster +%d gerekli (seninki +%d)";
 "forge.status.rmRequired.none" = "RefineMaster +%d gerekli — drop'lardan kazan";
 "forge.status.scroll.out" = "Copy Scroll kalmadı";
-"forge.status.scroll.ready" = "Copy Scroll hazır — Reforge'a bas";
-"forge.status.pickSacrifice" = "Bir kurban item seç ya da Copy Scroll'u aç";
+"forge.status.scroll.ready" = "Copy Scroll hazır — Reforge'a dokun";
+"forge.status.pickSacrifice" = "Bir feda eşyası seç ya da Copy Scroll'u aç";
 "pass.unlockPremium" = "Premium Pass'i Aç";
 "pass.unlockPremium.priced" = "Premium Pass'i Aç — %@";
 "identity.hail.held" = "DŌJŌ YERİNİ TUTTU";
@@ -1900,66 +1899,66 @@
 "guide.gold.i2" = "Reforge maliyeti + oyuncu pazarının para birimi";
 "guide.gold.i3" = "Laser Focus Again seanslarından da düşer (sıradan-günlük)";
 "guide.subs.title" = "ABONELİKLER";
-"guide.subs.i1" = "Basic: girişte 1.500 Gold + bir item + altı scroll — sonra her ay 1.500 Gold";
-"guide.subs.i2" = "Premium: girişte tüm taban itemlar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden";
-"guide.subs.i3" = "Pro: girişte tüm taban ve fonksiyon itemları Paragon +0 + iki Master — ikinci ay Standard'a döner";
+"guide.subs.i1" = "Basic: girişte 1.500 Gold + bir eşya + altı scroll — sonra her ay 1.500 Gold";
+"guide.subs.i2" = "Premium: girişte tüm taban eşyalar Standard + APS Master — sonra 4.000 Gold ve taban set yeniden";
+"guide.subs.i3" = "Pro: girişte tüm taban ve fonksiyon eşyaları Paragon +0 + iki Master — ikinci ay Standard'a döner";
 "guide.subs.i4" = "Ultimate: girişte her şey Paragon +0 + dört Master";
 "guide.drop.title" = "DROP SİSTEMİ";
-"guide.drop.i1" = "Her 3,7 sn'lik Omegatsu seansından sonra item düşebilir";
+"guide.drop.i1" = "Her 3,7 sn'lik Omegatsu seansından sonra eşya düşebilir";
 "guide.drop.i2" = "%98,9: hiçbir şey düşmez · %1,0: Gold veya Scroll (Basic)";
-"guide.drop.i3" = "%0,0999: herhangi bir item, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal";
+"guide.drop.i3" = "%0,0999: herhangi bir eşya, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal";
 "guide.drop.i4" = "Kombo oranı yükseltir — taban oran tavan değil tabandır";
 "guide.drop.i5" = "Abonelik teçhizatı ilk gün teslim eder — disiplin yine senin kazanacağın şey.";
 "guide.forge.title" = "QUANTUM REFORGE";
-"guide.forge.i1" = "Itemları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
-"guide.forge.i2" = "Gold + Sanal $ + feda item + kuşanılı Laser Focus Again Villain gerekir";
+"guide.forge.i1" = "Eşyaları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
+"guide.forge.i2" = "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir";
 "guide.forge.i3" = "Boost Scroll +%5 başarı şansı ekler (en çok +%25)";
-"guide.forge.i4" = "Copy Scroll feda itemın yerine geçer (feda koruması)";
+"guide.forge.i4" = "Copy Scroll feda eşyasının yerine geçer (feda koruması)";
 
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — sayılar tier-grant
 // config'le birebir; [K] adlar (Gold · Paragon · Master · Boost/Copy Scroll ·
 // APS · Fire · Omegatsu · Ultimate · Standard) TR'de de EN yaşar. ──
 "subs.basic.badge" = "GİRİŞ";
-"subs.basic.desc" = "En küçük gerçek taahhüt. İlk gün bir item ve altı scroll — sonra her ay aynı Gold.";
+"subs.basic.desc" = "En küçük gerçek taahhüt. İlk gün bir eşya ve altı scroll — sonra her ay aynı Gold.";
 "subs.basic.fp1" = "1.500 Gold";
-"subs.basic.fp2" = "Reforge'a hazır 1 Equipment item";
+"subs.basic.fp2" = "Reforge'a hazır 1 Equipment eşya";
 "subs.basic.fp3" = "3x Boost Scroll (+%5 reforge başarısı)";
 "subs.basic.fp4" = "3x Copy Scroll (+8'e kadar fedayı korur)";
 "subs.basic.em1" = "1.500 Gold";
 "subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
 "subs.basic.activated" = "BASIC AKTİF";
-"subs.basic.ok1" = "1.500 Gold + item ve scroll'lar";
+"subs.basic.ok1" = "1.500 Gold + eşya ve scroll'lar";
 "subs.premium.badge" = "TAM TABAN SET";
 "subs.premium.desc" = "Tam taban set, reforge edilmiş ve teslim. Teslim etmediği şey streak — o hâlâ direksiyonda 14 gün.";
 "subs.premium.fp1" = "4.000 Gold";
-"subs.premium.fp2" = "Her taban Item Standard +0 — 1'er adet (Paragon değil)";
+"subs.premium.fp2" = "Her taban eşya Standard +0 — 1'er adet (Paragon değil)";
 "subs.premium.fp3" = "APS Master +0";
 "subs.premium.fp4" = "10x Boost Scroll + 5x Copy Scroll";
 "subs.premium.em1" = "4.000 Gold";
-"subs.premium.em2" = "Her taban Item +0 — 1'er adet";
+"subs.premium.em2" = "Her taban eşya +0 — 1'er adet";
 "subs.premium.em3" = "5x Boost Scroll + 3x Copy Scroll";
 "subs.premium.activated" = "PREMIUM AKTİF";
-"subs.premium.ok1" = "4.000 Gold + her taban Item";
+"subs.premium.ok1" = "4.000 Gold + her taban eşya";
 "subs.pro.badge" = "PARAGON +0 SET";
-"subs.pro.desc" = "Her item ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.";
+"subs.pro.desc" = "Her eşya ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.";
 "subs.pro.fp1" = "22.500 Gold";
-"subs.pro.fp2" = "Her Item Paragon +0 — 1'er adet";
+"subs.pro.fp2" = "Her eşya Paragon +0 — 1'er adet";
 "subs.pro.fp3" = "APS Master + Omegatsu Master, Paragon +0";
 "subs.pro.fp4" = "15x Boost Scroll + 8x Copy Scroll";
 "subs.pro.em1" = "22.500 Gold";
-"subs.pro.em2" = "Her taban Item +0 — 1'er adet";
+"subs.pro.em2" = "Her taban eşya +0 — 1'er adet";
 "subs.pro.em3" = "APS Master +0";
 "subs.pro.em4" = "8x Boost Scroll + 5x Copy Scroll";
 "subs.pro.activated" = "PRO AKTİF";
-"subs.pro.ok1" = "22.500 Gold + Paragon Item'lar";
+"subs.pro.ok1" = "22.500 Gold + Paragon eşyalar";
 "subs.ultimate.badge" = "MAKS BUFF — İLK GÜN";
-"subs.ultimate.desc" = "Her item ve her master, Paragon +0'da teslim. Endgame seti.";
+"subs.ultimate.desc" = "Her eşya ve her master, Paragon +0'da teslim. Endgame seti.";
 "subs.ultimate.fp1" = "225.000 Gold";
-"subs.ultimate.fp2" = "Her Item Paragon +0 — 1'er adet";
+"subs.ultimate.fp2" = "Her eşya Paragon +0 — 1'er adet";
 "subs.ultimate.fp3" = "APS + Fire + Omegatsu + Ultimate Master, Paragon +0";
 "subs.ultimate.fp4" = "20x Boost Scroll + 10x Copy Scroll";
 "subs.ultimate.em1" = "225.000 Gold";
-"subs.ultimate.em2" = "Her Item Paragon +0 — 1'er adet";
+"subs.ultimate.em2" = "Her eşya Paragon +0 — 1'er adet";
 "subs.ultimate.em3" = "APS + Fire Master, Paragon +0";
 "subs.ultimate.em4" = "15x Boost Scroll + 10x Copy Scroll";
 "subs.ultimate.activated" = "ULTIMATE AKTİF";
@@ -1998,9 +1997,9 @@
 /* W7 Y-01k — OrderHub nesri [Ç]; reader.loading.title [K] — kanonik sahne
    adı, BİLEREK EN (The Reader kimliği çevrilmez, F3.1) */
 "orderhub.percapita.explain" = "Sıralama kişi başı disiplinle — büyüklüğü ne olursa olsun her Order kazanabilir.";
-"orderhub.feeds.line" = "Her zincir, her trade %@ saflarını besler. Yalnız değilsin.";
+"orderhub.feeds.line" = "Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.";
 /* orderhub.feeds.quiet — `feeds.line`in KANITSIZ hâli (EN ikiziyle lock-step) */
-"orderhub.feeds.quiet" = "Her zincir, her trade %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.";
+"orderhub.feeds.quiet" = "Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.";
 "orderhub.away.one" = "1 gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "orderhub.away.many" = "%d gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "reader.loading.title" = "The Reader on The Keyboard";
@@ -2021,14 +2020,14 @@
 "lfa.tut.basics.combo.d" = "Komboyu olabildiğince yükselt.";
 "lfa.tut.chain.title" = "Zincir Saldırıları";
 "lfa.tut.chain.sub" = "Zincire hükmet";
-"lfa.tut.chain.ulti.d" = "Sol tuş 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.";
-"lfa.tut.chain.omeg.d" = "Ultimate'tan sonra sağ tuş parlar. 3,7 sn'lik boss fazına girmek için dokun.";
+"lfa.tut.chain.ulti.d" = "Sol düğme 1,9 sn parlar. Ultimate için dokun — komboyu tüketir.";
+"lfa.tut.chain.omeg.d" = "Ultimate'tan sonra sağ düğme parlar. 3,7 sn'lik boss fazına girmek için dokun.";
 "lfa.tut.chain.timing.t" = "Zamanlama";
 "lfa.tut.chain.timing.d" = "Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.";
 "lfa.tut.moves.title" = "Özel Hamleler";
 "lfa.tut.moves.sub" = "Skorunu yükselt";
 "lfa.tut.moves.drops.t" = "Drop'lar";
-"lfa.tut.moves.drops.d" = "Omegatsu nadir item düşürebilir. Yüksek kombo = daha iyi şans.";
+"lfa.tut.moves.drops.d" = "Omegatsu nadir eşya düşürebilir. Yüksek kombo = daha iyi şans.";
 "lfa.tut.moves.score.t" = "Skor";
 "lfa.tut.moves.score.d" = "Kombo + aksiyonlar + zamanlama.";
 "lfa.tut.moves.aps.t" = "APS — Saniyedeki Vuruş";
@@ -2038,9 +2037,9 @@
 "lfa.tut.flow.s1.t" = "Adım 1 — Kombo";
 "lfa.tut.flow.s1.d" = "Biriktirmek için dokun ve kaydır.";
 "lfa.tut.flow.s2.t" = "Adım 2 — Ultimate";
-"lfa.tut.flow.s2.d" = "Parlayan sol tuşa bas.";
+"lfa.tut.flow.s2.d" = "Parlayan sol düğmeye bas.";
 "lfa.tut.flow.s3.t" = "Adım 3 — Omegatsu";
-"lfa.tut.flow.s3.d" = "Sağ tuş parlar. Hızlı dokun.";
+"lfa.tut.flow.s3.d" = "Sağ düğme parlar. Hızlı dokun.";
 "lfa.tut.flow.s4.t" = "Adım 4 — Topla";
 "lfa.tut.flow.s4.d" = "Skor kazan, drop'ları topla, tekrarla.";
 "lfa.tut.mech.title" = "Zincir Mekaniği";
@@ -2062,19 +2061,19 @@
 "lfa.tut.rates.none.d" = "%98,9.";
 "lfa.tut.rates.basic.t" = "Basic drop — Gold, Scroll'lar";
 "lfa.tut.rates.basic.d" = "%1,0.";
-"lfa.tut.rates.normal.t" = "Normal drop — Standard item";
+"lfa.tut.rates.normal.t" = "Normal drop — Standard eşya";
 "lfa.tut.rates.normal.d" = "%0,0999.";
-"lfa.tut.rates.paragon.t" = "Paragon drop — Paragon item";
+"lfa.tut.rates.paragon.t" = "Paragon drop — Paragon eşya";
 "lfa.tut.rates.paragon.d" = "%0,0099.";
-"lfa.tut.rates.ancient.t" = "Ancient drop — Ancient item";
+"lfa.tut.rates.ancient.t" = "Ancient drop — Ancient eşya";
 "lfa.tut.rates.ancient.d" = "%0,0009.";
-"lfa.tut.rates.primal.t" = "Primal drop — Primal Ancient item";
+"lfa.tut.rates.primal.t" = "Primal drop — Primal Ancient eşya";
 "lfa.tut.rates.primal.d" = "%0,00009.";
 "lfa.tut.forge.sub" = "Her zaman %100'lük bir yol vardır";
 "lfa.tut.forge.prob.t" = "Önce Olasılık";
 "lfa.tut.forge.prob.d" = "Reforge, denemeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "lfa.tut.forge.path.t" = "Garantili Yol";
-"lfa.tut.forge.path.d" = "Eş-seviye feda + 5 Boost Scroll = %100.";
+"lfa.tut.forge.path.d" = "Aynı seviye feda + 5 Boost Scroll = %100.";
 "lfa.tut.forge.grind.t" = "Emek İşler";
 "lfa.tut.forge.grind.d" = "Her yükseltmeye oynayarak ulaşılır. Satın alma gerekmez.";
 "lfa.tut.virtual.title" = "Yalnızca Sanal";
@@ -2084,7 +2083,7 @@
 "lfa.tut.virtual.gold.t" = "Gold Sanaldır";
 "lfa.tut.virtual.gold.d" = "Kazanılabilir ya da satın alınabilir. Reforge'da ve pazarda kullanılır.";
 "lfa.tut.virtual.value.t" = "Gerçek Dünya Değeri Yok";
-"lfa.tut.virtual.value.d" = "Tüm para birimleri ve item'lar oyunun içinde kalır.";
+"lfa.tut.virtual.value.d" = "Tüm para birimleri ve eşyalar oyunun içinde kalır.";
 /* Equip slot standing etiketleri (derin-okuma OPEN kalemi) */
 "equip.slot.tap" = "KUŞANMAK İÇİN DOKUN";
 "equip.slot.keyboard" = "KLAVYE GEREKLİ";
@@ -2132,7 +2131,7 @@
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";
 "lfa.tutorial.hurts.sub" = "Oyunun tezi";
 "lfa.tutorial.hurts.i1.t" = "Gerçek fiyatlar sormaz";
-"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. Trade kızardığındaki o batma — antrenman tam olarak o.";
+"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.";
 "lfa.tutorial.hurts.i2.t" = "Sanal para, gerçek his";
 "lfa.tutorial.hurts.i2.d" = "Sanal para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
 "lfa.tutorial.hurts.i3.t" = "1. Kural";
@@ -2269,7 +2268,7 @@
 "page.wallet" = "Cüzdan";
 "page.account" = "Hesap";
 "page.friends" = "Arkadaşlar";
-"page.tradeDetail" = "Trade Detayı";
+"page.tradeDetail" = "İşlem Detayı";
 "page.pnlAnalysis" = "PnL Analizi";
 "page.cryptoEquipment" = "Crypto Teçhizat";
 "page.lfaEquipment" = "LFA Teçhizat";
@@ -2286,7 +2285,7 @@
 "page.store" = "Store";
 "page.terminal" = "Terminal";
 "page.quantumForge" = "Quantum Reforge";
-"page.trade" = "Trade";
+"page.trade" = "İşlem";
 "page.dojo" = "Dōjō";
 
 /* ── PARA EKRANI (PurchaseScreen). Dosya çoğunlukla anahtarlıydı ama
@@ -2572,9 +2571,9 @@
 "balance.purse" = "KESEN  %@";
 "asc.vanguardWitness" = "VANGUARD BU YÜKSELİŞE TANIK";
 "asc.markedAmong" = "%1$@ %2$@ ARASINDA İŞARETLENDİ";
-"market.err.list" = "İlan yerleşmedi";
-"market.err.delist" = "İlan kaldırılamadı";
-"market.err.trade" = "Takas yerleşmedi";
+"market.err.list" = "İlan tamamlanmadı";
+"market.err.delist" = "İlan kaldırma tamamlanmadı";
+"market.err.trade" = "İşlem tamamlanmadı";
 "market.delete.title" = "İlan Silinsin mi?";
 "market.delete.body" = "İlanın pazardan kaldırılacak.\n Bu işlem geri alınamaz.";
 "market.joinedCaravan" = "KERVANINA KATILDI";
@@ -2816,7 +2815,7 @@
 "subsTut.title" = "Abonelikler";
 "subsTut.hero.title" = "Temponu seç";
 "subsTut.hero.body" = "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her yükseltmeye yalnız oynayarak da ulaşılır.";
-"subsTut.compliance.body" = "Abonelikler Gold, scroll ve item verir — Sanal $ asla. Sanal $ yalnız oynanışla kazanılır.";
+"subsTut.compliance.body" = "Abonelikler Gold, scroll ve eşya verir — Sanal $ asla. Sanal $ yalnız oynanışla kazanılır.";
 "subsTut.block.first" = "İLK SATIN ALIM / HEDİYE";
 "subsTut.block.monthly" = "AYLIK YENİLEME";
 "subsTut.billing.title" = "FATURALAMA NASIL İŞLER";
@@ -2824,7 +2823,7 @@
 "subsTut.basic.tagline" = "İlk 10.000 erken destekçi: ömür boyu hediye";
 "subsTut.basic.note" = "Erken katılımcı Basic kalıcıdır — süresi hiç dolmaz. Yeni ücretli kayıtlar: aylık otomatik yenileme.";
 "subsTut.premium.tagline" = "Tüm temel teçhizat + APS Master";
-"subsTut.premium.note" = "İstikrarlı aylık teçhizat tazelemesi — kurban etmek için biriktirmeye yarar.";
+"subsTut.premium.note" = "İstikrarlı aylık teçhizat tazelemesi — feda etmek için biriktirmeye yarar.";
 "subsTut.pro.tagline" = "Paragon kademe teçhizat + APS ve Omegatsu Master'ları";
 "subsTut.pro.note" = "Gerçek yükseltme temposu. Tek başına ilk teslim, anlamlı Reforge koşularını açar.";
 "subsTut.ultimate.tagline" = "En üst paket — Paragon teçhizat, dört Master'ın hepsi";
@@ -2930,9 +2929,9 @@
 "chronicle.rose" = "%@ OLARAK YÜKSELDİ · ŞİMDİ %@";
 "trade.loadingMore" = "Daha fazla yükleniyor…";
 "trade.empty.listings.title" = "Aktif ilan yok";
-"trade.empty.listings.body" = "Satışa başlamak için Inventory'deki item'ları pazarda listele.";
-"trade.empty.bids.title" = "Alıcı talebi yok";
-"trade.empty.bids.body" = "Diğer Operator'lar ilanlarına teklif verdiğinde talepler burada görünür.";
+"trade.empty.listings.body" = "Satışa başlamak için envanterindeki eşyaları pazarda listele.";
+"trade.empty.bids.title" = "Alıcı teklifi yok";
+"trade.empty.bids.body" = "Diğer Operator'lar ilanlarına teklif verdiğinde teklifler burada görünür.";
 "trade.empty.outgoing.title" = "Giden teklif yok";
 "trade.empty.outgoing.body" = "Satıcılarla fiyat pazarlığı için pazarda teklif ver.";
 "trade.cta.openMarketplace" = "Pazarı Aç";
@@ -2967,7 +2966,7 @@
 "orders.hub.return" = "%@ DÖNÜŞÜ";
 "orders.hub.closesIn" = "KAPANMASINA %@";
 "orders.hub.belongBody" = "BUSHIDŌ, TEMPEST ya da TETSU parçalarına sahipsen aitsin — oyunun topluluğu besler.";
-"forge.selectItem" = "Reforge için bir item seç";
+"forge.selectItem" = "Reforge için bir eşya seç";
 "forge.need.standard" = "Malzeme olarak yakmak için %@ seviyesinde bir %@ daha gerekiyor.";
 "forge.need.tierFloor" = "Malzeme olarak yakmak için %@ +0 seviyesinde bir %@ daha gerekiyor.";
 "forge.need.twoOptions" = "Malzeme olarak yakmak için %@ +0 (Tier Floor) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.";
@@ -3074,14 +3073,14 @@
 
 /* bkz. en.lproj ayni blok — C9 kor noktasinin acikladigi 12 kalem. */
 
-"sim.notice.positions" = "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da takas yok.";
+"sim.notice.positions" = "Oyun içi pozisyonlar — sanal para birimi; gerçek para ya da bozdurma yok.";
 "activity.gameModules.sub" = "DŌJŌ açık. Refleksi çalıştır, disiplini koru.";
 "trial.complete.forgePath" = "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KLAVYE";
-"sim.notice.trade" = "Oyun içi işlem — sanal para birimi; gerçek para ya da takas yok.";
+"sim.notice.trade" = "Oyun içi işlem — sanal para birimi; gerçek para ya da bozdurma yok.";
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
 "pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimidir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
 "pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
-"cryptoEquip.intro" = "Pro ticaret üstünlüğünü büyütmek için CryptoMarket item'larını kuşan. Tier rengi ve reforge seviyesi gücü belirler.";
+"cryptoEquip.intro" = "Pro ticaret üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.";
 "account.delete.strandedBody" = "Hesap verilerin silindi. Girişini de kaldırmak için şifreni gir; ya da bitirmek için çıkış yap.";
 "forge.path.honesty" = "Her seviye için bir başarı, 0 → Primal. Aşağıdaki her fiyat deneme başına SABİT fiyattır — yolun tamamı boyunca toplanmıştır. Hiçbir şey gizli değil.";
 "forge.path.fixedPrices" = "Sabit fiyatlar, reforge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli maliyet yok.";
@@ -3124,7 +3123,7 @@
 "games.bouts.allOpen" = "BUGÜN %@ TAM-ÖDÜLLÜ MÜSABAKANIN HEPSİ AÇIK";
 /* bkz. en.lproj — market hasat onayi. */
 "market.harvest.cta" = "Onayla";
-"market.harvest.cta.busy" = "Realize ediliyor...";
+"market.harvest.cta.busy" = "Kapatılıyor…";
 
 /* ── ABONELİK DURUMU — çelişik etiket düzeltmesi (2026-08-20) ────────────── */
 "subs.renewsOn" = "Yenilenir";
@@ -3179,7 +3178,7 @@
 "season.guest.notice.body" = "HXP'in kaydediliyor. Ödüllerin ineceği bir isim gerekiyor — sezon kapanmadan hesabını bağla.";
 "season.guest.notice.cta" = "HESABI BAĞLA";
 "showcase.limit.count" = "%d / %d YUVA";
-"showcase.limit.full" = "Dolu — takas için bir yuvayı boşalt.";
+"showcase.limit.full" = "Dolu — değiştirmek için bir yuvayı boşalt.";
 "showcase.nSlot" = "%d Yuvalı Vitrin";
 "showcase.slot.buy.title" = "BİR YUVA EKLE";
 "showcase.slot.buy.body" = "Kazandıklarından bir tanesini daha sergile.";
@@ -3198,7 +3197,7 @@
 "settings.graphics.preset.d.performance.1" = "Oynarken 120 Hz talebini SÜREKLİ tutar — yalnız geçişlerde değil";
 "settings.graphics.preset.d.performance.2" = "Glow kapalı — ayrı bir GPU geçişini kaldırır";
 "settings.graphics.preset.d.performance.3" = "Ambient katmanlar kapalı — ana thread her karede boşalır";
-"settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluk takas edilmez";
+"settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluktan ödün verilmez";
 "settings.graphics.preset.d.performance.5" = "Kutlamalar dokunulmaz";
 "inventory.catalog.lockedCount" = "%@ HENÜZ DEĞİL";
 
@@ -4703,15 +4702,16 @@
 "auth.link.code" = "Kod";
 "auth.link.email" = "E-posta";
 "auth.link.password" = "Parola (en az 8 karakter)";
-"auth.username.title" = "Kullanıcı adınızı belirleyin";
-"auth.verify.createAccount" = "Hesabınızı oluşturun";
+"auth.username.title" = "Kullanıcı adını belirle";
+"auth.verify.createAccount" = "Hesabını oluştur";
 "coin.stats.change24h" = "24sa";
 "common.close" = "Kapat";
 "common.sealed" = "MÜHÜRLÜ";
 "common.tryAgain" = "Tekrar dene";
 "currency.gold.name" = "GOLD";
-"friends.remove.done" = "Arkadaş listenizden kaldırıldı.";
+"friends.remove.done" = "Arkadaş listenden kaldırıldı.";
 "friends.remove.title" = "Arkadaş kaldırılsın mı?";
+"friends.remove.body" = "Artık bu oyuncuyu arkadaş listende görmeyeceksin.";
 "header.coin.upnl" = "uPNL";
 "history.detail.rate" = "Oran";
 "language.option.english" = "İngilizce";
@@ -4729,7 +4729,7 @@
 "market.side.long" = "Long";
 "market.side.short" = "Short";
 "menu.row.goldAuction" = "Gold-Auction";
-"menu.row.itemTerminal" = "Item-Terminal";
+"menu.row.itemTerminal" = "Item Terminal";
 "menu.row.leaderboards" = "Liderlik Tabloları";
 "menu.row.quantumReforge" = "Quantum Reforge";
 "menu.row.vip" = "VIP/Üyelik";
@@ -4748,7 +4748,7 @@
 "settings.notif.topic.marketplace" = "Pazar";
 "settings.notif.topic.social" = "Sosyal";
 "settings.notif.topic.system" = "Sistem";
-"settings.notif.topic.trade" = "Trade";
+"settings.notif.topic.trade" = "İşlem";
 "settings.password.title" = "Şifremi Değiştir";
 "settings.row.changePassword" = "Şifreni Değiştir";
 "settings.row.checkUpdates" = "Güncellemeleri Kontrol Et";
@@ -4763,7 +4763,7 @@
 "signal.history.entry" = "Giriş";
 "signal.streak.day" = "gün";
 "silkroad.filter.all" = "Tümü";
-"silkroad.insufficient.bidAsk" = "TEKLİF/SOR";
+"silkroad.insufficient.bidAsk" = "TEKLİF VER";
 "terminal.tab.gold" = "Gold";
 "terminal.tab.item" = "Eşya";
 "terminal.tab.premium" = "Premium";
@@ -4777,15 +4777,15 @@
 "pair.sheet.tryAgain" = "Tekrar Dene";
 "lfa.name" = "Laser Focus Again";
 "lfa.combo.firstTap" = "Laser Focus! ve";
-"terminal.selectPair" = "Pair Seç";
+"terminal.selectPair" = "Çift Seç";
 "terminal.marketPrice" = "Piyasa Fiyatı";
-"terminal.priceLoading" = "Fiyat bilgisi yükleniyor...";
+"terminal.priceLoading" = "Fiyat bilgisi yükleniyor…";
 "terminal.limitPrice" = "Limit Fiyat";
 "terminal.payInP1x" = "$ ile Öde";
 "settings.appVersion.title" = "Uygulama Versiyonu";
 "settings.appVersion.info" = "Uygulama Bilgileri";
 "settings.appVersion.build" = "Build Numarası";
-"settings.avatar.choose" = "bir avatar seçin*";
+"settings.avatar.choose" = "bir avatar seç*";
 "settings.password.current" = "Mevcut Şifre";
 "settings.password.new" = "Yeni Şifre";
 "settings.password.confirm" = "Yeni Şifreyi Onayla";
@@ -4797,7 +4797,7 @@
 "settings.notif.pushHint" = "Anlık bildirimleri etkinleştir ya da devre dışı bırak";
 "settings.notif.topics" = "Bildirim Konuları";
 "silkroad.itemDetails" = "Eşya Detayları";
-"silkroad.merchant.note" = "Alıcı için not ekleyin (opsiyonel)";
+"silkroad.merchant.note" = "Alıcı için not ekle (isteğe bağlı)";
 "silkroad.merchant.open" = "Ticaret Aç";
 "silkroad.merchant.list" = "Listele";
 "leaderboard.playLfa" = "Laser Focus Again Oyna";
@@ -4810,10 +4810,10 @@
 "harvest.title" = "Karları Topla";
 "harvest.empty" = "Şu an toplanacak kar yok.";
 "account.delete.title" = "Hesabı Sil";
-"account.delete.reauth" = "Hesabınızı kalıcı olarak silmek için kimliğinizi tekrar doğrulayın.";
+"account.delete.reauth" = "Hesabını kalıcı olarak silmek için kimliğini yeniden doğrula.";
 "leverage.warning.snooze" = "30 gün boyunca tekrar gösterme";
 "market.liqPrice" = "Liq. Fiyat";
-"market.positions.emptyCta" = "Hemen trade pozisyonu aç!";
+"market.positions.emptyCta" = "Hemen bir işlem pozisyonu aç!";
 "signal.streakHistory" = "Streak Geçmişi";
 "signal.truePosition" = "Gerçek Pozisyon";
 "signal.leaderboard.title" = "Streak Liderlik Tablosu";
@@ -4822,7 +4822,7 @@
 "signal.barbell.offConfirm" = "Barbell'i kapatmak tüm açık pozisyonları kapatır. Devam?";
 "tab.lfaPlay" = "LFA Oyna";
 "auth.dob" = "Doğum Tarihi";
-"auth.name.placeholder" = "Adınızı yazın";
+"auth.name.placeholder" = "Adını yaz";
 "settings.soundEffects" = "Ses Efektleri";
 "settings.haptics" = "Titreşim";
 "settings.contactUs" = "İletişim";
@@ -4830,7 +4830,7 @@
 "coin.stats.vol5m" = "5dk Hacim";
 "coin.stats.netVol" = "Net Hacim";
 "streak.badges.title" = "Streak Rozetleri";
-"terminal.realizeAll" = "Tüm Pozisyonları Realize Et";
+"terminal.realizeAll" = "Tüm Pozisyonları Kapat";
 "terminal.openPositions" = "Açık Pozisyonlar";
 "lfa.badgePassive" = "ROZET PASİF";
 "harvest.passive.offlineHours" = "Çevrimdışı Saatler";
@@ -4851,7 +4851,7 @@
 "forge.refineFire" = "REFINE FIRE (REFINEMASTER)";
 "forge.quantumReforge.caps" = "QUANTUM REFORGE";
 "history.market.empty" = "Henüz pazar aktivitesi yok";
-"history.market.emptyBody" = "Terminal pazarında tamamladığın trade'ler burada görünür.";
+"history.market.emptyBody" = "Terminal pazarında tamamladığın işlemler burada görünür.";
 "history.market.open" = "Pazarı aç";
 "tutorials.hub.title" = "Nasıl Oynanır";
 "tutorials.hub.subtitle" = "Her oynanış sistemi için hızlı rehberler.";
@@ -5088,14 +5088,14 @@
 "etiket.inscription" = "YAZIT";
 "etiket.notifications" = "BİLDİRİMLER";
 "etiket.patron" = "HAMİ";
-"etiket.trade" = "TAKAS";
+"etiket.trade" = "İŞLEM";
 "etiket.allTime" = "TÜM ZAMANLAR";
-"etiket.realizing" = "Kapatılıyor...";
+"etiket.realizing" = "Kapatılıyor…";
 "etiket.realizeAllConfirm" = "Evet, Tümünü Kapat";
 "etiket.premium" = "PREMIUM";
 "etiket.activity" = "Activity";
 "etiket.next" = "İleri";
-"forge.chip.equal" = "%@ Eş Seviye";
+"forge.chip.equal" = "%@ Aynı Seviye";
 "forge.chip.boost" = "%@ Boost";
 "stats.chip.day" = "GÜN";
 "stats.chip.period" = "DÖNEM";
@@ -5171,3 +5171,6 @@
 "orders.presence.mine.zero" = "ilk katkın seni bekliyor";
 "activity.gameModules.live" = "DŌJŌ CANLI";
 "daily.card.syncing" = "EŞİTLENİYOR";
+
+// Blok 224 (SOR-S N1 · S34) — emir onay sayfası nokta anahtarı; "Orders" = Emirler (KARAR 57).
+"terminal.order.placed" = "Emir Verildi!\nAçık Emirler'de görebilirsin.";
