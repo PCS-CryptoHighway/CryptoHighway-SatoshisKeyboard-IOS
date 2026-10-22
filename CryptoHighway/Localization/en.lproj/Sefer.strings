@@ -26,7 +26,7 @@
 "sefer.send" = "SEND IT OUT";
 "sefer.cost.header" = "WHAT YOU GIVE UP";
 "sefer.reject.bought" = "Bought gear does not go out. Only what you won.";
-"sefer.empty" = "Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.";
+"sefer.empty" = "Nothing to send out yet. The road takes only what you won — gear dropped in LFA, or gear the board paid you.";
 
 /* ── Dönüş olayı ─────────────────────────────────────────────────────────── */
 "sefer.returned.title" = "RETURNED";

@@ -451,7 +451,7 @@
   "ux": {
     "bos_durum": {
       "ne_zaman": "oyuncunun EARNED_* izli kuşanılabilir parçası yok",
-      "metin": "sefer.empty (sunucu bosDurum) — 'Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.'",
+      "metin": "sefer.empty (sunucu bosDurum) — 'Nothing to send out yet. The road takes only what you won — gear dropped in LFA, or gear the board paid you.'",
       "cta": "sefer.empty.cta → router.pushLFAPlay()",
       "ne_DEGIL": "'Kilitli' değil, 'satın al' değil — elin boş, yol açık. Fark ekranda yazılır."
     },

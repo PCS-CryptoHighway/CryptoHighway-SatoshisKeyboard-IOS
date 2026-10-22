@@ -20,7 +20,7 @@
 "sefer.send" = "SEFERE YOLLA";
 "sefer.cost.header" = "GÖZDEN ÇIKARDIĞIN";
 "sefer.reject.bought" = "Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.";
-"sefer.empty" = "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.";
+"sefer.empty" = "Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.";
 
 /* ── Dönüş olayı ─────────────────────────────────────────────────────────── */
 "sefer.returned.title" = "SEFERDEN DÖNDÜ";

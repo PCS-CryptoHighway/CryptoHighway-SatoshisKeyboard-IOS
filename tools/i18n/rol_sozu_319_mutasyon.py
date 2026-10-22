@@ -154,7 +154,7 @@ MUTASYON = [
     ("M42 onaylı (onay 46) Sefer.strings satırı deftere döner (K1 ters kural, tablo yolu)", DEFTER,
      "# sonraki okuma (onay 46).\n",
      "# sonraki okuma (onay 46).\nCryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.empty\t"
-     "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.\n",
+     "Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.\n",
      True),
     ("M43 onaylı (onay 46) değer başka kurala değmeden sapar (yalnız ONAY46)", TR,
      '"rank.empty.reason.market" = "İşlem sıralaması, oyuncular',

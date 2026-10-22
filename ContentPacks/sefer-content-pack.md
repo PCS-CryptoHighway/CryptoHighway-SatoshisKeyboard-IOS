@@ -150,7 +150,7 @@ kanıtı birden taşıyana. Sunucu S9: *"en yüksek getiri bile 12 saatlik pasif
 
 `sefer.reject.bought` *Bought gear does not go out. Only what you won.* ·
 `sefer.reject.unknown` *Its origin is not on record. The road takes only what you won.* (UNKNOWN/nil FAIL-CLOSED — kanıt uydurulmaz, sebep gizlenmez) ·
-`sefer.empty` *Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.* ·
+`sefer.empty` *Nothing to send out yet. The road takes only what you won — gear dropped in LFA, or gear the board paid you.* ·
 `sefer.returned.body` *%d hours without it. This is what the absence paid.* ·
 `sefer.calibration.goldReject` *Gold does not move this counter. Chains do.* ·
 `sefer.calibration.rungUp` *The rate stands at %@ per hour now.* ·
@@ -267,8 +267,8 @@ TIER ×2.00 · STREAK ×1.70 · RANK ×1.50 → +69,120,000 P1X`. Kırılım top
 YÜZEYİ YOK — düğme yok, sheet yok, SKU yok; `goldReject` cümlesi bir engelin cevabı değil
 bilgi satırıdır.
 
-**Boş durum:** *"Nothing to send out yet. The road takes only what you won — a relic dropped
-in LFA, or one the daily board paid you."* + **ENTER LFA** → `router.pushLFAPlay()`
+**Boş durum:** *"Nothing to send out yet. The road takes only what you won — gear dropped
+in LFA, or gear the board paid you."* + **ENTER LFA** → `router.pushLFAPlay()`
 (ilerleten aksiyon). "Kilitli" değil, "satın al" değil — elin boş, yol açık.
 
 **Kazanılan ≠ satın alınan (somut token):** kanıt rozeti `brandGold` (FFD700) +
