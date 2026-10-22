@@ -59,8 +59,12 @@ MUTASYONLAR = [
      '"market.close.all" = "Close\\nAll";', '"market.close.all" = "Close All";'),
     ("M15 istisna bayatladı (metafor satırı değişti)", "I1", TR,
      '"games.hub.inForging" = "DÖVÜLÜYOR";', '"games.hub.inForging" = "YAPILIYOR";'),
-    ("M16 Server aynası istisnası bayatlar (Sefer satırı iOS'ta tek başına yuva olur)", "I1", SEFER_TR,
-     '"sefer.slot.1.name" = "BİRİNCİ SLOT";', '"sefer.slot.1.name" = "BİRİNCİ YUVA";'),
+    # Çapa bugünkü koda taşındı (iOS Blok 347): Sefer Server aynası istisnası Blok 178'de kapandı
+    # (ISTISNA_SLOT boş, satır «BİRİNCİ YUVA») → istisnasız satır «SLOT»a dönerse S1 yakalar.
+    ("M16 Sefer satırı «SLOT»a döner — Server aynası istisnası kapalı, S1 yakalar", "S1", SEFER_TR,
+     '"sefer.slot.1.name" = "BİRİNCİ YUVA";', '"sefer.slot.1.name" = "BİRİNCİ SLOT";'),
+    ("M17 EN istisnası bayatlar (kayıt kuruluyor satırı değişti)", "I1", EN,
+     '"auth.loading.forgingRecord" = "FORGING YOUR RECORD";', '"auth.loading.forgingRecord" = "BUILDING YOUR RECORD";'),
     ("C1 KONTROL 'tarafın' rafin sayılmaz", None, TR,
      '"forge.hero.title" = "Eşya Reforge";',
      '"forge.hero.title" = "Eşya Reforge";\n"kontrol.taraf" = "Bu tetik fiyatın yanlış tarafında.";'),

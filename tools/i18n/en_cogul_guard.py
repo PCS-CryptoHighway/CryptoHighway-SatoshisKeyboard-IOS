@@ -25,6 +25,10 @@ Yedi yasa:
                 `other` taşır; TR aynı tablonun `.stringsdict`inde AYNI
                 anahtarı taşır ve tek biçimdir: `one` yoktur ya da `other`
                 ile aynı metindir (eski üç Localizable girişi böyle).
+                TEK İSTİSNA (iOS Blok 353 · DERSLER KARAR 114 b): Realize All
+                gövdesi `TR_ONE_114` — "tüm/tümünü" sözü yalnız `other`da
+                durur, count=1 `one` dalı onu taşımaz (`one` ≠ `other` ZORUNLU;
+                `one` düşer ya da `other`a eşitlenirse istisna BAYAT 🔴).
   E3 ÇİFT     — `.stringsdict`e taşınan anahtar aynı tablonun `.strings`inde
                 (EN ya da TR) kalmaz: iki kaynak, iki gerçek. TEK İSTİSNA
                 (Blok 178): Server aynası çoğul — `AYNA.json › i18n.cogul`
@@ -67,6 +71,11 @@ KOK = Path(__file__).resolve().parents[2]
 YEREL = KOK / "CryptoHighway/Localization"
 KAYNAK = KOK / "CryptoHighway"
 ISTISNA = KOK / "tools/i18n/en_cogul_istisna.txt"
+# E2 adlı istisna (KARAR 114 b): TR `one` ≠ `other` yalnız bu girişlerde, gerekçeyle.
+TR_ONE_114 = {
+    ("Localizable", "positions.closeAll.body", "p"): "count=1 «tüm» taşımaz (KARAR 114 b)",
+    ("Localizable", "wallet.realizeAll.body", "positions"): "count=1 «tümünü» taşımaz (KARAR 114 b)",
+}
 AYNA = KOK / "CryptoHighway/SK/Bilgi/icerik/AYNA.json"
 AYNA_COGUL_SEFER = {"sefer.returned.body", "sefer.calibration.counter"}   # Server SEFER_COGUL (ayna_178 C3)
 
@@ -211,6 +220,11 @@ def main():
                 kirmizi.append(f"E2 TR {t}.stringsdict {k} yok (TR oyuncusu ham anahtar görür)")
             else:
                 for ad, d in degiskenler(tr_sd[k]).items():
+                    if (t, k, ad) in TR_ONE_114:
+                        if "one" not in d or d["one"] == d.get("other"):
+                            kirmizi.append(f"E2 İSTİSNA BAYAT {t}.stringsdict {k}.{ad}: TR `one` yok ya da `other`a eşit "
+                                           f"— {TR_ONE_114[(t, k, ad)]}")
+                        continue
                     if "one" in d and d["one"] != d.get("other"):
                         kirmizi.append(f"E2 TR {t}.stringsdict {k}.{ad}: TR tek biçim — `one` ≠ `other`")
             if (t, k) in AYNA_COGUL:

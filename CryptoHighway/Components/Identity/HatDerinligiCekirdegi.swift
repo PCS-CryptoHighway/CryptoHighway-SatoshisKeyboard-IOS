@@ -80,6 +80,11 @@ struct HatParcasi: Equatable {
     let quantity: Int
     /// Sunucu `acquisition` — `EARNED_*` | `PURCHASED_*` | `GRANT_SUB` | `UNKNOWN` | nil.
     let acquisition: String?
+    /// KARAR 105 (Blok 306 eki): envanter satırının sunucu katalog adı
+    /// (`UserItem.name`). `var` + varsayılan: hesap sınavı kurucusu kırılmaz.
+    /// Çekirdek saf kalır (tek başına derlenir); ad kuralı (`EsyaAdi`)
+    /// çizimde, `LineDepthRail`de uygulanır.
+    var name: String? = nil
 }
 
 // MARK: - Çıktı

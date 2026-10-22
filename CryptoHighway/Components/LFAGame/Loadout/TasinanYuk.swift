@@ -77,7 +77,7 @@ struct TasinanYuk: View {
             // 🔴 KENDİ ZERO LAW'IMI İLK KAREDE ÇİĞNEDİM (2026-09-15).
             //    `atesYigini == nil` yeterli sanmıştım; motor bu kadranı
             //    `.some(0)` olarak da döndürebiliyor ve şerit cyan bir "0"
-            //    basıyordu — yani "sıfırlık bir ateş yığını TAŞIYORSUN" diyordu.
+            //    basıyordu — yani "sıfırlık bir fire yığını TAŞIYORSUN" diyordu.
             //    SIFIR BİR TAŞIMA DEĞİL, TAŞIMAMANIN ADIDIR. Çıplaklık testi
             //    artık "yok VEYA sıfır"; öteki iki kadranın tabanıyla aynı
             //    mantık ([[feedback_yokluk_sifir_degil]]).

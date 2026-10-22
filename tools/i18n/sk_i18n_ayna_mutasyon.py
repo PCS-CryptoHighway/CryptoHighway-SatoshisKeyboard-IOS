@@ -225,6 +225,12 @@ def mutasyonlar(a: dict):
         i["anahtar"] = sum(i["grup"].values())
         i["yerTutucu"] = {k: x for k, x in i["yerTutucu"].items() if k.split(":")[0] in kalan}
         h.index_yaz(v)
+    # Blok 336 · SERVER_ONCE (Server'dan önce inen satır)
+    RA = "sk.pro.tus.realizeAll"
+    def m17(h): h.satir_degistir("tr", RA, lambda s: s.replace("Tümünü Kapat", "Tümünü Gerçekleştir"))
+    def m18(h): h.satir_degistir("tr", RA, lambda s: s.replace("Tümünü Kapat", "Hepsini Kapat"))
+    def m19(h):
+        v = h.json_oku("tr", "pro"); v["tus.realizeAll"] = "Tümünü Kapat"; h.json_yaz("tr", "pro", v)
 
     return [
         ("M1 EN aynalı satır elle düzeltildi", m1, "ELLE DEĞİŞMİŞ"),
@@ -243,6 +249,9 @@ def mutasyonlar(a: dict):
         ("M14 iOS EN strings yok", m14, "ÖLÇÜLEMEDİ"),
         ("M15 çevirici bozuldu (% kaçışı)", m15, "öz-sınavı düştü"),
         ("M16 katalog yarıya indi (vakum)", m16, "Server katalogu küçülmüş"),
+        ("M17 Server'dan önce inen satır kök metnine döner", m17, f"Server'dan önce inen {RA} iOS'ta yok"),
+        ("M18 Server'dan önce inen satır başka söze kayar", m18, f"tr: değişen {RA}"),
+        ("M19 Server kökü aynı metni yazar → istisna bayat", m19, f"SERVER İNDİ — {RA}"),
     ]
 
 

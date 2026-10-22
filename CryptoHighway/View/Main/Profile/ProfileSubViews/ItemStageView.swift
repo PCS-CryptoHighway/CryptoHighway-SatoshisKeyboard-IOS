@@ -436,7 +436,10 @@ struct ItemStageView: View {
                 )
             }
 
-            Text(item.itemCode)
+            // KARAR 105 (b) · Blok 306: künye alt satırı ham eşya kodu
+            // ("ITM_001") basıyordu → sunucu adı; kod yalnız ad yoksa.
+            // Blok 328: ad rolden önce kelime düzeyinde büyür (TR «FIRE MASTER»).
+            RDLBuyukMetin(EsyaAdi.goster(item.name, kod: item.itemCode))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
                 .frame(maxWidth: .infinity, alignment: .center)

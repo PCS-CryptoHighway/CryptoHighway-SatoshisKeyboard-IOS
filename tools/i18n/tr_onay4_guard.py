@@ -85,6 +85,8 @@ ISTISNA = {
         "kesme düzeltmesi Reader onayıyla",
     # Server içerik aynası (DayLedger 5 + Sefer 1) Blok 253'te kapandı: Server 216 (2687fae7)
     # kaynağı düz ' yaptı, iOS aynası bayt bayt izledi.
+    # Blok 336: tr.lproj/Sefer.strings sefer.empty düz ' ile indi (Server 318 baytı; ayna ölçüsü
+    # sefer_icerik_guard Y3 SERVER_ONCE) → istisna silindi.
     # iOS Blok 218: Friends.swift · Trade.swift cümle-anahtarları nokta anahtara göçtü (K3); istisnası kalmadı.
 }
 

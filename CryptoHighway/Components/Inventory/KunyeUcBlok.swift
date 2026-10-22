@@ -37,12 +37,13 @@
 //  aynasını değil. `kazanc_beyani_guard` Y3 istemci aynasını çiviler; bu
 //  dosya o aynaya DOKUNMAZ (formül kaynağı beş taslakta `computeStat`).
 //
-//  ⚠ OMEGATSU_MASTER — motor taslağı DEĞİL ham seviyeyi uygular:
+//  ⚠ OMEGATSU_MASTER — motor ham seviyeyi uygular:
 //    `lfa.service.ts: effects.mugetsuMultiplier = Math.max(…, level)` →
-//    `lfa.redis.ts: BigInt(Math.max(1, omegatsuItemMul))`. Taslak (1 + level)
-//    motordan +1 yüksek. Künye MOTORU yankılar: ×max(1, level).
-//    (Bulgu ana oturuma raporlandı; Forge/LFAViewModel yüzeyleri bu hattın
-//    kapsamı DEĞİL — LFA mekaniği DONUK, sayı DEĞİŞTİRİLMEZ.)
+//    `lfa.redis.ts: BigInt(Math.max(1, omegatsuItemMul))` = ×max(1, level).
+//    Eski taslak (1 + level) motordan +1 yüksekti ve künye kendi özel
+//    dalıyla düzeltiyordu. Blok 315 (KARAR 109): taslak Server `minStats`
+//    aynasıyla motora indi (taban 0 + minStat 1); künye artık beş taslak
+//    gibi `computeStat` okur — tek kaynak (`omegatsu_gosterim_guard` O4).
 //
 //  ═══ KAZANILAN ≠ SATIN ALINAN ════════════════════════════════════════════
 //  Üç blok NÖTRDÜR: `brandGold` bu dosyada SIFIR kez geçer. Kanıt altını
@@ -126,18 +127,16 @@ enum KunyeEtkiDali: String, CaseIterable {
     }
 
     /// Motorun UYGULADIĞI sayı. Beş taslakta `ItemBlueprint.computeStat`
-    /// (tek formül kaynağı — `kazanc_beyani_guard` Y1 çivili); OMEGATSU'da
-    /// motor taslağı değil ham seviyeyi uygular (başlıktaki ölçüm); kalan
-    /// üçü sunucunun birebir kimlik formülü. Taslağı olmayan yerde `nil`:
+    /// (tek formül kaynağı — `kazanc_beyani_guard` Y1 çivili; OMEGATSU
+    /// taslağı Blok 315'ten beri motorun `max(1, level)`ı); kalan üçü
+    /// sunucunun birebir kimlik formülü. Taslağı olmayan yerde `nil`:
     /// sessiz bir sıfır, olmayan bir gücü basmak olurdu.
     func sayi(level: Int) -> Int? {
         let lvl = max(0, level)
         switch self {
-        case .atackMaster, .apsMaster, .fireMaster, .ultimateMaster:
+        case .atackMaster, .apsMaster, .omegatsuMaster, .fireMaster, .ultimateMaster:
             guard let taslak = ItemBlueprint.from(itemCode: rawValue) else { return nil }
             return Int(taslak.computeStat(level: lvl))
-        case .omegatsuMaster:
-            return max(1, lvl)
         case .prismRefractor:
             return lvl
         case .keyboard:

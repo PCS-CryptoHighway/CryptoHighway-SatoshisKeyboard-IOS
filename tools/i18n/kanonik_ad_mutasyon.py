@@ -23,6 +23,9 @@ MUTASYONLAR = [
     # KARAR 103 (a)(b): Trade de çıktı (TR «İşlem» kural) → çıpa Gold (iOS Blok 266 eki 3).
     ("M1 iOS'un kendi yeni ihlali (Gold → Altın)", "ihlal > taban", TR,
      '"Gold" = "Gold";', '"Gold" = "Altın";'),
+    # KARAR 103 a/b (iOS Blok 345): Trade de listeden çıktı → çıpa Core.
+    ("M1b iOS'un kendi yeni ihlali (Core → Çekirdek)", "ihlal > taban", TR,
+     '"Core" = "Core";', '"Core" = "Çekirdek";'),
     # dalga-10a: Server düzeltti, istisna silindi → eski çeviri geri gelirse artık örtülmez
     ("M2 kapanan istisnanın değeri geri gelir (Günlük Seri)", "ihlal > taban", TR,
      '"sk.train.etiket.seri" = "Daily Streak";', '"sk.train.etiket.seri" = "Günlük Seri";'),
@@ -50,6 +53,10 @@ MUTASYONLAR = [
      '"mut.silindi" = '),
     ("M9 tutmayan göç eşi eklenir → bayat", "GÖÇ EŞİ BAYAT", NOBET,
      'GOC_ESI = {\n', 'GOC_ESI = {\n    "Trade": "Orders",\n'),
+    # KARAR 103 a/b · iOS Blok 345: Trade listeden çıktı. Geri konursa `page.trade` «İşlem» yeniden
+    # ihlal sayılır → mandal tutar (kırmızı).
+    ("M10 Trade yeniden kanonik", "ihlal > taban", NOBET,
+     "    'Forge', 'CODEX',\n", "    'Trade', 'Forge', 'CODEX',\n"),
 ]
 
 

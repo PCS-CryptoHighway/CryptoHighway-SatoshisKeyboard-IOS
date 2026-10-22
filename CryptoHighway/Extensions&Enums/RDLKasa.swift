@@ -62,3 +62,18 @@ struct RDLCarpanliMetin: View {
         Text(verbatim: RDLKasa.buyut(metin)).appBuyukHarf(nil)
     }
 }
+
+/// Sunucu/katalog ADI taşıyan metin, KASASI BÜYÜK bir rolün içinde (iOS Blok
+/// 328 · KARAR 110 (e) eki): `.textCase(.uppercase)` metne erişmez, kelime
+/// düzeyi olamaz → TR'de «FİRE MASTER» · «BİTCOİN» · «PRİMAL VIP». Metin
+/// rolden ÖNCE `buyukHarf(.dil)` ile büyür (İngilizce kalan söz yerelsiz,
+/// Türkçe söz Türkçe kuralla: «FIRE MASTER» · «KİLİTLİ · BITCOIN»), rolün
+/// kasası bu metinde kapanır. Rol modifier'ı aynen dışarıda kalır.
+/// Nöbet: `ingilizce_soz_323_guard` T1/T2.
+struct RDLBuyukMetin: View {
+    let metin: String
+    init(_ metin: String) { self.metin = metin }
+    var body: some View {
+        Text(verbatim: metin.buyukHarf(.dil)).appBuyukHarf(nil)
+    }
+}

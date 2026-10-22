@@ -130,11 +130,10 @@ final class FounderOfferViewModel: ObservableObject {
             parts.append("\(goldText) Gold")
         }
         for item in pack.items {
-            let pretty = item.itemCode
-                .split(separator: "_")
-                .map { $0.capitalized }
-                .joined(separator: " ")
-            parts.append(item.quantity > 1 ? "\(item.quantity)x \(pretty)" : pretty)
+            // KARAR 105 (Blok 296): ad sunucudan (`name ?? itemCode`); koddan
+            // `split("_").capitalized` ile ad üretilmez.
+            let ad = item.esyaAdi
+            parts.append(item.quantity > 1 ? "\(item.quantity)x \(ad)" : ad)
         }
         return parts.joined(separator: " + ")
     }

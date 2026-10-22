@@ -16,6 +16,8 @@ struct FounderPackItemDTO: Decodable {
     let itemCode: String
     let quantity: Int
     let level: Int?
+    /// KARAR 105 (c) · Server Blok 290 add-only: katalog adı; yoksa `nil` → kod.
+    let name: String?
 }
 
 struct FounderPackDTO: Decodable {

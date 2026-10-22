@@ -483,7 +483,14 @@ fi
 # 2026-10-15 · iOS Blok 267 (T3, IOS-RN-TRIAL-MIMARI-NOTU §4 · §6 · §9): 455 + sk_deneme_gorunum_guard (S DTO = Server DenemeDurumu · G1–G4 geçiş ortak vektörle · G5 çip GUIDE · G6 dürtü trial → /sk/path · G7 oyun saati · Z tek zamanlayıcı · D söz web ile aynı) = 456.
 # 2026-10-15 · iOS Blok 269 (T5, IOS-RN-TRIAL-MIMARI-NOTU §6.6 · §9 T5): 456 + sk_deneme_toreni_guard (C1 tek tören: quietForAutoPresent + trialCeremonyActive · C2 Equip tek POST /sk/keyboard/equip · C3 404 satır, yerel kuşanma yok · C4 söz web fx:trialUnlock/trialEnd ile aynı) = 457.
 # 2026-10-15 · iOS Blok 302 (orkestra 571a6c0f, onay 29 E-1 · KARAR 57/52): 455 + uyanis_sonuc_alan_guard (Uyanış sonuç kartı kazandı ∧ alan yok → web noField sözü, bayt bayt EN+TR · pencere Server ALAN_PENCERE_MS · kaybeden/düz dalları aynen) = 456.
-NOBET_TABANI=468
+# 2026-10-15 · iOS Blok 296 (orkestra 571a6c0f, KARAR 105 L3 · Server 290): 455 + esya_adi_kaynagi_guard (eşya adı Server kataloğundan `name ?? itemCode`: koddan ad üretimi 0 · sabit bitişik Master adı 0 · ITM_ oyuncu metninde 0 · paket DTO `name` · rozet çipi sunucu adı) = 456.
+# 2026-10-15 · iOS Blok 315 (orkestra 571a6c0f, KARAR 109 · Server 313): 456 + omegatsu_gosterim_guard (OMEGATSU gösterimi = motor max(1, L): Server motor çapası · beş taslak Server blueprint aynası · LFAEquipment fikstürü L0=1 L1=1 L2=2 · LFAViewModel/künye/Forge/Anteroom tek kaynak) = 457.
+# 2026-10-15 · iOS Blok 317 (orkestra 571a6c0f, KARAR 91 · onay 18 D-6): 457 + kesme_tr_317_guard (TR kıvrık kesme ’ 0: tr.lproj tablo+dict · ContentPacks TR tablo · ContentPacks JSON TR alanı; istisna adıyla — hukuki 1 + Server aynası geçici, Server düzeltince kendiliğinden kırmızı) = 458.
+# 2026-10-16 · iOS Blok 319 (orkestra 571a6c0f, KARAR 110 L1 · Denetim 316): 458 + rol_sozu_319_guard (gate = kapı · drop = düşüş, TR'de "drop" 0 · Açık/Sonuçlanmış PnL · son görülen · dōjō tek yazım, kesmesiz ek 0; Server aynası adıyla geçici istisna, Server düzeltince kendiliğinden kırmızı) = 459.
+# 2026-10-16 · iOS Blok 323 (orkestra 571a6c0f, KARAR 110 (e) eki): 459 + ingilizce_soz_323_guard (karışık TR cümlede İngilizce kalan söz `buyukHarf(.dil)`de kelime düzeyinde yerelsiz büyür: liste tek kaynak `IngilizceSozler` = Server katalog adları + KARAR sözleri; TR tablolarında noktalı İ İngilizce sözde 0; EN değişmez) = 460.
+# 2026-10-16 · iOS Blok 348 (orkestra 571a6c0f, KARAR 112 D-2): 460 + laser_onizleme_guard (LFA Laser soğuk açılışta GET /v3/tycoon/overload/preview: DTO 8 alan Server ile birebir ve zorunlu · oran/tavan literal 0 · OFFLINE/ödül duvarı/403 · tavan satırı harvestBody rolü stringsdict, TR defterde · fikstür) = 461.
+# 2026-10-16 · iOS Blok 363 (orkestra 571a6c0f, KARAR 115 S3 · Server 361 · web 362): 461 + cuzdan_gecmisi_363_guard (DTO `activity` Server `CuzdanGovdesi` ile birebir · 71 tür − 7 iz = 64 etiket EN/TR/enYedek tam bölümleme · web 362 sözü bayt bayt, adlı sapma · görünümde literal 0 · sheet üç hâl · ⓘ wallet.activity Server aynası + SERVER_ONCE 361 · TR defter) = 462.
+NOBET_TABANI=475
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

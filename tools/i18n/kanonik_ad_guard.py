@@ -74,6 +74,10 @@ EK_TABLOLAR = [
 # TR oyuncu metninde trade/trading/trader 0; "Trade(s)" sayfa/sekme/bildirim adı **İşlem(ler)**.
 # 'Trade' bu listeden çıktı — "Trade→İşlem" artık ihlal değil KURAL (57 d · 59 n emsali);
 # tersini `karar103_guard.py` K2 denetler. 08-23'ün "Trade→Takas ✗" hükmü yaşar (takas = barter).
+# KARAR 103 a/b (DERSLER, 2026-10-15; iOS Blok 345): TR oyuncu metninde İngilizce trade 0,
+# "Trade(s)" = «İşlem(ler)». F3.1'in 08-23 hükmü "Trade→Takas ✗" yarı yaşar: takas da DEĞİL
+# (KARAR 103 e). 'Trade' bu listeden çıktı — `page.trade` «İşlem» artık ihlal değil KURAL
+# (59 n · 57 d emsali); tersini `rol_sozu_319_guard` (çapa) denetler.
 KANONIK = [
     'Streak', 'Core', 'Store', 'Quantum', 'LFA',
     'Orders', 'Omegatsu', 'Onegetsu', 'MUGETSU', 'Master', 'P1X', 'Gold',
@@ -164,7 +168,11 @@ def ihlaller():
         if FIIL_DESENI.search(e) or SIFAT_DESENI.search(e):
             continue  # eylem/sıfak — çevrilmesi DOĞRU
         for ad in KANONIK:
-            if re.search(rf'\b{re.escape(ad)}\b', e) and not re.search(rf'\b{re.escape(ad)}\b', t):
+            # Blok 306: TR'de adın BÜYÜK HARF biçimi aynı addır (çevrilmemiş;
+            # `.bolum` gibi büyüten rollerde TR yereli i → İ yaptığı için ad
+            # büyük saklanır — tr_buyuk_ad_guard K1). "MASTER" ≠ çeviri.
+            if re.search(rf'\b{re.escape(ad)}\b', e) and not re.search(rf'\b{re.escape(ad)}\b', t) \
+                    and not re.search(rf'\b{re.escape(ad.upper())}\b', t):
                 out.append((ad, anahtar, e, t))
     return en, tr, out
 

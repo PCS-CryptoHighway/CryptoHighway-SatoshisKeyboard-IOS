@@ -44,15 +44,17 @@
 	<key>wallet.realizeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@positions@ tamamını güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
+		<string>%#@positions@ güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir. Oyun içi — sanal para, gerçek para değil.</string>
 		<key>positions</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
+			<key>one</key>
+			<string>%d pozisyonunu</string>
 			<key>other</key>
-			<string>%d pozisyonun</string>
+			<string>%d pozisyonun tümünü</string>
 		</dict>
 	</dict>
 	<key>identity.depth.nodes</key>
@@ -395,7 +397,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>%1$@ pozisyon hasat edilecek, kazanç %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?</string>
+			<string>%1$@ pozisyon hasat edilecek, kâr %2$@. Ücret: %3$@ GOLD. Devam edilsin mi?</string>
 		</dict>
 	</dict>
 	<key>pass.ledger.climbed</key>
@@ -422,8 +424,10 @@
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
+			<key>one</key>
+			<string>%d pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
 			<key>other</key>
-			<string>Tüm %d pozisyonu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
+			<string>%d pozisyonun tümünü güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
 		</dict>
 	</dict>
 	<key>pulse.strip.a11y</key>
@@ -606,6 +610,42 @@
 			<string>d</string>
 			<key>other</key>
 			<string>%1$@ Eşya</string>
+		</dict>
+	</dict>
+	<!-- iOS Blok 348 (KARAR 112 D-2): LFA Laser önizlemesi tavan dolu satırı — `lfa.laser.harvestBody`
+	     rolü, tavan sayısı Server `maxHours`tan (çoğul jetonu). TR onaysız defterde. -->
+	<key>lfa.laser.status.capped</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Sen yokken lazerin ürettiği. %#@hours@ dolmayı bırakır.</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d saatte</string>
+			<key>other</key>
+			<string>%d saatte</string>
+		</dict>
+	</dict>
+	<!-- iOS Blok 348 eki (onay 52 D-4 · KARAR 109/112): hero blurb'ün tavanlı biçimi — sayı önizleme DTO'sunun
+	     `maxHours`undan; DTO okunamazken sayısız `lfa.laser.blurb` çizilir. -->
+	<key>lfa.laser.blurb.tavan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d saat</string>
+			<key>other</key>
+			<string>%d saat</string>
 		</dict>
 	</dict>
 	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->

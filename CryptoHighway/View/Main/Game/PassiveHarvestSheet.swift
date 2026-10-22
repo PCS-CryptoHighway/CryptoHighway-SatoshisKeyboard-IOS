@@ -30,6 +30,16 @@ struct PassiveHarvestSheet: View {
     @ObservedObject var tycoonVM: TycoonViewModel
     @Environment(\.dismiss) private var dismiss
 
+    private var tavanCumlesi: String {
+        if case .okundu(let o) = tycoonVM.onizleme {
+            return AppLocale.plural("lfa.laser.status.capped", Int(o.maxHours.rounded(.down)))
+        }
+        if let tavan = tycoonVM.harvestResult?.maxHours {
+            return AppLocale.plural("lfa.laser.status.capped", Int(tavan.rounded(.down)))
+        }
+        return AppLocale.t("lfa.laser.harvestBody")
+    }
+
     var body: some View {
         VStack(spacing: normalizeHeight(20)) {
             // Header
@@ -42,7 +52,8 @@ struct PassiveHarvestSheet: View {
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
 
-            Text(AppLocale.t("lfa.laser.harvestBody"))
+            // Blok 348 eki (onay 52 D-4): tavan DTO `maxHours`tan; yoksa sayısız cümle.
+            Text(tavanCumlesi)
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)

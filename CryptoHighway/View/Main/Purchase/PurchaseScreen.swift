@@ -2518,7 +2518,12 @@ private struct PacksContent: View {
                 accent: .brandAmber,
                 title: AppLocale.t("purchase.starter.delivered.title"),
                 subtitle: AppLocale.t("purchase.starter.delivered.sub"),
-                lines: ["Chaos Blade + 3x Boost + 3x Copy"]
+                // KARAR 105 (Blok 296): içerik satırı sunucu kataloğundan
+                // (`starter_499` itemsJson + `name`); sabit EN satır kalktı.
+                // Katalog okunamadıysa satır yok — uydurma ad yazılmaz.
+                lines: packCatalogVM.starterPaketi
+                    .map { dynamicPackContentsLine($0) }
+                    .map { $0.isEmpty ? [] : [$0] } ?? []
             )
 
             // Dinamik pack kartları — mevcut kartların ALTINDA. Founder
@@ -2639,8 +2644,8 @@ private struct PacksContent: View {
                             ForEach(pack.items, id: \.itemCode) { item in
                                 PackItem(
                                     text: item.quantity > 1
-                                        ? "\(item.quantity)x \(prettyFounderItemName(item.itemCode))"
-                                        : prettyFounderItemName(item.itemCode),
+                                        ? "\(item.quantity)x \(item.esyaAdi)"
+                                        : item.esyaAdi,
                                     color: .brand,
                                     itemCode: item.itemCode  // C-20 codex kapısı
                                 )
@@ -2730,9 +2735,9 @@ private struct PacksContent: View {
         return formatter.string(from: NSNumber(value: gold)) ?? "\(gold)"
     }
 
-    private func prettyFounderItemName(_ itemCode: String) -> String {
-        itemCode.split(separator: "_").map { $0.capitalized }.joined(separator: " ")
-    }
+    // KARAR 105 (Blok 296): `prettyFounderItemName` (kod → `split("_")
+    // .capitalized`) kalktı — "Itm 001", "Refinement Boost Scroll" uyduruyordu.
+    // Satırlar adı sunucudan okur: `item.esyaAdi` = `name ?? itemCode`.
 
     // MARK: - Dynamic Pack Cards (SUBMISSION BLOCKER)
     //
@@ -2777,8 +2782,8 @@ private struct PacksContent: View {
                 ForEach(pack.items, id: \.itemCode) { item in
                     PackItem(
                         text: item.quantity > 1
-                            ? "\(item.quantity)x \(prettyFounderItemName(item.itemCode))"
-                            : prettyFounderItemName(item.itemCode),
+                            ? "\(item.quantity)x \(item.esyaAdi)"
+                            : item.esyaAdi,
                         color: .brand,
                         itemCode: item.itemCode  // C-20 codex kapısı
                     )
@@ -2864,8 +2869,8 @@ private struct PacksContent: View {
             parts.append("\(formattedFounderGold(pack.gold)) Gold")
         }
         for item in pack.items {
-            let pretty = prettyFounderItemName(item.itemCode)
-            parts.append(item.quantity > 1 ? "\(item.quantity)x \(pretty)" : pretty)
+            let ad = item.esyaAdi
+            parts.append(item.quantity > 1 ? "\(item.quantity)x \(ad)" : ad)
         }
         return parts.joined(separator: " + ")
     }

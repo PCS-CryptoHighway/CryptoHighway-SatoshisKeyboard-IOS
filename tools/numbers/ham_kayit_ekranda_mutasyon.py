@@ -13,7 +13,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/ham_kayit_ekranda_guard.py"
 AGAC = KOK / "CryptoHighway"
-CIPA = AGAC / "View/Main/Profile/ProfileSubViews/ItemStageView.swift"
+CIPA = AGAC / "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
 HEDEF = AGAC / "View/Main/Market/Market.swift"
 CAPA = "struct Market: View {"
 
@@ -26,12 +26,13 @@ def kos() -> tuple[int, str]:
 # ═══ A · NÖBETİN KENDİ YASALARI ═════════════════════════════════════════
 YASALAR = [
     ("alan-sozlugu-daralt",
-     "itemCode|code|key|id|uuid|slug|type|kind|status|state",
-     "zzzItemCode|zzzcode|zzzkey|zzzid|zzzuuid|zzzslug|zzztype|zzzkind|zzzstatus|zzzstate",
+     # Blok 306: çıpa `rawValue` hattına taşındı → daraltma o hattı da söker.
+     '|enumName|rawValue|identifier)"',
+     '|zzzenumName|zzzrawValue|zzzidentifier)"',
      "KIRMIZI", "vakum: bilinen ham bağlamayı GERÇEK dosyada arar"),
 
     ("mandal-gevset",
-     "TABAN = 6", "TABAN = 999",
+     "TABAN = 4", "TABAN = 999",
      "YESIL", "KONTROL: mandal gevşetmek sayıyı gizler — nöbet susar"),
 
     ("donusturucu-korlugu",

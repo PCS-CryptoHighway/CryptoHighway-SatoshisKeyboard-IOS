@@ -91,9 +91,10 @@ BUYUK = re.compile(r"\.rdlYazi\(\.(?:bolum|satir|eylem|etiket|rozet|dugme|tus|is
 # `Text(LocalizedStringKey(p))` · `Text(AppLocale.t(p))` — ortak bileşenin
 # kendi parametresini çizdiği her biçim (sk-dil-3: `SettingsSectionTitle`
 # `Text(LocalizedStringKey(title)).appBuyukHarf()` ilk biçimle görünmüyordu).
+# `RDLBuyukMetin(p)` (iOS Blok 328, katalog adı) aynı yoldan büyütür.
 # `RDLCarpanliMetin(p)` (K6 · I-K6-7) metni uygulama yereliyle KENDİSİ büyütür
 # (`buyukHarf(.dil)`): aynı TR i → İ sorusu, aynı yol.
-TEXT_PARAM = re.compile(r"\b(?:Text|RDLCarpanliMetin)\(\s*(?:verbatim:\s*)?(?:LocalizedStringKey\(\s*|AppLocale\.t\(\s*)?"
+TEXT_PARAM = re.compile(r"\b(?:Text|RDLCarpanliMetin|RDLBuyukMetin)\(\s*(?:verbatim:\s*)?(?:LocalizedStringKey\(\s*|AppLocale\.t\(\s*)?"
                         r"([a-z][A-Za-z0-9_]*)\s*\)")
 TERNER_DAL = re.compile(r"^\s*:\s*([a-z][A-Za-z0-9_]*)\s*\)\s*$")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
@@ -121,7 +122,7 @@ ISTISNA_KELIME = {
 IFADE = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")
 # `Self.adlar[s] ?? s` — sözlük alt simgesi (yedeği ne olursa olsun) → "adlar[]".
 SOZLUK_DEGER = re.compile(r"((?:Self\.)?\w+\[)[^\]]*\](?:\s*\?\?.*)?")
-IFADE_TEXT = re.compile(r"\b(?:Text|RDLCarpanliMetin)\(\s*(?:verbatim:\s*)?(" + IFADE.pattern + r")\s*\)")
+IFADE_TEXT = re.compile(r"\b(?:Text|RDLCarpanliMetin|RDLBuyukMetin)\(\s*(?:verbatim:\s*)?(" + IFADE.pattern + r")\s*\)")
 
 
 def dengeli_govde(t: str, a: int, ac: str, kap: str) -> str:
@@ -453,7 +454,7 @@ def main() -> int:
                 parametre_kaydet(satirlar, j, kod)
                 for m in IFADE_TEXT.finditer(kod):
                     ifadeler.append((p, f"{rel}:{j + 1}", m.group(1), "rol"))
-                if re.search(r"\bText\(|\bRDLCarpanliMetin\(|Label\(|Button\(", kod):
+                if re.search(r"\bText\(|\bRDLCarpanliMetin\(|\bRDLBuyukMetin\(|Label\(|Button\(", kod):
                     break
 
     # Parametre yolu yalnız çağrısı bir literal/anahtar TAŞIYANLAR için anlamlı.

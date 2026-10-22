@@ -101,21 +101,21 @@ enum CoachmarkText {
         // LFA Play
         "lfa.game": ("Odak Odası", "Ekranda herhangi bir yere dokun. Kaydırarak dash yap. Sayma — oda senin yerine sayar. Nasıl diye sor, sonra tekrar sor."),
         // Terminal
-        "terminal.pair": ("Çiftini Seç", "Hangi oyun item çiftini takas edeceğini seçmek için buraya dokun."),
+        "terminal.pair": ("Çiftini Seç", "Hangi oyun içi eşya çiftini alıp satacağını seçmek için buraya dokun."),
         "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ butona dokun."),
-        "terminal.items": ("Takasın", "Bu kartlar ne ödediğini ve ne aldığını gösterir."),
+        "terminal.items": ("İşlemin", "Bu kartlar ne ödediğini ve ne aldığını gösterir."),
         "terminal.action": ("Miktar & Onayla", "Tuş takımından miktarı gir, sonra Onayla. Her şey oyun içi — yalnızca sanal para."),
-        "terminal.store": ("Mağaza & Pazar", "Sanal item'lara ve oyuncu pazarına buradan göz at."),
+        "terminal.store": ("Mağaza & Pazar", "Sanal eşyalara ve oyuncu pazarına buradan göz at."),
         // Pro
         "pro.coin": ("Coin Seç", "BTC, ETH ve SOL piyasaları arasında geçiş yap."),
-        "pro.chart": ("Canlı Grafik", "Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek ticaret yok."),
+        "pro.chart": ("Canlı Grafik", "Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek işlem yok."),
         "pro.attack": ("Attack — Short", "Short açmak için A'ya dokun — fiyat düşerse kazanırsın. Oyun içi, 2–50x kaldıraç."),
-        "pro.action": ("Action — Realize", "Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır (realize)."),
+        "pro.action": ("Action — Kapat", "Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır."),
         "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Oyun içi, 2–50x kaldıraç."),
         "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
         // Streak
         "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir Günlük Operasyon."),
-        "streak.drop": ("Drop Bonusu", "Streak, Omegatsu içinde komboyu daha hızlı büyütür — drop oranlarını yükselten şey kombodur."),
+        "streak.drop": ("Düşüş Bonusu", "Streak, Omegatsu içinde komboyu daha hızlı büyütür — düşüş oranlarını yükselten şey kombodur."),
         "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
         // Forge
         "forge.hero": (AppLocale.t("page.quantumForge"), "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
@@ -129,10 +129,10 @@ enum CoachmarkText {
         "profile.inventory": ("Envanter", "Tüm eşyaların ve kuşanılı teçhizatın burada."),
         // Wallet
         "wallet.balance": ("Bakiyelerin", "Sanal $ ve Gold — hepsi sanal, oyun-içi para."),
-        "wallet.barbell": ("Barbell Stratejisi", "Oyun içi Pro ticareti açmak için Barbell'i aç. Varsayılan kapalı."),
+        "wallet.barbell": ("Barbell Stratejisi", "Oyun içi Pro işlemi açmak için Barbell'i aç."),
         // Crypto Equipment (giyme ekranı)
         "equip.slots": ("Klavyeni Kuşan", "Boş bir yuvaya dokun ve listeden klavyeni seç. Pozisyon açmak için Crypto yuvasında bir klavye kuşanılı olmalı."),
-        "equip.hero": ("Kaldıraç", "Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi ticaret, yalnızca sanal para."),
+        "equip.hero": ("Kaldıraç", "Kaldıracın = klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Oyun içi işlem, yalnızca sanal para."),
         // ADIM-6 tek-atış adlandırma kapsülleri
         "chain.badge": ("Bugünün Zinciri Bekliyor", "LFA'daki ! bugünün tamamlanmamış zinciridir."),
         "secondtap.lfa": ("LFA, Bir Daha", "LFA'ya ikinci dokunuş Merkez'i açar."),
@@ -364,7 +364,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "wallet.barbell",
                     title: "Barbell Strategy",
-                    body: "Toggle Barbell to enable in-game Pro trading. Off by default.",
+                    body: "Toggle Barbell to enable in-game Pro trading.",
                     scrollID: "wallet.barbell"
                 ),
             ]

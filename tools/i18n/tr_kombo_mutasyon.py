@@ -30,7 +30,7 @@ MUTASYONLAR = [
     ("M3 ⓘ TR aynasına combo", "K3", BILGI,
      '"lfa.combo": {', None),
     ("M4 Swift TR koç dizesi geri", "K4", KOC,
-     "drop oranlarını yükselten şey kombodur.", "drop oranlarını yükselten şey combo'dur."),
+     "düşüş oranlarını yükselten şey kombodur.", "düşüş oranlarını yükselten şey combo'dur."),  # çapa Blok 339 (drop → düşüş)
     ("M5 unvan damgasından ◇ silindi", "K5", LFA,
      'return "◇  COMBO  ◇"', 'return "COMBO"'),
 ]

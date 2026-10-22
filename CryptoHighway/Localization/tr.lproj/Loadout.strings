@@ -2,7 +2,7 @@
 "loadout.a11y.bare" = "%@, çıplak.";
 "loadout.a11y.carried" = "%1$@, %2$@ taşıyor.";
 "loadout.bare" = "ÇIPLAK";
-"loadout.dial.fire" = "ATEŞ YIĞINI";
+"loadout.dial.fire" = "FIRE YIĞINI";
 "loadout.dial.omegatsu" = "OMEGATSU";
 "loadout.dial.tap" = "VURUŞ TAVANI";
 "loadout.note" = "Koşunun başladığı üç kadran. Yuvaları boşalt, buraya geri düşerler.";

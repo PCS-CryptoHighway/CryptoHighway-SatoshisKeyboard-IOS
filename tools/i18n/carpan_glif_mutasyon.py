@@ -36,7 +36,7 @@ MUTASYONLAR = [
     ("M5 EN tablo değeri 60×", "G2", EN,
      "60 days = 60x rare drops.\";", "60 days = 60× rare drops.\";"),
     ("M6 TR tablo değeri 60×", "G2", TR,
-     "60 gün = 60x nadir drop.\";", "60 gün = 60× nadir drop.\";"),
+     "60 gün = 60x nadir düşüş.\";", "60 gün = 60× nadir düşüş.\";"),  # çapa Blok 319 (drop → düşüş) ile bayatlamıştı
     ("M7 P07 doldurucusu SKSayi.carpan'sız doğar", "G3", LIKIDITE, P07_GOVDE,
      P07_GOVDE + "    private static let sablon = \"{{kat}}\"\n"),
     ("M8 P07 doldurucusu × glifini taşır", "G3", LIKIDITE, P07_GOVDE,

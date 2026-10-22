@@ -57,7 +57,7 @@
 "lsa.end.network" = "The server did not answer · the session is still running";
 "lsa.powers" = "ITEM POWERS · ONCE PER SESSION";
 "lsa.power.empty" = "Empty";
-"lsa.power.reflexOnly" = "reflex only";
+"lsa.power.reflexOnly" = "LASER only";
 "lsa.log.empty" = "Profitable closes build the focus combo; a loss breaks it.";
 "lsa.log.win" = "%@ · combo %dx";
 "lsa.log.kept" = "%@ · combo kept";
@@ -67,7 +67,7 @@
 "lsa.banner.win" = "+%@ · FOCUS COMBO %dx";
 "lsa.banner.broken" = "%@ · COMBO BROKEN";
 "lsa.banner.kept" = "%@ · STEADY SCOPE KEPT THE COMBO";
-"lsa.banner.reflexOnly" = "%@ WORKS IN REFLEX RUNS";
+"lsa.banner.reflexOnly" = "%@ WORKS IN LASER RUNS";
 "lsa.result.over" = "SESSION OVER · %@";
 "lsa.result.gold" = "+%@ gold";
 "lsa.result.drops" = "%d drops";
@@ -129,7 +129,7 @@
 "lfk.unequip" = "UNEQUIP";
 "lfk.equipped" = "EQUIPPED";
 "lfk.items" = "YOUR LFK ITEMS · %d";
-"lfk.items.empty" = "Build a combo: a drop rolls the first time a run's combo reaches 10, 20, 30 and 40, and your first reflex roll is a sure item.";
+"lfk.items.empty" = "Build a combo: a drop rolls the first time a run's combo reaches 10, 20, 30 and 40, and your first LASER roll is a sure item.";
 "lfk.items.empty.title" = "No items yet";
 "lfk.loadout" = "LOADOUT · POWERS WORK ONLY IN LFK";
 "lfk.rarity.common" = "Common";
@@ -137,7 +137,7 @@
 "lfk.rarity.epic" = "Epic";
 "lfk.rarity.relic" = "Relic";
 "lfk.run.focus" = "Focus %1$@ · %2$@";
-"lfk.run.laser" = "Reflex · combo %d";
+"lfk.run.laser" = "LASER · combo %d";
 "lfk.run.void" = "Not counted · the run could not be verified";
 "lfk.runs" = "YOUR RUNS";
 "lfk.runs.empty" = "No runs yet";
@@ -158,7 +158,7 @@
 "lfk.sheet.reforge" = "Reforge";
 "lfk.sheet.secondary" = "Secondary";
 "lfk.tab.focus" = "FOCUS SESSION";
-"lfk.tab.reflex" = "REFLEX";
+"lfk.tab.reflex" = "LASER";
 "laser.power.hint" = "Fires once per run while the run is live";
 "lfk.unequip.hint" = "Items change between runs, not during one";
 "laser.power.spent" = "Used this run";

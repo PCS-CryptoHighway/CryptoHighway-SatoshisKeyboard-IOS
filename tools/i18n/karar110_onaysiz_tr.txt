@@ -1,0 +1,153 @@
+# ONAYSIZ TR — iOS Blok 319 (KARAR 110 L1; Denetim 316 §A–§F; KARAR 81 · 23)
+# Metin Denetim 316'dan bayt bayt; tabloda bayt bayt yazılı olmayan satırlar §B(b) dönüşüm kalıbıyla
+# (drop → düşüş · drop'lar → düşüşler · drop'ları → düşüşleri · drop'lardan → düşüşlerden … ;
+# «Omegatsu drop'ları» gibi ad tamlamasında Türkçe iyelik: «Omegatsu düşüşleri»), cümlenin kalanı aynı.
+# Yazan oturum satırı ÇIKARMAZ: onay = ayrı oturumun okuyup satırı silmesi, DURUM'da kanıtıyla.
+# EN değişen 5 satır (dojo/DOJO → dōjō/DŌJŌ, §F a) TR değildir, bu deftere girmez.
+# Server aynası 6 satır (barechain.note.return · dayLedger.day.capFull.hxp; tablo + bekleyen + JSON)
+# DEĞİŞMEDİ: nöbette adıyla geçici istisna, Server düzeltince ayna ile iner.
+# Biçim: <tablo><TAB><anahtar \n kaçışlı><TAB><yeni TR değer \n kaçışlı>   (rol harfi yorum satırında)
+# Nöbet: tools/i18n/rol_sozu_319_guard.py K1 (her satır tablodaki değerle bayt bayt).
+# Onay 39 (DENETIM-TR-ONAY-39-IOS-2026-10-15, başka göz; KARAR 81 c): 62/65 ONAY → silindi;
+# 3 DÜZELT (equip.empty.reason.keyboard · The market is not open… · empty.wallet.items.body) yeni metinle
+# bekliyor (§B bayt bayt; KARAR 103 «işlem yap» · KARAR 94 «eşya»), sonraki okuma (onay 43).
+# Onaylı 62 satır nöbette ONAY39 (ters kural: deftere dönerse 🔴).
+# (Onay 39 DÜZELT — 3 satır; onay 43 ile kapandı)
+# Onay 43 (DENETIM-TR-ONAY-43-IOS-RN-2026-10-15, başka göz): 3/3 ONAY (equip.empty.reason.keyboard ·
+# The market is not open… · empty.wallet.items.body) → silindi. Defter 0 satır; nöbette ONAY43 (ters kural).
+# D-3 (onay 40 §L · onay 43 §D-3, orkestra 10-16): run = koşu (RN #5 bayt bayt); onay 39'un «Turların» metni
+# yeniden açıldı → ONAY39'dan çıktı, yeni metin burada bekler (başka göz, KARAR 81 c).
+# iOS Blok 333 (orkestra 10-16): KARAR 94 «item» → eşya (42 satır; metin origin/sk-ios-feda-266 3fd7fa81 ile
+# bayt bayt — 266 ⊃ 244 8519ff23; birleşimde çakışma yok) + KARAR 58 c TP/SL (2 satır; 244/266 değiştirmiyor).
+# Onay 44 okuyacak (başka göz, KARAR 81 c).
+# Onay 44 (DENETIM-TR-ONAY-44-IOS-2026-10-15, başka göz): 43/45 ONAY → silindi (capReached D-3 dahil; nöbette
+# ONAY44 ters kural); 2 DÜZELT (subs.basic.fp2 «taban eşya» · cryptoEquip.intro «Pro işlem») + aynı rol 3
+# (rank.empty.reason.market · «Trading başlatmak…» · activity.market.subtitle 266 baytı) yeni metinle bekliyor,
+# sonraki okuma (onay 46).
+# iOS Blok 336 (orkestra 10-16): RN 334 55a9038f ile hizalama — KARAR 104 realize = kapat · KARAR 110 c
+# sonuçlanmış (Server 241 f3fd4ccc baytı) · KARAR 91 düz ' (Server 318 2bd2c66a baytı). Onay sonra (başka göz).
+# Onay 46 (DENETIM-TR-ONAY-46-IOS-2026-10-15, başka göz; KARAR 81 c): 9/9 ONAY (onay 44 §B 5 + Blok 336 4:
+# subs.basic.fp2 · cryptoEquip.intro · rank.empty.reason.market · «Activate Barbell…» · activity.market.subtitle ·
+# sk.m3.piyasa.board.bos · sk.pro.tus.realizeAll · sefer.empty ×2) → silindi. Defter 0 satır; nöbette ONAY46 (ters kural).
+# Onay 46 §B b (aynı rol, defter dışı; KARAR 104 c realize = «kapat»; KARAR 57 aynı EN aynı TR):
+# terminal.realizeAll «Tüm Pozisyonları Realize Et» → wallet.realizeAll baytı. Yeni metin bekliyor, sonraki okuma.
+# iOS Blok 339 (onay 46 D-3): Swift literal TR — CoachmarkText.tr (CoachmarkEngine.swift) için ayrı defter yok →
+# en yakın kalıp bu defter: <Swift dosyası><TAB>CoachmarkText.tr[<anchorID>].title|body<TAB><değer>; K1 aynı bayt
+# kuralıyla okur (nöbet S1 sözlüğü ayrıştırır). Rol koddan ölçüldü: terminal = eşya al/sat (terminal.buy «Al» ·
+# terminal.sell «Sat» · «Eşya alındı/satıldı») → barter değil, KARAR 103 b/d/e «işlem» · «alıp sat»; pro.chart/
+# wallet.barbell/equip.hero = CryptoMarket Pro pozisyon rolü (103 a/d/f); pro.action = realize (104 c «Kapat»,
+# pro.zone.realize «KAPAT»); streak.drop = düşüş (110 b); terminal.store = eşya (94). Onay sonraki okuma.
+# iOS Blok 342 (KARAR 113; DENETIM-ROL-SOZU-3-2026-10-15 §L L1, bayt bayt): ilan rolü «İlan Aç» · «LİSTELE»;
+# harvest rolü «hasat» · «kâr» (Kâr Hasadı ×2 · Hasat ediliyor… · boş hâl · stringsdict onay gövdesi). EN
+# market.harvest.cta.busy "Harvesting…" TR değildir, deftere girmez. Onay sonraki okuma (L6, başka göz).
+# iOS Blok 344 (KARAR 103 e: barter dışı «takas» 0; rol koddan ölçüldü, DURUM Blok 344 tablosu): yuva değişimi
+# «değiştir» · mecaz «ödün verilmez» (ikisi RN bayt bayt) · alım/teklif hatası ve Trade başlığı «İşlem/İŞLEM» · ölü cüzdan
+# satırı «İşlem yapmak» · identity.piecesHeld «al ve sat» (RN bayt) · sk.ajan «Gerçek swap» (Server 241 baytı). Onay sonra.
+# iOS Blok 344 eki (KARAR 94 «eşya»; RN 343 f8d281e0 magaza/dil/tr.json bayt bayt): kesmesiz ekli «item» 4 satır —
+# E1 deseni `item(?![a-z0-9_])` «itemlar/Itemları/itemın» biçimini kaçırıyordu; desen genişledi. Onay sonra.
+# Onay 47 (DENETIM-TR-ONAY-47-2026-10-15, başka göz; KARAR 81 c): 17/18 ONAY → silindi (terminal.realizeAll · CoachmarkText.tr
+# 9 alan · KARAR 113 7); nöbette ONAY47 (ters kural). 1 DÜZELT: CoachmarkText.tr[wallet.barbell].body «Varsayılan kapalı»
+# motorun tersi (Server schema.prisma @default(BARBELL) → yeni oyuncuda Barbell AÇIK) → yeni metin yukarıdaki satırda
+# bekliyor (DUZELT47), sonraki okuma. EN "Off by default." orkestra hükmüyle düştü (TR değil, deftere girmez).
+# iOS Blok 345 (orkestra KARARI; KARAR 57 + 103 e, emsal lfa.tut.virtual.p1x.d «bozdurulamaz» = EN "exchanged"):
+# sim.notice.* uyum cümlesi «takas» → «bozdurma» (kalanı aynı; RN'de karşılık 0). Onay sonra.
+# iOS Blok 345 (orkestra; KARAR 103 a/b): page.trade «Trade» → «İşlem» (Trade.swift pageTitle · CoinDetailView CTA;
+# kardeş etiket.trade «İŞLEM», RN trade «İşlem»). Onay sonra.
+# iOS Blok 345 (KARAR 103 b bildirim konusu; `kanonik_ad`'dan Trade çıkınca `tr_etiket_kopyasi_guard` E3 yakaladı):
+# Bildirimler sekmesi "Trade" + ayar konusu settings.notif.topic.trade «Trade» → «İşlem» (RN bayt). Onay sonra.
+# iOS Blok 345: izin primer'ı konu etiketlerini taşır (`tr_pazar_yatirilan_guard` P3) → «Trade» → «İşlem». Onay sonra.
+# Onay 49 (DENETIM-TR-ONAY-49-IOS-2026-10-15, başka göz; KARAR 81 c): 18/18 ONAY (DUZELT47 1 · Blok 344 11 · Blok 345 6)
+# → silindi. Defter 0 satır; nöbette ONAY49 (ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴);
+# DUZELT47'nin Server şema okuması (@default(BARBELL)) olgu nöbeti olarak kalır.
+# iOS Blok 347 (orkestra KARARI; KARAR 103 d: eylem düğmesi nesnesiz «işlem yap»): CoinDetailView alt CTA başlıkla
+# anahtar paylaşıyordu (`page.trade` «İşlem») → yeni anahtar `page.trade.cta` (EN "Trade"). Onay sonra.
+# iOS Blok 347 (KARAR 103 a: TR'de İngilizce trade/trading/trader 0; rol koddan ölçüldü, DURUM Blok 347): Trade ekranı
+# (ölü «Trade / Ask» · «No Trade Yet!») · menü kategori başlığı (ölü «TRADE REFORGE»; Trade = modül adı «İŞLEM») · lonca
+# satırı ×2 + LFA rehberi (RN 0bc4aeb5 bayt bayt) · geçmiş detay başlığı · pozisyon boş CTA · pazar geçmişi boş hâl.
+# sk.cekmece.trade + sk.bolum.market.trade Server aynası (Server 241 İŞLEM, nöbet kökü TRADE) — dokunulmadı, TD adlı istisna.
+# Onay sonra (onay 50).
+# Onay 50 (DENETIM-TR-ONAY-50-2026-10-15, başka göz; KARAR 81 c): iOS 9/10 ONAY (Blok 347'nin page.trade.cta + 8 satırı) →
+# silindi; nöbette ONAY50 (ters kural: deftere dönerse ya da değer ÇAPA 347'den saparsa 🔴). 1 DÜZELT (§B-2, KARAR 57:
+# kızaran açık pozisyondur; RN rehber/dil/tr.json:146 aynı bayt) yeni metinle bekler (sonraki okuma):
+# iOS Blok 348 (KARAR 112 D-2; orkestra 571a6c0f): LFA Laser önizlemesi tavan dolu satırı — yeni stringsdict girişi
+# `lfa.laser.status.capped`; metin mevcut `lfa.laser.harvestBody` TR'si bayt bayt, tavan sayısı (12) → çoğul jetonu
+# (sayı Server `maxHours`tan; RN 340 `lfa.laser.yield.capped` aynı rol). Anahtar yolu `<giriş>/<alt anahtar…>`. Onay sonra.
+# Onay 51 §D (DENETIM-TR-ONAY-51-RN-LASER-2026-10-15; orkestra 571a6c0f, iOS dilimi): D-1 (KARAR 57 · 113 b) aynı ürünün
+# ikinci adı `harvestTitle` «Laser Hasadı» → ürün adı «Laser Verimi» + mekanizma sözü «hasat» (RN 340 `lfa.laser.info.yieldTitle`
+# bayt bayt, emojisiz); D-3 (KARAR 111) rehber «Master verimi — hasat merkezi» yerine getirilmeyen söz (Server formülü yalnız süre)
+# → onay 51 §D adayı bayt bayt. EN de değişti (TR değildir, deftere girmez). Onay sonra.
+# Onay 50 §D-3 (orkestra KARARI; KARAR 103 d «alım-satım» 0 · onaylı «alım-satıma başla» → «işlem yapmaya başla»): VoiceOver
+# a11y.simulated «gerçek alım satım yok» → «gerçek işlem yok» (cümlenin kalanı aynı) + ölü kalıntı satır aynı söz. Onay sonra.
+# Onay 52 (DENETIM-TR-ONAY-52-IOS-2026-10-15, başka göz; KARAR 81 c): 7/7 ONAY (348 stringsdict 2 · onay 51 §D 2 · DUZELT50 1 ·
+# onay 50 D-3 2) → silindi. Defter 0 satır; nöbette ONAY52 (rol_sozu_319 ters kural + laser_onizleme L7/L9: deftere dönerse 🔴,
+# değer çapalarla bayt bayt).
+# iOS Blok 348 eki (onay 52 D-4 · KARAR 109/112; orkestra 571a6c0f): tavan metne gömülmez, önizleme DTO'su `maxHours`tan.
+# `lfa.laser.blurb` ve `lfa.laser.harvestBody` DTO okunamazken çizilen SAYISIZ varyanta indi (tavan yan cümlesi çıktı, kalan bayt aynı);
+# tavanlı hero cümlesi yeni stringsdict `lfa.laser.blurb.tavan` (eski blurb baytı, 12 → jeton). Tavanlı sheet cümlesi onaylı
+# `lfa.laser.status.capped`. EN de değişti (TR değildir, okuma için not): blurb "The laser runs on what you built — come back and
+# take it." · harvestBody "What the laser built while you were gone." · blurb.tavan "The laser runs on what you built. It holds up
+# to %#@hours@ — come back and take it." (one "%d hour" · other "%d hours"). Onay sonra.
+# Onay 53 (DENETIM-TR-ONAY-53-2026-10-15 §A/§L, başka göz; KARAR 81 c): iOS 2/4 ONAY (#2 harvestBody · #4 blurb.tavan
+# hours/other) → silindi; nöbette ONAY53 (rol_sozu_319 ters kural: deftere dönerse ya da değer saparsa 🔴).
+# 2 DÜZELT (§B-1, KARAR 57 K1 · 113 b: lazerin claim fiili «topla»; EN "take it" değişmez) yeni metinle bekler
+# (sonraki okuma, onay 54+): blurb ve blurb.tavan «dön ve al» → «dön ve topla»; laser_claim_parity T5 (claim rolünde «al» 0).
+# Onay 54 (DENETIM-TR-ONAY-54-IOS-2026-10-15 §A/§L, başka göz; KARAR 81 c): 2/2 ONAY (onay 53 §B-1: blurb · blurb.tavan
+# biçimi «dön ve topla») → silindi. Defter 0 satır; nöbette ONAY54 (rol_sozu_319 ters kural + değer bayt bayt);
+# claim rolü laser_claim_parity T5 kalır.
+# iOS Blok 351 (onay 49 §D-1 · KARAR 92 «sen»; orkestra 571a6c0f): TR'de «siz» hitabı kalan 41 satır «sen»e — metin
+# origin/sk-ios-feda-266 (3fd7fa81, zincir ucu; 266 ⊇ 244 ⊇ 224 0ffbf754) ile bayt bayt (37 satır 224 baytı; 4 satır 266'nın
+# sonraki onaylı baytı: Securely link · Streak analizi · Your Requests «Tekliflerin» (KARAR 104 b) · Create your account);
+# birleşimde aynı satır aynı bayt → çakışma yok. Hukuki 3 + çoğul özne 3 satır adıyla istisna (rol_sozu_319 SZ). Onay sonra.
+# iOS Blok 351 D-2 (onay 49 §D-2 · KARAR 57 bir rol bir söz): EN "… didn't settle" rolü TR'de iki sözdü («yerleşmedi» 2 ·
+# «tamamlanamadı» 4 · delist «kaldırılamadı» 1) → 7 anahtar tek söz «tamamlanmadı» = origin/sk-ios-feda-266 3fd7fa81 baytı
+# (Blok 266 L2 728a4596, KARAR 98/99/101 «didn't settle» tek söz); birleşimde aynı bayt. market.err.trade onay 49 onayı
+# yeniden açık (ACILAN_351). Onay sonra.
+# iOS Blok 353 (DERSLER KARAR 114 · DENETIM-ROL-SOZU-4-2026-10-16 §B + §L L2, bayt bayt; orkestra 571a6c0f): (a) LFK koşusu
+# tek ad LASER — SKLfk.strings 3 satır (EN de değişti: "LASER" · "LASER · combo %d" · "%@ WORKS IN LASER RUNS"; enYedek aynı);
+# ⓘ lfa.reflex Server aynası dokunulmadı (LX SERVER_ONCE). (b) count=1: positions.closeAll.body TR `one` eklendi + other
+# «… tümünü»; wallet.realizeAll.body TR biçim «tamamını»sız + one/other (EN biçim "all"sız · one "your %d position" ·
+# other "all %d positions"). Onay sonra (L6, başka göz).
+# Onay 56 (DENETIM-TR-ONAY-56-IOS-2026-10-16, başka göz; KARAR 81 c): 56/56 ONAY (Blok 351 D-1 41 · D-2 7 · Blok 353 8)
+# → silindi. Defter 0 satır; nöbette ONAY56 (ters kural: deftere dönerse ya da değer §A metninden saparsa 🔴).
+# ACILAN_351 iki satırı (Securely link · market.err.trade) yeni baytıyla onaylı, onay 49 kapanışı tamam.
+# iOS onay 56 §D-1 (KARAR 114 a eki — yeni karar değil; orkestra 571a6c0f): eşya yuvasında odak gücü olmayan eşyanın güç
+# satırı (`SKLsaEkrani.swift` yuvaTusu) LFK koşusunun adını taşır → web `focus.reflexOnly` (origin/w-laser-349 6e6f983
+# src/i18n/{en,tr}/lfk.json) ile aynı rol aynı söz, bayt bayt: EN "LASER only" (enYedek aynı) · TR «yalnız LASER».
+# rol_sozu_319 LX küçük harf rol kuralı + ÇAPA D-1 56. Onay sonra (başka göz).
+# Onay 57 (DENETIM-TR-ONAY-57-2026-10-16 §A.2 #11, başka göz; KARAR 81 c): 1/1 ONAY (lsa.power.reflexOnly «yalnız LASER»)
+# → silindi. Defter 0 satır; nöbette ONAY57 (ters kural), BEKLENEN_D1_56 çapası kalır.
+# iOS onay 57 §B-1 (DENETIM-TR-ONAY-57-2026-10-16; KARAR 57 + 114 a): lfk.items.empty «ilk refleks zarın» koşunun adı
+# (Server lfa.drops.nasil[3] + web aynı rol LASER) → §B-1 baytı, tek sözcük; EN "first LASER roll" (enYedek aynı; TR değil).
+# rol_sozu_319 LX_BETIMLEME'den çıktı, ÇAPA 57 B-1. Onay sonra (onay 58, başka göz).
+# iOS onay 57 D-3 (orkestra KARARI; KARAR 57 — EN "WORKS IN LASER RUNS" çoğulu ile birebir; web focus.banner.reflexOnly
+# 6e6f983 «{{item}} LASER KOŞULARINDA ÇALIŞIR» baytı): lsa.banner.reflexOnly tekil «KOŞUSUNDA» → çoğul «KOŞULARINDA».
+# Onay 56 onayı yeniden açık (rol_sozu_319 ACILAN_57_D3). Onay sonra (onay 58, başka göz).
+# Onay 58 (DENETIM-TR-ONAY-58-2026-10-16 §A #2, başka göz; KARAR 81 c): 1/2 ONAY (lsa.banner.reflexOnly «%@ LASER
+# KOŞULARINDA ÇALIŞIR») → silindi; nöbette ONAY58 (ters kural), ACILAN_57_D3 kapandı. lfk.items.empty DÜZELT (§B-1) defterde kalır.
+# iOS onay 58 §B-1 DÜZELT (orkestra KARARI; KARAR 57 + 58 b — "drop roll" TR kanonu «atış», Server ⓘ lfa.drops tek kaynak;
+# «zar» forge zarı rolünde): lfk.items.empty «zar atılır» → «bir düşüş atılır» · «LASER zarın» → «LASER atışın» (web
+# lfk:items.empty baytı); EN değişmez. Satır yeni baytla defterde kalır, onay sonra (onay 59, başka göz).
+# iOS onay 58 §B-3 (orkestra KARARI; KARAR 57 + 58 b): LASER HUD etiketleri `<Info lfa.drops>` yanında ⓘ'nin sözünü taşır —
+# «SIRADAKİ DÜŞÜŞ ZARI» → «SIRADAKİ DÜŞÜŞ ATIŞI» · «4 zarın hepsi atıldı» → «4 atışın hepsi yapıldı» (§B-3 baytı, web
+# lfk:reflex.nextRoll / reflex.rollsDone ile bayt bayt); EN değişmez. rol_sozu_319 ZR. Onay sonra (onay 59, başka göz).
+# Onay 59 (DENETIM-TR-ONAY-59-2026-10-16 §A #1–#3, başka göz; KARAR 81 c): 3/3 ONAY (lfk.items.empty §B-1 · laser.hud.nextDrop ·
+# laser.hud.nextDrop.done §B-3) → silindi. Defter 0 satır; nöbette ONAY59 (ters kural).
+# iOS Blok 363 (orkestra 10-16; DERSLER KARAR 115 S3): cüzdan sheet'i ACTIVITY bölümü — 78 yeni TR satır
+# (SKUyanis.strings): başlık · boş hâl · zaman · 8 kalem · 64 tür etiketi. Söz web 362 `account.json` TR'si ile bayt bayt
+# (yerel 900e486, origin'e çıkmadı; DAILY_CHALLENGE_REWARD «Günlük Operasyon ödülü» KARAR 57 · ORDER_REWARD «Convergence
+# galibiyeti» KARAR 59 m web'in kendi düzeltmeleri); adlı sapma 1: TRADE_SETTLEMENT «İşlem kapanışı» (KARAR 103 a trade = işlem;
+# web «Trade kapanışı» → web dilimine rapor); SK_LFK_FORGE_COST «LFK reforge vuruşu» (KARAR 57 f forge = reforge); boş hâl dört
+# parça: başlık «Henüz hareket yok» + sebep (web emptyServer'ın kalanı) + kapı «Burada ne görünür ›» (tam süit bulguları);
+# web'de olmayan 9 tür iOS adıyla (`cuzdan_gecmisi_363_guard` IOS_EK). Nöbet K1 + rol_sozu_319 K1. Onay sonra (başka göz).
+# Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 74/78 ONAY (sheet 14 · öneksiz 19'un 18'i ·
+# SK_* 36 · IOS_EK 9'un 6'sı) → silindi; nöbette ONAY63 (cuzdan_gecmisi_363_guard K1 ters kural: deftere dönerse ya da
+# TR değer çivili bayttan saparsa 🔴). 4 DÜZELT (§B: SK_LFK_FORGE_COST · SK_M4_COSMETIC · EVENT_REWARD · SK_LEGEND_SHIELD)
+# aşağıda bekler (DUZELT63), onay 64 okur.
+# iOS onay 63 §B (orkestra 571a6c0f; KARAR 115 §4.3 · 57 K1 · 57 f · 58 b): 4 satır §B baytıyla — SK_LFK_FORGE_COST «LFK + ve
+# reforge vuruşu» (tek kind + ve reforge'u yazar; sheet «+ VE REFORGE») · SK_M4_COSMETIC «Kozmetik ödülü» (Merge Fall düşüşü +
+# Royale kürsüsü tek kayıt) · EVENT_REWARD «Canlı Etkinlikler ödülü» (ürün adı çoğul) · SK_LEGEND_SHIELD «Günlük kalkan» (ⓘ
+# legend adı). EN de değişti (TR değil, deftere girmez): "LFK + and reforge strike" · "Cosmetic reward" · "Live Events
+# reward" · "Daily shield" (enYedek aynı). Onay sonra (onay 64, başka göz).
+# Onay 64 (DENETIM-TR-ONAY-64-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 4/4 ONAY (onay 63 §B: SK_LFK_FORGE_COST ·
+# SK_M4_COSMETIC · EVENT_REWARD · SK_LEGEND_SHIELD) → silindi; DÜZELT 0.
+# Onay 64 ters kural ONAY64 (cuzdan_gecmisi_363_guard K1). Defter 0 satır.

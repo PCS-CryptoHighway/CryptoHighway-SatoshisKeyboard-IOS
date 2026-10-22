@@ -24,7 +24,7 @@ NOBET = Path(__file__).with_name("tr_para_bicimi_guard.py")
 MUTASYONLAR = [
     ("M1 TR başarım en-US gruba döner", "B1", TR, '"$10.000.000 biriktir."', '"$10,000,000 biriktir."'),
     ("M2 TR forge bedeli en-US", "B1", TR, "Hedef seviye × $10.000.000.", "Hedef seviye × $10,000,000."),
-    ("M3 TR arena sonda dolar", "B1", TR_ARENA, "Maç için $1.000 bakiye gerekir", "Maç için 1.000 $ bakiye gerekir"),
+    ("M3 TR arena sonda dolar", "B1", TR_ARENA, "Maç için $1.000 yatırmak gerekir", "Maç için 1.000 $ yatırmak gerekir"),  # çapa KARAR 57 e (yatırılan) ile bayatlamıştı
     ("M4 TR seri ödülü en-US", "B1", TR, "günde +$1.000", "günde +$1,000"),
     ("M5 EN dizeye TR grup", "B2", EN, '"sk.terminal.sebep.trail" = "trailing stop";',
      '"sk.terminal.sebep.trail" = "trailing stop $10.000";'),

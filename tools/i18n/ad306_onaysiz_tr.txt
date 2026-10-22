@@ -1,0 +1,7 @@
+# ONAYSIZ TR — iOS Blok 306 (KARAR 105 e: «RefineMaster» → «Refine Master»; KARAR 81 · 23)
+# Yalnız eşya adının yazımı değişti (bitişik → boşluklu, katalog adı); cümle aynen. Yazan oturum
+# satırı ÇIKARMAZ: onay = ayrı oturumun okuyup satırı silmesi, DURUM'da kanıtıyla.
+# Biçim: <anahtar>  # <tablo> · yeni TR değer. Nöbet esya_adi_kaynagi_guard D3 bu listeyi sayar.
+# Onay 33 (DENETIM-TR-ONAY-33-IOS-2026-10-15.md): ONAY 15 · DÜZELT 1 · SOR 0 — onaylı 15 satır çıktı
+# (nöbette ONAYLI_306, ters kural). #9 düzeltildi (KARAR 99 buton → düğme), sonraki okumaya kalır.
+# Onay 34 §L: #9 forge.tut.gate.desc ONAY — defter 0 (dosya kalır; nöbette ONAYLI_306, ters kural).

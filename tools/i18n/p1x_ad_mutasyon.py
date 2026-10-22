@@ -124,7 +124,9 @@ MUTASYONLAR = [
                               "P1X'in en ucuz ilanı karşılıyor.", "Hunt.strings")),
     ("M17 stringsdict sızıntısı (wallet.realizeAll.body, EN)", 1,
      lambda h: dosyada_degistir(h, f"{LOKAL}/en.lproj/Localizable.stringsdict",
-                                "Virtual $ balance updates.", "P1X balance updates.")),
+                                # çapa bugünkü koda taşındı (iOS Blok 347): cümle iki girişte, bağlamla tek
+                                "at current prices. Virtual $ balance updates. In-game",
+                                "at current prices. P1X balance updates. In-game")),
     ("M18 bozuk stringsdict (okunamayan plist)", 2,
      lambda h: (h / LOKAL / "tr.lproj" / "Localizable.stringsdict").write_text("<plist><dict>", encoding="utf-8")),
     ("M19 VAKUM: alt tablolar yok (yalnız Localizable kaldı)", 2,

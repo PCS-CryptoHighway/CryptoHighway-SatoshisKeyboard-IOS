@@ -93,7 +93,7 @@ KANON = {
     "item.band.gilded": "GILDED",
     # eylem bandı durum satırları (aynı kart, aynı mono rol)
     "item.band.consumed": "CONSUMED IN THE REFORGE — CARRIES NO SLOT",  # T18 (künye: "SPENT IN THE REFORGE")
-    "item.band.equippedDojo": "EQUIPPED · DOJO SLOT %d",
+    "item.band.equippedDojo": "EQUIPPED · DŌJŌ SLOT %d",  # Blok 319 · KARAR 110 f: dōjō tek yazım (eski "DOJO")
     "item.band.equippedMarket": "EQUIPPED · MARKET SLOT %d",
 }
 KANONIK_AD = ("LFA",)  # KARAR 57/58 — TR'de çevrilmez

@@ -57,7 +57,7 @@
 	<key>wallet.realizeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>Closes all %#@positions@ at current prices. Virtual $ balance updates. In-game — virtual currency, no real money.</string>
+		<string>Closes %#@positions@ at current prices. Virtual $ balance updates. In-game — virtual currency, no real money.</string>
 		<key>positions</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>
@@ -65,9 +65,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%d position</string>
+			<string>your %d position</string>
 			<key>other</key>
-			<string>%d positions</string>
+			<string>all %d positions</string>
 		</dict>
 	</dict>
 	<key>identity.depth.nodes</key>
@@ -704,6 +704,42 @@
 			<string>%1$@ Item</string>
 			<key>other</key>
 			<string>%1$@ Items</string>
+		</dict>
+	</dict>
+	<!-- iOS Blok 348 (KARAR 112 D-2): LFA Laser önizlemesi tavan dolu satırı — `lfa.laser.harvestBody`
+	     rolü, tavan sayısı Server `maxHours`tan (çoğul jetonu). TR onaysız defterde. -->
+	<key>lfa.laser.status.capped</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>What the laser built while you were gone. It stops filling at %#@hours@.</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d hour</string>
+			<key>other</key>
+			<string>%d hours</string>
+		</dict>
+	</dict>
+	<!-- iOS Blok 348 eki (onay 52 D-4 · KARAR 109/112): hero blurb'ün tavanlı biçimi — sayı önizleme DTO'sunun
+	     `maxHours`undan; DTO okunamazken sayısız `lfa.laser.blurb` çizilir. -->
+	<key>lfa.laser.blurb.tavan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>The laser runs on what you built. It holds up to %#@hours@ — come back and take it.</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d hour</string>
+			<key>other</key>
+			<string>%d hours</string>
 		</dict>
 	</dict>
 	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->
