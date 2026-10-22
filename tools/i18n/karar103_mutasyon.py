@@ -33,8 +33,10 @@ MUTASYON = [
     ("M10 mecaz «takas» döner (K4)", TR, "okunurluktan ödün verilmez", "okunurluk takas edilmez", True),
     ("M11 yuva değişimi «takas» döner", TR, "Dolu — değiştirmek için", "Dolu — takas için", True),
     ("M12 takas istisnası sözü kaybeder → bayat", TR_WORN, "hediye edilemez, takas edilemez,", "hediye edilemez, devredilemez,", True),
-    ("M13 Server aynası bekleyen satır düzelir → trade istisnası bayat", TR,
-     '"sk.cekmece.trade" = "TRADE";', '"sk.cekmece.trade" = "İŞLEM";', True),
+    # Blok 390 (bakım): Server aynası indi, `sk.cekmece.trade` «İŞLEM» oldu, TRADE_ISTISNA boş →
+    # mutasyon ters yönde: «TRADE» geri dönerse K2 (İngilizce trade) 🔴.
+    ("M13 çekmece TRADE satırı yeniden trade taşır", TR,
+     '"sk.cekmece.trade" = "İŞLEM";', '"sk.cekmece.trade" = "TRADE";', True),
     # birleşim 1022: 317 «İŞLEM REFORGE» ile istisna kapandı → mutasyon ters yönde: trade geri döner → K2 🔴
     ("M14 TRADE REFORGE yeniden trade taşır", TR,
      '"TRADE REFORGE" = "İŞLEM REFORGE";', '"TRADE REFORGE" = "TRADE REFORGE";', True),

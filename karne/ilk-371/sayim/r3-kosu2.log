@@ -1,0 +1,40 @@
+sim B534FE1F-0952-424E-A2C1-C8E2C0A507FA · başla 14:47:23 · load averages: 13.18 27.05 28.33
+iz kipi sistem · tetik train-lessons-dokun-son → dur train-truemind-dokun-son · üst sınır 120s
+── EN · uygulama pid 85064 · xctrace(sistem) pid 85805 · tetik 14:48:08 · test pid 84891 · load averages: 11.35 24.63 27.38
+EN dur damgası 'train-truemind-dokun-son' 14:48:13
+EN xctrace çıkış 0 · iz 149M · 14:48:27
+EN test çıkış 0 · 14:58:22 · load averages: 18.63 20.36 22.61
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaEN]' passed (50.885 seconds).
+EN K4 satırları: 2 → r3-kosu2-EN-sk-k4.txt
+── TR · uygulama pid 25177 · xctrace(sistem) pid 26481 · tetik 14:59:08 · test pid 24995 · load averages: 25.13 21.65 22.94
+TR dur damgası 'train-truemind-dokun-son' 14:59:13
+TR xctrace çıkış 0 · iz 139M · 14:59:22
+TR test çıkış 0 · 15:09:21 · load averages: 21.51 16.91 18.88
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaTR]' passed (50.966 seconds).
+TR K4 satırları: 2 → r3-kosu2-TR-sk-k4.txt
+== r3-kosu2-EN.trace · damga 9
+  dunya-train-dokun               4.9 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2409 ms (XCUITest yoklaması dahil)
+  train-lessons-dokun             8.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · Selected gelmedi (5576 ms)
+  train-truemind-dokun            3.3 s ·   69.1 ms/s · en uzun blok  547 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  AÇILIŞ DIŞI 23.8 s: hang 0
+  hang sınıfı (koşan % < 50 = Mac yükü):
+  izin tamamı hang: 0
+== r3-kosu2-EN.trace · damga 9
+  iz ana thread kapsamı (s): [0.0, 3.0]
+  izin tamamı hang: 
+  ■ dunya-train · -15.72 s · pencere 4918 ms · dokunuş → Selected 2409 ms (XCUITest yoklaması dahil)
+  ■ train-lessons · -10.67 s · pencere 8086 ms · Selected gelmedi (5576 ms)
+  ■ train-truemind · -0.73 s · pencere 3328 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+== r3-kosu2-TR.trace · damga 9
+  dunya-train-dokun               5.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2623 ms (XCUITest yoklaması dahil)
+  train-lessons-dokun             8.4 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · Selected gelmedi (5870 ms)
+  train-truemind-dokun            3.1 s ·   11.6 ms/s · en uzun blok  257 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  AÇILIŞ DIŞI 24.2 s: hang 0
+  hang sınıfı (koşan % < 50 = Mac yükü):
+  izin tamamı hang: 0
+== r3-kosu2-TR.trace · damga 9
+  iz ana thread kapsamı (s): [0.0, 3.0]
+  izin tamamı hang: 
+  ■ dunya-train · -16.84 s · pencere 5133 ms · dokunuş → Selected 2623 ms (XCUITest yoklaması dahil)
+  ■ train-lessons · -11.33 s · pencere 8381 ms · Selected gelmedi (5870 ms)
+  ■ train-truemind · -1.24 s · pencere 3101 ms · dokunuş → Selected ölçülemedi (çip izi yok)

@@ -1,0 +1,12 @@
+### h-taban-1 hang kapısı açık 16:52:36 · load averages: 17.41 27.83 34.41 · xcodebuild 2 · /health 503 0.459719 db ok redis true
+### h-taban-1 basla 16:52:36 · load averages: 17.41 27.83 34.41
+### h-taban-1 bitti 17:27:40 · K4 yeni satır 2 · 2 passed · 1 kırmızı
+### h-r4-1 hang kapısı açık 17:45:53 · load averages: 8.11 17.64 19.92 · xcodebuild 2 · /health 503 0.484682 db ok redis true
+### h-r4-1 basla 17:45:53 · load averages: 8.11 17.64 19.92
+### h-r4-1 bitti 18:05:16 · K4 yeni satır 2 · 2 passed · 0 kırmızı
+### h-taban-2 hang kapısı açık 18:28:36 · load averages: 20.62 32.01 42.29 · xcodebuild 1 · /health 503 0.497805 db ok redis true
+### h-taban-2 basla 18:28:36 · load averages: 19.77 31.65 42.10
+### h-taban-2 bitti 18:57:06 · K4 yeni satır 2 · 2 passed · 0 kırmızı
+### h-r4-2 hang kapısı açık 18:59:09 · load averages: 27.19 27.17 31.17 · xcodebuild 1 · /health 503 0.469215 db ok redis true
+### h-r4-2 basla 18:59:09 · load averages: 27.19 27.17 31.17
+### h-r4-2 bitti 21:50:19 · K4 yeni satır 1 · 1 passed · 1 kırmızı

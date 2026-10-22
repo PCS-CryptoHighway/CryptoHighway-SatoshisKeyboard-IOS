@@ -63,12 +63,15 @@ MUTASYON = [
      "                SKUyanisCuzdanHareketleri()\n", "                EmptyView()\n", True),
     ("M11 görünüm OFFLINE hâlini kaybeder (S1)", GORUNUM,
      "SKM3KokDurumu.offline.metin)))", "SKM3KokDurumu.kapali.metin)))", True),
+    # Blok 390 (bakım): Server 361 indi, ayna yazıldı (Birleşim 1022) → SERVER_ONCE istisnası
+    # kapandı. Çapalar yeni gerçeğe taşındı: iOS ve Server aynı KARAR 115 cümlesini taşır;
+    # iki taraftan hangisi tek başına değişirse I1 (iOS ≠ Server kökü) yanar.
     ("M12 iOS ⓘ wallet.activity elle değişir (I1)", BILGI_EN,
-     '"nedir": "Every change to your game balances, newest first."',
+     '"nedir": "Every change the game ledger records to your balances, newest first."',
      '"nedir": "Every change to your balances, newest first."', True),
-    ("M13 Server kökü KARAR 115 ⓘ cümlesini yazar → SERVER 361 İNDİ (I1)", "srv:" + SRV_BILGI_EN,
-     '"nedir": "Every change to your game balances, newest first."',
-     '"nedir": "Every change the game ledger records to your balances, newest first."', True),
+    ("M13 Server kökü ⓘ cümlesini değiştirir, iOS aynası yazılmamış (I1)", "srv:" + SRV_BILGI_EN,
+     '"nedir": "Every change the game ledger records to your balances, newest first."',
+     '"nedir": "Every change to your game balances, newest first."', True),
     ("M14 Server enum'una yeni tür gelir, iOS etiketi yok (E1)", "srv:" + SRV_EKONOMI,
      "  | 'SK_COIN_KASA_SELL';", "  | 'SK_COIN_KASA_SELL'\n  | 'SK_YENI_TUR';", True),
     ("M15 Server activity sözleşmesi alan ekler (D1)", "srv:" + SRV_CUZDAN,

@@ -43,6 +43,9 @@ SRV_DOSYALAR = ("src/content/gun-defteri/gun-defteri.icerik.ts", "src/content/ci
                 "src/content/sk/info/lfa.icerik.json", "src/content/sk/info-tr/lfa.icerik.tr.json")
 GUN_TS, CIPLAK_TS, SCHEMA, CEKMECE_JSON, BOLUM_JSON, LFA_BILGI_EN, LFA_BILGI_TR = SRV_DOSYALAR
 LFK_EN_T = LOC / "en.lproj" / "SKLfk.strings"
+# Blok 390 (bakım): kapanmış Server-aynası istisnalarının çapaları iOS yüzeyine taşındı.
+TR_GUN = LOC / "tr.lproj" / "DayLedger.strings"
+LFA_BILGI_IOS = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik" / "lfa.icerik.json"
 LFK_TR_T = LOC / "tr.lproj" / "SKLfk.strings"
 SKM4 = KOK / "CryptoHighway" / "SK" / "Bilesen" / "SKM4Metin.swift"
 EN_DICT = LOC / "en.lproj" / "Localizable.stringsdict"
@@ -295,14 +298,16 @@ MUTASYON = [
      "arasında geçiş için kartın", "arasında trade için kartın", True),
     ("M100 hukuki TD alıntısı kaybolur → bayat (S1)", TOS,
      "gerçek bir trade işlemi", "gerçek bir işlem", True),
-    ("M101 Server aynası iOS'ta elle düzelir → TD istisnası bayat", TR,
-     '"sk.cekmece.trade" = "TRADE";', '"sk.cekmece.trade" = "İŞLEM";', True),
-    ("M102 Server «İŞLEM» yazar → TD SERVER DİLİMİ İNDİ", "srv:" + CEKMECE_JSON,
-     '"trade": "TRADE"', '"trade": "İŞLEM"', True),
-    ("M103 Server başka «trade» değerine döner → TD AYRIŞMA", "srv:" + BOLUM_JSON,
-     '"market.trade": "PİYASA · TRADE"', '"market.trade": "PİYASA · TRADE ROTASI"', True),
-    ("M104 Server dosyasında anahtar kaybolur → TD ölçülemedi (temiz değil)", "srv:" + BOLUM_JSON,
-     '"market.trade": "PİYASA · TRADE"', '"market.tradeX": "PİYASA · TRADE"', True),
+    # Blok 390 (bakım): Server aynası indi («İŞLEM»), TD_SERVER istisnası boş → çapalar ters yönde:
+    # iOS TR'de «trade» (ek takılı biçimler dahil) geri dönerse TD 🔴.
+    ("M101 çekmece «İŞLEM» yeniden TRADE olur (TD)", TR,
+     '"sk.cekmece.trade" = "İŞLEM";', '"sk.cekmece.trade" = "TRADE";', True),
+    ("M102 bölüm başlığı yeniden «PİYASA · TRADE» (TD)", TR,
+     '"sk.bolum.market.trade" = "PİYASA · İŞLEM";', '"sk.bolum.market.trade" = "PİYASA · TRADE";', True),
+    ("M103 «trading» ek takılı geri döner (TD)", TR,
+     '"İşlem yapmaya başlamak için Cüzdan\'dan', '"Trading yapmaya başlamak için Cüzdan\'dan', True),
+    ("M104 «trade'e» ek takılı geri döner (TD)", TR,
+     "Marketi keşfet, işlem yapmaya başla.", "Marketi keşfet, trade'e başla.", True),
     # iOS Blok 348 — K1 stringsdict satırı `<giriş>/<alt anahtar…>` yoluyla (genel çözüm)
     ("M105 Blok 348 stringsdict `other` tablodan ayrışır → K1 DEFTER BAYAT (dict yolu)", TR_DICT,
      "<string>%d saatte</string>\n\t\t\t<key>other</key>\n\t\t\t<string>%d saatte</string>",
@@ -382,8 +387,9 @@ MUTASYON = [
      '"Drops" = "Drops";', '"Drops" = "Drops in Reflex runs";', True),
     ("M138 ⓘ istisna dışı alana ad \"Reflex\" (LX ⓘ)", IOS_BILGI_EN,
      "a reflex game on the keycaps", "a Reflex game on the keycaps", True),
-    ("M139 Server ⓘ başlığı LASER'a iner → SERVER DİLİMİ İNDİ (LX)", "srv:" + LFA_BILGI_EN,
-     '"baslik": "Reflex run"', '"baslik": "LASER run"', True),
+    # Blok 390 (bakım): Server ⓘ başlığı LASER'a indi, ayna yazıldı → çapa ters yönde (iOS eski ada döner).
+    ("M139 iOS ⓘ başlığı yeniden «Reflex run» (LX)", LFA_BILGI_IOS,
+     '"baslik": "LASER run"', '"baslik": "Reflex run"', True),
     ("M140 TR closeAll `one` düşer (CP)", TR_DICT,
      "<key>one</key>\n\t\t\t<string>%d pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>\n", "", True),
     ("M141 TR cüzdan biçimine «tamamını» döner (CP)", TR_DICT,
@@ -414,6 +420,9 @@ MUTASYON = [
      '"lsa.power.reflexOnly": "LASER only",', '"lsa.power.reflexOnly": "reflex only",', True),
     ("M150 çapasız EN satırına küçük harf \"reflex runs\" (yalnız LX küçük)", EN,
      '"Drops" = "Drops";', '"Drops" = "Drops in reflex runs";', True),
+    # Blok 396: boş LX_SERVER_ONCE'a isabet etmeyen yol eklenir → 0 isabet de bayat (eski kapı sessiz geçiriyordu).
+    ("M166 LX_SERVER_ONCE'a bayat yol eklenir, 0 isabet (LX bayat)", NOBET,
+     'LX_SERVER_ONCE: tuple[str, ...] = ()', 'LX_SERVER_ONCE: tuple[str, ...] = ("sayfalar/lfa.reflex/baslik",)', True),
     ("M151 çapasız TR satırına küçük harf «refleks koşusu» (yalnız LX küçük)", TR,
      '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler refleks koşusunda";', True),
     ("M152 çapasız enYedek değerine küçük harf \"reflex\" (yalnız LX Swift küçük)", SKM4,
@@ -487,12 +496,16 @@ MUTASYON = [
      "oyun içi öğeler (Itemler)", "oyun içi öğeler (eşyalar)", True),
     ("C16 doktrin notasyonu «ItemTerminal» başka TR satırda serbest", TR,
      '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";', '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ · ItemTerminal";', False),
-    ("M21 Server aynası iOS'ta elle düzelir → istisna bayat (İ1)", TR_BARE,
-     "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
-    ("M22 Server «düşüş» yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + CIPLAK_TS,
-     "kombo yok, drop yok, sıra yok", "kombo yok, düşüş yok, sıra yok", True),
-    ("M23 Server başka söze döner → AYRIŞMA (İ2)", "srv:" + GUN_TS,
-     "Sanal $ ve drop etkilenmiyor", "Sanal $ ve ganimet etkilenmiyor", True),
+    # Blok 390 (bakım): Server 318 «düşüş» ile indi, ISTISNA boş (Birleşim 1022) → çapalar ters yönde:
+    # iOS aynası «drop»a geri dönerse 🔴.
+    ("M21 Çıplak Zincir notu yeniden «drop»", TR_BARE,
+     "kombo yok, düşüş yok, sıra yok", "kombo yok, drop yok, sıra yok", True),
+    ("M22 Gün Defteri kota cümlesi yeniden «drop»", TR_GUN,
+     "Koşuların sayılmaya devam ediyor: skor, Sanal $ ve düşüş etkilenmiyor.",
+     "Koşuların sayılmaya devam ediyor: skor, Sanal $ ve drop etkilenmiyor.", True),
+    ("M23 HXP kotası cümlesi yeniden «drop»", TR,
+     "Koşuların sayılmaya devam ediyor — skor, Sanal $ ve düşüş etkilenmiyor.",
+     "Koşuların sayılmaya devam ediyor — skor, Sanal $ ve drop etkilenmiyor.", True),
     ("C1 TR anahtar metninde «drop» serbest", TR,
      '"Drops" = "Düşüşler";', '"Drops" = "Düşüşler";\n"Bu drop anahtarı" = "Düz değer";', False),
     ("C2 EN değerinde «drop» serbest", EN,
@@ -503,9 +516,10 @@ MUTASYON = [
      "\"handoff.provisions.body\" = \"Dōjō'ya dön\";", "\"handoff.provisions.body\" = \"Dōjō'suna dön\";", False),
     ("C5 piyasa rolünde «son fiyat» serbest", TR,
      '"trade.priceInfo.diff" = "Son Fiyata Fark";', '"trade.priceInfo.diff" = "Son fiyata fark";', False),
+    # Blok 390: Server metni «düşüş» oldu; kontrol aynen — Server kaynağındaki yorum iOS nöbetini yakmaz.
     ("C6 Server yorum satırı serbest", "srv:" + CIPLAK_TS,
-     "    tr: 'Skor yok, kombo yok, drop yok",
-     "    // düşüş notu\n    tr: 'Skor yok, kombo yok, drop yok", False),
+     "    tr: 'Skor yok, kombo yok, düşüş yok",
+     "    // drop notu\n    tr: 'Skor yok, kombo yok, düşüş yok", False),
 ]
 
 

@@ -104,28 +104,30 @@ damga_var() { # $1 damga dosyası · $2 adım adı
 }
 
 # Blok 371: K4 anahtarı verilmişse uygulamanın sayaç dosyasında bu koşuya düşen
-# satırlar ayrıca alınır (dosya simde birikir; koşu öncesi satır sayısı tutulur).
-k4_dosyasi() {
-  local d; d=$(simctl_ get_app_container "$SIM" com.pcs.cryptohighway data 2>/dev/null) || return 1
-  [ -n "$d" ] && echo "$d/tmp/sk-k4-sayac.txt"
-}
+# satırlar ayrıca alınır. Blok 390: dosya `get_app_container` ile değil cihazın veri
+# ağacında `find` ile bulunur (Xcode 27.1'de sim test sonunda kapanınca 405 veriyordu)
+# ve koşunun satırları koşu öncesi anlık görüntüyle FARKLA ayrılır (kapsayıcı UUID'si
+# değişse de) — `scripts/k4-sayac.sh`. Anahtar yoksa hiçbir şey okunmaz (varsayılan aynen).
+. "$(dirname "$0")/k4-sayac.sh"
 k4_al() {
   [ -n "${TEST_RUNNER_SK_K4:-}" ] || return 0
-  local f; f=$(k4_dosyasi)
-  if [ -n "$f" ] && [ -f "$f" ]; then
-    tail -n +"$(( ${K4_ONCE:-0} + 1 ))" "$f" > "$OUT/$ETIKET-$DIL-sk-k4.txt"
-    echo "$DIL K4 satırları: $(wc -l < "$OUT/$ETIKET-$DIL-sk-k4.txt" | tr -d ' ') → $ETIKET-$DIL-sk-k4.txt" | tee -a "$LOG"
+  local once="$OUT/.k4-once-$DIL.txt" n
+  if [ -d "$(k4_veri_koku)/Containers/Data/Application" ] && [ -f "$once" ]; then
+    k4_fark "$once" > "$OUT/$ETIKET-$DIL-sk-k4.txt"
+    n=$(wc -l < "$OUT/$ETIKET-$DIL-sk-k4.txt" | tr -d ' ')
+    echo "$DIL K4 satırları: $n → $ETIKET-$DIL-sk-k4.txt" | tee -a "$LOG"
+    [ "$n" -gt 0 ] || echo "🔴 $DIL K4 bu koşuda satır yazılmadı — ÖLÇÜLEMEDİ" | tee -a "$LOG"
     cat "$OUT/$ETIKET-$DIL-sk-k4.txt" >> "$LOG"
   else
-    echo "🔴 $DIL K4 sayaç dosyası yok — ÖLÇÜLEMEDİ" | tee -a "$LOG"
+    echo "🔴 $DIL K4 sayaç ağacı (cihaz veri kökü › Containers/Data/Application) ya da koşu öncesi görüntü yok — ÖLÇÜLEMEDİ" | tee -a "$LOG"
   fi
+  rm -f "$once"
 }
-k4_satir_sayisi() { local f; f=$(k4_dosyasi) && [ -f "$f" ] && wc -l < "$f" | tr -d ' ' || echo 0; }
 
 for DIL in EN TR; do
   IZ="$OUT/$ETIKET-$DIL.trace"; rm -rf "$IZ"
   dil=$(echo "$DIL" | tr 'A-Z' 'a-z'); DAMGA_DOSYASI="$OUT/kare/$dil-damga.txt"; rm -f "$DAMGA_DOSYASI"
-  [ -n "${TEST_RUNNER_SK_K4:-}" ] && K4_ONCE=$(k4_satir_sayisi)
+  [ -n "${TEST_RUNNER_SK_K4:-}" ] && k4_once "$OUT/.k4-once-$DIL.txt"
   yuk_kapisi || { echo "🔴 $DIL: yük kapısı 90 dk açılmadı — ÖLÇÜLEMEDİ (load $L)" | tee -a "$LOG"; continue; }
   simctl_ terminate "$SIM" com.pcs.cryptohighway >/dev/null 2>&1
   TEST_RUNNER_SK_KARE_DIZIN="$OUT/kare" perl -e 'alarm 1400; exec @ARGV' \
