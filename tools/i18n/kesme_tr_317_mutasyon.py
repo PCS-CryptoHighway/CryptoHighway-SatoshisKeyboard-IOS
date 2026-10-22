@@ -52,10 +52,12 @@ MUTASYON = [
     ("M7 hukuki cümle düz ' olur → istisna bayat (İ1)", TR_LOC,
      "CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni",
      "CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni", True),
-    ("M8 Server düz ' yazar → SERVER DİLİMİ İNDİ (İ2)", "srv:" + GUN_TS,
-     "trSaat: '00:00 UTC’de döner.',", "trSaat: '00:00 UTC\\'de döner.',", True),
-    ("M9 Server metni başka söze döner → AYRIŞMA (İ2)", "srv:" + GUN_TS,
-     "trSaat: 'Pazartesi 00:00 UTC’de döner.',", "trSaat: 'Pazartesi 00:00 UTC’de yenilenir.',", True),
+    # Blok 390 (bakım): Server Gün Defteri düz ' ile indi (Blok 336), (b) Server-aynası istisnası
+    # boş → İ2 sınanacak istisna yok. Çapalar ters yöne: iOS aynası kıvrık ’'e geri dönerse 🔴.
+    ("M8 bekleyen DayLedger saat aynası yine kıvrık ’ (K2)", GUN_BEKLEYEN,
+     '"dayLedger.clock.week" = "Pazartesi 00:00 UTC\'de döner.";', '"dayLedger.clock.week" = "Pazartesi 00:00 UTC’de döner.";', True),
+    ("M9 Gün Defteri JSON trSaat aynası yine kıvrık ’ (K3)", GUN_JSON,
+     '"trSaat": "00:00 UTC\'de döner.",', '"trSaat": "00:00 UTC’de döner.",', True),
     ("C1 TR anahtar metninde ’ serbest", TR_LOC,
      '"accept_terms_and_privacy" =', '"Bu anahtar’ın metni" = "Düz değer";\n"accept_terms_and_privacy" =', False),
     ("C2 ‘…’ tırnak çifti kesme değil", HAT_TR,
@@ -64,8 +66,9 @@ MUTASYON = [
      '"dayLedger.clock.season" = "Turns at the season\'s', '"dayLedger.clock.season" = "Turns at the season’s', False),  # birleşim 1022: EN düz ' (253)
     ("C4 JSON tasarım notu alanı taranmaz", GUN_JSON,
      '"parkSebebi": "\\"38/50\\" sayısını 0\'dan', '"parkSebebi": "\\"38/50\\" sayısını 0’dan', False),  # birleşim 1022: düz ' (253)
+    # Blok 390: Server metni çift tırnağa geçti; kontrol aynen — Server kaynağındaki ’ iOS nöbetini yakmaz.
     ("C5 Server yorum satırı serbest", "srv:" + SEFER_TS,
-     "'Sefere yollayacak", "// not’\n'Sefere yollayacak", False),
+     '"Sefere yollayacak', '// not’\n"Sefere yollayacak', False),
 ]
 
 
