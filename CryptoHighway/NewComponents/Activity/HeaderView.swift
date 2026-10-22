@@ -125,7 +125,13 @@ struct HeaderView: View {
         // o yüzden anahtar YERELDEN BAĞIMSIZ üretilmelidir. `.uppercased()`
         // burada DOĞRUDUR ve dokunulmaz: yerele duyarlı bir büyütme
         // Türkçe'de "Terminal" → "TERMİNAL" yapar ve dal DÜŞER.
-        let anahtar = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.buyukHarf(.kod)
+        // 🔴 KARAR 122 Ö-1 (Blok 403) — `.uppercased()` YETMİYORDU: başlık
+        //    `AppLocale.t("page.…")` ile ÇEVRİLMİŞ gelir; TR «LFA Teçhizatı»
+        //    tabloda yok → TR'de 6 ekran sınıfında (10 başlık) zincir ve
+        //    derinlik çizgisi DÜŞÜYORDU (EN'de vardı). Anahtar artık
+        //    `ChainNesting.kod(for:)`: çevrilmiş başlık önce kendi dil
+        //    anahtarına geri eşlenir, tanınmazsa eski büyütmeye düşer.
+        let anahtar = router.pageTitle.isEmpty ? "TERMINAL" : ChainNesting.kod(for: router.pageTitle)
         // KAPSAMA OKUMASI (L3) — zincir yüzeylerinde başlık, doktrinin kendi
         // notasyonunu basar: LFA( ItemTerminal( CryptoMarket ) ). Zincir DIŞI
         // ekranlarda (Settings, Profile, Leaderboard, Update Password…) mevcut
@@ -908,10 +914,16 @@ enum ChainNesting {
         switch title {
         // ── Halka I — THE HAND (LFA)
         case "LFA PLAY", "LFA":      return (.hand, nil)
-        case "LFA EQUIPMENT":        return (.hand, "EQUIPMENT")
+        // Yapraklar cins isim (KARAR 122): ekranın her yerde kullandığı söz,
+        // ikiz anahtardan — yeni bayt yok. Yaprak BURADA uygulama diliyle
+        // büyütülür: `appBuyukHarf` yalnız çizimi büyütür, VoiceOver etiketi
+        // ham dizeyi okur — EN etiketi eskisi gibi «KEYBOARD» kalsın.
+        case "LFA EQUIPMENT":        return (.hand, AppLocale.t("activity.section.equipment").buyukHarf(.dil))
         // ── Halka II — ItemTerminal
         case "TERMINAL":             return (.ledger, nil)
-        case "ITEM DETAIL":          return (.ledger, "ITEM")
+        case "ITEM DETAIL":          return (.ledger, AppLocale.t("terminal.tab.item").buyukHarf(.dil))
+        // FORGE → QUANTUM REFORGE (57 f) ayrı blokta (Ö-5): 23 karakter
+        // bugünkü bütçeye sığmaz, yerleşimi kareyle seçilecek.
         case "QUANTUM REFORGE":        return (.ledger, "FORGE")
         // ── Halka III — CryptoMarket
         case "CRYPTO MARKET":        return (.deep, nil)
@@ -919,12 +931,36 @@ enum ChainNesting {
         // tablosunda yoktu → Pro ekranı zincir DIŞI sayılıyordu. "CRYPTO
         // MARKET" dalı mühürle KALIR (eski rota başlıkları hâlâ üretebilir).
         case "PRO":                  return (.deep, nil)
-        case "CRYPTO EQUIPMENT":     return (.deep, "KEYBOARD")
+        case "CRYPTO EQUIPMENT":     return (.deep, AppLocale.t("item.cins.keyboard").buyukHarf(.dil))
         case "BTC DETAIL":           return (.deep, "BTC")
         case "ETH DETAIL":           return (.deep, "ETH")
         case "SOL DETAIL":           return (.deep, "SOL")
         default:                     return nil
         }
+    }
+
+    /// Çevrilmiş sayfa başlığı → `surface` tablosunun ASCII anahtarı
+    /// (KARAR 122 Ö-1). Başlıklar `.pageTitle(AppLocale.t("page.…"))` ile
+    /// o anki dilde gelir; burada aynı anahtarın o anki dildeki değeriyle
+    /// karşılaştırılır. Tanınmayan başlık eski yola düşer (kod yereliyle
+    /// büyütme) — EN'de davranış birebir aynı kalır.
+    private static let yerelBasliklar: [(dil: String, kod: String)] = [
+        ("page.lfaEquipment", "LFA EQUIPMENT"),
+        ("page.terminal", "TERMINAL"),
+        ("page.item.detail", "ITEM DETAIL"),
+        ("page.quantumForge", "QUANTUM REFORGE"),
+        ("page.pro", "PRO"),
+        ("page.cryptoEquipment", "CRYPTO EQUIPMENT"),
+    ]
+    /// `CoinDetailView` başlığı `String(format: page.symbol.detail, symbol)`.
+    private static let detaySembolleri = ["BTC", "ETH", "SOL"]
+
+    static func kod(for baslik: String) -> String {
+        for b in yerelBasliklar where AppLocale.t(b.dil) == baslik { return b.kod }
+        for s in detaySembolleri where String(format: AppLocale.t("page.symbol.detail"), s) == baslik {
+            return "\(s) DETAIL"
+        }
+        return baslik.buyukHarf(.kod)
     }
 
     /// Zincir yüzeyinde kapsama ifadesi, dışında başlığın kendisi.

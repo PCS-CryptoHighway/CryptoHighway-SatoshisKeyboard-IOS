@@ -95,7 +95,7 @@ struct BalanceDeltaWatcher: View {
                 name: .realizePop,
                 object: RealizePayload(
                     heroText: "+\(pretty)",
-                    subtitle: "EARNED",
+                    subtitle: AppLocale.t("koken.band.earned"),
                     amount: amount,
                     tone: .gain,
                     sound: .confirm
@@ -141,7 +141,7 @@ struct BalanceDeltaWatcher: View {
                 name: .realizePop,
                 object: RealizePayload(
                     heroText: "+\(pretty) GOLD",
-                    subtitle: "EARNED",
+                    subtitle: AppLocale.t("koken.band.earned"),
                     amount: total,
                     tone: .gain,
                     sound: .reward
