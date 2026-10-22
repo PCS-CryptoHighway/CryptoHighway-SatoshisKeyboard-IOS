@@ -169,6 +169,7 @@
 # «relik/relikler/RELİK» ve tür rolündeki «KALINTI» RELIC'e çekildi; İngilizce söze TR ek yok (KARAR 57 d: çoğul «her relic»,
 # sayıdan sonra tekil). Nadirlik derecesi «Kalıntı» ayrı rol, kaldı (DERECE istisnası). EN değişmez. RN Tally aynı bayt (RN Blok 369 L4).
 # Server ⓘ aynası `ch.activity.lfa.nasil[4]` «Doktrin relikleri» Server 372 ayna dalgasıyla gelir (AYNA_BEKLER).
+# iOS Blok 378: Server 372 ayna dalgası indi («Doktrin hattından relic düşmez; kazanılır.», Server onaylı) → AYNA_BEKLER silindi.
 # Nöbet unvan_369_guard U10 (tür sözü) · U11 çapa · U12 defter. Onay sonra (onay 74, başka göz).
 # Onay 74 (DENETIM-TR-ONAY-74-RELIC-TUR-2026-10-22 §A, başka göz; KARAR 81 c): 4 ONAY (identity.relicsTitle · tally.source.relic ·
 # the-shelf · the-patient-hand) → silindi; nöbette ONAY_369_L4 (unvan_369_guard U12 ters kural). 2 DÜZELT bayt bayt uygulandı:

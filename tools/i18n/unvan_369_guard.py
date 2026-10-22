@@ -35,9 +35,9 @@ unvanda hep nesnesiyle. İngilizce kalan terim (QUANTUM REFORGE · RELIC) eksiz 
   U10 TÜR SÖZÜ — TR tablolarında + ⓘ TR aynalarında (`SK/Bilgi/icerik-tr/*.json`) eşya türü relic'in
      ikinci/üçüncü sözü 0: Türkçeleşmiş «relik» (söz başı sınırıyla; «reliği» yumuşaması dahil,
      «bir kerelik» sayılmaz) ve tür rolünde «KALINTI/Kalıntı/kalıntı». Nadirlik derecesi «Kalıntı»
-     ayrı roldür (KARAR 116 g) → adlı istisna DERECE (anahtar başına); Server ⓘ aynası olan tür
-     satırı istemcide elle düzeltilmez → adlı istisna AYNA_BEKLER (Server 372 ayna dalgası). İstisna
-     artık isabet vermiyorsa bayat → 🔴 (sil).
+     ayrı roldür (KARAR 116 g) → adlı istisna DERECE (anahtar başına). İstisna artık isabet
+     vermiyorsa bayat → 🔴 (sil). Server ⓘ aynası olan tür satırı (`ch.activity.lfa.nasil[4]`)
+     Server 372 ayna dalgasıyla indi (iOS Blok 378) → AYNA_BEKLER istisnası kapandı, silindi.
   U11 ÇAPA — altı onarılan satır (Tally ×5 + `identity.relicsTitle`) karar baytıyla birebir.
   U12 DEFTER — altı satır onay 74 okuyana dek `karar110_onaysiz_tr.txt`te (BEKLENEN_369_L4 / ONAY_369_L4).
 
@@ -119,11 +119,8 @@ DERECE = frozenset({
     ('CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json', 'sayfalar.lfa.drops.nasil[2]'),
     ('CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json', 'sayfalar.lfa.items.nasil[2]'),
 })
-# Server ⓘ aynası (tür rolü; «Doktrin relikleri»): istemcide elle dokunulmaz, Server 372 ayna dalgasıyla
-# gelir (`ayna.py --yaz`). Ayna inince isabet biter → istisna bayat 🔴 → bu satır silinir.
-AYNA_BEKLER = frozenset({
-    ('CryptoHighway/SK/Bilgi/icerik-tr/ch.icerik.tr.json', 'sayfalar.ch.activity.lfa.nasil[4]'),
-})
+# iOS Blok 378: Server 372 ⓘ aynası (`ch.activity.lfa.nasil[4]` «Doktrin hattından relic») `ayna.py --yaz`
+# ile indi → AYNA_BEKLER istisnası kapandı ve silindi; ⓘ aynada «relik» artık istisnasız 🔴.
 CAPA_L4 = {
     (TR_GORELI, 'identity.relicsTitle'): '%d RELIC · KAZANILACAK UNVAN: %@',
     (TALLY_GORELI, 'tally.source.relic'): 'İLK KAZANILMIŞ RELIC',
@@ -348,17 +345,14 @@ def main() -> int:
     for (t, k), v in sorted({**yaprak, **bilgi}.items()):
         ad = t.rsplit('/', 1)[-1]
         if RELIK.search(v):
-            if (t, k) in AYNA_BEKLER:
-                gorulen.add((t, k))
-            else:
-                bulgu.append(f'U10 {ad} {k} «{v[:70]}»: «relik» — eşya türü TR\'de RELIC (KARAR 116 f)')
+            bulgu.append(f'U10 {ad} {k} «{v[:70]}»: «relik» — eşya türü TR\'de RELIC (KARAR 116 f)')
         if KALINTI.search(v):
             if (t, k) in DERECE:
                 gorulen.add((t, k))
             else:
                 bulgu.append(f'U10 {ad} {k} «{v[:70]}»: «Kalıntı» derece dışında — eşya türü RELIC '
                              f'(KARAR 116 f; derece ise DERECE istisnasına adıyla yaz)')
-    for t, k in sorted((DERECE | AYNA_BEKLER) - gorulen):
+    for t, k in sorted(DERECE - gorulen):
         bulgu.append(f'U10 istisna bayat: {t.rsplit("/", 1)[-1]} {k} artık isabet değil — istisnayı sil')
     tum = {**yaprak, **bilgi}
     for (t, k), bek in CAPA_L4.items():
@@ -388,8 +382,8 @@ def main() -> int:
     print(f'✅ KAHRAMAN UNVANI TEMİZ (5/5 unvan · İngilizce artık 0 · «·» 0 · EN söze ek 0 · '
           f'çapa 2/2 · kanonik istisna dar · defter {len(BEKLENEN_369)} bekliyor · onaylı {len(ONAY_369)} · '
           f'relic eki 0 / {len(yaprak)} TR yaprak · çapa L3 3/3 · L3 defter {len(BEKLENEN_369_L3)} bekliyor · '
-          f'tür sözü relik/KALINTI 0 / {len(yaprak) + len(bilgi)} yaprak (derece {len(DERECE)} · ayna bekler '
-          f'{len(AYNA_BEKLER)}; coachmark {len(coach)}) · çapa L4 {len(CAPA_L4)}/{len(CAPA_L4)} · '
+          f'tür sözü relik/KALINTI 0 / {len(yaprak) + len(bilgi)} yaprak (derece {len(DERECE)}; '
+          f'coachmark {len(coach)}) · çapa L4 {len(CAPA_L4)}/{len(CAPA_L4)} · '
           f'L4 defter {len(BEKLENEN_369_L4)} bekliyor · onaylı {len(ONAY_369_L4)})')
     return 0
 
