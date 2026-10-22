@@ -13,7 +13,19 @@ struct LFABadgeSection: View {
 
 
     var body: some View {
-        Group {
+        // Blok 373 — SIFIR-YÜKSEKLİKLİ ÇAPA (`TrueMindCard` emsali, 2026-08-26).
+        // Eskiden `.task` bir `Group`a bağlıydı: taze oturumda `badgeStatus` nil,
+        // `isBadgeLoading` false → Group BOŞ → üye yok, görev yok → `/lfa/badge`
+        // hiç gitmedi, kart hiç çizilmedi (2026-04-03'ten beri; R1 `yayin_ad`
+        // `isBadgeLoading` ×0). Altındaki THE WAY IN de `badgeStatus` okuduğu
+        // için 3 eşyası takılı oyuncuya 0/3 KİLİTLİ dedi.
+        // `Color.clear.frame(height: 0)` gerçek bir görünüm: hep var, lifecycle
+        // alır, ölçüsü 0. `spacing: 0` → doluyken içerik aynen (çapa 0 pt +
+        // aralık 0), boşken yükseklik 0.
+        // 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py Y8 (boş kalabilen Group'a
+        //   ağ görevi bağlanamaz) + Y8b (bu çapa kalıbı).
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
             if let badge = lfaVM.badgeStatus {
                 // Dalga 4 P5c — soğuk kart katlaması: yeni hesapta (0/3
                 // equipped) tam kart yerine tek hairline satır; LFACore

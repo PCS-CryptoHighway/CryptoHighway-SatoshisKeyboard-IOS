@@ -572,7 +572,12 @@ private struct ActivityExtrasPnlCard: View {
     }
 
     var body: some View {
-        Group {
+        // Blok 373 — SIFIR-YÜKSEKLİKLİ ÇAPA (`LFABadgeSection` / `TrueMindCard`
+        // ile aynı rol): `pnlStats` nil ve `isLoading` false iken eski `Group`
+        // boştu → `.task` koşmadı → `getPnlStats` yalnız bir oyun eyleminden
+        // sonra (`gameActionPerformed`) gidiyordu. Çapa hep var, ölçüsü 0.
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
             if hasSignal || pnlStatsVM.isLoading {
                 // dalga-8 (2026-10-03): çip PARA basar ama `percentage` (yüzde)
                 // geçiyordu — %12,5 "X⃒12.50" diye okunuyordu. Para alanı

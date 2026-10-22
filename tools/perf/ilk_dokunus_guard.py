@@ -47,7 +47,8 @@ Y8 (2026-10-22, iOS Blok 373) Ağ çağrısı taşıyan `.task` / `.onAppear`, B
    KALABİLEN bir `Group`un (araya giren değiştiricilerle birlikte) değiştiricisi
    OLAMAZ (bütün ağaç; Y1 + Y7 çağrı aileleri). Boş kalabilen = içerik yalnız
    `else`siz `if` zincirlerinden oluşuyor (`else { Color.clear… }` ya da `switch`
-   ya da koşulsuz bir görünüm varsa Group hep bir üye taşır → görev koşar).
+   ya da koşulsuz bir görünüm varsa Group hep bir üye taşır → görev koşar;
+   `else { EmptyView() }` üye sayılmaz).
    İstisna tablosu `Y8_ISTISNA` dar ve kendiliğinden kapanır: aynı isteği
    aynı ebeveynde her dalda atan kardeş yerinde değilse istisna kırmızıdır. `Group` şeffaftır: değiştirici her
    üyeye uygulanır; içerik boşken üye 0 → görev 0 → istek 0 → içerik hiç
@@ -287,6 +288,10 @@ def bos_kalabilir(icerik: str) -> bool:
             k += m.end()
             if re.match(r"if\b", icerik[k:]):
                 continue
+            son = blok(icerik, k) if k < n and icerik[k] == "{" else None
+            if son is not None and son[1:-1].strip() == "EmptyView()":
+                k += len(son)   # `else { EmptyView() }` üye üretmez (lifecycle yok)
+                break
             return False        # son `else { … }` → hep bir üye
 
 
