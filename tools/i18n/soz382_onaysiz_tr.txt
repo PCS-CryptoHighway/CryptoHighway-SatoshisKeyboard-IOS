@@ -1,0 +1,50 @@
+# ONAYSIZ TR — iOS Blok 382 (DERSLER KARAR 118 L2 + kuyruk; nöbet soz_382_guard H3)
+# Söz dilimi: 118 a teçhizat · b işlev/taban · d düşüş oranı · e “ ” + ekrandaki düğme adı · f +9'a kadar · 99 düğme ·
+# 59 e odds = oran · 105 d «parşömen» → eşya adı. Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 82 başka göz.
+# Biçim: <dosya> <anahtar>   (eski → yeni bayt raporda ve onay 82 belgesinde)
+Localizable.strings Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.
+Localizable.strings Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone.
+Localizable.strings onboarding.forge.subtitle
+Localizable.strings EQUIPMENT
+Localizable.strings CRYPTO EQUIPMENT
+Localizable.strings dojo.worn.law
+Localizable.strings dojo.worn.empty
+Localizable.strings dojo.worn.release.note
+Localizable.strings activity.section.equipment
+Localizable.strings lfa.equipment.cryptoTitle
+Localizable.strings lfa.laser.manageEquipment
+Localizable.strings page.cryptoEquipment
+Localizable.strings page.lfaEquipment
+Localizable.strings guide.subs.i3
+Localizable.strings subs.pro.desc
+Localizable.strings subsTut.premium.tagline
+Localizable.strings subsTut.premium.f4
+Localizable.strings subsTut.premium.m4
+Localizable.strings subsTut.pro.f4
+Localizable.strings subsTut.pro.m4
+Localizable.strings subsTut.ultimate.f4
+Localizable.strings subsTut.ultimate.m4
+Localizable.strings lfa.tut.mech.odds.d
+Localizable.strings lfa.tut.mech.odds.t
+Localizable.strings Streak days × base rate = drop chance. 60 days = 60x rare drops.
+Localizable.strings Boosts Drop Rates
+SKLfk.strings lfk.base.sigil.passive
+SKLfk.strings lfk.affix.drop
+SKLfk.strings lfk.base.sigil.active.describe
+SKMergeFall.strings mf.ladder.foot
+Localizable.strings purchase.fault.ownedElsewhere
+Localizable.strings guide.forge.i4
+Localizable.strings subs.basic.fp4
+Localizable.strings empty.inventory.body
+Localizable.strings Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.
+Localizable.strings equip.empty.reason
+Localizable.strings Omegatsu can drop rare items. Higher combo = better odds.
+Localizable.strings lfa.tut.moves.drops.d
+Localizable.strings Omegatsu reward odds
+Localizable.strings lfa.tut.rates.sub
+Localizable.strings forge.boost.rule
+Localizable.strings forge.tut.fail.burned.title
+CoachmarkEngine.swift CoachmarkText.tr[terminal.swap].body
+CoachmarkEngine.swift CoachmarkText.tr[pro.action].body
+CoachmarkEngine.swift CoachmarkText.tr[streak.drop].title
+CoachmarkEngine.swift CoachmarkText.tr[forge.guide].body

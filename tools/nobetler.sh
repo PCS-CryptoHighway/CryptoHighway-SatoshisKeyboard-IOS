@@ -498,7 +498,8 @@ fi
 # 2026-10-16 · iOS Blok 371 (orkestra 571a6c0f, Ö7-e teşhis ölçüm anahtarları; ürün davranışı değişmez): sayı aynen 459 — k4_ablation_guard 11 → 15 yasa (Y12 `kimlik` 4 görünüm + etiketli görev + dal kayıtları varsayılan kapalı · Y13 `yayin_ad` = LFAViewModel @Published kümesi · Y14 `SK_K4_USTCAM_DUZ` #else özgün, ikizde `content` 1 · Y15 R3 senaryosu ortam kapılı + R1–R4 okuma).
 # 2026-10-22 · iOS Blok 375 (orkestra 571a6c0f, mimari not 375 · KARAR 93): 459 + lfa_rozet_hali_guard (rozet/yuva isteği hata dalı sessiz değil · oturumsuz → hesap · 404 → kapalı · ağ/5xx → OFFLINE · rozet kartı · EQUIPMENT · THE WAY IN hâli SKM3KokDurumu sözünden okur · yeni söz 0) = 460.
 # 2026-10-22 · iOS Blok 375-iniş (sk-inis-375 ← origin/sk 07948ab5 + sk-ios-rozet-375 5f0fdca0 --no-ff; 371/373 nöbet eklemez): sk 480 + lfa_rozet_hali_guard = 481.
-NOBET_TABANI=481
+# 2026-10-22 · iOS Blok 382 (orkestra 571a6c0f, KARAR 118 L2 + kuyruk · 59 e · 99 · 105 d): 481 + soz_382_guard (teçhizat · işlev/taban · düşüş oranı · odds=oran · düğme · “Nasıl çalışır” · +9'a kadar bayt bayt · ekipman/parşömen/fonksiyon/« » 0 · defter 46, onay 82 bekliyor) = 482.
+NOBET_TABANI=482
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
