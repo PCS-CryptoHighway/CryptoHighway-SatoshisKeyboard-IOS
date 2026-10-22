@@ -1,3 +1,10 @@
+## 2026-10-23 · iOS Blok 407 — Server 400 sefer aynası (`sk-ios-sefer-407` ← `origin/sk` f3821ffa; orkestra 571a6c0f)
+
+- Kök ana `Server` = `origin/sk` **25e3e010** (Server 400), yalnız okundu. Tabanda `sefer_icerik_guard` 🔴 Y3 (`sefer.reject.bought` ayna «parça» ≠ Server «teçhizat»).
+- Kırmızı 1a747045: `soz_395` BEKLER_SERVER istisnası silindi → S1c Server aynası çapası (canlı + bekleyen, «parça» 0) 🔴 2; mutasyon M15 ters yöne + M15b.
+- 252092ea: `tr.lproj/Sefer.strings` + `Sefer.tr.strings.pending` `sefer.reject.bought` = «Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.» — Server `satinAlinmisRetTr`'den Python ile okundu, yazıldı, geri okundu: eşit, sha256[:12] **56072f9890fe** (onay 90). EN değişmedi. `sefer-icerik.json`/Swift'te TR yedeği yok (git grep 0). `sefer.empty` dokunulmadı. Defter 0.
+- Kanıt: `soz_395_guard` ✅ · `sefer_icerik_guard` ✅ 98 dize · `soz_395_mutasyon` 20/20 · `sefer_mutasyon` 24/24 · tam nöbet `SK_SUNUCU_WORKTREE=Server` **✅ 487/487** (L5 35, xcodebuild 2) · build koşulmadı (Swift 0) · ad / ev yolu 0.
+
 ## 2026-10-23 · iOS Blok 395 eki — onay 88: 14 ONAY · 2 DÜZELT (`DENETIM-TR-ONAY-88-IOS-2026-10-23.md`)
 
 - Kırmızı 08979699: `soz_395_guard` B-1 çapası (`subs.basic.fp3` · `purchase.starter.item2`) + S5 ters kural (`soz395_onayli.txt` 16 satır; onaysız defterde satır → 🔴) → 18 bulgu.
