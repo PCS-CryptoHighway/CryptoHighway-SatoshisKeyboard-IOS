@@ -43,6 +43,23 @@ Y6 Pro kökü (`CryptoView`) grafiği ilk kuruluş turunda kurmaz (Ö1 emsali
    `proGrafik` üstünde `.frame(height: normalizeHeight(260))` · `else` dalı
    `Color.clear` · filigran `.simulatedChartWatermark()` ve `.overlay { proChartState }`
    gövdede (eksiltme yok).
+Y8 (2026-10-22, iOS Blok 373) Ağ çağrısı taşıyan `.task` / `.onAppear`, BOŞ
+   KALABİLEN bir `Group`un (araya giren değiştiricilerle birlikte) değiştiricisi
+   OLAMAZ (bütün ağaç; Y1 + Y7 çağrı aileleri). Boş kalabilen = içerik yalnız
+   `else`siz `if` zincirlerinden oluşuyor (`else { Color.clear… }` ya da `switch`
+   ya da koşulsuz bir görünüm varsa Group hep bir üye taşır → görev koşar).
+   İstisna tablosu `Y8_ISTISNA` dar ve kendiliğinden kapanır: aynı isteği
+   aynı ebeveynde her dalda atan kardeş yerinde değilse istisna kırmızıdır. `Group` şeffaftır: değiştirici her
+   üyeye uygulanır; içerik boşken üye 0 → görev 0 → istek 0 → içerik hiç
+   dolmaz. `LFABadgeSection` 2026-04-03'ten beri böyleydi: taze oturumda
+   `/lfa/badge` hiç gitmedi, kart çizilmedi ve THE WAY IN (`KeyNetworkSerit`
+   `badgeStatus?.equippedCount ?? 0`) 3 eşyası takılı oyuncuya 0/3 KİLİTLİ
+   dedi (R1 `yayin_ad`: `isBadgeLoading` ×0, ölçüldü). Emsal `TrueMindCard`
+   (2026-08-26, iki kare): boş Group `EmptyView`dur, lifecycle almaz.
+   Y8b Çapa kalıbı yerinde: `ISTEK_CAPALARI` tablosundaki gövdeler
+   `VStack(spacing: 0) {` + `Color.clear.frame(height: 0)` ile açılır ve
+   istek bu VStack'in kendi `.task`ındadır (araya değiştirici girmez →
+   boşken yükseklik 0, doluyken çapa 0 pt + aralık 0 = içerik aynen).
 Y0 VAKUM: dosyalar bulunur; bulunamazsa kırmızı.
 Yorumlar ve string gövdeleri maskelenir (yorumdaki çağrı sayılmaz).
 Çıkış: 0 yeşil · 1 kırmızı.
@@ -99,6 +116,20 @@ TASK_YERLERI = {
     "NewComponents/Activity/OrderPresenceCard.swift": ["vm.fetchIfStale()"],
     "NewComponents/Common/IdentityLinesRail.swift": ["userVM.getUserItems(forceRefresh: false)"],
     "View/Main/Terminal/CryptoView.swift": ["marketVM.start(", "ReforgeTrialViewModel.shared.fetchIfStale()"],
+}
+
+# Y8b — her zaman monte olan çapa: dosya → `.task` gövdesindeki istek (literal).
+ISTEK_CAPALARI = {
+    "NewComponents/Activity/LFABadgeSection.swift": "lfaVM.fetchBadgeStatus()",
+    "View/Main/Activity/ActivityView.swift": "pnlStatsVM.getPnlStats()",
+    "Components/TrueMind/TrueMindCard.swift": "vm.fetchIfStale()",
+}
+# Y8 istisnası: (dosya, görünüm) → (kardeş görünüm, aynı istek). Kardeşin Group'u
+# boş kalamaz ve iki görünüm aynı ebeveynde art arda çizilir; değilse kırmızı.
+# OrderStandingStrand: çapa Purchase'ta Order'sız oyuncuya kalıcı yığın aralığı
+# eklerdi (görünüm farkı); istek kardeş PathLedger'dan zaten gidiyor.
+Y8_ISTISNA = {
+    ("View/Main/Purchase/PurchaseScreen.swift", "OrderStandingStrand"): ("PathLedger", "ordersVM.fetchIfStale()"),
 }
 
 
@@ -166,6 +197,102 @@ def degistirici_govdeleri(kaynak: str, ad: str):
             g = blok(kaynak, k)
             if g is not None:
                 yield satir, g
+
+
+def kendi_govdeleri(kaynak: str, konum: int, ad: str):
+    """Yalnız `konum`daki `.<ad>` değiştiricisinin gövdeleri (sonrakiler değil)."""
+    return [g for satir, g in degistirici_govdeleri(kaynak[konum:], ad) if satir == 1]
+
+
+def on_islemcisiz(kaynak: str) -> str:
+    """`#if` / `#else` / `#endif` satırlarını boşlukla örter (zincir yürüyüşü için)."""
+    return re.sub(r"(?m)^[ \t]*#(?:if|elseif|else|endif)\b[^\n]*", lambda m: " " * len(m.group(0)), kaynak)
+
+
+def es(kaynak: str, j: int, ac: str, kapa: str) -> int:
+    """`j`deki kapanış ayracının açılışını geri doğru bulur; yoksa -1."""
+    derinlik = 0
+    while j >= 0:
+        if kaynak[j] == kapa:
+            derinlik += 1
+        elif kaynak[j] == ac:
+            derinlik -= 1
+            if derinlik == 0:
+                return j
+        j -= 1
+    return -1
+
+
+def alici_koku(kaynak: str, nokta: int, bas: bool = False):
+    """`.<değiştirici>` noktasından geri yürüyüp zincirin kök görünümünün adını
+    verir (`Group { … }.padding().task` → `Group`); çözülemezse None.
+    `bas=True` → (ad, kökün içerik `{` konumu ya da None)."""
+    j = nokta - 1
+    while True:
+        blok_bas = None
+        while j >= 0 and kaynak[j] in " \t\n":
+            j -= 1
+        if j < 0:
+            return (None, None) if bas else None
+        if kaynak[j] == "}":
+            blok_bas = es(kaynak, j, "{", "}")
+            j = blok_bas - 1
+            if blok_bas < 0:
+                return (None, None) if bas else None
+            while j >= 0 and kaynak[j] in " \t\n":
+                j -= 1
+        if j >= 0 and kaynak[j] == ")":
+            j = es(kaynak, j, "(", ")") - 1
+            if j < -1:
+                return (None, None) if bas else None
+        son = j + 1
+        while j >= 0 and (kaynak[j].isalnum() or kaynak[j] == "_"):
+            j -= 1
+        ad = kaynak[j + 1:son]
+        if not ad:
+            return (None, None) if bas else None
+        if j >= 0 and kaynak[j] == ".":
+            j -= 1          # zincirde bir değiştirici daha: devam
+            continue
+        return (ad, blok_bas) if bas else ad
+
+
+def bos_kalabilir(icerik: str) -> bool:
+    """ViewBuilder içeriği (süslüler hariç) hiçbir üye üretmeyebilir mi?
+    Yalnız `else`siz `if` zincirlerinden oluşuyorsa True."""
+    k, n = 0, len(icerik)
+    while True:
+        while k < n and icerik[k] in " \t\n;":
+            k += 1
+        if k >= n:
+            return True
+        if re.match(r"(?:let|var)\b", icerik[k:]):
+            e = icerik.find("\n", k)
+            k = n if e < 0 else e
+            continue
+        if not re.match(r"if\b", icerik[k:]):
+            return False        # switch, koşulsuz görünüm → hep bir üye
+        while True:             # if … { } [else if … { }]* [else { }]
+            parantez, b = 0, k + 2
+            while b < n and not (icerik[b] == "{" and parantez == 0):
+                parantez += {"(": 1, ")": -1, "[": 1, "]": -1}.get(icerik[b], 0)
+                b += 1
+            g = blok(icerik, b) if b < n else None
+            if g is None:
+                return False
+            k = b + len(g)
+            m = re.match(r"\s*else\b\s*", icerik[k:])
+            if not m:
+                break           # else'siz zincir → bu ifade boş kalabilir
+            k += m.end()
+            if re.match(r"if\b", icerik[k:]):
+                continue
+            return False        # son `else { … }` → hep bir üye
+
+
+def struct_adi(kaynak: str, konum: int):
+    adlar = re.findall(r"\bstruct\s+(\w+)", kaynak[:konum])
+    return adlar[-1] if adlar else None
 
 
 def govde(kaynak: str, baslik_deseni: str):
@@ -242,6 +369,66 @@ def main() -> int:
             for m in GENIS_DESENI.finditer(g):
                 ihlaller.append(f"Y7 CryptoHighway/{d}:{satir} `.onAppear` gövdesi `{m.group(1)}(` çağırıyor — ağ çağrısı ilk kuruluş turuna geri döndü.")
 
+    # Y8 — ağ çağrısı taşıyan `.task`/`.onAppear` boş kalabilen `Group` zincirine bağlı olamaz.
+    y8_govde, y8_istisna = 0, 0
+    for p in sorted(KAYNAK.rglob("*.swift")):
+        kaynak = on_islemcisiz(maskele(p.read_text(encoding="utf-8", errors="replace")))
+        d = str(p.relative_to(KAYNAK))
+        for ad in ("task", "onAppear"):
+            for m in re.finditer(r"\." + ad + r"\b", kaynak):
+                govdeler = kendi_govdeleri(kaynak, m.start(), ad)
+                if not any(AG_DESENI.search(g) or GENIS_DESENI.search(g) for g in govdeler):
+                    continue
+                y8_govde += 1
+                kok, blok_bas = alici_koku(kaynak, m.start(), bas=True)
+                if kok != "Group" or blok_bas is None:
+                    continue
+                if not bos_kalabilir(blok(kaynak, blok_bas)[1:-1]):
+                    continue
+                gorunum = struct_adi(kaynak, m.start())
+                satir = kaynak[:m.start()].count("\n") + 1
+                istisna = Y8_ISTISNA.get((d, gorunum))
+                if istisna:
+                    kardes, cagri = istisna
+                    kardes_tamam = False
+                    km = re.search(r"\bstruct\s+" + kardes + r"\s*:\s*View", kaynak)
+                    if km:
+                        kg = govde(kaynak, r"\bstruct\s+" + kardes + r"\s*:\s*View")
+                        for km2 in re.finditer(r"\.(?:task|onAppear)\b", kg or ""):
+                            gg = kendi_govdeleri(kg, km2.start(), kg[km2.start() + 1:km2.end()])
+                            if any(cagri in g for g in gg):
+                                kk, kb = alici_koku(kg, km2.start(), bas=True)
+                                if kb is None or kk != "Group" or not bos_kalabilir(blok(kg, kb)[1:-1]):
+                                    kardes_tamam = True
+                    ardisik = re.search(r"\b" + kardes + r"\([^\n]*\)\s*\n\s*" + gorunum + r"\(", kaynak)
+                    if kardes_tamam and ardisik and any(cagri in g for g in govdeler):
+                        y8_istisna += 1
+                        continue
+                    ihlaller.append(f"Y8 istisna {p.relative_to(KOK)}:{satir} `{gorunum}`: kardeş `{kardes}` `{cagri}`ı her dalda atmıyor ya da art arda çizilmiyor — istisna kapandı, çapa kalıbı uygulanmalı.")
+                    continue
+                ihlaller.append(f"Y8 {p.relative_to(KOK)}:{satir} `{gorunum}` ağ çağrılı `.{ad}` boş kalabilen bir `Group`a bağlı — içerik boşken görev hiç koşmaz, istek hiç gitmez.")
+
+    # Y8b — çapa kalıbı: VStack(spacing: 0) + sıfır yükseklikli Color.clear, istek o VStack'in `.task`ında.
+    for d, cagri in ISTEK_CAPALARI.items():
+        kaynak = on_islemcisiz(maskele((KAYNAK / d).read_text(encoding="utf-8")))
+        bulundu = False
+        for m in re.finditer(r"\.task\b", kaynak):
+            govdeler = kendi_govdeleri(kaynak, m.start(), "task")
+            if not any(cagri in g for g in govdeler):
+                continue
+            bulundu = True
+            ara = kaynak[:m.start()].rstrip()
+            ac = es(kaynak, len(ara) - 1, "{", "}") if ara.endswith("}") else -1
+            once = kaynak[:ac].rstrip() if ac >= 0 else ""
+            dogru = (once.endswith("VStack(spacing: 0)")
+                     and re.search(r"\bvar body\s*:\s*some View\s*\{$", once[:-len("VStack(spacing: 0)")].rstrip())
+                     and re.match(r"\{\s*Color\.clear\.frame\(height:\s*0\)\s*\n", kaynak[ac:]))
+            if not dogru:
+                ihlaller.append(f"Y8 CryptoHighway/{d}: `{cagri}` taşıyan `.task` doğrudan `var body` başındaki "
+                                f"`VStack(spacing: 0) {{ Color.clear.frame(height: 0)` çapasına bağlı değil — boşken görünüm yok ya da araya değiştirici girdi.")
+        if not bulundu:
+            ihlaller.append(f"Y8 CryptoHighway/{d}: `{cagri}` bir `.task` gövdesinde değil.")
+
     # Y6 — Pro kökü grafiği sonraki turda (Ö1 emsali).
     pro = maskele(PRO.read_text(encoding="utf-8"))
     tip = govde(pro, r"struct CryptoView\s*:\s*View")
@@ -285,7 +472,9 @@ def main() -> int:
           f"`.task` yeri {task_yeri}/{beklenen} ({len(TASK_YERLERI)} dosya) · VM gövdesi 3/3 parça · "
           f"çek-yenile + pasif seçimi yerinde 2/2 · ölçüm aracı alarm'lı + sembol dökümü · "
           f"Pro grafiği `TradingChart(` {tip.count('TradingChart(')}/1 yerde, `if proGrafikHazir` dalında, 260 pt saydam · "
-          f"Activity ağacı + Pro kökü {len(AKTIVITE_DOSYALARI)} dosyada öteki VM onAppear ağ çağrısı 0 · 7 yasa")
+          f"Activity ağacı + Pro kökü {len(AKTIVITE_DOSYALARI)} dosyada öteki VM onAppear ağ çağrısı 0 · "
+          f"ağ çağrılı görev {y8_govde}, boş kalabilen Group'a bağlı 0 (istisna {y8_istisna}/{len(Y8_ISTISNA)}) · "
+          f"çapa {len(ISTEK_CAPALARI)}/{len(ISTEK_CAPALARI)} · 8 yasa")
     return 0
 
 
