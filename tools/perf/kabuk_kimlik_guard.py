@@ -103,29 +103,27 @@ ISTISNALAR = {
 }
 
 
+_JETON = re.compile(r'//[^\n]*|/\*[\s\S]*?(?:\*/|\Z)|"(?:[^"\\]|\\.)*"?')
+_MASKE = {}
+
+
+def _maske_parca(m) -> str:
+    s = m.group(0)
+    if s.startswith('"'):
+        return '"' + " " * max(0, len(s) - 2) + ('"' if len(s) >= 2 else "")
+    return re.sub(r"[^\n]", " ", s)
+
+
 def maskele(metin: str) -> str:
     """Yorumları ve string gövdelerini boşlukla değiştirir (uzunluk korunur)."""
-    out = []
-    i, n = 0, len(metin)
-    while i < n:
-        c = metin[i]
-        if metin.startswith("//", i):
-            j = metin.find("\n", i)
-            j = n if j < 0 else j
-            out.append(" " * (j - i)); i = j
-        elif metin.startswith("/*", i):
-            j = metin.find("*/", i + 2)
-            j = n if j < 0 else j + 2
-            out.append(re.sub(r"[^\n]", " ", metin[i:j])); i = j
-        elif c == '"':
-            j = i + 1
-            while j < n and metin[j] != '"':
-                j += 2 if metin[j] == "\\" else 1
-            j = min(j + 1, n)
-            out.append('"' + " " * max(0, j - i - 2) + ('"' if j - i >= 2 else "")); i = j
-        else:
-            out.append(c); i += 1
-    return "".join(out)
+    return _JETON.sub(_maske_parca, metin)
+
+
+def maskeli(p: Path) -> str:
+    """Dosyanın maskeli metni — dosya başına bir kez okunur."""
+    if p not in _MASKE:
+        _MASKE[p] = maskele(p.read_text(encoding="utf-8", errors="replace"))
+    return _MASKE[p]
 
 
 def kapanis(metin: str, ac: int) -> int:
@@ -252,7 +250,7 @@ def main() -> int:
     kullanilan = set()
     ust = None
     for p in dosyalar:
-        m = maskele(p.read_text(encoding="utf-8", errors="replace"))
+        m = maskeli(p)
         rel = str(p.relative_to(KAYNAK))
         for satir, ad, desen, bas, son in list(govdeler(m)) + list(saricilar(m)):
             toplam += 1
@@ -302,7 +300,7 @@ def main() -> int:
         return len(atamalar) <= len(re.findall(r"self\." + ad + r"\s*=\s*" + ad + r"\b", metin))
     def tum(desen):
         for p in dosyalar:
-            for no, s in enumerate(maskele(p.read_text(encoding="utf-8", errors="replace")).split("\n"), 1):
+            for no, s in enumerate(maskeli(p).split("\n"), 1):
                 if re.search(desen, s):
                     yield p, no, s
     for p, no, s in tum(r"\.rdlTus\("):
@@ -313,11 +311,11 @@ def main() -> int:
             if not re.search(r"boy: \.(esnek|sabit)\(", s) and "boy: SKAksiyonTusuBoyu" not in s and "boy: boy" not in s:
                 ihlaller.append(f"Y4 {p.relative_to(KOK)}:{no}: `SKAksiyonTusu` `boy:` literal değil — istisnanın gerekçesi düştü.")
     sy = [(p, no, s) for p, no, s in tum(r"SignalYenileme\(")]
-    sig = maskele((KAYNAK / "View/Main/Signal/Signal.swift").read_text(encoding="utf-8"))
+    sig = maskeli(KAYNAK / "View/Main/Signal/Signal.swift")
     if len(sy) != 1 or "acik: !gomulu" not in sy[0][2] or not sabit_ozellik(sig, "gomulu"):
         ihlaller.append("Y4 `SignalYenileme` tek çağrı `acik: !gomulu` + sabit `gomulu` değil — istisnanın gerekçesi düştü.")
     for p, no, s in tum(r"SKPiyasaBaslik\(itilen:"):
-        if "SKPiyasaBaslik(itilen: itilen," not in s or not sabit_ozellik(maskele(p.read_text(encoding="utf-8")), "itilen"):
+        if "SKPiyasaBaslik(itilen: itilen," not in s or not sabit_ozellik(maskeli(p), "itilen"):
             ihlaller.append(f"Y4 {p.relative_to(KOK)}:{no}: `SKPiyasaBaslik` `itilen` ekranın sabit özelliği değil — istisnanın gerekçesi düştü.")
     zn = [x for x in tum(r"\.environment\(\\\.zoomNamespace,")]
     if len(zn) != 1:
@@ -327,7 +325,7 @@ def main() -> int:
             ihlaller.append(f"Y4 {p.relative_to(KOK)}:{no}: `skIzSahnesi` kök/alt sahne dışında konuyor — istisnanın gerekçesi düştü.")
     for p, no, s in tum(r"SKKlavyeNefesSurucusu\(yuzey:"):
         if not re.search(r"SKKlavyeNefesSurucusu\(yuzey: \.(envanter|ors|karne)\)", s) and not (
-                "SKKlavyeNefesSurucusu(yuzey: yuzey)" in s and sabit_ozellik(maskele(p.read_text(encoding="utf-8")), "yuzey")):
+                "SKKlavyeNefesSurucusu(yuzey: yuzey)" in s and sabit_ozellik(maskeli(p), "yuzey")):
             ihlaller.append(f"Y4 {p.relative_to(KOK)}:{no}: `SKKlavyeNefesSurucusu` yüzeyi literal değil — istisnanın gerekçesi düştü.")
 
     # Y5 — Blok 384 O1 biçimleri.
