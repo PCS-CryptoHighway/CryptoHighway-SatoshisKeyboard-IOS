@@ -170,9 +170,13 @@
 # sayıdan sonra tekil). Nadirlik derecesi «Kalıntı» ayrı rol, kaldı (DERECE istisnası). EN değişmez. RN Tally aynı bayt (RN Blok 369 L4).
 # Server ⓘ aynası `ch.activity.lfa.nasil[4]` «Doktrin relikleri» Server 372 ayna dalgasıyla gelir (AYNA_BEKLER).
 # Nöbet unvan_369_guard U10 (tür sözü) · U11 çapa · U12 defter. Onay sonra (onay 74, başka göz).
-CryptoHighway/Localization/tr.lproj/Localizable.strings	identity.relicsTitle	%d RELIC · KAZANILACAK UNVAN: %@
-CryptoHighway/Localization/tr.lproj/Tally.strings	tally.source.relic	İLK KAZANILMIŞ RELIC
-CryptoHighway/Localization/tr.lproj/Tally.strings	tally.channel	Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış her relic, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.
-CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-shelf.desc	Yüz. Her relic burada saymaya başlar.
-CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-patient-hand.desc	Üç yüz elli. Hiçbir zincir sayısı buraya tek başına ulaşmaz. Relic, yaldızlı parça, tamamlanmış hat.
-CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-long-wall.desc	Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, her relic tutulmuş.
+# Onay 74 (DENETIM-TR-ONAY-74-RELIC-TUR-2026-10-22 §A, başka göz; KARAR 81 c): 4 ONAY (identity.relicsTitle · tally.source.relic ·
+# the-shelf · the-patient-hand) → silindi; nöbette ONAY_369_L4 (unvan_369_guard U12 ters kural). 2 DÜZELT bayt bayt uygulandı:
+# tally.channel «her RELIC» (satır büyük harf rolüyle çizilir; İngilizce söz tabloda BÜYÜK, BuyukHarf.swift kuralı) ·
+# the-long-wall «birçok relic» («her» anlama "hepsi" ekliyordu). Orkestra kararıyla yeni değerle defterde kalır → onay 75.
+# Orkestra KARARI (onay 74 §D-1; KARAR 57 + 116 g): CoachmarkText.tr inventory.filters «kalıcı buff kalıntılarındır» →
+# «kalıcı buff veren eşyalarındır» (Master'lar ne eşya türü RELIC ne nadirlik derecesi; rolün sözü «eşya», KARAR 94). EN değişmez.
+# Nöbet unvan_369_guard U10 (artık CoachmarkText.tr'yi de tarar) · U11 · U12. Onay sonra (onay 75).
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[inventory.filters].body	Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff veren eşyalarındır.
+CryptoHighway/Localization/tr.lproj/Tally.strings	tally.channel	Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış her RELIC, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.
+CryptoHighway/Localization/tr.lproj/Tally.strings	tally.sigil.the-long-wall.desc	Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, birçok relic tutulmuş.

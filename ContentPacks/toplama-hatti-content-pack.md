@@ -105,7 +105,7 @@ sayılamaz çünkü eşik bir kez geçilir. `season:` boru hattı kullanılmaz (
 | 4 | 100 | **THE SHELF** | A hundred on the wall. Now there is something to keep. | A hundred. Relics start to count here. | Yüz. Her relic burada saymaya başlar. | `books.vertical.fill` |
 | 5 | 200 | **THE COUNT** | Two hundred. You stopped counting. The wall did not. | Two hundred. A thousand chains reach this alone; a smaller collection reaches it sooner. | İki yüz. Bin zincir buraya tek başına ulaşır; küçük bir koleksiyon daha erken ulaşır. | `sum` |
 | 6 | 350 | **THE PATIENT HAND** | Three hundred and fifty. Nothing here was rushed, because nothing here could be. | Three hundred and fifty. No chain count reaches this alone. Relics, gilt pieces, finished lines. | Üç yüz elli. Hiçbir zincir sayısı buraya tek başına ulaşmaz. … | `hand.raised.fill` |
-| 7 | 600 | **THE LONG WALL** | Six hundred strokes. The wall is longer than the room now. | Six hundred. Lines finished, pieces gilt, relics kept. | Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, her relic tutulmuş. | `rectangle.split.3x1.fill` |
+| 7 | 600 | **THE LONG WALL** | Six hundred strokes. The wall is longer than the room now. | Six hundred. Lines finished, pieces gilt, relics kept. | Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, birçok relic tutulmuş. | `rectangle.split.3x1.fill` |
 | 8 | 1000 | **THE FULL TALLY** | One thousand. The line ends here. The count does not. | One thousand. The last knot. Reach it whenever you reach it; it does not close. | Bin. Son düğüm. Ne zaman ulaşırsan o zaman ulaş; kapanmaz. | `checkmark.seal.fill` · **kilometre taşı** |
 
 **Ton kararı (TME):** "You stopped counting. The wall did not." —

@@ -31,7 +31,7 @@
 "tally.source.line" = "HAT TAMAM · BEŞİ KAZANILMIŞ";
 "tally.source.each" = "HER BİRİ +%1$d";
 "tally.source.steps" = "%1$@ → %2$@";
-"tally.channel" = "Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış her relic, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.";
+"tally.channel" = "Bu duvardaki her şey odadan gelir: zincirler, yaldızlı parçalar, kazanılmış her RELIC, tamamlanmış hatlar. Başka hiçbir şey buraya yazmaz.";
 "tally.bought.rule" = "Satın alınan parça buraya hiçbir şey yazmaz. Kuşan ve onunla zincir kur — kullanım yazar.";
 "tally.a11y.line" = "Çetele %1$d, %2$@";
 "tally.a11y.line.pending" = "Çetele %1$d, %2$@, %3$@";
@@ -61,7 +61,7 @@
 "tally.sigil.the-patient-hand.desc" = "Üç yüz elli. Hiçbir zincir sayısı buraya tek başına ulaşmaz. Relic, yaldızlı parça, tamamlanmış hat.";
 "tally.sigil.the-long-wall.name" = "THE LONG WALL";
 "tally.sigil.the-long-wall.lore" = "Six hundred strokes. The wall is longer than the room now.";
-"tally.sigil.the-long-wall.desc" = "Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, her relic tutulmuş.";
+"tally.sigil.the-long-wall.desc" = "Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, birçok relic tutulmuş.";
 "tally.sigil.full-tally.name" = "THE FULL TALLY";
 "tally.sigil.full-tally.lore" = "One thousand. The line ends here. The count does not.";
 "tally.sigil.full-tally.desc" = "Bin. Son düğüm. Ne zaman ulaşırsan o zaman ulaş; kapanmaz.";

@@ -25,7 +25,12 @@ TALLY = KOK / "CryptoHighway" / "Localization" / "tr.lproj" / "Tally.strings"
 BILGI_CH = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "ch.icerik.tr.json"
 BILGI_INV = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "inventory.icerik.tr.json"
 SIFIR = '"a11y.relics.zero" = "Henüz relic yok, başlamadı";'
-D_L4 = ("CryptoHighway/Localization/tr.lproj/Tally.strings\ttally.source.relic\tİLK KAZANILMIŞ RELIC\n")
+D_L4 = ("CryptoHighway/Localization/tr.lproj/Tally.strings\ttally.sigil.the-long-wall.desc\t"
+        "Altı yüz. Hatlar tamamlanmış, parçalar yaldızlanmış, birçok relic tutulmuş.\n")
+D_L4_ONAY = "CryptoHighway/Localization/tr.lproj/Tally.strings\ttally.source.relic\tİLK KAZANILMIŞ RELIC\n"
+D_SON74 = "# Nöbet unvan_369_guard U10 (artık CoachmarkText.tr'yi de tarar) · U11 · U12. Onay sonra (onay 75).\n"
+COACH = KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swift"
+COACH_YENI = "Master'lar kalıcı buff veren eşyalarındır."
 
 S = '"hero.epithet.streak" = "ALEVİN KORUYUCUSU";'
 C = '"hero.epithet.collector" = "RELIC KORUYUCUSU";'
@@ -83,17 +88,30 @@ MUTASYON = [
      '"%d KALINTI · KAZANILACAK UNVAN: %@"', "U10"),
     ("M28 yumuşamış «reliği» başka tabloda", TR, SIFIR, '"a11y.relics.zero" = "Henüz reliği yok, başlamadı";', "U10"),
     ("M29 tür rolünde «kalıntı» başka anahtarda", TR, SIFIR, '"a11y.relics.zero" = "Henüz kalıntı yok, başlamadı";', "U10"),
-    ("M30 Tally çoğul «relikler» geri döner", TALLY, "yaldızlanmış, her relic tutulmuş.", "yaldızlanmış, relikler tutulmuş.",
+    ("M30 Tally çoğul «relikler» geri döner", TALLY, "yaldızlanmış, birçok relic tutulmuş.", "yaldızlanmış, relikler tutulmuş.",
      "U10"),
     ("M31 nadirlik derecesi RELIC'e çekilir (DERECE istisnası bayat; KARAR 116 g)", TR,
      '"sk.paket.nadirlik.relic" = "Kalıntı";', '"sk.paket.nadirlik.relic" = "Relic";', "U10"),
     ("M32 ⓘ aynada derece dışı «relik» (envanter)", BILGI_INV, "destansı ya da kalıntı", "destansı ya da relik", "U10"),
     ("M33 Server ayna dalgası gelir, AYNA_BEKLER istisnası kalır (bayat)", BILGI_CH,
      "Doktrin relikleri düşmez; kazanılır.", "Doktrin hattından relic düşmez; kazanılır.", "U10"),
-    ("M34 Tally kanal cümlesi çapadan sapar «kazanılmış relic»", TALLY, "kazanılmış her relic,", "kazanılmış relic,", "U11"),
+    ("M34 Tally kanal cümlesi çapadan sapar «kazanılmış relic»", TALLY, "kazanılmış her RELIC,", "kazanılmış RELIC,", "U11"),
     ("M35 L4 satırı onaysız defterden düşer", DEFTER, D_L4, "", "U12"),
-    ("M36 L4 satırları BEKLENEN'den düşer (ne BEKLENEN ne ONAY)", NOBET,
-     "BEKLENEN_369_L4 = frozenset(CAPA_L4)", "BEKLENEN_369_L4 = frozenset()", "U12"),
+    ("M36 DÜZELT satırı BEKLENEN_369_L4'ten düşer (ne BEKLENEN ne ONAY)", NOBET,
+     "    (TALLY_GORELI, 'tally.sigil.the-long-wall.desc'),\n    (COACH_GORELI", "    (COACH_GORELI", "U12"),
+    # onay 74 §A / §L — ters kural + iki DÜZELT + §D-1 coachmark
+    ("M37 kanal «her relic» küçük geri döner (onay 74 #3 DÜZELT öncesi)", TALLY, "kazanılmış her RELIC,",
+     "kazanılmış her relic,", "U11"),
+    ("M38 duvar «her relic tutulmuş» geri döner (onay 74 #6 DÜZELT öncesi)", TALLY, "birçok relic tutulmuş.",
+     "her relic tutulmuş.", "U11"),
+    ("M39 onaylı L4 satırı deftere döner (onay 74 ters kural)", DEFTER, D_SON74, D_SON74 + D_L4_ONAY, "U12"),
+    ("M40 anahtar ONAY_369_L4'ten düşer (ne BEKLENEN ne ONAY)", NOBET,
+     "    (TALLY_GORELI, 'tally.source.relic'),\n", "", "U12"),
+    ("M41 coachmark «kalıcı buff kalıntılarındır» geri döner (Swift TR sözlüğü)", COACH, COACH_YENI,
+     "Master'lar kalıcı buff kalıntılarındır.", "U10"),
+    ("M42 coachmark çapadan sapar (eşya → ürün)", COACH, COACH_YENI, "Master'lar kalıcı buff veren ürünlerindir.", "U11"),
+    ("M43 coachmark satırı onaysız defterden düşer", DEFTER,
+     "CoachmarkText.tr[inventory.filters].body\tÇipler", "CoachmarkText.tr[inventory.filters].bodyX\tÇipler", "U12"),
     ("K1 kontrol: «bir kerelik» relik sayılmaz (söz başı sınırı)", TR, SIFIR,
      '"a11y.relics.zero" = "Henüz relic yok, bir kerelik başlamadı";', "YESIL"),
     ("M15 kanonik nöbet istisnasız kalır (KEEPER OF → kırmızı)", KANON,
@@ -112,7 +130,7 @@ def kos(nobet: pathlib.Path) -> tuple[int, str]:
 
 
 def main() -> int:
-    dosyalar = (TR, EN, TR_DICT, KANON, DEFTER, NOBET, A11Y, PAKET, TALLY, BILGI_CH, BILGI_INV)
+    dosyalar = (TR, EN, TR_DICT, KANON, DEFTER, NOBET, A11Y, PAKET, TALLY, BILGI_CH, BILGI_INV, COACH)
     once = {p: sha(p) for p in dosyalar}
     kod, cikti = kos(NOBET)
     if kod != 0:
