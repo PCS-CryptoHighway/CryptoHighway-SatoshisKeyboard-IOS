@@ -1,4 +1,4 @@
-3
+0
 # strings_doctor C10 tabanı — görünür parametrede TR karşılığı OLMAYAN nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #
@@ -31,3 +31,4 @@
 #     · CryptoView.swift:620 "Order Placed!\nYou can view it in Open Orders."
 #     · LeverageWarningSheet.swift:51 "This is a game on live market data…"
 #   Mutasyon: tools/i18n/c10_kacis_236_mutasyon.py.
+# 2026-10-22 · MANDAL: taban 3 → 0 — strings_doctor otomatik kilitledi [agac: temiz].
