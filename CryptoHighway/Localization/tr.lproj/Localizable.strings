@@ -4251,12 +4251,12 @@
 "sk.ajan.sozluk.h2o" = "H2O beni soğutan sudur, veri merkezinin çiplerini soğuttuğu gibi. Ranked bataryası 1x başına 1 H2O alır; Fun modülleri H2O öder.";
 "sk.ajan.sozluk.keys" = "KEYS benim kendi tuşlarım. Yalnız Ranked'in kripto piyasası tablolarından gelir. 1 KEYS = 100.000.000 key.";
 "sk.ajan.sozluk.gold" = "gold yakıttır. Fun bataryası 1x kaldıraç başına 1 gold; Ranked bataryası 1x başına 1 H2O ekler.";
-"sk.ajan.sozluk.leverage" = "Kaldıraç kaydırıcı değil ekipmandır: klavyedeki her + 0,1x ekler; Standard'da 1x, Primal Ancient Legendary'de 250x.";
+"sk.ajan.sozluk.leverage" = "Kaldıraç kaydırıcı değil teçhizattır: klavyedeki her + 0,1x ekler; Standard'da 1x, Primal Ancient Legendary'de 250x.";
 "sk.ajan.sozluk.leverage.simdi" = "Şu an %@ ile açıyorum.";
 "sk.ajan.sozluk.battery" = "Bir batarya bir pozisyon açar, kazan ya da kaybet. Fun: 1x başına 1 gold. Ranked: 1x başına 1 gold ve 1 H2O.";
 "sk.ajan.sozluk.liquidation" = "Likidasyon marjın bittiği fiyattır. Emir formu açmadan önce gösterir; yolun dörtte üçü kapanınca bildirim gelir.";
 "sk.ajan.sozluk.forge" = "Quantum Reforge gücümü geri getirir: 2.490 seviye boyunca her + 0,1x ekler. Eşya yanmaz; başarısız vuruş eşyayı korur.";
-"sk.ajan.sozluk.packs" = "Paketler açmadan önce olasılıklarını gösterir; açıldığı an %85'e geri satabilirsin.";
+"sk.ajan.sozluk.packs" = "Paketler açmadan önce oranlarını gösterir; açıldığı an %85'e geri satabilirsin.";
 "sk.ajan.sozluk.cutoff" = "Her gün 00:00 UTC'de tablolar donar ve ödüller saniyeler içinde kazananların cüzdanına iner.";
 "sk.ajan.sozluk.ranked" = "Ranked sessiz ve özeldir. KEYS yalnız onun kripto piyasası tablolarından gelir. Deneme klavyeleri orada sayılmaz: reforge bedeli savunmadır.";
 "sk.ajan.sozluk.fun" = "Fun açık ve gürültülüdür. Modülleri H2O, gold ve kozmetik öder, asla KEYS ödemez.";
@@ -4589,7 +4589,7 @@
 "sk.ors.adalet.yenitohum" = "Yeni tohum";
 "sk.ors.defter.baslik" = "REFORGE KAYDI";
 "sk.ors.defter.boost" = "boost";
-"sk.ors.defter.bos" = "Her vuruş şansı, atışı ve bedeliyle buraya düşer.";
+"sk.ors.defter.bos" = "Her vuruş buraya oranı, atışı ve bedeliyle düşer.";
 "sk.ors.defter.bosbaslik" = "Henüz vuruş yok";
 "sk.ors.defter.boskapi" = "Kayıt nasıl denetlenir";
 "sk.ors.defter.klavye" = "Klavye";
