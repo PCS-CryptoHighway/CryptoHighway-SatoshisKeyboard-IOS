@@ -50,7 +50,7 @@ BEKLENEN: dict[str, str] = {
     'orders.mine.fault.cancel': 'Geri çekme tamamlanmadı',
     'trade.fault.cancelBid': 'Geri çekme tamamlanmadı',
     'trade.fault.acceptBid': 'Satış tamamlanmadı',
-    'forge.tut.gate.desc': "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.",
+    'forge.tut.gate.desc': "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.",
     'forge.tut.transparency.rate.desc': 'Etkin yüzde, denemeyi kurarken Reforge düğmesinin üstünde durur.',
     'tier.tut.rule.max.desc': 'MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge düğmesi ölür.',
     'lfa.rank.above.line': 'ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE',
@@ -68,7 +68,7 @@ BEKLENEN: dict[str, str] = {
     # Alış/Satış ayrı rol; 266 ekinin «ALIŞ/SATIŞ»ı yanlış roldü) · realize = «kapat» («Kapatılıyor…»).
     'Search...': 'Ara…',
     'Loading more...': 'Daha fazlası yükleniyor…',
-    'market.harvest.cta.busy': 'Kapatılıyor…',
+    'market.harvest.cta.busy': 'Hasat ediliyor…',
     'terminal.priceLoading': 'Fiyat bilgisi yükleniyor…',
     'etiket.realizing': 'Kapatılıyor…',
     'BID/ASK': 'TEKLİF VER',
@@ -88,7 +88,6 @@ ISTISNA = {
 }
 # R8 dar istisna: EN «Realize» satırında TR fiil «gerçekleştir» — yalnız adıyla; düzelirse BAYAT 🔴.
 REALIZE_ISTISNA = {
-    ("Localizable.strings", "sk.pro.tus.realizeAll"): "Server aynası bekliyor («Tümünü Gerçekleştir» → «Tümünü Kapat»; Server pro.json tus.realizeAll + ayna.py --i18n)",
 }
 HUKUKI = ("Localizable.strings", "accept_terms_and_privacy",
           "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.")

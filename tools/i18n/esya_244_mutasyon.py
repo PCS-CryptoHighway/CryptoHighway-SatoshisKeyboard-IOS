@@ -37,8 +37,8 @@ MUTASYON = [
     ("M8 LFK boş hâli Wallet'tan ayrışır (E3)", TR_LFK,
      '"lfk.items.empty.title" = "Henüz eşya yok";', '"lfk.items.empty.title" = "Henüz eşyan yok";', True),
     ("M9 tier adı çevrilir (E4)", TR,
-     '"lfa.tut.rates.paragon.t" = "Paragon drop — Paragon eşya";',
-     '"lfa.tut.rates.paragon.t" = "Paragon drop — Efsane eşya";', True),
+     '"lfa.tut.rates.paragon.t" = "Paragon düşüş — Paragon eşya";',
+     '"lfa.tut.rates.paragon.t" = "Paragon düşüş — Efsane eşya";', True),  # birleşim 1022: çapa onay 39 baytı
     ("M10 EN anahtar silinir (eksiltme)", EN, '"pair.owned.buyFirst" = ', '"mut.pair.owned.buyFirst" = ', True),
     ("M11 onaylı stringsdict satırı deftere geri döner (TR onay 13)", DEFTER,
      "identity.piecesHeld ONAY → çıktı; defter boş.\n", "identity.piecesHeld ONAY → çıktı; defter boş.\nidentity.piecesHeld\n", True),

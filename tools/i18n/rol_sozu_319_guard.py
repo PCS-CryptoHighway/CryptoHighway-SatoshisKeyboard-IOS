@@ -439,7 +439,7 @@ BEKLENEN_347: dict[tuple[str, str], str] = {
     # (başlık `page.trade` «İşlem» kalır, düğme `page.trade.cta` «İşlem Yap»).
     (LZ, "page.trade.cta"): "İşlem Yap",
     # KARAR 103 a (TD): TR'de İngilizce «trade» 0 — rol koddan (DURUM Blok 347)
-    (LZ, "Trade / Ask"): "İşlem / İstekler",
+    (LZ, "Trade / Ask"): "İşlem / Teklif",  # birleşim 1022: onay 56 D-2 (266 «Teklif» pili)
     (LZ, "No Trade Yet!"): "Henüz İşlem Yok!",
     (LZ, "TRADE REFORGE"): "İŞLEM REFORGE",
     (LZ, "orderhub.feeds.line"): "Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.",

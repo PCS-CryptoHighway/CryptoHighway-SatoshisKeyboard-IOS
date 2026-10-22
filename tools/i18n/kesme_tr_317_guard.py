@@ -58,17 +58,8 @@ ISTISNA: dict[tuple[str, str], tuple[str, str]] = {
     ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "accept_terms_and_privacy"):
         (HUKUKI, "hukuki onay cümlesi (Kullanım Koşulları · Gizlilik Sözleşmesi) — Reader"),
     # Server aynası — Server dilimi gerekir (Blok 317 raporu); Server düzeltince İ2 kırmızı yanar.
-    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.clock.day"): ("server", GUN),
-    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.clock.week"): ("server", GUN),
-    ("CryptoHighway/Localization/tr.lproj/DayLedger.strings", "dayLedger.day.capFull.hxp"): ("server", GUN),
-    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.clock.day"): ("server", GUN),
-    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.clock.week"): ("server", GUN),
-    ("ContentPacks/gun-defteri/DayLedger.tr.strings.pending", "dayLedger.day.capFull.hxp"): ("server", GUN),
     # Blok 336: sefer.empty ×2 (tablo + bekleyen) düz ' ile indi (Server 318 2bd2c66a baytı;
     # ayna ölçüsü `sefer_icerik_guard` Y3 SERVER_ONCE) → istisna silindi.
-    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "ritimler/0/trSaat"): ("server", GUN),
-    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "ritimler/1/trSaat"): ("server", GUN),
-    ("ContentPacks/gun-defteri/gun-defteri-icerik.json", "metinler/5/trMetin"): ("server", GUN),
 }
 
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')

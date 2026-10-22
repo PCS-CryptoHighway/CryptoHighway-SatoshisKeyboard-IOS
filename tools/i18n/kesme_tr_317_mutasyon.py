@@ -46,8 +46,9 @@ MUTASYON = [
      '"dayLedger.clock.season" = "Sezonun', '"dayLedger.clock.season" = "Sezon’un', True),
     ("M5 JSON TR alanında ’ (K3)", AV_JSON,
      '"TR": "AV DEFTERİ",', '"TR": "AV DEFTERİ’NDE",', True),
-    ("M6 istisnalı iOS değeri düz ' olur → istisna bayat (İ1)", TR_GUN,
-     '"dayLedger.clock.day" = "00:00 UTC’de döner.";', '"dayLedger.clock.day" = "00:00 UTC\'de döner.";', True),
+    # birleşim 1022: 253 DayLedger'ı düz ' yaptı, istisna kapandı → mutasyon ters yönde: kıvrık döner → K1 🔴
+    ("M6 Gün Defteri değeri yine kıvrık ’", TR_GUN,
+     '"dayLedger.clock.day" = "00:00 UTC\'de döner.";', '"dayLedger.clock.day" = "00:00 UTC’de döner.";', True),
     ("M7 hukuki cümle düz ' olur → istisna bayat (İ1)", TR_LOC,
      "CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni",
      "CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni", True),
@@ -60,9 +61,9 @@ MUTASYON = [
     ("C2 ‘…’ tırnak çifti kesme değil", HAT_TR,
      '"identity.depth.subtitle" = "Derinlik hattın,', '"identity.depth.subtitle" = "‘Derinlik’ hattın,', False),
     ("C3 EN değerinde ’ bu nöbetin dışında", EN_GUN,
-     '"dayLedger.clock.season" = "Turns at the season’s', '"dayLedger.clock.season" = "Turns at the season’s’', False),
+     '"dayLedger.clock.season" = "Turns at the season\'s', '"dayLedger.clock.season" = "Turns at the season’s', False),  # birleşim 1022: EN düz ' (253)
     ("C4 JSON tasarım notu alanı taranmaz", GUN_JSON,
-     '"parkSebebi": "\\"38/50\\" sayısını 0’dan', '"parkSebebi": "\\"38/50\\" sayısını 0’dan’', False),
+     '"parkSebebi": "\\"38/50\\" sayısını 0\'dan', '"parkSebebi": "\\"38/50\\" sayısını 0’dan', False),  # birleşim 1022: düz ' (253)
     ("C5 Server yorum satırı serbest", "srv:" + SEFER_TS,
      "'Sefere yollayacak", "// not’\n'Sefere yollayacak", False),
 ]

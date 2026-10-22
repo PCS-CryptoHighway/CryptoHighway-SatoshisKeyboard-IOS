@@ -51,12 +51,12 @@ BEKLENEN: dict[str, str] = {
     "notifications.primer.body": "Beş konu, her birinin kendi anahtarı var: Sistem, Pazar, İşlem, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.",
     "page.trade": "İşlem",
     "page.tradeDetail": "İşlem Detayı",
-    "market.positions.emptyCta": "Hemen bir işlem pozisyonu aç!",
+    "market.positions.emptyCta": "Hemen pozisyon aç!",
     "history.market.emptyBody": "Terminal pazarında tamamladığın işlemler burada görünür.",
-    "equip.empty.reason.keyboard": "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada kuşanıp işlem yap.",
+    "equip.empty.reason.keyboard": "Klavyeyi LFA düşüşlerinden ya da pazardan kazan, sonra burada kuşanıp işlem yap.",
     "orderhub.feeds.line": "Her zincir, her işlem %@ saflarını besler. Yalnız değilsin.",
     "orderhub.feeds.quiet": "Her zincir, her işlem %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.",
-    "lfa.tutorial.hurts.i1.d": "Canlı grafikler senden izin almadan hareket eder. İşlem kızardığındaki o batma — antrenman tam olarak o.",
+    "lfa.tutorial.hurts.i1.d": "Canlı grafikler senden izin almadan hareket eder. Pozisyon kızardığındaki o batma — antrenman tam olarak o.",
     "activity.market.subtitle": "Pro İşlem · Blockchain",
     # I14 ölü anahtarlar (Swift'te 0 kullanım; RN aynı metni çiziyor) — eksiltme yok, metin düzelir.
     # Onay 18 §C #13 DÜZELT → Onay 21 orkestra KARARI (KARAR 104 b · 57): «istek» TR'de arkadaşlık isteği rolü
@@ -65,7 +65,7 @@ BEKLENEN: dict[str, str] = {
     "No Trade Yet!": "Henüz İşlem Yok!",
     "Activate Barbell in Wallet to start trading.": "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.",
     # I15 · I16 (KARAR 103 (d) B) · I17 · I18 (KARAR 103 (e)).
-    "a11y.simulated": "Sanal dolar — oyun içi işlem, gerçek para yok",
+    "a11y.simulated": "Sanal dolar — oyun içi işlem, gerçek işlem yok",
     "No items yet.\\n Explore the market to start trading.": "Henüz eşya yok.\\n Marketi keşfet, işlem yapmaya başla.",
     "settings.graphics.preset.d.performance.4": "Pop, flash ve slash kalır — okunurluktan ödün verilmez",
     "showcase.limit.full": "Dolu — değiştirmek için bir yuvayı boşalt.",
@@ -99,7 +99,6 @@ ISTEK_ARKADAS = ("Requests", "İstekler")
 ONAYLI = set(BEKLENEN) - ONAY_BEKLEYEN
 # K2 dar istisna: (tablo, anahtar) → neden. Boşaltmak serbest; eklemek karar.
 TRADE_ISTISNA = {
-    ("Localizable.strings", "TRADE REFORGE"): "ölü anahtar, rol ölçülemedi (çizim 0, kare yok) — KARAR 103 dokunulmaz",
     ("Localizable.strings", "sk.cekmece.trade"): "Server aynası bekliyor (§A I13 → S1 «İŞLEM»; ayna.py --i18n, Server L3)",
     ("Localizable.strings", "sk.bolum.market.trade"): "Server aynası bekliyor (§A I13 → S2 «PİYASA · İŞLEM»; ayna.py --i18n, Server L3)",
 }
@@ -108,7 +107,6 @@ TAKAS_ISTISNA = {
     ("Localizable.strings", "errors.sk.notTransferable"): "devredilemez üçlüsü «hediye edilemez, takas edilemez, satılamaz» (barter rolü)",
     ("Localizable.strings", "lfa.tut.virtual.p1x.d"): "devredilemez «takas edilemez, bozdurulamaz» (barter rolü)",
     ("Worn.strings", "worn.rule"): "devredilemez «hediye edilemez, takas edilemez» (barter rolü)",
-    ("Localizable.strings", "sk.ajan.oyunMuGercekMi"): "Server aynası bekliyor (§A I19 → S9 «Gerçek swap»; ayna.py --i18n, Server L3)",
 }
 
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')

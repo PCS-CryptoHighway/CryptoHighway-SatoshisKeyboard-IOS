@@ -38,7 +38,7 @@ MUTASYON = [
     ("M19 eşyaya teklif yine emir defteri sözü «ALIŞ/SATIŞ» (KARAR 104 b)", TR,
      '"BID/ASK" = "TEKLİF VER";', '"BID/ASK" = "ALIŞ/SATIŞ";', True),
     ("M20 realize yine «Realize ediliyor…» (KARAR 104 c)", TR,
-     '"market.harvest.cta.busy" = "Kapatılıyor…";', '"market.harvest.cta.busy" = "Realize ediliyor…";', True),
+     '"market.harvest.cta.busy" = "Hasat ediliyor…";', '"market.harvest.cta.busy" = "Realize ediliyor…";', True),  # birleşim 1022: çapa onay 47 baytı
     ("M15 üç nokta «...» döner", TR, '"etiket.realizing" = "Kapatılıyor…";', '"etiket.realizing" = "Kapatılıyor...";', True),
     ("M16 yetersiz bakiye düğmesi yine «TEKLİF/SOR»", TR,
      '"silkroad.insufficient.bidAsk" = "TEKLİF VER";', '"silkroad.insufficient.bidAsk" = "TEKLİF/SOR";', True),
@@ -48,8 +48,9 @@ MUTASYON = [
      '"terminal.realizeAll" = "Tüm Pozisyonları Kapat";', '"terminal.realizeAll" = "Tüm Pozisyonları Realize Et";', True),
     ("M22 BEKLENEN dışı EN Realize satırında «Gerçekleştir» (R8)", TR,
      '"wallet.realizeAll" = "Tüm Pozisyonları Kapat";', '"wallet.realizeAll" = "Tüm Pozisyonları Gerçekleştir";', True),
-    ("M23 Server aynası bekleyen satır düzelir → realize istisnası bayat", TR,
-     '"sk.pro.tus.realizeAll" = "Tümünü Gerçekleştir";', '"sk.pro.tus.realizeAll" = "Tümünü Kapat";', True),
+    # birleşim 1022: satır «Tümünü Kapat» ile indi, istisna kapandı → mutasyon ters yönde: «Gerçekleştir» döner → 🔴
+    ("M23 realizeAll yine «Tümünü Gerçekleştir»", TR,
+     '"sk.pro.tus.realizeAll" = "Tümünü Kapat";', '"sk.pro.tus.realizeAll" = "Tümünü Gerçekleştir";', True),
     ("C4 realize dışı «gerçekleştir» ve «Gerçekleşmiş» serbest", TR,
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";',
      '"friends.remove.title" = "Arkadaş kaldırılsın mı?";\n"mut.gerc" = "Bakım gerçekleştiriliyor; Gerçekleşmiş PnL sabit.";', False),
