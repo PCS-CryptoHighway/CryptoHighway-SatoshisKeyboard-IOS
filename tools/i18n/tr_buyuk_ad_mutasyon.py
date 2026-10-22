@@ -42,10 +42,11 @@ ENVANTER = CH / "View/Main/Profile/ProfileSubViews/Inventory.swift"
 STREAK = CH / "View/Main/Streak/StreakHubView.swift"
 PAZAR = CH / "SK/Terminal/SKPazarListesi.swift"
 PARA = BURASI / "para_yuzeyi_dili_guard.py"
+TALLY_TR = CH / "Localization/tr.lproj/Tally.strings"
 DOJO = KOK / "tools/numbers/dojo_merdiven_kapisi_guard.py"
 TABANLAR = sorted(BURASI.glob("c*_baseline.txt"))
 
-KORUNAN = [NOBET, DOKTOR, BOUT, AJAN, ENVANTER, STREAK, PAZAR, PARA, TR_TABLO, TR_UYANIS, AKTIVITE, UST_BAR, FORGE, LFA_KART, COIN, *TABANLAR]
+KORUNAN = [NOBET, DOKTOR, TALLY_TR, BOUT, AJAN, ENVANTER, STREAK, PAZAR, PARA, TR_TABLO, TR_UYANIS, AKTIVITE, UST_BAR, FORGE, LFA_KART, COIN, *TABANLAR]
 
 
 def kos(hedef: Path) -> tuple[int, str]:
@@ -70,6 +71,10 @@ MUTASYONLAR = [
     ("k1-sk-tablo-strike", TR_UYANIS,
      lambda: degistir(TR_UYANIS, '"İlk STRIKE · son %@ saat"', '"İlk strike · son %@ saat"'),
      NOBET, "K1 — SK tablosu, `.etiket` rolü altında", "uyanis.tablo.baslik"),
+    ("k1-en-cogul-relics", TALLY_TR,
+     lambda: degistir(TALLY_TR, "kazanılmış her RELIC,", "kazanılmış her relic,"),
+     NOBET, "K1 — EN çoğulu (\"relics\") aynı söz: TR «her relic» `.satir` rolünde «RELİC» olur (onay 74 §D-3)",
+     "tally.channel"),
     ("k2-sayfa-activity", AKTIVITE,
      lambda: degistir(AKTIVITE, 'router.pageTitle = "ACTIVITY"', 'router.pageTitle = "Activity"'),
      NOBET, "K2 — ham sayfa başlığı → ACTİVİTY (orkestra karesinin kendisi)",

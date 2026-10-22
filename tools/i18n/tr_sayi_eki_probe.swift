@@ -130,10 +130,10 @@ struct TrSayiEkiProbe {
         bak("%2$d görevin %1$d'i toplandı", [1, 3], "3 görevin 1'i toplandı")
         bak("%2$d görevin %1$d'i toplandı", [2, 3], "3 görevin 2'si toplandı")
         bak("%2$d görevin %1$d'i toplandı", [3, 3], "3 görevin 3'ü toplandı")
-        // a11y.relics.owned (Blok 143): kesmeli sözcükte ekli kesir yazılmaz (A7);
-        // ayrılma eki sözcükte, sayı eksiz — motor dokunmaz
-        bak("%2$d relic'ten %1$d elde", [3, 5], "5 relic'ten 3 elde")
-        bak("%2$d relic'ten %1$d elde", [6, 9], "9 relic'ten 6 elde")
+        // a11y.relics.owned (Blok 143; onay 70 L3 KARAR 57 d): ekli kesir yazılmaz (A7); İngilizce
+        // relic eksiz, ayrılma eki Türkçe sözde («içinden»), sayı eksiz — motor dokunmaz
+        bak("%2$d relic içinden %1$d elde", [3, 5], "5 relic içinden 3 elde")
+        bak("%2$d relic içinden %1$d elde", [6, 9], "9 relic içinden 6 elde")
         // Canlı şablonlar (Blok 122): tr.lproj'daki sayı+ekli HER şablon BİREBİR
         // (nöbet S6). daily.claimDay Daily Return döngüsünün 28 gününün hepsi.
         // daily.claimDay

@@ -104,6 +104,12 @@ FIIL_DESENI = re.compile(
 # (ad tamlaması, Trade özelliği değil); iOS Terminal `sk.terminal.kulvar.islemOrt`
 # ve web `lane.tradeAvg` TR'si "İşlem PnL ortalaması".
 SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b|\bTrade\s+PnL\b', re.I)
+# UNVAN (iOS Blok 369; KARAR-NOTU-369-UNVAN · KARAR 116 d taslağı): kahraman unvanındaki "KEEPER OF …"
+# bir ad tamlamasıdır (cins isim "keeper of the flame / of relics"), doktrin karakteri KEEPER değildir
+# (karakter kodda yok: `Yedek/plans-aynasi/autenticity-envanter-2026-08-16.json:5750`). TR'de «ALEVİN
+# KORUYUCUSU» · «RELIC KORUYUCUSU» (KARAR 59 g keeper = koruyucu) ihlal sayılmaz. Dar: yalnız büyük harf
+# KEEPER + OF; çıplak KEEPER ve RUSHER/BREAKER korunur. Darlığı `unvan_369_guard` U5 sınar.
+UNVAN_DESENI = re.compile(r'\bKEEPER\s+OF\b')
 
 
 # ── AYNA İSTİSNASI (dalga-9, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──
@@ -167,6 +173,8 @@ def ihlaller():
             continue
         if FIIL_DESENI.search(e) or SIFAT_DESENI.search(e):
             continue  # eylem/sıfak — çevrilmesi DOĞRU
+        if UNVAN_DESENI.search(e):
+            continue  # unvan ad tamlaması — çevrilmesi DOĞRU (Blok 369)
         for ad in KANONIK:
             # Blok 306: TR'de adın BÜYÜK HARF biçimi aynı addır (çevrilmemiş;
             # `.bolum` gibi büyüten rollerde TR yereli i → İ yaptığı için ad

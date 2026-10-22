@@ -156,7 +156,7 @@ def m15(g):  # Y9 · enYedek EN tablosundan ayrışır
     degistir(g, METIN, '"tally.draw": "DRAW THE SIGIL",', '"tally.draw": "TAKE THE SIGIL",')
 
 def m16(g):  # Y9 · TR açıklama EN kopyası (çevrilmemiş)
-    degistir(g, TR, '"tally.sigil.the-shelf.desc" = "Yüz. Relikler burada saymaya başlar.";', '"tally.sigil.the-shelf.desc" = "A hundred. Relics start to count here.";')
+    degistir(g, TR, '"tally.sigil.the-shelf.desc" = "Yüz. Her relic burada saymaya başlar.";', '"tally.sigil.the-shelf.desc" = "A hundred. Relics start to count here.";')
 
 def m17(g):  # Y10 · 44pt kaybolur
     degistir(g, SERIT, ".frame(minHeight: 44)", ".frame(minHeight: 28)")
@@ -245,7 +245,7 @@ def k1(g):  # yorumda yasak sözcükler — yorum kod değildir
              "// kilitli düğüm brandGold almaz; .onTapGesture kurulmaz; UserDefaults okunmaz; longestChainCount türetilmez.\n")
 
 def k2(g):  # meşru TR yeniden yazım (çevrili kalır)
-    degistir(g, TR, '"tally.sigil.the-shelf.desc" = "Yüz. Relikler burada saymaya başlar.";', '"tally.sigil.the-shelf.desc" = "Yüz vuruş. Relikler bu düğümden sonra sayılır.";')
+    degistir(g, TR, '"tally.sigil.the-shelf.desc" = "Yüz. Her relic burada saymaya başlar.";', '"tally.sigil.the-shelf.desc" = "Yüz vuruş. Her relic bu düğümden sonra sayılır.";')
 
 def k3(g):  # çekirdekte boşluk/yorum değişimi
     degistir(g, CEKIRDEK, "enum TallyHatti {\n", "enum TallyHatti {\n\n    // sekiz düğüm, tek hat\n")

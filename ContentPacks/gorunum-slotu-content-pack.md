@@ -116,7 +116,7 @@ Usta kanalı ekranda: açık kartta `MASTER FORM · n/25 CHAINS WITH A RELIC EQU
 | `dojo.worn.eyebrow` | WEAR YOUR STATE | HÂLİNİ KUŞAN |
 | `dojo.worn.law` | Your gear is what you carry. Your state is what you are — it stays when the gear comes off. | Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır. |
 | `dojo.worn.channel` | EARNED IN LFA · OR BY STANDING IN THE TOP 25 | LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK |
-| `dojo.worn.empty` | No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip. | Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler. |
+| `dojo.worn.empty` | No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip. | Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler. |
 | `dojo.worn.locked` | %1$d/%2$d RELICS · OPENS AT %3$d | %1$d/%2$d RELIC · %3$d'TE AÇILIR |
 | `dojo.worn.chip.open` | OPEN | AÇIK |
 | `dojo.worn.chip.proof` | EARNED | KAZANILMIŞ |

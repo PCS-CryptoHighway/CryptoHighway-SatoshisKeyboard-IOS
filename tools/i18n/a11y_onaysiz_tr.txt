@@ -3,3 +3,7 @@
 # oyuncu TR'yi duyar; onay durumu burada durur. Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c):
 # onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup satırı silmesi, DURUM'da kanıtıyla.
 # Blok 212 (2026-10-12): 1 satır ONAY — DENETIM-TR-ONAY-4-2026-10-12.md §C A1 → çıkarıldı.
+# Onay 70 §L L3 (2026-10-16, orkestra KARARI; KARAR 57 d · 116 c): «%2$d relic'ten %1$d elde» → «%2$d relic içinden %1$d elde»
+# (stringsdict other; onay 4 onayı yeniden açık). RN aynı bayt. Onay sonra (onay 71, başka göz).
+# Onay 71 (DENETIM-TR-ONAY-71-RELIC-2026-10-16 §A): 3/3 ONAY → silindi; DÜZELT 0. Defter 0 satır.
+# a11y.relics.owned onay 4 yeni değerle geri kapandı: a11y_sabit_dize_guard.ONAYLI (A3 ters kural).

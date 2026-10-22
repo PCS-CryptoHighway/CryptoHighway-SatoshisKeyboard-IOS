@@ -153,7 +153,7 @@
     },
     "dojo.worn.empty": {
       "EN": "No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip.",
-      "TR": "Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler."
+      "TR": "Henüz açık bir hâl yok. Aynı hattan üç relic o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler."
     },
     "dojo.worn.locked": {
       "EN": "%1$d/%2$d RELICS · OPENS AT %3$d",
