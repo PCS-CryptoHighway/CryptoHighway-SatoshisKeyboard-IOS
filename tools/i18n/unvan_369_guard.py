@@ -139,17 +139,18 @@ COACH_GORELI = 'CryptoHighway/Components/Tutorial/CoachmarkEngine.swift'
 CAPA_L4[(COACH_GORELI, 'CoachmarkText.tr[inventory.filters].body')] = (
     "Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff veren eşyalarındır.")
 # Onay 74 (DENETIM-TR-ONAY-74-RELIC-TUR-2026-10-22 §A, başka göz): 4 ONAY → defterden silindi, ONAY_369_L4'e geçti.
-# 2 DÜZELT yeni baytla + coachmark satırı (§D-1, orkestra KARARI) defterde kalır → onay 75 okur.
-BEKLENEN_369_L4 = frozenset({
-    (TALLY_GORELI, 'tally.channel'),
-    (TALLY_GORELI, 'tally.sigil.the-long-wall.desc'),
-    (COACH_GORELI, 'CoachmarkText.tr[inventory.filters].body'),
-})
+# 2 DÜZELT yeni baytla + coachmark satırı (§D-1, orkestra KARARI) defterde kaldı → onay 75 okudu.
+# Onay 75 (DENETIM-TR-ONAY-75-RELIC-2026-10-22 §A, başka göz): 3/3 ONAY → defterden silindi, ONAY_369_L4'e geçti.
+# Blok 369'un onay bekleyen satırı kalmadı (defter 0).
+BEKLENEN_369_L4 = frozenset()
 ONAY_369_L4 = frozenset({
     (TR_GORELI, 'identity.relicsTitle'),
     (TALLY_GORELI, 'tally.source.relic'),
     (TALLY_GORELI, 'tally.sigil.the-shelf.desc'),
     (TALLY_GORELI, 'tally.sigil.the-patient-hand.desc'),
+    (TALLY_GORELI, 'tally.channel'),
+    (TALLY_GORELI, 'tally.sigil.the-long-wall.desc'),
+    (COACH_GORELI, 'CoachmarkText.tr[inventory.filters].body'),
 })
 
 
@@ -363,6 +364,10 @@ def main() -> int:
     for (t, k), bek in CAPA_L4.items():
         if tum.get((t, k)) != bek:
             bulgu.append(f'U11 {k} «{tum.get((t, k))}» ≠ çapa «{bek}» (KARAR 116 f)')
+    if not DEFTER.is_file():
+        # Ters kural boş defterde de ölçer: dosya yoksa "deftere dönmedi" ile "bakamadım" aynı şekle girer.
+        print(f'🔴 ÖLÇÜLEMEDİ (U12): onaysız defter {DEFTER.name} YOK — ters kural ölçülemez')
+        return 1
     for anah in sorted(BEKLENEN_369_L4):
         if anah not in dt:
             bulgu.append(f'U12 {anah[1]} onaysız defterde yok (KARAR 81 c; onay 74 · 75)')
