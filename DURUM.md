@@ -1,3 +1,10 @@
+## 2026-10-23 · iOS Blok 395 eki — onay 88: 14 ONAY · 2 DÜZELT (`DENETIM-TR-ONAY-88-IOS-2026-10-23.md`)
+
+- Kırmızı 08979699: `soz_395_guard` B-1 çapası (`subs.basic.fp3` · `purchase.starter.item2`) + S5 ters kural (`soz395_onayli.txt` 16 satır; onaysız defterde satır → 🔴) → 18 bulgu.
+- f50fdf39: iki satır TR = «3x Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)» — Python ile yazıldı ve dosyadan geri okundu: eşit, sha256[:12] **5dd8b4b61343** (ikisi de). 10-22 kuralı: okuyanın baytı → T04/T05 yeni okumasız defterden çıktı; 14 ONAY onaylı deftere. Onaysız defter **0**. EN değişmedi. `soz_395_mutasyon` 19/19 (M16 onaylı satır deftere döner · M17 onaylı defterden düşer · M18 B-1 eski bayta döner).
+- Uzunluk (CoreText, Blok 395 ölçeği): B-1 SE3 1 · 13 mini 2 · 16 2 · 16 Pro Max 2 satır; `lineLimit` yok → kırpılma yok. **SE3 karesi ölçülemedi:** bu Mac'te iPhone SE simülatörü yok; açık tek simülatör başka oturumun (SK-ustcam-381), dokunulmadı.
+- Tam nöbet `SK_SUNUCU_WORKTREE=Server` (073aa5fa) ✅ **487/487** · build koşulmadı (yalnız `.strings` + nöbet dosyası değişti; Swift 0). D-1 · D-2 · D-3 · D-5 kuyrukta, dokunulmadı.
+
 ## 2026-10-23 · iOS Blok 395 — KARAR 120 a · b · d iOS dilimi (`sk-ios-soz-395`, orkestra 571a6c0f "ilerle")
 
 - Taban `origin/sk` 9a0345e5 → yeniden taban **549dc092** (390 + 396; çakışma yalnız DURUM.md) → **05d9b24c** (391 indi; çakışma DURUM.md + `nobetler.sh` NOBET_TABANI 486+486 → **487**). Not `KARAR-NOTU-120-COPY-TECHIZAT-2026-10-22.md` §1 · §2 · §4. Blok 391 (`sk-ios-ek-391` b33a3d85) ile anahtar çakışması **0** (27 anahtar ölçüldü).
