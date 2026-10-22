@@ -13,7 +13,8 @@ SÖZ 377 NÖBETİ — hukuki metin (feragat) TR sözü · DERSLER KARAR 118 (a) 
   H1 ÇAPA — `fallbackTR` Quantum Reforge maddesi «(aynı seviye feda + 5 Boost Scroll)» ve abonelik
      maddesi «— Gold, teçhizat ve eşyalar;» bayt bayt, birer kez; EN eşleri (`fallback`) değişmedi.
   H2 SÖZ — `fallbackTR` bloğunda «ekipman» 0 · «kurban» 0 · «eşit/eş seviye» 0.
-  H3 DEFTER — `soz377_onaysiz_tr.txt` = onay bekleyen 2 satır (KARAR 81 c: yazan çıkarmaz, onay 78).
+  H3 DEFTER — `soz377_onaysiz_tr.txt` boş: onay 78 2/2 ONAY (KARAR 81 c); ters kural — onaylı satır
+     deftere dönerse 🔴.
   V1 VAKUM — `fallbackTR` bloğu bulundu ve ≥ 10 madde («• ») taşır.
 """
 from __future__ import annotations
@@ -33,7 +34,9 @@ EN_CAPA = (
     "Committing maximum resources (equal-level sacrifice + 5 Boost Scrolls)",
     "• Subscriptions unlock in-game content — Gold, equipment and items — some of which carry ongoing in-game effects.",
 )
-DEFTER_BEKLENEN = {"DisclaimerViewModel.swift fallbackTR reforge.feda", "DisclaimerViewModel.swift fallbackTR abonelik.techizat"}
+# Onay 78 (DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md §L): 2/2 ONAY → defter boş; ters kural: satır deftere DÖNMEZ.
+DEFTER_BEKLENEN: set[str] = set()
+ONAYLI = {"DisclaimerViewModel.swift fallbackTR reforge.feda", "DisclaimerViewModel.swift fallbackTR abonelik.techizat"}
 YASAK = {
     "ekipman": re.compile(r"(?<![\wçğıöşü])ekipman"),
     "kurban": re.compile(r"(?<![\wçğıöşü])kurban"),
@@ -90,7 +93,9 @@ def main() -> int:
                 defter.add(s)
     for a in sorted(DEFTER_BEKLENEN - defter):
         bulgu.append(f"H3 {a} {DEFTER.name}'de yok (yazan çıkaramaz — KARAR 81 c)")
-    for a in sorted(defter - DEFTER_BEKLENEN):
+    for a in sorted(defter & ONAYLI):
+        bulgu.append(f"H3 onaylı satır deftere döndü {a} (onay 78 ONAY — ters kural)")
+    for a in sorted(defter - DEFTER_BEKLENEN - ONAYLI):
         bulgu.append(f"H3 defterde beklenmeyen satır {a}")
 
     ozet = f"madde {madde} · TR çapa {len(TR_CAPA)} · EN çapa {len(EN_CAPA)} · defter {len(defter)}"

@@ -1,3 +1,7 @@
+## 2026-10-22 · Söz 377 eki — onay 78 §L (`sk-ios-soz-377`, orkestra 571a6c0f)
+
+- `tools/i18n/soz377_onaysiz_tr.txt` 2 satır çıktı (`DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md` 8/8 ONAY) → `soz_377_guard` H3 boş + ONAYLI ters kural; mutasyon **11/11** (M7 onaylı satır döner · M8 fazla satır).
+
 ## 2026-10-22 · Söz 377 — feragat TR «teçhizat» + «aynı seviye feda» (`sk-ios-soz-377`, taban a2b77702, orkestra 571a6c0f; DERSLER KARAR 118 a + ek m · 96 · 104 a)
 
 - Reader 10-22 15:2x hukuki metni orkestraya verdi. `DisclaimerViewModel.fallbackTR`: «— Gold, ekipman ve eşyalar;» → «— Gold, teçhizat ve eşyalar;» · «(eşit seviye kurban + 5 Boost Scroll)» → «(aynı seviye feda + 5 Boost Scroll)». EN aynı. Server eşi `sk-server-soz-377` 3abfb110 (feragat kaynağı aynı söz).

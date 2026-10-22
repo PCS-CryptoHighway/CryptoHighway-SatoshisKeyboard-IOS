@@ -3,5 +3,4 @@
 # 15:2x yetkisiyle orkestra. Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 78 başka göz.
 # reforge.feda      : «(eşit seviye kurban + 5 Boost Scroll)» → «(aynı seviye feda + 5 Boost Scroll)»
 # abonelik.techizat : «— Gold, ekipman ve eşyalar;» → «— Gold, teçhizat ve eşyalar;»
-DisclaimerViewModel.swift fallbackTR reforge.feda
-DisclaimerViewModel.swift fallbackTR abonelik.techizat
+# Onay 78 (DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md §A/§L): 2/2 ONAY — defter boş; soz_377_guard ONAYLI ters kural (satır dönerse 🔴).
