@@ -1,0 +1,2 @@
+K4 sayac · dil en · anahtarlar sayac · pencere 6 s · LFA yayin 28 (ilk 1 s: 10) · fetchEquippedItems cagri 4 (atlanan 0) · yayin ms [792 792 792 794 794 795 795 795 795 795 1021 1067 1067 1114 1114 1182 1182 1321 1321 1494 1494 1494 1589 1589 1650 1650 1700 1700] · esya ms [792 794 795 795]
+K4 sayac · dil tr · anahtarlar sayac · pencere 6 s · LFA yayin 28 (ilk 1 s: 28) · fetchEquippedItems cagri 4 (atlanan 0) · yayin ms [431 431 431 432 432 432 432 432 432 432 505 505 505 505 505 505 505 506 506 507 507 507 559 559 559 559 559 559] · esya ms [431 432 432 432]
