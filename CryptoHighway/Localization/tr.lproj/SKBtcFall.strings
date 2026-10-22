@@ -4,13 +4,13 @@
    yedeğiyle BİREBİR. Ekran dilimleri (I5-a…e) kendi anahtarlarını buraya ekler. */
 
 "btcfall.power.token_burn" = "TOKEN BURN";
-"btcfall.power.token_burn.describe" = "Seçtiğin coini kaldırır.";
+"btcfall.power.token_burn.describe" = "Seçilen coin kutudan silinir.";
 "btcfall.power.pump_it" = "PUMP IT";
-"btcfall.power.pump_it.describe" = "Seçtiğin coini bir kademe yükseltir.";
+"btcfall.power.pump_it.describe" = "Seçilen coin bir kademe yükselir.";
 "btcfall.power.p2p_swap" = "P2P SWAP";
-"btcfall.power.p2p_swap.describe" = "İki coinin yerini değiştirir.";
+"btcfall.power.p2p_swap.describe" = "İki coin yer değiştirir.";
 "btcfall.power.dust_sweep" = "DUST SWEEP";
-"btcfall.power.dust_sweep.describe" = "Kutudaki en düşük kademenin bütün coinlerini temizler.";
+"btcfall.power.dust_sweep.describe" = "Kutudaki en düşük kademede ne kadar coin varsa temizlenir.";
 
 /* I5-e — BTC FALL ekranı (web eşi `src/i18n/en/btcfall.json` ile aynı anlam). */
 "btcfall.play.title" = "BTC FALL";
@@ -20,10 +20,10 @@
 "btcfall.hud.best" = "BURADA EN İYİ";
 "btcfall.hud.tier" = "KADEME %d";
 "btcfall.ladder.title" = "MERDİVEN";
-"btcfall.ladder.points" = "Doğan coinin puanı · T9 tepedir ve birleşmez.";
+"btcfall.ladder.points" = "Doğan coin başına puan · T9 tepedir ve birleşmez.";
 "btcfall.powers.stock" = "stok %d";
-"btcfall.powers.pick1" = "Bir coine dokun · vazgeçmek için güce yeniden dokun";
-"btcfall.powers.pick2" = "İki coine dokun · vazgeçmek için güce yeniden dokun";
+"btcfall.powers.pick1" = "Bir coin seç · vazgeçmek için güce yeniden dokun";
+"btcfall.powers.pick2" = "İki coin seç · vazgeçmek için güce yeniden dokun";
 "btcfall.start" = "BAŞLA";
 "btcfall.start.hint" = "Nişan için sürükle, düşürmek için bırak.";
 "btcfall.start.wait" = "Oyun sunucusundan tohum alınıyor";

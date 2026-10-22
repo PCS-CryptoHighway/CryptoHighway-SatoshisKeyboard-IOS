@@ -11,5 +11,5 @@
 
 /* Dünya içinde açılan SK sayfalarının tek satır açıklaması */
 "kabuk.sayfa.akis" = "Gerçek oyuncuların büyük açılış ve likidasyonları; bot yok.";
-"kabuk.sayfa.jeton" = "Seçili coinin kontrolleri; yalnız canlı kaynaktan dolar.";
+"kabuk.sayfa.jeton" = "Seçili coin kontrolleri; yalnız canlı kaynaktan dolar.";
 "kabuk.sayfa.tahta" = "Bugünün Fun tablosu: gerçek oyuncular, 00:00 UTC'de sıfırlanır.";

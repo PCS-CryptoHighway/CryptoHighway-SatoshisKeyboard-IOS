@@ -97,7 +97,7 @@ enum CoachmarkText {
     static let tr: [String: (title: String, body: String)] = [
         // Inventory (Adım 7)
         "inventory.summary": ("Cephaneliğin", "Kazandığın her şey burada yaşar. Tier merdivenini okumak için ⓘ'ye dokun — Standard'dan Primal'a."),
-        "inventory.filters": ("Tier'a Göre Filtrele", "Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff veren eşyalarındır."),
+        "inventory.filters": ("Kademeye Göre Filtrele", "Çipler listeyi kademeye göre daraltır. Master'lar kalıcı buff veren eşyalarındır."),
         // LFA Play
         "lfa.game": ("Odak Odası", "Ekranda herhangi bir yere dokun. Kaydırarak dash yap. Sayma — oda senin yerine sayar. Nasıl diye sor, sonra tekrar sor."),
         // Terminal
@@ -121,7 +121,7 @@ enum CoachmarkText {
         "forge.hero": (AppLocale.t("page.quantumForge"), "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
         "forge.guide": ("Oranları Bil", "“Nasıl çalışır”a dokun — her deneme kesin başarı oranını gösterir ve her zaman %100 garantili bir yol vardır."),
         // Activity
-        "activity.hero": ("Merkezin", "Profilin, sanal $ bakiyen ve güncel streak'in — hepsi tek bakışta."),
+        "activity.hero": ("Merkezin", "Profilin, sanal $ bakiyen ve güncel Streak'in — hepsi tek bakışta."),
         "activity.core": ("LFACore", "Kombonu buradan hızlıca oyna — bu ekrandan çıkmadan tap, Ultimate ve Omegatsu."),
         "activity.nav": ("Hızlı Geçiş", "LFA, Pazar ve günün Görevi için kısayollar."),
         // Profile
@@ -137,7 +137,7 @@ enum CoachmarkText {
         "chain.badge": ("Bugünün Zinciri Bekliyor", "LFA'daki ! bugünün tamamlanmamış zinciridir."),
         "secondtap.lfa": ("LFA, Bir Daha", "LFA'ya ikinci dokunuş Merkez'i açar."),
         "secondtap.terminal": ("Terminal, Bir Daha", "İkinci dokunuş alış ↔ satışı çevirir."),
-        "secondtap.pro": ("Pro, Bir Daha", "İkinci dokunuş coin'i değiştirir."),
+        "secondtap.pro": ("Pro, Bir Daha", "İkinci dokunuş coin seçimini değiştirir."),
         "chain.surface": ("Zincirin İçinde Duruyorsun", "Başlık doktrinin notasyonunu okur: LFA( ItemTerminal( CryptoMarket ) )."),
     ]
 }

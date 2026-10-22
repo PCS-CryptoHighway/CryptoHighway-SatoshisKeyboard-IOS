@@ -71,7 +71,7 @@
 "Send code again" = "Kodu tekrar gönder";
 
 //Start View
-"accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.";
+"accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsınız.";
 "welcome_user" = "**CryptoHighway'e hoş geldin**\n%@";
 "start_description" = "Burada gerçek para yok.\nSanal $ asla satılmaz — oyunda kazanılır.";
 "Start" = "Başla";
@@ -494,8 +494,8 @@
 "Career Performance" = "Kariyer Performansı";
 "Choose your tempo" = "Tempunu seç";
 "Claim Passive $" = "Pasif $ Talep Et";
-"Compare tiers in Tutorials" = "Tutorial'larda tier'ları karşılaştır";
-"Compare tiers in detail" = "Tier'ları detaylı karşılaştır";
+"Compare tiers in Tutorials" = "Rehberlerde kademeleri karşılaştır";
+"Compare tiers in detail" = "Kademeleri detaylı karşılaştır";
 "Complete set to unlock: Ultimate Master Badge" = "Seti tamamla: Ultimate Master Rozeti açılır";
 "Copy Scroll" = "Copy Scroll";
 "Copy Scroll (Standard +0 to +9 only)" = "Copy Scroll (sadece Standard +0 ila +9)";
@@ -505,7 +505,7 @@
 "Daily USDT: 348/625" = "Günlük USDT: 348/625";
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus düşüşü kovala.";
 "Each scroll = +5% chance" = "Her scroll = +%5 şans";
-"Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
+"Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek kademeleri aç";
 "Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
 "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
@@ -619,7 +619,7 @@
 "Time" = "Süre";
 "Today's Modifier" = "Bugünün Değiştiricisi";
 "Today's PNL" = "Bugünün PNL'i";
-"Tokens" = "Token'lar";
+"Tokens" = "Token";
 "Tomorrow's chain: " = "Yarınki zincir: ";
 "Total Shared: 40.000 USDT" = "Toplam Paylaşılan: 40.000 USDT";
 "Total:" = "Toplam:";
@@ -1001,7 +1001,7 @@
 // "highway.season.endsIn" = "SEZON BİTİŞİNE %@";
 "forge.fullPathCost" = "Tüm yol maliyeti";
 "forge.hero.title" = "Eşya Reforge";
-"forge.hero.desc" = "Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.";
+"forge.hero.desc" = "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.";
 "Ambience" = "Ortam Sesi";
 "account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Hesabı → Abonelikler'den yönet.";
 "account.delete.loss.title" = "Onunla birlikte şunlar da gider:";
@@ -2215,9 +2215,9 @@
 "ach.forge_first.title" = "First Spark";
 "ach.forge_first.desc" = "Herhangi bir eşyayı ilk kez reforge et.";
 "ach.forge_paragon.title" = "Paragon Reached";
-"ach.forge_paragon.desc" = "Bir eşyayı Paragon tier'a çıkar.";
+"ach.forge_paragon.desc" = "Bir eşyayı Paragon kademesine çıkar.";
 "ach.forge_ancient.title" = "Ancient Wielder";
-"ach.forge_ancient.desc" = "Bir eşyayı Ancient tier'a çıkar.";
+"ach.forge_ancient.desc" = "Bir eşyayı Ancient kademesine çıkar.";
 "ach.forge_primal.title" = "Primal Crown";
 "ach.forge_primal.desc" = "Bir eşyayı Primal Ancient'a çıkar (MAX).";
 "ach.wealth_p1x_1m.title" = "Millionaire";
@@ -2420,11 +2420,11 @@
 "pass.unlocked.title" = "HIGHWAY PASS AÇILDI";
 "pass.unlocked.sub" = "Premium şerit senin.";
 "pass.err.title" = "Pass cevap vermedi";
-"pass.err.one" = "Tier'ın güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
-"pass.err.many" = "Tier'ların güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
+"pass.err.one" = "Kademen güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
+"pass.err.many" = "Kademelerin güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
 "pass.none.title" = "Alınacak bir şey yok";
 "pass.none.one" = "Bu tier zaten alınmıştı — ödülü bakiyende.";
-"pass.none.many" = "Bu turda hiçbir tier alınmadı. Tier'ların güvende — yol tazeleniyor.";
+"pass.none.many" = "Bu turda hiçbir kademe alınmadı. Kademelerin güvende — yol tazeleniyor.";
 "pass.claim.one" = "Tier %d Alındı";
 "pass.claim.gold" = "+%@ Gold güvende. Yol devam ediyor.";
 "pass.claim.plain" = "Ödül güvende. Yol devam ediyor.";
@@ -4187,7 +4187,7 @@
 "sk.ajan.yardim.5paragon" = "Koşullar · Paragon'da açılır";
 "sk.ajan.yardim.6" = "Gerçek para · bu uygulamada yok (App Store kuralı); oyun sanal $ ile döner";
 "sk.ajan.tetigiBenCekmem" = "Tetiği hiç çekmem. Emri doldururum, tuş senindir: liderlik tabloları böyle insan yarışı kalır.";
-"sk.ajan.gercekTakasSoyle" = "Miktarı ve token'ları söyle, \"buy 10 H2O on-chain\" gibi.";
+"sk.ajan.gercekTakasSoyle" = "Miktarı ve token adlarını söyle, \"buy 10 H2O on-chain\" gibi.";
 "sk.ajan.oyunMuGercekMi" = "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.";
 "sk.ajan.rehber" = "İlk adımların açılış sayfasındaki First Strike ile başlar; Günlük Görevlerin oradan devam eder.";
 "sk.ajan.kapatKuruldu" = "Pozisyonundaki CLOSE tuşu kuruldu. Sonucu almak için bas. Tetiği ben çekmem.";
@@ -4263,7 +4263,7 @@
 "sk.ajan.sozluk.royale" = "Yirmi oyuncu, tek piyasa. Her dakika en düşük PnL elenir; ayakta kalan son kişi kazanır.";
 "sk.ajan.sozluk.duel" = "Düello aynı piyasada ve aynı yatırılanla 1, 3 ya da 5 dakikadır; her taraf kendi klavyesinin kaldıracıyla. ELO 1.200'den başlar.";
 "sk.ajan.sozluk.arcade" = "Sonraki tur için yukarı ya da aşağı, giriş 1 gold. Kazananlar havuzu bölüşür; küçük taraf kazanırsa jackpot.";
-"sk.ajan.sozluk.lfa" = "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin'de odak seansı.";
+"sk.ajan.sozluk.lfa" = "LFK: reflekslerin için tuşlarımda yanan hedefler, sonra tek coin üzerinde odak seansı.";
 "sk.ajan.sozluk.mergeFall" = "Düşen tuşlar bir üst kademeye birleşir. Düşme hızı BTC'nin canlı bir dakikalık oynaklığını izler.";
 "sk.ajan.sozluk.manipulation" = "Manipülasyon modu emirlerinin fiyatı gerçekten oynattığı oyun içi bir piyasadır; sanal token lansmanları, pump'lar ve rug'lar.";
 "sk.ajan.sozluk.keeper" = "Tek bir Satoshi's Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, koruyucunun kalkanının indiği bir gün el değiştirir.";
@@ -4414,7 +4414,7 @@
 "sk.m3.piyasa.alarm.satti" = "SATTI";
 "sk.m3.piyasa.alarm.tekSeferde" = "TEK SEFERDE";
 "sk.m3.piyasa.antiSniper" = "ANTI-SNIPER";
-"sk.m3.piyasa.benimkiler" = "TOKENLERİN";
+"sk.m3.piyasa.benimkiler" = "ÇANTANDAKİ TOKEN";
 "sk.m3.piyasa.benimkiler.bos" = "BOŞ · LANSMANLARIN BURADA GÖRÜNÜR";
 "sk.m3.piyasa.bilet" = "PİYASA EMRİ";
 "sk.m3.piyasa.bilet.long" = "LONG";
@@ -4463,7 +4463,7 @@
 "sk.m3.piyasa.form.baslat" = "BAŞLAT";
 "sk.m3.piyasa.form.bedel" = "BEDELİ GOLD + DEV ALIMI";
 "sk.m3.piyasa.form.devBuy" = "DEV ALIMI";
-"sk.m3.piyasa.form.sanal" = "SANAL TOKENLER";
+"sk.m3.piyasa.form.sanal" = "SANAL TOKEN";
 "sk.m3.piyasa.form.ticker" = "TICKER";
 "sk.m3.piyasa.form.tickerIpucu" = "2–8 HARF YA DA RAKAM";
 "sk.m3.piyasa.form.vesting" = "SANA VESTING";
@@ -4482,7 +4482,7 @@
 "sk.m3.piyasa.hata.kurucu" = "ÜCRETİ YALNIZ YARATICI ALIR";
 "sk.m3.piyasa.hata.pozisyonAcik" = "TOKEN BAŞINA TEK AÇIK POZİSYON";
 "sk.m3.piyasa.hata.pozisyonKapali" = "POZİSYON ZATEN KAPANDI";
-"sk.m3.piyasa.hata.short" = "SHORT YOK · BU TOKENİ ÖDÜNÇ VEREN YOK";
+"sk.m3.piyasa.hata.short" = "SHORT YOK · BU TOKEN İÇİN ÖDÜNÇ VEREN YOK";
 "sk.m3.piyasa.hata.talepBugun" = "BUGÜN ALINDI · GÜNDE BİR";
 "sk.m3.piyasa.hata.talepYok" = "ALINACAK ÜCRET YOK";
 "sk.m3.piyasa.hata.ticker" = "TICKER · 2–8 HARF YA DA RAKAM, CANLI COIN DEĞİL";
@@ -4552,7 +4552,7 @@
 "pro.sim.watermark" = "CANLI VERİ · SANAL $";
 
 /* M1-E · E-2 — Item Terminal pili · CARAVAN · OFFICIAL · Sade Classic */
-"sk.terminal.pil.coins" = "COIN'LER";
+"sk.terminal.pil.coins" = "COINS";
 "sk.terminal.pil.offers" = "TEKLİFLER";
 "sk.terminal.official.link" = "Resmi mağaza";
 "sk.terminal.official.link.a11y" = "Resmi mağazayı aç";
@@ -4911,7 +4911,7 @@
 "rewards.info.players" = "OYUNCU";
 "fight.cta.attackAgain" = "YENİDEN SALDIR";
 "fight.cta.oneMore" = "BİR MAÇ DAHA";
-"settings.notif.streakReminderHint" = "Her Omegatsu'dan 22 sa sonra — \"streak'in risk altında\"";
+"settings.notif.streakReminderHint" = "Her Omegatsu'dan 22 sa sonra — \"Streak'in risk altında\"";
 "signal.trendProbability" = "Trend Olasılık\nGöstergesi";
 "signal.horizon.long" = "Uzun";
 "signal.currentMarket" = "Güncel Piyasa";
