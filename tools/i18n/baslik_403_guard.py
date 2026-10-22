@@ -14,7 +14,8 @@ BAŞLIK 403 NÖBETİ — KARAR 122 iOS dilimi · DERSLER KARAR 122 (+ 57 d/f · 
   Z1 ZİNCİR — 10 zincir ekranının başlığı (Swift kaynağından modellenir: `HeaderView` anahtar satırı +
      `ChainNesting` tablosu, uzun/kısa biçim, genişlik bütçesi) HER İKİ dilde zincire düşer; çizilen bayt
      çapaya eşit. EN bayt bayt DEĞİŞMEZ (LFA(EQUIPMENT) … LFA(T(M(SOL)))).
-  Z2 YAPRAK — `ChainNesting.surface` yaprağı ya izinli ikiz anahtar (`AppLocale.t("…")`) ya da adıyla
+  Z2 YAPRAK — `ChainNesting.surface` yaprağı ya izinli ikiz anahtar (`AppLocale.t("…").buyukHarf(.dil)`;
+     büyütme şart: VoiceOver ham dizeyi okur, EN etiketi «KEYBOARD» kalır) ya da adıyla
      literal: BTC · ETH · SOL (varlık, 121 a) · FORGE (BEKLER Ö-5: QUANTUM REFORGE yerleşimi ayrı blok;
      Ö-5 inince bu satır 🔴 «istisnayı sil»). Başka literal yaprak 0.
   Z3 KAYNAK — on ekranın başlık kaynağı yerinde (`.pageTitle(AppLocale.t("page.…"))`, `"LFA Play"`
@@ -125,9 +126,11 @@ def main() -> int:
     for b, (_, yaprak) in sorted(yuzey.items()):
         if yaprak == "nil":
             continue
-        a = re.fullmatch(r'AppLocale\.t\("([^"]+)"\)', yaprak)
+        a = re.fullmatch(r'AppLocale\.t\("([^"]+)"\)(\.buyukHarf\(\.dil\))?', yaprak)
         lit = re.fullmatch(r'"([^"]+)"', yaprak)
         if a:
+            if not a.group(2):
+                bulgu.append(f"Z2 {b}: yaprak `.buyukHarf(.dil)` almıyor — VoiceOver ham dizeyi okur, EN etiketi kayar")
             if a.group(1) not in IZINLI_ANAHTAR:
                 bulgu.append(f"Z2 {b}: yaprak anahtarı {a.group(1)} izinli ikiz değil")
         elif lit:
@@ -143,9 +146,10 @@ def main() -> int:
     def yaprak_metni(y: str, dil: str) -> str | None:
         if y == "nil":
             return None
-        a = re.fullmatch(r'AppLocale\.t\("([^"]+)"\)', y)
+        a = re.fullmatch(r'AppLocale\.t\("([^"]+)"\)(\.buyukHarf\(\.dil\))?', y)
         if a:
-            return L[dil].get(a.group(1), a.group(1))
+            v = L[dil].get(a.group(1), a.group(1))
+            return buyut(v, dil) if a.group(2) else v
         lit = re.fullmatch(r'"([^"]+)"', y)
         return lit.group(1) if lit else y
 

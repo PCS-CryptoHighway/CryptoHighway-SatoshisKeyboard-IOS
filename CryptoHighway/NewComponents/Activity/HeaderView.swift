@@ -915,11 +915,13 @@ enum ChainNesting {
         // ── Halka I — THE HAND (LFA)
         case "LFA PLAY", "LFA":      return (.hand, nil)
         // Yapraklar cins isim (KARAR 122): ekranın her yerde kullandığı söz,
-        // ikiz anahtardan — yeni bayt yok. Büyük harfi `appBuyukHarf` verir.
-        case "LFA EQUIPMENT":        return (.hand, AppLocale.t("activity.section.equipment"))
+        // ikiz anahtardan — yeni bayt yok. Yaprak BURADA uygulama diliyle
+        // büyütülür: `appBuyukHarf` yalnız çizimi büyütür, VoiceOver etiketi
+        // ham dizeyi okur — EN etiketi eskisi gibi «KEYBOARD» kalsın.
+        case "LFA EQUIPMENT":        return (.hand, AppLocale.t("activity.section.equipment").buyukHarf(.dil))
         // ── Halka II — ItemTerminal
         case "TERMINAL":             return (.ledger, nil)
-        case "ITEM DETAIL":          return (.ledger, AppLocale.t("terminal.tab.item"))
+        case "ITEM DETAIL":          return (.ledger, AppLocale.t("terminal.tab.item").buyukHarf(.dil))
         // FORGE → QUANTUM REFORGE (57 f) ayrı blokta (Ö-5): 23 karakter
         // bugünkü bütçeye sığmaz, yerleşimi kareyle seçilecek.
         case "QUANTUM REFORGE":        return (.ledger, "FORGE")
@@ -929,7 +931,7 @@ enum ChainNesting {
         // tablosunda yoktu → Pro ekranı zincir DIŞI sayılıyordu. "CRYPTO
         // MARKET" dalı mühürle KALIR (eski rota başlıkları hâlâ üretebilir).
         case "PRO":                  return (.deep, nil)
-        case "CRYPTO EQUIPMENT":     return (.deep, AppLocale.t("item.cins.keyboard"))
+        case "CRYPTO EQUIPMENT":     return (.deep, AppLocale.t("item.cins.keyboard").buyukHarf(.dil))
         case "BTC DETAIL":           return (.deep, "BTC")
         case "ETH DETAIL":           return (.deep, "ETH")
         case "SOL DETAIL":           return (.deep, "SOL")
