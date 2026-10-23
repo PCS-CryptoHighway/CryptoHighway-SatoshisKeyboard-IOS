@@ -1,3 +1,9 @@
+## 2026-10-23 · iOS Blok 436-I — KARAR 131 ⓘ aynası (bedel harcanır, malzeme tüketilir) · dal `sk-ios-soz-436`, taban **d15911bd** · Server ikizi `sk-server-soz-436` **ebdff89a** (onay 100: 7/7 ONAY) · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
+
+- `SK_SUNUCU_WORKTREE=Server-soz-436 python3 tools/sk-bilgi/ayna.py --yaz`: yalnız dört dosya değişti — `SK/Bilgi/icerik/forge.icerik.json` (recipe.nasil[1] · chance.nasil[3]) · `icerik/ch.icerik.json` (ch.pro.edge.nasil[3]) · `icerik-tr/forge.icerik.tr.json` · `icerik-tr/ch.icerik.tr.json` + `AYNA.json` özetleri. Dördü Server ebdff89a dosyalarıyla `cmp` bayt eşit; bayt yeniden yazılmadı. Server ikizi onay 100'de okundu ve onaylı → iOS'ta yeni defter satırı yok.
+- Nöbet: `SK_SUNUCU_WORKTREE=Server-soz-436 bash tools/nobetler.sh` → **✅ 490 NÖBET, KIRMIZI YOK** (ayna nöbeti ana `Server` köküyle bayat okur → iniş Server 436-S ile aynı dalgada).
+- **Bu blokta YOK:** `item.band.consumed` EN (L-1) ve rehber `forge.tut.fail.burned.desc` (L-5) — yeni bayt, ayrı onaylı dilim.
+
 ## 2026-10-23 · iOS Blok 433-I eki — onay 97: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-97-KALIB-2026-10-23.md`)
 
 - Tablo baytları Python ile ölçüldü, orkestranın altı sha'sıyla eşit: windowOpen TR 6aa53c1a0ace / EN 2601f8bc7ca9 · top 306d403e629a / 9fe15607b908 · SEFER_KALIBRASYON f83249979990 / 6bca84a2f82e.
