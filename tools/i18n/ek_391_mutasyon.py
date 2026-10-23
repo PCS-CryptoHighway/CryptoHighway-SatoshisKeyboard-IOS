@@ -91,6 +91,14 @@ def main() -> int:
 
     hedef_sat = f"{c0['dosya']}\t{c0['anahtar']}"
 
+    # KARAR 123 S1 (Blok 427): kademe çapası (kaynak k123s1) eski «Tier» baytına döner → Y4 + Y7
+    c1 = next((c for c in capa if c["kaynak"] == "k123s1" and not c["dosya"].endswith(".swift")), c0)
+
+    def capa_k123(k):
+        p = kok / c1["dosya"]
+        t = p.read_text(encoding="utf-8")
+        p.write_text(t.replace('"' + ham(c1["dosya"], c1["yeni"]) + '"', '"' + ham(c1["dosya"], c1["eski"]) + '"', 1), encoding="utf-8")
+
     def defter_sil(k):
         # onay 87'den beri satır onaylı defterde: iki defterden de silinirse Y5 🔴
         for ad in ("ek391_onaysiz_tr.txt", "ek391_onayli.txt"):
@@ -156,12 +164,16 @@ def main() -> int:
         ("M17 küme kararı: küçük master OZEL'e de girer (Y3 + Y6)", kume_oynat({}, {"OZEL": "master"}), True, ("Y3", "Y6")),
         ("M18 ters kural: tabana özel ad «Dash» satırı (Y3)", taban_dash, True, ("Y3",)),
         ("M19 cins «Restore'u» yeni satır (Y3)", lambda k: enjekte(k, hedef, " Restore'u yenile"), True, ("Y3",)),
+        ("M20 ekisiz «TIER %d» (Y7, KARAR 123 S1)", lambda k: enjekte(k, hedef, " TIER %d"), True, ("Y7",)),
+        ("M21 ekisiz küçük «1 tier kaldı» (Y7)", lambda k: enjekte(k, hedef, " 1 tier kaldı"), True, ("Y7",)),
+        ("M22 kademe çapası eski «Tier» baytına döner (Y4 + Y7)", lambda k: capa_k123(k), True, ("Y4", "Y7")),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),
         ("C4 eksiz «token fiyatı» ✅", lambda k: enjekte(k, hedef, " token fiyatı"), False, ()),
         ("C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2)", lambda k: enjekte(k, hedef, " COMBO'dan"), False, ()),
         ("C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d)", lambda k: enjekte(k, hedef, " Dash'tir"), False, ()),
+        ("C7 yer tutucu «{{tier}}» · anahtar «pass.tier» · özel ad «Highway Pass · Premium Pass» ✅ (Y7)", lambda k: enjekte(k, hedef, " {{tier}} pass.tier Highway Pass · Premium Pass"), False, ()),
     ]
     karne, gecti = [], 0
     rc0, o0 = kos(kok, defter)

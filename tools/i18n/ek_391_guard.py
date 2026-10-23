@@ -21,6 +21,9 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
      kademesinin ADIDIR (LEGENDARY · PRIMAL · ABSOLUTE ailesi), cins isim değil; tabana geri yazılırsa 🔴.
   Y6 KÜME KARARI (KARAR 123 d, Blok 406) — `KUME_KARARI`'ndaki her söz kendi kümesinde, öbüründe değil: COMBO ·
      Dash → OZEL; Restore · küçük master → CINS. Söz yanlış kümeye dönerse ya da kümesiz kalırsa 🔴.
+  Y7 KADEME (KARAR 123 S1, Blok 427) — TR değerlerinde ekisiz «tier/Tier/TIER» sözü 0 (59 c: Pass KADEME %d dahil).
+     Yer tutucu `{{tier}}` ve anahtar parçası `x.tier` söz değildir. Highway Pass · Premium Pass · PREMIUM şerit özel
+     ad, kalır. Yeni bayt çapada (`kaynak` k123s1), satırı onaysız defterde (onay 94).
   Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
@@ -170,6 +173,8 @@ DALGA1 = [
     ("küçük harf streak + ek", re.compile(r"(?<![\w.])streak['’][a-zçğıöşü]")),
     ("küçük harf forge + ek", re.compile(r"(?<![\w.])forge['’][a-zçğıöşü]")),
 ]
+# Y7 · KARAR 123 S1: ekli biçim Y1'de; burada ekisiz söz (sınırda harf/rakam/nokta/küme parantezi yok).
+KADEME = re.compile(r"(?<![\w.{])(tier|Tier|TIER)(?![\w}])")
 META = re.compile(r"KARAR \d|Blok \d|onay \d|20\d\d-\d\d-\d\d|\.swift|icerik\.json|denetleyen|\['’\]|\\[bdw]|\(\?:")
 
 
@@ -209,6 +214,9 @@ def main() -> int:
             m = rx.search(v)
             if m:
                 bulgu.append(f"Y1 {ad}: {f} {k} «{m.group(0)}» — {v[:90]}")
+        m = KADEME.search(v)
+        if m:
+            bulgu.append(f"Y7 ekisiz tier → kademe: {f} {k} «{m.group(0)}» — {v[:90]}")
         if "’" in v:
             bulgu.append(f"Y2 kıvrık ’: {f} {k} — {v[:90]}")
         for m in KALIP.finditer(v):
