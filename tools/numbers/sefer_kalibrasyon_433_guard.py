@@ -28,13 +28,18 @@
      `sefer.calibration.rungUp` basılır; «BİLEREK BASILMIYOR» notu 0.
   T1 TABLO — yeni Sefer anahtarları (`YENI`) EN + TR canlı tabloda, `.pending`
      ikizlerinde ve `SeferMetin.enYedek`te; EN bayt bayt aynı.
-  K1 DEFTER — yeni TR satırlar `kalib433_onaysiz_tr.txt`te bayt bayt (KARAR 81:
-     onay başka göz). Defterde çapasız satır 🔴.
+  K1 ONAY 97 — üç yeni satır (iki Sefer ret cümlesi + cüzdan etiketi) onay 97'de
+     (`DENETIM-TR-ONAY-97-KALIB-2026-10-23.md`, 3 ONAY · 0 DÜZELT) onaylandı: TR ve EN
+     tablo baytı `ONAY97` sha256[:12] çivisiyle eşit; `kalib433_onayli.txt` bu üç satırı
+     aynı sha'larla taşır. Ters kural: satır onaysız deftere (`kalib433_onaysiz_tr.txt`
+     ya da cüzdanın `karar110_onaysiz_tr.txt`) dönerse ya da onaylı defterden düşerse 🔴;
+     onaysız defterde herhangi bir satır 🔴 (433-I defteri 0).
   V1 VAKUM — Server dosyası okunur; Server kod listesi ≥ 3.
 Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -51,6 +56,8 @@ METIN = UYG / "Components" / "Sefer" / "SeferMetin.swift"
 LOC = UYG / "Localization"
 PAKET = KOK / "ContentPacks" / "sefer"
 DEFTER = KOK / "tools" / "i18n" / "kalib433_onaysiz_tr.txt"
+ONAYLI = KOK / "tools" / "i18n" / "kalib433_onayli.txt"
+DEFTER_110 = KOK / "tools" / "i18n" / "karar110_onaysiz_tr.txt"
 SRV_KALIB = "src/features/sefer/sefer.kalibrasyon.ts"
 
 TR_AD = "CryptoHighway/Localization/tr.lproj/Sefer.strings"
@@ -64,6 +71,12 @@ YENI = ("sefer.calibration.error.windowOpen", "sefer.calibration.error.top")
 DTO = (("KalibrasyonDurumu", "SeferKalibrasyonDurumu"),
        ("KalibrasyonPenceresi", "SeferKalibrasyonPenceresi"),
        ("KalibrasyonYatirSonucu", "SeferKalibrasyonSonucu"))
+# Onay 97 (3 ONAY · 0 DÜZELT): anahtar → (tablo adı, sha256[:12] TR, sha256[:12] EN).
+ONAY97: dict[str, tuple[str, str, str]] = {
+    "sefer.calibration.error.windowOpen": ("Sefer", "6aa53c1a0ace", "2601f8bc7ca9"),
+    "sefer.calibration.error.top": ("Sefer", "306d403e629a", "9fe15607b908"),
+    "uyanis.cuzdan.hareket.SEFER_KALIBRASYON": ("SKUyanis", "f83249979990", "6bca84a2f82e"),
+}
 # Sunucu kodu → VM'de beklenen eşleme parçası.
 HATA_BEK = {
     "SEFER_KALIBRASYON_KAPALI": "SKM3KokDurumu.kapali.metin",
@@ -221,18 +234,38 @@ def main() -> int:
         if yd.get(a) != tablolar["en"][0].get(a):
             bulgu.append(f"T1 enYedek {a} EN tablodan farklı")
 
-    # K1
+    # K1 — onay 97
     defter = defter_oku()
-    tr = tablolar["tr"][0]
-    for a in YENI:
-        v = defter.get((TR_AD, a))
-        if v is None:
-            bulgu.append(f"K1 DEFTER {a} onaysız defterde yok (KARAR 81: TR onay başka göz)")
-        elif v != tr.get(a):
-            bulgu.append(f"K1 DEFTER BAYAT {a}: defter «{v[:40]}» ≠ tablo «{tr.get(a, '—')[:40]}»")
+    sha = lambda v: hashlib.sha256(v.encode("utf-8")).hexdigest()[:12]
+    for a, (ad, s_tr, s_en) in ONAY97.items():
+        for dil, bek in (("tr", s_tr), ("en", s_en)):
+            v = tablo(LOC / f"{dil}.lproj" / f"{ad}.strings").get(a)
+            if v is None:
+                bulgu.append(f"K1 onay 97 {a} {dil} tabloda yok")
+            elif sha(v) != bek:
+                bulgu.append(f"K1 onay 97 {a} {dil} sha {sha(v)} ≠ onaylanan {bek} — yeni söz yeni onay ister")
     for (g_ad, a) in defter:
-        if g_ad != TR_AD or a not in YENI:
-            bulgu.append(f"K1 defterde çapasız satır {a}")
+        bulgu.append(f"K1 onaysız defterde satır {a}" + (" — onaylı (onay 97) satır geri döndü, ters kural" if a in ONAY97 else ""))
+    d110 = DEFTER_110.read_text(encoding="utf-8") if DEFTER_110.is_file() else ""
+    for a in ONAY97:
+        if f"\t{a}\t" in d110:
+            bulgu.append(f"K1 onaylı (onay 97) {a} karar110 onaysız defterine döndü — ters kural")
+    onayli: dict[str, tuple[str, str]] = {}
+    if not ONAYLI.is_file():
+        bulgu.append(f"K1 {ONAYLI.name} yok (ölçülemedi, temiz değil)")
+    else:
+        for satir in ONAYLI.read_text(encoding="utf-8").splitlines():
+            if satir.strip() and not satir.startswith("#"):
+                p = satir.split("\t")
+                if len(p) != 4:
+                    bulgu.append(f"K1 onaylı satırı 4 sütun değil: {satir[:60]}")
+                    continue
+                onayli[p[1]] = (p[2], p[3])
+    for a, (_ad, s_tr, s_en) in ONAY97.items():
+        if onayli.get(a) != (s_tr, s_en):
+            bulgu.append(f"K1 onaylı defter {a} {onayli.get(a)} ≠ onay 97 ({s_tr}, {s_en})")
+    for a in sorted(set(onayli) - set(ONAY97)):
+        bulgu.append(f"K1 onaylı defterde çapasız satır {a}")
 
     ozet = f"kök {sunucu.name} · Server kod {len(kodlar)} · yeni anahtar {len(YENI)} · defter {len(defter)}"
     if bulgu:
@@ -241,7 +274,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ sefer_kalibrasyon_433_guard: DTO ≡ Server · POST boş gövde · {len(kodlar)} kod adıyla · "
-          f"düğme alan varlığına bağlı · sayaç + rungUp basılı · defter {len(defter)} [{ozet}]")
+          f"düğme alan varlığına bağlı · sayaç + rungUp basılı · onay 97 {len(onayli)}/3 sha çivili, defter {len(defter)} [{ozet}]")
     return 0
 
 
