@@ -207,6 +207,8 @@ WEB_SAPMA_EN: dict[str, tuple[str, str, str]] = {
 # SK_LFK_FORGE_COST · SK_M4_COSMETIC · SK_TRAIN_REWARD · SK_H2O_TOPUP · SK_AD_H2O · SK_COIN_KASA_BUY/SELL — kasa kanonu
 # orkestra onay 63 D-9, KARAR 22 d) → hepsi WEB_362 üzerinden ölçülür.
 IOS_EK: dict[str, tuple[str, str]] = {
+    # iOS Blok 433-I (KARAR 128, Server 421 `SEFER_KALIBRASYON`): web'de Sefer yüzeyi yok — web dilimine rapor.
+    'SEFER_KALIBRASYON': ('Outbound calibration', 'Sefer kalibrasyonu'),
 }
 
 # Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 78 satırın 74'ü ONAY → defterden çıktı.
@@ -637,8 +639,12 @@ def main() -> int:
     for a, (n, _v) in onayli.items():
         if a not in tr:
             bulgu.append(f"K1 onaylı (onay {n}) {a} TR tablodan düştü")
-    if len(ONAY63) != 74 or len(ONAY64) != 4 or set(ONAY63) & set(ONAY64) or len(onayli) != 78 or len(yeni_tr) != 78:
-        bulgu.append(f"V1 VAKUM onaylı 63 {len(ONAY63)} ≠ 74 · 64 {len(ONAY64)} ≠ 4 · toplam {len(onayli)} ≠ 78 · sheet TR {len(yeni_tr)} ≠ 78")
+    # Blok 433-I: sheet TR = onaylı 78 + onaysız defterdeki satırlar (SEFER_KALIBRASYON etiketi).
+    defterde = sum(1 for (g, a) in defter if g == TR_AD and a in yeni_tr)
+    if len(ONAY63) != 74 or len(ONAY64) != 4 or set(ONAY63) & set(ONAY64) or len(onayli) != 78 \
+            or len(yeni_tr) != 78 + defterde:
+        bulgu.append(f"V1 VAKUM onaylı 63 {len(ONAY63)} ≠ 74 · 64 {len(ONAY64)} ≠ 4 · toplam {len(onayli)} ≠ 78 · "
+                     f"sheet TR {len(yeni_tr)} ≠ 78 + defter {defterde}")
 
     # V1
     if len(en) < 150:

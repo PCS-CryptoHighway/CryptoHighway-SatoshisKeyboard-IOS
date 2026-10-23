@@ -193,8 +193,9 @@ def main() -> int:
     else:
         if "if let k = d.kalibrasyon" not in g:
             bulgu.append("G1 düğme `d.kalibrasyon` varlığına bağlı değil (`if let k = d.kalibrasyon`)")
-        if not re.search(r"Button\s*\{[^}]*vm\.kalibrasyonYatir\(\)", g, re.S):
-            bulgu.append("G1 «YATIR» `Button { … vm.kalibrasyonYatir() }` değil")
+        dugme = blok(gorunum, "private func yatirDugmesi(")
+        if "yatirDugmesi(" not in g or not re.search(r"Button\s*\{[^}]*vm\.kalibrasyonYatir\(\)", dugme, re.S):
+            bulgu.append("G1 «YATIR» `yatirDugmesi` içinde `Button { … vm.kalibrasyonYatir() }` değil")
         if 'SeferMetin.cogul("sefer.calibration.counter"' not in g:
             bulgu.append("G1 canlı sayaç `sefer.calibration.counter` basılmıyor")
         if '"sefer.calibration.rungUp"' not in g:

@@ -1,0 +1,5 @@
+# ONAYSIZ TR — iOS Blok 433-I (KARAR 128 Sefer kalibrasyon istemcisi; onayı orkestra açar).
+# Kalibrasyon ret cümleleri (Server 409 SEFER_KALIBRASYON_PENCERE_ACIK · SEFER_KALIBRASYON_TAVAN). Yazan oturum satırı
+# ÇIKARMAZ: onay = ayrı göz (KARAR 81). Nöbet: tools/numbers/sefer_kalibrasyon_433_guard.py K1.
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.calibration.error.windowOpen	Bir kalibrasyon penceresi zaten açık. Artık onu yalnız zincir ilerletir.
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.calibration.error.top	Kalibrasyon en üst basamakta.

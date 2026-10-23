@@ -32,6 +32,8 @@ enum SeferMetin {
         "sefer.calibration.KALIBRASYON_2.name": "THE MIDDLE OF THE LOOP",
         "sefer.calibration.KALIBRASYON_3.lore": "Four hundred chains. The rate stops here; the proof does not.",
         "sefer.calibration.KALIBRASYON_3.name": "THE LONG PATIENCE",
+        "sefer.calibration.error.top": "Calibration is at its top rung.",
+        "sefer.calibration.error.windowOpen": "A calibration window is already open. Only chains move it now.",
         "sefer.calibration.goldReject": "Gold does not move this counter. Chains do.",
         "sefer.calibration.invest": "PUT IN %@",
         "sefer.calibration.rungUp": "The rate stands at %@ per hour now.",

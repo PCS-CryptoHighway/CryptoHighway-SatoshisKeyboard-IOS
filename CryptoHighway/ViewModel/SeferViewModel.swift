@@ -34,6 +34,13 @@ final class SeferViewModel: ObservableObject {
     /// Hata bir TOPLAMA'dan geldiyse o seferin kimliği — hata o kartın
     /// tuşunun yanında çizilir, listenin başında değil (hata yerinde, K1 rolü).
     @Published private(set) var hataSeferi: String?
+    /// Kalibrasyon yatırımı uçuşta — çift dokunuşu kapatır (bedel iadesiz).
+    @Published private(set) var kalibrasyonYatiriliyor = false
+    /// Kalibrasyon hatası — merdiven kartının içinde çizilir (hata yerinde, K1 rolü).
+    @Published private(set) var kalibrasyonHatasi: String?
+    /// Bu oturumda sunucunun MÜHÜRLEDİĞİ yeni basamak — `rungUp` satırı bunu okur.
+    /// İstemci basamağı ilerletmez; yalnız iki okuma arasındaki farkı söyler.
+    @Published private(set) var yukselenBasamak: Int?
 
     private var cancellables = Set<AnyCancellable>()
     private var sonOkuma: Date?
@@ -62,7 +69,11 @@ final class SeferViewModel: ObservableObject {
                     self.hataSeferi = nil
                 }
             } receiveValue: { [weak self] d in
-                self?.durum = d
+                guard let self else { return }
+                if let once = self.durum?.kalibrasyon?.basamak, let simdi = d.kalibrasyon?.basamak, simdi > once {
+                    self.yukselenBasamak = simdi
+                }
+                self.durum = d
             }
             .store(in: &cancellables)
     }
@@ -92,6 +103,49 @@ final class SeferViewModel: ObservableObject {
                 self?.oku()
             }
             .store(in: &cancellables)
+    }
+
+    /// Kalibrasyonun sıradaki basamağına yatır (KARAR 128). Hedef, bedel ve
+    /// pencere kapısı SUNUCUDA; ret sebebi oyuncuya kendi sözüyle söylenir.
+    func kalibrasyonYatir() {
+        guard !kalibrasyonYatiriliyor else { return }
+        kalibrasyonYatiriliyor = true
+        kalibrasyonHatasi = nil
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SeferService.shared.kalibrasyonYatir(bearerToken: token).mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.kalibrasyonYatiriliyor = false
+                if case .failure(let error) = completion {
+                    self.kalibrasyonHatasi = Self.kalibrasyonHatasi(error)
+                    // Ret de bir durum bilgisidir (pencere zaten açık / tavan): yeniden oku.
+                    self.sonOkuma = nil
+                    self.oku()
+                }
+            } receiveValue: { [weak self] _ in
+                self?.sonOkuma = nil
+                self?.oku()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Server `sefer.kalibrasyon.ts` kodları ADIYLA. Kapalı bayrak, aynı bayrağın
+    /// her yüzeyindeki sözle konuşur (KARAR 57 + onay 69 D-2); bakiye ve öteki
+    /// hatalar ortak `ErrorMapper` yolundan (`INSUFFICIENT_USD` → Sanal $ cümlesi).
+    static func kalibrasyonHatasi(_ error: Error) -> String {
+        if let api = error as? APIError, case .server(let status, _) = api {
+            switch (status, api.backendCode) {
+            case (404, "SEFER_KALIBRASYON_KAPALI"): return SKM3KokDurumu.kapali.metin
+            case (409, "SEFER_KALIBRASYON_PENCERE_ACIK"): return SeferMetin.t("sefer.calibration.error.windowOpen")
+            case (409, "SEFER_KALIBRASYON_TAVAN"): return SeferMetin.t("sefer.calibration.error.top")
+            default: break
+            }
+        }
+        return ErrorMapper.toAppError(error).localizedMessage
     }
 
     /// Dönen seferi topla. `tekrar` ise ödeme zaten yapılmıştı — TÖREN YOK.

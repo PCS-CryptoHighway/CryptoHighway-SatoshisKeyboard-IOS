@@ -231,6 +231,7 @@ enum SKUyanisMetin {
         "uyanis.cuzdan.hareket.SK_CUTOFF_REWARD": "Cutoff reward",
         "uyanis.cuzdan.hareket.SK_COIN_KASA_BUY": "Live price desk buy",
         "uyanis.cuzdan.hareket.SK_COIN_KASA_SELL": "Live price desk sell",
+        "uyanis.cuzdan.hareket.SEFER_KALIBRASYON": "Outbound calibration",
     ]
 
     static func t(_ key: String) -> String {

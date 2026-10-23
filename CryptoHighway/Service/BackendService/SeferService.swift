@@ -94,12 +94,30 @@ struct SeferKatalogu: Decodable, Equatable {
     let slotlar: [SeferSlotu]
 }
 
+/// Açık kalibrasyon penceresi (KARAR 128) — Server `KalibrasyonPenceresi` ile birebir.
+/// İlerleme bir SAYAÇTIR, zamanlayıcı değil: `atilan` = pencerede atılan temiz LFA zinciri.
+struct SeferKalibrasyonPenceresi: Decodable, Equatable {
+    let hedefBasamak: Int
+    let atilan: Int
+    let hedef: Int
+}
+
+/// Server `KalibrasyonDurumu` ile birebir. Dolmuş pencereyi SUNUCU mühürler
+/// (okuma anında); istemci basamağı kendisi ilerletmez.
+struct SeferKalibrasyonDurumu: Decodable, Equatable {
+    let basamak: Int
+    let pencere: SeferKalibrasyonPenceresi?
+}
+
 struct SeferDurumu: Decodable, Equatable {
     let acik: [SeferSatiri]
     let slotTavani: Int
     let seriGun: Int
     let kalibrasyonBasamagi: Int
     let temelSaatlikP1x: Int
+    /// KARAR 128 — yalnız `SK_SEFER_KALIBRASYON_ENABLED` açıkken gövdede.
+    /// Alan YOKSA «YATIR» düğmesi doğmaz; istemci bayrağı kendisi tahmin etmez.
+    let kalibrasyon: SeferKalibrasyonDurumu?
     let katalog: SeferKatalogu
 }
 
@@ -122,6 +140,15 @@ struct SeferToplamaSonucu: Decodable, Equatable {
 }
 
 private struct SeferToplamaZarfi: Decodable { let data: SeferToplamaSonucu }
+
+/// Server `KalibrasyonYatirSonucu` ile birebir. Bedel KAZANILMIŞ P1X'tir ve iade edilmez.
+struct SeferKalibrasyonSonucu: Decodable, Equatable {
+    let hedefBasamak: Int
+    let bedelP1x: Int
+    let durum: SeferKalibrasyonDurumu
+}
+
+private struct SeferKalibrasyonZarfi: Decodable { let data: SeferKalibrasyonSonucu }
 
 private struct SeferGonderGovdesi: Encodable {
     let userItemId: String
@@ -171,6 +198,18 @@ final class SeferService {
         let publisher: AnyPublisher<SeferToplamaZarfi, APIError> = client.send(
             endpoint,
             body: SeferToplaGovdesi(seferId: seferId),
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"],
+        )
+        return publisher.map(\.data).eraseToAnyPublisher()
+    }
+
+    /// POST /sefer/kalibrasyon — sıradaki basamağın penceresini açar (KARAR 128).
+    /// Gövde YOK: hedef her zaman `basamak + 1`, bedel katalogdan; ikisi de sunucunun.
+    func kalibrasyonYatir(bearerToken: String) -> AnyPublisher<SeferKalibrasyonSonucu, APIError> {
+        let endpoint = Endpoint(path: "/sefer/kalibrasyon", method: .POST)
+        let publisher: AnyPublisher<SeferKalibrasyonZarfi, APIError> = client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
             additionalHeaders: ["Authorization": "Bearer \(bearerToken)"],
         )
         return publisher.map(\.data).eraseToAnyPublisher()

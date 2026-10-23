@@ -341,12 +341,14 @@ struct SeferView: View {
     /// merdivenin kendisidir: her basamağın bedeli KAZANILMIŞ P1X, şartı
     /// atılmış zincir.
     ///
-    /// ⚠ CANLI SAYAÇ SATIRI (`sefer.calibration.counter`, "%d / %d chains")
-    ///   BİLEREK BASILMIYOR: kümülatif atılmış-zincir sayacının kalıcı
-    ///   yazıcısı henüz yok (`dailyChainCount` GÜNLÜKTÜR ve sıfırlanır).
-    ///   Uydurulmuş bir ilerleme çubuğu, oyuncuya hak etmediği bir yakınlık
-    ///   duygusu satardı. Hedef sayısı gerçektir ve yazılır; nerede olunduğu
-    ///   sayaç doğduğu gün yazılacak.
+    /// KARAR 128 (Server 421): sayaç doğdu — ALL_TIME `playCount`, yalnız temiz
+    /// LFA koşusu yazar. Bayrak açıkken durum gövdesi `kalibrasyon`u taşır:
+    ///   · açık pencerenin basamağında CANLI SAYAÇ (`atilan / hedef`, sunucudan),
+    ///   · pencere yokken sıradaki basamakta «YATIR» DÜĞMESİ (hedef = sunucunun
+    ///     `basamak + 1`'i; bedel ve ret kararı sunucuda),
+    ///   · sunucu bir basamağı mühürleyince `rungUp` satırı.
+    /// Alan YOKSA (bayrak kapalı) merdiven bugünkü gibi okunur: düğme doğmaz,
+    /// istemci bayrağı tahmin etmez.
     private func kalibrasyonBlogu(_ d: SeferDurumu) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(SeferMetin.t("sefer.calibration.title"))
@@ -380,9 +382,18 @@ struct SeferView: View {
                     // Bedel ve şart — ikisi de KAZANIMLA ödenir.
                     if b.zincirHedefi > 0 {
                         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-                            Text(SeferMetin.tf("sefer.calibration.invest", SeferDolar.metin(b.bedelP1x)))
-                                .rdlYazi(.satir)
-                                .foregroundStyle(Color.brandMuted)
+                            if let k = d.kalibrasyon, let p = k.pencere, p.hedefBasamak == b.basamak {
+                                // CANLI SAYAÇ — sunucunun sayısı; tahmin edilmiş ilerleme yok.
+                                Text(SeferMetin.cogul("sefer.calibration.counter", p.atilan, p.hedef, p.hedef))
+                                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
+                                    .foregroundStyle(Color.brandCyan)
+                            } else if let k = d.kalibrasyon, k.pencere == nil, b.basamak == k.basamak + 1 {
+                                yatirDugmesi(b)
+                            } else {
+                                Text(SeferMetin.tf("sefer.calibration.invest", SeferDolar.metin(b.bedelP1x)))
+                                    .rdlYazi(.satir)
+                                    .foregroundStyle(Color.brandMuted)
+                            }
                             Spacer(minLength: normalizeWidth(6))
                             Text(verbatim: TrueScale.exact(b.zincirHedefi, dil: AppLocale.paraDili))
                                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
@@ -393,6 +404,17 @@ struct SeferView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
+
+            // Sunucu bir basamağı az önce mühürlediyse yeni oran söylenir.
+            if let y = vm.yukselenBasamak, let yb = d.katalog.basamaklar.first(where: { $0.basamak == y }) {
+                Text(SeferMetin.tf("sefer.calibration.rungUp", SeferDolar.metin(yb.saatlikP1x)))
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.brandCyan)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            // Ret sebebi merdivenin içinde — sessizce yutulmaz.
+            if let hata = vm.kalibrasyonHatasi { hataBlogu(hata) }
 
             Text(SeferMetin.t("sefer.calibration.goldReject"))
                 .rdlYazi(.satir)
@@ -408,6 +430,24 @@ struct SeferView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(normalize(12))
         .cardStyle()
+    }
+
+    /// «YATIR» — sıradaki basamağın penceresini açar. Bedel iadesizdir; uçuştayken
+    /// ikinci dokunuş kapalı. Mekanik eylem mekanik aksanı taşır (altın değil).
+    private func yatirDugmesi(_ b: SeferBasamagi) -> some View {
+        Button {
+            hapticFeedback()
+            vm.kalibrasyonYatir()
+        } label: {
+            Text(SeferMetin.tf("sefer.calibration.invest", SeferDolar.metin(b.bedelP1x)))
+                .rdlYazi(.bolum)
+                .foregroundStyle(Color.brandCyan)
+                .frame(minHeight: normalizeHeight(44))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(vm.kalibrasyonYatiriliyor)
+        .opacity(vm.kalibrasyonYatiriliyor ? 0.5 : 1)
     }
 
     // MARK: - Boş durum

@@ -286,6 +286,20 @@
       "kanal": "ZINCIR"
     },
     {
+      "id": "sefer.calibration.error.windowOpen",
+      "EN": "A calibration window is already open. Only chains move it now.",
+      "TR": "Bir kalibrasyon penceresi zaten açık. Artık onu yalnız zincir ilerletir.",
+      "rol": "POST /sefer/kalibrasyon 409 SEFER_KALIBRASYON_PENCERE_ACIK ret cümlesi — ikinci yatırım yok, sayaç zincirle ilerler (Blok 433-I)",
+      "kanal": "ZINCIR"
+    },
+    {
+      "id": "sefer.calibration.error.top",
+      "EN": "Calibration is at its top rung.",
+      "TR": "Kalibrasyon en üst basamakta.",
+      "rol": "POST /sefer/kalibrasyon 409 SEFER_KALIBRASYON_TAVAN ret cümlesi — merdivenin üstü (Blok 433-I)",
+      "kanal": "ZINCIR"
+    },
+    {
       "id": "sefer.a11y.send",
       "EN": "Send it out. It leaves your loadout until it returns.",
       "TR": "Sefere yolla. Dönene kadar teçhizatından çıkar.",

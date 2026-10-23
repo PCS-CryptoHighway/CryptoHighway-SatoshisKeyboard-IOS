@@ -76,6 +76,8 @@
 "sefer.claim" = "TAKE WHAT IT PAID";
 "sefer.calibration.invest" = "PUT IN %@";
 "sefer.calibration.rungUp" = "The rate stands at %@ per hour now.";
+"sefer.calibration.error.windowOpen" = "A calibration window is already open. Only chains move it now.";
+"sefer.calibration.error.top" = "Calibration is at its top rung.";
 "sefer.a11y.send" = "Send it out. It leaves your loadout until it returns.";
 "sefer.a11y.slot.away" = "On the road. Back at %@.";
 "sefer.a11y.returned" = "Returned. %@ from tier, streak and rank.";

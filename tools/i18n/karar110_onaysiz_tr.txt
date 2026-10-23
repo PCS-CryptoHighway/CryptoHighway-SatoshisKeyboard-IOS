@@ -181,3 +181,5 @@
 # Onay 75 (DENETIM-TR-ONAY-75-RELIC-2026-10-22 §A, başka göz; KARAR 81 c): 3 ONAY (tally.channel · tally.sigil.the-long-wall.desc ·
 # CoachmarkText.tr[inventory.filters].body) → silindi; DÜZELT 0. Defter 0 satır. Nöbette ONAY_369_L4 7 anahtar
 # (unvan_369_guard U12 ters kural: deftere dönerse ya da değer U11 çapasından saparsa 🔴).
+# iOS Blok 433-I (KARAR 128; Server 421 `SEFER_KALIBRASYON` cüzdan geçmişinde görünür tür): etiket, web'de yok (IOS_EK).
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEFER_KALIBRASYON	Sefer kalibrasyonu
