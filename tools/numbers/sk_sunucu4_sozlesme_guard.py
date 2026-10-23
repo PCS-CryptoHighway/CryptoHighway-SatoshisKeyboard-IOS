@@ -23,8 +23,9 @@ sunulan kozmetik). Bu nöbet bağları sunucu kaynağına karşı tutar.
        `SKCoinPara.e8Adedi` ile basar; `SK/Coin` altında `.quantity`/
        `.availableQuantity` (Int) OKUNMAZ.
   S5 · AKTARIM KİLİDİ (KARAR 46) — `UserItem.aktarilabilir` `sk.transferable`
-       okur; `giftable`, `ItemStageView.isSellable` ve `CreateStoreItem` iki
-       süzgeci onu ister; `SK_ITEM_NOT_TRANSFERABLE` eşlenir ve EN/TR metni
+       okur; `giftable` ve pazarın tek evi `UserItem.pazaraCikabilir` onu ister
+       (iOS Blok 429: `ItemStageView.isSellable` ve `CreateStoreItem` iki süzgeci
+       `pazaraCikabilir`i okur — kilit oradan geçer); `SK_ITEM_NOT_TRANSFERABLE` eşlenir ve EN/TR metni
        Server `SK_AKTARIM_METNI(_TR)` ile bayt bayt aynı.
   S6 · KEYS PAKET (KARAR 55) — `SKPaketParasi.keys` var, fiyat `keys` İSTEĞE BAĞLI
        (katalog vermezse sütun yok); `SKPaketHatasi.sinifla` 409
@@ -177,10 +178,14 @@ def main() -> int:
         k.append("S5 AKTARIM KİLİDİ: `UserItem.aktarilabilir` `sk.transferable` okumuyor")
     if not re.search(r"var giftable: Bool \{[^}]*aktarilabilir", ui):
         k.append("S5 AKTARIM KİLİDİ: `giftable` (hediye + takas) kilidi sormuyor")
-    if "item.aktarilabilir" not in govde(yorumsuz(SAHNE.read_text(encoding="utf-8")), "private var isSellable"):
-        k.append("S5 AKTARIM KİLİDİ: `ItemStageView.isSellable` kilidi sormuyor")
-    if yorumsuz(MAGAZA.read_text(encoding="utf-8")).count("$0.aktarilabilir") < 2:
-        k.append("S5 AKTARIM KİLİDİ: `CreateStoreItem` iki süzgeçte kilidi sormuyor")
+    # Blok 429: pazar yüzeyleri kilidi tek evden (`pazaraCikabilir`) okur.
+    pazar_evi = re.search(r"var pazaraCikabilir: Bool \{([^}]*)\}", ui)
+    if not pazar_evi or not re.search(r"\baktarilabilir\b", pazar_evi.group(1)):
+        k.append("S5 AKTARIM KİLİDİ: `UserItem.pazaraCikabilir` kilidi sormuyor")
+    if "item.pazaraCikabilir" not in govde(yorumsuz(SAHNE.read_text(encoding="utf-8")), "private var isSellable"):
+        k.append("S5 AKTARIM KİLİDİ: `ItemStageView.isSellable` kilidi (`pazaraCikabilir`) sormuyor")
+    if yorumsuz(MAGAZA.read_text(encoding="utf-8")).count("$0.pazaraCikabilir") < 2:
+        k.append("S5 AKTARIM KİLİDİ: `CreateStoreItem` iki süzgeçte kilidi (`pazaraCikabilir`) sormuyor")
     if '"SK_ITEM_NOT_TRANSFERABLE": (code: .conflict, key: "errors.sk.notTransferable")' not in MAPPER.read_text(encoding="utf-8"):
         k.append("S5 AKTARIM KİLİDİ: `SK_ITEM_NOT_TRANSFERABLE` ErrorMapper'da yok")
     kural = aktarim.read_text(encoding="utf-8")

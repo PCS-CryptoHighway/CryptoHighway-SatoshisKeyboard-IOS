@@ -151,9 +151,10 @@ def main() -> int:
             print(f"  ✕ {i}")
         print("\n  Dayanak: DERSLER KARAR 130 (a) · OLCUM-424 P1/P2 · DURUM.md › Blok 429.")
         return 1
-    print("✅ PAZAR SEVİYE TEMİZ: `pazaraCikabilir` tek ev (+0, GOLD değil, aktarılabilir, stokta) · "
-          "kopya 0 · ItemStageView + CreateStoreItem ×2 okur · ilan yolu 2 giriş, ikisi süzgeçte · "
-          "sunucu sözü önce, iOS baytı 0")
+    taranan = sum(1 for _ in KAYNAK.rglob("*.swift"))
+    print(f"✅ PAZAR SEVİYE TEMİZ: `pazaraCikabilir` tek ev (+0, GOLD değil, aktarılabilir, stokta) · "
+          f"{taranan} dosyada satır içi kopya 0 · ItemStageView 1 + CreateStoreItem {m[SECICI].count('$0.pazaraCikabilir')} okur · "
+          f"ilan yolu {len(cagri)} giriş, ikisi süzgeçte · sunucu sözü önce, iOS baytı 0")
     return 0
 
 
