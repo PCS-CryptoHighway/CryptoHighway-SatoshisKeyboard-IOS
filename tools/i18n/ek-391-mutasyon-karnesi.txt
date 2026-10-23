@@ -22,6 +22,7 @@ K0 bozulmamış kopya: ✅
 ✓ M20 ekisiz «TIER %d» (Y7, KARAR 123 S1) → 🔴
 ✓ M21 ekisiz küçük «1 tier kaldı» (Y7) → 🔴
 ✓ M22 kademe çapası eski «Tier» baytına döner (Y4 + Y7) → 🔴
+✓ M23 Swift literali «TIER \(n)» geri gelir (Y7b, iOS) → 🔴
 ✓ C1 özel ad «Standard'a» ✅ → ✅
 ✓ C2 özel ad «Daily Streak'in» ✅ → ✅
 ✓ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → ✅
@@ -29,4 +30,4 @@ K0 bozulmamış kopya: ✅
 ✓ C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2) → ✅
 ✓ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → ✅
 ✓ C7 yer tutucu «{{tier}}» · anahtar «pass.tier» · özel ad «Highway Pass · Premium Pass» ✅ (Y7) → ✅
-SONUÇ 29/29 · K0 ✅
+SONUÇ 30/30 · K0 ✅

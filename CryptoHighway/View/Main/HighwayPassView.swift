@@ -179,7 +179,10 @@ struct HighwayPassView: View {
                 // ZERO LAW (Doktrin 2. Kural) — sezona yeni giren oyuncu
                 // "TIER 0" + "0 / 500 HXP" görüyordu. Sayaç kımıldamadıysa
                 // rakam değil ileri bakan dil; hedef HXP korunur.
-                Text(progress.tier > 0 ? "TIER \(progress.tier)" : AppLocale.t("pass.tier.approaching"))
+                // KARAR 123 S1 (Blok 427): literal TR'de de «TIER» çiziyordu; EN bayt aynı («TIER %d»), TR «KADEME %d».
+                Text(progress.tier > 0
+                     ? String(format: AppLocale.t("highway.milestone.tier", value: "TIER %d"), progress.tier)
+                     : AppLocale.t("pass.tier.approaching"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlAltinMetin)
                     .lineLimit(1)
