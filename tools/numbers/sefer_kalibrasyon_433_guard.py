@@ -191,8 +191,15 @@ def main() -> int:
     if not g:
         bulgu.append("G1 `kalibrasyonBlogu` yok")
     else:
-        if "if let k = d.kalibrasyon" not in g:
-            bulgu.append("G1 düğme `d.kalibrasyon` varlığına bağlı değil (`if let k = d.kalibrasyon`)")
+        # Düğmeyi doğuran dal: alan VAR + pencere YOK + sunucunun `basamak + 1`'i.
+        if not re.search(r"if let k = d\.kalibrasyon, k\.pencere == nil, b\.basamak == k\.basamak \+ 1 \{\s*\n\s*yatirDugmesi\(", g):
+            bulgu.append("G1 düğme `d.kalibrasyon` varlığına bağlı değil "
+                         "(`if let k = d.kalibrasyon, k.pencere == nil, b.basamak == k.basamak + 1 { yatirDugmesi(`)")
+        if g.count("yatirDugmesi(") != 1:
+            bulgu.append(f"G1 `yatirDugmesi(` {g.count('yatirDugmesi(')} kez (tek dal, 1 olmalı)")
+        # Canlı sayaç yalnız sunucunun açık penceresinde.
+        if not re.search(r"if let k = d\.kalibrasyon, let p = k\.pencere, p\.hedefBasamak == b\.basamak \{", g):
+            bulgu.append("G1 sayaç sunucunun açık penceresine bağlı değil (`p.hedefBasamak == b.basamak`)")
         dugme = blok(gorunum, "private func yatirDugmesi(")
         if "yatirDugmesi(" not in g or not re.search(r"Button\s*\{[^}]*vm\.kalibrasyonYatir\(\)", dugme, re.S):
             bulgu.append("G1 «YATIR» `yatirDugmesi` içinde `Button { … vm.kalibrasyonYatir() }` değil")
