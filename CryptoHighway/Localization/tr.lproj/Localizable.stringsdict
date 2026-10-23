@@ -411,7 +411,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>%1$@ · son sürüşünden bu yana +%2$d tier</string>
+			<string>%1$@ · son sürüşünden bu yana +%2$d kademe</string>
 		</dict>
 	</dict>
 	<key>positions.closeAll.body</key>

@@ -96,7 +96,7 @@ struct CoachmarkStep: Identifiable {
 enum CoachmarkText {
     static let tr: [String: (title: String, body: String)] = [
         // Inventory (Adım 7)
-        "inventory.summary": ("Cephaneliğin", "Kazandığın her şey burada yaşar. Tier merdivenini okumak için ⓘ'ye dokun — Standard'dan Primal'a."),
+        "inventory.summary": ("Cephaneliğin", "Kazandığın her şey burada yaşar. Kademe merdivenini okumak için ⓘ'ye dokun — Standard'dan Primal'a."),
         "inventory.filters": ("Kademeye Göre Filtrele", "Çipler listeyi kademeye göre daraltır. Master'lar kalıcı buff veren eşyalarındır."),
         // LFA Play
         "lfa.game": ("Odak Odası", "Ekranda herhangi bir yere dokun. Kaydırarak dash yap. Sayma — oda senin yerine sayar. Nasıl diye sor, sonra tekrar sor."),

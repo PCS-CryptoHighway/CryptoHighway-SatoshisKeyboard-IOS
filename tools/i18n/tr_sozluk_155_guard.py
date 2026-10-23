@@ -94,7 +94,7 @@ ISTISNA_TR: list[tuple[str, str, str, str]] = [
     ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "pass.ledger.tetsu", "%@ · her mil dövüldü, verilmedi",
      "Tetsu (demir) doktrini metaforu: mil emekle kazanıldı"),
     ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "pass.cer.tetsu",
-     "Tier %d. Dövüldü, verilmedi. Yolda yeni ödüller bekliyor.", "Tetsu doktrini metaforu"),
+     "Kademe %d. Dövüldü, verilmedi. Yolda yeni ödüller bekliyor.", "Tetsu doktrini metaforu"),  # Blok 427: KARAR 123 S1 (onay 94)
     ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "REFORGE YOUR KEY", "ANAHTARINI DÖV",
      "şifre yenileme: 'anahtar dövmek' = yeni şifre; Quantum Reforge değil"),
     ("CryptoHighway/Localization/tr.lproj/Localizable.strings", "settings.password.tips.title", "YENİ ANAHTAR DÖV",

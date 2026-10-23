@@ -57,11 +57,11 @@ BEKLENEN: dict[str, str] = {
     "Equal-level sacrifice + 5 Boost Scrolls = 100%.": "Aynı seviye feda + 5 Boost Scroll = %100.",
     "forge.tut.hero.desc": "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye feda ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.",
     "forge.tut.rate.sacrifice.title": "Aynı seviye feda",
-    "forge.tut.rate.sacrifice.desc": "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.",
+    "forge.tut.rate.sacrifice.desc": "+50; Paragon ve üstü hedeflerde. Kademe tabanı feda kabul edilir ama hiçbir şey eklemez.",  # Blok 427: KARAR 123 S1 (onay 94)
     "forge.tut.path.math.desc": "Taban şans, aynı seviye feda, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.",
     "forge.tut.fail.burned.title": "Feda ve Boost Scroll yanar",  # Blok 382: KARAR 105 d (eşya adı; «parşömen» 0)
     "tier.tut.ancient.desc": "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye feda +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.",
-    "tier.tut.rule.ancient.desc": "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.",
+    "tier.tut.rule.ancient.desc": "Sıradan basamak. Kademe tabanı feda yeter; aynı seviye feda +50 ekler.",  # Blok 427: KARAR 123 S1 (onay 94)
     "forge.status.pickSacrifice": "Bir feda eşyası seç ya da Copy Scroll'u aç",
     "guide.forge.i2": "Gold + Sanal $ + feda eşyası + kuşanılı Laser Focus Again Villain gerekir",
     "guide.forge.i4": "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.",  # Blok 395: KARAR 120 a (onay 88) · önce Blok 382: KARAR 118 f
@@ -72,7 +72,7 @@ BEKLENEN: dict[str, str] = {
     "errors.refinement.sacrificeNotFound": "Feda eşyası bulunamadı — başka bir tane seç.",
     "errors.refinement.sacrificeTypeMismatch": "Feda, hedefle aynı eşya tipinde olmalı.",
     "errors.refinement.sacrificeSameStack": "Reforge ettiğin yığının kendisini feda edemezsin.",
-    "errors.refinement.sacrificeLevelInvalid": "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.",
+    "errors.refinement.sacrificeLevelInvalid": "Feda seviyesi uymuyor — kademe tabanı ya da aynı seviye bir eşya seç.",  # Blok 427: KARAR 123 S1 (onay 94)
     "errors.refinement.copyScrollInsufficient": "Copy Scroll kalmadı — yerine bir feda eşyası seç.",
     "forge.chance.path.hundred": "Aynı seviye feda + 5 Boost Scroll bunu %%100'e çıkarır.",
     "forge.chip.equal": "%@ Aynı Seviye",

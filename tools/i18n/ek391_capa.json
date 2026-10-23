@@ -551,5 +551,236 @@
   "eski": "İkinci dokunuş coin'i değiştirir.",
   "yeni": "İkinci dokunuş coin seçimini değiştirir.",
   "kaynak": "tc"
+ },
+ {
+  "dosya": "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift",
+  "anahtar": "L99#913b21",
+  "eski": "Kazandığın her şey burada yaşar. Tier merdivenini okumak için ⓘ'ye dokun — Standard'dan Primal'a.",
+  "yeni": "Kazandığın her şey burada yaşar. Kademe merdivenini okumak için ⓘ'ye dokun — Standard'dan Primal'a.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "errors.refinement.sacrificeLevelInvalid",
+  "eski": "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.",
+  "yeni": "Feda seviyesi uymuyor — kademe tabanı ya da aynı seviye bir eşya seç.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "Four tiers. One progression.",
+  "eski": "Dört tier. Tek ilerleme.",
+  "yeni": "Dört kademe. Tek ilerleme.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "TIER UPGRADE!",
+  "eski": "TIER YÜKSELDİ!",
+  "yeni": "KADEME YÜKSELDİ!",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "Tier Floor",
+  "eski": "Tier Tabanı",
+  "yeni": "Kademe Tabanı",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "◇  TIER UPGRADE  ◇",
+  "eski": "◇  TIER YÜKSELDİ  ◇",
+  "yeni": "◇  KADEME YÜKSELDİ  ◇",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "highway.milestone.tier",
+  "eski": "TIER %d",
+  "yeni": "KADEME %d",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "forge.tut.rate.sacrifice.desc",
+  "eski": "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.",
+  "yeni": "+50; Paragon ve üstü hedeflerde. Kademe tabanı feda kabul edilir ama hiçbir şey eklemez.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "tier.tut.title",
+  "eski": "Tier Sistemi",
+  "yeni": "Kademe Sistemi",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "tier.tut.hero.title",
+  "eski": "Dört tier. Tek merdiven.",
+  "yeni": "Dört kademe. Tek merdiven.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "tier.tut.hero.desc",
+  "eski": "Reforge edilebilen her eşya aynı basamakları tırmanır. Tier adının yanındaki sayı, bedelini çoktan ödediğin basamak sayısıdır.",
+  "yeni": "Reforge edilebilen her eşya aynı basamakları tırmanır. Kademe adının yanındaki sayı, bedelini çoktan ödediğin basamak sayısıdır.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "tier.tut.rule.ancient.desc",
+  "eski": "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.",
+  "yeni": "Sıradan basamak. Kademe tabanı feda yeter; aynı seviye feda +50 ekler.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "streak.tut.drop.4",
+  "eski": "daha çok kilitlenen kombo → daha iyi tier zarı",
+  "yeni": "daha çok kilitlenen kombo → daha iyi kademe zarı",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.tier.approaching",
+  "eski": "TIER 1'E YAKLAŞIYOR",
+  "yeni": "KADEME 1'E YAKLAŞIYOR",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.ledger.newPeak",
+  "eski": "%@ · Tier %d — yeni en uzak",
+  "yeni": "%@ · Kademe %d — yeni en uzak",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.ledger.belowPeak",
+  "eski": "%@ · zirve Tier %d · bu koşu %d",
+  "yeni": "%@ · zirve Kademe %d · bu koşu %d",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.cer.header.worn",
+  "eski": "◇  %@ · TIER %d  ◇",
+  "yeni": "◇  %@ · KADEME %d  ◇",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.cer.header.plain",
+  "eski": "◇  HIGHWAY PASS · TIER %d  ◇",
+  "yeni": "◇  HIGHWAY PASS · KADEME %d  ◇",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.cer.bushido",
+  "eski": "Tier %d. Durgunluk hızdır — acele etmeden vardın. Yolda yeni ödüller bekliyor.",
+  "yeni": "Kademe %d. Durgunluk hızdır — acele etmeden vardın. Yolda yeni ödüller bekliyor.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.cer.tempest",
+  "eski": "Tier %d. Fırtına seninle tırmanıyor. Yolda yeni ödüller bekliyor.",
+  "yeni": "Kademe %d. Fırtına seninle tırmanıyor. Yolda yeni ödüller bekliyor.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.cer.tetsu",
+  "eski": "Tier %d. Dövüldü, verilmedi. Yolda yeni ödüller bekliyor.",
+  "yeni": "Kademe %d. Dövüldü, verilmedi. Yolda yeni ödüller bekliyor.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.notif.tierUp",
+  "eski": "Tier %d'ye Ulaşıldı",
+  "yeni": "Kademe %d'ye Ulaşıldı",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.none.one",
+  "eski": "Bu tier zaten alınmıştı — ödülü bakiyende.",
+  "yeni": "Bu kademe zaten alınmıştı — ödülü bakiyende.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "pass.claim.one",
+  "eski": "Tier %d Alındı",
+  "yeni": "Kademe %d Alındı",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "forge.err.sacLevel",
+  "eski": "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.",
+  "yeni": "Feda seviyesi uymuyor — kademe tabanı ya da aynı seviye bir eşya seç.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "daily.nudge.closing",
+  "eski": "Highway Pass %1$@ kapanıyor — Tier %2$d ödüllerin sıfırlamada kilitlenir.",
+  "yeni": "Highway Pass %1$@ kapanıyor — Kademe %2$d ödüllerin sıfırlamada kilitlenir.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "daily.nudge.proximity",
+  "eski": "Premium şeritte %@ ödülüne 1 tier kaldı.",
+  "yeni": "Premium şeritte %@ ödülüne 1 kademe kaldı.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "daily.nudge.top",
+  "eski": "Tier %d'desin — Highway Pass'in zirvesi.",
+  "yeni": "Kademe %d'desin — Highway Pass'in zirvesi.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "daily.nudge.momentum",
+  "eski": "Highway Pass'te Tier %1$d'desin · Tier %3$d'ye %2$d HXP.",
+  "yeni": "Highway Pass'te Kademe %1$d'desin · Kademe %3$d'ye %2$d HXP.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "forge.need.twoOptions",
+  "eski": "Malzeme olarak yakmak için %@ +0 (Tier Floor) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.",
+  "yeni": "Malzeme olarak yakmak için %@ +0 (Kademe Tabanı) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "cryptoEquip.intro",
+  "eski": "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.",
+  "yeni": "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve reforge seviyesi gücü belirler.",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+  "anahtar": "trial.feel.topTier",
+  "eski": "en üst tier",
+  "yeni": "en üst kademe",
+  "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict",
+  "anahtar": "pass.ledger.climbed.t.other",
+  "eski": "%1$@ · son sürüşünden bu yana +%2$d tier",
+  "yeni": "%1$@ · son sürüşünden bu yana +%2$d kademe",
+  "kaynak": "k123s1"
  }
 ]

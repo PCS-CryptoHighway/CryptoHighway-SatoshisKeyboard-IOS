@@ -6,9 +6,10 @@
    append eder.
 
    ⚠ [K] satırlar EN'de olduğu gibi AYNEN kalır (doktrin damgası — çevrilmez).
-   ⚠ "TIER", "Gold", "P1X", "APS", "Omegatsu", "Streak", "LFA" ve hat/başarım
-     adları bu oyunda TR yüzeyde de EN kalır (canlı emsal: "TIER 1'E
-     YAKLAŞIYOR" · ach.cat.streak = "Streak").
+   ⚠ "Gold", "P1X", "APS", "Omegatsu", "Streak", "LFA" ve hat/başarım
+     adları bu oyunda TR yüzeyde de EN kalır (canlı emsal: ach.cat.streak =
+     "Streak"). TIER → KADEME (KARAR 59 c · 123 S1, Blok 427: "KADEME 1'E
+     YAKLAŞIYOR").
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── THE INTERCHANGE ─────────────────────────────────────────────────── */
@@ -17,8 +18,8 @@
 /* [K] */ "interchange.mantra.toll" = "The toll here is not paid. It is passed. — The Reader";
 
 "interchange.subtitle" = "Her beşinci gişe bir çataldır.";
-"interchange.header" = "KAVŞAK %1$d · TIER %2$d";
-"interchange.finish" = "BİTİŞ ÇİZGİSİ · TIER %d";
+"interchange.header" = "KAVŞAK %1$d · KADEME %2$d";
+"interchange.finish" = "BİTİŞ ÇİZGİSİ · KADEME %d";
 
 /* durumlar */
 "interchange.state.locked" = "HENÜZ DEĞİL";

@@ -292,7 +292,7 @@
 "errors.refinement.sacrificeNotFound" = "Feda eşyası bulunamadı — başka bir tane seç.";
 "errors.refinement.sacrificeTypeMismatch" = "Feda, hedefle aynı eşya tipinde olmalı.";
 "errors.refinement.sacrificeSameStack" = "Reforge ettiğin yığının kendisini feda edemezsin.";
-"errors.refinement.sacrificeLevelInvalid" = "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.";
+"errors.refinement.sacrificeLevelInvalid" = "Feda seviyesi uymuyor — kademe tabanı ya da aynı seviye bir eşya seç.";
 "errors.refinement.copyScrollNotAllowed" = "Copy Scroll sadece Standard reforge (+0 → +9) için çalışır.";
 "errors.refinement.copyScrollInsufficient" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
 "errors.refinement.boostScrollInsufficient" = "Yeterli Boost Scroll yok — boost sayısını azalt.";
@@ -509,7 +509,7 @@
 "Equipped Masters quietly farm Virtual $ while you're away. Up to 12 hours accumulate." = "Kuşanılı Master'lar sen yokken sessizce Sanal $ biriktirir. 12 saate kadar birikir.";
 "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
-"Four tiers. One progression." = "Dört tier. Tek ilerleme.";
+"Four tiers. One progression." = "Dört kademe. Tek ilerleme.";
 "Granted to early supporters. Does not renew or expire — no Apple subscription is active." = "Erken destekçilere verildi. Yenilenmez veya sona ermez — aktif Apple aboneliği yok.";
 "HOW BILLING WORKS" = "FATURALAMA NASIL ÇALIŞIR";
 "How daily focus stacks" = "Günlük odak nasıl yığılır";
@@ -608,14 +608,14 @@
 "TARGET CHAIN" = "HEDEF ZİNCİR";
 "onboarding.forge.eyebrow" = "MERDİVEN";
 "THIS ORDER" = "BU EMİR";
-"TIER UPGRADE!" = "TIER YÜKSELDİ!";
+"TIER UPGRADE!" = "KADEME YÜKSELDİ!";
 "TRY AGAIN" = "TEKRAR DENE";
 "Take Profit" = "Kâr Al";
 "Tap to start your first combo" = "İlk kombona başlamak için dokun";
 "Your Items" = "Eşyaların";
 "Terminal" = "Terminal";
 "The Reader on The Keyboard" = "The Reader on The Keyboard";
-"Tier Floor" = "Tier Tabanı";
+"Tier Floor" = "Kademe Tabanı";
 "Time" = "Süre";
 "Today's Modifier" = "Bugünün Değiştiricisi";
 "Today's PNL" = "Bugünün PNL'i";
@@ -654,7 +654,7 @@
 "◇  SHOWCASE  ◇" = "◇  SHOWCASE  ◇";
 "◇  STATISTICS  ◇" = "◇  İSTATİSTİKLER  ◇";
 "◇  STREAK PROTOCOL  ◇" = "◇  STREAK PROTOKOLÜ  ◇";
-"◇  TIER UPGRADE  ◇" = "◇  TIER YÜKSELDİ  ◇";
+"◇  TIER UPGRADE  ◇" = "◇  KADEME YÜKSELDİ  ◇";
 "◇  TRY AGAIN  ◇" = "◇  TEKRAR DENE  ◇";
 "◇  YOUR PROGRESS" = "◇  İLERLEMEN";
 "◇ NEXT ROTATION" = "◇ SONRAKI ROTASYON";
@@ -995,7 +995,7 @@
 "highway.earn.arena" = "Arena dövüşü";
 "highway.earn.cap" = "%dx/gün";
 // "highway.milestone.title" = "SIRADAKİ KİLOMETRE TAŞI";
-"highway.milestone.tier" = "TIER %d";
+"highway.milestone.tier" = "KADEME %d";
 "highway.milestone.ready" = "ALMAYA HAZIR";
 "highway.milestone.away" = "%@ HXP KALDI";
 // "highway.season.endsIn" = "SEZON BİTİŞİNE %@";
@@ -1210,7 +1210,7 @@
 "forge.tut.rate.base.title" = "Taban";
 "forge.tut.rate.base.desc" = "Standard 100'dür. Paragon 99'dan başlar ve %25 tabanına iner. Ancient ve Primal o tabanda durur.";
 "forge.tut.rate.sacrifice.title" = "Aynı seviye feda";
-"forge.tut.rate.sacrifice.desc" = "+50; Paragon ve üstü hedeflerde. Tier tabanı feda kabul edilir ama hiçbir şey eklemez.";
+"forge.tut.rate.sacrifice.desc" = "+50; Paragon ve üstü hedeflerde. Kademe tabanı feda kabul edilir ama hiçbir şey eklemez.";
 "forge.tut.rate.boost.title" = "Boost Scroll";
 "forge.tut.rate.boost.desc" = "Her biri +5, en fazla beş, toplam +25. Beşinciden sonrası dikkate alınmaz.";
 "forge.tut.path.title" = "100 yolu";
@@ -1241,9 +1241,9 @@
 "forge.tut.footer.cta.open" = "Reforge'u aç";
 
 /* Tier Sistemi rehberi — Ç2: "feda gerekmez" satırı YANLIŞTI (ADIM 3) */
-"tier.tut.title" = "Tier Sistemi";
-"tier.tut.hero.title" = "Dört tier. Tek merdiven.";
-"tier.tut.hero.desc" = "Reforge edilebilen her eşya aynı basamakları tırmanır. Tier adının yanındaki sayı, bedelini çoktan ödediğin basamak sayısıdır.";
+"tier.tut.title" = "Kademe Sistemi";
+"tier.tut.hero.title" = "Dört kademe. Tek merdiven.";
+"tier.tut.hero.desc" = "Reforge edilebilen her eşya aynı basamakları tırmanır. Kademe adının yanındaki sayı, bedelini çoktan ödediğin basamak sayısıdır.";
 "tier.tut.ladder.header" = "MERDİVEN";
 "tier.tut.standard.range" = "+0 → +9";
 "tier.tut.standard.desc" = "Düşmeyen basamaklar. Temel şans %100. Yine de aynı seviyeden bir kopya yakarsın — ya da yerine bir Copy Scroll.";
@@ -1261,7 +1261,7 @@
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
 "tier.tut.rule.paragon.desc" = "Copy Scroll'un karşılayamadığı tek geçiş. Burada aynı seviye gerçek bir eşya yanar.";
 "tier.tut.rule.ancient.title" = "Paragon +999 → Ancient +0";
-"tier.tut.rule.ancient.desc" = "Sıradan basamak. Tier tabanı feda yeter; aynı seviye feda +50 ekler.";
+"tier.tut.rule.ancient.desc" = "Sıradan basamak. Kademe tabanı feda yeter; aynı seviye feda +50 ekler.";
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
 "tier.tut.rule.primal.desc" = "Aynı kurallar, son kez. Primal tavandır.";
 "tier.tut.rule.max.title" = "Primal Ancient";
@@ -2166,7 +2166,7 @@
 "streak.tut.drop.1" = "Streak, Omegatsu fazı SIRASINDA kombo kazancını büyütür";
 "streak.tut.drop.2" = "vuruş başına kombo: taban × 10 × streakGünü";
 "streak.tut.drop.3" = "yüksek Streak → 3,7 sn içinde daha hızlı kombo birikimi";
-"streak.tut.drop.4" = "daha çok kilitlenen kombo → daha iyi tier zarı";
+"streak.tut.drop.4" = "daha çok kilitlenen kombo → daha iyi kademe zarı";
 "streak.tut.drop.5" = "Streak kombo birikimini hızlandırır → düşüş kilidi kombodan okunur";
 "streak.tut.daily.1" = "Günün ilk zinciri Sanal $ bonusu verir";
 "streak.tut.daily.2" = "ödül = streakGünü × $10";
@@ -2391,7 +2391,7 @@
    dolayısıyla aynı konvansiyon burayı da TR yapar.
    HXP sayacı `verbatim:` KALIR — orada gerekçe dil değil SAYI GRUPLAMASI.
    [K]: Highway Pass · HXP · Tier · Gold · P1X · PREMIUM · MAX. */
-"pass.tier.approaching" = "TIER 1'E YAKLAŞIYOR";
+"pass.tier.approaching" = "KADEME 1'E YAKLAŞIYOR";
 "pass.lane.free" = "ÜCRETSİZ";
 "pass.lane.premium" = "PREMIUM";
 "pass.buy.closing" = "Sezon kapanmak üzere. Şeridi şimdi al; üzerinde ZATEN kazandıkların senin kalır.";
@@ -2405,27 +2405,27 @@
 "pass.closing.expired" = "SEZON BİTTİ";
 "pass.closing.note" = "Sezon kapanmak üzere. Zaten kazandıkların bitişte yanmaz.";
 "pass.next.paving" = "Sonraki Highway Pass döşeniyor — şeridin seni bekliyor olacak.";
-"pass.ledger.newPeak" = "%@ · Tier %d — yeni en uzak";
-"pass.ledger.belowPeak" = "%@ · zirve Tier %d · bu koşu %d";
+"pass.ledger.newPeak" = "%@ · Kademe %d — yeni en uzak";
+"pass.ledger.belowPeak" = "%@ · zirve Kademe %d · bu koşu %d";
 "pass.ledger.bushido" = "%@ · yol acele bilmez";
 "pass.ledger.tempest" = "%@ · yol tırmanışını hatırlar";
 "pass.ledger.tetsu" = "%@ · her mil dövüldü, verilmedi";
-"pass.cer.header.worn" = "◇  %@ · TIER %d  ◇";
-"pass.cer.header.plain" = "◇  HIGHWAY PASS · TIER %d  ◇";
-"pass.cer.bushido" = "Tier %d. Durgunluk hızdır — acele etmeden vardın. Yolda yeni ödüller bekliyor.";
-"pass.cer.tempest" = "Tier %d. Fırtına seninle tırmanıyor. Yolda yeni ödüller bekliyor.";
-"pass.cer.tetsu" = "Tier %d. Dövüldü, verilmedi. Yolda yeni ödüller bekliyor.";
+"pass.cer.header.worn" = "◇  %@ · KADEME %d  ◇";
+"pass.cer.header.plain" = "◇  HIGHWAY PASS · KADEME %d  ◇";
+"pass.cer.bushido" = "Kademe %d. Durgunluk hızdır — acele etmeden vardın. Yolda yeni ödüller bekliyor.";
+"pass.cer.tempest" = "Kademe %d. Fırtına seninle tırmanıyor. Yolda yeni ödüller bekliyor.";
+"pass.cer.tetsu" = "Kademe %d. Dövüldü, verilmedi. Yolda yeni ödüller bekliyor.";
 "pass.cer.plain" = "Yol daha da açılıyor — yeni ödüller bekliyor.";
-"pass.notif.tierUp" = "Tier %d'ye Ulaşıldı";
+"pass.notif.tierUp" = "Kademe %d'ye Ulaşıldı";
 "pass.unlocked.title" = "HIGHWAY PASS AÇILDI";
 "pass.unlocked.sub" = "Premium şerit senin.";
 "pass.err.title" = "Pass cevap vermedi";
 "pass.err.one" = "Kademen güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
 "pass.err.many" = "Kademelerin güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
 "pass.none.title" = "Alınacak bir şey yok";
-"pass.none.one" = "Bu tier zaten alınmıştı — ödülü bakiyende.";
+"pass.none.one" = "Bu kademe zaten alınmıştı — ödülü bakiyende.";
 "pass.none.many" = "Bu turda hiçbir kademe alınmadı. Kademelerin güvende — yol tazeleniyor.";
-"pass.claim.one" = "Tier %d Alındı";
+"pass.claim.one" = "Kademe %d Alındı";
 "pass.claim.gold" = "+%@ Gold güvende. Yol devam ediyor.";
 "pass.claim.plain" = "Ödül güvende. Yol devam ediyor.";
 "pass.claim.many" = "%d Ödül Alındı";
@@ -2447,7 +2447,7 @@
 "forge.err.sacNotFound" = "Feda eşyası bulunamadı — başka bir tane seç.";
 "forge.err.sacType" = "Feda, hedefle aynı eşya tipinde olmalı.";
 "forge.err.sacSameStack" = "Reforge ettiğin yığının kendisini feda edemezsin.";
-"forge.err.sacLevel" = "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.";
+"forge.err.sacLevel" = "Feda seviyesi uymuyor — kademe tabanı ya da aynı seviye bir eşya seç.";
 "forge.err.copyScope" = "Copy Scroll yalnızca Standard reforge'da çalışır (+0 ile +9 arası).";
 "forge.err.copyOut" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
 "forge.err.boostOut" = "Boost Scroll yetmiyor — boost sayısını düşür.";
@@ -2664,11 +2664,11 @@
 "daily.claimDay" = "GÜN %d'İ AL";
 "daily.tryAgain" = "Tekrar Dene";
 "daily.transparency" = "28 ödülün tamamı önceden gösterilir. Şans yok, sürpriz yok.";
-"daily.nudge.closing" = "Highway Pass %1$@ kapanıyor — Tier %2$d ödüllerin sıfırlamada kilitlenir.";
+"daily.nudge.closing" = "Highway Pass %1$@ kapanıyor — Kademe %2$d ödüllerin sıfırlamada kilitlenir.";
 "daily.nudge.closing.sub" = "SEZON KAPANIYOR";
-"daily.nudge.proximity" = "Premium şeritte %@ ödülüne 1 tier kaldı.";
-"daily.nudge.top" = "Tier %d'desin — Highway Pass'in zirvesi.";
-"daily.nudge.momentum" = "Highway Pass'te Tier %1$d'desin · Tier %3$d'ye %2$d HXP.";
+"daily.nudge.proximity" = "Premium şeritte %@ ödülüne 1 kademe kaldı.";
+"daily.nudge.top" = "Kademe %d'desin — Highway Pass'in zirvesi.";
+"daily.nudge.momentum" = "Highway Pass'te Kademe %1$d'desin · Kademe %3$d'ye %2$d HXP.";
 "daily.closing.hour" = "bu saat içinde";
 "daily.closing.hours" = "%d saat içinde";
 "daily.closing.days" = "%d gün içinde";
@@ -2970,7 +2970,7 @@
 "forge.selectItem" = "Reforge için bir eşya seç";
 "forge.need.standard" = "Malzeme olarak yakmak için %@ seviyesinde bir %@ daha gerekiyor.";
 "forge.need.tierFloor" = "Malzeme olarak yakmak için %@ +0 seviyesinde bir %@ daha gerekiyor.";
-"forge.need.twoOptions" = "Malzeme olarak yakmak için %@ +0 (Tier Floor) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.";
+"forge.need.twoOptions" = "Malzeme olarak yakmak için %@ +0 (Kademe Tabanı) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.";
 "forge.tierUpgrade" = "KADEME YÜKSELDİ!";
 "events.cal.liveNow" = "ŞİMDİ CANLI";
 "events.cal.startingSoon" = "YAKINDA BAŞLIYOR";
@@ -3082,7 +3082,7 @@
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
 "pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimidir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
 "pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
-"cryptoEquip.intro" = "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.";
+"cryptoEquip.intro" = "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve reforge seviyesi gücü belirler.";
 "account.delete.strandedBody" = "Hesap verilerin silindi. Girişini de kaldırmak için şifreni gir; ya da bitirmek için çıkış yap.";
 "forge.path.honesty" = "Her seviye için bir başarı, 0 → Primal. Aşağıdaki her fiyat deneme başına SABİT fiyattır — yolun tamamı boyunca toplanmıştır. Hiçbir şey gizli değil.";
 "forge.path.fixedPrices" = "Sabit fiyatlar, reforge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli maliyet yok.";
@@ -3100,7 +3100,7 @@
 "forge.path.extras.sacrificeFire" = "Feda + Reforge Fire gerekir";
 
 /* bkz. en.lproj ayni blok — C11 ic ice dize kor noktasi. */
-"trial.feel.topTier" = "en üst tier";
+"trial.feel.topTier" = "en üst kademe";
 
 /* bkz. en.lproj ayni blok — yerel bildirimlerin TR karsiliklari. */
 "push.daily.worn.title" = "Order seni bekliyor, %@";

@@ -824,6 +824,16 @@ for _k, _v in DEVIR_395.items():
         if _k in _s:
             _s[_k] = _v
 
+# iOS Blok 427 (DERSLER KARAR 123 S1; orkestra 571a6c0f): ekisiz tier → kademe (59 c). Çapa yeni bayta taşınır;
+# yeni bayt `ek391_onaysiz_tr.txt` defterinde (ek_391_guard Y5 · Y7) onay 94'ü bekler. ONAY46'nın ters kuralı aynen.
+DEVIR_427: dict[tuple[str, str], str] = {
+    (LZ, "cryptoEquip.intro"): "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve reforge seviyesi gücü belirler.",
+}
+for _k, _v in DEVIR_427.items():
+    for _s in (BEKLENEN_344, SWIFT_339, ONAY46):
+        if _k in _s:
+            _s[_k] = _v
+
 # Onay 47 (DENETIM-TR-ONAY-47-2026-10-15 §A/§L, başka göz; KARAR 81 c): 17/18 ONAY — `terminal.realizeAll`
 # (DUZELT46) · koçmark 9 alan (SWIFT_339) · KARAR 113 7 satır (BEKLENEN_113'ün defterdeki 7'si). Ters kural:
 # deftere dönerse ya da değer saparsa 🔴. Kümeye `main()` başında birleşir (sözlükler aşağıda tanımlı).
