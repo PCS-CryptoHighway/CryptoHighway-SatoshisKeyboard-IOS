@@ -1,3 +1,10 @@
+## 2026-10-23 · iOS Blok 433-I eki — onay 97: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-97-KALIB-2026-10-23.md`)
+
+- Tablo baytları Python ile ölçüldü, orkestranın altı sha'sıyla eşit: windowOpen TR 6aa53c1a0ace / EN 2601f8bc7ca9 · top 306d403e629a / 9fe15607b908 · SEFER_KALIBRASYON f83249979990 / 6bca84a2f82e.
+- Kırmızı 19eae239: `sefer_kalibrasyon_433_guard` K1 → `ONAY97` sha çivisi + onaylı defter + ters kural (🔴 7). a6f29247: üç satır `kalib433_onayli.txt`ye (onay 97 · sha TR · sha EN); `kalib433_onaysiz_tr.txt` 0 satır, `karar110_onaysiz_tr.txt`ten SEFER_KALIBRASYON çıktı; `cuzdan_gecmisi_363` `ONAY97` ters kural (V1 79).
+- Kanıt: `sefer_kalibrasyon_433_mutasyon` **24/24** (yeni M18–M22: deftere dönüş · onaylıdan düşme · sha bozma · karar110'a dönüş · EN sapma) · `cuzdan_gecmisi_363_mutasyon` 31/31 · artık 0 · tam nöbet `SK_SUNUCU_WORKTREE=Server` **✅ 490/490** (L5 15). `origin/sk` 5ffac2fa'da duruyordu → merge gerekmedi.
+- Gözlem (kapsam dışı, orkestra): `sefer.mantra.calibration` TR'de İngilizce `[K]`.
+
 ## 2026-10-23 · iOS Blok 433-I — Sefer kalibrasyon istemcisi (KARAR 128; `sk-ios-kalib-433` ← `origin/sk` 5ffac2fa; orkestra 3b2e4438 "ilerle")
 
 - Sunucu kökü ana `Server` **cc9ca554** (Blok 421 motoru), yalnız okundu. Sözleşme: `GET /sefer/durum` bayrak açıkken `kalibrasyon {basamak, pencere|null}`, kapalıyken alan YOK; `POST /sefer/kalibrasyon` gövdesiz → `{hedefBasamak, bedelP1x, durum}`; ret 404 `SEFER_KALIBRASYON_KAPALI` · 409 `…PENCERE_ACIK` · 409 `…TAVAN` · bakiye 409 `INSUFFICIENT_USD`.
