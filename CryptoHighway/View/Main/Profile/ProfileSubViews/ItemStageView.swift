@@ -494,9 +494,10 @@ struct ItemStageView: View {
     private var marketEquippedSlot: Int? {
         lfaVM.cryptoEquippedItems.first { $0.id == item.id && $0.equippedSlot != nil }?.equippedSlot
     }
-    /// CreateStoreItem envanter filtresiyle birebir aynı satılabilirlik kuralı.
+    /// Satılabilirliğin tek evi `UserItem.pazaraCikabilir` (CreateStoreItem
+    /// envanter seçicisi de onu okur): +N eşyada «Sat» yok (KARAR 130 a).
     private var isSellable: Bool {
-        item.availableQuantity > 0 && item.itemCode != "GOLD" && item.aktarilabilir
+        item.pazaraCikabilir
     }
 
     private var actionBand: some View {

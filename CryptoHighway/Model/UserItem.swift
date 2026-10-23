@@ -107,6 +107,19 @@ struct UserItem: Codable, Identifiable {
     /// hediye edilemez görünürdü — kapı olmayan yerde kilit.
     var giftable: Bool { origin != "PURCHASE" && aktarilabilir }
 
+    /// Pazara ilan edilebilir mi — GÖRÜNÜRLÜK, yetki DEĞİL; satılabilirliğin
+    /// TEK EVİ (eşya sahnesindeki «Sat» düğmesi + Caravan envanter seçicisi).
+    ///
+    /// Pazar yalnız **+0** işlem görür (DERSLER KARAR 130 a; sunucu rezervasyonu
+    /// `level: 0` satırında arar). Seviyeli kopya ilan edilirse sunucu ya
+    /// yanıltıcı «yetersiz eşya» der ya da — oyuncunun +0'ı da varsa — **+0'ı
+    /// satar** (OLCUM-424 P1/P2). Kapı sunucuda (`LEVELED_ITEM_NOT_TRADABLE`,
+    /// iki dilli cümle `sunucuSozu` ile çizilir); burada oyuncu düğmeyi hiç görmez.
+    /// Nöbet: `tools/numbers/pazar_seviye_429_guard.py`.
+    var pazaraCikabilir: Bool {
+        availableQuantity > 0 && itemCode != "GOLD" && aktarilabilir && level == 0
+    }
+
     var displayName: String {
         formatItemName(name, level: level)
     }

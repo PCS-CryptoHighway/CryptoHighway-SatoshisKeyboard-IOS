@@ -89,7 +89,7 @@ struct CreateStoreItem: View {
                     }
                     .padding(.top, normalizeHeight(16))
                
-                }else if userVM.userItems.filter({ $0.availableQuantity > 0 && $0.itemCode != "GOLD" && $0.aktarilabilir }).isEmpty {
+                }else if userVM.userItems.filter({ $0.pazaraCikabilir }).isEmpty {
                     // E-02 — ÜÇÜNCÜ boş durum: eşya VAR ama LİSTELENEBİLİR yok
                     // (hepsi kuşanılı/rezerve ya da yalnız GOLD). `isEmpty`
                     // kapısı bunu yakalayamıyordu → oyuncu sebepsiz bomboş
@@ -129,7 +129,7 @@ struct CreateStoreItem: View {
                 }else{
                     ScrollView{
                         LazyVStack(spacing: normalizeHeight(8)){
-                            ForEach(userVM.userItems.filter{$0.availableQuantity > 0 && $0.itemCode != "GOLD" && $0.aktarilabilir}){item in
+                            ForEach(userVM.userItems.filter{$0.pazaraCikabilir}){item in
                                 InventoryPageItem(imageName: item.imageUrl, quantity: item.quantity, title: item.name, description: item.description, itemCode: item.itemCode)
                                     // B · SEÇİM — listeden item seçimi.
                                     .onTapGesture {
