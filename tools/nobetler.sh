@@ -512,7 +512,8 @@ fi
 # 2026-10-22 · iOS Blok 395 (orkestra 571a6c0f, KARAR 120 a · b · d iOS dilimi): 485 + soz_395_guard (Copy/Boost Scroll iki motoru adıyla · teçhizat rolünde DONANIM/kuşam/Kuşanım/kurulum 0 · «Her upgrade» → ikiz baytı · EQUIPMENT anahtarı · defter 16, onay 88) = 486.
 # 2026-10-23 · sk-ios-soz-395 ← origin/sk 05d9b24c (391 ek_391_guard dahil, 486): 486 + soz_395_guard = 487.
 # 2026-10-23 · iOS Blok 403 (orkestra 571a6c0f, KARAR 122 iOS dilimi): 487 + baslik_403_guard (zincir başlığı yerelden bağımsız eşleşir · yaprak TEÇHİZAT/EŞYA/KLAVYE ikiz anahtarı · KOMBO · KAZANILDI) = 488.
-NOBET_TABANI=488
+# 2026-10-23 · iOS Blok 429 (orkestra 571a6c0f, DERSLER KARAR 130 a · OLCUM-424 P1/P2): 488 + pazar_seviye_429_guard (`UserItem.pazaraCikabilir` tek ev, +0 şart · satır içi kopya 0 · ilan yolu 2 giriş süzgeçte · sunucu sözü önce, iOS baytı 0) = 489.
+NOBET_TABANI=489
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
