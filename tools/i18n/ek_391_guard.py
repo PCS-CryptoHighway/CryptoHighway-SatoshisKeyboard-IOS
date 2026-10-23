@@ -24,6 +24,8 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
   Y7 KADEME (KARAR 123 S1, Blok 427) — TR değerlerinde ekisiz «tier/Tier/TIER» sözü 0 (59 c: Pass KADEME %d dahil).
      Yer tutucu `{{tier}}` ve anahtar parçası `x.tier` söz değildir. Highway Pass · Premium Pass · PREMIUM şerit özel
      ad, kalır. Yeni bayt çapada (`kaynak` k123s1), satırı onaysız defterde (onay 94).
+     Y7b (iOS): Swift'te çevrilmeden çizilen «TIER \(n)» / «Tier \(n)» literali 0 — TR'de EN çizer; yol
+     `highway.milestone.tier` biçimidir (EN «TIER %d» bayt bayt aynı, TR «KADEME %d»).
   Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
@@ -175,6 +177,7 @@ DALGA1 = [
 ]
 # Y7 · KARAR 123 S1: ekli biçim Y1'de; burada ekisiz söz (sınırda harf/rakam/nokta/küme parantezi yok).
 KADEME = re.compile(r"(?<![\w.{])(tier|Tier|TIER)(?![\w}])")
+KADEME_SWIFT = re.compile(r'"(TIER|Tier) \\\(')
 META = re.compile(r"KARAR \d|Blok \d|onay \d|20\d\d-\d\d-\d\d|\.swift|icerik\.json|denetleyen|\['’\]|\\[bdw]|\(\?:")
 
 
@@ -233,6 +236,11 @@ def main() -> int:
                 bulgu.append(f"Y3 sınıflandır: «{kok}» ({f} {k} «{m.group(0)}») — OZEL'e ya da CINS'e adıyla ekle")
             else:
                 serbest += 1
+    if DEPO == "iOS":
+        for s in sorted((KOK / "CryptoHighway").rglob("*.swift")):
+            for i, l in enumerate(s.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+                if not l.strip().startswith("//") and KADEME_SWIFT.search(l):
+                    bulgu.append(f"Y7b Swift literali «{KADEME_SWIFT.search(l).group(0)}»: {s.relative_to(KOK)}:{i} — highway.milestone.tier biçimiyle çiz")
     eski_taban = sorted(taban - gorulen_taban)
     for soz, (hedef, neden) in KUME_KARARI.items():
         ic = {"OZEL": soz in OZEL, "CINS": soz in CINS}

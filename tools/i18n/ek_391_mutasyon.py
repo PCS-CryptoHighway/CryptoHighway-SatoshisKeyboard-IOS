@@ -144,6 +144,13 @@ def main() -> int:
         with open(defter / "ek391_taban.txt", "a", encoding="utf-8") as h:
             h.write("\n" + "\t".join((hedef[0], hedef[1], "Dash")) + "\n")
 
+    def swift_tier(k):
+        # Y7b (Blok 427): çevrilmeden çizilen Swift literali; iOS dışı depoda nöbet bakmaz → mutasyon iOS'a özgü
+        sw = next((p for p in sorted(k.rglob("*.swift"))), None) or (k / "CryptoHighway" / "M23.swift")
+        sw.parent.mkdir(parents=True, exist_ok=True)
+        with open(sw, "a", encoding="utf-8") as h:
+            h.write('\nlet m23 = Text("TIER \\(tier)")\n')
+
     MUT = [
         ("M1 çapa eski bayta döner (Y1+Y4)", capa_geri, True, ("Y1", "Y4")),
         ("M2 yapışık «coinin» (Y1)", lambda k: enjekte(k, hedef, " coinin fiyatı"), True, ("Y1",)),
@@ -167,6 +174,7 @@ def main() -> int:
         ("M20 ekisiz «TIER %d» (Y7, KARAR 123 S1)", lambda k: enjekte(k, hedef, " TIER %d"), True, ("Y7",)),
         ("M21 ekisiz küçük «1 tier kaldı» (Y7)", lambda k: enjekte(k, hedef, " 1 tier kaldı"), True, ("Y7",)),
         ("M22 kademe çapası eski «Tier» baytına döner (Y4 + Y7)", lambda k: capa_k123(k), True, ("Y4", "Y7")),
+        ("M23 Swift literali «TIER \\(n)» geri gelir (Y7b, iOS)", swift_tier, True, ("Y7b",)),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),
