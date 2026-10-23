@@ -1,3 +1,12 @@
+## 2026-10-23 · iOS Blok 429 · seviyeli eşyada «Sat» yok — KARAR 130 (a) istemci (dal `sk-ios-pazar-429` ← `origin/sk` 23d642f1, worktree `../IOS-pazar-429`; Opus 5.5 · High; orkestra 571a6c0f) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 429)
+- **Kusur (OLCUM-424 P1/P2):** pazar yalnız +0 işlem görür; `ItemStageView.isSellable` seviyeye bakmıyordu → +N eşyada «LIST ON TERMINAL» görünüyordu (sunucu ya yanıltıcı «yetersiz eşya» der ya da +0'ı satar). Aynı kural üç yerde satır içi kopyaydı (`ItemStageView` + Caravan seçicisi `CreateStoreItem` boş durum + liste).
+- **Pazar yolları taraması:** ilan açan görünüm yolu 2 giriş (eşya sahnesi «Sat» düğmesi · Caravan envanter seçicisi → `OpenMerchant`); toplu satış yok; `ExchangeService.listItem` çağıranı 0; envanter menüsü ilan açmıyor.
+- **(1) Kırmızı önce** `tools/numbers/pazar_seviye_429_guard.py` (P1 tek ev `UserItem.pazaraCikabilir` tam koşul + ters kural · P2 satır içi kopya 0, yüzeyler tek evi okur · P3 ilan yolu 2 giriş, ikisi süzgeçte · P4 sunucu sözü önce, iOS baytı 0) 775cf091 ağacında **🔴 6**. `NOBET_TABANI` 488 → **489**.
+- **(2) Ürün:** `UserItem.pazaraCikabilir` = stokta · GOLD değil · aktarılabilir · **`level == 0`**; `ItemStageView.isSellable` ve `CreateStoreItem` ×2 onu okur. Mutasyon `pazar_seviye_429_mutasyon.py` **11/11** (ters kural: şart düşer · `level != 0` · `level >= 0` · `|| level == 0`), kontrol 4/4, vakum ✅.
+- **Hata sözü:** yeni iOS baytı YOK. `AppError.localizedMessage` sunucunun iki dilli cümlesini (`oyuncuHatasi` details en/tr → `sunucuSozu`) yerel katalogun önünde çizer; Server 425a `LEVELED_ITEM_NOT_TRADABLE`ı bu biçimde dönerse eşleme gerekmez (425a bu oturumda henüz yoktu).
+- **Yan bulgu (söz, bu blokta değiştirilmedi):** yalnız +N eşyası olan oyuncuya Caravan seçicisinin boş durumu `createstore.empty.listable.body` «Eşyaların kuşanılı ya da rezerve…» der — sebep artık seviye de olabilir; doğru cümle yeni bayt ister (onay okuması).
+- **Kare ÖLÇÜLEMEDİ:** sim hesabı (yerel 5433, salt SELECT) yalnız GOLD + H2O taşıyor; +0 ya da +N eşya yok. Seviyeli eşyası olan tek yerel hesap başka hesap (giriş kimlik ister; yapılmaz). Sahte veri yok.
+
 ## 2026-10-23 · iOS Blok 414 — KARAR 122 Ö-5 (FORGE → QUANTUM REFORGE) + LFA mod kartı (`sk-ios-reforge-414`, orkestra 571a6c0f)
 
 - Taban 403 ucu 08a5ab5c → yeniden taban **d3d45916** (415; çakışma 0). Not `KARAR-NOTU-122-BASLIK-AILELERI-2026-10-23.md` §3 Ö-5.
