@@ -72,7 +72,7 @@ MUTASYON = [
     ("C1 VM yorumu değişir", VM,
      "/// Kalibrasyon yatırımı uçuşta", "/// Kalibrasyon yatırımı uçuşta (kontrol)", False),
     ("C2 düğme soluklaşması 0.5 → 0.4", GORUNUM,
-     ".opacity(vm.kalibrasyonYatiriliyor ? 0.5 : 1)", ".opacity(vm.kalibrasyonYatiriliyor ? 0.4 : 1)", False),
+     ".opacity(vm.kalibrasyonIsleniyor ? 0.5 : 1)", ".opacity(vm.kalibrasyonIsleniyor ? 0.4 : 1)", False),
 ]
 
 

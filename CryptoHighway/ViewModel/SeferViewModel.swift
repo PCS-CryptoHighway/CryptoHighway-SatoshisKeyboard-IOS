@@ -35,7 +35,7 @@ final class SeferViewModel: ObservableObject {
     /// tuşunun yanında çizilir, listenin başında değil (hata yerinde, K1 rolü).
     @Published private(set) var hataSeferi: String?
     /// Kalibrasyon yatırımı uçuşta — çift dokunuşu kapatır (bedel iadesiz).
-    @Published private(set) var kalibrasyonYatiriliyor = false
+    @Published private(set) var kalibrasyonIsleniyor = false
     /// Kalibrasyon hatası — merdiven kartının içinde çizilir (hata yerinde, K1 rolü).
     @Published private(set) var kalibrasyonHatasi: String?
     /// Bu oturumda sunucunun MÜHÜRLEDİĞİ yeni basamak — `rungUp` satırı bunu okur.
@@ -108,8 +108,8 @@ final class SeferViewModel: ObservableObject {
     /// Kalibrasyonun sıradaki basamağına yatır (KARAR 128). Hedef, bedel ve
     /// pencere kapısı SUNUCUDA; ret sebebi oyuncuya kendi sözüyle söylenir.
     func kalibrasyonYatir() {
-        guard !kalibrasyonYatiriliyor else { return }
-        kalibrasyonYatiriliyor = true
+        guard !kalibrasyonIsleniyor else { return }
+        kalibrasyonIsleniyor = true
         kalibrasyonHatasi = nil
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -119,7 +119,7 @@ final class SeferViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self else { return }
-                self.kalibrasyonYatiriliyor = false
+                self.kalibrasyonIsleniyor = false
                 if case .failure(let error) = completion {
                     self.kalibrasyonHatasi = Self.kalibrasyonHatasi(error)
                     // Ret de bir durum bilgisidir (pencere zaten açık / tavan): yeniden oku.

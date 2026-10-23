@@ -446,8 +446,8 @@ struct SeferView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(vm.kalibrasyonYatiriliyor)
-        .opacity(vm.kalibrasyonYatiriliyor ? 0.5 : 1)
+        .disabled(vm.kalibrasyonIsleniyor)
+        .opacity(vm.kalibrasyonIsleniyor ? 0.5 : 1)
     }
 
     // MARK: - Boş durum
