@@ -2,37 +2,3 @@
 # Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 87 başka göz; onay satırı buradan ek391_onayli.txt'ye AYNI commit'te taşır.
 # Biçim: dosya<TAB>anahtar   (eski → yeni bayt ek391_capa.json'da)
 # Onay 87 (DENETIM-TR-ONAY-87-EK-2026-10-22.md): 77 ONAY + 2 DÜZELT (bayt Python eşitliğiyle yazıldı, 10-22 kuralı) → ek391_onayli.txt. Defter 0.
-# Blok 427 · KARAR 123 S1 (tier → kademe) — onay 94 bekliyor
-CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	L99#913b21
-CryptoHighway/Localization/tr.lproj/Localizable.strings	errors.refinement.sacrificeLevelInvalid
-CryptoHighway/Localization/tr.lproj/Localizable.strings	Four tiers. One progression.
-CryptoHighway/Localization/tr.lproj/Localizable.strings	TIER UPGRADE!
-CryptoHighway/Localization/tr.lproj/Localizable.strings	Tier Floor
-CryptoHighway/Localization/tr.lproj/Localizable.strings	◇  TIER UPGRADE  ◇
-CryptoHighway/Localization/tr.lproj/Localizable.strings	highway.milestone.tier
-CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.tut.rate.sacrifice.desc
-CryptoHighway/Localization/tr.lproj/Localizable.strings	tier.tut.title
-CryptoHighway/Localization/tr.lproj/Localizable.strings	tier.tut.hero.title
-CryptoHighway/Localization/tr.lproj/Localizable.strings	tier.tut.hero.desc
-CryptoHighway/Localization/tr.lproj/Localizable.strings	tier.tut.rule.ancient.desc
-CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.tut.drop.4
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.tier.approaching
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.ledger.newPeak
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.ledger.belowPeak
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.cer.header.worn
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.cer.header.plain
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.cer.bushido
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.cer.tempest
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.cer.tetsu
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.notif.tierUp
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.none.one
-CryptoHighway/Localization/tr.lproj/Localizable.strings	pass.claim.one
-CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.err.sacLevel
-CryptoHighway/Localization/tr.lproj/Localizable.strings	daily.nudge.closing
-CryptoHighway/Localization/tr.lproj/Localizable.strings	daily.nudge.proximity
-CryptoHighway/Localization/tr.lproj/Localizable.strings	daily.nudge.top
-CryptoHighway/Localization/tr.lproj/Localizable.strings	daily.nudge.momentum
-CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.need.twoOptions
-CryptoHighway/Localization/tr.lproj/Localizable.strings	cryptoEquip.intro
-CryptoHighway/Localization/tr.lproj/Localizable.strings	trial.feel.topTier
-CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	pass.ledger.climbed.t.other

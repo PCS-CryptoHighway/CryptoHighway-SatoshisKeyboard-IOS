@@ -2139,7 +2139,8 @@
 /* ── StreakTutorialSheet — 2026-08-16: sayfanın TAMAMI ham İngilizceydi
    (185 satır / 34 dize / sıfır çeviri) ve StreakHub'ın ⓘ'siyle BİR
    DOKUNUŞ ötedeydi. [K]/[Ç] yasası: Streak · Omegatsu · P1X · Drop ·
-   APS · combo · tier · Leaderboard KORUNUR; chain → ZİNCİR (ölçüm:
+   APS · combo · Leaderboard KORUNUR; tier → kademe (KARAR 59 c · 123 S1, Blok 427);
+   chain → ZİNCİR (ölçüm:
    TR'de 34 "zincir" vs 8 "chain" — azınlık sürükleniyordu).
    Bölüm başlıkları dosyada BÜYÜK HARFLE durur: Swift'in
    `.uppercased()`i "i"yi "I" yapar, "İ" yapmaz — Türkçe imlâyı
@@ -2390,7 +2391,8 @@
    artık TR (ZİNCİR · EMEK · İLK ALIMDA · BAŞARILAR · DROP ÇARPANI),
    dolayısıyla aynı konvansiyon burayı da TR yapar.
    HXP sayacı `verbatim:` KALIR — orada gerekçe dil değil SAYI GRUPLAMASI.
-   [K]: Highway Pass · HXP · Tier · Gold · P1X · PREMIUM · MAX. */
+   [K]: Highway Pass · HXP · Gold · P1X · PREMIUM · MAX. Tier → KADEME
+   (KARAR 59 c · 123 S1, Blok 427: «KADEME %d» dahil). */
 "pass.tier.approaching" = "KADEME 1'E YAKLAŞIYOR";
 "pass.lane.free" = "ÜCRETSİZ";
 "pass.lane.premium" = "PREMIUM";
@@ -2437,7 +2439,8 @@
    gördüğü cümleler — F3.1: "TÜM hata metinleri [Ç]". Hepsi zaten alert
    sözleşmesine uygundu (ne oldu + ne yapılacak); çeviri o ikinci yarıyı
    korur. [K]: Gold · P1X · Laser Focus Again · PRIMAL ANCIENT ·
-   RefineMaster · Copy Scroll · Boost Scroll · Standard · tier. */
+   RefineMaster · Copy Scroll · Boost Scroll · Standard. tier → kademe
+   (KARAR 123 S1, Blok 427: «kademe tabanı»). */
 "forge.err.gold" = "Gold yetmiyor — bir Gold paketi al ya da düşüşlerden kazan.";
 "forge.err.p1x" = "Sanal $ yetmiyor — Laser Focus Again oynayarak kazan.";
 "forge.err.maxLevel" = "Bu eşya zaten PRIMAL ANCIENT (en üst seviye).";
@@ -2654,7 +2657,8 @@
    ve `terminal.simNotice` SİMÜLE çerçevesidir — ikisi de aynen korundu.
    Terminal hataları alert sözleşmesine uygun (başlık=ne oldu,
    gövde=ne yapılacak); çeviri o yapıyı bozmaz.
-   [K]: Highway Pass · HXP · Tier · Gold · Streak · Order. */
+   [K]: Highway Pass · HXP · Gold · Streak · Order. Tier → Kademe
+   (KARAR 59 c · 123 S1, Blok 427). */
 "daily.order.lead" = "%@ önde — bugün onu savun.";
 "daily.order.rank" = "%1$@ #%2$d sırada — bugün sana ihtiyaçları var.";
 "daily.header.order" = "◇  ORDER SENİ BEKLİYOR  ◇";

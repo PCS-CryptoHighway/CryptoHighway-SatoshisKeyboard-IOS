@@ -1,3 +1,12 @@
+## 2026-10-23 · iOS Blok 427-I — onay 94-I: 36 ONAY · 0 DÜZELT · 0 SOR, defter 0 (`sk-ios-kademe-427`; orkestra 3b2e4438)
+
+- Belge `DENETIM-TR-ONAY-94I-IOS-2026-10-23.md`; kapsam: 33 defter satırı + `HighwayPassView` literali + `Interchange` pending 2 satır. Okuyanın 33 yeni sha256[:12]'si yazılan baytla birebir eşit (Python, belge tablosundan).
+- Defter: 33 satır `ek391_onaysiz_tr.txt` → `ek391_onayli.txt` («Onay 94-I» başlığıyla); onaysız defter **0**. Yeni `ek391_onay94.txt` (dosya · anahtar · okunan sha).
+- Nöbet `ek_391` **Y7c**: canlı bayt sha'sı okunanla eşit · satır onaylı defterde · her k123s1 çapası sha dosyasında · ≥ 33 satır. Mutasyon M24 (bayt sapar) · M25 (sha satırı silinir) · M26 (onaysıza döner) → `ek_391_mutasyon` **33/33**; koşu sonrası çalışma ağacında mutasyon artığı 0 (alarmsız koşu).
+- Aynı commit: `tr.lproj/Localizable.strings` 4 yorum bloğu (eski 2142 · 2393 · 2440 · 2657) «tier korunur / [K] Tier» notu → «tier → kademe (KARAR 59 c · 123 S1)». Değer baytı 0 değişti.
+- Kapsam dışı (kayıt): `streak.tut.drop.4` roll → atış KARAR 123 a ailesine kalır.
+- Kanıt: tam nöbet `SK_SUNUCU_WORKTREE=Server` **✅ 489/489** (taban c74530f9) · `ek_391_mutasyon` 33/33 · ad / ev yolu 0. Swift değişmedi → build koşulmadı.
+
 ## 2026-10-23 · iOS Blok 427 — KARAR 123 S1: ekisiz tier → kademe, onay 94 (`sk-ios-kademe-427` ← `origin/sk` 775cf091 → yeniden taban **c74530f9** (414 + 397 + 429; çakışma yalnız DURUM.md); orkestra 571a6c0f)
 
 - Kök ana `Server` d28af556 (yalnız okundu). Not `KARAR-NOTU-123-DALGA-2-2026-10-23.md` §3 · §6 S1; aday baytlar onay 87 §D-1 — 33 satırın hepsi o tabloyla aynı.

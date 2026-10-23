@@ -26,6 +26,8 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
      ad, kalır. Yeni bayt çapada (`kaynak` k123s1), satırı onaysız defterde (onay 94).
      Y7b (iOS): Swift'te çevrilmeden çizilen «TIER \(n)» / «Tier \(n)» literali 0 — TR'de EN çizer; yol
      `highway.milestone.tier` biçimidir (EN «TIER %d» bayt bayt aynı, TR «KADEME %d»).
+     Y7c ONAY 94-I (iOS): `ek391_onay94.txt`deki her satırın canlı baytı okuyanın sha256[:12]'sine eşit, satır onaylı
+     defterde; her k123s1 çapası bu dosyada; dosya ≥ 33 satır (vakum).
   Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
@@ -277,6 +279,26 @@ def main() -> int:
             bulgu.append(f"Y5 defter: {sat} onaysız defterde yok (yazan çıkaramaz; onay 87 ek391_onayli.txt'ye taşır)")
         if sat in defter and sat in onayli:
             bulgu.append(f"Y5 defter: {sat} hem onaysız hem onaylı")
+    if DEPO == "iOS":
+        o94 = [l.split("\t") for l in oku_satirlar("ek391_onay94.txt")]
+        o94_sat = {f"{f}\t{k}" for f, k, _ in o94}
+        for f, k, sha in o94:
+            if f.endswith(".swift"):
+                ok = any(hashlib.sha256(v.encode()).hexdigest()[:12] == sha for v in swift_lit.get(f, set()))
+                simdi = "literal yok"
+            else:
+                v = dizin.get((f, k))
+                simdi = hashlib.sha256(v.encode()).hexdigest()[:12] if v is not None else "yok"
+                ok = simdi == sha
+            if not ok:
+                bulgu.append(f"Y7c onay 94-I baytı: {f} {k} sha {simdi} ≠ okunan {sha}")
+            if f"{f}\t{k}" not in onayli:
+                bulgu.append(f"Y7c onay 94-I: {f} {k} onaylı defterde yok")
+        for c in capa:
+            if c["kaynak"] == "k123s1" and f"{c['dosya']}\t{c['anahtar']}" not in o94_sat:
+                bulgu.append(f"Y7c onay 94-I: k123s1 çapası {c['dosya']} {c['anahtar']} sha dosyasında yok")
+        if len(o94) < 33:
+            bulgu.append(f"Y7c vakum: ek391_onay94.txt {len(o94)} satır < 33")
     if len(degerler) < VAKUM.get(DEPO, 10 ** 9):
         bulgu.append(f"V1 vakum: {DEPO} TR değer {len(degerler)} < {VAKUM.get(DEPO)}")
     if serbest < 150:
