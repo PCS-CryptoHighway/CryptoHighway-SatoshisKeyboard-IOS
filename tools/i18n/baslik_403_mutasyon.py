@@ -12,6 +12,7 @@ HEADER = CH / "NewComponents" / "Activity" / "HeaderView.swift"
 LFAGAME = CH / "View" / "Main" / "Game" / "LFAGame.swift"
 LFAPLAY = CH / "View" / "Main" / "Game" / "LFAPlayView.swift"
 DELTA = CH / "Components" / "Animations" / "BalanceDeltaWatcher.swift"
+MOD = CH / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
 TR = CH / "Localization" / "tr.lproj" / "Localizable.strings"
 EN = CH / "Localization" / "en.lproj" / "Localizable.strings"
 
@@ -31,8 +32,12 @@ MUTASYON = [
      '("page.cryptoEquipment", "CRYPTO EQUIPMENT"),\n', '', True),
     ("M6 yeni literal yaprak eklenir (Z2)", HEADER,
      'case "ETH DETAIL":           return (.deep, "ETH")', 'case "ETH DETAIL":           return (.deep, "WIDGET")', True),
-    ("M7 FORGE istisnası erken söner (Z2 bayat istisna; Ö-5 ayrı blok)", HEADER,
-     'return (.ledger, "FORGE")', 'return (.ledger, AppLocale.t("page.quantumForge"))', True),
+    ("M7 FORGE kırpığı geri döner (Z2 literal + Z1 iki dil; Ö-5 ters kural)", HEADER,
+     'return (.ledger, AppLocale.t("page.quantumForge").buyukHarf(.dil))', 'return (.ledger, "FORGE")', True),
+    ("M15 mod kartı «LFA Equipment» literaline döner (B3)", MOD,
+     'case .equipment:   return AppLocale.t("LFA Equipment")', 'case .equipment:   return "LFA Equipment"', True),
+    ("M16 ikiz «LFA Teçhizatı» TR baytı kayar (Z4)", TR,
+     '"LFA Equipment" = "LFA Teçhizatı";', '"LFA Equipment" = "LFA Ekipmanı";', True),
     ("M8 ikiz TR baytı kayar (Z4 + Z1 TR)", TR,
      '"terminal.tab.item" = "Eşya";', '"terminal.tab.item" = "Öğe";', True),
     ("M9 EN ikizi kayar → EN zinciri değişir (Z4 + Z1 EN)", EN,
