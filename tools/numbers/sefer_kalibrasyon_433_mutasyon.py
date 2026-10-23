@@ -18,6 +18,11 @@ METIN = UYG / "Components" / "Sefer" / "SeferMetin.swift"
 TR = UYG / "Localization" / "tr.lproj" / "Sefer.strings"
 EN_BEK = KOK / "ContentPacks" / "sefer" / "Sefer.en.strings.pending"
 DEFTER = KOK / "tools" / "i18n" / "kalib433_onaysiz_tr.txt"
+ONAYLI = KOK / "tools" / "i18n" / "kalib433_onayli.txt"
+DEFTER_110 = KOK / "tools" / "i18n" / "karar110_onaysiz_tr.txt"
+UY_EN = UYG / "Localization" / "en.lproj" / "SKUyanis.strings"
+DEFTER_SON = "Defter 0 satır.\n"
+ONAYLI_TOP = "CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.calibration.error.top\t306d403e629a\t9fe15607b908\n"
 
 DUGME_DALI = "} else if let k = d.kalibrasyon, k.pencere == nil, b.basamak == k.basamak + 1 {"
 POST_GOVDE = ("let publisher: AnyPublisher<SeferKalibrasyonZarfi, APIError> = client.send(\n"
@@ -57,17 +62,25 @@ MUTASYON = [
      "    /// ⚠ CANLI SAYAÇ SATIRI BİLEREK BASILMIYOR.\n    /// KARAR 128 (Server 421): sayaç doğdu", True),
     ("M14 kalibrasyon hatası kartta çizilmez (H1)", GORUNUM,
      "            if let hata = vm.kalibrasyonHatasi { hataBlogu(hata) }\n", "", True),
-    ("M15 TR satırı defterden sapar (K1 bayat)", TR,
+    ("M15 TR satırı onay 97 sha'sından sapar (K1)", TR,
      '"Kalibrasyon en üst basamakta."', '"Kalibrasyon en tepede."', True),
     ("M16 bekleyen EN canlıdan sapar (T1)", EN_BEK,
      '"Calibration is at its top rung."', '"Calibration is at the top."', True),
     ("M17 EN yedeği tablodan sapar (T1)", METIN,
      '"sefer.calibration.error.top": "Calibration is at its top rung."',
      '"sefer.calibration.error.top": "Calibration is at the top."', True),
-    ("M18 defterde çapasız satır (K1)", DEFTER,
-     "CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.calibration.error.top\t",
-     "CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.calibration.title\tKALİBRASYON\n"
-     "CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.calibration.error.top\t", True),
+    ("M18 onaylı (onay 97) satır onaysız deftere döner (K1 ters kural)", DEFTER, DEFTER_SON,
+     DEFTER_SON + "CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.calibration.error.top\tKalibrasyon en üst basamakta.\n",
+     True),
+    ("M19 onaylı defterden satır düşer (K1)", ONAYLI, ONAYLI_TOP, "", True),
+    ("M20 onaylı defterde sha bozulur (K1)", ONAYLI, ONAYLI_TOP, ONAYLI_TOP.replace("306d403e629a", "306d403e6290"), True),
+    ("M21 cüzdan etiketi karar110 defterine döner (K1 ters kural)", DEFTER_110,
+     "# Onay 97 (DENETIM-TR-ONAY-97-KALIB-2026-10-23)",
+     "CryptoHighway/Localization/tr.lproj/SKUyanis.strings\tuyanis.cuzdan.hareket.SEFER_KALIBRASYON\tSefer kalibrasyonu\n"
+     "# Onay 97 (DENETIM-TR-ONAY-97-KALIB-2026-10-23)", True),
+    ("M22 cüzdan EN etiketi onay 97 sha'sından sapar (K1)", UY_EN,
+     '"uyanis.cuzdan.hareket.SEFER_KALIBRASYON" = "Outbound calibration";',
+     '"uyanis.cuzdan.hareket.SEFER_KALIBRASYON" = "Outbound tuning";', True),
     # Kontroller — anlamı değiştirmeyen düzenleme yeşil kalır.
     ("C1 VM yorumu değişir", VM,
      "/// Kalibrasyon yatırımı uçuşta", "/// Kalibrasyon yatırımı uçuşta (kontrol)", False),

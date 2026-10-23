@@ -182,4 +182,4 @@
 # CoachmarkText.tr[inventory.filters].body) → silindi; DÜZELT 0. Defter 0 satır. Nöbette ONAY_369_L4 7 anahtar
 # (unvan_369_guard U12 ters kural: deftere dönerse ya da değer U11 çapasından saparsa 🔴).
 # iOS Blok 433-I (KARAR 128; Server 421 `SEFER_KALIBRASYON` cüzdan geçmişinde görünür tür): etiket, web'de yok (IOS_EK).
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEFER_KALIBRASYON	Sefer kalibrasyonu
+# Onay 97 (DENETIM-TR-ONAY-97-KALIB-2026-10-23): SEFER_KALIBRASYON ONAY → `kalib433_onayli.txt` (onay 97 · sha); cuzdan_gecmisi_363 ONAY97 ters kural.

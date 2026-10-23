@@ -1,0 +1,6 @@
+# 433-I onaylı satırlar — onay 97 · 2026-10-23 · 3 ONAY · 0 DÜZELT (DENETIM-TR-ONAY-97-KALIB-2026-10-23.md).
+# Sütunlar: TR tablo · anahtar · sha256[:12] TR · sha256[:12] EN. Ters kural: satır onaysız deftere dönerse ya da
+# tablo baytı sha'dan saparsa 🔴 (tools/numbers/sefer_kalibrasyon_433_guard.py K1; cüzdan satırı ayrıca ONAY97).
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.calibration.error.windowOpen	6aa53c1a0ace	2601f8bc7ca9
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.calibration.error.top	306d403e629a	9fe15607b908
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEFER_KALIBRASYON	f83249979990	6bca84a2f82e

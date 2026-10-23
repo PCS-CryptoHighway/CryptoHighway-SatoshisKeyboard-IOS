@@ -291,6 +291,12 @@ ONAY63: dict[str, str] = {
 }
 # Onay 64 (DENETIM-TR-ONAY-64-IOS-2026-10-16 §A, başka göz; KARAR 81 c): onay 63 §B'nin 4 DÜZELT satırı 4/4 ONAY →
 # defterden çıktı (defter 0). Ters kural + çivili bayt (ONAY63 ile aynı kural).
+# Onay 97 (DENETIM-TR-ONAY-97-KALIB-2026-10-23, başka göz): iOS Blok 433-I'nin SEFER_KALIBRASYON etiketi ONAY →
+# defterden çıktı; aynı ters kural (TR değer çivili bayt; sha `kalib433_onayli.txt` + sefer_kalibrasyon_433_guard K1).
+ONAY97: dict[str, str] = {
+    "uyanis.cuzdan.hareket.SEFER_KALIBRASYON": "Sefer kalibrasyonu",
+}
+
 ONAY64: dict[str, str] = {
     "uyanis.cuzdan.hareket.SK_LFK_FORGE_COST": "LFK + ve reforge vuruşu",
     "uyanis.cuzdan.hareket.SK_M4_COSMETIC": "Kozmetik ödülü",
@@ -620,7 +626,8 @@ def main() -> int:
     # K1 defter
     defter = defter_oku()
     yeni_tr = [a for a in tr if a.startswith("uyanis.cuzdan.hareket") or a.startswith("uyanis.cuzdan.kalem")]
-    onayli = {**{a: (63, v) for a, v in ONAY63.items()}, **{a: (64, v) for a, v in ONAY64.items()}}
+    onayli = {**{a: (63, v) for a, v in ONAY63.items()}, **{a: (64, v) for a, v in ONAY64.items()},
+              **{a: (97, v) for a, v in ONAY97.items()}}
     for a in yeni_tr:
         if a in onayli:
             # Onay 63/64: onaylı satır defterde olmaz (ters kural), değeri onaylanan baytla çivili.
@@ -639,12 +646,12 @@ def main() -> int:
     for a, (n, _v) in onayli.items():
         if a not in tr:
             bulgu.append(f"K1 onaylı (onay {n}) {a} TR tablodan düştü")
-    # Blok 433-I: sheet TR = onaylı 78 + onaysız defterdeki satırlar (SEFER_KALIBRASYON etiketi).
+    # Blok 433-I: sheet TR = onaylı (63 · 64 · 97) + onaysız defterdeki satırlar.
     defterde = sum(1 for (g, a) in defter if g == TR_AD and a in yeni_tr)
-    if len(ONAY63) != 74 or len(ONAY64) != 4 or set(ONAY63) & set(ONAY64) or len(onayli) != 78 \
-            or len(yeni_tr) != 78 + defterde:
-        bulgu.append(f"V1 VAKUM onaylı 63 {len(ONAY63)} ≠ 74 · 64 {len(ONAY64)} ≠ 4 · toplam {len(onayli)} ≠ 78 · "
-                     f"sheet TR {len(yeni_tr)} ≠ 78 + defter {defterde}")
+    if len(ONAY63) != 74 or len(ONAY64) != 4 or len(ONAY97) != 1 or set(ONAY63) & set(ONAY64) \
+            or len(onayli) != 79 or len(yeni_tr) != 79 + defterde:
+        bulgu.append(f"V1 VAKUM onaylı 63 {len(ONAY63)} ≠ 74 · 64 {len(ONAY64)} ≠ 4 · 97 {len(ONAY97)} ≠ 1 · "
+                     f"toplam {len(onayli)} ≠ 79 · sheet TR {len(yeni_tr)} ≠ 79 + defter {defterde}")
 
     # V1
     if len(en) < 150:
