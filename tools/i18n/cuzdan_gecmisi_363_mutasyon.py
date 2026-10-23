@@ -103,8 +103,13 @@ MUTASYON = [
      "    'EVENT_REWARD': ('Live Events reward', 'Canlı Etkinlikler ödülü'),",
      "    'EVENT_REWARD': ('Live Event reward', 'Canlı Etkinlik ödülü'),", True),
     ("M26 web'in adladığı tür IOS_EK'e geri yazılır (W1 IOS_EK artık web'de)", NOBET,
-     "IOS_EK: dict[str, tuple[str, str]] = {\n}",
-     "IOS_EK: dict[str, tuple[str, str]] = {\n    'SK_TRAIN_REWARD': ('Train reward', 'Train ödülü'),\n}", True),
+     "    'SEFER_KALIBRASYON': ('Outbound calibration', 'Sefer kalibrasyonu'),\n}",
+     "    'SEFER_KALIBRASYON': ('Outbound calibration', 'Sefer kalibrasyonu'),\n"
+     "    'SK_TRAIN_REWARD': ('Train reward', 'Train ödülü'),\n}", True),
+    # Blok 433-I: SEFER_KALIBRASYON (web'de yok, IOS_EK) etiketi TR tabloda sapar → IOS_EK + K1 bayat.
+    ("M26b SEFER_KALIBRASYON TR etiketi sapar (W1 IOS_EK + K1)", TR,
+     '"uyanis.cuzdan.hareket.SEFER_KALIBRASYON" = "Sefer kalibrasyonu";',
+     '"uyanis.cuzdan.hareket.SEFER_KALIBRASYON" = "Sefer ayarı";', True),
     # Onay 69 D-2 (orkestra KARARI): bölümün 404 hâli bayrak-kapalı sözü; bağlama kartı kendi sözünü korur.
     ("M27 bölümün 404 hâli bağlama sözüne döner (S1 onay 69 D-2)", GORUNUM,
      "(servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin)",

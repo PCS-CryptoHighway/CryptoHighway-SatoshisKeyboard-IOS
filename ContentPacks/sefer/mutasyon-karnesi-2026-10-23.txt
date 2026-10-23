@@ -5,10 +5,10 @@ sunucu deposu: OKUNUR, YAZILMAZ (ma2 yalnız kökü yok sayar)
 M0   taban                                          → exit 0  🟢
       | ══════════════════════════════════════════════════════════════════════════
       | THE OUTBOUND (SEFER) — iOS içerik nöbeti
-      |   kalem: 24 · dize: 98 · hareket anı: 8 · görünen metin: 163 · sefer swift: 1 · dış çağrı: 2 · swiftc: 2.7 sn
+      |   kalem: 26 · dize: 102 · hareket anı: 8 · görünen metin: 171 · sefer swift: 1 · dış çağrı: 2 · swiftc: 3.0 sn
       |   sunucu kökü: Server
       | ══════════════════════════════════════════════════════════════════════════
-      | ✅ TEMİZ — on üç yasa tutuyor · 98 dize · ayna ≡ sunucu · çekirdek koştu
+      | ✅ TEMİZ — on üç yasa tutuyor · 102 dize · ayna ≡ sunucu · çekirdek koştu
       | ⓘ kök Server · SK_SUNUCU_WORKTREE
 MA1   yollar[0] kanalsız kalır                       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
       | 🔴 Y1 · yollar/sefer.road.YAKIN_YOL: `kanal` YOK — kanalsız içerik üretilmez
