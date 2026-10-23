@@ -1,0 +1,9 @@
+### once-1 basla 23:52:13 · load averages: 16.46 18.45 19.31 · 5433 ok · 6380 ok · /health 0.267305s
+### once-1 bitti 00:48:52 · 2 passed · 0 kırmızı · K4 fetchEquippedItems cagri 4 fetchEquippedItems cagri 4 
+### sonra-1 basla 00:48:52 · load averages: 8.41 13.84 21.99 · 5433 ok · 6380 ok · /health 0.527027s
+### sonra-1 bitti 01:02:22 · 2 passed · 0 kırmızı · K4 fetchEquippedItems cagri 2 fetchEquippedItems cagri 2 
+### once-2 basla 01:02:22 · load averages: 21.92 26.30 23.43 · 5433 ok · 6380 ok · /health 0.558948s
+### once-2 bitti 01:19:44 · 2 passed · 0 kırmızı · K4 fetchEquippedItems cagri 4 fetchEquippedItems cagri 4 
+### sonra-2 basla 01:19:44 · load averages: 10.83 19.15 22.29 · 5433 ok · 6380 ok · /health 0.578972s
+### sonra-2 bitti 01:58:58 · 2 passed · 0 kırmızı · K4 fetchEquippedItems cagri 2 fetchEquippedItems cagri 2 
+### HEPSI BITTI 01:58:58

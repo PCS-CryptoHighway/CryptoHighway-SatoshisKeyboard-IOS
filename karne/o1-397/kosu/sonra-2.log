@@ -1,0 +1,222 @@
+sim 8F838122-7454-47D9-A1B8-EE4724D1C49B · başla 01:19:45 · load averages: 10.61 18.97 22.20
+iz kipi hafif · tetik dunya-fun-dokun-son → dur pro-activity-dokun-son · üst sınır 120s
+── EN · uygulama pid 90923 · xctrace(hafif) pid 93044 · tetik 01:22:40 · test pid 90843 · load averages: 8.51 14.37 19.69
+Starting recording with the Blank template and Time Profiler, Hangs Instruments. Attaching to: CryptoHighway (90923). Time limit: 120.0 s
+Ctrl-C to stop the recording
+EN dur damgası 'pro-activity-dokun-son' 01:23:21
+Stopping recording...
+Run issues were detected (trace is still ready to be viewed):
+* [Warning] This configuration of instruments creates 1 table without a known input source.
+
+	* [Warning] Recovery Suggestion: This could be due to a missing package, or an error in a package under development.
+
+Recording completed. Saving output file...
+Output file saved as: sonra-2-EN.trace
+EN xctrace çıkış 0 · iz  25M · 01:23:26
+EN test çıkış 0 · 01:33:29 · load averages: 37.71 39.17 32.72
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaEN]' passed (217.242 seconds).
+EN K4 satırları: 2 → sonra-2-EN-sk-k4.txt
+K4 sayac · dil en · anahtarlar kimlik,sayac · pencere 6 s · LFA yayin 19 (ilk 1 s: 19) · fetchEquippedItems cagri 2 (atlanan 0) · yayin ms [343 343 343 344 344 344 423 423 423 423 423 423 423 424 424 424 424 424 424] · esya ms [343 344]
+K4 kimlik · dil en · anahtarlar kimlik,sayac · activity dogum [-1] olum [] · lfabutton dogum [151] olum [] · lfaequip dogum [86] olum [] · cryptoview dogum [-17588] olum [331] · gorev [cryptoview:bas -17526 · cryptoview:uyan/- -17526 · lfabutton:bas 172 · lfabutton:uyan/- 172 · activity:bas 173 · activity:uyan/- 173 · lfaequip:bas 173 · lfaequip:uyan/- 173] · ustcam terminal[-199765:fx3] train[-126433:f] keyboard[-101716:f] signal[-77669:f] pro[-17584:t -62:f] · icerik terminal[-199874:kokx2 -142563:cipx9] train[-199874:kokx11] keyboard[-199874:kokx11] signal[-199874:kokx11] pro[-199875:kokx9 -62:cipx2] · kok onAppear 1
+── TR · uygulama pid 98634 · xctrace(hafif) pid 2599 · tetik 01:47:44 · test pid 98466 · load averages: 13.59 22.74 28.04
+Starting recording with the Blank template and Time Profiler, Hangs Instruments. Attaching to: CryptoHighway (98634). Time limit: 120.0 s
+Ctrl-C to stop the recording
+TR dur damgası 'pro-activity-dokun-son' 01:48:26
+Stopping recording...
+Run issues were detected (trace is still ready to be viewed):
+* [Warning] This configuration of instruments creates 1 table without a known input source.
+
+	* [Warning] Recovery Suggestion: This could be due to a missing package, or an error in a package under development.
+
+Recording completed. Saving output file...
+Output file saved as: sonra-2-TR.trace
+TR xctrace çıkış 0 · iz  26M · 01:48:32
+TR test çıkış 0 · 01:58:35 · load averages: 77.88 43.49 33.25
+Test Case '-[CryptoHighwayUITests.Kaydirma219Olcum testKaydirmaTR]' passed (227.363 seconds).
+TR K4 satırları: 2 → sonra-2-TR-sk-k4.txt
+K4 sayac · dil tr · anahtarlar kimlik,sayac · pencere 6 s · LFA yayin 19 (ilk 1 s: 19) · fetchEquippedItems cagri 2 (atlanan 0) · yayin ms [412 412 412 414 414 414 554 554 554 593 593 594 594 594 594 594 642 642 642] · esya ms [412 414]
+K4 kimlik · dil tr · anahtarlar kimlik,sayac · activity dogum [-2] olum [] · lfabutton dogum [179] olum [] · lfaequip dogum [105] olum [] · cryptoview dogum [-18685] olum [396] · gorev [cryptoview:bas -18616 · cryptoview:uyan/- -18616 · lfabutton:bas 205 · lfabutton:uyan/- 205 · activity:bas 207 · activity:uyan/- 207 · lfaequip:bas 207 · lfaequip:uyan/- 207] · ustcam terminal[-208316:fx3] train[-129615:f] keyboard[-104417:f] signal[-79656:f] pro[-18681:t -2:f] · icerik terminal[-208457:kokx2 -146346:cipx9] train[-208457:kokx11] keyboard[-208457:kokx11] signal[-208457:kokx11] pro[-208458:kokx9 -94:cipx2] · kok onAppear 1
+
+== sonra-2-EN.trace · damga 41
+  fun-terminal-dikey             30.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-ray                         8.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-events-dokun                3.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  fun-events-dikey               13.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-train-dokun               4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2248 ms (XCUITest yoklaması dahil)
+  train-ray                       6.3 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  train-dikey                    13.6 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-keyboard-dokun            4.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2209 ms (XCUITest yoklaması dahil)
+  keyboard-ray                    6.1 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  keyboard-dikey                 13.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-signal-dokun              4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2309 ms (XCUITest yoklaması dahil)
+  signal-ray                      6.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  signal-dikey                   24.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-fun-dokun                 4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2313 ms (XCUITest yoklaması dahil)
+  fun-ray                         6.1 s ·   60.6 ms/s · en uzun blok  803 ms · hang 0
+  fun-dikey                      13.2 s ·  127.7 ms/s · en uzun blok 1153 ms · hang 0
+  dunya-pro-dokun                 5.0 s ·  206.8 ms/s · en uzun blok  457 ms · hang 298 ms · dokunuş → Selected 2534 ms (XCUITest yoklaması dahil)
+  pro-ray                        12.1 s ·  201.1 ms/s · en uzun blok 1268 ms · hang 0
+  pro-activity-dokun              3.3 s ·  248.7 ms/s · en uzun blok  852 ms · hang 415 ms, 101 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  AÇILIŞ DIŞI 191.3 s: hang 3 — 17.5s 298 ms Microhang, 35.1s 415 ms Microhang, 35.5s 101 ms Brief Unresponsiveness
+  hang sınıfı (koşan % < 50 = Mac yükü):
+      17.5s  298 ms · koşan  269 ms ( 90%) · metadata   32 · a11y    3 · ilk kurulum (metadata)   · dunya-pro-dokun-bas
+      35.1s  415 ms · koşan  407 ms ( 98%) · metadata   86 · a11y    6 · ilk kurulum (metadata)   · pro-activity-dokun-bas
+      35.5s  101 ms · koşan  100 ms ( 99%) · metadata    2 · a11y    1 · uygulama                 · pro-activity-dokun-bas
+  hang 17.5s 298 ms · pay (ms): öteki 164 · conformance 84 · metadata 18 · a11y 3
+    yaprak (self):
+         84 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+         10 ms  <deduplicated_symbol>
+          9 ms  find(_:key:filter:)
+          8 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+          4 ms  AG::Graph::propagate_dirty(AG::AttributeID)
+          3 ms  __CF_IS_OBJC
+          3 ms  argb32_shade_axial_RGB
+          2 ms  swift_getTypeByMangledNodeImpl(swift::MetadataRequest, swift::Demangle::__runtime::Demangler&, swift::Demangle
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        158 ms  specialized static UIApplicationDelegate.main()
+         24 ms  (uygulama çerçevesi yok)
+         24 ms  closure #1 in FocusChamberEnvironment.body.getter
+         13 ms  @nonobjc UIImage.init(data:scale:)
+          6 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          4 ms  specialized static AppLocale.t(_:value:)
+          3 ms  __swift_instantiateConcreteTypeFromMangledNameAbstractV2
+          3 ms  KFImage.ImageBinder.loadedImage.setter
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+         16 ms  specialized static Published.access<A>(_:keyPath:storage:)
+         14 ms  specialized TupleTypeDescription.init(_:)
+         13 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+         11 ms  BodyAccessor.makeBody(container:inputs:fields:)
+          4 ms  Button.body.getter
+          3 ms  ObservableObject<>.applyFields(_:_:type:)
+          2 ms  specialized DefaultStringInterpolation.appendInterpolation<A>(_:)
+          2 ms  static CoreViewRepresentable._makeView(view:inputs:)
+  hang 35.1s 415 ms · pay (ms): öteki 255 · conformance 120 · metadata 26 · a11y 6
+    yaprak (self):
+        120 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+         12 ms  <deduplicated_symbol>
+          8 ms  _platform_memmove
+          8 ms  AGGraphGetInputValue
+          7 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+          6 ms  find(_:key:filter:)
+          6 ms  AG::Graph::UpdateStack::update()
+          5 ms  argb32_shade_axial_RGB
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        308 ms  specialized static UIApplicationDelegate.main()
+         38 ms  AchievementsViewModel.achievements.setter
+         16 ms  (uygulama çerçevesi yok)
+          6 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          4 ms  <deduplicated_symbol>
+          3 ms  static AppLocale.t(_:)
+          3 ms  static DurustSeri.tarihCoz(_:)
+          2 ms  __swift_instantiateConcreteTypeFromMangledNameAbstractV2
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+         61 ms  BodyAccessor.makeBody(container:inputs:fields:)
+         22 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+         13 ms  specialized TupleTypeDescription.init(_:)
+          8 ms  AG::swift::metadata::mangled_type_name_ref(char const*, bool, AG::swift::metadata::ref_kind*) const
+          6 ms  specialized static Published.access<A>(_:keyPath:storage:)
+          2 ms  static InvalidatableAttributeDescriptor.cachedConformance(of:)
+          1 ms  ObservableObject<>.applyFields(_:_:type:)
+          1 ms  static CoreViewRepresentable._makeView(view:inputs:)
+  hang 35.5s 101 ms · pay (ms): öteki 92 · metadata 5 · conformance 2 · a11y 1
+    yaprak (self):
+          5 ms  argb32_image_mark
+          5 ms  argb32_shade_axial_RGB
+          3 ms  AG::Subgraph::update(unsigned int)
+          3 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+          2 ms  swift_retain_x8
+          2 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+          2 ms  __open
+          2 ms  UnaryLayoutEngine.childPlacement(at:)
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+         95 ms  specialized static UIApplicationDelegate.main()
+          1 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          1 ms  UserViewModel.userItems.setter
+          1 ms  specialized static IdentityAppearanceSlot.kalibiTazele(items:toren:)
+          1 ms  static AppLocale.t(_:)
+          1 ms  static DurustSeri.tarihCoz(_:)
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+          2 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+  izin tamamı hang: 17.5s 298 ms, 35.1s 415 ms, 35.5s 101 ms
+
+== sonra-2-TR.trace · damga 41
+  fun-terminal-dikey             33.5 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-ray                         9.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  fun-events-dokun                3.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected ölçülemedi (çip izi yok)
+  fun-events-dikey               13.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-train-dokun               4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2246 ms (XCUITest yoklaması dahil)
+  train-ray                       6.5 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  train-dikey                    13.9 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-keyboard-dokun            4.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2205 ms (XCUITest yoklaması dahil)
+  keyboard-ray                    6.2 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  keyboard-dikey                 13.7 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-signal-dokun              4.9 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2356 ms (XCUITest yoklaması dahil)
+  signal-ray                      7.0 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  signal-dikey                   24.6 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0
+  dunya-fun-dokun                 4.8 s ·    0.0 ms/s · en uzun blok    0 ms · hang 0 · dokunuş → Selected 2298 ms (XCUITest yoklaması dahil)
+  fun-ray                         6.3 s ·   16.9 ms/s · en uzun blok  251 ms · hang 0
+  fun-dikey                      13.4 s ·  153.9 ms/s · en uzun blok 1368 ms · hang 0
+  dunya-pro-dokun                 5.1 s ·  230.4 ms/s · en uzun blok  839 ms · hang 320 ms · dokunuş → Selected 2580 ms (XCUITest yoklaması dahil)
+  pro-ray                        13.0 s ·  213.4 ms/s · en uzun blok 2052 ms · hang 0
+  pro-activity-dokun              3.4 s ·  314.3 ms/s · en uzun blok 1709 ms · hang 582 ms · dokunuş → Selected ölçülemedi (çip izi yok)
+  AÇILIŞ DIŞI 200.1 s: hang 2 — 16.0s 320 ms Microhang, 34.7s 582 ms Hang
+  hang sınıfı (koşan % < 50 = Mac yükü):
+      16.0s  320 ms · koşan  288 ms ( 90%) · metadata   34 · a11y    2 · ilk kurulum (metadata)   · dunya-pro-dokun-bas
+      34.7s  582 ms · koşan  569 ms ( 98%) · metadata  129 · a11y    8 · ilk kurulum (metadata)   · pro-activity-dokun-bas
+  hang 16.0s 320 ms · pay (ms): öteki 172 · conformance 94 · metadata 20 · a11y 2
+    yaprak (self):
+         94 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+          7 ms  find(_:key:filter:)
+          6 ms  AG::Graph::propagate_dirty(AG::AttributeID)
+          6 ms  AG::Subgraph::update(unsigned int)
+          6 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+          5 ms  <deduplicated_symbol>
+          4 ms  argb32_shade_axial_RGB
+          3 ms  getCache(swift::TargetTypeContextDescriptor<swift::InProcess> const&)
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        161 ms  specialized static UIApplicationDelegate.main()
+         30 ms  (uygulama çerçevesi yok)
+         29 ms  closure #1 in FocusChamberEnvironment.body.getter
+         16 ms  @nonobjc UIImage.init(data:scale:)
+          7 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          4 ms  KFImage.ImageBinder.loadedImage.setter
+          3 ms  __swift_instantiateConcreteTypeFromMangledNameAbstractV2
+          2 ms  MainFlowRouter.proSelectedCoin.getter
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+         18 ms  specialized TupleTypeDescription.init(_:)
+         17 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+         15 ms  specialized static Published.access<A>(_:keyPath:storage:)
+         13 ms  BodyAccessor.makeBody(container:inputs:fields:)
+          5 ms  ObservableObject<>.applyFields(_:_:type:)
+          5 ms  Button.body.getter
+          2 ms  specialized DefaultStringInterpolation.appendInterpolation<A>(_:)
+          2 ms  static CoreViewRepresentable._makeView(view:inputs:)
+  hang 34.7s 582 ms · pay (ms): öteki 352 · conformance 159 · metadata 50 · a11y 8
+    yaprak (self):
+        159 ms  swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::Ta
+         18 ms  <deduplicated_symbol>
+         14 ms  swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const
+         13 ms  AG::Graph::UpdateStack::update()
+         13 ms  AGGraphGetInputValue
+         11 ms  argb32_shade_axial_RGB
+          9 ms  UnaryLayoutEngine.childPlacement(at:)
+          6 ms  UnaryLayoutEngine.sizeThatFits(_:)
+    uygulama çerçevesi (yaprağa en yakın CryptoHighway):
+        446 ms  specialized static UIApplicationDelegate.main()
+         44 ms  AchievementsViewModel.achievements.setter
+         21 ms  (uygulama çerçevesi yok)
+          8 ms  __swift_instantiateConcreteTypeFromMangledNameV2
+          7 ms  <deduplicated_symbol>
+          4 ms  __swift_instantiateConcreteTypeFromMangledNameAbstractV2
+          3 ms  static DurustSeri.tarihCoz(_:)
+          2 ms  specialized ForEach<>.init(_:content:)
+    conformance çağıranı (çalışma zamanı dışındaki ilk çerçeve):
+         91 ms  BodyAccessor.makeBody(container:inputs:fields:)
+         27 ms  closure #4 in static DynamicPropertyCache.fields(of:for:)
+         16 ms  specialized TupleTypeDescription.init(_:)
+          9 ms  AG::swift::metadata::mangled_type_name_ref(char const*, bool, AG::swift::metadata::ref_kind*) const
+          6 ms  specialized static Published.access<A>(_:keyPath:storage:)
+          3 ms  static InvalidatableAttributeDescriptor.cachedConformance(of:)
+          2 ms  ObservableObject<>.applyFields(_:_:type:)
+          1 ms  static CoreViewRepresentable._makeView(view:inputs:)
+  izin tamamı hang: 16.0s 320 ms, 34.7s 582 ms

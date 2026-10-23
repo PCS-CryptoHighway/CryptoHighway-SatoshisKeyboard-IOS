@@ -1,3 +1,11 @@
+## 2026-10-23 · iOS Blok 397 · O1'in ms kazancı — Pro › ACTIVITY önce ↔ sonra (dal `sk-ios-o1-397` ← `origin/sk` 5272bb72, worktree `../IOS-o1-397`; Opus 5.5 · High; orkestra 571a6c0f) · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` › Blok 397) · ürün davranışı DEĞİŞMEDİ
+- **Betik** `d20009bb`: `SK_IZ_MODU=hafif` (sistem kipinin tetik → dur penceresi, yalnız Time Profiler + Hangs; iz 24–27 MB) + kapı ortamla sıkılaşır (`SK_YUK_ESIK` · `SK_YUK_PENCERE=5` · `SK_SAGLIK_URL`); varsayılan aynen. `k4_ablation` · `ilk_dokunus` · `lg_isitma` nöbetleri ✅, `k4-sayac` 11/11.
+- **Ölçüm** (karne `karne/o1-397/HANG.md`; önce e3e80acc · sonra 5272bb72, ikisi imzalı Release + `SK_K4_ABLATION`, klon sim SK-ustcam-381; 2 koşu × EN/TR × 2 build, 8/8 test geçti, 8/8 iz okundu; dil başına kapı 5 dk load < 30 + `/health` < 0,5 sn + db/redis; 5433 · 6380 açık): `fetchEquippedItems` önce **4** → sonra **2** (8/8). Activity ilk kurulum hang: önce 775 · 477 · 558 · 492 → sonra 439 · 656 · 415 · 582; kapılı EN −131 ms, TR +127 ms (işaret ters).
+- **Hüküm: 20 ms kapısı ÖLÇÜLEMEDİ** — aynı build/dil içi oynama 24–217 ms, aranan farktan büyük; O1 doğruluk gerekçesiyle (KARAR 119) yerinde. Gözlem: baskın hang "ilk kurulum" (metadata/conformance) türü; ikinci örnek ısınmış tipleri kurar, ms payı küçük kalabilir (ölçülmedi).
+- **Orkestra KARARI (10-23):** 20 ms ayrımı için ek koşu yapılmayacak. O1 doğruluk gerekçesiyle (KARAR 119) yerinde kalır; hüküm **"ölçülemedi"**.
+- **`sk` yeniden tabanlandı (10-23):** dal `origin/sk` **d3d45916** (iOS 415: Server 408 + 417 Sefer aynası) üstüne kendi üç commit'iyle yeniden kuruldu (`--force-with-lease`); 08a5ab5c merge'ü ve 408 öncesi Server kökü (scratchpad `server-400`) kalktı. Kanca ana `Server` köküyle.
+- Klon sim kapatıldı, dd ve geçici "önce" worktree'si (scratchpad) silindi, izler okunduktan sonra silindi. Ad / ev yolu 0.
+
 ## 2026-10-23 · iOS Blok 415 — KARAR 124 sefer boş hâl aynası, onay 98 (`sk-ios-sefer-415` ← `origin/sk` 08a5ab5c; orkestra 571a6c0f)
 
 - Kök ana `Server`: 545850dc (408) → **40af6a52** (417, onay 98 «tablo»). Tabanda `sefer_icerik_guard` 🔴 Y3 2 (`sefer.empty` TR + EN).
