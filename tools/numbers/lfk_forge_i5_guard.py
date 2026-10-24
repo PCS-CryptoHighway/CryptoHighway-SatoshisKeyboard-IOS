@@ -47,9 +47,12 @@
      kalır; forge-log `.prefix(5)`; sheet `lfk.sheet.reforges` satırını basar.
   T1 METİN — `YENI` anahtarları EN + TR `SKLfk.strings` ve `SKLfkMetin.enYedek`te;
      enYedek ≡ EN bayt.
-  T2 DEFTER — `tools/i18n/lfk-i5_onaysiz_tr.txt` (tablo · anahtar · dil · sha12)
-     her `YENI` TR satırını `SHA_TR` çivisiyle taşır; canlı TR baytı çividen
-     saparsa ya da defterde çapasız satır varsa 🔴. Onay numarasını orkestra verir.
+  T2 ONAYLI DEFTER (onay 118, `DENETIM-TR-ONAY-118-IOS-469-LFK-2026-10-24.md`) —
+     `tools/i18n/lfk-i5_onayli.txt` (tablo · anahtar · «onay 118» · sha12) her
+     `YENI` TR satırını `SHA_TR` çivisiyle taşır. TERS KURAL: canlı TR baytı
+     çividen saparsa, satır onaylıdan düşerse ya da «onay 118» atfı bozulursa,
+     onaylıda çapasız satır varsa ya da bir satır onaysız deftere
+     (`lfk-i5_onaysiz_tr.txt`, artık 0 satır) dönerse 🔴.
   V1 VAKUM — dosyalar ve Server fonksiyonları bulunur.
 
 Kullanım: `python3 tools/numbers/lfk_forge_i5_guard.py [--ios-kok P] [--sunucu-kok P]`
@@ -85,9 +88,11 @@ METIN = UYG / "SK" / "Bilesen" / "SKM4Metin.swift"
 EN = UYG / "Localization" / "en.lproj" / "SKLfk.strings"
 TR = UYG / "Localization" / "tr.lproj" / "SKLfk.strings"
 DEFTER = KOK / "tools" / "i18n" / "lfk-i5_onaysiz_tr.txt"
+ONAYLI = KOK / "tools" / "i18n" / "lfk-i5_onayli.txt"
+ONAY = "onay 118"
 TR_AD = "CryptoHighway/Localization/tr.lproj/SKLfk.strings"
 
-# Blok 469'un yeni SKLfk anahtarları → TR baytının sha256[:12] çivisi (onaysız; onayı orkestra açar).
+# Blok 469'un yeni SKLfk anahtarları → TR baytının sha256[:12] çivisi (onay 118 ile onaylı; 30 ONAY / 0 DÜZELT).
 SHA_TR: dict[str, str] = {
     "lfk.forge.reforge.value": "a3f1a57b7a8e",
     "lfk.forge.dice": "4756941a877e",
@@ -376,30 +381,35 @@ def main() -> int:
         if yd.get(a) != en.get(a):
             bulgu.append(f"T1 enYedek {a} EN tablodan farklı")
 
-    # T2 — onaysız defter + sha çivisi
+    # T2 — onaylı defter (onay 118) + sha çivisi; onaysıza dönüş 🔴
     sha = lambda v: hashlib.sha256(v.encode("utf-8")).hexdigest()[:12]
-    defter: dict[str, str] = {}
-    if not DEFTER.is_file():
-        bulgu.append(f"T2 {DEFTER.name} yok")
-    else:
-        for s in DEFTER.read_text(encoding="utf-8").splitlines():
+
+    def defter_oku(yol: Path, ucuncu: str) -> dict[str, str]:
+        d: dict[str, str] = {}
+        for s in oku(yol).splitlines():
             if not s.strip() or s.startswith("#"):
                 continue
             p = s.split("\t")
-            if len(p) != 4 or p[0] != TR_AD or p[2] != "tr":
-                bulgu.append(f"T2 defter satırı biçimsiz: {s[:70]}")
+            if len(p) != 4 or p[0] != TR_AD or (ucuncu and p[2] != ucuncu):
+                bulgu.append(f"T2 {yol.name} satırı biçimsiz: {s[:70]}")
                 continue
-            defter[p[1]] = p[3]
+            d[p[1]] = p[3]
+        return d
+
+    if not ONAYLI.is_file():
+        bulgu.append(f"T2 ONAYLI DEFTER YOK: {ONAYLI.name}")
+    defter = defter_oku(ONAYLI, ONAY)
+    onaysiz = defter_oku(DEFTER, "")
     for a in YENI:
         v = tr.get(a)
-        if v is None:
-            continue
-        if sha(v) != SHA_TR[a]:
-            bulgu.append(f"T2 {a} TR sha {sha(v)} ≠ çivi {SHA_TR[a] or '—'}")
+        if v is not None and sha(v) != SHA_TR[a]:
+            bulgu.append(f"T2 {a} TR sha {sha(v)} ≠ {ONAY} çivisi {SHA_TR[a]}")
         if defter.get(a) != SHA_TR[a]:
-            bulgu.append(f"T2 defter {a} {defter.get(a)} ≠ çivi {SHA_TR[a] or '—'}")
+            bulgu.append(f"T2 ONAYLIDA YOK/BOZUK: {a} {defter.get(a)} ≠ «{ONAY} · {SHA_TR[a]}»")
+        if a in onaysiz:
+            bulgu.append(f"T2 ONAYSIZA DÖNDÜ: {a} {DEFTER.name}te — onaylı satır onaysız defterde olamaz")
     for a in sorted(set(defter) - set(YENI)):
-        bulgu.append(f"T2 defterde çapasız satır {a}")
+        bulgu.append(f"T2 onaylı defterde çapasız satır {a}")
 
     ozet = f"kök {sunucu.name} · Server kod {len(kodlar)} · yeni anahtar {len(YENI)} · defter {len(defter)}"
     if bulgu:
@@ -409,7 +419,7 @@ def main() -> int:
         return 1
     print(f"✅ lfk_forge_i5_guard: 3 uç ≡ Server · DTO ≡ DemirciSonucu/atisDTO · {len(kodlar)} kod adıyla (hiçbiri "
           f"ulaşılamadı değil) · NO_GOLD 402'den önce, lfk rolünde · kimlik ağda kalır · çift dokunuş kapalı · zar "
-          f"sunucunun · Verify telefonda · S1–S3/S7 · {len(YENI)} anahtar EN/TR/enYedek · defter {len(defter)} sha çivili [{ozet}]")
+          f"sunucunun · Verify telefonda · S1–S3/S7 · {len(YENI)} anahtar EN/TR/enYedek · onaylı defter {len(defter)} «{ONAY}» sha çivili, onaysız 0 [{ozet}]")
     return 0
 
 
