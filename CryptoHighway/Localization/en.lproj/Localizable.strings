@@ -1810,6 +1810,8 @@
 "empty.market.cta.list" = "LIST FROM YOUR INVENTORY";
 "createstore.empty.listable.title" = "Nothing to list right now";
 "createstore.empty.listable.body" = "Your items are equipped or spoken for. Win more in LFA — Omegatsu drops feed the market.";
+/* Server 425a seviye.rules.ts SEVIYELI_ILAN_METNI — onay 101 (KARAR 130 a; Blok 437-I). */
+"market.leveled.reject" = "Only Standard +0 items can be listed on the market. Items of a higher tier or level stay in your inventory.";
 "inventory.filter.empty.title" = "No %@ items yet";
 "inventory.filter.empty.body" = "Switch filter or earn items via Omegatsu drops + Reforge.";
 "inventory.origin.line" = "WON IN LFA · OR TRADED AT TERMINAL";

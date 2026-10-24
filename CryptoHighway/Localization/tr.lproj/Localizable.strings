@@ -1768,6 +1768,8 @@
 "empty.market.cta.list" = "ENVANTERİNDEN LİSTELE";
 "createstore.empty.listable.title" = "Şu an listelenecek eşya yok";
 "createstore.empty.listable.body" = "Eşyaların kuşanılı ya da rezerve. LFA'da kazan — pazarı Omegatsu düşüşleri besler.";
+/* Server 425a seviye.rules.ts SEVIYELI_ILAN_METNI — onay 101 (KARAR 130 a; Blok 437-I). */
+"market.leveled.reject" = "Pazarda yalnız Standard +0 eşya listelenir. Kademesi ya da seviyesi daha yüksek eşya envanterinde kalır.";
 "inventory.filter.empty.title" = "Henüz %@ eşyası yok";
 "inventory.filter.empty.body" = "Filtreyi değiştir ya da Omegatsu düşüşleri + Reforge ile kazan.";
 "inventory.origin.line" = "LFA'DA KAZANILIR · TERMINAL'DE ALINIR";

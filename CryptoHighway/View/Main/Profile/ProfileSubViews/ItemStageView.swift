@@ -546,6 +546,13 @@ struct ItemStageView: View {
                 }
                 .disabled(listed)
                 .opacity(listed ? 0.55 : 1)
+            } else if item.seviyeliIlanRedi {
+                // Pazar yalnız +0 işlem görür (KARAR 130 a): düğme yok, sebebi var.
+                Text(AppLocale.t("market.leveled.reject"))
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.white.opacity(0.4))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, normalizeWidth(16))

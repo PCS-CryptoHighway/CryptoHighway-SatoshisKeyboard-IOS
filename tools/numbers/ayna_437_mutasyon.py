@@ -48,6 +48,16 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
      "reforge işlemlerine", "reforge'una", "D1"),
     ("M15 ors kapalı sözü eski bayta döner", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
      '"Klavye reforge işlemi bu hesapta', '"Klavye reforge\'u bu hesapta', "D1"),
+    ("M17 TR pazar sözü yeniden yazılır", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     '"Pazarda yalnız Standard +0', '"Pazarda sadece Standard +0', "P1"),
+    ("M18 seviyeli kural +0'ı da kapsar", "CryptoHighway/Model/UserItem.swift",
+     "level > 0 && availableQuantity > 0", "level >= 0 && availableQuantity > 0", "P2"),
+    ("M19 eşya sahnesi sözü susturur", "CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift",
+     "} else if item.seviyeliIlanRedi {", "} else if item.seviyeliIlanRedi && false {", "P2"),
+    ("M20 Caravan boş durumu eski sebebe döner", "CryptoHighway/Components/Silkroad/CreateStoreItem.swift",
+     '? "market.leveled.reject" : "createstore.empty.listable.body"', '? "createstore.empty.listable.body" : "createstore.empty.listable.body"', "P2"),
+    ("M21 Terminal SELL sunucu sözünü atlar", "CryptoHighway/ViewModel/MarketPlaceViewModel.swift",
+     "self.isSellAnItemError = appError.localizedMessage", "self.isSellAnItemError = appError.message", "P3"),
     ("M16 ⓘ defter vakumu (94-S satırı düşer)", ONAYLI, "\tsayfalar/vote.weight/nasil[0]\t", "\tsayfalar/vote.weight/nasil[0]-\t", "D1"),
 ]
 
