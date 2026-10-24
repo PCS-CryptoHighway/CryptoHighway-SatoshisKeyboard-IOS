@@ -45,6 +45,12 @@ struct Position: Decodable, Identifiable {
     /// Sunucudan gelen GEÇERLİ TP/SL bandı (additive). Eski backend göndermez →
     /// nil → sheet bandı göstermez; doğrulama HER HÂLDE sunucuda kalır.
     let tpSlBand: TpSlBand?
+    /// Satırın kural sürümü (`SK_1` · `CH_13`; Blok 455-b, additive). `pnlUsd`'nin
+    /// nasıl hesaplandığını söyler (`KlasikPnlKurali`). Eski sunucu göndermez → nil.
+    var rulesVersion: String? = nil
+    /// Harvest ile önceden ödenmiş kâr (P1X, Decimal metni; Blok 455-b, additive).
+    /// CH_13 canlı tikinde düşülür (Server `payablePnl`). Eski sunucu → nil.
+    var settledP1x: String? = nil
 }
 
 /// TP/SL için sunucunun kabul ettiği aralık. Sayılar sunucudan gelir; istemci

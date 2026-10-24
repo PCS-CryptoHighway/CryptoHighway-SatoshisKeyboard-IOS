@@ -160,31 +160,13 @@ final class PositionsViewModel: ObservableObject {
             let pos = openPositions[i]
             // Symbol format: SOLUSD → SOL
             let sym = pos.symbol.replacingOccurrences(of: "USD", with: "")
-            guard let currentPrice = prices[sym],
-                  let entryPrice = Double(pos.entryPrice),
-                  entryPrice > 0 else { continue }
-
-            let leverage = Double(pos.leverage ?? 1)
-            let margin = Double(pos.marginUsd) ?? 0
-
-            let priceDiff: Double
-            // Dal artık kelimeye değil ÇÖZÜLMÜŞ YÖNE bağlı: additive
-            // `direction` varsa o, yoksa donmuş `side` (SideFormatter).
-            //
-            // İSPAT — mevcut satırların hesabı DEĞİŞMEZ: bir ATTACK satırı
-            // eski backend'de telde "LONG" gelir → `direction` yok → legacy
-            // tablo "LONG" ⇒ short → (entry−current). Eski kodun `else` dalı da
-            // (entry−current) veriyordu. Yeni backend'de aynı satır
-            // `direction: "SHORT"` ile gelir → yine (entry−current).
-            // Üç durumda da AYNI sayı, AYNI işaret.
-            if resolveDirection(direction: pos.direction, side: pos.side).isShort {
-                priceDiff = (entryPrice - currentPrice) / entryPrice
-            } else {
-                priceDiff = (currentPrice - entryPrice) / entryPrice
-            }
-
-            let pnl = priceDiff * margin * leverage
-            let newPnlStr = String(format: "%.2f", pnl)
+            guard let currentPrice = prices[sym] else { continue }
+            // Blok 455-b (K19-1 c): satırın kuralı Server'ınki — SK_1 NET
+            // (ücret + kayma + ödünç) Server'dan kalır, istemci yazmaz; CH_13
+            // ödenecek tutar (brüt − settledP1x). Eskiden ikisi de brüt
+            // (fiyat farkı × teminat × kaldıraç) ile eziliyordu. Yön dalı
+            // (`resolveDirection`) kuralın içinde, aynen.
+            guard let newPnlStr = KlasikPnlKurali.canliPnl(pos, fiyat: currentPrice) else { continue }
 
             if openPositions[i].pnlUsd != newPnlStr {
                 openPositions[i].pnlUsd = newPnlStr
