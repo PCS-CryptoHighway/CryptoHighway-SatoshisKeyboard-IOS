@@ -7,6 +7,7 @@
 - Kanıt: mutasyon `sor_s_224` 22/22 · `rol_sozu_319` 191/191 · `rol_sozu_266` 27/27 · `tr_kombo` 5/5 · `ek_391` 33/33 · `disclaimer_ayna` 8/8 · tam nöbet `SK_SUNUCU_WORKTREE=Server-hukuk-448` **490'dan 4 🔴, dördü taban** (alt satır; bu dalın getirdiği kırmızı 0) · Debug generic iOS Simulator **BUILD SUCCEEDED** (scratch derivedData, iş sonu silindi; değişen iki Swift dosyasında uyarı 0) · ad / ev yolu 0.
 - Taban kırmızısı (bu daldan değil): `sk_i18n_ayna` · `sefer_icerik` · `sk_bilgi_kapsami` · `sk_details_sozu` — temiz e9aba9d3 ağacında aynı Server ile birebir kırmızı (iOS sk, Server sk 5453afec'in ayna/sözleşme ilerlemesini henüz almamış).
 - Bayt tablosu: kök `HUKUK-448-BAYTLAR.md`.
+- **Onay 103 DÜZELT-2:** `DisclaimerViewModel.swift` EN/TR yedeğinde abonelik maddesi Server 0646111e ile bayt bayt (EN `25fe9116c48d` · TR `a81a1915e312`). Kanıt: `disclaimer_ayna_guard` ✅ (30 gövde satırı) · mutasyon 8/8 · kontrol yeşil · Debug BUILD SUCCEEDED (dd silindi) · tam nöbet yine 4 🔴 taban (aynı dört). SOR-1 kararı gelene dek `sk`ye iniş YOK.
 
 ## 2026-10-23 · iOS Blok 436-I — KARAR 131 ⓘ aynası (bedel harcanır, malzeme tüketilir) · dal `sk-ios-soz-436`, taban **d15911bd** · Server ikizi `sk-server-soz-436` **ebdff89a** (onay 100: 7/7 ONAY) · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
 
