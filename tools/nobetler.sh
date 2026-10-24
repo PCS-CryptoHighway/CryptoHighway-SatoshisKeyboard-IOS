@@ -517,7 +517,9 @@ fi
 # 2026-10-24 · orkestra 06b7d1f1 birleşimi: 437-I (yeni guard, 490→491) + 441-I (sim_probe_token_yolu_guard, 490→491) aynı tabandan → 492.
 # 2026-10-24 · iOS Blok 455 (orkestra 06b7d1f1, ISTEMCI-SOZLESME-BORCU I-1 · S2-e'): 491 + cuzdan_dto_455_guard (SKCuzdanDurumuDTO = Server CuzdanDurumu + CuzdanGovdesi aynı sıra · starterPack · connectPrompt · keyboard.equipped (SkKeyboardDTO) · starterKit add-only · swiftc ile Server biçimli fikstür çözülür · fikstür Server anahtarlarına çivili · SKPaketServisi aynı DTO) = 492.
 # 2026-10-24 · orkestra 4dec1af2 birleşimi: 492 (437+441) + 455 cuzdan_dto_455_guard = 493.
-NOBET_TABANI=493
+# 2026-10-24 · iOS Blok 455-b (orkestra 06b7d1f1, ISTEMCI-SOZLESME-BORCU I-2 · K19-1 c): 491 + klasik_pnl_455_guard (Classic `pnlUsd` Server kuralıyla: SK_1 net korunur, istemci yazmaz · CH_13 canlı tik = brüt − settledP1x, swiftc vektörü · `pnlUsd =` ataması yalnız adlı evlerde · Server worker/liste/payablePnl çapası) = 492.
+# 2026-10-24 · orkestra 1038696d birleşimi: 493 (455-a) + 455-b klasik_pnl_455_guard = 494.
+NOBET_TABANI=494
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -1,0 +1,42 @@
+{
+  "surum": 1,
+  "kaynak": "Server origin/sk: SK_1 satırı getActiveMissionsWithPnl › sk1NetP1x (NET: ücret + kayma + ödünç, terminal.klasik.rules.ts @e8487268) — istemci yazmaz; CH_13 satırı activeMission.worker › payable(calculatePnL) = brüt − settledP1x (p1xelScore.ts calculatePnL, activeMission.service payablePnl)",
+  "durumlar": [
+    {
+      "ad": "SK_1 long kârda: Server net korunur (brüt +50 ≠ net)",
+      "pozisyon": { "rulesVersion": "SK_1", "side": "LONG", "direction": "LONG", "entryPrice": "100", "marginUsd": "1000", "leverage": 5, "pnlUsd": "38.71", "settledP1x": "0" },
+      "fiyat": 101,
+      "beklenen": null
+    },
+    {
+      "ad": "SK_1 short: Server net korunur",
+      "pozisyon": { "rulesVersion": "SK_1", "side": "LONG", "direction": "SHORT", "entryPrice": "200", "marginUsd": "500", "leverage": 10, "pnlUsd": "-12.34", "settledP1x": null },
+      "fiyat": 190,
+      "beklenen": null
+    },
+    {
+      "ad": "CH_13 long, harvest yok: brüt",
+      "pozisyon": { "rulesVersion": "CH_13", "side": "SHORT", "direction": "LONG", "entryPrice": "100", "marginUsd": "1000", "leverage": 5, "pnlUsd": "0", "settledP1x": "0" },
+      "fiyat": 101,
+      "beklenen": "50.00"
+    },
+    {
+      "ad": "CH_13 long, harvest 20 ödenmiş: brüt − settledP1x",
+      "pozisyon": { "rulesVersion": "CH_13", "side": "SHORT", "direction": "LONG", "entryPrice": "100", "marginUsd": "1000", "leverage": 5, "pnlUsd": "0", "settledP1x": "20" },
+      "fiyat": 101,
+      "beklenen": "30.00"
+    },
+    {
+      "ad": "CH_13 short, harvest yok",
+      "pozisyon": { "rulesVersion": "CH_13", "side": "LONG", "direction": "SHORT", "entryPrice": "200", "marginUsd": "500", "leverage": 10, "pnlUsd": "0", "settledP1x": null },
+      "fiyat": 190,
+      "beklenen": "250.00"
+    },
+    {
+      "ad": "eski sunucu (rulesVersion yok, settledP1x yok, side SHORT = long): CH_13 brüt",
+      "pozisyon": { "side": "SHORT", "direction": null, "entryPrice": "100", "marginUsd": "1000", "leverage": 2, "pnlUsd": "0" },
+      "fiyat": 99,
+      "beklenen": "-20.00"
+    }
+  ]
+}
