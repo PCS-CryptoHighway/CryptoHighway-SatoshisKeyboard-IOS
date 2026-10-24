@@ -65,18 +65,18 @@ Live BTC/ETH/SOL prices, trades with virtual money. Master the LFA focus game, b
 ```
 Live Data · Virtual Money · Real Discipline.
 Live BTC/ETH/SOL charts, every trade with virtual money.
-The heart is LFA, a focus-and-patience skill game. P1X is never sold — earned in play. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
+The heart is LFA, a focus-and-patience skill game. Virtual $ is never sold — earned in play. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
 
 CryptoHighway is a crypto-trading-THEMED arcade GAME - not a real exchange, and not real money. Every trade and every coin you "own" is played with in-game virtual currency on live market data. Live BTC, ETH and SOL prices (via public market data) flow through the app in real time; the money is virtual: no real trades, no deposits, no withdrawals, no cash-out.
 
 THE HEART: LASER FOCUS AGAIN (LFA)
-At its core, CryptoHighway is a focus-and-patience skill game. Drop into the LFA loop, build precise combos, chase the Omegatsu reward windows, and earn P1X - the in-game reward currency that is never sold — earned in play. It is a game about attention, timing and discipline, wrapped in a neon crypto-trading world.
+At its core, CryptoHighway is a focus-and-patience skill game. Drop into the LFA loop, build precise combos, chase the Omegatsu reward windows, and earn virtual $ - the in-game reward currency that is never sold — earned in play. It is a game about attention, timing and discipline, wrapped in a neon crypto-trading world.
 
 LIVE DATA · VIRTUAL $
 Open the Terminal and open long/short positions with virtual money on real ticker symbols with live, real-time prices. The mechanics mirror a real exchange, so the decision-making and skills you practice are genuine - but the money is always virtual.
 
-QUANTUM FORGE
-Upgrade and fuse your gear in the Quantum Forge. Every attempt shows its exact success probability up front, and a full-resource commit gives a guaranteed 100% upgrade - there is always a fair, non-random path forward.
+QUANTUM REFORGE
+Upgrade and fuse your gear in the Quantum Reforge. Every attempt shows its exact success probability up front, and a full-resource commit gives a guaranteed 100% upgrade - there is always a fair, non-random path forward.
 
 PROGRESS & COMPETE
 - Daily streaks: keep your focus chain alive
@@ -85,8 +85,8 @@ PROGRESS & COMPETE
 - Collect and equip virtual items with passive effects
 
 VIRTUAL CURRENCY & PURCHASES
-- P1X: earned only by playing - never for sale
-- Gold: a virtual currency you can earn in-game or buy, used in the Quantum Forge
+- Virtual $: earned only by playing - never for sale
+- Gold: a virtual currency you can earn in-game or buy, used in the Quantum Reforge
 - Optional in-app purchases include consumable virtual Gold, a one-time Starter Pack, and Basic / Premium / Pro / Ultimate subscriptions that grant in-game Gold, equipment, and items plus ongoing passive in-game bonuses
 - Every purchase grants in-game virtual benefits ONLY - never real money, real crypto, or anything redeemable for cash
 
@@ -101,7 +101,7 @@ Privacy Policy: https://api.cryptohighway.app/privacy
 Terms of Use: https://api.cryptohighway.app/terms
 Age rating: 17+
 ```
-**3052 / 4000**
+**3076 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
@@ -158,7 +158,7 @@ Satoshi's Keyboard
 
 ### Promotional Text (limit 170)
 ```
-Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet, combo yap, lider tablosuna tırman. Canlı Veri · Sanal Para · Gerçek Disiplin.
+Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet, kombo yap, lider tablosuna tırman. Canlı Veri · Sanal Para · Gerçek Disiplin.
 ```
 **155 / 170**
 
@@ -166,18 +166,18 @@ Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet
 ```
 Canlı Veri · Sanal Para · Gerçek Disiplin.
 Canlı BTC/ETH/SOL grafikleri, her işlem sanal parayla.
-Kalbi LFA: odak-ve-sabır beceri oyunu. P1X asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. It is going to hurt more.
+Kalbi LFA: odak ve sabır beceri oyunu. Sanal $ asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. Daha çok acıyacak.
 
-CryptoHighway, kripto-ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her işlem ve "sahip olduğun" her coin, canlı piyasa verisi üzerinde oyun-içi sanal parayla oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) uygulamada gerçek zamanlı akar; para sanaldır: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
+CryptoHighway, kripto ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her işlem ve "sahip olduğun" her coin, canlı piyasa verisi üzerinde oyun içi sanal parayla oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) uygulamada gerçek zamanlı akar; para sanaldır: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
 
 KALBİ: LASER FOCUS AGAIN (LFA)
-Özünde CryptoHighway bir odak-ve-sabır beceri oyunudur. LFA döngüsüne dal, hassas combolar kur, Omegatsu ödül pencerelerini kovala ve P1X kazan - yalnızca oynayarak kazanabileceğin oyun-içi ödül para birimi (asla satın alınmaz, asla satılmaz). Bu; dikkat, zamanlama ve disiplin üzerine kurulu, neon bir kripto-ticaret dünyasına sarılmış bir oyundur.
+Özünde CryptoHighway bir odak ve sabır beceri oyunudur. LFA döngüsüne dal, hassas kombolar kur, Omegatsu ödül pencerelerini kovala ve sanal $ kazan - yalnızca oynayarak kazanabileceğin oyun içi ödül para birimi (asla satın alınmaz, asla satılmaz). Bu; dikkat, zamanlama ve disiplin üzerine kurulu, neon bir kripto ticaret dünyasına sarılmış bir oyundur.
 
 CANLI VERİ · SANAL $
 Terminal'i aç ve gerçek sembol fiyatlarıyla, canlı ve gerçek zamanlı olarak sanal parayla long/short pozisyonlar aç. Mekanikler gerçek bir borsanınkilerle aynı çalışır; yani geliştirdiğin karar verme ve beceriler otantiktir - ama para her zaman sanaldır.
 
-QUANTUM FORGE
-Eşyalarını Quantum Forge'da yükselt ve birleştir. Her deneme, kesin başarı olasılığını önceden gösterir; tam kaynak yatırımı ise garantili %100 yükseltme verir - her zaman adil, rastlantısal olmayan bir yol vardır.
+QUANTUM REFORGE
+Eşyalarını Quantum Reforge'da yükselt ve birleştir. Her deneme, kesin başarı olasılığını önceden gösterir; tam kaynak yatırımı ise garantili %100 yükseltme verir - her zaman adil, rastlantısal olmayan bir yol vardır.
 
 İLERLE & YARIŞ
 - Günlük seriler: odak zincirini canlı tut
@@ -186,10 +186,10 @@ Eşyalarını Quantum Forge'da yükselt ve birleştir. Her deneme, kesin başar�
 - Pasif etkili sanal eşyalar topla ve kuşan
 
 SANAL PARA & SATIN ALMALAR
-- P1X: yalnızca oynayarak kazanılır - asla satılmaz
-- Gold: oyun-içi kazanabileceğin veya satın alabileceğin, Quantum Forge'da kullanılan sanal para
-- İsteğe bağlı uygulama-içi satın almalar: tüketilebilir sanal Gold, tek seferlik Başlangıç Paketi ve oyun-içi Gold, teçhizat, eşya ve sürekli pasif oyun-içi bonuslar sağlayan Basic / Premium / Pro / Ultimate abonelikleri
-- Her satın alma YALNIZCA oyun-içi sanal fayda sağlar - asla gerçek para, gerçek kripto veya nakite çevrilebilir bir şey değildir
+- Sanal $: yalnızca oynayarak kazanılır - asla satılmaz
+- Gold: oyun içinde kazanabileceğin veya satın alabileceğin, Quantum Reforge'da kullanılan sanal para
+- İsteğe bağlı uygulama içi satın almalar: tüketilebilir sanal Gold, tek seferlik Başlangıç Paketi ve oyun içi Gold, teçhizat, eşya ve sürekli pasif oyun içi bonuslar sağlayan Basic / Premium / Pro / Ultimate abonelikleri
+- Her satın alma YALNIZCA oyun içi sanal fayda sağlar - asla gerçek para, gerçek kripto veya nakite çevrilebilir bir şey değildir
 
 Abonelikler, mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve dönemde otomatik yenilenir. Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman yönet veya iptal et.
 
@@ -202,7 +202,7 @@ Gizlilik Politikası: https://api.cryptohighway.app/privacy
 Kullanım Koşulları: https://api.cryptohighway.app/terms
 Yaş sınırı: 17+
 ```
-**3126 / 4000**
+**3141 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
