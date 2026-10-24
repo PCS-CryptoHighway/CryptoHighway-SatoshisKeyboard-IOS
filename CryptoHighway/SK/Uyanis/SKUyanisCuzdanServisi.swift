@@ -10,6 +10,9 @@
 //                               + `balances` (`keyUnits` dahil) + `keysEarnable`
 //                               (KARAR 55; yalnız decode — bu sheet bakiye çizmez,
 //                               KEYS bakiyesini PACKS ekranı okur)
+//                               + `starterPack` · `connectPrompt` ·
+//                               `keyboard.equipped` · `starterKit` (Blok 455;
+//                               yalnız decode — nöbet `cuzdan_dto_455`)
 //    POST /sk/wallet/link     → {provider: APPLE|GOOGLE} — Firebase
 //                               `link(with:)` SONRASI; token yeni kimliği taşımalı
 //    POST /sk/wallet/defer    → "Not now" sayısı (kararı istemci verir, §0.3)
@@ -66,12 +69,24 @@ struct SKCuzdanDurumuDTO: Decodable, Equatable {
     let account: SKCuzdanHesapDTO
     /// Yalnız `POST /sk/wallet/link` cevabında (201 = ilk yazım).
     let created: Bool?
+    /// Blok 455 (S2-e'): h.34 başlangıç paketi — Sanal $ ve verildiği an
+    /// (Server `CuzdanDurumu.starterPack`). Add-only → opsiyonel.
+    let starterPack: SKCuzdanBaslangicPaketiDTO?
+    /// Blok 455: kalan soru hakkı (plan §0.3 Hesap; sunucu sayar, ne zaman
+    /// sorulacağı istemcinin kararı). Add-only → opsiyonel.
+    let connectPrompt: SKCuzdanSoruHakkiDTO?
     /// §4.5 bakiyeleri (Server `cuzdan.service.ts:172`, üç uçta da). Opsiyonel:
     /// gelmezse durum yine okunur, bakiye uydurulmaz.
     let balances: SKCuzdanBakiyeleriDTO?
     /// DERSLER KARAR 55 (c, f) — KEYS bugün kazanılabilir mi (`cuzdan.service.ts:179`,
     /// paket kataloğunun `keys` sütunuyla AYNI yüklem). Add-only → opsiyonel.
     let keysEarnable: Bool?
+    /// Blok 455: kuşanılmış klavye (Server `CuzdanGovdesi.keyboard`; yoksa
+    /// `equipped: null`). Add-only → opsiyonel.
+    let keyboard: SKCuzdanKlavyeYuvasiDTO?
+    /// Blok 455: G4 başlangıç kitinin verildiği an (Server `CuzdanGovdesi.starterKit`).
+    /// Add-only → opsiyonel.
+    let starterKit: SKCuzdanKitDTO?
     /// Blok 363 (DERSLER KARAR 115 S3): defterin son 30 para satırı, en yenisi
     /// üstte (Server Blok 361 `cuzdan.service.ts` `activity`, `etkinlikKosulu`).
     /// Add-only → opsiyonel: eski Server göndermezse sheet'in ACTIVITY bölümü
@@ -114,6 +129,52 @@ struct SKCuzdanHareketDTO: Decodable, Equatable {
 struct SKCuzdanKalemDTO: Decodable, Equatable {
     let itemCode: String
     let quantity: Int
+}
+
+/// `starterPack {usd, grantedAt}` — `usd` Sanal $ (`BASLANGIC_PAKETI_DOLAR`);
+/// `grantedAt` nil = paket henüz verilmedi.
+struct SKCuzdanBaslangicPaketiDTO: Decodable, Equatable {
+    let usd: Double
+    let grantedAt: String?
+}
+
+/// `connectPrompt {canAsk, asksLeft}` — bağlı hesapta hak 0 (`soruHakki`).
+struct SKCuzdanSoruHakkiDTO: Decodable, Equatable {
+    let canAsk: Bool
+    let asksLeft: Int
+}
+
+/// `keyboard {equipped}` — kuşanılmış klavye yoksa nil.
+struct SKCuzdanKlavyeYuvasiDTO: Decodable, Equatable {
+    let equipped: SKCuzdanKlavyeDTO?
+}
+
+/// Server `SkKeyboardDTO` (`sk-klavye/klavye.service.ts`) birebir, aynı sıra.
+/// `kind` KEYBOARD · MASTER; `tier` `keyboard.rules` `Tier`; `status` Prisma
+/// `SkKeyboardStatus` — üçü de metin, istemci listesi tutulmaz.
+struct SKCuzdanKlavyeDTO: Decodable, Equatable {
+    let id: String
+    let userItemId: String
+    let kind: String
+    let tier: String
+    let plus: Int
+    let leverage: Double
+    let name: String
+    let serial: Int
+    let season: Int
+    let batteryPlay: Int
+    let batteryRanked: Int
+    let equipped: Bool
+    let trialEndsAt: String?
+    let status: String
+    let legend: Bool
+    let lost: Bool
+    let lostToKeeperNo: Int?
+}
+
+/// `starterKit {grantedAt}` — nil = kit henüz verilmedi (bağlanmamış hesap).
+struct SKCuzdanKitDTO: Decodable, Equatable {
+    let grantedAt: String?
 }
 
 /// `{usdCents, gold, h2oCenti, keyUnits}` — 100 P1X = 1 $ ⇒ `usdCents`;
