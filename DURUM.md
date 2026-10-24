@@ -1,3 +1,10 @@
+## 2026-10-24 · iOS Blok 455 (D1-a) — S2-e' cüzdan DTO (ISTEMCI-SOZLESME-BORCU I-1 · K4-27) · dal `sk-ios-cuzdan-dto`, taban **9717a8c7** (437-I inmiş `origin/sk`) · Opus 5.5 · orkestra local_06b7d1f1 · **`sk`ye BİRLEŞMEDİ**
+
+- Kırmızı 5f3e0595: yeni `tools/numbers/cuzdan_dto_455_guard.py` (D1 gövde = Server `CuzdanDurumu` + `CuzdanGovdesi` aynı sıra, fazla yalnız `created` · D2 iç nesneler + `SkKeyboardDTO` aynası tip tablosuyla · C1–C5 `SKCuzdan*DTO` dosyadan kesilip swiftc'de Server biçimli fikstürü GERÇEKTEN çözer: bağlı+kit+klavye · misafir boş · eski sunucu alansız · F1 fikstür anahtarları Server'a çivili · P1 ikinci okuyucu aynı DTO) 🔴 9. NOBET_TABANI 491 → 492.
+- 6a1ebb8c: `SKCuzdanDurumuDTO` + `starterPack` · `connectPrompt` · `keyboard` · `starterKit` (add-only opsiyonel); yeni `SKCuzdanBaslangicPaketiDTO` · `SKCuzdanSoruHakkiDTO` · `SKCuzdanKlavyeYuvasiDTO` · `SKCuzdanKlavyeDTO` (17 alan) · `SKCuzdanKitDTO`. `SKPaketServisi.cuzdaniYukle` `/sk/wallet`ı `SKCuzdanDurumuDTO` ile okur; dar `SKPaketCuzdanDTO` kalktı. Localizable/strings dokunulmadı, yeni ekran yok.
+- Kanıt: nöbet ✅ 10 yasa · `cuzdan_dto_455_mutasyon` **16/16** (14 🔴 yasasıyla + 2 kontrol), artık 0 · komşu `cuzdan_gecmisi_363` ✅ + mutasyon 31/31 · Debug `BUILD SUCCEEDED` (generic sim; değişen iki dosyada uyarı/hata 0) · ad taraması 0.
+- **Ölçüm:** dört alanın iOS'ta bugün okuyanı YOK (yalnız decode). Kimlik sahnesi klavye satırı `uyanis.kimlik.klavye` sabit «Standard +0» yazıyor; `keyboard.equipped`e bağlamak ve `connectPrompt.canAsk`ı akışa sokmak ürün kararı → orkestra kuyruğu.
+
 ## 2026-10-24 · iOS Blok 437-I eki — onay 105: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`; orkestra local_187f4a64)
 
 - KARAR 131 §L üç satırı (L-1 EN `item.band.consumed` 388c94b62dc6 · L-5 TR `forge.tut.fail.burned.desc` c735ca91dd5b · EN 718d3fca3527) `ayna437_onaysiz_tr.txt` → `ayna437_onayli.txt` («onay 105»); onaysız defter **0**. `ayna_437_guard` H2 ters çevrildi (🔴 d0224bd0 → 7c772de2): satır onaylıda sha'sıyla, onaysıza dönerse 🔴. Mutasyon **28/28** (M26–M28 yeni), artık 0.
