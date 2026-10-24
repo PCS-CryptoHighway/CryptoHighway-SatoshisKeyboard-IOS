@@ -72,7 +72,7 @@ TR_CAPA = {
     (ANTE_BEK, "anteroom.op.line.NO_DASH"): "Altmış zincir, ölçülü bir kese. Denemediğin bir teçhizatı açığa çıkaracak kadar uzun.",  # orkestra
     (ANTE_BEK, "anteroom.cut.unmet"): "Teçhizatın bu kesiğe henüz uymuyor.",  # orkestra
     (ANTE_BEK, "anteroom.cut.met"): "Teçhizatın bu kesiğe uyuyor.",  # orkestra
-    (LZ_TR, UP1): "Abonelikler aylık Gold + Boost Scroll + teçhizat verir. Her yükseltmeye YALNIZCA oynayarak da ulaşılır — abonelik tırmanışı sadece hızlandırır.",  # ikiz subs.upgrade.body
+    (LZ_TR, UP1): "Abonelik her ay gold, Boost Scroll ve teçhizat verir. Her yükseltmeye oynayarak da ulaşılır; abonelik yolu kısaltır.",  # ikiz subs.upgrade.body
     (LZ_TR, UP2): "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her yükseltmeye yalnız oynayarak da ulaşılır.",  # ikiz subsTut.hero.body
 }
 # D-7 ikizleri: ekranda görünen anahtarlar (SubscriptionStatus · SubscriptionTutorialView).
