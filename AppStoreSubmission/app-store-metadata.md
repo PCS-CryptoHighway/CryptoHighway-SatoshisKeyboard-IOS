@@ -30,10 +30,10 @@ Version: **1.0**
 | **Marketing URL** | https://cryptohighway.app |
 | **Privacy Policy URL** | https://api.cryptohighway.app/privacy |
 | **Terms of Use (EULA) URL** | https://api.cryptohighway.app/terms |
-| **Primary Category** | **Games → Simulation** |
-| **Secondary Category** | **Games → Casual** |
+| **Primary Category** | **Games → Strategy** |
+| **Secondary Category** | **Education** |
 
-**Category rationale:** The product is a trading game on live market data with virtual money, built on the tap/combo LFA loop — **Simulation** is Apple's genre name for this kind of game and the most accurate primary genre (the listing's own words say Live Data · Virtual $, not "sim"); **Casual** is the right secondary for the short-session, combo-tapping, leaderboard-chasing core loop. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
+**Category rationale (DERSLER KARAR 70, 2026-10-08):** 2.0 ships under one true genre — **Games → Strategy** (single subgenre; the Simulation subgenre is dropped) — with **Education** as secondary (Train lessons). Name, subtitle and keywords follow MAGAZA-2.0 K-m, EN = TR. Written to ASC together with the 2.0 version record (Reader); until then the live 1.3 page differs and `asc-metadata-drift` reports it. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
 
 ---
 
@@ -41,15 +41,17 @@ Version: **1.0**
 
 ### App Name (limit 30)
 ```
-CryptoHighway: Trade Sim Game
+CryptoHighway
 ```
-**29 / 30** — includes "CryptoHighway". ⚠ dil-rol 10-07: "Sim Game" canlı dile aykırı; uygulama ADI App Store kimliğidir → değişikliği Reader verir (ASC gönderimi Reader), bu dosyada dokunulmadı.
+**13 / 30** — KARAR 70 + MAGAZA-2.0 K-m (plan §0.3); EN = TR. Eski (1.3): "CryptoHighway: Trade Sim Game".
 
 ### Subtitle (limit 30)
 ```
-Real prices. Real discipline.
+Satoshi's Keyboard
 ```
-**29 / 30** — Aşama-5 karşı-konumlama (skill koşusu, 2026-08-09): 16 rakibin
+**18 / 30** — KARAR 70 + K-m (plan §0.3); EN = TR. Eski (1.3): "Real prices. Real discipline.".
+
+1.3 notu — Aşama-5 karşı-konumlama (skill koşusu, 2026-08-09): 16 rakibin
 hepsi zahmetsizlik satarken tek farklı ses; "Sim Game" çerçevesi başlıkta
 korunur, fark alt başlıkta yaşar. Eski: "Virtual trades, real focus" (savunmacı).
 
@@ -103,9 +105,9 @@ Age rating: 17+
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
-crypto,bitcoin,paper trading,simulator,focus,tap,combo,idle,clicker,tycoon,btc,eth,sol,leaderboard
+crypto,bitcoin,btc,eth,sol,jup,trading game,virtual money,live prices,leaderboard,strategy,focus
 ```
-**98 / 100** — "trade sim"+"game" başlıkta zaten indeksli (dupe silindi);
+**96 / 100 bayt** — KARAR 70 + K-m (MAGAZA-2.0 §14.4). 1.3 notu: "trade sim"+"game" başlıkta zaten indeksli (dupe silindi);
 "bitcoin" tam kelime hacmi "btc"den büyük; "paper trading" = yüksek-niyetli
 arama + konumun compliance-safe adı. Misleading finans terimleri yine yok.
 
@@ -144,15 +146,15 @@ Everything is simulated and played with virtual currency - no real money, no rea
 
 ### App Name (limit 30)
 ```
-CryptoHighway: Borsa Oyunu
+CryptoHighway
 ```
-**26 / 30** — "Oyunu" (game) makes the game framing explicit; includes "CryptoHighway".
+**13 / 30** — KARAR 70 + K-m (plan §0.3); EN = TR. Eski (1.3): "CryptoHighway: Borsa Oyunu".
 
 ### Subtitle (limit 30)
 ```
-Gerçek fiyat, gerçek disiplin
+Satoshi's Keyboard
 ```
-**29 / 30** — EN karşı-konumlamanın aynası. Eski: "Sanal işlem, gerçek odak".
+**18 / 30** — KARAR 70 + K-m; EN = TR. Eski (1.3): "Gerçek fiyat, gerçek disiplin". 1.3 notu: EN karşı-konumlamanın aynası. Eski: "Sanal işlem, gerçek odak".
 
 ### Promotional Text (limit 170)
 ```
@@ -186,7 +188,7 @@ Eşyalarını Quantum Forge'da yükselt ve birleştir. Her deneme, kesin başar�
 SANAL PARA & SATIN ALMALAR
 - P1X: yalnızca oynayarak kazanılır - asla satılmaz
 - Gold: oyun-içi kazanabileceğin veya satın alabileceğin, Quantum Forge'da kullanılan sanal para
-- İsteğe bağlı uygulama-içi satın almalar: tüketilebilir sanal Gold, tek seferlik Başlangıç Paketi ve oyun-içi Gold, ekipman, eşya ve sürekli pasif oyun-içi bonuslar sağlayan Basic / Premium / Pro / Ultimate abonelikleri
+- İsteğe bağlı uygulama-içi satın almalar: tüketilebilir sanal Gold, tek seferlik Başlangıç Paketi ve oyun-içi Gold, teçhizat, eşya ve sürekli pasif oyun-içi bonuslar sağlayan Basic / Premium / Pro / Ultimate abonelikleri
 - Her satın alma YALNIZCA oyun-içi sanal fayda sağlar - asla gerçek para, gerçek kripto veya nakite çevrilebilir bir şey değildir
 
 Abonelikler, mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve dönemde otomatik yenilenir. Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman yönet veya iptal et.
@@ -204,9 +206,9 @@ Yaş sınırı: 17+
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
-kripto,bitcoin,simülasyon,sanal,odak,sabır,combo,lider tablosu,tap,idle,tycoon,btc,eth,sol,para
+kripto,bitcoin,btc,eth,sol,jup,borsa oyunu,sanal para,canlı fiyat,odak,lider tablosu,strateji
 ```
-**95 / 100** — "oyun/borsa" dupe'ları silindi (başlıkta indeksli); "sabır"
+**94 / 100 bayt (93 karakter)** — KARAR 70 + K-m (MAGAZA-2.0 §14.5). 1.3 notu: "oyun/borsa" dupe'ları silindi (başlıkta indeksli); "sabır"
 farklılaşma; misleading finans terimleri yine yok.
 
 ### What's New — v1.2 (limit 4000) — AKTİF SÜRÜM (Build 80)
