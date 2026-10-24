@@ -28,6 +28,9 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
      `highway.milestone.tier` biçimidir (EN «TIER %d» bayt bayt aynı, TR «KADEME %d»).
      Y7c ONAY 94-I (iOS): `ek391_onay94.txt`deki her satırın canlı baytı okuyanın sha256[:12]'sine eşit, satır onaylı
      defterde; her k123s1 çapası bu dosyada; dosya ≥ 33 satır (vakum).
+     Y7d ARDIL (iOS Blok 462 · KARAR 133 b): çapa `ardil` taşırsa (sonraki kararın yeni baytı) Y4 `ardil.yeni`ye bakar ve
+     Y7c onay 94 baytını yalnız şu hâlde devreder: canlı bayt = `ardil.yeni` ve satır `ardil.defter` (onaysız ya da
+     onaylı) içinde aynı sha'yla. Defterde yoksa ya da sha sapıyorsa 🔴 (sessiz devir yok).
   Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
@@ -267,8 +270,17 @@ def main() -> int:
             swift_lit.setdefault(f, set()).add(v)
     defter = set(oku_satirlar("ek391_onaysiz_tr.txt"))
     onayli = set(oku_satirlar("ek391_onayli.txt"))
+    ardil_sha: dict[tuple[str, str], set[str]] = {}
     for c in capa:
-        f, k, yeni = c["dosya"], c["anahtar"], c["yeni"]
+        a = c.get("ardil")
+        if a:
+            for ad in (f"{a['defter']}_onaysiz_tr.txt", f"{a['defter']}_onayli.txt"):
+                for l in oku_satirlar(ad):
+                    p = l.split("\t")
+                    if len(p) >= 4 and (p[0], p[1]) == (c["dosya"], c["anahtar"]):
+                        ardil_sha.setdefault((p[0], p[1]), set()).add(p[3])
+    for c in capa:
+        f, k, yeni = c["dosya"], c["anahtar"], (c["ardil"]["yeni"] if c.get("ardil") else c["yeni"])
         if f.endswith(".swift"):
             if yeni not in swift_lit.get(f, set()):
                 bulgu.append(f"Y4 çapa yok: {f} literal «{yeni[:70]}»")
@@ -290,6 +302,8 @@ def main() -> int:
                 v = dizin.get((f, k))
                 simdi = hashlib.sha256(v.encode()).hexdigest()[:12] if v is not None else "yok"
                 ok = simdi == sha
+                if not ok and simdi in ardil_sha.get((f, k), set()):
+                    ok = True  # Y7d: onay 94 baytı ardıl kararın defterine devredildi
             if not ok:
                 bulgu.append(f"Y7c onay 94-I baytı: {f} {k} sha {simdi} ≠ okunan {sha}")
             if f"{f}\t{k}" not in onayli:

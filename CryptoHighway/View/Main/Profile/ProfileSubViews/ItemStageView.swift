@@ -512,7 +512,13 @@ struct ItemStageView: View {
 
             if item.consumable {
                 // Dürüst durum — tüketilebilir relic slot taşımaz.
-                bandStatus(AppLocale.t("item.band.consumed"))
+                // KARAR 133 (d): Copy Scroll malzemedir → tüketilir / used up;
+                // Gold ve Boost Scroll bedeldir → harcanır / spent.
+                if item.itemCode == "REFINEMENT_COPY_SCROLL" {
+                    bandStatus(AppLocale.t("item.band.consumed.material"))
+                } else {
+                    bandStatus(AppLocale.t("item.band.consumed"))
+                }
             } else if let slot = dojoEquippedSlot {
                 HStack(spacing: normalizeWidth(8)) {
                     bandStatus(AppLocale.t("item.band.equippedDojo", slot), color: accent)

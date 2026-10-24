@@ -79,7 +79,7 @@ TR_CAPA = {
     ("Localizable", "Omegatsu reward odds"): "Omegatsu ödül oranları",  # orkestra
     ("Localizable", "lfa.tut.rates.sub"): "Omegatsu ödül oranları",  # orkestra
     ("Localizable", "forge.boost.rule"): "Her Boost Scroll = +%5 oran",  # orkestra
-    ("Localizable", "forge.tut.fail.burned.title"): "Feda ve Boost Scroll yanar",  # orkestra
+    ("Localizable", "forge.tut.fail.burned.title"): "Feda tüketilir, Boost Scroll harcanır",  # orkestra · Blok 462: KARAR 133 b/d
 }
 SWIFT_CAPA = {
     ("terminal.swap", "body"): "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ düğmeye dokun.",  # not
@@ -95,7 +95,7 @@ EN_CAPA = {
 # (scroll iki motoru adıyla · «Her upgrade» → ikizin baytı). Çapa yeni bayta taşınır; yeni bayt
 # `soz395_onaysiz_tr.txt`te (soz_395_guard S5) onay 88'i bekler. H5'in onaylı kümesi aynı anahtarlarla kalır.
 DEVIR_395_TR = {
-    ("Localizable", "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb."): "Abonelikler aylık Gold + Boost Scroll + teçhizat verir. Her yükseltmeye YALNIZCA oynayarak da ulaşılır — abonelik tırmanışı sadece hızlandırır.",
+    ("Localizable", "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb."): "Abonelik her ay Gold, Boost Scroll ve teçhizat verir. Her yükseltmeye oynayarak da ulaşılır; abonelik yolu kısaltır.",
     ("Localizable", "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone."): "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her yükseltmeye yalnız oynayarak da ulaşılır.",
     ("Localizable", "guide.forge.i4"): "Copy Scroll feda eşyasının yerine geçer: klavyede ve Quantum Reforge Master'ında her adımda; teçhizatta yalnız Standard'da +9'a kadar — Paragon geçişi ve üstü gerçek feda ister.",
     ("Localizable", "subs.basic.fp4"): "3x Copy Scroll (feda yerine geçer: klavyede her adım, teçhizatta +9'a kadar)",

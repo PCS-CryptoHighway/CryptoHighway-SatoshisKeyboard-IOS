@@ -132,7 +132,7 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     (L, "item.unforged"): "REFORGE EDİLMEMİŞ",
     (L, "item.band.forged"): "REFORGE EDİLDİ",
     (L, "forge.fullPath.primalLaw"): "PRIMAL SATIN ALINAMAZ. YALNIZCA REFORGE EDİLİR.",
-    (L, "guide.gold.i2"): "Reforge maliyeti + oyuncu pazarının para birimi",
+    (L, "guide.gold.i2"): "Reforge bedeli + oyuncu pazarının para birimi",
     (L, "subs.premium.desc"): "Tam taban set, reforge edilmiş ve teslim. Teslim etmediği şey streak — o hâlâ direksiyonda 14 gün.",
     (L, "ach.forge_first.desc"): "Herhangi bir eşyayı ilk kez reforge et.",
     (L, "forge.err.sacSameStack"): "Reforge ettiğin yığının kendisini feda edemezsin.",
@@ -150,7 +150,7 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     ("Kanit.strings", "kanit.gate.forge"): "QUANTUM REFORGE'U AÇ",
     ("Kanit.strings", "kanit.a11y.gate.forge"): "Quantum Reforge'u açar",
     ("SKLfk.strings", "lfk.forge.closed"): "+ ve reforge, Quantum Reforge'un doğrulanabilir zarıyla açılır",
-    ("SKUyanis.strings", "uyanis.kimlik.ai"): "Paragon strike için ödünçtü. Kalıcı olsun istiyorsan kendininkini reforge et.",
+    ("SKUyanis.strings", "uyanis.kimlik.ai"): "Paragon vuruş için ödünçtü. Kalıcı olsun istiyorsan kendininkini reforge et.",
     # (iii) slot → yuva
     (L, "market.err.keyboardBody"): "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın.",
     (L, "fight.bout.trainingYield"): "ANTRENMAN VERİMİ — YUVALAR KAPANDI, İLERLEME İŞLENDİ",

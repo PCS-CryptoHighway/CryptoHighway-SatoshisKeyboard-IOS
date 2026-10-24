@@ -52,7 +52,7 @@ BEKLENEN: dict[str, str] = {
     'trade.fault.acceptBid': 'Satış tamamlanmadı',
     'forge.tut.gate.desc': "Refine Master'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge düğmesi ölü kalır ve istediği seviyeyi söyler. Refine Master, Omegatsu'dan düşer.",
     'forge.tut.transparency.rate.desc': 'Etkin yüzde, denemeyi kurarken Reforge düğmesinin üstünde durur.',
-    'tier.tut.rule.max.desc': 'MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge düğmesi ölür.',
+    'tier.tut.rule.max.desc': 'MAX. Reforge, bedel panelini kapanış kartıyla değiştirir ve Reforge düğmesi ölür.',
     'lfa.rank.above.line': 'ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE',
     'lfa.rank.above.you': 'SEN · #%1$d · %2$d VURUŞ',
     'forge.status.scroll.ready': "Copy Scroll hazır — Reforge'a dokun",

@@ -93,6 +93,7 @@ KANON = {
     "item.band.gilded": "GILDED",
     # eylem bandı durum satırları (aynı kart, aynı mono rol)
     "item.band.consumed": "SPENT IN THE REFORGE — CARRIES NO SLOT",  # T18 + KARAR 131 L-1 (künye kalıbı; Blok 437-I)
+    "item.band.consumed.material": "USED UP IN THE REFORGE — CARRIES NO SLOT",  # KARAR 133 (d): Copy Scroll malzeme (Blok 462)
     "item.band.equippedDojo": "EQUIPPED · DŌJŌ SLOT %d",  # Blok 319 · KARAR 110 f: dōjō tek yazım (eski "DOJO")
     "item.band.equippedMarket": "EQUIPPED · MARKET SLOT %d",
 }
@@ -111,6 +112,7 @@ ONAYLI: dict[str, str] = {
     "koken.band.earned": "KAZANILDI",
     "koken.band.first10k": "İLK 10.000",
     "item.band.consumed": "REFORGE'DA HARCANIR — YUVA TAŞIMAZ",
+    "item.band.consumed.material": "REFORGE'DA TÜKETİLİR — YUVA TAŞIMAZ",  # onay 113 (Blok 462, KARAR 133 d)
     "item.band.equippedDojo": "KUŞANILI · DŌJŌ YUVASI %d",
     "item.band.equippedMarket": "KUŞANILI · MARKET YUVASI %d",
 }
