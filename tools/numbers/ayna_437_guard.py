@@ -24,8 +24,9 @@
      (sunucunun iki dilli sözü önce; 429 P4); iOS ErrorMapper anahtarı üretmez.
   H1 KARAR 131 — L-1 `item.band.consumed` EN «SPENT…» (TR değişmez) · L-5
      `forge.tut.fail.burned.desc` iki fiil (tüketilir / harcanır · used up / spent).
-  H2 ONAYSIZ — Server ikizi olmayan bu üç bayt `ayna437_onaysiz_tr.txt`de (sha);
-     onayı orkestra açar, onaylanınca onaylı deftere taşınır.
+  H2 ONAY 105 — bu üç bayt (Server ikizi yok) onay 105'te 3/3 ONAY
+     (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`): `ayna437_onayli.txt`de «onay 105»
+     satırı canlı bayt sha'sıyla; onaysız defter 0. Ters kural: satır onaysıza dönerse 🔴.
   D1 DEFTER — (Sefer 2 · pazar 1 · KARAR 123 S2 ⓘ 22 + `sk.ors.durum.kapali`) Server ikizi olan satırlar `ayna437_onayli.txt`de (onay · sha TR ·
      sha EN); canlı bayt sha'yla eşit. Ters kural: satır onaysız deftere dönerse
      ya da onaylıdan düşerse 🔴.
@@ -259,9 +260,13 @@ def main() -> int:
             if a.startswith("forge.tut.fail.burned.desc") and re.search(r"(?i)consum|tükenir", v):
                 ihlal.append(f"H1 · {dil} {a} eski fiili taşıyor (consumed/tükenir)")
     bekleyen = {(r[1], r[2]): r[3] for r in defter(ONAYSIZ) if len(r) >= 4}
+    if bekleyen:
+        ihlal.append(f"H2 · onaysız defter boş değil ({len(bekleyen)} satır) — onay 105'ten sonra 437-I defteri 0")
+    onay105 = {r[1]: r for r in defter(ONAYLI) if len(r) >= 5 and r[2] == "onay 105"}
     for (anahtar, dil), bek in HARCANAN.items():
-        if bekleyen.get((anahtar, dil)) != sha(bek):
-            ihlal.append(f"H2 · onaysız defterde yok ya da sha sapar: {anahtar} ({dil}) — yeni bayt onay okumasına girer")
+        r = onay105.get(anahtar)
+        if not r or r[3 if dil == "tr" else 4] != sha(bek):
+            ihlal.append(f"H2 · onay 105 satırı onaylı defterde yok ya da sha sapar: {anahtar} ({dil})")
 
     # ── D1 · defter ────────────────────────────────────────────────────────
     satirlar = [r for r in defter(ONAYLI) if len(r) >= 5]
