@@ -66,7 +66,10 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
      "yüklediğin her Boost Scroll harcanır.", "yüklediğin her Boost Scroll tükenir.", "H1"),
     ("M25 L-5 EN «consumed»a döner", SEN.replace("Sefer", "Localizable"),
      "every Boost Scroll you loaded is spent.", "every Boost Scroll you loaded is consumed.", "H1"),
-    ("M26 onaysız defter satırı düşer", ONAYSIZ, "\tforge.tut.fail.burned.desc\ttr\t", "\tforge.tut.fail.burned.desc\tTR\t", "H2"),
+    ("M26 onay 105 satırı onaysız deftere döner", ONAYSIZ, "→ defter 0.",
+     "→ defter 0.\nCryptoHighway/Localization/tr.lproj/Localizable.strings\tforge.tut.fail.burned.desc\ttr\tc735ca91dd5b", "H2"),
+    ("M27 onay 105 sha'sı bozulur", ONAYLI, "\tc735ca91dd5b\t718d3fca3527", "\tc735ca91dd5c\t718d3fca3527", "H2"),
+    ("M28 onay 105 atfı düşer", ONAYLI, "\titem.band.consumed\tonay 105\t", "\titem.band.consumed\tonay 131\t", "H2"),
     ("M16 ⓘ defter vakumu (94-S satırı düşer)", ONAYLI, "\tsayfalar/vote.weight/nasil[0]\t", "\tsayfalar/vote.weight/nasil[0]-\t", "D1"),
 ]
 

@@ -31,3 +31,6 @@ CryptoHighway/SK/Bilgi/icerik-tr/wallet.icerik.tr.json	sayfalar/wallet.handle/pr
 CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.ors.durum.kapali	onay 94-S	7e7029863360	e6c8ce6c93b4
 # Pazar (Server 425a · seviye.rules.ts SEVIYELI_ILAN_METNI · onay 101 0 ONAY + 2 DÜZELT).
 CryptoHighway/Localization/tr.lproj/Localizable.strings	market.leveled.reject	onay 101	fa2941175b5a	236aa60059b0
+# KARAR 131 §L (onay 105 · DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md · 3 ONAY · 0 DÜZELT). L-1 TR değişmedi (sha canlı bayt).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	item.band.consumed	onay 105	7b3b98932e29	388c94b62dc6
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.tut.fail.burned.desc	onay 105	c735ca91dd5b	718d3fca3527
