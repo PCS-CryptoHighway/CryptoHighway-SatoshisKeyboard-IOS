@@ -396,7 +396,7 @@ private struct SKArenaLigKarti: View {
     let lig: SKArenaLigCevresiDTO
 
     var body: some View {
-        SKYuzeyKarti(baslik: SKArenaMetin.f("arena.league.around", SKArenaMetin.lig(lig.you.league.id).uppercased()),
+        SKYuzeyKarti(baslik: SKArenaMetin.f("arena.league.around", SKArenaMetin.lig(lig.you.league.id).buyukHarf(.kod)),
                      bilgi: "arena.elo") {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 if lig.rows.isEmpty {
