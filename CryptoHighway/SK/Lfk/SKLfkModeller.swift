@@ -36,6 +36,12 @@ struct SKLfkEsyaDTO: Decodable, Equatable, Identifiable {
     /// Core NFT'ye çevrildiyse dolu (bugün çevirme ucu yok).
     let nftItemId: String?
     let acquiredAt: String?
+    /// S5-a′ (Server `LfkEsya`): "No. 1001…" (göçten önce doğan eşyada null).
+    let serial: Int?
+    /// S5-a′: düştüğü sezon.
+    let season: Int?
+    /// S5-a′: yapılan reforge sayısı (eski sunucu yollamaz → nil).
+    let reforges: Int?
 
     /// Saf çekirdeğin eşyası (önizleme etkileri için); tanınmayan kimlik = nil.
     var cekirdek: SKLfkEsya? {
@@ -152,10 +158,46 @@ struct SKLfkAcikKosuDTO: Decodable, Equatable {
     let expiresAt: String
 }
 
-/// Forge zarı (`+` · reforge) açık mı — bugün `open:false` (M2 zarı).
+/// Forge zarı (`+` · reforge). S5-a′'den beri `open:true`; `seed` sıradaki
+/// atışın taahhüdüdür (vuruştan ÖNCE yüzeyde, M2 not §9 D5). Eski sunucu
+/// `open:false` + `code` yollar, `seed` yok.
 struct SKLfkForgeDTO: Decodable, Equatable {
+    struct Tohum: Decodable, Equatable {
+        let hash: String
+        let nonceCount: Int?
+        let rotateAt: Int?
+    }
     let open: Bool
     let code: String?
+    let seed: Tohum?
+    let clientSeed: String?
+}
+
+/// `POST /sk/lfk/items/:id/{plus,reforge}` ve forge-log satırı (Server
+/// `DemirciSonucu`). Sonucun HEPSİ sunucunun: `success`, atışlar, yeni eşya.
+/// İstemci zar atmaz; açığa çıkmış atışı yalnız DENETLER (`SKAdaletDogrulama`).
+struct SKLfkDemirciSonucuDTO: Decodable, Equatable, Identifiable {
+    struct Tohum: Decodable, Equatable {
+        let hash: String
+        let rotated: Bool
+    }
+    let attemptId: String
+    /// `plus` · `reforge`
+    let action: String
+    /// `+`: zar eşiğin altına düştü mü · reforge: her zaman true.
+    let success: Bool
+    let costGold: Int
+    /// `+`: eşik (bps) · reforge: null.
+    let chanceBps: Int?
+    /// Sırayla (`+` 1 · reforge 2); `serverSeed` yalnız tohum açığa çıktıysa dolu.
+    let rolls: [SKOrsAtisDTO]
+    /// Sıradaki atışın taahhüdü (dönüş olduysa YENİ tohumun hash'i).
+    let seed: Tohum
+    let item: SKLfkEsyaDTO
+    let createdAt: String
+
+    var id: String { attemptId }
+    var reforge: Bool { action == "reforge" }
 }
 
 /// `GET /sk/lfk/me`. LSA'nın okuduğu üç alan (`loadout` · `openFocus` ·

@@ -10,7 +10,8 @@
 //    POST /sk/lfk/laser/start                → tohum (açık koşu varsa onu döndürür, `resumed`)
 //    POST /sk/lfk/laser/finish               → vuruş defteri → sunucu YENİDEN OYNAR; 422 = VOID
 //    POST /sk/lfk/items/:id/equip            → {equipped} → {item, loadout}
-//    POST /sk/lfk/items/:id/plus · /reforge  → bugün 409 FORGE_NOT_OPEN (M2 zarı)
+//    POST /sk/lfk/items/:id/plus · /reforge  → {attemptId} → M2 zarıyla deneme (S5-a′; eski sunucu 409 FORGE_NOT_OPEN)
+//    GET  /sk/lfk/items/:id/forge-log        → eşyanın son 20 denemesi (adalet kaydı)
 //    POST /sk/lfk/focus/start                → {durationS, market, clientKey} → seans
 //    GET  /sk/lfk/focus/:id                  → seansın hâli; vade geldiyse sunucu bitirir
 //    POST /sk/lfk/focus/:id/power            → Lock-on · Lucky Strike (eşya başına bir kez)
@@ -55,7 +56,12 @@ enum SKLfkHatasi: Error, Equatable {
     case kosuYok           // 404 RUN_NOT_FOUND
     case esyaYok           // 404 ITEM_NOT_FOUND
     case yuvaDolu          // 409 LOADOUT_FULL
-    case forgeKapali       // 409 FORGE_NOT_OPEN (M2 zarı)
+    case forgeKapali       // 409 FORGE_NOT_OPEN (eski sunucu; S5-a′ öncesi)
+    // ── demirci (`+` · reforge, I-5) ──
+    case altinYok(Int?, reforge: Bool) // 402 NO_GOLD {costGold, action} — sunucunun bedeli
+    case artiTavani        // 409 MAX_PLUS (+10)
+    case denemeCakisti     // 409 ATTEMPT_ID_REUSED · ECONOMY_CLAIM_LOST — kimlik bırakılır, eşya tazelenir
+    case denemeGecersiz    // 400 INVALID_ATTEMPT_ID — kimlik bırakılır, eşya tazelenir (aynı cümle, onay 118 K-1)
 
     /// `SKLfk.strings` anahtarı (EN + TR).
     var metinAnahtari: String {
@@ -77,6 +83,11 @@ enum SKLfkHatasi: Error, Equatable {
         case .esyaYok: return "lfk.error.item"
         case .yuvaDolu: return "lfk.error.full"
         case .forgeKapali: return "lfk.forge.closed"
+        case .altinYok(_, true): return "lfk.error.noGold.reforge"
+        case .altinYok: return "lfk.error.noGold.plus"
+        case .artiTavani: return "lfk.sheet.plus.max"
+        case .denemeCakisti: return "lfk.error.attempt"
+        case .denemeGecersiz: return "lfk.error.attempt"
         }
     }
 
@@ -84,7 +95,25 @@ enum SKLfkHatasi: Error, Equatable {
     /// (`sk.paket.hata.hesap`; `lsa.error.account` Server'ın iç hata metni,
     /// onaylı söz değil — Blok 211, aynı rol her yüzeyde tek cümle).
     var metin: String {
-        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKLfkMetin.t(metinAnahtari)
+        // Bedel sunucunun `details.costGold`ıdır; gelmezse çağıran ön izleme bedelini verir (`bedelli`).
+        if case .altinYok(let b, _) = self {
+            return SKLfkBicim.f(metinAnahtari, b.map { SKLfkBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
+        }
+        return self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKLfkMetin.t(metinAnahtari)
+    }
+
+    /// NO_GOLD'un bedeli gelmediyse (eşya o arada silindi) ön izleme bedeliyle doldurur — web ikizi gibi.
+    func bedelli(_ onizleme: Int) -> SKLfkHatasi {
+        if case .altinYok(nil, let r) = self { return .altinYok(onizleme, reforge: r) }
+        return self
+    }
+
+    /// Bu hatadan sonra eşya ve tohum `/me`den tazelenir (sunucu durumu istemcininkinden ileride).
+    var esyaTazelenir: Bool {
+        switch self {
+        case .artiTavani, .denemeCakisti, .denemeGecersiz, .esyaYok: return true
+        default: return false
+        }
     }
 
     /// Bu hata ekranı OFFLINE'a mı düşürür (oyuncuya tek satır değil, kök hâli).
@@ -94,6 +123,10 @@ enum SKLfkHatasi: Error, Equatable {
         if let h = e as? SKLfkHatasi { return h }
         guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
         switch (status, api.backendCode) {
+        // Demircinin 402'si odak seansının bakiye satırından ÖNCE (yoksa LSA «stake» cümlesine düşer).
+        case (402, "NO_GOLD"):
+            let d = api.backendDetails
+            return .altinYok((d?["costGold"] as? NSNumber)?.intValue, reforge: d?["action"] as? String == "reforge")
         case (409, "MARKET_OFFLINE"), (409, "PRICE_OFFLINE"): return .fiyatYok
         case (409, "FOCUS_OPEN"): return .seansAcik
         case (409, "NO_BATTERY"): return .bataryaYok
@@ -110,6 +143,10 @@ enum SKLfkHatasi: Error, Equatable {
         case (404, "ITEM_NOT_FOUND"): return .esyaYok
         case (409, "LOADOUT_FULL"): return .yuvaDolu
         case (409, "FORGE_NOT_OPEN"): return .forgeKapali
+        case (409, "MAX_PLUS"): return .artiTavani
+        // Kimlik başka denemenin ya da bedeli çoktan alınmış: aynı kimlikle yeniden deneme anlamsız (sonsuz döngü olurdu).
+        case (409, "ATTEMPT_ID_REUSED"), (409, "ECONOMY_CLAIM_LOST"): return .denemeCakisti
+        case (400, "INVALID_ATTEMPT_ID"): return .denemeGecersiz
         case (404, _): return .modulKapali
         default: return .ulasilamadi
         }
@@ -127,6 +164,11 @@ private struct SKLfkOdakBaslatGovdesi: Encodable {
 
 private struct SKLfkGucGovdesi: Encodable {
     let itemId: String
+}
+
+/// Demirci denemesi: `{ attemptId }` (Server `esyaDemirciSchema`, 8–64 harf/rakam/-/_).
+private struct SKLfkDemirciGovdesi: Encodable {
+    let attemptId: String
 }
 
 /// Gövdesiz POST'lar boş nesne yollar (`{}`).
@@ -203,6 +245,34 @@ final class SKLfkService {
         try await sarili {
             let z: SKLfkZarf<SKLfkTakmaDTO> = try await SKM3Istemci.gonder(
                 "/sk/lfk/items/\(id)/equip", govde: SKLfkTakGovdesi(equipped: tak), client: self.client)
+            return z.data
+        }
+    }
+
+    // ── DEMİRCİ (`+` · reforge · forge-log, I-5) ──────────────────────────
+    //  `deneme` istemcinin kimliğidir; aynı kimlik aynı cevabı alır (ikinci
+    //  bedel yok). Kimliği tutan ve yeniden kullanan ViewModel'dir.
+
+    func arti(_ id: String, deneme: String) async throws -> SKLfkDemirciSonucuDTO {
+        try await sarili {
+            let z: SKLfkZarf<SKLfkDemirciSonucuDTO> = try await SKM3Istemci.gonder(
+                "/sk/lfk/items/\(id)/plus", govde: SKLfkDemirciGovdesi(attemptId: deneme), client: self.client)
+            return z.data
+        }
+    }
+
+    func reforge(_ id: String, deneme: String) async throws -> SKLfkDemirciSonucuDTO {
+        try await sarili {
+            let z: SKLfkZarf<SKLfkDemirciSonucuDTO> = try await SKM3Istemci.gonder(
+                "/sk/lfk/items/\(id)/reforge", govde: SKLfkDemirciGovdesi(attemptId: deneme), client: self.client)
+            return z.data
+        }
+    }
+
+    /// Yeniden eskiye en çok 20 deneme; atışlar tazelenir (açığa çıkan tohumun `serverSeed`i dolu).
+    func demirciDefteri(_ id: String) async throws -> [SKLfkDemirciSonucuDTO] {
+        try await sarili {
+            let z: SKLfkZarf<[SKLfkDemirciSonucuDTO]> = try await SKM3Istemci.al("/sk/lfk/items/\(id)/forge-log", client: self.client)
             return z.data
         }
     }

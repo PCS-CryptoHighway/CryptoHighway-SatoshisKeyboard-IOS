@@ -162,7 +162,25 @@ if [ "$TAZE" -eq 0 ]; then
     echo "🔴 mint script'i yok: $MINT"
     exit 1
   fi
-  bash "$MINT"
+  # ── TOKEN YOLU KOŞAN AĞAÇTAN (2026-10-24, Blok 441-I) ──────────────────
+  # Mint token'ı KENDİ sabit yoluna yazar (`~/Documents/CryptoHighwayIOS`,
+  # bu makinede ANA IOS'a symlink). Bu betik ise `$IOS_DIR/.sim-token`
+  # okur. Ana IOS'tan koşunca iki yol çakışıyordu ve araç "çalışıyordu";
+  # worktree'den koşunca mint ana IOS'a yazdı, burada `cat` düştü (iOS 433).
+  # ⇒ Mint'in KENDİ beyan ettiği yol (`→ <yol>`) okunur ve token koşan
+  #   ağaca taşınır. Yol okunamazsa sessizce eski dosyaya düşülmez: RET.
+  #   Nöbet: tools/numbers/sim_probe_token_yolu_guard.py
+  MINT_CIKTI=$(bash "$MINT")
+  echo "$MINT_CIKTI"
+  MINT_YOLU=$(printf '%s\n' "$MINT_CIKTI" | sed -n 's/^[[:space:]]*→ //p' | sed 's/  (.*$//' | tail -1)
+  if [ -z "$MINT_YOLU" ] || [ ! -f "$MINT_YOLU" ]; then
+    echo "🔴 mint token yolunu bildirmedi ya da dosya yok: '${MINT_YOLU}'"
+    exit 1
+  fi
+  if [ ! "$MINT_YOLU" -ef "$TOKEN_FILE" ]; then
+    cp -p "$MINT_YOLU" "$TOKEN_FILE"
+    echo "   token koşan ağaca taşındı: $TOKEN_FILE"
+  fi
 fi
 TOK=$(cat "$TOKEN_FILE")
 if [ ${#TOK} -lt 200 ]; then

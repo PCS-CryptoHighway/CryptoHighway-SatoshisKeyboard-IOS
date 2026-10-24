@@ -47,6 +47,8 @@ enum SeferMetin {
         "sefer.mantra.cost": "A thing you can spare was never a cost.",
         "sefer.rate.perHour": "%@/h",
         "sefer.reject.bought": "Bought gear does not go out. Only what you won.",
+        "sefer.reject.notGear": "The road takes only gear.",
+        "sefer.reject.spent": "Spent items do not go out. The road takes only gear.",
         "sefer.reject.unknown": "Its origin is not on record. The road takes only what you won.",
         "sefer.returned.title": "RETURNED",
         "sefer.road.UZAK_YOL.lore": "Twelve hours — the whole ceiling. Nothing you own covers the gap.",

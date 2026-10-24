@@ -106,7 +106,8 @@ struct CreateStoreItem: View {
                                 .font(.inter(normalize(24), weight: .bold))
                                 .foregroundStyle(Color.rdlMetin)
                                 .padding(.top, normalizeHeight(8))
-                            Text(LocalizedStringKey("createstore.empty.listable.body"))
+                            // +N eşya varsa sebep seviyedir (KARAR 130 a; onay 101).
+                            Text(LocalizedStringKey(userVM.userItems.contains(where: { $0.seviyeliIlanRedi }) ? "market.leveled.reject" : "createstore.empty.listable.body"))
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)

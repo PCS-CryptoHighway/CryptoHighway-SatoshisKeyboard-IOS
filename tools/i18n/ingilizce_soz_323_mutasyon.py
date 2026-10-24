@@ -105,7 +105,7 @@ MUTASYON = [
      "Text(verbatim: t.name.buyukHarf(.dil)).appBuyukHarf(nil)", None),
     ("K7 VIP adı RDLCarpanliMetin ile (o da buyukHarf(.dil))", VIP, "RDLBuyukMetin(t.name)", "RDLCarpanliMetin(t.name)", None),
     ("K5 TR tablo Türkçe «İLK» + İngilizce «STRIKE» büyük saklar", TR_UYANIS,
-     '"uyanis.strike.kapali" = "İlk strike henüz açık değil.";',
+     '"uyanis.strike.kapali" = "İlk vuruş henüz açık değil.";',
      '"uyanis.strike.kapali" = "İLK STRIKE henüz açık değil.";', None),
     ("K4 Streak rolünün «alev»i (ayrı rol) değişir", TR, '"tutorialhub.sub.streak" = "Günlük alışkanlık — alevi canlı tut";',
      '"tutorialhub.sub.streak" = "Günlük alışkanlık — alevi hep canlı tut";', None),

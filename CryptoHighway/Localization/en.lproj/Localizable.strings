@@ -1129,7 +1129,7 @@
 /* 2026-08-12 — Forge: ateşten ÖNCE bedeli söyleyen üçlü.
    Sunucu doğrulaması (refinement.service.ts): P1X adım 6'da çekilir,
    Gold adım 7'de yakılır, ZAR adım 9'da atılır, fail dalında iade YOK. */
-"forge.chance.miss.cost" = "Fire at %@%% and it can miss. The Virtual $ and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level.";
+"forge.chance.miss.cost" = "Fire at %@%% and it can miss. The Virtual $ and Gold are taken before the roll and do not come back; the sacrifice is used up and the Boost Scrolls are spent — your item stays at its level.";
 "forge.chance.path.hundred" = "Equal-level sacrifice + 5 Boost Scrolls takes it to 100%.";
 "forge.chance.deterministic" = "The 100% conditions are met. This attempt is deterministic — not a roll.";
 
@@ -1222,8 +1222,8 @@
 "forge.tut.fail.subtitle" = "Everything you lose, in one list";
 "forge.tut.fail.spent.title" = "Virtual $ and Gold are already spent";
 "forge.tut.fail.spent.desc" = "Both are taken before the roll, and neither comes back on a miss.";
-"forge.tut.fail.burned.title" = "Sacrifice and scrolls burn";
-"forge.tut.fail.burned.desc" = "The sacrificed item and every Boost Scroll you loaded are consumed.";
+"forge.tut.fail.burned.title" = "Sacrifice used up, scrolls spent";
+"forge.tut.fail.burned.desc" = "The sacrificed item is used up, and every Boost Scroll you loaded is spent.";
 "forge.tut.fail.preserved.title" = "Your item does not fall";
 "forge.tut.fail.preserved.desc" = "The target stays at exactly the level it was. There is no downgrade in this Reforge.";
 "forge.tut.transparency.title" = "What is disclosed";
@@ -1245,7 +1245,7 @@
 "tier.tut.hero.desc" = "Every reforgeable item climbs the same rungs. The number after the tier name is how many rungs you have already paid for.";
 "tier.tut.ladder.header" = "THE LADDER";
 "tier.tut.standard.range" = "+0 → +9";
-"tier.tut.standard.desc" = "The rungs that cannot fail. Base chance is 100%. You still burn a same-level copy — or a Copy Scroll instead.";
+"tier.tut.standard.desc" = "The rungs that cannot fail. Base chance is 100%. You still use up a same-level copy — or a Copy Scroll instead.";
 "tier.tut.standard.example" = "Keyboard +0 → Keyboard +9";
 "tier.tut.paragon.range" = "+0 → +999";
 "tier.tut.paragon.desc" = "Where the roll starts to bite. 99% at the bottom, shaving 0.0748% off each rung after that. Well before the top of Paragon the base has already settled on its 25% floor.";
@@ -1258,7 +1258,7 @@
 "tier.tut.primal.example" = "Primal Ancient Keyboard";
 "tier.tut.rules.header" = "PROMOTION RULES";
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
-"tier.tut.rule.paragon.desc" = "The one crossing a Copy Scroll cannot cover. A real same-level item burns here.";
+"tier.tut.rule.paragon.desc" = "The one crossing a Copy Scroll cannot cover. A real same-level item is used up here.";
 "tier.tut.rule.ancient.title" = "Paragon +999 → Ancient +0";
 "tier.tut.rule.ancient.desc" = "Ordinary rung. A tier-floor sacrifice is enough; a same-level sacrifice adds +50.";
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
@@ -1810,6 +1810,8 @@
 "empty.market.cta.list" = "LIST FROM YOUR INVENTORY";
 "createstore.empty.listable.title" = "Nothing to list right now";
 "createstore.empty.listable.body" = "Your items are equipped or spoken for. Win more in LFA — Omegatsu drops feed the market.";
+/* Server 425a seviye.rules.ts SEVIYELI_ILAN_METNI — onay 101 (KARAR 130 a; Blok 437-I). */
+"market.leveled.reject" = "Only Standard +0 items can be listed on the market. Items of a higher tier or level stay in your inventory.";
 "inventory.filter.empty.title" = "No %@ items yet";
 "inventory.filter.empty.body" = "Switch filter or earn items via Omegatsu drops + Reforge.";
 "inventory.origin.line" = "WON IN LFA · OR TRADED AT TERMINAL";
@@ -2538,7 +2540,7 @@
 "subs.ms.twoYears" = "Two years standing. The %@ remembers.";
 "subs.upgrade.eyebrow" = "TIER UPGRADE";
 "subs.upgrade.title" = "What a tier grants";
-"subs.upgrade.body" = "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.";
+"subs.upgrade.body" = "Subs grant monthly Gold, Boost Scrolls and equipment. Every upgrade is also reachable by playing; subs shorten the climb.";
 "subs.viewPlans" = "View Subscriptions";
 "subs.compare" = "Compare tiers in Tutorials";
 
@@ -3027,9 +3029,9 @@
 "orders.hub.closesIn" = "CLOSES IN %@";
 "orders.hub.belongBody" = "Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.";
 "forge.selectItem" = "Select an item to reforge";
-"forge.need.standard" = "Need another %2$@ at %1$@ to burn as material.";
-"forge.need.tierFloor" = "Need another %2$@ at %1$@ +0 to burn as material.";
-"forge.need.twoOptions" = "Need another %4$@ at %1$@ +0 (Tier Floor) or %2$@ +%3$d (+50%% bonus) to burn as material.";
+"forge.need.standard" = "Need another %2$@ at %1$@ to use up as material.";
+"forge.need.tierFloor" = "Need another %2$@ at %1$@ +0 to use up as material.";
+"forge.need.twoOptions" = "Need another %4$@ at %1$@ +0 (Tier Floor) or %2$@ +%3$d (+50%% bonus) to use up as material.";
 "forge.tierUpgrade" = "TIER UPGRADE!";
 "events.cal.liveNow" = "LIVE NOW";
 "events.cal.startingSoon" = "STARTING SOON";
@@ -5211,7 +5213,8 @@
 "koken.band.origin" = "ORIGIN";
 "koken.band.earned" = "EARNED";
 "koken.band.first10k" = "FIRST 10,000";
-"item.band.consumed" = "CONSUMED IN THE REFORGE — CARRIES NO SLOT";
+"item.band.consumed" = "SPENT IN THE REFORGE — CARRIES NO SLOT";
+"item.band.consumed.material" = "USED UP IN THE REFORGE — CARRIES NO SLOT";
 "item.band.equippedDojo" = "EQUIPPED · DŌJŌ SLOT %d";
 "item.band.equippedMarket" = "EQUIPPED · MARKET SLOT %d";
 

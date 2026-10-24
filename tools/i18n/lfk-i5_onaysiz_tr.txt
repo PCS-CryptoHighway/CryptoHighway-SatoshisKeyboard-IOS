@@ -1,0 +1,3 @@
+# iOS Blok 469 · LFK I-5 — yeni TR baytları, ONAYSIZ → defter 0.
+# 15 satırın hepsi onay 118 ile tools/i18n/lfk-i5_onayli.txt'e taşındı (DENETIM-TR-ONAY-118-IOS-469-LFK-2026-10-24.md).
+# Biçim: tablo<TAB>anahtar<TAB>dil<TAB>sha256[:12]. Buraya dönen satır 🔴 (tools/numbers/lfk_forge_i5_guard.py T2).

@@ -512,7 +512,13 @@ struct ItemStageView: View {
 
             if item.consumable {
                 // Dürüst durum — tüketilebilir relic slot taşımaz.
-                bandStatus(AppLocale.t("item.band.consumed"))
+                // KARAR 133 (d): Copy Scroll malzemedir → tüketilir / used up;
+                // Gold ve Boost Scroll bedeldir → harcanır / spent.
+                if item.itemCode == "REFINEMENT_COPY_SCROLL" {
+                    bandStatus(AppLocale.t("item.band.consumed.material"))
+                } else {
+                    bandStatus(AppLocale.t("item.band.consumed"))
+                }
             } else if let slot = dojoEquippedSlot {
                 HStack(spacing: normalizeWidth(8)) {
                     bandStatus(AppLocale.t("item.band.equippedDojo", slot), color: accent)
@@ -546,6 +552,13 @@ struct ItemStageView: View {
                 }
                 .disabled(listed)
                 .opacity(listed ? 0.55 : 1)
+            } else if item.seviyeliIlanRedi {
+                // Pazar yalnız +0 işlem görür (KARAR 130 a): düğme yok, sebebi var.
+                Text(AppLocale.t("market.leveled.reject"))
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, normalizeWidth(16))

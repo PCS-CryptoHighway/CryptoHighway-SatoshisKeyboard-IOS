@@ -120,6 +120,12 @@ struct UserItem: Codable, Identifiable {
         availableQuantity > 0 && itemCode != "GOLD" && aktarilabilir && level == 0
     }
 
+    /// Satılabilir olurdu ama seviyeli (+N): sebep GİZLENMEZ, yazılır — sunucunun
+    /// `LEVELED_ITEM_NOT_TRADABLE` sözü `market.leveled.reject` (onay 101; Blok 437-I).
+    var seviyeliIlanRedi: Bool {
+        level > 0 && availableQuantity > 0 && itemCode != "GOLD" && aktarilabilir
+    }
+
     var displayName: String {
         formatItemName(name, level: level)
     }

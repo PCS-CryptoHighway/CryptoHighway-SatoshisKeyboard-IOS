@@ -72,7 +72,7 @@
 "arena.history.loss" = "M";
 "arena.history.void" = "İPTAL";
 "arena.history.royales" = "ROYALE'LERİN";
-"arena.history.royales.empty" = "Henüz royale yok.";
+"arena.history.royales.empty" = "Henüz Royale maçı yok.";
 "arena.history.cancelled" = "İPTAL";
 "arena.history.refunded" = "iade";
 "arena.ordinal" = "%d.%@";
@@ -81,8 +81,8 @@
 "arena.ordinal.rd" = "";
 "arena.ordinal.th" = "";
 "arena.royale.title" = "BATTLE ROYALE · %@ · %d OYUNCU";
-"arena.royale.nextStarts" = "Sonraki royale başlıyor";
-"arena.royale.yoursStarts" = "Senin royale'in başlıyor";
+"arena.royale.nextStarts" = "Sonraki Royale maçı başlıyor";
+"arena.royale.yoursStarts" = "Senin Royale maçın başlıyor";
 "arena.royale.taken" = "dolu koltuk";
 "arena.royale.open" = "boş koltuk";
 "arena.royale.seated" = "KOLTUĞUN HAZIR";
@@ -111,7 +111,7 @@
 "arena.royale.banner.youOut" = "Elendin · %@";
 "arena.royale.banner.out" = "%@ elendi · %@";
 "arena.royale.cancelled.title" = "ROYALE İPTAL";
-"arena.royale.cancelled.line" = "Başlangıçta 2'den az gerçek koltuk · %@ royale, %@ UTC";
+"arena.royale.cancelled.line" = "Başlangıçta 2'den az gerçek koltuk · %@ Royale maçı, %@ UTC";
 "arena.royale.refund" = "İade edildi: %@ yatırılan tutar ve batarya gold'u";
 "arena.prizes.title" = "ÖDÜLLER";
 "arena.prizes.1.place" = "1.";
@@ -151,3 +151,7 @@
 "arena.error.notFound" = "Bu maç senin değil ya da artık yok";
 "arena.error.closed" = "BU SUNUCUDA AÇIK DEĞİL";
 "arena.error.network" = "Sunucu cevap vermedi · hiçbir şey değişmedi";
+
+/* Blok 456 · I-4 · LEAGUE · AROUND YOU (Server `GET /sk/arena/league`) */
+"arena.league.around" = "%@ LİGİ · ÇEVRENDEKİLER";
+"arena.league.you" = "SEN";

@@ -607,6 +607,13 @@ final class RefinementViewModel: ObservableObject {
             break
         }
 
+        // Sunucunun iki dilli oyuncu cümlesi (KARAR 85) ham EN `message`tan
+        // ÖNCE gelir: ör. pazardaki kopya (Server 425b `ITEM_RESERVED_ON_MARKET`,
+        // onay 110) TR'de İngilizce düşmesin.
+        if let soz = error.sunucuSozu, !soz.isEmpty {
+            return soz
+        }
+
         // Defensive fallback — backend may add new codes that aren't yet
         // mapped. Read raw response message if available; otherwise show
         // the localized key. Never let a generic "Bad Request" reach the

@@ -233,14 +233,6 @@ struct SKPaketBakiyeDTO: Decodable, Equatable {
     }
 }
 
-/// `GET /sk/wallet` gövdesinin paket ekranının okuduğu iki alanı. Ayrı ve
-/// opsiyonel: cüzdan gövdesinin başka bir alanı değişirse paket bakiyesi
-/// düşmez (`ios_sozlesme_guard` deseni).
-private struct SKPaketCuzdanDTO: Decodable {
-    let balances: SKPaketBakiyeDTO?
-    let keysEarnable: Bool?
-}
-
 struct SKPaketOdulDTO: Decodable, Equatable {
     let type: String
     let copy: Int?
@@ -457,10 +449,12 @@ final class SKPaketServisi {
     /// Bakiye OPEN'dan ÖNCE bilinsin (KARAR 55 e · KARAR 53 d: reddedilecek
     /// düğme basılmadan kapalı). `try?` BİLEREK: cüzdan okunamazsa bakiye
     /// bilinmez ("—"), düğme kapatılmaz — sunucu yine son sözü söyler (409).
+    /// Gövde TEK aynadan okunur (`SKCuzdanDurumuDTO`, Blok 455 — eskiden ayrı
+    /// dar DTO ikinci ayna idi); bakiye alanları add-only opsiyonel kalır.
     func cuzdaniYukle() async {
-        let c: SKPaketCuzdanDTO? = try? await istek(Endpoint(path: "/sk/wallet", method: .GET),
-                                                    govde: Optional<EmptyRequestBody>.none)
-        if let b = c?.balances { bakiye = b }
+        let c: SKCuzdanDurumuDTO? = try? await istek(Endpoint(path: "/sk/wallet", method: .GET),
+                                                     govde: Optional<EmptyRequestBody>.none)
+        if let b = c?.balances { bakiye = SKPaketBakiyeDTO(gold: b.gold, h2oCenti: b.h2oCenti, keyUnits: b.keyUnits) }
         if let k = c?.keysEarnable { keysEarnable = k }
         #if DEBUG
         if c == nil { print("[skPaket] GET /sk/wallet okunamadı — bakiye bilinmiyor") }

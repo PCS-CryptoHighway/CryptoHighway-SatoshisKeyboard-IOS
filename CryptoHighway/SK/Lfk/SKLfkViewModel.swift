@@ -87,6 +87,23 @@ final class SKLfkViewModel {
     private(set) var esyaIsleniyor = false
     private(set) var esyaUyari: SKLfkHatasi?
 
+    // ── DEMİRCİ (`+` · reforge · I-5) ──
+    /// Sıradaki atışın taahhüdü (`/me.forge.seed.hash`; her denemeden sonra cevabın `seed.hash`i).
+    private(set) var forgeTohumu: String?
+    /// Deneme uçuşta — tuşlar kapalı (çift dokunuş yok).
+    private(set) var forgeIsleniyor = false
+    private(set) var forgeUyari: SKLfkHatasi?
+    /// Son denemenin SUNUCU cevabı (sheet içi sonuç kartı, Ors damgası gibi).
+    private(set) var forgeSonucu: SKLfkDemirciSonucuDTO?
+    /// Tören tetiği: yalnız sunucu cevabıyla bir artar.
+    private(set) var forgeTetik = 0
+    /// Eşya başına forge-log (yeniden eskiye) · okunamadıysa hata.
+    private(set) var forgeDefterleri: [String: [SKLfkDemirciSonucuDTO]] = [:]
+    private(set) var forgeDefterHatasi: [String: SKLfkHatasi] = [:]
+    /// Cevabı gelmeden ağ düşen deneme: aynı eşya + işlem yeniden denenirse AYNI kimlik gider
+    /// (sunucu aynı cevabı verir, ikinci bedel yok). Başka her sonuçta bırakılır.
+    @ObservationIgnored private var bekleyenDeneme: (anahtar: String, attemptId: String)?
+
     // ── LASER ──
     private(set) var faz: SKLaserFaz = .hazir
     private(set) var mesgul = false
@@ -158,6 +175,7 @@ final class SKLfkViewModel {
             kosular = ben.runs ?? []
             kurul = ben.board
             forgeAcik = ben.forge?.open ?? false
+            forgeTohumu = ben.forge?.seed?.hash
             kapali = false
             hesap = false
             baglanti = .hazir
@@ -442,6 +460,70 @@ final class SKLfkViewModel {
     }
 
     func takili(_ e: SKLfkEsyaDTO) -> Bool { donanim.contains { $0.id == e.id } }
+
+    // ── DEMİRCİ ───────────────────────────────────────────────────────────
+
+    enum DemirciIslemi: String { case arti = "plus", reforge }
+
+    /// `+` ya da reforge. Sonuç (başarı, zar, yeni eşya) YALNIZ sunucunun cevabıdır.
+    func demirci(_ e: SKLfkEsyaDTO, _ islem: DemirciIslemi) {
+        guard !forgeIsleniyor, forgeAcik, !canli else { return }
+        forgeIsleniyor = true
+        forgeUyari = nil
+        forgeSonucu = nil
+        let anahtar = "\(e.id)|\(islem.rawValue)"
+        let deneme = bekleyenDeneme?.anahtar == anahtar ? bekleyenDeneme!.attemptId : UUID().uuidString.lowercased()
+        bekleyenDeneme = (anahtar, deneme)
+        Task {
+            defer { forgeIsleniyor = false }
+            do {
+                let s = islem == .arti
+                    ? try await servis.arti(e.id, deneme: deneme)
+                    : try await servis.reforge(e.id, deneme: deneme)
+                bekleyenDeneme = nil
+                esyalar = esyalar.map { $0.id == s.item.id ? s.item : $0 }
+                donanim = donanim.map { $0.id == s.item.id ? s.item : $0 }
+                forgeTohumu = s.seed.hash
+                forgeTetik += 1
+                withAnimation(RDLMotion.honest(RDLMotion.state)) { forgeSonucu = s }
+                if s.reforge {
+                    SFXManager.shared.haptic(.successPop)
+                    SKSesCalar.ortak.cal(.clang, kazanc: 0.6)
+                } else if s.success {
+                    SFXManager.shared.haptic(.successPop)
+                    SKSesCalar.ortak.cal(.chime, kazanc: 0.6)
+                } else {
+                    SFXManager.shared.haptic(.warning)
+                    SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
+                }
+                await defteriOku(e.id)
+            } catch {
+                let h = SKLfkHatasi.sinifla(error)
+                // Ağ düştüyse deneme sunucuda olmuş olabilir → kimlik KALIR (aynı cevap, ikinci bedel yok).
+                if h != .ulasilamadi { bekleyenDeneme = nil }
+                SFXManager.shared.haptic(.warning)
+                // «… · eşya tazelendi» ancak tazeleme bittikten sonra ekrana düşer (onay 118 K-1).
+                if h.esyaTazelenir { await yenile() }
+                forgeUyari = h
+            }
+        }
+    }
+
+    /// Eşyanın adalet kaydı (son 20; sheet son 5'ini çizer).
+    func defteriOku(_ id: String) async {
+        do {
+            forgeDefterleri[id] = try await servis.demirciDefteri(id)
+            forgeDefterHatasi[id] = nil
+        } catch {
+            forgeDefterHatasi[id] = SKLfkHatasi.sinifla(error)
+        }
+    }
+
+    /// Sheet kapanınca son sonuç ve uyarı silinir (bir sonraki eşyada eski damga kalmaz).
+    func demirciSifirla() {
+        forgeSonucu = nil
+        forgeUyari = nil
+    }
 
     #if DEBUG
     /// Kare kapısı: koşunun deftere yazdığı vuruş zamanını kaydırır (sunucunun gerçek 422'si için).

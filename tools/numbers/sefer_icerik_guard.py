@@ -167,6 +167,8 @@ METIN_ESLEME = {
     "gonder": "sefer.send",
     "bedelBaslik": "sefer.cost.header",
     "satinAlinmisRet": "sefer.reject.bought",
+    "tuketilirRet": "sefer.reject.spent",
+    "techizatDegilRet": "sefer.reject.notGear",
     "bosDurum": "sefer.empty",
     "donusBaslik": "sefer.returned.title",
     "donusAlt": "sefer.returned.body",

@@ -151,3 +151,7 @@
 "arena.error.notFound" = "This match is not yours or no longer exists";
 "arena.error.closed" = "NOT OPEN ON THIS SERVER";
 "arena.error.network" = "The server did not answer · nothing changed";
+
+/* Blok 456 · I-4 · LEAGUE · AROUND YOU (Server `GET /sk/arena/league`) */
+"arena.league.around" = "%@ LEAGUE · AROUND YOU";
+"arena.league.you" = "YOU";

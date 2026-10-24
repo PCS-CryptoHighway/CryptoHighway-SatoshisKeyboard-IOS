@@ -1,0 +1,3 @@
+# Blok 456 onaysız satırlar — iOS Arena LEAGUE · AROUND YOU (I-4); Server ikizi yok (Server metni API'de değil, istemci tablosunda).
+# Sütunlar: tablo · anahtar · dil · sha256[:12]. Onayı orkestra açar; onaylanınca satır onaylı deftere taşınır (tools/numbers/sk_arena_guard.py A9).
+# Onay 114 (2026-10-24): iki satır arena456_onayli.txt'ye taşındı (around D-1 düzeltmesiyle) → defter 0.

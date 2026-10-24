@@ -15,6 +15,8 @@
 //    DELETE /sk/arena/queue             → kuyruktan çık (para alınmadı, iade yok)
 //    GET    /sk/arena/duel/:id          → iki equity, yüzde PnL, kendi pozisyonun, sonuç
 //    POST   /sk/arena/duel/:id/forfeit  → pes et (kayıp; nakit yine döner)
+//    POST   /sk/arena/duel/:id/rematch  → REMATCH: biten düellonun piyasası + süresiyle kuyruk (rakip yine gerçek kuyruktan)
+//    GET    /sk/arena/league            → LEAGUE · AROUND YOU: ELO'na en yakın GERÇEK dereceli oyuncular (yoksa boş)
 //    GET    /sk/arena/royale            → sonraki slot: gerçek koltuk sayısı, gerçek geri sayım
 //    POST   /sk/arena/royale/join       → koltuk (bankrol + batarya, tek transaction)
 //    POST   /sk/arena/royale/leave      → başlamadan kalk (iade)
@@ -250,6 +252,32 @@ struct SKArenaKurulDTO: Decodable, Equatable {
     let total: Int
 }
 
+/// `GET /league` (Server `rating.ts` `ligCevresi`): sen + ELO'na en yakın en
+/// çok 6 GERÇEK dereceli oyuncu, ELO azalan. Komşu yoksa `rows` boş, sen yine
+/// `you` alanında (bot yok — §9 D6).
+struct SKArenaLigCevresiDTO: Decodable, Equatable {
+    struct Lig: Decodable, Equatable {
+        let id: String
+        let name: String
+    }
+    struct Sen: Decodable, Equatable {
+        let elo: Int
+        let league: Lig
+        /// En az bir düello bitirdin mi (yoksa 1200 varsayılanı).
+        let rated: Bool
+    }
+    struct Satir: Decodable, Equatable, Identifiable {
+        var id: String { userId }
+        let userId: String
+        let handle: String
+        let elo: Int
+        let league: Lig
+        let you: Bool
+    }
+    let you: Sen
+    let rows: [Satir]
+}
+
 struct SKArenaKalkisDTO: Decodable, Equatable {
     let removed: Bool
     let refunded: Bool?
@@ -412,6 +440,18 @@ final class SKArenaService {
         try await sarili {
             try await SKM3Istemci.gonder("/sk/arena/duel/\(id)/forfeit", govde: SKArenaBosGovde(), client: self.client)
         }
+    }
+
+    /// REMATCH: Server biten (DONE/VOID) düellonun piyasası ve süresiyle kuyruğa
+    /// sokar; seçili süre değil, o maçın süresi. 409 DUEL_LIVE · 404 DUEL_NOT_FOUND.
+    func rovans(_ id: String) async throws -> SKArenaKuyrukDTO {
+        try await sarili {
+            try await SKM3Istemci.gonder("/sk/arena/duel/\(id)/rematch", govde: SKArenaBosGovde(), client: self.client)
+        }
+    }
+
+    func lig() async throws -> SKArenaLigCevresiDTO {
+        try await sarili { try await SKM3Istemci.al("/sk/arena/league", client: self.client) }
     }
 
     func royaleDurumu() async throws -> SKArenaRoyaleDurumuDTO {

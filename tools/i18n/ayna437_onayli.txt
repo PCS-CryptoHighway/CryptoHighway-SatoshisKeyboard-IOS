@@ -1,0 +1,36 @@
+# 437-I onaylı satırlar — Server ikizi olan baytlar (KARAR 81 c: istemci Server baytını kopyalar).
+# Sütunlar: TR tablo · anahtar · onay · sha256[:12] TR · sha256[:12] EN. Ters kural: satır onaysız deftere
+# dönerse ya da canlı bayt sha'dan saparsa 🔴 (tools/numbers/ayna_437_guard.py D1).
+# Sefer (Server 410c · sefer.icerik.ts): tuketilirRet onay 96 TR DÜZELT + onay 102 EN · techizatDegilRet onay 96.
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.reject.spent	onay 96 + 102	0acbec56fbb5	a9a3aebf7075
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.reject.notGear	onay 96	6a32465ed1a5	ccd4baab015b
+# Bilgi (Server 426 · KARAR 123 S2 · onay 94-S 21 ONAY + 2 DÜZELT): 22 ⓘ alanı + ors kapalı sözü. EN aynen.
+# ⓘ anahtarı JSON yolu: seviye ayracı «/», dizi sırası «[i]» (sayfa adları nokta taşır).
+CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.board/nedir	onay 94-S	97c7dc0bc15a	552f2132a7c9
+CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.elimination/nasil[2]	onay 94-S	321500b9330a	752ffd92fa1a
+CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.page/prototip	onay 94-S	d15d1ec81f25	c014dcaf1e4f
+CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.rewards/nasil[2]	onay 94-S	dfa0bd3595c9	d94c4ee6ab02
+CryptoHighway/SK/Bilgi/icerik-tr/bar.icerik.tr.json	sayfalar/bar.standard/prototip	onay 94-S	b2a5af6f1f7d	8836557f3b77
+CryptoHighway/SK/Bilgi/icerik-tr/forge.icerik.tr.json	sayfalar/forge.boost/prototip	onay 94-S	c14423e66abc	dcf775b27cf3
+CryptoHighway/SK/Bilgi/icerik-tr/forge.icerik.tr.json	sayfalar/forge.dice/prototip	onay 94-S	a65d243aca24	dfe7e41974fe
+CryptoHighway/SK/Bilgi/icerik-tr/inventory.icerik.tr.json	sayfalar/inventory.history/nedir	onay 94-S	9c29b974e705	45310f6730e0
+CryptoHighway/SK/Bilgi/icerik-tr/inventory.icerik.tr.json	sayfalar/inventory.history/prototip	onay 94-S	548ba3c3ec34	03ac84abea1a
+CryptoHighway/SK/Bilgi/icerik-tr/invite.icerik.tr.json	sayfalar/invite.page/prototip	onay 94-S	fa6d2741aa20	52d546f6d1df
+CryptoHighway/SK/Bilgi/icerik-tr/landing.icerik.tr.json	sayfalar/landing.keyboard/prototip	onay 94-S	d80add60bcef	f03338f4e086
+CryptoHighway/SK/Bilgi/icerik-tr/packs.icerik.tr.json	sayfalar/packs.odds/prototip	onay 94-S	e4351362edb8	c4e6fca4786c
+CryptoHighway/SK/Bilgi/icerik-tr/quests.icerik.tr.json	sayfalar/quests.page/nasil[0]	onay 94-S	24bd23cd3f5a	525bad7da369
+CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.leaderboard/nasil[0]	onay 94-S	719852584a14	e367293f7c50
+CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.leaderboard/prototip	onay 94-S	11e44738fc0d	9f86a7703362
+CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.offer/nasil[3]	onay 94-S	6626eb52610e	7427d392a0f1
+CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.result/nasil[0]	onay 94-S	56339c9077c9	bf51c2643184
+CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.result/prototip	onay 94-S	6340c6d7732b	a6abfb45d9c7
+CryptoHighway/SK/Bilgi/icerik-tr/transparency.icerik.tr.json	sayfalar/transparency.locked/nasil[0]	onay 94-S	e3f82932ee03	100d69d5ce5e
+CryptoHighway/SK/Bilgi/icerik-tr/transparency.icerik.tr.json	sayfalar/transparency.stock/nasil[0]	onay 94-S	42a7f7c08fd5	e454cf6579d2
+CryptoHighway/SK/Bilgi/icerik-tr/vote.icerik.tr.json	sayfalar/vote.weight/nasil[0]	onay 94-S	081501b9aa14	0bf7ca7599b9
+CryptoHighway/SK/Bilgi/icerik-tr/wallet.icerik.tr.json	sayfalar/wallet.handle/prototip	onay 94-S	24d5ed767ad5	66dfda30d8b5
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.ors.durum.kapali	onay 94-S	7e7029863360	e6c8ce6c93b4
+# Pazar (Server 425a · seviye.rules.ts SEVIYELI_ILAN_METNI · onay 101 0 ONAY + 2 DÜZELT).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.leveled.reject	onay 101	fa2941175b5a	236aa60059b0
+# KARAR 131 §L (onay 105 · DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md · 3 ONAY · 0 DÜZELT). L-1 TR değişmedi (sha canlı bayt).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	item.band.consumed	onay 105	7b3b98932e29	388c94b62dc6
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.tut.fail.burned.desc	onay 105	c735ca91dd5b	718d3fca3527

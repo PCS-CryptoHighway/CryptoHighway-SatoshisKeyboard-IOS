@@ -30,9 +30,9 @@
 "kunye.ladder.consumable" = "MERDİVEN YOK. REFORGE'DA HARCANIR, TIRMANILMAZ.";
 "kunye.ladder.next" = "SIRADAKİ · %@";
 "kunye.ladder.cost" = "%@ · %@ GOLD · TABAN %%%@";
-"kunye.ladder.copy.scroll" = "Bir %@ kopya yakar. Yerine Copy Scroll geçebilir.";
-"kunye.ladder.copy.crossing" = "Bir %@ kopya yakar. Bu geçişi hiçbir scroll karşılamaz.";
-"kunye.ladder.copy.tier" = "Bir %@ kopya yakar; ya da %@ seviyesinde bir kopya, zara +%@.";
+"kunye.ladder.copy.scroll" = "Bir %@ kopya tüketir. Yerine Copy Scroll geçebilir.";
+"kunye.ladder.copy.crossing" = "Bir %@ kopya tüketir. Bu geçişi hiçbir scroll karşılamaz.";
+"kunye.ladder.copy.tier" = "Bir %@ kopya tüketir; ya da %@ seviyesinde bir kopya, zara +%@.";
 "kunye.ladder.hundred" = "Aynı seviye +%@, beş Boost Scroll +%@: yüz her zaman ulaşılabilir.";
 "kunye.ladder.gate" = "Refine Master'ın %@ ya da üstünde olmalı.";
 "kunye.ladder.max" = "MAX. Merdiven burada biter; Reforge tek kuruş almadan reddeder.";

@@ -695,6 +695,8 @@ ZR_ZAR = re.compile(r"(?<![^\W\d_])zar(?!ar)[^\W\d_]*", re.I)
 ZR_DROP_EN = re.compile(r"(?i)\bdrops?\b[^.]*\brolls?\b|\brolls?\s+done\b")
 ZR_FORGE_ZARI: dict[tuple[str, str], str] = {
     (LFK_TR, "lfk.forge.closed"): "Quantum Reforge'un doğrulanabilir zarı — forge zarı (nesne), düşüş atışı değil",
+    # iOS Blok 469 (LFK I-5): `+`/reforge tuşlarının altındaki satır — aynı nesne (forge zarı), atış okuması değil.
+    (LFK_TR, "lfk.forge.dice"): "Quantum Reforge'un doğrulanabilir zarını atar — forge zarı (nesne), düşüş atışı değil",
 }
 # Onay 58 §B-3: HUD etiketleri (`SKLaserEkrani.swift:101/106`, `<Info lfa.drops>` yanı) — web `lfk:reflex.nextRoll` /
 # `reflex.rollsDone` ile bayt bayt (§B-3); EN değişmez. TR satırları defterde (onay 59).
