@@ -38,9 +38,11 @@ hata, iptalde görünmeyen iade, saniyede onlarca okuma.
      sunucunun `rows`unu çizer, `rows` boşsa yalnız kendi satırın (`you`)
      kalır (M0 `IRON LEAGUE · AROUND YOU` · `YOU 1,200`). Anahtarlar EN + TR +
      `enYedek`te.
-  A9 ONAYSIZ TR — Blok 456'nın yeni TR baytları `tools/i18n/arena456_onaysiz_tr.txt`
-     defterinde sha256[:12] ile durur; canlı bayt sha'dan saparsa ya da satır
-     defterde yoksa 🔴 (onayı orkestra açar; yazan kendini onaylamaz).
+  A9 ONAYLI TR (onay 114, `DENETIM-TR-ONAY-114-IOS-456-ARENA-2026-10-24.md`) —
+     Blok 456'nın TR baytları `tools/i18n/arena456_onayli.txt`te «onay 114 ·
+     sha256[:12]» ile durur ve sha `ONAY114` çivisine eşittir; canlı bayt
+     saparsa, satır onaylıdan düşerse ya da onaysız deftere (`arena456_onaysiz_tr.txt`)
+     dönerse 🔴. D-1: `arena.league.around` TR = web onaylı ikiz «ÇEVRENDEKİLER».
 
 VAKUM: dosya yoksa, sunucu bulunamazsa ya da sunucudan < 8 kod okunursa
 YEŞİL DEMEZ (2).
@@ -62,6 +64,9 @@ EN = KAYNAK / "Localization/en.lproj/SKArena.strings"
 TR = KAYNAK / "Localization/tr.lproj/SKArena.strings"
 METIN = KAYNAK / "SK/Bilesen/SKM4Metin.swift"
 DEFTER = KOK / "tools/i18n/arena456_onaysiz_tr.txt"
+ONAYLI = KOK / "tools/i18n/arena456_onayli.txt"
+# Onay 114 (3 ONAY · 1 DÜZELT): TR sha256[:12] çivisi — defter ve canlı bayt buna eşit kalır.
+ONAY114 = {"arena.league.around": "3158e6b2b95e", "arena.league.you": "6b009cc13d92"}
 # Blok 456'nın yeni anahtarları (EN + TR + enYedek; TR baytı onaysız defterde).
 YENI_456 = ["arena.league.around", "arena.league.you"]
 YASAK_BOT = ["royaleBots", "duelOpponent", "botPnlPct", "leagueLadder", ".random(", "randomElement", "shuffled"]
@@ -113,6 +118,7 @@ def main() -> int:
     ap.add_argument("--tr", type=Path, default=TR)
     ap.add_argument("--metin", type=Path, default=METIN)
     ap.add_argument("--defter", type=Path, default=DEFTER)
+    ap.add_argument("--onayli", type=Path, default=ONAYLI)
     ap.add_argument("--sunucu", type=Path, default=None, help="Server kökü (gölge olabilir)")
     a = ap.parse_args()
 
@@ -305,34 +311,43 @@ def main() -> int:
         if not re.search(rf'^"{re.escape(k)}" = "[^"]+";', tr_t, flags=re.M):
             kirmizi.append(f"A8 TR YOK: tr.lproj/SKArena.strings `{k}`")
 
-    # A9 — onaysız TR defteri
+    # A9 — onaylı TR defteri (onay 114); onaysız deftere dönüş 🔴
     import hashlib
-    if not a.defter.is_file():
-        kirmizi.append(f"A9 DEFTER YOK: {a.defter.name}")
-    else:
-        defter = {}
-        for sat in a.defter.read_text(encoding="utf-8").splitlines():
-            if not sat.strip() or sat.startswith("#"):
-                continue
-            s_ = sat.split("\t")
-            if len(s_) == 4:
-                defter[s_[1]] = (s_[2], s_[3])
-        for k in YENI_456:
-            tm = re.search(rf'^"{re.escape(k)}" = "((?:[^"\\]|\\.)*)";', tr_t, flags=re.M)
-            if not tm:
-                continue
-            sha = hashlib.sha256(tm.group(1).encode("utf-8")).hexdigest()[:12]
-            if k not in defter:
-                kirmizi.append(f"A9 ONAYSIZ TR DEFTERDE YOK: `{k}` (sha {sha})")
-            elif defter[k] != ("tr", sha):
-                kirmizi.append(f"A9 TR SAPTI: `{k}` canlı sha {sha} ≠ defter {defter[k][1]}")
+
+    def defter_oku(p: Path) -> dict[str, list[str]]:
+        d: dict[str, list[str]] = {}
+        if p.is_file():
+            for sat in p.read_text(encoding="utf-8").splitlines():
+                if sat.strip() and not sat.startswith("#"):
+                    s_ = sat.split("\t")
+                    if len(s_) >= 4:
+                        d[s_[1]] = s_[2:]
+        return d
+
+    if not a.onayli.is_file():
+        kirmizi.append(f"A9 ONAYLI DEFTER YOK: {a.onayli.name}")
+    onayli = defter_oku(a.onayli)
+    onaysiz = defter_oku(a.defter)
+    for k in YENI_456:
+        tm = re.search(rf'^"{re.escape(k)}" = "((?:[^"\\]|\\.)*)";', tr_t, flags=re.M)
+        if not tm:
+            continue
+        sha = hashlib.sha256(tm.group(1).encode("utf-8")).hexdigest()[:12]
+        if sha != ONAY114[k]:
+            kirmizi.append(f"A9 TR SAPTI: `{k}` canlı sha {sha} ≠ onay 114 {ONAY114[k]}")
+        if k not in onayli:
+            kirmizi.append(f"A9 ONAYLIDA YOK: `{k}` `{a.onayli.name}`te «onay 114 · sha» satırı yok")
+        elif onayli[k] != ["onay 114", ONAY114[k]]:
+            kirmizi.append(f"A9 ONAYLI SATIR BOZUK: `{k}` {onayli[k]} ≠ ['onay 114', '{ONAY114[k]}']")
+        if k in onaysiz:
+            kirmizi.append(f"A9 ONAYSIZA DÖNDÜ: `{k}` `{a.defter.name}`te — onaylı satır iki defterde olamaz")
     olcum.append(f"lig alanı {len(satir_alan)}+{len(sen_alan)}")
 
     if kirmizi:
         for k in kirmizi:
             print("🔴 " + k)
         return 1
-    print(f"✅ ARENA: oda çifti · yeniden bağlanma · bot yok · iade satırı · 409 sözleşmesi · tik birleşir · rematch ucu · lig çevresi · TR defteri — {cift} VM oda çifti · {len(kodlar)} sunucu kodu ({srv.name}) · {len(dosyalar)} dosya")
+    print(f"✅ ARENA: oda çifti · yeniden bağlanma · bot yok · iade satırı · 409 sözleşmesi · tik birleşir · rematch ucu · lig çevresi · onay 114 — {cift} VM oda çifti · {len(kodlar)} sunucu kodu ({srv.name}) · {len(dosyalar)} dosya")
     return 0
 
 
