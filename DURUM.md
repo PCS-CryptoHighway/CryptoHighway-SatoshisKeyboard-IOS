@@ -2,6 +2,7 @@
 - Kategori Games → Strategy + Education; ad/alt başlık CryptoHighway · Satoshi's Keyboard; keywords MAGAZA-2.0 K-m (EN = TR). :191 ekipman → teçhizat (onay 107 §B-9).
 - Onay 108: :191 «uygulama içi / oyun içi» (DÜZELT) + §B 11–15 süpürmesi: Quantum Forge → Quantum Reforge (EN 78/79/89, TR 179/180/190) · combo → kombo (TR 161/174) · P1X → Virtual $ / Sanal $ (EN 68/73/88, TR 169/174/189) · TR 169 «It is going to hurt more.» → «Daha çok acıyacak.» (iOS ikizi) · TR tireli birleşikler (169 · 171 · 174 · 190 · 191 · 192). Sayaçlar ölçüldü: EN 3076 · TR 3141 / 4000.
 - Dokunulmadı: «ÖNEMLİ» uyum paragrafı (197, hukuki) · What's New v1.2/v1.0 (yayınlanmış tarihçe, §B-16). Yeni baytlar onay 109'a. `asc-metadata-drift` salt okur: 6 KARAR 70 farkı + 2 promo farkı (1.3 canlı).
+- **Onay 109** (`DENETIM-TR-ONAY-109-SERVER-IOS-451-MAGAZA-2026-10-24.md`): iOS 13 ONAY · 3 DÜZELT uygulandı — :169 «odak ve sabır isteyen bir beceri oyunu» · :174 «Özünde CryptoHighway, odak ve sabır isteyen bir beceri oyunudur.» · :180 «Teçhizatını Quantum Reforge'da …» (KARAR 118 a). TR Description 3163 / 4000 (Python). Yeni söz yok.
 
 ## 2026-10-24 · iOS Blok 437-I eki — onay 105: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`; orkestra local_187f4a64)
 

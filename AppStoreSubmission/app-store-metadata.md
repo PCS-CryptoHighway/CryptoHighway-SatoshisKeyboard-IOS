@@ -166,18 +166,18 @@ Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet
 ```
 Canlı Veri · Sanal Para · Gerçek Disiplin.
 Canlı BTC/ETH/SOL grafikleri, her işlem sanal parayla.
-Kalbi LFA: odak ve sabır beceri oyunu. Sanal $ asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. Daha çok acıyacak.
+Kalbi LFA: odak ve sabır isteyen bir beceri oyunu. Sanal $ asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. Daha çok acıyacak.
 
 CryptoHighway, kripto ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her işlem ve "sahip olduğun" her coin, canlı piyasa verisi üzerinde oyun içi sanal parayla oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) uygulamada gerçek zamanlı akar; para sanaldır: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
 
 KALBİ: LASER FOCUS AGAIN (LFA)
-Özünde CryptoHighway bir odak ve sabır beceri oyunudur. LFA döngüsüne dal, hassas kombolar kur, Omegatsu ödül pencerelerini kovala ve sanal $ kazan - yalnızca oynayarak kazanabileceğin oyun içi ödül para birimi (asla satın alınmaz, asla satılmaz). Bu; dikkat, zamanlama ve disiplin üzerine kurulu, neon bir kripto ticaret dünyasına sarılmış bir oyundur.
+Özünde CryptoHighway, odak ve sabır isteyen bir beceri oyunudur. LFA döngüsüne dal, hassas kombolar kur, Omegatsu ödül pencerelerini kovala ve sanal $ kazan - yalnızca oynayarak kazanabileceğin oyun içi ödül para birimi (asla satın alınmaz, asla satılmaz). Bu; dikkat, zamanlama ve disiplin üzerine kurulu, neon bir kripto ticaret dünyasına sarılmış bir oyundur.
 
 CANLI VERİ · SANAL $
 Terminal'i aç ve gerçek sembol fiyatlarıyla, canlı ve gerçek zamanlı olarak sanal parayla long/short pozisyonlar aç. Mekanikler gerçek bir borsanınkilerle aynı çalışır; yani geliştirdiğin karar verme ve beceriler otantiktir - ama para her zaman sanaldır.
 
 QUANTUM REFORGE
-Eşyalarını Quantum Reforge'da yükselt ve birleştir. Her deneme, kesin başarı olasılığını önceden gösterir; tam kaynak yatırımı ise garantili %100 yükseltme verir - her zaman adil, rastlantısal olmayan bir yol vardır.
+Teçhizatını Quantum Reforge'da yükselt ve birleştir. Her deneme, kesin başarı olasılığını önceden gösterir; tam kaynak yatırımı ise garantili %100 yükseltme verir - her zaman adil, rastlantısal olmayan bir yol vardır.
 
 İLERLE & YARIŞ
 - Günlük seriler: odak zincirini canlı tut
@@ -202,7 +202,7 @@ Gizlilik Politikası: https://api.cryptohighway.app/privacy
 Kullanım Koşulları: https://api.cryptohighway.app/terms
 Yaş sınırı: 17+
 ```
-**3141 / 4000**
+**3163 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
