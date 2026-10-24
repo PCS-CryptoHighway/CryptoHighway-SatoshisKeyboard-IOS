@@ -513,7 +513,15 @@ fi
 # 2026-10-23 · sk-ios-soz-395 ← origin/sk 05d9b24c (391 ek_391_guard dahil, 486): 486 + soz_395_guard = 487.
 # 2026-10-23 · iOS Blok 403 (orkestra 571a6c0f, KARAR 122 iOS dilimi): 487 + baslik_403_guard (zincir başlığı yerelden bağımsız eşleşir · yaprak TEÇHİZAT/EŞYA/KLAVYE ikiz anahtarı · KOMBO · KAZANILDI) = 488.
 # 2026-10-23 · iOS Blok 429 (orkestra 571a6c0f, DERSLER KARAR 130 a · OLCUM-424 P1/P2): 488 + pazar_seviye_429_guard (`UserItem.pazaraCikabilir` tek ev, +0 şart · satır içi kopya 0 · ilan yolu 2 giriş süzgeçte · sunucu sözü önce, iOS baytı 0) = 489.
-NOBET_TABANI=491
+# 2026-10-24 · iOS Blok 441-I (orkestra 3b2e4438, araç onarımı): 490 + sim_probe_token_yolu_guard (mint'in `→ <yol>`u koşan ağaca taşınır · ana IOS + kardeş worktree token YOKKEN çıkış 0 · 4/4 · kare koşan ağaçta · launch token = mint değeri · iki ağaç birebir) = 491.
+# 2026-10-24 · orkestra 06b7d1f1 birleşimi: 437-I (yeni guard, 490→491) + 441-I (sim_probe_token_yolu_guard, 490→491) aynı tabandan → 492.
+# 2026-10-24 · iOS Blok 455 (orkestra 06b7d1f1, ISTEMCI-SOZLESME-BORCU I-1 · S2-e'): 491 + cuzdan_dto_455_guard (SKCuzdanDurumuDTO = Server CuzdanDurumu + CuzdanGovdesi aynı sıra · starterPack · connectPrompt · keyboard.equipped (SkKeyboardDTO) · starterKit add-only · swiftc ile Server biçimli fikstür çözülür · fikstür Server anahtarlarına çivili · SKPaketServisi aynı DTO) = 492.
+# 2026-10-24 · orkestra 4dec1af2 birleşimi: 492 (437+441) + 455 cuzdan_dto_455_guard = 493.
+# 2026-10-24 · iOS Blok 455-b (orkestra 06b7d1f1, ISTEMCI-SOZLESME-BORCU I-2 · K19-1 c): 491 + klasik_pnl_455_guard (Classic `pnlUsd` Server kuralıyla: SK_1 net korunur, istemci yazmaz · CH_13 canlı tik = brüt − settledP1x, swiftc vektörü · `pnlUsd =` ataması yalnız adlı evlerde · Server worker/liste/payablePnl çapası) = 492.
+# 2026-10-24 · orkestra 1038696d birleşimi: 493 (455-a) + 455-b klasik_pnl_455_guard = 494.
+# 2026-10-24 · iOS Blok 463 (orkestra 4dec1af2, Dilim 0): 492 + kok_bilgi_bag_guard (ⓘ açıcı `.skKokKatmani` zincirinde ondan sonra · sayfa katmanın üstünde · iz balonu sayfanın üstünde · host gölgesi yok) = 493.
+# 2026-10-24 · orkestra 1038696d birleşimi: 494 (455-a/b) + 463 kok_bilgi_bag_guard = 495.
+NOBET_TABANI=495
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

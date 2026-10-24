@@ -30,10 +30,10 @@ Version: **1.0**
 | **Marketing URL** | https://cryptohighway.app |
 | **Privacy Policy URL** | https://api.cryptohighway.app/privacy |
 | **Terms of Use (EULA) URL** | https://api.cryptohighway.app/terms |
-| **Primary Category** | **Games → Simulation** |
-| **Secondary Category** | **Games → Casual** |
+| **Primary Category** | **Games → Strategy** |
+| **Secondary Category** | **Education** |
 
-**Category rationale:** The product is a trading game on live market data with virtual money, built on the tap/combo LFA loop — **Simulation** is Apple's genre name for this kind of game and the most accurate primary genre (the listing's own words say Live Data · Virtual $, not "sim"); **Casual** is the right secondary for the short-session, combo-tapping, leaderboard-chasing core loop. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
+**Category rationale (DERSLER KARAR 70, 2026-10-08):** 2.0 ships under one true genre — **Games → Strategy** (single subgenre; the Simulation subgenre is dropped) — with **Education** as secondary (Train lessons). Name, subtitle and keywords follow MAGAZA-2.0 K-m, EN = TR. Written to ASC together with the 2.0 version record (Reader); until then the live 1.3 page differs and `asc-metadata-drift` reports it. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
 
 ---
 
@@ -41,15 +41,17 @@ Version: **1.0**
 
 ### App Name (limit 30)
 ```
-CryptoHighway: Trade Sim Game
+CryptoHighway
 ```
-**29 / 30** — includes "CryptoHighway". ⚠ dil-rol 10-07: "Sim Game" canlı dile aykırı; uygulama ADI App Store kimliğidir → değişikliği Reader verir (ASC gönderimi Reader), bu dosyada dokunulmadı.
+**13 / 30** — KARAR 70 + MAGAZA-2.0 K-m (plan §0.3); EN = TR. Eski (1.3): "CryptoHighway: Trade Sim Game".
 
 ### Subtitle (limit 30)
 ```
-Real prices. Real discipline.
+Satoshi's Keyboard
 ```
-**29 / 30** — Aşama-5 karşı-konumlama (skill koşusu, 2026-08-09): 16 rakibin
+**18 / 30** — KARAR 70 + K-m (plan §0.3); EN = TR. Eski (1.3): "Real prices. Real discipline.".
+
+1.3 notu — Aşama-5 karşı-konumlama (skill koşusu, 2026-08-09): 16 rakibin
 hepsi zahmetsizlik satarken tek farklı ses; "Sim Game" çerçevesi başlıkta
 korunur, fark alt başlıkta yaşar. Eski: "Virtual trades, real focus" (savunmacı).
 
@@ -63,18 +65,18 @@ Live BTC/ETH/SOL prices, trades with virtual money. Master the LFA focus game, b
 ```
 Live Data · Virtual Money · Real Discipline.
 Live BTC/ETH/SOL charts, every trade with virtual money.
-The heart is LFA, a focus-and-patience skill game. P1X is never sold — earned in play. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
+The heart is LFA, a focus-and-patience skill game. Virtual $ is never sold — earned in play. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
 
 CryptoHighway is a crypto-trading-THEMED arcade GAME - not a real exchange, and not real money. Every trade and every coin you "own" is played with in-game virtual currency on live market data. Live BTC, ETH and SOL prices (via public market data) flow through the app in real time; the money is virtual: no real trades, no deposits, no withdrawals, no cash-out.
 
 THE HEART: LASER FOCUS AGAIN (LFA)
-At its core, CryptoHighway is a focus-and-patience skill game. Drop into the LFA loop, build precise combos, chase the Omegatsu reward windows, and earn P1X - the in-game reward currency that is never sold — earned in play. It is a game about attention, timing and discipline, wrapped in a neon crypto-trading world.
+At its core, CryptoHighway is a focus-and-patience skill game. Drop into the LFA loop, build precise combos, chase the Omegatsu reward windows, and earn virtual $ - the in-game reward currency that is never sold — earned in play. It is a game about attention, timing and discipline, wrapped in a neon crypto-trading world.
 
 LIVE DATA · VIRTUAL $
 Open the Terminal and open long/short positions with virtual money on real ticker symbols with live, real-time prices. The mechanics mirror a real exchange, so the decision-making and skills you practice are genuine - but the money is always virtual.
 
-QUANTUM FORGE
-Upgrade and fuse your gear in the Quantum Forge. Every attempt shows its exact success probability up front, and a full-resource commit gives a guaranteed 100% upgrade - there is always a fair, non-random path forward.
+QUANTUM REFORGE
+Upgrade and fuse your gear in the Quantum Reforge. Every attempt shows its exact success probability up front, and a full-resource commit gives a guaranteed 100% upgrade - there is always a fair, non-random path forward.
 
 PROGRESS & COMPETE
 - Daily streaks: keep your focus chain alive
@@ -83,8 +85,8 @@ PROGRESS & COMPETE
 - Collect and equip virtual items with passive effects
 
 VIRTUAL CURRENCY & PURCHASES
-- P1X: earned only by playing - never for sale
-- Gold: a virtual currency you can earn in-game or buy, used in the Quantum Forge
+- Virtual $: earned only by playing - never for sale
+- Gold: a virtual currency you can earn in-game or buy, used in the Quantum Reforge
 - Optional in-app purchases include consumable virtual Gold, a one-time Starter Pack, and Basic / Premium / Pro / Ultimate subscriptions that grant in-game Gold, equipment, and items plus ongoing passive in-game bonuses
 - Every purchase grants in-game virtual benefits ONLY - never real money, real crypto, or anything redeemable for cash
 
@@ -99,13 +101,13 @@ Privacy Policy: https://api.cryptohighway.app/privacy
 Terms of Use: https://api.cryptohighway.app/terms
 Age rating: 17+
 ```
-**3052 / 4000**
+**3076 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
-crypto,bitcoin,paper trading,simulator,focus,tap,combo,idle,clicker,tycoon,btc,eth,sol,leaderboard
+crypto,bitcoin,btc,eth,sol,jup,trading game,virtual money,live prices,leaderboard,strategy,focus
 ```
-**98 / 100** — "trade sim"+"game" başlıkta zaten indeksli (dupe silindi);
+**96 / 100 bayt** — KARAR 70 + K-m (MAGAZA-2.0 §14.4). 1.3 notu: "trade sim"+"game" başlıkta zaten indeksli (dupe silindi);
 "bitcoin" tam kelime hacmi "btc"den büyük; "paper trading" = yüksek-niyetli
 arama + konumun compliance-safe adı. Misleading finans terimleri yine yok.
 
@@ -144,19 +146,19 @@ Everything is simulated and played with virtual currency - no real money, no rea
 
 ### App Name (limit 30)
 ```
-CryptoHighway: Borsa Oyunu
+CryptoHighway
 ```
-**26 / 30** — "Oyunu" (game) makes the game framing explicit; includes "CryptoHighway".
+**13 / 30** — KARAR 70 + K-m (plan §0.3); EN = TR. Eski (1.3): "CryptoHighway: Borsa Oyunu".
 
 ### Subtitle (limit 30)
 ```
-Gerçek fiyat, gerçek disiplin
+Satoshi's Keyboard
 ```
-**29 / 30** — EN karşı-konumlamanın aynası. Eski: "Sanal işlem, gerçek odak".
+**18 / 30** — KARAR 70 + K-m; EN = TR. Eski (1.3): "Gerçek fiyat, gerçek disiplin". 1.3 notu: EN karşı-konumlamanın aynası. Eski: "Sanal işlem, gerçek odak".
 
 ### Promotional Text (limit 170)
 ```
-Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet, combo yap, lider tablosuna tırman. Canlı Veri · Sanal Para · Gerçek Disiplin.
+Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet, kombo yap, lider tablosuna tırman. Canlı Veri · Sanal Para · Gerçek Disiplin.
 ```
 **155 / 170**
 
@@ -164,18 +166,18 @@ Canlı BTC/ETH/SOL fiyatları, sanal parayla işlemler. LFA odak oyununu keşfet
 ```
 Canlı Veri · Sanal Para · Gerçek Disiplin.
 Canlı BTC/ETH/SOL grafikleri, her işlem sanal parayla.
-Kalbi LFA: odak-ve-sabır beceri oyunu. P1X asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. It is going to hurt more.
+Kalbi LFA: odak ve sabır isteyen bir beceri oyunu. Sanal $ asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. Daha çok acıyacak.
 
-CryptoHighway, kripto-ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her işlem ve "sahip olduğun" her coin, canlı piyasa verisi üzerinde oyun-içi sanal parayla oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) uygulamada gerçek zamanlı akar; para sanaldır: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
+CryptoHighway, kripto ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her işlem ve "sahip olduğun" her coin, canlı piyasa verisi üzerinde oyun içi sanal parayla oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) uygulamada gerçek zamanlı akar; para sanaldır: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
 
 KALBİ: LASER FOCUS AGAIN (LFA)
-Özünde CryptoHighway bir odak-ve-sabır beceri oyunudur. LFA döngüsüne dal, hassas combolar kur, Omegatsu ödül pencerelerini kovala ve P1X kazan - yalnızca oynayarak kazanabileceğin oyun-içi ödül para birimi (asla satın alınmaz, asla satılmaz). Bu; dikkat, zamanlama ve disiplin üzerine kurulu, neon bir kripto-ticaret dünyasına sarılmış bir oyundur.
+Özünde CryptoHighway, odak ve sabır isteyen bir beceri oyunudur. LFA döngüsüne dal, hassas kombolar kur, Omegatsu ödül pencerelerini kovala ve sanal $ kazan - yalnızca oynayarak kazanabileceğin oyun içi ödül para birimi (asla satın alınmaz, asla satılmaz). Bu; dikkat, zamanlama ve disiplin üzerine kurulu, neon bir kripto ticaret dünyasına sarılmış bir oyundur.
 
 CANLI VERİ · SANAL $
 Terminal'i aç ve gerçek sembol fiyatlarıyla, canlı ve gerçek zamanlı olarak sanal parayla long/short pozisyonlar aç. Mekanikler gerçek bir borsanınkilerle aynı çalışır; yani geliştirdiğin karar verme ve beceriler otantiktir - ama para her zaman sanaldır.
 
-QUANTUM FORGE
-Eşyalarını Quantum Forge'da yükselt ve birleştir. Her deneme, kesin başarı olasılığını önceden gösterir; tam kaynak yatırımı ise garantili %100 yükseltme verir - her zaman adil, rastlantısal olmayan bir yol vardır.
+QUANTUM REFORGE
+Teçhizatını Quantum Reforge'da yükselt ve birleştir. Her deneme, kesin başarı olasılığını önceden gösterir; tam kaynak yatırımı ise garantili %100 yükseltme verir - her zaman adil, rastlantısal olmayan bir yol vardır.
 
 İLERLE & YARIŞ
 - Günlük seriler: odak zincirini canlı tut
@@ -184,10 +186,10 @@ Eşyalarını Quantum Forge'da yükselt ve birleştir. Her deneme, kesin başar�
 - Pasif etkili sanal eşyalar topla ve kuşan
 
 SANAL PARA & SATIN ALMALAR
-- P1X: yalnızca oynayarak kazanılır - asla satılmaz
-- Gold: oyun-içi kazanabileceğin veya satın alabileceğin, Quantum Forge'da kullanılan sanal para
-- İsteğe bağlı uygulama-içi satın almalar: tüketilebilir sanal Gold, tek seferlik Başlangıç Paketi ve oyun-içi Gold, ekipman, eşya ve sürekli pasif oyun-içi bonuslar sağlayan Basic / Premium / Pro / Ultimate abonelikleri
-- Her satın alma YALNIZCA oyun-içi sanal fayda sağlar - asla gerçek para, gerçek kripto veya nakite çevrilebilir bir şey değildir
+- Sanal $: yalnızca oynayarak kazanılır - asla satılmaz
+- Gold: oyun içinde kazanabileceğin veya satın alabileceğin, Quantum Reforge'da kullanılan sanal para
+- İsteğe bağlı uygulama içi satın almalar: tüketilebilir sanal Gold, tek seferlik Başlangıç Paketi ve oyun içi Gold, teçhizat, eşya ve sürekli pasif oyun içi bonuslar sağlayan Basic / Premium / Pro / Ultimate abonelikleri
+- Her satın alma YALNIZCA oyun içi sanal fayda sağlar - asla gerçek para, gerçek kripto veya nakite çevrilebilir bir şey değildir
 
 Abonelikler, mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve dönemde otomatik yenilenir. Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman yönet veya iptal et.
 
@@ -200,13 +202,13 @@ Gizlilik Politikası: https://api.cryptohighway.app/privacy
 Kullanım Koşulları: https://api.cryptohighway.app/terms
 Yaş sınırı: 17+
 ```
-**3126 / 4000**
+**3163 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
-kripto,bitcoin,simülasyon,sanal,odak,sabır,combo,lider tablosu,tap,idle,tycoon,btc,eth,sol,para
+kripto,bitcoin,btc,eth,sol,jup,borsa oyunu,sanal para,canlı fiyat,odak,lider tablosu,strateji
 ```
-**95 / 100** — "oyun/borsa" dupe'ları silindi (başlıkta indeksli); "sabır"
+**94 / 100 bayt (93 karakter)** — KARAR 70 + K-m (MAGAZA-2.0 §14.5). 1.3 notu: "oyun/borsa" dupe'ları silindi (başlıkta indeksli); "sabır"
 farklılaşma; misleading finans terimleri yine yok.
 
 ### What's New — v1.2 (limit 4000) — AKTİF SÜRÜM (Build 80)
