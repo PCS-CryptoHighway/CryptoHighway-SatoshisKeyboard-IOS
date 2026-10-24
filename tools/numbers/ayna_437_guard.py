@@ -16,7 +16,13 @@
      `SEFER_TECHIZAT_DEGIL` kodları `SeferViewModel.gonderHatasi`nda adıyla eşlenir.
   S3 SEFER BAYTI — iki anahtar EN + TR canlı tabloda, `.pending` ikizlerinde
      (EN ayrıca `SeferMetin.enYedek`te) Server `SEFER_METINLERI` baytıyla eşit.
-  D1 DEFTER — (Sefer 2 · KARAR 123 S2 ⓘ 22 + `sk.ors.durum.kapali`) Server ikizi olan satırlar `ayna437_onayli.txt`de (onay · sha TR ·
+  P1 PAZAR SÖZÜ — `market.leveled.reject` EN/TR = Server `seviye.rules.ts`
+     `SEVIYELI_ILAN_METNI(_TR)` (onay 101); Server iki atanı kodu iki dilli sözle atar.
+  P2 YÜZEY — `UserItem.seviyeliIlanRedi`; eşya sahnesi +N'de «Sat» yerine sözü
+     yazar; Caravan boş durumu +N varsa sebep olarak bu sözü seçer.
+  P3 TERMINAL SELL — iki SELL yolu hatayı `AppError.localizedMessage`dan çizer
+     (sunucunun iki dilli sözü önce; 429 P4); iOS ErrorMapper anahtarı üretmez.
+  D1 DEFTER — (Sefer 2 · pazar 1 · KARAR 123 S2 ⓘ 22 + `sk.ors.durum.kapali`) Server ikizi olan satırlar `ayna437_onayli.txt`de (onay · sha TR ·
      sha EN); canlı bayt sha'yla eşit. Ters kural: satır onaysız deftere dönerse
      ya da onaylıdan düşerse 🔴.
 Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
@@ -46,6 +52,16 @@ SRV_HESAP = "src/features/sefer/sefer.hesap.ts"
 SRV_SERVIS = "src/features/sefer/sefer.service.ts"
 SRV_ICERIK = "src/features/sefer/sefer.icerik.ts"
 SRV_PARA = "src/features/sk-cekirdek/para.rules.ts"
+SRV_SEVIYE = "src/features/store/item/seviye.rules.ts"
+SRV_SEVIYE_ATANLAR = ("src/features/store/item/store.item.service.ts",
+                      "src/features/marketplace/deployment/market.deployment.service.ts")
+USER_ITEM = UYG / "Model" / "UserItem.swift"
+SAHNE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
+SECICI = UYG / "Components" / "Silkroad" / "CreateStoreItem.swift"
+PAZAR_VM = UYG / "ViewModel" / "MarketPlaceViewModel.swift"
+HATA_ESLEME = UYG / "Utils" / "ErrorMapper.swift"
+LOC_TABLO = {"en": LOC / "en.lproj" / "Localizable.strings", "tr": LOC / "tr.lproj" / "Localizable.strings"}
+PAZAR_ANAHTAR = "market.leveled.reject"
 
 SEFER_TABLO = {
     "en": (LOC / "en.lproj" / "Sefer.strings", PAKET / "Sefer.en.strings.pending"),
@@ -184,12 +200,49 @@ def main() -> int:
             if dil == "en" and f'"{anahtar}": "{srv}",' not in yedek:
                 ihlal.append(f"S3 · SeferMetin.enYedek {anahtar} Server EN baytını taşımıyor")
 
+    # ── P1–P3 · pazar seviye sözü ─────────────────────────────────────────
+    try:
+        seviye = (sunucu / SRV_SEVIYE).read_text(encoding="utf-8")
+        atanlar = [(sunucu / y).read_text(encoding="utf-8") for y in SRV_SEVIYE_ATANLAR]
+    except OSError as e:
+        print(f"🔴 ÖLÇÜLEMEDİ: Server pazar dosyası okunamadı ({sunucu.name}): {e}")
+        return 2
+    def sabit(ad: str) -> str | None:
+        m = re.search(r"export const " + ad + r"\s*=\s*'((?:[^'\\]|\\.)*)'", seviye)
+        return coz(m.group(1)) if m else None
+    srv_soz = {"en": sabit("SEVIYELI_ILAN_METNI"), "tr": sabit("SEVIYELI_ILAN_METNI_TR")}
+    for dil, p in LOC_TABLO.items():
+        if not srv_soz[dil]:
+            ihlal.append(f"P1 · Server SEVIYELI_ILAN_METNI ({dil}) okunamadı (vakum)")
+        elif tablo(p).get(PAZAR_ANAHTAR) != srv_soz[dil]:
+            ihlal.append(f"P1 · {dil} {PAZAR_ANAHTAR} = {tablo(p).get(PAZAR_ANAHTAR)!r} ≠ Server {srv_soz[dil]!r}")
+    for y, ts in zip(SRV_SEVIYE_ATANLAR, atanlar):
+        if not re.search(r"oyuncuHatasi\(\d+, SEVIYELI_ILAN_KODU,.*?en: SEVIYELI_ILAN_METNI,\s*tr: SEVIYELI_ILAN_METNI_TR", ts, re.S):
+            ihlal.append(f"P1 · Server {y} LEVELED_ITEM_NOT_TRADABLE'ı iki dilli sözle atmıyor (Terminal SELL yüzeyi sunucuSozu'na dayanır)")
+    ui = yorumsuz(USER_ITEM.read_text(encoding="utf-8")) if USER_ITEM.is_file() else ""
+    if not re.search(r"var seviyeliIlanRedi: Bool \{\s*level > 0 && availableQuantity > 0 && itemCode != \"GOLD\" && aktarilabilir\s*\}", ui):
+        ihlal.append("P2 · UserItem.seviyeliIlanRedi (+N, aksi hâlde satılabilir) yok")
+    sahne = yorumsuz(SAHNE.read_text(encoding="utf-8")) if SAHNE.is_file() else ""
+    if not re.search(r"if isSellable \{.*?\} else if item\.seviyeliIlanRedi \{\s*Text\(AppLocale\.t\(\"" + re.escape(PAZAR_ANAHTAR) + r"\"\)\)", sahne, re.S):
+        ihlal.append("P2 · ItemStageView +N eşyada «Sat» yerine sebep sözünü yazmıyor (isSellable'ın else kolu)")
+    sec = yorumsuz(SECICI.read_text(encoding="utf-8")) if SECICI.is_file() else ""
+    if not re.search(r"userVM\.userItems\.contains\(where: \{ \$0\.seviyeliIlanRedi \}\)\s*\?\s*\"" + re.escape(PAZAR_ANAHTAR) + r"\"\s*:\s*\"createstore\.empty\.listable\.body\"", sec):
+        ihlal.append("P2 · CreateStoreItem boş durumu +N sebebini söylemiyor (createstore.empty.listable.body)")
+    pvm = yorumsuz(PAZAR_VM.read_text(encoding="utf-8")) if PAZAR_VM.is_file() else ""
+    for ad in ("isSellAnItemError", "isCreateOrderError"):
+        if not re.search(r"let appError = ErrorMapper\.toAppError\(error\)\s*self\." + ad + r" = appError\.localizedMessage", pvm):
+            ihlal.append(f"P3 · Terminal SELL {ad} sunucunun iki dilli sözünü (AppError.localizedMessage) çizmiyor")
+    em = HATA_ESLEME.read_text(encoding="utf-8") if HATA_ESLEME.is_file() else ""
+    if em.count("sunucuSozu: apiError.sunucuSozu") < 1:
+        ihlal.append("P3 · ErrorMapper APIError'ın sunucuSozu'nu AppError'a taşımıyor")
+
     # ── D1 · defter ────────────────────────────────────────────────────────
     satirlar = [r for r in defter(ONAYLI) if len(r) >= 5]
     onayli = {(r[0], r[1]): r for r in satirlar}
     onaysiz = {(r[0], r[1]) for r in defter(ONAYSIZ) if len(r) >= 2}
     zorunlu = [("CryptoHighway/Localization/tr.lproj/Sefer.strings", a) for a, _ in SEFER_RET.values()]
-    zorunlu += [("CryptoHighway/Localization/tr.lproj/Localizable.strings", "sk.ors.durum.kapali")]
+    zorunlu += [("CryptoHighway/Localization/tr.lproj/Localizable.strings", a)
+                for a in ("sk.ors.durum.kapali", PAZAR_ANAHTAR)]
     for z in zorunlu:
         if z not in onayli:
             ihlal.append(f"D1 · onaylı defterde yok: {z[1]}")

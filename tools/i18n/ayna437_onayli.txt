@@ -29,3 +29,5 @@ CryptoHighway/SK/Bilgi/icerik-tr/transparency.icerik.tr.json	sayfalar/transparen
 CryptoHighway/SK/Bilgi/icerik-tr/vote.icerik.tr.json	sayfalar/vote.weight/nasil[0]	onay 94-S	081501b9aa14	0bf7ca7599b9
 CryptoHighway/SK/Bilgi/icerik-tr/wallet.icerik.tr.json	sayfalar/wallet.handle/prototip	onay 94-S	24d5ed767ad5	66dfda30d8b5
 CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.ors.durum.kapali	onay 94-S	7e7029863360	e6c8ce6c93b4
+# Pazar (Server 425a · seviye.rules.ts SEVIYELI_ILAN_METNI · onay 101 0 ONAY + 2 DÜZELT).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	market.leveled.reject	onay 101	fa2941175b5a	236aa60059b0
