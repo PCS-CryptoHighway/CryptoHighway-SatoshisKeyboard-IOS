@@ -522,7 +522,7 @@ fi
 # 2026-10-24 · iOS Blok 463 (orkestra 4dec1af2, Dilim 0): 492 + kok_bilgi_bag_guard (ⓘ açıcı `.skKokKatmani` zincirinde ondan sonra · sayfa katmanın üstünde · iz balonu sayfanın üstünde · host gölgesi yok) = 493.
 # 2026-10-24 · orkestra 1038696d birleşimi: 494 (455-a/b) + 463 kok_bilgi_bag_guard = 495.
 # 2026-10-24 · iOS Blok 462 (orkestra 4dec1af2 → 1038696d, 438-S aynası + KARAR 133 I1 + 134 I1): + ayna_462_guard (eksiz strike/royale 0 · 133 bedel/tüketilir/harcanır · Copy Scroll bandı · 134 (e)(g)(h) · onay 113 defteri) = 496.
-NOBET_TABANI=496
+NOBET_TABANI=497
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
