@@ -40,6 +40,16 @@ enum SeferCekirdekSinavi {
         iddia(SeferGonderimKapisi.retAnahtari(acquisition: "GRANT_SUB") == "sefer.reject.bought", "abonelik hediyesi → bought cümlesi")
         iddia(SeferGonderimKapisi.retAnahtari(acquisition: "UNKNOWN") == "sefer.reject.unknown", "UNKNOWN → unknown cümlesi")
         iddia(SeferGonderimKapisi.retAnahtari(acquisition: nil) == "sefer.reject.unknown", "nil → unknown cümlesi (sebep gizlenmez)")
+        // ── Blok 437-I · yol yalnız teçhizat alır (Server seferNesneRedi; KARAR 125 d) ──
+        let k = SeferGonderimKapisi.self
+        iddia(k.nesneRetAnahtari(itemCode: "GOLD", consumable: false, gameId: "lfa") == "sefer.reject.spent", "GOLD bayraktan bağımsız tüketilir")
+        iddia(k.nesneRetAnahtari(itemCode: "H2O", consumable: false, gameId: nil) == "sefer.reject.spent", "H2O tüketilir (teçhizat kolundan önce)")
+        iddia(k.nesneRetAnahtari(itemCode: "SCROLL_X", consumable: true, gameId: "lfa") == "sefer.reject.spent", "consumable tüketilir")
+        iddia(k.nesneRetAnahtari(itemCode: "SK_SKIN", consumable: false, gameId: nil) == "sefer.reject.notGear", "oyunsuz eşya teçhizat değil")
+        iddia(k.nesneRetAnahtari(itemCode: "LFA_BLADE", consumable: false, gameId: "lfa") == nil, "oyuna bağlı teçhizat geçer")
+        iddia(k.adayGosterilir(itemCode: "GOLD", consumable: true, gameId: "lfa") == false, "GOLD aday listesinde yok")
+        iddia(k.adayGosterilir(itemCode: "SK_SKIN", consumable: false, gameId: nil) == false, "kozmetik aday listesinde yok")
+        iddia(k.adayGosterilir(itemCode: "LFA_BLADE", consumable: false, gameId: "lfa") == true, "teçhizat aday listesinde")
 
         // ── Y8 · kırılım sunucu sayısını yeniden üretir; üretmiyorsa basılmaz ─
         // Sayılar `tools/sefer/ornek.ts` (sunucu) 2026-09-10 koşumundan — elle değil.

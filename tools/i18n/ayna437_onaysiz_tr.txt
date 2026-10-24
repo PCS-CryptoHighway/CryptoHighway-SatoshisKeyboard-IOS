@@ -1,0 +1,2 @@
+# 437-I onaysız satırlar — Server ikizi OLMAYAN yeni bayt; onayı orkestra açar (KARAR 81 c).
+# Sütunlar: tablo · anahtar · dil · sha256[:12]. Server ikizi olan satır buraya giremez (ayna_437_guard D1).
