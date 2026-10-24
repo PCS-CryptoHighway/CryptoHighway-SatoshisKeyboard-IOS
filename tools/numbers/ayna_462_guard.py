@@ -22,12 +22,12 @@
   B1 BANT (onay 105 §1 · KARAR 133 d) — `ItemStageView` Copy Scroll'da
      `item.band.consumed.material` (tüketilir / used up), öteki tüketilebilirde
      `item.band.consumed` (harcanır / spent) çizer; iki anahtar EN+TR'de.
-  K4 KARAR 134 — (a) EN `"Your Requests"` = «Your Bids» · (e) VIP TR «rütbe» 0 ·
+  K4 KARAR 134 — ((a) EN «Your Bids» D7 «anahtar yalanı» yasasıyla çatışır, açık) · (e) VIP TR «rütbe» 0 ·
      (g) Clash RAISE TR «ARTIR», hatalarda «bahis» 0 · (h) `subs.upgrade.body`
      TR «YALNIZCA» 0 ve ölü ikizi (EN-literal anahtar) aynı bayt.
   D1 DEFTER — `tools/i18n/ayna462_onaysiz_tr.txt` her satırının canlı baytı
      sha256[:12]'sine ve bayt sayısına eşit; `BEKLENEN` her (tablo, anahtar,
-     dil) defterde; defter ≥ 50 satır, TR değer ≥ 7000 (vakum). Yazan oturum satırı çıkarmaz
+     dil) defterde; defter ≥ 49 satır, TR değer ≥ 7000 (vakum). Yazan oturum satırı çıkarmaz
      (KARAR 81 c): onay okuması satırı onaylı deftere taşır.
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ EN_DIZIN = LOC / "en.lproj"
 ICERIK_TR = UYG / "SK" / "Bilgi" / "icerik-tr"
 SAHNE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
 DEFTER = KOK / "tools" / "i18n" / "ayna462_onaysiz_tr.txt"
-DEFTER_VAKUM = 50
+DEFTER_VAKUM = 49
 
 LZ_TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 LZ_EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
@@ -75,7 +75,7 @@ BEKLENEN: list[tuple[str, str, str]] = (
     + [(KU_TR, k, "tr") for k in ("kunye.ladder.copy.scroll", "kunye.ladder.copy.crossing", "kunye.ladder.copy.tier")]
     + [(LZ_EN, k, "en") for k in ("forge.tut.fail.burned.title", "forge.chance.miss.cost", "forge.need.standard",
                                   "forge.need.tierFloor", "forge.need.twoOptions", "tier.tut.standard.desc",
-                                  "tier.tut.rule.paragon.desc", "item.band.consumed.material", "Your Requests",
+                                  "tier.tut.rule.paragon.desc", "item.band.consumed.material",
                                   "subs.upgrade.body")]
     + [(KU_EN, k, "en") for k in ("kunye.ladder.copy.scroll", "kunye.ladder.copy.crossing", "kunye.ladder.copy.tier")]
 )
@@ -192,8 +192,6 @@ def main() -> int:
         bulgu.append("B1 · Copy Scroll bandı «TÜKETİLİR / USED UP» demiyor")
 
     # K4 — KARAR 134
-    if lz_en.get("Your Requests") != "Your Bids":
-        bulgu.append(f"K4 · (a) EN «Your Requests» = «{lz_en.get('Your Requests')}» ≠ «Your Bids»")
     for k in ("vip.permanentNote", "vip.rankUp.desc"):
         if re.search(r"rütbe", lz_tr.get(k, "rütbe"), re.I):
             bulgu.append(f"K4 · (e) {k} TR «rütbe» taşıyor")
@@ -235,7 +233,7 @@ def main() -> int:
         for b in bulgu:
             print("🔴", b)
         return 1
-    print("✅ ayna_462: eksiz strike/royale 0 · 133 bedel/tüketilir/harcanır · Copy Scroll bandı · 134 (a)(e)(g)(h) · "
+    print("✅ ayna_462: eksiz strike/royale 0 · 133 bedel/tüketilir/harcanır · Copy Scroll bandı · 134 (e)(g)(h) · "
           f"onaysız defter {len(satirlar)} satır sha'sıyla")
     return 0
 

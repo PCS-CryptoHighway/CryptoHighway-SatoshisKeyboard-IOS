@@ -47,7 +47,7 @@ MUTASYON = [
      'gameplay alone." = "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her upgrade sadece oynayarak ulaşılabilir.";',
      True),
     ("M8 ikiz kayar, EN-anahtarlı satır kalır (yalnız S1 ikiz)", TR,
-     '"subs.upgrade.body" = "Abonelik her ay gold', '"subs.upgrade.body" = "Abonelikler her ay gold', True),
+     '"subs.upgrade.body" = "Abonelik her ay Gold', '"subs.upgrade.body" = "Abonelikler her ay Gold', True),
     ("M9 EQUIPMENT başlığı verbatim'e döner (S4)", EQUIP,
      'Text("EQUIPMENT")', 'Text(verbatim: "EQUIPMENT")', True),
     ("M10 EQUIPMENT anahtarının TR'si kayar (S4)", TR,

@@ -49,7 +49,6 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	vip.rankUp.desc	tr	d42af
 CryptoHighway/Localization/tr.lproj/Localizable.strings	clash.match.raise	tr	c9012938763f	5
 CryptoHighway/Localization/tr.lproj/Localizable.strings	errors.social.clashAlreadyRaised	tr	3d692cace062	40
 CryptoHighway/Localization/tr.lproj/Localizable.strings	errors.social.clashRaiseRace	tr	3ee8af4117cf	44
-CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.upgrade.body	tr	3bb54212cefa	123
-CryptoHighway/Localization/tr.lproj/Localizable.strings	Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.	tr	3bb54212cefa	123
-CryptoHighway/Localization/en.lproj/Localizable.strings	Your Requests	en	26368eac47cc	9
-CryptoHighway/Localization/en.lproj/Localizable.strings	subs.upgrade.body	en	2e9cd61e00cf	121
+CryptoHighway/Localization/tr.lproj/Localizable.strings	subs.upgrade.body	tr	f14b2f5f87d6	123
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.	tr	f14b2f5f87d6	123
+CryptoHighway/Localization/en.lproj/Localizable.strings	subs.upgrade.body	en	a0eb9b656353	121

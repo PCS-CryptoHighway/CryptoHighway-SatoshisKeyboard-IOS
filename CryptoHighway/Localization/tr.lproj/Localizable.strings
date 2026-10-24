@@ -373,7 +373,7 @@
 "Activate Barbell in Wallet to start trading." = "İşlem yapmaya başlamak için Cüzdan'dan Barbell'i aktif et.";
 
 //Profile polish
-"Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelik her ay gold, Boost Scroll ve teçhizat verir. Her yükseltmeye oynayarak da ulaşılır; abonelik yolu kısaltır.";
+"Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Abonelik her ay Gold, Boost Scroll ve teçhizat verir. Her yükseltmeye oynayarak da ulaşılır; abonelik yolu kısaltır.";
 "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds." = "İlk düşüşün için LFA'da bir Omegatsu tamamla. Yüksek kombo = daha iyi düşüş oranı.";
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
@@ -2481,7 +2481,7 @@
 "subs.ms.twoYears" = "İki yıl ayakta. %@ hatırlıyor.";
 "subs.upgrade.eyebrow" = "KADEME YÜKSELTME";
 "subs.upgrade.title" = "Kademe ne verir";
-"subs.upgrade.body" = "Abonelik her ay gold, Boost Scroll ve teçhizat verir. Her yükseltmeye oynayarak da ulaşılır; abonelik yolu kısaltır.";
+"subs.upgrade.body" = "Abonelik her ay Gold, Boost Scroll ve teçhizat verir. Her yükseltmeye oynayarak da ulaşılır; abonelik yolu kısaltır.";
 "subs.viewPlans" = "Abonelikleri Gör";
 "subs.compare" = "Kademeleri Rehberler'de karşılaştır";
 

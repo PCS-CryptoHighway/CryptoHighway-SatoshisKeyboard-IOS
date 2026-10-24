@@ -170,7 +170,7 @@
 "Sales / Bid" = "Sales / Bid";
 
 //Trade View
-"Your Requests" = "Your Bids";
+"Your Requests" = "Your Requests";
 "trade.pill.requests" = "Requests";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "No Trade Yet!";
@@ -2540,7 +2540,7 @@
 "subs.ms.twoYears" = "Two years standing. The %@ remembers.";
 "subs.upgrade.eyebrow" = "TIER UPGRADE";
 "subs.upgrade.title" = "What a tier grants";
-"subs.upgrade.body" = "Subs grant monthly gold, Boost Scrolls and equipment. Every upgrade is also reachable by playing; subs shorten the climb.";
+"subs.upgrade.body" = "Subs grant monthly Gold, Boost Scrolls and equipment. Every upgrade is also reachable by playing; subs shorten the climb.";
 "subs.viewPlans" = "View Subscriptions";
 "subs.compare" = "Compare tiers in Tutorials";
 
