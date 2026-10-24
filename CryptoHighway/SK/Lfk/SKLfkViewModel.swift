@@ -502,8 +502,9 @@ final class SKLfkViewModel {
                 // Ağ düştüyse deneme sunucuda olmuş olabilir → kimlik KALIR (aynı cevap, ikinci bedel yok).
                 if h != .ulasilamadi { bekleyenDeneme = nil }
                 SFXManager.shared.haptic(.warning)
-                forgeUyari = h
+                // «… · eşya tazelendi» ancak tazeleme bittikten sonra ekrana düşer (onay 118 K-1).
                 if h.esyaTazelenir { await yenile() }
+                forgeUyari = h
             }
         }
     }

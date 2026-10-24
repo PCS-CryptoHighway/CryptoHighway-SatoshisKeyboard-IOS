@@ -61,7 +61,7 @@ enum SKLfkHatasi: Error, Equatable {
     case altinYok(Int?, reforge: Bool) // 402 NO_GOLD {costGold, action} — sunucunun bedeli
     case artiTavani        // 409 MAX_PLUS (+10)
     case denemeCakisti     // 409 ATTEMPT_ID_REUSED · ECONOMY_CLAIM_LOST — kimlik bırakılır, eşya tazelenir
-    case denemeGecersiz    // 400 INVALID_ATTEMPT_ID
+    case denemeGecersiz    // 400 INVALID_ATTEMPT_ID — kimlik bırakılır, eşya tazelenir (aynı cümle, onay 118 K-1)
 
     /// `SKLfk.strings` anahtarı (EN + TR).
     var metinAnahtari: String {
@@ -111,7 +111,7 @@ enum SKLfkHatasi: Error, Equatable {
     /// Bu hatadan sonra eşya ve tohum `/me`den tazelenir (sunucu durumu istemcininkinden ileride).
     var esyaTazelenir: Bool {
         switch self {
-        case .artiTavani, .denemeCakisti, .esyaYok: return true
+        case .artiTavani, .denemeCakisti, .denemeGecersiz, .esyaYok: return true
         default: return false
         }
     }

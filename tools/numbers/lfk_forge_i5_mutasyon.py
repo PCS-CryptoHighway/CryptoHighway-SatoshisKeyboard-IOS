@@ -102,6 +102,12 @@ MUTASYON = [
     ("M34 onay 118 atfı düşer (T2)", "i", ONAYLI,
      [("\tlfk.log.title\tonay 118\t", "\tlfk.log.title\tonay 181\t")], True),
     ("M35 satır onaylıdan düşer (T2)", "i", ONAYLI, [(f"{TR_AD}\tlfk.log.empty\tonay 118\t6d315fb892f7\n", "")], True),
+    ("M36 400 INVALID_ATTEMPT_ID «tazelendi» der ama tazelemez (K1)", "i", SERVIS,
+     [("case .artiTavani, .denemeCakisti, .denemeGecersiz, .esyaYok: return true",
+       "case .artiTavani, .denemeCakisti, .esyaYok: return true")], True),
+    ("M37 uyarı yenile()'den önce atanır (K1)", "i", VM,
+     [("                if h.esyaTazelenir { await yenile() }\n                forgeUyari = h\n",
+       "                forgeUyari = h\n                if h.esyaTazelenir { await yenile() }\n")], True),
     # Kontroller — anlamı değiştirmeyen düzenleme yeşil kalır.
     ("C1 blok başlık yorumu değişir", "i", BLOK, [("//  ═══ ZAR SUNUCUNUN", "//  ═══ ZAR SUNUCUNUN (kontrol)")], False),
     ("C2 VM yorumu değişir", "i", VM, [("/// Eşyanın adalet kaydı (son 20;", "/// Eşyanın adalet kaydı (kontrol; son 20;")], False),
