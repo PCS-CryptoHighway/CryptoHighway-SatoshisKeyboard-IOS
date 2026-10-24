@@ -1,3 +1,9 @@
+## 2026-10-24 · iOS Blok 437-I eki — onay 105: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`; orkestra local_187f4a64)
+
+- KARAR 131 §L üç satırı (L-1 EN `item.band.consumed` 388c94b62dc6 · L-5 TR `forge.tut.fail.burned.desc` c735ca91dd5b · EN 718d3fca3527) `ayna437_onaysiz_tr.txt` → `ayna437_onayli.txt` («onay 105»); onaysız defter **0**. `ayna_437_guard` H2 ters çevrildi (🔴 d0224bd0 → 7c772de2): satır onaylıda sha'sıyla, onaysıza dönerse 🔴. Mutasyon **28/28** (M26–M28 yeni), artık 0.
+- Tam nöbet `SK_SUNUCU_WORKTREE=Server` **✅ 491/491**. `nobet_vakum_kapisi --strict` tek başına iki koşu: kör 5 = taban 5 ×2 (ilk dalga koşusundaki «kör 4 < 5» 5 dk yük ~50 iken; bugünkü iki koşu yük 13–22). Dalgalanma yüke bağlı görünüyor; kök sebebi ölçülmedi.
+- Kapsam dışı (orkestra kuyruğu, KARAR 133 I1): bant Copy Scroll'da da «SPENT» · kart başlığı «yanar».
+
 ## 2026-10-24 · iOS Blok 437-I — ayna dalgası: Server sk 5453afec (410c · 426 · 425a · 436-S L-1/L-5) · dal `sk-ios-ayna-437`, taban **e9aba9d3** · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
 
 - Yeni nöbet `tools/numbers/ayna_437_guard.py` (S1–S3 Sefer · P1–P3 pazar · H1–H2 KARAR 131 · D1 defter) + `ayna_437_mutasyon.py` **26/26**, artık 0 (alarmsız). Defterler `tools/i18n/ayna437_onayli.txt` (26 satır, Server ikizi) · `ayna437_onaysiz_tr.txt` (3 satır, yeni bayt). NOBET_TABANI 490 → 491.
