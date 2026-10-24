@@ -513,7 +513,8 @@ fi
 # 2026-10-23 · sk-ios-soz-395 ← origin/sk 05d9b24c (391 ek_391_guard dahil, 486): 486 + soz_395_guard = 487.
 # 2026-10-23 · iOS Blok 403 (orkestra 571a6c0f, KARAR 122 iOS dilimi): 487 + baslik_403_guard (zincir başlığı yerelden bağımsız eşleşir · yaprak TEÇHİZAT/EŞYA/KLAVYE ikiz anahtarı · KOMBO · KAZANILDI) = 488.
 # 2026-10-23 · iOS Blok 429 (orkestra 571a6c0f, DERSLER KARAR 130 a · OLCUM-424 P1/P2): 488 + pazar_seviye_429_guard (`UserItem.pazaraCikabilir` tek ev, +0 şart · satır içi kopya 0 · ilan yolu 2 giriş süzgeçte · sunucu sözü önce, iOS baytı 0) = 489.
-NOBET_TABANI=491
+# 2026-10-24 · iOS Blok 455-b (orkestra 06b7d1f1, ISTEMCI-SOZLESME-BORCU I-2 · K19-1 c): 491 + klasik_pnl_455_guard (Classic `pnlUsd` Server kuralıyla: SK_1 net korunur, istemci yazmaz · CH_13 canlı tik = brüt − settledP1x, swiftc vektörü · `pnlUsd =` ataması yalnız adlı evlerde · Server worker/liste/payablePnl çapası) = 492.
+NOBET_TABANI=492
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
