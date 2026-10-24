@@ -44,6 +44,11 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
      "#CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.reject.spent\t", "D1"),
     ("M12 defter sha'sı bozulur", ONAYLI, "\t6a32465ed1a5\t", "\t6a32465ed1a6\t", "D1"),
     ("M13 EN canlı bayt sapar (D1 EN sha)", SEN, '"The road takes only gear.";', '"The road only takes gear.";', "D1"),
+    ("M14 ⓘ TR alanı eski bayta döner (onay 94-S DÜZELT)", "CryptoHighway/SK/Bilgi/icerik-tr/vote.icerik.tr.json",
+     "reforge işlemlerine", "reforge'una", "D1"),
+    ("M15 ors kapalı sözü eski bayta döner", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     '"Klavye reforge işlemi bu hesapta', '"Klavye reforge\'u bu hesapta', "D1"),
+    ("M16 ⓘ defter vakumu (94-S satırı düşer)", ONAYLI, "\tsayfalar/vote.weight/nasil[0]\t", "\tsayfalar/vote.weight/nasil[0]-\t", "D1"),
 ]
 
 

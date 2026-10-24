@@ -4601,7 +4601,7 @@
 "sk.ors.defter.oldu" = "reforge oldu";
 "sk.ors.defter.saglam" = "eşya sağlam";
 "sk.ors.durum.hesap" = "Önce hesabını Apple ya da Google ile bağla.";
-"sk.ors.durum.kapali" = "Klavye reforge'u bu hesapta açık değil.";
+"sk.ors.durum.kapali" = "Klavye reforge işlemi bu hesapta açık değil.";
 "sk.ors.durum.offline" = "ÇEVRİMDIŞI — sunucu bağlantısı yok.";
 "sk.ors.durum.oturum" = "Klavyelerini görmek için giriş yap.";
 "sk.ors.durum.yukleniyor" = "Eşyaların okunuyor…";
