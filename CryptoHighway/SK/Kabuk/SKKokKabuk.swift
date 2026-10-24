@@ -144,6 +144,11 @@ struct SKKokKabuk: View {
         .skKareProbu(cekmece: $cekmeceAcik)
         // #21 · #44 — Classic kökünün törenleri, disclaimer'ı, yan etkileri.
         .skKokKatmani(cekmeceAcik: $cekmeceAcik)
+        #if DEBUG
+        // Blok 463 · ⓘ bağ probu (`-sk_bilgi_bag <kimlik>`): törenlerin hizasında
+        // bir ⓘ + gerçek DojoReturn adaylığı. Gerekçe `SKBilgiBagProbu`da.
+        .overlay { SKBilgiBagProbu() }
+        #endif
         // #42 — dışarıdan yazılan sekme (deep link, "Pro'ya geç" düğmeleri,
         // ActivityView kartları) GÖRÜNEN dünyayı değiştirir; yoksa push'lar
         // görünmeyen yığına giderdi. Kökün kendi yazdığı değer aynı dünyaya
@@ -693,3 +698,46 @@ private struct SKDunyaSekmesi: View {
         }
     }
 }
+
+// MARK: - ⓘ bağ probu (DEBUG)
+
+#if DEBUG
+/// 🔴 ⓘ BAĞ PROBU — `-sk_bilgi_bag <kimlik>`, iOS Blok 463. DEBUG-ONLY.
+///
+/// Törenler katmanının (`.skKokKatmani`) HİZASINDA durur: buradaki
+/// `skBilgiAc`, bir tören host'unun içindeki ⓘ'nin okuyacağı açıcının
+/// aynısıdır. Akış: 6 sn'de gerçek DojoReturn adaylığı (likidasyon sonrası
+/// yayınla aynı bildirim; kart yerel kuşanma ve zaman verisini okur, uydurma
+/// sayı yok), 9 sn'de ⓘ isteği o açıcıdan gider. Bağ kopuksa açıcı no-op'tur
+/// ve sayfa açılmaz; bağlıysa sayfa kartın ÜSTÜNDE açılır. Görünür ⓘ de
+/// çizilir (sağ üst) — elle dokunuş aynı yoldan gider.
+///
+/// ⚠ Katalogda olmayan kimlik sessizce yutulur (emsal `-sk_bilgi`); argüman
+///   yoksa hiçbir şey çizilmez. RELEASE'te bu kod DERLENMEZ.
+private struct SKBilgiBagProbu: View {
+    @Environment(\.skBilgiAc) private var bilgiAc
+
+    private let kimlik: String? = {
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_bilgi_bag"), ix + 1 < a.count else { return nil }
+        return a[ix + 1]
+    }()
+
+    var body: some View {
+        if let kimlik {
+            SKBilgiDugmesi(kimlik: kimlik)
+                .padding(.top, 64)
+                .padding(.trailing, 20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .task {
+                    try? await Task.sleep(nanoseconds: 6_000_000_000)
+                    NotificationCenter.default.post(name: .dojoReturnCandidate, object: false)
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    let katalogda = SKBilgiKatalog.sayfa(kimlik) != nil
+                    NSLog("[bilgi-bag] istek %@ katalog=%@", kimlik, katalogda ? "VAR" : "YOK")
+                    bilgiAc(SKBilgiIstegi(kimlik: kimlik, canli: []))
+                }
+        }
+    }
+}
+#endif
