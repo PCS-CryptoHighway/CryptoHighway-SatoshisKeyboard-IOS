@@ -12,6 +12,8 @@
   - **(h) «Gold» büyük:** notun «gold»u `kanonik_ad_guard` [Gold]'u ölü ikizde 🔴 yaptı (taban 6 → 7); iOS TR cümle içi «gold» süpürmesi KARAR 118 k'nin ayrı dilimi (bugün TR «Gold» 40 · «gold» 15) → bu dilim «Gold» yazar.
   - **Bekliyor / 0:** (d) `lfa.focus` «LSA:» · (e) ⓘ `overlay.purchase` · (j) `lfa.powers`/`lfa.reflex` → Server S1 inmedi (aynalı ⓘ elle yazılmaz) · (f) `sk.terminal.poz.trail` Server i18n aynası → Server S2 · (i) «no practice KEYS» iOS'ta 0 (yalnız Server `kayit.json`). Ölü `tr:1099` VIP EN-literal (Swift 0) dokunulmadı. M1 desc / M6 bu brifte yok.
   - Çivi güncellendi: `soz_395` (TR çapa + mutasyon çapası) · `soz_382` (ikiz EN-literal).
+- **(5) Nöbet:** yeni `tools/numbers/ayna_462_guard.py` (Y1 eksiz küçük strike/royale 0 · K3 KARAR 133 · B1 Copy Scroll bandı · K4 KARAR 134 (e)(g)(h) · D1 defter sha+bayt, vakum 49) + `ayna_462_mutasyon.py` **18/18** (16 🔴 + 2 kontrol; M17 `ek_391` Y7d ardıl kuralını ölçer), artık 0. NOBET_TABANI 492 → 493. Dokunulan nöbetlerin mutasyonları: `feda_266` 29/29 · `soz_395` 20/20 · `koken_bandi` 23/23 · `ek_391` 33/33 · `ayna_437` 28/28 · `uyanis_sonuc_alan` 14/14 · `ingilizce_soz_323` 39/39.
+  - Tam nöbet `SK_SUNUCU_WORKTREE=Server-s2-438` (6277a1d0): ilk koşu 2 🔴 (`doktrin_sesi` D7 «Your Requests» · `kanonik_ad` [Gold] ikiz) → (a) geri, «Gold» → **✅ 493/493** (2f5bbaf7, 5 dk yük 38).
 
 ## 2026-10-24 · iOS Blok 437-I eki — onay 105: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`; orkestra local_187f4a64)
 
