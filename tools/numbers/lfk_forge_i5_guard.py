@@ -89,21 +89,21 @@ TR_AD = "CryptoHighway/Localization/tr.lproj/SKLfk.strings"
 
 # Blok 469'un yeni SKLfk anahtarları → TR baytının sha256[:12] çivisi (onaysız; onayı orkestra açar).
 SHA_TR: dict[str, str] = {
-    "lfk.forge.reforge.value": "",
-    "lfk.forge.dice": "",
-    "lfk.forge.result.plusOk": "",
-    "lfk.forge.result.plusFailBody": "",
-    "lfk.forge.result.reforged": "",
-    "lfk.forge.result.reforgedBody": "",
-    "lfk.error.noGold.plus": "",
-    "lfk.error.noGold.reforge": "",
-    "lfk.error.attempt": "",
-    "lfk.log.title": "",
-    "lfk.log.plusOk": "",
-    "lfk.log.plusFail": "",
-    "lfk.log.reforge": "",
-    "lfk.log.empty": "",
-    "lfk.sheet.reforges": "",
+    "lfk.forge.reforge.value": "a3f1a57b7a8e",
+    "lfk.forge.dice": "4756941a877e",
+    "lfk.forge.result.plusOk": "2c5b791febcb",
+    "lfk.forge.result.plusFailBody": "8927ce976ad9",
+    "lfk.forge.result.reforged": "7183c8e5eb45",
+    "lfk.forge.result.reforgedBody": "a6960bebbde0",
+    "lfk.error.noGold.plus": "e7f2cf3d498b",
+    "lfk.error.noGold.reforge": "eb1981e32073",
+    "lfk.error.attempt": "401292fbdaf9",
+    "lfk.log.title": "a6dacfd2f018",
+    "lfk.log.plusOk": "b5557fbb2ab7",
+    "lfk.log.plusFail": "e5d3a9c88b7a",
+    "lfk.log.reforge": "9ed0f7d5aefd",
+    "lfk.log.empty": "6d315fb892f7",
+    "lfk.sheet.reforges": "a861b11ee687",
 }
 YENI = tuple(SHA_TR)
 
@@ -171,6 +171,15 @@ def swift_alanlar(sw: str, ad: str) -> list[str] | None:
 def ts_alanlar(ts: str, ad: str) -> list[str] | None:
     m = re.search(r"export interface " + ad + r"\s*\{(.*?)\n\}", ts, re.S)
     return re.findall(r"^\s*(\w+)\??:", m.group(1), re.M) if m else None
+
+
+def donus(sinif: str, desen: str) -> re.Match[str] | None:
+    """`case …<desen>…:` maddesinin (bir sonraki `case`/`default`a dek) döndürdüğü `.<case>`."""
+    m = re.search(r"^\s*case[^\n]*" + desen, sinif, re.M)
+    if not m:
+        return None
+    son = re.compile(r"\n\s*(?:case|default)\b").search(sinif, m.end())
+    return re.compile(r"return\s+\.(\w+)").search(sinif, m.start(), son.start() if son else len(sinif))
 
 
 def sunucu_koku() -> Path:
@@ -267,7 +276,7 @@ def main() -> int:
     if not sinif:
         bulgu.append("V1 SKLfkHatasi.sinifla bulunamadı")
     for durum, kod in kodlar:
-        mm = re.search(r"^\s*case[^\n]*\(\s*" + durum + r"\s*,\s*\"" + kod + r"\"\s*\)[^\n]*return\s+\.(\w+)", sinif, re.M)
+        mm = donus(sinif, r"\(\s*" + durum + r"\s*,\s*\"" + kod + r"\"\s*\)")
         if not mm:
             bulgu.append(f"H1 sinifla ({durum}, \"{kod}\") adıyla eşlenmiyor")
         elif mm.group(1) == "ulasilamadi":
@@ -281,7 +290,7 @@ def main() -> int:
     else:
         if i_gn >= 0 and i_gn < i_ng:
             bulgu.append('H2 (402, _) satırı (402, "NO_GOLD")dan önce — demirci 402\'si odak seansının cümlesine düşer')
-        mm = re.search(r'\(402, "NO_GOLD"\)[^\n]*return\s+\.(\w+)', sinif)
+        mm = donus(sinif, r'\(402, "NO_GOLD"\)')
         case = mm.group(1) if mm else ""
         if case == "bakiyeYok":
             bulgu.append("H2 NO_GOLD .bakiyeYok'a dönüyor (LSA «stake» cümlesi)")
@@ -339,8 +348,13 @@ def main() -> int:
         bulgu.append(f"Z2 LFK DTO'sunda sunucu kararı alanı: {mm.group(0)}")
 
     # G1 — yüzey kararları
-    i_t = kb.find("sk.ors.adalet.taahhut")
+    # Taahhüt sözü ya doğrudan ilk tuştan önce ya da onu taşıyan görünüm özelliği ilk tuştan önce çizilir.
     i_d = kb.find("vm.demirci(")
+    i_t = kb.find("sk.ors.adalet.taahhut")
+    for ozellik in re.findall(r"var (\w+): some View", kb):
+        if "sk.ors.adalet.taahhut" in blok(kb, f"var {ozellik}: some View"):
+            j = re.compile(r"^\s*" + ozellik + r"\s*$", re.M).search(kb)
+            i_t = j.start() if j else -1
     if i_t < 0 or i_d < 0 or i_t > i_d:
         bulgu.append("G1 taahhüt satırı (sk.ors.adalet.taahhut) ilk tuştan önce değil (S1)")
     if not re.search(r"if vm\.forgeAcik \{", kb) or '"lfk.forge.closed"' not in kb:

@@ -4,14 +4,13 @@
 //
 //  ═══ NE (prototip `lfa/LfaItems.tsx` seçili eşya paneli) ════════════════
 //  İşaret + ad + nadirlik · Passive ⓘ lfa.items · Active ⓘ lfa.powers ·
-//  Secondary ⓘ lfa.reforge · Form · TAK / ÇIKAR (`/items/:id/equip`) ·
-//  + ve reforge'un bedeli ve şansı (çekirdekten, gerçek sayı) ⓘ lfa.plus.
+//  Secondary ⓘ lfa.reforge · Form · Reforge sayısı · TAK / ÇIKAR (`/items/:id/equip`) ·
+//  + ve reforge ⓘ lfa.plus (`SKLfkDemirciBlogu`, I-5).
 //
 //  ═══ ARKASI OLMAYAN EYLEM ÇİZİLMEZ (M4 notu §9 D3) ══════════════════════
-//  · `+` ve reforge: sunucu bugün `forge.open=false` (409 FORGE_NOT_OPEN, M2
-//    doğrulanabilir zarı). Bedel/şans satırı yazılır; tuş ÇİZİLMEZ, tek satır
-//    "forge'un doğrulanabilir zarıyla açılır". Zar açılınca tuşlar M2'nin
-//    sözleşmesiyle gelir (başarı cevabı bugün tanımlı değil — uydurulmaz).
+//  · `+` ve reforge: S5-a′'den beri M2'nin doğrulanabilir zarıyla AÇIK; tuşlar,
+//    taahhüt satırı, sonuç kartı ve forge-log `SKLfkDemirciBlogu`nda. Eski
+//    sunucu `forge.open=false` derse tuş çizilmez, bedel/şans + kapalı satırı kalır.
 //  · NFT'ye çevirme: sunucuda uç yok → tuş yok.
 //  · Sezon ve seri numarası: `LfkEsya`da yok → yazılmaz.
 //
@@ -49,6 +48,9 @@ struct SKLfkEsyaSheet: View {
                         satir(SKLfkMetin.t("lfk.sheet.form"), bilgi: nil,
                               SKLfkMetin.t(e.nftItemId == nil ? "lfk.sheet.form.item" : "lfk.sheet.form.nft"))
                         satir(SKLfkMetin.t("lfk.sheet.mode"), bilgi: nil, SKLfkMetin.t("lfk.sheet.mode.\(modAnahtari(e))"))
+                        if let n = e.reforges {
+                            satir(SKLfkMetin.t("lfk.sheet.reforges"), bilgi: nil, SKLfkBicim.tam(n, dil: AppLocale.paraDili))
+                        }
                     }
 
                     let takili = vm.takili(e)
@@ -60,21 +62,8 @@ struct SKLfkEsyaSheet: View {
                         SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                     }
 
-                    // + ve reforge: gerçek bedel/şans; zar kapalıyken tuş yok (D3).
-                    VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                        HStack(spacing: normalizeWidth(4)) {
-                            Text(SKLfkMetin.t("lfk.sheet.forge")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            SKBilgiDugmesi(kimlik: "lfa.plus")
-                        }
-                        SKKotasyonSatiri(etiket: SKLfkMetin.t("lfk.sheet.plus"), deger: artiSatiri(e))
-                        if let n = SKLfkNadirlik(rawValue: e.rarity) {
-                            SKKotasyonSatiri(etiket: SKLfkMetin.t("lfk.sheet.reforge"),
-                                             deger: SKLfkBicim.f("lfk.sheet.gold", SKLfkBicim.tam(SKLfk.yenidenDovmeBedeliGold(n), dil: AppLocale.paraDili)))
-                        }
-                        if !vm.forgeAcik {
-                            SKYuzeyDurumu(metin: SKLfkMetin.t("lfk.forge.closed"))
-                        }
-                    }
+                    // + ve reforge (I-5): sunucunun zarı; zar kapalıyken tuş yok (D3).
+                    SKLfkDemirciBlogu(vm: vm, esya: e)
                 }
                 .padding(normalize(16))
             } else {
@@ -90,6 +79,7 @@ struct SKLfkEsyaSheet: View {
             vm.tak(e, !vm.takili(e))
         }
         #endif
+        .onDisappear { vm.demirciSifirla() }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
@@ -106,12 +96,6 @@ struct SKLfkEsyaSheet: View {
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func artiSatiri(_ e: SKLfkEsyaDTO) -> String {
-        guard e.plus < SKLfk.artiTavani else { return SKLfkMetin.t("lfk.sheet.plus.max") }
-        return SKLfkBicim.f("lfk.sheet.plus.value", e.plus + 1, SKLfkBicim.tam(SKLfk.artiBedeliGold(e.plus), dil: AppLocale.paraDili),
-                            SKLfk.artiSansiBps(e.plus) / 100)
     }
 
     private func modAnahtari(_ e: SKLfkEsyaDTO) -> String {

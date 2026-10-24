@@ -1,0 +1,33 @@
+# iOS Blok 469 · LFK I-5 — yeni TR baytları, ONAYSIZ (onay numarasını orkestra verir; yazan kendini onaylamaz).
+# Biçim: tablo<TAB>anahtar<TAB>dil<TAB>sha256[:12] (TR değeri). Nöbet: tools/numbers/lfk_forge_i5_guard.py T2.
+# Kaynak (web ikizi = CryptoHighwayApp b9669b8 src/i18n/tr/*.json baytı; {{x}} → %@/%d):
+#   lfk.forge.reforge.value ← web lfk.json detail.reforge · «Reforge · %@ gold»
+#   lfk.forge.dice ← web lfk.json detail.dice · «+ ve reforge, Quantum Reforge'un doğrulanabilir zarını atar; hiçbir şey yanmaz.»
+#   lfk.forge.result.plusOk ← web lfk.json toast.plusOkBody · «Zar %1$@, %2$@ altında: pasif ve ikincil güçler %%4 daha güçlü.»
+#   lfk.forge.result.plusFailBody ← web lfk.json toast.plusFailBody · «Zar %1$@, %2$@ altı gerekiyordu. +%3$d olarak kalır.»
+#   lfk.forge.result.reforged ← web lfk.json toast.reforged · «Reforge oldu»
+#   lfk.forge.result.reforgedBody ← web lfk.json toast.reforgedBody · «İkincil güç: %@»
+#   lfk.error.noGold.plus ← web lfk.json toast.plusNoGold · «Bir + denemesi %@ gold tutar»
+#   lfk.error.noGold.reforge ← web lfk.json toast.reforgeNoGold · «Reforge %@ gold tutar»
+#   lfk.error.attempt ← YENİ (webde yok) · «Bu deneme zaten sonuçlandı · eşya tazelendi»
+#   lfk.log.title ← web m4.json items.log.title · «QUANTUM REFORGE KAYDI»
+#   lfk.log.plusOk ← web m4.json items.log.plusOk · «+%1$d · zar %2$@, %3$@ altında · %4$@ gold»
+#   lfk.log.plusFail ← web m4.json items.log.plusFail · «+ tutmadı · zar %1$@, %2$@ altı gerekiyordu · %3$@ gold»
+#   lfk.log.reforge ← web m4.json items.log.reforge · «Reforge oldu · %1$@ · %2$@ gold»
+#   lfk.log.empty ← web m4.json items.log.empty · «Bu eşyada henüz + ya da reforge yok.»
+#   lfk.sheet.reforges ← YENİ (webde yok; S7) · «Reforge sayısı»
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.reforge.value	tr	a3f1a57b7a8e
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.dice	tr	4756941a877e
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.result.plusOk	tr	2c5b791febcb
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.result.plusFailBody	tr	8927ce976ad9
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.result.reforged	tr	7183c8e5eb45
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.result.reforgedBody	tr	a6960bebbde0
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.error.noGold.plus	tr	e7f2cf3d498b
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.error.noGold.reforge	tr	eb1981e32073
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.error.attempt	tr	401292fbdaf9
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.title	tr	a6dacfd2f018
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.plusOk	tr	b5557fbb2ab7
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.plusFail	tr	e5d3a9c88b7a
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.reforge	tr	9ed0f7d5aefd
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.empty	tr	6d315fb892f7
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.sheet.reforges	tr	a861b11ee687
