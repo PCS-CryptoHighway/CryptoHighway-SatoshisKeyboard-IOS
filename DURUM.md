@@ -1,3 +1,10 @@
+## 2026-10-24 · iOS Blok 462 eki — onay 113: 49/49 ONAY · 0 DÜZELT · 0 SOR (`DENETIM-TR-ONAY-113-IOS-462-AYNA-2026-10-24.md`; orkestra local_1038696d) + `origin/sk` 4f9abdbc birleşimi
+
+- Defter: `ayna462_onaysiz_tr.txt` 49 → **0**; satırlar `ayna462_onayli.txt`ye «onay 113» başlığıyla (sha + bayt aynen). `ayna_462_guard` D1 onaylıyı okur, ters kural: satır onaysıza dönerse ya da onay 113 atfı düşerse 🔴 (mutasyon M18/M19; karne **20/20**, artık 0). `koken_bandi` `item.band.consumed.material` → ONAYLI sözlüğü (mutasyon 23/23). `ek_391` Y7d onaylı ardıl defteri okur (33/33).
+- Birleşim `origin/sk` **4f9abdbc** (455-a/b · 451 · 463) → 4808ab90; çakışma yalnız `nobetler.sh` yorum satırları + NOBET_TABANI (495 + ayna_462_guard = **496**) ve DURUM tepesi (iki taraf da kaldı).
+- Tam nöbet: `SK_SUNUCU_WORKTREE=Server-s2-438` (6277a1d0 = Server origin/sk) **✅ 496/496** · `SK_SUNUCU_WORKTREE=Server` 🔴 2 (`sk_i18n_ayna` · `sk_bilgi_kapsami`): ana `Server` klasörü **5453afec, origin/sk'nin 14 gerisinde** (438-S öncesi baytlar) — iOS doğru, Server checkout bayat. İniş kancası `Server` ile koşacaksa önce ana Server 6277a1d0'a ileri sarılmalı.
+- **Ayrı dilim (orkestra notu, bu dilimde değil):** KARAR 134 (a) «Your Bids» nokta-anahtar (D7) · KARAR 118 k «gold» süpürmesi · Künye Copy Scroll çelişkisi (`kunye.ladder.consumable` «REFORGE'DA HARCANIR» + `kunye.hand.burn.spent` «bedel» ↔ 133 d) · `kunye.hand.burn.material/.none` «yakılır/Burns» (133 b dışı) · `vip.rankUp.header` TR İngilizce · EN ⓘ «Battle royale» küçük r (Server ⓘ EN dilimi).
+
 ## 2026-10-24 · iOS Blok 462 — ayna dalgası: Server 438-S + KARAR 133 I1 + KARAR 134 I1 · dal `sk-ios-ayna-462`, worktree `../IOS-ayna-462`, taban **f39d1257** · Opus 5.5 · orkestra local_4dec1af2 · **`sk`ye BİRLEŞMEDİ**
 
 - **(1) 438-S aynası (onay 106, Server `origin/sk` 6277a1d0):** `SK_SUNUCU_WORKTREE=Server-s2-438 ayna.py --yaz` + `--i18n` → ⓘ TR `arena` ×9 · `bar` ×2 · `ch` · `landing` · `strike` (14 alan) + `Localizable.strings` TR `sk.ajan.rota.arena.royale` (:4243) · `sk.boards.katil.arena` (:4375); EN değişmedi. `--dogrula` + `--i18n --dogrula` fark 0. Satır numarası Server listesinden +2 (437 eklemeleri).
