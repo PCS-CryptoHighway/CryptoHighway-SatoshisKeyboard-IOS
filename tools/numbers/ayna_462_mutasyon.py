@@ -24,7 +24,8 @@ AR_TR = "CryptoHighway/Localization/tr.lproj/SKArena.strings"
 UY_TR = "CryptoHighway/Localization/tr.lproj/SKUyanis.strings"
 BI_TR = "CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json"
 SAHNE = "CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift"
-DEFTER = "tools/i18n/ayna462_onaysiz_tr.txt"
+DEFTER = "tools/i18n/ayna462_onayli.txt"
+ONAYSIZ = "tools/i18n/ayna462_onaysiz_tr.txt"
 
 # (ad, dosya, eski, yeni, beklenen yasa öneki | None = kontrol yeşil, nöbet)
 MUTASYONLAR: list[tuple[str, str, str, str, str | None, Path]] = [
@@ -48,6 +49,9 @@ MUTASYONLAR: list[tuple[str, str, str, str, str | None, Path]] = [
     ("M17 ek391 Y7d: ardıl defter satırı yokken onay 94 devredilmez", DEFTER,
      "CryptoHighway/Localization/tr.lproj/Localizable.strings\tforge.need.twoOptions\ttr\t",
      "#CryptoHighway/Localization/tr.lproj/Localizable.strings\tforge.need.twoOptions\ttr\t", "Y7c", EK391),
+    ("M18 onaylı satır onaysız deftere döner (ters kural)", ONAYSIZ, "→ defter 0.",
+     "→ defter 0.\nCryptoHighway/Localization/tr.lproj/Localizable.strings\tclash.match.raise\ttr\tc9012938763f\t5", "D1", NOBET),
+    ("M19 onay 113 atfı düşer", DEFTER, "onay 113 (DENETIM", "onay 131 (DENETIM", "D1", NOBET),
     ("K1 kontrol: SKArena yorumu değişir", AR_TR, "/* I5-d · düello + royale ekranları */", "/* I5-d · düello + royale ekranları (462) */", None, NOBET),
     ("K2 kontrol: First Strike özel adı küçük harf değil", UY_TR, '"uyanis.strike.long" = "Long";', '"uyanis.strike.long" = "Long";\n"uyanis.k2.kontrol" = "First Strike";', None, NOBET),
 ]

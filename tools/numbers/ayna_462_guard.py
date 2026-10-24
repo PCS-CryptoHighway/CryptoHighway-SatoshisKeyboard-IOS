@@ -7,7 +7,7 @@
  kendi tabloları (SKArena · SKUyanis) aynı rolü elle taşır. KARAR 133 «cost»u
  iki söze ayırdı (bedel / maliyet) ve Reforge'da «yak-»ı yalnız hedefin
  güvencesine bıraktı; KARAR 134 kuyruk sözlerini kapattı. Bu nöbet iOS
- diliminin baytlarını ve onaysız defterini tek yerde ölçer.
+ diliminin baytlarını ve defterlerini tek yerde ölçer.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   Y1 EKSİZ SÖZ (KARAR 123 S2 · 121 b) — iOS TR tablolarında (`tr.lproj/*.strings`
@@ -25,10 +25,10 @@
   K4 KARAR 134 — ((a) EN «Your Bids» D7 «anahtar yalanı» yasasıyla çatışır, açık) · (e) VIP TR «rütbe» 0 ·
      (g) Clash RAISE TR «ARTIR», hatalarda «bahis» 0 · (h) `subs.upgrade.body`
      TR «YALNIZCA» 0 ve ölü ikizi (EN-literal anahtar) aynı bayt.
-  D1 DEFTER — `tools/i18n/ayna462_onaysiz_tr.txt` her satırının canlı baytı
+  D1 DEFTER (onay 113) — `tools/i18n/ayna462_onayli.txt` her satırının canlı baytı
      sha256[:12]'sine ve bayt sayısına eşit; `BEKLENEN` her (tablo, anahtar,
-     dil) defterde; defter ≥ 49 satır, TR değer ≥ 7000 (vakum). Yazan oturum satırı çıkarmaz
-     (KARAR 81 c): onay okuması satırı onaylı deftere taşır.
+     dil) defterde; defter ≥ 49 satır, TR değer ≥ 7000 (vakum). Onaysız defter 0; satır oraya
+     dönerse 🔴 (ters kural, KARAR 81 c).
 """
 from __future__ import annotations
 
@@ -45,7 +45,8 @@ TR_DIZIN = LOC / "tr.lproj"
 EN_DIZIN = LOC / "en.lproj"
 ICERIK_TR = UYG / "SK" / "Bilgi" / "icerik-tr"
 SAHNE = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "ItemStageView.swift"
-DEFTER = KOK / "tools" / "i18n" / "ayna462_onaysiz_tr.txt"
+DEFTER = KOK / "tools" / "i18n" / "ayna462_onayli.txt"
+ONAYSIZ = KOK / "tools" / "i18n" / "ayna462_onaysiz_tr.txt"
 DEFTER_VAKUM = 49
 
 LZ_TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
@@ -206,7 +207,7 @@ def main() -> int:
     if lz_tr.get(UP_IKIZ) != up:
         bulgu.append("K4 · (h) ölü ikiz (EN-literal anahtar) subs.upgrade.body baytından sapıyor")
 
-    # D1 — onaysız defter
+    # D1 — onaylı defter (onay 113); ters kural: satır onaysız deftere dönerse 🔴
     satirlar = [s.split("\t") for s in (DEFTER.read_text(encoding="utf-8").splitlines() if DEFTER.is_file() else [])
                 if s.strip() and not s.startswith("#")]
     gorulen = set()
@@ -224,6 +225,12 @@ def main() -> int:
     for b in BEKLENEN:
         if b not in gorulen:
             bulgu.append(f"D1 · defterde yok: {Path(b[0]).name} {b[1]} {b[2]}")
+    if "onay 113" not in (DEFTER.read_text(encoding="utf-8") if DEFTER.is_file() else ""):
+        bulgu.append("D1 · onaylı defter onay 113 atfını taşımıyor")
+    geri = [s.split("\t") for s in (ONAYSIZ.read_text(encoding="utf-8").splitlines() if ONAYSIZ.is_file() else [])
+            if s.strip() and not s.startswith("#")]
+    for s in geri:
+        bulgu.append(f"D1 · onaylı satır onaysız deftere döndü: {' '.join(s[:3])}")
     if len(satirlar) < DEFTER_VAKUM:
         bulgu.append(f"D1 · vakum: defter {len(satirlar)} < {DEFTER_VAKUM}")
 
@@ -234,7 +241,7 @@ def main() -> int:
             print("🔴", b)
         return 1
     print("✅ ayna_462: eksiz strike/royale 0 · 133 bedel/tüketilir/harcanır · Copy Scroll bandı · 134 (e)(g)(h) · "
-          f"onaysız defter {len(satirlar)} satır sha'sıyla")
+          f"onaylı defter (onay 113) {len(satirlar)} satır sha'sıyla · onaysız 0")
     return 0
 
 

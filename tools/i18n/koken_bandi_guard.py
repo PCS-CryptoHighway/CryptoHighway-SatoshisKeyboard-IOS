@@ -112,6 +112,7 @@ ONAYLI: dict[str, str] = {
     "koken.band.earned": "KAZANILDI",
     "koken.band.first10k": "İLK 10.000",
     "item.band.consumed": "REFORGE'DA HARCANIR — YUVA TAŞIMAZ",
+    "item.band.consumed.material": "REFORGE'DA TÜKETİLİR — YUVA TAŞIMAZ",  # onay 113 (Blok 462, KARAR 133 d)
     "item.band.equippedDojo": "KUŞANILI · DŌJŌ YUVASI %d",
     "item.band.equippedMarket": "KUŞANILI · MARKET YUVASI %d",
 }
