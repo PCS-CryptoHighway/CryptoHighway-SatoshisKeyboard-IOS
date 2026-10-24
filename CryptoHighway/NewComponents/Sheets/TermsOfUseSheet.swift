@@ -288,29 +288,29 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "1.",
                 title: "GİRİŞ VE TARAFLAR",
-                content: "Bu Kullanım Şartları ve Koşulları (\"Şartlar\"), PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (\"Şirket\") tarafından geliştirilen ve işletilen CryptoHighway mobil uygulamasının (\"Uygulama\" veya \"Hizmet\") kullanımını düzenler.\n\nUygulamayı indirerek, hesap oluşturarak veya kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz."
+                content: "Bu Kullanım Şartları ve Koşulları (\"Şartlar\"), PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (\"Şirket\") tarafından geliştirilen ve işletilen CryptoHighway mobil uygulamasının (\"Uygulama\" veya \"Hizmet\") kullanımını düzenler.\n\nUygulamayı indirerek, hesap oluşturarak veya kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunu, anladığını ve kabul ettiğini beyan edersin."
             ),
             TermSection(
                 number: "2.",
                 title: "UYGUNLUK (17+)",
-                content: "Uygulama, sanal parayla ticaret ve kumar temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmanız gerekir. Uygulamayı kullanarak 17 yaşından büyük olduğunuzu ve bu Şartları kabul etmeye hukuken ehil olduğunuzu beyan edersiniz. Uygulamayı, bu tür kullanımın kısıtlandığı bir ülkede kullanıyorsanız yerel mevzuata uyum sizin sorumluluğunuzdadır."
+                content: "Uygulama, sanal parayla ticaret ve kumar temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olman gerekir. Uygulamayı kullanarak 17 yaşından büyük olduğunu ve bu Şartları kabul etmeye hukuken ehil olduğunu beyan edersin. Uygulamayı, bu tür kullanımın kısıtlandığı bir ülkede kullanıyorsan yerel mevzuata uyum senin sorumluluğundadır."
             ),
             TermSection(
                 number: "3.",
                 title: "LİSANS VE APPLE STANDART EULA",
-                content: "Şirket size, App Store Hizmet Şartlarının izin verdiği ölçüde, sahibi olduğunuz veya kontrol ettiğiniz Apple markalı cihazlarda Uygulamayı kullanmanız için sınırlı, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir.\n\nBu Şartlarda aksi belirtilmedikçe Apple'ın Standart Son Kullanıcı Lisans Sözleşmesi geçerlidir:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nApple bu Şartların tarafı değildir ve Uygulamadan ya da içeriğinden sorumlu değildir. Apple bu Şartların üçüncü-taraf lehdarıdır ve Şartları size karşı icra etme hakkına sahiptir."
+                content: "Şirket sana, App Store Hizmet Şartlarının izin verdiği ölçüde, sahibi olduğun veya kontrol ettiğin Apple markalı cihazlarda Uygulamayı kullanman için sınırlı, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir.\n\nBu Şartlarda aksi belirtilmedikçe Apple'ın Standart Son Kullanıcı Lisans Sözleşmesi geçerlidir:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nApple bu Şartların tarafı değildir ve Uygulamadan ya da içeriğinden sorumlu değildir. Apple bu Şartların üçüncü-taraf lehdarıdır ve Şartları sana karşı icra etme hakkına sahiptir."
             ),
             TermSection(
                 number: "4.",
                 title: "HİZMETİN TANIMI VE OYUN YAPISI",
-                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: Gold ve sanal dolar (sanal $). Gold, oyun içi aktivitelerle kazanılabilir ya da uygulama içi satın alma yoluyla edinilebilir. Sanal $ asla satılmaz ve yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
+                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: Gold ve sanal dolar (sanal $). Gold, oyun içi aktivitelerle kazanılabilir ya da uygulama içi satın alma yoluyla edinilebilir. Sanal $ asla satılmaz ve yalnızca ücretsiz edinilir: Apple veya Google ile hesabını bağladığında bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
             ),
             TermSection(
                 number: "5.",
                 title: "SANAL VARLIKLAR, SANAL PARA VE MÜLKİYET",
                 content: """
                 A. Gerçek Parasal Değeri Yoktur
-                Uygulama içindeki sanal dolar (sanal $), Gold ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR. Sanal $ asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar.
+                Uygulama içindeki sanal dolar (sanal $), Gold ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR. Sanal $ asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabını bağladığında bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar.
 
                 B. Kripto Piyasa Verisi Gösterimi
                 Uygulamanın bazı bölümlerinde Bitcoin (BTC) veya diğer kripto para birimlerine ait kamuya açık API'lerden alınan piyasa verileri (Binance gibi) gösterilebilir. Bu veriler yalnızca sanal parayla oynanan oyun için canlı bağlamdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını ve Uygulama içinde gerçek bir trade işlemi yapılmadığını kabul eder.
@@ -349,7 +349,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "9.",
                 title: "UYGULAMA İÇİ SATIN ALIMLAR VE İADELER",
-                content: "Uygulama içi satın alımlar, Apple tarafından App Store üzerinden StoreKit ile işlenir. İade talepleri Apple tarafından karşılanır ve https://reportaproblem.apple.com adresinden iletilebilir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz.\n\nAbonelikler aylık faturalandırılır ve mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça kendiliğinden yenilenir. Yenileme ücreti, mevcut dönemin bitiminden önceki 24 saat içinde hesabınızdan tahsil edilir. Aboneliğinizi istediğiniz zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönetebilir ya da iptal edebilirsiniz; iptal, ödenmiş dönemin sonunda geçerli olur ve kalan günler o ana dek kullanılabilir kalır."
+                content: "Uygulama içi satın alımlar, Apple tarafından App Store üzerinden StoreKit ile işlenir. İade talepleri Apple tarafından karşılanır ve https://reportaproblem.apple.com adresinden iletilebilir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz.\n\nAbonelikler aylık faturalandırılır ve mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça kendiliğinden yenilenir. Yenileme ücreti, mevcut dönemin bitiminden önceki 24 saat içinde hesabından tahsil edilir. Aboneliğini istediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönetebilir ya da iptal edebilirsin; iptal, ödenmiş dönemin sonunda geçerli olur ve kalan günler o ana dek kullanılabilir kalır."
             ),
             TermSection(
                 number: "10.",
@@ -365,7 +365,7 @@ struct TermsOfUseSheet: View {
                 number: "12.",
                 title: "İLETİŞİM",
                 content: """
-                Uygulama ile ilgili destek, öneri ve şikayetleriniz için:
+                Uygulama ile ilgili destek, öneri ve şikayetlerin için:
 
                 Şirket Ünvanı: PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ
                 E-posta: support@cryptohighway.app
