@@ -33,6 +33,12 @@
      bu kimliği yollar; `bekleyenDeneme = nil` tam iki yerde: başarıda ve
      `if h != .ulasilamadi { … }` içinde (ağ düşünce kimlik KALIR, başka her
      hatada sıfırlanır → sonsuz yeniden deneme yok).
+  K1 «TAZELENDİ» DOĞRU (onay 118 K-1) — `metinAnahtari`nda `lfk.error.attempt`a
+     («… · eşya tazelendi») bağlı HER case `esyaTazelenir`de `true` döner; ve
+     `demirci(` catch'inde `if h.esyaTazelenir { await yenile() }` satırı
+     `forgeUyari = h`den ÖNCE gelir (cümle ekrana tazeleme bittikten sonra düşer;
+     `yenile()` uyarıyı bugün silmese de «tazelendi» iddiası tazelemeden önce
+     basılmaz).
   A2 ÇİFT DOKUNUŞ — `demirci(` gövdesinin ilk satırı `guard !forgeIsleniyor`;
      `SKLfkDemirciBlogu`ndaki her `vm.demirci(` tuşunun `acik:` ifadesi
      `forgeIsleniyor` taşır.
@@ -326,6 +332,26 @@ def main() -> int:
             bulgu.append(f"A1 bekleyenDeneme = nil {sifir} yerde (2: başarı + `if h != .ulasilamadi`)")
         elif not (0 <= i_basari < i_catch < kosullu.start()):
             bulgu.append("A1 başarıdaki sıfırlama catch'ten önce değil")
+    # K1 — «tazelendi» diyen her yol gerçekten tazeler, cümle tazelemeden sonra
+    mk = kodsuz(blok(servis, "var metinAnahtari"))
+    taze = kodsuz(blok(servis, "var esyaTazelenir"))
+    tazeler = set()
+    for m in re.finditer(r"case\s+([^:\n]+):\s*return\s+true", taze):
+        tazeler |= set(re.findall(r"\.(\w+)", m.group(1)))
+    bagli = set()
+    for m in re.finditer(r"case\s+([^:\n]+):\s*return\s+\"lfk\.error\.attempt\"", mk):
+        bagli |= set(re.findall(r"\.(\w+)", m.group(1)))
+    if not bagli or not tazeler:
+        bulgu.append(f"K1 vakum: lfk.error.attempt case {len(bagli)} · esyaTazelenir true {len(tazeler)}")
+    for c in sorted(bagli - tazeler):
+        bulgu.append(f"K1 .{c} «eşya tazelendi» cümlesine bağlı ama esyaTazelenir'de yok (yalan cümle)")
+    if d:
+        i_uyari = d.find("forgeUyari = h")
+        i_yenile = d.find("if h.esyaTazelenir { await yenile() }")
+        if i_uyari < 0 or i_yenile < 0:
+            bulgu.append("K1 demirci catch'inde forgeUyari = h / if h.esyaTazelenir { await yenile() } yok")
+        elif i_yenile > i_uyari:
+            bulgu.append("K1 forgeUyari = h, yenile()'den ÖNCE atanıyor — «tazelendi» tazelemeden önce basılır")
     tuslar = re.findall(r"SKAksiyonTusu\((.*?)\)\s*\{\s*vm\.demirci\(", kodsuz(blk), re.S)
     if len(tuslar) < 2:
         bulgu.append(f"A2 vm.demirci( tuşu {len(tuslar)} < 2")
@@ -418,7 +444,7 @@ def main() -> int:
             print("   ·", b)
         return 1
     print(f"✅ lfk_forge_i5_guard: 3 uç ≡ Server · DTO ≡ DemirciSonucu/atisDTO · {len(kodlar)} kod adıyla (hiçbiri "
-          f"ulaşılamadı değil) · NO_GOLD 402'den önce, lfk rolünde · kimlik ağda kalır · çift dokunuş kapalı · zar "
+          f"ulaşılamadı değil) · NO_GOLD 402'den önce, lfk rolünde · kimlik ağda kalır · «tazelendi» yolu tazeler (K1) · çift dokunuş kapalı · zar "
           f"sunucunun · Verify telefonda · S1–S3/S7 · {len(YENI)} anahtar EN/TR/enYedek · onaylı defter {len(defter)} «{ONAY}» sha çivili, onaysız 0 [{ozet}]")
     return 0
 
