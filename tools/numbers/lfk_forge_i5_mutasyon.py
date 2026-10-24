@@ -28,7 +28,8 @@ METIN = "CryptoHighway/SK/Bilesen/SKM4Metin.swift"
 EN = "CryptoHighway/Localization/en.lproj/SKLfk.strings"
 TR = "CryptoHighway/Localization/tr.lproj/SKLfk.strings"
 DEFTER = "tools/i18n/lfk-i5_onaysiz_tr.txt"
-IOS_DOSYA = (NOBET, SERVIS, MODEL, VM, SHEET, BLOK, METIN, EN, TR, DEFTER, "CryptoHighway/SK/Ors/SKOrsServisi.swift")
+ONAYLI = "tools/i18n/lfk-i5_onayli.txt"
+IOS_DOSYA = (NOBET, SERVIS, MODEL, VM, SHEET, BLOK, METIN, EN, TR, DEFTER, ONAYLI, "CryptoHighway/SK/Ors/SKOrsServisi.swift")
 S_LFK = "src/features/sk-lfk/lfk.service.ts"
 S_DOSYA = ("src/features/sk-lfk/lfk.route.ts", S_LFK, "src/features/sk-zar/zar.service.ts")
 
@@ -90,10 +91,17 @@ MUTASYON = [
     ("M27 TR anahtarı düşer (T1)", "i", TR, [('"lfk.log.empty" = "Bu eşyada henüz + ya da reforge yok.";\n', "")], True),
     ("M28 enYedek EN'den sapar (T1)", "i", METIN, [('"lfk.sheet.reforges": "Reforges",', '"lfk.sheet.reforges": "Reforge count",')], True),
     ("M29 TR bayt çividen sapar (T2)", "i", TR, [('"lfk.sheet.reforges" = "Reforge sayısı";', '"lfk.sheet.reforges" = "Reforge adedi";')], True),
-    ("M30 defter sha bozulur (T2)", "i", DEFTER, [("\tlfk.sheet.reforges\ttr\ta861b11ee687", "\tlfk.sheet.reforges\ttr\ta861b11ee680")], True),
-    ("M31 defterde çapasız satır (T2)", "i", DEFTER,
-     [("\tlfk.sheet.reforges\ttr\ta861b11ee687\n", f"\tlfk.sheet.reforges\ttr\ta861b11ee687\n{TR_AD}\tlfk.forge.closed\ttr\t000000000000\n")], True),
+    ("M30 onaylı defter sha bozulur (T2)", "i", ONAYLI,
+     [("\tlfk.sheet.reforges\tonay 118\ta861b11ee687", "\tlfk.sheet.reforges\tonay 118\ta861b11ee680")], True),
+    ("M31 onaylı defterde çapasız satır (T2)", "i", ONAYLI,
+     [("\tlfk.sheet.reforges\tonay 118\ta861b11ee687\n",
+       f"\tlfk.sheet.reforges\tonay 118\ta861b11ee687\n{TR_AD}\tlfk.forge.closed\tonay 118\t000000000000\n")], True),
     ("M32 sheet blok çizmez (G1/V1)", "i", SHEET, [("SKLfkDemirciBlogu(vm: vm, esya: e)", "EmptyView()")], True),
+    ("M33 onaylı satır onaysız deftere döner — ters kural (T2)", "i", DEFTER,
+     [("→ defter 0.\n", f"→ defter 0.\n{TR_AD}\tlfk.log.title\ttr\ta6dacfd2f018\n")], True),
+    ("M34 onay 118 atfı düşer (T2)", "i", ONAYLI,
+     [("\tlfk.log.title\tonay 118\t", "\tlfk.log.title\tonay 181\t")], True),
+    ("M35 satır onaylıdan düşer (T2)", "i", ONAYLI, [(f"{TR_AD}\tlfk.log.empty\tonay 118\t6d315fb892f7\n", "")], True),
     # Kontroller — anlamı değiştirmeyen düzenleme yeşil kalır.
     ("C1 blok başlık yorumu değişir", "i", BLOK, [("//  ═══ ZAR SUNUCUNUN", "//  ═══ ZAR SUNUCUNUN (kontrol)")], False),
     ("C2 VM yorumu değişir", "i", VM, [("/// Eşyanın adalet kaydı (son 20;", "/// Eşyanın adalet kaydı (kontrol; son 20;")], False),
