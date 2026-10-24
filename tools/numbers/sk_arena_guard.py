@@ -97,7 +97,9 @@ def sunucu_kodlari(sunucu: Path) -> set[str]:
         if not p.is_file() or p.name.endswith(".rules.ts"):
             continue
         t = p.read_text(encoding="utf-8")
-        for m in re.finditer(r"HttpError\(\s*(409|402)\b(.*?)\)\s*;?", t, flags=re.S):
+        # Blok 456: Server kodların çoğunu `istemciHatasi(409, …)` ile fırlatır; yalnız
+        # `HttpError(` okumak A5'i 9 koda indiriyordu (ROYALE_FULL · NO_BATTERY görünmüyordu).
+        for m in re.finditer(r"(?:HttpError|istemciHatasi)\(\s*(409|402)\b(.*?)\)\s*;?", t, flags=re.S):
             for k in re.findall(r"'([A-Z][A-Z_]{3,})'", m.group(2)):
                 kodlar.add(k)
     return kodlar

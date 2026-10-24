@@ -62,6 +62,8 @@ final class SKArenaViewModel {
     private(set) var derece: SKArenaDereceDTO?
     private(set) var gecmis: [SKArenaDuelloGecmisiDTO] = []
     private(set) var kurul: SKArenaKurulDTO?
+    /// LEAGUE · AROUND YOU (sunucunun satırları; okunamadıysa nil → kart çizilmez).
+    private(set) var ligCevresi: SKArenaLigCevresiDTO?
     /// Sıradaki düellonun piyasası (sunucu rotasyonu; oyuncu seçmez — S5-c G6).
     private(set) var piyasa = "BTC"
     var sureS = SKArenaService.sureler[1]
@@ -177,6 +179,7 @@ final class SKArenaViewModel {
             return
         }
         if let k = try? await servis.kurul() { kurul = k }
+        if let l = try? await servis.lig() { ligCevresi = l }
         #if DEBUG
         probuKur()
         #endif
@@ -185,14 +188,23 @@ final class SKArenaViewModel {
     // ── HAZIRLIK → KUYRUK ─────────────────────────────────────────────────
 
     func rakipBul() {
+        let sure = sureS
+        kuyrugaGir { try await self.servis.kuyrugaGir(sureS: sure) }
+    }
+
+    /// REMATCH: biten düellonun piyasası + süresiyle aynı gerçek kuyruk (Server `rovans`).
+    func rovans(_ duelId: String) {
+        kuyrugaGir { try await self.servis.rovans(duelId) }
+    }
+
+    private func kuyrugaGir(_ istek: @escaping () async throws -> SKArenaKuyrukDTO) {
         guard duello == nil, kuyruk == nil, !mesgul else { return }
         mesgul = true
         uyari = nil
-        let sure = sureS
         Task {
             defer { mesgul = false }
             do {
-                let q = try await servis.kuyrugaGir(sureS: sure)
+                let q = try await istek()
                 sonuc = nil
                 kuyruguKur(q)
                 SKSesCalar.ortak.cal(.whoosh, kazanc: 0.6)

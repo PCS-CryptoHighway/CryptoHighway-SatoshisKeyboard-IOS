@@ -404,6 +404,8 @@ enum SKArenaMetin {
         "arena.error.notFound": "This match is not yours or no longer exists",
         "arena.error.closed": "NOT OPEN ON THIS SERVER",
         "arena.error.network": "The server did not answer · nothing changed",
+        "arena.league.around": "%@ LEAGUE · AROUND YOU",
+        "arena.league.you": "YOU",
     ]
 
     static func t(_ key: String) -> String { SKM4Metin.coz(key, tablo: tablo, yedek: enYedek) }

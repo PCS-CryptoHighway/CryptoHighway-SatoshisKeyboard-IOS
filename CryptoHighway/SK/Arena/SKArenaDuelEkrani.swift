@@ -10,6 +10,8 @@
 //              sayı · LEAVE THE QUEUE
 //    DÜELLO    halka saat + piyasa + fiyat │ pes et · iki PnL çubuğu ·
 //              grafik · ↑ LONG · CLOSE · ↓ SHORT · durum satırı · VS perdesi
+//    LİG       <LİG> LEAGUE · AROUND YOU (sunucunun gerçek dereceli komşuları;
+//              yoksa yalnız YOU satırı — M0 `IRON LEAGUE · AROUND YOU`)
 //    GEÇMİŞ    YOUR DUELS (sunucunun satırları)
 //
 //  Kadans: `SKTerminalBeslemeOkuyucu`nun `.periodic` 1 s'si (fiyat, saat);
@@ -38,6 +40,7 @@ struct SKArenaDuelEkrani: View {
                         SKArenaHazirlikKarti(vm: vm)
                     }
                     SKArenaKurallarKarti()
+                    if let l = vm.ligCevresi { SKArenaLigKarti(lig: l) }
                 }
                 SKArenaDuelloGecmisi(gecmis: vm.gecmis)
             case .offline, .bilinmiyor:
@@ -356,10 +359,11 @@ private struct SKArenaDuelloSonucKarti: View {
                     SKBilgiDugmesi(kimlik: "arena.rewards")
                 }
             }
-            SKAksiyonTusu(etiket: SKArenaMetin.f("arena.rematch", vm.piyasa, vm.sureS / 60),
+            // REMATCH = Server `rovans`: bu düellonun piyasası + süresi, seçili süre değil.
+            SKAksiyonTusu(etiket: SKArenaMetin.f("arena.rematch", d.market, d.durationS / 60),
                           renk: .rdlVurgu, boy: .esnek(asgariYukseklik: 44), acik: !vm.mesgul) {
                 vm.sonucuKapat()
-                vm.rakipBul()
+                vm.rovans(d.id)
             }
         }
         .frame(maxWidth: .infinity)
@@ -383,6 +387,44 @@ private struct SKArenaDuelloSonucKarti: View {
         case "draw": return .rdlAmber
         default: return .rdlZarar
         }
+    }
+}
+
+// MARK: - LEAGUE · AROUND YOU (Server `ligCevresi`; prototip `ArenaDuel.tsx` aside)
+
+private struct SKArenaLigKarti: View {
+    let lig: SKArenaLigCevresiDTO
+
+    var body: some View {
+        SKYuzeyKarti(baslik: SKArenaMetin.f("arena.league.around", SKArenaMetin.lig(lig.you.league.id).uppercased()),
+                     bilgi: "arena.elo") {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                if lig.rows.isEmpty {
+                    // Komşu yok: dürüst boş — yalnız sen (bot üretilmez).
+                    satir(ad: nil, elo: lig.you.elo, sen: true)
+                } else {
+                    ForEach(lig.rows) { r in satir(ad: r.handle, elo: r.elo, sen: r.you) }
+                }
+            }
+        }
+    }
+
+    private func satir(ad: String?, elo: Int, sen: Bool) -> some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Text(verbatim: sen ? SKArenaMetin.t("arena.league.you") : (ad ?? ""))
+                .rdlYazi(.satirMetni).fontWeight(sen ? .bold : .regular)
+                .foregroundStyle(sen ? Color.rdlVurgu : Color.rdlSoluk).skTekSatir()
+            Spacer(minLength: 0)
+            Text(verbatim: SKArenaBicim.tam(elo, dil: AppLocale.paraDili))
+                .rdlYazi(.satirMetni).monospacedDigit().fontWeight(sen ? .bold : .regular)
+                .foregroundStyle(sen ? Color.rdlVurgu : Color.rdlSoluk).skTekSatir()
+        }
+        .padding(.horizontal, normalizeWidth(6))
+        .padding(.vertical, normalizeHeight(2))
+        .background(sen ? Color.rdlVurgu.opacity(0.10) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
+        .overlay(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+            .stroke(sen ? Color.rdlVurgu : Color.clear, lineWidth: 1))
     }
 }
 
