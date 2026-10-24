@@ -515,7 +515,8 @@ fi
 # 2026-10-23 · iOS Blok 429 (orkestra 571a6c0f, DERSLER KARAR 130 a · OLCUM-424 P1/P2): 488 + pazar_seviye_429_guard (`UserItem.pazaraCikabilir` tek ev, +0 şart · satır içi kopya 0 · ilan yolu 2 giriş süzgeçte · sunucu sözü önce, iOS baytı 0) = 489.
 # 2026-10-24 · iOS Blok 441-I (orkestra 3b2e4438, araç onarımı): 490 + sim_probe_token_yolu_guard (mint'in `→ <yol>`u koşan ağaca taşınır · ana IOS + kardeş worktree token YOKKEN çıkış 0 · 4/4 · kare koşan ağaçta · launch token = mint değeri · iki ağaç birebir) = 491.
 # 2026-10-24 · orkestra 06b7d1f1 birleşimi: 437-I (yeni guard, 490→491) + 441-I (sim_probe_token_yolu_guard, 490→491) aynı tabandan → 492.
-NOBET_TABANI=492
+# 2026-10-24 · iOS Blok 463 (orkestra 4dec1af2, Dilim 0): 492 + kok_bilgi_bag_guard (ⓘ açıcı `.skKokKatmani` zincirinde ondan sonra · sayfa katmanın üstünde · iz balonu sayfanın üstünde · host gölgesi yok) = 493.
+NOBET_TABANI=493
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
