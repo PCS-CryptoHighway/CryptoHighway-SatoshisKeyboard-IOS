@@ -22,6 +22,7 @@ VURUS = UYG / "SK/Ors/SKOrsVurusu.swift"
 APPERR = UYG / "Model/AppError.swift"
 MAPPER = UYG / "Utils/ErrorMapper.swift"
 PAKET = UYG / "SK/Paket/SKPaketServisi.swift"
+REFINE = UYG / "ViewModel/RefinementViewModel.swift"
 NOBET = Path(__file__).with_name("sk_details_sozu_guard.py")
 
 MUTASYONLAR = [
@@ -75,6 +76,11 @@ MUTASYONLAR = [
     ("M14 legend claim iOS'ta çağrılır, beyan yok", "S4", ORS,
      'Endpoint(path: "/sk/forge/strike", method: .POST)',
      'Endpoint(path: "/sk/forge/strike", method: .POST); _ = "/sk/legend/claim"'),
+    ("M16 Reforge yedeği sunucu sözünü atlar (425b)", "S4", REFINE,
+     """        if let soz = error.sunucuSozu, !soz.isEmpty {
+            return soz
+        }
+""", ""),
     ("M15 bayat yorum geri gelir", "S5", PAKET,
      "Server Blok 125). Gövde `details` taşımazsa TR tablodan.",
      "Server Blok 125). Hata ara katmanı bugün `details`i cevaba yazmıyor."),

@@ -58,6 +58,7 @@ VURUS = UYG / "SK/Ors/SKOrsVurusu.swift"
 APPERR = UYG / "Model/AppError.swift"
 MAPPER = UYG / "Utils/ErrorMapper.swift"
 PAKET = UYG / "SK/Paket/SKPaketServisi.swift"
+REFINE = UYG / "ViewModel/RefinementViewModel.swift"
 
 # Server dosyası (src/ altı) → iOS tüketicisi. `None` = iOS'ta çağıran yok
 # (ölçüldü); o hâlde `uc` iOS kaynağında 0 geçmeli.
@@ -70,6 +71,10 @@ TUKETICI: dict[str, dict] = {
     # Terminal LIMIT/MARKET SELL `ErrorMapper` → `AppError.localizedMessage` yolundan (Blok 437-I).
     "features/store/item/store.item.service.ts": {"ios": MAPPER, "okur": r"apiError\.sunucuSozu"},
     "features/marketplace/deployment/market.deployment.service.ts": {"ios": MAPPER, "okur": r"apiError\.sunucuSozu"},
+    # Server 425b (KARAR 130 b · onay 110): ITEM_RESERVED_ON_MARKET — geçitler Reforge (burnItem ·
+    # refineItem) · aktarım · tüketim · hediye. Hediye/aktarım `ErrorMapper` → `localizedMessage`;
+    # Reforge `mapRefinementError` ham EN `message` yedeğinden ÖNCE sunucu sözünü döndürür (Blok 470).
+    "features/user/item/rezerv.kapisi.ts": {"ios": REFINE, "okur": r"if let soz = error\.sunucuSozu, !soz\.isEmpty \{\s*return soz"},
 }
 
 
@@ -98,7 +103,7 @@ def main() -> int:
     if not hata_tipi.exists() or "export function oyuncuHatasi(" not in hata_tipi.read_text(encoding="utf-8"):
         print(f"🔴 VAKUM: Server `oyuncuHatasi` yok ({sunucu.name}) — sözleşme bu kökte ÖLÇÜLEMEDİ")
         return 2
-    for p in (API, ORS, VURUS, APPERR, MAPPER, PAKET):
+    for p in (API, ORS, VURUS, APPERR, MAPPER, PAKET, REFINE):
         if not p.exists():
             print(f"🔴 VAKUM: {p.relative_to(KOK)} yok — ölçülemedi")
             return 2
