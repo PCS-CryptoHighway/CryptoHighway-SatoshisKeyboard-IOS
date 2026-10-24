@@ -550,7 +550,7 @@ struct ItemStageView: View {
                 // Pazar yalnız +0 işlem görür (KARAR 130 a): düğme yok, sebebi var.
                 Text(AppLocale.t("market.leveled.reject"))
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.white.opacity(0.4))
+                    .foregroundStyle(Color.rdlSoluk)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -294,7 +294,8 @@ def main() -> int:
     if ihlal:
         print(f"\n🔴 {len(ihlal)} İHLAL")
         return 1
-    print("✅ AYNA 437 — ihlal yok")
+    print(f"✅ AYNA 437 — ihlal yok · sefer ret {len(SEFER_RET)} · para birimi {len(srv_para)} · "
+          f"onaylı defter {len(satirlar)} satır · onaysız {len(bekleyen)} · KARAR 131 bayt {len(HARCANAN)}")
     return 0
 
 

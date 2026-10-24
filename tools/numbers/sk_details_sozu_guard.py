@@ -66,6 +66,10 @@ TUKETICI: dict[str, dict] = {
     "features/user/item/user.item.service.ts": {"ios": MAPPER, "okur": r"apiError\.sunucuSozu"},
     "features/sk-paket/paket.service.ts": {"ios": PAKET, "okur": r'd\?\["tr"\]'},
     "features/sk-efsane/efsane.service.ts": {"ios": None, "uc": "/sk/legend/claim"},
+    # Server 425a (KARAR 130 a · onay 101): LEVELED_ITEM_NOT_TRADABLE — ilan (CreateStoreItem) ve
+    # Terminal LIMIT/MARKET SELL `ErrorMapper` → `AppError.localizedMessage` yolundan (Blok 437-I).
+    "features/store/item/store.item.service.ts": {"ios": MAPPER, "okur": r"apiError\.sunucuSozu"},
+    "features/marketplace/deployment/market.deployment.service.ts": {"ios": MAPPER, "okur": r"apiError\.sunucuSozu"},
 }
 
 
