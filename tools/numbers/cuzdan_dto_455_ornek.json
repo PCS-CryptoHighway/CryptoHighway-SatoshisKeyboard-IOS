@@ -1,0 +1,93 @@
+{
+  "surum": 1,
+  "kaynak": "Server sk-cuzdan/cuzdan.service.ts CuzdanGovdesi (@467339cd) — GET /sk/wallet gövdesi; anahtar kümesi nöbet D1/D2 ile Server arayüzlerine çivili",
+  "govdeler": [
+    {
+      "ad": "bagli-kitli-klavyeli",
+      "govde": {
+        "connected": true,
+        "provider": "APPLE",
+        "connectedAt": "2026-10-20T09:00:00.000Z",
+        "deferCount": 1,
+        "lastDeferredAt": "2026-10-19T21:15:00.000Z",
+        "account": { "guest": false, "linked": true },
+        "starterPack": { "usd": 10000, "grantedAt": "2026-10-20T09:00:00.000Z" },
+        "connectPrompt": { "canAsk": false, "asksLeft": 0 },
+        "balances": { "usdCents": 1000000, "gold": 300, "h2oCenti": 4000, "keyUnits": 0 },
+        "keysEarnable": true,
+        "keyboard": {
+          "equipped": {
+            "id": "ckb_kb_0001",
+            "userItemId": "cki_ui_0001",
+            "kind": "KEYBOARD",
+            "tier": "paragon",
+            "plus": 3,
+            "leverage": 1.5,
+            "name": "Satoshi's Keyboard Paragon +3",
+            "serial": 42,
+            "season": 1,
+            "batteryPlay": 7,
+            "batteryRanked": 3,
+            "equipped": true,
+            "trialEndsAt": null,
+            "status": "ACTIVE",
+            "legend": false,
+            "lost": false,
+            "lostToKeeperNo": null
+          }
+        },
+        "starterKit": { "grantedAt": "2026-10-20T09:00:00.000Z" },
+        "activity": [
+          { "kind": "SK_STARTER_KIT", "usdCents": 0, "gold": 300, "items": [{ "itemCode": "H2O", "quantity": 4000 }], "createdAt": "2026-10-20T09:00:00.000Z" }
+        ]
+      },
+      "beklenen": {
+        "starterPackUsd": 10000, "starterPackGranted": true,
+        "canAsk": false, "asksLeft": 0,
+        "equippedTier": "paragon", "equippedPlus": 3, "equippedLeverage": 1.5, "equippedSerial": 42,
+        "kitGranted": true
+      }
+    },
+    {
+      "ad": "misafir-bos",
+      "govde": {
+        "connected": false,
+        "provider": null,
+        "connectedAt": null,
+        "deferCount": 0,
+        "lastDeferredAt": null,
+        "account": { "guest": true, "linked": false },
+        "starterPack": { "usd": 10000, "grantedAt": null },
+        "connectPrompt": { "canAsk": true, "asksLeft": 2 },
+        "balances": { "usdCents": 0, "gold": 0, "h2oCenti": 0, "keyUnits": 0 },
+        "keysEarnable": false,
+        "keyboard": { "equipped": null },
+        "starterKit": { "grantedAt": null },
+        "activity": []
+      },
+      "beklenen": {
+        "starterPackUsd": 10000, "starterPackGranted": false,
+        "canAsk": true, "asksLeft": 2,
+        "equippedTier": null, "equippedPlus": null, "equippedLeverage": null, "equippedSerial": null,
+        "kitGranted": false
+      }
+    },
+    {
+      "ad": "eski-sunucu-alansiz",
+      "govde": {
+        "connected": false,
+        "provider": null,
+        "connectedAt": null,
+        "deferCount": 0,
+        "lastDeferredAt": null,
+        "account": { "guest": true, "linked": false }
+      },
+      "beklenen": {
+        "starterPackUsd": null, "starterPackGranted": false,
+        "canAsk": null, "asksLeft": null,
+        "equippedTier": null, "equippedPlus": null, "equippedLeverage": null, "equippedSerial": null,
+        "kitGranted": false
+      }
+    }
+  ]
+}
