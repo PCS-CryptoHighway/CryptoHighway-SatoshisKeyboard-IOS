@@ -389,7 +389,12 @@
   "anahtar": "sayfalar.lfa.focus.nedir",
   "eski": "Tek bir coin'e kilitli süreli seans.",
   "yeni": "Tek bir coin için kilitli süreli seans.",
-  "kaynak": "tc"
+  "kaynak": "tc",
+  "ardil": {
+   "kaynak": "k134d",
+   "defter": "ayna470",
+   "yeni": "LSA: tek bir coin için kilitli süreli seans."
+  }
  },
  {
   "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
