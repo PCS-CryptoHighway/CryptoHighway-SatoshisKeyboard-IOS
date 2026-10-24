@@ -1,3 +1,7 @@
+## 2026-10-24 · iOS Blok 462 — ayna dalgası: Server 438-S + KARAR 133 I1 + KARAR 134 I1 · dal `sk-ios-ayna-462`, worktree `../IOS-ayna-462`, taban **f39d1257** · Opus 5.5 · orkestra local_4dec1af2 · **`sk`ye BİRLEŞMEDİ** · SÜRÜYOR
+
+- **(1) 438-S aynası (onay 106, Server `origin/sk` 6277a1d0):** `SK_SUNUCU_WORKTREE=Server-s2-438 ayna.py --yaz` + `--i18n` → ⓘ TR `arena` ×9 · `bar` ×2 · `ch` · `landing` · `strike` (14 alan) + `Localizable.strings` TR `sk.ajan.rota.arena.royale` (:4243) · `sk.boards.katil.arena` (:4375); EN değişmedi. `--dogrula` + `--i18n --dogrula` fark 0. Satır numarası Server listesinden +2 (437 eklemeleri).
+
 ## 2026-10-24 · iOS Blok 437-I eki — onay 105: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`; orkestra local_187f4a64)
 
 - KARAR 131 §L üç satırı (L-1 EN `item.band.consumed` 388c94b62dc6 · L-5 TR `forge.tut.fail.burned.desc` c735ca91dd5b · EN 718d3fca3527) `ayna437_onaysiz_tr.txt` → `ayna437_onayli.txt` («onay 105»); onaysız defter **0**. `ayna_437_guard` H2 ters çevrildi (🔴 d0224bd0 → 7c772de2): satır onaylıda sha'sıyla, onaysıza dönerse 🔴. Mutasyon **28/28** (M26–M28 yeni), artık 0.
