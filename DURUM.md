@@ -1,3 +1,12 @@
+## 2026-10-24 · iOS Blok 455 (D1-b) — Classic net PnL (ISTEMCI-SOZLESME-BORCU I-2 · K19-1 c) · dal `sk-ios-klasik-pnl`, taban **9717a8c7** · Opus 5.5 · orkestra local_06b7d1f1 · **`sk`ye BİRLEŞMEDİ**
+
+- Ölçüm (Server origin/sk): Classic listesi `pnlUsd` = `craftedP1x`; SK_1 satırında `sk1NetP1x` (ücret + etki + kayma + ödünç düşülmüş NET, @e8487268), CH_13 satırında `payablePnl` = brüt − `settledP1x`. WS `pnlUpdate` yalnız CH_13 (worker SK_1'i yüklemez). iOS `recalculatePnL` her tikte ikisini de brüt (fiyat farkı × teminat × kaldıraç) ile eziyordu.
+- Kırmızı 6cc5f6b8: yeni `tools/numbers/klasik_pnl_455_guard.py` (K1 `Position.rulesVersion/settledP1x` · K2 SK_1 → istemci yazmaz · K3 CH_13 = brüt − settledP1x, swiftc vektörü 6 durum, telden `Position`a gerçek decode · R1 tek yazar · R2 uygulama geneli `pnlUsd =` taraması, adlı evler: kural yolu + iki `applyPnL` (Server WS) + kutlama kartı init · S1 Server çapası: worker CH_13 yüklemesi, liste `sk1NetP1x`, `payablePnl`, `calculatePnL` boyutu, sanitize alanları) 🔴 7. NOBET_TABANI 491 → 492.
+- 11c27e8c: yeni `ViewModel/KlasikPnlKurali.swift` (`canliPnl` → SK_1 nil, CH_13 Server worker sayısı); `recalculatePnL` yalnız ona sorar; `Position` + `var rulesVersion/settledP1x: String? = nil` (add-only). Localizable · LongShortSheet dokunulmadı.
+- Kanıt: nöbet ✅ 7 yasa · `klasik_pnl_455_mutasyon` **17/17** (15 🔴 yasasıyla + 2 kontrol), artık 0 · komşu `terminal_kayipsiz` · `pricestore_batch` ✅ · Debug `BUILD SUCCEEDED` (generic sim; değişen dosyalarda uyarı 0) · ad taraması 0.
+- **Bilinen sınır:** SK_1 satırının PnL'i artık tikte değil, liste yenilenince (WS positions dirty/ready, 5 sn throttle; oyun eylemi) değişir — istemcide net girdisi yok, uydurulmaz. Canlı net için Server SK_1 satırına WS yayını gerekir → orkestra kuyruğu.
+- **Sim karesi EN+TR pozisyon satırı: alınmadı / ölçülemedi** (bu oturumda açık Classic pozisyonlu oturumlu klon kurulmadı; yük 5 dk 279). Devir: `DEVIR-IOS-455-PNL-KARE.md`.
+
 ## 2026-10-24 · iOS Blok 437-I eki — onay 105: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`; orkestra local_187f4a64)
 
 - KARAR 131 §L üç satırı (L-1 EN `item.band.consumed` 388c94b62dc6 · L-5 TR `forge.tut.fail.burned.desc` c735ca91dd5b · EN 718d3fca3527) `ayna437_onaysiz_tr.txt` → `ayna437_onayli.txt` («onay 105»); onaysız defter **0**. `ayna_437_guard` H2 ters çevrildi (🔴 d0224bd0 → 7c772de2): satır onaylıda sha'sıyla, onaysıza dönerse 🔴. Mutasyon **28/28** (M26–M28 yeni), artık 0.
