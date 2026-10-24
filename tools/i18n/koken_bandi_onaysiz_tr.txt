@@ -4,3 +4,5 @@
 # ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun dersler (KARAR 16) + rol kurallarıyla okuyup
 # satırı buradan nöbetin `ONAYLI` sözlüğüne kanıtıyla taşıması.
 # Blok 212 (2026-10-12): 11 satır ONAY — DENETIM-TR-ONAY-3-2026-10-09.md §B (Blok 168 §L iOS (1)) → koken_bandi_guard ONAYLI sözlüğüne değeriyle taşındı.
+# Blok 462 (2026-10-24): KARAR 133 (d) Copy Scroll bandı — yeni anahtar, TR+EN onaysız.
+item.band.consumed.material

@@ -760,7 +760,12 @@
   "anahtar": "forge.need.twoOptions",
   "eski": "Malzeme olarak yakmak için %@ +0 (Tier Floor) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.",
   "yeni": "Malzeme olarak yakmak için %@ +0 (Kademe Tabanı) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.",
-  "kaynak": "k123s1"
+  "kaynak": "k123s1",
+  "ardil": {
+   "kaynak": "k133",
+   "defter": "ayna462",
+   "yeni": "Malzeme olarak tüketmek için %@ +0 (Kademe Tabanı) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor."
+  }
  },
  {
   "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",

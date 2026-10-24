@@ -59,7 +59,7 @@ BEKLENEN: dict[str, str] = {
     "forge.tut.rate.sacrifice.title": "Aynı seviye feda",
     "forge.tut.rate.sacrifice.desc": "+50; Paragon ve üstü hedeflerde. Kademe tabanı feda kabul edilir ama hiçbir şey eklemez.",  # Blok 427: KARAR 123 S1 (onay 94)
     "forge.tut.path.math.desc": "Taban şans, aynı seviye feda, beş Boost Scroll. Zar atılmadan sonuçlanır — 100'de ıska yoktur.",
-    "forge.tut.fail.burned.title": "Feda ve Boost Scroll yanar",  # Blok 382: KARAR 105 d (eşya adı; «parşömen» 0)
+    "forge.tut.fail.burned.title": "Feda tüketilir, Boost Scroll harcanır",  # Blok 382: KARAR 105 d (eşya adı; «parşömen» 0) · Blok 462: KARAR 133 b/d
     "tier.tut.ancient.desc": "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye feda +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.",
     "tier.tut.rule.ancient.desc": "Sıradan basamak. Kademe tabanı feda yeter; aynı seviye feda +50 ekler.",  # Blok 427: KARAR 123 S1 (onay 94)
     "forge.status.pickSacrifice": "Bir feda eşyası seç ya da Copy Scroll'u aç",
@@ -77,10 +77,10 @@ BEKLENEN: dict[str, str] = {
     "forge.chance.path.hundred": "Aynı seviye feda + 5 Boost Scroll bunu %%100'e çıkarır.",
     "forge.chip.equal": "%@ Aynı Seviye",
     # F5'in kendi bulduğu aynı rol (denetimin «eş-seviye» tireli biçimi; 266 eki 3 ölçtü).
-    "tier.tut.rule.paragon.desc": "Copy Scroll'un karşılayamadığı tek geçiş. Burada aynı seviye gerçek bir eşya yanar.",
+    "tier.tut.rule.paragon.desc": "Copy Scroll'un karşılayamadığı tek geçiş. Burada aynı seviye gerçek bir eşya tüketilir.",  # Blok 462: KARAR 133 b
     "lfa.tut.forge.path.d": "Aynı seviye feda + 5 Boost Scroll = %100.",
     # Onay 18 §D-4 + orkestra KARARI (KARAR 57: aynı eşya tek ad) — yazan 266 eki 5 → onay 21.
-    "forge.chance.miss.cost": "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda ve yüklediğin her Boost Scroll yanar — eşyan seviyesini korur.",
+    "forge.chance.miss.cost": "%%%@ ile ateşlersen ıskalayabilir. Sanal $ ve Gold zardan önce alınır ve geri gelmez; feda tüketilir, yüklediğin her Boost Scroll harcanır — eşyan seviyesini korur.",
 }
 # proving.correction.rate — üç kopya aynı bayt (stringsdict · .pending · içerik JSON'u).
 PROVING = "Bu denemeye %%%1$d ile girdin. Aynı parça aynı seviye bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler."

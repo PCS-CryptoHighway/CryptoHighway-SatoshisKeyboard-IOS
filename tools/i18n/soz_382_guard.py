@@ -79,7 +79,7 @@ TR_CAPA = {
     ("Localizable", "Omegatsu reward odds"): "Omegatsu ödül oranları",  # orkestra
     ("Localizable", "lfa.tut.rates.sub"): "Omegatsu ödül oranları",  # orkestra
     ("Localizable", "forge.boost.rule"): "Her Boost Scroll = +%5 oran",  # orkestra
-    ("Localizable", "forge.tut.fail.burned.title"): "Feda ve Boost Scroll yanar",  # orkestra
+    ("Localizable", "forge.tut.fail.burned.title"): "Feda tüketilir, Boost Scroll harcanır",  # orkestra · Blok 462: KARAR 133 b/d
 }
 SWIFT_CAPA = {
     ("terminal.swap", "body"): "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ düğmeye dokun.",  # not
