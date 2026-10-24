@@ -1224,7 +1224,7 @@
 "forge.tut.fail.spent.title" = "Sanal $ ve Gold zaten harcanmıştır";
 "forge.tut.fail.spent.desc" = "İkisi de zardan önce alınır ve ıskada hiçbiri geri gelmez.";
 "forge.tut.fail.burned.title" = "Feda ve Boost Scroll yanar";
-"forge.tut.fail.burned.desc" = "Feda edilen eşya ve yüklediğin her Boost Scroll tükenir.";
+"forge.tut.fail.burned.desc" = "Feda edilen eşya tüketilir, yüklediğin her Boost Scroll harcanır.";
 "forge.tut.fail.preserved.title" = "Eşyan düşmez";
 "forge.tut.fail.preserved.desc" = "Hedef, tam olarak olduğu seviyede kalır. Bu Reforge'da seviye düşmesi yoktur.";
 "forge.tut.transparency.title" = "Neler açıklanır";

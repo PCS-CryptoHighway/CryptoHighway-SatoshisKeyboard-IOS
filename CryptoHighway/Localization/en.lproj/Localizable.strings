@@ -1223,7 +1223,7 @@
 "forge.tut.fail.spent.title" = "Virtual $ and Gold are already spent";
 "forge.tut.fail.spent.desc" = "Both are taken before the roll, and neither comes back on a miss.";
 "forge.tut.fail.burned.title" = "Sacrifice and scrolls burn";
-"forge.tut.fail.burned.desc" = "The sacrificed item and every Boost Scroll you loaded are consumed.";
+"forge.tut.fail.burned.desc" = "The sacrificed item is used up, and every Boost Scroll you loaded is spent.";
 "forge.tut.fail.preserved.title" = "Your item does not fall";
 "forge.tut.fail.preserved.desc" = "The target stays at exactly the level it was. There is no downgrade in this Reforge.";
 "forge.tut.transparency.title" = "What is disclosed";
@@ -5213,7 +5213,7 @@
 "koken.band.origin" = "ORIGIN";
 "koken.band.earned" = "EARNED";
 "koken.band.first10k" = "FIRST 10,000";
-"item.band.consumed" = "CONSUMED IN THE REFORGE — CARRIES NO SLOT";
+"item.band.consumed" = "SPENT IN THE REFORGE — CARRIES NO SLOT";
 "item.band.equippedDojo" = "EQUIPPED · DŌJŌ SLOT %d";
 "item.band.equippedMarket" = "EQUIPPED · MARKET SLOT %d";
 

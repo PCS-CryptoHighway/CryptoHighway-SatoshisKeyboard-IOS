@@ -58,6 +58,15 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
      '? "market.leveled.reject" : "createstore.empty.listable.body"', '? "createstore.empty.listable.body" : "createstore.empty.listable.body"', "P2"),
     ("M21 Terminal SELL sunucu sözünü atlar", "CryptoHighway/ViewModel/MarketPlaceViewModel.swift",
      "self.isSellAnItemError = appError.localizedMessage", "self.isSellAnItemError = appError.message", "P3"),
+    ("M22 L-1 EN eski «CONSUMED» baytına döner", SEN.replace("Sefer", "Localizable"),
+     '"SPENT IN THE REFORGE — CARRIES NO SLOT"', '"CONSUMED IN THE REFORGE — CARRIES NO SLOT"', "H1"),
+    ("M23 L-1 TR değişir", STR.replace("Sefer", "Localizable"),
+     '"REFORGE\'DA HARCANIR — YUVA TAŞIMAZ"', '"REFORGE\'DA TÜKETİLİR — YUVA TAŞIMAZ"', "H1"),
+    ("M24 L-5 TR tek fiile döner", STR.replace("Sefer", "Localizable"),
+     "yüklediğin her Boost Scroll harcanır.", "yüklediğin her Boost Scroll tükenir.", "H1"),
+    ("M25 L-5 EN «consumed»a döner", SEN.replace("Sefer", "Localizable"),
+     "every Boost Scroll you loaded is spent.", "every Boost Scroll you loaded is consumed.", "H1"),
+    ("M26 onaysız defter satırı düşer", ONAYSIZ, "\tforge.tut.fail.burned.desc\ttr\t", "\tforge.tut.fail.burned.desc\tTR\t", "H2"),
     ("M16 ⓘ defter vakumu (94-S satırı düşer)", ONAYLI, "\tsayfalar/vote.weight/nasil[0]\t", "\tsayfalar/vote.weight/nasil[0]-\t", "D1"),
 ]
 
