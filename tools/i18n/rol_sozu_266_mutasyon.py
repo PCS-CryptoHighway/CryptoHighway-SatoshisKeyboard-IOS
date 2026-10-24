@@ -29,7 +29,7 @@ MUTASYON = [
     ("M8 başka tabloda «Buton» (SKUyanis)", TR_UY,
      '"uyanis.strike.hata.ag" = "Oyun sunucusuna ulaşılamadı.";', '"uyanis.strike.hata.ag" = "Oyun sunucusuna ulaşılamadı. Butona dokun.";', True),
     ("M9 stringsdict değerinde «tıkla»", TR_DICT, "<string>%d gün kaldı</string>", "<string>%d gün kaldı, tıkla</string>", True),
-    ("M10 hukuki metin değişir (R5)", TR, "Başla tuşuna basarak;", "Başla düğmesine basarak;", True),
+    ("M10 hukuki metin değişir (R5)", TR, "Başla tuşuna basarak CryptoHighway", "Başla düğmesine basarak CryptoHighway", True),
     ("M11 istisna sözü kaybeder → bayat", TR_PL, "SATIRA %d TIK", "SATIRA %d VURUŞ", True),
     ("M12 EN anahtar silinir (eksiltme)", EN, '"market.err.delist" = ', '"mut.market.err.delist" = ', True),
     ("M13 Onay 18 onaylı BID/ASK deftere döner (ters kural)", DEFTER, "# Onay 18 (DENETIM-TR-ONAY-18-IOS §B): 4 ONAY — defter boş; rol_sozu_266_guard ONAYLI ters kural (satır dönerse 🔴).\n", "# Onay 18 (DENETIM-TR-ONAY-18-IOS §B): 4 ONAY — defter boş; rol_sozu_266_guard ONAYLI ters kural (satır dönerse 🔴).\nBID/ASK\n", True),

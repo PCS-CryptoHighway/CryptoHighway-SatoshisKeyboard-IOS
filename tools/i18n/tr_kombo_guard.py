@@ -61,9 +61,6 @@ ISTISNA = [
     ("ContentPacks/paralel-kulvar/ParallelLanes.tr.strings.pending",
      "%d COMBO",
      "paket başlık biçimi EN kanon sözleşmesi (paralel_kulvar_icerik Y4; ekrana basılmaz — canlı TR tr.lproj %d KOMBO)"),
-    ("CryptoHighway/NewComponents/Sheets/PrivacyPolicySheet.swift",
-     "en yüksek combo",
-     "hukuki metin — değişikliği Reader'da (CLAUDE.md; rapor)"),
 ]
 
 

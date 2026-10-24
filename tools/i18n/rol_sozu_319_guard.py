@@ -129,8 +129,8 @@
      değerlerde (tablo · stringsdict · ContentPacks · JSON TR alanı) 2. çoğul
      kişi: «siz/sizin/size/sizi…» zamiri, iyelik/kişi eki (…nız/niz/nuz/nüz;
      henüz · yalnız · deniz · önizleme serbest) ve 2. çoğul emir («…yın», «edin»,
-     «seçin» …) 0. Gerekçeli istisna yalnız `SZ_ISTISNA`da, adıyla: hukuki 3
-     (Reader) + çoğul özne 3 (hitap değil); istisna «siz»i kaybederse BAYAT 🔴.
+     «seçin» …) 0. Gerekçeli istisna yalnız `SZ_ISTISNA`da, adıyla: (hukuki 3 Blok 448de kalktı)
+     çoğul özne 3 (hitap değil); istisna «siz»i kaybederse BAYAT 🔴.
      41 satır «sen»e indi; metin origin/sk-ios-feda-266 (3fd7fa81, 224 zinciri
      ucu) ile bayt bayt (`BEKLENEN_351`; birleşimde çakışma yok); onay 56 ile
      onaylı (`ONAY56`).
@@ -474,9 +474,7 @@ SZ_ISTISNA: dict[tuple[str, str], str] = {
     (LZ, "dm.empty.reason"): "«ikiniz» çoğul özne (sen + öbür oyuncu), hitap değil",
     (LZ, "rift.subtitle"): "«kazarsınız» çoğul özne (kadro), hitap değil",
     (LZ, "errors.social.friendAlready"): "«arkadaşsınız» çoğul özne",
-    (LZ, "By using CryptoHighway, you agree to the"): "HUKUKİ — Reader (CLAUDE.md)",
-    (LZ, "accept_terms_and_privacy"): "HUKUKİ — Reader (CLAUDE.md)",
-    (LZ, "You must be at least 17 years old to use this app."): "HUKUKİ (yaş şartı) — Reader",
+    # Blok 448: S03 · S07 · S41 «sen»e geçti (hukuki metin orkestrada, Reader 10-22) → üç HUKUKİ istisna kalktı.
 }
 SZ_EMIR = re.compile(
     r"(?<![^\W\d_])(?:yapın|girin|kullanın|edin|seçin|olun|alın|verin|bakın|deneyin|oluşturun|belirleyin|yazın|"

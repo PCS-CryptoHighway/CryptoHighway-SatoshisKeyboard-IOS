@@ -46,7 +46,7 @@
 //AuthOptions View
 "CryptoHighway" = "CryptoHighway";
 "or With" = "ya da";
-"By using CryptoHighway, you agree to the" = "CryptoHighway'i kullanarak şunları kabul etmiş olursunuz:";
+"By using CryptoHighway, you agree to the" = "CryptoHighway'i kullanarak şunları kabul etmiş olursun:";
 "Terms and Privacy Policy" = "Şartlar ve Gizlilik Politikası";
 "Terms" = "Şartlar";
 " and " = " ve ";
@@ -71,7 +71,7 @@
 "Send code again" = "Kodu tekrar gönder";
 
 //Start View
-"accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsınız.";
+"accept_terms_and_privacy" = "Başla tuşuna basarak CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsın.";
 "welcome_user" = "**CryptoHighway'e hoş geldin**\n%@";
 "start_description" = "Burada gerçek para yok.\nSanal $ asla satılmaz — oyunda kazanılır.";
 "Start" = "Başla";
@@ -636,7 +636,7 @@
 "WHAT IS GOLD?" = "GOLD NEDİR?";
 "We've sent a verification code to" = "Doğrulama kodu gönderildi:";
 "You" = "Sen";
-"You must be at least 17 years old to use this app." = "Bu uygulamayı kullanmak için en az 17 yaşında olmalısınız.";
+"You must be at least 17 years old to use this app." = "Bu uygulamayı kullanmak için en az 17 yaşında olmalısın.";
 "day" = "gün";
 "earned" = "kazanıldı";
 "owner" = "sahibi";

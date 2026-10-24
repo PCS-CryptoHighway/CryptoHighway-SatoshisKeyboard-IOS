@@ -99,9 +99,7 @@ ISTISNA = {
     "dm.empty.reason": "«ikiniz» çoğul özne (sen + öbür oyuncu), hitap değil — SOR-S §0",
     "rift.subtitle": "«kazarsınız» çoğul özne (kadro), hitap değil — SOR-S §0",
     "errors.social.friendAlready": "«arkadaşsınız» çoğul özne — tr_onay4 H1_ISTISNA ile aynı",
-    "By using CryptoHighway, you agree to the": "HUKUKİ S03 — hukuki metin Reader'da (CLAUDE.md)",
-    "accept_terms_and_privacy": "HUKUKİ S07 — hukuki metin Reader'da (CLAUDE.md)",
-    "You must be at least 17 years old to use this app.": "HUKUKİ S41 (yaş şartı) — Reader'da",
+    # Blok 448 (Reader 10-22 hukuki metni orkestraya verdi): S03 · S07 · S41 «sen»e geçti → üç HUKUKİ istisna kalktı.
 }
 # "n[ıiuü]z" taşıyan ama ek olmayan sözcükler (küçük harf, tr_kucuk ile).
 IZINLI_SOZCUK = {"henüz", "yalnız", "yalnızca", "yalnızlık", "organızasyon", "organizasyon", "deniz"}

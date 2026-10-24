@@ -30,10 +30,12 @@ Version: **1.0**
 | **Marketing URL** | https://cryptohighway.app |
 | **Privacy Policy URL** | https://api.cryptohighway.app/privacy |
 | **Terms of Use (EULA) URL** | https://api.cryptohighway.app/terms |
-| **Primary Category** | **Games → Simulation** |
-| **Secondary Category** | **Games → Casual** |
+| **Primary Category** | **Games → Strategy** |
+| **Secondary Category** | **Education** |
 
-**Category rationale:** The product is a trading game on live market data with virtual money, built on the tap/combo LFA loop — **Simulation** is Apple's genre name for this kind of game and the most accurate primary genre (the listing's own words say Live Data · Virtual $, not "sim"); **Casual** is the right secondary for the short-session, combo-tapping, leaderboard-chasing core loop. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
+**Category rationale (2.0, DERSLER KARAR 70):** One true genre carries the listing: **Games → Strategy**, the only game subgenre (Simulation is dropped — the 2.0 keywords and the listing's own words say Live Data · Virtual $, not "sim"). **Education** is the secondary: the game teaches a real trading discipline with virtual money (published rules, Source Trace). Finance stays out — it is not a finance app and that category would misrepresent it. ASC is written together with the 2.0 version record, not before (today ASC has no 2.0 version record; live 1.3 shows Strategy + Simulation · Education). Basis: `/Users/Shared/Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/2 - Full Marketing Project Walkthroughs (2026)/Full Marketing Project Walkthroughs (2026)/Full Marketing Project Walkthroughs (2026)/FULL GMB + SEO PROJECT WALKTHROUGH (2026)/02-ALTYAZI.md` [1240–1464 s].
+
+*Previous rationale (1.x, kept for history):* The product is a trading game on live market data with virtual money, built on the tap/combo LFA loop — **Simulation** is Apple's genre name for this kind of game and the most accurate primary genre (the listing's own words say Live Data · Virtual $, not "sim"); **Casual** is the right secondary for the short-session, combo-tapping, leaderboard-chasing core loop. (Avoid Finance — it is not a finance app and that category would misrepresent it and risk rejection.)
 
 ---
 
