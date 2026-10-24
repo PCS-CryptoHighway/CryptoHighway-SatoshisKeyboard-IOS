@@ -22,6 +22,10 @@
      yazar; Caravan boş durumu +N varsa sebep olarak bu sözü seçer.
   P3 TERMINAL SELL — iki SELL yolu hatayı `AppError.localizedMessage`dan çizer
      (sunucunun iki dilli sözü önce; 429 P4); iOS ErrorMapper anahtarı üretmez.
+  H1 KARAR 131 — L-1 `item.band.consumed` EN «SPENT…» (TR değişmez) · L-5
+     `forge.tut.fail.burned.desc` iki fiil (tüketilir / harcanır · used up / spent).
+  H2 ONAYSIZ — Server ikizi olmayan bu üç bayt `ayna437_onaysiz_tr.txt`de (sha);
+     onayı orkestra açar, onaylanınca onaylı deftere taşınır.
   D1 DEFTER — (Sefer 2 · pazar 1 · KARAR 123 S2 ⓘ 22 + `sk.ors.durum.kapali`) Server ikizi olan satırlar `ayna437_onayli.txt`de (onay · sha TR ·
      sha EN); canlı bayt sha'yla eşit. Ters kural: satır onaysız deftere dönerse
      ya da onaylıdan düşerse 🔴.
@@ -62,6 +66,13 @@ PAZAR_VM = UYG / "ViewModel" / "MarketPlaceViewModel.swift"
 HATA_ESLEME = UYG / "Utils" / "ErrorMapper.swift"
 LOC_TABLO = {"en": LOC / "en.lproj" / "Localizable.strings", "tr": LOC / "tr.lproj" / "Localizable.strings"}
 PAZAR_ANAHTAR = "market.leveled.reject"
+# KARAR 131 §L — (anahtar, dil) → yeni bayt (Server ikizi yok; onaysız defter).
+HARCANAN = {
+    ("item.band.consumed", "en"): "SPENT IN THE REFORGE — CARRIES NO SLOT",
+    ("forge.tut.fail.burned.desc", "tr"): "Feda edilen eşya tüketilir, yüklediğin her Boost Scroll harcanır.",
+    ("forge.tut.fail.burned.desc", "en"): "The sacrificed item is used up, and every Boost Scroll you loaded is spent.",
+}
+HARCANAN_TR_SABIT = ("item.band.consumed", "REFORGE'DA HARCANIR — YUVA TAŞIMAZ")
 
 SEFER_TABLO = {
     "en": (LOC / "en.lproj" / "Sefer.strings", PAKET / "Sefer.en.strings.pending"),
@@ -235,6 +246,22 @@ def main() -> int:
     em = HATA_ESLEME.read_text(encoding="utf-8") if HATA_ESLEME.is_file() else ""
     if em.count("sunucuSozu: apiError.sunucuSozu") < 1:
         ihlal.append("P3 · ErrorMapper APIError'ın sunucuSozu'nu AppError'a taşımıyor")
+
+    # ── H1–H2 · KARAR 131 bedel harcanır / malzeme tüketilir ───────────────
+    for (anahtar, dil), bek in HARCANAN.items():
+        v = tablo(LOC_TABLO[dil]).get(anahtar)
+        if v != bek:
+            ihlal.append(f"H1 · {dil} {anahtar} = {v!r} ≠ KARAR 131 §L {bek!r}")
+    if tablo(LOC_TABLO["tr"]).get(HARCANAN_TR_SABIT[0]) != HARCANAN_TR_SABIT[1]:
+        ihlal.append(f"H1 · tr {HARCANAN_TR_SABIT[0]} değişti — L-1 «TR değişmez»")
+    for dil in ("en", "tr"):
+        for a, v in tablo(LOC_TABLO[dil]).items():
+            if a.startswith("forge.tut.fail.burned.desc") and re.search(r"(?i)consum|tükenir", v):
+                ihlal.append(f"H1 · {dil} {a} eski fiili taşıyor (consumed/tükenir)")
+    bekleyen = {(r[1], r[2]): r[3] for r in defter(ONAYSIZ) if len(r) >= 4}
+    for (anahtar, dil), bek in HARCANAN.items():
+        if bekleyen.get((anahtar, dil)) != sha(bek):
+            ihlal.append(f"H2 · onaysız defterde yok ya da sha sapar: {anahtar} ({dil}) — yeni bayt onay okumasına girer")
 
     # ── D1 · defter ────────────────────────────────────────────────────────
     satirlar = [r for r in defter(ONAYLI) if len(r) >= 5]

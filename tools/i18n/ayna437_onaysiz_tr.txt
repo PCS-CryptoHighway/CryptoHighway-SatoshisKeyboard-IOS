@@ -1,2 +1,6 @@
 # 437-I onaysız satırlar — Server ikizi OLMAYAN yeni bayt; onayı orkestra açar (KARAR 81 c).
 # Sütunlar: tablo · anahtar · dil · sha256[:12]. Server ikizi olan satır buraya giremez (ayna_437_guard D1).
+# KARAR 131 (DENETIM-SOZ-HARCANAN-2026-10-23.md §L): Server ikizi yok → yeni bayt, onay bekler.
+CryptoHighway/Localization/en.lproj/Localizable.strings	item.band.consumed	en	388c94b62dc6
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.tut.fail.burned.desc	tr	c735ca91dd5b
+CryptoHighway/Localization/en.lproj/Localizable.strings	forge.tut.fail.burned.desc	en	718d3fca3527
