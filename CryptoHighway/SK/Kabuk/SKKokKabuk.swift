@@ -52,7 +52,8 @@ struct SKKokKabuk: View {
     @State private var cekmeceAcik = false
     /// ⓘ sayfasının tek durumu. Çekmecenin `Bool`uyla aynı cinsten: kökte
     /// TEK bir `@State`, açılış bir `Environment` kapanışı, sayfanın kendisi
-    /// `ZStack`in kardeşi. Sebep `SKBilgiSayfasi`nin başlığında yazılı.
+    /// törenler katmanının üstündeki overlay (Blok 463; `.sheet` değil, sebep
+    /// `SKBilgiSayfasi`nin başlığında yazılı).
     @State private var bilgiIstegi: SKBilgiIstegi?
     /// Her dünyanın tekrar basış sayacı (Reader KARARI 2026-09-23). Yalnız
     /// oyuncunun BİLEREK yaptığı dokunuşla artar — build 214'ün yüksek
@@ -110,7 +111,8 @@ struct SKKokKabuk: View {
             .environment(\.skSeciliDunya, dunya)
             .environment(\.skSekmeSec, { secim.wrappedValue = $0 })
             .environment(\.skCekmeceAc, { cekmeceAcik = true })
-            .environment(\.skBilgiAc, { bilgiIstegi = $0 })
+            // ⓘ açıcısı burada DEĞİL: törenleri de kapsasın diye aşağıda,
+            // `.skKokKatmani`nin dışında takılır (Blok 463).
             // Üst çubuk köprüsü TEK yerde (DENETIM-M1B #47, M1-E · E-2): beş
             // dünyanın çubuğu + itilen ekranların çubukları aynı depoyu okur;
             // ViewModel'leri okuyan köprü kökte bir kez takılır. Tekrar basış
@@ -118,14 +120,6 @@ struct SKKokKabuk: View {
             .modifier(SKUstBarKoprusu(tekrarBasis: tekrarBasis.values.reduce(0, +)))
 
             SKCekmece(acik: $cekmeceAcik)
-            SKBilgiSayfasi(istek: $bilgiIstegi)
-            // KAYNAK İZİ balon katmanı — ⓘ sayfasının da ÜSTÜNDE (sayfadaki
-            // kodların balonu sayfanın önünde açılır). Yaprak: kendi
-            // yayıncısını kendisi gözler, kökün gövdesine reaktif kaynak girmez.
-            SKIzBalonKatmani(sahne: SKIzBalonu.kokSahnesi)
-                // 2. kademenin "HOW IT WORKS" satırı ⓘ sayfasını buradan açar
-                // (değerden ⓘ'ye; DERSLER KARAR 16). Aynı durum, aynı kapanış.
-                .environment(\.skBilgiAc, { bilgiIstegi = $0 })
         }
         // Sahne: bu kökün altındaki her `SKIzKodu` çizilir. Classic bu değeri
         // hiç yazmaz ⇒ paylaşılan CH ekranlarında Classic'te kod görünmez.
@@ -149,6 +143,28 @@ struct SKKokKabuk: View {
         // bir ⓘ + gerçek DojoReturn adaylığı. Gerekçe `SKBilgiBagProbu`da.
         .overlay { SKBilgiBagProbu() }
         #endif
+        // ⓘ BAĞI TÖRENLERİN DE ÜSTÜNDE (Blok 463, IOS-OVERLAY-TI3D-PLAN Dilim 0):
+        // açıcı `.skKokKatmani`den SONRA takılır, yani katmanın her host'u
+        // (DojoReturn, Omegatsu, Welcome…) gerçek açıcıyı okur; önceden yalnız
+        // TabView'a bağlıydı ve törendeki ⓘ no-op'tu (sim'de ölçüldü). Sayfa ve
+        // iz balonu ondan da sonra bir overlay: tören açıkken sayfa törenin
+        // ÜSTÜNDE çizilir. Sayfa açıcının dışında kalır (eskisi gibi kardeş).
+        // `traumaShake` katmanın içinde: sayfa da tören gibi sarsılmaz.
+        .environment(\.skBilgiAc, { bilgiIstegi = $0 })
+        .overlay {
+            ZStack {
+                SKBilgiSayfasi(istek: $bilgiIstegi)
+                // KAYNAK İZİ balon katmanı — ⓘ sayfasının da ÜSTÜNDE (sayfadaki
+                // kodların balonu sayfanın önünde açılır). Yaprak: kendi
+                // yayıncısını kendisi gözler, kökün gövdesine reaktif kaynak girmez.
+                SKIzBalonKatmani(sahne: SKIzBalonu.kokSahnesi)
+                    // 2. kademenin "HOW IT WORKS" satırı ⓘ sayfasını buradan açar
+                    // (değerden ⓘ'ye; DERSLER KARAR 16). Aynı durum, aynı kapanış.
+                    .environment(\.skBilgiAc, { bilgiIstegi = $0 })
+            }
+            // Sayfadaki `SKIzKodu`lar çizilsin — iç ZStack'teki sahnenin aynısı.
+            .environment(\.skIzSahnesi, SKIzBalonu.kokSahnesi)
+        }
         // #42 — dışarıdan yazılan sekme (deep link, "Pro'ya geç" düğmeleri,
         // ActivityView kartları) GÖRÜNEN dünyayı değiştirir; yoksa push'lar
         // görünmeyen yığına giderdi. Kökün kendi yazdığı değer aynı dünyaya
