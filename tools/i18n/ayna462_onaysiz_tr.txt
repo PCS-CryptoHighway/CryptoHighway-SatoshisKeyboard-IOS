@@ -1,0 +1,14 @@
+# 462 onaysız satırlar — Server ikizi OLMAYAN yeni bayt; onayı orkestra açar (KARAR 81 c, yazan kendini onaylamaz).
+# Sütunlar: tablo · anahtar · dil · sha256[:12] · bayt (UTF-8). Kaynak: ayna_462_guard D1.
+# (2) KARAR 121 b + KARAR 123 S2 — iOS yerel royale → Royale (maçı) · strike → vuruş (Server ikizi yok).
+CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.history.royales.empty	tr	ba4d59572a8e	25
+CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.royale.nextStarts	tr	e3c2496d1cfe	32
+CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.royale.yoursStarts	tr	dee62c8c3d25	31
+CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.royale.cancelled.line	tr	8aecd93db692	66
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.strike.kapali	tr	534b693257f7	33
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.strike.hata.acik	tr	319bb1dbce55	53
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.strike.canli.yok	tr	2483dcc0b0ef	51
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.sonuc.alan.bos	tr	bc5dd0cefabf	60
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.sonuc.void	tr	c30855b55c78	70
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.tablo.bos	tr	7287c911035b	25
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.kimlik.ai	tr	969d13687dd3	84

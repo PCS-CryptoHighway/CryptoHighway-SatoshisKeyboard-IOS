@@ -150,7 +150,7 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     ("Kanit.strings", "kanit.gate.forge"): "QUANTUM REFORGE'U AÇ",
     ("Kanit.strings", "kanit.a11y.gate.forge"): "Quantum Reforge'u açar",
     ("SKLfk.strings", "lfk.forge.closed"): "+ ve reforge, Quantum Reforge'un doğrulanabilir zarıyla açılır",
-    ("SKUyanis.strings", "uyanis.kimlik.ai"): "Paragon strike için ödünçtü. Kalıcı olsun istiyorsan kendininkini reforge et.",
+    ("SKUyanis.strings", "uyanis.kimlik.ai"): "Paragon vuruş için ödünçtü. Kalıcı olsun istiyorsan kendininkini reforge et.",
     # (iii) slot → yuva
     (L, "market.err.keyboardBody"): "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın.",
     (L, "fight.bout.trainingYield"): "ANTRENMAN VERİMİ — YUVALAR KAPANDI, İLERLEME İŞLENDİ",

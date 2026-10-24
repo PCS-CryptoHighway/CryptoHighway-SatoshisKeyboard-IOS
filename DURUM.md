@@ -1,6 +1,8 @@
 ## 2026-10-24 · iOS Blok 462 — ayna dalgası: Server 438-S + KARAR 133 I1 + KARAR 134 I1 · dal `sk-ios-ayna-462`, worktree `../IOS-ayna-462`, taban **f39d1257** · Opus 5.5 · orkestra local_4dec1af2 · **`sk`ye BİRLEŞMEDİ** · SÜRÜYOR
 
 - **(1) 438-S aynası (onay 106, Server `origin/sk` 6277a1d0):** `SK_SUNUCU_WORKTREE=Server-s2-438 ayna.py --yaz` + `--i18n` → ⓘ TR `arena` ×9 · `bar` ×2 · `ch` · `landing` · `strike` (14 alan) + `Localizable.strings` TR `sk.ajan.rota.arena.royale` (:4243) · `sk.boards.katil.arena` (:4375); EN değişmedi. `--dogrula` + `--i18n --dogrula` fark 0. Satır numarası Server listesinden +2 (437 eklemeleri).
+- **(2) iOS yerel (Server ikizi yok; KARAR 121 b + 123 S2), 11 YENİ TR baytı ONAYSIZ** → `tools/i18n/ayna462_onaysiz_tr.txt`: `SKArena` 75/84/85/114 royale → «Royale maçı» («Senin Royale maçın», «%@ Royale maçı») · `SKUyanis` 46/48 + aynı rol (Server 438-S listesi) 57/61/65/76/100 eksiz strike → «vuruş». EN aynen. `ek391_taban.txt` 79 → 55 (ayna + bu dilimle bayatlayan 24 satır; görülen 55/55). Eski baytı çivileyen 2 nöbet yeni baytı okur: `tr_sozluk_155` (kimlik.ai) · `ingilizce_soz_323_mutasyon` K5 (39/39).
+  - **Kapsam dışı, ölçüldü:** ekli «strike'ın/strike'ları» 4 satır (`uyanis.sonuc.alan.yok` · `tablo.bos.sebep` · `arcade.kapali.alt` ×2) tabanda kaldı — `alan.yok` web `strike:result.noField` ile bayt bayt çivili (onay 29 W33, `uyanis_sonuc_alan_guard`); web `src/i18n/tr/strike.json` eksiz 6 ikizi de hâlâ «strike» (B585-3 web dalgası). Web dalgasıyla birlikte inmeli.
 
 ## 2026-10-24 · iOS Blok 437-I eki — onay 105: 3 ONAY · 0 DÜZELT (`DENETIM-TR-ONAY-105-IOS-437-2026-10-24.md`; orkestra local_187f4a64)
 
