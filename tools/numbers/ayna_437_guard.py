@@ -16,7 +16,7 @@
      `SEFER_TECHIZAT_DEGIL` kodları `SeferViewModel.gonderHatasi`nda adıyla eşlenir.
   S3 SEFER BAYTI — iki anahtar EN + TR canlı tabloda, `.pending` ikizlerinde
      (EN ayrıca `SeferMetin.enYedek`te) Server `SEFER_METINLERI` baytıyla eşit.
-  D1 DEFTER — Server ikizi olan satırlar `ayna437_onayli.txt`de (onay · sha TR ·
+  D1 DEFTER — (Sefer 2 · KARAR 123 S2 ⓘ 22 + `sk.ors.durum.kapali`) Server ikizi olan satırlar `ayna437_onayli.txt`de (onay · sha TR ·
      sha EN); canlı bayt sha'yla eşit. Ters kural: satır onaysız deftere dönerse
      ya da onaylıdan düşerse 🔴.
 Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMEDİ (2).
@@ -24,6 +24,7 @@ Server kökü `tools/ortak/sunucu_kok` (tek kapı); çözülemezse ÖLÇÜLEMED�
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -56,6 +57,9 @@ SEFER_RET = {
     "SEFER_TECHIZAT_DEGIL": ("sefer.reject.notGear", "techizatDegilRet"),
 }
 
+# Onay → en az kaç ⓘ satırı (vakum kemeri).
+BILGI_ONAY = {"onay 94-S": 22}
+
 SATIR = re.compile(r'^\s*(?:/\*[^*]*\*/\s*)?"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 
 
@@ -80,6 +84,26 @@ def defter(p: Path) -> list[list[str]]:
     if not p.is_file():
         return []
     return [s.split("\t") for s in p.read_text(encoding="utf-8").splitlines() if s.strip() and not s.startswith("#")]
+
+
+def json_yol(o, yol: str):
+    for parca in re.findall(r"[^/\[\]]+|\[\d+\]", yol):
+        try:
+            o = o[int(parca[1:-1])] if parca.startswith("[") else o[parca]
+        except (KeyError, IndexError, TypeError):
+            return None
+    return o if isinstance(o, str) else None
+
+
+def deger(tr_yol: str, anahtar: str) -> tuple[str | None, str | None]:
+    """Defter satırının canlı TR ve EN baytı: `.strings` anahtar, ⓘ JSON yolu."""
+    en_yol = (tr_yol.replace("tr.lproj", "en.lproj").replace("icerik-tr/", "icerik/")
+              .replace(".icerik.tr.json", ".icerik.json"))
+    if tr_yol.endswith(".json"):
+        def oku(y: str):
+            return json.loads((KOK / y).read_text(encoding="utf-8")) if (KOK / y).is_file() else {}
+        return json_yol(oku(tr_yol), anahtar), json_yol(oku(en_yol), anahtar)
+    return tablo(KOK / tr_yol).get(anahtar), tablo(KOK / en_yol).get(anahtar)
 
 
 def yorumsuz(sw: str) -> str:
@@ -161,23 +185,26 @@ def main() -> int:
                 ihlal.append(f"S3 · SeferMetin.enYedek {anahtar} Server EN baytını taşımıyor")
 
     # ── D1 · defter ────────────────────────────────────────────────────────
-    onayli = {(r[0], r[1]): r for r in defter(ONAYLI) if len(r) >= 5}
+    satirlar = [r for r in defter(ONAYLI) if len(r) >= 5]
+    onayli = {(r[0], r[1]): r for r in satirlar}
     onaysiz = {(r[0], r[1]) for r in defter(ONAYSIZ) if len(r) >= 2}
-    ikiz = [(f"CryptoHighway/Localization/tr.lproj/Sefer.strings", a) for a, _ in SEFER_RET.values()]
-    for anahtar_ciftleri in (ikiz,):
-        for tr_yol, anahtar in anahtar_ciftleri:
-            r = onayli.get((tr_yol, anahtar))
-            if (tr_yol, anahtar) in onaysiz:
-                ihlal.append(f"D1 · Server ikizi onaysız defterde: {anahtar}")
-            if not r:
-                ihlal.append(f"D1 · onaylı defterde yok: {anahtar}")
-                continue
-            tr = tablo(KOK / tr_yol).get(anahtar)
-            en = tablo(KOK / tr_yol.replace("tr.lproj", "en.lproj")).get(anahtar)
-            if tr is None or sha(tr) != r[3]:
-                ihlal.append(f"D1 · {anahtar} TR baytı defter sha'sından saptı ({r[3]})")
-            if en is None or sha(en) != r[4]:
-                ihlal.append(f"D1 · {anahtar} EN baytı defter sha'sından saptı ({r[4]})")
+    zorunlu = [("CryptoHighway/Localization/tr.lproj/Sefer.strings", a) for a, _ in SEFER_RET.values()]
+    zorunlu += [("CryptoHighway/Localization/tr.lproj/Localizable.strings", "sk.ors.durum.kapali")]
+    for z in zorunlu:
+        if z not in onayli:
+            ihlal.append(f"D1 · onaylı defterde yok: {z[1]}")
+    for b, asgari in BILGI_ONAY.items():
+        n = sum(1 for r in satirlar if r[2] == b and r[0].endswith(".json"))
+        if n < asgari:
+            ihlal.append(f"D1 · {b} ⓘ satırı {n} < {asgari} (vakum)")
+    for (tr_yol, anahtar), r in onayli.items():
+        if (tr_yol, anahtar) in onaysiz:
+            ihlal.append(f"D1 · Server ikizi onaysız defterde: {anahtar}")
+        tr, en = deger(tr_yol, anahtar)
+        if tr is None or sha(tr) != r[3]:
+            ihlal.append(f"D1 · {anahtar} TR baytı defter sha'sından saptı ({r[3]})")
+        if en is None or sha(en) != r[4]:
+            ihlal.append(f"D1 · {anahtar} EN baytı defter sha'sından saptı ({r[4]})")
 
     print("══════════════════════════════════════════════════════════════════════════")
     print(f"AYNA 437 — Server 410c · 436-S · 426 · 425a aynası (sunucu kökü: {sunucu.name})")
