@@ -1,0 +1,5 @@
+# Blok 456 onaylı satırlar — iOS Arena LEAGUE · AROUND YOU (I-4). Onay 114 (DENETIM-TR-ONAY-114-IOS-456-ARENA-2026-10-24.md):
+# 3 ONAY · 1 DÜZELT (D-1: around → web onaylı ikiz «ÇEVRENDEKİLER»). Sütunlar: tablo · anahtar · onay · sha256[:12] TR.
+# Ters kural: satır onaysız deftere dönerse ya da canlı bayt sha'dan saparsa 🔴 (tools/numbers/sk_arena_guard.py A9).
+CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.league.around	onay 114	3158e6b2b95e
+CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.league.you	onay 114	6b009cc13d92

@@ -153,5 +153,5 @@
 "arena.error.network" = "Sunucu cevap vermedi · hiçbir şey değişmedi";
 
 /* Blok 456 · I-4 · LEAGUE · AROUND YOU (Server `GET /sk/arena/league`) */
-"arena.league.around" = "%@ LİGİ · YAKININDAKİLER";
+"arena.league.around" = "%@ LİGİ · ÇEVRENDEKİLER";
 "arena.league.you" = "SEN";

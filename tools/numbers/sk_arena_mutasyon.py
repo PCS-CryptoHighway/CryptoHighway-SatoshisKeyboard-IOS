@@ -66,8 +66,14 @@ MUTASYONLAR = [
      "A8", "EN yedek tablodan sapar"),
     ("M20", "tr.lproj/SKArena.strings", '"arena.league.you" = "SEN";', '"arena.league.you" = "SİZ";',
      "A9", "TR baytı defterin sha'sından sapar (onaysız değişiklik)"),
-    ("M21", "defter.txt", "\tarena.league.around\t", "\tarena.league.aroundX\t",
-     "A9", "yeni TR satırı defterden düşer"),
+    ("M21", "onayli.txt", "\tarena.league.around\t", "\tarena.league.aroundX\t",
+     "A9", "onaylı satır defterden düşer"),
+    ("M23", "defter.txt", "→ defter 0.\n", "→ defter 0.\nCryptoHighway/Localization/tr.lproj/SKArena.strings\tarena.league.you\ttr\t6b009cc13d92\n",
+     "A9", "onaylı satır onaysız deftere döner"),
+    ("M24", "tr.lproj/SKArena.strings", "ÇEVRENDEKİLER", "YAKININDAKİLER",
+     "A9", "D-1 öncesi bayt geri gelir (web ikiziyle rol ayrışır)"),
+    ("M25", "onayli.txt", "\tonay 114\t6b009cc13d92", "\tonay 114\t000000000000",
+     "A9", "onaylı satırın sha'sı bozulur"),
     ("M22", "SK/Arena/SKArenaDuelEkrani.swift", "ForEach(lig.rows) { r in", "ForEach(leagueLadder(lig.rows)) { r in",
      "A3", "prototipin tohumlu sahte lig merdiveni geri gelir"),
 ]
@@ -82,6 +88,7 @@ def kos(dosya: str, eski: str, yeni: str):
         (g / "SK/Bilesen").mkdir(parents=True)
         shutil.copy(K / "SK/Bilesen/SKM4Metin.swift", g / "SK/Bilesen/SKM4Metin.swift")
         shutil.copy(KOK / "tools/i18n/arena456_onaysiz_tr.txt", g / "defter.txt")
+        shutil.copy(KOK / "tools/i18n/arena456_onayli.txt", g / "onayli.txt")
         (g / "Service/RealTime").mkdir(parents=True)
         shutil.copy(K / "Service/RealTime/RealTimeService.swift", g / "Service/RealTime/RealTimeService.swift")
         for lang in ("en", "tr"):
@@ -96,7 +103,8 @@ def kos(dosya: str, eski: str, yeni: str):
         r = subprocess.run(["python3", str(GUARD), "--arena", str(g / "SK/Arena"),
                             "--servis", str(g / "Service/RealTime/RealTimeService.swift"),
                             "--en", str(g / "en.lproj/SKArena.strings"), "--tr", str(g / "tr.lproj/SKArena.strings"),
-                            "--metin", str(g / "SK/Bilesen/SKM4Metin.swift"), "--defter", str(g / "defter.txt")],
+                            "--metin", str(g / "SK/Bilesen/SKM4Metin.swift"), "--defter", str(g / "defter.txt"),
+                            "--onayli", str(g / "onayli.txt")],
                            capture_output=True, text=True, timeout=300)
     return r.returncode, r.stdout
 
