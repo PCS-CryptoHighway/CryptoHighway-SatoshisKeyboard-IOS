@@ -77,6 +77,25 @@ enum SeferGonderimKapisi {
             return "sefer.reject.unknown"
         }
     }
+
+    /// Server `para.rules.ts#PARA_BIRIMI_ITEM_KODLARI` — para birimi, `consumable`
+    /// bayrağından BAĞIMSIZ tüketilir (Blok 410c; iki tohum GOLD'u çelişik yazar).
+    static let paraBirimiKodlari: [String] = ["GOLD", "H2O"]
+
+    /// Server `sefer.hesap.ts#seferNesneRedi`in aynası (KARAR 125; Blok 410c).
+    /// Kazanım izinden AYRI sorulur. `nil` = teçhizat, yola çıkabilir.
+    ///  · para birimi ya da `consumable` → `sefer.reject.spent` (SEFER_TUKETILIR)
+    ///  · bir oyuna bağlı değil → `sefer.reject.notGear` (SEFER_TECHIZAT_DEGIL)
+    static func nesneRetAnahtari(itemCode: String?, consumable: Bool, gameId: String?) -> String? {
+        if let kod = itemCode, paraBirimiKodlari.contains(kod) { return "sefer.reject.spent" }
+        if consumable { return "sefer.reject.spent" }
+        if gameId == nil { return "sefer.reject.notGear" }
+        return nil
+    }
+
+    /// Aday listesi tüketilen ve teçhizat olmayan eşyayı GÖSTERMEZ (KARAR 125 d);
+    /// satın alınmış teçhizat ise listede kalır, devre dışı ve sebebiyle.
+    static func adayGosterilir(itemCode: String?, consumable: Bool, gameId: String?) -> Bool { nesneRetAnahtari(itemCode: itemCode, consumable: consumable, gameId: gameId) == nil }
 }
 
 // MARK: - Kırılım (sunucudan gelir, burada yalnız doğrulanır)

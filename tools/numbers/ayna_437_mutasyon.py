@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""ayna_437_guard MUTASYON KARNESİ — iOS Blok 437-I.
+
+Her mutasyon bir dosyada tek değişiklik yapar, nöbeti koşar, nöbetin KIRMIZI ve
+beklenen yasayla düşmesini ister; dosya her koşudan sonra okunduğu hâline döner
+(try/finally). Alarm yok: kesilen koşu artık bırakır. Son satır `git diff` artığını sayar.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools" / "numbers" / "ayna_437_guard.py"
+CEK = "CryptoHighway/Components/LFAGame/Sefer/SeferCekirdegi.swift"
+VM = "CryptoHighway/ViewModel/SeferViewModel.swift"
+SEN = "CryptoHighway/Localization/en.lproj/Sefer.strings"
+STR = "CryptoHighway/Localization/tr.lproj/Sefer.strings"
+SBT = "ContentPacks/sefer/Sefer.tr.strings.pending"
+MET = "CryptoHighway/Components/Sefer/SeferMetin.swift"
+ONAYLI = "tools/i18n/ayna437_onayli.txt"
+ONAYSIZ = "tools/i18n/ayna437_onaysiz_tr.txt"
+
+# (ad, dosya, eski, yeni, beklenen yasa öneki)
+MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
+    ("M1 para birimi listesinden H2O düşer", CEK, '["GOLD", "H2O"]', '["GOLD"]', "S1"),
+    ("M2 consumable kolu teçhizat sözüne döner", CEK,
+     'if consumable { return "sefer.reject.spent" }', 'if consumable { return "sefer.reject.notGear" }', "S1"),
+    ("M3 oyunsuz kol silinir", CEK, 'if gameId == nil { return "sefer.reject.notGear" }', "", "S1"),
+    ("M4 aday listesi süzmez", CEK, "gameId: gameId) == nil }", "gameId: gameId) == nil || true }", "S1"),
+    ("M5 VM SEFER_TUKETILIR eşlemesi düşer", VM, 'case (422, "SEFER_TUKETILIR")', 'case (422, "SEFER_TUKETILIR_X")', "S2"),
+    ("M6 gonder hatası ErrorMapper'a döner", VM,
+     "self.hataMesaji = Self.gonderHatasi(error)", "self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage", "S2"),
+    ("M7 TR bayt yeniden yazılır", STR, '"Yol yalnız teçhizat alır.";', '"Yol yalnızca teçhizat alır.";', "S3"),
+    ("M8 .pending ikizi sapar", SBT, '"Harcanan eşya sefere girmez.', '"Tüketilen eşya sefere girmez.', "S3"),
+    ("M9 EN yedek eski «Consumables» baytına döner", MET,
+     '"sefer.reject.spent": "Spent items do not go out.', '"sefer.reject.spent": "Consumables do not go out.', "S3"),
+    ("M10 onaylı satır onaysız deftere taşınır", ONAYSIZ, "# Sütunlar: tablo · anahtar · dil · sha256[:12].",
+     "# Sütunlar: tablo · anahtar · dil · sha256[:12].\n"
+     "CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.reject.notGear\ttr\t6a32465ed1a5", "D1"),
+    ("M11 onaylı satır düşer", ONAYLI, "CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.reject.spent\t",
+     "#CryptoHighway/Localization/tr.lproj/Sefer.strings\tsefer.reject.spent\t", "D1"),
+    ("M12 defter sha'sı bozulur", ONAYLI, "\t6a32465ed1a5\t", "\t6a32465ed1a6\t", "D1"),
+    ("M13 EN canlı bayt sapar (D1 EN sha)", SEN, '"The road takes only gear.";', '"The road only takes gear.";', "D1"),
+]
+
+
+def kos() -> tuple[int, str]:
+    r = subprocess.run([sys.executable, str(NOBET)], cwd=KOK, capture_output=True, text=True, env=os.environ.copy())
+    return r.returncode, r.stdout + r.stderr
+
+
+def calistir() -> int:
+    kod, cikti = kos()
+    if kod != 0:
+        print("🔴 TABAN KIRMIZI — mutasyon koşulmaz\n" + cikti)
+        return 1
+    tutan = 0
+    for ad, dosya, eski, yeni, yasa in MUTASYONLAR:
+        p = KOK / dosya
+        asil = p.read_text(encoding="utf-8")
+        if asil.count(eski) != 1:
+            print(f"⚠ {ad}: çapa {asil.count(eski)} kez — ÖLÇÜLEMEDİ")
+            continue
+        try:
+            p.write_text(asil.replace(eski, yeni), encoding="utf-8")
+            kod, cikti = kos()
+        finally:
+            p.write_text(asil, encoding="utf-8")
+        yakaladi = kod == 1 and f"🔴 {yasa} ·" in cikti
+        tutan += yakaladi
+        print(f"{'✓' if yakaladi else '✗'} {ad} → kod {kod}, beklenen {yasa}")
+    artik = subprocess.run(["git", "diff", "--stat"], cwd=KOK, capture_output=True, text=True).stdout.strip()
+    print(f"\nKARNE {tutan}/{len(MUTASYONLAR)} · artık: {'0' if not artik else artik}")
+    return 0 if tutan == len(MUTASYONLAR) and not artik else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(calistir())

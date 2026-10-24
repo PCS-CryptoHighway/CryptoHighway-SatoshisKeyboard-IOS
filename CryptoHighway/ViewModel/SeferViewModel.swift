@@ -96,7 +96,7 @@ final class SeferViewModel: ObservableObject {
                 guard let self else { return }
                 self.yollanan = nil
                 if case .failure(let error) = completion {
-                    self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage
+                    self.hataMesaji = Self.gonderHatasi(error)
                 }
             } receiveValue: { [weak self] _ in
                 self?.sonOkuma = nil
@@ -131,6 +131,19 @@ final class SeferViewModel: ObservableObject {
                 self?.oku()
             }
             .store(in: &cancellables)
+    }
+
+    /// Server `sefer.service.ts` nesne kodları ADIYLA (KARAR 125; Blok 410c):
+    /// söz sunucunun `SEFER_METINLERI` baytı, `Sefer.strings`ten okunur.
+    static func gonderHatasi(_ error: Error) -> String {
+        if let api = error as? APIError, case .server(let status, _) = api {
+            switch (status, api.backendCode) {
+            case (422, "SEFER_TUKETILIR"): return SeferMetin.t("sefer.reject.spent")
+            case (422, "SEFER_TECHIZAT_DEGIL"): return SeferMetin.t("sefer.reject.notGear")
+            default: break
+            }
+        }
+        return ErrorMapper.toAppError(error).localizedMessage
     }
 
     /// Server `sefer.kalibrasyon.ts` kodları ADIYLA. Kapalı bayrak, aynı bayrağın

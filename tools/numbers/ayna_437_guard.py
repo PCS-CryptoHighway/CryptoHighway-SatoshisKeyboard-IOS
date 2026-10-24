@@ -87,7 +87,7 @@ def yorumsuz(sw: str) -> str:
     return re.sub(r"//[^\n]*", "", sw)
 
 
-def kosu() -> int:
+def main() -> int:
     ihlal: list[str] = []
     sunucu = ortak_kok("ev")
     try:
@@ -121,8 +121,10 @@ def kosu() -> int:
         i_spent, i_gear = g.find('"sefer.reject.spent"'), g.find('"sefer.reject.notGear"')
         if i_spent < 0 or i_gear < 0 or i_spent > i_gear:
             ihlal.append("S1 · nesneRetAnahtari sırası Server'la aynı değil (önce tüketilir, sonra teçhizat değil)")
-        if not re.search(r"paraBirimiKodlari\.contains\(", g) or "consumable" not in g:
-            ihlal.append("S1 · tüketilir kolu para birimi VE consumable'ı birlikte sormuyor")
+        if not re.search(r'paraBirimiKodlari\.contains\(\w+\)[^\n{]*\{\s*return "sefer\.reject\.spent"', g):
+            ihlal.append("S1 · para birimi kolu sefer.reject.spent döndürmüyor")
+        if not re.search(r'(?:if|\|\|)\s*consumable\b[^\n{]*\{\s*return "sefer\.reject\.spent"', g):
+            ihlal.append("S1 · consumable kolu sefer.reject.spent döndürmüyor")
         if not re.search(r"gameId\s*==\s*nil|gameId\?\.isEmpty|guard let \w+ = gameId", g):
             ihlal.append("S1 · teçhizat kolu oyunsuz eşyayı (gameId nil) sormuyor")
     if not re.search(r"static func adayGosterilir\(itemCode: String\?, consumable: Bool, gameId: String\?\)"
@@ -190,4 +192,4 @@ def kosu() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(kosu())
+    sys.exit(main())
