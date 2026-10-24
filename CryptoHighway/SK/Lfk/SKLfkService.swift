@@ -95,12 +95,11 @@ enum SKLfkHatasi: Error, Equatable {
     /// (`sk.paket.hata.hesap`; `lsa.error.account` Server'ın iç hata metni,
     /// onaylı söz değil — Blok 211, aynı rol her yüzeyde tek cümle).
     var metin: String {
-        switch self {
-        case .hesapGerekli: return SKM3KokDurumu.hesap.metin
         // Bedel sunucunun `details.costGold`ıdır; gelmezse çağıran ön izleme bedelini verir (`bedelli`).
-        case .altinYok(let b, _): return SKLfkBicim.f(metinAnahtari, b.map { SKLfkBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
-        default: return SKLfkMetin.t(metinAnahtari)
+        if case .altinYok(let b, _) = self {
+            return SKLfkBicim.f(metinAnahtari, b.map { SKLfkBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
         }
+        return self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKLfkMetin.t(metinAnahtari)
     }
 
     /// NO_GOLD'un bedeli gelmediyse (eşya o arada silindi) ön izleme bedeliyle doldurur — web ikizi gibi.

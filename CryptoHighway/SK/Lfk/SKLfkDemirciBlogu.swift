@@ -25,6 +25,7 @@ import SwiftUI
 struct SKLfkDemirciBlogu: View {
     let vm: SKLfkViewModel
     let esya: SKLfkEsyaDTO
+    @Environment(\.skBilgiAc) private var bilgiAc
 
     private var dil: SKParaDili { AppLocale.paraDili }
 
@@ -104,7 +105,7 @@ struct SKLfkDemirciBlogu: View {
             Text(verbatim: govde).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(normalize(10))
+        .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(renk.opacity(0.6), lineWidth: 1))
         .transition(.opacity)
@@ -116,10 +117,15 @@ struct SKLfkDemirciBlogu: View {
         if let h = vm.forgeDefterHatasi[esya.id] {
             Text(verbatim: h.metin).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
         } else if let kayit = vm.forgeDefterleri[esya.id] {
-            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(SKLfkMetin.t("lfk.log.title")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 if kayit.isEmpty {
-                    Text(SKLfkMetin.t("lfk.log.empty")).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+                    // Kanonik boş durum: başlık · Verify'ın ne yapacağı · kapı = zarın nasıl denetlendiği
+                    // (Ors'un onaylı sözleri; `forge.dice` ⓘ Ors adalet kartıyla aynı).
+                    EmptyListView(title: SKLfkMetin.t("lfk.log.empty"),
+                                  subtitle: AppLocale.t("sk.ors.adalet.bekliyor", value: "Verify recomputes every revealed roll on this phone."),
+                                  actionTitle: AppLocale.t("sk.ors.adalet.ac", value: "How it's checked"),
+                                  action: { bilgiAc(SKBilgiIstegi(kimlik: "forge.dice", canli: [])) })
                 } else {
                     ForEach(kayit.prefix(5)) { r in
                         Text(verbatim: defterSatiri(r))

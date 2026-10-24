@@ -96,7 +96,7 @@
 "lfk.error.full" = "All three slots are taken · unequip one first";
 "lfk.forge.closed" = "+ and reforge open with Quantum Reforge's verifiable dice";
 "lfk.forge.reforge.value" = "Reforge · %@ gold";
-"lfk.forge.dice" = "+ and reforge roll the forge's verifiable dice; nothing burns.";
+"lfk.forge.dice" = "+ and reforge roll Quantum Reforge's verifiable dice; nothing burns.";
 "lfk.forge.result.plusOk" = "Roll %1$@ under %2$@: passive and secondary powers 4%% stronger.";
 "lfk.forge.result.plusFailBody" = "Roll %1$@, needed under %2$@. It stays at +%3$d.";
 "lfk.forge.result.reforged" = "Reforged";
@@ -104,7 +104,7 @@
 "lfk.error.noGold.plus" = "A + attempt costs %@ gold";
 "lfk.error.noGold.reforge" = "Reforging costs %@ gold";
 "lfk.error.attempt" = "This attempt was already settled · the item is refreshed";
-"lfk.log.title" = "FORGE RECORD";
+"lfk.log.title" = "QUANTUM REFORGE RECORD";
 "lfk.log.plusOk" = "+%1$d · roll %2$@ under %3$@ · %4$@ gold";
 "lfk.log.plusFail" = "+ missed · roll %1$@, needed under %2$@ · %3$@ gold";
 "lfk.log.reforge" = "Reforged · %1$@ · %2$@ gold";
