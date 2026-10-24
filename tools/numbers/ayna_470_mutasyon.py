@@ -36,7 +36,7 @@ MUTASYONLAR: list[tuple[str, str, str, str, str | None, Path]] = [
     ("M4 lfa EN tuş cümlesi geri (134 j)", LFA_EN, '"The slot buttons."', '"Keys 1, 2 and 3, or the slot buttons."',
      "Y1", NOBET),
     ("M5 overlay TR «kademenin» → «rütbenin» (134 e)", OV_TR, "girdiğin kademenin", "girdiğin rütbenin", "Y1", NOBET),
-    ("M6 overlay EN «tiers» → «ranks» (134 e)", OV_EN, "Four tiers:", "Four ranks:", "Y1", NOBET),
+    ("M6 overlay EN «tiers» → «ranks» (134 e)", OV_EN, "Four tiers: Basic", "Four ranks: Basic", "Y1", NOBET),
     ("M7 defter sha'sı bozulur", DEFTER, "\t7918553bf540\t", "\t7918553bf541\t", "D1", NOBET),
     ("M8 defter satırı düşer", DEFTER, "CryptoHighway/SK/Bilgi/icerik/overlay.icerik.json\tsayfalar/overlay.purchase/nedir\t",
      "#CryptoHighway/SK/Bilgi/icerik/overlay.icerik.json\tsayfalar/overlay.purchase/nedir\t", "D1", NOBET),
