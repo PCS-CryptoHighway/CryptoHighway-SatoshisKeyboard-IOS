@@ -16,9 +16,10 @@ başlığındaki «KALICI RİSK» notu).
 ═══ ÇİVİLENEN SÖZLEŞME ══════════════════════════════════════════════════════
 1. GÖVDE EŞİTLİĞİ (sert kapı): iOS `enSections`/`trSections` = Server
    `TERMS_EN`/`TERMS_TR`, bölüm bölüm; numara, başlık ve içerik BAYT BAYT
-   (`${SABİT}`ler sunucudaki değerleriyle çözülür). iOS Apple-only'dir: §5'in
-   Android maddesi Server'ın `termsPlatformaGore` kuralıyla düşülür (platform
-   yoksa Apple-only · Blok 474).
+   (`${SABİT}`ler sunucudaki değerleriyle çözülür). iOS Apple-only'dir: Android
+   eşleri Server'ın `termsPlatformaGore` kuralıyla düşülür (platform yoksa
+   Apple-only · Blok 474; Blok 482/485: §4/§5/§6/§7 eşleri «On Android,» /
+   «Android'de» ile başlar, `androidTitle` iOS'ta okunmaz).
 2. ETİKET: başlık ve «Son Güncelleme» satırı Server `/terms` render'ının
    aynısı (`headerTitle`, `lastUpdatedLabel` + `LAST_UPDATED`).
 3. Yön tek yönlüdür: uygulama-içi kopya servis edilen metne uyar. Söz
@@ -43,7 +44,7 @@ from sunucu_kok import ortak_adaylar  # noqa: E402 — sunucu kökü tek kapıda
 
 LEGAL_REL = Path("src/features/app/legal.route.ts")
 TERMS_SWIFT = IOS_KOK / "CryptoHighway" / "NewComponents" / "Sheets" / "TermsOfUseSheet.swift"
-ANDROID_ONEK = {"en": "• On Android,", "tr": "• Android'de"}
+ANDROID_ONEK = {"en": ("On Android,", "• On Android,"), "tr": ("Android'de", "• Android'de")}
 
 
 def legal_yolu() -> Path | None:
@@ -66,7 +67,8 @@ def sunucu_terms(ts: str, dil: str) -> list[tuple[str, str, str]]:
     sabit = sunucu_sabitleri(ts)
     bolumler = []
     for num, baslik, govde in re.findall(
-        r"number: '([^']*)',\s*title: '([^']*)',\s*content: `(.*?)`,\s*\}", m.group(1), re.S
+        r"number: '([^']*)',\s*title: '([^']*)',(?:\s*androidTitle: '[^']*',)?\s*content: `(.*?)`,\s*\}",
+        m.group(1), re.S,
     ):
         def coz(x: re.Match) -> str:
             if x.group(1) not in sabit:
