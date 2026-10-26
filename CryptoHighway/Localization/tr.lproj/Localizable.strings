@@ -4665,7 +4665,7 @@
 "sk.paket.sayfa" = "Paketler";
 "sk.paket.etiket" = "PAKETLER";
 "sk.paket.baslik" = "Bir sandık aç";
-"sk.paket.alt" = "Açık oranlar, doğrulanabilir zar, açılışta %85 geri.";
+"sk.paket.alt" = "Açık oranlar, doğrulanabilir atışlar, açılışta %85 geri.";
 "sk.paket.oranlar" = "ORANLAR";
 "sk.paket.oranEksik" = "Sunucudan gelen oranların toplamı %100 değil.";
 "sk.paket.ac" = "AÇ";
@@ -4676,7 +4676,7 @@
 "sk.paket.oturum" = "Paket açmak için giriş yap.";
 "sk.paket.bos" = "Bu sunucuda paket yok.";
 "sk.paket.defter" = "SON AÇILIŞLAR";
-"sk.paket.defterBos" = "Açılışların zarı ve nonce'uyla burada görünür.";
+"sk.paket.defterBos" = "Açılışların atışı ve nonce'uyla burada görünür.";
 "sk.paket.satildi" = "geri satıldı";
 "sk.paket.kozmetik" = "Kozmetik";
 "sk.paket.magaza" = "Store paketleri";
@@ -4709,7 +4709,7 @@
 "sk.paket.hata.kapali" = "Paketler bu sunucuda henüz açık değil.";
 "sk.paket.hata.ag" = "Sunucuya ulaşılamadı. Hiçbir şey düşülmedi.";
 "sk.paket.defterBosBaslik" = "Henüz açılış yok";
-"sk.paket.defterBosKapi" = "Zar nasıl doğrulanır ›";
+"sk.paket.defterBosKapi" = "Atışlar nasıl doğrulanır ›";
 "sk.paket.bakiye" = "Bakiye";
 "sk.paket.geriAlimTutari" = "açılışta geri satış";
 "sk.paket.blurb.scroll" = "Quantum Reforge malzemeleri: Copy Scroll ve Boost Scroll.";
