@@ -71,7 +71,7 @@
 "Send code again" = "Kodu tekrar gönder";
 
 //Start View
-"accept_terms_and_privacy" = "Başla tuşuna basarak CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsın.";
+"accept_terms_and_privacy" = "Başla tuşuna basarak CryptoHighway'in **Kullanım Şartları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsın.";
 "welcome_user" = "**CryptoHighway'e hoş geldin**\n%@";
 "start_description" = "Burada gerçek para yok.\nSanal $ asla satılmaz — oyunda kazanılır.";
 "Start" = "Başla";
@@ -198,7 +198,7 @@
 "Help Center" = "Yardım Merkezi";
 "Support / Live Chat" = "Destek / Live Chat";
 "Network Test" = "Ağ Testi";
-"Terms of Use" = "Kullanım Koşulları";
+"Terms of Use" = "Kullanım Şartları";
 "Risk Disclaimer" = "Risk Sorumluluk Reddi";
 "Code of Conduct" = "Davranış Kodu";
 "Follow Us" = "Bizi Takip Et";
@@ -2379,7 +2379,7 @@
    metni [Ç]" der: Apple 3.1.2 dipnotun ANLAŞILMASINI ister. */
 "purchase.legal.autorenew" = "Aylık otomatik yenilenir. Ayarlar'dan iptal edilir. Sanal içerik — gerçek dünyada değeri yoktur.";
 "purchase.legal.onetime" = "Tek seferlik alım — abonelik yok, yenileme yok. Sanal içerik — gerçek dünyada değeri yoktur.";
-"purchase.legal.terms" = "Kullanım Koşulları";
+"purchase.legal.terms" = "Kullanım Şartları";
 "purchase.legal.privacy" = "Gizlilik Politikası";
 "purchase.orders.people.bushido" = "Still Hand";
 "purchase.orders.people.tempest" = "Stormborn";

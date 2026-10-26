@@ -92,7 +92,8 @@ REALIZE_ISTISNA = {
 HUKUKI = ("Localizable.strings", "accept_terms_and_privacy",
           # Blok 391: yalnız kesme işareti düz ' (KARAR 91; Reader 10-22 15:2x hukuki metni orkestraya verdi). Söz aynı.
           # Blok 448: hitap «sen» + gereksiz «;» kalktı (DENETIM-SOR-S-2026-10-15 S07; orkestra «ilerle»). Söz aynı.
-          "Başla tuşuna basarak CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsın.")
+          # Blok 485: belge adı tek «Kullanım Şartları» (onay 125 Y-4; Server /terms başlığı, 482).
+          "Başla tuşuna basarak CryptoHighway'in **Kullanım Şartları** ve **Gizlilik Sözleşmesi**'ni kabul etmiş sayılırsın.")
 
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 DICT_DEGER = re.compile(r"<string>(.*?)</string>", re.S)

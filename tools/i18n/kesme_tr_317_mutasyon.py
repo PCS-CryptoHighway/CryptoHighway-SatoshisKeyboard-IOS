@@ -51,8 +51,8 @@ MUTASYON = [
      '"dayLedger.clock.day" = "00:00 UTC\'de döner.";', '"dayLedger.clock.day" = "00:00 UTC’de döner.";', True),
     # Blok 391: hukuki cümle düz ' ile indi (KARAR 91), İ1 istisnası silindi → M7 ters yönü sınar.
     ("M7 hukuki cümle kıvrık ’'ye döner → K1 (istisna yok)", TR_LOC,
-     "CryptoHighway'in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**'ni",
-     "CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni", True),
+     "CryptoHighway'in **Kullanım Şartları** ve **Gizlilik Sözleşmesi**'ni",
+     "CryptoHighway’in **Kullanım Şartları** ve **Gizlilik Sözleşmesi**’ni", True),
     # Blok 390 (bakım): Server Gün Defteri düz ' ile indi (Blok 336), (b) Server-aynası istisnası
     # boş → İ2 sınanacak istisna yok. Çapalar ters yöne: iOS aynası kıvrık ’'e geri dönerse 🔴.
     ("M8 bekleyen DayLedger saat aynası yine kıvrık ’ (K2)", GUN_BEKLEYEN,

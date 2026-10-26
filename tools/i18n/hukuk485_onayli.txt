@@ -1,0 +1,5 @@
+# 485 satırları — belge adı tek «Kullanım Şartları» (onay 125 Y-4; Server 482 /terms `<h1>` = `<title>` = §1 tanımı, sk 55ecf659).
+# Sütunlar: dosya · anahtar · onay · sha256[:12] · bayt (UTF-8). Yeni söz değil: Server'ın onaylı belge adının istemci ikizi.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	accept_terms_and_privacy	onay125-Y4	9ef4c2ef7a4e	124
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Terms of Use	onay125-Y4	853bcecbbcf5	20
+CryptoHighway/Localization/tr.lproj/Localizable.strings	purchase.legal.terms	onay125-Y4	853bcecbbcf5	20

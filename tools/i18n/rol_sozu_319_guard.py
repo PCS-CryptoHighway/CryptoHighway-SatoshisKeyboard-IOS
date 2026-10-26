@@ -773,7 +773,7 @@ SWIFT_ISTISNA: dict[tuple[str, str, str], str] = {
     # Blok 480: gövde Server TERMS_TR'ye bayt bayt eşitlendi (kosullar_esitlik_480_guard) → eski dört istisna
     # (item'lar · Itemler · trade işlemi · gerçekleşen) kalktı. Aşağıdaki üçü Server baytıdır (onay 121).
     (TOS, "H1", "sonuçlanma tamamen Uygulama içinde gerçekleşir"):
-        _HUKUK + "; Server TERMS_TR §3 pazar yeri baytı (onay 121), rol «yer almak», realize değil",
+        _HUKUK + "; Server TERMS_TR §3 Pazar maddesi baytı (onay 121 · 482 «Pazar»), rol «yer almak», realize değil",
     (TOS, "TK", "Uygulama dışında satılamaz veya takas edilemez"):
         _HUKUK + "; Server TERMS_TR §4 baytı, «takas» burada barter (eşya karşılığı eşya)",
     (TOS, "TK", "satmaya veya takas etmeye çalışmak"):
