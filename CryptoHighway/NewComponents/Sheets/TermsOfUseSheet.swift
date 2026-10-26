@@ -293,7 +293,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "2.",
                 title: "UYGUNLUK (17+)",
-                content: "Uygulama, sanal parayla ticaret ve kumar temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olman gerekir. Uygulamayı kullanarak 17 yaşından büyük olduğunu ve bu Şartları kabul etmeye hukuken ehil olduğunu beyan edersin. Uygulamayı, bu tür kullanımın kısıtlandığı bir ülkede kullanıyorsan yerel mevzuata uyum senin sorumluluğundadır."
+                content: "Uygulama, sanal parayla işlem ve kumar temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olman gerekir. Uygulamayı kullanarak 17 yaşından büyük olduğunu ve bu Şartları kabul etmeye hukuken ehil olduğunu beyan edersin. Uygulamayı, bu tür kullanımın kısıtlandığı bir ülkede kullanıyorsan yerel mevzuata uyum senin sorumluluğundadır."
             ),
             TermSection(
                 number: "3.",
@@ -337,7 +337,7 @@ struct TermsOfUseSheet: View {
                 B. Yasaklı Eylemler
                 Aşağıdaki eylemlerin tespiti halinde hesap kalıcı olarak kapatılabilir:
                 • Uygulama açıkları, hile (cheat), bot veya otomasyon yazılımları kullanarak haksız kazanç sağlamak.
-                • Uygulama içi sanal birimleri (Gold/sanal $) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (Real World Trading).
+                • Uygulama içi sanal birimleri (Gold/sanal $) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (gerçek dünya işlemi).
                 • Sistemi manipüle ederek oyun verilerini değiştirmeye çalışmak.
                 """
             ),

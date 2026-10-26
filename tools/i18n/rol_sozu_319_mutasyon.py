@@ -30,6 +30,7 @@ ANTE = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
 SEFER_PENDING = KOK / "ContentPacks" / "sefer" / "Sefer.tr.strings.pending"
 COACH = KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swift"
 TOS = KOK / "CryptoHighway" / "NewComponents" / "Sheets" / "TermsOfUseSheet.swift"
+DISCLAIMER = KOK / "CryptoHighway" / "ViewModel" / "DisclaimerViewModel.swift"
 SURE = KOK / "CryptoHighway" / "Extensions&Enums" / "SureBirimi.swift"
 RT = KOK / "CryptoHighway" / "Service" / "RealTime" / "RealTimeService.swift"
 TR_DICT = LOC / "tr.lproj" / "Localizable.stringsdict"
@@ -201,7 +202,16 @@ MUTASYON = [
     ("M58 `== .tr ?` ASCII-only TR koluna «trading» (S1·T2 üçlü yolu)", SURE,
      'dil == .tr ? "\\(n) sa" : "\\(n)h"', 'dil == .tr ? "\\(n) sa trading" : "\\(n)h"', True),
     ("M59 hukuki istisnanın alıntısı kaybolur → bayat (S1)", TOS,
-     "sanal parayla ticaret ve kumar", "sanal parayla oyun ve kumar", True),
+     "gerçek bir trade işlemi", "gerçek bir oyun işlemi", True),
+    # iOS Blok 477: Server 476 hukuki sözü aynada; istisna yok → «ticaret»/«Trading»e dönüş 🔴.
+    ("M167 17+ satırı «sanal parayla ticaret»e döner (S1·T2, istisna yok)", TOS,
+     "sanal parayla işlem ve kumar", "sanal parayla ticaret ve kumar", True),
+    ("M168 §8 «(Real World Trading)»a döner (S1·T2/TD, istisna yok)", TOS,
+     "satmaya çalışmak (gerçek dünya işlemi).", "satmaya çalışmak (Real World Trading).", True),
+    ("M169 feragat «Gerçek ticaret»e döner (S1·T2, istisna yok)", DISCLAIMER,
+     "Gerçek işlem, transfer, saklama", "Gerçek ticaret, transfer, saklama", True),
+    ("M170 feragat «gerçek dünya ticaret sonucu»na döner (S1·T2, istisna yok)", DISCLAIMER,
+     "gerçek dünya işlem sonucu", "gerçek dünya ticaret sonucu", True),
     ("M60 onaylı (onay 47) koçmark satırı deftere döner (K1 ters kural)", DEFTER,
      "# bekliyor (DUZELT47), sonraki okuma. EN \"Off by default.\" orkestra hükmüyle düştü (TR değil, deftere girmez).\n",
      "# bekliyor (DUZELT47), sonraki okuma. EN \"Off by default.\" orkestra hükmüyle düştü (TR değil, deftere girmez).\n" + "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift\tCoachmarkText.tr[terminal.items].title\tİşlemin\n", True),

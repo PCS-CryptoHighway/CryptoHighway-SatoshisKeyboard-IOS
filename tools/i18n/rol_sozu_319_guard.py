@@ -762,23 +762,18 @@ HASAT_YASAK = re.compile(r"(?i)topla|TOPLA|kazanç|KAZANÇ|(?<![^\W\d_])[Kk]ar(?
 APP = KOK / "CryptoHighway"
 COACH = "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift"
 TOS = "CryptoHighway/NewComponents/Sheets/TermsOfUseSheet.swift"
-DISCLAIMER = "CryptoHighway/ViewModel/DisclaimerViewModel.swift"
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 TERNER_TR = re.compile(r'(?:\bisTR|==\s*\.tr)\s*\?\s*$')
 TAKAS = re.compile(r"[Tt]akas|TAKAS")
 _HUKUK = "hukuki metin — Reader (CLAUDE.md: hukuki metin Reader'da kalır)"
-_DISC = "Disclaimer uyum metni + Server DEFAULT_DISCLAIMERS_TR aynası (disclaimer_ayna_guard) — hukuki, Reader"
 # (dosya, kural, alıntı) → gerekçe. Alıntı o dosyanın o kurala değen bir TR literalinde durmalı.
+# iOS Blok 477 (Server 476 · onay 121 B7/B12/B13/B15): 17+ «sanal parayla işlem», §8 «(gerçek dünya işlemi)»,
+# feragat «Gerçek işlem» / «gerçek dünya işlem sonucu» → beş istisna kalktı; «ticaret»e dönerse T2/TD 🔴.
 SWIFT_ISTISNA: dict[tuple[str, str, str], str] = {
-    (TOS, "T2", "sanal parayla ticaret ve kumar"): _HUKUK,
     (TOS, "E1", "ve item'lar gerçek dünyada"): _HUKUK,
     (TOS, "E1", "oyun içi öğeler (Itemler)"): _HUKUK + " (Blok 344 eki: kesmesiz ek deseni yakaladı)",
-    (TOS, "T2", "(Real World Trading)"): _HUKUK,
-    (TOS, "TD", "(Real World Trading)"): _HUKUK + " (Blok 347 TD)",
     (TOS, "TD", "gerçek bir trade işlemi"): _HUKUK + " (Blok 347 TD)",
     (TOS, "H1", "gerçekleşen tüm işlemlerden"): _HUKUK + "; rol «olmak», realize değil",
-    (DISCLAIMER, "T2", "Gerçek ticaret, transfer, saklama"): _DISC,
-    (DISCLAIMER, "T2", "gerçek dünya ticaret sonucu"): _DISC,
 }
 # iOS Blok 339: değişen 10 coachmark alanı (KARAR 94 · 103 b/d/e · 104 c · 110 b). Onay 47'de 9'u ONAY
 # (aşağıda `ONAY47`e katılır; defterden çıktı, ters kural); `wallet.barbell` gövdesi DÜZELT → `DUZELT47`.
