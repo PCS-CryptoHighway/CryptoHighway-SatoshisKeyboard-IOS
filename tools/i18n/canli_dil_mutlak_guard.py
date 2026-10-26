@@ -46,8 +46,9 @@ HUKUKI: dict[str, str] = {}
 # "sadece oyun" oyuncuya canlı olmadığını söyler. Amaç cümlesi "for gameplay only"
 # (Server feragat aynası, `disclaimer_ayna`) bu kalıba girmez.
 AILE = re.compile(r"simulat|simülas|simüle|\bstale\b|bayat|\breplayed\b|tekrar oynatılmış|\bdemo\b"
-                  r"|(?<!for )gameplay only|yalnızca oyun\b(?!\s+i[çc]i)|sadece oyun\b(?!\s+i[çc]i)|only a game|just a game", re.I)
+                  r"|(?<!for )gameplay only|yalnızca oyun\b(?![\s-]+i[çc]i)|sadece oyun\b(?![\s-]+i[çc]i)|only a game|just a game", re.I)
 # "yalnızca oyun İÇİNDE kazanılır" yer söyler (EN "only in play"), rozet değil.
+# Blok 480: kısa çizgili «yalnızca oyun-içi para birimiyle» (Server TERMS_TR §3/§4) da yer sözüdür.
 TEK_SIM = re.compile(r"^\s*SIM\s*$")
 ANAHTAR = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')

@@ -201,13 +201,14 @@ MUTASYON = [
      'Text(isTR ? "Atla" : "Skip")', 'Text(isTR ? "Item Atla" : "Skip")', True),
     ("M58 `== .tr ?` ASCII-only TR koluna «trading» (S1·T2 üçlü yolu)", SURE,
      'dil == .tr ? "\\(n) sa" : "\\(n)h"', 'dil == .tr ? "\\(n) sa trading" : "\\(n)h"', True),
-    ("M59 hukuki istisnanın alıntısı kaybolur → bayat (S1)", TOS,
-     "gerçek bir trade işlemi", "gerçek bir oyun işlemi", True),
+    # Blok 480: Şartlar gövdesi Server TERMS_TR'ye eşitlendi → hukuki çapalar Server baytına taşındı.
+    ("M59 hukuki H1 istisnasının alıntısı kaybolur → bayat (S1)", TOS,
+     "sonuçlanma tamamen Uygulama içinde gerçekleşir", "sonuçlanma tamamen Uygulama içinde yer alır", True),
     # iOS Blok 477: Server 476 hukuki sözü aynada; istisna yok → «ticaret»/«Trading»e dönüş 🔴.
     ("M167 17+ satırı «sanal parayla ticaret»e döner (S1·T2, istisna yok)", TOS,
      "sanal parayla işlem ve kumar", "sanal parayla ticaret ve kumar", True),
     ("M168 §8 «(Real World Trading)»a döner (S1·T2/TD, istisna yok)", TOS,
-     "satmaya çalışmak (gerçek dünya işlemi).", "satmaya çalışmak (Real World Trading).", True),
+     "takas etmeye çalışmak (gerçek dünya işlemi);", "takas etmeye çalışmak (Real World Trading);", True),
     ("M169 feragat «Gerçek ticaret»e döner (S1·T2, istisna yok)", DISCLAIMER,
      "Gerçek işlem, transfer, saklama", "Gerçek ticaret, transfer, saklama", True),
     ("M170 feragat «gerçek dünya ticaret sonucu»na döner (S1·T2, istisna yok)", DISCLAIMER,
@@ -306,8 +307,8 @@ MUTASYON = [
      "<string>eşya sıralarına %d basamak</string>", "<string>trade'ler sıralarına %d basamak</string>", True),
     ("M99 Swift TR literaline «trade» (S1·TD)", COACH,
      "arasında geçiş için kartın", "arasında trade için kartın", True),
-    ("M100 hukuki TD alıntısı kaybolur → bayat (S1)", TOS,
-     "gerçek bir trade işlemi", "gerçek bir işlem", True),
+    ("M100 hukuki TK alıntısı kaybolur → bayat (S1)", TOS,
+     "Uygulama dışında satılamaz veya takas edilemez", "Uygulama dışında satılamaz veya devredilemez", True),
     # Blok 390 (bakım): Server aynası indi («İŞLEM»), TD_SERVER istisnası boş → çapalar ters yönde:
     # iOS TR'de «trade» (ek takılı biçimler dahil) geri dönerse TD 🔴.
     ("M101 çekmece «İŞLEM» yeniden TRADE olur (TD)", TR,
@@ -502,8 +503,8 @@ MUTASYON = [
      '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";', '"pair.showcase.today" = "BUGÜNÜN ITEMLARI";', True),
     ("M79 çapasız TR satırına noktalı «İtemler» (yalnız E1)", TR,
      '"Today PNL" = "Bugünün PNL\'i";', '"Today PNL" = "Bugünün İtemler PNL\'i";', True),
-    ("M80 hukuki «(Itemler)» alıntısı kaybolur → bayat (S1)", TOS,
-     "oyun içi öğeler (Itemler)", "oyun içi öğeler (eşyalar)", True),
+    ("M80 Şartlar TR'ye «item'lar» döner (S1·E1, istisna yok)", TOS,
+     "sanal eşyaları YALNIZCA", "sanal item'ları YALNIZCA", True),
     ("C16 doktrin notasyonu «ItemTerminal» başka TR satırda serbest", TR,
      '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";', '"pair.showcase.today" = "BUGÜNÜN VİTRİNİ · ItemTerminal";', False),
     # Blok 390 (bakım): Server 318 «düşüş» ile indi, ISTISNA boş (Birleşim 1022) → çapalar ters yönde:

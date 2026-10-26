@@ -770,10 +770,14 @@ _HUKUK = "hukuki metin — Reader (CLAUDE.md: hukuki metin Reader'da kalır)"
 # iOS Blok 477 (Server 476 · onay 121 B7/B12/B13/B15): 17+ «sanal parayla işlem», §8 «(gerçek dünya işlemi)»,
 # feragat «Gerçek işlem» / «gerçek dünya işlem sonucu» → beş istisna kalktı; «ticaret»e dönerse T2/TD 🔴.
 SWIFT_ISTISNA: dict[tuple[str, str, str], str] = {
-    (TOS, "E1", "ve item'lar gerçek dünyada"): _HUKUK,
-    (TOS, "E1", "oyun içi öğeler (Itemler)"): _HUKUK + " (Blok 344 eki: kesmesiz ek deseni yakaladı)",
-    (TOS, "TD", "gerçek bir trade işlemi"): _HUKUK + " (Blok 347 TD)",
-    (TOS, "H1", "gerçekleşen tüm işlemlerden"): _HUKUK + "; rol «olmak», realize değil",
+    # Blok 480: gövde Server TERMS_TR'ye bayt bayt eşitlendi (kosullar_esitlik_480_guard) → eski dört istisna
+    # (item'lar · Itemler · trade işlemi · gerçekleşen) kalktı. Aşağıdaki üçü Server baytıdır (onay 121).
+    (TOS, "H1", "sonuçlanma tamamen Uygulama içinde gerçekleşir"):
+        _HUKUK + "; Server TERMS_TR §3 pazar yeri baytı (onay 121), rol «yer almak», realize değil",
+    (TOS, "TK", "Uygulama dışında satılamaz veya takas edilemez"):
+        _HUKUK + "; Server TERMS_TR §4 baytı, «takas» burada barter (eşya karşılığı eşya)",
+    (TOS, "TK", "satmaya veya takas etmeye çalışmak"):
+        _HUKUK + "; Server TERMS_TR §8 baytı, «takas» burada barter (gerçek dünya işlemi yasağı)",
 }
 # iOS Blok 339: değişen 10 coachmark alanı (KARAR 94 · 103 b/d/e · 104 c · 110 b). Onay 47'de 9'u ONAY
 # (aşağıda `ONAY47`e katılır; defterden çıktı, ters kural); `wallet.barbell` gövdesi DÜZELT → `DUZELT47`.
