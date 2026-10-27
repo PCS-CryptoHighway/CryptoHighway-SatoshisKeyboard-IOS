@@ -1,0 +1,14 @@
+M0 (dokunulmamış ağaç)                          çıkış 0   ✓ YESIL
+M1 · O1 — Arena düello scenePhase okur             [O1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · O1 — DEBUG günlüğü scenePhase okur            [O1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M3 · Y — yorumdaki scenePhase sayılmaz             [Y] beklenen YESIL gerçek YESIL ✓
+M4 · O2 — Arcade öne gelişte görünmezken de sorar  [O2] beklenen KIRMIZI gerçek KIRMIZI ✓
+M5 · O2 — MergeFall görünürlüğü düşmez             [O2] beklenen KIRMIZI gerçek KIRMIZI ✓
+M6 · O2 — Bildirimler onChange(scenePhase)'e döner [O1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M7 · O2 — Hesap öne gelişte tazelemez              [O2] beklenen KIRMIZI gerçek KIRMIZI ✓
+M8 · O3 — Laser koşusu arka planda sürer           [O3] beklenen KIRMIZI gerçek KIRMIZI ✓
+M9 · O4 — Coins döngüsü önde mi sormaz             [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M10 · O4 — Klavye onde hep doğar                   [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M11 · O4 — AmbientBreath kapısı önü sormaz         [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M12 · O4 — Caravan öne gelişte açılmaz             [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+GERİ ALINDI                                     çıkış 0   ✓ YESIL
