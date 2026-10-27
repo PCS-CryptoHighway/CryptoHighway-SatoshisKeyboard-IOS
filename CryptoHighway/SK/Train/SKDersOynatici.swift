@@ -51,6 +51,8 @@ final class SKDersOynaticiDurumu {
     /// Son eylemin tek satırı (şeritte); yeni eylemde düşer.
     private(set) var hata: SKTrainHatasi?
     private(set) var calisiyor = false
+    /// Son `GET /sefer` okunamadı → sebebi (ritim durdu); başarılı okumada düşer.
+    private(set) var okumaHatasi: SKTrainHatasi?
     /// Sunucuya ulaşmamış tur açılışının anahtarı (yeniden denemede aynı).
     @ObservationIgnored private var bekleyenAnahtar: String?
 
@@ -88,9 +90,12 @@ final class SKDersOynaticiDurumu {
             let yeni = try await SKTrainServisi.ortak.sefer(id)
             gecisiSoyle(eski: sefer, yeni: yeni)
             RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }
+            okumaHatasi = nil
             return true
         } catch {
-            hata = SKTrainHatasi.sinifla(error)
+            let h = SKTrainHatasi.sinifla(error)
+            hata = h
+            okumaHatasi = h
             return false
         }
     }
@@ -372,13 +377,17 @@ struct SKDersOynatici: View {
         let d = durum
         return SKKalipBaglami(ders: ders, sefer: sefer, tur: d.guncelTur,
                               turAc: { karar in await d.turAc(karar) },
-                              kararVer: { turId, karar in await d.kararVer(turId, karar) })
+                              kararVer: { turId, karar in await d.kararVer(turId, karar) },
+                              okumaHatasi: d.okumaHatasi,
+                              // Ritim hata ile durduysa yeniden kurulur (görev `ritim > 0` iken önce tazeler).
+                              yenidenSor: { ritim += 1 })
     }
 
     // ── Tazeleme ritmi (WS yok) ──────────────────────────────────────────
 
     /// Sıradaki tur anına kadar bekler (en az 1, en çok 30 sn); bilinmiyorsa
-    /// ve sunucuda süren tur varsa 15 sn. Süren bir şey yoksa ya da sunucu
+    /// ve sunucuda süren tur varsa 15 sn; turu sunucu açan kalıpta (P03) tur
+    /// yokken de 15 sn. Süren bir şey yoksa ya da sunucu
     /// okunamazsa döngü biter (`istek_seli_envanter` sınıfı `hata-durur`).
     private func tazelemeRitmi() async {
         while !Task.isCancelled {
@@ -387,6 +396,9 @@ struct SKDersOynatici: View {
             if let an = SKM3Istemci.an(s.siradakiTur) {
                 bekle = min(30, max(1, an.timeIntervalSince(SKTrainZaman.simdi(Date()))))
             } else if durum.turSuruyor {
+                bekle = 15
+            } else if let k = durum.ders?.kart.kalip, SKKalipKaydi.sunucuAcar(k) {
+                // P03: çağrı 60 sn'lik pencereyle sunucuda doğar; ekran görünür + öndeyken 15 sn.
                 bekle = 15
             } else {
                 return
