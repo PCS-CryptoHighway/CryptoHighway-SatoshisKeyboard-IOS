@@ -1,3 +1,7 @@
+## 2026-10-27 · iOS Blok 494 — KARAR 57 f: TRIAL_ENDED fikstürü «Quantum Reforge» (Server 493 aynası) · dal `IOS-reforge-494`, taban **725f2379** · **push yok (onay 147 bekliyor)**
+
+- `tools/numbers/sk_deneme_toreni_probe.swift:81` sunucu satırı «gone back to the forge» → «gone back to the Quantum Reforge» (Server sk 493'ten beri bu baytı döner). Ürün kodu değişmedi. `sk_deneme_toreni_guard.py` ✅ 27 iddia / 0 düşen. Server `refinement` «Quantum Forge» istemcide ayrıştırılmıyor (Swift dize literali 0) → ayna yok.
+
 ## 2026-10-27 · iOS Blok 491 — KUYRUK (27): ⓘ EN «marketplace» → Marketplace (Server aynası) · dal `sk-ios-info-pazar-491`, taban **c8094163**, Server `sk-server-info-pazar-491` · **onay 144 ✅ (DÜZELT 0) · `sk`ye ff indi** (Server sk e4628115 üstüne)
 
 - `ayna.py --yaz` (SK_SUNUCU_WORKTREE=Server-info-pazar-491): craft + transparency EN 2 bayt + AYNA.json; TR 0. `ayna437_onayli.txt` :28 transparency.stock nasil[0] EN sha e454cf6579d2 → e51afd0e6e06 (TR onay 94-S aynı). Nöbet 499/499 ✅ · ayna_437 mutasyon 28/28 · ayna mutasyon 4/4.

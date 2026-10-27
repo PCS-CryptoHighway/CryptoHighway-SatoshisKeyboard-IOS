@@ -78,7 +78,7 @@ struct SKDenemeToreniProbe {
         bak("C3", SKKlavyeKusanma.satir(.sonuc(r3)) == .kapali, "satırsız 404 → kapalı satırı")
         let (r3b, _) = await kus(.ret(durum: 404, kod: "KEYBOARD_NOT_FOUND", satir: "Keyboard not found"))
         bak("C3", SKKlavyeKusanma.satir(.sonuc(r3b)) == .sunucu("Keyboard not found"), "sunucunun satırı aynen yazılır")
-        let (r3c, _) = await kus(.ret(durum: 409, kod: "TRIAL_ENDED", satir: "This trial keyboard has gone back to the forge"))
+        let (r3c, _) = await kus(.ret(durum: 409, kod: "TRIAL_ENDED", satir: "This trial keyboard has gone back to the Quantum Reforge"))
         bak("C3", r3c != .kusandi && !SKKlavyeKusanma.dugmeVar(.sonuc(r3c)), "409 ret kuşanma sayılmaz, satır düğmenin yerinde")
         let (r3d, _) = await kus(.ulasilamadi)
         bak("C3", r3d == .ulasilamadi && SKKlavyeKusanma.satir(.sonuc(r3d)) == .ulasilamadi, "ulaşılamadı → OFFLINE satırı")
