@@ -71,6 +71,8 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       `fiyat:` argümanı çıplak bir ad (işlem yok, ≥ 8 çizgi). Plan satırı
       yalnız cevabın `tpAtr`/`slAtr`ı seçimle `ayniKat` iken. Pencere geri
       sayımı `pencereBitisMs`ten: `flagT` 0, `FLAG_MS` yalnız kip tanıma (1).
+      429 `RATE_LIMITED_USER` (528-d1, 20/dk) → `.sinirli` tek satır; döngü
+      seyrelme kurmaz (`case .sinirli: deneme = 0`), sıradaki 5 sn tikinde sorar.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -644,6 +646,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         i = k.find(bas)
         return dengeli(k, k.index("{", i)) if i >= 0 else ""
     dongu = govde(tps, "private func onizlemeDongusu(")
+    servis_k = kodlar.get(SERVIS, "")
     etkin = govde(tps, "private var onizlemeEtkin: Bool")
     kat_tusu = govde(tps, "private func katTusu(")
     cizgi_fiyat = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", tps)
@@ -659,6 +662,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("−/+ istek atmaz", kat_tusu != "" and not re.search(r"\bTask\b|\bawait\b|onizleme|SKTrainServisi", kat_tusu)),
         ("çizgi fiyatı çıplak DTO adı", len(cizgi_fiyat) >= 8 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in cizgi_fiyat)),
         ("plan kat eşitliğiyle", "Self.ayniKat(o.tpAtr," in tps and "Self.ayniKat(o.slAtr," in tps),
+        ("429 → tek satır, sıradaki tik", "case .sinirli: deneme = 0" in dongu
+            and "case .sinirli: return .sinirli" in govde(tps, "private func onizlemeYukle(")
+            and "case (429, _): return .sinirli" in servis_k),
         ("geri sayım sunucudan", "flagT" not in tps and tps.count("FLAG_MS") == 1 and ".pencereBitisMs)" in tps and ".bitisMs)" in tps),
     ):
         if not kosul:
@@ -699,7 +705,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/10 (T14) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

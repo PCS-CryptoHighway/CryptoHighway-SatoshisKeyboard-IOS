@@ -102,6 +102,8 @@ MUTANTLAR = [
      'c.append(SKFiyatCizgisi(id: "train.tp", fiyat: f * tpKat, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP"))\n        }\n        if let f = o.secenekler?.sl'),
     ("T14-plan-kosulsuz", K, "if Self.ayniKat(o.tpAtr, izgara.degerler[tpSira ?? izgara.varsayilan], adim: adim),",
      "if true || Self.ayniKat(o.tpAtr == 0 ? 0 : 0, 0, adim: adim),"),
+    ("T14-429-seyrelme", K, "case .sinirli: deneme = 0", "case .sinirli: deneme += 1"),
+    ("T14-429-sinifsiz", T + "SKTrainServisi.swift", "        case (429, _): return .sinirli\n", ""),
     ("T14-flag-hesap", K, "                if let bitis = Self.an(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.pencereBitisMs) {",
      "                if let bitis = Self.an(i[\"flagT\"].sayi) {"),
 ]

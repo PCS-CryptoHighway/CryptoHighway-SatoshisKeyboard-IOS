@@ -1,3 +1,8 @@
+## 2026-10-27 · iOS Blok 527 (devam) — Server 528 `sk`ye indi (962b56a7): 429 kuralı · dal `sk-527-tpsltur` · **push yalnız dal**
+
+- 528-d1: önizleme ucu oyuncu başına 20/dk, aşılınca 429 `RATE_LIMITED_USER`. `SKTrainHatasi.sinirli` (her 429) → tek satır `errors.backend.rateLimited` (mevcut EN/TR bayt; yeni TR baytı 0). Önizleme döngüsü 429'da seyrelme kurmaz (`deneme = 0`), sıradaki 5 sn tikinde bir kez sorar (5 sn = 12/dk < 20). `plan.sl` > 0 sözleşmesi istemciyi değiştirmez (alan aynı).
+- T14 11. koşul (429) + 2 mutant; `istek_seli` defter notu güncellendi. Nöbet/push Server referansı artık `origin/sk` 962b56a7 (`Server-ors-506`).
+
 ## 2026-10-27 · iOS Blok 527 (devam) — TP/SL çizgileri + P01 önizleme (Server 528 `sk-528-tpsl-gorunur` 719e6f40) · dal `sk-527-tpsltur` · **push yalnız dal**
 
 - `SKTrainServisi.onizleme(seferId:tpAtr:slAtr:)` → `GET /sefer/:id/onizleme` (T8 11 uç); 404 `PREVIEW_NOT_FOUND` → `.bulunamadi`. `SKTrainModelleri`: `SKTrainP01OnizlemeDTO` (+ Kaydirici/Canli/Atr/Plan/FiyatKati/Secenekler) · `SKTrainTpSlGorunurDurumu` (ham `gorunurDurum`dan; şekil tutmazsa `nil`). T9 +2 satır (`P01OnizlemeDtoSemasi`, `TpSlGorunurDurumSemasi`) → 18 DTO; T10 probe +4 iddia (17).

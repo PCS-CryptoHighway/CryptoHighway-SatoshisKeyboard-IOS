@@ -27,7 +27,8 @@
 //     net satırı (`plan`) yalnız cevabın `tpAtr/slAtr`ı seçimle aynıysa
 //     çizilir (değilse sonraki tikte gelir). `canli`/`atr` null → OFFLINE
 //     satırı, çizgi yok. Önizleme her istekte Server'da Binance'ten mum
-//     çeker → yalnız ekran görünür + uygulama öndeyken, 5 sn'de bir.
+//     çeker → yalnız ekran görünür + uygulama öndeyken, 5 sn'de bir. Uç
+//     oyuncu başına 20/dk sınırlı (528-d1): 429 → tek satır, sıradaki tik.
 //   · Süren turda: `TurDto.gorunurDurum` (`giris` · `tp` · `sl`; P05
 //     işarette `baslangic` = girince SL'nin konacağı yer + işaret fiyatı).
 //     Geri sayım `pencereBitisMs` (işaret) / `bitisMs` (P05 pozisyon) —
@@ -113,7 +114,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         return gorunur && onde
     }
 
-    /// Kapı açıkken 5 sn'de bir; hata sürdükçe `IstekGeriCekilme` ile seyrelir;
+    /// Kapı açıkken 5 sn'de bir (Server sınırı 20/dk'nın altında); 429'da tek satır +
+    /// sıradaki tik; öteki hata sürdükçe `IstekGeriCekilme` ile seyrelir;
     /// hesap yok / modül kapalı / önizleme yok / sefer kapalı → biter.
     private func onizlemeDongusu() async {
         var deneme = 0
@@ -122,7 +124,9 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             switch await onizlemeYukle(izgara) {
             case .dolu: deneme = 0
             case .kalici: return
-            case .bos, .hata, .sinirli: deneme += 1
+            // 429 (20/dk): satır yazıldı; seyrelme döngüsü YOK — sıradaki fiyat tikinde (5 sn) bir kez.
+            case .sinirli: deneme = 0
+            case .bos, .hata: deneme += 1
             }
             let bekle = deneme == 0 ? Self.onizlemeAraligi : max(Self.onizlemeAraligi, IstekGeriCekilme.gecikme(
                 deneme: deneme, sinirli: false, rastgele: Double.random(in: 0...1)))
@@ -152,6 +156,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             onizlemeHatasi = h
             switch h {
             case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali: return .kalici
+            case .sinirli: return .sinirli
             default: return .hata
             }
         }

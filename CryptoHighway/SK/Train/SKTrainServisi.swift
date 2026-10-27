@@ -46,6 +46,9 @@ enum SKTrainHatasi: Error, Equatable {
     case modulKapali
     /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — hesap bağla.
     case hesapGerekli
+    /// 429 (`RATE_LIMITED_USER` — P01 önizlemesi oyuncu başına 20/dk, Server 528-d1).
+    /// Tek dürüst satır; çağıran ardışık istek atmaz, sıradaki tikte yeniden sorar.
+    case sinirli
     /// Ağ · adres yok · 5xx · çözülemeyen cevap.
     case ulasilamadi
 
@@ -64,6 +67,7 @@ enum SKTrainHatasi: Error, Equatable {
              (404, "PREVIEW_NOT_FOUND"): return .bulunamadi
         case (404, nil): return .modulKapali
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (429, _): return .sinirli
         default: return .ulasilamadi
         }
     }
@@ -81,6 +85,7 @@ enum SKTrainHatasi: Error, Equatable {
         case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.
         case .hesapGerekli:  return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
+        case .sinirli:       return ("errors.backend.rateLimited", "Too many attempts. Give it a minute and try again.")
         case .ulasilamadi:   return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
         }
     }
