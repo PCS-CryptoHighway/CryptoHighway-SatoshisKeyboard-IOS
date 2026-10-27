@@ -101,7 +101,7 @@ enum KanitRafi: String, CaseIterable, Identifiable {
     case yaldiz
     /// ② PERIOD SEAL — kapanan dönemde tahtada olmak; tarihi sunucu basar.
     case muhur
-    /// ① FORGE MARK — bir parçanın durduğu basamak (Paragon / Ancient / Primal).
+    /// ① REFORGE MARK — bir parçanın durduğu basamak (Paragon / Ancient / Primal).
     case forge
 
     var id: String { rawValue }
@@ -256,7 +256,7 @@ enum KanitKozmetikleri {
         }
     }
 
-    // MARK: ① FORGE MARK
+    // MARK: ① REFORGE MARK
 
     /// Çerçeve basamağa ULAŞAN parçayla açılır (`level >= esik`). Bir Primal
     /// parça üç çerçeveyi birden açar — bu bir kusur değil, basamağın

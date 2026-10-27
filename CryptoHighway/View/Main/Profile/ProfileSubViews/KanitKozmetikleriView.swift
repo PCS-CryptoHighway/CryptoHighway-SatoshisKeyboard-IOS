@@ -5,7 +5,7 @@
 //  🥇 PROOF COSMETICS — KANIT KOZMETİKLERİ SAYFASI (2026-09-10)
 //
 //  ═══ NE ═════════════════════════════════════════════════════════════════
-//  Üç raf: GILT GROUND · PERIOD SEAL · FORGE MARK. Her rafın kendi n/N
+//  Üç raf: GILT GROUND · PERIOD SEAL · REFORGE MARK. Her rafın kendi n/N
 //  sayacı ve kendi besleyicisi var; hiçbiri satılmaz; kilitli karo
 //  şartıyla görünür. Raf gövdesi `KanitRafiView` (Components/Kanit);
 //  bu dosya yalnız SAYFA kabuğudur: kaydırma + başlık.

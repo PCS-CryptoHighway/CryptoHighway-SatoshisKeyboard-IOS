@@ -22,7 +22,7 @@
 //
 //  ═══ DİL SINIFI ═══════════════════════════════════════════════════════════
 //  · `kanit.mantra` DOKTRİN DAMGASIDIR — TR tablosunda da EN kalır ([K]).
-//  · Raf adları (GILT GROUND · PERIOD SEAL · FORGE MARK) ANLATIR ⇒ çevrilir.
+//  · Raf adları (GILT GROUND · PERIOD SEAL · REFORGE MARK) ANLATIR ⇒ çevrilir.
 //  · Kanal satırları içindeki özel adlar (QUANTUM REFORGE · OMEGATSU ·
 //    LASER FOCUS AGAIN) [K] kalır; cümlenin geri kalanı çevrilir.
 //  · Fiyat / satın alma / paket / geri sayım / "son şans" dili bu tabloda

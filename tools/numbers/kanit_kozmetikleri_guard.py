@@ -6,7 +6,7 @@ KANIT KOZMETİKLERİ NÖBETİ — üç rafın on bir yasası
 
 ═══ NEYİ KORUR ══════════════════════════════════════════════════════════════
 `CryptoHighway/Components/Kanit/` üç raf çizer: GILT GROUND (yaldız) ·
-PERIOD SEAL (dönem mührü) · FORGE MARK (dövme izi). Her rafın kendi n/N
+PERIOD SEAL (dönem mührü) · REFORGE MARK (dövme izi). Her rafın kendi n/N
 sayacı ve kendi CANLI besleyicisi vardır; hiçbiri satılmaz; kilitli karo
 şartıyla görünür. Bu yüzeyin bozulma biçimleri ekranda bağırmaz — hepsi
 sessizdir ve hepsi "iyi niyetli bir satır" ile gelir:
