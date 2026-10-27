@@ -1,7 +1,17 @@
+## 2026-10-27 · iOS Blok 510 — ORS adalet kartı yerel sunuculu kare · dal `sk-510-ors-kare`, taban **29cec5fc** · orkestra 77fe0be9 · **kod değişikliği yok**
+
+- **Hüküm: 506'nın 4 sunucu satırı (`sk.ors.adalet.bekliyor` · `donus` · `hicyok` · `tutuyor/tutmuyor`) ölçülemedi.** Gerekçe 1: dev DB `cryptohighway_sk` `FeatureFlag.SK_FORGE_ENABLED` = **false** (KAPALI DOĞAR) → bütün `/sk/forge/*` uçları 404 (`skModulKapisi`); bayrak yazmak Reader'ın (orkestra kararı «2»). Gerekçe 2: test hesabı (storm_signalx_10) `SkKeyboard` 0 → bayrak açık olsa bile forge vuruşu yok, «tutuyor ✓» bu hesapla çekilemez.
+- Kurulum: kendi API `Server-ors-506` de3ae23c, PORT 3010, kendi kalıcılıksız Redis 6397 (6379/6380 değil); node sürecinin 6 PG bağlantısı `cryptohighway_sk` @5433 (ölçüldü). İmzalı Debug `SK_API_BASE=http://127.0.0.1:3010` **BUILD SUCCEEDED** (Info.plist `SKAPIBase` doğrulandı). Klon SK-ors-506 (oturumlu), `-kabukProbe -sk_ors verify`, EN+TR.
+- Kare `karne/ors-510/{tr,en}-1-acilis.png` (gitignore): kart dürüst kapalı hâl — TR «Henüz taahhüt yok — zar sunucu ister.» + «Klavye reforge işlemi bu hesapta açık değil.» / EN «No commitment yet — dice need the server.» + «Keyboard reforging isn't open on this account.»; DOĞRULA/YENİ TOHUM kapalı. API log: `GET /sk/forge/items 404` ×2, 404 dışı forge isteği 0.
+- Dev DB (o uid, salt okuma) önce/sonra **fark 0**: SkWallet 1 (clientSeed yok) · SkSeed 0 · SkRoll 0 · SkForgeLog 0 · SkKeyboard 0 · GOLD 350 · P1X MAIN 2990.
+- Not: API açılışta `initializeJobs` zamanlanmış işlerini de başlatır (kapatan env yok) — normal dev API davranışı.
+- Açık: «tutuyor ✓» karesi için bayrak (uid allowlist) + klavyeli test hesabı gerekir — ikisi de Reader'ın.
+
 ## 2026-10-27 · iOS Blok 511 — stok_gorsel palet mutantı · dal `sk-511-stok-gorsel`, taban **29cec5fc** · orkestra 77fe0be9 · **push yalnız dal**
 
 - Kök: `TARAMA_TABANI = 70`, 84 PNG varken yazılmıştı; bugün 100 PNG (RGBA 77 · paletli 23). Palet desteği sökülünce 77 okunuyor, 77 ≥ 70 → mutant kaçıyordu (karne 4/5, origin/sk'de de).
 - Düzeltme iki kapı: taban canlı sayım **100** (literal, ölçüldü) + **V1a** ağaçta duran PNG okunamıyorsa sayıdan bağımsız 🔴. İkili mutantlar her kapının tek başına yettiğini kilitler (okunamayan kapısı yokken taban 77'yi · taban 0'ken kapı 23 paletliyi yakalar). Karne **4/5 → 7/7**, kontrol yeşil; nöbet tabanda 100/100 okundu · okunamayan 0 ✅.
+
 
 ## 2026-10-27 · iOS Blok 505 — KARAR 136 dilim 4 + pre-push bütçe · dal `sk-505-ios`, taban **3dc01776** · orkestra d280ee8d · **push yalnız dal**
 
