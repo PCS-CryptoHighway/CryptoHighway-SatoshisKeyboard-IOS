@@ -37,12 +37,16 @@ struct AmbientBreath<Content: View>: View {
     /// Uygulama önde mi. `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
     /// `.background` döner (Blok 527 ölçümü) → `willResign`/`didBecomeActive` bildirimi.
     @State private var onde = UIApplication.shared.applicationState == .active
+    /// Ekranda mı (onAppear/onDisappear). Blok 529-d1 ölçümü: Item Terminal
+    /// öndeyken alttaki görünmeyen SK Terminal kökünün nefesi ~11 kare/sn sürdü.
+    @State private var gorunur = false
 
     private var gatesOpen: Bool {
         EffectsSettings.ambientOn
             && !reduceMotion
             && !ProcessInfo.processInfo.isLowPowerModeEnabled
             && onde
+            && gorunur
     }
 
     var body: some View {
@@ -65,6 +69,8 @@ struct AmbientBreath<Content: View>: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             onde = true
         }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
         #if DEBUG
         .onAppear { AmbientGate.register(screenKey) }
         .onDisappear { AmbientGate.unregister(screenKey) }

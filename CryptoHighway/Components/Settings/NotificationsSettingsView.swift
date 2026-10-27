@@ -181,9 +181,17 @@ struct NotificationsSettingsView: View {
                 // bırakıp başka uygulamaya geçip döndüğünde. Burada da
                 // yalnızca okuma kaldı; Ayarlar'dan izin verip dönen oyuncu
                 // ekranı GERÇEK durumuyla bulur.
+                //
+                // Sunucu tazelemesi YALNIZ bekleyen değişiklik yokken: kendi
+                // izin diyaloğumuzdan dönüş de `didBecomeActive` doğurur ve o
+                // an toggle'ın autosave'i (`saveDebounce`) bekliyordur —
+                // `refreshBackendData()` onu iptal edip eski sunucu haliyle
+                // toggle'ı söndürüyordu (Blok 529-d1 denetimi).
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     refreshPermissionState()
-                    refreshBackendData()
+                    if saveDebounce == nil && kayit.kayitGovdesi(ekran: ekranHali) == nil {
+                        refreshBackendData()
+                    }
                 }
             }
         }

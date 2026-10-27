@@ -45,6 +45,8 @@ struct SKCoinsGovdesi: View {
     /// Uygulama önde mi. `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
     /// `.background` döner (Blok 527 ölçümü) → `willResign`/`didBecomeActive` bildirimi.
     @State private var onde = UIApplication.shared.applicationState == .active
+    /// Defter tazeleme aralığı (sn). Blok 529-d1: 10 → 30.
+    static let aralik: Double = 30
 
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
@@ -56,19 +58,33 @@ struct SKCoinsGovdesi: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(12))
         // Defter tazelemesi yalnız ekran öndeyken (pazar tazeleme kuralı,
-        // `TerminalCaravanView.tazelemeIzni` emsali); 10 sn. Hiçbir defter
-        // gelmezse ya da 429'da aralık `IstekGeriCekilme` ile seyrelir (en az
-        // 10 sn, tavan 30 sn); bir defter gelince 10 sn'ye döner.
+        // `TerminalCaravanView.tazelemeIzni` emsali); çift başına 30 sn
+        // (Blok 529-d1 ölçümü: 10 sn'de 5 çift = 30 istek/dk → ≈ 10/dk).
+        // Hiçbir defter gelmezse ya da 429'da `IstekGeriCekilme` (taban 30 sn
+        // korunur); bir defter gelince 30 sn'ye döner.
+        // İptal edilen yükleme (onde çevrildi) hâl yazmaz; liste hâlâ hazır
+        // değilse döngü defter yerine listeyi yeniden ister — kart OFFLINE'a
+        // çivilenmez.
         .task(id: onde) {
+            while servis.yukleniyor, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
             if servis.hal != .hazir { await servis.yukle() }
             kareArgumaniyla()
             var deneme = 0
             var sinirli = false
             while !Task.isCancelled, onde {
-                let bekle = deneme == 0 ? 10 : max(10, IstekGeriCekilme.gecikme(
+                let bekle = deneme == 0 ? Self.aralik : max(Self.aralik, IstekGeriCekilme.gecikme(
                     deneme: deneme, sinirli: sinirli, rastgele: Double.random(in: 0...1)))
                 try? await Task.sleep(for: .seconds(bekle))
                 guard !Task.isCancelled, onde else { break }
+                if servis.hal != .hazir {
+                    await servis.yukle()
+                    if servis.hal == .hazir { deneme = 0; sinirli = false }
+                    else if servis.hesap { return }
+                    else { deneme += 1; sinirli = false }
+                    continue
+                }
                 switch await servis.defterleriTazele() {
                 case .dolu: deneme = 0; sinirli = false
                 case .kalici: return

@@ -75,7 +75,15 @@ struct SKStreakKoku: View {
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            if gorunur { Task { await servis.yenile() } }
+            // İzin satırı da öne gelişte yeniden okunur (Blok 529-d1): Ayarlar'dan
+            // bildirime izin verip dönen oyuncu eski «kapalı» satırını görmesin.
+            if gorunur {
+                Task {
+                    async let izin = UNUserNotificationCenter.current().notificationSettings()
+                    await servis.yenile()
+                    bildirimIzni = await izin.authorizationStatus
+                }
+            }
         }
     }
 

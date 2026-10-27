@@ -54,6 +54,9 @@ H4 🔴 Sayfalama terimindeki sabit, `StoreItemsViewModel.loadFirstPage`in
       nöbetinin PLACEHOLDER eşitlik kontrolü).
 H5 🔴 Sürücü aralığı ≥ 8 sn. Yükseltmek serbesttir (pil kazancı), DÜŞÜRMEK
       değil — 120Hz/pil bütçesi bu depoda yazılı bir yasak sınıfıdır.
+H6 🔴 (Blok 529-d1) Sürücü Timer'ı `@State` içinde tutulur; `private let`
+      yayıncı struct her yeniden kurulduğunda yenilenir ve tik hiç dolmaz.
+      H2'ye beşinci kapı `gorunur` eklendi; terimler sözcük sınırıyla aranır.
 
 ⚠ SÖZLEŞME KOŞULLUDUR, ZORUNLU DEĞİL: periyodik sürücü hiç yoksa (pull-to-
 refresh'e / push'a geçilirse) ortada kapatılacak tik de yoktur — nöbet bunu
@@ -79,6 +82,8 @@ TAZELEME_FIILI = "loadFirstPage"
 
 # Guard yükleminde bulunması ZORUNLU dört terim (her biri bir kapı).
 KAPILAR = {
+    # Blok 529-d1: gömülü gövde (Item Terminal) başka pile geçince de tik sürüyordu.
+    "gorunur": "görünüm EKRANDA mı (onAppear/onDisappear) — görünmeyen ağ isteği",
     # Blok 529: `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep `.background`
     # (Blok 527 ölçümü) — kapı hiç açılmıyordu; ön plan `willResign`/`didBecomeActive`.
     "onde": "uygulama ÖNDE mi (App Switcher / Control Center / arka plan)",
@@ -333,7 +338,8 @@ def kod_analizi(
         for terim, niye in KAPILAR.items():
             if terim == "items.count" and vm_merge:
                 continue                    # kök kapandı — vaat tutuluyor
-            if terim not in yuklem:
+            # Sözcük sınırıyla: `ondeX`/`gorunurMu` gibi başka bir ad kapı sayılmaz.
+            if not re.search(r"\b" + re.escape(terim) + r"\b", yuklem):
                 ihlaller.append(
                     f"`.onReceive({etiket})` kapısında `{terim}` YOK — {niye}."
                 )
@@ -374,6 +380,18 @@ def kod_analizi(
                     "sayfayı ölçüyor."
                 )
 
+    # ── H6: sürücü Timer'ı görünüm ömrünce SABİT (Blok 529-d1)
+    # `private let t = Timer.publish(...).autoconnect()` struct her yeniden
+    # kurulduğunda yeni yayıncı doğurur; üst görünüm aralıktan sık çizilirse
+    # `.onReceive` yeniden abone olur ve tik HİÇ ateşlemez (ölçüldü: 80 sn 0 tik).
+    if surucu:
+        for m in re.finditer(r"(?m)^[^\n]*\bTimer\.publish\s*\([^\n]*\.autoconnect\(\)", kod):
+            if "@State" not in m.group(0):
+                ihlaller.append(
+                    "Tik Timer'ı `@State` değil — struct her yeniden kurulduğunda "
+                    "yeni yayıncı, `.onReceive` yeniden abone olur, tik hiç dolmaz."
+                )
+
     # ── H5: aralık tabanı (sürücü varsa)
     if surucu:
         for m in re.finditer(r"Timer\.publish\s*\(\s*every:\s*([\d.]+)", kod):
@@ -393,12 +411,13 @@ def kod_analizi(
 _IYI = """
 struct V: View {
   @State private var onde = true
+  @State private var gorunur = false
   @State private var showSearch = false
   @State private var activeSheet: A? = nil
   private static let sayfaBoyu = 10
-  private let refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
+  @State private var refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
   private var tazelemeIzni: Bool {
-    onde && !showSearch && activeSheet == nil
+    gorunur && onde && !showSearch && activeSheet == nil
       && storeItemsVM.items.count <= Self.sayfaBoyu
   }
   var body: some View {
@@ -453,7 +472,7 @@ def vakum_kontrolu() -> str | None:
     if n != 1:
         return f"bilinen-KÖTÜ örnekte sürücü {n} sayıldı (1 olmalı)."
     metin = " | ".join(kotu)
-    eksik = [k for k in ("onde", "activeSheet", "items.count") if k not in metin]
+    eksik = [k for k in ("gorunur", "onde", "activeSheet", "items.count") if k not in metin]
     if eksik:
         return (
             "bilinen-KÖTÜ örnek (düzeltme öncesi şekil) YAKALANMADI — eksik "
@@ -462,6 +481,12 @@ def vakum_kontrolu() -> str | None:
         )
     if "limit:" not in metin:
         return "bilinen-KÖTÜ örnekte `limit:` eksikliği yakalanmadı."
+    if "`@State` değil" not in metin:
+        return "bilinen-KÖTÜ örnekte `private let` Timer (H6) yakalanmadı."
+    # `\bonde\b`: kapıda yalnız `ondeX` varsa kapı YOK sayılır.
+    _, benzer = kod_analizi(_IYI.replace("gorunur && onde &&", "gorunur && ondeX &&"), 10)
+    if not any("kapısında `onde` YOK" in i for i in benzer):
+        return "`onde` sözcük sınırıyla aranmıyor — `ondeX` kapı sayıldı."
 
     n, bos = kod_analizi(_SURUCUSUZ, 10)
     if n != 0 or bos:
@@ -522,7 +547,7 @@ def main() -> int:
             print(f"  ✕ {i}")
         print(
             "\n  Emsal kapı: TerminalCaravanView.tazelemeIzni "
-            "(onde · showSearch · activeSheet · items.count)."
+            "(gorunur · onde · showSearch · activeSheet · items.count)."
         )
         return 1
 

@@ -29,6 +29,8 @@ KLAVYE = A / "SK/Klavye/SKKlavyeKademeGorunumu.swift"
 NEFES = A / "Utils/AmbientBreath.swift"
 CARAVAN = A / "View/Main/Terminal/TerminalCaravanView.swift"
 SUNUM = A / "SK/Sunum/SKSunumPaneli.swift"
+COIN_SERVIS = A / "SK/Coin/SKCoinServisi.swift"
+STREAK = A / "SK/Ekranlar/SKStreakKoku.swift"
 
 BECOME = "        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in\n"
 
@@ -63,6 +65,31 @@ MUTASYONLAR = [
      "            && onde\n", "\n", True),
     ("M12 · O4 — Caravan öne gelişte açılmaz", "O4", CARAVAN,
      "                onde = true\n", "                _ = 0\n", True),
+    # Blok 529-d1 — denetim düzeltmeleri.
+    ("M13 · O5 — Bildirim öne gelişte autosave'i ezer", "O5", NOTIF,
+     "                    if saveDebounce == nil && kayit.kayitGovdesi(ekran: ekranHali) == nil {\n",
+     "                    if true {\n", True),
+    ("M14 · O5 — Bildirim yalnız debounce'a bakar", "O5", NOTIF,
+     "if saveDebounce == nil && kayit.kayitGovdesi(ekran: ekranHali) == nil {",
+     "if saveDebounce == nil {", True),
+    ("M15 · O6 — Coins iptali OFFLINE yazar", "O6", COIN_SERVIS,
+     "            if Task.isCancelled || error is CancellationError { return }\n", "", True),
+    ("M16 · O6 — Coins döngüsü listeyi yeniden yüklemez", "O6", COINS,
+     "                if servis.hal != .hazir {\n                    await servis.yukle()\n",
+     "                if false {\n                    await servis.yukle()\n", True),
+    ("M17 · O6 — Coins aralığı 10 sn'ye döner", "O6", COINS,
+     "    static let aralik: Double = 30\n", "    static let aralik: Double = 10\n", True),
+    ("M18 · O4 — Caravan görünürlük kapısı düşer", "O4", CARAVAN,
+     "        gorunur\n            && onde\n", "        onde\n", True),
+    ("M19 · O4 — Caravan Timer struct'a döner (tik ateşlemez)", "O4", CARAVAN,
+     "    @State private var refreshTimer = Timer.publish", "    private let refreshTimer = Timer.publish", True),
+    ("M20 · O4 — Caravan görünürlüğü hiç düşmez", "O4", CARAVAN,
+     "            .onDisappear { gorunur = false }\n", "", True),
+    ("M21 · O4 — AmbientBreath görünürlük kapısı düşer", "O4", NEFES,
+     "            && gorunur\n", "\n", True),
+    ("M22 · O7 — Streak öne gelişte izni okumaz", "O7", STREAK,
+     "                    bildirimIzni = await izin.authorizationStatus\n                }\n            }\n",
+     "                    _ = await izin.authorizationStatus\n                }\n            }\n", True),
 ]
 
 

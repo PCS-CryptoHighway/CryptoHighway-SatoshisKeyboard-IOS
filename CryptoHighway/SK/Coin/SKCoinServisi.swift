@@ -150,6 +150,11 @@ final class SKCoinServisi {
             hal = .hazir
             hesap = false
         } catch {
+            // İptal düşüş değildir (Blok 529-d1): `.task(id: onde)` çevrilince
+            // uçuştaki istek iptal olur ve `ilkDeger` boş akışta hata fırlatır.
+            // Bunu OFFLINE yazmak ağ varken kartı çiviler; hâl yazılmaz, yeni
+            // task yeniden yükler.
+            if Task.isCancelled || error is CancellationError { return }
             hal = .offline
             hesap = SKM3KokSiniflama.hesapIster(error)
             kasa = hesap ? .hesap : .offline
