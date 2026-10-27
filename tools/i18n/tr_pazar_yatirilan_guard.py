@@ -40,6 +40,11 @@ Clash "BAHİS" aynı EN "stake"in başka TR sözleriydi.
      pazar…" / "pazar yer…" 0; EN değerlerde (`en.lproj` · ⓘ EN json) ve Swift
      dize sabitlerinde "player marketplace" 0, CoachmarkEngine EN sabitlerinde
      "MarketPlace" 0. Ad tek söz: EN Marketplace · TR pazar.
+     (Blok 490 · onay 142 NOT a) EN `en.lproj` değerlerinde cümle içi küçük
+     "marketplace" 0 — EN'de ad özel addır, büyük harfle yazılır. Tür betimi
+     istisnası adıyla (`EN_TUR_BETIMI`: «Virtual in-game marketplace»);
+     istisna satırı küçük sözü kaybederse bayat 🔴. ⓘ EN json Server baytıdır
+     (ayna), hukuk Swift gövdesi Server TERMS baytıdır → burada sayılmaz.
   P6 Defter (Blok 489 · onay 142 bekler): `pazar489_onaysiz_tr.txt` her
      satırının yeni TR baytı canlı değerle bayt eşit; satır sayısı 2 (yazan
      çıkaramaz, KARAR 81 c). Onaylanınca satırlar `pazar489_onayli.txt`ye
@@ -73,6 +78,8 @@ BILGI_EN = UYG / "SK" / "Bilgi" / "icerik"
 # P5 · P6 (iOS Blok 489 · KARAR 78 c)
 ROL_TR = re.compile(r"oyuncu\s+pazar|pazar\s*yer")
 ROL_EN = re.compile(r"player\s+marketplace", re.IGNORECASE)
+EN_KUCUK = re.compile(r"(?<![/\w.])marketplace\b")
+EN_TUR_BETIMI = {"terminal.simNotice": "tür betimi «Virtual in-game marketplace» (onay 142 NOT a), rol adı değil"}
 COACH = UYG / "Components" / "Tutorial" / "CoachmarkEngine.swift"
 DEFTER_489 = KOK / "tools" / "i18n" / "pazar489_onaysiz_tr.txt"
 ONAYLI_489 = KOK / "tools" / "i18n" / "pazar489_onayli.txt"
@@ -249,6 +256,12 @@ def main() -> int:
     for k, (f, n, v) in en.items():
         if ROL_EN.search(v):
             bulgu.append(f"P5 en.lproj/{f}:{n} `{k}` \"player marketplace\" → Marketplace: {v[:90]}")
+    for k, (f, n, v) in en.items():
+        if EN_KUCUK.search(v) and k not in EN_TUR_BETIMI:
+            bulgu.append(f"P5 en.lproj/{f}:{n} `{k}` cümle içi küçük \"marketplace\" → Marketplace: {v[:90]}")
+    for k, gerekce in EN_TUR_BETIMI.items():
+        if not EN_KUCUK.search(en.get(k, ("", 0, ""))[2]):
+            bulgu.append(f"P5 bayat istisna `{k}` küçük \"marketplace\" taşımıyor — satırı sil ({gerekce})")
     for b in bilgiler:
         for yol, v in json_metinleri(json.loads(b.read_text(encoding="utf-8"))):
             if ROL_TR.search(tr_kucuk(v)):
