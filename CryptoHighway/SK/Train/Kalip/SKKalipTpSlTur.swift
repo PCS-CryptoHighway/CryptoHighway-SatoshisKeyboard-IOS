@@ -136,7 +136,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     private func p01Karti(_ izgara: Izgara) -> some View {
         SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 if let t = surenTur {
                     acikTurSatirlari(t)
                 } else {
@@ -157,39 +157,32 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     }
 
     /// TP ya da SL katı: − · değer · + (ızgaranın komşu değeri; uç değerde tuş kapalı).
+    /// Etiket soluk (etiket rolü); TP/SL rengi değerde.
     private func katSatiri(etiket: String, renk: Color, izgara: Izgara, sira: Int,
                            sec: @escaping (Int) -> Void) -> some View {
         HStack(spacing: normalizeWidth(8)) {
             Text(etiket)
                 .rdlYazi(.etiket)
-                .foregroundStyle(renk)
+                .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
             Spacer(minLength: normalizeWidth(8))
             katTusu("minus", acik: sira > 0 && !mesgul) { sec(sira - 1) }
             Text(verbatim: Self.katMetni(izgara.degerler[sira]))
                 .rdlYazi(.buyukDeger)
                 .monospacedDigit()
-                .foregroundStyle(Color.rdlMetin)
+                .foregroundStyle(renk)
                 .frame(minWidth: normalizeWidth(88))
                 .skTekSatir()
             katTusu("plus", acik: sira < izgara.degerler.count - 1 && !mesgul) { sec(sira + 1) }
         }
     }
 
-    private func katTusu(_ ikon: String, acik: Bool, eylem: @escaping () -> Void) -> some View {
-        Button {
+    private func katTusu(_ glif: String, acik: Bool, eylem: @escaping () -> Void) -> some View {
+        SKAksiyonTusu(etiket: "", ikon: .yanda(glif), bicim: .tus(golge: 3), boy: .sabit(genislik: 44, yukseklik: 44), acik: acik) {
             SFXManager.shared.haptic(.selectionChange)
             kararHatasi = nil
             eylem()
-        } label: {
-            Image(systemName: ikon)
-                .font(.system(size: normalize(14), weight: .bold))
-                .foregroundStyle(acik ? Color.rdlMetin : Color.rdlSoluk)
-                .frame(width: normalize(36), height: normalize(36))
-                .overlay(RoundedRectangle(cornerRadius: normalize(6)).stroke(Color.rdlCizgi))
         }
-        .buttonStyle(.plain)
-        .disabled(!acik)
     }
 
     private func p01Ac(_ izgara: Izgara) async {
@@ -208,7 +201,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     @ViewBuilder
     private var p05Karti: some View {
         SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 if let t = surenTur, t.durum == .bekliyor, let i = isaret(t) {
                     isaretSatirlari(t, i)
                 } else if let t = surenTur {
@@ -259,11 +252,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                                            : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
                               ikon: .yanda(long ? "arrow.up" : "arrow.down"), renk: long ? .rdlVeri : .rdlZarar,
                               bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
-                    Task { await p05Karar(t, "gir") }
+                    Task { await p05Karar(t, Self.gir) }
                 }
                 SKAksiyonTusu(etiket: AppLocale.t("common.skip", value: "Skip").buyukHarf(.dil),
                               renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
-                    Task { await p05Karar(t, "birak") }
+                    Task { await p05Karar(t, Self.birak) }
                 }
             }
         }
@@ -363,6 +356,10 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         guard let an = i["flagT"].sayi, let pencere = baglam.ders.sabitler["FLAG_MS"]?.deger.sayi else { return nil }
         return Date(timeIntervalSince1970: (an + pencere) / 1000)
     }
+
+    /// P05 karar değerleri (Server `P05OyuncuKarariSemasi`).
+    private static let gir = "gir"
+    private static let birak = "birak"
 
     // MARK: - Biçim (birim çevirisi; hesap yok)
 
