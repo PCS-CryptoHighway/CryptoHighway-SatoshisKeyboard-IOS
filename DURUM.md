@@ -1,3 +1,9 @@
+## 2026-10-28 · iOS Blok 531 Adım 0.5 (iOS tarafı) — P04 metin aynası · Server `sk-531-p04-metin` 4fcbcb1c · dal `sk-531-bolge` · **push yalnız dal; iniş Server dalından SONRA**
+
+- `SK_SUNUCU_WORKTREE=Server-531 ayna.py --i18n` → EN +16 · TR +16 `sk.train.p04.*` + `AYNA.json` (1053 → 1069 anahtar, fark 0). Görünüm kodu yok (SKKalipBolge'ye dokunulmadı); anahtarlar P04 oynatıcı oturumu içindir.
+- Yeniden yazılmayan (ölçüldü): wait → `sk.train.durum.bekliyor` · held → `sk.train.p03.tuttu` · puanlama n/m → `sk.train.p03.puan`. Yeni TR 16 → `_ortak-531-yeni-tr.txt`, Onay 156 bekliyor (Server soz-374 L4 · rol-366 P4 onaya dek kırmızı, beklenen).
+- Bu commit Server `sk-531-p04-metin`e bağlıdır: Adım 0 commit'i (202efcdd) 3ce8bd26 üstünde tek başına inebilir; bu commit Server dalı `sk`ye indikten sonra.
+
 ## 2026-10-28 · iOS Blok 531 Adım 0 — ders kartı `sunucuAcar` + P03 şeridi `turYeri` (Server 532 `origin/sk` 3ce8bd26) · dal `sk-531-bolge` · orkestra e5bc54a4 · **push yalnız dal**
 
 - **Ders kartı `sunucuAcar`:** `SKTrainDersKartiDTO.sunucuAcar: Bool` (Server `DersKartiDtoSemasi`, liste · detay · home). `SKKalipKaydi.sunucuAcar(_ kart:)` artık kartın alanını okur (eski sabit `kalip == .cagri` SİLİNDİ); tek çağıran `SKDersOynatici.tazelemeRitmi` → P02 · P03 · P05'te süren tur yokken de 15 sn ritim (T12 kapısında, yalnız `gorunur && onde`). Push kırmızısı (T9 `sunucuAcar` eksik) kapandı.

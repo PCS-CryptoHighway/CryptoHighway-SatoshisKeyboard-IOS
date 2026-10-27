@@ -5182,6 +5182,22 @@
 "sk.train.p03.geriDondu" = "FELL BACK";
 "sk.train.p03.almadigin" = "PATHS NOT TAKEN";
 "sk.train.p03.girseydin" = "HAD YOU ENTERED AT THE BREAK";
+"sk.train.p04.durum.eval" = "SCORING";
+"sk.train.p04.durum.broken" = "BROKEN";
+"sk.train.p04.durum.flat" = "NO REACTION";
+"sk.train.p04.durum.expired" = "NOT TESTED";
+"sk.train.p04.taraf.S" = "SUPPORT";
+"sk.train.p04.taraf.R" = "RESISTANCE";
+"sk.train.p04.ret.MAXZ" = "The open-zone limit is reached. One must be scored first.";
+"sk.train.p04.ret.FIYATI_KAPSIYOR" = "The zone covers the live price. Draw it above or below.";
+"sk.train.p04.ret.FIYATA_YAKIN" = "Too close to the live price. Leave at least %@ ATR.";
+"sk.train.p04.ret.TUR_DOLU" = "This round is already full. Draw again.";
+"sk.train.p04.ciz" = "Drag up or down on the chart to draw a zone.";
+"sk.train.p04.dokun" = "A single tap draws a %@ ATR zone.";
+"sk.train.p04.kalanSure" = "TIME LEFT · %@";
+"sk.train.p04.donus" = "EARLIER TURNS · %@";
+"sk.train.p04.izliyor" = "WATCHING YOUR ZONES";
+"sk.train.p04.bolge" = "ZONE %@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
