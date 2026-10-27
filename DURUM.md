@@ -5,6 +5,7 @@
 - **Nöbet:** `tr_pazar_yatirilan_guard` P5 (rol adı: TR tablo · ⓘ · paket · tüm Swift sabitleri yorum dışı; EN "player marketplace"; koçmark "MarketPlace") + P6 (defter `pazar489_onaysiz_tr.txt` 2 satır bayt eşit, yazan çıkaramaz) → mutasyon **30/30** (M20–M29 yeni). Çapalar DEVIR_489 ile taşındı: `tr_sozluk_155` · `rol_sozu_319` · `ayna_462` (onay 113 defter satırı tarihçe olarak kalır).
 - **Kanıt:** tam nöbet `SK_SUNUCU_WORKTREE=Server-hukuk-485` (origin/sk 55ecf659) **✅ 499/499** · Debug `BUILD SUCCEEDED` (generic sim, dd scratchpad) · derlenmiş .app'te yeni baytlar 2+2, eski 0 · ad taraması 0.
 - **Deneyim kabulü (kısmi):** klon `SK-pazar-489` D3FB3FE0 ← SK-ayna-485; `kareler/489/koc-terminal-adim1-tr.png` = yeni build'de Terminal koçmark turu TR 1/5. **Ölçülemedi:** 5/5 «Mağaza & Pazar» ve Mağaza rehberi (`guide.gold.i2`) kareleri — simülatör dokunuş izni verilmedi; API 3000 kapalı. Sim kapatıldı.
+- **İndi (2026-10-27):** onay 142 3/3 ONAY → defter `pazar489_onayli.txt` (2 satır; M27b ters kural, mutasyon 31/31) · `--no-ff` merge **741a1374** → `origin/sk` (11cdd7b4..741a1374), pre-push kancası ✅ 499/499 (`SK_SUNUCU_WORKTREE=Server-hukuk-485`).
 
 ## 2026-10-26 · iOS Blok 485-B — Server 482 + 485 hukuk aynası (onay 126 · 127) · dal `sk-ios-ayna-485`, taban **02f167a3** (`origin/sk`) · Server ikizi sk **55ecf659** (`Server-hukuk-485`) · Opus 5.5 · High · orkestra local_8f1eaa43
 
