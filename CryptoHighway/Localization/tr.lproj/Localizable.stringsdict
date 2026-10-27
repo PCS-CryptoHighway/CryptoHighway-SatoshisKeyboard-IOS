@@ -724,9 +724,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%1$d / %2$d açık atış tutuyor ✗</string>
+			<string>%1$d / %2$d açıklanan atış tutuyor ✗</string>
 			<key>other</key>
-			<string>%1$d / %2$d açık atış tutuyor ✗</string>
+			<string>%1$d / %2$d açıklanan atış tutuyor ✗</string>
 		</dict>
 	</dict>
 	<key>sk.ors.adalet.tutuyor</key>
@@ -740,9 +740,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%1$d / %2$d açık atış tutuyor ✓</string>
+			<string>%1$d / %2$d açıklanan atış tutuyor ✓</string>
 			<key>other</key>
-			<string>%1$d / %2$d açık atış tutuyor ✓</string>
+			<string>%1$d / %2$d açıklanan atış tutuyor ✓</string>
 		</dict>
 	</dict>
 	<key>sk.ors.merdiven.seviye</key>

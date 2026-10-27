@@ -1,3 +1,8 @@
+## 2026-10-27 · iOS Blok 506 — ORS «revealed» = «açıklanan» aynası (Server `sk-506-ors` 7b76edaf) · dal `sk-506-ors-ios`, worktree `../IOS-ors-506`, taban **3dc01776** · Opus 5.5 · orkestra local_d280ee8d · **`sk`ye BİRLEŞMEDİ**
+- `SK_SUNUCU_WORKTREE=Server-ors-506 python3 tools/sk-bilgi/ayna.py --i18n`: TR `Localizable.strings` 5 satır (`sk.ors.adalet.bekliyor` · `donus` · `hicyok` · `tutuyor` · `tutmuyor`) + `.stringsdict` 4 satır (one/other) + `AYNA.json` özetleri. EN ve başka satır dokunulmadı. Onay 152 bekliyor (Server `onaysiz.tr` 7).
+- `sk_i18n_ayna_guard` önce 🔴 (tr/ors.json + index.json bayat, stringsdict çoğul farkı) → sonra ✅ fark 0. Mutasyon `sk_i18n_ayna_mutasyon.py` 19/19 · kontrol 4/4. Server `i18n-tohum-ayna` bu ağaçla 8/8 (eski iOS ucu 3dc01776 ile A1/A4 🔴).
+- **Tuzak (ölçüldü):** `SK_SUNUCU_WORKTREE` mutlak yol verilirse köprü reddeder ve `ayna.py` SESSİZCE ana `Server/`e (bayat 5453afec) düşer → yazım 481/426/489 baytlarını GERİ alıyordu (5 satır). Geri alındı; değer yalnız kardeş klasör adı olmalı.
+
 ## 2026-10-27 · iOS Blok 494 — KARAR 57 f: TRIAL_ENDED fikstürü «Quantum Reforge» (Server 493 aynası) · dal `IOS-reforge-494`, taban **725f2379** · **push yok (onay 147 bekliyor)**
 
 - `tools/numbers/sk_deneme_toreni_probe.swift:81` sunucu satırı «gone back to the forge» → «gone back to the Quantum Reforge» (Server sk 493'ten beri bu baytı döner). Ürün kodu değişmedi. `sk_deneme_toreni_guard.py` ✅ 27 iddia / 0 düşen. Server `refinement` «Quantum Forge» istemcide ayrıştırılmıyor (Swift dize literali 0) → ayna yok.
