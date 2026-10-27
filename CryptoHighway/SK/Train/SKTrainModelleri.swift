@@ -202,6 +202,98 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     let odul: SKTrainOdulDTO?
 }
 
+// MARK: - tp-sl-tur (P01 · P05) · Blok 528
+
+/// `TpSlGorunurDurumSemasi` — `TurDto.gorunurDurum`, kalıp `tp-sl-tur`. TP/SL/giriş
+/// çizgileri ve saatler BURADAN çizilir; istemci a·ATR hesaplamaz (§3.11). Null
+/// kuralı Server'ınki: `isaret` → giriş/tp/sl/bitiş null, pencere dolu ·
+/// `pozisyon` → giriş/tp/sl dolu · `birak` → giriş = karar anı fiyatı, tp/sl null.
+/// Ham ağaçtan okunur (`gorunurDurum` Server'da kalıba özgü kayıt); şekil
+/// tutmazsa `nil` (çizgi yok, uydurma yok).
+struct SKTrainTpSlGorunurDurumu: Equatable {
+    let ders: String
+    let faz: String
+    let sembol: String
+    let yon: SKTrainSinyalYonu
+    let atr: Double
+    let giris: Double?
+    let girisMs: Double?
+    let tp: Double?
+    let sl: Double?
+    let bitisMs: Double?
+    let pencereBitisMs: Double?
+    let baslangic: Double?
+
+    init?(_ h: [String: SKHamJSON]?) {
+        guard let h, case .metin(let ders)? = h["ders"], case .metin(let faz)? = h["faz"],
+              case .metin(let sembol)? = h["sembol"], case .metin(let y)? = h["yon"],
+              let yon = SKTrainSinyalYonu(rawValue: y), let atr = h["atr"]?.sayi else { return nil }
+        self.ders = ders
+        self.faz = faz
+        self.sembol = sembol
+        self.yon = yon
+        self.atr = atr
+        giris = h["giris"]?.sayi
+        girisMs = h["girisMs"]?.sayi
+        tp = h["tp"]?.sayi
+        sl = h["sl"]?.sayi
+        bitisMs = h["bitisMs"]?.sayi
+        pencereBitisMs = h["pencereBitisMs"]?.sayi
+        baslangic = h["baslangic"]?.sayi
+    }
+}
+
+/// `P01OnizlemeDtoSemasi` (`GET /sefer/:id/onizleme`) — tur açılmadan P01 kararının
+/// sunucu sayıları. `canli` ya da `atr` null → `plan` ve `secenekler` null (dürüst
+/// OFFLINE satırı; istemci fiyat uydurmaz). `secenekler` kaydırıcının her adımının
+/// çizgi fiyatı: −/+ basışında istek atılmaz, çizgi buradan seçilir.
+struct SKTrainP01OnizlemeDTO: Decodable, Equatable {
+    struct Kaydirici: Decodable, Equatable {
+        let min: Double
+        let max: Double
+        let adim: Double
+        let varsayilan: Double
+    }
+    struct Canli: Decodable, Equatable {
+        let fiyat: Double
+        let zaman: String
+    }
+    struct Atr: Decodable, Equatable {
+        let deger: Double
+        let aralik: String
+        let mumSayisi: Int
+        let sonMumMs: Int
+    }
+    struct Plan: Decodable, Equatable {
+        let giris: Double
+        let tp: Double
+        let sl: Double
+        let adet: Double
+        let hedefNetP1x: Int
+        let stopNetP1x: Int
+        let rrBrut: Double
+        let rrNet: Double
+    }
+    struct FiyatKati: Decodable, Equatable {
+        let kat: Double
+        let fiyat: Double
+    }
+    struct Secenekler: Decodable, Equatable {
+        let tp: [FiyatKati]
+        let sl: [FiyatKati]
+    }
+
+    let ders: String
+    let sembol: String
+    let tpAtr: Double
+    let slAtr: Double
+    let kaydirici: Kaydirici
+    let canli: Canli?
+    let atr: Atr?
+    let plan: Plan?
+    let secenekler: Secenekler?
+}
+
 // MARK: - Sinyal (P02)
 
 /// `SinyalDtoSemasi`.

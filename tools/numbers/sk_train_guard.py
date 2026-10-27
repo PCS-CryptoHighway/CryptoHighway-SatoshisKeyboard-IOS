@@ -50,8 +50,8 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       kurulur; ön plan `willResign`/`didBecomeActive` bildiriminden okunur
       (`\.scenePhase` bu uygulamada hep `.background` — kullanılmaz);
       `AuthStateDidChange` dinlenir ve ders yüklemesi `uid`ye bağlıdır (başka
-      hesabın seferi kalmaz). `SKKalipTpSlTur`: kendi isteğini atmaz
-      (`SKTrainServisi` 0), P01 gövdesi yalnız `tpAtr`/`slAtr` (ATR'yi istemci
+      hesabın seferi kalmaz). `SKKalipTpSlTur`: tek isteği P01 önizlemesi
+      (`SKTrainServisi` yalnız `.ortak.onizleme` + `.istenebilir`), P01 gövdesi yalnız `tpAtr`/`slAtr` (ATR'yi istemci
       göndermez, §3.11), yerel seçim `baglam.sefer.id` değişince düşer.
   T13 ÖN PLAN (Blok 527 scenePhase ölçümü) — `\.scenePhase` bu UIKit-yaşam-
       döngülü uygulamada öndeyken de `.background` döner (ölçüldü 2026-10-27:
@@ -62,6 +62,15 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       ile kapılı, görünürlük onAppear/onDisappear, ön plan `willResign`/
       `didBecomeActive`. `SKYollar` · `SKTrainIlerleme` öne gelişte yalnız
       görünürken (`if gorunur`) yeniden sorar.
+  T14 TP/SL ÇİZGİ (Blok 527 ← Server 528) — `SKKalipTpSlTur`:
+      `GET /sefer/:id/onizleme` tek çağrı, yalnız `onizlemeYukle` içinde;
+      o yalnız `onizlemeDongusu`nden, döngü `while … onizlemeEtkin`, görev
+      `.task(id: OnizlemeAnahtari(… etkin: onizlemeEtkin))`, kapı `surenTur ==
+      nil` + `gorunur && onde` (onAppear/onDisappear + bildirim). −/+ tuşu
+      (`katTusu`) istek atmaz (Task/await/servis 0). Her `SKFiyatCizgisi(`
+      `fiyat:` argümanı çıplak bir ad (işlem yok, ≥ 8 çizgi). Plan satırı
+      yalnız cevabın `tpAtr`/`slAtr`ı seçimle `ayniKat` iken. Pencere geri
+      sayımı `pencereBitisMs`ten: `flagT` 0, `FLAG_MS` yalnız kip tanıma (1).
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -172,6 +181,9 @@ DTO_ESLEMESI = {
     (S_SEMA, "KisiselSureDtoSemasi"): "SKTrainKisiselSureDTO",
     (S_SINYAL, "P02OnizlemeDtoSemasi"): "SKTrainP02OnizlemeDTO",
     (S_SINYAL, "AcikSinyalDtoSemasi"): "SKTrainAcikSinyalDTO",
+    # Blok 528 · tp-sl-tur görünür durum + P01 önizleme
+    (S_SEMA, "TpSlGorunurDurumSemasi"): "SKTrainTpSlGorunurDurumu",
+    (S_SEMA, "P01OnizlemeDtoSemasi"): "SKTrainP01OnizlemeDTO",
 }
 # Swift'te hesaplanan (DTO alanı olmayan) özellikler — `var … {` biçimi sayılmaz.
 
@@ -589,7 +601,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("scenePhase yok", "scenePhase" not in oyn),
         ("AuthStateDidChange", ".AuthStateDidChange" in oyn),
         ("yükleme uid'ye bağlı", ".task(id: uid) { await durum.yukle() }" in oyn),
-        ("tp-sl kendi isteğini atmaz", tps != "" and "SKTrainServisi" not in tps),
+        ("tp-sl tek isteği önizleme", tps != "" and set(re.findall(r"SKTrainServisi\.\w+(?:\.\w+)?", tps))
+            <= {"SKTrainServisi.ortak.onizleme", "SKTrainServisi.istenebilir"}),
         ("P01 gövdesi tpAtr/slAtr", '"tpAtr": .sayi(' in tps and '"slAtr": .sayi(' in tps and not re.search(r'"atr"\s*:', tps)),
         ("sefer değişince seçim düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*tpSira = nil[^}]*slSira = nil", tps)),
     ):
@@ -625,6 +638,35 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             t13 += 1
     say["t13"] = t13
 
+    # T14 · TP/SL çizgileri + P01 önizleme kapısı (Blok 527 ← Server 528)
+    t14 = 0
+    def govde(k: str, bas: str) -> str:
+        i = k.find(bas)
+        return dengeli(k, k.index("{", i)) if i >= 0 else ""
+    dongu = govde(tps, "private func onizlemeDongusu(")
+    etkin = govde(tps, "private var onizlemeEtkin: Bool")
+    kat_tusu = govde(tps, "private func katTusu(")
+    cizgi_fiyat = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", tps)
+    for ad, kosul in (
+        ("önizleme tek çağrı", tps.count(".onizleme(seferId:") == 1 and "SKTrainServisi.ortak.onizleme(seferId:" in govde(tps, "private func onizlemeYukle(")),
+        ("onizlemeYukle yalnız döngüden", len(re.findall(r"\bonizlemeYukle\(", tps)) == 2 and "onizlemeYukle(" in dongu),
+        ("döngü kapısı", "while !Task.isCancelled, onizlemeEtkin {" in dongu),
+        ("görev kimliği kapılı", ".task(id: OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: onizlemeEtkin)) { await onizlemeDongusu() }" in tps),
+        ("kapı: tur yok + görünür + önde", "surenTur == nil" in etkin and "return gorunur && onde" in etkin),
+        ("görünürlük + ön plan bildirimi", bool(re.search(r"\.onAppear \{ gorunur = true \}", tps) and re.search(r"\.onDisappear \{ gorunur = false \}", tps)
+            and re.search(r"willResignActiveNotification\)\)\s*\{\s*_ in\s*onde = false", tps)
+            and re.search(r"didBecomeActiveNotification\)\)\s*\{\s*_ in\s*onde = true", tps))),
+        ("−/+ istek atmaz", kat_tusu != "" and not re.search(r"\bTask\b|\bawait\b|onizleme|SKTrainServisi", kat_tusu)),
+        ("çizgi fiyatı çıplak DTO adı", len(cizgi_fiyat) >= 8 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in cizgi_fiyat)),
+        ("plan kat eşitliğiyle", "Self.ayniKat(o.tpAtr," in tps and "Self.ayniKat(o.slAtr," in tps),
+        ("geri sayım sunucudan", "flagT" not in tps and tps.count("FLAG_MS") == 1 and ".pencereBitisMs)" in tps and ".bitisMs)" in tps),
+    ):
+        if not kosul:
+            h.append(f"T14 TP/SL ÇİZGİ: {ad} yok")
+        else:
+            t14 += 1
+    say["t14"] = t14
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -657,7 +699,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/10 (T14) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

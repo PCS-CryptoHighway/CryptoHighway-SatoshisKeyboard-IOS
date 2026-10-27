@@ -79,6 +79,30 @@ struct TrainCozumProbe {
         let (il0, h4) = coz(SKTrainIlerlemeDTO.self, #"{"seferler":[],"dersler":[],"kisiselSure":null}"#)
         iddia(il0 != nil && il0?.kisiselSure == nil, "/ilerleme kisiselSure null → nil" + (h4.isEmpty ? "" : " — \(h4.prefix(160))"))
 
+        // ── Blok 528 · P01 önizleme: canlı/ATR yok → plan/secenekler nil (OFFLINE satırı) ──
+        let kay = #""kaydirici":{"min":0.5,"max":3,"adim":0.25,"varsayilan":1.5}"#
+        let (o0, h5) = coz(SKTrainP01OnizlemeDTO.self,
+                           #"{"ders":"P01","sembol":"BTCUSDT","tpAtr":1.5,"slAtr":1.5,"# + kay
+                           + #","canli":null,"atr":null,"plan":null,"secenekler":null}"#)
+        iddia(o0 != nil && o0?.canli == nil && o0?.plan == nil && o0?.secenekler == nil,
+              "P01 önizleme null'lu çözülür → nil" + (h5.isEmpty ? "" : " — \(h5.prefix(160))"))
+        let (o1, h6) = coz(SKTrainP01OnizlemeDTO.self,
+                           #"{"ders":"P01","sembol":"BTCUSDT","tpAtr":2,"slAtr":1,"# + kay
+                           + #","canli":{"fiyat":64000.5,"zaman":"2026-10-27T10:00:00.000Z"},"#
+                           + #""atr":{"deger":120.25,"aralik":"15m","mumSayisi":14,"sonMumMs":1798000000000},"#
+                           + #""plan":{"giris":64000.5,"tp":64241,"sl":63880.25,"adet":0.0123,"hedefNetP1x":250,"stopNetP1x":-160,"rrBrut":2,"rrNet":1.56},"#
+                           + #""secenekler":{"tp":[{"kat":2,"fiyat":64241}],"sl":[{"kat":1,"fiyat":63880.25}]}}"#)
+        iddia(o1?.secenekler?.tp.first?.fiyat == 64241 && o1?.plan?.stopNetP1x == -160 && o1?.atr?.mumSayisi == 14,
+              "P01 önizleme dolu birebir" + (h6.isEmpty ? "" : " — \(h6.prefix(160))"))
+        // ── Blok 528 · tp-sl-tur gorunurDurum (ham ağaçtan) ──
+        let (g, h7) = coz([String: SKHamJSON].self,
+                          #"{"ders":"P05","faz":"isaret","sembol":"ETHUSDT","yon":"SHORT","atr":12.5,"giris":null,"girisMs":null,"#
+                          + #""tp":null,"sl":null,"bitisMs":null,"pencereBitisMs":1798000900000,"baslangic":2510.5}"#)
+        let gd = SKTrainTpSlGorunurDurumu(g)
+        iddia(gd?.yon == .short && gd?.tp == nil && gd?.pencereBitisMs == 1798000900000 && gd?.baslangic == 2510.5,
+              "gorunurDurum isaret: tp nil · pencere · başlangıç birebir" + (h7.isEmpty ? "" : " — \(h7.prefix(160))"))
+        iddia(SKTrainTpSlGorunurDurumu(["ders": .metin("P01")]) == nil, "gorunurDurum eksik şekil → nil (çizgi yok)")
+
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }

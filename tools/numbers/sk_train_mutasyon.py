@@ -84,6 +84,25 @@ MUTANTLAR = [
     ("T13-ilerleme-scenephase", T + "SKTrainIlerleme.swift", "        .onDisappear { gorunur = false }\n",
      "        .onDisappear { gorunur = false }\n        .onChange(of: scenePhase) { _, _ in }\n"),
     ("T13-ilerleme-gorunmez", T + "SKTrainIlerleme.swift", ".onAppear { gorunur = true }", ".onAppear { }"),
+    # T9/T14 · TP/SL çizgileri + P01 önizleme (Blok 527 ← Server 528)
+    ("T9-onizleme-alan", T + "SKTrainModelleri.swift", "    let secenekler: Secenekler?\n", ""),
+    ("T9-gorunur-alan", T + "SKTrainModelleri.swift", "    let pencereBitisMs: Double?\n", "    let pencereBitis: Double?\n"),
+    ("T8-onizleme-ucu", T + "SKTrainServisi.swift", 'al("/sefer/\\(seferId)/onizleme"', 'al("/sefer/\\(seferId)/onizlemeler"'),
+    ("T14-ikinci-cagri", K, "    private func p01Ac(_ izgara: Izgara) async {\n        guard !mesgul else { return }\n",
+     "    private func p01Ac(_ izgara: Izgara) async {\n        guard !mesgul else { return }\n        _ = try? await SKTrainServisi.ortak.onizleme(seferId: baglam.sefer.id, tpAtr: 1, slAtr: 1)\n"),
+    ("T14-dongu-kapisiz", K, "while !Task.isCancelled, onizlemeEtkin {", "while !Task.isCancelled {"),
+    ("T14-gorev-kapisiz", K, "etkin: onizlemeEtkin)) { await onizlemeDongusu() }", "etkin: true)) { await onizlemeDongusu() }"),
+    ("T14-kapi-onde", K, "        return gorunur && onde\n    }", "        return gorunur\n    }"),
+    ("T14-kapi-tur", K, "guard case .p01? = kip, surenTur == nil, baglam.sefer.durum == .acik", "guard case .p01? = kip, baglam.sefer.durum == .acik"),
+    ("T14-resign", K, "UIApplication.willResignActiveNotification", "UIApplication.didEnterBackgroundNotification"),
+    ("T14-tus-istek", K, "            kararHatasi = nil\n            eylem()\n",
+     "            kararHatasi = nil\n            eylem()\n            Task { await onizlemeDongusu() }\n"),
+    ("T14-cizgi-hesap", K, 'c.append(SKFiyatCizgisi(id: "train.tp", fiyat: f, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP"))\n        }\n        if let f = o.secenekler?.sl',
+     'c.append(SKFiyatCizgisi(id: "train.tp", fiyat: f * tpKat, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP"))\n        }\n        if let f = o.secenekler?.sl'),
+    ("T14-plan-kosulsuz", K, "if Self.ayniKat(o.tpAtr, izgara.degerler[tpSira ?? izgara.varsayilan], adim: adim),",
+     "if true || Self.ayniKat(o.tpAtr == 0 ? 0 : 0, 0, adim: adim),"),
+    ("T14-flag-hesap", K, "                if let bitis = Self.an(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.pencereBitisMs) {",
+     "                if let bitis = Self.an(i[\"flagT\"].sayi) {"),
 ]
 
 

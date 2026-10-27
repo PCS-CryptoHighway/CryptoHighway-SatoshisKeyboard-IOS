@@ -40,7 +40,7 @@ enum SKTrainHatasi: Error, Equatable {
     case gecersizKarar
     /// 409 `LESSON_NOT_READY` — ders yayında ama oynanamaz.
     case hazirDegil
-    /// Kodlu 404 — ders · sefer · tur yok (başkasının seferi de).
+    /// Kodlu 404 — ders · sefer · tur yok (başkasının seferi de); `PREVIEW_NOT_FOUND` (ders önizleme vermiyor).
     case bulunamadi
     /// Kodsuz 404 — `SK_TRAIN_ENABLED` kapalı.
     case modulKapali
@@ -60,7 +60,8 @@ enum SKTrainHatasi: Error, Equatable {
         case (409, "CAMPAIGN_CLOSED"): return .seferKapali
         case (400, "INVALID_DECISION"): return .gecersizKarar
         case (409, "LESSON_NOT_READY"): return .hazirDegil
-        case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"): return .bulunamadi
+        case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"),
+             (404, "PREVIEW_NOT_FOUND"): return .bulunamadi
         case (404, nil): return .modulKapali
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         default: return .ulasilamadi
@@ -136,6 +137,14 @@ final class SKTrainServisi {
     /// `GET /sefer/:id` — defter · bakiye · karne · sıradaki tur.
     func sefer(_ id: String) async throws -> SKTrainSeferDTO {
         try await al("/sefer/\(id)")
+    }
+
+    /// `GET /sefer/:id/onizleme?tpAtr=&slAtr=` (Blok 528 · P01) — tur açılmadan
+    /// TP/SL fiyatı · ATR · plan, canlı veriden. Her istek Server'da Binance'ten
+    /// mum çeker → çağıran yalnız görünür + öndeyken, seyrek sorar; −/+ basışı sormaz.
+    func onizleme(seferId: String, tpAtr: Double, slAtr: Double) async throws -> SKTrainP01OnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme", sorgu: [URLQueryItem(name: "tpAtr", value: String(tpAtr)),
+                                                           URLQueryItem(name: "slAtr", value: String(slAtr))])
     }
 
     /// `GET /sinyaller` — oyuncunun açık P02 pencereleri.

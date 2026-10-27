@@ -13,23 +13,30 @@
 //     yok (bilet kilitli); TP/SL/çıkışı sunucu yazar.
 //   · P05 (sabit `FLAG_MS`) — turu SUNUCU açar (canlı işaret, BEKLIYOR);
 //     oyuncunun tek kararı pencere içinde `{secim: "gir" | "birak"}`
-//     (`POST /tur/:id/karar`). Pencere sonu = işaret anı + `FLAG_MS` (iki
-//     sunucu sayısı; saat çevirisi, para değil).
+//     (`POST /tur/:id/karar`). Pencere sonu = `gorunurDurum.pencereBitisMs`
+//     (Server 528; istemci işaret anına süre eklemez).
 //  Her iki kipte grafik: `SKFiyatGrafigi` (terminalin tek örneği, ≤ 4 Hz,
 //  ekranda + öndeyken ister), turun sembolü.
 //
-//  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1) ═══════════════════
-//  TP/SL FİYATI, boyut, ücret, net — istemci hesaplamaz. Server bugün
-//  tp-sl-tur için `gorunurDurum` vermiyor ve P01 için tur öncesi önizleme
-//  ucu yok: TP/SL fiyat çizgisi ancak giriş ± kat × ATR hesabıyla çizilirdi
-//  → ÇİZİLMEZ (uydurma çizgi yok). Grafikte yalnız sunucunun yazdığı sayı
-//  durur: ENTRY (dolum fiyatı) ve P05 işaret fiyatı. Kapanan turun TP/SL'si,
-//  brüt/ücret/net'i karnede (`SKKarne`, `sonuc`). Çizgiler Server
-//  `gorunurDurum` (tp · sl · giriş) gelince eklenir — rapor 527.
+//  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1 · T14) ═════════════
+//  TP/SL FİYATI, boyut, ücret, net — istemci hesaplamaz. Çizgiler (Server
+//  528, terminalin stili: ENTRY düz amber · TP kesik · SL noktalı):
+//   · P01 tur yokken: `GET /sefer/:id/onizleme` — ENTRY `canli.fiyat`, TP/SL
+//     seçili katın `secenekler` fiyatı (kat eşitliğiyle SEÇİLİR, hesaplanmaz).
+//     −/+ basışı istek ATMAZ; çizgi o an `secenekler`den değişir. Stop/hedef
+//     net satırı (`plan`) yalnız cevabın `tpAtr/slAtr`ı seçimle aynıysa
+//     çizilir (değilse sonraki tikte gelir). `canli`/`atr` null → OFFLINE
+//     satırı, çizgi yok. Önizleme her istekte Server'da Binance'ten mum
+//     çeker → yalnız ekran görünür + uygulama öndeyken, 5 sn'de bir.
+//   · Süren turda: `TurDto.gorunurDurum` (`giris` · `tp` · `sl`; P05
+//     işarette `baslangic` = girince SL'nin konacağı yer + işaret fiyatı).
+//     Geri sayım `pencereBitisMs` (işaret) / `bitisMs` (P05 pozisyon) —
+//     sunucunun anı; istemci saat toplamaz.
+//  Kapanan turun brüt/ücret/net'i karnede (`SKKarne`, `sonuc`).
 //
 //  ═══ GÖRÜLDÜ (KARAR 42 d) ═════════════════════════════════════════════════
 //  P05 penceresinde `GET /sefer/:id` işareti "görüldü" damgalar; kaçırılırsa
-//  tur KACIRILDI_HATA olur. Bu görünüm kendi isteğini atmaz; sefer okuması
+//  tur KACIRILDI_HATA olur. Bu görünümün tek isteği P01 önizlemesidir; sefer okuması
 //  oynatıcının ritmidir ve o ritim yalnız ekran görünür + uygulama öndeyken
 //  döner (`SKDersOynatici.tazelemeRitmi`).
 //
@@ -55,6 +62,15 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     @State private var slSira: Int?
     @State private var mesgul = false
     @State private var kararHatasi: SKTrainHatasi?
+    /// P01 önizlemesi (Server 528) — `nil` = henüz gelmedi ya da düştü.
+    @State private var onizleme: SKTrainP01OnizlemeDTO?
+    @State private var onizlemeHatasi: SKTrainHatasi?
+    /// Ekranda mı + uygulama önde mi (bildirim; `\.scenePhase` bu uygulamada hep `.background`).
+    @State private var gorunur = false
+    @State private var onde = UIApplication.shared.applicationState == .active
+
+    /// Önizleme yoklama aralığı (her istek Server'da 500 mum çeker; sel yok).
+    static let onizlemeAraligi: TimeInterval = 5
 
     init(baglam: SKKalipBaglami) {
         self.baglam = baglam
@@ -75,7 +91,75 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             tpSira = nil
             slSira = nil
             kararHatasi = nil
+            onizleme = nil
+            onizlemeHatasi = nil
         }
+        .task(id: OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: onizlemeEtkin)) { await onizlemeDongusu() }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            onde = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            onde = true
+        }
+    }
+
+    // MARK: - P01 önizleme (Server 528)
+
+    /// Önizleme sorulabilir mi: P01 · süren tur yok · sefer açık · ekranda · önde.
+    private var onizlemeEtkin: Bool {
+        guard case .p01? = kip, surenTur == nil, baglam.sefer.durum == .acik else { return false }
+        return gorunur && onde
+    }
+
+    /// Kapı açıkken 5 sn'de bir; hata sürdükçe `IstekGeriCekilme` ile seyrelir;
+    /// hesap yok / modül kapalı / önizleme yok / sefer kapalı → biter.
+    private func onizlemeDongusu() async {
+        var deneme = 0
+        while !Task.isCancelled, onizlemeEtkin {
+            guard case .p01(let izgara)? = kip else { return }
+            switch await onizlemeYukle(izgara) {
+            case .dolu: deneme = 0
+            case .kalici: return
+            case .bos, .hata, .sinirli: deneme += 1
+            }
+            let bekle = deneme == 0 ? Self.onizlemeAraligi : max(Self.onizlemeAraligi, IstekGeriCekilme.gecikme(
+                deneme: deneme, sinirli: false, rastgele: Double.random(in: 0...1)))
+            try? await Task.sleep(for: .seconds(bekle))
+        }
+    }
+
+    private func onizlemeYukle(_ izgara: Izgara) async -> IstekGeriCekilme.Sonuc {
+        guard SKTrainServisi.istenebilir else {
+            onizleme = nil
+            onizlemeHatasi = SKM3Istemci.oturumsuz ? .hesapGerekli : .ulasilamadi
+            return .kalici
+        }
+        do {
+            let o = try await SKTrainServisi.ortak.onizleme(seferId: baglam.sefer.id,
+                                                             tpAtr: izgara.degerler[tpSira ?? izgara.varsayilan],
+                                                             slAtr: izgara.degerler[slSira ?? izgara.varsayilan])
+            if Task.isCancelled { return .kalici }
+            onizleme = o
+            onizlemeHatasi = nil
+            return .dolu
+        } catch {
+            if Task.isCancelled { return .kalici }
+            // Düşen önizlemenin eski fiyatı ekranda kalmaz (bayat çizgi yok).
+            onizleme = nil
+            let h = SKTrainHatasi.sinifla(error)
+            onizlemeHatasi = h
+            switch h {
+            case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali: return .kalici
+            default: return .hata
+            }
+        }
+    }
+
+    /// İki kat aynı ızgara adımı mı (sunucunun yankısıyla seçim karşılaştırması; fiyat hesabı değil).
+    private static func ayniKat(_ a: Double, _ b: Double, adim: Double) -> Bool {
+        abs(a - b) < adim / 1000
     }
 
     // MARK: - Kip (ders sabitlerinden)
@@ -89,6 +173,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     struct Izgara: Equatable {
         let degerler: [Double]
         let varsayilan: Int
+        /// Sunucu sabiti `TP_SL_ADIM` (kat eşitliğinin toleransı için).
+        let adim: Double
     }
 
     private var kip: Kip? {
@@ -98,7 +184,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             let d = Array(stride(from: enAz, through: enCok + adim / 1000, by: adim))
             let v = s["TP_SL_VARSAYILAN"]?.deger.sayi
             let i = v.flatMap { v in d.firstIndex { abs($0 - v) < adim / 1000 } } ?? 0
-            return d.isEmpty ? nil : .p01(Izgara(degerler: d, varsayilan: i))
+            return d.isEmpty ? nil : .p01(Izgara(degerler: d, varsayilan: i, adim: adim))
         }
         if s["FLAG_MS"]?.deger.sayi != nil { return .p05 }
         return nil
@@ -118,16 +204,54 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         return nil
     }
 
-    /// Yalnız sunucunun yazdığı fiyatlar: giriş dolumu · P05 işaret fiyatı.
+    /// Yalnız sunucunun yazdığı fiyatlar (T14: `fiyat:` hep bir DTO alanı, işlem yok).
+    /// Süren tur → `gorunurDurum`; yoksa (eski sunucu) dolum + işaret fiyatı.
+    /// P01 tur yokken → önizlemenin canlı fiyatı + seçili katın `secenekler` fiyatı.
     private var cizgiler: [SKFiyatCizgisi] {
-        guard let t = surenTur else { return [] }
+        let entry = AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")
         var c: [SKFiyatCizgisi] = []
-        if let g = t.dolumlar.first, let f = Double(g.fiyat) {
-            c.append(SKFiyatCizgisi(id: "train.entry", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz,
-                                    baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")))
-        } else if let f = isaret(t)?["flagP"].sayi {
-            c.append(SKFiyatCizgisi(id: "train.flag", fiyat: f, renkHex: SKTemaHex.amber, stil: .kesik,
-                                    baslik: AppLocale.t("sk.train.p02.kural.kapanis", value: "SIGNAL CLOSE")))
+        if let t = surenTur {
+            let flag = isaret(t)?["flagP"].sayi
+            if let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum) {
+                if let f = g.giris {
+                    c.append(SKFiyatCizgisi(id: "train.entry", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz, baslik: entry))
+                }
+                if let f = g.tp {
+                    c.append(SKFiyatCizgisi(id: "train.tp", fiyat: f, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP"))
+                }
+                if let f = g.sl {
+                    c.append(SKFiyatCizgisi(id: "train.sl", fiyat: f, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
+                }
+                if g.faz == "isaret" {
+                    if let f = flag {
+                        c.append(SKFiyatCizgisi(id: "train.flag", fiyat: f, renkHex: SKTemaHex.amber, stil: .kesik,
+                                                baslik: AppLocale.t("sk.train.p02.kural.kapanis", value: "SIGNAL CLOSE")))
+                    }
+                    // Girince SL'nin konacağı yer (Server: `baslangic` = hareketin başı).
+                    if let f = g.baslangic {
+                        c.append(SKFiyatCizgisi(id: "train.baslangic", fiyat: f, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
+                    }
+                }
+            } else if let d = t.dolumlar.first, let f = Double(d.fiyat) {
+                c.append(SKFiyatCizgisi(id: "train.entry", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz, baslik: entry))
+            } else if let f = flag {
+                c.append(SKFiyatCizgisi(id: "train.flag", fiyat: f, renkHex: SKTemaHex.amber, stil: .kesik,
+                                        baslik: AppLocale.t("sk.train.p02.kural.kapanis", value: "SIGNAL CLOSE")))
+            }
+            return c
+        }
+        guard case .p01(let izgara)? = kip, let o = onizleme else { return c }
+        if let f = o.canli?.fiyat {
+            c.append(SKFiyatCizgisi(id: "train.entry", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz, baslik: entry))
+        }
+        let adim = izgara.adim
+        let tpKat = izgara.degerler[tpSira ?? izgara.varsayilan]
+        let slKat = izgara.degerler[slSira ?? izgara.varsayilan]
+        if let f = o.secenekler?.tp.first(where: { Self.ayniKat($0.kat, tpKat, adim: adim) })?.fiyat {
+            c.append(SKFiyatCizgisi(id: "train.tp", fiyat: f, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP"))
+        }
+        if let f = o.secenekler?.sl.first(where: { Self.ayniKat($0.kat, slKat, adim: adim) })?.fiyat {
+            c.append(SKFiyatCizgisi(id: "train.sl", fiyat: f, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
         }
         return c
     }
@@ -144,6 +268,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                               izgara: izgara, sira: tpSira ?? izgara.varsayilan) { tpSira = $0 }
                     katSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), renk: .rdlZarar,
                               izgara: izgara, sira: slSira ?? izgara.varsayilan) { slSira = $0 }
+                    onizlemeSatirlari(izgara)
                     SKAksiyonTusu(etiket: AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG"),
                                   ikon: .yanda("arrow.up"), renk: .rdlVeri,
                                   bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
@@ -182,6 +307,38 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             SFXManager.shared.haptic(.selectionChange)
             kararHatasi = nil
             eylem()
+        }
+    }
+
+    /// Önizlemenin sunucu sayıları: stop · hedef (fiyat + net) · ATR. Plan yalnız
+    /// cevabın katları seçimle aynıysa (−/+ sonrası sonraki tikte gelir).
+    /// `canli`/`atr` null → tek OFFLINE satırı (uydurma sayı yok).
+    @ViewBuilder
+    private func onizlemeSatirlari(_ izgara: Izgara) -> some View {
+        let dil = AppLocale.paraDili
+        let adim = izgara.adim
+        if let o = onizleme {
+            if let p = o.plan {
+                if Self.ayniKat(o.tpAtr, izgara.degerler[tpSira ?? izgara.varsayilan], adim: adim),
+                   Self.ayniKat(o.slAtr, izgara.degerler[slSira ?? izgara.varsayilan], adim: adim) {
+                    VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                        SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
+                                         deger: SKSanalDolar.fiyat(p.sl, dil: dil) + " · " + Self.pnl(p.stopNetP1x, dil),
+                                         degerRengi: Self.pnlRengi(p.stopNetP1x))
+                        SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
+                                         deger: SKSanalDolar.fiyat(p.tp, dil: dil) + " · " + Self.pnl(p.hedefNetP1x, dil),
+                                         degerRengi: Self.pnlRengi(p.hedefNetP1x))
+                    }
+                }
+            } else {
+                SKYuzeyDurumu(metin: SKTrainHatasi.fiyatYok.metin, renk: .rdlZarar)
+            }
+            if let a = o.atr, let n = baglam.ders.sabitler["ATRN"]?.deger.sayi {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", SKSayi.sayi(n, hane: 0, dil: dil)),
+                                 deger: SKSanalDolar.fiyat(a.deger, dil: dil))
+            }
+        } else if let h = onizlemeHatasi {
+            SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
         }
     }
 
@@ -225,7 +382,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: normalizeWidth(8))
-                if let bitis = pencereBitisi(i) {
+                if let bitis = Self.an(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.pencereBitisMs) {
                     Text(AppLocale.t("sk.train.p02.kesme", value: "ENTRY LIMIT"))
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
@@ -301,6 +458,16 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: 0)
+                // P05 pozisyon/bırak: süre sonu sunucunun `bitisMs`i (P01'de null → yok).
+                if let bitis = Self.an(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.bitisMs) {
+                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                        Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
+                            .rdlYazi(.satirMetni)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.rdlSoluk)
+                            .skTekSatir()
+                    }
+                }
             }
             if let k = t.karar["tpAtr"]?.sayi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"), deger: Self.katMetni(k),
@@ -351,10 +518,9 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         return i
     }
 
-    /// Pencere sonu = işaret anı + ders sabiti `FLAG_MS` (iki sunucu sayısı; ms → an).
-    private func pencereBitisi(_ i: SKHamJSON) -> Date? {
-        guard let an = i["flagT"].sayi, let pencere = baglam.ders.sabitler["FLAG_MS"]?.deger.sayi else { return nil }
-        return Date(timeIntervalSince1970: (an + pencere) / 1000)
+    /// Sunucunun ms anı → `Date` (birim çevirisi; toplama yok).
+    private static func an(_ ms: Double?) -> Date? {
+        ms.map { Date(timeIntervalSince1970: $0 / 1000) }
     }
 
     /// P05 karar değerleri (Server `P05OyuncuKarariSemasi`).
@@ -372,6 +538,20 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     private static func dolar(_ sent: Int) -> String {
         SKSanalDolar.metin(Double(sent) / 100, dil: AppLocale.paraDili)
     }
+
+    private static func pnl(_ sent: Int, _ dil: SKParaDili) -> String {
+        SKSanalDolar.pnl(Double(sent) / 100, dil: dil)
+    }
+
+    private static func pnlRengi(_ sent: Int) -> Color {
+        skParaYonRengi(Double(sent) / 100)
+    }
+}
+
+/// Önizleme görevinin kimliği: sefer değişince ya da kapı açılıp kapanınca yeniden kurulur.
+private struct OnizlemeAnahtari: Equatable {
+    let sefer: String
+    let etkin: Bool
 }
 
 /// Ders sabitleri kalıbın iki kipinden birini söylemiyorsa: tek dürüst satır.
