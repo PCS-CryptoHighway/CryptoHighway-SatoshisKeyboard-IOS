@@ -36,6 +36,7 @@
 //  (`RDLMotion.reveal`); geri sayım yalnız görünen şerit satırında.
 //
 
+import FirebaseAuth
 import SwiftUI
 
 // MARK: - Durum
@@ -217,10 +218,18 @@ struct SKDersOynatici: View {
     let dersId: String
 
     @Environment(\.skKabukIcinde) private var kabukIcinde
-    @Environment(\.scenePhase) private var sahne
     @State private var durum: SKDersOynaticiDurumu
     /// Öne gelişte artar → tazeleme görevi baştan kurulur.
     @State private var ritim = 0
+    /// Ritim YALNIZ ekran görünür + uygulama öndeyken döner (Blok 527): P05
+    /// penceresinde `GET /sefer/:id` "görüldü" damgalar (KARAR 42 d) — arkada
+    /// ya da örtülüyken atılan okuma kaçırmayı oyuncu hatasına çevirirdi.
+    /// ⚠ `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep `.background`
+    /// döner (`SKFiyatGrafigi` notu) — bildirim okunur.
+    @State private var gorunur = false
+    @State private var onde = UIApplication.shared.applicationState == .active
+    /// Oturum değişimi (Blok 527, web/RN denetimi): başka hesabın seferi kalmaz.
+    @State private var uid = Auth.auth().currentUser?.uid
 
     init(dersId: String) {
         self.dersId = dersId
@@ -259,15 +268,32 @@ struct SKDersOynatici: View {
             .padding(.bottom, AltSeritAcikligi.pay)
         }
         .skM3KokZemini()
-        .task { await durum.yukle() }
-        .task(id: RitimAnahtari(sefer: durum.sefer?.id, sayac: ritim)) {
+        .task(id: uid) { await durum.yukle() }
+        .task(id: RitimAnahtari(sefer: durum.sefer?.id, sayac: ritim, etkin: gorunur && onde)) {
+            guard gorunur && onde else { return }
             if ritim > 0 { await durum.tazele() }
             await tazelemeRitmi()
         }
-        .onChange(of: sahne) { _, yeni in
-            // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).
-            if yeni == .active { ritim += 1 }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            onde = false
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).
+            onde = true
+            ritim += 1
+            oturumuDenetle()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .AuthStateDidChange)) { _ in oturumuDenetle() }
+    }
+
+    /// Hesap değiştiyse eski seferin durumu atılır, ders yeni hesapla okunur.
+    private func oturumuDenetle() {
+        let yeni = Auth.auth().currentUser?.uid
+        guard yeni != uid else { return }
+        durum = SKDersOynaticiDurumu(dersId: dersId)
+        uid = yeni
     }
 
     // ── 1. Ders kartı ────────────────────────────────────────────────────
@@ -377,4 +403,5 @@ struct SKDersOynatici: View {
 private struct RitimAnahtari: Equatable {
     let sefer: String?
     let sayac: Int
+    let etkin: Bool
 }

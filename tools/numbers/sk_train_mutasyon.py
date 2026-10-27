@@ -58,6 +58,21 @@ MUTANTLAR = [
     ("R4-geri-iskelet", T + "SKTrainKoku.swift", "        .skM3KokZemini()\n",
      "        .skM3KokZemini()\n        .overlay { SKTrainKokIskeleti(dilAnahtari: \"sk.cip.train\", baslik: \"X\", bilgi: nil, durum: .bos) }\n"),
     ("R4-yeni-iskelet", T + "Kalip/SKKalipTasfiye.swift", "SKKalipIskeleti()", "SKKalipIskeleti()\n        let _ = SKTrainKokIskeleti(dilAnahtari: \"sk.cip.train\", baslik: \"X\", bilgi: nil, durum: .bos)"),
+    # TI-3a (Blok 527): iskelet geri gelirse mandalda yok = KIRMIZI.
+    ("R4-tpsl-iskelet", T + "Kalip/SKKalipTpSlTur.swift", "case nil: SKTpSlKipYok()", "case nil: SKKalipIskeleti()"),
+    # T12 · görüldü + oturum (Blok 527)
+    ("T12-ritim-kapisiz", T + "SKDersOynatici.swift", "            guard gorunur && onde else { return }\n", ""),
+    ("T12-ritim-etkin", T + "SKDersOynatici.swift", "etkin: gorunur && onde)", "etkin: onde)"),
+    ("T12-gorunmez", T + "SKDersOynatici.swift", ".onDisappear { gorunur = false }", ".onDisappear { }"),
+    ("T12-scenephase", T + "SKDersOynatici.swift", "    @State private var gorunur = false\n",
+     "    @State private var gorunur = false\n    @Environment(\\.scenePhase) private var sahne\n"),
+    ("T12-resign", T + "SKDersOynatici.swift", "UIApplication.willResignActiveNotification", "UIApplication.didEnterBackgroundNotification"),
+    ("T12-auth", T + "SKDersOynatici.swift", "publisher(for: .AuthStateDidChange)", "publisher(for: .NSCalendarDayChanged)"),
+    ("T12-uid", T + "SKDersOynatici.swift", ".task(id: uid) { await durum.yukle() }", ".task { await durum.yukle() }"),
+    ("T12-kendi-istek", T + "Kalip/SKKalipTpSlTur.swift", "    private func p01Ac(", "    private func yokla() async { _ = try? await SKTrainServisi.ortak.sinyaller() }\n\n    private func p01Ac("),
+    ("T12-atr-govde", T + "Kalip/SKKalipTpSlTur.swift", '"slAtr": .sayi(izgara.degerler[slSira ?? izgara.varsayilan]),',
+     '"slAtr": .sayi(izgara.degerler[slSira ?? izgara.varsayilan]),\n            "atr": .sayi(1),'),
+    ("T12-secim-kalir", T + "Kalip/SKKalipTpSlTur.swift", "            tpSira = nil\n            slSira = nil\n", ""),
 ]
 
 

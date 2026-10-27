@@ -44,6 +44,15 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       (EN «SIZE» · TR «BÜYÜKLÜK»); çıplak çağrı 0. Ortak `SKKotasyonSatiri`
       büyük harfe çevirmez (40+ kullanıcı) · tablo baytı `Size`/`Büyüklük`
       aynı kalır (Terminal maliyet dökümü cümle biçimli, ayrı rol).
+  T12 GÖRÜLDÜ · OTURUM (Blok 527 · KARAR 42 d; web/RN Train denetiminin iki
+      hatası iOS'ta olmasın) — `SKDersOynatici`: sefer ritmi (`GET /sefer`
+      P05 penceresinde "görüldü" damgalar) YALNIZ `gorunur && onde` iken
+      kurulur; ön plan `willResign`/`didBecomeActive` bildiriminden okunur
+      (`\.scenePhase` bu uygulamada hep `.background` — kullanılmaz);
+      `AuthStateDidChange` dinlenir ve ders yüklemesi `uid`ye bağlıdır (başka
+      hesabın seferi kalmaz). `SKKalipTpSlTur`: kendi isteğini atmaz
+      (`SKTrainServisi` 0), P01 gövdesi yalnız `tpAtr`/`slAtr` (ATR'yi istemci
+      göndermez, §3.11), yerel seçim `baglam.sefer.id` değişince düşer.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -131,7 +140,6 @@ ROUTER_PARCALARI = [
 ISKELET_KOKLER = {
 }
 ISKELET_KALIPLAR = {
-    "SKKalipTpSlTur.swift": "TI-3a",
     "SKKalipCagri.swift": "TI-3c",
     "SKKalipBolge.swift": "TI-3d",
     "SKKalipZamanaYayma.swift": "TI-3e",
@@ -561,6 +569,27 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             h.append(f"T11 SİNYAL ETİKETİ: {ev.parent.name} `sk.terminal.k.size` = {d.group(1) if d else None!r} (beklenen {beklenen!r}; bayt değişmez)")
     say["etiket"] = buyuk
 
+    # T12 · görüldü + oturum (Blok 527)
+    t12 = 0
+    oyn = kodlar.get(TRAIN / "SKDersOynatici.swift", "")
+    tps = kodlar.get(TRAIN / "Kalip" / "SKKalipTpSlTur.swift", "")
+    for ad, kosul in (
+        ("ritim `gorunur && onde` kapısı", re.search(r"\.task\(id: RitimAnahtari\([^)]*etkin: gorunur && onde\)\)\s*\{\s*guard gorunur && onde else \{ return \}", oyn)),
+        ("görünürlük onAppear/onDisappear", re.search(r"\.onAppear \{ gorunur = true \}", oyn) and re.search(r"\.onDisappear \{ gorunur = false \}", oyn)),
+        ("ön plan bildirimi", "willResignActiveNotification" in oyn and "didBecomeActiveNotification" in oyn),
+        ("scenePhase yok", "scenePhase" not in oyn),
+        ("AuthStateDidChange", ".AuthStateDidChange" in oyn),
+        ("yükleme uid'ye bağlı", ".task(id: uid) { await durum.yukle() }" in oyn),
+        ("tp-sl kendi isteğini atmaz", tps != "" and "SKTrainServisi" not in tps),
+        ("P01 gövdesi tpAtr/slAtr", '"tpAtr": .sayi(' in tps and '"slAtr": .sayi(' in tps and not re.search(r'"atr"\s*:', tps)),
+        ("sefer değişince seçim düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*tpSira = nil[^}]*slSira = nil", tps)),
+    ):
+        if not kosul:
+            h.append(f"T12 GÖRÜLDÜ/OTURUM: {ad} yok")
+        else:
+            t12 += 1
+    say["t12"] = t12
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -593,7 +622,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 
