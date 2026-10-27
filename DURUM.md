@@ -50,6 +50,13 @@
 - 528-d1: önizleme ucu oyuncu başına 20/dk, aşılınca 429 `RATE_LIMITED_USER`. `SKTrainHatasi.sinirli` (her 429) → tek satır `errors.backend.rateLimited` (mevcut EN/TR bayt; yeni TR baytı 0). Önizleme döngüsü 429'da seyrelme kurmaz (`deneme = 0`), sıradaki 5 sn tikinde bir kez sorar (5 sn = 12/dk < 20). `plan.sl` > 0 sözleşmesi istemciyi değiştirmez (alan aynı).
 - T14 11. koşul (429) + 2 mutant; `istek_seli` defter notu güncellendi. Nöbet/push Server referansı artık `origin/sk` 962b56a7 (`Server-ors-506`).
 
+## 2026-10-27 · TF 2012 YÜKLENDİ (sk @ `670b49cc` = Blok 527 çizgiler/önizleme + 529 scenePhase + 530 cagri; orkestra local_e5bc54a4)
+- **Yükleme:** orkestra `SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2012 bash scripts/testflight.sh` @ merge `2e5b735f` (yerel 7fa650ab + origin/sk 670b49cc) → ARCHIVE + EXPORT SUCCEEDED 23:02, `tools/numbers/teslim-log/export-2012-20261027T195909Z.txt`; SKAPIBase=http://192.168.1.123:3000. Anahtarlık bu kez asılmadı.
+- **ASC:** `node ../M0/asc/asc-oku.cjs` → `build 2.0 2012 VALID internal:IN_BETA_TESTING`.
+- **Yerel API:** ana Server ff 1d1e4ba5 (migration farkı 0), `/health` 200.
+- **ÖLÇÜLEMEDİ:** açılış ölçümü bu build'de koşulmadı; elle dokunma/kaydırma (sim izni yok); P01/P03/P05 oynatıcı kareleri. Reader «at» dedi (2011 emsali).
+- Bilinen: MARKET grafik 30 sn çark + feragat şeridi; Profil High Water başlık = değer; 529 NOT: saveDebounce nil'lenmiyor.
+
 ## 2026-10-27 · TF 2011 YÜKLENDİ (sk @ `5a6d6c37` = Blok 509–527; orkestra local_77fe0be9)
 - **Yükleme:** orkestra `SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2011 bash scripts/testflight.sh` @ `5a6d6c37` → ARCHIVE + EXPORT SUCCEEDED 17:12, `tools/numbers/teslim-log/export-2011-20261027T140955Z.txt`; arşivde SKAPIBase=http://192.168.1.123:3000. İlk iki deneme codesign anahtarlık onayında asıldı; Reader Mac başında «Always Allow».
 - **Ön kontrol:** 499 nöbet ✅; açılış hang (Release, 3×45 s, f6224ed8) 717/564/547 ms (2009: 985/855/824). Yerel API ana Server 962b56a7.

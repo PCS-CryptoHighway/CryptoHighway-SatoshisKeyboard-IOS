@@ -287,7 +287,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2011;
+				CURRENT_PROJECT_VERSION = 2012;
 				SK_API_BASE = "http://localhost:3000";
 				SK_BONJOUR_KESFI = YES;
 				DEVELOPMENT_TEAM = CB27R6K37R;
@@ -330,7 +330,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2011;
+				CURRENT_PROJECT_VERSION = 2012;
 				SK_API_BASE = "";
 				SK_BONJOUR_KESFI = NO;
 				DEVELOPMENT_TEAM = CB27R6K37R;
