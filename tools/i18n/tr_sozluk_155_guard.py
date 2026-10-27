@@ -201,6 +201,11 @@ DEGISEN_EN: dict[tuple[str, str], str] = {
     ("SKLfk.strings", "lfk.forge.closed"): "+ and reforge open with Quantum Reforge's verifiable dice",
     ("SKUyanis.strings", "uyanis.kimlik.ai"): "The Paragon was on loan for the strike. Reforge your own to keep it.",
 }
+# iOS Blok 489 (DERSLER KARAR 78 c; orkestra ffeacdcc): «oyuncu pazarı» / "player marketplace" → pazar /
+# Marketplace. Çapa yeni bayta taşınır; yeni TR bayt `pazar489_onaysiz_tr.txt` defterinde (tr_pazar_yatirilan_guard
+# P6) onay 142'yi bekler. «reforge» sözü (KARAR 57 f) aynen.
+DEGISEN_TR[(L, "guide.gold.i2")] = "Reforge bedeli + pazarın para birimi"
+DEGISEN_EN[(L, "guide.gold.i2")] = "Used for reforge cost + Marketplace currency"
 # Swift yedek sözlüğünde aynı anahtarın EN'i (dosya → anahtarlar)
 YEDEK_ANAHTAR = {
     "KanitMetin.swift": ["kanit.shelf.forge", "kanit.gate.forge", "kanit.a11y.gate.forge"],

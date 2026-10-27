@@ -105,7 +105,7 @@ enum CoachmarkText {
         "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ düğmeye dokun."),
         "terminal.items": ("İşlemin", "Bu kartlar ne ödediğini ve ne aldığını gösterir."),
         "terminal.action": ("Miktar & Onayla", "Tuş takımından miktarı gir, sonra Onayla. Her şey oyun içi — yalnızca sanal para."),
-        "terminal.store": ("Mağaza & Pazar", "Sanal eşyalara ve oyuncu pazarına buradan göz at."),
+        "terminal.store": ("Mağaza & Pazar", "Sanal eşyalara ve pazara buradan göz at."),
         // Pro
         "pro.coin": ("Coin Seç", "BTC, ETH ve SOL piyasaları arasında geçiş yap."),
         "pro.chart": ("Canlı Grafik", "Fiyat, zaman aralıkları ve mum grafiği. Canlı veri Binance'ten — sanal para, gerçek işlem yok."),
@@ -243,7 +243,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "terminal.store",
                     title: "Store & Market",
-                    body: "Browse virtual items and the player marketplace down here.",
+                    body: "Browse virtual items and the Marketplace down here.",
                     scrollID: "storeSection"
                 ),
             ]

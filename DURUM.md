@@ -1,3 +1,11 @@
+## 2026-10-27 · iOS Blok 489 — KARAR 78 c kalanı: «oyuncu pazarı» / "player marketplace" → pazar / Marketplace · dal `sk-ios-pazar-489`, taban **11cdd7b4** (`origin/sk`) · Opus 5.5 · orkestra ffeacdcc · **`sk`ye BİRLEŞMEDİ · push yok (onay 142 bekliyor)**
+
+- **Ölçüm (sk 11cdd7b4, oyun metni):** TR «oyuncu pazar…» 2 (`guide.gold.i2` · CoachmarkEngine `terminal.store` gövdesi) · EN "player marketplace" 2 (aynı iki yer) · EN "MarketPlace" değer 0 · TR "Marketplace"/«Pazar Yeri»/«pazar yeri» değer 0 (yorumlar ve kod adları sayılmadı). EN küçük harf "marketplace" cümle içinde 8 değer (en.lproj; 2 EN-literal anahtar dahil) → KARAR 78 TR için «cümlede pazar» der, EN için ayrı hüküm yok; dokunulmadı, rapora NOT.
+- **Yazıldı** (234bfff5): 4 satır; anahtar/kod adı aynı. Brifteki «Reforge reforge» tekrarı `sk`de yok (EN «Used for reforge cost …»).
+- **Nöbet:** `tr_pazar_yatirilan_guard` P5 (rol adı: TR tablo · ⓘ · paket · tüm Swift sabitleri yorum dışı; EN "player marketplace"; koçmark "MarketPlace") + P6 (defter `pazar489_onaysiz_tr.txt` 2 satır bayt eşit, yazan çıkaramaz) → mutasyon **30/30** (M20–M29 yeni). Çapalar DEVIR_489 ile taşındı: `tr_sozluk_155` · `rol_sozu_319` · `ayna_462` (onay 113 defter satırı tarihçe olarak kalır).
+- **Kanıt:** tam nöbet `SK_SUNUCU_WORKTREE=Server-hukuk-485` (origin/sk 55ecf659) **✅ 499/499** · Debug `BUILD SUCCEEDED` (generic sim, dd scratchpad) · derlenmiş .app'te yeni baytlar 2+2, eski 0 · ad taraması 0.
+- **Deneyim kabulü (kısmi):** klon `SK-pazar-489` D3FB3FE0 ← SK-ayna-485; `kareler/489/koc-terminal-adim1-tr.png` = yeni build'de Terminal koçmark turu TR 1/5. **Ölçülemedi:** 5/5 «Mağaza & Pazar» ve Mağaza rehberi (`guide.gold.i2`) kareleri — simülatör dokunuş izni verilmedi; API 3000 kapalı. Sim kapatıldı.
+
 ## 2026-10-26 · iOS Blok 485-B — Server 482 + 485 hukuk aynası (onay 126 · 127) · dal `sk-ios-ayna-485`, taban **02f167a3** (`origin/sk`) · Server ikizi sk **55ecf659** (`Server-hukuk-485`) · Opus 5.5 · High · orkestra local_8f1eaa43
 
 - **Önce kırmızı** (f704a48d): `kosullar_esitlik_480_guard` Server'ın 482/485 Android eşlerinde ayrıştırıcısı bozuluyordu (14 bölüm, 61 ihlal). Apple çıktısı artık Server `termsPlatformaGore` gibi: «On Android,» / «Android'de» eş satırları düşer, `androidTitle` okunmaz → tabanda tam beklenen **3 ihlal** (§3 EN/TR «Marketplace»/«Pazar» + TR başlık).

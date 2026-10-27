@@ -1942,7 +1942,7 @@
 "guide.p1x.i3" = "Used for Reforge enhancement costs, market deployments";
 "guide.gold.title" = "GOLD (SECONDARY CURRENCY)";
 "guide.gold.i1" = "Gold can be purchased via Gold Packages";
-"guide.gold.i2" = "Used for reforge cost + player marketplace currency";
+"guide.gold.i2" = "Used for reforge cost + Marketplace currency";
 "guide.gold.i3" = "Also drops from Laser Focus Again sessions (common-daily)";
 "guide.subs.title" = "SUBSCRIPTIONS";
 "guide.subs.i1" = "Basic: 1,500 Gold + one item + six scrolls on join — then 1,500 Gold a month";

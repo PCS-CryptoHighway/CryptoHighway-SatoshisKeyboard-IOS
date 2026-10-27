@@ -1,0 +1,4 @@
+# ONAYSIZ TR — iOS Blok 489 (DERSLER KARAR 78: «oyuncu pazarı / Pazar Yeri» → Pazar; nöbet tr_pazar_yatirilan_guard P6)
+# Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 142 başka göz. EN eşleri (aynı satırda yalnız rapor) `kareler/489/489-yeni-tr.txt`.
+# Biçim: <göreli yol> TAB <anahtar> TAB <yeni TR bayt>   (eski bayt raporda ve onay 142 belgesinde)
+# Onay 142 (DENETIM-TR-ONAY-142-489-PAZAR-2026-10-27.md, başka göz; KARAR 81 c): 3/3 ONAY → 2 satır pazar489_onayli.txt'ye geçti; defter boş. Ters kural: satır buraya dönerse 🔴 (iki defterde birden).
