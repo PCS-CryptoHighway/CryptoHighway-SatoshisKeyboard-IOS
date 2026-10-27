@@ -44,6 +44,9 @@ def yorumsuz(s):
     return re.sub(r"^[^\S\n]*//.*$", "", s, flags=re.M)
 
 
+TIRNAKLI_HEX = re.compile(r'"#?([0-9A-Fa-f]{6})(?=")')
+
+
 def main() -> int:
     if not os.path.isfile(COLOR):
         print("🔴 VAKUM: Color.swift yok"); return 1
@@ -88,8 +91,17 @@ def main() -> int:
                                       os.path.abspath(MALZEME), os.path.abspath(RENKHEX)):
                 continue
             for i, l in enumerate(yorumsuz(open(p, encoding="utf-8", errors="replace").read()).split("\n"), 1):
+                # Satırdaki tırnaklı hex'ler BİR KEZ toplanır, palete küme olarak
+                # sorulur. Eskiden her satır × her palet hex'i ayrı `re.search`
+                # idi: 50 milyon çağrı, pre-push'un en yavaş ikinci nöbeti (33 sn,
+                # Blok 505). Lookahead kapanış tırnağını tüketmez → bitişik iki
+                # dize (`"AAAAAA"BBBBBB"`) eskisi gibi ikisi de sayılır; ekleme
+                # sırası paletin sırasıdır → `ham` listesi birebir aynı.
+                bulunan = {m.upper() for m in TIRNAKLI_HEX.findall(l)}
+                if not bulunan:
+                    continue
                 for hx, ad in hexler.items():
-                    if re.search(r'"#?%s"' % hx, l, flags=re.I):
+                    if hx in bulunan:
                         ham.append("%s:%d %s (%s)" % (os.path.relpath(p, KAYNAK), i, hx, ad))
     taban = None
     if os.path.isfile(TABAN):
