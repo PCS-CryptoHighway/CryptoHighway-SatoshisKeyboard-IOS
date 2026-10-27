@@ -1,3 +1,8 @@
+## 2026-10-27 · iOS Blok 511 — stok_gorsel palet mutantı · dal `sk-511-stok-gorsel`, taban **29cec5fc** · orkestra 77fe0be9 · **push yalnız dal**
+
+- Kök: `TARAMA_TABANI = 70`, 84 PNG varken yazılmıştı; bugün 100 PNG (RGBA 77 · paletli 23). Palet desteği sökülünce 77 okunuyor, 77 ≥ 70 → mutant kaçıyordu (karne 4/5, origin/sk'de de).
+- Düzeltme iki kapı: taban canlı sayım **100** (literal, ölçüldü) + **V1a** ağaçta duran PNG okunamıyorsa sayıdan bağımsız 🔴. İkili mutantlar her kapının tek başına yettiğini kilitler (okunamayan kapısı yokken taban 77'yi · taban 0'ken kapı 23 paletliyi yakalar). Karne **4/5 → 7/7**, kontrol yeşil; nöbet tabanda 100/100 okundu · okunamayan 0 ✅.
+
 ## 2026-10-27 · iOS Blok 505 — KARAR 136 dilim 4 + pre-push bütçe · dal `sk-505-ios`, taban **3dc01776** · orkestra d280ee8d · **push yalnız dal**
 
 - Dilim 4: 6 yorum «FORGE MARK» → «REFORGE MARK» (`KanitKozmetikleri.swift:104,:259` · `KanitMetin.swift:25` · `en Kanit.strings:2` blok yorumu · `KanitKozmetikleriView.swift:8` · `kanit_kozmetikleri_guard.py:9`); oyuncu metni 0. Kalan çıplak isabet bilerek: `ContentPacks/kanit-kozmetikleri-content-pack.md` (tasarım defteri, 5) · `tr_sozluk_155_mutasyon.py:41` (mutantın kendisi).

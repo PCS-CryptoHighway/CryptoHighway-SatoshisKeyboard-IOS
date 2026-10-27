@@ -86,8 +86,12 @@ EKRAN_TABANI = 1        # ÖLÇÜLDÜ 2026-09-14, iki söküm SONRASI.
                         # nane parıltısı. Eşik hüküm vermez, aday gösterir.
                         # ⚠ Taban 0 yazmak, onu ARACIN KÖRLÜĞÜNE dayanarak
                         #   "yok" saymak olurdu.
-TARAMA_TABANI = 70      # ÖLÇÜLDÜ: 84 PNG'nin hepsi çözülebiliyor
-                        # (RGB/RGBA/paletli). Daralırsa tarama kör kalır.
+TARAMA_TABANI = 100     # ÖLÇÜLDÜ 2026-10-27 (Blok 511): 100 PNG'nin 100'ü
+                        # çözülüyor (RGBA 77 · paletli 23). Eski 70, 84 PNG
+                        # varken yazılmıştı ve varlık eklendikçe gerçeğin
+                        # ALTINDA kaldı: palet desteği sökülünce 77 okunuyor,
+                        # 77 ≥ 70 → mutant KAÇIYORDU (4/5). Varlık silinirse
+                        # (eksiltme yasak) taban bilerek aynı commit'te iner.
 REFERANS_TABANI = 4000  # 🔴 ÜÇÜNCÜ VAKUM KAPISI, ölçüldü: Swift'te 6110 dize.
                         # MUTASYON BİR BOŞLUK GÖSTERDİ: referans taraması
                         # daralınca her varlık "ekranda değil" sayılıyor,
@@ -298,6 +302,15 @@ def main() -> int:
             print(f"   ⚠ okunamadı: {s}")
 
     # ── V1 ───────────────────────────────────────────────────────────────
+    # 🔴 V1a OKUNAMAYAN = KÖR NOKTA (Blok 511): ağaçta duran bir PNG'yi
+    #   çözemeyen tarama, sayı tabanı ne olursa olsun daralmıştır. Taban
+    #   tek başına yetmedi — varlık eklendikçe gerçeğin altında kalıyordu.
+    if okunamadi:
+        print(f"🔴 VAKUM V1 — {len(okunamadi)} PNG okunamadı ({okundu} okundu); "
+              f"okunamayan varlık 'şüpheli değil' sayılırdı.")
+        for s in okunamadi[:6]:
+            print(f"   ⚠ {s}")
+        return 1
     if okundu < TARAMA_TABANI:
         print(f"🔴 VAKUM V1 — yalnız {okundu} PNG okundu (taban {TARAMA_TABANI}); "
               f"tarama DARALMIŞ.")

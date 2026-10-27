@@ -75,9 +75,27 @@ MUTASYONLAR = [
     ),
     (
         "tarama-tabani-yuksek",
-        lambda: yaz("TARAMA_TABANI = 999", "TARAMA_TABANI = 70"),
+        lambda: yaz("TARAMA_TABANI = 999", "TARAMA_TABANI = 100"),
         "V1 — taban gerçekten okunan sayıyla karşılaştırılıyor mu",
         "VAKUM V1",
+    ),
+    # Blok 511: palet mutantı iki kapıyla ölür; her kapının TEK BAŞINA yettiği
+    # ikili mutantla kilitlenir (biri sökülünce öteki yakalamalı).
+    (
+        "palet-sokuldu-okunamayan-kapisi-yok",
+        lambda: (yaz("if bd != 8 or ct not in (2, 6) or il != 0:",
+                     "if bd != 8 or ct not in (2, 3, 6) or il != 0:"),
+                 yaz("    if okunamadi and False:", "    if okunamadi:")),
+        "V1b — okunamayan kapısı yokken taban (100) 77 okunanı yakalamalı",
+        "yalnız 77 PNG okundu",
+    ),
+    (
+        "palet-sokuldu-taban-sifir",
+        lambda: (yaz("if bd != 8 or ct not in (2, 6) or il != 0:",
+                     "if bd != 8 or ct not in (2, 3, 6) or il != 0:"),
+                 yaz("TARAMA_TABANI = 0", "TARAMA_TABANI = 100")),
+        "V1a — taban sıfırken okunamayan kapısı 23 paletliyi yakalamalı",
+        "23 PNG okunamadı",
     ),
 ]
 
