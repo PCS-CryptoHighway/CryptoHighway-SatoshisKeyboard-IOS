@@ -1,3 +1,12 @@
+## 2026-10-27 · iOS Blok 510 — ORS adalet kartı yerel sunuculu kare · dal `sk-510-ors-kare`, taban **29cec5fc** · orkestra 77fe0be9 · **kod değişikliği yok**
+
+- **Hüküm: 506'nın 4 sunucu satırı (`sk.ors.adalet.bekliyor` · `donus` · `hicyok` · `tutuyor/tutmuyor`) ölçülemedi.** Gerekçe 1: dev DB `cryptohighway_sk` `FeatureFlag.SK_FORGE_ENABLED` = **false** (KAPALI DOĞAR) → bütün `/sk/forge/*` uçları 404 (`skModulKapisi`); bayrak yazmak Reader'ın (orkestra kararı «2»). Gerekçe 2: test hesabı (storm_signalx_10) `SkKeyboard` 0 → bayrak açık olsa bile forge vuruşu yok, «tutuyor ✓» bu hesapla çekilemez.
+- Kurulum: kendi API `Server-ors-506` de3ae23c, PORT 3010, kendi kalıcılıksız Redis 6397 (6379/6380 değil); node sürecinin 6 PG bağlantısı `cryptohighway_sk` @5433 (ölçüldü). İmzalı Debug `SK_API_BASE=http://127.0.0.1:3010` **BUILD SUCCEEDED** (Info.plist `SKAPIBase` doğrulandı). Klon SK-ors-506 (oturumlu), `-kabukProbe -sk_ors verify`, EN+TR.
+- Kare `karne/ors-510/{tr,en}-1-acilis.png` (gitignore): kart dürüst kapalı hâl — TR «Henüz taahhüt yok — zar sunucu ister.» + «Klavye reforge işlemi bu hesapta açık değil.» / EN «No commitment yet — dice need the server.» + «Keyboard reforging isn't open on this account.»; DOĞRULA/YENİ TOHUM kapalı. API log: `GET /sk/forge/items 404` ×2, 404 dışı forge isteği 0.
+- Dev DB (o uid, salt okuma) önce/sonra **fark 0**: SkWallet 1 (clientSeed yok) · SkSeed 0 · SkRoll 0 · SkForgeLog 0 · SkKeyboard 0 · GOLD 350 · P1X MAIN 2990.
+- Not: API açılışta `initializeJobs` zamanlanmış işlerini de başlatır (kapatan env yok) — normal dev API davranışı.
+- Açık: «tutuyor ✓» karesi için bayrak (uid allowlist) + klavyeli test hesabı gerekir — ikisi de Reader'ın.
+
 ## 2026-10-27 · iOS Blok 505 — KARAR 136 dilim 4 + pre-push bütçe · dal `sk-505-ios`, taban **3dc01776** · orkestra d280ee8d · **push yalnız dal**
 
 - Dilim 4: 6 yorum «FORGE MARK» → «REFORGE MARK» (`KanitKozmetikleri.swift:104,:259` · `KanitMetin.swift:25` · `en Kanit.strings:2` blok yorumu · `KanitKozmetikleriView.swift:8` · `kanit_kozmetikleri_guard.py:9`); oyuncu metni 0. Kalan çıplak isabet bilerek: `ContentPacks/kanit-kozmetikleri-content-pack.md` (tasarım defteri, 5) · `tr_sozluk_155_mutasyon.py:41` (mutantın kendisi).
