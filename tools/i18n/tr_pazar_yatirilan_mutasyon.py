@@ -23,7 +23,8 @@ AYAR = KOK / "CryptoHighway" / "Components" / "Settings" / "NotificationsSetting
 COACH = KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swift"
 BILGI_CH_TR = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "ch.icerik.tr.json"
 TERMS = KOK / "CryptoHighway" / "NewComponents" / "Sheets" / "TermsOfUseSheet.swift"
-DEFTER_489 = KOK / "tools" / "i18n" / "pazar489_onaysiz_tr.txt"
+DEFTER_489 = KOK / "tools" / "i18n" / "pazar489_onayli.txt"
+ONAYSIZ_489 = KOK / "tools" / "i18n" / "pazar489_onaysiz_tr.txt"
 
 MUTASYONLAR = [
     ("M1 EN konu etiketi geri: MarketPlace", "P1", EN_LOC,
@@ -83,6 +84,8 @@ MUTASYONLAR = [
      '"CryptoHighway is a mobile strategy', '"Pazar Yeri" + "CryptoHighway is a mobile strategy'),
     ("M27 defter satırı silinir (yazan çıkaramaz)", "P6", DEFTER_489,
      "\tguide.gold.i2\tReforge bedeli + pazarın para birimi\n", "\n"),
+    ("M27b onaylı satır onaysız deftere döner (ters kural, onay 142)", "P6", ONAYSIZ_489,
+     "defter boş.", "defter boş.\nCryptoHighway/Localization/tr.lproj/Localizable.strings\tguide.gold.i2\tReforge bedeli + pazarın para birimi"),
     ("M28 canlı bayt defterden sapar", "P6", TR_LOC,
      '"guide.gold.i2" = "Reforge bedeli + pazarın para birimi";',
      '"guide.gold.i2" = "Reforge bedeli + pazar para birimi";'),
