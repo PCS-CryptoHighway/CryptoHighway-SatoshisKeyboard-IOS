@@ -43,7 +43,9 @@ Clash "BAHİS" aynı EN "stake"in başka TR sözleriydi.
      (Blok 490 · onay 142 NOT a) EN `en.lproj` değerlerinde cümle içi küçük
      "marketplace" 0 — EN'de ad özel addır, büyük harfle yazılır. Tür betimi
      istisnası adıyla (`EN_TUR_BETIMI`: «Virtual in-game marketplace»);
-     istisna satırı küçük sözü kaybederse bayat 🔴. ⓘ EN json Server baytıdır
+     istisna satırı küçük sözü kaybederse bayat 🔴. Anahtarı = değeri olan
+     EN-literal ölü ikizler (Swift çağıranı 0) `doktrin_sesi_guard` D7 «anahtar
+     yalanı» gereği anahtarla bayt eşit kalır → sayılmaz. ⓘ EN json Server baytıdır
      (ayna), hukuk Swift gövdesi Server TERMS baytıdır → burada sayılmaz.
   P6 Defter (Blok 489 · onay 142 bekler): `pazar489_onaysiz_tr.txt` her
      satırının yeni TR baytı canlı değerle bayt eşit; satır sayısı 2 (yazan
@@ -257,7 +259,7 @@ def main() -> int:
         if ROL_EN.search(v):
             bulgu.append(f"P5 en.lproj/{f}:{n} `{k}` \"player marketplace\" → Marketplace: {v[:90]}")
     for k, (f, n, v) in en.items():
-        if EN_KUCUK.search(v) and k not in EN_TUR_BETIMI:
+        if EN_KUCUK.search(v) and k not in EN_TUR_BETIMI and k != v:
             bulgu.append(f"P5 en.lproj/{f}:{n} `{k}` cümle içi küçük \"marketplace\" → Marketplace: {v[:90]}")
     for k, gerekce in EN_TUR_BETIMI.items():
         if not EN_KUCUK.search(en.get(k, ("", 0, ""))[2]):

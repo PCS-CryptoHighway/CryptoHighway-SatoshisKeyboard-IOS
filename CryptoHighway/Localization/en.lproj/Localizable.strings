@@ -409,13 +409,13 @@
 "Nothing converts to real money" = "Nothing converts to real money";
 "Virtual $ is Gameplay-Only" = "Virtual $ is Gameplay-Only";
 "Gold is Virtual" = "Gold is Virtual";
-"Earnable or purchasable. Used for Reforge and marketplace." = "Earnable or purchasable. Used for Reforge and Marketplace.";
+"Earnable or purchasable. Used for Reforge and marketplace." = "Earnable or purchasable. Used for Reforge and marketplace.";
 "No Real-World Value" = "No Real-World Value";
 "All currencies and items stay inside the game." = "All currencies and items stay inside the game.";
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
-"Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "Secondary currency. Used for Reforge cost + Marketplace. Virtual $ is never sold — earned in play.";
+"Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
 "Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
 
