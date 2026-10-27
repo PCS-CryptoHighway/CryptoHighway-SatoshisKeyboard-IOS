@@ -35,12 +35,22 @@ Clash "BAHİS" aynı EN "stake"in başka TR sözleriydi.
      yorumsuz); çizilen konular = `KONULAR`. Sinyal'e anahtar gelirse ya da bir
      anahtar kalkarsa sayı bayatlar → 🔴 (sayıyı ve etiket listesini birlikte
      düzelt). `NotificationType` 6 konu (signal dahil) anahtar sayısı DEĞİLDİR.
+  P5 Rol adı (iOS Blok 489 · KARAR 78 c): TR değerlerde (`tr.lproj` · ⓘ TR
+     json · içerik paketi TR) ve Swift dize sabitlerinde (yorum dışı) "oyuncu
+     pazar…" / "pazar yer…" 0; EN değerlerde (`en.lproj` · ⓘ EN json) ve Swift
+     dize sabitlerinde "player marketplace" 0, CoachmarkEngine EN sabitlerinde
+     "MarketPlace" 0. Ad tek söz: EN Marketplace · TR pazar.
+  P6 Defter (Blok 489 · onay 142 bekler): `pazar489_onaysiz_tr.txt` her
+     satırının yeni TR baytı canlı değerle bayt eşit; satır sayısı 2 (yazan
+     çıkaramaz, KARAR 81 c). Onaylanınca satırlar `pazar489_onayli.txt`ye
+     geçer (aynı bayt kuralı); ikisinde birden satır 🔴.
   Y1 Stake: EN değeri "stake"/"stakes" sözünü taşıyan her anahtarın TR'si
      "yatır" kökünü taşır ve "bahis" · "miktar" · "bankrol" · "ayrılan"
      ailesinden söz taşımaz (KARAR 57 e). Kripto staking ("staked",
      "staking") sözcük sınırıyla dışarıda.
   V  VAKUM — tr.lproj tablo ≥ 20 · stake çifti ≥ 16 · konu etiketi 5 ·
-     TR "Pazar/pazar" değeri ≥ 5 · ⓘ TR json ≥ 30.
+     TR "Pazar/pazar" değeri ≥ 5 · ⓘ TR json ≥ 30 · Swift dosyası ≥ 500 ·
+     CoachmarkEngine TR "pazar" sabiti ≥ 2.
 
 Sınır (ölçülemeyen): Swift dize sabitleri anahtar olarak taranmaz
 (`NotificationType.title` "MarketPlace" bir yerelleştirme ANAHTARIDIR,
@@ -59,6 +69,16 @@ EN_LPROJ = LOC / "en.lproj"
 PAKET = KOK / "ContentPacks"
 BILGI_TR = UYG / "SK" / "Bilgi" / "icerik-tr"
 BILGI_EN = UYG / "SK" / "Bilgi" / "icerik"
+
+# P5 · P6 (iOS Blok 489 · KARAR 78 c)
+ROL_TR = re.compile(r"oyuncu\s+pazar|pazar\s*yer")
+ROL_EN = re.compile(r"player\s+marketplace", re.IGNORECASE)
+COACH = UYG / "Components" / "Tutorial" / "CoachmarkEngine.swift"
+DEFTER_489 = KOK / "tools" / "i18n" / "pazar489_onaysiz_tr.txt"
+ONAYLI_489 = KOK / "tools" / "i18n" / "pazar489_onayli.txt"
+DEFTER_489_SATIR = 2
+SWIFT_DIZE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+COACH_TR = re.compile(r'^\s*"([\w.]+)":\s*\("((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"\)', re.M)
 
 KONULAR = ("system", "marketplace", "trade", "marketing", "social")
 AYAR_EKRANI = UYG / "Components" / "Settings" / "NotificationsSettingsView.swift"
@@ -110,6 +130,34 @@ def en_ihlal(metin: str) -> bool:
 
 def tr_ihlal(metin: str) -> bool:
     return any(k.lower().startswith("marketplace") for k in KELIME.findall(metin))
+
+
+def swift_sabitleri(metin: str):
+    """Yorum dışı çift tırnaklı dize sabitleri: (satır, değer). Blok yorumu ve `//` sonrası atılır."""
+    metin = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), metin, flags=re.S)
+    for n, satir in enumerate(metin.splitlines(), 1):
+        kod, tirnak, i = [], False, 0
+        while i < len(satir):
+            c = satir[i]
+            if c == "\\" and tirnak:
+                kod.append(satir[i:i + 2]); i += 2; continue
+            if c == '"':
+                tirnak = not tirnak
+            elif not tirnak and satir.startswith("//", i):
+                break
+            kod.append(c); i += 1
+        for m in SWIFT_DIZE.finditer("".join(kod)):
+            yield n, m.group(1)
+
+
+def dosya_adi(g: str) -> str:
+    return g.rsplit("/", 1)[-1]
+
+
+def defter_satirlari(yol: pathlib.Path) -> list[list[str]]:
+    if not yol.is_file():
+        return []
+    return [s.split("\t") for s in yol.read_text(encoding="utf-8").splitlines() if s.strip() and not s.startswith("#")]
 
 
 def main() -> int:
@@ -194,6 +242,59 @@ def main() -> int:
             if bek is None or not primer.startswith(bek):
                 bulgu.append(f"P4 {dil} primer «{primer[:20]}…» ≠ «{bek}» — ayar ekranı {len(cagri)} anahtar çiziyor")
 
+    # ── P5 rol adı: «oyuncu pazarı / pazar yeri» · "player marketplace" 0 ──
+    for k, (f, n, v) in tr.items():
+        if ROL_TR.search(tr_kucuk(v)):
+            bulgu.append(f"P5 tr.lproj/{f}:{n} `{k}` rol adı «pazar» değil → {v[:90]}")
+    for k, (f, n, v) in en.items():
+        if ROL_EN.search(v):
+            bulgu.append(f"P5 en.lproj/{f}:{n} `{k}` \"player marketplace\" → Marketplace: {v[:90]}")
+    for b in bilgiler:
+        for yol, v in json_metinleri(json.loads(b.read_text(encoding="utf-8"))):
+            if ROL_TR.search(tr_kucuk(v)):
+                bulgu.append(f"P5 {b.relative_to(KOK)} {yol} → {v[:90]}")
+    for b in sorted(BILGI_EN.glob("*.json")):
+        for yol, v in json_metinleri(json.loads(b.read_text(encoding="utf-8"))):
+            if ROL_EN.search(v):
+                bulgu.append(f"P5 {b.relative_to(KOK)} {yol} → {v[:90]}")
+    for p in paket_tr:
+        for n, k, v in strings_satirlari(p):
+            if ROL_TR.search(tr_kucuk(v)):
+                bulgu.append(f"P5 {p.relative_to(KOK)}:{n} → {v[:90]}")
+    swiftler = sorted(UYG.rglob("*.swift"))
+    for sw in swiftler:
+        try:
+            metin = sw.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for n, v in swift_sabitleri(metin):
+            if ROL_TR.search(tr_kucuk(v)) or ROL_EN.search(v) or (sw == COACH and "MarketPlace" in v):
+                bulgu.append(f"P5 {sw.relative_to(KOK)}:{n} → «{v[:90]}»")
+    coach_tr = {k: (bas, govde) for k, bas, govde in COACH_TR.findall(COACH.read_text(encoding="utf-8"))} \
+        if COACH.is_file() else {}
+    coach_pazar = sum(1 for bas, govde in coach_tr.values() if "pazar" in tr_kucuk(bas + " " + govde))
+
+    # ── P6 defter 489 (onay 142) ─────────────────────────────────────────
+    canli_489 = {}
+    for s in defter_satirlari(DEFTER_489) + defter_satirlari(ONAYLI_489):
+        if len(s) != 3:
+            bulgu.append(f"P6 bozuk defter satırı: {s}")
+            continue
+        g, k, b = s
+        if g.endswith("CoachmarkEngine.swift"):
+            m = re.fullmatch(r"CoachmarkText\.tr\[([\w.]+)\]\.(title|body)", k)
+            deger = coach_tr.get(m.group(1), (None, None))[m.group(2) == "body"] if m else None
+        else:
+            deger = tr.get(k, ("", 0, None))[2] if g.endswith("tr.lproj/" + "Localizable.strings") else None
+        canli_489[(g, k)] = canli_489.get((g, k), 0) + 1
+        if deger != b:
+            bulgu.append(f"P6 {dosya_adi(g)} `{k}` canlı «{deger}» ≠ defter «{b}»")
+    for (g, k), adet in canli_489.items():
+        if adet > 1:
+            bulgu.append(f"P6 `{k}` iki defterde birden (onaysız + onaylı)")
+    if len(canli_489) != DEFTER_489_SATIR:
+        bulgu.append(f"P6 defter 489 {len(canli_489)} satır ≠ {DEFTER_489_SATIR} (yazan çıkaramaz, KARAR 81 c)")
+
     # ── Y1 stake = yatırılan ─────────────────────────────────────────────
     cift = 0
     for k, (f, n, v) in en.items():
@@ -216,6 +317,8 @@ def main() -> int:
         ("konu etiketi", konu_sayisi, 5),
         ("TR pazar", pazar, 5),
         ("ⓘ TR json", len(bilgiler), 30),
+        ("Swift dosyası", len(swiftler), 500),
+        ("koçmark TR pazar", coach_pazar, 2),
     ]
     for ad, sayi, alt in vakum:
         if sayi < alt:

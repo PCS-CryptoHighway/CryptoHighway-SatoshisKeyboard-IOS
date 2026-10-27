@@ -1898,7 +1898,7 @@
 "guide.p1x.i3" = "Reforge bedelinde ve pazar konuşlandırmalarında kullanılır";
 "guide.gold.title" = "GOLD (İKİNCİL PARA)";
 "guide.gold.i1" = "Gold, Gold paketleriyle satın alınabilir";
-"guide.gold.i2" = "Reforge bedeli + oyuncu pazarının para birimi";
+"guide.gold.i2" = "Reforge bedeli + pazarın para birimi";
 "guide.gold.i3" = "Laser Focus Again seanslarından da düşer (sıradan-günlük)";
 "guide.subs.title" = "ABONELİKLER";
 "guide.subs.i1" = "Basic: girişte 1.500 Gold + bir eşya + altı scroll — sonra her ay 1.500 Gold";

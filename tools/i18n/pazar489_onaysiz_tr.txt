@@ -1,0 +1,5 @@
+# ONAYSIZ TR — iOS Blok 489 (DERSLER KARAR 78: «oyuncu pazarı / Pazar Yeri» → Pazar; nöbet tr_pazar_yatirilan_guard P6)
+# Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 142 başka göz. EN eşleri (aynı satırda yalnız rapor) `kareler/489/489-yeni-tr.txt`.
+# Biçim: <göreli yol> TAB <anahtar> TAB <yeni TR bayt>   (eski bayt raporda ve onay 142 belgesinde)
+CryptoHighway/Localization/tr.lproj/Localizable.strings	guide.gold.i2	Reforge bedeli + pazarın para birimi
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	CoachmarkText.tr[terminal.store].body	Sanal eşyalara ve pazara buradan göz at.

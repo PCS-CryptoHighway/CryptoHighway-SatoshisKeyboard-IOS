@@ -81,6 +81,13 @@ BEKLENEN: list[tuple[str, str, str]] = (
     + [(KU_EN, k, "en") for k in ("kunye.ladder.copy.scroll", "kunye.ladder.copy.crossing", "kunye.ladder.copy.tier")]
 )
 
+# iOS Blok 489 (DERSLER KARAR 78 c; orkestra ffeacdcc): satırın sözü 78'le değişti («oyuncu pazarı» → «pazar»).
+# Defter satırı onay 113'ün tarihçesi olarak kalır; D1 bu anahtarı yeni bayta karşı ölçer. Yeni bayt
+# `pazar489_onaysiz_tr.txt` defterinde (tr_pazar_yatirilan_guard P6) onay 142'yi bekler.
+DEVIR_489: dict[tuple[str, str, str], str] = {
+    (LZ_TR, "guide.gold.i2", "tr"): "Reforge bedeli + pazarın para birimi",
+}
+
 MALIYET_133 = ("forge.fullPathCost", "forge.fullPath.title", "forge.path.fixedPrices", "tier.tut.rule.max.desc",
                "lfa.tut.forge.prob.d", "guide.gold.i2", "guide.p1x.i3", "purchase.gold.body")
 YAK_133 = {
@@ -220,6 +227,9 @@ def main() -> int:
         gorulen.add((g, k, dil))
         if v is None:
             bulgu.append(f"D1 · {Path(g).name} {k} canlı tabloda yok")
+        elif (g, k, dil) in DEVIR_489:
+            if v != DEVIR_489[(g, k, dil)]:
+                bulgu.append(f"D1 · {Path(g).name} {k} «{v}» ≠ devir 489 «{DEVIR_489[(g, k, dil)]}»")
         elif sha(v) != h or str(len(v.encode("utf-8"))) != n:
             bulgu.append(f"D1 · {Path(g).name} {k} sha {sha(v)}/{len(v.encode())} ≠ defter {h}/{n}")
     for b in BEKLENEN:

@@ -833,6 +833,16 @@ for _k, _v in DEVIR_427.items():
         if _k in _s:
             _s[_k] = _v
 
+# iOS Blok 489 (DERSLER KARAR 78 c; orkestra ffeacdcc): «oyuncu pazarı» → «pazar». Çapa yeni bayta taşınır;
+# yeni bayt `pazar489_onaysiz_tr.txt` defterinde (tr_pazar_yatirilan_guard P6) onay 142'yi bekler. Ters kural aynen.
+DEVIR_489: dict[tuple[str, str], str] = {
+    (COACH, "CoachmarkText.tr[terminal.store].body"): "Sanal eşyalara ve pazara buradan göz at.",
+}
+for _k, _v in DEVIR_489.items():
+    for _s in (BEKLENEN_344, SWIFT_339, ONAY46):
+        if _k in _s:
+            _s[_k] = _v
+
 # Onay 47 (DENETIM-TR-ONAY-47-2026-10-15 §A/§L, başka göz; KARAR 81 c): 17/18 ONAY — `terminal.realizeAll`
 # (DUZELT46) · koçmark 9 alan (SWIFT_339) · KARAR 113 7 satır (BEKLENEN_113'ün defterdeki 7'si). Ters kural:
 # deftere dönerse ya da değer saparsa 🔴. Kümeye `main()` başında birleşir (sözlükler aşağıda tanımlı).

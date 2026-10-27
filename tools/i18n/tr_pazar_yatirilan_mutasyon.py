@@ -20,6 +20,10 @@ TR_ARENA = LOC / "tr.lproj" / "SKArena.strings"
 TR_UYANIS = LOC / "tr.lproj" / "SKUyanis.strings"
 NOBET = Path(__file__).with_name("tr_pazar_yatirilan_guard.py")
 AYAR = KOK / "CryptoHighway" / "Components" / "Settings" / "NotificationsSettingsView.swift"
+COACH = KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swift"
+BILGI_CH_TR = KOK / "CryptoHighway" / "SK" / "Bilgi" / "icerik-tr" / "ch.icerik.tr.json"
+TERMS = KOK / "CryptoHighway" / "NewComponents" / "Sheets" / "TermsOfUseSheet.swift"
+DEFTER_489 = KOK / "tools" / "i18n" / "pazar489_onaysiz_tr.txt"
 
 MUTASYONLAR = [
     ("M1 EN konu etiketi geri: MarketPlace", "P1", EN_LOC,
@@ -60,6 +64,30 @@ MUTASYONLAR = [
      '"notifications.primer.body" = "Five topics,', '"notifications.primer.body" = "Six topics,'),
     ("M19 yorumdaki topicRow( sayılmaz (yeşil kalmalı)", None, AYAR,
      "                // 🔴 RIZA KAPISI (§10 C·SOR).", "                // eski: topicRow(title: x)\n                // 🔴 RIZA KAPISI (§10 C·SOR)."),
+    # iOS Blok 489 (KARAR 78 c): rol adı P5 · defter P6
+    ("M20 TR guide.gold.i2 geri: oyuncu pazarının", "P5", TR_LOC,
+     '"guide.gold.i2" = "Reforge bedeli + pazarın para birimi";',
+     '"guide.gold.i2" = "Reforge bedeli + oyuncu pazarının para birimi";'),
+    ("M21 EN guide.gold.i2 geri: player marketplace", "P5", EN_LOC,
+     '"guide.gold.i2" = "Used for reforge cost + Marketplace currency";',
+     '"guide.gold.i2" = "Used for reforge cost + player marketplace currency";'),
+    ("M22 koçmark TR geri: oyuncu pazarına", "P5", COACH,
+     '"Sanal eşyalara ve pazara buradan göz at."', '"Sanal eşyalara ve oyuncu pazarına buradan göz at."'),
+    ("M23 koçmark EN geri: player marketplace", "P5", COACH,
+     '"Browse virtual items and the Marketplace down here."', '"Browse virtual items and the player marketplace down here."'),
+    ("M24 koçmark EN yazım: MarketPlace", "P5", COACH,
+     '"Browse virtual items and the Marketplace down here."', '"Browse virtual items and the MarketPlace down here."'),
+    ("M25 ⓘ TR pazar yeri", "P5", BILGI_CH_TR,
+     "İşlem yaptığın eşya ve pazardaki fiyatı.", "İşlem yaptığın eşya ve pazar yerindeki fiyatı."),
+    ("M26 başka Swift sabitinde Pazar Yeri", "P5", TERMS,
+     '"CryptoHighway is a mobile strategy', '"Pazar Yeri" + "CryptoHighway is a mobile strategy'),
+    ("M27 defter satırı silinir (yazan çıkaramaz)", "P6", DEFTER_489,
+     "\tguide.gold.i2\tReforge bedeli + pazarın para birimi\n", "\n"),
+    ("M28 canlı bayt defterden sapar", "P6", TR_LOC,
+     '"guide.gold.i2" = "Reforge bedeli + pazarın para birimi";',
+     '"guide.gold.i2" = "Reforge bedeli + pazar para birimi";'),
+    ("M29 Swift yorumunda oyuncu pazarı sayılmaz (yeşil kalmalı)", None, COACH,
+     '        "terminal.store": ("Mağaza & Pazar",', '        // eski: "oyuncu pazarı"\n        "terminal.store": ("Mağaza & Pazar",'),
     ("M13 pazarlık ayrı söz (yeşil kalmalı)", None, TR_LOC,
      "Satıcılarla fiyat pazarlığı için", "Satıcılarla pazarlık için"),
     ("M14 EN kripto staking ayrı rol (yeşil kalmalı)", None, EN_LOC,
