@@ -98,7 +98,16 @@ fi
 # kancanın KENDİSİ söyler. Bu sayı büyürse (nöbet sayısı artıyor: bir turda
 # 30→35 oldu) uyarı görünür ve kapı yavaşlamadan önce fark edilir —
 # yavaş kapı, Reader'a `--no-verify` alışkanlığı öğretir.
-BUTCE=30
+#
+# 🔴 30 → 60 (Blok 505, 2026-10-27) — GEVŞETME DEĞİL, ÖLÇÜ. 499 nöbette kapı
+#   53–71 sn sürüyordu ve "aşıldı" uyarısı her push'ta basılıyordu: her zaman
+#   yanan uyarı, hiç yanmayan uyarıyla aynı şekildedir. Önce hızlandırıldı
+#   (kanon_hex 21→0,2 sn · kare_uyumu 24→8 sn · stok_gorsel 17→11 sn; çıktılar
+#   ve 277 PNG'nin çözümü bayt bayt aynı). Aynı ağaçta A/B: eski 68 · 71 sn,
+#   yeni 50 · 49 sn (16 çekirdek, 1 dk yük 12–45). Kalan süre tek nöbet değil
+#   toplam CPU'dur (en pahalılar 18–21 sn, dağınık) → ölçülen 50 + 10 pay.
+#   Kapı 60'ı geçerse uyarı yine GERÇEK bir yavaşlamayı söyler.
+BUTCE=60
 
 echo
 if [ $KOD -eq 0 ]; then

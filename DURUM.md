@@ -1,3 +1,9 @@
+## 2026-10-27 · iOS Blok 505 — KARAR 136 dilim 4 + pre-push bütçe · dal `sk-505-ios`, taban **3dc01776** · orkestra d280ee8d · **push yalnız dal**
+
+- Dilim 4: 6 yorum «FORGE MARK» → «REFORGE MARK» (`KanitKozmetikleri.swift:104,:259` · `KanitMetin.swift:25` · `en Kanit.strings:2` blok yorumu · `KanitKozmetikleriView.swift:8` · `kanit_kozmetikleri_guard.py:9`); oyuncu metni 0. Kalan çıplak isabet bilerek: `ContentPacks/kanit-kozmetikleri-content-pack.md` (tasarım defteri, 5) · `tr_sozluk_155_mutasyon.py:41` (mutantın kendisi).
+- pre-push hız (profil: üçü saf CPU): `kanon_hex` satır × 229 palet hex'i ayrı `re.search` (50 M çağrı) → tek regex + küme, **21 → 0,2 sn**, mutasyon 3 → 7 (MK3 küçük+#, MK4 bitişik tırnak 2 kopya, MK5 aynı satırda 2; eski nöbette de 7/7; lookahead bozulunca MK4 🔴). `kare_uyumu` önce say sonra sınıfla + kareler arası aile önbelleği + açık izdüşüm + PNG Sub/Up C hızında, **24 → 8 sn**, çıktı birebir, mutasyon 10/10. `stok_gorsel` aynı PNG çözücü, **17 → 11 sn**, çıktı birebir; 277 PNG'de eski/yeni çözücü bayt bayt aynı (0 fark). stok mutasyonu 4/5 — palet-desteği mutantı **origin/sk'de de** kaçıyor (taban 70 < okunan 77), bu blokta dokunulmadı.
+- Kanca A/B aynı ağaçta: eski **68 · 71 sn**, yeni **50 · 49 sn**, 499/499 ✅. 30'a inmedi (kalan toplam CPU) → `BUTCE=60` ölçü + pay, gerekçe kancada. Push `SK_SUNUCU_WORKTREE=Server-reforge-mark-498` (64fd9cee; değer yalnız klasör adı — tam yol 112 sahte 🔴 verir).
+
 ## 2026-10-27 · iOS Blok 494 — KARAR 57 f: TRIAL_ENDED fikstürü «Quantum Reforge» (Server 493 aynası) · dal `IOS-reforge-494`, taban **725f2379** · **push yok (onay 147 bekliyor)**
 
 - `tools/numbers/sk_deneme_toreni_probe.swift:81` sunucu satırı «gone back to the forge» → «gone back to the Quantum Reforge» (Server sk 493'ten beri bu baytı döner). Ürün kodu değişmedi. `sk_deneme_toreni_guard.py` ✅ 27 iddia / 0 düşen. Server `refinement` «Quantum Forge» istemcide ayrıştırılmıyor (Swift dize literali 0) → ayna yok.

@@ -69,6 +69,7 @@ import re
 import struct
 import sys
 import zlib
+from itertools import accumulate
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
@@ -93,6 +94,9 @@ REFERANS_TABANI = 4000  # 🔴 ÜÇÜNCÜ VAKUM KAPISI, ölçüldü: Swift'te 61
                         # S1 sıfır buluyor ve nöbet SESSİZCE YEŞİL kalıyordu
                         # (exit 0). Bir mandalın sıfırı, ancak sayımın
                         # AYAKTA olduğu kanıtlanırsa iyi haberdir.
+
+
+_BAYT = (0xFF).__and__
 
 
 def png_oku(yol: Path) -> tuple[int, int, bytes, int]:
@@ -134,26 +138,39 @@ def png_oku(yol: Path) -> tuple[int, int, bytes, int]:
     uzunluk = w * bpp
     cikti = bytearray(h * uzunluk)
     onceki = bytearray(uzunluk)
+    m7 = int.from_bytes(b"\x7f" * uzunluk, "big")
+    m8 = int.from_bytes(b"\x80" * uzunluk, "big")
     p = 0
     for y in range(h):
         f = ham[p]; p += 1
         satir = bytearray(ham[p:p + uzunluk]); p += uzunluk
+        # Blok 505: Sub ve Up yorumlayıcı döngüsünden çıktı (pre-push'un en
+        # yavaş nöbetleriydi). Sub = kanal başına önek toplamı mod 256
+        # (`accumulate` + `& 0xFF`, C'de); Up = iki satırın bayt bayt toplamı,
+        # taşmasız SWAR: alt 7 bit toplanır, üst bit XOR ile kurulur. Sonuç
+        # eski döngüyle bayt bayt aynı (bütün varlıklarda karşılaştırıldı).
         if f == 1:
-            for x in range(bpp, uzunluk):
-                satir[x] = (satir[x] + satir[x - bpp]) & 0xFF
+            for kanal in range(bpp):
+                satir[kanal::bpp] = bytes(map(_BAYT, accumulate(satir[kanal::bpp])))
         elif f == 2:
-            for x in range(uzunluk):
-                satir[x] = (satir[x] + onceki[x]) & 0xFF
+            xs, ys = int.from_bytes(satir, "big"), int.from_bytes(onceki, "big")
+            satir = bytearray(
+                (((xs & m7) + (ys & m7)) ^ ((xs ^ ys) & m8)).to_bytes(uzunluk, "big"))
         elif f == 3:
             for x in range(uzunluk):
                 sol = satir[x - bpp] if x >= bpp else 0
                 satir[x] = (satir[x] + ((sol + onceki[x]) >> 1)) & 0xFF
         elif f == 4:
-            for x in range(uzunluk):
-                a = satir[x - bpp] if x >= bpp else 0
+            for x in range(min(bpp, uzunluk)):   # sol/sol-üst 0 → öngörü = üst
+                satir[x] = (satir[x] + onceki[x]) & 0xFF
+            # Blok 505: `x >= bpp` sınavı döngü dışına alındı, `abs` yerel; Paeth
+            # öngörüsü (PNG §9.4) aynı, yalnız yorumlayıcı yükü azaldı.
+            _abs = abs
+            for x in range(bpp, uzunluk):
+                a = satir[x - bpp]
                 b = onceki[x]
-                c = onceki[x - bpp] if x >= bpp else 0
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                c = onceki[x - bpp]
+                pa, pb, pc = _abs(b - c), _abs(a - c), _abs(a + b - 2 * c)
                 pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
                 satir[x] = (satir[x] + pr) & 0xFF
         elif f != 0:

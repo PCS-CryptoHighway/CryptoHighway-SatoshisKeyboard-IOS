@@ -116,6 +116,7 @@ import re
 import struct
 import sys
 import zlib
+from itertools import accumulate
 from collections import Counter
 from pathlib import Path
 
@@ -225,6 +226,9 @@ ALT_KIRP = 8
 
 # ══ PNG ÇÖZÜCÜ — bağımlılık yok (PIL/numpy bu makinede kurulu değil) ═══════
 
+_BAYT = (0xFF).__and__
+
+
 def png_oku(yol: Path) -> tuple[int, int, bytes]:
     """RGBA8, interlace'siz PNG'yi çözer. Başka biçimde AÇIKÇA düşer."""
     d = yol.read_bytes()
@@ -254,28 +258,41 @@ def png_oku(yol: Path) -> tuple[int, int, bytes]:
     bpp, uzunluk = 4, w * 4
     cikti = bytearray(h * uzunluk)
     onceki = bytearray(uzunluk)
+    m7 = int.from_bytes(b"\x7f" * uzunluk, "big")
+    m8 = int.from_bytes(b"\x80" * uzunluk, "big")
     p = 0
     for y in range(h):
         filtre = ham[p]
         p += 1
         satir = bytearray(ham[p : p + uzunluk])
         p += uzunluk
+        # Blok 505: Sub ve Up yorumlayıcı döngüsünden çıktı (pre-push'un en
+        # yavaş nöbetleriydi). Sub = kanal başına önek toplamı mod 256
+        # (`accumulate` + `& 0xFF`, C'de); Up = iki satırın bayt bayt toplamı,
+        # taşmasız SWAR: alt 7 bit toplanır, üst bit XOR ile kurulur. Sonuç
+        # eski döngüyle bayt bayt aynı (bütün varlıklarda karşılaştırıldı).
         if filtre == 1:
-            for x in range(bpp, uzunluk):
-                satir[x] = (satir[x] + satir[x - bpp]) & 0xFF
+            for kanal in range(bpp):
+                satir[kanal::bpp] = bytes(map(_BAYT, accumulate(satir[kanal::bpp])))
         elif filtre == 2:
-            for x in range(uzunluk):
-                satir[x] = (satir[x] + onceki[x]) & 0xFF
+            xs, ys = int.from_bytes(satir, "big"), int.from_bytes(onceki, "big")
+            satir = bytearray(
+                (((xs & m7) + (ys & m7)) ^ ((xs ^ ys) & m8)).to_bytes(uzunluk, "big"))
         elif filtre == 3:
             for x in range(uzunluk):
                 sol = satir[x - bpp] if x >= bpp else 0
                 satir[x] = (satir[x] + ((sol + onceki[x]) >> 1)) & 0xFF
         elif filtre == 4:
-            for x in range(uzunluk):
-                a = satir[x - bpp] if x >= bpp else 0
+            for x in range(min(bpp, uzunluk)):   # sol/sol-üst 0 → öngörü = üst
+                satir[x] = (satir[x] + onceki[x]) & 0xFF
+            # Blok 505: `x >= bpp` sınavı döngü dışına alındı, `abs` yerel; Paeth
+            # öngörüsü (PNG §9.4) aynı, yalnız yorumlayıcı yükü azaldı.
+            _abs = abs
+            for x in range(bpp, uzunluk):
+                a = satir[x - bpp]
                 b = onceki[x]
-                c = onceki[x - bpp] if x >= bpp else 0
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                c = onceki[x - bpp]
+                pa, pb, pc = _abs(b - c), _abs(a - c), _abs(a + b - 2 * c)
                 pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
                 satir[x] = (satir[x] + pr) & 0xFF
         elif filtre != 0:
@@ -433,15 +450,18 @@ def izdusum_mesafesi(m, k, z) -> tuple[float, float]:
     `α·k + (1−α)·z` ailesi bir doğru parçasıdır; ölçülen renk saydamlıkla
     zemine karışmışsa o parçanın ÜSTÜNDE durur. (mesafe, α) döner.
     """
-    dk = [k[i] - z[i] for i in range(3)]
-    dm = [m[i] - z[i] for i in range(3)]
-    kk = sum(v * v for v in dk)
+    # Açık yazım (Blok 505): liste + `sum(genexpr)` yerine üç bileşen elle.
+    # İşlem sırası `sum`ınkiyle aynı (soldan sağa) → sonuç bit bit aynı.
+    z0, z1, z2 = z
+    dk0, dk1, dk2 = k[0] - z0, k[1] - z1, k[2] - z2
+    kk = dk0 * dk0 + dk1 * dk1 + dk2 * dk2
     if kk == 0:
         return 1e9, 0.0
-    a = sum(dm[i] * dk[i] for i in range(3)) / kk
+    m0, m1, m2 = m
+    a = ((m0 - z0) * dk0 + (m1 - z1) * dk1 + (m2 - z2) * dk2) / kk
     a = max(0.0, min(1.0, a))
-    yansima = [z[i] + a * dk[i] for i in range(3)]
-    d = sum((m[i] - yansima[i]) ** 2 for i in range(3)) ** 0.5
+    d = ((m0 - (z0 + a * dk0)) ** 2 + (m1 - (z1 + a * dk1)) ** 2
+         + (m2 - (z2 + a * dk2)) ** 2) ** 0.5
     return d, a
 
 
@@ -510,28 +530,38 @@ def aile_bul(rgb, kanon, zemin, ciftler) -> tuple[str | None, float, float]:
     return None, en_d, en_a
 
 
+_AILE_ONBELLEK: dict = {}
+
+
 def kare_olc(yol: Path, kanon: dict, ciftler: list) -> tuple[dict[str, float], dict[str, float], int]:
     """(aile→pay, kanon-dışı renk→pay, incelenen piksel)"""
     w, h, px = png_oku(yol)
     ust, alt = min(UST_KIRP, h), max(0, h - ALT_KIRP)
 
-    sayac: Counter = Counter()
-    koyu: Counter = Counter()
-    incelenen = 0
+    # ⚠ ÖNCE SAY, SONRA SINIFLA (Blok 505): bir karede milyonlarca piksel ama
+    #   birkaç bin ayrı renk var; HSV sınavı eskiden HER PİKSELDE koşuyordu
+    #   (15 milyon `rgb_to_hsv`). Şimdi her ayrı renk bir kez sınanır, adedi
+    #   kadar sayılır. `renkler` ilk görülme sırasını korur → `sayac`/`koyu`
+    #   ekleme sırası ve `most_common` eşitlik bozumu eskisiyle aynı.
+    renkler: Counter = Counter()
     for y in range(ust, alt):
         taban = y * w * 4
-        for x in range(w):
-            o = taban + x * 4
+        for o in range(taban, taban + w * 4, 4):
             if px[o + 3] < 200:
                 continue
-            incelenen += 1
-            rgb = (px[o], px[o + 1], px[o + 2])
-            hh, ss, vv = colorsys.rgb_to_hsv(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
-            if ss < DOYGUNLUK or vv < PARLAKLIK:
-                if vv < 0.25:
-                    koyu[rgb] += 1
-                continue
-            sayac[rgb] += 1
+            renkler[px[o:o + 3]] += 1
+    incelenen = sum(renkler.values())
+
+    sayac: Counter = Counter()
+    koyu: Counter = Counter()
+    for uc, n in renkler.items():
+        rgb = (uc[0], uc[1], uc[2])
+        hh, ss, vv = colorsys.rgb_to_hsv(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
+        if ss < DOYGUNLUK or vv < PARLAKLIK:
+            if vv < 0.25:
+                koyu[rgb] += n
+            continue
+        sayac[rgb] += n
     if incelenen == 0:
         raise ValueError(f"{yol.name}: 0 piksel incelendi — çözüm başarısız (V2)")
 
@@ -540,7 +570,12 @@ def kare_olc(yol: Path, kanon: dict, ciftler: list) -> tuple[dict[str, float], d
     aileler: Counter = Counter()
     yabanci: Counter = Counter()
     for rgb, n in sayac.items():
-        ad, _d, _a = aile_bul(rgb, kanon, zemin, ciftler)
+        # Aynı renk + aynı zemin her karede aynı aileye düşer (kanon/çiftler
+        # koşu boyunca sabit); kareler arası önbellek 3,7 milyon izdüşümü keser.
+        anahtar = (rgb, zemin, id(kanon), id(ciftler))
+        if anahtar not in _AILE_ONBELLEK:
+            _AILE_ONBELLEK[anahtar] = aile_bul(rgb, kanon, zemin, ciftler)
+        ad, _d, _a = _AILE_ONBELLEK[anahtar]
         if ad == "":
             continue                 # GÖLGE — sayılmaz (yukarıdaki gerekçe)
         if ad:
