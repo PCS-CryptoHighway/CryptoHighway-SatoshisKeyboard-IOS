@@ -94,7 +94,9 @@ ISTEK_SEMBOLU = "requestSystemPermissionAfterPrimer"
 # İzin isteğinin ASLA ulaşamayacağı yaşam-döngüsü kancaları.
 KANCALAR = [
     (".onAppear", re.compile(r"\.onAppear\s*\{")),
-    ("scenePhase", re.compile(r"\.onChange\s*\(\s*of:\s*scenePhase\s*\)")),
+    # Blok 529: `.onChange(of: scenePhase)` bu uygulamada hiç tetiklenmez (Blok 527
+    # ölçümü) — öne geliş kancası `didBecomeActive` bildirimidir.
+    ("didBecomeActive", re.compile(r"\.onReceive\s*\(\s*NotificationCenter\.default\.publisher\(for:\s*UIApplication\.didBecomeActiveNotification\)\)")),
 ]
 
 # Primer'ın gerçekten var olduğunu kanıtlayan asgari anahtarlar. Metinler

@@ -1,0 +1,24 @@
+M0 (dokunulmamış ağaç)                          çıkış 0   ✓ YESIL
+M1 · O1 — Arena düello scenePhase okur             [O1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · O1 — DEBUG günlüğü scenePhase okur            [O1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M3 · Y — yorumdaki scenePhase sayılmaz             [Y] beklenen YESIL gerçek YESIL ✓
+M4 · O2 — Arcade öne gelişte görünmezken de sorar  [O2] beklenen KIRMIZI gerçek KIRMIZI ✓
+M5 · O2 — MergeFall görünürlüğü düşmez             [O2] beklenen KIRMIZI gerçek KIRMIZI ✓
+M6 · O2 — Bildirimler onChange(scenePhase)'e döner [O1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M7 · O2 — Hesap öne gelişte tazelemez              [O2] beklenen KIRMIZI gerçek KIRMIZI ✓
+M8 · O3 — Laser koşusu arka planda sürer           [O3] beklenen KIRMIZI gerçek KIRMIZI ✓
+M9 · O4 — Coins döngüsü önde mi sormaz             [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M10 · O4 — Klavye onde hep doğar                   [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M11 · O4 — AmbientBreath kapısı önü sormaz         [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M12 · O4 — Caravan öne gelişte açılmaz             [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M13 · O5 — Bildirim öne gelişte autosave'i ezer    [O5] beklenen KIRMIZI gerçek KIRMIZI ✓
+M14 · O5 — Bildirim yalnız debounce'a bakar        [O5] beklenen KIRMIZI gerçek KIRMIZI ✓
+M15 · O6 — Coins iptali OFFLINE yazar              [O6] beklenen KIRMIZI gerçek KIRMIZI ✓
+M16 · O6 — Coins döngüsü listeyi yeniden yüklemez  [O6] beklenen KIRMIZI gerçek KIRMIZI ✓
+M17 · O6 — Coins aralığı 10 sn'ye döner            [O6] beklenen KIRMIZI gerçek KIRMIZI ✓
+M18 · O4 — Caravan görünürlük kapısı düşer         [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M19 · O4 — Caravan Timer struct'a döner (tik ateşlemez) [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M20 · O4 — Caravan görünürlüğü hiç düşmez          [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M21 · O4 — AmbientBreath görünürlük kapısı düşer   [O4] beklenen KIRMIZI gerçek KIRMIZI ✓
+M22 · O7 — Streak öne gelişte izni okumaz          [O7] beklenen KIRMIZI gerçek KIRMIZI ✓
+GERİ ALINDI                                     çıkış 0   ✓ YESIL

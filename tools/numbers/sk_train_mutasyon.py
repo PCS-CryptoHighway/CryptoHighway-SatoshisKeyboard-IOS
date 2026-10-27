@@ -21,6 +21,7 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/sk_train_guard.py"
 T = "CryptoHighway/SK/Train/"
 K = T + "Kalip/SKKalipTpSlTur.swift"
+C = T + "Kalip/SKKalipCagri.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
@@ -106,6 +107,33 @@ MUTANTLAR = [
     ("T14-429-sinifsiz", T + "SKTrainServisi.swift", "        case (429, _): return .sinirli\n", ""),
     ("T14-flag-hesap", K, "                if let bitis = Self.an(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.pencereBitisMs) {",
      "                if let bitis = Self.an(i[\"flagT\"].sayi) {"),
+    # T15 · P03 çağrı (Blok 530)
+    ("R4-cagri-iskelet", C, "            if !bitenler.isEmpty {", "            SKKalipIskeleti()\n            if !bitenler.isEmpty {"),
+    ("T15-servis", C, "    private func karar(_ t: SKTrainTurDTO, _ secim: String) async {\n        guard !mesgul else { return }\n",
+     "    private func karar(_ t: SKTrainTurDTO, _ secim: String) async {\n        guard !mesgul else { return }\n        _ = SKTrainServisi.istenebilir\n"),
+    ("T15-tur-ac", C, "        mesgul = true\n        kararHatasi = await baglam.kararVer(", "        mesgul = true\n        _ = await baglam.turAc([:])\n        kararHatasi = await baglam.kararVer("),
+    ("T15-govde", C, 'baglam.kararVer(t.id, ["secim": .metin(secim)])', 'baglam.kararVer(t.id, ["secim": .metin(secim), "giris": .sayi(1)])'),
+    ("T15-secim-ad", C, 'private static let bekle = "BEKLE"', 'private static let bekle = "WAIT"'),
+    ("T15-saat-hesap", C, "let bitis = Self.an(gorunur(t).sonKararMs)",
+     'let bitis = Self.an(t.karar["acildiMs"]?.sayi).map { $0.addingTimeInterval(baglam.ders.sabitler["CALL_S"]?.deger.sayi ?? 60) }'),
+    # 530-d1 TERSİNE: yerel saatle tuş kilidi artık 🔴 (cihaz saati sunucuyla hizalı değil).
+    ("T15-tus-yerel-kilit", C, "        let sunucuKapadi = kapananTur == t.id\n",
+     "        let sunucuKapadi = kapananTur == t.id || (bitis.map { SKTrainZaman.simdi(Date()) >= $0 } ?? false)\n"),
+    ("T15-tus-acik-saat", C, "boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {\n                            Task { await karar(t, Self.bekle) }",
+     "boy: .esnek(asgariYukseklik: 44), acik: !mesgul && (bitis?.timeIntervalSinceNow ?? 0) > 0) {\n                            Task { await karar(t, Self.bekle) }"),
+    ("T15-kapandi-yerel", C, "                aralikSatirlari(t, dil)\n                if sunucuKapadi {",
+     "                aralikSatirlari(t, dil)\n                if bitis == nil { SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk) }\n                if sunucuKapadi {"),
+    ("T15-409-unutulur", C, "        if kararHatasi == .pencereKapali { kapananTur = t.id }\n", ""),
+    ("T15-izliyor-hatada", C, "            if let h = baglam.okumaHatasi {", "            if let h = baglam.okumaHatasi, false {"),
+    ("T15-elle-ritim-yok", T + "SKDersOynatici.swift", "yenidenSor: { ritim += 1 })", "yenidenSor: { Task { await d.tazele() } })"),
+    ("T15-okuma-dusmez", T + "SKDersOynatici.swift", "            okumaHatasi = nil\n            return true", "            return true"),
+    ("T15-yon-short", C, 'guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }', 'let y = t.karar["yon"]?.sayi ?? -1'),
+    ("T15-puan-uydurma", C, 'puanMumu: g["puanMumu"]?.sayi', 'puanMumu: 5'),
+    ("T15-karsi-hesap", C, 'let karsi = s["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")', 'let karsi = s.p1x("netP1x").map { -$0 }'),
+    ("T15-cizgi-hesap", C, 'fiyat: ust, renkHex: SKTemaHex.soluk', 'fiyat: ust * 1.001, renkHex: SKTemaHex.soluk'),
+    ("T15-oturum", C, "            mesgul = false\n            kararHatasi = nil\n", "            mesgul = false\n"),
+    ("T15-sunucuacar", T + "SKKalipGorunumu.swift", "        kalip == .cagri\n", "        kalip == .cagri || kalip == .bolge\n"),
+    ("T15-ritim", T + "SKDersOynatici.swift", "SKKalipKaydi.sunucuAcar(k) {", "SKKalipKaydi.sunucuAcar(k) || true {"),
 ]
 
 

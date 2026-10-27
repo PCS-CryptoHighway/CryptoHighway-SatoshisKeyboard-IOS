@@ -290,7 +290,7 @@ struct SKSunumBilgiNabzi: ViewModifier {
     }
 }
 
-/// Sürücü `AmbientBreath` (20 fps taban, Hareketi Azalt · Düşük Güç · sahne
+/// Sürücü `AmbientBreath` (20 fps taban, Hareketi Azalt · Düşük Güç · ön plan
 /// kapıları — kapalıyken statik vurgu). Anahtar katman ÖRNEĞİ başınadır: ⓘ
 /// modu ekranın birden çok ⓘ'sini bilerek birlikte yakar; faz zamandan
 /// türediği için hepsi — ve bir ⓘ'nin arka dolgusu ile halkası — AYNI nefesi
@@ -300,7 +300,6 @@ private struct SKSunumBilgiNabziArka: View {
     @State private var anahtar = "sk.sunum.bilgi.arka." + UUID().uuidString
     #if DEBUG
     @Environment(\.accessibilityReduceMotion) private var hareketAzalt
-    @Environment(\.scenePhase) private var sahne
     #endif
 
     var body: some View {
@@ -310,9 +309,10 @@ private struct SKSunumBilgiNabziArka: View {
         #if DEBUG
         .onAppear {
             // Kare koşusu: nabız kapısının dört şartı (AmbientBreath `gatesOpen`).
-            NSLog("[skSunum] ⓘ nabız kapısı: ambient %d · hareketAzalt %d · düşükGüç %d · sahne %@",
+            NSLog("[skSunum] ⓘ nabız kapısı: ambient %d · hareketAzalt %d · düşükGüç %d · önde %d",
                   EffectsSettings.ambientOn ? 1 : 0, hareketAzalt ? 1 : 0,
-                  ProcessInfo.processInfo.isLowPowerModeEnabled ? 1 : 0, String(describing: sahne))
+                  ProcessInfo.processInfo.isLowPowerModeEnabled ? 1 : 0,
+                  UIApplication.shared.applicationState == .active ? 1 : 0)
         }
         #endif
     }

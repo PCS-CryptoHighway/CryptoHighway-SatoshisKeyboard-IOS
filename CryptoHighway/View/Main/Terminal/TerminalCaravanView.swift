@@ -38,7 +38,13 @@ struct TerminalCaravanView: View {
     // FPSCounterHUD arka-plan durdurması). App Switcher / Control Center / gelen
     // arama sırasında sahne `.inactive` olur ve `.common` modundaki bir Timer
     // ORADA DA tik atar — oyuncu ekranı görmezken ağ isteği açardı.
-    @Environment(\.scenePhase) private var scenePhase
+    // `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep `.background` döner
+    // (Blok 527 ölçümü) — tik hiç geçmiyordu; ön plan `willResign`/`didBecomeActive`
+    // bildiriminden (`.inactive` de `willResign` ile kapanır).
+    @State private var onde = UIApplication.shared.applicationState == .active
+    /// Ekranda mı (onAppear/onDisappear). Gömülü gövde (Item Terminal OFFERS)
+    /// başka pile geçince ya da üstüne ekran itilince tik durur (Blok 529-d1).
+    @State private var gorunur = false
 
     /// Pazar listesinin SAYFA BOYU — bu ekranın tek kaynağı. Hem tazeleme
     /// çağrısı hem "oyuncu sayfaladı mı" ölçümü AYNI sabiti okur; ikisi
@@ -47,7 +53,12 @@ struct TerminalCaravanView: View {
     /// ölçer, yoruma bırakılmaz.)
     private static let pazarSayfaBoyu = 10
 
-    private let refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
+    // `@State` — `private let` iken struct her yeniden kurulduğunda (Item
+    // Terminal'in canlı fiyatı üst görünümü 8 sn'den sık yeniden çizer) yeni
+    // bir yayıncı doğuyor, `.onReceive` ona yeniden abone oluyor ve 8 sn hiç
+    // dolmuyordu: tik HİÇ ateşlemedi (Blok 529 ölçümü, 80 sn'de 0 tik).
+    // `@State` ilk değeri bir kez saklar; abonelik görünüm ömrünce sabit.
+    @State private var refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
 
     // MARK: - 8 sn'lik pazar tazelemesi — KOŞULSUZ DEĞİL
     //
@@ -66,7 +77,8 @@ struct TerminalCaravanView: View {
     // dokunulmaz) — ve gerekmedi, çünkü ölçülmesi gereken şey kaydırmanın
     // pikseli değil listenin SAYFALANMIŞ olması.
     //
-    //   1. `scenePhase == .active` — ekran gerçekten önde.
+    //   0. `gorunur` — görünüm ekranda (onAppear/onDisappear).
+    //   1. `onde` — ekran gerçekten önde.
     //   2. `!showSearch` — MEVCUT kural, aynen korundu.
     //   3. `activeSheet == nil` — liste bir sheet'in ALTINDA; oradaki
     //      tazeleme görünmez olduğu gibi, açık Buy/Delete sheet'inin satırını
@@ -76,7 +88,8 @@ struct TerminalCaravanView: View {
     //      `setupView()`, filtre/arama değişiminde `MerchantItems`, her
     //      al/sat/listele akışında ilgili çağrı sayfa 1'i zaten yeniler.
     private var tazelemeIzni: Bool {
-        scenePhase == .active
+        gorunur
+            && onde
             && !showSearch
             && activeSheet == nil
             && storeItemsVM.items.count <= Self.pazarSayfaBoyu
@@ -201,6 +214,14 @@ struct TerminalCaravanView: View {
             .background { DoctrineAtmosphere() }
             .onAppear { setupView() }
             .onDisappear { showSearch = false }
+            .onAppear { gorunur = true }
+            .onDisappear { gorunur = false }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                onde = false
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                onde = true
+            }
             .onReceive(refreshTimer) { _ in
                 guard tazelemeIzni else { return }
                 storeItemsVM.gameId = gameIdForCurrentIndex()

@@ -34,13 +34,19 @@ struct AmbientBreath<Content: View>: View {
     @ViewBuilder let content: (Double) -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
+    /// Uygulama önde mi. `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
+    /// `.background` döner (Blok 527 ölçümü) → `willResign`/`didBecomeActive` bildirimi.
+    @State private var onde = UIApplication.shared.applicationState == .active
+    /// Ekranda mı (onAppear/onDisappear). Blok 529-d1 ölçümü: Item Terminal
+    /// öndeyken alttaki görünmeyen SK Terminal kökünün nefesi ~11 kare/sn sürdü.
+    @State private var gorunur = false
 
     private var gatesOpen: Bool {
         EffectsSettings.ambientOn
             && !reduceMotion
             && !ProcessInfo.processInfo.isLowPowerModeEnabled
-            && scenePhase == .active
+            && onde
+            && gorunur
     }
 
     var body: some View {
@@ -57,6 +63,14 @@ struct AmbientBreath<Content: View>: View {
             let phase = gatesOpen ? (sin(2 * .pi * t / period) + 1) / 2 : 0.5
             content(phase)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            onde = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            onde = true
+        }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
         #if DEBUG
         .onAppear { AmbientGate.register(screenKey) }
         .onDisappear { AmbientGate.unregister(screenKey) }
@@ -110,7 +124,7 @@ enum AmbientGate {
     #endif
 
     /// Sürücü DIŞI eski nefesler için statik kapı (LFA idle dōjō'nun mevcut
-    /// withAnimation-repeatForever çifti buradan sorar; scenePhase o view'ın
+    /// withAnimation-repeatForever çifti buradan sorar; ön plan o view'ın
     /// kendi yaşam döngüsünde zaten var — onAppear/onDisappear).
     @MainActor static var legacyLoopAllowed: Bool {
         EffectsSettings.ambientOn

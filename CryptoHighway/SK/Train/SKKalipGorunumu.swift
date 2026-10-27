@@ -33,6 +33,10 @@ struct SKKalipBaglami {
     let turAc: @MainActor (_ karar: [String: SKHamJSON]) async -> SKTrainHatasi?
     /// `POST /tur/:id/karar`.
     let kararVer: @MainActor (_ turId: String, _ karar: [String: SKHamJSON]) async -> SKTrainHatasi?
+    /// Son `GET /sefer` okunamadıysa sebebi (ritim durdu, ekran canlı değil); okununca `nil`.
+    var okumaHatasi: SKTrainHatasi? = nil
+    /// Oyuncunun dokunuşu: sunucuya yeniden sorar ve tazeleme ritmini baştan kurar.
+    var yenidenSor: @MainActor () -> Void = {}
 }
 
 /// Bir kalıbın karar yuvası görünümü.
@@ -56,6 +60,13 @@ enum SKKalipKaydi {
         case .likidite:     SKKalipLikidite(baglam: baglam)
         case .tasfiye:      SKKalipTasfiye(baglam: baglam)
         }
+    }
+
+    /// Turu SUNUCU mu açar, oyuncu tur açamaz mı (P03: çağrıyı canlı aralık
+    /// kırılımı açar, `cagriTurAcIsle` 400). Böyle kalıpta süren tur yokken de
+    /// `siradakiTur` null'dır → oynatıcı yeni turu görmek için seferi sorar.
+    static func sunucuAcar(_ kalip: SKTrainKalip) -> Bool {
+        kalip == .cagri
     }
 }
 

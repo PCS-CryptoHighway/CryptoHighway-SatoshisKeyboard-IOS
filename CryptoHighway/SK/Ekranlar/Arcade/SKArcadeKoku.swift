@@ -27,7 +27,9 @@ struct SKArcadeKoku: View {
     @State private var servis = SKArcadeSalonServisi.ortak
     /// Süre filtresi: nil = hepsi; 60 000 · 300 000 · 900 000.
     @State private var filtre: Int?
-    @Environment(\.scenePhase) private var scenePhase
+    /// Ekranda mı (onAppear/onDisappear). `\.scenePhase` bu UIKit-yaşam-döngülü
+    /// uygulamada hep `.background` döner (Blok 527 ölçümü) → öne geliş bildirimden.
+    @State private var gorunur = false
 
     var body: some View {
         ScrollView {
@@ -45,8 +47,10 @@ struct SKArcadeKoku: View {
         .skM3KokZemini()
         .onAppear { servis.ac() }
         .onDisappear { servis.kapat() }
-        .onChange(of: scenePhase) { _, yeni in
-            if yeni == .active { Task { await servis.yenile() } }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { Task { await servis.yenile() } }
         }
     }
 

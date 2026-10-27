@@ -62,7 +62,8 @@ Y5 Blok 384 O1 biçimleri (eksiltme yok):
    · `AmbientBreath`: `content(` tek kez, hiçbir if/switch dalında değil (tek
      TimelineView kapanışının içinde); `TimelineView(.animation(
      minimumInterval: 1.0 / 20.0, paused: !gatesOpen))`; kapı kapalıyken
-     faz 0.5 (dinlenme); dört kapı aynen.
+     faz 0.5 (dinlenme); dört kapı aynen + `onde` + `gorunur` (Blok 529-d1:
+     görünmeyen kökte nefes sürmez; onAppear/onDisappear çifti yerinde).
 Y0 VAKUM: kaynak klasörü, en az bir ViewModifier gövdesi, `SKUstCamYuvasi`
    ve Y5'in üç yapısı bulunur; bulunamazsa kırmızı.
 Yorumlar ve string gövdeleri maskelenir.
@@ -361,7 +362,7 @@ def main() -> int:
         ihlaller.append("Y5 `AmbientBreath`: tek TimelineView (`paused: !gatesOpen`) + kapalıyken faz 0.5 biçimi değil.")
     nefes_m = re.sub(r"\s+", " ", maskele(NEFES.read_text(encoding="utf-8")))
     for kapi in ("EffectsSettings.ambientOn", "!reduceMotion", "!ProcessInfo.processInfo.isLowPowerModeEnabled",
-                 "scenePhase == .active"):
+                 "&& onde", "&& gorunur", ".onAppear { gorunur = true }", ".onDisappear { gorunur = false }"):
         if kapi not in nefes_m:
             ihlaller.append(f"Y5 `AmbientBreath` kapısı eksildi: `{kapi}`.")
 

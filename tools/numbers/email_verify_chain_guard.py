@@ -139,7 +139,9 @@ def main() -> int:
         )
 
     # ── 4. Öne gelişte yeniden sorulur
-    if not re.search(r"onChange\(of:\s*scenePhase\)", hesap):
+    # Blok 529: `.onChange(of: scenePhase)` bu uygulamada hiç tetiklenmez (Blok 527
+    # ölçümü) — öne geliş `didBecomeActive` bildirimi + `guard gorunur`.
+    if not re.search(r"didBecomeActiveNotification\)\)\s*\{\s*_ in\s*guard gorunur,", hesap):
         ihlaller.append(
             "Öne gelişte durum yenilenmiyor — oyuncu posta uygulamasından döner ve "
             "ekran hâlâ eski gerçeği gösterir."
