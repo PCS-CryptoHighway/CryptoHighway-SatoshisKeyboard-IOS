@@ -1,4 +1,4 @@
-## 2026-10-27 · iOS Blok 491 — KUYRUK (27): ⓘ EN «marketplace» → Marketplace (Server aynası) · dal `sk-ios-info-pazar-491`, taban **c8094163**, Server `sk-server-info-pazar-491` · onay 144 bekler, push YOK
+## 2026-10-27 · iOS Blok 491 — KUYRUK (27): ⓘ EN «marketplace» → Marketplace (Server aynası) · dal `sk-ios-info-pazar-491`, taban **c8094163**, Server `sk-server-info-pazar-491` · **onay 144 ✅ (DÜZELT 0) · `sk`ye ff indi** (Server sk e4628115 üstüne)
 
 - `ayna.py --yaz` (SK_SUNUCU_WORKTREE=Server-info-pazar-491): craft + transparency EN 2 bayt + AYNA.json; TR 0. `ayna437_onayli.txt` :28 transparency.stock nasil[0] EN sha e454cf6579d2 → e51afd0e6e06 (TR onay 94-S aynı). Nöbet 499/499 ✅ · ayna_437 mutasyon 28/28 · ayna mutasyon 4/4.
 
