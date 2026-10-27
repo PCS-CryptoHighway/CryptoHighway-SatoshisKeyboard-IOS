@@ -3,6 +3,12 @@
 - 528-d1: önizleme ucu oyuncu başına 20/dk, aşılınca 429 `RATE_LIMITED_USER`. `SKTrainHatasi.sinirli` (her 429) → tek satır `errors.backend.rateLimited` (mevcut EN/TR bayt; yeni TR baytı 0). Önizleme döngüsü 429'da seyrelme kurmaz (`deneme = 0`), sıradaki 5 sn tikinde bir kez sorar (5 sn = 12/dk < 20). `plan.sl` > 0 sözleşmesi istemciyi değiştirmez (alan aynı).
 - T14 11. koşul (429) + 2 mutant; `istek_seli` defter notu güncellendi. Nöbet/push Server referansı artık `origin/sk` 962b56a7 (`Server-ors-506`).
 
+## 2026-10-27 · TF 2011 YÜKLENDİ (sk @ `5a6d6c37` = Blok 509–527; orkestra local_77fe0be9)
+- **Yükleme:** orkestra `SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2011 bash scripts/testflight.sh` @ `5a6d6c37` → ARCHIVE + EXPORT SUCCEEDED 17:12, `tools/numbers/teslim-log/export-2011-20261027T140955Z.txt`; arşivde SKAPIBase=http://192.168.1.123:3000. İlk iki deneme codesign anahtarlık onayında asıldı; Reader Mac başında «Always Allow».
+- **Ön kontrol:** 499 nöbet ✅; açılış hang (Release, 3×45 s, f6224ed8) 717/564/547 ms (2009: 985/855/824). Yerel API ana Server 962b56a7.
+- **ÖLÇÜLEMEDİ:** elle dokunma/kaydırma (sim izni yok), kaydırma hitch (simde Hitches yok), P01/P05 oynatıcı kareleri. Reader «at» dedi (2010 emsali).
+- Bilinen (2010'dan beri): MARKET grafik 30 sn çark + feragat şeridi sekmeleri örtüyor; Profil High Water başlık = değer.
+
 ## 2026-10-27 · iOS Blok 527 (devam) — TP/SL çizgileri + P01 önizleme (Server 528 `sk-528-tpsl-gorunur` 719e6f40) · dal `sk-527-tpsltur` · **push yalnız dal**
 
 - `SKTrainServisi.onizleme(seferId:tpAtr:slAtr:)` → `GET /sefer/:id/onizleme` (T8 11 uç); 404 `PREVIEW_NOT_FOUND` → `.bulunamadi`. `SKTrainModelleri`: `SKTrainP01OnizlemeDTO` (+ Kaydirici/Canli/Atr/Plan/FiyatKati/Secenekler) · `SKTrainTpSlGorunurDurumu` (ham `gorunurDurum`dan; şekil tutmazsa `nil`). T9 +2 satır (`P01OnizlemeDtoSemasi`, `TpSlGorunurDurumSemasi`) → 18 DTO; T10 probe +4 iddia (17).
