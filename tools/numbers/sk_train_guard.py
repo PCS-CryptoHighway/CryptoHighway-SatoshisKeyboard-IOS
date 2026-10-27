@@ -38,6 +38,12 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       (uydurma 0 yok); dolu cevap birebir; `/ilerleme` `kisiselSure` aynı tip.
       T9 alan ADINI sayar, T10 null'u gerçekten çözer. Derleyici yoksa
       ÖLÇÜLEMEDİ (2) — kırmızı kalır.
+  T11 SİNYAL ETİKETİ (Blok 525 · KARAR-NOTU-525, Y-154-1) — P02 sinyal
+      kartının satır etiketleri tek biçim, büyük harf: `SKKalipSinyal`teki
+      iki `sk.terminal.k.size` çağrısı da `.buyukHarf(.dil)` ile biter
+      (EN «SIZE» · TR «BÜYÜKLÜK»); çıplak çağrı 0. Ortak `SKKotasyonSatiri`
+      büyük harfe çevirmez (40+ kullanıcı) · tablo baytı `Size`/`Büyüklük`
+      aynı kalır (Terminal maliyet dökümü cümle biçimli, ayrı rol).
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -536,6 +542,25 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     if t9 < 10:
         h.append(f"T9 VAKUM: yalnız {t9} DTO ölçüldü")
 
+    # T11 · sinyal kartı «Size/Büyüklük» etiketi büyük harf (Blok 525)
+    sinyal = TRAIN / "Kalip" / "SKKalipSinyal.swift"
+    sk = kodlar.get(sinyal, "")
+    cagri = len(re.findall(r'AppLocale\.t\("sk\.terminal\.k\.size"', sk))
+    buyuk = len(re.findall(r'AppLocale\.t\("sk\.terminal\.k\.size", value: "Size"\)\.buyukHarf\(\.dil\)', sk))
+    if cagri != 2 or buyuk != 2:
+        h.append(f"T11 SİNYAL ETİKETİ: SKKalipSinyal `sk.terminal.k.size` çağrısı {cagri} (beklenen 2), `.buyukHarf(.dil)` ile biten {buyuk} — kartın etiket satırları büyük harf")
+    kotasyon = next(iter(sorted(UYG.rglob("SKKotasyonSatiri*.swift"))), None)
+    ks = kotasyon.read_text(encoding="utf-8") if kotasyon else ""
+    for m in re.finditer(r"struct SKKotasyonSatiri\b", ks):
+        govde = dengeli(ks, ks.index("{", m.start()))
+        if re.search(r"buyukHarf|uppercased|textCase|appBuyukHarf", yorumsuz(govde)):
+            h.append("T11 SİNYAL ETİKETİ: ortak `SKKotasyonSatiri` büyük harfe çeviriyor — karar yalnız sinyal kartının iki çağrı yeri")
+    for ev, beklenen in ((EN, "Size"), (TR, "Büyüklük")):
+        d = re.search(r'^"sk\.terminal\.k\.size" = "([^"]*)";', oku(ev) or "", re.M)
+        if not d or d.group(1) != beklenen:
+            h.append(f"T11 SİNYAL ETİKETİ: {ev.parent.name} `sk.terminal.k.size` = {d.group(1) if d else None!r} (beklenen {beklenen!r}; bayt değişmez)")
+    say["etiket"] = buyuk
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -568,7 +593,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

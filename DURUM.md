@@ -1,3 +1,5 @@
+## 2026-10-27 · iOS Blok 525 — dal `sk-525-ios`, taban origin/sk **541e291f** · P02 sinyal kartı «Size/Büyüklük» etiketi `.buyukHarf(.dil)` ile büyük harf (KARAR-NOTU-525; `SKKotasyonSatiri` ve tablo baytı değişmedi) · nöbet `sk_train_guard` T11 · Debug BUILD SUCCEEDED · **push yalnız dal**
+
 ## 2026-10-27 · iOS Blok 510 — ORS adalet kartı yerel sunuculu kare · dal `sk-510-ors-kare`, taban **29cec5fc** · orkestra 77fe0be9 · **kod değişikliği yok**
 
 - **Hüküm: 506'nın 4 sunucu satırı (`sk.ors.adalet.bekliyor` · `donus` · `hicyok` · `tutuyor/tutmuyor`) ölçülemedi.** Gerekçe 1: dev DB `cryptohighway_sk` `FeatureFlag.SK_FORGE_ENABLED` = **false** (KAPALI DOĞAR) → bütün `/sk/forge/*` uçları 404 (`skModulKapisi`); bayrak yazmak Reader'ın (orkestra kararı «2»). Gerekçe 2: test hesabı (storm_signalx_10) `SkKeyboard` 0 → bayrak açık olsa bile forge vuruşu yok, «tutuyor ✓» bu hesapla çekilemez.
