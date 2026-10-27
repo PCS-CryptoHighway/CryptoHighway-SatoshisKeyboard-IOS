@@ -20,6 +20,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/sk_train_guard.py"
 T = "CryptoHighway/SK/Train/"
+K = T + "Kalip/SKKalipTpSlTur.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
