@@ -709,7 +709,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and re.search(r"let sunucuKapadi = kapananTur == t\.id\b", cag) and re.search(r"if sunucuKapadi \{\s*SKYuzeyDurumu\(metin: SKTrainHatasi\.pencereKapali\.metin", cag)
             and cag.count("kapananTur = t.id") == 1 and "if kararHatasi == .pencereKapali { kapananTur = t.id }" in cag
             and "if let h = kararHatasi, h != .pencereKapali {" in cag),
-        ("okuma hatasında izleniyor denmez + dokun yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{ baglam\.yenidenSor\(\) \}", cag)
+        ("okuma hatasında izleniyor denmez + dokun yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{\s*SFXManager\.shared\.playEnhanced\(ActionSound\.action, haptic: \.light\)\s*baglam\.yenidenSor\(\)\s*\}", cag)
             and "okumaHatasi: d.okumaHatasi" in oyn and "yenidenSor: { ritim += 1 }" in oyn
             and re.search(r"okumaHatasi = nil\s*return true", oyn) and re.search(r"hata = h\s*okumaHatasi = h\s*return false", oyn)),
         ("yön yoksa SHORT varsayılmaz", 'guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }' in cag

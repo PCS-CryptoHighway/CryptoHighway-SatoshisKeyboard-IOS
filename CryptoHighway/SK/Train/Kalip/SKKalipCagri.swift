@@ -40,7 +40,8 @@
 //
 //  ═══ SES (plan §3.3) ══════════════════════════════════════════════════════
 //  Karar tuşu `action` · 400 `error` — oynatıcının `kararVer`inde çalar
-//  (burada çift çalmaz). KAPANDI `win`/`loss`, kaçırma/VOID `dismiss`
+//  (burada çift çalmaz). Okuma hatası satırına dokunuş `action` + hafif
+//  haptik (yeniden sorma; oynatıcı burada ses çalmaz). KAPANDI `win`/`loss`, kaçırma/VOID `dismiss`
 //  oynatıcının geçiş sesidir. Yeni ses dosyası yok.
 //
 
@@ -139,7 +140,10 @@ struct SKKalipCagri: SKKalipGorunumu {
     private var izliyorSatirlari: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             if let h = baglam.okumaHatasi {
-                Button { baglam.yenidenSor() } label: {
+                Button {
+                    SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
+                    baglam.yenidenSor()
+                } label: {
                     SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
