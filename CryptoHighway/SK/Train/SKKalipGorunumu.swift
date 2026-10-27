@@ -57,6 +57,13 @@ enum SKKalipKaydi {
         case .tasfiye:      SKKalipTasfiye(baglam: baglam)
         }
     }
+
+    /// Turu SUNUCU mu açar, oyuncu tur açamaz mı (P03: çağrıyı canlı aralık
+    /// kırılımı açar, `cagriTurAcIsle` 400). Böyle kalıpta süren tur yokken de
+    /// `siradakiTur` null'dır → oynatıcı yeni turu görmek için seferi sorar.
+    static func sunucuAcar(_ kalip: SKTrainKalip) -> Bool {
+        kalip == .cagri
+    }
 }
 
 /// Henüz yazılmamış kalıbın yuvası — tek dürüst satır, örnek kart yok.

@@ -73,6 +73,17 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       sayımı `pencereBitisMs`ten: `flagT` 0, `FLAG_MS` yalnız kip tanıma (1).
       429 `RATE_LIMITED_USER` (528-d1, 20/dk) → `.sinirli` tek satır; döngü
       seyrelme kurmaz (`case .sinirli: deneme = 0`), sıradaki 5 sn tikinde sorar.
+  T15 P03 ÇAĞRI (Blok 530) — `SKKalipCagri`: sunucuya kendisi sormaz
+      (`SKTrainServisi` 0, tek eylemi `baglam.kararVer`); gövde yalnız
+      `["secim": .metin(…)]` ve değerler Server `CAGRI_SECIMLERI` (GIR ·
+      BEKLE · GEC) + `YOK`; tur açmaz (`baglam.turAc` 0 — P03'te 400).
+      Geri sayım `sonKararMs`ten (istemci saat toplamaz: `CALL_S` 0),
+      tuşlar yalnız son karar anından önce. Puanlama `puanlanan`/`puanMumu`,
+      "kırılımda girseydin" `karsiOlgu` (P1X) — DTO'dan. Her
+      `SKFiyatCizgisi(` `fiyat:` çıplak ad (≥ 3). Yerel durum `baglam.sefer.id`
+      değişince düşer. Oynatıcı: sunucu açılışlı kalıpta (`SKKalipKaydi
+      .sunucuAcar` = yalnız `.cagri`) süren tur yokken de 15 sn ritim (yalnız
+      `gorunur && onde` görevinde — T12).
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -160,7 +171,6 @@ ROUTER_PARCALARI = [
 ISKELET_KOKLER = {
 }
 ISKELET_KALIPLAR = {
-    "SKKalipCagri.swift": "TI-3c",
     "SKKalipBolge.swift": "TI-3d",
     "SKKalipZamanaYayma.swift": "TI-3e",
     "SKKalipLikidite.swift": "TI-3f",
@@ -673,6 +683,32 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             t14 += 1
     say["t14"] = t14
 
+    # T15 · P03 çağrı (Blok 530)
+    t15 = 0
+    cag = kodlar.get(TRAIN / "Kalip" / "SKKalipCagri.swift", "")
+    kalip_sw = kodlar.get(KALIP_SW, "")
+    cag_cizgi = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", cag)
+    cag_secim = set(re.findall(r'private static let (?:gir|bekle|gec|yok) = "([A-Z]+)"', cag))
+    sunucu_secim = set(re.findall(r"'([A-Z]+)'", (re.search(r"CAGRI_SECIMLERI = \[([^\]]*)\]", oku(sunucu / "src/features/sk-train/kalip/cagri.ts") or "") or re.match("", "")).group(1) or ""))
+    for ad, kosul in (
+        ("servis çağrısı yok", cag != "" and "SKTrainServisi" not in cag),
+        ("tur açmaz", "baglam.turAc" not in cag),
+        ("tek eylem kararVer + secim gövdesi", cag.count("baglam.kararVer(") == 1 and 'baglam.kararVer(t.id, ["secim": .metin(secim)])' in cag),
+        ("seçimler Server CAGRI_SECIMLERI + YOK", len(sunucu_secim) == 3 and cag_secim == sunucu_secim | {"YOK"}),
+        ("geri sayım sonKararMs", 'g["sonKararMs"]?.sayi' in cag and "Self.an(gorunur(t).sonKararMs)" in cag and "CALL_S" not in cag),
+        ("tuşlar yalnız son karar anından önce", "let acik = bitis.map { simdi < $0 } ?? false" in cag and re.search(r"if acik \{\s*HStack", cag)),
+        ("puanlama + karşı olgu DTO'dan", 'g["puanlanan"]?.sayi' in cag and 'g["puanMumu"]?.sayi' in cag and '["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")' in cag),
+        ("çizgi fiyatı çıplak ad", len(cag_cizgi) >= 3 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in cag_cizgi)),
+        ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*kararHatasi = nil", cag)),
+        ("sunucuAcar yalnız cagri", re.search(r"static func sunucuAcar\(_ kalip: SKTrainKalip\) -> Bool \{\s*kalip == \.cagri\s*\}", kalip_sw)),
+        ("oynatıcı 15 sn bekleyen ritim", re.search(r"\} else if let k = durum\.ders\?\.kart\.kalip, SKKalipKaydi\.sunucuAcar\(k\) \{[^}]*bekle = 15", oyn)),
+    ):
+        if not kosul:
+            h.append(f"T15 P03 ÇAĞRI: {ad} yok")
+        else:
+            t15 += 1
+    say["t15"] = t15
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -705,7 +741,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/11 (T15) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

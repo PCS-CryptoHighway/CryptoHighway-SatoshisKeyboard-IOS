@@ -5165,6 +5165,23 @@
 "sk.train.yol.rozet.bekliyor" = "NOT EARNED YET";
 "sk.train.yol.rozet.dipnot" = "A path's badge goes to your Inventory when its closing campaign ends. Earned only, never sold.";
 "sk.train.yol.rozet.a11y" = "Path badge: %@";
+"sk.train.p03.gir" = "ENTER NOW";
+"sk.train.p03.bekle" = "WAIT";
+"sk.train.p03.gec" = "PASS";
+"sk.train.p03.secim" = "YOUR CHOICE";
+"sk.train.p03.secimYok" = "NO CHOICE · NOT COUNTED";
+"sk.train.p03.izliyor" = "WATCHING FOR A RANGE BREAK";
+"sk.train.p03.aralikTepe" = "RANGE HIGH";
+"sk.train.p03.aralikDip" = "RANGE LOW";
+"sk.train.p03.ortHacim" = "AVG VOLUME · %@ CANDLES";
+"sk.train.p03.puan" = "SCORING · %1$@/%2$@ CANDLES";
+"sk.train.p03.sart" = "CLOSE + VOLUME";
+"sk.train.p03.sart.evet" = "MET";
+"sk.train.p03.sart.hayir" = "NOT MET";
+"sk.train.p03.tuttu" = "HELD";
+"sk.train.p03.geriDondu" = "FELL BACK";
+"sk.train.p03.almadigin" = "PATHS NOT TAKEN";
+"sk.train.p03.girseydin" = "HAD YOU ENTERED AT THE BREAK";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

@@ -21,6 +21,7 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/sk_train_guard.py"
 T = "CryptoHighway/SK/Train/"
 K = T + "Kalip/SKKalipTpSlTur.swift"
+C = T + "Kalip/SKKalipCagri.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
@@ -106,6 +107,22 @@ MUTANTLAR = [
     ("T14-429-sinifsiz", T + "SKTrainServisi.swift", "        case (429, _): return .sinirli\n", ""),
     ("T14-flag-hesap", K, "                if let bitis = Self.an(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.pencereBitisMs) {",
      "                if let bitis = Self.an(i[\"flagT\"].sayi) {"),
+    # T15 · P03 çağrı (Blok 530)
+    ("R4-cagri-iskelet", C, "            if !bitenler.isEmpty {", "            SKKalipIskeleti()\n            if !bitenler.isEmpty {"),
+    ("T15-servis", C, "    private func karar(_ t: SKTrainTurDTO, _ secim: String) async {\n        guard !mesgul else { return }\n",
+     "    private func karar(_ t: SKTrainTurDTO, _ secim: String) async {\n        guard !mesgul else { return }\n        _ = SKTrainServisi.istenebilir\n"),
+    ("T15-tur-ac", C, "        mesgul = true\n        kararHatasi = await baglam.kararVer(", "        mesgul = true\n        _ = await baglam.turAc([:])\n        kararHatasi = await baglam.kararVer("),
+    ("T15-govde", C, 'baglam.kararVer(t.id, ["secim": .metin(secim)])', 'baglam.kararVer(t.id, ["secim": .metin(secim), "giris": .sayi(1)])'),
+    ("T15-secim-ad", C, 'private static let bekle = "BEKLE"', 'private static let bekle = "WAIT"'),
+    ("T15-saat-hesap", C, "let bitis = Self.an(gorunur(t).sonKararMs)",
+     'let bitis = Self.an(t.karar["acildiMs"]?.sayi).map { $0.addingTimeInterval(baglam.ders.sabitler["CALL_S"]?.deger.sayi ?? 60) }'),
+    ("T15-tus-suresiz", C, "let acik = bitis.map { simdi < $0 } ?? false", "let acik = true"),
+    ("T15-puan-uydurma", C, 'puanMumu: g["puanMumu"]?.sayi', 'puanMumu: 5'),
+    ("T15-karsi-hesap", C, 'let karsi = s["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")', 'let karsi = s.p1x("netP1x").map { -$0 }'),
+    ("T15-cizgi-hesap", C, 'fiyat: ust, renkHex: SKTemaHex.soluk', 'fiyat: ust * 1.001, renkHex: SKTemaHex.soluk'),
+    ("T15-oturum", C, "            mesgul = false\n            kararHatasi = nil\n", "            mesgul = false\n"),
+    ("T15-sunucuacar", T + "SKKalipGorunumu.swift", "        kalip == .cagri\n", "        kalip == .cagri || kalip == .bolge\n"),
+    ("T15-ritim", T + "SKDersOynatici.swift", "SKKalipKaydi.sunucuAcar(k) {", "SKKalipKaydi.sunucuAcar(k) || true {"),
 ]
 
 
