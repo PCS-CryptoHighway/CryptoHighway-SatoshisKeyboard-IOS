@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+ÖN PLAN NÖBETİ — Blok 529 (2026-10-27). `scenePhase` süpürmesi uygulama geneli.
+
+Ölçüm (Blok 527, DURUM.md): bu UIKit-yaşam-döngülü uygulamada SwiftUI
+`\\.scenePhase` uygulama öndeyken de `.background` döner; `.onChange(of:
+scenePhase)` hiç tetiklenmez. Ona bağlı her öne geliş yenilemesi, her
+`== .active` kapısı ölü kalıyordu. Ön plan bildirimden okunur:
+`UIApplication.willResignActiveNotification` / `didBecomeActiveNotification`;
+ekranda olmak `.onAppear { gorunur = true }` / `.onDisappear { gorunur = false }`.
+
+═══ YASA ═══════════════════════════════════════════════════════════════════
+  O1  `CryptoHighway/**/*.swift` kodunda `scenePhase` 0 (yorum sayılmaz).
+  O2  Öne gelişte yenileyen ekranlar (tablo YENILEYENLER): görünürlük çifti +
+      `didBecomeActive` gövdesi `if gorunur` / `guard gorunur,` ile açılır ve
+      dosyanın kendi yenileme çağrısını taşır.
+  O3  LASER: `willResign` → `if gorunur { vm.kapat() }` (koşu arka planda
+      sürmez), `didBecomeActive` → `if gorunur { vm.ac() }`.
+  O4  `onde` kapıları (tablo ONDE): `@State private var onde =
+      UIApplication.shared.applicationState == .active`, `willResign` →
+      `onde = false`, `didBecomeActive` → `onde = true`, ve dosyanın kapısı
+      `onde`yi okur (Coins defter döngüsü · klavye kor sızıntısı ·
+      AmbientBreath `gatesOpen` · Caravan `tazelemeIzni`).
+  VAKUM: ≥ 500 Swift dosyası okunmalı, tablodaki her dosya bulunmalı; sökücü
+      kendi sınavını geçer (yorumdaki `scenePhase` sayılmaz, koddaki sayılır).
+      Eksikse ÖLÇÜLEMEDİ (çıkış 2).
+
+Train ekranları ayrıca `sk_train_guard` T13'te kilitli.
+Kullanım: python3 tools/numbers/on_plan_guard.py   ·   Mutasyon: on_plan_mutasyon.py
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+AGAC = KOK / "CryptoHighway"
+
+YENILEYENLER = {
+    "Components/Settings/NotificationsSettingsView.swift": "refreshPermissionState()",
+    "SK/Arena/SKArenaDuelEkrani.swift": "await vm.yenile()",
+    "SK/Arena/SKArenaRoyaleEkrani.swift": "await vm.yenile()",
+    "SK/Ekranlar/Arcade/SKArcadeKoku.swift": "await servis.yenile()",
+    "SK/Ekranlar/Events/SKEventsKoku.swift": "await servis.yenile()",
+    "SK/Ekranlar/SKStreakKoku.swift": "await servis.yenile()",
+    "SK/Lsa/SKLsaEkrani.swift": "await vm.yenile()",
+    "SK/MergeFall/SKMergeFallEkrani.swift": "await oyun.yenile()",
+    "View/Main/Profile/ProfileSubViews/AccountInfo.swift": "dogrulamaDurumunuTazele()",
+}
+LASER = "SK/Lfk/SKLaserEkrani.swift"
+ONDE = {
+    "SK/Coin/SKCoinsGovdesi.swift": (r"\.task\(id: onde\)", r"while !Task\.isCancelled, onde \{",
+                                     r"guard !Task\.isCancelled, onde else \{ break \}"),
+    "SK/Klavye/SKKlavyeKademeGorunumu.swift": (r"korSizintisi && kademe == \.pal && onde\b",),
+    "Utils/AmbientBreath.swift": (r"private var gatesOpen: Bool \{[^}]*&& onde\s*\}",),
+    "View/Main/Terminal/TerminalCaravanView.swift": (r"private var tazelemeIzni: Bool \{\s*onde\s*&& !showSearch",),
+}
+
+BILDIRIM = r"\.onReceive\(NotificationCenter\.default\.publisher\(for: UIApplication\.{}Notification\)\) \{{ _ in"
+
+
+def yorumsuz(s: str) -> str:
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    return re.sub(r"^[^\S\n]*//.*$|(?<=\s)//[^\n]*$", "", s, flags=re.M)
+
+
+def dengeli(k: str, i: int) -> str:
+    """`k[i] == '{'` — eşleşen `}`e kadar gövde."""
+    d = 0
+    for j in range(i, len(k)):
+        if k[j] == "{":
+            d += 1
+        elif k[j] == "}":
+            d -= 1
+            if d == 0:
+                return k[i + 1:j]
+    return ""
+
+
+def bildirim_govdeleri(k: str, ad: str) -> list[str]:
+    """`{ _ in … }` gövdeleri, `_ in` önekinden sonrası."""
+    return [dengeli(k, m.end() - len("{ _ in"))[len(" _ in"):] for m in re.finditer(BILDIRIM.format(ad), k)]
+
+
+def gorunurluk(k: str) -> bool:
+    return ".onAppear { gorunur = true }" in k and ".onDisappear { gorunur = false }" in k
+
+
+def main() -> int:
+    if yorumsuz("// scenePhase\nlet a = 1 // scenePhase\n").count("scenePhase") != 0 \
+            or "scenePhase" not in yorumsuz("@Environment(\\.scenePhase) var s\n"):
+        print("🔴 ÖLÇÜLEMEDİ: yorum sökücü kendi sınavını geçmedi (vakum)")
+        return 2
+    dosyalar = sorted(AGAC.rglob("*.swift"))
+    if len(dosyalar) < 500:
+        print(f"🔴 ÖLÇÜLEMEDİ: {len(dosyalar)} Swift dosyası (≥ 500 beklenir, vakum)")
+        return 2
+    kod = {p.relative_to(AGAC).as_posix(): yorumsuz(p.read_text(encoding="utf-8")) for p in dosyalar}
+    eksik = [y for y in [*YENILEYENLER, LASER, *ONDE] if y not in kod]
+    if eksik:
+        print(f"🔴 ÖLÇÜLEMEDİ: tablodaki dosya yok: {', '.join(eksik)} (vakum)")
+        return 2
+    hata: list[str] = []
+
+    for yol, k in kod.items():
+        if "scenePhase" in k:
+            hata.append(f"O1 {yol} `scenePhase` okuyor — bu uygulamada hep `.background`, `.onChange` hiç tetiklenmez")
+
+    for yol, cagri in YENILEYENLER.items():
+        k = kod[yol]
+        if not gorunurluk(k):
+            hata.append(f"O2 {yol} görünürlük çifti (onAppear/onDisappear `gorunur`) yok")
+        g = bildirim_govdeleri(k, "didBecomeActive")
+        if len(g) != 1:
+            hata.append(f"O2 {yol} `didBecomeActive` bloğu {len(g)} (1 olmalı)")
+            continue
+        if not re.match(r"\s*(if gorunur \{|guard gorunur,)", g[0]):
+            hata.append(f"O2 {yol} öne geliş yalnız görünürken değil (`if gorunur` / `guard gorunur,` yok)")
+        if cagri not in g[0]:
+            hata.append(f"O2 {yol} öne gelişte `{cagri}` çağrılmıyor")
+
+    k = kod[LASER]
+    if not gorunurluk(k):
+        hata.append("O3 LASER görünürlük çifti yok")
+    if [g.strip() for g in bildirim_govdeleri(k, "willResignActive")] != ["if gorunur { vm.kapat() }"]:
+        hata.append("O3 LASER arka plana geçişte koşu kapanmıyor (`willResign` → `if gorunur { vm.kapat() }`)")
+    if [g.strip() for g in bildirim_govdeleri(k, "didBecomeActive")] != ["if gorunur { vm.ac() }"]:
+        hata.append("O3 LASER öne gelişte açılmıyor (`didBecomeActive` → `if gorunur { vm.ac() }`)")
+
+    for yol, kapilar in ONDE.items():
+        k = kod[yol]
+        if "@State private var onde = UIApplication.shared.applicationState == .active" not in k:
+            hata.append(f"O4 {yol} `onde` uygulamanın gerçek hâliyle doğmuyor")
+        if [g.strip() for g in bildirim_govdeleri(k, "willResignActive")] != ["onde = false"]:
+            hata.append(f"O4 {yol} `willResign` → `onde = false` yok")
+        if [g.strip() for g in bildirim_govdeleri(k, "didBecomeActive")] != ["onde = true"]:
+            hata.append(f"O4 {yol} `didBecomeActive` → `onde = true` yok")
+        for desen in kapilar:
+            if not re.search(desen, k, flags=re.S):
+                hata.append(f"O4 {yol} kapı `onde`yi okumuyor: /{desen}/")
+
+    if hata:
+        print(f"🔴 ÖN PLAN NÖBETİ — {len(hata)} ihlal")
+        for h in hata:
+            print(f"   ✕ {h}")
+        return 1
+    print(f"✅ ÖN PLAN: {len(kod)} Swift dosyası · scenePhase 0 (O1) · öne gelişte yenileyen "
+          f"{len(YENILEYENLER)} (O2) · Laser arka planda kapanır (O3) · `onde` kapısı {len(ONDE)} (O4)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

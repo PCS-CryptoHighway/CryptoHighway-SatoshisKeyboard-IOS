@@ -30,7 +30,7 @@ atar — ikisi de oyuncunun GÖRMEDİĞİ ağ isteğidir.
 
 ═══ NEDEN NÖBET, NEDEN DÜZ GREP DEĞİL ═══════════════════════════════════════
 🔴 Düzeltmenin kendi GEREKÇE YORUMU dört kapının adını da yazıyor:
-`scenePhase == .active`, `!showSearch`, `activeSheet == nil`,
+`onde`, `!showSearch`, `activeSheet == nil`,
 `items.count <= pazarSayfaBoyu`. Yani kodu geri alıp yorumu bırakan bir revert
 DÜZ GREP'TE YEŞİL KALIRDI ([[feedback_solve_dont_diagnose]] damarı: yorum
 kodu taklit eder). Bu nöbet ÖNCE yorumları söker, sonra ölçer — ve kendini
@@ -43,7 +43,7 @@ H1 🔴 `TerminalCaravanView` içinde `loadFirstPage` çağıran HER `.onReceive
       gövdesi bir `guard ... else` ile kapatılır ve guard çağrıdan ÖNCE gelir
       (bir korumanın VAR OLMASI doğru aralığı sardığı anlamına gelmez —
       [[feedback_koruma_zamanlamaya_birakilmaz]]).
-H2 🔴 Guard yükleminde DÖRT terim de bulunur: `scenePhase` · `showSearch` ·
+H2 🔴 Guard yükleminde DÖRT terim de bulunur: `onde` · `showSearch` ·
       `activeSheet` · `items.count`. Bir seviye dolaylılık ÇÖZÜLÜR:
       `guard tazelemeIzni` yeterli değil, `tazelemeIzni` gövdesine bakılır.
 H3 🔴 Tazeleme çağrısı sayfa boyunu AÇIKÇA geçirir (`limit:`) — varsayılana
@@ -79,7 +79,9 @@ TAZELEME_FIILI = "loadFirstPage"
 
 # Guard yükleminde bulunması ZORUNLU dört terim (her biri bir kapı).
 KAPILAR = {
-    "scenePhase": "sahne ÖNDE mi (App Switcher / Control Center / arka plan)",
+    # Blok 529: `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep `.background`
+    # (Blok 527 ölçümü) — kapı hiç açılmıyordu; ön plan `willResign`/`didBecomeActive`.
+    "onde": "uygulama ÖNDE mi (App Switcher / Control Center / arka plan)",
     "showSearch": "arama açıkken liste zaten değişiyor (mevcut kural)",
     "activeSheet": "liste bir sheet'in ALTINDA — görünmeyen ağ isteği",
     "items.count": "oyuncu SAYFALADI mı — sayfa 1 ataması listeyi keser",
@@ -390,13 +392,13 @@ def kod_analizi(
 # düzeltmenin ŞEKLİNE bakar.
 _IYI = """
 struct V: View {
-  @Environment(\\.scenePhase) private var scenePhase
+  @State private var onde = true
   @State private var showSearch = false
   @State private var activeSheet: A? = nil
   private static let sayfaBoyu = 10
   private let refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
   private var tazelemeIzni: Bool {
-    scenePhase == .active && !showSearch && activeSheet == nil
+    onde && !showSearch && activeSheet == nil
       && storeItemsVM.items.count <= Self.sayfaBoyu
   }
   var body: some View {
@@ -415,7 +417,7 @@ struct V: View {
 # kalır. Nöbet BAĞIRMALI.
 _KOTU = """
 struct V: View {
-  // Tik dört kapıdan geçer: scenePhase == .active, !showSearch,
+  // Tik dört kapıdan geçer: onde, !showSearch,
   // activeSheet == nil, storeItemsVM.items.count <= Self.sayfaBoyu.
   @State private var showSearch = false
   private static let sayfaBoyu = 10
@@ -451,7 +453,7 @@ def vakum_kontrolu() -> str | None:
     if n != 1:
         return f"bilinen-KÖTÜ örnekte sürücü {n} sayıldı (1 olmalı)."
     metin = " | ".join(kotu)
-    eksik = [k for k in ("scenePhase", "activeSheet", "items.count") if k not in metin]
+    eksik = [k for k in ("onde", "activeSheet", "items.count") if k not in metin]
     if eksik:
         return (
             "bilinen-KÖTÜ örnek (düzeltme öncesi şekil) YAKALANMADI — eksik "
@@ -520,7 +522,7 @@ def main() -> int:
             print(f"  ✕ {i}")
         print(
             "\n  Emsal kapı: TerminalCaravanView.tazelemeIzni "
-            "(scenePhase · showSearch · activeSheet · items.count)."
+            "(onde · showSearch · activeSheet · items.count)."
         )
         return 1
 

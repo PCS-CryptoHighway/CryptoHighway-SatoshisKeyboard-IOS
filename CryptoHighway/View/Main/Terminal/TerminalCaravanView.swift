@@ -38,7 +38,10 @@ struct TerminalCaravanView: View {
     // FPSCounterHUD arka-plan durdurması). App Switcher / Control Center / gelen
     // arama sırasında sahne `.inactive` olur ve `.common` modundaki bir Timer
     // ORADA DA tik atar — oyuncu ekranı görmezken ağ isteği açardı.
-    @Environment(\.scenePhase) private var scenePhase
+    // `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep `.background` döner
+    // (Blok 527 ölçümü) — tik hiç geçmiyordu; ön plan `willResign`/`didBecomeActive`
+    // bildiriminden (`.inactive` de `willResign` ile kapanır).
+    @State private var onde = UIApplication.shared.applicationState == .active
 
     /// Pazar listesinin SAYFA BOYU — bu ekranın tek kaynağı. Hem tazeleme
     /// çağrısı hem "oyuncu sayfaladı mı" ölçümü AYNI sabiti okur; ikisi
@@ -66,7 +69,7 @@ struct TerminalCaravanView: View {
     // dokunulmaz) — ve gerekmedi, çünkü ölçülmesi gereken şey kaydırmanın
     // pikseli değil listenin SAYFALANMIŞ olması.
     //
-    //   1. `scenePhase == .active` — ekran gerçekten önde.
+    //   1. `onde` — ekran gerçekten önde.
     //   2. `!showSearch` — MEVCUT kural, aynen korundu.
     //   3. `activeSheet == nil` — liste bir sheet'in ALTINDA; oradaki
     //      tazeleme görünmez olduğu gibi, açık Buy/Delete sheet'inin satırını
@@ -76,7 +79,7 @@ struct TerminalCaravanView: View {
     //      `setupView()`, filtre/arama değişiminde `MerchantItems`, her
     //      al/sat/listele akışında ilgili çağrı sayfa 1'i zaten yeniler.
     private var tazelemeIzni: Bool {
-        scenePhase == .active
+        onde
             && !showSearch
             && activeSheet == nil
             && storeItemsVM.items.count <= Self.pazarSayfaBoyu
@@ -201,6 +204,12 @@ struct TerminalCaravanView: View {
             .background { DoctrineAtmosphere() }
             .onAppear { setupView() }
             .onDisappear { showSearch = false }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                onde = false
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                onde = true
+            }
             .onReceive(refreshTimer) { _ in
                 guard tazelemeIzni else { return }
                 storeItemsVM.gameId = gameIdForCurrentIndex()

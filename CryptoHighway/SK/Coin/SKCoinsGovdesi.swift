@@ -42,7 +42,9 @@ struct SKKasaHedefi: Identifiable, Equatable {
 struct SKCoinsGovdesi: View {
     private let servis = SKCoinServisi.ortak
     @State private var kasaHedefi: SKKasaHedefi?
-    @Environment(\.scenePhase) private var sahne
+    /// Uygulama önde mi. `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
+    /// `.background` döner (Blok 527 ölçümü) → `willResign`/`didBecomeActive` bildirimi.
+    @State private var onde = UIApplication.shared.applicationState == .active
 
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
@@ -57,16 +59,16 @@ struct SKCoinsGovdesi: View {
         // `TerminalCaravanView.tazelemeIzni` emsali); 10 sn. Hiçbir defter
         // gelmezse ya da 429'da aralık `IstekGeriCekilme` ile seyrelir (en az
         // 10 sn, tavan 30 sn); bir defter gelince 10 sn'ye döner.
-        .task(id: sahne) {
+        .task(id: onde) {
             if servis.hal != .hazir { await servis.yukle() }
             kareArgumaniyla()
             var deneme = 0
             var sinirli = false
-            while !Task.isCancelled, sahne == .active {
+            while !Task.isCancelled, onde {
                 let bekle = deneme == 0 ? 10 : max(10, IstekGeriCekilme.gecikme(
                     deneme: deneme, sinirli: sinirli, rastgele: Double.random(in: 0...1)))
                 try? await Task.sleep(for: .seconds(bekle))
-                guard !Task.isCancelled, sahne == .active else { break }
+                guard !Task.isCancelled, onde else { break }
                 switch await servis.defterleriTazele() {
                 case .dolu: deneme = 0; sinirli = false
                 case .kalici: return
@@ -74,6 +76,12 @@ struct SKCoinsGovdesi: View {
                 case .bos, .hata: deneme += 1; sinirli = false
                 }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            onde = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            onde = true
         }
         .sheet(item: $kasaHedefi) { hedef in
             SKKasaSayfasi(hedef: hedef)

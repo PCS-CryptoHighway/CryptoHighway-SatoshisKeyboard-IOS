@@ -46,7 +46,9 @@ struct SKKlavyeKademeGorunumu: View {
     var korSizintisi = false
     var basildi: (String, CGPoint?) -> Void = { _, _ in }
 
-    @Environment(\.scenePhase) private var sahne
+    /// Uygulama önde mi. `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
+    /// `.background` döner (Blok 527 ölçümü) → `willResign`/`didBecomeActive` bildirimi.
+    @State private var onde = UIApplication.shared.applicationState == .active
     @State private var cerceve: CGRect = .zero
 
     var body: some View {
@@ -58,6 +60,12 @@ struct SKKlavyeKademeGorunumu: View {
             }
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cerceve = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            onde = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            onde = true
+        }
         .task(id: sizintiAcik) {
             guard sizintiAcik else { return }
             while !Task.isCancelled {
@@ -74,7 +82,7 @@ struct SKKlavyeKademeGorunumu: View {
     }
 
     private var sizintiAcik: Bool {
-        korSizintisi && kademe == .pal && sahne == .active
+        korSizintisi && kademe == .pal && onde
             && EffectsSettings.ambientOn && !ProcessInfo.processInfo.isLowPowerModeEnabled
     }
 

@@ -524,7 +524,8 @@ fi
 # 2026-10-24 · iOS Blok 462 (orkestra 4dec1af2 → 1038696d, 438-S aynası + KARAR 133 I1 + 134 I1): + ayna_462_guard (eksiz strike/royale 0 · 133 bedel/tüketilir/harcanır · Copy Scroll bandı · 134 (e)(g)(h) · onay 113 defteri) = 496.
 # 2026-10-24 · iOS Blok 470 (orkestra a86fa814, Server 466 ⓘ aynası · onay 116): 497 + ayna_470_guard (onay 116 defteri 15 satır sha'sıyla · Server ikizi bayt bayt · 466 öncesi söz 0 · ek391 lfa.focus.nedir ardılı) = 498.
 # 2026-10-26 · iOS Blok 480 (orkestra 8eeff0df, KUYRUK 1): 498 + kosullar_esitlik_480_guard (TermsOfUseSheet EN/TR = Server TERMS_EN/TR bölüm bölüm bayt bayt · Apple-only §5 · başlık + Son Güncelleme Server /terms render'ı) = 499.
-NOBET_TABANI=499
+# 2026-10-27 · iOS Blok 529 (orkestra 77fe0be9, scenePhase süpürmesi): 499 + on_plan_guard (uygulama geneli `scenePhase` 0 · öne gelişte yenileyen 9 ekran `if gorunur` · Laser arka planda kapanır · `onde` kapısı 4: Coins/klavye/AmbientBreath/Caravan) = 500.
+NOBET_TABANI=500
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

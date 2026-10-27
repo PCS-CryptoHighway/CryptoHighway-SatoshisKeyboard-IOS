@@ -32,7 +32,9 @@ struct SKStreakKoku: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var signalVM: SignalViewModel
-    @Environment(\.scenePhase) private var scenePhase
+    /// Ekranda mı (onAppear/onDisappear). `\.scenePhase` bu UIKit-yaşam-döngülü
+    /// uygulamada hep `.background` döner (Blok 527 ölçümü) → öne geliş bildirimden.
+    @State private var gorunur = false
     /// Sistem bildirim izni — `nil` = henüz okunmadı.
     @State private var bildirimIzni: UNAuthorizationStatus?
 
@@ -70,8 +72,10 @@ struct SKStreakKoku: View {
             await servis.yenile()
             bildirimIzni = await izin.authorizationStatus
         }
-        .onChange(of: scenePhase) { _, yeni in
-            if yeni == .active { Task { await servis.yenile() } }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { Task { await servis.yenile() } }
         }
     }
 

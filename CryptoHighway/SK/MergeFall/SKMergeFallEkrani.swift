@@ -22,7 +22,9 @@ struct SKMergeFallEkrani: View {
     var kaydir: (String) -> Void = { _ in }
     static let hudKimligi = "mf.hud"
     @State private var oyun = SKMergeFallOyunu()
-    @Environment(\.scenePhase) private var sahne
+    /// Ekranda mı (onAppear/onDisappear). `\.scenePhase` bu UIKit-yaşam-döngülü
+    /// uygulamada hep `.background` döner (Blok 527 ölçümü) → öne geliş bildirimden.
+    @State private var gorunur = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -40,8 +42,10 @@ struct SKMergeFallEkrani: View {
         .onChange(of: oyun.asama) { _, yeni in
             if yeni == .canli { kaydir(Self.hudKimligi) }
         }
-        .onChange(of: sahne) { _, yeni in
-            if yeni == .active { Task { await oyun.yenile() } }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { Task { await oyun.yenile() } }
         }
     }
 

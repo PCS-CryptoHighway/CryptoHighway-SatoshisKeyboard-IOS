@@ -22,7 +22,7 @@ SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift	1	sabit-kadans	/sk/launch/feed 5 s 
 View/Main/Terminal/NewTerminalViewModel.swift	1	sabit-kadans	Classic terminal pairs/snapshot/quote 5 s; onDisappear durur
 SK/Arena/SKArenaViewModel.swift	1	sabit-kadans	kuyruk durumu 5 s (kuyruktayken); kapat() onDisappear
 SK/Arena/SKArenaRoyaleViewModel.swift	1	sabit-kadans	royale durumu 5 s (LIVE değilken)
-View/Main/Terminal/TerminalCaravanView.swift	1	sabit-kadans	8 s, scenePhase == .active kapılı (bu uygulamada scenePhase hep arkada — tetiklenmiyor olabilir, ÖLÇÜLMEDİ)
+View/Main/Terminal/TerminalCaravanView.swift	1	sabit-kadans	8 s, `onde` kapılı (willResign/didBecomeActive; Blok 529 — scenePhase kapısı hiç açılmıyordu)
 ViewModel/ClashViewModel.swift	1	sabit-kadans	kuyruk durumu 10 s (inQueue)
 NewComponents/Common/TopNavigatorBar.swift	2	sabit-kadans	signal ilerlemesi 15 s (uçuş kilidi yok) + 30 s saat (ağsız)
 SK/Terminal/SKKulvarPaneli.swift	1	sabit-kadans	/sk/terminal/lanes 60 s

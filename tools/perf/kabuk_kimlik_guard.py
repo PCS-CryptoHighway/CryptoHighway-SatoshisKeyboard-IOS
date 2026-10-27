@@ -361,7 +361,7 @@ def main() -> int:
         ihlaller.append("Y5 `AmbientBreath`: tek TimelineView (`paused: !gatesOpen`) + kapalıyken faz 0.5 biçimi değil.")
     nefes_m = re.sub(r"\s+", " ", maskele(NEFES.read_text(encoding="utf-8")))
     for kapi in ("EffectsSettings.ambientOn", "!reduceMotion", "!ProcessInfo.processInfo.isLowPowerModeEnabled",
-                 "scenePhase == .active"):
+                 "&& onde"):
         if kapi not in nefes_m:
             ihlaller.append(f"Y5 `AmbientBreath` kapısı eksildi: `{kapi}`.")
 

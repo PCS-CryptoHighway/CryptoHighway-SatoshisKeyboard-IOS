@@ -20,7 +20,9 @@ struct AccountInfo: View {
     @State private var dogrulamaGonderiliyor = false
     @State private var dogrulamaGonderildi = false
     @State private var dogrulamaHatasi: String?
-    @Environment(\.scenePhase) private var scenePhase
+    /// Ekranda mı (onAppear/onDisappear). `\.scenePhase` bu UIKit-yaşam-döngülü
+    /// uygulamada hep `.background` döner (Blok 527 ölçümü) → öne geliş bildirimden.
+    @State private var gorunur = false
 
     // MARK: - TEK SUNUM YUVASI (PK-teknik-04)
     //
@@ -489,8 +491,10 @@ struct AccountInfo: View {
         // Firebase claim'i değişmiş olur ama elimizdeki token hâlâ eskidir —
         // zorla tazelenmezse ekran "hâlâ doğrulanmamış" der ve az önce
         // kapattığımız yalanın yenisi doğar.
-        .onChange(of: scenePhase) { _, yeni in
-            guard yeni == .active, authVM.user?.isVerified == false else { return }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            guard gorunur, authVM.user?.isVerified == false else { return }
             dogrulamaDurumunuTazele()
         }
     }

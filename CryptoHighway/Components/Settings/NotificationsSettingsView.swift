@@ -6,7 +6,9 @@ struct NotificationsSettingsView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var notificationsPreferencesVM:
         NotificationsPreferencesViewModel
-    @Environment(\.scenePhase) var scenePhase
+    /// Ekranda mı (onAppear/onDisappear). `\.scenePhase` bu UIKit-yaşam-döngülü
+    /// uygulamada hep `.background` döner (Blok 527 ölçümü) → öne geliş bildirimden.
+    @State private var gorunur = false
 
     // MARK: - State Properties
 
@@ -170,8 +172,10 @@ struct NotificationsSettingsView: View {
                 refreshBackendData()
             }
         }
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur {
                 // İKİNCİ TETİK (kalemin bilmediği): uygulamaya geri dönmek
                 // bile diyaloğu tetikleyebiliyordu — oyuncu bu ekranı açık
                 // bırakıp başka uygulamaya geçip döndüğünde. Burada da
@@ -592,7 +596,7 @@ extension NotificationsSettingsView {
     // KUSUR NEYDİ: bu fonksiyonun adı `checkAndRequestPermission()`di ve
     // adının ikinci yarısını da yapıyordu — durumu okuyor, `.notDetermined`
     // görünce AYNI BLOKTA `requestAuthorization` çağırıyordu. Çağrıldığı
-    // yerler ise `.onAppear` ve `.onChange(of: scenePhase)`ti: yani ekran
+    // yerler ise `.onAppear` ve öne geliş tetiğiydi: yani ekran
     // AÇILIR AÇILMAZ ve uygulamaya her geri dönüşte, oyuncu hiçbir şeye
     // basmadan sistem izin diyaloğu patlıyordu.
     //

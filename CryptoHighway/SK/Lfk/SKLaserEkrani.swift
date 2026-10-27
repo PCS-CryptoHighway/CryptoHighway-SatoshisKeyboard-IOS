@@ -39,7 +39,9 @@ struct SKLaserEkrani: View {
     var vm = SKLfkViewModel.ortak
     /// FOCUS SESSION → (LFK sayfasında sekme; LASER çipinde LSA yolu).
     var odagaGec: (() -> Void)? = nil
-    @Environment(\.scenePhase) private var scenePhase
+    /// Ekranda mı (onAppear/onDisappear). `\.scenePhase` bu UIKit-yaşam-döngülü
+    /// uygulamada hep `.background` döner (Blok 527 ölçümü) → öne geliş bildirimden.
+    @State private var gorunur = false
 
     var body: some View {
         Group {
@@ -60,8 +62,13 @@ struct SKLaserEkrani: View {
         }
         .onAppear { vm.ac() }
         .onDisappear { vm.kapat() }
-        .onChange(of: scenePhase) { _, yeni in
-            if yeni != .active { vm.kapat() } else { vm.ac() }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            if gorunur { vm.kapat() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { vm.ac() }
         }
     }
 }

@@ -22,7 +22,9 @@ import SwiftUI
 
 struct SKArenaDuelEkrani: View {
     @State private var vm = SKArenaViewModel.ortak
-    @Environment(\.scenePhase) private var scenePhase
+    /// Ekranda mı (onAppear/onDisappear). `\.scenePhase` bu UIKit-yaşam-döngülü
+    /// uygulamada hep `.background` döner (Blok 527 ölçümü) → öne geliş bildirimden.
+    @State private var gorunur = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -53,8 +55,10 @@ struct SKArenaDuelEkrani: View {
         .padding(.bottom, AltSeritAcikligi.pay)
         .onAppear { vm.ac() }
         .onDisappear { vm.kapat() }
-        .onChange(of: scenePhase) { _, yeni in
-            if yeni == .active { Task { await vm.yenile() } }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { Task { await vm.yenile() } }
         }
     }
 }
