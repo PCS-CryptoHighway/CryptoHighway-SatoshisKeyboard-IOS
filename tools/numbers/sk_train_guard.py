@@ -53,6 +53,15 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       hesabın seferi kalmaz). `SKKalipTpSlTur`: kendi isteğini atmaz
       (`SKTrainServisi` 0), P01 gövdesi yalnız `tpAtr`/`slAtr` (ATR'yi istemci
       göndermez, §3.11), yerel seçim `baglam.sefer.id` değişince düşer.
+  T13 ÖN PLAN (Blok 527 scenePhase ölçümü) — `\.scenePhase` bu UIKit-yaşam-
+      döngülü uygulamada öndeyken de `.background` döner (ölçüldü 2026-10-27:
+      PATHS ekranda, `applicationState` 0, `didBecomeActive` geldi; scenePhase
+      `background`, `.onChange` hiç tetiklenmedi). `SK/Train/**` kodunda
+      `scenePhase` YOK. `SKKalipSinyal` (P02 `GET /sinyaller` "görüldü"
+      damgalar) döngüsü `.task(id: gorunur && onde)` + `while … gorunur && onde`
+      ile kapılı, görünürlük onAppear/onDisappear, ön plan `willResign`/
+      `didBecomeActive`. `SKYollar` · `SKTrainIlerleme` öne gelişte yalnız
+      görünürken (`if gorunur`) yeniden sorar.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -590,6 +599,32 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             t12 += 1
     say["t12"] = t12
 
+    # T13 · ön plan: scenePhase yerine bildirim (Blok 527)
+    t13 = 0
+    for p, k in kodlar.items():
+        if "scenePhase" in k:
+            h.append(f"T13 ÖN PLAN: {p.relative_to(KOK)} `scenePhase` okuyor — bu uygulamada hep `.background`")
+    sny = kodlar.get(TRAIN / "Kalip" / "SKKalipSinyal.swift", "")
+    gorunurluk = lambda k: bool(re.search(r"\.onAppear \{ gorunur = true \}", k) and re.search(r"\.onDisappear \{ gorunur = false \}", k))
+    kosullar = [
+        ("SKKalipSinyal görev kimliği `gorunur && onde`", ".task(id: gorunur && onde) { await dongu() }" in sny),
+        ("SKKalipSinyal döngüsü `gorunur && onde`", re.search(r"while !Task\.isCancelled, gorunur && onde \{", sny)),
+        ("SKKalipSinyal görünürlük", gorunurluk(sny)),
+        ("SKKalipSinyal ön plan bildirimi", re.search(r"willResignActiveNotification\)\)\s*\{\s*_ in\s*onde = false", sny)
+            and re.search(r"didBecomeActiveNotification\)\)\s*\{\s*_ in\s*onde = true", sny)),
+    ]
+    for ad in ("SKYollar.swift", "SKTrainIlerleme.swift"):
+        k = kodlar.get(TRAIN / ad, "")
+        kosullar.append((f"{ad} görünürlük", gorunurluk(k)))
+        kosullar.append((f"{ad} öne gelişte yalnız görünürken", re.search(
+            r"didBecomeActiveNotification\)\)\s*\{\s*_ in\s*if gorunur \{ Task \{ await veri\.yukle\(\) \} \}", k)))
+    for ad, kosul in kosullar:
+        if not kosul:
+            h.append(f"T13 ÖN PLAN: {ad} yok")
+        else:
+            t13 += 1
+    say["t13"] = t13
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -622,7 +657,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

@@ -31,8 +31,11 @@
 //  ═══ "GÖRÜLDÜ" SÖZLEŞMESİ (sinyal.service.ts (2)) ═════════════════════════
 //  `GET /sinyaller` pencere içindeki teklifi "görüldü" damgalar; pencere
 //  dolarsa tur KACIRILDI_HATA olur. Bu yüzden uç YALNIZ uygulama öndeyken
-//  ve bu görünüm ekrandayken sorulur (`.task(id: sahne == .active)` —
+//  ve bu görünüm ekrandayken sorulur (`.task(id: gorunur && onde)` —
 //  görünüm kalkınca ya da uygulama arkaya gidince döngü iptal olur).
+//  ⚠ Blok 527 ölçümü: `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
+//  `.background` (öndeyken de) → eski `sahne == .active` kapısıyla döngü HİÇ
+//  dönmüyordu (`GET /sinyaller` atılmıyordu). Ön plan bildirimden okunur.
 //
 //  ═══ BİLEREK ÇİZİLMEYEN ══════════════════════════════════════════════════
 //  · "Sinyal başına push" anahtarı (plan §4 K-2: Server'da ayar deposu yok).
@@ -50,7 +53,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
     static let kalip: SKTrainKalip = .sinyalSeferi
     let baglam: SKKalipBaglami
 
-    @Environment(\.scenePhase) private var sahne
+    /// Ekranda mı + uygulama önde mi (bildirim; `\.scenePhase` burada hep `.background`).
+    @State private var gorunur = false
+    @State private var onde = UIApplication.shared.applicationState == .active
     /// `nil` = henüz sorulmadı (soruluyor).
     @State private var sinyaller: [SKTrainAcikSinyalDTO]?
     @State private var okumaHatasi: SKTrainHatasi?
@@ -72,7 +77,15 @@ struct SKKalipSinyal: SKKalipGorunumu {
                 kararKarti(teklif)
             }
         }
-        .task(id: sahne == .active) { await dongu() }
+        .task(id: gorunur && onde) { await dongu() }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            onde = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            onde = true
+        }
         .onChange(of: kacanlar.map(\.id)) { eski, yeni in
             if yeni.count > eski.count { SFXManager.shared.playEnhanced(SFX.dismiss, haptic: .light) }
         }
@@ -418,7 +431,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
     /// kalkanı); hesap yok / modül kapalı → döngü biter (beklemek düzeltmez).
     private func dongu() async {
         var deneme = 0
-        while !Task.isCancelled, sahne == .active {
+        while !Task.isCancelled, gorunur && onde {
             switch await yukle() {
             case .dolu: deneme = 0
             case .kalici: return

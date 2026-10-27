@@ -33,7 +33,10 @@ struct SKYollar: View {
     @State private var veri = SKTrainVeri(getir: { try await SKTrainServisi.ortak.yollar() },
                                           kayitVar: { !$0.yollar.isEmpty || $0.ustalik.yayindakiDers > 0 })
     @Environment(\.skKabukIcinde) private var kabukIcinde
-    @Environment(\.scenePhase) private var scenePhase
+    /// Öne gelişte yeniden sorulur, yalnız ekran görünürken (Blok 527 scenePhase
+    /// ölçümü: `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep `.background`
+    /// döner — öndeyken de; `.onChange` hiç tetiklenmedi). Bildirim okunur.
+    @State private var gorunur = false
 
     init(cipa: String? = nil) {
         self.cipa = cipa
@@ -65,8 +68,10 @@ struct SKYollar: View {
         .skM3KokZemini()
         .task { await veri.yukle() }
         .refreshable { await veri.yukle() }
-        .onChange(of: scenePhase) { _, yeni in
-            if yeni == .active { Task { await veri.yukle() } }
+        .onAppear { gorunur = true }
+        .onDisappear { gorunur = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { Task { await veri.yukle() } }
         }
 
         if kabukIcinde {

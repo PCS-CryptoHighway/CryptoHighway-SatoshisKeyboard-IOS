@@ -73,6 +73,17 @@ MUTANTLAR = [
     ("T12-atr-govde", T + "Kalip/SKKalipTpSlTur.swift", '"slAtr": .sayi(izgara.degerler[slSira ?? izgara.varsayilan]),',
      '"slAtr": .sayi(izgara.degerler[slSira ?? izgara.varsayilan]),\n            "atr": .sayi(1),'),
     ("T12-secim-kalir", T + "Kalip/SKKalipTpSlTur.swift", "            tpSira = nil\n            slSira = nil\n", ""),
+    # T13 · ön plan: scenePhase yerine bildirim (Blok 527 ölçümü)
+    ("T13-sinyal-scenephase", T + "Kalip/SKKalipSinyal.swift", "    @State private var gorunur = false\n",
+     "    @State private var gorunur = false\n    @Environment(\\.scenePhase) private var sahne\n"),
+    ("T13-sinyal-dongu", T + "Kalip/SKKalipSinyal.swift", "while !Task.isCancelled, gorunur && onde {", "while !Task.isCancelled {"),
+    ("T13-sinyal-gorev", T + "Kalip/SKKalipSinyal.swift", ".task(id: gorunur && onde) { await dongu() }", ".task(id: onde) { await dongu() }"),
+    ("T13-sinyal-gorunmez", T + "Kalip/SKKalipSinyal.swift", ".onDisappear { gorunur = false }", ".onDisappear { }"),
+    ("T13-sinyal-resign", T + "Kalip/SKKalipSinyal.swift", "UIApplication.willResignActiveNotification", "UIApplication.didEnterBackgroundNotification"),
+    ("T13-yollar-gorunmez", T + "SKYollar.swift", "if gorunur { Task { await veri.yukle() } }", "Task { await veri.yukle() }"),
+    ("T13-ilerleme-scenephase", T + "SKTrainIlerleme.swift", "        .onDisappear { gorunur = false }\n",
+     "        .onDisappear { gorunur = false }\n        .onChange(of: scenePhase) { _, _ in }\n"),
+    ("T13-ilerleme-gorunmez", T + "SKTrainIlerleme.swift", ".onAppear { gorunur = true }", ".onAppear { }"),
 ]
 
 
