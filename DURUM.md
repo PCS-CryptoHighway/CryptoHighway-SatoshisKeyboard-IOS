@@ -1,3 +1,9 @@
+## 2026-10-27 · iOS Blok 490 — KUYRUK (26): EN cümle içi «marketplace» → Marketplace (onay 142 NOT a) · dal `sk-ios-pazar-490`, taban **350fcc2b** · **push yok (onay 143 bekliyor)**
+
+- Yazıldı 5 EN değer (equip.empty.reason.keyboard · lfa.tut.virtual.gold.d · purchase.gold.body · history.market.empty · emptyBody). Kaldı: :412/:418 EN-literal ölü ikizler (çağıran 0; `doktrin_sesi` D7 anahtar = değer — ilk denemede 🔴 «anahtar yalanı 2» ile ölçüldü, geri alındı) · `terminal.simNotice` tür betimi · Şartlar Server baytı. TR değişmedi. Liste `kareler/490/490-yeni-en.txt`.
+- Nöbet: `tr_pazar_yatirilan_guard` P5 EN küçük kuralı + `EN_TUR_BETIMI` adlı istisna (bayatlarsa 🔴), anahtar = değer satırları dışarıda → mutasyon **35/35** (M30–M33). Tam nöbet `SK_SUNUCU_WORKTREE=Server-hukuk-485` **✅ 499/499** · Debug `BUILD SUCCEEDED` (dd silindi) · ad taraması 0.
+- Salt ölçüm: Server ⓘ EN rol kullanımı 2 (craft:40 · transparency:62), iOS ⓘ aynası aynı — Server dilimi.
+
 ## 2026-10-27 · iOS Blok 489 — KARAR 78 c kalanı: «oyuncu pazarı» / "player marketplace" → pazar / Marketplace · dal `sk-ios-pazar-489`, taban **11cdd7b4** (`origin/sk`) · Opus 5.5 · orkestra ffeacdcc · **`sk`ye BİRLEŞMEDİ · push yok (onay 142 bekliyor)**
 
 - **Ölçüm (sk 11cdd7b4, oyun metni):** TR «oyuncu pazar…» 2 (`guide.gold.i2` · CoachmarkEngine `terminal.store` gövdesi) · EN "player marketplace" 2 (aynı iki yer) · EN "MarketPlace" değer 0 · TR "Marketplace"/«Pazar Yeri»/«pazar yeri» değer 0 (yorumlar ve kod adları sayılmadı). EN küçük harf "marketplace" cümle içinde 8 değer (en.lproj; 2 EN-literal anahtar dahil) → KARAR 78 TR için «cümlede pazar» der, EN için ayrı hüküm yok; dokunulmadı, rapora NOT.
