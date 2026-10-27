@@ -263,7 +263,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                 Text(AppLocale.t("sk.train.p03.puan", SKSayi.sayi(n, hane: 0, dil: dil), SKSayi.sayi(m, hane: 0, dil: dil)))
                     .rdlYazi(.etiket)
                     .monospacedDigit()
-                    .foregroundStyle(Color.rdlAmber)
+                    .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
             }
         }
