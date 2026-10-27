@@ -77,8 +77,14 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       (`SKTrainServisi` 0, tek eylemi `baglam.kararVer`); gövde yalnız
       `["secim": .metin(…)]` ve değerler Server `CAGRI_SECIMLERI` (GIR ·
       BEKLE · GEC) + `YOK`; tur açmaz (`baglam.turAc` 0 — P03'te 400).
-      Geri sayım `sonKararMs`ten (istemci saat toplamaz: `CALL_S` 0),
-      tuşlar yalnız son karar anından önce. Puanlama `puanlanan`/`puanMumu`,
+      Geri sayım `sonKararMs`ten (istemci saat toplamaz: `CALL_S` 0) ve
+      YALNIZ GÖSTERİM (530-d1): cihaz saati sunucuyla hizalı değil → tuşlar
+      yerel saatle KİLİTLENMEZ (`acik:` yalnız `!mesgul`; saat kıyası 0,
+      `timeIntervalSince` yalnız renk satırında 1); «pencere kapandı» satırı
+      tek yerde ve yalnız sunucunun 409 `WINDOW_CLOSED`ıyla (`kapananTur`).
+      Okuma hatasında (ritim durdu) «izleniyor» denmez: sebep satırı +
+      dokununca `yenidenSor` (oynatıcı ritmi yeniden kurar). Yön alanı yoksa
+      SHORT varsayılmaz (rozet yok). Puanlama `puanlanan`/`puanMumu`,
       "kırılımda girseydin" `karsiOlgu` (P1X) — DTO'dan. Her
       `SKFiyatCizgisi(` `fiyat:` çıplak ad (≥ 3). Yerel durum `baglam.sefer.id`
       değişince düşer. Oynatıcı: sunucu açılışlı kalıpta (`SKKalipKaydi
@@ -696,7 +702,18 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("tek eylem kararVer + secim gövdesi", cag.count("baglam.kararVer(") == 1 and 'baglam.kararVer(t.id, ["secim": .metin(secim)])' in cag),
         ("seçimler Server CAGRI_SECIMLERI + YOK", len(sunucu_secim) == 3 and cag_secim == sunucu_secim | {"YOK"}),
         ("geri sayım sonKararMs", 'g["sonKararMs"]?.sayi' in cag and "Self.an(gorunur(t).sonKararMs)" in cag and "CALL_S" not in cag),
-        ("tuşlar yalnız son karar anından önce", "let acik = bitis.map { simdi < $0 } ?? false" in cag and re.search(r"if acik \{\s*HStack", cag)),
+        ("tuşlar yerel saatle kilitlenmez (530-d1)", cag != "" and not re.search(r"(\bsimdi|\bbitis|Date\(\)|\$0)\s*(<=|>=|<|>)|(<=|>=|<|>)\s*(\$0|simdi|bitis|SKTrainZaman|Date\(\))", cag)
+            and cag.count("timeIntervalSince(") == 1 and "timeIntervalSinceNow" not in cag and "let acik" not in cag
+            and set(re.findall(r"SKAksiyonTusu\([^{]*?acik: ([^)]*?)\)\s*\{", cag, re.S)) == {"!mesgul"} and len(re.findall(r"SKAksiyonTusu\(", cag)) == 3),
+        ("pencere kapandı yalnız sunucunun 409'u", cag.count("SKTrainHatasi.pencereKapali.metin") == 1
+            and re.search(r"let sunucuKapadi = kapananTur == t\.id\b", cag) and re.search(r"if sunucuKapadi \{\s*SKYuzeyDurumu\(metin: SKTrainHatasi\.pencereKapali\.metin", cag)
+            and cag.count("kapananTur = t.id") == 1 and "if kararHatasi == .pencereKapali { kapananTur = t.id }" in cag
+            and "if let h = kararHatasi, h != .pencereKapali {" in cag),
+        ("okuma hatasında izleniyor denmez + dokun yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{ baglam\.yenidenSor\(\) \}", cag)
+            and "okumaHatasi: d.okumaHatasi" in oyn and "yenidenSor: { ritim += 1 }" in oyn
+            and re.search(r"okumaHatasi = nil\s*return true", oyn) and re.search(r"hata = h\s*okumaHatasi = h\s*return false", oyn)),
+        ("yön yoksa SHORT varsayılmaz", 'guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }' in cag
+            and "?? 0) > 0" not in cag and re.search(r"if let long = yon\(t\) \{\s*SKRozet", cag)),
         ("puanlama + karşı olgu DTO'dan", 'g["puanlanan"]?.sayi' in cag and 'g["puanMumu"]?.sayi' in cag and '["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")' in cag),
         ("çizgi fiyatı çıplak ad", len(cag_cizgi) >= 3 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in cag_cizgi)),
         ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*kararHatasi = nil", cag)),
@@ -741,7 +758,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/11 (T15) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/14 (T15) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

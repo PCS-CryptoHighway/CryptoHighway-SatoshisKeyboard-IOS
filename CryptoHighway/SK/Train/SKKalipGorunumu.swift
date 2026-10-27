@@ -33,6 +33,10 @@ struct SKKalipBaglami {
     let turAc: @MainActor (_ karar: [String: SKHamJSON]) async -> SKTrainHatasi?
     /// `POST /tur/:id/karar`.
     let kararVer: @MainActor (_ turId: String, _ karar: [String: SKHamJSON]) async -> SKTrainHatasi?
+    /// Son `GET /sefer` okunamadıysa sebebi (ritim durdu, ekran canlı değil); okununca `nil`.
+    var okumaHatasi: SKTrainHatasi? = nil
+    /// Oyuncunun dokunuşu: sunucuya yeniden sorar ve tazeleme ritmini baştan kurar.
+    var yenidenSor: @MainActor () -> Void = {}
 }
 
 /// Bir kalıbın karar yuvası görünümü.

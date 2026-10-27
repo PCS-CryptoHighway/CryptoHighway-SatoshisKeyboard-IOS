@@ -51,6 +51,8 @@ final class SKDersOynaticiDurumu {
     /// Son eylemin tek satırı (şeritte); yeni eylemde düşer.
     private(set) var hata: SKTrainHatasi?
     private(set) var calisiyor = false
+    /// Son `GET /sefer` okunamadı → sebebi (ritim durdu); başarılı okumada düşer.
+    private(set) var okumaHatasi: SKTrainHatasi?
     /// Sunucuya ulaşmamış tur açılışının anahtarı (yeniden denemede aynı).
     @ObservationIgnored private var bekleyenAnahtar: String?
 
@@ -88,9 +90,12 @@ final class SKDersOynaticiDurumu {
             let yeni = try await SKTrainServisi.ortak.sefer(id)
             gecisiSoyle(eski: sefer, yeni: yeni)
             RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }
+            okumaHatasi = nil
             return true
         } catch {
-            hata = SKTrainHatasi.sinifla(error)
+            let h = SKTrainHatasi.sinifla(error)
+            hata = h
+            okumaHatasi = h
             return false
         }
     }
@@ -372,7 +377,10 @@ struct SKDersOynatici: View {
         let d = durum
         return SKKalipBaglami(ders: ders, sefer: sefer, tur: d.guncelTur,
                               turAc: { karar in await d.turAc(karar) },
-                              kararVer: { turId, karar in await d.kararVer(turId, karar) })
+                              kararVer: { turId, karar in await d.kararVer(turId, karar) },
+                              okumaHatasi: d.okumaHatasi,
+                              // Ritim hata ile durduysa yeniden kurulur (görev `ritim > 0` iken önce tazeler).
+                              yenidenSor: { ritim += 1 })
     }
 
     // ── Tazeleme ritmi (WS yok) ──────────────────────────────────────────

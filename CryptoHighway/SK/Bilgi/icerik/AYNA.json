@@ -169,8 +169,8 @@
    "tr/caravan.json": "ba3933a4da144feac095445ec22bf6623c51f0f54089d04644e258ed5a38c612",
    "tr/ors.json": "1b5951131b0587f4a5c18ecbdf57c5ae7ff36eb61fb8430174856634380d4a9c",
    "tr/paket.json": "00ad9e971a2604ec0ef2d622eb7035a6e520b95f7a77d9ccbc3d19485314a61c",
-   "tr/train.json": "5836987d345738aebd81815c7c897bd0a3b18acb506971b22085fa0de99ecd0e",
-   "index.json#i18n": "2653f0bb3e34435eb3efe335df3f92db1077e83d5ce19112e29fd22955cb1944"
+   "tr/train.json": "5fafed4b4a9bf1986e6d5d5b77b0abcb856e724c74fbe3110e7db1c955ed5582",
+   "index.json#i18n": "649783b8d3880ad9b38e1c05f7d030b783c26d2371b718bec56f15ef339dcc2b"
   },
   "hedefOzet": {
    "en/bar": "a4b2c970b9cb98342841620752a5f73c07c0f81330bb53eecbebf79d8a5c5b42",
@@ -228,7 +228,7 @@
    "tr/caravan": "e8a30c73e7e98593e64f34084f3d4b9ed0359429e1b986801d458eeb95f37b91",
    "tr/ors": "542a6807d4b6eaa273bf40fc3e6c0129c110ec3ade81a4bf12bac31787803114",
    "tr/paket": "befea5d6cb19bbacb2526a00295359268f2afd0f27a4bed030d8353b50977dea",
-   "tr/train": "8ab242a2fcc3fbced5a74bb6b6d71a3aedd860e445876aa29f81ccf5a3bfd344"
+   "tr/train": "37a11b01d665bd5992d65c688bddd55457a87888e834c41b9239b7787072d0eb"
   }
  }
 }

@@ -21,6 +21,13 @@
 //  `sonuc.karsiOlgu`). İstemci saat toplamaz: geri sayım `sonKararMs`.
 //  Alan yoksa satır çizilmez (uydurma 0 yok).
 //
+//  ═══ PENCEREYİ SUNUCU KAPATIR (Blok 530-d1) ═══════════════════════════════
+//  Cihaz saati sunucuyla hizalı değildir: geri sayım yalnız gösterimdir
+//  (0:00'da kalır), tuşlar yerel saate göre KİLİTLENMEZ. Pencerenin kapandığını
+//  yalnız sunucu söyler — `gorunurDurum.secim` (`YOK` = seçimsiz doldu) ya da
+//  karar cevabı 409 `WINDOW_CLOSED` (o turda tuşların yerine tek satır;
+//  oynatıcı aynı anda tazeler).
+//
 //  ═══ İSTEK YOK ════════════════════════════════════════════════════════════
 //  Bu görünüm sunucuya kendisi sormaz; tek eylemi `baglam.kararVer`. Yeni
 //  çağrıyı oynatıcının sefer ritmi getirir (`SKDersOynatici.tazelemeRitmi`,
@@ -45,6 +52,8 @@ struct SKKalipCagri: SKKalipGorunumu {
 
     @State private var mesgul = false
     @State private var kararHatasi: SKTrainHatasi?
+    /// Sunucunun 409 `WINDOW_CLOSED` dediği tur (yerel saat değil).
+    @State private var kapananTur: String?
 
     init(baglam: SKKalipBaglami) {
         self.baglam = baglam
@@ -76,6 +85,7 @@ struct SKKalipCagri: SKKalipGorunumu {
         .onChange(of: baglam.sefer.id) { _, _ in
             mesgul = false
             kararHatasi = nil
+            kapananTur = nil
         }
     }
 
@@ -124,12 +134,24 @@ struct SKKalipCagri: SKKalipGorunumu {
     // MARK: - Çağrı yokken
 
     /// Kırılım bekleniyor: sunucunun izlediği semboller (ders sabiti `SYMS`) · aralık.
+    /// Sunucu okunamadıysa (ritim durdu) «izleniyor» denmez: sebebin tek satırı,
+    /// dokununca oynatıcı yeniden sorar ve ritmi kurar.
     private var izliyorSatirlari: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text(AppLocale.t("sk.train.p03.izliyor", value: "WATCHING FOR A RANGE BREAK"))
-                .rdlYazi(.etiket)
-                .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+            if let h = baglam.okumaHatasi {
+                Button { baglam.yenidenSor() } label: {
+                    SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text(AppLocale.t("common.retry", value: "Retry")))
+            } else {
+                Text(AppLocale.t("sk.train.p03.izliyor", value: "WATCHING FOR A RANGE BREAK"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+            }
             if case .metin(let s) = baglam.ders.sabitler["SYMS"]?.deger ?? .yok {
                 Text(verbatim: s.split(separator: ",").joined(separator: " · ") + iv)
                     .rdlYazi(.satir)
@@ -148,13 +170,15 @@ struct SKKalipCagri: SKKalipGorunumu {
     // MARK: - Karar penceresi
 
     /// Açık çağrı: yön · sembol · son karar anına geri sayım · aralık · seviye ·
-    /// ortalama hacim · üç tuş. Süre dolunca tuşlar kapanır (sunucu da 409 der).
+    /// ortalama hacim · üç tuş. Geri sayım yalnız gösterim (0:00'da kalır);
+    /// tuşları yerel saat kapatmaz — sunucu 409 `WINDOW_CLOSED` derse o turda
+    /// tuşların yerine tek satır.
     private func cagriSatirlari(_ t: SKTrainTurDTO) -> some View {
         let dil = AppLocale.paraDili
         let bitis = Self.an(gorunur(t).sonKararMs)
+        let sunucuKapadi = kapananTur == t.id
         return TimelineView(CountdownSchedule(deadline: bitis)) { an in
             let simdi = SKTrainZaman.simdi(an.date)
-            let acik = bitis.map { simdi < $0 } ?? false
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(8)) {
                     yonRozeti(t)
@@ -163,23 +187,24 @@ struct SKKalipCagri: SKKalipGorunumu {
                         .foregroundStyle(Color.rdlMetin)
                         .skTekSatir()
                     Spacer(minLength: normalizeWidth(8))
-                    if let bitis {
-                        Text(AppLocale.t("sk.train.p02.kesme", value: "ENTRY LIMIT"))
-                            .rdlYazi(.etiket)
-                            .foregroundStyle(Color.rdlSoluk)
-                            .skTekSatir()
-                        Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
-                            .rdlYazi(.buyukDeger)
-                            .monospacedDigit()
-                            .foregroundStyle(bitis.timeIntervalSince(simdi) > 15 ? Color.rdlMetin : Color.rdlAmber)
-                            .skTekSatir()
-                    }
+                    Text(AppLocale.t("sk.train.p02.kesme", value: "ENTRY LIMIT"))
+                        .rdlYazi(.etiket)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                    // `sonKararMs` yoksa "—" (kapandı denmez); varsa 0:00'da durur.
+                    Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
+                        .rdlYazi(.buyukDeger)
+                        .monospacedDigit()
+                        .foregroundStyle((bitis.map { $0.timeIntervalSince(simdi) > 15 } ?? true) ? Color.rdlMetin : Color.rdlAmber)
+                        .skTekSatir()
                 }
                 aralikSatirlari(t, dil)
-                if acik {
+                if sunucuKapadi {
+                    SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
+                } else {
                     HStack(spacing: normalizeWidth(8)) {
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gir", value: "ENTER NOW"),
-                                      ikon: .yanda(long(t) ? "arrow.up" : "arrow.down"), renk: long(t) ? .rdlVeri : .rdlZarar,
+                                      ikon: yon(t).map { SKAksiyonTusuIkonu.yanda($0 ? "arrow.up" : "arrow.down") }, renk: yonRengi(t, varsayilan: .rdlVurgu),
                                       bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
                             Task { await karar(t, Self.gir) }
                         }
@@ -192,8 +217,6 @@ struct SKKalipCagri: SKKalipGorunumu {
                             Task { await karar(t, Self.gec) }
                         }
                     }
-                } else {
-                    SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
                 }
             }
         }
@@ -204,7 +227,7 @@ struct SKKalipCagri: SKKalipGorunumu {
     private func aralikSatirlari(_ t: SKTrainTurDTO, _ dil: SKParaDili) -> some View {
         if let seviye = t.karar["seviye"]?.sayi {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.seviye", value: "BREAKOUT LEVEL"),
-                             deger: SKSanalDolar.fiyat(seviye, dil: dil), degerRengi: long(t) ? .rdlVeri : .rdlZarar)
+                             deger: SKSanalDolar.fiyat(seviye, dil: dil), degerRengi: yonRengi(t, varsayilan: .rdlMetin))
         }
         if let ust = t.karar["ust"]?.sayi {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.aralikTepe", value: "RANGE HIGH"),
@@ -224,6 +247,8 @@ struct SKKalipCagri: SKKalipGorunumu {
         guard !mesgul else { return }
         mesgul = true
         kararHatasi = await baglam.kararVer(t.id, ["secim": .metin(secim)])
+        // 409 WINDOW_CLOSED: sunucunun sözü — o turda tuşların yerine tek satır (oynatıcı tazeledi).
+        if kararHatasi == .pencereKapali { kapananTur = t.id }
         mesgul = false
     }
 
@@ -314,19 +339,30 @@ struct SKKalipCagri: SKKalipGorunumu {
 
     @ViewBuilder
     private var hataSatiri: some View {
-        if let h = kararHatasi {
+        // 409 WINDOW_CLOSED tuşların yerinde söylenir (çift satır yok).
+        if let h = kararHatasi, h != .pencereKapali {
             SKYuzeyDurumu(metin: h.metin, renk: h == .gecersizKarar ? .rdlZarar : .rdlSoluk)
         }
     }
 
-    /// Kırılımın yönü — sunucunun `karar.yon`u (1 yukarı · −1 aşağı).
-    private func long(_ t: SKTrainTurDTO) -> Bool {
-        (t.karar["yon"]?.sayi ?? 0) > 0
+    /// Kırılımın yönü — sunucunun `karar.yon`u (1 yukarı → `true` · −1 aşağı → `false`);
+    /// alan yoksa ya da 0 ise `nil` (SHORT varsayılmaz).
+    private func yon(_ t: SKTrainTurDTO) -> Bool? {
+        guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }
+        return y > 0
     }
 
+    private func yonRengi(_ t: SKTrainTurDTO, varsayilan: Color) -> Color {
+        yon(t).map { $0 ? Color.rdlVeri : Color.rdlZarar } ?? varsayilan
+    }
+
+    /// Yön rozeti — yalnız sunucu yön yazdıysa.
+    @ViewBuilder
     private func yonRozeti(_ t: SKTrainTurDTO) -> some View {
-        SKRozet(metin: long(t) ? AppLocale.t("sk.terminal.long", value: "LONG") : AppLocale.t("sk.terminal.short", value: "SHORT"),
-                renk: long(t) ? .rdlVeri : .rdlZarar, bicim: .dolgu)
+        if let long = yon(t) {
+            SKRozet(metin: long ? AppLocale.t("sk.terminal.long", value: "LONG") : AppLocale.t("sk.terminal.short", value: "SHORT"),
+                    renk: long ? .rdlVeri : .rdlZarar, bicim: .dolgu)
+        }
     }
 
     /// Server `CAGRI_SECIMLERI` + `YOK` (süre seçimsiz doldu).

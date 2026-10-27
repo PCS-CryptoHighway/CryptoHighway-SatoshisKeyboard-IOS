@@ -5005,13 +5005,13 @@
 "sk.train.p03.aralikTepe" = "ARALIK TEPESİ";
 "sk.train.p03.aralikDip" = "ARALIK DİBİ";
 "sk.train.p03.ortHacim" = "ORT. HACİM · %@ MUM";
-"sk.train.p03.puan" = "PUANLAMA · %1$@/%2$@ MUM";
+"sk.train.p03.puan" = "PUANLANIYOR · %1$@/%2$@ MUM";
 "sk.train.p03.sart" = "KAPANIŞ + HACİM";
 "sk.train.p03.sart.evet" = "SAĞLANDI";
 "sk.train.p03.sart.hayir" = "SAĞLANMADI";
 "sk.train.p03.tuttu" = "TUTTU";
 "sk.train.p03.geriDondu" = "GERİ DÖNDÜ";
-"sk.train.p03.almadigin" = "ALMADIĞIN SEÇENEKLER";
+"sk.train.p03.almadigin" = "SEÇMEDİKLERİN";
 "sk.train.p03.girseydin" = "KIRILIMDA GİRSEYDİN";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
