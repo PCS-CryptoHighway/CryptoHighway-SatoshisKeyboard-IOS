@@ -132,8 +132,17 @@ MUTANTLAR = [
     ("T15-karsi-hesap", C, 'let karsi = s["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")', 'let karsi = s.p1x("netP1x").map { -$0 }'),
     ("T15-cizgi-hesap", C, 'fiyat: ust, renkHex: SKTemaHex.soluk', 'fiyat: ust * 1.001, renkHex: SKTemaHex.soluk'),
     ("T15-oturum", C, "            mesgul = false\n            kararHatasi = nil\n", "            mesgul = false\n"),
-    ("T15-sunucuacar", T + "SKKalipGorunumu.swift", "        kalip == .cagri\n", "        kalip == .cagri || kalip == .bolge\n"),
-    ("T15-ritim", T + "SKDersOynatici.swift", "SKKalipKaydi.sunucuAcar(k) {", "SKKalipKaydi.sunucuAcar(k) || true {"),
+    ("T15-sunucuacar", T + "SKKalipGorunumu.swift", "        kart.sunucuAcar\n", "        kart.sunucuAcar || kart.kalip == .bolge\n"),
+    ("T15-sunucuacar-kalip-adi", T + "SKKalipGorunumu.swift", "        kart.sunucuAcar\n", "        kart.kalip == .cagri\n"),
+    ("T15-ritim", T + "SKDersOynatici.swift", "SKKalipKaydi.sunucuAcar(kart) {", "SKKalipKaydi.sunucuAcar(kart) || true {"),
+    # Blok 532 · ders kartı `sunucuAcar` + P03 şeridi `turYeri`
+    ("T9-sunucuacar-eksik", T + "SKTrainModelleri.swift", "    let sunucuAcar: Bool\n", ""),
+    ("T9-turyeri-alan", T + "SKTrainModelleri.swift", "    let yer: Int\n", "    let yer: Int\n    let boyu: Int\n"),
+    ("T15-serit-sira", T + "SKTurDurumu.swift", 'n = cagri.map { "\\($0.yer)" } ?? "—"', 'n = cagri.map { "\\($0.yer)" } ?? "\\(tur?.sira ?? 0)"'),
+    ("T15-serit-kalip-yok", T + "SKTurDurumu.swift", "        guard kalip == .cagri else { return nil }\n", "        guard tur?.kalip == .cagri else { return nil }\n"),
+    ("T15-serit-ham-okumaz", T + "SKTurDurumu.swift", 'SKTrainTurYeri($0.gorunurDurum?["turYeri"])', 'SKTrainTurYeri(.sayi(Double($0.sira)))'),
+    ("T15-turyeri-sifir", T + "SKTrainModelleri.swift", "t >= 1, y >= 1, t == t.rounded()", "t >= 0, y >= 0, t == t.rounded()"),
+    ("T15-oynatici-kalip-gecmez", T + "SKDersOynatici.swift", "kalip: ders.kart.kalip, tur:", "kalip: .cagri, tur:"),
 ]
 
 

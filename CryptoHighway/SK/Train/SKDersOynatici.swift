@@ -353,7 +353,7 @@ struct SKDersOynatici: View {
     @ViewBuilder
     private func seferBolumu(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> some View {
         SKYuzeyKarti(yogun: true) {
-            SKTurDurumu(sefer: sefer, tur: durum.guncelTur, hata: durum.hata) {
+            SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur: durum.guncelTur, hata: durum.hata) {
                 Task { await durum.tazele() }
             }
         }
@@ -386,8 +386,8 @@ struct SKDersOynatici: View {
     // ── Tazeleme ritmi (WS yok) ──────────────────────────────────────────
 
     /// Sıradaki tur anına kadar bekler (en az 1, en çok 30 sn); bilinmiyorsa
-    /// ve sunucuda süren tur varsa 15 sn; turu sunucu açan kalıpta (P03) tur
-    /// yokken de 15 sn. Süren bir şey yoksa ya da sunucu
+    /// ve sunucuda süren tur varsa 15 sn; turu sunucu açan derste (kartın
+    /// `sunucuAcar`ı: P02 · P03 · P05) tur yokken de 15 sn. Süren bir şey yoksa ya da sunucu
     /// okunamazsa döngü biter (`istek_seli_envanter` sınıfı `hata-durur`).
     private func tazelemeRitmi() async {
         while !Task.isCancelled {
@@ -397,8 +397,8 @@ struct SKDersOynatici: View {
                 bekle = min(30, max(1, an.timeIntervalSince(SKTrainZaman.simdi(Date()))))
             } else if durum.turSuruyor {
                 bekle = 15
-            } else if let k = durum.ders?.kart.kalip, SKKalipKaydi.sunucuAcar(k) {
-                // P03: çağrı 60 sn'lik pencereyle sunucuda doğar; ekran görünür + öndeyken 15 sn.
+            } else if let kart = durum.ders?.kart, SKKalipKaydi.sunucuAcar(kart) {
+                // P02/P03/P05: turu sunucu açar (kartın `sunucuAcar`ı); ekran görünür + öndeyken 15 sn.
                 bekle = 15
             } else {
                 return

@@ -116,6 +116,9 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
     let kosul: String?
+    /// Blok 532: bu dersin turunu oyuncu değil SUNUCU açar (P02 sinyal teklifi · P03 kırılım
+    /// çağrısı · P05 işaret). Server kalıp kaydından türetir; istemci kalıp adından türetmez.
+    let sunucuAcar: Bool
 }
 
 /// Ders sabiti: değer (sayı · dize · mantık) + kaynak izi kodu.
@@ -200,6 +203,24 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     /// Sıradaki tur ne zaman (sunucunun mum takvimi); bilinmiyorsa `nil`.
     let siradakiTur: String?
     let odul: SKTrainOdulDTO?
+}
+
+// MARK: - Tur yeri · Blok 532
+
+/// `TurYeriSemasi` (Server `tur.atama.ts`) — SAYILAN kaydın seferdeki yeri: `turNo` ≥ 1,
+/// `yer` 1…tur boyu; sunucu karar anında bir kez yazar (VOID olsa da kalır). Ham
+/// `gorunurDurum["turYeri"]`den okunur; null ya da şekli tutmazsa `nil` — istemci
+/// sırayı kendisi saymaz (`tur.sira` seçimsiz kaydı da sayar).
+struct SKTrainTurYeri: Equatable {
+    let turNo: Int
+    let yer: Int
+
+    init?(_ h: SKHamJSON?) {
+        guard let t = h?["turNo"].sayi, let y = h?["yer"].sayi,
+              t >= 1, y >= 1, t == t.rounded(), y == y.rounded() else { return nil }
+        turNo = Int(t)
+        yer = Int(y)
+    }
 }
 
 // MARK: - tp-sl-tur (P01 · P05) · Blok 528

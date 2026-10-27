@@ -62,11 +62,12 @@ enum SKKalipKaydi {
         }
     }
 
-    /// Turu SUNUCU mu açar, oyuncu tur açamaz mı (P03: çağrıyı canlı aralık
-    /// kırılımı açar, `cagriTurAcIsle` 400). Böyle kalıpta süren tur yokken de
-    /// `siradakiTur` null'dır → oynatıcı yeni turu görmek için seferi sorar.
-    static func sunucuAcar(_ kalip: SKTrainKalip) -> Bool {
-        kalip == .cagri
+    /// Turu SUNUCU mu açar (P02 sinyal teklifi · P03 kırılım çağrısı · P05 işaret).
+    /// Böyle derste süren tur yokken de `siradakiTur` null'dır → oynatıcı yeni turu
+    /// görmek için seferi sorar. Blok 532: cevap ders kartının `sunucuAcar`ı
+    /// (Server kalıp kaydı); istemci kalıp adından türetmez.
+    static func sunucuAcar(_ kart: SKTrainDersKartiDTO) -> Bool {
+        kart.sunucuAcar
     }
 }
 

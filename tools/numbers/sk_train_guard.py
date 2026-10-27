@@ -87,9 +87,12 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       SHORT varsayılmaz (rozet yok). Puanlama `puanlanan`/`puanMumu`,
       "kırılımda girseydin" `karsiOlgu` (P1X) — DTO'dan. Her
       `SKFiyatCizgisi(` `fiyat:` çıplak ad (≥ 3). Yerel durum `baglam.sefer.id`
-      değişince düşer. Oynatıcı: sunucu açılışlı kalıpta (`SKKalipKaydi
-      .sunucuAcar` = yalnız `.cagri`) süren tur yokken de 15 sn ritim (yalnız
-      `gorunur && onde` görevinde — T12).
+      değişince düşer. Oynatıcı: turu sunucu açan derste süren tur yokken de
+      15 sn ritim (yalnız `gorunur && onde` görevinde — T12). Blok 532:
+      `SKKalipKaydi.sunucuAcar` ders kartının `sunucuAcar`ını okur (Server
+      kalıp kaydı; P02 · P03 · P05 true) — kalıp adından türetmez. Şerit
+      `ROUND n / hedef` P03'te `tur.sira`dan değil `gorunurDurum.turYeri`nden
+      (`SKTrainTurYeri`, T9'da `TurYeriSemasi`); yer yoksa «—», sayılmaz.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -202,6 +205,8 @@ DTO_ESLEMESI = {
     # Blok 528 · tp-sl-tur görünür durum + P01 önizleme
     (S_SEMA, "TpSlGorunurDurumSemasi"): "SKTrainTpSlGorunurDurumu",
     (S_SEMA, "P01OnizlemeDtoSemasi"): "SKTrainP01OnizlemeDTO",
+    # Blok 532 · tur yeri (P03 `gorunurDurum.turYeri`; ders kartı `sunucuAcar` yukarıdaki satırda)
+    (S_SEMA, "TurYeriSemasi"): "SKTrainTurYeri",
 }
 # Swift'te hesaplanan (DTO alanı olmayan) özellikler — `var … {` biçimi sayılmaz.
 
@@ -693,6 +698,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     t15 = 0
     cag = kodlar.get(TRAIN / "Kalip" / "SKKalipCagri.swift", "")
     kalip_sw = kodlar.get(KALIP_SW, "")
+    serit = kodlar.get(TRAIN / "SKTurDurumu.swift", "")
     cag_cizgi = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", cag)
     cag_secim = set(re.findall(r'private static let (?:gir|bekle|gec|yok) = "([A-Z]+)"', cag))
     sunucu_secim = set(re.findall(r"'([A-Z]+)'", (re.search(r"CAGRI_SECIMLERI = \[([^\]]*)\]", oku(sunucu / "src/features/sk-train/kalip/cagri.ts") or "") or re.match("", "")).group(1) or ""))
@@ -717,8 +723,14 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("puanlama + karşı olgu DTO'dan", 'g["puanlanan"]?.sayi' in cag and 'g["puanMumu"]?.sayi' in cag and '["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")' in cag),
         ("çizgi fiyatı çıplak ad", len(cag_cizgi) >= 3 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in cag_cizgi)),
         ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*kararHatasi = nil", cag)),
-        ("sunucuAcar yalnız cagri", re.search(r"static func sunucuAcar\(_ kalip: SKTrainKalip\) -> Bool \{\s*kalip == \.cagri\s*\}", kalip_sw)),
-        ("oynatıcı 15 sn bekleyen ritim", re.search(r"\} else if let k = durum\.ders\?\.kart\.kalip, SKKalipKaydi\.sunucuAcar\(k\) \{[^}]*bekle = 15", oyn)),
+        ("sunucuAcar ders kartından (532)", re.search(r"static func sunucuAcar\(_ kart: SKTrainDersKartiDTO\) -> Bool \{\s*kart\.sunucuAcar\s*\}", kalip_sw)
+            and "kalip == .cagri" not in kalip_sw),
+        ("oynatıcı 15 sn bekleyen ritim", re.search(r"\} else if let kart = durum\.ders\?\.kart, SKKalipKaydi\.sunucuAcar\(kart\) \{[^}]*bekle = 15", oyn)),
+        ("şerit P03 sayacı turYeri'nden (532)", re.search(r"guard kalip == \.cagri else \{ return nil \}", serit)
+            and 'SKTrainTurYeri($0.gorunurDurum?["turYeri"])' in serit
+            and re.search(r"if let cagri = cagriYeri \{\s*n = cagri\.map \{ \"\\\(\$0\.yer\)\" \} \?\? \"—\"\s*\} else \{", serit)
+            and "SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur:" in oyn),
+        ("tur yeri tamsayı ≥ 1, yoksa nil", re.search(r"t >= 1, y >= 1, t == t\.rounded\(\), y == y\.rounded\(\) else \{ return nil \}", modeller)),
     ):
         if not kosul:
             h.append(f"T15 P03 ÇAĞRI: {ad} yok")
@@ -758,7 +770,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/14 (T15) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 
