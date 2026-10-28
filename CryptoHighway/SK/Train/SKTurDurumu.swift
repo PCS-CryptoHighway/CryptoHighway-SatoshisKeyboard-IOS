@@ -188,7 +188,7 @@ struct SKTurDurumu: View {
     }
 
     private var sebepRengi: Color {
-        hata == .gecersizKarar ? .rdlZarar : .rdlSoluk
+        hata?.kararReddi == true ? .rdlZarar : .rdlSoluk
     }
 }
 

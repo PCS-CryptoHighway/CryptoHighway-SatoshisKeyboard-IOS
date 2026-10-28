@@ -90,6 +90,10 @@ struct SKKarne: View {
                      rozet: SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 if let tur, let net = tur.netP1x {
+                    // P04: kapanan turun bölgeleri (sunucunun `sonuc.bolgeler`i) brüt/ücret/net'in üstünde.
+                    if tur.kalip == .bolge {
+                        SKBolgeKarnesi(tur: tur)
+                    }
                     SKTurSonucu(tur: tur, net: net)
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 }

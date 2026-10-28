@@ -223,6 +223,79 @@ struct SKTrainTurYeri: Equatable {
     }
 }
 
+// MARK: - bolge (P04) · Blok 531 ← Server 532
+
+/// P04 bölge tarafı (Server `side`): S destek · R direnç.
+enum SKTrainBolgeTarafi: String, Equatable {
+    case S, R
+}
+
+/// P04 bölge durumu (Server `BOLGE_DURUMLARI`, pilot kodları): wait BEKLİYOR · eval
+/// PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI.
+enum SKTrainBolgeDurumu: String, Equatable {
+    case wait, eval, held, broken, flat, expired
+
+    /// Sunucu hâlâ izliyor mu (pilot `isAct`: wait · eval) — kodun okunuşu, sayım değil.
+    var aktif: Bool { self == .wait || self == .eval }
+}
+
+/// P04 çizim reddi (Server `BOLGE_RET_NEDENLERI`, 400 `INVALID_DECISION` · `details.neden`).
+enum SKTrainBolgeReddi: String, Equatable {
+    case MAXZ, FIYATI_KAPSIYOR, FIYATA_YAKIN, TUR_DOLU
+}
+
+/// `BolgeGorunurDurumSemasi` — `TurDto.gorunurDurum`, kalıp `bolge`. Turdaki bölgeler
+/// `n` sırasıyla; bant `y0`–`y1`, durum, geri sayım (`bitisMs` yalnız `wait`te) hepsi
+/// sunucunun iç kaydından (§3.11). Ham ağaçtan okunur; şekli tutmayan bölge atlanır,
+/// dizi yoksa `nil` (uydurma yok).
+struct SKTrainBolgeGorunurDurumu: Equatable {
+    struct Bolge: Equatable, Identifiable {
+        let id: String
+        let n: Int
+        let round: Int
+        let y0: Double
+        let y1: Double
+        let side: SKTrainBolgeTarafi
+        let st: SKTrainBolgeDurumu
+        let turns: Int
+        let lockT: Double
+        let bitisMs: Double?
+        let touchT: Double?
+        let resT: Double?
+        let closes: Int?
+
+        init?(_ h: SKHamJSON) {
+            guard case .metin(let id) = h["id"], let n = h["n"].sayi, let round = h["round"].sayi,
+                  let y0 = h["y0"].sayi, let y1 = h["y1"].sayi,
+                  case .metin(let s) = h["side"], let side = SKTrainBolgeTarafi(rawValue: s),
+                  case .metin(let d) = h["st"], let st = SKTrainBolgeDurumu(rawValue: d),
+                  let turns = h["turns"].sayi, let lockT = h["lockT"].sayi else { return nil }
+            self.id = id
+            self.n = Int(n)
+            self.round = Int(round)
+            self.y0 = y0
+            self.y1 = y1
+            self.side = side
+            self.st = st
+            self.turns = Int(turns)
+            self.lockT = lockT
+            bitisMs = h["bitisMs"].sayi
+            touchT = h["touchT"].sayi
+            resT = h["resT"].sayi
+            closes = h["closes"].sayi.map { Int($0) }
+        }
+    }
+
+    let bolgeler: [Bolge]
+    let turYeri: SKTrainTurYeri?
+
+    init?(_ h: [String: SKHamJSON]?) {
+        guard let h, case .dizi(let dizi)? = h["bolgeler"] else { return nil }
+        bolgeler = dizi.compactMap(Bolge.init)
+        turYeri = SKTrainTurYeri(h["turYeri"])
+    }
+}
+
 // MARK: - tp-sl-tur (P01 · P05) · Blok 528
 
 /// `TpSlGorunurDurumSemasi` — `TurDto.gorunurDurum`, kalıp `tp-sl-tur`. TP/SL/giriş

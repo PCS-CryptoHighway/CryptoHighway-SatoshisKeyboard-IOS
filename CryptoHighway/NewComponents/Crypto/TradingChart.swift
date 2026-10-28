@@ -38,6 +38,9 @@ struct TradingChart: UIViewRepresentable {
     /// Grafik motoru (WKWebView içindeki LWC) kurulamadıysa bir kez çağrılır —
     /// çağıran alanı boş bırakmaz, kendi satırını basar (`grafik_yukleme_guard` G3).
     var cizimHatasi: (() -> Void)? = nil
+    /// P04 (Blok 531): dokunuşun dikey konumu → fiyat, grafik motorunun KENDİ
+    /// ölçeğiyle (`coordinateToPrice`, log ölçek dahil). Boş = çevirici yok.
+    var cevirici: SKGrafikCevirici? = nil
 
     /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
     // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dizeler WKWebView'e
@@ -102,6 +105,7 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.dil = dil
         context.coordinator.bekleyenHane = hane
         context.coordinator.cizimHatasi = cizimHatasi
+        cevirici?.coordinator = context.coordinator
 
         return chart
     }
@@ -111,6 +115,7 @@ struct TradingChart: UIViewRepresentable {
         coordinator.currentInterval = interval
         coordinator.dil = dil
         coordinator.cizimHatasi = cizimHatasi
+        cevirici?.coordinator = coordinator
 
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
@@ -331,6 +336,21 @@ extension SKEksenJS {
 /// Grafikte yatay fiyat çizgisi. Renk hex'i TEMADAN gelir (`SKTemaHex`), ham
 /// hex yazılmaz; stil ⓘ `terminal.chart` metniyle aynı: ENTRY düz · LIQ + TP
 /// kesik · SL + TRAIL noktalı (mimari notu §2).
+/// P04 sürükle-çiz (Blok 531): grafikteki dikey konum → fiyat. Dönüşüm grafik
+/// motorunun ölçeğidir (LWC `coordinateToPrice`); seri henüz yoksa ya da konum
+/// fiyat alanının dışındaysa `nil` — çağıran istek atmaz.
+final class SKGrafikCevirici {
+    fileprivate weak var coordinator: TradingChart.Coordinator?
+
+    @MainActor
+    func fiyat(_ y: CGFloat) async -> Double? {
+        guard let seri = coordinator?.series else { return nil }
+        return await withCheckedContinuation { devam in
+            seri.coordinateToPrice(coordinate: Double(y)) { devam.resume(returning: $0) }
+        }
+    }
+}
+
 struct SKFiyatCizgisi: Equatable {
     enum Stil: Equatable { case duz, kesik, noktali }
 

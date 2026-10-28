@@ -22,6 +22,7 @@ NOBET = KOK / "tools/numbers/sk_train_guard.py"
 T = "CryptoHighway/SK/Train/"
 K = T + "Kalip/SKKalipTpSlTur.swift"
 C = T + "Kalip/SKKalipCagri.swift"
+B = T + "Kalip/SKKalipBolge.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
@@ -143,12 +144,43 @@ MUTANTLAR = [
     ("T15-serit-ham-okumaz", T + "SKTurDurumu.swift", 'SKTrainTurYeri($0.gorunurDurum?["turYeri"])', 'SKTrainTurYeri(.sayi(Double($0.sira)))'),
     ("T15-turyeri-sifir", T + "SKTrainModelleri.swift", "t >= 1, y >= 1, t == t.rounded()", "t >= 0, y >= 0, t == t.rounded()"),
     ("T15-oynatici-kalip-gecmez", T + "SKDersOynatici.swift", "kalip: ders.kart.kalip, tur:", "kalip: .cagri, tur:"),
+    # T16 · P04 bölge (Blok 531 ← Server 532)
+    ("R4-bolge-iskelet", B, "                    hataSatiri\n", "                    hataSatiri\n                    SKKalipIskeleti()\n"),
+    ("T16-servis", B, "    private func ciz(_ t: Taslak) async {\n", "    private func yokla() async { _ = try? await SKTrainServisi.ortak.home() }\n\n    private func ciz(_ t: Taslak) async {\n"),
+    ("T16-karar-ver", B, "        cizimHatasi = await baglam.turAc(", "        _ = await baglam.kararVer(\"x\", [:])\n        cizimHatasi = await baglam.turAc("),
+    ("T16-govde-fazla", B, '"dokunus": .mantik(dokunus)])])', '"dokunus": .mantik(dokunus)]), "atr": .sayi(1)])'),
+    ("T16-govde-ad", B, '"dokunus": .mantik(dokunus)', '"tap": .mantik(dokunus)'),
+    ("T16-fiyat-uydurma", B, "            guard let son = await cevirici.fiyat(t.son), son > 0 else { return }\n", "            let son = a + Double(t.son - t.bas)\n"),
+    ("T16-cevirici-bagsiz", "CryptoHighway/NewComponents/Crypto/TradingChart.swift", "        cevirici?.coordinator = context.coordinator\n", ""),
+    ("T16-grafik-cevirisiz", B, "cizgiler: cizgiler, cevirici: cevirici)", "cizgiler: cizgiler)"),
+    ("T16-gorunur-okumaz", B, "SKTrainBolgeGorunurDurumu($0.gorunurDurum)", "SKTrainBolgeGorunurDurumu($0.sonuc)"),
+    ("T16-alan-eksik", T + "SKTrainModelleri.swift", "        let touchT: Double?\n", ""),
+    ("T16-alan-fazla", T + "SKTrainModelleri.swift", "        let closes: Int?\n", "        let closes: Int?\n        let wAtr: Double?\n"),
+    ("T16-durum-eksik", T + "SKTrainModelleri.swift", "    case wait, eval, held, broken, flat, expired\n", "    case wait, eval, held, broken, flat\n"),
+    ("T16-taraf-ad", T + "SKTrainModelleri.swift", "    case S, R\n", "    case S, R, N\n"),
+    ("T16-ret-ad", T + "SKTrainModelleri.swift", "    case MAXZ, FIYATI_KAPSIYOR, FIYATA_YAKIN, TUR_DOLU\n", "    case MAXZ, FIYATI_KAPSIYOR, FIYATA_YAKIN\n"),
+    ("T16-saat-hesap", B, "                kalanSure(Self.an(z.bitisMs))\n", "                kalanSure(Self.an(z.lockT + 86_400_000))\n"),
+    ("T16-expire", B, "    private static let dokunusPayi: CGFloat = 6\n", "    private static let dokunusPayi: CGFloat = 6\n    private static let EXPIRE = 86_400_000.0\n"),
+    ("T16-bitis-okunmaz", T + "SKTrainModelleri.swift", '            bitisMs = h["bitisMs"].sayi\n', '            bitisMs = nil\n'),
+    ("T16-puan-uydurma", B, 'let k = baglam.ders.sabitler["K"]?.deger.sayi', "let k = Optional(6.0)"),
+    ("T16-neden-okunmaz", T + "SKTrainServisi.swift", 'return ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map { .bolgeReddi(neden: $0, esik: nil) } ?? .gecersizKarar', "return .gecersizKarar"),
+    ("T16-ret-anahtar", T + "SKTrainServisi.swift", 'case .bolgeReddi(.TUR_DOLU, _): return ("sk.train.p04.ret.TUR_DOLU"', 'case .bolgeReddi(.TUR_DOLU, _): return ("sk.train.hata.INVALID_DECISION"'),
+    ("T16-esik-uydurma", T + "SKTrainServisi.swift", 'esik: ders.sabitler["MINGAP"]?.deger.sayi)', "esik: 0.25)"),
+    ("T16-dersle-yok", T + "SKDersOynatici.swift", "SKTrainHatasi.sinifla(error).dersle(ders)", "SKTrainHatasi.sinifla(error)"),
+    ("T16-renk-eski", T + "SKTurDurumu.swift", "hata?.kararReddi == true ? .rdlZarar", "hata == .gecersizKarar ? .rdlZarar"),
+    ("T16-ses-eski", T + "SKDersOynatici.swift", "if h.kararReddi {", "if h == .gecersizKarar {"),
+    ("T16-izliyor-hatada", B, "        if let h = baglam.okumaHatasi {", "        if let h = baglam.okumaHatasi, false {"),
+    ("T16-oturum", B, "            cizimHatasi = nil\n            taslak = nil\n", "            taslak = nil\n"),
+    ("T16-karne-yok", T + "SKKarne.swift", "                        SKBolgeKarnesi(tur: tur)\n", ""),
+    ("T16-karne-kaynak", B, 'tur.sonuc?["bolgeler"]?.dizi', 'tur.gorunurDurum?["bolgeler"]?.dizi'),
+    ("T16-cizgi-hesap", B, "fiyat: alt, renkHex: renk", "fiyat: alt * 0.999, renkHex: renk"),
+
 ]
 
 
 def kopya(td: Path) -> None:
     shutil.copytree(KOK / "CryptoHighway/SK", td / "CryptoHighway/SK")
-    for rel in ("Routing/MainFlowRouter.swift", "Utils/FeatureGate.swift",
+    for rel in ("Routing/MainFlowRouter.swift", "Utils/FeatureGate.swift", "NewComponents/Crypto/TradingChart.swift",
                 "Localization/en.lproj/Localizable.strings", "Localization/tr.lproj/Localizable.strings"):
         (td / "CryptoHighway" / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / "CryptoHighway" / rel, td / "CryptoHighway" / rel)

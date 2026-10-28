@@ -38,6 +38,10 @@ enum SKTrainHatasi: Error, Equatable {
     case seferKapali
     /// 400 `INVALID_DECISION` — ayrıntı (`details`) gösterilmez (K-3).
     case gecersizKarar
+    /// 400 `INVALID_DECISION` + `details.neden` ∈ Server `BOLGE_RET_NEDENLERI` (P04 çizim reddi,
+    /// Blok 532). Yalnız makinece okunan kod; `esik` = ders sabiti `MINGAP` (sunucunun sayısı,
+    /// oynatıcı `dersle` ile koyar) — yalnız FIYATA_YAKIN cümlesinin yeri.
+    case bolgeReddi(neden: SKTrainBolgeReddi, esik: Double?)
     /// 409 `LESSON_NOT_READY` — ders yayında ama oynanamaz.
     case hazirDegil
     /// Kodlu 404 — ders · sefer · tur yok (başkasının seferi de); `PREVIEW_NOT_FOUND` (ders önizleme vermiyor).
@@ -61,7 +65,8 @@ enum SKTrainHatasi: Error, Equatable {
         case (409, "WINDOW_CLOSED"): return .pencereKapali
         case (409, "ROUND_CLOSED"): return .turKapali
         case (409, "CAMPAIGN_CLOSED"): return .seferKapali
-        case (400, "INVALID_DECISION"): return .gecersizKarar
+        case (400, "INVALID_DECISION"):
+            return ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map { .bolgeReddi(neden: $0, esik: nil) } ?? .gecersizKarar
         case (409, "LESSON_NOT_READY"): return .hazirDegil
         case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"),
              (404, "PREVIEW_NOT_FOUND"): return .bulunamadi
@@ -81,6 +86,10 @@ enum SKTrainHatasi: Error, Equatable {
         case .turKapali:     return ("sk.train.hata.ROUND_CLOSED", "This round is already closed.")
         case .seferKapali:   return ("sk.train.hata.CAMPAIGN_CLOSED", "This campaign has already ended.")
         case .gecersizKarar: return ("sk.train.hata.INVALID_DECISION", "That choice is not valid for this round.")
+        case .bolgeReddi(.MAXZ, _): return ("sk.train.p04.ret.MAXZ", "The open-zone limit is reached. One must be scored first.")
+        case .bolgeReddi(.FIYATI_KAPSIYOR, _): return ("sk.train.p04.ret.FIYATI_KAPSIYOR", "The zone covers the live price. Draw it above or below.")
+        case .bolgeReddi(.FIYATA_YAKIN, _): return ("sk.train.p04.ret.FIYATA_YAKIN", "Too close to the live price. Leave at least %@ ATR.")
+        case .bolgeReddi(.TUR_DOLU, _): return ("sk.train.p04.ret.TUR_DOLU", "This round is already full. Draw again.")
         case .hazirDegil, .bulunamadi: return ("sk.train.kok.kapali", "No lesson is open to play.")
         case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.
@@ -91,8 +100,27 @@ enum SKTrainHatasi: Error, Equatable {
     }
 
     var metin: String {
+        // FIYATA_YAKIN cümlesinin `%@`i sunucunun eşiği; eşik yoksa genel 400 satırı (boş yer yok).
+        if case .bolgeReddi(.FIYATA_YAKIN, let esik) = self {
+            guard let esik else { return SKTrainHatasi.gecersizKarar.metin }
+            return AppLocale.t(metinAnahtari.0, SKSayi.sayi(esik, hane: 0...2, dil: AppLocale.paraDili))
+        }
         let (anahtar, varsayilan) = metinAnahtari
         return AppLocale.t(anahtar, value: varsayilan)
+    }
+
+    /// Oyuncunun kararı reddedildi (400) — kırmızı satır + hata sesi; 409 ailesi soluk ve sessiz.
+    var kararReddi: Bool {
+        switch self {
+        case .gecersizKarar, .bolgeReddi: return true
+        default: return false
+        }
+    }
+
+    /// P04 FIYATA_YAKIN eşiği ders sabitinden (`MINGAP`, sunucunun sayısı; istemci hesaplamaz).
+    func dersle(_ ders: SKTrainDersDetayDTO) -> SKTrainHatasi {
+        guard case .bolgeReddi(.FIYATA_YAKIN, nil) = self else { return self }
+        return .bolgeReddi(neden: .FIYATA_YAKIN, esik: ders.sabitler["MINGAP"]?.deger.sayi)
     }
 
     /// Hata gövdesinin `details.<alan>` dizesi (yoksa `nil`).

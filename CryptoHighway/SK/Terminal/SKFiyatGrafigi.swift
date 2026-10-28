@@ -56,6 +56,8 @@ import SwiftUI
 struct SKFiyatGrafigi: View {
     let sembol: String
     var cizgiler: [SKFiyatCizgisi] = []
+    /// P04 sürükle-çiz: dokunuş konumu → fiyat (`TradingChart.cevirici`).
+    var cevirici: SKGrafikCevirici? = nil
 
     @State private var mumlar: [Candle] = []
     @State private var gorunur = false
@@ -150,7 +152,8 @@ struct SKFiyatGrafigi: View {
             TradingChart(candles: mumlar, symbol: sembol, interval: "1m", dil: AppLocale.paraDili,
                          tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri,
                          fiyatCizgileri: cizgiler,
-                         cizimHatasi: { cizimYok = true })
+                         cizimHatasi: { cizimYok = true },
+                         cevirici: cevirici)
         } else {
             Color.clear
         }

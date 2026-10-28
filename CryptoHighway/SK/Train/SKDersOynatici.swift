@@ -138,7 +138,7 @@ final class SKDersOynaticiDurumu {
             await tazele(s.id)
             return nil
         } catch {
-            let h = SKTrainHatasi.sinifla(error)
+            let h = SKTrainHatasi.sinifla(error).dersle(ders)
             // Sunucu cevap verdiyse deneme bitti; ağda düştüyse anahtar kalır.
             if h != .ulasilamadi { bekleyenAnahtar = nil }
             hata = h
@@ -188,7 +188,7 @@ final class SKDersOynaticiDurumu {
 
     /// Hata sesi yalnız oyuncu hatasında (400); 409 ailesi sessiz, satır söyler.
     private func hataSesi(_ h: SKTrainHatasi) {
-        if h == .gecersizKarar { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
+        if h.kararReddi { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
     }
 
     /// Yeni biten turları söyler: KAPANDI → net işaretiyle win/loss · VOID ve
@@ -343,7 +343,7 @@ struct SKDersOynatici: View {
                 Task { await durum.seferAc() }
             }
             if let hata = durum.hata {
-                SKYuzeyDurumu(metin: hata.metin, renk: hata == .gecersizKarar ? .rdlZarar : .rdlSoluk)
+                SKYuzeyDurumu(metin: hata.metin, renk: hata.kararReddi ? .rdlZarar : .rdlSoluk)
             }
         }
     }
