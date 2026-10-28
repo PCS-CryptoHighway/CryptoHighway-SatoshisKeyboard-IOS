@@ -273,13 +273,38 @@ struct SKTrainBolgeGorunurDurumu: Equatable {
         let touchT: Double?
         let resT: Double?
         let closes: Int?
+        /// Blok 533 «değme anı» (sunucunun kaydı): kilit/değme fiyatı, kilit ATR'si, boy ve
+        /// uzaklık ATR katı, kenardan en iyi uzaklaşma ($ · ATR; değmediyse null).
+        let lockP: Double
+        let touchP: Double?
+        let atr: Double
+        let wAtr: Double
+        let dAtr: Double
+        let best: Double?
+        let bestAtr: Double?
+        /// TUTTU eşiği (kenar ± AWAY×ATR) · KIRILDI kapanışı — sunucunun fiyatı, istemci eklemez.
+        let tutmaEsigi: Double
+        let kirilmaKapanisi: Double
+        let puanMumu: Int
+        /// Bekleyen bölgede canlı fiyata uzaklık; taze fiyat yoksa ya da beklemiyorsa `nil` (OFFLINE «—»).
+        let uzaklik: Uzaklik?
+        /// Sonuçlanan bölgenin cümlesi (tuttu · kirildi · tepkisiz · sinanmadi); yoksa `nil`.
+        let olay: SKCumleSatiri?
+
+        struct Uzaklik: Equatable {
+            let fiyat: Double
+            let atr: Double
+        }
 
         init?(_ h: SKHamJSON) {
             guard case .metin(let id) = h["id"], let n = h["n"].sayi, let round = h["round"].sayi,
                   let y0 = h["y0"].sayi, let y1 = h["y1"].sayi,
                   case .metin(let s) = h["side"], let side = SKTrainBolgeTarafi(rawValue: s),
                   case .metin(let d) = h["st"], let st = SKTrainBolgeDurumu(rawValue: d),
-                  let turns = h["turns"].sayi, let lockT = h["lockT"].sayi else { return nil }
+                  let turns = h["turns"].sayi, let lockT = h["lockT"].sayi,
+                  let lockP = h["lockP"].sayi, let atr = h["atr"].sayi, let wAtr = h["wAtr"].sayi,
+                  let dAtr = h["dAtr"].sayi, let tutma = h["tutmaEsigi"].sayi,
+                  let kirilma = h["kirilmaKapanisi"].sayi, let puanMumu = h["puanMumu"].sayi else { return nil }
             self.id = id
             self.n = Int(n)
             self.round = Int(round)
@@ -293,16 +318,35 @@ struct SKTrainBolgeGorunurDurumu: Equatable {
             touchT = h["touchT"].sayi
             resT = h["resT"].sayi
             closes = h["closes"].sayi.map { Int($0) }
+            self.lockP = lockP
+            touchP = h["touchP"].sayi
+            self.atr = atr
+            self.wAtr = wAtr
+            self.dAtr = dAtr
+            best = h["best"].sayi
+            bestAtr = h["bestAtr"].sayi
+            tutmaEsigi = tutma
+            kirilmaKapanisi = kirilma
+            self.puanMumu = Int(puanMumu)
+            if let f = h["uzaklik"]["fiyat"].sayi, let a = h["uzaklik"]["atr"].sayi {
+                uzaklik = Uzaklik(fiyat: f, atr: a)
+            } else {
+                uzaklik = nil
+            }
+            olay = SKCumleSatiri(h["olay"])
         }
     }
 
     let bolgeler: [Bolge]
     let turYeri: SKTrainTurYeri?
+    /// Son TAZE fiyat (Server `canli`); taze değilse `nil` = OFFLINE.
+    let canli: SKTrainCanliFiyat?
 
     init?(_ h: [String: SKHamJSON]?) {
         guard let h, case .dizi(let dizi)? = h["bolgeler"] else { return nil }
         bolgeler = dizi.compactMap(Bolge.init)
         turYeri = SKTrainTurYeri(h["turYeri"])
+        canli = SKTrainCanliFiyat(h["canli"])
     }
 }
 
@@ -327,6 +371,84 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
     let bitisMs: Double?
     let pencereBitisMs: Double?
     let baslangic: Double?
+    /// Blok 533 · P05 izi: hareketin başı (START) · işaret (FLAG) · karar (işarette null). P01 `nil`.
+    let iz: Iz?
+    /// Blok 533 · açık pozisyonun kilitli planı (yalnız `pozisyon`).
+    let plan: Plan?
+    /// Blok 533 · son taze fiyatla CANLI hâl; fiyat taze değilse `nil` = OFFLINE «—».
+    let canli: Canli?
+
+    struct Iz: Equatable {
+        let originT: Double
+        let origin: Double
+        let flagT: Double
+        let flagP: Double
+        let decT: Double?
+        let decP: Double?
+
+        init?(_ h: SKHamJSON) {
+            guard let a = h["originT"].sayi, let b = h["origin"].sayi,
+                  let c = h["flagT"].sayi, let d = h["flagP"].sayi else { return nil }
+            originT = a; origin = b; flagT = c; flagP = d
+            decT = h["decT"].sayi
+            decP = h["decP"].sayi
+        }
+    }
+
+    struct Plan: Equatable {
+        let hedefNetP1x: Int
+        let stopNetP1x: Int
+        let rrBrut: Double
+        let rrNet: Double?
+        let basaBas: SKTrainBasaBas
+
+        init?(_ h: SKHamJSON) {
+            guard let hd = h["hedefNetP1x"].sayi, let st = h["stopNetP1x"].sayi, let rr = h["rrBrut"].sayi,
+                  let bb = SKTrainBasaBas(h["basaBas"]) else { return nil }
+            hedefNetP1x = Int(hd); stopNetP1x = Int(st); rrBrut = rr
+            rrNet = h["rrNet"].sayi
+            basaBas = bb
+        }
+    }
+
+    struct Canli: Equatable {
+        let fiyat: Double
+        let zamanMs: Double
+        let acik: SKTrainAcikSonuc?
+        let simdiGirersen: SimdiGirersen?
+        let birakSonrasiAtr: Double?
+
+        /// P05 ENTRY DELAY: karar şimdi verilseydi (sunucunun `p05Kaydi` ölçüsü).
+        struct SimdiGirersen: Equatable {
+            let delayS: Double
+            let delayC: Int
+            let pastATR: Double
+            let stopATR: Double
+            let chase: Bool
+            let pct: Double?
+            let stopIsaretteAtr: Double
+            let riskP1x: Int
+            let ucretP1x: Int
+
+            init?(_ h: SKHamJSON) {
+                guard let s = h["delayS"].sayi, let c = h["delayC"].sayi, let p = h["pastATR"].sayi,
+                      let st = h["stopATR"].sayi, case .mantik(let ch) = h["chase"],
+                      let si = h["stopIsaretteAtr"].sayi, let r = h["riskP1x"].sayi, let u = h["ucretP1x"].sayi
+                else { return nil }
+                delayS = s; delayC = Int(c); pastATR = p; stopATR = st; chase = ch
+                pct = h["pct"].sayi
+                stopIsaretteAtr = si; riskP1x = Int(r); ucretP1x = Int(u)
+            }
+        }
+
+        init?(_ h: SKHamJSON) {
+            guard let f = h["fiyat"].sayi, let z = h["zamanMs"].sayi else { return nil }
+            fiyat = f; zamanMs = z
+            acik = SKTrainAcikSonuc(h["acik"])
+            simdiGirersen = SimdiGirersen(h["simdiGirersen"])
+            birakSonrasiAtr = h["birakSonrasiAtr"].sayi
+        }
+    }
 
     init?(_ h: [String: SKHamJSON]?) {
         guard let h, case .metin(let ders)? = h["ders"], case .metin(let faz)? = h["faz"],
@@ -344,6 +466,129 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
         bitisMs = h["bitisMs"]?.sayi
         pencereBitisMs = h["pencereBitisMs"]?.sayi
         baslangic = h["baslangic"]?.sayi
+        iz = h["iz"].flatMap(Iz.init)
+        plan = h["plan"].flatMap(Plan.init)
+        canli = h["canli"].flatMap(Canli.init)
+    }
+}
+
+// MARK: - Öğretmen cümlesi · Blok 533
+
+/// `CumleSatiriSemasi` — `anahtar` + `degerler {ad: {tur, deger, ondalik}}`. Biçim/şablon
+/// doldurma görünümde (`SKKarne.swift` › `SKCumleSatiri.metin`); burada yalnız çözüm.
+struct SKCumleSatiri: Equatable {
+    struct Deger: Equatable {
+        let tur: String
+        let deger: SKHamJSON
+        let ondalik: Int
+    }
+
+    let anahtar: String
+    let degerler: [String: Deger]
+
+    init?(_ ham: SKHamJSON) {
+        guard case .nesne(let o) = ham, case .metin(let a)? = o["anahtar"] else { return nil }
+        var d: [String: Deger] = [:]
+        if case .nesne(let dd)? = o["degerler"] {
+            for (ad, v) in dd {
+                guard case .nesne(let n) = v, case .metin(let tur)? = n["tur"] else { return nil }
+                d[ad] = Deger(tur: tur, deger: n["deger"] ?? .yok, ondalik: Int(n["ondalik"]?.sayi ?? 0))
+            }
+        }
+        anahtar = a
+        degerler = d
+    }
+}
+
+// MARK: - Canlı ortak parçalar · Blok 533
+
+/// `canli {fiyat, zamanMs}` — son taze fiyat; yoksa `nil` (OFFLINE).
+struct SKTrainCanliFiyat: Equatable {
+    let fiyat: Double
+    let zamanMs: Double
+
+    init?(_ h: SKHamJSON?) {
+        guard let f = h?["fiyat"].sayi, let z = h?["zamanMs"].sayi else { return nil }
+        fiyat = f
+        zamanMs = z
+    }
+}
+
+/// Açık pozisyonun canlı brüt · ücret · net (P1X, sunucunun kapanış formülü); P05'te `R`.
+struct SKTrainAcikSonuc: Equatable {
+    let brutP1x: Int
+    let ucretP1x: Int
+    let netP1x: Int
+    let R: Double?
+
+    init?(_ h: SKHamJSON) {
+        guard let b = h["brutP1x"].sayi, let u = h["ucretP1x"].sayi, let n = h["netP1x"].sayi else { return nil }
+        brutP1x = Int(b); ucretP1x = Int(u); netP1x = Int(n)
+        R = h["R"].sayi
+    }
+}
+
+/// Başa baş hareketi: `d` $ · `p` % · `x` ATR katı (ATR yoksa `nil`).
+struct SKTrainBasaBas: Equatable {
+    let d: Double
+    let p: Double
+    let x: Double?
+
+    init?(_ h: SKHamJSON) {
+        guard let d = h["d"].sayi, let p = h["p"].sayi else { return nil }
+        self.d = d; self.p = p
+        x = h["x"].sayi
+    }
+}
+
+// MARK: - sinyal-seferi (P02) görünür durum · Blok 533
+
+/// `P02GorunurDurumSemasi` — `TurDto.gorunurDurum`, kalıp `sinyal-seferi`. Teklifte `giris`
+/// null ve `pencereBitisMs` dolu; girişte `giris` (stop · hedef · süre sonu · boyut · risk)
+/// dolu. `canli` = son taze fiyatla açık brüt/ücret/net; taze değilse ya da girilmediyse `nil`.
+struct SKTrainP02GorunurDurumu: Equatable {
+    struct Giris: Equatable {
+        let fiyat: Double
+        let sl: Double
+        let tp: Double
+        let adet: Double
+        let atr: Double
+        let riskYuzde: Double
+        let riskP1x: Int
+        let girisMs: Double
+        let bitisMs: Double
+
+        init?(_ h: SKHamJSON) {
+            guard let f = h["fiyat"].sayi, let sl = h["sl"].sayi, let tp = h["tp"].sayi, let a = h["adet"].sayi,
+                  let atr = h["atr"].sayi, let ry = h["riskYuzde"].sayi, let rp = h["riskP1x"].sayi,
+                  let g = h["girisMs"].sayi, let b = h["bitisMs"].sayi else { return nil }
+            fiyat = f; self.sl = sl; self.tp = tp; adet = a; self.atr = atr
+            riskYuzde = ry; riskP1x = Int(rp); girisMs = g; bitisMs = b
+        }
+    }
+
+    struct Canli: Equatable {
+        let fiyat: Double
+        let zamanMs: Double
+        let acik: SKTrainAcikSonuc
+
+        init?(_ h: SKHamJSON) {
+            guard let f = h["fiyat"].sayi, let z = h["zamanMs"].sayi, let a = SKTrainAcikSonuc(h["acik"]) else { return nil }
+            fiyat = f; zamanMs = z; acik = a
+        }
+    }
+
+    let yon: SKTrainSinyalYonu
+    let pencereBitisMs: Double?
+    let giris: Giris?
+    let canli: Canli?
+
+    init?(_ h: [String: SKHamJSON]?) {
+        guard let h, case .metin(let y)? = h["yon"], let yon = SKTrainSinyalYonu(rawValue: y) else { return nil }
+        self.yon = yon
+        pencereBitisMs = h["pencereBitisMs"]?.sayi
+        giris = h["giris"].flatMap(Giris.init)
+        canli = h["canli"].flatMap(Canli.init)
     }
 }
 
@@ -377,6 +622,15 @@ struct SKTrainP01OnizlemeDTO: Decodable, Equatable {
         let stopNetP1x: Int
         let rrBrut: Double
         let rrNet: Double
+        /// Blok 533: iki olası çıkışın ücret toplamı (giriş + çıkış dolumu) ve başa baş hareketi.
+        let ucretTpP1x: Int
+        let ucretSlP1x: Int
+        let basaBas: BasaBas
+    }
+    struct BasaBas: Decodable, Equatable {
+        let d: Double
+        let p: Double
+        let x: Double?
     }
     struct FiyatKati: Decodable, Equatable {
         let kat: Double

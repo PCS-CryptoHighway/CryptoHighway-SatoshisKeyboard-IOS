@@ -208,28 +208,8 @@ struct SKKarneSatiri: View {
 
 // MARK: - Öğretmen cümlesi
 
-/// `CumleSatiriSemasi` — `anahtar` + `degerler {ad: {tur, deger, ondalik}}`.
-struct SKCumleSatiri: Equatable {
-    struct Deger: Equatable {
-        let tur: String
-        let deger: SKHamJSON
-        let ondalik: Int
-    }
-
-    let anahtar: String
-    let degerler: [String: Deger]
-
-    init?(_ ham: SKHamJSON) {
-        guard let o = ham.nesneDegeri, let a = o["anahtar"]?.metinDegeri else { return nil }
-        var d: [String: Deger] = [:]
-        for (ad, v) in o["degerler"]?.nesneDegeri ?? [:] {
-            guard let n = v.nesneDegeri, let tur = n["tur"]?.metinDegeri else { return nil }
-            d[ad] = Deger(tur: tur, deger: n["deger"] ?? .yok, ondalik: Int(n["ondalik"]?.sayi ?? 0))
-        }
-        anahtar = a
-        degerler = d
-    }
-
+/// Şablon doldurma + tür biçimi (veri tipi `SKCumleSatiri` modellerde, `SKTrainModelleri.swift`).
+extension SKCumleSatiri {
     /// Şablonu doldurur; şablon yoksa `nil` (satır çizilmez, uydurma cümle yok).
     func metin(_ sablonlar: [String: String], dil: SKParaDili = AppLocale.paraDili) -> String? {
         guard var m = sablonlar[anahtar] else { return nil }

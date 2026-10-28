@@ -226,6 +226,8 @@ DTO_ESLEMESI = {
     (S_SEMA, "TurYeriSemasi"): "SKTrainTurYeri",
     # Blok 531 · P04 bölge görünür durum (iç bölge nesnesi adsız → T16)
     (S_SEMA, "BolgeGorunurDurumSemasi"): "SKTrainBolgeGorunurDurumu",
+    # Blok 534 · P02 görünür durum (Server 533: teklif penceresi · giriş · canlı açık K/Z)
+    (S_SEMA, "P02GorunurDurumSemasi"): "SKTrainP02GorunurDurumu",
 }
 # Swift'te hesaplanan (DTO alanı olmayan) özellikler — `var … {` biçimi sayılmaz.
 
