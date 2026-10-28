@@ -6,6 +6,7 @@
 - **Karne:** `SKKarne` tur bölümünde P04 ise `SKBolgeKarnesi` (`sonuc.bolgeler`: ad · taraf · dönüş · sonuç), brüt/ücret/net üstünde. Yeni TR baytı **0** (yalnız mevcut anahtarlar).
 - **Nöbet:** `sk_train_guard` **T16** 14 koşul + T9 `BolgeGorunurDurumSemasi` (20 DTO) + R4 mandalı **4 → 3**; `sk_train_mutasyon` **114/114** (+29, ilk koşuda hepsi öldü; kopya artık TradingChart'ı da alır).
 - **Kanıt:** Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED** (yük 5 dk 39), yeni uyarı 0 · `SK_SUNUCU_WORKTREE=Server-531 sk_train_guard` ✅.
+- **İlk push reddi (düzeltildi, bab83fb1):** `tek_atis_devam_guard` (LWC tamamlayıcısı → `TekAtisDevami`) · `sk_etiket_rengi_guard` E1 (puanlama etiketi amber → soluk) · `kap_dili_guard` K4 (yeni boşluk 10 → 12). Sonra pre-push tam nöbet ✅ (50 sn).
 - **Ölçülemedi:** sim karesi EN+TR + M0/pilot yan yana — yerel API 3000 (`Server/`) **1d1e4ba5**'te, 532 `gorunurDurum` yok → bölge bandı/durum karesi gerçek veriyle alınamaz; 532'li ayrı sunucu örneği gerekir. Sürükle-çizimin LWC ölçeğiyle hizası (log ölçek, pane yüksekliği) cihazda ölçülmedi. Deneyim kabulü dört başlık (ortak brif 8) bu yüzden açık.
 - **Server'a öneri (anahtar, yeni TR):** pilot F4/F5 karne satırları (ÇİZİLEN · FİYAT ULAŞTI · TUTAN · TUTAN/SINANAN · KİLİTTE ATR ORT.) ve sefer cümlesi (`bolgeCumleleri` ince/uzak/kalın/dönüş/özet) için i18n anahtarı yok → karne şimdilik bölge satırlarıyla sınırlı.
 
