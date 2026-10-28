@@ -345,8 +345,10 @@ final class SKGrafikCevirici {
     @MainActor
     func fiyat(_ y: CGFloat) async -> Double? {
         guard let seri = coordinator?.series else { return nil }
-        return await withCheckedContinuation { devam in
-            seri.coordinateToPrice(coordinate: Double(y)) { devam.resume(returning: $0) }
+        // JS köprüsünün tamamlayıcısı dışarıdan çağrılır → tek atış (ikinci resume fatal).
+        return await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
+            let devam = TekAtisDevami(c)
+            seri.coordinateToPrice(coordinate: Double(y)) { _ = devam.dondur($0) }
         }
     }
 }

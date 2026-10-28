@@ -57,7 +57,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                     .overlay { cizimKatmani }
             }
             SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
-                VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     durumSatiri
                     ForEach(acikBolgeler) { z in
                         bolgeSatirlari(z)
@@ -210,7 +210,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                 Text(AppLocale.t("sk.train.p03.puan", SKSayi.sayi(Double(n), hane: 0, dil: dil), SKSayi.sayi(k, hane: 0, dil: dil)))
                     .rdlYazi(.etiket)
                     .monospacedDigit()
-                    .foregroundStyle(Color.rdlAmber)
+                    .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
             }
         }
