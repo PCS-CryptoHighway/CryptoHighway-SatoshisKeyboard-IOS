@@ -603,10 +603,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             h.append(f"T9 DTO: `{swift}` ↔ `{zod}` alanları farklı · eksik {sorted(set(s_alan) - set(i_alan))} · fazla {sorted(set(i_alan) - set(s_alan))}")
     # DersDetay (extend) — ayrıca sınanır
     dd = zod_alanlari(ts_cache.get(S_SEMA, ""), "DersDetayDtoSemasi")
-    if not dd or "@DersKartiDtoSemasi" not in dd or sorted(a for a in dd if not a.startswith("@")) != ["nasilCalisir", "sabitler"]:
-        h.append(f"T9 DTO: `DersDetayDtoSemasi` beklenen biçimde değil (DersKarti.extend + nasilCalisir + sabitler): {dd}")
-    elif sorted(swift_alanlari(modeller, "SKTrainDersDetayDTO") or []) != ["kart", "nasilCalisir", "sabitler"]:
-        h.append("T9 DTO: `SKTrainDersDetayDTO` = kart + nasilCalisir + sabitler değil")
+    if not dd or "@DersKartiDtoSemasi" not in dd or sorted(a for a in dd if not a.startswith("@")) != ["nasilCalisir", "sabitler", "sonucCumleleri"]:
+        h.append(f"T9 DTO: `DersDetayDtoSemasi` beklenen biçimde değil (DersKarti.extend + nasilCalisir + sabitler + sonucCumleleri): {dd}")
+    elif sorted(swift_alanlari(modeller, "SKTrainDersDetayDTO") or []) != ["kart", "nasilCalisir", "sabitler", "sonucCumleleri"]:
+        h.append("T9 DTO: `SKTrainDersDetayDTO` = kart + nasilCalisir + sabitler + sonucCumleleri değil")
     else:
         t9 += 1
     say["dto"] = t9

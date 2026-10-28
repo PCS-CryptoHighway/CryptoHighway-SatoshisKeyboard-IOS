@@ -21,6 +21,14 @@
 //  geçitlerden (`SKSanalDolar.metin/pnl` · `skParaYonRengi`, KARAR 52 ·
 //  `sk_pnl_renk_guard`) — burada para matematiği yok, yalnız gösterim.
 //
+//  ═══ ÖĞRETMEN CÜMLESİ (Blok 534 · KARAR 10) ═══════════════════════════════
+//  Karnenin `cumle[]` satırları (P04 `ders.cumle[]`, P02 ayrıca `bitis[]`)
+//  dersin `sonucCumleleri` şablonuyla yazılır: DALI ve SAYIYI sunucu seçer,
+//  istemci yalnız `{{ad}}` yerine değeri türünün rol kuralıyla biçimler
+//  (`SKCumleSatiri.metin`); değer `null` ya da şablon yoksa «—» / satır yok.
+//  Sefer sürerken `araKarne`den (P05 ölçüm yetince), bitince `karne`den.
+//  P02 cümlesi pilotta sefer bitince 2,4 sn sonra gelir (P02:23 `.sonra`).
+//
 //  ═══ ÖDÜL (KARAR 35) ══════════════════════════════════════════════════════
 //  Bugün KARAR 4 tablosunun 9 Train satırı `null` → `odul` alanı hiç gelmez →
 //  satır yok. Gelirse yalnız `gold` çizilir (nötr renk: altın çapası
@@ -84,6 +92,8 @@ struct SKKarne: View {
     let sefer: SKTrainSeferDTO
     /// Son KAPANAN tur (net'i olan); yoksa tur bölümü çizilmez.
     let tur: SKTrainTurDTO?
+    /// Dersin cümle şablonları (`sonucCumleleri`) ve kalıbı; yoksa cümle bölümü çizilmez.
+    var ders: SKTrainDersDetayDTO? = nil
 
     var body: some View {
         SKYuzeyKarti(baslik: "SCORECARD", dilAnahtari: "sk.train.etiket.karne", bilgi: "train.lesson",
@@ -98,14 +108,30 @@ struct SKKarne: View {
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 }
                 seferBolumu
+                if let ders, !cumleler.isEmpty {
+                    Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                    SKOgretmenCumlesi(satirlar: cumleler, sablonlar: ders.sonucCumleleri,
+                                      gecikme: SKOgretmenCumlesi.gecikme(ders.kart.kalip, sefer: sefer),
+                                      kimlik: sefer.id + "·" + sefer.durum.rawValue)
+                }
             }
         }
+    }
+
+    /// Bitmiş seferde `karne`, sürende `araKarne` — sunucunun kurduğu tek karne.
+    private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }
+
+    /// `cumle[]` (P04: `ders.cumle[]`) + P02 `bitis[]`; şekli tutmayan satır düşer.
+    private var cumleler: [SKCumleSatiri] {
+        guard let k = gecerliKarne else { return [] }
+        let ana = k["cumle"] ?? k["ders"]?.nesneDegeri?["cumle"]
+        return ((ana?.dizi ?? []) + (k["bitis"]?.dizi ?? [])).compactMap(SKCumleSatiri.init)
     }
 
     @ViewBuilder
     private var seferBolumu: some View {
         SKKarneSatiri(etiket: seferEtiketi, deger: seferDegeri.0, renk: seferDegeri.1, buyuk: true)
-        if let puan = sefer.karne?["puan"]?.sayi, puan.isFinite {
+        if let puan = gecerliKarne?["puan"]?.sayi, puan.isFinite {
             SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.karne", value: "SCORECARD"),
                           deger: SKSayi.sayi(puan, hane: 0, dil: AppLocale.paraDili), renk: .rdlMetin)
         }
@@ -176,6 +202,97 @@ struct SKKarneSatiri: View {
                     .foregroundStyle(renk)
                     .skTekSatir()
             }
+        }
+    }
+}
+
+// MARK: - Öğretmen cümlesi
+
+/// `CumleSatiriSemasi` — `anahtar` + `degerler {ad: {tur, deger, ondalik}}`.
+struct SKCumleSatiri: Equatable {
+    struct Deger: Equatable {
+        let tur: String
+        let deger: SKHamJSON
+        let ondalik: Int
+    }
+
+    let anahtar: String
+    let degerler: [String: Deger]
+
+    init?(_ ham: SKHamJSON) {
+        guard let o = ham.nesneDegeri, let a = o["anahtar"]?.metinDegeri else { return nil }
+        var d: [String: Deger] = [:]
+        for (ad, v) in o["degerler"]?.nesneDegeri ?? [:] {
+            guard let n = v.nesneDegeri, let tur = n["tur"]?.metinDegeri else { return nil }
+            d[ad] = Deger(tur: tur, deger: n["deger"] ?? .yok, ondalik: Int(n["ondalik"]?.sayi ?? 0))
+        }
+        anahtar = a
+        degerler = d
+    }
+
+    /// Şablonu doldurur; şablon yoksa `nil` (satır çizilmez, uydurma cümle yok).
+    func metin(_ sablonlar: [String: String], dil: SKParaDili = AppLocale.paraDili) -> String? {
+        guard var m = sablonlar[anahtar] else { return nil }
+        for (ad, d) in degerler {
+            m = m.replacingOccurrences(of: "{{" + ad + "}}", with: Self.bicim(d, dil: dil))
+        }
+        return m
+    }
+
+    /// Türün rol kuralı (Server `sonuc.cumlesi.ts` başlığı); sayı sunucunun, `null` → «—».
+    static func bicim(_ d: Deger, dil: SKParaDili) -> String {
+        if d.tur == "metin" { return d.deger.metinDegeri ?? "—" }
+        guard let n = d.deger.sayi, n.isFinite else { return "—" }
+        let h = max(0, d.ondalik)
+        switch d.tur {
+        case "para":  return Int(exactly: n.rounded()).map(SKTrainPara.pnl) ?? "—"
+        case "tutar": return Int(exactly: n.rounded()).map(SKTrainPara.metin) ?? "—"
+        case "fiyat": return SKSayi.fiyat(n, dil: dil)
+        case "yuzde":
+            let g = SKSayi.sayi(n, hane: h, dil: dil)
+            return dil == .tr ? "%" + g : g + "%"
+        case "yuzdeIsaretli": return SKSayi.yuzde(n, dil: dil, hane: h)
+        case "sure":  return SKM3Bicim.sure(n / 1000)
+        default:      return SKSayi.sayi(n, hane: h, dil: dil) // sayi · kat · r
+        }
+    }
+}
+
+/// Karnenin altında öğretmenin cümlesi — görsel/karakter rolü R3'ün; burada metin görünür.
+struct SKOgretmenCumlesi: View {
+    let satirlar: [SKCumleSatiri]
+    let sablonlar: [String: String]
+    /// Pilot gecikmesi (sn); 0 = hemen.
+    let gecikme: Double
+    /// Gecikme bir kez koşar (sefer + durum değişince yeniden).
+    let kimlik: String
+    @State private var gorunur = false
+
+    /// P02 pilotu (P02-T022:23 `.sonra{animation:gel .6s ease 2.4s}`): sefer BİTİNCE cümle 2,4 sn sonra.
+    static let p02Gecikmesi: Double = 2.4
+
+    static func gecikme(_ kalip: SKTrainKalip, sefer: SKTrainSeferDTO) -> Double {
+        kalip == .sinyalSeferi && sefer.durum != .acik ? p02Gecikmesi : 0
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            ForEach(Array(satirlar.enumerated()), id: \.offset) { _, satir in
+                if let m = satir.metin(sablonlar) {
+                    Text(verbatim: m)
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlMetin)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .opacity(gorunur ? 1 : 0)
+        .task(id: kimlik) {
+            guard gecikme > 0 else { gorunur = true; return }
+            gorunur = false
+            try? await Task.sleep(for: .seconds(gecikme))
+            guard !Task.isCancelled else { return }
+            RDLMotion.akici(RDLMotion.reveal) { gorunur = true }
         }
     }
 }

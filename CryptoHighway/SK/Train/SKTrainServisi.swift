@@ -30,6 +30,10 @@ enum SKTrainHatasi: Error, Equatable {
     case fiyatYok
     /// 409 `LESSON_LOCKED` — `details.kosul` tek satır (KARAR 61 "Not yet:").
     case kilitli(kosul: String?)
+    /// 409 `LESSON_LOCKED` + `details.neden = 'ERTESI_GUN'` (Blok 533 · KARAR 139): biten seferin
+    /// ertesi UTC günü gelmeden yeni sefer açılmaz; `acilis` = sunucunun yazdığı açılış anı (ISO).
+    /// Koşul cümlesi DEĞİL (`kosul: null`) — satır bu saati yazar; saat yoksa genel kilit satırı.
+    case ertesiGun(acilis: String?)
     /// 409 `WINDOW_CLOSED`.
     case pencereKapali
     /// 409 `ROUND_CLOSED`.
@@ -61,6 +65,8 @@ enum SKTrainHatasi: Error, Equatable {
         guard let api = e as? APIError, case .server(let status, let mesaj) = api else { return .ulasilamadi }
         switch (status, api.backendCode) {
         case (409, "MARKET_OFFLINE"): return .fiyatYok
+        case (409, "LESSON_LOCKED") where ayrinti(mesaj, "neden") == "ERTESI_GUN":
+            return .ertesiGun(acilis: ayrinti(mesaj, "acilis"))
         case (409, "LESSON_LOCKED"): return .kilitli(kosul: ayrinti(mesaj, "kosul"))
         case (409, "WINDOW_CLOSED"): return .pencereKapali
         case (409, "ROUND_CLOSED"): return .turKapali
@@ -81,7 +87,7 @@ enum SKTrainHatasi: Error, Equatable {
     var metinAnahtari: (String, String) {
         switch self {
         case .fiyatYok:      return ("sk.train.hata.MARKET_OFFLINE", "OFFLINE · no live price, no round opens.")
-        case .kilitli:       return ("sk.train.hata.LESSON_LOCKED", "Not yet: the condition is written above.")
+        case .kilitli, .ertesiGun: return ("sk.train.hata.LESSON_LOCKED", "Not yet: the condition is written above.")
         case .pencereKapali: return ("sk.train.hata.WINDOW_CLOSED", "The decision window has closed.")
         case .turKapali:     return ("sk.train.hata.ROUND_CLOSED", "This round is already closed.")
         case .seferKapali:   return ("sk.train.hata.CAMPAIGN_CLOSED", "This campaign has already ended.")
@@ -104,6 +110,9 @@ enum SKTrainHatasi: Error, Equatable {
         if case .bolgeReddi(.FIYATA_YAKIN, let esik) = self {
             guard let esik else { return SKTrainHatasi.gecersizKarar.metin }
             return AppLocale.t(metinAnahtari.0, SKSayi.sayi(esik, hane: 0...2, dil: AppLocale.paraDili))
+        }
+        if case .ertesiGun(let acilis) = self, let satir = SKTrainZaman.yeniSeferSatiri(acilis) {
+            return satir
         }
         let (anahtar, varsayilan) = metinAnahtari
         return AppLocale.t(anahtar, value: varsayilan)

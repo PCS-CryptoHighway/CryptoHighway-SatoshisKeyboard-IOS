@@ -88,8 +88,12 @@ final class SKDersOynaticiDurumu {
     private func tazele(_ id: String) async -> Bool {
         do {
             let yeni = try await SKTrainServisi.ortak.sefer(id)
+            let bitti = sefer?.durum == .acik && yeni.durum != .acik
             gecisiSoyle(eski: sefer, yeni: yeni)
             RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }
+            // KARAR 139: sefer az önce bittiyse kartın `yeniSeferAcilis`i değişti — yalnız bu geçişte
+            // dersi bir kez yeniden oku (ritim değil); okunamazsa eski kart kalır, 409 satırı yine söyler.
+            if bitti, let d = try? await SKTrainServisi.ortak.ders(dersId) { ders = d }
             okumaHatasi = nil
             return true
         } catch {
@@ -335,10 +339,11 @@ struct SKDersOynatici: View {
 
     private func baslat(_ ders: SKTrainDersDetayDTO) -> some View {
         let kilitli = ders.kart.oyuncuDurumu == .kilitli
+        let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.basla", value: "START"),
-                                acik: !kilitli,
-                                sebep: ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin,
+                                acik: !kilitli && ertesiGun == nil,
+                                sebep: kilitli ? (ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin) : ertesiGun,
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }
@@ -361,11 +366,15 @@ struct SKDersOynatici: View {
             SKKalipKaydi.gorunum(baglam(ders, sefer))
         }
         if sefer.durum != .acik || durum.sonKapananTur != nil {
-            SKKarne(sefer: sefer, tur: durum.sonKapananTur)
+            SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)
                 .transition(.opacity)
         }
         if sefer.durum != .acik {
+            // KARAR 139: yeni sefer ertesi UTC gününde — tuş kapalı, sebep sunucunun açılış saati.
+            let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
             SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
+                                acik: ertesiGun == nil,
+                                sebep: ertesiGun,
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }

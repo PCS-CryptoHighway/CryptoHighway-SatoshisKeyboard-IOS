@@ -5198,6 +5198,7 @@
 "sk.train.p04.donus" = "EARLIER TURNS · %@";
 "sk.train.p04.izliyor" = "WATCHING YOUR ZONES";
 "sk.train.p04.bolge" = "ZONE %@";
+"sk.train.durum.yeniSeferAcilis" = "A new campaign opens %@ UTC.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

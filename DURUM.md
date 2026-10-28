@@ -1,3 +1,10 @@
+## 2026-10-29 · iOS Blok 534-a — R2 Train kayıp onarımı (ERTESI_GUN · öğretmen cümlesi) · dal `sk-534-kayip-r2` · Server referansı `Server-534` (`sk-534-metin` 4c8d2667 ← e11b7de8) · orkestra e5bc54a4 · **push YOK (T9/T16 kırmızı, madde 4)**
+
+- **ERTESI_GUN (KARAR 139):** 409 LESSON_LOCKED + `neden ERTESI_GUN` → `SKTrainHatasi.ertesiGun(acilis:)`; satır `sk.train.durum.yeniSeferAcilis` (yeni anahtar, Server `sk-534-metin`, **TR onayı bekliyor**) sunucunun açılış saatiyle (UTC). Kart `yeniSeferAcilis` → START / START A NEW CAMPAIGN kapalı + sebep; sefer bitince ders bir kez yeniden okunur; ders kartında satır.
+- **Öğretmen cümlesi (KARAR 10):** `sonucCumleleri` + `araKarne` + `SKCumleSatiri` (tür biçimi, null «—») + `SKOgretmenCumlesi` karnenin altında; P02 2,4 sn gecikme (pilot P02:23). Karne `puan` `araKarne`den de.
+- **Kanıt:** Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED**, Train uyarısı 0 · ayna fark 0 (EN/TR 1070) · `sk_train_guard` T9 DersDetay yeşil; **kırmızı 3** (TpSl `canli iz plan` · Bölge `canli` · T16 iç alanlar) = Server e11b7de8'in yeni alanları, base'de de kırmızı → madde 4.
+- **Ölçülemedi:** sim karesi EN+TR (madde 5'e kaldı) · mutasyon koşulmadı. Devir: `../DEVIR-534.md`.
+
 ## 2026-10-28 · iOS Blok 531-d1 — P04 denetim düzeltmeleri (Fable D1 · D2) · dal `sk-531-bolge` · Server referansı `Server-531` (`sk-531-d1-turdolu` 7c9ae714, D3) · orkestra e5bc54a4 · **push yalnız dal**
 
 - **D1:** `SKKalipBolge` çizim yüzeyi `.gesture` → `.highPriorityGesture(DragGesture(minimumDistance: 0))` (oynatıcı `ScrollView` içinde; dikey sürükleme kaydırmaya gidiyor, `onEnded` gelmiyordu; emsal `SKKokKatmani` tost).

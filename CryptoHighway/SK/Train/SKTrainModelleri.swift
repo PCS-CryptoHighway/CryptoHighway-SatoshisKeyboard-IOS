@@ -119,6 +119,9 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     /// Blok 532: bu dersin turunu oyuncu değil SUNUCU açar (P02 sinyal teklifi · P03 kırılım
     /// çağrısı · P05 işaret). Server kalıp kaydından türetir; istemci kalıp adından türetmez.
     let sunucuAcar: Bool
+    /// Blok 533 · KARAR 139: biten seferden sonra yeni seferin açılış anı (ISO; P02 = ertesi 00:00 UTC).
+    /// `nil` = şimdi açılabilir ya da sefer sürüyor. İstemci saati hesaplamaz, yalnız yazar.
+    let yeniSeferAcilis: String?
 }
 
 /// Ders sabiti: değer (sayı · dize · mantık) + kaynak izi kodu.
@@ -133,16 +136,20 @@ struct SKTrainDersDetayDTO: Decodable, Equatable, Identifiable {
     let kart: SKTrainDersKartiDTO
     let nasilCalisir: [String]
     let sabitler: [String: SKTrainDersSabitiDTO]
+    /// Blok 533 · KARAR 10: sonuç cümlesi ŞABLONLARI (isteğin dilinde; anahtar = karnenin
+    /// `cumle[].anahtar`). İstemci `{{ad}}` yerine değeri biçimler — dal seçmez, hesap yapmaz.
+    let sonucCumleleri: [String: String]
 
     var id: String { kart.id }
 
-    private enum Anahtar: String, CodingKey { case nasilCalisir, sabitler }
+    private enum Anahtar: String, CodingKey { case nasilCalisir, sabitler, sonucCumleleri }
 
     init(from decoder: Decoder) throws {
         kart = try SKTrainDersKartiDTO(from: decoder)
         let c = try decoder.container(keyedBy: Anahtar.self)
         nasilCalisir = try c.decode([String].self, forKey: .nasilCalisir)
         sabitler = try c.decode([String: SKTrainDersSabitiDTO].self, forKey: .sabitler)
+        sonucCumleleri = try c.decode([String: String].self, forKey: .sonucCumleleri)
     }
 }
 
@@ -200,6 +207,9 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     /// Defter = turların akan listesi (KARAR 2).
     let turlar: [SKTrainTurDTO]
     let karne: [String: SKHamJSON]?
+    /// Blok 533: sefer SÜRERKEN aynı karne kurucusunun ara sonucu (`ACIK`ta dolu, bitince `nil`;
+    /// bitmiş seferin karnesi `karne`dir). İstemci kendi karnesini toplamaz.
+    let araKarne: [String: SKHamJSON]?
     /// Sıradaki tur ne zaman (sunucunun mum takvimi); bilinmiyorsa `nil`.
     let siradakiTur: String?
     let odul: SKTrainOdulDTO?

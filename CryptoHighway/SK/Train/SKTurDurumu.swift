@@ -85,6 +85,23 @@ enum SKTrainZaman {
         return Date(timeIntervalSince1970: TimeInterval(ms) / 1000)
     }
 
+    /// Sunucunun ISO anı → UTC gün + saat (`30 Oct, 00:00` · TR `30 Eki 00:00`); yalnız gösterim.
+    /// Çözülemezse `nil` (uydurma saat yok).
+    static func utcAn(_ iso: String?, dil: SKParaDili = AppLocale.paraDili) -> String? {
+        guard let an = SKM3Istemci.an(iso) else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: dil == .tr ? "tr_TR" : "en_US")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.setLocalizedDateFormatFromTemplate("dMMMHHmm")
+        return f.string(from: an)
+    }
+
+    /// KARAR 139 · «Yeni sefer … UTC'de açılır.» — saat sunucunun (`yeniSeferAcilis` / 409 `acilis`).
+    static func yeniSeferSatiri(_ iso: String?) -> String? {
+        guard let an = utcAn(iso) else { return nil }
+        return String(format: AppLocale.t("sk.train.durum.yeniSeferAcilis", value: "A new campaign opens %@ UTC."), an)
+    }
+
     /// Mum aralığı etiketi (KARAR 58 d): "15m" → EN `15M` · TR `15DK`.
     /// Tanınmayan biçim olduğu gibi kalır (uydurma çeviri yok).
     static func aralik(_ a: String, dil: SKParaDili = AppLocale.paraDili) -> String {
