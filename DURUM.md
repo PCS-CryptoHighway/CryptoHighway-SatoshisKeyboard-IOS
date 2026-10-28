@@ -1,3 +1,10 @@
+## 2026-10-29 · iOS Blok 534-b — R2 madde 4 model katmanı (canlı görünür durum) · dal `sk-534-kayip-r2` · Server referansı `Server-534` (`sk-534-metin` bba0dcc1 ← e11b7de8) · orkestra e5bc54a4
+
+- **Modeller (Server 533 şemalarıyla alan alan):** TpSl `iz plan canli` · yeni `SKTrainP02GorunurDurumu` (`P02GorunurDurumSemasi`, T9'a eklendi) · Bölge iç alanlar `lockP touchP atr wAtr dAtr best bestAtr tutmaEsigi kirilmaKapanisi puanMumu uzaklik olay` + üst `canli` · P01 önizleme `plan` += `ucretTpP1x ucretSlP1x basaBas`. Null → `nil` (OFFLINE). `SKCumleSatiri` veri tipi modellere taşındı (T10 bağımsız derlenir).
+- **Build:** Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED**, Train uyarısı 0.
+- **Kanıt:** `sk_train_guard` ✅ (21 DTO alan alan · T10 çözüm 24 iddia · T16 16/16); elle mutant **6/6 öldü** (P02 canli yok · bölge alan sırası · TpSl plan yok · bölge canli yok · önizleme ücret alanı yok · pct null→0).
+- **Yapılmadı:** görünüm bağlama (madde 4 ekran) · madde 3 · sim karesi · push → `../DEVIR-534.md` «534-b».
+
 ## 2026-10-29 · iOS Blok 534-a — R2 Train kayıp onarımı (ERTESI_GUN · öğretmen cümlesi) · dal `sk-534-kayip-r2` · Server referansı `Server-534` (`sk-534-metin` 4c8d2667 ← e11b7de8) · orkestra e5bc54a4 · **push YOK (T9/T16 kırmızı, madde 4)**
 
 - **ERTESI_GUN (KARAR 139):** 409 LESSON_LOCKED + `neden ERTESI_GUN` → `SKTrainHatasi.ertesiGun(acilis:)`; satır `sk.train.durum.yeniSeferAcilis` (yeni anahtar, Server `sk-534-metin`, **TR onayı bekliyor**) sunucunun açılış saatiyle (UTC). Kart `yeniSeferAcilis` → START / START A NEW CAMPAIGN kapalı + sebep; sefer bitince ders bir kez yeniden okunur; ders kartında satır.
