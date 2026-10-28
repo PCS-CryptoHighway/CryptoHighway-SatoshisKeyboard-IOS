@@ -105,7 +105,11 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       ders sabiti `K`. Ret `details.neden` → `bolgeReddi` → `p04.ret.*`
       (FIYATA_YAKIN eşiği ders sabiti `MINGAP`, oynatıcı `dersle`); 400 rengi
       her yerde `kararReddi` (`== .gecersizKarar ?` 0). Okuma hatasında sebep
-      satırı + `yenidenSor`; yerel durum sefer değişince düşer. Kapanan tur
+      satırı + `yenidenSor`; yerel durum sefer değişince düşer. Çizim hareketi
+      `ScrollView` içinde `highPriorityGesture` (düz `.gesture` 0 — kaydırma
+      `onEnded`i yutar); taslak `@GestureState` (`.updating($taslak)`, elle
+      `taslak =` 0 — iptalde düşer), istek sırasındaki bant ayrı `@State
+      gonderilen`, `ciz`in `defer`inde düşer (Blok 531-d1). Kapanan tur
       karnesi `SKKarne`de `sonuc.bolgeler`den. Çizgi fiyatı çıplak ad (≥ 2).
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
@@ -796,7 +800,13 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and 'ders.sabitler["MINGAP"]?.deger.sayi' in servis_k and "SKTrainHatasi.sinifla(error).dersle(ders)" in oyn),
         ("400 rengi her yerde kararReddi", all("== .gecersizKarar ?" not in k for k in kodlar.values()) and "if h.kararReddi {" in oyn),
         ("okuma hatasında sebep + yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{\s*SFXManager\.shared\.playEnhanced\(ActionSound\.action, haptic: \.light\)\s*baglam\.yenidenSor\(\)\s*\}", bol)),
-        ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*cizimHatasi = nil[^}]*taslak = nil", bol)),
+        ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*cizimHatasi = nil[^}]*gonderilen = nil", bol)),
+        ("çizim kaydırmaya yenilmez", re.search(r"\.highPriorityGesture\(\s*DragGesture\(minimumDistance: 0\)", bol)
+            and not re.search(r"\.gesture\(", bol)),
+        ("taslak iptalde düşer", "@GestureState private var taslak: Taslak?" in bol and ".updating($taslak)" in bol
+            and not re.search(r"\btaslak\s*=(?!=)", bol) and "@State private var gonderilen: Taslak?" in bol
+            and "if let t = taslak ?? gonderilen {" in bol
+            and re.search(r"defer \{\s*mesgul = false\s*gonderilen = nil\s*\}", bol)),
         ("kapanan tur karnesi sonuc.bolgeler", re.search(r"if tur\.kalip == \.bolge \{\s*SKBolgeKarnesi\(tur: tur\)\s*\}", karne_k)
             and 'tur.sonuc?["bolgeler"]?.dizi' in bol),
         ("çizgi fiyatı çıplak ad", len(bol_cizgi) >= 2 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in bol_cizgi)),
@@ -839,7 +849,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/14 (T16) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

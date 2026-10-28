@@ -26,7 +26,8 @@
 //  Geri sayım `TimelineView` gösterimidir, istek atmaz.
 //
 //  ═══ OTURUM ═══════════════════════════════════════════════════════════════
-//  Yerel durum (meşgul, taslak, ret satırı) sefer kimliğine bağlıdır.
+//  Yerel durum (meşgul, gönderilen bant, ret satırı) sefer kimliğine bağlıdır;
+//  sürükleme taslağı `@GestureState` — hareket bitince/iptalde kendisi düşer.
 //
 //  ═══ SES (plan §3.3) ══════════════════════════════════════════════════════
 //  Çizim `action` + `tradeOpen` · ret `error` — oynatıcının `turAc`ında çalar
@@ -43,7 +44,11 @@ struct SKKalipBolge: SKKalipGorunumu {
     @State private var mesgul = false
     @State private var cizimHatasi: SKTrainHatasi?
     /// Sürüklenen taslak — grafik içi dikey konumlar (pt); sunucuya giden fiyat değil.
-    @State private var taslak: Taslak?
+    /// `@GestureState`: parmak kalkınca ya da hareket iptal olunca (sistem, kaydırma)
+    /// kendiliğinden düşer — amber taslak asılı kalmaz.
+    @GestureState private var taslak: Taslak?
+    /// Bırakılan çizim — istek sürerken gösterilen bant; istek bitince düşer.
+    @State private var gonderilen: Taslak?
     @State private var cevirici = SKGrafikCevirici()
 
     init(baglam: SKKalipBaglami) {
@@ -70,7 +75,7 @@ struct SKKalipBolge: SKKalipGorunumu {
         .onChange(of: baglam.sefer.id) { _, _ in
             mesgul = false
             cizimHatasi = nil
-            taslak = nil
+            gonderilen = nil
         }
     }
 
@@ -112,7 +117,7 @@ struct SKKalipBolge: SKKalipGorunumu {
         ZStack(alignment: .topLeading) {
             Color.clear
                 .contentShape(Rectangle())
-            if let t = taslak {
+            if let t = taslak ?? gonderilen {
                 Rectangle()
                     .fill(Color.rdlAmber.opacity(0.16))
                     .overlay(Rectangle().stroke(Color.rdlAmber, lineWidth: 1))
@@ -122,16 +127,18 @@ struct SKKalipBolge: SKKalipGorunumu {
                     .allowsHitTesting(false)
             }
         }
-        .gesture(
+        // `highPriorityGesture`: oynatıcı `ScrollView` içinde — düz `.gesture` dikey
+        // sürüklemeyi kaydırmaya kaptırır, `onEnded` gelmez (emsal SKKokKatmani tost).
+        .highPriorityGesture(
             DragGesture(minimumDistance: 0)
-                .onChanged { d in
+                .updating($taslak) { d, durum, _ in
                     guard !mesgul else { return }
-                    taslak = Taslak(bas: d.startLocation.y, son: d.location.y)
+                    durum = Taslak(bas: d.startLocation.y, son: d.location.y)
                 }
                 .onEnded { d in
                     guard !mesgul else { return }
                     let t = Taslak(bas: d.startLocation.y, son: d.location.y)
-                    taslak = t
+                    gonderilen = t
                     Task { await ciz(t) }
                 }
         )
@@ -146,7 +153,7 @@ struct SKKalipBolge: SKKalipGorunumu {
         mesgul = true
         defer {
             mesgul = false
-            taslak = nil
+            gonderilen = nil
         }
         let dokunus = abs(t.son - t.bas) < Self.dokunusPayi
         guard let a = await cevirici.fiyat(t.bas), a > 0 else { return }
