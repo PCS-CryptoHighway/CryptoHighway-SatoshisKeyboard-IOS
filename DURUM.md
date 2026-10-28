@@ -1,3 +1,14 @@
+## 2026-10-28 · iOS Blok 531 — TI-3d `bolge` kalıbı (P04) ana görünüm · dal `sk-531-bolge` · Server referansı `Server-531` 8e4307f8 · orkestra e5bc54a4 · **push yalnız dal**
+
+- **`SKKalipBolge` (iskelet → görünüm):** canlı grafikte sürükle (iki uç) / tek dokun (`dokunus`) → tek istek `baglam.turAc(["cizim": {a, b, dokunus}])` (= Server `BolgeCizimSemasi`). Fiyat yalnız grafik motorunun ölçeğinden: yeni `SKGrafikCevirici` (TradingChart, LWC `coordinateToPrice`, log ölçek dahil; seri yoksa `nil` → istek yok). Bant = aktif (wait/eval) bölgenin y1/y0 kesik çizgisi (S `veri` · R `zarar`, başlık pilot `zname` R2). Kart: izleniyor · bölge başına ad + taraf + durum rozeti · bant fiyatları · `p04.donus` · wait'te `bitisMs` geri sayımı (`TimelineView`, yalnız gösterim) · eval'de `closes / K` (`p03.puan`) · `p04.ciz` + `p04.dokun(TAPH)` · ret satırı. Okuma hatasında sebep + `yenidenSor` (P03 kalıbı). İstek yok; ritim oynatıcıda (T12).
+- **Model:** `SKTrainBolgeGorunurDurumu` (+ `.Bolge`, 13 alan) · `SKTrainBolgeTarafi` · `SKTrainBolgeDurumu` · `SKTrainBolgeReddi` (Server enum'larıyla birebir).
+- **Ret:** 400 `INVALID_DECISION` + `details.neden` → `SKTrainHatasi.bolgeReddi` → `p04.ret.*`; FIYATA_YAKIN `%@` = ders sabiti `MINGAP` (oynatıcı `dersle`), yoksa genel 400 satırı. **Rol kuralı:** 400 rengi/sesi her yerde `kararReddi` (oynatıcı · şerit · P01 · P03 — `== .gecersizKarar ?` 0).
+- **Karne:** `SKKarne` tur bölümünde P04 ise `SKBolgeKarnesi` (`sonuc.bolgeler`: ad · taraf · dönüş · sonuç), brüt/ücret/net üstünde. Yeni TR baytı **0** (yalnız mevcut anahtarlar).
+- **Nöbet:** `sk_train_guard` **T16** 14 koşul + T9 `BolgeGorunurDurumSemasi` (20 DTO) + R4 mandalı **4 → 3**; `sk_train_mutasyon` **114/114** (+29, ilk koşuda hepsi öldü; kopya artık TradingChart'ı da alır).
+- **Kanıt:** Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED** (yük 5 dk 39), yeni uyarı 0 · `SK_SUNUCU_WORKTREE=Server-531 sk_train_guard` ✅.
+- **Ölçülemedi:** sim karesi EN+TR + M0/pilot yan yana — yerel API 3000 (`Server/`) **1d1e4ba5**'te, 532 `gorunurDurum` yok → bölge bandı/durum karesi gerçek veriyle alınamaz; 532'li ayrı sunucu örneği gerekir. Sürükle-çizimin LWC ölçeğiyle hizası (log ölçek, pane yüksekliği) cihazda ölçülmedi. Deneyim kabulü dört başlık (ortak brif 8) bu yüzden açık.
+- **Server'a öneri (anahtar, yeni TR):** pilot F4/F5 karne satırları (ÇİZİLEN · FİYAT ULAŞTI · TUTAN · TUTAN/SINANAN · KİLİTTE ATR ORT.) ve sefer cümlesi (`bolgeCumleleri` ince/uzak/kalın/dönüş/özet) için i18n anahtarı yok → karne şimdilik bölge satırlarıyla sınırlı.
+
 ## 2026-10-28 · iOS Blok 531 Adım 0.5 (iOS tarafı) — P04 metin aynası · Server `sk-531-p04-metin` 4fcbcb1c · dal `sk-531-bolge` · **push yalnız dal; iniş Server dalından SONRA**
 
 - `SK_SUNUCU_WORKTREE=Server-531 ayna.py --i18n` → EN +16 · TR +16 `sk.train.p04.*` + `AYNA.json` (1053 → 1069 anahtar, fark 0). Görünüm kodu yok (SKKalipBolge'ye dokunulmadı); anahtarlar P04 oynatıcı oturumu içindir.
