@@ -5249,7 +5249,11 @@
 "sk.train.p05.enCok" = "max";
 "sk.train.p05.son" = "end";
 "sk.train.p05.isaretOtesi" = "PAST FLAG";
-"sk.train.p05.mum" = "candles";
+"sk.train.p05.mum" = "%@ candles";
+"sk.train.p01.sure" = "TIME";
+"sk.train.p05.sebep.stop" = "stop · back at start";
+"sk.train.p05.sebep.target" = "target 1:1";
+"sk.train.p05.sebep.time" = "time %@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

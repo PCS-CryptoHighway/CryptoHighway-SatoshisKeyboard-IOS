@@ -165,7 +165,8 @@ private struct SKP05DefterSatiri: View {
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
-                Text(verbatim: "\(delayC) " + AppLocale.t("sk.train.p05.mum", value: "candles"))
+                // Onay 163 EN DÜZELT (Blok 534-d3): sayı anahtarın içinde, stringsdict one/other («1 candle» · «0 candles»).
+                Text(verbatim: AppLocale.plural("sk.train.p05.mum", SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)

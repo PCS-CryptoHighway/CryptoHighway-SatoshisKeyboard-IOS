@@ -777,6 +777,22 @@
 			<string>%1$@ işlemde açılır · şu an %2$@/%3$@</string>
 		</dict>
 	</dict>
+	<key>sk.train.p05.mum</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ mum</string>
+			<key>other</key>
+			<string>%1$@ mum</string>
+		</dict>
+	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

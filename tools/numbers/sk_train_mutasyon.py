@@ -253,7 +253,10 @@ MUTANTLAR = [
     ("T19-y9-enter-pass", D, 'R = mode == "enter" ? s["R"]?.sayi : nil', 'R = mode == "pass" ? s["R"]?.sayi : nil'),
     ("T19-d3-isaret-otesi-alan", D, "SKSayi.carpan(pastATR,", "SKSayi.carpan(stopATR,"),
     ("T19-d3-isaret-otesi-renk", D, '+ " ATR", degerRengi: .rdlVeri)', '+ " ATR", degerRengi: .rdlAmber)'),
-    ("T19-d3-mum-alan", D, '"\\(delayC) "', '"\\(Int(delayS)) "'),
+    ("T19-d3-mum-alan", D, "SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC)", "SKSayi.sayi(delayS, hane: 0, dil: dil), delayC)"),
+    ("T19-d3-mum-cogul-sayisi", D, "SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC)", "SKSayi.sayi(Double(delayC), hane: 0, dil: dil), 1)"),
+    ("T19-d3-mum-tekil-kip", D, 'AppLocale.plural("sk.train.p05.mum", SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC)',
+     '"\\(delayC) " + AppLocale.t("sk.train.p05.mum", value: "candles")'),
     ("T19-d3-neden-renk", D, ".foregroundStyle(SKTrainPara.renk(netP1x))", '.foregroundStyle(neden == "TP" ? Color.rdlVurgu : Color.rdlZarar)'),
     ("T19-d3-r-yok-satir", D, "?? Color.rdlSoluk)\n", ")\n"),
 
