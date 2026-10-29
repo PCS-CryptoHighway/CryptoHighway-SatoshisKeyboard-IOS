@@ -86,6 +86,20 @@ struct TradingChart: UIViewRepresentable {
         // zaten tüm veriyi gösterir). `rozet_eksen_guard` R3 bu iki bayrağı ölçer.
         options.timeScale = LCTimeScaleOpts(fixLeftEdge: true, fixRightEdge: true,
                                             borderVisible: false, timeVisible: true)
+        // sk-lwc-dikey (KUYRUK başı, TF 2013 öncesi, 10-30): fiyat ekseninin
+        // üstünde DİKEY sürükleme ölçeği kalıcı bozuyordu (SK-lwc Pro karesi:
+        // ETH 2.240–2.400 → 2.140–2.500, eğri yassı; canlı tik gelse de geri
+        // dönmüyor). Kök gömülü LWC 4.0'da TEK yol: fiyat ekseni widget'ı
+        // `handleScale.axisPressedMouseMove.price` açıkken `scaleTo` çağırır ve
+        // o işlev `autoScale:false` yazar (`ro(t){… this.La({Fn:!1}) …}`).
+        // Paneldeki dikey sürükleme `autoScale` açıkken fiyatı hiç kaydırmaz
+        // (`jo`: `i.Ia()||…`). Telefonda eksen 60 pt'lik sağ şerit: Train/
+        // Terminal/Arena sayfasını kaydıran başparmak oraya değer. Fiyat ekseni
+        // ölçeklemesi KAPALI; zaman ekseni ölçeklemesi ve çift dokunuş sıfırlama
+        // LWC varsayılanında kalır. `lwc_dikey_guard` bu bayrağı çiviler.
+        options.handleScale = .options(HandleScaleOptions(
+            axisPressedMouseMove: .options(AxisPressedMouseMoveOptions(time: true, price: false))
+        ))
         // K6: zaman ekseninin yereli kurulumda; fiyat biçimleyicisi (JS işlevi)
         // YÜKLEMEDEN SONRA `eksenUygula` ile (`lightweightChartsDidLoad`).
         // ⚠ Biçimleyici kurulum seçeneklerine girerse paketin `createChart`
