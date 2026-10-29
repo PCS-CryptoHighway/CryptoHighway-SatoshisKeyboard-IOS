@@ -5211,6 +5211,34 @@
 "sk.train.p05.stopIsarette" = "STOP AT FLAG";
 "sk.train.p05.stopSimdi" = "STOP NOW";
 "sk.train.p05.riskSimdi" = "AT RISK NOW";
+"sk.train.p01.defter" = "Round ledger";
+"sk.train.p01.kazanilanTur" = "ROUNDS WON · NET";
+"sk.train.etiket.basaBasOrt" = "BREAK-EVEN · AVG";
+"sk.train.p01.basaBasAtr" = "BREAK-EVEN · ATR";
+"sk.train.p01.girisAtrOrt" = "ATR AT ENTRY · AVG";
+"sk.train.p01.tpOrt" = "AVERAGE AT TP";
+"sk.train.p01.slOrt" = "AVERAGE AT SL";
+"sk.train.p01.rrOrt" = "AVERAGE R:R";
+"sk.train.p05.sayilar" = "Late entry · your numbers";
+"sk.train.p05.giris" = "ENTRIES";
+"sk.train.p05.isaretOtesiOrt" = "AVG PAST FLAG";
+"sk.train.p05.gecikmeOrt" = "AVG DELAY";
+"sk.train.p05.stopOrt" = "AVG STOP";
+"sk.train.p05.yakin" = "NEAR FLAG";
+"sk.train.p05.kovalama" = "CHASING";
+"sk.train.p05.yesil" = "GREEN";
+"sk.train.p05.netROrt" = "AVG NET R";
+"sk.train.p05.stopAtrOrt" = "AVG STOP ATR";
+"sk.train.p03.defter" = "Your breakout ledger";
+"sk.train.p03.tablo.secim" = "CHOICE";
+"sk.train.p03.tablo.tuttu" = "HELD";
+"sk.train.p03.tablo.geriDondu" = "BACK";
+"sk.train.p03.tablo.net" = "NET P&L";
+"sk.train.p03.secilmedi" = "NO CHOICE";
+"sk.train.p03.brutNet" = "GROSS → NET";
+"sk.train.p03.bekleEngel" = "WAIT CHECK BLOCKED";
+"sk.train.p03.bekleEngelGeri" = "…OF THOSE, FELL BACK";
+"sk.train.p03.gecenGirseydin" = "PASSED, IF ENTERED · NET";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

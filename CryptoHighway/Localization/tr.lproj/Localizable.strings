@@ -5042,6 +5042,34 @@
 "sk.train.p05.stopIsarette" = "İŞARETTE STOP";
 "sk.train.p05.stopSimdi" = "ŞİMDİ STOP";
 "sk.train.p05.riskSimdi" = "ŞİMDİ RİSK";
+"sk.train.p01.defter" = "Tur defteri";
+"sk.train.p01.kazanilanTur" = "KAZANILAN TUR · NET";
+"sk.train.etiket.basaBasOrt" = "BAŞA BAŞ · ORT.";
+"sk.train.p01.basaBasAtr" = "BAŞA BAŞ · ATR";
+"sk.train.p01.girisAtrOrt" = "GİRİŞ ATR · ORT.";
+"sk.train.p01.tpOrt" = "TP'DE ORTALAMA";
+"sk.train.p01.slOrt" = "SL'DE ORTALAMA";
+"sk.train.p01.rrOrt" = "ORTALAMA R:R";
+"sk.train.p05.sayilar" = "Geç giriş · senin sayıların";
+"sk.train.p05.giris" = "GİRİŞ";
+"sk.train.p05.isaretOtesiOrt" = "ORT. İŞARET ÖTESİ";
+"sk.train.p05.gecikmeOrt" = "ORT. GECİKME";
+"sk.train.p05.stopOrt" = "ORT. STOP";
+"sk.train.p05.yakin" = "YAKIN";
+"sk.train.p05.kovalama" = "KOVALAMA";
+"sk.train.p05.yesil" = "YEŞİL";
+"sk.train.p05.netROrt" = "ORT. NET R";
+"sk.train.p05.stopAtrOrt" = "ORT. STOP ATR";
+"sk.train.p03.defter" = "Kırılım defterin";
+"sk.train.p03.tablo.secim" = "SEÇİM";
+"sk.train.p03.tablo.tuttu" = "TUT";
+"sk.train.p03.tablo.geriDondu" = "DÖN";
+"sk.train.p03.tablo.net" = "NET K/Z";
+"sk.train.p03.secilmedi" = "SEÇİLMEDİ";
+"sk.train.p03.brutNet" = "BRÜT → NET";
+"sk.train.p03.bekleEngel" = "BEKLE ŞARTI DURDURDU";
+"sk.train.p03.bekleEngelGeri" = "…BUNLARDAN GERİ DÖNEN";
+"sk.train.p03.gecenGirseydin" = "GEÇTİKLERİN, GİRSEYDİN · NET";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
