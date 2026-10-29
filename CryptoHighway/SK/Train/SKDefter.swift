@@ -356,17 +356,31 @@ private struct SKP05NedenSatiri: View {
 /// `back` «başa döndü» · `expired` «mmss(FLAG_MS) içinde karar yok»; `close('missed', …)` :391-392). iOS'ta rozet tur
 /// başlığında (KAÇIRILDI), neden bu satırda; sunucunun `reason`ı (`tp-sl-tur.ts` `kacirildi(alt)`).
 private struct SKP05KacirmaSatiri: View {
-    let neden: String
+    let neden: String?
+    /// Blok 534-d5 C1: pilot :635 kart başı her modda `${NM[r.sym]} ${oklar(r.dir)}` — kaçırılan turda da yön oku
+    /// (Server `kacirildi` `p05Kaydi(…)` `dir` yollar). Sembol tur başlığında; ok bu satırın başında, kapanan tur
+    /// satırıyla aynı rol (`satirMetni`, gövde rengi).
+    let long: Bool
 
     init?(sonuc: [String: SKHamJSON]?, kararSuresi: String?) {
         guard let s = sonuc, s["ders"]?.metinDegeri == "P05", s["mode"]?.metinDegeri == "missed",
-              let neden = SKP05DefterSatiri.nedenMetni(s["reason"]?.metinDegeri, turSuresi: nil, kararSuresi: kararSuresi)
-        else { return nil }
-        self.neden = neden
+              let dir = s["dir"]?.sayi else { return nil }
+        long = dir > 0
+        neden = SKP05DefterSatiri.nedenMetni(s["reason"]?.metinDegeri, turSuresi: nil, kararSuresi: kararSuresi)
     }
 
     var body: some View {
-        SKP05NedenSatiri(metin: neden)
+        HStack(spacing: normalizeWidth(8)) {
+            Text(verbatim: long ? "▲" : "▼") // pilot `oklar(r.dir)` (:358 · :635)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlMetin)
+                .skTekSatir()
+            if let neden {
+                SKP05NedenSatiri(metin: neden)
+            } else {
+                Spacer(minLength: 0)
+            }
+        }
     }
 }
 
