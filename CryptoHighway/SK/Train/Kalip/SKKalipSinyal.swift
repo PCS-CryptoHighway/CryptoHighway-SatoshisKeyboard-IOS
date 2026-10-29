@@ -253,7 +253,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
             if let giris = tur.dolumlar.first {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
                                  deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? giris.fiyat)
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adet)
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adetMetni)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
             }
             if g?.giris != nil {

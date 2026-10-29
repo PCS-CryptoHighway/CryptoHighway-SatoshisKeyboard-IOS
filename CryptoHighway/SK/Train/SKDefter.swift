@@ -162,9 +162,14 @@ private struct SKDolumSatiri: View {
         return SKSanalDolar.fiyat(p, dil: AppLocale.paraDili)
     }
 
-    /// Adet dizesi float'a uğramaz; yalnız ayraç dile göre (KARAR 52 i).
-    private var adet: String {
-        guard let d = SKCoinPara.ondalik(dolum.adet) else { return dolum.adet }
+    private var adet: String { dolum.adetMetni }
+}
+
+extension SKTrainDolumDTO {
+    /// Adet dizesi float'a uğramaz; yalnız ayraç dile göre (KARAR 52 i). Defter ve tur kartlarının BÜYÜKLÜK satırı
+    /// aynı biçimi okur (Blok 534-f: tur kartı ham dizeyi basıyordu, TR «0.224915»).
+    var adetMetni: String {
+        guard let d = SKCoinPara.ondalik(adet) else { return adet }
         return SKCoinPara.adetMetni(d, dil: AppLocale.paraDili)
     }
 }

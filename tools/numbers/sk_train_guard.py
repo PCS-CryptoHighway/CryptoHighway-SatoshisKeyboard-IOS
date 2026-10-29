@@ -126,7 +126,9 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       (`iz.decP`, `p05.birak`) çağrılıyor; her
       bölümün okuduğu karne alanı (`k.n("x")` · `nesne("x")`) o dersin Server
       karne işlevinde VAR; P01 defter satırının `sonuc` alanları (`a b rrG
-      res atr`) Server P01 `sonuc`unda VAR.
+      res atr`) Server P01 `sonuc`unda VAR. Tur kartlarının BÜYÜKLÜK satırı
+      (`sk.terminal.k.size`) adedi defterle aynı dil biçimiyle basar
+      (`SKTrainDolumDTO.adetMetni`; Blok 534-f: ham dize TR'de «0.224915»).
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -900,6 +902,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                      "p03.tablo.tuttu", "p03.tablo.geriDondu", "p03.tablo.net", "p03.secilmedi", "p03.brutNet", "p03.bekleEngel",
                      "p03.bekleEngelGeri", "p03.gecenGirseydin", "p03.almadiginDefter", "etiket.brutKisa", "etiket.netKisa")
     p01_sonuc = re.search(r"ders: 'P01', res: [^}]*", tpsl_ts)
+    boyut = [satir for yol, kod in kodlar.items() if str(yol).startswith(str(TRAIN))
+             for satir in yorumsuz(kod).splitlines() if '"sk.terminal.k.size"' in satir]
     for ad, kosul in (
         ("karne bölümünde aritmetik 0", karne_k != "" and p01_defter != "" and not aritmetik(karne_k) and not aritmetik(p01_defter)),
         ("SKKarne sunucu karnesiyle çağırır", "let k = gecerliKarne {" in karne_ana and "SKKalipKarnesi(dersId: id, karne: k)" in karne_ana),
@@ -910,6 +914,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("P03 alanları cagriKarnesi'nde", sunucuda(alanlar(karne_yapi("SKP03Karnesi")), ts_islev(cagri_ts, "cagriKarnesi"))),
         ("P01 defter sonuc alanları", p01_sonuc is not None and all(re.search(r"\b" + a + r"\b", p01_sonuc.group(0))
             for a in set(re.findall(r's\["(\w+)"\]', p01_defter)) - {"ders"}) and len(re.findall(r's\["(\w+)"\]', p01_defter)) >= 6),
+        ("BÜYÜKLÜK satırı dil biçimli", len([b for b in boyut if "deger: " in b]) >= 3
+            and all(b.rstrip().endswith(".adetMetni)") for b in boyut if "deger: " in b)
+            and not any(re.search(r"deger: \w+\.adet\)", k) for y, k in kodlar.items())
+            and "SKCoinPara.adetMetni(d, dil: AppLocale.paraDili)" in defter_k and "var adetMetni: String" in defter_k),
     ):
         if not kosul:
             h.append(f"T18 KARNE: {ad} yok")
@@ -949,7 +957,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/7 (T18) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

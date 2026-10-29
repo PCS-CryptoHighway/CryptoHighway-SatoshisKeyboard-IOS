@@ -210,6 +210,8 @@ MUTANTLAR = [
     ("T18-defter-alan", D, 's["rrG"]', 's["rr"]'),
     ("T18-birak-cizgi", K, 'if g.faz == "birak", let f = g.iz?.decP {', 'if g.faz == "birak", let f = g.giris {'),
     ("T18-kisa-sutun", KK, '"sk.train.etiket.brutKisa"', '"sk.train.etiket.brut"'),
+    ("T18-boyut-ham-tpsl", K, "deger: giris.adetMetni)", "deger: giris.adet)"),
+    ("T18-boyut-ham-cagri", C, "deger: d.adetMetni)", "deger: d.adet)"),
 
 ]
 
