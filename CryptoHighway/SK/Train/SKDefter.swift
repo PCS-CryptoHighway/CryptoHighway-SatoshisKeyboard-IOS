@@ -199,10 +199,11 @@ private struct SKP05DefterSatiri: View {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 // Onay 163 EN DÜZELT (Blok 534-d3): sayı anahtarın içinde, stringsdict one/other («1 candle» · «0 candles»).
+                // Blok 534-d4 R1: pilot :647 `<dd>${mmss} · ${delayC} candles</dd>` gövde rengi (sınıf yok) — GECİK. ile aynı.
                 Text(verbatim: AppLocale.plural("sk.train.p05.mum", SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
-                    .foregroundStyle(Color.rdlSoluk)
+                    .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Text(verbatim: pctMetni(dil))
                     .rdlYazi(.satirMetni)
