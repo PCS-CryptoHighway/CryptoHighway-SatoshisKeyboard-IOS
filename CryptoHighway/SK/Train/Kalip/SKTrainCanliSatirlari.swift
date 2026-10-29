@@ -99,7 +99,7 @@ struct SKTrainGirisGecikmesiSatirlari: View {
                     .skTekSatir()
                 Spacer(minLength: 0)
                 if let s = simdi {
-                    Text(verbatim: SKM3Bicim.sure(s.delayS))
+                    Text(verbatim: SKM3Bicim.gecen(s.delayS))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(s.chase ? Color.rdlAmber : Color.rdlMetin)

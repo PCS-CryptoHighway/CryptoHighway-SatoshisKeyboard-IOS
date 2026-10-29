@@ -111,13 +111,20 @@ enum SKM3Istemci {
 // MARK: - Biçim
 
 enum SKM3Bicim {
-    /// Prototip `fmtDuration`: "0:12" · "4:01" · "1:48:58". Negatif = 0.
+    /// Prototip `fmtDuration`: "0:12" · "4:01" · "1:48:58". Negatif = 0. Yukarı yuvarlar — GERİ SAYIM biçimi
+    /// (kalan 0,4 sn → "0:01", sıfır görünmeden biter; Train P02 pilotu `mmss` `Math.ceil`, P02-T022:252).
     static func sure(_ saniye: TimeInterval) -> String {
         let s = max(0, Int(saniye.rounded(.up)))
         if s >= 3600 {
             return "\(s / 3600):" + String(format: "%02d:%02d", (s % 3600) / 60, s % 60)
         }
         return "\(s / 60):" + String(format: "%02d", s % 60)
+    }
+
+    /// GEÇEN süre (Blok 534-d4 R2) — Train pilotu `mmss` aşağı yuvarlar (P05-T030:355 · P01-T024:396 `Math.floor`):
+    /// 12,3 sn → "0:12" (`sure` "0:13" yazardı). Gecikme · tur süresi · ortalama gecikme · ders sabiti süresi bunu okur.
+    static func gecen(_ saniye: TimeInterval) -> String {
+        sure(saniye.rounded(.down))
     }
 
     /// Kalan süre — bitiş anı yoksa "—" (bilinmeyen sayı uydurulmaz).

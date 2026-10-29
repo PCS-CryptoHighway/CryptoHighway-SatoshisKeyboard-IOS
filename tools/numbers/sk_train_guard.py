@@ -1016,7 +1016,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("D1 P02 defter alanları Server P02 sonuc'unda", p02_ts != "" and len(okunan(p02_defter)) >= 7
             and all(re.search(r"\b" + a + r"\b", p02_ts) for a in okunan(p02_defter))),
         ("P05 defter sıra tablosu (etiket↔alan · enter/pass · renk)", sira(p05_defter, (
-            ('"sk.train.p05.gecikmeKisa"', ("SKM3Bicim.sure(delayS)",)), ('"sk.train.p05.mum"', ('AppLocale.plural("sk.train.p05.mum", SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC)',)),
+            ('"sk.train.p05.gecikmeKisa"', ("SKM3Bicim.gecen(delayS)",)), ('"sk.train.p05.mum"', ('AppLocale.plural("sk.train.p05.mum", SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC)',)),
             ("pctMetni(", ("pctMetni(dil)",)), ('"STOP "', ("SKSayi.carpan(stopATR,",)), ('"ATR $"', ("SKSayi.sayi(atr,",)),
             ('"sk.train.p05.isaretOtesi"', ("SKSayi.carpan(pastATR,", "degerRengi: .rdlVeri")),
             ('"sk.train.p05.enCok"', ('AppLocale.t("sk.train.p05.enCok", value: "max") + " " + SKSayi.sayi(a, hane: 2, dil: dil)',
@@ -1058,10 +1058,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and re.search(r"Text\(verbatim: metin\)[^\n]*\s*\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)", yapi_of(defter_k, "SKP05NedenSatiri"))
             and 'if mode == "enter", let bd = s["basaBas"]?["d"].sayi, let bp = s["basaBas"]?["p"].sayi {' in p05_defter
             and 'AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move").buyukHarf(.dil),\n                                 deger: SKTrainPlanSatirlari.basaBasMetni(b), degerRengi: .rdlVeri)' in p05_defter
-            and 'ders.sabitler["ROUND_MS"]?.deger.sayi.map { SKM3Bicim.sure($0 / 1000) }' in kodlar.get(TRAIN / "SKDersOynatici.swift", "")
+            and 'ders.sabitler["ROUND_MS"]?.deger.sayi.map { SKM3Bicim.gecen($0 / 1000) }' in kodlar.get(TRAIN / "SKDersOynatici.swift", "")
             and re.search(r"\bROUND_MS:\s*\{", tpsl_ts) and re.search(r"reason = c\.neden === 'TP' \? 'target' : c\.neden === 'SL' \? 'stop' : 'time'", tpsl_ts)
             and 'sureS = s["sureS"]?.sayi' in p01_defter
-            and 'AppLocale.t("sk.train.p01.sure", value: "TIME") + " " + (sureS.map(SKM3Bicim.sure) ?? "—")' in p01_defter
+            and 'AppLocale.t("sk.train.p01.sure", value: "TIME") + " " + (sureS.map(SKM3Bicim.gecen) ?? "—")' in p01_defter
             and bool(p01_sonuc) and re.search(r"\bsureS:\s*\(c\.zamanMs - d\.girisMs\) / 1000", p01_sonuc.group(0))),
         # Blok 534-d4 · K2-1 (iniş denetimi 534-d3): kaçırılan tur nedeni `back` · `expired` (pilot :625/:635) — sunucunun
         # `reason`ı, kapanan turla aynı bileşen; `expired` süresi ders sabiti FLAG_MS (uydurma süre yok).
@@ -1072,7 +1072,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and "SKP05NedenSatiri(metin: neden)" in yapi_of(defter_k, "SKP05KacirmaSatiri")
             and 'case .back: return AppLocale.t("sk.train.p05.sebep.back"' in p05_defter
             and re.search(r'case \.expired:\s*guard let kararSuresi else \{ return nil \}\s*return String\(format: AppLocale\.t\("sk\.train\.p05\.sebep\.expired"[^)]*\), kararSuresi\)', p05_defter)
-            and 'ders.sabitler["FLAG_MS"]?.deger.sayi.map { SKM3Bicim.sure($0 / 1000) }' in kodlar.get(TRAIN / "SKDersOynatici.swift", "")
+            and 'ders.sabitler["FLAG_MS"]?.deger.sayi.map { SKM3Bicim.gecen($0 / 1000) }' in kodlar.get(TRAIN / "SKDersOynatici.swift", "")
             and re.search(r"\bFLAG_MS:\s*\{", tpsl_ts) and "reason: alt" in tpsl_ts
             and re.search(r"kacirildi\('back'", tpsl_ts) and re.search(r"kacirildi\('expired'", tpsl_ts)),
     ):

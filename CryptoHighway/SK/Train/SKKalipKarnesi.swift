@@ -145,7 +145,7 @@ private struct SKP05Karnesi: View {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.isaretOtesiOrt", value: "AVG PAST FLAG"),
                              deger: n > 0 ? KB.atr(k.n("past")) : "—", degerRengi: .rdlVeri)
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.gecikmeOrt", value: "AVG DELAY"),
-                             deger: n > 0 ? k.n("delay").map(SKM3Bicim.sure) ?? "—" : "—")
+                             deger: n > 0 ? k.n("delay").map(SKM3Bicim.gecen) ?? "—" : "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.stopOrt", value: "AVG STOP"),
                              deger: n > 0 ? KB.atr(k.n("stop")) : "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brutKisa", value: "GROSS"),

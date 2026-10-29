@@ -141,7 +141,7 @@ private struct SKP01DefterSatiri: View {
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlVeri)
                 .skTekSatir()
-            Text(verbatim: AppLocale.t("sk.train.p01.sure", value: "TIME") + " " + (sureS.map(SKM3Bicim.sure) ?? "—")) // pilot `satir r soluk`
+            Text(verbatim: AppLocale.t("sk.train.p01.sure", value: "TIME") + " " + (sureS.map(SKM3Bicim.gecen) ?? "—")) // pilot `satir r soluk`
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlSoluk)
@@ -193,7 +193,7 @@ private struct SKP05DefterSatiri: View {
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
-                Text(verbatim: AppLocale.t("sk.train.p05.gecikmeKisa", value: "DELAY") + " " + SKM3Bicim.sure(delayS))
+                Text(verbatim: AppLocale.t("sk.train.p05.gecikmeKisa", value: "DELAY") + " " + SKM3Bicim.gecen(delayS))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)

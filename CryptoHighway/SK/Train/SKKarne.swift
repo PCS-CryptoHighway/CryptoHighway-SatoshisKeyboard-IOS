@@ -246,7 +246,7 @@ extension SKCumleSatiri {
             let g = SKSayi.sayi(n, hane: h, dil: dil)
             return dil == .tr ? "%" + g : g + "%"
         case "yuzdeIsaretli": return SKSayi.yuzde(n, dil: dil, hane: h)
-        case "sure":  return SKM3Bicim.sure(n / 1000)
+        case "sure":  return SKM3Bicim.gecen(n / 1000) // Server `p05Cumleleri` gecikme: pilot `mmss` (aşağı)
         default:      return SKSayi.sayi(n, hane: h, dil: dil) // sayi · kat · r
         }
     }

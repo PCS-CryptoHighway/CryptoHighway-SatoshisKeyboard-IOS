@@ -273,7 +273,7 @@ MUTANTLAR = [
     ("T19-k2-basabas-mod", D, 'if mode == "enter", let bd = s["basaBas"]', 'if mode == "pass", let bd = s["basaBas"]'),
     ("T19-k2-basabas-yok", D, "deger: SKTrainPlanSatirlari.basaBasMetni(b), degerRengi: .rdlVeri)", "deger: \"—\", degerRengi: .rdlVeri)"),
     ("T19-k2-p01-sure-alan", D, 'sureS = s["sureS"]?.sayi', 'sureS = s["delayS"]?.sayi'),
-    ("T19-k2-p01-sure-yok", D, '(sureS.map(SKM3Bicim.sure) ?? "—")', '"—"'),
+    ("T19-k2-p01-sure-yok", D, '(sureS.map(SKM3Bicim.gecen) ?? "—")', '"—"'),
     # Blok 534-d4 · K2-1: kaçırılan tur nedeni back · expired.
     ("T19-k21-kume", D, "case target, stop, time, back, expired }", "case target, stop, time }"),
     ("T19-k21-mod", D, 's["mode"]?.metinDegeri == "missed"', 's["mode"]?.metinDegeri == "pass"'),
