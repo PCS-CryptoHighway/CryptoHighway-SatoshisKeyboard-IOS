@@ -1,3 +1,33 @@
+## 2026-10-29 · iOS Blok 534-d3 — EN mum çoğulu (Onay 163 DÜZELT) + K2 tur başına alanlar · dal `sk-534-kayip-r2` · Server `sk-534c-metin` ac3d1e96 (Onay 164 bekliyor) · orkestra f8fb8079
+
+- **Kalan 1 · `p05.mum` çoğul:** Server a0c2126f — `p05.mum` → `p05.mum_one` «{{p1}} candle» / `_other` «{{p1}} candles» (TR ikisi «{{p1}} mum»), `i18n.cogul` += `train:p05.mum: p1` (`p02.olcum` emsali), yerTutucu `%@`. **K1:** ONAY_163'ten `p05.mum` mührü gerekçeli notla çıktı (onaylı «mum» baytı yeni iki satırın içinde). iOS 4a542bde: ayna stringsdict one/other; `SKDefter` `AppLocale.plural("sk.train.p05.mum", SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC)`, `"\(delayC) "` kalktı; T19 sıra tablosu çağrıyı sabitler, mutant çapası taşındı (+2).
+- **K2 tablosu (kural: tur başına görünüm = defter satırı + tur kapanış kartı; pilot tur başına çiziyorsa ÇİZ, değilse R3):**
+
+| ders | alan | pilot (tur başına) | iOS önce | karar |
+|---|---|---|---|---|
+| P05 | `reason` | P05-T030:625 `sebep(r)` · :635 kart başı (`.lab`) | yok (rozet yalnız durum) | **ÇİZ** — defter satırı sağ, etiket ailesi büyük harf soluk; yeni `p05.sebep.{target,stop,time}`, time = ders sabiti ROUND_MS (pilot `mmss`) |
+| P05 | `dir` | :635 ve :664 `oklar(r.dir)` ▲/▼ | yok | **ÇİZ** — satır başında ▲/▼ |
+| P05 | `basaBas` | :652 BREAK-EVEN MOVE (`enter`) | yok (karne ortalaması var) | **ÇİZ** — `sk.terminal.karne.basaBas` + `basaBasMetni`, `veri` (P02 satırı emsali) |
+| P05 | `brutP1x` · `ucretP1x` | :651 GROSS · FEE (kart yalnız son tur, :629) | VAR — `SKTurSonucu` (son kapanan tur) | çizili |
+| P05 | NET $ · R | :651 | VAR — tur başlığı $ + satır R | çizili |
+| P05 | `delayC` · DELAY · % · STOP · ATR | :647–649, :664 | VAR (534-d1/d2) | çizili |
+| P05 | `sl` `tp` (fiyat) | tur başına yok (kart STOP mesafesini ATR katıyla yazar :649) | — | R3 |
+| P05 | `riskP1x` `riskGrossP1x` | yalnız canlı :618 | — | R3 |
+| P05 | `decP` `th` | basabas girdisi / kanvas :503; yazı yok | — | R3 |
+| P05 | `flagPct` `peak` `origin` | :637–643 NEREDEN GİRDİN şeridi + :636 kanvas | — | R3 (görsel; % değeri defterde) |
+| P05 | `cikisKaynagi` `cikisFiyatiKurali` `yaklasik` | pilotta yok | — | R3/kalır |
+| P02 | `bakiyeSonrasiP1x` | eğri kanvası :478; defter :713'te yok | — | R3 |
+| P02 | `gecikmeMs` | karne ort./medyan :707; tur başına yok | — | R3 |
+| P02 | `girisFiyati` `cikisFiyati` | defter :713'te yok | VAR (dolum satırları) | çizili |
+| P02 | zaman damgaları | tur başına yok | — | R3 |
+| P01 | `nTpP1x` `nSlP1x` `rrN` | defter :697'de yok (R:R brüt a/b var); bilet önizlemesi :126 | VAR (önizleme) | R3 |
+| P01 | `t0/t1` → SÜRE | :694 `TIME/SÜRE` · :697 `mmss(r.t1-r.t0)` | yok | **ÇİZ** — Server `sureS` (fark sunucuda; 534-d1'in «sunucuda alan yok» notu düzeltildi: t0/t1 vardı, fark yoktu), etiket `p01.sure`, soluk |
+
+- **Server ac3d1e96:** P01 `sonuc.sureS` + 4 etiket (pilot baytı): `p01.sure` TIME/SÜRE · `p05.sebep.stop` «stop · back at start»/«stop · başa döndü» · `p05.sebep.target` «target 1:1»/«hedef 1:1» · `p05.sebep.time` «time {{p1}}»/«süre {{p1}}». Manifest 1129 → **1134**, train 148 → **153**; `onaysiz.tr` 6 satır (+ mum ×2) → **Onay 164**. Server-533 (geçici ac3d1e96, geri bba0dcc1): etiket + soz-374 + rol-366 + tr-dilim-166 + kalip-p01p05 **235/235**, tsc 0.
+- **iOS 65a9c77f + 90932046:** P05 satırı ▲/▼ · neden (özel `Neden` enum; `tr_buyuk_ad_guard` switch literali «time»ı yakalamıştı) · BAŞA BAŞ (`enter`); P01 satırı TIME; `SKDefter(turlar:turSuresi:)` ← `ders.sabitler["ROUND_MS"]`. T19 13 → **14** koşul; yeni mutant 13 (K2) + 2 (mum).
+- **Kanıt:** `sk_train_mutasyon` **194/194** · tam nöbet **500/500** · Debug BUILD SUCCEEDED (generic sim, imzasız) · ayna `--i18n` fark 0 (1125/1125, çoğul 9). Yük: ilk Server koşusu 5 dk yük 42'de başladı (kapı ihlali, 8 sn'lik koşu); sonrakiler < 40.
+- **Ölçülemedi:** sim karesi TR+EN (P05/P01 defter satırı kapanmış tur ister; yerel test DB'sinde kapanmış P05/P01 turu bu blokta aranmadı, 534-d1/f'de yoktu; API 3000 ayakta) · deneyim kabulü: animasyon/efekt ölçülemedi (yeni hareket yok) · ses/haptik ölçülemedi (yeni dokunuş yok) · anatomi ölçülemedi (kare yok) · oynanış ölçülemedi (kapanmış tur yok).
+
 ## 2026-10-29 · iOS Blok 534-d2 — yeniden iniş denetimi DÜZELT (D3′ · N1 · neden rengi) · dal `sk-534-kayip-r2` · Server `sk-534c-metin` 6b2b3292 (Onay 163 mühürlü) · orkestra f8fb8079
 
 - **D3′ (çizildi):** P05 defter satırına `delayC` («n mum») ve İŞARET ÖTESİ `pastATR` («0,6x ATR») eklendi. Değer rengi karnedeki ORT. İŞARET ÖTESİ ile aynı `veri`. Ölçüldü: pilot kovalamayı hiçbir yerde amber boyamaz, karnenin KOVALAMA grubu da amber değil (canlı GİRİŞ GECİKMESİ'ndeki amber 534-c'nin iOS kararı, ayrı). **Pilot genişletmesi:** tur başına İŞARET ÖTESİ pilotta yok (pilot yalnız karne ortalaması :703); D3′ gerekçesiyle eklendi, R3 kanvasla birlikte pilota taşınacak. Denetimin (b) notu kapandı: `R` null ise satır düşmez, «—» yazar.
