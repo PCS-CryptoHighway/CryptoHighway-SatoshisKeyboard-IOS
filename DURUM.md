@@ -1,3 +1,34 @@
+## 2026-10-29 · iOS Blok 534-d5 — Onay 165 mührü · Z tur rozeti pilot baytı (Onay 166) · C1 kaçırılan turda yön oku · N1-s sınıf tabloları · dal `sk-534-kayip-r2` · Server `sk-534c-metin` · orkestra f8fb8079
+
+- **M:** Server e2cc8d5d — ONAY_165 (`p05.sebep.back` 4bab29d9e3a2 · `p05.sebep.expired` 506a7fc0345d; yeniden hesaplandı, okuyucuyla aynı), `onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` boş.
+- **Z (ölçüm → karar):** defter tur başlığı rozeti (`SKDefterTuru`) TÜM derslerde ortak bileşen. Her dersin pilotunda tur başına sonuç rozeti:
+
+| ders | pilot satırı | pilot baytı | iOS (önce → sonra) |
+|---|---|---|---|
+| P05 | P05-T030:635 kapanış kartı başı `rozet` | enter: GREEN/YEŞİL (`up`, net ≥ 0) · RED/KIRMIZI (`dn`) · pass: LET GO/BIRAKTIN (soluk) · missed: NO DECISION/KARAR YOK (soluk) | BİTTİ / KAÇIRILDI · … → pilot baytı (`p05.yesil` var · `p05.biraktin` büyük harf var · `p05.kirmizi` + `p05.kararYok` yeni) |
+| P05 kaçırma türü | pilotta yok (KARAR 42 d, ürün kararı pilottan yeni) | — | ikinci rozet olarak KALDI (eksiltme yasak) |
+| P01 | P01-T024:667 tur bileti rozeti | `{res} HIT` / `{res} GELDİ`, TP `up` · SL `dn` | BİTTİ → `p01.vurdu` (yeni) |
+| P02 | P02-T022:711-718 defter satırı rozetsiz (`k3seq` ✓/✕ ayrı rol: sonuç dizisi) | — | durum rozeti değişmedi |
+| her ders açık/bekleyen/VOID | pilot :635 yalnız biten tur | — | durum rozeti değişmedi |
+
+  Server 13d8de4e (manifest 1139, train 158, `onaysiz.tr` 3 → **Onay 166**) · iOS f0e0cf13 (ayna EN/TR 1130 fark 0; `SKDefterTurRozeti`) · 295c2fb5 (sim karesi v1'de başlık taştı — sembol + aralık kesildi → kaçırma türü rozeti okun satırına).
+- **C1:** iOS 76b593e3 — `SKP05KacirmaSatiri` `dir` okur, ▲/▼ (`satirMetni`, gövde) + neden sağda; neden yoksa da ok çizilir (pilot :635 her modda `oklar(r.dir)`).
+- **N1-s (sınıf tabloları, `sk_train_guard` T19 17 → 25):**
+  1. renk tablosu TAM — P05 · P01 · P02 defter satırı + kaçırılan tur oku + neden satırı + tur başlığı: her `Text(verbatim:` parçası tablonun tek satırına düşer (tablosuz yeni parça kırmızı).
+  1b. hane tablosu TAM — P05 (8) · P01 (4) · P02 (2) `SKSayi` çağrısı küme eşitliği.
+  Z. rozet tablosu — ders/mod kapısı + anahtar → renk + kaçırma ikinci rozeti.
+  2. süre kaynakları — her `…Suresi:` argümanı ya aynı adı geçirir ya `nil` ya kendi ders sabiti (`turSuresi` ← ROUND_MS · `kararSuresi` ← FLAG_MS); `sure` gövdesi `rounded(.up)` (kalan, yukarı) · `gecen` `rounded(.down)` (geçen, aşağı).
+  3. ders kapısı — `struct SKPnn…` adı dersi söyler; `init?(sonuc:)`lı her satır bileşeni tabloda, içindeki `"Pnn"` kümesi = kendi dersi (P02 kalıpla), mod kapısı ve çağrı yeri.
+  4. ayrıştırıcı — `norm()` (`s[ "K" ]` · `s ["K"]` · `] ? .`) · `self.`siz/üçlü demet · etiketli demet (P05 d/p/x · P02 hareket/yuzde/atrKati).
+  5. ms→sn — Train'deki HER `SKM3Bicim.gecen/sure` çağrısı (8) dosya+çağrı+birim tablosuyla küme eşit; ms satırları `/1000`, sn satırları bölmesiz; birimin Server kanıtı (ROUND_MS/FLAG_MS · `delayS`/`sureS` `/1000` · karne `d('sure', …*1000)` · karne `delay` = `delayS` ort.).
+- **Mutasyon:** `sk_train_mutasyon` 223 → **266/266** (denetçinin A1–A16'sı — 9 kaçan A1 A3 A4 A6 A7 A8 A9 A12 A13 dahil — + 26 kendi sınıf mutantı: renk 4 · hane 3 · Z 6 · C1 2 · kapı 3 · ayrıştırıcı 3 · süre kaynağı 3 · ms→sn 3; hepsi ölü). Commit d86ad536.
+- **Kanıt:** tam nöbet **500/500** (`SK_SUNUCU_WORKTREE=Server-534`) · Debug BUILD SUCCEEDED (generic sim imzasız + SK-534 imzalı, `SK_API_BASE=http://127.0.0.1:3000`) · ayna `--dogrula --i18n` fark 0 (1130/1130, çoğul 9) · Server-533 (geçici 13d8de4e → geri bba0dcc1) etiket + soz-374 + rol-366 + tr-dilim-166 + kalip-p01p05 **242/242**.
+- **Sim karesi** (SK-534 imzalı Debug, API 3000, `-sk_kabuk sk -sk_yol trainDersler`, EN `-app_language en`; yerel DB'deki açık P05 seferinin 1 kaçırılan turu, `reason=expired`): `karne/train/534d5/p05-kacirilan-rozet-ok-tr.png` DEFTER «TUR 1 · BTCUSDT · 1SN · [KARAR YOK]» / «▲ [KAÇIRILDI · ÇEVRİMİÇİ] … 15:00 İÇİNDE KARAR YOK» · `…-en.png` «ROUND 1 · BTCUSDT · 1S · [NO DECISION]» / «▲ [MISSED · ONLINE] … NO DECISION IN 15:00» · `…-v1-tasma-tr.png` (düzeltmeden önceki taşma).
+- **Deneyim kabulü:** animasyon/efekt — yeni hareket yok, ölçülemedi (xctrace yok) · ses/haptik — dokunuş değişmedi, ölçülemedi · anatomi — rozet tek satır, ok + kaçırma rozeti + neden ikinci satırda, TR/EN taşma yok (kare) · oynanış — kaçırılan tur kare verdi; kapanan P05 (YEŞİL/KIRMIZI/BIRAKTIN) ve P01 «TP GELDİ» rozeti kare vermedi.
+- **Ölçülemedi:** P05 enter/pass ve P01 kapanan tur rozetinin karesi (yerel DB'de bu kullanıcının kapanan P05 turu yok; P01 ekranı açılmadı).
+- **NOT (orkestraya, karar değil):** (a) P02 pilot kaçırma baytı «Missed · error/valid» (P02-T022:409), katalog «MISSED · ONLINE/AWAY» (KARAR 9b sonrası) — değiştirilmedi. (b) P01 açık turda pilot bilet rozeti LOCKED/KİLİTLİ (:666), iOS defter AÇIK — Z kapsamı biten tur, değiştirilmedi. (c) Tur başlığı aralığı «1SN/1S» (Server `aralik`) — önceden var, bu bloğun değil.
+- **Onay 166 bekliyor:** `p05.kirmizi` KIRMIZI · `p05.kararYok` KARAR YOK · `p01.vurdu` «{{p1}} GELDİ». Push YOK.
+
 ## 2026-10-29 · iOS Blok 534-d4 — Onay 164 mührü · K2-1 kaçırılan tur nedeni · R1 R2 D K2-2 R4 · N1 sınıfı · dal `sk-534-kayip-r2` · Server `sk-534c-metin` · orkestra f8fb8079
 
 - **M:** Server e3b8f5f3 — ONAY_164 (6 sha256[:12] yeniden hesaplandı, okuyucuyla aynı), `onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` boş, `tr-dilim-166` `ONAY_164_BEKLER` istisnası kalktı, `onay 163` başlığı (NOT 4).
