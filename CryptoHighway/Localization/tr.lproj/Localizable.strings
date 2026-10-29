@@ -5079,6 +5079,8 @@
 "sk.train.p05.birakSonrasi" = "BIRAKTIKTAN SONRA";
 "sk.train.p05.enCok" = "en çok";
 "sk.train.p05.son" = "son";
+"sk.train.p05.isaretOtesi" = "İŞARET ÖTESİ";
+"sk.train.p05.mum" = "mum";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

@@ -5248,6 +5248,8 @@
 "sk.train.p05.birakSonrasi" = "AFTER YOU LET GO";
 "sk.train.p05.enCok" = "max";
 "sk.train.p05.son" = "end";
+"sk.train.p05.isaretOtesi" = "PAST FLAG";
+"sk.train.p05.mum" = "candles";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
