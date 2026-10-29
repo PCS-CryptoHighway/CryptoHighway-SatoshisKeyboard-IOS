@@ -73,6 +73,12 @@ private struct SKDefterTuru: View {
             if let p01 = SKP01DefterSatiri(sonuc: tur.sonuc) {
                 p01
             }
+            if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc) {
+                p05
+            }
+            if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {
+                p02
+            }
             ForEach(Array(tur.dolumlar.enumerated()), id: \.offset) { _, d in
                 SKDolumSatiri(dolum: d)
             }
@@ -122,6 +128,127 @@ private struct SKP01DefterSatiri: View {
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlVeri)
                 .skTekSatir()
+        }
+    }
+}
+
+/// P05 kapanan turun pilot defter sütunları (P05-T030:663–664): GECİKME · % · STOP · ATR · NET R
+/// (bırakılan turda «bıraktın» + BIRAKTIKTAN SONRA en çok · son, :653). Hepsi sunucunun `sonuc`u
+/// (`p05Kaydi` + kapanış: `delayS pct stopATR atr R after endATR`); istemci hesaplamaz. Kaçırılan tur
+/// pilotta deftere girmez (:660) — durum rozeti söyler.
+private struct SKP05DefterSatiri: View {
+    let delayS: Double, pct: Double?, stopATR: Double, atr: Double
+    /// `enter` → R; `pass` → bırakıştan sonraki en iyi / son ATR katı.
+    let R: Double?, after: Double?, endATR: Double?
+
+    init?(sonuc: [String: SKHamJSON]?) {
+        guard let s = sonuc, s["ders"]?.metinDegeri == "P05", let mode = s["mode"]?.metinDegeri,
+              mode == "enter" || mode == "pass",
+              let delayS = s["delayS"]?.sayi, let stopATR = s["stopATR"]?.sayi, let atr = s["atr"]?.sayi else { return nil }
+        (self.delayS, self.stopATR, self.atr) = (delayS, stopATR, atr)
+        pct = s["pct"]?.sayi
+        R = mode == "enter" ? s["R"]?.sayi : nil
+        (after, endATR) = mode == "pass" ? (s["after"]?.sayi, s["endATR"]?.sayi) : (nil, nil)
+        if mode == "enter", R == nil { return nil }
+    }
+
+    var body: some View {
+        let dil = AppLocale.paraDili
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Text(verbatim: AppLocale.t("sk.train.p05.gecikmeKisa", value: "DELAY") + " " + SKM3Bicim.sure(delayS))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Text(verbatim: pctMetni(dil))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlVeri)
+                    .skTekSatir()
+                Text(verbatim: "STOP " + SKSayi.carpan(stopATR, dil: dil, hane: 1...1))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Text(verbatim: "ATR $" + SKSayi.sayi(atr, hane: atr >= 100 ? 0 : 2, dil: dil)) // pilot `atrUsd`
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlVeri)
+                    .skTekSatir()
+                Spacer(minLength: 0)
+                if let r = R {
+                    Text(verbatim: SKSayi.sayi(r, hane: 2...2, dil: dil, isaretli: true) + "R")
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .foregroundStyle(skParaYonRengi(r))
+                        .skTekSatir()
+                } else {
+                    Text(verbatim: AppLocale.t("sk.train.p05.biraktin", value: "let go"))
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+            }
+            if let a = after, let e = endATR {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.birakSonrasi", value: "AFTER YOU LET GO"),
+                                 deger: AppLocale.t("sk.train.p05.enCok", value: "max") + " " + SKSayi.sayi(a, hane: 2, dil: dil)
+                                     + " · " + AppLocale.t("sk.train.p05.son", value: "end") + " "
+                                     + SKSayi.carpan(e, dil: dil, hane: 2...2) + " ATR")
+            }
+        }
+    }
+
+    /// Pilot `Math.round(r.pct)` — biçim (0 hane), hesap değil; `null` → «—».
+    private func pctMetni(_ dil: SKParaDili) -> String {
+        guard let p = pct else { return "—" }
+        let g = SKSayi.sayi(p, hane: 0, dil: dil)
+        return dil == .tr ? "%" + g : g + "%"
+    }
+}
+
+/// P02 kapanan işlemin pilot defter satırı (P02-T022:711–718): yön · risk % · ATR $ · neden + başa baş
+/// ($ · % · ATR). Hepsi sunucunun `sonuc`u (`yon riskYuzde atr neden basaBas{hareket,yuzde,atrKati}`).
+private struct SKP02DefterSatiri: View {
+    let yon: String, riskYuzde: Double, atr: Double, neden: String
+    let basaBas: (d: Double, p: Double, x: Double?)
+
+    init?(sonuc: [String: SKHamJSON]?) {
+        guard let s = sonuc, let yon = s["yon"]?.metinDegeri, let risk = s["riskYuzde"]?.sayi,
+              let atr = s["atr"]?.sayi, let neden = s["neden"]?.metinDegeri,
+              let bd = s["basaBas"]?["hareket"].sayi, let bp = s["basaBas"]?["yuzde"].sayi else { return nil }
+        (self.yon, self.riskYuzde, self.atr, self.neden) = (yon, risk, atr, neden)
+        basaBas = (bd, bp, s["basaBas"]?["atrKati"].sayi)
+    }
+
+    var body: some View {
+        let dil = AppLocale.paraDili
+        let long = yon == "LONG"
+        let g = SKSayi.sayi(riskYuzde, hane: 1, dil: dil)
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Text(verbatim: long ? AppLocale.t("sk.terminal.long", value: "LONG") : AppLocale.t("sk.terminal.short", value: "SHORT"))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
+                    .skTekSatir()
+                Text(verbatim: dil == .tr ? "%" + g : g + "%")
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Text(verbatim: "ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil)) // pilot `CK.fmt(x.atr,0)`
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlVeri)
+                    .skTekSatir()
+                Spacer(minLength: 0)
+                Text(verbatim: neden)
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(neden == "TP" ? Color.rdlVurgu : neden == "SL" ? Color.rdlZarar : Color.rdlMetin)
+                    .skTekSatir()
+            }
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move").buyukHarf(.dil),
+                             deger: SKTrainPlanSatirlari.basaBasMetni(basaBas), degerRengi: .rdlVeri)
         }
     }
 }

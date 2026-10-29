@@ -27,6 +27,7 @@ CS = T + "Kalip/SKTrainCanliSatirlari.swift"
 KK = T + "SKKalipKarnesi.swift"
 KR = T + "SKKarne.swift"
 D = T + "SKDefter.swift"
+SY = T + "Kalip/SKKalipSinyal.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
@@ -212,6 +213,27 @@ MUTANTLAR = [
     ("T18-kisa-sutun", KK, '"sk.train.etiket.brutKisa"', '"sk.train.etiket.brut"'),
     ("T18-boyut-ham-tpsl", K, "deger: giris.adetMetni)", "deger: giris.adet)"),
     ("T18-boyut-ham-cagri", C, "deger: d.adetMetni)", "deger: d.adet)"),
+    # T19 · iniş denetimi §5 karşı örnekleri (8, Fable 10-29: hepsi T17/T18'den kaçmıştı) + D1/D2 (Blok 534-d1)
+    ("T19-ks1-tekli-eksi", KK, 'deger: KB.pnl(k.n("aw"))', 'deger: KB.pnl(k.n("aw").map { -$0 })'),
+    ("T19-ks2-abs", KK, 'deger: KB.pnl(k.n("aw"))', 'deger: KB.pnl(k.n("aw").map(abs))'),
+    ("T19-ks3-brut-net-alani", CS, "deger: SKTrainPara.pnl(a.brutP1x)", "deger: SKTrainPara.pnl(a.netP1x)"),
+    ("T19-ks4-acik-nil", K, "SKTrainCanliSonucSatirlari(acik: g.canli?.acik)", "SKTrainCanliSonucSatirlari(acik: nil)"),
+    ("T19-ks5-p04-birim", B, "SKSanalDolar.fiyat(u.fiyat, dil: dil)", "SKSanalDolar.fiyat(u.atr, dil: dil)"),
+    ("T19-ks6-p02-sl-tp", SY, "SKSanalDolar.fiyat(gi.sl, dil: dil)", "SKSanalDolar.fiyat(gi.tp, dil: dil)"),
+    ("T19-ks7-rounded", KK, 'deger: KB.pnl(k.n("aw"))', 'deger: KB.pnl(k.n("aw").map { $0.rounded() })'),
+    ("T19-ks8-kovalama-amber", CS, ".foregroundStyle(s.chase ? Color.rdlAmber : Color.rdlMetin)", ".foregroundStyle(Color.rdlMetin)"),
+    ("T19-kovalama-amber-satir", CS, "degerRengi: s.chase ? .rdlAmber : .rdlMetin)", "degerRengi: .rdlMetin)"),
+    ("T19-gecikme-alan", CS, "deger: SKSayi.carpan(s.stopATR, dil: dil)", "deger: SKSayi.carpan(s.stopIsaretteAtr, dil: dil)"),
+    ("T19-bolge-alan", B, "deger: SKSanalDolar.fiyat(z.kirilmaKapanisi, dil: dil))", "deger: SKSanalDolar.fiyat(z.tutmaEsigi, dil: dil))"),
+    ("T19-d1-p05-yok", D, "            if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc) {\n                p05\n            }\n", ""),
+    ("T19-d1-p02-yok", D, "            if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {\n                p02\n            }\n", ""),
+    ("T19-d1-p05-alan", D, 's["stopATR"]', 's["stopAtr"]'),
+    ("T19-d1-p02-alan", D, 's["riskYuzde"]', 's["risk"]'),
+    ("T19-d1-p05-hesap", D, "SKSayi.carpan(stopATR, dil: dil, hane: 1...1)", "SKSayi.carpan(stopATR - 1, dil: dil, hane: 1...1)"),
+    ("T19-d1-p02-yuvarla", D, "SKSayi.sayi(riskYuzde, hane: 1, dil: dil)", "SKSayi.sayi(riskYuzde.rounded(), hane: 1, dil: dil)"),
+    ("T19-d1-anahtar", D, '"sk.train.p05.biraktin"', '"sk.train.p05.birak"'),
+    ("T19-d2-olay-yok", B, "if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {", "if let olay = z.olay?.metin([:]) {"),
+    ("T19-d2-birak-alan", K, 'let a = g.canli?.birakSonrasiAtr {', 'let a = g.canli?.fiyat {'),
 
 ]
 

@@ -517,6 +517,12 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 if g.canli == nil || g.canli?.acik != nil {
                     SKTrainCanliSonucSatirlari(acik: g.canli?.acik)
                 }
+                // Blok 534-d1 · D2: bırakınca karar fiyatından lehte hareket, ATR katı (Server `canli.birakSonrasiAtr`,
+                // pilot P05-T030:653 «AFTER YOU LET GO»); grafikteki BIRAK çizgisinin sözü. Taze fiyat yoksa üstte OFFLINE.
+                if g.faz == "birak", let a = g.canli?.birakSonrasiAtr {
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.birakSonrasi", value: "AFTER YOU LET GO"),
+                                     deger: SKSayi.carpan(a, dil: dil, hane: 2...2) + " ATR", degerRengi: skParaYonRengi(a))
+                }
             }
         }
     }

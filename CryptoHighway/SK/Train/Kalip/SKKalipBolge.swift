@@ -217,6 +217,14 @@ struct SKKalipBolge: SKKalipGorunumu {
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
             canliSatirlari(z)
+            // Blok 534-d1 · D2: sonuçlanan bölgenin cümlesi (Server `olay` = `bolgeOlayCumlesi`, pilot `toast(z)`
+            // P04-T013:560-567); şablon dersin `sonucCumleleri`nde, değer sunucunun. Yoksa satır yok.
+            if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {
+                Text(verbatim: olay)
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlMetin)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if z.st == .wait {
                 kalanSure(Self.an(z.bitisMs))
             } else if z.st == .eval, let n = z.closes, let k = baglam.ders.sabitler["K"]?.deger.sayi {
