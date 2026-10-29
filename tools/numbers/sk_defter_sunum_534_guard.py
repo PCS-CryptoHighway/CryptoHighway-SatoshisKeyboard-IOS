@@ -24,6 +24,13 @@
      `AppLocale.t(` · `Color.rdl*` · `?:` renk seçimi yalnız izin listesindeki yerlerde; iki defter dosyasında
      `String(format:` 0 ve `"\\(` yalnız `\\(sira)` DEĞİL — hiç yok (sayı metni yalnız `SKSayi`/`SKSanalDolar`/
      `SKM3Bicim`); `SKDefterSunum.swift` `import Foundation` dışında import taşımaz, `Color`/`View` geçmez.
+     (g) GÖVDE ÇAPASI (Blok 534-d7 K1, d5 `gerek`/480 emsali): çizen View'lar (`SKDefter` · `SKDefterTuru` ·
+     `SKDefterSatirGorunumu` · `SKDefterParcaGorunumu`) + `extension SKDefterSozlugu` · `SKDefterTurGirdisi` ·
+     `SKDefterRol`ün yorumsuz, boşluğu düzlenmiş gövdesi aşağıdaki KANON metniyle BÜTÜNÜYLE eşit. Saf çıktıyı
+     kesen/süzen/değiştiren, saf dışı satır ekleyen, ikinci sözlük kuran her View değişikliği kırmızı; bilerek
+     değişiklik KANON'u da günceller (tablo + kod birlikte = NOT sınıfı). (b) model alanı listesi `SKTrainTurDTO`nun
+     BÜTÜN alanları (DTO'dan türetilir). (h) N3: `SKTrainTurDurumu.renk` = `SKDefterSunum.durumRolu(self).renk`
+     (tek tablo; ikinci renk kopyası yok).
   V1 VAKUM — kaynaklar okunur, fikstür ≥ 20 tur, her kesilen yapı bulunur, Server kökü çözülür; yoksa
      ÖLÇÜLEMEDİ (2).
 Server kökü `tools/ortak/sunucu_kok` (tek kapı). Koşum: python3 tools/numbers/sk_defter_sunum_534_guard.py
@@ -88,6 +95,145 @@ DEFTER_YAPILAR = {
     "extension SKTrainDolumDTO": "adet metni (Blok 534-f)",
     "struct SKFundingSatiri": "P08 funding satırı (KARAR 41; S kapsamı dışı)",
 }
+
+
+# K (g) GÖVDE ÇAPASI — kanonik metin (yorumsuz; karşılaştırmada boşluk düzlenir). Bilerek değişiklik = burası da değişir.
+KANON = {
+    "struct SKDefter: View": r"""
+struct SKDefter: View {
+    let turlar: [SKTrainTurDTO]
+    var turSuresiMs: Double? = nil
+    var kararSuresiMs: Double? = nil
+    var body: some View {
+        SKYuzeyKarti(baslik: "LEDGER", dilAnahtari: "sk.train.etiket.defter", bilgi: "train.lesson") {
+            if turlar.isEmpty {
+                SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
+            } else {
+                let sirali = turlar.sorted { $0.sira > $1.sira }
+                LazyVStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    ForEach(sirali) { tur in
+                        SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs)
+                        if tur.id != sirali.last?.id {
+                            Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}""",
+    "extension SKDefterSozlugu": r"""
+extension SKDefterSozlugu {
+    static var uygulama: SKDefterSozlugu {
+        SKDefterSozlugu(dil: AppLocale.paraDili,
+                        t: { AppLocale.t($0, value: $1) },
+                        cogul: { AppLocale.plural($0, $1, $2) },
+                        buyukHarf: { $0.buyukHarf(.dil) })
+    }
+}""",
+    "extension SKDefterTurGirdisi": r"""
+extension SKDefterTurGirdisi {
+    init(_ tur: SKTrainTurDTO) {
+        self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,
+                  netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)
+    }
+}""",
+    "extension SKDefterRol": r"""
+extension SKDefterRol {
+    var renk: Color {
+        switch self {
+        case .govde: return .rdlMetin
+        case .etiket, .soluk: return .rdlSoluk
+        case .veri: return .rdlVeri
+        case .zarar: return .rdlZarar
+        case .vurgu: return .rdlVurgu
+        case .amber: return .rdlAmber
+        }
+    }
+    var yaziRolu: RDLYaziRolu { self == .etiket ? .etiket : .satirMetni }
+}""",
+    "private struct SKDefterTuru": r"""
+private struct SKDefterTuru: View {
+    let tur: SKTrainTurDTO
+    let turSuresiMs: Double?
+    let kararSuresiMs: Double?
+    var body: some View {
+        let satirlar = SKDefterSunum.tur(SKDefterTurGirdisi(tur), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,
+                                         sozluk: .uygulama)
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            ForEach(Array(satirlar.enumerated()), id: \.offset) { _, satir in
+                SKDefterSatirGorunumu(satir: satir)
+            }
+            ForEach(Array(tur.dolumlar.enumerated()), id: \.offset) { _, d in
+                SKDolumSatiri(dolum: d)
+            }
+            ForEach(Array(fundingSatirlari.enumerated()), id: \.offset) { _, f in
+                SKFundingSatiri(satir: f)
+            }
+        }
+    }
+    private var fundingSatirlari: [[String: SKHamJSON]] {
+        (tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\.nesneDegeri)
+    }
+}""",
+    "private struct SKDefterSatirGorunumu": r"""
+private struct SKDefterSatirGorunumu: View {
+    let satir: SKDefterSatiri
+    var body: some View {
+        switch satir {
+        case .sutunlar(let sol, let sag):
+            HStack(spacing: normalizeWidth(8)) {
+                ForEach(Array(sol.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p) }
+                Spacer(minLength: 0)
+                ForEach(Array(sag.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p) }
+            }
+        case .kotasyon(let etiket, let deger, let rol):
+            SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: rol.renk)
+        }
+    }
+}""",
+    "private struct SKDefterParcaGorunumu": r"""
+private struct SKDefterParcaGorunumu: View {
+    let parca: SKDefterParca
+    var body: some View {
+        if parca.bicim == .rozet {
+            SKRozet(metin: parca.metin, renk: parca.rol.renk, bicim: .cerceve)
+        } else {
+            let yazi = Text(verbatim: parca.metin)
+            (parca.sayisal ? yazi.monospacedDigit() : yazi)
+                .rdlYazi(parca.rol.yaziRolu)
+                .foregroundStyle(parca.rol.renk)
+                .skTekSatir()
+        }
+    }
+}""",
+}
+# K (b) DTO alanı okuma: izinli satırlar (tablo). Alan listesi `SKTrainTurDTO`dan türer; burada olmayan alan HİÇ okunamaz.
+IZINLI_SATIR = {
+    "id": {"if tur.id != sirali.last?.id {"},
+    "sonuc": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)', '(tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\\.nesneDegeri)'},
+    "karar": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)'},
+    "netP1x": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)'},
+    "durum": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
+    "kalip": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
+    "sembol": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
+    "aralik": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
+    "sira": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,',
+             "let sirali = turlar.sorted { $0.sira > $1.sira }"},
+    "dolumlar": {"ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in"},
+    # Dolum satırı `SKTrainDolumDTO.ucretP1x` okur (aynı ad, başka DTO; S kapsamı dışı, KARAR 41).
+    "ucretP1x": {'Text(verbatim: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@").replacingOccurrences(of: "%@", with: SKTrainPara.metin(dolum.ucretP1x)))'},
+}
+
+
+def duz(t: str) -> str:
+    return re.sub(r"\s+", " ", yorumsuz(t)).strip()
+
+
+def dto_alanlari() -> list[str] | None:
+    k = (TRAIN / "SKTrainModelleri.swift").read_text(encoding="utf-8") if (TRAIN / "SKTrainModelleri.swift").is_file() else ""
+    b = blok(yorumsuz(k), "struct SKTrainTurDTO:")
+    return re.findall(r"^\s*(?:let|var) (\w+)\s*:", b, re.M) if b else None
 
 
 def dengeli(t: str, i: int, ac: str = "{", kapa: str = "}") -> str:
@@ -259,21 +405,15 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     yapilar = set(re.findall(r"^((?:private )?(?:struct|extension|enum|class|final class) \w+)", dk, re.M))
     if yapilar != set(DEFTER_YAPILAR):
         yasa["K"].append(f"SKDefter.swift yapıları ≠ tablo: fazla {sorted(yapilar - set(DEFTER_YAPILAR))} eksik {sorted(set(DEFTER_YAPILAR) - yapilar)}")
-    # (b) model okuma yerleri: `sonuc` · `karar` · `netP1x` · `durum` · `kalip` · `sira` · `sembol` · `aralik`
-    izinli_satir = {
-        "sonuc": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)', '(tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\\.nesneDegeri)'},
-        "karar": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)'},
-        "netP1x": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)'},
-        "durum": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
-        "kalip": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
-        "sembol": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
-        "aralik": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
-        "sira": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,',
-                 "let sirali = turlar.sorted { $0.sira > $1.sira }"},
-    }
-    for alan, izin in izinli_satir.items():
+    # (b) model okuma yerleri — `SKTrainTurDTO`nun BÜTÜN alanları (Blok 534-d7 K1; d6'da 8 alandı). Etiket (`ad:`) sayılmaz.
+    alanlar = dto_alanlari()
+    if not alanlar or len(alanlar) < 20:
+        yasa["V1"].append(f"SKTrainTurDTO alanları okunamadı ({alanlar})")
+        alanlar = alanlar or []
+    for alan in alanlar:
+        izin = IZINLI_SATIR.get(alan, set())
         for l in dk.splitlines():
-            if re.search(r"\b" + alan + r"\b", l) and l.strip() not in izin:
+            if re.search(r"\b" + alan + r"\b(?!\s*:)", l) and l.strip() not in izin:
                 yasa["K"].append(f"SKDefter.swift `{alan}` okuyor (izin dışı): {l.strip()[:100]}")
     # (c) biçimleyici / sözlük / renk yalnız izinli yerlerde
     tur_k = blok(dk, "private struct SKDefterTuru") or ""
@@ -324,6 +464,23 @@ def kapi(yasa: dict[str, list[str]]) -> None:
             yasa["K"].append(f"{d} Localizable: sunumun anahtarı yok: {yok}")
     if len(kullanilan) < 20:
         yasa["V1"].append(f"sunum anahtar sayısı {len(kullanilan)} (< 20)")
+    # (g) gövde çapası — kanonik metinle bütünüyle eşit (Blok 534-d7 K1)
+    for imza, kanon in KANON.items():
+        b = blok(dk, imza)
+        if b is None:
+            yasa["K"].append(f"gövde çapası: `{imza}` yok")
+            continue
+        g, c = duz(b), duz(kanon)
+        if g != c:
+            n = next((i for i, (x, y) in enumerate(zip(g, c)) if x != y), min(len(g), len(c)))
+            yasa["K"].append(f"gövde çapası: `{imza}` kanonik metinden ayrıldı @{n}: «…{g[max(0, n - 30):n + 50]}…»")
+    # (h) N3 — durum rozeti rengi tek tablo: `SKTrainTurDurumu.renk` saf `durumRolu`ndan türer
+    tdk = yorumsuz((TRAIN / "SKTurDurumu.swift").read_text(encoding="utf-8")) if (TRAIN / "SKTurDurumu.swift").is_file() else ""
+    td_b = blok(tdk, "extension SKTrainTurDurumu") or ""
+    if not td_b:
+        yasa["V1"].append("SKTurDurumu.swift `extension SKTrainTurDurumu` yok")
+    elif "var renk: Color { SKDefterSunum.durumRolu(self).renk }" not in duz(td_b) or ".rdl" in td_b:
+        yasa["K"].append("N3: `SKTrainTurDurumu.renk` saf `SKDefterSunum.durumRolu(self).renk` değil (ikinci renk tablosu)")
 
 
 def main() -> int:
