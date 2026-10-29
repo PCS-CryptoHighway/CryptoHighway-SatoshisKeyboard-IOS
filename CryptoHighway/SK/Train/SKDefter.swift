@@ -27,6 +27,9 @@ struct SKDefter: View {
     /// P05 `time` nedeninin süresi — ders sabiti `ROUND_MS`, pilot `mmss(ROUND_MS)` biçiminde (P05-T030:625);
     /// sabit yoksa `nil` → «time» nedeni çizilmez (uydurma süre yok).
     var turSuresi: String? = nil
+    /// P05 kaçırılan tur `expired` nedeninin süresi — ders sabiti `FLAG_MS`, pilot `mmss(FLAG_MS)` (P05-T030:625);
+    /// sabit yoksa `nil` → «expired» nedeni çizilmez.
+    var kararSuresi: String? = nil
 
     var body: some View {
         SKYuzeyKarti(baslik: "LEDGER", dilAnahtari: "sk.train.etiket.defter", bilgi: "train.lesson") {
@@ -36,7 +39,7 @@ struct SKDefter: View {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
                 LazyVStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     ForEach(sirali) { tur in
-                        SKDefterTuru(tur: tur, turSuresi: turSuresi)
+                        SKDefterTuru(tur: tur, turSuresi: turSuresi, kararSuresi: kararSuresi)
                         if tur.id != sirali.last?.id {
                             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                         }
@@ -51,6 +54,7 @@ struct SKDefter: View {
 private struct SKDefterTuru: View {
     let tur: SKTrainTurDTO
     let turSuresi: String?
+    let kararSuresi: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -79,6 +83,9 @@ private struct SKDefterTuru: View {
             }
             if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc, turSuresi: turSuresi) {
                 p05
+            }
+            if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi) {
+                kacan
             }
             if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {
                 p02
@@ -150,7 +157,7 @@ private struct SKP01DefterSatiri: View {
 /// Blok 534-d3 (orkestra K2 — tur başına görünüm pilotun tur başına çizdiği alanı çizer): yön oku (:635/:664
 /// `oklar(r.dir)`), kapanış kartı nedeni (:625 `sebep(r)`, kart başı etiketi) ve BAŞA BAŞ HAREKETİ (:652, yalnız `enter`).
 /// Hepsi sunucunun `sonuc`u (`p05Kaydi` + kapanış); istemci hesaplamaz. Kaçırılan tur pilotta
-/// deftere girmez (:660) — durum rozeti söyler.
+/// deftere girmez (:660) — durum rozeti söyler; nedeni `SKP05KacirmaSatiri` (Blok 534-d4 K2-1).
 private struct SKP05DefterSatiri: View {
     let delayS: Double, delayC: Int, pct: Double?, stopATR: Double, pastATR: Double, atr: Double
     /// Sunucunun `dir` (1 / −1) · `reason` (target · stop · time) · `basaBas` {d, p, x} (yalnız `enter`).
@@ -227,13 +234,7 @@ private struct SKP05DefterSatiri: View {
                 }
             }
             if let neden {
-                HStack {
-                    Spacer(minLength: 0)
-                    Text(verbatim: neden) // pilot kart başı `<span class="lab">${sebep(r)}</span>` (.lab büyük harf, soluk)
-                        .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
-                }
+                SKP05NedenSatiri(metin: neden)
             }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.isaretOtesi", value: "PAST FLAG"),
                              deger: SKSayi.carpan(pastATR, dil: dil, hane: 1...1) + " ATR", degerRengi: .rdlVeri)
@@ -250,17 +251,23 @@ private struct SKP05DefterSatiri: View {
         }
     }
 
-    /// Pilot `sebep(r)` (P05-T030:625) — sunucunun `reason`ı; `time` süresi ders sabiti (yoksa satır yok).
-    /// Sunucunun P05 `reason` kümesi (`tp-sl-tur.ts` `'target' | 'stop' | 'time'`); ham değer ekrana basılmaz.
-    private enum Neden: String { case target, stop, time }
+    /// Pilot `sebep(r)` (P05-T030:625) — sunucunun `reason`ı; `time` süresi ders sabiti ROUND_MS, `expired` süresi
+    /// FLAG_MS (yoksa satır yok). Sunucunun P05 `reason` kümesi: kapanan tur `'target' | 'stop' | 'time'`
+    /// (`tp-sl-tur.ts` `reason =`), kaçırılan tur `'back' | 'expired'` (`kacirildi(alt)`); ham değer ekrana basılmaz.
+    /// `value:` yedekleri katalog baytı (EN, küçük); büyütme rolün işi (pilot `.lab` uppercase).
+    private enum Neden: String { case target, stop, time, back, expired }
 
-    static func nedenMetni(_ reason: String?, turSuresi: String?) -> String? {
+    static func nedenMetni(_ reason: String?, turSuresi: String?, kararSuresi: String? = nil) -> String? {
         switch reason.flatMap(Neden.init(rawValue:)) {
-        case .target: return AppLocale.t("sk.train.p05.sebep.target", value: "TARGET 1:1").buyukHarf(.dil)
-        case .stop: return AppLocale.t("sk.train.p05.sebep.stop", value: "STOP · BACK AT START").buyukHarf(.dil)
+        case .target: return AppLocale.t("sk.train.p05.sebep.target", value: "target 1:1").buyukHarf(.dil)
+        case .stop: return AppLocale.t("sk.train.p05.sebep.stop", value: "stop · back at start").buyukHarf(.dil)
         case .time:
             guard let turSuresi else { return nil }
-            return String(format: AppLocale.t("sk.train.p05.sebep.time", value: "TIME %@"), turSuresi).buyukHarf(.dil)
+            return String(format: AppLocale.t("sk.train.p05.sebep.time", value: "time %@"), turSuresi).buyukHarf(.dil)
+        case .back: return AppLocale.t("sk.train.p05.sebep.back", value: "back at start").buyukHarf(.dil)
+        case .expired:
+            guard let kararSuresi else { return nil }
+            return String(format: AppLocale.t("sk.train.p05.sebep.expired", value: "no decision in %@"), kararSuresi).buyukHarf(.dil)
         case nil: return nil
         }
     }
@@ -270,6 +277,41 @@ private struct SKP05DefterSatiri: View {
         guard let p = pct else { return "—" }
         let g = SKSayi.sayi(p, hane: 0, dil: dil)
         return dil == .tr ? "%" + g : g + "%"
+    }
+}
+
+/// P05 kapanış kartı başının nedeni (P05-T030:635 `<span class="lab" style="margin-left:auto">${sebep(r)}</span>`):
+/// etiket ailesi, büyük harf, soluk, sağa yaslı. Kapanan ve kaçırılan tur aynı rolü aynı bileşenle çizer.
+private struct SKP05NedenSatiri: View {
+    let metin: String
+
+    var body: some View {
+        HStack {
+            Spacer(minLength: 0)
+            Text(verbatim: metin) // pilot kart başı `.lab` (büyük harf, soluk)
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+        }
+    }
+}
+
+/// Kaçırılan P05 turu (`mode == "missed"`, Blok 534-d4 K2-1 ← iniş denetimi 534-d3): pilot defteri bu turu süzer
+/// (:660, sütunlar yok), kapanış kartı ise başında NO DECISION rozeti + nedeni çizer (:635 `sebep(r)`; :625
+/// `back` «başa döndü» · `expired` «mmss(FLAG_MS) içinde karar yok»; `close('missed', …)` :391-392). iOS'ta rozet tur
+/// başlığında (KAÇIRILDI), neden bu satırda; sunucunun `reason`ı (`tp-sl-tur.ts` `kacirildi(alt)`).
+private struct SKP05KacirmaSatiri: View {
+    let neden: String
+
+    init?(sonuc: [String: SKHamJSON]?, kararSuresi: String?) {
+        guard let s = sonuc, s["ders"]?.metinDegeri == "P05", s["mode"]?.metinDegeri == "missed",
+              let neden = SKP05DefterSatiri.nedenMetni(s["reason"]?.metinDegeri, turSuresi: nil, kararSuresi: kararSuresi)
+        else { return nil }
+        self.neden = neden
+    }
+
+    var body: some View {
+        SKP05NedenSatiri(metin: neden)
     }
 }
 

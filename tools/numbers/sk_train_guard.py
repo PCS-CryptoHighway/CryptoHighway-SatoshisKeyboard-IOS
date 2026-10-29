@@ -1052,9 +1052,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and 'neden = Self.nedenMetni(s["reason"]?.metinDegeri, turSuresi: turSuresi)' in p05_defter
             and all(f'case .{r}: return AppLocale.t("sk.train.p05.sebep.{r}"' in p05_defter for r in ("target", "stop"))
             and re.search(r'case \.time:\s*guard let turSuresi else \{ return nil \}\s*return String\(format: AppLocale\.t\("sk\.train\.p05\.sebep\.time"', p05_defter)
-            and p05_defter.count(".buyukHarf(.dil)") >= 4 and "switch reason.flatMap(Neden.init(rawValue:)) {" in p05_defter
-            and "private enum Neden: String { case target, stop, time }" in p05_defter
-            and re.search(r"Text\(verbatim: neden\)\s*\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)", p05_defter)
+            and p05_defter.count(".buyukHarf(.dil)") >= 6 and "switch reason.flatMap(Neden.init(rawValue:)) {" in p05_defter
+            and "private enum Neden: String { case target, stop, time, back, expired }" in p05_defter
+            and "SKP05NedenSatiri(metin: neden)" in p05_defter
+            and re.search(r"Text\(verbatim: metin\)[^\n]*\s*\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)", yapi_of(defter_k, "SKP05NedenSatiri"))
             and 'if mode == "enter", let bd = s["basaBas"]?["d"].sayi, let bp = s["basaBas"]?["p"].sayi {' in p05_defter
             and 'AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move").buyukHarf(.dil),\n                                 deger: SKTrainPlanSatirlari.basaBasMetni(b), degerRengi: .rdlVeri)' in p05_defter
             and 'ders.sabitler["ROUND_MS"]?.deger.sayi.map { SKM3Bicim.sure($0 / 1000) }' in kodlar.get(TRAIN / "SKDersOynatici.swift", "")
@@ -1062,6 +1063,18 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and 'sureS = s["sureS"]?.sayi' in p01_defter
             and 'AppLocale.t("sk.train.p01.sure", value: "TIME") + " " + (sureS.map(SKM3Bicim.sure) ?? "—")' in p01_defter
             and bool(p01_sonuc) and re.search(r"\bsureS:\s*\(c\.zamanMs - d\.girisMs\) / 1000", p01_sonuc.group(0))),
+        # Blok 534-d4 · K2-1 (iniş denetimi 534-d3): kaçırılan tur nedeni `back` · `expired` (pilot :625/:635) — sunucunun
+        # `reason`ı, kapanan turla aynı bileşen; `expired` süresi ders sabiti FLAG_MS (uydurma süre yok).
+        ("K2-1 P05 kaçırılan tur nedeni back · expired (pilot :625 · :635 · :391-392)",
+            "if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi) {" in defter_k
+            and 's["mode"]?.metinDegeri == "missed"' in yapi_of(defter_k, "SKP05KacirmaSatiri")
+            and 'SKP05DefterSatiri.nedenMetni(s["reason"]?.metinDegeri, turSuresi: nil, kararSuresi: kararSuresi)' in yapi_of(defter_k, "SKP05KacirmaSatiri")
+            and "SKP05NedenSatiri(metin: neden)" in yapi_of(defter_k, "SKP05KacirmaSatiri")
+            and 'case .back: return AppLocale.t("sk.train.p05.sebep.back"' in p05_defter
+            and re.search(r'case \.expired:\s*guard let kararSuresi else \{ return nil \}\s*return String\(format: AppLocale\.t\("sk\.train\.p05\.sebep\.expired"[^)]*\), kararSuresi\)', p05_defter)
+            and 'ders.sabitler["FLAG_MS"]?.deger.sayi.map { SKM3Bicim.sure($0 / 1000) }' in kodlar.get(TRAIN / "SKDersOynatici.swift", "")
+            and re.search(r"\bFLAG_MS:\s*\{", tpsl_ts) and "reason: alt" in tpsl_ts
+            and re.search(r"kacirildi\('back'", tpsl_ts) and re.search(r"kacirildi\('expired'", tpsl_ts)),
     ):
         if not kosul:
             h.append(f"T19 ALAN EŞLEME: {ad} yok")
@@ -1101,7 +1114,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/14 (T19) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/15 (T19) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

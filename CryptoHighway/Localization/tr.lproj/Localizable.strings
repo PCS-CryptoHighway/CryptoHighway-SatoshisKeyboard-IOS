@@ -5085,6 +5085,8 @@
 "sk.train.p05.sebep.stop" = "stop · başa döndü";
 "sk.train.p05.sebep.target" = "hedef 1:1";
 "sk.train.p05.sebep.time" = "süre %@";
+"sk.train.p05.sebep.back" = "başa döndü";
+"sk.train.p05.sebep.expired" = "%@ içinde karar yok";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

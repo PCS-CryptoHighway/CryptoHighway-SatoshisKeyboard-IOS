@@ -265,15 +265,24 @@ MUTANTLAR = [
     ("T19-k2-neden-takas", D, 'case .target: return AppLocale.t("sk.train.p05.sebep.target"', 'case .target: return AppLocale.t("sk.train.p05.sebep.stop"'),
     ("T19-k2-neden-kume", D, "case target, stop, time }", "case target, stop, timeout }"),
     ("T19-k2-neden-alan", D, 's["reason"]?.metinDegeri, turSuresi: turSuresi)', 's["mode"]?.metinDegeri, turSuresi: turSuresi)'),
-    ("T19-k2-neden-rol", D, "Text(verbatim: neden) // pilot kart başı", "Text(verbatim: neden.lowercased()) // pilot kart başı"),
-    ("T19-k2-neden-renk", D, "                        .rdlYazi(.etiket)\n                        .foregroundStyle(Color.rdlSoluk)",
-     "                        .rdlYazi(.etiket)\n                        .foregroundStyle(Color.rdlMetin)"),
+    ("T19-k2-neden-rol", D, "Text(verbatim: metin) // pilot kart başı", "Text(verbatim: metin.lowercased()) // pilot kart başı"),
+    ("T19-k2-neden-renk", D, "                .rdlYazi(.etiket)\n                .foregroundStyle(Color.rdlSoluk)",
+     "                .rdlYazi(.etiket)\n                .foregroundStyle(Color.rdlMetin)"),
     ("T19-k2-neden-sure-uydurma", D, "guard let turSuresi else { return nil }", 'let turSuresi = turSuresi ?? "2:00:00"'),
     ("T19-k2-sure-sabiti", T + "SKDersOynatici.swift", 'ders.sabitler["ROUND_MS"]', 'ders.sabitler["FLAG_MS"]'),
     ("T19-k2-basabas-mod", D, 'if mode == "enter", let bd = s["basaBas"]', 'if mode == "pass", let bd = s["basaBas"]'),
     ("T19-k2-basabas-yok", D, "deger: SKTrainPlanSatirlari.basaBasMetni(b), degerRengi: .rdlVeri)", "deger: \"—\", degerRengi: .rdlVeri)"),
     ("T19-k2-p01-sure-alan", D, 'sureS = s["sureS"]?.sayi', 'sureS = s["delayS"]?.sayi'),
     ("T19-k2-p01-sure-yok", D, '(sureS.map(SKM3Bicim.sure) ?? "—")', '"—"'),
+    # Blok 534-d4 · K2-1: kaçırılan tur nedeni back · expired.
+    ("T19-k21-kume", D, "case target, stop, time, back, expired }", "case target, stop, time }"),
+    ("T19-k21-mod", D, 's["mode"]?.metinDegeri == "missed"', 's["mode"]?.metinDegeri == "pass"'),
+    ("T19-k21-takas", D, 'case .back: return AppLocale.t("sk.train.p05.sebep.back"', 'case .back: return AppLocale.t("sk.train.p05.sebep.stop"'),
+    ("T19-k21-sure-sabiti", T + "SKDersOynatici.swift", 'ders.sabitler["FLAG_MS"]', 'ders.sabitler["ROUND_MS"]'),
+    ("T19-k21-sure-uydurma", D, "guard let kararSuresi else { return nil }", 'let kararSuresi = kararSuresi ?? "15:00"'),
+    ("T19-k21-satir-yok", D, "            if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi) {\n                kacan\n            }\n", ""),
+    ("T19-k21-ayri-bilesen", D, "    var body: some View {\n        SKP05NedenSatiri(metin: neden)\n    }",
+     "    var body: some View {\n        Text(verbatim: neden).foregroundStyle(Color.rdlZarar)\n    }"),
 
 ]
 

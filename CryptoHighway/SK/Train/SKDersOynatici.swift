@@ -396,7 +396,9 @@ struct SKDersOynatici: View {
             }
         }
         // Blok 534-d3 K2: P05 «time» nedeninin süresi ders sabitinden (pilot `mmss(ROUND_MS)`); ms → sn birim çevrimi.
-        SKDefter(turlar: sefer.turlar, turSuresi: ders.sabitler["ROUND_MS"]?.deger.sayi.map { SKM3Bicim.sure($0 / 1000) })
+        // Blok 534-d4 K2-1: kaçırılan tur «expired» süresi FLAG_MS (pilot `mmss(FLAG_MS)`, P05-T030:625).
+        SKDefter(turlar: sefer.turlar, turSuresi: ders.sabitler["ROUND_MS"]?.deger.sayi.map { SKM3Bicim.sure($0 / 1000) },
+                 kararSuresi: ders.sabitler["FLAG_MS"]?.deger.sayi.map { SKM3Bicim.sure($0 / 1000) })
     }
 
     private func baglam(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> SKKalipBaglami {
