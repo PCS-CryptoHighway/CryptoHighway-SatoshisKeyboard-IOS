@@ -183,6 +183,11 @@ def main() -> int:
                 yer_ = f"{p.relative_to(KOK)}:{no}"
                 if re.search(r'AppLocale\.t\(\s*"' + re.escape(tam) + '"', s):
                     bulgu.append(f"C2 {yer_} {tam} AppLocale.t ile okunuyor (tekil biçim yok) — AppLocale.plural")
+                # Blok 534-d6 S: saf sunum katmanı (`SKDefterSunum.swift`, SwiftUI'siz) sözlüğü parametre alır —
+                # `soz.cogul("sk…", sayiMetni, n)`; uygulama sözlüğü `AppLocale.plural($0, $1, $2)`ye bağlıdır
+                # (`sk_defter_sunum_534_guard` K (e) çivili). Yalnız o dosyada, yalnız `soz.cogul(`.
+                elif p.name == "SKDefterSunum.swift" and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
+                    continue
                 elif not re.search(r'AppLocale\.(?:plural|cogul)\(\s*(?:tablo:\s*nil,\s*)?"' + re.escape(tam) + '"', s):
                     bulgu.append(f"C2 {yer_} {tam} AppLocale.plural( çağrısı değil")
     # Dinamik anahtar (ternary) satırları: anahtar değişkeninin okunduğu yer cogul olmalı

@@ -193,7 +193,8 @@ MUTANTLAR = [
     ("T16-karne-kaynak", B, 'tur.sonuc?["bolgeler"]?.dizi', 'tur.gorunurDurum?["bolgeler"]?.dizi'),
     ("T16-cizgi-hesap", B, "fiyat: alt, renkHex: renk", "fiyat: alt * 0.999, renkHex: renk"),
     # T17 · canlı satırlar (Blok 534-d)
-    ("T17-hesap-basabas", CS, "SKSayi.sayi(b.p, hane: 2, dil: dil)", "SKSayi.sayi(b.p * 100, hane: 2, dil: dil)"),
+    # Blok 534-d6 S: `basaBasMetni` saf katmanda (`SKDefterSunum`), canlı satır onu çağırır — çapa oraya taşındı, aynı yasa.
+    ("T17-hesap-basabas", DS, "SKSayi.sayi(b.p, hane: 2, dil: dil)", "SKSayi.sayi(b.p * 100, hane: 2, dil: dil)"),
     ("T17-hesap-cagri", K, "basaBas: (p.basaBas.d, p.basaBas.p, p.basaBas.x))\n                }",
      "basaBas: (p.basaBas.d, p.basaBas.p - 1, p.basaBas.x))\n                }"),
     ("T17-hesap-bolge", B, "deger: SKSanalDolar.fiyat(z.tutmaEsigi, dil: dil))", "deger: SKSanalDolar.fiyat(z.tutmaEsigi * 1.001, dil: dil))"),

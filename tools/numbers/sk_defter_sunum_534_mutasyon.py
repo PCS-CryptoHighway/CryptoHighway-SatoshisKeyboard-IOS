@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — `sk_defter_sunum_534_guard` (DAVRANIŞ) gerçekten görüyor mu (Blok 534-d6 T/K)
+
+İniş denetimlerinin karşı-örnekleri — 534-d4 A1–A16 (`DENETIM-INIS-534-d4-2026-10-29.md` §2) ve 534-d5 B1–B28
+(`DENETIM-INIS-534-d5-2026-10-29.md` §2) — SAF SUNUM KATMANINA ve View kapısına uyarlanır; her biri YALNIZ davranış
+nöbetiyle (swiftc fikstür + K kapısı) ölmek zorundadır (`sk_train_guard` burada koşmaz: alt dize nöbeti olmadan da
+anlam kanıtlanıyor mu?). Saf katman dışındaki sınıflar (A3 oynatıcı sabiti · A4/A5 geri sayım · A12 karne birimi ·
+B13 oynatıcı süresi) `sk_train_mutasyon`dadır (orada iki nöbet birlikte koşar) — burada ADIYLA anılır, sayılmaz.
+
+B14 (tablo + kod birlikte: fikstür beklentisi + Swift aynı anda değişir) tasarım sınırıdır: davranış nöbeti tek başına
+göremez (NOT); `sk_train_mutasyon`da ROL tablosu yakalar. Burada koşulur ve «kaçtı (beklenen)» diye yazılır.
+
+Kaynak ağacın GEÇİCİ kopyası (`sk_train_mutasyon.kopya`) bozulur, nöbet `SK_TRAIN_KOK=<kopya>` ile koşar. Depoya YAZILMAZ.
+(Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sk_train_mutasyon import D, DS, kopya  # noqa: E402
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/sk_defter_sunum_534_guard.py"
+FIK = "tools/numbers/sk_defter_sunum_534_fikstur.json"
+
+P01ATR = '"ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),\n            SKDefterParca(metin: soz.t("sk.train.p01.sure"'
+P02ATR = '"ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),\n            ], sag: [\n                SKDefterParca(metin: neden'
+KACAN_CAGRI = "        satirlar += p05KacirmaSatirlari(g.sonuc, kararSuresiMs: kararSuresiMs, kacirma: rozet.kacirma, sozluk: soz)\n"
+
+# (ad, dosya, eski, yeni, beklenen) — beklenen: "olur" (ölmeli) · "NOT" (tasarım sınırı, kaçması beklenir).
+MUTANTLAR = [
+    # ─── 534-d5 B sınıfı (sekiz tek taraflı kaçan + B7/B13/B15/B16/B23/B25/B27/B28) ───
+    ("B1-yeni-bilesen-ad", D,
+     ("            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in", "/// Dolum: `BUY"),
+     ("            if let ek = SKKacirmaEkSatiri(sonuc: tur.sonuc) {\n                ek\n            }\n"
+      "            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in",
+      'private struct SKKacirmaEkSatiri: View {\n    let metin: String\n\n    init?(sonuc: [String: SKHamJSON]?) {\n'
+      '        guard let s = sonuc, s["ders"]?.metinDegeri == "P02" else { return nil }\n'
+      '        metin = AppLocale.t("sk.train.p05.sebep.back", value: "back at start")\n    }\n\n'
+      '    var body: some View {\n        Text(verbatim: metin)\n            .rdlYazi(.etiket)\n            .foregroundStyle(Color.rdlAmber)\n    }\n}\n\n'
+      '/// Dolum: `BUY'), "olur"),
+    ("B2-skp-ad-failable-degil", D,
+     ("            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in", "/// Dolum: `BUY"),
+     ("            SKP05EkSatiri(sonuc: tur.sonuc)\n            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in",
+      'private struct SKP05EkSatiri: View {\n    let s: [String: SKHamJSON]?\n\n    init(sonuc: [String: SKHamJSON]?) {\n        s = sonuc\n    }\n\n'
+      '    var body: some View {\n        Text(verbatim: AppLocale.t("sk.train.p05.sebep.back", value: "back at start"))\n'
+      '            .rdlYazi(.etiket)\n            .foregroundStyle(Color.rdlAmber)\n    }\n}\n\n/// Dolum: `BUY'), "olur"),
+    ("B3-parantezli-okuma", DS, 'let pastATR = s["pastATR"]?.sayi', 'let pastATR = (s["stopATR"])?.sayi', "olur"),
+    ("B4-flatmap-okuma", DS, 'let stopATR = s["stopATR"]?.sayi', 'let stopATR = s["pastATR"].flatMap { $0.sayi }', "olur"),
+    ("B5-ad-takasi", DS, 'let stopATR = s["stopATR"]?.sayi,\n              let pastATR = s["pastATR"]?.sayi,',
+     'let pastATR = s["stopATR"]?.sayi,\n              let stopATR = s["pastATR"]?.sayi,', "olur"),
+    ("B6-sksayi-kullanilmaz-p02", DS,
+     "SKDefterParca(metin: Self.yuzde(SKSayi.sayi(riskYuzde, hane: 1, dil: dil), dil: dil), rol: .govde",
+     'SKDefterParca(metin: { let _ = SKSayi.sayi(riskYuzde, hane: 1, dil: dil); return Self.yuzde(String(format: "%.2f", riskYuzde), dil: dil) }(), rol: .govde', "olur"),
+    ("B7-sure-skm3-kullanilmaz-p01", DS, '(sureS.map(SKM3Bicim.gecen) ?? "—")',
+     '(sureS.map { let _ = SKM3Bicim.gecen($0); return String(Int($0)) + "s" } ?? "—")', "olur"),
+    ("B8-rozet-kalip-dali", DS,
+     '        if ders == "P01", g.durum == .kapandi, let res = g.sonuc?["res"]?.metinDegeri, res == "TP" || res == "SL" {',
+     '        if g.kalip == .sinyalSeferi, g.durum == .kapandi {\n'
+     '            return (rozet(soz.t("sk.train.p05.kararYok", "NO DECISION"), .soluk), nil)\n        }\n'
+     '        if ders == "P01", g.durum == .kapandi, let res = g.sonuc?["res"]?.metinDegeri, res == "TP" || res == "SL" {', "olur"),
+    ("B9-kacirma-kapisi-genis", DS, 's["mode"]?.metinDegeri == "missed" else { return [] }',
+     '(s["mode"]?.metinDegeri == "missed" || s["mode"]?.metinDegeri == "pass") else { return [] }', "olur"),
+    # B14: kod + fikstürün HER P02 satırı (TR «ATR $33», EN «ATR $7») birlikte → davranış nöbeti tek başına göremez (NOT).
+    ("B14-tablo-kod-birlikte-p02-atr-amber", (DS, FIK, FIK),
+     (P02ATR, '{"m": "ATR $33", "r": "veri", "n": true}', '{"m": "ATR $7", "r": "veri", "n": true}'),
+     (P02ATR.replace("rol: .veri", "rol: .amber"), '{"m": "ATR $33", "r": "amber", "n": true}', '{"m": "ATR $7", "r": "amber", "n": true}'), "NOT"),
+    ("B15-rozet-p01-renk-degiskene", DS, 'res == "TP" ? .veri : .zarar), nil)',
+     '{ let tp: SKDefterRol = res == "TP" ? .zarar : .veri; return tp }()), nil)', "olur"),
+    ("B16-p05-atr-renk-degiskene", DS, '"ATR $" + SKSayi.sayi(atr, hane: atr >= 100 ? 0 : 2, dil: dil), rol: .veri',
+     '"ATR $" + SKSayi.sayi(atr, hane: atr >= 100 ? 0 : 2, dil: dil), rol: { let veri: SKDefterRol = .amber; return veri }()', "olur"),
+    ("B23-p01-atr-fiyat", DS, P01ATR, P01ATR.replace("SKSayi.sayi(atr, hane: 0, dil: dil)", "SKSayi.fiyatSayisi(atr, dil: dil)"), "olur"),
+    ("B25-baslik-net-govde", DS, "rol: yonRolu(usd), sayisal: true))", "rol: .govde, sayisal: true))", "olur"),
+    ("B27-tur-suresi-gecis", DS, "satirlar += p05Satirlari(g.sonuc, turSuresiMs: turSuresiMs, sozluk: soz)",
+     "satirlar += p05Satirlari(g.sonuc, turSuresiMs: turSuresiMs ?? kararSuresiMs, sozluk: soz)", "olur"),
+    ("B28-kacirma-rozeti-basliga", DS, (KACAN_CAGRI, "        sag.append(rozet)\n"),
+     (KACAN_CAGRI.replace("kacirma: rozet.kacirma", "kacirma: nil"),
+      "        sag.append(rozet)\n        if g.durum == .kacirildiHata || g.durum == .kacirildiGecerli {\n"
+      "            sag.append(SKDefterParca(metin: soz.t(g.durum.metinAnahtari.0, g.durum.metinAnahtari.1), rol: .soluk, bicim: .rozet))\n        }\n"), "olur"),
+    # ─── 534-d4 A sınıfı (saf katmanda olanlar; A3 · A4 · A5 · A12 `sk_train_mutasyon`da) ───
+    ("A1-kacirma-ders", DS, 'guard let s = sonuc, s["ders"]?.metinDegeri == "P05", s["mode"]?.metinDegeri == "missed"',
+     'guard let s = sonuc, s["ders"]?.metinDegeri == "P02", s["mode"]?.metinDegeri == "missed"', "olur"),
+    ("A2-neden-ham-takas", DS, "enum Neden: String { case target, stop, time, back, expired }",
+     'enum Neden: String { case target, stop, time, back = "expired", expired = "back" }', "olur"),
+    ("A6-p02-risk-renk", DS, "SKDefterParca(metin: Self.yuzde(SKSayi.sayi(riskYuzde, hane: 1, dil: dil), dil: dil), rol: .govde",
+     "SKDefterParca(metin: Self.yuzde(SKSayi.sayi(riskYuzde, hane: 1, dil: dil), dil: dil), rol: .amber", "olur"),
+    ("A7-p02-atr-hane", DS, P02ATR, P02ATR.replace("hane: 0", "hane: 2"), "olur"),
+    ("A8-pct-pastATR-bosluk", DS, 's["pct"]?.sayi.map', 's[ "pastATR" ]?.sayi.map', "olur"),
+    ("A9-basabas-demet", DS, 'basaBasMetni((bd, bp, s["basaBas"]?["x"].sayi), dil: dil)', 'basaBasMetni((bp, bd, s["basaBas"]?["x"].sayi), dil: dil)', "olur"),
+    ("A10-neden-aile", DS, ".sutunlar(sol: [], sag: [SKDefterParca(metin: metin, rol: .etiket)])",
+     ".sutunlar(sol: [], sag: [SKDefterParca(metin: metin, rol: .soluk)])", "olur"),
+    ("A11-back-kucuk", DS, 'case .back: return soz.buyukHarf(soz.t("sk.train.p05.sebep.back", "back at start"))',
+     'case .back: return soz.t("sk.train.p05.sebep.back", "back at start")', "olur"),
+    ("A13-defter-ust-takas", D, "SKDefterSunum.tur(SKDefterTurGirdisi(tur), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,",
+     "SKDefterSunum.tur(SKDefterTurGirdisi(tur), turSuresiMs: kararSuresiMs, kararSuresiMs: turSuresiMs,", "olur"),
+    ("A14-kacirma-mod-genis", DS, 's["mode"]?.metinDegeri == "missed" else { return [] }', 's["mode"]?.metinDegeri != "enter" else { return [] }', "olur"),
+    ("A15-p01-sure-carpan", DS, '(sureS.map(SKM3Bicim.gecen) ?? "—")', '(sureS.map { SKM3Bicim.gecen($0 * 60) } ?? "—")', "olur"),
+    ("A16-dir-th", DS, 'let atr = s["atr"]?.sayi, let dir = s["dir"]?.sayi else { return [] }',
+     'let atr = s["atr"]?.sayi, let dir = s["th"]?.sayi else { return [] }', "olur"),
+    # ─── saf katman kendi sınıfı: rol → renk tablosu (K), sözlük, C1′ ───
+    ("K-rol-renk-tablosu-takas", D, "        case .veri: return .rdlVeri\n        case .zarar: return .rdlZarar",
+     "        case .veri: return .rdlZarar\n        case .zarar: return .rdlVeri", "olur"),
+    ("K-view-kendi-rengi", D, "SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: rol.renk)",
+     "SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: deger.hasPrefix(\"-\") ? Color.rdlZarar : rol.renk)", "olur"),
+    ("K-sozluk-buyuk-harf-kod", D, "buyukHarf: { $0.buyukHarf(.dil) })", "buyukHarf: { $0.buyukHarf(.kod) })", "olur"),
+    ("C1p-dirsiz-satir-duser", DS, "return sol.isEmpty && sag.isEmpty ? [] : [.sutunlar(sol: sol, sag: sag)]",
+     "return sol.count < 2 ? [] : [.sutunlar(sol: sol, sag: sag)]", "olur"),
+    ("T-sifir-net-kirmizi", DS, "net >= 0 ? rozet(", "net > 0 ? rozet(", "olur"),
+    ("T-p01-acik-kilitli-dusuk", DS, 'if g.karar["ders"]?.metinDegeri == "P01", g.durum == .acik {',
+     'if g.karar["ders"]?.metinDegeri == "P01", g.durum == .bekliyor {', "olur"),
+]
+
+
+def kos(td: Path) -> int:
+    return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True,
+                          env={**os.environ, "SK_TRAIN_KOK": str(td)}).returncode
+
+
+def main() -> int:
+    kotu = 0
+    not_kacan = 0
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        kopya(td)
+        (td / FIK).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KOK / FIK, td / FIK)  # nöbet fikstürü SK_TRAIN_KOK altında bulursa onu okur (B14)
+        r = kos(td)
+        print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış kopya) → çıkış {r}")
+        kotu += r != 0
+        for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            dosyalar = dosya if isinstance(dosya, tuple) else (dosya,)
+            ciftler = list(zip(eski, yeni)) if isinstance(eski, tuple) else [(eski, yeni)]
+            # Fikstür mutantı (B14): nöbet fikstürü `SK_TRAIN_KOK/tools/numbers/` altında bulur → kopya bozulur, depo değil.
+            asil: dict[Path, str] = {}
+            for f in dosyalar:
+                p = td / f
+                asil[p] = p.read_text(encoding="utf-8")
+            bozuk = dict(asil)
+            tamam = True
+            for (e, y), f in zip(ciftler, list(dosyalar) * len(ciftler)):
+                p = td / f
+                if e not in bozuk[p]:
+                    tamam = False
+                    break
+                bozuk[p] = bozuk[p].replace(e, y, 1)
+            if not tamam:
+                print(f"🔴 {ad}: ÇAPA YOK")
+                kotu += 1
+                continue
+            try:
+                for p, m in bozuk.items():
+                    p.write_text(m, encoding="utf-8")
+                r = kos(td)
+            finally:
+                for p, m in asil.items():
+                    p.write_text(m, encoding="utf-8")
+            if beklenen == "NOT":
+                not_kacan += r == 0
+                print(f"{'ⓘ kaçtı (beklenen, tasarım sınırı)' if r == 0 else '✅ öldü (beklenmiyordu)'} {ad} → çıkış {r}")
+                continue
+            print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
+            kotu += r != 1
+    sayilan = sum(1 for m in MUTANTLAR if m[4] != "NOT")
+    print(f"{'✅' if kotu == 0 else '🔴'} MUTASYON {sayilan + 1 - kotu}/{sayilan + 1} (+ NOT {len(MUTANTLAR) - sayilan}: kaçan {not_kacan})")
+    return 1 if kotu else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

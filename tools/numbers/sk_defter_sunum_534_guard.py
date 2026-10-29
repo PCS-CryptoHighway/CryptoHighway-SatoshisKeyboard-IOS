@@ -51,7 +51,8 @@ SUNUM = TRAIN / "SKDefterSunum.swift"
 DEFTER = TRAIN / "SKDefter.swift"
 BURASI = Path(__file__).resolve().parent
 PROBE = BURASI / "sk_defter_sunum_534_probe.swift"
-FIKSTUR = BURASI / "sk_defter_sunum_534_fikstur.json"
+# Fikstür: mutasyon kopyasında (`SK_TRAIN_KOK/tools/numbers/…`) varsa o, yoksa buradaki (B14 türü tablo+kod mutantı için).
+FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_defter_sunum_534_fikstur.json", BURASI / "sk_defter_sunum_534_fikstur.json") if p.is_file())
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 # Tam derlenen çekirdek (sk_sayi_vektor_guard ile aynı küme + BuyukHarf).
 CEKIRDEK = [UYG / "SK/Cekirdek/SKSayi.swift", UYG / "SK/Cekirdek/SKSanalDolar.swift", UYG / "SK/Cekirdek/SKKlavyeMerdiveni.swift",

@@ -371,7 +371,9 @@ enum SKDefterSunum {
 
     /// Pilot P05-T030:651 `+$d · p% · x ATR` (ATR yoksa iki parça); P02 aynı biçim (`basaBas{hareket,yuzde,atrKati}`).
     static func basaBasMetni(_ b: (d: Double, p: Double, x: Double?), dil: SKParaDili) -> String {
-        var parca = [SKSanalDolar.pnl(b.d, dil: dil), yuzde(SKSayi.sayi(b.p, hane: 2, dil: dil), dil: dil)]
+        // Yüzde PnL yüzdesi değil, başa baş HAREKETİNİN yüzdesi (pilot :651 `p%`) — `sk_pnl_renk` R4b: tutarla ayrı satırda.
+        let g = yuzde(SKSayi.sayi(b.p, hane: 2, dil: dil), dil: dil)
+        var parca = [SKSanalDolar.pnl(b.d, dil: dil), g]
         if let x = b.x { parca.append(SKSayi.carpan(x, dil: dil) + " ATR") }
         return parca.joined(separator: " · ")
     }

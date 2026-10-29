@@ -248,7 +248,10 @@ def muaf_mi(anahtar, sozluk):
 # ayna tazelendi) istisna BAYAT sayılır ve nöbet kırmızıya döner.
 # KAPANDI (dalga-10a, 2026-10-03): Server 935f55a2 "Not yet:/Henüz değil:" yazdı,
 # ayna tazelendi, iki istisna bayatladı ve silindi. Mekanizma kalır.
-D5_AYNA_ISTISNASI = {}
+# AÇILDI (Blok 534-d6 Ek, 2026-10-29; orkestra 534-d5 b): `sk.train.p01.kilitli` P01 AÇIK TUR BİLETİNİN rozeti
+# (pilot P01-T024:666 `CK.t('LOCKED','KİLİTLİ')`, `rozet veri`) — kapı/ders kilidi değil, oyuncunun kilitlediği bilet
+# (START locks this ticket). Üçlü dar: değer değişirse bayat → kırmızı. Server tarafı `sk-train-etiket` aynı adlı istisna.
+D5_AYNA_ISTISNASI = {("en", "sk.train.p01.kilitli"): "LOCKED", ("tr", "sk.train.p01.kilitli"): "KİLİTLİ"}
 
 
 def d5(dil, ciftler):

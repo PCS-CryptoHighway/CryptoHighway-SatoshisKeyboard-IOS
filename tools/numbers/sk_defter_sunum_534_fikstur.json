@@ -119,7 +119,8 @@
     {
       "ad": "p05-enter-time-sabitsiz-tr",
       "dil": "tr",
-      "pilot": "P05-T030:625 time — ROUND_MS yoksa neden satırı YOK (uydurma süre yok); :635 YEŞİL",
+      "pilot": "P05-T030:625 time — ROUND_MS yoksa neden satırı YOK (uydurma süre yok; FLAG_MS varken bile — B27); :635 YEŞİL",
+      "kararSuresiMs": 900000,
       "tur": {
         "sira": 7, "sembol": "SOLUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 1,
         "karar": {"ders": "P05"},
