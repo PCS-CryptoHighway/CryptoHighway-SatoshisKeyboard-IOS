@@ -13,6 +13,8 @@ B14 (tablo + kod birlikte: fikstür beklentisi + Swift aynı anda değişir) tas
 göremez (NOT); `sk_train_mutasyon`da ROL tablosu yakalar. Burada koşulur ve «kaçtı (beklenen)» diye yazılır.
 Blok 534-d7: fikstüre üçüncü P02 turu (`p02-net-ayrik-en`, F) girdiğinden B14'ün iki satırlık fikstür değişikliği artık
 o turu kapsamıyor → B14 ÖLÜR («öldü (beklenmiyordu)»); NOT etiketi tasarım sınırını anlatmak için kalır.
+Blok 534-d8: denetçinin d7 kaçanları Y1 Y2 Y3 Y4 Y5 Y9 Y16 (+ kendi Y1b Y1c Y2b Y4b) — dize-duyarlı `yorumsuz`, satır başı +
+tam bir bulunuş `blok`, dolum/funding KANON, çağıran tam satır çapası; hepsi davranış nöbetiyle ölür.
 Blok 534-d7 K1: View gövdesi nöbetteki KANON metnine çivili (V1–V11 · K1 ölür); bilerek değişiklik KANON'u da
 günceller (tablo + kod birlikte = NOT sınıfı; nöbet dosyası kopyalanmadığından burada koşulamaz, adıyla anılır).
 
@@ -34,6 +36,12 @@ from sk_train_mutasyon import D, DS, TD, kopya  # noqa: E402
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/sk_defter_sunum_534_guard.py"
 FIK = "tools/numbers/sk_defter_sunum_534_fikstur.json"
+OYN = "CryptoHighway/SK/Train/SKDersOynatici.swift"
+YENI = "CryptoHighway/SK/Train/SKDefterSuzgec.swift"  # Y9: mutantın yarattığı yeni dosya (sonra silinir)
+sys.path.insert(0, str(KOK / "tools/numbers"))
+import sk_defter_sunum_534_guard as G  # noqa: E402  (Y1 yemi: KANON metni)
+
+KANON_SKDEFTER = G.KANON["struct SKDefter: View"].strip()
 
 P01ATR = '"ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),\n            SKDefterParca(metin: soz.t("sk.train.p01.sure"'
 P02ATR = '"ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),\n            ], sag: [\n                SKDefterParca(metin: neden'
@@ -152,6 +160,32 @@ MUTANTLAR = [
     ("N3-ikinci-kopya-ayrisan", TD, "    var renk: Color { SKDefterSunum.durumRolu(self).renk }",
      "    var renk: Color { self == .bekliyor ? .rdlZarar : SKDefterSunum.durumRolu(self).renk }", "olur"),
     ("N3-saf-tablo-bekliyor", DS, "        case .bekliyor: return .amber", "        case .bekliyor: return .zarar", "olur"),
+    # ─── Blok 534-d8: denetçinin d7 kaçanları (`DENETIM-INIS-534-d7` §2; K1-s · Y3/Y4 · Y5/Y9) — hepsi davranış nöbetiyle ───
+    # Y1 yem: KANON metni bir `"""` literalinde dosyanın başında, gerçek gövde son turu düşürür (önce gerçek gövde bozulur).
+    ("Y1-yem-dize-ilk-bulus", (D, D), ("ForEach(sirali) { tur in", "struct SKDefter: View {\n"),
+     ("ForEach(sirali.dropLast()) { tur in", 'private let _kanonYedek = """\n' + KANON_SKDEFTER + '\n"""\n\nstruct SKDefter: View {\n'), "olur"),
+    # Y1c denetçi betiğinin sırası: yem önce eklenir, `dropLast` yemin kendisine düşer (gerçek gövde aynı) — ölü üst düzey dize.
+    ("Y1c-yem-dize-olu-bildirim", (D, D), ("struct SKDefter: View {\n", "ForEach(sirali) { tur in"),
+     ('private let _kanonYedek = """\n' + KANON_SKDEFTER + '\n"""\n\nstruct SKDefter: View {\n', "ForEach(sirali.dropLast()) { tur in"), "olur"),
+    ("Y1b-ikinci-bulus-if-false", D, "struct SKDefter: View {\n",
+     "#if false\n" + KANON_SKDEFTER + "\n#endif\n\nstruct SKDefter: View {\n", "olur"),
+    ("Y2-yorum-dize-icinde", D, 'dilAnahtari: "sk.train.etiket.defter", bilgi:', 'dilAnahtari: "sk.train.etiket.defter/*" + "*/", bilgi:', "olur"),
+    ("Y2b-satir-yorumu-dize-icinde", D, 'baslik: "LEDGER",', 'baslik: "LEDGER//",', "olur"),
+    ("Y3-funding-kucuk-harf", D, "Text(verbatim: Self.etiket)\n", "Text(verbatim: Self.etiket.lowercased())\n", "olur"),
+    ("Y4-dolum-fiyat-adet-takas", D, 'Text(verbatim: fiyat + " × " + adet)', 'Text(verbatim: adet + " × " + fiyat)', "olur"),
+    ("Y4b-dolum-adet-metni-ham", D, "return SKCoinPara.adetMetni(d, dil: AppLocale.paraDili)", "return adet", "olur"),
+    ("Y5-oynatici-kapanan-suzer", OYN, "SKDefter(turlar: sefer.turlar, turSuresiMs:",
+     "SKDefter(turlar: sefer.turlar.filter { $0.durum != .kapandi }, turSuresiMs:", "olur"),
+    ("Y9-yeni-dosya-sarmal", (YENI, OYN), ("", "SKDefter(turlar: sefer.turlar, turSuresiMs:"),
+     ("import SwiftUI\n\nstruct SKDefterSuzgec: View {\n    let turlar: [SKTrainTurDTO]\n    var turSuresiMs: Double? = nil\n"
+      "    var kararSuresiMs: Double? = nil\n    var body: some View {\n"
+      "        SKDefter(turlar: turlar.filter { $0.durum == .acik }, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs)\n    }\n}\n",
+      "SKDefterSuzgec(turlar: sefer.turlar, turSuresiMs:"), "olur"),
+    ("Y16-turdurumu-yem-ikinci-extension", (TD, TD),
+     ("    var renk: Color { SKDefterSunum.durumRolu(self).renk }\n", "extension SKTrainSeferDurumu {"),
+     ('    static let _kanon = "var renk: Color { SKDefterSunum.durumRolu(self).renk }"\n',
+      "extension SKTrainTurDurumu {\n    var renk: Color { self == .bekliyor ? Color.red : SKDefterSunum.durumRolu(self).renk }\n}\n\n"
+      "extension SKTrainSeferDurumu {"), "olur"),
 ]
 
 
@@ -175,14 +209,18 @@ def main() -> int:
             dosyalar = dosya if isinstance(dosya, tuple) else (dosya,)
             ciftler = list(zip(eski, yeni)) if isinstance(eski, tuple) else [(eski, yeni)]
             # Fikstür mutantı (B14): nöbet fikstürü `SK_TRAIN_KOK/tools/numbers/` altında bulur → kopya bozulur, depo değil.
-            asil: dict[Path, str] = {}
+            # Blok 534-d8 Y9: kopyada olmayan dosya (`asil` None) mutantla yaratılır (eski "" → yeni içerik), sonra silinir.
+            asil: dict[Path, str | None] = {}
             for f in dosyalar:
                 p = td / f
-                asil[p] = p.read_text(encoding="utf-8")
-            bozuk = dict(asil)
+                asil[p] = p.read_text(encoding="utf-8") if p.is_file() else None
+            bozuk = {p: (m or "") for p, m in asil.items()}
             tamam = True
             for (e, y), f in zip(ciftler, list(dosyalar) * len(ciftler)):
                 p = td / f
+                if e == "" and asil[p] is None:
+                    bozuk[p] = y
+                    continue
                 if e not in bozuk[p]:
                     tamam = False
                     break
@@ -197,7 +235,10 @@ def main() -> int:
                 r = kos(td)
             finally:
                 for p, m in asil.items():
-                    p.write_text(m, encoding="utf-8")
+                    if m is None:
+                        p.unlink(missing_ok=True)
+                    else:
+                        p.write_text(m, encoding="utf-8")
             if beklenen == "NOT":
                 not_kacan += r == 0
                 print(f"{'ⓘ kaçtı (beklenen, tasarım sınırı)' if r == 0 else '✅ öldü (beklenmiyordu)'} {ad} → çıkış {r}")

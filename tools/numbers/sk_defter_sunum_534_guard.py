@@ -31,6 +31,10 @@
      değişiklik KANON'u da günceller (tablo + kod birlikte = NOT sınıfı). (b) model alanı listesi `SKTrainTurDTO`nun
      BÜTÜN alanları (DTO'dan türetilir). (h) N3: `SKTrainTurDurumu.renk` = `SKDefterSunum.durumRolu(self).renk`
      (tek tablo; ikinci renk kopyası yok).
+     Blok 534-d8 K1-s: `yorumsuz()` Swift sözcük çözümleyicisiyle dize-duyarlı (dize içindeki `//` `/*` korunur);
+     `blok()` imzayı yalnız KODda (dize/yorum maskeli) satır başında arar; (a) üst düzey `let/var/func` yasak; KANON imzası ve `extension SKTrainTurDurumu`
+     dosyada TAM BİR kez (iki bulunuş → kırmızı). KANON'a `SKDolumSatiri` · `SKTrainDolumDTO` · `SKFundingSatiri`
+     eklendi (Y3/Y4). (i) çağıran: `SKDefter(` uygulamada tek çağrı (`SKDersOynatici`), iki satırı tam çapalı (Y5/Y9).
   V1 VAKUM — kaynaklar okunur, fikstür ≥ 20 tur, her kesilen yapı bulunur, Server kökü çözülür; yoksa
      ÖLÇÜLEMEDİ (2).
 Server kökü `tools/ortak/sunucu_kok` (tek kapı). Koşum: python3 tools/numbers/sk_defter_sunum_534_guard.py
@@ -91,9 +95,9 @@ DEFTER_YAPILAR = {
     "private struct SKDefterTuru": "saf satırları + dolum + funding çizer",
     "private struct SKDefterSatirGorunumu": "satır: sütunlar / kotasyon",
     "private struct SKDefterParcaGorunumu": "parça: rozet / yazı",
-    "private struct SKDolumSatiri": "dolum satırı (SKTrainDolumDTO; S kapsamı dışı, KARAR 41 öncesi)",
+    "private struct SKDolumSatiri": "dolum satırı (SKTrainDolumDTO; S kapsamı dışı, KARAR 41 öncesi; gövde çapası d8)",
     "extension SKTrainDolumDTO": "adet metni (Blok 534-f)",
-    "struct SKFundingSatiri": "P08 funding satırı (KARAR 41; S kapsamı dışı)",
+    "struct SKFundingSatiri": "P08 funding satırı (KARAR 41; S kapsamı dışı; gövde çapası d8)",
 }
 
 
@@ -207,7 +211,91 @@ private struct SKDefterParcaGorunumu: View {
         }
     }
 }""",
+    # Blok 534-d8 Y3/Y4: aynı dosyanın iki kanıt satırı (dolum · P08 funding; S kapsamı dışı) da gövde çapasında.
+    "private struct SKDolumSatiri": r"""
+private struct SKDolumSatiri: View {
+    let dolum: SKTrainDolumDTO
+    var body: some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Text(verbatim: yon)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(dolum.yon == .alis ? Color.rdlVeri : Color.rdlZarar)
+                .skTekSatir()
+            Text(verbatim: fiyat + " × " + adet)
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlMetin)
+                .skTekSatir()
+            Spacer(minLength: 0)
+            Text(verbatim: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@").replacingOccurrences(of: "%@", with: SKTrainPara.metin(dolum.ucretP1x)))
+                .rdlYazi(.etiket)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+        }
+    }
+    private var yon: String {
+        dolum.yon == .alis
+            ? AppLocale.t("sk.m3.piyasa.emir.al", value: "BUY")
+            : AppLocale.t("sk.m3.piyasa.emir.sat", value: "SELL")
+    }
+    private var fiyat: String {
+        guard let p = Double(dolum.fiyat), p.isFinite else { return dolum.fiyat }
+        return SKSanalDolar.fiyat(p, dil: AppLocale.paraDili)
+    }
+    private var adet: String { dolum.adetMetni }
+}""",
+    "extension SKTrainDolumDTO": r"""
+extension SKTrainDolumDTO {
+    var adetMetni: String {
+        guard let d = SKCoinPara.ondalik(adet) else { return adet }
+        return SKCoinPara.adetMetni(d, dil: AppLocale.paraDili)
+    }
+}""",
+    "struct SKFundingSatiri": r"""
+struct SKFundingSatiri: View {
+    static var etiket: String { AppLocale.t("sk.train.etiket.funding", value: "FUNDING") }
+    let satir: [String: SKHamJSON]
+    var body: some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Text(verbatim: Self.etiket)
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            if let an = anMetni {
+                Text(verbatim: an)
+                    .rdlYazi(.etiket)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+            }
+            if let oran = satir["oran"]?.sayi {
+                Text(verbatim: SKSanalDolar.yuzde(oran * 100, dil: AppLocale.paraDili))
+                    .rdlYazi(.etiket)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+            }
+            Spacer(minLength: 0)
+            if let tutar = satir.p1x("tutarP1x") {
+                Text(verbatim: SKTrainPara.pnl(tutar))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(SKTrainPara.renk(tutar))
+                    .skTekSatir()
+            }
+        }
+    }
+    private var anMetni: String? {
+        guard let ms = satir["anMs"]?.sayi, ms.isFinite else { return nil }
+        return SKM3Istemci.utc(Date(timeIntervalSince1970: ms / 1000)) + " UTC"
+    }
+}""",
 }
+# (i) Blok 534-d8 Y5/Y9: defterin TEK çağıranı — `SKDersOynatici` çağrı satırları tam satır (strip) çapası.
+OYNATICI = TRAIN / "SKDersOynatici.swift"
+CAGRI_SATIRLARI = ('SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,',
+                   'kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi)')
 # K (b) DTO alanı okuma: izinli satırlar (tablo). Alan listesi `SKTrainTurDTO`dan türer; burada olmayan alan HİÇ okunamaz.
 IZINLI_SATIR = {
     "id": {"if tur.id != sirali.last?.id {"},
@@ -248,7 +336,8 @@ def dengeli(t: str, i: int, ac: str = "{", kapa: str = "}") -> str:
     return t[i:]
 
 
-def blok(kaynak: str, imza: str) -> str | None:
+def blok_ts(kaynak: str, imza: str) -> str | None:
+    """TypeScript (Server) kaynakları: ilk bulunuş (Swift sözcük çözümleyicisi TS dizelerini bilmez)."""
     i = kaynak.find(imza)
     if i < 0:
         return None
@@ -256,9 +345,123 @@ def blok(kaynak: str, imza: str) -> str | None:
     return kaynak[i:j] + dengeli(kaynak, j)
 
 
+# ─── Swift sözcük çözümleyicisi (Blok 534-d8 K1-s) ───────────────────────────────────────────────────────────
+# Dize literali (`"…"` · `"""…"""` · `#"…"#`, `\(…)` araya sokma dahil) ve yorum (`//` · iç içe `/* */`) ayrı parça.
+# Denetçi Y2: dize içindeki `/*` `*/` yorum sanılıp siliniyordu → gövde KANON'a eşit görünüyordu.
+def _dize_basi(t: str, i: int) -> bool:
+    while i < len(t) and t[i] == "#":
+        i += 1
+    return i < len(t) and t[i] == '"'
+
+
+def _parantez_sonu(t: str, i: int) -> int:
+    d = 0
+    while i < len(t):
+        c = t[i]
+        if c == '"' or (c == "#" and _dize_basi(t, i)):
+            i = _dize_sonu(t, i)
+            continue
+        if c == "(":
+            d += 1
+        elif c == ")":
+            d -= 1
+            if d == 0:
+                return i + 1
+        i += 1
+    return len(t)
+
+
+def _dize_sonu(t: str, i: int) -> int:
+    h = 0
+    while t[i] == "#":
+        h += 1
+        i += 1
+    cok = t.startswith('"""', i)
+    i += 3 if cok else 1
+    kapa, kacis = ('"""' if cok else '"') + "#" * h, "\\" + "#" * h
+    while i < len(t):
+        if t.startswith(kacis, i):
+            k = i + len(kacis)
+            i = _parantez_sonu(t, k) if k < len(t) and t[k] == "(" else k + 1
+            continue
+        if t.startswith(kapa, i):
+            return i + len(kapa)
+        if not cok and t[i] == "\n":
+            return i
+        i += 1
+    return len(t)
+
+
+def swift_parcala(t: str) -> list[tuple[str, str]]:
+    """[(tür, metin)] — tür `kod` · `dize` · `yorum`; parçalar birleşince kaynak birebir."""
+    out: list[tuple[str, str]] = []
+    i = bas = 0
+    n = len(t)
+    while i < n:
+        if t.startswith("//", i):
+            j = t.find("\n", i)
+            j = n if j < 0 else j
+            tur = "yorum"
+        elif t.startswith("/*", i):
+            d, j = 0, i
+            while j < n:
+                if t.startswith("/*", j):
+                    d, j = d + 1, j + 2
+                elif t.startswith("*/", j):
+                    d, j = d - 1, j + 2
+                    if d == 0:
+                        break
+                else:
+                    j += 1
+            tur = "yorum"
+        elif t[i] == '"' or (t[i] == "#" and _dize_basi(t, i)):
+            j, tur = _dize_sonu(t, i), "dize"
+        else:
+            i += 1
+            continue
+        out += [("kod", t[bas:i]), (tur, t[i:j])]
+        i = bas = j
+    out.append(("kod", t[bas:]))
+    return out
+
+
 def yorumsuz(t: str) -> str:
+    """Swift: yorumlar silinir, dize literalleri (içindeki `//` `/*` dahil) korunur."""
+    return "".join(m for tur, m in swift_parcala(t) if tur != "yorum")
+
+
+def yorumsuz_ts(t: str) -> str:
     t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
     return "\n".join(re.sub(r"//.*$", "", l) for l in t.splitlines())
+
+
+def maske(t: str) -> str:
+    """Aynı boy: dize ve yorum içeriği boşluk (satır sonları kalır) — imza/küme yalnız KODda aranır."""
+    return "".join(m if tur == "kod" else re.sub(r"[^\n]", " ", m) for tur, m in swift_parcala(t))
+
+
+def _imza_deseni(imza: str) -> re.Pattern:
+    return re.compile(r"^[ \t]*" + re.escape(imza.strip()) + (r"(?!\w)" if imza[-1:].isalnum() or imza[-1:] == "_" else ""), re.M)
+
+
+def bulunus(kaynak: str, imza: str) -> int:
+    """İmzanın KODda (dize/yorum dışı) satır başındaki bulunuş sayısı."""
+    return len(_imza_deseni(imza).findall(maske(kaynak)))
+
+
+def blok(kaynak: str, imza: str) -> str | None:
+    """Swift: imza satır başında, dize/yorum dışında; süslü parantez dengesi maskede (dize içi `{` sayılmaz)."""
+    mk = maske(kaynak)
+    m = _imza_deseni(imza).search(mk)
+    if not m:
+        return None
+    i = m.end() - len(imza.strip())
+    if imza.startswith((" ", "\t")):
+        i = m.start()
+    j = mk.find("{", i)
+    if j < 0:
+        return None
+    return kaynak[i:j] + kaynak[j:j + len(dengeli(mk, j))]
 
 
 def kesim_dosyasi(yasa: dict[str, list[str]]) -> str | None:
@@ -340,9 +543,9 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
         return
     if len(turlar) < 20:
         yasa["V1"].append(f"fikstür {len(turlar)} tur (< 20)")
-    tpsl = yorumsuz((sunucu / SRV_TPSL).read_text(encoding="utf-8"))
-    sinyal = yorumsuz((sunucu / SRV_SINYAL).read_text(encoding="utf-8"))
-    p05k = (blok(tpsl, "function p05Kaydi(") or "") + "\n" + (blok(tpsl, "function basaBas(") or "")
+    tpsl = yorumsuz_ts((sunucu / SRV_TPSL).read_text(encoding="utf-8"))
+    sinyal = yorumsuz_ts((sunucu / SRV_SINYAL).read_text(encoding="utf-8"))
+    p05k = (blok_ts(tpsl, "function p05Kaydi(") or "") + "\n" + (blok_ts(tpsl, "function basaBas(") or "")
     srv = {"P05": p05k + "\n".join(dengeli(tpsl, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", tpsl) if "ders: 'P05'" in dengeli(tpsl, m.end() - 1)),
            "P01": "\n".join(dengeli(tpsl, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", tpsl) if "ders: 'P01'" in dengeli(tpsl, m.end() - 1)),
            "P02": "\n".join(dengeli(sinyal, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", sinyal) if "riskYuzde: g.riskYuzde" in dengeli(sinyal, m.end() - 1))}
@@ -402,9 +605,15 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     sunum = SUNUM.read_text(encoding="utf-8")
     dk, sk = yorumsuz(defter), yorumsuz(sunum)
     # (a) yapı kümesi birebir
-    yapilar = set(re.findall(r"^((?:private )?(?:struct|extension|enum|class|final class) \w+)", dk, re.M))
+    #     Blok 534-d8 K1-s: küme KODda (dize/yorum maskeli) aranır; tablo dışı üst düzey `let/var/func/…` (ör. KANON
+    #     metnini taşıyan yem dize) de kırmızı — dosya yalnız tablodaki yapıları taşır.
+    dmk = maske(dk)
+    yapilar = set(re.findall(r"^((?:private )?(?:struct|extension|enum|class|final class) \w+)", dmk, re.M))
     if yapilar != set(DEFTER_YAPILAR):
         yasa["K"].append(f"SKDefter.swift yapıları ≠ tablo: fazla {sorted(yapilar - set(DEFTER_YAPILAR))} eksik {sorted(set(DEFTER_YAPILAR) - yapilar)}")
+    ust = re.findall(r"^(?:@\w+\s+)*(?:(?:private|fileprivate|internal|public|static|nonisolated)\s+)*(?:let|var|func|typealias|protocol|actor|macro)\b[^\n]*", dmk, re.M)
+    if ust:
+        yasa["K"].append(f"SKDefter.swift tablo dışı üst düzey bildirim: {[u.strip()[:60] for u in ust]}")
     # (b) model okuma yerleri — `SKTrainTurDTO`nun BÜTÜN alanları (Blok 534-d7 K1; d6'da 8 alandı). Etiket (`ad:`) sayılmaz.
     alanlar = dto_alanlari()
     if not alanlar or len(alanlar) < 20:
@@ -466,6 +675,9 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         yasa["V1"].append(f"sunum anahtar sayısı {len(kullanilan)} (< 20)")
     # (g) gövde çapası — kanonik metinle bütünüyle eşit (Blok 534-d7 K1)
     for imza, kanon in KANON.items():
+        n_imza = bulunus(dk, imza)
+        if n_imza > 1:
+            yasa["K"].append(f"gövde çapası: `{imza}` dosyada {n_imza} kez (tam bir kez olmalı)")
         b = blok(dk, imza)
         if b is None:
             yasa["K"].append(f"gövde çapası: `{imza}` yok")
@@ -475,12 +687,34 @@ def kapi(yasa: dict[str, list[str]]) -> None:
             n = next((i for i, (x, y) in enumerate(zip(g, c)) if x != y), min(len(g), len(c)))
             yasa["K"].append(f"gövde çapası: `{imza}` kanonik metinden ayrıldı @{n}: «…{g[max(0, n - 30):n + 50]}…»")
     # (h) N3 — durum rozeti rengi tek tablo: `SKTrainTurDurumu.renk` saf `durumRolu`ndan türer
+    #     Blok 534-d8 K1-s (Y16): extension dosyada TAM BİR kez; `renk` aranırken dize/yorum maskeli (dize yemi sayılmaz).
     tdk = yorumsuz((TRAIN / "SKTurDurumu.swift").read_text(encoding="utf-8")) if (TRAIN / "SKTurDurumu.swift").is_file() else ""
     td_b = blok(tdk, "extension SKTrainTurDurumu") or ""
+    td_m = maske(td_b)
     if not td_b:
         yasa["V1"].append("SKTurDurumu.swift `extension SKTrainTurDurumu` yok")
-    elif "var renk: Color { SKDefterSunum.durumRolu(self).renk }" not in duz(td_b) or ".rdl" in td_b:
+    elif bulunus(tdk, "extension SKTrainTurDurumu") != 1:
+        yasa["K"].append(f"N3: `extension SKTrainTurDurumu` SKTurDurumu.swift'te {bulunus(tdk, 'extension SKTrainTurDurumu')} kez (tam bir kez olmalı)")
+    elif "var renk: Color { SKDefterSunum.durumRolu(self).renk }" not in re.sub(r"\s+", " ", td_m) or ".rdl" in td_m \
+            or len(re.findall(r"\bvar renk\b", td_m)) != 1:
         yasa["K"].append("N3: `SKTrainTurDurumu.renk` saf `SKDefterSunum.durumRolu(self).renk` değil (ikinci renk tablosu)")
+    # (i) Blok 534-d8 Y5/Y9: çağıran — `SKDefter(` uygulamada TEK çağrı, `SKDersOynatici`de, satırları tam çapalı
+    #     (turlar süzülmez/kesilmez, sabitler takas edilmez; sarmal yeni dosya ikinci çağrı sayılır).
+    cagrilar = []
+    for f in sorted(UYG.rglob("*.swift")):
+        try:
+            m = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if "SKDefter" in m:
+            cagrilar += [f.name] * len(re.findall(r"\bSKDefter\s*(?:\(|\.init\b)", maske(m)))
+    if cagrilar != ["SKDersOynatici.swift"]:
+        yasa["K"].append(f"(i) `SKDefter(` çağrısı tam bir kez ve yalnız SKDersOynatici.swift'te olmalı: {cagrilar}")
+    oy = [l.strip() for l in yorumsuz(OYNATICI.read_text(encoding="utf-8")).splitlines()] if OYNATICI.is_file() else []
+    if not oy:
+        yasa["V1"].append("SKDersOynatici.swift yok")
+    elif sum(1 for i in range(len(oy) - 1) if (oy[i], oy[i + 1]) == CAGRI_SATIRLARI) != 1:
+        yasa["K"].append(f"(i) SKDersOynatici defter çağrısı tam satır çapasından ayrıldı: {CAGRI_SATIRLARI[0][:60]}…")
 
 
 def main() -> int:

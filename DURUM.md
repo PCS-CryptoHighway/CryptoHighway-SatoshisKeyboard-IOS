@@ -1,3 +1,12 @@
+## 2026-10-30 · iOS Blok 534-d8 — K1-s gövde çapası dize-duyarlı · Y3/Y4 dolum+funding KANON'da · Y5/Y9 çağıran tam satır · dal `sk-534-kayip-r2` · orkestra f8fb8079
+
+- **K1-s:** `sk_defter_sunum_534_guard` — `yorumsuz()` artık Swift sözcük çözümleyicisi (`"…"` · `"""…"""` · `#"…"#` · `\\(…)` · iç içe `/* */`): dize içindeki `//` `/*` korunur (Y2). `blok()` imzayı yalnız KODda (dize/yorum maskeli) satır başında arar, süslü parantez dengesi maskede; KANON imzası ve `extension SKTrainTurDurumu` dosyada **tam bir kez** (iki bulunuş → kırmızı; Y1b `#if false` ikinci kopya, Y16). (a) SKDefter.swift'te tablo dışı üst düzey `let/var/func` → kırmızı (Y1 yem dizesi). (h) `renk` maskeli metinde, `var renk` tek. Server TS okuması eski regex'le (`yorumsuz_ts` · `blok_ts`; değişmedi).
+- **Y3/Y4:** KANON'a `private struct SKDolumSatiri` · `extension SKTrainDolumDTO` · `struct SKFundingSatiri` (10 giriş).
+- **Y5/Y9 (i):** `SKDefter(` uygulamada tek çağrı ve yalnız `SKDersOynatici.swift`te (sarmal yeni dosya ikinci çağrı sayılır); iki çağrı satırı tam satır (strip) çapası.
+- **Y7/Y8:** KUYRUK (ortak bileşen `SKTurDurumu.rozetRengi` · `SKKotasyonSatiri`; defter kapsamı dışı, ayrı küçük blok).
+- **Mutasyon:** `sk_defter_sunum_534_mutasyon` **63/63** (+ Y1 Y1b Y1c Y2 Y2b Y3 Y4 Y4b Y5 Y9 Y16; hepsi yalnız davranış nöbetiyle, sebepleri tek tek bakıldı; runner yeni dosya yaratıp siler) · `sk_train_mutasyon` **266/266** · denetçi betiği `denetci_mutant_d7.py` yeni uçta: kaçan **2/23** = yalnız Y7 Y8 (KUYRUK); Y1 Y2 Y3 Y4 Y5 Y9 Y16 öldü.
+- **Kanıt:** `sk_defter_sunum_534_guard` ✅ 5 yasa · 28 tur · tam nöbet **501/501** (`SK_SUNUCU_WORKTREE=Server-534`) · Debug BUILD SUCCEEDED (generic sim imzasız; ürün kodu değişmedi) · yük 5 dk 10–18 (< 40, beklenmedi). Ürün kodu değişmedi → kare gerekmedi. Push YOK.
+
 ## 2026-10-29 · iOS Blok 534-d7 — Onay 167 mührü · İ TR noktalı İ taraması · N2 pass işareti · N3 tek durum tablosu · F fikstür · K1 gövde çapası · dal `sk-534-kayip-r2` · Server `sk-534c-metin` · orkestra f8fb8079
 
 - **M:** Server 99fbf79a — ONAY_167 (`p01.kilitli` «KİLİTLİ» 4f6287d1fc92; yeniden hesaplandı, okuyucuyla aynı), `onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` boş. iOS `AYNA.json` kaynak özeti tazelendi (fark 0).
