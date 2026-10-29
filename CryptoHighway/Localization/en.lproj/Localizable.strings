@@ -5243,6 +5243,11 @@
 "sk.train.etiket.brutKisa" = "GROSS";
 "sk.train.etiket.netKisa" = "NET";
 "sk.train.p05.birak" = "PASS";
+"sk.train.p05.gecikmeKisa" = "DELAY";
+"sk.train.p05.biraktin" = "let go";
+"sk.train.p05.birakSonrasi" = "AFTER YOU LET GO";
+"sk.train.p05.enCok" = "max";
+"sk.train.p05.son" = "end";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
