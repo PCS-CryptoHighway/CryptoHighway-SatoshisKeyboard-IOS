@@ -123,7 +123,21 @@ final class SKDersOynaticiDurumu {
             let h = SKTrainHatasi.sinifla(error)
             hata = h
             hataSesi(h)
+            // Denetim notu 2 (KARAR 139): sunucu «ertesi gün» dediyse kartın `yeniSeferAcilis`i bayat —
+            // dersi bir kez yeniden oku (START kapanır, sebep açılış saati); okunamazsa satır yine söyler.
+            if case .ertesiGun = h, let d = try? await SKTrainServisi.ortak.ders(dersId) { ders = d }
         }
+    }
+
+    /// Denetim notu 1 (KARAR 139): kartın açılış anı gelince dersi bir kez yeniden oku — gece yarısı
+    /// geçince START kendiliğinden açılır (ritim değil; anı yoksa ya da geçmişse hemen döner).
+    func acilistaYenile() async {
+        guard let an = SKM3Istemci.an(ders?.kart.yeniSeferAcilis) else { return }
+        let kalan = an.timeIntervalSince(SKTrainZaman.simdi(Date()))
+        guard kalan > 0 else { return }
+        try? await Task.sleep(for: .seconds(kalan + 1))
+        guard !Task.isCancelled, let d = try? await SKTrainServisi.ortak.ders(dersId) else { return }
+        ders = d
     }
 
     /// Kalıbın `turAc`ı — `nil` = açıldı.
@@ -278,6 +292,8 @@ struct SKDersOynatici: View {
         }
         .skM3KokZemini()
         .task(id: uid) { await durum.yukle() }
+        // Denetim notu 1: açılış anında ders bir kez yeniden okunur (gece yarısı START açılır).
+        .task(id: durum.ders?.kart.yeniSeferAcilis) { await durum.acilistaYenile() }
         .task(id: RitimAnahtari(sefer: durum.sefer?.id, sayac: ritim, etkin: gorunur && onde)) {
             guard gorunur && onde else { return }
             if ritim > 0 { await durum.tazele() }

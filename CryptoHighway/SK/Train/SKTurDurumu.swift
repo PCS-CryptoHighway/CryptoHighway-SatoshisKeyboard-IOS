@@ -97,8 +97,10 @@ enum SKTrainZaman {
     }
 
     /// KARAR 139 · «Yeni sefer … UTC'de açılır.» — saat sunucunun (`yeniSeferAcilis` / 409 `acilis`).
-    static func yeniSeferSatiri(_ iso: String?) -> String? {
-        guard let an = utcAn(iso) else { return nil }
+    /// Açılış anı GEÇTİYSE `nil` (denetim notu 1: gece yarısından sonra START kapalı kalmaz; sunucu
+    /// hâlâ kapalı derse 409 `.ertesiGun` dersi yeniden okutur — `SKDersOynaticiDurumu.seferiGetir`).
+    static func yeniSeferSatiri(_ iso: String?, simdi: Date = SKTrainZaman.simdi(Date())) -> String? {
+        guard let t = SKM3Istemci.an(iso), t > simdi, let an = utcAn(iso) else { return nil }
         return String(format: AppLocale.t("sk.train.durum.yeniSeferAcilis", value: "A new campaign opens %@ UTC."), an)
     }
 
