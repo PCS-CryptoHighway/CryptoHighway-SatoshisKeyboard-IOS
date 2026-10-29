@@ -24,6 +24,9 @@ import SwiftUI
 
 struct SKDefter: View {
     let turlar: [SKTrainTurDTO]
+    /// P05 `time` nedeninin süresi — ders sabiti `ROUND_MS`, pilot `mmss(ROUND_MS)` biçiminde (P05-T030:625);
+    /// sabit yoksa `nil` → «time» nedeni çizilmez (uydurma süre yok).
+    var turSuresi: String? = nil
 
     var body: some View {
         SKYuzeyKarti(baslik: "LEDGER", dilAnahtari: "sk.train.etiket.defter", bilgi: "train.lesson") {
@@ -33,7 +36,7 @@ struct SKDefter: View {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
                 LazyVStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     ForEach(sirali) { tur in
-                        SKDefterTuru(tur: tur)
+                        SKDefterTuru(tur: tur, turSuresi: turSuresi)
                         if tur.id != sirali.last?.id {
                             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                         }
@@ -47,6 +50,7 @@ struct SKDefter: View {
 /// Defterin bir turu: başlık satırı + kanıt satırları.
 private struct SKDefterTuru: View {
     let tur: SKTrainTurDTO
+    let turSuresi: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -73,7 +77,7 @@ private struct SKDefterTuru: View {
             if let p01 = SKP01DefterSatiri(sonuc: tur.sonuc) {
                 p01
             }
-            if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc) {
+            if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc, turSuresi: turSuresi) {
                 p05
             }
             if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {
@@ -93,16 +97,18 @@ private struct SKDefterTuru: View {
     }
 }
 
-/// P01 kapanan turun pilot defter sütunları (P01-T024:694–697): TP/SL katları · R:R · TP/SL · ATR.
-/// Hepsi sunucunun `sonuc`u (`a b rrG res atr`); istemci oran kurmaz.
+/// P01 kapanan turun pilot defter sütunları (P01-T024:694–697): TP/SL katları · R:R · TP/SL · ATR · SÜRE.
+/// Hepsi sunucunun `sonuc`u (`a b rrG res atr sureS`); istemci oran kurmaz, süre farkı almaz (Blok 534-d3 K2:
+/// pilot `mmss(r.t1-r.t0)`, Server `sureS`; alanı olmayan eski tur «—»).
 private struct SKP01DefterSatiri: View {
-    let a: Double, b: Double, rr: Double, res: String, atr: Double
+    let a: Double, b: Double, rr: Double, res: String, atr: Double, sureS: Double?
 
     init?(sonuc: [String: SKHamJSON]?) {
         guard let s = sonuc, s["ders"]?.metinDegeri == "P01",
               let a = s["a"]?.sayi, let b = s["b"]?.sayi, let rr = s["rrG"]?.sayi,
               let res = s["res"]?.metinDegeri, let atr = s["atr"]?.sayi else { return nil }
         (self.a, self.b, self.rr, self.res, self.atr) = (a, b, rr, res, atr)
+        sureS = s["sureS"]?.sayi
     }
 
     var body: some View {
@@ -128,6 +134,11 @@ private struct SKP01DefterSatiri: View {
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlVeri)
                 .skTekSatir()
+            Text(verbatim: AppLocale.t("sk.train.p01.sure", value: "TIME") + " " + (sureS.map(SKM3Bicim.sure) ?? "—")) // pilot `satir r soluk`
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
         }
     }
 }
@@ -136,20 +147,31 @@ private struct SKP01DefterSatiri: View {
 /// (bırakılan turda «bıraktın» + BIRAKTIKTAN SONRA en çok · son, :653) + kapanış kartının mum sayısı
 /// (:647 `delayC` mum) ve İŞARET ÖTESİ (`pastATR`, dersin ölçüsü; Blok 534-d2). Değer rengi karnedeki ORT. İŞARET
 /// ÖTESİ ile aynı `veri` (pilot :703 `dd.veri`; pilot kovalamayı hiçbir yerde amber boyamaz).
+/// Blok 534-d3 (orkestra K2 — tur başına görünüm pilotun tur başına çizdiği alanı çizer): yön oku (:635/:664
+/// `oklar(r.dir)`), kapanış kartı nedeni (:625 `sebep(r)`, kart başı etiketi) ve BAŞA BAŞ HAREKETİ (:652, yalnız `enter`).
 /// Hepsi sunucunun `sonuc`u (`p05Kaydi` + kapanış); istemci hesaplamaz. Kaçırılan tur pilotta
 /// deftere girmez (:660) — durum rozeti söyler.
 private struct SKP05DefterSatiri: View {
     let delayS: Double, delayC: Int, pct: Double?, stopATR: Double, pastATR: Double, atr: Double
+    /// Sunucunun `dir` (1 / −1) · `reason` (target · stop · time) · `basaBas` {d, p, x} (yalnız `enter`).
+    let long: Bool, neden: String?, basaBas: (d: Double, p: Double, x: Double?)?
     /// `enter` → R (Server `risk > 0 ? net/risk : null` → yoksa «—», satır düşmez); `pass` → bırakıştan
     /// sonraki en iyi / son ATR katı.
     let birakti: Bool, R: Double?, after: Double?, endATR: Double?
 
-    init?(sonuc: [String: SKHamJSON]?) {
+    init?(sonuc: [String: SKHamJSON]?, turSuresi: String?) {
         guard let s = sonuc, s["ders"]?.metinDegeri == "P05", let mode = s["mode"]?.metinDegeri,
               mode == "enter" || mode == "pass",
               let delayS = s["delayS"]?.sayi, let delayC = s["delayC"]?.sayi, let stopATR = s["stopATR"]?.sayi,
-              let pastATR = s["pastATR"]?.sayi, let atr = s["atr"]?.sayi else { return nil }
+              let pastATR = s["pastATR"]?.sayi, let atr = s["atr"]?.sayi, let dir = s["dir"]?.sayi else { return nil }
         (self.delayS, self.delayC, self.stopATR, self.pastATR, self.atr) = (delayS, Int(delayC), stopATR, pastATR, atr)
+        long = dir > 0
+        neden = Self.nedenMetni(s["reason"]?.metinDegeri, turSuresi: turSuresi)
+        if mode == "enter", let bd = s["basaBas"]?["d"].sayi, let bp = s["basaBas"]?["p"].sayi {
+            basaBas = (bd, bp, s["basaBas"]?["x"].sayi)
+        } else {
+            basaBas = nil
+        }
         pct = s["pct"]?.sayi
         birakti = mode == "pass"
         R = mode == "enter" ? s["R"]?.sayi : nil
@@ -160,6 +182,10 @@ private struct SKP05DefterSatiri: View {
         let dil = AppLocale.paraDili
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(8)) {
+                Text(verbatim: long ? "▲" : "▼") // pilot `oklar(r.dir)` (:358), sembolün yanında düz metin
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
                 Text(verbatim: AppLocale.t("sk.train.p05.gecikmeKisa", value: "DELAY") + " " + SKM3Bicim.sure(delayS))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
@@ -200,14 +226,39 @@ private struct SKP05DefterSatiri: View {
                         .skTekSatir()
                 }
             }
+            if let neden {
+                HStack {
+                    Spacer(minLength: 0)
+                    Text(verbatim: neden) // pilot kart başı `<span class="lab">${sebep(r)}</span>` (.lab büyük harf, soluk)
+                        .rdlYazi(.etiket)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+            }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.isaretOtesi", value: "PAST FLAG"),
                              deger: SKSayi.carpan(pastATR, dil: dil, hane: 1...1) + " ATR", degerRengi: .rdlVeri)
+            if let b = basaBas {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move").buyukHarf(.dil),
+                                 deger: SKTrainPlanSatirlari.basaBasMetni(b), degerRengi: .rdlVeri)
+            }
             if let a = after, let e = endATR {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.birakSonrasi", value: "AFTER YOU LET GO"),
                                  deger: AppLocale.t("sk.train.p05.enCok", value: "max") + " " + SKSayi.sayi(a, hane: 2, dil: dil)
                                      + " · " + AppLocale.t("sk.train.p05.son", value: "end") + " "
                                      + SKSayi.carpan(e, dil: dil, hane: 2...2) + " ATR")
             }
+        }
+    }
+
+    /// Pilot `sebep(r)` (P05-T030:625) — sunucunun `reason`ı; `time` süresi ders sabiti (yoksa satır yok).
+    static func nedenMetni(_ reason: String?, turSuresi: String?) -> String? {
+        switch reason {
+        case "target": return AppLocale.t("sk.train.p05.sebep.target", value: "target 1:1").buyukHarf(.dil)
+        case "stop": return AppLocale.t("sk.train.p05.sebep.stop", value: "stop · back at start").buyukHarf(.dil)
+        case "time":
+            guard let turSuresi else { return nil }
+            return String(format: AppLocale.t("sk.train.p05.sebep.time", value: "time %@"), turSuresi).buyukHarf(.dil)
+        default: return nil
         }
     }
 

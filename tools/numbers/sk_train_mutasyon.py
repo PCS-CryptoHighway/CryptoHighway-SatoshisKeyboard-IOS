@@ -225,7 +225,7 @@ MUTANTLAR = [
     ("T19-kovalama-amber-satir", CS, "degerRengi: s.chase ? .rdlAmber : .rdlMetin)", "degerRengi: .rdlMetin)"),
     ("T19-gecikme-alan", CS, "deger: SKSayi.carpan(s.stopATR, dil: dil)", "deger: SKSayi.carpan(s.stopIsaretteAtr, dil: dil)"),
     ("T19-bolge-alan", B, "deger: SKSanalDolar.fiyat(z.kirilmaKapanisi, dil: dil))", "deger: SKSanalDolar.fiyat(z.tutmaEsigi, dil: dil))"),
-    ("T19-d1-p05-yok", D, "            if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc) {\n                p05\n            }\n", ""),
+    ("T19-d1-p05-yok", D, "            if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc, turSuresi: turSuresi) {\n                p05\n            }\n", ""),
     ("T19-d1-p02-yok", D, "            if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {\n                p02\n            }\n", ""),
     ("T19-d1-p05-alan", D, 's["stopATR"]', 's["stopAtr"]'),
     ("T19-d1-p02-alan", D, 's["riskYuzde"]', 's["risk"]'),
@@ -259,6 +259,20 @@ MUTANTLAR = [
      '"\\(delayC) " + AppLocale.t("sk.train.p05.mum", value: "candles")'),
     ("T19-d3-neden-renk", D, ".foregroundStyle(SKTrainPara.renk(netP1x))", '.foregroundStyle(neden == "TP" ? Color.rdlVurgu : Color.rdlZarar)'),
     ("T19-d3-r-yok-satir", D, "?? Color.rdlSoluk)\n", ")\n"),
+    # Blok 534-d3 · orkestra K2: P05 yön · neden · başa baş + P01 SÜRE.
+    ("T19-k2-yon-ters", D, 'Text(verbatim: long ? "▲" : "▼")', 'Text(verbatim: long ? "▼" : "▲")'),
+    ("T19-k2-yon-alan", D, "long = dir > 0", "long = dir < 0"),
+    ("T19-k2-neden-takas", D, 'case "target": return AppLocale.t("sk.train.p05.sebep.target"', 'case "target": return AppLocale.t("sk.train.p05.sebep.stop"'),
+    ("T19-k2-neden-alan", D, 's["reason"]?.metinDegeri, turSuresi: turSuresi)', 's["mode"]?.metinDegeri, turSuresi: turSuresi)'),
+    ("T19-k2-neden-rol", D, "Text(verbatim: neden) // pilot kart başı", "Text(verbatim: neden.lowercased()) // pilot kart başı"),
+    ("T19-k2-neden-renk", D, "                        .rdlYazi(.etiket)\n                        .foregroundStyle(Color.rdlSoluk)",
+     "                        .rdlYazi(.etiket)\n                        .foregroundStyle(Color.rdlMetin)"),
+    ("T19-k2-neden-sure-uydurma", D, "guard let turSuresi else { return nil }", 'let turSuresi = turSuresi ?? "2:00:00"'),
+    ("T19-k2-sure-sabiti", T + "SKDersOynatici.swift", 'ders.sabitler["ROUND_MS"]', 'ders.sabitler["FLAG_MS"]'),
+    ("T19-k2-basabas-mod", D, 'if mode == "enter", let bd = s["basaBas"]', 'if mode == "pass", let bd = s["basaBas"]'),
+    ("T19-k2-basabas-yok", D, "deger: SKTrainPlanSatirlari.basaBasMetni(b), degerRengi: .rdlVeri)", "deger: \"—\", degerRengi: .rdlVeri)"),
+    ("T19-k2-p01-sure-alan", D, 'sureS = s["sureS"]?.sayi', 'sureS = s["delayS"]?.sayi'),
+    ("T19-k2-p01-sure-yok", D, '(sureS.map(SKM3Bicim.sure) ?? "—")', '"—"'),
 
 ]
 
