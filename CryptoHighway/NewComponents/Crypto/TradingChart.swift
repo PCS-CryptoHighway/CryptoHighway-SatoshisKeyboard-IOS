@@ -41,6 +41,13 @@ struct TradingChart: UIViewRepresentable {
     /// P04 (Blok 531): dokunuşun dikey konumu → fiyat, grafik motorunun KENDİ
     /// ölçeğiyle (`coordinateToPrice`, log ölçek dahil). Boş = çevirici yok.
     var cevirici: SKGrafikCevirici? = nil
+    /// sk-lwc-dikey d1 (orkestra 938ef051): fiyat ekseninde dikey sürükleme
+    /// ölçeği elle açar/daraltır (LWC `axisPressedMouseMove.price`; çift
+    /// dokunuş geri alır). CH 1.3'te vardı → varsayılan AÇIK (eksiltme yasak:
+    /// Terminal · Pro · Classic · Arena · LSA). Train kalıp grafikleri `false`
+    /// verir: pilot/M0 ölçeği sabit, TP/ENTRY/SL çizgisi ekrandan düşmez.
+    /// Kurulum seçeneğidir (çağrı başına sabit). `lwc_dikey_guard` L6 çiviler.
+    var fiyatEkseniOlceklenir: Bool = true
 
     /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
     // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dizeler WKWebView'e
@@ -87,18 +94,17 @@ struct TradingChart: UIViewRepresentable {
         options.timeScale = LCTimeScaleOpts(fixLeftEdge: true, fixRightEdge: true,
                                             borderVisible: false, timeVisible: true)
         // sk-lwc-dikey (KUYRUK başı, TF 2013 öncesi, 10-30): fiyat ekseninin
-        // üstünde DİKEY sürükleme ölçeği kalıcı bozuyordu (SK-lwc Pro karesi:
-        // ETH 2.240–2.400 → 2.140–2.500, eğri yassı; canlı tik gelse de geri
-        // dönmüyor). Kök gömülü LWC 4.0'da TEK yol: fiyat ekseni widget'ı
-        // `handleScale.axisPressedMouseMove.price` açıkken `scaleTo` çağırır ve
-        // o işlev `autoScale:false` yazar (`ro(t){… this.La({Fn:!1}) …}`).
-        // Paneldeki dikey sürükleme `autoScale` açıkken fiyatı hiç kaydırmaz
-        // (`jo`: `i.Ia()||…`). Telefonda eksen 60 pt'lik sağ şerit: Train/
-        // Terminal/Arena sayfasını kaydıran başparmak oraya değer. Fiyat ekseni
-        // ölçeklemesi KAPALI; zaman ekseni ölçeklemesi ve çift dokunuş sıfırlama
-        // LWC varsayılanında kalır. `lwc_dikey_guard` bu bayrağı çiviler.
+        // üstünde DİKEY sürükleme ölçeği açar ve öyle bırakır (SK-lwc Train P01
+        // karesi: 79.200–81.000 → 76.800–82.000, TP/ENTRY/SL etiketleri üst üste;
+        // canlı tik gelse de geri dönmüyor). Gömülü LWC 4.0'da ölçeği kapatan TEK
+        // yol budur: fiyat ekseni widget'ı `handleScale.axisPressedMouseMove.price`
+        // açıkken `scaleTo` çağırır ve o işlev `autoScale:false` yazar
+        // (`ro(t){… this.La({Fn:!1}) …}`); çift dokunuş (`axisDoubleClickReset`)
+        // geri alır. Paneldeki dikey sürükleme `autoScale` açıkken fiyatı hiç
+        // kaydırmaz (`jo`: `i.Ia()||…`). Davranış çağıranın: `fiyatEkseniOlceklenir`
+        // (yukarıda). Zaman ekseni ölçeklemesi ve çift dokunuş LWC varsayılanında.
         options.handleScale = .options(HandleScaleOptions(
-            axisPressedMouseMove: .options(AxisPressedMouseMoveOptions(time: true, price: false))
+            axisPressedMouseMove: .options(AxisPressedMouseMoveOptions(time: true, price: fiyatEkseniOlceklenir))
         ))
         // K6: zaman ekseninin yereli kurulumda; fiyat biçimleyicisi (JS işlevi)
         // YÜKLEMEDEN SONRA `eksenUygula` ile (`lightweightChartsDidLoad`).

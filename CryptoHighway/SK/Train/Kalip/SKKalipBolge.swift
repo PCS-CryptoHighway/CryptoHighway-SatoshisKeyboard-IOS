@@ -58,7 +58,7 @@ struct SKKalipBolge: SKKalipGorunumu {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             if let s = sembol {
-                SKFiyatGrafigi(sembol: s, cizgiler: cizgiler, cevirici: cevirici)
+                SKFiyatGrafigi(sembol: s, cizgiler: cizgiler, cevirici: cevirici, fiyatEkseniOlceklenir: false)
                     .overlay { cizimKatmani }
             }
             SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {

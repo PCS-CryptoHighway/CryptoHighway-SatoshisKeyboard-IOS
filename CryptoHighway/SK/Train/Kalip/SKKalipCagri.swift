@@ -63,7 +63,8 @@ struct SKKalipCagri: SKKalipGorunumu {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             if let t = surenTur {
-                SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(t.sembol), cizgiler: cizgiler(t))
+                SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(t.sembol), cizgiler: cizgiler(t),
+                               fiyatEkseniOlceklenir: false)
             }
             SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {

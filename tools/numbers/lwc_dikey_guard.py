@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-LWC DİKEY SÜRÜKLEME NÖBETİ — fiyat ekseni sürüklemesi ölçeği bozamaz
-(sk-lwc-dikey, KUYRUK başı, TF 2013 öncesi, 2026-10-30)
+LWC DİKEY SÜRÜKLEME NÖBETİ — Train kalıp grafiğinde fiyat ekseni sürüklemesi
+ölçeği bozamaz; öteki ekranlarda CH 1.3 davranışı kalır
+(sk-lwc-dikey, KUYRUK başı, TF 2013 öncesi, 2026-10-30; d1 orkestra kararı)
 
 ═══ NEDEN DOĞDU ═════════════════════════════════════════════════════════════
 534-f bulgusu (DEVIR-534 «grafiğe dikey sürükleme LWC fiyat ölçeğini
@@ -17,22 +18,35 @@ fiyat ekseni widget'ı `handleScale.axisPressedMouseMove.price` açıkken
 (`ro(t){…this.La({Fn:!1})…}`). Paneldeki dikey sürükleme `autoScale` açıkken
 fiyatı hiç kaydırmaz (`jo(t,i,n){i.Ia()||…}`), yani tek kapı eksendir.
 
-═══ DÖRT YASA ═══════════════════════════════════════════════════════════════
-  L1 · EKSEN ÖLÇEKLEMESİ KAPALI — `TradingChart.makeUIView` kurulum
-       seçeneklerinde `options.handleScale` `AxisPressedMouseMoveOptions`
-       taşır ve `price:` değeri DÜZ `false`tır (yorum sayılmaz).
-  L2 · TEK KURUCU — uygulamada `LightweightCharts(options:` yalnız
-       `TradingChart.swift`te kurulur. Yeni bir LWC yüzeyi bu kapıdan geçmezse
-       bayrağı taşımaz → kırmızı (rol kuralı: aynı grafik her yerde aynı).
-  L3 · YENİDEN AÇAN YOK — `handleScale` adı uygulamada yalnız L1'in
-       atamasında geçer (sonradan `applyOptions` ile açan kırmızı).
-  L4 · OTOMATİK ÖLÇEK — sağ fiyat ölçeği `autoScale: true` kalır; L1 onu
-       korur, L4 korunacak şeyin var olduğunu söyler.
+═══ ORKESTRA KARARI d1 (938ef051, denetim DENETIM-INIS-LWC-DIKEY-2026-10-30) ══
+Eksiltme yasak: CH 1.3'te fiyat ekseni sürüklemesi vardı (iOS LWC varsayılanı;
+RN Terminal açıkça `axisPressedMouseMove: true`) ve çift dokunuş geri alıyordu
+→ Terminal · Pro · Classic · Arena · LSA'da AÇIK kalır. Train kalıp grafikleri
+(tp-sl-tur P01/P05 · cagri P03 · bolge P04) pilot/M0 gibi sabit ölçekli:
+orada KAPALI (TP/ENTRY/SL çizgisi ekrandan düşmez).
+
+═══ YEDİ YASA ═══════════════════════════════════════════════════════════════
+  L1 · BAYRAK KURULUMDA — `TradingChart` `var fiyatEkseniOlceklenir: Bool = true`
+       taşır; `makeUIView` kurucudan ÖNCE `options.handleScale` yazar ve
+       `AxisPressedMouseMoveOptions(… price: fiyatEkseniOlceklenir)` verir
+       (yorum sayılmaz; sabit `true`/`false` da kırmızı — çağıran karar verir).
+  L1b · KÖPRÜ — `SKFiyatGrafigi` aynı adlı `= true` özelliği taşır ve
+       `TradingChart(`a `fiyatEkseniOlceklenir: fiyatEkseniOlceklenir` geçirir.
+  L2 · TEK KURUCU — `LightweightCharts(options:` yalnız `TradingChart.swift`te.
+  L3 · YENİDEN YAZAN YOK — `handleScale` uygulamada yalnız L1 atamasında.
+  L4 · OTOMATİK ÖLÇEK — sağ fiyat ölçeği `autoScale: true`.
+  L5 · REPO ÇAPI — `autoScale: false` ya da `PriceScaleOptions(autoScale:` hiçbir
+       Swift dosyasında yok (başka yoldan otomatik ölçeği kapatan kaçış kör
+       kalmasın; TradingChart'ın kendi `LCPriceScaleOpts` takma adı L4'te).
+  L6 · KİM KAPATIR — `CryptoHighway/SK/Train/` altındaki her `SKFiyatGrafigi(`
+       / `TradingChart(` çağrısı `fiyatEkseniOlceklenir: false` verir (≥ 3);
+       Train dışındaki çağrılar bayrağı HİÇ vermez (varsayılan açık, CH 1.3) —
+       tek istisna `SKFiyatGrafigi.swift`in L1b köprüsü.
 
   ⓘ JS ÇAPASI — diskte gömülü LWC JS'i bulunursa (DerivedData paket
      kopyası) iki önerme okunur: (a) eksen fiyat sürüklemesi
      `axisPressedMouseMove.price` ile kapılı, (b) `scaleTo` `Fn:!1` yazar.
-     Bulunamazsa satır «ölçülemedi» der; L1–L4 hükmü değişmez (kaynak bu
+     Bulunamazsa satır «ölçülemedi» der; yasaların hükmü değişmez (kaynak bu
      depoda değil, kanıt `DURUM.md` sk-lwc-dikey satırında). Bulunup
      önermeler tutmazsa kırmızı: paket değişti, kök yeniden ölçülmeli.
 
@@ -51,6 +65,10 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
 GRAFIK = KAYNAK / "NewComponents" / "Crypto" / "TradingChart.swift"
+SARMAL = KAYNAK / "SK" / "Terminal" / "SKFiyatGrafigi.swift"
+TRAIN = KAYNAK / "SK" / "Train"
+BAYRAK = "fiyatEkseniOlceklenir"
+ASGARI_TRAIN = 3  # tp-sl-tur · cagri · bolge
 # 10-30 ölçüm: TradingChart( 3 yerde (SKFiyatGrafigi · CryptoView · CoinDetailView);
 # SKFiyatGrafigi( 7 yerde (Terminal · Arena düello · Arena royale · LSA ·
 # Train tp-sl-tur P01/P05 · cagri P03 · bolge P04).
@@ -66,38 +84,56 @@ except Exception:  # pragma: no cover
 ATAMA = re.compile(r"options\.handleScale\s*=\s*(.*?)\n\s*\)\)", re.S)
 
 
-def eksen_kapali(kod: str) -> str | None:
-    """L1: yorumsuz `makeUIView` gövdesinde handleScale ataması + price: false."""
+def eksen_bagli(kod: str) -> str | None:
+    """L1: özellik + yorumsuz `makeUIView`de handleScale ataması `price: <bayrak>`."""
+    if not re.search(rf"\bvar {BAYRAK}: Bool = true\b", kod):
+        return f"`var {BAYRAK}: Bool = true` özelliği yok"
     m = re.search(r"func makeUIView\(context: Context\) -> LightweightCharts \{(.*?)\n    \}", kod, re.S)
     if not m:
         return "`makeUIView` bulunamadı"
     govde = m.group(1)
     a = ATAMA.search(govde + "\n))")
     if not a:
-        return "`options.handleScale` ataması yok (LWC varsayılanı: eksen sürüklemesi AÇIK)"
+        return "`options.handleScale` ataması yok (LWC varsayılanı: her yerde açık, Train dahil)"
     deger = a.group(1)
     if "AxisPressedMouseMoveOptions(" not in deger:
         return "`handleScale` `AxisPressedMouseMoveOptions` taşımıyor"
     p = re.search(r"\bprice:\s*([A-Za-z]+)", deger)
-    if not p or p.group(1) != "false":
-        return f"eksen fiyat sürüklemesi `price: {p.group(1) if p else '—'}` (düz `false` olmalı)"
+    if not p or p.group(1) != BAYRAK:
+        return f"eksen fiyat sürüklemesi `price: {p.group(1) if p else '—'}` (`{BAYRAK}` olmalı)"
     if govde.find("options.handleScale") > govde.find("LightweightCharts(options: options)"):
         return "`handleScale` kurucudan SONRA yazılıyor (kurulum seçeneğine girmez)"
     return None
 
 
+def cagrilar(k: str, ad: str) -> list[str]:
+    """`ad(` çağrılarının tam argüman metni (parantez dengeli)."""
+    out = []
+    for m in re.finditer(rf"\b{ad}\(", k):
+        d, i = 1, m.end()
+        while i < len(k) and d:
+            d += {"(": 1, ")": -1}.get(k[i], 0)
+            i += 1
+        out.append(k[m.end():i - 1])
+    return out
+
+
 def okuyucu_sinavi() -> str | None:
-    iyi = ("    func makeUIView(context: Context) -> LightweightCharts {\n"
+    iyi = (f"    var {BAYRAK}: Bool = true\n"
+           "    func makeUIView(context: Context) -> LightweightCharts {\n"
            "        options.handleScale = .options(HandleScaleOptions(\n"
-           "            axisPressedMouseMove: .options(AxisPressedMouseMoveOptions(time: true, price: false))\n"
+           f"            axisPressedMouseMove: .options(AxisPressedMouseMoveOptions(time: true, price: {BAYRAK}))\n"
            "        ))\n"
            "        let chart = LightweightCharts(options: options)\n"
            "    }\n")
-    kotu = iyi.replace("price: false", "price: true")
-    if eksen_kapali(iyi) is not None:
-        return f"L1 okuyucusu doğruyu kırmızı gördü: {eksen_kapali(iyi)}"
-    if eksen_kapali(kotu) is None:
-        return "L1 okuyucusu `price: true`yu yeşil gördü"
+    for kotu in (iyi.replace(f"price: {BAYRAK}", "price: false"),
+                 iyi.replace(f"price: {BAYRAK}", "price: true")):
+        if eksen_bagli(kotu) is None:
+            return "L1 okuyucusu sabit `price:` değerini yeşil gördü"
+    if eksen_bagli(iyi) is not None:
+        return f"L1 okuyucusu doğruyu kırmızı gördü: {eksen_bagli(iyi)}"
+    if cagrilar("A(x, B(y), z: C(1)) A(q)", "A") != ["x, B(y), z: C(1)", "q"]:
+        return "çağrı okuyucusu parantez dengesini kaçırdı"
     return None
 
 
@@ -135,12 +171,20 @@ def main() -> int:
     kod = yorumsuz(GRAFIK.read_text(encoding="utf-8"))
 
     # ── L1 ────────────────────────────────────────────────────────────────
-    l1 = eksen_kapali(kod)
+    l1 = eksen_bagli(kod)
     if l1:
         hata.append(f"L1 EKSEN — TradingChart: {l1}")
 
-    # ── L2 · L3 + vakum sayımı ───────────────────────────────────────────
-    cagri = fiyat = 0
+    # ── L1b ───────────────────────────────────────────────────────────────
+    sarmal = yorumsuz(SARMAL.read_text(encoding="utf-8")) if SARMAL.is_file() else ""
+    if not re.search(rf"\bvar {BAYRAK}: Bool = true\b", sarmal):
+        hata.append(f"L1b KÖPRÜ — SKFiyatGrafigi: `var {BAYRAK}: Bool = true` yok")
+    tc = cagrilar(sarmal, "TradingChart")
+    if len(tc) != 1 or not re.search(rf"\b{BAYRAK}:\s*{BAYRAK}\b", tc[0]):
+        hata.append(f"L1b KÖPRÜ — SKFiyatGrafigi: `TradingChart(` `{BAYRAK}: {BAYRAK}` geçirmiyor")
+
+    # ── L2 · L3 · L5 · L6 + vakum sayımı ─────────────────────────────────
+    cagri = fiyat = train_kapali = 0
     for p in sorted(KAYNAK.rglob("*.swift")):
         if "Arsiv" in p.parts:
             continue
@@ -151,11 +195,31 @@ def main() -> int:
                 hata.append(f"L2 TEK KURUCU — {rel}: LWC `TradingChart` dışında kuruluyor "
                             "(eksen bayrağı taşımaz)")
             if "handleScale" in k:
-                hata.append(f"L3 YENİDEN AÇAN — {rel}: `handleScale` TradingChart dışında yazılıyor")
-        cagri += len(re.findall(r"\bTradingChart\(", k))
-        fiyat += len(re.findall(r"\bSKFiyatGrafigi\(", k))
+                hata.append(f"L3 YENİDEN YAZAN — {rel}: `handleScale` TradingChart dışında yazılıyor")
+        if re.search(r"autoScale:\s*false\b", k) or "PriceScaleOptions(autoScale:" in k:
+            hata.append(f"L5 REPO ÇAPI — {rel}: otomatik ölçeği kapatan yazım "
+                        "(`autoScale: false` / `PriceScaleOptions(autoScale:`)")
+        trainde = TRAIN in p.parents
+        for ad in ("SKFiyatGrafigi", "TradingChart"):
+            for arg in cagrilar(k, ad):
+                if ad == "TradingChart":
+                    cagri += 1
+                else:
+                    fiyat += 1
+                if trainde:
+                    if re.search(rf"\b{BAYRAK}:\s*false\b", arg):
+                        train_kapali += 1
+                    else:
+                        hata.append(f"L6 TRAIN — {rel}: `{ad}(` `{BAYRAK}: false` vermiyor "
+                                    "(kalıp grafiği sabit ölçekli olmalı)")
+                elif BAYRAK in arg and p != SARMAL:
+                    hata.append(f"L6 CH 1.3 EŞLİĞİ — {rel}: `{ad}(` `{BAYRAK}` veriyor "
+                                "(Train dışı varsayılan açık kalır; eksiltme yasak)")
+    if train_kapali < ASGARI_TRAIN:
+        hata.append(f"L6 TRAIN — `{BAYRAK}: false` veren Train çağrısı {train_kapali} "
+                    f"(< {ASGARI_TRAIN}: tp-sl-tur · cagri · bolge)")
     if kod.count("handleScale") != 1:
-        hata.append(f"L3 YENİDEN AÇAN — TradingChart.swift: `handleScale` {kod.count('handleScale')} "
+        hata.append(f"L3 YENİDEN YAZAN — TradingChart.swift: `handleScale` {kod.count('handleScale')} "
                     "kez (yalnız L1 ataması olmalı)")
 
     # ── L4 ────────────────────────────────────────────────────────────────
@@ -178,8 +242,9 @@ def main() -> int:
             print(f"   · {h}")
         return 1
 
-    print(f"✅ lwc_dikey: fiyat ekseni sürüklemesi kapalı (price: false) · tek kurucu · "
-          f"yeniden açan 0 · autoScale açık · {cagri} TradingChart / {fiyat} SKFiyatGrafigi çağrısı")
+    print(f"✅ lwc_dikey: fiyat ekseni sürüklemesi çağıranın bayrağında · Train {train_kapali} çağrı "
+          f"kapalı · ötekiler varsayılan açık (CH 1.3) · tek kurucu · handleScale tek · "
+          f"autoScale açık, repo çapı kapatan 0 · {cagri} TradingChart / {fiyat} SKFiyatGrafigi çağrısı")
     print(f"   {js}")
     return 0
 

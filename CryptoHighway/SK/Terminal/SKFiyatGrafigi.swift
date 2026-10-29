@@ -58,6 +58,9 @@ struct SKFiyatGrafigi: View {
     var cizgiler: [SKFiyatCizgisi] = []
     /// P04 sürükle-çiz: dokunuş konumu → fiyat (`TradingChart.cevirici`).
     var cevirici: SKGrafikCevirici? = nil
+    /// Fiyat ekseni sürüklemesi (`TradingChart.fiyatEkseniOlceklenir`): Terminal ·
+    /// Arena · LSA açık (CH 1.3), Train kalıpları `false` (sk-lwc-dikey d1).
+    var fiyatEkseniOlceklenir: Bool = true
 
     @State private var mumlar: [Candle] = []
     @State private var gorunur = false
@@ -153,7 +156,8 @@ struct SKFiyatGrafigi: View {
                          tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri,
                          fiyatCizgileri: cizgiler,
                          cizimHatasi: { cizimYok = true },
-                         cevirici: cevirici)
+                         cevirici: cevirici,
+                         fiyatEkseniOlceklenir: fiyatEkseniOlceklenir)
         } else {
             Color.clear
         }

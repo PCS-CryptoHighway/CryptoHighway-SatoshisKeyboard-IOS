@@ -527,6 +527,7 @@ fi
 # 2026-10-27 · iOS Blok 529 (orkestra 77fe0be9, scenePhase süpürmesi): 499 + on_plan_guard (uygulama geneli `scenePhase` 0 · öne gelişte yenileyen 9 ekran `if gorunur` · Laser arka planda kapanır · `onde` kapısı 4: Coins/klavye/AmbientBreath/Caravan) = 500.
 # 2026-10-29 · iOS Blok 534-d6 (orkestra f8fb8079, S/T/K): 500 + sk_defter_sunum_534_guard (defter saf sunum katmanı swiftc davranış sınavı: Server biçimli fikstür 25 tur EN+TR · P01/P02/P05 × enter/pass/missed/açık · elle beklenen parça tablosu pilot atfıyla · K kapısı SKDefter.swift yalnız çizer) = 501.
 # 2026-10-30 · iOS sk-lwc-dikey (orkestra 938ef051, KUYRUK başı · TF 2013 öncesi): 501 + lwc_dikey_guard (TradingChart fiyat ekseni sürüklemesi kapalı `price: false` · LWC tek kurucu · `handleScale` yeniden açan 0 · `autoScale: true` · gömülü LWC 4.0 JS çapası; mutasyon 8/8) = 502.
+# 2026-10-30 · iOS sk-lwc-dikey d1 (orkestra 938ef051, denetim NOT 1–2 · eksiltme yasak): sayı aynen 502 — lwc_dikey_guard yeniden yazıldı (TradingChart `fiyatEkseniOlceklenir` varsayılan açık = CH 1.3 · yalnız Train kalıpları `false` · L5 repo çapı `autoScale: false` 0; mutasyon 16/16).
 NOBET_TABANI=502
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

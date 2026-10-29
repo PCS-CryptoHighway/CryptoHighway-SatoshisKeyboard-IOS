@@ -80,7 +80,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             if let s = grafikSembolu {
-                SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), cizgiler: cizgiler)
+                SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), cizgiler: cizgiler,
+                               fiyatEkseniOlceklenir: false)
             }
             switch kip {
             case .p01(let izgara): p01Karti(izgara)
