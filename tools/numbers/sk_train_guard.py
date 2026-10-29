@@ -122,7 +122,8 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
   T18 KARNE BÖLÜMÜ (Blok 534-e ← Server `p01Karne` · `p05Karne` ·
       `cagriKarnesi`) — `SKKalipKarnesi.swift` ve P01 defter satırında sayı
       aritmetiği YOK (yalnız dize `+`); `SKKarne` bölümü sunucunun karnesiyle
-      (`gecerliKarne`) çağırır; 28 karne/defter etiketi çağrılıyor; her
+      (`gecerliKarne`) çağırır; 31 karne/defter etiketi + P05 BIRAK çizgisi
+      (`iz.decP`, `p05.birak`) çağrılıyor; her
       bölümün okuduğu karne alanı (`k.n("x")` · `nesne("x")`) o dersin Server
       karne işlevinde VAR; P01 defter satırının `sonuc` alanları (`a b rrG
       res atr`) Server P01 `sonuc`unda VAR.
@@ -897,12 +898,13 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                      "p01.slOrt", "p01.rrOrt", "p05.sayilar", "p05.giris", "p05.isaretOtesiOrt", "p05.gecikmeOrt", "p05.stopOrt",
                      "p05.yakin", "p05.kovalama", "p05.yesil", "p05.netROrt", "p05.stopAtrOrt", "p03.defter", "p03.tablo.secim",
                      "p03.tablo.tuttu", "p03.tablo.geriDondu", "p03.tablo.net", "p03.secilmedi", "p03.brutNet", "p03.bekleEngel",
-                     "p03.bekleEngelGeri", "p03.gecenGirseydin")
+                     "p03.bekleEngelGeri", "p03.gecenGirseydin", "p03.almadiginDefter", "etiket.brutKisa", "etiket.netKisa")
     p01_sonuc = re.search(r"ders: 'P01', res: [^}]*", tpsl_ts)
     for ad, kosul in (
         ("karne bölümünde aritmetik 0", karne_k != "" and p01_defter != "" and not aritmetik(karne_k) and not aritmetik(p01_defter)),
         ("SKKarne sunucu karnesiyle çağırır", "let k = gecerliKarne {" in karne_ana and "SKKalipKarnesi(dersId: id, karne: k)" in karne_ana),
-        ("28 karne etiketi çağrılıyor", all(f'AppLocale.t("sk.train.{a}"' in karne_k for a in karne_anahtar)),
+        ("31 karne etiketi + P05 BIRAK çizgisi çağrılıyor", all(f'AppLocale.t("sk.train.{a}"' in karne_k for a in karne_anahtar)
+            and 'baslik: AppLocale.t("sk.train.p05.birak"' in tpsl_k and "let f = g.iz?.decP" in tpsl_k),
         ("P01 alanları p01Karne'de", sunucuda(alanlar(karne_yapi("SKP01Karnesi")), ts_islev(tpsl_ts, "p01Karne"))),
         ("P05 alanları p05Karne'de", sunucuda(alanlar(karne_yapi("SKP05Karnesi")), ts_islev(tpsl_ts, "p05Karne"))),
         ("P03 alanları cagriKarnesi'nde", sunucuda(alanlar(karne_yapi("SKP03Karnesi")), ts_islev(cagri_ts, "cagriKarnesi"))),

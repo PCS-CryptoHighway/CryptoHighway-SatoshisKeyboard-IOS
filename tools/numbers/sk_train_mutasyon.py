@@ -208,6 +208,8 @@ MUTANTLAR = [
     ("T18-alan-p05", KK, 'k.n("past")', 'k.n("gecmis")'),
     ("T18-alan-p03", KK, 'b.n("karsiOlguNetP1x")', 'b.n("karsiNetP1x")'),
     ("T18-defter-alan", D, 's["rrG"]', 's["rr"]'),
+    ("T18-birak-cizgi", K, 'if g.faz == "birak", let f = g.iz?.decP {', 'if g.faz == "birak", let f = g.giris {'),
+    ("T18-kisa-sutun", KK, '"sk.train.etiket.brutKisa"', '"sk.train.etiket.brut"'),
 
 ]
 

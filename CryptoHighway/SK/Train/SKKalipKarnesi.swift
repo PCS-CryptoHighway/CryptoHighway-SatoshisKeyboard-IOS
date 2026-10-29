@@ -10,13 +10,14 @@
 //     ORT. · TP'DE / SL'DE ORTALAMA · ORTALAMA R:R. NET satırı seferin kendi
 //     satırıdır (KARAR 39: Σ tur net), burada ikinci kez yazılmaz.
 //   · P05 «Geç giriş · senin sayıların» (`p05Karne`, P05-T030:680–716): GİRİŞ ·
-//     ORT. İŞARET ÖTESİ · ORT. GECİKME · ORT. STOP · BRÜT · ÜCRET · NET (yalnız
+//     ORT. İŞARET ÖTESİ · ORT. GECİKME · ORT. STOP · BRÜT · ÜCRET · NET (kısa sütun
+//     sözü `etiket.brutKisa/netKisa`, Onay 160 rol kararı; yalnız
 //     girişler) · BAŞA BAŞ · ORT. + YAKIN / KOVALAMA tablosu (GİRİŞ · YEŞİL ·
 //     ORT. NET R · ORT. STOP ATR).
 //   · P03 «Kırılım defterin» (`cagriKarnesi`, P03-T014:179–192/774): SEÇİM · N ·
 //     TUT · DÖN · NET K/Z tablosu (HEMEN GİR · BEKLE · GEÇ · SEÇİLMEDİ) · ÜCRET ·
 //     BRÜT → NET + SEÇMEDİKLERİN (BEKLE ŞARTI DURDURDU · …BUNLARDAN GERİ DÖNEN ·
-//     GEÇTİKLERİN, GİRSEYDİN · NET · VOID · VERİ YOK).
+//     GEÇTİKLERİN, GİRSEYDİN · NET · VOID · VERİ YOK; başlık `p03.almadiginDefter`).
 //  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
 //  çizilmez — uydurma sayı yok (DURUM notu).
 //
@@ -147,10 +148,10 @@ private struct SKP05Karnesi: View {
                              deger: n > 0 ? k.n("delay").map(SKM3Bicim.sure) ?? "—" : "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.stopOrt", value: "AVG STOP"),
                              deger: n > 0 ? KB.atr(k.n("stop")) : "—")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"),
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brutKisa", value: "GROSS"),
                              deger: n > 0 ? KB.pnl(k.n("brutP1x")) : "—", degerRengi: KB.renk(k.n("brutP1x")))
             SKKotasyonSatiri(etiket: KB.ucret(n > 0 ? k.n("ucretP1x") : nil), deger: "")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.net", value: "NET RESULT"),
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.netKisa", value: "NET"),
                              deger: n > 0 ? KB.pnl(k.n("netP1x")) : "—", degerRengi: KB.renk(k.n("netP1x")))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.basaBasOrt", value: "BREAK-EVEN · AVG"),
                              deger: basaBas)
@@ -235,7 +236,7 @@ private struct SKP03Karnesi: View {
                                   renkler: [.rdlMetin, .rdlMetin, .rdlKazanc, .rdlZarar, KB.renk(net)])
     }
 
-    /// Pilot P03-T014:187–192 «Almadığın yollar» (rol: `p03.almadigin`).
+    /// Pilot P03-T014:187–192 kart başlığı (`p03.almadiginDefter`; büyük harf `p03.almadigin` etiket rolüdür, Onay 160 kararı).
     private var almadiklarin: some View {
         let e = k.nesne("bekleEngel") ?? [:]
         let b = k.nesne("birakilan") ?? [:]
@@ -245,7 +246,7 @@ private struct SKP03Karnesi: View {
         let vn = v.n("n") ?? 0
         let vu = v.n("ucretP1x") ?? 0
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            SKKarneBasligi(metin: AppLocale.t("sk.train.p03.almadigin", value: "PATHS NOT TAKEN"))
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p03.almadiginDefter", value: "Choices you did not take"))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.bekleEngel", value: "WAIT CHECK BLOCKED"),
                              deger: en > 0 ? KB.sayi(en) : "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.bekleEngelGeri", value: "…OF THOSE, FELL BACK"),

@@ -131,6 +131,7 @@ ISTISNA = {
     # iOS Blok 534-e: pilot P01-T024:101 `data-tr="R:R · NET"` — terim satırı (oran + «NET», Türkçede de NET);
     # Onay 159 ONAY, Server `sk-train-etiket` TERIM_AYNI aynı istisna.
     "sk.train.p01.rrNet": "R:R · NET terim satırı; pilot TR baytı aynı, Onay 159 (Server TERIM_AYNI)",
+    "sk.train.etiket.netKisa": "kısa NET sütunu; pilot P05-T030:689 `T('NET','NET')`, Türkçede de NET (Server TERIM_AYNI)",
 }
 
 # ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──

@@ -227,6 +227,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 if let f = g.sl {
                     c.append(SKFiyatCizgisi(id: "train.sl", fiyat: f, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
                 }
+                // P05 bırakınca: karar anının fiyatı (Server `iz.decP`), pilot P05-T030:493 `T('PASS','BIRAK')` soluk kesik.
+                if g.faz == "birak", let f = g.iz?.decP {
+                    c.append(SKFiyatCizgisi(id: "train.birak", fiyat: f, renkHex: SKTemaHex.soluk, stil: .noktali,
+                                            baslik: AppLocale.t("sk.train.p05.birak", value: "PASS")))
+                }
                 if g.faz == "isaret" {
                     if let f = flag {
                         c.append(SKFiyatCizgisi(id: "train.flag", fiyat: f, renkHex: SKTemaHex.amber, stil: .kesik,
