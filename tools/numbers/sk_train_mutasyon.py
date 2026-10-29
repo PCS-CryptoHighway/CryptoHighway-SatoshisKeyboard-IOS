@@ -234,6 +234,28 @@ MUTANTLAR = [
     ("T19-d1-anahtar", D, '"sk.train.p05.biraktin"', '"sk.train.p05.birak"'),
     ("T19-d2-olay-yok", B, "if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {", "if let olay = z.olay?.metin([:]) {"),
     ("T19-d2-birak-alan", K, 'let a = g.canli?.birakSonrasiAtr {', 'let a = g.canli?.fiyat {'),
+    # T19 · yeniden iniş denetimi §5 karşı örnekleri Y1–Y9 (Fable 10-29: 8'i kaçmıştı) + D3′ (Blok 534-d2).
+    # Demet çapa = aynı dosyada sırayla birden çok değişiklik (karşılıklı takas).
+    ("T19-y1-sabit-olay", B, "Text(verbatim: olay)", 'Text(verbatim: "S1 held: price moved 1 ATR away.")'),
+    ("T19-y2-p02-atr-risk", D, '"ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil)) // pilot `CK.fmt(x.atr,0)`',
+     '"ATR $" + SKSayi.sayi(riskYuzde, hane: 0, dil: dil)) // pilot `CK.fmt(x.atr,0)`'),
+    ("T19-p01-atr-rr", D, '"ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil)) // pilot `CK.fmt(r.atr,0)`',
+     '"ATR $" + SKSayi.sayi(rr, hane: 0, dil: dil)) // pilot `CK.fmt(r.atr,0)`'),
+    ("T19-p01-tp-sl-takas", D, ('"TP/SL " + SKSayi.sayi(a,', '"/" + SKSayi.sayi(b,'), ('"TP/SL " + SKSayi.sayi(b,', '"/" + SKSayi.sayi(a,')),
+    ("T19-y3-anahtar-takas", D, ('"sk.train.p05.gecikmeKisa", value: "DELAY")', '"sk.train.p05.son", value: "end") + " "'),
+     ('"sk.train.p05.son", value: "DELAY")', '"sk.train.p05.gecikmeKisa", value: "end") + " "')),
+    ("T19-y4-yuzde-silindi", D, "                Text(verbatim: pctMetni(dil))\n                    .rdlYazi(.satirMetni)\n                    .monospacedDigit()\n                    .foregroundStyle(Color.rdlVeri)\n                    .skTekSatir()\n", ""),
+    ("T19-y5-stop-atr", D, '"STOP " + SKSayi.carpan(stopATR,', '"STOP " + SKSayi.carpan(atr,'),
+    ("T19-y6-encok-son-takas", D, ("SKSayi.sayi(a, hane: 2, dil: dil)", "SKSayi.carpan(e, dil: dil, hane: 2...2)"),
+     ("SKSayi.sayi(e, hane: 2, dil: dil)", "SKSayi.carpan(a, dil: dil, hane: 2...2)")),
+    ("T19-y7-birak-renk", K, "degerRengi: skParaYonRengi(a))", "degerRengi: .rdlMetin)"),
+    ("T19-y8-p02-yon-renk", D, ".foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)", ".foregroundStyle(long ? Color.rdlZarar : Color.rdlVeri)"),
+    ("T19-y9-enter-pass", D, 'R = mode == "enter" ? s["R"]?.sayi : nil', 'R = mode == "pass" ? s["R"]?.sayi : nil'),
+    ("T19-d3-isaret-otesi-alan", D, "SKSayi.carpan(pastATR,", "SKSayi.carpan(stopATR,"),
+    ("T19-d3-isaret-otesi-renk", D, '+ " ATR", degerRengi: .rdlVeri)', '+ " ATR", degerRengi: .rdlAmber)'),
+    ("T19-d3-mum-alan", D, '"\\(delayC) "', '"\\(Int(delayS)) "'),
+    ("T19-d3-neden-renk", D, ".foregroundStyle(SKTrainPara.renk(netP1x))", '.foregroundStyle(neden == "TP" ? Color.rdlVurgu : Color.rdlZarar)'),
+    ("T19-d3-r-yok-satir", D, "?? Color.rdlSoluk)\n", ")\n"),
 
 ]
 
@@ -262,11 +284,18 @@ def main() -> int:
         for ad, dosya, eski, yeni in MUTANTLAR:
             p = td / dosya
             asil = p.read_text(encoding="utf-8")
-            if eski not in asil:
+            ciftler = list(zip(eski, yeni)) if isinstance(eski, tuple) else [(eski, yeni)]
+            bozuk = asil
+            for e, y in ciftler:
+                if e not in bozuk:
+                    bozuk = None
+                    break
+                bozuk = bozuk.replace(e, y, 1)
+            if bozuk is None:
                 print(f"🔴 {ad}: ÇAPA YOK")
                 kotu += 1
                 continue
-            p.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+            p.write_text(bozuk, encoding="utf-8")
             r = kos(td)
             p.write_text(asil, encoding="utf-8")
             print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")

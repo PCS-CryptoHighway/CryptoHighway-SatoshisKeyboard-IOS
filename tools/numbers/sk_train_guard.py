@@ -141,6 +141,14 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       aritmetik 0, okudukları `sonuc` alanları Server P05/P02 `sonuc`unda
       VAR. D2: P04 `olay` cümlesi dersin `sonucCumleleri` şablonuyla, P05
       bırak fazında `canli.birakSonrasiAtr` satırı; ikisi Server'da üretilir.
+      Blok 534-d2 (yeniden iniş denetimi N1): defter satırlarının İÇİNDE sıra
+      tablosu — her etiket/işaret parçası kendi alanını basar (GECİK.→
+      `sure(delayS)` · mum→`delayC` · %→`pctMetni` · STOP→`carpan(stopATR` ·
+      ATR $→`sayi(atr` · İŞARET ÖTESİ→`carpan(pastATR` (karne ile aynı veri rengi) ·
+      en çok→`a` · son→`carpan(e` · R→`R.map`; P02 ATR $→`sayi(atr` · risk→
+      `riskYuzde` · başa baş→`basaBasMetni`), enter/pass dalı literal, renk
+      rolü (R ve bırak satırı işaretli, P02 yön LONG veri/SHORT zarar, neden
+      pilot gibi K/Z işaretinden), `olay` sunucunun cümlesi (sabit metin 0).
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -969,6 +977,15 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         if "function p05Kaydi(" in tpsl_ts else ""
     p02_ts = sonuc_bloklari(sinyal_ts, "riskYuzde: g.riskYuzde")
     gecikme = yapi("SKTrainGirisGecikmesiSatirlari")
+    def parcalar(k: str) -> list[str]:
+        return [dengeli(k, k.index("(", m.start()), "(", ")") for m in re.finditer(r"(?:Text\(verbatim:|SKKotasyonSatiri\()", k)]
+    def sira(k: str, tablo: tuple[tuple[str, tuple[str, ...]], ...]) -> bool:
+        """Blok 534-d2 (N1): satır İÇİNDE etiket/işaret ↔ alan; işareti taşıyan her parça alanını okur (takas, birim, yer)."""
+        for isaret, gerek in tablo:
+            ps = [x for x in parcalar(k) if isaret in x]
+            if not ps or not all(all(bosluksuz(g) in bosluksuz(x) for g in gerek) for x in ps):
+                return False
+        return True
     for ad, kosul in (
         ("CANLI SONUÇ etiket↔alan", eslesir(yapi("SKTrainCanliSonucSatirlari"), {
             "sk.train.etiket.brut": ("a.brutP1x",), "sk.train.etiket.ucret": ("a.ucretP1x",), "sk.train.etiket.net": ("a.netP1x",)})),
@@ -997,6 +1014,30 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and all(re.search(r"\b" + a + r"\b", p05_ts) for a in okunan(p05_defter))),
         ("D1 P02 defter alanları Server P02 sonuc'unda", p02_ts != "" and len(okunan(p02_defter)) >= 7
             and all(re.search(r"\b" + a + r"\b", p02_ts) for a in okunan(p02_defter))),
+        ("P05 defter sıra tablosu (etiket↔alan · enter/pass · renk)", sira(p05_defter, (
+            ('"sk.train.p05.gecikmeKisa"', ("SKM3Bicim.sure(delayS)",)), ('"sk.train.p05.mum"', ("delayC",)),
+            ("pctMetni(", ("pctMetni(dil)",)), ('"STOP "', ("SKSayi.carpan(stopATR,",)), ('"ATR $"', ("SKSayi.sayi(atr,",)),
+            ('"sk.train.p05.isaretOtesi"', ("SKSayi.carpan(pastATR,", "degerRengi: .rdlVeri")),
+            ('"sk.train.p05.enCok"', ('AppLocale.t("sk.train.p05.enCok", value: "max") + " " + SKSayi.sayi(a, hane: 2, dil: dil)',
+                                      'AppLocale.t("sk.train.p05.son", value: "end") + " "\n                                     + SKSayi.carpan(e, dil: dil')),
+            ('"R"', ("R.map { SKSayi.sayi($0, hane: 2...2",))))
+            and ".foregroundStyle(R.map(skParaYonRengi) ?? Color.rdlSoluk)" in p05_defter
+            and "Text(verbatim: pctMetni(dil))" in p05_defter
+            and re.search(r"let g = SKSayi\.sayi\(p, hane: 0, dil: dil\)", p05_defter) and "guard let p = pct else" in p05_defter
+            and 'birakti = mode == "pass"' in p05_defter and 'R = mode == "enter" ? s["R"]?.sayi : nil' in p05_defter
+            and '(after, endATR) = mode == "pass" ? (s["after"]?.sayi, s["endATR"]?.sayi)' in p05_defter
+            and re.search(r'if birakti \{\s*Text\(verbatim: AppLocale\.t\("sk\.train\.p05\.biraktin"', p05_defter)),
+        ("P01 defter sıra tablosu (etiket↔alan)", sira(p01_defter, (
+            ('"TP/SL "', ('"TP/SL " + SKSayi.sayi(a,', '"/" + SKSayi.sayi(b,')), ('"R:R "', ("SKSayi.sayi(rr,",)),
+            ('"ATR $"', ("SKSayi.sayi(atr,",))))),
+        ("P02 defter sıra tablosu (etiket↔alan · renk)", sira(p02_defter, (
+            ('"ATR $"', ("SKSayi.sayi(atr,",)), ("dil == .tr", ("g",)), ("verbatim: neden", ("verbatim: neden)",)),
+            ('"sk.terminal.long"', ("long ?",)), ('"sk.terminal.karne.basaBas"', ("basaBasMetni(basaBas)",))))
+            and "let g = SKSayi.sayi(riskYuzde, hane: 1, dil: dil)" in p02_defter and 'let long = yon == "LONG"' in p02_defter
+            and ".foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)" in p02_defter
+            and re.search(r"Text\(verbatim: neden\)\s*\.rdlYazi\(\.satirMetni\)\s*\.foregroundStyle\(SKTrainPara\.renk\(netP1x\)\)", p02_defter)),
+        ("D2 olay sunucunun cümlesi · bırak rengi işaretli", re.search(r"if let olay = z\.olay\?\.metin\(baglam\.ders\.sonucCumleleri\) \{\s*Text\(verbatim: olay\)", bol)
+            and 'deger: SKSayi.carpan(a, dil: dil, hane: 2...2) + " ATR", degerRengi: skParaYonRengi(a))' in tpsl_k),
         ("D2 P04 olay cümlesi + P05 bıraktıktan sonra", "if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {" in bol
             and 'if g.faz == "birak", let a = g.canli?.birakSonrasiAtr {' in tpsl_k
             and 'AppLocale.t("sk.train.p05.birakSonrasi"' in tpsl_k
@@ -1041,7 +1082,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/9 (T19) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/13 (T19) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

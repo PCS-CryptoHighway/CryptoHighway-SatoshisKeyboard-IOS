@@ -133,23 +133,27 @@ private struct SKP01DefterSatiri: View {
 }
 
 /// P05 kapanan turun pilot defter sütunları (P05-T030:663–664): GECİKME · % · STOP · ATR · NET R
-/// (bırakılan turda «bıraktın» + BIRAKTIKTAN SONRA en çok · son, :653). Hepsi sunucunun `sonuc`u
-/// (`p05Kaydi` + kapanış: `delayS pct stopATR atr R after endATR`); istemci hesaplamaz. Kaçırılan tur
-/// pilotta deftere girmez (:660) — durum rozeti söyler.
+/// (bırakılan turda «bıraktın» + BIRAKTIKTAN SONRA en çok · son, :653) + kapanış kartının mum sayısı
+/// (:647 `delayC` mum) ve İŞARET ÖTESİ (`pastATR`, dersin ölçüsü; Blok 534-d2). Değer rengi karnedeki ORT. İŞARET
+/// ÖTESİ ile aynı `veri` (pilot :703 `dd.veri`; pilot kovalamayı hiçbir yerde amber boyamaz).
+/// Hepsi sunucunun `sonuc`u (`p05Kaydi` + kapanış); istemci hesaplamaz. Kaçırılan tur pilotta
+/// deftere girmez (:660) — durum rozeti söyler.
 private struct SKP05DefterSatiri: View {
-    let delayS: Double, pct: Double?, stopATR: Double, atr: Double
-    /// `enter` → R; `pass` → bırakıştan sonraki en iyi / son ATR katı.
-    let R: Double?, after: Double?, endATR: Double?
+    let delayS: Double, delayC: Int, pct: Double?, stopATR: Double, pastATR: Double, atr: Double
+    /// `enter` → R (Server `risk > 0 ? net/risk : null` → yoksa «—», satır düşmez); `pass` → bırakıştan
+    /// sonraki en iyi / son ATR katı.
+    let birakti: Bool, R: Double?, after: Double?, endATR: Double?
 
     init?(sonuc: [String: SKHamJSON]?) {
         guard let s = sonuc, s["ders"]?.metinDegeri == "P05", let mode = s["mode"]?.metinDegeri,
               mode == "enter" || mode == "pass",
-              let delayS = s["delayS"]?.sayi, let stopATR = s["stopATR"]?.sayi, let atr = s["atr"]?.sayi else { return nil }
-        (self.delayS, self.stopATR, self.atr) = (delayS, stopATR, atr)
+              let delayS = s["delayS"]?.sayi, let delayC = s["delayC"]?.sayi, let stopATR = s["stopATR"]?.sayi,
+              let pastATR = s["pastATR"]?.sayi, let atr = s["atr"]?.sayi else { return nil }
+        (self.delayS, self.delayC, self.stopATR, self.pastATR, self.atr) = (delayS, Int(delayC), stopATR, pastATR, atr)
         pct = s["pct"]?.sayi
+        birakti = mode == "pass"
         R = mode == "enter" ? s["R"]?.sayi : nil
         (after, endATR) = mode == "pass" ? (s["after"]?.sayi, s["endATR"]?.sayi) : (nil, nil)
-        if mode == "enter", R == nil { return nil }
     }
 
     var body: some View {
@@ -160,6 +164,11 @@ private struct SKP05DefterSatiri: View {
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Text(verbatim: "\(delayC) " + AppLocale.t("sk.train.p05.mum", value: "candles"))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
                 Text(verbatim: pctMetni(dil))
                     .rdlYazi(.satirMetni)
@@ -177,19 +186,21 @@ private struct SKP05DefterSatiri: View {
                     .foregroundStyle(Color.rdlVeri)
                     .skTekSatir()
                 Spacer(minLength: 0)
-                if let r = R {
-                    Text(verbatim: SKSayi.sayi(r, hane: 2...2, dil: dil, isaretli: true) + "R")
-                        .rdlYazi(.satirMetni)
-                        .monospacedDigit()
-                        .foregroundStyle(skParaYonRengi(r))
-                        .skTekSatir()
-                } else {
+                if birakti {
                     Text(verbatim: AppLocale.t("sk.train.p05.biraktin", value: "let go"))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
+                } else {
+                    Text(verbatim: R.map { SKSayi.sayi($0, hane: 2...2, dil: dil, isaretli: true) + "R" } ?? "—")
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .foregroundStyle(R.map(skParaYonRengi) ?? Color.rdlSoluk)
+                        .skTekSatir()
                 }
             }
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.isaretOtesi", value: "PAST FLAG"),
+                             deger: SKSayi.carpan(pastATR, dil: dil, hane: 1...1) + " ATR", degerRengi: .rdlVeri)
             if let a = after, let e = endATR {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.birakSonrasi", value: "AFTER YOU LET GO"),
                                  deger: AppLocale.t("sk.train.p05.enCok", value: "max") + " " + SKSayi.sayi(a, hane: 2, dil: dil)
@@ -208,16 +219,17 @@ private struct SKP05DefterSatiri: View {
 }
 
 /// P02 kapanan işlemin pilot defter satırı (P02-T022:711–718): yön · risk % · ATR $ · neden + başa baş
-/// ($ · % · ATR). Hepsi sunucunun `sonuc`u (`yon riskYuzde atr neden basaBas{hareket,yuzde,atrKati}`).
+/// ($ · % · ATR). Hepsi sunucunun `sonuc`u (`yon riskYuzde atr neden netP1x basaBas{hareket,yuzde,atrKati}`).
+/// Neden rengi pilot gibi K/Z işaretinden (`CK.cls(x.pnl)` P02-T022:716), nedenden değil.
 private struct SKP02DefterSatiri: View {
-    let yon: String, riskYuzde: Double, atr: Double, neden: String
+    let yon: String, riskYuzde: Double, atr: Double, neden: String, netP1x: Int
     let basaBas: (d: Double, p: Double, x: Double?)
 
     init?(sonuc: [String: SKHamJSON]?) {
         guard let s = sonuc, let yon = s["yon"]?.metinDegeri, let risk = s["riskYuzde"]?.sayi,
-              let atr = s["atr"]?.sayi, let neden = s["neden"]?.metinDegeri,
+              let atr = s["atr"]?.sayi, let neden = s["neden"]?.metinDegeri, let net = s["netP1x"]?.sayi,
               let bd = s["basaBas"]?["hareket"].sayi, let bp = s["basaBas"]?["yuzde"].sayi else { return nil }
-        (self.yon, self.riskYuzde, self.atr, self.neden) = (yon, risk, atr, neden)
+        (self.yon, self.riskYuzde, self.atr, self.neden, self.netP1x) = (yon, risk, atr, neden, Int(net))
         basaBas = (bd, bp, s["basaBas"]?["atrKati"].sayi)
     }
 
@@ -244,7 +256,7 @@ private struct SKP02DefterSatiri: View {
                 Spacer(minLength: 0)
                 Text(verbatim: neden)
                     .rdlYazi(.satirMetni)
-                    .foregroundStyle(neden == "TP" ? Color.rdlVurgu : neden == "SL" ? Color.rdlZarar : Color.rdlMetin)
+                    .foregroundStyle(SKTrainPara.renk(netP1x))
                     .skTekSatir()
             }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move").buyukHarf(.dil),
