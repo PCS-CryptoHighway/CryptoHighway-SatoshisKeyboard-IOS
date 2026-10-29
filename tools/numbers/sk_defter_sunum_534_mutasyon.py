@@ -11,6 +11,10 @@ B13 oynatıcı süresi) `sk_train_mutasyon`dadır (orada iki nöbet birlikte ko�
 
 B14 (tablo + kod birlikte: fikstür beklentisi + Swift aynı anda değişir) tasarım sınırıdır: davranış nöbeti tek başına
 göremez (NOT); `sk_train_mutasyon`da ROL tablosu yakalar. Burada koşulur ve «kaçtı (beklenen)» diye yazılır.
+Blok 534-d7: fikstüre üçüncü P02 turu (`p02-net-ayrik-en`, F) girdiğinden B14'ün iki satırlık fikstür değişikliği artık
+o turu kapsamıyor → B14 ÖLÜR («öldü (beklenmiyordu)»); NOT etiketi tasarım sınırını anlatmak için kalır.
+Blok 534-d7 K1: View gövdesi nöbetteki KANON metnine çivili (V1–V11 · K1 ölür); bilerek değişiklik KANON'u da
+günceller (tablo + kod birlikte = NOT sınıfı; nöbet dosyası kopyalanmadığından burada koşulamaz, adıyla anılır).
 
 Kaynak ağacın GEÇİCİ kopyası (`sk_train_mutasyon.kopya`) bozulur, nöbet `SK_TRAIN_KOK=<kopya>` ile koşar. Depoya YAZILMAZ.
 (Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
@@ -25,7 +29,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sk_train_mutasyon import D, DS, kopya  # noqa: E402
+from sk_train_mutasyon import D, DS, TD, kopya  # noqa: E402
 
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/sk_defter_sunum_534_guard.py"
@@ -116,6 +120,38 @@ MUTANTLAR = [
     ("T-sifir-net-kirmizi", DS, "net >= 0 ? rozet(", "net > 0 ? rozet(", "olur"),
     ("T-p01-acik-kilitli-dusuk", DS, 'if g.karar["ders"]?.metinDegeri == "P01", g.durum == .acik {',
      'if g.karar["ders"]?.metinDegeri == "P01", g.durum == .bekliyor {', "olur"),
+    # ─── Blok 534-d7 K1: denetçinin d6 View karşı-örnekleri (`DENETIM-INIS-534-d6` §2; hepsi tek taraflı Swift) ───
+    ("V1-dropFirst", D, "sozluk: .uygulama)\n", "sozluk: .uygulama).dropFirst()\n", "olur"),
+    ("V2-parca-lowercased", D, "let yazi = Text(verbatim: parca.metin)", "let yazi = Text(verbatim: parca.metin.lowercased())", "olur"),
+    ("V3-zarar-suzer", D, "ForEach(Array(sol.enumerated()), id: \\.offset) { _, p in SKDefterParcaGorunumu(parca: p) }",
+     "ForEach(Array(sol.enumerated()), id: \\.offset) { _, p in if p.rol != .zarar { SKDefterParcaGorunumu(parca: p) } }", "olur"),
+    ("V4-model-kararAni", D, "            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in",
+     "            Text(verbatim: tur.kararAni ?? \"\").rdlYazi(.etiket).foregroundStyle(.red)\n            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in", "olur"),
+    ("V5-kotasyon-golge", D, "case .kotasyon(let etiket, let deger, let rol):\n",
+     "case .kotasyon(let e, let deger, let rol):\n            let etiket = e.lowercased()\n", "olur"),
+    ("V9-ikinci-sozluk", D, ("    static var uygulama: SKDefterSozlugu {", "sozluk: .uygulama)"),
+     ("    static var ingilizce: SKDefterSozlugu {\n        SKDefterSozlugu(dil: .en, t: { AppLocale.t($0, value: $1) }, cogul: { AppLocale.plural($0, $1, $2) }, buyukHarf: { $0.buyukHarf(.kod) })\n    }\n\n    static var uygulama: SKDefterSozlugu {",
+      "sozluk: .ingilizce)"), "olur"),
+    ("V11-sabit-ek-satir", D, "{ _, satir in\n                SKDefterSatirGorunumu(satir: satir)\n            }",
+     "{ _, satir in\n                SKDefterSatirGorunumu(satir: satir)\n            }\n            SKDefterSatirGorunumu(satir: .kotasyon(etiket: \"FOO\", deger: \"BAR\", rol: .amber))", "olur"),
+    ("K1-liste-kart-son-tur-duser", D, "ForEach(sirali) { tur in", "ForEach(sirali.dropLast()) { tur in", "olur"),
+    # ─── Blok 534-d7 F: davranışla ölsünler (d6'da C14/C15 alt dizeyle, C16 kaçtı) ───
+    ("C14-target-sabit-ister", DS, 'case .target: return soz.buyukHarf(',
+     'case .target: guard kararSuresiMs != nil || turSuresiMs != nil else { return nil }; return soz.buyukHarf(', "olur"),
+    ("C15-enter-durum-kapisiz", DS, 'if mode == "enter", g.durum == .kapandi, let net = g.netP1x {', 'if mode == "enter", let net = g.netP1x {', "olur"),
+    ("C16-baslik-net-sonuctan", DS, "if let net = g.netP1x {", 'if let net = (g.sonuc?["netP1x"]?.sayi).map(Int.init) ?? g.netP1x {', "olur"),
+    # ─── Blok 534-d7 N2: P05 pass «max/end» pilot :653 `f2` işaretli ───
+    ("N2-after-isaretsiz", DS, "SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: true)", "SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: false)", "olur"),
+    ("N2-endATR-eski-carpan", DS, 'SKSayi.sayi(endATR, hane: 2...2, dil: dil, isaretli: true) + "x ATR"', 'SKSayi.carpan(endATR, dil: dil, hane: 2...2) + " ATR"', "olur"),
+    ("N2-endATR-mutlak", DS, "SKSayi.sayi(endATR, hane: 2...2", "SKSayi.sayi(abs(endATR), hane: 2...2", "olur"),
+    ("N2-after-hane-serbest", DS, "SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: true)", "SKSayi.sayi(after, hane: 0...2, dil: dil, isaretli: true)", "olur"),
+    # ─── Blok 534-d7 N3: durum rozeti rengi tek tablo ───
+    ("N3-ikinci-kopya-ayni", TD, "    var renk: Color { SKDefterSunum.durumRolu(self).renk }",
+     "    var renk: Color {\n        switch self {\n        case .acik: return .rdlVurgu\n        case .bekliyor: return .rdlAmber\n"
+     "        case .kapandi, .kacirildiGecerli, .kacirildiHata, .void: return .rdlSoluk\n        }\n    }", "olur"),
+    ("N3-ikinci-kopya-ayrisan", TD, "    var renk: Color { SKDefterSunum.durumRolu(self).renk }",
+     "    var renk: Color { self == .bekliyor ? .rdlZarar : SKDefterSunum.durumRolu(self).renk }", "olur"),
+    ("N3-saf-tablo-bekliyor", DS, "        case .bekliyor: return .amber", "        case .bekliyor: return .zarar", "olur"),
 ]
 
 
