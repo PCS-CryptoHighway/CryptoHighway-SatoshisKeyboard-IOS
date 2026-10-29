@@ -5030,6 +5030,18 @@
 "sk.train.p04.izliyor" = "BÖLGELERİN İZLENİYOR";
 "sk.train.p04.bolge" = "BÖLGE %@";
 "sk.train.durum.yeniSeferAcilis" = "Yeni sefer %@ UTC'de açılır.";
+"sk.train.etiket.canliSonuc" = "CANLI SONUÇ";
+"sk.train.p01.rr" = "RİSK : ÖDÜL";
+"sk.train.p01.rrNet" = "R:R · NET";
+"sk.train.p04.tutmaEsigi" = "TUTMA EŞİĞİ";
+"sk.train.p04.kirilmaKapanisi" = "KIRILMA KAPANIŞI";
+"sk.train.p04.uzaklik" = "İLK DEĞMEYE UZAKLIK";
+"sk.train.p04.degdi" = "DEĞDİ";
+"sk.train.p04.uzaklasma" = "KENARDAN UZAKLAŞMA";
+"sk.train.p05.gecikme" = "GİRİŞ GECİKMESİ";
+"sk.train.p05.stopIsarette" = "İŞARETTE STOP";
+"sk.train.p05.stopSimdi" = "ŞİMDİ STOP";
+"sk.train.p05.riskSimdi" = "ŞİMDİ RİSK";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
