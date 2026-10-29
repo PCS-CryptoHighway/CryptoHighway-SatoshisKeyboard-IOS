@@ -28,6 +28,9 @@ KK = T + "SKKalipKarnesi.swift"
 KR = T + "SKKarne.swift"
 D = T + "SKDefter.swift"
 SY = T + "Kalip/SKKalipSinyal.swift"
+OY = T + "SKDersOynatici.swift"
+SI = "CryptoHighway/SK/Servis/SKM3Istemci.swift"
+TD = T + "SKTurDurumu.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
@@ -280,7 +283,7 @@ MUTANTLAR = [
     ("T19-k21-takas", D, 'case .back: return AppLocale.t("sk.train.p05.sebep.back"', 'case .back: return AppLocale.t("sk.train.p05.sebep.stop"'),
     ("T19-k21-sure-sabiti", T + "SKDersOynatici.swift", 'ders.sabitler["FLAG_MS"]', 'ders.sabitler["ROUND_MS"]'),
     ("T19-k21-sure-uydurma", D, "guard let kararSuresi else { return nil }", 'let kararSuresi = kararSuresi ?? "15:00"'),
-    ("T19-k21-satir-yok", D, "            if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi) {\n                kacan\n            }\n", ""),
+    ("T19-k21-satir-yok", D, "            if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi, kacirma: rozet.kacirma) {\n                kacan\n            }\n", ""),
     # Blok 534-d4 · N1 sınıfı — iniş denetimi 534-d3 §2'nin kaçan dokuz karşı-örneği (Z1–Z9) + sınıf eşleri.
     ("T19-n1-z1-pct-pastATR", D, 'pct = s["pct"]?.sayi', 'pct = s["pastATR"]?.sayi'),
     ("T19-n1-z2-delayC-delayS", D, 'let delayC = s["delayC"]?.sayi', 'let delayC = s["delayS"]?.sayi'),
@@ -311,9 +314,84 @@ MUTANTLAR = [
     ("T19-r2-defter-sure", D, "SKM3Bicim.gecen(delayS)", "SKM3Bicim.sure(delayS)"),
     ("T19-r2-karne-sure", KK, 'k.n("delay").map(SKM3Bicim.gecen)', 'k.n("delay").map(SKM3Bicim.sure)'),
     ("T19-r2-canli-sure", CS, "SKM3Bicim.gecen(s.delayS)", "SKM3Bicim.sure(s.delayS)"),
-    ("T19-k21-ayri-bilesen", D, "    var body: some View {\n        SKP05NedenSatiri(metin: neden)\n    }",
-     "    var body: some View {\n        Text(verbatim: neden).foregroundStyle(Color.rdlZarar)\n    }"),
+    # Blok 534-d5 C1: kaçırılan tur satırı ok + neden; çapa yeni gövdeye taşındı (aynı yasa: neden ortak bileşenle).
+    ("T19-k21-ayri-bilesen", D, "                SKP05NedenSatiri(metin: neden)\n            } else {",
+     "                Text(verbatim: neden).foregroundStyle(Color.rdlZarar)\n            } else {"),
 
+    # ─── Blok 534-d5 · N1-s: denetçinin 534-d4 karşı-örnekleri (A1–A16, 9 kaçan dahil) — `DENETIM-INIS-534-d4` §2 ───
+    ("N1s-A1-kacirma-ders", D,
+     'guard let s = sonuc, s["ders"]?.metinDegeri == "P05", s["mode"]?.metinDegeri == "missed",',
+     'guard let s = sonuc, s["ders"]?.metinDegeri == "P02", s["mode"]?.metinDegeri == "missed",'),
+    ("N1s-A2-neden-ham-takas", D, "private enum Neden: String { case target, stop, time, back, expired }",
+     'private enum Neden: String { case target, stop, time, back = "expired", expired = "back" }'),
+    ("N1s-A3-oynatici-sabit-takas", OY,
+     ('turSuresi: ders.sabitler["ROUND_MS"]', 'kararSuresi: ders.sabitler["FLAG_MS"]'),
+     ('turSuresi: ders.sabitler["FLAG_MS"]', 'kararSuresi: ders.sabitler["ROUND_MS"]')),
+    ("N1s-A4-geri-sayim-yuvarlama", SI, "let s = max(0, Int(saniye.rounded(.up)))",
+     "let s = max(0, Int(saniye.rounded(.toNearestOrAwayFromZero)))"),
+    ("N1s-A5-geri-sayim-gecen", TD, "Text(verbatim: SKM3Bicim.sure(kalan))", "Text(verbatim: SKM3Bicim.gecen(kalan))"),
+    ("N1s-A6-p02-risk-renk", D,
+     'Text(verbatim: dil == .tr ? "%" + g : g + "%")\n                    .rdlYazi(.satirMetni)\n                    .monospacedDigit()\n                    .foregroundStyle(Color.rdlMetin)',
+     'Text(verbatim: dil == .tr ? "%" + g : g + "%")\n                    .rdlYazi(.satirMetni)\n                    .monospacedDigit()\n                    .foregroundStyle(Color.rdlAmber)'),
+    ("N1s-A7-p02-atr-hane", D,
+     'Text(verbatim: "ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil)) // pilot `CK.fmt(x.atr,0)`',
+     'Text(verbatim: "ATR $" + SKSayi.sayi(atr, hane: 2, dil: dil)) // pilot `CK.fmt(x.atr,0)`'),
+    ("N1s-A8-pct-pastATR-bosluk", D, 'pct = s["pct"]?.sayi', 'pct = s[ "pastATR" ]?.sayi'),
+    ("N1s-A9-basabas-demet", D, 'basaBas = (bd, bp, s["basaBas"]?["x"].sayi)', 'basaBas = (bp, bd, s["basaBas"]?["x"].sayi)'),
+    ("N1s-A10-neden-aile", D, "            Text(verbatim: metin) // pilot kart başı `.lab` (büyük harf, soluk)\n                .rdlYazi(.etiket)",
+     "            Text(verbatim: metin) // pilot kart başı `.lab` (büyük harf, soluk)\n                .rdlYazi(.satirMetni)"),
+    ("N1s-A11-back-kucuk", D, 'case .back: return AppLocale.t("sk.train.p05.sebep.back", value: "back at start").buyukHarf(.dil)',
+     'case .back: return AppLocale.t("sk.train.p05.sebep.back", value: "back at start")'),
+    ("N1s-A12-karne-sure-birim", KR, 'case "sure":  return SKM3Bicim.gecen(n / 1000)', 'case "sure":  return SKM3Bicim.gecen(n)'),
+    ("N1s-A13-defter-ust-takas", D, "SKDefterTuru(tur: tur, turSuresi: turSuresi, kararSuresi: kararSuresi)",
+     "SKDefterTuru(tur: tur, turSuresi: kararSuresi, kararSuresi: turSuresi)"),
+    ("N1s-A14-kacirma-mod-genis", D, 's["mode"]?.metinDegeri == "missed",', 's["mode"]?.metinDegeri != "enter",'),
+    ("N1s-A15-p01-sure-carpan", D, "(sureS.map(SKM3Bicim.gecen) ?? \"—\")", "(sureS.map { SKM3Bicim.gecen($0 * 60) } ?? \"—\")"),
+    ("N1s-A16-dir-th", D, 'let dir = s["dir"]?.sayi else { return nil }', 'let dir = s["th"]?.sayi else { return nil }'),
+    # ─── N1-s kendi sınıf mutantları (her tablo ≥ 2) ───
+    # (1) renk tablosu
+    ("N1s-renk-p02-neden", D, "Text(verbatim: neden)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(SKTrainPara.renk(netP1x))",
+     "Text(verbatim: neden)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)"),
+    ("N1s-renk-tablosuz-parca", D, "                Spacer(minLength: 0)\n                Text(verbatim: neden)",
+     "                Text(verbatim: yon)\n                    .foregroundStyle(Color.rdlMetin)\n                Spacer(minLength: 0)\n                Text(verbatim: neden)"),
+    ("N1s-renk-baslik-sembol", D, 'Text(verbatim: tur.sembol + " · " + SKTrainZaman.aralik(tur.aralik))\n                    .rdlYazi(.etiket)\n                    .foregroundStyle(Color.rdlSoluk)',
+     'Text(verbatim: tur.sembol + " · " + SKTrainZaman.aralik(tur.aralik))\n                    .rdlYazi(.etiket)\n                    .foregroundStyle(Color.rdlMetin)'),
+    ("N1s-renk-kacan-ok", D, '            Text(verbatim: long ? "▲" : "▼") // pilot `oklar(r.dir)` (:358 · :635)\n                .rdlYazi(.satirMetni)\n                .foregroundStyle(Color.rdlMetin)',
+     '            Text(verbatim: long ? "▲" : "▼") // pilot `oklar(r.dir)` (:358 · :635)\n                .rdlYazi(.satirMetni)\n                .foregroundStyle(Color.rdlVeri)'),
+    # (1) hane tablosu
+    ("N1s-hane-p02-risk", D, "let g = SKSayi.sayi(riskYuzde, hane: 1, dil: dil)", "let g = SKSayi.sayi(riskYuzde, hane: 2, dil: dil)"),
+    ("N1s-hane-p05-mum", D, "SKSayi.sayi(Double(delayC), hane: 0, dil: dil)", "SKSayi.sayi(Double(delayC), hane: 1, dil: dil)"),
+    ("N1s-hane-p01-rr", D, '"R:R " + SKSayi.sayi(rr, hane: 2, dil: dil)', '"R:R " + SKSayi.sayi(rr, hane: 1, dil: dil)'),
+    # Z · tur başlığı rozeti (pilot :635 · P01:667)
+    ("N1s-Z-yesil-renk", D, '(AppLocale.t("sk.train.p05.yesil", value: "GREEN"), Color.rdlVeri)',
+     '(AppLocale.t("sk.train.p05.yesil", value: "GREEN"), Color.rdlVurgu)'),
+    ("N1s-Z-rozet-ders", D, 'if ders == "P05", let mode = s?["mode"]?.metinDegeri {', 'if ders == "P02", let mode = s?["mode"]?.metinDegeri {'),
+    ("N1s-Z-kacirma-dusuk", D, "kacirma = (tur.durum.metin, tur.durum.renk)", "kacirma = nil"),
+    ("N1s-Z-kacirma-gecmez", D, "kararSuresi: kararSuresi, kacirma: rozet.kacirma)", "kararSuresi: kararSuresi, kacirma: nil)"),
+    ("N1s-Z-p01-renk-takas", D, 'renk = res == "TP" ? Color.rdlVeri : Color.rdlZarar', 'renk = res == "SL" ? Color.rdlVeri : Color.rdlZarar'),
+    ("N1s-Z-yesil-kirmizi-kapi", D, "if net >= 0 {", "if net > 0 {"),
+    # C1 · kaçırılan turda yön oku
+    ("N1s-C1-ok-ters", D, "        long = dir > 0\n        self.kacirma = kacirma", "        long = dir < 0\n        self.kacirma = kacirma"),
+    ("N1s-C1-ok-yok", D, '            Text(verbatim: long ? "▲" : "▼") // pilot `oklar(r.dir)` (:358 · :635)\n                .rdlYazi(.satirMetni)\n                .foregroundStyle(Color.rdlMetin)\n                .skTekSatir()\n            if let k = kacirma {',
+     '            if let k = kacirma {'),
+    # (3) ders kapısı tablosu
+    ("N1s-kapi-p01", D, 'guard let s = sonuc, s["ders"]?.metinDegeri == "P01",', 'guard let s = sonuc, s["ders"]?.metinDegeri == "P05",'),
+    ("N1s-kapi-p02-kalip", D, "if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {",
+     "if let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {"),
+    ("N1s-kapi-kacan-mod", D, 's["mode"]?.metinDegeri == "missed",\n              let dir', 's["mode"]?.metinDegeri == "pass",\n              let dir'),
+    # (4) ayrıştırıcı körlüğü (boşluk / self'siz / etiketli demet)
+    ("N1s-ayr-bosluk-stop", D, 'let stopATR = s["stopATR"]?.sayi', 'let stopATR = s [ "pastATR" ]?.sayi'),
+    ("N1s-ayr-selfsiz-demet", D, '(after, endATR) = mode == "pass" ? (s["after"]?.sayi, s["endATR"]?.sayi)',
+     '(after, endATR) = mode == "pass" ? (s["endATR"]?.sayi, s["after"]?.sayi)'),
+    ("N1s-ayr-p02-etiketli-demet", D, 'basaBas = (bd, bp, s["basaBas"]?["atrKati"].sayi)', 'basaBas = (bp, bd, s["basaBas"]?["atrKati"].sayi)'),
+    # (2) süre kaynakları tablosu
+    ("N1s-sure-p05-gecis", D, "SKP05DefterSatiri(sonuc: tur.sonuc, turSuresi: turSuresi)", "SKP05DefterSatiri(sonuc: tur.sonuc, turSuresi: kararSuresi)"),
+    ("N1s-sure-round-flag", OY, 'turSuresi: ders.sabitler["ROUND_MS"]', 'turSuresi: ders.sabitler["FLAG_MS"]'),
+    ("N1s-sure-p01-yukari", D, "(sureS.map(SKM3Bicim.gecen) ?? \"—\")", "(sureS.map(SKM3Bicim.sure) ?? \"—\")"),
+    # (5) ms→sn tablosu
+    ("N1s-ms-karne-60", KR, 'case "sure":  return SKM3Bicim.gecen(n / 1000)', 'case "sure":  return SKM3Bicim.gecen(n / 60)'),
+    ("N1s-ms-canli-fazla-bolme", CS, "SKM3Bicim.gecen(s.delayS)", "SKM3Bicim.gecen(s.delayS / 1000)"),
+    ("N1s-ms-karne-kaynak", KK, 'k.n("delay").map(SKM3Bicim.gecen)', 'k.n("delayMs").map(SKM3Bicim.gecen)'),
 ]
 
 

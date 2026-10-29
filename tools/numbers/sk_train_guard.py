@@ -155,6 +155,15 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       hane pilot biçimiyle (`f1` · `atrUsd` ≥100→0/2 · `f2`), neden süresi kendi
       sabitinden; K2-1 kaçırılan tur nedeni (`back` · `expired`, FLAG_MS); R2 geçen
       süre `SKM3Bicim.gecen` aşağı (pilot `mmss`), `sure` yalnız geri sayımda.
+      Blok 534-d5 (iniş denetimi 534-d4 N1-s, SINIF düzeyi; 17 → 25): (1) renk
+      tablosu TAM (her `Text(verbatim:` parçası tek satıra düşer; P05·P01·P02 +
+      kaçırılan tur + tur başlığı) ve hane tablosu TAM (`SKSayi` çağrı kümesi);
+      Z tur başlığı rozeti her dersin pilot baytı (P05 :635 · P01 :667, ders/mod
+      kapısı + renk; kaçırma türü okun yanında); C1 kaçırılan turda yön oku;
+      (2) süre kaynakları (`…Suresi:` ya aynı ad ya `nil` ya kendi sabiti;
+      `sure` yukarı · `gecen` aşağı); (3) ders kapısı (yapı adı = ders);
+      (4) ayrıştırıcı biçim bağımsız (`norm`), `self.`siz/üçlü ve etiketli demet;
+      (5) ms→sn: Train'deki her `SKM3Bicim` çağrısı birimiyle tabloda + Server kanıtı.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -977,8 +986,13 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         return True
     def sonuc_bloklari(ts: str, isaret: str) -> str:
         return "\n".join(dengeli(ts, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", ts) if isaret in dengeli(ts, m.end() - 1))
+    def norm(k: str) -> str:
+        """Blok 534-d5 N1-s (4): ayrıştırıcı biçim bağımsız — `s[ "K" ]` · `s ["K"]` · `? .` boşlukları tek biçime (A8)."""
+        k = re.sub(r'\[\s*"(\w+)"\s*\]', r'["\1"]', k)
+        k = re.sub(r'\bs\s+\[', 's[', k)
+        return re.sub(r'\]\s*\?\s*\.\s*', ']?.', k)
     def okunan(k: str) -> set[str]:
-        return set(re.findall(r'\["(\w+)"\]', k))
+        return set(re.findall(r'\["(\w+)"\]', norm(k)))
     # Blok 534-d3 K2: P05 BAŞA BAŞ `basaBas{d,p,x}` alt alanları Server `basaBas()` dönüşünde.
     p05_ts = sonuc_bloklari(tpsl_ts, "ders: 'P05'") + "\n" + dengeli(tpsl_ts, tpsl_ts.index("{", tpsl_ts.find("function p05Kaydi("))) \
         + "\n" + ts_islev(tpsl_ts, "basaBas") if "function p05Kaydi(" in tpsl_ts else ""
@@ -989,7 +1003,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     # Blok 534-d4 · N1 SINIFI (iniş denetimi 534-d3 §2 Z1–Z9): yerel ad ↔ Server anahtarı, demet sırası, parça rengi/hanesi.
     def anahtar_bagi(k: str, istisna: dict[str, str]) -> bool:
         """`init?` okumaları: `let X = s["K"]?…` ve `X = s["K"]?…` → X == K (adlı istisna tablosu dışında); en az bir okuma."""
-        ciftler = re.findall(r'(?:\blet\s+)?\b(\w+)\s*=\s*s\["(\w+)"\]\?\.(?:sayi|metinDegeri)\b', k)
+        ciftler = re.findall(r'(?:\blet\s+)?\b(\w+)\s*=\s*s\["(\w+)"\]\?\.(?:sayi|metinDegeri)\b', norm(k))
         return bool(ciftler) and all(ad == anahtar or istisna.get(ad) == anahtar for ad, anahtar in ciftler)
     def demet_bagi(k: str, istisna: dict[str, str]) -> bool:
         """`(self.a, self.b, …) = (a, b, …)` — sol ve sağ aynı adlar, aynı sırada (`Int(x)` sarmalı x sayılır)."""
@@ -1017,6 +1031,88 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         return out
     def renk_tablosu(k: str, tablo: dict[str, str]) -> bool:
         return all((rs := renk(k, i)) and all(r == bosluksuz("(" + beklenen + ")") for r in rs) for i, beklenen in tablo.items())
+    # ─── Blok 534-d5 · N1-s: SINIF düzeyinde tablolar (iniş denetimi 534-d4 §2 A1–A16) ───────────────────────────────
+    def ust_virgul(t: str) -> list[str]:
+        """Üst düzey virgülle böl (iç parantez/köşeli ayraç/dize korunur)."""
+        out, d, cur, dize = [], 0, "", False
+        for ch in t:
+            if ch == '"':
+                dize = not dize
+            if not dize and ch in "([{":
+                d += 1
+            elif not dize and ch in ")]}":
+                d -= 1
+            if ch == "," and d == 0 and not dize:
+                out.append(cur.strip())
+                cur = ""
+            else:
+                cur += ch
+        return out + ([cur.strip()] if cur.strip() else [])
+    def demet_genel(k: str, istisna: dict[str, str]) -> bool:
+        """(4) `self.`li ya da `self.`siz HER demet ataması `(a, b, …) = …` (üçlü `koşul ? (…) : (…)` iki kolu dahil):
+        sağdaki her öğe düz ad / `Int(ad)` ise ad == sol ad, `s["K"]?.…` okuması ise K == sol ad (adlı istisna iki yönlü);
+        başka ifade öğesi bu tablonun değil. En az bir öğe ölçülür."""
+        k, n = norm(k), 0
+        for m in re.finditer(r"^[ \t]*\(([\w \t,.]+)\)\s*=\s*(.+)$", k, re.M):
+            sol = [x.strip().removeprefix("self.") for x in m.group(1).split(",")]
+            sag = m.group(2)
+            for pm in re.finditer(r"\(", sag):
+                if pm.start() > 0 and re.match(r"[\w.?\]]", sag[pm.start() - 1]):
+                    continue  # çağrı/abone parantezi, demet değil
+                ogeler = ust_virgul(dengeli(sag, pm.start(), "(", ")")[1:-1])
+                if len(ogeler) != len(sol):
+                    continue
+                for a, e in zip(sol, ogeler):
+                    b = re.fullmatch(r"(?:Int\()?(\w+)\)?", e) or re.fullmatch(r's\["(\w+)"\]\?\.\w+', e)
+                    if not b or b.group(1) == "nil":
+                        continue
+                    b = b.group(1)
+                    n += 1
+                    if a != b and istisna.get(b) != a and istisna.get(a) != b:
+                        return False
+        return n > 0
+    def etiketli_demet(k: str, ad: str, harita: dict[str, str]) -> bool:
+        """(4) Etiketli demet `ad: (d: …, p: …, x: …)` · `ad = (bd, bp, s["G"]?["x"].sayi)`: i. öğenin okuduğu alt anahtar
+        i. etiketin Server anahtarı (`harita`; P05 d/p/x · P02 hareket/yuzde/atrKati). Yerel ad `let bd = s["G"]?["K"]`."""
+        k = norm(k)
+        tm = re.search(r"\b" + ad + r":\s*\(([^()]*)\)", k)
+        if not tm:
+            return False
+        etiketler = [x.split(":")[0].strip() for x in tm.group(1).split(",")]
+        yerel = dict(re.findall(r'\blet\s+(\w+)\s*=\s*s\["\w+"\]\?\["(\w+)"\]', k))
+        atamalar = list(re.finditer(r"^[ \t]*" + ad + r"\s*=\s*\(", k, re.M))
+        if not atamalar:
+            return False
+        for m in atamalar:
+            ogeler = ust_virgul(dengeli(k, m.end() - 1, "(", ")")[1:-1])
+            if len(ogeler) != len(etiketler):
+                return False
+            for et, e in zip(etiketler, ogeler):
+                ic = re.fullmatch(r's\["\w+"\]\?\["(\w+)"\]\.\w+', e)
+                anahtar = ic.group(1) if ic else yerel.get(e)
+                if anahtar != harita.get(et, et):
+                    return False
+        return True
+    def renk_tam(k: str, tablo: dict[str, str]) -> bool:
+        """(1) Renk tablosu TAM: yapının her `Text(verbatim:` parçası tablonun TEK satırına düşer ve rengi o satır."""
+        ps = [dengeli(k, k.index("(", m.start()), "(", ")") for m in re.finditer(r"Text\(verbatim:", k)]
+        return bool(ps) and all(sum(i in x for i in tablo) == 1 for x in ps) and renk_tablosu(k, tablo)
+    def hane_tam(k: str, beklenen: tuple[str, ...]) -> bool:
+        """(1) Hane tablosu TAM: yapıdaki her `SKSayi.(sayi|carpan|fiyat|yuzde)(…)` çağrısı (biçim, hane) tabloda, tablo yapıda."""
+        cs = sorted(bosluksuz("SKSayi." + m.group(1) + dengeli(k, m.end() - 1, "(", ")"))
+                    for m in re.finditer(r"SKSayi\.(sayi|carpan|fiyat|yuzde)\(", k))
+        return bool(cs) and cs == sorted(bosluksuz(x) for x in beklenen)
+    def sure_envanteri() -> list[tuple[str, str]]:
+        """(2)(5) Train'deki HER süre biçimi çağrısı: (dosya, çağrı) — `SKM3Bicim.X(arg)` ya da `kaynak.map(SKM3Bicim.X)`."""
+        out = []
+        for yol, kod in kodlar.items():
+            for m in re.finditer(r"SKM3Bicim\.(gecen|sure)\b", kod):
+                if kod[m.end():m.end() + 1] == "(":
+                    out.append((yol.relative_to(TRAIN).as_posix(), bosluksuz(m.group(0) + dengeli(kod, m.end(), "(", ")"))))
+                else:
+                    on = re.search(r'([\w.]+(?:\("[^"]*"\))?)\.map\($', kod[:m.start()])
+                    out.append((yol.relative_to(TRAIN).as_posix(), bosluksuz((on.group(1) if on else "?") + ".map(" + m.group(0) + ")")))
+        return sorted(out)
     def sira(k: str, tablo: tuple[tuple[str, tuple[str, ...]], ...]) -> bool:
         """Blok 534-d2 (N1): satır İÇİNDE etiket/işaret ↔ alan; işareti taşıyan her parça alanını okur (takas, birim, yer)."""
         for isaret, gerek in tablo:
@@ -1024,6 +1120,93 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             if not ps or not all(all(bosluksuz(g) in bosluksuz(x) for g in gerek) for x in ps):
                 return False
         return True
+    # ─── Blok 534-d5 · N1-s tabloları (DURUM 534-d5) ─────────────────────────────────────────────────────────────
+    turu_k, rozet_k = yapi_of(defter_k, "SKDefterTuru"), yapi_of(defter_k, "SKDefterTurRozeti")
+    kacan_k, neden_k = yapi_of(defter_k, "SKP05KacirmaSatiri"), yapi_of(defter_k, "SKP05NedenSatiri")
+    oynatici_k = kodlar.get(TRAIN / "SKDersOynatici.swift", "")
+    istemci_k = yorumsuz(oku(TRAIN.parent / "Servis/SKM3Istemci.swift") or "")
+    cumle_ts = ts_yorumsuz(oku(sunucu / "src/features/sk-train/sonuc.cumlesi.ts") or "")
+    # (1) renk tablosu — her ders, her parça (pilot sınıfı → iOS rengi): P05-T030:635/:647/:663-664 · P01-T024:694-697 ·
+    #     P02-T022:711-718; kart başı (tur başlığı) ve kaçırılan tur satırı dahil.
+    RENK = {
+        "SKP05DefterSatiri": {'"▲"': "Color.rdlMetin", '"sk.train.p05.gecikmeKisa"': "Color.rdlMetin", '"sk.train.p05.mum"': "Color.rdlMetin",
+                              "pctMetni(dil)": "Color.rdlVeri", '"STOP "': "Color.rdlMetin", '"ATR $"': "Color.rdlVeri",
+                              '"sk.train.p05.biraktin"': "Color.rdlSoluk", "R.map": "R.map(skParaYonRengi) ?? Color.rdlSoluk"},
+        "SKP01DefterSatiri": {'"TP/SL "': "Color.rdlMetin", '"R:R "': "Color.rdlMetin", "verbatim: res)": 'res == "TP" ? Color.rdlVurgu : Color.rdlZarar',
+                              '"ATR $"': "Color.rdlVeri", '"sk.train.p01.sure"': "Color.rdlSoluk"},
+        "SKP02DefterSatiri": {'"sk.terminal.long"': "long ? Color.rdlVeri : Color.rdlZarar", "dil == .tr": "Color.rdlMetin",
+                              '"ATR $"': "Color.rdlVeri", "verbatim: neden)": "SKTrainPara.renk(netP1x)"},
+        "SKP05KacirmaSatiri": {'"▲"': "Color.rdlMetin"},
+        "SKP05NedenSatiri": {"metin": "Color.rdlSoluk"},
+        "SKDefterTuru": {'"sk.train.etiket.tur"': "Color.rdlMetin", "tur.sembol": "Color.rdlSoluk", "SKTrainPara.pnl(net)": "SKTrainPara.renk(net)"},
+    }
+    # Tur başlığı rozeti (Blok 534-d5 Z): anahtar → renk; pilot :635 `up`/`dn`/`soluk` · P01-T024:667 `up`/`dn`.
+    ROZET = (('(metin, renk) = (AppLocale.t("sk.train.p05.yesil", value: "GREEN"), Color.rdlVeri)', "if net >= 0 {"),
+             ('(metin, renk) = (AppLocale.t("sk.train.p05.kirmizi", value: "RED"), Color.rdlZarar)', "} else {"),
+             ('(metin, renk) = (AppLocale.t("sk.train.p05.biraktin", value: "let go").buyukHarf(.dil), Color.rdlSoluk)', 'if mode == "pass", tur.durum == .kapandi {'),
+             ('(metin, renk) = (AppLocale.t("sk.train.p05.kararYok", value: "NO DECISION"), Color.rdlSoluk)',
+              'if mode == "missed", tur.durum == .kacirildiHata || tur.durum == .kacirildiGecerli {'),
+             ('metin = String(format: AppLocale.t("sk.train.p01.vurdu", value: "%@ HIT"), res)', 'res == "TP" || res == "SL" {'),
+             ('renk = res == "TP" ? Color.rdlVeri : Color.rdlZarar', 'metin = String(format: AppLocale.t("sk.train.p01.vurdu"'))
+    # (1) hane tablosu — her ders: pilot `f1` 1 · `f2` 2 · `x2` 2 · `CK.fmt(atr,0)` 0 · `atrUsd` (≥100 → 0, yoksa 2) · `Math.round` 0.
+    HANE = {
+        "SKP05DefterSatiri": ("SKSayi.sayi(Double(delayC), hane: 0, dil: dil)", "SKSayi.carpan(stopATR, dil: dil, hane: 1...1)",
+                              "SKSayi.sayi(atr, hane: atr >= 100 ? 0 : 2, dil: dil)", "SKSayi.sayi($0, hane: 2...2, dil: dil, isaretli: true)",
+                              "SKSayi.carpan(pastATR, dil: dil, hane: 1...1)", "SKSayi.sayi(a, hane: 2, dil: dil)",
+                              "SKSayi.carpan(e, dil: dil, hane: 2...2)", "SKSayi.sayi(p, hane: 0, dil: dil)"),
+        "SKP01DefterSatiri": ("SKSayi.sayi(a, hane: 2, dil: dil)", "SKSayi.sayi(b, hane: 2, dil: dil)", "SKSayi.sayi(rr, hane: 2, dil: dil)",
+                              "SKSayi.sayi(atr, hane: 0, dil: dil)"),
+        "SKP02DefterSatiri": ("SKSayi.sayi(riskYuzde, hane: 1, dil: dil)", "SKSayi.sayi(atr, hane: 0, dil: dil)"),
+    }
+    # (3) ders kapısı tablosu — her satır bileşeni hangi derste çizilir (yapı adı dersi söyler; P02 kapısı kalıp).
+    KAPI = {
+        "SKP01DefterSatiri": ("P01", ('s["ders"]?.metinDegeri == "P01"',), "if let p01 = SKP01DefterSatiri(sonuc: tur.sonuc) {"),
+        "SKP05DefterSatiri": ("P05", ('s["ders"]?.metinDegeri == "P05"', 'mode == "enter" || mode == "pass"'),
+                              "if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc, turSuresi: turSuresi) {"),
+        "SKP05KacirmaSatiri": ("P05", ('s["ders"]?.metinDegeri == "P05"', 's["mode"]?.metinDegeri == "missed"'),
+                               "if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi, kacirma: rozet.kacirma) {"),
+        "SKP02DefterSatiri": (None, (), "if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {"),
+    }
+    def kapi_tamam() -> bool:
+        adlar = {a for a in re.findall(r"\bstruct\s+(SKP\d\d\w*)", defter_k) if "init?(sonuc:" in yapi_of(defter_k, a)}
+        if adlar != set(KAPI):
+            return False
+        for ad, (ders, gerek, cagri) in KAPI.items():
+            y = norm(yapi_of(defter_k, ad))
+            if set(re.findall(r'"(P\d\d)"', y)) != ({ders} if ders else set()) or not all(g in y for g in gerek) or cagri not in turu_k:
+                return False
+        return True
+    # (2) süre kaynakları tablosu — her süre alanı: kaynak + biçim (geçen `gecen` aşağı · kalan `sure` yukarı, orkestra 534-d4).
+    SURE_PARAM = {"turSuresi": '"ROUND_MS"', "kararSuresi": '"FLAG_MS"'}
+    def sure_param_bagi() -> bool:
+        n = 0
+        for kod in kodlar.values():
+            for m in re.finditer(r"[(,]\s*(\w+Suresi):\s*", kod):
+                deger = kod[m.end():]
+                if re.match(r"[A-Z]\w*\??\s*[,)=]", deger):
+                    continue  # işlev imzasındaki tür, çağrı değil
+                n += 1
+                if re.match(r"(\w+)\b(?![\[.(])", deger):
+                    if re.match(r"(\w+)", deger).group(1) not in (m.group(1), "nil"):
+                        return False
+                elif deger.startswith("ders.sabitler["):
+                    if not deger.startswith("ders.sabitler[" + SURE_PARAM.get(m.group(1), "?") + "]"):
+                        return False
+        return n >= 6
+    # (5) ms→sn tablosu — HER süre biçimi çağrısı: (dosya, çağrı, birim). ms kaynağı `/ 1000`, sn kaynağı bölmesiz.
+    SURE = (("SKDersOynatici.swift", "SKM3Bicim.gecen($0 / 1000)", "ms"), ("SKDersOynatici.swift", "SKM3Bicim.gecen($0 / 1000)", "ms"),
+            ("SKKarne.swift", "SKM3Bicim.gecen(n / 1000)", "ms"),
+            ("SKDefter.swift", "sureS.map(SKM3Bicim.gecen)", "s"), ("SKDefter.swift", "SKM3Bicim.gecen(delayS)", "s"),
+            ("SKKalipKarnesi.swift", 'k.n("delay").map(SKM3Bicim.gecen)', "s"),
+            ("Kalip/SKTrainCanliSatirlari.swift", "SKM3Bicim.gecen(s.delayS)", "s"),
+            ("SKTurDurumu.swift", "SKM3Bicim.sure(kalan)", "kalan"))
+    # Birimin Server kanıtı (kaynak adı değil, Server'daki tanım): ROUND_MS/FLAG_MS ms · `delayS`/`sureS` = ms farkı / 1000 ·
+    # karne cümlesi `sure` türü = saniye × 1000 · karne `delay` = `delayS` ortalaması.
+    birim_kaniti = bool(re.search(r"\bROUND_MS:\s*\{", tpsl_ts) and re.search(r"\bFLAG_MS:\s*\{", tpsl_ts)
+                        and re.search(r"delayS:\s*\(iz\.decT - isaret\.flagT\) / 1000", tpsl_ts)
+                        and re.search(r"sureS:\s*\(c\.zamanMs - d\.girisMs\) / 1000", tpsl_ts)
+                        and re.search(r"d\('sure',[^\n]*\* 1000\)", cumle_ts)
+                        and re.search(r"delay:\s*ort\(e\.map\(\(x\) => sayi\(x\.delayS\)\)\)", tpsl_ts))
     for ad, kosul in (
         ("CANLI SONUÇ etiket↔alan", eslesir(yapi("SKTrainCanliSonucSatirlari"), {
             "sk.train.etiket.brut": ("a.brutP1x",), "sk.train.etiket.ucret": ("a.ucretP1x",), "sk.train.etiket.net": ("a.netP1x",)})),
@@ -1103,7 +1286,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         # Blok 534-d4 · K2-1 (iniş denetimi 534-d3): kaçırılan tur nedeni `back` · `expired` (pilot :625/:635) — sunucunun
         # `reason`ı, kapanan turla aynı bileşen; `expired` süresi ders sabiti FLAG_MS (uydurma süre yok).
         ("K2-1 P05 kaçırılan tur nedeni back · expired (pilot :625 · :635 · :391-392)",
-            "if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi) {" in defter_k
+            "if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi, kacirma: rozet.kacirma) {" in defter_k
             and 's["mode"]?.metinDegeri == "missed"' in yapi_of(defter_k, "SKP05KacirmaSatiri")
             and 'SKP05DefterSatiri.nedenMetni(s["reason"]?.metinDegeri, turSuresi: nil, kararSuresi: kararSuresi)' in yapi_of(defter_k, "SKP05KacirmaSatiri")
             and "SKP05NedenSatiri(metin: neden)" in yapi_of(defter_k, "SKP05KacirmaSatiri")
@@ -1147,6 +1330,42 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and {p.name for p, k in kodlar.items() if "SKM3Bicim.sure(" in k or "SKM3Bicim.sure)" in k} == {"SKTurDurumu.swift"}
             and all("SKM3Bicim.gecen" in kodlar.get(p, "") for p in (TRAIN / "SKDefter.swift", TRAIN / "SKKalipKarnesi.swift",
                     TRAIN / "SKKarne.swift", TRAIN / "SKDersOynatici.swift", TRAIN / "Kalip/SKTrainCanliSatirlari.swift"))),
+        # Blok 534-d5 · N1-s (iniş denetimi 534-d4 §2): sınıf düzeyinde tablolar — tek mutant yaması değil.
+        ("N1-s (1) renk tablosu TAM · her ders + kart başı + kaçırılan tur (P01·P02·P05)",
+            all(renk_tam(yapi_of(defter_k, ad), t) for ad, t in RENK.items())),
+        ("N1-s (1) hane tablosu TAM · her ders (P01·P02·P05)",
+            all(hane_tam(yapi_of(defter_k, ad), t) for ad, t in HANE.items())),
+        ("N1-s Z tur başlığı rozeti · ders/mod kapısı + renk (pilot :635 · P01:667)",
+            "let rozet = SKDefterTurRozeti(tur: tur)" in turu_k
+            and "SKRozet(metin: rozet.metin, renk: rozet.renk, bicim: .cerceve)" in turu_k
+            and "let rozet = SKDefterTurRozeti(tur: tur)" in turu_k and "kacirma: rozet.kacirma)" in turu_k
+            and re.search(r"if let k = kacirma \{\s*SKRozet\(metin: k\.metin, renk: k\.renk, bicim: \.cerceve\)", kacan_k)
+            and set(re.findall(r'"(P\d\d)"', rozet_k)) == {"P01", "P05"}
+            and 'if ders == "P05", let mode = s?["mode"]?.metinDegeri {' in rozet_k
+            and 'if mode == "enter", tur.durum == .kapandi, let net = tur.netP1x {' in rozet_k
+            and 'if ders == "P01", tur.durum == .kapandi, let res = s?["res"]?.metinDegeri, res == "TP" || res == "SL" {' in rozet_k
+            and "kacirma = (tur.durum.metin, tur.durum.renk)" in rozet_k
+            and rozet_k.count("kacirma = nil") == 4 and "(metin, renk) = (tur.durum.metin, tur.durum.renk)" in rozet_k
+            and all(a in rozet_k and k in rozet_k and rozet_k.index(k) < rozet_k.index(a) for a, k in ROZET)),
+        ("N1-s C1 kaçırılan turda yön oku (pilot :635 `oklar(r.dir)`)",
+            'let dir = s["dir"]?.sayi else { return nil }' in norm(kacan_k) and "long = dir > 0" in kacan_k
+            and 'Text(verbatim: long ? "▲" : "▼")' in kacan_k
+            and re.search(r"if let neden \{\s*SKP05NedenSatiri\(metin: neden\)", kacan_k)),
+        ("N1-s (3) ders kapısı tablosu (yapı adı = ders · mod · çağrı yeri)", kapi_tamam()),
+        ("N1-s (4) ayrıştırıcı biçim bağımsız · self'siz demet · etiketli demet",
+            demet_genel(p05_defter, {}) and demet_genel(p01_defter, {}) and demet_genel(p02_defter, {"risk": "riskYuzde", "net": "netP1x"})
+            and etiketli_demet(p05_defter, "basaBas", {}) and etiketli_demet(p02_defter, "basaBas", {"d": "hareket", "p": "yuzde", "x": "atrKati"})
+            and anahtar_bagi(kacan_k, {}) and norm('s[ "x" ] ? .sayi') == 's["x"]?.sayi'),
+        ("N1-s (2) süre kaynakları: etiket ↔ ders sabiti · geçiş adı korunur · biçim (geçen aşağı · kalan yukarı)",
+            sure_param_bagi()
+            and 'turSuresi: ders.sabitler["ROUND_MS"]?.deger.sayi.map { SKM3Bicim.gecen($0 / 1000) }' in oynatici_k
+            and 'kararSuresi: ders.sabitler["FLAG_MS"]?.deger.sayi.map { SKM3Bicim.gecen($0 / 1000) }' in oynatici_k
+            and re.search(r"static func sure\(_ saniye: TimeInterval\) -> String \{\s*let s = max\(0, Int\(saniye\.rounded\(\.up\)\)\)", istemci_k)
+            and re.search(r"static func gecen\(_ saniye: TimeInterval\) -> String \{\s*sure\(saniye\.rounded\(\.down\)\)\s*\}", istemci_k)),
+        ("N1-s (5) ms→sn tablosu TAM (her süre biçimi çağrısı · birim · Server kanıtı)",
+            birim_kaniti and sure_envanteri() == sorted((d, bosluksuz(c)) for d, c, _ in SURE)
+            and all(("/1000" in bosluksuz(c)) == (b == "ms") for _, c, b in SURE)
+            and [c for _, c, b in SURE if b == "kalan"] == ["SKM3Bicim.sure(kalan)"]),
     ):
         if not kosul:
             h.append(f"T19 ALAN EŞLEME: {ad} yok")
@@ -1186,7 +1405,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/17 (T19) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/25 (T19) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 
