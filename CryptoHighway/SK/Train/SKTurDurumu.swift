@@ -85,6 +85,23 @@ enum SKTrainZaman {
         return Date(timeIntervalSince1970: TimeInterval(ms) / 1000)
     }
 
+    /// Sunucunun ISO anı → UTC gün + saat (`30 Oct, 00:00` · TR `30 Eki 00:00`); yalnız gösterim.
+    /// Çözülemezse `nil` (uydurma saat yok).
+    static func utcAn(_ iso: String?, dil: SKParaDili = AppLocale.paraDili) -> String? {
+        guard let an = SKM3Istemci.an(iso) else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: dil == .tr ? "tr_TR" : "en_US")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.setLocalizedDateFormatFromTemplate("dMMMHHmm")
+        return f.string(from: an)
+    }
+
+    /// KARAR 139 · «Yeni sefer … UTC'de açılır.» — saat sunucunun (`yeniSeferAcilis` / 409 `acilis`).
+    static func yeniSeferSatiri(_ iso: String?) -> String? {
+        guard let an = utcAn(iso) else { return nil }
+        return String(format: AppLocale.t("sk.train.durum.yeniSeferAcilis", value: "A new campaign opens %@ UTC."), an)
+    }
+
     /// Mum aralığı etiketi (KARAR 58 d): "15m" → EN `15M` · TR `15DK`.
     /// Tanınmayan biçim olduğu gibi kalır (uydurma çeviri yok).
     static func aralik(_ a: String, dil: SKParaDili = AppLocale.paraDili) -> String {
@@ -104,6 +121,8 @@ enum SKTrainZaman {
 
 struct SKTurDurumu: View {
     let sefer: SKTrainSeferDTO
+    /// Dersin kalıbı (ders kartından) — P03 sayacı sunucunun yerinden okunur.
+    let kalip: SKTrainKalip
     /// Açık ya da son tur; sefer başında `nil`.
     let tur: SKTrainTurDTO?
     /// Son eylemin tek satırı (409 ailesi · OFFLINE); `nil` = sebep yok.
@@ -138,12 +157,29 @@ struct SKTurDurumu: View {
     }
 
     /// `TUR n / hedef` — hedef yoksa (sefer kalıpla biter, KARAR 39) `TUR n`.
+    /// P03 (`cagri`) sayacı `tur.sira`dan DEĞİL, sunucunun yerinden (`cagriYeri`).
     private var sayac: String {
-        let n = tur?.sira ?? sefer.bitenTur
-        if let hedef = sefer.hedefTur {
-            return String(format: AppLocale.t("sk.train.durum.turSayaci", value: "ROUND %1$@ / %2$@"), "\(n)", "\(hedef)")
+        let n: String
+        if let cagri = cagriYeri {
+            n = cagri.map { "\($0.yer)" } ?? "—"
+        } else {
+            n = "\(tur?.sira ?? sefer.bitenTur)"
         }
-        return AppLocale.t("sk.train.etiket.tur", value: "ROUND") + " \(n)"
+        if let hedef = sefer.hedefTur {
+            return String(format: AppLocale.t("sk.train.durum.turSayaci", value: "ROUND %1$@ / %2$@"), n, "\(hedef)")
+        }
+        return AppLocale.t("sk.train.etiket.tur", value: "ROUND") + " " + n
+    }
+
+    /// Blok 532 · P03: seferin çağrı kaydı varsa sayaç sunucunun yazdığı yerden
+    /// (`gorunurDurum.turYeri.yer`; P03 seferi tek tur = `hedefTur` yer). Seçimsiz
+    /// (YOK) ve karar bekleyen çağrı yer almaz (null) → seferde sunucunun yazdığı en
+    /// son yer; hiç yoksa «—» (istemci saymaz). Ders `cagri` değilse dış `nil`.
+    private var cagriYeri: SKTrainTurYeri?? {
+        guard kalip == .cagri else { return nil }
+        let yer = sefer.turlar.filter { $0.kalip == .cagri }.sorted { $0.sira > $1.sira }
+            .lazy.compactMap { SKTrainTurYeri($0.gorunurDurum?["turYeri"]) }.first
+        return .some(yer)
     }
 
     /// Sefer bittiyse seferin sözü; sürüyorsa turun.
@@ -169,7 +205,7 @@ struct SKTurDurumu: View {
     }
 
     private var sebepRengi: Color {
-        hata == .gecersizKarar ? .rdlZarar : .rdlSoluk
+        hata?.kararReddi == true ? .rdlZarar : .rdlSoluk
     }
 }
 

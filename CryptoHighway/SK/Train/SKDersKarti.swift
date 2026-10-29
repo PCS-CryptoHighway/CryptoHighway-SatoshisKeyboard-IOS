@@ -35,6 +35,10 @@ struct SKDersKarti: View {
                     SKYuzeyDurumu(metin: kart.kosul ?? AppLocale.t("sk.train.hata.LESSON_LOCKED", value: "Not yet: the condition is written above."))
                 } else {
                     altSatir
+                    // KARAR 139: biten seferin ertesi UTC günü — açılış saati sunucunun.
+                    if let satir = SKTrainZaman.yeniSeferSatiri(kart.yeniSeferAcilis) {
+                        SKYuzeyDurumu(metin: satir)
+                    }
                 }
             }
         }

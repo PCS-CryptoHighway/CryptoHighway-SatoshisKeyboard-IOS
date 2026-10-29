@@ -508,7 +508,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     @ViewBuilder
     private var hataSatiri: some View {
         if let h = kararHatasi {
-            SKYuzeyDurumu(metin: h.metin, renk: h == .gecersizKarar ? .rdlZarar : .rdlSoluk)
+            SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
         }
     }
 

@@ -90,10 +90,12 @@ struct TrainCozumProbe {
                            #"{"ders":"P01","sembol":"BTCUSDT","tpAtr":2,"slAtr":1,"# + kay
                            + #","canli":{"fiyat":64000.5,"zaman":"2026-10-27T10:00:00.000Z"},"#
                            + #""atr":{"deger":120.25,"aralik":"15m","mumSayisi":14,"sonMumMs":1798000000000},"#
-                           + #""plan":{"giris":64000.5,"tp":64241,"sl":63880.25,"adet":0.0123,"hedefNetP1x":250,"stopNetP1x":-160,"rrBrut":2,"rrNet":1.56},"#
+                           + #""plan":{"giris":64000.5,"tp":64241,"sl":63880.25,"adet":0.0123,"hedefNetP1x":250,"stopNetP1x":-160,"rrBrut":2,"rrNet":1.56,"ucretTpP1x":42,"ucretSlP1x":41,"basaBas":{"d":33.5,"p":0.05,"x":null}},"#
                            + #""secenekler":{"tp":[{"kat":2,"fiyat":64241}],"sl":[{"kat":1,"fiyat":63880.25}]}}"#)
         iddia(o1?.secenekler?.tp.first?.fiyat == 64241 && o1?.plan?.stopNetP1x == -160 && o1?.atr?.mumSayisi == 14,
               "P01 önizleme dolu birebir" + (h6.isEmpty ? "" : " — \(h6.prefix(160))"))
+        iddia(o1?.plan?.ucretTpP1x == 42 && o1?.plan?.ucretSlP1x == 41 && o1?.plan?.basaBas.d == 33.5 && o1?.plan?.basaBas.x == nil,
+              "P01 önizleme ücret + başa baş birebir (x null → nil)")
         // ── Blok 528 · tp-sl-tur gorunurDurum (ham ağaçtan) ──
         let (g, h7) = coz([String: SKHamJSON].self,
                           #"{"ders":"P05","faz":"isaret","sembol":"ETHUSDT","yon":"SHORT","atr":12.5,"giris":null,"girisMs":null,"#
@@ -102,6 +104,54 @@ struct TrainCozumProbe {
         iddia(gd?.yon == .short && gd?.tp == nil && gd?.pencereBitisMs == 1798000900000 && gd?.baslangic == 2510.5,
               "gorunurDurum isaret: tp nil · pencere · başlangıç birebir" + (h7.isEmpty ? "" : " — \(h7.prefix(160))"))
         iddia(SKTrainTpSlGorunurDurumu(["ders": .metin("P01")]) == nil, "gorunurDurum eksik şekil → nil (çizgi yok)")
+        iddia(gd?.canli == nil && gd?.plan == nil && gd?.iz == nil, "gorunurDurum canli/plan/iz alanı yok → nil (OFFLINE)")
+
+        // ── Blok 534 · tp-sl-tur canlı + plan + iz (Server 533) ──
+        let (g2, h8) = coz([String: SKHamJSON].self,
+                           #"{"ders":"P05","faz":"isaret","sembol":"ETHUSDT","yon":"LONG","atr":12.5,"giris":null,"girisMs":null,"#
+                           + #""tp":null,"sl":null,"bitisMs":null,"pencereBitisMs":1798000900000,"baslangic":2490,"#
+                           + #""iz":{"originT":1798000000000,"origin":2490,"flagT":1798000500000,"flagP":2510.5,"decT":null,"decP":null},"#
+                           + #""plan":null,"canli":{"fiyat":2512,"zamanMs":1798000600000,"acik":null,"#
+                           + #""simdiGirersen":{"delayS":100,"delayC":0,"pastATR":0.12,"stopATR":1.76,"chase":false,"pct":null,"#
+                           + #""stopIsaretteAtr":1.64,"riskP1x":1000,"ucretP1x":12},"birakSonrasiAtr":null}}"#)
+        let gc = SKTrainTpSlGorunurDurumu(g2)
+        iddia(gc?.iz?.flagP == 2510.5 && gc?.iz?.decT == nil && gc?.canli?.fiyat == 2512
+              && gc?.canli?.simdiGirersen?.stopATR == 1.76 && gc?.canli?.simdiGirersen?.pct == nil
+              && gc?.canli?.simdiGirersen?.chase == false && gc?.canli?.acik == nil,
+              "P05 işaret: iz + ENTRY DELAY birebir, pct null → nil" + (h8.isEmpty ? "" : " — \(h8.prefix(160))"))
+        let (g3, _) = coz([String: SKHamJSON].self,
+                          #"{"ders":"P01","faz":"pozisyon","sembol":"BTCUSDT","yon":"LONG","atr":120,"giris":64000,"girisMs":1,"#
+                          + #""tp":64240,"sl":63880,"bitisMs":null,"pencereBitisMs":null,"baslangic":null,"iz":null,"#
+                          + #""plan":{"hedefNetP1x":250,"stopNetP1x":-160,"rrBrut":2,"rrNet":null,"basaBas":{"d":30,"p":0.05,"x":0.25}},"#
+                          + #""canli":{"fiyat":64100,"zamanMs":2,"acik":{"brutP1x":120,"ucretP1x":40,"netP1x":80,"R":null},"#
+                          + #""simdiGirersen":null,"birakSonrasiAtr":null}}"#)
+        let gp = SKTrainTpSlGorunurDurumu(g3)
+        iddia(gp?.plan?.rrNet == nil && gp?.plan?.basaBas.x == 0.25 && gp?.canli?.acik?.netP1x == 80 && gp?.canli?.acik?.R == nil,
+              "P01 pozisyon: plan + canlı açık net birebir, rrNet/R null → nil")
+
+        // ── Blok 534 · P02 görünür durum ──
+        let (p2, h9) = coz([String: SKHamJSON].self,
+                           #"{"yon":"SHORT","pencereBitisMs":null,"giris":{"fiyat":64000,"sl":64300,"tp":63400,"adet":0.03,"#
+                           + #""atr":150,"riskYuzde":1,"riskP1x":1000,"girisMs":1,"bitisMs":2},"canli":null}"#)
+        let pd = SKTrainP02GorunurDurumu(p2)
+        iddia(pd?.yon == .short && pd?.giris?.sl == 64300 && pd?.giris?.riskP1x == 1000 && pd?.canli == nil,
+              "P02 giriş birebir, canli null → nil (OFFLINE)" + (h9.isEmpty ? "" : " — \(h9.prefix(160))"))
+        let (p2t, _) = coz([String: SKHamJSON].self,
+                           #"{"yon":"LONG","pencereBitisMs":1798000900000,"giris":null,"canli":null}"#)
+        iddia(SKTrainP02GorunurDurumu(p2t)?.giris == nil && SKTrainP02GorunurDurumu(p2t)?.pencereBitisMs == 1798000900000,
+              "P02 teklif: giris nil · pencere birebir")
+
+        // ── Blok 534 · P04 bölge iç alanları + canli ──
+        let (b, h10) = coz([String: SKHamJSON].self,
+                           #"{"bolgeler":[{"id":"z1","n":1,"round":1,"y0":63000,"y1":63100,"side":"S","st":"wait","turns":2,"#
+                           + #""lockT":1,"bitisMs":9,"touchT":null,"resT":null,"closes":null,"lockP":64000,"touchP":null,"atr":100,"#
+                           + #""wAtr":1,"dAtr":9,"best":null,"bestAtr":null,"tutmaEsigi":63150,"kirilmaKapanisi":63000,"puanMumu":6,"#
+                           + #""uzaklik":{"fiyat":900,"atr":9},"olay":null}],"turYeri":null,"canli":{"fiyat":64000,"zamanMs":5}}"#)
+        let bd = SKTrainBolgeGorunurDurumu(b)
+        let z = bd?.bolgeler.first
+        iddia(z?.tutmaEsigi == 63150 && z?.kirilmaKapanisi == 63000 && z?.puanMumu == 6 && z?.uzaklik?.atr == 9
+              && z?.touchP == nil && z?.best == nil && z?.olay == nil && bd?.canli?.fiyat == 64000,
+              "P04 bölge eşik · uzaklık · canlı birebir, null → nil" + (h10.isEmpty ? "" : " — \(h10.prefix(160))"))
 
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)

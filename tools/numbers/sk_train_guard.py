@@ -87,9 +87,30 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       SHORT varsayılmaz (rozet yok). Puanlama `puanlanan`/`puanMumu`,
       "kırılımda girseydin" `karsiOlgu` (P1X) — DTO'dan. Her
       `SKFiyatCizgisi(` `fiyat:` çıplak ad (≥ 3). Yerel durum `baglam.sefer.id`
-      değişince düşer. Oynatıcı: sunucu açılışlı kalıpta (`SKKalipKaydi
-      .sunucuAcar` = yalnız `.cagri`) süren tur yokken de 15 sn ritim (yalnız
-      `gorunur && onde` görevinde — T12).
+      değişince düşer. Oynatıcı: turu sunucu açan derste süren tur yokken de
+      15 sn ritim (yalnız `gorunur && onde` görevinde — T12). Blok 532:
+      `SKKalipKaydi.sunucuAcar` ders kartının `sunucuAcar`ını okur (Server
+      kalıp kaydı; P02 · P03 · P05 true) — kalıp adından türetmez. Şerit
+      `ROUND n / hedef` P03'te `tur.sira`dan değil `gorunurDurum.turYeri`nden
+      (`SKTrainTurYeri`, T9'da `TurYeriSemasi`); yer yoksa «—», sayılmaz.
+  T16 P04 BÖLGE (Blok 531 ← Server 532) — `SKKalipBolge`: sunucuya kendisi
+      sormaz (`SKTrainServisi` 0, `baglam.kararVer` 0); tek eylemi
+      `baglam.turAc` ve gövde yalnız `cizim {a, b, dokunus}` (= Server
+      `BolgeCizimSemasi`). Fiyat yalnız grafik motorunun ölçeğinden
+      (`SKGrafikCevirici` → LWC `coordinateToPrice`; `cevirici.fiyat(` 2).
+      Bölgeler `gorunurDurum`dan (`SKTrainBolgeGorunurDurumu`, alanlar Server
+      `BolgeGorunurDurumSemasi` iç nesnesiyle birebir; durum/taraf/ret
+      enum'ları Server `BOLGE_DURUMLARI` · `S|R` · `BOLGE_RET_NEDENLERI`).
+      Geri sayım `bitisMs`ten (`EXPIRE` · `lockT +` 0); puanlama `closes` /
+      ders sabiti `K`. Ret `details.neden` → `bolgeReddi` → `p04.ret.*`
+      (FIYATA_YAKIN eşiği ders sabiti `MINGAP`, oynatıcı `dersle`); 400 rengi
+      her yerde `kararReddi` (`== .gecersizKarar ?` 0). Okuma hatasında sebep
+      satırı + `yenidenSor`; yerel durum sefer değişince düşer. Çizim hareketi
+      `ScrollView` içinde `highPriorityGesture` (düz `.gesture` 0 — kaydırma
+      `onEnded`i yutar); taslak `@GestureState` (`.updating($taslak)`, elle
+      `taslak =` 0 — iptalde düşer), istek sırasındaki bant ayrı `@State
+      gonderilen`, `ciz`in `defer`inde düşer (Blok 531-d1). Kapanan tur
+      karnesi `SKKarne`de `sonuc.bolgeler`den. Çizgi fiyatı çıplak ad (≥ 2).
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -177,7 +198,6 @@ ROUTER_PARCALARI = [
 ISKELET_KOKLER = {
 }
 ISKELET_KALIPLAR = {
-    "SKKalipBolge.swift": "TI-3d",
     "SKKalipZamanaYayma.swift": "TI-3e",
     "SKKalipLikidite.swift": "TI-3f",
     "SKKalipTasfiye.swift": "TI-3g",
@@ -202,6 +222,12 @@ DTO_ESLEMESI = {
     # Blok 528 · tp-sl-tur görünür durum + P01 önizleme
     (S_SEMA, "TpSlGorunurDurumSemasi"): "SKTrainTpSlGorunurDurumu",
     (S_SEMA, "P01OnizlemeDtoSemasi"): "SKTrainP01OnizlemeDTO",
+    # Blok 532 · tur yeri (P03 `gorunurDurum.turYeri`; ders kartı `sunucuAcar` yukarıdaki satırda)
+    (S_SEMA, "TurYeriSemasi"): "SKTrainTurYeri",
+    # Blok 531 · P04 bölge görünür durum (iç bölge nesnesi adsız → T16)
+    (S_SEMA, "BolgeGorunurDurumSemasi"): "SKTrainBolgeGorunurDurumu",
+    # Blok 534 · P02 görünür durum (Server 533: teklif penceresi · giriş · canlı açık K/Z)
+    (S_SEMA, "P02GorunurDurumSemasi"): "SKTrainP02GorunurDurumu",
 }
 # Swift'te hesaplanan (DTO alanı olmayan) özellikler — `var … {` biçimi sayılmaz.
 
@@ -579,10 +605,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             h.append(f"T9 DTO: `{swift}` ↔ `{zod}` alanları farklı · eksik {sorted(set(s_alan) - set(i_alan))} · fazla {sorted(set(i_alan) - set(s_alan))}")
     # DersDetay (extend) — ayrıca sınanır
     dd = zod_alanlari(ts_cache.get(S_SEMA, ""), "DersDetayDtoSemasi")
-    if not dd or "@DersKartiDtoSemasi" not in dd or sorted(a for a in dd if not a.startswith("@")) != ["nasilCalisir", "sabitler"]:
-        h.append(f"T9 DTO: `DersDetayDtoSemasi` beklenen biçimde değil (DersKarti.extend + nasilCalisir + sabitler): {dd}")
-    elif sorted(swift_alanlari(modeller, "SKTrainDersDetayDTO") or []) != ["kart", "nasilCalisir", "sabitler"]:
-        h.append("T9 DTO: `SKTrainDersDetayDTO` = kart + nasilCalisir + sabitler değil")
+    if not dd or "@DersKartiDtoSemasi" not in dd or sorted(a for a in dd if not a.startswith("@")) != ["nasilCalisir", "sabitler", "sonucCumleleri"]:
+        h.append(f"T9 DTO: `DersDetayDtoSemasi` beklenen biçimde değil (DersKarti.extend + nasilCalisir + sabitler + sonucCumleleri): {dd}")
+    elif sorted(swift_alanlari(modeller, "SKTrainDersDetayDTO") or []) != ["kart", "nasilCalisir", "sabitler", "sonucCumleleri"]:
+        h.append("T9 DTO: `SKTrainDersDetayDTO` = kart + nasilCalisir + sabitler + sonucCumleleri değil")
     else:
         t9 += 1
     say["dto"] = t9
@@ -693,6 +719,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     t15 = 0
     cag = kodlar.get(TRAIN / "Kalip" / "SKKalipCagri.swift", "")
     kalip_sw = kodlar.get(KALIP_SW, "")
+    serit = kodlar.get(TRAIN / "SKTurDurumu.swift", "")
     cag_cizgi = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", cag)
     cag_secim = set(re.findall(r'private static let (?:gir|bekle|gec|yok) = "([A-Z]+)"', cag))
     sunucu_secim = set(re.findall(r"'([A-Z]+)'", (re.search(r"CAGRI_SECIMLERI = \[([^\]]*)\]", oku(sunucu / "src/features/sk-train/kalip/cagri.ts") or "") or re.match("", "")).group(1) or ""))
@@ -717,14 +744,80 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("puanlama + karşı olgu DTO'dan", 'g["puanlanan"]?.sayi' in cag and 'g["puanMumu"]?.sayi' in cag and '["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")' in cag),
         ("çizgi fiyatı çıplak ad", len(cag_cizgi) >= 3 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in cag_cizgi)),
         ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*kararHatasi = nil", cag)),
-        ("sunucuAcar yalnız cagri", re.search(r"static func sunucuAcar\(_ kalip: SKTrainKalip\) -> Bool \{\s*kalip == \.cagri\s*\}", kalip_sw)),
-        ("oynatıcı 15 sn bekleyen ritim", re.search(r"\} else if let k = durum\.ders\?\.kart\.kalip, SKKalipKaydi\.sunucuAcar\(k\) \{[^}]*bekle = 15", oyn)),
+        ("sunucuAcar ders kartından (532)", re.search(r"static func sunucuAcar\(_ kart: SKTrainDersKartiDTO\) -> Bool \{\s*kart\.sunucuAcar\s*\}", kalip_sw)
+            and "kalip == .cagri" not in kalip_sw),
+        ("oynatıcı 15 sn bekleyen ritim", re.search(r"\} else if let kart = durum\.ders\?\.kart, SKKalipKaydi\.sunucuAcar\(kart\) \{[^}]*bekle = 15", oyn)),
+        ("şerit P03 sayacı turYeri'nden (532)", re.search(r"guard kalip == \.cagri else \{ return nil \}", serit)
+            and 'SKTrainTurYeri($0.gorunurDurum?["turYeri"])' in serit
+            and re.search(r"if let cagri = cagriYeri \{\s*n = cagri\.map \{ \"\\\(\$0\.yer\)\" \} \?\? \"—\"\s*\} else \{", serit)
+            and "SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur:" in oyn),
+        ("tur yeri tamsayı ≥ 1, yoksa nil", re.search(r"t >= 1, y >= 1, t == t\.rounded\(\), y == y\.rounded\(\) else \{ return nil \}", modeller)),
     ):
         if not kosul:
             h.append(f"T15 P03 ÇAĞRI: {ad} yok")
         else:
             t15 += 1
     say["t15"] = t15
+
+    # T16 · P04 bölge (Blok 531 ← Server 532)
+    t16 = 0
+    bol = kodlar.get(TRAIN / "Kalip" / "SKKalipBolge.swift", "")
+    karne_k = kodlar.get(TRAIN / "SKKarne.swift", "")
+    grafik_k = yorumsuz(oku(UYG / "NewComponents/Crypto/TradingChart.swift") or "")
+    bolge_ts = ts_yorumsuz(oku(sunucu / "src/features/sk-train/kalip/bolge.ts") or "")
+    sema_ts = ts_yorumsuz(oku(sunucu / S_SEMA) or "")
+    def ts_dizi(ts: str, ad: str) -> list[str]:
+        m = re.search(r"export const " + ad + r"\s*=\s*\[([^\]]*)\]", ts)
+        return re.findall(r"'(\w+)'", m.group(1)) if m else []
+    def sw_enum(ad: str) -> list[str]:
+        m = re.search(r"enum " + ad + r"\b[^{]*\{(.*?)\n\}", modeller, re.S)
+        return re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) and [c.strip() for x in re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) for c in x.split(",")] if m else []
+    gm = re.search(r"export const BolgeGorunurDurumSemasi[\s\S]*?bolgeler:\s*z\.array\(\s*z\s*\.object\(", sema_ts)
+    ic_alan = zod_alanlari("export const X = z.object(" + dengeli(sema_ts, sema_ts.index("{", gm.end() - 1)) + ")", "X") if gm else None
+    cm = re.search(r"export const BolgeCizimSemasi\s*=\s*z\.object\(\{([^}]*)\}", bolge_ts)
+    cizim_alan = re.findall(r"(\w+):", cm.group(1)) if cm else []
+    bol_cizgi = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", bol)
+    yan_m = re.search(r"side:\s*z\.enum\(\[([^\]]*)\]\)", dengeli(sema_ts, sema_ts.index("{", gm.end() - 1)) if gm else "")
+    sunucu_yan = re.findall(r"'(\w+)'", yan_m.group(1)) if yan_m else []
+    for ad, kosul in (
+        ("servis çağrısı yok", bol != "" and "SKTrainServisi" not in bol and "baglam.kararVer" not in bol),
+        ("tek eylem turAc + cizim gövdesi", bol.count("baglam.turAc(") == 1
+            and 'baglam.turAc(["cizim": .nesne(["a": .sayi(a), "b": .sayi(b), "dokunus": .mantik(dokunus)])])' in bol
+            and cizim_alan == ["a", "b", "dokunus"]),
+        ("fiyat yalnız grafik ölçeğinden", bol.count("cevirici.fiyat(") == 2
+            and "SKFiyatGrafigi(sembol: s, cizgiler: cizgiler, cevirici: cevirici)" in bol
+            and "seri.coordinateToPrice(coordinate:" in grafik_k and "cevirici?.coordinator = context.coordinator" in grafik_k),
+        ("bölgeler gorunurDurum'dan", "SKTrainBolgeGorunurDurumu($0.gorunurDurum)" in bol and "durumVerisi" not in bol),
+        ("bölge alanları Server'la birebir", ic_alan is not None and len(ic_alan) >= 10
+            and swift_alanlari(modeller, "SKTrainBolgeGorunurDurumu.Bolge") == ic_alan),
+        ("durum · taraf · ret Server'la birebir", len(ts_dizi(sema_ts, "BOLGE_DURUMLARI")) == 6
+            and sw_enum("SKTrainBolgeDurumu") == ts_dizi(sema_ts, "BOLGE_DURUMLARI")
+            and len(sunucu_yan) == 2 and sw_enum("SKTrainBolgeTarafi") == sunucu_yan
+            and len(ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI")) == 4 and sw_enum("SKTrainBolgeReddi") == ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI")),
+        ("geri sayım bitisMs (EXPIRE yok)", "kalanSure(Self.an(z.bitisMs))" in bol and "EXPIRE" not in bol and not re.search(r"lockT\s*[-+]", bol)
+            and 'bitisMs = h["bitisMs"].sayi' in modeller),
+        ("puanlama closes / K sabiti", 'let n = z.closes, let k = baglam.ders.sabitler["K"]?.deger.sayi' in bol),
+        ("ret details.neden → p04.ret", 'ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:))' in servis_k
+            and all(f'case .bolgeReddi(.{n}, _): return ("sk.train.p04.ret.{n}"' in servis_k for n in ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI"))
+            and 'ders.sabitler["MINGAP"]?.deger.sayi' in servis_k and "SKTrainHatasi.sinifla(error).dersle(ders)" in oyn),
+        ("400 rengi her yerde kararReddi", all("== .gecersizKarar ?" not in k for k in kodlar.values()) and "if h.kararReddi {" in oyn),
+        ("okuma hatasında sebep + yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{\s*SFXManager\.shared\.playEnhanced\(ActionSound\.action, haptic: \.light\)\s*baglam\.yenidenSor\(\)\s*\}", bol)),
+        ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*cizimHatasi = nil[^}]*gonderilen = nil", bol)),
+        ("çizim kaydırmaya yenilmez", re.search(r"\.highPriorityGesture\(\s*DragGesture\(minimumDistance: 0\)", bol)
+            and not re.search(r"\.gesture\(", bol)),
+        ("taslak iptalde düşer", "@GestureState private var taslak: Taslak?" in bol and ".updating($taslak)" in bol
+            and not re.search(r"\btaslak\s*=(?!=)", bol) and "@State private var gonderilen: Taslak?" in bol
+            and "if let t = taslak ?? gonderilen {" in bol
+            and re.search(r"defer \{\s*mesgul = false\s*gonderilen = nil\s*\}", bol)),
+        ("kapanan tur karnesi sonuc.bolgeler", re.search(r"if tur\.kalip == \.bolge \{\s*SKBolgeKarnesi\(tur: tur\)\s*\}", karne_k)
+            and 'tur.sonuc?["bolgeler"]?.dizi' in bol),
+        ("çizgi fiyatı çıplak ad", len(bol_cizgi) >= 2 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in bol_cizgi)),
+    ):
+        if not kosul:
+            h.append(f"T16 P04 BÖLGE: {ad} yok")
+        else:
+            t16 += 1
+    say["t16"] = t16
 
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
@@ -758,7 +851,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/14 (T15) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

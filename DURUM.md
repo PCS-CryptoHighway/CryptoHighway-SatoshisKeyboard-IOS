@@ -1,3 +1,51 @@
+## 2026-10-29 · iOS Blok 534-b — R2 madde 4 model katmanı (canlı görünür durum) · dal `sk-534-kayip-r2` · Server referansı `Server-534` (`sk-534-metin` bba0dcc1 ← e11b7de8) · orkestra e5bc54a4
+
+- **Modeller (Server 533 şemalarıyla alan alan):** TpSl `iz plan canli` · yeni `SKTrainP02GorunurDurumu` (`P02GorunurDurumSemasi`, T9'a eklendi) · Bölge iç alanlar `lockP touchP atr wAtr dAtr best bestAtr tutmaEsigi kirilmaKapanisi puanMumu uzaklik olay` + üst `canli` · P01 önizleme `plan` += `ucretTpP1x ucretSlP1x basaBas`. Null → `nil` (OFFLINE). `SKCumleSatiri` veri tipi modellere taşındı (T10 bağımsız derlenir).
+- **Build:** Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED**, Train uyarısı 0.
+- **Kanıt:** `sk_train_guard` ✅ (21 DTO alan alan · T10 çözüm 24 iddia · T16 16/16); elle mutant **6/6 öldü** (P02 canli yok · bölge alan sırası · TpSl plan yok · bölge canli yok · önizleme ücret alanı yok · pct null→0).
+- **Yapılmadı:** görünüm bağlama (madde 4 ekran) · madde 3 · sim karesi · push → `../DEVIR-534.md` «534-b».
+
+## 2026-10-29 · iOS Blok 534-a — R2 Train kayıp onarımı (ERTESI_GUN · öğretmen cümlesi) · dal `sk-534-kayip-r2` · Server referansı `Server-534` (`sk-534-metin` 4c8d2667 ← e11b7de8) · orkestra e5bc54a4 · **push YOK (T9/T16 kırmızı, madde 4)**
+
+- **ERTESI_GUN (KARAR 139):** 409 LESSON_LOCKED + `neden ERTESI_GUN` → `SKTrainHatasi.ertesiGun(acilis:)`; satır `sk.train.durum.yeniSeferAcilis` (yeni anahtar, Server `sk-534-metin`, **TR onayı bekliyor**) sunucunun açılış saatiyle (UTC). Kart `yeniSeferAcilis` → START / START A NEW CAMPAIGN kapalı + sebep; sefer bitince ders bir kez yeniden okunur; ders kartında satır.
+- **Öğretmen cümlesi (KARAR 10):** `sonucCumleleri` + `araKarne` + `SKCumleSatiri` (tür biçimi, null «—») + `SKOgretmenCumlesi` karnenin altında; P02 2,4 sn gecikme (pilot P02:23). Karne `puan` `araKarne`den de.
+- **Kanıt:** Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED**, Train uyarısı 0 · ayna fark 0 (EN/TR 1070) · `sk_train_guard` T9 DersDetay yeşil; **kırmızı 3** (TpSl `canli iz plan` · Bölge `canli` · T16 iç alanlar) = Server e11b7de8'in yeni alanları, base'de de kırmızı → madde 4.
+- **Ölçülemedi:** sim karesi EN+TR (madde 5'e kaldı) · mutasyon koşulmadı. Devir: `../DEVIR-534.md`.
+
+## 2026-10-28 · iOS Blok 531-d1 — P04 denetim düzeltmeleri (Fable D1 · D2) · dal `sk-531-bolge` · Server referansı `Server-531` (`sk-531-d1-turdolu` 7c9ae714, D3) · orkestra e5bc54a4 · **push yalnız dal**
+
+- **D1:** `SKKalipBolge` çizim yüzeyi `.gesture` → `.highPriorityGesture(DragGesture(minimumDistance: 0))` (oynatıcı `ScrollView` içinde; dikey sürükleme kaydırmaya gidiyor, `onEnded` gelmiyordu; emsal `SKKokKatmani` tost).
+- **D2:** taslak `@GestureState` (`.updating($taslak)`; hareket bitince/iptalde kendisi düşer, amber taslak asılı kalmaz); istek sırasında gösterilen bant ayrı `@State gonderilen` (`onEnded`te kurulur, `ciz` `defer`inde ve sefer değişince düşer); çizim `taslak ?? gonderilen`.
+- **Nöbet:** `sk_train_guard` T16 14 → **16** koşul (kaydırmaya yenilmez: `highPriorityGesture` + düz `.gesture(` 0 · taslak iptalde düşer: `@GestureState` + `.updating` + elle `taslak =` 0 + `gonderilen` defer'de); `sk_train_mutasyon` **121/121** (+7: jest alçak · eşanlı · taslak @State · elle atama · updating yok · gonderilen asılı · bant gönderilmez — hepsi ilk koşuda öldü).
+- **Kanıt:** Debug `generic/platform=iOS Simulator` (derivedData scratchpad) **BUILD SUCCEEDED**, Train uyarısı 0 · imzalı Debug (klon `SK-531-d1` ← SK-527) BUILD SUCCEEDED · `SK_SUNUCU_WORKTREE=Server-531 sk_train_guard` ✅ (T16 16/16).
+- **Ölçülemedi:** P04 oynatıcı karesi EN+TR — klonda ders listesi açıldı (TR kare, P04 kartı «Bölge çiz, hangisi tutuyor gör» görünüyor), oynatıcıya girmek dokunuş ister; simülatör dokunuş izni yanıtsız kaldı. Sürükle-çizimin cihazda kaydırmaya karşı davranışı (D1) ve iptal (D2) elle denenmedi; düzeltme kod + nöbet + mutasyonla. Sim kapatıldı.
+- **KUYRUK adayları (yapılmadı):** VoiceOver ile çizim (erişilebilirlik) · P04 idempotency anahtarı geometriye bağlı değil (P01 emsali) · `TradingChart.swift:339` yorumu yanlış.
+
+## 2026-10-28 · iOS Blok 531 — TI-3d `bolge` kalıbı (P04) ana görünüm · dal `sk-531-bolge` · Server referansı `Server-531` 8e4307f8 · orkestra e5bc54a4 · **push yalnız dal**
+
+- **`SKKalipBolge` (iskelet → görünüm):** canlı grafikte sürükle (iki uç) / tek dokun (`dokunus`) → tek istek `baglam.turAc(["cizim": {a, b, dokunus}])` (= Server `BolgeCizimSemasi`). Fiyat yalnız grafik motorunun ölçeğinden: yeni `SKGrafikCevirici` (TradingChart, LWC `coordinateToPrice`, log ölçek dahil; seri yoksa `nil` → istek yok). Bant = aktif (wait/eval) bölgenin y1/y0 kesik çizgisi (S `veri` · R `zarar`, başlık pilot `zname` R2). Kart: izleniyor · bölge başına ad + taraf + durum rozeti · bant fiyatları · `p04.donus` · wait'te `bitisMs` geri sayımı (`TimelineView`, yalnız gösterim) · eval'de `closes / K` (`p03.puan`) · `p04.ciz` + `p04.dokun(TAPH)` · ret satırı. Okuma hatasında sebep + `yenidenSor` (P03 kalıbı). İstek yok; ritim oynatıcıda (T12).
+- **Model:** `SKTrainBolgeGorunurDurumu` (+ `.Bolge`, 13 alan) · `SKTrainBolgeTarafi` · `SKTrainBolgeDurumu` · `SKTrainBolgeReddi` (Server enum'larıyla birebir).
+- **Ret:** 400 `INVALID_DECISION` + `details.neden` → `SKTrainHatasi.bolgeReddi` → `p04.ret.*`; FIYATA_YAKIN `%@` = ders sabiti `MINGAP` (oynatıcı `dersle`), yoksa genel 400 satırı. **Rol kuralı:** 400 rengi/sesi her yerde `kararReddi` (oynatıcı · şerit · P01 · P03 — `== .gecersizKarar ?` 0).
+- **Karne:** `SKKarne` tur bölümünde P04 ise `SKBolgeKarnesi` (`sonuc.bolgeler`: ad · taraf · dönüş · sonuç), brüt/ücret/net üstünde. Yeni TR baytı **0** (yalnız mevcut anahtarlar).
+- **Nöbet:** `sk_train_guard` **T16** 14 koşul + T9 `BolgeGorunurDurumSemasi` (20 DTO) + R4 mandalı **4 → 3**; `sk_train_mutasyon` **114/114** (+29, ilk koşuda hepsi öldü; kopya artık TradingChart'ı da alır).
+- **Kanıt:** Debug `generic/platform=iOS Simulator` **BUILD SUCCEEDED** (yük 5 dk 39), yeni uyarı 0 · `SK_SUNUCU_WORKTREE=Server-531 sk_train_guard` ✅.
+- **İlk push reddi (düzeltildi, bab83fb1):** `tek_atis_devam_guard` (LWC tamamlayıcısı → `TekAtisDevami`) · `sk_etiket_rengi_guard` E1 (puanlama etiketi amber → soluk) · `kap_dili_guard` K4 (yeni boşluk 10 → 12). Sonra pre-push tam nöbet ✅ (50 sn).
+- **Ölçülemedi:** sim karesi EN+TR + M0/pilot yan yana — yerel API 3000 (`Server/`) **1d1e4ba5**'te, 532 `gorunurDurum` yok → bölge bandı/durum karesi gerçek veriyle alınamaz; 532'li ayrı sunucu örneği gerekir. Sürükle-çizimin LWC ölçeğiyle hizası (log ölçek, pane yüksekliği) cihazda ölçülmedi. Deneyim kabulü dört başlık (ortak brif 8) bu yüzden açık.
+- **Server'a öneri (anahtar, yeni TR):** pilot F4/F5 karne satırları (ÇİZİLEN · FİYAT ULAŞTI · TUTAN · TUTAN/SINANAN · KİLİTTE ATR ORT.) ve sefer cümlesi (`bolgeCumleleri` ince/uzak/kalın/dönüş/özet) için i18n anahtarı yok → karne şimdilik bölge satırlarıyla sınırlı.
+
+## 2026-10-28 · iOS Blok 531 Adım 0.5 (iOS tarafı) — P04 metin aynası · Server `sk-531-p04-metin` 4fcbcb1c · dal `sk-531-bolge` · **push yalnız dal; iniş Server dalından SONRA**
+
+- `SK_SUNUCU_WORKTREE=Server-531 ayna.py --i18n` → EN +16 · TR +16 `sk.train.p04.*` + `AYNA.json` (1053 → 1069 anahtar, fark 0). Görünüm kodu yok (SKKalipBolge'ye dokunulmadı); anahtarlar P04 oynatıcı oturumu içindir.
+- Yeniden yazılmayan (ölçüldü): wait → `sk.train.durum.bekliyor` · held → `sk.train.p03.tuttu` · puanlama n/m → `sk.train.p03.puan`. Yeni TR 16 → `_ortak-531-yeni-tr.txt`, Onay 156 bekliyor (Server soz-374 L4 · rol-366 P4 onaya dek kırmızı, beklenen).
+- Bu commit Server `sk-531-p04-metin`e bağlıdır: Adım 0 commit'i (202efcdd) 3ce8bd26 üstünde tek başına inebilir; bu commit Server dalı `sk`ye indikten sonra.
+
+## 2026-10-28 · iOS Blok 531 Adım 0 — ders kartı `sunucuAcar` + P03 şeridi `turYeri` (Server 532 `origin/sk` 3ce8bd26) · dal `sk-531-bolge` · orkestra e5bc54a4 · **push yalnız dal**
+
+- **Ders kartı `sunucuAcar`:** `SKTrainDersKartiDTO.sunucuAcar: Bool` (Server `DersKartiDtoSemasi`, liste · detay · home). `SKKalipKaydi.sunucuAcar(_ kart:)` artık kartın alanını okur (eski sabit `kalip == .cagri` SİLİNDİ); tek çağıran `SKDersOynatici.tazelemeRitmi` → P02 · P03 · P05'te süren tur yokken de 15 sn ritim (T12 kapısında, yalnız `gorunur && onde`). Push kırmızısı (T9 `sunucuAcar` eksik) kapandı.
+- **P03 şeridi:** `SKTurDurumu` `kalip` alır; `cagri` dersinde `ROUND n / hedefTur` sayacı `tur.sira`dan DEĞİL sunucunun `gorunurDurum.turYeri.yer`inden (`SKTrainTurYeri`, ham ağaçtan; tamsayı ≥ 1 değilse `nil`). Güncel çağrı yer almamışsa (karar bekliyor · seçimsiz YOK) seferde sunucunun yazdığı en son yer; hiç yoksa «—» (istemci saymaz). Öteki kalıplar eski davranışta. Blok 530 sözleşme açığı kapandı.
+- **Nöbet:** `sk_train_guard` T9 +1 (`TurYeriSemasi` ↔ `SKTrainTurYeri`, 19 DTO); T15 14 → 16 koşul (eski «sunucuAcar yalnız cagri» TERSİNE: karttan + `kalip == .cagri` 0 · ritim `let kart` · şerit turYeri/«—»/`kalip: ders.kart.kalip` · tur yeri tamsayı ≥ 1). `sk_train_mutasyon` **85/85** (+8: sunucuAcar kalıp adı · T9 alan eksik/fazla · şerit `tur.sira` · `tur?.kalip` · ham okumaz · yer ≥ 0 · oynatıcı sabit kalıp; ilk koşuda `T15-oynatici-kalip-gecmez` YAŞADI → koşul `SKTurDurumu(…kalip: ders.kart.kalip, tur:` çağrısına sıkılaştırıldı).
+- **Kanıt:** Debug `generic/platform=iOS Simulator` (derivedData scratchpad) **BUILD SUCCEEDED**, Train uyarısı 0 · `SK_SUNUCU_WORKTREE=Server-531` (3ce8bd26) `sk_train_guard` ✅ · tam nöbet `SK_SUNUCU_WORKTREE=Server-531` **✅ 500/500** (yük 5 dk 20). Ölçülemedi: sim karesi (bu adım görünüm yapısı değiştirmedi; şerit P03 sefer verisi ister, yerel sunucuda P03 seferi yok).
+
 ## 2026-10-27 · iOS Blok 529-d1 — scenePhase süpürmesinin denetim düzeltmeleri · dal `sk-529-scenephase` (← origin/sk d3aebdbd birleşti) · orkestra 77fe0be9 · **push yalnız dal**
 
 - **Bildirim ayarları:** `didBecomeActive` artık yalnız `refreshPermissionState()`; `refreshBackendData()` yalnız `saveDebounce == nil && kayit.kayitGovdesi(ekran: ekranHali) == nil` iken → kendi izin diyaloğumuzdan dönüş bekleyen autosave'i ezip toggle'ı söndürmez. `izin_istemi_guard` ✅.

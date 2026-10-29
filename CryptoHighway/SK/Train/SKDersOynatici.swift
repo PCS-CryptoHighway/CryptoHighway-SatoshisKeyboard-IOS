@@ -88,8 +88,12 @@ final class SKDersOynaticiDurumu {
     private func tazele(_ id: String) async -> Bool {
         do {
             let yeni = try await SKTrainServisi.ortak.sefer(id)
+            let bitti = sefer?.durum == .acik && yeni.durum != .acik
             gecisiSoyle(eski: sefer, yeni: yeni)
             RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }
+            // KARAR 139: sefer az önce bittiyse kartın `yeniSeferAcilis`i değişti — yalnız bu geçişte
+            // dersi bir kez yeniden oku (ritim değil); okunamazsa eski kart kalır, 409 satırı yine söyler.
+            if bitti, let d = try? await SKTrainServisi.ortak.ders(dersId) { ders = d }
             okumaHatasi = nil
             return true
         } catch {
@@ -138,7 +142,7 @@ final class SKDersOynaticiDurumu {
             await tazele(s.id)
             return nil
         } catch {
-            let h = SKTrainHatasi.sinifla(error)
+            let h = SKTrainHatasi.sinifla(error).dersle(ders)
             // Sunucu cevap verdiyse deneme bitti; ağda düştüyse anahtar kalır.
             if h != .ulasilamadi { bekleyenAnahtar = nil }
             hata = h
@@ -188,7 +192,7 @@ final class SKDersOynaticiDurumu {
 
     /// Hata sesi yalnız oyuncu hatasında (400); 409 ailesi sessiz, satır söyler.
     private func hataSesi(_ h: SKTrainHatasi) {
-        if h == .gecersizKarar { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
+        if h.kararReddi { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
     }
 
     /// Yeni biten turları söyler: KAPANDI → net işaretiyle win/loss · VOID ve
@@ -335,15 +339,16 @@ struct SKDersOynatici: View {
 
     private func baslat(_ ders: SKTrainDersDetayDTO) -> some View {
         let kilitli = ders.kart.oyuncuDurumu == .kilitli
+        let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.basla", value: "START"),
-                                acik: !kilitli,
-                                sebep: ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin,
+                                acik: !kilitli && ertesiGun == nil,
+                                sebep: kilitli ? (ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin) : ertesiGun,
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }
             if let hata = durum.hata {
-                SKYuzeyDurumu(metin: hata.metin, renk: hata == .gecersizKarar ? .rdlZarar : .rdlSoluk)
+                SKYuzeyDurumu(metin: hata.metin, renk: hata.kararReddi ? .rdlZarar : .rdlSoluk)
             }
         }
     }
@@ -353,7 +358,7 @@ struct SKDersOynatici: View {
     @ViewBuilder
     private func seferBolumu(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> some View {
         SKYuzeyKarti(yogun: true) {
-            SKTurDurumu(sefer: sefer, tur: durum.guncelTur, hata: durum.hata) {
+            SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur: durum.guncelTur, hata: durum.hata) {
                 Task { await durum.tazele() }
             }
         }
@@ -361,11 +366,15 @@ struct SKDersOynatici: View {
             SKKalipKaydi.gorunum(baglam(ders, sefer))
         }
         if sefer.durum != .acik || durum.sonKapananTur != nil {
-            SKKarne(sefer: sefer, tur: durum.sonKapananTur)
+            SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)
                 .transition(.opacity)
         }
         if sefer.durum != .acik {
+            // KARAR 139: yeni sefer ertesi UTC gününde — tuş kapalı, sebep sunucunun açılış saati.
+            let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
             SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
+                                acik: ertesiGun == nil,
+                                sebep: ertesiGun,
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }
@@ -386,8 +395,8 @@ struct SKDersOynatici: View {
     // ── Tazeleme ritmi (WS yok) ──────────────────────────────────────────
 
     /// Sıradaki tur anına kadar bekler (en az 1, en çok 30 sn); bilinmiyorsa
-    /// ve sunucuda süren tur varsa 15 sn; turu sunucu açan kalıpta (P03) tur
-    /// yokken de 15 sn. Süren bir şey yoksa ya da sunucu
+    /// ve sunucuda süren tur varsa 15 sn; turu sunucu açan derste (kartın
+    /// `sunucuAcar`ı: P02 · P03 · P05) tur yokken de 15 sn. Süren bir şey yoksa ya da sunucu
     /// okunamazsa döngü biter (`istek_seli_envanter` sınıfı `hata-durur`).
     private func tazelemeRitmi() async {
         while !Task.isCancelled {
@@ -397,8 +406,8 @@ struct SKDersOynatici: View {
                 bekle = min(30, max(1, an.timeIntervalSince(SKTrainZaman.simdi(Date()))))
             } else if durum.turSuruyor {
                 bekle = 15
-            } else if let k = durum.ders?.kart.kalip, SKKalipKaydi.sunucuAcar(k) {
-                // P03: çağrı 60 sn'lik pencereyle sunucuda doğar; ekran görünür + öndeyken 15 sn.
+            } else if let kart = durum.ders?.kart, SKKalipKaydi.sunucuAcar(kart) {
+                // P02/P03/P05: turu sunucu açar (kartın `sunucuAcar`ı); ekran görünür + öndeyken 15 sn.
                 bekle = 15
             } else {
                 return

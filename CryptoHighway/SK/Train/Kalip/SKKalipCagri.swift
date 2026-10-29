@@ -345,7 +345,7 @@ struct SKKalipCagri: SKKalipGorunumu {
     private var hataSatiri: some View {
         // 409 WINDOW_CLOSED tuşların yerinde söylenir (çift satır yok).
         if let h = kararHatasi, h != .pencereKapali {
-            SKYuzeyDurumu(metin: h.metin, renk: h == .gecersizKarar ? .rdlZarar : .rdlSoluk)
+            SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
         }
     }
 
