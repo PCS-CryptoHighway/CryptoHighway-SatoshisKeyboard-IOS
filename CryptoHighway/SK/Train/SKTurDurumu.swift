@@ -104,19 +104,9 @@ enum SKTrainZaman {
         return String(format: AppLocale.t("sk.train.durum.yeniSeferAcilis", value: "A new campaign opens %@ UTC."), an)
     }
 
-    /// Mum aralığı etiketi (KARAR 58 d): "15m" → EN `15M` · TR `15DK`.
-    /// Tanınmayan biçim olduğu gibi kalır (uydurma çeviri yok).
-    static func aralik(_ a: String, dil: SKParaDili = AppLocale.paraDili) -> String {
-        guard let birim = a.last, let sayi = Int(a.dropLast()) else { return a }
-        let tr = dil == .tr
-        switch birim {
-        case "s": return "\(sayi)" + (tr ? "SN" : "S")
-        case "m": return "\(sayi)" + (tr ? "DK" : "M")
-        case "h": return "\(sayi)" + (tr ? "SA" : "H")
-        case "d": return "\(sayi)" + (tr ? "GÜN" : "D")
-        default: return a
-        }
-    }
+    /// Mum aralığı etiketi (KARAR 58 d) — uygulama diliyle; biçim `SKDefterSunum.swift` `SKTrainZaman.aralik(_:dil:)`
+    /// (Blok 534-d6 S: saf katman, dil parametreli).
+    static func aralik(_ a: String) -> String { aralik(a, dil: AppLocale.paraDili) }
 }
 
 // MARK: - Şerit

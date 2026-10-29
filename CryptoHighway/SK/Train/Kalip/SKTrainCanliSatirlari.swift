@@ -78,11 +78,7 @@ struct SKTrainPlanSatirlari: View {
 
     /// Pilot P05-T030:651 `+$d · p% · x ATR` (ATR yoksa iki parça).
     static func basaBasMetni(_ b: (d: Double, p: Double, x: Double?)) -> String {
-        let dil = AppLocale.paraDili
-        let g = SKSayi.sayi(b.p, hane: 2, dil: dil)
-        var parca = [SKSanalDolar.pnl(b.d, dil: dil), dil == .tr ? "%" + g : g + "%"]
-        if let x = b.x { parca.append(SKSayi.carpan(x, dil: dil) + " ATR") }
-        return parca.joined(separator: " · ")
+        SKDefterSunum.basaBasMetni(b, dil: AppLocale.paraDili) // tek biçim: saf katman (Blok 534-d6 S)
     }
 }
 

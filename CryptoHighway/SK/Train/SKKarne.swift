@@ -41,13 +41,9 @@ import SwiftUI
 
 // MARK: - Para (gösterim)
 
-/// P1X tamsayısının ekran metni — hesap değil, birim (100 P1X = $1).
-enum SKTrainPara {
-    /// Birim çevrimi (gösterim): tamsayı P1X → sanal $, kesin `Decimal` bölümü.
-    static func dolar(_ p1x: Int) -> Double {
-        NSDecimalNumber(decimal: Decimal(p1x) / SKCoinPara.p1xDolar).doubleValue
-    }
-
+/// P1X tamsayısının ekran metni — hesap değil, birim (100 P1X = $1). Birim çevrimi (`dolar`) Foundation'da,
+/// `SKDefterSunum.swift`te (Blok 534-d6 S: saf sunum katmanı aynı yolu okur); burası SwiftUI yarısı.
+extension SKTrainPara {
     /// `$1,234.56` · `-$0.75` (TR `$1.234,56`).
     static func metin(_ p1x: Int) -> String {
         SKSanalDolar.metin(dolar(p1x), dil: AppLocale.paraDili)
@@ -61,11 +57,6 @@ enum SKTrainPara {
     /// Yön rengi — metnin yönünden (`skParaYonRengi`; sıfır nötr).
     static func renk(_ p1x: Int) -> Color {
         skParaYonRengi(dolar(p1x))
-    }
-
-    /// Karne ORTALAMASI (sunucunun ondalıklı P1X'i, `p01Karne` aw/al) → sanal $; aynı kesin `Decimal` yolu.
-    static func dolar(ortalama p1x: Double) -> Double {
-        NSDecimalNumber(decimal: Decimal(p1x) / SKCoinPara.p1xDolar).doubleValue
     }
 
     static func metin(ortalama p1x: Double) -> String { SKSanalDolar.metin(dolar(ortalama: p1x), dil: AppLocale.paraDili) }

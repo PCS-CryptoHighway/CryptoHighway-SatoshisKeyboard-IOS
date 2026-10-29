@@ -1,0 +1,378 @@
+//
+//  SKDefterSunum.swift
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · defterin SAF sunum katmanı (Blok 534-d6 S)
+//
+//  ═══ NEDEN ═════════════════════════════════════════════════════════════════
+//  d3 → d5 üç iniş denetiminde alt dize nöbeti her turda yeni bir sınıf kaçırdı (9/12 · 9/16 · 8/17):
+//  metin taraması anlamı kanıtlayamaz. Defterin tur satırını, tur başlığı rozetini, kaçırma ve neden
+//  satırlarını (P01 · P02 · P05, enter/pass/missed) üreten her hesap BURADA, SwiftUI'siz, saf işlevde
+//  yaşar; `SKDefter.swift`teki View'lar yalnız bu çıktıyı çizer (kendi metin/sayı/renk hesabı yok;
+//  kapı `sk_train_guard` K). Davranış `sk_defter_sunum_534_guard` ile swiftc'de GERÇEKTEN koşar:
+//  Server biçimli fikstür (`sk_defter_sunum_534_fikstur.json`) → beklenen parça tablosu (pilot
+//  satır atfıyla elle yazılmış, EN + TR). Takas / yanlış kaynak / yanlış hane / yanlış rol / yanlış
+//  dal → sınav kırmızı.
+//
+//  ═══ ROL (plan §0.3) ═══════════════════════════════════════════════════════
+//  Parça rolü ADLA çıkar (`SKDefterRol`); View'ın tek işi rolü renge ve yazı rolüne çevirmek (tablo).
+//    govde  → `.satirMetni` · `rdlMetin`     (pilot sınıfsız `<span>`)
+//    etiket → `.etiket`     · `rdlSoluk`     (pilot `.lab`)
+//    veri   → `.satirMetni` · `rdlVeri`      (pilot `veri` / `up`)
+//    zarar  → `.satirMetni` · `rdlZarar`     (pilot `dn`)
+//    vurgu  → `.satirMetni` · `rdlVurgu`     (pilot `vurgu`)
+//    soluk  → `.satirMetni` · `rdlSoluk`     (pilot `soluk`)
+//    amber  → `.satirMetni` · `rdlAmber`     (bekleyen tur rozeti)
+//  Rozet biçimi `SKRozet(.cerceve)`; sayısal parça `monospacedDigit`.
+//
+//  ═══ PİLOT ATIFLARI ═══════════════════════════════════════════════════════
+//  P05-T030: :635 kapanış kartı başı (ok · rozet GREEN/RED/LET GO/NO DECISION · `sebep(r)`), :625 `sebep`,
+//  :647 `delayC` mum, :651 BREAK-EVEN MOVE, :652 AFTER YOU LET GO, :663–664 defter sütunları
+//  (GECİK. · % · STOP · ATR · NET R / bıraktın), :703 İŞARET ÖTESİ veri rengi, :355 `mmss` floor.
+//  P01-T024: :666 açık bilet LOCKED/KİLİTLİ (`rozet veri`), :667 `{res} HIT` (`up`/`dn`), :694–697 defter
+//  (TP/SL · R:R · ⇥ vurgu/dn · ATR veri · NET · SÜRE soluk).
+//  P02-T022: :711–718 defter satırı (yön up/dn · risk % · ATR $ veri · neden `CK.cls(x.pnl)`; rozet yok).
+//  Kaçırma türü rozeti (KARAR 42 d) pilotta yok, ürün kararı — eksiltme yasak, okun satırında kalır.
+//
+//  ⚠ Bu dosya yalnız Foundation'a bağlıdır: `swiftc` sınavı onu `SKSayi` · `SKSanalDolar` ·
+//    `BuyukHarf` ve kesilen `SKHamJSON` · `SKM3Bicim` · `SKTrainTurDurumu` · `SKTrainKalip` ile derler.
+//
+
+import Foundation
+
+// MARK: - Çıktı
+
+/// Parçanın rolü — View'ın tek tablosu (`SKDefterRol.renk` · `.yaziRolu`, SKDefter.swift).
+enum SKDefterRol: String, Equatable, Codable {
+    case govde, etiket, veri, zarar, vurgu, soluk, amber
+}
+
+/// Tek parça: metin + rol (+ rozet biçimi, sayısal kasa).
+struct SKDefterParca: Equatable, Codable {
+    enum Bicim: String, Equatable, Codable { case yazi, rozet }
+
+    let metin: String
+    let rol: SKDefterRol
+    var bicim: Bicim = .yazi
+    var sayisal: Bool = false
+}
+
+/// Bir satır: ya sol/sağ sütunlu parçalar (arada esnek boşluk) ya `SKKotasyonSatiri` (etiket · değer).
+enum SKDefterSatiri: Equatable {
+    case sutunlar(sol: [SKDefterParca], sag: [SKDefterParca])
+    case kotasyon(etiket: String, deger: String, rol: SKDefterRol)
+}
+
+// MARK: - Girdi
+
+/// Sözlük — uygulamada `AppLocale` (+ `buyukHarf(.dil)`), sınavda `Localizable.strings` + stringsdict.
+struct SKDefterSozlugu {
+    let dil: SKParaDili
+    /// `AppLocale.t(_:value:)` — anahtar, EN varsayılanı (katalog baytı).
+    let t: (_ anahtar: String, _ varsayilan: String) -> String
+    /// `AppLocale.plural(_:_:_:)` — anahtar, sayının METNİ (`SKSayi`), sayı (CLDR kuralı).
+    let cogul: (_ anahtar: String, _ sayiMetni: String, _ n: Int) -> String
+    /// `.buyukHarf(.dil)` — uygulama diliyle büyük harf (İngilizce kalan söz yerelsiz).
+    let buyukHarf: (String) -> String
+}
+
+/// Turun sunuma giren hâli — `SKTrainTurDTO`nun okunan alanları (Server `TurDtoSemasi`).
+struct SKDefterTurGirdisi {
+    let sira: Int
+    let sembol: String
+    let aralik: String
+    let durum: SKTrainTurDurumu
+    let kalip: SKTrainKalip
+    let netP1x: Int?
+    /// Oyuncunun kararı (açık P01 turunda `ders` buradadır; `sonuc` henüz yok).
+    let karar: [String: SKHamJSON]
+    let sonuc: [String: SKHamJSON]?
+}
+
+// MARK: - Para (gösterim) · P1X → sanal $
+
+/// P1X tamsayısının $ karşılığı — hesap değil, birim (100 P1X = $1). SwiftUI yarısı (`metin` · `pnl` ·
+/// `renk`) `SKKarne.swift`te `extension SKTrainPara`.
+enum SKTrainPara {
+    /// Birim çevrimi (gösterim): tamsayı P1X → sanal $, kesin `Decimal` bölümü.
+    static func dolar(_ p1x: Int) -> Double {
+        NSDecimalNumber(decimal: Decimal(p1x) / SKCoinPara.p1xDolar).doubleValue
+    }
+
+    /// Karne ORTALAMASI (sunucunun ondalıklı P1X'i, `p01Karne` aw/al) → sanal $; aynı kesin `Decimal` yolu.
+    static func dolar(ortalama p1x: Double) -> Double {
+        NSDecimalNumber(decimal: Decimal(p1x) / SKCoinPara.p1xDolar).doubleValue
+    }
+}
+
+// MARK: - Zaman · mum aralığı etiketi
+
+extension SKTrainZaman {
+    /// Mum aralığı etiketi (KARAR 58 d): "15m" → EN `15M` · TR `15DK`; Server `TP_SL_IZLEME_ARALIGI` `'1s'` → `1S` / `1SN`.
+    /// Tanınmayan biçim olduğu gibi kalır (uydurma çeviri yok). Dilsiz çağrı `SKTurDurumu.swift`te (uygulama dili).
+    static func aralik(_ a: String, dil: SKParaDili) -> String {
+        guard let birim = a.last, let sayi = Int(a.dropLast()) else { return a }
+        let tr = dil == .tr
+        let n = SKSayi.sayi(Double(sayi), hane: 0...0, dil: dil, gruplama: false)
+        switch birim {
+        case "s": return n + (tr ? "SN" : "S")
+        case "m": return n + (tr ? "DK" : "M")
+        case "h": return n + (tr ? "SA" : "H")
+        case "d": return n + (tr ? "GÜN" : "D")
+        default: return a
+        }
+    }
+}
+
+// MARK: - Sunum
+
+enum SKDefterSunum {
+    /// Turun bütün satırları (dolum ve funding satırları hariç — onlar `SKTrainDolumDTO` / `funding.satirlar`,
+    /// KARAR 41; `SKDefter.swift`). Sıra: başlık · P01 · P05 (enter/pass) · P05 kaçırma · P02.
+    /// `turSuresiMs` = ders sabiti `ROUND_MS` (pilot `mmss(ROUND_MS)`, :625 `time`), `kararSuresiMs` = `FLAG_MS`
+    /// (:625 `expired`); sabit yoksa o neden çizilmez (uydurma süre yok).
+    static func tur(_ g: SKDefterTurGirdisi, turSuresiMs: Double?, kararSuresiMs: Double?,
+                    sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        let rozet = baslikRozeti(g, sozluk: soz)
+        var satirlar: [SKDefterSatiri] = [baslik(g, rozet: rozet.parca, sozluk: soz)]
+        satirlar += p01Satirlari(g.sonuc, sozluk: soz)
+        satirlar += p05Satirlari(g.sonuc, turSuresiMs: turSuresiMs, sozluk: soz)
+        satirlar += p05KacirmaSatirlari(g.sonuc, kararSuresiMs: kararSuresiMs, kacirma: rozet.kacirma, sozluk: soz)
+        if g.kalip == .sinyalSeferi {
+            satirlar += p02Satirlari(g.sonuc, sozluk: soz)
+        }
+        return satirlar
+    }
+
+    // MARK: Başlık · `TUR n` · sembol · aralık · net · rozet
+
+    /// Pilot kart başı: `TUR n` gövde (sayısal) · `sembol · aralık` etiket · NET $ (işaret rengi, :650/P01:697) · rozet.
+    static func baslik(_ g: SKDefterTurGirdisi, rozet: SKDefterParca, sozluk soz: SKDefterSozlugu) -> SKDefterSatiri {
+        var sag: [SKDefterParca] = []
+        if let net = g.netP1x {
+            let usd = SKTrainPara.dolar(net)
+            sag.append(SKDefterParca(metin: SKSanalDolar.pnl(usd, dil: soz.dil), rol: yonRolu(usd), sayisal: true))
+        }
+        sag.append(rozet)
+        return .sutunlar(sol: [
+            SKDefterParca(metin: soz.t("sk.train.etiket.tur", "ROUND") + " " + turNumarasi(g.sira), rol: .govde, sayisal: true),
+            SKDefterParca(metin: g.sembol + " · " + SKTrainZaman.aralik(g.aralik, dil: soz.dil), rol: .etiket),
+        ], sag: sag)
+    }
+
+    /// Tur sırası — tamsayı, gruplamasız (`TUR 12`).
+    static func turNumarasi(_ sira: Int) -> String {
+        SKSayi.sayi(Double(sira), hane: 0...0, dil: .en, gruplama: false)
+    }
+
+    // MARK: Tur başlığı rozeti — her ders KENDİ pilotunun tur başına sonuç rozeti baytı (Blok 534-d5 Z)
+
+    /// Ders kapısı tablosu:
+    ///  · P05 kapanış kartı başı (P05-T030:635): `enter` → net ≥ 0 GREEN/YEŞİL (`up`) · net < 0 RED/KIRMIZI (`dn`);
+    ///    `pass` → LET GO/BIRAKTIN (soluk, büyük harf rolün işi); `missed` → NO DECISION/KARAR YOK (soluk) + kaçırma
+    ///    türü (KARAR 42 d) ikinci rozet olarak okun satırına. Net = sunucunun `netP1x`i (pilot `r.pnl` = `h.net`, :348).
+    ///  · P01 tur bileti (P01-T024:666-667): açık tur LOCKED/KİLİTLİ (`rozet veri`; `ders` kararda); kapanan tur
+    ///    `{res} HIT`/`{res} GELDİ`, TP `up` · SL `dn` (`res` sunucunun; SURE kapanışında bilet rozeti yok → durum rozeti).
+    ///  · P02 ve öbür dersler: pilotta tur başına sonuç rozeti yok (P02-T022:711-718) → durum rozeti.
+    ///  · Bekleyen/VOID tur her derste durum rozeti (pilot :635 yalnız biten turu çizer).
+    static func baslikRozeti(_ g: SKDefterTurGirdisi, sozluk soz: SKDefterSozlugu) -> (parca: SKDefterParca, kacirma: SKDefterParca?) {
+        func rozet(_ metin: String, _ rol: SKDefterRol) -> SKDefterParca { SKDefterParca(metin: metin, rol: rol, bicim: .rozet) }
+        let durumRozeti = rozet(soz.t(g.durum.metinAnahtari.0, g.durum.metinAnahtari.1), durumRolu(g.durum))
+        let ders = g.sonuc?["ders"]?.metinDegeri
+        if ders == "P05", let mode = g.sonuc?["mode"]?.metinDegeri {
+            if mode == "enter", g.durum == .kapandi, let net = g.netP1x {
+                return (net >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)
+                                 : rozet(soz.t("sk.train.p05.kirmizi", "RED"), .zarar), nil)
+            }
+            if mode == "pass", g.durum == .kapandi {
+                return (rozet(soz.buyukHarf(soz.t("sk.train.p05.biraktin", "let go")), .soluk), nil)
+            }
+            if mode == "missed", g.durum == .kacirildiHata || g.durum == .kacirildiGecerli {
+                return (rozet(soz.t("sk.train.p05.kararYok", "NO DECISION"), .soluk), durumRozeti)
+            }
+        }
+        if ders == "P01", g.durum == .kapandi, let res = g.sonuc?["res"]?.metinDegeri, res == "TP" || res == "SL" {
+            return (rozet(soz.t("sk.train.p01.vurdu", "%@ HIT").replacingOccurrences(of: "%@", with: res),
+                          res == "TP" ? .veri : .zarar), nil)
+        }
+        if g.karar["ders"]?.metinDegeri == "P01", g.durum == .acik {
+            return (rozet(soz.t("sk.train.p01.kilitli", "LOCKED"), .veri), nil)
+        }
+        return (durumRozeti, nil)
+    }
+
+    /// Durum rozeti rengi (`SKTrainTurDurumu.renk` ile aynı tablo): açık vurgu · bekleyen amber · biten soluk
+    /// (kaçırma ve VOID oyuncu hatası DEĞİLDİR, KARAR 9b).
+    static func durumRolu(_ d: SKTrainTurDurumu) -> SKDefterRol {
+        switch d {
+        case .acik: return .vurgu
+        case .bekliyor: return .amber
+        case .kapandi, .kacirildiGecerli, .kacirildiHata, .void: return .soluk
+        }
+    }
+
+    /// İşaretli $ yön rolü (`skParaYonRengi` ile aynı kural, `SKSanalDolar.yon`): kâr veri, zarar zarar, cent'e
+    /// yuvarlanınca sıfır soluk.
+    static func yonRolu(_ usd: Double) -> SKDefterRol {
+        switch SKSanalDolar.yon(usd) {
+        case 1: return .veri
+        case -1: return .zarar
+        default: return .soluk
+        }
+    }
+
+    // MARK: P01 · kapanan turun pilot defter sütunları (P01-T024:694–697)
+
+    /// TP/SL katları · R:R · TP/SL (vurgu/zarar) · ATR $ (veri, `CK.fmt(r.atr,0)`) · SÜRE (soluk, `mmss(r.t1-r.t0)` →
+    /// Server `sureS`; alanı olmayan eski tur «—»). Hepsi sunucunun `sonuc`u (`a b rrG res atr sureS`).
+    static func p01Satirlari(_ sonuc: [String: SKHamJSON]?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        guard let s = sonuc, s["ders"]?.metinDegeri == "P01",
+              let a = s["a"]?.sayi, let b = s["b"]?.sayi, let rrG = s["rrG"]?.sayi,
+              let res = s["res"]?.metinDegeri, let atr = s["atr"]?.sayi else { return [] }
+        let sureS = s["sureS"]?.sayi
+        let dil = soz.dil
+        return [.sutunlar(sol: [
+            SKDefterParca(metin: "TP/SL " + SKSayi.sayi(a, hane: 2, dil: dil) + "/" + SKSayi.sayi(b, hane: 2, dil: dil), rol: .govde, sayisal: true),
+            SKDefterParca(metin: "R:R " + SKSayi.sayi(rrG, hane: 2, dil: dil), rol: .govde, sayisal: true),
+            SKDefterParca(metin: res, rol: res == "TP" ? .vurgu : .zarar),
+        ], sag: [
+            SKDefterParca(metin: "ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),
+            SKDefterParca(metin: soz.t("sk.train.p01.sure", "TIME") + " " + (sureS.map(SKM3Bicim.gecen) ?? "—"), rol: .soluk, sayisal: true),
+        ])]
+    }
+
+    // MARK: P05 · kapanan turun pilot defter sütunları (P05-T030:663–664) + kart (:635 · :647 · :651 · :652 · :703)
+
+    /// Yön oku · GECİK. (`mmss(delayS)` floor) · mum (`delayC`, one/other) · % (`Math.round(pct)`, veri; null «—») ·
+    /// STOP (`f1` 1 hane, x) · ATR $ (`atrUsd`: ≥ 100 → 0 hane, yoksa 2; veri) · enter: NET R (`f2`, işaret rengi;
+    /// Server `R` null → «—») / pass: bıraktın (soluk). Altında neden (:625 `sebep`), İŞARET ÖTESİ (`pastATR`, karne ile aynı
+    /// veri rengi; dersin ölçüsü, D3′ istisnası), enter: BAŞA BAŞ HAREKETİ (:651), pass: BIRAKTIKTAN SONRA en çok · son (:652).
+    static func p05Satirlari(_ sonuc: [String: SKHamJSON]?, turSuresiMs: Double?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        guard let s = sonuc, s["ders"]?.metinDegeri == "P05", let mode = s["mode"]?.metinDegeri,
+              mode == "enter" || mode == "pass",
+              let delayS = s["delayS"]?.sayi, let delayC = s["delayC"]?.sayi, let stopATR = s["stopATR"]?.sayi,
+              let pastATR = s["pastATR"]?.sayi, let atr = s["atr"]?.sayi, let dir = s["dir"]?.sayi else { return [] }
+        let dil = soz.dil
+        let mum = Int(delayC)
+        let sol: [SKDefterParca] = [
+            SKDefterParca(metin: ok(dir), rol: .govde),
+            SKDefterParca(metin: soz.t("sk.train.p05.gecikmeKisa", "DELAY") + " " + SKM3Bicim.gecen(delayS), rol: .govde, sayisal: true),
+            SKDefterParca(metin: soz.cogul("sk.train.p05.mum", SKSayi.sayi(Double(mum), hane: 0, dil: dil), mum), rol: .govde, sayisal: true),
+            SKDefterParca(metin: s["pct"]?.sayi.map { yuzde(SKSayi.sayi($0, hane: 0, dil: dil), dil: dil) } ?? "—", rol: .veri, sayisal: true),
+            SKDefterParca(metin: "STOP " + SKSayi.carpan(stopATR, dil: dil, hane: 1...1), rol: .govde, sayisal: true),
+            SKDefterParca(metin: "ATR $" + SKSayi.sayi(atr, hane: atr >= 100 ? 0 : 2, dil: dil), rol: .veri, sayisal: true),
+        ]
+        var sag: [SKDefterParca] = []
+        if mode == "pass" {
+            sag.append(SKDefterParca(metin: soz.t("sk.train.p05.biraktin", "let go"), rol: .soluk))
+        } else {
+            let R = s["R"]?.sayi
+            sag.append(SKDefterParca(metin: R.map { SKSayi.sayi($0, hane: 2...2, dil: dil, isaretli: true) + "R" } ?? "—",
+                                     rol: R.map(yonRolu) ?? .soluk, sayisal: true))
+        }
+        var satirlar: [SKDefterSatiri] = [.sutunlar(sol: sol, sag: sag)]
+        if let neden = nedenMetni(s["reason"]?.metinDegeri, turSuresiMs: turSuresiMs, kararSuresiMs: nil, sozluk: soz) {
+            satirlar.append(nedenSatiri(neden))
+        }
+        satirlar.append(.kotasyon(etiket: soz.t("sk.train.p05.isaretOtesi", "PAST FLAG"),
+                                  deger: SKSayi.carpan(pastATR, dil: dil, hane: 1...1) + " ATR", rol: .veri))
+        if mode == "enter", let bd = s["basaBas"]?["d"].sayi, let bp = s["basaBas"]?["p"].sayi {
+            satirlar.append(.kotasyon(etiket: soz.buyukHarf(soz.t("sk.terminal.karne.basaBas", "Break-even move")),
+                                      deger: basaBasMetni((bd, bp, s["basaBas"]?["x"].sayi), dil: dil), rol: .veri))
+        }
+        if mode == "pass", let after = s["after"]?.sayi, let endATR = s["endATR"]?.sayi {
+            satirlar.append(.kotasyon(etiket: soz.t("sk.train.p05.birakSonrasi", "AFTER YOU LET GO"),
+                                      deger: soz.t("sk.train.p05.enCok", "max") + " " + SKSayi.sayi(after, hane: 2, dil: dil)
+                                          + " · " + soz.t("sk.train.p05.son", "end") + " " + SKSayi.carpan(endATR, dil: dil, hane: 2...2) + " ATR",
+                                      rol: .govde))
+        }
+        return satirlar
+    }
+
+    // MARK: P05 · kaçırılan tur (`mode == "missed"`, Blok 534-d4 K2-1 · 534-d5 C1 · 534-d6 C1′)
+
+    /// Pilot defteri bu turu süzer (:660); kapanış kartı başı ise ok + NO DECISION + neden çizer (:635 · :625 `back` /
+    /// `expired`). iOS: ok (sunucunun `dir`i; C1′ — `dir`siz eski kayıtta ok çizilmez, gerisi çizilir) · kaçırma türü rozeti
+    /// (KARAR 42 d) · neden sağda (etiket ailesi). Hepsi yoksa satır yok.
+    static func p05KacirmaSatirlari(_ sonuc: [String: SKHamJSON]?, kararSuresiMs: Double?, kacirma: SKDefterParca?,
+                                    sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        guard let s = sonuc, s["ders"]?.metinDegeri == "P05", s["mode"]?.metinDegeri == "missed" else { return [] }
+        var sol: [SKDefterParca] = []
+        if let dir = s["dir"]?.sayi {
+            sol.append(SKDefterParca(metin: ok(dir), rol: .govde))
+        }
+        if let kacirma {
+            sol.append(kacirma)
+        }
+        var sag: [SKDefterParca] = []
+        if let neden = nedenMetni(s["reason"]?.metinDegeri, turSuresiMs: nil, kararSuresiMs: kararSuresiMs, sozluk: soz) {
+            sag.append(SKDefterParca(metin: neden, rol: .etiket))
+        }
+        return sol.isEmpty && sag.isEmpty ? [] : [.sutunlar(sol: sol, sag: sag)]
+    }
+
+    // MARK: P02 · kapanan işlemin pilot defter satırı (P02-T022:711–718)
+
+    /// Yön (LONG veri / SHORT zarar) · risk % (gövde, `p1` 1 hane) · ATR $ (veri, `CK.fmt(x.atr,0)`) · neden (rengi pilot gibi
+    /// K/Z işaretinden, `CK.cls(x.pnl)` :716) + BAŞA BAŞ HAREKETİ ($ · % · ATR). Hepsi sunucunun `sonuc`u
+    /// (`yon riskYuzde atr neden netP1x basaBas{hareket,yuzde,atrKati}`).
+    static func p02Satirlari(_ sonuc: [String: SKHamJSON]?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        guard let s = sonuc, let yon = s["yon"]?.metinDegeri, let riskYuzde = s["riskYuzde"]?.sayi,
+              let atr = s["atr"]?.sayi, let neden = s["neden"]?.metinDegeri, let netP1x = s["netP1x"]?.sayi,
+              let hareket = s["basaBas"]?["hareket"].sayi, let yuzde = s["basaBas"]?["yuzde"].sayi else { return [] }
+        let dil = soz.dil
+        let long = yon == "LONG"
+        return [
+            .sutunlar(sol: [
+                SKDefterParca(metin: long ? soz.t("sk.terminal.long", "LONG") : soz.t("sk.terminal.short", "SHORT"), rol: long ? .veri : .zarar),
+                SKDefterParca(metin: Self.yuzde(SKSayi.sayi(riskYuzde, hane: 1, dil: dil), dil: dil), rol: .govde, sayisal: true),
+                SKDefterParca(metin: "ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),
+            ], sag: [
+                SKDefterParca(metin: neden, rol: yonRolu(SKTrainPara.dolar(Int(netP1x)))),
+            ]),
+            .kotasyon(etiket: soz.buyukHarf(soz.t("sk.terminal.karne.basaBas", "Break-even move")),
+                      deger: basaBasMetni((hareket, yuzde, s["basaBas"]?["atrKati"].sayi), dil: dil), rol: .veri),
+        ]
+    }
+
+    // MARK: Ortak biçimler
+
+    /// Pilot `oklar(r.dir)` (:358): sunucunun `dir` 1 / −1.
+    static func ok(_ dir: Double) -> String { dir > 0 ? "▲" : "▼" }
+
+    /// Yüzde işareti dilin yerinde: EN `41%` · TR `%41` (sayı metni `SKSayi`den gelir, burada yalnız işaret).
+    static func yuzde(_ sayiMetni: String, dil: SKParaDili) -> String {
+        dil == .tr ? "%" + sayiMetni : sayiMetni + "%"
+    }
+
+    /// Neden satırı — pilot kart başı `.lab` (büyük harf, soluk, sağa yaslı; :635 `margin-left:auto`).
+    static func nedenSatiri(_ metin: String) -> SKDefterSatiri {
+        .sutunlar(sol: [], sag: [SKDefterParca(metin: metin, rol: .etiket)])
+    }
+
+    /// Pilot `sebep(r)` (P05-T030:625) — sunucunun `reason`ı; `time` süresi ders sabiti ROUND_MS, `expired` süresi FLAG_MS
+    /// (ms → sn, pilot `mmss` floor; yoksa satır yok). Kümesi: kapanan tur `'target' | 'stop' | 'time'` (`tp-sl-tur.ts`
+    /// `reason =`), kaçırılan tur `'back' | 'expired'` (`kacirildi(alt)`); ham değer ekrana basılmaz. `value:` yedekleri
+    /// katalog baytı (EN, küçük); büyütme rolün işi (pilot `.lab` uppercase).
+    enum Neden: String { case target, stop, time, back, expired }
+
+    static func nedenMetni(_ reason: String?, turSuresiMs: Double?, kararSuresiMs: Double?, sozluk soz: SKDefterSozlugu) -> String? {
+        switch reason.flatMap(Neden.init(rawValue:)) {
+        case .target: return soz.buyukHarf(soz.t("sk.train.p05.sebep.target", "target 1:1"))
+        case .stop: return soz.buyukHarf(soz.t("sk.train.p05.sebep.stop", "stop · back at start"))
+        case .time:
+            guard let ms = turSuresiMs else { return nil }
+            return soz.buyukHarf(soz.t("sk.train.p05.sebep.time", "time %@").replacingOccurrences(of: "%@", with: SKM3Bicim.gecen(ms / 1000)))
+        case .back: return soz.buyukHarf(soz.t("sk.train.p05.sebep.back", "back at start"))
+        case .expired:
+            guard let ms = kararSuresiMs else { return nil }
+            return soz.buyukHarf(soz.t("sk.train.p05.sebep.expired", "no decision in %@").replacingOccurrences(of: "%@", with: SKM3Bicim.gecen(ms / 1000)))
+        case nil: return nil
+        }
+    }
+
+    /// Pilot P05-T030:651 `+$d · p% · x ATR` (ATR yoksa iki parça); P02 aynı biçim (`basaBas{hareket,yuzde,atrKati}`).
+    static func basaBasMetni(_ b: (d: Double, p: Double, x: Double?), dil: SKParaDili) -> String {
+        var parca = [SKSanalDolar.pnl(b.d, dil: dil), yuzde(SKSayi.sayi(b.p, hane: 2, dil: dil), dil: dil)]
+        if let x = b.x { parca.append(SKSayi.carpan(x, dil: dil) + " ATR") }
+        return parca.joined(separator: " · ")
+    }
+}
