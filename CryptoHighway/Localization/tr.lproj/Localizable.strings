@@ -5070,6 +5070,10 @@
 "sk.train.p03.bekleEngel" = "BEKLE ŞARTI DURDURDU";
 "sk.train.p03.bekleEngelGeri" = "…BUNLARDAN GERİ DÖNEN";
 "sk.train.p03.gecenGirseydin" = "GEÇTİKLERİN, GİRSEYDİN · NET";
+"sk.train.p03.almadiginDefter" = "Seçmediklerin";
+"sk.train.etiket.brutKisa" = "BRÜT";
+"sk.train.etiket.netKisa" = "NET";
+"sk.train.p05.birak" = "BIRAK";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

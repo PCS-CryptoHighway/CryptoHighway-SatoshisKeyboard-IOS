@@ -5239,6 +5239,10 @@
 "sk.train.p03.bekleEngel" = "WAIT CHECK BLOCKED";
 "sk.train.p03.bekleEngelGeri" = "…OF THOSE, FELL BACK";
 "sk.train.p03.gecenGirseydin" = "PASSED, IF ENTERED · NET";
+"sk.train.p03.almadiginDefter" = "Choices you did not take";
+"sk.train.etiket.brutKisa" = "GROSS";
+"sk.train.etiket.netKisa" = "NET";
+"sk.train.p05.birak" = "PASS";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
