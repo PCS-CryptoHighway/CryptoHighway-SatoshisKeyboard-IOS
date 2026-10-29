@@ -1,3 +1,8 @@
+## 2026-10-29 · iOS Blok 534-d4 — Onay 164 mührü · K2-1 kaçırılan tur nedeni · R1 R2 D K2-2 R4 · N1 sınıfı · dal `sk-534-kayip-r2` · Server `sk-534c-metin` · orkestra f8fb8079
+
+- **M:** Server e3b8f5f3 — ONAY_164 (6 sha256[:12] yeniden hesaplandı, okuyucuyla aynı), `onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` boş, `tr-dilim-166` `ONAY_164_BEKLER` istisnası kalktı, `onay 163` başlığı (NOT 4).
+- **K2-1:** Server 6b3c289f — `p05.sebep.back` «back at start»/«başa döndü», `p05.sebep.expired` «no decision in {{p1}}»/«{{p1}} içinde karar yok» (P05-T030:625 baytı; `{{p1}}` = `mmss(FLAG_MS)`); manifest 1136, train 155, `onaysiz.tr` 2 → **Onay 165**. iOS da9d2ecd: ayna (1127/1127), `Neden` enum + `back, expired`, `SKP05KacirmaSatiri` (yalnız `mode == "missed"`, yalnız neden; defter sütunları pilot :660 gibi süzülür), ortak `SKP05NedenSatiri` (kapanan + kaçırılan aynı bileşen), `expired` süresi `ders.sabitler["FLAG_MS"]`; `value:` yedekleri katalog baytı. T19 14 → 15, mutant +7.
+
 ## 2026-10-29 · iOS Blok 534-d3 — EN mum çoğulu (Onay 163 DÜZELT) + K2 tur başına alanlar · dal `sk-534-kayip-r2` · Server `sk-534c-metin` ac3d1e96 (Onay 164 bekliyor) · orkestra f8fb8079
 
 - **Kalan 1 · `p05.mum` çoğul:** Server a0c2126f — `p05.mum` → `p05.mum_one` «{{p1}} candle» / `_other` «{{p1}} candles» (TR ikisi «{{p1}} mum»), `i18n.cogul` += `train:p05.mum: p1` (`p02.olcum` emsali), yerTutucu `%@`. **K1:** ONAY_163'ten `p05.mum` mührü gerekçeli notla çıktı (onaylı «mum» baytı yeni iki satırın içinde). iOS 4a542bde: ayna stringsdict one/other; `SKDefter` `AppLocale.plural("sk.train.p05.mum", SKSayi.sayi(Double(delayC), hane: 0, dil: dil), delayC)`, `"\(delayC) "` kalktı; T19 sıra tablosu çağrıyı sabitler, mutant çapası taşındı (+2).
