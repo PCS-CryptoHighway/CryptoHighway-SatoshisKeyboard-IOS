@@ -2,6 +2,30 @@
 
 - **M:** Server e3b8f5f3 — ONAY_164 (6 sha256[:12] yeniden hesaplandı, okuyucuyla aynı), `onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` boş, `tr-dilim-166` `ONAY_164_BEKLER` istisnası kalktı, `onay 163` başlığı (NOT 4).
 - **K2-1:** Server 6b3c289f — `p05.sebep.back` «back at start»/«başa döndü», `p05.sebep.expired` «no decision in {{p1}}»/«{{p1}} içinde karar yok» (P05-T030:625 baytı; `{{p1}}` = `mmss(FLAG_MS)`); manifest 1136, train 155, `onaysiz.tr` 2 → **Onay 165**. iOS da9d2ecd: ayna (1127/1127), `Neden` enum + `back, expired`, `SKP05KacirmaSatiri` (yalnız `mode == "missed"`, yalnız neden; defter sütunları pilot :660 gibi süzülür), ortak `SKP05NedenSatiri` (kapanan + kaçırılan aynı bileşen), `expired` süresi `ders.sabitler["FLAG_MS"]`; `value:` yedekleri katalog baytı. T19 14 → 15, mutant +7.
+- **R1** 404750b1: mum sayısı `rdlSoluk` → `rdlMetin` (pilot :647 `<dd>` sınıfsız = gövde; GECİK. ile aynı). Mum sayısını çizen başka yer yok (arandı).
+- **R2** 4c9270d6: yeni `SKM3Bicim.gecen` (aşağı, pilot `mmss` `Math.floor` P05-T030:355 · P01-T024:396); `sure` (yukarı) yalnız geri sayım. Ölçüm tablosu:
+
+| yer | rol | pilot | önce | sonra |
+|---|---|---|---|---|
+| P05 defter GECİK. `delayS` | geçen | :664 floor | yukarı | `gecen` |
+| P01 defter SÜRE `sureS` | geçen | P01:697 floor | yukarı | `gecen` |
+| P05 karne ORT. GECİKME | geçen | :704 floor | yukarı | `gecen` |
+| canlı GİRİŞ GECİKMESİ `s.delayS` | geçen | :605 floor | yukarı | `gecen` |
+| öğretmen cümlesi `sure` (Server `p05Cumleleri` gecikme) | geçen | :704 floor | yukarı | `gecen` |
+| ROUND_MS / FLAG_MS neden süresi | sabit (tam sn) | :625 | fark 0 | `gecen` |
+| `SKTurDurumu` geri sayım | kalan | P05 :570/:619 floor · P02-T022:252 **ceil** | yukarı | **değişmedi** (NOT aşağıda) |
+| Arena (cutoff · kalan · bekledi) | Train dışı | pilot yok | yukarı | değişmedi |
+
+  swiftc probu: `gecen` 12/12 değerde pilot `mmss` ile aynı (12,3 → 0:12 · 59,999 → 0:59 · 3599,5 → 59:59 · 7200 → 2:00:00); `sure` 12,3 → 0:13.
+- **D** Server 9632952c: `sureS` beklentisi vektörden (`(c.t − v.giris.zamanMs)/1000`) + `t0/t1` vektör anlarına bağlı. Mutant (`+1000` ms) → 7 test kırmızı.
+- **K2-2 + R4** 16ffec1e (+ Server 4c3172c4): K2 tablosuna İŞARET ÖTESİ tur başına satırı (tek adlı istisna, D3′), kaçırılan tur nedeni (K2-1), kaçırma rozeti P05/P02 ve P01 NET satırları; pilot satır atıfları :650 GROSS/FEE/NET · :651 BAŞA BAŞ · :652 BIRAKTIKTAN SONRA (kod yorumu + nöbet etiketi + tablo).
+- **N1 sınıfı** 9a30cb29: T19 15 → **17** koşul — (i) `init?` okumalarında yerel ad = Server anahtarı (adlı istisna P01 `rr`←`rrG`, P02 `risk`/`net`), (ii) demet atamaları aynı ad aynı sıra, (iii) parça renk tablosu (P05 ▲▼/GECİK./mum/STOP metin · %/ATR veri · bıraktın soluk · R işaretli; P01 TP/SL/R:R metin · ATR veri · SÜRE soluk · TP/SL sonucu vurgu/zarar; neden soluk), (iv) hane (`f1` 1...1 · `atrUsd` `atr >= 100 ? 0 : 2` · `f2` 2 hane), (v) neden süresi kendi sabitinden; R2 koşulu. Denetçinin 9 kaçan karşı-örneği Z1–Z9 (+Z9b `>`) + sınıf eşleri (P01/P02 anahtar · demet · hane, expired süresi, GECİK. rengi) + R2 ×4 mutant listesinde, **hepsi ölü**; K2-1'in bayat 3 çapası onarıldı.
+- **Kanıt:** `sk_train_mutasyon` **223/223** · tam nöbet **500/500** (`SK_SUNUCU_WORKTREE=Server-534`) · Debug BUILD SUCCEEDED (generic sim imzasız + SK-534 imzalı) · ayna `--dogrula --i18n` fark 0 (1127/1127, çoğul 9) · Server-533 (geçici 9632952c → geri bba0dcc1) etiket + soz-374 + rol-366 + tr-dilim-166 + kalip-p01p05 **238/238**; Server mutantları 2/2 kırmızı (TR baytı · `sureS`). Yük kapısı her koşudan önce `uptime`: 5 dk yük 22–35 (ihlal yok).
+- **Sim karesi** (SK-534 imzalı Debug, API 3000, `-sk_kabuk sk -sk_yol trainDersler`; yerel dev DB salt okur sorgusu: aynı kullanıcının açık P05 seferinde 1 kaçırılan tur `reason=expired`, P01 1 KAPANDI): `karne/train/534d4/p05-kacirilan-neden-tr.png` DEFTER «TUR 1 · KAÇIRILDI · ÇEVRİMİÇİ» altında sağda **«15:00 İÇİNDE KARAR YOK»** · `…-en.png` **«NO DECISION IN 15:00»** = pilot `mmss(FLAG_MS)` baytı. M0'da oynatıcı ekranı yok (534-f notu).
+- **Deneyim kabulü:** animasyon/efekt — yeni hareket yok, ölçülemedi (xctrace yok) · ses/haptik — dokunuş değişmedi, ölçülemedi · anatomi — K2-1 satırı karede (etiket ailesi, soluk, sağa yaslı = kapanan tur nedeniyle aynı bileşen) · oynanış — kaçırılan turu açmak gerçek piyasa işareti ister; mevcut tur kare verdi, yeni tur oynanmadı.
+- **Ölçülemedi:** P05 kapanan tur (enter/pass) ve P01 SÜRE satırının karesi — P01 KAPANDI turu P01 seferinde var ama bu blokta P01 ekranı açılmadı; R1 renginin ve R2 «0:12»nin karesi (yerel DB'de girilmiş P05 turu yok).
+- **NOT (orkestra kararı):** Train geri sayımı iOS'ta yukarı yuvarlar; P05/P01 pilotları aşağı, P02 pilotu yukarı — tek geri sayım biçimi (rol kuralı) mı, ders başına mı? Değiştirilmedi.
+- **Onay 165 bekliyor:** `p05.sebep.back` «başa döndü» · `p05.sebep.expired` «{{p1}} içinde karar yok». Push YOK.
 
 ## 2026-10-29 · iOS Blok 534-d3 — EN mum çoğulu (Onay 163 DÜZELT) + K2 tur başına alanlar · dal `sk-534-kayip-r2` · Server `sk-534c-metin` ac3d1e96 (Onay 164 bekliyor) · orkestra f8fb8079
 
