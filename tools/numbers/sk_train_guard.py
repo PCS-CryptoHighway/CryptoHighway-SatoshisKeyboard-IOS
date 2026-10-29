@@ -119,6 +119,13 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       DEĞMEYE UZAKLIK → `SKTrainCanliYok` = `sk.terminal.grafik.canliYok`)
       ve çağrı yerinde `canli == nil` dalı açık. 12 canlı etiket anahtarı
       çağrılıyor. P04 KENARDAN UZAKLAŞMA eşiği ders sabiti `AWAY`.
+  T18 KARNE BÖLÜMÜ (Blok 534-e ← Server `p01Karne` · `p05Karne` ·
+      `cagriKarnesi`) — `SKKalipKarnesi.swift` ve P01 defter satırında sayı
+      aritmetiği YOK (yalnız dize `+`); `SKKarne` bölümü sunucunun karnesiyle
+      (`gecerliKarne`) çağırır; 28 karne/defter etiketi çağrılıyor; her
+      bölümün okuduğu karne alanı (`k.n("x")` · `nesne("x")`) o dersin Server
+      karne işlevinde VAR; P01 defter satırının `sonuc` alanları (`a b rrG
+      res atr`) Server P01 `sonuc`unda VAR.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -867,6 +874,47 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             t17 += 1
     say["t17"] = t17
 
+    # T18 · karne bölümü (Blok 534-e ← Server p01Karne · p05Karne · cagriKarnesi)
+    t18 = 0
+    karne_k = kodlar.get(TRAIN / "SKKalipKarnesi.swift", "")
+    karne_ana = kodlar.get(TRAIN / "SKKarne.swift", "")
+    defter_k = kodlar.get(TRAIN / "SKDefter.swift", "")
+    di = defter_k.find("struct SKP01DefterSatiri")
+    p01_defter = dengeli(defter_k, defter_k.index("{", di)) if di >= 0 else ""
+    tpsl_ts = ts_yorumsuz(oku(sunucu / "src/features/sk-train/kalip/tp-sl-tur.ts") or "")
+    cagri_ts = ts_yorumsuz(oku(sunucu / "src/features/sk-train/kalip/cagri.ts") or "")
+    def ts_islev(ts: str, ad: str) -> str:
+        i = ts.find("export function " + ad + "(")
+        return dengeli(ts, ts.index("{", ts.index(")", i))) if i >= 0 else ""
+    def karne_yapi(ad: str) -> str:
+        i = karne_k.find("struct " + ad)
+        return dengeli(karne_k, karne_k.index("{", i)) if i >= 0 else ""
+    def alanlar(k: str) -> set[str]:
+        return set(re.findall(r'\.(?:n|nesne)\("(\w+)"\)', k)) | set(re.findall(r's\[\$0\.id\]\?\.nesneDegeri\?\.n\("(\w+)"\)', k))
+    def sunucuda(ad: set[str], ts: str) -> bool:
+        return ts != "" and bool(ad) and all(re.search(r"\b" + a + r"\b", ts) for a in ad)
+    karne_anahtar = ("p01.defter", "p01.kazanilanTur", "etiket.basaBasOrt", "p01.basaBasAtr", "p01.girisAtrOrt", "p01.tpOrt",
+                     "p01.slOrt", "p01.rrOrt", "p05.sayilar", "p05.giris", "p05.isaretOtesiOrt", "p05.gecikmeOrt", "p05.stopOrt",
+                     "p05.yakin", "p05.kovalama", "p05.yesil", "p05.netROrt", "p05.stopAtrOrt", "p03.defter", "p03.tablo.secim",
+                     "p03.tablo.tuttu", "p03.tablo.geriDondu", "p03.tablo.net", "p03.secilmedi", "p03.brutNet", "p03.bekleEngel",
+                     "p03.bekleEngelGeri", "p03.gecenGirseydin")
+    p01_sonuc = re.search(r"ders: 'P01', res: [^}]*", tpsl_ts)
+    for ad, kosul in (
+        ("karne bölümünde aritmetik 0", karne_k != "" and p01_defter != "" and not aritmetik(karne_k) and not aritmetik(p01_defter)),
+        ("SKKarne sunucu karnesiyle çağırır", "let k = gecerliKarne {" in karne_ana and "SKKalipKarnesi(dersId: id, karne: k)" in karne_ana),
+        ("28 karne etiketi çağrılıyor", all(f'AppLocale.t("sk.train.{a}"' in karne_k for a in karne_anahtar)),
+        ("P01 alanları p01Karne'de", sunucuda(alanlar(karne_yapi("SKP01Karnesi")), ts_islev(tpsl_ts, "p01Karne"))),
+        ("P05 alanları p05Karne'de", sunucuda(alanlar(karne_yapi("SKP05Karnesi")), ts_islev(tpsl_ts, "p05Karne"))),
+        ("P03 alanları cagriKarnesi'nde", sunucuda(alanlar(karne_yapi("SKP03Karnesi")), ts_islev(cagri_ts, "cagriKarnesi"))),
+        ("P01 defter sonuc alanları", p01_sonuc is not None and all(re.search(r"\b" + a + r"\b", p01_sonuc.group(0))
+            for a in set(re.findall(r's\["(\w+)"\]', p01_defter)) - {"ders"}) and len(re.findall(r's\["(\w+)"\]', p01_defter)) >= 6),
+    ):
+        if not kosul:
+            h.append(f"T18 KARNE: {ad} yok")
+        else:
+            t18 += 1
+    say["t18"] = t18
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -899,7 +947,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/7 (T18) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

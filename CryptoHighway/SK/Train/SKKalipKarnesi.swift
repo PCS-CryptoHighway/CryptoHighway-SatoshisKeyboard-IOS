@@ -1,0 +1,285 @@
+//
+//  SKKalipKarnesi.swift
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıbın karne bölümü (Blok 534-e · R2 madde 3)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Sunucunun sefer karnesi (`sefer.karne ?? sefer.araKarne`, ham sözlük) dersin
+//  kendi sayılarıyla, pilotun kare 4/5 sırasıyla:
+//   · P01 «Tur defteri» (`p01Karne`, pilot P01-T024:145–162): KAZANILAN TUR ·
+//     NET · BRÜT SONUÇ · ÜCRET · BAŞA BAŞ · ORT. · BAŞA BAŞ · ATR · GİRİŞ ATR ·
+//     ORT. · TP'DE / SL'DE ORTALAMA · ORTALAMA R:R. NET satırı seferin kendi
+//     satırıdır (KARAR 39: Σ tur net), burada ikinci kez yazılmaz.
+//   · P05 «Geç giriş · senin sayıların» (`p05Karne`, P05-T030:680–716): GİRİŞ ·
+//     ORT. İŞARET ÖTESİ · ORT. GECİKME · ORT. STOP · BRÜT · ÜCRET · NET (yalnız
+//     girişler) · BAŞA BAŞ · ORT. + YAKIN / KOVALAMA tablosu (GİRİŞ · YEŞİL ·
+//     ORT. NET R · ORT. STOP ATR).
+//   · P03 «Kırılım defterin» (`cagriKarnesi`, P03-T014:179–192/774): SEÇİM · N ·
+//     TUT · DÖN · NET K/Z tablosu (HEMEN GİR · BEKLE · GEÇ · SEÇİLMEDİ) · ÜCRET ·
+//     BRÜT → NET + SEÇMEDİKLERİN (BEKLE ŞARTI DURDURDU · …BUNLARDAN GERİ DÖNEN ·
+//     GEÇTİKLERİN, GİRSEYDİN · NET · VOID · VERİ YOK).
+//  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
+//  çizilmez — uydurma sayı yok (DURUM notu).
+//
+//  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1/T18) ════════════════
+//  Her sayı sunucunun karnesinden; burada yalnız birim çevirisi (P1X → $) ve
+//  biçim. Alan yoksa ya da sayı değilse «—»; sayım 0 iken pilot gibi «—».
+//
+
+import SwiftUI
+
+/// Dersin karne bölümü; karnesi olmayan kalıpta (P02 `egri` çizimi R3) boş.
+struct SKKalipKarnesi: View {
+    let dersId: String
+    let karne: [String: SKHamJSON]
+
+    var body: some View {
+        switch dersId {
+        case "P01": SKP01Karnesi(k: karne)
+        case "P05": SKP05Karnesi(k: karne)
+        case "P03": SKP03Karnesi(k: karne)
+        default: EmptyView()
+        }
+    }
+
+    /// Karnesi bu dosyada çizilen dersler (karne kartında ayırıcı çizgi için).
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P03", "P05"].contains(dersId) }
+}
+
+// MARK: - Ortak okuma ve biçim
+
+private extension Dictionary where Key == String, Value == SKHamJSON {
+    func n(_ a: String) -> Double? {
+        guard let v = self[a]?.sayi, v.isFinite else { return nil }
+        return v
+    }
+
+    func nesne(_ a: String) -> [String: SKHamJSON]? { self[a]?.nesneDegeri }
+}
+
+private enum KB {
+    static var dil: SKParaDili { AppLocale.paraDili }
+    static func sayi(_ x: Double?) -> String { x.map { SKSayi.sayi($0, hane: 0, dil: dil) } ?? "—" }
+    /// Pilot `CK.kx(f1(x))+' ATR'`.
+    static func atr(_ x: Double?) -> String { x.map { SKSayi.carpan($0, dil: dil, hane: 1...1) + " ATR" } ?? "—" }
+    /// Pilot `CK.kx(x2(x))+' ATR'` (P01 `bexTxt`).
+    static func atr2(_ x: Double?) -> String { x.map { SKSayi.carpan($0, dil: dil, hane: 2...2) + " ATR" } ?? "—" }
+    /// Pilot `pc2(p)`: EN `0.20%` · TR `%0,20`.
+    static func yuzde(_ p: Double) -> String {
+        let g = SKSayi.sayi(p, hane: 2, dil: dil)
+        return dil == .tr ? "%" + g : g + "%"
+    }
+    static func pnl(_ p1x: Double?) -> String { p1x.map(SKTrainPara.pnl(ortalama:)) ?? "—" }
+    static func renk(_ p1x: Double?) -> Color { p1x.map(SKTrainPara.renk(ortalama:)) ?? .rdlSoluk }
+    static func ucret(_ p1x: Double?) -> String {
+        AppLocale.t("sk.train.etiket.ucret", p1x.map(SKTrainPara.metin(ortalama:)) ?? "—")
+    }
+}
+
+/// Bölüm başlığı (pilot `kart-bas`): etiket rolü, karne kartının içinde.
+private struct SKKarneBasligi: View {
+    let metin: String
+
+    var body: some View {
+        Text(verbatim: metin)
+            .rdlYazi(.etiket)
+            .foregroundStyle(Color.rdlMetin)
+            .skTekSatir()
+    }
+}
+
+// MARK: - P01
+
+private struct SKP01Karnesi: View {
+    let k: [String: SKHamJSON]
+
+    var body: some View {
+        let n = k.n("n") ?? 0
+        let be = k.nesne("beAvg")
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p01.defter", value: "Round ledger"))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.kazanilanTur", value: "ROUNDS WON · NET"),
+                             deger: n > 0 ? KB.sayi(k.n("w")) + " / " + KB.sayi(n) : "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"),
+                             deger: n > 0 ? KB.pnl(k.n("brutP1x")) : "—", degerRengi: KB.renk(k.n("brutP1x")))
+            SKKotasyonSatiri(etiket: KB.ucret(n > 0 ? k.n("ucretP1x") : nil), deger: "")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.basaBasOrt", value: "BREAK-EVEN · AVG"),
+                             deger: be.flatMap(Self.basaBas) ?? "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.basaBasAtr", value: "BREAK-EVEN · ATR"),
+                             deger: KB.atr2(be?.n("x")), degerRengi: .rdlVeri)
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.girisAtrOrt", value: "ATR AT ENTRY · AVG"),
+                             deger: n > 0 ? k.n("atrAvg").map { SKSanalDolar.fiyat($0, dil: KB.dil) } ?? "—" : "—",
+                             degerRengi: .rdlVeri)
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.tpOrt", value: "AVERAGE AT TP"),
+                             deger: KB.pnl(k.n("aw")), degerRengi: KB.renk(k.n("aw")))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.slOrt", value: "AVERAGE AT SL"),
+                             deger: KB.pnl(k.n("al")), degerRengi: k.n("al") == nil ? .rdlSoluk : .rdlZarar)
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.rrOrt", value: "AVERAGE R:R"), deger: rrMetni)
+        }
+    }
+
+    /// Pilot P01-T024:507 `beTxt`: `+$d · p%`.
+    static func basaBas(_ b: [String: SKHamJSON]) -> String? {
+        guard let d = b.n("d"), let p = b.n("p") else { return nil }
+        return SKTrainPlanSatirlari.basaBasMetni((d: d, p: p, x: nil))
+    }
+
+    /// Pilot P01-T024:709 `1 : rr · NET 1 : rrN`.
+    private var rrMetni: String {
+        guard let rr = k.n("rr") else { return "—" }
+        let net = k.n("rrN").map(SKTrainPlanSatirlari.rr) ?? "—"
+        return SKTrainPlanSatirlari.rr(rr) + " · NET " + net
+    }
+}
+
+// MARK: - P05
+
+private struct SKP05Karnesi: View {
+    let k: [String: SKHamJSON]
+
+    var body: some View {
+        let n = k.n("n") ?? 0
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p05.sayilar", value: "Late entry · your numbers"))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.giris", value: "ENTRIES"), deger: KB.sayi(n))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.isaretOtesiOrt", value: "AVG PAST FLAG"),
+                             deger: n > 0 ? KB.atr(k.n("past")) : "—", degerRengi: .rdlVeri)
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.gecikmeOrt", value: "AVG DELAY"),
+                             deger: n > 0 ? k.n("delay").map(SKM3Bicim.sure) ?? "—" : "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.stopOrt", value: "AVG STOP"),
+                             deger: n > 0 ? KB.atr(k.n("stop")) : "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"),
+                             deger: n > 0 ? KB.pnl(k.n("brutP1x")) : "—", degerRengi: KB.renk(k.n("brutP1x")))
+            SKKotasyonSatiri(etiket: KB.ucret(n > 0 ? k.n("ucretP1x") : nil), deger: "")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.net", value: "NET RESULT"),
+                             deger: n > 0 ? KB.pnl(k.n("netP1x")) : "—", degerRengi: KB.renk(k.n("netP1x")))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.basaBasOrt", value: "BREAK-EVEN · AVG"),
+                             deger: basaBas)
+            karsilastirma
+        }
+    }
+
+    /// Pilot P05-T030:709 `pc2(p) · kx(f1(x)) ATR`.
+    private var basaBas: String {
+        guard let b = k.nesne("basaBas"), let p = b.n("p") else { return "—" }
+        return KB.yuzde(p) + " · " + KB.atr(b.n("x"))
+    }
+
+    /// Pilot P05-T030:711–717 `.kars`: YAKIN / KOVALAMA.
+    private var karsilastirma: some View {
+        let e = k.nesne("early") ?? [:]
+        let l = k.nesne("late") ?? [:]
+        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKKarneTabloSatiri(hucreler: ["", AppLocale.t("sk.train.p05.yakin", value: "NEAR FLAG"),
+                                          AppLocale.t("sk.train.p05.kovalama", value: "CHASING")], baslik: true)
+            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.giris", value: "ENTRIES"), KB.sayi(e.n("n") ?? 0), KB.sayi(l.n("n") ?? 0)])
+            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.yesil", value: "GREEN"), Self.dolu(e) { KB.sayi($0.n("win")) }, Self.dolu(l) { KB.sayi($0.n("win")) }],
+                               renkler: [.rdlSoluk, .rdlKazanc, .rdlKazanc])
+            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.netROrt", value: "AVG NET R"), Self.dolu(e, Self.r), Self.dolu(l, Self.r)])
+            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.stopAtrOrt", value: "AVG STOP ATR"),
+                                          Self.dolu(e) { SKSayi.carpan($0.n("stop") ?? .nan, dil: KB.dil, hane: 1...1) },
+                                          Self.dolu(l) { SKSayi.carpan($0.n("stop") ?? .nan, dil: KB.dil, hane: 1...1) }])
+        }
+        .padding(.top, normalizeHeight(4))
+    }
+
+    /// Pilot: grup boşsa «—».
+    private static func dolu(_ g: [String: SKHamJSON], _ f: ([String: SKHamJSON]) -> String) -> String {
+        (g.n("n") ?? 0) > 0 ? f(g) : "—"
+    }
+
+    /// Pilot `f2(g.R)+'R'`.
+    private static func r(_ g: [String: SKHamJSON]) -> String {
+        g.n("R").map { SKSayi.sayi($0, hane: 2, dil: KB.dil) + "R" } ?? "—"
+    }
+}
+
+// MARK: - P03
+
+private struct SKP03Karnesi: View {
+    let k: [String: SKHamJSON]
+
+    /// Server `CAGRI_SECIM_ANAHTARLARI` sırası; ad pilot P03-T014:622 `CH`.
+    private struct Secim: Identifiable { let id: String; let ad: () -> String }
+    private static let secimler: [Secim] = [
+        Secim(id: "GIR") { AppLocale.t("sk.train.p03.gir", value: "ENTER NOW") },
+        Secim(id: "BEKLE") { AppLocale.t("sk.train.p03.bekle", value: "WAIT") },
+        Secim(id: "GEC") { AppLocale.t("sk.train.p03.gec", value: "PASS") },
+        Secim(id: "YOK") { AppLocale.t("sk.train.p03.secilmedi", value: "NO CHOICE") },
+    ]
+
+    var body: some View {
+        let s = k.nesne("secimler") ?? [:]
+        let islem = Self.secimler.contains { (s[$0.id]?.nesneDegeri?.n("islem") ?? 0) > 0 }
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p03.defter", value: "Your breakout ledger"))
+            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p03.tablo.secim", value: "CHOICE"), "N",
+                                          AppLocale.t("sk.train.p03.tablo.tuttu", value: "HELD"),
+                                          AppLocale.t("sk.train.p03.tablo.geriDondu", value: "BACK"),
+                                          AppLocale.t("sk.train.p03.tablo.net", value: "NET P&L")], baslik: true)
+            ForEach(Self.secimler) { c in
+                satir(c.ad(), s[c.id]?.nesneDegeri ?? [:])
+            }
+            SKKotasyonSatiri(etiket: KB.ucret(islem ? k.n("ucretP1x") : nil), deger: "")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.brutNet", value: "GROSS → NET"),
+                             deger: islem ? KB.pnl(k.n("brutP1x")) + " → " + KB.pnl(k.n("netP1x")) : "—",
+                             degerRengi: islem ? KB.renk(k.n("netP1x")) : .rdlSoluk)
+            almadiklarin
+        }
+    }
+
+    private func satir(_ ad: String, _ r: [String: SKHamJSON]) -> some View {
+        let var_ = (r.n("n") ?? 0) > 0
+        let net = r.n("netP1x")
+        return SKKarneTabloSatiri(hucreler: [ad, var_ ? KB.sayi(r.n("n")) : "—", var_ ? KB.sayi(r.n("tuttu")) : "—",
+                                             var_ ? KB.sayi(r.n("geriDondu")) : "—", KB.pnl(net)],
+                                  renkler: [.rdlMetin, .rdlMetin, .rdlKazanc, .rdlZarar, KB.renk(net)])
+    }
+
+    /// Pilot P03-T014:187–192 «Almadığın yollar» (rol: `p03.almadigin`).
+    private var almadiklarin: some View {
+        let e = k.nesne("bekleEngel") ?? [:]
+        let b = k.nesne("birakilan") ?? [:]
+        let v = k.nesne("void") ?? [:]
+        let en = e.n("n") ?? 0
+        let bn = b.n("n") ?? 0
+        let vn = v.n("n") ?? 0
+        let vu = v.n("ucretP1x") ?? 0
+        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p03.almadigin", value: "PATHS NOT TAKEN"))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.bekleEngel", value: "WAIT CHECK BLOCKED"),
+                             deger: en > 0 ? KB.sayi(en) : "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.bekleEngelGeri", value: "…OF THOSE, FELL BACK"),
+                             deger: en > 0 ? KB.sayi(e.n("geriDondu")) + "/" + KB.sayi(en) : "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.gecenGirseydin", value: "PASSED, IF ENTERED · NET"),
+                             deger: bn > 0 ? KB.pnl(b.n("karsiOlguNetP1x")) + " (" + KB.sayi(bn) + ")" : "—",
+                             degerRengi: bn > 0 ? KB.renk(b.n("karsiOlguNetP1x")) : .rdlSoluk)
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA"),
+                             deger: vn > 0 ? "\(KB.sayi(vn))\(vu > 0 ? " · " + KB.ucret(vu) : "")" : "—",
+                             degerRengi: .rdlSoluk)
+        }
+        .padding(.top, normalizeHeight(4))
+    }
+}
+
+// MARK: - Tablo satırı
+
+/// Pilot `.dft`/`.kars` ızgarası: ilk hücre solda esnek, kalanlar sağa dayalı eşit sütun.
+private struct SKKarneTabloSatiri: View {
+    let hucreler: [String]
+    var baslik = false
+    var renkler: [Color] = []
+
+    var body: some View {
+        HStack(spacing: normalizeWidth(6)) {
+            ForEach(Array(hucreler.enumerated()), id: \.offset) { i, h in
+                Text(verbatim: h)
+                    .rdlYazi(baslik || i == 0 ? .etiket : .satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(baslik || i == 0 ? Color.rdlSoluk : (i < renkler.count ? renkler[i] : Color.rdlMetin))
+                    .skTekSatir()
+                    .frame(maxWidth: i == 0 ? .infinity : normalizeWidth(hucreler.count > 3 ? 52 : 84),
+                           alignment: i == 0 ? .leading : .trailing)
+            }
+        }
+    }
+}

@@ -62,6 +62,15 @@ enum SKTrainPara {
     static func renk(_ p1x: Int) -> Color {
         skParaYonRengi(dolar(p1x))
     }
+
+    /// Karne ORTALAMASI (sunucunun ondalıklı P1X'i, `p01Karne` aw/al) → sanal $; aynı kesin `Decimal` yolu.
+    static func dolar(ortalama p1x: Double) -> Double {
+        NSDecimalNumber(decimal: Decimal(p1x) / SKCoinPara.p1xDolar).doubleValue
+    }
+
+    static func metin(ortalama p1x: Double) -> String { SKSanalDolar.metin(dolar(ortalama: p1x), dil: AppLocale.paraDili) }
+    static func pnl(ortalama p1x: Double) -> String { SKSanalDolar.pnl(dolar(ortalama: p1x), dil: AppLocale.paraDili) }
+    static func renk(ortalama p1x: Double) -> Color { skParaYonRengi(dolar(ortalama: p1x)) }
 }
 
 // MARK: - Sonuç ağacı okuyucusu
@@ -105,6 +114,11 @@ struct SKKarne: View {
                         SKBolgeKarnesi(tur: tur)
                     }
                     SKTurSonucu(tur: tur, net: net)
+                    Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                }
+                // Blok 534-e: dersin kendi karne sayıları (P01 · P03 · P05; `SKKalipKarnesi`).
+                if let id = ders?.kart.id, SKKalipKarnesi.varMi(id), let k = gecerliKarne {
+                    SKKalipKarnesi(dersId: id, karne: k)
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 }
                 seferBolumu

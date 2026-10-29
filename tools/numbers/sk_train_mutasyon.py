@@ -24,6 +24,9 @@ K = T + "Kalip/SKKalipTpSlTur.swift"
 C = T + "Kalip/SKKalipCagri.swift"
 B = T + "Kalip/SKKalipBolge.swift"
 CS = T + "Kalip/SKTrainCanliSatirlari.swift"
+KK = T + "SKKalipKarnesi.swift"
+KR = T + "SKKarne.swift"
+D = T + "SKDefter.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
@@ -196,6 +199,15 @@ MUTANTLAR = [
     ("T17-offline-anahtar", CS, 'dilAnahtari: "sk.terminal.grafik.canliYok"', 'dilAnahtari: "sk.terminal.grafik.canli"'),
     ("T17-anahtar-degisti", CS, '"sk.train.p01.rrNet"', '"sk.train.p01.rr"'),
     ("T17-away-sabit", B, 'if let away = baglam.ders.sabitler["AWAY"]?.deger.sayi {', "if let away = Optional(0.5) {"),
+    # T18 · karne bölümü (Blok 534-e)
+    ("T18-hesap-ortalama", KK, 'deger: KB.pnl(k.n("aw"))', 'deger: KB.pnl(k.n("aw").map { $0 * 2 })'),
+    ("T18-hesap-defter", D, "SKSayi.sayi(rr, hane: 2, dil: dil)", "SKSayi.sayi(a / b, hane: 2, dil: dil)"),
+    ("T18-karne-yerel", KR, "let k = gecerliKarne {", "let k = Optional([String: SKHamJSON]()) {"),
+    ("T18-anahtar-degisti", KK, '"sk.train.p05.kovalama"', '"sk.train.p05.yakin"'),
+    ("T18-alan-p01", KK, 'k.n("atrAvg")', 'k.n("atrOrt")'),
+    ("T18-alan-p05", KK, 'k.n("past")', 'k.n("gecmis")'),
+    ("T18-alan-p03", KK, 'b.n("karsiOlguNetP1x")', 'b.n("karsiNetP1x")'),
+    ("T18-defter-alan", D, 's["rrG"]', 's["rr"]'),
 
 ]
 

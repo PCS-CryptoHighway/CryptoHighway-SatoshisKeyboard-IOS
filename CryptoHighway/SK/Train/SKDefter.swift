@@ -70,6 +70,9 @@ private struct SKDefterTuru: View {
                 }
                 SKRozet(metin: tur.durum.metin, renk: tur.durum.renk, bicim: .cerceve)
             }
+            if let p01 = SKP01DefterSatiri(sonuc: tur.sonuc) {
+                p01
+            }
             ForEach(Array(tur.dolumlar.enumerated()), id: \.offset) { _, d in
                 SKDolumSatiri(dolum: d)
             }
@@ -81,6 +84,45 @@ private struct SKDefterTuru: View {
 
     private var fundingSatirlari: [[String: SKHamJSON]] {
         (tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\.nesneDegeri)
+    }
+}
+
+/// P01 kapanan turun pilot defter sütunları (P01-T024:694–697): TP/SL katları · R:R · TP/SL · ATR.
+/// Hepsi sunucunun `sonuc`u (`a b rrG res atr`); istemci oran kurmaz.
+private struct SKP01DefterSatiri: View {
+    let a: Double, b: Double, rr: Double, res: String, atr: Double
+
+    init?(sonuc: [String: SKHamJSON]?) {
+        guard let s = sonuc, s["ders"]?.metinDegeri == "P01",
+              let a = s["a"]?.sayi, let b = s["b"]?.sayi, let rr = s["rrG"]?.sayi,
+              let res = s["res"]?.metinDegeri, let atr = s["atr"]?.sayi else { return nil }
+        (self.a, self.b, self.rr, self.res, self.atr) = (a, b, rr, res, atr)
+    }
+
+    var body: some View {
+        let dil = AppLocale.paraDili
+        HStack(spacing: normalizeWidth(8)) {
+            Text(verbatim: "TP/SL " + SKSayi.sayi(a, hane: 2, dil: dil) + "/" + SKSayi.sayi(b, hane: 2, dil: dil))
+                .rdlYazi(.etiket)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlMetin)
+                .skTekSatir()
+            Text(verbatim: "R:R " + SKSayi.sayi(rr, hane: 2, dil: dil))
+                .rdlYazi(.etiket)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlMetin)
+                .skTekSatir()
+            Text(verbatim: res)
+                .rdlYazi(.etiket)
+                .foregroundStyle(res == "TP" ? Color.rdlVurgu : Color.rdlZarar)
+                .skTekSatir()
+            Spacer(minLength: 0)
+            Text(verbatim: "ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil)) // pilot `CK.fmt(r.atr,0)`
+                .rdlYazi(.etiket)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlVeri)
+                .skTekSatir()
+        }
     }
 }
 
