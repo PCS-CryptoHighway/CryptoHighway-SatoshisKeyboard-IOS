@@ -92,9 +92,14 @@ struct SKKalipBolge: SKKalipGorunumu {
         baglam.sefer.turlar.last { $0.kalip == .bolge && !$0.durum.bittiMi }
     }
 
+    /// Süren turun görünür durumu (bölgeler + son taze fiyat `canli`).
+    private var gorunur: SKTrainBolgeGorunurDurumu? {
+        surenTur.flatMap { SKTrainBolgeGorunurDurumu($0.gorunurDurum) }
+    }
+
     /// Süren turun bölgeleri — sunucunun `n` sırasıyla.
     private var acikBolgeler: [SKTrainBolgeGorunurDurumu.Bolge] {
-        surenTur.flatMap { SKTrainBolgeGorunurDurumu($0.gorunurDurum) }?.bolgeler ?? []
+        gorunur?.bolgeler ?? []
     }
 
     /// Grafikte bant: sunucunun hâlâ izlediği her bölgenin üst (y1) ve alt (y0) sınırı.
@@ -211,6 +216,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
+            canliSatirlari(z)
             if z.st == .wait {
                 kalanSure(Self.an(z.bitisMs))
             } else if z.st == .eval, let n = z.closes, let k = baglam.ders.sabitler["K"]?.deger.sayi {
@@ -220,6 +226,39 @@ struct SKKalipBolge: SKKalipGorunumu {
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
             }
+        }
+    }
+
+    /// Blok 534-c · pilot P04-T013:595–615: bekleyen bölgede İLK DEĞMEYE UZAKLIK (taze fiyat
+    /// yoksa OFFLINE); puanlanan bölgede DEĞDİ + KENARDAN UZAKLAŞMA (sunucunun `bestAtr`ı / `AWAY`);
+    /// izlenen bölgede TUTMA EŞİĞİ · KIRILMA KAPANIŞI — hepsi sunucunun fiyatı, istemci eklemez.
+    @ViewBuilder
+    private func canliSatirlari(_ z: SKTrainBolgeGorunurDurumu.Bolge) -> some View {
+        let dil = AppLocale.paraDili
+        if z.st == .wait {
+            if let u = z.uzaklik {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.uzaklik", value: "DISTANCE TO FIRST TOUCH"),
+                                 deger: SKSanalDolar.fiyat(u.fiyat, dil: dil) + " · " + SKSayi.carpan(u.atr, dil: dil) + " ATR",
+                                 degerRengi: .rdlVeri)
+            } else if gorunur?.canli == nil {
+                SKTrainCanliYok()
+            }
+        }
+        if z.st == .eval {
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.degdi", value: "TOUCHED"),
+                             deger: z.touchP.map { SKSanalDolar.fiyat($0, dil: dil) } ?? "—")
+            if let away = baglam.ders.sabitler["AWAY"]?.deger.sayi {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.uzaklasma", value: "MOVE AWAY FROM THE EDGE"),
+                                 deger: (z.bestAtr.map { SKSayi.sayi($0, hane: 2, dil: dil) } ?? "—")
+                                     + " / " + SKSayi.sayi(away, hane: 2, dil: dil) + " ATR",
+                                 degerRengi: .rdlAmber)
+            }
+        }
+        if z.st.aktif {
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.tutmaEsigi", value: "HELD IF IT REACHES"),
+                             deger: SKSanalDolar.fiyat(z.tutmaEsigi, dil: dil))
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.kirilmaKapanisi", value: "BROKEN IF A CLOSE PASSES"),
+                             deger: SKSanalDolar.fiyat(z.kirilmaKapanisi, dil: dil))
         }
     }
 

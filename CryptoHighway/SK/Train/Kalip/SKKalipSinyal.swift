@@ -216,9 +216,12 @@ struct SKKalipSinyal: SKKalipGorunumu {
         ("kapanis", "sk.train.p02.kural.kapanis"),
     ]
 
-    /// Açık işlem: giriş dolumu (fiyat · adet · ücret) sunucunun defterinden.
+    /// Açık işlem: giriş dolumu (fiyat · adet · ücret) sunucunun defterinden; Blok 534-c ·
+    /// `gorunurDurum.giris` stop · hedef · süre sonu geri sayımı + son taze fiyatla CANLI SONUÇ.
     private func acikIslemSeridi(_ tur: SKTrainTurDTO) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+        let g = SKTrainP02GorunurDurumu(tur.gorunurDurum)
+        let dil = AppLocale.paraDili
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(8)) {
                 if let y = yon(tur) { yonRozeti(y) }
                 Text(verbatim: tur.sembol)
@@ -226,12 +229,34 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: 0)
+                // Süre sonu sunucunun `giris.bitisMs`i; istemci saat toplamaz.
+                if let ms = g?.giris?.bitisMs {
+                    let bitis = Date(timeIntervalSince1970: ms / 1000)
+                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                        Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: an.date)))
+                            .rdlYazi(.etiket)
+                            .monospacedDigit()
+                            .foregroundStyle(bitis.timeIntervalSince(an.date) > 60 ? Color.rdlSoluk : Color.rdlAmber)
+                            .skTekSatir()
+                    }
+                }
+            }
+            if let gi = g?.giris {
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
+                                 deger: SKSanalDolar.fiyat(gi.sl, dil: dil), degerRengi: .rdlZarar)
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
+                                 deger: SKSanalDolar.fiyat(gi.tp, dil: dil), degerRengi: .rdlVeri)
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.risk", value: "RISK · % OF BALANCE"),
+                                 deger: Self.yuzde(gi.riskYuzde) + " · " + Self.dolar(gi.riskP1x))
             }
             if let giris = tur.dolumlar.first {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
                                  deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? giris.fiyat)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adet)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
+            }
+            if g?.giris != nil {
+                SKTrainCanliSonucSatirlari(acik: g?.canli?.acik)
             }
         }
     }

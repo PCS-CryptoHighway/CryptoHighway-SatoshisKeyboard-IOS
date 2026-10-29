@@ -1,3 +1,10 @@
+## 2026-10-29 · iOS Blok 534-c — R2 madde 4 GÖRÜNÜM (ilk dilim) + 12 metin aynası · dal `sk-534-kayip-r2` · Server `sk-534c-metin` fa793d06 (Onay 159 bekliyor) · orkestra 10ab5e56
+
+- **Metin:** Server `sk-534c-metin` **fa793d06** (push ✓, pre-push GEÇTİ): 12 train anahtarı pilot baytıyla (12/12 betikle), `onaysiz.tr` 12 satır, `sk-train-etiket` BEKLENEN +12, `R:R · NET` TERIM_AYNI istisnası. DB'li hedefli 15 dosya Server-533'te: 217/219 (soz-374 L4 + rol-366 P4 = beklenen «defter boş» kırmızısı, onayla kapanır). iOS ayna 1475ca46 (1070→1082, fark 0).
+- **Görünüm:** yeni `Kalip/SKTrainCanliSatirlari.swift` (CANLI SONUÇ · RİSK:ÖDÜL / R:R·NET / BAŞA BAŞ · GİRİŞ GECİKMESİ; nil → `sk.terminal.grafik.canliYok`). Bağlandı: P01 önizleme ücret SL/TP + plan · P01/P05 açık tur plan + canlı sonuç · P05 işaret penceresi GİRİŞ GECİKMESİ (kovalama amber) · P02 açık işlem stop/hedef/risk + `giris.bitisMs` geri sayımı + canlı sonuç · P04 bölge İLK DEĞMEYE UZAKLIK (OFFLINE) / DEĞDİ / KENARDAN UZAKLAŞMA (`bestAtr` / `AWAY`) / TUTMA EŞİĞİ / KIRILMA KAPANIŞI.
+- **Kanıt:** Debug sim **BUILD SUCCEEDED** · `sk_train_guard` ✅. **Mutant sağ kaldı:** `basaBasMetni`de `b.p * 100` T1'e takılmadı (T1 yalnız P1x/ücret/ATR adları) → madde 5'te yeni nöbet koşulu gerekir.
+- **Yapılmadı:** madde 3 karne/defter · denetim notları 1–3 · nöbet koşulu + mutantlar · tam `nobetler.sh` · sim karesi EN+TR · push · Onay 159 mührü → `../DEVIR-534.md` «534-c».
+
 ## 2026-10-29 · iOS Blok 534-b — R2 madde 4 model katmanı (canlı görünür durum) · dal `sk-534-kayip-r2` · Server referansı `Server-534` (`sk-534-metin` bba0dcc1 ← e11b7de8) · orkestra e5bc54a4
 
 - **Modeller (Server 533 şemalarıyla alan alan):** TpSl `iz plan canli` · yeni `SKTrainP02GorunurDurumu` (`P02GorunurDurumSemasi`, T9'a eklendi) · Bölge iç alanlar `lockP touchP atr wAtr dAtr best bestAtr tutmaEsigi kirilmaKapanisi puanMumu uzaklik olay` + üst `canli` · P01 önizleme `plan` += `ucretTpP1x ucretSlP1x basaBas`. Null → `nil` (OFFLINE). `SKCumleSatiri` veri tipi modellere taşındı (T10 bağımsız derlenir).

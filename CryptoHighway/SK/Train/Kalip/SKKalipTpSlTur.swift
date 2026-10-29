@@ -333,6 +333,13 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                         SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
                                          deger: SKSanalDolar.fiyat(p.tp, dil: dil) + " · " + Self.pnl(p.hedefNetP1x, dil),
                                          degerRengi: Self.pnlRengi(p.hedefNetP1x))
+                        // Blok 534-c · iki olası çıkışın ücreti (giriş + çıkış dolumu, sunucunun) + plan.
+                        SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(p.ucretSlP1x))
+                                         + " · " + AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), deger: "")
+                        SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(p.ucretTpP1x))
+                                         + " · " + AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"), deger: "")
+                        SKTrainPlanSatirlari(rrBrut: p.rrBrut, rrNet: p.rrNet,
+                                             basaBas: (p.basaBas.d, p.basaBas.p, p.basaBas.x))
                     }
                 }
             } else {
@@ -408,6 +415,10 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             if let olcu = i["atr"].sayi, let n = baglam.ders.sabitler["ATRN"]?.deger.sayi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", SKSayi.sayi(n, hane: 0, dil: dil)),
                                  deger: SKSanalDolar.fiyat(olcu, dil: dil))
+            }
+            // Blok 534-c · şimdi girersen (sunucunun ölçüsü); taze fiyat yoksa OFFLINE.
+            if let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum), g.canli == nil || g.canli?.simdiGirersen != nil {
+                SKTrainGirisGecikmesiSatirlari(simdi: g.canli?.simdiGirersen)
             }
             HStack(spacing: normalizeWidth(8)) {
                 SKAksiyonTusu(etiket: long ? AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG")
@@ -492,6 +503,15 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                                  deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? giris.fiyat)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adet)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
+            }
+            // Blok 534-c · kilitli plan + son taze fiyatla CANLI SONUÇ (taze fiyat yoksa OFFLINE).
+            if let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum) {
+                if let p = g.plan {
+                    SKTrainPlanSatirlari(rrBrut: p.rrBrut, rrNet: p.rrNet, basaBas: (p.basaBas.d, p.basaBas.p, p.basaBas.x))
+                }
+                if g.canli == nil || g.canli?.acik != nil {
+                    SKTrainCanliSonucSatirlari(acik: g.canli?.acik)
+                }
             }
         }
     }
