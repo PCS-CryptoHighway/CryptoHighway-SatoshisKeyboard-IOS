@@ -262,7 +262,8 @@ MUTANTLAR = [
     # Blok 534-d3 · orkestra K2: P05 yön · neden · başa baş + P01 SÜRE.
     ("T19-k2-yon-ters", D, 'Text(verbatim: long ? "▲" : "▼")', 'Text(verbatim: long ? "▼" : "▲")'),
     ("T19-k2-yon-alan", D, "long = dir > 0", "long = dir < 0"),
-    ("T19-k2-neden-takas", D, 'case "target": return AppLocale.t("sk.train.p05.sebep.target"', 'case "target": return AppLocale.t("sk.train.p05.sebep.stop"'),
+    ("T19-k2-neden-takas", D, 'case .target: return AppLocale.t("sk.train.p05.sebep.target"', 'case .target: return AppLocale.t("sk.train.p05.sebep.stop"'),
+    ("T19-k2-neden-kume", D, "case target, stop, time }", "case target, stop, timeout }"),
     ("T19-k2-neden-alan", D, 's["reason"]?.metinDegeri, turSuresi: turSuresi)', 's["mode"]?.metinDegeri, turSuresi: turSuresi)'),
     ("T19-k2-neden-rol", D, "Text(verbatim: neden) // pilot kart başı", "Text(verbatim: neden.lowercased()) // pilot kart başı"),
     ("T19-k2-neden-renk", D, "                        .rdlYazi(.etiket)\n                        .foregroundStyle(Color.rdlSoluk)",

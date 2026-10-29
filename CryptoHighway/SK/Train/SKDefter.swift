@@ -251,14 +251,17 @@ private struct SKP05DefterSatiri: View {
     }
 
     /// Pilot `sebep(r)` (P05-T030:625) — sunucunun `reason`ı; `time` süresi ders sabiti (yoksa satır yok).
+    /// Sunucunun P05 `reason` kümesi (`tp-sl-tur.ts` `'target' | 'stop' | 'time'`); ham değer ekrana basılmaz.
+    private enum Neden: String { case target, stop, time }
+
     static func nedenMetni(_ reason: String?, turSuresi: String?) -> String? {
-        switch reason {
-        case "target": return AppLocale.t("sk.train.p05.sebep.target", value: "target 1:1").buyukHarf(.dil)
-        case "stop": return AppLocale.t("sk.train.p05.sebep.stop", value: "stop · back at start").buyukHarf(.dil)
-        case "time":
+        switch reason.flatMap(Neden.init(rawValue:)) {
+        case .target: return AppLocale.t("sk.train.p05.sebep.target", value: "TARGET 1:1").buyukHarf(.dil)
+        case .stop: return AppLocale.t("sk.train.p05.sebep.stop", value: "STOP · BACK AT START").buyukHarf(.dil)
+        case .time:
             guard let turSuresi else { return nil }
-            return String(format: AppLocale.t("sk.train.p05.sebep.time", value: "time %@"), turSuresi).buyukHarf(.dil)
-        default: return nil
+            return String(format: AppLocale.t("sk.train.p05.sebep.time", value: "TIME %@"), turSuresi).buyukHarf(.dil)
+        case nil: return nil
         }
     }
 

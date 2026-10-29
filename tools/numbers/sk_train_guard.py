@@ -1050,9 +1050,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             'let dir = s["dir"]?.sayi else { return nil }' in p05_defter and "long = dir > 0" in p05_defter
             and 'Text(verbatim: long ? "▲" : "▼")' in p05_defter
             and 'neden = Self.nedenMetni(s["reason"]?.metinDegeri, turSuresi: turSuresi)' in p05_defter
-            and all(f'case "{r}": return AppLocale.t("sk.train.p05.sebep.{r}"' in p05_defter for r in ("target", "stop"))
-            and re.search(r'case "time":\s*guard let turSuresi else \{ return nil \}\s*return String\(format: AppLocale\.t\("sk\.train\.p05\.sebep\.time"', p05_defter)
-            and p05_defter.count(".buyukHarf(.dil)") >= 4
+            and all(f'case .{r}: return AppLocale.t("sk.train.p05.sebep.{r}"' in p05_defter for r in ("target", "stop"))
+            and re.search(r'case \.time:\s*guard let turSuresi else \{ return nil \}\s*return String\(format: AppLocale\.t\("sk\.train\.p05\.sebep\.time"', p05_defter)
+            and p05_defter.count(".buyukHarf(.dil)") >= 4 and "switch reason.flatMap(Neden.init(rawValue:)) {" in p05_defter
+            and "private enum Neden: String { case target, stop, time }" in p05_defter
             and re.search(r"Text\(verbatim: neden\)\s*\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)", p05_defter)
             and 'if mode == "enter", let bd = s["basaBas"]?["d"].sayi, let bp = s["basaBas"]?["p"].sayi {' in p05_defter
             and 'AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move").buyukHarf(.dil),\n                                 deger: SKTrainPlanSatirlari.basaBasMetni(b), degerRengi: .rdlVeri)' in p05_defter
