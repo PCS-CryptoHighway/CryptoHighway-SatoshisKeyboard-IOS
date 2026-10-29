@@ -1,0 +1,455 @@
+{
+  "_": "Blok 534-d6 (T) · defter sunum katmanı fikstürü. `tur` Server `TurDtoSemasi` biçimli (anahtarlar Server `tp-sl-tur.ts` / `sinyal-seferi.ts` sonuc'una çivili, nöbet F1); `beklenen` ELLE yazıldı: pilot satır atfı + rol kuralı (plan §0.3) + sayı biçimi (EN 1,234.56 · TR 1.234,56; SKSayi/SKSanalDolar). Parça: m metin · r rol (govde/etiket/veri/zarar/vurgu/soluk/amber) · b rozet · n sayısal. Her alan AYIRT EDİCİ değerle dolu: takas/yanlış kaynak/yanlış hane/yanlış rol/yanlış dal → fark.",
+  "surum": 1,
+  "turlar": [
+    {
+      "ad": "p05-enter-yesil-en",
+      "dil": "en",
+      "pilot": "P05-T030:635 GREEN up · :647 delayC · :663-664 sütunlar · :625 target · :703 past flag veri · :651 break-even",
+      "turSuresiMs": 900000,
+      "tur": {
+        "sira": 3, "sembol": "ETHUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 350,
+        "karar": {"ders": "P05", "gorulduMs": 1700000000000},
+        "sonuc": {"ders": "P05", "mode": "enter", "reason": "target", "dir": 1, "delayS": 12.3, "delayC": 7, "pct": 41,
+                  "stopATR": 1.23, "pastATR": 0.67, "atr": 123.4, "R": 1.5, "basaBas": {"d": 12.5, "p": 0.37, "x": 1.1},
+                  "brutP1x": 420, "ucretP1x": 70, "exitP": 2410.5}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 3", "r": "govde", "n": true}, {"m": "ETHUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "+$3.50", "r": "veri", "n": true}, {"m": "GREEN", "r": "veri", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "DELAY 0:12", "r": "govde", "n": true}, {"m": "7 candles", "r": "govde", "n": true},
+                 {"m": "41%", "r": "veri", "n": true}, {"m": "STOP 1.2x", "r": "govde", "n": true}, {"m": "ATR $123", "r": "veri", "n": true}],
+         "sag": [{"m": "+1.50R", "r": "veri", "n": true}]},
+        {"sol": [], "sag": [{"m": "TARGET 1:1", "r": "etiket"}]},
+        {"etiket": "PAST FLAG", "deger": "0.7x ATR", "rol": "veri"},
+        {"etiket": "BREAK-EVEN MOVE", "deger": "+$12.50 · 0.37% · 1.1x ATR", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p05-enter-yesil-tr",
+      "dil": "tr",
+      "pilot": "P05-T030:635 YEŞİL up · :647 · :663-664 · :625 hedef · :703 · :651",
+      "turSuresiMs": 900000,
+      "tur": {
+        "sira": 3, "sembol": "ETHUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 350,
+        "karar": {"ders": "P05", "gorulduMs": 1700000000000},
+        "sonuc": {"ders": "P05", "mode": "enter", "reason": "target", "dir": 1, "delayS": 12.3, "delayC": 7, "pct": 41,
+                  "stopATR": 1.23, "pastATR": 0.67, "atr": 123.4, "R": 1.5, "basaBas": {"d": 12.5, "p": 0.37, "x": 1.1},
+                  "brutP1x": 420, "ucretP1x": 70, "exitP": 2410.5}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 3", "r": "govde", "n": true}, {"m": "ETHUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "+$3,50", "r": "veri", "n": true}, {"m": "YEŞİL", "r": "veri", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "GECİK. 0:12", "r": "govde", "n": true}, {"m": "7 mum", "r": "govde", "n": true},
+                 {"m": "%41", "r": "veri", "n": true}, {"m": "STOP 1,2x", "r": "govde", "n": true}, {"m": "ATR $123", "r": "veri", "n": true}],
+         "sag": [{"m": "+1,50R", "r": "veri", "n": true}]},
+        {"sol": [], "sag": [{"m": "HEDEF 1:1", "r": "etiket"}]},
+        {"etiket": "İŞARET ÖTESİ", "deger": "0,7x ATR", "rol": "veri"},
+        {"etiket": "BAŞA BAŞ HAREKETİ", "deger": "+$12,50 · %0,37 · 1,1x ATR", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p05-enter-kirmizi-en",
+      "dil": "en",
+      "pilot": "P05-T030:635 RED dn · :625 stop · :664 pct null «—» · R null «—» soluk · atrUsd < 100 → 2 hane · :651 x yok",
+      "turSuresiMs": 900000,
+      "tur": {
+        "sira": 12, "sembol": "BTCUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": -350,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "enter", "reason": "stop", "dir": -1, "delayS": 59.999, "delayC": 1, "pct": null,
+                  "stopATR": 0.84, "pastATR": 2, "atr": 57.891, "R": null, "basaBas": {"d": -4.25, "p": -0.12, "x": null},
+                  "brutP1x": -280, "ucretP1x": 70}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 12", "r": "govde", "n": true}, {"m": "BTCUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "-$3.50", "r": "zarar", "n": true}, {"m": "RED", "r": "zarar", "b": "rozet"}]},
+        {"sol": [{"m": "▼", "r": "govde"}, {"m": "DELAY 0:59", "r": "govde", "n": true}, {"m": "1 candle", "r": "govde", "n": true},
+                 {"m": "—", "r": "veri", "n": true}, {"m": "STOP 0.8x", "r": "govde", "n": true}, {"m": "ATR $57.89", "r": "veri", "n": true}],
+         "sag": [{"m": "—", "r": "soluk", "n": true}]},
+        {"sol": [], "sag": [{"m": "STOP · BACK AT START", "r": "etiket"}]},
+        {"etiket": "PAST FLAG", "deger": "2.0x ATR", "rol": "veri"},
+        {"etiket": "BREAK-EVEN MOVE", "deger": "-$4.25 · -0.12%", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p05-enter-kirmizi-tr",
+      "dil": "tr",
+      "pilot": "P05-T030:635 KIRMIZI dn · :625 stop · :664 · :651",
+      "turSuresiMs": 900000,
+      "tur": {
+        "sira": 12, "sembol": "BTCUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": -350,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "enter", "reason": "stop", "dir": -1, "delayS": 59.999, "delayC": 1, "pct": null,
+                  "stopATR": 0.84, "pastATR": 2, "atr": 57.891, "R": null, "basaBas": {"d": -4.25, "p": -0.12, "x": null},
+                  "brutP1x": -280, "ucretP1x": 70}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 12", "r": "govde", "n": true}, {"m": "BTCUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "-$3,50", "r": "zarar", "n": true}, {"m": "KIRMIZI", "r": "zarar", "b": "rozet"}]},
+        {"sol": [{"m": "▼", "r": "govde"}, {"m": "GECİK. 0:59", "r": "govde", "n": true}, {"m": "1 mum", "r": "govde", "n": true},
+                 {"m": "—", "r": "veri", "n": true}, {"m": "STOP 0,8x", "r": "govde", "n": true}, {"m": "ATR $57,89", "r": "veri", "n": true}],
+         "sag": [{"m": "—", "r": "soluk", "n": true}]},
+        {"sol": [], "sag": [{"m": "STOP · BAŞA DÖNDÜ", "r": "etiket"}]},
+        {"etiket": "İŞARET ÖTESİ", "deger": "2,0x ATR", "rol": "veri"},
+        {"etiket": "BAŞA BAŞ HAREKETİ", "deger": "-$4,25 · %-0,12", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p05-enter-sifir-time-en",
+      "dil": "en",
+      "pilot": "P05-T030:635 pnl>=0 → GREEN (sıfır yeşil) · :625 time mmss(ROUND_MS) · R 0 soluk · pct 0 · atr 100 sınır → 0 hane",
+      "turSuresiMs": 900000,
+      "tur": {
+        "sira": 7, "sembol": "SOLUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 0,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "enter", "reason": "time", "dir": 1, "delayS": 3599.5, "delayC": 240, "pct": 0,
+                  "stopATR": 3.14, "pastATR": 0, "atr": 100, "R": 0, "basaBas": {"d": 0, "p": 0, "x": 0.5}}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 7", "r": "govde", "n": true}, {"m": "SOLUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "$0.00", "r": "soluk", "n": true}, {"m": "GREEN", "r": "veri", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "DELAY 59:59", "r": "govde", "n": true}, {"m": "240 candles", "r": "govde", "n": true},
+                 {"m": "0%", "r": "veri", "n": true}, {"m": "STOP 3.1x", "r": "govde", "n": true}, {"m": "ATR $100", "r": "veri", "n": true}],
+         "sag": [{"m": "0.00R", "r": "soluk", "n": true}]},
+        {"sol": [], "sag": [{"m": "TIME 15:00", "r": "etiket"}]},
+        {"etiket": "PAST FLAG", "deger": "0.0x ATR", "rol": "veri"},
+        {"etiket": "BREAK-EVEN MOVE", "deger": "$0.00 · 0.00% · 0.5x ATR", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p05-enter-time-sabitsiz-tr",
+      "dil": "tr",
+      "pilot": "P05-T030:625 time — ROUND_MS yoksa neden satırı YOK (uydurma süre yok); :635 YEŞİL",
+      "tur": {
+        "sira": 7, "sembol": "SOLUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 1,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "enter", "reason": "time", "dir": 1, "delayS": 0.4, "delayC": 0, "pct": 99.6,
+                  "stopATR": 0.5, "pastATR": 1.56, "atr": 1234.6, "R": -0.004, "basaBas": {"d": 1234.56, "p": 1.5, "x": 2}}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 7", "r": "govde", "n": true}, {"m": "SOLUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "+$0,01", "r": "veri", "n": true}, {"m": "YEŞİL", "r": "veri", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "GECİK. 0:00", "r": "govde", "n": true}, {"m": "0 mum", "r": "govde", "n": true},
+                 {"m": "%100", "r": "veri", "n": true}, {"m": "STOP 0,5x", "r": "govde", "n": true}, {"m": "ATR $1.235", "r": "veri", "n": true}],
+         "sag": [{"m": "0,00R", "r": "soluk", "n": true}]},
+        {"etiket": "İŞARET ÖTESİ", "deger": "1,6x ATR", "rol": "veri"},
+        {"etiket": "BAŞA BAŞ HAREKETİ", "deger": "+$1.234,56 · %1,50 · 2x ATR", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p05-pass-en",
+      "dil": "en",
+      "pilot": "P05-T030:635 LET GO soluk (rozet büyük) · :664 «let go» soluk (satır küçük) · :652 AFTER YOU LET GO max · end · :625 time · basaBas pass'ta YOK",
+      "turSuresiMs": 900000,
+      "tur": {
+        "sira": 5, "sembol": "BTCUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 0,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "pass", "reason": "time", "dir": 1, "delayS": 95.9, "delayC": 2, "pct": 63.4,
+                  "stopATR": 1.06, "pastATR": 0.33, "atr": 88.2, "after": 2.25, "endATR": 0.4, "basaBas": {"d": 9.99, "p": 0.11, "x": 0.9}}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 5", "r": "govde", "n": true}, {"m": "BTCUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "$0.00", "r": "soluk", "n": true}, {"m": "LET GO", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "DELAY 1:35", "r": "govde", "n": true}, {"m": "2 candles", "r": "govde", "n": true},
+                 {"m": "63%", "r": "veri", "n": true}, {"m": "STOP 1.1x", "r": "govde", "n": true}, {"m": "ATR $88.20", "r": "veri", "n": true}],
+         "sag": [{"m": "let go", "r": "soluk"}]},
+        {"sol": [], "sag": [{"m": "TIME 15:00", "r": "etiket"}]},
+        {"etiket": "PAST FLAG", "deger": "0.3x ATR", "rol": "veri"},
+        {"etiket": "AFTER YOU LET GO", "deger": "max 2.25 · end 0.40x ATR", "rol": "govde"}
+      ]
+    },
+    {
+      "ad": "p05-pass-tr",
+      "dil": "tr",
+      "pilot": "P05-T030:635 BIRAKTIN soluk · :664 «bıraktın» · :652 BIRAKTIKTAN SONRA en çok · son · :625 süre",
+      "turSuresiMs": 900000,
+      "tur": {
+        "sira": 5, "sembol": "BTCUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 0,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "pass", "reason": "time", "dir": 1, "delayS": 95.9, "delayC": 2, "pct": 63.4,
+                  "stopATR": 1.06, "pastATR": 0.33, "atr": 88.2, "after": 2.25, "endATR": 0.4, "basaBas": {"d": 9.99, "p": 0.11, "x": 0.9}}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 5", "r": "govde", "n": true}, {"m": "BTCUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "$0,00", "r": "soluk", "n": true}, {"m": "BIRAKTIN", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "GECİK. 1:35", "r": "govde", "n": true}, {"m": "2 mum", "r": "govde", "n": true},
+                 {"m": "%63", "r": "veri", "n": true}, {"m": "STOP 1,1x", "r": "govde", "n": true}, {"m": "ATR $88,20", "r": "veri", "n": true}],
+         "sag": [{"m": "bıraktın", "r": "soluk"}]},
+        {"sol": [], "sag": [{"m": "SÜRE 15:00", "r": "etiket"}]},
+        {"etiket": "İŞARET ÖTESİ", "deger": "0,3x ATR", "rol": "veri"},
+        {"etiket": "BIRAKTIKTAN SONRA", "deger": "en çok 2,25 · son 0,40x ATR", "rol": "govde"}
+      ]
+    },
+    {
+      "ad": "p05-missed-back-tr",
+      "dil": "tr",
+      "pilot": "P05-T030:635 KARAR YOK soluk + `oklar(r.dir)` · :625 back «başa döndü» · KARAR 42 d kaçırma türü rozeti (HATA → ÇEVRİMİÇİ) okun yanında · :660 defter sütunu yok",
+      "kararSuresiMs": 900000,
+      "tur": {
+        "sira": 1, "sembol": "BTCUSDT", "aralik": "1s", "durum": "KACIRILDI_HATA", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P05", "gorulduMs": 1700000000000},
+        "sonuc": {"ders": "P05", "mode": "missed", "reason": "back", "dir": -1, "atr": 61.7, "th": 0.5, "exitP": null}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 1", "r": "govde", "n": true}, {"m": "BTCUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "KARAR YOK", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "▼", "r": "govde"}, {"m": "KAÇIRILDI · ÇEVRİMİÇİ", "r": "soluk", "b": "rozet"}],
+         "sag": [{"m": "BAŞA DÖNDÜ", "r": "etiket"}]}
+      ]
+    },
+    {
+      "ad": "p05-missed-back-en",
+      "dil": "en",
+      "pilot": "P05-T030:635 NO DECISION · :625 back «back at start» · KARAR 42 d MISSED · ONLINE",
+      "kararSuresiMs": 900000,
+      "tur": {
+        "sira": 1, "sembol": "BTCUSDT", "aralik": "1s", "durum": "KACIRILDI_HATA", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P05", "gorulduMs": 1700000000000},
+        "sonuc": {"ders": "P05", "mode": "missed", "reason": "back", "dir": -1, "atr": 61.7, "th": 0.5, "exitP": null}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 1", "r": "govde", "n": true}, {"m": "BTCUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "NO DECISION", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "▼", "r": "govde"}, {"m": "MISSED · ONLINE", "r": "soluk", "b": "rozet"}],
+         "sag": [{"m": "BACK AT START", "r": "etiket"}]}
+      ]
+    },
+    {
+      "ad": "p05-missed-expired-tr",
+      "dil": "tr",
+      "pilot": "P05-T030:625 expired «mmss(FLAG_MS) içinde karar yok» · :635 ▲ · KARAR 42 d GEÇERLİ → YOKTUN",
+      "kararSuresiMs": 900000,
+      "tur": {
+        "sira": 2, "sembol": "ETHUSDT", "aralik": "1s", "durum": "KACIRILDI_GECERLI", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "missed", "reason": "expired", "dir": 1, "atr": 9.75, "exitP": null}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 2", "r": "govde", "n": true}, {"m": "ETHUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "KARAR YOK", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "KAÇIRILDI · YOKTUN", "r": "soluk", "b": "rozet"}],
+         "sag": [{"m": "15:00 İÇİNDE KARAR YOK", "r": "etiket"}]}
+      ]
+    },
+    {
+      "ad": "p05-missed-expired-en",
+      "dil": "en",
+      "pilot": "P05-T030:625 expired «no decision in mmss(FLAG_MS)» · MISSED · AWAY",
+      "kararSuresiMs": 900000,
+      "tur": {
+        "sira": 2, "sembol": "ETHUSDT", "aralik": "1s", "durum": "KACIRILDI_GECERLI", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P05"},
+        "sonuc": {"ders": "P05", "mode": "missed", "reason": "expired", "dir": 1, "atr": 9.75, "exitP": null}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 2", "r": "govde", "n": true}, {"m": "ETHUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "NO DECISION", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "▲", "r": "govde"}, {"m": "MISSED · AWAY", "r": "soluk", "b": "rozet"}],
+         "sag": [{"m": "NO DECISION IN 15:00", "r": "etiket"}]}
+      ]
+    },
+    {
+      "ad": "p05-missed-expired-sabitsiz-dirsiz-tr",
+      "dil": "tr",
+      "pilot": "534-d6 C1′: `dir`siz eski kayıtta ok çizilmez, rozet kalır; FLAG_MS yoksa neden yok (uydurma süre yok)",
+      "tur": {
+        "sira": 4, "sembol": "SOLUSDT", "aralik": "1s", "durum": "KACIRILDI_HATA", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P05", "gorulduMs": 1700000000000},
+        "sonuc": {"ders": "P05", "mode": "missed", "reason": "expired"}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 4", "r": "govde", "n": true}, {"m": "SOLUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "KARAR YOK", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "KAÇIRILDI · ÇEVRİMİÇİ", "r": "soluk", "b": "rozet"}], "sag": []}
+      ]
+    },
+    {
+      "ad": "p05-acik-tr",
+      "dil": "tr",
+      "pilot": "P05-T030:635 yalnız biten tur rozetli → açık tur durum rozeti AÇIK (vurgu); P01 LOCKED kapısı P05'e geçmez",
+      "tur": {
+        "sira": 6, "sembol": "BTCUSDT", "aralik": "1s", "durum": "ACIK", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P05", "gorulduMs": 1700000000000},
+        "sonuc": null
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 6", "r": "govde", "n": true}, {"m": "BTCUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "AÇIK", "r": "vurgu", "b": "rozet"}]}
+      ]
+    },
+    {
+      "ad": "p01-tp-tr",
+      "dil": "tr",
+      "pilot": "P01-T024:667 «TP GELDİ» up · :694-697 TP/SL x2 · R:R x2 · ⇥ TP vurgu · ATR $ fmt0 veri · NET sg · SÜRE mmss(t1-t0) soluk (Server sureS)",
+      "tur": {
+        "sira": 2, "sembol": "ETHUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 1250,
+        "karar": {"ders": "P01", "tpAtr": 1.5, "slAtr": 0.75},
+        "sonuc": {"ders": "P01", "res": "TP", "a": 1.5, "b": 0.75, "rrG": 2, "rrN": 1.8, "atr": 42.6, "sureS": 95.9,
+                  "entry": 2400, "tp": 2463.9, "sl": 2368.05, "qty": 0.5, "brutP1x": 1300, "ucretP1x": 50, "t0": 1700000000000, "t1": 1700000095900}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 2", "r": "govde", "n": true}, {"m": "ETHUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "+$12,50", "r": "veri", "n": true}, {"m": "TP GELDİ", "r": "veri", "b": "rozet"}]},
+        {"sol": [{"m": "TP/SL 1,50/0,75", "r": "govde", "n": true}, {"m": "R:R 2,00", "r": "govde", "n": true}, {"m": "TP", "r": "vurgu"}],
+         "sag": [{"m": "ATR $43", "r": "veri", "n": true}, {"m": "SÜRE 1:35", "r": "soluk", "n": true}]}
+      ]
+    },
+    {
+      "ad": "p01-tp-en",
+      "dil": "en",
+      "pilot": "P01-T024:667 «TP HIT» up · :694-697",
+      "tur": {
+        "sira": 2, "sembol": "ETHUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 1250,
+        "karar": {"ders": "P01", "tpAtr": 1.5, "slAtr": 0.75},
+        "sonuc": {"ders": "P01", "res": "TP", "a": 1.5, "b": 0.75, "rrG": 2, "rrN": 1.8, "atr": 42.6, "sureS": 95.9,
+                  "entry": 2400, "tp": 2463.9, "sl": 2368.05, "qty": 0.5, "brutP1x": 1300, "ucretP1x": 50, "t0": 1700000000000, "t1": 1700000095900}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 2", "r": "govde", "n": true}, {"m": "ETHUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "+$12.50", "r": "veri", "n": true}, {"m": "TP HIT", "r": "veri", "b": "rozet"}]},
+        {"sol": [{"m": "TP/SL 1.50/0.75", "r": "govde", "n": true}, {"m": "R:R 2.00", "r": "govde", "n": true}, {"m": "TP", "r": "vurgu"}],
+         "sag": [{"m": "ATR $43", "r": "veri", "n": true}, {"m": "TIME 1:35", "r": "soluk", "n": true}]}
+      ]
+    },
+    {
+      "ad": "p01-sl-en",
+      "dil": "en",
+      "pilot": "P01-T024:667 «SL HIT» dn · :697 ⇥ SL dn · sureS yok «—» (eski tur) · rrG ≠ rrN (gross okunur)",
+      "tur": {
+        "sira": 9, "sembol": "SOLUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": -500,
+        "karar": {"ders": "P01", "tpAtr": 2, "slAtr": 1},
+        "sonuc": {"ders": "P01", "res": "SL", "a": 2.25, "b": 1.1, "rrG": 2, "rrN": 1.73, "atr": 3.449,
+                  "entry": 150, "tp": 157.5, "sl": 146.25, "qty": 4, "brutP1x": -450, "ucretP1x": 50}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 9", "r": "govde", "n": true}, {"m": "SOLUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "-$5.00", "r": "zarar", "n": true}, {"m": "SL HIT", "r": "zarar", "b": "rozet"}]},
+        {"sol": [{"m": "TP/SL 2.25/1.10", "r": "govde", "n": true}, {"m": "R:R 2.00", "r": "govde", "n": true}, {"m": "SL", "r": "zarar"}],
+         "sag": [{"m": "ATR $3", "r": "veri", "n": true}, {"m": "TIME —", "r": "soluk", "n": true}]}
+      ]
+    },
+    {
+      "ad": "p01-sure-tr",
+      "dil": "tr",
+      "pilot": "P01-T024:667 bilet rozeti yalnız TP/SL → SURE kapanışında durum rozeti BİTTİ (soluk); :697 ⇥ SURE dn",
+      "tur": {
+        "sira": 3, "sembol": "BTCUSDT", "aralik": "1s", "durum": "KAPANDI", "kalip": "tp-sl-tur", "netP1x": 75,
+        "karar": {"ders": "P01", "tpAtr": 1, "slAtr": 1},
+        "sonuc": {"ders": "P01", "res": "SURE", "a": 1, "b": 1, "rrG": 1, "rrN": 0.9, "atr": 1011.49, "sureS": 7200,
+                  "entry": 68000, "tp": 69011.49, "sl": 66988.51, "qty": 0.01}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 3", "r": "govde", "n": true}, {"m": "BTCUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "+$0,75", "r": "veri", "n": true}, {"m": "BİTTİ", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "TP/SL 1,00/1,00", "r": "govde", "n": true}, {"m": "R:R 1,00", "r": "govde", "n": true}, {"m": "SURE", "r": "zarar"}],
+         "sag": [{"m": "ATR $1.011", "r": "veri", "n": true}, {"m": "SÜRE 2:00:00", "r": "soluk", "n": true}]}
+      ]
+    },
+    {
+      "ad": "p01-acik-kilitli-tr",
+      "dil": "tr",
+      "pilot": "P01-T024:666 açık bilet `rozet veri` KİLİTLİ (534-d6 Ek; `ders` kararda, sonuc yok)",
+      "tur": {
+        "sira": 4, "sembol": "ETHUSDT", "aralik": "1s", "durum": "ACIK", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P01", "tpAtr": 1.5, "slAtr": 0.5},
+        "sonuc": null
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 4", "r": "govde", "n": true}, {"m": "ETHUSDT · 1SN", "r": "etiket"}],
+         "sag": [{"m": "KİLİTLİ", "r": "veri", "b": "rozet"}]}
+      ]
+    },
+    {
+      "ad": "p01-acik-kilitli-en",
+      "dil": "en",
+      "pilot": "P01-T024:666 `rozet veri` LOCKED",
+      "tur": {
+        "sira": 4, "sembol": "ETHUSDT", "aralik": "1s", "durum": "ACIK", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P01", "tpAtr": 1.5, "slAtr": 0.5},
+        "sonuc": null
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 4", "r": "govde", "n": true}, {"m": "ETHUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "LOCKED", "r": "veri", "b": "rozet"}]}
+      ]
+    },
+    {
+      "ad": "p01-bekliyor-en",
+      "dil": "en",
+      "pilot": "bekleyen tur: durum rozeti WAITING amber (pilot :666 yalnız açık bilete LOCKED)",
+      "tur": {
+        "sira": 5, "sembol": "ETHUSDT", "aralik": "1s", "durum": "BEKLIYOR", "kalip": "tp-sl-tur", "netP1x": null,
+        "karar": {"ders": "P01", "tpAtr": 1.5, "slAtr": 0.5},
+        "sonuc": null
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 5", "r": "govde", "n": true}, {"m": "ETHUSDT · 1S", "r": "etiket"}],
+         "sag": [{"m": "WAITING", "r": "amber", "b": "rozet"}]}
+      ]
+    },
+    {
+      "ad": "p02-long-tp-tr",
+      "dil": "tr",
+      "pilot": "P02-T022:711-718 LONG up · risk p1 · ATR $ fmt0 veri · neden `CK.cls(x.pnl)` · başa baş; rozet yok → durum rozeti BİTTİ",
+      "tur": {
+        "sira": 8, "sembol": "BTCUSDT", "aralik": "15m", "durum": "KAPANDI", "kalip": "sinyal-seferi", "netP1x": 125,
+        "karar": {"riskYuzde": 0.8},
+        "sonuc": {"neden": "TP", "yon": "LONG", "riskYuzde": 0.8, "riskP1x": 800, "atr": 33.3, "brutP1x": 160, "ucretP1x": 35, "netP1x": 125,
+                  "basaBas": {"hareket": 10.5, "yuzde": 0.2, "atrKati": 0.5}, "sl": 67000, "tp": 68500, "adet": 0.02}
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 8", "r": "govde", "n": true}, {"m": "BTCUSDT · 15DK", "r": "etiket"}],
+         "sag": [{"m": "+$1,25", "r": "veri", "n": true}, {"m": "BİTTİ", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "LONG", "r": "veri"}, {"m": "%0,8", "r": "govde", "n": true}, {"m": "ATR $33", "r": "veri", "n": true}],
+         "sag": [{"m": "TP", "r": "veri"}]},
+        {"etiket": "BAŞA BAŞ HAREKETİ", "deger": "+$10,50 · %0,20 · 0,5x ATR", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p02-short-sl-en",
+      "dil": "en",
+      "pilot": "P02-T022:711-718 SHORT dn · neden SL zarar (pnl < 0) · atrKati yok → iki parça · DONE",
+      "tur": {
+        "sira": 11, "sembol": "ETHUSDT", "aralik": "15m", "durum": "KAPANDI", "kalip": "sinyal-seferi", "netP1x": -940,
+        "karar": {"riskYuzde": 1.5},
+        "sonuc": {"neden": "SL", "yon": "SHORT", "riskYuzde": 1.5, "riskP1x": 1500, "atr": 7.49, "brutP1x": -900, "ucretP1x": 40, "netP1x": -940,
+                  "basaBas": {"hareket": 3.3, "yuzde": 0.13, "atrKati": null}, "sl": 2450, "tp": 2380, "adet": 1}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 11", "r": "govde", "n": true}, {"m": "ETHUSDT · 15M", "r": "etiket"}],
+         "sag": [{"m": "-$9.40", "r": "zarar", "n": true}, {"m": "DONE", "r": "soluk", "b": "rozet"}]},
+        {"sol": [{"m": "SHORT", "r": "zarar"}, {"m": "1.5%", "r": "govde", "n": true}, {"m": "ATR $7", "r": "veri", "n": true}],
+         "sag": [{"m": "SL", "r": "zarar"}]},
+        {"etiket": "BREAK-EVEN MOVE", "deger": "+$3.30 · 0.13%", "rol": "veri"}
+      ]
+    },
+    {
+      "ad": "p02-kacirildi-en",
+      "dil": "en",
+      "pilot": "P02-T022:714 kaçırılan işlem: durum rozeti MISSED · AWAY (KARAR 9b baytı), defter sütunu yok, KARAR YOK yok (P05 dalı P02'ye geçmez)",
+      "tur": {
+        "sira": 9, "sembol": "SOLUSDT", "aralik": "15m", "durum": "KACIRILDI_GECERLI", "kalip": "sinyal-seferi", "netP1x": null,
+        "karar": {},
+        "sonuc": {"neden": "MISSED", "yon": "LONG"}
+      },
+      "beklenen": [
+        {"sol": [{"m": "ROUND 9", "r": "govde", "n": true}, {"m": "SOLUSDT · 15M", "r": "etiket"}],
+         "sag": [{"m": "MISSED · AWAY", "r": "soluk", "b": "rozet"}]}
+      ]
+    },
+    {
+      "ad": "void-tr",
+      "dil": "tr",
+      "pilot": "VOID tur her derste durum rozeti (soluk, KARAR 9b); sonuç yok → satır yok",
+      "tur": {
+        "sira": 10, "sembol": "BTCUSDT", "aralik": "1h", "durum": "VOID", "kalip": "cagri", "netP1x": null,
+        "karar": {"ders": "P03"},
+        "sonuc": null
+      },
+      "beklenen": [
+        {"sol": [{"m": "TUR 10", "r": "govde", "n": true}, {"m": "BTCUSDT · 1SA", "r": "etiket"}],
+         "sag": [{"m": "VOID · VERİ YOK", "r": "soluk", "b": "rozet"}]}
+      ]
+    }
+  ]
+}
