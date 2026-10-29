@@ -57,6 +57,7 @@ private struct SKDefterTuru: View {
     let kararSuresi: String?
 
     var body: some View {
+        let rozet = SKDefterTurRozeti(tur: tur)
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text(verbatim: AppLocale.t("sk.train.etiket.tur", value: "ROUND") + " \(tur.sira)")
@@ -76,11 +77,7 @@ private struct SKDefterTuru: View {
                         .foregroundStyle(SKTrainPara.renk(net))
                         .skTekSatir()
                 }
-                let rozet = SKDefterTurRozeti(tur: tur)
                 SKRozet(metin: rozet.metin, renk: rozet.renk, bicim: .cerceve)
-                if let k = rozet.kacirma {
-                    SKRozet(metin: k.metin, renk: k.renk, bicim: .cerceve)
-                }
             }
             if let p01 = SKP01DefterSatiri(sonuc: tur.sonuc) {
                 p01
@@ -88,7 +85,7 @@ private struct SKDefterTuru: View {
             if let p05 = SKP05DefterSatiri(sonuc: tur.sonuc, turSuresi: turSuresi) {
                 p05
             }
-            if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi) {
+            if let kacan = SKP05KacirmaSatiri(sonuc: tur.sonuc, kararSuresi: kararSuresi, kacirma: rozet.kacirma) {
                 kacan
             }
             if tur.kalip == .sinyalSeferi, let p02 = SKP02DefterSatiri(sonuc: tur.sonuc) {
@@ -117,7 +114,8 @@ private struct SKDefterTuru: View {
 ///  · P02 ve öbür dersler: pilotta tur başına sonuç rozeti yok (P02-T022:711-718 defter satırı rozetsiz) → durum rozeti.
 ///  · Açık/bekleyen/VOID tur her derste durum rozeti (pilot :635 yalnız biten turu çizer).
 /// Kaçırma türü (KARAR 42 d, `KACIRILDI_HATA/GECERLI`) P05 pilotunda yok ama ürün kararı: eksiltme yasak → P05 kaçırılan
-/// turda pilot rozetinin yanında ikinci rozet olarak kalır.
+/// turda ikinci rozet olarak kalır; başlık tek satıra sığmadığı (sembol + aralık kesiliyordu, kare 534d5 v1) için okun
+/// satırında, okun yanında çizilir.
 struct SKDefterTurRozeti {
     let metin: String
     let renk: Color
@@ -361,11 +359,14 @@ private struct SKP05KacirmaSatiri: View {
     /// (Server `kacirildi` `p05Kaydi(…)` `dir` yollar). Sembol tur başlığında; ok bu satırın başında, kapanan tur
     /// satırıyla aynı rol (`satirMetni`, gövde rengi).
     let long: Bool
+    /// Kaçırma türü rozeti (KARAR 42 d; `SKDefterTurRozeti.kacirma`) — okun yanında.
+    let kacirma: (metin: String, renk: Color)?
 
-    init?(sonuc: [String: SKHamJSON]?, kararSuresi: String?) {
+    init?(sonuc: [String: SKHamJSON]?, kararSuresi: String?, kacirma: (metin: String, renk: Color)?) {
         guard let s = sonuc, s["ders"]?.metinDegeri == "P05", s["mode"]?.metinDegeri == "missed",
               let dir = s["dir"]?.sayi else { return nil }
         long = dir > 0
+        self.kacirma = kacirma
         neden = SKP05DefterSatiri.nedenMetni(s["reason"]?.metinDegeri, turSuresi: nil, kararSuresi: kararSuresi)
     }
 
@@ -375,6 +376,9 @@ private struct SKP05KacirmaSatiri: View {
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .skTekSatir()
+            if let k = kacirma {
+                SKRozet(metin: k.metin, renk: k.renk, bicim: .cerceve)
+            }
             if let neden {
                 SKP05NedenSatiri(metin: neden)
             } else {
