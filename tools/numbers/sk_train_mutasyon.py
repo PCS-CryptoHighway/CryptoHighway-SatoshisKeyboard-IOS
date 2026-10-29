@@ -23,6 +23,7 @@ T = "CryptoHighway/SK/Train/"
 K = T + "Kalip/SKKalipTpSlTur.swift"
 C = T + "Kalip/SKKalipCagri.swift"
 B = T + "Kalip/SKKalipBolge.swift"
+CS = T + "Kalip/SKTrainCanliSatirlari.swift"
 
 # (ad, dosya, eski, yeni) — her biri tek bir yasayı bozar.
 MUTANTLAR = [
@@ -182,6 +183,19 @@ MUTANTLAR = [
     ("T16-karne-yok", T + "SKKarne.swift", "                        SKBolgeKarnesi(tur: tur)\n", ""),
     ("T16-karne-kaynak", B, 'tur.sonuc?["bolgeler"]?.dizi', 'tur.gorunurDurum?["bolgeler"]?.dizi'),
     ("T16-cizgi-hesap", B, "fiyat: alt, renkHex: renk", "fiyat: alt * 0.999, renkHex: renk"),
+    # T17 · canlı satırlar (Blok 534-d)
+    ("T17-hesap-basabas", CS, "SKSayi.sayi(b.p, hane: 2, dil: dil)", "SKSayi.sayi(b.p * 100, hane: 2, dil: dil)"),
+    ("T17-hesap-cagri", K, "basaBas: (p.basaBas.d, p.basaBas.p, p.basaBas.x))\n                }",
+     "basaBas: (p.basaBas.d, p.basaBas.p - 1, p.basaBas.x))\n                }"),
+    ("T17-hesap-bolge", B, "deger: SKSanalDolar.fiyat(z.tutmaEsigi, dil: dil))", "deger: SKSanalDolar.fiyat(z.tutmaEsigi * 1.001, dil: dil))"),
+    ("T17-offline-sonuc", CS, "                }\n            } else {\n                SKTrainCanliYok()\n            }\n", "                }\n            }\n"),
+    ("T17-offline-gecikme", CS, 'SKTrainPara.metin(s.ucretP1x)), deger: "")\n            } else {\n                SKTrainCanliYok()\n            }',
+     'SKTrainPara.metin(s.ucretP1x)), deger: "")\n            }'),
+    ("T17-offline-bolge", B, "            } else if gorunur?.canli == nil {\n                SKTrainCanliYok()\n            }", "            }"),
+    ("T17-offline-kapi", K, "if g.canli == nil || g.canli?.acik != nil {", "if g.canli?.acik != nil {"),
+    ("T17-offline-anahtar", CS, 'dilAnahtari: "sk.terminal.grafik.canliYok"', 'dilAnahtari: "sk.terminal.grafik.canli"'),
+    ("T17-anahtar-degisti", CS, '"sk.train.p01.rrNet"', '"sk.train.p01.rr"'),
+    ("T17-away-sabit", B, 'if let away = baglam.ders.sabitler["AWAY"]?.deger.sayi {', "if let away = Optional(0.5) {"),
 
 ]
 

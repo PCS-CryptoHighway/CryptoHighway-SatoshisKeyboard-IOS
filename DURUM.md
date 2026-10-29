@@ -1,3 +1,10 @@
+## 2026-10-29 · iOS Blok 534-d — T17 canlı satır nöbeti + mutantlar · Onay 159 mührü · dal `sk-534-kayip-r2` · Server `sk-534c-metin` fd3dde9c · orkestra 10ab5e56
+
+- **Nöbet açığı kapandı:** 534-c'de `basaBasMetni`de `b.p * 100` T1'den geçiyordu (T1 yalnız P1x/ücret/ATR adları). `sk_train_guard` **T17** (6 koşul): `SKTrainCanliSatirlari.swift` + P04 `canliSatirlari` + canlı satır çağrı argümanlarında sayı aritmetiği 0 (yalnız dize `+`) · OFFLINE tek satırı `sk.terminal.grafik.canliYok` · her canlı yüzeyde OFFLINE dalı (CANLI SONUÇ · GİRİŞ GECİKMESİ · P04 uzaklık) · çağrı yerinde `canli == nil` dalı açık · 12 canlı etiket çağrılıyor · KENARDAN UZAKLAŞMA eşiği ders sabiti `AWAY`.
+- **Mutasyon:** `sk_train_mutasyon` **131/131** (+10 T17, ilk koşuda hepsi öldü; her biri T17 satırıyla — `offline-anahtar` T4 ile birlikte). `SK_SUNUCU_WORKTREE=Server-534 sk_train_guard` ✅ (T17 6/6).
+- **Onay 159:** Server `sk-534c-metin` 223e056c (ONAY_159 mühür + ters kural, `onaysiz.tr` boş) + fd3dde9c DURUM, push ✓ (pre-push GEÇTİ). DB'li 3 süit Server-533'te 114/114; mutant 2/2 kırmızı.
+- **Kalan:** madde 3 karne/defter (yeni TR → Onay 160) · denetim notları 1–3 · tam `nobetler.sh` · sim karesi EN+TR + M0 · deneyim kabulü · iOS push (önce origin/sk birleştir).
+
 ## 2026-10-29 · iOS Blok 534-c — R2 madde 4 GÖRÜNÜM (ilk dilim) + 12 metin aynası · dal `sk-534-kayip-r2` · Server `sk-534c-metin` fa793d06 (Onay 159 bekliyor) · orkestra 10ab5e56
 
 - **Metin:** Server `sk-534c-metin` **fa793d06** (push ✓, pre-push GEÇTİ): 12 train anahtarı pilot baytıyla (12/12 betikle), `onaysiz.tr` 12 satır, `sk-train-etiket` BEKLENEN +12, `R:R · NET` TERIM_AYNI istisnası. DB'li hedefli 15 dosya Server-533'te: 217/219 (soz-374 L4 + rol-366 P4 = beklenen «defter boş» kırmızısı, onayla kapanır). iOS ayna 1475ca46 (1070→1082, fark 0).

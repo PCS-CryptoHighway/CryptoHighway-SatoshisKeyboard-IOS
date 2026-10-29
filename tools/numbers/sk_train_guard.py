@@ -111,6 +111,14 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       `taslak =` 0 — iptalde düşer), istek sırasındaki bant ayrı `@State
       gonderilen`, `ciz`in `defer`inde düşer (Blok 531-d1). Kapanan tur
       karnesi `SKKarne`de `sonuc.bolgeler`den. Çizgi fiyatı çıplak ad (≥ 2).
+  T17 CANLI SATIRLAR (Blok 534-d ← Server 533 `gorunurDurum.canli`) —
+      `SKTrainCanliSatirlari.swift`, P04 `canliSatirlari` ve canlı satır
+      çağrılarının argümanlarında sayı aritmetiği YOK (yalnız dize `+`;
+      T1'in ad listesine girmeyen `b.p * 100` da yakalanır). Her canlı
+      yüzeyin OFFLINE dalı var (CANLI SONUÇ · GİRİŞ GECİKMESİ · P04 İLK
+      DEĞMEYE UZAKLIK → `SKTrainCanliYok` = `sk.terminal.grafik.canliYok`)
+      ve çağrı yerinde `canli == nil` dalı açık. 12 canlı etiket anahtarı
+      çağrılıyor. P04 KENARDAN UZAKLAŞMA eşiği ders sabiti `AWAY`.
   R1  YOL — dört `SKYol` Train vakası `yurut`ta bağlı; router ekranı + itme +
       hedef; `SKRayKoku` dünya içinde açar.
   R2  KAPI — dört yol `SKCipKapisi.train`a bağlı; `SKKapiDurumu.olc`
@@ -819,6 +827,46 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             t16 += 1
     say["t16"] = t16
 
+    # T17 · canlı satırlar (Blok 534-d ← Server 533)
+    t17 = 0
+    canli_k = kodlar.get(TRAIN / "Kalip" / "SKTrainCanliSatirlari.swift", "")
+    tpsl_k = kodlar.get(TRAIN / "Kalip" / "SKKalipTpSlTur.swift", "")
+    sinyal_k = kodlar.get(TRAIN / "Kalip" / "SKKalipSinyal.swift", "")
+    def aritmetik(k: str) -> list[str]:
+        d = dizesiz(k)
+        return [m.group(0) for m in re.finditer(r'([\w)\]"])\s*([-+*/%])=?(?!>)\s*([\w("\[.])', d)
+                if not (m.group(2) == "+" and '"' in (m.group(1), m.group(3)))]
+    bi = bol.find("private func canliSatirlari")
+    bol_canli = dengeli(bol, bol.index("{", bi)) if bi >= 0 else ""
+    cagrilar = [dengeli(k, m.end() - 1, "(", ")") for k in (tpsl_k, sinyal_k)
+                for m in re.finditer(r"SKTrain(?:PlanSatirlari|CanliSonucSatirlari|GirisGecikmesiSatirlari)\(", k)]
+    def yapi(ad: str) -> str:
+        i = canli_k.find("struct " + ad)
+        return dengeli(canli_k, canli_k.index("{", i)) if i >= 0 else ""
+    offline = r"\}\s*else\s*\{\s*SKTrainCanliYok\(\)\s*\}"
+    canli_anahtar = ("p05.gecikme", "p05.stopIsarette", "p05.stopSimdi", "p05.riskSimdi", "etiket.canliSonuc", "p01.rr",
+                     "p01.rrNet", "p04.tutmaEsigi", "p04.kirilmaKapanisi", "p04.uzaklik", "p04.degdi", "p04.uzaklasma")
+    tum_kod = "\n".join(kodlar.values())
+    for ad, kosul in (
+        ("canlı satırlarda aritmetik 0", canli_k != "" and bol_canli != "" and len(cagrilar) >= 5
+            and not aritmetik(canli_k) and not aritmetik(bol_canli) and not any(aritmetik(a) for a in cagrilar)),
+        ("OFFLINE tek satırı canliYok", 'dilAnahtari: "sk.terminal.grafik.canliYok"' in yapi("SKTrainCanliYok")),
+        ("her canlı yüzeyde OFFLINE dalı", re.search(offline, yapi("SKTrainCanliSonucSatirlari"))
+            and re.search(offline, yapi("SKTrainGirisGecikmesiSatirlari"))
+            and re.search(r"else if gorunur\?\.canli == nil \{\s*SKTrainCanliYok\(\)\s*\}", bol_canli)),
+        ("çağrı yerinde OFFLINE dalı açık", "if g.canli == nil || g.canli?.acik != nil {" in tpsl_k
+            and "g.canli == nil || g.canli?.simdiGirersen != nil {" in tpsl_k
+            and "SKTrainCanliSonucSatirlari(acik: g?.canli?.acik)" in sinyal_k),
+        ("12 canlı etiket çağrılıyor", all(f'AppLocale.t("sk.train.{a}"' in tum_kod for a in canli_anahtar)),
+        ("uzaklaşma eşiği ders sabiti AWAY", 'if let away = baglam.ders.sabitler["AWAY"]?.deger.sayi {' in bol_canli
+            and "SKSayi.sayi(away, hane: 2, dil: dil)" in bol_canli),
+    ):
+        if not kosul:
+            h.append(f"T17 CANLI SATIR: {ad} yok")
+        else:
+            t17 += 1
+    say["t17"] = t17
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -851,7 +899,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 
