@@ -1,3 +1,15 @@
+## 2026-10-29 · iOS Blok 534-d2 — yeniden iniş denetimi DÜZELT (D3′ · N1 · neden rengi) · dal `sk-534-kayip-r2` · Server `sk-534c-metin` 6b2b3292 (Onay 163 mühürlü) · orkestra f8fb8079
+
+- **D3′ (çizildi):** P05 defter satırına `delayC` («n mum») ve İŞARET ÖTESİ `pastATR` («0,6x ATR») eklendi. Değer rengi karnedeki ORT. İŞARET ÖTESİ ile aynı `veri`. Ölçüldü: pilot kovalamayı hiçbir yerde amber boyamaz, karnenin KOVALAMA grubu da amber değil (canlı GİRİŞ GECİKMESİ'ndeki amber 534-c'nin iOS kararı, ayrı). **Pilot genişletmesi:** tur başına İŞARET ÖTESİ pilotta yok (pilot yalnız karne ortalaması :703); D3′ gerekçesiyle eklendi, R3 kanvasla birlikte pilota taşınacak. Denetimin (b) notu kapandı: `R` null ise satır düşmez, «—» yazar.
+- **P02 neden rengi:** pilot gibi K/Z işaretinden (`SKTrainPara.renk(netP1x)`, P02-T022:716), nedenden değil.
+- **D3 · «Sunucuda VAR, iOS çizmedi» (ölçüldü, `sonuc` anahtarları ↔ iOS okuması):**
+  - P05: `reason` (TP/SL/time; tur rozeti + R rengi söylüyor) · `sl tp riskP1x riskGrossP1x decP dir th` · `basaBas` (tur başına; karne ortalaması var) · `brutP1x/ucretP1x` (yalnız son tur `SKTurSonucu`, dolum satırları ücreti taşır) · kanvas `flagPct peak origin` (R3) · köken `cikisKaynagi cikisFiyatiKurali yaklasik`.
+  - P02: `bakiyeSonrasiP1x` (eğri R3) · `gecikmeMs` (karne ortalaması `etiket.kisiselSure`) · `girisFiyati/cikisFiyati` (dolum satırları) · zaman damgaları.
+  - P01: `nTpP1x nSlP1x rrN` (tur satırında; önizlemede var) · `t0/t1` (TIME, fark istemci hesabı olurdu).
+  - Orkestra kararı gerekir: hangileri tur satırına girecek, hangileri bilinçli R3.
+- **Onay 163:** TR 2/2 ONAY → Server 6b2b3292 ONAY_163 (sha256[:12] okuyucuyla aynı: `2d12be9c3265` · `f2d758f9e379`), `onaysiz.tr` boş; Server-533 3 süit **157/157**. EN `p05.mum` «1 candles» DÜZELT → çoğul (`_one/_other`, Onay 164) **yapılmadı** → `../DEVIR-534.md` «534-d2».
+- **N1 nöbet:** T19 9 → **12** koşul: defter satırı İÇİNDE sıra tablosu (etiket↔alan), enter/pass dalı literal, renk rolü, `olay` sunucunun cümlesi. Mutantlar Y1–Y9 + karşılıklı anahtar takası + 5 D3′ mutantı. **Kapsam notu:** nöbet kaynak metnini okur; her mutant bir literal/sıra koşuluna çarpar, anlamsal doğruluğu derleme + Server sayıları + kare verir.
+
 ## 2026-10-29 · iOS Blok 534-d1 — iniş denetimi DÜZELT (D1 · D2 · D3 · nöbet) · dal `sk-534-kayip-r2` · Server `sk-534c-metin` 22763cd9 (Onay 162 bekliyor) · orkestra 10ab5e56
 
 - **D1 (çizildi):** `SKDefter` P05 kapanan tur satırı — GECİK. `delayS` · `pct`% · STOP `stopATR`x · ATR $`atr` · `R` (bırakılan turda «bıraktın» + BIRAKTIKTAN SONRA en çok `after` · son `endATR`x ATR; kaçırılan tur pilot gibi satırsız, rozet söyler) · P02 kapanan işlem satırı — yön · `riskYuzde`% · ATR $`atr` · `neden` + BAŞA BAŞ HAREKETİ (`basaBas.hareket/yuzde/atrKati`, P01 plan rolüyle aynı söz ve biçim). Hepsi sunucunun `sonuc`u; hesap yok.
