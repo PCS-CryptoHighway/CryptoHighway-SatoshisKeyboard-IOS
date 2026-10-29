@@ -43,13 +43,9 @@ extension SKTrainTurDurumu {
 
     /// Rozet rengi: açık tur vurgu, bekleyen amber; biten soluk. Kaçırma ve
     /// VOID oyuncu hatası DEĞİLDİR (KARAR 9b) → kırmızı değil, soluk.
-    var renk: Color {
-        switch self {
-        case .acik: return .rdlVurgu
-        case .bekliyor: return .rdlAmber
-        case .kapandi, .kacirildiGecerli, .kacirildiHata, .void: return .rdlSoluk
-        }
-    }
+    /// Blok 534-d7 N3: tablo TEK — saf `SKDefterSunum.durumRolu` (davranış nöbeti fikstürle bağlar) → rol rengi
+    /// (`SKDefterRol.renk`, plan §0.3). İkinci kopya yok.
+    var renk: Color { SKDefterSunum.durumRolu(self).renk }
 
     /// Tur bitti mi (buradan çıkış yok — Server `TERMINAL_TUR_DURUMLARI`).
     var bittiMi: Bool { self != .acik && self != .bekliyor }

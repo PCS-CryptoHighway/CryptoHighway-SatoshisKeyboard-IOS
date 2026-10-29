@@ -1186,8 +1186,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     HANE = {
         "p05Satirlari": ("SKSayi.sayi(Double(mum), hane: 0, dil: dil)", "SKSayi.carpan(stopATR, dil: dil, hane: 1...1)",
                          "SKSayi.sayi(atr, hane: atr >= 100 ? 0 : 2, dil: dil)", "SKSayi.sayi($0, hane: 2...2, dil: dil, isaretli: true)",
-                         "SKSayi.carpan(pastATR, dil: dil, hane: 1...1)", "SKSayi.sayi(after, hane: 2, dil: dil)",
-                         "SKSayi.carpan(endATR, dil: dil, hane: 2...2)", "SKSayi.sayi($0, hane: 0, dil: dil)"),
+                         "SKSayi.carpan(pastATR, dil: dil, hane: 1...1)", "SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: true)",
+                         "SKSayi.sayi(endATR, hane: 2...2, dil: dil, isaretli: true)", "SKSayi.sayi($0, hane: 0, dil: dil)"),
         "p01Satirlari": ("SKSayi.sayi(a, hane: 2, dil: dil)", "SKSayi.sayi(b, hane: 2, dil: dil)", "SKSayi.sayi(rrG, hane: 2, dil: dil)",
                          "SKSayi.sayi(atr, hane: 0, dil: dil)"),
         "p02Satirlari": ("SKSayi.sayi(riskYuzde, hane: 1, dil: dil)", "SKSayi.sayi(atr, hane: 0, dil: dil)"),
@@ -1276,8 +1276,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             ('s["pct"]', ('s["pct"]?.sayi.map { yuzde(SKSayi.sayi($0, hane: 0, dil: dil), dil: dil) } ?? "—"',)),
             ('"STOP "', ("SKSayi.carpan(stopATR,",)), ('"ATR $"', ("SKSayi.sayi(atr,",)),
             ('"sk.train.p05.isaretOtesi"', ("SKSayi.carpan(pastATR,", "rol: .veri")),
-            ('"sk.train.p05.enCok"', ('soz.t("sk.train.p05.enCok", "max") + " " + SKSayi.sayi(after, hane: 2, dil: dil)',
-                                      'soz.t("sk.train.p05.son", "end") + " " + SKSayi.carpan(endATR, dil: dil, hane: 2...2) + " ATR"')),
+            ('"sk.train.p05.enCok"', ('soz.t("sk.train.p05.enCok", "max") + " " + SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: true)',
+                                      'soz.t("sk.train.p05.son", "end") + " " + SKSayi.sayi(endATR, hane: 2...2, dil: dil, isaretli: true) + "x ATR"')),
             ('"R"', ("R.map { SKSayi.sayi($0, hane: 2...2",))))
             and "rol: R.map(yonRolu) ?? .soluk" in p05_defter and "let mum = Int(delayC)" in p05_defter
             and 'if mode == "pass" {' in p05_defter and 'let R = s["R"]?.sayi' in p05_defter
@@ -1343,7 +1343,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                 ('"STOP "', ('"STOP " + SKSayi.carpan(stopATR, dil: dil, hane: 1...1)',)),
                 ('"ATR $"', ('"ATR $" + SKSayi.sayi(atr, hane: atr >= 100 ? 0 : 2, dil: dil)',)),
                 ('"sk.train.p05.isaretOtesi"', ("SKSayi.carpan(pastATR, dil: dil, hane: 1...1)",)),
-                ('"sk.train.p05.enCok"', ("SKSayi.sayi(after, hane: 2, dil: dil)", "SKSayi.carpan(endATR, dil: dil, hane: 2...2)")),
+                ('"sk.train.p05.enCok"', ("SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: true)", 'SKSayi.sayi(endATR, hane: 2...2, dil: dil, isaretli: true) + "x ATR"')),
                 ('"R"', ("SKSayi.sayi($0, hane: 2...2, dil: dil, isaretli: true)",))))
             and sira(p01_defter, (
                 ('"TP/SL "', ("SKSayi.sayi(a, hane: 2, dil: dil)", "SKSayi.sayi(b, hane: 2, dil: dil)")),

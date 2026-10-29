@@ -25,7 +25,7 @@
 //
 //  ═══ PİLOT ATIFLARI ═══════════════════════════════════════════════════════
 //  P05-T030: :635 kapanış kartı başı (ok · rozet GREEN/RED/LET GO/NO DECISION · `sebep(r)`), :625 `sebep`,
-//  :647 `delayC` mum, :651 BREAK-EVEN MOVE, :652 AFTER YOU LET GO, :663–664 defter sütunları
+//  :647 `delayC` mum, :652 BREAK-EVEN MOVE, :653 AFTER YOU LET GO (`f2` işaretli), :663–664 defter sütunları
 //  (GECİK. · % · STOP · ATR · NET R / bıraktın), :703 İŞARET ÖTESİ veri rengi, :355 `mmss` floor.
 //  P01-T024: :666 açık bilet LOCKED/KİLİTLİ (`rozet veri`), :667 `{res} HIT` (`up`/`dn`), :694–697 defter
 //  (TP/SL · R:R · ⇥ vurgu/dn · ATR veri · NET · SÜRE soluk).
@@ -199,8 +199,8 @@ enum SKDefterSunum {
         return (durumRozeti, nil)
     }
 
-    /// Durum rozeti rengi (`SKTrainTurDurumu.renk` ile aynı tablo): açık vurgu · bekleyen amber · biten soluk
-    /// (kaçırma ve VOID oyuncu hatası DEĞİLDİR, KARAR 9b).
+    /// Durum rozeti rolü — TEK tablo (Blok 534-d7 N3: `SKTrainTurDurumu.renk` artık bundan türer, kopya yok):
+    /// açık vurgu · bekleyen amber · biten soluk (kaçırma ve VOID oyuncu hatası DEĞİLDİR, KARAR 9b).
     static func durumRolu(_ d: SKTrainTurDurumu) -> SKDefterRol {
         switch d {
         case .acik: return .vurgu
@@ -239,12 +239,13 @@ enum SKDefterSunum {
         ])]
     }
 
-    // MARK: P05 · kapanan turun pilot defter sütunları (P05-T030:663–664) + kart (:635 · :647 · :651 · :652 · :703)
+    // MARK: P05 · kapanan turun pilot defter sütunları (P05-T030:663–664) + kart (:635 · :647 · :652 · :653 · :703)
 
     /// Yön oku · GECİK. (`mmss(delayS)` floor) · mum (`delayC`, one/other) · % (`Math.round(pct)`, veri; null «—») ·
     /// STOP (`f1` 1 hane, x) · ATR $ (`atrUsd`: ≥ 100 → 0 hane, yoksa 2; veri) · enter: NET R (`f2`, işaret rengi;
     /// Server `R` null → «—») / pass: bıraktın (soluk). Altında neden (:625 `sebep`), İŞARET ÖTESİ (`pastATR`, karne ile aynı
-    /// veri rengi; dersin ölçüsü, D3′ istisnası), enter: BAŞA BAŞ HAREKETİ (:651), pass: BIRAKTIKTAN SONRA en çok · son (:652).
+    /// veri rengi; dersin ölçüsü, D3′ istisnası), enter: BAŞA BAŞ HAREKETİ (:652), pass: BIRAKTIKTAN SONRA en çok · son (:653,
+    /// `f2(r.after)` · `CK.kx(f2(r.endATR))`: iki hane, İŞARETLİ — sıfıra yuvarlanan işaretsiz; Blok 534-d7 N2).
     static func p05Satirlari(_ sonuc: [String: SKHamJSON]?, turSuresiMs: Double?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
         guard let s = sonuc, s["ders"]?.metinDegeri == "P05", let mode = s["mode"]?.metinDegeri,
               mode == "enter" || mode == "pass",
@@ -280,8 +281,8 @@ enum SKDefterSunum {
         }
         if mode == "pass", let after = s["after"]?.sayi, let endATR = s["endATR"]?.sayi {
             satirlar.append(.kotasyon(etiket: soz.t("sk.train.p05.birakSonrasi", "AFTER YOU LET GO"),
-                                      deger: soz.t("sk.train.p05.enCok", "max") + " " + SKSayi.sayi(after, hane: 2, dil: dil)
-                                          + " · " + soz.t("sk.train.p05.son", "end") + " " + SKSayi.carpan(endATR, dil: dil, hane: 2...2) + " ATR",
+                                      deger: soz.t("sk.train.p05.enCok", "max") + " " + SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: true)
+                                          + " · " + soz.t("sk.train.p05.son", "end") + " " + SKSayi.sayi(endATR, hane: 2...2, dil: dil, isaretli: true) + "x ATR",
                                       rol: .govde))
         }
         return satirlar
@@ -369,9 +370,9 @@ enum SKDefterSunum {
         }
     }
 
-    /// Pilot P05-T030:651 `+$d · p% · x ATR` (ATR yoksa iki parça); P02 aynı biçim (`basaBas{hareket,yuzde,atrKati}`).
+    /// Pilot P05-T030:652 `+$d · p% · x ATR` (ATR yoksa iki parça); P02 aynı biçim (`basaBas{hareket,yuzde,atrKati}`).
     static func basaBasMetni(_ b: (d: Double, p: Double, x: Double?), dil: SKParaDili) -> String {
-        // Yüzde PnL yüzdesi değil, başa baş HAREKETİNİN yüzdesi (pilot :651 `p%`) — `sk_pnl_renk` R4b: tutarla ayrı satırda.
+        // Yüzde PnL yüzdesi değil, başa baş HAREKETİNİN yüzdesi (pilot :652 `p%`) — `sk_pnl_renk` R4b: tutarla ayrı satırda.
         let g = yuzde(SKSayi.sayi(b.p, hane: 2, dil: dil), dil: dil)
         var parca = [SKSanalDolar.pnl(b.d, dil: dil), g]
         if let x = b.x { parca.append(SKSayi.carpan(x, dil: dil) + " ATR") }
