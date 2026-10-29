@@ -76,7 +76,11 @@ private struct SKDefterTuru: View {
                         .foregroundStyle(SKTrainPara.renk(net))
                         .skTekSatir()
                 }
-                SKRozet(metin: tur.durum.metin, renk: tur.durum.renk, bicim: .cerceve)
+                let rozet = SKDefterTurRozeti(tur: tur)
+                SKRozet(metin: rozet.metin, renk: rozet.renk, bicim: .cerceve)
+                if let k = rozet.kacirma {
+                    SKRozet(metin: k.metin, renk: k.renk, bicim: .cerceve)
+                }
             }
             if let p01 = SKP01DefterSatiri(sonuc: tur.sonuc) {
                 p01
@@ -101,6 +105,56 @@ private struct SKDefterTuru: View {
 
     private var fundingSatirlari: [[String: SKHamJSON]] {
         (tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\.nesneDegeri)
+    }
+}
+
+/// Defter tur başlığı rozeti — her ders KENDİ pilotunun tur başına sonuç rozeti baytını alır (Blok 534-d5 Z; rol
+/// kuralı: aynı rol, her ders kendi pilot baytı). Ders kapısı tablosu (DURUM 534-d5):
+///  · P05 kapanış kartı başı (P05-T030:635): `enter` → net ≥ 0 GREEN/YEŞİL (`up`) · net < 0 RED/KIRMIZI (`dn`);
+///    `pass` → LET GO/BIRAKTIN (soluk); `missed` → NO DECISION/KARAR YOK (soluk). Net = sunucunun `netP1x`i (pilot `r.pnl`
+///    = `h.net`, :348); işaret istemcide hesaplanmaz, okunur.
+///  · P01 tur bileti rozeti (P01-T024:667): kapanan tur `{res} HIT`/`{res} GELDİ`, TP `up` · SL `dn` (`res` sunucunun).
+///  · P02 ve öbür dersler: pilotta tur başına sonuç rozeti yok (P02-T022:711-718 defter satırı rozetsiz) → durum rozeti.
+///  · Açık/bekleyen/VOID tur her derste durum rozeti (pilot :635 yalnız biten turu çizer).
+/// Kaçırma türü (KARAR 42 d, `KACIRILDI_HATA/GECERLI`) P05 pilotunda yok ama ürün kararı: eksiltme yasak → P05 kaçırılan
+/// turda pilot rozetinin yanında ikinci rozet olarak kalır.
+struct SKDefterTurRozeti {
+    let metin: String
+    let renk: Color
+    let kacirma: (metin: String, renk: Color)?
+
+    init(tur: SKTrainTurDTO) {
+        let s = tur.sonuc
+        let ders = s?["ders"]?.metinDegeri
+        if ders == "P05", let mode = s?["mode"]?.metinDegeri {
+            if mode == "enter", tur.durum == .kapandi, let net = tur.netP1x {
+                if net >= 0 {
+                    (metin, renk) = (AppLocale.t("sk.train.p05.yesil", value: "GREEN"), Color.rdlVeri)
+                } else {
+                    (metin, renk) = (AppLocale.t("sk.train.p05.kirmizi", value: "RED"), Color.rdlZarar)
+                }
+                kacirma = nil
+                return
+            }
+            if mode == "pass", tur.durum == .kapandi {
+                (metin, renk) = (AppLocale.t("sk.train.p05.biraktin", value: "let go").buyukHarf(.dil), Color.rdlSoluk)
+                kacirma = nil
+                return
+            }
+            if mode == "missed", tur.durum == .kacirildiHata || tur.durum == .kacirildiGecerli {
+                (metin, renk) = (AppLocale.t("sk.train.p05.kararYok", value: "NO DECISION"), Color.rdlSoluk)
+                kacirma = (tur.durum.metin, tur.durum.renk)
+                return
+            }
+        }
+        if ders == "P01", tur.durum == .kapandi, let res = s?["res"]?.metinDegeri, res == "TP" || res == "SL" {
+            metin = String(format: AppLocale.t("sk.train.p01.vurdu", value: "%@ HIT"), res)
+            renk = res == "TP" ? Color.rdlVeri : Color.rdlZarar
+            kacirma = nil
+            return
+        }
+        (metin, renk) = (tur.durum.metin, tur.durum.renk)
+        kacirma = nil
     }
 }
 

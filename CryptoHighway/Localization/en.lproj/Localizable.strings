@@ -5256,6 +5256,9 @@
 "sk.train.p05.sebep.time" = "time %@";
 "sk.train.p05.sebep.back" = "back at start";
 "sk.train.p05.sebep.expired" = "no decision in %@";
+"sk.train.p05.kirmizi" = "RED";
+"sk.train.p05.kararYok" = "NO DECISION";
+"sk.train.p01.vurdu" = "%@ HIT";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
