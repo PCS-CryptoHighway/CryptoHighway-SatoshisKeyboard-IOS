@@ -75,13 +75,13 @@ private enum KB {
     }
 }
 
-/// Bölüm başlığı (pilot `kart-bas`): etiket rolü, karne kartının içinde.
+/// Bölüm başlığı (pilot `kart-bas`, düz metin): satır rolü, karne kartının içinde.
 private struct SKKarneBasligi: View {
     let metin: String
 
     var body: some View {
         Text(verbatim: metin)
-            .rdlYazi(.etiket)
+            .rdlYazi(.satirMetni)
             .foregroundStyle(Color.rdlMetin)
             .skTekSatir()
     }

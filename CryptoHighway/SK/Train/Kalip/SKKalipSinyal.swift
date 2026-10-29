@@ -233,8 +233,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
                 if let ms = g?.giris?.bitisMs {
                     let bitis = Date(timeIntervalSince1970: ms / 1000)
                     TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                        // Geri sayım bir DEĞERDİR (son dakika amber) → değer rolü; etiket rolü yalnız soluk.
                         Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: an.date)))
-                            .rdlYazi(.etiket)
+                            .rdlYazi(.satirMetni)
                             .monospacedDigit()
                             .foregroundStyle(bitis.timeIntervalSince(an.date) > 60 ? Color.rdlSoluk : Color.rdlAmber)
                             .skTekSatir()

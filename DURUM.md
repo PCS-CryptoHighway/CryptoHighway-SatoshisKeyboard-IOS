@@ -6,7 +6,9 @@
 - **Çizilmeyen (sunucuda alan yok, uydurma yok):** P05 «TODAY/BUGÜN» · P01 defter TIME sütunu (istemci t1−t0 hesaplamaz; aralık satırı zaten var) · P03 açık işin ayrı ücreti («· açık −$x») · P01 `hr be beNo yaklasik` (cümlede) · P02 `egri` çizimi (R3).
 - **Nöbet:** `sk_train_guard` **T18** (7 koşul: aritmetik 0 · `SKKarne` sunucu karnesiyle · 28 etiket · okunan alanlar `p01Karne`/`p05Karne`/`cagriKarnesi`te · P01 defter `sonuc` alanları) → ✅; `sk_train_mutasyon` **139/139** (+8 T18).
 - **Denetim notları:** (1) `yeniSeferSatiri` açılış anı geçince `nil` + oynatıcı açılış anında dersi bir kez yeniden okur (`acilistaYenile`) · (2) START 409 `.ertesiGun` → ders yeniden okunur · (3) `acilis` çözülemezse satır genel LESSON_LOCKED cümlesine düşer («Not yet: the condition is written above.» — ertesi gün için yanlış ipucu); yeni TR gerektirdiği için kod değişmedi, **açık not**. (4) Bölge iç alanları zorunlu → biri eksik gelirse tüm `gorunurDurum` sessiz düşer (kırılganlık notu). (6) `utcAn` her çağrıda `DateFormatter` kurar; `SKOgretmenCumlesi` opacity 0'da yer kaplar (R3). EN tarih örneği «Oct 31 at 00:00».
-- **Build:** Debug sim **BUILD SUCCEEDED** (iki kez), Train uyarısı 0.
+- **Build:** Debug sim **BUILD SUCCEEDED** (üç kez), Train uyarısı 0.
+- **Tam nöbet** (`SK_SUNUCU_WORKTREE=Server-534`): ilk koşu 2 kırmızı → düzeltildi → **500/500 ✅**. (a) `tr_etiket_kopyasi` E3 `sk.train.p01.rrNet` «R:R · NET» (534-c'den) → gerekçeli `ISTISNA` (pilot TR baytı, Onay 159, Server TERIM_AYNI); mutasyon 12/12. (b) `sk_etiket_rengi` E1: P04 kalan süre geri sayımı amber (534-c) + yeni P01 defter satırı / karne başlığı `.etiket` rolünde soluk değildi → değer rolü `.satirMetni` (etiket rolü yalnız soluk).
+- **Ölçülemedi / yapılmadı:** sim karesi EN+TR + M0 yan yana · deneyim kabulü dört başlık · Onay 160 mührü · iOS push → `../DEVIR-534.md` «534-e».
 
 ## 2026-10-29 · iOS Blok 534-d — T17 canlı satır nöbeti + mutantlar · Onay 159 mührü · dal `sk-534-kayip-r2` · Server `sk-534c-metin` fd3dde9c · orkestra 10ab5e56
 

@@ -128,6 +128,9 @@ ISTISNA = {
     # iOS Blok 363 (KARAR 115 S3): cüzdan hareket satırının zamanı "%@ UTC" — UTC saat dilimi adıdır, çevrilecek
     # söz yok; TR'de `dayLedger.clock.day` «00:00 UTC’de döner» emsali; web `ActivityRow` iki dilde aynı.
     "uyanis.cuzdan.hareket.an": "UTC saat dilimi adı + sayı; iki dilde aynı (dayLedger.clock.* emsali)",
+    # iOS Blok 534-e: pilot P01-T024:101 `data-tr="R:R · NET"` — terim satırı (oran + «NET», Türkçede de NET);
+    # Onay 159 ONAY, Server `sk-train-etiket` TERIM_AYNI aynı istisna.
+    "sk.train.p01.rrNet": "R:R · NET terim satırı; pilot TR baytı aynı, Onay 159 (Server TERIM_AYNI)",
 }
 
 # ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──
