@@ -843,7 +843,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and 'baglam.turAc(["cizim": .nesne(["a": .sayi(a), "b": .sayi(b), "dokunus": .mantik(dokunus)])])' in bol
             and cizim_alan == ["a", "b", "dokunus"]),
         ("fiyat yalnız grafik ölçeğinden", bol.count("cevirici.fiyat(") == 2
-            and "SKFiyatGrafigi(sembol: s, cizgiler: cizgiler, cevirici: cevirici)" in bol
+            and "SKFiyatGrafigi(sembol: s, cizgiler: cizgiler, cevirici: cevirici, fiyatEkseniOlceklenir: false)" in bol
             and "seri.coordinateToPrice(coordinate:" in grafik_k and "cevirici?.coordinator = context.coordinator" in grafik_k),
         ("bölgeler gorunurDurum'dan", "SKTrainBolgeGorunurDurumu($0.gorunurDurum)" in bol and "durumVerisi" not in bol),
         ("bölge alanları Server'la birebir", ic_alan is not None and len(ic_alan) >= 10
