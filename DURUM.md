@@ -12,10 +12,15 @@
 |---|---|---|---|---|
 | P05 | `reason` | P05-T030:625 `sebep(r)` · :635 kart başı (`.lab`) | yok (rozet yalnız durum) | **ÇİZ** — defter satırı sağ, etiket ailesi büyük harf soluk; yeni `p05.sebep.{target,stop,time}`, time = ders sabiti ROUND_MS (pilot `mmss`) |
 | P05 | `dir` | :635 ve :664 `oklar(r.dir)` ▲/▼ | yok | **ÇİZ** — satır başında ▲/▼ |
-| P05 | `basaBas` | :652 BREAK-EVEN MOVE (`enter`) | yok (karne ortalaması var) | **ÇİZ** — `sk.terminal.karne.basaBas` + `basaBasMetni`, `veri` (P02 satırı emsali) |
-| P05 | `brutP1x` · `ucretP1x` | :651 GROSS · FEE (kart yalnız son tur, :629) | VAR — `SKTurSonucu` (son kapanan tur) | çizili |
-| P05 | NET $ · R | :651 | VAR — tur başlığı $ + satır R | çizili |
+| P05 | `basaBas` | :651 BREAK-EVEN MOVE (`enter`) (534-d4 R4: :652 yazılmıştı) | yok (karne ortalaması var) | **ÇİZ** — `sk.terminal.karne.basaBas` + `basaBasMetni`, `veri` (P02 satırı emsali) |
+| P05 | `brutP1x` · `ucretP1x` | :650 GROSS · FEE (534-d4 R4: :651 yazılmıştı; kart yalnız son tur, :629) | VAR — `SKTurSonucu` (son kapanan tur) | çizili |
+| P05 | NET $ · R | :650 (534-d4 R4: :651 yazılmıştı) | VAR — tur başlığı $ + satır R | çizili |
 | P05 | `delayC` · DELAY · % · STOP · ATR | :647–649, :664 | VAR (534-d1/d2) | çizili |
+| P05 | `pastATR` (İŞARET ÖTESİ, tur başına) | **tur başına yok** — yalnız karne ortalaması :703 `AVG PAST FLAG` | VAR (534-d2) | **istisna (pilot genişletmesi, 534-d4 K2-2)** — D3′ kararıyla (yeniden iniş denetimi: kovalamanın tur başına ölçüsü) çizili kalır; karne ile aynı biçim/renk (`carpan` 1 hane + ` ATR`, `veri`); pilota R3 kanvasla birlikte taşınacak. K2 kuralının tek adlı istisnası |
+| P05 | `reason` `back` · `expired` (kaçırılan tur) | :625 `sebep` + :635 kart başı (NO DECISION), `close('missed', …)` :391-392 | yok (rozet yalnız KAÇIRILDI) | **ÇİZ (534-d4 K2-1)** — `SKP05KacirmaSatiri`, aynı `SKP05NedenSatiri`; `expired` = FLAG_MS; Onay 165 |
+| P05 | `kacirma` (hata/geçerli) | :635 rozet NO DECISION | VAR — tur rozeti `kacirildiHata/Gecerli` | çizili (534-d4 K2-2 satırı) |
+| P02 | `kacirma` | :714 «Missed · valid/error» (`missTxt` :409) | VAR — rozet `kacirildiHata/Gecerli` | çizili (534-d4 K2-2 satırı) |
+| P01 | NET $ (satır başına) | :697 `sg(r.pnl)` `cls` | VAR — tur başlığı | çizili (534-d4 K2-2 satırı) |
 | P05 | `sl` `tp` (fiyat) | tur başına yok (kart STOP mesafesini ATR katıyla yazar :649) | — | R3 |
 | P05 | `riskP1x` `riskGrossP1x` | yalnız canlı :618 | — | R3 |
 | P05 | `decP` `th` | basabas girdisi / kanvas :503; yazı yok | — | R3 |

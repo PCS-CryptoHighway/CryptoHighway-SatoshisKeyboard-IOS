@@ -76,7 +76,7 @@ struct SKTrainPlanSatirlari: View {
         "1 : " + SKSayi.sayi(x, hane: 2, dil: AppLocale.paraDili)
     }
 
-    /// Pilot P05-T030:652 `+$d · p% · x ATR` (ATR yoksa iki parça).
+    /// Pilot P05-T030:651 `+$d · p% · x ATR` (ATR yoksa iki parça).
     static func basaBasMetni(_ b: (d: Double, p: Double, x: Double?)) -> String {
         let dil = AppLocale.paraDili
         let g = SKSayi.sayi(b.p, hane: 2, dil: dil)

@@ -1046,7 +1046,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and re.search(r"\bolay:\s*bolgeOlayCumlesi\(", ts_yorumsuz(oku(sunucu / "src/features/sk-train/kalip.kayit.ts") or ""))
             and re.search(r"\bbirakSonrasiAtr:\s*\(", tpsl_ts)),
         # Blok 534-d3 · orkestra K2: tur başına görünüm pilotun tur başına çizdiği alanı çizer (tablo DURUM 534-d3).
-        ("K2 P05 yön · neden · başa baş + P01 SÜRE (pilot :635/:664 · :625 · :652 · P01:697)",
+        ("K2 P05 yön · neden · başa baş + P01 SÜRE (pilot :635/:664 · :625 · :651 · P01:697)",
             'let dir = s["dir"]?.sayi else { return nil }' in p05_defter and "long = dir > 0" in p05_defter
             and 'Text(verbatim: long ? "▲" : "▼")' in p05_defter
             and 'neden = Self.nedenMetni(s["reason"]?.metinDegeri, turSuresi: turSuresi)' in p05_defter

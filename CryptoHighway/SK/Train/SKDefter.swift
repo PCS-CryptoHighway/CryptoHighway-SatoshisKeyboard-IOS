@@ -151,11 +151,11 @@ private struct SKP01DefterSatiri: View {
 }
 
 /// P05 kapanan turun pilot defter sütunları (P05-T030:663–664): GECİKME · % · STOP · ATR · NET R
-/// (bırakılan turda «bıraktın» + BIRAKTIKTAN SONRA en çok · son, :653) + kapanış kartının mum sayısı
+/// (bırakılan turda «bıraktın» + BIRAKTIKTAN SONRA en çok · son, :652) + kapanış kartının mum sayısı
 /// (:647 `delayC` mum) ve İŞARET ÖTESİ (`pastATR`, dersin ölçüsü; Blok 534-d2). Değer rengi karnedeki ORT. İŞARET
 /// ÖTESİ ile aynı `veri` (pilot :703 `dd.veri`; pilot kovalamayı hiçbir yerde amber boyamaz).
 /// Blok 534-d3 (orkestra K2 — tur başına görünüm pilotun tur başına çizdiği alanı çizer): yön oku (:635/:664
-/// `oklar(r.dir)`), kapanış kartı nedeni (:625 `sebep(r)`, kart başı etiketi) ve BAŞA BAŞ HAREKETİ (:652, yalnız `enter`).
+/// `oklar(r.dir)`), kapanış kartı nedeni (:625 `sebep(r)`, kart başı etiketi) ve BAŞA BAŞ HAREKETİ (:651, yalnız `enter`).
 /// Hepsi sunucunun `sonuc`u (`p05Kaydi` + kapanış); istemci hesaplamaz. Kaçırılan tur pilotta
 /// deftere girmez (:660) — durum rozeti söyler; nedeni `SKP05KacirmaSatiri` (Blok 534-d4 K2-1).
 private struct SKP05DefterSatiri: View {
