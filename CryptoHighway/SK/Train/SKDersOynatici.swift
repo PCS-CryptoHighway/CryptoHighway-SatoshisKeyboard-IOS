@@ -19,7 +19,8 @@
 //    gönderilirse AYNI anahtar gider (sunucu aynı turu 200 döner); sunucu
 //    cevap verdiyse (başarı ya da 409/400) anahtar düşer.
 //  · WS yok (plan §0): tazeleme = öne geliş + sıradaki tur anı + açık turda
-//    15 sn. Uygulama kapalıyken tur sunucuda kapanır; açılışta karne gelir.
+//    15 sn. Uygulama kapalıyken tur sunucuda kapanır; açılışta karne gelir:
+//    kart `bitti` ise son biten seferin karnesi + defteri + YENİ SEFER (`SKSonSefer`, Brif 537).
 //  · OFFLINE (409 `MARKET_OFFLINE`): yeni tur açılmaz, açık tur sunucuda
 //    sürer — şerit tek satır söyler, defter durur.
 //
@@ -66,13 +67,29 @@ final class SKDersOynaticiDurumu {
             let d = try await SKTrainServisi.ortak.ders(dersId)
             ders = d
             yukleme = .acik
-            if d.kart.oyuncuDurumu == .devam, sefer == nil {
-                await seferiGetir()
-            } else if let s = sefer {
-                await tazele(s.id)
+            // Brif 537: kart `bitti` → son biten seferin karnesi + defteri (önceden yalnız START gelirdi).
+            switch SKSonSefer.acilis(d.kart.oyuncuDurumu, seferVar: sefer != nil) {
+            case .acikSefer: await seferiGetir()
+            case .sonBitenSefer: await sonBitenSeferiGetir()
+            case .baslat: break
+            case nil: if let s = sefer { await tazele(s.id) }
             }
         } catch {
             yukleme = .init(trainHatasi: error)
+        }
+    }
+
+    /// Brif 537: `GET /ilerleme` → dersin son biten seferi (`SKSonSefer.kimlik`) → `GET /sefer/:id`.
+    /// Ses yok (geçiş değil, geçmiş). Okunamazsa START kalır, sebep tek satır (`hata`).
+    private func sonBitenSeferiGetir() async {
+        do {
+            let i = try await SKTrainServisi.ortak.ilerleme()
+            guard let id = SKSonSefer.kimlik(i.seferler, dersId: dersId, an: SKM3Istemci.an) else { return }
+            let s = try await SKTrainServisi.ortak.sefer(id)
+            guard sefer == nil else { return }
+            RDLMotion.akici(RDLMotion.reveal) { sefer = s }
+        } catch {
+            hata = SKTrainHatasi.sinifla(error)
         }
     }
 

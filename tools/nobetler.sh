@@ -528,7 +528,8 @@ fi
 # 2026-10-29 · iOS Blok 534-d6 (orkestra f8fb8079, S/T/K): 500 + sk_defter_sunum_534_guard (defter saf sunum katmanı swiftc davranış sınavı: Server biçimli fikstür 25 tur EN+TR · P01/P02/P05 × enter/pass/missed/açık · elle beklenen parça tablosu pilot atfıyla · K kapısı SKDefter.swift yalnız çizer) = 501.
 # 2026-10-30 · iOS sk-lwc-dikey (orkestra 938ef051, KUYRUK başı · TF 2013 öncesi): 501 + lwc_dikey_guard (TradingChart fiyat ekseni sürüklemesi kapalı `price: false` · LWC tek kurucu · `handleScale` yeniden açan 0 · `autoScale: true` · gömülü LWC 4.0 JS çapası; mutasyon 8/8) = 502.
 # 2026-10-30 · iOS sk-lwc-dikey d1 (orkestra 938ef051, denetim NOT 1–2 · eksiltme yasak): sayı aynen 502 — lwc_dikey_guard yeniden yazıldı (TradingChart `fiyatEkseniOlceklenir` varsayılan açık = CH 1.3 · yalnız Train kalıpları `false` · L5 repo çapı `autoScale: false` 0; mutasyon 16/16).
-NOBET_TABANI=502
+# 2026-10-30 · iOS sk-537-biten-karne (orkestra 938ef051, Brif 537 · TF 2013 öncesi): 502 + sk_son_sefer_537_guard (oynatıcı açılışı saf katman `SKSonSefer` swiftc davranış sınavı: gerçek `/ilerleme` biçimli fikstür 18 örnek P01/P02/P03/P05 · Server son-sefer kuralına çivili · oynatıcı tam satır çapalı; mutasyon 17/17) = 503.
+NOBET_TABANI=503
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

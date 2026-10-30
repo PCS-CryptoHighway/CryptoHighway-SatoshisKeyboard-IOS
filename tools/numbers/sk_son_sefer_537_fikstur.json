@@ -1,0 +1,725 @@
+{
+ "kaynak": "dev DB cryptohighway_sk, test hesabi, 2026-10-30 13:22 UTC salt okuma + Server tur.service seferAc son-sefer kurali kenarlari",
+ "ornekler": [
+  {
+   "ad": "P01 gercek: yeni sefer acik (devam)",
+   "dersId": "P01",
+   "kart": "devam",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvuzjapg0015m6tecixu9fqx",
+      "dersId": "P01",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvu34hd20006m6teolbf89d0",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": {
+       "puan": null
+      }
+     },
+     {
+      "id": "cmvu33hht0004m6teyllqij5u",
+      "dersId": "P02",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtowk1j0007m6r0s13nuxht",
+      "dersId": "P04",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtos57p0002m6r0mye1xazz",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": {
+       "n": 10,
+       "w": 6,
+       "tp": 6,
+       "sl": 4
+      }
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "acikSefer",
+   "kimlik": "cmvtos57p0002m6r0mye1xazz"
+  },
+  {
+   "ad": "P01 08:11-16:05 hali: yalniz BITTI",
+   "dersId": "P01",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvu34hd20006m6teolbf89d0",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": {
+       "puan": null
+      }
+     },
+     {
+      "id": "cmvu33hht0004m6teyllqij5u",
+      "dersId": "P02",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtowk1j0007m6r0s13nuxht",
+      "dersId": "P04",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtos57p0002m6r0mye1xazz",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": {
+       "n": 10,
+       "w": 6,
+       "tp": 6,
+       "sl": 4
+      }
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "cmvtos57p0002m6r0mye1xazz"
+  },
+  {
+   "ad": "P03 gercek: BITTI",
+   "dersId": "P03",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvuzjapg0015m6tecixu9fqx",
+      "dersId": "P01",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvu34hd20006m6teolbf89d0",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": {
+       "puan": null
+      }
+     },
+     {
+      "id": "cmvu33hht0004m6teyllqij5u",
+      "dersId": "P02",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtowk1j0007m6r0s13nuxht",
+      "dersId": "P04",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtos57p0002m6r0mye1xazz",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": {
+       "n": 10,
+       "w": 6,
+       "tp": 6,
+       "sl": 4
+      }
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "cmvu34hd20006m6teolbf89d0"
+  },
+  {
+   "ad": "P02 gercek: acik sefer",
+   "dersId": "P02",
+   "kart": "devam",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvuzjapg0015m6tecixu9fqx",
+      "dersId": "P01",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvu34hd20006m6teolbf89d0",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": {
+       "puan": null
+      }
+     },
+     {
+      "id": "cmvu33hht0004m6teyllqij5u",
+      "dersId": "P02",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtowk1j0007m6r0s13nuxht",
+      "dersId": "P04",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtos57p0002m6r0mye1xazz",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": {
+       "n": 10,
+       "w": 6,
+       "tp": 6,
+       "sl": 4
+      }
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "acikSefer",
+   "kimlik": null
+  },
+  {
+   "ad": "P05 gercek: acik sefer",
+   "dersId": "P05",
+   "kart": "devam",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvuzjapg0015m6tecixu9fqx",
+      "dersId": "P01",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvu34hd20006m6teolbf89d0",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": {
+       "puan": null
+      }
+     },
+     {
+      "id": "cmvu33hht0004m6teyllqij5u",
+      "dersId": "P02",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtowk1j0007m6r0s13nuxht",
+      "dersId": "P04",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtos57p0002m6r0mye1xazz",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": {
+       "n": 10,
+       "w": 6,
+       "tp": 6,
+       "sl": 4
+      }
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "acikSefer",
+   "kimlik": null
+  },
+  {
+   "ad": "P02 iki biten: yeni bitti kazanir (liste eskisi onde)",
+   "dersId": "P02",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p02-eski",
+      "dersId": "P02",
+      "durum": "BITTI",
+      "bitti": "2026-10-28T09:00:00.000Z",
+      "karne": null
+     },
+     {
+      "id": "p02-yeni",
+      "dersId": "P02",
+      "durum": "BITTI",
+      "bitti": "2026-10-29T00:30:00.000Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p02-yeni"
+  },
+  {
+   "ad": "P05 IFLAS son: IFLAS da biten",
+   "dersId": "P05",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p05-iflas",
+      "dersId": "P05",
+      "durum": "IFLAS",
+      "bitti": "2026-10-30T12:00:00.000Z",
+      "karne": null
+     },
+     {
+      "id": "p05-bitti",
+      "dersId": "P05",
+      "durum": "BITTI",
+      "bitti": "2026-10-29T12:00:00.000Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p05-iflas"
+  },
+  {
+   "ad": "P05 baska dersin daha yeni bitisi sizmaz",
+   "dersId": "P05",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p03-yeni",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T15:00:00.000Z",
+      "karne": null
+     },
+     {
+      "id": "p05-tek",
+      "dersId": "P05",
+      "durum": "BITTI",
+      "bitti": "2026-10-29T12:00:00.000Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p05-tek"
+  },
+  {
+   "ad": "P01 VOID bitti=null en sonda (nulls last)",
+   "dersId": "P01",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p01-void",
+      "dersId": "P01",
+      "durum": "VOID",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "p01-bitti",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p01-bitti"
+  },
+  {
+   "ad": "P02 VOID bitti=null listede sonra: yine en sonda",
+   "dersId": "P02",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p02-bitti",
+      "dersId": "P02",
+      "durum": "BITTI",
+      "bitti": "2026-10-29T00:30:00.000Z",
+      "karne": null
+     },
+     {
+      "id": "p02-void",
+      "dersId": "P02",
+      "durum": "VOID",
+      "bitti": null,
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p02-bitti"
+  },
+  {
+   "ad": "P03 VOID daha yeni bitti: Server kurali VOID'i secer",
+   "dersId": "P03",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p03-void",
+      "dersId": "P03",
+      "durum": "VOID",
+      "bitti": "2026-10-30T11:00:00.000Z",
+      "karne": null
+     },
+     {
+      "id": "p03-bitti",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p03-void"
+  },
+  {
+   "ad": "P03 ACIK hic secilmez",
+   "dersId": "P03",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p03-acik",
+      "dersId": "P03",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "p03-bitti",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p03-bitti"
+  },
+  {
+   "ad": "P01 esit bitti: liste sirasi (acildi azalan) onde",
+   "dersId": "P01",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p01-a",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": null
+     },
+     {
+      "id": "p01-b",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p01-a"
+  },
+  {
+   "ad": "P02 kesirsiz ISO da cozulur",
+   "dersId": "P02",
+   "kart": "bitti",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "p02-kesirli",
+      "dersId": "P02",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": null
+     },
+     {
+      "id": "p02-duz",
+      "dersId": "P02",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:29Z",
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "sonBitenSefer",
+   "kimlik": "p02-duz"
+  },
+  {
+   "ad": "P05 biten yok",
+   "dersId": "P05",
+   "kart": "acik",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "baslat",
+   "kimlik": null
+  },
+  {
+   "ad": "P04 kilitli: START",
+   "dersId": "P04",
+   "kart": "kilitli",
+   "seferVar": false,
+   "ilerleme": {
+    "seferler": [],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": "baslat",
+   "kimlik": null
+  },
+  {
+   "ad": "P03 ekranda sefer var: acilis yok (tazele)",
+   "dersId": "P03",
+   "kart": "bitti",
+   "seferVar": true,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvuzjapg0015m6tecixu9fqx",
+      "dersId": "P01",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvu34hd20006m6teolbf89d0",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": {
+       "puan": null
+      }
+     },
+     {
+      "id": "cmvu33hht0004m6teyllqij5u",
+      "dersId": "P02",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtowk1j0007m6r0s13nuxht",
+      "dersId": "P04",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtos57p0002m6r0mye1xazz",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": {
+       "n": 10,
+       "w": 6,
+       "tp": 6,
+       "sl": 4
+      }
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": null,
+   "kimlik": "cmvu34hd20006m6teolbf89d0"
+  },
+  {
+   "ad": "P01 ekranda sefer var + devam",
+   "dersId": "P01",
+   "kart": "devam",
+   "seferVar": true,
+   "ilerleme": {
+    "seferler": [
+     {
+      "id": "cmvuzjapg0015m6tecixu9fqx",
+      "dersId": "P01",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvu34hd20006m6teolbf89d0",
+      "dersId": "P03",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T10:15:06.000Z",
+      "karne": {
+       "puan": null
+      }
+     },
+     {
+      "id": "cmvu33hht0004m6teyllqij5u",
+      "dersId": "P02",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtoz8s1000bm6r0fx5omoel",
+      "dersId": "P05",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtowk1j0007m6r0s13nuxht",
+      "dersId": "P04",
+      "durum": "ACIK",
+      "bitti": null,
+      "karne": null
+     },
+     {
+      "id": "cmvtos57p0002m6r0mye1xazz",
+      "dersId": "P01",
+      "durum": "BITTI",
+      "bitti": "2026-10-30T05:11:28.349Z",
+      "karne": {
+       "n": 10,
+       "w": 6,
+       "tp": 6,
+       "sl": 4
+      }
+     }
+    ],
+    "dersler": [],
+    "kisiselSure": null
+   },
+   "acilis": null,
+   "kimlik": "cmvtos57p0002m6r0mye1xazz"
+  }
+ ]
+}
