@@ -1,3 +1,14 @@
+## 2026-10-30 · iOS Blok 535-a d1 — 0be12f46 tabanı · ek 4a/4b · Metal'li build · kareler + hang · orkestra 938ef051 (18:4x)
+
+- **Taban:** dal 0be12f46 (537) üstüne rebase; çakışma yalnız taban sayısı + DURUM tepesi. 537'nin `sonBitenSeferiGetir` okuma düşüşü de `hataYaz(…, .okuma)` hunisine bağlandı (`sk_son_sefer_537_guard` çapası; mutasyonu 17/17).
+- **4a okuma satırı tek yerde:** okuma düşüşü yalnız şeritte ve dokunulur (yeniden sorar; `SKTurDurumu.yenidenSor`). P03/P04 kartları sebebi tekrar yazmaz, «izleniyor» da demez. Okuma dönünce şerit satırı düşer (önce bayat kalıyordu). Yeniden sor artık her kalıpta var (eskiden yalnız P03/P04 kartında).
+- **4b karar tuşu tek haptik:** `SKAksiyonTusu.basisHaptigi` (varsayılan `true`; Train dışı değişmez). Train'in 7 karar tuşu `false` verir (P01 aç · P02 giriş · P03 ×3 · P05 gir/atla). Seçim tuşları (kat −/+ · risk çipi) karar değil, dokunulmadı.
+- **Nöbet:** `sk_train_rol_535a_guard` H/A genişledi · mutasyon **52/52** · `sk_train_mutasyon` **266/266** (T15/T16 + T15-tus-acik-saat çapaları) · `sk_train_guard` T15/T16 yeni sözleşme · tam nöbet **504/504** (taban 504 = 537'nin 503'ü + bu nöbet).
+- **Build:** Debug BUILD SUCCEEDED, **Metal dahil** (`EXCLUDED_SOURCE_FILE_NAMES` YOK; Metal Toolchain installed; `default.metallib` uygulamada). Önceki bayraklı build geçersiz sayıldı.
+- **Kareler** `karne/535a/metal/` (SK-535a, 402 pt): EN P01 tur 5/10 TP amber · ENTRY veri · SL zarar + TAKE-PROFIT amber · STOP-LOSS zarar · ENTRY $ veri (`en-p01`) · EN P03 karnesi: HELD sütunu veri · BACK sütunu zarar (`en-p03-karne`; 537 START'ı bitmiş seferi okuma kipinde açtı, yeni sefer yazılmadı) · TR P04: şerit geri sayımı 0:09 amber (≤ 60 sn), KIRILDI rozeti zarar (`tr-p04-geri-sayim`).
+- **Hang:** xctrace Time Profiler 34,6 sn (P01 açılışı + kaydırma, `--attach` PID): potential-hangs **0** · hang-risks **0** · ana iş parçacığı ~30,7 ms/s (sistem yükü 1 dk 150 iken). Trace `karne/535a/metal/p01.trace`.
+- **Ölçülemedi (kare):** P03 çağrı kartı (alt alta tuşlar) ve PATHS NOT TAKEN — kart yalnız açık seferde, çağrı canlı kırılım ister; yeni sefer açılmadı (yeni seferde biten çağrı olmaz) · P02 çip ızgarası (teklif yoktu) · P05 BIRAK + ≤ 60 sn (işaret yoktu) · 409 tek satır · okuma satırının dokunulması (okuma düşüşü üretilmedi) · haptik/ses (cihaz). Hepsi davranış/çağıran nöbetinde bağlı.
+
 ## 2026-10-30 · iOS Blok 535-a — R3 §7 Train rol süpürmesi (TP/ENTRY · geri sayım · TUTTU · karar sesi · tuş sığması · tek hata satırı · P05 BIRAK) · dal `sk-535a-rol` (b09b17a4'ten) · orkestra 938ef051
 
 - **Tek tablo:** `SK/Train/SKTrainRolSunum.swift` (saf, Foundation) + `SKTrainRolGorunumu.swift` (renk/hex/ses köprüsü). Kalıplar yalnız buradan okur.

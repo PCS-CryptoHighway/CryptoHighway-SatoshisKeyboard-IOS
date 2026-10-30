@@ -131,8 +131,8 @@ MUTANTLAR = [
     # 530-d1 TERSİNE: yerel saatle tuş kilidi artık 🔴 (cihaz saati sunucuyla hizalı değil).
     ("T15-tus-yerel-kilit", C, "        let sunucuKapadi = kapananTur == t.id\n",
      "        let sunucuKapadi = kapananTur == t.id || (bitis.map { SKTrainZaman.simdi(Date()) >= $0 } ?? false)\n"),
-    ("T15-tus-acik-saat", C, "boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {\n                            Task { await karar(t, Self.bekle) }",
-     "boy: .esnek(asgariYukseklik: 44), acik: !mesgul && (bitis?.timeIntervalSinceNow ?? 0) > 0) {\n                            Task { await karar(t, Self.bekle) }"),
+    ("T15-tus-acik-saat", C, "boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {\n                            Task { await karar(t, Self.bekle) }",
+     "boy: .esnek(asgariYukseklik: 44), acik: !mesgul && (bitis?.timeIntervalSinceNow ?? 0) > 0, basisHaptigi: false) {\n                            Task { await karar(t, Self.bekle) }"),
     ("T15-kapandi-yerel", C, "                aralikSatirlari(t, dil)\n                if sunucuKapadi {",
      "                aralikSatirlari(t, dil)\n                if bitis == nil { SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk) }\n                if sunucuKapadi {"),
     ("T15-409-unutulur", C, "        if kararHatasi == .pencereKapali { kapananTur = t.id }\n", ""),
