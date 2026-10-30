@@ -273,8 +273,9 @@ struct SKKalipBolge: SKKalipGorunumu {
     /// SINANMADI'ya geri sayım — sunucunun `bitisMs`i (istemci saat toplamaz); yalnız gösterim.
     private func kalanSure(_ bitis: Date?) -> some View {
         TimelineView(CountdownSchedule(deadline: bitis)) { an in
+            // Blok 535-a: geri sayım bir DEĞERDİR (P02'deki aynı anahtar gibi `.satirMetni`); rengi Train'in tek eşiği.
             Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: SKTrainZaman.simdi(an.date))))
-                .rdlYazi(.etiket)
+                .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))))
                 .skTekSatir()

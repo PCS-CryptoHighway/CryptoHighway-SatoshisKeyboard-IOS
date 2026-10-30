@@ -108,7 +108,7 @@ MUTANTLAR = [
     ("T1 P03 yan yana (eski)", CAG, "                    VStack(spacing: normalizeHeight(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\"",
      "                    HStack(spacing: normalizeWidth(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\""),
     ("T2 P02 çip tek sıra (eski)", SIN, "return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(6)), count: Self.cipSutunu),\n"
-     "                         spacing: normalizeHeight(9)) {", "return HStack(spacing: normalizeWidth(6)) {"),
+     "                         spacing: normalizeHeight(8)) {", "return HStack(spacing: normalizeWidth(6)) {"),
     ("T3 P02 çip 6 sütun", SIN, "static let cipSutunu = 3", "static let cipSutunu = 6"),
 ]
 

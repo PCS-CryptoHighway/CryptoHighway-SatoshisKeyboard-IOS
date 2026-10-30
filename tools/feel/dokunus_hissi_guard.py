@@ -86,6 +86,8 @@ HAPTIK = re.compile(
     r'hapticFeedback\(|SFXManager\.shared\.haptic\(|sensoryFeedback|'
     r'HapticManager\.fire\(|playEnhanced\(|SFXManager\.shared\.play\(|'
     r'UIImpactFeedbackGenerator|'
+    # Blok 535-a: Train karar tuşunun TEK ses noktası (`SKTrainRolSunum.cal` → playEnhanced), adıyla.
+    r'SKTrainRolSunum\.cal\(|'
     r'\.impactOccurred\(|\.selectionChanged\(|\.notificationOccurred\('
 )
 # ALINTI ≠ BİLDİRİM (2026-09-11). `\`his:[YOK]\`` biçiminde, ters tırnak

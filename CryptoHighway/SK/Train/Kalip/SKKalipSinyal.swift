@@ -355,7 +355,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
         // Blok 535-a (ölçüm bulgu 1 sınıfı): Server CHIPS altı çip (+ oyuncunun son riski → yedi) tek sırada `.tus`
         // rolünün 15 pt'sinde 375 pt'de «%33» bile kesiliyordu → üç sütunlu ızgara (metin baytı aynı; `sk_train_rol_535a_guard` T).
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(6)), count: Self.cipSutunu),
-                         spacing: normalizeHeight(9)) {
+                         spacing: normalizeHeight(8)) {
             ForEach(riskler, id: \.self) { r in
                 SKAksiyonTusu(etiket: Self.yuzde(r), bicim: .tus(golge: 3), boy: .esnek(asgariYukseklik: 36),
                               acik: t.onizleme != nil && !mesgul, secili: secili?.riskYuzde == r) {

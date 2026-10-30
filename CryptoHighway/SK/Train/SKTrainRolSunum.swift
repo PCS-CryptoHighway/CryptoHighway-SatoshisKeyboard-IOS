@@ -28,7 +28,7 @@ enum SKTrainRolSunum {
 
     // MARK: 1 · Fiyat seviyesi
 
-    enum Seviye: String, CaseIterable, Codable {
+    enum Seviye: String, CaseIterable {
         case giris, tp, sl
     }
 
@@ -59,7 +59,7 @@ enum SKTrainRolSunum {
 
     // MARK: 4 · Karar tuşu sesi
 
-    enum KararSesi: String, Codable {
+    enum KararSesi: String {
         /// Basış: `ActionSound.action` · `.light`.
         case karar
         /// İşlem açıldı: `ActionSound.tradeOpen` · `.medium`.
@@ -77,7 +77,7 @@ enum SKTrainRolSunum {
 
     // MARK: 5 · Hata satırının yeri
 
-    enum HataKaynagi: String, Codable {
+    enum HataKaynagi: String {
         /// START / sefer aç.
         case sefer
         /// Okuma (tazeleme) düşüşü — OFFLINE.
@@ -93,10 +93,10 @@ enum SKTrainRolSunum {
 
     // MARK: 6 · tp-sl-tur çizgileri
 
-    enum CizgiStili: String, Codable { case duz, kesik, noktali }
-    enum CizgiBasligi: String, Codable { case giris, tp, sl, birak, isaretKapanisi }
+    enum CizgiStili: String { case duz, kesik, noktali }
+    enum CizgiBasligi: String { case giris, tp, sl, birak, isaretKapanisi }
 
-    struct Cizgi: Equatable, Codable {
+    struct Cizgi: Equatable {
         let id: String
         let fiyat: Double
         let rol: SKDefterRol
