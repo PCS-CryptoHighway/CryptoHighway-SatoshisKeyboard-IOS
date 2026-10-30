@@ -114,7 +114,8 @@ def probe(yasa: dict[str, list[str]]) -> str:
     kes = kesim(yasa)
     if kes is None:
         return ""
-    kaynaklar = [D534.SUNUM, *D534.CEKIRDEK, ROL_SUNUM, BOLGE_SUNUM, EK, PROBE]
+    # Blok 539: `SKDefterSunum` artık `SKTrainRolSunum`u çağırır → 534 çekirdeği onu taşır; iki kez derlenmez.
+    kaynaklar = [D534.SUNUM, *D534.CEKIRDEK, *([] if ROL_SUNUM in D534.CEKIRDEK else [ROL_SUNUM]), BOLGE_SUNUM, EK, PROBE]
     eksik = [str(k) for k in kaynaklar if not k.is_file()]
     if eksik:
         yasa["V1"].append(f"kaynak yok: {eksik}")
