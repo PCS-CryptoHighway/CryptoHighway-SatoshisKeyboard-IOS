@@ -11,7 +11,7 @@ satırlı turlardan uzun → kart zemini kısa kalır, içerik iki yana taşar. 
 yükseklik değil (kartta `frame(height:)` yok; TR karesinde aynı veri düzgündü = tahmin sırası).
 
   K0 · VAKUM: `struct SKDefter: View` ve `ForEach(sirali)` var; SK ağacında kaydırma kökü
-       `LazyVStack` sayısı ≥ 8 (desen körleşirse yeşil demez).
+       `LazyVStack` sayısı ≥ 6 (desen körleşirse yeşil demez).
   K1 · `SKDefter.swift` kodunda `Lazy{V,H}{Stack,Grid}` YOK; tur yığını tam satır
        `VStack(alignment: .leading, spacing: normalizeHeight(8)) {` ve hemen altında `ForEach(sirali)`.
   K2 · ROL (aynı sınıf = satır listesi, SK ağacı): her `LazyVStack(` kaydırmanın doğrudan içeriğidir
@@ -52,6 +52,8 @@ TEMBEL = re.compile(r"\bLazyVStack\s*\(")
 TEMBEL_HEPSI = re.compile(r"\bLazy(?:V|H)(?:Stack|Grid)\b")
 KAYDIRMA = re.compile(r"\bScrollView\b.*\{\s*$")
 YIGIN = "VStack(alignment: .leading, spacing: normalizeHeight(8)) {"
+# K0 eşiği bugünkü sayının (8) altında: kök LazyVStack meşru azalırsa yanlış 🔴 vermesin (denetim 538 NOT).
+KOK_TABANI = 6
 
 
 def kod(p: Path) -> list[str]:
@@ -92,8 +94,8 @@ def main() -> int:
         toplam_kok += k
         if ic:
             iceri[str(p.relative_to(SK))] = ic
-    if toplam_kok < 8:
-        kirmizi.append(f"K0 SK ağacında kaydırma kökü tembel yığın {toplam_kok} < 8 — desen kör")
+    if toplam_kok < KOK_TABANI:
+        kirmizi.append(f"K0 SK ağacında kaydırma kökü tembel yığın {toplam_kok} < {KOK_TABANI} — desen kör")
 
     # K1
     if TEMBEL_HEPSI.search(metin):

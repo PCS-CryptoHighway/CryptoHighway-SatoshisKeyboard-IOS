@@ -1,7 +1,7 @@
 ## 2026-10-30 · iOS sk-538-defter-kirpma d1 — 3ce63692 tabanı · P02 kaçırma defteri de VStack · açılış hang tabanla kıyas · orkestra 938ef051 (538 d1)
 
 - **Taban:** `origin/sk` 3ce63692 (535-a R3 + 536-i KARAR 140) dala **merge** edildi (628c8174; dal zaten uzaktaydı → force-push yok). Çakışma: DURUM (iki bölüm de kaldı) · `nobetler.sh` tabanı 505 + 538 = **506**. `sk_defter_sunum_534` KANON yeni tabanda yeşil (Server-536, 28 fikstür turu).
-- **d1-3:** `SKKalipSinyal.kacirmaDefteri` (P02 kaçırma defteri, kart içi) `LazyVStack` → `VStack`; K2 istisnası kalktı, yalnız `SKKulvarTahtasi` kaldı (Train dışı → KUYRUK). Mutasyon **11/11** (M11 = eski hâl).
+- **d1-3:** `SKKalipSinyal.kacirmaDefteri` (P02 kaçırma defteri, kart içi) `LazyVStack` → `VStack`; K2 istisnası kalktı, yalnız `SKKulvarTahtasi` kaldı (Train dışı → KUYRUK). Mutasyon **11/11** (M11 = eski hâl). Denetim NOT: K0 kök eşiği 8 → **6** (`KOK_TABANI`; bugünkü sayı 8, meşru azalışta yanlış 🔴 vermesin).
 - **Ölçüm (yeni taban, SK-538, 402 pt):** taban 3ce63692 (düzeltmesiz) P03 EN üst/alt **18,1/18,2 pt** · sonra P03 EN+TR **23,1/23,0** · P02 EN+TR alt **23,0**. P02 seferinde kaçırılan tur yok → kaçırma defteri ekranda çizilmedi, karede **ölçülemedi** (nöbet + M11 kapsar). Kareler `karne/train/538/d1/`.
 - **Açılış hang kıyası (xctrace Time Profiler, `--attach` uygulama PID'i, 90 s, aynı test yolu):** taban 3ce63692 **1 Hang 752,9 ms** (kaydın 1,9 s'si) · 538 **1 Hang 705,5 ms** (2,1 s) · hang-risks ikisinde 0 · defter kaydırmada ikisinde 0. → açılış hang'i **ön-var** (KUYRUK), bu değişikliğin değil. İlk 538 kaydındaki 278 ms microhang bu koşuda yok.
 - **Kanıt:** tam nöbet **506/506** (`SK_SUNUCU_WORKTREE=Server-536`) · Debug TEST BUILD SUCCEEDED (taban + sonra, Metal, imzalı). Her build/test öncesi yük kapısı (< 40) ayrı bekledi.
@@ -17,7 +17,7 @@
 - **Hang (xctrace Time Profiler, `--attach` uygulama PID'i, 90 s, P03 EN tam yol):** 1 Hang 720 ms kaydın 0,97 s'sinde = açılış penceresi · 1 Microhang 278 ms 60,2 s = XCUITest'in erişilebilirlik ağacı taraması · defter kaydırma penceresinde 0 · hang-risks 0. İlk kayıt yanlış süreci (test koşucusu) izledi → sayılmadı. Taban hang ölçümü yok.
 - **375 pt: ölçülemedi.** Hesaplı sim klonu yalnız 402 pt; yeni cihaz yeni misafir hesabı açar (yasak). Yatay sığma `skTekSatir` (0,76 ölçek) ile korunuyor, ölçülmedi.
 - **Deneyim kabulü:** (1) animasyon: yeni efekt yok; defter kaydırmada hang 0 · (2) ses/haptik: dokunulmadı · (3) anatomi: kart iç boşluğu iki dilde eşit (ölçüm); M0'da oynatıcı ekranı yok → yan yana konamadı · (4) oynanış: son tur ve başlık kartın içinde.
-- **Yan bulgu (dokunulmadı):** aynı sınıf iki yer K2 istisnasında: `SKKalipSinyal.kacirmaDefteri` (535-a kilidi; satırlar tek yükseklik → görünür taşma beklenmez, ölçülmedi) · `SKKulvarTahtasi` (Train dışı). Düzelince istisna satırı silinir (nöbet bayat der).
+- **Yan bulgu (dokunulmadı):** aynı sınıf iki yer K2 istisnasında: `SKKalipSinyal.kacirmaDefteri` (535-a kilidi; satırlar tek yükseklik → görünür taşma beklenmez, ölçülmedi) · `SKKulvarTahtasi` (Train dışı). Düzelince istisna satırı silinir (nöbet bayat der). **538 d1:** `kacirmaDefteri` VStack'e çevrildi, istisnası silindi; yalnız `SKKulvarTahtasi` kaldı (KUYRUK).
 
 ## 2026-10-30 · iOS Blok 536-i — Server KARAR 140 aynası: P04 bölge `void` · `train:` olay cümlesi · ⓘ VOID satırı · orkestra 938ef051 (dal `sk-536i-void`, 845273ad'den; Server `sk-536-karar140` 8e4a0981 ile birlikte iner)
 
