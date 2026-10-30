@@ -20,7 +20,7 @@
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1 · T14) ═════════════
 //  TP/SL FİYATI, boyut, ücret, net — istemci hesaplamaz. Çizgiler (Server
-//  528, terminalin stili: ENTRY düz amber · TP kesik · SL noktalı):
+//  528; renk Blok 535-a rol tablosu `SKTrainRolSunum`: ENTRY düz veri · TP kesik amber · SL noktalı zarar):
 //   · P01 tur yokken: `GET /sefer/:id/onizleme` — ENTRY `canli.fiyat`, TP/SL
 //     seçili katın `secenekler` fiyatı (kat eşitliğiyle SEÇİLİR, hesaplanmaz).
 //     −/+ basışı istek ATMAZ; çizgi o an `secenekler`den değişir. Stop/hedef
@@ -47,7 +47,8 @@
 //
 //  ═══ SES (plan §3.3) ══════════════════════════════════════════════════════
 //  Kat seçimi `selectionChange` haptiği · tur aç / gir / bırak tuşu `action`
-//  · kabul `tradeOpen` · 400 `error` — üçü oynatıcının `turAc`/`kararVer`inde
+//  · işlem açıldıysa `tradeOpen` · 400 `error` — üçü oynatıcının `turAc`/`kararVer`inde
+//  (Blok 535-a rol 4: tek profil `SKTrainRolSunum`)
 //  çalar (burada çift çalmaz). KAPANDI `win`/`loss`, VOID/kaçırma `dismiss`
 //  oynatıcının geçiş sesidir.
 //
@@ -214,57 +215,35 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     /// Süren tur → `gorunurDurum`; yoksa (eski sunucu) dolum + işaret fiyatı.
     /// P01 tur yokken → önizlemenin canlı fiyatı + seçili katın `secenekler` fiyatı.
     private var cizgiler: [SKFiyatCizgisi] {
-        let entry = AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")
-        var c: [SKFiyatCizgisi] = []
+        typealias R = SKTrainRolSunum
+        var c: [R.Cizgi] = []
         if let t = surenTur {
             let flag = isaret(t)?["flagP"].sayi
             if let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum) {
-                if let f = g.giris {
-                    c.append(SKFiyatCizgisi(id: "train.entry", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz, baslik: entry))
-                }
-                if let f = g.tp {
-                    c.append(SKFiyatCizgisi(id: "train.tp", fiyat: f, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP"))
-                }
-                if let f = g.sl {
-                    c.append(SKFiyatCizgisi(id: "train.sl", fiyat: f, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
-                }
-                // P05 bırakınca: karar anının fiyatı (Server `iz.decP`), pilot P05-T030:493 `T('PASS','BIRAK')` soluk kesik.
-                if g.faz == "birak", let f = g.iz?.decP {
-                    c.append(SKFiyatCizgisi(id: "train.birak", fiyat: f, renkHex: SKTemaHex.soluk, stil: .noktali,
-                                            baslik: AppLocale.t("sk.train.p05.birak", value: "PASS")))
-                }
-                if g.faz == "isaret" {
-                    if let f = flag {
-                        c.append(SKFiyatCizgisi(id: "train.flag", fiyat: f, renkHex: SKTemaHex.amber, stil: .kesik,
-                                                baslik: AppLocale.t("sk.train.p02.kural.kapanis", value: "SIGNAL CLOSE")))
-                    }
-                    // Girince SL'nin konacağı yer (Server: `baslangic` = hareketin başı).
-                    if let f = g.baslangic {
-                        c.append(SKFiyatCizgisi(id: "train.baslangic", fiyat: f, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
-                    }
-                }
+                // Blok 535-a: rol tablosu + P05 BIRAK hâli saf katmanda (`SKTrainRolSunum.tpSlCizgileri`).
+                c = R.tpSlCizgileri(faz: g.faz, giris: g.giris, tp: g.tp, sl: g.sl,
+                                    birak: g.iz?.decP, isaret: flag, baslangic: g.baslangic)
             } else if let d = t.dolumlar.first, let f = Double(d.fiyat) {
-                c.append(SKFiyatCizgisi(id: "train.entry", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz, baslik: entry))
+                c.append(R.seviyeCizgisi(.giris, f))
             } else if let f = flag {
-                c.append(SKFiyatCizgisi(id: "train.flag", fiyat: f, renkHex: SKTemaHex.amber, stil: .kesik,
-                                        baslik: AppLocale.t("sk.train.p02.kural.kapanis", value: "SIGNAL CLOSE")))
+                c = R.tpSlCizgileri(faz: "isaret", giris: nil, tp: nil, sl: nil, birak: nil, isaret: f, baslangic: nil)
             }
-            return c
+            return c.map(R.fiyatCizgisi)
         }
-        guard case .p01(let izgara)? = kip, let o = onizleme else { return c }
+        guard case .p01(let izgara)? = kip, let o = onizleme else { return [] }
         if let f = o.canli?.fiyat {
-            c.append(SKFiyatCizgisi(id: "train.entry", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz, baslik: entry))
+            c.append(R.seviyeCizgisi(.giris, f))
         }
         let adim = izgara.adim
         let tpKat = izgara.degerler[tpSira ?? izgara.varsayilan]
         let slKat = izgara.degerler[slSira ?? izgara.varsayilan]
         if let f = o.secenekler?.tp.first(where: { Self.ayniKat($0.kat, tpKat, adim: adim) })?.fiyat {
-            c.append(SKFiyatCizgisi(id: "train.tp", fiyat: f, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP"))
+            c.append(R.seviyeCizgisi(.tp, f))
         }
         if let f = o.secenekler?.sl.first(where: { Self.ayniKat($0.kat, slKat, adim: adim) })?.fiyat {
-            c.append(SKFiyatCizgisi(id: "train.sl", fiyat: f, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
+            c.append(R.seviyeCizgisi(.sl, f))
         }
-        return c
+        return c.map(R.fiyatCizgisi)
     }
 
     // MARK: - P01 · TP/SL ATR seçimi
@@ -275,15 +254,15 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 if let t = surenTur {
                     acikTurSatirlari(t)
                 } else {
-                    katSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"), renk: .rdlVeri,
+                    katSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"), renk: SKTrainRolSunum.renk(.tp),
                               izgara: izgara, sira: tpSira ?? izgara.varsayilan) { tpSira = $0 }
-                    katSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), renk: .rdlZarar,
+                    katSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), renk: SKTrainRolSunum.renk(.sl),
                               izgara: izgara, sira: slSira ?? izgara.varsayilan) { slSira = $0 }
                     onizlemeSatirlari(izgara)
                     SKAksiyonTusu(etiket: AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG"),
                                   ikon: .yanda("arrow.up"), renk: .rdlVeri,
                                   bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
-                                  acik: !mesgul && baglam.sefer.durum == .acik) {
+                                  acik: !mesgul && baglam.sefer.durum == .acik, basisHaptigi: false) {
                         Task { await p01Ac(izgara) }
                     }
                 }
@@ -314,7 +293,9 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     }
 
     private func katTusu(_ glif: String, acik: Bool, eylem: @escaping () -> Void) -> some View {
-        SKAksiyonTusu(etiket: "", ikon: .yanda(glif), bicim: .tus(golge: 3), boy: .sabit(genislik: 44, yukseklik: 44), acik: acik) {
+        // Blok 535-a d1: seçim tuşunun tek haptiği `selectionChange` — bileşenin basış haptiği kapalı (çift titreşim yok).
+        SKAksiyonTusu(etiket: "", ikon: .yanda(glif), bicim: .tus(golge: 3), boy: .sabit(genislik: 44, yukseklik: 44), acik: acik,
+                      basisHaptigi: false) {
             SFXManager.shared.haptic(.selectionChange)
             kararHatasi = nil
             eylem()
@@ -409,7 +390,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                         Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
                             .rdlYazi(.buyukDeger)
                             .monospacedDigit()
-                            .foregroundStyle(bitis.timeIntervalSince(an.date) > 60 ? Color.rdlMetin : Color.rdlAmber)
+                            .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
                             .skTekSatir()
                     }
                 }
@@ -430,11 +411,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 SKAksiyonTusu(etiket: long ? AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG")
                                            : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
                               ikon: .yanda(long ? "arrow.up" : "arrow.down"), renk: long ? .rdlVeri : .rdlZarar,
-                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                     Task { await p05Karar(t, Self.gir) }
                 }
                 SKAksiyonTusu(etiket: AppLocale.t("common.skip", value: "Skip").buyukHarf(.dil),
-                              renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                              renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                     Task { await p05Karar(t, Self.birak) }
                 }
             }
@@ -458,7 +439,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                     Text(verbatim: SKM3Bicim.kalan(siradaki, simdi: an.date))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
-                        .foregroundStyle(Color.rdlSoluk)
+                        .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: siradaki.timeIntervalSince(an.date)))
                         .skTekSatir()
                 }
             }
@@ -486,18 +467,18 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                         Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
                             .rdlYazi(.satirMetni)
                             .monospacedDigit()
-                            .foregroundStyle(Color.rdlSoluk)
+                            .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
                             .skTekSatir()
                     }
                 }
             }
             if let k = t.karar["tpAtr"]?.sayi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"), deger: Self.katMetni(k),
-                                 degerRengi: .rdlVeri)
+                                 degerRengi: SKTrainRolSunum.renk(.tp))
             }
             if let k = t.karar["slAtr"]?.sayi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), deger: Self.katMetni(k),
-                                 degerRengi: .rdlZarar)
+                                 degerRengi: SKTrainRolSunum.renk(.sl))
             }
             if let olcu = (t.karar["atr"]?.sayi ?? isaret(t)?["atr"].sayi),
                let n = baglam.ders.sabitler["ATRN"]?.deger.sayi {
@@ -506,7 +487,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             }
             if let giris = t.dolumlar.first {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
-                                 deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? giris.fiyat)
+                                 deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? giris.fiyat,
+                                 degerRengi: SKTrainRolSunum.renk(.giris))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adetMetni)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
             }

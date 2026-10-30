@@ -233,7 +233,8 @@ private struct SKP03Karnesi: View {
         let net = r.n("netP1x")
         return SKKarneTabloSatiri(hucreler: [ad, var_ ? KB.sayi(r.n("n")) : "—", var_ ? KB.sayi(r.n("tuttu")) : "—",
                                              var_ ? KB.sayi(r.n("geriDondu")) : "—", KB.pnl(net)],
-                                  renkler: [.rdlMetin, .rdlMetin, .rdlKazanc, .rdlZarar, KB.renk(net)])
+                                  renkler: [.rdlMetin, .rdlMetin, SKTrainRolSunum.bolgeSonucRengi(tuttu: true),
+                                            SKTrainRolSunum.bolgeSonucRengi(tuttu: false), KB.renk(net)])
     }
 
     /// Pilot P03-T014:187–192 kart başlığı (`p03.almadiginDefter`; büyük harf `p03.almadigin` etiket rolüdür, Onay 160 kararı).

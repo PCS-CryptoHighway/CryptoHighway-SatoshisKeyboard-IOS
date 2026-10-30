@@ -4,8 +4,9 @@
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Oynatıcının (`SKDersOynatici`) en üst şeridi: tur sayacı · turun durumu ·
-//  sıradaki tura geri sayım · TEK satır sebep (OFFLINE · VOID · 409 ailesi).
-//  Hata ekranı yok (Server `TRAIN_HATA_HTTP`): her düşüş bu şeritte bir satır.
+//  sıradaki tura geri sayım · TEK satır sebep (sefer/okuma düşüşü · VOID;
+//  karar tuşunun cevabı kalıbın kartında — Blok 535-a rol 5, çift satır yok).
+//  Hata ekranı yok (Server `TRAIN_HATA_HTTP`): her düşüş tek bir satır.
 //
 //  ═══ KURALLAR ═════════════════════════════════════════════════════════════
 //  · Durum sözleri `sk.train.durum.*` (ayna; elle yazılmaz). KAPANDI'nın
@@ -113,8 +114,11 @@ struct SKTurDurumu: View {
     let kalip: SKTrainKalip
     /// Açık ya da son tur; sefer başında `nil`.
     let tur: SKTrainTurDTO?
-    /// Son eylemin tek satırı (409 ailesi · OFFLINE); `nil` = sebep yok.
+    /// Oynatıcının şerit satırı (sefer/okuma düşüşü); `nil` = sebep yok.
     let hata: SKTrainHatasi?
+    /// Blok 535-a rol 5: okuma düşüşünün TEK satırı şerittedir; ritim durduysa satır dokunulur ve
+    /// oynatıcı yeniden sorar (`nil` = dokunulmaz). Kalıp kartı aynı sebebi ikinci kez yazmaz.
+    var yenidenSor: (() -> Void)? = nil
     /// Geri sayım sıfıra vardı → oynatıcı sunucuya yeniden sorar.
     var sureDoldu: () -> Void = {}
 
@@ -139,7 +143,20 @@ struct SKTurDurumu: View {
                 SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)
             }
             if let satir = sebepSatiri {
-                SKYuzeyDurumu(metin: satir, renk: sebepRengi)
+                if let yenidenSor {
+                    Button {
+                        SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
+                        yenidenSor()
+                    } label: {
+                        SKYuzeyDurumu(metin: satir, renk: sebepRengi)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text(AppLocale.t("common.retry", value: "Retry")))
+                } else {
+                    SKYuzeyDurumu(metin: satir, renk: sebepRengi)
+                }
             }
         }
     }
@@ -210,7 +227,7 @@ private struct SKTurGeriSayimi: View {
             Text(verbatim: SKM3Bicim.sure(kalan))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
-                .foregroundStyle(kalan > 0 ? Color.rdlAmber : Color.rdlSoluk)
+                .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
                 .skTekSatir()
                 .onChange(of: kalan <= 0) { _, sifir in
                     guard sifir, !bildirildi else { return }

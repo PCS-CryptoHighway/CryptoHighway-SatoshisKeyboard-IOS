@@ -127,8 +127,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                                     baslik: AppLocale.t("sk.train.p03.aralikDip", value: "RANGE LOW")))
         }
         if let d = t.dolumlar.first, let giris = Double(d.fiyat) {
-            c.append(SKFiyatCizgisi(id: "train.entry", fiyat: giris, renkHex: SKTemaHex.amber, stil: .duz,
-                                    baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")))
+            c.append(SKTrainRolSunum.fiyatCizgisi(SKTrainRolSunum.seviyeCizgisi(.giris, giris)))
         }
         return c
     }
@@ -136,22 +135,11 @@ struct SKKalipCagri: SKKalipGorunumu {
     // MARK: - Çağrı yokken
 
     /// Kırılım bekleniyor: sunucunun izlediği semboller (ders sabiti `SYMS`) · aralık.
-    /// Sunucu okunamadıysa (ritim durdu) «izleniyor» denmez: sebebin tek satırı,
-    /// dokununca oynatıcı yeniden sorar ve ritmi kurar.
+    /// Sunucu okunamadıysa (ritim durdu) «izleniyor» denmez; sebebin tek satırı şerittedir
+    /// (dokununca oynatıcı yeniden sorar — Blok 535-a rol 5, kartta ikinci kopya yok).
     private var izliyorSatirlari: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            if let h = baglam.okumaHatasi {
-                Button {
-                    SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
-                    baglam.yenidenSor()
-                } label: {
-                    SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text(AppLocale.t("common.retry", value: "Retry")))
-            } else {
+            if baglam.okumaHatasi == nil {
                 Text(AppLocale.t("sk.train.p03.izliyor", value: "WATCHING FOR A RANGE BREAK"))
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
@@ -200,25 +188,27 @@ struct SKKalipCagri: SKKalipGorunumu {
                     Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
                         .rdlYazi(.buyukDeger)
                         .monospacedDigit()
-                        .foregroundStyle((bitis.map { $0.timeIntervalSince(simdi) > 15 } ?? true) ? Color.rdlMetin : Color.rdlAmber)
+                        .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis?.timeIntervalSince(simdi)))
                         .skTekSatir()
                 }
                 aralikSatirlari(t, dil)
                 if sunucuKapadi {
                     SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
                 } else {
-                    HStack(spacing: normalizeWidth(8)) {
+                    // Blok 535-a: pilot P03-T014:26 `.cagri{flex-direction:column}` + :363-365 — üç tuş alt alta,
+                    // tam genişlik (yan yana üçte bir sütunda «HEMEN GİR»/«ENTER NOW» kesiliyordu; metin baytı aynı).
+                    VStack(spacing: normalizeHeight(8)) {
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gir", value: "ENTER NOW"),
                                       ikon: yon(t).map { SKAksiyonTusuIkonu.yanda($0 ? "arrow.up" : "arrow.down") }, renk: yonRengi(t, varsayilan: .rdlVurgu),
-                                      bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                                      bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                             Task { await karar(t, Self.gir) }
                         }
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.bekle", value: "WAIT"),
-                                      renk: .rdlAmber, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                                      renk: .rdlAmber, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                             Task { await karar(t, Self.bekle) }
                         }
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gec", value: "PASS"),
-                                      renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                                      renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                             Task { await karar(t, Self.gec) }
                         }
                     }
@@ -279,7 +269,8 @@ struct SKKalipCagri: SKKalipGorunumu {
             aralikSatirlari(t, dil)
             if let d = t.dolumlar.first {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
-                                 deger: Double(d.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? d.fiyat)
+                                 deger: Double(d.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? d.fiyat,
+                                 degerRengi: SKTrainRolSunum.renk(.giris))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: d.adetMetni)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", SKTrainPara.metin(d.ucretP1x)), deger: "")
             }
@@ -325,9 +316,15 @@ struct SKKalipCagri: SKKalipGorunumu {
         let secim = s["secim"].flatMap(Self.metin).map(Self.secimMetni)
         let sonucMetni = tuttu ? AppLocale.t("sk.train.p03.tuttu", value: "HELD") : AppLocale.t("sk.train.p03.geriDondu", value: "FELL BACK")
         let karsi = s["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")
-        SKKotasyonSatiri(etiket: ([t.sembol, secim, sonucMetni].compactMap { $0 }).joined(separator: " · "),
+        // Blok 535-a rol 3: TUTTU/GERİ DÖNDÜ her yerde renkli (P04 rozeti gibi) — soluk etiketin içinde değil, kendi renginde.
+        SKKotasyonSatiri(etiket: ([t.sembol, secim].compactMap { $0 }).joined(separator: " · "),
                          deger: karsi.map(SKTrainPara.pnl) ?? "—",
-                         degerRengi: karsi.map(SKTrainPara.renk) ?? .rdlSoluk)
+                         degerRengi: karsi.map(SKTrainPara.renk) ?? .rdlSoluk) {
+            Text(verbatim: sonucMetni)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(SKTrainRolSunum.bolgeSonucRengi(tuttu: tuttu))
+                .skTekSatir()
+        }
     }
 
     // MARK: - Parçalar

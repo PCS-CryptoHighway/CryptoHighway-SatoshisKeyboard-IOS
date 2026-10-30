@@ -529,8 +529,10 @@ fi
 # 2026-10-30 · iOS sk-lwc-dikey (orkestra 938ef051, KUYRUK başı · TF 2013 öncesi): 501 + lwc_dikey_guard (TradingChart fiyat ekseni sürüklemesi kapalı `price: false` · LWC tek kurucu · `handleScale` yeniden açan 0 · `autoScale: true` · gömülü LWC 4.0 JS çapası; mutasyon 8/8) = 502.
 # 2026-10-30 · iOS sk-lwc-dikey d1 (orkestra 938ef051, denetim NOT 1–2 · eksiltme yasak): sayı aynen 502 — lwc_dikey_guard yeniden yazıldı (TradingChart `fiyatEkseniOlceklenir` varsayılan açık = CH 1.3 · yalnız Train kalıpları `false` · L5 repo çapı `autoScale: false` 0; mutasyon 16/16).
 # 2026-10-30 · iOS sk-537-biten-karne (orkestra 938ef051, Brif 537 · TF 2013 öncesi): 502 + sk_son_sefer_537_guard (oynatıcı açılışı saf katman `SKSonSefer` swiftc davranış sınavı: gerçek `/ilerleme` biçimli fikstür 18 örnek P01/P02/P03/P05 · Server son-sefer kuralına çivili · oynatıcı tam satır çapalı; mutasyon 17/17) = 503.
-# 2026-10-30 · iOS sk-538-defter-kirpma (orkestra 938ef051, Brif 538 · TF 2013 öncesi): 503 + sk_defter_kirpma_538_guard (Train defter kartı: kart içinde LazyVStack yok · SK satır listesinde kaydırma kökü olmayan LazyVStack yalnız gerekçeli istisnada · kart/çağrı yüksekliği sabitlenmez; mutasyon 10/10) = 504.
-NOBET_TABANI=504
+# 2026-10-30 · iOS sk-535a-rol (orkestra 938ef051, R3 §7 rol süpürmesi): 503 + sk_train_rol_535a_guard (Train rol tablosu `SKTrainRolSunum` swiftc davranış sınavı + çağıran çapaları + CoreText tuş sığması; mutasyon 47/47) = 504.
+# 2026-10-30 · iOS sk-536i-void (orkestra 938ef051, Server KARAR 140 aynası): 504 + sk_train_bolge_536i_guard (P04 bölge `void` swiftc davranış sınavı: Server biçimli fikstür 1 void+eval+wait · 2 void+expired · 3 void, hiçbir bölge düşmez · olay cümlesi `train:` katalogdan EN+TR elle beklenenle birebir · durum sözü/rolü VOID = tur VOID rolü · Server katalog/ⓘ/şema alanı çapası) = 505.
+# 2026-10-30 · iOS sk-538-defter-kirpma (orkestra 938ef051, Brif 538 · TF 2013 öncesi): 505 + sk_defter_kirpma_538_guard (Train defter kartı: kart içinde LazyVStack yok · SK satır listesinde kaydırma kökü olmayan LazyVStack yalnız gerekçeli istisnada · kart/çağrı yüksekliği sabitlenmez; mutasyon 10/10) = 506.
+NOBET_TABANI=506
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

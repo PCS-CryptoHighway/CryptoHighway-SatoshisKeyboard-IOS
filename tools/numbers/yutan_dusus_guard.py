@@ -158,6 +158,9 @@ SESLI = re.compile(
     #   (SKEmirPaneli gövdesi `durumSatiri`yi çizer). Metot çağrısı olduğu için
     #   ALAN deseni (atama) onu görmüyordu; huni ADIYLA konuşan sayılır.
     r"\.hataGoster\(|"
+    # ⑥ TRAIN HUNİSİ (Blok 535-a): `SKDersOynatici.hataYaz(_:_:)` hatayı kaynağına göre şeride yazar ya da
+    #   (karar) kalıba döndürür — kalıp kartında tek satır okutulur (`sk_train_rol_535a_guard` H). Adıyla konuşan.
+    r"hataYaz\(|"
     # ④ TİPLİ SONUÇ DÖNDÜRME — 2026-09-15'te ÖLÇÜMLE eklendi.
     #    `catch { return .unverified }` düşüşü YUTMAZ: çağırana ayırt
     #    edilebilir bir sonuç verir. İlk sürüm bunu saymıyordu ve 26'lık

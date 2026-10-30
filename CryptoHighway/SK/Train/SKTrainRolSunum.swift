@@ -1,0 +1,142 @@
+//
+//  SKTrainRolSunum.swift
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · rol kuralları — saf sunum (Blok 535-a, R3 §7)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Denetim `DENETIM-KAYIP-TRAIN-GORSEL-2026-10-28` §7: aynı rol Train'in
+//  ekranlarında farklı çiziliyordu. Orkestra 938ef051 kararları (plan §0.3
+//  «M0 taslağı kaynak» + rol kuralı) burada TEK tabloda; kalıplar yalnız
+//  buradan okur:
+//   1 · Fiyat seviyesi (pilot/M0 token'ı): ENTRY data · TP amber · SL loss —
+//       çizgi, etiket, değer; her kalıpta.
+//   2 · Geri sayım vurgusu: kalan ≤ 60 sn amber, üstü metin (her geri sayım).
+//       Yuvarlama ayrı kural (`SKM3Bicim.kalan`/`sure`, kalan yukarı) — değişmez.
+//   3 · Bölge sonucu TUTTU / GERİ DÖNDÜ: veri / zarar (rozet, satır, karne).
+//   4 · Karar tuşu sesi: basışta tek `action`·`.light` (oynatıcı); işlem
+//       AÇILDIYSA (sunucu cevabında turun dolumu arttı) ya da P04 bölge kilidi
+//       kabul edildiyse `tradeOpen`·`.medium`, bir kez. Kalıp ses çalmaz.
+//       Kat −/+ ve risk çipi gibi seçim tuşları yalnız `selectionChange`.
+//   5 · Karar cevabının satırı tek yerde: kalıbın kartında (tuşun yanında).
+//       Şerit yalnız sefer/okuma düşüşünü söyler.
+//   6 · P01/P05 grafik çizgileri: P05 BIRAK hâlinde yalnız BIRAK çizgisi
+//       (pilot P05-T030:493/:504 pass: GİRİŞ/TP yok).
+//  Foundation dışında import yok: `sk_train_rol_535a_guard` swiftc ile
+//  derleyip fikstürle sınar (davranış; alt dize değil).
+//
+
+import Foundation
+
+enum SKTrainRolSunum {
+
+    // MARK: 1 · Fiyat seviyesi
+
+    enum Seviye: String, CaseIterable {
+        case giris, tp, sl
+    }
+
+    static func seviyeRolu(_ s: Seviye) -> SKDefterRol {
+        switch s {
+        case .giris: return .veri
+        case .tp: return .amber
+        case .sl: return .zarar
+        }
+    }
+
+    // MARK: 2 · Geri sayım
+
+    /// Son dakika vurgusu (sn). Train'in tek eşiği.
+    static let geriSayimEsigi: TimeInterval = 60
+
+    /// `nil` (bitiş bilinmiyor, «—») → metin.
+    static func geriSayimRolu(kalan: TimeInterval?) -> SKDefterRol {
+        guard let kalan, kalan <= geriSayimEsigi else { return .govde }
+        return .amber
+    }
+
+    // MARK: 3 · Bölge sonucu
+
+    static func bolgeSonucRolu(tuttu: Bool) -> SKDefterRol {
+        tuttu ? .veri : .zarar
+    }
+
+    // MARK: 4 · Karar tuşu sesi
+
+    enum KararSesi: String {
+        /// Basış: `ActionSound.action` · `.light`.
+        case karar
+        /// İşlem açıldı: `ActionSound.tradeOpen` · `.medium`.
+        case islemAcildi
+    }
+
+    /// Basışta çalan — her karar tuşunda aynı.
+    static let basisSesi: KararSesi = .karar
+
+    /// Sunucu kabul etti ve kararın turunda dolum arttıysa (`oncekiDolum` → sunucu cevabındaki
+    /// `sonrakiDolum`; tazelemeye bağlı değil) işlem açılmıştır. P04 bölge kilidi işlem değildir ama
+    /// oyuncunun karar anıdır: kabul edilen kilit de `tradeOpen` çalar (orkestra 535-a d1, eksiltme yok).
+    /// P03 BEKLE/GEÇ, P05 BIRAK ikinci ses çalmaz.
+    static func kabulSesi(kabul: Bool, oncekiDolum: Int, sonrakiDolum: Int, bolgeKilidi: Bool) -> KararSesi? {
+        kabul && (bolgeKilidi || sonrakiDolum > oncekiDolum) ? .islemAcildi : nil
+    }
+
+    // MARK: 5 · Hata satırının yeri
+
+    enum HataKaynagi: String {
+        /// START / sefer aç.
+        case sefer
+        /// Okuma (tazeleme) düşüşü — OFFLINE.
+        case okuma
+        /// Karar tuşunun cevabı (`turAc` · `kararVer`).
+        case karar
+    }
+
+    /// Şeritte mi (değilse kalıbın kartında).
+    static func seritte(_ k: HataKaynagi) -> Bool {
+        k != .karar
+    }
+
+    // MARK: 6 · tp-sl-tur çizgileri
+
+    enum CizgiStili: String { case duz, kesik, noktali }
+    enum CizgiBasligi: String { case giris, tp, sl, birak, isaretKapanisi }
+
+    struct Cizgi: Equatable {
+        let id: String
+        let fiyat: Double
+        let rol: SKDefterRol
+        let stil: CizgiStili
+        let baslik: CizgiBasligi
+    }
+
+    /// Sunucunun görünür durumundan (`gorunurDurum`) çizgiler — yalnız sunucunun fiyatları.
+    /// `birak` = karar anının fiyatı (`iz.decP`); `baslangic` = girince SL'nin konacağı yer.
+    static func tpSlCizgileri(faz: String?, giris: Double?, tp: Double?, sl: Double?,
+                              birak: Double?, isaret: Double?, baslangic: Double?) -> [Cizgi] {
+        if faz == "birak" {
+            guard let birak else { return [] }
+            return [Cizgi(id: "train.birak", fiyat: birak, rol: .soluk, stil: .noktali, baslik: .birak)]
+        }
+        var c: [Cizgi] = []
+        if let giris { c.append(seviyeCizgisi(.giris, giris)) }
+        if let tp { c.append(seviyeCizgisi(.tp, tp)) }
+        if let sl { c.append(seviyeCizgisi(.sl, sl)) }
+        if faz == "isaret" {
+            if let isaret {
+                c.append(Cizgi(id: "train.flag", fiyat: isaret, rol: .amber, stil: .kesik, baslik: .isaretKapanisi))
+            }
+            if let baslangic {
+                c.append(Cizgi(id: "train.baslangic", fiyat: baslangic, rol: seviyeRolu(.sl), stil: .noktali, baslik: .sl))
+            }
+        }
+        return c
+    }
+
+    /// Seviye çizgisi: ENTRY düz · TP kesik · SL noktalı (terminalin stili), renk `seviyeRolu`.
+    static func seviyeCizgisi(_ s: Seviye, _ fiyat: Double) -> Cizgi {
+        switch s {
+        case .giris: return Cizgi(id: "train.entry", fiyat: fiyat, rol: seviyeRolu(.giris), stil: .duz, baslik: .giris)
+        case .tp: return Cizgi(id: "train.tp", fiyat: fiyat, rol: seviyeRolu(.tp), stil: .kesik, baslik: .tp)
+        case .sl: return Cizgi(id: "train.sl", fiyat: fiyat, rol: seviyeRolu(.sl), stil: .noktali, baslik: .sl)
+        }
+    }
+}

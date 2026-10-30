@@ -9,7 +9,9 @@
 //  Tek istek `POST /sefer/:id/tur {kalip: "bolge", karar: {cizim: {a, b,
 //  dokunus}}}`; bölgeyi sunucu kilitler (kapanmış 5m mumla ATR, dönüş sayısı,
 //  taraf), 24 saat izler ve gerçek mumla puanlar: BEKLİYOR · PUANLANIYOR ·
-//  TUTTU · KIRILDI · TEPKİSİZ · SINANMADI. Tur = 3 bölge; turu sunucu seçer.
+//  TUTTU · KIRILDI · TEPKİSİZ · SINANMADI · VOID (KARAR 140: bir dakikanın fiyat
+//  kaydı yoksa yalnız o dakikaya uzanan bölge; puan yok). Tur = 3 bölge; turu
+//  sunucu seçer.
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1 · T16) ═════════════
 //  İstemcinin ürettiği tek şey çizimin iki fiyatıdır: dokunuşun dikey konumu
@@ -30,9 +32,10 @@
 //  sürükleme taslağı `@GestureState` — hareket bitince/iptalde kendisi düşer.
 //
 //  ═══ SES (plan §3.3) ══════════════════════════════════════════════════════
-//  Çizim `action` + `tradeOpen` · ret `error` — oynatıcının `turAc`ında çalar
-//  (burada çift çalmaz). Okuma hatası satırına dokunuş `action` + hafif
-//  haptik. Yeni ses dosyası yok.
+//  Çizim basışı `action`·`.light` · kabul edilen kilit `tradeOpen`·`.medium`
+//  (işlem değil ama karar anı; Blok 535-a d1, `SKTrainRolSunum.kabulSesi`) · ret
+//  `error` — üçü oynatıcının `turAc`ında çalar (burada çift çalmaz). Okuma hatası
+//  şeritte (dokununca yeniden sorar). Yeni ses dosyası yok.
 //
 
 import SwiftUI
@@ -172,22 +175,11 @@ struct SKKalipBolge: SKKalipGorunumu {
 
     // MARK: - Kart satırları
 
-    /// Okuma hatası (ritim durdu) → sebebin tek satırı, dokununca yeniden sorar;
-    /// değilse sunucu bölge izliyorsa «izleniyor».
+    /// Sunucu bölge izliyorsa «izleniyor»; okuma hatasında (ritim durdu) denmez — sebebin tek satırı
+    /// şerittedir, dokununca yeniden sorar (Blok 535-a rol 5, kartta ikinci kopya yok).
     @ViewBuilder
     private var durumSatiri: some View {
-        if let h = baglam.okumaHatasi {
-            Button {
-                SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
-                baglam.yenidenSor()
-            } label: {
-                SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text(AppLocale.t("common.retry", value: "Retry")))
-        } else if acikBolgeler.contains(where: { $0.st.aktif }) {
+        if baglam.okumaHatasi == nil, acikBolgeler.contains(where: { $0.st.aktif }) {
             Text(AppLocale.t("sk.train.p04.izliyor", value: "WATCHING YOUR ZONES"))
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
@@ -217,8 +209,9 @@ struct SKKalipBolge: SKKalipGorunumu {
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
             canliSatirlari(z)
-            // Blok 534-d1 · D2: sonuçlanan bölgenin cümlesi (Server `olay` = `bolgeOlayCumlesi`, pilot `toast(z)`
-            // P04-T013:560-567); şablon dersin `sonucCumleleri`nde, değer sunucunun. Yoksa satır yok.
+            // Blok 534-d1 · D2: bölgenin cümlesi (Server `olay` = `bolgeOlayCumlesi`, pilot `toast(z)`
+            // P04-T013:560-567); sonuçlanan bölgede şablon dersin `sonucCumleleri`nde, puanlanan/VOID bölgede
+            // (Blok 536-i · KARAR 140) `train:` i18n kataloğunda; değer sunucunun. Yoksa satır yok.
             if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {
                 Text(verbatim: olay)
                     .rdlYazi(.satirMetni)
@@ -273,10 +266,11 @@ struct SKKalipBolge: SKKalipGorunumu {
     /// SINANMADI'ya geri sayım — sunucunun `bitisMs`i (istemci saat toplamaz); yalnız gösterim.
     private func kalanSure(_ bitis: Date?) -> some View {
         TimelineView(CountdownSchedule(deadline: bitis)) { an in
+            // Blok 535-a: geri sayım bir DEĞERDİR (P02'deki aynı anahtar gibi `.satirMetni`); rengi Train'in tek eşiği.
             Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: SKTrainZaman.simdi(an.date))))
-                .rdlYazi(.etiket)
+                .rdlYazi(.satirMetni)
                 .monospacedDigit()
-                .foregroundStyle(Color.rdlSoluk)
+                .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))))
                 .skTekSatir()
         }
     }
@@ -332,24 +326,13 @@ struct SKKalipBolge: SKKalipGorunumu {
         t == .S ? .rdlVeri : .rdlZarar
     }
 
+    /// Söz ve rol tek tabloda (`SKTrainBolgeDurumu.metinAnahtari` · `.rol`; Blok 536-i VOID dahil).
     static func durumMetni(_ d: SKTrainBolgeDurumu) -> String {
-        switch d {
-        case .wait: return AppLocale.t("sk.train.durum.bekliyor", value: "WAITING")
-        case .eval: return AppLocale.t("sk.train.p04.durum.eval", value: "SCORING")
-        case .held: return AppLocale.t("sk.train.p03.tuttu", value: "HELD")
-        case .broken: return AppLocale.t("sk.train.p04.durum.broken", value: "BROKEN")
-        case .flat: return AppLocale.t("sk.train.p04.durum.flat", value: "NO REACTION")
-        case .expired: return AppLocale.t("sk.train.p04.durum.expired", value: "NOT TESTED")
-        }
+        AppLocale.t(d.metinAnahtari.0, value: d.metinAnahtari.1)
     }
 
     static func durumRengi(_ d: SKTrainBolgeDurumu) -> Color {
-        switch d {
-        case .wait, .flat, .expired: return .rdlSoluk
-        case .eval: return .rdlAmber
-        case .held: return .rdlVeri
-        case .broken: return .rdlZarar
-        }
+        d.rol.renk
     }
 
     /// Sunucunun ms anı → `Date` (birim çevirisi; toplama yok).

@@ -43,8 +43,10 @@
 //    sesi (`win`/`loss`) orada çalar, burada çift çalmasın.
 //
 //  ═══ SES (plan §3.3) ══════════════════════════════════════════════════════
-//  giriş tuşu `action` · giriş kabul `tradeOpen` · 400 INVALID_DECISION
-//  `error` · ekrandayken yeni kaçırma `dismiss` (oyuncu hatası değil).
+//  Giriş tuşu `action`·`.light` · işlem açıldı `tradeOpen`·`.medium` · 400
+//  INVALID_DECISION `error` — üçü oynatıcının `kararVer`inde (Blok 535-a rol 4,
+//  `SKTrainRolSunum`; burada çift çalmaz) · ekrandayken yeni kaçırma `dismiss`
+//  (oyuncu hatası değil).
 //
 
 import SwiftUI
@@ -123,6 +125,11 @@ struct SKKalipSinyal: SKKalipGorunumu {
         SKYuzeyKarti(baslik: "SIGNAL", dilAnahtari: "sk.cip.signal", bilgi: "train.ders.p02", rozet: seritRozeti) {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 seritGovdesi
+                // Blok 535-a rol 5: karar cevabının TEK satırı (oynatıcının şeridi yazmaz). Teklif kartı 409'dan sonra
+                // düşebilir → satır her zaman çizilen sinyal kartında; renk 400 zarar · 409 ailesi soluk (plan §3.3).
+                if let h = kararHatasi {
+                    SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
+                }
                 if !kacanlar.isEmpty {
                     Divider().overlay(Color.rdlCizgi)
                     kacirmaDefteri
@@ -177,7 +184,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
                         .rdlYazi(.buyukDeger)
                         .monospacedDigit()
-                        .foregroundStyle(bitis.timeIntervalSince(an.date) > 60 ? Color.rdlMetin : Color.rdlAmber)
+                        .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
                         .skTekSatir()
                 }
             }
@@ -233,26 +240,27 @@ struct SKKalipSinyal: SKKalipGorunumu {
                 if let ms = g?.giris?.bitisMs {
                     let bitis = Date(timeIntervalSince1970: ms / 1000)
                     TimelineView(CountdownSchedule(deadline: bitis)) { an in
-                        // Geri sayım bir DEĞERDİR (son dakika amber) → değer rolü; etiket rolü yalnız soluk.
+                        // Geri sayım bir DEĞERDİR → Train'in tek eşiği (`SKTrainRolSunum`, ≤ 60 sn amber, üstü metin).
                         Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: an.date)))
                             .rdlYazi(.satirMetni)
                             .monospacedDigit()
-                            .foregroundStyle(bitis.timeIntervalSince(an.date) > 60 ? Color.rdlSoluk : Color.rdlAmber)
+                            .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
                             .skTekSatir()
                     }
                 }
             }
             if let gi = g?.giris {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
-                                 deger: SKSanalDolar.fiyat(gi.sl, dil: dil), degerRengi: .rdlZarar)
+                                 deger: SKSanalDolar.fiyat(gi.sl, dil: dil), degerRengi: SKTrainRolSunum.renk(.sl))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
-                                 deger: SKSanalDolar.fiyat(gi.tp, dil: dil), degerRengi: .rdlVeri)
+                                 deger: SKSanalDolar.fiyat(gi.tp, dil: dil), degerRengi: SKTrainRolSunum.renk(.tp))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.risk", value: "RISK · % OF BALANCE"),
                                  deger: Self.yuzde(gi.riskYuzde) + " · " + Self.dolar(gi.riskP1x))
             }
             if let giris = tur.dolumlar.first {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
-                                 deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? giris.fiyat)
+                                 deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? giris.fiyat,
+                                 degerRengi: SKTrainRolSunum.renk(.giris))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adetMetni)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
             }
@@ -272,7 +280,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     Text(verbatim: SKM3Bicim.kalan(siradaki, simdi: an.date))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
-                        .foregroundStyle(Color.rdlSoluk)
+                        .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: siradaki.timeIntervalSince(an.date)))
                         .skTekSatir()
                 }
             }
@@ -337,9 +345,6 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     SKKisiselSureSatiri(sure: sure)
                 }
                 girisTusu(t, secili: secili)
-                if let h = kararHatasi {
-                    SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
-                }
             }
         }
     }
@@ -347,10 +352,15 @@ struct SKKalipSinyal: SKKalipGorunumu {
     /// Çipler = sunucunun önizlediği riskler (canlı fiyat yoksa önizleme yok → kapalı çipler).
     private func riskCipleri(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) -> some View {
         let riskler = t.onizleme?.map(\.riskYuzde) ?? t.risk?.cipler ?? []
-        return HStack(spacing: normalizeWidth(6)) {
+        // Blok 535-a (ölçüm bulgu 1 sınıfı): Server CHIPS altı çip (+ oyuncunun son riski → yedi) tek sırada `.tus`
+        // rolünün 15 pt'sinde 375 pt'de «%33» bile kesiliyordu → üç sütunlu ızgara (metin baytı aynı; `sk_train_rol_535a_guard` T).
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(6)), count: Self.cipSutunu),
+                         spacing: normalizeHeight(8)) {
             ForEach(riskler, id: \.self) { r in
                 SKAksiyonTusu(etiket: Self.yuzde(r), bicim: .tus(golge: 3), boy: .esnek(asgariYukseklik: 36),
-                              acik: t.onizleme != nil && !mesgul, secili: secili?.riskYuzde == r) {
+                              acik: t.onizleme != nil && !mesgul, secili: secili?.riskYuzde == r, basisHaptigi: false) {
+                    // Seçim tuşu: tek haptik `selectionChange` (kesme çipi ve P01 kat tuşuyla aynı rol; Blok 535-a d1).
+                    SFXManager.shared.haptic(.selectionChange)
                     secilenRisk = r
                     kararHatasi = nil
                 }
@@ -423,7 +433,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                                           : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
                              ikon: .yanda(long ? "arrow.up" : "arrow.down"), renk: long ? .rdlVeri : .rdlZarar,
                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
-                             acik: secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik) {
+                             acik: secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik, basisHaptigi: false) {
             Task { await gir(t, secili: secili) }
         }
     }
@@ -432,22 +442,15 @@ struct SKKalipSinyal: SKKalipGorunumu {
 
     private func gir(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) async {
         guard let secili, !mesgul else { return }
-        SFXManager.shared.playEnhanced(ActionSound.action, haptic: .medium)
+        // Blok 535-a rol 4: ses/haptik oynatıcının `kararVer`inde (basış `action`·`.light`, işlem açıldıysa
+        // `tradeOpen`·`.medium`, 400 `error`) — kalıp ikinci kez çalmaz.
         mesgul = true
         var karar: [String: SKHamJSON] = ["riskYuzde": .sayi(secili.riskYuzde)]
         if let k = secilenKesme, k != t.kesme { karar["kesme"] = .metin(k) }
         let hata = await baglam.kararVer(t.tur.id, karar)
         mesgul = false
         kararHatasi = hata
-        switch hata {
-        case nil:
-            SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .successPop)
-            secilenKesme = nil
-        case .gecersizKarar?:
-            SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-        default:
-            break
-        }
+        if hata == nil { secilenKesme = nil }
         await yukle()
     }
 
@@ -539,6 +542,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
     }
 
     /// Risk yüzdesi — EN "2%" · TR "%2" (KARAR 52: TR'de işaret önde).
+    /// Risk çipi ızgarasının sütun sayısı (tuş metni 375 pt'de kesilmesin — nöbet T bu sayıyla ölçer).
+    static let cipSutunu = 3
+
     private static func yuzde(_ r: Double) -> String {
         let dil = AppLocale.paraDili
         return dil == .tr ? "%" + ondalik(r, dil) : ondalik(r, dil) + "%"

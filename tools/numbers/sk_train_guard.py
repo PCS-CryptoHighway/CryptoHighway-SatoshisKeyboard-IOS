@@ -507,7 +507,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     anahtar, bilgi = set(), set()
     for p, k in kodlar.items():
         for s in dizeler(k):
-            if re.fullmatch(r"sk\.[A-Za-z0-9_.]+", s):
+            # Blok 536-i: «.» ile biten dize önektir (`SKCumleSatiri.katalogAnahtari` «sk.train.» + Server anahtarı),
+            # anahtar değil; çözülen anahtarların iki evi `sk_train_bolge_536i_guard` K yasasında ölçülür.
+            if re.fullmatch(r"sk\.[A-Za-z0-9_.]+", s) and not s.endswith("."):
                 anahtar.add(s)
         for m in re.finditer(r'\b(?:bilgi|kimlik)\s*:\s*"([^"]+)"', k):
             bilgi.add(m.group(1))
@@ -749,7 +751,12 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     servis_k = kodlar.get(SERVIS, "")
     etkin = govde(tps, "private var onizlemeEtkin: Bool")
     kat_tusu = govde(tps, "private func katTusu(")
-    cizgi_fiyat = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", tps)
+    # Blok 535-a: çizgiler saf rol tablosundan (`SKTrainRolSunum.tpSlCizgileri` adlı argümanları · `seviyeCizgisi(.x, f)`) —
+    # fiyat yine çıplak DTO adı/yolu (işlem yok).
+    cizgi_fiyat = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", tps) \
+        + re.findall(r"seviyeCizgisi\(\.\w+,\s*([^)]+)\)", tps) \
+        + [a for a in re.findall(r"\b(?:giris|tp|sl|birak|isaret|baslangic):\s*([^,)\n]+)", " ".join(re.findall(r"tpSlCizgileri\([^)]*\)", tps)))
+           if a.strip() != "nil"]
     for ad, kosul in (
         ("önizleme tek çağrı", tps.count(".onizleme(seferId:") == 1 and "SKTrainServisi.ortak.onizleme(seferId:" in govde(tps, "private func onizlemeYukle(")),
         ("onizlemeYukle yalnız döngüden", len(re.findall(r"\bonizlemeYukle\(", tps)) == 2 and "onizlemeYukle(" in dongu),
@@ -760,7 +767,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and re.search(r"willResignActiveNotification\)\)\s*\{\s*_ in\s*onde = false", tps)
             and re.search(r"didBecomeActiveNotification\)\)\s*\{\s*_ in\s*onde = true", tps))),
         ("−/+ istek atmaz", kat_tusu != "" and not re.search(r"\bTask\b|\bawait\b|onizleme|SKTrainServisi", kat_tusu)),
-        ("çizgi fiyatı çıplak DTO adı", len(cizgi_fiyat) >= 8 and all(re.fullmatch(r"[A-Za-z_]\w*", f.strip()) for f in cizgi_fiyat)),
+        ("çizgi fiyatı çıplak DTO adı", len(cizgi_fiyat) >= 8 and all(re.fullmatch(r"[A-Za-z_]\w*(\??\.[A-Za-z_]\w*)*", f.strip()) for f in cizgi_fiyat)),
         ("plan kat eşitliğiyle", "Self.ayniKat(o.tpAtr," in tps and "Self.ayniKat(o.slAtr," in tps),
         ("429 → tek satır, sıradaki tik", "case .sinirli: deneme = 0" in dongu
             and "case .sinirli: return .sinirli" in govde(tps, "private func onizlemeYukle(")
@@ -778,7 +785,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     cag = kodlar.get(TRAIN / "Kalip" / "SKKalipCagri.swift", "")
     kalip_sw = kodlar.get(KALIP_SW, "")
     serit = kodlar.get(TRAIN / "SKTurDurumu.swift", "")
-    cag_cizgi = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", cag)
+    cag_cizgi = re.findall(r"SKFiyatCizgisi\(id:[^\n]*?fiyat:\s*([^,]+),", cag) + re.findall(r"seviyeCizgisi\(\.\w+,\s*([^)]+)\)", cag)
     cag_secim = set(re.findall(r'private static let (?:gir|bekle|gec|yok) = "([A-Z]+)"', cag))
     sunucu_secim = set(re.findall(r"'([A-Z]+)'", (re.search(r"CAGRI_SECIMLERI = \[([^\]]*)\]", oku(sunucu / "src/features/sk-train/kalip/cagri.ts") or "") or re.match("", "")).group(1) or ""))
     for ad, kosul in (
@@ -789,14 +796,16 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("geri sayım sonKararMs", 'g["sonKararMs"]?.sayi' in cag and "Self.an(gorunur(t).sonKararMs)" in cag and "CALL_S" not in cag),
         ("tuşlar yerel saatle kilitlenmez (530-d1)", cag != "" and not re.search(r"(\bsimdi|\bbitis|Date\(\)|\$0)\s*(<=|>=|<|>)|(<=|>=|<|>)\s*(\$0|simdi|bitis|SKTrainZaman|Date\(\))", cag)
             and cag.count("timeIntervalSince(") == 1 and "timeIntervalSinceNow" not in cag and "let acik" not in cag
-            and set(re.findall(r"SKAksiyonTusu\([^{]*?acik: ([^)]*?)\)\s*\{", cag, re.S)) == {"!mesgul"} and len(re.findall(r"SKAksiyonTusu\(", cag)) == 3),
+            and set(re.findall(r"SKAksiyonTusu\([^{]*?acik: ([^,)]*?)(?:, basisHaptigi: false)?\)\s*\{", cag, re.S)) == {"!mesgul"} and len(re.findall(r"SKAksiyonTusu\(", cag)) == 3),
         ("pencere kapandı yalnız sunucunun 409'u", cag.count("SKTrainHatasi.pencereKapali.metin") == 1
             and re.search(r"let sunucuKapadi = kapananTur == t\.id\b", cag) and re.search(r"if sunucuKapadi \{\s*SKYuzeyDurumu\(metin: SKTrainHatasi\.pencereKapali\.metin", cag)
             and cag.count("kapananTur = t.id") == 1 and "if kararHatasi == .pencereKapali { kapananTur = t.id }" in cag
             and "if let h = kararHatasi, h != .pencereKapali {" in cag),
-        ("okuma hatasında izleniyor denmez + dokun yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{\s*SFXManager\.shared\.playEnhanced\(ActionSound\.action, haptic: \.light\)\s*baglam\.yenidenSor\(\)\s*\}", cag)
+        # Blok 535-a rol 5: okuma sebebinin tek satırı şeritte ve dokunulur (oynatıcı `yenidenSor`); kart «izleniyor» demez.
+        ("okuma hatasında izleniyor denmez + dokun yeniden sor", re.search(r"if baglam\.okumaHatasi == nil \{\s*Text\(AppLocale\.t\(\"sk\.train\.p03\.izliyor\"", cag)
+            and "yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil" in oyn
             and "okumaHatasi: d.okumaHatasi" in oyn and "yenidenSor: { ritim += 1 }" in oyn
-            and re.search(r"okumaHatasi = nil\s*return true", oyn) and re.search(r"hata = h\s*okumaHatasi = h\s*return false", oyn)),
+            and re.search(r"okumaHatasi = nil\s*return true", oyn) and re.search(r"hataYaz\(h, \.okuma\)\s*okumaHatasi = h\s*return false", oyn)),
         ("yön yoksa SHORT varsayılmaz", 'guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }' in cag
             and "?? 0) > 0" not in cag and re.search(r"if let long = yon\(t\) \{\s*SKRozet", cag)),
         ("puanlama + karşı olgu DTO'dan", 'g["puanlanan"]?.sayi' in cag and 'g["puanMumu"]?.sayi' in cag and '["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")' in cag),
@@ -848,7 +857,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("bölgeler gorunurDurum'dan", "SKTrainBolgeGorunurDurumu($0.gorunurDurum)" in bol and "durumVerisi" not in bol),
         ("bölge alanları Server'la birebir", ic_alan is not None and len(ic_alan) >= 10
             and swift_alanlari(modeller, "SKTrainBolgeGorunurDurumu.Bolge") == ic_alan),
-        ("durum · taraf · ret Server'la birebir", len(ts_dizi(sema_ts, "BOLGE_DURUMLARI")) == 6
+        ("durum · taraf · ret Server'la birebir", len(ts_dizi(sema_ts, "BOLGE_DURUMLARI")) == 7
             and sw_enum("SKTrainBolgeDurumu") == ts_dizi(sema_ts, "BOLGE_DURUMLARI")
             and len(sunucu_yan) == 2 and sw_enum("SKTrainBolgeTarafi") == sunucu_yan
             and len(ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI")) == 4 and sw_enum("SKTrainBolgeReddi") == ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI")),
@@ -859,7 +868,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and all(f'case .bolgeReddi(.{n}, _): return ("sk.train.p04.ret.{n}"' in servis_k for n in ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI"))
             and 'ders.sabitler["MINGAP"]?.deger.sayi' in servis_k and "SKTrainHatasi.sinifla(error).dersle(ders)" in oyn),
         ("400 rengi her yerde kararReddi", all("== .gecersizKarar ?" not in k for k in kodlar.values()) and "if h.kararReddi {" in oyn),
-        ("okuma hatasında sebep + yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{\s*SFXManager\.shared\.playEnhanced\(ActionSound\.action, haptic: \.light\)\s*baglam\.yenidenSor\(\)\s*\}", bol)),
+        ("okuma hatasında sebep + yeniden sor", "if baglam.okumaHatasi == nil, acikBolgeler" in bol),
         ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*cizimHatasi = nil[^}]*gonderilen = nil", bol)),
         ("çizim kaydırmaya yenilmez", re.search(r"\.highPriorityGesture\(\s*DragGesture\(minimumDistance: 0\)", bol)
             and not re.search(r"\.gesture\(", bol)),
@@ -957,7 +966,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("karne bölümünde aritmetik 0", karne_k != "" and p01_defter != "" and not aritmetik(karne_k) and not aritmetik(p01_defter)),
         ("SKKarne sunucu karnesiyle çağırır", "let k = gecerliKarne {" in karne_ana and "SKKalipKarnesi(dersId: id, karne: k)" in karne_ana),
         ("31 karne etiketi + P05 BIRAK çizgisi çağrılıyor", all(f'AppLocale.t("sk.train.{a}"' in karne_k for a in karne_anahtar)
-            and 'baslik: AppLocale.t("sk.train.p05.birak"' in tpsl_k and "let f = g.iz?.decP" in tpsl_k),
+            and 'case .birak: return AppLocale.t("sk.train.p05.birak"' in yorumsuz(kodlar.get(TRAIN / "SKTrainRolGorunumu.swift", ""))
+            and "birak: g.iz?.decP" in tpsl_k),
         ("P01 alanları p01Karne'de", sunucuda(alanlar(karne_yapi("SKP01Karnesi")), ts_islev(tpsl_ts, "p01Karne"))),
         ("P05 alanları p05Karne'de", sunucuda(alanlar(karne_yapi("SKP05Karnesi")), ts_islev(tpsl_ts, "p05Karne"))),
         ("P03 alanları cagriKarnesi'nde", sunucuda(alanlar(karne_yapi("SKP03Karnesi")), ts_islev(cagri_ts, "cagriKarnesi"))),
@@ -1256,8 +1266,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             "sk.train.p04.kirilmaKapanisi": ("z.kirilmaKapanisi",)})),
         ("P02 açık işlem stop↔hedef↔risk", eslesir(sinyal_k, {
             "sk.terminal.sl": (".sl, dil",), "sk.terminal.tp": (".tp, dil",), "sk.train.p02.risk": ("riskYuzde",)})
-            and "SKSanalDolar.fiyat(gi.sl, dil: dil), degerRengi: .rdlZarar" in sinyal_k
-            and "SKSanalDolar.fiyat(gi.tp, dil: dil), degerRengi: .rdlVeri" in sinyal_k),
+            and "SKSanalDolar.fiyat(gi.sl, dil: dil), degerRengi: SKTrainRolSunum.renk(.sl)" in sinyal_k
+            and "SKSanalDolar.fiyat(gi.tp, dil: dil), degerRengi: SKTrainRolSunum.renk(.tp)" in sinyal_k),
         ("canlı çağrılar sunucu alanıyla (nil 0)", len(cagrilar) >= 5
             and all(bosluksuz(a) in ("(acik:g.canli?.acik)", "(acik:g?.canli?.acik)", "(simdi:g.canli?.simdiGirersen)")
                     for a in cagrilar if not bosluksuz(a).startswith("(rrBrut:"))
