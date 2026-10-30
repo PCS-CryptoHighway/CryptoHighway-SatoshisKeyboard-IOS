@@ -22,10 +22,12 @@
 //    15 sn. Uygulama kapalıyken tur sunucuda kapanır; açılışta karne gelir:
 //    kart `bitti` ise son biten seferin karnesi + defteri + YENİ SEFER (`SKSonSefer`, Brif 537).
 //  · OFFLINE (409 `MARKET_OFFLINE`): yeni tur açılmaz, açık tur sunucuda
-//    sürer — şerit tek satır söyler, defter durur.
+//    sürer — tek satır söylenir, defter durur. Satırın yeri (Blok 535-a rol 5):
+//    karar cevabı kalıbın kartında, sefer/okuma düşüşü şeritte; ikisi birden yok.
 //
 //  ═══ SES (plan §3.3 — yeni ses dosyası YOK, terminal kataloğu) ═══════════
-//  karar tuşu `action` · tur açıldı `tradeOpen` · tur KAPANDI net ≥ 0 `win`
+//  karar tuşu `action` · işlem açıldı (yeni dolumlu tur) `tradeOpen` — tek profil
+//  `SKTrainRolSunum` (Blok 535-a rol 4) · tur KAPANDI net ≥ 0 `win`
 //  / < 0 `loss` (işaret sunucunun `netP1x`i) · VOID / kaçırma `dismiss`
 //  (oyuncu hatası değil, KARAR 9b) · 400 `INVALID_DECISION` `error` (yalnız
 //  o). Her ses haptik eşiyle (`three_senses`): action · dismiss `.light` ·
@@ -49,7 +51,7 @@ final class SKDersOynaticiDurumu {
     private(set) var yukleme: SKM3KokDurumu = .soruluyor
     private(set) var ders: SKTrainDersDetayDTO?
     private(set) var sefer: SKTrainSeferDTO?
-    /// Son eylemin tek satırı (şeritte); yeni eylemde düşer.
+    /// Şeridin tek satırı (sefer/okuma düşüşü; karar cevabı kalıbın kartında); yeni eylemde düşer.
     private(set) var hata: SKTrainHatasi?
     private(set) var calisiyor = false
     /// Son `GET /sefer` okunamadı → sebebi (ritim durdu); başarılı okumada düşer.
@@ -115,7 +117,7 @@ final class SKDersOynaticiDurumu {
             return true
         } catch {
             let h = SKTrainHatasi.sinifla(error)
-            hata = h
+            hataYaz(h, .okuma)
             okumaHatasi = h
             return false
         }
@@ -138,7 +140,7 @@ final class SKDersOynaticiDurumu {
             RDLMotion.akici(RDLMotion.reveal) { sefer = s }
         } catch {
             let h = SKTrainHatasi.sinifla(error)
-            hata = h
+            hataYaz(h, .sefer)
             hataSesi(h)
             // Denetim notu 2 (KARAR 139): sunucu «ertesi gün» dediyse kartın `yeniSeferAcilis`i bayat —
             // dersi bir kez yeniden oku (START kapanır, sebep açılış saati); okunamazsa satır yine söyler.
@@ -163,20 +165,21 @@ final class SKDersOynaticiDurumu {
         calisiyor = true
         defer { calisiyor = false }
         hata = nil
-        SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
+        SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
         let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()
         bekleyenAnahtar = anahtar
+        let once = dolumluTur
         do {
             _ = try await SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)
             bekleyenAnahtar = nil
-            SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .medium)
             await tazele(s.id)
+            kabulSesi(once)
             return nil
         } catch {
             let h = SKTrainHatasi.sinifla(error).dersle(ders)
             // Sunucu cevap verdiyse deneme bitti; ağda düştüyse anahtar kalır.
             if h != .ulasilamadi { bekleyenAnahtar = nil }
-            hata = h
+            hataYaz(h, .karar)
             hataSesi(h)
             return h
         }
@@ -188,17 +191,36 @@ final class SKDersOynaticiDurumu {
         calisiyor = true
         defer { calisiyor = false }
         hata = nil
-        SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
+        SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
+        let once = dolumluTur
         do {
             _ = try await SKTrainServisi.ortak.karar(turId: turId, karar: karar)
             await tazele(s.id)
+            kabulSesi(once)
             return nil
         } catch {
             let h = SKTrainHatasi.sinifla(error)
-            hata = h
+            hataYaz(h, .karar)
             hataSesi(h)
             await tazele(s.id)
             return h
+        }
+    }
+
+    /// Blok 535-a rol 5: karar cevabı kalıbın kartında söylenir (kalıp dönen hatayı çizer);
+    /// şerit yalnız sefer/okuma düşüşünü taşır — aynı satır iki yerde yazılmaz.
+    private func hataYaz(_ h: SKTrainHatasi, _ kaynak: SKTrainRolSunum.HataKaynagi) {
+        if SKTrainRolSunum.seritte(kaynak) { hata = h }
+    }
+
+    /// Dolumlu tur sayısı — işlem açıldı mı (rol 4: `tradeOpen` yalnız gerçekten açılınca).
+    private var dolumluTur: Int {
+        sefer?.turlar.filter { !$0.dolumlar.isEmpty }.count ?? 0
+    }
+
+    private func kabulSesi(_ once: Int) {
+        if let ses = SKTrainRolSunum.kabulSesi(kabul: true, oncekiDolumluTur: once, sonrakiDolumluTur: dolumluTur) {
+            SKTrainRolSunum.cal(ses)
         }
     }
 

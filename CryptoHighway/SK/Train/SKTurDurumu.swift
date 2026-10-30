@@ -4,8 +4,9 @@
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Oynatıcının (`SKDersOynatici`) en üst şeridi: tur sayacı · turun durumu ·
-//  sıradaki tura geri sayım · TEK satır sebep (OFFLINE · VOID · 409 ailesi).
-//  Hata ekranı yok (Server `TRAIN_HATA_HTTP`): her düşüş bu şeritte bir satır.
+//  sıradaki tura geri sayım · TEK satır sebep (sefer/okuma düşüşü · VOID;
+//  karar tuşunun cevabı kalıbın kartında — Blok 535-a rol 5, çift satır yok).
+//  Hata ekranı yok (Server `TRAIN_HATA_HTTP`): her düşüş tek bir satır.
 //
 //  ═══ KURALLAR ═════════════════════════════════════════════════════════════
 //  · Durum sözleri `sk.train.durum.*` (ayna; elle yazılmaz). KAPANDI'nın
@@ -113,7 +114,7 @@ struct SKTurDurumu: View {
     let kalip: SKTrainKalip
     /// Açık ya da son tur; sefer başında `nil`.
     let tur: SKTrainTurDTO?
-    /// Son eylemin tek satırı (409 ailesi · OFFLINE); `nil` = sebep yok.
+    /// Oynatıcının şerit satırı (sefer/okuma düşüşü); `nil` = sebep yok.
     let hata: SKTrainHatasi?
     /// Geri sayım sıfıra vardı → oynatıcı sunucuya yeniden sorar.
     var sureDoldu: () -> Void = {}
@@ -210,7 +211,7 @@ private struct SKTurGeriSayimi: View {
             Text(verbatim: SKM3Bicim.sure(kalan))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
-                .foregroundStyle(kalan > 0 ? Color.rdlAmber : Color.rdlSoluk)
+                .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
                 .skTekSatir()
                 .onChange(of: kalan <= 0) { _, sifir in
                     guard sifir, !bildirildi else { return }

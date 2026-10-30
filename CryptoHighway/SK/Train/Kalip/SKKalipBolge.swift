@@ -178,7 +178,7 @@ struct SKKalipBolge: SKKalipGorunumu {
     private var durumSatiri: some View {
         if let h = baglam.okumaHatasi {
             Button {
-                SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)
+                SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
                 baglam.yenidenSor()
             } label: {
                 SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
@@ -276,7 +276,7 @@ struct SKKalipBolge: SKKalipGorunumu {
             Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: SKTrainZaman.simdi(an.date))))
                 .rdlYazi(.etiket)
                 .monospacedDigit()
-                .foregroundStyle(Color.rdlSoluk)
+                .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))))
                 .skTekSatir()
         }
     }
@@ -347,8 +347,8 @@ struct SKKalipBolge: SKKalipGorunumu {
         switch d {
         case .wait, .flat, .expired: return .rdlSoluk
         case .eval: return .rdlAmber
-        case .held: return .rdlVeri
-        case .broken: return .rdlZarar
+        case .held: return SKTrainRolSunum.bolgeSonucRengi(tuttu: true)
+        case .broken: return SKTrainRolSunum.bolgeSonucRengi(tuttu: false)
         }
     }
 
