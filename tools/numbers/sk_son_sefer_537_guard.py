@@ -251,7 +251,11 @@ def main() -> int:
             print(f"🔴 {y} {s}")
         print(f"🔴 sk_son_sefer_537_guard — {len(kirmizi)} ihlal")
         return 1
-    print("✅ sk_son_sefer_537_guard — D1 D2 F1 K V1 (oynatıcı açılışı: son biten sefer karnesi)")
+    ornekler = json.loads(FIKSTUR.read_text(encoding="utf-8"))["ornekler"]
+    ders = sorted({o["dersId"] for o in ornekler})
+    sefer = sum(len(o["ilerleme"]["seferler"]) for o in ornekler)
+    cap = len(YUKLE_SATIRLARI) + len(GETIR_SATIRLARI)
+    print(f"✅ sk_son_sefer_537_guard — {len(ornekler)} örnek · {len(ders)} ders · {sefer} sefer satırı · {cap} çapa (D1 D2 F1 K V1)")
     return 0
 
 
