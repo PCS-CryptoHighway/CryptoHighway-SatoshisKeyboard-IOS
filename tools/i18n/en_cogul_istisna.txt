@@ -18,3 +18,4 @@ laser.result.drops | SKLfk | kardes | laser.result.drop "1 drop" (SKLaserEkrani 
 inventory.filter.empty.title | Localizable | ad | "No %@ items yet": %@ filtre adı (Inventory selectedFilter.rawValue), sayı değil
 uyanis.sonuc.yuzdelik | SKUyanis | yuzde | "You beat %@ of players": %@ yüzdelik ("80%"), oyuncu sayısı değil
 highway.archive.waiting.n | Localizable | kardes | highway.archive.waiting.one "1 reward still waiting" (HighwayPassView claimableCount == 1 dalı)
+sk.train.p04.olay.degdi | Localizable | server | Server train.json p04.olay.degdi (Blok 536 · Onay 168–171) düz metin; {{p3}} = ders sabiti K (p04.json 6, şema `puanMumu` int ≥ 1) — çoğul biçim önce Server kataloğuna (i18next _one/_other), iOS yalnız ayna
