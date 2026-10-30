@@ -358,7 +358,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
                          spacing: normalizeHeight(8)) {
             ForEach(riskler, id: \.self) { r in
                 SKAksiyonTusu(etiket: Self.yuzde(r), bicim: .tus(golge: 3), boy: .esnek(asgariYukseklik: 36),
-                              acik: t.onizleme != nil && !mesgul, secili: secili?.riskYuzde == r) {
+                              acik: t.onizleme != nil && !mesgul, secili: secili?.riskYuzde == r, basisHaptigi: false) {
+                    // Seçim tuşu: tek haptik `selectionChange` (kesme çipi ve P01 kat tuşuyla aynı rol; Blok 535-a d1).
+                    SFXManager.shared.haptic(.selectionChange)
                     secilenRisk = r
                     kararHatasi = nil
                 }

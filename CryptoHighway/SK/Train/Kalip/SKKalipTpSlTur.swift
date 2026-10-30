@@ -293,7 +293,9 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     }
 
     private func katTusu(_ glif: String, acik: Bool, eylem: @escaping () -> Void) -> some View {
-        SKAksiyonTusu(etiket: "", ikon: .yanda(glif), bicim: .tus(golge: 3), boy: .sabit(genislik: 44, yukseklik: 44), acik: acik) {
+        // Blok 535-a d1: seçim tuşunun tek haptiği `selectionChange` — bileşenin basış haptiği kapalı (çift titreşim yok).
+        SKAksiyonTusu(etiket: "", ikon: .yanda(glif), bicim: .tus(golge: 3), boy: .sabit(genislik: 44, yukseklik: 44), acik: acik,
+                      basisHaptigi: false) {
             SFXManager.shared.haptic(.selectionChange)
             kararHatasi = nil
             eylem()

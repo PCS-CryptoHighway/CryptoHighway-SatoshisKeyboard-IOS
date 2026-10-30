@@ -30,9 +30,10 @@
 //  sürükleme taslağı `@GestureState` — hareket bitince/iptalde kendisi düşer.
 //
 //  ═══ SES (plan §3.3) ══════════════════════════════════════════════════════
-//  Çizim `action` + `tradeOpen` · ret `error` — oynatıcının `turAc`ında çalar
-//  (burada çift çalmaz). Okuma hatası satırına dokunuş `action` + hafif
-//  haptik. Yeni ses dosyası yok.
+//  Çizim basışı `action`·`.light` · kabul edilen kilit `tradeOpen`·`.medium`
+//  (işlem değil ama karar anı; Blok 535-a d1, `SKTrainRolSunum.kabulSesi`) · ret
+//  `error` — üçü oynatıcının `turAc`ında çalar (burada çift çalmaz). Okuma hatası
+//  şeritte (dokununca yeniden sorar). Yeni ses dosyası yok.
 //
 
 import SwiftUI

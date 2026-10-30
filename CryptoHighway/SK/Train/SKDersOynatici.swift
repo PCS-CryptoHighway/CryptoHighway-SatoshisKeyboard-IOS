@@ -170,12 +170,12 @@ final class SKDersOynaticiDurumu {
         SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
         let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()
         bekleyenAnahtar = anahtar
-        let once = dolumluTur
         do {
-            _ = try await SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)
+            let tur = try await SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)
             bekleyenAnahtar = nil
+            // Ses sunucunun cevabından (yeni tur: önceki dolum 0); tazele düşse de çalar.
+            kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge)
             await tazele(s.id)
-            kabulSesi(once)
             return nil
         } catch {
             let h = SKTrainHatasi.sinifla(error).dersle(ders)
@@ -194,11 +194,11 @@ final class SKDersOynaticiDurumu {
         defer { calisiyor = false }
         hata = nil
         SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
-        let once = dolumluTur
+        let once = s.turlar.first { $0.id == turId }?.dolumlar.count ?? 0
         do {
-            _ = try await SKTrainServisi.ortak.karar(turId: turId, karar: karar)
+            let tur = try await SKTrainServisi.ortak.karar(turId: turId, karar: karar)
+            kabulSesi(oncekiDolum: once, tur, bolgeKilidi: false)
             await tazele(s.id)
-            kabulSesi(once)
             return nil
         } catch {
             let h = SKTrainHatasi.sinifla(error)
@@ -215,13 +215,10 @@ final class SKDersOynaticiDurumu {
         if SKTrainRolSunum.seritte(kaynak) { hata = h }
     }
 
-    /// Dolumlu tur sayısı — işlem açıldı mı (rol 4: `tradeOpen` yalnız gerçekten açılınca).
-    private var dolumluTur: Int {
-        sefer?.turlar.filter { !$0.dolumlar.isEmpty }.count ?? 0
-    }
-
-    private func kabulSesi(_ once: Int) {
-        if let ses = SKTrainRolSunum.kabulSesi(kabul: true, oncekiDolumluTur: once, sonrakiDolumluTur: dolumluTur) {
+    /// Rol 4: `tradeOpen` yalnız işlem açıldıysa (sunucu cevabında turun dolumu arttı) ya da P04 kilidi.
+    private func kabulSesi(oncekiDolum: Int, _ tur: SKTrainTurDTO, bolgeKilidi: Bool) {
+        if let ses = SKTrainRolSunum.kabulSesi(kabul: true, oncekiDolum: oncekiDolum, sonrakiDolum: tur.dolumlar.count,
+                                               bolgeKilidi: bolgeKilidi) {
             SKTrainRolSunum.cal(ses)
         }
     }

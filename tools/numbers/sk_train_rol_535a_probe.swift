@@ -21,7 +21,8 @@ struct Probe {
         cikti["bolge"] = ["tuttu": R.bolgeSonucRolu(tuttu: true).rawValue, "geriDondu": R.bolgeSonucRolu(tuttu: false).rawValue]
         cikti["basis"] = R.basisSesi.rawValue
         cikti["kabul"] = (girdi["kabul"] as! [[Any]]).map { s -> String in
-            R.kabulSesi(kabul: s[0] as! Bool, oncekiDolumluTur: s[1] as! Int, sonrakiDolumluTur: s[2] as! Int)?.rawValue ?? "-"
+            R.kabulSesi(kabul: s[0] as! Bool, oncekiDolum: s[1] as! Int, sonrakiDolum: s[2] as! Int,
+                        bolgeKilidi: s[3] as! Bool)?.rawValue ?? "-"
         }
         cikti["seritte"] = ["sefer": R.seritte(.sefer), "okuma": R.seritte(.okuma), "karar": R.seritte(.karar)]
         cikti["cizgiler"] = (girdi["cizgiler"] as! [[String: Any]]).map { c -> [[String: Any]] in

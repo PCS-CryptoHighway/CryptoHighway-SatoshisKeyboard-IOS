@@ -13,7 +13,9 @@
 //       Yuvarlama ayrı kural (`SKM3Bicim.kalan`/`sure`, kalan yukarı) — değişmez.
 //   3 · Bölge sonucu TUTTU / GERİ DÖNDÜ: veri / zarar (rozet, satır, karne).
 //   4 · Karar tuşu sesi: basışta tek `action`·`.light` (oynatıcı); işlem
-//       AÇILDIYSA (yeni dolumlu tur) `tradeOpen`·`.medium`. Kalıp ses çalmaz.
+//       AÇILDIYSA (sunucu cevabında turun dolumu arttı) ya da P04 bölge kilidi
+//       kabul edildiyse `tradeOpen`·`.medium`, bir kez. Kalıp ses çalmaz.
+//       Kat −/+ ve risk çipi gibi seçim tuşları yalnız `selectionChange`.
 //   5 · Karar cevabının satırı tek yerde: kalıbın kartında (tuşun yanında).
 //       Şerit yalnız sefer/okuma düşüşünü söyler.
 //   6 · P01/P05 grafik çizgileri: P05 BIRAK hâlinde yalnız BIRAK çizgisi
@@ -69,10 +71,12 @@ enum SKTrainRolSunum {
     /// Basışta çalan — her karar tuşunda aynı.
     static let basisSesi: KararSesi = .karar
 
-    /// Sunucu kabul etti ve dolumlu tur sayısı arttıysa işlem açılmıştır; değilse ikinci ses yok
-    /// (P04 bölge çizimi, P03 BEKLE/GEÇ, P05 BIRAK işlem açmaz).
-    static func kabulSesi(kabul: Bool, oncekiDolumluTur: Int, sonrakiDolumluTur: Int) -> KararSesi? {
-        kabul && sonrakiDolumluTur > oncekiDolumluTur ? .islemAcildi : nil
+    /// Sunucu kabul etti ve kararın turunda dolum arttıysa (`oncekiDolum` → sunucu cevabındaki
+    /// `sonrakiDolum`; tazelemeye bağlı değil) işlem açılmıştır. P04 bölge kilidi işlem değildir ama
+    /// oyuncunun karar anıdır: kabul edilen kilit de `tradeOpen` çalar (orkestra 535-a d1, eksiltme yok).
+    /// P03 BEKLE/GEÇ, P05 BIRAK ikinci ses çalmaz.
+    static func kabulSesi(kabul: Bool, oncekiDolum: Int, sonrakiDolum: Int, bolgeKilidi: Bool) -> KararSesi? {
+        kabul && (bolgeKilidi || sonrakiDolum > oncekiDolum) ? .islemAcildi : nil
     }
 
     // MARK: 5 · Hata satırının yeri

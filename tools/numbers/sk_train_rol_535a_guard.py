@@ -22,7 +22,7 @@
   B  BÖLGE çağıranı — P03 almadığın satırı sonucu soluk etiketin İÇİNE koymaz, `bolgeSonucRengi(tuttu: tuttu)` ile çizer;
      P04 `durumRengi` held/broken ve P03 karne tablosu `bolgeSonucRengi`.
   A  SES çağıranı — Train'de `ActionSound.action` · `ActionSound.tradeOpen` · `.successPop` (win dışı) yalnız
-     `SKTrainRolGorunumu.swift`te, eşleme tam satır; oynatıcının `turAc`/`kararVer`i birer `cal(basisSesi)` + `kabulSesi(once)`.
+     `SKTrainRolGorunumu.swift`te, eşleme tam satır; oynatıcının `turAc`/`kararVer`i birer `cal(basisSesi)` + cevabın turundan `kabulSesi` (tazelemeden önce; P04 kilidi `tradeOpen`); seçim tuşları tek haptik.
   H  HATA YERİ çağıranı — oynatıcıda `hata = h` yalnız `hataYaz` içinde; `turAc`/`kararVer` `.karar`, tazele `.okuma`,
      sefer `.sefer`; P02 karar satırı tek ve her zaman çizilen sinyal kartında (teklif kartında değil).
   T  TUŞ — P03 üç karar tuşu `VStack` içinde (pilot P03-T014:26 column); sıra tablosundaki her tuşun en uzun EN+TR metni
@@ -59,8 +59,10 @@ YASALAR = ("D", "S", "G", "V", "B", "A", "H", "T", "V1")
 # ── D: beklenen tablo (ELLE; orkestra kararları 1–4, ölçüm bulgu 9/10) ─────────────────────────
 GERI_SAYIM = [None, -5.0, 0.0, 0.5, 59.9, 60.0, 60.01, 61.0, 3600.0]
 GERI_SAYIM_BEKLENEN = ["govde", "amber", "amber", "amber", "amber", "amber", "govde", "govde", "govde"]
-KABUL = [[True, 0, 1], [True, 1, 1], [True, 2, 3], [False, 0, 1], [True, 1, 0]]
-KABUL_BEKLENEN = ["islemAcildi", "-", "islemAcildi", "-", "-"]
+# [kabul, kararın turunda önceki dolum, sunucu cevabındaki dolum, P04 bölge kilidi]
+KABUL = [[True, 0, 1, False], [True, 1, 1, False], [True, 2, 3, False], [False, 0, 1, False], [True, 1, 0, False],
+         [True, 0, 0, True], [False, 0, 0, True], [True, 0, 2, True]]
+KABUL_BEKLENEN = ["islemAcildi", "-", "islemAcildi", "-", "-", "islemAcildi", "-", "islemAcildi"]
 CIZGI = [
     # P05 BIRAK: sunucu giris/tp/sl de yazsa yalnız BIRAK (pilot P05-T030:493 · :504; ölçüm bulgu 10).
     {"faz": "birak", "giris": 100.0, "tp": 110.0, "sl": 95.0, "birak": 100.0, "isaret": 99.0, "baslangic": 95.0},
@@ -296,9 +298,12 @@ def ses(yasa: dict[str, list[str]]) -> None:
         if f is None:
             yasa["V1"].append(f"oynatıcıda `{imza}` yok")
             continue
-        if f.count("SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)") != 1 or f.count("kabulSesi(once)") != 1 \
-                or f.count("let once = dolumluTur") != 1:
+        if f.count("SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)") != 1 or f.count("kabulSesi(oncekiDolum:") != 1:
             yasa["A"].append(f"oynatıcı `{imza}`: basış sesi / kabul sesi tek değil")
+        # 535-a d1 DÜZELT 2: ses sunucu cevabından, tazelemeden ÖNCE (tazele düşse de çalar).
+        ks, tz = f.find("kabulSesi(oncekiDolum:"), f.find("await tazele(s.id)")
+        if ks < 0 or tz < 0 or ks > tz:
+            yasa["A"].append(f"oynatıcı `{imza}`: kabul sesi tazelemeye bağlı")
     # Ek 4b: karar tuşunda bileşenin basış haptiği kapalı (tek profil); bileşenin varsayılanı açık (Train dışı değişmez).
     tus = yorumsuz(oku(UYG / "SK/Bilesen/SKAksiyonTusu.swift", yasa))
     if "var basisHaptigi = true" not in tus or tus.count("if haptik { SFXManager.shared.haptic(.medium) }") != 2 \
@@ -316,12 +321,25 @@ def ses(yasa: dict[str, list[str]]) -> None:
                     yasa["A"].append(f"{f}: karar tuşu bileşen haptiği açık: {' '.join(bas.split())[:80]}")
     if karar_tusu < 7:
         yasa["V1"].append(f"Train karar tuşu {karar_tusu} < 7")
+    ta = fonksiyon(o, "func turAc(") or ""
+    kv = fonksiyon(o, "func kararVer(") or ""
+    if "let tur = try await SKTrainServisi.ortak.turAc(" not in ta \
+            or "kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge)" not in ta:
+        yasa["A"].append("turAc kabul sesi cevabın turuna / P04 kilidine bağlı değil")
+    if "let once = s.turlar.first { $0.id == turId }?.dolumlar.count ?? 0" not in kv \
+            or "let tur = try await SKTrainServisi.ortak.karar(" not in kv or "kabulSesi(oncekiDolum: once, tur, bolgeKilidi: false)" not in kv:
+        yasa["A"].append("kararVer kabul sesi kararın turundaki dolum artışına bağlı değil")
     k = fonksiyon(o, "private func kabulSesi(") or ""
-    if "SKTrainRolSunum.kabulSesi(kabul: true, oncekiDolumluTur: once, sonrakiDolumluTur: dolumluTur)" not in k:
+    if not re.search(r"SKTrainRolSunum\.kabulSesi\(kabul: true, oncekiDolum: oncekiDolum, sonrakiDolum: tur\.dolumlar\.count,\s*bolgeKilidi: bolgeKilidi\)", k):
         yasa["A"].append("oynatıcı kabulSesi saf kurala bağlı değil")
-    d = fonksiyon(o, "private var dolumluTur:") or ""
-    if "!$0.dolumlar.isEmpty" not in d:
-        yasa["A"].append("dolumluTur dolumlu tur saymıyor")
+    # 535-a d1 DÜZELT 3: seçim tuşu (P01 kat −/+ · P02 risk çipi) tek haptik `selectionChange`.
+    tps = yorumsuz(oku(KALIP / "SKKalipTpSlTur.swift", yasa))
+    kat = fonksiyon(tps, "private func katTusu(") or ""
+    sin = yorumsuz(oku(KALIP / "SKKalipSinyal.swift", yasa))
+    cip = fonksiyon(sin, "private func riskCipleri(") or ""
+    for ad, govde in (("P01 kat tuşu", kat), ("P02 risk çipi", cip)):
+        if "basisHaptigi: false" not in govde or "SFXManager.shared.haptic(.selectionChange)" not in govde:
+            yasa["A"].append(f"{ad}: tek haptik değil (bileşen haptiği açık ya da selectionChange yok)")
 
 
 # ── H ────────────────────────────────────────────────────────────────────────────────────────────
