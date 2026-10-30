@@ -167,7 +167,7 @@ MUTANTLAR = [
     ("T16-gorunur-okumaz", B, "SKTrainBolgeGorunurDurumu($0.gorunurDurum)", "SKTrainBolgeGorunurDurumu($0.sonuc)"),
     ("T16-alan-eksik", T + "SKTrainModelleri.swift", "        let touchT: Double?\n", ""),
     ("T16-alan-fazla", T + "SKTrainModelleri.swift", "        let closes: Int?\n", "        let closes: Int?\n        let wAtr: Double?\n"),
-    ("T16-durum-eksik", T + "SKTrainModelleri.swift", "    case wait, eval, held, broken, flat, expired\n", "    case wait, eval, held, broken, flat\n"),
+    ("T16-durum-eksik", T + "SKTrainModelleri.swift", "    case wait, eval, held, broken, flat, expired, void\n", "    case wait, eval, held, broken, flat, void\n"),
     ("T16-taraf-ad", T + "SKTrainModelleri.swift", "    case S, R\n", "    case S, R, N\n"),
     ("T16-ret-ad", T + "SKTrainModelleri.swift", "    case MAXZ, FIYATI_KAPSIYOR, FIYATA_YAKIN, TUR_DOLU\n", "    case MAXZ, FIYATI_KAPSIYOR, FIYATA_YAKIN\n"),
     ("T16-saat-hesap", B, "                kalanSure(Self.an(z.bitisMs))\n", "                kalanSure(Self.an(z.lockT + 86_400_000))\n"),
@@ -404,7 +404,7 @@ MUTANTLAR = [
      'let atr = s["atr"]?.sayi, let dir = s["th"]?.sayi else { return [] }'),
     # ─── N1-s kendi sınıf mutantları (her tablo ≥ 2) ───
     # (1) renk tablosu
-    ('N1s-renk-p02-neden', DS, 'rol: yonRolu(SKTrainPara.dolar(Int(netP1x)))',
+    ('N1s-renk-p02-neden', DS, 'rol: seviyeRolu(cikis: neden) ?? yonRolu(SKTrainPara.dolar(Int(netP1x)))',
      'rol: .govde'),
     ('N1s-renk-tablosuz-parca', DS, '            ], sag: [\n                SKDefterParca(metin: neden,',
      '                SKDefterParca(metin: yon, rol: .govde),\n            ], sag: [\n                SKDefterParca(metin: neden,'),

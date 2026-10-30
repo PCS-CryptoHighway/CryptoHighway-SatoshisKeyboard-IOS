@@ -118,7 +118,7 @@ MUTANTLAR = [
     ("A16-dir-th", DS, 'let atr = s["atr"]?.sayi, let dir = s["dir"]?.sayi else { return [] }',
      'let atr = s["atr"]?.sayi, let dir = s["th"]?.sayi else { return [] }', "olur"),
     # ─── saf katman kendi sınıfı: rol → renk tablosu (K), sözlük, C1′ ───
-    ("K-rol-renk-tablosu-takas", D, "        case .veri: return .rdlVeri\n        case .zarar: return .rdlZarar",
+    ("K-rol-renk-tablosu-takas", "CryptoHighway/SK/Train/SKTrainRolGorunumu.swift", "        case .veri: return .rdlVeri\n        case .zarar: return .rdlZarar",
      "        case .veri: return .rdlZarar\n        case .zarar: return .rdlVeri", "olur"),
     ("K-view-kendi-rengi", D, "SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: rol.renk)",
      "SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: deger.hasPrefix(\"-\") ? Color.rdlZarar : rol.renk)", "olur"),

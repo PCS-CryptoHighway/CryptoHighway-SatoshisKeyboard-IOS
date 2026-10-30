@@ -69,7 +69,10 @@ MUTANTLAR = [
     # ── V (seviye çağıranı) ──
     ("V1 P01 GİRİŞ çizgisi amber elle", TPS, "            c.append(R.seviyeCizgisi(.giris, f))\n        }\n        let adim",
      "            return [SKFiyatCizgisi(id: \"train.entry\", fiyat: f, renkHex: SKTemaHex.amber, stil: .duz, baslik: \"ENTRY\")]\n        }\n        let adim"),
-    ("V2 P02 TP veri (eski)", SIN, "degerRengi: SKTrainRolSunum.renk(.tp))", "degerRengi: .rdlVeri)"),
+    ("V2 P02 TP veri (eski)", SIN, "deger: SKSanalDolar.fiyat(gi.tp, dil: dil), degerRengi: SKTrainRolSunum.renk(.tp))",
+     "deger: SKSanalDolar.fiyat(gi.tp, dil: dil), degerRengi: .rdlVeri)"),
+    ("V2b P02 KÂR AL önizleme K/Z (eski G3)", SIN, "Self.pnl(s.hedefNetP1x, dil),\n                             degerRengi: SKTrainRolSunum.renk(.tp))",
+     "Self.pnl(s.hedefNetP1x, dil),\n                             degerRengi: skParaYonRengi(Double(s.hedefNetP1x) / 100))"),
     ("V3 P03 GİRİŞ değeri renksiz", CAG, "?? d.fiyat,\n                                 degerRengi: SKTrainRolSunum.renk(.giris))", "?? d.fiyat)"),
     ("V4 P01 TP kat satırı veri (eski)", TPS, "renk: SKTrainRolSunum.renk(.tp),", "renk: .rdlVeri,"),
     ("V5 açık tur SL zarar elle", TPS, "deger: Self.katMetni(k),\n                                 degerRengi: SKTrainRolSunum.renk(.sl))",
