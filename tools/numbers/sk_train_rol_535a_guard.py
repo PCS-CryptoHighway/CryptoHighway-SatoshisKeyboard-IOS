@@ -300,6 +300,9 @@ def ses(yasa: dict[str, list[str]]) -> None:
             continue
         if f.count("SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)") != 1 or f.count("kabulSesi(oncekiDolum:") != 1:
             yasa["A"].append(f"oynatıcı `{imza}`: basış sesi / kabul sesi tek değil")
+        # 535-a d2: gövdede TEK `cal(` (basış); ek `cal(.islemAcildi)` (tazeleden önce ya da sonra) kırmızı.
+        if f.count("SKTrainRolSunum.cal(") != 1:
+            yasa["A"].append(f"oynatıcı `{imza}`: basış dışında ek ses çağrısı ({f.count('SKTrainRolSunum.cal(')} `cal(`)")
         # 535-a d1 DÜZELT 2: ses sunucu cevabından, tazelemeden ÖNCE (tazele düşse de çalar).
         ks, tz = f.find("kabulSesi(oncekiDolum:"), f.find("await tazele(s.id)")
         if ks < 0 or tz < 0 or ks > tz:
@@ -329,6 +332,10 @@ def ses(yasa: dict[str, list[str]]) -> None:
     if "let once = s.turlar.first { $0.id == turId }?.dolumlar.count ?? 0" not in kv \
             or "let tur = try await SKTrainServisi.ortak.karar(" not in kv or "kabulSesi(oncekiDolum: once, tur, bolgeKilidi: false)" not in kv:
         yasa["A"].append("kararVer kabul sesi kararın turundaki dolum artışına bağlı değil")
+    # 535-a d2: `.islemAcildi` oynatıcıda adıyla geçmez (yalnız saf `kabulSesi` döndürür); dosyada `cal(` tam 3
+    # (turAc basış · kararVer basış · `kabulSesi` içindeki tek `cal(ses)`).
+    if ".islemAcildi" in o or o.count("SKTrainRolSunum.cal(") != 3:
+        yasa["A"].append(f"oynatıcı: `tradeOpen` kabulSesi dışından çalınabiliyor (`cal(` {o.count('SKTrainRolSunum.cal(')} · `.islemAcildi` {o.count('.islemAcildi')})")
     k = fonksiyon(o, "private func kabulSesi(") or ""
     if not re.search(r"SKTrainRolSunum\.kabulSesi\(kabul: true, oncekiDolum: oncekiDolum, sonrakiDolum: tur\.dolumlar\.count,\s*bolgeKilidi: bolgeKilidi\)", k):
         yasa["A"].append("oynatıcı kabulSesi saf kurala bağlı değil")

@@ -1,3 +1,8 @@
+## 2026-10-30 · iOS Blok 535-a d3 — nöbet açığı: ek `tradeOpen` çağrısı · orkestra 938ef051 (20:0x; `DENETIM-INIS-535a-d1-2026-10-30.md`)
+
+- `sk_train_rol_535a_guard` A: `turAc`/`kararVer` gövdesinde TEK `SKTrainRolSunum.cal(` (basış); oynatıcıda `.islemAcildi` adıyla 0 ve dosyada `cal(` tam 3 (iki basış + `kabulSesi` içi). Ürün kodu değişmedi → build gerekmedi.
+- Mutasyon **62/62** (A15 tazeleden sonra ek `cal(.islemAcildi)` · A16 kararVer ek · A17 kabulSesi dışı ses fonksiyonu — üçü de öldü; A15 d2'de kaçıyordu).
+
 ## 2026-10-30 · iOS Blok 535-a d2 — iniş denetimi DÜZELT 1–2 + kat haptiği · orkestra 938ef051 (19:4x; `DENETIM-INIS-535a-2026-10-30.md`)
 
 - **DÜZELT 1 (eksiltme):** P04 bölge kilidi kabul edilince `tradeOpen`·`.medium` yine çalar (bir kez; karar anı). `SKTrainRolSunum.kabulSesi(kabul:oncekiDolum:sonrakiDolum:bolgeKilidi:)`; `SKKalipBolge` ses yorumu doğru hâle.
