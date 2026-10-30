@@ -162,13 +162,15 @@ struct SKTurDurumu: View {
     }
 
     /// `TUR n / hedef` — hedef yoksa (sefer kalıpla biter, KARAR 39) `TUR n`.
-    /// P03 (`cagri`) sayacı `tur.sira`dan DEĞİL, sunucunun yerinden (`cagriYeri`).
+    /// P03 (`cagri`) sayacı sunucunun yerinden (`cagriYeri`); öbür kalıplar `SKTrainRolSunum.turSirasi`
+    /// (rol 7: biten + açık tur, kaçırılan sayılmaz). `tur.sira` sayaç DEĞİLDİR — kaçırılan turları da
+    /// sayar (TF 2013 kabulü D2: P05 «TUR 6 / 5»).
     private var sayac: String {
         let n: String
         if let cagri = cagriYeri {
             n = cagri.map { "\($0.yer)" } ?? "—"
         } else {
-            n = "\(tur?.sira ?? sefer.bitenTur)"
+            n = "\(SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur))"
         }
         if let hedef = sefer.hedefTur {
             return String(format: AppLocale.t("sk.train.durum.turSayaci", value: "ROUND %1$@ / %2$@"), n, "\(hedef)")

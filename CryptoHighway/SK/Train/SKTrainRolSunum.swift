@@ -20,6 +20,11 @@
 //       Şerit yalnız sefer/okuma düşüşünü söyler.
 //   6 · P01/P05 grafik çizgileri: P05 BIRAK hâlinde yalnız BIRAK çizgisi
 //       (pilot P05-T030:493/:504 pass: GİRİŞ/TP yok).
+//   7 · Tur sayacı (Blok 539 D2): seferde KARAR VERİLMİŞ turun sırası —
+//       sunucunun `bitenTur`u + açık (ACIK) tur; kaçırılan / VOID / karar
+//       bekleyen tur sayılmaz (pilot P05-T030:446 `mode!=='missed'`; Server
+//       `bitenTur` yalnız KAPANDI'da artar; P03 `turYeri` aynı kural).
+//       Sayaç hedefi aşmaz.
 //  Foundation dışında import yok: `sk_train_rol_535a_guard` swiftc ile
 //  derleyip fikstürle sınar (davranış; alt dize değil).
 //
@@ -93,6 +98,17 @@ enum SKTrainRolSunum {
     /// Şeritte mi (değilse kalıbın kartında).
     static func seritte(_ k: HataKaynagi) -> Bool {
         k != .karar
+    }
+
+    // MARK: 7 · Tur sayacı
+
+    /// `TUR n / hedef`in n'i. `acikTur`: seferin ACIK turları (BEKLIYOR değil — karar yok). Server aynı
+    /// sefere `bitenTur + açık + bekleyen ≥ hedefTur` iken tur açmaz (`tur.service` CAMPAIGN_CLOSED); yine de
+    /// sayaç hedefin ötesini yazmaz.
+    static func turSirasi(bitenTur: Int, acikTur: Int, hedefTur: Int?) -> Int {
+        let n = max(0, bitenTur) + max(0, acikTur)
+        guard let hedefTur else { return n }
+        return min(n, hedefTur)
     }
 
     // MARK: 6 · tp-sl-tur çizgileri

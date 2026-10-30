@@ -8,7 +8,21 @@
 
 import SwiftUI
 
+/// Rol → renk · grafik hex'i · yazı rolü — Train'in TEK tablosu (plan §0.3; Blok 539 D1). Önce `renk` defterde
+/// (`SKDefter.swift`), `hex` burada ayrı yazılıydı ve `.vurgu` iki renkti (defter camgöbeği, hex amber). Her rol iki
+/// yüzde aynı palet anahtarını okur (`sk_tf_durur_539_guard` R).
 extension SKDefterRol {
+    var renk: Color {
+        switch self {
+        case .govde: return .rdlMetin
+        case .etiket, .soluk: return .rdlSoluk
+        case .veri: return .rdlVeri
+        case .zarar: return .rdlZarar
+        case .vurgu: return .rdlVurgu
+        case .amber: return .rdlAmber
+        }
+    }
+
     /// Grafik çizgisi (WKWebView rol okuyamaz → temanın paletinden hex, `SKTemaHex`).
     @MainActor var hex: String {
         switch self {
@@ -16,9 +30,12 @@ extension SKDefterRol {
         case .etiket, .soluk: return SKTemaHex.soluk
         case .veri: return SKTemaHex.veri
         case .zarar: return SKTemaHex.zarar
-        case .amber, .vurgu: return SKTemaHex.amber
+        case .vurgu: return SKTemaHex.vurgu
+        case .amber: return SKTemaHex.amber
         }
     }
+
+    var yaziRolu: RDLYaziRolu { self == .etiket ? .etiket : .satirMetni }
 }
 
 extension SKTrainRolSunum {

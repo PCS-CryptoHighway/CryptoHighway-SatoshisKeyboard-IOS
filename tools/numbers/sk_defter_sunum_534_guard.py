@@ -62,11 +62,12 @@ SUNUM = TRAIN / "SKDefterSunum.swift"
 DEFTER = TRAIN / "SKDefter.swift"
 BURASI = Path(__file__).resolve().parent
 PROBE = BURASI / "sk_defter_sunum_534_probe.swift"
+GORUNUM = TRAIN / "SKTrainRolGorunumu.swift"
 # Fikstür: mutasyon kopyasında (`SK_TRAIN_KOK/tools/numbers/…`) varsa o, yoksa buradaki (B14 türü tablo+kod mutantı için).
 FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_defter_sunum_534_fikstur.json", BURASI / "sk_defter_sunum_534_fikstur.json") if p.is_file())
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 # Tam derlenen çekirdek (sk_sayi_vektor_guard ile aynı küme + BuyukHarf).
-CEKIRDEK = [UYG / "SK/Cekirdek/SKSayi.swift", UYG / "SK/Cekirdek/SKSanalDolar.swift", UYG / "SK/Cekirdek/SKKlavyeMerdiveni.swift",
+CEKIRDEK = [TRAIN / "SKTrainRolSunum.swift", UYG / "SK/Cekirdek/SKSayi.swift", UYG / "SK/Cekirdek/SKSanalDolar.swift", UYG / "SK/Cekirdek/SKKlavyeMerdiveni.swift",
             UYG / "SK/Uyanis/SKStrikeBicim.swift", UYG / "Extensions&Enums/SymbolFormatting.swift", UYG / "Utils/BuyukHarf.swift"]
 # Dosyadan KESİLEN yapılar (dosya SwiftUI/Firebase taşır; yapı kendisi Foundation): (dosya, imza).
 KESIM = [(UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift", "enum SKHamJSON: Decodable"),
@@ -91,7 +92,6 @@ DEFTER_YAPILAR = {
     "struct SKDefter": "kart + VStack (Blok 538: kart içinde LazyVStack yok), turları `SKDefterTuru`ye verir",
     "extension SKDefterSozlugu": "uygulama sözlüğü (AppLocale + buyukHarf(.dil))",
     "extension SKDefterTurGirdisi": "DTO → girdi (tek okuma yeri)",
-    "extension SKDefterRol": "rol → renk · yazı rolü tablosu",
     "private struct SKDefterTuru": "saf satırları + dolum + funding çizer",
     "private struct SKDefterSatirGorunumu": "satır: sütunlar / kotasyon",
     "private struct SKDefterParcaGorunumu": "parça: rozet / yazı",
@@ -141,20 +141,6 @@ extension SKDefterTurGirdisi {
         self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,
                   netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)
     }
-}""",
-    "extension SKDefterRol": r"""
-extension SKDefterRol {
-    var renk: Color {
-        switch self {
-        case .govde: return .rdlMetin
-        case .etiket, .soluk: return .rdlSoluk
-        case .veri: return .rdlVeri
-        case .zarar: return .rdlZarar
-        case .vurgu: return .rdlVurgu
-        case .amber: return .rdlAmber
-        }
-    }
-    var yaziRolu: RDLYaziRolu { self == .etiket ? .etiket : .satirMetni }
 }""",
     "private struct SKDefterTuru": r"""
 private struct SKDefterTuru: View {
@@ -646,11 +632,29 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     if not re.search(r"if parca\.bicim == \.rozet \{\s*SKRozet\(metin: parca\.metin, renk: parca\.rol\.renk, bicim: \.cerceve\)", parca_k) \
             or not re.search(r"\(parca\.sayisal \? yazi\.monospacedDigit\(\) : yazi\)\s*\.rdlYazi\(parca\.rol\.yaziRolu\)\s*\.foregroundStyle\(parca\.rol\.renk\)\s*\.skTekSatir\(\)", parca_k):
         yasa["K"].append("`SKDefterParcaGorunumu` rozet / yazı çizimi rolden değil")
-    rol_k = blok(dk, "extension SKDefterRol") or ""
-    ROL = {"govde": ".rdlMetin", "etiket, .soluk": ".rdlSoluk", "veri": ".rdlVeri", "zarar": ".rdlZarar", "vurgu": ".rdlVurgu", "amber": ".rdlAmber"}
-    if not all(f"case .{r}: return {c}" in rol_k for r, c in ROL.items()) or rol_k.count("case .") != len(ROL) \
+    # Blok 539 D1: rol → renk · hex · yazı rolü TEK tablo `SKTrainRolGorunumu.swift`te (defterde ikinci tablo yok);
+    # her rolün rengi ve grafik hex'i AYNI palet anahtarı (önce `.vurgu` renk camgöbeği / hex amber).
+    gk = yorumsuz(GORUNUM.read_text(encoding="utf-8")) if GORUNUM.is_file() else ""
+    if bulunus(dk, "extension SKDefterRol"):
+        yasa["K"].append("SKDefter.swift'te `extension SKDefterRol` var (renk tablosu yalnız SKTrainRolGorunumu.swift)")
+    rol_k = blok(gk, "extension SKDefterRol") or ""
+    renk_k = blok(rol_k, "var renk: Color") or ""
+    hex_k = blok(rol_k, "@MainActor var hex: String") or ""
+    ROL = {"govde": (".rdlMetin", "SKTemaHex.metin"), "etiket, .soluk": (".rdlSoluk", "SKTemaHex.soluk"),
+           "veri": (".rdlVeri", "SKTemaHex.veri"), "zarar": (".rdlZarar", "SKTemaHex.zarar"),
+           "vurgu": (".rdlVurgu", "SKTemaHex.vurgu"), "amber": (".rdlAmber", "SKTemaHex.amber")}
+    if bulunus(gk, "extension SKDefterRol") != 1 or not renk_k or not hex_k \
+            or not all(f"case .{r}: return {c}" in renk_k and f"case .{r}: return {h}" in hex_k for r, (c, h) in ROL.items()) \
+            or renk_k.count("case .") != len(ROL) or hex_k.count("case .") != len(ROL) \
             or "var yaziRolu: RDLYaziRolu { self == .etiket ? .etiket : .satirMetni }" not in rol_k:
-        yasa["K"].append("`SKDefterRol` renk/yazı rolü tablosu ≠ plan §0.3 (govde metin · etiket/soluk soluk · veri · zarar · vurgu · amber)")
+        yasa["K"].append("`SKDefterRol` renk/hex/yazı rolü tablosu ≠ plan §0.3 ya da rol iki renk (govde metin · etiket/soluk soluk · veri · zarar · vurgu · amber; renk = hex)")
+    tema = (UYG / "SK/Terminal/SKTerminalDurumu.swift").read_text(encoding="utf-8") if (UYG / "SK/Terminal/SKTerminalDurumu.swift").is_file() else ""
+    for ad, palet in (("metin", "metin"), ("soluk", "soluk"), ("veri", "veri"), ("zarar", "zarar"), ("vurgu", "vurgu"), ("amber", "amber")):
+        if f"@MainActor static var {ad}: String {{ hex(TemaYonetici.palet.{palet}) }}" not in tema:
+            yasa["K"].append(f"SKTemaHex.{ad} palet.{palet} değil")
+    renkler = (UYG / "Extensions&Enums/Color.swift").read_text(encoding="utf-8") if (UYG / "Extensions&Enums/Color.swift").is_file() else ""
+    if "static var rdlVurgu: Color { brandCyan }" not in renkler or "static var brandCyanHex: String { TemaYonetici.palet.vurgu }" not in renkler:
+        yasa["K"].append("rdlVurgu ↛ palet.vurgu (renk ≠ hex)")
     # (d) biçim yasağı: iki defter dosyasında String(format:) 0, dize içi `\(` 0; sunum yalnız Foundation
     for ad, k in (("SKDefter.swift", dk), ("SKDefterSunum.swift", sk)):
         if "String(format:" in k:

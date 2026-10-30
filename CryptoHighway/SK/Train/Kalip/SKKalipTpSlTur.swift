@@ -316,10 +316,10 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                     VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                         SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
                                          deger: SKSanalDolar.fiyat(p.sl, dil: dil) + " · " + Self.pnl(p.stopNetP1x, dil),
-                                         degerRengi: Self.pnlRengi(p.stopNetP1x))
+                                         degerRengi: SKTrainRolSunum.renk(.sl))
                         SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
                                          deger: SKSanalDolar.fiyat(p.tp, dil: dil) + " · " + Self.pnl(p.hedefNetP1x, dil),
-                                         degerRengi: Self.pnlRengi(p.hedefNetP1x))
+                                         degerRengi: SKTrainRolSunum.renk(.tp))
                         // Blok 534-c · iki olası çıkışın ücreti (giriş + çıkış dolumu, sunucunun) + plan.
                         SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(p.ucretSlP1x))
                                          + " · " + AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), deger: "")
@@ -562,9 +562,6 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         SKSanalDolar.pnl(Double(sent) / 100, dil: dil)
     }
 
-    private static func pnlRengi(_ sent: Int) -> Color {
-        skParaYonRengi(Double(sent) / 100)
-    }
 }
 
 /// Önizleme görevinin kimliği: sefer değişince ya da kapı açılıp kapanınca yeniden kurulur.

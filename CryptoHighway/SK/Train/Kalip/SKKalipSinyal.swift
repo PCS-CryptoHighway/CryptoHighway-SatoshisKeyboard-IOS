@@ -375,10 +375,10 @@ struct SKKalipSinyal: SKKalipGorunumu {
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
                              deger: SKSanalDolar.fiyat(s.sl, dil: AppLocale.paraDili) + " · " + Self.pnl(s.stopNetP1x, dil),
-                             degerRengi: Self.pnlRengi(s.stopNetP1x))
+                             degerRengi: SKTrainRolSunum.renk(.sl))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
                              deger: SKSanalDolar.fiyat(s.tp, dil: AppLocale.paraDili) + " · " + Self.pnl(s.hedefNetP1x, dil),
-                             degerRengi: Self.pnlRengi(s.hedefNetP1x))
+                             degerRengi: SKTrainRolSunum.renk(.tp))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(s.stopUcretP1x)), deger: "")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil),
                              deger: SKSayi.sayi(s.adet, hane: 5, dil: dil) + " · " + Self.kat(s.kaldiracKati, dil))
@@ -392,20 +392,26 @@ struct SKKalipSinyal: SKKalipGorunumu {
         let dil = AppLocale.paraDili
         let secili = secilenKesme ?? t.kesme
         let kapanis = AppLocale.t("sk.train.p02.kesme.kapanis", value: "CANDLE CLOSE")
+        // Blok 539 D5: etiket kendi satırında, çipler altında — tek satırda TR «GİRİŞ SINIRI» kesiliyordu
+        // (TF 2013 kabulü; 4 çipe kadar: MULTS 3 + kapanış). Çipler bir satıra sığmazsa 2 sütun.
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(6)) {
                 SKYuzeyEtiketi(metin: "ENTRY LIMIT", dilAnahtari: "sk.train.p02.kesme", bilgi: "train.ders.p02")
                 Spacer(minLength: 0)
-                if t.kesmeSecenekleri.isEmpty {
-                    if t.kesme == "close" {
-                        SKRozet(metin: kapanis)
+                if t.kesmeSecenekleri.isEmpty, t.kesme == "close" {
+                    SKRozet(metin: kapanis)
+                }
+            }
+            if !t.kesmeSecenekleri.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: normalizeWidth(6)) {
+                        kesmeCipleri(t, secili: secili, kapanis: kapanis, dil: dil)
+                        Spacer(minLength: 0)
                     }
-                } else {
-                    ForEach(t.kesmeSecenekleri, id: \.kesme) { k in
-                        kesmeCipi(k.kesme, metin: SKSayi.carpan(k.carpan, dil: dil, hane: 0...1) + " · " + SKGecenSure.kisa(TimeInterval(k.dakika * 60), dil: dil),
-                                  secili: secili == k.kesme)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(6), alignment: .leading), count: 2),
+                              alignment: .leading, spacing: normalizeHeight(6)) {
+                        kesmeCipleri(t, secili: secili, kapanis: kapanis, dil: dil)
                     }
-                    kesmeCipi("close", metin: kapanis, secili: secili == "close")
                 }
             }
             if t.kesmeSecenekleri.isEmpty, let gereken = t.olcum.gereken {
@@ -414,6 +420,15 @@ struct SKKalipSinyal: SKKalipGorunumu {
                                                          TrueScale.exact(gereken, dil: AppLocale.paraDili), gereken))
             }
         }
+    }
+
+    @ViewBuilder
+    private func kesmeCipleri(_ t: SKTrainAcikSinyalDTO, secili: String, kapanis: String, dil: SKParaDili) -> some View {
+        ForEach(t.kesmeSecenekleri, id: \.kesme) { k in
+            kesmeCipi(k.kesme, metin: SKSayi.carpan(k.carpan, dil: dil, hane: 0...1) + " · " + SKGecenSure.kisa(TimeInterval(k.dakika * 60), dil: dil),
+                      secili: secili == k.kesme)
+        }
+        kesmeCipi("close", metin: kapanis, secili: secili == "close")
     }
 
     private func kesmeCipi(_ kesme: String, metin: String, secili: Bool) -> some View {
@@ -533,9 +548,6 @@ struct SKKalipSinyal: SKKalipGorunumu {
         SKSanalDolar.pnl(Double(sent) / 100, dil: dil)
     }
 
-    private static func pnlRengi(_ sent: Int) -> Color {
-        skParaYonRengi(Double(sent) / 100)
-    }
 
     /// 2 → "2" · 0,5 → "0.5" / TR "0,5".
     private static func ondalik(_ n: Double, _ dil: SKParaDili) -> String {

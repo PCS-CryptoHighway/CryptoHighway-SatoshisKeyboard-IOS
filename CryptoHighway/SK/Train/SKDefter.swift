@@ -19,7 +19,7 @@
 //  ═══ SAF SUNUM (Blok 534-d6 S) ════════════════════════════════════════════
 //  Tur başlığı (rozet dahil), P01 · P05 · P02 defter satırları, kaçırma ve neden satırları
 //  `SKDefterSunum.tur` (Foundation, SwiftUI'siz) üretir: metin · rol · dal orada. Bu dosyadaki
-//  View'lar yalnız `[SKDefterSatiri]` çizer; rol → renk tek tablo (`SKDefterRol.renk`). Kapı
+//  View'lar yalnız `[SKDefterSatiri]` çizer; rol → renk tek tablo (`SKDefterRol.renk`, `SKTrainRolGorunumu.swift`). Kapı
 //  `sk_train_guard` K: `sonuc`/model okuyan tek yer `SKDefterTurGirdisi(tur)` + P08 funding
 //  (`fundingSatirlari`) + dolum satırı (`SKTrainDolumDTO`). Davranış `sk_defter_sunum_534_guard`
 //  (swiftc, Server biçimli fikstür, EN + TR) ile kanıtlanır.
@@ -77,22 +77,6 @@ extension SKDefterTurGirdisi {
         self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,
                   netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)
     }
-}
-
-/// Rol → renk · yazı rolü (plan §0.3 rol tablosu; `SKDefterSunum.swift` başlığı). View'ın TEK tablosu — hesap yok.
-extension SKDefterRol {
-    var renk: Color {
-        switch self {
-        case .govde: return .rdlMetin
-        case .etiket, .soluk: return .rdlSoluk
-        case .veri: return .rdlVeri
-        case .zarar: return .rdlZarar
-        case .vurgu: return .rdlVurgu
-        case .amber: return .rdlAmber
-        }
-    }
-
-    var yaziRolu: RDLYaziRolu { self == .etiket ? .etiket : .satirMetni }
 }
 
 /// Defterin bir turu: saf katmanın satırları (başlık · P01 · P05 · kaçırma · P02) + kanıt satırları (dolum · funding).

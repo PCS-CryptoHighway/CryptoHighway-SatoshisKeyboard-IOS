@@ -116,6 +116,8 @@ enum SKTemaHex {
     @MainActor static var veri: String { hex(TemaYonetici.palet.veri) }
     @MainActor static var zarar: String { hex(TemaYonetici.palet.zarar) }
     @MainActor static var amber: String { hex(TemaYonetici.palet.amber) }
+    /// `rdlVurgu` (= `brandCyan`, `palet.vurgu`).
+    @MainActor static var vurgu: String { hex(TemaYonetici.palet.vurgu) }
     @MainActor static var soluk: String { hex(TemaYonetici.palet.soluk) }
     @MainActor static var metin: String { hex(TemaYonetici.palet.metin) }
 }

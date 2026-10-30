@@ -18,9 +18,12 @@
 //    etiket → `.etiket`     · `rdlSoluk`     (pilot `.lab`)
 //    veri   → `.satirMetni` · `rdlVeri`      (pilot `veri` / `up`)
 //    zarar  → `.satirMetni` · `rdlZarar`     (pilot `dn`)
-//    vurgu  → `.satirMetni` · `rdlVurgu`     (pilot `vurgu`)
+//    vurgu  → `.satirMetni` · `rdlVurgu`     (açık tur rozeti)
 //    soluk  → `.satirMetni` · `rdlSoluk`     (pilot `soluk`)
-//    amber  → `.satirMetni` · `rdlAmber`     (bekleyen tur rozeti)
+//    amber  → `.satirMetni` · `rdlAmber`     (bekleyen tur rozeti · TP seviyesi)
+//  Renk/hex tablosu TEK yerde: `SKTrainRolGorunumu.swift` (Blok 539 D1). TP/SL/ENTRY rolü
+//  `SKTrainRolSunum.seviyeRolu`ndan (TP amber · SL zarar · ENTRY veri; pilot P01 `vurgu`/`up`
+//  ve P02 `CK.cls` TP rengini orkestra 535-a #1 bağlar).
 //  Rozet biçimi `SKRozet(.cerceve)`; sayısal parça `monospacedDigit`.
 //
 //  ═══ PİLOT ATIFLARI ═══════════════════════════════════════════════════════
@@ -191,7 +194,7 @@ enum SKDefterSunum {
         }
         if ders == "P01", g.durum == .kapandi, let res = g.sonuc?["res"]?.metinDegeri, res == "TP" || res == "SL" {
             return (rozet(soz.t("sk.train.p01.vurdu", "%@ HIT").replacingOccurrences(of: "%@", with: res),
-                          res == "TP" ? .veri : .zarar), nil)
+                          seviyeRolu(cikis: res) ?? .zarar), nil)
         }
         if g.karar["ders"]?.metinDegeri == "P01", g.durum == .acik {
             return (rozet(soz.t("sk.train.p01.kilitli", "LOCKED"), .veri), nil)
@@ -209,6 +212,17 @@ enum SKDefterSunum {
         }
     }
 
+    /// Çıkış seviyesinin adı («TP» / «SL») → Train'in fiyat seviyesi rolü (`SKTrainRolSunum.seviyeRolu`: TP amber ·
+    /// SL zarar; orkestra 535-a #1 · Blok 539 D1 — defter, rozet, sütun, P02 nedeni dahil, tek tablo). Başka çıkış
+    /// (SÜRE, SIGNAL CLOSE …) seviye değil → `nil`, çağıran kendi rolünü seçer.
+    static func seviyeRolu(cikis: String) -> SKDefterRol? {
+        switch cikis {
+        case "TP": return SKTrainRolSunum.seviyeRolu(.tp)
+        case "SL": return SKTrainRolSunum.seviyeRolu(.sl)
+        default: return nil
+        }
+    }
+
     /// İşaretli $ yön rolü (`skParaYonRengi` ile aynı kural, `SKSanalDolar.yon`): kâr veri, zarar zarar, cent'e
     /// yuvarlanınca sıfır soluk.
     static func yonRolu(_ usd: Double) -> SKDefterRol {
@@ -221,7 +235,7 @@ enum SKDefterSunum {
 
     // MARK: P01 · kapanan turun pilot defter sütunları (P01-T024:694–697)
 
-    /// TP/SL katları · R:R · TP/SL (vurgu/zarar) · ATR $ (veri, `CK.fmt(r.atr,0)`) · SÜRE (soluk, `mmss(r.t1-r.t0)` →
+    /// TP/SL katları · R:R · TP/SL (`seviyeRolu`: amber/zarar) · ATR $ (veri, `CK.fmt(r.atr,0)`) · SÜRE (soluk, `mmss(r.t1-r.t0)` →
     /// Server `sureS`; alanı olmayan eski tur «—»). Hepsi sunucunun `sonuc`u (`a b rrG res atr sureS`).
     static func p01Satirlari(_ sonuc: [String: SKHamJSON]?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
         guard let s = sonuc, s["ders"]?.metinDegeri == "P01",
@@ -232,7 +246,7 @@ enum SKDefterSunum {
         return [.sutunlar(sol: [
             SKDefterParca(metin: "TP/SL " + SKSayi.sayi(a, hane: 2, dil: dil) + "/" + SKSayi.sayi(b, hane: 2, dil: dil), rol: .govde, sayisal: true),
             SKDefterParca(metin: "R:R " + SKSayi.sayi(rrG, hane: 2, dil: dil), rol: .govde, sayisal: true),
-            SKDefterParca(metin: res, rol: res == "TP" ? .vurgu : .zarar),
+            SKDefterParca(metin: res, rol: seviyeRolu(cikis: res) ?? .zarar),
         ], sag: [
             SKDefterParca(metin: "ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),
             SKDefterParca(metin: soz.t("sk.train.p01.sure", "TIME") + " " + (sureS.map(SKM3Bicim.gecen) ?? "—"), rol: .soluk, sayisal: true),
@@ -312,8 +326,8 @@ enum SKDefterSunum {
 
     // MARK: P02 · kapanan işlemin pilot defter satırı (P02-T022:711–718)
 
-    /// Yön (LONG veri / SHORT zarar) · risk % (gövde, `p1` 1 hane) · ATR $ (veri, `CK.fmt(x.atr,0)`) · neden (rengi pilot gibi
-    /// K/Z işaretinden, `CK.cls(x.pnl)` :716) + BAŞA BAŞ HAREKETİ ($ · % · ATR). Hepsi sunucunun `sonuc`u
+    /// Yön (LONG veri / SHORT zarar) · risk % (gövde, `p1` 1 hane) · ATR $ (veri, `CK.fmt(x.atr,0)`) · neden (TP/SL seviye
+    /// rolü, Blok 539 D1; başka neden pilot gibi K/Z işaretinden, `CK.cls(x.pnl)` :716) + BAŞA BAŞ HAREKETİ ($ · % · ATR). Hepsi sunucunun `sonuc`u
     /// (`yon riskYuzde atr neden netP1x basaBas{hareket,yuzde,atrKati}`).
     static func p02Satirlari(_ sonuc: [String: SKHamJSON]?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
         guard let s = sonuc, let yon = s["yon"]?.metinDegeri, let riskYuzde = s["riskYuzde"]?.sayi,
@@ -327,7 +341,7 @@ enum SKDefterSunum {
                 SKDefterParca(metin: Self.yuzde(SKSayi.sayi(riskYuzde, hane: 1, dil: dil), dil: dil), rol: .govde, sayisal: true),
                 SKDefterParca(metin: "ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),
             ], sag: [
-                SKDefterParca(metin: neden, rol: yonRolu(SKTrainPara.dolar(Int(netP1x)))),
+                SKDefterParca(metin: neden, rol: seviyeRolu(cikis: neden) ?? yonRolu(SKTrainPara.dolar(Int(netP1x)))),
             ]),
             .kotasyon(etiket: soz.buyukHarf(soz.t("sk.terminal.karne.basaBas", "Break-even move")),
                       deger: basaBasMetni((hareket, yuzde, s["basaBas"]?["atrKati"].sayi), dil: dil), rol: .veri),

@@ -1168,15 +1168,16 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         return bool(ps) and all(sum(i in p for i in tablo) == 1 for p in ps) \
             and all(rol_arg(p, "rol") == bosluksuz(bek) for p in ps for i, bek in tablo.items() if i in p)
     # (1) rol tablosu — her ders, her parça (pilot sınıfı → rol): P05-T030:635/:647/:663-664 · P01-T024:694-697 · P02-T022:711-718;
-    #     kart başı (tur başlığı) ve kaçırılan tur satırı dahil. Rol → renk tek tablo SKDefter.swift `SKDefterRol.renk` (K).
+    #     kart başı (tur başlığı) ve kaçırılan tur satırı dahil. Rol → renk tek tablo SKTrainRolGorunumu.swift `SKDefterRol.renk` (K);
+    #     TP/SL çıkış adı `seviyeRolu(cikis:)` → `SKTrainRolSunum.seviyeRolu` (Blok 539 D1: TP amber · SL zarar).
     ROL = {
         "p05Satirlari": {"ok(dir)": ".govde", '"sk.train.p05.gecikmeKisa"': ".govde", '"sk.train.p05.mum"': ".govde", 's["pct"]': ".veri",
                          '"STOP "': ".govde", '"ATR $"': ".veri", '"sk.train.p05.biraktin"': ".soluk", "R.map": "R.map(yonRolu) ?? .soluk",
                          '"sk.train.p05.isaretOtesi"': ".veri", '"sk.terminal.karne.basaBas"': ".veri", '"sk.train.p05.birakSonrasi"': ".govde"},
-        "p01Satirlari": {'"TP/SL "': ".govde", '"R:R "': ".govde", "metin: res,": 'res == "TP" ? .vurgu : .zarar', '"ATR $"': ".veri",
+        "p01Satirlari": {'"TP/SL "': ".govde", '"R:R "': ".govde", "metin: res,": 'seviyeRolu(cikis: res) ?? .zarar', '"ATR $"': ".veri",
                          '"sk.train.p01.sure"': ".soluk"},
         "p02Satirlari": {'"sk.terminal.long"': "long ? .veri : .zarar", "Self.yuzde(": ".govde", '"ATR $"': ".veri",
-                         "metin: neden,": "yonRolu(SKTrainPara.dolar(Int(netP1x)))", '"sk.terminal.karne.basaBas"': ".veri"},
+                         "metin: neden,": "seviyeRolu(cikis: neden) ?? yonRolu(SKTrainPara.dolar(Int(netP1x)))", '"sk.terminal.karne.basaBas"': ".veri"},
         "p05KacirmaSatirlari": {"ok(dir)": ".govde", "metin: neden,": ".etiket"},
         "nedenSatiri": {"metin: metin,": ".etiket"},
         "baslik": {'"sk.train.etiket.tur"': ".govde", "g.sembol": ".etiket", "SKSanalDolar.pnl(usd": "yonRolu(usd)"},
@@ -1189,7 +1190,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
               'if mode == "missed", g.durum == .kacirildiHata || g.durum == .kacirildiGecerli {'),
              ('rozet(soz.t("sk.train.p01.vurdu", "%@ HIT").replacingOccurrences(of: "%@", with: res),',
               'if ders == "P01", g.durum == .kapandi, let res = g.sonuc?["res"]?.metinDegeri, res == "TP" || res == "SL" {'),
-             ('res == "TP" ? .veri : .zarar), nil)', 'rozet(soz.t("sk.train.p01.vurdu"'),
+             ('seviyeRolu(cikis: res) ?? .zarar), nil)', 'rozet(soz.t("sk.train.p01.vurdu"'),
              ('rozet(soz.t("sk.train.p01.kilitli", "LOCKED"), .veri), nil)', 'if g.karar["ders"]?.metinDegeri == "P01", g.durum == .acik {'),
              ('return (durumRozeti, nil)', 'rozet(soz.t("sk.train.p01.kilitli"'))
     # (1) hane tablosu — her ders: pilot `f1` 1 · `f2` 2 · `x2` 2 · `CK.fmt(atr,0)` 0 · `atrUsd` (≥100 → 0, yoksa 2) · `Math.round` 0 · `p1` 1.
@@ -1300,7 +1301,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and t_kapsar('"res": "TP"') and t_kapsar('"res": "SL"') and t_kapsar('"res": "SURE"')),
         ("P02 defter sıra tablosu (etiket↔alan · renk) · yerine (T) fikstür LONG/SHORT", sira(p02_defter, (
             ('"ATR $"', ("SKSayi.sayi(atr,",)), ("Self.yuzde(", ("SKSayi.sayi(riskYuzde, hane: 1, dil: dil)",)),
-            ("metin: neden,", ("rol: yonRolu(SKTrainPara.dolar(Int(netP1x)))",)),
+            ("metin: neden,", ("rol: seviyeRolu(cikis: neden) ?? yonRolu(SKTrainPara.dolar(Int(netP1x)))",)),
             ('"sk.terminal.long"', ("long ? .veri : .zarar",)), ('"sk.terminal.karne.basaBas"', ("basaBasMetni((hareket, yuzde,",))))
             and 'let long = yon == "LONG"' in p02_defter
             and t_kapsar('"yon": "LONG"', '"ad": "p02-long-tp-tr"') and t_kapsar('"yon": "SHORT"', '"ad": "p02-short-sl-en"')),

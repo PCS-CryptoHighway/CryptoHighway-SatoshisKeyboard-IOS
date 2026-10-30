@@ -18,7 +18,8 @@
      `.foregroundStyle(SKTrainRolSunum.geriSayimRengi(` taşır (≥ 9 yer); Train'de `timeIntervalSince(…) > N ?` renk seçimi 0.
   V  SEVİYE çağıranı — Train'de `SKFiyatCizgisi(id: "train.` 0 (çizgi yalnız `SKTrainRolSunum.fiyatCizgisi`);
      `sk.terminal.tp` / `sk.terminal.sl` / ENTRY (`sk.m3.piyasa.grafik.giris`) kotasyon satırı rengi `SKTrainRolSunum.renk(…)`
-     (TP/SL fiyat + net satırı para rolü: `pnlRengi`); P01 kat satırı `SKTrainRolSunum.renk(.tp/.sl)`.
+     (TP/SL fiyat + net satırı da — Blok 539 G3: P02 pilotunun mint TP'sini 535-a #1 bağlar, `pnlRengi` istisnası kalktı);
+     P01 kat satırı `SKTrainRolSunum.renk(.tp/.sl)`.
   B  BÖLGE çağıranı — P03 almadığın satırı sonucu soluk etiketin İÇİNE koymaz, `bolgeSonucRengi(tuttu: tuttu)` ile çizer;
      P04 durum rolü held/broken `bolgeSonucRolu` (`SKBolgeSunum`, 536-i) + `durumRengi` = `d.rol.renk` ve P03 karne tablosu `bolgeSonucRengi`.
   A  SES çağıranı — Train'de `ActionSound.action` · `ActionSound.tradeOpen` · `.successPop` (win dışı) yalnız
@@ -235,7 +236,7 @@ def seviye(yasa: dict[str, list[str]]) -> None:
                 if anahtar not in cagri.split("deger:")[0] or re.search(r'deger:\s*""\s*\)', cagri):
                     continue  # ücret satırı (`deger: ""`) seviye değeri taşımaz
                 sayac[ad] += 1
-                if f"SKTrainRolSunum.renk(.{ad})" not in cagri and "pnlRengi(" not in cagri:
+                if f"SKTrainRolSunum.renk(.{ad})" not in cagri:
                     yasa["V"].append(f"{p.name}: {ad.upper()} kotasyon rengi tablodan değil: {' '.join(cagri.split())[:110]}")
         for m in re.finditer(r"katSatiri\(etiket:", t):
             cagri = dengeli(t, m.start() + len("katSatiri"))

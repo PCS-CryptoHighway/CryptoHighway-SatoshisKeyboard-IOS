@@ -282,8 +282,8 @@ MUTANTLAR = [
      'SKSayi.sayi(Double(mum), hane: 0, dil: dil), 1)'),
     ('T19-d3-mum-tekil-kip', DS, 'soz.cogul("sk.train.p05.mum", SKSayi.sayi(Double(mum), hane: 0, dil: dil), mum)',
      'SKSayi.sayi(Double(mum), hane: 0, dil: dil) + " " + soz.t("sk.train.p05.mum", "candles")'),
-    ('T19-d3-neden-renk', DS, 'rol: yonRolu(SKTrainPara.dolar(Int(netP1x)))',
-     'rol: neden == "TP" ? .vurgu : .zarar'),
+    ('T19-d3-neden-renk', DS, 'rol: seviyeRolu(cikis: neden) ?? yonRolu(SKTrainPara.dolar(Int(netP1x)))',
+     'rol: seviyeRolu(cikis: neden) ?? .veri'),
     ('T19-d3-r-yok-satir', DS, 'rol: R.map(yonRolu) ?? .soluk, sayisal: true))',
      'rol: R.map(yonRolu) ?? .veri, sayisal: true))'),
     # Blok 534-d3 · orkestra K2: P05 yön · neden · başa baş + P01 SÜRE.
@@ -428,8 +428,8 @@ MUTANTLAR = [
      'rozet(soz.t("sk.train.p05.kararYok", "NO DECISION"), .soluk), nil)'),
     ('N1s-Z-kacirma-gecmez', DS, 'kacirma: rozet.kacirma, sozluk: soz)',
      'kacirma: nil, sozluk: soz)'),
-    ('N1s-Z-p01-renk-takas', DS, 'res == "TP" ? .veri : .zarar), nil)',
-     'res == "SL" ? .veri : .zarar), nil)'),
+    ('N1s-Z-p01-renk-takas', DS, 'seviyeRolu(cikis: res) ?? .zarar), nil)',
+     'seviyeRolu(cikis: res == "TP" ? "SL" : "TP") ?? .zarar), nil)'),
     ('N1s-Z-yesil-kirmizi-kapi', DS, 'net >= 0 ? rozet(',
      'net > 0 ? rozet('),
     # C1 · kaçırılan turda yön oku
@@ -470,7 +470,9 @@ def kopya(td: Path) -> None:
                 "Localization/en.lproj/Localizable.strings", "Localization/tr.lproj/Localizable.strings",
                 # Blok 534-d6 T: davranış sınavı (swiftc) çekirdeği + stringsdict (çoğul) da kopyada.
                 "Localization/en.lproj/Localizable.stringsdict", "Localization/tr.lproj/Localizable.stringsdict",
-                "Extensions&Enums/SymbolFormatting.swift", "Utils/BuyukHarf.swift"):
+                "Extensions&Enums/SymbolFormatting.swift", "Utils/BuyukHarf.swift",
+                # Blok 539 D1: rol renk = hex nöbeti `rdlVurgu` ↔ `palet.vurgu`yu okur.
+                "Extensions&Enums/Color.swift", "Fonts/inter/Inter_18pt-Bold.ttf"):
         (td / "CryptoHighway" / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / "CryptoHighway" / rel, td / "CryptoHighway" / rel)
 
