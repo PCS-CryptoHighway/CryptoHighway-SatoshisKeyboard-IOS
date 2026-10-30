@@ -20,7 +20,7 @@
      `sk.terminal.tp` / `sk.terminal.sl` / ENTRY (`sk.m3.piyasa.grafik.giris`) kotasyon satırı rengi `SKTrainRolSunum.renk(…)`
      (TP/SL fiyat + net satırı para rolü: `pnlRengi`); P01 kat satırı `SKTrainRolSunum.renk(.tp/.sl)`.
   B  BÖLGE çağıranı — P03 almadığın satırı sonucu soluk etiketin İÇİNE koymaz, `bolgeSonucRengi(tuttu: tuttu)` ile çizer;
-     P04 `durumRengi` held/broken ve P03 karne tablosu `bolgeSonucRengi`.
+     P04 durum rolü held/broken `bolgeSonucRolu` (`SKBolgeSunum`, 536-i) + `durumRengi` = `d.rol.renk` ve P03 karne tablosu `bolgeSonucRengi`.
   A  SES çağıranı — Train'de `ActionSound.action` · `ActionSound.tradeOpen` · `.successPop` (win dışı) yalnız
      `SKTrainRolGorunumu.swift`te, eşleme tam satır; oynatıcının `turAc`/`kararVer`i birer `cal(basisSesi)` + cevabın turundan `kabulSesi` (tazelemeden önce; P04 kilidi `tradeOpen`); seçim tuşları tek haptik.
   H  HATA YERİ çağıranı — oynatıcıda `hata = h` yalnız `hataYaz` içinde; `turAc`/`kararVer` `.karar`, tazele `.okuma`,
@@ -260,11 +260,15 @@ def bolge(yasa: dict[str, list[str]]) -> None:
         yasa["V1"].append("P03 almadiginSatiri yok")
     elif re.search(r"\[[^\]]*sonucMetni[^\]]*\]", f) or ".foregroundStyle(SKTrainRolSunum.bolgeSonucRengi(tuttu: tuttu))" not in f:
         yasa["B"].append("P03 PATHS NOT TAKEN: TUTTU/GERİ DÖNDÜ soluk etikette ya da bolgeSonucRengi'siz")
-    b = yorumsuz(oku(KALIP / "SKKalipBolge.swift", yasa))
-    for satir in ("case .held: return SKTrainRolSunum.bolgeSonucRengi(tuttu: true)",
-                  "case .broken: return SKTrainRolSunum.bolgeSonucRengi(tuttu: false)"):
+    # Blok 536-i: P04 durum rolü tek tabloda (`SKBolgeSunum.swift` · `SKTrainBolgeDurumu.rol`); kart `durumRengi` onu okur.
+    b = yorumsuz(oku(TRAIN / "SKBolgeSunum.swift", yasa))
+    for satir in ("case .held: return SKTrainRolSunum.bolgeSonucRolu(tuttu: true)",
+                  "case .broken: return SKTrainRolSunum.bolgeSonucRolu(tuttu: false)"):
         if satir not in b:
-            yasa["B"].append(f"P04 durumRengi: `{satir}` yok")
+            yasa["B"].append(f"P04 durum rolü: `{satir}` yok")
+    kb = fonksiyon(yorumsuz(oku(KALIP / "SKKalipBolge.swift", yasa)), "static func durumRengi(") or ""
+    if " ".join(kb.split()) != "{ d.rol.renk }":
+        yasa["B"].append("P04 durumRengi tek tablodan (`d.rol.renk`) değil")
     k = " ".join(yorumsuz(oku(TRAIN / "SKKalipKarnesi.swift", yasa)).split())
     if not re.search(r'KB\.sayi\(r\.n\("tuttu"\)\).*?renkler: \[\.rdlMetin, \.rdlMetin, SKTrainRolSunum\.bolgeSonucRengi\(tuttu: true\), '
                      r'SKTrainRolSunum\.bolgeSonucRengi\(tuttu: false\),', k):

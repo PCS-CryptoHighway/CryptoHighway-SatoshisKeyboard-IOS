@@ -1,3 +1,11 @@
+## 2026-10-30 · iOS Blok 536-i — Server KARAR 140 aynası: P04 bölge `void` · `train:` olay cümlesi · ⓘ VOID satırı · orkestra 938ef051 (dal `sk-536i-void`, 845273ad'den; Server `sk-536-karar140` 8e4a0981 ile birlikte iner)
+
+- **Kayıp kapandı:** `SKTrainBolgeDurumu` `.void` tanır (Server `BOLGE_DURUMLARI` 7); önce `compactMap` void bölgeyi sessizce düşürüyordu (kart + karne). Söz `sk.train.p04.durum.void` «VOID · NO DATA / VOID · VERİ YOK»; rol `SKBolgeSunum.swift` (saf) — VOID = turun VOID rozetiyle aynı rol (`SKDefterSunum.durumRolu(.void)` = soluk). Kart `durumMetni`/`durumRengi` ve karne satırı aynı tek tablodan; void bant grafikte çizilmez (`aktif` değil).
+- **Olay cümlesi:** `SKCumleSatiri.metin` `train:` önekli anahtarı ders şablonunda değil i18n kataloğunda çözer (`sk.train.p04.olay.degdi` · `.void`, `{{pN}}` → `%n$@` sırayla); katalogda yoksa ya da `pN` kesintiliyse satır YOK (ders şablonuna düşmez, anahtar basılmaz). Puanlanan bölge «R2 touched at $64,987.50. Scoring over the next 6 candles.» da artık çizilir (pilot `toast`).
+- **Ayna:** `ayna.py --i18n` (SK_SUNUCU_WORKTREE=Server-536) +3 anahtar EN/TR · `ayna.py --yaz` ⓘ `train.ders.p04` nasil son satırı «…VOID, no points.» / «…VOID, puan yok.». Yeni TR baytı yok (Server Onay 168–171).
+- **Brif notu:** Server görünür durum şeması `voidNeden`/`voidMs` TAŞIMIYOR (yalnız iç kayıt `Bolge`de; `.strict()` iç nesne) → iOS'a alan eklenmedi; dakika `resT`te (o dakikanın sonu).
+- **Nöbet:** yeni `sk_train_bolge_536i_guard` (D/S/K/C/V1; swiftc probe Server biçimli 3 fikstür, 18 cümle EN+TR elle beklenenle birebir + 3 karşı örnek) · `sk_train_rol_535a_guard` B yasası tek tabloya taşındı (mutasyon B3 yeni yere + B3b) · `sk_train_guard` T4 «.» ile biten önek dizesini anahtar saymaz, T16 durum sayısı 7 · taban 504 → 505. Mutasyon `sk_train_bolge_536i` **20/20** (D1 eski compactMap kaybı · D9 eski ders-şablonu yolu dahil) · `sk_train_rol_535a` **63/63**.
+
 ## 2026-10-30 · iOS Blok 535-a d3 — nöbet açığı: ek `tradeOpen` çağrısı · orkestra 938ef051 (20:0x; `DENETIM-INIS-535a-d1-2026-10-30.md`)
 
 - `sk_train_rol_535a_guard` A: `turAc`/`kararVer` gövdesinde TEK `SKTrainRolSunum.cal(` (basış); oynatıcıda `.islemAcildi` adıyla 0 ve dosyada `cal(` tam 3 (iki basış + `kabulSesi` içi). Ürün kodu değişmedi → build gerekmedi.

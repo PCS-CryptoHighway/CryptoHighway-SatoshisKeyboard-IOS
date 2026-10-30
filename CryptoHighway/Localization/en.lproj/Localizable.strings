@@ -5260,6 +5260,9 @@
 "sk.train.p05.kararYok" = "NO DECISION";
 "sk.train.p01.vurdu" = "%@ HIT";
 "sk.train.p01.kilitli" = "LOCKED";
+"sk.train.p04.durum.void" = "VOID · NO DATA";
+"sk.train.p04.olay.degdi" = "%1$@ touched at %2$@. Scoring over the next %3$@ candles.";
+"sk.train.p04.olay.void" = "%@: no price record for one minute. VOID, no points.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

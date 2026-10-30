@@ -9,7 +9,9 @@
 //  Tek istek `POST /sefer/:id/tur {kalip: "bolge", karar: {cizim: {a, b,
 //  dokunus}}}`; bölgeyi sunucu kilitler (kapanmış 5m mumla ATR, dönüş sayısı,
 //  taraf), 24 saat izler ve gerçek mumla puanlar: BEKLİYOR · PUANLANIYOR ·
-//  TUTTU · KIRILDI · TEPKİSİZ · SINANMADI. Tur = 3 bölge; turu sunucu seçer.
+//  TUTTU · KIRILDI · TEPKİSİZ · SINANMADI · VOID (KARAR 140: bir dakikanın fiyat
+//  kaydı yoksa yalnız o dakikaya uzanan bölge; puan yok). Tur = 3 bölge; turu
+//  sunucu seçer.
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1 · T16) ═════════════
 //  İstemcinin ürettiği tek şey çizimin iki fiyatıdır: dokunuşun dikey konumu
@@ -207,8 +209,9 @@ struct SKKalipBolge: SKKalipGorunumu {
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
             canliSatirlari(z)
-            // Blok 534-d1 · D2: sonuçlanan bölgenin cümlesi (Server `olay` = `bolgeOlayCumlesi`, pilot `toast(z)`
-            // P04-T013:560-567); şablon dersin `sonucCumleleri`nde, değer sunucunun. Yoksa satır yok.
+            // Blok 534-d1 · D2: bölgenin cümlesi (Server `olay` = `bolgeOlayCumlesi`, pilot `toast(z)`
+            // P04-T013:560-567); sonuçlanan bölgede şablon dersin `sonucCumleleri`nde, puanlanan/VOID bölgede
+            // (Blok 536-i · KARAR 140) `train:` i18n kataloğunda; değer sunucunun. Yoksa satır yok.
             if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {
                 Text(verbatim: olay)
                     .rdlYazi(.satirMetni)
@@ -323,24 +326,13 @@ struct SKKalipBolge: SKKalipGorunumu {
         t == .S ? .rdlVeri : .rdlZarar
     }
 
+    /// Söz ve rol tek tabloda (`SKTrainBolgeDurumu.metinAnahtari` · `.rol`; Blok 536-i VOID dahil).
     static func durumMetni(_ d: SKTrainBolgeDurumu) -> String {
-        switch d {
-        case .wait: return AppLocale.t("sk.train.durum.bekliyor", value: "WAITING")
-        case .eval: return AppLocale.t("sk.train.p04.durum.eval", value: "SCORING")
-        case .held: return AppLocale.t("sk.train.p03.tuttu", value: "HELD")
-        case .broken: return AppLocale.t("sk.train.p04.durum.broken", value: "BROKEN")
-        case .flat: return AppLocale.t("sk.train.p04.durum.flat", value: "NO REACTION")
-        case .expired: return AppLocale.t("sk.train.p04.durum.expired", value: "NOT TESTED")
-        }
+        AppLocale.t(d.metinAnahtari.0, value: d.metinAnahtari.1)
     }
 
     static func durumRengi(_ d: SKTrainBolgeDurumu) -> Color {
-        switch d {
-        case .wait, .flat, .expired: return .rdlSoluk
-        case .eval: return .rdlAmber
-        case .held: return SKTrainRolSunum.bolgeSonucRengi(tuttu: true)
-        case .broken: return SKTrainRolSunum.bolgeSonucRengi(tuttu: false)
-        }
+        d.rol.renk
     }
 
     /// Sunucunun ms anı → `Date` (birim çevirisi; toplama yok).

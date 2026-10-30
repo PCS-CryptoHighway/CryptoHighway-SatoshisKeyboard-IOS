@@ -507,7 +507,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     anahtar, bilgi = set(), set()
     for p, k in kodlar.items():
         for s in dizeler(k):
-            if re.fullmatch(r"sk\.[A-Za-z0-9_.]+", s):
+            # Blok 536-i: «.» ile biten dize önektir (`SKCumleSatiri.katalogAnahtari` «sk.train.» + Server anahtarı),
+            # anahtar değil; çözülen anahtarların iki evi `sk_train_bolge_536i_guard` K yasasında ölçülür.
+            if re.fullmatch(r"sk\.[A-Za-z0-9_.]+", s) and not s.endswith("."):
                 anahtar.add(s)
         for m in re.finditer(r'\b(?:bilgi|kimlik)\s*:\s*"([^"]+)"', k):
             bilgi.add(m.group(1))
@@ -855,7 +857,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("bölgeler gorunurDurum'dan", "SKTrainBolgeGorunurDurumu($0.gorunurDurum)" in bol and "durumVerisi" not in bol),
         ("bölge alanları Server'la birebir", ic_alan is not None and len(ic_alan) >= 10
             and swift_alanlari(modeller, "SKTrainBolgeGorunurDurumu.Bolge") == ic_alan),
-        ("durum · taraf · ret Server'la birebir", len(ts_dizi(sema_ts, "BOLGE_DURUMLARI")) == 6
+        ("durum · taraf · ret Server'la birebir", len(ts_dizi(sema_ts, "BOLGE_DURUMLARI")) == 7
             and sw_enum("SKTrainBolgeDurumu") == ts_dizi(sema_ts, "BOLGE_DURUMLARI")
             and len(sunucu_yan) == 2 and sw_enum("SKTrainBolgeTarafi") == sunucu_yan
             and len(ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI")) == 4 and sw_enum("SKTrainBolgeReddi") == ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI")),

@@ -215,13 +215,27 @@ struct SKKarneSatiri: View {
 
 /// Şablon doldurma + tür biçimi (veri tipi `SKCumleSatiri` modellerde, `SKTrainModelleri.swift`).
 extension SKCumleSatiri {
-    /// Şablonu doldurur; şablon yoksa `nil` (satır çizilmez, uydurma cümle yok).
-    func metin(_ sablonlar: [String: String], dil: SKParaDili = AppLocale.paraDili) -> String? {
+    /// Şablonu doldurur; şablon yoksa `nil` (satır çizilmez, uydurma cümle yok). `train:` anahtarı
+    /// (KARAR 140) dersin şablonuna değil i18n kataloğuna gider: değerler sırayla `katalog`a; katalogda
+    /// yoksa da `nil` (ders şablonuna düşmez).
+    func metin(_ sablonlar: [String: String], dil: SKParaDili = AppLocale.paraDili,
+               katalog: (String, [CVarArg]) -> String? = Self.katalogdan) -> String? {
+        if let k = katalogAnahtari {
+            guard let d = siraliDegerler else { return nil }
+            return katalog(k, d.map { Self.bicim($0, dil: dil) })
+        }
         guard var m = sablonlar[anahtar] else { return nil }
         for (ad, d) in degerler {
             m = m.replacingOccurrences(of: "{{" + ad + "}}", with: Self.bicim(d, dil: dil))
         }
         return m
+    }
+
+    /// Uygulama dilinin tablosu (`AppLocale`, TR sayı eki dahil); anahtar yoksa `nil` — anahtarın kendisi basılmaz.
+    static func katalogdan(_ anahtar: String, _ args: [CVarArg]) -> String? {
+        let sablon = AppLocale.t(anahtar)
+        guard sablon != anahtar else { return nil }
+        return TurkceSayiEki.bicimle(sablon, args, dil: AppLocale.code)
     }
 
     /// Türün rol kuralı (Server `sonuc.cumlesi.ts` başlığı); sayı sunucunun, `null` → «—».

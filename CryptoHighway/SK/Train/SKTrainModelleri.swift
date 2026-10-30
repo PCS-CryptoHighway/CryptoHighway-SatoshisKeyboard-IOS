@@ -241,12 +241,28 @@ enum SKTrainBolgeTarafi: String, Equatable {
 }
 
 /// P04 bölge durumu (Server `BOLGE_DURUMLARI`, pilot kodları): wait BEKLİYOR · eval
-/// PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI.
-enum SKTrainBolgeDurumu: String, Equatable {
-    case wait, eval, held, broken, flat, expired
+/// PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI · void VOID ·
+/// VERİ YOK (Blok 536-i · Server KARAR 140: yalnız kaydı alınamayan dakikaya uzanan bölge; `resT`
+/// o dakikanın sonu). Bilinmeyen kod bölgeyi düşürür — yeni kod Server'la birlikte buraya girer.
+enum SKTrainBolgeDurumu: String, Equatable, CaseIterable {
+    case wait, eval, held, broken, flat, expired, void
 
     /// Sunucu hâlâ izliyor mu (pilot `isAct`: wait · eval) — kodun okunuşu, sayım değil.
     var aktif: Bool { self == .wait || self == .eval }
+
+    /// Durumun sözü — (anahtar, EN varsayılanı); kart rozeti ve karne satırı aynı tablodan. Rolü
+    /// `SKBolgeSunum.swift`te (rol tablolarının yanında; bu dosya tek başına derlenir, T10).
+    var metinAnahtari: (String, String) {
+        switch self {
+        case .wait: return ("sk.train.durum.bekliyor", "WAITING")
+        case .eval: return ("sk.train.p04.durum.eval", "SCORING")
+        case .held: return ("sk.train.p03.tuttu", "HELD")
+        case .broken: return ("sk.train.p04.durum.broken", "BROKEN")
+        case .flat: return ("sk.train.p04.durum.flat", "NO REACTION")
+        case .expired: return ("sk.train.p04.durum.expired", "NOT TESTED")
+        case .void: return ("sk.train.p04.durum.void", "VOID · NO DATA")
+        }
+    }
 }
 
 /// P04 çizim reddi (Server `BOLGE_RET_NEDENLERI`, 400 `INVALID_DECISION` · `details.neden`).
@@ -288,7 +304,9 @@ struct SKTrainBolgeGorunurDurumu: Equatable {
         let puanMumu: Int
         /// Bekleyen bölgede canlı fiyata uzaklık; taze fiyat yoksa ya da beklemiyorsa `nil` (OFFLINE «—»).
         let uzaklik: Uzaklik?
-        /// Sonuçlanan bölgenin cümlesi (tuttu · kirildi · tepkisiz · sinanmadi); yoksa `nil`.
+        /// Bölgenin olay cümlesi: sonuçlanan bölgede ders şablonu (tuttu · kirildi · tepkisiz · sinanmadi);
+        /// KARAR 140 puanlanan bölgede `train:p04.olay.degdi`, VOID bölgede `train:p04.olay.void` (i18n
+        /// kataloğu, `SKCumleSatiri.katalogAnahtari`); bekleyende `nil`.
         let olay: SKCumleSatiri?
 
         struct Uzaklik: Equatable {
@@ -497,6 +515,23 @@ struct SKCumleSatiri: Equatable {
         }
         anahtar = a
         degerler = d
+    }
+
+    /// Katalog öneki (Server `CumleSatiriSemasi`, Blok 536 · KARAR 140): `train:` ile başlayan anahtar
+    /// dersin `sonucCumleleri` şablonu DEĞİL, i18n kataloğudur (`train.json` → ayna `sk.train.*`).
+    static let katalogOneki = "train:"
+
+    /// `train:p04.olay.void` → `sk.train.p04.olay.void`; ders şablonu anahtarında `nil`.
+    var katalogAnahtari: String? {
+        guard anahtar.hasPrefix(Self.katalogOneki) else { return nil }
+        return "sk.train." + anahtar.dropFirst(Self.katalogOneki.count)
+    }
+
+    /// Katalog cümlesinin değerleri belirteç sırasıyla (`{{p1}}` → `%1$@` …; ayna `{{pN}}` ↔ özgün
+    /// belirteç). Adlar kesintisiz `p1…pN` değilse `nil` — değer yanlış yere basılmaz, satır çizilmez.
+    var siraliDegerler: [Deger]? {
+        let sirali = (0..<degerler.count).compactMap { degerler["p\($0 + 1)"] }
+        return sirali.count == degerler.count ? sirali : nil
     }
 }
 

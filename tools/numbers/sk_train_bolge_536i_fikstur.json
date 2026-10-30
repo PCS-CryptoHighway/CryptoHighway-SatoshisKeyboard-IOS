@@ -1,0 +1,80 @@
+{
+  "surum": 1,
+  "not": "Server `BolgeGorunurDurumSemasi` biçimi (Server-536 8e4a0981, KARAR 140). `olay` = `bolgeOlayCumlesi(z, K)`: eval → train:p04.olay.degdi {p1 bölge, p2 fiyat touchP, p3 sayi K} · void → train:p04.olay.void {p1} · held/broken/flat/expired → ders şablonu {zone}. Değerler elle; beklenen cümleler elle (EN/TR katalog + SKSayi.fiyat).",
+  "sablonlar": {
+    "en": {"tuttu": "{{zone}} held.", "kirildi": "{{zone}} broke.", "tepkisiz": "{{zone}} did not react.", "sinanmadi": "{{zone}} was not tested."},
+    "tr": {"tuttu": "{{zone}} tuttu.", "kirildi": "{{zone}} kırıldı.", "tepkisiz": "{{zone}} tepkisiz.", "sinanmadi": "{{zone}} sınanmadı."}
+  },
+  "ornekler": [
+    {
+      "ad": "1 void + 1 eval + 1 wait (tur sürüyor)",
+      "gorunur": {
+        "bolgeler": [
+          {"id": "z1", "n": 1, "round": 1, "y0": 64000, "y1": 64100, "side": "S", "st": "void", "turns": 2, "lockT": 1761800000000, "bitisMs": null, "touchT": null, "resT": 1761800119999, "closes": null, "lockP": 64500, "touchP": null, "atr": 120, "wAtr": 0.83, "dAtr": 3.3, "best": null, "bestAtr": null, "tutmaEsigi": 64220, "kirilmaKapanisi": 64000, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "train:p04.olay.void", "degerler": {"p1": {"tur": "metin", "deger": "S1", "ondalik": 0}}}},
+          {"id": "z2", "n": 2, "round": 1, "y0": 65000, "y1": 65150, "side": "R", "st": "eval", "turns": 1, "lockT": 1761800030000, "bitisMs": null, "touchT": 1761800300000, "resT": null, "closes": 2, "lockP": 64600, "touchP": 64987.5, "atr": 120, "wAtr": 1.25, "dAtr": 3.4, "best": 30, "bestAtr": 0.25, "tutmaEsigi": 64880, "kirilmaKapanisi": 65150, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "train:p04.olay.degdi", "degerler": {"p1": {"tur": "metin", "deger": "R2", "ondalik": 0}, "p2": {"tur": "fiyat", "deger": 64987.5, "ondalik": 0}, "p3": {"tur": "sayi", "deger": 6, "ondalik": 0}}}},
+          {"id": "z3", "n": 3, "round": 1, "y0": 63000, "y1": 63100, "side": "S", "st": "wait", "turns": 0, "lockT": 1761800060000, "bitisMs": 1761886460000, "touchT": null, "resT": null, "closes": null, "lockP": 64600, "touchP": null, "atr": 120, "wAtr": 0.83, "dAtr": 12.5, "best": null, "bestAtr": null, "tutmaEsigi": 63220, "kirilmaKapanisi": 63000, "puanMumu": 6, "uzaklik": {"fiyat": 1500, "atr": 12.5}, "olay": null}
+        ],
+        "turYeri": {"turNo": 1, "yer": 3},
+        "canli": {"fiyat": 64600, "zamanMs": 1761800400000}
+      },
+      "beklenen": {
+        "st": ["void", "eval", "wait"],
+        "en": ["S1: no price record for one minute. VOID, no points.", "R2 touched at $64,987.50. Scoring over the next 6 candles.", null],
+        "tr": ["S1: bir dakikanın fiyat kaydı yok. VOID, puan yok.", "R2 $64.987,50 seviyesinde değdi. Sonraki 6 mumda puanlanıyor.", null]
+      }
+    },
+    {
+      "ad": "2 void + 1 expired (tur KAPANDI, net 0)",
+      "gorunur": {
+        "bolgeler": [
+          {"id": "a1", "n": 4, "round": 2, "y0": 64000, "y1": 64100, "side": "S", "st": "void", "turns": 0, "lockT": 1761900000000, "bitisMs": null, "touchT": null, "resT": 1761900119999, "closes": null, "lockP": 64500, "touchP": null, "atr": 100, "wAtr": 1, "dAtr": 4, "best": null, "bestAtr": null, "tutmaEsigi": 64200, "kirilmaKapanisi": 64000, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "train:p04.olay.void", "degerler": {"p1": {"tur": "metin", "deger": "S4", "ondalik": 0}}}},
+          {"id": "a2", "n": 5, "round": 2, "y0": 66000, "y1": 66100, "side": "R", "st": "void", "turns": 3, "lockT": 1761900010000, "bitisMs": null, "touchT": 1761900050000, "resT": 1761900119999, "closes": 0, "lockP": 64500, "touchP": 66000, "atr": 100, "wAtr": 1, "dAtr": 15, "best": 0, "bestAtr": 0, "tutmaEsigi": 65900, "kirilmaKapanisi": 66100, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "train:p04.olay.void", "degerler": {"p1": {"tur": "metin", "deger": "R5", "ondalik": 0}}}},
+          {"id": "a3", "n": 6, "round": 2, "y0": 60000, "y1": 60100, "side": "S", "st": "expired", "turns": 1, "lockT": 1761800000000, "bitisMs": null, "touchT": null, "resT": 1761886400000, "closes": null, "lockP": 64500, "touchP": null, "atr": 100, "wAtr": 1, "dAtr": 44, "best": null, "bestAtr": null, "tutmaEsigi": 60200, "kirilmaKapanisi": 60000, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "sinanmadi", "degerler": {"zone": {"tur": "metin", "deger": "S6", "ondalik": 0}}}}
+        ],
+        "turYeri": {"turNo": 2, "yer": 3},
+        "canli": null
+      },
+      "beklenen": {
+        "st": ["void", "void", "expired"],
+        "en": ["S4: no price record for one minute. VOID, no points.", "R5: no price record for one minute. VOID, no points.", "S6 was not tested."],
+        "tr": ["S4: bir dakikanın fiyat kaydı yok. VOID, puan yok.", "R5: bir dakikanın fiyat kaydı yok. VOID, puan yok.", "S6 sınanmadı."]
+      }
+    },
+    {
+      "ad": "3 void (tur VOID)",
+      "gorunur": {
+        "bolgeler": [
+          {"id": "b1", "n": 7, "round": 3, "y0": 64000, "y1": 64100, "side": "S", "st": "void", "turns": 0, "lockT": 1762000000000, "bitisMs": null, "touchT": null, "resT": 1762000059999, "closes": null, "lockP": 64500, "touchP": null, "atr": 100, "wAtr": 1, "dAtr": 4, "best": null, "bestAtr": null, "tutmaEsigi": 64200, "kirilmaKapanisi": 64000, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "train:p04.olay.void", "degerler": {"p1": {"tur": "metin", "deger": "S7", "ondalik": 0}}}},
+          {"id": "b2", "n": 8, "round": 3, "y0": 65000, "y1": 65100, "side": "R", "st": "void", "turns": 0, "lockT": 1762000001000, "bitisMs": null, "touchT": null, "resT": 1762000059999, "closes": null, "lockP": 64500, "touchP": null, "atr": 100, "wAtr": 1, "dAtr": 5, "best": null, "bestAtr": null, "tutmaEsigi": 64900, "kirilmaKapanisi": 65100, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "train:p04.olay.void", "degerler": {"p1": {"tur": "metin", "deger": "R8", "ondalik": 0}}}},
+          {"id": "b3", "n": 9, "round": 3, "y0": 63000, "y1": 63100, "side": "S", "st": "void", "turns": 0, "lockT": 1762000002000, "bitisMs": null, "touchT": null, "resT": 1762000059999, "closes": null, "lockP": 64500, "touchP": null, "atr": 100, "wAtr": 1, "dAtr": 14, "best": null, "bestAtr": null, "tutmaEsigi": 63200, "kirilmaKapanisi": 63000, "puanMumu": 6, "uzaklik": null,
+           "olay": {"anahtar": "train:p04.olay.void", "degerler": {"p1": {"tur": "metin", "deger": "S9", "ondalik": 0}}}}
+        ],
+        "turYeri": {"turNo": 3, "yer": 3},
+        "canli": null
+      },
+      "beklenen": {
+        "st": ["void", "void", "void"],
+        "en": ["S7: no price record for one minute. VOID, no points.", "R8: no price record for one minute. VOID, no points.", "S9: no price record for one minute. VOID, no points."],
+        "tr": ["S7: bir dakikanın fiyat kaydı yok. VOID, puan yok.", "R8: bir dakikanın fiyat kaydı yok. VOID, puan yok.", "S9: bir dakikanın fiyat kaydı yok. VOID, puan yok."]
+      }
+    }
+  ],
+  "karsiOrnekler": [
+    {"ad": "katalogda olmayan train: anahtarı → satır yok (ders şablonuna düşmez)",
+     "olay": {"anahtar": "train:p04.olay.yok", "degerler": {"p1": {"tur": "metin", "deger": "S1", "ondalik": 0}}},
+     "sablonEkle": {"train:p04.olay.yok": "UYDURMA {{p1}}"}},
+    {"ad": "belirteç adı kesintili (p1 · p3) → satır yok",
+     "olay": {"anahtar": "train:p04.olay.degdi", "degerler": {"p1": {"tur": "metin", "deger": "S1", "ondalik": 0}, "p3": {"tur": "sayi", "deger": 6, "ondalik": 0}}},
+     "sablonEkle": {}},
+    {"ad": "ders şablonu yolu değişmedi: şablon yoksa satır yok",
+     "olay": {"anahtar": "tuttu", "degerler": {"zone": {"tur": "metin", "deger": "S1", "ondalik": 0}}},
+     "sablonSil": true}
+  ]
+}

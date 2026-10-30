@@ -80,7 +80,8 @@ MUTANTLAR = [
     ("B1 P03 sonuç soluk etikette (eski)", CAG, "SKKotasyonSatiri(etiket: ([t.sembol, secim].compactMap { $0 })",
      "SKKotasyonSatiri(etiket: ([t.sembol, secim, sonucMetni].compactMap { $0 })"),
     ("B2 P03 sonuç tek renk", CAG, ".foregroundStyle(SKTrainRolSunum.bolgeSonucRengi(tuttu: tuttu))", ".foregroundStyle(Color.rdlSoluk)"),
-    ("B3 P04 held elle", BOL, "case .held: return SKTrainRolSunum.bolgeSonucRengi(tuttu: true)", "case .held: return .rdlVeri"),
+    ("B3 P04 held elle", T + "SKBolgeSunum.swift", "case .held: return SKTrainRolSunum.bolgeSonucRolu(tuttu: true)", "case .held: return .veri"),
+    ("B3b P04 durumRengi elle", BOL, "        d.rol.renk\n", "        d == .held ? .rdlVeri : d.rol.renk\n"),
     ("B4 karne tuttu kazanç (eski)", KAR, "renkler: [.rdlMetin, .rdlMetin, SKTrainRolSunum.bolgeSonucRengi(tuttu: true),",
      "renkler: [.rdlMetin, .rdlMetin, .rdlKazanc,"),
     # ── A (ses çağıranı) ──
