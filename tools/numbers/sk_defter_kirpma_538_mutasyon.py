@@ -22,6 +22,7 @@ KARNE = SK / "Train" / "SKKarne.swift"
 KULVAR = SK / "Ekranlar" / "SKKulvarTahtasi.swift"
 KART = SK / "Bilesen" / "SKYuzeyKarti.swift"
 OYN = SK / "Train" / "SKDersOynatici.swift"
+SINYAL = SK / "Train" / "Kalip" / "SKKalipSinyal.swift"
 
 YIGIN = "                VStack(alignment: .leading, spacing: normalizeHeight(8)) {\n                    ForEach(sirali)"
 CAGRI = "kararSuresiMs: ders.sabitler[\"FLAG_MS\"]?.deger.sayi)\n"
@@ -48,6 +49,9 @@ MUTASYONLAR = [
      "        .frame(maxWidth: .infinity, alignment: .leading)\n        .clipped()\n"),
     ("M8 çağrıya sabit yükseklik", "K3", OYN, CAGRI, CAGRI + "            .frame(height: 600)\n"),
     ("M9 defter vakum (ForEach adı)", "K0", DEFTER, "ForEach(sirali)", "ForEach(turlar)"),
+    ("M11 P02 kaçırma defteri eski hâli (538 d1)", "K2", SINYAL,
+     "        VStack(alignment: .leading, spacing: normalizeHeight(6)) {\n            ForEach(kacanlar)",
+     "        LazyVStack(alignment: .leading, spacing: normalizeHeight(6)) {\n            ForEach(kacanlar)"),
     ("M10 KONTROL: yorumdaki LazyVStack", None, DEFTER, YIGIN,
      "                // LazyVStack(alignment: .leading) — eski hâl\n" + YIGIN),
 ]

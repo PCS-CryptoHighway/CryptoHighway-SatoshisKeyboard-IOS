@@ -1,3 +1,11 @@
+## 2026-10-30 · iOS sk-538-defter-kirpma d1 — 3ce63692 tabanı · P02 kaçırma defteri de VStack · açılış hang tabanla kıyas · orkestra 938ef051 (538 d1)
+
+- **Taban:** `origin/sk` 3ce63692 (535-a R3 + 536-i KARAR 140) dala **merge** edildi (628c8174; dal zaten uzaktaydı → force-push yok). Çakışma: DURUM (iki bölüm de kaldı) · `nobetler.sh` tabanı 505 + 538 = **506**. `sk_defter_sunum_534` KANON yeni tabanda yeşil (Server-536, 28 fikstür turu).
+- **d1-3:** `SKKalipSinyal.kacirmaDefteri` (P02 kaçırma defteri, kart içi) `LazyVStack` → `VStack`; K2 istisnası kalktı, yalnız `SKKulvarTahtasi` kaldı (Train dışı → KUYRUK). Mutasyon **11/11** (M11 = eski hâl).
+- **Ölçüm (yeni taban, SK-538, 402 pt):** taban 3ce63692 (düzeltmesiz) P03 EN üst/alt **18,1/18,2 pt** · sonra P03 EN+TR **23,1/23,0** · P02 EN+TR alt **23,0**. P02 seferinde kaçırılan tur yok → kaçırma defteri ekranda çizilmedi, karede **ölçülemedi** (nöbet + M11 kapsar). Kareler `karne/train/538/d1/`.
+- **Açılış hang kıyası (xctrace Time Profiler, `--attach` uygulama PID'i, 90 s, aynı test yolu):** taban 3ce63692 **1 Hang 752,9 ms** (kaydın 1,9 s'si) · 538 **1 Hang 705,5 ms** (2,1 s) · hang-risks ikisinde 0 · defter kaydırmada ikisinde 0. → açılış hang'i **ön-var** (KUYRUK), bu değişikliğin değil. İlk 538 kaydındaki 278 ms microhang bu koşuda yok.
+- **Kanıt:** tam nöbet **506/506** (`SK_SUNUCU_WORKTREE=Server-536`) · Debug TEST BUILD SUCCEEDED (taban + sonra, Metal, imzalı). Her build/test öncesi yük kapısı (< 40) ayrı bekledi.
+
 ## 2026-10-30 · iOS sk-538-defter-kirpma — Train defter kartı artık taşmıyor (EN + TR) · dal `sk-538-defter-kirpma` (0be12f46'ten) · orkestra 938ef051 (Brif 538)
 
 - **Kök (ölçüldü):** `SKDefter` turları `LazyVStack` ile diziyordu; yığın kaydırmanın doğrudan içeriği değil (ScrollView › VStack › SKYuzeyKarti › LazyVStack) → yükseklik çizilmemiş satırlardan TAHMİN edilir; dolumlu turlar (başlık + SELL + BUY) tek satırlılardan uzun → kart zemini kısa, içerik iki yana eşit taşar. Metin uzunluğu ya da sabit yükseklik DEĞİL (kartta `frame(height:)` yok). **TR de etkileniyordu** (daha az): önce ölçümü EN üst/alt boşluk 17,1/17,2 pt · TR 19,6/19,7 pt (doğrusu 23,1/23,0); 537 karesindeki EN kesik hâl aynı tahminin kötü koşusu.

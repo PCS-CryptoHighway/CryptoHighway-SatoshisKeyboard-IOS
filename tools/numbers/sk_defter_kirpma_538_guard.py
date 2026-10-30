@@ -43,11 +43,10 @@ KART = SK / "Bilesen/SKYuzeyKarti.swift"
 OYNATICI = SK / "Train/SKDersOynatici.swift"
 
 # K2 istisnaları — SK ağacına göre yol → gerekçe. Satır düzelince silinir (bayat → 🔴).
+# 538 d1: `SKKalipSinyal.kacirmaDefteri` (P02 kaçırma defteri) VStack'e çevrildi, istisnası kalktı.
 ISTISNA = {
-    "Train/Kalip/SKKalipSinyal.swift":
-        "P02 kaçırma defteri (tek satırlı rozet satırları, tahmin = gerçek); dosya 535-a R3 süpürmesinde kilitli → ayrı iş",
     "Ekranlar/SKKulvarTahtasi.swift":
-        "kulvar tahtası satırları (Train dışı, tek yükseklik); Blok 538 kapsamı dışı → ayrı iş",
+        "kulvar tahtası satırları (Train dışı, tek yükseklik); Blok 538 kapsamı dışı → KUYRUK (orkestra 538 d1)",
 }
 TEMBEL = re.compile(r"\bLazyVStack\s*\(")
 TEMBEL_HEPSI = re.compile(r"\bLazy(?:V|H)(?:Stack|Grid)\b")

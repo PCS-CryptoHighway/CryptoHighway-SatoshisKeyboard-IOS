@@ -289,8 +289,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
 
     // MARK: - Kaçırma defteri
 
+    /// Düz `VStack` (Blok 538): kart içinde `LazyVStack` yüksekliği tahmin eder → kart kısa kalır (`SKDefter` ile aynı rol).
     private var kacirmaDefteri: some View {
-        LazyVStack(alignment: .leading, spacing: normalizeHeight(6)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             ForEach(kacanlar) { tur in
                 HStack(spacing: normalizeWidth(8)) {
                     if tur.durum == .kacirildiHata {
