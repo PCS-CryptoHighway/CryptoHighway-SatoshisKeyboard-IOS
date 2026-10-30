@@ -88,7 +88,7 @@ KAPSAM = {
 }
 # K: SKDefter.swift'in yapı tablosu (ad → gerekçe).
 DEFTER_YAPILAR = {
-    "struct SKDefter": "kart + LazyVStack, turları `SKDefterTuru`ye verir",
+    "struct SKDefter": "kart + VStack (Blok 538: kart içinde LazyVStack yok), turları `SKDefterTuru`ye verir",
     "extension SKDefterSozlugu": "uygulama sözlüğü (AppLocale + buyukHarf(.dil))",
     "extension SKDefterTurGirdisi": "DTO → girdi (tek okuma yeri)",
     "extension SKDefterRol": "rol → renk · yazı rolü tablosu",
@@ -114,7 +114,7 @@ struct SKDefter: View {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
             } else {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
-                LazyVStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     ForEach(sirali) { tur in
                         SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs)
                         if tur.id != sirali.last?.id {

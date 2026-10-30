@@ -24,8 +24,12 @@
 //  (`fundingSatirlari`) + dolum satırı (`SKTrainDolumDTO`). Davranış `sk_defter_sunum_534_guard`
 //  (swiftc, Server biçimli fikstür, EN + TR) ile kanıtlanır.
 //
-//  ═══ PERF ═════════════════════════════════════════════════════════════════
-//  Satırlar `LazyVStack`; gölge yok; saat yok (geri sayım `SKTurDurumu`nda).
+//  ═══ PERF · YERLEŞİM (Blok 538) ═══════════════════════════════════════════
+//  Satırlar düz `VStack` (bir seferin turları, onlarca değil); gölge yok; saat yok (geri sayım
+//  `SKTurDurumu`nda). `LazyVStack` KART İÇİNDE KULLANILMAZ: kaydırmanın doğrudan içeriği değilken
+//  yüksekliği çizilmemiş satırlardan TAHMİN edilir; dolumlu turlar (3 satır) tek satırlı turlardan
+//  uzun olduğundan kart zemini kısa kalıyor, içerik iki yana taşıyordu (EN P03 10-30: «LEDGER»
+//  üst kenara biniyor, «ROUND 1 … BUY» alt kenarda kesik). Nöbet `sk_defter_kirpma_538_guard`.
 //
 
 import SwiftUI
@@ -44,7 +48,7 @@ struct SKDefter: View {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
             } else {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
-                LazyVStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     ForEach(sirali) { tur in
                         SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs)
                         if tur.id != sirali.last?.id {
