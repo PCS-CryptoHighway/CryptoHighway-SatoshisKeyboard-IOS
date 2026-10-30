@@ -1,3 +1,12 @@
+## 2026-10-30 · iOS Blok 535-a d2 — iniş denetimi DÜZELT 1–2 + kat haptiği · orkestra 938ef051 (19:4x; `DENETIM-INIS-535a-2026-10-30.md`)
+
+- **DÜZELT 1 (eksiltme):** P04 bölge kilidi kabul edilince `tradeOpen`·`.medium` yine çalar (bir kez; karar anı). `SKTrainRolSunum.kabulSesi(kabul:oncekiDolum:sonrakiDolum:bolgeKilidi:)`; `SKKalipBolge` ses yorumu doğru hâle.
+- **DÜZELT 2:** `turAc`/`kararVer` kabul sesi sunucu cevabındaki turdan (dolum önce → sonra) ve tazelemeden ÖNCE — tazele düşse de `tradeOpen` çalar. Yerel `dolumluTur` sayımı kalktı.
+- **DÜZELT 3 (rol):** P01 TP/SL kat −/+ ve P02 risk çipi seçim tuşu: bileşen haptiği kapalı, tek `selectionChange` (kesme çipiyle aynı rol). P02 çipi önce yalnız bileşen `.medium` çalıyordu → `selectionChange`.
+- **Nöbet:** `sk_train_rol_535a_guard` D tablosu 8 kabul örneği (P04 kilidi dahil) + A çapaları (cevabın turu · tazelemeden önce · seçim tuşu tek haptik) · mutasyon **59/59** (D16 · A3 · A5 · A6 · A9–A14 yeni) · `sk_train_mutasyon` **266/266** · tam nöbet **504/504** · Debug BUILD SUCCEEDED Metal dahil (SK-535a imzalı, `default.metallib` uygulamada).
+- **KUYRUK (bu dilimde değil):** defter «TP HIT» rozet `.veri` ↔ sütun `.vurgu` ikiliği · `SKDefterRol.vurgu` hex amber ↔ renk `rdlVurgu` (bugün çizgide kullanılmıyor).
+- **Ölçülemedi:** haptik/ses (cihaz) — bu dilimin değişikliği yalnız ses/haptik; sim karesi göstermez.
+
 ## 2026-10-30 · iOS Blok 535-a d1 — 0be12f46 tabanı · ek 4a/4b · Metal'li build · kareler + hang · orkestra 938ef051 (18:4x)
 
 - **Taban:** dal 0be12f46 (537) üstüne rebase; çakışma yalnız taban sayısı + DURUM tepesi. 537'nin `sonBitenSeferiGetir` okuma düşüşü de `hataYaz(…, .okuma)` hunisine bağlandı (`sk_son_sefer_537_guard` çapası; mutasyonu 17/17).
