@@ -135,22 +135,11 @@ struct SKKalipCagri: SKKalipGorunumu {
     // MARK: - Çağrı yokken
 
     /// Kırılım bekleniyor: sunucunun izlediği semboller (ders sabiti `SYMS`) · aralık.
-    /// Sunucu okunamadıysa (ritim durdu) «izleniyor» denmez: sebebin tek satırı,
-    /// dokununca oynatıcı yeniden sorar ve ritmi kurar.
+    /// Sunucu okunamadıysa (ritim durdu) «izleniyor» denmez; sebebin tek satırı şerittedir
+    /// (dokununca oynatıcı yeniden sorar — Blok 535-a rol 5, kartta ikinci kopya yok).
     private var izliyorSatirlari: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            if let h = baglam.okumaHatasi {
-                Button {
-                    SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
-                    baglam.yenidenSor()
-                } label: {
-                    SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text(AppLocale.t("common.retry", value: "Retry")))
-            } else {
+            if baglam.okumaHatasi == nil {
                 Text(AppLocale.t("sk.train.p03.izliyor", value: "WATCHING FOR A RANGE BREAK"))
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
@@ -211,15 +200,15 @@ struct SKKalipCagri: SKKalipGorunumu {
                     VStack(spacing: normalizeHeight(8)) {
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gir", value: "ENTER NOW"),
                                       ikon: yon(t).map { SKAksiyonTusuIkonu.yanda($0 ? "arrow.up" : "arrow.down") }, renk: yonRengi(t, varsayilan: .rdlVurgu),
-                                      bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                                      bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                             Task { await karar(t, Self.gir) }
                         }
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.bekle", value: "WAIT"),
-                                      renk: .rdlAmber, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                                      renk: .rdlAmber, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                             Task { await karar(t, Self.bekle) }
                         }
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gec", value: "PASS"),
-                                      renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                                      renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                             Task { await karar(t, Self.gec) }
                         }
                     }

@@ -270,6 +270,7 @@ def bolge(yasa: dict[str, list[str]]) -> None:
 
 
 # ── A ────────────────────────────────────────────────────────────────────────────────────────────
+KARAR_TUSLARI = ('"sk.m3.piyasa.bilet.longAc"', '"common.skip"', '"sk.train.p03.gir"', '"sk.train.p03.bekle"', '"sk.train.p03.gec"')
 ESLEME = ("case .karar: SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)",
           "case .islemAcildi: SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .medium)")
 
@@ -298,6 +299,23 @@ def ses(yasa: dict[str, list[str]]) -> None:
         if f.count("SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)") != 1 or f.count("kabulSesi(once)") != 1 \
                 or f.count("let once = dolumluTur") != 1:
             yasa["A"].append(f"oynatıcı `{imza}`: basış sesi / kabul sesi tek değil")
+    # Ek 4b: karar tuşunda bileşenin basış haptiği kapalı (tek profil); bileşenin varsayılanı açık (Train dışı değişmez).
+    tus = yorumsuz(oku(UYG / "SK/Bilesen/SKAksiyonTusu.swift", yasa))
+    if "var basisHaptigi = true" not in tus or tus.count("if haptik { SFXManager.shared.haptic(.medium) }") != 2 \
+            or "SFXManager.shared.haptic(.medium)\n" in tus.replace("if haptik { SFXManager.shared.haptic(.medium) }", ""):
+        yasa["A"].append("SKAksiyonTusu basış haptiği parametreye bağlı değil")
+    karar_tusu = 0
+    for f in ("SKKalipTpSlTur.swift", "SKKalipCagri.swift", "SKKalipSinyal.swift"):
+        t = yorumsuz(oku(KALIP / f, yasa))
+        for m in re.finditer(r"SKAksiyonTusu\(", t):
+            cagri = dengeli(t, m.end() - 1)
+            bas = cagri.split("ikon:")[0].split("renk:")[0]
+            if any(k in bas for k in KARAR_TUSLARI):
+                karar_tusu += 1
+                if "basisHaptigi: false" not in cagri:
+                    yasa["A"].append(f"{f}: karar tuşu bileşen haptiği açık: {' '.join(bas.split())[:80]}")
+    if karar_tusu < 7:
+        yasa["V1"].append(f"Train karar tuşu {karar_tusu} < 7")
     k = fonksiyon(o, "private func kabulSesi(") or ""
     if "SKTrainRolSunum.kabulSesi(kabul: true, oncekiDolumluTur: once, sonrakiDolumluTur: dolumluTur)" not in k:
         yasa["A"].append("oynatıcı kabulSesi saf kurala bağlı değil")
@@ -316,9 +334,10 @@ def hata(yasa: dict[str, list[str]]) -> None:
     if re.search(r"(?<![\w.])(?<!let )hata\s*=(?!=)\s*(?=\S)(?!nil\b)", disari):
         yasa["H"].append("oynatıcıda `hata =` hataYaz dışında")
     for imza, kaynak in (("func turAc(", ".karar"), ("func kararVer(", ".karar"), ("private func tazele(_ id: String)", ".okuma"),
-                         ("private func seferiGetir(", ".sefer")):
+                         ("private func seferiGetir(", ".sefer"),
+                         ("private func sonBitenSeferiGetir(", ".okuma")):
         f = fonksiyon(o, imza) or ""
-        if f"hataYaz(h, {kaynak})" not in f:
+        if not re.search(r"hataYaz\([^,]+, " + re.escape(kaynak) + r"\)", f):
             yasa["H"].append(f"oynatıcı `{imza}` hata kaynağı {kaynak} değil")
     s = yorumsuz(oku(KALIP / "SKKalipSinyal.swift", yasa))
     if s.count("if let h = kararHatasi") != 1:
@@ -326,6 +345,18 @@ def hata(yasa: dict[str, list[str]]) -> None:
     serit = fonksiyon(s, "private var serit: some View") or ""
     if "if let h = kararHatasi" not in serit or "h.kararReddi ? .rdlZarar : .rdlSoluk" not in serit:
         yasa["H"].append("P02 karar satırı sinyal kartında değil ya da 400/409 rengi tabloya aykırı")
+    # Ek 4a: okuma düşüşü yalnız şeritte (dokunulur); kalıp kartı `okumaHatasi`nin metnini çizmez.
+    for f in sorted(KALIP.glob("*.swift")):
+        t = yorumsuz(f.read_text(encoding="utf-8"))
+        if re.search(r"let \w+ = baglam\.okumaHatasi", t):
+            yasa["H"].append(f"{f.name}: oynatıcının okuma sebebi kartta ikinci kez yazılıyor")
+    tur = yorumsuz(oku(TRAIN / "SKTurDurumu.swift", yasa))
+    if not re.search(r"if let yenidenSor \{\s*Button \{\s*SKTrainRolSunum\.cal\(SKTrainRolSunum\.basisSesi\)\s*yenidenSor\(\)", tur) \
+            or "yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil" not in o:
+        yasa["H"].append("şerit okuma satırı dokunulur değil (yeniden sor) ya da oynatıcı bağlamıyor")
+    tz = fonksiyon(o, "private func tazele(_ id: String)") or ""
+    if "if okumaHatasi != nil, hata == okumaHatasi { hata = nil }" not in tz:
+        yasa["H"].append("okuma dönünce şeritteki okuma satırı düşmüyor (bayat sebep)")
     c = yorumsuz(oku(KALIP / "SKKalipCagri.swift", yasa))
     if "if let h = kararHatasi, h != .pencereKapali" not in c:
         yasa["H"].append("P03: 409 WINDOW_CLOSED tuşların yerinde VE hata satırında (çift)")

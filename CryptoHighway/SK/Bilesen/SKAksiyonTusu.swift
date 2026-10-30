@@ -79,6 +79,9 @@ struct SKAksiyonTusu: View {
     var boy: SKAksiyonTusuBoyu = .esnek(asgariYukseklik: 72)
     var acik = true
     var secili = false
+    /// Basış haptiği (`.medium`). Kendi ses/haptik profili olan çağıran kapatır — Train karar tuşu
+    /// (Blok 535-a rol 4: tek profil oynatıcının `action`·`.light`'ı; bileşen ikinci haptik basmaz).
+    var basisHaptigi = true
     /// Basışta koşar (parmak değdiği an). `SKBasisMandali` çift ateşi yutar.
     let basildi: () -> Void
 
@@ -86,14 +89,14 @@ struct SKAksiyonTusu: View {
 
     var body: some View {
         Button {
-            mandal.eylemden(basildi)
+            mandal.eylemden(basildi, haptik: basisHaptigi)
         } label: {
             switch bicim {
             case .tus(let golge): tusGovdesi(golge: golge)
             case .birincil: birincilGovde
             }
         }
-        .buttonStyle(SKBasisStili(mandal: mandal, basildi: basildi))
+        .buttonStyle(SKBasisStili(mandal: mandal, haptik: basisHaptigi, basildi: basildi))
         .disabled(!acik && !secili)
         .compositingGroup()
         .opacity(acik || secili ? 1 : 0.4)
@@ -179,10 +182,10 @@ private struct SKAksiyonTusuBoyuModifier: ViewModifier {
 final class SKBasisMandali {
     private var basistaYandi = false
 
-    func basistan(_ eylem: () -> Void) {
+    func basistan(_ eylem: () -> Void, haptik: Bool = true) {
         basistaYandi = true
         FrameRatePump.iste(0.45)
-        SFXManager.shared.haptic(.medium)
+        if haptik { SFXManager.shared.haptic(.medium) }
         eylem()
     }
 
@@ -193,10 +196,10 @@ final class SKBasisMandali {
         Task { @MainActor [weak self] in self?.basistaYandi = false }
     }
 
-    func eylemden(_ eylem: () -> Void) {
+    func eylemden(_ eylem: () -> Void, haptik: Bool = true) {
         if basistaYandi { basistaYandi = false; return }
         FrameRatePump.iste(0.45)
-        SFXManager.shared.haptic(.medium)
+        if haptik { SFXManager.shared.haptic(.medium) }
         eylem()
     }
 }
@@ -205,12 +208,13 @@ final class SKBasisMandali {
 /// yalnız basışı dinler.
 private struct SKBasisStili: ButtonStyle {
     let mandal: SKBasisMandali
+    let haptik: Bool
     let basildi: () -> Void
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .onChange(of: configuration.isPressed) { _, basili in
-                if basili { mandal.basistan(basildi) } else { mandal.birakildi() }
+                if basili { mandal.basistan(basildi, haptik: haptik) } else { mandal.birakildi() }
             }
     }
 }

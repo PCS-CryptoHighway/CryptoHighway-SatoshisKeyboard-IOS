@@ -799,7 +799,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and re.search(r"let sunucuKapadi = kapananTur == t\.id\b", cag) and re.search(r"if sunucuKapadi \{\s*SKYuzeyDurumu\(metin: SKTrainHatasi\.pencereKapali\.metin", cag)
             and cag.count("kapananTur = t.id") == 1 and "if kararHatasi == .pencereKapali { kapananTur = t.id }" in cag
             and "if let h = kararHatasi, h != .pencereKapali {" in cag),
-        ("okuma hatasında izleniyor denmez + dokun yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{\s*SKTrainRolSunum\.cal\(SKTrainRolSunum\.basisSesi\)\s*baglam\.yenidenSor\(\)\s*\}", cag)
+        # Blok 535-a rol 5: okuma sebebinin tek satırı şeritte ve dokunulur (oynatıcı `yenidenSor`); kart «izleniyor» demez.
+        ("okuma hatasında izleniyor denmez + dokun yeniden sor", re.search(r"if baglam\.okumaHatasi == nil \{\s*Text\(AppLocale\.t\(\"sk\.train\.p03\.izliyor\"", cag)
+            and "yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil" in oyn
             and "okumaHatasi: d.okumaHatasi" in oyn and "yenidenSor: { ritim += 1 }" in oyn
             and re.search(r"okumaHatasi = nil\s*return true", oyn) and re.search(r"hataYaz\(h, \.okuma\)\s*okumaHatasi = h\s*return false", oyn)),
         ("yön yoksa SHORT varsayılmaz", 'guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }' in cag
@@ -864,7 +866,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and all(f'case .bolgeReddi(.{n}, _): return ("sk.train.p04.ret.{n}"' in servis_k for n in ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI"))
             and 'ders.sabitler["MINGAP"]?.deger.sayi' in servis_k and "SKTrainHatasi.sinifla(error).dersle(ders)" in oyn),
         ("400 rengi her yerde kararReddi", all("== .gecersizKarar ?" not in k for k in kodlar.values()) and "if h.kararReddi {" in oyn),
-        ("okuma hatasında sebep + yeniden sor", re.search(r"if let h = baglam\.okumaHatasi \{\s*Button \{\s*SKTrainRolSunum\.cal\(SKTrainRolSunum\.basisSesi\)\s*baglam\.yenidenSor\(\)\s*\}", bol)),
+        ("okuma hatasında sebep + yeniden sor", "if baglam.okumaHatasi == nil, acikBolgeler" in bol),
         ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*cizimHatasi = nil[^}]*gonderilen = nil", bol)),
         ("çizim kaydırmaya yenilmez", re.search(r"\.highPriorityGesture\(\s*DragGesture\(minimumDistance: 0\)", bol)
             and not re.search(r"\.gesture\(", bol)),

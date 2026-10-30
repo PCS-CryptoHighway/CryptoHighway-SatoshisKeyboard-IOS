@@ -136,7 +136,7 @@ MUTANTLAR = [
     ("T15-kapandi-yerel", C, "                aralikSatirlari(t, dil)\n                if sunucuKapadi {",
      "                aralikSatirlari(t, dil)\n                if bitis == nil { SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk) }\n                if sunucuKapadi {"),
     ("T15-409-unutulur", C, "        if kararHatasi == .pencereKapali { kapananTur = t.id }\n", ""),
-    ("T15-izliyor-hatada", C, "            if let h = baglam.okumaHatasi {", "            if let h = baglam.okumaHatasi, false {"),
+    ("T15-izliyor-hatada", C, "            if baglam.okumaHatasi == nil {", "            if true {"),
     ("T15-elle-ritim-yok", T + "SKDersOynatici.swift", "yenidenSor: { ritim += 1 })", "yenidenSor: { Task { await d.tazele() } })"),
     ("T15-okuma-dusmez", T + "SKDersOynatici.swift", "            okumaHatasi = nil\n            return true", "            return true"),
     ("T15-yon-short", C, 'guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }', 'let y = t.karar["yon"]?.sayi ?? -1'),
@@ -180,7 +180,7 @@ MUTANTLAR = [
     ("T16-dersle-yok", T + "SKDersOynatici.swift", "SKTrainHatasi.sinifla(error).dersle(ders)", "SKTrainHatasi.sinifla(error)"),
     ("T16-renk-eski", T + "SKTurDurumu.swift", "hata?.kararReddi == true ? .rdlZarar", "hata == .gecersizKarar ? .rdlZarar"),
     ("T16-ses-eski", T + "SKDersOynatici.swift", "if h.kararReddi {", "if h == .gecersizKarar {"),
-    ("T16-izliyor-hatada", B, "        if let h = baglam.okumaHatasi {", "        if let h = baglam.okumaHatasi, false {"),
+    ("T16-izliyor-hatada", B, "if baglam.okumaHatasi == nil, acikBolgeler", "if acikBolgeler"),
     ("T16-oturum", B, "            cizimHatasi = nil\n            gonderilen = nil\n", "            gonderilen = nil\n"),
     # Blok 531-d1 · denetim D1 (ScrollView kaydırması) · D2 (asılı taslak)
     ("T16-jest-alcak", B, "        .highPriorityGesture(\n", "        .gesture(\n"),

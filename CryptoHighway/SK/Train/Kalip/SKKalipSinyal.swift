@@ -431,7 +431,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                                           : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
                              ikon: .yanda(long ? "arrow.up" : "arrow.down"), renk: long ? .rdlVeri : .rdlZarar,
                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
-                             acik: secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik) {
+                             acik: secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik, basisHaptigi: false) {
             Task { await gir(t, secili: secili) }
         }
     }

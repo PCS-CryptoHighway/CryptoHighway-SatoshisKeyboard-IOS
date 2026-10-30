@@ -172,22 +172,11 @@ struct SKKalipBolge: SKKalipGorunumu {
 
     // MARK: - Kart satırları
 
-    /// Okuma hatası (ritim durdu) → sebebin tek satırı, dokununca yeniden sorar;
-    /// değilse sunucu bölge izliyorsa «izleniyor».
+    /// Sunucu bölge izliyorsa «izleniyor»; okuma hatasında (ritim durdu) denmez — sebebin tek satırı
+    /// şerittedir, dokununca yeniden sorar (Blok 535-a rol 5, kartta ikinci kopya yok).
     @ViewBuilder
     private var durumSatiri: some View {
-        if let h = baglam.okumaHatasi {
-            Button {
-                SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
-                baglam.yenidenSor()
-            } label: {
-                SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text(AppLocale.t("common.retry", value: "Retry")))
-        } else if acikBolgeler.contains(where: { $0.st.aktif }) {
+        if baglam.okumaHatasi == nil, acikBolgeler.contains(where: { $0.st.aktif }) {
             Text(AppLocale.t("sk.train.p04.izliyor", value: "WATCHING YOUR ZONES"))
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)

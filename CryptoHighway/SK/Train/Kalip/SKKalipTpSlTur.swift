@@ -262,7 +262,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                     SKAksiyonTusu(etiket: AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG"),
                                   ikon: .yanda("arrow.up"), renk: .rdlVeri,
                                   bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
-                                  acik: !mesgul && baglam.sefer.durum == .acik) {
+                                  acik: !mesgul && baglam.sefer.durum == .acik, basisHaptigi: false) {
                         Task { await p01Ac(izgara) }
                     }
                 }
@@ -409,11 +409,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 SKAksiyonTusu(etiket: long ? AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG")
                                            : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
                               ikon: .yanda(long ? "arrow.up" : "arrow.down"), renk: long ? .rdlVeri : .rdlZarar,
-                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                     Task { await p05Karar(t, Self.gir) }
                 }
                 SKAksiyonTusu(etiket: AppLocale.t("common.skip", value: "Skip").buyukHarf(.dil),
-                              renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul) {
+                              renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                     Task { await p05Karar(t, Self.birak) }
                 }
             }

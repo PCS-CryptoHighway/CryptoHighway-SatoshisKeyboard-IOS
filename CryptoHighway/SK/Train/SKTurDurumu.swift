@@ -116,6 +116,9 @@ struct SKTurDurumu: View {
     let tur: SKTrainTurDTO?
     /// Oynatıcının şerit satırı (sefer/okuma düşüşü); `nil` = sebep yok.
     let hata: SKTrainHatasi?
+    /// Blok 535-a rol 5: okuma düşüşünün TEK satırı şerittedir; ritim durduysa satır dokunulur ve
+    /// oynatıcı yeniden sorar (`nil` = dokunulmaz). Kalıp kartı aynı sebebi ikinci kez yazmaz.
+    var yenidenSor: (() -> Void)? = nil
     /// Geri sayım sıfıra vardı → oynatıcı sunucuya yeniden sorar.
     var sureDoldu: () -> Void = {}
 
@@ -140,7 +143,20 @@ struct SKTurDurumu: View {
                 SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)
             }
             if let satir = sebepSatiri {
-                SKYuzeyDurumu(metin: satir, renk: sebepRengi)
+                if let yenidenSor {
+                    Button {
+                        SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
+                        yenidenSor()
+                    } label: {
+                        SKYuzeyDurumu(metin: satir, renk: sebepRengi)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text(AppLocale.t("common.retry", value: "Retry")))
+                } else {
+                    SKYuzeyDurumu(metin: satir, renk: sebepRengi)
+                }
             }
         }
     }

@@ -91,7 +91,7 @@ final class SKDersOynaticiDurumu {
             guard sefer == nil else { return }
             RDLMotion.akici(RDLMotion.reveal) { sefer = s }
         } catch {
-            hata = SKTrainHatasi.sinifla(error)
+            hataYaz(SKTrainHatasi.sinifla(error), .okuma)
         }
     }
 
@@ -113,6 +113,8 @@ final class SKDersOynaticiDurumu {
             // KARAR 139: sefer az önce bittiyse kartın `yeniSeferAcilis`i değişti — yalnız bu geçişte
             // dersi bir kez yeniden oku (ritim değil); okunamazsa eski kart kalır, 409 satırı yine söyler.
             if bitti, let d = try? await SKTrainServisi.ortak.ders(dersId) { ders = d }
+            // Blok 535-a: okuma düşüşünün tek satırı şeritte — okuma döndüyse o satır da düşer (bayat sebep kalmaz).
+            if okumaHatasi != nil, hata == okumaHatasi { hata = nil }
             okumaHatasi = nil
             return true
         } catch {
@@ -413,7 +415,8 @@ struct SKDersOynatici: View {
     @ViewBuilder
     private func seferBolumu(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> some View {
         SKYuzeyKarti(yogun: true) {
-            SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur: durum.guncelTur, hata: durum.hata) {
+            SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur: durum.guncelTur, hata: durum.hata,
+                        yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil) {
                 Task { await durum.tazele() }
             }
         }

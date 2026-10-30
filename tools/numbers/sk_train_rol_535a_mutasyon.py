@@ -25,6 +25,7 @@ T = "CryptoHighway/SK/Train/"
 SAF, GOR, OYN = T + "SKTrainRolSunum.swift", T + "SKTrainRolGorunumu.swift", T + "SKDersOynatici.swift"
 CAG, TPS, SIN, BOL = T + "Kalip/SKKalipCagri.swift", T + "Kalip/SKKalipTpSlTur.swift", T + "Kalip/SKKalipSinyal.swift", T + "Kalip/SKKalipBolge.swift"
 KAR, TUR = T + "SKKalipKarnesi.swift", T + "SKTurDurumu.swift"
+TUS = "CryptoHighway/SK/Bilesen/SKAksiyonTusu.swift"
 
 MUTANTLAR = [
     # ── D (saf tablo, swiftc fikstür) ──
@@ -104,6 +105,14 @@ MUTANTLAR = [
      "renk: .rdlZarar)\n                }\n                if !kacanlar"),
     ("H5 P03 409 iki kez", CAG, "if let h = kararHatasi, h != .pencereKapali", "if let h = kararHatasi"),
     ("H6 hataYaz koşulsuz", OYN, "if SKTrainRolSunum.seritte(kaynak) { hata = h }", "hata = h"),
+    ("H7 P03 okuma kartta da (eski)", CAG, "            if baglam.okumaHatasi == nil {\n",
+     "            if let h = baglam.okumaHatasi { SKYuzeyDurumu(metin: h.metin) }\n            if baglam.okumaHatasi == nil {\n"),
+    ("H8 şerit okuma dokunulmaz", OYN, "yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil", "yenidenSor: nil"),
+    ("H9 okuma dönünce şerit bayat", OYN, "            if okumaHatasi != nil, hata == okumaHatasi { hata = nil }\n", ""),
+    ("A7 P03 GİR bileşen haptiği açık", CAG, "acik: !mesgul, basisHaptigi: false) {\n                            Task { await karar(t, Self.gir) }",
+     "acik: !mesgul) {\n                            Task { await karar(t, Self.gir) }"),
+    ("A8 bileşen haptiği koşulsuz", TUS, "        if haptik { SFXManager.shared.haptic(.medium) }\n        eylem()\n    }\n\n    /// Bırakış",
+     "        SFXManager.shared.haptic(.medium)\n        eylem()\n    }\n\n    /// Bırakış"),
     # ── T (tuş) ──
     ("T1 P03 yan yana (eski)", CAG, "                    VStack(spacing: normalizeHeight(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\"",
      "                    HStack(spacing: normalizeWidth(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\""),
