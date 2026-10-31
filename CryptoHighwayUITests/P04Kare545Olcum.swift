@@ -22,11 +22,14 @@ final class P04Kare545Olcum: XCTestCase {
         try? ss.pngRepresentation.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("\(ad).png"))
     }
 
-    /// Sayfayı grafiğin DIŞINDAN kaydırır (grafik P04'te çizim yüzeyidir; üstünde sürükleme bölge çizer).
+    /// Sayfayı grafiğin DIŞINDAN kaydırır: grafik P04'te çizim yüzeyidir, üstünde sürükleme `POST /tur` atar (ilk
+    /// koşu 19:33: 3 istek, 400 TUR_DOLU). Sürükleme ekranın sol 4 pt'lik kenar boşluğundan (oynatıcının 12 pt iç
+    /// boşluğu, grafik dışı) yapılır — dikey her konumda grafiğe değmez.
     private func kaydir(_ app: XCUIApplication, yukari: Bool = true) {
         let w = app.windows.firstMatch
-        let a = w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: yukari ? 0.88 : 0.12))
-        let b = w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: yukari ? 0.55 : 0.45))
+        let x = 4 / max(1, w.frame.width)
+        let a = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: yukari ? 0.80 : 0.20))
+        let b = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: yukari ? 0.40 : 0.60))
         a.press(forDuration: 0.05, thenDragTo: b)
     }
 
@@ -49,11 +52,11 @@ final class P04Kare545Olcum: XCTestCase {
         let baslik = dil == "tr" ? "Bölge çiz" : "Draw zones"
         let kart = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", baslik)).firstMatch
         var n = 0
-        while !kart.exists && n < 8 { app.swipeUp(velocity: .slow); sleep(1); n += 1 }
+        while !kart.exists && n < 8 { kaydir(app); sleep(1); n += 1 }
         guard kart.exists else { kaydet("\(on)-liste"); print("=== P04-545 ölçülemedi: P04 kartı yok ==="); return }
         let yari = app.windows.firstMatch.frame.height * 0.6
         var k = 0
-        while kart.frame.minY > yari && k < 6 { app.swipeUp(velocity: .slow); sleep(1); k += 1 }
+        while kart.frame.minY > yari && k < 6 { kaydir(app); sleep(1); k += 1 }
         let tus = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT"])).allElementsBoundByIndex
             .filter { $0.frame.minY > kart.frame.minY }.min(by: { $0.frame.minY < $1.frame.minY })
         if let tus { tus.tap() } else { kart.tap() }

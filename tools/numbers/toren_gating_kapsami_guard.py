@@ -55,6 +55,10 @@ PROTOKOL = re.compile(r"CelebrationExclusion|quietForAutoPresent")
 ADAY = re.compile(r"(Host|Overlay|Ceremony|Celebration|Toast)\.swift$")
 
 MUAF = {
+    "SKTrainToast.swift":
+        "TÖREN DEĞİL — Brif 545 (KARAR 143): P04 oynatıcısının kendi grafiğinin üstünde, ebeveyn görünümün "
+        "(`SKKalipBolge`) durumundan doğan 4,5 sn'lik bilgi satırı; sessiz (ses tek noktada), tam ekran değil, "
+        "oto-sunum değil, kutlama/ışık yok.",
     "GlobalLoadingOverlayHost.swift":
         "TÖREN DEĞİL — `router.isLoadingDestination` için scoped observer "
         "(kök re-render'ı önlüyor). Kutlama çizmez, ses/ışık yok.",

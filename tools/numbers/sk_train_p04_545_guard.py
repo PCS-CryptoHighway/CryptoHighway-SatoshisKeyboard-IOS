@@ -135,12 +135,10 @@ def caginan(yasa: dict[str, list[str]]) -> None:
     if bd.count("Self.cal(") != 1:
         yasa["C"].append(f"olay sesi tek noktadan çalmıyor (`Self.cal(` {bd.count('Self.cal(')})")
     cal = duz(D534.blok(b, "    @MainActor static func cal("))
-    for parca in ("let s = SKBolgeSunum.ses(o)", "case .medium: h = .medium", "case .successPop: h = .successPop",
-                  "case .warning: h = .warning", "case .light: h = .light",
-                  "case .tradeOpen: SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: h)",
-                  "case .win: SFXManager.shared.playEnhanced(ActionSound.win, haptic: h)",
-                  "case .loss: SFXManager.shared.playEnhanced(ActionSound.loss, haptic: h)",
-                  "case .dismiss: SFXManager.shared.play(.dismiss, haptic: h)"):
+    for parca in ("switch SKBolgeSunum.ses(o) {", "case (.tradeOpen, .medium): SKTrainRolSunum.cal(.islemAcildi)",
+                  "case (.win, .basari): SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)",
+                  "case (.loss, .warning): SFXManager.shared.playEnhanced(ActionSound.loss, haptic: .warning)",
+                  "case (.dismiss, .light): SFXManager.shared.play(.dismiss, haptic: .light)"):
         if parca not in cal:
             yasa["C"].append(f"`cal` ses köprüsü: `{parca}` yok")
     if ".onAppear { oncekiIz = izler }" not in bd or ".onChange(of: izler) { _, yeni in olaylariSoyle(yeni) }" not in bd:

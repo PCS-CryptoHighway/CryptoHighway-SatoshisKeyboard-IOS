@@ -4,7 +4,7 @@
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Pilot `.toast` (P04-T013:38, :557-565): panel zemini, 1 pt AMBER kenar, köşe 8,
-//  iç 10/12, gölge; metin sunucunun olay cümlesi (yeni bayt yok — `olay` alanı),
+//  iç 10/12 (gölge yok — offscreen mandalı); metin sunucunun olay cümlesi (yeni bayt yok — `olay` alanı),
 //  4,5 sn sonra kendiliğinden kapanır. Ekrandaki olay için tek katman; kalıcı iz
 //  zilde (Server 541, push yok). Bileşen METİN ÜRETMEZ: çağıran cümleyi verir.
 //
@@ -37,13 +37,11 @@ struct SKTrainToast: View {
                     .foregroundStyle(Color.rdlMetin)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, RDLOlcu.yogunKartIcBosluk)
                     .padding(.horizontal, normalizeWidth(12))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(8))
-                            .fill(Color.rdlKart)
-                            .shadow(color: .black.opacity(0.45), radius: normalize(15), y: normalize(10))
-                    )
+                    // Pilotun `box-shadow`u yok: tam genişlikte gölge offscreen çizim ister (`offscreen_census` mandalı) —
+                    // ayrım amber kenar + kart zemininden.
+                    .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
                     .overlay(RoundedRectangle(cornerRadius: normalize(8)).stroke(Color.rdlAmber, lineWidth: 1))
                     .transition(.opacity)
                     .id(i.id)

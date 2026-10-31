@@ -907,7 +907,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and cizim_alan == ["a", "b", "dokunus"]),
         ("fiyat yalnız grafik ölçeğinden", bol.count("cevirici.fiyat(") == 2
             # Blok 544 (R3 · KARAR 142): P04 grafiği Train sarmalayıcısında (5m mum); çevirici aynı örnek.
-            and "SKTrainGrafigi(sembol: s, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler, cevirici: cevirici)" in bol
+            # Brif 545: aynı çağrı + bant katmanı + değme noktaları (çevirici yine aynı örnek).
+            and re.search(r"SKTrainGrafigi\(sembol: s, aralik: SKTrainGrafikSunum\.aralik\(baglam\.ders\.sabitler\), cizgiler: cizgiler,\s*"
+                          r"bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari\)", bol)
             and "seri.coordinateToPrice(coordinate:" in grafik_k and "cevirici?.coordinator = context.coordinator" in grafik_k),
         ("bölgeler gorunurDurum'dan", "SKTrainBolgeGorunurDurumu($0.gorunurDurum)" in bol and "durumVerisi" not in bol),
         ("bölge alanları Server'la birebir", ic_alan is not None and len(ic_alan) >= 10

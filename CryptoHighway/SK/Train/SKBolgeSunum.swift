@@ -51,8 +51,10 @@ enum SKBolgeSunum {
         case tradeOpen, win, loss, dismiss
     }
 
+    /// Haptik eşi — ham değer `HapticEvent` adı (`basari` = `.successPop`; ad ayrı: `successPop` Train'de yalnız
+    /// `ActionSound.win` yanında yazılır, `sk_train_rol_535a` A).
     enum Haptik: String, Equatable {
-        case medium, successPop, warning, light
+        case medium, basari = "successPop", warning, light
     }
 
     /// değdi `tradeOpen`·`.medium` (puanlama açıldı) · tuttu `win`·`.successPop` · kırıldı `loss`·`.warning` ·
@@ -60,7 +62,7 @@ enum SKBolgeSunum {
     static func ses(_ o: Olay) -> (ses: Ses, haptik: Haptik) {
         switch o {
         case .degdi: return (.tradeOpen, .medium)
-        case .tuttu: return (.win, .successPop)
+        case .tuttu: return (.win, .basari)
         case .kirildi: return (.loss, .warning)
         case .tepkisiz, .sinanmadi, .void: return (.dismiss, .light)
         }

@@ -187,12 +187,12 @@ struct SKTrainGrafigi: View {
                     } else if let e = b.etiket, let yon = SKTrainGrafikSunum.ekranDisi(k, yukseklik: geo.size.height) {
                         // Pilot `up?pad+9:dn?H-pad-3` — üstteyse üst kenarda «↑», alttaysa alt kenarda «↓».
                         Text(verbatim: e + (yon == .ust ? " ↑" : " ↓"))
-                            .rdlYazi(.etiket)
+                            .rdlYazi(.rozet)
                             .foregroundStyle(Color(hex: b.renkHex))
                             .skTekSatir()
                             .padding(.leading, normalizeWidth(4))
                             .frame(maxHeight: .infinity, alignment: yon == .ust ? .top : .bottom)
-                            .padding(.vertical, normalizeHeight(10))
+                            .padding(.vertical, RDLOlcu.yogunKartIcBosluk)
                     }
                 }
             }

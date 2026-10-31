@@ -152,6 +152,10 @@ D5_MUAF = {
                    "(lockAt); kapı değil zaman; iki tarafa aynı; satın almayla açılmaz",
     "sk.events.*": "MEKANİK (AİLE) — event piyasası 12:00 UTC'de kilitlenir (S4-B); "
                    "kapı değil zaman; alım yalnız kilitten önce",
+    # Brif 545 (R3 I3): P04 bölgesi çizilince sunucuda KİLİTLENİR (ⓘ «Lock it. From then on it cannot move.»,
+    # pilot P04-T013 `lockDraft`) — mekanik; OFFLINE çizim kilidi veri yokluğudur, hiçbir şeyle «açılmaz».
+    "sk.train.p04.*": "MEKANİK (AİLE) — bölge kilidi = çizimin sunucuda sabitlendiği an; OFFLINE çizim "
+                      "kilidi canlı veri yokluğu; kapı değil, satın almayla açılmaz",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────

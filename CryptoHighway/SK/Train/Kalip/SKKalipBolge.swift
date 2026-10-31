@@ -102,8 +102,8 @@ struct SKKalipBolge: SKKalipGorunumu {
                     }
                     ForEach(acikBolgeler) { z in
                         bolgeSatirlari(z)
-                            .padding(.vertical, normalizeHeight(7))
-                            .padding(.horizontal, normalizeWidth(10))
+                            .padding(.vertical, normalizeHeight(6))
+                            .padding(.horizontal, RDLOlcu.yogunKartIcBosluk)
                             .overlay(vurusKenari(z.id))
                     }
                     bekleyenKarakter
@@ -204,11 +204,14 @@ struct SKKalipBolge: SKKalipGorunumu {
         for b in bantlarSunum {
             let renk = Self.bantHex(b.rol)
             let ad = adlar[b.id].map(Self.ad) ?? ""
-            c.append(SKFiyatCizgisi(id: "train.bolge.\(b.id).ust", fiyat: b.ust, renkHex: renk, stil: .duz, baslik: ad))
-            c.append(SKFiyatCizgisi(id: "train.bolge.\(b.id).alt", fiyat: b.alt, renkHex: renk, stil: .duz, baslik: ""))
+            let ust = b.ust
+            let alt = b.alt
+            c.append(SKFiyatCizgisi(id: "train.bolge.\(b.id).ust", fiyat: ust, renkHex: renk, stil: .duz, baslik: ad))
+            c.append(SKFiyatCizgisi(id: "train.bolge.\(b.id).alt", fiyat: alt, renkHex: renk, stil: .duz, baslik: ""))
         }
         for z in acikBolgeler where z.st == .eval {
-            c.append(SKFiyatCizgisi(id: "train.bolge.\(z.id).esik", fiyat: z.tutmaEsigi, renkHex: SKTemaHex.veri, stil: .kesik,
+            let esik = z.tutmaEsigi
+            c.append(SKFiyatCizgisi(id: "train.bolge.\(z.id).esik", fiyat: esik, renkHex: SKTemaHex.veri, stil: .kesik,
                                     baslik: AppLocale.t("sk.train.p04.tutmaEsigi", value: "HELD IF IT REACHES")))
         }
         return c
@@ -251,21 +254,15 @@ struct SKKalipBolge: SKKalipGorunumu {
         if let o = SKBolgeSunum.calinacak(olaylar) { Self.cal(o) }
     }
 
-    /// Olay sesinin TEK noktası (katalog; yeni dosya yok).
+    /// Olay sesinin TEK noktası (katalog; yeni dosya yok). «Değdi» = puanlama açıldı → Train'in karar sesi tek
+    /// noktası `SKTrainRolSunum.cal(.islemAcildi)` (tradeOpen·medium, rol 4); öteki üçü tablonun sesi + haptiği.
     @MainActor static func cal(_ o: SKBolgeSunum.Olay) {
-        let s = SKBolgeSunum.ses(o)
-        let h: HapticEvent
-        switch s.haptik {
-        case .medium: h = .medium
-        case .successPop: h = .successPop
-        case .warning: h = .warning
-        case .light: h = .light
-        }
-        switch s.ses {
-        case .tradeOpen: SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: h)
-        case .win: SFXManager.shared.playEnhanced(ActionSound.win, haptic: h)
-        case .loss: SFXManager.shared.playEnhanced(ActionSound.loss, haptic: h)
-        case .dismiss: SFXManager.shared.play(.dismiss, haptic: h)
+        switch SKBolgeSunum.ses(o) {
+        case (.tradeOpen, .medium): SKTrainRolSunum.cal(.islemAcildi)
+        case (.win, .basari): SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+        case (.loss, .warning): SFXManager.shared.playEnhanced(ActionSound.loss, haptic: .warning)
+        case (.dismiss, .light): SFXManager.shared.play(.dismiss, haptic: .light)
+        default: break
         }
     }
 
@@ -317,7 +314,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                     .allowsHitTesting(false)
                 if let taraf = SKBolgeSunum.taslakTarafiY(bas: Double(t.bas), son: Double(t.son), canliY: canliY.map(Double.init)) {
                     Text(verbatim: Self.tarafMetni(taraf) + "?")
-                        .rdlYazi(.etiket)
+                        .rdlYazi(.rozet)
                         .foregroundStyle(Color.rdlAmber)
                         .skTekSatir()
                         .padding(.leading, normalizeWidth(4))
@@ -540,7 +537,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, normalizeHeight(18))
+        .padding(.vertical, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(12))
         .overlay(RoundedRectangle(cornerRadius: normalize(8)).stroke(Color.rdlCizgi, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
@@ -678,10 +675,7 @@ struct SKBolgeKarnesi: View {
                             hucre(s.wAtr.map { SKSayi.sayi($0, hane: 2, dil: dil) } ?? "—")
                             hucre(s.dAtr.map { SKSayi.sayi($0, hane: 1, dil: dil) } ?? "—")
                             hucre(SKSayi.sayi(Double(s.turns), hane: 0, dil: dil))
-                            Text(verbatim: SKKalipBolge.durumMetni(s.st))
-                                .rdlYazi(.etiket)
-                                .foregroundStyle(SKKalipBolge.durumRengi(s.st))
-                                .skTekSatir()
+                            SKRozet(metin: SKKalipBolge.durumMetni(s.st), renk: SKKalipBolge.durumRengi(s.st))
                         }
                     }
                 }

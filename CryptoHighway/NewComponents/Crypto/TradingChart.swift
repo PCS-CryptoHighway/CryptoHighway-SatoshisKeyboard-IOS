@@ -609,9 +609,6 @@ final class SKGrafikCevirici {
     @MainActor
     func x(zamanSn: TimeInterval) async -> CGFloat? {
         guard let chart = coordinator?.chartRef, coordinator?.anaSeri != nil else { return nil }
-        #if DEBUG
-        Self.kopruSayaci += 1
-        #endif
         let k: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
             let devam = TekAtisDevami(c)
             chart.timeScale().timeToCoordinate(time: .utc(timestamp: zamanSn + tzOffset)) { _ = devam.dondur($0) }

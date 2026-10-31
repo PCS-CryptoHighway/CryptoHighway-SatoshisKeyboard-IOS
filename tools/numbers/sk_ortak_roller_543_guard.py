@@ -62,7 +62,8 @@ KARAKTER = SK / "Bilesen/SKKarakterSatiri.swift"
 # K (a) izinli çağıranlar (dosya → çağrı sayısı). Bilerek genişletilir, silinmez:
 #  · SKKarne.swift › SKOgretmenCumlesi — beş dersin sonuç cümlesi (543).
 #  · SKKalipKarnesi.swift › SKP02Karnesi — P02 bekleyen `.karakter` satırı (pilot P02:752; Brif 548 · orkestra eki K3).
-IZINLI_KARAKTER_CAGIRANLARI = {"SKKarne.swift": 1, "SKKalipKarnesi.swift": 1}
+# Brif 545 (orkestra eki 543 K2): P04 cümle gelene dek bekleyen karakter satırı (pilot P04:689, KARAR 141).
+IZINLI_KARAKTER_CAGIRANLARI = {"SKKarne.swift": 1, "SKKalipKarnesi.swift": 1, "SKKalipBolge.swift": 1}
 OLCEK = SK / "Bilesen/SKOlcekCubugu.swift"
 KART = SK / "Bilesen/SKYuzeyKarti.swift"
 KARNE = SK / "Train/SKKarne.swift"
