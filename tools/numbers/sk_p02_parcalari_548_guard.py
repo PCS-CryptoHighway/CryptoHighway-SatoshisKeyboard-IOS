@@ -126,6 +126,8 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
         for a in k:
             if a not in anahtarlar:
                 yasa["F1"].append(f"{ad}: `{a}` Server p02Karnesi dönüşünde yok")
+        if ad.startswith("kesirli-"):
+            continue  # K4: sözleşme dışı kenar (sunucu üretmez); yalnız istemci reddini sınar
         for e in k.get("egri", []):
             if set(e) != {"islem", "bakiyeP1x", "zamanMs"}:
                 yasa["F1"].append(f"{ad}: egri öğesi anahtarları {sorted(e)} Server'ınkiyle aynı değil")
@@ -137,6 +139,8 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
             yasa["V1"].append(f"eğri vakası `{v['ad']}` karnesi yok")
     if not any(v["en"] is None and v["dusus"] for v in f["egri"]):
         yasa["V1"].append("dip etiketi NULL YOLU vakası yok")
+    if not any(v["esik"] is None and v["karne"].startswith("kesirli") for v in f["egri"]) or not f.get("egriYok"):
+        yasa["V1"].append("K4 tam-sayı reddi vakaları (kesirli eşik / kesirli bakiye) yok")
     if not any(v["bas"] == 0 for v in f["mini"]):
         yasa["V1"].append("KARAR 39 başlangıç 0 vakası yok")
     if not any(v["beklenen"] for v in f["gun"]) or not any(v["beklenen"] is None and v["karne"] for v in f["gun"]):
@@ -185,6 +189,10 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
     kk = d534.blok(s, "    private func kararKarti(") or ""
     if "SKP02SonucDizisi(sonuclar: SKP02Sunum.sonucDizisi(SKP02Sunum.kapananlar(baglam.sefer.turlar)))" not in kk:
         yasa["K"].append("(f) sonuç dizisi karar kartında değil")
+    sd = d534.blok(ham, "struct SKP02SonucDizisi: View") or ""
+    if not re.search(r'\.accessibilityElement\(children: \.ignore\)\s*\.accessibilityLabel\(Text\(kazanc \? AppLocale\.t\("sk\.train\.p02\.sonuc\.kazanc"'
+                     r'[^)]*\)\s*: AppLocale\.t\("sk\.train\.p02\.sonuc\.kayip"', sd):
+        yasa["K"].append("(f) sonuç rozeti VoiceOver'a sessiz (K5: rozet başına kazanç/kayıp etiketi yok)")
     bs = d534.blok(s, "    private var bekliyorSeridi: some View") or ""
     bs += d534.blok(s, "    private func bekliyorGovdesi(") or ""
     if "bekliyorGovdesi(araKarne: baglam.sefer.araKarne, turlar: baglam.sefer.turlar)" not in bs:

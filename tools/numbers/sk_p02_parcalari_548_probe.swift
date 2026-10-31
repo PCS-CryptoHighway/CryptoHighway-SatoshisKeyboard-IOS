@@ -21,6 +21,11 @@ struct FEgri: Decodable {
     let uzunluk: Int
 }
 
+struct FYok: Decodable {
+    let ad: String
+    let karne: String?
+}
+
 struct FMini: Decodable {
     let ad: String
     let karne: String?
@@ -51,6 +56,7 @@ struct FSon: Decodable {
 struct Fikstur: Decodable {
     let karneler: [String: [String: SKHamJSON]]
     let egri: [FEgri]
+    let egriYok: [FYok]
     let mini: [FMini]
     let gun: [FGun]
     let dizi: [FDizi]
@@ -94,6 +100,10 @@ struct Probe {
                 if e.x(0) != 0 || abs(e.x(Double(e.uzunluk)) - 1) > 1e-12 { yaz("\(v.ad): x ölçeği uçlarda değil") }
                 if let dd = e.dusus, Double(dd.dipP1x) == e.alt, abs(e.y(dd.dipP1x) - 1) > 1e-12 { yaz("\(v.ad): dip y≠1") }
             }
+        }
+        for v in f.egriYok {
+            let k = v.karne.flatMap { f.karneler[$0] } ?? [:]
+            if SKP02Sunum.egri(k, toplam: 30, dil: .en) != nil { yaz("\(v.ad): eğri çizilmemeliydi (sözleşme dışı)") }
         }
         for v in f.mini {
             let k = v.karne.flatMap { f.karneler[$0] }

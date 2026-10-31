@@ -4994,7 +4994,7 @@
 /* R3 I8 · KARAR 144 — P02 sinyal şeridi: Onay 172 (rozet) · Onay 173 (kalan); bağımsız TR okuması iniş denetiminde. */
 "sk.train.p02.serit.rozet" = "SİNYAL · %@";
 "sk.train.p02.serit.kalan" = "%@ kaldı";
-/* R3 I6 · Brif 548 — P02 parçaları (pilot P02-T022): Onay 174 (egri.baslangic) · 175 (egri.yariSon) · 176 (seferBitti) · 177 (sonSonuclar) · 178 (gunTamam) · 179 (sonSinyal) · 180 (cumleBekliyor); bağımsız TR okuması iniş denetiminde. */
+/* R3 I6 · Brif 548 — P02 parçaları (pilot P02-T022): Onay 174 (egri.baslangic) · 175 (egri.yariSon) · 176 (seferBitti) · 177 (sonSonuclar) · 178 (gunTamam) · 179 (sonSinyal) · 180 (cumleBekliyor) — bağımsız TR okuması ONAY (DENETIM-TR-ONAY-174-180); Onay 182 (sonuc.kazanc) · 183 (sonuc.kayip) yalnız VoiceOver etiketi (548 d1 · K5). */
 "sk.train.p02.egri.baslangic" = "BAŞ";
 "sk.train.p02.egri.yariSon" = "½ SON";
 "sk.train.p02.seferBitti" = "Sefer bitti";
@@ -5002,6 +5002,8 @@
 "sk.train.p02.gunTamam" = "Gün tamam · %@";
 "sk.train.p02.sonSinyal" = "Son sinyal: %@";
 "sk.train.p02.cumleBekliyor" = "Cümle seferin bitince, senin işlemlerinle gelir.";
+"sk.train.p02.sonuc.kazanc" = "Kazanç";
+"sk.train.p02.sonuc.kayip" = "Kayıp";
 "sk.train.yol.rozet" = "PATİKA ROZETİ";
 "sk.train.yol.rozet.kazanildi" = "KAZANILDI";
 "sk.train.yol.rozet.bekliyor" = "HENÜZ KAZANILMADI";

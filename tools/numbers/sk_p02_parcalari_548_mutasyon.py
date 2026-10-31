@@ -32,6 +32,8 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: dip etiketi null yolu · di
   M26 K  · SKRozet sembol varsayılanı dolu (bugünkü rozet değişir)
   M27 K  · SKRozet metni koşula bağlandı
   M28 K  · SKRozet gövdesi sembol eki dışında değişti
+  M29 D2 · P1X tam-sayı reddi söküldü (kesirli eşik/bakiye kırpılıp çizilir — K4)
+  M30 K  · sonuç rozetinin VoiceOver etiketi söküldü (K5)
 
 Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
@@ -115,6 +117,9 @@ MUTASYONLAR = [
     ("M26 rozet sembol varsayılanı dolu", "K", ROZET, "    var sembol: String? = nil", '    var sembol: String? = "circle"'),
     ("M27 rozet metni sembolle de gizli", "K", ROZET, "if !metin.isEmpty || sembol == nil {", "if sembol == nil {"),
     ("M28 rozet gövdesi değişti", "K", ROZET, ".stroke(renk.opacity(0.6), lineWidth: 1)", ".stroke(renk.opacity(0.5), lineWidth: 1)"),
+    ("M29 tam-sayı reddi yok (K4)", "D2", PARCA, "guard let d, d.isFinite, d == d.rounded() else { return nil }\n        return Int(exactly: d)",
+     "guard let d, d.isFinite else { return nil }\n        return Int(d)"),
+    ("M30 rozet VoiceOver'a sessiz (K5)", "K", PARCA, "                        .accessibilityElement(children: .ignore)\n", ""),
     ("M23 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
     ("M24 null vakası düştü", "V1", FIKSTUR, fikstur_degistir(null_vakasi_dus), None),
 ]

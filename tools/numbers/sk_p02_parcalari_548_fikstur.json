@@ -1,5 +1,5 @@
 {
- "kaynak": "Server-542 sinyal-seferi.ts p02Karnesi + P02_SABITLERI (tsx çıktısı; 542-b iflasEsigiP1x/bugun dahil). null-yok/null-deger/esik-yok/bugun-bozuk acik-3ten türetildi (alan silindi / null / bozuk).",
+ "kaynak": "Server-542 sinyal-seferi.ts p02Karnesi + P02_SABITLERI (tsx çıktısı; 542-b iflasEsigiP1x/bugun dahil). null-yok/null-deger/esik-yok/bugun-bozuk acik-3ten türetildi (alan silindi / null / bozuk). kesirli-esik/kesirli-bakiye (K4) acik-3ten türetildi.",
  "karneler": {
   "acik-0": {
    "durum": "ACIK",
@@ -823,6 +823,130 @@
      "zamanMs": 1793271600000
     }
    ]
+  },
+  "kesirli-esik": {
+   "durum": "ACIK",
+   "n": 3,
+   "bakiyeP1x": 980000,
+   "degisimYuzde": -2.0000000000000018,
+   "tepeP1x": 1030000,
+   "iflasEsigiP1x": 500000.5,
+   "bugun": {
+    "girilen": 3,
+    "sinir": 5
+   },
+   "kazanc": 1,
+   "kayip": 2,
+   "enDerinDususYuzde": 4.854368932038835,
+   "dususTepeP1x": 1030000,
+   "dususDipP1x": 980000,
+   "dususIslem": 3,
+   "tepeIslem": 1,
+   "geriCikisYuzde": 5.102040816326525,
+   "simdiGeriCikisYuzde": 5.102040816326525,
+   "riskMin": 2,
+   "riskMax": 2,
+   "riskOrt": 2,
+   "riskSd": 0,
+   "ikiKayipSonrasiRisk": null,
+   "digerRisk": 2,
+   "ikiKayipSonrasiN": 0,
+   "kayipSerisi": 2,
+   "kayipSerisiBaslangicP1x": 1030000,
+   "sabitRisk": true,
+   "ucretP1x": 300,
+   "brutP1x": -19700,
+   "hedefSayisi": 1,
+   "dusukDusus": false,
+   "kacirma": {
+    "gecerli": 0,
+    "hata": 0
+   },
+   "gecikme": null,
+   "egri": [
+    {
+     "islem": 0,
+     "bakiyeP1x": 1000000,
+     "zamanMs": null
+    },
+    {
+     "islem": 1,
+     "bakiyeP1x": 1030000,
+     "zamanMs": 1793264400000
+    },
+    {
+     "islem": 2,
+     "bakiyeP1x": 1010000,
+     "zamanMs": 1793268000000
+    },
+    {
+     "islem": 3,
+     "bakiyeP1x": 980000,
+     "zamanMs": 1793271600000
+    }
+   ]
+  },
+  "kesirli-bakiye": {
+   "durum": "ACIK",
+   "n": 3,
+   "bakiyeP1x": 980000,
+   "degisimYuzde": -2.0000000000000018,
+   "tepeP1x": 1030000,
+   "iflasEsigiP1x": 500000,
+   "bugun": {
+    "girilen": 3,
+    "sinir": 5
+   },
+   "kazanc": 1,
+   "kayip": 2,
+   "enDerinDususYuzde": 4.854368932038835,
+   "dususTepeP1x": 1030000,
+   "dususDipP1x": 980000,
+   "dususIslem": 3,
+   "tepeIslem": 1,
+   "geriCikisYuzde": 5.102040816326525,
+   "simdiGeriCikisYuzde": 5.102040816326525,
+   "riskMin": 2,
+   "riskMax": 2,
+   "riskOrt": 2,
+   "riskSd": 0,
+   "ikiKayipSonrasiRisk": null,
+   "digerRisk": 2,
+   "ikiKayipSonrasiN": 0,
+   "kayipSerisi": 2,
+   "kayipSerisiBaslangicP1x": 1030000,
+   "sabitRisk": true,
+   "ucretP1x": 300,
+   "brutP1x": -19700,
+   "hedefSayisi": 1,
+   "dusukDusus": false,
+   "kacirma": {
+    "gecerli": 0,
+    "hata": 0
+   },
+   "gecikme": null,
+   "egri": [
+    {
+     "islem": 0,
+     "bakiyeP1x": 1000000,
+     "zamanMs": null
+    },
+    {
+     "islem": 1,
+     "bakiyeP1x": 1030000,
+     "zamanMs": 1793264400000
+    },
+    {
+     "islem": 2,
+     "bakiyeP1x": 1010000.5,
+     "zamanMs": 1793268000000
+    },
+    {
+     "islem": 3,
+     "bakiyeP1x": 980000,
+     "zamanMs": 1793271600000
+    }
+   ]
   }
  },
  "egri": [
@@ -1035,6 +1159,27 @@
    "sayac": "3 / 30",
    "uzunluk": 30,
    "pilot": "iflasEsigiP1x yok → ½ END çizilmez (istemci çarpmaz)"
+  },
+  {
+   "ad": "kesirli-esik",
+   "karne": "kesirli-esik",
+   "toplam": 30,
+   "en": "+5.1% ↑",
+   "tr": "+%5,1 ↑",
+   "dusus": [
+    1,
+    3,
+    1030000,
+    980000
+   ],
+   "gun": [],
+   "rol": "zarar",
+   "alt": 980000,
+   "ust": 1050000,
+   "esik": null,
+   "sayac": "3 / 30",
+   "uzunluk": 30,
+   "pilot": "K4: P1X tamsayı cent sözleşmesi; kesirli eşik çizilmez (yuvarlanmış konum uydurma olur)"
   }
  ],
  "mini": [
@@ -1327,6 +1472,18 @@
     ]
    ],
    "beklenen": null
+  }
+ ],
+ "egriYok": [
+  {
+   "ad": "kesirli-bakiye",
+   "karne": "kesirli-bakiye",
+   "pilot": "K4: egri[] öğesi tamsayı değil → eğri çizilmez"
+  },
+  {
+   "ad": "egri-yok",
+   "karne": null,
+   "pilot": "karne egri taşımıyor"
   }
  ]
 }

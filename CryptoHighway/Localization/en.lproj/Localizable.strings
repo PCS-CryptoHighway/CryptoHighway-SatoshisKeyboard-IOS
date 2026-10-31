@@ -5162,7 +5162,7 @@
 "sk.train.p02.kural.atr" = "ATR · %@ CANDLES";
 "sk.train.p02.serit.rozet" = "SIGNAL · %@";
 "sk.train.p02.serit.kalan" = "%@ left";
-/* R3 I6 · Brif 548 — P02 parçaları (pilot P02-T022): Onay 174 (egri.baslangic) · 175 (egri.yariSon) · 176 (seferBitti) · 177 (sonSonuclar) · 178 (gunTamam) · 179 (sonSinyal) · 180 (cumleBekliyor); bağımsız TR okuması iniş denetiminde. */
+/* R3 I6 · Brif 548 — P02 parçaları (pilot P02-T022): Onay 174 (egri.baslangic) · 175 (egri.yariSon) · 176 (seferBitti) · 177 (sonSonuclar) · 178 (gunTamam) · 179 (sonSinyal) · 180 (cumleBekliyor) — bağımsız TR okuması ONAY (DENETIM-TR-ONAY-174-180); Onay 182 (sonuc.kazanc) · 183 (sonuc.kayip) yalnız VoiceOver etiketi (548 d1 · K5). */
 "sk.train.p02.egri.baslangic" = "START";
 "sk.train.p02.egri.yariSon" = "½ END";
 "sk.train.p02.seferBitti" = "Campaign over";
@@ -5170,6 +5170,8 @@
 "sk.train.p02.gunTamam" = "Day done · %@";
 "sk.train.p02.sonSinyal" = "Last signal: %@";
 "sk.train.p02.cumleBekliyor" = "The sentence comes when your campaign ends, from your own trades.";
+"sk.train.p02.sonuc.kazanc" = "Won";
+"sk.train.p02.sonuc.kayip" = "Lost";
 "sk.train.yol.rozet" = "PATH BADGE";
 "sk.train.yol.rozet.kazanildi" = "EARNED";
 "sk.train.yol.rozet.bekliyor" = "NOT EARNED YET";

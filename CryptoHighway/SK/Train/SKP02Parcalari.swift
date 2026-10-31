@@ -173,6 +173,8 @@ enum SKP02Sunum {
         }
     }
 
+    /// P1X sözleşmesi tamsayı cent (Server `dolardanP1x` + DB `Int`): kesirli değer sözleşme dışıdır; yuvarlayıp
+    /// çizmek uydurma konum olur → çizilmez (denetim 548 K4, bilinçli; fikstür `kesirli-*` + mutasyon M29).
     private static func tam(_ d: Double?) -> Int? {
         guard let d, d.isFinite, d == d.rounded() else { return nil }
         return Int(exactly: d)
@@ -349,6 +351,10 @@ struct SKP02SonucDizisi: View {
                 ForEach(Array(sonuclar.enumerated()), id: \.offset) { _, kazanc in
                     // Pilot onay / çarpı glifi → SF Symbol (RDL: ham piktograf yok).
                     SKRozet(metin: "", renk: kazanc ? .rdlVeri : .rdlZarar, sembol: kazanc ? "checkmark" : "xmark")
+                        // Denetim 548 K5: sembol gizli, metin boş → VoiceOver sessizdi; rozet kendi işaretini okur.
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(kazanc ? AppLocale.t("sk.train.p02.sonuc.kazanc", value: "Won")
+                                                        : AppLocale.t("sk.train.p02.sonuc.kayip", value: "Lost")))
                 }
             }
         }
