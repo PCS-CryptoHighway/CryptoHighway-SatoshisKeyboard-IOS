@@ -219,7 +219,8 @@ def cagri(yasa: dict[str, list[str]], grafik: str) -> None:
         hacimli = re.search(r"\bhacim:\s*true\b", a) is not None
         if (ad == "SKKalipCagri") != hacimli:
             yasa["C"].append(f"{ad}: hacim şeridi {'açık' if hacimli else 'kapalı'} (yalnız P03 açık)")
-        if ad == "SKKalipCagri" and 'ortalamaHacim: t.karar["ortHacim"]?.sayi' not in a:
+        # Brif 549: P03 grafiği izlemede de ayakta → ortalama, grafiğin sembolündeki süren çağrının `karar.ortHacim`i (`turu(s)`).
+        if ad == "SKKalipCagri" and 'ortalamaHacim: turu(s)?.karar["ortHacim"]?.sayi' not in a:
             yasa["C"].append("SKKalipCagri: ortalama hacim sunucunun `karar.ortHacim`i değil")
         if (ad == "SKKalipBolge") != ("cevirici: cevirici" in a):
             yasa["C"].append(f"{ad}: çizim çeviricisi yalnız P04'te verilir")

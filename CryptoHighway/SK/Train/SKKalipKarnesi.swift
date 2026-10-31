@@ -14,7 +14,9 @@
 //     sözü `etiket.brutKisa/netKisa`, Onay 160 rol kararı; yalnız
 //     girişler) · BAŞA BAŞ · ORT. + YAKIN / KOVALAMA tablosu (GİRİŞ · YEŞİL ·
 //     ORT. NET R · ORT. STOP ATR).
-//   · P03 «Kırılım defterin» (`cagriKarnesi`, P03-T014:179–192/774): SEÇİM · N ·
+//   · P03 tur sonu üçlüsü BREAKS · HELD · FELL BACK (`kirilim` · `tuttu` ·
+//     `geriDondu`, P03-T014 kare 5; Brif 549 `SKP03Uclusu`) +
+//     «Kırılım defterin» (`cagriKarnesi`, P03-T014:179–192/774): SEÇİM · N ·
 //     TUT · DÖN · NET K/Z tablosu (HEMEN GİR · BEKLE · GEÇ · SEÇİLMEDİ) · ÜCRET ·
 //     BRÜT → NET + SEÇMEDİKLERİN (BEKLE ŞARTI DURDURDU · …BUNLARDAN GERİ DÖNEN ·
 //     GEÇTİKLERİN, GİRSEYDİN · NET · VOID · VERİ YOK; başlık `p03.almadiginDefter`).
@@ -251,6 +253,9 @@ private struct SKP03Karnesi: View {
         let s = k.nesne("secimler") ?? [:]
         let islem = Self.secimler.contains { (s[$0.id]?.nesneDegeri?.n("islem") ?? 0) > 0 }
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            // Brif 549 · 3.10 (pilot P03-T014 kare 5 `.uc`): tur sonu üçlüsü — sunucunun `kirilim` · `tuttu` · `geriDondu`u.
+            SKP03Uclusu(uclu: SKP03Sunum.uclu(kirilim: k.n("kirilim"), tuttu: k.n("tuttu"), geriDondu: k.n("geriDondu"), dil: KB.dil))
+                .padding(.bottom, normalizeHeight(4))
             SKKarneBasligi(metin: AppLocale.t("sk.train.p03.defter", value: "Your breakout ledger"))
             SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p03.tablo.secim", value: "CHOICE"), "N",
                                           AppLocale.t("sk.train.p03.tablo.tuttu", value: "HELD"),

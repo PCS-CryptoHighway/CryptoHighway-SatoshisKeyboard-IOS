@@ -63,9 +63,11 @@ KARAKTER = SK / "Bilesen/SKKarakterSatiri.swift"
 #  · SKKarne.swift › SKOgretmenCumlesi — beş dersin sonuç cümlesi (543).
 #  · SKKalipKarnesi.swift › SKP02Karnesi — P02 bekleyen `.karakter` satırı (pilot P02:752; Brif 548 · orkestra eki K3).
 # Brif 545 (orkestra eki 543 K2): P04 cümle gelene dek bekleyen karakter satırı (pilot P04:689, KARAR 141).
+# Brif 549: P03 bekleyen satırı (pilot P03-T014:224), `SKKalipCagri` sefer açıkken tek kez.
 # Brif 546: P05 bekleyen satırı (pilot P05-T030:693), `SKKalipTpSlTur` P05 kipinde tek kez.
 IZINLI_KARAKTER_CAGIRANLARI = {"SKKarne.swift": 1, "SKKalipKarnesi.swift": 1, "SKKalipBolge.swift": 1,
-                               "SKKalipTpSlTur.swift": 1}
+                               "SKKalipTpSlTur.swift": 1,
+                               "SKKalipCagri.swift": 1}
 OLCEK = SK / "Bilesen/SKOlcekCubugu.swift"
 KART = SK / "Bilesen/SKYuzeyKarti.swift"
 KARNE = SK / "Train/SKKarne.swift"

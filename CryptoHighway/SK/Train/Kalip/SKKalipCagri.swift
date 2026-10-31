@@ -15,6 +15,14 @@
 //  Seçimsiz dolan çağrı tura ve Daily Streak'e SAYILMAZ (KACIRILDI_GECERLI).
 //  5 mum sonra sunucu TUTTU / GERİ DÖNDÜ yazar (`sonuc.tuttu`).
 //
+//  ═══ GÖRSEL (R3 I7 · Brif 549 · KARAR 142/145/146) ═════════════════════════
+//  Grafik izlemede de ayakta (15m mum + hacim şeridi): aralık bölgesi veri .09
+//  dolgu, aralık sınırı veri kesik, kırılan seviye amber noktalı «LVL». Üstte
+//  sembol sekmeleri; çağrı yokken izleme kartı (`SKP03BeklemeGovdesi`: soluk
+//  bekleme süresi · ÜSTE/ALTA · ızgara — sayılar sunucunun `p03Izleme`si).
+//  Çağrı kartı amber kenar + geri sayım çubuğu (kalan ÷ `CALL_S`). Puanlanan
+//  çağrı ayrı kartta. Cümle gelene dek bekleyen `.karakter` satırı.
+//
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1 · T15) ═════════════
 //  Aralık, seviye, ortalama hacim, puanlama n/5, şart, sonuç, "kırılımda
 //  girseydin" neti — hepsi sunucunun sayısı (`karar` · `gorunurDurum` ·
@@ -55,6 +63,12 @@ struct SKKalipCagri: SKKalipGorunumu {
     @State private var kararHatasi: SKTrainHatasi?
     /// Sunucunun 409 `WINDOW_CLOSED` dediği tur (yerel saat değil).
     @State private var kapananTur: String?
+    /// Oyuncunun seçtiği sembol sekmesi (pilot `S.sel`); `nil` = sunucunun durumuna göre.
+    @State private var secili: String?
+    #if DEBUG
+    /// `-sk_549_p03_onizleme`: fikstür satırlarının dayandığı gerçek son mumlar.
+    @State private var onizlemePiyasa: [String: SKP03Onizleme.Piyasa] = [:]
+    #endif
 
     init(baglam: SKKalipBaglami) {
         self.baglam = baglam
@@ -62,39 +76,128 @@ struct SKKalipCagri: SKKalipGorunumu {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            if let t = surenTur {
-                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(t.sembol), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler(t), hacim: true, ortalamaHacim: t.karar["ortHacim"]?.sayi)
+            // Brif 549 (pilot P03-T014 kare 2): grafik izlemede de ayakta — sembolü çağrı › sekme › puanlanan › ilk sembol;
+            // sekme değişince yalnız sembol değişir (544 K2: WKWebView yeniden kurulmaz).
+            if let s = grafikSembolu {
+                SKTrainGrafigi(sembol: s, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler(s),
+                               bantlar: bantlar(s), hacim: true, ortalamaHacim: turu(s)?.karar["ortHacim"]?.sayi)
             }
-            SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
-                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                    if let t = surenTur {
-                        if t.durum == .bekliyor, gorunur(t).secim == nil {
-                            cagriSatirlari(t)
-                        } else {
-                            secimSatirlari(t)
-                        }
-                    } else {
-                        izliyorSatirlari
+            if baglam.sefer.durum == .acik, let satirlar = izlemeSatirlari, !satirlar.isEmpty {
+                SKP03SembolSekmeleri(satirlar: satirlar, turlar: izlemeTurlari, gosterilen: grafikSembolu) { secili = $0 }
+            }
+            if let t = kararBekleyen {
+                // Brif 549 · 543: çağrı kartı amber kenar (pilot `.cagri{border-color:var(--amber)}`).
+                SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet(t), vurgu: .rdlAmber) {
+                    VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                        cagriSatirlari(t)
+                        hataSatiri
                     }
-                    hataSatiri
+                }
+            } else {
+                SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: beklemeGovdesiVar ? nil : rozet(nil)) {
+                    VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                        if beklemeGovdesiVar {
+                            SKP03BeklemeGovdesi(satirlar: izlemeSatirlari, turlar: izlemeTurlari, gosterilen: grafikSembolu,
+                                                beklemeBasiMs: beklemeBasiMs)
+                        } else {
+                            izliyorSatirlari
+                        }
+                        hataSatiri
+                    }
+                }
+                if let t = puanlanan {
+                    SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet(t)) {
+                        secimSatirlari(t)
+                    }
                 }
             }
+            bekleyenKarakter
             if !bitenler.isEmpty {
                 almadiginKarti
             }
+            #if DEBUG
+            if SKP03Onizleme.hal == "karne", let k = SKP03Onizleme.karne {
+                SKYuzeyKarti(baslik: "549 · FIXTURE · cagriKarnesi") {
+                    SKKalipKarnesi(dersId: "P03", karne: k)
+                }
+            }
+            #endif
         }
+        #if DEBUG
+        .task {
+            guard SKP03Onizleme.hal != nil else { return }
+            onizlemePiyasa = await SKP03Onizleme.piyasalar(semboller)
+        }
+        #endif
         .onChange(of: baglam.sefer.id) { _, _ in
             mesgul = false
             kararHatasi = nil
             kapananTur = nil
+            secili = nil
         }
     }
 
     // MARK: - Tur
 
-    /// Sunucuda süren çağrı (BEKLIYOR · ACIK) — kapı aynı anda en çok bir karar bekleyen açar.
-    private var surenTur: SKTrainTurDTO? {
-        baglam.sefer.turlar.last { $0.kalip == .cagri && !$0.durum.bittiMi }
+    /// Seferin bitmemiş çağrıları (BEKLIYOR · ACIK).
+    private var surenler: [SKTrainTurDTO] {
+        #if DEBUG
+        if SKP03Onizleme.hal != nil { return SKP03Onizleme.turlar(onizlemePiyasa) }
+        #endif
+        return baglam.sefer.turlar.filter { $0.kalip == .cagri && !$0.durum.bittiMi }
+    }
+
+    /// Karar penceresi açık çağrı (kapı aynı anda en çok bir tane açar): BEKLIYOR ve seçim yok.
+    private var kararBekleyen: SKTrainTurDTO? {
+        surenler.last { $0.durum == .bekliyor && gorunur($0).secim == nil }
+    }
+
+    /// Seçimi verilmiş, puanlanan çağrı (BEKLE kapanış bekleyen dahil).
+    private var puanlanan: SKTrainTurDTO? {
+        surenler.last { !($0.durum == .bekliyor && gorunur($0).secim == nil) }
+    }
+
+    /// Sembolün süren çağrısı (grafiğin aralığı/seviyesi/ortalama hacmi).
+    private func turu(_ sembol: String) -> SKTrainTurDTO? {
+        surenler.last { SKTerminalBeslemeSaati.temizle($0.sembol) == sembol }
+    }
+
+    /// Sunucunun `p03Izleme`si (Server 542 · KARAR 146); null = OFFLINE ya da sefer açık değil.
+    private var izlemeSatirlari: [SKP03Sunum.Satir]? {
+        #if DEBUG
+        if SKP03Onizleme.hal != nil { return SKP03Onizleme.satirlar(onizlemePiyasa) }
+        #endif
+        return baglam.sefer.p03Izleme?.map(SKP03Sunum.satir)
+    }
+
+    private var izlemeTurlari: [SKP03Sunum.Tur] {
+        surenler.map { SKP03Sunum.Tur(sembol: SKTerminalBeslemeSaati.temizle($0.sembol), yon: yonKodu($0), secim: gorunur($0).secim) }
+    }
+
+    /// Ders sabiti `SYMS` (sunucunun izlediği semboller), grafik biçiminde.
+    private var semboller: [String] {
+        guard case .metin(let s) = baglam.ders.sabitler["SYMS"]?.deger ?? .yok else { return [] }
+        return s.split(separator: ",").map { SKTerminalBeslemeSaati.temizle(String($0)) }
+    }
+
+    private var grafikSembolu: String? {
+        SKP03Sunum.grafikSembolu(cagri: kararBekleyen.map { SKTerminalBeslemeSaati.temizle($0.sembol) }, secili: secili,
+                                 satirlar: izlemeSatirlari ?? [], semboller: semboller)
+    }
+
+    /// İzleme gövdesi: sefer açık ve okuma sağlam (okunamadıysa sebep şerittedir; kartta «izleniyor» denmez).
+    private var beklemeGovdesiVar: Bool {
+        baglam.sefer.durum == .acik && baglam.okumaHatasi == nil
+    }
+
+    /// Bekleme süresinin başı (pilot `waitSince`): son çağrının bittiği an — karar anı, yoksa sunucunun son karar
+    /// anı; çağrı yoksa seferin açılışı. Karar bekleyen çağrı hesaba girmez.
+    private var beklemeBasiMs: Double? {
+        let bitisler: [Double] = baglam.sefer.turlar
+            .filter { $0.kalip == .cagri && $0.id != kararBekleyen?.id }
+            .compactMap { t in SKM3Istemci.an(t.kararAni).map { $0.timeIntervalSince1970 * 1000 } ?? gorunur(t).sonKararMs }
+        return SKP03Sunum.beklemeBasiMs(cagriBitisleri: bitisler,
+                                       seferAcildiMs: SKM3Istemci.an(baglam.sefer.acildi).map { $0.timeIntervalSince1970 * 1000 })
     }
 
     /// Sonucu yazılmış çağrılar (TUTTU / GERİ DÖNDÜ), en yeni üstte. VOID'in sonucu yok.
@@ -114,21 +217,44 @@ struct SKKalipCagri: SKKalipGorunumu {
                             dogrulandi: g["dogrulandi"].flatMap(Self.mantik))
     }
 
-    /// Çizgiler — yalnız sunucunun yazdığı fiyatlar: aralık üst/alt (`karar`), giriş (dolum).
-    private func cizgiler(_ t: SKTrainTurDTO) -> [SKFiyatCizgisi] {
+    /// Grafiğin aralığı: karar bekleyen çağrıda kırılım anının aralığı (`karar`), izlemede sunucunun güncel aralığı
+    /// (`p03Izleme`), o da yoksa sembolün süren çağrısının aralığı.
+    private func aralik(_ sembol: String) -> (ust: Double, alt: Double)? {
+        if let t = kararBekleyen, SKTerminalBeslemeSaati.temizle(t.sembol) == sembol,
+           let u = t.karar["ust"]?.sayi, let a = t.karar["alt"]?.sayi { return (u, a) }
+        if let s = izlemeSatirlari?.first(where: { $0.sembol == sembol }) { return (s.ust, s.alt) }
+        if let t = turu(sembol), let u = t.karar["ust"]?.sayi, let a = t.karar["alt"]?.sayi { return (u, a) }
+        return nil
+    }
+
+    /// Çizgiler — yalnız sunucunun yazdığı fiyatlar: aralık üst/alt veri kesik (KARAR 145), kırılan seviye amber
+    /// noktalı «LVL» (pilot :589, aralık kenarından ayrıysa), giriş (dolum).
+    private func cizgiler(_ sembol: String) -> [SKFiyatCizgisi] {
         var c: [SKFiyatCizgisi] = []
-        if let ust = t.karar["ust"]?.sayi {
+        let a = aralik(sembol)
+        if let ust = a?.ust {
             c.append(SKFiyatCizgisi(id: "train.ust", fiyat: ust, renkHex: SKTemaHex.veri, stil: .kesik,
                                     baslik: AppLocale.t("sk.train.p03.aralikTepe", value: "RANGE HIGH")))
         }
-        if let alt = t.karar["alt"]?.sayi {
+        if let alt = a?.alt {
             c.append(SKFiyatCizgisi(id: "train.alt", fiyat: alt, renkHex: SKTemaHex.veri, stil: .kesik,
                                     baslik: AppLocale.t("sk.train.p03.aralikDip", value: "RANGE LOW")))
         }
-        if let d = t.dolumlar.first, let giris = Double(d.fiyat) {
+        let t = turu(sembol)
+        if let seviye = t?.karar["seviye"]?.sayi, SKP03Sunum.seviyeAyri(seviye, ust: a?.ust, alt: a?.alt) {
+            c.append(SKFiyatCizgisi(id: "train.seviye", fiyat: seviye, renkHex: SKTemaHex.amber, stil: .noktali,
+                                    baslik: AppLocale.t("sk.train.p03.seviyeKisa", value: "LVL")))
+        }
+        if let d = t?.dolumlar.first, let giris = Double(d.fiyat) {
             c.append(SKTrainRolSunum.fiyatCizgisi(SKTrainRolSunum.seviyeCizgisi(.giris, giris)))
         }
         return c
+    }
+
+    /// Aralık bölgesi dolgusu (pilot :596-597 `rgba(glow,.09)`; SK'de parıltı = veri).
+    private func bantlar(_ sembol: String) -> [SKTrainBandi] {
+        guard let a = aralik(sembol) else { return [] }
+        return [SKTrainBandi(id: "train.p03.aralik", ust: a.ust, alt: a.alt, renkHex: SKTemaHex.veri, dolguOpakligi: 0.09)]
     }
 
     // MARK: - Çağrı yokken
@@ -171,6 +297,7 @@ struct SKKalipCagri: SKKalipGorunumu {
         let sunucuKapadi = kapananTur == t.id
         return TimelineView(CountdownSchedule(deadline: bitis)) { an in
             let simdi = SKTrainZaman.simdi(an.date)
+            let kalan = bitis?.timeIntervalSince(simdi)
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(8)) {
                     yonRozeti(t)
@@ -187,9 +314,14 @@ struct SKKalipCagri: SKKalipGorunumu {
                     Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
                         .rdlYazi(.buyukDeger)
                         .monospacedDigit()
-                        .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis?.timeIntervalSince(simdi)))
+                        .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
                         .skTekSatir()
                 }
+                // Brif 549 · 3.1: pilot `.sayac` (P03-T014:24-25) — amber, kalan ÷ dersin `CALL_S`'i. Rengi yalnız çubuk;
+                // eşik rengi yukarıdaki metinde aynen (535-a tek eşik).
+                SKOlcekCubugu(oran: SKP03Sunum.sayacOrani(kalanSn: kalan,
+                                                          cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi),
+                              rol: .amber, boyut: .ince)
                 aralikSatirlari(t, dil)
                 if sunucuKapadi {
                     SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
@@ -328,14 +460,30 @@ struct SKKalipCagri: SKKalipGorunumu {
 
     // MARK: - Parçalar
 
-    private var rozet: SKRozet? {
+    /// Kart rozeti (KARAR 145 iki renk): karar bekleniyor amber ● · puanlanıyor OPEN veri ● · çağrı yokken (izleme
+    /// gövdesi çizilemediğinde) WAITING soluk — izleme gövdesinde soluk süre rozeti bunun yerindedir.
+    private func rozet(_ t: SKTrainTurDTO?) -> SKRozet? {
         guard baglam.sefer.durum == .acik else { return nil }
-        guard let t = surenTur else {
-            return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), renk: .rdlSoluk)
+        guard let t else {
+            return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"),
+                           renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: false)))
         }
         return t.durum == .bekliyor
-            ? SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), renk: .rdlAmber, nokta: true)
+            ? SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"),
+                      renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: true)), nokta: true)
             : SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true)
+    }
+
+    /// Orkestra eki 543 K2 · KARAR 141: cümle gelene dek bekleyen karakter satırı (pilot P03-T014:224) — tek bileşen
+    /// `SKKarakterSatiri`; sayı sunucunun yer verdiği (`turYeri`) çağrıların SAYIMI. Cümle gelince satır düşer.
+    @ViewBuilder
+    private var bekleyenKarakter: some View {
+        let cumle = (baglam.sefer.karne ?? baglam.sefer.araKarne)?["cumle"]?.dizi ?? []
+        if baglam.sefer.durum == .acik, cumle.isEmpty {
+            let sayilan = baglam.sefer.turlar.filter { $0.kalip == .cagri && SKTrainTurYeri($0.gorunurDurum?["turYeri"]) != nil }.count
+            SKKarakterSatiri(metin: AppLocale.t("sk.train.p03.karakter.bekliyor",
+                                                SKSayi.sayi(Double(sayilan), hane: 0, dil: AppLocale.paraDili)))
+        }
     }
 
     @ViewBuilder
@@ -351,6 +499,11 @@ struct SKKalipCagri: SKKalipGorunumu {
     private func yon(_ t: SKTrainTurDTO) -> Bool? {
         guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }
         return y > 0
+    }
+
+    /// Sunucunun `karar.yon`u tamsayı (1 · −1); yoksa `nil`.
+    private func yonKodu(_ t: SKTrainTurDTO) -> Int? {
+        yon(t).map { $0 ? 1 : -1 }
     }
 
     private func yonRengi(_ t: SKTrainTurDTO, varsayilan: Color) -> Color {

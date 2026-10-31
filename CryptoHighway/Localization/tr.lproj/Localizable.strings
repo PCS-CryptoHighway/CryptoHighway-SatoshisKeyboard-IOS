@@ -5095,6 +5095,20 @@
 "sk.train.p03.bekleEngelGeri" = "…BUNLARDAN GERİ DÖNEN";
 "sk.train.p03.gecenGirseydin" = "GEÇTİKLERİN, GİRSEYDİN · NET";
 "sk.train.p03.almadiginDefter" = "Seçmediklerin";
+/* R3 I7 · Brif 549 — P03 sekmeler · izleme ızgarası · bekleme kartı · LVL · üçlü · bekleyen karakter (pilot P03-T014 birebir): Onay ___ (bağımsız TR okuması bekliyor). */
+"sk.train.p03.sekme.kirilim" = "KIRILIM %@";
+"sk.train.p03.sekme.puan" = "PUAN %@";
+"sk.train.p03.sekme.disarida" = "DIŞARIDA %@";
+"sk.train.p03.izle.izliyor" = "izleniyor";
+"sk.train.p03.izle.puanlaniyor" = "puanlanıyor %@";
+"sk.train.p03.izle.disarida" = "dışarıda · sıradaki çıkış sayılır";
+"sk.train.p03.bekleniyor" = "Kırılım bekleniyor";
+"sk.train.p03.uste" = "ÜSTE ↑";
+"sk.train.p03.alta" = "ALTA ↓";
+"sk.train.p03.disaridaFark" = "dışarıda %@";
+"sk.train.p03.seviyeKisa" = "EŞİK";
+"sk.train.p03.uclu.kirilim" = "KIRILIM";
+"sk.train.p03.karakter.bekliyor" = "Cümle 5 sayılan kırılımdan sonra, senin seçimlerinle gelir. Şimdiye dek sayılan: %@.";
 "sk.train.etiket.brutKisa" = "BRÜT";
 "sk.train.etiket.netKisa" = "NET";
 "sk.train.p05.birak" = "BIRAK";

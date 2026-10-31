@@ -847,7 +847,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("tur açmaz", "baglam.turAc" not in cag),
         ("tek eylem kararVer + secim gövdesi", cag.count("baglam.kararVer(") == 1 and 'baglam.kararVer(t.id, ["secim": .metin(secim)])' in cag),
         ("seçimler Server CAGRI_SECIMLERI + YOK", len(sunucu_secim) == 3 and cag_secim == sunucu_secim | {"YOK"}),
-        ("geri sayım sonKararMs", 'g["sonKararMs"]?.sayi' in cag and "Self.an(gorunur(t).sonKararMs)" in cag and "CALL_S" not in cag),
+        # Brif 549: `CALL_S` YALNIZ geri sayım çubuğunun ölçeği (pilot `sec/CALL_S`); kalan yine `sonKararMs`ten.
+        ("geri sayım sonKararMs", 'g["sonKararMs"]?.sayi' in cag and "Self.an(gorunur(t).sonKararMs)" in cag
+            and "CALL_S" not in cag.replace('cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi', "", 1)),
         ("tuşlar yerel saatle kilitlenmez (530-d1)", cag != "" and not re.search(r"(\bsimdi|\bbitis|Date\(\)|\$0)\s*(<=|>=|<|>)|(<=|>=|<|>)\s*(\$0|simdi|bitis|SKTrainZaman|Date\(\))", cag)
             and cag.count("timeIntervalSince(") == 1 and "timeIntervalSinceNow" not in cag and "let acik" not in cag
             and set(re.findall(r"SKAksiyonTusu\([^{]*?acik: ([^,)]*?)(?:, basisHaptigi: false)?\)\s*\{", cag, re.S)) == {"!mesgul"} and len(re.findall(r"SKAksiyonTusu\(", cag)) == 3),
@@ -1304,7 +1306,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             ("SKDefterSunum.swift", "sureS.map(SKM3Bicim.gecen)", "s"), ("SKDefterSunum.swift", "SKM3Bicim.gecen(delayS)", "s"),
             ("SKKalipKarnesi.swift", 'k.n("delay").map(SKM3Bicim.gecen)', "s"),
             ("Kalip/SKTrainCanliSatirlari.swift", "SKM3Bicim.gecen(s.delayS)", "s"),
-            ("SKTurDurumu.swift", "SKM3Bicim.sure(kalan)", "kalan"))
+            ("SKTurDurumu.swift", "SKM3Bicim.sure(kalan)", "kalan"),
+            # Brif 549: P03 bekleme süresi — sunucunun ms anlarından (karar anı / sonKararMs / sefer açılışı) geçen.
+            ("SKP03Parcalari.swift", "SKM3Bicim.gecen(max(0, simdiMs - b) / 1000)", "ms"))
     birim_kaniti = bool(re.search(r"\bROUND_MS:\s*\{", tpsl_ts) and re.search(r"\bFLAG_MS:\s*\{", tpsl_ts)
                         and re.search(r"delayS:\s*\(iz\.decT - isaret\.flagT\) / 1000", tpsl_ts)
                         and re.search(r"sureS:\s*\(c\.zamanMs - d\.girisMs\) / 1000", tpsl_ts)

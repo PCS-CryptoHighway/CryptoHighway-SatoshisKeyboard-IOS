@@ -5263,6 +5263,20 @@
 "sk.train.p03.bekleEngelGeri" = "…OF THOSE, FELL BACK";
 "sk.train.p03.gecenGirseydin" = "PASSED, IF ENTERED · NET";
 "sk.train.p03.almadiginDefter" = "Choices you did not take";
+/* R3 I7 · Brif 549 — P03 sekmeler · izleme ızgarası · bekleme kartı · LVL · üçlü · bekleyen karakter (pilot P03-T014 birebir): Onay ___ (bağımsız TR okuması bekliyor). */
+"sk.train.p03.sekme.kirilim" = "BREAK %@";
+"sk.train.p03.sekme.puan" = "SCORING %@";
+"sk.train.p03.sekme.disarida" = "OUTSIDE %@";
+"sk.train.p03.izle.izliyor" = "watching";
+"sk.train.p03.izle.puanlaniyor" = "scoring %@";
+"sk.train.p03.izle.disarida" = "outside · next exit counts";
+"sk.train.p03.bekleniyor" = "Waiting for a break";
+"sk.train.p03.uste" = "TO HIGH ↑";
+"sk.train.p03.alta" = "TO LOW ↓";
+"sk.train.p03.disaridaFark" = "outside by %@";
+"sk.train.p03.seviyeKisa" = "LVL";
+"sk.train.p03.uclu.kirilim" = "BREAKS";
+"sk.train.p03.karakter.bekliyor" = "The sentence comes after 5 counted breaks, from your own choices. Counted so far: %@.";
 "sk.train.etiket.brutKisa" = "GROSS";
 "sk.train.etiket.netKisa" = "NET";
 "sk.train.p05.birak" = "PASS";

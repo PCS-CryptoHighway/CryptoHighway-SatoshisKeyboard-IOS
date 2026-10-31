@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""
+MUTASYON SINAVI — sk_p03_parcalari_549_guard.py (Brif 549 · R3 I7, 2026-10-31)
+
+Nöbetin yasalarını birer mutasyonla sınar (brif: izleme hâl tablosu · sayaç oranı · üçlü renkleri · bekliyor iki renk).
+
+  M1  D2 · izleme: puanlanıyor rolü soluk (brif amber)
+  M2  D2 · izleme: dışarıda değeri amber (brif veri ok)
+  M3  D2 · izleme: izliyor sözü metin (brif soluk)
+  M4  D2 · sayaç oranı kalanı aşağı yuvarlıyor (pilot ceil)
+  M5  D2 · sayaç oranı 0…1'e sıkışmıyor
+  M6  D2 · sayaç CALL_S yokken 60 varsayıyor (uydurma oran)
+  M7  D2 · üçlü: HELD rolü zarar
+  M8  D2 · üçlü: FELL BACK rolü metin
+  M9  D2 · bekliyor iki renk tek renk (karar da soluk)
+  M10 D2 · Server 542 K5: puanlanan 0 «—» gibi okunuyor
+  M11 D2 · sekme: kırılım yönü dışarı yönünden (sunucunun karar.yon'u değil)
+  M12 D2 · grafik: sekme seçimi çağrıyı eziyor
+  M13 D2 · seviye: aralık kenarındaki seviye de LVL çiziliyor
+  M14 D2 · üçlü: kırılım 0 iken sayılar yazılıyor
+  M15 D1 · saf blok SwiftUI'ye dokunuyor
+  M16 K  · çağrı kartı amber kenarını kaybetti
+  M17 K  · geri sayım çubuğu veri rengi
+  M18 K  · aralık bandı .20 opak
+  M19 K  · LVL çizgisi veri kesik
+  M20 K  · grafik yalnız süren çağrıda (izlemede yok)
+  M21 K  · karne üçlüsü sunucunun `kirilim`i yerine başka alan
+  M22 K  · bekleyen karakter biten seferde de
+  M23 K  · P03 parçalarına ses eklendi
+  M24 K  · görünüm uzaklığı kendi hesapladı
+  M25 K  · kart rozeti iki rengi tablodan almıyor
+  M26 F1 · fikstüre Server'da olmayan alan girdi
+  M27 V1 · fikstürden K5 vakası düştü
+
+Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
+Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
+BAYT geri yaz. Sonunda nöbet yeşil, `git status --porcelain` başlangıçtakiyle aynı.
+
+⚠ Bu dosya nöbet DEĞİLDİR: kaynağı YAZAR, süite paralel giremez; koşucunun keşif deseni bilerek tek parça yazılmaz.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = Path(__file__).with_name("sk_p03_parcalari_549_guard.py")
+TRAIN = KOK / "CryptoHighway" / "SK" / "Train"
+PARCA = TRAIN / "SKP03Parcalari.swift"
+CAGRI = TRAIN / "Kalip" / "SKKalipCagri.swift"
+KARNE = TRAIN / "SKKalipKarnesi.swift"
+FIKSTUR = Path(__file__).with_name("sk_p03_parcalari_549_fikstur.json")
+
+
+def fikstur_degistir(f):
+    def m(metin: str) -> str:
+        v = json.loads(metin)
+        f(v)
+        return json.dumps(v, ensure_ascii=False, indent=1)
+    return m
+
+
+def yabanci_alan(v):
+    v["izleme"]["izliyor"][0]["ortHacim"] = 12.5
+
+
+def k5_dus(v):
+    v["izleme"]["k5SifirPuan"] = [r for r in v["izleme"]["k5SifirPuan"] if r["puanlanan"] != 0]
+    v["sekme"] = [s for s in v["sekme"] if s["senaryo"] != "k5SifirPuan"]
+    v["izlemeBeklenen"] = [s for s in v["izlemeBeklenen"] if s["senaryo"] != "k5SifirPuan"]
+
+
+MUTASYONLAR = [
+    ("M1 puanlanıyor soluk", "D2", PARCA, "case .puanlaniyor: return (.amber, .metin)", "case .puanlaniyor: return (.soluk, .metin)"),
+    ("M2 dışarıda değeri amber", "D2", PARCA, "case .disarida: return (.amber, .veri)", "case .disarida: return (.amber, .amber)"),
+    ("M3 izliyor metin", "D2", PARCA, "case .izliyor: return (.soluk, .veri)", "case .izliyor: return (.metin, .veri)"),
+    ("M4 sayaç aşağı yuvarlı", "D2", PARCA, "max(0, k).rounded(.up) / c", "max(0, k).rounded(.down) / c"),
+    ("M5 sayaç sıkışmıyor", "D2", PARCA, "return min(1, max(0, max(0, k).rounded(.up) / c))", "return k.rounded(.up) / c"),
+    ("M6 sayaç 60 varsayıyor", "D2", PARCA, "guard let k = kalanSn, let c = cagriSn, k.isFinite", "let c = cagriSn ?? 60\n        guard let k = kalanSn, k.isFinite"),
+    ("M7 HELD zarar", "D2", PARCA, "= (.metin, .veri, .zarar)", "= (.metin, .zarar, .zarar)"),
+    ("M8 FELL BACK metin", "D2", PARCA, "= (.metin, .veri, .zarar)", "= (.metin, .veri, .metin)"),
+    ("M9 bekliyor tek renk", "D2", PARCA, "kararBekliyor ? .amber : .soluk", "kararBekliyor ? .soluk : .soluk"),
+    ("M10 K5 sıfır puan «—»", "D2", PARCA, "(n.map { SKSayi.sayi", "(n.flatMap { $0 == 0 ? nil : $0 }.map { SKSayi.sayi"),
+    ("M11 kırılım yönü dışarıdan", "D2", PARCA, 'case "kirilim": return .kirilim(ok: ok(tur?.yon))\n        case "puanlaniyor": return .puan(',
+     'case "kirilim": return .kirilim(ok: ok(s.disariYon))\n        case "puanlaniyor": return .puan('),
+    ("M12 sekme çağrıyı eziyor", "D2", PARCA, "        if let cagri { return cagri }\n        if let secili, semboller.contains(secili) { return secili }",
+     "        if let secili, semboller.contains(secili) { return secili }\n        if let cagri { return cagri }"),
+    ("M13 kenar seviyesi de LVL", "D2", PARCA, "return (ust.map { abs(s - $0) > 1e-9 } ?? true) && (alt.map { abs(s - $0) > 1e-9 } ?? true)", "return true"),
+    ("M14 kırılım 0 sayı yazıyor", "D2", PARCA, "guard let n = kirilim, n.isFinite, n > 0 else", "guard let n = kirilim, n.isFinite, n >= 0 else"),
+    ("M15 saf blok SwiftUI", "D1", PARCA, "    enum Rol: String, Equatable { case soluk, amber, veri, metin, zarar }",
+     "    enum Rol: String, Equatable { case soluk, amber, veri, metin, zarar }\n    static var renk0: Color { .clear }"),
+    ("M16 çağrı kartı amber kenarsız", "K", CAGRI, "rozet: rozet(t), vurgu: .rdlAmber)", "rozet: rozet(t))"),
+    ("M17 çubuk veri", "K", CAGRI, "rol: .amber, boyut: .ince)", "rol: .veri, boyut: .ince)"),
+    ("M18 bant .20", "K", CAGRI, "dolguOpakligi: 0.09)", "dolguOpakligi: 0.20)"),
+    ("M19 LVL veri kesik", "K", CAGRI, 'fiyat: seviye, renkHex: SKTemaHex.amber, stil: .noktali,', 'fiyat: seviye, renkHex: SKTemaHex.veri, stil: .kesik,'),
+    ("M20 grafik çağrıya kapılı", "K", CAGRI, "            if let s = grafikSembolu {\n                SKTrainGrafigi(sembol: s,",
+     "            if let s = kararBekleyen.map({ SKTerminalBeslemeSaati.temizle($0.sembol) }) {\n                SKTrainGrafigi(sembol: s,"),
+    ("M21 üçlü yanlış alan", "K", KARNE, 'SKP03Sunum.uclu(kirilim: k.n("kirilim")', 'SKP03Sunum.uclu(kirilim: k.n("geriDondu")'),
+    ("M22 karakter her durumda", "K", CAGRI, "if baglam.sefer.durum == .acik, cumle.isEmpty {", "if cumle.isEmpty {"),
+    ("M23 ses eklendi", "K", PARCA, "                Button { sec(s.sembol) } label: {", "                Button { SFXManager.shared.play(.tap); sec(s.sembol) } label: {"),
+    ("M24 görünüm uzaklık hesaplıyor", "K", PARCA, "uzaklikSatiri(AppLocale.t(\"sk.train.p03.uste\", value: \"TO HIGH ↑\"), s.yukariYuzde, s.yukariFiyat, dil)",
+     "uzaklikSatiri(AppLocale.t(\"sk.train.p03.uste\", value: \"TO HIGH ↑\"), (s.ust - s.alt) / 100, s.yukariFiyat, dil)"),
+    ("M25 rozet tablo dışı", "K", CAGRI, "renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: true)), nokta: true)", "renk: .rdlAmber, nokta: true)"),
+    ("M26 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
+    ("M27 K5 vakası düştü", "V1", FIKSTUR, fikstur_degistir(k5_dus), None),
+]
+
+
+def git_durumu() -> str:
+    return subprocess.run(["git", "status", "--porcelain"], cwd=KOK, capture_output=True, text=True).stdout
+
+
+def kos() -> tuple[int, str]:
+    r = subprocess.run([sys.executable, str(NOBET)], cwd=KOK, capture_output=True, text=True, env=dict(os.environ), timeout=900)
+    out = r.stdout + r.stderr
+    # Nöbetin bulgu satırları `  <YASA> …` biçiminde; ilk sözcük yasa adı.
+    return r.returncode, out
+
+
+def main() -> int:
+    git_once = git_durumu()
+    asil = {m[2]: m[2].read_bytes() for m in MUTASYONLAR}
+    satirlar, gecen = [], 0
+    try:
+        for ad, yasa, dosya, eski, yeni in MUTASYONLAR:
+            metin = asil[dosya].decode("utf-8")
+            if callable(eski):
+                degisik = eski(metin)
+            else:
+                if metin.count(eski) < 1:
+                    satirlar.append(f"⚪ {ad}: çapa yok — mutasyon uygulanamadı")
+                    continue
+                degisik = metin.replace(eski, yeni, 1)
+            if degisik == metin:
+                satirlar.append(f"⚪ {ad}: değişiklik yok")
+                continue
+            dosya.write_text(degisik, encoding="utf-8")
+            try:
+                kod, cikti = kos()
+            finally:
+                dosya.write_bytes(asil[dosya])
+            bulgu = [l.strip() for l in cikti.splitlines() if l.startswith("  ")]
+            tuttu = kod == 1 and any(l.split(" ", 1)[0] == yasa for l in bulgu)
+            gecen += tuttu
+            ilk = next((l for l in bulgu if l.split(" ", 1)[0] == yasa), bulgu[0] if bulgu else cikti.strip().splitlines()[-1])
+            satirlar.append(f"{'✅' if tuttu else '❌'} {ad} → çıkış {kod} · {ilk[:150]}")
+    finally:
+        for d, b in asil.items():
+            d.write_bytes(b)
+    for s in satirlar:
+        print(s)
+    son_kod, _ = kos()
+    temiz = git_durumu() == git_once
+    print(f"\nmutasyon {gecen}/{len(MUTASYONLAR)} · nöbet sonra çıkış {son_kod} · ağaç {'aynı' if temiz else 'DEĞİŞTİ'}")
+    return 0 if gecen == len(MUTASYONLAR) and son_kod == 0 and temiz else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

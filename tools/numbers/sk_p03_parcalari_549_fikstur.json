@@ -1,0 +1,1047 @@
+{
+ "_not": "izleme + karneler: Server 541/542 (30955006) `p03Izleme` · `cagriKarnesi` GERÇEK çıktısı (tsx). Beklenenler pilot P03-T014 kuralından elle.",
+ "izleme": {
+  "izliyor": [
+   {
+    "sembol": "BTCUSDT",
+    "ust": 64250.5,
+    "alt": 63010.25,
+    "fiyat": 63900,
+    "yukariUzaklik": {
+     "yuzde": 0.5485133020344287,
+     "fiyat": 350.5
+    },
+    "asagiUzaklik": {
+     "yuzde": 1.3924100156494523,
+     "fiyat": 889.75
+    },
+    "hal": "izliyor",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   },
+   {
+    "sembol": "ETHUSDT",
+    "ust": 2510.4,
+    "alt": 2461.9,
+    "fiyat": 2500,
+    "yukariUzaklik": {
+     "yuzde": 0.4160000000000036,
+     "fiyat": 10.400000000000091
+    },
+    "asagiUzaklik": {
+     "yuzde": 1.5239999999999965,
+     "fiyat": 38.09999999999991
+    },
+    "hal": "izliyor",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   },
+   {
+    "sembol": "SOLUSDT",
+    "ust": 151.32,
+    "alt": 146.08,
+    "fiyat": 147,
+    "yukariUzaklik": {
+     "yuzde": 2.938775510204077,
+     "fiyat": 4.319999999999993
+    },
+    "asagiUzaklik": {
+     "yuzde": 0.6258503401360459,
+     "fiyat": 0.9199999999999875
+    },
+    "hal": "izliyor",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   }
+  ],
+  "disarida": [
+   {
+    "sembol": "BTCUSDT",
+    "ust": 64250.5,
+    "alt": 63010.25,
+    "fiyat": 64400,
+    "yukariUzaklik": {
+     "yuzde": -0.23214285714285715,
+     "fiyat": -149.5
+    },
+    "asagiUzaklik": {
+     "yuzde": 2.157996894409938,
+     "fiyat": 1389.75
+    },
+    "hal": "disarida",
+    "disariYon": 1,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   },
+   {
+    "sembol": "ETHUSDT",
+    "ust": 2510.4,
+    "alt": 2461.9,
+    "fiyat": 2450,
+    "yukariUzaklik": {
+     "yuzde": 2.4653061224489834,
+     "fiyat": 60.40000000000009
+    },
+    "asagiUzaklik": {
+     "yuzde": -0.48571428571428943,
+     "fiyat": -11.900000000000091
+    },
+    "hal": "disarida",
+    "disariYon": -1,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   },
+   {
+    "sembol": "SOLUSDT",
+    "ust": 151.32,
+    "alt": 146.08,
+    "fiyat": 148.7,
+    "yukariUzaklik": {
+     "yuzde": 1.7619367854741121,
+     "fiyat": 2.6200000000000045
+    },
+    "asagiUzaklik": {
+     "yuzde": 1.761936785474093,
+     "fiyat": 2.619999999999976
+    },
+    "hal": "izliyor",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   }
+  ],
+  "kirilimPuan": [
+   {
+    "sembol": "BTCUSDT",
+    "ust": 64250.5,
+    "alt": 63010.25,
+    "fiyat": 64300,
+    "yukariUzaklik": {
+     "yuzde": -0.07698289269051321,
+     "fiyat": -49.5
+    },
+    "asagiUzaklik": {
+     "yuzde": 2.005832037325039,
+     "fiyat": 1289.75
+    },
+    "hal": "kirilim",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": 90000000
+   },
+   {
+    "sembol": "ETHUSDT",
+    "ust": 2510.4,
+    "alt": 2461.9,
+    "fiyat": 2520,
+    "yukariUzaklik": {
+     "yuzde": -0.3809523809523774,
+     "fiyat": -9.599999999999909
+    },
+    "asagiUzaklik": {
+     "yuzde": 2.305555555555552,
+     "fiyat": 58.09999999999991
+    },
+    "hal": "puanlaniyor",
+    "disariYon": null,
+    "puanlanan": 2,
+    "puanMumu": 5,
+    "olayMumuMs": 87300000
+   },
+   {
+    "sembol": "SOLUSDT",
+    "ust": 151.32,
+    "alt": 146.08,
+    "fiyat": 148.7,
+    "yukariUzaklik": {
+     "yuzde": 1.7619367854741121,
+     "fiyat": 2.6200000000000045
+    },
+    "asagiUzaklik": {
+     "yuzde": 1.761936785474093,
+     "fiyat": 2.619999999999976
+    },
+    "hal": "izliyor",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   }
+  ],
+  "k5SifirPuan": [
+   {
+    "sembol": "BTCUSDT",
+    "ust": 64250.5,
+    "alt": 63010.25,
+    "fiyat": 63630.375,
+    "yukariUzaklik": {
+     "yuzde": 0.974573857218349,
+     "fiyat": 620.125
+    },
+    "asagiUzaklik": {
+     "yuzde": 0.974573857218349,
+     "fiyat": 620.125
+    },
+    "hal": "puanlaniyor",
+    "disariYon": null,
+    "puanlanan": 0,
+    "puanMumu": 5,
+    "olayMumuMs": 90000000
+   },
+   {
+    "sembol": "ETHUSDT",
+    "ust": 2510.4,
+    "alt": 2461.9,
+    "fiyat": 2486.15,
+    "yukariUzaklik": {
+     "yuzde": 0.9754037367013253,
+     "fiyat": 24.25
+    },
+    "asagiUzaklik": {
+     "yuzde": 0.9754037367013253,
+     "fiyat": 24.25
+    },
+    "hal": "izliyor",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   },
+   {
+    "sembol": "SOLUSDT",
+    "ust": 151.32,
+    "alt": 146.08,
+    "fiyat": 148.7,
+    "yukariUzaklik": {
+     "yuzde": 1.7619367854741121,
+     "fiyat": 2.6200000000000045
+    },
+    "asagiUzaklik": {
+     "yuzde": 1.761936785474093,
+     "fiyat": 2.619999999999976
+    },
+    "hal": "izliyor",
+    "disariYon": null,
+    "puanlanan": null,
+    "puanMumu": 5,
+    "olayMumuMs": null
+   }
+  ],
+  "offline": null
+ },
+ "turlar": {
+  "izliyor": [],
+  "disarida": [],
+  "kirilimPuan": [
+   {
+    "sembol": "BTCUSDT",
+    "yon": 1,
+    "secim": null
+   },
+   {
+    "sembol": "ETHUSDT",
+    "yon": -1,
+    "secim": "GIR"
+   }
+  ],
+  "k5SifirPuan": [
+   {
+    "sembol": "BTCUSDT",
+    "yon": 1,
+    "secim": null
+   }
+  ],
+  "offline": []
+ },
+ "karneler": {
+  "bes": {
+   "secimler": {
+    "GIR": {
+     "n": 3,
+     "tuttu": 1,
+     "geriDondu": 2,
+     "islem": 3,
+     "brutP1x": 17,
+     "netP1x": -583,
+     "ucretP1x": 600
+    },
+    "BEKLE": {
+     "n": 1,
+     "tuttu": 0,
+     "geriDondu": 1,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    },
+    "GEC": {
+     "n": 1,
+     "tuttu": 1,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    },
+    "YOK": {
+     "n": 0,
+     "tuttu": 0,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    }
+   },
+   "kirilim": 5,
+   "tuttu": 2,
+   "geriDondu": 3,
+   "brutP1x": 17,
+   "ucretP1x": 600,
+   "netP1x": -583,
+   "bekleEngel": {
+    "n": 0,
+    "geriDondu": 0
+   },
+   "birakilan": {
+    "n": 1,
+    "tuttu": 1,
+    "karsiOlguNetP1x": 260
+   },
+   "void": {
+    "n": 0,
+    "ucretP1x": 0
+   }
+  },
+  "hepsiTuttu": {
+   "secimler": {
+    "GIR": {
+     "n": 1,
+     "tuttu": 1,
+     "geriDondu": 0,
+     "islem": 1,
+     "brutP1x": 500,
+     "netP1x": 300,
+     "ucretP1x": 200
+    },
+    "BEKLE": {
+     "n": 1,
+     "tuttu": 1,
+     "geriDondu": 0,
+     "islem": 1,
+     "brutP1x": 320,
+     "netP1x": 120,
+     "ucretP1x": 200
+    },
+    "GEC": {
+     "n": 0,
+     "tuttu": 0,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    },
+    "YOK": {
+     "n": 0,
+     "tuttu": 0,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    }
+   },
+   "kirilim": 2,
+   "tuttu": 2,
+   "geriDondu": 0,
+   "brutP1x": 820,
+   "ucretP1x": 400,
+   "netP1x": 420,
+   "bekleEngel": {
+    "n": 0,
+    "geriDondu": 0
+   },
+   "birakilan": {
+    "n": 0,
+    "tuttu": 0,
+    "karsiOlguNetP1x": 0
+   },
+   "void": {
+    "n": 0,
+    "ucretP1x": 0
+   }
+  },
+  "bos": {
+   "secimler": {
+    "GIR": {
+     "n": 0,
+     "tuttu": 0,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    },
+    "BEKLE": {
+     "n": 0,
+     "tuttu": 0,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    },
+    "GEC": {
+     "n": 0,
+     "tuttu": 0,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    },
+    "YOK": {
+     "n": 0,
+     "tuttu": 0,
+     "geriDondu": 0,
+     "islem": 0,
+     "brutP1x": null,
+     "netP1x": null,
+     "ucretP1x": 0
+    }
+   },
+   "kirilim": 0,
+   "tuttu": 0,
+   "geriDondu": 0,
+   "brutP1x": 0,
+   "ucretP1x": 0,
+   "netP1x": 0,
+   "bekleEngel": {
+    "n": 0,
+    "geriDondu": 0
+   },
+   "birakilan": {
+    "n": 0,
+    "tuttu": 0,
+    "karsiOlguNetP1x": 0
+   },
+   "void": {
+    "n": 0,
+    "ucretP1x": 0
+   }
+  }
+ },
+ "sekme": [
+  {
+   "senaryo": "izliyor",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "uzaklik|↑0.55 ↓1.39",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "uzaklik|↑0,55 ↓1,39",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "uzaklik|↑0.42 ↓1.52",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "uzaklik|↑0,42 ↓1,52",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "uzaklik|↑2.94 ↓0.63",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "uzaklik|↑2,94 ↓0,63",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "disarida|↑",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "disarida|↑",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "disarida|↓",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "disarida|↓",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "uzaklik|↑1.76 ↓1.76",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "uzaklik|↑1,76 ↓1,76",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "kirilim|↑",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "kirilim|↑",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "puan|2/5",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "puan|2/5",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "uzaklik|↑1.76 ↓1.76",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "uzaklik|↑1,76 ↓1,76",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "puan|0/5",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "puan|0/5",
+   "rol": "amber"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "uzaklik|↑0.98 ↓0.98",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "uzaklik|↑0,98 ↓0,98",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "uzaklik|↑1.76 ↓1.76",
+   "rol": "veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "uzaklik|↑1,76 ↓1,76",
+   "rol": "veri"
+  }
+ ],
+ "izlemeBeklenen": [
+  {
+   "senaryo": "izliyor",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "izliyor|↑0.55% ↓1.39%",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "izliyor|↑%0,55 ↓%1,39",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "izliyor|↑0.42% ↓1.52%",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "izliyor|↑%0,42 ↓%1,52",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "izliyor|↑2.94% ↓0.63%",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "izliyor",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "izliyor|↑%2,94 ↓%0,63",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "disarida|↑",
+   "rol": "amber/veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "disarida|↑",
+   "rol": "amber/veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "disarida|↓",
+   "rol": "amber/veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "disarida|↓",
+   "rol": "amber/veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "izliyor|↑1.76% ↓1.76%",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "disarida",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "izliyor|↑%1,76 ↓%1,76",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "kirilim|↑",
+   "rol": "amber/amber"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "kirilim|↑",
+   "rol": "amber/amber"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "puanlaniyor|↓|GIR|2/5",
+   "rol": "amber/metin"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "puanlaniyor|↓|GIR|2/5",
+   "rol": "amber/metin"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "izliyor|↑1.76% ↓1.76%",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "kirilimPuan",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "izliyor|↑%1,76 ↓%1,76",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "BTCUSDT",
+   "dil": "en",
+   "beklenen": "puanlaniyor|↑||0/5",
+   "rol": "amber/metin"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "BTCUSDT",
+   "dil": "tr",
+   "beklenen": "puanlaniyor|↑||0/5",
+   "rol": "amber/metin"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "ETHUSDT",
+   "dil": "en",
+   "beklenen": "izliyor|↑0.98% ↓0.98%",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "ETHUSDT",
+   "dil": "tr",
+   "beklenen": "izliyor|↑%0,98 ↓%0,98",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "SOLUSDT",
+   "dil": "en",
+   "beklenen": "izliyor|↑1.76% ↓1.76%",
+   "rol": "soluk/veri"
+  },
+  {
+   "senaryo": "k5SifirPuan",
+   "sembol": "SOLUSDT",
+   "dil": "tr",
+   "beklenen": "izliyor|↑%1,76 ↓%1,76",
+   "rol": "soluk/veri"
+  }
+ ],
+ "uzaklik": [
+  {
+   "yuzde": 0.5485,
+   "fiyat": 350.5,
+   "disarida": false
+  },
+  {
+   "yuzde": -0.2321,
+   "fiyat": -149.5,
+   "disarida": true
+  },
+  {
+   "yuzde": 0.0,
+   "fiyat": 0.0,
+   "disarida": false
+  }
+ ],
+ "uzaklikYuzde": [
+  {
+   "yuzde": 0.5486,
+   "en": "0.549%",
+   "tr": "%0,549"
+  },
+  {
+   "yuzde": -0.2321,
+   "en": "0.232%",
+   "tr": "%0,232"
+  }
+ ],
+ "sayac": [
+  {
+   "kalan": 30,
+   "cagri": 60,
+   "oran": 0.5
+  },
+  {
+   "kalan": 29.2,
+   "cagri": 60,
+   "oran": 0.5
+  },
+  {
+   "kalan": 59.01,
+   "cagri": 60,
+   "oran": 1.0
+  },
+  {
+   "kalan": 0.4,
+   "cagri": 60,
+   "oran": 0.016666666666666666
+  },
+  {
+   "kalan": -3,
+   "cagri": 60,
+   "oran": 0.0
+  },
+  {
+   "kalan": 90,
+   "cagri": 60,
+   "oran": 1.0
+  },
+  {
+   "kalan": null,
+   "cagri": 60,
+   "oran": null
+  },
+  {
+   "kalan": 30,
+   "cagri": null,
+   "oran": null
+  },
+  {
+   "kalan": 30,
+   "cagri": 0,
+   "oran": null
+  }
+ ],
+ "bekleme": [
+  {
+   "bitisler": [],
+   "acildi": 1000000,
+   "simdi": 1072000,
+   "bas": 1000000,
+   "metin": "1:12"
+  },
+  {
+   "bitisler": [
+    1050000,
+    1030000
+   ],
+   "acildi": 1000000,
+   "simdi": 1062900,
+   "bas": 1050000,
+   "metin": "0:12"
+  },
+  {
+   "bitisler": [],
+   "acildi": null,
+   "simdi": 5000,
+   "bas": null,
+   "metin": null
+  },
+  {
+   "bitisler": [
+    2000000
+   ],
+   "acildi": 1000000,
+   "simdi": 1999000,
+   "bas": 2000000,
+   "metin": "0:00"
+  },
+  {
+   "bitisler": [
+    1000000
+   ],
+   "acildi": 1000000,
+   "simdi": 4723000,
+   "bas": 1000000,
+   "metin": "1:02:03"
+  }
+ ],
+ "grafik": [
+  {
+   "cagri": "ETH",
+   "secili": "SOL",
+   "puan": "BTC",
+   "beklenen": "ETH"
+  },
+  {
+   "cagri": null,
+   "secili": "SOL",
+   "puan": "BTC",
+   "beklenen": "SOL"
+  },
+  {
+   "cagri": null,
+   "secili": "XRP",
+   "puan": "BTC",
+   "beklenen": "BTC"
+  },
+  {
+   "cagri": null,
+   "secili": null,
+   "puan": null,
+   "beklenen": "BTC"
+  }
+ ],
+ "seviye": [
+  {
+   "seviye": 64250.5,
+   "ust": 64250.5,
+   "alt": 63010.25,
+   "ayri": false
+  },
+  {
+   "seviye": 63010.25,
+   "ust": 64250.5,
+   "alt": 63010.25,
+   "ayri": false
+  },
+  {
+   "seviye": 64250.5,
+   "ust": 64400.0,
+   "alt": 63010.25,
+   "ayri": true
+  },
+  {
+   "seviye": null,
+   "ust": 64400.0,
+   "alt": 63010.25,
+   "ayri": false
+  },
+  {
+   "seviye": 64250.5,
+   "ust": null,
+   "alt": null,
+   "ayri": true
+  }
+ ],
+ "isaret": [
+  {
+   "ms": 90000000,
+   "yon": 1,
+   "zaman": 90000.0,
+   "yukari": true
+  },
+  {
+   "ms": 90000000,
+   "yon": -1,
+   "zaman": 90000.0,
+   "yukari": false
+  },
+  {
+   "ms": null,
+   "yon": 1,
+   "zaman": null,
+   "yukari": null
+  },
+  {
+   "ms": 90000000,
+   "yon": null,
+   "zaman": null,
+   "yukari": null
+  },
+  {
+   "ms": 90000000,
+   "yon": 0,
+   "zaman": null,
+   "yukari": null
+  }
+ ],
+ "uclu": [
+  {
+   "karne": "bes",
+   "beklenen": [
+    "5",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "karne": "hepsiTuttu",
+   "beklenen": [
+    "2",
+    "2",
+    "0"
+   ]
+  },
+  {
+   "karne": "bos",
+   "beklenen": [
+    "—",
+    "—",
+    "—"
+   ]
+  },
+  {
+   "karne": null,
+   "beklenen": [
+    "—",
+    "—",
+    "—"
+   ]
+  }
+ ],
+ "kisa": [
+  [
+   "BTCUSDT",
+   "BTC"
+  ],
+  [
+   "BTC",
+   "BTC"
+  ],
+  [
+   "USDT",
+   "USDT"
+  ],
+  [
+   "SOLUSDT",
+   "SOL"
+  ]
+ ]
+}
