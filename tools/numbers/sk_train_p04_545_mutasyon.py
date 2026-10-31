@@ -26,6 +26,7 @@ FX = "tools/numbers/sk_train_p04_545_fikstur.json"
 FX536 = "tools/numbers/sk_train_bolge_536i_fikstur.json"
 T = "CryptoHighway/SK/Train/"
 SUN, BOL, TST = T + "SKBolgeSunum.swift", T + "Kalip/SKKalipBolge.swift", T + "SKTrainToast.swift"
+GRF, CHT = T + "SKTrainGrafigi.swift", "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 
 MUTANTLAR = [
@@ -65,6 +66,20 @@ MUTANTLAR = [
     ("C7 tost ses çalar", TST, "                        RDLMotion.akici(RDLMotion.reveal) { icerik = nil }",
      "                        RDLMotion.akici(RDLMotion.reveal) { icerik = nil }\n                        SFXManager.shared.play(.dismiss)"),
     ("C8 tost metni sabit", BOL, "let metin = z.olay?.metin(baglam.ders.sonucCumleleri)", "let metin = Optional(Self.ad(z))"),
+    ("D17 log ara değer doğrusal (log ölçek yok sayılır)", GRF, "        return yLo + (log(p) - log(lo)) / (log(hi) - log(lo)) * (yHi - yLo)",
+     "        return yLo + (p - lo) / (hi - lo) * (yHi - yLo)"),
+    ("D18 değme mumu yukarı yuvarlar", SUN, "        return floor(touchTMs / 1000 / a) * a", "        return ceil(touchTMs / 1000 / a) * a"),
+    ("D19 değme pencere dışında da", SUN, "touchTMs.isFinite, touchTMs >= bas else { return nil }", "touchTMs.isFinite, bas > 0 else { return nil }"),
+    ("D20 ekran dışı kısmi bantta", GRF, "        if k.y + k.yukseklik <= 0 { return .ust }", "        if k.y < 0 { return .ust }"),
+    ("D21 taraf kuralı eşitlikte S", SUN, "        return (bas + son) / 2 > p ? .S : .R", "        return (bas + son) / 2 >= p ? .S : .R"),
+    # ── C (K1 · paylaşılan grafik) ──
+    ("C9 K1 bant başına köprü (eski yol)", GRF, "        let yler = await aktifCevirici.yler(fiyatlar)\n",
+     "        var yler: [CGFloat?] = []\n        for f in fiyatlar { yler.append(await aktifCevirici.y(f)) }\n"),
+    ("C10 x tzOffset'siz", CHT, "timeToCoordinate(time: .utc(timestamp: zamanSn + tzOffset))", "timeToCoordinate(time: .utc(timestamp: zamanSn))"),
+    ("C11 boyut değişiminde ölçüm yok", GRF, "                DispatchQueue.main.async { Task { await bantlariOlc() } }\n", ""),
+    ("C12 taslak etiketi canlı yokken eski y", BOL, "if let f = canliFiyat { canliY = await cevirici.y(f) } else { canliY = nil }",
+     "if let f = canliFiyat { canliY = await cevirici.y(f) }"),
+    ("C13 değme noktası grafiğe gitmez", BOL, "bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)", "bantlar: bantlar, cevirici: cevirici)"),
     # ── K ──
     ("K1 TR kilit satırı yok", TR, '"sk.train.p04.kilit" = "ÇEVRİMDIŞI. Canlı veri dönene kadar çizim kilitli.";\n', ""),
 ]

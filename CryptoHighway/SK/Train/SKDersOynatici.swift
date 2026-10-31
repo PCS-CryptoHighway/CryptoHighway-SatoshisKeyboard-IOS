@@ -445,9 +445,9 @@ struct SKDersOynatici: View {
     private func seferBolumu(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> some View {
         SKYuzeyKarti(yogun: true) {
             SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur: durum.guncelTur, hata: durum.hata,
-                        yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil) {
-                Task { await durum.tazele() }
-            }
+                        yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil,
+                        sureDoldu: { Task { await durum.tazele() } },
+                        grafikAraligi: SKTrainGrafikSunum.aralik(ders.sabitler))
         }
         if sefer.durum == .acik {
             SKKalipKaydi.gorunum(baglam(ders, sefer))

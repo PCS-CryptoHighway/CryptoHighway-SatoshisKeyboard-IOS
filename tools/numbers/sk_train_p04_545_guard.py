@@ -44,6 +44,9 @@ TRAIN = UYG / "SK" / "Train"
 BOLGE_SUNUM = TRAIN / "SKBolgeSunum.swift"
 KALIP = TRAIN / "Kalip" / "SKKalipBolge.swift"
 TOAST = TRAIN / "SKTrainToast.swift"
+GRAFIK = TRAIN / "SKTrainGrafigi.swift"
+CHART = UYG / "NewComponents" / "Crypto" / "TradingChart.swift"
+TUR_DURUMU = TRAIN / "SKTurDurumu.swift"
 PROBE = BURASI / "sk_train_p04_545_probe.swift"
 FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_train_p04_545_fikstur.json", BURASI / "sk_train_p04_545_fikstur.json") if p.is_file())
 STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
@@ -68,6 +71,12 @@ def probe(yasa: dict[str, list[str]]) -> str:
     if kes is None:
         yasa["V1"].extend(alt["V1"] or ["536-i kesimi çıkmadı"])
         return ""
+    g = oku(GRAFIK, yasa)
+    m = re.search(r"// TRAIN-GRAFIK-SAF:BAS\n(.*?)// TRAIN-GRAFIK-SAF:SON", g, re.S)
+    if not m:
+        yasa["V1"].append("SKTrainGrafigi saf blok (TRAIN-GRAFIK-SAF) yok")
+        return ""
+    kes += "\n" + m.group(1)
     kaynaklar = [D534.SUNUM, *D534.CEKIRDEK, *([] if B536.ROL_SUNUM in D534.CEKIRDEK else [B536.ROL_SUNUM]), BOLGE_SUNUM, B536.EK, PROBE]
     eksik = [str(k) for k in kaynaklar if not k.is_file()]
     if eksik:
@@ -138,10 +147,8 @@ def caginan(yasa: dict[str, list[str]]) -> None:
         yasa["C"].append("açılışta önceki iz kurulmuyor ya da fark okumada koşmuyor (eski olay çalar)")
     if "oncekiIz = nil" not in duz(D534.blok(b, "        .onChange(of: baglam.sefer.id)")):
         yasa["C"].append("sefer değişince önceki iz düşmüyor")
-    if "return SKBolgeSunum.bantlar(tumBolgeler, pencereBasMs: bas)" not in bd:
+    if "SKBolgeSunum.bantlar(tumBolgeler, pencereBasMs: pencereBas)" not in bd:
         yasa["C"].append("bant kümesi `SKBolgeSunum.bantlar`tan değil")
-    if "bantlar: bantlar, cevirici: cevirici)" not in bd:
-        yasa["C"].append("grafik bant katmanına bağlı değil")
     if bd.count("guard !mesgul, !kilitli else { return }") != 2 or "guard !kilitli else { return }" not in bd:
         yasa["C"].append("sürükleme/istek OFFLINE kilidinden geçmiyor (sessiz yutma)")
     if "if kilitli { kilitOrtusu }" not in bd:
@@ -160,6 +167,28 @@ def caginan(yasa: dict[str, list[str]]) -> None:
         yasa["C"].append("K3 odak kartı saf katmandan değil")
     if re.search(r"\.(easeIn|easeOut|easeInOut|spring|linear)\(", b):
         yasa["C"].append("SKKalipBolge'de ham animasyon (RDLMotion dışı)")
+    if "bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)" not in bd or "SKBolgeSunum.degmeMumu(" not in bd:
+        yasa["C"].append("değme noktası grafiğe bağlı değil ya da mum oturtması saf katmandan değil")
+    if "etiket: adlar[$0.id])" not in bd:
+        yasa["C"].append("bant etiketi (ekran dışı ↑/↓) verilmiyor")
+    if "if let f = canliFiyat { canliY = await cevirici.y(f) } else { canliY = nil }" not in bd:
+        yasa["C"].append("taslak etiketi sunucunun `canli`sı yokken düşmüyor")
+    gr = duz(D534.yorumsuz(oku(GRAFIK, yasa)))
+    olc = duz(D534.blok(D534.yorumsuz(oku(GRAFIK, yasa)), "    @MainActor private func bantlariOlc("))
+    if "let yler = await aktifCevirici.yler(fiyatlar)" not in olc or "aktifCevirici.y(" in olc:
+        yasa["C"].append("K1: bant ölçümü toplu `yler` değil (bant başına köprü çağrısı)")
+    if "SKTrainGrafikSunum.ekranDisi(k, yukseklik: geo.size.height)" not in gr:
+        yasa["C"].append("ekran dışı ↑/↓ etiketi saf kuraldan değil")
+    ch = duz(D534.yorumsuz(oku(CHART, yasa)))
+    yl = duz(D534.blok(D534.yorumsuz(oku(CHART, yasa)), "    func yler("))
+    if "SKTrainGrafikSunum.logAra(" not in yl or yl.count("await y(") != 2:
+        yasa["C"].append("`yler` iki uç ölçümü + log ara değer değil")
+    if "mode: .logarithmic," not in ch:
+        yasa["C"].append("fiyat ekseni logaritmik değil — `yler` log ara değeri geçersiz")
+    if "func x(zamanSn: TimeInterval) async -> CGFloat?" not in ch or "timeToCoordinate(time: .utc(timestamp: zamanSn + tzOffset))" not in ch:
+        yasa["C"].append("`x(zamanSn:)` imzası/tzOffset (546 ile ortak imza) değil")
+    if ".onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in guard !bantlar.isEmpty || !noktalar.isEmpty else { return } DispatchQueue.main.async { Task { await bantlariOlc() } } }" not in gr:
+        yasa["C"].append("döndürme/boyut değişiminde bant yeniden ölçülmüyor")
     t = D534.yorumsuz(oku(TOAST, yasa))
     td = duz(t)
     if "try? await Task.sleep(for: .seconds(SKBolgeSunum.toastSuresi))" not in td:
@@ -183,9 +212,26 @@ def katalog(yasa: dict[str, list[str]]) -> None:
             yasa["K"].append(f"`{k}` belirteç sayısı EN ≠ TR")
 
 
+SRV_BOLGE = "src/features/sk-train/kalip/bolge.ts"
+SRV_KURAL = "const side: BolgeTarafi = (d.y0 + d.y1) / 2 < fiyatAn ? 'S' : 'R'"
+
+
+def sunucu_kurali(yasa: dict[str, list[str]]) -> None:
+    """Taslak etiketinin kuralı Server `bolgeYargisi` ile aynı (orkestra 3): Server satırı birebir durmalı."""
+    try:
+        kok = B536.ortak_kok("ev")
+        b = (kok / SRV_BOLGE).read_text(encoding="utf-8")
+    except (OSError, SystemExit) as e:
+        yasa["V1"].append(f"Server bolge.ts okunamadı: {e}")
+        return
+    if SRV_KURAL not in b:
+        yasa["K"].append("Server `bolgeYargisi` taraf kuralı değişti — `SKBolgeSunum.taslakTarafiY` yeniden doğrulanmalı")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     katalog(yasa)
+    sunucu_kurali(yasa)
     caginan(yasa)
     hukum = probe(yasa)
     if yasa["V1"]:

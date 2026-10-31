@@ -44,6 +44,16 @@ struct SKTrainBandi: Equatable, Identifiable {
     let renkHex: String
     /// Dolgu opaklığı (pilot: aralık .09, sonuçlanmış bölge .10).
     let dolguOpakligi: Double
+    /// Brif 545 · bant tümüyle ekran dışındaysa kenarda «ad ↑/↓» (pilot P04-T013:509-511); `nil` = etiket yok.
+    var etiket: String? = nil
+}
+
+/// Brif 545 · grafikte dolu daire (P04 değme noktası: pilot amber, r 3,5). Zaman bir mumun açılışı (UTC sn).
+struct SKTrainNoktasi: Equatable, Identifiable {
+    let id: String
+    let zamanSn: TimeInterval
+    let fiyat: Double
+    let renkHex: String
 }
 
 // MARK: - Görünüm
@@ -60,6 +70,8 @@ struct SKTrainGrafigi: View {
     var ortalamaHacim: Double? = nil
     /// P04 sürükle-çiz: dokunuş → fiyat (`SKKalipBolge` kendi örneğini verir).
     var cevirici: SKGrafikCevirici? = nil
+    /// Brif 545 · P04 değme noktaları (bant katmanıyla aynı ölçümde konumlanır).
+    var noktalar: [SKTrainNoktasi] = []
 
     @State private var mumlar: [Candle] = []
     @State private var gorunur = false
@@ -77,6 +89,8 @@ struct SKTrainGrafigi: View {
     @State private var kendiCevirici = SKGrafikCevirici()
     /// Bant kimliği → grafikteki dikey konum (üst y, yükseklik).
     @State private var bantKonumlari: [String: SKTrainGrafikSunum.Konum] = [:]
+    /// Nokta kimliği → (x, y).
+    @State private var noktaKonumlari: [String: CGPoint] = [:]
     @State private var eksenGenisligi: CGFloat = 0
 
     /// Pilot `_canli.js` / P03 `drawChart`: kapanmış 39 + oluşan 1.
@@ -90,6 +104,12 @@ struct SKTrainGrafigi: View {
         grafik
             .frame(height: normalize(240))
             .overlay { bantKatmani }
+            // Brif 545 · 544 denetimi K1: bant yalnız tikte ölçülüyordu → boyut değişiminde (döndürme, yan panel)
+            // bayat kalıyordu. Boyut değişince LWC yeniden yerleşir; ölçüm bir runloop sonra (ölçek oturduktan sonra).
+            .onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in
+                guard !bantlar.isEmpty || !noktalar.isEmpty else { return }
+                DispatchQueue.main.async { Task { await bantlariOlc() } }
+            }
             .overlay(alignment: .topLeading) {
                 SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
                                         cevrimdisi: $cevrimdisi)
@@ -113,6 +133,10 @@ struct SKTrainGrafigi: View {
                     uyu: { try await Task.sleep(for: .seconds($0)) })
             }
             .onChange(of: bantlar) { _, _ in Task { await bantlariOlc() } }
+            .onChange(of: noktalar) { _, _ in Task { await bantlariOlc() } }
+            #if DEBUG
+            .task { await SKTrainGrafikKopruOlcumu.kos() }
+            #endif
             .onReceive(RealTimeCenter.shared.service.statePublisher
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)) { s in
@@ -143,7 +167,7 @@ struct SKTrainGrafigi: View {
                             yuksekHex: renk.yukselen, dusukHex: SKTemaHex.soluk, ortalama: ortalamaHacim,
                             ortalamaHex: cevrimdisi ? renk.yukselen : SKTemaHex.amber,
                             ortalamaBaslik: AppLocale.t("sk.train.etiket.ortalama", value: "AVG")) : nil,
-                         olcekDegisti: bantlar.isEmpty ? nil : { Task { await bantlariOlc() } })
+                         olcekDegisti: bantlar.isEmpty && noktalar.isEmpty ? nil : { Task { await bantlariOlc() } })
         } else {
             Color.clear
         }
@@ -154,31 +178,64 @@ struct SKTrainGrafigi: View {
     private var bantKatmani: some View {
         GeometryReader { geo in
             ForEach(bantlar) { b in
-                if let k = bantKonumlari[b.id],
-                   let kes = SKTrainGrafikSunum.kirp(k, yukseklik: geo.size.height) {
-                    Rectangle()
-                        .fill(Color(hex: b.renkHex).opacity(b.dolguOpakligi))
-                        .frame(width: max(0, geo.size.width - eksenGenisligi), height: kes.yukseklik)
-                        .offset(y: kes.y)
+                if let k = bantKonumlari[b.id] {
+                    if let kes = SKTrainGrafikSunum.kirp(k, yukseklik: geo.size.height) {
+                        Rectangle()
+                            .fill(Color(hex: b.renkHex).opacity(b.dolguOpakligi))
+                            .frame(width: max(0, geo.size.width - eksenGenisligi), height: kes.yukseklik)
+                            .offset(y: kes.y)
+                    } else if let e = b.etiket, let yon = SKTrainGrafikSunum.ekranDisi(k, yukseklik: geo.size.height) {
+                        // Pilot `up?pad+9:dn?H-pad-3` — üstteyse üst kenarda «↑», alttaysa alt kenarda «↓».
+                        Text(verbatim: e + (yon == .ust ? " ↑" : " ↓"))
+                            .rdlYazi(.etiket)
+                            .foregroundStyle(Color(hex: b.renkHex))
+                            .skTekSatir()
+                            .padding(.leading, normalizeWidth(4))
+                            .frame(maxHeight: .infinity, alignment: yon == .ust ? .top : .bottom)
+                            .padding(.vertical, normalizeHeight(10))
+                    }
+                }
+            }
+            ForEach(noktalar) { n in
+                if let p = noktaKonumlari[n.id], p.y >= 0, p.y <= geo.size.height {
+                    Circle()
+                        .fill(Color(hex: n.renkHex))
+                        .frame(width: 7, height: 7)
+                        .position(p)
                 }
             }
         }
         .allowsHitTesting(false)
     }
 
-    /// Her bandın iki kenarı grafik motorunun ölçeğinden (`priceToCoordinate`).
+    /// Bantların kenarları + noktaların fiyatı grafik motorunun ölçeğinden — Brif 545 · K1: TOPLU (`yler`: en düşük
+    /// ve en yüksek fiyat motordan, aradakiler aynı log ölçekten). Tik başına köprü çağrısı 2·bant + 1 → 2 + 1 (+ nokta
+    /// başına 1 `x`). Boyut değişimi (döndürme) yeniden ölçtürür; P04'te çizim katmanı dokunuşu aldığından grafik
+    /// kaydırılmaz/kıstırılmaz (ölçek yalnız tikte ve boyutta değişir).
     @MainActor private func bantlariOlc() async {
-        guard !bantlar.isEmpty else {
+        guard !bantlar.isEmpty || !noktalar.isEmpty else {
             if !bantKonumlari.isEmpty { bantKonumlari = [:] }
+            if !noktaKonumlari.isEmpty { noktaKonumlari = [:] }
             return
         }
+        #if DEBUG
+        SKTrainGrafikKopruOlcumu.olcum(bant: bantlar.count)
+        #endif
+        let fiyatlar = bantlar.flatMap { [$0.ust, $0.alt] } + noktalar.map(\.fiyat)
+        let yler = await aktifCevirici.yler(fiyatlar)
         var yeni: [String: SKTrainGrafikSunum.Konum] = [:]
-        for b in bantlar {
-            guard let y1 = await aktifCevirici.y(b.ust), let y2 = await aktifCevirici.y(b.alt) else { continue }
+        for (i, b) in bantlar.enumerated() {
+            guard let y1 = yler[2 * i], let y2 = yler[2 * i + 1] else { continue }
             yeni[b.id] = SKTrainGrafikSunum.konum(y1, y2)
         }
-        if let g = await aktifCevirici.eksenGenisligi(), g != eksenGenisligi { eksenGenisligi = g }
+        var noktaYeni: [String: CGPoint] = [:]
+        for (i, n) in noktalar.enumerated() {
+            guard let y = yler[2 * bantlar.count + i], let x = await aktifCevirici.x(zamanSn: n.zamanSn) else { continue }
+            noktaYeni[n.id] = CGPoint(x: x, y: y)
+        }
+        if !bantlar.isEmpty, let g = await aktifCevirici.eksenGenisligi(), g != eksenGenisligi { eksenGenisligi = g }
         if yeni != bantKonumlari { bantKonumlari = yeni }
+        if noktaYeni != noktaKonumlari { noktaKonumlari = noktaYeni }
     }
 
     private func yukle() async -> IstekGeriCekilme.Sonuc {
@@ -328,6 +385,24 @@ enum SKTrainGrafikSunum {
         return Konum(y: ust, yukseklik: alt - ust)
     }
 
+    /// Brif 545 · bant tümüyle grafik alanının dışında mı, hangi yanda (pilot `up=bot<pad` · `dn=top>H-pad`).
+    enum Yon: Equatable { case ust, alt }
+
+    static func ekranDisi(_ k: Konum, yukseklik h: Double) -> Yon? {
+        guard h > 0 else { return nil }
+        if k.y + k.yukseklik <= 0 { return .ust }
+        if k.y >= h { return .alt }
+        return nil
+    }
+
+    /// Brif 545 · K1 toplu ölçüm: logaritmik fiyat ekseninde y, ln(fiyat)'ın doğrusal işlevidir → iki ölçülmüş uçtan
+    /// (lo, yLo) · (hi, yHi) aradaki her fiyatın y'si. Uçlar aynıysa yLo; geçersiz fiyat `nil`.
+    static func logAra(_ p: Double, lo: Double, yLo: Double, hi: Double, yHi: Double) -> Double? {
+        guard p.isFinite, p > 0, lo > 0, hi > 0, yLo.isFinite, yHi.isFinite else { return nil }
+        guard hi != lo else { return p == lo ? yLo : nil }
+        return yLo + (log(p) - log(lo)) / (log(hi) - log(lo)) * (yHi - yLo)
+    }
+
     /// Mum renkleri: yükselen veri · düşen zarar; OFFLINE ikisi de soluk (KARAR 97).
     static func renkler(cevrimdisi: Bool, veri: String, zarar: String, soluk: String) -> (yukselen: String, dusen: String) {
         cevrimdisi ? (soluk, soluk) : (veri, zarar)
@@ -343,3 +418,31 @@ extension SKTrainGrafikSunum {
         return aralik(s)
     }
 }
+
+#if DEBUG
+// MARK: - K1 köprü ölçümü (yalnız DEBUG · `-sk_545_kopru_olcum`)
+
+/// Brif 545 · 544 denetimi K1: grafik ekrandayken her 10 sn'de köprü çağrısı/sn basar (birleşik günlük, `log show`).
+enum SKTrainGrafikKopruOlcumu {
+    static var acik: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_kopru_olcum") }
+
+    /// Ölçüm sayısı ve eski yolun (bant başına 2 + eksen 1) köprü çağrısı karşılığı.
+    @MainActor static var olcumSayaci = 0
+    @MainActor static var eskiYolCagrisi = 0
+
+    @MainActor static func olcum(bant: Int) {
+        olcumSayaci += 1
+        eskiYolCagrisi += bant > 0 ? 2 * bant + 1 : 0
+    }
+
+    @MainActor static func kos() async {
+        guard acik else { return }
+        while !Task.isCancelled {
+            let (k, o, e) = (SKGrafikCevirici.kopruSayaci, olcumSayaci, eskiYolCagrisi)
+            try? await Task.sleep(for: .seconds(10))
+            NSLog("%@", "SK545-KOPRU olcum/sn \(Double(olcumSayaci - o) / 10) · cagri/sn \(Double(SKGrafikCevirici.kopruSayaci - k) / 10)"
+                  + " · eski yol cagri/sn \(Double(eskiYolCagrisi - e) / 10)")
+        }
+    }
+}
+#endif

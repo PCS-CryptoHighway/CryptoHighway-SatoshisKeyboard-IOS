@@ -168,6 +168,13 @@ enum SKBolgeSunum {
         }
     }
 
+    /// Değme noktasının mumu: `touchT` (ms) değdiği mumun açılışına (UTC sn) oturur — grafik zaman ekseni mum
+    /// açılışlarını tanır. Pencerenin dışındaysa (`touchT < pencereBas`, pilot `z.touchT>=t0`) ya da aralık yoksa `nil`.
+    static func degmeMumu(touchTMs: Double, aralikSn: Double?, pencereBasMs: Double?) -> Double? {
+        guard let a = aralikSn, a > 0, let bas = pencereBasMs, touchTMs.isFinite, touchTMs >= bas else { return nil }
+        return floor(touchTMs / 1000 / a) * a
+    }
+
     /// Grafiğin ilk mumunun açılışı (ms) — pencere = mum sayısı × aralık, şimdiden geri (gösterim, para değil).
     static func pencereBasMs(simdiMs: Double, aralikSn: Double?, mumSayisi: Int) -> Double? {
         guard let a = aralikSn, a > 0, mumSayisi > 0 else { return nil }

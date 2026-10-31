@@ -149,6 +149,47 @@ struct Probe {
             bak(SKBolgeSunum.cizimKilitli(canliVar: c, grafikCevrimdisi: o) == e, "D9 kilit canlı=\(c) offline=\(o) ≠ \(e)")
         }
 
+        // D6b · Server'ın verdiği taraf = istemcinin hesapladığı taraf (orkestra 3): fikstürün her bölgesi Server'ın
+        // `side`'ını kilit anı fiyatıyla (`lockP` = `fiyatAn`) taşır. Bant uçları ve fiyat grafiğin LOG ölçeğiyle
+        // (TradingChart `.logarithmic`) y'ye çevrilir — iki farklı ölçek (dar/geniş) — ve istemci kuralı Server'ın
+        // `side`'ını vermek zorunda.
+        for (yuk, lo, hi) in [(240.0, 59000.0, 67000.0), (480.0, 50000.0, 80000.0)] {
+            func yKoord(_ fiyat: Double) -> Double { yuk - (log(fiyat) - log(lo)) / (log(hi) - log(lo)) * yuk }
+            for b in z {
+                let r = SKBolgeSunum.taslakTarafiY(bas: yKoord(b.y0), son: yKoord(b.y1), canliY: yKoord(b.lockP))
+                bak(r == b.side, "D6b \(b.id): istemci \(String(describing: r)) ≠ Server \(b.side.rawValue) (ölçek \(lo)–\(hi))")
+            }
+        }
+
+        // D10 · değme mumu (pilot `z.touchT>=t0`; 5m mum açılışı UTC sn).
+        let dm: [(Double, Double?, Double?, Double?)] = [
+            (1_761_800_300_000, 300, 1_761_789_300_000, 1_761_800_100), (1_761_800_299_999, 300, 1_761_789_300_000, 1_761_800_100),
+            (1_761_789_000_000, 300, 1_761_789_300_000, nil), (1_761_800_300_000, nil, 1_761_789_300_000, nil),
+            (1_761_800_300_000, 300, nil, nil),
+        ]
+        for (t, a, b, e) in dm {
+            let r = SKBolgeSunum.degmeMumu(touchTMs: t, aralikSn: a, pencereBasMs: b)
+            bak(r == e, "D10 değme mumu \(t) → \(String(describing: r)) ≠ \(String(describing: e))")
+        }
+
+        // D11 · K1 toplu ölçüm: log ölçekte iki uçtan ara değer = motorun kendi y'si (fikstür ölçeğinde birebir).
+        let (lo, hi, yLo, yHi) = (60000.0, 66000.0, 230.0, 12.0)
+        func motor(_ f: Double) -> Double { yLo + (log(f) - log(lo)) / (log(hi) - log(lo)) * (yHi - yLo) }
+        for f in [60000.0, 61234.5, 63000, 65999.99, 66000, 58000, 70000] {
+            let r = SKTrainGrafikSunum.logAra(f, lo: lo, yLo: yLo, hi: hi, yHi: yHi)
+            bak(r != nil && abs(r! - motor(f)) < 1e-9, "D11 logAra \(f) → \(String(describing: r)) ≠ \(motor(f))")
+        }
+        bak(SKTrainGrafikSunum.logAra(100, lo: 100, yLo: 5, hi: 100, yHi: 5) == 5, "D11 tek uç (lo = hi) y'si değil")
+        bak(SKTrainGrafikSunum.logAra(0, lo: lo, yLo: yLo, hi: hi, yHi: yHi) == nil, "D11 sıfır fiyat ara değer aldı")
+        bak(SKTrainGrafikSunum.logAra(61000, lo: lo, yLo: yLo, hi: hi, yHi: yHi)! > SKTrainGrafikSunum.logAra(65000, lo: lo, yLo: yLo, hi: hi, yHi: yHi)!,
+            "D11 yüksek fiyat aşağıda (y yönü ters)")
+        // D12 · ekran dışı yön (pilot `up=bot<pad` · `dn=top>H-pad`).
+        let ed: [(Double, Double, SKTrainGrafikSunum.Yon?)] = [(-30, 20, .ust), (-30, 30, .ust), (-30, 31, nil), (240, 10, .alt), (239, 10, nil), (100, 10, nil)]
+        for (y, h, e) in ed {
+            let r = SKTrainGrafikSunum.ekranDisi(SKTrainGrafikSunum.Konum(y: y, yukseklik: h), yukseklik: 240)
+            bak(r == e, "D12 ekran dışı y \(y) h \(h) → \(String(describing: r)) ≠ \(String(describing: e))")
+        }
+
         if hata == 0 { print("PROBE ✅ vaka \(vaka) · bölge \(z.count) · olay \(olayTablosu.count) · ses \(sesTablosu.count)") }
         exit(hata == 0 ? 0 : 1)
     }

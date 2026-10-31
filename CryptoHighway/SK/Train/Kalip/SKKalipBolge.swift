@@ -87,7 +87,7 @@ struct SKKalipBolge: SKKalipGorunumu {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             if let s = sembol {
                 SKTrainGrafigi(sembol: s, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler,
-                               bantlar: bantlar, cevirici: cevirici)
+                               bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)
                     .overlay { cizimKatmani }
                     .overlay(alignment: .top) { SKTrainToast(icerik: $toast).padding(.top, normalizeHeight(12)) }
             }
@@ -163,16 +163,38 @@ struct SKKalipBolge: SKKalipGorunumu {
             .flatMap { SKTrainBolgeGorunurDurumu($0.gorunurDurum)?.bolgeler ?? [] }
     }
 
+    /// Dersin mum aralığı (sn) — `IV` (P04 5m).
+    private var aralikSn: Double? {
+        SKTrainGrafikSunum.aralik(baglam.ders.sabitler).flatMap(SKTrainGrafikSunum.aralikSaniye)
+    }
+
+    /// Grafiğin ilk mumunun açılışı (ms).
+    private var pencereBas: Double? {
+        SKBolgeSunum.pencereBasMs(simdiMs: SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1000,
+                                  aralikSn: aralikSn, mumSayisi: SKTrainGrafigi.mumSayisi)
+    }
+
     /// Grafikteki bantlar (pilot `plot` :480-500): izlenen taraf rengi .16 · sonuçlanmış/void soluk .10.
     private var bantlarSunum: [SKBolgeSunum.Bant] {
-        let sn = SKTrainGrafikSunum.aralik(baglam.ders.sabitler).flatMap(SKTrainGrafikSunum.aralikSaniye)
-        let bas = SKBolgeSunum.pencereBasMs(simdiMs: SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1000,
-                                            aralikSn: sn, mumSayisi: SKTrainGrafigi.mumSayisi)
-        return SKBolgeSunum.bantlar(tumBolgeler, pencereBasMs: bas)
+        SKBolgeSunum.bantlar(tumBolgeler, pencereBasMs: pencereBas)
     }
 
     private var bantlar: [SKTrainBandi] {
-        bantlarSunum.map { SKTrainBandi(id: $0.id, ust: $0.ust, alt: $0.alt, renkHex: Self.bantHex($0.rol), dolguOpakligi: $0.dolgu) }
+        let adlar = Dictionary(tumBolgeler.map { ($0.id, Self.ad($0)) }, uniquingKeysWith: { a, _ in a })
+        return bantlarSunum.map {
+            SKTrainBandi(id: $0.id, ust: $0.ust, alt: $0.alt, renkHex: Self.bantHex($0.rol), dolguOpakligi: $0.dolgu,
+                         etiket: adlar[$0.id])
+        }
+    }
+
+    /// Değme noktaları (pilot :499 amber daire, `touchT >= kl[0].t`): sunucunun `touchT`/`touchP`'si, değdiği mumun
+    /// açılışına oturur (`SKBolgeSunum.degmeMumu`).
+    private var degmeNoktalari: [SKTrainNoktasi] {
+        tumBolgeler.compactMap { z in
+            guard let t = z.touchT, let p = z.touchP,
+                  let an = SKBolgeSunum.degmeMumu(touchTMs: t, aralikSn: aralikSn, pencereBasMs: pencereBas) else { return nil }
+            return SKTrainNoktasi(id: "train.bolge.\(z.id).degme", zamanSn: an, fiyat: p, renkHex: SKTemaHex.amber)
+        }
     }
 
     /// Bantların kenarı (pilot düz kenar, .8) + puanlanan bölgenin tutma eşiği (pilot veri kesik [2,3]).
@@ -708,7 +730,7 @@ struct SKBolgeKarnesi: View {
 /// Brif 545 «veri yoksa fikstür önizlemesi»: canlı olay (değme/tuttu) ölçüm penceresinde gelmeyebilir; tost, vuruş,
 /// puanlanan/bekleyen çubuk ve bant karesi bu önizlemeden alınır. Fiyatlar grafiğin SON GÖRÜLEN fiyatına göre
 /// (`SKGrafikSonNokta`) yerleşir ki bantlar ekranda olsun; sayılar ÖRNEKTİR, Release'te yok, oyuncu görmez.
-/// Adım 0: S1 bekliyor · R2 bekliyor · S3 tuttu → 3 sn sonra adım 1: R2 değdi (tost + vuruş + tradeOpen sesi).
+/// Adım 0: S1 bekliyor · R2 bekliyor · S3 tuttu → 12 sn sonra adım 1: R2 değdi (tost + vuruş + tradeOpen sesi).
 enum SKBolgeOnizleme {
     static var acik: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_onizleme") }
 
@@ -748,7 +770,7 @@ enum SKBolgeOnizleme {
 }
 
 extension SKKalipBolge {
-    /// Önizleme bayrağı açıksa grafiğin son görülen fiyatını bekler, adım 0'ı kurar, 3 sn sonra değme olayını üretir.
+    /// Önizleme bayrağı açıksa grafiğin son görülen fiyatını bekler, adım 0'ı kurar, 12 sn sonra değme olayını üretir.
     fileprivate func onizlemeyiKos() async {
         guard SKBolgeOnizleme.acik, let s = sembol else { return }
         while !Task.isCancelled {
@@ -759,7 +781,7 @@ extension SKKalipBolge {
             try? await Task.sleep(for: .seconds(1))
         }
         oncekiIz = izler
-        try? await Task.sleep(for: .seconds(3))
+        try? await Task.sleep(for: .seconds(12))
         guard let o = onizleme else { return }
         onizleme = (o.taban, 1)
     }

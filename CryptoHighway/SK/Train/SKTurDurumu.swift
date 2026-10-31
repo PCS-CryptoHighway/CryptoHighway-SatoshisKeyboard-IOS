@@ -121,6 +121,10 @@ struct SKTurDurumu: View {
     var yenidenSor: (() -> Void)? = nil
     /// Geri sayım sıfıra vardı → oynatıcı sunucuya yeniden sorar.
     var sureDoldu: () -> Void = {}
+    /// Brif 545 (544 yan bulgusu): P04'te şerit başlığı grafiğin hemen üstündedir ve dersin grafik aralığını
+    /// (IV, 5m) söyler; turun `aralik`'ı (P04 «1m» = Server'ın dakika fiyat kaydı) defterde turun kaydı olarak kalır.
+    /// Yalnız `.bolge`; öteki derslerde `nil` → turun aralığı birebir.
+    var grafikAraligi: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -131,7 +135,7 @@ struct SKTurDurumu: View {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 if let tur {
-                    Text(verbatim: tur.sembol + " · " + SKTrainZaman.aralik(tur.aralik))
+                    Text(verbatim: tur.sembol + " · " + SKTrainZaman.aralik(kalip == .bolge ? (grafikAraligi ?? tur.aralik) : tur.aralik))
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()

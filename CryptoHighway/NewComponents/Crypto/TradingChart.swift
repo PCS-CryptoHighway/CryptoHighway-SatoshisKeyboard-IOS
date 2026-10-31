@@ -539,9 +539,17 @@ extension SKEksenJS {
 final class SKGrafikCevirici {
     fileprivate weak var coordinator: TradingChart.Coordinator?
 
+    #if DEBUG
+    /// Brif 545 · K1 ölçümü: köprü çağrısı sayacı (yalnız DEBUG; `SKTrainGrafigi` `-sk_545_kopru_olcum` ile basar).
+    @MainActor static var kopruSayaci = 0
+    #endif
+
     @MainActor
     func fiyat(_ y: CGFloat) async -> Double? {
         guard let seri = coordinator?.anaSeri else { return nil }
+        #if DEBUG
+        Self.kopruSayaci += 1
+        #endif
         // JS köprüsünün tamamlayıcısı dışarıdan çağrılır → tek atış (ikinci resume fatal).
         return await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
             let devam = TekAtisDevami(c)
@@ -554,6 +562,9 @@ final class SKGrafikCevirici {
     @MainActor
     func y(_ fiyat: Double) async -> CGFloat? {
         guard let seri = coordinator?.anaSeri else { return nil }
+        #if DEBUG
+        Self.kopruSayaci += 1
+        #endif
         let k: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
             let devam = TekAtisDevami(c)
             seri.priceToCoordinate(price: fiyat) { _ = devam.dondur($0) }
@@ -565,6 +576,9 @@ final class SKGrafikCevirici {
     @MainActor
     func eksenGenisligi() async -> CGFloat? {
         guard let chart = coordinator?.chartRef else { return nil }
+        #if DEBUG
+        Self.kopruSayaci += 1
+        #endif
         let g: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
             let devam = TekAtisDevami(c)
             chart.priceScale(priceScaleId: TradingChart.Coordinator.jsDizesi(TradingChart.Coordinator.sagOlcek))
@@ -573,11 +587,31 @@ final class SKGrafikCevirici {
         return g.map { CGFloat($0) }
     }
 
+    /// Brif 545 · 544 denetimi K1: birden çok fiyatın dikey konumu TOPLU — tik başına bant başına 2 köprü çağrısı
+    /// yerine yalnız en düşük ve en yüksek fiyat motordan sorulur (≤ 2 çağrı), aradakiler aynı ölçeğin içinden:
+    /// fiyat ekseni LOGARİTMİK (`rightPriceScale.mode: .logarithmic`, yukarıda) → y, ln(fiyat)'ın doğrusal işlevi
+    /// (`SKTrainGrafikSunum.logAra`). Seri yoksa ya da bir uç ölçülemezse hepsi `nil`. Paket JS'i dışarı açmadığı
+    /// için (jsName/evaluate iç) tek `evaluateJavaScript` mümkün değil; sayı sabit 2'ye iner.
+    @MainActor
+    func yler(_ fiyatlar: [Double]) async -> [CGFloat?] {
+        let gecerli = fiyatlar.filter { $0.isFinite && $0 > 0 }
+        guard let lo = gecerli.min(), let hi = gecerli.max() else { return fiyatlar.map { _ in nil } }
+        guard let yLo = await y(lo) else { return fiyatlar.map { _ in nil } }
+        let yHi: CGFloat? = hi == lo ? yLo : await y(hi)
+        guard let yHi else { return fiyatlar.map { _ in nil } }
+        return fiyatlar.map { p in
+            SKTrainGrafikSunum.logAra(p, lo: lo, yLo: Double(yLo), hi: hi, yHi: Double(yHi)).map { CGFloat($0) }
+        }
+    }
+
     /// Brif 545 (P04 değme noktası) · 546 aynı imza: zaman (UTC sn) → yatay konum (LWC `timeToCoordinate`, mum
     /// serisinin zaman ekseni; `tzOffset` mumlarla aynı). Zaman bir mumun açılışı olmalı; ölçekte yoksa `nil`.
     @MainActor
     func x(zamanSn: TimeInterval) async -> CGFloat? {
         guard let chart = coordinator?.chartRef, coordinator?.anaSeri != nil else { return nil }
+        #if DEBUG
+        Self.kopruSayaci += 1
+        #endif
         let k: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
             let devam = TekAtisDevami(c)
             chart.timeScale().timeToCoordinate(time: .utc(timestamp: zamanSn + tzOffset)) { _ = devam.dondur($0) }
