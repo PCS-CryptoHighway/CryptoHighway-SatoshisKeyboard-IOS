@@ -94,6 +94,11 @@ struct SKKalipBolge: SKKalipGorunumu {
             if let z = SKBolgeSunum.odak(acikBolgeler) {
                 odakKarti(z)
             }
+            #if DEBUG
+            if SKBolgeOnizleme.karne {
+                SKYuzeyKarti(baslik: "545 · K4 FIXTURE", vurgu: .rdlAmber) { SKBolgeKarnesi(bolgeler: SKBolgeOnizleme.karneSatirlari) }
+            }
+            #endif
             SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     durumSatiri
@@ -658,10 +663,22 @@ private struct YatayCizgi: Shape {
 /// (P04-T013:653-656) BÖLGE · BOY · ARA · DÖN. · SONUÇ; boy/ara kilitteki ATR katı (`wAtr`/`dAtr`, sunucunun).
 /// `SKKarne`nin tur bölümünde, brüt/ücret/net sırasının üstünde.
 struct SKBolgeKarnesi: View {
-    let tur: SKTrainTurDTO
+    /// Sunucunun `sonuc.bolgeler` dizisi (ham).
+    let bolgeler: [SKHamJSON]
+
+    init(tur: SKTrainTurDTO) {
+        bolgeler = tur.sonuc?["bolgeler"]?.dizi ?? []
+    }
+
+    #if DEBUG
+    /// Fikstür önizlemesi (`SKBolgeOnizleme.karneSatirlari`) — aynı çözüm, aynı görünüm.
+    init(bolgeler: [SKHamJSON]) {
+        self.bolgeler = bolgeler
+    }
+    #endif
 
     var body: some View {
-        let satirlar = (tur.sonuc?["bolgeler"]?.dizi ?? []).compactMap(Satir.init)
+        let satirlar = bolgeler.compactMap(Satir.init)
         if !satirlar.isEmpty {
             let dil = AppLocale.paraDili
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -735,6 +752,15 @@ enum SKBolgeOnizleme {
     static var kilitZorla: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_kilit") }
     /// Boş liste karesi (test hesabının seferinde bölge varken oluşmaz).
     static var bos: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_bos") }
+    /// K4 karne karesi (seferde kapanmış P04 turu yokken): Server `bolgeTurKarnesi.bolgeler[]` biçimli üç satır.
+    static var karne: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_karne") }
+
+    /// Server `bolgeTurKarnesi` (`bolge.ts:454`) biçimi: ad · side · wAtr · dAtr · turns · st. ÖRNEK değerler (pilot `EX`).
+    static let karneSatirlari: [SKHamJSON] = [
+        ("S1", "S", 0.40, 1.8, 2, "held"), ("R2", "R", 0.12, 1.1, 0, "broken"), ("S3", "S", 0.18, 2.4, 1, "flat"),
+    ].map { ad, side, w, d, t, st in
+        .nesne(["ad": .metin(ad), "side": .metin(side), "wAtr": .sayi(w), "dAtr": .sayi(d), "turns": .sayi(Double(t)), "st": .metin(st)])
+    }
 
     static func bolgeler(taban p: Double, adim: Int) -> [SKTrainBolgeGorunurDurumu.Bolge] {
         let a = (p * 0.0015).rounded()

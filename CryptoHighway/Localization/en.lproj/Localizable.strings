@@ -5219,6 +5219,7 @@
 "sk.train.p04.uzaklik" = "DISTANCE TO FIRST TOUCH";
 "sk.train.p04.degdi" = "TOUCHED";
 "sk.train.p04.uzaklasma" = "MOVE AWAY FROM THE EDGE";
+/* R3 I3 · KARAR 143 — P04 kilit · boş liste · bekleyen karakter · K4 tablosu: Onay 184 (bağımsız TR okuması `DENETIM-TR-ONAY-184-2026-10-31.md`, düzeltme 0). */
 "sk.train.p04.kilit" = "OFFLINE. Drawing is locked until live data returns.";
 "sk.train.p04.bos.baslik" = "NO ZONES YET";
 "sk.train.p04.bos.metin" = "Your locked zones and their distance to price show here.";

@@ -5051,6 +5051,7 @@
 "sk.train.p04.uzaklik" = "İLK DEĞMEYE UZAKLIK";
 "sk.train.p04.degdi" = "DEĞDİ";
 "sk.train.p04.uzaklasma" = "KENARDAN UZAKLAŞMA";
+/* R3 I3 · KARAR 143 — P04 kilit · boş liste · bekleyen karakter · K4 tablosu: Onay 184 (bağımsız TR okuması `DENETIM-TR-ONAY-184-2026-10-31.md`, düzeltme 0). */
 "sk.train.p04.kilit" = "ÇEVRİMDIŞI. Canlı veri dönene kadar çizim kilitli.";
 "sk.train.p04.bos.baslik" = "HENÜZ BÖLGE YOK";
 "sk.train.p04.bos.metin" = "Kilitli bölgelerin ve fiyata uzaklıkları burada görünür.";

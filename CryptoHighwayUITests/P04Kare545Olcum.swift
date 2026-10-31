@@ -65,6 +65,11 @@ final class P04Kare545Olcum: XCTestCase {
         if let tus { tus.tap() } else { kart.tap() }
         sleep(onizleme ? 5 : 8)
         kaydet("\(on)-1-grafik")
+        if kip == "karne" {
+            // K4 fikstür kartı odak kartının altında: iki kaydırmada ekranın ortasına gelir.
+            for i in 1...4 { kaydir(app); sleep(1); kaydet("\(on)-\(i)") }
+            return
+        }
         if !kip.isEmpty {
             kaydet("\(on)-1")
             kaydir(app)
