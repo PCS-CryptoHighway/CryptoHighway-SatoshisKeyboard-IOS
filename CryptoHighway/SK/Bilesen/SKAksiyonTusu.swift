@@ -186,6 +186,12 @@ private struct SKAksiyonTusuBoyuModifier: ViewModifier {
 /// kaynağın tekrarı yeni dokunuştur (iki hızlı dokunuş iki ateş). Yalnız
 /// `eylem` gelen yol (VoiceOver, donanım klavyesi) her zaman ateşler; parmak
 /// dışarı kayıp `eylem` gelmediyse eşik dolunca bekleyen eşleşme düşer.
+/// ⚠ 543-T8 d1 (Fable K1, ölçüldü `karne/543/t8-d1-uzun-basis-iz.txt`): `action`
+/// parmak KALKINCA gelir ve `isPressed` → false bildiriminden ÖNCE (1,5 sn basış:
+/// basis 0 · eylem 1,366 · birak 1,370). Uzun basışta basışın damgası eskiydi ve
+/// action ikinci ateş oluyordu (LONG/SHORT ikinci pozisyon). Kural: basış TUTULURKEN
+/// gelen action süreden bağımsız aynı dokunuştur (`basili`); bırakış da bekleyen
+/// basışın damgasını tazeler (action bırakıştan SONRA gelirse eşik bırakıştan sayılır).
 struct SKBasisKarari {
     enum Kaynak: Equatable { case basis, eylem }
 
@@ -195,15 +201,28 @@ struct SKBasisKarari {
     static let esik: Double = 0.6
 
     private var bekleyen: (kaynak: Kaynak, an: Double)?
+    /// Parmak tuşta (`isPressed` true geldi, false henüz gelmedi).
+    private var basili = false
 
     /// `true` → eylem koşar; `false` → aynı dokunuşun ikinci kaynağı, yutulur.
     mutating func gecer(_ kaynak: Kaynak, simdi: Double) -> Bool {
+        if kaynak == .basis { basili = true }
+        if let b = bekleyen, b.kaynak == .basis, kaynak == .eylem, basili {
+            bekleyen = nil
+            return false
+        }
         if let b = bekleyen, b.kaynak != kaynak, simdi - b.an < Self.esik {
             bekleyen = nil
             return false
         }
         bekleyen = (kaynak, simdi)
         return true
+    }
+
+    /// Parmak kalktı (`isPressed` → false): bekleyen basış varsa eşleşme penceresi bırakıştan başlar.
+    mutating func birakildi(simdi: Double) {
+        basili = false
+        if let b = bekleyen, b.kaynak == .basis { bekleyen = (.basis, simdi) }
     }
 }
 
@@ -218,6 +237,10 @@ final class SKBasisMandali {
         FrameRatePump.iste(0.45)
         if haptik { SFXManager.shared.haptic(.medium) }
         eylem()
+    }
+
+    func birakildi() {
+        karar.birakildi(simdi: CACurrentMediaTime())
     }
 
     func eylemden(_ eylem: () -> Void, haptik: Bool = true) {
@@ -238,7 +261,7 @@ private struct SKBasisStili: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .onChange(of: configuration.isPressed) { _, basili in
-                if basili { mandal.basistan(basildi, haptik: haptik) }
+                if basili { mandal.basistan(basildi, haptik: haptik) } else { mandal.birakildi() }
             }
     }
 }

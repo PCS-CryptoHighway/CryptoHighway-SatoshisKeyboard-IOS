@@ -36,6 +36,11 @@ bulgusunun (Train'de canlı rozet yok) birebir yeniden üretimidir.
   M29 B  · `pushSkTrainDers` çift itiş bekçisi söküldü
   M30 B  · zamanlamaya bağlı sıfırlama görevi döndü
   M31 B  · `action` yolu mandalı atlıyor
+  M32 B  · `birakildi` damga tazelemez (uzun basış iki ateş — Fable K1 gerilemesi)
+  M33 B  · bırakışta sıfırla (bekleyen düşer → bırakıştaki action ikinci ateş)
+  M34 B  · `SKBasisStili` bırakışı mandala iletmiyor
+  M35 B  · basılıyken gelen action yutulmuyor (ölçülen uzun basış sırası iki ateş)
+  M36 B  · bırakış `basili`yi düşürmüyor (sonraki VoiceOver/yeni dokunuş yutulur)
 
 Pilot ve Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (P1/F1'in karşı tarafı).
 
@@ -138,6 +143,19 @@ MUTASYONLAR = [
     ("M30 sıfırlama görevi döndü", "B", TUS, "    private var karar = SKBasisKarari()\n",
      "    private var karar = SKBasisKarari()\n    func birakildi() { Task { @MainActor in } }\n"),
     ("M31 action mandalı atlıyor", "B", TUS, "mandal.eylemden(basildi, haptik: basisHaptigi)", "basildi()"),
+    # 543-T8 d1 · Fable K1 (uzun basış)
+    ("M32 birakildi damga tazelemez", "B", TUS,
+     "        if let b = bekleyen, b.kaynak == .basis { bekleyen = (.basis, simdi) }\n", ""),
+    ("M33 bırakışta sıfırla", "B", TUS,
+     "        if let b = bekleyen, b.kaynak == .basis { bekleyen = (.basis, simdi) }\n",
+     "        if let b = bekleyen, b.kaynak == .basis { bekleyen = nil }\n"),
+    ("M35 basılıyken yutma yok", "B", TUS,
+     "        if let b = bekleyen, b.kaynak == .basis, kaynak == .eylem, basili {\n",
+     "        if let b = bekleyen, b.kaynak == .basis, kaynak == .eylem, basili, false {\n"),
+    ("M36 bırakış basili düşürmüyor", "B", TUS, "        basili = false\n", ""),
+    ("M34 stil bırakışı iletmiyor", "B", TUS,
+     "if basili { mandal.basistan(basildi, haptik: haptik) } else { mandal.birakildi() }",
+     "if basili { mandal.basistan(basildi, haptik: haptik) }"),
     ("M15 vurgu varsayılanı amber", "K", KART, "    var vurgu: Color? = nil", "    var vurgu: Color? = .rdlAmber"),
     ("M16 kart gövdesi değişti", "K", KART, "        .cardStyle(accent: aksan)", "        .cardStyle(cornerRadius: 8, accent: aksan)"),
     ("M17 oran ham okunuyor", "K", OLC, ".frame(width: g.size.width * o)", ".frame(width: g.size.width * (oran ?? 0))"),

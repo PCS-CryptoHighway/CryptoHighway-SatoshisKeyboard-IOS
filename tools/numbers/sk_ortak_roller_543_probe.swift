@@ -53,7 +53,7 @@ struct BoyutOrnegi: Decodable {
 
 struct BasisOrnegi: Decodable {
     let ad: String
-    /// `["basis", 0.0]` · `["eylem", 0.011]` — kaynak + saniye.
+    /// `["basis", 0.0]` · `["eylem", 0.011]` · `["birak", 0.8]` (parmak kalktı) — kaynak + saniye.
     let olaylar: [[String]]
     let ates: Int
 }
@@ -115,6 +115,7 @@ struct Probe {
             var ates = 0
             for olay in o.olaylar {
                 guard olay.count == 2, let an = Double(olay[1]) else { print("D1 basis \(o.ad): olay biçimi \(olay)"); kirmizi += 1; continue }
+                if olay[0] == "birak" { k.birakildi(simdi: an); continue }
                 let kaynak: SKBasisKarari.Kaynak = olay[0] == "basis" ? .basis : .eylem
                 if k.gecer(kaynak, simdi: an) { ates += 1 }
             }

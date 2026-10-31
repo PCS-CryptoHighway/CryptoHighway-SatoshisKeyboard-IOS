@@ -32,7 +32,8 @@
      İKİ kez itiyordu: SwiftUI hızlı dokunuşta `action`ı `isPressed`ten ÖNCE verir, eski mandal yalnız «basış önce»
      sırasını yutuyordu → yol `[P01, P01]`, iki oynatıcı, iki nabız (Release'te iki sürücü + iki `GET /sefer`). Saf
      `SKBasisKarari` (kesilip swiftc'de) olay dizileriyle: iki kaynak hangi sırayla gelirse gelsin bir dokunuş = bir
-     ateş; iki dokunuş = iki ateş; yalnız-eylem (VoiceOver) ateşler. Kablo: mandalın iki girişi de önce `karar.gecer(` sorar,
+     ateş; iki dokunuş = iki ateş; yalnız-eylem (VoiceOver) ateşler; uzun basış (0,8 / 1,5 / 3 sn) bir ateş — basış TUTULURKEN
+     gelen action yutulur (ölçülen sıra: eylem bırakıştan önce), bırakıştan sonra gelirse eşik bırakıştan sayılır (d1 · Fable K1). Kablo: mandalın iki girişi de önce `karar.gecer(` sorar, bırakış `karar.birakildi(simdi:` ile gelir,
      zamanlamaya bağlı sıfırlama görevi (`birakildi` · `Task`) yok; `pushSkTrainDers` aynı dersi üst üste itmez.
   V1 VAKUM — kaynaklar, pilot, Server okunur, kesimler bulunur; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_ortak_roller_543_guard.py · Mutasyon: `sk_ortak_roller_543_mutasyon.py` (nöbet değildir).
@@ -408,8 +409,13 @@ def basis(yasa: dict[str, list[str]], fik: dict) -> None:
             yasa["B"].append(f"mandal yalnız saf kararla ateşlemeli: `{e}` çapası ardışık değil")
     if m.count("eylem()") != 2 or m.count("karar.gecer(") != 2:
         yasa["B"].append(f"mandalda `eylem()` {m.count('eylem()')} · `karar.gecer(` {m.count('karar.gecer(')} (iki giriş: ikisi de 2)")
-    if "Task" in m or "birakildi" in maske(tus) or "basistaYandi" in maske(tus):
-        yasa["B"].append("zamanlamaya bağlı sıfırlama döndü (`Task` / `birakildi` / `basistaYandi`) — sıra varsayımı yasak")
+    if "Task" in m or "basistaYandi" in maske(tus):
+        yasa["B"].append("zamanlamaya bağlı sıfırlama döndü (`Task` / `basistaYandi`) — sıra varsayımı yasak")
+    # 543-T8 d1 (Fable K1): bırakış saf karara gider (uzun basışta eşik bırakıştan sayılır).
+    if "karar.birakildi(simdi: CACurrentMediaTime())" not in m:
+        yasa["B"].append("mandal bırakışı saf karara iletmiyor (`karar.birakildi(simdi:`) — uzun basış iki ateş")
+    if "if basili { mandal.basistan(basildi, haptik: haptik) } else { mandal.birakildi() }" not in maske(tus):
+        yasa["B"].append("`SKBasisStili` bırakışı (`isPressed` → false) mandala iletmiyor")
     for cap in ("mandal.basistan(basildi", "mandal.eylemden(basildi"):
         if maske(tus).count(cap) != 1:
             yasa["B"].append(f"`{cap}` {maske(tus).count(cap)} kez (iki kaynak da mandaldan geçmeli: 1)")
@@ -417,7 +423,9 @@ def basis(yasa: dict[str, list[str]], fik: dict) -> None:
     if e:
         yasa["B"].append(f"`pushSkTrainDers` aynı dersi üst üste itiyor: `{e}` çapası ardışık değil")
     ad = {o["ad"] for o in fik.get("basis", [])}
-    gerek = ("543-T8 olculen sira", "eski sira", "iki hizli dokunus · eylem once", "VoiceOver: yalniz eylem")
+    gerek = ("543-T8 olculen sira", "eski sira", "iki hizli dokunus · eylem once", "VoiceOver: yalniz eylem",
+             "uzun basis 0.8 sn", "uzun basis 1.5 sn", "uzun basis 3 sn",
+             "olculen uzun basis 1.5 sn", "olculen uzun basis 3 sn")
     eksik = [g for g in gerek if not any(a.startswith(g) for a in ad)]
     if eksik:
         yasa["B"].append(f"fikstür kapsamı daraldı: {eksik}")

@@ -1,5 +1,5 @@
 {
- "kaynak": "Brif 543 · elle beklenen (pilot _zemin.css:70-71 · P02-T022:23 · P03-T014:24-25 · P04-T013:32-36; Server dersler/p0N.json kalip + kalip.kayit.ts:183 P02 cumle yalniz bitti) · basis: 543-T8 olculen olay sirasi (sim, IZ543 izi 2026-10-31: eylem 449828.0320 → basis 449828.0431)",
+ "kaynak": "Brif 543 · elle beklenen (pilot _zemin.css:70-71 · P02-T022:23 · P03-T014:24-25 · P04-T013:32-36; Server dersler/p0N.json kalip + kalip.kayit.ts:183 P02 cumle yalniz bitti) · basis: 543-T8 olculen olay sirasi (sim, IZ543 izi 2026-10-31: eylem 449828.0320 → basis 449828.0431) · uzun basis: 543-T8 d1 olculen XCUITest sirasi (karne/543/t8-d1-uzun-basis-iz.txt: eylem birak'tan ONCE)",
  "gelis": [
   {
    "ad": "P01 acik",
@@ -346,15 +346,19 @@
    "ates": 2
   },
   {
-   "ad": "parmak disari kaydi, 2 sn sonra VoiceOver",
+   "ad": "parmak disari kaydi (birakis 0.3, action yok), 2 sn sonra VoiceOver",
    "olaylar": [
     [
      "basis",
      "0.0"
     ],
     [
+     "birak",
+     "0.3"
+    ],
+    [
      "eylem",
-     "2.0"
+     "2.3"
     ]
    ],
    "ates": 2
@@ -369,6 +373,188 @@
     [
      "basis",
      "0.1"
+    ]
+   ],
+   "ates": 2
+  },
+  {
+   "ad": "uzun basis 0.8 sn: basis 0 · birak 0.8 · eylem 0.81",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "birak",
+     "0.8"
+    ],
+    [
+     "eylem",
+     "0.81"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "uzun basis 1.5 sn: basis 0 · birak 1.5 · eylem 1.51",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "birak",
+     "1.5"
+    ],
+    [
+     "eylem",
+     "1.51"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "uzun basis 3 sn: basis 0 · birak 3.0 · eylem 3.02",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "birak",
+     "3.0"
+    ],
+    [
+     "eylem",
+     "3.02"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "uzun basis sonra ikinci dokunus: 1.5 sn tut, 0.9 sn sonra yeni dokunus",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "birak",
+     "1.5"
+    ],
+    [
+     "eylem",
+     "1.51"
+    ],
+    [
+     "basis",
+     "2.4"
+    ],
+    [
+     "birak",
+     "2.45"
+    ],
+    [
+     "eylem",
+     "2.46"
+    ]
+   ],
+   "ates": 2
+  },
+  {
+   "ad": "eylem once + birakis: eylem 0 · basis 0.011 · birak 0.05",
+   "olaylar": [
+    [
+     "eylem",
+     "0.0"
+    ],
+    [
+     "basis",
+     "0.011"
+    ],
+    [
+     "birak",
+     "0.05"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "olculen uzun basis 1.5 sn (XCUITest): basis 0 · eylem 1.3655 · birak 1.3703",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "1.3655"
+    ],
+    [
+     "birak",
+     "1.3703"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "olculen uzun basis 3 sn (XCUITest): basis 0 · eylem 2.8475 · birak 2.854",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "2.8475"
+    ],
+    [
+     "birak",
+     "2.854"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "olculen kisa basis 0.2 sn (XCUITest): basis 0 · eylem 0.0799 · birak 0.0807",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "0.0799"
+    ],
+    [
+     "birak",
+     "0.0807"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "basili tutulup eylem gelmeden birakildi, sonra yeni dokunus",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "birak",
+     "2.0"
+    ],
+    [
+     "basis",
+     "3.0"
+    ],
+    [
+     "eylem",
+     "3.05"
+    ],
+    [
+     "birak",
+     "3.06"
     ]
    ],
    "ates": 2
