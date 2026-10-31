@@ -36,6 +36,8 @@ final class Grafik544Olcum: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop",
                                "-sk_kabuk", "sk", "-app_language", dil]
+        // 544-d1 (orkestra): P03 DEBUG fikstür önizlemesi — yalnız `SK_FIKSTUR` verilirse.
+        if let fk = ortam["SK_FIKSTUR"] { app.launchEnvironment["SK_544_FIKSTUR"] = fk }
         app.launch()
         sleep(4)
         let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train", "Eğitim", "Antrenman"])).firstMatch
@@ -97,4 +99,45 @@ final class Grafik544Olcum: XCTestCase {
 
     func testGrafikEN() { kos("en") }
     func testGrafikTR() { kos("tr") }
+
+    /// 544-d1 (orkestra onayı): Terminal emir formunda TP/SL ÖNİZLEMESİ — yalnız alana yazılır, emir
+    /// gönderilmez, pozisyon açılmaz. Değerler `SK_TP` / `SK_SL` (betik canlı fiyattan verir).
+    /// Kare `<etiket>-<dil>-terminal-0` (yazmadan önce) ve `-1` (önizleme çizgileriyle).
+    private func terminal(_ dil: String) {
+        let ortam = ProcessInfo.processInfo.environment
+        let ad = "\(ortam["SK_ETIKET"] ?? "yeni")-\(dil)-terminal"
+        let app = XCUIApplication()
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop",
+                               "-sk_kabuk", "sk", "-app_language", dil]
+        app.launch()
+        sleep(4)
+        let fun = app.buttons.matching(NSPredicate(format: "label IN %@", ["Fun", "Eğlence"])).firstMatch
+        if fun.waitForExistence(timeout: 15) { fun.tap() }
+        sleep(10)
+        kaydet(app, "\(ad)-0")
+        let yer = dil == "tr" ? "fiyat" : "price"
+        let alanlar = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", yer)).allElementsBoundByIndex
+        var n = 0
+        while alanlar.first.map({ !$0.isHittable }) ?? true, n < 10 { app.swipeUp(velocity: .slow); n += 1 }
+        let a2 = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", yer)).allElementsBoundByIndex
+        guard a2.count >= 2, let tp = ortam["SK_TP"], let sl = ortam["SK_SL"] else {
+            print("=== GRAFIK544 \(ad) ölçülemedi: TP/SL alanı \(a2.count) ==="); return
+        }
+        a2[0].tap(); a2[0].typeText(tp)
+        a2[1].tap(); a2[1].typeText(sl)
+        print("=== GRAFIK544 \(ad) TP \(tp) SL \(sl) yazıldı (gönderilmedi) ===")
+        // Klavye kareyi örtmesin: kendi «DONE / BİTTİ» tuşu (gönder değil).
+        let bitti = app.buttons.matching(NSPredicate(format: "label IN %@", ["DONE", "Done", "BİTTİ", "Bitti", "TAMAM", "Tamam"])).firstMatch
+        if bitti.exists { bitti.tap() }
+        for _ in 0..<12 {
+            let g = app.webViews.allElementsBoundByIndex.filter { $0.frame.height > 150 }
+            if let w = g.first, w.frame.minY > 60 { break }
+            app.swipeDown(velocity: .slow)
+        }
+        sleep(5)
+        kaydet(app, "\(ad)-1")
+    }
+
+    func testTerminalEN() { terminal("en") }
+    func testTerminalTR() { terminal("tr") }
 }
