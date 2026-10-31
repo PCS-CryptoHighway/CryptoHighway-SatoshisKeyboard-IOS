@@ -52,6 +52,10 @@ IZINLI = {
     "sk.klavye.envanter",    # Inventory (kart · raf · ItemStage)
     "sk.klavye.ors",         # Quantum Reforge
     "sk.klavye.karne",       # DEBUG karne kancası `-skKlavyeKademe`
+    # Brif 547 (R3 I5 · R3-PLAN 1.1, orkestra 938ef051): P01 açık turun izi — pilot P01-T024:27 `.dots i.o` nabız
+    # 1,4 s (pilot bağlar). Dekor değil SİNYAL: yalnız süren tur varken ve ekranda tek daire (`sk_p01_sunum_547_guard`
+    # tek sürücü yasası); kapılar sürücünün (Reduce Motion · Düşük Güç · önde · ekranda). `SKCanliRozeti` LIVE nabzının emsali.
+    "train.p01.iz.nabiz",
 }
 
 # Yasak yüzeyler — dosya adıyla. Doktrin "top nav · tab bar · sheet'ler ·

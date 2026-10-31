@@ -229,14 +229,14 @@ struct SKP01BiletCubugu: View {
                 let w = g.size.width
                 let h = g.size.height
                 ZStack(alignment: .leading) {
+                    // Pilot `.bar` köşe 4 bütün çubukta (sol pay sol köşeler, sağ pay sağ köşeler) — tek kırpma.
                     HStack(spacing: 0) {
-                        UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 4)
-                            .fill(SKTrainRolSunum.renk(.sl).opacity(0.35))
+                        Rectangle().fill(SKTrainRolSunum.renk(.sl).opacity(0.35))
                             .frame(width: w * bilet.slPayi)
-                        UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4)
-                            .fill(SKTrainRolSunum.renk(.tp).opacity(0.35))
+                        Rectangle().fill(SKTrainRolSunum.renk(.tp).opacity(0.35))
                     }
                     .frame(height: normalizeHeight(Self.yukseklik))
+                    .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
                     isaret(w * bilet.giris, genislik: 2, renk: SKTrainRolSunum.renk(.giris), h: h)
                     if let f = bilet.fiyat {
                         isaret(w * f, genislik: 3, renk: .rdlMetin, h: h)
@@ -245,14 +245,16 @@ struct SKP01BiletCubugu: View {
                 .frame(height: h)
             }
             .frame(height: normalizeHeight(Self.yukseklik + 2 * Self.tasma))
+            // Etiket rolü tek görünüm: soluk (`sk_etiket_rengi` E1; 546 iz etiketi emsali). Rol rengi çubuk payında ve işarette.
             HStack {
-                Text(verbatim: "SL").foregroundStyle(SKTrainRolSunum.renk(.sl))
+                Text(verbatim: "SL")
                 Spacer(minLength: normalizeWidth(8))
-                Text(AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")).foregroundStyle(SKTrainRolSunum.renk(.giris))
+                Text(AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"))
                 Spacer(minLength: normalizeWidth(8))
-                Text(verbatim: "TP").foregroundStyle(SKTrainRolSunum.renk(.tp))
+                Text(verbatim: "TP")
             }
             .rdlYazi(.etiket)
+            .foregroundStyle(Color.rdlSoluk)
             .skTekSatir()
         }
         .accessibilityHidden(true)
@@ -276,14 +278,14 @@ struct SKP01Onizleme: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             SKYuzeyKarti(baslik: "547 · FIXTURE") {
-                VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     SKP01TurIzi(izler: SKP01Sunum.turIzi(n: 10, kapananNetler: [120, -80, 0], acikVar: true))
                     if let b = SKP01Sunum.bilet(giris: 100, tp: 102, sl: 99, fiyat: 101.2) { SKP01BiletCubugu(bilet: b) }
                     SKP01Tusu(tus: .acik(4, girisMs: Date().timeIntervalSince1970 * 1000 - 754_000)) {}
                 }
             }
             SKYuzeyKarti(baslik: "547 · FIXTURE") {
-                VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     SKP01TurIzi(izler: SKP01Sunum.turIzi(n: 10, kapananNetler: [120, -80, 0, 55, 70, -10, 300, -40, 15, 90], acikVar: false))
                     if let b = SKP01Sunum.bilet(giris: 100, tp: 101, sl: 98, fiyat: 101) { SKP01BiletCubugu(bilet: b) }
                     SKP01Tusu(tus: .seferBitti) {}
@@ -304,10 +306,10 @@ struct SKP01Tusu: View {
 
     var body: some View {
         if case .acik(let n, let girisMs?) = tus {
-            let bas = Date(timeIntervalSince1970: girisMs / 1000)
-            TimelineView(.periodic(from: bas, by: 1)) { an in
-                tusGorunumu(Self.acikMetni(n, SKM3Bicim.gecen(TimeInterval(SKP01Sunum.gecenSaniye(
-                    girisMs: girisMs, simdiMs: an.date.timeIntervalSince1970 * 1000)))))
+            // Kadans tek yardımcıdan (`countdown_kadans` K1): bitiş yok → saniyelik.
+            TimelineView(CountdownSchedule(deadline: nil)) { an in
+                let saniye = TimeInterval(SKP01Sunum.gecenSaniye(girisMs: girisMs, simdiMs: an.date.timeIntervalSince1970 * 1000))
+                tusGorunumu(Self.acikMetni(n, SKM3Bicim.gecen(saniye)))
             }
         } else {
             tusGorunumu(Self.metin(tus))

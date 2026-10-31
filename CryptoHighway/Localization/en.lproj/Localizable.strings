@@ -5328,6 +5328,7 @@
 "sk.train.p01.tus.bitti" = "CAMPAIGN DONE";
 "sk.train.p01.karakter.bekliyor" = "The sentence comes after round %@, from your own numbers.";
 "sk.train.p01.karakter.sayac" = "%1$@ / %2$@ rounds so far.";
+"sk.train.p01.karakter.sayacBir" = "%1$@ / %2$@ round so far.";
 "sk.train.p04.durum.void" = "VOID · NO DATA";
 "sk.train.p04.olay.degdi" = "%1$@ touched at %2$@. Scoring over the next %3$@ candles.";
 "sk.train.p04.olay.void" = "%@: no price record for one minute. VOID, no points.";

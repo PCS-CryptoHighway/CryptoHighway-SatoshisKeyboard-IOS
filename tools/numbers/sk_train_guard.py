@@ -1308,7 +1308,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             ("Kalip/SKTrainCanliSatirlari.swift", "SKM3Bicim.gecen(s.delayS)", "s"),
             ("SKTurDurumu.swift", "SKM3Bicim.sure(kalan)", "kalan"),
             # Brif 549: P03 bekleme süresi — sunucunun ms anlarından (karar anı / sonKararMs / sefer açılışı) geçen.
-            ("SKP03Parcalari.swift", "SKM3Bicim.gecen(max(0, simdiMs - b) / 1000)", "ms"))
+            ("SKP03Parcalari.swift", "SKM3Bicim.gecen(max(0, simdiMs - b) / 1000)", "ms"),
+            # Brif 547: P01 tuşunun geçen süresi — sn, saf katman ms farkını çevirir (`SKP01Sunum.gecenSaniye`, aşağı).
+            ("SKP01Parcalari.swift", "SKM3Bicim.gecen(saniye)", "s"))
     birim_kaniti = bool(re.search(r"\bROUND_MS:\s*\{", tpsl_ts) and re.search(r"\bFLAG_MS:\s*\{", tpsl_ts)
                         and re.search(r"delayS:\s*\(iz\.decT - isaret\.flagT\) / 1000", tpsl_ts)
                         and re.search(r"sureS:\s*\(c\.zamanMs - d\.girisMs\) / 1000", tpsl_ts)

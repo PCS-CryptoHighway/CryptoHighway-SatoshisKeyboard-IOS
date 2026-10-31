@@ -64,9 +64,16 @@ MUTANTLAR = [
     ("M24 iz VOID turu sayar", TPS, ".filter { $0.kalip == .tpSlTur && $0.durum == .kapandi }", ".filter { $0.kalip == .tpSlTur && $0.durum.bittiMi }"),
     ("M25 büyük fiyat OFFLINE soluk değil", TPS, ".foregroundStyle(f == nil ? Color.rdlSoluk : Color.rdlMetin)", ".foregroundStyle(Color.rdlMetin)"),
     ("M26 tuş saf tabloyu yok sayar", PAR, "acik: tus.basilir && !mesgul", "acik: !mesgul"),
-    ("M27 geçen süre yukarı biçimleyici", PAR, "SKM3Bicim.gecen(TimeInterval(SKP01Sunum.gecenSaniye(", "SKM3Bicim.sure(TimeInterval(SKP01Sunum.gecenSaniye("),
+    ("M27 geçen süre yukarı biçimleyici", PAR, "SKM3Bicim.gecen(saniye)", "SKM3Bicim.sure(saniye)"),
     ("M28 önizleme fiyatsız başlatır", TPS, "o.canli == nil || o.atr == nil ? .fiyatYok : .canli", "o.atr == nil ? .fiyatYok : .canli"),
     ("M29 karakter satırı cümle varken de", TPS, '(baglam.sefer.karne ?? baglam.sefer.araKarne)?["cumle"]?.dizi.isEmpty ?? true,', "true,"),
+    # ── tek nabız sürücüsü (543-T8 dersi) ──
+    ("M31 önizleme kartın yanında", TPS, "if SKP01Onizleme.acik { SKP01Onizleme() } else { p01Karti(izgara) }",
+     "if SKP01Onizleme.acik { SKP01Onizleme() }\n                p01Karti(izgara)"),
+    ("M32 iz iki kez kurulur", TPS, "                    SKP01TurIzi(izler: p01Izi)\n",
+     "                    SKP01TurIzi(izler: p01Izi)\n                    SKP01TurIzi(izler: p01Izi)\n"),
+    ("M33 açık tur her boş yerde nabız (çok sürücü)", PAR, "return acikVar && i == kapananNetler.count ? .acik : .bos",
+     "return acikVar ? .acik : .bos"),
     # ── sözlük ──
     ("M30 TR anahtarı düştü", TR, '"sk.train.p01.tus.bitti" = "SEFER BİTTİ";\n', ""),
 ]

@@ -140,6 +140,9 @@ def davranis(yasa: dict[str, list[str]], parca: str) -> int:
             yasa["D"].append("probe çöktü: " + k.stderr[-800:])
             return 0
         gercek = json.loads(k.stdout)
+    for i, iz in enumerate(gercek.get("turIzi") or []):
+        if iz.count("acik") > 1:
+            yasa["D"].append(f"turIzi[{i}]: {iz.count('acik')} açık daire (tek nabız sürücüsü: en çok 1)")
     vaka = 0
     for ad, bek in BEKLENEN.items():
         g = gercek.get(ad)
@@ -202,12 +205,24 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str) -> None:
         "TP payı amber %35": ".fill(SKTrainRolSunum.renk(.tp).opacity(0.35))",
         "giriş işareti veri 2 pt": "isaret(w * bilet.giris, genislik: 2, renk: SKTrainRolSunum.renk(.giris), h: h)",
         "fiyat işareti metin 3 pt": "isaret(w * f, genislik: 3, renk: .rdlMetin, h: h)",
-        "geçen süre saniyelik, girişten hizalı": "TimelineView(.periodic(from: bas, by: 1))",
-        "geçen süre tek biçimleyici": "SKM3Bicim.gecen(TimeInterval(SKP01Sunum.gecenSaniye(",
+        "geçen süre saniyelik (tek kadans yardımcısı)": "TimelineView(CountdownSchedule(deadline: nil))",
+        "geçen süre saf tablodan": "let saniye = TimeInterval(SKP01Sunum.gecenSaniye(girisMs: girisMs, simdiMs: an.date.timeIntervalSince1970 * 1000))",
+        "geçen süre tek biçimleyici (aşağı)": "SKM3Bicim.gecen(saniye)",
         "tuş yalnız başlatta basılır": "acik: tus.basilir && !mesgul",
     }.items():
         if p.count(c) != 1:
             yasa["K"].append(f"SKP01Parcalari {ad}: çapa {p.count(c)} (1 olmalı) — {c[:70]}")
+    # TEK NABIZ SÜRÜCÜSÜ (543-T8 dersi · AmbientGate DEBUG tekilliği; 547 ilk fikstür koşusu önizleme + gerçek açık turla
+    # düştü): ürün yolunda P01 izi ekranda bir kez kurulur, önizleme kartın YERİNE geçer, anahtar depoda tek.
+    if t.count("SKP01TurIzi(") != 1:
+        yasa["K"].append(f"SKKalipTpSlTur SKP01TurIzi {t.count('SKP01TurIzi(')} kez kuruluyor (tek nabız sürücüsü: 1)")
+    if t.count("if SKP01Onizleme.acik { SKP01Onizleme() } else { p01Karti(izgara) }") != 1 or t.count("SKP01Onizleme()") != 1:
+        yasa["K"].append("P01 fikstür önizlemesi kartın yerine geçmiyor (iki nabız sürücüsü)")
+    if p.count('"train.p01.iz.nabiz"') != 1:
+        yasa["K"].append("P01 nabız anahtarı tek yerde değil")
+    diger = [f.name for f in UYG.rglob("*.swift") if f != PARCA and '"train.p01.iz.nabiz"' in f.read_text(encoding="utf-8", errors="ignore")]
+    if diger:
+        yasa["K"].append(f"P01 nabız anahtarı başka dosyada da: {diger}")
     for yasak in ("repeatForever", "TimelineView(.animation"):
         if yasak in p:
             yasa["K"].append(f"SKP01Parcalari {yasak} taşıyor (sürekli kare saati yok)")

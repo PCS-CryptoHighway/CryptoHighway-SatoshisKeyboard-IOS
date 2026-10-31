@@ -361,7 +361,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
            let n = baglam.sefer.hedefTur {
             let dil = AppLocale.paraDili
             SKKarakterSatiri(metin: AppLocale.t("sk.train.p01.karakter.bekliyor", SKSayi.sayi(Double(n), hane: 0, dil: dil))
-                             + "\n" + AppLocale.t("sk.train.p01.karakter.sayac", SKSayi.sayi(Double(baglam.sefer.bitenTur), hane: 0, dil: dil),
+                             + "\n" + AppLocale.t(n == 1 ? "sk.train.p01.karakter.sayacBir" : "sk.train.p01.karakter.sayac", SKSayi.sayi(Double(baglam.sefer.bitenTur), hane: 0, dil: dil),
                                                   SKSayi.sayi(Double(n), hane: 0, dil: dil)))
         }
     }

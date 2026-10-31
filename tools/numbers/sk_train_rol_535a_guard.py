@@ -105,7 +105,11 @@ SIRALAR = [
     ("SK/Train/Kalip/SKKalipCagri.swift", "P03 çağrı", 1, 8, 12, False, ["sk.train.p03.bekle", "sk.train.p03.gec"]),
     ("SK/Train/Kalip/SKKalipTpSlTur.swift", "P05 işaret", 2, 8, 12, True, ["sk.m3.piyasa.bilet.longAc", "sk.m3.piyasa.bilet.shortAc"]),
     ("SK/Train/Kalip/SKKalipTpSlTur.swift", "P05 işaret", 2, 8, 12, False, ["common.skip"]),
-    ("SK/Train/Kalip/SKKalipTpSlTur.swift", "P01 aç", 1, 8, 12, True, ["sk.m3.piyasa.bilet.longAc"]),
+    # Brif 547: P01 tuşu `SKP01Tusu` (SKP01Parcalari) — metin hâlleri; en uzun örnek sayılarla (tur 10 · 1:48:58 ·
+    # prototip `fmtDuration` saat biçimi). Yalnız START ROUND n ikonlu (basılabilir hâl).
+    ("SK/Train/SKP01Parcalari.swift", "P01 aç", 1, 8, 12, True, ["START ROUND 10", "TUR 10 BAŞLAT"]),
+    ("SK/Train/SKP01Parcalari.swift", "P01 hâl", 1, 8, 12, False,
+     ["ROUND 10 OPEN · 1:48:58", "TUR 10 AÇIK · 1:48:58", "sk.train.p01.tus.bitti", "sk.rozet.cevrimdisi", "sk.rozet.baglaniyor"]),
     ("SK/Train/Kalip/SKKalipSinyal.swift", "P02 giriş", 1, 8, 12, True, ["sk.m3.piyasa.bilet.longAc", "sk.m3.piyasa.bilet.shortAc"]),
     # Server CHIPS 1,2,5,10,20,33 + son risk (RISK_MAX 50 · ADIM 0,5 → en uzun «%49,5»); sütun `SKKalipSinyal.cipSutunu`.
     ("SK/Train/Kalip/SKKalipSinyal.swift", "P02 risk çipi", 3, 6, 12, False, ["%49,5", "49.5%"]),
@@ -327,6 +331,13 @@ def ses(yasa: dict[str, list[str]]) -> None:
                 karar_tusu += 1
                 if "basisHaptigi: false" not in cagri:
                     yasa["A"].append(f"{f}: karar tuşu bileşen haptiği açık: {' '.join(bas.split())[:80]}")
+    # Brif 547: P01 tuşu SKP01Parcalari'de tek çağrı, metni saf tablodan (`etiket: metin`); haptik tek profil.
+    p01 = yorumsuz(oku(UYG / "SK/Train/SKP01Parcalari.swift", yasa))
+    for m in re.finditer(r"SKAksiyonTusu\(", p01):
+        cagri = dengeli(p01, m.end() - 1)
+        karar_tusu += 1
+        if "basisHaptigi: false" not in cagri:
+            yasa["A"].append("SKP01Parcalari: P01 tuşu bileşen haptiği açık")
     if karar_tusu < 7:
         yasa["V1"].append(f"Train karar tuşu {karar_tusu} < 7")
     ta = fonksiyon(o, "func turAc(") or ""
