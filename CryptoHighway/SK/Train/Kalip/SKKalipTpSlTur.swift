@@ -85,7 +85,12 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             }
             switch kip {
             case .p01(let izgara): p01Karti(izgara)
-            case .p05: p05Karti
+            case .p05:
+                #if DEBUG
+                if SKP05Onizleme.acik { SKP05Onizleme() } else { p05Karti }
+                #else
+                p05Karti
+                #endif
             case nil: SKTpSlKipYok()
             }
         }
@@ -353,23 +358,95 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     // MARK: - P05 · işaret penceresi
 
+    /// Brif 546 · P05 kipinin durumu (saf tablo `SKP05Sunum`): faz · OFFLINE · rozet · kilitli tuş.
+    private struct P05Hali {
+        let faz: SKP05Sunum.Faz?
+        let gorunur: SKTrainTpSlGorunurDurumu?
+        let cevrimdisi: Bool
+        let rozet: SKP05Sunum.Rozet
+        let tus: SKP05Sunum.Tus?
+    }
+
+    private var p05Hali: P05Hali {
+        let t = surenTur
+        let g = t.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum) }
+        // Eski sunucu fazı yazmıyorsa turun durumu söyler (BEKLIYOR = işaret penceresi).
+        let faz: SKP05Sunum.Faz? = t.map { SKP05Sunum.faz(g?.faz) ?? ($0.durum == .bekliyor ? .isaret : .pozisyon) }
+        let cd = SKP05Sunum.cevrimdisi(faz: faz, olcerVar: baglam.sefer.p05Olcer != nil, canliVar: g?.canli != nil)
+        let acik = baglam.sefer.durum == .acik
+        let long = g.map { $0.yon == .long } ?? t.flatMap(isaret).map { ($0["dir"].sayi ?? 0) > 0 } ?? true
+        return P05Hali(faz: faz, gorunur: g, cevrimdisi: cd,
+                       rozet: SKP05Sunum.rozet(seferAcik: acik, faz: faz, cevrimdisi: cd, long: long, sembol: t?.sembol ?? ""),
+                       tus: SKP05Sunum.tus(seferAcik: acik, faz: faz, cevrimdisi: cd, bitisMs: g?.bitisMs))
+    }
+
     @ViewBuilder
     private var p05Karti: some View {
-        SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
+        let h = p05Hali
+        SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: h.rozet.gorunum) {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 if let t = surenTur, t.durum == .bekliyor, let i = isaret(t) {
-                    isaretSatirlari(t, i)
+                    isaretSatirlari(t, i, kilitli: h.cevrimdisi)
                 } else if let t = surenTur {
                     acikTurSatirlari(t)
                 } else {
                     bekliyorSatiri
+                    SKP05Olcerleri(olcerler: olcerler, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler))
+                }
+                if let iz = canliIz(h.gorunur) {
+                    SKP05Izi(iz: iz)
+                }
+                if let tus = h.tus, tus != .karar {
+                    SKP05KilitliTus(tus: tus)
                 }
                 hataSatiri
             }
         }
+        p05KarakterSatiri
+        if let son = sonKapananP05 {
+            SKP05Tekrar(tur: son, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler))
+        }
     }
 
-    private func isaretSatirlari(_ t: SKTrainTurDTO, _ i: SKHamJSON) -> some View {
+    /// 5.1 · sunucunun ölçeri, dersin `SYMS` sırasıyla (null = OFFLINE, satırlar «—»).
+    private var olcerler: [SKP05Sunum.Olcer] {
+        let semboller: [String]
+        if case .metin(let s) = baglam.ders.sabitler["SYMS"]?.deger ?? .yok {
+            semboller = s.split(separator: ",").map { SKTerminalBeslemeSaati.temizle(String($0)) }
+        } else {
+            semboller = (baglam.sefer.p05Olcer ?? []).map { SKTerminalBeslemeSaati.temizle($0.sembol) }
+        }
+        return SKP05Sunum.olcerler(semboller: semboller, satirlar: baglam.sefer.p05Olcer?.map {
+            (sembol: SKTerminalBeslemeSaati.temizle($0.sembol), hareketAtr: $0.hareketAtr, oran: $0.oran,
+             esikteMi: $0.esikteMi, ust: $0.ust)
+        })
+    }
+
+    /// 5.4 · süren turun izi: sunucunun `iz` noktaları + canlı fiyat; ATR etiketleri `simdiGirersen`den.
+    private func canliIz(_ g: SKTrainTpSlGorunurDurumu?) -> SKP05Sunum.Iz? {
+        guard let g, let iz = g.iz else { return nil }
+        return SKP05Sunum.canliIz(long: g.yon == .long, origin: iz.origin, flagP: iz.flagP, simdi: g.canli?.fiyat,
+                                  decP: iz.decP, isaretteAtr: g.canli?.simdiGirersen?.stopIsaretteAtr,
+                                  simdiAtr: g.canli?.simdiGirersen?.stopATR)
+    }
+
+    /// 5.7 · K4: son kapanan P05 turu (tekrar + statik iz).
+    private var sonKapananP05: SKTrainTurDTO? {
+        baglam.sefer.turlar.last { $0.kalip == .tpSlTur && $0.durum.bittiMi && $0.sonuc?["ders"]?.metinDegeri == "P05" }
+    }
+
+    /// Orkestra eki (543 K2) · pilot P05-T030:693: cümle gelmeden önce bekleyen `.karakter` satırı (KARAR 141
+    /// tek bileşen). Sefer açık ve sunucunun ara karnesinde cümle yokken; cümle gelince `SKKarne` çizer.
+    @ViewBuilder
+    private var p05KarakterSatiri: some View {
+        if baglam.sefer.durum == .acik, (baglam.sefer.araKarne?["cumle"]?.dizi ?? []).isEmpty,
+           let n = baglam.ders.sabitler["NEED"]?.deger.sayi {
+            SKKarakterSatiri(metin: AppLocale.plural("sk.train.p05.karakter.bekliyor",
+                                                     SKSayi.sayi(n, hane: 0, dil: AppLocale.paraDili), Int(n)))
+        }
+    }
+
+    private func isaretSatirlari(_ t: SKTrainTurDTO, _ i: SKHamJSON, kilitli: Bool) -> some View {
         let long = (i["dir"].sayi ?? 0) > 0
         let dil = AppLocale.paraDili
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -406,6 +483,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             if let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum), g.canli == nil || g.canli?.simdiGirersen != nil {
                 SKTrainGirisGecikmesiSatirlari(simdi: g.canli?.simdiGirersen)
             }
+            // Brif 546 · 5.6: taze fiyat yoksa karar tuşları yerine kilitli «OFFLINE · PAUSED» (pilot `kilitHTML`).
+            if !kilitli {
             HStack(spacing: normalizeWidth(8)) {
                 SKAksiyonTusu(etiket: long ? AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG")
                                            : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
@@ -417,6 +496,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                               renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
                     Task { await p05Karar(t, Self.birak) }
                 }
+            }
             }
         }
     }

@@ -656,12 +656,14 @@ final class SKPiyasaServisi {
     /// `GET /market/klines?symbol&interval&limit` — kapanmış mumlar + oluşan son
     /// mum, hacimli. Kaynak yoksa uç 503 `KLINES_OFFLINE` (veri uydurulmaz).
     /// Aralık çağıranın (dersin `IV` sabiti, sunucudan); burada yazılı değil.
-    func klines(sembol: String, aralik: String, limit: Int) async throws -> [SKKlineMumDTO] {
+    /// Brif 546: isteğe bağlı `baslangicMs` → `startTime` (Server 541; P05 tur tekrarı). `nil` → istek birebir eskisi.
+    func klines(sembol: String, aralik: String, limit: Int, baslangicMs: Int? = nil) async throws -> [SKKlineMumDTO] {
+        var sorgu = [URLQueryItem(name: "symbol", value: sembol),
+                     URLQueryItem(name: "interval", value: aralik),
+                     URLQueryItem(name: "limit", value: String(limit))]
+        if let baslangicMs { sorgu.append(URLQueryItem(name: "startTime", value: String(baslangicMs))) }
         let y: SKKlinesYanitiDTO = try await istek(
-            Endpoint(path: "/market/klines", method: .GET,
-                     queryItems: [URLQueryItem(name: "symbol", value: sembol),
-                                  URLQueryItem(name: "interval", value: aralik),
-                                  URLQueryItem(name: "limit", value: String(limit))]),
+            Endpoint(path: "/market/klines", method: .GET, queryItems: sorgu),
             govde: Optional<EmptyRequestBody>.none)
         return y.data.candles
     }

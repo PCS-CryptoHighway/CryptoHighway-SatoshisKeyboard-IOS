@@ -5281,6 +5281,24 @@
 "sk.train.p05.sebep.expired" = "no decision in %@";
 "sk.train.p05.kirmizi" = "RED";
 "sk.train.p05.kararYok" = "NO DECISION";
+// Brif 546 · R3 I4 P05 görsel çekirdeği (pilot P05-T030 baytları; TR onay numarası orkestrada)
+"sk.train.p05.rozet.sakin" = "CALM";
+"sk.train.p05.rozet.hareket" = "MOVE";
+"sk.train.p05.rozet.islemde" = "IN TRADE";
+"sk.train.p05.rozet.birakildi" = "LET GO";
+"sk.train.p05.tus.offline" = "OFFLINE · PAUSED";
+"sk.train.p05.tus.bekleniyor" = "WAITING FOR A MOVE";
+"sk.train.p05.tus.bitis" = "ENDS IN %@";
+"sk.train.p05.tus.geriGosterim" = "REPLAY IN %@";
+"sk.train.p05.iz.bas" = "START";
+"sk.train.p05.iz.isaret" = "FLAG";
+"sk.train.p05.iz.simdi" = "NOW";
+"sk.train.p05.iz.zirve" = "PEAK";
+"sk.train.p05.tekrar" = "ROUND REPLAY";
+"sk.train.p05.nereden" = "WHERE YOU GOT IN";
+"sk.train.p05.nerede" = "WHERE YOU LET GO";
+"sk.train.p05.enHareketli" = "MOST MOVING · %@";
+"sk.train.p05.sonKapanis" = "LAST CLOSE";
 "sk.train.p01.vurdu" = "%@ HIT";
 "sk.train.p01.kilitli" = "LOCKED";
 "sk.train.p04.durum.void" = "VOID · NO DATA";

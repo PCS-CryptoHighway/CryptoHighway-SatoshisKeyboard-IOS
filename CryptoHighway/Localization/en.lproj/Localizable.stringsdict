@@ -887,6 +887,22 @@
 			<string>%1$@ candles</string>
 		</dict>
 	</dict>
+	<key>sk.train.p05.karakter.bekliyor</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>The sentence comes after %1$@ entry, from your own entries.</string>
+			<key>other</key>
+			<string>The sentence comes after %1$@ entries, from your own entries.</string>
+		</dict>
+	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

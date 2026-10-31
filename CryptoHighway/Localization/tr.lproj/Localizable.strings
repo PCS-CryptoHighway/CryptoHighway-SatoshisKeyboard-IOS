@@ -5113,6 +5113,24 @@
 "sk.train.p05.sebep.expired" = "%@ içinde karar yok";
 "sk.train.p05.kirmizi" = "KIRMIZI";
 "sk.train.p05.kararYok" = "KARAR YOK";
+// Brif 546 · R3 I4 P05 görsel çekirdeği (pilot P05-T030 baytları; TR onay numarası orkestrada)
+"sk.train.p05.rozet.sakin" = "SAKİN";
+"sk.train.p05.rozet.hareket" = "HAREKET";
+"sk.train.p05.rozet.islemde" = "İŞLEMDE";
+"sk.train.p05.rozet.birakildi" = "BIRAKILDI";
+"sk.train.p05.tus.offline" = "ÇEVRİMDIŞI · DURAKLADI";
+"sk.train.p05.tus.bekleniyor" = "HAREKET BEKLENİYOR";
+"sk.train.p05.tus.bitis" = "BİTİŞ %@";
+"sk.train.p05.tus.geriGosterim" = "GERİ GÖSTERİM %@";
+"sk.train.p05.iz.bas" = "BAŞ";
+"sk.train.p05.iz.isaret" = "İŞARET";
+"sk.train.p05.iz.simdi" = "ŞİMDİ";
+"sk.train.p05.iz.zirve" = "ZİRVE";
+"sk.train.p05.tekrar" = "TUR GERİ GÖSTERİMİ";
+"sk.train.p05.nereden" = "NEREDEN GİRDİN";
+"sk.train.p05.nerede" = "NEREDE BIRAKTIN";
+"sk.train.p05.enHareketli" = "EN HAREKETLİ · %@";
+"sk.train.p05.sonKapanis" = "SON KAPANIŞ";
 "sk.train.p01.vurdu" = "%@ GELDİ";
 "sk.train.p01.kilitli" = "KİLİTLİ";
 "sk.train.p04.durum.void" = "VOID · VERİ YOK";
