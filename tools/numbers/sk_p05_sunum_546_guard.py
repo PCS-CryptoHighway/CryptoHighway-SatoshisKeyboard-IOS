@@ -89,6 +89,10 @@ GIRDI = {
         dict(long=True, origin=100.0, flagP=102.0, simdi=99.0, decP=None, isaretteAtr=None, simdiAtr=None),
         dict(long=True, origin=100.0, flagP=100.0, simdi=100.0, decP=None, isaretteAtr=None, simdiAtr=None),
         dict(long=True, origin=100.0, flagP=102.0, simdi=101.0, decP=103.0, isaretteAtr=None, simdiAtr=2.0),
+        # Denetim 546 D1: ölçek hareketin tepesine (sunucunun enIyiP'si) çivili; geri çekilmede NOW sola, FLAG sabit.
+        dict(long=True, origin=100.0, flagP=103.0, simdi=104.0, decP=None, enIyiP=106.0, isaretteAtr=None, simdiAtr=None),
+        dict(long=True, origin=100.0, flagP=103.0, simdi=103.5, decP=None, enIyiP=106.0, isaretteAtr=None, simdiAtr=None),
+        dict(long=False, origin=100.0, flagP=97.0, simdi=96.0, decP=95.0, enIyiP=94.0, isaretteAtr=None, simdiAtr=None),
     ],
     "statikIz": [dict(pct=45.0, flagPct=30.0), dict(pct=None, flagPct=30.0), dict(pct=120.0, flagPct=None), dict(pct=0.0, flagPct=0.0)],
     "replay": [
@@ -134,6 +138,9 @@ BEKLENEN = {
         {"dolgu": 0, "isaretler": [[B, 0, "yok", "amber"], [F, 0.8929, "yok", "soluk"], [N, 0, "yok", "veri"]]},
         None,
         {"dolgu": 0.2976, "isaretler": [[B, 0, "yok", "amber"], [F, 0.5952, "yok", "soluk"], [Y, 0.8929, "yok", "veri"]]},
+        {"dolgu": 0.5952, "isaretler": [[B, 0, "yok", "amber"], [F, 0.4464, "yok", "soluk"], [N, 0.5952, "yok", "veri"]]},
+        {"dolgu": 0.5208, "isaretler": [[B, 0, "yok", "amber"], [F, 0.4464, "yok", "soluk"], [N, 0.5208, "yok", "veri"]]},
+        {"dolgu": 0.5952, "isaretler": [[B, 0, "yok", "amber"], [F, 0.4464, "yok", "soluk"], [Y, 0.744, "yok", "veri"]]},
     ],
     "statikIz": [
         {"dolgu": 0.45, "isaretler": [[B, 0, "yok", "amber"], [F, 0.3, "yok", "soluk"], [Y, 0.45, ["yuzde", 45], "veri"], [Z, 1, "yok", "veri"]]},
@@ -240,13 +247,16 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
         "ölçer beklemede": "SKP05Olcerleri(olcerler: olcerler, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler))",
         "ölçer sunucudan": "SKP05Sunum.olcerler(semboller: semboller, satirlar: baglam.sefer.p05Olcer?.map",
         "iz sunucudan": "SKP05Sunum.canliIz(long: g.yon == .long, origin: iz.origin, flagP: iz.flagP, simdi: g.canli?.fiyat,",
-        "iz ATR etiketi sunucunun": "decP: iz.decP, isaretteAtr: g.canli?.simdiGirersen?.stopIsaretteAtr,",
+        "iz ATR etiketi sunucunun": "isaretteAtr: g.canli?.simdiGirersen?.stopIsaretteAtr,",
         "kilitli tuş": "if let tus = h.tus, tus != .karar {",
         "karar tuşu OFFLINE kilidi": "isaretSatirlari(t, i, kilitli: h.cevrimdisi)",
         "karar tuşları kilit kapısında": "if !kilitli {\n            HStack(spacing: normalizeWidth(8)) {\n                SKAksiyonTusu(etiket: long ?",
         "K4 tekrar": "SKP05Tekrar(tur: son, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler))",
         "bekleyen karakter satırı (KARAR 141 tek bileşen)": 'SKKarakterSatiri(metin: AppLocale.t(n == 1 ? "sk.train.p05.karakter.bekliyorBir" : "sk.train.p05.karakter.bekliyor",',
-        "karakter yalnız cümle yokken": '(baglam.sefer.araKarne?["cumle"]?.dizi ?? []).isEmpty',
+        "karakter yalnız cümle yokken (K5 karne ?? araKarne)": '((baglam.sefer.karne ?? baglam.sefer.araKarne)?["cumle"]?.dizi ?? []).isEmpty',
+        "D1 iz ölçeği sunucunun tepesi": "decP: iz.decP, enIyiP: iz.enIyiP,",
+        "K4 boş hâli (pilot :630, katalog)": "} else if baglam.sefer.durum == .acik {\n            SKP05TekrarBos()",
+        "K4 tekrar kartı yalnız tam kayıtta": '&& $0.sonuc?["originT"]?.sayi != nil && $0.sonuc?["exitT"]?.sayi != nil',
         "5.3 dikeyler grafiğe": "cizgiler: cizgiler,\n                               dikeyler: p05Dikeyleri)",
         "5.3 dikeyler sunucunun izinden": "return SKTrainDikeyi.p05(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.iz,",
     }
@@ -268,6 +278,10 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
         "kilitli sayaç rengi rol tablosundan": "let renk = SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date))",
         "ölçer bileşeni + eşik": "esik: SKP05Sunum.esikIsareti)",
         "ölçer rolü": "rol: o.rol == .amber ? .amber : .veri",
+        "K2 ölçer geçişi yok (son kapanış)": "esik: SKP05Sunum.esikIsareti)\n                        .transaction { $0.animation = nil }",
+        "K3 çizgi başlığı bold (SKMumGrafigi emsali)": ".font(.caption2.weight(.bold))",
+        "K3 TP/PASS başlığı sağda": "let sag = c.baslik == .tp || c.baslik == .birak",
+        "K4 kayıt eksikse yanlış sebep yok": "            tekrarNotu = nil\n            return",
         "iz dolgusu veri %45": ".fill(Color.rdlVeri.opacity(0.45))",
         "işaret dikeyi amber": "if let xf = x(flagT) { dikey(xf, .rdlAmber) }",
         "karar noktası veri": "if let decP { nokta(xd, y(decP), .rdlVeri) }",
@@ -283,7 +297,8 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
     dk = yorumsuz(oku(UYG / "SK/Train/SKTrainGrafigi+Dikey.swift", yasa))
     for ad, c in {"mum açılışına oturur": "let acilis = (d.zamanSn / d.aralikSn).rounded(.down) * d.aralikSn",
                   "kesir komşu mumla": "let x = x1.map { x0 + ($0 - x0) * CGFloat(kesir) } ?? x0",
-                  "konum motorun ölçeğinden": "guard let x0 = await cevirici.x(zamanSn: acilis) else { continue }"}.items():
+                  "konum motorun ölçeğinden": "guard let x0 = await cevirici.x(zamanSn: acilis) else { continue }",
+                  "K1 boyut değişince yeniden ölç": ".onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in\n            guard !dikeyler.isEmpty else { return }\n            DispatchQueue.main.async { Task { await olc() } }"}.items():
         if dk.count(c) != 1:
             yasa["K"].append(f"SKTrainGrafigi+Dikey {ad}: çapa {dk.count(c)} (1 olmalı)")
     gr = yorumsuz(oku(UYG / "SK/Train/SKTrainGrafigi.swift", yasa))

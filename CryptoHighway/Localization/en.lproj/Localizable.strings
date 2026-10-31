@@ -5281,7 +5281,7 @@
 "sk.train.p05.sebep.expired" = "no decision in %@";
 "sk.train.p05.kirmizi" = "RED";
 "sk.train.p05.kararYok" = "NO DECISION";
-// Brif 546 · R3 I4 P05 görsel çekirdeği (pilot P05-T030 baytları; TR onay numarası orkestrada)
+// Brif 546 · R3 I4 P05 görsel çekirdeği (pilot P05-T030 baytları) · TR Onay 181 (DENETIM-TR-ONAY-181-2026-10-31.md)
 "sk.train.p05.rozet.sakin" = "CALM";
 "sk.train.p05.rozet.hareket" = "MOVE";
 "sk.train.p05.rozet.islemde" = "IN TRADE";

@@ -70,7 +70,7 @@ struct Probe {
         }
         c["canliIz"] = (g["canliIz"] as! [[String: Any]]).map { v -> Any in
             iz(SKP05Sunum.canliIz(long: v["long"] as! Bool, origin: v["origin"] as! Double, flagP: v["flagP"] as! Double,
-                                  simdi: n(v["simdi"]), decP: n(v["decP"]), isaretteAtr: n(v["isaretteAtr"]), simdiAtr: n(v["simdiAtr"])))
+                                  simdi: n(v["simdi"]), decP: n(v["decP"]), enIyiP: n(v["enIyiP"]), isaretteAtr: n(v["isaretteAtr"]), simdiAtr: n(v["simdiAtr"])))
         }
         c["statikIz"] = (g["statikIz"] as! [[String: Any]]).map { v -> Any in
             iz(SKP05Sunum.statikIz(pct: n(v["pct"]), flagPct: n(v["flagPct"])))

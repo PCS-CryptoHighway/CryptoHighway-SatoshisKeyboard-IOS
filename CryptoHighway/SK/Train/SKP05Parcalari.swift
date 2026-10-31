@@ -179,13 +179,16 @@ enum SKP05Sunum {
     static let izPayi = 1.12
 
     /// Canlı iz: START (0) · FLAG · karar varsa YOU, yoksa NOW. Konum = başlangıca uzaklık ÷ en uzak × 1,12.
-    static func canliIz(long: Bool, origin: Double, flagP: Double, simdi: Double?, decP: Double?,
+    /// Ölçek hareketin TEPESİNE çivili (pilot `bestSoFar`; denetim 546 D1): sunucunun `enIyiP`si varsa o, yoksa
+    /// şimdiki fiyat (eski sunucu). Böylece fiyat geri çekilince NOW sola kayar, FLAG yerinde kalır.
+    static func canliIz(long: Bool, origin: Double, flagP: Double, simdi: Double?, decP: Double?, enIyiP: Double? = nil,
                         isaretteAtr: Double?, simdiAtr: Double?) -> Iz? {
         let y: Double = long ? 1 : -1
         let fl = y * (flagP - origin)
         let now = simdi.map { y * ($0 - origin) }
         let dec = decP.map { y * ($0 - origin) }
-        let ust = max(fl, now ?? 0, dec ?? 0) * izPayi
+        let tepe = enIyiP.map { y * ($0 - origin) }
+        let ust = max(fl, tepe ?? now ?? 0, now ?? 0, dec ?? 0) * izPayi
         guard ust.isFinite, ust > 0 else { return nil }
         func x(_ v: Double) -> Double { min(1, max(0, v / ust)) }
         var i = [IzIsareti(tur: .bas, konum: 0, etiket: .yok),
@@ -395,8 +398,10 @@ struct SKP05Olcerleri: View {
                         .foregroundStyle(o.ust ? Color.rdlMetin : Color.rdlSoluk)
                         .frame(width: normalizeWidth(34), alignment: .leading)
                         .skTekSatir()
+                    // Denetim 546 K2 · Server 542 K2: değer son KAPANMIŞ mumun; canlıymış gibi geçiş yok.
                     SKOlcekCubugu(oran: o.dolgu, rol: o.rol == .amber ? .amber : .veri, boyut: .orta,
                                   esik: SKP05Sunum.esikIsareti)
+                        .transaction { $0.animation = nil }
                     Text(verbatim: o.hareketAtr.map { SKSayi.carpan($0, dil: AppLocale.paraDili, hane: 1...1) } ?? "—")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
@@ -549,7 +554,9 @@ struct SKP05Tekrar: View {
         guard let aralik, let ms = aralikMs, let originT = sonuc["originT"]?.sayi, let exitT = sonuc["exitT"]?.sayi,
               let istek = SKP05Sunum.replayIstegi(originT: originT, exitT: exitT, aralikMs: ms,
                                                   simdiMs: Date().timeIntervalSince1970 * 1000) else {
-            tekrarNotu = .mumYok
+            // Denetim 546 K4: kayıt tekrarı kuramıyorsa sebep «henüz mum yok» DEĞİL — not yok, grafik boş kalır
+            // (kart zaten yalnız originT + exitT taşıyan turda açılır: `SKKalipTpSlTur.sonKapananP05`).
+            tekrarNotu = nil
             return
         }
         do {
@@ -565,6 +572,16 @@ struct SKP05Tekrar: View {
             } else {
                 tekrarNotu = .ulasilamadi
             }
+        }
+    }
+}
+
+/// K4 boş hâli (pilot P05-T030:630 «No closed round yet»): kapanmış tur yokken kart yine yerinde, defterin boş
+/// hâliyle aynı rol ve aynı katalog satırı (`SKM3KokDurumu.bos`) — yeni bayt yok.
+struct SKP05TekrarBos: View {
+    var body: some View {
+        SKYuzeyKarti(baslik: "ROUND REPLAY", dilAnahtari: "sk.train.p05.tekrar", yogun: true) {
+            SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
         }
     }
 }
@@ -623,11 +640,15 @@ struct SKP05TekrarGrafigi: View {
                 p.addLine(to: CGPoint(x: w, y: y(c.fiyat)))
                 let kesik: [CGFloat] = c.stil == 1 ? [4, 3] : (c.stil == 2 ? [2, 3] : [])
                 ctx.stroke(p, with: .color(c.rol.renk), style: StrokeStyle(lineWidth: 1, dash: kesik))
-                let baslik = ctx.resolve(Text(verbatim: Self.baslik(c.baslik)).font(.caption2.weight(.semibold))
+                let baslik = ctx.resolve(Text(verbatim: Self.baslik(c.baslik)).font(.caption2.weight(.bold))
                     .foregroundColor(c.rol.renk))
-                // Üst kenara yakın çizginin başlığı çizginin altına (kırpılmaz).
+                // Üst kenara yakın çizginin başlığı çizginin altına (kırpılmaz). START/ENTRY solda, TP/PASS sağda:
+                // birbirine yakın iki çizginin başlığı üst üste binmez (denetim 546 K3).
                 let yc = y(c.fiyat)
-                ctx.draw(baslik, at: CGPoint(x: 4, y: yc < 16 ? yc + 2 : yc - 2), anchor: yc < 16 ? .topLeading : .bottomLeading)
+                let sag = c.baslik == .tp || c.baslik == .birak
+                let ust = yc < 16
+                ctx.draw(baslik, at: CGPoint(x: sag ? w - 4 : 4, y: ust ? yc + 2 : yc - 2),
+                         anchor: ust ? (sag ? .topTrailing : .topLeading) : (sag ? .bottomTrailing : .bottomLeading))
             }
             func dikey(_ px: CGFloat, _ renk: Color) {
                 var p = Path()
@@ -706,6 +727,7 @@ struct SKP05Onizleme: View {
                                       isaretteAtr: nil, simdiAtr: nil))
                 SKP05KilitliTus(tus: .geriGosterim(Date().addingTimeInterval(4_200).timeIntervalSince1970 * 1000))
             }
+            SKP05TekrarBos()
             SKYuzeyKarti(baslik: "546 · FIXTURE · K4 replay (real klines)", vurgu: .rdlAmber) {
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     if mumlar.count >= 12 {

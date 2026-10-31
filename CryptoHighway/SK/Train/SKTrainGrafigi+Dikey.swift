@@ -59,6 +59,11 @@ struct SKTrainDikeyKatmani: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task(id: Anahtar(dikeyler: dikeyler, tetik: tetik)) { await olc() }
+        // Denetim 546 K1 (544/545 K1 emsali): boyut değişince LWC yeniden yerleşir → bir runloop sonra yeniden ölç.
+        .onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in
+            guard !dikeyler.isEmpty else { return }
+            DispatchQueue.main.async { Task { await olc() } }
+        }
     }
 
     @MainActor private func olc() async {

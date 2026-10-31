@@ -406,6 +406,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         p05KarakterSatiri
         if let son = sonKapananP05 {
             SKP05Tekrar(tur: son, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler))
+        } else if baglam.sefer.durum == .acik {
+            SKP05TekrarBos()
         }
     }
 
@@ -427,7 +429,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     private func canliIz(_ g: SKTrainTpSlGorunurDurumu?) -> SKP05Sunum.Iz? {
         guard let g, let iz = g.iz else { return nil }
         return SKP05Sunum.canliIz(long: g.yon == .long, origin: iz.origin, flagP: iz.flagP, simdi: g.canli?.fiyat,
-                                  decP: iz.decP, isaretteAtr: g.canli?.simdiGirersen?.stopIsaretteAtr,
+                                  decP: iz.decP, enIyiP: iz.enIyiP, isaretteAtr: g.canli?.simdiGirersen?.stopIsaretteAtr,
                                   simdiAtr: g.canli?.simdiGirersen?.stopATR)
     }
 
@@ -440,14 +442,17 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     /// 5.7 · K4: son kapanan P05 turu (tekrar + statik iz).
     private var sonKapananP05: SKTrainTurDTO? {
-        baglam.sefer.turlar.last { $0.kalip == .tpSlTur && $0.durum.bittiMi && $0.sonuc?["ders"]?.metinDegeri == "P05" }
+        baglam.sefer.turlar.last {
+            $0.kalip == .tpSlTur && $0.durum.bittiMi && $0.sonuc?["ders"]?.metinDegeri == "P05"
+                && $0.sonuc?["originT"]?.sayi != nil && $0.sonuc?["exitT"]?.sayi != nil
+        }
     }
 
     /// Orkestra eki (543 K2) · pilot P05-T030:693: cümle gelmeden önce bekleyen `.karakter` satırı (KARAR 141
     /// tek bileşen). Sefer açık ve sunucunun ara karnesinde cümle yokken; cümle gelince `SKKarne` çizer.
     @ViewBuilder
     private var p05KarakterSatiri: some View {
-        if baglam.sefer.durum == .acik, (baglam.sefer.araKarne?["cumle"]?.dizi ?? []).isEmpty,
+        if baglam.sefer.durum == .acik, ((baglam.sefer.karne ?? baglam.sefer.araKarne)?["cumle"]?.dizi ?? []).isEmpty,
            let n = baglam.ders.sabitler["NEED"]?.deger.sayi {
             SKKarakterSatiri(metin: AppLocale.t(n == 1 ? "sk.train.p05.karakter.bekliyorBir" : "sk.train.p05.karakter.bekliyor",
                                                 SKSayi.sayi(n, hane: 0, dil: AppLocale.paraDili)))

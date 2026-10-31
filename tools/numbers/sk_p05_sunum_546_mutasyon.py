@@ -54,7 +54,8 @@ MUTANTLAR = [
     ("M19 karar tuşu OFFLINE'da açık", TPS, "isaretSatirlari(t, i, kilitli: h.cevrimdisi)", "isaretSatirlari(t, i, kilitli: false)"),
     ("M20 P01 kartı P05 parçası çağırır", TPS, "                    onizlemeSatirlari(izgara)\n",
      "                    onizlemeSatirlari(izgara)\n                    SKP05Olcerleri(olcerler: [], aralik: nil)\n"),
-    ("M21 karakter satırı cümle varken de", TPS, '(baglam.sefer.araKarne?["cumle"]?.dizi ?? []).isEmpty', "true"),
+    ("M21 karakter satırı cümle varken de", TPS, '((baglam.sefer.karne ?? baglam.sefer.araKarne)?["cumle"]?.dizi ?? []).isEmpty', "true"),
+    ("M30 boş tekrar hâli yok (pilot :630)", TPS, "        } else if baglam.sefer.durum == .acik {\n            SKP05TekrarBos()\n", ""),
     ("M22 klines startTime hep gönderir", PIY,
      'if let baslangicMs { sorgu.append(URLQueryItem(name: "startTime", value: String(baslangicMs))) }',
      'sorgu.append(URLQueryItem(name: "startTime", value: String(baslangicMs ?? 0)))'),
@@ -64,6 +65,10 @@ MUTANTLAR = [
     ("M25 karar dikeyi noktasız", PAR, "rol: .veri, noktaFiyati: iz.decP)", "rol: .veri)"),
     ("M26 dikey mum açılışına oturmaz", "CryptoHighway/SK/Train/SKTrainGrafigi+Dikey.swift",
      "let acilis = (d.zamanSn / d.aralikSn).rounded(.down) * d.aralikSn", "let acilis = d.zamanSn"),
+    ("M27 iz ölçeği tepeyi yok sayar (D1)", PAR, "max(fl, tepe ?? now ?? 0, now ?? 0, dec ?? 0)", "max(fl, now ?? 0, dec ?? 0)"),
+    ("M28 ölçer geçişi canlı (K2)", PAR, "\n                        .transaction { $0.animation = nil }", ""),
+    ("M29 dikey boyutta bayat (K1)", "CryptoHighway/SK/Train/SKTrainGrafigi+Dikey.swift",
+     "            DispatchQueue.main.async { Task { await olc() } }\n", ""),
 ]
 
 

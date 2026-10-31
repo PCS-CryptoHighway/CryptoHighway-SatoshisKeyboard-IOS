@@ -445,6 +445,8 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
         let flagP: Double
         let decT: Double?
         let decP: Double?
+        /// Denetim 546 D1 · Server 542-c: hareketin şimdiye dek en iyi (tepe) fiyatı — izin ölçeği; yoksa `nil`.
+        let enIyiP: Double?
 
         init?(_ h: SKHamJSON) {
             guard let a = h["originT"].sayi, let b = h["origin"].sayi,
@@ -452,6 +454,7 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
             originT = a; origin = b; flagT = c; flagP = d
             decT = h["decT"].sayi
             decP = h["decP"].sayi
+            enIyiP = h["enIyiP"].sayi
         }
     }
 
