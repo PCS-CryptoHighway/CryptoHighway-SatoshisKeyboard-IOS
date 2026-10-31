@@ -42,5 +42,5 @@ SK/Train/SKDersOynatici.swift	1	hata-durur	GET /sk/train/sefer/:id sıradaki tur
 SK/Train/Kalip/SKKalipSinyal.swift	1	geri-cekilmeli	GET /sk/train/sinyaller (P02): teklif varken 15 s / pencere sonu, yoksa sıradaki kapanış (5–60 s); yalnız ekranda + önde; hata → IstekGeriCekilme (tavan 30 s), hesap yok/kapalı → biter (TI-3b, 2026-10-08)
 SK/Train/Kalip/SKKalipTpSlTur.swift	1	geri-cekilmeli	GET /sk/train/sefer/:id/onizleme (P01, Server 528) 5 s; yalnız tur yok + ekranda + önde; hata → IstekGeriCekilme (tavan 30 s), 429 RATE_LIMITED_USER (20/dk) → tek satır + sıradaki 5 s tik, hesap yok/kapalı/önizleme yok/sefer kapalı → biter; −/+ istek atmaz (Blok 527, 2026-10-27)
 SK/Rehber/SKDenemeToreni.swift	1	agsiz	bitiş sinemasının SK·AI daktilosu 26 ms/harf (web aynı), satır bitince durur; ağ yok (Blok 269)
-SK/Train/Kalip/SKKalipBolge.swift	1	agsiz	DEBUG fikstür önizlemesi (yalnız -sk_545_onizleme): grafiğin son görülen fiyatını 1 s aralıkla bekler, bulunca biter; ağ yok (Brif 545)
+SK/Train/Kalip/SKKalipBolge.swift	2	agsiz	DEBUG fikstür önizlemesi (yalnız -sk_545_onizleme): grafiğin son görülen fiyatını 1 s aralıkla bekler, sonra 6 s adım döngüsü (R2 bekliyor↔değdi); ağ yok (Brif 545)
 SK/Train/SKTrainGrafigi.swift	1	agsiz	DEBUG K1 köprü ölçümü (yalnız -sk_545_kopru_olcum): 10 s aralıkla sayaç günlüğe; ağ yok (Brif 545)

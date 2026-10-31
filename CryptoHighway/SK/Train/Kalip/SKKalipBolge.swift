@@ -149,6 +149,7 @@ struct SKKalipBolge: SKKalipGorunumu {
     /// Süren turun bölgeleri — sunucunun `n` sırasıyla.
     private var acikBolgeler: [SKTrainBolgeGorunurDurumu.Bolge] {
         #if DEBUG
+        if SKBolgeOnizleme.bos { return [] }
         if let o = onizleme { return SKBolgeOnizleme.bolgeler(taban: o.taban, adim: o.adim) }
         #endif
         return gorunur?.bolgeler ?? []
@@ -157,7 +158,7 @@ struct SKKalipBolge: SKKalipGorunumu {
     /// Bantların bölge listesi: süren turun bölgeleri + önceki P04 turlarının (sonucu grafik penceresinde kalanlar).
     private var tumBolgeler: [SKTrainBolgeGorunurDurumu.Bolge] {
         #if DEBUG
-        if onizleme != nil { return acikBolgeler }
+        if onizleme != nil || SKBolgeOnizleme.bos { return acikBolgeler }
         #endif
         return baglam.sefer.turlar.filter { $0.kalip == .bolge }
             .flatMap { SKTrainBolgeGorunurDurumu($0.gorunurDurum)?.bolgeler ?? [] }
@@ -359,6 +360,9 @@ struct SKKalipBolge: SKKalipGorunumu {
     /// canlı akış bağlı değilse. Sefer açık değilse kilit örtüsü yok (çizim zaten kapalı, satır şeritte).
     private var kilitli: Bool {
         guard baglam.sefer.durum == .acik else { return false }
+        #if DEBUG
+        if SKBolgeOnizleme.kilitZorla { return true }
+        #endif
         return SKBolgeSunum.cizimKilitli(canliVar: surenTur == nil || canliFiyat != nil, grafikCevrimdisi: soket != .connected)
     }
 
@@ -724,9 +728,13 @@ struct SKBolgeKarnesi: View {
 /// Brif 545 «veri yoksa fikstür önizlemesi»: canlı olay (değme/tuttu) ölçüm penceresinde gelmeyebilir; tost, vuruş,
 /// puanlanan/bekleyen çubuk ve bant karesi bu önizlemeden alınır. Fiyatlar grafiğin SON GÖRÜLEN fiyatına göre
 /// (`SKGrafikSonNokta`) yerleşir ki bantlar ekranda olsun; sayılar ÖRNEKTİR, Release'te yok, oyuncu görmez.
-/// Adım 0: S1 bekliyor · R2 bekliyor · S3 tuttu → 12 sn sonra adım 1: R2 değdi (tost + vuruş + tradeOpen sesi).
+/// Adım 0: S1 bekliyor · R2 bekliyor · S3 tuttu; 6 sn'de bir adım 1 (R2 değdi: tost + vuruş + tradeOpen sesi) ↔ 0.
 enum SKBolgeOnizleme {
     static var acik: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_onizleme") }
+    /// OFFLINE çizim kilidi örtüsünün karesi (canlıda WS bağlıyken oluşmaz).
+    static var kilitZorla: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_kilit") }
+    /// Boş liste karesi (test hesabının seferinde bölge varken oluşmaz).
+    static var bos: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_bos") }
 
     static func bolgeler(taban p: Double, adim: Int) -> [SKTrainBolgeGorunurDurumu.Bolge] {
         let a = (p * 0.0015).rounded()
@@ -764,7 +772,8 @@ enum SKBolgeOnizleme {
 }
 
 extension SKKalipBolge {
-    /// Önizleme bayrağı açıksa grafiğin son görülen fiyatını bekler, adım 0'ı kurar, 12 sn sonra değme olayını üretir.
+    /// Önizleme bayrağı açıksa grafiğin son görülen fiyatını bekler, adım 0'ı kurar; sonra 6 sn'de bir R2 bekliyor ↔
+    /// değdi gidip gelir (yalnız bekliyor → değdi bir olaydır: her döngüde bir tost + vuruş; geri dönüş olay değil).
     fileprivate func onizlemeyiKos() async {
         guard SKBolgeOnizleme.acik, let s = sembol else { return }
         while !Task.isCancelled {
@@ -775,9 +784,11 @@ extension SKKalipBolge {
             try? await Task.sleep(for: .seconds(1))
         }
         oncekiIz = izler
-        try? await Task.sleep(for: .seconds(12))
-        guard let o = onizleme else { return }
-        onizleme = (o.taban, 1)
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(6))
+            guard let o = onizleme else { return }
+            onizleme = (o.taban, o.adim == 0 ? 1 : 0)
+        }
     }
 }
 #endif

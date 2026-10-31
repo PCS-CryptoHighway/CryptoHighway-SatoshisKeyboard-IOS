@@ -4,7 +4,7 @@
 //
 //  Brif 545 (R3 I3 · KARAR 143) — P04 kareleri oyuncunun yolundan: Train › LESSONS › P04 START/aç › grafik + bant,
 //  liste, K3 odak, döndürme (bant hizası, K1). `SK_DIL` en|tr · `SK_ONIZLEME=1` → DEBUG fikstür önizlemesi
-//  (`-sk_545_onizleme`: 12 sn sonra değme olayı → tost + vuruş, 0,4 sn aralıklı kare serisi). Sahte veri canlı modda YOK; bulunamayan
+//  (`-sk_545_onizleme`: 6 sn'de bir değme olayı → tost + vuruş, 0,4 sn aralıklı kare serisi). Sahte veri canlı modda YOK; bulunamayan
 //  öğe «ölçülemedi». Satır: `=== P04-545 … ===`; kare `SK_KARE_DIZIN`.
 //
 
@@ -37,10 +37,13 @@ final class P04Kare545Olcum: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         let dil = env["SK_DIL"] ?? "en"
         let onizleme = env["SK_ONIZLEME"] == "1"
-        let on = "p04-\(dil)\(onizleme ? "-oniz" : "")"
+        // `SK_KIP` kilit|bos → DEBUG `-sk_545_kilit` (OFFLINE örtüsü) · `-sk_545_bos` (boş liste); yalnız kare.
+        let kip = env["SK_KIP"] ?? ""
+        let on = "p04-\(dil)\(onizleme ? "-oniz" : "")\(kip.isEmpty ? "" : "-" + kip)"
         let app = XCUIApplication()
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk", "-app_language", dil,
                                "-sk_545_kopru_olcum"] + (onizleme ? ["-sk_545_onizleme"] : [])
+            + (kip.isEmpty ? [] : ["-sk_545_\(kip)"])
         app.launch()
         sleep(4)
         let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
@@ -62,20 +65,31 @@ final class P04Kare545Olcum: XCTestCase {
         if let tus { tus.tap() } else { kart.tap() }
         sleep(onizleme ? 5 : 8)
         kaydet("\(on)-1-grafik")
+        if !kip.isEmpty {
+            kaydet("\(on)-1")
+            kaydir(app)
+            sleep(1)
+            kaydet("\(on)-2")
+            kaydir(app)
+            sleep(1)
+            kaydet("\(on)-3")
+            return
+        }
         if onizleme {
-            // Fikstür: adım 0 kurulunca 12 sn sonra değme → tost (4,5 sn) + vuruş (1,2 s × 2). Grafik + R2 satırı
-            // aynı ekranda olsun diye önce kaydırılır, sonra 0,4 sn aralıkla 30 kare (12 sn penceresini kapsar).
+            // Fikstür: R2 6 sn'de bir bekliyor ↔ değdi; her «değdi» bir tost (4,5 sn) + vuruş (1,2 s × 2) üretir. Grafik
+            // (tost grafiğin üstünde) + odak kartı aynı ekranda olsun diye tek kaydırma, sonra 0,4 sn aralıkla 36 kare.
             kaydir(app)
             sleep(1)
-            kaydir(app)
-            sleep(1)
-            for i in 0..<30 {
+            for i in 0..<36 {
                 kaydet("\(on)-seri-\(String(format: "%02d", i))")
                 usleep(400_000)
             }
             kaydir(app)
             sleep(1)
-            kaydet("\(on)-6-karne")
+            for i in 0..<20 {
+                kaydet("\(on)-liste-\(String(format: "%02d", i))")
+                usleep(400_000)
+            }
             return
         }
         kaydir(app)
