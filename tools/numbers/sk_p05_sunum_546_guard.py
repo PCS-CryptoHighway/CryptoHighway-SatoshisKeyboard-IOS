@@ -245,8 +245,10 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
         "karar tuşu OFFLINE kilidi": "isaretSatirlari(t, i, kilitli: h.cevrimdisi)",
         "karar tuşları kilit kapısında": "if !kilitli {\n            HStack(spacing: normalizeWidth(8)) {\n                SKAksiyonTusu(etiket: long ?",
         "K4 tekrar": "SKP05Tekrar(tur: son, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler))",
-        "bekleyen karakter satırı (KARAR 141 tek bileşen)": 'SKKarakterSatiri(metin: AppLocale.plural("sk.train.p05.karakter.bekliyor",',
+        "bekleyen karakter satırı (KARAR 141 tek bileşen)": 'SKKarakterSatiri(metin: AppLocale.t(n == 1 ? "sk.train.p05.karakter.bekliyorBir" : "sk.train.p05.karakter.bekliyor",',
         "karakter yalnız cümle yokken": '(baglam.sefer.araKarne?["cumle"]?.dizi ?? []).isEmpty',
+        "5.3 dikeyler grafiğe": "cizgiler: cizgiler,\n                               dikeyler: p05Dikeyleri)",
+        "5.3 dikeyler sunucunun izinden": "return SKTrainDikeyi.p05(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.iz,",
     }
     for ad, c in zorunlu.items():
         if t.count(c) != 1:
@@ -270,12 +272,23 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
         "işaret dikeyi amber": "if let xf = x(flagT) { dikey(xf, .rdlAmber) }",
         "karar noktası veri": "if let decP { nokta(xd, y(decP), .rdlVeri) }",
         "çıkış noktası rolü": "nokta(min(xe, w - 2), y(exitP), cikisRolu.renk)",
+        "5.3 işaret dikeyi amber, sunucunun flagT'si": 'SKTrainDikeyi(id: "p05.isaret", zamanSn: iz.flagT / 1000, aralikSn: sn, rol: .amber)',
+        "5.3 karar dikeyi veri + decP noktası": 'SKTrainDikeyi(id: "p05.karar", zamanSn: decT / 1000, aralikSn: sn, rol: .veri, noktaFiyati: iz.decP)',
     }.items():
         if p.count(c) != 1:
             yasa["K"].append(f"SKP05Parcalari {ad}: çapa {p.count(c)} (1 olmalı) — {c[:70]}")
     for yasak in ("TradingChart(", "WKWebView", "LightweightCharts", "SKTrainGrafigi("):
         if yasak in p:
             yasa["K"].append(f"SKP05Parcalari {yasak} taşıyor (tek WKWebView, M3-MIMARI §6)")
+    dk = yorumsuz(oku(UYG / "SK/Train/SKTrainGrafigi+Dikey.swift", yasa))
+    for ad, c in {"mum açılışına oturur": "let acilis = (d.zamanSn / d.aralikSn).rounded(.down) * d.aralikSn",
+                  "kesir komşu mumla": "let x = x1.map { x0 + ($0 - x0) * CGFloat(kesir) } ?? x0",
+                  "konum motorun ölçeğinden": "guard let x0 = await cevirici.x(zamanSn: acilis) else { continue }"}.items():
+        if dk.count(c) != 1:
+            yasa["K"].append(f"SKTrainGrafigi+Dikey {ad}: çapa {dk.count(c)} (1 olmalı)")
+    gr = yorumsuz(oku(UYG / "SK/Train/SKTrainGrafigi.swift", yasa))
+    if gr.count("SKTrainDikeyKatmani(dikeyler: dikeyler, cevirici: aktifCevirici,") != 1 or gr.count("var dikeyler: [SKTrainDikeyi] = []") != 1:
+        yasa["K"].append("SKTrainGrafigi dikey kancası (parametre + tek overlay) yok")
     k = govde(yorumsuz(piy), "func klines(")
     if 'if let baslangicMs { sorgu.append(URLQueryItem(name: "startTime", value: String(baslangicMs))) }' not in k \
             or "baslangicMs: Int? = nil" not in yorumsuz(piy):

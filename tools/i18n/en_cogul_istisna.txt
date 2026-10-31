@@ -19,3 +19,4 @@ inventory.filter.empty.title | Localizable | ad | "No %@ items yet": %@ filtre a
 uyanis.sonuc.yuzdelik | SKUyanis | yuzde | "You beat %@ of players": %@ yüzdelik ("80%"), oyuncu sayısı değil
 highway.archive.waiting.n | Localizable | kardes | highway.archive.waiting.one "1 reward still waiting" (HighwayPassView claimableCount == 1 dalı)
 sk.train.p04.olay.degdi | Localizable | server | Server train.json p04.olay.degdi (Blok 536 · Onay 168–171) düz metin; {{p3}} = ders sabiti K (p04.json 6, şema `puanMumu` int ≥ 1) — çoğul biçim önce Server kataloğuna (i18next _one/_other), iOS yalnız ayna
+sk.train.p05.karakter.bekliyor | Localizable | kardes | sk.train.p05.karakter.bekliyorBir "after 1 entry" (SKKalipTpSlTur p05KarakterSatiri NEED == 1 dalı; Brif 546)

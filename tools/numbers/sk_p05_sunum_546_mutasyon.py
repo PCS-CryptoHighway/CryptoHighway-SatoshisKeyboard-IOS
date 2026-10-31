@@ -61,6 +61,9 @@ MUTANTLAR = [
     ("M23 TR anahtarı düştü", TR, '"sk.train.p05.rozet.sakin" = "SAKİN";\n', ""),
     ("M24 tekrar LWC açar", PAR, "        if !mumlar.isEmpty {\n            SKP05TekrarGrafigi(",
      "        if !mumlar.isEmpty {\n            let _ = TradingChart(candles: [], symbol: "", interval: "")\n            SKP05TekrarGrafigi("),
+    ("M25 karar dikeyi noktasız", PAR, "rol: .veri, noktaFiyati: iz.decP)", "rol: .veri)"),
+    ("M26 dikey mum açılışına oturmaz", "CryptoHighway/SK/Train/SKTrainGrafigi+Dikey.swift",
+     "let acilis = (d.zamanSn / d.aralikSn).rounded(.down) * d.aralikSn", "let acilis = d.zamanSn"),
 ]
 
 

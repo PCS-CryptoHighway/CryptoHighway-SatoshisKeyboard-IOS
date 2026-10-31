@@ -81,7 +81,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             if let s = grafikSembolu {
-                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler)
+                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler,
+                               dikeyler: p05Dikeyleri)
             }
             switch kip {
             case .p01(let izgara): p01Karti(izgara)
@@ -430,6 +431,13 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                                   simdiAtr: g.canli?.simdiGirersen?.stopATR)
     }
 
+    /// 5.3 · süren P05 turunda işaret ve karar anları (`SKP05Parcalari` › `SKTrainDikeyi.p05`); P01'de yok.
+    private var p05Dikeyleri: [SKTrainDikeyi] {
+        guard case .p05? = kip, let t = surenTur else { return [] }
+        return SKTrainDikeyi.p05(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.iz,
+                                 aralikSn: SKTrainGrafikSunum.aralik(baglam.ders.sabitler).flatMap(SKTrainGrafikSunum.aralikSaniye))
+    }
+
     /// 5.7 · K4: son kapanan P05 turu (tekrar + statik iz).
     private var sonKapananP05: SKTrainTurDTO? {
         baglam.sefer.turlar.last { $0.kalip == .tpSlTur && $0.durum.bittiMi && $0.sonuc?["ders"]?.metinDegeri == "P05" }
@@ -441,8 +449,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     private var p05KarakterSatiri: some View {
         if baglam.sefer.durum == .acik, (baglam.sefer.araKarne?["cumle"]?.dizi ?? []).isEmpty,
            let n = baglam.ders.sabitler["NEED"]?.deger.sayi {
-            SKKarakterSatiri(metin: AppLocale.plural("sk.train.p05.karakter.bekliyor",
-                                                     SKSayi.sayi(n, hane: 0, dil: AppLocale.paraDili), Int(n)))
+            SKKarakterSatiri(metin: AppLocale.t(n == 1 ? "sk.train.p05.karakter.bekliyorBir" : "sk.train.p05.karakter.bekliyor",
+                                                SKSayi.sayi(n, hane: 0, dil: AppLocale.paraDili)))
         }
     }
 

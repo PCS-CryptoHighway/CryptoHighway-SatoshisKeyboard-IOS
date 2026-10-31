@@ -5131,6 +5131,8 @@
 "sk.train.p05.nerede" = "NEREDE BIRAKTIN";
 "sk.train.p05.enHareketli" = "EN HAREKETLİ · %@";
 "sk.train.p05.sonKapanis" = "SON KAPANIŞ";
+"sk.train.p05.karakter.bekliyorBir" = "Cümle %@ girişten sonra, senin girişlerinle gelir.";
+"sk.train.p05.karakter.bekliyor" = "Cümle %@ girişten sonra, senin girişlerinle gelir.";
 "sk.train.p01.vurdu" = "%@ GELDİ";
 "sk.train.p01.kilitli" = "KİLİTLİ";
 "sk.train.p04.durum.void" = "VOID · VERİ YOK";

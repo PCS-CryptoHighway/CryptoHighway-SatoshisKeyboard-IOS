@@ -295,6 +295,20 @@ extension SKP05Sunum.Rol {
     }
 }
 
+// MARK: - Dikey zaman çizgileri (5.3)
+
+extension SKTrainDikeyi {
+    /// Sunucunun `iz`inden: işaret anı amber · karar anı veri + karar fiyatı noktası (pilot P05-T030:493-494).
+    static func p05(_ iz: SKTrainTpSlGorunurDurumu.Iz?, aralikSn: Double?) -> [SKTrainDikeyi] {
+        guard let iz, let sn = aralikSn else { return [] }
+        var d = [SKTrainDikeyi(id: "p05.isaret", zamanSn: iz.flagT / 1000, aralikSn: sn, rol: .amber)]
+        if let decT = iz.decT {
+            d.append(SKTrainDikeyi(id: "p05.karar", zamanSn: decT / 1000, aralikSn: sn, rol: .veri, noktaFiyati: iz.decP))
+        }
+        return d
+    }
+}
+
 // MARK: - Rozet · tuş metni
 
 extension SKP05Sunum.Rozet {

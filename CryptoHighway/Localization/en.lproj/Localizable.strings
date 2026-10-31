@@ -5299,6 +5299,8 @@
 "sk.train.p05.nerede" = "WHERE YOU LET GO";
 "sk.train.p05.enHareketli" = "MOST MOVING · %@";
 "sk.train.p05.sonKapanis" = "LAST CLOSE";
+"sk.train.p05.karakter.bekliyorBir" = "The sentence comes after %@ entry, from your own entries.";
+"sk.train.p05.karakter.bekliyor" = "The sentence comes after %@ entries, from your own entries.";
 "sk.train.p01.vurdu" = "%@ HIT";
 "sk.train.p01.kilitli" = "LOCKED";
 "sk.train.p04.durum.void" = "VOID · NO DATA";

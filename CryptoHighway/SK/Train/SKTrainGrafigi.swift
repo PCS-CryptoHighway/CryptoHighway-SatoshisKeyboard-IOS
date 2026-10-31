@@ -64,6 +64,8 @@ struct SKTrainGrafigi: View {
     let aralik: String?
     var cizgiler: [SKFiyatCizgisi] = []
     var bantlar: [SKTrainBandi] = []
+    /// Brif 546 · dikey zaman çizgileri (katman `SKTrainGrafigi+Dikey.swift`).
+    var dikeyler: [SKTrainDikeyi] = []
     /// Hacim şeridi açık mı (P03).
     var hacim = false
     /// Sunucunun ortalama hacmi (P03 `karar.ortHacim`); çizgi yalnız bununla.
@@ -106,6 +108,7 @@ struct SKTrainGrafigi: View {
         grafik
             .frame(height: normalize(240))
             .overlay { bantKatmani }
+            .overlay { SKTrainDikeyKatmani(dikeyler: dikeyler, cevirici: aktifCevirici, tetik: (mumlar.last?.openTime ?? 0) + Double(mumlar.count)) }
             // Brif 545 · 544 denetimi K1: bant yalnız tikte ölçülüyordu → boyut değişiminde (döndürme, yan panel)
             // bayat kalıyordu. Boyut değişince LWC yeniden yerleşir; ölçüm bir runloop sonra (ölçek oturduktan sonra).
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in
