@@ -116,9 +116,15 @@ final class Grafik544Olcum: XCTestCase {
         sleep(10)
         kaydet(app, "\(ad)-0")
         let yer = dil == "tr" ? "fiyat" : "price"
-        let alanlar = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", yer)).allElementsBoundByIndex
+        // 544-b d1: alan yüzen sekme çubuğunun ALTINDA «hittable» görünür ama dokunuş çubuğa gider
+        // (00:21 koşusu: SIGNAL şeridi formu ~80 pt itti, TP dokunuşu sekmeyi açtı). Alan çubuğun üstüne
+        // gelene dek kaydırılır; sorgu her turda tazelenir.
+        let ilkAlan = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", yer)).firstMatch
+        let ust = app.windows.firstMatch.frame.height - 220
         var n = 0
-        while alanlar.first.map({ !$0.isHittable }) ?? true, n < 10 { app.swipeUp(velocity: .slow); n += 1 }
+        while (!ilkAlan.exists || !ilkAlan.isHittable || ilkAlan.frame.maxY > ust) && n < 12 {
+            app.swipeUp(velocity: .slow); n += 1
+        }
         let a2 = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", yer)).allElementsBoundByIndex
         guard a2.count >= 2, let tp = ortam["SK_TP"], let sl = ortam["SK_SL"] else {
             print("=== GRAFIK544 \(ad) ölçülemedi: TP/SL alanı \(a2.count) ==="); return
