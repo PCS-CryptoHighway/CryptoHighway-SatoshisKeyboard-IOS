@@ -6,8 +6,8 @@
 //  `SKKalipTpSlTur` P01 kipinin parçaları; P05 kipi bu dosyayı çağırmaz.
 //   · 10 tur izi (1.1, pilot P01-T024:23-27 · :612-615): 14 pt daireler, sefer
 //     uzunluğu sunucunun `hedefTur`u. Kazanç (net > 0) veri dolu · kayıp (net ≤ 0,
-//     pilot `r.pnl>0?'w':'l'`) zarar dolu · açık tur veri çerçeve + %30 dolgu +
-//     nabız 1,4 s · boş çizgi çerçeve. Yalnız KAPANDI turlar iz doldurur (Server
+//     pilot `r.pnl>0?'w':'l'`) zarar dolu · açık tur veri çerçeve + %30 dolgu
+//     (STATİK — HAREKET) · boş çizgi çerçeve. Yalnız KAPANDI turlar iz doldurur (Server
 //     `bitenTur` yalnız KAPANDI'yı sayar; VOID tur izde yer almaz — pilot aynı).
 //   · Bilet çubuğu (1.6, :28-34 · :675-681): SL─giriş─TP, sol pay zarar %35, sağ
 //     pay amber %35, giriş işareti veri 2 pt, canlı fiyat işareti metin 3 pt,
@@ -23,10 +23,12 @@
 //  konuma yerleştirmek) ve zaman farkı (saat birimi; para değil) var.
 //
 //  ═══ HAREKET ══════════════════════════════════════════════════════════════
-//  Açık tur nabzı `AmbientBreath` sürücüsünden (tavanlı 20 fps, kapılı: Reduce
-//  Motion · Düşük Güç · ambient ayarı · ekranda · önde → TimelineView durur,
-//  dairenin statik hâli). Kapı saf tabloda (`nabizAcik`). Pilot opaklığı
-//  1 → 0,25 → 1 (`@keyframes nabiz{50%{opacity:.25}}`).
+//  YOK. Pilot açık daireyi `@keyframes nabiz 1.4s` ile nabızlatır; iOS'ta ekranın
+//  tek nabzı oynatıcı başlığındaki LIVE rozetidir (`SKDersOynatici` ›
+//  `train.oynatici.nabiz`) — ikinci `AmbientBreath` aynı ekrana ikinci 20 fps
+//  sürücü kurar (547 iniş denetimi D1). Açık daire bu yüzden STATİK iner (çerçeve +
+//  %30). Açık istisna (DURUM): 543-b ortak `AmbientNabiz` inince 547-b iz nabzını
+//  o tek sürücüye bağlar (pilot 1,4 s).
 //
 //  ═══ SES ══════════════════════════════════════════════════════════════════
 //  Bu parçalar ses çalmaz: tur aç `action`/`tradeOpen` oynatıcının `turAc`ında,
@@ -77,19 +79,6 @@ enum SKP01Sunum {
 
     /// Pilot `color-mix(var(--data) 30%, transparent)`.
     static let acikDolgu = 0.3
-    /// Pilot `animation: nabiz 1.4s infinite`.
-    static let nabizPeriyodu = 1.4
-    /// Pilot `@keyframes nabiz{50%{opacity:.25}}`.
-    static let nabizEnAz = 0.25
-
-    /// Nabız yalnız açık turda ve hareket kapısı açıkken (kapalı → statik daire).
-    static func nabizAcik(_ iz: Iz, hareket: Bool) -> Bool { iz == .acik && hareket }
-
-    /// Nabız fazı (0…1, 0,5 dinlenme — `AmbientBreath`) → opaklık: faz 1 tam, faz 0 pilotun 0,25'i.
-    static func nabizOpakligi(faz: Double) -> Double {
-        let f = min(1, max(0, faz))
-        return nabizEnAz + (1 - nabizEnAz) * f
-    }
 
     // MARK: Bilet çubuğu (1.6)
 
@@ -190,14 +179,9 @@ struct SKP01TurIzi: View {
 
     var body: some View {
         HStack(spacing: normalizeWidth(6)) {
+            // Açık daire statik (ekranın tek nabzı LIVE rozeti — HAREKET).
             ForEach(Array(izler.enumerated()), id: \.offset) { _, iz in
-                if SKP01Sunum.nabizAcik(iz, hareket: EffectsSettings.motionOn) {
-                    AmbientBreath(screenKey: "train.p01.iz.nabiz", period: SKP01Sunum.nabizPeriyodu) { faz in
-                        daire(iz).opacity(SKP01Sunum.nabizOpakligi(faz: faz))
-                    }
-                } else {
-                    daire(iz)
-                }
+                daire(iz)
             }
         }
         .accessibilityElement(children: .ignore)

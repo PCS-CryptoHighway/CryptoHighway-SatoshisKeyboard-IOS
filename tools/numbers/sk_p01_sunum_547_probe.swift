@@ -1,5 +1,5 @@
 // sk_p01_sunum_547_probe — `sk_p01_sunum_547_guard`ın derlediği sınav (Brif 547). Nöbet değildir.
-// Girdi (argv[1]): JSON { turIzi, izGorunumu, nabiz, nabizOpakligi, bilet, tus, gecen } (vakalar nöbette).
+// Girdi (argv[1]): JSON { turIzi, izGorunumu, bilet, tus, gecen } (vakalar nöbette).
 // Çıktı: JSON — saf katmanın (`SKP01Sunum`) gerçek cevabı. Karşılaştırma nöbette (beklenen tablo elle).
 
 import Foundation
@@ -32,11 +32,7 @@ struct Probe {
             let x = SKP01Sunum.izGorunumu(SKP01Sunum.Iz(rawValue: a)!)
             return [x.dolgu?.rawValue ?? NSNull(), yuvarla(x.dolguOpakligi), x.cerceve.rawValue]
         }
-        c["nabiz"] = (g["nabiz"] as! [[Any]]).map { v in
-            SKP01Sunum.nabizAcik(SKP01Sunum.Iz(rawValue: v[0] as! String)!, hareket: v[1] as! Bool)
-        }
-        c["nabizOpakligi"] = (g["nabizOpakligi"] as! [Double]).map { yuvarla(SKP01Sunum.nabizOpakligi(faz: $0)) }
-        c["sabit"] = [yuvarla(SKP01Sunum.nabizPeriyodu), yuvarla(SKP01Sunum.nabizEnAz), yuvarla(SKP01Sunum.acikDolgu)]
+        c["sabit"] = [yuvarla(SKP01Sunum.acikDolgu)]
         c["bilet"] = (g["bilet"] as! [[Any]]).map { v -> Any in
             guard let b = SKP01Sunum.bilet(giris: n(v[0]), tp: n(v[1]), sl: n(v[2]), fiyat: n(v[3])) else { return NSNull() }
             return [yuvarla(b.slPayi), yuvarla(b.giris), j(b.fiyat)]

@@ -89,7 +89,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             }
             switch kip {
             case .p01(let izgara):
-                // Brif 547: fikstür önizlemesi kartın YERİNE (ekranda tek nabız sürücüsü — `AmbientGate` tekilliği).
+                // Brif 547: fikstür önizlemesi kartın YERİNE (ekranda tek P01 izi).
                 #if DEBUG
                 if SKP01Onizleme.acik { SKP01Onizleme() } else { p01Karti(izgara) }
                 #else

@@ -29,6 +29,17 @@ bu, sahte kıtlık ile aynı sınıftan bir dürüstlük ihlalidir.
   Y2  YASAK YÜZEY: yasak dosyalarda sürücü ÇAĞRISI yoktur (yorumda anılmak
       SAYILMAZ — bu depo yasaklarını yorumda yazar).
   Y3  VAKUM: sürücü dosyası yok, izinli küme boş ya da ağaç budanmışsa KIRMIZI.
+  Y4  DEĞİŞKENLİ ANAHTAR (547 iniş D1, 2026-11-01): `screenKey:` bir dize değil
+      bir ad ise (rozetin `nabizAnahtari`, sunum ⓘ'sinin `anahtar`ı) Y1'in regex'i
+      onu GÖRMÜYORDU — «ekranın tek nabzı» ölçülmüyor, varsayılıyordu. Değişkenli
+      çağrı yalnız kayıtlı (dosya, ad) çiftlerinde ve kayıtlı sayıda olur; LIVE
+      rozetinin nabzı (`SKCanliRozeti(… nabiz: true …)`) yalnız izinli rozet
+      anahtarlarıyla kurulur.
+  Y5  EKRAN BAŞINA BİR (Train oynatıcısı): `SK/Train/` altındaki bütün dosyalar
+      tek ekrandır (oynatıcı + kalıp kartları); orada nabız sürücüsü (dize ya da
+      değişkenli `AmbientBreath` · nabızlı rozet) TAM BİR tanedir — başlığın LIVE
+      rozeti `train.oynatici.nabiz`. P01 açık daire statiktir (açık istisna DURUM:
+      543-b ortak `AmbientNabiz` inince 547-b tek sürücüye bağlar).
 """
 import re
 import sys
@@ -52,11 +63,21 @@ IZINLI = {
     "sk.klavye.envanter",    # Inventory (kart · raf · ItemStage)
     "sk.klavye.ors",         # Quantum Reforge
     "sk.klavye.karne",       # DEBUG karne kancası `-skKlavyeKademe`
-    # Brif 547 (R3 I5 · R3-PLAN 1.1, orkestra 938ef051): P01 açık turun izi — pilot P01-T024:27 `.dots i.o` nabız
-    # 1,4 s (pilot bağlar). Dekor değil SİNYAL: yalnız süren tur varken ve ekranda tek daire (`sk_p01_sunum_547_guard`
-    # tek sürücü yasası); kapılar sürücünün (Reduce Motion · Düşük Güç · önde · ekranda). `SKCanliRozeti` LIVE nabzının emsali.
-    "train.p01.iz.nabiz",
 }
+
+# Y4 · değişkenli anahtarlı sürücü çağrıları — (dosya, ad) → çağrı sayısı.
+DEGISKEN_CAGRI = {
+    ("SKCanliRozeti.swift", "nabizAnahtari"): 1,   # LIVE noktası (ekran başına bir rozet)
+    ("SKSunumPaneli.swift", "anahtar"): 2,         # sunum ⓘ modu: arka dolgu + halka (UUID'li anahtar)
+}
+# LIVE rozeti nabzının izinli anahtarları (varsayılan `sk.terminal.canli`).
+ROZET_VARSAYILAN = "sk.terminal.canli"
+IZINLI_ROZET = {
+    "sk.terminal.canli",       # Terminal kökü
+    "train.oynatici.nabiz",    # Train oynatıcı başlığı — Train ekranının TEK nabzı
+}
+# Y5 · tek ekran sayılan ağaç ve orada beklenen tek sürücü.
+EKRAN_TEK = {"CryptoHighway/SK/Train/": "train.oynatici.nabiz"}
 
 # Yasak yüzeyler — dosya adıyla. Doktrin "top nav · tab bar · sheet'ler ·
 # scroll satırı · LFA tap zone" diyor; ölçülebilir çapası bu dosyalardır.
@@ -70,6 +91,9 @@ YASAK_DOSYA = {
 YASAK_KLASOR = ("NewComponents/Sheets",)
 
 CAGRI = re.compile(r"\bAmbientBreath\s*\(\s*screenKey:\s*\"([^\"]+)\"")
+DEGISKEN = re.compile(r"\bAmbientBreath\s*\(\s*screenKey:\s*([A-Za-z_][\w.]*)")
+HER_CAGRI = re.compile(r"\bAmbientBreath\s*\(")
+ROZET = re.compile(r"\bSKCanliRozeti\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
 
 
 def kodu_ayikla(metin: str) -> str:
@@ -100,11 +124,43 @@ def main() -> int:
         return 2
 
     ihlal, bulunan = [], []
+    degisken = {}
+    ekran = {k: [] for k in EKRAN_TEK}
     for p in dosyalar:
         if p.name == SURUCU.name:
             continue
         kod = kodu_ayikla(p.read_text(encoding="utf-8"))
         goreli = str(p.relative_to(KOK))
+        satir_no = lambda i: kod[:i].count("\n") + 1
+
+        # ═══ Y4 · DEĞİŞKENLİ ANAHTAR ═════════════════════════════════════
+        for m in DEGISKEN.finditer(kod):
+            ad = m.group(1)
+            degisken[(p.name, ad)] = degisken.get((p.name, ad), 0) + 1
+            if (p.name, ad) not in DEGISKEN_CAGRI:
+                ihlal.append("%s:%d — değişkenli anahtarla sürücü (`screenKey: %s`) kayıtlı değil: "
+                             "dize anahtarı izinli kümeden ölçülür, adı ölçülemez." % (goreli, satir_no(m.start()), ad))
+        for m in HER_CAGRI.finditer(kod):
+            if not CAGRI.match(kod, m.start()) and not DEGISKEN.match(kod, m.start()):
+                ihlal.append("%s:%d — `AmbientBreath(` anahtarı okunamıyor (screenKey: dize ya da ad değil)"
+                             % (goreli, satir_no(m.start())))
+        rozetler = []
+        for m in ROZET.finditer(kod):
+            arg = m.group(1)
+            if not re.search(r"\bnabiz:\s*true\b", arg):
+                continue
+            a = re.search(r'nabizAnahtari:\s*"([^"]+)"', arg)
+            anahtar = a.group(1) if a else ROZET_VARSAYILAN
+            rozetler.append((satir_no(m.start()), anahtar))
+            if anahtar not in IZINLI_ROZET or re.search(r"nabizAnahtari:\s*[^\s\"]", arg):
+                ihlal.append("%s:%d — LIVE rozeti nabzı izinli rozet anahtarıyla değil (`%s`; izinli: %s)"
+                             % (goreli, satir_no(m.start()), anahtar, " · ".join(sorted(IZINLI_ROZET))))
+
+        # ═══ Y5 · EKRAN BAŞINA BİR ═══════════════════════════════════════
+        for kok in EKRAN_TEK:
+            if goreli.startswith(kok):
+                ekran[kok] += ["%s:%d %s" % (goreli, satir_no(m.start()), "AmbientBreath") for m in HER_CAGRI.finditer(kod)]
+                ekran[kok] += ["%s:%d rozet %s" % (goreli, s_, k_) for s_, k_ in rozetler]
         for m in CAGRI.finditer(kod):
             anahtar = m.group(1)
             satir = kod[:m.start()].count("\n") + 1
@@ -131,6 +187,15 @@ def main() -> int:
                     "geri gelir — sürücünün var oluş sebebi buydu."
                     % (goreli, satir, anahtar, " · ".join(sorted(IZINLI))))
 
+    for ciftt, n in DEGISKEN_CAGRI.items():
+        if degisken.get(ciftt, 0) != n:
+            ihlal.append("değişkenli sürücü %s · `%s`: %d çağrı, kayıtlı %d"
+                         % (ciftt[0], ciftt[1], degisken.get(ciftt, 0), n))
+    for kok, bek in EKRAN_TEK.items():
+        if len(ekran[kok]) != 1 or ("rozet " + bek) not in ekran[kok][0]:
+            ihlal.append("%s tek ekran: %d nabız sürücüsü (tam 1 olmalı — LIVE rozeti `%s`): %s"
+                         % (kok, len(ekran[kok]), bek, " · ".join(ekran[kok]) or "yok"))
+
     if ihlal:
         print("🔴 NEFES YERLEŞİMİ KAYMIŞ — %d kusur" % len(ihlal))
         for i in ihlal:
@@ -146,9 +211,11 @@ def main() -> int:
               "'dünya açık' kanıtı orada susmuştur.")
         return 1
 
-    print("✅ NEFES YERLEŞİMİ DOĞRU — %d sürücü, ikisi de izinli yüzeyde "
-          "(%s) · yasak yüzeylerde 0 · %d dosya tarandı (yorumlar SOYULDU)"
-          % (len(bulunan), " · ".join(sorted(IZINLI)), len(dosyalar)))
+    print("✅ NEFES YERLEŞİMİ DOĞRU — %d sürücü izinli yüzeyde "
+          "(%s) · değişkenli %d kayıtlı · Train ekranında tek nabız (%s) · yasak yüzeylerde 0 · "
+          "%d dosya tarandı (yorumlar SOYULDU)"
+          % (len(bulunan), " · ".join(sorted(IZINLI)), sum(degisken.values()),
+             " · ".join(EKRAN_TEK.values()), len(dosyalar)))
     return 0
 
 

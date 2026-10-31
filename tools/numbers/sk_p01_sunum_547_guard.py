@@ -10,14 +10,15 @@
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   D  DAVRANIŞ (swiftc) — tur izi (net > 0 kazanç, ≤ 0 kayıp — pilot `r.pnl>0?'w':'l'` · açık tur ilk boş yere ·
      `n`i aşan kapanış yok) · iz görünümü (kazanç veri dolu · kayıp zarar dolu · açık veri çerçeve + %30 ·
-     boş çizgi) · nabız kapısı (yalnız açık + hareket) + opaklık 0,25…1 + periyot 1,4 · bilet (SL payı,
+     boş çizgi; açık daire STATİK — 547 iniş D1, açık istisna DURUM) · bilet (SL payı,
      giriş, fiyat kırpılır, SL < giriş < TP değilse yok) · tuş (açık tur önce · sefer bitti · hedef dolu ·
      CONNECTING · OFFLINE · 429 başlatır · kalıcı hata kapalı · sıra bitenTur + 1 · yalnız başlat basılır) ·
      geçen süre aşağı yuvarlanır, negatif 0.
   K  KABLO — `SKKalipTpSlTur` P01 kipi saf tabloyu çağırır (iz yalnız KAPANDI netlerinden · bilet üç kaynaktan ·
      tuş · büyük canlı fiyat OFFLINE soluk «—» · bekleyen karakter satırı); P05 kartı `SKP01` adını taşımaz;
-     parçalar nabzı `AmbientBreath` (kapılı, tavanlı) ile sürer, çıplak `TimelineView(.animation)` ve
-     `repeatForever` yok; tuş basılabilirliği saf tablodan; geçen süre `SKM3Bicim.gecen` (defter SÜRE ile tek).
+     ekranın tek nabzı oynatıcının LIVE rozetidir: P01 parçaları nabız sürücüsü kurmaz (`AmbientBreath` ·
+     `AmbientNabiz` · `TimelineView(.animation)` · `repeatForever` · `train.p01.iz.nabiz` yok; açık daire
+     statik çerçeve + %30 — 543-b ortak sürücü inince 547-b bağlar); tuş basılabilirliği saf tablodan; geçen süre `SKM3Bicim.gecen` (defter SÜRE ile tek).
   S  SÖZLÜK — dosyaların kullandığı her `sk.train.p01.*` anahtarı EN ve TR'de var, TR ≠ EN.
   R  SUNUCU — `tp-sl-tur.ts` P01 sonucu `entry` · `tp` · `sl` + ortak `cikis` · pozisyon `girisMs`; `train.schema.ts`
      `girisMs` · `hedefTur` · `bitenTur`; `kalip.arayuz.ts` `bitenTur` yalnız KAPANDI'da artar.
@@ -51,8 +52,6 @@ GIRDI = {
     "turIzi": [[10, [120, -80, 0], True], [10, [], False], [10, [1] * 10, True], [3, [5, 6, 7, 8], False],
                [0, [], True], [5, [-1], True]],
     "izGorunumu": ["bos", "kazanc", "kayip", "acik"],
-    "nabiz": [["acik", True], ["acik", False], ["kazanc", True], ["bos", True]],
-    "nabizOpakligi": [0.0, 0.5, 1.0, 2.0, -1.0],
     "bilet": [[100.0, 102.0, 99.0, 101.2], [100.0, 101.0, 98.0, 101.0], [100.0, 102.0, 99.0, 50.0],
               [100.0, 102.0, 99.0, None], [100.0, 99.0, 101.0, 100.0], [None, 102.0, 99.0, 100.0],
               [100.0, 102.0, 99.0, 200.0], [100.0, 100.0, 99.0, 100.0]],
@@ -76,9 +75,7 @@ K, L, A, O = "kazanc", "kayip", "acik", "bos"
 BEKLENEN = {
     "turIzi": [[K, L, L, A] + [O] * 6, [O] * 10, [K] * 10, [K, K, K], [], [L, A, O, O, O]],
     "izGorunumu": [[None, 0, "cizgi"], ["veri", 1, "veri"], ["zarar", 1, "zarar"], ["veri", 0.3, "veri"]],
-    "nabiz": [True, False, False, False],
-    "nabizOpakligi": [0.25, 0.625, 1, 1, 0.25],
-    "sabit": [1.4, 0.25, 0.3],
+    "sabit": [0.3],
     "bilet": [[0.3333, 0.3333, 0.7333], [0.6667, 0.6667, 1], [0.3333, 0.3333, 0], [0.3333, 0.3333, None],
               None, None, [0.3333, 0.3333, 1], None],
     "tus": [["baslat", 1, True], ["acik", 4, 1730000000000, False], ["seferBitti", False], ["seferBitti", False],
@@ -142,7 +139,7 @@ def davranis(yasa: dict[str, list[str]], parca: str) -> int:
         gercek = json.loads(k.stdout)
     for i, iz in enumerate(gercek.get("turIzi") or []):
         if iz.count("acik") > 1:
-            yasa["D"].append(f"turIzi[{i}]: {iz.count('acik')} açık daire (tek nabız sürücüsü: en çok 1)")
+            yasa["D"].append(f"turIzi[{i}]: {iz.count('acik')} açık daire (açık tur tek: en çok 1)")
     vaka = 0
     for ad, bek in BEKLENEN.items():
         g = gercek.get(ad)
@@ -197,9 +194,7 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str) -> None:
         yasa["K"].append("P05 kartı SKP01 parçası çağırıyor (546 sınırı)")
     p = yorumsuz(parca)
     for ad, c in {
-        "nabız AmbientBreath (kapılı, tavanlı)": 'AmbientBreath(screenKey: "train.p01.iz.nabiz", period: SKP01Sunum.nabizPeriyodu) { faz in',
-        "nabız kapısı saf tablodan": "if SKP01Sunum.nabizAcik(iz, hareket: EffectsSettings.motionOn) {",
-        "nabız opaklığı saf tablodan": "daire(iz).opacity(SKP01Sunum.nabizOpakligi(faz: faz))",
+        "açık daire statik (iz yalnız daire)": "ForEach(Array(izler.enumerated()), id: \\.offset) { _, iz in\n                daire(iz)\n            }",
         "iz 14 pt": "static let cap: CGFloat = 14",
         "SL payı zarar %35": ".fill(SKTrainRolSunum.renk(.sl).opacity(0.35))",
         "TP payı amber %35": ".fill(SKTrainRolSunum.renk(.tp).opacity(0.35))",
@@ -212,20 +207,20 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str) -> None:
     }.items():
         if p.count(c) != 1:
             yasa["K"].append(f"SKP01Parcalari {ad}: çapa {p.count(c)} (1 olmalı) — {c[:70]}")
-    # TEK NABIZ SÜRÜCÜSÜ (543-T8 dersi · AmbientGate DEBUG tekilliği; 547 ilk fikstür koşusu önizleme + gerçek açık turla
-    # düştü): ürün yolunda P01 izi ekranda bir kez kurulur, önizleme kartın YERİNE geçer, anahtar depoda tek.
+    # EKRANIN TEK NABZI (543-T8 dersi · 547 iniş D1: oynatıcı başlığı LIVE rozeti `train.oynatici.nabiz` zaten bir
+    # AmbientBreath; P01 ikincisini kuramaz). Ürün yolunda P01 izi bir kez kurulur, önizleme kartın YERİNE geçer.
     if t.count("SKP01TurIzi(") != 1:
-        yasa["K"].append(f"SKKalipTpSlTur SKP01TurIzi {t.count('SKP01TurIzi(')} kez kuruluyor (tek nabız sürücüsü: 1)")
+        yasa["K"].append(f"SKKalipTpSlTur SKP01TurIzi {t.count('SKP01TurIzi(')} kez kuruluyor (tek iz: 1)")
     if t.count("if SKP01Onizleme.acik { SKP01Onizleme() } else { p01Karti(izgara) }") != 1 or t.count("SKP01Onizleme()") != 1:
-        yasa["K"].append("P01 fikstür önizlemesi kartın yerine geçmiyor (iki nabız sürücüsü)")
-    if p.count('"train.p01.iz.nabiz"') != 1:
-        yasa["K"].append("P01 nabız anahtarı tek yerde değil")
-    diger = [f.name for f in UYG.rglob("*.swift") if f != PARCA and '"train.p01.iz.nabiz"' in f.read_text(encoding="utf-8", errors="ignore")]
+        yasa["K"].append("P01 fikstür önizlemesi kartın yerine geçmiyor (ekranda iki P01 izi)")
+    diger = [f.name for f in UYG.rglob("*.swift") if '"train.p01.iz.nabiz"' in yorumsuz(f.read_text(encoding="utf-8", errors="ignore"))]
     if diger:
-        yasa["K"].append(f"P01 nabız anahtarı başka dosyada da: {diger}")
-    for yasak in ("repeatForever", "TimelineView(.animation"):
+        yasa["K"].append(f"P01 iz nabız anahtarı geri geldi (ekranın tek nabzı LIVE rozeti): {diger}")
+    for yasak in ("AmbientBreath(", "AmbientNabiz", "repeatForever", "TimelineView(.animation", ".periodic("):
         if yasak in p:
-            yasa["K"].append(f"SKP01Parcalari {yasak} taşıyor (sürekli kare saati yok)")
+            yasa["K"].append(f"SKP01Parcalari {yasak} taşıyor (ekranın tek nabzı LIVE rozeti; açık daire statik)")
+    if "EffectsSettings" in p:
+        yasa["K"].append("SKP01Parcalari hareket kapısı taşıyor (açık daire statik — kapı yok)")
 
 
 def sozluk(yasa: dict[str, list[str]], *kaynaklar: str) -> int:

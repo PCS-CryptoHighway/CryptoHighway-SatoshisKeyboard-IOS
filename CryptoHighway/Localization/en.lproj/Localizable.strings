@@ -5322,7 +5322,7 @@
 "sk.train.p05.karakter.bekliyor" = "The sentence comes after %@ entries, from your own entries.";
 "sk.train.p01.vurdu" = "%@ HIT";
 "sk.train.p01.kilitli" = "LOCKED";
-/* R3 I5 · Brif 547 — P01 tuş metin hâlleri + bekleyen karakter satırı (pilot P01-T024 :188-189 · :646-648 · :721-722 baytları): TR Onay 186 (orkestra 938ef051; bağımsız TR okuması iniş denetiminde) */
+/* R3 I5 · Brif 547 — P01 tuş metin hâlleri + bekleyen karakter satırı (pilot P01-T024 :188-189 · :646-648 · :721-722 baytları): TR Onay 186 ONAY (orkestra 938ef051; bağımsız okuma `DENETIM-TR-ONAY-186-2026-11-01.md` TR ONAY · EN ONAY) */
 "sk.train.p01.tus.baslat" = "START ROUND %@";
 "sk.train.p01.tus.acik" = "ROUND %1$@ OPEN · %2$@";
 "sk.train.p01.tus.bitti" = "CAMPAIGN DONE";
