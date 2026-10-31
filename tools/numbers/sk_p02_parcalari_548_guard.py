@@ -21,7 +21,8 @@
      sabitine düşer — 544 K2: her teklifte yeni WKWebView yok) ve açık işlem çizgileri tek seviye tablosundan
      (`SKTrainRolSunum.seviyeCizgisi` giriş/tp/sl); (f) mini kart + sonuç dizisi + son sinyal satırı bağlı;
      (g) P02 karnesi `varMi`de ve iflas rozeti zarar + `sk.train.p02.seferBitti`; bekleyen `.karakter` satırı
-     `SKKarakterSatiri` ile, yalnız `ACIK`ta; `SKKarne` eksene dersin `TOTAL`ını verir.
+     `SKKarakterSatiri` ile, yalnız `ACIK`ta; `SKKarne` eksene dersin `TOTAL`ını verir; (h) `SKRozet.sembol` varsayılan nil ve
+     sembol dalları çıkarılınca gövde a086315f'tekiyle birebir (bugünkü rozet aynı).
   V1 VAKUM — kaynaklar okunur, fikstür ≥ 5 karne, Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_p02_parcalari_548_guard.py · Mutasyon: `sk_p02_parcalari_548_mutasyon.py` (nöbet değildir).
 """
@@ -209,6 +210,61 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
         yasa["K"].append("(g) P02 karnesinde `SKKarakterSatiri` tek değil (bitiş cümlesi SKKarne'nin)")
 
 
+# K (h) SKRozet `sembol` eki (Brif 548 · orkestra ONAY): sembol dalları çıkarılınca gövde a086315f'teki gövdeyle birebir.
+ROZET = UYG / "SK" / "Bilesen" / "SKRozet.swift"
+ROZET_SEMBOL_DALI = """
+            if let sembol {
+                Image(systemName: sembol)
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+                    .accessibilityHidden(true)
+            }"""
+ROZET_KANON = """
+    var body: some View {
+        HStack(spacing: normalize(4)) {
+            if nokta {
+                Circle().fill(renk).frame(width: normalize(6), height: normalize(6))
+            }
+            RDLCarpanliMetin(metin)
+                .rdlYazi(.rozet)
+                .skTekSatir()
+        }
+        .foregroundStyle(bicim == .dolgu ? murekkep : renk)
+        .rdlTusIcBoslugu(.rozet, 6)
+        .frame(height: RDLOlcu.rozetYuksekligi)
+        .background(bicim == .dolgu ? renk : .clear,
+                    in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
+        .overlay {
+            if bicim == .cerceve {
+                RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+                    .stroke(renk.opacity(0.6), lineWidth: 1)
+            }
+        }
+        .fixedSize()
+    }"""
+
+
+def rozet(yasa: dict[str, list[str]]) -> None:
+    r = d534.yorumsuz(oku(ROZET, yasa))
+    if not re.search(r"^    var sembol: String\? = nil$", r, re.M):
+        yasa["K"].append("(h) SKRozet `sembol` varsayılanı nil değil (bugünkü rozet değişir)")
+        return
+    govde = d534.blok(r, "    var body: some View") or ""
+    duz = lambda t: " ".join(t.split())
+    g = duz(govde)
+    if duz(ROZET_SEMBOL_DALI) not in g:
+        yasa["K"].append("(h) SKRozet sembol dalı tablodaki biçimde değil")
+        return
+    g = g.replace(duz(ROZET_SEMBOL_DALI), "", 1)
+    m = re.search(r"if !metin\.isEmpty \|\| sembol == nil \{ (RDLCarpanliMetin\(metin\) \.rdlYazi\(\.rozet\) \.skTekSatir\(\)) \}", g)
+    if not m:
+        yasa["K"].append("(h) SKRozet metni `sembol == nil` iken koşulsuz çizilmiyor")
+        return
+    g = " ".join((g[:m.start()] + m.group(1) + g[m.end():]).split())
+    if g != duz(ROZET_KANON):
+        yasa["K"].append("(h) SKRozet gövdesi sembol eki dışında a086315f'ten farklı (bugünkü rozet bayt bayt aynı kalmalı)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     try:
@@ -224,6 +280,7 @@ def main() -> int:
         return 2
     fikstur(yasa, sunucu)
     kapi(yasa, ham, saf)
+    rozet(yasa)
     probe(yasa, saf)
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:

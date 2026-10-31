@@ -29,6 +29,9 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: dip etiketi null yolu · di
   M23 F1 · fikstüre Server'da olmayan alan girdi
   M24 V1 · fikstürden null yolu vakası düştü (kapsam daralır)
   M25 K  · SKKarne eksene TOTAL vermiyor
+  M26 K  · SKRozet sembol varsayılanı dolu (bugünkü rozet değişir)
+  M27 K  · SKRozet metni koşula bağlandı
+  M28 K  · SKRozet gövdesi sembol eki dışında değişti
 
 Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
@@ -51,6 +54,7 @@ PARCA = TRAIN / "SKP02Parcalari.swift"
 SINYAL = TRAIN / "Kalip" / "SKKalipSinyal.swift"
 KARNE = TRAIN / "SKKalipKarnesi.swift"
 SKKARNE = TRAIN / "SKKarne.swift"
+ROZET = KOK / "CryptoHighway" / "SK" / "Bilesen" / "SKRozet.swift"
 FIKSTUR = Path(__file__).with_name("sk_p02_parcalari_548_fikstur.json")
 
 
@@ -108,6 +112,9 @@ MUTASYONLAR = [
     ("M22 k5 96 pt", "K", KARNE, "? 96 : 140)", "? 96 : 96)"),
     ("M25 eksen TOTAL'sız", "K", SKKARNE, "SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]))",
      "SKKalipKarnesi(dersId: id, karne: k)"),
+    ("M26 rozet sembol varsayılanı dolu", "K", ROZET, "    var sembol: String? = nil", '    var sembol: String? = "circle"'),
+    ("M27 rozet metni sembolle de gizli", "K", ROZET, "if !metin.isEmpty || sembol == nil {", "if sembol == nil {"),
+    ("M28 rozet gövdesi değişti", "K", ROZET, ".stroke(renk.opacity(0.6), lineWidth: 1)", ".stroke(renk.opacity(0.5), lineWidth: 1)"),
     ("M23 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
     ("M24 null vakası düştü", "V1", FIKSTUR, fikstur_degistir(null_vakasi_dus), None),
 ]
