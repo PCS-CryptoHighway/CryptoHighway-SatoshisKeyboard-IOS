@@ -782,7 +782,12 @@ final class MainFlowRouter: ObservableObject {
     func pushSkTrainYollar(cipa: String? = nil) { triggerNavLoading(); activePath.append(.skTrainYollar(cipa: cipa)) }
     func pushSkTrainIlerleme() { triggerNavLoading(); activePath.append(.skTrainIlerleme) }
     /// TI-2: oynatıcı ders kartından itilir (`SKDersKarti`; TI-0 sapma (a)).
-    func pushSkTrainDers(id: String) { triggerNavLoading(); activePath.append(.skTrainDers(id: id)) }
+    /// Aynı dersin oynatıcısı üst üste itilmez (543-T8: çift itiş = iki oynatıcı, iki nabız, iki `GET /sefer`).
+    func pushSkTrainDers(id: String) {
+        if case let .skTrainDers(mevcut) = activePath.last, mevcut == id { return }
+        triggerNavLoading()
+        activePath.append(.skTrainDers(id: id))
+    }
 
     /// M2 PACKS — Keyboard › Workshop › PACKS (I3-b).
     func pushSKPaketler() {

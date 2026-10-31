@@ -28,6 +28,12 @@
      `canliBaslik` = `SKCanliRozeti` (nabızlı, tek) + `SKSanalDolarRozeti`, kaynak `SKTerminalBeslemeOkuyucu` (Coins ile
      aynı); (e) `SKYuzeyKarti` varsayılanı değişmedi: `vurgu: Color? = nil` ve vurgu katmanı çıkarılınca gövde a6812ae1
      gövdesiyle bayt bayt aynı; (f) `SKOlcekCubugu` oranı yalnız saf kuraldan, hareket `RDLMotion.honest` kapısından.
+  B  BASIŞ (543-T8, 2026-10-31 · DEBUG çöküşü `AmbientGate` «ekran başına BİR sürücü», ölçüldü) — START tek dokunuşta
+     İKİ kez itiyordu: SwiftUI hızlı dokunuşta `action`ı `isPressed`ten ÖNCE verir, eski mandal yalnız «basış önce»
+     sırasını yutuyordu → yol `[P01, P01]`, iki oynatıcı, iki nabız (Release'te iki sürücü + iki `GET /sefer`). Saf
+     `SKBasisKarari` (kesilip swiftc'de) olay dizileriyle: iki kaynak hangi sırayla gelirse gelsin bir dokunuş = bir
+     ateş; iki dokunuş = iki ateş; yalnız-eylem (VoiceOver) ateşler. Kablo: mandalın iki girişi de önce `karar.gecer(` sorar,
+     zamanlamaya bağlı sıfırlama görevi (`birakildi` · `Task`) yok; `pushSkTrainDers` aynı dersi üst üste itmez.
   V1 VAKUM — kaynaklar, pilot, Server okunur, kesimler bulunur; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_ortak_roller_543_guard.py · Mutasyon: `sk_ortak_roller_543_mutasyon.py` (nöbet değildir).
 """
@@ -58,15 +64,18 @@ KARNE = SK / "Train/SKKarne.swift"
 OYNATICI = SK / "Train/SKDersOynatici.swift"
 COINS = SK / "Coin/SKCoinsGovdesi.swift"
 MODEL = SK / "Train/SKTrainModelleri.swift"
+TUS = SK / "Bilesen/SKAksiyonTusu.swift"
+ROUTER = UYG / "Routing/MainFlowRouter.swift"
 PROBE = BURASI / "sk_ortak_roller_543_probe.swift"
 FIKSTUR = BURASI / "sk_ortak_roller_543_fikstur.json"
 PILOT = Path(os.environ.get("SK_PILOT_KOK") or KOK.parent / "icerik" / "pilotlar")
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
-KESIM = [(KARAKTER, "enum SKKarakterGelisi"), (OLCEK, "enum SKOlcekOlcusu"), (MODEL, "enum SKTrainKalip")]
+KESIM = [(KARAKTER, "enum SKKarakterGelisi"), (OLCEK, "enum SKOlcekOlcusu"), (MODEL, "enum SKTrainKalip"),
+         (TUS, "struct SKBasisKarari")]
 SRV_KAYIT = "src/features/sk-train/kalip.kayit.ts"
 SRV_DERS = "src/content/sk/train/dersler/{}.json"
 DERSLER = ("P01", "P02", "P03", "P04", "P05")
-YASALAR = ("D1", "D2", "P1", "F1", "K", "V1")
+YASALAR = ("D1", "D2", "P1", "F1", "K", "B", "V1")
 
 # K(e): a6812ae1'deki `SKYuzeyKarti.body` bloğunun sha256'sı (vurgu katmanı çıkarılınca bayt bayt aynı kalmalı).
 KART_GOVDE_TABANI = "5aa627c10f61a5d0f5c0855526b68ae1bb09aa3f88e37267011b84a2cb1c337d"
@@ -168,10 +177,10 @@ def probe(yasa: dict[str, list[str]]) -> None:
             cikti.replace(onbellek)
     kos = subprocess.run([str(onbellek), str(FIKSTUR)], capture_output=True, text=True, timeout=120)
     for l in kos.stdout.splitlines():
-        mm = re.match(r"\s*(D\d) (.*)", l)
+        mm = re.match(r"\s*(D\d|B) (.*)", l)
         if mm and mm.group(1) in yasa:
             yasa[mm.group(1)].append(mm.group(2))
-    if kos.returncode != 0 and not (yasa["D1"] or yasa["D2"]):
+    if kos.returncode != 0 and not (yasa["D1"] or yasa["D2"] or yasa["B"]):
         yasa["D1"].append(f"probe çöktü (çıkış {kos.returncode}): {kos.stderr.strip()[-200:]}")
     elif kos.returncode == 0 and "PROBE ✅" not in kos.stdout:
         yasa["V1"].append("probe hüküm satırı yok")
@@ -375,6 +384,45 @@ def kapi(yasa: dict[str, list[str]]) -> None:
             yasa["K"].append("(f) `SKOlcekCubugu`: `oran` saf kural dışında okunuyor")
 
 
+# ─── B · basış kablosu (543-T8) ─────────────────────────────────────────────
+
+MANDAL_BASIS = ["func basistan(_ eylem: () -> Void, haptik: Bool = true) {",
+                "guard karar.gecer(.basis, simdi: CACurrentMediaTime()) else { return }"]
+MANDAL_EYLEM = ["func eylemden(_ eylem: () -> Void, haptik: Bool = true) {",
+                "guard karar.gecer(.eylem, simdi: CACurrentMediaTime()) else { return }"]
+ROUTER_DERS = ["func pushSkTrainDers(id: String) {",
+               "if case let .skTrainDers(mevcut) = activePath.last, mevcut == id { return }",
+               "triggerNavLoading()", "activePath.append(.skTrainDers(id: id))"]
+
+
+def basis(yasa: dict[str, list[str]], fik: dict) -> None:
+    tus, rt = oku(TUS), oku(ROUTER)
+    mandal = blok(tus, "final class SKBasisMandali")
+    if not mandal:
+        yasa["V1"].append("kesim yok: `final class SKBasisMandali`")
+        return
+    m = maske(mandal)
+    for capa in (MANDAL_BASIS, MANDAL_EYLEM):
+        e = ardisik_satirlar(mandal, capa)
+        if e:
+            yasa["B"].append(f"mandal yalnız saf kararla ateşlemeli: `{e}` çapası ardışık değil")
+    if m.count("eylem()") != 2 or m.count("karar.gecer(") != 2:
+        yasa["B"].append(f"mandalda `eylem()` {m.count('eylem()')} · `karar.gecer(` {m.count('karar.gecer(')} (iki giriş: ikisi de 2)")
+    if "Task" in m or "birakildi" in maske(tus) or "basistaYandi" in maske(tus):
+        yasa["B"].append("zamanlamaya bağlı sıfırlama döndü (`Task` / `birakildi` / `basistaYandi`) — sıra varsayımı yasak")
+    for cap in ("mandal.basistan(basildi", "mandal.eylemden(basildi"):
+        if maske(tus).count(cap) != 1:
+            yasa["B"].append(f"`{cap}` {maske(tus).count(cap)} kez (iki kaynak da mandaldan geçmeli: 1)")
+    e = ardisik_satirlar(rt, ROUTER_DERS)
+    if e:
+        yasa["B"].append(f"`pushSkTrainDers` aynı dersi üst üste itiyor: `{e}` çapası ardışık değil")
+    ad = {o["ad"] for o in fik.get("basis", [])}
+    gerek = ("543-T8 olculen sira", "eski sira", "iki hizli dokunus · eylem once", "VoiceOver: yalniz eylem")
+    eksik = [g for g in gerek if not any(a.startswith(g) for a in ad)]
+    if eksik:
+        yasa["B"].append(f"fikstür kapsamı daraldı: {eksik}")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     try:
@@ -392,6 +440,7 @@ def main() -> int:
     pilot(yasa, fik)
     fikstur(yasa, fik, sunucu)
     kapi(yasa)
+    basis(yasa, fik)
     if yasa["V1"]:
         for s in yasa["V1"]:
             print(f"⚪ V1 {s}")
@@ -403,8 +452,8 @@ def main() -> int:
             print(f"🔴 {y} {s}")
         print(f"🔴 sk_ortak_roller_543_guard — {len(kirmizi)} ihlal")
         return 1
-    n = sum(len(fik[k]) for k in ("gelis", "karar", "oran", "boyut"))
-    print(f"✅ sk_ortak_roller_543_guard — {n} örnek (5 ders × açık/bitti · karar · oran · boyut) · pilot + Server çivili (D1 D2 P1 F1 K V1)")
+    n = sum(len(fik[k]) for k in ("gelis", "karar", "oran", "boyut", "basis"))
+    print(f"✅ sk_ortak_roller_543_guard — {n} örnek (5 ders × açık/bitti · karar · oran · boyut · basış) · pilot + Server çivili (D1 D2 P1 F1 K B V1)")
     return 0
 
 

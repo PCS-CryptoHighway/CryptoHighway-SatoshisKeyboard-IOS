@@ -28,7 +28,11 @@
 //  Bileşen bir `Button`dur (`tap_jesti_guard` mandalı oynamaz; VoiceOver'a
 //  düğme görünür). VoiceOver'ın çift dokunuşu `isPressed` üretmez, `action`
 //  üretir: `SKBasisMandali` o yolu da ateşler ama bir dokunuşu İKİ kez
-//  ateşlemez (basışta yandıysa `action` yutulur).
+//  ateşlemez — iki kaynaktan hangisi ÖNCE gelirse o ateşler, öteki yutulur
+//  (`SKBasisKarari`). ⚠ 543-T8 (2026-10-31, ölçüldü): hızlı dokunuşta SwiftUI
+//  `action`ı `isPressed` değişiminden ÖNCE verir; eski mandal yalnız «basış
+//  önce» sırasını yutuyordu → START iki kez itti (yol `[P01, P01]`), iki
+//  oynatıcının iki nabzı `AmbientGate` assert'ini düşürdü.
 //
 //  ═══ KAPALI TUŞ ═══════════════════════════════════════════════════════════
 //  `acik == false` → tuş %40 opak ve basılmaz (M0 `aria-disabled`, uyanış
@@ -175,29 +179,49 @@ private struct SKAksiyonTusuBoyuModifier: ViewModifier {
 
 // MARK: - Basış mandalı
 
-/// Bir dokunuş bir kez ateşler: basışta (`isPressed`) yandıysa bırakıştaki
-/// `action` yutulur; basış hiç görülmediyse (VoiceOver, donanım klavyesi)
-/// `action` ateşler. `@State`te durur; görünüm yeniden kurulsa da mandal kalır.
+/// Bir dokunuş = bir ateş, iki kaynağın SIRASINDAN BAĞIMSIZ. Saf karar (yalnız
+/// Foundation; `sk_ortak_roller_543_guard` B yasası swiftc ile koşturur):
+/// bir kaynak (`basis` = `isPressed`, `eylem` = `Button` action) ateşleyince
+/// ÖTEKİ kaynağın `esik` içindeki ilk gelişi aynı dokunuştur ve yutulur. Aynı
+/// kaynağın tekrarı yeni dokunuştur (iki hızlı dokunuş iki ateş). Yalnız
+/// `eylem` gelen yol (VoiceOver, donanım klavyesi) her zaman ateşler; parmak
+/// dışarı kayıp `eylem` gelmediyse eşik dolunca bekleyen eşleşme düşer.
+struct SKBasisKarari {
+    enum Kaynak: Equatable { case basis, eylem }
+
+    /// Aynı dokunuşun iki kaynağı arasındaki en uzun ölçülen boşluk: simülatörde
+    /// 11 ms, yük 800'deyken sıfırlama görevi 200 ms gecikti. 0,6 sn içinde iki
+    /// AYRI dokunuşun iki AYRI kaynaktan gelmesi yoktur (her dokunuş ikisini birden üretir).
+    static let esik: Double = 0.6
+
+    private var bekleyen: (kaynak: Kaynak, an: Double)?
+
+    /// `true` → eylem koşar; `false` → aynı dokunuşun ikinci kaynağı, yutulur.
+    mutating func gecer(_ kaynak: Kaynak, simdi: Double) -> Bool {
+        if let b = bekleyen, b.kaynak != kaynak, simdi - b.an < Self.esik {
+            bekleyen = nil
+            return false
+        }
+        bekleyen = (kaynak, simdi)
+        return true
+    }
+}
+
+/// `SKBasisKarari`nın sahibi: haptik + 120 Hz pompası + eylem. `@State`te durur;
+/// görünüm yeniden kurulsa da karar kalır.
 @MainActor
 final class SKBasisMandali {
-    private var basistaYandi = false
+    private var karar = SKBasisKarari()
 
     func basistan(_ eylem: () -> Void, haptik: Bool = true) {
-        basistaYandi = true
+        guard karar.gecer(.basis, simdi: CACurrentMediaTime()) else { return }
         FrameRatePump.iste(0.45)
         if haptik { SFXManager.shared.haptic(.medium) }
         eylem()
     }
 
-    /// Bırakış: `action` bu bayrağı zaten düşürdüyse boş; parmak dışarı
-    /// kayıp `action` gelmediyse bir sonraki turda düşer (sonraki VoiceOver
-    /// dokunuşu yutulmasın).
-    func birakildi() {
-        Task { @MainActor [weak self] in self?.basistaYandi = false }
-    }
-
     func eylemden(_ eylem: () -> Void, haptik: Bool = true) {
-        if basistaYandi { basistaYandi = false; return }
+        guard karar.gecer(.eylem, simdi: CACurrentMediaTime()) else { return }
         FrameRatePump.iste(0.45)
         if haptik { SFXManager.shared.haptic(.medium) }
         eylem()
@@ -214,7 +238,7 @@ private struct SKBasisStili: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .onChange(of: configuration.isPressed) { _, basili in
-                if basili { mandal.basistan(basildi, haptik: haptik) } else { mandal.birakildi() }
+                if basili { mandal.basistan(basildi, haptik: haptik) }
             }
     }
 }

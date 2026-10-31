@@ -1,7 +1,8 @@
 // sk_ortak_roller_543_probe.swift — Brif 543 ortak roller DAVRANIŞ sınavı.
 // `sk_ortak_roller_543_guard.py` bunu `SKKarakterSatiri.swift`ten kesilen `SKKarakterGelisi`, `SKOlcekCubugu.swift`ten
 // kesilen `SKOlcekOlcusu` ve modelden kesilen `SKTrainKalip` ile (yalnız Foundation) swiftc'de derler; fikstürün her
-// örneğinde saf kuralın çıktısını elle yazılmış beklenenle karşılaştırır. Satır başı yasa adıdır; çıkış 0 = hepsi birebir.
+// örneğinde saf kuralın çıktısını elle yazılmış beklenenle karşılaştırır. 543-T8: `SKAksiyonTusu.swift`ten kesilen
+// `SKBasisKarari` olay dizileriyle koşar (B: bir dokunuş = bir ateş, kaynak sırasından bağımsız). Satır başı yasa adıdır; çıkış 0 = hepsi birebir.
 import Foundation
 
 struct GelisOrnegi: Decodable {
@@ -50,11 +51,19 @@ struct BoyutOrnegi: Decodable {
     let cizgiZemini: Bool
 }
 
+struct BasisOrnegi: Decodable {
+    let ad: String
+    /// `["basis", 0.0]` · `["eylem", 0.011]` — kaynak + saniye.
+    let olaylar: [[String]]
+    let ates: Int
+}
+
 struct Fikstur: Decodable {
     let gelis: [GelisOrnegi]
     let karar: [KararOrnegi]
     let oran: [OranOrnegi]
     let boyut: [BoyutOrnegi]
+    let basis: [BasisOrnegi]
 }
 
 func ad(_ k: SKKarakterGelisi.Karar) -> String {
@@ -101,7 +110,17 @@ struct Probe {
             if b.yukseklik != o.yukseklik { print("D2 boyut \(o.boyut): yükseklik \(b.yukseklik) ≠ \(o.yukseklik)"); kirmizi += 1 }
             if b.cizgiZemini != o.cizgiZemini { print("D2 boyut \(o.boyut): çizgi zemini \(b.cizgiZemini) ≠ \(o.cizgiZemini)"); kirmizi += 1 }
         }
+        for o in f.basis {
+            var k = SKBasisKarari()
+            var ates = 0
+            for olay in o.olaylar {
+                guard olay.count == 2, let an = Double(olay[1]) else { print("D1 basis \(o.ad): olay biçimi \(olay)"); kirmizi += 1; continue }
+                let kaynak: SKBasisKarari.Kaynak = olay[0] == "basis" ? .basis : .eylem
+                if k.gecer(kaynak, simdi: an) { ates += 1 }
+            }
+            if ates != o.ates { print("B basis \(o.ad): \(ates) ateş ≠ \(o.ates)"); kirmizi += 1 }
+        }
         if kirmizi > 0 { exit(1) }
-        print("PROBE ✅ \(f.gelis.count) geliş · \(f.karar.count) karar · \(f.oran.count) oran · \(f.boyut.count) boyut")
+        print("PROBE ✅ \(f.gelis.count) geliş · \(f.karar.count) karar · \(f.oran.count) oran · \(f.boyut.count) boyut · \(f.basis.count) basış")
     }
 }

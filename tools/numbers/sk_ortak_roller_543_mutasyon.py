@@ -30,6 +30,12 @@ bulgusunun (Train'de canlı rozet yok) birebir yeniden üretimidir.
   M23 K  · görev kimliği metin (her metin değişiminde yeniden geliş — P04 regresyonu; Fable D1 A)
   M24 K  · `gorulen` yazımı silindi (`.koru` hiç oluşmaz; Fable D1 B)
   M25 K  · `.koru` dalında yeniden animasyon (Fable D1 C)
+  M26 B  · mandal sıraya bağlı (yalnız «basış önce» yutulur — 543-T8 çöküşünün birebir kökü)
+  M27 B  · eşik 0 (aynı dokunuşun ikinci kaynağı hiç yutulmaz)
+  M28 B  · aynı kaynak da yutulur (iki hızlı dokunuş tek ateş)
+  M29 B  · `pushSkTrainDers` çift itiş bekçisi söküldü
+  M30 B  · zamanlamaya bağlı sıfırlama görevi döndü
+  M31 B  · `action` yolu mandalı atlıyor
 
 Pilot ve Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (P1/F1'in karşı tarafı).
 
@@ -54,6 +60,8 @@ KART = SK / "Bilesen" / "SKYuzeyKarti.swift"
 KARNE = SK / "Train" / "SKKarne.swift"
 OYN = SK / "Train" / "SKDersOynatici.swift"
 DEFTER = SK / "Train" / "SKDefter.swift"
+TUS = SK / "Bilesen" / "SKAksiyonTusu.swift"
+ROUTER = KOK / "CryptoHighway" / "Routing" / "MainFlowRouter.swift"
 FIKSTUR = Path(__file__).with_name("sk_ortak_roller_543_fikstur.json")
 
 YENI_SATIR = "                SKKarakterSatiri(metin: m)\n"
@@ -119,6 +127,17 @@ MUTASYONLAR = [
     ("M25 .koru dalında yeniden animasyon (C)", "K", KARNE,
      "            case .koru:\n                gorunur = true\n",
      "            case .koru:\n                gorunur = false\n                RDLMotion.akici(RDLMotion.state) { gorunur = true }\n"),
+    # 543-T8 · basış (B)
+    ("M26 mandal sıraya bağlı", "B", TUS, "if let b = bekleyen, b.kaynak != kaynak, simdi - b.an < Self.esik {",
+     "if let b = bekleyen, b.kaynak == .basis, kaynak == .eylem, simdi - b.an < Self.esik {"),
+    ("M27 eşik 0", "B", TUS, "static let esik: Double = 0.6", "static let esik: Double = 0"),
+    ("M28 aynı kaynak yutulur", "B", TUS, "if let b = bekleyen, b.kaynak != kaynak, simdi - b.an < Self.esik {",
+     "if let b = bekleyen, simdi - b.an < Self.esik {"),
+    ("M29 çift itiş bekçisi yok", "B", ROUTER,
+     "        if case let .skTrainDers(mevcut) = activePath.last, mevcut == id { return }\n", ""),
+    ("M30 sıfırlama görevi döndü", "B", TUS, "    private var karar = SKBasisKarari()\n",
+     "    private var karar = SKBasisKarari()\n    func birakildi() { Task { @MainActor in } }\n"),
+    ("M31 action mandalı atlıyor", "B", TUS, "mandal.eylemden(basildi, haptik: basisHaptigi)", "basildi()"),
     ("M15 vurgu varsayılanı amber", "K", KART, "    var vurgu: Color? = nil", "    var vurgu: Color? = .rdlAmber"),
     ("M16 kart gövdesi değişti", "K", KART, "        .cardStyle(accent: aksan)", "        .cardStyle(cornerRadius: 8, accent: aksan)"),
     ("M17 oran ham okunuyor", "K", OLC, ".frame(width: g.size.width * o)", ".frame(width: g.size.width * (oran ?? 0))"),

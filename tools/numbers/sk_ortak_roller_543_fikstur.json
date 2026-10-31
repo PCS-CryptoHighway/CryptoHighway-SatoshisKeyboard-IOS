@@ -1,5 +1,5 @@
 {
- "kaynak": "Brif 543 · elle beklenen (pilot _zemin.css:70-71 · P02-T022:23 · P03-T014:24-25 · P04-T013:32-36; Server dersler/p0N.json kalip + kalip.kayit.ts:183 P02 cumle yalniz bitti)",
+ "kaynak": "Brif 543 · elle beklenen (pilot _zemin.css:70-71 · P02-T022:23 · P03-T014:24-25 · P04-T013:32-36; Server dersler/p0N.json kalip + kalip.kayit.ts:183 P02 cumle yalniz bitti) · basis: 543-T8 olculen olay sirasi (sim, IZ543 izi 2026-10-31: eylem 449828.0320 → basis 449828.0431)",
  "gelis": [
   {
    "ad": "P01 acik",
@@ -232,6 +232,146 @@
    "yukseklik": 10,
    "cizgiZemini": false,
    "pilot": "P04 .olcek.buyuk"
+  }
+ ],
+ "basis": [
+  {
+   "ad": "543-T8 olculen sira: eylem once, basis 11 ms sonra (START iki kez itti)",
+   "olaylar": [
+    [
+     "eylem",
+     "0.0"
+    ],
+    [
+     "basis",
+     "0.011"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "eski sira: basis once, eylem 200 ms sonra",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "0.2"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "iki hizli dokunus · eylem once",
+   "olaylar": [
+    [
+     "eylem",
+     "0.0"
+    ],
+    [
+     "basis",
+     "0.011"
+    ],
+    [
+     "eylem",
+     "0.3"
+    ],
+    [
+     "basis",
+     "0.311"
+    ]
+   ],
+   "ates": 2
+  },
+  {
+   "ad": "iki hizli dokunus · basis once",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "0.01"
+    ],
+    [
+     "basis",
+     "0.25"
+    ],
+    [
+     "eylem",
+     "0.26"
+    ]
+   ],
+   "ates": 2
+  },
+  {
+   "ad": "yuk altinda gecikmis eylem (550 ms)",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "0.55"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "VoiceOver: yalniz eylem",
+   "olaylar": [
+    [
+     "eylem",
+     "0.0"
+    ]
+   ],
+   "ates": 1
+  },
+  {
+   "ad": "VoiceOver iki kez",
+   "olaylar": [
+    [
+     "eylem",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "1.0"
+    ]
+   ],
+   "ates": 2
+  },
+  {
+   "ad": "parmak disari kaydi, 2 sn sonra VoiceOver",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "eylem",
+     "2.0"
+    ]
+   ],
+   "ates": 2
+  },
+  {
+   "ad": "ayni kaynak tekrari yeni dokunustur",
+   "olaylar": [
+    [
+     "basis",
+     "0.0"
+    ],
+    [
+     "basis",
+     "0.1"
+    ]
+   ],
+   "ates": 2
   }
  ]
 }
