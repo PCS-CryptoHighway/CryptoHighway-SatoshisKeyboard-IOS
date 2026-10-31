@@ -42,6 +42,26 @@ enum SKTrainIsaretSunum {
         guard let m = mumlar.first(where: { $0.acilis == zamanSn }) else { return nil }
         return yukari ? m.high : m.low
     }
+
+    /// Denetim K9 c (pilot P03-T014:596 `i0 = nClosed − N`): son `son` mumun ilki ve ondan önceki mum (açılış sn).
+    /// Mum sayısı yetmezse `nil` (dolgu tam genişlik kalır); önceki yoksa dolgu sol kenardan.
+    static func baslangicMumlari(son: Int, acilislar: [Double]) -> (ilk: Double, onceki: Double?)? {
+        guard son > 0, acilislar.count >= son else { return nil }
+        let i = acilislar.count - son
+        return (acilislar[i], i > 0 ? acilislar[i - 1] : nil)
+    }
+
+    /// Denetim K3: işaretin y'si — fitil ucunun `pay` ötesi; bir fiyat çizgisinin etiketine (yükseklik `etiket`, çizgiye
+    /// ortalı) binerse etiketin dışına itilir (▲ yukarı, ▼ aşağı). Çizgiler sırayla taranır, kaçış tekrar sınanır.
+    static func isaretY(uc: Double, yukari: Bool, pay: Double, cizgiler: [Double], etiket: Double) -> Double {
+        var y = yukari ? uc - pay : uc + pay
+        let yari = etiket / 2 + pay / 2
+        for _ in 0..<cizgiler.count {
+            guard let c = cizgiler.first(where: { abs($0 - y) < yari }) else { break }
+            y = yukari ? c - yari : c + yari
+        }
+        return y
+    }
 }
 // TRAIN-ISARET-SAF:SON
 
@@ -50,6 +70,11 @@ struct SKTrainIsaretKatmani: View {
     let isaretler: [SKTrainIsareti]
     let konumlar: [String: CGPoint]
     let alan: CGFloat
+    /// Fiyat çizgilerinin y'si (LWC çizgi etiketi çizginin üstüne ortalı; işaret onun dışına itilir).
+    var cizgiYleri: [CGFloat] = []
+
+    /// LWC çizgi başlığı etiketinin yüksekliği (ölçek ekseninin fiyat kutusu; karede ≈ 18 pt).
+    static let etiketYuksekligi: CGFloat = 18
 
     /// Pilot `y(high)-4` (taban çizgisi) · `y(low)+11` — 10 px glifin merkezine çevrildi.
     static let pay: CGFloat = 8
@@ -61,7 +86,8 @@ struct SKTrainIsaretKatmani: View {
                     .rdlYazi(.rozet)
                     .foregroundStyle(s.renk)
                     .skTekSatir()
-                    .position(x: p.x, y: s.yukari ? p.y - Self.pay : p.y + Self.pay)
+                    .position(x: p.x, y: SKTrainIsaretSunum.isaretY(uc: p.y, yukari: s.yukari, pay: Self.pay,
+                                                                    cizgiler: cizgiYleri.map(Double.init), etiket: Self.etiketYuksekligi))
                     .accessibilityHidden(true)
             }
         }

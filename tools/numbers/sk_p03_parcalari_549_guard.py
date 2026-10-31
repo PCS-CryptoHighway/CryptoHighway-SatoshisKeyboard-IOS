@@ -66,7 +66,8 @@ SRV_CAGRI = "src/features/sk-train/kalip/cagri.ts"
 YASALAR = ("D1", "D2", "F1", "K", "V1")
 BAS, SON = "// P03-SAF:BAS", "// P03-SAF:SON"
 YENI_ANAHTARLAR = ("sekme.kirilim", "sekme.puan", "sekme.disarida", "izle.izliyor", "izle.puanlaniyor", "izle.disarida",
-                   "bekleniyor", "uste", "alta", "disaridaFark", "seviyeKisa", "uclu.kirilim", "karakter.bekliyor")
+                   "bekleniyor", "uste", "alta", "disaridaFark", "seviyeKisa", "uclu.kirilim", "karakter.bekliyor",
+                   "hacim", "ortHacimDeger", "izle.siradaki", "karakter.sayilan")
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:
@@ -204,7 +205,7 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
                      r"cizgiler: cizgiler\(s\),\s*bantlar: bantlar\(s\), hacim: true,", body):
         yasa["K"].append("(e) grafik `grafikSembolu`yla kurulmuyor / bant ya da hacim şeridi bağlı değil")
     bt = d534.blok(c, "    private func bantlar(") or ""
-    if 'SKTrainBandi(id: "train.p03.aralik", ust: a.ust, alt: a.alt, renkHex: SKTemaHex.veri, dolguOpakligi: 0.09)' not in bt:
+    if 'SKTrainBandi(id: "train.p03.aralik", ust: a.ust, alt: a.alt, renkHex: SKTemaHex.veri, dolguOpakligi: 0.09,' not in bt:
         yasa["K"].append("(e) aralık bandı veri .09 değil (pilot `rgba(glow,.09)`)")
     cz = d534.blok(c, "    private func cizgiler(") or ""
     if cz.count("renkHex: SKTemaHex.veri, stil: .kesik") != 2:
@@ -270,16 +271,38 @@ def isaret_kapisi(yasa: dict[str, list[str]]) -> None:
     ol = d534.blok(g, "    @MainActor private func bantlariOlc() async") or ""
     if ol.count("aktifCevirici.yler(") != 1 or "+ olculen.map(\\.1)" not in ol:
         yasa["K"].append("(k) işaret fiyatı bantların tek `yler` çağrısında değil (yeni köprü)")
-    if ol.count("aktifCevirici.x(zamanSn:") != 2 or not re.search(r"for \(i, o\) in olculen\.enumerated\(\) \{\s*guard let y = [^\n]*aktifCevirici\.x\(zamanSn: o\.0\.zamanSn\)", ol):
+    # d4: 2 nokta/işaret + 2 bant başlangıcı (yalnız `sonMumSayisi` verilen bantta; P04 nil → çağrı yok).
+    if ol.count("aktifCevirici.x(zamanSn:") != 4 or "guard let n = b.sonMumSayisi," not in ol or "let kacin = olculen.isEmpty ? [] : cizgiler.map(\\.fiyat)" not in ol or not re.search(r"for \(i, o\) in olculen\.enumerated\(\) \{\s*guard let y = [^\n]*aktifCevirici\.x\(zamanSn: o\.0\.zamanSn\)", ol):
         yasa["K"].append("(k) `x(zamanSn:)` yalnız ölçülen işaret döngüsünde değil (boşken köprü çağrısı sayısı değişir)")
     if "guard !bantlar.isEmpty || !noktalar.isEmpty || !isaretler.isEmpty else {" not in ol:
         yasa["K"].append("(k) erken çıkış işaretleri saymıyor")
-    if "SKTrainIsaretKatmani(isaretler: isaretler, konumlar: isaretKonumlari, alan: alan)" not in g or "Text(verbatim: s.yukari ?" in g:
+    if "SKTrainIsaretKatmani(isaretler: isaretler, konumlar: isaretKonumlari, alan: alan, cizgiYleri: cizgiYleri)" not in g or "Text(verbatim: s.yukari ?" in g:
         yasa["K"].append("(k) işaret çizimi ayrı dosyada (`SKTrainIsaretKatmani`) değil")
     if re.search(r"renkHex|Color\(hex", it):
         yasa["K"].append("(k) işaret dosyasında ham hex (rol rengi olmalı)")
     if 'renk: .rdlAmber)]' not in (d534.blok(c, "    private func isaretler(") or "") or "isaretler: isaretler(s))" not in c:
         yasa["K"].append("(k) çağıran işareti amber rol rengiyle ve grafiğin sembolüyle vermiyor")
+
+
+def k9_kapisi(yasa: dict[str, list[str]]) -> None:
+    """Denetim K9 (pilot kare 2 birebir): ROUND satırı · fiyat üçlüsü + hacim satırı · bant son N+1 mum · iki satırlı karakter."""
+    c = d534.yorumsuz(oku(CAGRI, yasa))
+    p = d534.yorumsuz(oku(PARCA, yasa))
+    body = d534.blok(c, "    var body: some View") or ""
+    if not re.search(r"SKP03SembolSekmeleri\([^\n]*\n\s*SKP03FiyatUclusu\(satir: satirlar\.first \{ \$0\.sembol == grafikSembolu \}\)", body):
+        yasa["K"].append("(K9 b) fiyat üçlüsü sekmelerin altında, grafiğin üstünde değil")
+    if "SKP03HacimSatiri(sembol: s, ortHacim: turu(s)?.karar[\"ortHacim\"]?.sayi, mumSayisi: aralikMumu)" not in body:
+        yasa["K"].append("(K9 b) VOLUME/AVG satırı grafiğin altında değil")
+    if "sonMumSayisi: aralikMumu.map { $0 + 1 })" not in (d534.blok(c, "    private func bantlar(") or ""):
+        yasa["K"].append("(K9 c) aralık dolgusu son N+1 mumla sınırlı değil")
+    bk = d534.blok(c, "    private var bekleyenKarakter: some View") or ""
+    if 'ikinci: AppLocale.t("sk.train.p03.karakter.sayilan"' not in bk:
+        yasa["K"].append("(K9 d) karakter ikinci soluk satırı yok")
+    k = d534.yorumsuz(oku(UYG / "SK/Bilesen/SKKarakterSatiri.swift", yasa))
+    if "    var ikinci: String? = nil" not in k or "Text(verbatim: ikinci).foregroundStyle(Color.rdlSoluk)" not in k:
+        yasa["K"].append("(K9 d) `SKKarakterSatiri.ikinci` varsayılanı nil değil ya da soluk değil")
+    if "SKP03Sunum.siradaki(sayilan: sayilan, tur: turBoyu, dil: dil)" not in (d534.blok(p, "struct SKP03IzlemeIzgarasi: View") or ""):
+        yasa["K"].append("(K9 a) ızgarada ROUND · next break satırı yok")
 
 
 def rol_kapisi(yasa: dict[str, list[str]]) -> None:
@@ -314,6 +337,7 @@ def main() -> int:
     kapi(yasa, ham, saf)
     isaret_kapisi(yasa)
     rol_kapisi(yasa)
+    k9_kapisi(yasa)
     probe(yasa, saf)
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:

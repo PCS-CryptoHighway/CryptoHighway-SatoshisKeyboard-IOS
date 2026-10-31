@@ -183,6 +183,21 @@ struct Probe {
             yaz("seçim yazılı \(g) ≠ \(bek)")
         }
         if SKDefterSunum.secimYazili(nil) { yaz("seçim yazılı nil → true") }
+        // K9 a: sıradaki kırılım (pilot next=(idx%ROUND)+1).
+        for (n, t, bek) in [(0, 5, "1/5"), (2, 5, "3/5"), (5, 5, "1/5"), (7, 5, "3/5")] as [(Int, Int?, String)]
+            where S.siradaki(sayilan: n, tur: t, dil: .en) != bek {
+            yaz("sıradaki \(n)/\(String(describing: t)) ≠ \(bek)")
+        }
+        if S.siradaki(sayilan: 1, tur: nil, dil: .en) != "—" { yaz("sıradaki ROUND yokken «—» değil") }
+        // K9 c: dolgu son n mumun ilkinden (pilot i0); mum yetmezse yok.
+        let ac = [0.0, 900, 1800, 2700, 3600]
+        if let b = SKTrainIsaretSunum.baslangicMumlari(son: 3, acilislar: ac), b.ilk == 1800, b.onceki == 900 {} else { yaz("bant başlangıcı son 3 ≠ 1800/900") }
+        if let b = SKTrainIsaretSunum.baslangicMumlari(son: 5, acilislar: ac), b.ilk == 0, b.onceki == nil {} else { yaz("bant başlangıcı son 5 ≠ 0/nil") }
+        if SKTrainIsaretSunum.baslangicMumlari(son: 6, acilislar: ac) != nil { yaz("bant başlangıcı mum yetmezken nil değil") }
+        // K3: işaret çizgi etiketinin dışına (▲ yukarı, ▼ aşağı); çizgi uzaksa yerinde.
+        if SKTrainIsaretSunum.isaretY(uc: 100, yukari: true, pay: 8, cizgiler: [300], etiket: 18) != 92 { yaz("işaret y çizgisizken 92 değil") }
+        if SKTrainIsaretSunum.isaretY(uc: 100, yukari: true, pay: 8, cizgiler: [95], etiket: 18) != 82 { yaz("▲ etiketin üstüne itilmedi (82)") }
+        if SKTrainIsaretSunum.isaretY(uc: 100, yukari: false, pay: 8, cizgiler: [105], etiket: 18) != 118 { yaz("▼ etiketin altına itilmedi (118)") }
         // Olay mumu işaretinin fiyatı: grafiğin mumu, ▲ fitil üstü (high) · ▼ fitil altı (low); mum yoksa yok (pilot :607-611).
         let mm = [SKTrainIsaretSunum.Mum(acilis: 900, high: 105, low: 95), SKTrainIsaretSunum.Mum(acilis: 1800, high: 110, low: 99)]
         for (z, y, bek) in [(1800.0, true, 110.0), (1800.0, false, 99.0), (900.0, true, 105.0), (2700.0, true, nil)] as [(Double, Bool, Double?)]

@@ -41,6 +41,11 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: izleme hâl tablosu · saya
   M35 K  · şerit tur rengini eski yoldan alıyor
   M36 K  · defter girdisi seçimi okumuyor
   M37 K  · seçim alanı boşken «—» yerine boş (pilot `chL(null)`)
+  M38 D2 · sıradaki kırılım mod ROUND almıyor (5 sayılanda 6/5)
+  M39 D2 · bant başlangıcı son n'in bir fazlasından
+  M40 D2 · ▲ etiketten kaçmıyor (K3)
+  M41 K  · karakter ikinci satırı yok (tek satıra birleşti)
+  M42 K  · bant tam genişliğe döndü (K9 c)
 
 Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
@@ -109,7 +114,7 @@ MUTASYONLAR = [
      "    enum Rol: String, Equatable { case soluk, amber, veri, metin, zarar }\n    static var renk0: Color { .clear }"),
     ("M16 çağrı kartı amber kenarsız", "K", CAGRI, "rozet: rozet(t), vurgu: .rdlAmber)", "rozet: rozet(t))"),
     ("M17 çubuk veri", "K", CAGRI, "rol: .amber, boyut: .ince)", "rol: .veri, boyut: .ince)"),
-    ("M18 bant .20", "K", CAGRI, "dolguOpakligi: 0.09)", "dolguOpakligi: 0.20)"),
+    ("M18 bant .20", "K", CAGRI, "dolguOpakligi: 0.09,", "dolguOpakligi: 0.20,"),
     ("M19 LVL veri kesik", "K", CAGRI, 'fiyat: seviye, renkHex: SKTemaHex.amber, stil: .noktali,', 'fiyat: seviye, renkHex: SKTemaHex.veri, stil: .kesik,'),
     ("M20 grafik çağrıya kapılı", "K", CAGRI, "            if let s = grafikSembolu {\n                SKTrainGrafigi(sembol: s,",
      "            if let s = kararBekleyen.map({ SKTerminalBeslemeSaati.temizle($0.sembol) }) {\n                SKTrainGrafigi(sembol: s,"),
@@ -123,8 +128,8 @@ MUTASYONLAR = [
     ("M29 karar seçime bakmıyor", "D2", PARCA, "{ bekliyor && secim == nil }", "{ bekliyor }"),
     ("M30 boşken x çağrısı", "K", GRAFIK, "        var isaretYeni: [String: CGPoint] = [:]\n",
      "        var isaretYeni: [String: CGPoint] = [:]\n        _ = await aktifCevirici.x(zamanSn: 0)\n"),
-    ("M31 ayrı yler", "K", GRAFIK, "+ noktalar.map(\\.fiyat) + olculen.map(\\.1)\n        let yler = await aktifCevirici.yler(fiyatlar)",
-     "+ noktalar.map(\\.fiyat)\n        let yler = await aktifCevirici.yler(fiyatlar) + (await aktifCevirici.yler(olculen.map(\\.1)))"),
+    ("M31 ayrı yler", "K", GRAFIK, "+ noktalar.map(\\.fiyat) + olculen.map(\\.1) + kacin\n        let yler = await aktifCevirici.yler(fiyatlar)",
+     "+ noktalar.map(\\.fiyat) + kacin\n        let yler = await aktifCevirici.yler(fiyatlar) + (await aktifCevirici.yler(olculen.map(\\.1)))"),
     ("M32 ▲ low", "D2", ISARET, "return yukari ? m.high : m.low", "return yukari ? m.low : m.low"),
     ("M33 ham hex", "K", ISARET, "    let renk: Color\n", "    let renk: Color\n    var renkHex: String = \"#FFC24B\"\n"),
     ("M34 tablo seçimi yok sayıyor", "D2", DEFTER_SUNUM, "case .bekliyor: return secimYazili ? .soluk : .amber", "case .bekliyor: return .amber"),
@@ -132,6 +137,11 @@ MUTASYONLAR = [
      "return tur?.durum.renk ?? sefer.durum.renk"),
     ("M36 defter seçimi okumuyor", "K", DEFTER, "                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))", "                  secimYazili: false)"),
     ("M37 tire yok", "K", PARCA, 'SKP03Sunum.secimSozu(secim) ?? "—"', 'SKP03Sunum.secimSozu(secim) ?? ""'),
+    ("M38 mod yok", "D2", PARCA, "sayac((max(0, sayilan) % t) + 1, t, dil: dil)", "sayac(max(0, sayilan) + 1, t, dil: dil)"),
+    ("M39 bant bir fazla", "D2", ISARET, "let i = acilislar.count - son\n", "let i = max(0, acilislar.count - son - 1)\n"),
+    ("M40 kaçış yok", "D2", ISARET, "            y = yukari ? c - yari : c + yari\n", "            _ = c; break\n"),
+    ("M41 karakter tek satır", "K", CAGRI, "                             ikinci: AppLocale.t(", "                             metin2: AppLocale.t("),
+    ("M42 bant tam genişlik", "K", CAGRI, ",\n                             sonMumSayisi: aralikMumu.map { $0 + 1 })]", ")]"),
     ("M26 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
     ("M27 K5 vakası düştü", "V1", FIKSTUR, fikstur_degistir(k5_dus), None),
 ]

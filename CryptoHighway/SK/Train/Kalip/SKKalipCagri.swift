@@ -78,13 +78,16 @@ struct SKKalipCagri: SKKalipGorunumu {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             // Brif 549 (pilot P03-T014 kare 2): grafik izlemede de ayakta — sembolü çağrı › sekme › puanlanan › ilk sembol;
             // sekme değişince yalnız sembol değişir (544 K2: WKWebView yeniden kurulmaz).
+            // Pilot kare 2 sırası (denetim K9 b): sekmeler · aralık/fiyat üçlüsü · grafik · VOLUME/AVG satırı.
+            if baglam.sefer.durum == .acik, let satirlar = izlemeSatirlari, !satirlar.isEmpty {
+                SKP03SembolSekmeleri(satirlar: satirlar, turlar: izlemeTurlari, gosterilen: grafikSembolu) { secili = $0 }
+                SKP03FiyatUclusu(satir: satirlar.first { $0.sembol == grafikSembolu })
+            }
             if let s = grafikSembolu {
                 SKTrainGrafigi(sembol: s, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler(s),
                                bantlar: bantlar(s), hacim: true, ortalamaHacim: turu(s)?.karar["ortHacim"]?.sayi,
                                isaretler: isaretler(s))
-            }
-            if baglam.sefer.durum == .acik, let satirlar = izlemeSatirlari, !satirlar.isEmpty {
-                SKP03SembolSekmeleri(satirlar: satirlar, turlar: izlemeTurlari, gosterilen: grafikSembolu) { secili = $0 }
+                SKP03HacimSatiri(sembol: s, ortHacim: turu(s)?.karar["ortHacim"]?.sayi, mumSayisi: aralikMumu)
             }
             if let t = kararBekleyen {
                 // Brif 549 · 543: çağrı kartı amber kenar (pilot `.cagri{border-color:var(--amber)}`).
@@ -99,7 +102,8 @@ struct SKKalipCagri: SKKalipGorunumu {
                     VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                         if beklemeGovdesiVar {
                             SKP03BeklemeGovdesi(satirlar: izlemeSatirlari, turlar: izlemeTurlari, gosterilen: grafikSembolu,
-                                                beklemeBasiMs: beklemeBasiMs)
+                                                beklemeBasiMs: beklemeBasiMs, sayilan: sayilan,
+                                                turBoyu: baglam.ders.sabitler["ROUND"]?.deger.sayi.map { Int($0) })
                         } else {
                             izliyorSatirlari
                         }
@@ -173,6 +177,16 @@ struct SKKalipCagri: SKKalipGorunumu {
 
     private var izlemeTurlari: [SKP03Sunum.Tur] {
         surenler.map { SKP03Sunum.Tur(sembol: SKTerminalBeslemeSaati.temizle($0.sembol), yon: yonKodu($0), secim: gorunur($0).secim) }
+    }
+
+    /// Aralığın mum sayısı (ders sabiti `N`, pilot 20).
+    private var aralikMumu: Int? {
+        baglam.ders.sabitler["N"]?.deger.sayi.map { Int($0) }
+    }
+
+    /// Sunucunun yer verdiği (`turYeri`) çağrı sayısı — pilot `counted` (sayılan kırılım).
+    private var sayilan: Int {
+        baglam.sefer.turlar.filter { $0.kalip == .cagri && SKTrainTurYeri($0.gorunurDurum?["turYeri"]) != nil }.count
     }
 
     /// Ders sabiti `SYMS` (sunucunun izlediği semboller), grafik biçiminde.
@@ -255,7 +269,9 @@ struct SKKalipCagri: SKKalipGorunumu {
     /// Aralık bölgesi dolgusu (pilot :596-597 `rgba(glow,.09)`; SK'de parıltı = veri).
     private func bantlar(_ sembol: String) -> [SKTrainBandi] {
         guard let a = aralik(sembol) else { return [] }
-        return [SKTrainBandi(id: "train.p03.aralik", ust: a.ust, alt: a.alt, renkHex: SKTemaHex.veri, dolguOpakligi: 0.09)]
+        // Pilot :596 `i0`: dolgu son N kapanmış mum + oluşan mum (N+1) — denetim K9 c.
+        return [SKTrainBandi(id: "train.p03.aralik", ust: a.ust, alt: a.alt, renkHex: SKTemaHex.veri, dolguOpakligi: 0.09,
+                             sonMumSayisi: aralikMumu.map { $0 + 1 })]
     }
 
     /// Olay mumu ▲/▼ (pilot :607-611): sunucunun `olayMumuMs`i + çağrının `karar.yon`u, amber. Yalnız süren çağrının
@@ -492,9 +508,10 @@ struct SKKalipCagri: SKKalipGorunumu {
     private var bekleyenKarakter: some View {
         let cumle = (baglam.sefer.karne ?? baglam.sefer.araKarne)?["cumle"]?.dizi ?? []
         if baglam.sefer.durum == .acik, cumle.isEmpty {
-            let sayilan = baglam.sefer.turlar.filter { $0.kalip == .cagri && SKTrainTurYeri($0.gorunurDurum?["turYeri"]) != nil }.count
+            // Pilot :224 iki satır (denetim K9 d): cümle + soluk «Counted so far: n».
             SKKarakterSatiri(metin: AppLocale.t("sk.train.p03.karakter.bekliyor",
-                                                SKSayi.sayi(Double(sayilan), hane: 0, dil: AppLocale.paraDili)))
+                                                value: "The sentence comes after 5 counted breaks, from your own choices."),
+                             ikinci: AppLocale.t("sk.train.p03.karakter.sayilan", SKSayi.sayi(Double(sayilan), hane: 0, dil: AppLocale.paraDili)))
         }
     }
 

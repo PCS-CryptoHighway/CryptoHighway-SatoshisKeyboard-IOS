@@ -46,6 +46,9 @@ struct SKTrainBandi: Equatable, Identifiable {
     let dolguOpakligi: Double
     /// Brif 545 · bant tümüyle ekran dışındaysa kenarda «ad ↑/↓» (pilot P04-T013:509-511); `nil` = etiket yok.
     var etiket: String? = nil
+    /// Brif 549 (denetim K9 c · pilot P03-T014:596 `i0`): dolgu yalnız SON n mumun üstünde (oluşan mum dahil); `nil` = tam
+    /// genişlik (P04 birebir). Başlangıç x'i grafiğin kendi mumundan, aynı toplu ölçümde.
+    var sonMumSayisi: Int? = nil
 }
 
 /// Brif 545 · grafikte dolu daire (P04 değme noktası: pilot amber, r 3,5). Zaman bir mumun açılışı (UTC sn).
@@ -97,6 +100,10 @@ struct SKTrainGrafigi: View {
     @State private var noktaKonumlari: [String: CGPoint] = [:]
     /// Brif 549 · işaret kimliği → (x, fitil ucu y).
     @State private var isaretKonumlari: [String: CGPoint] = [:]
+    /// Brif 549 · bant kimliği → dolgunun başladığı x (`sonMumSayisi`); yoksa sol kenar.
+    @State private var bantBaslangiclari: [String: CGFloat] = [:]
+    /// Brif 549 · K3: fiyat çizgilerinin y'si (işaret, çizgi etiketlerinin dışına itilir).
+    @State private var cizgiYleri: [CGFloat] = []
     @State private var eksenGenisligi: CGFloat = 0
 
     /// Pilot `_canli.js` / P03 `drawChart`: kapanmış 39 + oluşan 1.
@@ -192,10 +199,11 @@ struct SKTrainGrafigi: View {
             ForEach(bantlar) { b in
                 if let k = bantKonumlari[b.id] {
                     if let kes = SKTrainGrafikSunum.kirp(k, yukseklik: alan) {
+                        let bx = bantBaslangiclari[b.id] ?? 0
                         Rectangle()
                             .fill(Color(hex: b.renkHex).opacity(b.dolguOpakligi))
-                            .frame(width: max(0, geo.size.width - eksenGenisligi), height: kes.yukseklik)
-                            .offset(y: kes.y)
+                            .frame(width: max(0, geo.size.width - eksenGenisligi - bx), height: kes.yukseklik)
+                            .offset(x: bx, y: kes.y)
                     } else if let e = b.etiket, let yon = SKTrainGrafikSunum.ekranDisi(k, yukseklik: alan) {
                         // Pilot `up?pad+9:dn?H-pad-3` — üstteyse üst kenarda «↑», alttaysa alt kenarda «↓».
                         Text(verbatim: e + (yon == .ust ? " ↑" : " ↓"))
@@ -218,7 +226,7 @@ struct SKTrainGrafigi: View {
                         .position(p)
                 }
             }
-            SKTrainIsaretKatmani(isaretler: isaretler, konumlar: isaretKonumlari, alan: alan)
+            SKTrainIsaretKatmani(isaretler: isaretler, konumlar: isaretKonumlari, alan: alan, cizgiYleri: cizgiYleri)
         }
         .allowsHitTesting(false)
     }
@@ -242,7 +250,9 @@ struct SKTrainGrafigi: View {
         let olculen = isaretler.compactMap { s in
             SKTrainIsaretSunum.fiyat(zamanSn: s.zamanSn, yukari: s.yukari, mumlar: isaretMumlari).map { (s, $0) }
         }
-        let fiyatlar = bantlar.flatMap { [$0.ust, $0.alt] } + noktalar.map(\.fiyat) + olculen.map(\.1)
+        // K3: işaret varken çizgi fiyatları da aynı çağrıda (etiketlerden kaçınma); işaret yokken liste bugünküyle birebir.
+        let kacin = olculen.isEmpty ? [] : cizgiler.map(\.fiyat)
+        let fiyatlar = bantlar.flatMap { [$0.ust, $0.alt] } + noktalar.map(\.fiyat) + olculen.map(\.1) + kacin
         let yler = await aktifCevirici.yler(fiyatlar)
         var yeni: [String: SKTrainGrafikSunum.Konum] = [:]
         for (i, b) in bantlar.enumerated() {
@@ -260,6 +270,17 @@ struct SKTrainGrafigi: View {
             isaretYeni[o.0.id] = CGPoint(x: x, y: y)
         }
         if isaretYeni != isaretKonumlari { isaretKonumlari = isaretYeni }
+        let cy = yler.suffix(kacin.count).compactMap { $0 }
+        if cy != cizgiYleri { cizgiYleri = cy }
+        var bas: [String: CGFloat] = [:]
+        for b in bantlar {
+            // Dolgu, son n mumun ilkinin sol kenarından başlar: ilk mum ile bir önceki mumun ortası (pilot `i0*cw`).
+            guard let n = b.sonMumSayisi, let m = SKTrainIsaretSunum.baslangicMumlari(son: n, acilislar: mumlar.map(\.openTime)),
+                  let onceki = m.onceki, let x1 = await aktifCevirici.x(zamanSn: m.ilk),
+                  let x0 = await aktifCevirici.x(zamanSn: onceki) else { continue }
+            bas[b.id] = max(0, (x0 + x1) / 2)
+        }
+        if bas != bantBaslangiclari { bantBaslangiclari = bas }
         if !bantlar.isEmpty, let g = await aktifCevirici.eksenGenisligi(), g != eksenGenisligi { eksenGenisligi = g }
         if yeni != bantKonumlari { bantKonumlari = yeni }
         if noktaYeni != noktaKonumlari { noktaKonumlari = noktaYeni }

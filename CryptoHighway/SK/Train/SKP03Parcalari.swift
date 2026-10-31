@@ -155,6 +155,15 @@ enum SKP03Sunum {
         }
     }
 
+    // MARK: Tur satırı (pilot :731 `ri.next/ROUND`)
+
+    /// Sıradaki kırılımın turdaki yeri: (sunucunun yer verdiği çağrı sayısı mod ROUND) + 1 «n/ROUND» (pilot
+    /// `next=(idx%ROUND)+1`). ROUND yoksa «—».
+    static func siradaki(sayilan: Int, tur: Int?, dil: SKParaDili) -> String {
+        guard let t = tur, t > 0 else { return "—" }
+        return sayac((max(0, sayilan) % t) + 1, t, dil: dil)
+    }
+
     // MARK: Uzaklık satırları (pilot :719 `uz`)
 
     /// Sınıra uzaklık: içerideyse «0.123% · $164.00» (veri); sınırın ötesindeyse yalnız yüzde, «outside by» sözüyle.
@@ -326,6 +335,9 @@ struct SKP03SembolSekmeleri: View {
 struct SKP03IzlemeIzgarasi: View {
     let satirlar: [SKP03Sunum.Satir]
     let turlar: [SKP03Sunum.Tur]
+    /// Pilot :731 «ROUND · next break · n/5» — sunucunun yer verdiği çağrı sayısı + dersin `ROUND` sabiti.
+    var sayilan = 0
+    var turBoyu: Int? = nil
 
     var body: some View {
         let dil = AppLocale.paraDili
@@ -351,6 +363,24 @@ struct SKP03IzlemeIzgarasi: View {
                         .foregroundStyle(SKP03Sunum.renk(rol.deger))
                         .skTekSatir()
                 }
+            }
+            // Pilot :731: etiket · soluk «next break» · n/ROUND.
+            HStack(alignment: .firstTextBaseline, spacing: RDLOlcu.yogunKartIcBosluk) {
+                Text(AppLocale.t("sk.train.etiket.tur", value: "ROUND"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+                    .frame(width: normalizeWidth(36), alignment: .leading)
+                Text(AppLocale.t("sk.train.p03.izle.siradaki", value: "next break"))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+                Spacer(minLength: normalizeWidth(6))
+                Text(verbatim: SKP03Sunum.siradaki(sayilan: sayilan, tur: turBoyu, dil: dil))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
             }
         }
     }
@@ -381,6 +411,8 @@ struct SKP03BeklemeGovdesi: View {
     let turlar: [SKP03Sunum.Tur]
     let gosterilen: String?
     let beklemeBasiMs: Double?
+    var sayilan = 0
+    var turBoyu: Int? = nil
 
     var body: some View {
         let dil = AppLocale.paraDili
@@ -404,7 +436,7 @@ struct SKP03BeklemeGovdesi: View {
                     uzaklikSatiri(AppLocale.t("sk.train.p03.uste", value: "TO HIGH ↑"), s.yukariYuzde, s.yukariFiyat, s.fiyat, dil)
                     uzaklikSatiri(AppLocale.t("sk.train.p03.alta", value: "TO LOW ↓"), s.asagiYuzde, s.asagiFiyat, s.fiyat, dil)
                 }
-                SKP03IzlemeIzgarasi(satirlar: satirlar, turlar: turlar)
+                SKP03IzlemeIzgarasi(satirlar: satirlar, turlar: turlar, sayilan: sayilan, turBoyu: turBoyu)
             } else {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.train.hata.MARKET_OFFLINE", value: "OFFLINE · no live price, no round opens."),
                               renk: .rdlSoluk)
@@ -417,6 +449,68 @@ struct SKP03BeklemeGovdesi: View {
         return SKKotasyonSatiri(etiket: etiket,
                                 deger: u.disarida ? AppLocale.t("sk.train.p03.disaridaFark", u.metin) : u.metin,
                                 degerRengi: u.disarida ? .rdlAmber : .rdlVeri)
+    }
+}
+
+// MARK: - Aralık · fiyat üçlüsü + hacim satırı (pilot kare 2 :118-124)
+
+/// Pilot `.uc`: RANGE HIGH (veri) · PRICE · RANGE LOW (veri), büyük değer — grafiğin sembolünün sunucu satırından;
+/// satır yoksa «—». Altında grafik; grafiğin altında «VOLUME · AVG 20 = x BTC» (ortalama sunucunun `karar.ortHacim`i —
+/// `p03Izleme` taşımaz, o sembolde süren çağrı yoksa «—»).
+struct SKP03FiyatUclusu: View {
+    let satir: SKP03Sunum.Satir?
+
+    var body: some View {
+        let dil = AppLocale.paraDili
+        HStack(alignment: .top, spacing: normalizeWidth(6)) {
+            kolon(AppLocale.t("sk.train.p03.aralikTepe", value: "RANGE HIGH"), satir.map { SKSanalDolar.fiyat($0.ust, dil: dil) }, .rdlVeri)
+            kolon(AppLocale.t("PRICE", value: "PRICE"), satir.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) }, .rdlMetin)
+            kolon(AppLocale.t("sk.train.p03.aralikDip", value: "RANGE LOW"), satir.map { SKSanalDolar.fiyat($0.alt, dil: dil) }, .rdlVeri)
+        }
+    }
+
+    private func kolon(_ etiket: String, _ deger: String?, _ renk: Color) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+            Text(verbatim: etiket)
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            Text(verbatim: deger ?? "—")
+                .rdlYazi(.buyukDeger)
+                .monospacedDigit()
+                .foregroundStyle(deger == nil ? Color.rdlSoluk : renk)
+                .skTekSatir()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Pilot :124 «VOLUME ……… AVG 20 = 4,419.06 SOL».
+struct SKP03HacimSatiri: View {
+    let sembol: String
+    let ortHacim: Double?
+    let mumSayisi: Int?
+
+    var body: some View {
+        let dil = AppLocale.paraDili
+        HStack(spacing: normalizeWidth(8)) {
+            Text(AppLocale.t("sk.train.p03.hacim", value: "VOLUME"))
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            Spacer(minLength: 0)
+            Text(verbatim: deger(dil))
+                .rdlYazi(.etiket)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+        }
+    }
+
+    private func deger(_ dil: SKParaDili) -> String {
+        guard let h = ortHacim, let n = mumSayisi else { return "—" }
+        return AppLocale.t("sk.train.p03.ortHacimDeger", SKSayi.sayi(Double(n), hane: 0, dil: dil),
+                           SKSayi.sayi(h, hane: 0...2, dil: dil) + " " + SKP03Sunum.kisa(sembol))
     }
 }
 

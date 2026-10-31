@@ -61,6 +61,9 @@ enum SKKarakterGelisi {
 
 struct SKKarakterSatiri: View {
     let metin: String
+    /// Brif 549 (denetim K9 d · pilot P03-T014:224 `c1<br><span class="soluk">c2</span>`): aynı kutunun içinde ikinci,
+    /// SOLUK satır. `nil` (varsayılan) → bugünkü tek satır birebir (P01/P02/P04/P05).
+    var ikinci: String? = nil
 
     /// Pilot `border-left:2px solid var(--amber)`.
     static let cizgiGenisligi: CGFloat = 2
@@ -68,7 +71,12 @@ struct SKKarakterSatiri: View {
     static let koseYaricapi: CGFloat = 6
 
     var body: some View {
-        Text(verbatim: metin)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: metin)
+            if let ikinci {
+                Text(verbatim: ikinci).foregroundStyle(Color.rdlSoluk)
+            }
+        }
             .rdlYazi(.satirMetni)
             .foregroundStyle(Color.rdlMetin)
             .fixedSize(horizontal: false, vertical: true)
