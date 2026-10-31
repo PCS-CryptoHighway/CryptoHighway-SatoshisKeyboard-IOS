@@ -541,7 +541,8 @@ fi
 # 2026-10-31 · iOS sk-546-p05 (orkestra 938ef051, Brif 546 · R3 I4 · KARAR 146); 548 + 545 üstünde: 512 + sk_p05_sunum_546_guard (P05 görsel çekirdeği: saf sunum swiftc 63 vaka — ölçer oran÷1,5 eşik %66,7 sunucunun esikteMi · rozet OFFLINE/CALM/MOVE/IN TRADE/LET GO · kilitli tuş · canlı iz START/FLAG/NOW|YOU · K4 statik iz · tekrar startTime originT−4 mum son kapanmışla sınırlı · 503 = henüz mum yok; kablo + sözlük EN/TR + Server; mutasyon 32/32) = 513.
 # 2026-10-31 · iOS sk-549-p03 (orkestra 938ef051, Brif 549 · R3 I7); 546 üstünde: 513 + sk_p03_parcalari_549_guard (P03 sekmeler · izleme ızgarası · bekleme kartı · sayaç çubuğu · grafik katmanları · tur sonu üçlüsü saf katman `SKP03Sunum` swiftc davranış sınavı: Server `p03Izleme`/`cagriKarnesi` tsx çıktısı EN+TR · dört hal + 542 K5 puanlanan 0 + OFFLINE null · KARAR 145 iki renk · SKKarakterSatiri izinli çağıran 543 K(a) dict'e SKKalipCagri) = 514.
 # 2026-10-31 · iOS sk-547-p01 (orkestra 938ef051, Brif 547 · R3 I5); 549 üstünde: 514 + sk_p01_sunum_547_guard (P01 görsel çekirdeği: saf sunum swiftc 46 vaka — 10 tur izi net>0 kazanç/≤0 kayıp · açık tur %30 statik (iniş D1) · bilet SL─giriş─TP kırpma · tuş START ROUND n / ROUND n OPEN · m:ss / CAMPAIGN DONE / OFFLINE / CONNECTING · geçen süre aşağı; kablo + sözlük EN/TR + Server) = 515.
-NOBET_TABANI=515
+# 2026-11-01 · iOS sk-544b-olcek (orkestra 938ef051, 544-b); 547 üstünde: 515 + olcek_kapsam_544b_guard (LWC otomatik ölçeği fiyat çizgilerini kapsar: saf blok swiftc + jsc kapsama/özdeş/boş taban/geçersiz fiyat · çağrı · çizgisizde sağlayıcı yok · köprüsüz · d1 form çizgisi ve Terminal mumları yalnız kendi pazarında) = 516.
+NOBET_TABANI=516
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

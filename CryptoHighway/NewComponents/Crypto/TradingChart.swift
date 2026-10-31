@@ -290,6 +290,8 @@ struct TradingChart: UIViewRepresentable {
         /// Kimlik → çizilen çizgi + son seçenekleri (fark yoksa JS köprüsüne yazılmaz).
         var cizgiler: [String: (cizgi: PriceLine, spec: SKFiyatCizgisi)] = [:]
         var bekleyenCizgiler: [SKFiyatCizgisi] = []
+        /// 544-b: ana seriye son yazılan ölçek sağlayıcısı; `nil` = hiç kurulmadı.
+        var olcekBetigi: String?
 
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
@@ -343,6 +345,33 @@ struct TradingChart: UIViewRepresentable {
                     cizgiler[spec.id] = (series.createPriceLine(options: spec.secenekler), spec)
                 }
             }
+            olcegiKapsa(istenen.map(\.fiyat))
+        }
+
+        /// 544-b: LWC'nin otomatik ölçeği fiyat çizgilerini KAPSAMAZ (gömülü paket: `Pl` yalnız seri
+        /// verisinden; ölçüldü — Terminal ±%0,5 TP/SL, P02 TP 1,5 ATR, P03 RANGE LOW ekran dışı). Ana
+        /// serinin `autoscaleInfoProvider`ı çizgilerin aralığını tabana ekler. `.javaScript`: köprüsüz
+        /// (`.closure` her ölçek hesabında `prompt` turu kurar → main thread). Çizgi HİÇ olmadıysa
+        /// sağlayıcı kurulmaz (ölçek bugünküyle birebir); çizgiler kalkınca özdeş işlev yazılır.
+        /// Elle ölçek (`fiyatEkseniOlceklenir` sürüklemesi `autoScale:false`) sağlayıcıyı hiç çağırmaz;
+        /// çift dokunuş otomatik ölçeğe döner ve kapsama geri gelir. Aynı betik yeniden yazılmaz.
+        func olcegiKapsa(_ fiyatlar: [Double]) {
+            let aralik = SKOlcekKapsami.aralik(fiyatlar)
+            if aralik == nil && olcekBetigi == nil { return }
+            let betik = SKOlcekKapsami.betik(aralik)
+            guard betik != olcekBetigi else { return }
+            olcekBetigi = betik
+            let saglayici = AutoscaleInfoProvider(.javaScript(betik))
+            if let series {
+                var opts = AreaSeriesOptions()
+                opts.autoscaleInfoProvider = saglayici
+                series.applyOptions(options: opts)
+            } else if let mumSerisi {
+                var opts = CandlestickSeriesOptions()
+                opts.autoscaleInfoProvider = saglayici
+                mumSerisi.applyOptions(options: opts)
+            }
+            olcegiBildir()
         }
 
         func applyTint(_ hex: String) {
@@ -632,3 +661,32 @@ struct SKFiyatCizgisi: Equatable {
                          lineVisible: true, axisLabelVisible: true, title: baslik)
     }
 }
+
+// MARK: - Ölçek kapsamı (544-b)
+
+// OLCEK-KAPSAM-SAF:BAS
+// ⚠ Bu blok (BAS…SON) YALNIZ Swift standart kütüphanesini kullanır:
+// `tools/numbers/olcek_kapsam_544b_guard.py` onu kesip `swiftc` ile derler ve
+// ürettiği JS'i `jsc`de (WKWebView'in motoru) sahte taban ölçeğine karşı koşar.
+/// Fiyat çizgilerini otomatik ölçeğe katan LWC `autoscaleInfoProvider` metni.
+enum SKOlcekKapsami {
+    /// Çizgilerin aralığı; sonlu ve pozitif fiyat yoksa `nil` (log ölçek 0/eksi taşımaz).
+    static func aralik(_ fiyatlar: [Double]) -> (alt: Double, ust: Double)? {
+        let gecerli = fiyatlar.filter { $0.isFinite && $0 > 0 }
+        guard let alt = gecerli.min(), let ust = gecerli.max() else { return nil }
+        return (alt, ust)
+    }
+
+    /// Tabanı değiştirmeyen işlev (çizgiler kalkınca).
+    static let ozdes = "function(b){return b();}"
+
+    /// Taban ölçeği (seri verisi) çizgilerin aralığıyla genişler; kenar payı korunur;
+    /// taban `null` (görünür veri yok) ise `null` kalır.
+    static func betik(_ aralik: (alt: Double, ust: Double)?) -> String {
+        guard let aralik else { return ozdes }
+        return "function(b){var r=b();if(r===null||!r.priceRange)return r;"
+            + "r.priceRange.minValue=Math.min(r.priceRange.minValue,\(aralik.alt));"
+            + "r.priceRange.maxValue=Math.max(r.priceRange.maxValue,\(aralik.ust));return r;}"
+    }
+}
+// OLCEK-KAPSAM-SAF:SON
