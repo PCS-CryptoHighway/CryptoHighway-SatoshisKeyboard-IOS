@@ -374,7 +374,7 @@ struct SKDersOynatici: View {
     private var canliBaslik: some View {
         SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in
             HStack(spacing: normalizeWidth(6)) {
-                SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "sk.train.oynatici.canli")
+                SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz")
                 SKSanalDolarRozeti()
                 Spacer(minLength: 0)
             }

@@ -62,8 +62,6 @@ enum SKKarakterGelisi {
 struct SKKarakterSatiri: View {
     let metin: String
 
-    /// Pilot `background:rgba(255,194,75,.06)` — amber %6.
-    static let zeminOpakligi: Double = 0.06
     /// Pilot `border-left:2px solid var(--amber)`.
     static let cizgiGenisligi: CGFloat = 2
     /// Pilot `border-radius:0 6px 6px 0`.
@@ -76,11 +74,13 @@ struct SKKarakterSatiri: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, normalizeHeight(6))
-            .padding(.horizontal, normalizeWidth(10))
+            .padding(.horizontal, RDLOlcu.yogunKartIcBosluk) // pilot 10 = RDL ritminin 10'u (kap_dili K4)
             .background(
                 UnevenRoundedRectangle(bottomTrailingRadius: normalize(Self.koseYaricapi),
                                        topTrailingRadius: normalize(Self.koseYaricapi))
-                    .fill(Color.rdlAmber.opacity(Self.zeminOpakligi))
+                    // Pilot `background:rgba(255,194,75,.06)`. `brandAmber` = `rdlAmber` (Color.swift); yazım malzeme
+                    // sözlüğündeki mevcut amber %6 ile aynı — yeni kart malzemesi doğmaz (kap_zemini Z1).
+                    .fill(Color.brandAmber.opacity(0.06))
             )
             .overlay(alignment: .leading) {
                 Rectangle().fill(Color.rdlAmber).frame(width: Self.cizgiGenisligi)

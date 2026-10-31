@@ -15,8 +15,11 @@
 //  Erişilebilirlik: değer yanındaki metinde yazılıdır; çubuk süstür, gizli.
 //
 //  ═══ HAREKET ══════════════════════════════════════════════════════════════
-//  Genişlik değişimi pilot gibi 0,2 sn doğrusal; Reduce Motion / oyuncunun
-//  hareket düğmesi `RDLMotion.honest` kapısından geçer.
+//  Pilot genişliği `.2s linear` geçirir; RDL sözlüğünde 0,2 sn doğrusal token
+//  yok ve yeni süre çağrı yerinde icat edilmez (`rdl_benimseme` ham animasyon
+//  mandalı) → durum değişiminin tokeni `RDLMotion.state` (0,14 sn). Pilotun
+//  0,2 sn'si gerekirse sözlüğe (`RDLMotion.swift`) eklenir. Reduce Motion /
+//  oyuncunun hareket düğmesi `RDLMotion.honest` kapısından geçer.
 //
 
 import SwiftUI
@@ -40,9 +43,6 @@ enum SKOlcekOlcusu {
         /// `.sayac` zemini çizgi rengi (`var(--line)`); `.olcek` zemini %10 parıltı.
         var cizgiZemini: Bool { self == .ince }
     }
-
-    /// Pilot `transition: width .2s linear`.
-    static let gecisSuresi: Double = 0.2
 
     /// Dışarıdan gelen oranı çizilebilir aralığa sınırlar; sayı yoksa boş çubuk.
     static func oran(_ deger: Double?) -> Double {
@@ -93,7 +93,7 @@ struct SKOlcekCubugu: View {
                         .offset(x: min(max(0, g.size.width * e - 0.75), g.size.width - 1.5))
                 }
             }
-            .animation(RDLMotion.honest(.linear(duration: SKOlcekOlcusu.gecisSuresi)), value: o)
+            .animation(RDLMotion.honest(RDLMotion.state), value: o)
         }
         .frame(height: y)
         .clipShape(Capsule())
@@ -101,7 +101,8 @@ struct SKOlcekCubugu: View {
     }
 
     private var zemin: Color {
-        boyut.cizgiZemini ? .rdlCizgi : Color(hex: TemaYonetici.palet.cizgi).accentFill()
+        // `.olcek` zemini %10 parıltı = çizgi rengi (parıltı %25) × 0,4; `.sayac` zemini çizgi rengi.
+        boyut.cizgiZemini ? .rdlCizgi : Color.rdlCizgi.opacity(0.4)
     }
 }
 

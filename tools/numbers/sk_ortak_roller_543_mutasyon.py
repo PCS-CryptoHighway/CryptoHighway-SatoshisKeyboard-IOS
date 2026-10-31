@@ -26,6 +26,7 @@ bulgusunun (Train'de canlı rozet yok) birebir yeniden üretimidir.
   M19 F1 · fikstür P04 kalıbı Server'dan ayrıştı
   M20 F1 · fikstürden P03 bitti örneği düştü (kapsam daralır)
   M21 F1 · fikstürden NaN kenarı düştü
+  M22 K  · ölçek çubuğu hareketi sözlük dışı (`.linear` çağrı yerinde, kapısız)
 
 Pilot ve Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (P1/F1'in karşı tarafı).
 
@@ -99,13 +100,15 @@ MUTASYONLAR = [
     ("M7 büyük çubuk 8 pt", "D2", OLC, "case .buyuk: return 10", "case .buyuk: return 8"),
     ("M8 saf blok SwiftUI", "D1", OLC, "        var cizgiZemini: Bool { self == .ince }",
      "        var cizgiZemini: Bool { self == .ince }\n        var renk: Color { .clear }"),
-    ("M9 karakter zemini %10", "P1", KAR, "static let zeminOpakligi: Double = 0.06", "static let zeminOpakligi: Double = 0.10"),
+    ("M9 karakter zemini %10", "P1", KAR, ".fill(Color.brandAmber.opacity(0.06))", ".fill(Color.brandAmber.opacity(0.10))"),
     ("M10 eski düz metin (0.8)", "K", KARNE, YENI_SATIR, ESKI_SATIR),
     ("M11 kalıp dalı", "K", KARNE, CAGRI, CAGRI_DAL),
     ("M12 amber %6 elle", "K", DEFTER, "import SwiftUI\n",
      "import SwiftUI\n\nprivate let _amber543 = Color.rdlAmber.opacity(0.06)\n"),
     ("M13 canlı başlık yok (0.1)", "K", OYN, "                canliBaslik\n", ""),
     ("M14 nabız kapalı", "K", OYN, "SKCanliRozeti(durum: d, nabiz: true,", "SKCanliRozeti(durum: d, nabiz: false,"),
+    ("M22 hareket sözlük dışı", "K", OLC, ".animation(RDLMotion.honest(RDLMotion.state), value: o)",
+     ".animation(.linear(duration: 0.2), value: o)"),
     ("M15 vurgu varsayılanı amber", "K", KART, "    var vurgu: Color? = nil", "    var vurgu: Color? = .rdlAmber"),
     ("M16 kart gövdesi değişti", "K", KART, "        .cardStyle(accent: aksan)", "        .cardStyle(cornerRadius: 8, accent: aksan)"),
     ("M17 oran ham okunuyor", "K", OLC, ".frame(width: g.size.width * o)", ".frame(width: g.size.width * (oran ?? 0))"),

@@ -14,12 +14,14 @@
   D2 ÇIKTI — geliş kimliği + gecikme (5 ders × açık/bitti) · görünüm kararı (gizle/göster/koru) · oran/eşik sınırı
      (nil · NaN · ∞ · taşma · eksi) · boyut yüksekliği + zemin rolü — beklenenle birebir.
   P1 PİLOT — sabitler pilotun baytına çivili: `_zemin.css` `.karakter` (2 px amber · .06 · köşe 0 6 6 0 · iç 6/10)
-     ↔ `SKKarakterSatiri`; P02 `.sonra … 2.4s` ↔ `p02Gecikmesi`; P03 `.sayac` 4 px + `.2s linear` ↔ `ince` + `gecisSuresi`;
-     P04 `.olcek` 6 px · `.buyuk` 10 px ↔ fikstür boyutları.
+     ↔ `SKKarakterSatiri`; P02 `.sonra … 2.4s` ↔ `p02Gecikmesi`; P03 `.sayac` 4 px + zemin çizgi ↔ `ince`; P04 `.olcek`
+     6 px · `.buyuk` 10 px ↔ fikstür boyutları. Pilotun `.2s linear` geçişi RDL sözlüğünde yok → `RDLMotion.state`
+     (bilinçli eşleme; pilot geçişi değişirse kırmızı, eşleme yeniden düşünülür).
   F1 FİKSTÜR — Server'a çivili: her dersin kalıbı Server `dersler/p0N.json` `kalip`ı; beş dersin EN+TR
      `sonucCumleleri`'si dolu (beşi de bu yoldan cümle çizer); P02 cümlesi yalnız sefer bitince (`kalip.kayit.ts`
      `cumle: bitti ?`) → bitiş ayrı geliştir. Kapsam: 5 ders × iki durum, üç karar, oran kenarları, üç boyut.
-  K  KAPI — rol kuralı: (a) `SKKarakterSatiri(` uygulamada tek yerde, `SKOgretmenCumlesi` içinde; (b) `SKOgretmenCumlesi(`
+  K  KAPI — rol kuralı (c: SK ağacında; Classic'in kendi amber %6 yüzeyleri ayrı roldür): (a) `SKKarakterSatiri(` uygulamada
+     tek yerde, `SKOgretmenCumlesi` içinde; (b) `SKOgretmenCumlesi(`
      tek çağrı, `SKKarne` gövdesinde, kalıp dalı olmadan; görünümde `Text(`/`.rdlYazi(`/ses yok, geliş `SKKarakterGelisi.karar`
      + tek `RDLMotion.akici(RDLMotion.reveal)`; (c) amber %6 zemin başka dosyada elle dizilmez; (d) oynatıcının ilk satırı
      `canliBaslik` = `SKCanliRozeti` (nabızlı, tek) + `SKSanalDolarRozeti`, kaynak `SKTerminalBeslemeOkuyucu` (Coins ile
@@ -76,7 +78,7 @@ KART_VURGU_KATMANI = ("        .overlay {\n"
 OYNATICI_ILK = ["VStack(alignment: .leading, spacing: normalizeHeight(12)) {", "canliBaslik", "if let ders = durum.ders {"]
 CANLI_SATIRLARI = [
     "SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in",
-    "SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: \"sk.train.oynatici.canli\")",
+    "SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: \"train.oynatici.nabiz\")",
     "SKSanalDolarRozeti()",
 ]
 # K(b): karnedeki tek çağrı ve hemen önceki kod satırı (kalıp dalı yok).
@@ -199,18 +201,19 @@ def pilot(yasa: dict[str, list[str]], fik: dict) -> None:
         yasa["V1"].append("pilot `.karakter` kuralı yok")
         return
     beklenen = {"border-left:2px solid var(--amber)": ("cizgiGenisligi", "2"),
-                "border-radius:0 6px 6px 0": ("koseYaricapi", "6"),
-                "background:rgba(255,194,75,.06)": ("zeminOpakligi", "0.06")}
+                "border-radius:0 6px 6px 0": ("koseYaricapi", "6")}
     for css, (ad, deger) in beklenen.items():
         if css not in k:
             yasa["P1"].append(f"pilot `.karakter` değişti: `{css}` yok — SKKarakterSatiri yeniden eşlenmeli")
         if sabit(kar, ad) != deger:
             yasa["P1"].append(f"SKKarakterSatiri.{ad} = {sabit(kar, ad)} ≠ pilot {deger} ({css})")
+    if "background:rgba(255,194,75,.06)" not in k:
+        yasa["P1"].append("pilot `.karakter` zemini amber .06 değil — SKKarakterSatiri dolgusu yeniden eşlenmeli")
     if "padding:6px 10px" not in k:
         yasa["P1"].append("pilot `.karakter` iç boşluğu `6px 10px` değil")
     mk = maske(kar)
-    for satir in (".padding(.vertical, normalizeHeight(6))", ".padding(.horizontal, normalizeWidth(10))",
-                  ".rdlYazi(.satirMetni)", ".fill(Color.rdlAmber.opacity(Self.zeminOpakligi))",
+    for satir in (".padding(.vertical, normalizeHeight(6))", ".padding(.horizontal, RDLOlcu.yogunKartIcBosluk)",
+                  ".rdlYazi(.satirMetni)", ".fill(Color.brandAmber.opacity(0.06))",
                   "Rectangle().fill(Color.rdlAmber).frame(width: Self.cizgiGenisligi)"):
         if satir not in mk:
             yasa["P1"].append(f"SKKarakterSatiri: `{satir}` yok (pilot `.karakter` ölçüsü)")
@@ -229,11 +232,8 @@ def pilot(yasa: dict[str, list[str]], fik: dict) -> None:
             yasa["V1"].append(f"pilot {ad} yüksekliği okunamadı")
         elif float(h.group(1)) != yuk.get(boyut):
             yasa["P1"].append(f"fikstür `{boyut}` {yuk.get(boyut)} pt ≠ pilot {ad} {h.group(1)} px")
-    t = re.search(r"transition:\s*width\s+([.\d]+)s\s+linear", sayac_i or "")
-    if not t:
-        yasa["V1"].append("pilot P03 `.sayac i` geçişi okunamadı")
-    elif float(t.group(1)) != float(sabit(olc, "gecisSuresi") or "nan"):
-        yasa["P1"].append(f"SKOlcekOlcusu.gecisSuresi {sabit(olc, 'gecisSuresi')} ≠ pilot `.sayac i` {t.group(1)} s")
+    if not re.search(r"transition:\s*width\s+\.2s\s+linear", sayac_i or ""):
+        yasa["P1"].append("pilot `.sayac i` geçişi `.2s linear` değil — `RDLMotion.state` eşlemesi yeniden düşünülmeli")
     if "var(--line)" not in (sayac or ""):
         yasa["P1"].append("pilot `.sayac` zemini çizgi rengi değil — `cizgiZemini` yeniden eşlenmeli")
 
@@ -294,7 +294,7 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         mk = maske(oku(p))
         if p != KARAKTER and "SKKarakterSatiri(" in mk:
             cagiran.append((p, mk.count("SKKarakterSatiri(")))
-        if p != KARAKTER and re.search(r"rdlAmber\.opacity\(\s*0?\.06\s*\)", mk):
+        if p != KARAKTER and SK in p.parents and re.search(r"(?:rdl|brand)Amber\.opacity\(\s*0?\.06\s*\)", mk):
             amber6.append(p.name)
     if [(p.name, n) for p, n in cagiran] != [(KARNE.name, 1)]:
         yasa["K"].append(f"(a) `SKKarakterSatiri(` çağıranları {[(p.name, n) for p, n in cagiran]} (yalnız SKKarne › SKOgretmenCumlesi, 1 kez)")
@@ -352,7 +352,7 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     else:
         m = maske(og)
         for cap in ("let o = SKOlcekOlcusu.oran(oran)", "SKOlcekOlcusu.esik(esik)", ".frame(width: g.size.width * o)",
-                    ".animation(RDLMotion.honest(.linear(duration: SKOlcekOlcusu.gecisSuresi)), value: o)",
+                    ".animation(RDLMotion.honest(RDLMotion.state), value: o)",
                     ".frame(height: y)", "let y = normalizeHeight(boyut.yukseklik)"):
             if cap not in m:
                 yasa["K"].append(f"(f) `SKOlcekCubugu`: `{cap}` yok (oran yalnız saf kuraldan, hareket kapıdan)")
