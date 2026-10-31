@@ -28,9 +28,14 @@ final class SKTerminalDurumu {
     var sembol = "BTC"
     /// Emir formu — metin olarak (girdi alanları), sayı `marj`/`tp`/`sl`/`trailPct`.
     var marjMetni = ""
-    var tpMetni = ""
-    var slMetni = ""
+    var tpMetni = "" { didSet { formSembolu = sembol } }
+    var slMetni = "" { didSet { formSembolu = sembol } }
     var trailMetni = ""
+    /// 544-b d1 (denetim K1): form TP/SL'nin YAZILDIĞI pazar. Pazar değişince form
+    /// silinmez (oyuncunun yazdığı kalır), ama önizleme çizgisi yalnız bu pazarda
+    /// çizilir — yoksa eski pazarın fiyatı yeni grafiğin otomatik ölçeğini ezer
+    /// (BTC TP'si ETH grafiğinde mumları düz çizgiye indirir). Ajanın sırası fark etmez.
+    private(set) var formSembolu = "BTC"
     /// Son sunucu kotasyonu (bağlayıcı sayılar) ve hangi girdiyle alındığı.
     private(set) var sonKotasyon: SKKotasyonDTO?
     private(set) var sonKotasyonAnahtari = ""

@@ -20,6 +20,8 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/olcek_kapsam_544b_guard.py"
 CH = "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
 TER = "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift"
+TDUR = "CryptoHighway/SK/Terminal/SKTerminalDurumu.swift"
+TKOK = "CryptoHighway/SK/Terminal/SKTerminalKoku.swift"
 
 MUTANTLAR = [
     # ── K · davranış (jsc) ──
@@ -47,6 +49,10 @@ MUTANTLAR = [
      "                series.applyOptions(options: opts)"),
     ("M16 prompt köprüsü", CH, "AutoscaleInfoProvider(.javaScript(betik))", "AutoscaleInfoProvider(.closure { $0 ?? AutoscaleInfo() })"),
     ("M17 saf blok paket türü", CH, "enum SKOlcekKapsami {\n", "enum SKOlcekKapsami {\n    typealias K = SeriesApi\n"),
+    # ── S5 · pazar (d1, denetim K1) ──
+    ("M19 form çizgisi her pazarda (eski)", TKOK, "        guard d.formSembolu == d.sembol else { return c }\n", ""),
+    ("M20 TP yazımı pazarı not etmez", TDUR, 'var tpMetni = "" { didSet { formSembolu = sembol } }', 'var tpMetni = ""'),
+    ("M21 SL yazımı pazarı not etmez", TDUR, 'var slMetni = "" { didSet { formSembolu = sembol } }', 'var slMetni = ""'),
     ("M18 sağlayıcı Terminal'de", TER, "import SwiftUI\n", "import SwiftUI\n// x\nlet _sk544b = \"autoscaleInfoProvider\".count\n"),
 ]
 

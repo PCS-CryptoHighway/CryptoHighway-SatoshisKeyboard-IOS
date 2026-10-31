@@ -19,6 +19,10 @@ Gömülü LWC 4.0'ın otomatik ölçeği yalnız seri verisinden hesaplanır; fi
   S3 KÖPRÜSÜZ — sağlayıcı `.javaScript(` ile (`.closure` her ölçek hesabında `prompt` köprüsü kurar → main
      thread); `autoscaleInfoProvider` uygulamada yalnız `TradingChart.swift`te.
   S4 SAF — blok içe aktarma ve LightweightCharts türü taşımaz.
+  S5 PAZAR (544-b d1, denetim K1) — Terminal form TP/SL çizgisi yalnız YAZILDIĞI pazarda çizilir:
+     `SKTerminalDurumu.tpMetni`/`slMetni` yazılınca `formSembolu = sembol`; `SKTerminalCizgiler.onizleme` form
+     çizgilerinden önce `guard d.formSembolu == d.sembol`. Yoksa BTC TP'si ETH grafiğinin ölçeğini 100.000'e zorlar
+     (log eksende mumlar düz çizgi, çift dokunuş kurtarmaz).
 
 Kök: `SK_OLCEK_KOK` (mutasyon sınavı geçici kopyayı verir), yoksa repo.
 """
@@ -37,6 +41,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 KOK = Path(os.environ.get("SK_OLCEK_KOK") or REPO)
 CH = KOK / "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
+TDUR = KOK / "CryptoHighway/SK/Terminal/SKTerminalDurumu.swift"
+TKOK = KOK / "CryptoHighway/SK/Terminal/SKTerminalKoku.swift"
 PROBE = Path(__file__).resolve().parent / "olcek_kapsam_544b_probe.swift"
 JSC = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc")
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
@@ -222,21 +228,44 @@ def kaynak(yasa: dict[str, list[str]], t: str) -> None:
         yasa["S3"].append(f"autoscaleInfoProvider TradingChart dışında: {yer}")
 
 
+def pazar(yasa: dict[str, list[str]]) -> None:
+    if not TDUR.is_file() or not TKOK.is_file():
+        yasa["S5"].append("ölçülemedi: SKTerminalDurumu / SKTerminalKoku yok")
+        return
+    dur = bosluksuz(yorumsuz(TDUR.read_text(encoding="utf-8")))
+    for alan in ("tpMetni", "slMetni"):
+        if f'var{alan}=""{{didSet{{formSembolu=sembol}}}}' not in dur:
+            yasa["S5"].append(f"SKTerminalDurumu.{alan} yazılınca formSembolu = sembol değil")
+    if "private(set)varformSembolu=" not in dur:
+        yasa["S5"].append("SKTerminalDurumu.formSembolu yok (ya da dışarıdan yazılabilir)")
+    oniz = govde(yorumsuz(TKOK.read_text(encoding="utf-8")), "static func onizleme(")
+    if not oniz:
+        yasa["S5"].append("SKTerminalCizgiler.onizleme yok")
+        return
+    g = bosluksuz(oniz)
+    i, j = g.find("guardd.formSembolu==d.sembolelse{returnc}"), g.find('id:"form.tp"')
+    if i < 0:
+        yasa["S5"].append("onizleme form çizgilerini pazara bakmadan üretiyor (eski pazarın TP/SL'si yeni ölçeği ezer)")
+    elif j < 0 or i > j or g.find('id:"form.sl"') < i:
+        yasa["S5"].append("pazar kapısı form çizgilerinden ÖNCE değil")
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {a: [] for a in ("K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4")}
+    yasa: dict[str, list[str]] = {a: [] for a in ("K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4", "S5")}
     if not CH.is_file():
         print(f"🔴 olcek_kapsam_544b: ölçülemedi — {CH} yok")
         return 1
     t = CH.read_text(encoding="utf-8")
     davranis(yasa, t)
     kaynak(yasa, t)
+    pazar(yasa)
     hata = [(a, s) for a, l in yasa.items() for s in l]
     if hata:
         for a, s in hata:
             print(f"🔴 {a} · {s}")
         return 1
     print(f"✅ olcek_kapsam_544b: K jsc {len(VAKALAR)} vaka × {len(TABANLAR)} taban (kapsama · özdeş · boş taban · "
-          f"geçersiz fiyat) · S çağrı · çizgisiz grafikte sağlayıcı yok · köprüsüz · yalnız TradingChart")
+          f"geçersiz fiyat) · S çağrı · çizgisiz grafikte sağlayıcı yok · köprüsüz · yalnız TradingChart · form çizgisi yalnız kendi pazarında")
     return 0
 
 

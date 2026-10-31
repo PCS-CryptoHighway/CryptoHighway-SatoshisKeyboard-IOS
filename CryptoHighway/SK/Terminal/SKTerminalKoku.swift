@@ -216,6 +216,8 @@ enum SKTerminalCizgiler {
             }
             return c   // klavye başına tek açık pozisyon; form önizlemesi açıkken çizilmez
         }
+        // 544-b d1: form çizgisi yalnız yazıldığı pazarda (`SKTerminalDurumu.formSembolu`).
+        guard d.formSembolu == d.sembol else { return c }
         if let tp = d.tp, tp > 0 {
             c.append(SKFiyatCizgisi(id: "form.tp", fiyat: tp, renkHex: SKTemaHex.amber, stil: .kesik, baslik: "TP"))
         }

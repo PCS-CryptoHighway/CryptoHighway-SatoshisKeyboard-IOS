@@ -136,6 +136,24 @@ final class Grafik544Olcum: XCTestCase {
         }
         sleep(5)
         kaydet(app, "\(ad)-1")
+        // 544-b d1 (denetim K1): form doluyken pazar değişir (`SK_PAZAR`, ör. ETHEREUM) — form gönderilmez;
+        // kare `-2`: yeni pazarın grafiği eski pazarın TP/SL'siyle ezilmemeli.
+        if let pazar = ortam["SK_PAZAR"] {
+            let kartP = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", pazar)).firstMatch
+            var k = 0
+            while !kartP.isHittable && k < 10 { app.swipeDown(velocity: .slow); k += 1 }
+            guard kartP.isHittable else { print("=== GRAFIK544 \(ad) ölçülemedi: \(pazar) kartı yok ==="); return }
+            kartP.tap()
+            print("=== GRAFIK544 \(ad) pazar \(pazar) seçildi (form gönderilmedi) ===")
+            sleep(8)
+            for _ in 0..<12 {
+                let g = app.webViews.allElementsBoundByIndex.filter { $0.frame.height > 150 }
+                if let w = g.first, w.frame.minY > 60 { break }
+                app.swipeDown(velocity: .slow)
+            }
+            sleep(3)
+            kaydet(app, "\(ad)-2")
+        }
         // 544-b perf: `SK_BEKLE` verilirse çizgiler ekrandayken bekler — Time Profiler bu pencerede bağlanır.
         guard let b = ortam["SK_BEKLE"].flatMap({ UInt32($0) }) else { return }
         print("=== GRAFIK544 \(ad) bekleme başladı \(b) sn ===")
