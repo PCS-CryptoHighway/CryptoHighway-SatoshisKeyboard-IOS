@@ -26,6 +26,14 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: sinyal 0 → şerit yok · 
   M22 K  · tek uçuş söküldü (beş dünya + itilen ekran → beş GET)
   M23 K  · şerit kendi depo örneğini kuruyor (tek depo değil)
   M24 K  · kap boş `Group` (teklif yokken `.task` koşmaz — 550 ölçümü)
+  M27 K  · eşitlik kapısı söküldü (aynı teklif beş çubuğu yeniden kurar · K7)
+  M28 K  · teklif kapı dışında atanıyor (K7)
+  M29 K  · pencere sonu yeniden denemesi söküldü (K8)
+  M30 K  · görünmez dokunma uzatması söküldü (görünen 28 pt < 44 · K2)
+  M31 K  · şerit yine kart kabuğu yerine başka kap (K2 çapası)
+  M32 D2 · uzatma yarıya indi (dokunma alanı < 44)
+  M33 D2 · eşitlik toleransı 2 sn (1 sn kayma "aynı" sayılır)
+  M34 D2 · eşitlikte yön bakılmıyor (LONG → SHORT yayınlanmaz)
   M25 K  · Train içi dokunuşun hissi söküldü (sessiz dokunuş)
   M26 K  · his her dokunuşta (dünya geçişinde çift his)
   M20 F1 · fikstürden oynatıcı-önde örneği düştü (kapsam daralır)
@@ -58,14 +66,14 @@ SURE = KOK / "CryptoHighway" / "SK" / "Servis" / "SKM3Istemci.swift"
 FIKSTUR = Path(__file__).with_name("sk_sinyal_seridi_550_fikstur.json")
 
 GATE = ("        guard SKSinyalSeridiSunum.sorulur(acikSinyal: home.nabiz.acikSinyal) else {\n"
-        "            teklif = nil\n"
-        "            return\n"
+        "            yaz(nil, an: Date())\n"
+        "            return true\n"
         "        }\n"
-        "        guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return }\n")
-GATE_TERS = ("        guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return }\n"
+        "        guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return false }\n")
+GATE_TERS = ("        guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return false }\n"
              "        guard SKSinyalSeridiSunum.sorulur(acikSinyal: home.nabiz.acikSinyal) else {\n"
-             "            teklif = nil\n"
-             "            return\n"
+             "            yaz(nil, an: Date())\n"
+             "            return true\n"
              "        }\n")
 CAM = ("            SKRaySatiri(dunya: dunya, etkinCip: etkinCip)\n"
        "            // R3 I8 · KARAR 144: P02 bekleyen sinyal şeridi (teklif yokken 0 pt; gerekçe `SKSinyalSeridi` başlığı).\n"
@@ -105,7 +113,7 @@ MUTASYONLAR = [
     ("M9 yön takas", "D2", SERIT, "teklif.yon == .long ? t(\"sk.terminal.long\"", "teklif.yon == .short ? t(\"sk.terminal.long\""),
     ("M10 TR kalan anahtarı düştü", "D2", TR, "\"sk.train.p02.serit.kalan\" = \"%@ kaldı\";\n", ""),
     ("M11 /sinyaller kapıdan önce", "K", SERIT, GATE, GATE_TERS),
-    ("M12 aktiflik kapısı söküldü", "K", SERIT, "        guard UIApplication.shared.applicationState == .active else { return }\n", ""),
+    ("M12 aktiflik kapısı söküldü", "K", SERIT, "        guard UIApplication.shared.applicationState == .active else { return true }\n", ""),
     ("M13 yoklama döngüsü", "K", SERIT, "        .task(id: tetik) { await depo.oku() }\n",
      "        .task(id: tetik) { await depo.oku() }\n        .onReceive(Timer.publish(every: 15, on: .main, in: .common).autoconnect()) { _ in Task { await depo.oku() } }\n"),
     ("M14 şeride ses", "K", SERIT, "            ac(t.dersId)\n", "            SFXManager.shared.playEnhanced(SFX.action, haptic: .light)\n            ac(t.dersId)\n"),
@@ -116,7 +124,15 @@ MUTASYONLAR = [
     ("M18 saf blok saat okur", "K", SERIT, "        guard let t, saniye > 0 else { return false }\n",
      "        guard let t, saniye > 0, Date() > .distantPast else { return false }\n"),
     ("M19 şerit rayın üstünde", "K", CUBUK, CAM, CAM_TERS),
-    ("M22 tek uçuş söküldü", "K", SERIT, "        if let u = ucus {\n            await u.value\n            return\n        }\n", ""),
+    ("M22 tek uçuş söküldü", "K", SERIT, "        if let u = ucus {\n            return await u.value\n        }\n", ""),
+    ("M27 eşitlik kapısı söküldü (K7)", "K", SERIT, "        guard !SKSinyalSeridiSunum.ayni(teklif, okundu: okundu, yeni, okundu: an) else { return }\n", ""),
+    ("M28 kapı dışı atama (K7)", "K", SERIT, "        yaz(secilen, an: an)\n", "        teklif = secilen\n"),
+    ("M29 yeniden deneme söküldü (K8)", "K", SERIT, "            if await self.oku() { return }\n            try? await Task.sleep(for: Self.yenidenDeneme)\n            guard !Task.isCancelled else { return }\n            await self.oku()\n", "            await self.oku()\n"),
+    ("M30 dokunma uzatması söküldü (K2)", "K", SERIT, "            .contentShape(SKAltaUzananAlan(uzatma: uzatma))\n", "            .contentShape(Rectangle())\n"),
+    ("M31 şerit yine kart (K2)", "K", SERIT, "            .cardStyle(accent: .rdlVurgu)\n", "            .modifier(_Kart550())\n"),
+    ("M32 uzatma yanlış (D2)", "D2", SERIT, "        max(0, dokunmaHedefi - gorunur)\n", "        max(0, (dokunmaHedefi - gorunur) / 2)\n"),
+    ("M33 eşitlik toleransı gevşek (D2)", "D2", SERIT, "            return abs(ab.timeIntervalSince(bb)) < 1\n", "            return abs(ab.timeIntervalSince(bb)) < 2\n"),
+    ("M34 eşitlikte yön bakılmıyor (D2)", "D2", SERIT, "            guard x.dersId == y.dersId, x.yon == y.yon else { return false }\n", "            guard x.dersId == y.dersId else { return false }\n"),
     ("M23 şeridin kendi deposu", "K", SERIT, "    @ObservedObject private var depo = SKSinyalSeridiDeposu.ortak\n",
      "    @StateObject private var depo = SKSinyalSeridiDeposu()\n"),
     ("M25 Train içi his söküldü", "K", SERIT, "            if dunya == .train { hapticFeedback(style: .light) }\n", ""),

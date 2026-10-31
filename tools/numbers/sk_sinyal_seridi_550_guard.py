@@ -23,7 +23,10 @@
      `pushSkTrainDers`) · (d) TEK DEPO + TEK UÇUŞ: `SKSinyalSeridiDeposu` tek örnek (`ortak`), şerit onu gözler,
      `oku()` süren uçuşa katılır; `birOkuma` çapalı (aktif değilse okumaz → kapı → `/sinyaller` → teklif →
      pencere sonu tek görev); `/home` · `/sinyaller` · uyku birer kez, döngü/zamanlayıcı yok, ses/haptik yok ·
-     (e) kap HER ZAMAN var (`Color.clear.frame(height: 0)`; boş `Group`ta `.task` koşmaz — 550 ölçümü).
+     (e) kap HER ZAMAN var (`Color.clear.frame(height: 0)`; boş `Group`ta `.task` koşmaz — 550 ölçümü) ·
+     (d1) K2 şerit kart değil rozet satırı (`SKYuzeyKarti` 0, `cardStyle` + görünmez ALTA uzanan 44 pt dokunma alanı) ·
+     K7 `teklif`/`okundu` yalnız `yaz` eşitlik kapısında atanır · K8 pencere sonu okuması düşerse bir kez yeniden.
+     D2'ye d1 ekleri: `dokunmaUzatmasi` (görünen + uzatma ≥ 44) · `ayni` (ders + yön, bitiş farkı < 1 sn).
   V1 VAKUM — kaynaklar okunur, kesimler bulunur, Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_sinyal_seridi_550_guard.py · Mutasyon: `sk_sinyal_seridi_550_mutasyon.py` (nöbet değildir).
 """
@@ -65,7 +68,7 @@ ANAHTARLAR = ("sk.train.p02.serit.rozet", "sk.train.p02.serit.kalan", "sk.termin
 
 # K (c): şeridin dokunuş yolu — tam satır (strip) çapaları, sırayla. Düğmenin his kararı ayrı (DUGME_SATIRLARI).
 DUGME_SATIRLARI = [
-    "Button {",
+    "return Button {",
     "if dunya == .train { hapticFeedback(style: .light) }",
     "ac(t.dersId)",
 ]
@@ -77,28 +80,44 @@ GIT_SATIRLARI = [
 ]
 # K (d): tek uçuş + bir okuma — tam satır çapaları, sırayla.
 UCUS_SATIRLARI = [
-    "func oku() async {",
+    "func oku() async -> Bool {",
     "if let u = ucus {",
-    "await u.value",
-    "return",
+    "return await u.value",
     "let u = Task { await birOkuma() }",
     "ucus = u",
-    "await u.value",
+    "let sonuc = await u.value",
     "ucus = nil",
+    "return sonuc",
 ]
 OKU_SATIRLARI = [
-    "guard UIApplication.shared.applicationState == .active else { return }",
+    "guard UIApplication.shared.applicationState == .active else { return true }",
     "guard FeatureGate.trainSurfaceEnabled, SKTrainServisi.istenebilir else {",
-    "guard let home = try? await SKTrainServisi.ortak.home() else { return }",
+    "guard let home = try? await SKTrainServisi.ortak.home() else { return false }",
     "guard SKSinyalSeridiSunum.sorulur(acikSinyal: home.nabiz.acikSinyal) else {",
-    "guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return }",
+    "guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return false }",
     "let secilen = SKSinyalSeridiSunum.secilen(liste.map {",
-    "teklif = secilen",
+    "yaz(secilen, an: an)",
     "pencereSonu?.cancel()",
-    "guard let s = secilen else { return }",
+    "guard let s = secilen else { return true }",
     "pencereSonu = Task { [weak self] in",
     "try? await Task.sleep(for: .milliseconds(s.kalanMs + 500))",
-    "await self?.oku()",
+    "if await self.oku() { return }",
+    "try? await Task.sleep(for: Self.yenidenDeneme)",
+    "await self.oku()",
+]
+# K7: yeniden atama kapısı — `teklif`/`okundu` yalnız burada yazılır.
+YAZ_SATIRLARI = [
+    "private func yaz(_ yeni: SKSinyalSeridiSunum.Teklif?, an: Date) {",
+    "guard !SKSinyalSeridiSunum.ayni(teklif, okundu: okundu, yeni, okundu: an) else { return }",
+    "okundu = an",
+    "teklif = yeni",
+]
+# K2: görünür ince satır + görünmez alta uzanan dokunma alanı.
+INCE_SATIRLAR = [
+    "let uzatma = SKSinyalSeridiSunum.dokunmaUzatmasi(gorunur: gorunurBoy)",
+    ".cardStyle(accent: .rdlVurgu)",
+    ".onGeometryChange(for: Double.self) { Double($0.size.height) } action: { gorunurBoy = $0 }",
+    ".contentShape(SKAltaUzananAlan(uzatma: uzatma))",
 ]
 
 
@@ -206,7 +225,7 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
                 yasa["F1"].append(f"secim {o['ad']}: sinyal anahtarı {sorted(set(s['sinyal']) - sinyal_anahtar)} Server'da yok")
             if s["sinyal"].get("yon") not in ("LONG", "SHORT"):
                 yasa["F1"].append(f"secim {o['ad']}: yon {s['sinyal'].get('yon')} (LONG/SHORT değil)")
-    for k, en_az in (("secim", 5), ("kalan", 8), ("gorunur", 5), ("metin", 4), ("sorulur", 2)):
+    for k, en_az in (("secim", 5), ("kalan", 8), ("gorunur", 5), ("metin", 4), ("sorulur", 2), ("uzatma", 3), ("ayni", 6)):
         if len(f.get(k, [])) < en_az:
             yasa["F1"].append(f"kapsam: `{k}` {len(f.get(k, []))} örnek (< {en_az})")
     metin = f.get("metin", [])
@@ -256,14 +275,17 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append("depo tek örnek değil (`static let ortak = SKSinyalSeridiDeposu()` tek kurulum)")
     if "@ObservedObject private var depo = SKSinyalSeridiDeposu.ortak" not in ms or len(re.findall(r"@State private var teklif", ms)):
         yasa["K"].append("şerit teklifi depodan okumuyor (düğüm `@State`i yok, `depo = SKSinyalSeridiDeposu.ortak`)")
-    for ad, imza, satirlar in (("oku", "    func oku() async", UCUS_SATIRLARI), ("birOkuma", "    private func birOkuma() async", OKU_SATIRLARI)):
+    for ad, imza, satirlar in (("oku", "    func oku() async", UCUS_SATIRLARI), ("birOkuma", "    private func birOkuma() async", OKU_SATIRLARI),
+                               ("yaz", "    private func yaz(", YAZ_SATIRLARI), ("serit", "    private func serit(", INCE_SATIRLAR)):
         g = blok(serit, imza)
         eksik = sirali_satirlar(g or "", satirlar) if g else satirlar[0]
         if eksik:
             yasa["K"].append(f"`{ad}()` çapası yok ya da sırası bozuk: `{eksik}`")
     for desen, sayi, ad in ((r"\.sinyaller\(\)", 1, "`/sinyaller` çağrısı"), (r"\.home\(\)", 1, "`/home` çağrısı"),
                             (r"\.task\(id: tetik\) \{ await depo\.oku\(\) \}", 1, "`.task(id: tetik) { await depo.oku() }`"),
-                            (r"Task\.sleep\(", 1, "uyku (yalnız pencere sonu)"),
+                            (r"Task\.sleep\(", 2, "uyku (pencere sonu + bir yeniden deneme)"),
+                            (r"(?<![\w.])(?<!var )(teklif|okundu) = ", 2, "`teklif`/`okundu` ataması (yalnız `yaz` kapısında)"),
+                            (r"SKYuzeyKarti\(", 0, "yüzey kartı (şerit kart değil, rozet satırı — denetim K2)"),
                             (r"\bTimer\b|\bwhile\b|\brepeat\b|\.publish\(every", 0, "döngü/zamanlayıcı"),
                             (r"\bSFX\b|playEnhanced|AudioServices|sensoryFeedback", 0, "ses"),
                             (r"hapticFeedback\(|UIImpactFeedbackGenerator", 1, "haptik (tek: Train içi dokunuş `.light`)"),
@@ -306,8 +328,8 @@ def main() -> int:
         print(f"🔴 sk_sinyal_seridi_550_guard — {len(kirmizi)} ihlal")
         return 1
     f = json.loads(FIKSTUR.read_text(encoding="utf-8"))
-    n = sum(len(f[k]) for k in ("secim", "kalan", "gorunur", "metin", "sorulur"))
-    print(f"✅ sk_sinyal_seridi_550_guard — {n} örnek · EN+TR · {len(DUGME_SATIRLARI) + len(GIT_SATIRLARI) + len(UCUS_SATIRLARI) + len(OKU_SATIRLARI)} çapa (D1 D2 F1 K V1)")
+    n = sum(len(f[k]) for k in ("secim", "kalan", "gorunur", "metin", "sorulur", "uzatma", "ayni"))
+    print(f"✅ sk_sinyal_seridi_550_guard — {n} örnek · EN+TR · {len(DUGME_SATIRLARI) + len(GIT_SATIRLARI) + len(UCUS_SATIRLARI) + len(OKU_SATIRLARI) + len(YAZ_SATIRLARI) + len(INCE_SATIRLAR)} çapa (D1 D2 F1 K V1)")
     return 0
 
 

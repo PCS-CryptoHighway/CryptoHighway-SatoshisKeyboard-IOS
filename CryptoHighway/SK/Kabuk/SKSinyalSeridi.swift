@@ -6,12 +6,16 @@
 //  Açık bir P02 teklifi varken SK kabuğunun her dünyasında, üst çubuğun
 //  (`SKUstBar` + ray) hemen altında ince bir şerit: amber rozet
 //  «SIGNAL · LONG/SHORT» + `m:ss left` (kalan YUKARI yuvarlanır, pilot `mmss`
-//  `Math.ceil`). Dokununca P02 oynatıcısı (mevcut yol: Train dünyası +
+//  `Math.ceil`; kadans `CountdownSchedule`: son 5 dk saniyelik, öncesi 10 sn
+//  adım — P02 oynatıcısıyla aynı takvim). Dokununca P02 oynatıcısı (mevcut yol: Train dünyası +
 //  `pushSkTrainDers(id:)`, ders kartının START'ının ittiği ekranın ta kendisi).
 //  Pilot P02-T022 :38-40 (`.serit` konumu) · :506-518 (`fillSerit`) · :848
 //  (dokunuş → karar kartı) · kare 1/2/4/5/6; kare 3 karar kartının kendisidir
 //  → o dersin oynatıcısı öndeyken şerit ÇİZİLMEZ (oynatıcının kendi teklif
 //  şeridi var, `SKKalipSinyal`).
+//  BİLİNÇLİ (550 d1 · denetim K6): Train'de BAŞKA bir dersin oynatıcısı
+//  öndeyken şerit görünür; dokunuş P02 oynatıcısını onun üstüne iter (pilot
+//  kare 3 yalnız P02 kartını tanımlar; geri dönüş yığından).
 //
 //  ═══ VERİ (ölçüldü, R3-PLAN (e) adım 1) ═════════════════════════════════
 //  `HomeDto.nabiz.acikSinyal` (Server `train.schema.ts:344`,
@@ -81,6 +85,26 @@ enum SKSinyalSeridiSunum {
     /// Şeridin en küçük dokunma yüksekliği — HIG 44 pt, ölçeklenmez (SK kuralı `minHeight: 44`; normalize 402 pt simde 40 verdi, 550 ölçümü).
     static let dokunmaHedefi: Double = 44
 
+    /// Görünmez dokunma uzatması (yalnız AŞAĞI): şerit pilot kalınlığında (rozet satırı) çizilir, dokunma alanı
+    /// 44 pt'ye görünmeden uzar. Yukarı uzamaz — üstteki ray çiplerinin dokunuşunu çalmasın (550 d1 · denetim K2).
+    static func dokunmaUzatmasi(gorunur: Double) -> Double {
+        max(0, dokunmaHedefi - gorunur)
+    }
+
+    /// Aynı teklif mi (yeniden atama kapısı, denetim K7): ikisi de yok · ya da aynı ders + yön ve bitiş anı
+    /// 1 sn'den az kaymış (her okumada `kalanMs` değişir; bitiş anı = okuma anı + kalan sabit kalır).
+    static func ayni(_ a: Teklif?, okundu ao: Date, _ b: Teklif?, okundu bo: Date) -> Bool {
+        switch (a, b) {
+        case (nil, nil): return true
+        case let (x?, y?):
+            guard x.dersId == y.dersId, x.yon == y.yon else { return false }
+            let ab = ao.addingTimeInterval(TimeInterval(x.kalanMs) / 1000)
+            let bb = bo.addingTimeInterval(TimeInterval(y.kalanMs) / 1000)
+            return abs(ab.timeIntervalSince(bb)) < 1
+        default: return false
+        }
+    }
+
     /// `GET /sinyaller` sorulur mu — nabız 0 ise SORULMAZ (görüldü damgası yalnız gerçek teklifte).
     static func sorulur(acikSinyal: Int) -> Bool {
         acikSinyal > 0
@@ -128,6 +152,9 @@ struct SKSinyalSeridi: View {
     /// Var olan Train nabzı ritmi (TI-4, 60 sn) — değişimi bir okuma tetikler.
     @ObservedObject private var nabiz = PulseLedger.shared
 
+    /// Şeridin GÖRÜNEN yüksekliği (ölçülür) — dokunma uzatmasının girdisi.
+    @State private var gorunurBoy: Double = 0
+
     /// Öne geliş sayacı (bildirim; `\.scenePhase` bu uygulamada hep `.background`, Blok 527 ölçümü) — her
     /// öne geliş bir okuma. Ön plan DURUMU burada tutulmaz; okuma anında `applicationState`ten okunur.
     @State private var oneGelis = 0
@@ -153,7 +180,8 @@ struct SKSinyalSeridi: View {
                        let m = SKSinyalSeridiSunum.metin(t, kalan: kalan, t: { AppLocale.t($0, value: $1) }) {
                         serit(t, m, kalan: kalan)
                             .padding(.horizontal, normalizeWidth(12))
-                            .padding(.vertical, normalize(6))
+                            .padding(.top, normalize(4))
+                            .padding(.bottom, normalize(6))
                             .transition(.opacity)
                     }
                 }
@@ -175,27 +203,32 @@ struct SKSinyalSeridi: View {
         router.pushSkTrainDers(id: dersId)
     }
 
+    /// Pilot `.serit` = `.kart.yogun` + `.rozet` + `.satir` tek satır (P02-T022:38-40, :509): kalınlık ROZET
+    /// satırıdır (denetim K2; kart değil). Kabuk kanonik `cardStyle` (yüzey kartıyla aynı malzeme ve vurgu).
     private func serit(_ t: SKSinyalSeridiSunum.Teklif, _ m: SKSinyalSeridiSunum.Metin, kalan: TimeInterval) -> some View {
-        Button {
+        let uzatma = SKSinyalSeridiSunum.dokunmaUzatmasi(gorunur: gorunurBoy)
+        return Button {
             // TEK his (rol: ray çipi `.light`): Train dışından gelince dünya geçişinin haptiği çalar
             // (`skSekmeSec` → `secim`), Train içinde itme sessiz kalmasın diye burada `.light`.
             if dunya == .train { hapticFeedback(style: .light) }
             ac(t.dersId)
         } label: {
-            SKYuzeyKarti(yogun: true) {
-                HStack(spacing: normalizeWidth(8)) {
-                    SKRozet(metin: m.rozet, renk: .rdlAmber)
-                    Spacer(minLength: normalizeWidth(8))
-                    // Geri sayım bir DEĞERDİR → Train'in tek eşiği (`SKTrainRolSunum`, ≤ 60 sn amber).
-                    Text(verbatim: m.kalan)
-                        .rdlYazi(.satirMetni)
-                        .monospacedDigit()
-                        .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
-                        .skTekSatir()
-                }
+            HStack(spacing: normalizeWidth(8)) {
+                SKRozet(metin: m.rozet, renk: .rdlAmber)
+                Spacer(minLength: normalizeWidth(8))
+                // Geri sayım bir DEĞERDİR → Train'in tek eşiği (`SKTrainRolSunum`, ≤ 60 sn amber).
+                Text(verbatim: m.kalan)
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
+                    .skTekSatir()
             }
-            .frame(minHeight: SKSinyalSeridiSunum.dokunmaHedefi)
-            .contentShape(Rectangle())
+            .padding(.horizontal, RDLOlcu.yogunKartIcBosluk)
+            .padding(.vertical, normalize(4))
+            .cardStyle(accent: .rdlVurgu)
+            .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { gorunurBoy = $0 }
+            // Dokunma alanı görünmeden 44 pt'ye uzar, YALNIZ AŞAĞI (yukarıda ray çipleri var).
+            .contentShape(SKAltaUzananAlan(uzatma: uzatma))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -226,51 +259,75 @@ final class SKSinyalSeridiDeposu: ObservableObject {
     }
 
     /// Süren okuma — aynı anda gelen tetikler buna katılır (tek uçuş: beş dünya + itilen ekran, tek GET).
-    private var ucus: Task<Void, Never>?
+    private var ucus: Task<Bool, Never>?
     /// Açık teklifin pencere sonu okuması (bir tane; her yeni okumada yeniden kurulur).
     private var pencereSonu: Task<Void, Never>?
+    /// Pencere sonu okuması düşerse tek yeniden deneme aralığı (denetim K8).
+    static let yenidenDeneme: Duration = .seconds(5)
 
     private init() {}
 
-    /// Tetik: süren okuma varsa ona katılır, yoksa bir okuma başlatır.
-    func oku() async {
+    /// Tetik: süren okuma varsa ona katılır, yoksa bir okuma başlatır. `false` = okunamadı (ağ/sunucu).
+    @discardableResult
+    func oku() async -> Bool {
         if let u = ucus {
-            await u.value
-            return
+            return await u.value
         }
         let u = Task { await birOkuma() }
         ucus = u
-        await u.value
+        let sonuc = await u.value
         ucus = nil
+        return sonuc
     }
 
     /// Bir okuma: kapı (`/home` nabzı) → `/sinyaller` → teklif. Açık teklif varsa penceresi bitince BİR kez yeniden.
-    private func birOkuma() async {
+    /// Okunamazsa (OFFLINE · 5xx · 429) eski teklif kalır; şerit yalnız pozitif durumu taşır (DURUM 550 d1 · K3).
+    private func birOkuma() async -> Bool {
         // Arkadayken okuma yok (görüldü damgası yalnız ekrandayken); öne geliş şeridin tetiğidir.
-        guard UIApplication.shared.applicationState == .active else { return }
+        guard UIApplication.shared.applicationState == .active else { return true }
         guard FeatureGate.trainSurfaceEnabled, SKTrainServisi.istenebilir else {
-            teklif = nil
-            return
+            yaz(nil, an: Date())
+            return true
         }
-        guard let home = try? await SKTrainServisi.ortak.home() else { return }
+        guard let home = try? await SKTrainServisi.ortak.home() else { return false }
         guard SKSinyalSeridiSunum.sorulur(acikSinyal: home.nabiz.acikSinyal) else {
-            teklif = nil
-            return
+            yaz(nil, an: Date())
+            return true
         }
-        guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return }
+        guard let liste = try? await SKTrainServisi.ortak.sinyaller() else { return false }
         let an = Date()
         let secilen = SKSinyalSeridiSunum.secilen(liste.map {
             SKSinyalSeridiSunum.Teklif(dersId: $0.sinyal.dersId, yon: $0.sinyal.yon, kalanMs: $0.kalanMs)
         })
-        okundu = an
-        teklif = secilen
+        yaz(secilen, an: an)
         pencereSonu?.cancel()
-        guard let s = secilen else { return }
-        // Pencere bitince bir kez: yeni teklif (sonraki kapanış) ya da şeridin kalkışı sunucudan.
+        guard let s = secilen else { return true }
+        // Pencere bitince bir kez: yeni teklif (sonraki kapanış) ya da şeridin kalkışı sunucudan;
+        // o okuma düşerse BİR kez daha (denetim K8).
         pencereSonu = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(s.kalanMs + 500))
+            guard !Task.isCancelled, let self else { return }
+            if await self.oku() { return }
+            try? await Task.sleep(for: Self.yenidenDeneme)
             guard !Task.isCancelled else { return }
-            await self?.oku()
+            await self.oku()
         }
+        return true
+    }
+
+    /// Yeniden atama kapısı (denetim K7): aynı teklif yeniden yayınlanmaz — beş çubuktaki şerit boşuna kurulmaz.
+    private func yaz(_ yeni: SKSinyalSeridiSunum.Teklif?, an: Date) {
+        guard !SKSinyalSeridiSunum.ayni(teklif, okundu: okundu, yeni, okundu: an) else { return }
+        okundu = an
+        teklif = yeni
+    }
+}
+
+/// Dokunma alanı: görünen dikdörtgen + ALTA `uzatma` (yalnız `contentShape` için; çizilmez).
+private struct SKAltaUzananAlan: Shape {
+    let uzatma: Double
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height + uzatma))
     }
 }

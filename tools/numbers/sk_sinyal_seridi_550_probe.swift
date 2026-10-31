@@ -24,7 +24,9 @@ struct Kalan: Decodable { let saniye: Double; let beklenen: String? }
 struct Gorunur: Decodable { let ad: String; let teklif: TeklifG?; let kalan: Double; let ondekiDers: String?; let beklenen: Bool }
 struct MetinO: Decodable { let ad: String; let dil: String; let teklif: TeklifG; let kalan: Double; let rozet: String?; let kalanMetni: String? }
 struct Sorulur: Decodable { let n: Int; let beklenen: Bool }
-struct Fikstur: Decodable { let secim: [Secim]; let kalan: [Kalan]; let gorunur: [Gorunur]; let metin: [MetinO]; let sorulur: [Sorulur] }
+struct Uzatma: Decodable { let gorunur: Double; let beklenen: Double }
+struct Ayni: Decodable { let ad: String; let a: TeklifG?; let ao: Double; let b: TeklifG?; let bo: Double; let beklenen: Bool }
+struct Fikstur: Decodable { let secim: [Secim]; let kalan: [Kalan]; let gorunur: [Gorunur]; let metin: [MetinO]; let sorulur: [Sorulur]; let uzatma: [Uzatma]; let ayni: [Ayni] }
 
 func katalog(_ yol: String) -> [String: String] {
     guard let v = FileManager.default.contents(atPath: yol),
@@ -71,6 +73,17 @@ struct Probe {
         for o in f.sorulur {
             n += 1
             if SKSinyalSeridiSunum.sorulur(acikSinyal: o.n) != o.beklenen { kirmizi("sorulur \(o.n) ≠ \(o.beklenen)") }
+        }
+        for o in f.uzatma {
+            n += 1
+            let u = SKSinyalSeridiSunum.dokunmaUzatmasi(gorunur: o.gorunur)
+            if u != o.beklenen { kirmizi("uzatma \(o.gorunur): \(u) ≠ \(o.beklenen)") }
+            if o.gorunur + u < 44 { kirmizi("uzatma \(o.gorunur): dokunma alanı \(o.gorunur + u) < 44 pt") }
+        }
+        for o in f.ayni {
+            n += 1
+            let r = SKSinyalSeridiSunum.ayni(o.a?.teklif, okundu: Date(timeIntervalSince1970: o.ao), o.b?.teklif, okundu: Date(timeIntervalSince1970: o.bo))
+            if r != o.beklenen { kirmizi("ayni \(o.ad): \(r) ≠ \(o.beklenen)") }
         }
         if SKSinyalSeridiSunum.dokunmaHedefi < 44 { kirmizi("dokunma hedefi \(SKSinyalSeridiSunum.dokunmaHedefi) < 44 pt") }
         if k > 0 { exit(1) }

@@ -1,44 +1,438 @@
 {
- "_not": "R3 I8 · KARAR 144. Beklenenler ELLE yazıldı: kalan yukarı yuvarlanır (pilot P02-T022 mmss Math.ceil), biten pencere şerit yok; ilk biten teklif; eşitlikte sunucu sırası; oynatıcı öndeyken şerit yok (pilot kare 3). `sinyaller` gövdeleri Server AcikSinyalDtoSemasi biçiminde (yalnız şeridin okuduğu alanlar).",
+ "_not": "R3 I8 · KARAR 144. Beklenenler ELLE yazıldı: kalan yukarı yuvarlanır (pilot P02-T022 mmss Math.ceil), biten pencere şerit yok; ilk biten teklif; eşitlikte sunucu sırası; oynatıcı öndeyken şerit yok (pilot kare 3). `sinyaller` gövdeleri Server AcikSinyalDtoSemasi biçiminde (yalnız şeridin okuduğu alanlar). d1: `uzatma` = görünmez dokunma uzatması (44 − görünen, alta); `ayni` = yeniden atama kapısı (aynı ders+yön, bitiş farkı < 1 sn; ao/bo epoch sn).",
  "secim": [
-  {"ad": "bos", "sinyaller": [], "beklenen": null},
-  {"ad": "tek-acik", "sinyaller": [{"sinyal": {"dersId": "P02", "yon": "LONG"}, "kalanMs": 300000}], "beklenen": {"dersId": "P02", "yon": "LONG", "kalanMs": 300000}},
-  {"ad": "tek-bitmis", "sinyaller": [{"sinyal": {"dersId": "P02", "yon": "SHORT"}, "kalanMs": 0}], "beklenen": null},
-  {"ad": "ilk-biten", "sinyaller": [{"sinyal": {"dersId": "P02", "yon": "LONG"}, "kalanMs": 300000}, {"sinyal": {"dersId": "P02B", "yon": "SHORT"}, "kalanMs": 120000}], "beklenen": {"dersId": "P02B", "yon": "SHORT", "kalanMs": 120000}},
-  {"ad": "esitlikte-sunucu-sirasi", "sinyaller": [{"sinyal": {"dersId": "P02", "yon": "SHORT"}, "kalanMs": 120000}, {"sinyal": {"dersId": "P02B", "yon": "LONG"}, "kalanMs": 120000}], "beklenen": {"dersId": "P02", "yon": "SHORT", "kalanMs": 120000}},
-  {"ad": "bitmis-atlanir", "sinyaller": [{"sinyal": {"dersId": "P02", "yon": "LONG"}, "kalanMs": 0}, {"sinyal": {"dersId": "P02B", "yon": "SHORT"}, "kalanMs": 5000}], "beklenen": {"dersId": "P02B", "yon": "SHORT", "kalanMs": 5000}}
+  {
+   "ad": "bos",
+   "sinyaller": [],
+   "beklenen": null
+  },
+  {
+   "ad": "tek-acik",
+   "sinyaller": [
+    {
+     "sinyal": {
+      "dersId": "P02",
+      "yon": "LONG"
+     },
+     "kalanMs": 300000
+    }
+   ],
+   "beklenen": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   }
+  },
+  {
+   "ad": "tek-bitmis",
+   "sinyaller": [
+    {
+     "sinyal": {
+      "dersId": "P02",
+      "yon": "SHORT"
+     },
+     "kalanMs": 0
+    }
+   ],
+   "beklenen": null
+  },
+  {
+   "ad": "ilk-biten",
+   "sinyaller": [
+    {
+     "sinyal": {
+      "dersId": "P02",
+      "yon": "LONG"
+     },
+     "kalanMs": 300000
+    },
+    {
+     "sinyal": {
+      "dersId": "P02B",
+      "yon": "SHORT"
+     },
+     "kalanMs": 120000
+    }
+   ],
+   "beklenen": {
+    "dersId": "P02B",
+    "yon": "SHORT",
+    "kalanMs": 120000
+   }
+  },
+  {
+   "ad": "esitlikte-sunucu-sirasi",
+   "sinyaller": [
+    {
+     "sinyal": {
+      "dersId": "P02",
+      "yon": "SHORT"
+     },
+     "kalanMs": 120000
+    },
+    {
+     "sinyal": {
+      "dersId": "P02B",
+      "yon": "LONG"
+     },
+     "kalanMs": 120000
+    }
+   ],
+   "beklenen": {
+    "dersId": "P02",
+    "yon": "SHORT",
+    "kalanMs": 120000
+   }
+  },
+  {
+   "ad": "bitmis-atlanir",
+   "sinyaller": [
+    {
+     "sinyal": {
+      "dersId": "P02",
+      "yon": "LONG"
+     },
+     "kalanMs": 0
+    },
+    {
+     "sinyal": {
+      "dersId": "P02B",
+      "yon": "SHORT"
+     },
+     "kalanMs": 5000
+    }
+   ],
+   "beklenen": {
+    "dersId": "P02B",
+    "yon": "SHORT",
+    "kalanMs": 5000
+   }
+  }
  ],
  "kalan": [
-  {"saniye": 0.4, "beklenen": "0:01"},
-  {"saniye": 1.0, "beklenen": "0:01"},
-  {"saniye": 1.01, "beklenen": "0:02"},
-  {"saniye": 59.2, "beklenen": "1:00"},
-  {"saniye": 60.0, "beklenen": "1:00"},
-  {"saniye": 60.5, "beklenen": "1:01"},
-  {"saniye": 899.1, "beklenen": "15:00"},
-  {"saniye": 3600.2, "beklenen": "1:00:01"},
-  {"saniye": 0.0, "beklenen": null},
-  {"saniye": -3.0, "beklenen": null}
+  {
+   "saniye": 0.4,
+   "beklenen": "0:01"
+  },
+  {
+   "saniye": 1.0,
+   "beklenen": "0:01"
+  },
+  {
+   "saniye": 1.01,
+   "beklenen": "0:02"
+  },
+  {
+   "saniye": 59.2,
+   "beklenen": "1:00"
+  },
+  {
+   "saniye": 60.0,
+   "beklenen": "1:00"
+  },
+  {
+   "saniye": 60.5,
+   "beklenen": "1:01"
+  },
+  {
+   "saniye": 899.1,
+   "beklenen": "15:00"
+  },
+  {
+   "saniye": 3600.2,
+   "beklenen": "1:00:01"
+  },
+  {
+   "saniye": 0.0,
+   "beklenen": null
+  },
+  {
+   "saniye": -3.0,
+   "beklenen": null
+  }
  ],
  "gorunur": [
-  {"ad": "teklif-yok", "teklif": null, "kalan": 10, "ondekiDers": null, "beklenen": false},
-  {"ad": "acik-baska-dunya", "teklif": {"dersId": "P02", "yon": "LONG", "kalanMs": 10000}, "kalan": 10, "ondekiDers": null, "beklenen": true},
-  {"ad": "pencere-bitti", "teklif": {"dersId": "P02", "yon": "LONG", "kalanMs": 10000}, "kalan": 0, "ondekiDers": null, "beklenen": false},
-  {"ad": "pencere-gecti", "teklif": {"dersId": "P02", "yon": "LONG", "kalanMs": 10000}, "kalan": -1, "ondekiDers": null, "beklenen": false},
-  {"ad": "oynatici-onde", "teklif": {"dersId": "P02", "yon": "SHORT", "kalanMs": 10000}, "kalan": 10, "ondekiDers": "P02", "beklenen": false},
-  {"ad": "baska-ders-onde", "teklif": {"dersId": "P02", "yon": "SHORT", "kalanMs": 10000}, "kalan": 10, "ondekiDers": "P05", "beklenen": true}
+  {
+   "ad": "teklif-yok",
+   "teklif": null,
+   "kalan": 10,
+   "ondekiDers": null,
+   "beklenen": false
+  },
+  {
+   "ad": "acik-baska-dunya",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 10000
+   },
+   "kalan": 10,
+   "ondekiDers": null,
+   "beklenen": true
+  },
+  {
+   "ad": "pencere-bitti",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 10000
+   },
+   "kalan": 0,
+   "ondekiDers": null,
+   "beklenen": false
+  },
+  {
+   "ad": "pencere-gecti",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 10000
+   },
+   "kalan": -1,
+   "ondekiDers": null,
+   "beklenen": false
+  },
+  {
+   "ad": "oynatici-onde",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "SHORT",
+    "kalanMs": 10000
+   },
+   "kalan": 10,
+   "ondekiDers": "P02",
+   "beklenen": false
+  },
+  {
+   "ad": "baska-ders-onde",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "SHORT",
+    "kalanMs": 10000
+   },
+   "kalan": 10,
+   "ondekiDers": "P05",
+   "beklenen": true
+  }
  ],
  "metin": [
-  {"ad": "en-long", "dil": "en", "teklif": {"dersId": "P02", "yon": "LONG", "kalanMs": 125300}, "kalan": 125.3, "rozet": "SIGNAL · LONG", "kalanMetni": "2:06 left"},
-  {"ad": "en-short-son-saniye", "dil": "en", "teklif": {"dersId": "P02", "yon": "SHORT", "kalanMs": 400}, "kalan": 0.4, "rozet": "SIGNAL · SHORT", "kalanMetni": "0:01 left"},
-  {"ad": "tr-short", "dil": "tr", "teklif": {"dersId": "P02", "yon": "SHORT", "kalanMs": 400}, "kalan": 0.4, "rozet": "SİNYAL · SHORT", "kalanMetni": "0:01 kaldı"},
-  {"ad": "tr-long", "dil": "tr", "teklif": {"dersId": "P02", "yon": "LONG", "kalanMs": 600000}, "kalan": 600, "rozet": "SİNYAL · LONG", "kalanMetni": "10:00 kaldı"},
-  {"ad": "en-bitti", "dil": "en", "teklif": {"dersId": "P02", "yon": "LONG", "kalanMs": 0}, "kalan": 0, "rozet": null, "kalanMetni": null},
-  {"ad": "tr-bitti", "dil": "tr", "teklif": {"dersId": "P02", "yon": "SHORT", "kalanMs": 0}, "kalan": -0.5, "rozet": null, "kalanMetni": null}
+  {
+   "ad": "en-long",
+   "dil": "en",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 125300
+   },
+   "kalan": 125.3,
+   "rozet": "SIGNAL · LONG",
+   "kalanMetni": "2:06 left"
+  },
+  {
+   "ad": "en-short-son-saniye",
+   "dil": "en",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "SHORT",
+    "kalanMs": 400
+   },
+   "kalan": 0.4,
+   "rozet": "SIGNAL · SHORT",
+   "kalanMetni": "0:01 left"
+  },
+  {
+   "ad": "tr-short",
+   "dil": "tr",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "SHORT",
+    "kalanMs": 400
+   },
+   "kalan": 0.4,
+   "rozet": "SİNYAL · SHORT",
+   "kalanMetni": "0:01 kaldı"
+  },
+  {
+   "ad": "tr-long",
+   "dil": "tr",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 600000
+   },
+   "kalan": 600,
+   "rozet": "SİNYAL · LONG",
+   "kalanMetni": "10:00 kaldı"
+  },
+  {
+   "ad": "en-bitti",
+   "dil": "en",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 0
+   },
+   "kalan": 0,
+   "rozet": null,
+   "kalanMetni": null
+  },
+  {
+   "ad": "tr-bitti",
+   "dil": "tr",
+   "teklif": {
+    "dersId": "P02",
+    "yon": "SHORT",
+    "kalanMs": 0
+   },
+   "kalan": -0.5,
+   "rozet": null,
+   "kalanMetni": null
+  }
  ],
  "sorulur": [
-  {"n": 0, "beklenen": false},
-  {"n": 1, "beklenen": true},
-  {"n": 3, "beklenen": true}
+  {
+   "n": 0,
+   "beklenen": false
+  },
+  {
+   "n": 1,
+   "beklenen": true
+  },
+  {
+   "n": 3,
+   "beklenen": true
+  }
+ ],
+ "uzatma": [
+  {
+   "gorunur": 28,
+   "beklenen": 16
+  },
+  {
+   "gorunur": 44,
+   "beklenen": 0
+  },
+  {
+   "gorunur": 50,
+   "beklenen": 0
+  },
+  {
+   "gorunur": 0,
+   "beklenen": 44
+  }
+ ],
+ "ayni": [
+  {
+   "ad": "ikisi-yok",
+   "a": null,
+   "ao": 1000,
+   "b": null,
+   "bo": 1010,
+   "beklenen": true
+  },
+  {
+   "ad": "yoktan-var",
+   "a": null,
+   "ao": 1000,
+   "b": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   },
+   "bo": 1010,
+   "beklenen": false
+  },
+  {
+   "ad": "vardan-yok",
+   "a": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   },
+   "ao": 1000,
+   "b": null,
+   "bo": 1010,
+   "beklenen": false
+  },
+  {
+   "ad": "ayni-bitis",
+   "a": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   },
+   "ao": 1000,
+   "b": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 290000
+   },
+   "bo": 1010,
+   "beklenen": true
+  },
+  {
+   "ad": "bitis-1sn-kaydi",
+   "a": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   },
+   "ao": 1000,
+   "b": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 291000
+   },
+   "bo": 1010,
+   "beklenen": false
+  },
+  {
+   "ad": "bitis-0.6sn",
+   "a": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   },
+   "ao": 1000,
+   "b": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 290600
+   },
+   "bo": 1010,
+   "beklenen": true
+  },
+  {
+   "ad": "yon-degisti",
+   "a": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   },
+   "ao": 1000,
+   "b": {
+    "dersId": "P02",
+    "yon": "SHORT",
+    "kalanMs": 290000
+   },
+   "bo": 1010,
+   "beklenen": false
+  },
+  {
+   "ad": "ders-degisti",
+   "a": {
+    "dersId": "P02",
+    "yon": "LONG",
+    "kalanMs": 300000
+   },
+   "ao": 1000,
+   "b": {
+    "dersId": "P02B",
+    "yon": "LONG",
+    "kalanMs": 290000
+   },
+   "bo": 1010,
+   "beklenen": false
+  }
  ]
 }
