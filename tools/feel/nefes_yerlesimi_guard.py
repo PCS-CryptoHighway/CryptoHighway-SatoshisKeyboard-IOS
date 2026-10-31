@@ -48,6 +48,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
 SURUCU = KAYNAK / "Utils/AmbientBreath.swift"
+KATMAN = KAYNAK / "Utils/AmbientNabiz.swift"   # 543-b katman kipi (sürücünün kendisi)
 MIN_DOSYA = 400
 
 # İzinli yüzeyler — `screenKey` değerleriyle. Üçüncü yüzey (LFA idle dōjō)
@@ -90,9 +91,11 @@ YASAK_DOSYA = {
 # Sheet ailesi klasörle yakalanır (tek tek dosya listelemek bayatlar).
 YASAK_KLASOR = ("NewComponents/Sheets",)
 
-CAGRI = re.compile(r"\bAmbientBreath\s*\(\s*screenKey:\s*\"([^\"]+)\"")
-DEGISKEN = re.compile(r"\bAmbientBreath\s*\(\s*screenKey:\s*([A-Za-z_][\w.]*)")
-HER_CAGRI = re.compile(r"\bAmbientBreath\s*\(")
+# 543-b (2026-11-01): `AmbientNabiz` aynı sürücünün katman kipidir — aynı yasalarla sayılır.
+SURUCU_ADI = r"(?:AmbientBreath|AmbientNabiz)"
+CAGRI = re.compile(r"\b" + SURUCU_ADI + r"\s*\(\s*screenKey:\s*\"([^\"]+)\"")
+DEGISKEN = re.compile(r"\b" + SURUCU_ADI + r"\s*\(\s*screenKey:\s*([A-Za-z_][\w.]*)")
+HER_CAGRI = re.compile(r"\b" + SURUCU_ADI + r"\s*\(")
 ROZET = re.compile(r"\bSKCanliRozeti\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
 
 
@@ -127,7 +130,7 @@ def main() -> int:
     degisken = {}
     ekran = {k: [] for k in EKRAN_TEK}
     for p in dosyalar:
-        if p.name == SURUCU.name:
+        if p.name in (SURUCU.name, KATMAN.name):
             continue
         kod = kodu_ayikla(p.read_text(encoding="utf-8"))
         goreli = str(p.relative_to(KOK))

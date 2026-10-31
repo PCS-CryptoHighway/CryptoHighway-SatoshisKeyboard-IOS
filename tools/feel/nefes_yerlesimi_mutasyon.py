@@ -37,8 +37,9 @@ MUTANTLAR = [
     ("N4 rozet izinsiz anahtarla", [(OYN, 'nabizAnahtari: "train.oynatici.nabiz")', 'nabizAnahtari: "train.p01.iz.nabiz")')]),
     ("N5 Train ekranı nabzını kaybeder", [(OYN, 'SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz")',
      'SKCanliRozeti(durum: d, nabiz: false, nabizAnahtari: "train.oynatici.nabiz")')]),
-    ("N6 rozet sürücüsü iki kez", [(ROZ, "                    AmbientBreath(screenKey: nabizAnahtari,",
-     "                    AmbientBreath(screenKey: nabizAnahtari, period: 2) { _ in nokta }\n                    AmbientBreath(screenKey: nabizAnahtari,")]),
+    # 543-b: rozet nabzı `AmbientNabiz` katman kipinde; ikinci sürücü aynı adla sayılır.
+    ("N6 rozet sürücüsü iki kez", [(ROZ, "                    AmbientNabiz(screenKey: nabizAnahtari,",
+     "                    AmbientNabiz(screenKey: nabizAnahtari, renk: .rdlVeri)\n                    AmbientNabiz(screenKey: nabizAnahtari,")]),
     ("N7 rozet anahtarı değişkenden", [(OYN, 'nabizAnahtari: "train.oynatici.nabiz")', "nabizAnahtari: anahtar)")]),
     ("N8 Terminal rozeti izinsiz varsayılan dışı anahtar", [(TER, "SKCanliRozeti(durum: durum, nabiz: true)",
      'SKCanliRozeti(durum: durum, nabiz: true, nabizAnahtari: "sk.terminal.ikinci")')]),

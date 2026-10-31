@@ -71,6 +71,9 @@ ONDE = {
     "SK/Klavye/SKKlavyeKademeGorunumu.swift": (r"korSizintisi && kademe == \.pal && onde\b",),
     "Utils/AmbientBreath.swift": (r"private var gatesOpen: Bool \{[^}]*&& onde\s*&& gorunur\s*\}",
                                   r"\.onAppear \{ gorunur = true \}", r"\.onDisappear \{ gorunur = false \}"),
+    # 543-b (2026-11-01): `AmbientBreath`in katman kipi — aynı kapı beşlisi, rozet nabzı.
+    "Utils/AmbientNabiz.swift": (r"private var nabizAcik: Bool \{[^}]*&& onde\s*&& gorunur\s*\}",
+                                 r"\.onAppear \{ gorunur = true \}", r"\.onDisappear \{ gorunur = false \}"),
     "View/Main/Terminal/TerminalCaravanView.swift": (r"private var tazelemeIzni: Bool \{\s*gorunur\s*&& onde\s*&& !showSearch",
                                                      r"\.onAppear \{ gorunur = true \}", r"\.onDisappear \{ gorunur = false \}",
                                                      r"@State private var refreshTimer = Timer\.publish\(every: 8,"),

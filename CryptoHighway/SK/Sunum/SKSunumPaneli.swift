@@ -290,7 +290,7 @@ struct SKSunumBilgiNabzi: ViewModifier {
     }
 }
 
-/// Sürücü `AmbientBreath` (20 fps taban, Hareketi Azalt · Düşük Güç · ön plan
+/// Sürücü `AmbientNabiz` (543-b katman kipi · 20 fps taban, Hareketi Azalt · Düşük Güç · ön plan
 /// kapıları — kapalıyken statik vurgu). Anahtar katman ÖRNEĞİ başınadır: ⓘ
 /// modu ekranın birden çok ⓘ'sini bilerek birlikte yakar; faz zamandan
 /// türediği için hepsi — ve bir ⓘ'nin arka dolgusu ile halkası — AYNI nefesi
@@ -303,12 +303,12 @@ private struct SKSunumBilgiNabziArka: View {
     #endif
 
     var body: some View {
-        AmbientBreath(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu) { faz in
-            Circle().fill(Color.rdlVurgu.opacity(0.18 + 0.22 * faz))
-        }
+        // 543-b: `Circle().fill(Color.rdlVurgu.opacity(0.18 + 0.22 * faz))` → katman kipi, aynı eğri.
+        AmbientNabiz(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu,
+                     renk: .rdlVurgu, bicim: .nokta(dip: 0.18, tepe: 0.40))
         #if DEBUG
         .onAppear {
-            // Kare koşusu: nabız kapısının dört şartı (AmbientBreath `gatesOpen`).
+            // Kare koşusu: nabız kapısının dört şartı (AmbientNabiz `nabizAcik`).
             NSLog("[skSunum] ⓘ nabız kapısı: ambient %d · hareketAzalt %d · düşükGüç %d · önde %d",
                   EffectsSettings.ambientOn ? 1 : 0, hareketAzalt ? 1 : 0,
                   ProcessInfo.processInfo.isLowPowerModeEnabled ? 1 : 0,
@@ -322,10 +322,9 @@ private struct SKSunumBilgiNabziHalka: View {
     @State private var anahtar = "sk.sunum.bilgi.halka." + UUID().uuidString
 
     var body: some View {
-        AmbientBreath(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu) { faz in
-            Circle().stroke(Color.rdlVurgu, lineWidth: 1)
-                .scaleEffect(1 + 0.35 * faz)
-                .opacity(1 - faz)
-        }
+        // 543-b: `Circle().stroke(Color.rdlVurgu, lineWidth: 1).scaleEffect(1 + 0.35 * faz).opacity(1 - faz)`
+        // → katman kipi, aynı eğri.
+        AmbientNabiz(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu,
+                     renk: .rdlVurgu, bicim: .halka(cizgi: 1, olcek: 0.35))
     }
 }

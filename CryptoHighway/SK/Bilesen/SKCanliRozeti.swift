@@ -18,6 +18,9 @@
 //  DEBUG tekilliği). Bu, `AmbientBreath` başlığındaki *"Terminal'de bilerek
 //  yok"* cümlesinin dürüst istisnasıdır: nefes dekor değil, VERİNİN canlı
 //  olduğunu söyler ve veri canlı değilken (CONNECTING/OFFLINE) hiç kurulmaz.
+//  543-b (2026-11-01, ölçüldü): nabız `AmbientNabiz` katman kipiyle çizilir —
+//  opaklık Core Animation'da, kare başına SwiftUI gövdesi ve `normalize` 0.
+//  Görünüm aynı: 6 pt `rdlVeri` nokta, opaklık 0.5 ↔ 1.0, 2 sn sinüs.
 //
 
 import SwiftUI
@@ -40,9 +43,8 @@ struct SKCanliRozeti: View {
         case .canli:
             HStack(spacing: normalize(6)) {
                 if nabiz {
-                    AmbientBreath(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu) { faz in
-                        nokta.opacity(0.5 + 0.5 * faz)
-                    }
+                    AmbientNabiz(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu,
+                                 renk: .rdlVeri, bicim: .nokta(dip: 0.5, tepe: 1.0), cap: normalize(6))
                 } else {
                     nokta
                 }

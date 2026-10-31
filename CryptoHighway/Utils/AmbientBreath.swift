@@ -23,6 +23,9 @@
 //  LFA tap zone. NEREDE BİLEREK YOK: Terminal/Pro/Settings/Leaderboard —
 //  canlılıkları GERÇEK VERİDEN gelir; dekoratif nefes orada DÜRÜST ihlalidir.
 //
+//  KATMAN KİPİ (543-b): içerik yalnız opaklık nabzıysa `AmbientNabiz.swift`
+//  (aynı kapılar, aynı `AmbientGate` defteri; opaklık Core Animation'da).
+//
 
 import SwiftUI
 

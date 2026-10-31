@@ -346,8 +346,12 @@ def main() -> int:
             or "let acik = SKSunumDurumu.ortak.bilgiModu" not in sd:
         ihlaller.append("Y5 `SKSunumBilgiNabzi`: nabız `.background { if acik {` + `.overlay { if acik {` kapanışında değil.")
     sunum_m = re.sub(r"\s+", " ", maskele(SUNUM.read_text(encoding="utf-8")))
-    for p_ in ("AmbientBreath(screenKey:", "Color.rdlVurgu.opacity(0.18 + 0.22 * faz)", ".scaleEffect(1 + 0.35 * faz)",
-               ".opacity(1 - faz)", "Circle().stroke(Color.rdlVurgu, lineWidth: 1)"):
+    # 543-b (2026-11-01): ⓘ nabzı `AmbientNabiz` katman kipinde — dolgu 0.18 ↔ 0.40 (eski
+    # `rdlVurgu.opacity(0.18 + 0.22 * faz)`), halka 1 pt, ölçek 1 + 0.35 × faz, opaklık 1 − faz.
+    for p_ in ("AmbientNabiz(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu, renk: .rdlVurgu, "
+               "bicim: .nokta(dip: 0.18, tepe: 0.40))",
+               "AmbientNabiz(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu, renk: .rdlVurgu, "
+               "bicim: .halka(cizgi: 1, olcek: 0.35))"):
         if p_ not in sunum_m:
             ihlaller.append(f"Y5 ⓘ nabzı eksildi: `{p_}` yok.")
     tek_content("TorenVurusuModifier", tor, CONTENT, ihlaller)

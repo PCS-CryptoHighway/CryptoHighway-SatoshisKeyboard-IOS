@@ -84,11 +84,29 @@ public struct Normalize {
         return computed
     }
 
-    private static func computeUsableSize() -> CGSize {
+    // ══ PENCERE ÖNBELLEĞİ (543-b, 2026-11-01, ölçüldü) ═════════════════════
+    //
+    // Kare başına tarama bile animasyonlu yüzeylerde pahalı çıktı: 548 P02
+    // oynatıcı yığınında 20 fps nabzın her karesinde `computeUsableSize`
+    // ~5–6 ms/s (`connectedScenes` Set köprüsü + `compactMap` + `windows`
+    // dizisi her turda yeniden). Pencere NESNESİ açılışta oturur; değişen
+    // yalnız ölçüsüdür. Zayıf referans saklanır, `bounds` + `safeAreaInsets`
+    // her turda TAZE okunur (davranış aynı). Saklanan pencere artık anahtar
+    // değilse ya da sahnesinden düştüyse tarama aynen yeniden koşar.
+    private static weak var anahtarPencere: UIWindow?
+
+    private static func keyWindow() -> UIWindow? {
+        if let w = anahtarPencere, w.isKeyWindow, w.windowScene != nil { return w }
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first
-        let window = scene?.windows.first { $0.isKeyWindow }
+        let w = scene?.windows.first { $0.isKeyWindow }
+        anahtarPencere = w
+        return w
+    }
+
+    private static func computeUsableSize() -> CGSize {
+        let window = keyWindow()
         let bounds = window?.bounds.size ?? UIScreen.main.bounds.size
         let insets = window?.safeAreaInsets ?? .zero
 
