@@ -56,7 +56,7 @@ MUTANTLAR = [
     ("C3 olay satırı katalogsuz", BOL, "if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {",
      "if let olay = z.olay?.metin(baglam.ders.sonucCumleleri, katalog: { _, _ in nil }) {"),
     ("C4 katalogdan anahtarı basar", KAR, "        guard sablon != anahtar else { return nil }\n", ""),
-    ("C5 karne rengi elle", BOL, "renk: SKKalipBolge.durumRengi(s.st))", "renk: .rdlSoluk)"),
+    ("C5 karne rengi elle", BOL, ".foregroundStyle(SKKalipBolge.durumRengi(s.st))", ".foregroundStyle(Color.rdlSoluk)"),
     ("C6 karne void düşer", BOL, "let st = SKTrainBolgeDurumu(rawValue: d), let turns = h[\"turns\"].sayi else { return nil }",
      "let st = SKTrainBolgeDurumu(rawValue: d), st != .void, let turns = h[\"turns\"].sayi else { return nil }"),
 ]

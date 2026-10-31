@@ -1,0 +1,61 @@
+//
+//  SKTrainToast.swift
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · olay tostu (R3 I3 · Brif 545 · KARAR 143)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Pilot `.toast` (P04-T013:38, :557-565): panel zemini, 1 pt AMBER kenar, köşe 8,
+//  iç 10/12, gölge; metin sunucunun olay cümlesi (yeni bayt yok — `olay` alanı),
+//  4,5 sn sonra kendiliğinden kapanır. Ekrandaki olay için tek katman; kalıcı iz
+//  zilde (Server 541, push yok). Bileşen METİN ÜRETMEZ: çağıran cümleyi verir.
+//
+//  ═══ HAREKET ══════════════════════════════════════════════════════════════
+//  YÜZEY katmanı (`rdl_benimseme` anatomi): geliş/gidiş `RDLMotion.reveal`,
+//  `RDLMotion.honest` kapısından (oyuncunun hareket düğmesi · Reduce Motion).
+//  Süre `SKBolgeSunum.toastSuresi` (pilotun 4500 ms'si); yeni süre icat edilmez.
+//
+//  ═══ SES ══════════════════════════════════════════════════════════════════
+//  Tost SESSİZDİR: olayın sesi çağıranın tek ses noktasında (`SKKalipBolge.cal`)
+//  çalar — tost ve ses ayrı katman, çift çalma yok.
+//
+
+import SwiftUI
+
+/// Gösterilen tost — kimlik değişince süre baştan sayar (aynı cümle iki olayda da yeniden görünür).
+struct SKTrainToastIcerigi: Equatable, Identifiable {
+    let id: String
+    let metin: String
+}
+
+struct SKTrainToast: View {
+    @Binding var icerik: SKTrainToastIcerigi?
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if let i = icerik {
+                Text(verbatim: i.metin)
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlMetin)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.horizontal, normalizeWidth(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .fill(Color.rdlKart)
+                            .shadow(color: .black.opacity(0.45), radius: normalize(15), y: normalize(10))
+                    )
+                    .overlay(RoundedRectangle(cornerRadius: normalize(8)).stroke(Color.rdlAmber, lineWidth: 1))
+                    .transition(.opacity)
+                    .id(i.id)
+                    .task(id: i.id) {
+                        try? await Task.sleep(for: .seconds(SKBolgeSunum.toastSuresi))
+                        guard !Task.isCancelled, icerik?.id == i.id else { return }
+                        RDLMotion.akici(RDLMotion.reveal) { icerik = nil }
+                    }
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(12))
+        .allowsHitTesting(false)
+    }
+}

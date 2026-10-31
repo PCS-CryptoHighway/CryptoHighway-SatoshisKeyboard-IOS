@@ -5051,6 +5051,16 @@
 "sk.train.p04.uzaklik" = "İLK DEĞMEYE UZAKLIK";
 "sk.train.p04.degdi" = "DEĞDİ";
 "sk.train.p04.uzaklasma" = "KENARDAN UZAKLAŞMA";
+"sk.train.p04.kilit" = "ÇEVRİMDIŞI. Canlı veri dönene kadar çizim kilitli.";
+"sk.train.p04.bos.baslik" = "HENÜZ BÖLGE YOK";
+"sk.train.p04.bos.metin" = "Kilitli bölgelerin ve fiyata uzaklıkları burada görünür.";
+"sk.train.p04.karakter.bekliyor" = "Cümle 3 sınanmış bölgeden sonra, senin bölgelerinle gelir. Şimdiye dek sınanan: %@.";
+"sk.train.p04.tablo.bolge" = "BÖLGE";
+"sk.train.p04.tablo.boy" = "BOY";
+"sk.train.p04.tablo.ara" = "ARA";
+"sk.train.p04.tablo.donus" = "DÖN.";
+"sk.train.p04.tablo.sonuc" = "SONUÇ";
+"sk.train.p04.tablo.not" = "BOY · ARA KİLİTTE, ATR";
 "sk.train.p05.gecikme" = "GİRİŞ GECİKMESİ";
 "sk.train.p05.stopIsarette" = "İŞARETTE STOP";
 "sk.train.p05.stopSimdi" = "ŞİMDİ STOP";

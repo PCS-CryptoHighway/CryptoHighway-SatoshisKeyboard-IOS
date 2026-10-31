@@ -224,7 +224,8 @@ def caginan(yasa: dict[str, list[str]]) -> None:
     if b.count("if let olay = z.olay?.metin(baglam.ders.sonucCumleleri) {") != 1:
         yasa["C"].append("P04 olay satırı `z.olay?.metin(baglam.ders.sonucCumleleri)` değil (katalog yolu varsayılanı)")
     for ç in ('case .metin(let d) = h["st"], let st = SKTrainBolgeDurumu(rawValue: d), let turns = h["turns"].sayi else { return nil }',
-              "deger: SKKalipBolge.durumMetni(s.st), renk: SKKalipBolge.durumRengi(s.st))"):
+              # Brif 545: karne K4 ızgarası (BÖLGE · BOY · ARA · DÖN. · SONUÇ) — söz ve renk yine iki tablodan.
+              "Text(verbatim: SKKalipBolge.durumMetni(s.st))", ".foregroundStyle(SKKalipBolge.durumRengi(s.st))"):
         if ç not in b:
             yasa["C"].append(f"P04 karne satırı: `{ç[:70]}…` yok")
     k = D534.yorumsuz(oku(KARNE, yasa))

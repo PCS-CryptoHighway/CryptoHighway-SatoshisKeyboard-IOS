@@ -5219,6 +5219,16 @@
 "sk.train.p04.uzaklik" = "DISTANCE TO FIRST TOUCH";
 "sk.train.p04.degdi" = "TOUCHED";
 "sk.train.p04.uzaklasma" = "MOVE AWAY FROM THE EDGE";
+"sk.train.p04.kilit" = "OFFLINE. Drawing is locked until live data returns.";
+"sk.train.p04.bos.baslik" = "NO ZONES YET";
+"sk.train.p04.bos.metin" = "Your locked zones and their distance to price show here.";
+"sk.train.p04.karakter.bekliyor" = "The sentence comes after 3 tested zones, from your own zones. Tested so far: %@.";
+"sk.train.p04.tablo.bolge" = "ZONE";
+"sk.train.p04.tablo.boy" = "TALL";
+"sk.train.p04.tablo.ara" = "GAP";
+"sk.train.p04.tablo.donus" = "TURNS";
+"sk.train.p04.tablo.sonuc" = "RESULT";
+"sk.train.p04.tablo.not" = "TALL · GAP IN ATR AT LOCK";
 "sk.train.p05.gecikme" = "ENTRY DELAY";
 "sk.train.p05.stopIsarette" = "STOP AT FLAG";
 "sk.train.p05.stopSimdi" = "STOP NOW";
