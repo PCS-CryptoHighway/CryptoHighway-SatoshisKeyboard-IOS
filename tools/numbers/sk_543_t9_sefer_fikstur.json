@@ -1,0 +1,189 @@
+{
+ "kaynak": "p05Olcer + p03Izleme satirlari BIREBIR: Server 542 (sk aa5a52cd) kodunun canli veriyle urettigi ornek ornek542.json — Binance 15m mumlari + Redis tikleri, olcumAni 2026-10-31T11:41:36.480Z, canliTaze p05/p03 hepsi true. Zarf (id/dersId/durum/…): SeferDtoSemasi alanlari, sefer kimlikleri sk_son_sefer_537_fikstur.json (dev DB 2026-10-30 salt okuma). Null halleri Server kurali: biten sefer → null (sefer.service `s.durum === 'ACIK' ? … : null`), taze fiyat/mum yok → null. Anahtarsiz ornek = Server-536 bicimi (alanlar yok).",
+ "damga": "2026-10-31T11:41:36.480Z",
+ "ornekler": [
+  {
+   "ad": "P05 acik · gercek p05Olcer (3 satir)",
+   "yanit": {
+    "id": "cmvuzjapg0015m6tecixu9fqx",
+    "dersId": "P05",
+    "durum": "ACIK",
+    "baslangicP1x": 0,
+    "bakiyeP1x": 0,
+    "hedefTur": null,
+    "bitenTur": 0,
+    "acildi": "2026-10-31T11:30:00.000Z",
+    "bitti": null,
+    "turlar": [],
+    "karne": null,
+    "araKarne": null,
+    "siradakiTur": "2026-10-31T11:45:00.000Z",
+    "p05Olcer": [
+     {
+      "sembol": "BTCUSDT",
+      "hareketAtr": 0.4997600605882441,
+      "oran": 0.19990402423529766,
+      "yon": "LONG",
+      "esikteMi": false,
+      "ust": false
+     },
+     {
+      "sembol": "ETHUSDT",
+      "hareketAtr": 0.49204516148745764,
+      "oran": 0.19681806459498305,
+      "yon": "LONG",
+      "esikteMi": false,
+      "ust": false
+     },
+     {
+      "sembol": "SOLUSDT",
+      "hareketAtr": 0.7168655958263263,
+      "oran": 0.2867462383305305,
+      "yon": "LONG",
+      "esikteMi": false,
+      "ust": true
+     }
+    ],
+    "p03Izleme": null
+   }
+  },
+  {
+   "ad": "P03 acik · gercek p03Izleme (3 satir, disarida dahil)",
+   "yanit": {
+    "id": "cmvu34hd20006m6teolbf89d0",
+    "dersId": "P03",
+    "durum": "ACIK",
+    "baslangicP1x": 0,
+    "bakiyeP1x": 0,
+    "hedefTur": null,
+    "bitenTur": 0,
+    "acildi": "2026-10-31T11:30:00.000Z",
+    "bitti": null,
+    "turlar": [],
+    "karne": null,
+    "araKarne": null,
+    "siradakiTur": "2026-10-31T11:45:00.000Z",
+    "p05Olcer": null,
+    "p03Izleme": [
+     {
+      "sembol": "BTCUSDT",
+      "ust": 77550.01,
+      "alt": 77262.72,
+      "fiyat": 77514,
+      "yukariUzaklik": {
+       "yuzde": 0.04645612405500266,
+       "fiyat": 36.00999999999476
+      },
+      "asagiUzaklik": {
+       "yuzde": 0.32417369765461573,
+       "fiyat": 251.27999999999884
+      },
+      "hal": "izliyor",
+      "disariYon": null,
+      "puanlanan": null,
+      "puanMumu": 5,
+      "olayMumuMs": null
+     },
+     {
+      "sembol": "ETHUSDT",
+      "ust": 2249,
+      "alt": 2238.57,
+      "fiyat": 2250.02,
+      "yukariUzaklik": {
+       "yuzde": -0.04533293037395142,
+       "fiyat": -1.0199999999999818
+      },
+      "asagiUzaklik": {
+       "yuzde": 0.5088843654722989,
+       "fiyat": 11.449999999999818
+      },
+      "hal": "disarida",
+      "disariYon": 1,
+      "puanlanan": null,
+      "puanMumu": 5,
+      "olayMumuMs": null
+     },
+     {
+      "sembol": "SOLUSDT",
+      "ust": 96.28,
+      "alt": 95.23,
+      "fiyat": 95.77,
+      "yukariUzaklik": {
+       "yuzde": 0.5325258431659238,
+       "fiyat": 0.5100000000000051
+      },
+      "asagiUzaklik": {
+       "yuzde": 0.5638508927639053,
+       "fiyat": 0.539999999999992
+      },
+      "hal": "izliyor",
+      "disariYon": null,
+      "puanlanan": null,
+      "puanMumu": 5,
+      "olayMumuMs": null
+     }
+    ]
+   }
+  },
+  {
+   "ad": "P05 biten sefer · iki alan null",
+   "yanit": {
+    "id": "cmvuzjapg0015m6tecixu9fqx",
+    "dersId": "P05",
+    "durum": "BITTI",
+    "baslangicP1x": 0,
+    "bakiyeP1x": 0,
+    "hedefTur": null,
+    "bitenTur": 0,
+    "acildi": "2026-10-31T11:30:00.000Z",
+    "bitti": "2026-10-31T12:30:00.000Z",
+    "turlar": [],
+    "karne": {
+     "puan": null
+    },
+    "araKarne": null,
+    "siradakiTur": null,
+    "p05Olcer": null,
+    "p03Izleme": null
+   }
+  },
+  {
+   "ad": "P03 acik · taze fiyat yok · iki alan null (OFFLINE)",
+   "yanit": {
+    "id": "cmvu34hd20006m6teolbf89d0",
+    "dersId": "P03",
+    "durum": "ACIK",
+    "baslangicP1x": 0,
+    "bakiyeP1x": 0,
+    "hedefTur": null,
+    "bitenTur": 0,
+    "acildi": "2026-10-31T11:30:00.000Z",
+    "bitti": null,
+    "turlar": [],
+    "karne": null,
+    "araKarne": null,
+    "siradakiTur": "2026-10-31T11:45:00.000Z",
+    "p05Olcer": null,
+    "p03Izleme": null
+   }
+  },
+  {
+   "ad": "Server-536 bicimi · iki anahtar yok",
+   "yanit": {
+    "id": "cmvu34hd20006m6teolbf89d0",
+    "dersId": "P03",
+    "durum": "ACIK",
+    "baslangicP1x": 0,
+    "bakiyeP1x": 0,
+    "hedefTur": null,
+    "bitenTur": 0,
+    "acildi": "2026-10-31T11:30:00.000Z",
+    "bitti": null,
+    "turlar": [],
+    "karne": null,
+    "araKarne": null,
+    "siradakiTur": "2026-10-31T11:45:00.000Z"
+   }
+  }
+ ]
+}

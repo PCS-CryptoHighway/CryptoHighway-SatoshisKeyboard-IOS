@@ -212,7 +212,49 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     let araKarne: [String: SKHamJSON]?
     /// Sıradaki tur ne zaman (sunucunun mum takvimi); bilinmiyorsa `nil`.
     let siradakiTur: String?
+    /// R3 (g) · KARAR 146 · Server 542: P05 bekleme ölçeri (yalnız açık P05 seferinde; öteki ders,
+    /// biten sefer ya da taze fiyat yok → `nil` = OFFLINE). Sayılar algılayıcının; istemci hesaplamaz.
+    let p05Olcer: [SKTrainP05OlcerSatiri]?
+    /// R3 (g) · KARAR 146 · Server 542: P03 izleme ızgarası (sembol başına aralık · uzaklık · hal). Aynı `nil` kuralı.
+    let p03Izleme: [SKTrainP03IzlemeSatiri]?
     let odul: SKTrainOdulDTO?
+}
+
+/// `P05OlcerSatiriSemasi` (Server 542 `kalip/tp-sl-tur.ts`) — tip ve çözüm; çizim 546'da.
+struct SKTrainP05OlcerSatiri: Decodable, Equatable {
+    let sembol: String
+    let hareketAtr: Double
+    let oran: Double
+    let yon: SKTrainSinyalYonu
+    let esikteMi: Bool
+    let ust: Bool
+}
+
+/// `P03_IZLEME_HALLERI` (pilot sekmesi: — · BREAK · SCORING · OUTSIDE).
+enum SKTrainP03IzlemeHali: String, Decodable, Equatable {
+    case izliyor, kirilim, puanlaniyor, disarida
+}
+
+/// `P03IzlemeSatiriSemasi` (Server 542 `kalip/cagri.ts`) — tip ve çözüm; çizim 549'da.
+struct SKTrainP03IzlemeSatiri: Decodable, Equatable {
+    /// `p03Uzaklik` — fiyatın aralık kenarına uzaklığı (yüzde + fiyat birimi).
+    struct Uzaklik: Decodable, Equatable {
+        let yuzde: Double
+        let fiyat: Double
+    }
+
+    let sembol: String
+    let ust: Double
+    let alt: Double
+    let fiyat: Double
+    let yukariUzaklik: Uzaklik
+    let asagiUzaklik: Uzaklik
+    let hal: SKTrainP03IzlemeHali
+    /// 1 yukarı · -1 aşağı; dışarıda değilse `nil`.
+    let disariYon: Int?
+    let puanlanan: Int?
+    let puanMumu: Int
+    let olayMumuMs: Int?
 }
 
 // MARK: - Tur yeri · Blok 532

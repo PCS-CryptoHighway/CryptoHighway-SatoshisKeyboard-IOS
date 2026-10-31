@@ -31,11 +31,19 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       `train.route.ts` + `sinyal.service` (10 uç).
   T9  DTO — tablodaki her Server Zod nesnesinin üst düzey alanları Swift
       karşılığının `let` alanlarıyla BİREBİR (fazla da eksik de KIRMIZI).
+      543-T9: sefer bekleme satırları (`P05OlcerSatiriSemasi` · `P03IzlemeSatiriSemasi`
+      + iç `p03Uzaklik`) da tabloda. İLERİ AYNA (`ILERI_AYNA`): Swift alanı Server'dan
+      önce inebilir YALNIZ tablodaki adlar için ve YALNIZ Server alanı da satır şemasını
+      da hiç taşımıyorsa (eski kardeş klasör); biri varsa ölçü birebir.
   T10 ÇÖZÜM (TI-Y) — `SKTrainModelleri.swift` + kaynaktan KESİLEN `SKHamJSON`
       + `sk_train_cozum_probe.swift` swiftc ile derlenir ve KOŞAR (≥ 12
       iddia, 0 düşen): `GET /sinyaller` null'lu cevabı (`risk` · `olcum.gereken`
       · `kisiselSure` null — Server e77dfac5) çözülür ve alan `nil` kalır
       (uydurma 0 yok); dolu cevap birebir; `/ilerleme` `kisiselSure` aynı tip.
+      543-T9 ek koşusu: `sk_543_t9_sefer_probe.swift` + `sk_543_t9_sefer_fikstur.json`
+      (satırlar Server 542'nin canlı veriyle ürettiği örnekten birebir) — dolu · null
+      (biten sefer / taze fiyat yok) · anahtarsız (Server-536 biçimi) `SKTrainSeferDTO`
+      çözülür, ilk satır alan alan ham JSON'la aynı (≥ 9 iddia).
       T9 alan ADINI sayar, T10 null'u gerçekten çözer. Derleyici yoksa
       ÖLÇÜLEMEDİ (2) — kırmızı kalır.
   T11 SİNYAL ETİKETİ (Blok 525 · KARAR-NOTU-525, Y-154-1) — P02 sinyal
@@ -213,6 +221,9 @@ ROUTER = UYG / "Routing/MainFlowRouter.swift"
 FEATURE_GATE = UYG / "Utils/FeatureGate.swift"
 HAM_JSON = UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift"
 COZUM_PROBE = Path(__file__).resolve().parent / "sk_train_cozum_probe.swift"
+# 543-T9 · gerçek `GET /sefer/:id` yanıtlarından fikstür (Server 542 kodu) → `SKTrainSeferDTO` çözümü
+SEFER_PROBE = Path(__file__).resolve().parent / "sk_543_t9_sefer_probe.swift"
+SEFER_FIKSTUR = Path(__file__).resolve().parent / "sk_543_t9_sefer_fikstur.json"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
@@ -281,7 +292,13 @@ DTO_ESLEMESI = {
     (S_SEMA, "BolgeGorunurDurumSemasi"): "SKTrainBolgeGorunurDurumu",
     # Blok 534 · P02 görünür durum (Server 533: teklif penceresi · giriş · canlı açık K/Z)
     (S_SEMA, "P02GorunurDurumSemasi"): "SKTrainP02GorunurDurumu",
+    # 543-T9 · R3 (g) · KARAR 146 ← Server 542: sefer bekleme satırları (çizim 546/549)
+    (S_SEMA, "P05OlcerSatiriSemasi"): "SKTrainP05OlcerSatiri",
+    (S_SEMA, "P03IzlemeSatiriSemasi"): "SKTrainP03IzlemeSatiri",
 }
+# 543-T9 · İLERİ AYNA: Swift alanı Server'dan önce inebilir, ama YALNIZ bu tabloda ve YALNIZ Server alanı da
+# satır şemasını da hiç taşımıyorsa (eski kardeş klasör, ör. Server-536). Server birini taşıyorsa ölçü birebir.
+ILERI_AYNA = {"SKTrainSeferDTO": {"p05Olcer": "P05OlcerSatiriSemasi", "p03Izleme": "P03IzlemeSatiriSemasi"}}
 # Swift'te hesaplanan (DTO alanı olmayan) özellikler — `var … {` biçimi sayılmaz.
 
 DOKTRIN = [r"(?<![_.A-Z])LOCKED\b", r"\bLocked\b", r"Günlük", r"TRAIN STREAK", r"\bQUIZ\b", r"(?i)coming soon"]
@@ -452,11 +469,25 @@ def cozum_sinavi() -> tuple[bool | None, str]:
             hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
             return False, "derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
         kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
-    mm = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
-    if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 12:
-        dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
-        return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:3]) or kos.stdout[-200:])
-    return True, f"{mm.group(1)} iddia"
+        mm = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
+        if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 12:
+            dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
+            return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:3]) or kos.stdout[-200:])
+        # 543-T9 · sefer aynası: gerçek yanıt fikstürü aynı modellerle çözülür.
+        if not SEFER_PROBE.is_file() or not SEFER_FIKSTUR.is_file():
+            return None, "543-T9 sefer probe / fikstür bulunamadı"
+        sefer = Path(d) / "sefer"
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(SEFER_PROBE),
+                                "-o", str(sefer)], capture_output=True, text=True, env=env, timeout=240)
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "sefer probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        ks = subprocess.run([str(sefer), str(SEFER_FIKSTUR)], capture_output=True, text=True, timeout=60)
+    ms = re.search(r"IDDIA (\d+) DUSEN (\d+)", ks.stdout)
+    if ks.returncode != 0 or not ms or ms.group(2) != "0" or int(ms.group(1)) < 9:
+        dusen = [l.strip() for l in ks.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"sefer fikstürü düştü (çıkış {ks.returncode}): " + ("; ".join(dusen[:3]) or ks.stdout[-200:])
+    return True, f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia"
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
@@ -643,13 +674,25 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     # T9 · DTO
     ts_cache: dict[str, str] = {}
     t9 = 0
+    ileri_atlanan: list[str] = []
+    ileri_sema = {sema for alanlar in ILERI_AYNA.values() for sema in alanlar.values()}
+    sema_ts = ts_yorumsuz(oku(sunucu / S_SEMA) or "")
+    sefer_s = zod_alanlari(sema_ts, "SeferDtoSemasi") or []
     for (dosya, zod), swift in DTO_ESLEMESI.items():
         ts = ts_cache.setdefault(dosya, ts_yorumsuz(oku(sunucu / dosya) or ""))
         s_alan = zod_alanlari(ts, zod)
         i_alan = swift_alanlari(modeller, swift)
+        if s_alan is None and zod in ileri_sema:
+            alan = next(a for d in ILERI_AYNA.values() for a, s in d.items() if s == zod)
+            if alan not in sefer_s:
+                ileri_atlanan.append(zod)
+                continue
         if s_alan is None:
             h.append(f"T9 VAKUM: Server `{zod}` okunamadı")
             continue
+        for alan, sema in ILERI_AYNA.get(swift, {}).items():
+            if i_alan is not None and alan in i_alan and alan not in s_alan and zod_alanlari(sema_ts, sema) is None:
+                i_alan = [a for a in i_alan if a != alan]
         if i_alan is None:
             h.append(f"T9 DTO: Swift `{swift}` yok")
             continue
@@ -671,7 +714,18 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         h.append("T9 DTO: `SKTrainDersDetayDTO` = kart + nasilCalisir + sabitler + sonucCumleleri değil")
     else:
         t9 += 1
+    # 543-T9 · adsız iç nesne `p03Uzaklik` (export değil) ↔ `SKTrainP03IzlemeSatiri.Uzaklik`
+    m_uz = re.search(r"const p03Uzaklik\s*=\s*z\s*\.object\(\s*\{", sema_ts)
+    if m_uz:
+        uz = sorted(re.findall(r"(\w+)\s*:", dengeli(sema_ts, m_uz.end() - 1)[1:-1]))
+        if uz != sorted(swift_alanlari(modeller, "SKTrainP03IzlemeSatiri.Uzaklik") or []):
+            h.append(f"T9 DTO: `SKTrainP03IzlemeSatiri.Uzaklik` ↔ `p03Uzaklik` alanları farklı · Server {uz}")
+        else:
+            t9 += 1
+    elif "P03IzlemeSatiriSemasi" not in ileri_atlanan:
+        h.append("T9 VAKUM: Server `p03Uzaklik` okunamadı")
     say["dto"] = t9
+    say["t9_ileri"] = len(ileri_atlanan)
     if t9 < 10:
         h.append(f"T9 VAKUM: yalnız {t9} DTO ölçüldü")
 
@@ -1454,7 +1508,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/25 (T19) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9{' · ileri ayna ' + str(say['t9_ileri']) + ' şema Server`da yok' if say.get('t9_ileri') else ''}) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/25 (T19) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 
