@@ -682,6 +682,9 @@ enum SKOlcekKapsami {
 
     /// Taban ölçeği (seri verisi) çizgilerin aralığıyla genişler; kenar payı korunur;
     /// taban `null` (görünür veri yok) ise `null` kalır.
+    // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dize WKWebView'de koşan JS
+    // işlevidir (`rgba` mührüyle aynı gerekçe). strings_doctor C13 enterpolasyonlu
+    // satırı nesir sayıyordu (ölçüldü 10-31, +2); çevrilirse ölçek BOZULUR.
     static func betik(_ aralik: (alt: Double, ust: Double)?) -> String {
         guard let aralik else { return ozdes }
         return "function(b){var r=b();if(r===null||!r.priceRange)return r;"
