@@ -23,7 +23,10 @@
      tura kapılı değil (`if let s = grafikSembolu`); (f) sekmeler + bekleme gövdesi bağlı, izleme `p03Izleme`den;
      (g) karne üçlüsü P03 bölümünde sunucunun `kirilim`/`tuttu`/`geriDondu`su, `.buyukDeger`, roller tablodan;
      (h) bekleyen karakter satırı `SKKarakterSatiri` ile, yalnız ACIK + cümle yokken; (i) kart rozeti iki renk
-     `bekliyorRolu`ndan; (j) yeni anahtarlar EN+TR katalogda, `%@` sayısı eşit.
+     `bekliyorRolu`ndan; (j) yeni anahtarlar EN+TR katalogda, `%@` sayısı eşit; (k) olay mumu ▲/▼ (orkestra ONAY 549):
+     `isaretler` parametresi varsayılanı boş, fiyat bantların TEK `yler` çağrısında, `x(zamanSn:)` yalnız ölçülen
+     işaret döngüsünde (boşken köprü çağrısı sayısı bugünküyle birebir), erken çıkış işaretleri sayar, çizim ayrı
+     dosyada, ham hex yok, çağıran amber rol rengi verir; saf kural (`TRAIN-ISARET-SAF`) probe'da.
   V1 VAKUM — kaynaklar okunur, fikstür kapsamı (dört hal + K5 + offline null + üçlü boş), Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_p03_parcalari_549_guard.py · Mutasyon: `sk_p03_parcalari_549_mutasyon.py` (nöbet değildir).
 """
@@ -51,6 +54,8 @@ PARCA = TRAIN / "SKP03Parcalari.swift"
 CAGRI = TRAIN / "Kalip" / "SKKalipCagri.swift"
 KARNE = TRAIN / "SKKalipKarnesi.swift"
 MODEL = TRAIN / "SKTrainModelleri.swift"
+GRAFIK = TRAIN / "SKTrainGrafigi.swift"
+ISARET = TRAIN / "SKTrainGrafigi+Isaret.swift"
 PROBE = BURASI / "sk_p03_parcalari_549_probe.swift"
 FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_p03_parcalari_549_fikstur.json", BURASI / "sk_p03_parcalari_549_fikstur.json") if p.is_file())
 STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
@@ -83,7 +88,12 @@ def probe(yasa: dict[str, list[str]], saf: str) -> None:
     if eksik:
         yasa["V1"].append(f"kaynak yok: {eksik}")
         return
-    kesim += "\n" + saf
+    it = ISARET.read_text(encoding="utf-8") if ISARET.is_file() else ""
+    i0, i1 = it.find("// TRAIN-ISARET-SAF:BAS"), it.find("// TRAIN-ISARET-SAF:SON")
+    if not 0 <= i0 < i1:
+        yasa["V1"].append("TRAIN-ISARET-SAF bloğu yok")
+        return
+    kesim += "\n" + saf + "\n" + it[i0:i1]
     ozet = hashlib.sha256(kesim.encode())
     for k in kaynaklar:
         ozet.update(k.read_bytes())
@@ -223,7 +233,8 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
         yasa["K"].append("(h) bekleyen karakter satırı gövdeye bağlı değil")
     # (i)
     rz = d534.blok(c, "    private func rozet(") or ""
-    if rz.count("SKP03Sunum.bekliyorRolu(kararBekliyor: true)") != 1 or rz.count("SKP03Sunum.bekliyorRolu(kararBekliyor: false)") != 1:
+    if rz.count("SKP03Sunum.bekliyorRolu(kararBekliyor: false)") != 1 or "SKP03Sunum.bekliyorRolu(kararBekliyor: karar)" not in rz \
+            or "let karar = SKP03Sunum.kararBekliyorMu(bekliyor: true, secim: gorunur(t).secim)" not in rz or "nokta: karar)" not in rz:
         yasa["K"].append("(i) kart rozeti iki rengi `bekliyorRolu`ndan almıyor (KARAR 145)")
     bg = d534.blok(ham, "struct SKP03BeklemeGovdesi: View") or ""
     if "SKP03Sunum.bekliyorRolu(kararBekliyor: false)" not in bg:
@@ -245,6 +256,27 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
             yasa["K"].append(f"(j) `sk.train.p03.{a}` katalogda var ama çağıran yok")
 
 
+def isaret_kapisi(yasa: dict[str, list[str]]) -> None:
+    g = d534.yorumsuz(oku(GRAFIK, yasa))
+    it = d534.yorumsuz(oku(ISARET, yasa))
+    c = d534.yorumsuz(oku(CAGRI, yasa))
+    if "    var isaretler: [SKTrainIsareti] = []" not in g:
+        yasa["K"].append("(k) `isaretler` parametresi yok ya da varsayılanı boş değil (P02/P04/P05 değişir)")
+    ol = d534.blok(g, "    @MainActor private func bantlariOlc() async") or ""
+    if ol.count("aktifCevirici.yler(") != 1 or "+ olculen.map(\\.1)" not in ol:
+        yasa["K"].append("(k) işaret fiyatı bantların tek `yler` çağrısında değil (yeni köprü)")
+    if ol.count("aktifCevirici.x(zamanSn:") != 2 or not re.search(r"for \(i, o\) in olculen\.enumerated\(\) \{\s*guard let y = [^\n]*aktifCevirici\.x\(zamanSn: o\.0\.zamanSn\)", ol):
+        yasa["K"].append("(k) `x(zamanSn:)` yalnız ölçülen işaret döngüsünde değil (boşken köprü çağrısı sayısı değişir)")
+    if "guard !bantlar.isEmpty || !noktalar.isEmpty || !isaretler.isEmpty else {" not in ol:
+        yasa["K"].append("(k) erken çıkış işaretleri saymıyor")
+    if "SKTrainIsaretKatmani(isaretler: isaretler, konumlar: isaretKonumlari, alan: alan)" not in g or "Text(verbatim: s.yukari ?" in g:
+        yasa["K"].append("(k) işaret çizimi ayrı dosyada (`SKTrainIsaretKatmani`) değil")
+    if re.search(r"renkHex|Color\(hex", it):
+        yasa["K"].append("(k) işaret dosyasında ham hex (rol rengi olmalı)")
+    if 'renk: .rdlAmber)]' not in (d534.blok(c, "    private func isaretler(") or "") or "isaretler: isaretler(s))" not in c:
+        yasa["K"].append("(k) çağıran işareti amber rol rengiyle ve grafiğin sembolüyle vermiyor")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     try:
@@ -260,6 +292,7 @@ def main() -> int:
         return 2
     fikstur(yasa, sunucu)
     kapi(yasa, ham, saf)
+    isaret_kapisi(yasa)
     probe(yasa, saf)
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:

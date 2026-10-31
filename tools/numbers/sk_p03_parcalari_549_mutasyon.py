@@ -31,6 +31,12 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: izleme hâl tablosu · saya
   M25 K  · kart rozeti iki rengi tablodan almıyor
   M26 F1 · fikstüre Server'da olmayan alan girdi
   M27 V1 · fikstürden K5 vakası düştü
+  M28 D2 · dolar farkının hanesi farkın kendisinden (TR «$164,000» geri döner — canlı pencere 21:52)
+  M29 D2 · karar bekleniyor seçimi yok sayıyor (YOK yazılmış tur amber ● — canlı pencere 21:50)
+  M30 K  · işaretler boşken de köprüye `x(zamanSn:)` çağrısı (çağrı sayısı değişir)
+  M31 K  · işaret ayrı `yler` çağrısıyla ölçülüyor (yeni köprü)
+  M32 D2 · ▲ fitilin altına (low) konuyor
+  M33 K  · işaret ham hex rengiyle
 
 Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
@@ -53,6 +59,8 @@ PARCA = TRAIN / "SKP03Parcalari.swift"
 CAGRI = TRAIN / "Kalip" / "SKKalipCagri.swift"
 KARNE = TRAIN / "SKKalipKarnesi.swift"
 FIKSTUR = Path(__file__).with_name("sk_p03_parcalari_549_fikstur.json")
+GRAFIK = TRAIN / "SKTrainGrafigi.swift"
+ISARET = TRAIN / "SKTrainGrafigi+Isaret.swift"
 
 
 def fikstur_degistir(f):
@@ -101,9 +109,17 @@ MUTASYONLAR = [
     ("M21 üçlü yanlış alan", "K", KARNE, 'SKP03Sunum.uclu(kirilim: k.n("kirilim")', 'SKP03Sunum.uclu(kirilim: k.n("geriDondu")'),
     ("M22 karakter her durumda", "K", CAGRI, "if baglam.sefer.durum == .acik, cumle.isEmpty {", "if cumle.isEmpty {"),
     ("M23 ses eklendi", "K", PARCA, "                Button { sec(s.sembol) } label: {", "                Button { SFXManager.shared.play(.tap); sec(s.sembol) } label: {"),
-    ("M24 görünüm uzaklık hesaplıyor", "K", PARCA, "uzaklikSatiri(AppLocale.t(\"sk.train.p03.uste\", value: \"TO HIGH ↑\"), s.yukariYuzde, s.yukariFiyat, dil)",
-     "uzaklikSatiri(AppLocale.t(\"sk.train.p03.uste\", value: \"TO HIGH ↑\"), (s.ust - s.alt) / 100, s.yukariFiyat, dil)"),
-    ("M25 rozet tablo dışı", "K", CAGRI, "renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: true)), nokta: true)", "renk: .rdlAmber, nokta: true)"),
+    ("M24 görünüm uzaklık hesaplıyor", "K", PARCA, "uzaklikSatiri(AppLocale.t(\"sk.train.p03.uste\", value: \"TO HIGH ↑\"), s.yukariYuzde, s.yukariFiyat, s.fiyat, dil)",
+     "uzaklikSatiri(AppLocale.t(\"sk.train.p03.uste\", value: \"TO HIGH ↑\"), (s.ust - s.alt) / 100, s.yukariFiyat, s.fiyat, dil)"),
+    ("M25 rozet tablo dışı", "K", CAGRI, "renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: karar)), nokta: karar)", "renk: .rdlAmber, nokta: karar)"),
+    ("M28 fark hanesi kendinden", "D2", PARCA, "hane: SKSanalDolar.fiyatBasamagi(referans)", "hane: SKSanalDolar.fiyatBasamagi(f)"),
+    ("M29 karar seçime bakmıyor", "D2", PARCA, "{ bekliyor && secim == nil }", "{ bekliyor }"),
+    ("M30 boşken x çağrısı", "K", GRAFIK, "        var isaretYeni: [String: CGPoint] = [:]\n",
+     "        var isaretYeni: [String: CGPoint] = [:]\n        _ = await aktifCevirici.x(zamanSn: 0)\n"),
+    ("M31 ayrı yler", "K", GRAFIK, "+ noktalar.map(\\.fiyat) + olculen.map(\\.1)\n        let yler = await aktifCevirici.yler(fiyatlar)",
+     "+ noktalar.map(\\.fiyat)\n        let yler = await aktifCevirici.yler(fiyatlar) + (await aktifCevirici.yler(olculen.map(\\.1)))"),
+    ("M32 ▲ low", "D2", ISARET, "return yukari ? m.high : m.low", "return yukari ? m.low : m.low"),
+    ("M33 ham hex", "K", ISARET, "    let renk: Color\n", "    let renk: Color\n    var renkHex: String = \"#FFC24B\"\n"),
     ("M26 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
     ("M27 K5 vakası düştü", "V1", FIKSTUR, fikstur_degistir(k5_dus), None),
 ]

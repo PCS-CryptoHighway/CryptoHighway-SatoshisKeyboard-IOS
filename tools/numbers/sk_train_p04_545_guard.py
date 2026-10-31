@@ -192,7 +192,9 @@ def caginan(yasa: dict[str, list[str]]) -> None:
         yasa["C"].append("fiyat ekseni logaritmik değil — `yler` log ara değeri geçersiz")
     if "func x(zamanSn: TimeInterval) async -> CGFloat?" not in ch or "timeToCoordinate(time: .utc(timestamp: zamanSn + tzOffset))" not in ch:
         yasa["C"].append("`x(zamanSn:)` imzası/tzOffset (546 ile ortak imza) değil")
-    if ".onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in guard !bantlar.isEmpty || !noktalar.isEmpty else { return } DispatchQueue.main.async { Task { await bantlariOlc() } } }" not in gr:
+    # Brif 549 (orkestra ONAY): P03 olay işaretleri de aynı yeniden ölçüme girer (`|| !isaretler.isEmpty`); bant yolu aynı.
+    if not any(f".onGeometryChange(for: CGSize.self, of: {{ $0.size }}) {{ _ in guard !bantlar.isEmpty || !noktalar.isEmpty{ek} else {{ return }} DispatchQueue.main.async {{ Task {{ await bantlariOlc() }} }} }}" in gr
+               for ek in ("", " || !isaretler.isEmpty")):
         yasa["C"].append("döndürme/boyut değişiminde bant yeniden ölçülmüyor")
     t = D534.yorumsuz(oku(TOAST, yasa))
     td = duz(t)

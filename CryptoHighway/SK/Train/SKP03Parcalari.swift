@@ -46,6 +46,8 @@ enum SKP03Sunum {
         let sembol: String
         let ust: Double
         let alt: Double
+        /// Sunucunun canlı fiyatı — uzaklığın hanesi bu fiyatın hanesidir (pilot `px`).
+        let fiyat: Double
         let yukariYuzde: Double
         let yukariFiyat: Double
         let asagiYuzde: Double
@@ -155,10 +157,12 @@ enum SKP03Sunum {
 
     // MARK: Uzaklık satırları (pilot :719 `uz`)
 
-    /// Sınıra uzaklık: içerideyse «0.123% · $120.50» (veri); sınırın ötesindeyse yalnız yüzde, «outside by» sözüyle.
-    static func uzaklik(yuzde p: Double, fiyat f: Double, dil: SKParaDili) -> (disarida: Bool, metin: String) {
+    /// Sınıra uzaklık: içerideyse «0.123% · $164.00» (veri); sınırın ötesindeyse yalnız yüzde, «outside by» sözüyle.
+    /// Dolar farkının hanesi SEMBOLÜN fiyatının hanesidir (`fiyatBasamagi(referans)`, pilot `'$'+px(a)`): BTC farkı
+    /// $164 → «$164.00» · TR «$164,00» (farkın kendi büyüklüğüyle 3 hane TR'de «$164,000» = 164 bin gibi okunurdu).
+    static func uzaklik(yuzde p: Double, fiyat f: Double, referans: Double, dil: SKParaDili) -> (disarida: Bool, metin: String) {
         if p < 0 { return (true, yuzde(p, hane: 3, dil: dil)) }
-        return (false, yuzde(p, hane: 3, dil: dil) + " · " + SKSanalDolar.fiyat(f.magnitude, dil: dil))
+        return (false, yuzde(p, hane: 3, dil: dil) + " · $" + SKSayi.sayi(f.magnitude, hane: SKSanalDolar.fiyatBasamagi(referans), dil: dil))
     }
 
     // MARK: Geri sayım çubuğu (pilot :694 `sec/CALL_S`)
@@ -173,6 +177,10 @@ enum SKP03Sunum {
 
     /// Karar bekleniyor → amber ● · piyasa bekleniyor → soluk.
     static func bekliyorRolu(kararBekliyor: Bool) -> Rol { kararBekliyor ? .amber : .soluk }
+
+    /// Karar bekleniyor mu: tur BEKLIYOR VE sunucu seçim yazmamış. Seçim yazılmış BEKLIYOR (BEKLE kapanışı ya da
+    /// süresi dolmuş `YOK` puanlanıyor) piyasayı bekler → soluk (canlı pencere 21:50 ölçtü: amber ● basılıyordu).
+    static func kararBekliyorMu(bekliyor: Bool, secim: String?) -> Bool { bekliyor && secim == nil }
 
     // MARK: Bekleme süresi (pilot `waitSince`)
 
@@ -244,7 +252,7 @@ extension SKP03Sunum {
 
     /// Model satırı → saf satır (sembol grafiğin/terminalin biçiminde: «BTCUSDT» → «BTC»).
     static func satir(_ s: SKTrainP03IzlemeSatiri) -> Satir {
-        Satir(sembol: SKTerminalBeslemeSaati.temizle(s.sembol), ust: s.ust, alt: s.alt, yukariYuzde: s.yukariUzaklik.yuzde, yukariFiyat: s.yukariUzaklik.fiyat,
+        Satir(sembol: SKTerminalBeslemeSaati.temizle(s.sembol), ust: s.ust, alt: s.alt, fiyat: s.fiyat, yukariYuzde: s.yukariUzaklik.yuzde, yukariFiyat: s.yukariUzaklik.fiyat,
               asagiYuzde: s.asagiUzaklik.yuzde, asagiFiyat: s.asagiUzaklik.fiyat, hal: s.hal.rawValue, disariYon: s.disariYon,
               puanlanan: s.puanlanan, puanMumu: s.puanMumu, olayMumuMs: s.olayMumuMs.map(Double.init))
     }
@@ -391,8 +399,8 @@ struct SKP03BeklemeGovdesi: View {
             }
             if let satirlar {
                 if let s = satirlar.first(where: { $0.sembol == gosterilen }) {
-                    uzaklikSatiri(AppLocale.t("sk.train.p03.uste", value: "TO HIGH ↑"), s.yukariYuzde, s.yukariFiyat, dil)
-                    uzaklikSatiri(AppLocale.t("sk.train.p03.alta", value: "TO LOW ↓"), s.asagiYuzde, s.asagiFiyat, dil)
+                    uzaklikSatiri(AppLocale.t("sk.train.p03.uste", value: "TO HIGH ↑"), s.yukariYuzde, s.yukariFiyat, s.fiyat, dil)
+                    uzaklikSatiri(AppLocale.t("sk.train.p03.alta", value: "TO LOW ↓"), s.asagiYuzde, s.asagiFiyat, s.fiyat, dil)
                 }
                 SKP03IzlemeIzgarasi(satirlar: satirlar, turlar: turlar)
             } else {
@@ -402,8 +410,8 @@ struct SKP03BeklemeGovdesi: View {
         }
     }
 
-    private func uzaklikSatiri(_ etiket: String, _ yuzde: Double, _ fiyat: Double, _ dil: SKParaDili) -> some View {
-        let u = SKP03Sunum.uzaklik(yuzde: yuzde, fiyat: fiyat, dil: dil)
+    private func uzaklikSatiri(_ etiket: String, _ yuzde: Double, _ fiyat: Double, _ referans: Double, _ dil: SKParaDili) -> some View {
+        let u = SKP03Sunum.uzaklik(yuzde: yuzde, fiyat: fiyat, referans: referans, dil: dil)
         return SKKotasyonSatiri(etiket: etiket,
                                 deger: u.disarida ? AppLocale.t("sk.train.p03.disaridaFark", u.metin) : u.metin,
                                 degerRengi: u.disarida ? .rdlAmber : .rdlVeri)
@@ -489,7 +497,7 @@ enum SKP03Onizleme {
             guard let p = pz[s]?.fiyat else { return nil }
             let (u, a, h, y, n) = kurgu(s, p)
             let olay: Double? = h == "kirilim" ? mumMs : (h == "puanlaniyor" ? mumMs - 3 * 900_000 : nil)
-            return SKP03Sunum.Satir(sembol: s, ust: u, alt: a, yukariYuzde: (u - p) / p * 100, yukariFiyat: u - p,
+            return SKP03Sunum.Satir(sembol: s, ust: u, alt: a, fiyat: p, yukariYuzde: (u - p) / p * 100, yukariFiyat: u - p,
                                    asagiYuzde: (p - a) / p * 100, asagiFiyat: p - a, hal: h, disariYon: y,
                                    puanlanan: n, puanMumu: 5, olayMumuMs: olay)
         }

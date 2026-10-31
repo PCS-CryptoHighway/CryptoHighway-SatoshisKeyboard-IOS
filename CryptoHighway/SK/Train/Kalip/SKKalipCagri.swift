@@ -80,7 +80,8 @@ struct SKKalipCagri: SKKalipGorunumu {
             // sekme değişince yalnız sembol değişir (544 K2: WKWebView yeniden kurulmaz).
             if let s = grafikSembolu {
                 SKTrainGrafigi(sembol: s, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler(s),
-                               bantlar: bantlar(s), hacim: true, ortalamaHacim: turu(s)?.karar["ortHacim"]?.sayi)
+                               bantlar: bantlar(s), hacim: true, ortalamaHacim: turu(s)?.karar["ortHacim"]?.sayi,
+                               isaretler: isaretler(s))
             }
             if baglam.sefer.durum == .acik, let satirlar = izlemeSatirlari, !satirlar.isEmpty {
                 SKP03SembolSekmeleri(satirlar: satirlar, turlar: izlemeTurlari, gosterilen: grafikSembolu) { secili = $0 }
@@ -255,6 +256,14 @@ struct SKKalipCagri: SKKalipGorunumu {
     private func bantlar(_ sembol: String) -> [SKTrainBandi] {
         guard let a = aralik(sembol) else { return [] }
         return [SKTrainBandi(id: "train.p03.aralik", ust: a.ust, alt: a.alt, renkHex: SKTemaHex.veri, dolguOpakligi: 0.09)]
+    }
+
+    /// Olay mumu ▲/▼ (pilot :607-611): sunucunun `olayMumuMs`i + çağrının `karar.yon`u, amber. Yalnız süren çağrının
+    /// olayı (Server biten çağrının olay mumunu `p03Izleme`de vermez).
+    private func isaretler(_ sembol: String) -> [SKTrainIsareti] {
+        let ms = izlemeSatirlari?.first(where: { $0.sembol == sembol })?.olayMumuMs
+        guard let i = SKP03Sunum.isaret(olayMumuMs: ms, yon: turu(sembol).flatMap(yonKodu)) else { return [] }
+        return [SKTrainIsareti(id: "train.p03.olay." + sembol, zamanSn: i.zamanSn, yukari: i.yukari, renk: .rdlAmber)]
     }
 
     // MARK: - Çağrı yokken
@@ -460,7 +469,8 @@ struct SKKalipCagri: SKKalipGorunumu {
 
     // MARK: - Parçalar
 
-    /// Kart rozeti (KARAR 145 iki renk): karar bekleniyor amber ● · puanlanıyor OPEN veri ● · çağrı yokken (izleme
+    /// Kart rozeti (KARAR 145 iki renk): karar bekleniyor amber ● · seçimi yazılmış BEKLIYOR (BEKLE kapanışı, süresi
+    /// dolmuş YOK) piyasayı bekler → WAITING soluk · ACIK OPEN veri ● · çağrı yokken (izleme
     /// gövdesi çizilemediğinde) WAITING soluk — izleme gövdesinde soluk süre rozeti bunun yerindedir.
     private func rozet(_ t: SKTrainTurDTO?) -> SKRozet? {
         guard baglam.sefer.durum == .acik else { return nil }
@@ -468,10 +478,12 @@ struct SKKalipCagri: SKKalipGorunumu {
             return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"),
                            renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: false)))
         }
-        return t.durum == .bekliyor
-            ? SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"),
-                      renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: true)), nokta: true)
-            : SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true)
+        guard t.durum == .bekliyor else {
+            return SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true)
+        }
+        let karar = SKP03Sunum.kararBekliyorMu(bekliyor: true, secim: gorunur(t).secim)
+        return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"),
+                       renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: karar)), nokta: karar)
     }
 
     /// Orkestra eki 543 K2 · KARAR 141: cümle gelene dek bekleyen karakter satırı (pilot P03-T014:224) — tek bileşen

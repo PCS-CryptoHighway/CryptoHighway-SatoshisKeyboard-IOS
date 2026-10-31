@@ -21,7 +21,7 @@ struct FSatir: Decodable {
 }
 struct FTur: Decodable { let sembol: String; let yon: Int?; let secim: String? }
 struct FBek: Decodable { let senaryo: String; let sembol: String; let dil: String; let beklenen: String; let rol: String }
-struct FUzaklik: Decodable { let yuzde: Double; let fiyat: Double; let disarida: Bool }
+struct FUzaklik: Decodable { let yuzde: Double; let fiyat: Double; let referans: Double; let disarida: Bool; let en: String; let tr: String }
 struct FUzYuzde: Decodable { let yuzde: Double; let en: String; let tr: String }
 struct FSayac: Decodable { let kalan: Double?; let cagri: Double?; let oran: Double? }
 struct FBekleme: Decodable { let bitisler: [Double]; let acildi: Double?; let simdi: Double; let bas: Double?; let metin: String? }
@@ -50,7 +50,7 @@ struct Fikstur: Decodable {
 typealias S = SKP03Sunum
 
 func satir(_ r: FSatir) -> S.Satir {
-    S.Satir(sembol: r.sembol, ust: r.ust, alt: r.alt, yukariYuzde: r.yukariUzaklik.yuzde, yukariFiyat: r.yukariUzaklik.fiyat,
+    S.Satir(sembol: r.sembol, ust: r.ust, alt: r.alt, fiyat: r.fiyat, yukariYuzde: r.yukariUzaklik.yuzde, yukariFiyat: r.yukariUzaklik.fiyat,
             asagiYuzde: r.asagiUzaklik.yuzde, asagiFiyat: r.asagiUzaklik.fiyat, hal: r.hal, disariYon: r.disariYon,
             puanlanan: r.puanlanan, puanMumu: r.puanMumu, olayMumuMs: r.olayMumuMs)
 }
@@ -111,13 +111,17 @@ struct Probe {
         // OFFLINE: Server null verir → fikstürde null kalır (istemci satır uydurmaz).
         if (f.izleme["offline"] ?? nil) != nil { yaz("offline senaryosu null değil") }
         // Uzaklık (pilot :719): içeride yüzde + $fiyat, dışarıda yalnız yüzde.
+        // Dolar farkının hanesi sembol fiyatının hanesi (canlı pencere 21:52: TR «$164,000» 164 bin gibi okunuyordu).
         for u in f.uzaklik {
-            for d in [SKParaDili.en, .tr] {
-                let r = S.uzaklik(yuzde: u.yuzde, fiyat: u.fiyat, dil: d)
-                let bek = u.disarida ? S.yuzde(u.yuzde, hane: 3, dil: d)
-                                     : S.yuzde(u.yuzde, hane: 3, dil: d) + " · " + SKSanalDolar.fiyat(abs(u.fiyat), dil: d)
+            for (d, bek) in [(SKParaDili.en, u.en), (.tr, u.tr)] {
+                let r = S.uzaklik(yuzde: u.yuzde, fiyat: u.fiyat, referans: u.referans, dil: d)
                 if r.disarida != u.disarida || r.metin != bek { yaz("uzaklık \(u.yuzde)/\(d): \(r) ≠ \(u.disarida) \(bek)") }
             }
+        }
+        // Karar bekleniyor = BEKLIYOR + seçim yok (KARAR 145 iki renk).
+        for (b, s, bek) in [(true, nil, true), (true, "YOK", false), (true, "BEKLE", false), (false, nil, false)] as [(Bool, String?, Bool)]
+            where S.kararBekliyorMu(bekliyor: b, secim: s) != bek {
+            yaz("karar bekliyor \(b)/\(s ?? "nil") ≠ \(bek)")
         }
         for u in f.uzaklikYuzde {
             if S.yuzde(u.yuzde, hane: 3, dil: .en) != u.en || S.yuzde(u.yuzde, hane: 3, dil: .tr) != u.tr {
@@ -144,7 +148,7 @@ struct Probe {
         let sembol = ["BTC", "ETH", "SOL"]
         for g in f.grafik {
             let satirlar = sembol.map { s in
-                S.Satir(sembol: s, ust: 2, alt: 1, yukariYuzde: 1, yukariFiyat: 1, asagiYuzde: 1, asagiFiyat: 1,
+                S.Satir(sembol: s, ust: 2, alt: 1, fiyat: 1.5, yukariYuzde: 1, yukariFiyat: 1, asagiYuzde: 1, asagiFiyat: 1,
                         hal: s == g.puan ? "puanlaniyor" : "izliyor", disariYon: nil, puanlanan: s == g.puan ? 1 : nil, puanMumu: 5, olayMumuMs: nil)
             }
             let r = S.grafikSembolu(cagri: g.cagri, secili: g.secili, satirlar: satirlar, semboller: sembol)
@@ -168,6 +172,12 @@ struct Probe {
         let rr = S.ucluRolleri
         if rr.kirilim != .metin || rr.tuttu != .veri || rr.geriDondu != .zarar { yaz("üçlü rolleri \(rr) ≠ metin · veri · zarar") }
         for k in f.kisa where S.kisa(k[0]) != k[1] { yaz("kısa \(k[0]): \(S.kisa(k[0])) ≠ \(k[1])") }
+        // Olay mumu işaretinin fiyatı: grafiğin mumu, ▲ fitil üstü (high) · ▼ fitil altı (low); mum yoksa yok (pilot :607-611).
+        let mm = [SKTrainIsaretSunum.Mum(acilis: 900, high: 105, low: 95), SKTrainIsaretSunum.Mum(acilis: 1800, high: 110, low: 99)]
+        for (z, y, bek) in [(1800.0, true, 110.0), (1800.0, false, 99.0), (900.0, true, 105.0), (2700.0, true, nil)] as [(Double, Bool, Double?)]
+            where SKTrainIsaretSunum.fiyat(zamanSn: z, yukari: y, mumlar: mm) != bek {
+            yaz("işaret fiyatı \(z)/\(y) ≠ \(String(describing: bek))")
+        }
         if hata > 0 { exit(1) }
         print("PROBE ✅ sekme \(f.sekme.count) · izleme \(f.izlemeBeklenen.count) · uzaklık \(f.uzaklik.count) · sayaç \(f.sayac.count) · bekleme \(f.bekleme.count) · grafik \(f.grafik.count) · seviye \(f.seviye.count) · işaret \(f.isaret.count) · üçlü \(f.uclu.count) (EN+TR)")
     }

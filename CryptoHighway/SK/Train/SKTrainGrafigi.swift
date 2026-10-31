@@ -74,6 +74,8 @@ struct SKTrainGrafigi: View {
     var cevirici: SKGrafikCevirici? = nil
     /// Brif 545 · P04 değme noktaları (bant katmanıyla aynı ölçümde konumlanır).
     var noktalar: [SKTrainNoktasi] = []
+    /// Brif 549 · P03 olay mumu ▲/▼ (`SKTrainGrafigi+Isaret.swift`); boşken ölçüm bugünküyle birebir.
+    var isaretler: [SKTrainIsareti] = []
 
     @State private var mumlar: [Candle] = []
     @State private var gorunur = false
@@ -93,6 +95,8 @@ struct SKTrainGrafigi: View {
     @State private var bantKonumlari: [String: SKTrainGrafikSunum.Konum] = [:]
     /// Nokta kimliği → (x, y).
     @State private var noktaKonumlari: [String: CGPoint] = [:]
+    /// Brif 549 · işaret kimliği → (x, fitil ucu y).
+    @State private var isaretKonumlari: [String: CGPoint] = [:]
     @State private var eksenGenisligi: CGFloat = 0
 
     /// Pilot `_canli.js` / P03 `drawChart`: kapanmış 39 + oluşan 1.
@@ -112,7 +116,7 @@ struct SKTrainGrafigi: View {
             // Brif 545 · 544 denetimi K1: bant yalnız tikte ölçülüyordu → boyut değişiminde (döndürme, yan panel)
             // bayat kalıyordu. Boyut değişince LWC yeniden yerleşir; ölçüm bir runloop sonra (ölçek oturduktan sonra).
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in
-                guard !bantlar.isEmpty || !noktalar.isEmpty else { return }
+                guard !bantlar.isEmpty || !noktalar.isEmpty || !isaretler.isEmpty else { return }
                 DispatchQueue.main.async { Task { await bantlariOlc() } }
             }
             .overlay(alignment: .topLeading) {
@@ -139,6 +143,7 @@ struct SKTrainGrafigi: View {
             }
             .onChange(of: bantlar) { _, _ in Task { await bantlariOlc() } }
             .onChange(of: noktalar) { _, _ in Task { await bantlariOlc() } }
+            .onChange(of: isaretler) { _, _ in Task { await bantlariOlc() } }
             #if DEBUG
             .task { await SKTrainGrafikKopruOlcumu.kos() }
             #endif
@@ -172,7 +177,7 @@ struct SKTrainGrafigi: View {
                             yuksekHex: renk.yukselen, dusukHex: SKTemaHex.soluk, ortalama: ortalamaHacim,
                             ortalamaHex: cevrimdisi ? renk.yukselen : SKTemaHex.amber,
                             ortalamaBaslik: AppLocale.t("sk.train.etiket.ortalama", value: "AVG")) : nil,
-                         olcekDegisti: bantlar.isEmpty && noktalar.isEmpty ? nil : { Task { await bantlariOlc() } })
+                         olcekDegisti: bantlar.isEmpty && noktalar.isEmpty && isaretler.isEmpty ? nil : { Task { await bantlariOlc() } })
         } else {
             Color.clear
         }
@@ -213,6 +218,7 @@ struct SKTrainGrafigi: View {
                         .position(p)
                 }
             }
+            SKTrainIsaretKatmani(isaretler: isaretler, konumlar: isaretKonumlari, alan: alan)
         }
         .allowsHitTesting(false)
     }
@@ -222,15 +228,21 @@ struct SKTrainGrafigi: View {
     /// başına 1 `x`). Boyut değişimi (döndürme) yeniden ölçtürür; P04'te çizim katmanı dokunuşu aldığından grafik
     /// kaydırılmaz/kıstırılmaz (ölçek yalnız tikte ve boyutta değişir).
     @MainActor private func bantlariOlc() async {
-        guard !bantlar.isEmpty || !noktalar.isEmpty else {
+        guard !bantlar.isEmpty || !noktalar.isEmpty || !isaretler.isEmpty else {
             if !bantKonumlari.isEmpty { bantKonumlari = [:] }
             if !noktaKonumlari.isEmpty { noktaKonumlari = [:] }
+            if !isaretKonumlari.isEmpty { isaretKonumlari = [:] }
             return
         }
         #if DEBUG
         SKTrainGrafikKopruOlcumu.olcum(bant: bantlar.count)
         #endif
-        let fiyatlar = bantlar.flatMap { [$0.ust, $0.alt] } + noktalar.map(\.fiyat)
+        // Brif 549: işaretlerin fitil ucu aynı toplu `yler` çağrısına eklenir (boşken liste bugünküyle birebir).
+        let isaretMumlari = mumlar.map { SKTrainIsaretSunum.Mum(acilis: $0.openTime, high: $0.high, low: $0.low) }
+        let olculen = isaretler.compactMap { s in
+            SKTrainIsaretSunum.fiyat(zamanSn: s.zamanSn, yukari: s.yukari, mumlar: isaretMumlari).map { (s, $0) }
+        }
+        let fiyatlar = bantlar.flatMap { [$0.ust, $0.alt] } + noktalar.map(\.fiyat) + olculen.map(\.1)
         let yler = await aktifCevirici.yler(fiyatlar)
         var yeni: [String: SKTrainGrafikSunum.Konum] = [:]
         for (i, b) in bantlar.enumerated() {
@@ -242,6 +254,12 @@ struct SKTrainGrafigi: View {
             guard let y = yler[2 * bantlar.count + i], let x = await aktifCevirici.x(zamanSn: n.zamanSn) else { continue }
             noktaYeni[n.id] = CGPoint(x: x, y: y)
         }
+        var isaretYeni: [String: CGPoint] = [:]
+        for (i, o) in olculen.enumerated() {
+            guard let y = yler[2 * bantlar.count + noktalar.count + i], let x = await aktifCevirici.x(zamanSn: o.0.zamanSn) else { continue }
+            isaretYeni[o.0.id] = CGPoint(x: x, y: y)
+        }
+        if isaretYeni != isaretKonumlari { isaretKonumlari = isaretYeni }
         if !bantlar.isEmpty, let g = await aktifCevirici.eksenGenisligi(), g != eksenGenisligi { eksenGenisligi = g }
         if yeni != bantKonumlari { bantKonumlari = yeni }
         if noktaYeni != noktaKonumlari { noktaKonumlari = noktaYeni }

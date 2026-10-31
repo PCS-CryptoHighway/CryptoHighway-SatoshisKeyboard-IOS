@@ -784,19 +784,44 @@
  ],
  "uzaklik": [
   {
-   "yuzde": 0.5485,
-   "fiyat": 350.5,
-   "disarida": false
+   "yuzde": 0.2111,
+   "fiyat": 164.0,
+   "referans": 77650.2,
+   "disarida": false,
+   "en": "0.211% · $164.00",
+   "tr": "%0,211 · $164,00"
+  },
+  {
+   "yuzde": 0.1484,
+   "fiyat": 115.2,
+   "referans": 77610.5,
+   "disarida": false,
+   "en": "0.148% · $115.20",
+   "tr": "%0,148 · $115,20"
+  },
+  {
+   "yuzde": 0.5486,
+   "fiyat": 0.5274,
+   "referans": 96.13,
+   "disarida": false,
+   "en": "0.549% · $0.527",
+   "tr": "%0,549 · $0,527"
   },
   {
    "yuzde": -0.2321,
    "fiyat": -149.5,
-   "disarida": true
+   "referans": 64400.0,
+   "disarida": true,
+   "en": "0.232%",
+   "tr": "%0,232"
   },
   {
    "yuzde": 0.0,
    "fiyat": 0.0,
-   "disarida": false
+   "referans": 2257.4,
+   "disarida": false,
+   "en": "0.000% · $0.00",
+   "tr": "%0,000 · $0,00"
   }
  ],
  "uzaklikYuzde": [

@@ -5263,7 +5263,7 @@
 "sk.train.p03.bekleEngelGeri" = "…OF THOSE, FELL BACK";
 "sk.train.p03.gecenGirseydin" = "PASSED, IF ENTERED · NET";
 "sk.train.p03.almadiginDefter" = "Choices you did not take";
-/* R3 I7 · Brif 549 — P03 sekmeler · izleme ızgarası · bekleme kartı · LVL · üçlü · bekleyen karakter (pilot P03-T014 birebir): Onay ___ (bağımsız TR okuması bekliyor). */
+/* R3 I7 · Brif 549 — P03 sekmeler · izleme ızgarası · bekleme kartı · LVL · üçlü · bekleyen karakter (pilot P03-T014 birebir): Onay 185 (13 anahtar tek parti; bağımsız TR okuması iniş denetiminde; katalogda aynı rolde anahtar yok — tarandı 31.10). */
 "sk.train.p03.sekme.kirilim" = "BREAK %@";
 "sk.train.p03.sekme.puan" = "SCORING %@";
 "sk.train.p03.sekme.disarida" = "OUTSIDE %@";
