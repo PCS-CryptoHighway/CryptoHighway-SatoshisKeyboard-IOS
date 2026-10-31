@@ -48,6 +48,44 @@ struct TradingChart: UIViewRepresentable {
     /// verir: pilot/M0 ölçeği sabit, TP/ENTRY/SL çizgisi ekrandan düşmez.
     /// Kurulum seçeneğidir (çağrı başına sabit). `lwc_dikey_guard` L6 çiviler.
     var fiyatEkseniOlceklenir: Bool = true
+    /// R3-PLAN (b) · Blok 544: ana serinin türü. `.alan` = bugünkü AreaSeries,
+    /// birebir (CH 1.3 · Terminal · Arena · LSA hiçbir parametre vermez).
+    /// `.mum` = CandlestickSeries — Train kalıpları (`SKTrainGrafigi`): yükselen
+    /// `yukselenHex`, düşen `dusenHex`; gövde + fitil aynı renk, kenar yok.
+    /// Kurulum seçeneğidir (seri yüklemede bir kez kurulur); renk değişimi
+    /// (OFFLINE solukluğu) `applyOptions` ile.
+    var seriTuru: SeriTuru = .alan
+    /// R3-PLAN (b): isteğe bağlı hacim şeridi — HistogramSeries, ayrı (bindirme)
+    /// ölçek, grafiğin alt bandında; ortalama hacim çizgisi SUNUCUNUN sayısıdır
+    /// (`ortalama`, ör. P03 `karar.ortHacim`) — istemci ortalama hesaplamaz.
+    /// `nil` = hacim yok (bugünkü davranış).
+    var hacim: Hacim? = nil
+    /// Bant katmanı (`SKTrainGrafigi`): ölçek değişebilecek her veri yazımından
+    /// (setData · son mum) sonra bir kez çağrılır — çağıran fiyat→y'yi yeniden
+    /// sorar. `nil` = çağrı yok (bugünkü davranış).
+    var olcekDegisti: (() -> Void)? = nil
+
+    enum SeriTuru: Equatable {
+        case alan
+        case mum(yukselenHex: String, dusenHex: String)
+    }
+
+    struct Hacim: Equatable {
+        /// Ortalamanın üstündeki mumun rengi (pilot: veri %90).
+        let yuksekHex: String
+        /// Ortalamada/altında ya da ortalama yokken (pilot: soluk %45).
+        let dusukHex: String
+        /// Sunucunun ortalama hacmi; `nil` = çizgi yok, her çubuk `dusukHex`.
+        let ortalama: Double?
+        let ortalamaHex: String
+        let ortalamaBaslik: String
+
+        /// Çubuğun rengi: yalnız sunucunun ortalamasıyla KIYAS (hesap değil).
+        func renk(_ hacim: Double) -> String {
+            guard let o = ortalama, hacim > o else { return TradingChart.rgba(hex: dusukHex, alpha: 0.45) }
+            return TradingChart.rgba(hex: yuksekHex, alpha: 0.9)
+        }
+    }
 
     /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
     // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dizeler WKWebView'e
@@ -125,6 +163,9 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.dil = dil
         context.coordinator.bekleyenHane = hane
         context.coordinator.cizimHatasi = cizimHatasi
+        context.coordinator.seriTuru = seriTuru
+        context.coordinator.hacim = hacim
+        context.coordinator.olcekDegisti = olcekDegisti
         cevirici?.coordinator = context.coordinator
 
         return chart
@@ -135,12 +176,26 @@ struct TradingChart: UIViewRepresentable {
         coordinator.currentInterval = interval
         coordinator.dil = dil
         coordinator.cizimHatasi = cizimHatasi
+        coordinator.olcekDegisti = olcekDegisti
         cevirici?.coordinator = coordinator
 
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
             coordinator.pendingTint = tintHex
+            coordinator.seriTuru = seriTuru
+            coordinator.hacim = hacim
             return
+        }
+
+        // Blok 544: mum renkleri (OFFLINE solukluğu) ve hacim ortalaması yalnız
+        // DEĞİŞİNCE köprüye yazılır; `.alan` yolunda ikisi de hiç girmez.
+        if case .mum = seriTuru, seriTuru != coordinator.seriTuru {
+            coordinator.seriTuru = seriTuru
+            coordinator.applyMumRenkleri()
+        }
+        if hacim != coordinator.hacim {
+            coordinator.hacim = hacim
+            coordinator.hacmiUygula(candles)
         }
 
         // K6: dil değişti → eksen YENİDEN KURULMADAN biçimlenir (`applyOptions`,
@@ -177,7 +232,15 @@ struct TradingChart: UIViewRepresentable {
             return
         }
 
-        if candles.count != coordinator.lastCount {
+        // Blok 544 `.mum`: geçmiş yeniden okununca pencere kayabilir (sayı aynı,
+        // ilk mum farklı) → kapanan mumlar da yeniden yazılır. `.alan` yolu
+        // bu dala hiç girmez (terminalin 400 tavanı `update` ile ilerler).
+        let pencereKaydi: Bool = {
+            guard case .mum = seriTuru else { return false }
+            return candles.first?.openTime != coordinator.lastFirstOpen
+        }()
+        coordinator.lastFirstOpen = candles.first?.openTime
+        if candles.count != coordinator.lastCount || pencereKaydi {
             coordinator.setData(candles: candles)
             coordinator.lastCount = candles.count
         } else if let last = candles.last, last != coordinator.lastCandle {
@@ -189,6 +252,16 @@ struct TradingChart: UIViewRepresentable {
 
     class Coordinator: LightweightChartsDelegate {
         var series: AreaSeries?
+        /// Blok 544 `.mum`: alan serisi yerine (ikisi birlikte kurulmaz).
+        var mumSerisi: CandlestickSeries?
+        var hacimSerisi: HistogramSeries?
+        var hacimCizgisi: PriceLine?
+        var seriTuru: SeriTuru = .alan
+        var hacim: Hacim?
+        var olcekDegisti: (() -> Void)?
+        var lastFirstOpen: Double?
+        /// Fiyat çizgilerinin, çeviricinin ve eksen biçiminin oturduğu seri.
+        var anaSeri: (any SeriesApi)? { series ?? mumSerisi }
         var isLoaded = false
         var pendingCandles: [Candle] = []
         var pendingTint: String = "#33FFEB"
@@ -214,13 +287,27 @@ struct TradingChart: UIViewRepresentable {
             isLoaded = true
             chartRef = lightweightCharts
 
-            series = lightweightCharts.addAreaSeries(options: AreaSeriesOptions(
-                priceFormat: SKEksenJS.fiyatBicimi(hane: bekleyenHane),
-                topColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.3)),
-                bottomColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.0)),
-                lineColor: ChartColor(rawValue: pendingTint),
-                lineWidth: .two
-            ))
+            switch seriTuru {
+            case .alan:
+                series = lightweightCharts.addAreaSeries(options: AreaSeriesOptions(
+                    priceFormat: SKEksenJS.fiyatBicimi(hane: bekleyenHane),
+                    topColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.3)),
+                    bottomColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.0)),
+                    lineColor: ChartColor(rawValue: pendingTint),
+                    lineWidth: .two
+                ))
+            case .mum(let yukselen, let dusen):
+                mumSerisi = lightweightCharts.addCandlestickSeries(options: CandlestickSeriesOptions(
+                    priceFormat: SKEksenJS.fiyatBicimi(hane: bekleyenHane),
+                    upColor: ChartColor(rawValue: yukselen),
+                    downColor: ChartColor(rawValue: dusen),
+                    wickVisible: true,
+                    borderVisible: false,
+                    wickUpColor: ChartColor(rawValue: yukselen),
+                    wickDownColor: ChartColor(rawValue: dusen)
+                ))
+            }
+            if hacim != nil { hacimSeridiniKur(lightweightCharts) }
             lastTint = pendingTint
             // K6: fiyat biçimleyicisi burada (kurulumda değil — yukarıdaki ⚠).
             eksenUygula(hane: bekleyenHane, dil: dil)
@@ -233,7 +320,7 @@ struct TradingChart: UIViewRepresentable {
 
         /// Kimliğe göre fark: yeni → ekle · giden → sil · değişen → `applyOptions`.
         func fiyatCizgileriniUygula(_ istenen: [SKFiyatCizgisi]) {
-            guard let series, isLoaded else { bekleyenCizgiler = istenen; return }
+            guard let series = anaSeri, isLoaded else { bekleyenCizgiler = istenen; return }
             let istenenKimlikler = Set(istenen.map(\.id))
             for (id, c) in cizgiler where !istenenKimlikler.contains(id) {
                 series.removePriceLine(line: c.cizgi)
@@ -251,6 +338,7 @@ struct TradingChart: UIViewRepresentable {
         }
 
         func applyTint(_ hex: String) {
+            guard series != nil else { return }
             var opts = AreaSeriesOptions()
             opts.topColor = ChartColor(rawValue: TradingChart.rgba(hex: hex, alpha: 0.3))
             opts.bottomColor = ChartColor(rawValue: TradingChart.rgba(hex: hex, alpha: 0.0))
@@ -264,12 +352,18 @@ struct TradingChart: UIViewRepresentable {
         /// sağ ekseni, son değer etiketini, artı imlecini ve fiyat çizgilerinin
         /// eksen etiketlerini BİRLİKTE biçimler. Değişmeyen biçim yazılmaz.
         func eksenUygula(hane: Int, dil: SKParaDili) {
-            guard let chartRef, let series else { return }
+            guard let chartRef, anaSeri != nil else { return }
             if let e = eksen, e.hane == hane, e.dil == dil { return }
             if eksen?.hane != hane {
-                var opts = AreaSeriesOptions()
-                opts.priceFormat = SKEksenJS.fiyatBicimi(hane: hane)
-                series.applyOptions(options: opts)
+                if let series {
+                    var opts = AreaSeriesOptions()
+                    opts.priceFormat = SKEksenJS.fiyatBicimi(hane: hane)
+                    series.applyOptions(options: opts)
+                } else if let mumSerisi {
+                    var opts = CandlestickSeriesOptions()
+                    opts.priceFormat = SKEksenJS.fiyatBicimi(hane: hane)
+                    mumSerisi.applyOptions(options: opts)
+                }
             }
             chartRef.applyOptions(options: LCChartOptions(localization: SKEksenJS.yerellestirme(hane: hane, dil: dil)))
             eksen = (hane, dil)
@@ -282,11 +376,14 @@ struct TradingChart: UIViewRepresentable {
             series?.setData(data: candles.map {
                 AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
             })
+            mumSerisi?.setData(data: candles.map(Self.mumVerisi))
+            if hacim != nil { hacmiUygula(candles) }
             // Interval değişince yeni candle aralığı eski zoom'a sığmıyordu;
             // sadece "ALL"da fitContent yapılıyordu. Her setData çağrısında
             // zoom yeni veriye uyarlanır → kullanıcı interval seçer seçmez
             // chart anlık görsel olarak yenilenir.
             chartRef?.timeScale().fitContent()
+            olcegiBildir()
         }
 
         func updateLast(candle: Candle) {
@@ -294,6 +391,72 @@ struct TradingChart: UIViewRepresentable {
                 time: .utc(timestamp: candle.openTime + tzOffset),
                 value: candle.close
             ))
+            mumSerisi?.update(bar: Self.mumVerisi(candle))
+            if let hacim, let hacimSerisi {
+                hacimSerisi.update(bar: HistogramData(time: .utc(timestamp: candle.openTime + tzOffset),
+                                                      value: candle.volume,
+                                                      color: ChartColor(rawValue: hacim.renk(candle.volume))))
+            }
+            olcegiBildir()
+        }
+
+        // MARK: Blok 544 · mum + hacim (R3-PLAN (b))
+
+        static func mumVerisi(_ c: Candle) -> CandlestickData {
+            CandlestickData(time: .utc(timestamp: c.openTime + tzOffset),
+                            open: c.open, high: c.high, low: c.low, close: c.close)
+        }
+
+        /// OFFLINE solukluğu: iki yönün rengi birlikte (KARAR 97).
+        func applyMumRenkleri() {
+            guard let mumSerisi, case .mum(let yukselen, let dusen) = seriTuru else { return }
+            var opts = CandlestickSeriesOptions()
+            opts.upColor = ChartColor(rawValue: yukselen)
+            opts.downColor = ChartColor(rawValue: dusen)
+            opts.wickUpColor = ChartColor(rawValue: yukselen)
+            opts.wickDownColor = ChartColor(rawValue: dusen)
+            mumSerisi.applyOptions(options: opts)
+        }
+
+        /// Hacim şeridi: bindirme ölçeği `hacim` grafiğin alt %20'si; ana fiyat
+        /// ölçeği alttan %25 boşluk bırakır (mum ile çubuk üst üste binmez).
+        /// Otomatik ölçek AÇIK kalır (`lwc_dikey_guard` L4/L5) — yalnız kenar payı.
+        func hacimSeridiniKur(_ chart: LightweightCharts) {
+            hacimSerisi = chart.addHistogramSeries(options: HistogramSeriesOptions(
+                lastValueVisible: false,
+                priceScaleId: Self.hacimOlcegi,
+                priceLineVisible: false,
+                priceFormat: .builtIn(BuiltInPriceFormat(type: .volume, precision: nil, minMove: nil))
+            ))
+            chart.priceScale(priceScaleId: Self.hacimOlcegi)
+                .applyOptions(options: LCPriceScaleOpts(scaleMargins: PriceScaleMargins(top: 0.8, bottom: 0)))
+            chart.priceScale(priceScaleId: "right")
+                .applyOptions(options: LCPriceScaleOpts(scaleMargins: PriceScaleMargins(top: 0.1, bottom: 0.25)))
+        }
+
+        static let hacimOlcegi = "hacim"
+
+        /// Çubuklar + sunucunun ortalama çizgisi (değişince yeniden kurulur).
+        func hacmiUygula(_ candles: [Candle]) {
+            guard let hacimSerisi else { return }
+            let h = hacim
+            hacimSerisi.setData(data: candles.map { c in
+                HistogramData(time: .utc(timestamp: c.openTime + tzOffset), value: c.volume,
+                              color: h.map { ChartColor(rawValue: $0.renk(c.volume)) })
+            })
+            if let c = hacimCizgisi { hacimSerisi.removePriceLine(line: c); hacimCizgisi = nil }
+            if let h, let o = h.ortalama {
+                hacimCizgisi = hacimSerisi.createPriceLine(options: PriceLineOptions(
+                    price: o, color: ChartColor(rawValue: h.ortalamaHex), lineWidth: .one, lineStyle: .dashed,
+                    lineVisible: true, axisLabelVisible: false, title: h.ortalamaBaslik))
+            }
+        }
+
+        /// Ölçek bir sonraki çizimde oturur (LWC `requestAnimationFrame`) — bant
+        /// katmanı sorusu o kareden sonra gelsin diye bir runloop turu ertelenir.
+        private func olcegiBildir() {
+            guard let olcekDegisti else { return }
+            DispatchQueue.main.async { olcekDegisti() }
         }
 
         func lightweightCharts(_ lightweightCharts: LightweightCharts, didFailLoadWithError error: Error) {
@@ -364,12 +527,35 @@ final class SKGrafikCevirici {
 
     @MainActor
     func fiyat(_ y: CGFloat) async -> Double? {
-        guard let seri = coordinator?.series else { return nil }
+        guard let seri = coordinator?.anaSeri else { return nil }
         // JS köprüsünün tamamlayıcısı dışarıdan çağrılır → tek atış (ikinci resume fatal).
         return await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
             let devam = TekAtisDevami(c)
             seri.coordinateToPrice(coordinate: Double(y)) { _ = devam.dondur($0) }
         }
+    }
+
+    /// Blok 544 · bant katmanı: fiyat → dikey konum (LWC `priceToCoordinate`,
+    /// aynı ölçek). Seri yoksa ya da fiyat ölçekte değilse `nil`.
+    @MainActor
+    func y(_ fiyat: Double) async -> CGFloat? {
+        guard let seri = coordinator?.anaSeri else { return nil }
+        let k: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
+            let devam = TekAtisDevami(c)
+            seri.priceToCoordinate(price: fiyat) { _ = devam.dondur($0) }
+        }
+        return k.map { CGFloat($0) }
+    }
+
+    /// Blok 544 · bant katmanı: sağ fiyat ekseninin genişliği (dolgu eksene taşmaz).
+    @MainActor
+    func eksenGenisligi() async -> CGFloat? {
+        guard let chart = coordinator?.chartRef else { return nil }
+        let g: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
+            let devam = TekAtisDevami(c)
+            chart.priceScale(priceScaleId: "right").width { _ = devam.dondur($0) }
+        }
+        return g.map { CGFloat($0) }
     }
 }
 

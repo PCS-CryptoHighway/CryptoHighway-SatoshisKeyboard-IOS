@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — Blok 544 (R3 I2 · KARAR 142) nöbeti gerçekten görüyor mu
+
+Her mutant bir kuralı bozar ya da ESKİ hâli (a6812ae1: 1m alan grafiği, soluk aralık çizgisi) geri getirir;
+`sk_train_grafik_544_guard` onunla ölmek zorundadır (çıkış 1). Kaynak ağacın GEÇİCİ kopyası
+(`sk_train_mutasyon.kopya`) bozulur, nöbet `SK_TRAIN_KOK=<kopya>` ile koşar. Depoya YAZILMAZ.
+(Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sk_train_mutasyon import kopya  # noqa: E402
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/sk_train_grafik_544_guard.py"
+T = "CryptoHighway/SK/Train/"
+GRA, TPS, CAG, BOL, SIN = (T + "SKTrainGrafigi.swift", T + "Kalip/SKKalipTpSlTur.swift", T + "Kalip/SKKalipCagri.swift",
+                           T + "Kalip/SKKalipBolge.swift", T + "Kalip/SKKalipSinyal.swift")
+CH = "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
+TER = "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift"
+PIY = "CryptoHighway/SK/Servis/SKPiyasaServisi.swift"
+IV = "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler)"
+
+MUTANTLAR = [
+    # ── C · çağrı ──
+    ("M1 P01/P05 terminal grafiği (eski)", TPS, f"SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), {IV}, cizgiler: cizgiler)",
+     "SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), cizgiler: cizgiler, fiyatEkseniOlceklenir: false)"),
+    ("M3 P03 aralık sabit 15m", CAG, IV, 'aralik: "15m"'),
+    ("M4 P04 hacim açık", BOL, "cizgiler: cizgiler, cevirici: cevirici)", "cizgiler: cizgiler, hacim: true, cevirici: cevirici)"),
+    ("M5 P03 hacim kapalı", CAG, "hacim: true, ", ""),
+    ("M6 P03 ortalama hacim yok", CAG, 'ortalamaHacim: t.karar["ortHacim"]?.sayi', "ortalamaHacim: nil"),
+    ("M7 P04 çizim çeviricisi düştü", BOL, "cizgiler: cizgiler, cevirici: cevirici)", "cizgiler: cizgiler)"),
+    ("M8 P02 grafik yok", SIN, f"SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), {IV}, cizgiler: kanalCizgileri)", "EmptyView("),
+    # ── G · sarmalayıcı ──
+    ("M9 sarmalayıcı eksen açık", GRA, "fiyatEkseniOlceklenir: false,", "fiyatEkseniOlceklenir: true,"),
+    ("M10 sarmalayıcı alan serisi", GRA, "seriTuru: .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),", "seriTuru: .alan,"),
+    ("M11 sarmalayıcı 1m", GRA, "TradingChart(candles: mumlar, symbol: sembol, interval: aralik,", 'TradingChart(candles: mumlar, symbol: sembol, interval: "1m",'),
+    ("M12 kapanan mum yeniden okunmaz", GRA, "            // Kapanan mum sunucunun kesin değerine otursun (hacim dahil).\n            uyandirma += 1\n", ""),
+    ("M13 KARAR 97 katmanı kopuk", GRA, "cevrimdisi: $cevrimdisi)", "cevrimdisi: .constant(false))"),
+    # ── D · saf davranış ──
+    ("M14 dakika 30 sn", GRA, 'case "m": return Double(n) * 60', 'case "m": return Double(n) * 30'),
+    ("M15 ay aralığı kabul", GRA, "        default: return nil\n        }\n    }\n\n    /// Server mumu",
+     '        case "M": return Double(n) * 2_592_000\n        default: return nil\n        }\n    }\n\n    /// Server mumu'),
+    ("M16 aralik her şeyi geçirir", GRA, "guard let d = deger, aralikSaniye(d) != nil else { return nil }", "guard let d = deger else { return nil }"),
+    ("M17 ms bölünmez", GRA, "return Mum(acilis: acilisMs / 1000,", "return Mum(acilis: acilisMs,"),
+    ("M18 fitil denetimi yok", GRA, "              high >= max(open, close), low <= min(open, close) else { return nil }", "              true else { return nil }"),
+    ("M19 tik hacmi siler", GRA, "close: fiyat, hacim: son.hacim, kapanis: son.kapanis))", "close: fiyat, hacim: 0, kapanis: son.kapanis))"),
+    ("M20 tik fitili genişletmez", GRA, "high: max(son.high, fiyat), low: min(son.low, fiyat)", "high: son.high, low: son.low"),
+    ("M21 yeni mum hizasız", GRA, "let bas = floor(simdi / aralikSn) * aralikSn", "let bas = simdi"),
+    ("M22 eski tik kabul", GRA, "aralikSn > 0, simdi >= son.acilis else", "aralikSn > 0 else"),
+    ("M23 kırpma üstte yok", GRA, "let ust = max(0, k.y), alt", "let ust = k.y, alt"),
+    ("M24 OFFLINE mum renkli", GRA, "cevrimdisi ? (soluk, soluk) : (veri, zarar)", "(veri, zarar)"),
+    # ── R · rol (f) ──
+    ("M25 P03 aralık soluk (eski)", CAG, 'SKFiyatCizgisi(id: "train.ust", fiyat: ust, renkHex: SKTemaHex.veri',
+     'SKFiyatCizgisi(id: "train.ust", fiyat: ust, renkHex: SKTemaHex.soluk'),
+    ("M26 P02 kanal noktalı", SIN, "renkHex: SKTemaHex.veri, stil: .kesik, baslik: AppLocale.t(anahtar)",
+     "renkHex: SKTemaHex.veri, stil: .noktali, baslik: AppLocale.t(anahtar)"),
+    # ── V · varsayılan ──
+    ("M27 varsayılan mum", CH, "\n    var seriTuru: SeriTuru = .alan\n", '\n    var seriTuru: SeriTuru = .mum(yukselenHex: "#00FFFF", dusenHex: "#FF0000")\n'),
+    ("M28 alan çizgisi inceldi", CH, "                    lineWidth: .two\n", "                    lineWidth: .one\n"),
+    ("M29 pencere kaydı alanda da", CH, "            guard case .mum = seriTuru else { return false }\n", ""),
+    ("M30 hacim koşulsuz", CH, "if hacim != nil { hacimSeridiniKur(lightweightCharts) }", "hacimSeridiniKur(lightweightCharts)"),
+    # ── T · H ──
+    ("M31 terminal 15m", TER, 'TradingChart(candles: mumlar, symbol: sembol, interval: "1m",', 'TradingChart(candles: mumlar, symbol: sembol, interval: "15m",'),
+    ("M32 SKMumDTO hacim aldı", PIY, "    let close: Double\n}\n\n/// `GET /market/klines`", "    let close: Double\n    let volume: Double\n}\n\n/// `GET /market/klines`"),
+    ("M33 kline DTO Server'da olmayan alan", PIY, "    let closeTime: Double\n}", "    let closeTime: Double\n    let trades: Double\n}"),
+]
+
+
+def kos(td: Path) -> int:
+    env = {**os.environ, "SK_TRAIN_KOK": str(td)}
+    return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env).returncode
+
+
+def main() -> int:
+    kotu = 0
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        kopya(td)
+        for rel in ("SK/Servis/SKPiyasaServisi.swift",):
+            (td / "CryptoHighway" / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(KOK / "CryptoHighway" / rel, td / "CryptoHighway" / rel)
+        r = kos(td)
+        print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış kopya) → çıkış {r}")
+        kotu += r != 0
+        for ad, dosya, eski, yeni in MUTANTLAR:
+            p = td / dosya
+            asil = p.read_text(encoding="utf-8")
+            if asil.count(eski) != 1:
+                print(f"🔴 {ad}: ÇAPA {asil.count(eski)} (1 olmalı)")
+                kotu += 1
+                continue
+            try:
+                p.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+                r = kos(td)
+            finally:
+                p.write_text(asil, encoding="utf-8")
+            print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
+            kotu += r != 1
+    print(f"{'✅' if kotu == 0 else '🔴'} MUTASYON {len(MUTANTLAR) + 1 - kotu}/{len(MUTANTLAR) + 1}")
+    return 1 if kotu else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -86,6 +86,29 @@ struct SKMumDTO: Decodable, Equatable {
     let close: Double
 }
 
+/// `GET /market/klines` mumu (Server `klines.service.ts` › `Mum`; Binance spot,
+/// hacimli). Zamanlar epoch **ms**. `SKMumDTO` (Launch/Manip, saniye) AYRI kalır.
+/// R3-PLAN (b) · Blok 544: Train grafiği ders aralığında (`IV`) mum çizer.
+struct SKKlineMumDTO: Decodable, Equatable {
+    let openTime: Double
+    let open: Double
+    let high: Double
+    let low: Double
+    let close: Double
+    let volume: Double
+    let closeTime: Double
+}
+
+/// `{ data: { symbol, interval, source, candles } }` — uç zarfı (APIClient zarf açmaz).
+struct SKKlinesYanitiDTO: Decodable, Equatable {
+    struct Govde: Decodable, Equatable {
+        let symbol: String
+        let interval: String
+        let candles: [SKKlineMumDTO]
+    }
+    let data: Govde
+}
+
 struct SKLansmanIslemiDTO: Decodable, Equatable, Identifiable {
     let seq: Int
     let at: String
@@ -626,6 +649,21 @@ final class SKPiyasaServisi {
 
     func benimDurumum(_ inst: String) async throws -> SKBenimDurumumDTO {
         try await istek(Endpoint(path: "/sk/manip/\(inst)/me", method: .GET), govde: Optional<EmptyRequestBody>.none)
+    }
+
+    // ── Piyasa geçmişi (Blok 544) ──────────────────────────────────────
+
+    /// `GET /market/klines?symbol&interval&limit` — kapanmış mumlar + oluşan son
+    /// mum, hacimli. Kaynak yoksa uç 503 `KLINES_OFFLINE` (veri uydurulmaz).
+    /// Aralık çağıranın (dersin `IV` sabiti, sunucudan); burada yazılı değil.
+    func klines(sembol: String, aralik: String, limit: Int) async throws -> [SKKlineMumDTO] {
+        let y: SKKlinesYanitiDTO = try await istek(
+            Endpoint(path: "/market/klines", method: .GET,
+                     queryItems: [URLQueryItem(name: "symbol", value: sembol),
+                                  URLQueryItem(name: "interval", value: aralik),
+                                  URLQueryItem(name: "limit", value: String(limit))]),
+            govde: Optional<EmptyRequestBody>.none)
+        return y.data.candles
     }
 
     // ── Ortak ───────────────────────────────────────────────────────────

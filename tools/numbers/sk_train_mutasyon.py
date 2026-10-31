@@ -163,7 +163,7 @@ MUTANTLAR = [
     ("T16-govde-ad", B, '"dokunus": .mantik(dokunus)', '"tap": .mantik(dokunus)'),
     ("T16-fiyat-uydurma", B, "            guard let son = await cevirici.fiyat(t.son), son > 0 else { return }\n", "            let son = a + Double(t.son - t.bas)\n"),
     ("T16-cevirici-bagsiz", "CryptoHighway/NewComponents/Crypto/TradingChart.swift", "        cevirici?.coordinator = context.coordinator\n", ""),
-    ("T16-grafik-cevirisiz", B, "cizgiler: cizgiler, cevirici: cevirici, fiyatEkseniOlceklenir: false)", "cizgiler: cizgiler, fiyatEkseniOlceklenir: false)"),
+    ("T16-grafik-cevirisiz", B, "cizgiler: cizgiler, cevirici: cevirici)", "cizgiler: cizgiler)"),  # Blok 544: SKTrainGrafigi
     ("T16-gorunur-okumaz", B, "SKTrainBolgeGorunurDurumu($0.gorunurDurum)", "SKTrainBolgeGorunurDurumu($0.sonuc)"),
     ("T16-alan-eksik", T + "SKTrainModelleri.swift", "        let touchT: Double?\n", ""),
     ("T16-alan-fazla", T + "SKTrainModelleri.swift", "        let closes: Int?\n", "        let closes: Int?\n        let wAtr: Double?\n"),

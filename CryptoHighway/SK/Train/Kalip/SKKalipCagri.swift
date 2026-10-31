@@ -63,8 +63,7 @@ struct SKKalipCagri: SKKalipGorunumu {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             if let t = surenTur {
-                SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(t.sembol), cizgiler: cizgiler(t),
-                               fiyatEkseniOlceklenir: false)
+                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(t.sembol), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler(t), hacim: true, ortalamaHacim: t.karar["ortHacim"]?.sayi)
             }
             SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -119,11 +118,11 @@ struct SKKalipCagri: SKKalipGorunumu {
     private func cizgiler(_ t: SKTrainTurDTO) -> [SKFiyatCizgisi] {
         var c: [SKFiyatCizgisi] = []
         if let ust = t.karar["ust"]?.sayi {
-            c.append(SKFiyatCizgisi(id: "train.ust", fiyat: ust, renkHex: SKTemaHex.soluk, stil: .kesik,
+            c.append(SKFiyatCizgisi(id: "train.ust", fiyat: ust, renkHex: SKTemaHex.veri, stil: .kesik,
                                     baslik: AppLocale.t("sk.train.p03.aralikTepe", value: "RANGE HIGH")))
         }
         if let alt = t.karar["alt"]?.sayi {
-            c.append(SKFiyatCizgisi(id: "train.alt", fiyat: alt, renkHex: SKTemaHex.soluk, stil: .kesik,
+            c.append(SKFiyatCizgisi(id: "train.alt", fiyat: alt, renkHex: SKTemaHex.veri, stil: .kesik,
                                     baslik: AppLocale.t("sk.train.p03.aralikDip", value: "RANGE LOW")))
         }
         if let d = t.dolumlar.first, let giris = Double(d.fiyat) {

@@ -14,9 +14,9 @@ düzeltmenin (her yerde kapalı = CH 1.3 eksiltmesi, denetim NOT 1) yeniden
   M4  L1 sökücü · atama YORUMA taşındı
   M5  L1  · özelliğin varsayılanı `true` → `false` (CH 1.3 ekranları kapanır)
   M6  L1b · SKFiyatGrafigi köprüsü bayrağı TradingChart'a geçirmiyor
-  M7  L6  · Train tp-sl-tur `fiyatEkseniOlceklenir: false` düştü
-  M8  L6  · Train cagri `false` → `true`
-  M9  L6  · Train bolge bayrağı YORUMA taşındı
+  M7  L6  · Train tp-sl-tur `SKTrainGrafigi(`e bayrak veriyor (Blok 544: sarmalayıcı hep kapalı)
+  M8  L6  · `SKTrainGrafigi`nin `TradingChart(`ı `false` → `true`
+  M9  L6  · Train sarmalayıcısı Train dışında çağrılıyor
   M10 L6  · SK Terminal bayrağı `false` veriyor (CH 1.3 eksiltmesi)
   M11 L6  · Arena düello bayrağı açıkça `true` (Train dışı bayrak vermez)
   M12 L2  · yeni ekran kendi LWC'sini kuruyor (CryptoView'e ikinci kurucu)
@@ -48,6 +48,7 @@ CRYPTO = KAYNAK / "View" / "Main" / "Terminal" / "CryptoView.swift"
 TPSL = KAYNAK / "SK" / "Train" / "Kalip" / "SKKalipTpSlTur.swift"
 CAGRI = KAYNAK / "SK" / "Train" / "Kalip" / "SKKalipCagri.swift"
 BOLGE = KAYNAK / "SK" / "Train" / "Kalip" / "SKKalipBolge.swift"
+TRAIN_GRAFIK = KAYNAK / "SK" / "Train" / "SKTrainGrafigi.swift"
 TERMINAL = KAYNAK / "SK" / "Terminal" / "SKTerminalKoku.swift"
 DUELLO = KAYNAK / "SK" / "Arena" / "SKArenaDuelEkrani.swift"
 
@@ -72,14 +73,14 @@ MUTASYONLAR = [
     ("M6 L1b köprü geçirmiyor", "L1b KÖPRÜ", SARMAL,
      "                         cevirici: cevirici,\n                         fiyatEkseniOlceklenir: fiyatEkseniOlceklenir)",
      "                         cevirici: cevirici)"),
-    ("M7 L6 tp-sl-tur bayrağı düştü", "L6 TRAIN", TPSL,
-     "cizgiler: cizgiler,\n                               fiyatEkseniOlceklenir: false)",
-     "cizgiler: cizgiler)"),
-    ("M8 L6 cagri false → true", "L6 TRAIN", CAGRI,
-     "fiyatEkseniOlceklenir: false)", "fiyatEkseniOlceklenir: true)"),
-    ("M9 L6 bolge bayrağı yoruma", "L6 TRAIN", BOLGE,
-     "cevirici: cevirici, fiyatEkseniOlceklenir: false)",
-     "cevirici: cevirici /* , fiyatEkseniOlceklenir: false */)"),
+    # Blok 544: Train kalıpları `SKTrainGrafigi(`e geçti — eski M7–M9 çapaları (SKFiyatGrafigi çağrısı) yok.
+    ("M7 L6 tp-sl-tur sarmalayıcıya bayrak", "L6 TRAIN", TPSL,
+     "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler)",
+     "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler, fiyatEkseniOlceklenir: false)"),
+    ("M8 L6 SKTrainGrafigi false → true", "L6 TRAIN", TRAIN_GRAFIK,
+     "fiyatEkseniOlceklenir: false,", "fiyatEkseniOlceklenir: true,"),
+    ("M9 L6 Train sarmalayıcısı Train dışında", "L6 TRAIN", TERMINAL,
+     "import SwiftUI\n", "import SwiftUI\nprivate let _m9 = SKTrainGrafigi(sembol: \"BTC\", aralik: nil)\n"),
     ("M10 L6 Terminal false (eksiltme)", "L6 CH 1.3", TERMINAL,
      "pozisyonlar: servis.acikPozisyonlar))\n",
      "pozisyonlar: servis.acikPozisyonlar),\n                                   fiyatEkseniOlceklenir: false)\n"),

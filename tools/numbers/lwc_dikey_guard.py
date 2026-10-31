@@ -39,9 +39,13 @@ orada KAPALI (TP/ENTRY/SL çizgisi ekrandan düşmez).
        Swift dosyasında yok (başka yoldan otomatik ölçeği kapatan kaçış kör
        kalmasın; TradingChart'ın kendi `LCPriceScaleOpts` takma adı L4'te).
   L6 · KİM KAPATIR — `CryptoHighway/SK/Train/` altındaki her `SKFiyatGrafigi(`
-       / `TradingChart(` çağrısı `fiyatEkseniOlceklenir: false` verir (≥ 3);
+       / `TradingChart(` çağrısı `fiyatEkseniOlceklenir: false` verir;
        Train dışındaki çağrılar bayrağı HİÇ vermez (varsayılan açık, CH 1.3) —
        tek istisna `SKFiyatGrafigi.swift`in L1b köprüsü.
+       Blok 544 (R3 · KARAR 142): Train kalıpları `SKTrainGrafigi(` çağırır;
+       sarmalayıcı `TradingChart(`a `false` verir, kalıp çağrısı bayrağı HİÇ
+       taşımaz (çağırana açılmaz) ve Train dışında çağrılmaz. Sayım ≥ 5 =
+       sarmalayıcının `TradingChart(`ı + 4 kalıp (tp-sl-tur · cagri · bolge · sinyal).
 
   ⓘ JS ÇAPASI — diskte gömülü LWC JS'i bulunursa (DerivedData paket
      kopyası) iki önerme okunur: (a) eksen fiyat sürüklemesi
@@ -68,12 +72,15 @@ GRAFIK = KAYNAK / "NewComponents" / "Crypto" / "TradingChart.swift"
 SARMAL = KAYNAK / "SK" / "Terminal" / "SKFiyatGrafigi.swift"
 TRAIN = KAYNAK / "SK" / "Train"
 BAYRAK = "fiyatEkseniOlceklenir"
-ASGARI_TRAIN = 3  # tp-sl-tur · cagri · bolge
+ASGARI_TRAIN = 5  # SKTrainGrafigi'nin TradingChart'ı + tp-sl-tur · cagri · bolge · sinyal (Blok 544)
 # 10-30 ölçüm: TradingChart( 3 yerde (SKFiyatGrafigi · CryptoView · CoinDetailView);
 # SKFiyatGrafigi( 7 yerde (Terminal · Arena düello · Arena royale · LSA ·
 # Train tp-sl-tur P01/P05 · cagri P03 · bolge P04).
-ASGARI_CAGRI = 3
-ASGARI_FIYAT_GRAFIGI = 7
+# 10-31 Blok 544: Train kalıpları `SKTrainGrafigi(`e geçti → TradingChart( 4
+# (+ SKTrainGrafigi), SKFiyatGrafigi( 4 (Terminal · Arena düello · royale · LSA).
+ASGARI_CAGRI = 4
+ASGARI_FIYAT_GRAFIGI = 4
+TRAIN_SARMAL = "SKTrainGrafigi"
 
 sys.path.insert(0, str(KOK / "tools" / "ortak"))
 try:
@@ -200,6 +207,13 @@ def main() -> int:
             hata.append(f"L5 REPO ÇAPI — {rel}: otomatik ölçeği kapatan yazım "
                         "(`autoScale: false` / `PriceScaleOptions(autoScale:`)")
         trainde = TRAIN in p.parents
+        for arg in cagrilar(k, TRAIN_SARMAL):
+            if not trainde:
+                hata.append(f"L6 TRAIN — {rel}: `{TRAIN_SARMAL}(` Train dışında çağrılıyor")
+            elif BAYRAK in arg:
+                hata.append(f"L6 TRAIN — {rel}: `{TRAIN_SARMAL}(` `{BAYRAK}` taşıyor (sarmalayıcı hep kapalı)")
+            else:
+                train_kapali += 1
         for ad in ("SKFiyatGrafigi", "TradingChart"):
             for arg in cagrilar(k, ad):
                 if ad == "TradingChart":
@@ -217,7 +231,7 @@ def main() -> int:
                                 "(Train dışı varsayılan açık kalır; eksiltme yasak)")
     if train_kapali < ASGARI_TRAIN:
         hata.append(f"L6 TRAIN — `{BAYRAK}: false` veren Train çağrısı {train_kapali} "
-                    f"(< {ASGARI_TRAIN}: tp-sl-tur · cagri · bolge)")
+                    f"(< {ASGARI_TRAIN}: SKTrainGrafigi + tp-sl-tur · cagri · bolge · sinyal)")
     if kod.count("handleScale") != 1:
         hata.append(f"L3 YENİDEN YAZAN — TradingChart.swift: `handleScale` {kod.count('handleScale')} "
                     "kez (yalnız L1 ataması olmalı)")

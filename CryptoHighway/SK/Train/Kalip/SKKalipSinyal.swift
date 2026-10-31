@@ -74,6 +74,9 @@ struct SKKalipSinyal: SKKalipGorunumu {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            if let s = teklif?.sinyal.sembol ?? acikIslem?.sembol {
+                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: kanalCizgileri)
+            }
             serit
             if let teklif {
                 kararKarti(teklif)
@@ -103,6 +106,15 @@ struct SKKalipSinyal: SKKalipGorunumu {
     /// Sunucunun yönettiği açık işlem (oyuncu girdi; çıkışı sunucu yapar).
     private var acikIslem: SKTrainTurDTO? {
         baglam.sefer.turlar.last { $0.kalip == .sinyalSeferi && $0.durum == .acik }
+    }
+
+    /// R3-PLAN (b)/(f) · Blok 544: açık teklifin kanal tepe/dip'i grafikte veri kesik
+    /// (yalnız sunucunun `kural`ındaki sayılar; gelmeyen çizilmez).
+    private var kanalCizgileri: [SKFiyatCizgisi] {
+        guard let k = teklif?.sinyal.kural else { return [] }
+        return [("kanalTepe", "sk.train.p02.kural.kanalTepe"), ("kanalDip", "sk.train.p02.kural.kanalDip")].compactMap { alan, anahtar in
+            k[alan]?.sayi.map { SKFiyatCizgisi(id: "train.p02.\(alan)", fiyat: $0, renkHex: SKTemaHex.veri, stil: .kesik, baslik: AppLocale.t(anahtar)) }
+        }
     }
 
     /// Kaçırma defteri — en yeni üstte.
