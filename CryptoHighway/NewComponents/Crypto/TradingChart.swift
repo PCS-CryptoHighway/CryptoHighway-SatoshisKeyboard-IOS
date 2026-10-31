@@ -572,6 +572,18 @@ final class SKGrafikCevirici {
         }
         return g.map { CGFloat($0) }
     }
+
+    /// Brif 545 (P04 değme noktası) · 546 aynı imza: zaman (UTC sn) → yatay konum (LWC `timeToCoordinate`, mum
+    /// serisinin zaman ekseni; `tzOffset` mumlarla aynı). Zaman bir mumun açılışı olmalı; ölçekte yoksa `nil`.
+    @MainActor
+    func x(zamanSn: TimeInterval) async -> CGFloat? {
+        guard let chart = coordinator?.chartRef, coordinator?.anaSeri != nil else { return nil }
+        let k: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
+            let devam = TekAtisDevami(c)
+            chart.timeScale().timeToCoordinate(time: .utc(timestamp: zamanSn + tzOffset)) { _ = devam.dondur($0) }
+        }
+        return k.map { CGFloat($0) }
+    }
 }
 
 struct SKFiyatCizgisi: Equatable {
