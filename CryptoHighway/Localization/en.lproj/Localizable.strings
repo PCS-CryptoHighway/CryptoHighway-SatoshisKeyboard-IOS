@@ -5160,6 +5160,8 @@
 "sk.train.p02.kural.seviye" = "BREAKOUT LEVEL";
 "sk.train.p02.kural.kapanis" = "SIGNAL CLOSE";
 "sk.train.p02.kural.atr" = "ATR · %@ CANDLES";
+"sk.train.p02.serit.rozet" = "SIGNAL · %@";
+"sk.train.p02.serit.kalan" = "%@ left";
 "sk.train.yol.rozet" = "PATH BADGE";
 "sk.train.yol.rozet.kazanildi" = "EARNED";
 "sk.train.yol.rozet.bekliyor" = "NOT EARNED YET";

@@ -329,6 +329,8 @@ struct SKCamCubuk: View {
         VStack(spacing: 0) {
             SKUstBar(dunya: dunya)
             SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
+            // R3 I8 · KARAR 144: P02 bekleyen sinyal şeridi (teklif yokken 0 pt; gerekçe `SKSinyalSeridi` başlığı).
+            SKSinyalSeridi()
         }
         .background(SKCamZemin())
     }

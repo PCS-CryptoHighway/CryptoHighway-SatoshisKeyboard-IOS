@@ -4991,6 +4991,9 @@
 "sk.train.p02.kural.seviye" = "KIRILIM SEVİYESİ";
 "sk.train.p02.kural.kapanis" = "SİNYAL KAPANIŞI";
 "sk.train.p02.kural.atr" = "ATR · %@ MUM";
+/* R3 I8 · KARAR 144 — P02 sinyal şeridi: Onay 172 (rozet) · Onay 173 (kalan); bağımsız TR okuması iniş denetiminde. */
+"sk.train.p02.serit.rozet" = "SİNYAL · %@";
+"sk.train.p02.serit.kalan" = "%@ kaldı";
 "sk.train.yol.rozet" = "PATİKA ROZETİ";
 "sk.train.yol.rozet.kazanildi" = "KAZANILDI";
 "sk.train.yol.rozet.bekliyor" = "HENÜZ KAZANILMADI";
