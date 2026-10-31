@@ -46,6 +46,8 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: izleme hâl tablosu · saya
   M40 D2 · ▲ etiketten kaçmıyor (K3)
   M41 K  · karakter ikinci satırı yok (tek satıra birleşti)
   M42 K  · bant tam genişliğe döndü (K9 c)
+  M43 K  · grafik eski sembolün mumlarını yeni sembole veriyor (canlı 22:47 sekme geçişi)
+  M44 D2 · geçiş kuralı anahtara bakmıyor (P02/P03 sembol değişiminde eski mumlar)
 
 Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
@@ -142,6 +144,8 @@ MUTASYONLAR = [
     ("M40 kaçış yok", "D2", ISARET, "            y = yukari ? c - yari : c + yari\n", "            _ = c; break\n"),
     ("M41 karakter tek satır", "K", CAGRI, "                             ikinci: AppLocale.t(", "                             metin2: AppLocale.t("),
     ("M42 bant tam genişlik", "K", CAGRI, ",\n                             sonMumSayisi: aralikMumu.map { $0 + 1 })]", ")]"),
+    ("M43 eski mumlar", "K", GRAFIK, "TradingChart(candles: gorunenMumlar,", "TradingChart(candles: mumlar,"),
+    ("M44 geçiş anahtarsız", "D2", ISARET, "        yukluAnahtar == anahtar ? m : []", "        m"),
     ("M26 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
     ("M27 K5 vakası düştü", "V1", FIKSTUR, fikstur_degistir(k5_dus), None),
 ]

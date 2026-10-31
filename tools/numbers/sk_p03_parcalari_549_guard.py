@@ -266,6 +266,10 @@ def isaret_kapisi(yasa: dict[str, list[str]]) -> None:
     g = d534.yorumsuz(oku(GRAFIK, yasa))
     it = d534.yorumsuz(oku(ISARET, yasa))
     c = d534.yorumsuz(oku(CAGRI, yasa))
+    # d5 (canlı 22:47): sekme geçişinde eski sembolün mumları yeni sembole yazılmaz.
+    if "private var gorunenMumlar: [Candle] { SKTrainSembolGecisi.mumlar(mumlar, yukluAnahtar: yukluAnahtar, anahtar: anahtar) }" not in g \
+            or "TradingChart(candles: gorunenMumlar," not in g or "mumVar: !gorunenMumlar.isEmpty" not in g:
+        yasa["K"].append("(k) grafik eski sembolün mumlarını yeni sembole veriyor (sekme geçişi: `gorunenMumlar` kapısı yok)")
     if "    var isaretler: [SKTrainIsareti] = []" not in g:
         yasa["K"].append("(k) `isaretler` parametresi yok ya da varsayılanı boş değil (P02/P04/P05 değişir)")
     ol = d534.blok(g, "    @MainActor private func bantlariOlc() async") or ""

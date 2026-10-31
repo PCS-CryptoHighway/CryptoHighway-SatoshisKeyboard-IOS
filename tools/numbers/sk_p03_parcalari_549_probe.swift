@@ -198,6 +198,14 @@ struct Probe {
         if SKTrainIsaretSunum.isaretY(uc: 100, yukari: true, pay: 8, cizgiler: [300], etiket: 18) != 92 { yaz("işaret y çizgisizken 92 değil") }
         if SKTrainIsaretSunum.isaretY(uc: 100, yukari: true, pay: 8, cizgiler: [95], etiket: 18) != 82 { yaz("▲ etiketin üstüne itilmedi (82)") }
         if SKTrainIsaretSunum.isaretY(uc: 100, yukari: false, pay: 8, cizgiler: [105], etiket: 18) != 118 { yaz("▼ etiketin altına itilmedi (118)") }
+        // d5 · sembol geçişi (canlı 22:47): yüklenen anahtar şimdiki değilse grafiğe mum gitmez (eski seri yeni sembole yazılmaz).
+        let m3 = [1, 2, 3]
+        for (ad, yuklu, simdi, bek) in [("P03 sekme BTC→ETH", "BTC|15m", "ETH|15m", 0), ("P02 teklif SOL → SYM BTC", "SOL|15m", "BTC|15m", 0),
+                                        ("P04 sabit sembol", "BTC|5m", "BTC|5m", 3), ("ilk yükleme", "", "BTC|15m", 0),
+                                        ("aralık değişimi", "BTC|15m", "BTC|5m", 0)]
+            where SKTrainSembolGecisi.mumlar(m3, yukluAnahtar: yuklu, anahtar: simdi).count != bek {
+            yaz("sembol geçişi \(ad) ≠ \(bek) mum")
+        }
         // Olay mumu işaretinin fiyatı: grafiğin mumu, ▲ fitil üstü (high) · ▼ fitil altı (low); mum yoksa yok (pilot :607-611).
         let mm = [SKTrainIsaretSunum.Mum(acilis: 900, high: 105, low: 95), SKTrainIsaretSunum.Mum(acilis: 1800, high: 110, low: 99)]
         for (z, y, bek) in [(1800.0, true, 110.0), (1800.0, false, 99.0), (900.0, true, 105.0), (2700.0, true, nil)] as [(Double, Bool, Double?)]

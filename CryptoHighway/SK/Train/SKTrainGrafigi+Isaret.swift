@@ -63,6 +63,13 @@ enum SKTrainIsaretSunum {
         return y
     }
 }
+/// Brif 549 d5 (canlı 22:47): grafiğe verilecek mumlar — yüklenen anahtar («sembol|aralık») şimdiki değilse YOK.
+/// Sembol değiştiği renderda eski sembolün mumları yeni sembole yazılmaz (P03 sekme · P02 teklif sembolü → SYM).
+enum SKTrainSembolGecisi {
+    static func mumlar<T>(_ m: [T], yukluAnahtar: String, anahtar: String) -> [T] {
+        yukluAnahtar == anahtar ? m : []
+    }
+}
 // TRAIN-ISARET-SAF:SON
 
 /// İşaret katmanı — bant katmanının içinde, aynı çizim alanında (zaman ekseninin üstü).

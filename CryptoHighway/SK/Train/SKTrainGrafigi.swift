@@ -114,6 +114,12 @@ struct SKTrainGrafigi: View {
     private var etkin: Bool { gorunur && onde }
     private var anahtar: String { "\(sembol)|\(aralik ?? "")" }
     private var aktifCevirici: SKGrafikCevirici { cevirici ?? kendiCevirici }
+    /// Brif 549 (canlı pencere 22:47 · P03 sekme geçişi): sembol değiştiği renderda `mumlar` hâlâ ESKİ sembolündür;
+    /// `TradingChart` keyChanged'i eski mumlarla `setData` yapıp yeni sembolü «yüklendi» sayıyordu → yeni mumlar aynı
+    /// sayıda gelince yalnız son mum güncelleniyor, eski seri (log eksen 2k–125k) kalıyordu. Yüklenen anahtar şimdiki
+    /// değilse mum YOK: `TradingChart`ın kendi «boş mumla geçişte setData atla» kuralı (2026-05-07) devreye girer.
+    /// Sembolü sabit derslerde (P01/P02/P04/P05) ilk yüklemeden sonra hep `mumlar` — birebir.
+    private var gorunenMumlar: [Candle] { SKTrainSembolGecisi.mumlar(mumlar, yukluAnahtar: yukluAnahtar, anahtar: anahtar) }
 
     var body: some View {
         grafik
@@ -127,7 +133,7 @@ struct SKTrainGrafigi: View {
                 DispatchQueue.main.async { Task { await bantlariOlc() } }
             }
             .overlay(alignment: .topLeading) {
-                SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
+                SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !gorunenMumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
                                         cevrimdisi: $cevrimdisi)
             }
             .onAppear {
@@ -174,7 +180,7 @@ struct SKTrainGrafigi: View {
         if grafikHazir, let aralik {
             let renk = SKTrainGrafikSunum.renkler(cevrimdisi: cevrimdisi, veri: SKTemaHex.veri, zarar: SKTemaHex.zarar,
                                                   soluk: SKGrafikCanlilikKatmani.solukRenk)
-            TradingChart(candles: mumlar, symbol: sembol, interval: aralik, dil: AppLocale.paraDili,
+            TradingChart(candles: gorunenMumlar, symbol: sembol, interval: aralik, dil: AppLocale.paraDili,
                          fiyatCizgileri: cizgiler,
                          cizimHatasi: { cizimYok = true },
                          cevirici: aktifCevirici,
@@ -246,7 +252,7 @@ struct SKTrainGrafigi: View {
         SKTrainGrafikKopruOlcumu.olcum(bant: bantlar.count)
         #endif
         // Brif 549: işaretlerin fitil ucu aynı toplu `yler` çağrısına eklenir (boşken liste bugünküyle birebir).
-        let isaretMumlari = mumlar.map { SKTrainIsaretSunum.Mum(acilis: $0.openTime, high: $0.high, low: $0.low) }
+        let isaretMumlari = gorunenMumlar.map { SKTrainIsaretSunum.Mum(acilis: $0.openTime, high: $0.high, low: $0.low) }
         let olculen = isaretler.compactMap { s in
             SKTrainIsaretSunum.fiyat(zamanSn: s.zamanSn, yukari: s.yukari, mumlar: isaretMumlari).map { (s, $0) }
         }
@@ -275,7 +281,7 @@ struct SKTrainGrafigi: View {
         var bas: [String: CGFloat] = [:]
         for b in bantlar {
             // Dolgu, son n mumun ilkinin sol kenarından başlar: ilk mum ile bir önceki mumun ortası (pilot `i0*cw`).
-            guard let n = b.sonMumSayisi, let m = SKTrainIsaretSunum.baslangicMumlari(son: n, acilislar: mumlar.map(\.openTime)),
+            guard let n = b.sonMumSayisi, let m = SKTrainIsaretSunum.baslangicMumlari(son: n, acilislar: gorunenMumlar.map(\.openTime)),
                   let onceki = m.onceki, let x1 = await aktifCevirici.x(zamanSn: m.ilk),
                   let x0 = await aktifCevirici.x(zamanSn: onceki) else { continue }
             bas[b.id] = max(0, (x0 + x1) / 2)
