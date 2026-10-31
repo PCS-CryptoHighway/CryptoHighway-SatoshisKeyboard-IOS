@@ -53,6 +53,10 @@ MUTANTLAR = [
     ("M19 form çizgisi her pazarda (eski)", TKOK, "        guard d.formSembolu == d.sembol else { return c }\n", ""),
     ("M20 TP yazımı pazarı not etmez", TDUR, 'var tpMetni = "" { didSet { formSembolu = sembol } }', 'var tpMetni = ""'),
     ("M21 SL yazımı pazarı not etmez", TDUR, 'var slMetni = "" { didSet { formSembolu = sembol } }', 'var slMetni = ""'),
+    # ── S6 · pazar mumu (d1, K1 karesi) ──
+    ("M22 mumlar her pazarda (eski)", TER, "private var mumlar: [Candle] { yukluSembol == sembol ? yuklenenMumlar : [] }",
+     "private var mumlar: [Candle] { yuklenenMumlar }"),
+    ("M23 çağrı süzülmemiş mumları alır", TER, "TradingChart(candles: mumlar, symbol: sembol,", "TradingChart(candles: yuklenenMumlar, symbol: sembol,"),
     ("M18 sağlayıcı Terminal'de", TER, "import SwiftUI\n", "import SwiftUI\n// x\nlet _sk544b = \"autoscaleInfoProvider\".count\n"),
 ]
 

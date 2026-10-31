@@ -23,6 +23,10 @@ Gömülü LWC 4.0'ın otomatik ölçeği yalnız seri verisinden hesaplanır; fi
      `SKTerminalDurumu.tpMetni`/`slMetni` yazılınca `formSembolu = sembol`; `SKTerminalCizgiler.onizleme` form
      çizgilerinden önce `guard d.formSembolu == d.sembol`. Yoksa BTC TP'si ETH grafiğinin ölçeğini 100.000'e zorlar
      (log eksende mumlar düz çizgi, çift dokunuş kurtarmaz).
+  S6 PAZAR MUMU (544-b d1, K1 karesi 11-01) — `SKFiyatGrafigi` grafiğe yalnız YÜKLÜ piyasanın mumlarını verir:
+     `mumlar` = `yukluSembol == sembol ? yuklenenMumlar : []`, TradingChart çağrısı `candles: mumlar`. Yoksa pazar
+     değiştiği an eski piyasanın mumları yeni sembol adıyla yazılır, yeni mumlar aynı sayıyla gelince yalnız son mum
+     değişir (ETH grafiği BTC fiyatında düz). 549'un SKTrainGrafigi'de kapattığı hatanın Terminal ikizi.
 
 Kök: `SK_OLCEK_KOK` (mutasyon sınavı geçici kopyayı verir), yoksa repo.
 """
@@ -43,6 +47,7 @@ KOK = Path(os.environ.get("SK_OLCEK_KOK") or REPO)
 CH = KOK / "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
 TDUR = KOK / "CryptoHighway/SK/Terminal/SKTerminalDurumu.swift"
 TKOK = KOK / "CryptoHighway/SK/Terminal/SKTerminalKoku.swift"
+TFG = KOK / "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift"
 PROBE = Path(__file__).resolve().parent / "olcek_kapsam_544b_probe.swift"
 JSC = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc")
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
@@ -250,8 +255,19 @@ def pazar(yasa: dict[str, list[str]]) -> None:
         yasa["S5"].append("pazar kapısı form çizgilerinden ÖNCE değil")
 
 
+def pazar_mumu(yasa: dict[str, list[str]]) -> None:
+    if not TFG.is_file():
+        yasa["S6"].append("ölçülemedi: SKFiyatGrafigi yok")
+        return
+    g = bosluksuz(yorumsuz(TFG.read_text(encoding="utf-8")))
+    if "privatevarmumlar:[Candle]{yukluSembol==sembol?yuklenenMumlar:[]}" not in g:
+        yasa["S6"].append("SKFiyatGrafigi.mumlar yüklü piyasaya bağlı değil (eski piyasanın mumları yeni sembole yazılır)")
+    if "TradingChart(candles:mumlar," not in g or "candles:yuklenenMumlar" in g:
+        yasa["S6"].append("TradingChart çağrısı süzülmüş `mumlar`ı almıyor")
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {a: [] for a in ("K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4", "S5")}
+    yasa: dict[str, list[str]] = {a: [] for a in ("K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4", "S5", "S6")}
     if not CH.is_file():
         print(f"🔴 olcek_kapsam_544b: ölçülemedi — {CH} yok")
         return 1
@@ -259,13 +275,14 @@ def main() -> int:
     davranis(yasa, t)
     kaynak(yasa, t)
     pazar(yasa)
+    pazar_mumu(yasa)
     hata = [(a, s) for a, l in yasa.items() for s in l]
     if hata:
         for a, s in hata:
             print(f"🔴 {a} · {s}")
         return 1
     print(f"✅ olcek_kapsam_544b: K jsc {len(VAKALAR)} vaka × {len(TABANLAR)} taban (kapsama · özdeş · boş taban · "
-          f"geçersiz fiyat) · S çağrı · çizgisiz grafikte sağlayıcı yok · köprüsüz · yalnız TradingChart · form çizgisi yalnız kendi pazarında")
+          f"geçersiz fiyat) · S çağrı · çizgisiz grafikte sağlayıcı yok · köprüsüz · yalnız TradingChart · form çizgisi ve mumlar yalnız kendi pazarında")
     return 0
 
 

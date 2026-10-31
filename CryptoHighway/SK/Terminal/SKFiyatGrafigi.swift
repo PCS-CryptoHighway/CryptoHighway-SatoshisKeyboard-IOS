@@ -62,7 +62,14 @@ struct SKFiyatGrafigi: View {
     /// Arena · LSA açık (CH 1.3), Train kalıpları `false` (sk-lwc-dikey d1).
     var fiyatEkseniOlceklenir: Bool = true
 
-    @State private var mumlar: [Candle] = []
+    /// Son yüklenen piyasanın mumları (`yukluSembol`).
+    @State private var yuklenenMumlar: [Candle] = []
+    /// 544-b d1 (denetim K1 karesi): grafiğe giden mumlar YALNIZ yüklü piyasa seçili piyasayken.
+    /// Pazar değiştiği an `yuklenenMumlar` hâlâ eski piyasanındı; TradingChart onları yeni sembolün
+    /// verisi sanıp yazıyor, yeni mumlar aynı sayıyla gelince yalnız son mum değişiyordu (ETH grafiği
+    /// BTC fiyatında düz çizgi, ölçülü kare 11-01). Boş liste TradingChart'ın 05-07 kuralını açar:
+    /// yeni piyasanın mumları gelince `setData`. 549'un Train'de kapattığı hatanın Terminal ikizi.
+    private var mumlar: [Candle] { yukluSembol == sembol ? yuklenenMumlar : [] }
     @State private var gorunur = false
     /// Uygulama önde mi. ⚠ `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep
     /// `.background` döner (ölçüldü 2026-10-01, `SKBtcFallEkrani`) — bildirim okunur.
@@ -180,14 +187,14 @@ struct SKFiyatGrafigi: View {
                               volume: 0, quoteVolume: 0, closeTime: ts, takerBuyQuoteVolume: 0)
             }
             // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
-            if !yeni.isEmpty || yukluSembol != sembol { mumlar = yeni }
+            if !yeni.isEmpty || yukluSembol != sembol { yuklenenMumlar = yeni }
             yukluSembol = sembol
             if let son = yeni.last { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close, an: son.closeTime) }
             yuklemeNotu = yeni.isEmpty ? .kaynakYok : nil
             return yeni.isEmpty ? .bos : .dolu
         } catch {
             // Başka piyasanın mumu bu başlığın altında kalmaz.
-            if yukluSembol != sembol { mumlar = [] }
+            if yukluSembol != sembol { yuklenenMumlar = [] }
             let not = SKTerminalHatasi.sinifla(error)
             yuklemeNotu = not
             if let api = error as? APIError, case .server(let status, _) = api, status == 429 { return .sinirli }
@@ -199,15 +206,15 @@ struct SKFiyatGrafigi: View {
     private func sonMumuGuncelle(_ fiyat: Double) {
         let simdi = Date().timeIntervalSince1970
         SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi)
-        if let son = mumlar.last, simdi - son.openTime < 60 {
-            mumlar[mumlar.count - 1] = Candle(openTime: son.openTime, open: son.open,
+        if let son = yuklenenMumlar.last, simdi - son.openTime < 60 {
+            yuklenenMumlar[yuklenenMumlar.count - 1] = Candle(openTime: son.openTime, open: son.open,
                                               high: max(son.high, fiyat), low: min(son.low, fiyat), close: fiyat,
                                               volume: 0, quoteVolume: 0, closeTime: simdi, takerBuyQuoteVolume: 0)
         } else {
             let bas = floor(simdi / 60) * 60
-            mumlar.append(Candle(openTime: bas, open: fiyat, high: fiyat, low: fiyat, close: fiyat,
+            yuklenenMumlar.append(Candle(openTime: bas, open: fiyat, high: fiyat, low: fiyat, close: fiyat,
                                  volume: 0, quoteVolume: 0, closeTime: simdi, takerBuyQuoteVolume: 0))
-            if mumlar.count > 400 { mumlar.removeFirst(mumlar.count - 400) }
+            if yuklenenMumlar.count > 400 { yuklenenMumlar.removeFirst(yuklenenMumlar.count - 400) }
         }
     }
 
