@@ -347,6 +347,13 @@ def sunucu(yasa: dict[str, list[str]]) -> None:
     for a in ("sembol", "hareketAtr", "oran", "esikteMi", "ust"):
         if not olc or not re.search(rf"\b{a}:", olc.group(1)):
             yasa["R"].append(f"train.schema.ts P05OlcerSatiriSemasi.{a} yok")
+    # Denetim 546 D1 · Server 542-c: izin ölçeği sunucunun `iz.enIyiP`si (fiyat ya da null) — iOS `h["enIyiP"].sayi` ile okur.
+    izs = re.search(r"\biz:\s*z\s*\.object\(\{(.*?)\}\)", ts, re.S)
+    if not izs or not re.search(r"\benIyiP:\s*fiyat\.nullable\(\)", izs.group(1)):
+        yasa["R"].append("train.schema.ts TpSlGorunurDurum.iz.enIyiP (fiyat, null serbest) yok (Server 542-c)")
+    model = oku(UYG / "SK/Train/SKTrainModelleri.swift", yasa)
+    if 'enIyiP = h["enIyiP"].sayi' not in model:
+        yasa["R"].append("SKTrainModelleri Iz.enIyiP Server alan adıyla okunmuyor")
     kayit = govde(tp, "function p05Kaydi(")
     for a in ("pct", "flagPct", "exitT", "origin", "originT", "flagT", "decT", "decP", "peak"):
         if not re.search(rf"\b{a}:", kayit):
@@ -373,7 +380,7 @@ def main() -> int:
         for y, s in kirmizi:
             print(f"   {y} · {s}")
         return 1
-    print(f"✅ sk_p05_sunum_546: D swiftc {vaka} vaka · K kablo · S {n} anahtar EN+TR · R Server klines startTime + p05Olcer + p05Kaydi")
+    print(f"✅ sk_p05_sunum_546: D swiftc {vaka} vaka · K kablo · S {n} anahtar EN+TR · R Server klines startTime + p05Olcer + p05Kaydi + iz.enIyiP")
     return 0
 
 

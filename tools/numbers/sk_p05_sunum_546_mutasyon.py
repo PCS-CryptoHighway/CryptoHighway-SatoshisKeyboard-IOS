@@ -69,6 +69,8 @@ MUTANTLAR = [
     ("M28 ölçer geçişi canlı (K2)", PAR, "\n                        .transaction { $0.animation = nil }", ""),
     ("M29 dikey boyutta bayat (K1)", "CryptoHighway/SK/Train/SKTrainGrafigi+Dikey.swift",
      "            DispatchQueue.main.async { Task { await olc() } }\n", ""),
+    ("M31 iz.enIyiP yanlış adla okunur (542-c)", "CryptoHighway/SK/Train/SKTrainModelleri.swift",
+     'enIyiP = h["enIyiP"].sayi', 'enIyiP = h["enIyi"].sayi'),
 ]
 
 
