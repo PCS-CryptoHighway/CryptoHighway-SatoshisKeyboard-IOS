@@ -21,7 +21,7 @@
      `sonucCumleleri`'si dolu (beşi de bu yoldan cümle çizer); P02 cümlesi yalnız sefer bitince (`kalip.kayit.ts`
      `cumle: bitti ?`) → bitiş ayrı geliştir. Kapsam: 5 ders × iki durum, üç karar, oran kenarları, üç boyut.
   K  KAPI — rol kuralı (c: SK ağacında; Classic'in kendi amber %6 yüzeyleri ayrı roldür): (a) `SKKarakterSatiri(` uygulamada
-     tek yerde, `SKOgretmenCumlesi` içinde; (b) `SKOgretmenCumlesi(`
+     yalnız izinli çağıranlarda (`IZINLI_KARAKTER_CAGIRANLARI`: `SKOgretmenCumlesi` + P02 bekleyen satırı, Brif 548 K3); (b) `SKOgretmenCumlesi(`
      tek çağrı, `SKKarne` gövdesinde, kalıp dalı olmadan; görünümde `Text(`/`.rdlYazi(`/ses yok, geliş `SKKarakterGelisi.karar`
      + tek `RDLMotion.akici(RDLMotion.reveal)`; görünüm kablosu ardışık çapalı (görev kimliği geliş + doluluk, `.koru` tek satır,
      reveal'in ardından `gorulen` yazımı — Fable D1); (c) amber %6 zemin başka dosyada elle dizilmez; (d) oynatıcının ilk satırı
@@ -59,6 +59,10 @@ KOK = Path(os.environ.get("SK_ORTAK_ROLLER_KOK") or Path(__file__).resolve().par
 UYG = KOK / "CryptoHighway"
 SK = UYG / "SK"
 KARAKTER = SK / "Bilesen/SKKarakterSatiri.swift"
+# K (a) izinli çağıranlar (dosya → çağrı sayısı). Bilerek genişletilir, silinmez:
+#  · SKKarne.swift › SKOgretmenCumlesi — beş dersin sonuç cümlesi (543).
+#  · SKKalipKarnesi.swift › SKP02Karnesi — P02 bekleyen `.karakter` satırı (pilot P02:752; Brif 548 · orkestra eki K3).
+IZINLI_KARAKTER_CAGIRANLARI = {"SKKarne.swift": 1, "SKKalipKarnesi.swift": 1}
 OLCEK = SK / "Bilesen/SKOlcekCubugu.swift"
 KART = SK / "Bilesen/SKYuzeyKarti.swift"
 KARNE = SK / "Train/SKKarne.swift"
@@ -314,8 +318,9 @@ def kapi(yasa: dict[str, list[str]]) -> None:
             cagiran.append((p, mk.count("SKKarakterSatiri(")))
         if p != KARAKTER and SK in p.parents and re.search(r"(?:rdl|brand)Amber\.opacity\(\s*0?\.06\s*\)", mk):
             amber6.append(p.name)
-    if [(p.name, n) for p, n in cagiran] != [(KARNE.name, 1)]:
-        yasa["K"].append(f"(a) `SKKarakterSatiri(` çağıranları {[(p.name, n) for p, n in cagiran]} (yalnız SKKarne › SKOgretmenCumlesi, 1 kez)")
+    if sorted((p.name, n) for p, n in cagiran) != sorted(IZINLI_KARAKTER_CAGIRANLARI.items()):
+        yasa["K"].append(f"(a) `SKKarakterSatiri(` çağıranları {[(p.name, n) for p, n in cagiran]} "
+                         f"(izinli: {IZINLI_KARAKTER_CAGIRANLARI}, her biri tam o kadar)")
     if amber6:
         yasa["K"].append(f"(c) amber %6 zemin `SKKarakterSatiri` dışında elle dizilmiş: {amber6} (rol bileşeni kullanılmalı)")
     ogretmen = blok(karne, "struct SKOgretmenCumlesi")

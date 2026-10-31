@@ -18,6 +18,13 @@
 //     TUT · DÖN · NET K/Z tablosu (HEMEN GİR · BEKLE · GEÇ · SEÇİLMEDİ) · ÜCRET ·
 //     BRÜT → NET + SEÇMEDİKLERİN (BEKLE ŞARTI DURDURDU · …BUNLARDAN GERİ DÖNEN ·
 //     GEÇTİKLERİN, GİRSEYDİN · NET · VOID · VERİ YOK; başlık `p03.almadiginDefter`).
+//   · P02 «Sefer karnesi» (`p02Karnesi`, P02-T022:684-773, R3 I6 · Brif 548):
+//     iflas rozeti «Campaign over» (zarar; sunucunun `durum` = IFLAS) + bakiye
+//     eğrisi (`SKP02BakiyeEgrisi`: sefer sürerken k4 96 pt, bitince k5 140 pt;
+//     dip + «+n% ↑» sunucunun `geriCikisYuzde`si). Sefer sürerken pilotun
+//     bekleyen `.karakter` satırı (P02:752) `SKKarakterSatiri` ile (KARAR 141;
+//     tek rol bileşeni). Bitince öğretmen cümlesi `SKKarne` › `SKOgretmenCumlesi`
+//     yolundan 2,4 sn sonra gelir — burada ikinci kez çizilmez.
 //  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
 //  çizilmez — uydurma sayı yok (DURUM notu).
 //
@@ -28,22 +35,25 @@
 
 import SwiftUI
 
-/// Dersin karne bölümü; karnesi olmayan kalıpta (P02 `egri` çizimi R3) boş.
+/// Dersin karne bölümü; karnesi bu dosyada çizilmeyen kalıpta boş.
 struct SKKalipKarnesi: View {
     let dersId: String
     let karne: [String: SKHamJSON]
+    /// P02 eğrisinin yatay ekseni (dersin `TOTAL` sabiti); öteki dersler okumaz.
+    var toplam: Int? = nil
 
     var body: some View {
         switch dersId {
         case "P01": SKP01Karnesi(k: karne)
         case "P05": SKP05Karnesi(k: karne)
         case "P03": SKP03Karnesi(k: karne)
+        case "P02": SKP02Karnesi(k: karne, toplam: toplam)
         default: EmptyView()
         }
     }
 
     /// Karnesi bu dosyada çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P03", "P05"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim
@@ -191,6 +201,35 @@ private struct SKP05Karnesi: View {
     /// Pilot `f2(g.R)+'R'`.
     private static func r(_ g: [String: SKHamJSON]) -> String {
         g.n("R").map { SKSayi.sayi($0, hane: 2, dil: KB.dil) + "R" } ?? "—"
+    }
+}
+
+// MARK: - P02
+
+private struct SKP02Karnesi: View {
+    let k: [String: SKHamJSON]
+    let toplam: Int?
+
+    var body: some View {
+        let durum = k["durum"]?.metinDegeri
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                SKKarneBasligi(metin: AppLocale.t("sk.train.etiket.sefer", value: "CAMPAIGN"))
+                Spacer(minLength: 0)
+                // Pilot k5 (:762): iflas rozeti zarar «Campaign over».
+                if durum == SKTrainSeferDurumu.iflas.rawValue {
+                    SKRozet(metin: AppLocale.t("sk.train.p02.seferBitti", value: "Campaign over"), renk: .rdlZarar)
+                }
+            }
+            if let e = SKP02Sunum.egri(k, toplam: toplam, dil: KB.dil) {
+                SKP02BakiyeEgrisi(egri: e, yukseklik: durum == SKTrainSeferDurumu.acik.rawValue ? 96 : 140)
+            }
+            // Pilot k5 (:752): biten sefer yokken bekleyen `.karakter` satırı — cümle seferin sonunda gelir.
+            if durum == SKTrainSeferDurumu.acik.rawValue {
+                SKKarakterSatiri(metin: AppLocale.t("sk.train.p02.cumleBekliyor",
+                                                    value: "The sentence comes when your campaign ends, from your own trades."))
+            }
+        }
     }
 }
 

@@ -39,17 +39,28 @@ struct SKRozet: View {
     var murekkep: Color = .rdlVurguUstu
     /// İsteğe bağlı önek glifi — `● LIVE`nin noktası gibi. Renk rozetin rengi.
     var nokta: Bool = false
+    /// İsteğe bağlı SF Symbol (RDL: ham piktograf yok — P02 sonuç dizisi ✓/✕ `checkmark`/`xmark`, Brif 548).
+    /// Yazı rolünün boyunda, rozetin renginde; `metin` boşsa yalnız sembol. Varsayılan `nil` = bugünkü rozet birebir.
+    var sembol: String? = nil
 
     var body: some View {
         HStack(spacing: normalize(4)) {
             if nokta {
                 Circle().fill(renk).frame(width: normalize(6), height: normalize(6))
             }
+            if let sembol {
+                Image(systemName: sembol)
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+                    .accessibilityHidden(true)
+            }
             // Rozet çarpan taşıyabilir ("RARE 3x"): kasa x'i büyütmesin —
             // tek yol `RDLCarpanliMetin` (KARAR 62 b; çarpansız metinde aynı çıktı).
-            RDLCarpanliMetin(metin)
-                .rdlYazi(.rozet)
-                .skTekSatir()
+            if !metin.isEmpty || sembol == nil {
+                RDLCarpanliMetin(metin)
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+            }
         }
         .foregroundStyle(bicim == .dolgu ? murekkep : renk)
         .rdlTusIcBoslugu(.rozet, 6)

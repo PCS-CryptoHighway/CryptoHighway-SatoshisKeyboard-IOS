@@ -74,10 +74,17 @@ struct SKKalipSinyal: SKKalipGorunumu {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            if let s = teklif?.sinyal.sembol ?? acikIslem?.sembol {
-                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: kanalCizgileri)
+            // 544 denetimi K2: grafik teklif gelip gidince YENİDEN KURULMAZ (her teklifte yeni WKWebView 22–31 ms ana iş
+            // parçacığı). Sembol dersin `SYM` sabitinden sabit kalır; teklif/işlem yalnız çizgileri (veriyi) değiştirir.
+            if let s = grafikSembolu {
+                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler),
+                               cizgiler: kanalCizgileri + islemCizgileri)
             }
             serit
+            SKP02MiniSeferKarti(sefer: baglam.sefer, toplam: SKP02Sunum.toplam(baglam.ders.sabitler))
+            #if DEBUG
+            if let o = SKP02Onizleme.secim { onizlemeBolumu(o) }
+            #endif
             if let teklif {
                 kararKarti(teklif)
             }
@@ -111,10 +118,28 @@ struct SKKalipSinyal: SKKalipGorunumu {
     /// R3-PLAN (b)/(f) · Blok 544: açık teklifin kanal tepe/dip'i grafikte veri kesik
     /// (yalnız sunucunun `kural`ındaki sayılar; gelmeyen çizilmez).
     private var kanalCizgileri: [SKFiyatCizgisi] {
+        #if DEBUG
+        if let s = grafikSembolu, let o = SKP02Onizleme.cizgiler(s) { return o }
+        #endif
         guard let k = teklif?.sinyal.kural else { return [] }
         return [("kanalTepe", "sk.train.p02.kural.kanalTepe"), ("kanalDip", "sk.train.p02.kural.kanalDip")].compactMap { alan, anahtar in
             k[alan]?.sayi.map { SKFiyatCizgisi(id: "train.p02.\(alan)", fiyat: $0, renkHex: SKTemaHex.veri, stil: .kesik, baslik: AppLocale.t(anahtar)) }
         }
+    }
+
+    /// Grafiğin sembolü: teklif → açık işlem → dersin `SYM` sabiti (teklif yokken de grafik ayakta, kimliği sabit).
+    private var grafikSembolu: String? {
+        if let s = teklif?.sinyal.sembol ?? acikIslem?.sembol { return s }
+        if case .metin(let s) = baglam.ders.sabitler["SYM"]?.deger ?? .yok { return s }
+        return nil
+    }
+
+    /// R3 I6: açık işlemde giriş veri · TP amber · SL zarar (Train'in tek seviye tablosu `SKTrainRolSunum`);
+    /// fiyatlar yalnız sunucunun `gorunurDurum.giris`inden.
+    private var islemCizgileri: [SKFiyatCizgisi] {
+        guard let t = acikIslem, let g = SKTrainP02GorunurDurumu(t.gorunurDurum)?.giris else { return [] }
+        typealias R = SKTrainRolSunum
+        return [R.seviyeCizgisi(.giris, g.fiyat), R.seviyeCizgisi(.tp, g.tp), R.seviyeCizgisi(.sl, g.sl)].map(R.fiyatCizgisi)
     }
 
     /// Kaçırma defteri — en yeni üstte.
@@ -282,8 +307,40 @@ struct SKKalipSinyal: SKKalipGorunumu {
         }
     }
 
-    /// Teklif yok, işlem yok: sıradaki kapanışa kalan (sunucunun mum takvimi).
+    /// Teklif yok, işlem yok: sıradaki kapanışa kalan (sunucunun mum takvimi) + son olay kaçırmaysa
+    /// «Last signal: …» (pilot P02:609-610; hata zarar, geçerli soluk — kaçırma defteriyle aynı rozet sözü).
+    /// Pilot P02:600: gün sınırı dolduysa «Day done · n/n» soluk rozet (sayılar sunucunun açık karnesindeki `bugun`).
     private var bekliyorSeridi: some View {
+        bekliyorGovdesi(araKarne: baglam.sefer.araKarne, turlar: baglam.sefer.turlar)
+    }
+
+    @ViewBuilder
+    private func bekliyorGovdesi(araKarne: [String: SKHamJSON]?, turlar: [SKTrainTurDTO]) -> some View {
+        if let gun = SKP02Sunum.gunDoldu(araKarne, dil: AppLocale.paraDili) {
+            HStack(spacing: normalizeWidth(8)) {
+                SKRozet(metin: AppLocale.t("sk.train.p02.gunTamam", gun), renk: .rdlSoluk)
+                Spacer(minLength: 0)
+            }
+        } else {
+            bekleyenSinyalYok(turlar)
+        }
+    }
+
+    private func bekleyenSinyalYok(_ turlar: [SKTrainTurDTO]) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            bekliyorSatiri
+            if let son = SKP02Sunum.sonSinyal(turlar) {
+                Text(AppLocale.t("sk.train.p02.sonSinyal", son == .hata
+                                 ? AppLocale.t("sk.train.durum.kacirildiHata", value: "MISSED · ONLINE")
+                                 : AppLocale.t("sk.train.durum.kacirildiGecerli", value: "MISSED · AWAY")))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(son == .hata ? Color.rdlZarar : Color.rdlSoluk)
+                    .skTekSatir()
+            }
+        }
+    }
+
+    private var bekliyorSatiri: some View {
         HStack(spacing: normalizeWidth(8)) {
             SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"))
             Spacer(minLength: 0)
@@ -298,6 +355,27 @@ struct SKKalipSinyal: SKKalipGorunumu {
             }
         }
     }
+
+    #if DEBUG
+    /// `-sk_548_p02_onizleme` (yalnız DEBUG): kabul kareleri için fikstür hâlleri — çizimler uygulamanın kendi yollarından.
+    @ViewBuilder
+    private func onizlemeBolumu(_ o: String) -> some View {
+        SKYuzeyKarti(baslik: "548 · FIXTURE · " + o, vurgu: .rdlAmber) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                switch o {
+                case "gun":
+                    bekliyorGovdesi(araKarne: SKP02Onizleme.karne("gun"), turlar: [])
+                case "kanal", "islem":
+                    SKP02SonucDizisi(sonuclar: [true, false, false, true, false])
+                default:
+                    if let k = SKP02Onizleme.karne(o) {
+                        SKKalipKarnesi(dersId: "P02", karne: k, toplam: SKP02Sunum.toplam(baglam.ders.sabitler))
+                    }
+                }
+            }
+        }
+    }
+    #endif
 
     // MARK: - Kaçırma defteri
 
@@ -336,6 +414,8 @@ struct SKKalipSinyal: SKKalipGorunumu {
         let secili = seciliOnizleme(t)
         return SKYuzeyKarti {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                // R3 I6 · pilot k3 (:650): son 5 kapanan işlemin işareti, karar anında göz önünde.
+                SKP02SonucDizisi(sonuclar: SKP02Sunum.sonucDizisi(SKP02Sunum.kapananlar(baglam.sefer.turlar)))
                 HStack(spacing: normalizeWidth(6)) {
                     SKYuzeyEtiketi(metin: "RISK", dilAnahtari: "sk.train.p02.risk", bilgi: "train.ders.p02")
                     Spacer(minLength: 0)

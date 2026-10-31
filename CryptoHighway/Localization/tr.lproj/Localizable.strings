@@ -4994,6 +4994,14 @@
 /* R3 I8 · KARAR 144 — P02 sinyal şeridi: Onay 172 (rozet) · Onay 173 (kalan); bağımsız TR okuması iniş denetiminde. */
 "sk.train.p02.serit.rozet" = "SİNYAL · %@";
 "sk.train.p02.serit.kalan" = "%@ kaldı";
+/* R3 I6 · Brif 548 — P02 parçaları (pilot P02-T022): Onay 174 (egri.baslangic) · 175 (egri.yariSon) · 176 (seferBitti) · 177 (sonSonuclar) · 178 (gunTamam) · 179 (sonSinyal) · 180 (cumleBekliyor); bağımsız TR okuması iniş denetiminde. */
+"sk.train.p02.egri.baslangic" = "BAŞ";
+"sk.train.p02.egri.yariSon" = "½ SON";
+"sk.train.p02.seferBitti" = "Sefer bitti";
+"sk.train.p02.sonSonuclar" = "Son sonuçlar";
+"sk.train.p02.gunTamam" = "Gün tamam · %@";
+"sk.train.p02.sonSinyal" = "Son sinyal: %@";
+"sk.train.p02.cumleBekliyor" = "Cümle seferin bitince, senin işlemlerinle gelir.";
 "sk.train.yol.rozet" = "PATİKA ROZETİ";
 "sk.train.yol.rozet.kazanildi" = "KAZANILDI";
 "sk.train.yol.rozet.bekliyor" = "HENÜZ KAZANILMADI";

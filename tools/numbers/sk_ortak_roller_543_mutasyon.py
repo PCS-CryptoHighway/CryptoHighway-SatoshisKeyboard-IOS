@@ -41,6 +41,8 @@ bulgusunun (Train'de canlı rozet yok) birebir yeniden üretimidir.
   M34 B  · `SKBasisStili` bırakışı mandala iletmiyor
   M35 B  · basılıyken gelen action yutulmuyor (ölçülen uzun basış sırası iki ateş)
   M36 B  · bırakış `basili`yi düşürmüyor (sonraki VoiceOver/yeni dokunuş yutulur)
+  M37 K  · izinsiz dosyada `SKKarakterSatiri(` (Brif 548 K3: liste bilinçli genişledi, dışı kırmızı)
+  M38 K  · izinli dosyada ikinci çağrı (sayı da çivili)
 
 Pilot ve Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (P1/F1'in karşı tarafı).
 
@@ -68,6 +70,8 @@ DEFTER = SK / "Train" / "SKDefter.swift"
 TUS = SK / "Bilesen" / "SKAksiyonTusu.swift"
 ROUTER = KOK / "CryptoHighway" / "Routing" / "MainFlowRouter.swift"
 FIKSTUR = Path(__file__).with_name("sk_ortak_roller_543_fikstur.json")
+KALIP_KARNE = SK / "Train" / "SKKalipKarnesi.swift"
+SINYAL = SK / "Train" / "Kalip" / "SKKalipSinyal.swift"
 
 YENI_SATIR = "                SKKarakterSatiri(metin: m)\n"
 ESKI_SATIR = ("                Text(verbatim: m)\n"
@@ -161,6 +165,11 @@ MUTASYONLAR = [
     ("M17 oran ham okunuyor", "K", OLC, ".frame(width: g.size.width * o)", ".frame(width: g.size.width * (oran ?? 0))"),
     ("M18 kapısız animasyon", "K", KARNE, "RDLMotion.akici(RDLMotion.reveal) { gorunur = true }\n                gorulen",
      "withAnimation(.easeOut) { gorunur = true }\n                gorulen"),
+    # Brif 548 K3: K (a) izinli çağıranlar listesi bilinçli genişledi — dışı ve fazlası yine kırmızı.
+    ("M37 izinsiz çağıran (P02 sinyal)", "K", SINYAL, "    // MARK: - Durum\n",
+     "    // MARK: - Durum\n\n    private var _k548: some View { SKKarakterSatiri(metin: \"\") }\n"),
+    ("M38 izinli dosyada ikinci çağrı", "K", KALIP_KARNE, "// MARK: - P03\n",
+     "private struct _K548: View { var body: some View { SKKarakterSatiri(metin: \"\") } }\n\n// MARK: - P03\n"),
     ("M19 fikstür P04 kalıbı ayrıştı", "F1", FIKSTUR, fikstur_degistir(p04_kalip), None),
     ("M20 fikstür P03 bitti düştü", "F1", FIKSTUR, fikstur_degistir(p03_bitti_dus), None),
     ("M21 fikstür NaN düştü", "F1", FIKSTUR, fikstur_degistir(nan_dus), None),

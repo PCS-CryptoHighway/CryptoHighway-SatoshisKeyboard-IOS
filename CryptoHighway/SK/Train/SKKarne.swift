@@ -110,7 +110,8 @@ struct SKKarne: View {
                 }
                 // Blok 534-e: dersin kendi karne sayıları (P01 · P03 · P05; `SKKalipKarnesi`).
                 if let id = ders?.kart.id, SKKalipKarnesi.varMi(id), let k = gecerliKarne {
-                    SKKalipKarnesi(dersId: id, karne: k)
+                    // Brif 548: P02 eğrisinin yatay ekseni dersin `TOTAL` sabiti (pilot `span`); öteki dersler okumaz.
+                    SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]))
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 }
                 seferBolumu

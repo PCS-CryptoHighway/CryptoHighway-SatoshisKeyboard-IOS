@@ -1019,7 +1019,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
              for satir in yorumsuz(kod).splitlines() if '"sk.terminal.k.size"' in satir]
     for ad, kosul in (
         ("karne bölümünde aritmetik 0", karne_k != "" and p01_defter != "" and not aritmetik(karne_k) and not aritmetik(p01_defter)),
-        ("SKKarne sunucu karnesiyle çağırır", "let k = gecerliKarne {" in karne_ana and "SKKalipKarnesi(dersId: id, karne: k)" in karne_ana),
+        ("SKKarne sunucu karnesiyle çağırır", "let k = gecerliKarne {" in karne_ana and "SKKalipKarnesi(dersId: id, karne: k" in karne_ana),  # Brif 548: P02 `toplam:` eki (eksen TOTAL)
         ("31 karne etiketi + P05 BIRAK çizgisi çağrılıyor", all(f'AppLocale.t("sk.train.{a}"' in karne_k for a in karne_anahtar)
             and 'case .birak: return AppLocale.t("sk.train.p05.birak"' in yorumsuz(kodlar.get(TRAIN / "SKTrainRolGorunumu.swift", ""))
             and "birak: g.iz?.decP" in tpsl_k),
