@@ -95,6 +95,8 @@ struct SKTrainGrafigi: View {
 
     /// Pilot `_canli.js` / P03 `drawChart`: kapanmış 39 + oluşan 1.
     static let mumSayisi = 40
+    /// LWC zaman ekseni satırının yüksekliği (+ pay) — ekran dışı «↓» etiketi bunun üstünde (545 d1 K2).
+    static let zamanEkseniPayi: CGFloat = normalizeHeight(32)
 
     private var etkin: Bool { gorunur && onde }
     private var anahtar: String { "\(sembol)|\(aralik ?? "")" }
@@ -192,7 +194,9 @@ struct SKTrainGrafigi: View {
                             .skTekSatir()
                             .padding(.leading, normalizeWidth(4))
                             .frame(maxHeight: .infinity, alignment: yon == .ust ? .top : .bottom)
-                            .padding(.vertical, RDLOlcu.yogunKartIcBosluk)
+                            // 545 d1 K2: alttaki etiket zaman ekseni satırına biniyordu → eksenin üstünde durur.
+                            .padding(.top, RDLOlcu.yogunKartIcBosluk)
+                            .padding(.bottom, Self.zamanEkseniPayi)
                     }
                 }
             }

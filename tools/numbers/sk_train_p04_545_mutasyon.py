@@ -81,6 +81,10 @@ MUTANTLAR = [
     ("C12 taslak etiketi canlı yokken eski y", BOL, "if let f = canliFiyat { canliY = await cevirici.y(f) } else { canliY = nil }",
      "if let f = canliFiyat { canliY = await cevirici.y(f) }"),
     ("C13 değme noktası grafiğe gitmez", BOL, "bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)", "bantlar: bantlar, cevirici: cevirici)"),
+    ("C14 arka plan dönüşü eski olayı çalar (d1 K3)", BOL,
+     "        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in\n            oncekiIz = nil\n        }\n", ""),
+    ("C15 tost saydam (d1 K1)", TST, "RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlZemin)", "RoundedRectangle(cornerRadius: normalize(8)).fill(Color.clear)"),
+    ("C16 ↓ etiketi eksene biner (d1 K2)", GRF, "                            .padding(.bottom, Self.zamanEkseniPayi)\n", ""),
     # ── K ──
     ("K1 TR kilit satırı yok", TR, '"sk.train.p04.kilit" = "ÇEVRİMDIŞI. Canlı veri dönene kadar çizim kilitli.";\n', ""),
 ]

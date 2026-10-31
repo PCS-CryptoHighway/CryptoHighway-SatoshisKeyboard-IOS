@@ -126,6 +126,12 @@ struct SKKalipBolge: SKKalipGorunumu {
             vurus = nil
         }
         .onAppear { oncekiIz = izler }
+        // 545 d1 K3 · KARAR 143 «yalnız taze olay»: arka plandan dönüş = yeniden açılış. Uygulama arka plana geçince
+        // önceki iz düşer; dönüşteki ilk okuma (`yeniOlaylar(eski: nil)`) yalnız izi kurar — arada biriken olaylar
+        // sessizce listeye işlenir, tost/vuruş/ses yok.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            oncekiIz = nil
+        }
         #if DEBUG
         .task { await onizlemeyiKos() }
         #endif

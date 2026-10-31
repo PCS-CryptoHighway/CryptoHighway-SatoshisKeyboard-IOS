@@ -143,6 +143,8 @@ def caginan(yasa: dict[str, list[str]]) -> None:
             yasa["C"].append(f"`cal` ses köprüsü: `{parca}` yok")
     if ".onAppear { oncekiIz = izler }" not in bd or ".onChange(of: izler) { _, yeni in olaylariSoyle(yeni) }" not in bd:
         yasa["C"].append("açılışta önceki iz kurulmuyor ya da fark okumada koşmuyor (eski olay çalar)")
+    if ".onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in oncekiIz = nil }" not in bd:
+        yasa["C"].append("arka plandan dönüş yeniden açılış sayılmıyor (eski olay tost/ses çalar — 545 d1 K3)")
     if "oncekiIz = nil" not in duz(D534.blok(b, "        .onChange(of: baglam.sefer.id)")):
         yasa["C"].append("sefer değişince önceki iz düşmüyor")
     if "SKBolgeSunum.bantlar(tumBolgeler, pencereBasMs: pencereBas)" not in bd:
@@ -175,6 +177,8 @@ def caginan(yasa: dict[str, list[str]]) -> None:
     olc = duz(D534.blok(D534.yorumsuz(oku(GRAFIK, yasa)), "    @MainActor private func bantlariOlc("))
     if "let yler = await aktifCevirici.yler(fiyatlar)" not in olc or "aktifCevirici.y(" in olc:
         yasa["C"].append("K1: bant ölçümü toplu `yler` değil (bant başına köprü çağrısı)")
+    if ".padding(.bottom, Self.zamanEkseniPayi)" not in gr:
+        yasa["C"].append("ekran dışı «↓» etiketi zaman ekseninin üstünde değil (545 d1 K2)")
     if "SKTrainGrafikSunum.ekranDisi(k, yukseklik: geo.size.height)" not in gr:
         yasa["C"].append("ekran dışı ↑/↓ etiketi saf kuraldan değil")
     ch = duz(D534.yorumsuz(oku(CHART, yasa)))
@@ -189,6 +193,8 @@ def caginan(yasa: dict[str, list[str]]) -> None:
         yasa["C"].append("döndürme/boyut değişiminde bant yeniden ölçülmüyor")
     t = D534.yorumsuz(oku(TOAST, yasa))
     td = duz(t)
+    if ".fill(Color.rdlZemin) .overlay(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))" not in td:
+        yasa["C"].append("tost yüzeyi opak değil (sayfa zemini + kart; 545 d1 K1)")
     if "try? await Task.sleep(for: .seconds(SKBolgeSunum.toastSuresi))" not in td:
         yasa["C"].append("tost süresi `toastSuresi` değil")
     if "SFXManager" in t or "playEnhanced" in t:

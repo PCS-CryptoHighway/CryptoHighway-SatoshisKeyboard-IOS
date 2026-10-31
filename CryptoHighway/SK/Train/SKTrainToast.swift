@@ -40,8 +40,12 @@ struct SKTrainToast: View {
                     .padding(.vertical, RDLOlcu.yogunKartIcBosluk)
                     .padding(.horizontal, normalizeWidth(12))
                     // Pilotun `box-shadow`u yok: tam genişlikte gölge offscreen çizim ister (`offscreen_census` mandalı) —
-                    // ayrım amber kenar + kart zemininden.
-                    .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
+                    // ayrım amber kenar + OPAK yüzeyden (545 d1 K1: pilot `--panel` opak; `rdlKart` tek başına α saydam,
+                    // bant rengi içinden görünüyordu → sayfa zemini + kart katmanı, kartın sayfadaki rengiyle aynı).
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlZemin)
+                            .overlay(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))
+                    )
                     .overlay(RoundedRectangle(cornerRadius: normalize(8)).stroke(Color.rdlAmber, lineWidth: 1))
                     .transition(.opacity)
                     .id(i.id)
