@@ -1,3 +1,11 @@
+## 2026-10-31 · iOS sk-550-d2-k9 — 550 d1 denetimi K9: dokunma alanı komşuya taşmaz · dal `sk-550-d2-k9` (39864761'den) · orkestra 938ef051
+
+- **Ölçüm (d1, 18:46, SK-550):** d1'in alta görünmez uzatması (44 − görünen) şerit bölgesini ~12 pt aşıyordu; görünen şeridin 12 pt altına (ilk kartın üst payı, y 175,2) tek dokunuş **P02'yi açtı** (`karne/550/d1/en-k9-{once,sonra}.png`).
+- **Düzeltme:** dokunma alanı artık şeridin KENDİ yerleşim bölgesi: görünen rozet satırı (~26 pt) aynı ince, üstüne ve altına EŞİT dikey pay `SKSinyalSeridiSunum.dikeyPay(gorunur:)` = max(4, (44 − görünen) / 2) → bölge ≥ 44 pt, `contentShape(Rectangle())` bölgenin kendisi. Ne üstteki ray çipine ne alttaki kartın payına taşar. Bedel: teklif varken çubuk 36 yerine 44 pt büyür (görünen şerit değişmez). İlk değer rozet satırı tahmini (ilk karede çubuk zıplamaz). Eski `SKAltaUzananAlan` ve tek yanlı `.padding(.top/.bottom)` kalktı.
+- **Nöbet:** `pay` fikstürü 5 örnek (görünen + 2·pay ≥ 44, pay ≥ 4) · K: `dikeyPay` çapası, `.contentShape(` tek, tek yanlı dikey pay 0. 44 örnek · 38 çapa; mutasyon **37/37** (+ M35 alta taşan şekil, M36 tek yanlı pay, M37 en az pay; M30/M32 yeni hâle).
+- **Kanıt:** Debug build Metal dahil SUCCEEDED (uyarı 0) · a086315f üstüne rebase sonrası tam nöbet `SK_SUNUCU_WORKTREE=Server-542` (aa5a52cd): **510 NÖBET, KIRMIZI YOK** (543-T9 aynası `sk_train_guard` T9'u kapattı; 39864761 tabanında 509/510'du). **Sim K9 (canlı pencere 18:58–19:00, SK-550, geçici önizleme argümanı — commit'e girmedi):** şerit bölgesi y 133,6–177,6 pt (**44,0 pt**); kartın payına dokunuş (bölgenin 3 pt altı, y 180,6) → P02 **açılmadı**, şerit yerinde · bölgenin alt payına dokunuş (y 174,6) → P02 **açıldı** (`karne/550/d1/en-k9d2-*.png`).
+- **Bilinçli bedel (orkestra kabulü):** teklif varken çubuk 44 pt büyür (d1'de 36); görünen şerit aynı ince rozet satırıdır, fark yalnız dokunma bölgesinin payıdır.
+
 ## 2026-10-31 · iOS sk-543-t9-sefer-ayna · 543-T9 — `SKTrainSeferDTO` ← Server 542 `p05Olcer` · `p03Izleme` aynası (tip + çözüm, çizim yok) · orkestra 938ef051
 
 - **Sorun (550 ölçtü):** Server 542 (sk aa5a52cd) `SeferDtoSemasi`na iki zorunlu, null serbest alan ekledi; iOS'ta aynası yoktu → `sk_train_guard` T9 `SK_SUNUCU_WORKTREE=Server-542` ile KIRMIZI.

@@ -29,9 +29,12 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: sinyal 0 → şerit yok · 
   M27 K  · eşitlik kapısı söküldü (aynı teklif beş çubuğu yeniden kurar · K7)
   M28 K  · teklif kapı dışında atanıyor (K7)
   M29 K  · pencere sonu yeniden denemesi söküldü (K8)
-  M30 K  · görünmez dokunma uzatması söküldü (görünen 28 pt < 44 · K2)
+  M30 K  · dikey pay söküldü (dokunma alanı görünen ~26 pt < 44 · K9)
+  M35 K  · alta taşan dokunma şekli geri geldi (d1 hâli, kartın payını yakalar · K9)
+  M36 K  · pay tek yanlı (yalnız alta; üst = alt değil · K9)
   M31 K  · şerit yine kart kabuğu yerine başka kap (K2 çapası)
-  M32 D2 · uzatma yarıya indi (dokunma alanı < 44)
+  M32 D2 · pay yarıya indi (dokunma alanı < 44)
+  M37 D2 · en az pay söküldü (görünen ≥ 44'te pay 0/negatif)
   M33 D2 · eşitlik toleransı 2 sn (1 sn kayma "aynı" sayılır)
   M34 D2 · eşitlikte yön bakılmıyor (LONG → SHORT yayınlanmaz)
   M25 K  · Train içi dokunuşun hissi söküldü (sessiz dokunuş)
@@ -128,9 +131,12 @@ MUTASYONLAR = [
     ("M27 eşitlik kapısı söküldü (K7)", "K", SERIT, "        guard !SKSinyalSeridiSunum.ayni(teklif, okundu: okundu, yeni, okundu: an) else { return }\n", ""),
     ("M28 kapı dışı atama (K7)", "K", SERIT, "        yaz(secilen, an: an)\n", "        teklif = secilen\n"),
     ("M29 yeniden deneme söküldü (K8)", "K", SERIT, "            if await self.oku() { return }\n            try? await Task.sleep(for: Self.yenidenDeneme)\n            guard !Task.isCancelled else { return }\n            await self.oku()\n", "            await self.oku()\n"),
-    ("M30 dokunma uzatması söküldü (K2)", "K", SERIT, "            .contentShape(SKAltaUzananAlan(uzatma: uzatma))\n", "            .contentShape(Rectangle())\n"),
+    ("M30 dikey pay söküldü (K9: dokunma < 44)", "K", SERIT, "            .padding(.vertical, pay)\n", ""),
+    ("M35 alta taşan şekil geri (K9 d1 hâli)", "K", SERIT, "            .contentShape(Rectangle())\n", "            .contentShape(Rectangle())\n            .contentShape(Rectangle().offset(y: 12))\n"),
+    ("M36 tek yanlı pay (K9)", "K", SERIT, "            .padding(.vertical, pay)\n", "            .padding(.bottom, pay * 2)\n"),
     ("M31 şerit yine kart (K2)", "K", SERIT, "            .cardStyle(accent: .rdlVurgu)\n", "            .modifier(_Kart550())\n"),
-    ("M32 uzatma yanlış (D2)", "D2", SERIT, "        max(0, dokunmaHedefi - gorunur)\n", "        max(0, (dokunmaHedefi - gorunur) / 2)\n"),
+    ("M32 pay yarı (D2: dokunma < 44)", "D2", SERIT, "        max(enAzPay, (dokunmaHedefi - gorunur) / 2)\n", "        max(enAzPay, (dokunmaHedefi - gorunur) / 4)\n"),
+    ("M37 en az pay söküldü (D2)", "D2", SERIT, "        max(enAzPay, (dokunmaHedefi - gorunur) / 2)\n", "        (dokunmaHedefi - gorunur) / 2\n"),
     ("M33 eşitlik toleransı gevşek (D2)", "D2", SERIT, "            return abs(ab.timeIntervalSince(bb)) < 1\n", "            return abs(ab.timeIntervalSince(bb)) < 2\n"),
     ("M34 eşitlikte yön bakılmıyor (D2)", "D2", SERIT, "            guard x.dersId == y.dersId, x.yon == y.yon else { return false }\n", "            guard x.dersId == y.dersId else { return false }\n"),
     ("M23 şeridin kendi deposu", "K", SERIT, "    @ObservedObject private var depo = SKSinyalSeridiDeposu.ortak\n",

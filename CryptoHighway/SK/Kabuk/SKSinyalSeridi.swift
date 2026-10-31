@@ -85,10 +85,13 @@ enum SKSinyalSeridiSunum {
     /// Şeridin en küçük dokunma yüksekliği — HIG 44 pt, ölçeklenmez (SK kuralı `minHeight: 44`; normalize 402 pt simde 40 verdi, 550 ölçümü).
     static let dokunmaHedefi: Double = 44
 
-    /// Görünmez dokunma uzatması (yalnız AŞAĞI): şerit pilot kalınlığında (rozet satırı) çizilir, dokunma alanı
-    /// 44 pt'ye görünmeden uzar. Yukarı uzamaz — üstteki ray çiplerinin dokunuşunu çalmasın (550 d1 · denetim K2).
-    static func dokunmaUzatmasi(gorunur: Double) -> Double {
-        max(0, dokunmaHedefi - gorunur)
+    /// Şeridin dikey dış payı (üst = alt): şerit pilot kalınlığında (rozet satırı) çizilir; dokunma alanı şeridin
+    /// KENDİ yerleşim bölgesidir (görünen + 2 × pay ≥ 44 pt), komşuya taşmaz — ne üstteki ray çipine ne alttaki
+    /// kartın payına (550 d2 · denetim K9: d1'in alta görünmez uzatması kartın üst payındaki dokunuşu yakalıyordu).
+    /// En az `enAzPay` (pilotun nefesi).
+    static let enAzPay: Double = 4
+    static func dikeyPay(gorunur: Double) -> Double {
+        max(enAzPay, (dokunmaHedefi - gorunur) / 2)
     }
 
     /// Aynı teklif mi (yeniden atama kapısı, denetim K7): ikisi de yok · ya da aynı ders + yön ve bitiş anı
@@ -152,8 +155,9 @@ struct SKSinyalSeridi: View {
     /// Var olan Train nabzı ritmi (TI-4, 60 sn) — değişimi bir okuma tetikler.
     @ObservedObject private var nabiz = PulseLedger.shared
 
-    /// Şeridin GÖRÜNEN yüksekliği (ölçülür) — dokunma uzatmasının girdisi.
-    @State private var gorunurBoy: Double = 0
+    /// Şeridin GÖRÜNEN yüksekliği (ölçülür) — dikey payın girdisi. İlk değer rozet satırının tahmini
+    /// (rozet + iç pay), ilk karede çubuk zıplamasın.
+    @State private var gorunurBoy = Double(RDLOlcu.rozetYuksekligi + 2 * normalize(4))
 
     /// Öne geliş sayacı (bildirim; `\.scenePhase` bu uygulamada hep `.background`, Blok 527 ölçümü) — her
     /// öne geliş bir okuma. Ön plan DURUMU burada tutulmaz; okuma anında `applicationState`ten okunur.
@@ -180,8 +184,6 @@ struct SKSinyalSeridi: View {
                        let m = SKSinyalSeridiSunum.metin(t, kalan: kalan, t: { AppLocale.t($0, value: $1) }) {
                         serit(t, m, kalan: kalan)
                             .padding(.horizontal, normalizeWidth(12))
-                            .padding(.top, normalize(4))
-                            .padding(.bottom, normalize(6))
                             .transition(.opacity)
                     }
                 }
@@ -206,7 +208,7 @@ struct SKSinyalSeridi: View {
     /// Pilot `.serit` = `.kart.yogun` + `.rozet` + `.satir` tek satır (P02-T022:38-40, :509): kalınlık ROZET
     /// satırıdır (denetim K2; kart değil). Kabuk kanonik `cardStyle` (yüzey kartıyla aynı malzeme ve vurgu).
     private func serit(_ t: SKSinyalSeridiSunum.Teklif, _ m: SKSinyalSeridiSunum.Metin, kalan: TimeInterval) -> some View {
-        let uzatma = SKSinyalSeridiSunum.dokunmaUzatmasi(gorunur: gorunurBoy)
+        let pay = SKSinyalSeridiSunum.dikeyPay(gorunur: gorunurBoy)
         return Button {
             // TEK his (rol: ray çipi `.light`): Train dışından gelince dünya geçişinin haptiği çalar
             // (`skSekmeSec` → `secim`), Train içinde itme sessiz kalmasın diye burada `.light`.
@@ -227,8 +229,9 @@ struct SKSinyalSeridi: View {
             .padding(.vertical, normalize(4))
             .cardStyle(accent: .rdlVurgu)
             .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { gorunurBoy = $0 }
-            // Dokunma alanı görünmeden 44 pt'ye uzar, YALNIZ AŞAĞI (yukarıda ray çipleri var).
-            .contentShape(SKAltaUzananAlan(uzatma: uzatma))
+            // Dokunma alanı = şeridin kendi bölgesi (görünen + üst/alt eşit pay ≥ 44 pt); komşuya taşmaz (K9).
+            .padding(.vertical, pay)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -320,14 +323,5 @@ final class SKSinyalSeridiDeposu: ObservableObject {
         guard !SKSinyalSeridiSunum.ayni(teklif, okundu: okundu, yeni, okundu: an) else { return }
         okundu = an
         teklif = yeni
-    }
-}
-
-/// Dokunma alanı: görünen dikdörtgen + ALTA `uzatma` (yalnız `contentShape` için; çizilmez).
-private struct SKAltaUzananAlan: Shape {
-    let uzatma: Double
-
-    func path(in rect: CGRect) -> Path {
-        Path(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height + uzatma))
     }
 }

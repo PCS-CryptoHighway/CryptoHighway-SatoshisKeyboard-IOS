@@ -1,5 +1,5 @@
 {
- "_not": "R3 I8 · KARAR 144. Beklenenler ELLE yazıldı: kalan yukarı yuvarlanır (pilot P02-T022 mmss Math.ceil), biten pencere şerit yok; ilk biten teklif; eşitlikte sunucu sırası; oynatıcı öndeyken şerit yok (pilot kare 3). `sinyaller` gövdeleri Server AcikSinyalDtoSemasi biçiminde (yalnız şeridin okuduğu alanlar). d1: `uzatma` = görünmez dokunma uzatması (44 − görünen, alta); `ayni` = yeniden atama kapısı (aynı ders+yön, bitiş farkı < 1 sn; ao/bo epoch sn).",
+ "_not": "R3 I8 · KARAR 144. Beklenenler ELLE yazıldı: kalan yukarı yuvarlanır (pilot P02-T022 mmss Math.ceil), biten pencere şerit yok; ilk biten teklif; eşitlikte sunucu sırası; oynatıcı öndeyken şerit yok (pilot kare 3). `sinyaller` gövdeleri Server AcikSinyalDtoSemasi biçiminde (yalnız şeridin okuduğu alanlar). d1: `pay` = d2 dikey dış pay, üst = alt (görünen + 2·pay ≥ 44, en az 4; dokunma alanı şeridin kendi bölgesi — K9); `ayni` = yeniden atama kapısı (aynı ders+yön, bitiş farkı < 1 sn; ao/bo epoch sn).",
  "secim": [
   {
    "ad": "bos",
@@ -303,24 +303,6 @@
    "beklenen": true
   }
  ],
- "uzatma": [
-  {
-   "gorunur": 28,
-   "beklenen": 16
-  },
-  {
-   "gorunur": 44,
-   "beklenen": 0
-  },
-  {
-   "gorunur": 50,
-   "beklenen": 0
-  },
-  {
-   "gorunur": 0,
-   "beklenen": 44
-  }
- ],
  "ayni": [
   {
    "ad": "ikisi-yok",
@@ -433,6 +415,28 @@
    },
    "bo": 1010,
    "beklenen": false
+  }
+ ],
+ "pay": [
+  {
+   "gorunur": 26,
+   "beklenen": 9
+  },
+  {
+   "gorunur": 20,
+   "beklenen": 12
+  },
+  {
+   "gorunur": 36,
+   "beklenen": 4
+  },
+  {
+   "gorunur": 44,
+   "beklenen": 4
+  },
+  {
+   "gorunur": 0,
+   "beklenen": 22
   }
  ]
 }

@@ -24,9 +24,9 @@
      `oku()` süren uçuşa katılır; `birOkuma` çapalı (aktif değilse okumaz → kapı → `/sinyaller` → teklif →
      pencere sonu tek görev); `/home` · `/sinyaller` · uyku birer kez, döngü/zamanlayıcı yok, ses/haptik yok ·
      (e) kap HER ZAMAN var (`Color.clear.frame(height: 0)`; boş `Group`ta `.task` koşmaz — 550 ölçümü) ·
-     (d1) K2 şerit kart değil rozet satırı (`SKYuzeyKarti` 0, `cardStyle` + görünmez ALTA uzanan 44 pt dokunma alanı) ·
+     (d1) K2 şerit kart değil rozet satırı (`SKYuzeyKarti` 0, `cardStyle`); d2 K9 dokunma alanı şeridin kendi bölgesi (üst = alt `dikeyPay`, görünen + 2·pay ≥ 44), komşuya taşmaz ·
      K7 `teklif`/`okundu` yalnız `yaz` eşitlik kapısında atanır · K8 pencere sonu okuması düşerse bir kez yeniden.
-     D2'ye d1 ekleri: `dokunmaUzatmasi` (görünen + uzatma ≥ 44) · `ayni` (ders + yön, bitiş farkı < 1 sn).
+     D2'ye d1/d2 ekleri: `dikeyPay` (görünen + 2·pay ≥ 44, en az 4) · `ayni` (ders + yön, bitiş farkı < 1 sn).
   V1 VAKUM — kaynaklar okunur, kesimler bulunur, Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_sinyal_seridi_550_guard.py · Mutasyon: `sk_sinyal_seridi_550_mutasyon.py` (nöbet değildir).
 """
@@ -112,12 +112,13 @@ YAZ_SATIRLARI = [
     "okundu = an",
     "teklif = yeni",
 ]
-# K2: görünür ince satır + görünmez alta uzanan dokunma alanı.
+# K2 + K9 (d2): görünür ince satır; dokunma alanı şeridin KENDİ bölgesi (görünen + üst/alt eşit pay), komşuya taşmaz.
 INCE_SATIRLAR = [
-    "let uzatma = SKSinyalSeridiSunum.dokunmaUzatmasi(gorunur: gorunurBoy)",
+    "let pay = SKSinyalSeridiSunum.dikeyPay(gorunur: gorunurBoy)",
     ".cardStyle(accent: .rdlVurgu)",
     ".onGeometryChange(for: Double.self) { Double($0.size.height) } action: { gorunurBoy = $0 }",
-    ".contentShape(SKAltaUzananAlan(uzatma: uzatma))",
+    ".padding(.vertical, pay)",
+    ".contentShape(Rectangle())",
 ]
 
 
@@ -225,7 +226,7 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
                 yasa["F1"].append(f"secim {o['ad']}: sinyal anahtarı {sorted(set(s['sinyal']) - sinyal_anahtar)} Server'da yok")
             if s["sinyal"].get("yon") not in ("LONG", "SHORT"):
                 yasa["F1"].append(f"secim {o['ad']}: yon {s['sinyal'].get('yon')} (LONG/SHORT değil)")
-    for k, en_az in (("secim", 5), ("kalan", 8), ("gorunur", 5), ("metin", 4), ("sorulur", 2), ("uzatma", 3), ("ayni", 6)):
+    for k, en_az in (("secim", 5), ("kalan", 8), ("gorunur", 5), ("metin", 4), ("sorulur", 2), ("pay", 4), ("ayni", 6)):
         if len(f.get(k, [])) < en_az:
             yasa["F1"].append(f"kapsam: `{k}` {len(f.get(k, []))} örnek (< {en_az})")
     metin = f.get("metin", [])
@@ -286,6 +287,8 @@ def kapi(yasa: dict[str, list[str]]) -> None:
                             (r"Task\.sleep\(", 2, "uyku (pencere sonu + bir yeniden deneme)"),
                             (r"(?<![\w.])(?<!var )(teklif|okundu) = ", 2, "`teklif`/`okundu` ataması (yalnız `yaz` kapısında)"),
                             (r"SKYuzeyKarti\(", 0, "yüzey kartı (şerit kart değil, rozet satırı — denetim K2)"),
+                            (r"\.contentShape\(", 1, "dokunma şekli (tek; şeridin kendi bölgesi — K9)"),
+                            (r"\.padding\(\.(top|bottom), ", 0, "tek yanlı dikey pay (üst = alt `dikeyPay` — K9)"),
                             (r"\bTimer\b|\bwhile\b|\brepeat\b|\.publish\(every", 0, "döngü/zamanlayıcı"),
                             (r"\bSFX\b|playEnhanced|AudioServices|sensoryFeedback", 0, "ses"),
                             (r"hapticFeedback\(|UIImpactFeedbackGenerator", 1, "haptik (tek: Train içi dokunuş `.light`)"),
@@ -328,7 +331,7 @@ def main() -> int:
         print(f"🔴 sk_sinyal_seridi_550_guard — {len(kirmizi)} ihlal")
         return 1
     f = json.loads(FIKSTUR.read_text(encoding="utf-8"))
-    n = sum(len(f[k]) for k in ("secim", "kalan", "gorunur", "metin", "sorulur", "uzatma", "ayni"))
+    n = sum(len(f[k]) for k in ("secim", "kalan", "gorunur", "metin", "sorulur", "pay", "ayni"))
     print(f"✅ sk_sinyal_seridi_550_guard — {n} örnek · EN+TR · {len(DUGME_SATIRLARI) + len(GIT_SATIRLARI) + len(UCUS_SATIRLARI) + len(OKU_SATIRLARI) + len(YAZ_SATIRLARI) + len(INCE_SATIRLAR)} çapa (D1 D2 F1 K V1)")
     return 0
 
