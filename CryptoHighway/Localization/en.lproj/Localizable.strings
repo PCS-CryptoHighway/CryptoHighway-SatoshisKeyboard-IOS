@@ -5277,7 +5277,7 @@
 "sk.train.p03.seviyeKisa" = "LVL";
 "sk.train.p03.uclu.kirilim" = "BREAKS";
 "sk.train.p03.karakter.bekliyor" = "The sentence comes after 5 counted breaks, from your own choices.";
-/* R3 I7 · Brif 549 d4 (denetim K9) — pilot P03-T014 :124 · :712 · :731 · :224 (iki satır): Onay ___ (bağımsız TR okuması bekliyor; karakter.bekliyor Onay 185 baytından ayrıldı). */
+/* R3 I7 · Brif 549 d4 (denetim K9) — pilot P03-T014 :124 · :712 · :731 · :224 (iki satır): Onay 187 (5 anahtar, bağımsız TR okuması ONAY; karakter.bekliyor Onay 185 baytından ayrıldı, mühürü 187). */
 "sk.train.p03.hacim" = "VOLUME";
 "sk.train.p03.ortHacimDeger" = "AVG %1$@ = %2$@";
 "sk.train.p03.izle.siradaki" = "next break";

@@ -5109,7 +5109,7 @@
 "sk.train.p03.seviyeKisa" = "EŞİK";
 "sk.train.p03.uclu.kirilim" = "KIRILIM";
 "sk.train.p03.karakter.bekliyor" = "Cümle 5 sayılan kırılımdan sonra, senin seçimlerinle gelir.";
-/* R3 I7 · Brif 549 d4 (denetim K9) — pilot P03-T014 :124 · :712 · :731 · :224 (iki satır): Onay ___ (bağımsız TR okuması bekliyor; karakter.bekliyor Onay 185 baytından ayrıldı). */
+/* R3 I7 · Brif 549 d4 (denetim K9) — pilot P03-T014 :124 · :712 · :731 · :224 (iki satır): Onay 187 (5 anahtar, bağımsız TR okuması ONAY; karakter.bekliyor Onay 185 baytından ayrıldı, mühürü 187). */
 "sk.train.p03.hacim" = "HACİM";
 "sk.train.p03.ortHacimDeger" = "ORT %1$@ = %2$@";
 "sk.train.p03.izle.siradaki" = "sıradaki kırılım";
