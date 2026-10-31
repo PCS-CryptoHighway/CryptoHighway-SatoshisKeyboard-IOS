@@ -185,6 +185,8 @@ struct TradingChart: UIViewRepresentable {
             coordinator.pendingTint = tintHex
             coordinator.seriTuru = seriTuru
             coordinator.hacim = hacim
+            // 544-d1: çizgiler yüklemede basılsın (önce yalnız sonraki bir güncellemede basılıyordu).
+            coordinator.bekleyenCizgiler = fiyatCizgileri
             return
         }
 
@@ -222,7 +224,11 @@ struct TradingChart: UIViewRepresentable {
             // bir sonraki render'da (candles dolduğunda) keyChanged hâlâ
             // true olur, setData tetiklenir, autoScale yeni coin range'ine
             // snap eder.
+            // 544-d1 (denetim D1 karesi): ilk veri bu daldan geçer ve erken döner; besleme o an
+            // OFFLINE ise (tik yok → başka güncelleme yok) TP/ENTRY/SL · RANGE çizgileri hiç
+            // basılmıyordu. Çizgiler her dönüşte uygulanır (fark yoksa köprüye yazılmaz).
             guard !candles.isEmpty else {
+                coordinator.fiyatCizgileriniUygula(fiyatCizgileri)
                 return
             }
             coordinator.setData(candles: candles)
@@ -230,6 +236,7 @@ struct TradingChart: UIViewRepresentable {
             coordinator.lastCandle = candles.last
             coordinator.lastSymbol = symbol
             coordinator.lastInterval = interval
+            coordinator.fiyatCizgileriniUygula(fiyatCizgileri)
             return
         }
 
@@ -429,13 +436,19 @@ struct TradingChart: UIViewRepresentable {
                 priceLineVisible: false,
                 priceFormat: .builtIn(BuiltInPriceFormat(type: .volume, precision: nil, minMove: nil))
             ))
-            chart.priceScale(priceScaleId: Self.hacimOlcegi)
+            chart.priceScale(priceScaleId: Self.jsDizesi(Self.hacimOlcegi))
                 .applyOptions(options: LCPriceScaleOpts(scaleMargins: PriceScaleMargins(top: 0.8, bottom: 0)))
-            chart.priceScale(priceScaleId: "right")
+            chart.priceScale(priceScaleId: Self.jsDizesi(Self.sagOlcek))
                 .applyOptions(options: LCPriceScaleOpts(scaleMargins: PriceScaleMargins(top: 0.1, bottom: 0.25)))
         }
 
         static let hacimOlcegi = "hacim"
+        static let sagOlcek = "right"
+
+        /// 544-d1 (denetim D1 karesi): paket `priceScale(priceScaleId:)` kimliği JS'e TIRNAKSIZ
+        /// basar (`chart.priceScale(hacim)` → ReferenceError, kenar payı hiç uygulanmaz; ölçüldü
+        /// fk-en-P03 karesi: hacim çubukları grafiğin tüm boyunu kapladı). Kimlik JS dizesi verilir.
+        static func jsDizesi(_ kimlik: String) -> String { "'\(kimlik)'" }
 
         /// Çubuklar + sunucunun ortalama çizgisi (değişince yeniden kurulur).
         func hacmiUygula(_ candles: [Candle]) {
@@ -554,7 +567,8 @@ final class SKGrafikCevirici {
         guard let chart = coordinator?.chartRef else { return nil }
         let g: Double? = await withCheckedContinuation { (c: CheckedContinuation<Double?, Never>) in
             let devam = TekAtisDevami(c)
-            chart.priceScale(priceScaleId: "right").width { _ = devam.dondur($0) }
+            chart.priceScale(priceScaleId: TradingChart.Coordinator.jsDizesi(TradingChart.Coordinator.sagOlcek))
+                .width { _ = devam.dondur($0) }
         }
         return g.map { CGFloat($0) }
     }

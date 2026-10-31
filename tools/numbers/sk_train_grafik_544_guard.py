@@ -19,7 +19,8 @@ ve elle yazılmış tabloya karşı koşar; çağrı/rol/varsayılan yasaları k
   R  ROL (karar (f) · KARAR 145) — P03 aralık tepe/dip ve P02 kanal tepe/dip çizgisi `SKTemaHex.veri` kesik.
   V  VARSAYILAN — `TradingChart` yeni seçenekleri varsayılanda bugünkü davranış (`.alan` · hacim yok · bildirim yok);
      alan serisinin kurulum seçenekleri 10-31 metniyle birebir; pencere kaydı dalı yalnız `.mum`da; Train dışı hiçbir
-     `TradingChart(` çağrısı yeni seçenek vermez (CH 1.3 · Terminal · Pro eşliği).
+     `TradingChart(` çağrısı yeni seçenek vermez (CH 1.3 · Terminal · Pro eşliği). 544-d1: her
+     `priceScale(priceScaleId:` kimliği `jsDizesi(` ile tırnaklı (paket tırnaksız basar → ReferenceError).
   T  TERMINAL — `SKFiyatGrafigi.swift` 1m alan grafiği olarak kalır (iki `interval: "1m"`, `seriTuru` yok).
   H  DTO — `SKMumDTO` (Launch/Manip) alanları değişmedi; `SKKlineMumDTO` alanları Server `Mum`unda VAR.
   S  SUNUCU — `/market/klines` 15m + 5m aralığını tanır, `{ data: cevap }` döner; dört ders dosyası `IV` sabiti taşır.
@@ -269,6 +270,19 @@ def varsayilan(yasa: dict[str, list[str]]) -> None:
     m = re.search(r"let pencereKaydi: Bool = \{(.*?)\}\(\)", ch, re.S)
     if not m or "guard case .mum = seriTuru else { return false }" not in m.group(1):
         yasa["V"].append("TradingChart: pencere kaydı dalı `.mum`a kapılı değil (terminal 400 tavanı setData'ya döner)")
+    # 544-d1: paket ölçek kimliğini JS'e tırnaksız basar → her çağrı `jsDizesi(` ile (yoksa kenar payı/genişlik yok).
+    for a in re.findall(r"priceScale\(priceScaleId:\s*([^)]*\)?)", ch):
+        if "jsDizesi(" not in a:
+            yasa["V"].append(f"TradingChart: `priceScale(priceScaleId: {a.strip()}` tırnaksız JS kimliği (ReferenceError)")
+    if "static func jsDizesi(_ kimlik: String) -> String { \"'\\(kimlik)'\" }" not in ch:
+        yasa["V"].append("TradingChart: `jsDizesi` kimliği tek tırnakla sarmıyor")
+    # 544-d1: çizgiler her erken dönüşte uygulanır (OFFLINE açılışta TP/SL · RANGE kaybolmasın).
+    u = ch[ch.find("func updateUIView"):ch.find("class Coordinator")]
+    if "coordinator.bekleyenCizgiler = fiyatCizgileri\n            return" not in u:
+        yasa["V"].append("TradingChart: yüklenmeden önce gelen çizgiler bekletilmiyor")
+    kd = u[u.find("if keyChanged {"):u.find("if candles.count != coordinator.lastCount")]
+    if kd.count("coordinator.fiyatCizgileriniUygula(fiyatCizgileri)") != 2:
+        yasa["V"].append("TradingChart: ilk veri dalı çizgileri uygulamadan dönüyor (OFFLINE açılışta çizgi yok)")
     if "if hacim != nil { hacimSeridiniKur(" not in ch:
         yasa["V"].append("TradingChart: hacim şeridi koşulsuz kuruluyor")
     for p in sorted(UYG.rglob("*.swift")):

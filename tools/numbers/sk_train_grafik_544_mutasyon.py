@@ -69,6 +69,13 @@ MUTANTLAR = [
     ("M28 alan çizgisi inceldi", CH, "                    lineWidth: .two\n", "                    lineWidth: .one\n"),
     ("M29 pencere kaydı alanda da", CH, "            guard case .mum = seriTuru else { return false }\n", ""),
     ("M30 hacim koşulsuz", CH, "if hacim != nil { hacimSeridiniKur(lightweightCharts) }", "hacimSeridiniKur(lightweightCharts)"),
+    ("M34 hacim ölçeği tırnaksız (d1 öncesi)", CH, "chart.priceScale(priceScaleId: Self.jsDizesi(Self.hacimOlcegi))", "chart.priceScale(priceScaleId: Self.hacimOlcegi)"),
+    ("M35 eksen genişliği tırnaksız", CH, "chart.priceScale(priceScaleId: TradingChart.Coordinator.jsDizesi(TradingChart.Coordinator.sagOlcek))",
+     'chart.priceScale(priceScaleId: "right")'),
+    ("M36 jsDizesi tırnaksız", CH, "static func jsDizesi(_ kimlik: String) -> String { \"'\\(kimlik)'\" }", "static func jsDizesi(_ kimlik: String) -> String { kimlik }"),
+    ("M37 yükleme öncesi çizgi bekletilmez (eski)", CH, "            coordinator.bekleyenCizgiler = fiyatCizgileri\n            return\n", "            return\n"),
+    ("M38 ilk veri dalı çizgisiz döner (eski)", CH, "            coordinator.lastInterval = interval\n            coordinator.fiyatCizgileriniUygula(fiyatCizgileri)\n            return",
+     "            coordinator.lastInterval = interval\n            return"),
     # ── T · H ──
     ("M31 terminal 15m", TER, 'TradingChart(candles: mumlar, symbol: sembol, interval: "1m",', 'TradingChart(candles: mumlar, symbol: sembol, interval: "15m",'),
     ("M32 SKMumDTO hacim aldı", PIY, "    let close: Double\n}\n\n/// `GET /market/klines`", "    let close: Double\n    let volume: Double\n}\n\n/// `GET /market/klines`"),
