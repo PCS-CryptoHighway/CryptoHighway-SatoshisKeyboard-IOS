@@ -415,6 +415,13 @@
 - 528-d1: önizleme ucu oyuncu başına 20/dk, aşılınca 429 `RATE_LIMITED_USER`. `SKTrainHatasi.sinirli` (her 429) → tek satır `errors.backend.rateLimited` (mevcut EN/TR bayt; yeni TR baytı 0). Önizleme döngüsü 429'da seyrelme kurmaz (`deneme = 0`), sıradaki 5 sn tikinde bir kez sorar (5 sn = 12/dk < 20). `plan.sl` > 0 sözleşmesi istemciyi değiştirmez (alan aynı).
 - T14 11. koşul (429) + 2 mutant; `istek_seli` defter notu güncellendi. Nöbet/push Server referansı artık `origin/sk` 962b56a7 (`Server-ors-506`).
 
+## 2026-10-31 · TF 2013 YÜKLENDİ (sk @ `8c251ce0` = LWC dikey sürükleme + R2 534 + 537 + 535-a + 536-i/KARAR 140 + 538 + 539; orkestra local_938ef051)
+- **Kabul (TF 2005 dersi, KARAR 17 b):** bağımsız oturum 6 yüzeyi EN+TR elle denedi + Instruments (`DEVIR-TF2013-KABUL.md`, proje kökü): kaydırma/sürükleme hang 0, ana iş parçacığı 20–84 ms/s (Classic 235); DURUR maddeleri D1 D2 D5 G3 → 539 ile kapandı; D3 fikstür önizlemesiyle ✓; G1 tek istemci 83 dk 0×429 (429/ÇEVRİMDIŞI iki istemciden).
+- **Yükleme:** orkestra `SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2013 bash scripts/testflight.sh` @ `8c251ce0` → 507 nöbet ✓ → ARCHIVE + EXPORT SUCCEEDED 03:05, `tools/numbers/teslim-log/export-2013-20261031T000205Z.txt`; SKAPIBase=http://192.168.1.105:3000 (IP .123 → .105 değişti). Anahtarlık asılmadı.
+- **ASC:** `node ../M0/asc/asc-oku.cjs` → `build 2.0 2013 VALID internal:IN_BETA_TESTING external:READY_FOR_BETA_SUBMISSION`.
+- **Yerel API:** ana Server 8e4a0981 (KARAR 140), PID 13141, `/health` degraded = bilinen kalemler.
+- **ÖLÇÜLEMEDİ (cihazda elle):** ses/haptik (P04 kilit tradeOpen, P01 kat ve P02 çip tek haptik, karar tuşu tek profil) · açılış Hang ~0,6–0,75 s (ön-var, KUYRUK) · P02 canlı sinyalde kesme satırı + KÂR AL · P04 void bölge gerçek veride · tur-ortası kapanış önizleme sıçraması · 375 pt cihaz.
+
 ## 2026-10-27 · TF 2012 YÜKLENDİ (sk @ `670b49cc` = Blok 527 çizgiler/önizleme + 529 scenePhase + 530 cagri; orkestra local_e5bc54a4)
 - **Yükleme:** orkestra `SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2012 bash scripts/testflight.sh` @ merge `2e5b735f` (yerel 7fa650ab + origin/sk 670b49cc) → ARCHIVE + EXPORT SUCCEEDED 23:02, `tools/numbers/teslim-log/export-2012-20261027T195909Z.txt`; SKAPIBase=http://192.168.1.123:3000. Anahtarlık bu kez asılmadı.
 - **ASC:** `node ../M0/asc/asc-oku.cjs` → `build 2.0 2012 VALID internal:IN_BETA_TESTING`.
