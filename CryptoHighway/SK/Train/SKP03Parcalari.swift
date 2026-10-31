@@ -362,7 +362,9 @@ struct SKP03IzlemeIzgarasi: View {
         case .kirilim(let ok):
             return (AppLocale.t("sk.train.p03.sekme.kirilim", ok), "")
         case .puanlaniyor(let ok, let secim, let sayac):
-            let ne = [ok, SKP03Sunum.secimSozu(secim) ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+            // Pilot :625 `chL = c ? CH[c] : '—'`: sunucunun `YOK`u (pilot `none`) «NO CHOICE/SEÇİLMEDİ» (:622); seçim alanı
+            // boşken (542 K5: pencere doldu, YOK henüz yazılmadı) «—» (orkestra 549 · Onay 185 notu).
+            let ne = [ok, SKP03Sunum.secimSozu(secim) ?? "—"].filter { !$0.isEmpty }.joined(separator: " ")
             return (AppLocale.t("sk.train.p03.izle.puanlaniyor", ne), sayac)
         case .disarida(let ok):
             return (AppLocale.t("sk.train.p03.izle.disarida", value: "outside · next exit counts"), ok)

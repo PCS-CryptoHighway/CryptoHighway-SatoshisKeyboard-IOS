@@ -254,6 +254,8 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
             yasa["K"].append(f"(j) `{tam}` EN/TR katalogda yok")
         elif en.count("%@") != tr.count("%@"):
             yasa["K"].append(f"(j) `{tam}` %@ sayısı EN {en.count('%@')} ≠ TR {tr.count('%@')}")
+    if 'SKP03Sunum.secimSozu(secim) ?? "—"' not in (d534.blok(ham, "struct SKP03IzlemeIzgarasi: View") or ""):
+        yasa["K"].append("(j) puanlanan satırda seçim alanı boşken pilot `chL(null)` «—» yok")
     for a in YENI_ANAHTARLAR:
         if f'"sk.train.p03.{a}"' not in ham + c + k:
             yasa["K"].append(f"(j) `sk.train.p03.{a}` katalogda var ama çağıran yok")

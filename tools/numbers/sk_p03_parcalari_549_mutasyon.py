@@ -40,6 +40,7 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: izleme hâl tablosu · saya
   M34 D2 · tek rol tablosu seçimi yok sayıyor (şerit + defter amber kalır)
   M35 K  · şerit tur rengini eski yoldan alıyor
   M36 K  · defter girdisi seçimi okumuyor
+  M37 K  · seçim alanı boşken «—» yerine boş (pilot `chL(null)`)
 
 Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
@@ -130,6 +131,7 @@ MUTASYONLAR = [
     ("M35 şerit eski yol", "K", TUR_DURUMU, "return tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefterSunum.secimYazili($0.gorunurDurum)).renk } ?? sefer.durum.renk",
      "return tur?.durum.renk ?? sefer.durum.renk"),
     ("M36 defter seçimi okumuyor", "K", DEFTER, "                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))", "                  secimYazili: false)"),
+    ("M37 tire yok", "K", PARCA, 'SKP03Sunum.secimSozu(secim) ?? "—"', 'SKP03Sunum.secimSozu(secim) ?? ""'),
     ("M26 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
     ("M27 K5 vakası düştü", "V1", FIKSTUR, fikstur_degistir(k5_dus), None),
 ]
