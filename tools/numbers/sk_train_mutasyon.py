@@ -142,7 +142,7 @@ MUTANTLAR = [
     ("T15-yon-short", C, 'guard let y = t.karar["yon"]?.sayi, y != 0 else { return nil }', 'let y = t.karar["yon"]?.sayi ?? -1'),
     ("T15-puan-uydurma", C, 'puanMumu: g["puanMumu"]?.sayi', 'puanMumu: 5'),
     ("T15-karsi-hesap", C, 'let karsi = s["karsiOlgu"]?.nesneDegeri?.p1x("netP1x")', 'let karsi = s.p1x("netP1x").map { -$0 }'),
-    ("T15-cizgi-hesap", C, 'fiyat: ust, renkHex: SKTemaHex.soluk', 'fiyat: ust * 1.001, renkHex: SKTemaHex.soluk'),
+    ("T15-cizgi-hesap", C, 'fiyat: ust, renkHex: SKTemaHex.veri', 'fiyat: ust * 1.001, renkHex: SKTemaHex.veri'),  # Blok 544: aralık çizgisi veri (KARAR 145)
     ("T15-oturum", C, "            mesgul = false\n            kararHatasi = nil\n", "            mesgul = false\n"),
     ("T15-sunucuacar", T + "SKKalipGorunumu.swift", "        kart.sunucuAcar\n", "        kart.sunucuAcar || kart.kalip == .bolge\n"),
     ("T15-sunucuacar-kalip-adi", T + "SKKalipGorunumu.swift", "        kart.sunucuAcar\n", "        kart.kalip == .cagri\n"),

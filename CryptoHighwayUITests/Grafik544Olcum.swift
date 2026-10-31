@@ -57,6 +57,35 @@ final class Grafik544Olcum: XCTestCase {
         }
         basla.tap()
         sleep(8)
+        // `SK_YENI_SEFER=1` (orkestra 938ef051 onayı, 10-31): biten seferde oyuncunun kendi tuşu
+        // START A NEW CAMPAIGN — yalnız bu klonun test hesabı, yerel dev API. Grafik yalnız açık seferde çizilir.
+        if ortam["SK_YENI_SEFER"] == "1" {
+            let yeni = app.buttons.matching(NSPredicate(format: "label IN %@", ["START A NEW CAMPAIGN", "YENİ SEFER BAŞLAT"])).firstMatch
+            var k = 0
+            while !yeni.isHittable && k < 20 { app.swipeUp(); k += 1 }
+            if yeni.isHittable {
+                yeni.tap()
+                print("=== GRAFIK544 \(ad) yeni sefer tuşuna basıldı ===")
+                sleep(8)
+            } else {
+                print("=== GRAFIK544 \(ad) yeni sefer tuşu yok ===")
+            }
+            for _ in 0..<20 { app.swipeDown() }
+            sleep(4)
+        }
+        // `SK_GRAFIGE=1`: grafik (web görünümü) ekranın içine gelene dek kısa sürükleme — ölçüm
+        // penceresinde grafik EKRANDA olsun (P04 ⓘ uzun, grafik ilk karede katın altında kalır).
+        if ortam["SK_GRAFIGE"] == "1" {
+            let alt = app.frame.maxY - 140
+            for _ in 0..<14 {
+                let g = app.webViews.allElementsBoundByIndex.filter { $0.frame.height > 150 }
+                if let w = g.first, w.frame.minY > 60, w.frame.maxY < alt { break }
+                let bas = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                bas.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+                sleep(1)
+            }
+            sleep(3)
+        }
         kaydet(app, "\(ad)-0")
         // Yığında tek WKWebView kuralı (M3-MIMARI §6): ekrandaki web görünümü sayısı.
         print("=== GRAFIK544 \(ad) WKWebView \(app.webViews.count) ===")
