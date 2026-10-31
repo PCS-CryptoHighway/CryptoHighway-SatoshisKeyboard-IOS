@@ -127,7 +127,7 @@ MUTASYONLAR = [
      "import SwiftUI\n\nprivate let _amber543 = Color.rdlAmber.opacity(0.06)\n"),
     ("M13 canlı başlık yok (0.1)", "K", OYN, "                canliBaslik\n", ""),
     ("M14 nabız kapalı", "K", OYN, "SKCanliRozeti(durum: d, nabiz: true,", "SKCanliRozeti(durum: d, nabiz: false,"),
-    ("M22 hareket sözlük dışı", "K", OLC, ".animation(RDLMotion.honest(RDLMotion.state), value: o)",
+    ("M22 hareket sözlük dışı", "K", OLC, ".animation(RDLMotion.honest(gecis), value: o)",
      ".animation(.linear(duration: 0.2), value: o)"),
     # Fable D1 (DENETIM-INIS-543): nöbetten yeşil geçen üç görünüm mutantı.
     ("M23 görev kimliği metin (A)", "K", KARNE,

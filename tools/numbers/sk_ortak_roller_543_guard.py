@@ -65,8 +65,9 @@ KARAKTER = SK / "Bilesen/SKKarakterSatiri.swift"
 # Brif 545 (orkestra eki 543 K2): P04 cümle gelene dek bekleyen karakter satırı (pilot P04:689, KARAR 141).
 # Brif 549: P03 bekleyen satırı (pilot P03-T014:224), `SKKalipCagri` sefer açıkken tek kez.
 # Brif 546: P05 bekleyen satırı (pilot P05-T030:693), `SKKalipTpSlTur` P05 kipinde tek kez.
+# Brif 547 (orkestra eki 543 K2): P01 bekleyen satırı (pilot P01-T024:188-189), `SKKalipTpSlTur` P01 kipinde tek kez.
 IZINLI_KARAKTER_CAGIRANLARI = {"SKKarne.swift": 1, "SKKalipKarnesi.swift": 1, "SKKalipBolge.swift": 1,
-                               "SKKalipTpSlTur.swift": 1,
+                               "SKKalipTpSlTur.swift": 2,
                                "SKKalipCagri.swift": 1}
 OLCEK = SK / "Bilesen/SKOlcekCubugu.swift"
 KART = SK / "Bilesen/SKYuzeyKarti.swift"
@@ -387,7 +388,7 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     else:
         m = maske(og)
         for cap in ("let o = SKOlcekOlcusu.oran(oran)", "SKOlcekOlcusu.esik(esik)", ".frame(width: g.size.width * o)",
-                    ".animation(RDLMotion.honest(RDLMotion.state), value: o)",
+                    ".animation(RDLMotion.honest(gecis), value: o)", "var gecis: Animation? = RDLMotion.state",
                     ".frame(height: y)", "let y = normalizeHeight(boyut.yukseklik)"):
             if cap not in m:
                 yasa["K"].append(f"(f) `SKOlcekCubugu`: `{cap}` yok (oran yalnız saf kuraldan, hareket kapıdan)")

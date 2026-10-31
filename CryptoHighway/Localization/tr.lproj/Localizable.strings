@@ -5154,6 +5154,12 @@
 "sk.train.p05.karakter.bekliyor" = "Cümle %@ girişten sonra, senin girişlerinle gelir.";
 "sk.train.p01.vurdu" = "%@ GELDİ";
 "sk.train.p01.kilitli" = "KİLİTLİ";
+/* R3 I5 · Brif 547 — P01 tuş metin hâlleri + bekleyen karakter satırı (pilot P01-T024 :188-189 · :646-648 · :721-722 baytları): TR Onay 186 (orkestra 938ef051; bağımsız TR okuması iniş denetiminde) */
+"sk.train.p01.tus.baslat" = "TUR %@ BAŞLAT";
+"sk.train.p01.tus.acik" = "TUR %1$@ AÇIK · %2$@";
+"sk.train.p01.tus.bitti" = "SEFER BİTTİ";
+"sk.train.p01.karakter.bekliyor" = "Cümle %@. turdan sonra, senin sayılarınla gelir.";
+"sk.train.p01.karakter.sayac" = "Şimdiye dek %1$@ / %2$@ tur.";
 "sk.train.p04.durum.void" = "VOID · VERİ YOK";
 "sk.train.p04.olay.degdi" = "%1$@ %2$@ seviyesinde değdi. Sonraki %3$@ mumda puanlanıyor.";
 "sk.train.p04.olay.void" = "%@: bir dakikanın fiyat kaydı yok. VOID, puan yok.";

@@ -80,12 +80,21 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            if case .p01? = kip {
+                p01CanliFiyat
+            }
             if let s = grafikSembolu {
                 SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler,
                                dikeyler: p05Dikeyleri)
             }
             switch kip {
-            case .p01(let izgara): p01Karti(izgara)
+            case .p01(let izgara):
+                // Brif 547: fikstür önizlemesi kartın YERİNE (ekranda tek nabız sürücüsü — `AmbientGate` tekilliği).
+                #if DEBUG
+                if SKP01Onizleme.acik { SKP01Onizleme() } else { p01Karti(izgara) }
+                #else
+                p01Karti(izgara)
+                #endif
             case .p05:
                 #if DEBUG
                 if SKP05Onizleme.acik { SKP05Onizleme() } else { p05Karti }
@@ -253,26 +262,107 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     // MARK: - P01 · TP/SL ATR seçimi
 
+    @ViewBuilder
     private func p01Karti(_ izgara: Izgara) -> some View {
         SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                // Brif 547 · 1.1: sefer izi (sunucunun hedefTur'u kadar daire).
+                if !p01Izi.isEmpty {
+                    SKP01TurIzi(izler: p01Izi)
+                }
                 if let t = surenTur {
                     acikTurSatirlari(t)
+                    if let b = p01Bileti { SKP01BiletCubugu(bilet: b) }
                 } else {
                     katSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"), renk: SKTrainRolSunum.renk(.tp),
                               izgara: izgara, sira: tpSira ?? izgara.varsayilan) { tpSira = $0 }
                     katSatiri(etiket: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), renk: SKTrainRolSunum.renk(.sl),
                               izgara: izgara, sira: slSira ?? izgara.varsayilan) { slSira = $0 }
                     onizlemeSatirlari(izgara)
-                    SKAksiyonTusu(etiket: AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG"),
-                                  ikon: .yanda("arrow.up"), renk: .rdlVeri,
-                                  bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
-                                  acik: !mesgul && baglam.sefer.durum == .acik, basisHaptigi: false) {
-                        Task { await p01Ac(izgara) }
-                    }
+                    if let b = p01Bileti { SKP01BiletCubugu(bilet: b) }
+                }
+                // Brif 547 · 1.5: tuş metni saf tablodan (START ROUND n · ROUND n OPEN · m:ss · CAMPAIGN DONE · OFFLINE/CONNECTING).
+                SKP01Tusu(tus: p01Tus, mesgul: mesgul) {
+                    Task { await p01Ac(izgara) }
                 }
                 hataSatiri
             }
+        }
+        p01KarakterSatiri
+    }
+
+    // MARK: - P01 · görsel çekirdek (Brif 547 · `SKP01Parcalari`)
+
+    /// 1.1 · kapanan turların sunucu netleri sırayla (yalnız KAPANDI; VOID izde yok) + süren tur.
+    private var p01Izi: [SKP01Sunum.Iz] {
+        guard let n = baglam.sefer.hedefTur else { return [] }
+        let netler = baglam.sefer.turlar
+            .filter { $0.kalip == .tpSlTur && $0.durum == .kapandi }
+            .sorted { $0.sira < $1.sira }
+            .compactMap(\.netP1x)
+        return SKP01Sunum.turIzi(n: n, kapananNetler: netler, acikVar: surenTur != nil)
+    }
+
+    /// 1.6 · süren tur → `gorunurDurum` + canlı fiyat · tur öncesi → önizlemenin canlı fiyatı + seçili katın
+    /// `secenekler`i (işaret yok) · yoksa son kapanan tur → `sonuc` + çıkış fiyatı.
+    private var p01Bileti: SKP01Sunum.Bilet? {
+        if let t = surenTur {
+            let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum)
+            return SKP01Sunum.bilet(giris: g?.giris, tp: g?.tp, sl: g?.sl, fiyat: g?.canli?.fiyat)
+        }
+        if baglam.sefer.durum == .acik, case .p01(let izgara)? = kip, let o = onizleme {
+            let tpKat = izgara.degerler[tpSira ?? izgara.varsayilan]
+            let slKat = izgara.degerler[slSira ?? izgara.varsayilan]
+            return SKP01Sunum.bilet(giris: o.canli?.fiyat,
+                                    tp: o.secenekler?.tp.first(where: { Self.ayniKat($0.kat, tpKat, adim: izgara.adim) })?.fiyat,
+                                    sl: o.secenekler?.sl.first(where: { Self.ayniKat($0.kat, slKat, adim: izgara.adim) })?.fiyat,
+                                    fiyat: nil)
+        }
+        guard let s = baglam.sefer.turlar.last(where: { $0.kalip == .tpSlTur && $0.durum == .kapandi })?.sonuc else { return nil }
+        return SKP01Sunum.bilet(giris: s["entry"]?.sayi, tp: s["tp"]?.sayi, sl: s["sl"]?.sayi, fiyat: s["cikis"]?.sayi)
+    }
+
+    /// 1.5 · önizlemenin hâli → saf tablonun girdisi.
+    private var p01Onizleme: SKP01Sunum.Onizleme {
+        if let o = onizleme { return o.canli == nil || o.atr == nil ? .fiyatYok : .canli }
+        switch onizlemeHatasi {
+        case nil: return .bekleniyor
+        case .sinirli?: return .sinirli
+        case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?: return .kalici
+        default: return .ulasilamadi
+        }
+    }
+
+    private var p01Tus: SKP01Sunum.Tus {
+        let t = surenTur
+        return SKP01Sunum.tus(seferAcik: baglam.sefer.durum == .acik, bitenTur: baglam.sefer.bitenTur,
+                              hedefTur: baglam.sefer.hedefTur, acikTur: t != nil,
+                              girisMs: t.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum)?.girisMs },
+                              onizleme: p01Onizleme)
+    }
+
+    /// 1.4 · büyük canlı fiyat (pilot `.big.ekran` :85): sunucunun son taze fiyatı — süren turda `canli.fiyat`,
+    /// tur öncesi önizlemenin `canli.fiyat`ı. Taze fiyat yoksa «—» soluk (OFFLINE uydurma sayı yok).
+    private var p01CanliFiyat: some View {
+        let f = surenTur.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum)?.canli?.fiyat }
+            ?? (surenTur == nil ? onizleme?.canli?.fiyat : nil)
+        return Text(verbatim: f.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—")
+            .rdlYazi(.buyukDeger)
+            .monospacedDigit()
+            .foregroundStyle(f == nil ? Color.rdlSoluk : Color.rdlMetin)
+            .skTekSatir()
+    }
+
+    /// Orkestra eki (543 K2) · pilot P01-T024:188-189 · :721-722: cümle gelmeden önce bekleyen `.karakter` satırı
+    /// (KARAR 141 tek bileşen). Sefer açık ve sunucunun ara karnesinde cümle yokken; cümle gelince `SKKarne` çizer.
+    @ViewBuilder
+    private var p01KarakterSatiri: some View {
+        if baglam.sefer.durum == .acik, (baglam.sefer.karne ?? baglam.sefer.araKarne)?["cumle"]?.dizi.isEmpty ?? true,
+           let n = baglam.sefer.hedefTur {
+            let dil = AppLocale.paraDili
+            SKKarakterSatiri(metin: AppLocale.t("sk.train.p01.karakter.bekliyor", SKSayi.sayi(Double(n), hane: 0, dil: dil))
+                             + "\n" + AppLocale.t("sk.train.p01.karakter.sayac", SKSayi.sayi(Double(baglam.sefer.bitenTur), hane: 0, dil: dil),
+                                                  SKSayi.sayi(Double(n), hane: 0, dil: dil)))
         }
     }
 

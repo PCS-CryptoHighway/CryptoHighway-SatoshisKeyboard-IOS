@@ -79,6 +79,10 @@ struct SKOlcekCubugu: View {
     var boyut: SKOlcekOlcusu.Boyut = .ince
     /// İsteğe bağlı eşik işareti, aynı ölçekte (0…1).
     var esik: Double? = nil
+    /// Oran değişiminin geçişi (Orkestra eki 546-d1 K-b): içteki `.animation(_, value:)` dışarıdan
+    /// `.transaction { $0.animation = nil }` ile kapanmaz → «animasyon yok» isteyen çağıran `nil` verir
+    /// (P05 ölçeri: son kapanış değeri). Varsayılan bugünkü davranış birebir (`RDLMotion.state`).
+    var gecis: Animation? = RDLMotion.state
 
     var body: some View {
         let o = SKOlcekOlcusu.oran(oran)
@@ -93,7 +97,7 @@ struct SKOlcekCubugu: View {
                         .offset(x: min(max(0, g.size.width * e - 0.75), g.size.width - 1.5))
                 }
             }
-            .animation(RDLMotion.honest(RDLMotion.state), value: o)
+            .animation(RDLMotion.honest(gecis), value: o)
         }
         .frame(height: y)
         .clipShape(Capsule())

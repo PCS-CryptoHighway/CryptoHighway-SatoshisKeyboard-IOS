@@ -400,8 +400,7 @@ struct SKP05Olcerleri: View {
                         .skTekSatir()
                     // Denetim 546 K2 · Server 542 K2: değer son KAPANMIŞ mumun; canlıymış gibi geçiş yok.
                     SKOlcekCubugu(oran: o.dolgu, rol: o.rol == .amber ? .amber : .veri, boyut: .orta,
-                                  esik: SKP05Sunum.esikIsareti)
-                        .transaction { $0.animation = nil }
+                                  esik: SKP05Sunum.esikIsareti, gecis: nil)
                     Text(verbatim: o.hareketAtr.map { SKSayi.carpan($0, dil: AppLocale.paraDili, hane: 1...1) } ?? "—")
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()

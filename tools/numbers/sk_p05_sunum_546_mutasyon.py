@@ -66,7 +66,12 @@ MUTANTLAR = [
     ("M26 dikey mum açılışına oturmaz", "CryptoHighway/SK/Train/SKTrainGrafigi+Dikey.swift",
      "let acilis = (d.zamanSn / d.aralikSn).rounded(.down) * d.aralikSn", "let acilis = d.zamanSn"),
     ("M27 iz ölçeği tepeyi yok sayar (D1)", PAR, "max(fl, tepe ?? now ?? 0, now ?? 0, dec ?? 0)", "max(fl, now ?? 0, dec ?? 0)"),
-    ("M28 ölçer geçişi canlı (K2)", PAR, "\n                        .transaction { $0.animation = nil }", ""),
+    # 546-d1 K-b: M28 davranış mutantı — P05 ölçeri geçiş istemez / bileşen geçiş parametresini yok sayar.
+    ("M28 ölçer geçişi canlı (K2)", PAR, "esik: SKP05Sunum.esikIsareti, gecis: nil)", "esik: SKP05Sunum.esikIsareti)"),
+    ("M28b bileşen geçiş parametresini yok sayar (K-b)", "CryptoHighway/SK/Bilesen/SKOlcekCubugu.swift",
+     ".animation(RDLMotion.honest(gecis), value: o)", ".animation(RDLMotion.honest(RDLMotion.state), value: o)"),
+    # 546-d1 K-a: bayat enIyiP'de canlı fiyat ölçekten düşerse NOW tavana yapışır.
+    ("M32 ölçek canlı fiyatı düşürür (K-a)", PAR, "max(fl, tepe ?? now ?? 0, now ?? 0, dec ?? 0)", "max(fl, tepe ?? now ?? 0, dec ?? 0)"),
     ("M29 dikey boyutta bayat (K1)", "CryptoHighway/SK/Train/SKTrainGrafigi+Dikey.swift",
      "            DispatchQueue.main.async { Task { await olc() } }\n", ""),
     ("M31 iz.enIyiP yanlış adla okunur (542-c)", "CryptoHighway/SK/Train/SKTrainModelleri.swift",

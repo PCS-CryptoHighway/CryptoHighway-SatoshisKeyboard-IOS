@@ -5322,6 +5322,12 @@
 "sk.train.p05.karakter.bekliyor" = "The sentence comes after %@ entries, from your own entries.";
 "sk.train.p01.vurdu" = "%@ HIT";
 "sk.train.p01.kilitli" = "LOCKED";
+/* R3 I5 · Brif 547 — P01 tuş metin hâlleri + bekleyen karakter satırı (pilot P01-T024 :188-189 · :646-648 · :721-722 baytları): TR Onay 186 (orkestra 938ef051; bağımsız TR okuması iniş denetiminde) */
+"sk.train.p01.tus.baslat" = "START ROUND %@";
+"sk.train.p01.tus.acik" = "ROUND %1$@ OPEN · %2$@";
+"sk.train.p01.tus.bitti" = "CAMPAIGN DONE";
+"sk.train.p01.karakter.bekliyor" = "The sentence comes after round %@, from your own numbers.";
+"sk.train.p01.karakter.sayac" = "%1$@ / %2$@ rounds so far.";
 "sk.train.p04.durum.void" = "VOID · NO DATA";
 "sk.train.p04.olay.degdi" = "%1$@ touched at %2$@. Scoring over the next %3$@ candles.";
 "sk.train.p04.olay.void" = "%@: no price record for one minute. VOID, no points.";

@@ -93,6 +93,8 @@ GIRDI = {
         dict(long=True, origin=100.0, flagP=103.0, simdi=104.0, decP=None, enIyiP=106.0, isaretteAtr=None, simdiAtr=None),
         dict(long=True, origin=100.0, flagP=103.0, simdi=103.5, decP=None, enIyiP=106.0, isaretteAtr=None, simdiAtr=None),
         dict(long=False, origin=100.0, flagP=97.0, simdi=96.0, decP=95.0, enIyiP=94.0, isaretteAtr=None, simdiAtr=None),
+        # Orkestra eki 546-d1 K-a: bayat enIyiP (now > enIyiP, dto yolu) — ölçek canlı fiyata uzar, NOW tavana yapışmaz.
+        dict(long=True, origin=100.0, flagP=103.0, simdi=107.0, decP=None, enIyiP=105.0, isaretteAtr=None, simdiAtr=None),
     ],
     "statikIz": [dict(pct=45.0, flagPct=30.0), dict(pct=None, flagPct=30.0), dict(pct=120.0, flagPct=None), dict(pct=0.0, flagPct=0.0)],
     "replay": [
@@ -141,6 +143,7 @@ BEKLENEN = {
         {"dolgu": 0.5952, "isaretler": [[B, 0, "yok", "amber"], [F, 0.4464, "yok", "soluk"], [N, 0.5952, "yok", "veri"]]},
         {"dolgu": 0.5208, "isaretler": [[B, 0, "yok", "amber"], [F, 0.4464, "yok", "soluk"], [N, 0.5208, "yok", "veri"]]},
         {"dolgu": 0.5952, "isaretler": [[B, 0, "yok", "amber"], [F, 0.4464, "yok", "soluk"], [Y, 0.744, "yok", "veri"]]},
+        {"dolgu": 0.8929, "isaretler": [[B, 0, "yok", "amber"], [F, 0.3827, "yok", "soluk"], [N, 0.8929, "yok", "veri"]]},
     ],
     "statikIz": [
         {"dolgu": 0.45, "isaretler": [[B, 0, "yok", "amber"], [F, 0.3, "yok", "soluk"], [Y, 0.45, ["yuzde", 45], "veri"], [Z, 1, "yok", "veri"]]},
@@ -276,9 +279,9 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
         "henüz mum yok katalog satırı": 'AppLocale.t("sk.m3.piyasa.grafik.bos", value: "NO CANDLES YET")',
         "ölçer aralığı ders kartının biçimi": "aralik.map(SKTrainZaman.aralik)",
         "kilitli sayaç rengi rol tablosundan": "let renk = SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date))",
-        "ölçer bileşeni + eşik": "esik: SKP05Sunum.esikIsareti)",
+        "ölçer bileşeni + eşik": "esik: SKP05Sunum.esikIsareti,",
         "ölçer rolü": "rol: o.rol == .amber ? .amber : .veri",
-        "K2 ölçer geçişi yok (son kapanış)": "esik: SKP05Sunum.esikIsareti)\n                        .transaction { $0.animation = nil }",
+        "K2 ölçer geçişi yok (son kapanış; 546-d1 K-b: bileşenin geçiş parametresi)": "esik: SKP05Sunum.esikIsareti, gecis: nil)",
         "K3 çizgi başlığı bold (SKMumGrafigi emsali)": ".font(.caption2.weight(.bold))",
         "K3 TP/PASS başlığı sağda": "let sag = c.baslik == .tp || c.baslik == .birak",
         "K4 kayıt eksikse yanlış sebep yok": "            tekrarNotu = nil\n            return",
@@ -301,6 +304,10 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
                   "K1 boyut değişince yeniden ölç": ".onGeometryChange(for: CGSize.self, of: { $0.size }) { _ in\n            guard !dikeyler.isEmpty else { return }\n            DispatchQueue.main.async { Task { await olc() } }"}.items():
         if dk.count(c) != 1:
             yasa["K"].append(f"SKTrainGrafigi+Dikey {ad}: çapa {dk.count(c)} (1 olmalı)")
+    # 546-d1 K-b: «geçiş yok» ancak bileşen geçiş parametresini gerçekten uygularsa doğrudur.
+    ol = yorumsuz(oku(UYG / "SK/Bilesen/SKOlcekCubugu.swift", yasa))
+    if ol.count(".animation(RDLMotion.honest(gecis), value: o)") != 1 or ol.count("var gecis: Animation? = RDLMotion.state") != 1:
+        yasa["K"].append("SKOlcekCubugu geçiş parametresi (K-b) uygulanmıyor / varsayılan bugünkü değil")
     gr = yorumsuz(oku(UYG / "SK/Train/SKTrainGrafigi.swift", yasa))
     if gr.count("SKTrainDikeyKatmani(dikeyler: dikeyler, cevirici: aktifCevirici,") != 1 or gr.count("var dikeyler: [SKTrainDikeyi] = []") != 1:
         yasa["K"].append("SKTrainGrafigi dikey kancası (parametre + tek overlay) yok")
