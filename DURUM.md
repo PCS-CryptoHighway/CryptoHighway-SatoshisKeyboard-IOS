@@ -1,3 +1,10 @@
+## 2026-11-01 · iOS sk-550-perf — 550 şerit perf ölçümü (sessiz pencere, orkestra 938ef051) · dal `sk-550-perf` (fe45d31d'den; 51f682d5'e rebase)
+
+- **Yöntem:** iOS sk f59ba7c3 Debug build + GEÇİCİ önizleme argümanı `-sk550_onizleme LONG` ve geçici XCUITest `testPerfKaydirma` (ikisi de commit'e GİRMEDİ), sim SK-550. `xctrace record --launch` Time Profiler 45 s; 15. sn'de XCUITest kaydırması; ana iş parçacığı CPU'su `ThreadCPUUsage` tablosundan, 15–45 s penceresi. Sıra: şeritli · şeritsiz · şeritli · şeritsiz; her koşudan önce 5 dk yük < 40 beklendi (23:42–00:07).
+- **Sonuç (5 dk yük önce → sonra · kapsama · ana CPU · hang):** şeritli-1 38,1 → **42,4** (bitişte 40'ı aştı → GEÇERSİZ) · 30,0 s / 3000 dilim · 244,0 ms/s · şeritsiz-1 37,6 → 32,2 · 30,0 s · 284,6 ms/s · şeritli-2 32,2 → 28,4 · 30,0 s · 253,4 ms/s · şeritsiz-2 28,4 → 25,3 · 30,0 s · 267,6 ms/s. Geçerli kıyas: şeritli **253,4** ↔ şeritsiz ort. **276,1** ms/s → şerit ölçülebilir ek yük getirmiyor (aradaki fark gürültü bandında; «kazandırır» denmez). XCUITest dördünde geçti.
+- **Hang:** her koşuda 1 potential hang (453–751 ms), hepsi AÇILIŞTA (6,9–7,7 s), pencere dışında; şeritli ve şeritsizde aynı → şeritten bağımsız, önceden bilinen açılış takılması. Pencere içinde **0**. hang-risks 0.
+- **Not:** mutlak değer (Debug, Terminal ~250–280 ms/s) şeritten bağımsız taban (TF 2013 kabulünde Classic 235). Bu giriş 550'nin d1 perf satırındaki «şeritsiz kıyas: ölçülemedi» maddesini kapatır. Orkestra: «Perf şartı kapandı».
+
 ## 2026-11-01 · iOS sk-543b-rozet-perf — canlı rozet + ortam nefesi perf (543-b) · dal `sk-543b-rozet-perf` (fe45d31d'den; 2aea7a3c üstünde) · orkestra 938ef051
 
 - **Kusur (ölçüldü, 548 P02 + 544-b Terminal yığınları):** LIVE rozetinin nabzı `AmbientBreath { faz in nokta.opacity(…) }` idi; `TimelineView(.animation)` SwiftUI'nin display link'ini açık tutuyor, her tikte bütün görünüm grafiği güncelleniyordu (`ViewGraphHost.displayLinkTimer` P02 37–66 · Terminal 45–71 ms/s; içinde `AmbientBreath.body` / `SKCanliRozeti.nokta` / `Normalize.computeUsableSize` her karede).
